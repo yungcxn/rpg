@@ -23,7 +23,7 @@ fn strikes(pick: u8, off: [2]i32) Game {
     mobs.pick[0] = pick;
     mobs.state[0] = .lunge;
     mobs.aim[0] = fixed.unit(at - mobs.feet(0));
-    fight_mob_ogre.turned(game.make_scene(), 0, .lunge);
+    fight_mob_ogre.turned(game.make_scene(), 0, .lunge, game.player.feet_middle());
     return game;
 }
 
@@ -50,6 +50,25 @@ test "the stump comes down where the player stood: it hurts who stayed, not who 
         things_run(&game, Loose.life.get(.chip));
         try t.expectEqual(0, game.loose.n);
     }
+}
+
+test "angry at another mob he throws at that one, not at the player" {
+    var game = Game.init_plain();
+    const home = game_overworld.built.mob_homes[0];
+    test_util.arena(&game, &.{ home, .{ home[0] + 50, home[1] + 30 } }, &.{ .ogre, .grazer });
+    game.solid = .empty;
+    test_util.still(&game, 1);
+    const mobs = &game.mobs;
+    test_util.feet_at(&game, mobs.feet(0) + fixed.from_px(.{ -100, 0 }));
+    game.statuses.add(.mob(1), .annoying, 600, 3);
+    game.statuses.add(.mob(1), .annoying, 600, 3);
+    game.statuses.add(.mob(1), .annoying, 600, 3);
+    mobs.state[0] = .chase;
+    for (0..200) |_| {
+        game.step(.empty);
+        if (count(&game, .stump) == 1) break;
+    } else return error.NeverThrew;
+    try t.expect(game.loose.step[0][0] > 0);
 }
 
 test "a thrown blow strikes nobody with the body" {

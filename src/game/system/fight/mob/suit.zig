@@ -8,11 +8,12 @@ const Mobs = @import("../../../entity/Mobs.zig");
 const Status = @import("../../../entity/Status.zig");
 const entity_mob = @import("../../../entity/mob.zig");
 const entity_mob_suit = @import("../../../entity/mob/suit.zig");
-const Mixer = @import("engine:audio/Mixer.zig");
 const Rng = @import("engine:Rng.zig");
 const Scene = @import("../../Scene.zig");
 const fight_hit = @import("../hit.zig");
 const hurt = @import("../hurt.zig");
+const mob_voice = @import("voice.zig");
+const recipe = @import("recipe");
 
 const End = entity_mob_suit.End;
 
@@ -46,24 +47,82 @@ pub const case_ticks = 26;
 // px of open ground his end takes
 const end_box: @Vector(2, i32) = .{ case_at, 12 };
 
+const idles = [_]recipe.Id{ .suit_knock, .suit_knocks };
+const steps = [_]recipe.Id{ .suit_step, .suit_step_b };
+const softs = [_]recipe.Id{ .suit_soft, .suit_soft_b };
+const snaps = [_]recipe.Id{ .suit_snap, .suit_snap_b };
+// by the cracks in his shield as he chokes
+const creases = [_]recipe.Id{ .suit_crack_1, .suit_crack_2, .suit_crack_3 };
+const chokings = [_]recipe.Id{ .suit_choke_1, .suit_choke_2, .suit_choke_3 };
+// by the cracks in it as a blow lands: with three any blow ends him
+const shoves = [_]recipe.Id{ .suit_shove_1, .suit_shove_2, .suit_shove_3 };
+// his fall, then each leap (End.lands_from)
+const landings = [_]recipe.Id{
+    .suit_falls, .suit_flop_1, .suit_flop_2, .suit_flop_3, .suit_flop_4, .suit_flop_5,
+};
+const idle_every = 110;
+const step_every = 12;
+// ticks into a choke his gills begin, and how long they go on
+const gills_from = 17;
+const gills_for = 90;
+
 /// after his turn: his cloud comes out, his breath fills in it, what he lies down to
 pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     const mobs = scene.mobs;
     if (event == .vent) return opened(scene, i);
+    if (event == .alert) mob_voice.say(scene, i, .suit_knock);
+    if (event == .windup) mob_voice.say(scene, i, .suit_gape);
+    if (event == .lunge) mob_voice.say_one(scene, i, &snaps);
     if (mobs.state[i] == .down) return if (mobs.timer[i] > 0) ends(scene, i);
+    moves(scene, i);
     switch (entity_mob_suit.phase_of(mobs, i)) {
         .breathes => breathes(scene, i),
         .chokes => chokes(scene, i),
-        .opens => if (scene.tick % 4 == 0) {
+        .opens => {
+            if (entity_mob_suit.opening(mobs, i)) mob_voice.say(scene, i, .suit_lid);
+            if (scene.tick % 4 != 0) return;
             const at = ahead(mobs, i, case_out);
             scene.parts.burst(.poison_fleck, at, case_high, 1, 0.5, 0.8);
         },
+        .springs => springs(scene, i),
         .wants => {},
     }
 }
 
+fn springs(scene: Scene, i: usize) void {
+    const mobs = scene.mobs;
+    const left = mobs.timer[i];
+    if (left != entity_mob_suit.spring_ticks and left != 1) return;
+    scene.parts.burst(.dust, mobs.feet(i), 1, 6, 1.4, 0.2);
+    mob_voice.say(scene, i, if (left == 1) .suit_flop_3 else .suit_soft_b);
+}
+
+fn moves(scene: Scene, i: usize) void {
+    const mobs = scene.mobs;
+    if (mobs.walked[i] and scene.tick % step_every == 0)
+        mob_voice.say(scene, i, steps[scene.tick / step_every % steps.len]);
+    if (mobs.state[i] == .chase and scene.tick % idle_every == 0)
+        mob_voice.say_one(scene, i, &idles);
+    // a bite that met somebody is over sooner (Mobs.landed)
+    if (mobs.state[i] == .recover and mobs.timer[i] == mobs.strike(i).recover)
+        mob_voice.say(scene, i, .suit_miss);
+}
+
+/// his bite went into the player
+pub fn bitten(scene: Scene, i: usize) void {
+    mob_voice.say(scene, i, .suit_bitten);
+}
+
+/// in his cloud he does not care, out of it it hurts, more with every crack
+pub fn struck(scene: Scene, i: usize) void {
+    const mobs = scene.mobs;
+    if (entity_mob_suit.breathing(mobs, i)) return mob_voice.say_one(scene, i, &softs);
+    mob_voice.say(scene, i, shoves[mobs.shield[i].cracks]);
+}
+
 fn opened(scene: Scene, i: usize) void {
     const at = scene.mobs.feet(i);
+    mob_voice.say(scene, i, .suit_cloud);
     thin(scene, i);
     scene.loose.add(.{ .kind = .cloud, .at = at, .step = drift, .by = i });
     scene.parts.burst(.poison_fleck, at, 14, 18, 2, 1.4);
@@ -134,14 +193,17 @@ const gasp_every = 18;
 fn chokes(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
     const gone = entity_mob_suit.choked(mobs, i);
+    const crack = @max(mobs.shield[i].cracks, 1) - 1;
+    if (gone == gills_from or (mobs.shield[i].hot() and gone == gills_from + gills_for))
+        mob_voice.say(scene, i, chokings[crack]);
     if (gone == 1) {
         if (entity_mob_suit.shut(mobs, i)) {
             const at = ahead(mobs, i, case_out);
             scene.parts.burst(.spark, at, case_high, 8, 1.6, 1.2);
             scene.parts.burst(.poison_fleck, at, case_high, 12, 1.8, 1);
             scene.juice.shake = fight_hit.shake_ticks;
-            scene.play_at(.slam, at[0]);
-        }
+            mob_voice.say(scene, i, .suit_shut);
+        } else mob_voice.say(scene, i, creases[crack]);
         scene.parts.burst(.dust, mobs.feet(i), 1, 5, 1, 0.2);
     }
     if (gone % gasp_every == 4) gasp(scene, ahead(mobs, i, mouth_out), 3);
@@ -166,16 +228,27 @@ fn ends(scene: Scene, i: usize) void {
         const look = @backingInt(Look.wisp);
         scene.loose.add(.{ .kind = .cloud, .at = at, .step = drift, .by = i, .look = look });
         scene.parts.burst(.dust, at, 1, 4, 0.8, 0.2);
+        scene.play_from(.suit_spills, at, 0);
     }
     const now = End.at(gone);
+    lamp(scene, i, now.move, End.at(gone -| 1).move);
     if (now.lands == 0) return;
     const at = feet + fixed.from_floats(.{ @as(f32, @floatFromInt(side)) * now.along, 0 });
     scene.parts.burst(.dust, at, 1, 3 + now.lands / 4, 1.2, 0.2);
     scene.parts.burst(.clod, at, 1, now.lands / 3, 1.2, 1.2);
     scene.parts.burst(.huff, at, 14, 3, 0.4, 0.7);
     if (now.lands > 8) scene.juice.shake = fight_hit.shake_ticks;
-    const gain: u8 = @intCast(@as(u32, Mixer.full) * now.lands / End.at(End.down_at).lands);
-    scene.play_pitched(.slam, at[0], gain, 0);
+    for (landings, End.lands_from) |sound, high| {
+        if (high == now.lands) scene.play_from(sound, at, 0);
+    }
+}
+
+// it flickers with him, a last muscle twitches with it; then both gills fall shut
+fn lamp(scene: Scene, i: usize, now: End.Move, before: End.Move) void {
+    const left = scene.mobs.timer[i];
+    if (left == 1) return mob_voice.say(scene, i, .suit_dark);
+    if (now != .dark or before == .dark) return;
+    mob_voice.say(scene, i, if (left > End.last_flicker) .suit_flick_1 else .suit_flick_2);
 }
 
 /// the side he throws himself to: 1 right, -1 left

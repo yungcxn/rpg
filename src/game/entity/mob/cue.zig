@@ -45,6 +45,11 @@ pub fn plain(_: *const Mobs, _: usize, event: ?entity_mob.Event, _: u32) ?Heard 
     return .{ .sound = mob_sounds.get(event orelse return null) };
 }
 
+/// none here: a flesh mob's sounds follow its moves (system/fight/mob/voice.zig)
+pub fn voiced(_: *const Mobs, _: usize, _: ?entity_mob.Event, _: u32) ?Heard {
+    return null;
+}
+
 pub fn mob_sound(mobs: *const Mobs, i: usize, event: ?entity_mob.Event, tick: u32) ?Heard {
     return switch (mobs.kind[i]) {
         inline else => |kind_of_mob| entity_mob.kind_file(kind_of_mob).sound(mobs, i, event, tick),

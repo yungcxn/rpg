@@ -54,6 +54,14 @@ what the code cannot say by itself.
 - dump here: Game, View, the dev toggles and the mixer (voices, echo, beds, limiter: sounds go
   on mid note; the game hands Audio its clip and call tables, voices hold ids); the overworld and
   cover read as module data (overworld.baked), Talk a dialogue id and page.
+- bodies packed small (the user 2026-12-24, q and a): a form's bodies are stored as colour runs (287
+  bytes a body measured, about 1.5 MB for the pirate; on the sheet he alone would fill a page, 20
+  MB) and only the frame shown is written into a live spot on the sheet. "is it changing a lot of
+  code? id like graphics handled the same, so if you introduce compression do it for all": one way
+  for every body with frames (his forms, the human, the mobs), never two side by side. Tiles the
+  map or an fx reads by the thousand stay as they are (the session's reading).
+  In three steps, all of them (the user 2026-12-24, with the count): the pirate; then what has own
+  pngs (vampire, new mobs, cyborg arms: 6.8 MB to 0.5); then the bodies drawn in sheet.png.
 - game sources: the png is the single source of drawn art; tool/derive.zig makes every derived
   form at build; blender renders and the font styles stay png source: before a rerun px patch
   records the hand edits against a fresh render; a grid only copying its png is deleted.

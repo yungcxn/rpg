@@ -12,7 +12,8 @@ const dummy = @import("dummy.zig");
 const art_ground = @import("ground.zig");
 const prop = @import("prop.zig");
 
-const sheet_rows: u8 = @intCast(base_sheet.colors.h / layout.tile_px);
+// a strip's cells end with the sheet's first page
+const sheet_rows: u16 = layout.second_page_row;
 
 const files = art_catalog.sprites ++ art_catalog.scenery;
 

@@ -8,12 +8,13 @@
 // each file: the texel type's blob stamp (u64), u32 width in texels, u32 height in pixels,
 // the u64 engine draw.content_hash, then the little endian u32 texels row by row
 // usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin>
-// the sheet comes from tool/derive.zig, the rows of bodies and the blade pack under the drawn ones;
-// normals.png and elevation.png cover the drawn rows alone, the pack's rows are unpainted
+// all three come from tool/derive.zig, of one size: under the drawn rows the bodies and the blade
+// pack, unpainted in the normals and the elevation, then the sheet's second page
 const std = @import("std");
 const palette = @import("palette");
 const normals = @import("engine:shader/normals.zig");
 const layout = @import("engine:shader/layout.zig");
+const bevel = @import("engine:sheet/bevel.zig");
 const draw = @import("engine:draw.zig");
 const blob = @import("blob");
 
@@ -85,29 +86,27 @@ pub fn pack_colors(gpa: std.mem.Allocator, img: png.Rgba) Error!Texels {
     return .{ .w_texels = img.w / per, .h = img.h, .texels = texels };
 }
 
-// normals.png and elevation.png cover the drawn rows; rows under them are unpainted
 fn pack_material(
     gpa: std.mem.Allocator,
     sheet: png.Rgba,
     paint: png.Rgba,
     lift: png.Rgba,
 ) Error!Texels {
-    if (paint.w != sheet.w or paint.h > sheet.h) return error.SizeMismatch;
-    if (lift.w != sheet.w or lift.h != paint.h) return error.SizeMismatch;
+    for ([_]png.Rgba{ paint, lift }) |map| {
+        if (map.w != sheet.w or map.h != sheet.h) return error.SizeMismatch;
+    }
     if (sheet.w % art.Grid.tile_px != 0 or
         sheet.h % art.Grid.tile_px != 0) return error.Unsupported;
     const per = layout.material_px;
     const texels = try gpa.alloc(u32, sheet.w / per * sheet.h);
     @memset(texels, 0);
-    var tile: [art.Grid.tile_px][art.Grid.tile_px]u8 = undefined;
     for (0..sheet.h / art.Grid.tile_px) |ty| for (0..sheet.w / art.Grid.tile_px) |tx| {
-        tile_material(sheet, tx, ty, &tile);
+        const tile = bevel.of(ink_of(sheet, tx, ty));
         for (0..art.Grid.tile_px) |y| for (0..art.Grid.tile_px) |x| {
             const sx = tx * art.Grid.tile_px + x;
             const sy = ty * art.Grid.tile_px + y;
-            const drawn = sy < paint.h;
-            const m: u32 = (if (drawn) painted(paint.at(sx, sy)) else null) orelse tile[y][x];
-            const lift_px = if (drawn) lift.at(sx, sy) else &[4]u8{ 0, 0, 0, 0 };
+            const m: u32 = painted(paint.at(sx, sy)) orelse tile[y][x];
+            const lift_px = lift.at(sx, sy);
             const e: u32 = if (lift_px[3] == 0) 0 else @min(lift_px[0], max_elevation);
             const word =
                 m | layout.put(layout.Material, "elevation", e);
@@ -116,6 +115,16 @@ fn pack_material(
         };
     };
     return .{ .w_texels = sheet.w / per, .h = sheet.h, .texels = texels };
+}
+
+// a tile's inked px, bit x of row y
+fn ink_of(sheet: png.Rgba, tx: usize, ty: usize) @Vector(art.Grid.tile_px, u16) {
+    var rows: [art.Grid.tile_px]u16 = @splat(0);
+    for (&rows, ty * art.Grid.tile_px..) |*row, y| for (0..art.Grid.tile_px) |x| {
+        const inked = sheet.at(tx * art.Grid.tile_px + x, y)[3] != 0;
+        row.* |= @as(u16, @intFromBool(inked)) << @intCast(x);
+    };
+    return rows;
 }
 
 // the low byte of a material: normal and height (elevation sits above it)
@@ -136,50 +145,7 @@ fn painted(px: *const [4]u8) ?u8 {
     return @intCast(normal_height(@intCast(normals.nearest(v)), height));
 }
 
-fn capped(distance: art.Grid, x: usize, y: usize) f32 {
-    return @floatFromInt(@min(distance.at(x, y), max_height));
-}
-
-// silhouette bevel of one tile: height is the distance to the nearest clear pixel of the
-// tile (capped), the normal points down that distance slope; opaque tiles are flat ground
-fn tile_material(
-    sheet: png.Rgba,
-    tx: usize,
-    ty: usize,
-    out: *[art.Grid.tile_px][art.Grid.tile_px]u8,
-) void {
-    const far = 255;
-    const tile = art.Grid.tile_px;
-    var d: [tile * tile]u8 = undefined;
-    var any_clear = false;
-    for (0..tile) |y| for (0..tile) |x| {
-        const clear = sheet.at(tx * tile + x, ty * tile + y)[3] == 0;
-        any_clear = any_clear or clear;
-        d[y * tile + x] = if (clear) 0 else far;
-    };
-    if (!any_clear) {
-        out.* = @splat(@splat(0));
-        return;
-    }
-    const distance: art.Grid = .{ .w = tile, .h = tile, .px = &d };
-    distance.chebyshev();
-    for (0..tile) |py| for (0..tile) |px| {
-        const height = @min(distance.at(px, py), max_height);
-        if (height == 0) {
-            out[py][px] = 0;
-            continue;
-        }
-        const gx = capped(distance, @min(px + 1, tile - 1), py) - capped(distance, px -| 1, py);
-        const gy = capped(distance, px, @min(py + 1, tile - 1)) - capped(distance, px, py -| 1);
-        const normal = if (height == max_height)
-            normals.flat
-        else
-            normals.index(-gx, -gy, height == 1);
-        out[py][px] = @intCast(normal_height(@intCast(normal), height));
-    };
-}
-
-test "decode the game sheet, the blade pack under its drawn rows" {
+test "decode the game sheet" {
     const gpa = std.testing.allocator;
     const img = try png.decode(gpa, @embedFile("sheet_png"));
     defer gpa.free(img.px);
@@ -284,23 +250,4 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
             word(m3.texels, 7, 3),
         ),
     );
-}
-
-test "the pack's rows under the painted maps get the computed bevel and no elevation" {
-    const t = std.testing;
-    const gpa = t.allocator;
-    var sheet_px: [2 * art.Grid.tile_px * art.Grid.tile_px * 4]u8 = @splat(0);
-    sheet_px[((art.Grid.tile_px + 8) * art.Grid.tile_px + 8) * 4 ..][0..4].* = .{ 0, 0, 0, 255 };
-    var paint_px: [art.Grid.tile_px * art.Grid.tile_px * 4]u8 = @splat(255);
-    const sheet: png.Rgba = .{ .w = art.Grid.tile_px, .h = 2 * art.Grid.tile_px, .px = &sheet_px };
-    const paint: png.Rgba = .{ .w = art.Grid.tile_px, .h = art.Grid.tile_px, .px = &paint_px };
-    const material = try pack_material(gpa, sheet, paint, paint);
-    defer gpa.free(material.texels);
-    const at = art.Grid.tile_px + 8;
-    const word = material.texels[at * (art.Grid.tile_px / 2) + 4] & 0xffff;
-    try t.expectEqual(
-        0,
-        layout.get(layout.Material, "elevation", word),
-    );
-    try t.expectEqual(1, layout.get(layout.Material, "height", word));
 }

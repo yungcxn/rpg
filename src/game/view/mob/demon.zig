@@ -31,6 +31,8 @@ const reached_ticks = 14;
 const shakes_ticks = 12;
 // he goes cold standing, then falls into his squat; he shakes before he is up again
 const stands_ticks = 18;
+// px lower his brow is as he squats
+const squat_low = 14;
 const wakes_ticks = 40;
 const rises_ticks = 10;
 
@@ -65,9 +67,11 @@ fn bursting(timer: u16, shiver: f32) Stance {
 
 fn spent(timer: u16, shiver: f32) Stance {
     const gone = entity_mob_demon.spent_ticks - timer;
+    const squats = gone >= stands_ticks and timer >= rises_ticks;
     return .{
         .pose = .walk1,
-        .loose = if (gone < stands_ticks or timer < rises_ticks) .cold else .spent,
+        .loose = if (squats) .spent else .cold,
+        .low = if (squats) squat_low else 0,
         .dx = if (timer < wakes_ticks) shiver else 0,
     };
 }
@@ -137,6 +141,60 @@ pub fn add(sorted: *Sorted, seen: MobSeen, i: usize) void {
         lit_over(sorted, mobs, i, frame, feet, spot);
     }
     if (winds and lit > 0) add_held(sorted, seen, i, feet, spots[on_him]);
+}
+
+const flame_color = 0xff9038;
+const flames_high = 30;
+// px his light reaches with one flame, and more with each
+const flames_radius = 20;
+const flame_radius = 6;
+const fire_radius = 26;
+const blaze_radius = 24;
+const flicker_ticks = 5;
+
+/// what burns on him lights the ground under him by night
+pub fn light(seen: MobSeen, i: usize) ?layout.Light {
+    const lit = seen.statuses.stacks(.mob(i), .burn);
+    if (lit == 0 or !seen.mobs.alive(i)) return null;
+    const feet = posed.feet_at(seen.mobs, i);
+    return .{
+        .x = feet[0],
+        .y = feet[1],
+        .radius = flames_radius + flame_radius * @as(f32, @floatFromInt(lit)) - flickers(seen.tick),
+        .color = flame_color,
+        .height = flames_high,
+    };
+}
+
+/// a flying fire's light, or the burning turf's, less and less as it goes out
+pub fn light_of(things: *const Loose, k: usize, tick: u32, at: [2]f32) ?layout.Light {
+    const age = things.age[k];
+    return switch (things.kind[k]) {
+        .fire => .{
+            .x = at[0],
+            .y = at[1],
+            .radius = fire_radius - flickers(tick),
+            .color = flame_color,
+            .height = fight_mob_demon.high_of(@fromBackingInt(things.look[k]), age),
+        },
+        .blaze => {
+            const left: f32 = @floatFromInt(Loose.life.get(.blaze) -| age);
+            const share = @min(1, left / (Loose.life.get(.blaze) - fight_mob_demon.blaze_hot));
+            return .{
+                .x = at[0],
+                .y = at[1],
+                .radius = @max(1, blaze_radius * share - flickers(tick)),
+                .color = flame_color,
+                .height = 6,
+            };
+        },
+        .stump, .chip, .tear, .rift, .hole, .glob, .pool, .rag, .bone => null,
+        .trail, .cloud, .scorch => null,
+    };
+}
+
+fn flickers(tick: u32) f32 {
+    return @floatFromInt(tick / flicker_ticks % 3);
 }
 
 const flame_ticks = 6;

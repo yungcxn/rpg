@@ -82,6 +82,7 @@ pub fn step(scene: Scene, closed: []const u32) void {
     fight_mob_loose.step(scene);
     poison(scene);
     burn(scene);
+    blows_answered(scene);
     fight_hit.shields(scene);
 }
 
@@ -123,20 +124,44 @@ fn turn(
     steam(scene, i);
     huff(scene, i);
     special_effects(scene, i, event);
-    of_kind(scene, i, event);
+    of_kind(scene, i, event, ground_under(scene, aim, player_at));
     if (scene.mobs.row(i).beam != null) tripod_tick(scene, i, event);
     if (body_blows(scene, i, player_at)) return;
     if (scene.mobs.lunging(i) and !scene.mobs.strike(i).thrown) lunge(scene, i, aim);
 }
 
-// what only its kind does after its turn
-fn of_kind(scene: Scene, i: usize, event: ?entity_mob.Event) void {
+// the ground what it throws comes down on
+fn ground_under(scene: Scene, aim: Annoy.Aim, player_at: @Vector(2, i32)) @Vector(2, i32) {
+    return switch (aim) {
+        .mob => |j| scene.mobs.feet(j),
+        .player, .away, .bait => Annoy.point(scene, aim, player_at),
+    };
+}
+
+// what only its kind does after its turn, `at` the ground whoever it is after stands on
+fn of_kind(scene: Scene, i: usize, event: ?entity_mob.Event, at: @Vector(2, i32)) void {
     switch (scene.mobs.kind[i]) {
-        .ogre => fight_mob_ogre.turned(scene, i, event),
-        .cobra => fight_mob_cobra.turned(scene, i, event),
+        .ogre => fight_mob_ogre.turned(scene, i, event, at),
+        .cobra => fight_mob_cobra.turned(scene, i, event, at),
         .suit => fight_mob_suit.turned(scene, i, event),
-        .demon => fight_mob_demon.turned(scene, i, event),
+        .demon => fight_mob_demon.turned(scene, i, event, at),
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
+    }
+}
+
+// a flesh mob's voice to a blow that neither cracked its shield nor ended it
+fn blows_answered(scene: Scene) void {
+    const mobs = scene.mobs;
+    for (mobs.shield[0..mobs.n], mobs.kind[0..mobs.n], 0..) |shield, kind, i| {
+        if (!shield.fresh(.struck) and !shield.fresh(.glint)) continue;
+        switch (kind) {
+            .ogre => fight_mob_ogre.struck(scene, i),
+            .cobra => fight_mob_cobra.struck(scene, i),
+            .suit => fight_mob_suit.struck(scene, i),
+            // each blow lights a flame on him, heard as it catches
+            .demon => {},
+            .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
+        }
     }
 }
 
@@ -232,6 +257,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
         const rule = Status.rules.get(kind);
         hurt.afflict(scene, kind, rule.ticks, rule.max);
     };
+    if (hurts and scene.mobs.kind[i] == .suit) fight_mob_suit.bitten(scene, i);
     scene.mobs.landed(i);
 }
 

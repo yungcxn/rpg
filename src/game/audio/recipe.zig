@@ -61,7 +61,7 @@ pub const crab_spin_windup = recipe_mob_crab.crab_spin_windup;
 pub const crab_spin_active = recipe_mob_crab.crab_spin_active;
 pub const crab_cap_lands = recipe_mob_crab.crab_cap_lands;
 
-// an arm's file names its ids itself: they follow these, in roster order (`Id`)
+// a file of `self_named` names its ids itself: they follow these, in its order (`Id`)
 // its recipe is a decl of that name in one family file (segments checks both ways); kept by
 // hand: the ambience's jitter seeds by an Id's index (kb sound)
 const Kept = enum {
@@ -613,7 +613,7 @@ const Kept = enum {
     vamp_shadow_rise,
 };
 
-const arm_families = .{
+const self_named = .{
     @import("recipe/form/cyborg/saber.zig"),
     @import("recipe/form/cyborg/buster.zig"),
     @import("recipe/form/cyborg/punch.zig"),
@@ -626,13 +626,17 @@ const arm_families = .{
     @import("recipe/form/cyborg/pipe.zig"),
     @import("recipe/form/cyborg/drill.zig"),
     @import("recipe/form/cyborg/fork.zig"),
+    @import("recipe/mob/ogre.zig"),
+    @import("recipe/mob/cobra.zig"),
+    @import("recipe/mob/suit.zig"),
+    @import("recipe/mob/demon.zig"),
 };
 
-/// every sound: the kept ones, then each arm's own
+/// every sound: the kept ones, then each arm's and each flesh mob's own
 pub const Id = blk: {
     @setEvalBranchQuota(100_000);
     var names: []const []const u8 = std.meta.fieldNames(Kept);
-    for (arm_families) |family| for (std.meta.declarations(family)) |name| {
+    for (self_named) |family| for (std.meta.declarations(family)) |name| {
         if (is_recipe(@TypeOf(@field(family, name)))) names = names ++ .{name};
     };
     var values: [names.len]u16 = undefined;
@@ -686,11 +690,11 @@ const families = .{
     recipe_mob_banger,
     recipe_mob_special,
     recipe_mob_pigeonhole,
-} ++ arm_families;
+} ++ self_named;
 
-// a recipe is a line of segments or a patch of layers
+// a recipe is a line of segments, a patch of layers or code
 fn is_recipe(comptime T: type) bool {
-    return T == []const Seg or T == layered.Patch;
+    return T == []const Seg or T == layered.Patch or T == layered.Made;
 }
 
 pub const sounds = blk: {
@@ -703,6 +707,7 @@ pub const sounds = blk: {
                 const made = @field(family, @tagName(sfx));
                 table.set(sfx, switch (@TypeOf(made)) {
                     layered.Patch => .{ .patch = made },
+                    layered.Made => .{ .made = made },
                     else => .{ .line = made },
                 });
                 found += 1;

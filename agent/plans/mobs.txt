@@ -102,7 +102,8 @@ the rest (cobra's and the suit's own, gunk, stun, slow on the rope) are the sess
   the skull, too late and he gores | poison / none
 - suit (the plague doctor): an angler from the deep in a business suit | poison from the briefcase,
   clouds that drift | he breathes only in his own cloud: keep him out of it and he chokes; the open
-  case is the other opening | poison / mend in his own cloud
+  case is the other opening; once struck shut he springs back before he opens it again, run after
+  him or the cloud is out (the user 2026-12-24) | poison / mend in his own cloud
 - gunslinger: a robot, a long coat over a frame of pipes, a gun in each hand | six shots, bounce off
   stone and iron; six pipes glow in the open coat, one goes dark with each shot | count; dark he
   throws the coat open to load and is open; a shot sent back jams a gun, a round has three less |

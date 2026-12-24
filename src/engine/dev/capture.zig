@@ -5,7 +5,7 @@ const builtin = @import("builtin");
 const draw = @import("engine:draw.zig");
 const layout = @import("engine:shader/layout.zig");
 
-const version: u32 = 5;
+const version: u32 = 6;
 const magic = "rpgf".*;
 
 comptime {
@@ -16,7 +16,7 @@ comptime {
 pub const Head = extern struct {
     magic: [4]u8 = magic,
     version: u32 = version,
-    // wyhash of each atlas (draw.Atlas)
+    // the content hash of each atlas (draw.Atlas), then of the body store
     assets: Assets,
     view: [2]f32,
     cam: [2]f32,
@@ -97,11 +97,12 @@ const Capture = struct {
     }
 };
 
-pub const Assets = [draw.Atlases.len]u64;
+pub const Assets = [draw.Atlases.len + 1]u64;
 
-pub fn assets(atlases: *const draw.Atlases) Assets {
+pub fn assets(config: *const draw.Config) Assets {
     var out: Assets = undefined;
-    for (&out, &atlases.values) |*hash, *image| hash.* = image.hash;
+    for (out[0..draw.Atlases.len], &config.atlases.values) |*hash, *image| hash.* = image.hash;
+    out[draw.Atlases.len] = config.bodies.hash;
     return out;
 }
 
@@ -242,7 +243,7 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
         .fog = 0.5,
         .impact = true,
     };
-    const bytes = try encode(arena, made, .{ 320, 180 }, .{ 1, 2, 3, 4 });
+    const bytes = try encode(arena, made, .{ 320, 180 }, .{ 1, 2, 3, 4, 5 });
     try t.expectEqual(@sizeOf(Head) + 2 * 16 + 20, bytes.len);
     const decoded = try decode(arena, bytes);
     const back = decoded.to_frame();
@@ -253,7 +254,7 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     try t.expectEqualSlices(layout.Light, made.lights, back.lights);
     try t.expectEqual(made.cam, back.cam);
     try t.expect(back.impact and back.shadows and back.fog == 0.5 and back.clear_color == 3);
-    try t.expectEqualSlices(u8, bytes, try encode(arena, back, .{ 320, 180 }, .{ 1, 2, 3, 4 }));
+    try t.expectEqualSlices(u8, bytes, try encode(arena, back, .{ 320, 180 }, .{ 1, 2, 3, 4, 5 }));
 
     try t.expectError(error.BadLength, decode(arena, bytes[0 .. bytes.len - 1]));
     try t.expectError(error.NotACapture, decode(arena, bytes[0..8]));
@@ -266,7 +267,7 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     var later = made;
     later.sprites = &moved;
     later.time = 78;
-    const later_bytes = try encode(arena, later, .{ 320, 180 }, .{ 1, 2, 3, 4 });
+    const later_bytes = try encode(arena, later, .{ 320, 180 }, .{ 1, 2, 3, 4, 5 });
     const decoded_later = try decode(arena, later_bytes);
     var buf: [256]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buf);

@@ -3,7 +3,7 @@
 import importlib, os, re, sys
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import keys
+import moves, keys
 from PIL import Image
 S = os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 4, 'agent/scratch/alien')
 def one(job):

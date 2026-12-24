@@ -1,0 +1,27 @@
+rim: the back edge of high land, where it falls away to the north. made by rim.py, never by hand.
+read a line as in land.txt: name tx ty w h, then words two spaces apart. laid on the low land's
+ground: over the line a clear px shows it and its trees, under it the build draws the high land's
+ground into the piece, and the blades in that ground's colours (src/game/art/land/rim.zig).
+rim_height.png: alpha = the px is high land (clear ones too), it stands at the land's height; red 0.
+laying: every column has a first high row; each is one of these
+  straight   rim_a .. rim_d there, either way round, by hash of the place, never one drawing twice
+             running
+  a step     the column between rows a (top) and b: rim_corner in row a, rim_side in the rows
+             between, rim_inner in row b. as named the high end is on the right; on the left: _east
+  an end     the land's outer column: rim_corner in the first high row (_east at the east end),
+             rim_side down to two rows over the lip's, rim_side_low in the last row over it; from
+             the lip's row on the rock set's bend_foot_lip .., mirrored in the east
+  rock's bend_side and bend_side_low have their line at the same px, without the blades
+
+rim_a 0 0 1 1  flat  mirror
+rim_b 1 0 1 1  flat  mirror
+rim_c 2 0 1 1  flat  mirror
+rim_d 3 0 1 1  flat  mirror
+rim_corner 4 0 1 1  flat
+rim_corner_east 5 0 1 1  flat
+rim_inner 6 0 1 1  flat
+rim_inner_east 7 0 1 1  flat
+rim_side 8 0 1 1  flat
+rim_side_east 9 0 1 1  flat
+rim_side_low 10 0 1 1  flat
+rim_side_low_east 11 0 1 1  flat

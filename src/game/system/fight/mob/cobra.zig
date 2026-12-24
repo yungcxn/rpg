@@ -10,6 +10,8 @@ const Scene = @import("../../Scene.zig");
 const fight_hit = @import("../hit.zig");
 const hurt = @import("../hurt.zig");
 const fight_mob_loose = @import("loose.zig");
+const mob_voice = @import("voice.zig");
+const recipe = @import("recipe");
 
 /// a pool's look: whole, or once it had her
 pub const Pool = enum(u8) { whole, shrunk };
@@ -34,35 +36,70 @@ const rags_last = 9;
 const rag_looks = 6;
 const rib_looks = 3;
 
-pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
+// by the skins gone from her: the bones come nearer
+const swells = [_]recipe.Id{ .cobra_swell_1, .cobra_swell_2, .cobra_swell_3, .cobra_swell_4 };
+const coils = [_]recipe.Id{ .cobra_coil_1, .cobra_coil_2, .cobra_coil_3, .cobra_coil_4 };
+const glides = [_]recipe.Id{ .cobra_glide_1, .cobra_glide_2, .cobra_glide_3, .cobra_glide_4 };
+const spits = [_]recipe.Id{ .cobra_spit, .cobra_spit, .cobra_spit_b, .cobra_spit_b };
+const climbs_her = [_]recipe.Id{ .cobra_eaten_1, .cobra_eaten_2, .cobra_eaten_3 };
+const sheds = [_]recipe.Id{ .cobra_shed_1, .cobra_shed_2, .cobra_shed_3 };
+const strikes = [_]recipe.Id{ .cobra_strike, .cobra_strike_b };
+const strikes_bare = [_]recipe.Id{ .cobra_strike_bare, .cobra_strike_bare_b };
+const splashes = [_]recipe.Id{ .cobra_splash, .cobra_splash_b, .cobra_splash_c };
+const gashes = [_]recipe.Id{ .cobra_gash, .cobra_gash_b };
+const shivers = [_]recipe.Id{ .cobra_bare, .cobra_bare_b };
+const sinkings = [_]recipe.Id{ .cobra_sinks, .cobra_sinks_b };
+const glide_every = 28;
+const shiver_every = 52;
+
+pub fn turned(
+    scene: Scene,
+    i: usize,
+    event: ?entity_mob.Event,
+    target: @Vector(2, i32),
+) void {
     const mobs = scene.mobs;
     const feet = mobs.feet(i);
+    const skins_gone = mobs.shield[i].cracks;
+    const thrown = mobs.strike(i).thrown;
+    if (event == .windup)
+        mob_voice.say(scene, i, if (thrown) swells[skins_gone] else coils[skins_gone]);
     if (event == .lunge) {
-        if (mobs.strike(i).thrown) return spit(scene, i);
+        if (thrown) return spit(scene, i, target);
+        const bare = mobs.shield[i].hot();
+        mob_voice.say_one(scene, i, if (bare) &strikes_bare else &strikes);
         scene.parts.burst(.clod, feet, 1, 6, 1.4, 1);
         scene.parts.burst(.dust, feet, 1, 5, 1.2, 0.2);
     }
     if (mobs.state[i] == .down) return falls(scene, i);
     if (mobs.state[i] == .own) return switch (entity_mob_cobra.phase_of(mobs, i)) {
         .eaten => eaten(scene, i),
-        .bare => smokes(scene, i),
+        .bare => {
+            if (mobs.timer[i] % shiver_every == 0) mob_voice.say_one(scene, i, &shivers);
+            smokes(scene, i);
+        },
         .hunts => {},
     };
     if (mobs.shield[i].hot()) smokes(scene, i);
     if (mobs.walked[i] and scene.tick % trail_every == 0)
         scene.loose.add(.{ .kind = .trail, .at = feet, .by = i });
+    if (mobs.walked[i] and scene.tick % glide_every == 0)
+        mob_voice.say(scene, i, glides[skins_gone]);
     meets_pool(scene, i);
 }
 
-fn spit(scene: Scene, i: usize) void {
+pub fn struck(scene: Scene, i: usize) void {
+    mob_voice.say_one(scene, i, &gashes);
+}
+
+fn spit(scene: Scene, i: usize, to: @Vector(2, i32)) void {
     const mobs = scene.mobs;
     const way = mobs.aim[i] * @Vector(2, i32){ mouth_out[0], mouth_out[1] };
     const from = mobs.feet(i) + way;
-    const to = scene.player.feet_middle();
     const step = Loose.step_to(.glob, from, to);
     scene.loose.add(.{ .kind = .glob, .at = from, .step = step, .by = i });
     scene.parts.burst(.poison_fleck, from, mouth_up, 10, 1.4, 0.8);
-    scene.play_at(.sap_drip, from[0]);
+    mob_voice.say(scene, i, spits[mobs.shield[i].cracks]);
 }
 
 // a pool that has not had her: it holds her, and shrinks for good
@@ -75,6 +112,7 @@ fn meets_pool(scene: Scene, i: usize) void {
         if (!entity_mob_cobra.eat(scene.mobs, i)) return;
         things.struck[k].set(i);
         things.look[k] = @backingInt(Pool.shrunk);
+        mob_voice.say(scene, i, climbs_her[scene.mobs.shield[i].cracks]);
         return;
     }
 }
@@ -97,7 +135,7 @@ fn eaten(scene: Scene, i: usize) void {
     scene.parts.burst(.poison_fleck, feet, 18, 24, 1.8, 1.2);
     scene.parts.burst(.blood, feet, 16, 8, 1.2, 1.1);
     scene.juice.shake = fight_hit.shake_ticks;
-    scene.play_at(.slam, feet[0]);
+    mob_voice.say(scene, i, sheds[mobs.shield[i].cracks - 1]);
 }
 
 fn rags(scene: Scene, i: usize, count: u32) void {
@@ -153,12 +191,14 @@ fn falls(scene: Scene, i: usize) void {
     }
     if (gone > melt_ticks) return;
     scene.parts.burst(.poison_fleck, feet, 2, 1, 1.2, 0.8);
-    if (gone == 36 or gone == 44 or gone == 52)
+    if (gone == 36 or gone == 44 or gone == 52) {
         scene.parts.burst(.poison_fleck, feet, 1, 8, 1.2, 1.2);
+        mob_voice.say_one(scene, i, &sinkings);
+    }
     if (gone != melt_ticks) return;
     scene.parts.burst(.poison_fleck, feet, 1, 24, 1.8, 1.4);
     scene.juice.shake = fight_hit.shake_ticks;
-    scene.play_at(.slam, feet[0]);
+    mob_voice.say(scene, i, .cobra_bones);
 }
 
 const bone_steps = [rib_looks + 1]@Vector(2, i32){
@@ -200,7 +240,7 @@ fn lands(scene: Scene, k: usize) void {
     if (met.player == .hurt) hurt.afflict(scene, .poison, poison.ticks, poison.max);
     scene.parts.burst(.poison_fleck, at, 1, 18, 1.5, 1.3);
     scene.parts.burst(.dust, at, 2, 4, 0.8, 0.3);
-    scene.play_at(.sap_drip, at[0]);
+    scene.play_from(mob_voice.one_of(scene, k, &splashes), at, 0);
     things.kind[k] = .pool;
     things.age[k] = 0;
     things.step[k] = .{ 0, 0 };

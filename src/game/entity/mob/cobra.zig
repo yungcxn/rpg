@@ -14,7 +14,7 @@ pub const row = mob_kind.kind_row(.{
     .shies_light = false,
     .sound_falls_off = true,
     .bleeds = .blood,
-    .wreck_sound = .slam,
+    .wreck_sound = .cobra_death,
     .hp = 90,
     .poise = 4,
     .senses = .{ .spot = fixed.sub(128), .give_up = fixed.sub(180) },
@@ -110,10 +110,7 @@ pub fn acted(mobs: *Mobs, i: usize, _: ?entity_mob.Event) void {
     mobs.face[i] = .{ if (mobs.face[i][0] < 0) -fixed.one else fixed.one, 0 };
 }
 
-/// her strike on the ground; the rest of her waits for its sounds (mobs-sounds)
-pub fn sound(mobs: *const Mobs, i: usize, event: ?entity_mob.Event, _: u32) ?cue.Heard {
-    return if (event == .lunge and !mobs.strike(i).thrown) .{ .sound = .slam } else null;
-}
+pub const sound = cue.voiced;
 
 const home = [2]i32{ 640, 480 };
 const open_ground: world_grid.Tiles.Solid = .empty;

@@ -54,13 +54,11 @@ fn sprite_texel(x: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) u32 
     if (at == sprite.outside) return 0;
     const px = at & 0xffff;
     const py = at >> 16;
-    const index = sprite.quad_index(quad, px, py);
+    const index = sprite.sheet_index(px, py);
     if (index == 0) return 0;
-    const menu = layout.get(layout.Quad, "menu", quad) != 0;
-    const mat: u32 = if (menu) 0 else sheet_material(px, py);
     return texel_word(
         index,
-        mat,
+        sheet_material(px, py),
         layout.get(layout.Quad, "glow", quad),
         0,
     );
@@ -68,7 +66,8 @@ fn sprite_texel(x: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) u32 
 
 fn cell_texel(cell: u32, tx: u32, ty: u32, lx: u32, ly: u32) u32 {
     if (layout.get(layout.Cell, "present", cell) == 0) return 0;
-    const o = anim.origin(cell, 1, 1, push.pc.time, tx + ty);
+    const o = anim.origin(cell, 1, 1, push.pc.time, tx + ty) +
+        layout.page_origin(layout.Cell, "tint", cell);
     const px = (o & 0xffff) + lx;
     const py = (o >> 16) + ly;
     return texel_word(

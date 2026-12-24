@@ -3,13 +3,16 @@
 const std = @import("std");
 const draw = @import("engine:draw.zig");
 const layout = @import("engine:shader/layout.zig");
+const body_runs = @import("engine:sheet/body_runs.zig");
 const blob = @import("blob");
 const palette = @import("palette");
 const base_ink = @import("ink.zig");
+const land_pack = @import("../land/pack.zig");
 
 const sheet_blob align(@alignOf(u32)) = @embedFile("sheet").*;
 const material_blob align(@alignOf(u32)) = @embedFile("material").*;
 const menu_blob align(@alignOf(u32)) = @embedFile("menu").*;
+const bodies_blob align(@alignOf(body_runs.Header)) = @embedFile("bodies").*;
 const sheet_w_texels = w_texels(&sheet_blob);
 const menu_w_texels = w_texels(&menu_blob);
 const material_w_texels = w_texels(&material_blob);
@@ -42,6 +45,7 @@ fn image_of(
 pub const colors = image_of(&sheet_blob, layout.ColorTexel);
 pub const material = image_of(&material_blob, layout.MaterialTexel);
 pub const menu = image_of(&menu_blob, layout.ColorTexel);
+pub const bodies: body_runs.Kept = .in(&bodies_blob);
 
 pub fn elevation(x: u32, y: u32) u32 {
     const per = layout.material_px;
@@ -133,8 +137,9 @@ pub fn block_drawn(tx: usize, ty: usize, w: usize, h: usize) bool {
 
 test "sheet header and emptiness" {
     try std.testing.expectEqual(@as(u32, 256 * 16 / 8), colors.w);
-    // the drawn 2560 rows, then the blade pack's (kb/blade-atlas.txt), in the u8 tile range
-    try std.testing.expect(colors.h > 2560 and colors.h <= 256 * layout.tile_px);
+    // the first page (the drawn 2560 rows, then the blade pack's), then the land's
+    const rows = layout.second_page_row + land_pack.rows;
+    try std.testing.expectEqual(rows * layout.tile_px, colors.h);
     try std.testing.expectEqual(@as(u32, 256 * 16 / 2), material.w);
     try std.testing.expectEqual(colors.h, material.h);
     try std.testing.expectEqual(draw.content_hash(menu.w, menu.h, menu.texels), menu.hash);

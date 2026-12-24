@@ -33,10 +33,10 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   particle.zig (the pool's motion over a game's kinds), text.zig (pen, fit and wrap over a game's
   font), sheet/ (cells, strips, three slice runs), tile/ (grid, band, sight), data/, audio/
   (maker/: the live sound makers; the per tick sound set, segment.zig the recipe shapes, layered.zig
-  sounds of several layers, bank.zig a game's encoded sounds), dump.zig (the state dump by
-  reflection), Host.zig (what an exe hands a game library, its Api and layout
-  stamp), dev/ (captures, meter, golden, exhaustive, test reach: what only checks; Reload.zig the
-  library swap).
+  sounds of several layers or as code, made/ the parts of those, bank.zig a game's encoded sounds),
+  dump.zig (the state dump by reflection), Host.zig (what an exe hands a game library, its Api and
+  layout stamp), dev/ (captures, meter, golden, exhaustive, test reach: what only checks; Reload.zig
+  the library swap).
   Never imports game code (zig rejects a path outside a module); the shaders' spirv builds
   import engine files as engine:<path> too.
 - src/game/: content and rules via @import("engine:<path>"); src/game/sim.zig is the headless
@@ -62,17 +62,24 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   frame; packed first into the same free tiles (src/game/art/form/vampire/pack.zig).
   mobs/: the picked mobs, a png each, trimmed and packed into the sheet's free tiles at build
   (src/game/art/mob/pack.zig, tool/derive/mob_pack.zig).
+  pirate/: a png a hat and level with its marks, written by workfiles/art/pirate/game.py;
+  tool/bodies.zig packs them as colour runs, the renderer shows them by number (engine
+  sheet/body_runs.zig, sheet/Live.zig).
   blades/: the blade, claw and smear specs; tool/derive.zig renders and packs them under
-  the sheet at build (kb/blade-atlas.txt). tool/ top: one file per build step, plus
-  shader.zig (the build's spirv helper) and blob.zig; derive/ the derive step's parts.
+  the sheet at build (kb/blade-atlas.txt).
+  land.png, land_elevation.png: the drawn land, written by agent/workfiles/art/world/pack.py; the
+  sheet's second page, from tile row 256 on: src/game/art/land/pack.zig says where each piece,
+  paint, ground edge and tree lies and how the game asks, tool/derive/land.zig draws them.
+  tool/ top: one file per build step, plus shader.zig (the build's spirv helper) and blob.zig;
+  derive/ the derive step's parts.
   tool/art/ (module art): what the bakes, px and tests share (Grid, cli, the grader, blade.zig
   + blade/: the spec renderer, a file per weapon with its looks and hits, paint, saber);
   tool/image/ (module image; png its own module the game imports): codecs, files, palette
   lookup. agent/ imports them, never back. agent/ is only tooling: agent/workfiles/ the art
   working files behind the pngs (models, recipes, grids; the pngs stay the source).
-  menu.png (the skill tree art) is the second atlas: tool/menu.zig bakes it, a Size.menu
-  sprite samples it; menu_spots.txt the node spots (tool/spot.zig parses it into a blob
-  src/game/skilltree/Spot.zig reads; model: agent/workfiles/blender/tree_menu.py; layout:
+  menu.png (the skill tree art) is the second atlas: tool/menu.zig bakes it, a screen sprite
+  with Size.second_page samples it; menu_spots.txt the node spots (tool/spot.zig parses it into a
+  blob src/game/skilltree/Spot.zig reads; model: agent/workfiles/blender/tree_menu.py; layout:
   src/game/art/menu/skilltree.zig, a test checks).
   tool/sfx.zig renders src/game/audio/recipe.zig and encodes it adpcm in a build step (only on
   a sound change); the mixer decodes each voice as it plays.

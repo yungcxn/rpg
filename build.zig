@@ -98,6 +98,7 @@ pub fn build(b: *std.Build) void {
         twin(b, libs.blob, optimize),
         twin(b, libs.art, optimize),
         twin(b, bakers.derive, optimize),
+        twin(b, bakers.bodies, optimize),
         twin(b, bakers.ink, optimize),
         twin(b, on_demand.listen, optimize),
         twin(b, on_demand.loud, optimize),
@@ -131,6 +132,7 @@ const Libs = struct {
     blade_pack: *std.Build.Module,
     mob_pack: *std.Build.Module,
     vampire_pack: *std.Build.Module,
+    pirate_pack: *std.Build.Module,
     // the art libs (tool/art.zig) the build's bakes and the agent's tools share
     art: *std.Build.Module,
     // -Ddev (kb/design/code.txt dev mode): the exe plus the game library it reloads, F1/F2/F3,
@@ -182,6 +184,12 @@ const Libs = struct {
                     .{ .name = "blob", .module = blob },
                 },
             }),
+            .pirate_pack = b.createModule(.{
+                .root_source_file = b.path("src/game/art/form/pirate/pack.zig"),
+                .imports = &.{
+                    .{ .name = "blob", .module = blob },
+                },
+            }),
             .art = b.createModule(.{
                 .root_source_file = b.path("tool/art.zig"),
                 .imports = &.{
@@ -226,6 +234,16 @@ fn derive(b: *std.Build, libs: Libs, engine: tools_engine.Table) Pngs {
         .{ .name = "run", .module = file_module(b, "src/game/art/base/run.zig") },
         .{ .name = "Stamp", .module = file_module(b, "src/game/art/base/Stamp.zig") },
         engine.get("shader/dither.zig"),
+        engine.get("shader/layout.zig"),
+        .{ .name = "land_pack", .module = b.createModule(.{
+            .root_source_file = b.path("src/game/art/land/pack.zig"),
+            .imports = &.{
+                .{ .name = "palette", .module = libs.palette },
+                engine.get("shader/layout.zig"),
+                engine.get("shader/hash.zig"),
+                engine.get("sheet/cell.zig"),
+            },
+        }) },
         .{ .name = "cyborg_band", .module = file_module(b, "src/game/art/form/cyborg_band.zig") },
         .{
             .name = "arm_band",
@@ -236,7 +254,8 @@ fn derive(b: *std.Build, libs: Libs, engine: tools_engine.Table) Pngs {
         .{ .name = "card", .module = file_module(b, "src/game/card.zig") },
     });
     const run = b.addRunArtifact(b.addExecutable(.{ .name = "derive", .root_module = tool }));
-    for ([_][]const u8{ "sheet", "normals", "elevation", "menu" }) |drawn| {
+    const pngs = [_][]const u8{ "sheet", "normals", "elevation", "menu", "land", "land_elevation" };
+    for (pngs) |drawn| {
         const path = b.path(b.fmt("assets/{s}.png", .{drawn}));
         run.addPrefixedFileArg(b.fmt("--{s}=", .{drawn}), path);
     }
@@ -268,6 +287,35 @@ fn derive(b: *std.Build, libs: Libs, engine: tools_engine.Table) Pngs {
     };
 }
 
+const Bodies = struct {
+    store: std.Build.LazyPath,
+    pirate_pack: std.Build.LazyPath,
+    tool: *std.Build.Module,
+};
+
+// tool/bodies.zig: the pngs of the bodies the game shows by number (engine sheet/body_runs.zig)
+fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
+    const tool = host_module(b, "tool/bodies.zig", .fast, &.{
+        .{ .name = "blob", .module = libs.blob },
+        .{ .name = "png", .module = libs.png },
+        .{ .name = "image", .module = libs.image },
+        .{ .name = "art", .module = libs.art },
+        .{ .name = "pirate_pack", .module = libs.pirate_pack },
+        engine.get("shader/layout.zig"),
+        engine.get("sheet/body_runs.zig"),
+    });
+    const run = b.addRunArtifact(b.addExecutable(.{ .name = "bodies", .root_module = tool }));
+    for (names_in(b, "assets/pirate", ".png")) |set| {
+        run.addPrefixedFileArg("--pirate=", b.path(b.fmt("assets/pirate/{s}.png", .{set})));
+        run.addPrefixedFileArg("--marks=", b.path(b.fmt("assets/pirate/{s}.txt", .{set})));
+    }
+    return .{
+        .store = run.addPrefixedOutputFileArg("--out_bodies=", "bodies.bin"),
+        .pirate_pack = run.addPrefixedOutputFileArg("--out_pirate=", "pirate_pack.bin"),
+        .tool = tool,
+    };
+}
+
 // the baked files the game embeds, by import name
 const Blobs = struct {
     sheet: std.Build.LazyPath,
@@ -280,6 +328,8 @@ const Blobs = struct {
     blade_pack: std.Build.LazyPath,
     mob_pack: std.Build.LazyPath,
     vampire_pack: std.Build.LazyPath,
+    bodies: std.Build.LazyPath,
+    pirate_pack: std.Build.LazyPath,
 
     fn embed(blobs: Blobs, m: *std.Build.Module) void {
         inline for (@typeInfo(Blobs).@"struct".field_names) |field| {
@@ -293,6 +343,7 @@ const Bakers = struct {
     // the zig root of the overworld's tile grids, linked beside the blobs
     grids: std.Build.LazyPath,
     derive: *std.Build.Module,
+    bodies: *std.Build.Module,
     sheet: *std.Build.Module,
     menu: *std.Build.Module,
     ink: *std.Build.Module,
@@ -306,6 +357,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
         .{ .name = "palette", .module = libs.palette },
         engine.get("shader/normals.zig"),
         engine.get("shader/layout.zig"),
+        engine.get("sheet/bevel.zig"),
         engine.get("draw.zig"),
         .{ .name = "blob", .module = libs.blob },
     };
@@ -333,6 +385,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
     const run_ink = run_tool(b, "ink", ink_tool);
     run_ink.addFileArg(pngs.sheet);
 
+    const bodies = pack_bodies(b, libs, engine);
     const recipes = recipes_module(b, engine);
     const world = overworld(b, libs, engine, recipes, sheet_bin);
     const run_sfx = run_tool(b, "sfx", host_module(b, "tool/sfx.zig", .debug, &.{
@@ -362,9 +415,12 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
             .blade_pack = pngs.blade_pack,
             .mob_pack = pngs.mob_pack,
             .vampire_pack = pngs.vampire_pack,
+            .bodies = bodies.store,
+            .pirate_pack = bodies.pirate_pack,
         },
         .grids = world.grids,
         .derive = pngs.tool,
+        .bodies = bodies.tool,
         .sheet = sheet_tool,
         .menu = menu_tool,
         .ink = ink_tool,
@@ -446,9 +502,13 @@ fn recipes_module(b: *std.Build, engine: tools_engine.Table) *std.Build.Module {
     return b.createModule(.{
         .root_source_file = b.path("src/game/audio/recipe.zig"),
         .imports = &.{
+            engine.get("Rng.zig"),
             engine.get("audio/synth.zig"),
             engine.get("audio/segment.zig"),
             engine.get("audio/layered.zig"),
+            engine.get("audio/made/signal.zig"),
+            engine.get("audio/made/Throat.zig"),
+            engine.get("audio/made/matter.zig"),
         },
     });
 }

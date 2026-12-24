@@ -3,7 +3,6 @@
 const std = @import("std");
 const spv = std.spirv;
 const layout = @import("engine:shader/layout.zig");
-const anim = @import("engine:shader/anim.zig");
 const push = @import("engine:shader/push.zig");
 const sprite = @import("engine:shader/sprite.zig");
 
@@ -30,7 +29,7 @@ export fn main() callconv(.spirv_vertex) void {
     if (inst > 0) {
         const s = sprite.buffer.items[inst - 1];
         const shape = sprite.shape(s);
-        org = anim.origin(s.cell, shape.w, shape.h, push.pc.time, shape.phase);
+        org = sprite.world_origin(s, shape.w, shape.h, shape.phase);
         origin = sprite.at(s);
         uv = at_corner * shape.drawn;
         pos = origin - layout.art_origin(push.pc.cam) + uv;

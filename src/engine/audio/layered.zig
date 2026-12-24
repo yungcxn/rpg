@@ -1,6 +1,7 @@
 //! a sound of layers that sound together, each a source through its own filter and envelope, pure
 
 const std = @import("std");
+const builtin = @import("builtin");
 const audio_synth = @import("engine:audio/synth.zig");
 const Rng = @import("engine:Rng.zig");
 
@@ -98,23 +99,64 @@ pub const Echo = struct { every: f32, again: f32, soft: f32 = 0.5, tail: f32 };
 
 pub const Patch = struct { layers: []const Layer, echo: ?Echo = null };
 
-/// a sound of the game: a line of segments one after another, or a patch
+/// a sound written as code: `make` returns its samples, -1 to 1, as many as `seconds` say
+pub const Made = struct {
+    seconds: f32,
+    make: *const fn (std.mem.Allocator) std.mem.Allocator.Error![]f32,
+
+    /// `voice` called with an allocator, then `args`: a take, a level
+    pub fn of(comptime seconds: f32, comptime voice: anytype, comptime args: anytype) Made {
+        const Call = struct {
+            fn make(gpa: std.mem.Allocator) std.mem.Allocator.Error![]f32 {
+                return @call(.auto, voice, .{gpa} ++ args);
+            }
+        };
+        return .{ .seconds = seconds, .make = Call.make };
+    }
+
+    fn render(made: Made, gpa: std.mem.Allocator, out: []i16) RenderError!void {
+        var arena: std.heap.ArenaAllocator = .init(gpa);
+        defer arena.deinit();
+        const samples = try made.make(arena.allocator());
+        if (samples.len != out.len) {
+            const lasts = @as(f32, @floatFromInt(samples.len)) / rate;
+            if (!builtin.is_test)
+                std.debug.print("lasts {d:.5} s, written {d:.5}\n", .{ lasts, made.seconds });
+            return error.WrongLength;
+        }
+        for (out, samples) |*sample, value| {
+            sample.* = @intFromFloat(@round(std.math.clamp(value, -1, 1) * audio_synth.full_scale));
+        }
+    }
+};
+
+const RenderError = std.mem.Allocator.Error || error{WrongLength};
+
+/// a sound of the game: a line of segments one after another, a patch, or code
 pub const Sound = union(enum) {
     line: []const audio_synth.Segment,
     patch: Patch,
+    made: Made,
 
     pub fn samples(sound: Sound) usize {
         return switch (sound) {
             .line => |segments| audio_synth.samples_of(segments),
             .patch => |patch| samples_of(patch),
+            .made => |made| samples_in(made.seconds),
         };
     }
 
-    /// `out` and `mix` hold `samples` each; `mix` is only written by a patch
-    pub fn render(sound: Sound, mix: []f32, out: []i16) void {
+    /// `out` and `mix` hold `samples` each; `mix` is only written by a patch, only code allocates
+    pub fn render(
+        sound: Sound,
+        gpa: std.mem.Allocator,
+        mix: []f32,
+        out: []i16,
+    ) RenderError!void {
         switch (sound) {
             .line => |segments| audio_synth.render(segments, out),
             .patch => |patch| render_patch(patch, mix, out),
+            .made => |made| try made.render(gpa, out),
         }
     }
 };
@@ -494,4 +536,27 @@ test "a patch starts and ends at silence, the same every time" {
     try std.testing.expectEqualSlices(i16, &once, &twice);
     try std.testing.expectEqual(0, once[0]);
     try std.testing.expectEqual(0, once[once.len - 1]);
+}
+
+fn ramp(gpa: std.mem.Allocator, top: f32) ![]f32 {
+    const out = try gpa.alloc(f32, rate / 100);
+    for (out, 0..) |*sample, i| {
+        sample.* = top * @as(f32, @floatFromInt(i)) / @as(f32, @floatFromInt(out.len - 1));
+    }
+    return out;
+}
+
+test "code is a sound: its samples as made, cut at full scale, a wrong length refused" {
+    const t = std.testing;
+    const sound: Sound = .{ .made = .of(0.01, ramp, .{2}) };
+    var out: [rate / 100]i16 = undefined;
+    try t.expectEqual(out.len, sound.samples());
+    try sound.render(t.allocator, &.{}, &out);
+    try t.expectEqual(0, out[0]);
+    try t.expectEqual(audio_synth.full_scale, out[out.len - 1]);
+    try t.expectEqual(audio_synth.full_scale, out[out.len * 3 / 4]);
+    try t.expectApproxEqAbs(32767.0 / 2.0, @as(f32, out[out.len / 4]), 200);
+    var short: [100]i16 = undefined;
+    const wrong: Made = .of(0.02, ramp, .{1});
+    try t.expectError(error.WrongLength, wrong.render(t.allocator, &short));
 }

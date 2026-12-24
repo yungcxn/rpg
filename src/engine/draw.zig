@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const layout = @import("engine:shader/layout.zig");
+const body_runs = @import("engine:sheet/body_runs.zig");
 
 pub const Image = struct {
     w: u32,
@@ -24,6 +25,8 @@ pub const Atlases = std.EnumArray(Atlas, Image);
 
 pub const Config = struct {
     atlases: Atlases,
+    // the bodies a sprite names by number (layout.body_of)
+    bodies: body_runs.Kept = .{},
     // each palette index's counterpart under each status tint (Cell.tint): the game's maps
     tints: [layout.tints_max][16]u4 = @splat(std.simd.iota(u4, 16)),
     // each index in the second look a still sprite may mix in (Cell.ticks)

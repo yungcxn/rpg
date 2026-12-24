@@ -125,10 +125,6 @@ class Body(Alien):
         if s.side_ != 'right': s.softv += (-abs(s.y - y) * 1.6 + s.vx * s.f * 2.2) * .3 * .7       # what hangs trails: it spreads to both sides
         a = s.aim or (0, 0); s.swing = [lerp(q, r, .45) for q, r in zip(s.swing, a)]; s.aim = None
     def turn(s, dir): s.dir = dir; s.softv -= 3
-    def go(s, *a, **k):                             # who never touches the ground raises no dust
-        dust = s.c.dust
-        if s.kind == 'grey': s.c.dust = lambda *a: None
-        yield from super().go(*a, **k); s.c.dust = dust
     def dash(s, dx=64, dy=0):
         s.solid = False; s.dir = ('down' if dy > 0 else 'up') if dy else 'right' if dx > 0 else 'left'; yield from scene.LEAP[s.kind](s, abs(dy or dx), (0, 1 if dy > 0 else -1) if dy else (1, 0)); s.solid = True
 def _greyF(s, n, q, k, run):

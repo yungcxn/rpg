@@ -22,7 +22,7 @@ const mob_states = std.EnumArray(sim.entity_mob.Kind, usize).init(.{
     .pigeonhole = 2113,
     .ogre = 23671,
     .cobra = 8813,
-    .suit = 30036,
+    .suit = 32686,
     .demon = 39100,
 });
 const grazer_exact_states = 131551;
@@ -536,10 +536,12 @@ fn check_own_step(st: Step, b: MobKey) walk.Fail!void {
             if (b.clock > suit.breath or (now == .chokes and b.clock > 0))
                 return own_fail("a breath too deep, or one as he chokes", st, b);
             // the case may come open in this very step, before the blow
-            const open = was == .opens or was == .wants;
+            const open = was == .opens or was == .wants or was == .springs;
             const shut = open and st.ev == .hit and st.blow.damage > 0;
             if (now == .chokes and was != .chokes and !shut and was != .breathes)
                 return own_fail("a choke without cause", st, b);
+            if (now == .springs and b.own_count == 0)
+                return own_fail("a suit springs whose case was never shut", st, b);
             if (now == .breathes and was != .breathes and was != .opens)
                 return own_fail("a breath without his case", st, b);
         },

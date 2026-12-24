@@ -149,3 +149,15 @@ input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px;
 .overview .set p { margin: 8px 0 0; }
 .overview .set .tag { width: fit-content; margin-bottom: 8px; }
 .overview canvas { display: block; image-rendering: pixelated; }
+
+.stage.board { display: block; overflow-x: auto; }
+.board table { margin: 0 auto; border-collapse: collapse; font-size: 14px; }
+.board th, .board td { padding: 2px 3px; text-align: center; font-weight: 500; }
+.board .first { padding-left: 22px; }
+.board .event { text-align: right; white-space: nowrap; }
+.board button { padding: 4px 9px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--raise); color: inherit; font: inherit; cursor: pointer; }
+.board .event button { border: 0; background: none; color: var(--muted); }
+.board .cell { min-width: 52px; }
+.board .cell.heard { color: var(--muted); }
+.board .cell.on, .board button:hover { border-color: var(--accent); color: var(--accent); }

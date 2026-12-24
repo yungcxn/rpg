@@ -3,6 +3,7 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const world_grid = @import("../../../world/grid.zig");
+const game_overworld = @import("../../../overworld.zig");
 const Loose = @import("../../../entity/Loose.zig");
 const Status = @import("../../../entity/Status.zig");
 const entity_mob = @import("../../../entity/mob.zig");
@@ -13,6 +14,8 @@ const Scene = @import("../../Scene.zig");
 const fight_hit = @import("../hit.zig");
 const hurt = @import("../hurt.zig");
 const fight_mob_loose = @import("loose.zig");
+const mob_voice = @import("voice.zig");
+const recipe = @import("recipe");
 const hp = @import("../../../fight/hp.zig");
 
 const fire_harm = entity_mob_demon.throw.harm;
@@ -51,14 +54,66 @@ const ring_starts = fixed.sub(12);
 const ring_ends = fixed.sub(74);
 const ring_squash = 54;
 
+const steps = [_]recipe.Id{ .demon_step, .demon_step_b };
+const rips = [_]recipe.Id{ .demon_rips, .demon_rips_b };
+const hurls = [_]recipe.Id{ .demon_hurl, .demon_hurl_b, .demon_hurl_c };
+const fires = [_]recipe.Id{ .demon_fire, .demon_fire_b, .demon_fire_c };
+// by the flames on him: what burns hurts, he breathes shorter with each
+const breaths = [_]recipe.Id{
+    .demon_breath_0, .demon_breath_1, .demon_breath_2, .demon_breath_3, .demon_breath_4,
+};
+const breath_every = [breaths.len]u32{ 80, 54, 40, 28, 22 };
+const lits = [entity_mob_demon.flames_most]recipe.Id{
+    .demon_lit_1, .demon_lit_2, .demon_lit_3, .demon_lit_4, .demon_lit_5,
+};
+const step_every = 14;
+// ticks of his spent time left as he comes down on his knees
+const kneels_left = entity_mob_demon.spent_ticks - 30;
+
 /// after his turn: what leaves him, what burns on him, how he goes out
-pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
+pub fn turned(
+    scene: Scene,
+    i: usize,
+    event: ?entity_mob.Event,
+    target: @Vector(2, i32),
+) void {
     const mobs = scene.mobs;
     if (!mobs.alive(i)) return runs_out(scene, i);
-    if (event == .lunge and mobs.strike(i).thrown) throw(scene, i);
+    voice(scene, i, event);
+    if (event == .lunge and mobs.strike(i).thrown) throw(scene, i, target);
     if (entity_mob_demon.lets_go(mobs, i)) let_go(scene, i);
     light(scene, i);
     if (entity_mob_demon.does(mobs, i, .spent)) smoke(scene, i);
+}
+
+fn voice(scene: Scene, i: usize, event: ?entity_mob.Event) void {
+    const mobs = scene.mobs;
+    const left = mobs.timer[i];
+    if (event == .alert) mob_voice.say(scene, i, .demon_wing);
+    if (event == .windup) {
+        if (mobs.strike(i).thrown) mob_voice.say_one(scene, i, &rips) else {
+            mob_voice.say(scene, i, .demon_claw);
+        }
+    }
+    if (event == .lunge) mob_voice.say_one(scene, i, &hurls);
+    if (mobs.walked[i] and scene.tick % step_every == 0)
+        mob_voice.say(scene, i, steps[scene.tick / step_every % steps.len]);
+    if (entity_mob_demon.does(mobs, i, .bursts) and left == entity_mob_demon.burst_ticks)
+        mob_voice.say(scene, i, .demon_gather);
+    if (entity_mob_demon.does(mobs, i, .spent)) {
+        if (left == entity_mob_demon.spent_ticks) mob_voice.say(scene, i, .demon_cold);
+        if (left == kneels_left) mob_voice.say(scene, i, .demon_kneel);
+        if (left < kneels_left and left % breath_every[0] == 0)
+            mob_voice.say(scene, i, breaths[0]);
+    }
+    const flames: usize = @intCast(mobs.own.of(i).count);
+    // mute while he winds up, and with all five
+    const calm = mobs.state[i] == .chase or mobs.state[i] == .recover;
+    const due = switch (flames) {
+        inline 0...breaths.len - 1 => |burning| scene.tick % breath_every[burning] == 0,
+        else => false,
+    };
+    if (calm and due) mob_voice.say(scene, i, breaths[flames]);
 }
 
 // the cuts of his row lit on the shared table, or the flames another lit there counted in his row
@@ -76,7 +131,7 @@ fn light(scene: Scene, i: usize) void {
         for (0..@intCast(own.count - lit)) |_| scene.statuses.add(carrier, .burn, ticks, most);
         scene.parts.burst(.flame, mobs.feet(i), body_high, 5, 1.1, 1.2);
         scene.parts.burst(.ember_mote, mobs.feet(i), body_high, 4, 1.2, 0.8);
-        scene.play_at(.ignite, mobs.feet(i)[0]);
+        mob_voice.say(scene, i, lits[@intCast(own.count - 1)]);
     }
     const due = switch (own.count) {
         inline 1...ember_every.len => |flames| scene.tick % ember_every[flames - 1] == 0,
@@ -100,7 +155,7 @@ fn snuff(scene: Scene, i: usize) void {
     }
 }
 
-fn throw(scene: Scene, i: usize) void {
+fn throw(scene: Scene, i: usize, to: @Vector(2, i32)) void {
     const mobs = scene.mobs;
     _ = scene.statuses.spend(.mob(i), .burn);
     const left = mobs.face[i][0] < 0;
@@ -116,7 +171,7 @@ fn throw(scene: Scene, i: usize) void {
     scene.loose.add(.{
         .kind = .fire,
         .at = at,
-        .step = Loose.step_to(.fire, at, scene.player.feet_middle()),
+        .step = Loose.step_to(.fire, at, to),
         .by = i,
         .look = @backingInt(from),
     });
@@ -127,6 +182,7 @@ fn let_go(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
     const feet = mobs.feet(i);
     snuff(scene, i);
+    mob_voice.say(scene, i, .demon_bursts);
     const first = fixed.unit(mobs.face[i] * @Vector(2, i32){ ring_squash, 100 });
     for (fifths) |turn| {
         const way = fixed.rotate(first, turn);
@@ -176,6 +232,8 @@ const chill_ticks = 32;
 /// he runs out as ash over the first of his end's ticks, his skull comes down before it is over
 pub const melt_ticks = 68;
 pub const skull_lands = 54;
+const crumbles_at = 14;
+const slumps_at = 34;
 
 fn runs_out(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
@@ -187,8 +245,10 @@ fn runs_out(scene: Scene, i: usize) void {
     if (gone == skull_lands) {
         parts.burst(.dust, feet, 1, 8, 1.4, 0.2);
         scene.juice.shake = fight_hit.shake_ticks;
-        scene.play_at(.slam, feet[0]);
+        mob_voice.say(scene, i, .demon_skull);
     }
+    if (gone == crumbles_at) mob_voice.say(scene, i, .demon_crumble);
+    if (gone == slumps_at) mob_voice.say(scene, i, .demon_wing_b);
     if (gone >= melt_ticks) return;
     const left = 1 - @as(f32, @floatFromInt(gone)) / melt_ticks;
     const aside = fixed.from_floats(.{ parts.range(-wing_px, wing_px), 0 });
@@ -212,13 +272,13 @@ fn fly(scene: Scene, k: usize, lives: bool) bool {
     const high = high_of(from, things.age[k]);
     const head = fixed.box_about(at, .{ 2, 2 });
     if (world_grid.Tiles.first_solid_in(scene.solid, head) != null) {
-        burst(scene, at, high);
+        burst(scene, k, high);
         return false;
     }
     scene.parts.emit(.flame, at, high, .{ 0, 0, 0.2 });
     if (lives and from != .ring) return true;
     if (sears(scene, k, if (lives) flying_box else fire_box, fire_harm, .shot)) {
-        burst(scene, at, high);
+        burst(scene, k, high);
         return false;
     }
     if (!lives) lands(scene, k, from != .ring);
@@ -245,20 +305,26 @@ fn sears(
     return !met.nobody();
 }
 
-fn burst(scene: Scene, at: @Vector(2, i32), high: f32) void {
+fn burst(scene: Scene, k: usize, high: f32) void {
+    const at = scene.loose.at[k];
+    const from: From = @fromBackingInt(scene.loose.look[k]);
     scene.parts.burst(.flame, at, high, 8, 1.6, 1);
     scene.parts.burst(.ember_mote, at, high, 6, 1.4, 1.2);
-    scene.play_at(.ignite, at[0]);
+    // the five land on one tick: one run of fires
+    const one = mob_voice.one_of(scene, k, &fires);
+    scene.play_from(if (from == .ring) .demon_fires else one, at, 0);
 }
 
-// it found only turf, which burns; one he threw at the player is a crack in his shield
+// it found only ground, and turf burns; one he threw at the player is a crack in his shield
 fn lands(scene: Scene, k: usize, thrown: bool) void {
     const things = scene.loose;
     const at = things.at[k];
     const by = things.by[k];
     things.add(.{ .kind = .scorch, .at = at, .by = by });
-    things.add(.{ .kind = .blaze, .at = at, .by = by });
-    burst(scene, at, lands_high);
+    const tile = game_overworld.tile_index(fixed.px(at));
+    if (game_overworld.grids.surface[tile] == .grass)
+        things.add(.{ .kind = .blaze, .at = at, .by = by });
+    burst(scene, k, lands_high);
     scene.parts.burst(.clod, at, 1, 5, 1.4, 1.4);
     const player = scene.player;
     // who stands in it unhurt, still reeling from another blow, has not left it to the turf

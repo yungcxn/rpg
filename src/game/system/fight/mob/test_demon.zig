@@ -3,6 +3,7 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const game_overworld = @import("../../../overworld.zig");
+const world_ground = @import("../../../world/ground.zig");
 const Game = @import("../../../Game.zig");
 const Loose = @import("../../../entity/Loose.zig");
 const entity_mob_demon = @import("../../../entity/mob/demon.zig");
@@ -72,6 +73,19 @@ test "every cut lights a flame that stays and costs him no hp, a fire scroll's s
     for (0..400) |_| game.step(.empty);
     try t.expectEqual(3, flames(&game));
     try t.expectEqual(hp, game.mobs.hp[0]);
+}
+
+test "a fire that finds path or sand leaves a scorch and burns no longer, a crack all the same" {
+    for ([_]world_ground.Surface{ .grass, .path, .sand }) |surface| {
+        var game = met(far);
+        const at = test_util.ground_run(&game, .{ .surface = surface }, 2);
+        test_util.feet_at(&game, at + fixed.from_px(.{ 0, 90 }));
+        game.loose.add(.{ .kind = .fire, .at = at, .by = 0 });
+        things_run(&game, Loose.life.get(.fire));
+        try t.expectEqual(@intFromBool(surface == .grass), count(&game, .blaze));
+        try t.expectEqual(1, count(&game, .scorch));
+        try t.expectEqual(1, game.mobs.shield[0].cracks);
+    }
 }
 
 test "light three, let him spend them: a crack for each that finds turf, then he is cold and open" {

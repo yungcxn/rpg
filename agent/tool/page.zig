@@ -39,6 +39,8 @@ const usage =
     \\  frames n | from n | every n (all captures from 0 by 1) | src <path with {}> ({} is the
     \\  pane's source) | ms n (33) | hold n (500) | zoom n | cols n (frames a strip row) |
     \\  drawn 1 (a drawing past the screen's 320x180, a map; still one image px an art px) |
+    \\  board 1 (a step of .wav panes named <event> / <set> / <level> as one table: a cell a sound,
+    \\  a head plays its whole set) |
     \\  sound <a .wav> (plays with the strip from its first frame once its pane is clicked)
     \\
 ;
@@ -71,6 +73,7 @@ const TabJson = struct {
     ms: ?u32 = null,
     hold: ?u32 = null,
     zoom: ?u32 = null,
+    board: ?u32 = null,
     panes: []const PaneJson,
 };
 
@@ -138,7 +141,9 @@ const Page = struct {
         var first: ?usize = null;
         for (spec.steps, 0..) |step, i| {
             if (step.chapter != chapter) continue;
-            if (step.tabs[0].panes.len >= sets) return i;
+            const tab = step.tabs[0];
+            // a board has no picture to show there
+            if (tab.set.board == null and tab.panes.len >= sets) return i;
             first = first orelse i;
         }
         return first.?;
@@ -253,8 +258,10 @@ const Page = struct {
             json.typing = try self.page_path(.clips, typing_file);
             try self.files.put(self.gpa, json.typing.?, typing);
         }
-        if (!texts) try self.warn_loud_gap(tab, sounds.items);
-        return .{ .name = tab.name, .panes = panes };
+        // a board's sounds stand as loud as in the game: a step is quieter than the last blow
+        const is_board = tab.set.board != null;
+        if (!texts and !is_board) try self.warn_loud_gap(tab, sounds.items);
+        return .{ .name = tab.name, .board = tab.set.board, .panes = panes };
     }
 
     // null when its fault is reported
@@ -689,6 +696,31 @@ test "the overview's pictures come from the first step that shows every set" {
     try testing.expectEqual(0, dir.report.errors);
     try testing.expectEqual(null, steps[0].tabs[0].panes[0].still);
     for (steps[1].tabs[0].panes) |pane| try testing.expect(pane.still != null);
+}
+
+test "a board: sounds of any loudness in one step, never the overview's picture" {
+    var dir: TestPage = undefined;
+    try dir.init();
+    defer dir.deinit();
+    try dir.write_frame("cap/a_0.png", 100);
+    const page, const steps = try dir.build(
+        \\title t
+        \\chapter one | what
+        \\set a one | rule
+        \\step every sound
+        \\board 1
+        \\look here
+        \\pane swing / one / 1 | snd/x.wav
+        \\pane hit / one / 1 | snd/x.wav
+        \\step fight
+        \\look here
+        \\pane one | cap/a
+    );
+    _ = page;
+    try testing.expectEqual(1, steps[0].tabs[0].board.?);
+    try testing.expectEqualStrings("hit / one / 1", steps[0].tabs[0].panes[1].label);
+    try testing.expectEqual(null, steps[1].tabs[0].board);
+    try testing.expect(steps[1].tabs[0].panes[0].still != null);
 }
 
 test "a tab's panes share their frames, a faint change is a warning" {

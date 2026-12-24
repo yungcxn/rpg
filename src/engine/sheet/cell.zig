@@ -37,10 +37,27 @@ pub fn shimmering(cell_bits: u32) u32 {
     return @bitCast(flagged);
 }
 
+/// a map cell's tile on the sheet's second page
+pub fn second_page_tile(cell_bits: u32) u32 {
+    var flagged: layout.Cell = @bitCast(cell_bits);
+    flagged.tint = 1;
+    return @bitCast(flagged);
+}
+
 pub fn sprite(x: f32, y: f32, c: u32, w: u8, h: u8) layout.Sprite {
     std.debug.assert(w <= layout.max_sprite_tiles and h <= layout.max_sprite_tiles);
     const size: layout.Size = .{ .w = @intCast(w), .h = @intCast(h) };
     return .{ .x = x, .y = y, .cell = c, .size = @bitCast(size) };
+}
+
+/// a world sprite `s` with its art on the sheet's second page
+pub fn second_page(s: layout.Sprite) layout.Sprite {
+    var out = s;
+    var size: layout.Size = @bitCast(s.size);
+    std.debug.assert(!size.screen);
+    size.second_page = true;
+    out.size = @bitCast(size);
+    return out;
 }
 
 pub fn feet_up(s: layout.Sprite, px: i6) layout.Sprite {
@@ -126,7 +143,7 @@ pub fn menu_atlas(x: f32, y: f32, w_px: u32, h_px: u32) layout.Sprite {
         .w = @intCast(w_px / layout.tile_px),
         .h = @intCast(h_px / layout.tile_px),
         .screen = true,
-        .menu = true,
+        .second_page = true,
     };
     return .{
         .x = x,

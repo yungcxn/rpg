@@ -46,7 +46,8 @@ facts of this sheet:
   64-79 chain; 80-143 spare (the blade overlays left it 2026-12-07: never drawn into the sheet,
   the build packs assets/blades specs under it, kb/blade-atlas.txt); 144-159 the leopard
   (src/game/art/form/leopard.zig; 104-169 rows 144-155 used). Tile coordinates are u8 (255 max per
-  axis); rows 160 on are the build's blade pack.
+  axis); rows 160 to 255 are the build's blade pack, from 256 on the land's page, its rows counted
+  from 0 again (README assets).
   The packed mobs (assets/mobs/<mob>.png) fill the blocks listed as free in
   src/game/art/mob/pack.zig: a drawn px there fails the build; a lane that needs one takes it out
   of the list, the pack moves.

@@ -844,6 +844,7 @@ test {
     _ = @import("system/fight/test_special.zig");
     _ = @import("system/fight/test_shield.zig");
     _ = @import("system/fight/mob/test_ogre.zig");
+    _ = @import("system/fight/mob/test_voice.zig");
     _ = @import("system/fight/mob/test_cobra.zig");
     _ = @import("system/fight/mob/test_suit.zig");
     _ = @import("system/fight/mob/test_demon.zig");

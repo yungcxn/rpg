@@ -1,8 +1,9 @@
 # feather.py: the feathered hat, blood money: scimitar and pistol in both hands at once. the lights load the x on a foe, the heavy flips a coin and shoots every
-# foe who wears it whole. three stagings of that heavy: a high noon, b shot out of the air, c back turned
+# foe who wears it whole: one throw, and where they stand when its face is read says how: all ahead from the hip, one behind him and he whirls round, both hands to both sides
+import itertools
 from moves import *
 import man
-LEVELS = dict(x=(2,), none=(2,), **{f'{s}_{q}': l for s in 'abc' for q, l in (('big', (2,)), ('fight', (3,)))})
+LEVELS = dict(x=(2,), none=(2,), switch=(2,), big=(2,), fight=(3,))
 EDGE = (16, 160)                                     # nobody who matters stands nearer to the view's edge
 class Stage(Stage):
     def __init__(s, *a, **k): super().__init__(*a, **k); s.coins = []; s.marks = []; s.end = None; s.pits = []; s.lines = {}; s.each.append(s.sweep); s.each.append(lambda sc, t: piles(s, sc)); CUES.clear()
@@ -76,12 +77,6 @@ def dart(c, a, b, tones='Wso', n=4, w=2.0, l=20, wait_=0, on=None, z=5):     # a
         if k == n - 1 and on: on()
         s = h - L; put(sc, sliver(ang, max(3, L), w, tones, max(0, (k - n + 1) * .25)), ax + dx * s / far, max(ay, by) + 1, max(ay, by) - ay + au - dy * s / far, z)
     fan(c, d, n + 3, wait_)
-def ray(c, a, b, on=None, w=2.6, wait_=0):           # from the coin to the foe: the whole way at once, it stands while all else moves on, then torn from the coin on
-    ax, ay, au = a; bx, by, bu = b; dx, dy = bx - ax, (by - bu) - (ay - au); far = math.hypot(dx, dy) or 1; ang = math.degrees(math.atan2(dy, dx)); y = max(ay, by)
-    def d(sc, k):
-        if k == 1 and on: on()
-        put(sc, sliver(ang, max(4, far * (.55 if k == 0 else 1.02)), (w, w * 1.25, w * 1.15, w, w * .7, w * .5)[k], 'Wso' if k < 4 else 'sor', (0, 0, .08, .3, .55, .78)[k], 5), ax, y + 1, y - ay + au, 5)
-    fan(c, d, 6, wait_)
 # coins: thick, turning, a glint when the face comes round
 TURNS = (3, 2.6, 1.7, .6, 1.7, 2.6)
 def coin(k, r=3):
@@ -367,9 +362,9 @@ class Rogue(Him):
         finally: man.ARM = 12
     def palm(s): x, y = s.hand(); return s.world((x + 5, y - 8))      # where a coin stands on the open hand
     def cell(s):
-        p = s.live(); wide = cloak(s.wide, s.level, s.c.t, 2 if s.view == 'down' else 0, s.view == 'up') if s.wide else {}
+        p = s.live(); wide = cloak(s.wide, s.level, s.c.t, 2 if s.view == 'down' else 0, s.view != 'down') if s.wide else {}
         if s.view: h = [(lambda at, g=g: g[0](at, g[1])) if g else None for g in s.hold2]; return Cell({**wide, **cell(s.view, s.look, s.hat, p, *h).px}, True)
-        man.ARM = 12 + s.long; out, front = clad(s.look, p, (lambda at: s.weapon(at, s.ang)) if s.show else None, (lambda at: s.offhand(at, s.ang2)) if s.offhand else None); man.ARM = 12; put_head(out, 'right', s.look, s.hat, p); [lay(out, g) for g in front]; q = Cell(tidy(out), True)
+        man.ARM = 12 + s.long; out, front = clad(s.look, p, (lambda at: s.weapon(at, s.ang)) if s.show else None, (lambda at: s.offhand(at, s.ang2)) if s.offhand else None); man.ARM = 12; put_head(out, 'right', s.look, s.hat, p); [lay(out, g) for g in front]; q = Cell({**wide, **tidy(out)}, True)
         if s.open: x, y = s.hand(); q.px.update(ink({(x + a, y + b): v for b, r in enumerate(('o......', 'oo....o', '.oooooo', '.uuuuu.'), -2) for a, v in enumerate(r, -1) if v != '.'}))
         for g in s.over: q.px.update(g(s))
         return q.flip() if s.f < 0 else q
@@ -495,27 +490,19 @@ RW = P(sink=4, lean=.2, near=(4, -4), far=(7, -14), feet=((8, 0), (-7, 0)))
 RS = {1: P(sink=0, lean=-.05, near=(-6, -17), far=(12, -12), feet=((7, 0), (-6, 0)), tail=2), 2: P(sink=0, lean=-.12, near=(-8, -17), far=(12, -13), feet=((8, 0), (-6, -1)), tail=4), 3: P(sink=0, lean=-.2, near=(-9, -17), far=(12, -14), feet=((10, 0), (-6, -1)), tail=6, plait=3)}
 def down_(me, cut, to=None, shot=None, n=6, go=6, **k): yield from press(me, CW[me.level], CS[me.level], n, -186, 14, -3, -40, go, cut, to, shot, 1, **k)
 def back_(me, cut, to=None, shot=None, n=5, go=5, **k): yield from press(me, RW, RS[me.level], n, 78, -168, -2, -30, go, cut, to, shot, -1, **k)
-# a. paid in gold: the x is ON the foe. first hit a red stroke, second a gold x; whatever sends lead into it opens him: the third light him alone, the heavy all at once
+# the x is ON the foe: first hit a red stroke, second a gold x, and nothing but the heavy spends it
 CUES = []
 def cue(c, word):                                    # what is heard, and the line of the strip that belongs to it: it changes on the frame of the deed
     CUES.append((len(c.sc.frames), word)); keys.say(c.lines.pop(word)) if word in c.lines else None
-# the count: x-mark-parts, one part a red stroke, two the gold x. stamped on the body, piled over the head as the game piles every stack
-SIGN = (drawn("""r......
-rr.....
-.rrw...
-..rrw..
-...rrw.
-....rrw
-.....rw"""), drawn("""W.....s
-WW...ss
-.WW.ss.
-..Wss..
-.ss.oo.
-ss...oo
-s.....o"""))
-def gilt(r, w, tone='Wso'):                          # the gold x: two brushed arms in one piece, lit from the upper left
+# the count: x-mark-parts, one part a red stroke, two the gold x. stamped on the body, piled over the head as the game piles every stack: one small x a part
+SIGN = drawn("""Ws...ss
+.Ws.so.
+..sso..
+.rr.rr.
+rr...rr""")
+def gilt(r, w, tone='Wsr'):                          # the gold x: two thin brushed arms in one piece, lit from the upper left, red under them and at the brush's ends
     px = {}; [px.update(stroke(sl, r, w, '11', 3 + (sl < 0))) for sl in (1, -1)]
-    return {(x, y): tone[0] if (x - 1, y - 1) not in px and (x, y - 1) not in px else tone[2] if (x + 1, y + 1) not in px and (x, y + 1) not in px else tone[1] for x, y in px}
+    return {(x, y): tone[2] if (x, y + 1) not in px or abs(x) + abs(y) > r * 1.2 else tone[0] if (x, y - 1) not in px and x <= 0 and y <= 0 else tone[1] for x, y in px}
 class Mark:
     """four frames after the blow the part comes down on the foe like a brand (born), bites, and lies on him; hot: about to be shot; beat: struck while full; blaze: he lived through heads"""
     def __init__(s, foe, c, n=0): s.foe, s.c, s.n, s.born, s.hot, s.beat, s.blaze = foe, c, n, [-99, -99], None, -99, None; s.kept = -99; foe.mark = s; foe.over.append(s.draw); c.marks.append(s)
@@ -532,30 +519,28 @@ class Mark:
     def draw(s, foe):
         t = s.c.t; n = s.n - (s.n > 0 and t < s.born[s.n - 1])
         if not n: return {}
-        r, w = (11.5, 3.9) if foe.big else (10.5, 3.6); y0 = -foe.high - 1; k = t - s.born[n - 1]; px = {}
-        z = t - s.kept; big = foe.big
+        r, w = (11.5, 2.5) if foe.big else (10.5, 2.4); y0 = -foe.high - 1; k = t - s.born[n - 1]; px = {}
+        z = t - s.kept
         if 0 <= z < 9:
-            m = (1.36, 1.34, 1.3, 1.24, 1.18, 1.12, 1.07, 1.03, 1)[z]; R = (0, 0, 0, 3, 5, 7.5, 10, 13, 99)[z]; hot_, cold = gilt(r * m, w * m, 'WWW'), gilt(r * m, w * m, 'Wso'); px = {p: cold[p] if math.hypot(*p) < R else 's' if math.hypot(*p) < R + 1.6 else v for p, v in hot_.items()}
+            m = (1.36, 1.34, 1.3, 1.24, 1.18, 1.12, 1.07, 1.03, 1)[z]; R = (0, 0, 0, 3, 5, 7.5, 10, 13, 99)[z]; hot_, cold = gilt(r * m, w * m, 'WWW'), gilt(r * m, w * m); px = {p: cold[p] if math.hypot(*p) < R else 's' if math.hypot(*p) < R + 1.6 else v for p, v in hot_.items()}
             if z < 3: px.update({(a, b): 'k' if abs(a) + abs(b) < 2 else 'o' for a in range(-2, 3) for b in range(-2, 3) if abs(a) + abs(b) < 3})
         elif s.hot is not None: q = min(5, t - s.hot); px = gilt(r * (1.1 + .09 * q), w * (1.15 + .06 * q), 'WWs' if q < 4 else 'WWW')
-        elif n == 1: px = {(x, y + (-10, -4, 0)[min(k, 2)]): v for (x, y), v in stroke(1, r * (1.8, 1.45, 1.1, 1.05, 1)[min(k, 4)], (5, 4.4, 3.6, 3.2, 2.8)[min(k, 4)], ('WW', 'WW', 'Ws', 'so', 'rr')[min(k, 4)], 3).items()}
-        elif k < 2: px = {**stroke(1, r, 2.8, 'rr', 3), **{(x, y - (12, 5)[k]): v for (x, y), v in stroke(-1, r * (1.9, 1.5)[k], (5.4, 4.8)[k], 'WW', 2).items()}}
-        elif k < 7: px = gilt(r * (1.4, 1.4, 1.25, 1.14, 1.05)[k - 2], w * (1.35, 1.3, 1.2, 1.1, 1)[k - 2], ('WWW', 'WWs', 'Wss', 'Wss', 'Wso')[k - 2])
-        else: z = t - s.beat; px = gilt(r * (1.22, 1.16, 1.08, 1)[min(3, z)] if z < 3 else r, w, 'WWs' if z < 3 else 'Wss' if s.blaze is not None and t % 8 < 4 or t % 26 > 22 else 'Wso')
-        if big and (k >= 7 or n == 1 and k > 4) and s.hot is None: px = {**{(x + a, y + b): 'r' for x, y in px for a, b in N4}, **px}      # its own horn is gold: a red rim holds the x off it
+        elif n == 1: px = {(x, y + (-10, -4, 0)[min(k, 2)]): v for (x, y), v in stroke(1, r * (1.8, 1.45, 1.1, 1.05, 1)[min(k, 4)], (3.6, 3.1, 2.6, 2.2, 1.9)[min(k, 4)], ('WW', 'WW', 'Ws', 'so', 'rr')[min(k, 4)], 3).items()}
+        elif k < 2: px = {**stroke(1, r, 1.9, 'rr', 3), **{(x, y - (12, 5)[k]): v for (x, y), v in stroke(-1, r * (1.9, 1.5)[k], (3.8, 3.3)[k], 'WW', 2).items()}}
+        elif k < 7: px = gilt(r * (1.4, 1.4, 1.25, 1.14, 1.05)[k - 2], w * (1.35, 1.3, 1.2, 1.1, 1)[k - 2], ('WWW', 'WWs', 'Wss', 'Wss', 'Wsr')[k - 2])
+        else: z = t - s.beat; px = gilt(r * (1.22, 1.16, 1.08, 1)[min(3, z)] if z < 3 else r, w, 'WWs' if z < 3 else 'Wss' if s.blaze is not None and t % 8 < 4 or t % 26 > 22 else 'Wsr')
         return {(x, y + y0): v for (x, y), v in ink(px).items()}
 def mark(f, c, n=1): m = getattr(f, 'mark', None) or Mark(f, c); [m.add() for _ in range(n)]
 def wears(q): m = getattr(q, 'mark', None); return bool(m and m.n == 2)
 def branded(q, c): getattr(q, 'mark', None) or Mark(q, c); q.mark.n = 2; return q                      # he comes with the whole x on him
 def crown(q): K = CRAB('walk') if not q.big else BANG('walk'); return -min(y for x, y in K[0].px if abs(x) <= 16)
-def piles(c, sc):                                    # bottom 2 px over the head; the second part drops onto the first and closes it to the x
+def piles(c, sc):                                    # as the game does it: bottom 2 px over the head, each part 3 px over the last and whole on top of it, landing with a 2 px drop
     for m in c.marks:
         q = m.foe
-        if q.hidden or not m.n or getattr(q, 'done', 0): continue
-        i = m.n - 1 if c.t - m.born[m.n - 1] >= 2 else m.n - 2
-        if i < 0: continue
-        k = c.t - m.born[i] - 2; z = c.t - m.kept; px = SIGN[i]; up = (5, 6, 6, 5, 3, 1, 0, 1)[z] if 0 <= z < 8 else max(0, 2 - k // 2) + (1 if k < 2 else 0); px = {p: 'W' if v != 'k' else v for p, v in px.items()} if 0 <= z < 6 or 0 <= k < 2 else px
-        sc.over(Cell(px, True), q.x, q.y - max(q.lift, 0) - crown(q) - 3 - up - max(y for _, y in px))
+        if q.hidden or getattr(q, 'done', 0): continue
+        for i in range(m.n):
+            k = c.t - m.born[i] - 2
+            if k >= 0: sc.over(Cell(SIGN, True), q.x, q.y - max(q.lift, 0) - crown(q) - 3 - 3 * i - max(0, 2 - k) - max(y for _, y in SIGN))
 def xs(c): return sorted((q for q in alive(c) if wears(q) and -4 < q.x < 178), key=lambda q: abs(q.x - c.me.x))
 def flare(L, n=5):                                   # first the x alone: white, bigger, and he who wears it stands stiff
     for q in L: q.mark.hot = q.c.t; q.stunned = max(q.stunned, n + 6); q.way = None; q.vx = q.vy = 0; q.shake = 1
@@ -643,14 +628,14 @@ uWWyuuyWWww
 DULL = dict(W='u', s='u', o='w', u='w')
 def ramp(px, m): return {q: m.get(v, v) for q, v in px.items()}
 class Flip:
-    """a coin in the air from a to b (x, y, up); hang: it goes up and stays there. shows(face) turns it to the view: from here on it is known"""
-    def __init__(s, c, a, b, high=30, n=11, hang=False, r=3): s.c, s.a, s.b, s.high, s.n, s.hang, s.r = c, a, b, high, n, hang, r; s.t = 0; s.face = None; s.gone = False; s.at = a; c.each.append(s.draw); cue(c, 'coin-up')
+    """a coin in the air from a to b (x, y, up). shows(face) turns it to the view: from here on it is known"""
+    def __init__(s, c, a, b, high=30, n=11): s.c, s.a, s.b, s.high, s.n = c, a, b, high, n; s.t = 0; s.face = None; s.gone = False; s.at = a; c.each.append(s.draw); cue(c, 'coin-up')
     def shows(s, face): s.face, s.since = face, s.c.t; x, y, u = s.at; cue(s.c, face); s.c.lit(x, y, 26, 4) if face == 'head' else None; s.c.burst('goo', x, y, u, 9, 2.2, lift=.9, life=12) if face == 'head' else None
     def lost(s, way=1): s.gone = True; x, y, u = s.at; q = Coin(s.c, x, y, u, 2.8 * way, .45, 2.4, .5, 4, 34, .4); q.soon = 1; q.dull = True; cue(s.c, 'coin-lost')
     def draw(s, sc, t):
         if s.gone: return
-        s.t += 1; k = min(1, s.t / s.n); (ax, ay, au), (bx, by, bu) = s.a, s.b; e = EASE['out'](k) if s.hang else k; old = s.at
-        s.at = lerp(ax, bx, e if s.hang else k), lerp(ay, by, k), (lerp(au, bu, e) + (math.sin(s.t * .5) if k >= 1 and s.face is None else 0)) if s.hang else lerp(au, bu, k) + 4 * s.high * k * (1 - k)
+        s.t += 1; k = min(1, s.t / s.n); (ax, ay, au), (bx, by, bu) = s.a, s.b; old = s.at
+        s.at = lerp(ax, bx, k), lerp(ay, by, k), lerp(au, bu, k) + 4 * s.high * k * (1 - k)
         x, y, u = s.at
         if s.face:
             z = t - s.since; px = FACE[s.face]
@@ -660,7 +645,7 @@ class Flip:
             return
         if k < 1:
             for i in range(1, 4): put(sc, {(0, 0): 'Wso'[i - 1], (0, 1): 'soo'[i - 1]}, x - (x - old[0]) * .8 * i, y, u - (u - old[2]) * .8 * i, 4, False)
-        sc.put(Cell(coin(s.t * (.8 if k < 1 else .34), s.r), True), x, y + 1, lift=u, shadow=True, z=5)
+        sc.put(Cell(coin(s.t * (.8 if k < 1 else .34)), True), x, y + 1, lift=u, shadow=True, z=5)
 # what the lead does. tail: one shot a foe, the x is spent, he opens as before. head: every shot kicks them higher, the weak burst in the air, the big one burns and keeps his x
 def bite(c, x, y, u, way=1, size=1.0):               # lead goes in: a white core where it enters, three torn tongues out of his far side, two frames, then sparks
     seed = random.randrange(90); T = [((-34, .75), (4, 1.25), (38, .7)), ((-46, .7), (-8, 1.2), (24, .95))][seed % 2]
@@ -740,9 +725,9 @@ class Loose:                                         # n frames in the air, turn
 def pulls(me, n=3):                                  # his hand on the hilt, out it comes with a crumb of turf
     S = me.stuck
     if not S: return
-    f = me.f; h = (max(-13, min(13, (S.x - me.x) * f + 5)), -S.h); yield from me.play(Key(P(sink=2, lean=-.12, near=h, far=(8, -9), feet=((6, 0), (-8, 0))), n, None, -5 if (S.x - me.x) * f < -13 else 0, ang2=-20)); me.stuck = None; S.gone = True; me.show = True; me.ang, me.lo, me.hi, me.side = S.ang, 1, 1, S.side; cue(me.c, 'blade-out')
+    f = me.f; far = (S.x - me.x) * f; d = min(-5 if far < -13 else 0, far + 18); h = (max(-13, min(13, far - d)), -S.h); yield from me.play(Key(P(sink=2, lean=-.12, near=h, far=(8, -9), feet=((6, 0), (-8, 0))), n + (d < -9), None, d, ang2=-20)); me.stuck = None; S.gone = True; me.show = True; me.ang, me.lo, me.hi, me.side = S.ang, 1, 1, S.side; cue(me.c, 'blade-out')
     me.c.burst('dirt', S.x, S.y, 2, 6, 1.6, lift=2.2, shape='chip', rest=10, glow=False, life=20)
-# a. high noon: blade in the turf, both hands for the coin and the pistol; he stands still, the one risk he takes
+# the throw: blade in the turf, both hands for the coin and the pistol; he stands still, the one risk he takes
 HILT = {1: 16, 2: 19, 3: 21}
 NOONW = P(sink=0, lean=-.14, near=(-7, -20), far=(8, -9), feet=((4, -1), (-6, 0)), tail=2); NOONS = {l: P(sink=2, lean=-.1, near=(-11, -HILT[l]), far=(8, -8), feet=((7, 0), (-8, 0))) for l in (1, 2, 3)}
 WIDE = P(sink=0, lean=.02, near=(6, -11), far=(9, -9), feet=((6, 0), (-6, 0))); THUMB = P(sink=0, lean=-.1, near=(9, -17), far=(9, -9), feet=((6, 0), (-6, 0)), head=(-1, -1)); PALM = P(sink=1, lean=-.04, near=(14, -8), far=(5, -5), feet=((7, 0), (-7, 0)), head=(0, 1))
@@ -751,14 +736,13 @@ def gust(c, y, f, n=11):                             # the wind before a duel: d
     for i in range(16): c.bit(c.me.x + f * random.uniform(20, 130), y + random.uniform(-14, 20), random.uniform(1, 7), -f * random.uniform(2.2, 3.8), 0, .1, .015, round(n * random.uniform(.5, .95)), 'WyyW' if i % 3 else 'lgg', shape='quill' if i % 3 == 0 else 'dot', streak=0 if i % 3 == 0 else 7, sway=.2)
 WILD = (P(sink=1, lean=.24, near=(10, -12), far=(12, -10), feet=((11, 0), (-9, 0)), tail=7), P(sink=0, lean=-.26, near=(6, -17), far=(10, -15), feet=((8, -2), (-7, 0)), tail=9, plait=4), P(sink=5, lean=.3, near=(10, -8), far=(12, -7), feet=((13, 0), (-10, 0)), tail=10, plait=-4), P(sink=0, lean=.04, near=(9, -18), far=(11, -15), feet=((4, 0), (-8, 0)), tail=6, plait=3))
 def kicked(p, **k): q = copy.copy(p); [setattr(q, a, b) for a, b in k.items()]; return q
-def noon(me, face, by=None):                         # by: a foe that runs into him while the coin is up: it is lost
+def heavy(me, face, by=None): me.busy = True; yield from throw(me, face, by); me.busy = False
+def throw(me, face, by=None):                        # up to the read face always the same px. by: a foe that runs into him while the coin is up: it is lost
     c, f, l = me.c, me.f, me.level; keys.tap('heavy'); cue(c, 'press-heavy'); me.calm = False
-    by_blade = me.stuck
-    if not me.stuck:
-        near_ang(me, -200); me.clip = 1
-        for i, _ in enumerate(me.play(Key(NOONW, 4, -200, 0, 'both', ang2=0))): me.lo = lerp(.28, 1, (i + 1) / 4); yield
-        yield from me.play(Key(NOONS[l], 2, -261, 0, 'line', True, ang2=20)); Stuck(me, 99); me.clip = None; cue(c, 'blade-in'); c.jolt = max(c.jolt, 2); c.burst('dirt', me.stuck.x, me.y + 1, 1, 8, 1.7, lift=2.2, shape='chip', rest=10, glow=False, life=20); c.dust(me.stuck.x, me.y, 5, -f)
-    yield from me.play(Key(WIDE, 2, None, 0 if by_blade else 5, 'both', ang2=30)); h = me.hand(); a = me.world((h[0] + 2, h[1] - 5)); me.long = 4; o = me.p; me.p = PALM; b = me.palm(); me.p = o; me.long = 0; C = Flip(c, a, b, 33, 11); gust(c, me.y, f)
+    near_ang(me, -200); me.clip = 1
+    for i, _ in enumerate(me.play(Key(NOONW, 4, -200, 0, 'both', ang2=0))): me.lo = lerp(.28, 1, (i + 1) / 4); yield
+    yield from me.play(Key(NOONS[l], 2, -261, 0, 'line', True, ang2=20)); Stuck(me, 99); me.clip = None; cue(c, 'blade-in'); c.jolt = max(c.jolt, 2); c.burst('dirt', me.stuck.x, me.y + 1, 1, 8, 1.7, lift=2.2, shape='chip', rest=10, glow=False, life=20); c.dust(me.stuck.x, me.y, 5, -f)
+    yield from me.play(Key(WIDE, 2, None, 5, 'both', ang2=30)); h = me.hand(); a = me.world((h[0] + 2, h[1] - 5)); me.long = 4; o = me.p; me.p = PALM; b = me.palm(); me.p = o; me.long = 0; C = Flip(c, a, b, 33, 11); gust(c, me.y, f)
     if by: c.go(rams(me, by, 6))
     yield from me.play(Key(THUMB, 2, None, 0, 'snap', ang2=30))
     for i in range(9):
@@ -768,89 +752,35 @@ def noon(me, face, by=None):                         # by: a foe that runs into 
     if by: me.long = 0; me.open = False; w = -1 if by.x > me.x else 1; C.lost(w); cue(c, 'struck'); yield from struck(me, w); by.hit(-1.6 * w, 0, 0, 14, 0, None, .4); yield from pulls(me); return
     C.shows(face); T = rolls(c, face); load = not T; T = T or honest(me, face); me.p = PALM; me.long, me.open = 4, True; yield; yield
     if face == 'tail' or load: flare([] if load else [q for q, *_ in T])
-    a0 = aim(me, T[0][0], (10, -8)); yield; near_ang(me, me.ang, a0); me.long, me.open = 0, False; yield from me.play(Key(kicked(FANNED, head=(0, 0), lean=0, hat=(0, 0)), 2, None, 0, 'both', ang2=a0)); C.gone = True
-    if face == 'tail': q = Coin(c, *C.at, .8 * f, .2, 1.4, .3, 3, 12, .5); q.dull = True
-    else: c.burst('goo', *C.at, 7, 2.4, lift=1, life=12); me.glow = 1
+    yield from (whirl(me, C, face) if not load and any((q.x - me.x) * f < 0 for q, *_ in T) else hip(me, C, face, T, load))
+def spends(me, C, face):                             # the coin off his hand: bones drop dull into the grass, the skull goes up in gold and stays in the blade
+    C.gone = True; me.long, me.open = 0, False
+    if face == 'tail': q = Coin(me.c, *C.at, .8 * me.f, .2, 1.4, .3, 3, 12, .5); q.dull = True
+    else: me.c.burst('goo', *C.at, 7, 2.4, lift=1, life=12); me.glow = 1
+CATCH = (9, -17)
+def kicks(me, n): c = me.c; c.burst('dirt', me.stuck.x, me.y + 1, 3, 9, 2.2, lift=3, shape='chip', rest=10, glow=False, life=22); Loose(me, n, 1 + (n > 14), (40, 44, 48)[me.level - 1], CATCH); me.ang = -100
+def catches(me, f, wide=(0, 0, 0)):                  # the blade comes down into his raised hand and on into a cut
+    c = me.c; p = Key(P(sink=0, lean=-.12, near=CATCH, far=(9, -7), feet=((6, 0), (-7, 0)), head=(-1, -1)), 3, ang2=20)
+    for i, _ in enumerate(me.play(p)): me.wide = wide[min(i + 1, 2)]; yield
+    me.wide = 0; me.show = True; me.ang, me.side, me.lo, me.hi = -55, 1, .28, 1; cue(c, 'blade-caught'); me.flash = 0
+    yield from me.play(Key(P(sink=4, lean=.3, near=(11, -8), far=(-7, -12), feet=((11, 0), (-9, 0)), tail=8, plait=-4), 3, 16, 2, 'line', True, ang2=-150)); c.dust(me.x + 9 * f, me.y, 6, f); me.glow = 0; yield from me.play(Key(me.p, 3, 20, 0, 'out'))
+def hip(me, C, face, T, load):                       # all of them ahead: high noon, from the hip, foe to foe
+    c, f, l = me.c, me.f, me.level
+    a0 = aim(me, T[0][0], (10, -8)); yield; near_ang(me, me.ang, a0); me.long, me.open = 0, False; yield from me.play(Key(kicked(FANNED, head=(0, 0), lean=0, hat=(0, 0)), 2, None, 0, 'both', ang2=a0)); spends(me, C, face)
     if face == 'tail' or load:
         for q, last, grave in T: yield from fanned(me, q, face, last, grave, load)
         yield from wait(2); return
-    n = 3 * len(T) + 5; yield from me.play(Key(P(sink=2, lean=.24, near=(5, -17), far=(10, -9), feet=((-14, -6), (4, 0)), tail=4), 2, None, 0, 'snap')); at = (9, -17); c.burst('dirt', me.stuck.x, me.y + 1, 3, 9, 2.2, lift=3, shape='chip', rest=10, glow=False, life=22); Loose(me, n, 1 + (n > 14), (40, 44, 48)[l - 1], at); me.ang = -100
+    yield from me.play(Key(P(sink=2, lean=.24, near=(5, -17), far=(10, -9), feet=((-14, -6), (4, 0)), tail=4), 2, None, 0, 'snap')); kicks(me, 3 * len(T) + 5)
     for i, (q, last, grave) in enumerate(T):
         p = WILD[i % 4]; side_(me, q); v = aim(me, q, p.far); near_ang(me, me.ang, v); me.p = p; me.ang2 = v; fires(me, q, face, last, grave, False, (1.25 if last else 1) * (.66 if l > 2 else .9)); c.dust(me.x - 8 * me.f, me.y, 4, -me.f); me.x -= .6 * me.f; yield
         o = WILD[(i + 1) % 4]; yield from me.play(Key(kicked(p, near=(1, -17), far=(p.far[0] - 3, p.far[1] - 3), lean=p.lean - .16, hat=(-1, -2)), 1, ang2=v - 20)); yield from me.play(Key(kicked(p.mix(o, .6), near=(2, -16)), 1, ang2=v - 6))
-    side_(me, f); yield from me.play(Key(P(sink=0, lean=-.12, near=at, far=(9, -7), feet=((6, 0), (-7, 0)), head=(-1, -1)), 3, ang2=20)); me.show = True; me.ang, me.side, me.lo, me.hi = -55, 1, .28, 1; cue(c, 'blade-caught'); me.flash = 0
-    yield from me.play(Key(P(sink=4, lean=.3, near=(11, -8), far=(-7, -12), feet=((11, 0), (-9, 0)), tail=8, plait=-4), 3, 16, 2, 'line', True, ang2=-150)); c.dust(me.x + 9 * f, me.y, 6, f); me.glow = 0; yield from me.play(Key(me.p, 3, 20, 0, 'out'))
+    side_(me, f); yield from catches(me, f)
 def side_(me, q):                                    # he turns to who stands behind him
     f = q if isinstance(q, int) else (1 if (q[0] if isinstance(q, tuple) else q.x) >= me.x else -1); turned(me, f)
 def fanned(me, q, face, last, grave, load):          # one shot from the hip, the free hand over the hammer: 4 frames
     side_(me, q); v = aim(me, q, (10, -8)); near_ang(me, me.ang, v); me.p = FAN; me.ang2 = v; fires(me, q, face, last, grave, load); yield
     yield from me.play(Key(FANNED, 1, ang2=v - 18)); yield from me.play(Key(kicked(FANNED, lean=0, hat=(0, 0)), 2, ang2=v - 4))
-# b. shot out of the air: he goes up after the coin, nothing on the ground reaches him
-FLIPW = P(sink=4, lean=.12, near=(9, -5), far=(6, -11), feet=((6, 0), (-6, 0)), head=(0, 1)); FLIPS = P(sink=0, lean=-.06, near=(8, -13), far=(6, -13), feet=((5, 0), (-5, 0)))
-LEAPW = P(sink=5, lean=.1, near=(2, -4), far=(4, -10), feet=((6, 0), (-6, 0)), head=(-1, 0)); LEAPS = P(sink=-1, lean=-.16, near=(4, -21), far=(11, -16), feet=((4, 3), (-5, 5)), tail=9, plait=4)
-DIVE = P(sink=1, lean=.16, near=(-10, -14), far=(10, -17), feet=((7, 1), (-6, 4)), tail=10, plait=-4); TUCK = P(sink=0, lean=.04, near=(-7, -17), far=(10, -16), feet=((5, -5), (-3, -6)), tail=6, plait=2); KICK = P(sink=0, lean=-.34, near=(-9, -15), far=(5, -20), feet=((9, -4), (1, -7)), tail=3, plait=5, head=(-1, -1), hat=(-2, -2)); REACH = P(sink=0, lean=.12, near=(-4, -20), far=(9, -15), feet=((7, 3), (-3, 4)), tail=9, plait=-5); LAND = P(sink=5, lean=.06, near=(-9, -10), far=(9, -14), feet=((9, 0), (-9, 0)), tail=5, head=(-1, 0))
-def doubloon(R, turn, mouth=0, hot=0):               # as big as a man: rim, field, the skull struck into it; turn: its face goes round, its edge is thick
-    w = math.cos(turn); sq = max(.12, abs(w)); px = {}; e = 3.2 * (1 - sq) * (1 if math.sin(turn) * w >= 0 else -1)
-    for y in range(-R, R + 1):
-        for x in range(-R - 3, R + 4):
-            if (x - e) ** 2 / (R * sq) ** 2 + (y / R) ** 2 <= 1: px[x, y] = 'u' if y > 0 else 'o'
-    for y in range(-R, R + 1):
-        for x in range(-R, R + 1):
-            X, Y = x / (R * sq), y / R; d = math.hypot(X, Y)
-            if d > 1: continue
-            v = ('W' if X + Y < -.3 else 's' if X + Y < .8 else 'o') if d > .83 else 'k' if d > .76 else 's' if hot else 'o'
-            jaw = .22 * mouth
-            if (X / .6) ** 2 + ((Y + .16) / .52) ** 2 < 1 or abs(X) < .36 and .2 < Y < .42 or abs(X) < .33 and .42 + jaw < Y < .62 + jaw: v = 'W' if X * .7 + Y < .3 else 'y'
-            if (abs(X) - .26) ** 2 + (Y + .1) ** 2 < .034: v = 'r' if hot and (abs(X) - .26) ** 2 + (Y + .1) ** 2 < .01 else 'k'
-            if abs(X) < .07 and .1 < Y < .24 or .42 <= Y <= .42 + jaw and abs(X) < .33 or .36 < Y < .62 + jaw and int((X + 2) * 9) % 2 == 0 and abs(X) < .3 and R > 8: v = 'k' if not (mouth and .42 <= Y <= .42 + jaw) else 'W'
-            px[x, y] = v
-    return ink(px)
-class Great:
-    """heads out of the air: the coin swells into the great doubloon and spits lead from its jaws, a volley each time its face comes round"""
-    def __init__(s, c, x, y, up, R=14): s.c, s.x, s.y, s.up, s.R, s.t0, s.hot, s.gone = c, x, y, up, R, c.t, -99, False; s.turn = 0; s.v = 0; s.vu = 0; s.home = up; c.each.append(s.draw)
-    def spin(s, n): s.v = math.pi / n
-    def struck(s): s.hot = s.c.t; s.vu = 2.2; s.c.burst('goo', s.x, s.y, s.up, 12, 3, lift=1, life=14); s.c.jolt = 3; cue(s.c, 'coin-hit')
-    def draw(s, sc, t):
-        if s.gone: return
-        k = t - s.t0; s.up += s.vu; s.vu = s.vu * .8 + (s.home - s.up) * .12; s.turn += s.v; h = t - s.hot; R = round(s.R * (.45, .8, 1.12, 1.06, 1)[min(4, k)]); px = doubloon(R, s.turn, 1 if h < 3 else 0, h < 4 or k < 3)
-        if k < 2 or h < 1: px = {q: 'W' if v != 'k' else v for q, v in px.items()}
-        put(sc, px, s.x, s.y + 3, s.up, 6, False); sc.flat(Cell({(a, b): 'g' for a in range(-s.R, s.R + 1) for b in range(-2, 3) if (a / s.R) ** 2 + (b / 2.6) ** 2 < 1}), s.x, s.y)
-        if t % 2 == 0: s.c.rise_('ember', s.x, s.y, s.up + 6, 1, 9, .6, 14)
-    def bursts(s):
-        s.gone = True; c, x, y, u = s.c, s.x, s.y, s.up; seed = random.randrange(90); cue(c, 'coin-bursts')
-        def d(sc, k):
-            R = (17, 21, 20, 17)[k]; put(sc, {(a, b): ('W' if q < .4 else 's' if q < .75 else 'o') if k < 2 else 's' if q < .7 else 'o' for a in range(-26, 27) for b in range(-26, 27) for q in (math.hypot(a, b * 1.1) / R + (soft(a * .8 + seed, b * .8, seed) - .5) * 1.1,) if q < 1 and q > (0, 0, .5, .74)[k]}, x, y + 3, u, 6)
-        fan(c, d, 4); c.burst('goo', x, y, u, 18, 3.4, lift=1.2, life=17); [Coin(c, x + (i - 3) * 2, y + i % 3 - 1, u, (i - 3) * .75, .06 * (i % 3), 1.2 + .5 * (i % 2), .3, 2 + i % 2, 5 + i, .5 + .1 * (i % 3)) for i in range(7)]
-def cracks(C, n, dull=True):                          # tails out of the air: it hangs white with the ball in it, n frames, and falls to copper splinters
-    c = C.c; x, y, u = C.at; C.gone = True; seed = random.randrange(90); cue(c, 'coin-hit')
-    def d(sc, k): r = 5 + (k % 3) * .8; put(sc, {(a, b): 'W' if q < .5 else 's' if q < .8 else 'u' for a in range(-9, 10) for b in range(-9, 10) for q in (math.hypot(a, b) / r + (soft(a * 1.4 + seed, b + k * 3, seed) - .5) * .6,) if q < 1}, x + k % 2, y + 2, u, 6)
-    fan(c, d, n); c.go(after(n, once(lambda: c.burst('splinter', x, y, u, 9, 2.2, lift=1, life=15, shape='shard'))))
-def air(me, face):
-    c, f, l = me.c, me.f, me.level; keys.tap('heavy'); cue(c, 'press-heavy'); me.calm = False; me.side = -1; near_ang(me, 10, 10); yield from me.play(Key(FLIPW, 5, 10, 0, 'both', ang2=10)); a = me.pt()
-    C = Flip(c, (a[0] - 6 * f, me.y, a[2] + 3), (me.x + 27 * f, me.y, 50), n=8, hang=True); yield from me.play(Key(FLIPS, 3, -40, 0, 'snap', ang2=0)); yield from me.play(Key(LEAPW, 5, 74, -1, 'both', ang2=-46)); C.shows(face); yield from me.play(Key(LEAPW, 5, 80, 0, 'both', ang2=-50))
-    T = rolls(c, face); load = not T; T = T or honest(me, face); me.side = -1; c.dust(me.x, me.y, 8, -f); c.dust(me.x, me.y, 6, f); cue(c, 'leap'); me.solid = False
-    me.glow = l > 2; me.hi = (1, .85, .62)[l - 1]; yield from me.play(Key(LEAPW, 1, 40, 2, 'line', True, lift=5)); cue(c, 'shot'); bark(me, 1.1); G = []; far = 40 * f
-    def goes(q, last, grave, src): to = q if isinstance(q, tuple) else at_(q); ray(c, src, to, lambda: turf_hit(me, *to[:2])() if isinstance(q, tuple) else shot_at(me, q, face, last, None, grave, load), 2.6 if face == 'tail' else 3.2)
-    def meets():
-        if face == 'tail' or load:
-            cracks(C, 4 + 3 * len(T)); [] if load else flare([q for q, *_ in T])
-            for i, (q, last, grave) in enumerate(T): c.go(after(4 + 3 * i, once(lambda q=q, last=last, grave=grave: (cue(c, 'coin-shot'), goes(q, last, grave, C.at)))))
-        else: C.gone = True; G.append(Great(c, *C.at)); G[0].struck()
-    ball(me, C.at, meets, 2)
-    yield from me.play(Key(LEAPS, 2, -120, 2, 'line', True, ang2=-60, lift=14))
-    if face == 'tail' or load: yield from me.play(Key(LEAPS, 5 + 3 * len(T), -172, 2, 'out', ang2=-70, lift=19)); me.glow = 0; yield from me.play(Key(LAND, 5, -160, 1, 'into', ang2=0, lift=0)); c.thud(me.x, me.y, .6); cue(c, 'land'); me.solid = True; return
-    L = [q for q, *_ in T[:len(xs(c))]]; m = 4 if len(L) == 1 else 3; end = next((q for q, _, g in T if g), None); D = lambda: G[0]
-    def volley(r):
-        g = D(); g.hot = c.t; cue(c, 'volley'); c.jolt = 3
-        for i, q in enumerate(L): c.go(after(i, once(lambda q=q: goes(q, r == m - 1, q is end, (g.x, g.y, g.up - 4)))))
-    yield from me.play(Key(LEAPS, 3, -165, 1, 'out', ang2=-66, lift=20)); D().spin(6)
-    yield from me.play(Key(TUCK, 4, -150, 1, 'both', ang2=-70, lift=22)); volley(0); yield from me.play(Key(kicked(TUCK, lean=-.12, plait=4, hat=(-1, -1)), 2, -140, 0, 'out', ang2=-62, lift=21), Key(kicked(TUCK, lean=.14, far=(10, -17)), 3, -128, 1, 'both', ang2=-62, lift=18)); near_ang(me, me.ang, aim(me, (D().x, D().y, D().up), DIVE.far))
-    v = aim(me, (D().x, D().y, D().up), (10, -17)); me.ang2 = v; cue(c, 'shot-hard'); bark(me, 1.3); ball(me, (D().x, D().y, D().up), lambda: (D().struck(), D().spin(4)), 2); yield from me.play(Key(KICK, 2, -118, -4, 'out', ang2=v - 24, lift=15))
-    c.go(after(1, once(lambda: volley(1)))); yield from me.play(Key(REACH, 3, -84, -1, 'both', ang2=v - 6, lift=8), Key(kicked(LAND, near=(9, -9), far=(6, -14)), 2, -20, 0, 'line', ang2=v, lift=0)); c.thud(me.x, me.y, .8); cue(c, 'land'); me.solid = True; me.glow = 0
-    if m == 4: volley(2); yield from me.play(Key(kicked(LAND, sink=6, near=(8, -6), far=(7, -13), hat=(0, 1)), 2, 14, 0, 'out', ang2=v), Key(kicked(LAND, sink=3, near=(6, -7), far=(9, -15), lean=0), 2, 24, 0, 'both', ang2=v))
-    v = aim(me, (D().x, D().y, D().up), (9, -15)); near_ang(me, me.ang, v); yield from me.play(Key(kicked(LAND, sink=3, near=(5, -7), far=(9, -15)), 1, 26, ang2=v)); cue(c, 'shot-hard'); bark(me, 1.3); ball(me, (D().x, D().y, D().up), D().struck, 2); yield from me.play(Key(P(sink=1, lean=-.3, near=(3, -8), far=(5, -19), feet=((10, -1), (-8, 0)), tail=3, plait=4, head=(-1, -1), hat=(-2, -2)), 3, 40, -3, 'out', ang2=v - 26)); volley(m - 1); c.go(after(2, once(D().bursts))); yield from me.play(Key(kicked(LAND, sink=3, near=(6, -7), far=(8, -13)), 6, 20, 0, 'both', ang2=v - 6))
-# c. back turned: he walks away from them; the coin rings in the grass behind him
-STROLL = P(sink=1, lean=.03, near=(-4, -14), far=(9, -9), feet=((4, 0), (-4, 0)), head=(0, 0)); OVER = P(sink=0, lean=-.1, near=(-4, -14), far=(5, -17), feet=((4, 0), (-4, 0)), head=(-1, -1)); COIL = P(sink=4, lean=.14, near=(5, -8), far=(4, -7), feet=((5, 0), (-6, 0)), head=(1, 1), plait=3)
+# one stands behind him: he whirls round, both hands to both sides, the pistols out of his coat
 def cloak(w, l, t, guns=2, behind=False):            # his coat torn wide open to both sides, its hem flung up: the dark lining to the view, two pistols in it; behind: red cloth
     px = {}
     for x in range(-w, w + 1):
@@ -859,53 +789,42 @@ def cloak(w, l, t, guns=2, behind=False):            # his coat torn wide open t
     px = ink(px)
     for i in range(guns): s = 1 if i % 2 else -1; px.update(pistol((s * (w - 7), -9), 90 - 25 * s, l == 3))
     return px
-WHIRL = P(sink=1, near=(-15, -12), far=(15, -12), feet=((-3, 0), (3, 0)), hat=(0, -1))
-def spun(me, f, wide, heads):                        # he whirls round, the coat after him: one frame a side
-    c = me.c; c.dust(me.x - 7, me.y, 6, -1); c.dust(me.x + 7, me.y, 6, 1); cue(c, 'whirl'); me.dir = 'right'; me.hi, me.lo = 1, 1; me.show = False
-    for i, v in enumerate(('down', 'right' if f > 0 else 'left', 'up', 'down') if heads else ('down', None)):
-        me.wide = wide + (0, 1, 0, 0)[i]
-        if v in ('down', 'up'): me.dir = 'right'; me.view = v; me.p = WHIRL; me.hold2 = (None, None)
-        elif v: me.dir = v; me.view = None; me.p = kicked(COIL, tail=10); me.offhand = me._gun; me.ang2 = 30
-        else: me.view = None; me.wide = 0; me.dir = 'right' if f > 0 else 'left'
-        if v: me.x += (2.5 if heads else 5) * f; yield
-def back(me, face):
-    c, f, l = me.c, me.f, me.level; keys.tap('heavy'); cue(c, 'press-heavy'); me.calm = False; turned(me, -f); near_ang(me, -150, -4); c.dust(me.x, me.y, 5, f); me.side = 1; yield from me.play(Key(STROLL, 4, -150, 0, 'both', ang2=-4))
-    yield from me.play(Key(OVER, 2, -146, 0, 'snap', ang2=-84)); a = me.muz(); C = Flip(c, a, (me.x + 21 * f, me.y + 6, 6), 26, 12)
-    cue(c, 'steps')
-    for i, _ in enumerate(Him.go(me, -11 * f, 1.0, hold=STROLL, turn=False)): me.ang2 = lerp(-84, -10, min(1, i / 6)); yield
-    yield from until(lambda: C.t >= C.n, 6); cue(c, 'coin-rings'); C.shows(face); c.burst('turf', C.at[0], C.at[1], 1, 5, 1.4, lift=1.6, shape='leaf', rest=8, glow=False, life=16); T = rolls(c, face); load = not T
-    if face == 'tail' and not load: flare([q for q, *_ in T], 6)
-    me.f_ = f; yield from me.play(Key(COIL, 4, -170, 0, 'both', ang2=60)); turned(me, f); T = T or honest(me, face)
-    if face == 'tail' or load:
-        yield from spun(me, f, 21, False); me.offhand = me._gun; me.show = True; me.lo = .3; C.gone = True; near_ang(me, -172, 0); me.ang = -172; me.side = 1
-        for q, last, grave in T:
-            side_(me, q); v = aim(me, q, (12, -12)); near_ang(me, me.ang, v); me.p = P(sink=3, lean=.2, near=(-11, -11), far=(12, -12), feet=((10, 0), (-9, 0)), tail=9, plait=-3); me.ang2 = v; fires(me, q, face, last, grave, load); yield
-            yield from me.play(Key(P(sink=2, lean=-.12, near=(-10, -14), far=(8, -15), feet=((9, 0), (-9, 0)), tail=7, hat=(-1, -1)), 1, ang2=v - 20)); yield from me.play(Key(P(sink=3, lean=.08, near=(-11, -12), far=(10, -12), feet=((10, 0), (-9, 0)), tail=6), 2, ang2=v - 4))
-        side_(me, f); yield from wait(1); return
-    me.side = 1; me.p = kicked(COIL, near=(-11, -HILT[l])); me.ang = 99; Stuck(me, 99); cue(c, 'blade-in'); c.burst('dirt', me.stuck.x, me.y + 1, 1, 7, 1.7, lift=2, shape='chip', rest=10, glow=False, life=18); yield from spun(me, f, 23, True); C.gone = True
-    T = rolls(c, face, 2 if l < 2 else 6 if len(xs(c)) < 2 else 3); two = l > 1; i = 0; j = 0
-    while i < len(T):
-        pair = T[i:i + 2] if two else T[i:i + 1]; i += len(pair); j += 1; hot = []; D = {}
-        R = [q for q in pair if q[0].x >= me.x]; hands = ([(0, pair[0]), (1, pair[-1])] if len(R) != 1 else [(0, R[0]), (1, next(q for q in pair if q is not R[0]))] if j % 2 == 0 else [(1, R[0]), (0, next(q for q in pair if q is not R[0]))]) if len(pair) > 1 else [(j % 2, pair[0])]      # one on each side: open, then his hands cross
-        if len(pair) == 1 and two: hands = [(0, pair[0]), (1, None)]
+COIL = P(sink=4, lean=.14, near=(5, -8), far=(4, -7), feet=((5, 0), (-6, 0)), head=(1, 1), plait=3)
+def sided(T):                                        # ahead, behind, ahead: in every pair a hand for each side as long as there are foes on both
+    me = T[0][0].c.me; L = [q for q, last, _ in T if last]; o = [q for a in itertools.zip_longest(*([q for q in L if (q.x - me.x) * me.f * s >= 0] for s in (1, -1))) for q in a if q]; m = len(T) // len(L); last = [q for q in o if not q.big][-1:]
+    return [(q, r == m - 1, me.level == 3 and q in last) for r in range(m) for q in o]
+def whirl(me, C, face):
+    c, f, l = me.c, me.f, me.level; wild = face == 'head'; two = l > 1; T = sided(rolls(c, face, 2 if l < 2 else 6 if len(xs(c)) < 2 else 3)); g = lambda at, a: pistol(at, a, l == 3); shut = [(-9, -8), (9, -8)]
+    spends(me, C, face); near_ang(me, me.ang, 100); p = kicked(COIL, feet=((-14, -6), (4, 0)), lean=.24) if wild else COIL; yield from me.play(Key(p, 2, None, 0, 'both', ang2=100))      # both hands go under the coat, his own pistol with them
+    pairs = [T[i:i + 1 + two] for i in range(0, len(T), 1 + two)]
+    if wild: kicks(me, 4 * len(pairs) + 8)
+    me.offhand = None; c.dust(me.x - 7, me.y, 6, -1); c.dust(me.x + 7, me.y, 6, 1); cue(c, 'whirl'); me.dir = 'right'; me.view = 'up'; me.p = P(sink=2, near=(9, -8), far=(-9, -8), feet=((-4, 0), (4, 0)), hat=(0, -1)); me.wide = 19; yield      # over his back, the coat after him
+    me.view = None; me.dir = 'left' if f > 0 else 'right'; me.p = kicked(COIL, tail=10, plait=-5); me.wide = 18; yield
+    me.dir = 'right'; me.view = 'down'
+    for j, pair in enumerate(pairs, 1):
+        D = {}; R = [q for q in pair if q[0].x >= me.x]
+        hands = ([(0, pair[0]), (1, pair[-1])] if len(R) != 1 else [(w, q) for q in pair for w in ((q[0].x >= me.x) == (j % 2 == 1),)]) if len(pair) > 1 else [(int(pair[0][0].x >= me.x) if not wild else j % 2, pair[0])]      # one on each side: open, then his hands cross
+        if len(pair) == 1 and two and wild: hands = [(0, pair[0]), (1, None)]
         for w, q in hands:
-            r = (q or pair[0])[0]; s = 1 if r.x >= me.x else -1; own = (s > 0) == (w == 1); h = ((-14, -12), (14, -12))[w] if own else ((5, -4), (-5, -4))[w]; D[w] = (h, aim(me, r, h), q)      # across his belt, never across his face
-        g = lambda at, a: pistol(at, a, l == 3); rest = [(-9, -8), (9, -8)]; me.hold2 = tuple((g, (128, 52)[w]) if w in D else None for w in (0, 1)); me.p = P(sink=2, near=(-7, -5) if 0 in D else rest[0], far=(7, -5) if 1 in D else rest[1], feet=((-3, 0), (3, 0))); me.wide = 16; cue(c, 'draw'); yield
-        me.hold2 = tuple((g, D[w][1]) if w in D else None for w in (0, 1)); me.p = P(sink=3, near=D[0][0] if 0 in D else rest[0], far=D[1][0] if 1 in D else rest[1], feet=((-5, 0), (5, 0)), plait=2 * (-1) ** j); me.wide = 23; cue(c, 'shot-hard')
+            w = int(w); r = (q or pair[0])[0]; s = 1 if r.x >= me.x else -1; own = (s > 0) == (w == 1); h = ((-14, -12), (14, -12))[w] if own else ((5, -4), (-5, -4))[w]; D[w] = (h, aim(me, r, h), q)      # across his belt, never across his face
+        me.hold2 = tuple((g, (128, 52)[w]) if w in D else None for w in (0, 1)); me.p = P(sink=2, near=(-7, -5) if 0 in D else shut[0], far=(7, -5) if 1 in D else shut[1], feet=((-3, 0), (3, 0))); me.wide = 24 if j == 1 else 16; cue(c, 'draw'); yield
+        me.hold2 = tuple((g, D[w][1]) if w in D else None for w in (0, 1)); me.p = P(sink=3, near=D[0][0] if 0 in D else shut[0], far=D[1][0] if 1 in D else shut[1], feet=((-5, 0), (5, 0)), plait=2 * (-1) ** j); me.wide = 23; cue(c, 'shot-hard' if wild else 'shot')
         for w, (h, a, q) in D.items():
-            m = (me.x + h[0] + math.cos(math.radians(a)) * 10, me.y, -h[1] + me.lift - math.sin(math.radians(a)) * 10); bark(me, .85, at=m, ang=a)
-            if q: dart(c, m, at_(q[0]), 'Wss', 2, 2.4, 22, 0, lambda q=q: shot_at(me, q[0], face, q[1], None, q[2]))
+            m = (me.x + h[0] + math.cos(math.radians(a)) * 10, me.y, -h[1] + me.lift - math.sin(math.radians(a)) * 10); bark(me, .85 if wild else .7, at=m, ang=a)
+            if q: dart(c, m, at_(q[0]), 'Wss', 2, 2.4 if wild else 2, 22, 0, lambda q=q: shot_at(me, q[0], face, q[1], None, q[2]))
         yield
         me.hold2 = tuple((g, D[w][1] - 18 * (1 if math.cos(math.radians(D[w][1])) > 0 else -1)) if w in D else None for w in (0, 1)); me.p = kicked(me.p, sink=2, near=(me.p.near[0], me.p.near[1] - 1), far=(me.p.far[0], me.p.far[1] - 1), hat=(0, -1)); me.wide = 21; yield
+        if not wild:                                 # bones: the arms come down along the shot, nothing is thrown away
+            me.hold2 = tuple((g, D[w][1]) if w in D else None for w in (0, 1)); me.p = kicked(me.p, sink=3, hat=(0, 0)); me.wide = 20; yield; continue
         for w, (h, a, q) in D.items():
-            if len(D) > 1 and i < len(T) and w != j % 2: continue      # one a side in the air at a time; the other goes back under the coat
+            if len(D) > 1 and j < len(pairs) and w != j % 2: continue      # one a side in the air at a time; the other goes back under the coat
             s = -1 if w == 0 else 1; o = Piece(pistol((0, 0), 0 if s > 0 else 180, l == 3), me.x + 15 * s, me.y + 2 + 3 * w + j % 3 * 2, 13, 6 * s, .2, 3.3, .92, .4 * s, 20, .25, True, z=4); o.keep = True; c.pieces.append(o); c.go(after(2, once(lambda o=o, s=s: setattr(o, 'vx', random.uniform(1, 2.2) * s))))
         me.hold2 = (None, None); me.p = P(sink=2, near=(-14, -12), far=(14, -12), feet=((-4, 0), (4, 0))); me.wide = 18; cue(c, 'thrown'); yield
-    me.p = P(sink=3, near=(-12, -9), far=(12, -9), feet=((-4, 0), (4, 0)), head=(0, 1))
-    for w in (18, 15, 12): me.wide = w; yield
-    me.wide = 0; me.view = None; me.dir = 'right' if f > 0 else 'left'; me.offhand = me._gun; me.ang2 = -20; me.p = P(sink=2, lean=0, near=(-9, -14), far=(8, -9), feet=((6, 0), (-8, 0)), tail=6)
-SETS = dict(a=noon, b=air, c=back)
-def heavy(me, s, face, **k): me.busy = True; yield from SETS[s](me, face, **k); me.busy = False
+    if not wild: me.hold2 = tuple((g, (128, 52)[w]) if w in D else None for w in (0, 1)); me.p = P(sink=2, near=(-7, -5), far=(7, -5), feet=((-3, 0), (3, 0))); me.wide = 17; yield      # back under the coat with them
+    me.hold2 = (None, None); me.p = P(sink=3, near=(-6, -7), far=(6, -7), feet=((-4, 0), (4, 0)), head=(0, 1)); me.wide = 17 if wild else 14; yield
+    me.view = None; me.dir = 'right' if f > 0 else 'left'; me.offhand = me._gun; me.ang2 = 60; me.p = kicked(COIL, far=(7, -8)); me.wide = 14 if wild else 11
+    if wild: yield from catches(me, f, (13, 10, 6)); return
+    yield; me.wide = 6; yield from me.play(Key(P(sink=1, near=(6, -10), far=(8, -9), feet=((6, 0), (-7, 0)), tail=4), 3, ang2=10)); me.wide = 0
 def rests(me, n=7): yield from pulls(me); yield from home(me, n)
 # scenes
 def lines(c, **k): c.lines.update({w.replace('_', '-'): t for w, t in k.items()})      # what the strip will say when that deed falls: heavy, tail, head, x_kept ..
@@ -923,22 +842,23 @@ def a_light(level):
         q = F[1] if n == 1 else F[0]; me_x = me.x; [walks(p, me_x + GAP[n] + 10 + (34 if n < 3 else 21) * i, p.y, 1.8 if n < 3 else 3.2) for i, p in enumerate([q] + [p for p in F if p is not q])]; yield from until(lambda: q.x < me.x + GAP[n] + 14 and q.stunned <= 0, 24)
         keys.say('Light held: he walks on, blow by blow.'); keys.press('light'); yield from walk_on(me); keys.let('light'); yield from home(me, 7); yield from quiet(c, me)
     return tale(c, run)
-PICK = 'a'
 def x(level):                                        # the lesson
     c, me, F = start(level, [(76, 70)], 36, 70, 300)
     def run():
-        q = F[0]; walks(q, 72, 70, .6); keys.say('One light: a part of the X, a red stroke.'); yield from me.stand(4); yield from light(me); yield from home(me, 6); walks(q, me.x + 38, 70, .6); yield from me.stand(5)
-        lines(c, press_light='A second: the X is whole. It marks him.', press_heavy='Heavy: the coin goes up.', tail='Bones: one plain shot, the X is spent.'); yield from light(me, True); yield from home(me, 6); walks(q, me.x + 44, 70, .6); yield from me.stand(4)
-        yield from heavy(me, PICK, 'tail'); G = [comes(c, 182, 78, whole=True), comes(c, 200, 65, True, True)]; G[0].lives = 2; [walks(p, x, y, 6) for p, x, y in ((G[0], me.x + 62, 78), (G[1], me.x + 92, 65))]
-        yield from until(lambda: G[1].x < me.x + 97, 20); lines(c, press_heavy='Two more wear it. Heavy: the coin again.', head='Skull: far wilder, shot after shot.', x_kept='Both live: the X stays on them.'); yield from heavy(me, PICK, 'head'); yield from home(me, 5); [walks(p, p.x, p.y, .5) for p in G]
-        yield from me.stand(4); lines(c, press_heavy='So the next coin pays again.', tail='Bones: one shot each finishes them.'); yield from heavy(me, PICK, 'tail'); yield from rests(me, 6); yield from quiet(c, me, 13)
+        q = F[0]; walks(q, 72, 70, .6); keys.say('One light: a part of the X, a red stroke.'); yield from me.stand(3); yield from light(me); yield from home(me, 6); walks(q, me.x + 38, 70, .6); yield from me.stand(3)
+        lines(c, press_light='A second: the X is whole. It marks him.', press_heavy='Heavy: the coin goes up.', tail='Bones: one plain shot, the X is spent.'); yield from light(me, True); yield from home(me, 6); walks(q, me.x + 44, 70, .6); yield from me.stand(2)
+        yield from heavy(me, 'tail'); G = [comes(c, 182, 78, whole=True), comes(c, 200, 65, True, True)]; G[0].lives = 2; [walks(p, x, y, 5) for p, x, y in ((G[0], me.x + 62, 78), (G[1], me.x + 92, 65))]; yield from rests(me, 5)
+        yield from until(lambda: G[1].x < me.x + 97, 20); lines(c, press_heavy='Two more wear it. Heavy: the coin again.', head='Skull: far wilder, shot after shot.', x_kept='Both live: the X stays on them.'); yield from heavy(me, 'head'); yield from home(me, 5); [walks(p, p.x, p.y, .5) for p in G]
+        yield from me.stand(1); lines(c, press_heavy='So the next coin pays again.', tail='Bones: one shot each finishes them.'); yield from heavy(me, 'tail'); yield from rests(me, 6); yield from quiet(c, me, 11)
     return tale(c, run)
-FIRST = dict(a=(((50, 70),), ((50, 70), (83, 78)), ((50, 70), (83, 78), (116, 63))), c=(((56, 70),), ((56, 75), (-54, 66)), ((54, 79), (-54, 68), (66, 60))))
-THEN = dict(a=(((64, 70),), ((94, 65), (62, 76)), ((99, 64), (72, 76), (124, 80))), c=(((62, 70),), ((62, 68), (-54, 74)), ((62, 63), (-54, 74), (48, 80))))
-AGAIN = ('a', 'b', 'c')                              # level 1: the coin after the skull is a second skull
+FIRST = dict(ahead=(((50, 70),), ((50, 70), (83, 78)), ((50, 70), (83, 78), (116, 63))), round=(((-56, 70),), ((56, 75), (-54, 66)), ((54, 79), (-54, 68), (66, 60))))
+THEN = dict(ahead=(((64, 70),), ((94, 65), (62, 76)), ((99, 64), (72, 76), (124, 80))), round=(((-62, 70),), ((62, 68), (-54, 74)), ((62, 63), (-54, 74), (48, 80))))
+OPEN = dict(ahead=('The X stands ahead of him. Up goes a coin.', 'Both ahead of him. Heavy: up goes a coin.', 'All three ahead. Heavy: up goes a coin.'), round=('The X stands behind him. Up goes a coin.', 'One behind him. Heavy: the same coin.', 'Three, one behind him. The same coin.'))
+BONES = dict(ahead=('Bones: from the hip, one plain shot.', 'Bones: from the hip, one plain shot each.', 'Bones: from the hip, one plain shot each.'), round=('Bones: he whirls round, one plain shot.', 'Bones: he whirls round, one shot a side.', 'Bones: he whirls round, one shot each.'))
+SKULL = dict(ahead=('Skull: far wilder, shot after shot.', 'Skull: far wilder, the weak ones break.', 'Skull: far wilder, the weak ones break.'), round=('Skull: he whirls, pistol after pistol.', 'Skull: he whirls, both hands, both sides.', 'Skull: he whirls, both hands, both sides.'))
 def heavy_(s):
     def scene(level):                                # tails on who wears the x, then heads, then the next coin
-        n = level; c, me, F = start(level, [], 86 if s == 'c' and n > 1 else 60 if s == 'c' else (32, 30, 31)[n - 1], 70, 330 + 'abc'.index(s) * 11); k = s if s == 'c' else 'a'; home_ = me.x
+        n = level; at_x = (32, 30, 31)[n - 1] if s == 'ahead' else 112 if n == 1 else 84; c, me, F = start(level, [], at_x, 70, 330 if s == 'ahead' else 352); home_ = me.x
         def wave(L, big, far):
             G = []
             for i, (a, b) in enumerate(L): q = comes(c, home_ + a + (10 if a > 0 else -10) if not far else (184 + 26 * i if a > 0 else -14), b, big and i == 0, True, 'left' if a > 0 else 'right'); walks(q, home_ + a, b, .8 if not far else 6); G.append(q)
@@ -946,57 +866,46 @@ def heavy_(s):
         def near_(G, L): return until(lambda: all(abs(q.x - home_ - a) < 6 for q, (a, _) in zip(G, L)), 34)
         def creep(G): [walks(q, me.x + 24 * (1 if q.x > me.x else -1), q.y, .22) for q in G]
         def run():
-            G = wave(FIRST[k][n - 1], False, False); keys.say(('He wears the X. Heavy: up goes a coin.', 'Both wear the X. Heavy: up goes a coin.', 'Three wear the X. Heavy: up goes a coin.')[n - 1]); yield from me.stand(7 if n < 3 else 5); creep(G)
-            lines(c, tail=('Bones: one plain shot, the X is spent.', 'Bones: one plain shot each, the X is spent.')[n > 1]); yield from heavy(me, s, 'tail'); yield from rests(me, 6); yield from until(lambda: not c.pits, 30); L = THEN[k][n - 1]; G = wave(L, True, True)
+            G = wave(FIRST[s][n - 1], False, False); keys.say(OPEN[s][n - 1]); yield from me.stand(7 if n < 3 else 5); creep(G)
+            lines(c, tail=BONES[s][n - 1]); yield from heavy(me, 'tail'); yield from rests(me, 6); yield from until(lambda: not c.pits, 30); L = THEN[s][n - 1]; G = wave(L, True, True)
             yield from near_(G, L); creep(G)
-            lines(c, press_heavy='The next ones. Again the coin.', head=('Skull: far wilder, shot after shot.', 'Skull: far wilder, the weak ones break.')[n > 1], x_kept='It lives: the X stays on it.'); yield from heavy(me, s, 'head'); yield from rests(me, 5); yield from wait(0 if s == 'b' else 3); two = n == 1 and s in AGAIN
-            lines(c, press_heavy='So the next coin pays again.', head='Skull again: now it goes down.', tail='Bones: one shot is enough now.'); yield from heavy(me, s, 'head' if two else 'tail'); yield from rests(me, 6); yield from quiet(c, me, 13)
+            lines(c, press_heavy='The next ones. Again the coin.' if n > 1 else 'The next one. Again the coin.', head=SKULL[s][n - 1], x_kept='It lives: the X stays on it.'); yield from heavy(me, 'head'); yield from rests(me, 5); yield from wait(3)
+            lines(c, press_heavy='So the next coin pays again.', head='Skull again: now it goes down.', tail='Bones: one shot is enough now.'); yield from heavy(me, 'head' if n == 1 else 'tail'); yield from rests(me, 6); yield from quiet(c, me, 13)
         return tale(c, run)
     return scene
+def switch(level):                                   # the join itself: the same throw, the same bones, but one has walked behind him
+    c, me, _ = start(level, [], 78, 70, 460); A = [comes(c, 126, 64, whole=True), comes(c, 152, 78, whole=True)]
+    def run():
+        [walks(q, q.x - 4, q.y, .4) for q in A]; keys.say('Both stand ahead of him. Up goes a coin.'); yield from me.stand(8); lines(c, tail='Bones: he stays, and shoots from the hip.'); yield from heavy(me, 'tail'); yield from rests(me, 6); yield from wait(4)
+        G = [comes(c, 184, 63, whole=True), comes(c, 202, 94, whole=True)]; walks(G[0], me.x + 50, 63, 4); keys.say('Two more. One walks round behind him.')
+        route = [(me.x + 30, 96), (me.x - 28, 96), (me.x - 46, 72)]
+        def way():
+            while len(route) > 1 and abs(G[1].x - route[0][0]) < 5: route.pop(0)
+            return route[0]
+        G[1].way = way; G[1].speed = 3.4; yield from until(lambda: len(route) == 1 and abs(G[1].x - route[0][0]) < 4, 70); G[1].dir = 'right'; yield from wait(4)
+        lines(c, press_heavy='The very same throw ..', tail='.. and bones again, but now he whirls round.'); yield from heavy(me, 'tail'); yield from rests(me, 6); yield from quiet(c, me, 16)
+    return tale(c, run)
 def none(level):
     c, me, F = start(level, [(104, 70)], 34, 70, 400)
     def run():
-        q = F[0]; walks(q, 84, 70, .8); keys.say('Nobody wears an X. Heavy: up goes a coin.'); yield from me.stand(12); lines(c, tail='Bones: one honest shot, one part of the X.'); yield from heavy(me, PICK, 'tail'); yield from me.stand(16)
-        p = comes(c, 184, 77); walks(p, me.x + 54, 77, 3); walks(q, me.x + 104, 60, 2.8); yield from until(lambda: p.x < me.x + 58, 40); lines(c, press_heavy='The next one. Again the coin.', head='Skull: two shots, and the X is whole.'); yield from heavy(me, PICK, 'head'); yield from me.stand(18)
-        lines(c, press_heavy='Now one wears it.', tail='Bones: the shot opens him.'); yield from heavy(me, PICK, 'tail'); yield from rests(me, 7); yield from quiet(c, me, 13)
+        q = F[0]; walks(q, 84, 70, .8); keys.say('Nobody wears an X. Heavy: up goes a coin.'); yield from me.stand(12); lines(c, tail='Bones: one honest shot, one part of the X.'); yield from heavy(me, 'tail'); yield from rests(me, 6); yield from me.stand(6)
+        p = comes(c, 184, 77); walks(p, me.x + 54, 77, 3); walks(q, me.x + 104, 60, 2.8); yield from until(lambda: p.x < me.x + 58, 40); lines(c, press_heavy='The next one. Again the coin.', head='Skull: two shots, and the X is whole.'); yield from heavy(me, 'head'); yield from rests(me, 6); yield from me.stand(8)
+        lines(c, press_heavy='Now one wears it.', tail='Bones: the shot opens him.'); yield from heavy(me, 'tail'); yield from rests(me, 7); yield from quiet(c, me, 13)
     return tale(c, run)
-def big_(s):
-    def scene(level):
-        c, me, _ = start(level, [], 36, 70, 420 + 'abc'.index(s) * 7); G = Foe(c, 112, 70, True)
-        def run():
-            walks(G, me.x + 52, 70, .9); keys.say('Too heavy to be thrown. It takes an X too.'); yield from me.stand(14); yield from light(me); yield from home(me, 5); yield from me.stand(3); yield from light(me, True); yield from home(me, 5); yield from me.stand(4)
-            lines(c, press_heavy='The X is whole. Heavy: up goes a coin.', head='Skull: shot after shot tears it up.', x_kept='It lives: the X stays on it.'); yield from heavy(me, s, 'head'); yield from rests(me, 5); yield from me.stand(6); walks(G, me.x + 58, 70, .5) if G.stunned <= 0 else None
-            lines(c, press_heavy='So the next coin pays again.', head='Skull again: now it goes down.'); yield from heavy(me, s, 'head'); yield from rests(me, 6); yield from quiet(c, me, 13)
-        return tale(c, run)
-    return scene
-def a_fight(level):                                  # three marked, bones; the coin lost to a blow; skull, and again
-    c, me, F = start(level, [(96, 70), (126, 75), (155, 64)], 19, 70, 530)
+def big(level):
+    c, me, _ = start(level, [], 36, 70, 420); G = Foe(c, 112, 70, True)
     def run():
-        for i, q in enumerate(F): walks(q, 80 + 32 * i, q.y, .8)
-        keys.say('Run in. Two lights: three wear a whole X.'); yield from me.go(20, 3.3, True, hold=me.rest); yield from light(me, False, 5, 3); yield from light(me, True, 5, 1); yield from home(me, 3); [walks(q, me.x + 48 + 30 * i, q.y, .8) for i, q in enumerate(F)]
-        lines(c, press_heavy='Heavy: the coin goes up.', tail='Bones: three shots, all three open.'); yield from heavy(me, 'a', 'tail'); yield from rests(me, 5); B = comes(c, 186, 80, whole=True); walks(B, me.x + 52, 76, 8); yield from until(lambda: B.x < me.x + 70, 20); lines(c, press_heavy='One comes. Again the coin ..', struck='Struck while it is up: the coin is lost.')
-        yield from heavy(me, 'a', 'tail', by=B); walks(B, me.x + 56, 73, 3); yield from home(me, 5); G = comes(c, 184, 63, True, True); walks(G, me.x + 90, 63, 8); R = comes(c, 200, 80, whole=True); walks(R, me.x + 112, 80, 8); yield from until(lambda: R.x < me.x + 122, 30)
-        lines(c, press_heavy='Once more the coin.', head='Skull: far wilder, the weak ones break.', x_kept='It lives: the X stays on it.'); yield from heavy(me, 'a', 'head'); yield from rests(me, 5); lines(c, press_heavy='So the next coin pays again.', tail='Bones: one shot is enough now.'); yield from heavy(me, 'a', 'tail'); yield from rests(me, 5); yield from quiet(c, me, 12, 16)
+        walks(G, me.x + 52, 70, .9); keys.say('Too heavy to be thrown. It takes an X too.'); yield from me.stand(14); yield from light(me); yield from home(me, 5); yield from me.stand(3); yield from light(me, True); yield from home(me, 5); yield from me.stand(4)
+        lines(c, press_heavy='The X is whole. Heavy: up goes a coin.', head='Skull: shot after shot tears it up.', x_kept='It lives: the X stays on it.'); yield from heavy(me, 'head'); yield from rests(me, 5); yield from me.stand(6); walks(G, me.x + 58, 70, .5) if G.stunned <= 0 else None
+        lines(c, press_heavy='So the next coin pays again.', head='Skull again: now it goes down.'); yield from heavy(me, 'head'); yield from rests(me, 6); yield from quiet(c, me, 13)
     return tale(c, run)
-def b_fight(level):                                  # the coin in the air, and he over the one that runs at him
-    c, me, F = start(level, [(92, 70), (122, 65), (152, 79)], 14, 70, 550)
+def fight(level):                                    # three ahead, bones, from the hip; the coin lost to a blow; then they stand on both sides: skull, and the big one is paid by the next coin
+    c, me, F = start(level, [(108, 70), (134, 76), (160, 63)], 31, 70, 530)
     def run():
-        for i, q in enumerate(F): walks(q, 80 + 32 * i, q.y, .8)
-        keys.say('Dash in. Two lights: three wear a whole X.'); yield from me.dash(22, 6); yield from light(me, False, 5, 3); yield from light(me, True, 5, 1); yield from home(me, 3); lines(c, press_heavy='Heavy: up goes the coin, he after it.', tail='Bones: a streak for each, all three open.'); yield from heavy(me, 'b', 'tail'); yield from rests(me, 3); yield from until(lambda: not c.pits, 20)
-        B = comes(c, 206, 62, True, True); walks(B, me.x + 98, 62, 6); R = comes(c, 190, 81, whole=True); walks(R, me.x + 64, 81, 6); lines(c, press_heavy='New ones. Again the coin.', head='Skull: one runs at him, he is in the air.', x_kept='The big one lives: the X stays on it.'); yield from until(lambda: R.x < me.x + 72, 26)
-        U = comes(c, -14, 70, dir='right')
-        def under(): U.solid = False; yield from wait(12); U.way = lambda: (me.x + 32, 69); U.speed = 4.2
-        c.go(under()); yield from heavy(me, 'b', 'head'); yield from rests(me, 3); lines(c, press_light='Two lights on the one that missed him.'); walks(U, me.x + 38, 70, 4); yield from light(me, False, 5, 2); yield from light(me, True, 5, 1); yield from home(me, 3)
-        lines(c, press_heavy='Both wear it. The coin.', tail='Bones: one shot each finishes them.'); yield from heavy(me, 'b', 'tail'); yield from rests(me, 4); yield from quiet(c, me, 12, 15)
+        for i, q in enumerate(F): walks(q, 92 + 27 * i, q.y, .8)
+        keys.say('Run in. Two lights: three wear a whole X.'); yield from me.go(20, 3.3, True, hold=me.rest); yield from light(me, False, 5, 3); yield from light(me, True, 5, 1); yield from home(me, 3); [walks(q, me.x + 46 + 25 * i, q.y, .8) for i, q in enumerate(F)]
+        lines(c, press_heavy='All ahead. Heavy: the coin goes up.', tail='Bones: from the hip, all three open.'); yield from heavy(me, 'tail'); yield from rests(me, 5); B = comes(c, -14, 74, whole=True, dir='right'); walks(B, me.x - 40, 72, 5); yield from until(lambda: B.x > me.x - 54, 20); lines(c, press_heavy='One comes from behind. The coin ..', struck='Struck while it is up: the coin is lost.')
+        yield from heavy(me, 'tail', by=B); walks(B, me.x - 46, 72, 3); yield from home(me, 5); G = comes(c, 184, 63, True, True); walks(G, me.x + 74, 63, 8); R = comes(c, 200, 79, whole=True); walks(R, me.x + 50, 79, 8); yield from until(lambda: R.x < me.x + 58, 30)
+        lines(c, press_heavy='One stands behind him now. The coin.', head='Skull: he whirls, both hands, both sides.', x_kept='It lives: the X stays on it.'); yield from heavy(me, 'head'); yield from rests(me, 4); lines(c, press_heavy='Only the big one is left, ahead.', tail='Bones: from the hip, one shot is enough.'); yield from heavy(me, 'tail'); yield from rests(me, 5); yield from quiet(c, me, 9, 13)
     return tale(c, run)
-def c_fight(level):                                  # foes on both sides, his back to them
-    c, me, F = start(level, [(140, 70), (160, 77)], 76, 70, 570); W = [comes(c, 16, 72, dir='right'), comes(c, -10, 67, dir='right')]
-    def run():
-        for i, q in enumerate(F): walks(q, 132 + 26 * i, q.y, 1.4)
-        for i, q in enumerate(W): walks(q, 40 - 20 * i, q.y, 1)
-        keys.say('Two lights ahead, two behind him.'); yield from me.go(18, 3, True, hold=me.rest); yield from light(me, False, 5, 2); yield from light(me, True, 5, 1); [walks(q, me.x - 42 - 28 * i, q.y, 3) for i, q in enumerate(W)]; yield from heel(me, -1, 4); yield from light(me, False, 5, 2); yield from light(me, True, 5, 1); yield from heel(me, 1, 3)
-        [walks(q, me.x + s * (50 + 18 * i), q.y, 1.6) for s, L in ((1, F), (-1, W)) for i, q in enumerate(L)]; lines(c, press_heavy='Four wear the X. Heavy: the coin.', head='Skull: he shoots to both sides.'); yield from heavy(me, 'c', 'head'); yield from rests(me, 5); yield from until(lambda: not c.pits, 20)
-        G = comes(c, 188, 66, True, True); walks(G, me.x + 66, 66, 6); R = comes(c, -14, 74, whole=True, dir='right'); walks(R, me.x - 58, 74, 6); lines(c, press_heavy='Two more. The coin.', head='Skull again: to both sides.', x_kept='The big one lives: the X stays on it.'); yield from until(lambda: G.x < me.x + 72, 26); yield from heavy(me, 'c', 'head'); yield from rests(me, 5)
-        lines(c, press_heavy='So the next coin pays again.', tail='Bones: one shot is enough now.'); yield from heavy(me, 'c', 'tail'); yield from rests(me, 6); yield from quiet(c, me, 12, 17)
-    return tale(c, run)
-SCENES = dict(arms=arms, light=a_light, x=x, a_heavy=heavy_('a'), b_heavy=heavy_('b'), c_heavy=heavy_('c'), none=none, a_big=big_('a'), b_big=big_('b'), c_big=big_('c'), a_fight=a_fight, b_fight=b_fight, c_fight=c_fight)
+SCENES = dict(arms=arms, light=a_light, x=x, ahead=heavy_('ahead'), round=heavy_('round'), switch=switch, big=big, none=none, fight=fight)

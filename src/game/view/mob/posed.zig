@@ -25,9 +25,16 @@ pub fn LooseOf(comptime kind: entity_mob.Kind) type {
 }
 
 /// how a kind stands this tick: its pose (a loose frame in its stead), `deep` px of it under the
-/// ground, `dx` px aside
+/// ground or `high` px over it, `low` px its bars come down with him, `dx` px aside
 pub fn Stance(comptime kind: entity_mob.Kind) type {
-    return struct { pose: PoseOf(kind), loose: ?LooseOf(kind) = null, deep: u8 = 0, dx: f32 = 0 };
+    return struct {
+        pose: PoseOf(kind),
+        loose: ?LooseOf(kind) = null,
+        deep: u8 = 0,
+        low: u8 = 0,
+        high: u8 = 0,
+        dx: f32 = 0,
+    };
 }
 
 pub fn sprite(
@@ -48,7 +55,7 @@ pub fn sprite(
     const left = -@as(i32, feet_x) - @divExact(@as(i32, frame.w) * tile_px, 2);
     // whole tiles under the ground are left out, the px over them end at its feet (cell.buried)
     const h = @max(1, frame.h -| stance.deep / tile_px);
-    const feet_up = @as(i32, frame.feet_up) + stance.deep % tile_px;
+    const feet_up = @as(i32, frame.feet_up) + stance.deep % tile_px - stance.high;
     const top = feet_up - @as(i32, h) * tile_px;
     var sheet_cell: layout.Cell = @bitCast(cell.at(frame.tx, frame.ty));
     sheet_cell.flip = flip;
@@ -141,7 +148,7 @@ fn mob_of(comptime kind: entity_mob.Kind) mob_pack.Mob {
     return @field(mob_pack.Mob, @tagName(kind));
 }
 
-fn facing_of(dir: SheetStrip.Dir) mob_pack.Facing {
+pub fn facing_of(dir: SheetStrip.Dir) mob_pack.Facing {
     return switch (dir) {
         .right, .left => .right,
         .down => .down,

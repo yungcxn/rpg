@@ -66,7 +66,12 @@ reply_buf: [@max(1024, sim.lap.max_line)]u8 = undefined,
 pub const Error = error{ BadGive, RecordFailed };
 
 pub fn renderer_config() draw.Config {
-    return .{ .atlases = atlases(), .tints = sim.base_sheet.tints, .mix = sim.base_sheet.day_coat };
+    return .{
+        .atlases = atlases(),
+        .bodies = sim.base_sheet.bodies,
+        .tints = sim.base_sheet.tints,
+        .mix = sim.base_sheet.day_coat,
+    };
 }
 
 fn atlases() draw.Atlases {
@@ -90,7 +95,7 @@ pub fn init(self: *Session, host: *Host, options: *const Options) Error!void {
         .game = if (dev_start) sim.Game.init() else sim.Game.init_plain(),
         .remote = .{ .paused = options.paused },
         .blocks = terrain.terrain_blocks(&sim.overworld.built, &block_buf),
-        .assets = if (build_options.dev) capture.assets(&atlases()) else {},
+        .assets = if (build_options.dev) capture.assets(&renderer_config()) else {},
         .headless = options.headless,
         .write = write: {
             if (options.bless) break :write .bless;

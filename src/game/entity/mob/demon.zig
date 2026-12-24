@@ -16,7 +16,7 @@ pub const row = mob_kind.kind_row(.{
     .sound_falls_off = true,
     .resist = game_fight_status.resist(.{ .burn = .armed }),
     .bleeds = .blood,
-    .wreck_sound = .slam,
+    .wreck_sound = .demon_death,
     .hp = 100,
     .poise = 6,
     .senses = .{ .spot = fixed.sub(128), .give_up = fixed.sub(180) },
@@ -65,6 +65,7 @@ pub const flames_most = 5;
 /// he shakes so long before they all go, then stands so long
 pub const burst_told = 40;
 pub const burst_after = 30;
+pub const burst_ticks = burst_told + burst_after;
 pub const spent_ticks = 240;
 /// the longest he waits in a move of his own
 pub const longest = spent_ticks;
@@ -103,7 +104,7 @@ pub fn acted(mobs: *Mobs, i: usize, event: ?entity_mob.Event) void {
     } else if (event == .lunge and mobs.strike(i).thrown) {
         own.count = @max(own.count - 1, 0);
     } else if (own.count == flames_most and mobs.state[i] != .own) {
-        go(mobs, i, .bursts, burst_told + burst_after);
+        go(mobs, i, .bursts, burst_ticks);
     }
 }
 
@@ -129,11 +130,7 @@ pub fn step(turn: act.Turn) ?entity_mob.Event {
     return null;
 }
 
-/// his claw and the five going off; the rest of him waits for its sounds (mobs-sounds)
-pub fn sound(mobs: *const Mobs, i: usize, event: ?entity_mob.Event, _: u32) ?cue.Heard {
-    if (lets_go(mobs, i)) return .{ .sound = .slam };
-    return if (event == .lunge) .{ .sound = cue.mob_sounds.get(.lunge) } else null;
-}
+pub const sound = cue.voiced;
 
 const home = [2]i32{ 640, 480 };
 const open_ground: world_grid.Tiles.Solid = .empty;

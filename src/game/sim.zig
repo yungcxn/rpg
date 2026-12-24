@@ -93,4 +93,5 @@ pub const Homesick = @import("card/Homesick.zig");
 test {
     std.testing.refAllDecls(@This());
     _ = @import("art/test_catalog.zig");
+    _ = @import("art/test_land.zig");
 }

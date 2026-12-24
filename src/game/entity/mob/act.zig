@@ -406,10 +406,11 @@ pub fn stride(
     comptime row: mob_kind.KindRow,
     i: usize,
     step: @Vector(2, i32),
+    to: @Vector(2, i32),
     solid: *const world_grid.Tiles.Solid,
 ) void {
     if (row.lawn != null and entity_mob_special.lawn_blocks(mobs, i, step)) return;
-    mobs.move(i, step, solid);
+    mobs.go_round(i, step, to, solid);
 }
 
 fn patrol(turn: Turn, comptime row: mob_kind.KindRow) ?entity_mob.Event {
@@ -464,7 +465,7 @@ fn chase(turn: Turn, comptime row: mob_kind.KindRow) ?entity_mob.Event {
         if (mob_kind.pick_for(row, reached)) |pick| if (ready(mobs, row, i, pick, reached)) {
             return mobs.wind_up(row, i, pick, to);
         };
-        stride(mobs, row, i, fixed.scale(fixed.unit(to), row.run), solid);
+        stride(mobs, row, i, fixed.scale(fixed.unit(to), row.run), to, solid);
     } else if (mobs.herd.spot(mobs, i, target)) |spot| {
         const busy = mobs.herd.busy(mobs, i);
         if (busy) mobs.timer[i] = Herd.circle_ticks;

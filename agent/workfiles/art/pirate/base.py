@@ -226,7 +226,9 @@ def tired(f, i):                                    # bent over his knees; the b
     if f == 'right': return Pose(sink=3 + .5 * b, lean=.42 + .03 * b, head=(1, 2 + (b > 0)), hat=(0, h if h < 1 else 0), tail=1, plait=(1.6, 2.4, 2, 1)[i], near=(6, -3), far=(8, -4), feet=((5, 0), (-6, 0)))
     u = f == 'up'; k = 'back' if u else ''
     return Front(sink=(2 if u else 4) + b, head=(0, 3 + (b > 0) if not u else 4), hat=(0, 0), arms=(('to', -7, -5 - b, -11 - 3 * u, -9 - b, k), ('to', 7, -5 - b, 11 + 3 * u, -9 - b, k)), legs=((-2, 0, ''), (2, 1, '')), tail=(1, 1), plait=((-1, 0, 1, 0)[i], (-1, 0, 1, 0)[i]), open=1, bow=u * (2 - b))
-def drawn(f, level, hatname, p): return front(f, level, hatname, p) if isinstance(p, Front) else sound(cell(f, level, hatname, seen(f, p)).px)
+def drawn(f, level, hatname, p):                    # a pose may bring its own px (the gun's coat and the leap on it)
+    if hasattr(p, 'own'): return Cell(p.own(level, f), True)
+    return front(f, level, hatname, p) if isinstance(p, Front) else sound(cell(f, level, hatname, seen(f, p)).px)
 def seen(f, p):                                     # from behind his sword hand is on the right
     if f == 'up': p.near, p.far = [(-1 - h[0], h[1]) if h else None for h in (p.near, p.far)]
     return p
@@ -237,7 +239,7 @@ def paint(im, c, x, y, shade=True):
     p = im.load(); w = im.width; low = [q for q, v in c.px if v > -6] or [0]
     if shade:
         for dy, inset in ((-1, 1), (0, 0), (1, 1), (2, 3)):
-            for dx in range(min(low) + inset, max(low) + 1 - inset): p[x + dx, y + dy] = RGB['g'] if 0 <= x + dx < w else 0
+            for dx in range(max(-x, min(low) + inset), min(w - x, max(low) + 1 - inset)): p[x + dx, y + dy] = RGB['g']
     for (dx, dy), v in c.px.items():
         if 0 <= x + dx < w and 0 <= y + dy < im.height: p[x + dx, y + dy] = RGB[v]
 def strip(cells_):

@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import keys, beast
 from multiprocessing import get_context
 from PIL import Image
-S = os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 4, 'agent/scratch/wolf')
+S = os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 4, 'agent/scratch/wolf'); LOOK = os.environ.get('WOLF_LOOK'); S = f'{S}/levels/{LOOK}' if LOOK else S
 def drawn(j):
     f, l, P, i, *r = beast.TODO[j]; return beast.cell_(f, l, P, i, *r)[0]
 def film(fn, level):                                 # dry, then every pose drawn on N cores, then the film

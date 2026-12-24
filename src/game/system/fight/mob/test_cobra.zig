@@ -49,7 +49,7 @@ test "the glob comes down where the player stood: it hurts who stayed, a pool st
         game.mobs.state[0] = .lunge;
         game.mobs.aim[0] = .{ fixed.one, 0 };
         const stood = game.player.feet_middle();
-        fight_mob_cobra.turned(game.make_scene(), 0, .lunge);
+        fight_mob_cobra.turned(game.make_scene(), 0, .lunge, game.player.feet_middle());
         try t.expectEqual(1, count(&game, .glob));
         if (!stays) test_util.feet_at(&game, stood + fixed.from_px(.{ 0, 40 }));
         things_run(&game, Loose.life.get(.glob));

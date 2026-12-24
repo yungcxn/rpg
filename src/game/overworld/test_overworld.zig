@@ -27,6 +27,8 @@ test "map invariants" {
     for (grids.cells) |sheet_cell| {
         const ground: layout.Cell = @bitCast(sheet_cell[0]);
         try t.expect(ground.present);
+        // the art of today's map is on the sheet's first page
+        for (sheet_cell) |bits| try t.expectEqual(0, layout.get(layout.Cell, "tint", bits));
     }
     try t.expectEqual(cell.at(64, 33), grids.cells[31 * world_grid.w + 40][0]);
     try t.expectEqual(cell.at(69, 33), grids.cells[33 * world_grid.w + 72][0]);

@@ -92,3 +92,7 @@ What was built: kb/design/world.txt, kb/design/combat.txt; the patterns: agent/t
 2026-12-23 yes agility's sign, your own stacks (page agility-sign): "agile rabbit, stacks above
   player head, poison could be like left or you add a green splashing hurt effect to have it not so
   much work across all mobs sprites and player sprites" (left: the body green, as on a mob)
+2026-12-24 yes the first four mobs' sounds (page mob-sounds): "1) bull, 2) spine, 3) fish, 4) burnt
+  beast" (ogre a: a breath, nothing, the club; cobra c: dry bones, no voice; suit b: a fish's belly
+  knocks, slapping gills, a hollow jaw; demon c: leather, hoof, a torn throat, breath shorter a
+  flame)

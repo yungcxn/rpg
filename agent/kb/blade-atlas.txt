@@ -9,7 +9,7 @@ blade-atlas: knowledge, the packed store of every blade, claw and smear frame (t
 - build: tool/derive/blade_pack.zig renders each spec in the blade cell (art/base/blade_room.zig),
   keeps each frame's inked tiles as one box, shelf packs the boxes under sheet.png (rows 160
   on); the derive step appends the pack, tool/sheet.zig bakes colors and material (computed
-  bevels; normals.png and elevation.png cover the drawn rows only). The frame table is a blob
+  bevels: the pack's rows are clear in the normals and the elevation). The frame table is a blob
   (blade_pack.bin).
 - feet: a box carries the body's feet as signed Size fields (feet_x i5, feet_up i6, px from its
   middle and bottom); the pack grows a box toward the feet until they fit (a test checks).

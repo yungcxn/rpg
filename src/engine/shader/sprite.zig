@@ -1,6 +1,7 @@
 //! sprite art shared by the scene and shadow shaders: quad corners and words, sheet, sway, flip
 
 const layout = @import("engine:shader/layout.zig");
+const anim = @import("engine:shader/anim.zig");
 const fetch = @import("engine:shader/fetch.zig");
 const wind = @import("engine:shader/wind.zig");
 const push = @import("engine:shader/push.zig");
@@ -104,8 +105,13 @@ pub fn quad_of(s: layout.Sprite, w: u32, h: u32) u32 {
         layout.put(layout.Quad, "flip", layout.get(layout.Cell, "flip", s.cell)) |
         layout.put(layout.Quad, "sway", layout.get(layout.Cell, "sway", s.cell)) |
         layout.put(layout.Quad, "flat", layout.get(layout.Size, "flat", s.size)) |
-        layout.put(layout.Quad, "feet_up", layout.get(layout.Size, "feet_up", s.size)) |
-        layout.put(layout.Quad, "menu", layout.get(layout.Size, "menu", s.size));
+        layout.put(layout.Quad, "feet_up", layout.get(layout.Size, "feet_up", s.size));
+}
+
+/// the sheet px (x | y << 16) of a world sprite's top left in its current frame, on either page
+pub fn world_origin(s: layout.Sprite, w: u32, h: u32, phase: u32) u32 {
+    return anim.origin(s.cell, w, h, push.pc.time, phase) +
+        layout.page_origin(layout.Size, "second_page", s.size);
 }
 
 fn index_in(atlas: *addrspace(.constant) fetch.Image(u32), x: u32, y: u32) u32 {
@@ -117,8 +123,7 @@ pub fn sheet_index(x: u32, y: u32) u32 {
     return index_in(sheet, x, y);
 }
 
-pub fn quad_index(quad: u32, x: u32, y: u32) u32 {
-    if (layout.get(layout.Quad, "menu", quad) == 0) return index_in(sheet, x, y);
+pub fn menu_index(x: u32, y: u32) u32 {
     return index_in(menu, x, y);
 }
 

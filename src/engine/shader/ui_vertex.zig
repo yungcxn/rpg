@@ -32,7 +32,8 @@ export fn main() callconv(.spirv_vertex) void {
     sprite.uv_out.* = uv;
     sprite.origin_out.* = origin;
     sprite.org_out.* = anim.origin(s.cell, shape.w, shape.h, push.pc.time, shape.phase);
-    sprite.quad_out.* = sprite.quad_of(s, shape.w, shape.h);
+    sprite.quad_out.* = sprite.quad_of(s, shape.w, shape.h) |
+        layout.put(layout.Quad, "menu", layout.get(layout.Size, "second_page", s.size));
     tint_out.* = layout.get(
         layout.Size,
         "tint",

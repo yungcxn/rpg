@@ -327,8 +327,10 @@ debug shaders cost nothing. A 16x32 sprite ~0.85 us at 1280x720 (a full particle
 under 0.1 ms).
 - sun: the shadow map 0.08-0.10 ms against the old 64 step march 0.30-0.37; soft shadows (9
   taps, 9 more in penumbras) 0.11-0.48 ms by the plateaus.
-- menu atlas: a second image (binding 7, 4 bit indices) over a texture array or a sheet taller
-  than 4096: no layer index in the Cell (no free bit), no new vertex data, Size.menu picks it.
+- menu atlas: a second image (binding 7, 4 bit indices) over a texture array or a taller
+  sheet: no layer index in the Cell (no free bit), no new vertex data, Size.second_page picks it.
+- the sheet's second page (the land, 4400 px high; ab field_noon 2026-12-24, 10 rounds): no part
+  slower, gpu_scene 0.0026 -> 0.0020 ms inside its noise.
 - clouds (2026-12-07, a worst case of 12 per view tile): particles 0.009 -> 0.016 ms avg, max
   0.133 on a wind step tick; gpu 0.15 -> 0.32 (flat patch overdraw).
 - unbuilt: material as 8 bit (saves 3.27 MB vram and a fetch; elevation would move to the map).
@@ -412,6 +414,13 @@ index: Scene by value costs debug world +0.007 ms only, release fast nothing (de
 Wide ints (--wide): counts and mob handles as usize (Mobs.n of 16, Shots.n of 32, Blow.mob,
 Annoy.Aim.mob, Carry held and Shot.obj): narrowed for the rule (u8, u16); perf show after: fast
 cpu 0.078-0.163, debug 0.37-0.91 ms, inside the noise.
+
+live bodies (2026-12-24, engine/sheet/Live.zig, release fast, a bench of place alone): a frame of
+600 sprites 0.14 us with no body or 20 held ones, 0.46 us with one new, 7.7 with 20 new; 4096
+sprites 1.1 us. A frame with nothing new records no gpu command. 9404 bodies of the pirate: 2.8 MB
+packed. Memory: 2.5 MB of sheet and material rows, 4.9 MB of upload for two frames. Which spot holds
+a body is found by a scan of the 153 spots, no table by body: 20 held ones cost 20 ns more, 32 KB
+less to set and copy. Real gpu: 432 bodies in 24 frames 0 px off, also over a hot reload.
 
 sources (2026-12-18; vendor guides by name above are their current web versions):
 - Drepper 2007, What every programmer should know about memory:

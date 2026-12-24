@@ -15,6 +15,11 @@ design sound: the user's decisions on sound
 - the cyborg's arms (the user 2026-12-23, page 6 refused whole): every charge stage and every
   projectile has a sound of its own. All arms are made again, in this order: retro games
   researched, the game's own sound base read, then the sounds (cyborg-sound-research on).
+- the cyborg's voices (the user 2026-12-24, page cyborg-weapons-8, a whole set each, on the machine
+  base): saber live wire, rockets jet missiles, buster turbine gun, hot iron induction coil, thrower
+  car crusher, umbrella energy shield, staff lightning rod, fangs winch, punch engine block, pipe
+  furnace glass, wheel saw wheel, drill rock drill; the fork keeps the voice it has in game, its
+  heavy's synth tone above all. The sets as heard: scratch/cyborg4/sound/r9/voice.
 - a held voice (the user 2026-12-24, q and a, against a charge made live or no change): the mixer
   loops a finished sound while it is held, bends it, and cuts it the moment the shot fires; for
   every form. The next page: all twelve arms and the rockets, "all done at once".
@@ -41,3 +46,13 @@ design sound: the user's decisions on sound
   The sound (page combo-sounds, 2026-12-17): bell, blip and ratchet liked alike, "combine all of
   them": one sound each, the ratchet's clack, the blip, the bell's ring in turn; the cadence the
   drum spun down, a chip arpeggio, the bell ringing the root. Step 5 lu under thwack, cadence 1.4.
+- the flesh mobs' voices (the user 2026-12-24, page mob-sounds): ogre the bull (every deed a breath,
+  then nothing, then the club), cobra the spine (no voice, bones click, more the angrier, at the end
+  bones only), suit the fish (belly knocks, gills, a hollow jaw), demon the burnt beast (leather,
+  hoof, a torn throat, breath shorter with each flame). Three of the four live by the body, not by
+  a device or a spirit: where the sixteen others start, still three ideas each.
+- free code as a third kind of recipe (the user 2026-12-24, q and a, confirmed; against a rewrite as
+  patches): a function and its length, rendered once at build, for the mobs' voices and the
+  cyborg's. A sound that repeats often gets two or three takes, a rare big moment one, the mixer's
+  small pitch shift on top. Measured: the first four mobs are 58 s, 0.9 mb; twenty at that rate
+  4.6 mb.

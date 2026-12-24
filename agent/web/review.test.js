@@ -2,7 +2,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { fit, frame_at, place_of, tab_named, pick_of, is_shown_row } =
+const { fit, frame_at, place_of, tab_named, pick_of, is_shown_row, sound_board } =
   require('./review.js');
 
 const pane = { count: 2, cell: [124, 110], width: 1806, height: 960, dpr: 1 };
@@ -79,4 +79,48 @@ test('the table marks the rows of the step and the tab on screen', () => {
   const slots = ['light', 'light held', 'heavy', 'heavy held', 'heavy foe', 'level 1', 'level 2'];
   const shown = slots.filter(slot => is_shown_row(slot, 'Heavy', 'level 2'));
   assert.deepStrictEqual(shown, ['heavy', 'heavy held', 'level 2']);
+});
+
+// what sound_board needs of a browser, nothing more
+function fake_page() {
+  const heard = [], made = [];
+  const node = (tag) => {
+    const classes = new Set();
+    const n = { tag, kids: [], append: (...kids) => n.kids.push(...kids),
+      classList: { add: (...c) => c.forEach(x => classes.add(x)),
+        remove: (...c) => c.forEach(x => classes.delete(x)) } };
+    made.push(n);
+    return n;
+  };
+  globalThis.document = { createElement: node };
+  globalThis.fetch = async (src) => ({ arrayBuffer: async () => src });
+  globalThis.AudioContext = class {
+    async resume() {}
+    async decodeAudioData(src) { return src; }
+    createBufferSource() {
+      const s = { connect() {}, stop: () => s.onended?.() };
+      s.start = () => { heard.push(s.buffer); setTimeout(() => s.onended(), 1); };
+      return s;
+    }
+  };
+  return { heard, made, node };
+}
+
+test('a sound board: a cell plays once, a level its whole set, an event every set', async () => {
+  const { heard, made, node } = fake_page();
+  const panes = ['swing', 'hit 1'].flatMap(event => ['wire', 'torch'].flatMap(set =>
+    [1, 2].map(level => ({ label: `${event} / ${set} / ${level}`,
+      audio: `${event[0]}${set[0]}${level}` }))));
+  sound_board(panes, node('div'), node('div'));
+  const buttons = (text) => made.filter(n => n.tag === 'button' && n.textContent === text);
+  assert.strictEqual(buttons('♪').length, panes.length);
+  const heard_after = async (button) => {
+    heard.length = 0;
+    button.onclick();
+    await new Promise(done => setTimeout(done, 900));
+    return heard.join(' ');
+  };
+  assert.strictEqual(await heard_after(buttons('♪')[5]), 'hw2');
+  assert.strictEqual(await heard_after(buttons('▶ 2')[1]), 'st2 ht2');
+  assert.strictEqual(await heard_after(buttons('hit 1')[0]), 'hw1 hw2 ht1 ht2');
 });

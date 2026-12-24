@@ -21,7 +21,10 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const y: i32 = @intFromFloat(@floor(p[1]));
     const at = sprite.sheet_pos(x, y, sprite.org_in.*, quad, sprite.origin_in.*);
     var index: u32 = 0;
-    if (at != sprite.outside) index = sprite.quad_index(quad, at & 0xffff, at >> 16);
+    if (at != sprite.outside) index = if (layout.get(layout.Quad, "menu", quad) != 0)
+        sprite.menu_index(at & 0xffff, at >> 16)
+    else
+        sprite.sheet_index(at & 0xffff, at >> 16);
     if (index == 0) {
         out_color.* = @splat(0);
         return;

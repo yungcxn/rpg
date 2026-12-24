@@ -171,3 +171,20 @@ page cyborg-weapons-6: 1 saber, 2 rockets, 3 buster, 4 hot iron, to 13 sounds, 1
 2026-12-23 rule the order of the next round: "you first deeply research how sounds work across retro
   games, then you look at the sound implementation and base in game, and after that you do all
   again"
+
+page cyborg-weapons-7 (thirteen sound chapters; heard: 1 saber, 2 rockets, 3 buster)
+2026-12-24 no the sounds, all of them: "all sounds 1 to 3 are still horrible. boring. sometimes sad.
+  not fitting into the cyborg theme - why is that? i suspect the same for the others so redo all.
+  again."
+2026-12-24 no how the page shows them: "your reviews dont show full sound sets, often only effects.
+  hits are mostly the same for example. i want full sound sets across weapons and multiple ones and
+  them scaled aswell"
+2026-12-24 rule the order again: "reconsider, readjust sounds base. if needed preresearch, then
+  adjust sounds engine, then change this up here and do your review"
+
+page cyborg-weapons-8 (thirteen sound chapters, three whole sets a weapon, today beside them)
+2026-12-24 yes the sounds, all of them: "1) live-wire, 2) jet missiles, 3) turbine gun, 4) induction
+  coil, 5) car crusher, 6) energy shield 7) lightning rod, 8) winch, 9) engine block, 10) furnace
+  glass, 11) lets use today thats actually really nice. the synth sound at the heavy especially. 12)
+  saw wheel, 13) rock drill. cyborg done" (saber a, rockets a, buster c, iron b, thrower c,
+  umbrella b, staff b, fangs b, punch c, pipe a, fork as in game, wheel a, drill a)

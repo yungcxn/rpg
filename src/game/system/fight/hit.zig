@@ -39,8 +39,6 @@ const cue = @import("../../entity/mob/cue.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const test_util = @import("../test_util.zig");
 const hp = @import("../../fight/hp.zig");
-const audio_sfx = @import("../../audio/sfx.zig");
-const vecmath = @import("engine:vecmath.zig");
 const particle_kind = @import("../../fx/particle/kind.zig");
 const down_stop = 3;
 const Feel = struct { stop: u8, shake: u8, flash: bool };
@@ -239,10 +237,7 @@ pub fn shields(scene: Scene) void {
         if (!split and !shield.fresh(.cracked)) continue;
         const middle = scene.mobs.middle(i);
         const foot = scene.mobs.foot_y(i);
-        const away = fixed.to_float(middle - scene.player.feet_middle());
-        const gain = audio_sfx.gain_of(vecmath.len(away));
-        const sound: recipe.Id = if (split) .plate_snap else .plate_crack;
-        if (gain > 0) scene.play_pitched(sound, middle[0], gain, 0);
+        scene.play_from(if (split) .plate_snap else .plate_crack, middle, 0);
         if (split and !draws_own_hits(scene)) {
             system_fx_particle.burst_off(scene.parts, .scrap, middle, foot, split_scrap, 1.3);
         } else system_fx_particle.spark_off(scene.parts, middle, foot, middle, crack_sparks);

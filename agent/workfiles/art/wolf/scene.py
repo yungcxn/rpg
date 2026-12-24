@@ -8,7 +8,7 @@ MINE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 sys.path[:0] = [MINE, os.path.join(MINE, '..', 'mobs', 'fights')]
 from show import *
 import copy, random
-import beast
+import beast, importlib
 from beast import Pose, V, mat
 KIT = os.path.join(ROOT, 'agent/reference/kitframes')
 @functools.lru_cache(maxsize=None)
@@ -52,12 +52,14 @@ class Wolf(Act):
     """me: x, y his feet, lift, p the pose, dir. weapon: props, draw, cl of beast.cell and a function key(me) that names them for the cache"""
     def __init__(s, c, x, y, level, dir='right', rest=None):
         super().__init__(c, {}, x, y, dir); s.level = level; s.rest = rest or Pose(); s.p = s.rest; s.calm = True; s.smear = ''; s.trail = []; s.tone = 'Wyb'; s.long = 4; s.props = s.paint = s.cl = None; s.key = lambda me: None
-        s.over = []; s.now = s.last = None; s.tint = None; s.tremble = 0; s.vx = 0; s.lastx = x; s.breath = 0; s.F = None; s.w = 12; s.high = 22; s.thick = 1.1; c.acts.append(s); c.me = s
+        s.over = []; s.now = s.last = None; s.tint = None; s.tremble = 0; s.vx = 0; s.lastx = x; s.breath = 0; s.F = None; s.w = 12; s.high = 22; s.thick = 1.1; s.st = (); s.mind = {}; s.seen = 0; c.acts.append(s); c.me = s
     @property
     def f(s): return -1 if s.dir == 'left' else 1
     def live(s):                                    # the pose with the tail's own swing
-        if s.vx: q = Pose(s.p); q.tail = (q.tail[0] + min(5, abs(s.vx) * 1.1), q.tail[1]); return q
-        return s.p
+        if not s.vx and not s.st: return s.p
+        q = Pose(s.p); q.st = s.st; q.tail = (q.tail[0] + min(5, abs(s.vx) * 1.1), q.tail[1]) if s.vx else q.tail; return q
+    def look(s, name, *a):                          # the level set's own part in play: live, step, blow, under, over
+        g = beast.hook(name, s.level); return g(s, *a) if g else None
     def raw(s):
         q = s.live(); now = (s.c.t, len(s.c.sc.frames), s.dir, s.level, q.key(), s.breath, s.key(s))
         if now == s.now: return s.last
@@ -78,7 +80,7 @@ class Wolf(Act):
         return s.F.at[name]
     def world(s, name='rh'): a, b = s.at(name) if isinstance(name, str) else name; return s.x + a, s.y, -b + s.lift      # -> x, y, height
     def tick(s):
-        super().tick(); s.vx = s.x - s.lastx; s.lastx = s.x; s.breath = s.c.t // 6 if s.calm else 0; s.raw()
+        super().tick(); s.vx = s.x - s.lastx; s.lastx = s.x; s.breath = s.c.t // 6 if s.calm else 0; s.look('live'); s.raw()
         s.trail = [q for q in s.trail if s.c.t - q[6] < 5]
     def ribbons(s, h, n=4, claws=3):                # the way the claws of one hand went: torn ribbons, thin and dark at the old end, s.long px outside the hand. h 'r' or 'l'
         T = [q for q in s.trail if h in q[5] and s.c.t - q[6] < n]
@@ -97,12 +99,12 @@ class Wolf(Act):
     def draw(s, sc):
         if s.hidden: return
         c = s.cell(); r = 13 - min(6, s.lift * .15); r = 11 - min(5, s.lift * .15) if s.dir in ('up', 'down') else r
-        sc.flat(Cell({(x, y): 'g' for x in range(-15, 16) for y in range(-2, 4) if (x / r) ** 2 + ((y - .5) / 2.8) ** 2 <= 1}), s.x, s.y)
+        if not s.look('under', sc): sc.flat(Cell({(x, y): 'g' for x in range(-15, 16) for y in range(-2, 4) if (x / r) ** 2 + ((y - .5) / 2.8) ** 2 <= 1}), s.x, s.y)
         for h in 'rl':
             sw = s.ribbons(h)
             if sw: sc.put(Cell(ink(sw), True), s.x, s.y, shadow=False, z=.8 if (h == 'r') == (s.dir != 'left') else .2)
         if s.flash > 0: c = Cell({q: 'W' if v != 'k' else 'k' for q, v in c.px.items()}, True)
-        sc.put(c, s.x + (s.c.t % 2) * s.tremble, s.y, lift=s.lift, shadow=False, z=s.z + .5)
+        sc.put(c, s.x + (s.c.t % 2) * s.tremble, s.y, lift=s.lift, shadow=False, z=s.z + .5); s.look('over', sc)
     def play(s, *ks):                               # from pose to pose
         s.calm = False
         for k in ks:
@@ -126,7 +128,7 @@ class Wolf(Act):
         s.calm = False; x1, y1 = s.x + dx, s.y + dy; n = 0; speed = speed if not run or speed != 1.5 else 3.4
         if turn: s.dir = ('right' if dx > 0 else 'left') if abs(dx) >= abs(dy) else ('down' if dy > 0 else 'up')
         while math.hypot(x1 - s.x, y1 - s.y) > speed:
-            d = math.hypot(x1 - s.x, y1 - s.y); s.x += (x1 - s.x) / d * speed; s.y += (y1 - s.y) / d * speed; n += 1; G = RUN if run else WALK; q = n * speed / (6.2 if run else 3.6); i = int(q) % 6
+            d = math.hypot(x1 - s.x, y1 - s.y); s.x += (x1 - s.x) / d * speed; s.y += (y1 - s.y) / d * speed; n += 1; G = RUN if run else WALK; q = n * speed / (6.2 if run else 3.6); i = int(q) % 6; s.look('step', i, run) if int(q) != int((n - 1) * speed / (6.2 if run else 3.6)) else None
             s.p = Pose(**{**G[i], **(hold or {})}).mix(Pose(**{**G[(i + 1) % 6], **(hold or {})}), q % 1); s.lift = max(0, math.sin((q % 6 - 5) / 2 * math.pi) * 3 if q % 6 > 5 else math.cos((q % 6) / 1.4 * math.pi / 2) * 3 if q % 6 < 1.4 else 0) if run else 0
             if run and n % 5 == 0: s.c.dust(s.x - 9 * s.f * (abs(dx) >= abs(dy)), s.y, 5, s.f); s.c.burst('turf', s.x - 8 * s.f, s.y, 1, 2, 1.4, 180 if s.f > 0 else 0, 60, lift=1.4, shape='leaf', rest=16, glow=False)
             yield
@@ -175,7 +177,7 @@ class Foe(Act):
             if d and abs(d[0] - s.x) + abs(d[1] - s.y) > 3: g = math.hypot(d[0] - s.x, d[1] - s.y); s.x += (d[0] - s.x) / g * s.speed; s.y += (d[1] - s.y) / g * s.speed; s.dir = 'right' if d[0] > s.x else 'left'; s.steps += 1
     def hit(s, vx=1.5, vy=0, up=0, stun=14, spin=0, cut=None, size=1, scrap=True):
         if s.hidden: return
-        m = .28 if s.big else 1; s.vx, s.vy = vx * m, vy * m; s.vu = 0 if s.big else up; s.lift += .1 if s.vu else 0; s.stunned = max(s.stunned, stun); s.flash = 2; s.spin = 0 if s.big else spin; s.hits += 1; way = 1 if vx >= 0 else -1
+        m = .28 if s.big else 1; s.vx, s.vy = vx * m, vy * m; s.vu = 0 if s.big else up; s.lift += .1 if s.vu else 0; s.stunned = max(s.stunned, stun); s.flash = 2; s.spin = 0 if s.big else spin; s.hits += 1; way = 1 if vx >= 0 else -1; s.c.me.look('blow', s, way, size) if getattr(s.c, 'me', None) else None
         if scrap: s.c.burst('spark', s.x, s.y + 1, s.high + s.lift, round(6 * size), 2.6 * size ** .5, 0 if way > 0 else 180, 100, lift=1.4, life=14); s.c.burst('steel', s.x, s.y + 1, s.high + s.lift, round(2 * size), 1.6, 0 if way > 0 else 180, 140, lift=2, shape='shard', rest=40, streak=0, life=24)
         if cut is not None: slashmark(s.c, s, cut, 9 + 3 * size)
     def wreck(s, power=1.8, n=12, way=0):
@@ -271,3 +273,4 @@ def ahead(c, reach, dy=10, back=0): m = c.me; return [f for f in c.foes if not f
 def wait(n):
     for _ in range(n): yield
 def after(n, g): yield from wait(n); yield from g
+if os.environ.get('WOLF_LOOK'): sys.path.insert(0, os.path.join(MINE, 'levels')); beast.LOOK = importlib.import_module(os.environ['WOLF_LOOK'])

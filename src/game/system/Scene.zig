@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const vecmath = @import("engine:vecmath.zig");
 const Player = @import("../Player.zig");
 const Skilltree = @import("../Skilltree.zig");
 const health = @import("../player/health.zig");
@@ -93,6 +94,13 @@ pub fn play_at(scene: Scene, sound: recipe.Id, x: i32) void {
 /// `sound` where it happens at `gain` and `pitch` (a moving thing's speed)
 pub fn play_pitched(scene: Scene, sound: recipe.Id, x: i32, gain: u8, pitch: i8) void {
     scene.sounds.put(sound, gain, scene.pan_at(x), pitch);
+}
+
+/// `sound` at a spot on the ground, quieter the farther it is from the player, gone past hear_px
+pub fn play_from(scene: Scene, sound: recipe.Id, at: @Vector(2, i32), pitch: i8) void {
+    const away = fixed.to_float(at - scene.player.feet_middle());
+    const gain = audio_sfx.gain_of(vecmath.len(away));
+    if (gain > 0) scene.play_pitched(sound, at[0], gain, pitch);
 }
 
 /// the pan of a sound at `x` subpixels, heard from the player's feet

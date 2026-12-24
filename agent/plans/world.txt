@@ -5,16 +5,48 @@ kb/design/world.txt and kb/design/forms.txt (human); the code says the engine fa
 build of the wide land (2026-12-23, read from the code; needs the code seat):
 - a grid of 1020 x 966 builds and runs at today's frame time (world-map-size, kb/perf.txt); the map
   stays 96 x 64 until world-land. Left for the land:
-- room on the sheet (measured 2026-12-24): 1102 tiles are free after the vampire and mob packs, the
-  six sets need 1406; the built sheet is 250 of its 256 tile rows (u8 tx, ty). Today's houses leave
-  and give some back, but five more mobs and the forms want room too: decide first whether the land
-  gets an atlas of its own (as menu.png has, but with normals and elevation).
-- the source: map.png, map_height.png to assets/, read by tool/overworld.zig (tool/image has no
-  reader for palette indices yet), the kinds a comptime enum by palette index, an unknown colour
-  fails the build. terrain.max_blocks and merge_world drop what is too much in silence: they fail.
+- room on the sheet: built as the land page (the user 2026-12-24), 19 of its 256 rows used. The game
+  asks through src/game/art/land/pack.zig. A map cell ignores Cell.flip: the grounds' fills lie
+  there mirrored too, any other mirrored piece is right only as a sprite; so are tower and pylon
+  (over 127 px high). The sheet is 4400 px high, over the 4096 vulkan promises: the image's
+  creation checks the device's limit.
+- the page's pieces (src/game/art/land/drawn.zig, made once by workfiles/art/world/pack.py) do not
+  carry: the near half of a bend_* stands 16 x step px higher (rock.txt height); the bridges' dry
+  colours have no image in the water (bridge.txt); bow and moon decks have stepped edges their walls
+  cover, so a deck is never laid alone.
+- heights on the map (2026-12-24, replaces the lift from the sea up to 224 px): every ground is
+  height 0, whatever its step, only rock stands. A sprite's lift counts from its feet, so with
+  ground counted from the sea everything on high land would lose its shadow. A still map cell's
+  ticks (5 bits, unused there) hold the rows down to its own cliff's foot (rock.txt lift, 6 tiles
+  at most), the scene shader adds 16 px each to the tile's elevation: the caps of 127 px hold.
+- a cliff's sun shade: shadows never fall down the screen, so only its east and west ends throw
+  one: a block 1 px wide on the rim, as high as the step, foot row to foot row. The whole mass as
+  one block would shade its own top. By the sun's side only one of the two lists is drawn; about
+  220 runs each in the whole land, by bottom, so cull.band finds the few in view.
+- where he may not step: compose.py walked() is the rule (a height is crossed only on a road or a
+  bridge). In tiles: the face, the outermost high tile of an east or west end, the north's wood.
+- the source: map.png, map_height.png, map_floor.png go to assets/, read by tool/overworld.zig.
+  Built in the copy scratch/world/try (2026-12-24): overworld/Source.zig (kind and step a tile, an
+  unknown colour fails) and overworld/lay.zig (a tile's four corners take the grounds round them;
+  two to a map cell, a third as a flat sprite, 1856 in the land). terrain.max_blocks and
+  merge_world drop what is too much in silence: they fail.
+- cliffs, built in the copy 2026-12-24 (overworld/cliff.zig, cliff/dress.zig, cliff/back_edge.zig;
+  art/land/rock.zig, rim.zig say the parts): an outline nothing can lay stops the build and names
+  the tile (a rim in another's face, a side that changes its height). A map cell has no flip: every
+  mirrored bend is a paint on the page. A tile at the edge of high land shows the low land's ground
+  (cliff.zig mark, lay.zig Shown); its piece brings the high ground, painted in by the build
+  (Piece.Paint.high), told by the tile the ground beside it takes its corners from (high_ground).
+  A ground's edge never crosses a step (lay.zig corner). A rim
+  under road, bridge, river or fall stays open: the roads up (cut, along, turn, tunnel) and the
+  falls lay their own pieces there (world-land-things, world-falls), straight lips beside them.
+- the tide on map_floor.png: depth = sea_level - (byte - 60) / 100, 255 never wet; a corner is the
+  mean of its 4 tiles, 255 if one is. sea and creek tiles show shallow water at any level (pools lie
+  over low water). assumed in compose.py: wet from 0, slow from 0.10, carried away from 0.30; its
+  asserts walk day and moon. the first wet feet on his way out can lie out of view: a sound or foam
+  warns.
 - places.txt has lamps, bushes and rocks at one spot a group; the east road sign needs new words.
-- terrain blocks (view/scene.zig add_blocks, terrain.zig) are walked whole, cap 1024: with cliffs by
-  height tiles they are made over the view like the trees, not listed.
+- terrain blocks (view/scene.zig add_blocks, terrain.zig) stay for the placed plateaus and are
+  walked whole, cap 1024; the land's cliffs are the rim lists above, never these.
 - field.decorate and field.forest cover the whole grid (about 88k props, cap 2048): ground flora by
   hash like the trees, never a list.
 - objects, lamps, buzz, hazards, pickups are walked whole in many places: fine while they are the 45
@@ -25,10 +57,11 @@ build of the wide land (2026-12-23, read from the code; needs the code seat):
   merge with the standing props; a wood tile is solid and cover as a whole. max_props (2048) then
   holds only what stands by hand.
 - tiles, land set (workfiles/art/world/land.*, 171 tiles, 11 accepted pictures relaid with 0 px off;
-  read the head of land.txt first): the build makes the swaps, the crown's shade on the trunk (navy,
-  2 px lower) and 48 px of height a giant's middle; shafts of light are code. Two giants side by
+  read the head of land.txt first): swaps and the crown's shade are built; left: 48 px of
+  height a giant's middle; shafts of light are code. Two giants side by
   side show the same grooves: start each one's middle at another row, by hash. The lone weeping
-  cherry he picked (world-sakura-tree) is not cut yet: about 51 tiles, for the mouth of its wood.
+  cherry (cherry.*, 57 tiles, 0 px off his pick) stands at the mouth of its wood: one tree and nine
+  tails that sway from a fixed top (cherry.txt the rule; a short tail bends less in a gust).
 - tiles, iron set (iron.*, 382 tiles, 0 px off but the quay's paving, 16 px slabs for 18): wires,
   hum (the 5 px spark, few effects), foam and cast shades are code, their numbers in iron.txt. Not
   looked at: high water.
@@ -50,7 +83,7 @@ build of the wide land (2026-12-23, read from the code; needs the code seat):
 - tiles, ends set (ends.*, 182 tiles): the hollow giant from both sides and the sea wall's two
   buried ends, one drawing for all three woods by swap (no wood shows it unpainted). Its far end
   (log_end) is in no picture he picked: at the turn the trunk lies in the open, so it has to stop
-  somewhere. map_links.txt says which end stands where. All six sets together 1406 tiles.
+  somewhere. map_links.txt says which end stands where. All seven sets, cherry too, 1463 tiles.
 - giants and the view: one hides all land north of its foot to the top of the view, so north of a
   giant wood dark crowns stand first, 9 rows (map wood_night, compose.py makes it).
 - a long thing that lies up and down the screen (a trunk, a pipe): its end away from the viewer is a

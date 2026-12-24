@@ -22,14 +22,20 @@ pub fn main(init: std.process.Init) !void {
     const pcm = try gpa.alloc(i16, longest);
     const mix = try gpa.alloc(f32, longest);
     var at: usize = 0;
+    var broken = false;
     for (std.enums.values(recipe.Id)) |sound| {
         const made = recipe.sounds.get(sound);
         const sample_count = made.samples();
-        made.render(mix[0..sample_count], pcm[0..sample_count]);
+        // all of them told in one run
+        made.render(gpa, mix[0..sample_count], pcm[0..sample_count]) catch |err| {
+            std.debug.print("{t}: {t}\n", .{ sound, err });
+            broken = true;
+        };
         const bytes = adpcm.bytes_of(sample_count);
         adpcm.encode(pcm[0..sample_count], out[at..][0..bytes]);
         at += bytes;
     }
+    if (broken) return error.BrokenSound;
     std.debug.assert(at == out.len);
     try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = argv[1], .data = out });
 }

@@ -2,6 +2,8 @@
 
 const std = @import("std");
 const cell = @import("engine:sheet/cell.zig");
+const layout = @import("engine:shader/layout.zig");
+const mob_pack = @import("../../art/mob/pack.zig");
 const Sorted = @import("engine:Sorted.zig");
 const timing = @import("../timing.zig");
 const Loose = @import("../../entity/Loose.zig");
@@ -44,11 +46,20 @@ pub fn stance(seen: MobSeen, i: usize) Stance {
             .opens => .{ .pose = .open, .dx = shiver },
             .breathes, .wants => .{ .pose = .open },
             .chokes => chokes(mobs, i, shiver),
+            .springs => springs(mobs, i),
         },
         .down => ends(entity_mob_suit.ended(mobs, i), fight_mob_suit.back_of(mobs, i)),
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
         .plant, .count, .burst, .cool, .fold, .blind, .roll, .fetch, .file => unreachable,
     };
+}
+
+const spring_high = 14;
+
+// bent as for a bite, then up and back over the ground
+fn springs(mobs: *const Mobs, i: usize) Stance {
+    const share = entity_mob_suit.in_air(mobs, i) orelse return .{ .pose = .bite };
+    return .{ .pose = .walk2, .high = @intFromFloat(spring_high * 4 * share * (1 - share)) };
 }
 
 fn chokes(mobs: *const Mobs, i: usize, shiver: f32) Stance {
@@ -103,6 +114,70 @@ pub fn add(sorted: *Sorted, seen: MobSeen, i: usize) void {
     const at = [2]f32{ @floor(feet[0] + way * along), feet[1] };
     const drawn = posed.loose(.suit, what, at, high);
     sorted.add_keyed(if (side > 0) posed.mirrored(drawn, at[0]) else drawn, at[1]);
+}
+
+// px from his feet to the lamp on his brow, right way, up is negative
+const lamps = std.EnumArray(mob_pack.Facing, std.EnumArray(posed.PoseOf(.suit), [2]f32)).init(.{
+    .right = .init(.{
+        .walk1 = .{ 18, -41 },
+        .walk2 = .{ 19, -43 },
+        .open = .{ 17, -41 },
+        .gape = .{ 13, -46 },
+        .bite = .{ 28, -38 },
+        .choke = .{ 20, -33 },
+    }),
+    .down = .init(.{
+        .walk1 = .{ 15, -44 },
+        .walk2 = .{ 17, -45 },
+        .open = .{ 15, -45 },
+        .gape = .{ 14, -47 },
+        .bite = .{ 15, -31 },
+        .choke = .{ 20, -31 },
+    }),
+    .up = .init(.{
+        .walk1 = .{ 15, -44 },
+        .walk2 = .{ 17, -46 },
+        .open = .{ 14, -44 },
+        .gape = .{ 15, -44 },
+        .bite = .{ 18, -49 },
+        .choke = .{ 19, -28 },
+    }),
+});
+const lamp_color = 0xffc070;
+const lamp_radius = 30;
+// without air it burns low and jumps
+const choking_radius = 18;
+const jumps_every = 7;
+const fallen_high = 10;
+
+/// what his lamp lights by night: with his last twitch it is out
+pub fn light(seen: MobSeen, i: usize) ?layout.Light {
+    const mobs = seen.mobs;
+    const feet = posed.feet_at(mobs, i);
+    const jumps: f32 = @floatFromInt(seen.tick / jumps_every % 3);
+    if (mobs.state[i] == .down) {
+        const now = End.at(entity_mob_suit.ended(mobs, i));
+        if (mobs.timer[i] == 0 or now.move == .dark) return null;
+        const way: f32 = @floatFromInt(fight_mob_suit.back_of(mobs, i));
+        return .{
+            .x = feet[0] + way * now.along,
+            .y = feet[1],
+            .radius = choking_radius - jumps,
+            .color = lamp_color,
+            .height = fallen_high + now.high,
+        };
+    }
+    const chokes_now = mobs.state[i] == .own and entity_mob_suit.phase_of(mobs, i) == .chokes;
+    const way = posed.drawn_way(mobs, i);
+    const stood = stance(seen, i);
+    const spot = lamps.get(posed.facing_of(way)).get(stood.pose);
+    return .{
+        .x = feet[0] + if (way == .left) -spot[0] else spot[0],
+        .y = feet[1],
+        .radius = if (chokes_now) choking_radius - 2 * jumps else lamp_radius,
+        .color = lamp_color,
+        .height = -spot[1] + @as(f32, @floatFromInt(stood.high)),
+    };
 }
 
 const grows = 3;

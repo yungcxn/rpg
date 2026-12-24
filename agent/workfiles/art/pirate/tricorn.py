@@ -1,5 +1,10 @@
 # tricorn.py: the skull tricorn, the captain: The Colours, the black flag on its pole; its heavy, the skull and the crew (scratch/pirate/brief4.txt)
 from moves import *
+import skins as dye
+SK = lambda: dye.FLAG
+tinted = lambda px, m: {q: m.get(v, v) for q, v in px.items()} if m else px
+def kin(kind, l):                                    # what this skin sheds in its place
+    i = {'thread': 0, 'cinder': 0, 'tongue': 0, 'scrap': 1, 'rag': 1 if l != 2 else None}.get(kind); return kind if i is None else SK().kinds[l - 1][i]
 def film(c, g):                                      # as long as its script runs, to the frame
     end = []
     def whole(): yield from g; end.append(len(c.sc.frames) + 1)
@@ -82,7 +87,7 @@ class Mob(Foe):                                      # the shared foe, but a blo
         s.stunned = 0; s.sq = 1; s.lean = 0; n0 = len(s.c.pieces); shatter(s.c, s, n, power, None, 1.9, 26, 3, way)
         if hasattr(s.c, 'crew'):
             for p in s.c.pieces[n0:]: p.rest = 5     # where the crew fights nothing of it stays lying under the next one
-        s.c.burst('ember', s.x, s.y, s.high, 9, 2.4, lift=1.5, life=16); s.c.puff(s.x, s.y, s.high, 5, 'Wyyb', 13, vu=.5)
+        s.c.burst(ember(), s.x, s.y, s.high, 9, 2.4, lift=1.5, life=16, streak=5); s.c.puff(s.x, s.y, s.high, 5, 'Wyyb', 13, vu=.5)
     def nears(s, me, gap=20, speed=.45, dy=0): s.way = lambda: (me.x + (gap if s.x > me.x else -gap), me.y + dy); s.speed = speed; return s
 def meet(test, most=16):                              # till they are near, never longer than a breath
     for _ in range(most):
@@ -97,6 +102,7 @@ def close(c, me, gap=27, speed=1.7, most=44, run=False, hold=None, lo=36, hi=132
 F_ = lambda a, b: ((a, 0), (b, 0))
 RAG = (('.kkkk', 'kkkkk', 'kkkk.', '.k.kk'), ('kkkkk.', 'kkkkkk', '.kkkkk', 'kk.kk.', 'k...k.'))
 def shred(c, kind, x, y, up, vx=0, vu=0, life=34, vy=0, wait=0, z=-2.5, red=False, way=None):       # one drawn thing on its way: birth, flight, end
+    kind = kin(kind, c.me.level) if c.me else kind
     if not hasattr(c, 'shreds'):
         c.shreds = []; c.each.append(lambda sc, t: shreds_(c, sc, t))
     c.shreds.append(dict(kind=kind, x=x, y=y, up=up, vx=vx, vu=vu, vy=vy, life=life, t=-wait, z=z, s=random.random() * 6.28, n=random.randrange(97), red=red, way=way, lie=0))
@@ -108,14 +114,14 @@ def shreds_(c, sc, t):
         if q >= 1: continue
         left.append(b)
         if b['t'] < 0: continue
-        px = LOOK[b['kind']](b, q)
+        px = tinted(LOOK[b['kind']](b, q), SK().tint.get(b['kind']))
         if px: sc.put(Cell(px, True), b['x'], b['y'], lift=max(0, b['up']), shadow=False, z=b['z'])
     c.shreds = left
 def fly(b):
     if b['t'] < 0: return
     k, a = b['kind'], b['t'] * .21 + b['s']
     if b['way']: x, y, u = b['x'], b['y'], b['up']; b['x'], b['y'], b['up'] = b['way'](b['t']); b['vx'], b['vu'] = (b['x'] - x, b['up'] - u - b['y'] + y) if b['t'] > 1 else (b['vx'], b['vu']); return
-    if b['up'] <= 0 and k in ('thread', 'rag', 'blade', 'leaf', 'bone') and b['t'] > 2: b['up'] = 0; b['lie'] += 1; b['vx'] = b['vy'] = 0; b['life'] = min(b['life'], b['t'] - b['lie'] + 16); return
+    if b['up'] <= 0 and (k in ('thread', 'rag', 'blade', 'leaf', 'bone')) and b['t'] > 2: b['up'] = 0; b['lie'] += 1; b['vx'] = b['vy'] = 0; b['life'] = min(b['life'], b['t'] - b['lie'] + 16); return
     b['x'] += b['vx'] + (math.cos(a) * .5 if k in ('thread', 'rag', 'cinder', 'tongue') else 0); b['y'] += b['vy']; b['up'] = b['up'] + b['vu']; b['vx'] *= .93; b['vy'] *= .93
     b['vu'] = {'thread': lambda v: max(-.34, v - .03), 'rag': lambda v: max(-.55, v - .05), 'cinder': lambda v: v * .95 + .03 if b['t'] < b['life'] * .6 else v - .04, 'scrap': lambda v: max(-.3, v - .03), 'tongue': lambda v: v * .96 + .035, 'blade': lambda v: v - .16, 'leaf': lambda v: max(-.6, v - .07), 'bone': lambda v: v - .2}[k](b['vu'])
 def rimmed(px, e='k'): return {**{(x + a, y + b): e for x, y in px for a, b in N4}, **px}
@@ -180,11 +186,15 @@ def ash_(b, q):                                      # a flake of burnt bone, lo
     for i in range(n): px[round(-math.cos(a) * i), round(-math.sin(a) * i)] = 'b' if i < 2 else 'n'; px.setdefault((round(-math.cos(a) * i + math.sin(a)), round(-math.sin(a) * i - math.cos(a))), 'k')
     return px
 LOOK = dict(ash=ash_, thread=thread_, rag=rag_, cinder=cinder_, scrap=scrap_, tongue=tongue_, blade=blade_, leaf=leaf_, bone=bone_)
+ember = lambda: SK().ember or 'ember'
 SK1 = ('.WWWWW.', 'WWWWWWW', 'WkkWkkW', 'WkkWkkW', 'WWWkWWW', '.WWWWW.', '.WkWkW.')
 SK2 = ('WW.................WW', 'yWW...............WWy', '.yWW..WWWWWWWWW..WWy.', '..yWW.WWWWWWWWW.WWy..', '...yW.WkkWWWkkW.Wy...', '......WkkkWkkkW......', '......WkkkWkkkW......', '......WWkkWkkWW......',
     '.......WWWkWWW.......', '.......WWWWWWW.......', '...yW..WkWkWkW..Wy...', '..yWW..WkWkWkW..WWy..', '.uWW....WWWWW....WWu.', 'ruu...............uur', 'rr.................rr')
 SK3 = ('....WWWWWWW....', '..WWWWWWWWWWW..', '.WWWWWWWWWWWWW.', 'WWWWWWWWWWWWWWW', 'WWkkkkWWWkkkkWW', 'WkkeekkWkkeekkW', 'WkkeekkWkkeekkW', 'WWkkkkWkWkkkkWW', '.WWWWWkkkWWWWW.', '..WWWWWWWWWWW..', '...WkWkWkWkW...', '...kkkkkkkkk...', '...WkWkWkWkW...', '..WWWkWkWkWWW..', '...WWWWWWWWW...', '....WWWWWWW....')
 wrap = lambda q: (q + 180) % 360 - 180
+@functools.lru_cache(maxsize=None)
+def MOTIF(name, l): return dye.on_skull(SK().motif, l)
+@functools.lru_cache(maxsize=None)
 class Flag:
     """the cloth is a rope of ten knots hung on the pole, dragged by the pole's own way in small steps, blown by the air; a cross at every
     knot carries its height. so its waves run from the pole to the tip, it trails a sweep along the sweep, folds over at a turn.
@@ -267,21 +277,21 @@ class Flag:
         for i in range(1, s.N): to = s.A[i - 1] + 90 * s.side; w += max(-38, min(38, wrap(to - w))); out_.append(w)
         s._xt = (s.c.t, s.P[1]); s._x = out_; return out_
     def pic(s, k, i, j, h, dip):                     # the drawing on it: i px from the pole, j px from its middle, h its height there
-        l = s.level; red = k < s.red * 1.04; K, N_ = ('r', 'w') if red else ('k', 'w' if l == 1 else 'n'); S = (SK1, SK2, SK3)[l - 1]; w = len(S[0]); sx = math.floor(i - (3.5, 4, 6)[l - 1] - s.belly * 3); sy = math.floor(j + len(S) / 2 - (l == 3) * .5); e = h / 2 - abs(j)
+        l = s.level; q = SK(); K, N_ = q.field[l - 1]; S = (SK1, SK2, SK3)[l - 1]; w = len(S[0]); sx = math.floor(i - (3.5, 4, 6)[l - 1] - s.belly * 3); sy = math.floor(j + len(S) / 2 - (l == 3) * .5); e = h / 2 - abs(j); hem = lambda c: q.hem[l - 1].get(c, c); lit = lambda c: q.bone.get(c, c)
+        if q.motif and not s.bare and (sx, sy) in MOTIF(q.name, l):
+            c = MOTIF(q.name, l)[sx, sy]; return c if s.full > .97 or (sx + sy) % 2 == 0 or c in 'kw' else N_
         if l == 3 and sy >= 12: sy -= s.jaw; sy = 11 if sy < 12 else sy
         if 0 <= sx < w and 0 <= sy < len(S) and S[sy][sx] != '.' and not (s.bare and (l != 2 or 5 < sx < 15)):
-            q = S[sy][sx]
-            if q == 'k': return 'k'
-            if q == 'e': return 'k' if s.full < .97 else ('W' if s.c.t // 4 % 3 else 's') if red else 'W' if s.c.t // 5 % 4 else 'y'
+            v = S[sy][sx]
+            if v == 'k': return 'k'
+            if v == 'e': return 'k' if s.full < .97 else (lit('W') if q.eyes[2] == 'W' else 'W') if s.c.t // 5 % 4 else 'y' if q.eyes[2] == 'W' else q.eyes[2]
             on = (len(S) - sy) / len(S) <= s.full + .02 or s.full > .97
-            if l == 2 and (sx < 6 or sx > 14): return q if q in 'ur' else 'y' if dip > .8 else q    # the blades are steel, never part of the count
-            if not on: return ('b', 'b', 'b')[l - 1] if not red else 'k'
-            return q if q == 's' else ('W' if dip < .9 else 'y') if not (red and dip > .9) else 'e'
-        if l == 1 and .52 < k < .68 and -2.5 < j < 1.5: return 's' if int(i * 1.01) % 2 and (k < .55 or k > .65 or j > .6 or j < -1.6) else 'u'      # a patch, sewn on
-        if l == 2 and e < 1.6: return 'k' if red else 'r'
-        if l == 3 and e < 2.4: return ('k' if e < 1.2 else 'o') if red else ('b' if e < 1.2 else 'n')
-        if l == 1 and red and e < 1: return 'w'
-        return N_ if dip > (.62 if l < 3 else .5) else ('o' if red and dip < -.93 and l > 1 else K)
+            if l == 2 and (sx < 6 or sx > 14): return v if v in 'ur' else 'y' if dip > .8 else v    # the blades are steel, never part of the count
+            return lit('W' if dip < .9 else 'y') if on else q.dark[l - 1]
+        if l == 1 and .52 < k < .68 and -2.5 < j < 1.5: return q.patch[0] if int(i * 1.01) % 2 and (k < .55 or k > .65 or j > .6 or j < -1.6) else q.patch[1]      # a patch, sewn on
+        if l == 2 and e < 1.6: return hem('r')
+        if l == 3 and e < 2.4: return hem('b') if e < 1.2 else hem('n')
+        return N_ if dip > (.62 if l < 3 else .5) else K
     def px(s):                                       # the cloth and its fire, world px
         l, t = s.level, s.c.t; W = s.W * s.grow; L = W * (1 + s.stretch); cloth, fire, edge_ = {}, {}, []; end = 1 - s.burn; amp = (1.5, 2.1, 2.8)[l - 1] * (1 - .7 * s.belly); ph = t * .5; st = s.stretch; lit = s.red > .5; nI = round(L * (2.4 if not s.door else 4.5))
         for a in range(nI + 1):
@@ -299,7 +309,7 @@ class Flag:
                 if st > .2 and k > .62 and noise2(int(v * h * .5), 3, 9) < (k - .62) * 1.8 * min(1, st * 1.6): cut = True
                 if cut: continue
                 c = s.pic(k, i, j, h, dip) if st < .5 or k < .5 else s.pic(k, i, j, h, math.sin(v * 17)); zy = y + Y * (j + o); G = (s.c.me.y if s.c.me else 68) + max(1, s.deep - 2); zy = zy if zy < G else G + (zy - G) * .22 + .9 * math.sin(k * 17); z = (round(x + X * (j + o)), round(zy))
-                if l > 1 and s.burn <= .02 and s.belly < .5 and k > .74 and noise2(z[0], z[1] + t // 4, 3) < (.18 if l == 2 else .08) and (k > .7 + .26 * rag): c = ('s' if t // 3 % 2 else 'o') if l == 2 or lit else 'y'
+                if l > 1 and s.burn <= .02 and s.belly < .5 and k > .74 and noise2(z[0], z[1] + t // 4, 3) < (.18 if l == 2 else .08) and (k > .7 + .26 * rag): c = SK().fire[1][t // 3 % 2 == 0] if l == 2 or lit else SK().fire[2][1]
                 if s.burn > .02 and k > end - .14: c = 'W' if k > end - .05 else 's' if k > end - .09 else 'o'
                 cloth[z] = c
                 if l == 3 and (b == wide or (b == 0 and k > .25)) and a % 2 == 0: edge_.append((x + X * (j + o), y + Y * (j + o), k, b == 0))
@@ -308,14 +318,14 @@ class Flag:
             q = [cloth[v] for v in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)) if v in cloth]
             if len(q) > 2: cloth[x, y] = q[0]
         if s.door: edge_ = []
-        A, B, C = ('s', 'o', 'r') if lit or l < 3 else ('W', 'y', 'b')
+        A, B, C = SK().fire[l - 1][:3]
         for x, y, k, top in edge_:                   # cold fire lies along the hem and licks up and back
             m = noise2(int(k * W * .45), t // 3, 6 + top); m = max(0, m - .42) * 1.7; far = (1 + 7.5 * m * (1.5 if s.hot > 0 else 1) * (.35 + .8 * k)) * (1 if top else .6); vx, vy = s.V[-1]; d = math.hypot(-s.f * 2 + vx * -.3, -3 if top else 1.2) or 1; ux, uy = (-s.f * 1.6 - vx * .3 + math.sin(t * .4 + k * 9)) / d, (-2.8 if top else 1.1) / d
             for r in range(round(far) + 1): fire.setdefault((round(x + ux * r), round(y + uy * r + (r * r * -.1 if not top else 0))), A if r < far * .35 else B if r < far * .8 else C)
         if l == 1 and s.burn < .02 and s.belly < .5:       # three threads hang on at its end, each on its own way
             for a, (j, n) in enumerate(((-.4, 7), (.1, 10), (.45, 6))):
                 x, y = s.at(.97, j); e = math.radians(s.A[-1])
-                for i in range(n): o = math.sin(i * .7 - t * .55 + a * 2) * min(1.6, i * .3); cloth.setdefault((round(x + math.cos(e) * i - math.sin(e) * o), round(y + math.sin(e) * i + math.cos(e) * o + i * i * .02)), 'w' if i % 5 > 2 else 'k')
+                for i in range(n): o = math.sin(i * .7 - t * .55 + a * 2) * min(1.6, i * .3); cloth.setdefault((round(x + math.cos(e) * i - math.sin(e) * o), round(y + math.sin(e) * i + math.cos(e) * o + i * i * .02)), SK().field[0][i % 5 > 2])
         s.cloth = cloth; return cloth, fire
     def poled(s, at, ang, sh):                       # the pole in his fist, px round his own feet
         l, L, back = s.level, s.L * sh, s.back; red = s.red > .5; dn = -math.sin(math.radians(ang)); back = min(back, max(2.5, (.6 - at[1] - s.c.me.lift * 0) / dn)) if dn > .2 else back
@@ -336,13 +346,13 @@ class Flag:
             for g in (-1, 1):                        # two horns, the blade between them
                 if abs(v * g - (1.4 + 3.6 * math.sin(min(1, (q - 2) / 7) * 2.4))) < 1.05 and 2 <= q < 9: return 's' if g < 0 else 'o'
             w = 1.7 * math.sin(min(1, (q - 1.5) / 6) * 1.6) * min(1, (12.6 - q) / 5) if 2 < q < 12.6 else 0; return ('W' if v < 0 else 's') if w > .3 and abs(v) <= w else None
-        return ink(shape(fn, ang, (L + 14, 6), at))
+        return ink(tinted(shape(fn, ang, (L + 14, 6), at), SK().pole[l - 1]))
     def arcs(s):                                     # the pole head's own way through the air: thin, level by level broader
         out_ = {}; l = s.level; T = [q for q in s.tips if q[2]]
         if not T or not s.tips[-1][2] and len(T) < 1: return out_
         seg = []
         for a, b, _, m in T: turn = wrap(b[2] - a[2]); M = max(4, round(abs(turn) * .8)); seg += [(lerp(a[0], b[0], i / M), lerp(a[1], b[1], i / M), a[2] + turn * i / M, lerp(a[3], b[3], i / M)) for i in range(M)]
-        n = len(seg); tone = (('W', 'y', 'n'), ('s', 'o', 'r'), ('W', 'y', 'b') if s.red < .5 else ('W', 's', 'r'))[l - 1]; W = (3, 5, 8)[l - 1]
+        n = len(seg); tone = SK().arc[l - 1]; W = (3, 5, 8)[l - 1]
         for i, (x, y, a, sh) in enumerate(seg):
             k = (i + 1) / n; w = W * k ** 1.3; e = math.radians(a)
             for r2 in range(round(w * 2) + 1):
@@ -354,14 +364,14 @@ class Flag:
         if not s.P: return
         cloth, fire = s.px() if not s.gone else ({}, {}); arc = s.arcs(); Y = round(y); f = {q: v for q, v in fire.items() if q not in cloth}; rim = {}
         for (a, b) in f:
-            for d, e in N4: rim.setdefault((a + d, b + e), 'n' if s.red < .5 else 'w')
+            for d, e in N4: rim.setdefault((a + d, b + e), SK().fire[s.level - 1][3] if s.level > 2 else 'n')
         out_ = {**rim, **f, **ink(cloth)} if f else ink(cloth)
         sc.put(Cell({(a, b - Y): v for (a, b), v in out_.items() if b <= Y + s.deep + 5}, True), 0, Y, shadow=False, z=z)
         if arc: sc.put(Cell({(a, b - Y): v for (a, b), v in ink(arc).items() if b <= Y + s.deep}, True), 0, Y, shadow=False, z=z + .1)
         if s.level == 3 and s.live and not s.gone:                  # a chain hangs under the cloth and swings
             x, y0, a, sh = s.q; e = math.radians(a); r = (s.L - s.H * s.grow - 2) * sh; X0, Y0 = x + math.cos(e) * r, y0 + math.sin(e) * r; ch = {}; w = math.radians(90 + s.chain * 9)
             for i in range(13): g = w + s.chain * .02 * i; ch[round(X0 + s.f * 3 + math.cos(g) * i), round(Y0 + math.sin(g) * i)] = ('y', 'y', 'W', 'b')[i % 4]; ch.setdefault((round(X0 + s.f * 3 + math.cos(g) * i) + 1, round(Y0 + math.sin(g) * i)), 'b') if i % 4 > 1 else None
-            sc.put(Cell({(a, b - Y): v for (a, b), v in ink(ch).items() if b <= Y}, True), 0, Y, shadow=False, z=.6)
+            sc.put(Cell({(a, b - Y): v for (a, b), v in ink(tinted(ch, SK().metal)).items() if b <= Y}, True), 0, Y, shadow=False, z=.6)
 REST = (P(near=(9, -5), far=(11, -9), feet=F_(4, -4)), P(near=(9, -5), far=(11, -9), feet=F_(5, -4)), P(near=(9, -5), far=(11, -10), feet=F_(5, -5)))      # both fists low before him: his face is free
 RANG = (-66, -78, -86)
 def bear(me, fl): me.flag = fl; me.weapon = lambda at, ang: fl.poled(at, *me.scr(ang)); me.reach_, me.base = fl.L, 13; me.rest = REST[fl.level - 1]; me.restang = RANG[fl.level - 1]; me.trail = []; fl.last = None; fl.air = (0, 0)
@@ -417,6 +427,7 @@ def torn(c, x, y, l=10, way=-1, life=30):            # what his run or the pole 
     c.each.append(d)
 RED = lambda fl: fl.red > .5
 def flames(c, x, y, l, life=22, tones='Wyb', n=None, high=5, wide=6):       # small fires that stand in the grass, lick, and go out one by one
+    tones, dark = (SK().fire[2][:3], SK().fire[2][3]) if tones == 'Wyb' else (tones, 'w')
     t0 = c.t; R = random.Random(round(x * 7) + t0); S_ = [(R.uniform(-l, l), R.uniform(-wide, wide) * .5, R.uniform(.35, 1) * life, R.uniform(.5, 1) * high, R.randint(0, 9)) for _ in range(n or round(l * .5))]
     def d(sc, t):
         k = t - t0
@@ -426,21 +437,21 @@ def flames(c, x, y, l, life=22, tones='Wyb', n=None, high=5, wide=6):       # sm
             for r in range(round(H) + 1):
                 o = math.sin((t + w) * .8 + r * .7) * r * .3; m = r / max(1, H)
                 for i in ((-1, 0, 1) if m < .45 and H > 2 else (0,)): px[round(o) + i, -r] = tones[0] if m < .35 and i == 0 else tones[1] if m < .7 else tones[2]
-            sc.put(Cell({**{(u + i, v + j): 'n' if tones[0] == 'W' and tones[1] == 'y' else 'w' for u, v in px for i, j in N4}, **px}, True), x + a, y + b, shadow=False, z=-1)
+            sc.put(Cell({**{(u + i, v + j): dark for u, v in px for i, j in N4}, **px}, True), x + a, y + b, shadow=False, z=-1)
     c.each.append(d)
 def mark(c, me, fl, r, back=False):                  # where the hem went over the grass: laid flat; scorched; a row of cold fire
     f = me.f; l = fl.level; warm = RED(fl) or l < 3
     for i in range(5):
         a = math.radians((-60 + 30 * i) + 0); x, y = me.x + f * math.cos(a) * r * .8 * (-1 if back else 1), me.y + math.sin(a) * r * .2 + 3
         torn(c, x, y, 6, f, 26)
-        if l == 2 or (l == 1 and RED(fl)): c.burst('ember', x, y, 1, 2, 1, lift=.8, life=16, rest=16, streak=0)
+        if l == 2 or (l == 1 and RED(fl)): c.burst(ember(), x, y, 1, 2, 1, lift=.8, life=16, rest=16, streak=0)
         if l == 3 and i in (1, 2, 3): flames(c, x, y, 6, 24, 'Wso' if warm else 'Wyb', 4)
 def smart(c, fl, f, way=1, size=1.0, wind=False):    # what a hit of this flag tears loose: threads and rags; cinders and burning scraps; tongues of cold fire
     l = fl.level; red = RED(fl); kinds = (('thread', 'rag', 'thread'), ('cinder', 'cinder', 'scrap'), ('tongue', 'tongue', 'rag'))[l - 1]
     for i in range((6, 6, 8)[l - 1] if not wind else 2 + l): a = math.radians(-20 - 130 * (i + .5) / (4 + l * 2)); v = random.uniform(1.2, 2.8) * size ** .4; shred(c, kinds[i % 3], f.x + math.cos(a) * 5 * way, f.y + 1, f.high + f.lift - math.sin(a) * 5, math.cos(a) * v * way + way * 1.4, -math.sin(a) * v * (.5 if kinds[i % 3] in ('cinder', 'tongue') else .9), random.randint(18, 28), red=red, z=1)
     if wind: return
-    if l == 3: crown(c, f, 11 * size ** .5, 'Wsor' if red else 'Wyyb')
-    elif red or l == 2: crown(c, f, 9 * size ** .5, 'Wsor')
+    if l == 3: crown(c, f, 11 * size ** .5, SK().crown[2])
+    else: crown(c, f, (7, 9)[l - 1] * size ** .5, SK().crown[l - 1])
 def crown(c, f, r, tones, n=4):                      # tongues of fire that burst off the body to all sides, thin out from the middle
     t0 = c.t; seed = random.randrange(99)
     def d(sc, t):
@@ -459,11 +470,11 @@ def hood(foe, level):                                # the cloth stays on its he
     def d(f):
         px = {}
         for x in range(-7, 8):
-            for y in range(0, 11 - abs(x) // 3 + (x * 5 + foe.c.t // 5) % 3): px[x, top + y] = 'n' if (x + y // 3 + foe.c.t // 6) % 6 == 0 else 'k'
+            for y in range(0, 11 - abs(x) // 3 + (x * 5 + foe.c.t // 5) % 3): px[x, top + y] = SK().field[level - 1][(x + y // 3 + foe.c.t // 6) % 6 == 0]
         for y, r in enumerate(SK1):
             for x, q in enumerate(r):
-                if q in 'Wk': px[x - 3 - foe.f, top + 2 + y] = q if q == 'W' else 'k'
-        if level > 1: px.update({(x, max(y for u, y in px if u == x)): 'r' for x in range(-7, 8)})
+                if q in 'Wk': px[x - 3 - foe.f, top + 2 + y] = SK().bone.get(q, q)
+        if level > 1: px.update({(x, max(y for u, y in px if u == x)): SK().hem[1].get('r', 'r') for x in range(-7, 8)})
         return px
     foe.over.append(d)
 def hits(c, me, fl, push=2, reach=None, dy=15, up=0, back=0, ang=1, size=1, stop=1, fill=0, do=None, spin=0, stun=16):       # everybody the blow meets
@@ -492,7 +503,7 @@ def wide(c, me, fl, n=(7, 3, 4), on=None, go=7):     # level across, both hands,
 def over(c, me, fl, n=(4, 3, 5), on=None):           # out of the low end up over his shoulder: the cloth goes over the foe's head
     yield from me.play(Key(P(sink=4, lean=.22, near=(6, -8), far=(-1, -9), feet=F_(9, -8)), n[0], 10, 2), Key(P(sink=1, lean=.02, near=(6, -17), far=(0, -14), feet=((9, -1), (-7, 0))), 1, -24, 2, 'line', True)); on and on(); yield from me.play(Key(P(sink=0, lean=-.12, near=(4, -20), far=(-1, -15), feet=((8, -1), (-7, 0)), tail=3), n[1] - 1, -96, 1, 'line', True), Key(P(sink=0, lean=-.18, near=(0, -20), far=(-5, -14), feet=((8, -1), (-7, 0))), n[2], -122, 0, 'out'))
 def point(c, me, fl, n=(6, 2, 6), go=13, on=None, tone=None):       # the whole man behind the point
-    yield from me.play(Key(P(sink=2, lean=-.17, near=(-7, -10), far=(4, -12), feet=F_(3, -8), elbow=-1), n[0], -5, -4), Key(P(sink=4, lean=.42, near=(10, -11), far=(3, -11), feet=F_(14, -10), tail=7), n[1], 0, go, 'line', True)); jab(c, me, fl.L + 8, 0, tone or ('Wyn', 'Wso', 'Wyb' if not RED(fl) else 'Wso')[fl.level - 1], 1.6 + fl.level * .7); on and on(); yield from me.play(Key(P(sink=4, lean=.36, near=(9, -11), far=(3, -11), feet=F_(14, -10)), n[2], -2, 2))
+    yield from me.play(Key(P(sink=2, lean=-.17, near=(-7, -10), far=(4, -12), feet=F_(3, -8), elbow=-1), n[0], -5, -4), Key(P(sink=4, lean=.42, near=(10, -11), far=(3, -11), feet=F_(14, -10), tail=7), n[1], 0, go, 'line', True)); jab(c, me, fl.L + 8, 0, tone or SK().jab[fl.level - 1], 1.6 + fl.level * .7); on and on(); yield from me.play(Key(P(sink=4, lean=.36, near=(9, -11), far=(3, -11), feet=F_(14, -10)), n[2], -2, 2))
 def round_(c, me, fl, turns=1, on=None, lead=4, first=None, go=1, spent=None):       # over his head and round, the whole cloth open, the coat turning with it
     me.to = 1; fl.deep = 15; fl.air = (0, -.9); a0 = me.ang; yield from me.play(Key(P(sink=3, lean=0, near=(5, -14), far=(-1, -14), feet=F_(6, -7)), lead, 16, 0, 'both')); a = me.ang; n = 8
     for k in range(turns):
@@ -506,7 +517,7 @@ def charge(c, me, fl, far):                          # light held: he runs with 
     level = fl.level; arms_ = P(sink=2, near=(3, -10), far=(8, -12), lean=.34); yield from me.play(Key(P(sink=3, lean=.05, near=(-3, -11), far=(5, -13), feet=F_(5, -7)), 7, -24, -3), Key(P(sink=2, lean=.24, near=(3, -10), far=(8, -12), feet=F_(7, -7)), 3, -9)); had = set()
     for i, _ in enumerate(me.go(far, 2.8 + .5 * level, True, arms_, False)):
         if i % 4 == 0: torn(c, me.x - 5, me.y + 1, 7); c.burst('turf', me.x - 6, me.y, 1, 4, 2, 180, 60, lift=1.6, shape='leaf', rest=14, glow=False)
-        if level == 2 and i % 3 == 0: c.burst('ember', me.x - 8, me.y + 1, 1, 3, 1.2, 180, 90, lift=1, rest=14, streak=0, life=18)
+        if level == 2 and i % 3 == 0: c.burst(ember(), me.x - 8, me.y + 1, 1, 3, 1.2, 180, 90, lift=1, rest=14, streak=0, life=18)
         if level == 3 and i % 3 == 0: flames(c, me.x - 9, me.y + 1, 5, 26, 'Wyb', 3, 6)
         for f in ahead(c, fl.L + 8, 16):
             if id(f) in had: continue
@@ -542,9 +553,11 @@ class Bite(Act):
         for y, r in enumerate(jaw): q.update({(x - w - (j > 1), y + j - 2): v for x, v in enumerate(r) if v != '.'})
         if j: q.update({(x - w, y - 2): 'k' for y in range(j) for x in range(4, len(top[0]) - 2)})
         for y, r in enumerate(top): q.update({(x - w + round(s.nod * (h - y) / h), y - h - 2): v for x, v in enumerate(r) if v != '.'})
+        z = SK(); q = tinted(q, z.bone); dx, dy = ((-w - 1 + 2, -h - 2), (-w - 5, -h - 3), (-w - 1, -h - 2))[l - 1]
+        if z.motif and s.lit: q.update({(x + dx + round(s.nod * (.5 - (y + dy) / 30)), y + dy): v for (x, y), v in MOTIF(z.name, l).items()})
         if not s.lit: q = {k: {'W': 'b', 'y': 'n', 'b': 'n'}.get(v, v) for k, v in q.items()}
         elif l > 1:                                  # what burns in its eyes
-            for a, b in (((-2, -7), (3, -7)) if l == 2 else ((-3, -6), (-2, -7), (3, -6), (4, -7))): q[a + round(s.nod * .6), b] = ('s' if s.t // 3 % 2 else 'o') if l == 2 else 'b' if (s.t + a) % 4 == 0 else 'W'
+            for a, b in (((-2, -7), (3, -7)) if l == 2 else ((-3, -6), (-2, -7), (3, -6), (4, -7))): q[a + round(s.nod * .6), b] = z.eyeglow[l - 2][s.t // 3 % 2 == 0 if l == 2 else (s.t + a) % 4 == 0]
         return q
     def draw(s, sc):
         if s.hidden: return
@@ -552,7 +565,7 @@ class Bite(Act):
         sc.flat(Cell({(x, y): 'g' for x in range(-w, w + 1) for y in range(-1, 2) if (x / w) ** 2 + (y / 1.8) ** 2 <= 1}), s.x, s.y)
         if l == 2 and not s.dead:                    # the flag's two blades, small, crossed behind it
             for g in (-1, 1):
-                for i in range(-9, 11): b[g * i + s.nod // 2, round(-6 - i * .72)] = 'W' if i > -4 else 's'; b[g * i, round(-5 - i * .72)] = 'y' if i > -4 else 'o'
+                for i in range(-9, 11): b[g * i + s.nod // 2, round(-6 - i * .72)] = 'W' if i > -4 else SK().steel[1][3]; b[g * i, round(-5 - i * .72)] = SK().steel[1][1] if i > -4 else 'o'
             b = ink(b)
         if l == 3 and not s.dead:                    # cold fire off its crown and out of its eyes, blown back by its own way
             v = min(2.2, abs(s.vx) * .45) + .15
@@ -560,43 +573,114 @@ class Bite(Act):
                 n = n + round(2 * math.sin(t * .8 + i * 2)); x, y = a, y0
                 for k in range(n):
                     r = 1.7 * (1 - k / n) ** .7; x -= v * .55; y -= 1.05 - v * .3; x += math.sin(k * .8 - t * .6 + i) * .4
-                    for u in range(-round(r), round(r) + 1): b[round(x), round(y) + u] = 'W' if k < n * .25 else 'y' if k < n * .6 else 'b'
-            b = {**{(x + i, y + j): 'n' for x, y in b for i, j in N4}, **b}
+                    for u in range(-round(r), round(r) + 1): b[round(x), round(y) + u] = SK().skullfire[0 if k < n * .25 else 1 if k < n * .6 else 2]
+            b = {**{(x + i, y + j): SK().skullfire[3] for x, y in b for i, j in N4}, **b}
         if s.dead:                                   # burnt out: it caves in from the crown
             H = len(SKULLS[l - 1][0]) + 3; q = {(x, y + round(s.dead * 4 * (-y / H))): {'W': 'b', 'y': 'n', 'b': 'n', 's': 'n', 'o': 'n'}.get(v, v) if s.dead < .6 else 'n' if v == 'W' else 'k' for (x, y), v in q.items() if -y / H + (soft(x, y, 11) - .5) * .7 < 1.15 - s.dead}; b = {}
         out_ = {**b, **ink(q)}; sc.put(Cell({(x * s.g, y): v for (x, y), v in out_.items()}, True), s.x, s.y, lift=s.lift, shadow=False, z=7)
-# his old crew: three men, each his own weapon, hat and eyes
-CREW = {'r': 'n', 'w': 'k', 's': 'y', 'o': 'W', 'u': 'y', 'n': 'n', 'b': 'n', 'y': 'b', 'W': 'y', 'g': 'n', 'e': 'b', 'k': 'k'}
+# his old crew, a look a level: 1 a drowned sailor, ribs and rags, a rusty chipped blade; 2 boarders in coats, a sash, a pennant on the pike; 3 officers:
+# gold, a torn cape, fire on what they carry. each man his own weapon and hat; the colours are the skin's
 BONEFACE = ('.WWWWW.', 'WWWWWWW', 'WWkkWkk', 'yWkkWkk', '.yWWkWW', '..WkWkW', '..yWyW.')
-def pike(at, ang): return ink(shape(lambda u, v: ('n' if int(u) % 6 else 'b') if -12 < u < 21 and abs(v) <= .6 else ('W' if v < 0 else 'y') if 21 <= u < 29 and abs(v) <= 2.4 * (29 - u) / 8 else None, ang, (30, 4), at))
-def axe(at, ang): return ink(shape(lambda u, v: ('W' if v > 5 else 'y' if v > 3.4 else 'b') if 14 < u < 23 and 0 < v < 6.5 - abs(u - 18.5) * .35 and abs(u - 18.5) < 1.6 + v * .55 else 'b' if 15 < u < 21 and -4 < v <= 0 and abs(u - 18) < 2.6 + v * .5 else 'n' if -8 < u < 21 and abs(v) <= .9 else None, ang, (26, 8), at))
+RIBS = ('.WWyWW.', 'yWkkkkW', '.yWWWWk', 'yWkkkW.', '.yWWWk.', '..Wk...', '.yWWWy.')
+def sabre(l, z):                                     # 1 short, rusty, bitten; 2 a clean cutlass; 3 broad, its back on fire
+    a, b, d, g = z.steel[l - 1]; L = (15, 18, 20)[l - 1]
+    def fn(u, v):
+        if -3.5 <= u < 0 and abs(v) <= .9: return 'u'
+        if 0 <= u < 1.6: return (g if l > 1 else 'u') if abs(v) <= (2, 3, 3.6)[l - 1] else None
+        if l > 1 and -3 <= u < 0 and 1.6 < v <= 3: return g
+        if not 1.6 <= u <= L: return
+        k = u / L; v += (2.2, 3.2, 3.6)[l - 1] * k * k; w = (1.2, 1.5, 1.8)[l - 1] + (.8, 1.1, 1.7)[l - 1] * math.sin(min(1, k * 1.15) * math.pi * .62) if k < .8 else (2, 2.6, 3.4)[l - 1] * (1 - k) / .2
+        if l == 1 and v > 0 and int(u) in (6, 7, 11): w -= 1.3
+        if abs(v) > w: return
+        return a if v > w - 1.25 else g if l == 3 and abs(v) < .7 and 3 < u < L * .7 else b if v > -w + 1.1 else d
+    return lambda at, ang: ink(shape(fn, ang, (L + 2, 5), at))
+def pike(l, z):                                      # 2 a boarding pike with a pennant; 3 a halberd
+    a, b, d, g = z.steel[l - 1]; wood = 'uw' if l < 3 else 'wk'
+    def fn(u, v):
+        if -12 < u < 20 and abs(v) <= .6: return (g if l == 3 and int(u + 20) % 8 == 0 else wood[int(u) % 6 == 0])
+        if 19 <= u < 21 and abs(v) <= 1.8: return g
+        if 21 <= u < 29 and abs(v) <= 2.4 * (29 - u) / 8: return a if v < 0 else b
+        if l == 3 and 14 < u < 20.5 and .6 < v < 6.4 - abs(u - 17.5) * .7: return a if v > 4.6 - abs(u - 17.5) * .7 else b if v > 2 else d
+        if l == 3 and 15.5 < u < 19 and -4.6 + abs(u - 17.2) * 1.8 < v < -.6: return b
+    return lambda at, ang: ink(shape(fn, ang, (30, 8), at))
+def axe(l, z):                                       # 3 a great axe with two edges, the fore one the bigger
+    a, b, d, g = z.steel[l - 1]
+    def fn(u, v):
+        if 13 < u < 24 and 0 < v < 8 - abs(u - 18.5) * .5 and abs(u - 18.5) < 1.6 + v * .56: return a if v > 5.8 - abs(u - 18.5) * .4 else b if v > 3.2 else d
+        if 14 < u < 23 and -5.6 < v <= 0 and abs(u - 18.5) < 1.4 - v * .6: return a if v < -4.2 else b if v < -2 else d
+        if 17.4 < u < 19.6 and abs(v) < 1.2: return g
+        if 24 <= u < 27 and abs(v) < (27 - u) * .6: return g
+        if -8 < u < 24 and abs(v) <= .9: return g if int(u + 20) % 9 == 0 else 'w' if v > 0 else 'u'
+    return lambda at, ang: ink(shape(fn, ang, (28, 10), at))
 DIM = {1: {}, 2: {'W': 'y', 'y': 'b'}, 3: {'W': 'b', 'y': 'n'}, 4: {'W': 'n', 'y': 'n', 'b': 'n'}}
+BONED = {q: 'y' for q in 'rwnsub'}
 class Dead(Him):
-    """one of his old crew: his own body in the flag's black, bare bone where skin was. up 0..1 how far out of the ground, dim 0..4 how far
-    the cold light in his skull has sunk, gaze -1 1 which way his face is turned, gone 0..1 how much of him is torn off as rags, top first"""
+    """one of his old crew. up 0..1 how far out of the ground, dim 0..4 how far the light in his skull has sunk, gaze -1 1 which way his
+    face is turned, gone 0..1 how much of him is torn off as rags, top first"""
     def __init__(s, c, x, y, kind, f=1, level=1):
         me = c.me; super().__init__(c, x, y, ('scarf', 'bicorn', None)[kind], 1); c.me = me; s.kind = kind; s.dir = 'right' if f > 0 else 'left'; s.up = 1.0; s.lv = level; s.solid = False; s.guns = 0; s.dim = 0; s.gaze = 1; s.gone = 0; s.seed = random.randrange(99); s.n = 0
-        L, w = ((17, cutlass(1)[0]), (27, pike), (22, axe))[kind]; s.reach_, s.base, s.tone = L, (10, 15, 17)[kind], ('W', 'y', 'b'); s.weapon = w; s.rest = P(near=((8, -7), (10, -8), (5, -8))[kind], far=(None, None, (8, -6))[kind], feet=F_(4, -4), lean=.06); s.p = s.rest; s.restang = (-32, -86, -128)[kind]; s.ang = s.restang
+        z = SK(); fire = z.fire[level - 1]; s.reach_, s.base = (17, 27, 22)[kind], (10, 15, 17)[kind]; s.tone = ('Wyb', z.arc[1], z.arc[2])[level - 1]; s.weapon = (sabre, pike, axe)[kind](level, z); s.rest = P(near=((8, -7), (10, -8), (5, -8))[kind], far=(None, None, (8, -6))[kind], feet=F_(4, -4), lean=.06); s.p = s.rest; s.restang = (-32, -86, -128)[kind]; s.ang = s.restang
     def cell(s):
-        h = lambda at: {q: 'y' if c in 'os' else c if c in 'Wybk' else 'n' for q, c in s.weapon(at, s.ang).items()}; p = s.live(); q = cell('right', 1, s.hat, p, None); px = {k: CREW.get(v, v) for k, v in q.px.items()}
-        dx, dy = round(p.head[0] + 12 * p.lean), round(p.sink) + round(p.head[1]) + BREATH[p.i % 8]
-        for y in range(-24, -9):
-            for x in range(-9, 12):
-                if px.get((x + dx, y + dy)) in ('W', 'y') and y > -15: px[x + dx, y + dy] = 'n'
-        px.update({(x, y): 'b' for (x, y), v in list(px.items()) if v == 'n' and y > -11 + dy and px.get((x - 1, y)) == 'k' and (x - 2, y) not in px})      # a cold edge down his back
-        face = {(x - 1 if s.gaze > 0 else 1 - x, y - 16): v for y, r in enumerate(BONEFACE) for x, v in enumerate(r) if v != '.'}
-        face = {(x + dx, y + dy): DIM[max(1, round(s.dim))].get(v, v) if s.dim else v for (x, y), v in face.items()}
-        if s.dim < 1.5: face[(1 if s.gaze > 0 else -1) + dx, -14 + dy] = face[(4 if s.gaze > 0 else -4) + dx, -14 + dy] = 'bsW'[s.lv - 1]
+        z = SK(); l = s.lv; p = s.live(); t = s.c.t; cm = z.men[l - 1]; sk = round(p.sink); br = BREATH[p.i % 8]; dx, dy = round(p.head[0] + 12 * p.lean), sk + round(p.head[1]) + br; bones = getattr(z, 'bones', {})
+        lean = lambda px: {(x + round(-(y + 5) * p.lean) if y < -5 else x, y + sk + (br if y < -5 else 0)): c for (x, y), c in px.items()}
+        bone = lambda px: tinted(tinted(px, DIM[max(1, round(s.dim))]) if s.dim else px, bones)
+        q = cell('right', l, s.hat, p, None); body_ = tinted(q.px, cm); wave = lambda i: math.sin(t * .35 + s.seed - i * .7)
+        if l == 1:                                   # what the sea left of him: hat, ribs, a rag from the shoulder, bare legs
+            px = {(x, y): c for (x, y), c in body_.items() if y < -13 + dy or (x < -5 and y < -10 + dy)}; tr = {}; f_ = p.feet or F_(4, -4)
+            for (fx, fy), hip, w in ((f_[1], (2, -5 + sk), 'yb'), (f_[0], (-2, -5 + sk), 'Wy')):
+                ankle = (fx - 1, fy - 2); knee = joint(hip, ankle, 3.2, 3.2, -1); g = {}; line(g, hip, ankle, 2, w); [g.update({(round(fx) + i, round(fy)): w[0]}) for i in range(-1, 3)]; g = bone(g); line(g, hip, knee, 3, cm['r'] + cm['n'] + cm['r']); tr = {**tr, **ink(g)}
+            rib = ink(bone({(x - 4, y - 11): v for y, r in enumerate(RIBS) for x, v in enumerate(r) if v != '.'})); rib = {k: v for k, v in rib.items()}; rag = {}
+            for i in range(4): rag.update({(-5 - i // 2 - (y > -8) * (i > 1) + round(.6 * wave(i) * (y + 12) / 6), y): cm['n'] if i % 2 else cm['r'] for y in range(-12, -5 + (3, 1, 2, 0)[i])})
+            rag.update({(x, y): cm['r'] if y < -10 else cm['n'] for x in range(-5, 3 - 1) for y in range(-13, -10 + (x * 7) % 3)}); px = {**lean(ink(rag)), **tr, **lean(rib), **{k: v for k, v in lean(rag).items() if k[1] < -8 + sk}, **px}
+        else:
+            px = {k: v for k, v in body_.items()}
+            a, b = z.sash[l - 1]; sash = {(x, -5 + (x > 1)): a for x in range(-5, 5)}; sash.update({(x, -4 + (x > 1)): b for x in range(-5, 5)})
+            for i in range(5 + round(p.tail * .6)): w = round(wave(i) * min(1.6, i * .5)); sash.update({(-6 - i, -4 + w + i // 3): a, (-6 - i, -3 + w + i // 3): b, (-6 - i + 1, -1 + w + i // 2): a} if i < 7 else {(-6 - i, -4 + w): a})
+            if l == 2: px = {**lean(ink({k: v for k, v in sash.items() if k[0] < -5})), **px, **{k: v for k, v in lean({k: v for k, v in sash.items() if k[0] >= -5}).items() if k in px and (k[0] - 1, k[1]) in px and (k[0] + 1, k[1]) in px}}
+            if l == 3:                               # a torn cape hangs off his shoulders and trails
+                cape = {}; n = 9 + round(p.tail * .7)
+                for i in range(n):
+                    k = i / n; top = -13 + 6 * k ** 1.7; low = -1 - (0, 3, 1, 4, 0, 2, 4)[i % 7] * (.4 + k) - 3 * k * k + wave(i) * k * 1.6 - p.tail * k * .7
+                    for y in range(round(top), round(low) + 1): cape[-6 - i, y] = z.cape[(i + y // 4) % 4 != 0]
+                    cape[-6 - i, round(low)] = a
+                px = {**lean(ink(cape)), **px}
+        face = {(x - 1 if s.gaze > 0 else 1 - x, y - 16): v for y, r in enumerate(BONEFACE) for x, v in enumerate(r) if v != '.'}; face = bone({(x + dx, y + dy): v for (x, y), v in face.items()})
+        if s.dim < 1.5:
+            for x in (1, 4): X = (x if s.gaze > 0 else -x) + dx; face[X, -14 + dy] = z.eyes[l - 1]; face.update({(X, -13 + dy): z.eyes[l - 1], (X + (1 if s.gaze > 0 else -1), -14 + dy): SK().fire[1][1]}) if l == 2 else face.update({(X, -13 + dy): z.fire[2][1], (X + (1 if s.gaze > 0 else -1), -14 + dy): z.fire[2][1]}) if l == 3 else None
+        if l > 1: px = {k: ('k' if v in 'Wyoue' and -16 + dy < k[1] < -8 + dy and -4 < k[0] < 11 else v) for k, v in px.items()}
         px.update(face); [px.setdefault((x + a, y + b), 'k') for x, y in face for a, b in N4]
-        if s.hat is None:                            # the axe man goes bare headed: the whole skull
-            top = {(x + dx - (s.gaze < 0), y + dy): 'b' if x < -3 else 'y' if x < -1 else 'W' for y, (a, e) in {-21: (-1, 3), -20: (-3, 5), -19: (-4, 6), -18: (-4, 6), -17: (-4, 6), -16: (-4, -2), -15: (-3, -2)}.items() for x in range(a, e)}; top = {k: DIM[max(1, round(s.dim))].get(v, v) if s.dim else v for k, v in top.items()}
-            px = {k: v for k, v in px.items() if not (k[1] < -16 + dy and k[0] > -8)}; px.update(top); [px.setdefault((x + a, y + b), 'k') for x, y in top for a, b in N4]
+        if s.hat is None:                            # the axe man goes bare headed: the whole skull, and it burns
+            top = bone({(x + dx - (s.gaze < 0), y + dy): 'b' if x < -3 else 'y' if x < -1 else 'W' for y, (a, e) in {-21: (-1, 3), -20: (-3, 5), -19: (-4, 6), -18: (-4, 6), -17: (-4, 6), -16: (-4, -2), -15: (-3, -2)}.items() for x in range(a, e)})
+            px = {k: v for k, v in px.items() if not (k[1] < -16 + dy and k[0] > -8)}; fl_ = {}
+            if l == 3 and s.dim < 2:
+                for i, (x0, n) in enumerate(((-4, 7), (-2, 9), (1, 10), (3, 7), (5, 5))):
+                    x, y = x0 + dx, -20.0 + dy; n += round(2 * math.sin(t * .8 + i * 2))
+                    for k in range(n): x += math.sin(k * .8 - t * .6 + i) * .45 - .25; y -= .95; w = 1 if k < n * .5 else 0; fl_.update({(round(x) + u, round(y)): z.fire[2][0 if k < n * .25 else 1 if k < n * .65 else 2] for u in range(-w, w + 1)})
+                fl_ = dye.rimmed(fl_, z.fire[2][3])
+            px.update({**fl_, **px, **top}); [px.setdefault((x + a, y + b), 'k') for x, y in top for a, b in N4]
+        h = lambda at: s.held_px(at, z)
         for which, hand, held in ((1, p.far, None), (0, p.near, h)):
             if hand is None: continue
-            sleeve, fist, at = arm('right', 1, hand, which, p); g = {k: CREW[v] for k, v in sleeve.items()}; g.update(held(at)) if held else None; g.update({k: 'k' if v == 'k' else 'W' for k, v in fist.items()}); px.update(g)
+            sleeve, fist, at = arm('right', 1, hand, which, p); g = tinted(sleeve, {q: 'y' if q == 'w' else 'W' for q in 'rwn'}) if l == 1 else tinted(sleeve, {'r': cm['r'], 'w': cm['w'], 's': cm['s']}); g = bone(g) if l == 1 else g; g.update(held(at)) if held else None; g.update({k: 'k' if v == 'k' else bones.get('W', 'W') for k, v in fist.items()}); px.update(g)
         cut = round((1 - s.up) * 26); px = {(x, y + cut): v for (x, y), v in px.items() if y + cut <= 0 or (cut == 0)}
         if s.gone: px = {(x, y): v for (x, y), v in px.items() if (y + 34) / 34 + (soft(x, y, s.seed) - .5) * .5 > s.gone * 1.3 - .2}
         q = Cell(px, True); return q.flip() if s.f < 0 else q
+    def held_px(s, at, z):                           # the weapon, and what lives on it: a pennant (2), a lantern under the halberd, fire along the blade (3)
+        l = s.lv; w = dict(s.weapon(at, s.ang)); t = s.c.t; a = math.radians(s.ang); ux, uy = math.cos(a), math.sin(a); add = {}; F = z.fire[l - 1]
+        if s.kind == 1 and l == 2:
+            x0, y0 = at[0] + ux * 18, at[1] + uy * 18; c1, c2 = z.sash[1]
+            for i in range(9): o = math.sin(i * .8 - t * .5) * min(1.5, i * .4); add.update({(round(x0 - 1 - i), round(y0 + o + j + i * .15)): c1 if j < 2 else c2 for j in range(3 - i // 4)})
+        if s.kind == 1 and l == 3:
+            x0, y0 = at[0] + ux * 13, at[1] + uy * 13; g = 1.2 * math.sin(t * .2 + s.seed); add.update({(round(x0 + 4 + g * i / 6), round(y0 + i)): z.steel[2][3] for i in range(3)}); X, Y = round(x0 + 4 + g), round(y0 + 3); add.update({(X + i, Y + j): z.steel[2][3] if j in (0, 5) or abs(i) == 2 else F[0 if (i == 0 and j in (2, 3)) or t // 4 % 3 == 0 else 1] for i in range(-2, 3) for j in range(6) if not (j in (0, 5) and abs(i) == 2)})
+        if add: add = ink(add)
+        fire = {}
+        if l == 3 and s.kind != 1 and s.dim < 2:
+            for i in range(7 if s.kind == 0 else 5):
+                r = (6 + i * 2.2) if s.kind == 0 else 14 + i * 2; x, y = at[0] + ux * r, at[1] + uy * r - (3.5 if s.kind == 0 else 7); n = 4 + round(3 * abs(math.sin(t * .45 + i * 1.9)))
+                for k in range(-2, n):
+                    for u in ((0, 1) if k < 2 else (0,)): fire[round(x + u + math.sin(k - t * .5 + i) * .5 * (k > 0)), round(y - k)] = F[0 if k < 1 else 1 if k < n - 2 else 2]
+            fire = {**dye.rimmed(fire, F[3])}
+        return {**fire, **add, **w}
     def swept(s, n=4): return super().swept(n if s.kind < 2 else 2)
 FX = (('thread', 'rag', 'rag'), ('cinder', 'scrap', 'cinder'), ('tongue', 'tongue', 'rag'))
 def rags(c, x, y, up, l, n=8, v=2.0, spread=6, life=24, z=1):        # what this flag sheds, thrown from one place
@@ -620,7 +704,7 @@ def seam(c, x, y, l, wait_=0, n=1):                  # the turf cracks where a d
         g = min(1, k / 9) * (1 if o < 20 else 1 - (o - 20) / 14)
         for q in arms_:
             m = round(len(q) * g)
-            for j, (u, v) in enumerate(q[:m]): px[round(u), round(v)] = 'k' if j < 3 or o else ('y', 's', 'W')[l - 1] if (j + k // 3) % 4 == 0 else 'k'; px.setdefault((round(u), round(v) + 1), 'w'); px.setdefault((round(u), round(v) - 1), 'l')
+            for j, (u, v) in enumerate(q[:m]): px[round(u), round(v)] = 'k' if j < 3 or o else SK().seam[l - 1] if (j + k // 3) % 4 == 0 else 'k'; px.setdefault((round(u), round(v) + 1), 'w'); px.setdefault((round(u), round(v) - 1), 'l')
         if o:
             for a in range(-10, 11):
                 for b in range(-4, 5):
@@ -856,7 +940,7 @@ def bulge(c, me, fl, l):                             # the drawing pushes out of
         if not b.held: draw(sc); return
         q = b.px(); k = b.k; p = fl.at(.27, 0); push = 1.5 + 2.5 * k; X, Y = p[0] + push * me.f, p[1] + 6; w = (5, 6, 8)[l - 1]; b.x, b.y, b.lift = X, me.y - 1, me.y - Y
         hide = lambda x, y: (y + 14) / 16 + (1 if x < 0 else 0) * .25 > (k - .5) * .8     # how far down the cloth has slid off its brow
-        q = {(x, y): {'W': 'b', 'y': 'n', 'b': 'n'}.get(v, 'k') if hide(x, y) else v for (x, y), v in q.items()}; rim = {(x + i, y + j): 'n' for x, y in q for i in (-1, 0, 1) for j in (-1, 0, 1)}; q = {**rim, **q}
+        q = {(x, y): {'W': 'b', 'y': 'n', 'b': 'n'}.get(v, 'k') if hide(x, y) else v for (x, y), v in q.items()}; rim = {(x + i, y + j): SK().field[l - 1][1] for x, y in q for i in (-1, 0, 1) for j in (-1, 0, 1)}; q = {**rim, **q}
         if k > 1.6: q.update({(-w - i, -4 + g * (3 + i // 2)): 'n' for i in range(1, 7) for g in (-1, 0, 1)})      # threads that still hold it
         sc.put(Cell({(x * me.f, y): v for (x, y), v in ink(q).items()}, True), b.x, b.y, lift=b.lift, shadow=False, z=3)
     b.draw = shown; return b

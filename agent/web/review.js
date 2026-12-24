@@ -228,6 +228,87 @@ function listen(panes, stage, controls) {
   return { toggle, flip: choice ? flip.onclick : () => {} };
 }
 
+// a sound board: every sound of every set alone, an event a row, the sets and their levels across.
+// A cell plays once; a level's head plays its set from the top, an event's name its row
+function sound_board(panes, stage, controls) {
+  stage.classList.add('board');
+  const cells = panes.map(p => ({ p, at: p.label.split(' / ') }));
+  const names = (k) => [...new Set(cells.map(c => c.at[k]))];
+  const rows = names(0), sets = names(1), levels = names(2);
+  const table = el('table'), sets_row = el('tr'), levels_row = el('tr');
+  let run = 0, source = null, last_list = cells;
+  sets_row.append(el('td'));
+  levels_row.append(el('td'));
+  for (const [i, set] of sets.entries()) {
+    const head = el('th', 'first');
+    head.colSpan = levels.length;
+    head.append(el('b', null, letter_of(i)), ' ' + set);
+    sets_row.append(head);
+    for (const [k, level] of levels.entries()) {
+      const th = el('th', k ? '' : 'first');
+      const b = el('button', '', '▶ ' + level);
+      b.title = 'the whole set at this level';
+      b.onclick = () => play(cells.filter(c => c.at[1] === set && c.at[2] === level));
+      th.append(b);
+      levels_row.append(th);
+    }
+  }
+  table.append(sets_row, levels_row);
+  for (const row of rows) {
+    const tr = el('tr'), name = el('th', 'event'), all = el('button', '', row);
+    all.title = 'this event in every set, level by level';
+    all.onclick = () => play(cells.filter(c => c.at[0] === row));
+    name.append(all);
+    tr.append(name);
+    for (const set of sets) for (const [k, level] of levels.entries()) {
+      const td = el('td', k ? '' : 'first');
+      const cell = cells.find(c => c.at[0] === row && c.at[1] === set && c.at[2] === level);
+      if (cell) {
+        cell.button = el('button', 'cell', '♪');
+        cell.button.onclick = () => play([cell]);
+        td.append(cell.button);
+      }
+      tr.append(td);
+    }
+    table.append(tr);
+  }
+  stage.append(table);
+  function stop() {
+    run++;
+    source?.stop();
+    source = null;
+    for (const c of cells) c.button?.classList.remove('on');
+  }
+  async function play(list) {
+    stop();
+    last_list = list;
+    const mine = run;
+    for (const c of list) {
+      let buffer;
+      try { buffer = await clip(c.p.audio); } catch { c.button.textContent = '×'; continue; }
+      await ctx.resume();
+      if (mine !== run) return;
+      c.button.classList.add('on', 'heard');
+      source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      const ended = new Promise(done => { source.onended = done; });
+      source.start();
+      await ended;
+      if (mine !== run) return;
+      c.button.classList.remove('on');
+      await new Promise(done => setTimeout(done, 160));
+      if (mine !== run) return;
+    }
+    source = null;
+  }
+  const again = el('button', 'ctl', 'again');
+  again.onclick = () => play(last_list);
+  controls.append(again);
+  stop_sound = () => { stop(); stage.classList.remove('board'); };
+  return { toggle: () => source ? stop() : play(last_list), flip: () => {} };
+}
+
 // a pane's name: left | right for two, letters for the options of a slot
 const side_name = (i, count) => count === 2 ? (i ? 'right' : 'left') : letter_of(i);
 const letter_of = (i) => String.fromCharCode(97 + i);
@@ -330,7 +411,7 @@ function show(si, first_tab, stopped_at) {
       controls.replaceChildren();
       tabs.querySelectorAll('button').forEach((x, j) => x.classList.toggle('on', j === i));
       table?.mark(q.title, qtabs[i].name);
-      a = listen(qtabs[i].panes, stage, controls);
+      a = (qtabs[i].board ? sound_board : listen)(qtabs[i].panes, stage, controls);
     };
     qtabs.forEach((t, i) => {
       const b = el('button', '', t.name);
@@ -339,7 +420,8 @@ function show(si, first_tab, stopped_at) {
     });
     hear_tab(start_tab);
     const count = qtabs[0].panes.length;
-    const hint = count > 2 ? `answer in chat: "${q.id} b" (or several) · click one to ` +
+    const hint = qtabs[0].board ? `click a cell, a level's head plays its whole set · answer: ` +
+      `"${q.id} b", or parts ("hits of a, end of c") · ` : count > 2 ? `answer in chat: "${q.id} b" (or several) · click one to ` +
       'hear it · f cycle · ' : count === 2 ? `answer in chat: "${q.id} left" or ` +
       `"${q.id} right" · click a side to hear it · f flip · ` : 'click to hear · ';
     navigation(si, main, hint + 'space stop · n / p step');
@@ -786,5 +868,5 @@ function open_page() {
 }
 
 if (typeof module === 'object')
-  module.exports = { fit, frame_at, place_of, tab_named, pick_of, is_shown_row };
+  module.exports = { fit, frame_at, place_of, tab_named, pick_of, is_shown_row, sound_board };
 else document.addEventListener('DOMContentLoaded', open_page);

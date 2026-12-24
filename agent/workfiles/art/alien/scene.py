@@ -99,7 +99,7 @@ class Alien(Act):
             if K == 'shell': m = n % (7 if run else 10); v = top * 1.9 * (m < (5 if run else 5)) * min(1, d / 8 + .3)       # darts, stands dead still, darts
             if K == 'deep': v = top * (.62 + .62 * max(0, math.sin(q / 9 * math.pi)))                                        # strokes
             s.x += (x1 - s.x) / d * v; s.y += (y1 - s.y) / d * v; h = GAIT[K](s, n, q, k, run); s.p = Pose(**{**h, **(hold or {})}); s.hover = lerp(s.hover, (4 if run else 3) if K == 'grey' else 0, .25)
-            if run and n % 6 == 0: s.c.dust(s.x - 5 * s.f, s.y, 5, s.f)
+            if run and n % 6 == 0 and K != 'grey': s.c.dust(s.x - 5 * s.f, s.y, 5, s.f)
             if K == 'grey' and n % 7 == 3: s.c.burst('turf', s.x - 4 * s.f, s.y, 0, 1, .5, 180 if s.f > 0 else 0, 60, lift=.7, shape='leaf', rest=10, glow=False)      # it never touches, the grass bows all the same
             yield
         s.x, s.y = x1, y1; s.go_done()

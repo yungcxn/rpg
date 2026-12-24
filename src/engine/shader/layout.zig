@@ -62,7 +62,8 @@ pub const Cell = packed struct(u32) {
     axis_y: bool = false,
     flip: bool = false,
     ticks: u5 = 0,
-    // its colors swapped by a status tint map (`Remaps.tints`), 0 none
+    // a sprite's colors swapped by a status tint map (`Remaps.tints`), 0 none; a map cell has no
+    // status: there 1 says its tile is on the sheet's second page
     tint: u3 = 0,
     // animated art pixel sparkles, for water
     shimmer: bool = false,
@@ -92,8 +93,9 @@ pub const Size = packed struct(u32) {
     // its feet stand this many px right of the quad's middle (an overlay reaching further to
     // one side, or packed off it): its shadow turns about them
     feet_x: i5 = 0,
-    // its art is in the menu atlas (own image, no material), not the world sheet
-    menu: bool = false,
+    // its art is not on the sheet's first page: a world sprite's is on the second, a screen
+    // sprite's in the menu atlas (own image, no material)
+    second_page: bool = false,
     // every inked pixel in this palette color (0: its own colors), throwing no shadow: an
     // afterimage
     tint: u4 = 0,
@@ -108,6 +110,30 @@ pub const Block = packed struct(u32) {
     h: u12,
     top: u8,
 };
+
+// the sheet's rows from here on are its second page: a tile's `Cell.ty` counts from there
+pub const second_page_row = 256;
+
+/// the sheet px (y << 16) down to the page `v` is on: its field's lowest bit moved to the page's
+/// place, so nothing is unpacked per px
+pub fn page_origin(comptime T: type, comptime name: []const u8, v: u32) u32 {
+    const bit = @bitOffsetOf(T, name);
+    const page = @ctz(@as(u32, second_page_row * tile_px << 16));
+    return (v & 1 << bit) << (page - bit);
+}
+
+test "a set page bit moves the origin 256 rows of tiles down, a clear one leaves it" {
+    const std = @import("std");
+    const below = second_page_row * tile_px << 16;
+    const all: u32 = ~@as(u32, 0);
+    const tile: u32 = @bitCast(Cell{ .tx = 255, .ty = 255, .tint = 1 });
+    const no_page: u32 = @bitCast(Cell{ .tx = 255, .ty = 255, .tint = 6, .flip = true });
+    try std.testing.expectEqual(below, page_origin(Cell, "tint", tile));
+    try std.testing.expectEqual(0, page_origin(Cell, "tint", no_page));
+    try std.testing.expectEqual(below, page_origin(Size, "second_page", all));
+    const first: u32 = @bitCast(Size{ .w = 63, .screen = true, .tint = 15, .feet_x = -1 });
+    try std.testing.expectEqual(0, page_origin(Size, "second_page", first));
+}
 
 // x, y in art pixels; drawn at whole art pixels (floored), the world's camera fraction shifts
 // the whole art image at the end (stretch_fragment.zig)
@@ -375,7 +401,7 @@ pub fn get_float(comptime T: type, comptime name: []const u8, v: u32) f32 {
 test "get_float reads a signed field back whole" {
     const std = @import("std");
     for ([_]i5{ -16, -6, -1, 0, 2, 15 }) |x| {
-        const size: u32 = @bitCast(Size{ .feet_x = x, .feet_up = -32, .menu = true });
+        const size: u32 = @bitCast(Size{ .feet_x = x, .feet_up = -32, .second_page = true });
         try std.testing.expectEqual(@as(f32, @floatFromInt(x)), get_float(Size, "feet_x", size));
         try std.testing.expectEqual(@as(i32, -32), get_int(Size, "feet_up", size));
     }
@@ -420,4 +446,30 @@ test "the warm and tint maps pack 4 bits per index, 16 bytes a map" {
     }
     try std.testing.expectEqual(r.warm, r.mix);
     try std.testing.expectEqual(16 * (2 + tints_max), @sizeOf(Remaps));
+}
+
+/// the second page's tile rows from here on hold no tiles: a world sprite's cell there names a body
+/// of the store (sheet/body_runs.zig), row by row; the renderer turns it into the spot it lies in
+const body_row = 128;
+/// tiles across the sheet
+pub const page_tiles_wide = 256;
+pub const max_bodies = (256 - body_row) * page_tiles_wide;
+
+/// the body a sprite shows, null: art of the sheet
+pub fn body_of(s: Sprite) ?u16 {
+    const kinds: Size = .{ .w = 0, .h = 0, .second_page = true, .screen = true, .block = true };
+    const world: Size = .{ .w = 0, .h = 0, .second_page = true };
+    if (s.size & @as(u32, @bitCast(kinds)) != @as(u32, @bitCast(world))) return null;
+    const cell: Cell = @bitCast(s.cell);
+    if (cell.ty < body_row) return null;
+    return @as(u16, cell.ty - body_row) * page_tiles_wide + cell.tx;
+}
+
+pub fn body_cell(id: u16) Cell {
+    return .{ .tx = @truncate(id), .ty = @intCast(body_row + id / page_tiles_wide) };
+}
+
+pub fn body_sprite(x: f32, y: f32, id: u16, w: u6, h: u6) Sprite {
+    const size: Size = .{ .w = w, .h = h, .second_page = true };
+    return .{ .x = x, .y = y, .cell = @bitCast(body_cell(id)), .size = @bitCast(size) };
 }

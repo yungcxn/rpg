@@ -15,7 +15,7 @@ pub const row = mob_kind.kind_row(.{
     .shies_light = false,
     .sound_falls_off = true,
     .bleeds = .blood,
-    .wreck_sound = .slam,
+    .wreck_sound = .ogre_death,
     .hp = 120,
     .poise = 6,
     .senses = .{ .spot = fixed.sub(128), .give_up = fixed.sub(180) },
@@ -137,12 +137,7 @@ fn free(mobs: *Mobs, i: usize) void {
     mobs.state[i] = .chase;
 }
 
-/// the club and his fall into the ground; the rest of him waits for its sounds (mobs-sounds)
-pub fn sound(mobs: *const Mobs, i: usize, event: ?entity_mob.Event, _: u32) ?cue.Heard {
-    const falls_in = sunk(mobs, i) and mobs.timer[i] == sunk_ticks;
-    const club = event == .lunge and !mobs.strike(i).thrown;
-    return if (club or falls_in) .{ .sound = .slam } else null;
-}
+pub const sound = cue.voiced;
 
 const home = [2]i32{ 640, 480 };
 const open_ground: world_grid.Tiles.Solid = .empty;

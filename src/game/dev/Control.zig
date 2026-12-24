@@ -229,9 +229,20 @@ pub fn state_line(game: *const Game, control: *const Control, view: View, buf: [
     }) catch return too_long;
     const line = buf[0 .. head.len + load.len];
     const mob = nearest_awake_mob(mobs, &game.player) orelse return line;
-    const mob_format = " mob={t}:{d} rstate={t} rtimer={d} rhp={d} rpoise={d}";
+    const mob_format = " mob={t}:{d} rstate={t} rtimer={d} rhp={d} rpoise={d}" ++
+        " rx={d} ry={d} rcracks={d} rphase={d}";
+    const feet = fixed.px(mobs.feet(mob));
     const fields = std.fmt.bufPrint(buf[line.len..], mob_format, .{
-        mobs.kind[mob], mob, mobs.state[mob], mobs.timer[mob], mobs.hp[mob], mobs.poise[mob],
+        mobs.kind[mob],
+        mob,
+        mobs.state[mob],
+        mobs.timer[mob],
+        mobs.hp[mob],
+        mobs.poise[mob],
+        feet[0],
+        feet[1],
+        mobs.shield[mob].cracks,
+        if (mobs.row(mob).own) mobs.own.of(mob).phase else 0,
     }) catch return too_long;
     return buf[0 .. line.len + fields.len];
 }

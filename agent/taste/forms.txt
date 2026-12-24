@@ -83,6 +83,10 @@ werewolf:
 2026-12-23 no the wolf's bodies, all five sets: "the werewolf should also be fulle redone with
   levels 2 and 3, you may also suggest with level 1 for the new half of the batch"; "i did not
   like that level 3 face changed so much" (one face through all levels)
+2026-12-24 wish his levels, before the weapons are picked: "first try to bring more variety across
+  levels into the wolf ... suggest different distinct and original sets of wolf levels, all starting
+  with the same level 1. i want a bit more change between the levels and level 3 to be a bit more
+  special ... with possible effects etc. get creative"; the pick then goes into the open page
 2026-12-23 rule his revamp: "we do the revamp just as if its a new morph. we screw the current
   mechanics ... use agents, and give me full fletched fully detailed fully thought through previews,
   as many as possible and as high quality as possible. the lasst rounds of the other new morphs were
@@ -263,6 +267,47 @@ the pirate's third page (2026-12-24, 2 flag heavies, 3 gun, 4 anchor, 5 cutlass 
 2026-12-24 yes the captain (6): "also perfect: as long as he holds. so left"
 2026-12-24 wish: "next round should suggest many different detailed and leveled sounds"
 
+the pirate's fourth page (2026-12-24, 1 the man, 2 flag, 3 coin, 4 to 8 the sounds flag, gun,
+anchor, cutlass and pistol, captain):
+2026-12-24 yes the man (1): "1 is good"
+2026-12-24 mixed the flag, its skull and crew (2): "try to add leveling for the skeleton minions
+  visually at 2) aswell. and lets do a more colored version of 2), suggest multiple reskins with
+  recolors, the rest is really perfect. with it ofc also particle and minion recolor for those
+  level 3s you then suggested aswell"
+2026-12-24 mixed the coin (3): "a and c should be merged wrt where the enemies stand, but b looks
+  bad. both should share the same coin throw tho so not a different for a and b. and the stacks
+  look wrong, the x on the enemy is okay, could be thinner and use a bit red aswell, but the
+  stacks stack the same icon smaller on top, look how its in game currently. both will be
+  displayed ofc. the heavy without marks is good, one directed yes"
+2026-12-24 yes the flag's sounds (4), by step: "dot-1: B is better. dot-2: i guess b fits best?,
+  dot-3 c with dot-4: D stalks, dot-5 A, dot-6 D, dot-7 A, dot-8 D, -9 idk whats fits A maybe? ...
+  you find the best mix of my picks and adjust yourself"; "flag is done"
+2026-12-24 no all other sounds (5 to 8): "your picks is okay but the rest of the sound suggestions
+  dont fit at all ... add instruments or bits and pieces what you want and think for each sound
+  and sub-event in a weapons mechanic which sound it should have which would fit! you just used
+  non fitting suggestions. where are e.g. the coin sounds for the coins? this is just one single
+  idea. so please resuggest all sounds besides the flag" (after the cyborg's update of the sound
+  system)
+
+the pirate's fifth page (2026-12-24, 1 the men by level, 2 six flag skins, 3 the joined coin):
+2026-12-24 yes all: "use the black and gold flag its really nice. everything done go on into
+  implementation" (2 a, at all three levels; the men and the coin as shown)
+
 the alien's weapons (2026-12-24):
 2026-12-24 rule his weapon round: "i want as high quality and as thought through and detailed and
   visually enhanced and complete and big-in-variety and original (and so on) previews as possible"
+
+the zombie's weapons (2026-12-24):
+2026-12-24 rule his base play and weapons, before the page: "what you wrote about his mechanics i
+  always want it graphically and also with more than 1 thought" (each open mechanic is drawn moving,
+  three rival ideas; holds for every form); he chose him over diver, fighter and gargoyle
+
+the dragon (2026-12-24):
+2026-12-24 wish his levels, before his weapons: "include a more original level scaling which means
+  the base sprites should look cooler across levels. suggest multiple ideas for leveling but use
+  current base and colors. then, when that is settled the real creative rounds is to be started
+  much like we did for the others now"
+2026-12-24 wish his weapon round: "a review page up with full weapon ideas with levels with details
+  and graphics and original ideas. i want as high quality graphics and thought-through mechanics and
+  that they fit really good in the game and may fill certain holes or use or introduce certain
+  stacks, specialties"

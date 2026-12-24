@@ -801,6 +801,65 @@ pub fn move(
     self.pos[i] = slid.pos;
 }
 
+/// as `move` on the way to what is `to` off, but round what is small and holds it
+pub fn go_round(
+    self: *Mobs,
+    i: usize,
+    step: @Vector(2, i32),
+    to: @Vector(2, i32),
+    solid: *const world_grid.Tiles.Solid,
+) void {
+    const blocked = world_grid.Tiles.slide(solid, self.pos[i], step, self.row(i).base).blocked;
+    const main: usize = if (@abs(step[0]) >= @abs(step[1])) 0 else 1;
+    if (blocked[main]) if (self.way_round(i, step, to, main, solid)) |side| {
+        var aside: [2]i32 = .{ 0, 0 };
+        aside[1 - main] = side * fixed.len(step);
+        return self.move(i, aside, solid);
+    };
+    self.move(i, step, solid);
+}
+
+// something longer than this it does not go round, px
+const round_most = 28;
+
+// the side with the shorter way past what holds it and on to what is `to` off; null: neither
+fn way_round(
+    self: *const Mobs,
+    i: usize,
+    step: @Vector(2, i32),
+    to: @Vector(2, i32),
+    main: usize,
+    solid: *const world_grid.Tiles.Solid,
+) ?i32 {
+    const across = 1 - main;
+    const base = self.row(i).base;
+    const signs: [2]i32 = std.math.sign(step);
+    const off: [2]i32 = fixed.px(to);
+    var ahead: [2]i32 = .{ 0, 0 };
+    ahead[main] = signs[main] * fixed.one;
+    var best: ?i32 = null;
+    var least: u32 = std.math.maxInt(u32);
+    for ([_]i32{ -1, 1 }) |side| {
+        var aside: [2]i32 = .{ 0, 0 };
+        aside[across] = side * fixed.one;
+        var at = self.pos[i];
+        for (1..round_most + 1) |gone| {
+            const slid = world_grid.Tiles.slide(solid, at, aside, base);
+            if (slid.blocked[across]) break;
+            at = slid.pos;
+            if (world_grid.Tiles.slide(solid, at, ahead, base).blocked[main]) continue;
+            const px: i32 = @intCast(gone);
+            const way = @as(u32, @intCast(px)) + @abs(off[across] - side * px);
+            if (way < least) {
+                least = way;
+                best = side;
+            }
+            break;
+        }
+    }
+    return best;
+}
+
 pub const Lookout = struct {
     cover: *const world_grid.Tiles.Solid,
     beam: mob_kind.Beam,
@@ -857,6 +916,33 @@ pub fn tile_mid(tile: [2]i32) @Vector(2, i32) {
 
 fn tile_at(pos: @Vector(2, i32)) [2]i32 {
     return @divFloor(fixed.px(pos), @as(@Vector(2, i32), @splat(tile_px)));
+}
+
+test "a mob comes round a bush to who stands behind it, from each side; a long wall holds it" {
+    const t = std.testing;
+    const kinds = [_]entity_mob.Kind{ .ogre, .cobra, .suit, .demon, .grazer };
+    const home = [2]i32{ 640, 480 };
+    const sides = [_][2]i32{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 }, .{ 1, 1 }, .{ -1, 1 } };
+    for (kinds) |kind| for (sides) |way| for ([_]bool{ false, true }) |long| {
+        var self = Mobs.init(&.{home}, &.{kind});
+        self.state[0] = .chase;
+        const from = self.feet(0);
+        const player = from + fixed.from_px(.{ way[0] * 60, way[1] * 60 });
+        const bush = fixed.px(from + fixed.from_px(.{ way[0] * 32, way[1] * 32 }));
+        const tile = [2]i32{ @divFloor(bush[0], tile_px), @divFloor(bush[1], tile_px) };
+        var solid: world_grid.Tiles.Solid = .empty;
+        if (long and way[1] != 0) continue;
+        const half: i32 = if (long) 6 else 0;
+        var down: i32 = -half;
+        while (down <= half) : (down += 1) solid.set(tile_index(.{ tile[0], tile[1] + down }));
+        const came = for (0..400) |tick| {
+            _ = self.update(0, player, @intCast(tick), &solid, &solid);
+            if (self.state[0] == .windup and !self.strike(0).thrown) break true;
+        } else false;
+        if (!long) try t.expect(came);
+        const past = (self.feet(0)[0] - fixed.from_px(bush)[0]) * way[0] > 0;
+        if (long) try t.expect(!past);
+    };
 }
 
 test "every way of the table is one px long to a subpixel" {

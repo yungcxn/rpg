@@ -3,7 +3,6 @@
 const std = @import("std");
 const spv = std.spirv;
 const layout = @import("engine:shader/layout.zig");
-const anim = @import("engine:shader/anim.zig");
 const sun = @import("engine:shader/sun.zig");
 const push = @import("engine:shader/push.zig");
 const sprite = @import("engine:shader/sprite.zig");
@@ -71,7 +70,7 @@ export fn main() callconv(.spirv_vertex) void {
     sprite.org_out.* = if (block)
         s.cell
     else
-        anim.origin(s.cell, shape.w, shape.h, push.pc.time, shape.phase);
+        sprite.world_origin(s, shape.w, shape.h, shape.phase);
     sprite.quad_out.* = sprite.quad_of(s, shape.w, shape.h) |
         layout.put(layout.Quad, "block", @intFromBool(block));
 }

@@ -57,3 +57,17 @@ what the critics found in every chapter of the third pirate round (check before 
 - a caption changes on the frame of the key; the stick is lit on every walked frame.
 - foes 17 px apart, the peak and he himself inside the view, the last scrap gone before new ones.
 - a Piece (mobs/fights/show.py) with rest under 14 is not drawn while it flies: 26 or more.
+
+what the critics found in every chapter of the alien's round (put it into the artist's brief)
+- contact: on the hit frame the weapon, or a drawn thing that left it, touches the foe. No foe
+  bursts with nothing on it or dies late; who arrives strikes or is struck, never stands in a blade.
+- level 1, 2, 3 of a scene are one film in other clothes unless the plan names a deed a level.
+- the peak is one big burst a scene, behind him and the foe; a level 3 weapon needs fewer foes.
+- a joke nobody meant (teeth, bread, a ball gown, an obscene fold): every new shape is looked at
+  enlarged, frame by frame, by the session too.
+- a hole seen from above: dark floor, inner wall on its north side only, a flat torn rim.
+- a row, a count or a cord is the same on the last frame as on the first: the loop shows the rule.
+- a first artist runs out of room before the polish: every strip stands by 120k tokens, clip
+  lengths are planned on paper first, the fix round is a fresh artist's from the start.
+- the body chapter is done before the weapons start, its moves in the kit; else a module lays them
+  under every chapter at build (art/alien/moves.py) and each leap is looked at again.

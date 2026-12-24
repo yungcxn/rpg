@@ -51,11 +51,13 @@ pub const bank = @import("engine:audio/bank.zig").Of(
     @embedFile("sfx_adpcm"),
 );
 
-test "every sound has samples, all short but thunder, the tripod's wake, the glove's cut in" {
+test "every sound has samples, all short but thunder and what is named here" {
     for (std.enums.values(recipe.Id)) |sound| {
         const count = bank.decoded(sound).len;
         const long = switch (sound) {
             .thunder, .thunder_near, .tripod_wake, .lightning_strike, .glove_cut_in => true,
+            .ogre_blow_3, .ogre_blow_4, .cobra_death, .demon_cold => true,
+            .suit_choke_1, .suit_choke_2, .suit_choke_3 => true,
             else => false,
         };
         const most: usize =
@@ -126,6 +128,18 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .morph_in => 5,
             .thunder => 4,
             .thunder_near => 19,
+            // folds of a big throat slam shut one by one, bones knock: the voices he picked by
+            // ear (2026-12-24), each at its count
+            .ogre_notice => 22,
+            .ogre_belly, .ogre_belly_b, .ogre_blow_3 => 5,
+            .ogre_blow_4 => 6,
+            .ogre_throw, .ogre_blow_2, .ogre_sinks => 1,
+            .cobra_coil_4, .cobra_bare_b => 2,
+            .cobra_glide_4, .cobra_bare, .cobra_death => 1,
+            .demon_bursts => 7,
+            .demon_lit_5 => 4,
+            .demon_lit_4, .demon_hurl_c => 3,
+            .demon_lit_3, .demon_gather, .demon_hurl_b => 1,
             else => 0,
         };
         var meter: Meter = .init(audio_synth.rate, 1);
@@ -152,7 +166,7 @@ test "every sound survives the codec: snr against its render above the floor" {
         defer gpa.free(pcm);
         const mix = try gpa.alloc(f32, pcm.len);
         defer gpa.free(mix);
-        made.render(mix, pcm);
+        try made.render(gpa, mix, pcm);
         var signal: f64 = 0;
         var noise: f64 = 0;
         for (pcm, bank.decoded(sound)) |rendered, coded| {

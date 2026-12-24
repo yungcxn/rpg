@@ -6,6 +6,7 @@ const vk_result = @import("engine:Renderer/vk_result.zig");
 const QueueFamilyIds = @import("engine:Renderer/QueueFamilyIds.zig");
 const layout = @import("engine:shader/layout.zig");
 const mem = @import("engine:Renderer/mem.zig");
+const Bodies = @import("engine:Renderer/Bodies.zig");
 
 pub const max_flightframes = 2;
 
@@ -61,6 +62,10 @@ const Draw = struct {
     ubo_offsets: [2]u32,
     instances: u32,
     push: *const layout.Push,
+    // the sheet and its material, and the bodies new in them this frame
+    sheet: c.VkImage,
+    material: c.VkImage,
+    bodies: ?Bodies.Copies,
     viewport: [4]f32,
     // the art image's drawn part: the view and one px
     art: c.VkExtent2D,
@@ -125,6 +130,7 @@ pub fn record_command_buffer(
     }
     bind_shared(cmd, draw);
     stamp(cmd, draw, .start);
+    if (draw.bodies) |copies| copy_bodies(cmd, draw, copies);
     const none = [4]f32{ 0, 0, 0, 0 };
 
     // the scene pass never reads the shadow map: no barrier between the two, they overlap
@@ -195,6 +201,41 @@ pub fn record_command_buffer(
     }
     try vk_result.require_success(c.vkEndCommandBuffer(cmd));
 }
+
+// earlier frames may still read the spots written here: the copies wait for them
+fn copy_bodies(cmd: c.VkCommandBuffer, draw: Draw, copies: Bodies.Copies) void {
+    barriers(cmd, &.{
+        image_barrier(draw.sheet, sampled_to_copy),
+        image_barrier(draw.material, sampled_to_copy),
+    });
+    const into = c.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+    const count: u32 = @intCast(copies.sheet.len);
+    c.vkCmdCopyBufferToImage(cmd, copies.buffer, draw.sheet, into, count, copies.sheet.ptr);
+    c.vkCmdCopyBufferToImage(cmd, copies.buffer, draw.material, into, count, copies.material.ptr);
+    barriers(cmd, &.{
+        image_barrier(draw.sheet, copy_to_sampled),
+        image_barrier(draw.material, copy_to_sampled),
+    });
+}
+
+const sampled_to_copy: Transition = .{
+    .old_layout = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+    .new_layout = c.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+    .src_access = 0,
+    .dst_access = c.VK_ACCESS_2_TRANSFER_WRITE_BIT,
+    .src_stage = c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+    .dst_stage = c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+};
+
+/// an image copied into, from now on read by the passes
+pub const copy_to_sampled: Transition = .{
+    .old_layout = c.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+    .new_layout = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+    .src_access = c.VK_ACCESS_2_TRANSFER_WRITE_BIT,
+    .dst_access = c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
+    .src_stage = c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+    .dst_stage = c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+};
 
 // all commands: a stamp waits for every earlier command, the last frame's tail included
 fn stamp(cmd: c.VkCommandBuffer, draw: Draw, at: Stamp) void {

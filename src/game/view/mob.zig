@@ -126,13 +126,28 @@ pub fn sprite(game: *const Game, i: usize) layout.Sprite {
     };
 }
 
-/// px of mob i under the ground: its bar and signs come down by as much
+/// px mob i is lower than it stands, in the ground or bent, less than 0 as it springs: its bar and
+/// signs go with it
 pub fn deep(game: *const Game, i: usize) f32 {
     return switch (game.mobs.kind[i]) {
         inline else => |kind| if (comptime is_packed(kind))
-            @floatFromInt(kind_files.get(kind).stance(seen_of(game), i).deep)
+            lowered(kind_files.get(kind).stance(seen_of(game), i))
         else
             0,
+    };
+}
+
+fn lowered(stance: anytype) f32 {
+    return @floatFromInt(@as(i16, stance.deep) + stance.low - stance.high);
+}
+
+/// a flesh mob's own light by night
+pub fn own_light(game: *const Game, i: usize) ?layout.Light {
+    return switch (game.mobs.kind[i]) {
+        inline else => |kind| {
+            const file = kind_files.get(kind);
+            return if (@hasDecl(file, "light")) file.light(seen_of(game), i) else null;
+        },
     };
 }
 

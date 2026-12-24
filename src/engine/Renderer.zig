@@ -14,6 +14,7 @@ const Pipeline = @import("engine:Renderer/Pipeline.zig");
 const Sync = @import("engine:Renderer/Sync.zig");
 const RendererCommand = @import("engine:Renderer/Command.zig");
 const Resources = @import("engine:Renderer/Resources.zig");
+const Bodies = @import("engine:Renderer/Bodies.zig");
 const layout = @import("engine:shader/layout.zig");
 const Probe = @import("engine:Renderer/Probe.zig");
 const frame_stats = @import("engine:frame_stats.zig");
@@ -80,10 +81,11 @@ pub fn init(
 
     const command = try RendererCommand.init(base.device, base.family_ids);
     const resources = try Resources.init(
+        alloc,
         &base,
         queue.graphics,
         command,
-        &config.atlases,
+        &config,
     );
 
     const shadow_pipeline = try Pipeline.init(
@@ -172,7 +174,7 @@ pub fn deinit(self: *@This()) vk_result.Error!void {
     self.light_pipeline.deinit();
     self.scene_pipeline.deinit();
     self.shadow_pipeline.deinit();
-    self.resources.deinit();
+    self.resources.deinit(alloc);
     switch (self.output) {
         inline else => |*target| target.deinit(alloc, self.base.device),
     }
@@ -182,7 +184,7 @@ pub fn deinit(self: *@This()) vk_result.Error!void {
 /// a hot reload's new art: the atlases and tint maps change; device, targets and pipelines stay
 pub fn reload_art(self: *@This(), config: draw.Config) vk_result.Error!void {
     try vk_result.require_success(c.vkDeviceWaitIdle(self.base.device));
-    try self.resources.reload_atlases(self.queue.graphics, self.command, &config.atlases);
+    try self.resources.reload_art(self.queue.graphics, self.command, &config);
     self.tints = config.tints;
     self.mix = config.mix;
 }
@@ -409,6 +411,9 @@ fn draw_frame(
 
     const resources = &self.resources;
     const sprite_slot = resources.sprites.write(frame_index, layout.Sprite, sprites);
+    const drawn = resources.sprites.written(layout.Sprite, sprite_slot);
+    var regions: Bodies.Regions = undefined;
+    const bodies = resources.bodies.place(frame_index, sprites[0..drawn.len], drawn, &regions);
     var packed_lights: [layout.max_lights]layout.PackedLight = undefined;
     const capped = packed_lights[0..@min(lights.len, layout.max_lights)];
     for (capped, lights[0..capped.len]) |*packed_light, light| packed_light.* = .of(light);
@@ -435,6 +440,9 @@ fn draw_frame(
             .ubo_offsets = .{ sprite_slot[0], light_slot[0] },
             .instances = 1 + sprite_slot[1],
             .push = push,
+            .sheet = resources.atlases.get(.sheet).img,
+            .material = resources.atlases.get(.material).img,
+            .bodies = bodies,
             .viewport = viewport,
             .art = art,
             .clear = clear,

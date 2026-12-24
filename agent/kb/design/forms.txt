@@ -425,6 +425,10 @@ design forms: the user's decisions on the forms (morphs)
   - skull tricorn, the black flag: The Colours' light, its levels and particles stand. Heavy (the
     user 2026-12-24): the skull, small, flies out of the cloth first; meanwhile a few dead sailors
     rise, fight with their own head (never a charge in line) and are gone after a short time.
+    Yes to the rest (page 4): a foe he strikes keeps the men a second longer, a new call sends the
+    old men off, a dark skull calls nobody. Colours (page 5, the user 2026-12-24): black and gold at
+    all three levels, cloth, skull, particles and men; the men by level: bones and a rag, boarders
+    in coats, officers with fire on the blade.
   - skull bicorn, the gun: Load and Ram's light (shove, turn, stamp that loads, all fired at once).
     Heavy tapped: one leap by the gun's recoil, straight where he holds, the butt hits; no second
     leap, no turn. Heavy held: he stands on the gun, it bursts into the ground below him.
@@ -438,12 +442,22 @@ design forms: the user's decisions on the forms (morphs)
     (the third light no longer opens the X; q and a 2026-12-24), only the heavy. Heavy (the user
     2026-12-24): no charge; a coin is flipped, then every full X in view is shot at once, high noon.
     Heads: far wilder, and each foe that still stands keeps its full X for a follow up. Tails: the
-    plain volley, the X are spent.
+    plain volley, the X are spent. One in two is heads, at every level (the user 2026-12-24).
+    One coin throw for all (page 4). Where the foes stand decides the shooting: all ahead, High Noon
+    from the hip; any behind him, Back Turned, both hands to both sides. Out of the air is out. No
+    X about: one shot straight where he looks, two on a skull. The count is the game's own pile: a
+    small X a part, 3 px over the last; the stamp on the foe is shown as well.
   - skull scarf, captain of the seas, All Hands: the light calls ball and arm, never the ship. The
     heavy is the ship alone, her stay is the charge; she comes in clouds at the height she had, no
     water. She stays as long as the key is held (2026-12-24), a salvo a stage, the stick aims.
   - held heavies charge in three stages, stage n opens with weapon level n (his words on the anchor,
     "just like the other weapons"; for the others the session's reading), but for the feather's.
+  - in game (the user 2026-12-24, q and a, confirmed): foes turn to the dead sailors: one within 60
+    px of a foe is its aim, one hit fells him. Dash with the stick against his look is the hop back.
+    A big foe is held short: anchor 90 ticks, arm 120 or a salvo or three blows; it strikes ahead,
+    never turns; a boss is only stopped. The captain's level 3 comet hits what it touches (24 px)
+    and the two held. The ship always hangs at the top of the view, bow the way he last looked
+    along x; facing up 30 px higher.
 - the alien (the user 2026-12-23): four weapons, and the weapon in hand sets his body: the grey, the
   skirt, the shell, the deep; more than the 2 or 3 weapons below, on purpose.
   His weapon round goes ahead of the leopard and the dragon (the user 2026-12-24, q and a), with

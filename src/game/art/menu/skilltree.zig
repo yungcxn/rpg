@@ -45,7 +45,7 @@ pub fn part(x: f32, y: f32, tx: u8, ty: u8, w: u8, h: u8) layout.Sprite {
         .w = @intCast(w),
         .h = @intCast(h),
         .screen = true,
-        .menu = true,
+        .second_page = true,
     };
     const cell: layout.Cell = .{ .tx = tx, .ty = ty };
     return .{ .x = x, .y = y, .cell = @bitCast(cell), .size = @bitCast(size) };

@@ -25,20 +25,38 @@ the picks (level 1 | 2 | 3 of each weapon as it looks)
 - the flag (tricorn.py, skull tricorn): a ragged pennant on a boarding pike | a wide torn banner,
   red hem, cinders | a ship's war flag, two tongues, gold head, cold fire. Light picked. Heavy, on
   page 4: the small skull flies first, where it bites the crew goes, one man a stage, three at
-  most.
+  most. All in black and gold (skins.py), the crew by level: bones, boarders, officers.
 - the gun (bicorn.py, skull bicorn): iron swivel gun, rope | long bronze, dolphins | a beast's head,
   jaws, hot seams. All picked: a_light, a_tap (one leap), a_hold (ball, chain, grape below him).
 - the anchor (navy.py, navy tricorn): rust, a bent fluke | green admiralty anchor, weed | black,
   taller than he is, a drowned skull. All picked: a_light, a_heavy (steered under the grass).
 - cutlass and pistol (feather.py, feather): brass basket, plain pistol | notched, two barrels, red
   silk | a huge scimitar with gold, a gold pistol. Lights picked, they load x-mark-parts (two are
-  the X). Heavy, on page 4: a flipped coin, then all X shot at once, three stagings.
+  the X). Heavy: one coin throw, then all X shot at once, by where the foes stand.
 - captain of the seas (captain.py, skull scarf): spike, one match | trident, two | sea king's
   trident, three fires. All picked: a_light, a_heavy (the ship while he holds).
 
-in game: pack as the vampire's levels (assets/vampire, tool/derive/vampire_pack.zig, body_cell in
-player/look.zig: equal frames laid once, one lookup at draw); sheet room is tight: sheet-room
-first. The hat change takes 30 frames and both feet: as a swap in a fight cut its first and last 5.
+in game (the build, 2026-12-24)
+- bodies are baked, without what he holds: art/pirate/game.py takes game/<hat>_moves.py, a png a hat
+  and level, a mark a frame (hands, angles, behind, hit). Stored as colour runs, the
+  frame shown written into a live spot on the sheet, the same way for every body in the game
+  (kb/design/dev.txt bodies packed small; job sub body-store, first).
+- weapon, smear, shots, crew, ship and particles are zig in art/form/pirate/, drawn through
+  view/fight/Layer.zig, a test each against the mockup's px; his fist is laid over what he holds.
+- the hat is the weapon: a set each on the swap key, as the vampire's (fight/form/vampire/
+  weapon_set.zig). The change takes 30 frames and both feet: as a swap in a fight cut its first and
+  last 5; seen from behind it is not drawn yet.
+- order: body (row, pack, swap, dev start), then flag, gun, anchor, cutlass, captain, each with its
+  tests; rules in ticks: scratch/pirate/game/<hat>.txt (brief.txt beside them).
+the store is built (engine/sheet/body_runs.zig and Live.zig, Renderer/Bodies.zig, tool/bodies.zig):
+  a body is a number a sprite names (layout.body_sprite); more bodies than spots in a frame: the
+  rest is not drawn. The table of his frames: art/form/pirate/pack.zig. Frame counts and marks
+  differ by level and facing: play by ticks, never by frame number.
+the bodies' second round (2026-12-24, critics and a fixer a hat; scratch/pirate/game/<hat>.txt):
+- each held thing has a length beside its angle (Table.long): it tips towards or away from us, it
+  never swings out sideways. The flag's right side carries none in light1 and light3: numbers in
+  tricorn.txt, to add. Gun: cells of the leap and skid frame 0 hold the gun itself.
+- hat swap: swap.txt; crew and skull: crew.txt; both drawn, not packed yet.
 later: the change in: fog runs in along the ground, the cape is a coat, a ship's bell far off;
 back: the fog takes hat and coat. Gate: old locks he shoots; ground marked with a cross. Sound: a
 dry click before each shot, a short bark, far timber creaking.

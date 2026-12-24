@@ -128,7 +128,7 @@ pub fn main(init: std.process.Init) !void {
         .api = api,
         .lib = lib,
         .session = gpa.alignedAlloc(u8, session_align, api.session_size()) catch |err| crash(err),
-        .assets = if (build_options.dev) capture.assets(&config.atlases) else {},
+        .assets = if (build_options.dev) capture.assets(&config) else {},
     };
     if (!api.init(running.session.ptr, &host, &options)) std.process.exit(2);
     touch_stack();
@@ -197,11 +197,16 @@ fn swap(running: *Running, host: *Host, options: *const Options) []const u8 {
     }
     var config: draw.Config = undefined;
     next.api.renderer_config(&config);
-    const assets = capture.assets(&config.atlases);
+    const assets = capture.assets(&config);
     const tinted = !std.meta.eql(config.tints, host.renderer.tints) or
         !std.meta.eql(config.mix, host.renderer.mix);
     const art = tinted or !std.mem.eql(u64, &assets, &running.assets);
-    if (art) host.renderer.reload_art(config) catch |err| crash(err);
+    if (art) {
+        host.renderer.reload_art(config) catch |err| crash(err);
+    } else {
+        // the same bodies, in the new library's memory: the old one's is gone below
+        host.renderer.resources.bodies.live.kept = config.bodies;
+    }
     running.api.finish(running.session.ptr);
     host.gpa.free(running.session);
     running.lib.deinit();

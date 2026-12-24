@@ -95,6 +95,15 @@ pub const Image = struct {
         h: u32,
         usage: c.VkImageUsageFlags,
     ) vk_result.Error!Image {
+        var props: c.VkPhysicalDeviceProperties = undefined;
+        c.vkGetPhysicalDeviceProperties(phys, &props);
+        const most = props.limits.maxImageDimension2D;
+        if (@max(w, h) > most) {
+            std.log.err("the gpu holds images up to {d} px a side, the game needs {d}", .{
+                most, @max(w, h),
+            });
+            return error.ErrorFeatureNotPresent;
+        }
         const create_info = c.VkImageCreateInfo{
             .sType = c.VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
             .imageType = c.VK_IMAGE_TYPE_2D,
@@ -186,6 +195,12 @@ pub const FrameUbo = struct {
         const bytes = std.mem.sliceAsBytes(items[0..count]);
         @memcpy(self.mapped[offset..][0..bytes.len], bytes);
         return .{ offset, @intCast(count) };
+    }
+
+    // the items a write put at `slot`, as they lie there; only ever written: reading them is slow
+    pub fn written(self: FrameUbo, comptime T: type, slot: [2]u32) []T {
+        const items: [*]T = @ptrCast(@alignCast(self.mapped + slot[0]));
+        return items[0..slot[1]];
     }
 
     // raw bytes at an offset inside the frame's slot

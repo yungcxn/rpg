@@ -6,7 +6,7 @@ const options = @import("test_options");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
 const art = @import("art");
-const sheet_rows = sim.base_sheet.colors.h / layout.tile_px;
+const sheet_rows = layout.second_page_row;
 
 const Graded = struct { path: []const u8, score: u8, clipped: u8 };
 

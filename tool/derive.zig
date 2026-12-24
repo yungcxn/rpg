@@ -7,7 +7,8 @@
 // menu's drawn rows, the cyborg arms' bodies (derive/arm_bodies.zig, assets/cyborg) right of the
 // sheet's drawn columns and under its rows, the blade pack (derive/blade_pack.zig, assets/blades)
 // under those, the vampire's levels (derive/vampire_pack.zig, assets/vampire), then the mobs
-// (derive/mob_pack.zig, assets/mobs) in the sheet's free tiles (derive/Free.zig);
+// (derive/mob_pack.zig, assets/mobs) in the sheet's free tiles (derive/Free.zig); then the sheet's
+// second page, the land's (derive/land.zig, assets/land.png), from tile row 256 on;
 // each region is build output: the drawn pngs keep it empty, a drawn px there fails the build
 // usage: derive --<path>=<file> for every field of Paths, --blade=<spec> per blade spec in
 // blade_pack order, --bodies=<png> per arm of the cyborg that has one, --mob=<png> per packed mob,
@@ -30,12 +31,16 @@ const mob_pack = @import("derive/mob_pack.zig");
 const Free = @import("derive/Free.zig");
 const vampire_pack = @import("derive/vampire_pack.zig");
 const derive_run = @import("derive/run.zig");
+const land = @import("derive/land.zig");
+const layout = @import("engine:shader/layout.zig");
 
 const Paths = struct {
     sheet: []const u8,
     normals: []const u8,
     elevation: []const u8,
     menu: []const u8,
+    land: []const u8,
+    land_elevation: []const u8,
     derived: []const u8,
     out_sheet: []const u8,
     out_normals: []const u8,
@@ -79,12 +84,14 @@ pub fn main(init: std.process.Init) !void {
         return err;
     };
     const cwd = std.Io.Dir.cwd();
-    var imgs: [4]png.Rgba = undefined;
-    const drawn = [_][]const u8{ paths.sheet, paths.normals, paths.elevation, paths.menu };
+    var imgs: [6]png.Rgba = undefined;
+    const drawn = [_][]const u8{
+        paths.sheet, paths.normals, paths.elevation, paths.menu, paths.land, paths.land_elevation,
+    };
     for (&imgs, drawn) |*img, path| {
         img.* = try png.decode(arena, try cwd.readFileAlloc(io, path, arena, .unlimited));
     }
-    const sheet, const normals, const elevation, const menu = imgs;
+    const sheet, const normals, const elevation, const menu, const land_art, const heights = imgs;
     const derived = try cwd.readFileAlloc(io, paths.derived, arena, .unlimited);
     const flats = try flat_normals.rects(arena, derived);
 
@@ -142,21 +149,56 @@ pub fn main(init: std.process.Init) !void {
         };
     }
     const blades = try derive_blade_pack.pack_blades(arena, io, above.w, above.h, paths.blades);
-    const full = try derive_blade_pack.under(arena, above, blades.img);
+    const first_page = try derive_blade_pack.under(arena, above, blades.img);
+    const second_page = try land.draw(arena, land_art, heights);
 
     try cwd.writeFile(io, .{ .sub_path = paths.out_blade_pack, .data = blades.bin });
     try cwd.writeFile(io, .{ .sub_path = paths.out_mob_pack, .data = mob_table });
     try cwd.writeFile(io, .{ .sub_path = paths.out_vampire_pack, .data = vampire_table });
     const outs = [_]struct { png.Rgba, []const u8 }{
-        .{ full, paths.out_sheet },
-        .{ try arm_bodies.widened(arena, normals), paths.out_normals },
-        .{ try arm_bodies.widened(arena, elevation), paths.out_elevation },
+        .{ try paged(arena, first_page, second_page.sheet), paths.out_sheet },
+        .{ try paged(arena, normals, second_page.normals), paths.out_normals },
+        .{ try paged(arena, elevation, second_page.elevation), paths.out_elevation },
         .{ cards, paths.out_menu },
     };
     for (outs) |out| {
         const img, const path = out;
         try cwd.writeFile(io, .{ .sub_path = path, .data = try png.encode(arena, img) });
     }
+}
+
+// the first page's rows, clear ones down to the second page's first, then the second's
+fn paged(arena: std.mem.Allocator, first: png.Rgba, second: png.Rgba) !png.Rgba {
+    const second_y = layout.second_page_row * layout.tile_px;
+    if (first.h > second_y) return error.FirstPageFull;
+    if (first.w > second.w) return error.SizeMismatch;
+    const px = try arena.alloc(u8, @as(usize, second.w) * (second_y + second.h) * 4);
+    const row = @as(usize, second.w) * 4;
+    @memset(px[0 .. second_y * row], 0);
+    for (0..first.h) |y| {
+        const from = first.px[y * first.w * 4 ..][0 .. first.w * 4];
+        @memcpy(px[y * row ..][0..from.len], from);
+    }
+    @memcpy(px[second_y * row ..], second.px);
+    return .{ .w = second.w, .h = second_y + second.h, .px = px };
+}
+
+test "the second page starts at its row, whatever the first page's height; a full one is refused" {
+    const t = std.testing;
+    var arena_state = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const second_y = layout.second_page_row * layout.tile_px;
+    var top = [_]u8{ 1, 2, 3, 255 };
+    var below = [_]u8{ 5, 6, 7, 255, 0, 0, 0, 0 };
+    const second: png.Rgba = .{ .w = 2, .h = 1, .px = &below };
+    const page = try paged(arena, .{ .w = 1, .h = 1, .px = &top }, second);
+    try t.expectEqual([2]u32{ 2, second_y + 1 }, .{ page.w, page.h });
+    try t.expectEqual(top, page.at(0, 0).*);
+    try t.expectEqual([4]u8{ 0, 0, 0, 0 }, page.at(0, second_y - 1).*);
+    try t.expectEqualSlices(u8, below[0..4], page.at(0, second_y));
+    const tall: png.Rgba = .{ .w = 1, .h = second_y + 1, .px = &.{} };
+    try t.expectError(error.FirstPageFull, paged(arena, tall, second));
 }
 
 // every path by name, so build.zig's argument order cannot swap two files; `bad` names the
@@ -237,7 +279,7 @@ test "a drawn px in a derived region is refused; paths by name, blades in order"
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     var args: std.ArrayList([]const u8) = .empty;
-    inline for (@typeInfo(Paths).@"struct".field_names[0..13]) |name| {
+    inline for (@typeInfo(Paths).@"struct".field_names[0..15]) |name| {
         try args.append(arena.allocator(), "--" ++ name ++ "=" ++ name ++ ".x");
     }
     try args.appendSlice(
@@ -263,6 +305,7 @@ test {
     _ = derive_run;
     _ = elevate;
     _ = flat_normals;
+    _ = land;
     _ = mob_pack;
     _ = Free;
     _ = vampire_pack;

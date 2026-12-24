@@ -15,7 +15,7 @@ pub const row = mob_kind.kind_row(.{
     .shies_light = false,
     .sound_falls_off = true,
     .bleeds = .blood,
-    .wreck_sound = .slam,
+    .wreck_sound = .suit_death,
     .hp = 100,
     .poise = 5,
     // he opens the case at first sight: from farther off nobody stands in his cloud
@@ -45,8 +45,12 @@ const bite: mob_kind.Attack = .{
 };
 
 /// what his row's phase says: he has no air and goes for the case, he has it open, he lives on
-/// what came out, he has no breath left
-pub const Phase = enum(u8) { wants, opens, breathes, chokes };
+/// what came out, he has no breath left, he springs back from who shut the case on him before
+pub const Phase = enum(u8) { wants, opens, breathes, chokes, springs };
+
+// his row's count: from the first time the case was shut on him he makes room before he opens it
+const shut_before = 1;
+const shut_now = 2;
 
 /// ticks the case is open before the cloud is out, then he stands over it
 const told_ticks = 36;
@@ -54,6 +58,12 @@ const stands_ticks = 20;
 /// ticks he walks on out of his cloud
 pub const breath = 150;
 const choke_ticks = 100;
+/// he crouches, then is in the air: run after at once and he is reached before the cloud is out
+const crouch_ticks = 8;
+pub const spring_ticks = 20;
+const spring_speed = fixed.sub(3.2);
+// with this much between them he opens the case where he stands
+const far_enough = fixed.sub(72);
 /// the choke that has his shield hot, and each after it
 const last_choke_ticks = 240;
 /// the longest he waits in a move of his own
@@ -70,7 +80,12 @@ pub fn breathing(mobs: *const Mobs, i: usize) bool {
 
 /// he chokes since the case was struck shut on him
 pub fn shut(mobs: *const Mobs, i: usize) bool {
-    return phase_of(mobs, i) == .chokes and mobs.own.of(i).count > 0;
+    return phase_of(mobs, i) == .chokes and mobs.own.of(i).count == shut_now;
+}
+
+/// the case came open on this turn
+pub fn opening(mobs: *const Mobs, i: usize) bool {
+    return phase_of(mobs, i) == .opens and mobs.timer[i] == told_ticks + stands_ticks;
 }
 
 /// ticks he chokes by now
@@ -89,9 +104,12 @@ pub fn acted(mobs: *Mobs, i: usize, _: ?entity_mob.Event) void {
     if (state == .patrol) own.phase = @backingInt(Phase.wants);
     switch (phase_of(mobs, i)) {
         .wants => if (state == .chase) {
-            own.phase = @backingInt(Phase.opens);
             mobs.state[i] = .own;
-            mobs.timer[i] = told_ticks + stands_ticks;
+            if (own.count > 0) {
+                own.phase = @backingInt(Phase.springs);
+                own.count = shut_before;
+                mobs.timer[i] = crouch_ticks + spring_ticks;
+            } else open(mobs, i);
         },
         .breathes => {
             own.clock -|= 1;
@@ -100,10 +118,15 @@ pub fn acted(mobs: *Mobs, i: usize, _: ?entity_mob.Event) void {
             const free = !biting and state != .own and state != .down;
             if (own.clock == 0 and free) choke(mobs, i, false);
         },
-        .opens, .chokes => if (state != .own) {
+        .opens, .chokes, .springs => if (state != .own) {
             own.phase = @backingInt(Phase.wants);
         },
     }
+}
+
+fn open(mobs: *Mobs, i: usize) void {
+    mobs.own.at(i).phase = @backingInt(Phase.opens);
+    mobs.timer[i] = told_ticks + stands_ticks;
 }
 
 /// a blow while the case is open slams it shut on him, in his cloud one only glints
@@ -116,8 +139,8 @@ fn choke(mobs: *Mobs, i: usize, by_the_case: bool) void {
     mobs.shield[i].crack();
     const own = mobs.own.at(i);
     own.phase = @backingInt(Phase.chokes);
-    own.count = @intFromBool(by_the_case);
     own.clock = 0;
+    if (by_the_case) own.count = shut_now;
     mobs.state[i] = .own;
     mobs.timer[i] = choke_length(mobs, i);
     mobs.aim[i] = .{ 0, 0 };
@@ -133,13 +156,55 @@ pub fn step(turn: act.Turn) ?entity_mob.Event {
         own.clock = breath;
         return .vent;
     }
+    if (phase_of(mobs, i) == .springs) {
+        spring(turn);
+        return null;
+    }
     if (mobs.timer[i] > 0) return null;
     // someone near is bitten on his next turn, before he wants the case (acted)
     mobs.state[i] = .chase;
     return null;
 }
 
-pub const sound = cue.plain;
+fn spring(turn: act.Turn) void {
+    const mobs = turn.mobs;
+    const i = turn.i;
+    const left = mobs.timer[i];
+    mobs.face[i] = fixed.unit_or(turn.to, mobs.face[i]);
+    if (left == 0 or (left > spring_ticks and turn.dist > far_enough)) return open(mobs, i);
+    if (left == spring_ticks) mobs.aim[i] = way_back(turn);
+    if (left <= spring_ticks) mobs.move(i, fixed.scale(mobs.aim[i], spring_speed), turn.solid);
+}
+
+// straight away from who he fights, aside where that ends sooner at a wall
+fn way_back(turn: act.Turn) @Vector(2, i32) {
+    const away = fixed.unit_or(-turn.to, .{ fixed.one, 0 });
+    var best = away;
+    var most: i64 = -1;
+    for ([_]f32{ 0, 1, -1, 2, -2 }) |turns| {
+        const way = fixed.rotate(away, fixed.turn_of(turns * std.math.pi / 4.0));
+        const whole = fixed.scale(way, spring_speed * spring_ticks);
+        const at = turn.mobs.pos[turn.i];
+        const slid = world_grid.Tiles.slide(turn.solid, at, whole, row.base);
+        const gone = fixed.squared(slid.pos - at);
+        if (gone <= most + even_px) continue;
+        most = gone;
+        best = way;
+    }
+    return best;
+}
+
+// a way aside has to be longer by more than its rounding
+const even_px = 4 * fixed.one * fixed.one;
+
+/// how far he is into his spring, 0 to 1; null: he is on the ground
+pub fn in_air(mobs: *const Mobs, i: usize) ?f32 {
+    const up = mobs.state[i] == .own and phase_of(mobs, i) == .springs;
+    if (!up or mobs.timer[i] >= spring_ticks) return null;
+    return 1 - @as(f32, @floatFromInt(mobs.timer[i])) / spring_ticks;
+}
+
+pub const sound = cue.voiced;
 
 /// his end: he falls on his back and throws himself after the case, lower each time; then the
 /// lamp goes out
@@ -165,11 +230,20 @@ pub const End = struct {
     const flickers = [_]u16{ 14, 10, 10, 12, 6 };
 
     pub const falls_at = 14;
-    pub const down_at = 24;
+    const down_at = 24;
     const first_leap = 42;
     /// px on from where he stood his back lies
     const back_at = 27;
     const fall_high = 24;
+    /// px he comes down from: his fall, then each leap
+    pub const lands_from = highs: {
+        var out: [1 + leaps.len]u8 = undefined;
+        out[0] = fall_high;
+        for (out[1..], leaps) |*high, leap| high.* = leap.high;
+        break :highs out;
+    };
+    /// ticks left once the lamp has gone dark for the last time but one
+    pub const last_flicker = flickers[3] + flickers[4] + 1;
 
     pub const ticks = total: {
         var sum: u16 = first_leap + 1;
@@ -299,8 +373,47 @@ test "struck before the cloud is out the case slams shut: a crack, he chokes, no
         if (!in_time) continue;
         for (0..5) |_| _ = mobs.hit(0, mobs.feet(0), 5, row.poise);
         try t.expectEqual(1, mobs.shield[0].cracks);
-        try t.expectEqual(choke_ticks + 1, try until(&mobs, far, .own, .opens));
+        // his spring sees there is room
+        try t.expectEqual(choke_ticks + 2, try until(&mobs, far, .own, .opens));
     }
+}
+
+test "once shut on him he springs back from someone near, facing them; far off he just opens" {
+    const t = std.testing;
+    for ([_][2]i32{ near, far }) |off| {
+        var mobs = standing();
+        mobs.own.at(0).count = shut_now;
+        // no bite first
+        mobs.own.at(0).rest = 200;
+        const player = mobs.feet(0) + fixed.from_px(off);
+        const from = mobs.feet(0);
+        var ticks: u32 = 0;
+        while (phase_of(&mobs, 0) != .opens) : (ticks += 1) {
+            try t.expect(ticks <= crouch_ticks + spring_ticks + 2);
+            _ = mobs.update(0, player, ticks, &open_ground, &open_ground);
+        }
+        const gone = fixed.px(from - mobs.feet(0))[0];
+        try t.expect(if (off[0] == near[0]) gone > 50 else gone < 2);
+        try t.expect(mobs.face[0][0] > 0);
+        try t.expectEqual(told_ticks + stands_ticks, mobs.timer[0]);
+        try t.expectEqual(told_ticks, try until(&mobs, far, .own, .breathes));
+    }
+}
+
+test "a wall behind him: he springs aside, along it" {
+    const t = std.testing;
+    var mobs = standing();
+    mobs.own.at(0).* = .{ .count = shut_now, .rest = 200 };
+    var walled = open_ground;
+    const wall_x = @divFloor(mobs.base_of(0)[0], Mobs.tile_px) - 1;
+    for (20..40) |y| walled.set(Mobs.tile_index(.{ wall_x, @intCast(y) }));
+    const player = mobs.feet(0) + fixed.from_px(near);
+    const from = mobs.feet(0);
+    for (0..crouch_ticks + spring_ticks + 2) |tick| {
+        _ = mobs.update(0, player, @intCast(tick), &walled, &walled);
+    }
+    try t.expectEqual(Phase.opens, phase_of(&mobs, 0));
+    try t.expect(@abs(fixed.px(mobs.feet(0) - from)[1]) > 40);
 }
 
 test "hitting alone never cracks him: struck all through but for the open case, no breath lost" {

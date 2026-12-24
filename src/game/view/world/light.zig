@@ -16,6 +16,7 @@ const item_catalog = @import("../../item/catalog.zig");
 const ambience = @import("../../world/ambience.zig");
 const view_mob_tripod = @import("../mob/tripod.zig");
 const view_mob = @import("../mob.zig");
+const view_mob_demon = @import("../mob/demon.zig");
 const night = @import("night.zig");
 const Uses = @import("../../item/Uses.zig");
 const art_ground = @import("../../art/ground.zig");
@@ -99,7 +100,17 @@ const List = struct {
         list.out[list.n] = light;
         list.n += 1;
     }
+
+    fn add_near(list: *List, light: layout.Light, cam: [2]f32, view: [2]f32) void {
+        if (cull.near(light.x, light.y, light.radius, cam, view)) list.add(light);
+    }
 };
+
+fn by_night(light: layout.Light, sun: [3]f32) layout.Light {
+    var out = light;
+    out.color = daylight.by_night(light.color, sun);
+    return out;
+}
 
 pub fn lights(
     out: []layout.Light,
@@ -245,7 +256,14 @@ pub fn lights(
         if (mob_table.row(i).beam != null and awake) {
             lit.n += view_mob_tripod.lights(lit.out[lit.n..], mob_table, i, sun);
         }
+        if (view_mob.own_light(game, i)) |own| lit.add_near(by_night(own, sun), cam, view);
         lit.add(view_mob.eye_light(&game.mobs, &game.statuses, sun, i) orelse continue);
+    }
+
+    for (0..game.loose.n) |k| {
+        const at = fixed.px_float(game.loose.at[k]);
+        const own = view_mob_demon.light_of(&game.loose, k, game.tick, at) orelse continue;
+        lit.add_near(by_night(own, sun), cam, view);
     }
 
     var flies: [night.max_fireflies][2]f32 = undefined;

@@ -7,6 +7,7 @@ const mem = @import("engine:Renderer/mem.zig");
 const layout = @import("engine:shader/layout.zig");
 const Base = @import("engine:Renderer/Base.zig");
 const RendererCommand = @import("engine:Renderer/Command.zig");
+const Bodies = @import("engine:Renderer/Bodies.zig");
 const draw = @import("engine:draw.zig");
 
 pub const gbuf_format = c.VK_FORMAT_R32_UINT;
@@ -44,6 +45,14 @@ const atlas_bindings = std.EnumArray(draw.Atlas, u32).init(.{
     .menu = layout.binding_menu,
 });
 
+// px under an atlas's baked art: the live bodies' spots in the sheet and its material
+const rows_under = std.EnumArray(draw.Atlas, u32).init(.{
+    .sheet = Bodies.live_px,
+    .material = Bodies.live_px,
+    .map = 0,
+    .menu = 0,
+});
+
 fn binding(
     slot: u32,
     kind: c.VkDescriptorType,
@@ -72,6 +81,7 @@ fn count_of(kind: c.VkDescriptorType) u32 {
 
 atlases: std.EnumArray(draw.Atlas, mem.Image),
 map_size: [2]u32,
+bodies: Bodies,
 gbuf: mem.Image,
 lit: mem.Image,
 shadow_map: mem.Image,
@@ -86,16 +96,22 @@ device: c.VkDevice,
 phys: c.VkPhysicalDevice,
 
 pub fn init(
+    alloc: std.mem.Allocator,
     base: *const Base,
     queue: c.VkQueue,
     command: RendererCommand,
-    sources: *const draw.Atlases,
+    config: *const draw.Config,
 ) vk_result.Error!@This() {
     const device = base.device;
     const phys = base.phys_device;
     try require_targets(phys);
+    const sources = &config.atlases;
     const atlases = try make_atlases(device, phys, queue, command, sources);
     errdefer for (atlases.values) |img| img.deinit(device);
+    const frames = RendererCommand.max_flightframes;
+    const sheet = sources.get(.sheet);
+    const bodies = try Bodies.init(alloc, device, phys, config.bodies, sheet, frames);
+    errdefer bodies.deinit(alloc, device);
 
     const target_usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_SAMPLED_BIT;
     const art_w = layout.max_art[0];
@@ -110,7 +126,6 @@ pub fn init(
         try mem.Image.init(device, phys, shadow_format, shadow_w, shadow_h, target_usage);
     errdefer shadow_map.deinit(device);
 
-    const frames = RendererCommand.max_flightframes;
     const sprites = try mem.FrameUbo.init(device, phys, @sizeOf(layout.Sprites), frames);
     errdefer sprites.deinit(device);
     const lights = try mem.FrameUbo.init(device, phys, @sizeOf(layout.Lights), frames);
@@ -172,6 +187,7 @@ pub fn init(
     const self: @This() = .{
         .atlases = atlases,
         .map_size = .{ map.w, map.h },
+        .bodies = bodies,
         .gbuf = gbuf,
         .lit = lit,
         .shadow_map = shadow_map,
@@ -188,7 +204,7 @@ pub fn init(
     return self;
 }
 
-pub fn deinit(self: @This()) void {
+pub fn deinit(self: @This(), alloc: std.mem.Allocator) void {
     c.vkDestroyDescriptorPool(self.device, self.pool, null);
     c.vkDestroyPipelineLayout(self.device, self.pipeline_layout, null);
     c.vkDestroyDescriptorSetLayout(self.device, self.set_layout, null);
@@ -197,19 +213,22 @@ pub fn deinit(self: @This()) void {
     self.shadow_map.deinit(self.device);
     self.lit.deinit(self.device);
     self.gbuf.deinit(self.device);
+    self.bodies.deinit(alloc, self.device);
     for (self.atlases.values) |img| img.deinit(self.device);
 }
 
 // call with the device idle: a hot reload's new art in place of the old, the rest kept
-pub fn reload_atlases(
+pub fn reload_art(
     self: *@This(),
     queue: c.VkQueue,
     command: RendererCommand,
-    sources: *const draw.Atlases,
+    config: *const draw.Config,
 ) vk_result.Error!void {
+    const sources = &config.atlases;
     const atlases = try make_atlases(self.device, self.phys, queue, command, sources);
     for (self.atlases.values) |img| img.deinit(self.device);
     self.atlases = atlases;
+    self.bodies.reload(config.bodies, sources.get(.sheet));
     const map = sources.get(.map);
     self.map_size = .{ map.w, map.h };
     self.write_set();
@@ -225,8 +244,13 @@ fn make_atlases(
     var atlases: std.EnumArray(draw.Atlas, mem.Image) = undefined;
     var made: usize = 0;
     errdefer for (atlases.values[0..made]) |img| img.deinit(device);
-    for (&atlases.values, sources.values, atlas_formats.values) |*img, src, format| {
-        img.* = try static_image(device, phys, format, src);
+    for (
+        &atlases.values,
+        sources.values,
+        atlas_formats.values,
+        rows_under.values,
+    ) |*img, src, format, under| {
+        img.* = try static_image(device, phys, format, src.w, src.h + under);
         made += 1;
     }
     try upload(device, phys, queue, command, &atlases.values, &sources.values);
@@ -237,10 +261,11 @@ fn static_image(
     device: c.VkDevice,
     phys: c.VkPhysicalDevice,
     format: c.VkFormat,
-    src: draw.Image,
+    w: u32,
+    h: u32,
 ) vk_result.Error!mem.Image {
     const usage = c.VK_IMAGE_USAGE_SAMPLED_BIT | c.VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-    return mem.Image.init(device, phys, format, src.w, src.h, usage);
+    return mem.Image.init(device, phys, format, w, h, usage);
 }
 
 fn write_set(self: @This()) void {
@@ -358,18 +383,7 @@ fn upload(
         };
         const dst_layout = c.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
         c.vkCmdCopyBufferToImage(cmd, staging.buf, img.img, dst_layout, 1, &region);
-        RendererCommand.transition_image_layout(
-            cmd,
-            img.img,
-            .{
-                .old_layout = c.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                .new_layout = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-                .src_access = c.VK_ACCESS_2_TRANSFER_WRITE_BIT,
-                .dst_access = c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
-                .src_stage = c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
-                .dst_stage = c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-            },
-        );
+        RendererCommand.transition_image_layout(cmd, img.img, RendererCommand.copy_to_sampled);
         offset += source.texels.len * 4;
     }
     try command.end_one_shot(cmd, queue);
