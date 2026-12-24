@@ -1,0 +1,25 @@
+place down 22,61
+place right 44,59
+place up 41,60
+pool 0 ticks 2 open 0.578
+pool 1 ticks 2 open 0.756
+pool 2 ticks 2 open 0.875
+pool 3 ticks 2 open 0.947
+pool 4 ticks 2 open 0.984
+pool 5 ticks 2 open 0.998
+pool 6 ticks 2 open 1.000
+pool 7 ticks 2 open 1.000
+pool 8 ticks 2 open 1.000
+pool 9 ticks 2 open 1.000
+pool 10 ticks 2 open 1.000
+pool 11 ticks 2 open 1.000
+pool 12 ticks 2 open 1.000
+pool 13 ticks 2 open 1.000
+pool 14 ticks 2 open 1.000
+pool 15 ticks 2 open 0.998
+pool 16 ticks 2 open 0.984
+pool 17 ticks 2 open 0.947
+pool 18 ticks 2 open 0.875
+pool 19 ticks 2 open 0.756
+pool 20 ticks 2 open 0.578
+pool 21 ticks 2 open 0.330

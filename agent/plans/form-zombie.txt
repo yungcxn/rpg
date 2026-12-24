@@ -63,6 +63,27 @@ who gets up, three ideas (level 1, 2, 3 is one, two, three of them)
   felled gets up in the same moment, the heads turn one way, they walk over him in a line and out of
   the view, through what stands there, while the human crawls out from under.
 
+what they left in him (the user 2026-12-24, moved here from the werewolf: "must be used for the
+zombie i love it"; "arrange together a base idea move i want it there!"). The wolf session's
+proposal is a; drawn on him 2026-12-24 (workfiles/art/zombie/left.py), page step 1.5, my pick a
+- a) Given Back. A base move, no weapon: he walks through a blow, and what struck him stays in his
+  back, one thing a blow, up to 2, 3, 4 by level; his back is the count. Light then tears the next
+  one out and strikes with it (spear stabs, axe hews, sword sweeps), it stays in the foe. Heavy:
+  no leap, he leans back and hauls: all that sticks in foes tears loose and drags home to him
+  through the grass, through who stands between. Heavy held: one in each fist, he walks and cuts.
+  "I let them stab me, then I gave it all back." Bare hands when his back is empty, so being hit
+  is what arms him.
+- fits "what a blow costs him": it is Not Yet's quills made useful; with Flesh the steel is what he
+  gets for the flesh. The picked sword is the first piece and never leaves by itself (weapon 1).
+- b) Its Owner. A black thread in the grass ties the steel in him to who put it there. Light: he
+  turns it in his back, all who are tied feel it, near or far. Heavy: he draws one out, its owner is
+  dragged onto its own point. Heavy held: all of it over his knee, and they break with it.
+- c) Thrown Back. The only far thing he has. Light throws the next, a miss stands in the grass and
+  he has it again by walking into it. Heavy: all at once, a fan. Heavy held: the longest, through a
+  row, it stays in the big one.
+- all three: left alone it falls out of him. Proposed: bare hands use it, with a weapon in hand it
+  only gathers. Open for the game: which foe leaves which piece (drawn: each carries its own)
+
 1 sword (sword.py): the Sword in His Back; when it is in his hand the back is empty
 look: 1 a notched arming sword, rust, black where it sat in him. 2 longer than he is, teeth broken
 out of the edge, a wine groove that drips. 3 a slab too big for a man, broken off at the point, cold

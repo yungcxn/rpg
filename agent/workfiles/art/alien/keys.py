@@ -15,14 +15,15 @@ def write(im, x, y, text, rgb):
         [im.putpixel((x + i, y + j), rgb) for j, r in enumerate(GLYPH[c]) for i, v in enumerate(r) if v == '#']; x += len(GLYPH[c][0]) + 1
     return x
 def _log(*e): LOG.append((NOW[0](), *e))
-def tap(key): _log('tap', key)                      # 'light' or 'heavy': pressed and let go, lit for 6 frames
+def tap(key): _log('tap', key)                      # 'light', 'heavy' or 'dodge': pressed and let go, lit for 6 frames; dodge has its key only in a clip that taps it
 def press(key, stages=0): _log('press', key, stages)       # held from here; stages: how many this level has, shown as empty pips
 def stage(n): _log('stage', n)                      # the held button has reached stage n
 def let(key): _log('let', key)
 def stick(x=0, y=0): _log('stick', x, y)            # -1, 0, 1 each, y down; stays until the next call
 def say(text=''): assert width(text) <= 172, f'{text}: {width(text)} px of 172'; _log('say', text)      # stays until the next one
 def under(frames, pal):
-    if not LOG: return frames
+    leaps = any(e[1:] == ('tap', 'dodge') for e in LOG)
+    if all(e[1:] == ('tap', 'dodge') for e in LOG): return frames
     ink_, dark, mid, lit, red, white = (pal[c] for c in 'knbsrW'); out = []; log = sorted(LOG, key=lambda e: e[0]); i = 0
     down = {}; tapped = {}; count = {}; off = 0; got = 0; at = (0, 0); line = ''
     for f, im in enumerate(frames):
@@ -42,6 +43,7 @@ def under(frames, pal):
             for q in range(count.get(key, 0)): o.paste(mid, (x, y + 1, x + 5, y + 8)); o.paste(tone if q < got else ink_, (x + 1, y + 2, x + 4, y + 7)); x += 6
             if key in down: write(o, x + 1, y + 2, 'held', tone); 
             x += 21
+        if leaps: on = tapped.get('dodge', -1) > f; o.paste(white if on else dark, (134, y, 159, y + 9)); on or o.paste(ink_, (135, y + 1, 158, y + 8)); write(o, 137, y + 2, 'dodge', ink_ if on else mid)
         for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1)): o.paste(white if (a and a == at[0]) or (b and b == at[1]) else dark, (166 + a * 3, y + 3 + b * 3, 169 + a * 3, y + 6 + b * 3))
         write(o, 3, y + 13, line, white); out.append(o)
     return out

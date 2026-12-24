@@ -309,6 +309,14 @@ fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
         run.addPrefixedFileArg("--pirate=", b.path(b.fmt("assets/pirate/{s}.png", .{set})));
         run.addPrefixedFileArg("--marks=", b.path(b.fmt("assets/pirate/{s}.txt", .{set})));
     }
+    for ([_][2][]const u8{
+        .{ "--swap_hats=", "hat_1" }, .{ "--swap_hats=", "hat_2" },
+        .{ "--swap_hats=", "hat_3" }, .{ "--swap_pool=", "pool" },
+    }) |loose| {
+        const drawn, const picture = loose;
+        run.addPrefixedFileArg(drawn, b.path(b.fmt("assets/pirate/swap/{s}.png", .{picture})));
+        run.addPrefixedFileArg("--marks=", b.path(b.fmt("assets/pirate/swap/{s}.txt", .{picture})));
+    }
     return .{
         .store = run.addPrefixedOutputFileArg("--out_bodies=", "bodies.bin"),
         .pirate_pack = run.addPrefixedOutputFileArg("--out_pirate=", "pirate_pack.bin"),

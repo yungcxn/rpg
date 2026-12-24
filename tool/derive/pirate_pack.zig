@@ -20,6 +20,10 @@ pub fn named(path: []const u8) ?struct { pack.Hat, usize } {
     return if (level >= 1 and level <= pack.levels) .{ hat, level } else null;
 }
 
+/// what the swap shows beside him (assets/pirate/swap): the loose hats a level, the water
+pub const Loose = struct { img: png.Rgba, marks: []const u8 };
+pub const Swap = struct { hats: [pack.levels]Loose, pool: Loose };
+
 const Frames = struct {
     body: std.ArrayList(u16) = .empty,
     foot: std.ArrayList([2]i8) = .empty,
@@ -34,7 +38,12 @@ const Frames = struct {
 };
 
 /// every source's bodies into `bodies`; the table's blob
-pub fn lay(arena: std.mem.Allocator, bodies: *BodyPacker, sources: []const Source) ![]const u8 {
+pub fn lay(
+    arena: std.mem.Allocator,
+    bodies: *BodyPacker,
+    sources: []const Source,
+    swap: Swap,
+) ![]const u8 {
     if (sources.len != pack.hats * pack.levels) return error.PirateSetMissing;
     var table: pack.Table = undefined;
     table.first = std.mem.zeroes(@TypeOf(table.first));
@@ -44,6 +53,8 @@ pub fn lay(arena: std.mem.Allocator, bodies: *BodyPacker, sources: []const Sourc
     inline for (@typeInfo(Frames).@"struct".field_names) |name| {
         @field(table, name) = @field(frames, name).items;
     }
+    for (swap.hats, 0..) |hats, level| try read_hats(bodies, &table, hats, level);
+    try read_pool(bodies, &table, swap.pool);
     return blob.with_stamp(arena, table);
 }
 
@@ -96,6 +107,86 @@ fn read(
         try frames.flags.append(arena, line.flags());
     }
     if (seen * pack.facings * cell_px != source.img.h) return error.PiratePngSize;
+}
+
+// `<hat> <facing> <frame> <old|new> at <x,y>`, or at - under water: where the middle of the
+// cell's picture lies in his cell; a row a hat and facing
+fn read_hats(bodies: *BodyPacker, table: *pack.Table, source: Loose, level: usize) !void {
+    var lines = std.mem.tokenizeScalar(u8, source.marks, '\n');
+    var count: usize = 0;
+    while (lines.next()) |text| : (count += 1) {
+        var words = std.mem.tokenizeScalar(u8, text, ' ');
+        const hat = std.meta.stringToEnum(pack.Hat, words.next() orelse "") orelse
+            return error.PirateMark;
+        const facing = std.meta.stringToEnum(pack.Facing, words.next() orelse "") orelse
+            return error.PirateFacing;
+        const frame = try std.fmt.parseInt(usize, words.next() orelse "", 10);
+        const row = @as(usize, @backingInt(hat)) * pack.facings + @backingInt(facing);
+        if (count % pack.loose_frames != frame) return error.PirateFrameOrder;
+        try Line.expect(&words, if (frame < pack.swap_turn) "old" else "new");
+        try Line.expect(&words, "at");
+        const at = words.next() orelse return error.PirateMark;
+        const places = &table.hat[@backingInt(hat)][level][@backingInt(facing)];
+        const feet = &table.hat_foot[@backingInt(hat)][level][@backingInt(facing)];
+        places[frame] = pack.no_body;
+        feet[frame] = .{ 0, 0 };
+        if (std.mem.eql(u8, at, "-")) continue;
+        places[frame], feet[frame] = try beside(
+            bodies,
+            source.img,
+            .{ frame, row },
+            try Line.hand_at(at),
+        );
+    }
+    if (count != pack.hats * pack.facings * pack.loose_frames) return error.PirateFrameOrder;
+}
+
+// `place <facing> <x,y>`: where the water's middle lies in his cell; its frames are the first row,
+// his fist the second's first cell, over the hat's brim at the hand of every frame
+fn read_pool(bodies: *BodyPacker, table: *pack.Table, source: Loose) !void {
+    var lines = std.mem.tokenizeScalar(u8, source.marks, '\n');
+    for (0..pack.facings) |_| {
+        var words = std.mem.tokenizeScalar(u8, lines.next() orelse "", ' ');
+        try Line.expect(&words, "place");
+        const facing = std.meta.stringToEnum(pack.Facing, words.next() orelse "") orelse
+            return error.PirateFacing;
+        const at = try Line.hand_at(words.next() orelse "");
+        const row = @backingInt(facing);
+        table.pool_at[row] = at;
+        for (0..pack.pool_frames) |frame| {
+            table.pool[row][frame], table.pool_foot[row][frame] =
+                try beside(bodies, source.img, .{ frame, 0 }, at);
+        }
+
+        const swap = table.strip(.tricorn, 1, .swap, facing);
+        if (swap.count <= pack.loose_frames) return error.PirateSwapMissing;
+        for (0..pack.loose_frames) |frame| {
+            var hand = table.hand[swap.first + frame];
+            if (std.mem.eql(i8, &hand, &pack.gone)) return error.PirateFistMissing;
+            hand[0] += @intFromBool(facing == .up);
+            table.fist[row][frame], table.fist_foot[row][frame] =
+                try beside(bodies, source.img, .{ 0, 1 }, hand);
+        }
+    }
+}
+
+// the picture in cell `cell` (column, row) with its middle `at` px from his feet, as standing there
+fn beside(
+    bodies: *BodyPacker,
+    img: png.Rgba,
+    cell: [2]usize,
+    at: [2]i8,
+) !struct { u16, [2]i8 } {
+    const x = cell[0] * cell_px;
+    const y = cell[1] * cell_px;
+    if (x + cell_px > img.w or y + cell_px > img.h) return error.PiratePngSize;
+    const middle = cell_px / 2;
+    const placed = try bodies.add(
+        img,
+        .{ .x = x, .y = y, .w = cell_px, .h = cell_px },
+        .{ middle - @as(i32, at[0]), middle - @as(i32, at[1]) },
+    ) orelse return error.PirateFrameEmpty;
+    return .{ placed.body, .{ placed.feet_x, placed.feet_up } };
 }
 
 /// `<move> <facing> <frame> ticks <n> hand <x,y> <angle> [behind] [long <n>] off (as hand)

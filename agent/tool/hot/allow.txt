@@ -44,7 +44,6 @@ div src/game/view/mob/pigeonhole.zig view.mob.pigeonhole.filing 1
 div src/game/view/mob/tripod.zig view.mob.tripod.drawn 1
 div src/game/view/mob/tripod.zig view.mob.tripod.lit 2
 div src/game/view/mob.zig view.mob.poise_bar 1
-div src/game/view/player.zig view.player.add 1
 div src/game/world/ambience/caller.zig world.ambience.caller.callers 2
 exp2f src/engine/audio/Mixer.zig Mixer.pitch_of 1
 exp2f src/engine/ease.zig ease.out 1

@@ -61,9 +61,9 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   frame; packed first into the same free tiles (src/game/art/form/vampire/pack.zig).
   mobs/: the picked mobs, a png each, trimmed and packed into the sheet's free tiles at build
   (src/game/art/mob/pack.zig, tool/derive/mob_pack.zig).
-  pirate/: a png a hat and level with its marks, written by workfiles/art/pirate/game.py;
-  tool/bodies.zig packs them as colour runs, the renderer shows them by number (engine
-  sheet/body_runs.zig, sheet/Live.zig).
+  pirate/: a png a hat and level with its marks, written by workfiles/art/pirate/game.py, swap/ the
+  loose hats, water and fist of his bow (game/swap_moves.py); tool/bodies.zig packs them as colour
+  runs, the renderer shows them by number (engine sheet/body_runs.zig, sheet/Live.zig).
   blades/: the blade, claw and smear specs; tool/derive.zig renders and packs them under
   the sheet at build (kb/blade-atlas.txt).
   land.png, land_elevation.png: the drawn land, written by agent/workfiles/art/world/pack.py; the

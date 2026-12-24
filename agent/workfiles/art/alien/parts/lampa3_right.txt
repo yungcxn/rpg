@@ -1,0 +1,146 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+beat peek1 0,0 0,0 1,0 1,0 1,0 0,0 0,0 0,0
+beat peek2 0,0 0,0 0,0 0,0 0,0 1,0 1,0 1,0
+beat peek3 1,0 1,0 1,0 0,0 0,0 0,0 0,0 0,0
+beat bob1 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat bob2 0,1 0,1 0,1 0,0 0,0 0,0 0,0 0,1
+beat bob3 0,0 0,1 0,1 0,1 0,1 0,0 0,0 0,0
+light G yWybbbbb
+light H bbyWybbb
+light I bbbbyWyb
+light J bbbbbbyW
+light A kkkkWWWk
+light B WWWWkkkW
+light C WWkkkkkW
+light D kkWWWWWk
+light E kkkWWkkk
+light F WWWkkWWW
+light 7 bnnnnnnn
+light 8 nbbnnnnn
+light 9 bbbnbbbb
+light 0 bbbbyybb
+part legs at 27 39 z 1
+.sbnnnn..
+.sbnknnn.
+ssbk.nnn.
+sbn..nnn.
+sbn..nnn.
+sbn..nn..
+sbnn.nnn.
+bbbnnnnnn
+part body at 27 30 move breath z 2 cover 1
+.sssoon..
+ssssoonn.
+ssssonnnn
+ssssbnnnn
+sssbnnnnn
+.ssbnnnn.
+.ssbnnn..
+.ssbnnnn.
+.sbbnnnn.
+part arm at 28 30 on body z 4
+..sss...
+.sssok..
+ksssonk.
+ksssbnk.
+kssbnk..
+kssbnk..
+.ksbnk..
+.ksbnk..
+.kssbnk.
+..ksbnk.
+..kbbnk.
+..kbbbnk
+...kybyk
+....y.y.
+part feelers at 31 28 on head move lag z 5
+..bbbbn.
+.bbkbbbn
+bbkbbkbk
+bbkbbkbk
+bbkbbkbk
+bbkbbkbb
+kbbkbbkb
+.kbbkbkb
+..kbkkbk
+..kbk.ks
+..ksk...
+part gap at 34 36 on body z -1
+k
+k
+k
+part head at 16 12 on body z 6
+.....s.................
+.....sss...............
+......sssnn............
+......ssnnnnn..........
+......ssnnnnnn.........
+s.....ssnnnnnnns.......
+ss....ssnnkknnnsss.....
+.sss..ssnnkknnnssnnnn..
+.ssnnnsssnnnnnsssnnnnn.
+.ssnnnnsssnnnssssnkknn.
+.ssnkknossssssssnnkkno.
+..ssnnnnosssssssonnnoo.
+...ssnnnossssssssooooo.
+.....ssssssssssssnooou.
+.........ssssssssnkkk..
+.........ssssssonkWkn..
+..........sssssonnnnn..
+...........sssonnnnn...
+part lamp1 at 25 15 on head move peek1 z 9
+..kkk..
+.kyWyk.
+kyWAByk
+kyWAByk
+kyWABbk
+.kybbk.
+..kkk..
+part lamp2 at 32 19 on head move peek2 z 9
+..kk..
+.kyWk.
+kyCDyk
+kyCDbk
+.kbbk.
+..kk..
+part lamp3 at 18 19 on head move peek3 z 9
+..kk..
+.kyWk.
+kyEFyk
+kyEFbk
+.kbbk.
+..kk..
+part fin at 14 26 on arm z 1
+..................
+..................
+..................
+..................
+..................
+..................
+..................
+..................
+..................
+.........sn.......
+.........bnn......
+.........bbbnn....
+........bbbbbbnn..
+.......snnnnnnnnn.
+.........bbbbnnn..
+..........bnnn....
+..........s.......
+..................
+..................
+..................
+..................
+part glow at 28 33 on body z 5
+G....
+.....
+.....
+H....
+.....
+.....
+.I...
+.....
+.....
+.J...

@@ -1,0 +1,94 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+beat peek1 0,0 0,0 1,0 1,0 1,0 0,0 0,0 0,0
+beat peek2 0,0 0,0 0,0 0,0 0,0 1,0 1,0 1,0
+beat peek3 1,0 1,0 1,0 0,0 0,0 0,0 0,0 0,0
+beat bob1 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat bob2 0,1 0,1 0,1 0,0 0,0 0,0 0,0 0,1
+beat bob3 0,0 0,1 0,1 0,1 0,1 0,0 0,0 0,0
+light G yWybbbbb
+light H bbyWybbb
+light I bbbbyWyb
+light J bbbbbbyW
+light A kkkkWWWk
+light B WWWWkkkW
+light C WWkkkkkW
+light D kkWWWWWk
+light E kkkWWkkk
+light F WWWkkWWW
+light 7 bnnnnnnn
+light 8 nbbnnnnn
+light 9 bbbnbbbb
+light 0 bbbbyybb
+part legs at 27 39 z 1
+.sbnnnn..
+.sbnknnn.
+ssbk.nnn.
+sbn..nnn.
+sbn..nnn.
+sbn..nn..
+sbnn.nnn.
+bbbnnnnnn
+part body at 27 30 move breath z 2 cover 1
+.sssoon..
+ssssoonn.
+ssssonnnn
+ssssbnnnn
+sssbnnnnn
+.ssbnnnn.
+.ssbnnn..
+.ssbnnnn.
+.sbbnnnn.
+part arm at 28 30 on body z 4
+..sss...
+.sssok..
+ksssonk.
+ksssbnk.
+kssbnk..
+kssbnk..
+.ksbnk..
+.ksbnk..
+.kssbnk.
+..ksbnk.
+..kbbnk.
+..kbbbnk
+...kybyk
+....y.y.
+part feelers at 31 28 on head move lag z 5
+..bbbbn.
+.bbkbbbn
+bbkbbkbk
+bbkbbkbk
+bbkbbkbs
+sbkbbkss
+sskkbsk.
+...kss..
+part gap at 34 36 on body z -1
+k
+k
+k
+part head at 22 14 on body z 6
+.s.............
+.sss...........
+.ssssnn........
+..sssnnnn......
+..ssnnnnnn.....
+..ssnnkknn.....
+..ssnnkknno....
+..ssnnnnnno....
+...ssnnnnoo....
+...sssnnsooo...
+...ssssssoooo..
+...ssssssssoou.
+...ssssssssnkkk
+...ssssssonkWkn
+....sssssonnnnn
+.....sssonnnnn.
+part lamp1 at 26 16 on head move peek1 z 9
+..kkk..
+.kyWyk.
+kyWAByk
+kyWAByk
+kyWABbk
+.kybbk.
+..kkk..

@@ -1,0 +1,133 @@
+light 1 Wiiiiiii
+light A Wipkkkkk
+light 2 iWiiiiii
+light B kWipkkkk
+light 3 iiWiiiii
+light C kkWipkkk
+light 4 iiiWiiii
+light D kkkWipkk
+light 5 iiiiWiii
+light E kkkkWipk
+light 6 iiiiiWii
+light F kkkkkWip
+light 7 iiiiiiWi
+light G pkkkkkWi
+light 8 iiiiiiiW
+light H ipkkkkkW
+light ! ipWWWWWW
+light @ WipWWWWW
+light $ WWipWWWW
+light % WWWipWWW
+light & WWWWipWW
+light * WWWWWipW
+light + WWWWWWip
+light = pWWWWWWi
+beat breath 0,0 0,0 0,0 0,1 0,1 0,1 0,1 0,0
+beat nod 0,0 0,0 0,0 0,0 0,1 0,1 0,0 0,0
+part legfar at 32 35 z 0
+nnnnnk.
+kkkkkk.
+.nkkkk.
+.kkkkk.
+..nkkk.
+..nkk..
+..nkk..
+..nkk..
+.nnkk..
+.nkkk..
+.nkkkk.
+.kkkkkk
+.kkkkkk
+part armfar at 39 32 z 1
+.kk......
+kkkk.....
+.kkkk....
+..kkkkk..
+....kkkk.
+.....kkk.
+.......kk
+part legnear at 25 34 z 2
+.kkkkkk.
+knnnnnnk
+knkkkkkk
+knkkkkk.
+.kkkkkk.
+.knkkk..
+.knkkk..
+..kkkk..
+..knkk..
+.knnkk..
+.knkkk..
+.knkkkk.
+..kkkkkk
+..kkkkkk
+part body at 25 20 move breath z 3
+....bbbbbb...
+..bbbnnnnnbb.
+.bbnnnk5544nb
+bbnnkk6kkkk3w
+bnnkk6kkkkkk3
+bnkk7kkkkkkww
+bnk7kkkkkkww.
+bnk8kkkkkww..
+.bn8kkkkww...
+.bn1kkkkw....
+..b1kkkkw....
+..b2kkkkw....
+..b2kkkkw....
+..b3kkkkw....
+..bwwwwww....
+part head at 35 23 on body move nod z 6
+...kkkk....
+..kbbbbk...
+.kbbnnnbk..
+kbbnnkknbk.
+kbnnkk!knbk
+kbnk*kkk@wk
+kbnkkkkkkwk
+kbnkkkkkkwk
+.kbnk&kk$wk
+..kbnkkkwwk
+...kbnk%wk.
+....kbwwk..
+.....kkk...
+part arm at 30 24 on body z 5
+..kk...........
+.knnk..........
+knnkk..........
+knkDk..........
+knkDk..........
+knEkk..........
+knEk...........
+knFk...........
+knFkk..........
+knkGkk.........
+.kkkGnk........
+..kkkHkkk......
+....kkHknkkkk..
+.....kkAABnnnk.
+.......kkkBCkkk
+..........kkk.k
+............k..
+part mane at 17 20 on body z 4
+...........kkk.
+.......kkkknnnk
+......knnnniiWk
+.....kniiikkkkk
+....knikkknnk..
+...knikkknnik..
+..knikknniikk..
+..knikniikk....
+.kniknikk......
+.knknik........
+.kikik.........
+knknik.........
+kWkkik.........
+.k.kik.........
+...kik.........
+...kik.........
+...knWk........
+...knWk........
+....kWk........
+....kWk........
+.....k.........

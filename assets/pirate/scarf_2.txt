@@ -70,33 +70,33 @@ run right 4 ticks 3 hand 35,47 - off 42,47 -88 behind
 run right 5 ticks 3 hand 34,47 - off 42,47 -88 behind
 run right 6 ticks 3 hand 30,49 - off 42,47 -88 behind
 run right 7 ticks 3 hand 25,50 - off 42,47 -88 behind
-dash down 0 ticks 3 hand 23,45 -104 off 43,53 -
-dash down 1 ticks 3 hand 21,45 -98 off - -
-dash down 2 ticks 3 hand 21,45 -96 off - -
-dash down 3 ticks 3 hand 21,45 -96 off - -
-dash down 4 ticks 3 hand 22,48 -100 off - -
-dash up 0 ticks 3 hand 44,51 40 off 20,53 -
-dash up 1 ticks 3 hand 44,50 72 off - -
-dash up 2 ticks 3 hand 44,50 80 off - -
-dash up 3 ticks 3 hand 44,50 80 off - -
-dash up 4 ticks 3 hand 44,51 40 off - -
+dash down 0 ticks 3 hand 20,53 - off 45,47 -74
+dash down 1 ticks 3 hand - - off 46,44 -62
+dash down 2 ticks 3 hand - - off 46,44 -57
+dash down 3 ticks 3 hand - - off 46,44 -59
+dash down 4 ticks 3 hand - - off 46,46 -70
+dash up 0 ticks 3 hand 43,53 - off 18,48 -114 behind
+dash up 1 ticks 3 hand - - off 18,41 -150 behind
+dash up 2 ticks 3 hand - - off 18,40 170 behind
+dash up 3 ticks 3 hand - - off 18,40 166 behind
+dash up 4 ticks 3 hand - - off 18,44 -158 behind
 dash right 0 ticks 3 hand 29,42 -125 off 38,47 -
 dash right 1 ticks 3 hand 27,46 -155 off 41,49 -
 dash right 2 ticks 3 hand 27,46 -170 off 41,49 -
 dash right 3 ticks 3 hand 27,46 -170 off 41,49 -
 dash right 4 ticks 3 hand 36,45 -135 off 40,48 -
-land down 0 ticks 4 hand 38,50 -90 off 40,45 -
-land down 1 ticks 4 hand 41,52 -90 off 43,47 -
-land down 2 ticks 4 hand 41,52 -90 off 43,47 -
-land down 3 ticks 4 hand 41,51 -90 off 43,46 -
+land down 0 ticks 4 hand 17,55 - off 44,46 -82
+land down 1 ticks 4 hand 20,54 - off 46,46 -87
+land down 2 ticks 4 hand 21,55 - off 46,46 -88
+land down 3 ticks 4 hand 21,53 - off 46,46 -88
 land down 4 ticks 4 hand 20,53 - off 45,47 -88
 land down 5 ticks 4 hand 21,53 - off 45,48 -88
-land up 0 ticks 4 hand 27,50 -90 behind off 22,45 - behind
-land up 1 ticks 4 hand 25,52 -90 behind off 20,47 - behind
-land up 2 ticks 4 hand 25,52 -90 behind off 20,47 - behind
-land up 3 ticks 4 hand 25,51 -90 behind off 20,46 - behind
-land up 4 ticks 4 hand 43,53 - behind off 18,47 -92 behind
-land up 5 ticks 4 hand 42,53 - behind off 18,48 -92 behind
+land up 0 ticks 4 hand 47,53 - off 19,46 -114 behind
+land up 1 ticks 4 hand 44,54 - off 17,46 -96 behind
+land up 2 ticks 4 hand 43,55 - off 17,46 -92 behind
+land up 3 ticks 4 hand 42,53 - off 17,46 -92 behind
+land up 4 ticks 4 hand 43,53 - off 18,47 -92 behind
+land up 5 ticks 4 hand 42,53 - off 18,48 -92 behind
 land right 0 ticks 4 hand 36,45 -100 off 40,47 - behind
 land right 1 ticks 4 hand 41,47 -84 off 42,43 - behind
 land right 2 ticks 4 hand 41,47 -86 off 42,44 - behind
@@ -122,10 +122,10 @@ tired down 0 ticks 10 hand 25,55 - off 44,48 -86
 tired down 1 ticks 10 hand 25,55 - off 44,48 -87
 tired down 2 ticks 10 hand 25,55 - off 44,48 -86
 tired down 3 ticks 10 hand 25,55 - off 44,48 -85
-tired up 0 ticks 10 hand 39,55 - off 19,50 -94 behind
-tired up 1 ticks 10 hand 39,55 - off 19,50 -95 behind
-tired up 2 ticks 10 hand 39,55 - off 19,50 -94 behind
-tired up 3 ticks 10 hand 39,54 - off 19,49 -93 behind
+tired up 0 ticks 10 hand 39,55 - off 18,49 -94 behind
+tired up 1 ticks 10 hand 39,55 - off 18,49 -95 behind
+tired up 2 ticks 10 hand 39,55 - off 18,49 -94 behind
+tired up 3 ticks 10 hand 39,54 - off 18,48 -93 behind
 tired right 0 ticks 10 hand 41,47 -84 off 42,43 -
 tired right 1 ticks 10 hand 41,47 -85 off 42,43 -
 tired right 2 ticks 10 hand 41,47 -84 off 42,43 -
@@ -149,24 +149,24 @@ stab down 15 ticks 2 hand 36,52 - off 38,51 78 long 30
 stab down 16 ticks 2 hand 32,50 - off 41,49 -73 long 40
 stab down 17 ticks 2 hand 25,51 - off 44,48 -86 long 85
 stab down 18 ticks 2 hand 21,52 - off 45,48 -88
-stab up 0 ticks 2 hand 31,53 - off 20,47 -96 behind
-stab up 1 ticks 2 hand 23,51 - off 22,46 -102 behind
-stab up 2 ticks 2 hand 28,52 -102 behind long 90 off 27,46 -
-stab up 3 ticks 2 hand 37,52 -104 behind long 75 off 35,46 -
-stab up 4 ticks 2 hand 42,53 -106 behind long 65 off 40,47 -
-stab up 5 ticks 2 hand 43,55 -106 behind long 60 off 41,48 -
-stab up 6 ticks 2 hand 40,50 -103 behind long 60 off 32,47 - hit ball called
-stab up 7 ticks 2 hand 38,45 -99 behind long 60 off 24,48 -
-stab up 8 ticks 2 hand 35,40 -95 behind long 55 off 17,52 - hit stab
-stab up 9 ticks 2 hand 34,39 -94 behind long 55 off 16,51 -
-stab up 10 ticks 2 hand 34,39 -94 behind long 55 off 16,51 -
-stab up 11 ticks 2 hand 33,40 -96 behind long 60 off 19,49 -
-stab up 12 ticks 2 hand 30,42 -100 behind long 70 off 23,48 -
-stab up 13 ticks 2 hand 26,44 -104 behind long 75 off 26,48 -
-stab up 14 ticks 2 hand 25,45 -105 behind long 80 off 26,49 -
-stab up 15 ticks 2 hand 27,45 - off 25,49 -101 behind
-stab up 16 ticks 2 hand 31,48 - off 22,48 -96 behind
-stab up 17 ticks 2 hand 38,51 - off 19,48 -93 behind
+stab up 0 ticks 2 hand 43,47 - off 18,44 -69 behind
+stab up 1 ticks 2 hand 44,42 - off 18,40 -47 behind
+stab up 2 ticks 2 hand 45,45 -74 behind off 18,43 -
+stab up 3 ticks 2 hand 46,51 -75 behind off 19,47 -
+stab up 4 ticks 2 hand 47,54 -71 behind long 75 off 19,49 -
+stab up 5 ticks 2 hand 47,57 -70 behind long 70 off 19,48 -
+stab up 6 ticks 2 hand 46,50 -77 behind long 75 off 18,50 - hit ball called
+stab up 7 ticks 2 hand 45,43 -82 behind long 85 off 17,52 -
+stab up 8 ticks 2 hand 44,36 -87 behind long 90 off 16,54 - hit stab
+stab up 9 ticks 2 hand 44,34 -88 behind long 90 off 15,54 -
+stab up 10 ticks 2 hand 44,34 -88 behind long 90 off 15,54 -
+stab up 11 ticks 2 hand 44,35 -97 behind off 16,51 -
+stab up 12 ticks 2 hand 44,37 -112 behind off 17,45 -
+stab up 13 ticks 2 hand 44,38 -121 behind off 18,42 -
+stab up 14 ticks 2 hand 44,43 - off 18,42 -104 behind
+stab up 15 ticks 2 hand 43,47 - off 17,42 -105 behind
+stab up 16 ticks 2 hand 42,49 - off 17,43 -102 behind
+stab up 17 ticks 2 hand 42,53 - off 18,46 -96 behind
 stab up 18 ticks 2 hand 42,52 - off 18,48 -92 behind
 stab right 0 ticks 2 hand 26,53 - off 40,46 -64 behind
 stab right 1 ticks 2 hand 40,46 -40 off 39,46 - behind
@@ -200,34 +200,34 @@ swing down 9 ticks 2 hand 29,49 -102 long 30 off 29,49 -
 swing down 10 ticks 2 hand 31,53 83 long 55 off 31,49 - hit swing
 swing down 11 ticks 2 hand 35,55 50 long 75 off 33,51 -
 swing down 12 ticks 2 hand 36,55 47 long 80 off 33,52 -
-swing down 13 ticks 2 hand 36,54 41 long 70 off 33,52 -
-swing down 14 ticks 2 hand 37,53 37 long 50 off 34,52 -
-swing down 15 ticks 2 hand 38,51 -40 long 50 off 35,52 -
-swing down 16 ticks 2 hand 38,51 -38 long 55 off 36,52 -
-swing down 17 ticks 2 hand 37,50 - off 37,51 -51 long 60
-swing down 18 ticks 2 hand 32,50 - off 40,50 -71 long 75
-swing down 19 ticks 2 hand 26,51 - off 44,48 -84
+swing down 13 ticks 2 hand 37,54 47 long 65 off 34,51 -
+swing down 14 ticks 2 hand 37,52 67 long 35 off 36,51 -
+swing down 15 ticks 2 hand 38,51 78 long 30 off 37,51 -
+swing down 16 ticks 2 hand 38,51 -74 long 55 off 37,53 -
+swing down 17 ticks 2 hand 36,50 - off 38,52 -78 long 65
+swing down 18 ticks 2 hand 32,50 - off 41,50 -83 long 80
+swing down 19 ticks 2 hand 25,51 - off 44,48 -87
 swing down 20 ticks 2 hand 21,52 - off 45,48 -88
-swing up 0 ticks 2 hand 31,52 - off 22,46 -95 behind
-swing up 1 ticks 2 hand 26,49 - off 25,44 -98 behind
-swing up 2 ticks 2 hand 30,47 -91 behind off 30,46 -
-swing up 3 ticks 2 hand 37,44 -75 long 85 off 36,47 -
-swing up 4 ticks 2 hand 41,42 -64 long 75 off 39,47 -
-swing up 5 ticks 2 hand 42,42 -35 long 65 off 38,45 -
+swing up 0 ticks 2 hand 43,47 - off 18,44 -69 behind
+swing up 1 ticks 2 hand 44,42 - off 18,40 -47 behind
+swing up 2 ticks 2 hand 44,42 -69 behind off 19,42 -
+swing up 3 ticks 2 hand 44,42 -63 long 85 off 19,46 -
+swing up 4 ticks 2 hand 44,42 -59 long 80 off 20,47 -
+swing up 5 ticks 2 hand 42,42 -35 long 65 off 36,45 -
 swing up 6 ticks 2 hand 42,42 -31 long 65 off 38,44 -
-swing up 7 ticks 2 hand 40,41 -63 behind off 37,47 - hit arm called
-swing up 8 ticks 2 hand 37,41 -77 behind off 35,48 -
-swing up 9 ticks 2 hand 35,40 -85 behind off 34,47 -
-swing up 10 ticks 2 hand 32,39 -96 behind long 65 off 32,43 - hit swing
-swing up 11 ticks 2 hand 28,42 -135 behind long 65 off 30,44 -
-swing up 12 ticks 2 hand 27,42 -140 behind long 70 off 30,45 -
-swing up 13 ticks 2 hand 27,42 -132 behind long 80 off 30,46 -
-swing up 14 ticks 2 hand 26,43 -120 behind off 29,48 -
-swing up 15 ticks 2 hand 25,44 -115 behind off 28,49 -
-swing up 16 ticks 2 hand 25,45 -113 behind off 27,50 -
-swing up 17 ticks 2 hand 26,45 - off 26,49 -109 behind
-swing up 18 ticks 2 hand 31,48 - off 23,49 -102 behind
-swing up 19 ticks 2 hand 37,51 - off 19,48 -95 behind
+swing up 7 ticks 2 hand 42,40 -63 long 85 off 34,47 - hit arm called
+swing up 8 ticks 2 hand 43,39 -80 behind off 29,48 -
+swing up 9 ticks 2 hand 43,37 -92 behind off 23,48 -
+swing up 10 ticks 2 hand 43,36 -104 behind off 16,48 - hit swing
+swing up 11 ticks 2 hand 40,33 -131 behind off 15,45 -
+swing up 12 ticks 2 hand 40,33 -135 behind off 15,45 -
+swing up 13 ticks 2 hand 41,34 -134 behind off 16,43 -
+swing up 14 ticks 2 hand 41,36 -136 behind off 16,42 -
+swing up 15 ticks 2 hand 42,41 - off 17,42 -108 behind
+swing up 16 ticks 2 hand 43,47 - off 17,42 -105 behind
+swing up 17 ticks 2 hand 43,48 - off 17,43 -103 behind
+swing up 18 ticks 2 hand 42,50 - off 18,45 -99 behind
+swing up 19 ticks 2 hand 42,53 - off 18,47 -94 behind
 swing up 20 ticks 2 hand 42,52 - off 18,48 -92 behind
 swing right 0 ticks 2 hand 26,52 - off 42,47 -90 behind
 swing right 1 ticks 2 hand 26,53 - off 41,46 -96 behind
@@ -325,12 +325,12 @@ glass down 2 ticks 2 hand 35,53 -86 off 36,47 90 long 30
 glass down 3 ticks 2 hand 29,51 -94 off 35,46 90 long 30
 glass down 4 ticks 2 hand 24,48 -102 off 38,46 90 long 30
 glass down 5 ticks 2 hand 21,48 -105 off 41,46 90 long 30
-glass up 0 ticks 2 hand 31,52 - off 22,46 -95 behind
-glass up 1 ticks 2 hand 26,49 - off 25,44 -98 behind
-glass up 2 ticks 2 hand 28,49 -94 behind off 27,44 -95 behind
-glass up 3 ticks 2 hand 34,48 -86 behind off 28,43 -95 behind
-glass up 4 ticks 2 hand 39,48 -77 behind off 25,43 -95 behind
-glass up 5 ticks 2 hand 42,48 -73 behind off 22,43 -95 behind
+glass up 0 ticks 2 hand 43,47 - off 18,44 -69 behind
+glass up 1 ticks 2 hand 44,42 - off 18,40 -47 behind
+glass up 2 ticks 2 hand 44,42 -71 behind off 19,41 -95 behind long 60
+glass up 3 ticks 2 hand 45,44 -72 behind off 21,41 -95 behind long 60
+glass up 4 ticks 2 hand 45,45 -73 behind off 22,41 -95 behind long 60
+glass up 5 ticks 2 hand 45,46 -73 behind off 23,42 -95 behind long 60
 glass right 0 ticks 2 hand 26,53 - off 41,44 -101 behind
 glass right 1 ticks 2 hand 41,44 -109 off 41,43 -11 behind
 glass right 2 ticks 2 hand 34,46 -114 off 40,42 -6 behind
@@ -343,12 +343,12 @@ glass_hold down 2 ticks 2 hand 21,48 -108 off 41,47 90 long 30
 glass_hold down 3 ticks 4 hand 21,48 -107 off 41,47 90 long 30
 glass_hold down 4 ticks 6 hand 21,47 -103 off 41,46 90 long 30
 glass_hold down 5 ticks 4 hand 21,47 -103 off 41,46 90 long 30
-glass_hold up 0 ticks 2 hand 42,48 -72 behind off 22,43 -95 behind
-glass_hold up 1 ticks 2 hand 42,48 -70 behind off 22,43 -95 behind
-glass_hold up 2 ticks 2 hand 42,48 -70 behind off 22,43 -95 behind
-glass_hold up 3 ticks 4 hand 42,48 -71 behind off 22,43 -95 behind
-glass_hold up 4 ticks 6 hand 42,47 -75 behind off 22,42 -95 behind
-glass_hold up 5 ticks 4 hand 42,47 -75 behind off 22,42 -95 behind
+glass_hold up 0 ticks 2 hand 45,46 -72 behind off 23,42 -95 behind long 60
+glass_hold up 1 ticks 2 hand 45,46 -70 behind off 23,42 -95 behind long 60
+glass_hold up 2 ticks 2 hand 45,46 -70 behind off 23,42 -95 behind long 60
+glass_hold up 3 ticks 4 hand 45,46 -71 behind off 23,42 -95 behind long 60
+glass_hold up 4 ticks 6 hand 45,45 -75 behind off 23,41 -95 behind long 60
+glass_hold up 5 ticks 4 hand 45,45 -75 behind off 23,41 -95 behind long 60
 glass_hold right 0 ticks 2 hand 26,48 -118 off 40,41 -3 behind
 glass_hold right 1 ticks 2 hand 25,48 -116 off 40,41 -3 behind
 glass_hold right 2 ticks 2 hand 25,48 -115 off 40,41 -3 behind
@@ -362,11 +362,11 @@ glass_let down 3 ticks 2 hand 21,43 -113 behind off 36,51 -
 glass_let down 4 ticks 2 hand 21,41 -116 behind off 31,50 -
 glass_let down 5 ticks 2 hand 21,39 -119 behind off 27,47 -
 glass_let down 6 ticks 2 hand 21,38 -121 behind off 25,45 -
-glass_let up 0 ticks 2 hand 42,47 -70 behind long 90 off 23,44 -
-glass_let up 1 ticks 2 hand 42,45 -65 behind long 90 off 24,46 -
-glass_let up 2 ticks 2 hand 42,45 -62 long 90 off 25,47 -
-glass_let up 3 ticks 2 hand 42,44 -59 long 85 off 27,47 -
-glass_let up 4 ticks 2 hand 42,43 -49 long 75 off 32,47 -
+glass_let up 0 ticks 2 hand 45,45 -70 behind long 90 off 24,43 -
+glass_let up 1 ticks 2 hand 44,44 -65 behind long 90 off 24,45 -
+glass_let up 2 ticks 2 hand 44,44 -62 long 90 off 25,47 -
+glass_let up 3 ticks 2 hand 44,43 -59 long 85 off 28,47 -
+glass_let up 4 ticks 2 hand 43,43 -49 long 75 off 33,47 -
 glass_let up 5 ticks 2 hand 42,42 -37 long 70 off 36,45 -
 glass_let up 6 ticks 2 hand 42,42 -31 long 65 off 38,44 -
 glass_let right 0 ticks 2 hand 25,48 -122 off 40,41 - behind
@@ -386,43 +386,43 @@ tap down 6 ticks 2 hand 23,36 -94 off 44,45 -
 tap down 7 ticks 2 hand 23,34 -93 off 45,43 -
 tap down 8 ticks 2 hand 23,34 -92 off 45,43 -
 tap down 9 ticks 2 hand 23,34 -92 off 45,43 -
-tap down 10 ticks 2 hand 22,39 -97 long 60 off 45,41 -
-tap down 11 ticks 2 hand 21,45 -102 long 30 off 44,39 -
-tap down 12 ticks 2 hand 20,51 106 long 50 off 44,37 -
-tap down 13 ticks 2 hand 20,51 103 long 55 off 44,35 - hit points
-tap down 14 ticks 2 hand 20,51 102 long 55 off 45,35 -
-tap down 15 ticks 2 hand 20,52 101 long 55 off 45,34 -
-tap down 16 ticks 2 hand 20,52 101 long 55 off 45,34 -
-tap down 17 ticks 2 hand 20,52 101 long 55 off 45,34 -
-tap down 18 ticks 2 hand 25,52 93 long 50 off 40,38 -
-tap down 19 ticks 2 hand 33,52 71 long 40 off 36,47 -
+tap down 10 ticks 2 hand 22,39 -97 long 60 off 45,44 -
+tap down 11 ticks 2 hand 21,45 -102 long 30 off 45,45 -
+tap down 12 ticks 2 hand 20,51 106 long 50 off 45,46 -
+tap down 13 ticks 2 hand 20,51 103 long 55 off 45,45 - hit points
+tap down 14 ticks 2 hand 20,51 102 long 55 off 46,44 -
+tap down 15 ticks 2 hand 20,52 101 long 55 off 46,44 -
+tap down 16 ticks 2 hand 20,52 101 long 55 off 46,43 -
+tap down 17 ticks 2 hand 20,52 101 long 55 off 46,43 -
+tap down 18 ticks 2 hand 25,52 93 long 50 off 41,45 -
+tap down 19 ticks 2 hand 33,52 71 long 40 off 36,49 -
 tap down 20 ticks 2 hand 38,53 66 long 35 off 37,51 -
 tap down 21 ticks 2 hand 35,51 - off 39,50 -78 long 30
 tap down 22 ticks 2 hand 28,51 - off 43,48 -84 long 75
 tap down 23 ticks 2 hand 21,52 - off 45,48 -88
-tap up 0 ticks 2 hand 31,52 - off 22,46 -95 behind
-tap up 1 ticks 2 hand 26,49 - off 25,44 -98 behind
-tap up 2 ticks 2 hand 30,49 -92 behind off 28,45 -
-tap up 3 ticks 2 hand 37,48 -79 long 75 off 27,47 -
-tap up 4 ticks 2 hand 41,48 -67 long 65 off 23,48 -
-tap up 5 ticks 2 hand 41,40 -80 long 85 off 21,45 - hit bow called
-tap up 6 ticks 2 hand 40,36 -85 behind off 19,43 -
-tap up 7 ticks 2 hand 40,33 -87 behind off 18,42 -
-tap up 8 ticks 2 hand 40,33 -88 behind off 18,41 -
-tap up 9 ticks 2 hand 40,32 -88 behind off 18,41 -
-tap up 10 ticks 2 hand 41,35 -87 behind off 18,40 -
-tap up 11 ticks 2 hand 42,38 -84 behind off 19,38 -
-tap up 12 ticks 2 hand 43,40 -79 behind long 70 off 19,37 -
-tap up 13 ticks 2 hand 43,39 -80 behind long 70 off 19,35 - hit points
-tap up 14 ticks 2 hand 43,39 -80 behind long 65 off 18,35 -
-tap up 15 ticks 2 hand 43,39 -80 behind long 65 off 18,34 -
-tap up 16 ticks 2 hand 43,38 -81 behind long 65 off 18,34 -
-tap up 17 ticks 2 hand 43,38 -81 behind long 65 off 18,34 -
-tap up 18 ticks 2 hand 38,40 -88 behind long 70 off 23,37 -
-tap up 19 ticks 2 hand 30,43 -99 behind long 80 off 27,44 -
-tap up 20 ticks 2 hand 25,44 -104 behind long 85 off 26,48 -
-tap up 21 ticks 2 hand 28,46 - off 24,48 -99 behind
-tap up 22 ticks 2 hand 35,50 - off 20,48 -94 behind
+tap up 0 ticks 2 hand 43,47 - off 18,44 -69 behind
+tap up 1 ticks 2 hand 44,42 - off 18,40 -47 behind
+tap up 2 ticks 2 hand 45,43 -71 behind off 19,42 -
+tap up 3 ticks 2 hand 46,45 -71 long 75 off 19,46 -
+tap up 4 ticks 2 hand 47,47 -71 long 60 off 20,48 -
+tap up 5 ticks 2 hand 45,40 -81 long 85 off 19,46 - hit bow called
+tap up 6 ticks 2 hand 44,35 -86 behind off 18,44 -
+tap up 7 ticks 2 hand 43,33 -87 behind off 17,44 -
+tap up 8 ticks 2 hand 43,33 -88 behind off 17,43 -
+tap up 9 ticks 2 hand 43,32 -88 behind off 17,43 -
+tap up 10 ticks 2 hand 44,35 -87 behind off 17,46 -
+tap up 11 ticks 2 hand 44,38 -84 behind off 17,48 -
+tap up 12 ticks 2 hand 45,40 -79 behind long 70 off 17,51 -
+tap up 13 ticks 2 hand 45,39 -80 behind long 70 off 17,50 - hit points
+tap up 14 ticks 2 hand 45,39 -81 behind long 70 off 17,50 -
+tap up 15 ticks 2 hand 45,39 -81 behind long 70 off 17,50 -
+tap up 16 ticks 2 hand 45,38 -81 behind long 65 off 17,50 -
+tap up 17 ticks 2 hand 45,38 -81 behind long 65 off 17,50 -
+tap up 18 ticks 2 hand 44,38 -104 behind off 18,46 -
+tap up 19 ticks 2 hand 43,38 -123 behind off 18,42 -
+tap up 20 ticks 2 hand 43,47 - off 17,42 -105 behind
+tap up 21 ticks 2 hand 42,49 - off 17,43 -102 behind
+tap up 22 ticks 2 hand 42,53 - off 18,46 -96 behind
 tap up 23 ticks 2 hand 42,52 - off 18,48 -92 behind
 tap right 0 ticks 2 hand 26,52 - off 42,47 -92 behind
 tap right 1 ticks 2 hand 26,53 - off 41,46 -100 behind
@@ -457,13 +457,13 @@ call down 5 ticks 2 hand 23,42 -95 long 90 off 37,44 - hit fire lit
 call down 6 ticks 2 hand 22,38 -93 off 44,41 -
 call down 7 ticks 2 hand 22,36 -92 off 47,40 -
 call down 8 ticks 2 hand 22,36 -92 off 47,40 -
-call up 0 ticks 2 hand 31,52 - off 22,46 -95 behind hit ship called
-call up 1 ticks 2 hand 26,49 - off 25,44 -98 behind
-call up 2 ticks 2 hand 29,49 -94 behind off 29,46 -
-call up 3 ticks 2 hand 35,47 -87 behind off 35,50 -
-call up 4 ticks 2 hand 38,47 -83 behind off 37,52 -
-call up 5 ticks 2 hand 40,40 -86 behind off 26,43 - hit fire lit
-call up 6 ticks 2 hand 41,36 -87 behind off 19,41 -
+call up 0 ticks 2 hand 43,47 - off 18,44 -69 behind hit ship called
+call up 1 ticks 2 hand 44,42 - off 18,40 -47 behind
+call up 2 ticks 2 hand 44,43 -74 behind off 18,43 -
+call up 3 ticks 2 hand 43,44 -79 behind off 18,47 -
+call up 4 ticks 2 hand 43,45 -81 behind off 18,49 -
+call up 5 ticks 2 hand 42,39 -85 behind off 17,44 - hit fire lit
+call up 6 ticks 2 hand 41,36 -87 behind off 16,41 -
 call up 7 ticks 2 hand 41,35 -88 behind off 16,40 -
 call up 8 ticks 2 hand 41,34 -88 behind off 16,40 -
 call right 0 ticks 2 hand 26,53 - off 42,47 -91 behind hit ship called
@@ -640,21 +640,21 @@ steer_left down 11 ticks 2 hand 28,37 -62 off 50,45 -
 steer_left down 12 ticks 12 hand 28,38 -60 off 51,43 -
 steer_left down 13 ticks 4 hand 28,37 -60 off 51,45 -
 steer_left down 14 ticks 10 hand 28,36 -61 off 50,46 -
-steer_left up 0 ticks 2 hand 40,35 -95 behind off 15,41 -
-steer_left up 1 ticks 2 hand 38,35 -103 behind off 15,42 -
-steer_left up 2 ticks 4 hand 37,36 -110 behind off 14,43 -
-steer_left up 3 ticks 2 hand 35,36 -118 behind off 13,45 -
-steer_left up 4 ticks 2 hand 35,36 -118 behind off 13,44 -
-steer_left up 5 ticks 2 hand 35,37 -117 behind off 13,44 -
-steer_left up 6 ticks 2 hand 35,37 -116 behind off 13,43 -
-steer_left up 7 ticks 2 hand 35,37 -116 behind off 14,43 -
-steer_left up 8 ticks 6 hand 35,36 -115 behind off 14,44 -
-steer_left up 9 ticks 10 hand 35,35 -116 behind off 14,46 -
-steer_left up 10 ticks 2 hand 35,35 -118 behind off 13,45 -
-steer_left up 11 ticks 2 hand 35,36 -118 behind off 13,45 -
-steer_left up 12 ticks 12 hand 35,37 -119 behind off 12,43 -
-steer_left up 13 ticks 4 hand 35,36 -121 behind off 12,45 -
-steer_left up 14 ticks 10 hand 35,35 -120 behind off 13,46 -
+steer_left up 0 ticks 2 hand 41,35 -95 behind off 15,41 -
+steer_left up 1 ticks 2 hand 41,35 -103 behind off 15,42 -
+steer_left up 2 ticks 4 hand 41,36 -110 behind off 14,43 -
+steer_left up 3 ticks 2 hand 41,36 -118 behind off 13,45 -
+steer_left up 4 ticks 2 hand 41,36 -118 behind off 13,44 -
+steer_left up 5 ticks 2 hand 41,37 -117 behind off 13,44 -
+steer_left up 6 ticks 2 hand 41,37 -116 behind off 13,43 -
+steer_left up 7 ticks 2 hand 41,37 -116 behind off 14,43 -
+steer_left up 8 ticks 6 hand 41,36 -115 behind off 14,44 -
+steer_left up 9 ticks 10 hand 41,35 -116 behind off 14,46 -
+steer_left up 10 ticks 2 hand 41,35 -118 behind off 13,45 -
+steer_left up 11 ticks 2 hand 41,36 -118 behind off 13,45 -
+steer_left up 12 ticks 12 hand 41,37 -119 behind off 12,43 -
+steer_left up 13 ticks 4 hand 41,36 -121 behind off 12,45 -
+steer_left up 14 ticks 10 hand 41,35 -120 behind off 13,46 -
 steer_left right 0 ticks 2 hand 37,36 -89 off 24,42 - behind
 steer_left right 1 ticks 2 hand 37,35 -92 off 24,43 - behind
 steer_left right 2 ticks 4 hand 37,35 -95 off 24,44 - behind
@@ -734,13 +734,13 @@ order down 6 ticks 2 hand 23,34 -89 long 90 off 46,37 -
 order down 7 ticks 2 hand 22,35 -91 off 47,38 -
 order down 8 ticks 2 hand 22,35 -92 off 47,39 -
 order down 9 ticks 2 hand 22,36 -92 off 47,40 -
-order up 0 ticks 2 hand 41,42 -81 behind long 85 off 19,45 - hit salvo called
-order up 1 ticks 2 hand 41,45 -78 long 80 off 20,46 -
-order up 2 ticks 2 hand 41,45 -78 long 80 off 20,47 -
-order up 3 ticks 2 hand 41,37 -86 behind off 19,40 -
-order up 4 ticks 2 hand 40,29 -92 behind off 17,33 -
-order up 5 ticks 2 hand 40,30 -91 behind off 17,34 - hit thrown up
-order up 6 ticks 2 hand 40,31 -91 behind off 17,36 -
+order up 0 ticks 2 hand 43,39 -83 behind long 85 off 18,44 - hit salvo called
+order up 1 ticks 2 hand 44,41 -80 long 80 off 19,45 -
+order up 2 ticks 2 hand 44,42 -80 long 80 off 19,45 -
+order up 3 ticks 2 hand 43,35 -87 behind off 18,39 -
+order up 4 ticks 2 hand 42,29 -92 behind off 17,33 -
+order up 5 ticks 2 hand 42,30 -91 behind off 17,34 - hit thrown up
+order up 6 ticks 2 hand 42,31 -91 behind off 17,36 -
 order up 7 ticks 2 hand 41,33 -89 behind off 16,38 -
 order up 8 ticks 2 hand 41,34 -88 behind off 16,39 -
 order up 9 ticks 2 hand 41,34 -88 behind off 16,40 -
@@ -764,15 +764,15 @@ let down 6 ticks 2 hand 33,50 - off 39,51 -82 long 85
 let down 7 ticks 2 hand 29,50 - off 42,50 -85
 let down 8 ticks 2 hand 24,52 - off 44,48 -87
 let down 9 ticks 2 hand 21,52 - off 45,48 -88
-let up 0 ticks 2 hand 40,44 -87 behind off 21,46 - hit ship leaves
-let up 1 ticks 2 hand 40,45 -86 behind off 22,47 -
-let up 2 ticks 2 hand 37,45 -90 behind off 26,48 -
-let up 3 ticks 2 hand 30,45 -96 behind off 29,50 -
-let up 4 ticks 2 hand 27,45 -99 behind off 28,51 -
-let up 5 ticks 2 hand 28,46 - off 27,50 -98 behind
-let up 6 ticks 2 hand 30,48 - off 24,50 -97 behind
-let up 7 ticks 2 hand 34,50 - off 21,49 -95 behind
-let up 8 ticks 2 hand 39,52 - off 19,48 -93 behind
+let up 0 ticks 2 hand 43,40 -117 behind off 18,43 - hit ship leaves
+let up 1 ticks 2 hand 43,41 -121 behind off 18,43 -
+let up 2 ticks 2 hand 43,43 - off 18,43 -104 behind
+let up 3 ticks 2 hand 43,46 - off 17,43 -105 behind
+let up 4 ticks 2 hand 43,48 - off 17,43 -105 behind
+let up 5 ticks 2 hand 43,49 - off 17,43 -104 behind
+let up 6 ticks 2 hand 42,50 - off 17,45 -101 behind
+let up 7 ticks 2 hand 42,51 - off 18,46 -97 behind
+let up 8 ticks 2 hand 42,53 - off 18,47 -93 behind
 let up 9 ticks 2 hand 42,52 - off 18,48 -92 behind
 let right 0 ticks 2 hand 38,40 -72 off 25,44 - behind hit ship leaves
 let right 1 ticks 2 hand 39,43 -59 off 26,46 - behind
@@ -784,3 +784,63 @@ let right 6 ticks 2 hand 40,45 -63 off 32,47 - behind
 let right 7 ticks 2 hand 26,53 - off 40,45 -75 behind
 let right 8 ticks 2 hand 26,52 - off 43,46 -84 behind
 let right 9 ticks 2 hand 26,52 - off 43,46 -88 behind
+swap down 0 ticks 2 hand 22,39 - off 42,52 -
+swap down 1 ticks 2 hand 19,38 - off 43,52 -
+swap down 2 ticks 2 hand 18,38 - off 43,52 -
+swap down 3 ticks 2 hand 18,38 - off 46,52 -
+swap down 4 ticks 2 hand 18,40 - off 46,52 -
+swap down 5 ticks 2 hand 16,43 - off 45,50 -
+swap down 6 ticks 2 hand 14,50 - off 44,48 -
+swap down 7 ticks 2 hand 17,54 - off 45,46 -
+swap down 8 ticks 2 hand 17,54 - off 45,46 -
+swap down 9 ticks 2 hand 18,54 - off 45,46 -
+swap down 10 ticks 2 hand 18,54 - off 45,46 -
+swap down 11 ticks 2 hand 19,54 - off 45,46 -
+swap down 12 ticks 2 hand 18,53 - off 45,47 -
+swap down 13 ticks 2 hand 16,50 - off 45,47 -
+swap down 14 ticks 2 hand 15,49 - off 45,48 -
+swap down 15 ticks 2 hand 18,41 - off 45,51 -
+swap down 16 ticks 2 hand 19,38 - off 45,52 -
+swap down 17 ticks 2 hand 19,38 - off 45,52 -
+swap down 18 ticks 2 hand 21,39 - off 45,53 -
+swap down 19 ticks 2 hand 23,40 - off 45,53 -
+swap up 0 ticks 2 hand 42,39 - off 21,52 -
+swap up 1 ticks 2 hand 43,38 - off 20,52 -
+swap up 2 ticks 2 hand 45,38 - off 20,52 -
+swap up 3 ticks 2 hand 45,38 - off 18,52 -
+swap up 4 ticks 2 hand 45,39 - off 18,51 -
+swap up 5 ticks 2 hand 47,43 - off 18,50 -
+swap up 6 ticks 2 hand 49,49 - off 19,47 -
+swap up 7 ticks 2 hand 46,53 - off 18,44 -
+swap up 8 ticks 2 hand 46,53 - off 18,44 -
+swap up 9 ticks 2 hand 45,53 - off 18,44 -
+swap up 10 ticks 2 hand 45,54 - off 18,44 -
+swap up 11 ticks 2 hand 44,54 - off 18,44 -
+swap up 12 ticks 2 hand 45,52 - off 18,45 -
+swap up 13 ticks 2 hand 47,50 - off 18,46 -
+swap up 14 ticks 2 hand 48,48 - off 18,47 -
+swap up 15 ticks 2 hand 45,41 - off 19,51 -
+swap up 16 ticks 2 hand 44,38 - off 19,52 -
+swap up 17 ticks 2 hand 44,38 - off 19,52 -
+swap up 18 ticks 2 hand 42,39 - off 19,53 -
+swap up 19 ticks 2 hand 40,40 - off 19,53 -
+swap right 0 ticks 2 hand 40,40 - off 37,52 -
+swap right 1 ticks 2 hand 40,40 - off 37,52 -
+swap right 2 ticks 2 hand 40,40 - off 37,52 -
+swap right 3 ticks 2 hand 40,40 - off 37,52 -
+swap right 4 ticks 2 hand 41,41 - off 37,52 -
+swap right 5 ticks 2 hand 42,44 - off 37,53 -
+swap right 6 ticks 2 hand 44,50 - off 24,48 -
+swap right 7 ticks 2 hand 44,53 - off 25,47 -
+swap right 8 ticks 2 hand 44,54 - off 25,46 -
+swap right 9 ticks 2 hand 43,54 - off 25,46 -
+swap right 10 ticks 2 hand 43,55 - off 25,46 -
+swap right 11 ticks 2 hand 42,55 - off 25,46 -
+swap right 12 ticks 2 hand 43,53 - off 25,47 -
+swap right 13 ticks 2 hand 43,50 - off 24,48 -
+swap right 14 ticks 2 hand 44,48 - off 24,49 -
+swap right 15 ticks 2 hand 41,43 - off 37,53 -
+swap right 16 ticks 2 hand 40,41 - off 37,52 -
+swap right 17 ticks 2 hand 40,40 - off 37,52 -
+swap right 18 ticks 2 hand 40,41 - off 37,53 -
+swap right 19 ticks 2 hand 39,41 - off 37,53 -

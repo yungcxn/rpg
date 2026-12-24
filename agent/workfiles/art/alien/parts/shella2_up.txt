@@ -1,0 +1,96 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+part legs at 25 38 move still z 0
+......pn......
+....yppnnn....
+...yppknpnn...
+...ypk..kpn...
+..ypn....pnn..
+..ypn....pnn..
+...ppn..ppn...
+...ppn..ppn...
+...ppn..ppn...
+part hips at 27 38 on body move still z 1
+.yppnnnn..
+yppnkkpnnn
+ypn....pnn
+pn......nn
+n........n
+part body at 28 29 move breath z 2 cover 2
+..pppn..
+.pppnnn.
+ppppnnnn
+ppppnnnn
+ppppnnnn
+.pppnnn.
+.pppnnn.
+.pppnnn.
+part armR at 24 31 on body move still z 1
+..yypp
+.yyppp
+.yppnk
+.ppnnk
+.kkkk.
+.ypn..
+.ypn..
+yppn..
+yppn..
+.ppn..
+.ss...
+part armL at 34 31 on body move still z 1
+ppnn..
+pppnn.
+kppnnn
+kkpnn.
+..kkk.
+..pnn.
+..pnn.
+..ppn.
+..ppn.
+..pn..
+...ss.
+part head at 27 20 on body move still z 5
+...yppn...
+.yypppnnn.
+yyyppppnnn
+yyppppnnnn
+yyppppnnnn
+yyppppnnnn
+.yppppnnn.
+.kpppnnnk.
+..kkpnkk..
+part m-case at 22 28 on body move still z 4
+....yyp......npp....
+...yyypnn..nnnppp...
+..yypppnnnnnnnnnpp..
+..yyppnnnnnnnnnnpp..
+.yyyppnnnnnnnnnnppp.
+.yyppnnnnnnnnnnnnpp.
+yyppnnnnn..nnnnnnnpp
+yyppnnnnn..nnnnnnnpp
+yyppnnnnn..nnnnnnnpp
+yyppnnnnn..nnnnnnnpp
+.yppnnnn....nnnnnnp.
+.yypnnnn....nnnnnpp.
+..ypnnn......nnnnp..
+..ypnnn......nnnnp..
+...ypnn......nnnp...
+...ypnn......nnnp...
+....yn........np....
+.....n........n.....
+part blades at 20 32 on body move still z 5
+...ssu............uss...
+..ssu..............uss..
+.sssu..............usss.
+sssu................usss
+ssuu................uuss
+ssuu................uuss
+ssu..................uss
+ssuu................uuss
+ssuu................uuss
+.ssu................uss.
+.ssu................uss.
+..sss..............sss..
+...uu..............uu...
+....us............su....
+.....s............s.....

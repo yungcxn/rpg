@@ -281,7 +281,7 @@ pub fn ring(self: *const Inventory) ?item_catalog.Ring {
 
 pub const quickslots = 3;
 
-pub const bag_slots = 21;
+pub const bag_slots = 20;
 // the left key items
 pub const kept_n = blk: {
     var n: comptime_int = 0;

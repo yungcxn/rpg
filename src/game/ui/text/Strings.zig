@@ -11,6 +11,7 @@ const input_control = @import("../../input/control.zig");
 const class = @import("../../fight/class.zig");
 const hint = @import("../hint.zig");
 const weapon_set = @import("../../fight/form/vampire/weapon_set.zig");
+const fight_form_pirate = @import("../../fight/form/pirate.zig");
 const arm_band = @import("../../art/form/cyborg/arm_band.zig");
 
 item_texts: std.EnumArray(game_item.Id, Named),
@@ -21,6 +22,8 @@ tree: std.EnumArray(node.Id, Named),
 tree_menu: TreeMenu,
 // the vampire's weapon sets
 sets: std.EnumArray(weapon_set.Id, []const u8),
+// the pirate's hats, by the weapon each is
+hats: std.EnumArray(fight_form_pirate.Hat, []const u8),
 // the cyborg's arms
 arms: std.EnumArray(arm_band.Arm, []const u8),
 signs: std.EnumArray(interactable.Text, Said),

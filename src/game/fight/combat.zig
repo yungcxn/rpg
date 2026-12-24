@@ -44,10 +44,16 @@ pub const Weapon = enum(u8) {
     pipe,
     drill,
     fork,
+    // the pirate's hats, a weapon each (fight/form/pirate.zig)
+    flag,
+    gun,
+    anchor,
+    cutlass,
+    captain,
 };
 pub const Arms = std.EnumSet(Weapon);
 
-/// form: the claws, the strikes, the vampire's sets
+/// form: the claws, the strikes, the vampire's sets, the pirate's hats
 pub const Kind = enum { blade, scroll, form, cyborg_arm };
 
 /// as many as the left hand's

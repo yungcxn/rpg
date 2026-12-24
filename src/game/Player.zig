@@ -7,7 +7,8 @@ const class = @import("fight/class.zig");
 const Player = @This();
 const player_look = @import("player/look.zig");
 
-pub const Mode = enum { idle, walk, run, roll, attack, morph };
+/// swap: the pirate bows and changes his hat (every other form swaps in a tick)
+pub const Mode = enum { idle, walk, run, roll, attack, morph, swap };
 const Form = @import("player/Form.zig");
 const fight_form = @import("fight/form.zig");
 const bound = @import("player/bound.zig");
@@ -21,6 +22,8 @@ const Guard = @import("fight/Guard.zig");
 const fight_form_vampire = @import("fight/form/vampire.zig");
 const weapon_set = @import("fight/form/vampire/weapon_set.zig");
 const fight_form_vampire_bloodslash = @import("fight/form/vampire/bloodslash.zig");
+const fight_form_pirate = @import("fight/form/pirate.zig");
+const pirate_pack = @import("art/form/pirate/pack.zig");
 const world_grid = @import("world/grid.zig");
 const Slow = @import("entity/Status/Slow.zig");
 const branch = @import("fight/branch.zig");
@@ -135,6 +138,24 @@ pub const Niche = struct {
     held_ticks: u16 = 0,
 };
 
+/// the black water the hat goes through closes where it lay once he has straightened up, a few
+/// ticks more when he was cut out of the bow
+pub const Pool = struct {
+    left: u8 = 0,
+    pos: @Vector(2, i32) = .{ 0, 0 },
+    dir: SheetStrip.Dir = .down,
+
+    const outlasts = pirate_pack.pool_frames - pirate_pack.loose_frames - 1;
+    const after_whole = outlasts * fight_form_pirate.frame_ticks;
+    const after_cut = after_whole + 2 * fight_form_pirate.frame_ticks;
+
+    /// the frame of the water still to be seen
+    pub fn frame(pool: Pool) ?usize {
+        if (pool.left == 0) return null;
+        return pirate_pack.pool_frames - 1 - (pool.left - 1) / fight_form_pirate.frame_ticks;
+    }
+};
+
 pub const Events = struct {
     started: ?combat.Move = null,
     pressed: ?Pressed = null,
@@ -177,6 +198,10 @@ trail_len: u8 = 0,
 weapon: combat.Weapon = .hedgecutter,
 arms: Arms = .{},
 sets: weapon_set.Held = .{},
+hats: fight_form_pirate.Held = .{},
+// the swap key once more during a swap: the next begins as it ends
+swap_again: bool = false,
+pool: Pool = .{},
 // the vampire's blood stacks, none in any other form
 blood: Blood = .{},
 move: combat.Move = .light1,
@@ -198,6 +223,10 @@ rolling: combat.Roll = .{
     .stamina = 0,
 },
 niche: Niche = .{},
+// ticks a knock has held the body reeling (its hurt strip's clock)
+reeled: u8 = 0,
+// no stamina left, as the last input told
+tired: bool = false,
 // slowed, its attack stands still this tick: nothing of the weapon steps
 lags: bool = false,
 events: Events = .{},
@@ -239,6 +268,10 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
         self.knock = fixed.hundredths(self.knock, knock_keep_hundredths);
     }
 
+    self.pool.left -|= 1;
+    self.reeled = if (self.flinching()) self.reeled +| 1 else 0;
+    self.tired = raw_input.tired;
+
     const let_go = self.charge_step(raw_input);
     // a push (a blow blocked) takes the steps of an arm's running move, never its keys
     const has_keys = self.keys() != null;
@@ -274,6 +307,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
             self.set_mode(.idle);
             return;
         },
+        .swap => if (self.swap_tick(input, solid)) return,
         .idle, .walk, .run => {},
     }
     self.free(input, solid);
@@ -352,12 +386,13 @@ fn remember(self: *Player, press: combat.Press) void {
     if (press != .none) {
         self.buffered = press;
         self.buffer_age = 0;
-        self.buffer_waits = self.mode == .attack and self.mode_ticks >= self.spec().windup;
+        const blade_out = self.mode == .attack and self.mode_ticks >= self.spec().windup;
+        self.buffer_waits = blade_out or self.mode == .swap;
         return;
     }
     // a let go hold waits out the dash or move it was let go in: the charge is spent
     if (self.buffered == .light and self.releases()) return;
-    if (self.buffer_waits and self.mode == .attack) return;
+    if (self.buffer_waits and (self.mode == .attack or self.mode == .swap)) return;
     self.buffer_age +|= 1;
     if (self.buffer_age > combat.buffer_ticks) self.buffered = .none;
 }
@@ -635,11 +670,14 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
         if (self.in_hand()) |at| {
             self.swap_arm(at);
         }
-    } else if (input.cycle_right and self.shape().sets) {
-        const was = self.sets.set;
-        self.sets.cycle();
-        self.events.swapped = self.sets.set != was;
+    } else if (input.cycle_right and self.shape().sets == .vampire) {
+        const next = self.sets.next();
+        self.events.swapped = self.sets.set != next;
+        self.sets.set = next;
         self.buffered = .none;
+    } else if ((input.cycle_right or self.swap_again) and self.shape().sets == .pirate) {
+        self.swap_again = false;
+        if (self.hats.next() != self.hats.set) return self.set_mode(.swap);
     } else if (input.cycle_right and swaps_weapon) {
         self.weapon = input.cycle.next(self.weapon);
         self.events.swapped = true;
@@ -662,6 +700,21 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
         const pace = @divTrunc(full * input.pace, Slow.quarters);
         self.move_by(stride(input.x, input.y, self.dir, waded(pace, input.wade)), solid);
     }
+}
+
+// he stands and bows; the dash cuts it at any tick, a blow too (Game): before the hat has turned
+// under water he keeps the old one; an attack key waits for its end
+fn swap_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) bool {
+    if (input.cycle_right) self.swap_again = true;
+    if (self.buffered == .roll and self.begin(input, null, solid)) return true;
+    self.mode_ticks += 1;
+    if (self.mode_ticks == fight_form_pirate.turned_at) {
+        self.hats.set = self.hats.next();
+        self.events.swapped = true;
+    }
+    if (self.mode_ticks < fight_form_pirate.swap_ticks) return true;
+    self.set_mode(.idle);
+    return false;
 }
 
 fn swap_arm(self: *Player, from: arm_band.Arm) void {
@@ -878,14 +931,18 @@ pub fn follow(self: *Player, move: combat.Move) void {
 pub fn fighter(self: *const Player) combat.Weapon {
     const own_form = self.shape();
     if (own_form.arms) return fight_form_cyborg.weapon(self.in_hand() orelse .saber);
-    if (own_form.sets) return self.sets.weapon();
-    return own_form.weapon orelse self.weapon;
+    return switch (own_form.sets) {
+        .vampire => self.sets.weapon(),
+        .pirate => self.hats.weapon(),
+        .none => own_form.weapon orelse self.weapon,
+    };
 }
 
-/// the class the hud shows as in hand: a set of the vampire's, an arm of the cyborg's,
-/// else the right hand's
+/// the class the hud shows as in hand: a set of the vampire's or the pirate's, an arm of the
+/// cyborg's, else the right hand's
 pub fn wielded(self: *const Player) combat.Weapon {
-    return if (self.shape().sets or self.in_hand() != null) self.fighter() else self.weapon;
+    const own = self.shape().sets != .none or self.in_hand() != null;
+    return if (own) self.fighter() else self.weapon;
 }
 
 // the form's own roll or a heavy class's; the human's goes further out of a run
@@ -992,7 +1049,16 @@ pub fn set_mode(self: *Player, next: Mode) void {
     if (next == self.mode) return;
     const next_moves = next == .walk or next == .run;
     const same_strip = next_moves and (self.mode == .walk or self.mode == .run);
+    if (self.mode == .swap) self.pool = .{
+        .left = if (self.mode_ticks < fight_form_pirate.swap_ticks)
+            Pool.after_cut
+        else
+            Pool.after_whole,
+        .pos = self.pos,
+        .dir = self.dir,
+    };
     self.mode = next;
+    if (next != .idle and next != .swap) self.swap_again = false;
     self.trail_len = 0;
     if (!same_strip) self.mode_ticks = 0;
 }

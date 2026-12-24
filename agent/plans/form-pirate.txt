@@ -44,10 +44,11 @@ in game (the build, 2026-12-24)
 - weapon, smear, shots, crew, ship and particles are zig in art/form/pirate/, drawn through
   view/fight/Layer.zig, a test each against the mockup's px; his fist is laid over what he holds.
 - the hat is the weapon: a set each on the swap key, as the vampire's (fight/form/vampire/
-  weapon_set.zig). The change takes 30 frames and both feet: as a swap in a fight cut its first and
-  last 5; seen from behind it is not drawn yet.
-- order: body (row, pack, swap, dev start), then flag, gun, anchor, cutlass, captain, each with its
-  tests; rules in ticks: scratch/pirate/game/<hat>.txt (brief.txt beside them).
+  weapon_set.zig). The change is
+  the bow of 40 ticks (kb/design/forms.txt).
+- order: the body is in (row, pack, swap, ring), a plain blow a key stands in for each weapon
+  (fight/form/pirate.zig files); now flag, gun, anchor, cutlass, captain, each with its tests;
+  rules in ticks: scratch/pirate/game/<hat>.txt (brief.txt beside them).
 the store is built (engine/sheet/body_runs.zig and Live.zig, Renderer/Bodies.zig, tool/bodies.zig):
   a body is a number a sprite names (layout.body_sprite); more bodies than spots in a frame: the
   rest is not drawn. The table of his frames: art/form/pirate/pack.zig. Frame counts and marks

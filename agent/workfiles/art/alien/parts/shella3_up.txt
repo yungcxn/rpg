@@ -1,0 +1,110 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+light 1 osssoooo
+part legs at 25 38 move still z 0
+......nn......
+....ppnnnn....
+...ppnkknnn...
+...pnk..knn...
+...pnn..nnn...
+...ooo..ooo...
+...pnn..nnn...
+...pnn..nnn...
+...pnn..nnn...
+part hips at 27 38 on body move still z 1
+.ppnnnnn..
+ppnnkknnnn
+pnn....nnn
+part body at 28 29 move breath z 2 cover 2
+..nnnn..
+.nnnnnn.
+nnnnnnnn
+nnnnnnnn
+nnnnnnnn
+.nnnnnn.
+.nnnnnn.
+.nnnnnn.
+part armR at 24 32 on body move still z 1
+.pnnnn
+.pnnnn
+.nnnnk
+.kkkk.
+.pnn..
+.pnn..
+ppnn..
+ppnn..
+.pnn..
+.ss...
+part armL at 34 32 on body move still z 1
+nnnnn.
+nnnnn.
+knnnn.
+.kkkk.
+..nnn.
+..nnn.
+..pnn.
+..pnn.
+..nn..
+...ss.
+part shoulders at 24 27 on body move still z 4
+...pp......nn...
+..ppnn....nnnn..
+.pppnk....knnnn.
+pppnnk....knnnnn
+ppnnk......knnnn
+pnnnk......knnnn
+kookk......kkook
+part head at 25 17 on body move still z 5
+s............u
+ss..........su
+.ss........su.
+.sssypppnssuu.
+..sspppnnnsu..
+..kpppnnnnnk..
+..ppppnnnnnn..
+..ppppnnnnnn..
+..ppppnnnnnn..
+...pppnnnnn...
+...kpppnnnk...
+....kkpnkk....
+part m-case at 13 25 on body move still z 4
+.........yy................pp.........
+.......yyyyyyyy........pppppppp.......
+.....yyyyppyyyyyy....ppppppnnpppp.....
+....yypppppppppyy....ppnnnnnnnnnpp....
+...yypppnnnnnpppp....nnnnnnnnnnnnpp...
+..yyppnnnnnnnnnpn....nnnnnnnnnnnnnpp..
+..ypnnnnnnnnnnnnn....nnnnnnnnnnnnnnp..
+.ypnnnnnnnnnnnnnn....nnnnnnnnnnnnnnnp.
+ypnnnn..........................nnnnnp
+nn..................................nn
+part blades at 12 30 on body move still z 5
+......ssssss................ssssss......
+.....sssssssss............sssssssss.....
+....sssssusuuu............uuususssss....
+...sssuuuuuuuu............uuuuuuuusss...
+..ssuuuu........................uuuuss..
+.ssuuu............................uuuss.
+ssuu................................uuss
+su....................................us
+part m-wing at 15 34 on body move still z 3
+.......pppppp........pppppp.......
+......pppiiii........iiiippp......
+....pppiiiiii........iiiiiippp....
+...ppiiiiiiii........iiiiiiiipp...
+.ppppiiippiip........piippiiipppp.
+pppiiiippiiip........piiippiiiippp
+ppiiipppiiip..........piiipppiiipp
+ppiipppiiipp..........ppiiipppiipp
+ppppppiiipp............ppiiipppppp
+.ppppiiipp..............ppiiipppp.
+.ppppiipp................ppiipppp.
+....pp......................pp....
+part spots at 30 31 on body move still z 3
+ppnn
+p11n
+.nn.
+p11n
+.nn.
+.1n.
+.nn.

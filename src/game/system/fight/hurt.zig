@@ -97,7 +97,10 @@ pub fn take(scene: Scene, harm: u16, from: @Vector(2, i32)) void {
     card_worn.knocked(scene);
     if (player.armored()) {
         player.knock = .{ 0, 0 };
-    } else if (player.mode == .attack) player.set_mode(.idle);
+    } else if (player.mode == .attack or player.mode == .swap) {
+        player.set_mode(.idle);
+        player.swap_again = false;
+    }
 }
 
 /// the cool down ticks away, else a hazard under the feet hurts half a heart

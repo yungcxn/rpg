@@ -1,0 +1,87 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+light 1 ossssooo
+part skirt at 22 34 move still z 0
+.......rwwwww.......
+......rrwwwwww......
+....rrrwkrwwkwww....
+...rrrwwkrwwkrwww...
+..rrrwwkrwwwkrwwww..
+..rrwwkkrwwwkkrwww..
+.rrwwkkrrwwwwkkrwww.
+.rwwkkrrwwkrwwkkrww.
+rwwwkkrwwkkrwwkkrwwk
+wwkkkwwwkkkwwkkkkwwk
+wwkkwwkkkkkkwwkkkwwk
+wwkkwwkk....kwwkkwwk
+wwk.wwk......wwk.wwk
+part body at 26 28 move breath z 2
+....wppw....
+.iippppppww.
+iipppppppppw
+ippkippppkpw
+ipkkipppwkpw
+ipk.kippk.pw
+ipk.kiwwk.pw
+iwk.wwwww.pw
+iw........pw
+ip........pw
+i.p......p.w
+part head at 28 19 on body move still z 5
+..iipp..
+.iipppp.
+iiippppp
+iipppppw
+iippppww
+ikkppkkw
+pkskkskw
+.pwppww.
+.ipppww.
+..ippw..
+...ww...
+part s-petal1 at 21 16 on body move still z 0
+wrrrrr..........rrrrrw
+.wrrrrrr......rrrrrrw.
+..wwwrrrr....rrrrwww..
+....wwrww....wwrww....
+....rwrrww..wwrrwr....
+.....rrrww..wwrrr.....
+.....rrrwwwwwwrrr.....
+.....rrrrwwwwrrrr.....
+.....rrrrwwwwrrrr.....
+......r11wwww11r......
+......111wwww111......
+......111wwww111......
+.......11wwww11.......
+.......111ww111.......
+part s-petal2 at 15 22 on body move still z 1
+wr..............................rw
+rr.....r..................r.....rr
+wrrrrrrrrrr............rrrrrrrrrrw
+.wwrrrrrrrrrr........rrrrrrrrrrww.
+.wwrrrrrrrrrr1......1rrrrrrrrrrww.
+..wwwwwwrrrr111....111rrrrwwwwww..
+...wwwwwwww11111..11111wwwwwwww...
+.......wwwww1111111111wwwww.......
+..........wwwwww..wwwwww..........
+............wwww..wwww............
+part s-petal3 at 15 29 on body move still z 3
+.......rrrrr..........rrrrr.......
+......rrrrr11111..11111rrrrr......
+.....rrrwwwwww11..11wwwwwwrrr.....
+....rrwwwwwwwwww..wwwwwwwwwwrr....
+wr.rrwwwwwwwwwww..wwwwwwwwwwwrr.rw
+.wrrwwwwwwwwwww....wwwwwwwwwwwrrw.
+.wwwwwwww................wwwwwwww.
+..wwww......................wwww..
+part s-petal6 at 26 31 on body move still z 4
+...11k111...
+..111k1111..
+r111kww1111r
+r111wkww111r
+rr1ww..ww1rr
+rrwww..wwwrr
+rrww....wwrr
+rrw......wrr
+rww......wwr
+.w........w.

@@ -1,0 +1,85 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+beat float 0,0 0,-1 0,-1 0,-1 0,0 0,0 0,1 0,0
+beat fone 0,0 0,0 -1,-1 -1,-1 -1,-1 0,0 0,0 0,0
+beat ftwo 0,0 -1,0 -1,0 -1,1 -1,1 0,1 0,0 0,0
+beat fthree 0,1 0,1 0,0 0,0 0,0 0,0 0,1 0,1
+part feelers at 17 22 on head move lag z 0
+..pp..........
+..ppp.........
+...wp.........
+...wppp.pppp..
+....wppppppppp
+.....wwwpppppp
+pp...pwwwwwppp
+pppp.ppppwppww
+.wwppppppppwww
+..wwpppppppww.
+....wwwwwppp..
+........pppp..
+.pppppppppwww.
+.ppwwppwww.w..
+....www.w.....
+part legs at 27 38 move still z 1
+yynnnnnn.
+Wyynknnn.
+Wyynknnn.
+Wynk.knn.
+yyn..knn.
+yyn...nn.
+.yn...nn.
+.yyn..nnn
+..yn...nn
+part body at 27 30 move breath z 2 cover 1
+...nnnn..
+.WWnnnnn.
+WWyynnnnn
+yyyynnnnn
+yyynnnnnn
+yyynnnnnn
+.yynnnnn.
+.yynnnnn.
+.yynnnnn.
+part arm at 28 31 on body move still z 4
+.yyyy......
+yyyynk.....
+yyyynk..y.y
+yynnkkkynyy
+ynnnnkynny.
+.ynnnnnnnk.
+.knnnnnnk..
+..kkkkkk...
+part head at 25 20 on body move still z 3
+...yyyyyn...
+.WWWWWWynnn.
+yWWWyyyyynnn
+yWWyyyyyynnn
+yWWyyyyyynnn
+nyyyykkkyynn
+.nyyykkkkkyn
+..nnyyykkkkn
+....nnnyyyn.
+......nnynn.
+.......nnn..
+part g-shard1 at 15 20 on body move fone z 6
+..k...
+.ksk..
+kssuk.
+ksuuk.
+kssuk.
+kssuk.
+ksssuk
+kssuuk
+.kssuk
+.ksssk
+..kkk.
+part g-shard2 at 13 31 on body move ftwo z 6
+.k.......
+kskk.....
+ksusk....
+ksusskk..
+.kussssk.
+.kuussssk
+..kuusssk
+...kkuusk
+.....kkk.

@@ -1,0 +1,83 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+part legs at 28 37 move still z 1
+WWyyybbn
+WWyyybbn
+WWykkybn
+.WWyybn.
+.WWkybn.
+.WWkybn.
+..Wkyb..
+..Wkyb..
+..y..b..
+part body at 25 29 move breath z 2
+....yyybbb....
+..WWWyybbbbb..
+.WWWWyyybbbbn.
+WWykWWyybkbbnn
+WWy.WWyybb.ybn
+WWy.WWyybb.ybn
+WWy.WWyybb.ybn
+WWy..Wyyb..ybn
+.WWy......ybn.
+..Wy......yb..
+..WWy....ybb..
+...y.y..b.b...
+part hind at 18 33 on body move still z 3
+.....WWWy..........byyy.....
+...WWWyyb..........nbbyyy...
+..WWWyb..............nbyyy..
+.WWWyb................nbyyy.
+.WWyb..................nbyy.
+WWyb....................nbyy
+WWyb....................nbyy
+WWyb....................nbyy
+.WWy....................byy.
+..WWy..................byy..
+..W.y..................b.y..
+part head at 18 21 on body move still z 6
+...WWy...
+..WWWyyb.
+.WWWWyyyb
+.WWWWyyyb
+.WWWyyybb
+.WWWyyybb
+.Wkkyykkb
+.nWyyyybn
+.WWyyyybb
+.WWyyyybb
+..Wynnyb.
+..WWyybb.
+...yybb..
+...WWWyyb
+....WWWyy
+part second at 36 21 on body move still z 5
+...Wyb....
+..WWybbb..
+.WWyybbbn.
+.WWyybbbn.
+.WWybbbnn.
+.WWybbbnn.
+.ykkbbkkn.
+.nybbbbnn.
+.WWybbbnn.
+.WWybbbnn.
+..ybnnbn..
+.WWybbnn..
+WWybbnn...
+part third at 26 17 on body move still z 7
+....WWyy....
+...WWWyyyb..
+..WWWWyyyyb.
+..WWWWyyyyb.
+.WWWWyyyyybb
+.WWWyyyyyybb
+.Wkkkyykkkbb
+.Wkipyypikbb
+.Wkkkyykkkbb
+.WWyyyyyybbb
+..WWyyyybbb.
+..WWyyyybbb.
+...Wyyybbb..
+...WWyybbb..
+...WWyybbb..

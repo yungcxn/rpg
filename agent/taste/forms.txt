@@ -315,3 +315,30 @@ the dragon (2026-12-24):
   and graphics and original ideas. i want as high quality graphics and thought-through mechanics and
   that they fit really good in the game and may fill certain holes or use or introduce certain
   stacks, specialties"
+
+the werewolf's weapons (2026-12-24, page wolf-weapons: 1 himself, 2 the change of weapon, 3 claws,
+4 night, 5 iron jaw, 6 tree, 7 steel, 8 bone, 9 howl, 10 pack):
+2026-12-24 yes the change in and back (1): "out of his back" (b)
+2026-12-24 yes the change of weapon (2): "each its own way" (a)
+2026-12-24 mixed claws (3): "the beast rises but with the left in wound mechanic. id make it a stack
+  "clawed" with 5 stacks, ofc the visuals on the mob are also there. leveling should also give a
+  slowness based debuff we have already, so it induces multiple stacks. the heavy is still the one
+  of beast rises, and not A, which means the effect of the claws is only applied once 5 stacks are
+  reached, then its fully reset to 0. its like a delayed hit-on-its-own"
+2026-12-24 yes night (4): "nightfall, should be buffed at night a bit, like hit speed or something"
+2026-12-24 mixed iron jaw (5): "woundup but id like more movement mechanics here. the concept and
+  graphics are kept tho. and id like the graphics to change: the iron jaw is not in the hand but
+  around the head like a "maulkorb". find a visually appealing way for that"
+2026-12-24 mixed tree (6): "timber and rootball somehow mechanically merged? suggest. and please
+  keep the tree  in his mouth that should look more fitting"
+2026-12-24 mixed steel (7): "what theyl eft in him must be used for the zombie i love it but it oes
+  not fit here. message the zombie and arrange together a base idea move i want it there!"
+2026-12-24 yes bone (8): "a, but heavy is c i love it"
+2026-12-24 mixed howl (9): "a, but i want stacks induced that are a "starre" because of fear, where
+  the enemies are in a state like in c. the top texture and the ground for that mob state should not
+  be shown but rather be made more general to be used by others aswell. "fearshock" could be the
+  stack and when applied for the stack count add to a sum of that shock, fully freezed. each stack
+  has a timer, timer is out: -1"
+2026-12-24 mixed pack (10): "the ring and the oldest as distinct weapons, rework the oldest
+  graphically for that, it should be more different than the ring. propose 3 ideas around it
+  (graphical ideas! attacks do not change)"

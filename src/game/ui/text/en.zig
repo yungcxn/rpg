@@ -35,6 +35,10 @@ pub const strings: Strings = .{
             .name = "Animal-ring",
             .about = "Worn: change into the leopard.",
         },
+        .salt_ring = .{
+            .name = "Salt-ring",
+            .about = "Worn: change into the pirate.",
+        },
         .thunder_scroll = .{
             .name = "A Billion Volt",
             .about = "In hand: forked bolts; hold heavy, a strike.",
@@ -539,6 +543,13 @@ pub const strings: Strings = .{
         .shadow = "Shadow",
         .bloodslash = "Bloodslash",
     }),
+    .hats = .init(.{
+        .tricorn = "The Colours",
+        .bicorn = "Load and Ram",
+        .navy = "Dropped Anchor",
+        .feather = "Paid in Gold",
+        .scarf = "All Hands",
+    }),
     .arms = .init(.{
         .saber = "Saber",
         .buster = "Buster",
@@ -591,6 +602,10 @@ pub const strings: Strings = .{
                 "Oh! You ran off from the fair, didn't you? I have no meat. Here, an apple. " ++
                     "Now _shoo!_",
             } },
+            .pirate = .{ .who = "Princess", .said = &.{
+                "Nurse said the drowned captain only comes for liars. I never lied. " ++
+                    "_Well._ Once.",
+            } },
         }),
         .vending = .init(.{
             .human = .{ .who = "Machine", .said = &.{"*Clunk...* sold out."} },
@@ -600,6 +615,7 @@ pub const strings: Strings = .{
             } },
             .vampire = null,
             .leopard = null,
+            .pirate = null,
         }),
     }),
     .controls = .{

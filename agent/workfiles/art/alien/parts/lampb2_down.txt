@@ -1,0 +1,149 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+beat peek1 0,0 0,0 0,1 0,1 0,1 0,0 0,0 0,0
+beat peek2 0,0 0,0 0,0 0,0 0,0 0,1 0,1 0,1
+beat peek3 0,1 0,1 0,1 0,0 0,0 0,0 0,0 0,0
+beat bob1 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat bob2 0,1 0,1 0,1 0,0 0,0 0,0 0,0 0,1
+beat bob3 0,0 0,1 0,1 0,1 0,1 0,0 0,0 0,0
+light G yWybbbbb
+light H bbyWybbb
+light I bbbbyWyb
+light J bbbbbbyW
+light A kkkkWWWk
+light B WWWWkkkW
+light C WWkkkkkW
+light D kkWWWWWk
+light E kkkWWkkk
+light F WWWkkWWW
+light 7 bnnnnnnn
+light 8 nbbnnnnn
+light 9 bbbnbbbb
+light 0 bbbbyybb
+part legs at 27 39 z 1
+.sbbnnnnn.
+.sbbkknnu.
+.sbn..nnu.
+.sbn..nnu.
+.sbn..nnu.
+.sbn..nnu.
+.sbn..nnn.
+sbbn..nnnn
+part body at 26 30 move breath z 2 cover 1
+ssssssoooouu
+.sssbnnnooo.
+..sbbbnnno..
+..sbbbnnnu..
+..sbbbnnnu..
+...bbbnnn...
+...bbbnnn...
+...bbbnnn...
+...bbbnnn...
+part armL at 22 30 on body z 3
+...sss
+..ssss
+..sssb
+..ssbn
+.sssn.
+.ssbn.
+.sbn..
+.sbn..
+.sbn..
+.sbn..
+.sbb..
+.sbbn.
+.bbbn.
+.y.yn.
+part armR at 36 30 on body z 3
+soo...
+nooo..
+kboo..
+knoo..
+.knoo.
+.knoo.
+..bno.
+..nno.
+..nnu.
+..nnu.
+..nnu.
+.bnnn.
+.bnnn.
+.yn.y.
+part feelers at 27 28 on head move lag z 4
+.bbbbbbbn.
+bbbybbybbn
+bbkbbkbbkn
+bbkbbkbbkn
+bbkbbksbks
+sbkbbkkoko
+sskkbs.oo.
+....ss....
+part head at 26 21 on body z 5
+....ssoo....
+..ssssssoo..
+.sssssssooo.
+ssssssssoouu
+.nkssssookn.
+.nkkksokkkn.
+..kWknnkWk..
+...nbbbbbn..
+...bbbbbb...
+part sail at 18 16 on head move lag z 0
+.......s......s.....o.......
+.......ss....0s....oo.......
+.......0s00000s0000o0.......
+.....000ss9999s999oo000.....
+ss0000999s8888s888o9990000oo
+..ss99988nn888s88nn88999oo..
+..0ss88888n777n77n88888oo0..
+..009nn8877n77n7n7788nn900..
+...098nnn77n77n7n77nnn890...
+..009888nn77n77n77nn888900..
+.ssss88877n777777n77888oooo.
+....sssnnnn777777nnnnooo....
+part lids at 25 17 on head move lag z 8
+..nnn.............
+.nbbbn............
+nbbbbbn...........
+nbbbbbn...........
+kbbbbbk.......nn..
+.kkkkk.......nbbn.
+..nnn.......nbbbbn
+............kbbbbk
+.............kkkk.
+..............nn..
+part lamp1 at 25 17 on head move lag z 9
+..kkk..
+.kyWyk.
+kyWAByk
+kyWAByk
+kyWABbk
+.kybbk.
+..kkk..
+part lamp2 at 37 21 on head move lag z 9
+..kk..
+.kyWk.
+kyCDyk
+kyCDbk
+.kbbk.
+..kk..
+part fin at 14 26 on armL z 2
+....................................
+....................................
+....................................
+....................................
+....................................
+....................................
+........s..................s........
+.......bbn................nbb.......
+....sbbbbn................nbbbbs....
+.....nnbbnn..............nnbbnn.....
+.....bbnnbn..............nbnnbb.....
+.....bbbbnnn............nnnbbbb.....
+.....bbnnnnn............nnnnnbb.....
+.....sn......................ns.....
+....................................
+....................................
+....................................
+....................................
+....................................

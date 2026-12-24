@@ -10,6 +10,7 @@ const class = @import("../fight/class.zig");
 const fight_form_vampire = @import("../fight/form/vampire.zig");
 const Player = @import("../Player.zig");
 const Pose = @import("Pose.zig");
+const player_form_pirate = @import("form/pirate.zig");
 const art_form_vampire = @import("../art/form/vampire.zig");
 const art_player = @import("../art/player.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
@@ -40,6 +41,7 @@ pub fn strip(player: *const Player) SheetStrip {
             arm_strip(player)
         else
             attack_strip(player, player.spec()),
+        .swap => look.idle.get(player.dir),
         .morph => unreachable,
     };
 }
@@ -84,7 +86,7 @@ pub fn loading(player: *const Player) ?*const Body {
     if (player.arms.charge < load.shown_from) return null;
     return switch (player.mode) {
         .idle, .walk, .run => fight_form_cyborg.loads.get(player.in_hand() orelse return null),
-        .roll, .attack, .morph => null,
+        .roll, .attack, .morph, .swap => null,
     };
 }
 
@@ -112,7 +114,7 @@ pub fn glow(player: *const Player, body: layout.Sprite) ?layout.Sprite {
     const lit_body = switch (player.mode) {
         .attack => pose(player).leveled,
         .idle, .walk, .run => player.fighter() == .ebur,
-        .roll, .morph => false,
+        .roll, .morph, .swap => false,
     };
     return if (lit_body) lit(body) else null;
 }
@@ -146,6 +148,7 @@ pub fn blade_class(player: *const Player) u8 {
 
 // each class's blade art row: its own by name, a scroll the hedgecutter's, the rest the claws'
 const blade_rows = blk: {
+    @setEvalBranchQuota(4000);
     var rows: std.EnumArray(combat.Weapon, u8) = .initFill(art_player.sword.claws);
     for (std.enums.values(combat.Weapon)) |weapon| {
         const name = if (class.is_scroll(weapon)) "hedgecutter" else @tagName(weapon);
@@ -174,7 +177,17 @@ pub fn smeared(player: *const Player) ?art_player.sword.Source {
 }
 
 pub fn frame(player: *const Player) u32 {
+    if (player.drawn_id() == .pirate) return player_form_pirate.shown(player).at;
     return frame_of(player, strip(player));
+}
+
+/// the foot of a walk's or a run's stride that is down, for the plants it brushes
+pub fn stride_half(player: *const Player) u1 {
+    const frames = if (player.drawn_id() == .pirate)
+        player_form_pirate.shown(player).strip.count
+    else
+        strip(player).frames;
+    return @intFromBool(frame(player) * 2 >= frames);
 }
 
 fn frame_of(player: *const Player, body: SheetStrip) u32 {
@@ -184,11 +197,11 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
             .walk => player.mode_ticks / ticks % body.frames,
             .run => player.mode_ticks * Player.walk_frame_ticks / (Player.run_frame_ticks * ticks) %
                 body.frames,
-            .idle, .roll, .attack, .morph => 0,
+            .idle, .roll, .attack, .morph, .swap => 0,
         };
     }
     const per: u32 = switch (player.mode) {
-        .idle => player.shape().idle_ticks,
+        .idle, .swap => player.shape().idle_ticks,
         .walk => Player.walk_frame_ticks,
         .run => Player.run_frame_ticks,
         .roll => return player.mode_ticks * body.frames / player.rolling.ticks,
@@ -300,10 +313,12 @@ pub fn sprite_at(player: *const Player, alpha: f32) layout.Sprite {
     );
 }
 
+// a cell of the sheet and its tiles; a body of the store has none (`drawn` places it)
 const BodyCell = struct { cell: u32, w: u8, h: u8 };
 
 // the body's cell on the sheet: a strip's own, the vampire's where his level's png was laid
 fn body_cell(player: *const Player) BodyCell {
+    if (player.drawn_id() == .pirate) return .{ .cell = cell.empty, .w = 1, .h = 2 };
     const body = strip(player);
     const source = body.cell(frame_of(player, body));
     if (player.drawn_id() != .vampire) return .{ .cell = source, .w = body.w, .h = body.h };
@@ -322,6 +337,7 @@ pub fn drawn(
     player: *const Player,
     placed: layout.Sprite,
 ) layout.Sprite {
+    if (player.drawn_id() == .pirate) return player_form_pirate.sprite(player, placed);
     const body = body_cell(player);
     const size: layout.Size = @bitCast(placed.size);
     const dx =

@@ -1,5 +1,5 @@
 # moth.py: round 2, The Moth: he wears its two wings, one folded over the other down his back, and the back learns to look. 2 a pale soft ruff; 3 two short wine wings, dusty edges,
-# his own red cape under them; 4 the wings long, two dark lids shut on them; 5 the wings black, torn, tailed, the lids rimmed, and on every blow they fly out behind him and stare.
+# his own red cape under them; 4 the wings long and black, two lids shut on them, half open on a heavy; 5 torn, their hem pale, the ruff high, his scarf long, and on every blow they fly out behind him and stare.
 # All cloth is drawn by hand at rest and bent as it moves (bend); a blow lays it out behind him (flung).
 from him import *
 from collections import deque
@@ -11,84 +11,97 @@ def clamp(v, a, b): return max(a, min(b, v))
 # ---- the ruff, first row one above his neck row, first column x -10
 RUFF = {
 ('down', 2): grid('''
-..ee............uu..
-..eeurrrrrrrrrruuu..
-..euuuurrrrruuuuuw..
-..uuuuuuurruuuuuww..
-..uwuuwuuuuuwuuwuw..
-...w..ww.ww..ww.....''', y0=-1),
+...e............e...
+...eerrrrrrrrrreu...
+..eueerrrrrrueeuu...
+..eeueeurrueeueuw...
+..wueeueeueeueeuw...
+...wuwueuueuwuuw....
+......w.uw.w........''', y0=-1),
 ('down', 3): grid('''
-...e............u...
-...euurrrrrrrruuw...
-...uuwwrrrrrwwuuw...
-....w...rrr...w.....''', y0=-1),
+...e............e...
+...eerrrrrrrrrreu...
+..euueerrrrueeuuu...
+..wuweueurueuwuuw...
+....w..w..w..w......''', y0=-1),
 ('down', 4): grid('''
-..ee............uu..
-..eeurrrrrrrrrruuu..
-..eeuuurrrrruuuuuw..
-...uuuuwrrrwuuuuw...
-...wuuw..rr..wuuw...
-.....w...r....w.....''', y0=-1),
+..ee............e...
+..eeerrrrrrrrrreeu..
+.eeueerrrrrrueeueu..
+.eueeueurrrueeueuuw.
+.wueeueurrruueeueuw.
+..wuwuw.rrr.wuwuuw..
+....w...kr....w.....''', y0=-1),
 ('down', 5): grid('''
-..ee............ue..
-.eeeurrrrrrrrrruuue.
-.eeuuuurrrrruuuuuuw.
-..euuuuwrrrwuuuuuw..
-..wuuwu.krr..wuuuw..
-...w..w..rr...w.w...
-.........rr.........
-.........r..........''', y0=-1),
+..ee............eu..
+.eeeerrrrrrrrrreeuu.
+.eeeeerrrrrrueeeuuu.
+.eeueueurrrueueuuuw.
+.ueuweuerrruuwueuuw.
+..wu.wukrrkrwu.wuw..
+...w...rrkkrr...w...
+.......rrkkrr.......
+.......rr..rr.......
+.......r...kr.......
+.......r............''', y0=-1),
 ('up', 2): grid('''
-....eeeuuuuuuu......
-...eeuuuuuuuuuuu....
-..eeuuuuuuuuuuuuuu..
-..euuuuuuuuuuuuuuw..
-..uuwuuuwuuuwuuuww..
-...w.www.www.www....''', y0=-1),
+....rrrrrrrrrrrr....
+...eeeeeeeeeeeuu....
+..eeueeueeeueeuuuu..
+..eueeueeueeueeuuw..
+..wueuueuueueuuuuw..
+...w.uw.wuw.wuw.w...
+......w..w...w......''', y0=-1),
 ('up', 3): grid('''
 ....rrrrrrrrrrrr....
-...eeuuuuuuuuuuuu...
-...uuwuuuwuuuwuuw...
-....w..ww..ww..w....''', y0=-1),
+...eeeeeeeeeeeuu....
+..eueeueeeueeueuuu..
+..wuewuuewueuwuuuw..
+....w..w..w..w.w....''', y0=-1),
 ('up', 4): grid('''
 ....rrrrrrrrrrrr....
-..eeeuuuuuuuuuuuuu..
-..eeuuuuuuuuuuuuuw..
-...uuwuuwwuuuwuuw...
-....w..w....w..w....''', y0=-1),
+..eeeeeeeeeeeeeeuu..
+.eeueeueeeueeueeuuu.
+.weuwueuweuuwueuwuw.
+..w..uw..uw..uw..w..''', y0=-1),
 ('up', 5): grid('''
-....rrrrrrrrrrrr....
-..eeeeuuuuuuuuuuue..
-.eeeuuuuuuuuuuuuuuw.
-.euuuuwuuwwuuuwuuuw.
-..uw.ww.w...ww.wuw..
-...w............w...''', y0=-1),
+..eerrrrrrrrrrrreu..
+.eeeeeeeeeeeeeeeeuu.
+.eeeueeeueeeueeeuuu.
+.ueuweuwuewueuwueuw.
+..w..w..w...w...w...''', y0=-1),
 ('right', 2): grid('''
 ...ee...............
-..eeuuurrrr.........
-..euuuuuuuu.........
-.euuuuuuuuw.........
-.uuwuuwuuw..........
-..w..w..w...........''', y0=-1),
+..eeeerrrr..........
+..eueeueeu..........
+..eeueeueu..........
+..wueeuuuw..........
+...wuwueuw..........
+......w.w...........''', y0=-1),
 ('right', 3): grid('''
-....e...............
-...eeuurrrr.........
-...euuuuur..........
-....w.uuw...........''', y0=-1),
-('right', 4): grid('''
 ...ee...............
-..eeuuurrrrr........
-..eeuuuuuurr........
-..euuuuuuwr.........
-...uw.uuw...........
-...w...w............''', y0=-1),
+..eeeerrrr..........
+..eueeueeur.........
+..wuwueuwuw.........
+....w..w.w..........''', y0=-1),
+('right', 4): grid('''
+..eee...............
+.eeeeerrrr..........
+.eueeueeurrr........
+.eeueeueuurr........
+.wueuueuuwr.........
+..w.uw.uw...........''', y0=-1),
 ('right', 5): grid('''
 ..eee...............
-.eeeuuurrrrr........
-.eeuuuuuuurr........
-.eeuuuuuuwrr........
-..uuw.uuw.rr........
-..w....w...r........''', y0=-1),
+.eeeeerrrr..........
+.eeeeeeeurrr........
+.eueeeeueurrr.......
+.eueueuueurrr.......
+.wuewuwuwrrrr.......
+..wu.w.w.rr.........
+...w.....rrr........
+..........rr........
+..........r.........''', y0=-1),
 }
 # ---- the two wings at rest, first row one under his neck row. from behind the right one lies over the left, its edge runs aslant; from the side one; from the front their edges
 WING = {
@@ -96,171 +109,214 @@ WING = {
 ....wwwwwwwwwwww....
 ....wwwwwwwwwuww....
 ...wwwwwwwwwuwwww...
-...wwwwwwwwuwwwww...
-...wwwwwwwuwwwwwww..
-..wwwwwwwuwwwwwwwu..
-..uwwwwuu.uwwwwwuu..
-..uuuuu.....uuuuu...
-..uu...........uu...'''),
+...wwuuwwwwwuwwuw...
+...wuwwuuwwuwuuww...
+...wwwwwwuwuwwwwuu..
+..uuwwwwwuuwwwwuuu..
+..uuuuuuu..uuuuuu...'''),
 ('up', 4): grid('''
-....wwwwwwwwwwww....
-...wwwwwwwwwwwwww...
-...wwwwwwwwwuwwww...
-..wwwwwwwwwwuwwwww..
-..wwwwwwwwwuwwwwww..
-..wwwwwwwwwuwwwwww..
-..uwwwwwwwuwwwwwwu..
-..kuuwwwuukuwwwuuk..
-..kkkuuuk.kkuuukkk..
-..kkk..........kkk..'''),
+....kkkkkkkkkkkk....
+...kkkkkkkkkkkkkk...
+...kkkkkkkkkwkkkk...
+..ukkkkkkkkkwkkkku..
+..ukkkkkkkkwkkkkku..
+..ukkkkkkkkwkkkkku..
+..uukkkkkkwkkkkkuu..
+..wuuuukkwuukkuuuw..
+...wwuuuuwwuuuuww...'''),
 ('up', 5): grid('''
 ....kkkkkkkkkkkk....
 ...kkkkkkkkkkkkkk...
-..ukkkkkkkkkukkkku..
-..ukkkkkkkkkukkkku..
-..ukkkkkkkkuwkkkku..
-..uukkkkkkkuwkkkuu..
-..euukkkkkuwkkkkuu..
-.eeuuukkkuwkkkuuuue.
-.eeu.uuuu..uuuu.uue.
-.eu...u......u...uu.
-.e................u.'''),
+..kkkkkkkkkkwkkkkk..
+..ekkkkkkkkkwkkkku..
+..ekkkkkkkkwkkkkku..
+..ekkkkkkkkwkkkkku..
+.eekkkkkkkwkkkkkkuu.
+.ekkkkkkkkwkkkkkkku.
+.eeekkkeekuekkkuuuu.
+.e.eeeee..eeuuuu..u.
+.e..ee......uu....u.'''),
 ('right', 3): grid('''
-....wwwwwwu.........
-...wwwwwwwu.........
-...wwwwwwu..........
-..wwwwwwwu..........
-..wwwwwwu...........
-.wwwwwuu............
-.uuuuu..............
-.uu.................'''),
-('right', 4): grid('''
+....wwwwwwwu........
 ....wwwwwwwu........
 ...wwwwwwwwu........
-...wwwwwwwwu........
-..wwwwwwwwu.........
-..wwwwwwwwu.........
-.uwwwwwwwu..........
-.kuuwwwwuu..........
-.kkkuuuuk...........
-.kkkk...............'''),
+...wuuwwwwu.........
+..wuwwuuwwu.........
+..wwwwwwuu..........
+..uwwwwuu...........
+.uuuuuu.............
+.eu.................'''),
+('right', 4): grid('''
+....kkkkkkku........
+...kkkkkkkku........
+...kkkkkkkku........
+..ukkkkkkku.........
+..ukkkkkkku.........
+..ukkkkkkku.........
+..uukkkkuu..........
+..wuuuuuu...........
+...wwww.............'''),
 ('right', 5): grid('''
-....kkkkkkkwu.......
-...kkkkkkkkwu.......
-..ukkkkkkkkwu.......
-..ukkkkkkkwu........
-..ukkkkkkkwu........
-.uukkkkkkwu.........
-.euuukkkkwu.........
-eeu.uuukuu..........
-eu...uu.u...........
-e...................'''),
+....kkkkkkkkk.......
+...kkkkkkkkkk.......
+..kkkkkkkkkkk.......
+..ekkkkkkkkk........
+..ekkkkkkkkk........
+.eekkkkkkkkk........
+.ekkkkkkkkee........
+eeekkeekkeu.........
+ee.eee.eee..........
+e...e...e...........'''),
 ('down', 3): grid('''
 ...wwwu......uwww...
 ...wwwu......uwww...
+...wwwu......uwww...
+...uwwu......uwwu...
+...wuu........uuw...
 ..wwwu........uwww..
-..wwwu........uwww..
-..wwu..........uww..
-..wuu..........uuw..
-..uu............uu..'''),
+..uuu..........uuu..'''),
 ('down', 4): grid('''
-...wwwwu....uwwww...
-..wwwwwu....uwwwww..
-..wwwwwu....uwwwww..
-..wwwwu......uwwww..
-..uwwwu......uwwwu..
-..kuuuu......uuuuk..
-..kkkk........kkkk..
-..kk............kk..'''),
+...kkkkkk..kkkkkk...
+...kkkkkk..kkkkkk...
+..kkkkkkk..kkkkkkk..
+..ukkkkk....kkkkku..
+..ukkkkk....kkkkku..
+..ukkkkk....kkkkku..
+..uukkku....ukkkuu..
+..wuuuu......uuuuw..'''),
 ('down', 5): grid('''
-...kkkkwu..uwkkkk...
-..kkkkkwu..uwkkkkk..
-..ukkkkwu..uwkkkku..
-..ukkkwu....uwkkku..
-..uukkwu....uwkkuu..
-.euukwu......uwkuuu.
-.eeuuu........uuuue.
-.eu.u..........u.uu.
-.e................u.'''),
+..kkkkkk....kkkkkk..
+..kkkkkk....kkkkkk..
+..kkkkkk....kkkkkk..
+..ekkkkk....kkkkku..
+..ekkkkk....kkkkku..
+.eekkkkk....kkkkkuu.
+.ekkkkkk....kkkkkku.
+.eekekku....ukkukuu.
+.e.eeuu......uuuu.u.
+.e..e..........u..u.'''),
 }
 HOLD = 3                                             # rows under the ruff that never lift: there the wings are sewn on
 # ---- the eyes, the left one (its inner end is the lower one), the other mirrored. shut, a crack, half, the stare
 EYE = {4: [rows_('''
-.kk.....
-.kkkk...
-..kkkkk.
-...ukkk.
-.....uu.'''), rows_('''
-.kk.....
-.kkkk...
-..ksskk.
-...kksk.
-.....kk.'''), rows_('''
-.kkk....
-.sskkkk.
-..skksk.
-...ksskk
-....kkk.''')], 5: [rows_('''
 .uu.....
-.wwuu...
-..wwwwu.
-..kkwww.
-....kkk.'''), rows_('''
+..wuuw..
+...wwuu.
+.....w..'''), rows_('''
 .uu.....
-.swwuu..
-..sskww.
-...kssk.
-.....kk.'''), rows_('''
-.uuu....
-.sskuuu.
-..skkssu
-..sskkss
-....ssk.'''), rows_('''
-sss.....
-sskss...
+.wwuuw..
+..swwuu.
+...kssu.'''), rows_('''
+.uu.....
+.wwuuu..
+.sswwuu.
+..skksw.
+...sss..''')], 5: [rows_('''
+.uu.....
+..wuuw..
+...wwuu.
+.....w..'''), rows_('''
+.uu.....
+.wwuuu..
+.sswwuu.
+..skssu.
+....ss..'''), rows_('''
+.uu.....
+ssuuuu..
+.skkuuu.
 .skksss.
-.sskksss
-..sskkss
-....ssss''')]}
+..ssss..'''), rows_('''
+.ss.....
+sssss...
+sskkss..
+.skksss.
+..sssss.
+....ss..''')], 6: [rows_('''
+.uu.....
+..wuuuw.
+...wwuuu
+.....ww.'''), rows_('''
+.uu.....
+.wwuuuw.
+.sswwuuu
+..sskksu
+....sss.'''), rows_('''
+.ss.....
+ssuuuu..
+.sskkuuu
+.ssskkss
+..ssssss
+....sss.'''), rows_('''
+.ss.....
+sssss...
+ssskkss.
+.sskkkss
+.ssskkss
+..ssssss
+....sss.''')], 7: [rows_('''
+..uu..
+wuuuw.
+uuww..
+.w....'''), rows_('''
+..uu..
+wuuuww
+uuwws.
+.skss.
+..ss..'''), rows_('''
+...ss.
+.uuuss
+uukkss
+sskks.
+.ssss.
+.sss..'''), rows_('''
+...ss.
+.sssss
+sskkss
+sskks.
+ssskss
+.ssss.
+..ss..''')]}
 EYEAT = {4: 2, 5: 2}                                 # the first row of the eyes on the wings
 # ---- the wings thrown out behind him by a blow to the right: his back comes round to us. last column where they are sewn on (x -2), first row 4 over his neck row
 FLUNG = {3: grid('''
-..........uuu.......
-.......uuuwwwuu.....
-.....uuwwwwwwwwuu...
-....uwwwwwwwwwwwwu..
-...uwwwwwwwwwwwwwww.
-...uuwwwwwwwwwwwwwww
-....uuwwwwwwwwwwwwww
-......uuwwwwwwwwwww.
-........uuuwwwwwrr..
-...........uuurrr...''', -21, -4), 4: grid('''
-.....uuuu...........
-...uuwwwwuuu........
-..uwwwwwwwwwuuu.....
-..uwwwwwwwwwwwwuu...
-.uwwwwwwwwwwwwwwwu..
-.uwwwwwwwwwwwwwwwww.
-.uwwwwwwwwwwwwwwwwww
-.uuwwwwwwwwwwwwwwwww
-..uuwwwwwwwwwwwwwww.
-....uuwwwwwwwwwwwr..
-......uuuwwwwwwrrr..
-.........uuuuurrr...''', -21, -4), 5: grid('''
-...eu...............
-..eukuuuu...........
-..uukkkkkuuuu.......
-.eukkkkkkkkkkuuu....
-.eukkkkkkkkkkkkkuu..
-eukkkkkkkkkkkkkkkkw.
-.uukkkkkkkkkkkkkkkkw
-eeukkkkkkkkkkkkkkkkw
-.euukkkkkkkkkkkkkkw.
-..u.uukkkkkkkkkkkwr.
-.e...euukkkkkkkwwrr.
-......e.uuukkwwrrr..
-.........u.uuurrr...''', -21, -4)}
-FLUNGEYE = {4: (-19, -1, -11, 0), 5: (-19, -2, -10, -1)}      # first px of the two eyes on it
+.............uuuu...
+.........uuuuwwwwuu.
+......uuuwwwwwwwwwww
+.....uwwwwwuuwwwwwww
+......uwwuuwwuuwwwww
+......uuwwwwwwwuuwww
+........uuwwwwwwwwww
+..........uuuwwwwwr.
+.............uuurrr.
+...............rrr..''', -21, -4), 4: grid('''
+..uuu...............
+.uukkuuuu...........
+.ukkkkkkkuuuu.......
+.uukkkkkkkkkkuuuu...
+..ukkkkkkkkkkkkkkuu.
+..ukkkkkkkkkkkkkkkkk
+..uukkkkkkkkkkkkkkkk
+...ukkkkkkkkkkkkkkkk
+...uukkkkkkkkkkkkkk.
+....uuwkkkkkkkkkkkr.
+......uuwwkkkkkkrrr.
+.........uuuuwwurr..
+.............uurrr..''', -21, -4), 5: grid('''
+.ee..e..............
+.eekeeeee...........
+..ekkkkkkeeee.......
+.eekkkkkkkkkkeee....
+..ekkkkkkkkkkkkkeeu.
+.eekkkkkkkkkkkkkkkkk
+eeekkkkkkkkkkkkkkkkk
+..ekkkkkkkkkkkkkkkkk
+.eekkkkkkkkkkkkkkkk.
+..uukkkkkkkkkkkkkkr.
+.uu.uukkkkkkkkkkkrrr
+.u...uuukkkkkkwurrr.
+.......uu.uuuwu.rrr.
+..............rrr...''', -21, -4)}
+FLUNGEYE = {4: (-19, -2, -11, -1), 5: (-19, -2, -10, -1)}      # first px of the two eyes on it
 
 def seen_from(fr):                                   # the side of him a frame shows: in the spin and some casts not the way he faces
     if fr.act == 'roll' or fr.act in ('idle', 'walk', 'run'): return fr.dir
@@ -272,17 +328,17 @@ def move_(h):                                         # once a frame: how far th
     if m['at'] == h.t: return m
     m['at'] = h.t; sp = min(3.6, math.hypot(h.vx, h.vy)); going = h.act in ('walk', 'run', 'roll'); hit = h.arc is not None
     if m['dir'] != h.dir: m['dir'] = h.dir; m['x'] *= -.2; m['vx'] = -1.6 if h.dir in ('right', 'down') else 1.6; m['vl'] += .12; m['hist'] = deque([m['x']] * 8, 8)
-    aim = -clamp(h.vx, -3.6, 3.6) * (1.9 if not hit else .5) + math.sin(h.t * .07) * .5 + (3 * math.sin(h.i * 1.047 + .6) * min(1, sp / 2) if going and h.act != 'roll' and abs(h.vy) > abs(h.vx) else 0); m['vx'] = (m['vx'] + (aim - m['x']) * .16) * .74; m['x'] = clamp(m['x'] + m['vx'], -8, 8)
+    aim = -clamp(h.vx, -3.6, 3.6) * (1.9 if not hit else .5) + math.sin(h.t * .07) * .5 + (1.9 * math.sin(h.i * 1.047 + .6) * min(1, sp / 2) if going and h.act != 'roll' and abs(h.vy) > abs(h.vx) else 0); m['vx'] = (m['vx'] + (aim - m['x']) * .16) * .74; m['x'] = clamp(m['x'] + m['vx'], -8, 8)
     aim = (sp / 3.6) * (.5 if abs(h.vx) > abs(h.vy) else .45 if h.vy < 0 else .6) * going * (1 + .3 * math.cos(h.i * 2.1)); m['vl'] = (m['vl'] + (aim - m['lift']) * .16) * .72; m['lift'] = clamp(m['lift'] + m['vl'], 0, 1)
     m['vf'] = (m['vf'] + (sp / 3.6 * .22 * going - m['flare']) * .18) * .72; m['flare'] = clamp(m['flare'] + m['vf'], -.15, .5)
     beat = -1 if going and h.act != 'roll' and h.i % 3 == 0 else .5 if going else 0; m['vb'] = (m['vb'] + (beat - m['bob']) * .3) * .7; m['bob'] = clamp(m['bob'] + m['vb'], -1.6, 1.6)
-    aim = ((.2 if m.get('big') else -.1), 1.35, 1.35, .75, .3)[h.ph] if hit else 0; m['vw'] = (m['vw'] + (aim - m['whip']) * .34) * .74; m['whip'] = clamp(m['whip'] + m['vw'], -.4, 1.25); m['stare'] = h.t >= m['open'] and h.t < m['till']
+    aim = ((.8 if m.get('big') else .6), 1.35, 1.35, .9, .45)[h.ph] if hit else .64 + .07 * math.sin(h.i * 1.047) if h.act == 'run' and abs(h.vx) > abs(h.vy) else 0; m['vw'] = (m['vw'] + (aim - m['whip']) * (.46 if m.get('big') and h.ph in (1, 2) else .16 if m.get('big') and h.ph == 0 else .34 if hit else .24)) * .74; m['whip'] = clamp(m['whip'] + m['vw'], -.4, 1.25 if hit or m['whip'] > .76 else .76); m['stare'] = h.t >= m['open'] and h.t < m['till']
     m['eye'] = min(m.get('cap', 3), m['eye'] + m.get('fast', 1.2)) if m['stare'] else max(0, m['eye'] - .34); m['hist'].appendleft(m['x']); return m
-def off(m, v, t, k=1.0): return m['hist'][round(v * 5)] * v ** 1.25 * k + math.sin(t * .5 - v * 4.2) * v * (.2 + 1.1 * m['lift'])
+def off(m, v, t, k=1.0): return m['hist'][round(v * 5)] * v ** 1.25 * k + math.sin(t * .5 - v * 4.2) * v * (.2 + .7 * m['lift'])
 def bend(pic, m, t, ax, y0, k=1.0, lift=0., wide=0., pin=0):      # a drawn cloth hung from its first rows: the hem lags, rises (rows drawn together) and widens round pin
-    H = max(y for _, y in pic); n = max(HOLD + 1, H - round(lift * 4)); out = {}; dx = {}
+    H = max(y for _, y in pic); n = max(HOLD + 1, H - round(lift * (4 if k == 1 else 2.4))); out = {}; dx = {}
     for y in range(n + 1):
-        v = max(0, y - HOLD + 1) / (n - HOLD + 1); r = y if y < HOLD else HOLD + round((y - HOLD) * (H - HOLD) / (n - HOLD)); d = dx[y] = round(off(m, v, t, k))
+        v = max(0, y - HOLD + 1) / (n - HOLD + 1); r = y if y < HOLD else HOLD + round((y - HOLD) * (H - HOLD) / (n - HOLD)); d = round(off(m, v, t, k)); d = dx[y] = clamp(d, dx.get(y - 1, 0) - 1 - (k == 1), dx.get(y - 1, 0) + 1 + (k == 1)) if k == 1 else clamp(d, max(-2, dx.get(y - 1, 0) - 1), min(2, dx.get(y - 1, 0) + 1))
         for x in range(-34, 34):
             c = pic.get((round((x - d - pin) / (1 + wide * v)) + pin, r))
             if c: out[ax + x, y0 + y] = c
@@ -293,29 +349,31 @@ def eye_at(out, level, n, x, y, turn=False):         # an eye, whole, on the clo
             if c != '.' and (x + i, y + j) in out: out[x + i, y + j] = c
 def opening(level, m): return min(len(EYE[level]) - 1, int(m['eye'] * (1 if level == 5 else .67) + .3))
 def back_(level, m, t, ax, ny):
-    out, to = bend(WING['up', level], m, t, ax, ny + 1, .8, m['lift'] + .5 * max(0, m['whip']), m['flare'] + .22 * max(0, m['whip']))
+    out, to = bend(WING['up', level], m, t, ax, ny + 1, .8, m['lift'] + .5 * max(0, m['whip']), m['flare'] * .45 + .22 * max(0, m['whip']))
     if level > 3: n = opening(level, m); eye_at(out, level, n, *to(-8, EYEAT[level])); eye_at(out, level, n, *to(0, EYEAT[level]), True)
     return out
 def side_(level, m, t, ax, ny): return bend(WING['right', level], m, t, ax, ny + 1, 1, m['lift'], clamp(m['flare'] - .3 * m['whip'], -.2, .6), 1)[0]
 def front_(level, m, t, ax, ny):
-    w = m['flare'] + .3 * max(0, m['whip']); return bend(WING['down', level], m, t, ax, ny + 1, .5, m['lift'] + .4 * max(0, m['whip']), w)[0]
+    w = m['flare'] * .35 + .3 * max(0, m['whip']); return bend(WING['down', level], m, t, ax, ny + 1, .5, m['lift'] + .4 * max(0, m['whip']), w)[0]
 def flung(level, m, t, ax, ny):                      # laid out behind him by the blow: it unfolds from the seam, its end comes later and sinks first
-    q = clamp(m['whip'], .3, 1.1); late = clamp(1 - q, 0, 1); pic = FLUNG[level]; out = {}; sag = lambda d: round(late * (d / 19) ** 2 * 7 + math.sin(t * .6 - d * .3) * .8 * d / 19); tall = .72 + .28 * min(1, q)
+    q = clamp(m['whip'], .3, 1.05); late = clamp(1 - q, 0, 1); pic = FLUNG[level]; out = {}; sag = lambda d: round(late * (d / 19) ** 2 * 8 + math.sin(t * .6 - d * .3) * (.8 + 2.6 * late) * d / 19); tall = .72 + .28 * min(1, q)
     for d in range(round(20 * q)):
         s = -2 - round(d / q)
         for y in range(-6, 14):
             c = pic.get((s, round((y - 2) / tall) + 2))
             if c: out[ax - 2 - d, ny + y + sag(d)] = c
     if level > 3:
-        n = opening(level, m); a, b, c, e = FLUNGEYE[level]
-        for x, y, turn in ((a, b, False), (c, e, True)): d = round((-2 - (x + 4)) * q); eye_at(out, level, n, ax - 2 - d - 4, ny + round((y - 2) * tall) + 2 + sag(d), turn)
+        n = min(opening(level, m), 3 if q > .7 else 1 if q > .5 else 0); a, b, c, e = FLUNGEYE[level]
+        far = round((12 + (level == 5)) * q)
+        for x, y, turn in ((a, b, False), (c, e, True)): d = far - (8 + (level == 5)) * turn; eye_at(out, (7 if turn else 6) if level == 5 else 4, n, ax - 2 - d - 4, ny + round((y - 2) * tall) + 2 + sag(d), turn and level == 4)
     return out
 def ruff(level, V, m, ax, ny):                       # it sits on his shoulders; its outer tufts bob a px behind his step, a blow throws its loose back part out
     out = {}; b = m['bob']
     for (x, y), c in RUFF[V, level].items(): d = round(b * max(0, abs(x + .5 + 2 * (V == 'right')) - 4.5) / 4); out[x + ax, y + ny + d] = c
     if V == 'right' and level == 2 and m['whip'] > .3:
         for (x, y), c in list(out.items()):
-            for k in range(1, 1 + round(m['whip'] * 3.2 * clamp((ax - 3 - x) / 5, 0, 1))): out.setdefault((x - k, y - (k > 1)), c)
+            L = round(m['whip'] * (4.6, 2.2, 3.8, 1.6, 3)[y % 5] * clamp((ax - 3 - x) / 5, 0, 1))
+            for k in range(1, 1 + L): out.setdefault((x - k, y - (k > 1)), 'w' if k == L and L > 1 else 'u' if k > 1 or y % 2 else 'e')
     return out
 def under(fr, V, level):                             # him as he is; from behind, under long wings, his own cape ends higher and his boots are seen
     if V != 'up' or level < 4 or fr.act not in STRIPS: return dict(fr.px)
@@ -343,9 +401,11 @@ def dress_(h, fr, level):
     if level > 2:
         if V == 'up': front = back_(level, m, h.t, ax, ny)
         elif V == 'down': front = front_(level, m, h.t, ax, ny)
-        elif m['whip'] > .32: behind = flung(level, m, h.t, ax, ny)
+        elif m['whip'] > .32:
+            behind = flung(level, m, h.t, ax, ny)
+            if level > 3: gone = {p for p, a in fr.part.items() if a == 'cloth' and p[0] < ax - 3 and p[1] < ny + 7}; body = {p: c for p, c in body.items() if p not in gone and not (fr.part.get(p) == 'ink' and p[0] < ax - 2 and any((p[0] + a, p[1] + b) in gone for a, b in N4))}
         else: front = side_(level, m, h.t, ax, ny)
-    front.update(ruff(level, V, m, ax, ny))
+    front.update({p: c for p, c in ruff(level, V, m, ax, ny).items() if not behind or level == 2 or p[0] >= ax - 4 or p[1] < ny + 1 and p[0] >= ax - 7})
     front = {p: c for p, c in ink(front).items() if p not in held}
     if behind: behind = {p: c for p, c in ink(behind).items() if p not in body and p not in front}
     seen = {**behind, **body, **front}; behind.update({(x + a, y + b): 'k' for (x, y), c in seen.items() if c != 'k' for a, b in N4 if (x + a, y + b) not in seen})
@@ -374,20 +434,21 @@ def tumble(h, fr, level, m):                         # the roll: cape and ruff g
             d, v, way = min((math.hypot(x - ax - (bx - ax) * q, y - ay - (by - ay) * q), (i + q) / 3, (x - ax) * (by - ay) - (y - ay) * (bx - ax)) for i, ((ax, ay), (bx, by)) in enumerate(zip(S, S[1:])) for q in [clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1)])
             if v < .3 and d <= fluff * (1.12 - .3 * noise2(x, y, 4)): out[x, y] = 'f'
             elif v < end and d <= lerp(2.6, 3.4, v) * (1 if v < end - .25 or level < 5 else .5 + .75 * noise2(round(d * (1 if way > 0 else -1)), 0, 2)):
-                out[x, y] = 'r' if v > end - .1 else 'u' if (d > 1.9) != (level == 4) or .72 < v < .8 else 'w'
+                out[x, y] = 'r' if v > end - .1 and level < 4 else ('eu'[way < 0] if level == 5 else 'u') if d > 1.9 or v > end - .08 else 'k' if level > 3 else 'w'
     if level > 3:
         E = TINY[level]; ax, ay = S[1]; bx, by = S[2]; ex, ey = round(lerp(ax, bx, .55)) - 3, round(lerp(ay, by, .55)) - 2
         for j, r in enumerate(E):
             for i, c in enumerate(r):
                 if c != '.' and out.get((ex + i, ey + j), 'f') != 'f': out[ex + i, ey + j] = c
     for (x, y), c in list(out.items()):
-        if c == 'f': out[x, y] = 'w' if (x, y + 1) not in out or out.get((x, y + 1)) in 'wrk' else 'e' if (x, y - 1) not in out and x <= S[0][0] else 'u'
+        if c == 'f': out[x, y] = 'w' if (x, y + 1) not in out or out.get((x, y + 1)) in 'wrk' else 'e' if ((x, y - 1) not in out or (x, y - 2) not in out or (x + y) % 3 == 0) and x <= S[0][0] + 2 else 'u'
     face = {p for p, a in fr.part.items() if a in ('face', 'hand')}; face |= {p for p, c in fr.px.items() if c == 'k' and any((p[0] + a, p[1] + b) in face for a, b in N4)}
     look = Look(dict(fr.px), {}, {p: c for p, c in ink(out).items() if p not in face}); return Look(mir(look.body), {}, mir(look.front)) if left else look
 def over_(h, fr, level, m):
-    before, W, H, cy, turned = OVER[fr.dir][fr.i]; calm = {**m, 'lift': 0, 'flare': 0, 'hist': [0] * 8, 'bob': 0, 'whip': 0, 'eye': m['eye'] * before}; pic = ruff(level, 'up', calm, 0, -11)
+    before, W, H, cy, turned = OVER[fr.dir][fr.i]; calm = {**m, 'lift': 0, 'flare': 0, 'hist': [0] * 8, 'bob': 0, 'whip': 0, 'eye': 0}; pic = ruff(level, 'up', calm, 0, -11)
     if level > 2: pic = {**back_(level, calm, h.t, 0, -11), **pic}
     else: H = 5; cy += 3 if turned else -2
+    if turned: pic = {p: {'r': 'w', 'e': 'u', 'u': 'w'}.get(c, c) for p, c in pic.items()}      # upside down it lies in the shade: a pale band there was a grin
     y0, y1 = min(y for _, y in pic), max(y for _, y in pic); out = {}
     for j in range(H):
         q = round(j / (H - 1) * (y1 - y0)); y = y1 - q if turned else y0 + q; k = W / 20 * (.8 if j in (0, H - 1) else 1)
@@ -396,7 +457,7 @@ def over_(h, fr, level, m):
             if c and cy - H // 2 + j < 2: out[x, cy - H // 2 + j] = c if before or c in 'uer' else 'w'
     shoe = {p for p, a in fr.part.items() if a == 'hand'}; shoe |= {p for p, c in fr.px.items() if c == 'k' and any((p[0] + a, p[1] + b) in shoe for a, b in N4)}; body = dict(fr.px); out = ink(out)
     return Look(body, {}, {p: c for p, c in out.items() if p not in shoe}) if before else Look(body, out)
-# ---- the dust: small flat flakes that rock down, turn edge on and lie for a moment; at 5 one in four is dull red
+# ---- the dust: small flat flakes that rock down, turn edge on and lie for a moment
 FLAKES = [rows_(t) for t in ("""
 eu.
 uuw
@@ -407,34 +468,41 @@ eu
 .w""", """
 uuuw
 .ww.""")]
-def flake(c, x, y, up, vx=0., vu=0., seed=0, red=False, wait=0):
-    t0 = c.t + wait; p = random.Random(seed * 13 + t0 * 7); ph, w, wide, drop = p.uniform(0, 6), p.uniform(.15, .22), p.uniform(2.5, 4.5), p.uniform(.36, .52); F = FLAKES[2 if red else p.randrange(4)]; out = lambda k: 1 - math.exp(-k / 6)
+def flake(c, x, y, up, vx=0., vu=0., seed=0, wait=0):
+    t0 = c.t + wait; p = random.Random(seed * 13 + t0 * 7); ph, w, wide, drop = p.uniform(0, 6), p.uniform(.15, .22), p.uniform(2.5, 4.5), p.uniform(.36, .52); F = FLAKES[p.randrange(4)]; out = lambda k: 1 - math.exp(-k / 6)
     at = lambda k: (x + vx * 6 * out(k) + (math.sin(ph + k * w) - math.sin(ph)) * wide * min(1, k / 9), up + vu * 6 * out(k) - drop * k * min(1, k / 10)); down = next((k for k in range(5, 200) if at(k)[1] <= 0), 200)
     def d(sc, t):
         k = t - t0
         if k < 0 or k > down + 14: return
         lies = k >= down; a, up_ = at(min(k, down)); edge = not lies and abs(math.cos(ph + k * w)) < .38; rows = F[-1:] if lies or edge else F
-        sc.put(Cell({(i, j): 'r' if red and q in 'eu' else 'w' if lies and (k > down + 7 or q == 'e') else q for j, r in enumerate(rows) for i, q in enumerate(r) if q != '.'}, red and not lies), a, y, lift=max(0, up_), shadow=False, z=-.4 if lies else 1)
+        sc.put(Cell({(i, j): 'w' if lies and (k > down + 7 or q == 'e') else q for j, r in enumerate(rows) for i, q in enumerate(r) if q != '.'}), a, y, lift=max(0, up_), shadow=False, z=-.4 if lies else 1)
     c.each.append(d)
 def shed(c, h, level, n, way=0., up=0., spread=6, high=(4, 11)):      # n flakes off his ruff and cape, thrown his way or against it
-    for i in range(n): q = noise2(i, h.t, 5); flake(c, h.x - 3 * h.f * (h.dir in ('left', 'right')) + (q - .5) * 2 * spread, h.y + 1 + i % 2, lerp(*high, noise2(i, h.t, 9)), way * (.5 + q), up * (.4 + .8 * noise2(i, h.t, 2)), i, level == 5 and (i + h.t) % 4 == 0)
-def cloud(c, x, y, up, r, way, n=3):                 # a dry breath of dust, brown, low, soon torn
-    for i in range(n): c.puff(x + way * i * 2.4, y + (i % 2) * 2 - 1, up + i % 2 * 3, r * (1 - .18 * i), 'euuww', 11 + 2 * i, vx=way * (1.1 + .3 * i), vu=.12, grow=1.25, wait=i, z=-.2)
+    for i in range(n): q = noise2(i, h.t, 5); flake(c, h.x - 3 * h.f * (h.dir in ('left', 'right')) + (q - .5) * 2 * spread, h.y + 1 + i % 2, lerp(*high, noise2(i, h.t, 9)), way * (.5 + q), up * (.4 + .8 * noise2(i, h.t, 2)), i)
+BREATH = [q.split('/') for q in ('.ee./eeeu/.uu.', '..ee./.eeeu/eeuu./.uu..', '..e.e./eeeeu./.eeuuu/..uu..', '.e..e./e.eu../..eu.u/.u..u.', 'e...u./..u.../....u.')]
+def cloud(c, x, y, up, r, way, n=3):                 # dust beaten out of him: small breaths, one after the other, that drift off, sink and tear
+    for i in range(n): breath(c, x + way * i * 5, y + (i % 2) * 2 - 1, up + (6, 2, 9, 4)[i % 4], way * (.6 + .45 * i), i * 2)
+def breath(c, x, y, up, vx, wait):
+    t0 = c.t + wait
+    def d(sc, t):
+        k = t - t0
+        if 0 <= k < 13: sc.put(Cell({(a - 3, b - 1): q for b, r in enumerate(BREATH[(0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4)[k]]) for a, q in enumerate(r) if q != '.'}, True), x + vx * 7 * (1 - math.exp(-k / 6)), y, lift=max(0, up + 1.5 * math.sin(k / 3) - k * .45), shadow=False, z=-.2)
+    c.each.append(d)
 def live(c, h, level):
     m = move_(h)
     if h.act == 'idle' and (h.t + h.phase0 * 5) % {2: 74, 3: 58, 4: 46, 5: 27}[level] == 20: shed(c, h, level, 1)
     m['backed'] = m.get('backed', 0) + 1 if h.act == 'idle' and h.dir == 'up' else 0      # his back to us and quiet: the lids are not quite asleep
-    if level > 3 and m['backed'] % 90 == 9: m['open'], m['till'], m['fast'], m['cap'] = h.t, h.t + (15 if level == 5 else 9), .22, 3 if level == 5 and c.sc.night else 2.4 if level == 5 else 1.8
+    if level > 3 and m['backed'] % 90 == 9: m['open'], m['till'], m['fast'], m['cap'] = h.t, h.t + (20 if level == 5 else 12), .3, 3 if level == 5 else 2.6
 def step(c, h, level, run):
     m = h.mem; m['steps'] = m.get('steps', 0) + 1; every = {2: 4, 3: 3, 4: 3, 5: 2}[level]
     if (m['steps'] + level) % every == 0: shed(c, h, level, 2 if run and level == 5 else 1, -h.f * .25 * (h.dir in ('left', 'right')), .2 * run)
 def rolled(c, h, level):
-    m = move_(h); m['big'], m['cap'], m['fast'], m['open'], m['till'] = False, 3, 1.2, h.t, h.t + 13; shed(c, h, level, level, -h.f * .3, .5, 5, (3, 10))
+    m = move_(h); m['big'], m['cap'], m['fast'], m['open'], m['till'] = False, 3, 1.2, h.t, h.t + 13; shed(c, h, level, 1 + (level > 3), -h.f * .3, .5, 5, (3, 10))
     if level > 3: cloud(c, h.x - 5 * h.f, h.y - 1, 3, 2.8 if level == 4 else 3.2, -h.f * .5, 2)
 def struck(c, h, level, move):                       # before a heavy the lids open slowly while he winds up; in a light one they snap open with the blow
-    m = move_(h); big = move in BIG; wind = LIGHT[move][1] // 2; m['big'] = big; m['fast'] = .3 if big else 1.2; m['cap'] = 3 if big or level == 5 else 1.7; m['open'] = h.t + (1 if big else max(0, wind - 1)); m['till'] = h.t + wind + (15 if big else 7)
+    m = move_(h); big = move in BIG; wind = LIGHT[move][1] // 2; m['big'] = big; m['fast'] = .3 if big else 1.2; m['cap'] = 3 if big or level == 5 else 0; m['open'] = h.t + (1 if big else max(0, wind - 1)); m['till'] = h.t + wind + (17 if big else 13)
 def landed(c, h, level, move, foe):                  # the blow beats the dust out of him: back over his shoulder in a light one, a dry breath past the foe in a heavy
-    big = move in BIG; shed(c, h, level, level - 1 + 2 * big, -h.f * (.5 + .4 * big), .8 + .5 * big, 4, (7, 12)); m = move_(h); m['vl'] += .1 * big
+    big = move in BIG; shed(c, h, level, min(3, level - 1 + big), -h.f * (.5 + .4 * big), .8 + .5 * big, 4, (7, 12)); m = move_(h); m['vl'] += .1 * big
     if big and level > 2: cloud(c, h.x - 13 * h.f, h.y - 1, 6, 2 + .35 * level, -h.f * .8, level - 2)
 def gather(c, h, n, k, high=10):                     # dust comes in out of the air, round him and down on his shoulders
     for i in range(n):
@@ -464,5 +532,5 @@ def rise(c, h, level):                               # each time dust comes in a
     if level == 5:                                   # the lids open wide while the cloth goes dark round them; the dust is thrown off him all ways, the hem tears; they shut as he turns
         h.dir = 'up'; opened(h, 9, .4, 1.9); yield from h.stand(5); eye = 1.9; h.set_level(5); m = move_(h); m['eye'] = eye; opened(h, 12, .5); m['mix'] = lambda a, b: math.hypot(a + .5, (b + 5) * 1.2) < e[0]
         for k in range(5): e[0] = lerp(2, 19, k / 4); yield
-        m.pop('mix'); m['vf'] = .9; m['vx'] = 3; [cloud(c, h.x + 5 * w + a, h.y + b, 1, 2.9, w * v, 2) for w, a, b, v in ((-1, 0, 2, .9), (1, 0, 2, .9), (-1, -2, -2, .6), (1, 2, -2, .6))]; [shed(c, h, 5, 4, w * .9, 1., 6, (3, 12)) for w in (-1, 1)]; c.stop = max(c.stop, 2); yield from h.stand(9); h.dir = 'left'; yield from h.stand(2)
+        m.pop('mix'); m['vf'] = .9; m['vx'] = 3; [cloud(c, h.x + 12 * w + a, h.y + b, 1, 2.9, w * v, 2) for w, a, b, v in ((-1, 0, 2, .9), (1, 0, 2, .9), (-1, -2, -2, .6), (1, 2, -2, .6))]; [shed(c, h, 5, 4, w * .9, 1., 6, (3, 12)) for w in (-1, 1)]; c.stop = max(c.stop, 2); opened(h, 12); yield from h.stand(16); h.dir = 'left'; yield from h.stand(2)
     h.x = x

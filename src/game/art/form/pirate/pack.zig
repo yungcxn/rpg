@@ -2,7 +2,8 @@
 
 // assets/pirate/<hat>_<level>.png is the source, written by agent/workfiles/art/pirate/game.py: a
 // row of cells a move and facing (left mirrors right), a cell a frame; <hat>_<level>.txt a line a
-// frame. tool/derive/pirate_pack.zig puts the bodies into the store and writes the table
+// frame. swap/ holds what the change of hats shows beside him: the loose hats, the water and his
+// fist. tool/derive/pirate_pack.zig puts the bodies into the store and writes the table
 const std = @import("std");
 const blob = @import("blob");
 
@@ -16,7 +17,7 @@ pub const hats = std.enums.values(Hat).len;
 pub const Facing = enum { down, up, right };
 pub const facings = std.enums.values(Facing).len;
 
-/// every hat has the first seven, the rest belong to one weapon each
+/// every hat has the first eight, the rest belong to one weapon each
 pub const Move = enum {
     idle,
     walk,
@@ -25,6 +26,7 @@ pub const Move = enum {
     land,
     hurt,
     tired,
+    swap,
 
     // the flag
     light1,
@@ -89,12 +91,14 @@ pub const Move = enum {
     hip_kick,
     hip_skull,
     blade_catch,
+    blade_catch_end,
     whirl_in,
     whirl_bones,
     whirl_skull,
     whirl_out,
     whirl_home,
     blade_pull,
+    blade_pull_end,
 
     // the captain
     stab,
@@ -126,6 +130,15 @@ pub const Flag = enum(u8) {
     hit = 4,
 };
 
+/// the frames of the move `swap` the loose hat is seen in, the old one before `swap_turn`, the new
+/// one from it on
+pub const loose_frames = 19;
+pub const swap_turn = 9;
+/// the water outlives the move
+pub const pool_frames = 22;
+/// a body no picture stands for: the hat is under water
+pub const no_body = std.math.maxInt(u16);
+
 /// frames `first .. first + count` of the lists; count 0: the hat has no such move
 pub const Strip = struct { first: u16, count: u8 };
 
@@ -147,6 +160,15 @@ pub const Table = struct {
     long: []const u8,
     off_long: []const u8,
     flags: []const u8,
+    /// beside him in the swap, each picture's feet his own
+    hat: [hats][levels][facings][loose_frames]u16,
+    hat_foot: [hats][levels][facings][loose_frames][2]i8,
+    fist: [facings][loose_frames]u16,
+    fist_foot: [facings][loose_frames][2]i8,
+    pool: [facings][pool_frames]u16,
+    pool_foot: [facings][pool_frames][2]i8,
+    /// px from his feet to the water's middle
+    pool_at: [facings][2]i8,
 
     pub fn strip(t: *const Table, hat: Hat, level: u2, move: Move, facing: Facing) Strip {
         const at = .{ @backingInt(hat), level - 1, @backingInt(move), @backingInt(facing) };

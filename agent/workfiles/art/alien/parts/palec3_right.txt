@@ -1,0 +1,103 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+part legfar at 32 37 move still z 0
+yybbn
+yybbn
+.bbbn
+.bbn.
+.bbn.
+.bbn.
+.bbn.
+.bnn.
+.bnn.
+..bbn
+part legs at 28 37 move still z 1
+WWWyyb
+WWWyyb
+WWWyb.
+WWWyb.
+.WWyb.
+.WWyb.
+.WWy..
+..Wyb.
+..Wyb.
+..WWyy
+part body at 27 29 move breath z 2 cover 1
+..WWyybb.
+.WWWyybbb
+WWWWyyybb
+WWWWyyybb
+WWWyyyybb
+WWWyyybbn
+.WWyyybbn
+.WWyyybn.
+.WWyyybn.
+part arm at 29 31 on body move still z 4
+WWyy.....
+WWWyk....
+WWWyk....
+kWWyyk...
+.kWWyk...
+.kWWyyk..
+..kWWyk..
+..kWWyk..
+..kWWyb..
+...kWyb..
+...kWWyb.
+....W.y.b
+part chest at 34 31 on body move still z 3
+nn.
+nnn
+nnn
+nWi
+nnn
+nn.
+part innerfar at 36 25 on body move still z 0
+......n.n
+......nnn
+.......nn
+......nnn
+......nnn
+.....nnn.
+nnnnnnnn.
+nnnnnnn..
+nnnnn....
+part innerup at 34 22 on body move still z 3
+..........b.bn
+..........bbbn
+...........bbn
+...........bbn
+..........bbn.
+..........bbn.
+.........bbbn.
+bbbbbbbbbbbn..
+bbbbbbbbbbn...
+nnnnnnnnn.....
+part face at 28 17 on body move still z 4
+...nnnnn...
+..nbbnnnnn.
+.nbbnnnnnnn
+.nbnnWinnnn
+nnbnnnnnnnn
+nnnnWinnWin
+nnnnnnnnnnn
+nnnnnWinnnn
+nnnnnnnnWin
+.nnnnnnnnn.
+..nnnnnnn..
+...nnnn....
+part head at 18 17 on body move still z 5
+WWWWWy.......
+WWWWWWyy.....
+WWWyWWWyb....
+.WWWyWWyyb...
+.WWWWyWyyb...
+..WWWyWyyb...
+..WWWWyyybn..
+..WWWWyyybn..
+...WWWyyybbn.
+...WWWWyyybb.
+....WWWyyyybb
+.....WWWyyybb
+......WWWyyyb
+........WWyyy

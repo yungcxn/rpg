@@ -455,6 +455,8 @@ test "the wolf draws the cells of the skill tree's scariness level in every acti
 
 test "every mode of every form shows a frame its strip has, the whole dash through" {
     for (std.enums.values(fight_form.Id)) |id| {
+        // his frames are the store's (player/form/test_pirate.zig)
+        if (id == .pirate) continue;
         var player = Player.init(fixed.from_px(game_overworld.built.spawn));
         player.form = id;
         player.update(.{ .press = .roll, .x = 1 }, solid);

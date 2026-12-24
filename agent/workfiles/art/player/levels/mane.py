@@ -1,5 +1,5 @@
 # mane.py: The Red Mane: his own cloth frays until it is a pelt of its own. 2 the scarf is thick and its end hangs in threads; 3 a ruff of red locks round his neck;
-# 4 a second row of locks down to the hem, his chest still open; 5 three rows laid like shingles from the nape down, closed over the chest, the lowest wine. Thread, never a beast; his brown hair stays free.
+# 4 a second row of locks down to the hem, his chest still open; 5 three rows laid like shingles, open at the throat over his tunic, one long lock down the middle of his back, the lowest row wine. Thread, never a beast; his brown hair stays free.
 # every lock hangs from its root on him, lags behind him, stands up on a blow row by row from the neck down and lies down again. 2 and 3 are drawn grids that bend (G, B, bent), 4 and 5 single locks (SHAG, lock).
 from him import *
 G = dict(                                            # drawn by hand: first column x = -9 from the middle of his neck, first row given; capitals only behind him; right is mirrored for left
@@ -131,17 +131,17 @@ SHAG = dict(
 -4.5,-.5>-6,4 5 0 1 -.5'''),
     right5=shag('''
 -1,5>-1,11 5 3 2 0
--2.5,4>-4.5,11 6 3 2 0
--3,3>-8.5,11 7 3 1 -.3
--3,1>-9.5,7 6 2 1 -1
-.5,-.7>-.5,5 5 1 1 .3
--2,-.7>-3.5,6 6 1 1 0
--4,-1>-9,3.5 5 0 1 -1.3'''))
+-2.5,4>-5,11 6 3 2 0
+-3,3>-10,11.5 7 3 1 -.6
+-3.5,1>-11.3,6.5 7 2 1 -1.2
+1.5,-1>1,5 5 1 1 .3
+-2,-.7>-4,7 6 1 1 0
+-4.5,-1>-10.5,2 6 0 1 -1.3'''))
 def lock(on, a, m, z, wide, tone):                   # one lock from a over m to z: broad at a third of it, a point; lit on its left, its own edge dark on what lies under it
     P = [((1 - k) ** 2 * a[0] + 2 * k * (1 - k) * m[0] + k * k * z[0], (1 - k) ** 2 * a[1] + 2 * k * (1 - k) * m[1] + k * k * z[1]) for k in (i / 15 for i in range(16))]; Q = {}; r = wide / 2 + 1
     for x in range(math.floor(min(p[0] for p in P) - r), math.ceil(max(p[0] for p in P) + r) + 1):
         for y in range(math.floor(min(p[1] for p in P) - r), math.ceil(max(p[1] for p in P) + r) + 1):
-            i = min(range(16), key=lambda i: (P[i][0] - x) ** 2 + (P[i][1] - y) ** 2); k = i / 15; d = math.hypot(P[i][0] - x, P[i][1] - y); w = wide / 2 * (.8 + .6 * k if k < .33 else max(.24, ((1 - k) / .67) ** .75))
+            i = min(range(16), key=lambda i: (P[i][0] - x) ** 2 + (P[i][1] - y) ** 2); k = i / 15; d = math.hypot(P[i][0] - x, P[i][1] - y); w = max(.68, wide / 2 * (.8 + .6 * k if k < .33 else max(.24, ((1 - k) / .67) ** .75)))
             if d <= w: s = ((x - P[i][0]) * .85 + (y - P[i][1]) * .5) / w if d else 0; Q[x, y] = k, s
     for (x, y), (k, s) in Q.items():
         for q in ((x + 1, y), (x, y + 1), (x - 1, y)):
@@ -178,7 +178,7 @@ def bent(o, r, p):                                   # a lock's px with its tip 
     return {q: c for q, (e, c) in best.items()}
 @functools.lru_cache(maxsize=None)
 def fan(V, level):                                   # where each lock's tip is when the mane stands: spread behind him from beside his hair down to the hem, a gap between any two; (tip from its root, its turn from the neck down)
-    K = locks(f'{V}{level}')[0]; out = [None] * len(K); r = {2: 8, 3: 9.5, 4: 10.5, 5: 11.5}[level]; a0, a1 = (0, -10) if level < 3 else (64, -8) if V != 'right' else (48, -8) if level == 3 else (52, -42)
+    K = locks(f'{V}{level}')[0]; out = [None] * len(K); r = {2: 8, 3: 9.5, 4: 10.5, 5: 13.5 if V == 'right' else 12.5}[level]; a0, a1 = (0, -10) if level < 3 else (64, -8) if V != 'right' else (48, -8) if level == 3 else (52, -42)
     for s in ((-1,) if V == 'right' else (-1, 1)):
         I = sorted((i for i, k in enumerate(K) if (k[0][0] < .4 if V == 'right' else k[0][0] * s > .9 and (level < 5 or k[2] < 3))), key=lambda i: (K[i][2], K[i][0][1] + K[i][1][1]))
         for j, i in enumerate(I): a = math.radians(a0 + (a1 - a0) * (j / (len(I) - 1) if len(I) > 1 else .5)); out[i] = (-2 - r * math.cos(a) if V == 'right' else s * (2.5 + (r - 2.5) * math.cos(a)) - .5) - K[i][0][0], 2 - (r - .5) * math.sin(a) - K[i][0][1], j * 3 / max(1, len(I) - 1)
@@ -195,7 +195,8 @@ def sway(h, V, level, ax, ay, f):                    # his springs, once a frame
     if S[3] == h.t: return S[1]
     was, now = S[2], (h.x * f + ax, h.y + ay - h.lift); S[2], S[3] = now, h.t; jx, jy = now[0] - was[0], now[1] - was[1]; vx, vy = h.vx * f, h.vy
     if math.hypot(jx, jy) > 14: jx = jy = 0
-    jx -= vx; jy -= vy                               # what the pose alone moved him by
+    elif m.get('at') != (h.x, h.y): jx -= vx; jy -= vy     # what the pose alone moved him by; on a ground that runs under him it is all of it
+    m['at'] = h.x, h.y
     vx, vy = max(-4.5, min(4.5, vx)), max(-4.5, min(4.5, vy)); hit = [q for q in m.get('kicks', []) if h.t <= q[0] + 9]; m['kicks'] = hit; gait = h.act in ('walk', 'run')
     F_ = fan(V, level)
     for i, ((root, (tx, ty), row, _), p) in enumerate(zip(K, S[1])):
@@ -213,7 +214,7 @@ def sway(h, V, level, ax, ay, f):                    # his springs, once a frame
         d = math.hypot(p[0], p[1]); lim = max(n * (1.05 if h.act == 'idle' and not b else 1.2), b and F_[i] and math.hypot(*F_[i][:2]) * 1.08 or 0)
         if d > lim: p[0] *= lim / d; p[1] *= lim / d
         if calm: p[0] = min(p[0], tx + 2.5); p[1] = max(p[1], ty * .8)
-        x = ax + root[0] + p[0]; far = 8.4 if h.act == 'idle' and not b and not hit else 12.4; p[0] += max(0, -far - .6 - x) - max(0, x - far + .8); p[1] = min(p[1], -ay - root[1] + (1 if vy >= -1 else 2))
+        x = ax + root[0] + p[0]; far = 8.4 if h.act == 'idle' and not b and not hit else 7.8 if level == 3 and gait and V != 'right' else 14.4 if b and level > 4 else 12.4; p[0] += max(0, -far - .6 - 3 * (level > 4 and V == 'right' and far < 9) - x) - max(0, x - far + .8); p[1] = min(p[1], -ay - root[1] + (1 if vy >= -1 else 2))
     return S[1]
 O = ('right', 'down', 'left', 'up')
 def rises(h, wait, hold, stagger=2, high=1, lie=11): h.mem['up'] = h.t + wait, h.t + wait + hold, stagger, high, lie
@@ -270,21 +271,15 @@ def dress(h, fr, level):
         if F_[i]: w *= 1 - .38 * up(h, F_[i][2])
         lock(on, root, (root[0] + r[0] * a + p[0] * (.5 - a) * .4 - b * r[1] / n * (-1 if r[0] else 1), root[1] + r[1] * a + p[1] * (.5 - a) * .4), (root[0] + p[0], root[1] + p[1]), w * min(1, .4 + .6 * G_), t)
     on = {(x + ax, y + ay): c for (x, y), c in on.items()}; back = {q: c.lower() for q, c in on.items() if c.isupper() and q not in px}; on = {q: c for q, c in on.items() if c.islower()}
-    bare = lambda q: q not in px or part.get(q) not in ('face', 'hand') and (level < 4 or (V == 'up' and q[1] > ay - 5 or V == 'right' and q[0] < ax - 3 and q[1] > ay - 4 or q[1] >= ay))
-    on = {q: c for q, c in on.items() if bare(q)}
+    bare = lambda q: q not in px or not (level < 4 and V == 'down' and q[1] < ay - 1) and part.get(q) not in ('face', 'hand') and (level < 4 or (V == 'up' and q[1] > ay - 5 or V == 'right' and q[0] < ax - 3 and q[1] > ay - 4 or q[1] >= ay))
+    tuck = level > 2 and V == 'down' and fr.act in ('walk', 'run')            # his hands go under the locks: seen whole or not at all, never one lit px in the red
+    on = {q: c for q, c in on.items() if bare(q) or tuck and part.get(q) == 'hand'}
+    if tuck:
+        seen = {q for q, p in part.items() if p == 'hand' and px.get(q) in ('o', 'e', 's', 'u') and q not in on}
+        px = {q: 'w' if q in seen and sum((q[0] + a, q[1] + b) in seen for a in (-1, 0, 1) for b in (-1, 0, 1)) < 4 else c for q, c in px.items()}
     if level > 3 and V == 'down': on = {q: 'w' if q[1] == ay and abs(q[0] - ax + .5) < 4 else c for q, c in on.items()}      # dark under his chin: a ruff, no beard
     rim = {q: c for q, c in ink(on).items() if q in on or q not in px}; out = [px, ink(back), rim]
     return Look(*(mir(p) if left else p for p in out))
-STRAND = dict(lies=('.rrr./rww.r', 'r.rrr/wrw..'), flies=('.rrr/rww.', 'rr../wwrr', 'rr./.wr/..r', 'rrr./.wwr'), last=('.rr/ww.', 'rr./.ww'))
-def strand(kind, i): r = STRAND[kind][i % len(STRAND[kind])].split('/'); return Cell({(x - 1, y - len(r) + 1): c for y, l in enumerate(r) for x, c in enumerate(l) if c != '.'})
-def shed(c, x, y, h0, vx, vu, seed=0):               # a red thread torn off him: thrown, caught by the air, sinks turning over, gone where it lands; only when he changes, never in a fight (red bits lying about are blood)
-    t0 = c.t; drag = lambda k: (1 - .86 ** k) / .14
-    at = lambda k: (x + vx * drag(k) + math.sin(k * .3 + seed) * 1.6 * min(1, k / 8), h0 + vu * drag(k) - .32 * max(0, k - 2)); down = next(k for k in range(3, 200) if at(k)[1] <= 0)
-    def d(sc, t):
-        k = t - t0
-        if k < 0 or k > down + 4: return
-        a, u = at(min(k, down)); sc.put(strand('last' if k > down + 1 else 'lies' if k >= down else 'flies', seed if k >= down else k // 4 + seed), a, y, lift=max(0, u), shadow=False, z=-.4 if k >= down else 0)
-    c.each.append(d)
 def live(c, h, level):
     m = h.mem; was = m.get('was'); m['was'] = h.act
     if was == 'roll' and h.act != 'roll': rises(h, 1, 3, 1, {2: 0, 3: .7, 4: .7, 5: 1}[level], 12)
@@ -293,17 +288,17 @@ def live(c, h, level):
     if q % every == every // 2: rises(h, 0, 2, 3, {3: .3, 4: .35, 5: .4}.get(level, 0), 10)      # a shiver runs down it
 def struck(c, h, level, move):                       # it stands up while he winds up, is thrown with the blow and lies down after it
     a, b, r = LIGHT[move][1:4]; big = move in ('heavy', 'heavy2', 'l3'); go = (a + 1) // 2; m = h.mem; fx, fy = {'right': (1, 0), 'left': (1, 0), 'down': (0, 1), 'up': (0, -1)}[h.dir]
-    high = (level > 2) * (1 if big else .4); rises(h, 0, go + (b // 2 + 3 if big else 0), .9 if big else .5, high, 7 if big else 5)
+    high = {2: 0, 3: .6, 4: .85, 5: 1}[level] * (1 if big else .4); rises(h, 0, go + (b // 2 + 3 if big else 0), .9 if big else .5, high, 7 if big else 5)
     p = {2: 4.5, 3: 4, 4: 5, 5: 6}[level] * (.55 if big and level > 2 else .7); m['kicks'] = [(h.t + go, fx * p, fy * p * .7 - (p * .35 if fx else 0), 1), (h.t + go + b // 2 + 3, -fx * p * .4, -p * .15, 1)]
 def crawl(c, h, a0, n, wait=0, far=26):              # a red thread comes over the grass to him, in bows, and goes in under his cloth
     t0 = c.t + wait; x, y = h.x, h.y
     def d(sc, t):
         k = (t - t0) / n
-        if not 0 <= k < 1.35: return
+        if not 0 <= k < 1.55: return
         px = {}
-        for j in range(40):
+        for j in range(64):
             q = k - j * .008
-            if 0 < q < 1: r = far * (1 - q) ** 1.3 + 3; a = a0 + q * 1.5 + math.sin(q * 14 + a0) * .16; X, Y = round(math.cos(a) * r), round(math.sin(a) * r * .55); px[X, Y] = 'r' if j < 32 else 'w'; px.setdefault((X, Y + 1), 'w')
+            if 0 < q < 1: r = far * (1 - q) ** 1.3 + 3; a = a0 + q * 1.5 + math.sin(q * 14 + a0) * .16; X, Y = round(math.cos(a) * r), round(math.sin(a) * r * .55); px[X, Y] = 'r' if j < 50 else 'w'; j < 50 and px.setdefault((X, Y + 1), 'w')
         if px: sc.flat(Cell(px), x, y)
     c.each.append(d)
 def rise(c, h, level):
@@ -311,18 +306,18 @@ def rise(c, h, level):
     def new(slow=2): h.set_level(level); h.mem['born'] = h.t; h.mem['slow'] = slow
     if level == 2:                                   # a thread runs in to his scarf, he tugs it tight, its end is thrown over his shoulder and falls
         crawl(c, h, 2.6, 9); yield from h.stand(8); h.act, h.i = 'hurt', 0
-        yield; yield; new(); h.mem['toss'] = 1; h.act = 'idle'; yield from h.stand(3); shed(c, x + 5, h.y + 1, 11, .6, .7, 1); yield from h.stand(9)
+        yield; yield; new(); h.mem['toss'] = 1; h.act = 'idle'; yield from h.stand(3); yield from h.stand(9)
     elif level == 3:                                 # he shakes himself; the scarf bursts into locks
         crawl(c, h, .4, 9); crawl(c, h, 3.4, 9, 2); yield from h.stand(8); h.act, h.i = 'hurt', 0
         for k in range(9):
             h.x = x + (1 if k % 2 else -1) * (k < 8)
             if k == 3: new(3); rises(h, 3, 5, 1, .9, 9)
-            if k == 5: h.act = 'idle'; [shed(c, x + s * 7, h.y + 1, 10, s * .8, .7, s + 2) for s in (-1, 1)]
+            if k == 5: h.act = 'idle'
             yield
         h.x = x; yield from h.stand(9)
     elif level == 4:                                 # he turns his back: the ruff runs on down the cape, row after row, and swings round with him
-        yield from h.stand(3, 'right'); yield from h.stand(2, 'up'); [crawl(c, h, a, 7) for a in (.9, 2.3)]; yield from h.stand(4, 'up'); new(3); yield from h.stand(13, 'up'); rises(h, 0, 2, 1, .8, 9); [shed(c, x + s * 7, h.y + 1, 7, s * .8, .6, s + 2) for s in (-1, 1)]; yield from h.stand(4, 'left'); yield from h.stand(8, 'down')
+        yield from h.stand(3, 'right'); yield from h.stand(2, 'up'); [crawl(c, h, a, 7) for a in (.9, 2.3)]; yield from h.stand(4, 'up'); new(3); yield from h.stand(13, 'up'); rises(h, 0, 2, 1, .8, 9); yield from h.stand(4, 'left'); yield from h.stand(8, 'down')
     else:                                            # he crouches, threads come from all sides; he stands up in all of it, every row on end, and it lies down heavy
         h.act, h.i = 'roll', 0; [crawl(c, h, j * math.pi / 3 + .3, 9, j % 3 * 2, 30) for j in range(6)]
         for k in range(11): yield
-        new(1); h.act = 'idle'; rises(h, 1, 9, 2, 1, 12); yield from h.stand(6); [shed(c, x + s * 7, h.y + (s > 0) + i, 9 + 3 * i, s * (.7 + .5 * i), .8 + .3 * i, i + s + 3) for i in range(2) for s in (-1, 1)]; yield from h.stand(18)
+        new(1); h.act = 'idle'; rises(h, 1, 9, 2, 1, 12); yield from h.stand(6); yield from h.stand(18)

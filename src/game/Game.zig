@@ -242,8 +242,9 @@ pub fn init() Game {
 // every hand thing for play and tests, no toast for them
 fn dev_items(self: *Game) void {
     const all = [_]game_item.Id{
-        .moon_ring,   .plated_ring, .lantern,        .blood_ring,
-        .animal_ring, .fire_scroll, .thunder_scroll, .hands_scroll,
+        .moon_ring,    .plated_ring, .lantern,     .blood_ring,
+        .animal_ring,  .salt_ring,   .fire_scroll, .thunder_scroll,
+        .hands_scroll,
     };
     for (all) |id| _ = self.inventory.add(id, 1);
     for (class.all_blades) |weapon| self.inventory.own(weapon);
@@ -517,6 +518,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     self.player.gain = self.skilltree.blade_gain(self.player.fighter());
     self.player.arms.levels = system_form_cyborg.levels(&self.skilltree);
     self.player.sets.levels = self.skilltree.vampire_sets();
+    self.player.hats.levels = self.skilltree.hats;
     card_worn.roll_out(scene, input.press);
     self.player.update(input, &self.solid);
     card_worn.after_update(scene);

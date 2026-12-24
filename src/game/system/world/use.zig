@@ -32,7 +32,7 @@ pub const mend_halves = Status.rules.get(.mend).max;
 fn hands_free(mode: @import("../../Player.zig").Mode) bool {
     return switch (mode) {
         .idle, .walk, .run => true,
-        .roll, .attack, .morph => false,
+        .roll, .attack, .morph, .swap => false,
     };
 }
 

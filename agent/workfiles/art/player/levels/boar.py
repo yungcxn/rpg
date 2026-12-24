@@ -1,6 +1,6 @@
-# boar.py: The Bristle. A boar's hide, short, stiff: straight bristles in rows, a saw for an outline, never soft fur.
-# 2 a black bristle collar round the scarf; 3 a rust brown hide over shoulders and upper back; 4 the hide to the hem, a black crest down the spine, two short tusks clasp it;
-# 5 the hide gone dark, the crest long from nape to hem, its tips dull red: it lies close by its weight, stands up row by row before a heavy, falls, rattles when he stands.
+# boar.py: The Bristle. A boar's hide, short, stiff: smooth and brown, one ridge of bristles down the back, never spines all over (a hedgehog).
+# 2 a brown bristle collar round the scarf; 3 a rust brown hide over shoulders and upper back; 4 the hide to the shins, his red cape under it, a black crest from nape to waist, two short tusks clasp it;
+# 5 the hide to the ground, its flanks dark, the crest down to the hem with dull red tips, big tusks: it lies close, stands up before a heavy, falls, rattles when he stands.
 from him import *
 TONE = dict(zip('0123', 'kwus'))                     # cleft, bristle, lit bristle, dry tip: black shows between them, so it is not his hair
 def grid(ax, ay, text): return {(ax + x, ay + y): TONE.get(c, c) for y, r in enumerate(text.strip('\n').split('\n')) for x, c in enumerate(r) if c != '.'}
@@ -81,31 +81,32 @@ uuuuuk0rrrr0kuuwww
 ukuuuw.krrk.wukwkw
 wkuwkw..kk..wkuwkw
 .k.wk........kw.k.'''),
-hide4_right=grid(-7, -1, '''
-.....urrr...
-....uurrrr..
-...uuu0rr0..
-..uuuuu00uw.
-.uuuuuuuuuw.
-.uuuuuuukuw.
-uuukuuuukww.
-uuukuuuuuww.
-uuuuuuuuuww.
-wukuuukuwkw.
-.kwkukwkwk..
-..k.k.k.....'''),
+hide4_right=grid(-8, -1, '''
+......urrr...
+.....uurrrr..
+....uuu0rr0..
+...uuuuu00uw.
+...uuuuuuuuw.
+..uuuuuuuuuw.
+..uuukuuukuw.
+..uuukuuukww.
+.uuuuuuuuuww.
+.uuukuuukwkw.
+.uwkukuwkrk..
+.uk.wkrrrk...
+.k..k........'''),
 hide4_up=grid(-9, 0, '''
-.....uuuuuuuu.....
-...uuuuuuuuuuuw...
+....uuuuuuuuuw....
 ..uuuuuuuuuuuuuw..
 .uuuuuuuuuuuuuuww.
 .uuuuuuuuuuuuuuww.
-uuukuuuuuuuuukuuww
-uuukuuuuuuuuukuuww
+.uuukuuuuuuuukuww.
+.uuukuuuuuuuukuww.
 uuuuuuuuuuuuuuuwww
-wukuukuuuuukuukwkw
-.kwkukwuukwkukwkw.
-..rkrrrkkrrrkwwk..'''),
+uukuuukuuukuuukwww
+uwkukwkwkukwkuwkww
+uwk.krrrrrrrwk.kww
+wk..krrrrrrwwk..kw'''),
 hide5_down=grid(-9, -1, '''
 ...u..........u...
 ..uuurrrrrrrruuu..
@@ -125,28 +126,28 @@ hide5_right=grid(-8, -1, '''
 .....uurrrr..
 ....uuu0rr0..
 ...uuuuu00uw.
-..uuuuuuuuuw.
-..uukuuuuuww.
-.uuukuuuxuww.
-.uuuuuuxyuww.
-.uwuuuxyukww.
-uuwuukxuwkww.
-uwwkuwuwwkww.
-wwkwwwkwwwkw.
-.k.kw.k.wk...'''),
+...uuuuuuuww.
+..uuuukuuuww.
+..uuuukuuwww.
+..uwuuuuuwww.
+.uuwuuuukwww.
+.uwwkuuwkwww.
+uwwwkuwwwwkw.
+uwkwwwkwwwkw.
+wk.kwrkwrwkr.'''),
 hide5_up=grid(-9, 0, '''
-.....uuuuuuuu.....
-...uuuuuuuuuuuw...
-..uuuuuuuuuuuuuw..
-.uuuuuuuuuuuuuuww.
-.uukuuuuuuuuuuxww.
-uuukuuuuuuuuuxyuww
-uuuuuuuuuuuuxyuwww
-uwuuukuuuuuuxuuwww
-uwwuukuuuuuuuuwkww
-wwkwuuwwwwuuwwwkww
-wwkwwwkwwkwwwkwkww
-.krkwrkw.krwkrkkw.'''),
+....uuuuuuuuuw....
+..wuuuuuuuuuuuww..
+.wwuuuuuuuuuuuwww.
+.wwuuuuuuuuuuuwww.
+wwwuukuuuuuukuwwww
+wwwuukuuuuuukuwwww
+wwkuuuuuuuuuuuwkww
+wwkwuuuuuuuuuwwkww
+wwwwukuuuuuukwwwww
+wkwwwkwuuwuwkwwkww
+wkwkwwkwwwwkwwkwkw
+.krkwrk.rk.kwrkrk.'''),
 tusks4_down=grid(-4, 2, '''
 s......s
 us....su
@@ -162,147 +163,83 @@ tusks4_right=grid(1, 1, '''
 us.'''),
 tusks5_right=grid(0, 1, '''
 ...s
-..ss
-usss
-.uu.'''))
-def bristles(rows, level, thick=False, tip='r', red=2, up=None, quiet=False): # x, y, way, long: a tuft each, broad at the root, one px at its end, the first lies lowest; up: how far each stands, then the gaps close to one dark crest; at 5 dark, one lit px, a dull red end
-    px = {}; ray = lambda a: (math.cos(math.radians(a)), math.sin(math.radians(a))); fill = {}
-    if up:
-        for (x, y, a, n), (X, Y, A, N), r in zip(rows, rows[1:], up):
-            if abs(A - a) > 70 or r < .12: continue
-            for i in range(9):
-                t = i / 8; u, v = ray(lerp(a, A, t)); l = lerp(n, N, t) * (.3 + .32 * min(1, r))
-                for k in range(round(l * 2) + 1): fill[round(lerp(x, X, t) + u * k / 2), round(lerp(y, Y, t) + v * k / 2)] = 'w' if k > l * 1.3 and level > 4 else 'k'
-        px.update(ink(fill))
-    for j, (x, y, a, n) in enumerate(rows):
-        u, v = ray(a); q = {}; m = max(2, round(n * 2)); d = red if not up else 1 + (up[min(j, len(up) - 1)] > .45) * (red - 1)
-        line = []
-        for i in range(m + 1):
-            at = (round(x + u * n * i / m), round(y + v * n * i / m))
-            if at not in line: line.append(at)
-        L = len(line)
-        for i, at in enumerate(line): q[at] = (tip if i >= L - d else 'u' if L > 4 and (i >= L - d - 3 and j // 2 % 2 if quiet else i >= L - d - 1 - 2 * (j % 2)) else 'w') if level > 4 else 'u' if i > L * .45 else 'w'
-        for i, (X, Y) in enumerate(line[:max(1, L * 3 // 5)]):
-            if (X, Y + 1) not in q: q[X, Y + 1] = 'w'
-        px.update(ink(q))
-    return px
-def laid(px, s=0, g=0, f=0):                         # the stiff hide as it hangs: its hem lags s px aside and g px down, on a blow (f) its edges stand up; no row torn
+..su
+.su.
+uu..'''))
+def laid(px, s=0, g=0, f=0, run=0):                         # the stiff hide as it hangs: its hem lags s px aside and g px down, on a blow (f) its edges stand up; no row torn
     X = [x for x, _ in px]; Y = [y for _, y in px]; out = {}
     for y in range(min(Y) - 3, max(Y) + 4):
-        k = max(0, min(1, y / 9))
+        k = max(0, min(1.1, y / 9)) ** (1 + .7 * min(1, run))
         for x in range(min(X) - 5, max(X) + 6):
-            u = x - s * k; w = abs(u + .5) / 8; c = px.get((round((u + .5) / (1 + .13 * f * min(1, w * 1.4)) - .5), round(y - g * k + 1.7 * f * w)))
+            u = x - s * k; w = abs(u + .5) / 8; c = px.get((round((u + .5) / (1 + .13 * f * min(1, w * 1.4)) - .5), round(y - g * k + 1.7 * f * w + run * k * (3 + 1.4 * max(0, min(1, (1 - u) / 7))))))
             if c: out[x, y] = c
     return out
 def spring(h, ay):                                   # s aside, g down of the hem; the crest's rows (0 the nape): R how far up, B how far bent, each a moment after the one above
     m = h.mem; y = h.y - h.lift + ay; ly = m.get('ly', y); d = y - ly if abs(y - ly) < 14 else 0; m['ly'] = y; side = h.dir in ('left', 'right'); t = h.t
     gait = 0 if h.act not in ('walk', 'run') else (1.3, .4, -1, 1.3, .4, -1)[h.i % 6] * (.8 if h.act == 'walk' else 1.7) if side else (1, 1, 0, -1, -1, 0)[h.i % 6] * (.9 if h.act == 'walk' else 1.5); hit = h.arc and h.ph in (2, 3)
-    want = max(-3.2, min(3.2, gait - h.vx * .7 - (h.f * 2 if hit and side else 0)))
-    m['vs'] = (m.get('vs', 0) + (want - m.get('s', 0)) * .36) * .68; m['s'] = max(-3.6, min(3.6, m.get('s', 0) + m['vs']))
+    top = 5 if side and h.act == 'run' else 3.2; want = max(-top, min(top, gait - h.vx * (1.15 if h.act == 'run' else .7) - (h.f * 2 if hit and side else 0)))
+    m['vs'] = (m.get('vs', 0) + (want - m.get('s', 0)) * .36) * .68; m['s'] = max(-top - .4, min(top + .4, m.get('s', 0) + m['vs']))
     m['vg'] = (m.get('vg', 0) + (-d - abs(h.vx) * .3 - h.vy * .35 - m.get('g', 0)) * .4) * .66; m['g'] = max(-2, min(1.6, m.get('g', 0) + m['vg']))
     R, V, B, up = m.setdefault('R', [0.] * 5), m.setdefault('V', [0.] * 5), m.setdefault('B', [0.] * 5), m.get('up', (-99, -99, 0)); fo = m.get('force')
     for i in range(5):                               # up from the hem to the nape, down again from the nape to the hem
         on = up[0] + (4 - i) * m.get('beat', 1.4) <= t < up[1] + i * 2.4; a = up[2] if on else 0; r = t - m.get('rattle', -99) - i * 1.5
         if not on and 0 <= r < 15: a = .34 + .22 * math.sin(r * 2.1)
         if hit and level_of(h) > 3 and up[2] > .6: a *= .55
-        V[i] = (V[i] + (a - R[i]) * (.55 if a > R[i] else .16)) * .6; R[i] = fo if fo is not None else max(-.1, min(1.12, R[i] + V[i]))
+        V[i] = (V[i] + (a - R[i]) * (.7 if a > R[i] else .16)) * .62; R[i] = fo if fo is not None else max(-.1, min(1.12, R[i] + V[i]))
         prev = B[i - 1] if i else max(-1, min(1, abs(h.vx) * .22 + d * .3 + (.8 if hit else 0) + abs(gait) * .2 * (not side))); B[i] += (prev - B[i]) * .62
     beat = (1, .2, -1, 1, .2, -1)[h.i % 6] * (11 if h.act == 'walk' else 22) if side and h.act in ('walk', 'run') else 0; W = m.setdefault('W', [0.] * 5)
     for i in range(5): W[i] += ((W[i - 1] if i else beat) - W[i]) * .6     # each footfall runs through the crest from the nape to the hem
     m['f'] = m.get('f', 0) + ((1 if fo or up[0] <= t < up[1] else 0) * (fo or up[2]) - m.get('f', 0)) * .4
-    return m['s'], m['g'], m['f'], R, B, W
+    m['run'] = m.get('run', 0) + ((side and h.act == 'run') - m.get('run', 0)) * .3; return m['s'], m['g'], m['f'], R, B, W, m['run']
 def level_of(h): return h.level
-CROWN = {('up', 4): (grid(-2, 0, '''
-w..w
-kwkk
-kkkk
-.kk.'''), grid(-3, 0, '''
-u.u..u
-wkwkkw
-kkkwkk
-.kkkk.'''), grid(-4, 0, '''
-u..u...u
-wu.w.u.w
-wkwkkwkw
-.kkwkkk.
-..kkkk..''')), ('up', 5): (grid(-3, 0, '''
-rkkwk.
-wkwkkr
-.kkkkw'''), grid(-4, 0, '''
-r......r
-wr.w..rw
-.wkwkwkw
-.kkwkkk.
-..kkkk..'''), grid(-6, 0, '''
-r..........r
-wr...u....rw
-.wk.wk.u.kw.
-.kwkkwkwkwk.
-..kwkkkkwk..
-...kkkkkk...''')),
-('down', 4): ({(0, 0): 'k'}, grid(-9, 0, '''
-.u..............u.
-.wku..........ukw.
-kkwkk........kkwkk
-kkkkk........kkkkk'''), grid(-9, 0, '''
-...u..........u...
-.u.w..........w.u.
-.w.ku........uk.w.
-kwkkw........wkkwk
-kkwkk........kkwkk
-kkkkk........kkkkk''')),
-('down', 5): ({(0, 0): 'k'}, grid(-10, 0, '''
-..r..............r..
-r.w.r..........r.w.r
-wkwkw..........wkwkw
-.kwkkk........kkkwk.
-.kkkkk........kkkkk.'''), grid(-10, 0, '''
-....r..........r....
-..r.w..........w.r..
-..w.kr........rk.w..
-r.kwkw........wkwk.r
-wkwkkk........kkkwkw
-.kwkkk........kkkwk.
-.kkkkk........kkkkk.'''))}
-SPINE = {4: [(-3, -1), (-4, 0), (-5, 1), (-6, 2), (-6, 3), (-6, 4), (-6, 5), (-7, 6)], 5: [(-2, -2), (-3, -1), (-4, 0), (-5, 1), (-6, 2), (-6, 3), (-6, 4), (-7, 5), (-7, 6), (-7, 7), (-8, 8), (-8, 9)]}     # the ridge's roots from the nape down, seen from the side
-def hair(px, x, y, a, n, j, level, r):               # one bristle: a degrees above the level, to the right; at rest close and even, standing (r) every third is long; its end is lit, dull red at 5
-    n *= lerp((1, .7, .85)[j % 3], (1, .7, .5)[j % 3], min(1, r)); u, v = math.cos(math.radians(a)), -math.sin(math.radians(a)); L = max(1, round(n)); red = level > 4 and j % 3 == 0
-    for i in range(L * 2 + 1):
-        k = i / 2; left = L - k; px[round(x + u * k), round(y + v * k)] = ('r' if red else 'u' if j % 3 == 0 else 'w') if left < (1 if n < 5 else 2) else 'u' if red and left < 3 and n > 5 else 'k' if j % 3 == 2 or left > n * .6 else 'w'
-def crest(level, V, R, B, W):                        # one ridge, three px wide, bristles close, tips up; it stands from the nape down as a fan
-    px = {}; at = lambda L, k: lerp(L[int(k)], L[min(4, int(k) + 1)], k % 1); big = level > 4
+def tufts(*T): return [grid(-(len(t.split('/')[0]) // 2), 0, t.replace('/', '\n')) for t in T]
+CROWN = {4: tufts('w/k', 'w.w/kkk/.k.', 'w..w/kkwk/.kk.', 'w.w..w/kk.wkk/.kwkk./..kk..', 'u..u..u/kk.w.kk/.kkwkk./..kkk..', '..u...u../u.k.u.k.u/kkwkkkwkk/.kwkkkwk./.kkwkwkk./..kwkwk../...kkk...'),       # from behind: a tuft by how high it is
+         5: tufts('r/k', 'r.r/kkk/.k.', 'r..r/kwkk/.kk.', 'r.r..r/kk.wkk/.kwkk./..kk..', 'r..r..r/kk.w.kk/.kkwkk./..kkk..', 'r...r...r/kk..w..kk/.kk.w.kk./..kkwkk../...kkk...', '..r..r..r../..r..r..r../r.kk.k.kk.r/rkkwkkkwkkr/.kkwkkkwkk./.kkkwkwkkk./..kkwkwkk../...kkkkk...')}
+SIDE = tufts('.k', '.w/kk', 'u.u/kwk', '.u.../uw.u./wkkwu/kkkkk')      # from the front: behind his left shoulder
+SPINE = {4: [(-2, -1), (-4, 1), (-5, 3), (-5, 5), (-6, 7)], 5: [(-2, -2), (-4, 1), (-5, 4), (-6, 7), (-7, 10)]}     # the ridge's root from the nape down, seen from the side
+TALL = {4: ((2.6, 3, 2.4, 1.4, 0), (9, 8, 5.4, 2.4, 0)), 5: ((3, 3.8, 3, 2.2, 1), (11.4, 9.6, 6.2, 2.8, .6))}               # how high it is there, lying and standing: a boar's mane, high over the shoulders, gone at the hem
+def crest(level, V, R, B, W):                        # one ridge, a dense brush: it lies along his back and stands up as a comb, the tips one ragged edge
+    px = {}; at = lambda L, k: lerp(L[int(k)], L[min(4, int(k) + 1)], k % 1); big = level > 4; teeth = (6, 8)[level - 4]
     if V == 'right':
-        P = SPINE[level]; n = len(P)
-        for j in reversed([i / 2 for i in range(n * 2 - 1)]):
-            k = j / (n - 1); r, b, w = max(0, at(R, k * 4)), at(B, k * 4), at(W, k * 4); a = lerp(lerp(52, 40, k), lerp(76, 22, k), min(1, r)) - max(0, b) * (26 if r < .5 else 10) + w
-            if j % 1: hair(px, *P[int(j)], 180 - a, lerp(2, (3, 4.6)[big] * (1 - .3 * k), r), 2, level, 0); continue
-            j = int(j); hair(px, *P[j], 180 - a, lerp((2.6, 3.4)[big], (7.4, 9)[big], r) * (1 - .4 * k * min(1, r)), j, level, r)
-    else:                                            # from behind a stack of crowns, the lower one over the one above; from the front one behind each shoulder
-        n = (3, 4)[big] if V == 'up' else 1
-        for j in range(n):
-            r = at(R, j / max(1, n - 1) * 4); T = CROWN[V, level][(r > .22) + (r > .66)]; low_ = max(y for _, y in T); px.update(moved(T, round(at(B, j / max(1, n - 1) * 4) * .4), (j * 3 + 2 - big if V == 'up' else 2 - round(2.4 * max(0, r))) - low_))
+        X, Y = [x for x, _ in SPINE[level]], [y for _, y in SPINE[level]]
+        def strand(k, share, tone):
+            r, b, w = max(0, min(1.1, at(R, k))), max(-.4, at(B, k)), at(W, k); a = math.radians(180 - (lerp(lerp(70, 62, k / 4), lerp(66, 12, k / 4), min(1, r)) - b * 12 + w)); L = lerp(at(TALL[level][0], k), at(TALL[level][1], k), r) * lerp(1, share, min(1, r))
+            for m in range(round(L * 2) + 1): px[round(at(X, k) + math.cos(a) * m / 2), round(at(Y, k) - math.sin(a) * m / 2)] = tone(L - m / 2, L, r)
+        for i in range(60, -1, -1): strand(i / 15, .74, lambda d, L, r, i=i: 'w' if d < 1.4 + r and L > 1.5 and level > 4 and r < .3 else ('k', 'w', 'w', 'u')[i // 3 % 4] if r >= .3 and level > 4 and L - d > 1.5 else 'k')      # standing, single bristles are seen, brown in wine: a black oval was a beetle's shell
+        for i in range(teeth - 1, -1, -1): strand(i / (teeth - 1) * 3.9, 1 if i % 2 else .84, lambda d, L, r, i=i: 'r' if level > 4 and d < lerp(1.2, 1.4, r) and (r < .3 or i < 5) else 'u' if level > 4 and r >= .3 and d < L * .5 else 'u' if d < 1.7 * r - .2 and level < 5 else 'w' if d < L * (.55 if level > 4 else .4) else 'k')
+    elif V == 'up':                                  # rows from the nape to the waist or the hem, the lower one over the one above, each smaller
+        rows = (4, 5)[level - 4]; T = CROWN[level]
+        for j in range(rows):
+            k = j / (rows - 1); r = max(0, at(R, k * 4)); q = T[max(0, min(len(T) - 1, round(lerp(3 - 3 * k, len(T) - 1 - (len(T) - 2) * k, r))))]; low_ = max(y for _, y in q); px.update(moved(q, round(at(B, k * 4) * .4), round(j * 2.2) + 2 - low_ - round((2.4 - j) * r if j < 2 else 0)))
+    else:
+        r = max(0, R[0]); T = SIDE[(r > .25) + (r > .5) + (r > .75)]; low_ = max(y for _, y in T); q = moved(T, -7, 1 - low_ - round(r)); px.update(q); px.update(mir(q))
+        for x in range(-5, 5):                       # and the brush on his nape comes up over his hair
+            u = x + .5; tooth = x % 3 == 1; top = round(-(5.5 + (6.6, 8.2)[big] * r) + abs(u) * .55 - (x == 1) + (0 if tooth else 1.6))
+            for y in range(top, -4): px[round(x + u * .12 * r), y] = ('r' if big else 'u') if tooth and y < top + 1 + big else 'w' if y < top + 3 and not x % 2 else 'k'
     return px
 TUMBLE = dict(right={1: 205, 2: 262, 3: 345, 4: 30, 5: 170, 6: 200, 7: 205}, down={1: 270, 2: 270, 3: 270, 4: 90, 5: 90, 6: 270, 7: 270}, up={1: 270, 2: 270, 3: 270, 4: 90, 5: 90, 6: 270, 7: 270})     # where his back points
 def tumbled(px, part, V, i, level):              # in the roll the hide goes round with him: what was cape is hide, bristles stand off his back and trail behind the spin
     a0 = TUMBLE[V][i]; X = [x for x, _ in px]; Y = [y for _, y in px]; cx, cy, rx, ry = (min(X) + max(X)) / 2, (min(Y) + max(Y)) / 2, (max(X) - min(X)) / 2, (max(Y) - min(Y)) / 2; body, out = dict(px), {}
-    half, n, L = ((38, 3, 3.4), (56, 4, 3.8), (66, 6, 4.4), (80, 6, 5.4))[level - 2]; half *= .7 if V == 'right' and i in (1, 6, 7) else 1; spin = 38 if V == 'right' else 0; tone = 'u' if level < 5 else 'w'
+    half, n, L = ((38, 4, 3.4), (56, 5, 3.6), (66, 7, 6), (78, 8, 6.4))[level - 2]; half *= (.7 if i in (1, 6, 7) else 1) if V == 'right' else .42; n = n if V == 'right' else (n + 1) // 2; spin = 38 if V == 'right' else 0
     for (x, y), c in px.items():
         a = math.degrees(math.atan2((y - cy) / ry, (x - cx) / rx)); away = abs((a - a0 + 180) % 360 - 180); q = math.hypot((x - cx) / rx, (y - cy) / ry)
-        if level > 2 and c != 'k' and part.get((x, y)) != 'face' and c not in 'oseW' and (part.get((x, y)) == 'cloth' or away < half * .8 and q > (.8, .66, .5)[level - 3]): body[x, y] = 'k' if (x * 2 + y) % 5 == 0 or level > 3 and away < 16 else tone
+        if level > 2 and c != 'k' and part.get((x, y)) != 'face' and c not in 'oseW' and (part.get((x, y)) == 'cloth' or away < half * .8 and q > (.8, .66, .5)[level - 3]): body[x, y] = 'k' if (x * 2 + y) % 5 == 0 else 'w' if level > 4 and away > half * .6 else 'u'
         elif c == 's' and V != 'right': body[x, y] = 'u'
-    rows = []
-    for j in range(n):
-        e = (j / (n - 1) - .5) * 2; a = a0 + e * half; r = math.radians(a); rows.append((cx + math.cos(r) * (rx - 1.5), cy + math.sin(r) * (ry - 1.5), a - spin, L * (1 - .35 * abs(e)) + (j % 2) * .8))
-    return body, {q: c for q, c in bristles(rows, level, up=[.4] * n, red=1).items() if q[1] <= 1}, {}
+    q = {}
+    for j in [i / 3 for i in range(3 * n - 2)] + list(range(n)):      # the same brush as on his back: dense, only its teeth stand out
+        e = (j / (n - 1) - .5) * 2; a = a0 + e * half; r = math.radians(a); b = math.radians(a - spin); tooth = isinstance(j, int); l = L * (1 - .4 * abs(e)) * ((1, .8)[j % 2] if tooth else .6)
+        for m in range(round(l * 2) + 1):
+            d = l - m / 2; q[round(cx + math.cos(r) * (rx - 1.5) + math.cos(b) * m / 2), round(cy + math.sin(r) * (ry - 1.5) + math.sin(b) * m / 2)] = ('r' if level > 4 else 'u') if tooth and d < 1.5 else 'w' if d < 2.4 or level < 4 else 'k'
+    return body, {q: c for q, c in ink(q).items() if q[1] <= 1}, {}
 ROUND = ('down', 'left', 'up', 'right')
 def faces(fr): return ROUND[(ROUND.index(fr.dir) + fr.i) % 4] if fr.act == 'spin' else fr.dir     # in the spin his frames turn through all four sides
 def worn(h, fr, level, S):
     face = faces(fr); left = face == 'left'; V = 'right' if left else face; px, part = (mir(fr.px), mir(fr.part)) if left else (fr.px, fr.part)
     if fr.roll: return Look(*(mir(p) if left else p for p in tumbled(px, part, V, fr.i, level)))
     ax, ay = {'right': fr.head[1] - 7 if not left else -8 - fr.head[0], 'up': fr.head[0] + 5, 'down': fr.head[0] + 6}[V] , fr.head[2] + (9 if V == 'up' else 10)
-    s, g, f, R, B, W = S; s = -s if left else s; body, behind, front = dict(px), {}, {}; low = lambda q: {p: 'k' if p[1] == 1 else c for p, c in q.items() if p[1] <= 1}
+    s, g, f, R, B, W, run = S; s = -s if left else s; body, behind, front = dict(px), {}, {}; low = lambda q: {p: 'k' if p[1] == 1 else c for p, c in q.items() if p[1] <= 1}
     lay = lambda q, into: into.update(low(moved(q, ax, ay)))
-    lay({q: 'r' if f > .4 and c in 'xy' else 'k' if c == 'x' else 'w' if c == 'y' else c for q, c in ink(laid(G[f'hide{level}_{V}'], s, g, f * (1.2 if level < 4 else .8))).items()}, front)
+    lay(ink(laid(G[f'hide{level}_{V}'], s, g, f * (1.2 if level < 4 else .8), run)), front)
     top = moved(crest(level, V, R, B, W), ax + round(s * .3), ay) if level > 3 else {}; top = low({q: c for q, c in ink(top).items() if q in top or q not in front})
     (behind if V == 'down' else front).update(top)
     if V == 'right' and top:                         # no grass between the ridge, the hide and his head
@@ -365,7 +302,7 @@ def step(c, h, level, run):
     if k % 12 == 3: shed(c, 'bristle', h.x - 7 * f, h.y, 9, 1, .8, back, 40, .8)
 def rolled(c, h, level):
     f = h.f; back = 180 if f > 0 else 0; shed(c, 'bristle', h.x - 4 * f, h.y, 9, 1, 1.1, back, 80, 1.3)
-    stand_up(h, 16, (.6, .7, .8, .9)[level - 2], 0)           # out of the roll the ridge still stands and lies down from the nape on
+    stand_up(h, 12, .4, 0)           # out of the roll the ridge still stands and lies down from the nape on
     def on():
         for i in range(14):
             if level > 3 and i in (4, 8, 11): torn(c, h.x, h.y + 1, 4 + (level > 4), 2.2, 0, 34, level > 4)
@@ -374,7 +311,7 @@ def rolled(c, h, level):
 
     c.go(on())
 def struck(c, h, level, move):
-    big = move in ('heavy', 'heavy2'); a, b = LIGHT[move][1:3]; stand_up(h, (a + b) // 2 + (3 if big else 1), 1.05 if big else .8 if move == 'l3' else .42, .7 if big else .3)
+    big = move in ('heavy', 'heavy2'); a, b = LIGHT[move][1:3]; stand_up(h, (a + b) // 2 + (3 if big else 1), 1.1 if big else .8 if move == 'l3' else .42, .5 if big else .3)
     if big and level > 3:
         def dig():
             for i in range(a // 2):
@@ -411,7 +348,7 @@ def rise(c, h, level):
     else:                                            # from the side: the hide goes dark down his back, the crest stands row by row, higher than ever; he stamps, it falls and rattles
         for i in range(22):
             pose(h, 'chop' if 13 <= i < 17 else 'idle', 2 if i >= 13 else 0, 'right' if i < 19 else 'down'); m['mix'] = ('down', -4 + (i - 2) * 2) if i < 10 else None; i == 3 and stand_up(h, 10, 1.12, 1.3)
-            if i == 13: c.jolt = 4; torn(c, h.x, h.y + 1, 12, 3.2, 0, 44); [shed(c, k, h.x + 8 * e, h.y + 2, 1, 1, 1.4, 0 if e > 0 else 180, 40, 1.8) for e in (-1, 1) for k in ('clod', 'turf')]; c.dust(h.x - 8, h.y, 5, -1); c.dust(h.x + 8, h.y, 5, 1); shed(c, 'bristle', h.x - 7, h.y, 10, 2, 1.2, 180, 60, 1.6)
+            if i == 13: c.jolt = 4; torn(c, h.x, h.y + 1, 12, 3.2, 0, 44); [shed(c, k, h.x + 8 * e, h.y + 2, 1, 1, 1.4, 0 if e > 0 else 180, 40, 1.8) for e, k in ((-1, 'clod'), (1, 'turf'))]; c.dust(h.x - 8, h.y, 5, -1); c.dust(h.x + 8, h.y, 5, 1); shed(c, 'bristle', h.x - 7, h.y, 10, 1, 1.2, 180, 60, 1.6)
             yield
         m['rattle'] = h.t
     h.act, h.i, h.dir = 'idle', 0, 'down'

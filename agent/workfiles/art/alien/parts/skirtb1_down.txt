@@ -1,0 +1,40 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+part skirt at 23 34 z 0
+......rwwwww......
+.....rrwwwwww.....
+....rrwkrwwkww....
+....rwwkrwwkrw....
+...rrwkrwwwkrww...
+...rwwkrwwwkrww...
+..rrwkrrwwwkkrww..
+..rwwkrwwkrwwkrw..
+.rrwkkrwwkrwwkrww.
+.rwwkrwwkkrwwkkrww
+.rwkkrwwkkrwwwkrww
+rrwkrrwk..krwwkrww
+rrw.rrw....rrww.rw
+part body at 26 28 move breath z 2
+....wppw....
+.iippppppww.
+iipppppppppw
+ippkippppkpw
+ipkkipppwkpw
+ipk.kippk.pw
+ipk.kiwwk.pw
+iwk.wwwww.pw
+iw........pw
+ip........pw
+i.p......p.w
+part head at 28 19 on body z 5
+..iipp..
+.iipppp.
+iiippppp
+iipppppw
+iippppww
+ikkppkkw
+pkskkskw
+.pwppww.
+.ipppww.
+..ippw..
+...ww...

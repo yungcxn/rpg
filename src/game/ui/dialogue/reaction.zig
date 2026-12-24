@@ -96,6 +96,13 @@ fn table_of(
                     .gift = .apple,
                 },
             } },
+            .pirate = .{ .mistakes = .{
+                .as = "a drowned captain out of her nurse's stories",
+                .reaction = .{
+                    .says = said(strings, .princess, .pirate),
+                    .stance = .{ .back_px = 4, .turns = true },
+                },
+            } },
         }),
         .vending = .init(.{
             .human = .{ .knows = .{ .says = said(strings, .vending, .human) } },
@@ -106,6 +113,7 @@ fn table_of(
             } },
             .vampire = .same,
             .leopard = .same,
+            .pirate = .same,
         }),
     });
 }
@@ -206,6 +214,7 @@ test "the princess knows the human and the wolf, takes the others for someone el
     try std.testing.expect(row.get(.cyborg) == .mistakes);
     try std.testing.expect(row.get(.vampire) == .mistakes);
     try std.testing.expect(row.get(.leopard) == .mistakes);
+    try std.testing.expect(row.get(.pirate) == .mistakes);
     try std.testing.expectEqual(@as(u8, 8), most_back(.princess));
     try std.testing.expectEqual(@as(u8, 0), most_back(.vending));
 }

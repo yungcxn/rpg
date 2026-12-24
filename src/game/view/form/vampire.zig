@@ -117,7 +117,7 @@ const Face = struct { mid: [2]f32, anchor: Anchor, back: bool };
 fn face_of(player: *const Player) ?Face {
     const bare = player.grip != null or player.flinching() or switch (player.mode) {
         .idle, .walk, .run, .roll => true,
-        .attack, .morph => false,
+        .attack, .morph, .swap => false,
     };
     return if (bare) face_at(player_look.marks(player), player.dir) else null;
 }

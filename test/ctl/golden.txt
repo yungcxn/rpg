@@ -351,3 +351,25 @@ step 62
 golden ebur_draw_embers
 release
 step 60
+# the pirate's bow (view/form/pirate.zig): the new hat up out of the black water, his fist on its
+# brim, facing right and then left, mirrored
+clock 12
+weather clear
+tp 47 22
+form pirate
+weapon flag
+hold right
+step 2
+release
+step 60
+tap swap
+step 26
+golden pirate_bow
+step 60
+hold left
+step 2
+release
+step 60
+tap swap
+step 26
+golden pirate_bow_left

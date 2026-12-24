@@ -622,6 +622,7 @@ def b_heavy(l):                                       # it opens and ends with t
         yield from b_hunt(c, me, l, way, T, LIE); keys.say('he stops, they go on past him and lie down'); yield from me.stand(12); leave(c.foes); yield from rest_home(c, me, 44, 60, n=14)
     return film(c, g())
 # ---- c: the oldest. one alone, as old as the wood; it follows him, he is the bait
+NECK = SKIN = GLOOM = None                           # oldest.py: another look of it: the neck's tones, a hand on its px, the ground before it
 class Elder(Act):
     """its head in the grass. near 0..3: how far it dares: eyes, brow, breath, jaws. follows him at a length, never in haste"""
     D = (70, 58, 48, 40)
@@ -648,12 +649,13 @@ class Elder(Act):
             px[x, y - u] = v
         look = {(a + e, b - u + g): px[a + e, b - u + g] for a, b in eyes for e in range(-2 - s.lv // 2, 3 + s.lv // 2) for g in (-1, 0, 1) if (a + e, b - u + g) in px}
         if (t % 71) < 3 and s.free: [px.__setitem__((a + e, b - u), 'k') for a, b in eyes for e in range(-3, 4) if (a + e, b - u) in px]
-        w = s.wide; T_ = {1: 'kkwu', 2: 'kknb', 3: 'kkkp'}[s.lv]; H = u - round(w * .1)
+        w = s.wide; T_ = (NECK or {1: 'kkwu', 2: 'kknb', 3: 'kkkp'})[s.lv]; H = u - round(w * .1)
         for j in range(max(0, H)):                    # the neck comes up with it, black fur all the way down
             m = j / max(1, H); hw = w * (.5 + .34 * m) * s.big / 100; mx = -s.f * w * (.42 + .25 * m * m); y = -H + j
             for x in range(round(mx - hw - 5), round(mx + hw + 6)):
                 e = (x - mx) / hw; g = (soft(x * .9 + 50, y * .45 + abs(x) * .3, 21) - .5); lit = -e * .9 + g * 1.5 - m * .3
                 if abs(e) < .86 + g * .7 + (.12 if (y + x // 2) % 5 < 2 else 0): px.setdefault((x, y), T_[3 if lit > .95 else 2 if lit > .55 else 0])
+        if SKIN: px = SKIN(s, px, u, eyes)
         sc.flat(Cell({(x, y): 'k' if e < .3 and s.lv > 1 else 'n' if s.lv > 1 and e < .45 else 'g' for x in range(-w - 6, w + 7) for y in range(-6, 7) if (e := math.hypot(x / w, y / 5.5) * .8 + (soft(x + round(s.x), y * 2, 4) - .5) * .7) < (.62 if s.free else .85)}), s.x - 3 * s.f, s.y)
         if s.up < 14 + 4 * s.lv: blades(px, -w - 1, w + 1, s.x, -s.v * s.f, t, 1.15 if s.free else 1.4, 1 if s.lv < 3 else 2); px.update(look)
         if px: sc.put(Cell(px, True), s.x + s.sh * (1 if t % 2 else -1), s.y, shadow=False, z=s.z)
@@ -728,7 +730,7 @@ def c_rise(c, me, stages, X):                          # it gets up out of the g
     e = c.old; keys.press('heavy', stages); w = me.f; e.free = False; e.f = w; e.duck = 0; S = .7 + .3 * c.lv; t0 = c.t; end = [0]
     def dark(sc, t):                                  # the grass goes dark before it: a torn shadow, as far as the bite will reach
         k = min(1, (t - t0) / (8 + 12 * stages)) * (1 if not end[0] else max(0, 1 - (t - end[0]) / 12)); R = (26 + 12 * stages) * k
-        if k > 0: sc.flat(Cell({(x, y): ('k' if c.lv > 2 else 'n') if q < .42 and (x + y) % 2 else 'n' if q < .72 and (x + 2 * y) % 3 else 'g' for x in range(-round(R) - 4, round(R) + 5) for y in range(-round(R * .36) - 2, round(R * .36) + 3) if (q := math.hypot(x / max(1, R), y / max(1, R * .36)) + (soft(x * .7 + t * .1, y * 1.2, 6) - .5) * .5) < 1}), X, me.y + 2)
+        if k > 0: sc.flat(Cell({(x, y): (GLOOM[0] if q < .42 else GLOOM[1] if q < .72 else 'g') if GLOOM else ('k' if c.lv > 2 else 'n') if q < .42 and (x + y) % 2 else 'n' if q < .72 and (x + 2 * y) % 3 else 'g' for x in range(-round(R) - 4, round(R) + 5) for y in range(-round(R * .36) - 2, round(R * .36) + 3) if (q := math.hypot(x / max(1, R), y / max(1, R * .36)) + (soft(x * .7 + t * .1, y * 1.2, 6) - .5) * .5) < 1}), X, me.y + 2)
     c.each.append(dark); c.go(me.play(Key(W3, 6, -2, 'both'), Key(P(FLAT, jaw=.3, mane=1.8), 5))); yield from e.to(10, x=me.x - w * (13 + 4 * c.lv), y=me.y - 7, up=2 * S, jaw=.2, pitch=2)
     for i in range(stages):
         keys.stage(i + 1); c.jolt = 2 + i; clods(c, e.x, e.y + 3, 5, .9); c.shed(c.lv, e.x, e.y, 14, 0, 4, 2); yield from e.to(7, up=min((13, 20, 24)[c.lv - 1], (13 + 8 * i) * S) + 3, jaw=(.35, .7, 1)[i], pitch=-6 - 7 * i, big=104 + 9 * i, how='out'); e.sh = 1 if i else 0; yield from e.to(3, up=min((13, 20, 24)[c.lv - 1], (13 + 8 * i) * S) + 4)

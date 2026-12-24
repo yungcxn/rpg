@@ -77,6 +77,7 @@ pub const light = @import("view/world/light.zig");
 pub const arm_band = @import("art/form/cyborg/arm_band.zig");
 pub const fight_form_cyborg = @import("fight/form/cyborg.zig");
 pub const load = @import("fight/form/cyborg/load.zig");
+pub const fight_form_pirate = @import("fight/form/pirate.zig");
 pub const weapon_set = @import("fight/form/vampire/weapon_set.zig");
 pub const branch = @import("fight/branch.zig");
 pub const Grip = @import("player/Grip.zig");

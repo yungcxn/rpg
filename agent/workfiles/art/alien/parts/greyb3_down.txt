@@ -1,0 +1,103 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+light 1 iieeeeii
+light 2 iieeWeei
+part feelers at 18 24 on body move lag z 0
+...........p....p...........
+........pppp....pppp........
+......ppppww....wwpppp......
+.....pppwwkk....kkwwppp.....
+....pppwwkk......kkwwppp....
+...pppwwk..........kwwppp...
+..pppwk..............kwppp..
+..ppwk................kwpp..
+..ppwk................kwpp..
+.pppw..................wppp.
+.ppw....................wpp.
+.ppw....................wpp.
+.ppw....................wpp.
+.ppw....................wpp.
+..iw....................wi..
+..ii....................ii..
+...i....................i...
+part legs at 25 38 move still z 0
+....ynnnny....
+...ynnnnnny...
+...ynnkknny...
+...ynn..nny...
+...nnn..nnn...
+...ynn..nny...
+...ynn..nny...
+...ynn..nny...
+..yynn..nnyy..
+part body at 25 30 move breath z 2
+......yn......
+..yynnkknnnn..
+.yynnnnnnnnnn.
+.y11nnnnnn11n.
+.nk11nnnn11kn.
+yykn11nn11nknn
+yynkn1111nknnn
+ynnkkn11nkknnn
+ynnkkknnkkknnn
+yyk........knn
+yyn........nnn
+yyn........nnn
+y.y........n.n
+part head at 26 17 on body move still z 3
+..WWyy.......
+.WWyyyn......
+WWyyyn.......
+WWyyyn.......
+WWyyyp.......
+WWyyyyp......
+.Wyyyyyp2pnnn
+..Wkyyynkn...
+..ykkyykkn...
+..nkkyykkn...
+...kkynkk....
+...nyynn.....
+....ynnn.....
+.....nn......
+part spurs at 21 26 on feelers move still z 4
+s....................s
+ss..................ss
+sss................sss
+.sssu............usss.
+..ssssu........ussssu.
+...sssuu......uusssu..
+....uuu........uuuu...
+part hide at 24 35 on body move still z 4
+.yn..........nn.
+ynnn........nnnn
+ynnk........knnn
+ynn..........nnn
+nnn..........nnn
+ynn..........nnn
+W.y..........n.W
+part gap at 23 32 on body move still z -1
+kk..............kk
+kk..............kk
+kk..............kk
+kk..............kk
+kk..............kk
+part gapn at 28 29 on body move still z -1
+k......k
+k......k
+part chin at 28 27 on head move still z 1
+k......k
+k......k
+part gapb at 28 28 on body move still z -1
+k......k
+k......k
+k......k
+part g-skull at 35 20 on head move still z 5
+.nnnn.
+.ynnnn
+pynnnn
+part g-core at 32 18 on head move still z 4
+.2..
+22..
+222.
+2222
+.22.

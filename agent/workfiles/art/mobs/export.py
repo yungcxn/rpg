@@ -8,7 +8,7 @@ import draw
 from show import Cell, RGB
 from PIL import Image
 F = draw.load()
-if os.path.exists('ground.py'): import ground; F = {k: v for k, v in F.items() if k != 'fx_stump'} | ground.all_()
+if os.path.exists('ground.py'): import ground; F = {k: v for k, v in F.items() if k not in getattr(ground, 'LEFT', ('fx_stump',))} | ground.all_()
 rows = [{}, {}, {}, {}]; glow = []
 for k, v in F.items():
     if k.startswith('_'): continue

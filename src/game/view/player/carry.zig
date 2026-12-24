@@ -31,7 +31,7 @@ fn frame(player: *const Player, carrying: *const Carry) ?Frame {
     if (player.form != .human or player.flinching()) return null;
     const on_feet = switch (player.mode) {
         .idle, .walk, .run => true,
-        .roll, .attack, .morph => false,
+        .roll, .attack, .morph, .swap => false,
     };
     if (!on_feet) return null;
     const throw = carrying.hold.throw;

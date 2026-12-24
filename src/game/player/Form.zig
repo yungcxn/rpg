@@ -1,4 +1,4 @@
-//! one player form (human, wolf, cyborg, vampire or leopard) as data: weapon, cells, speeds, gauge
+//! one player form as data: weapon, cells, speeds, gauge
 
 const std = @import("std");
 const combat = @import("../fight/combat.zig");
@@ -22,13 +22,16 @@ pub const Cells = struct {
 // what a dash leaves behind: afterimages of the body (the landing ring: system/form/cyborg.zig)
 const Trail = struct { images: u8 = 0 };
 
+/// whose sets: the vampire's (fight/form/vampire/weapon_set.zig), the pirate's hats, changed by the
+/// bow (fight/form/pirate.zig)
+pub const Sets = enum { none, vampire, pirate };
+
 weapon: ?combat.Weapon,
 armed: bool = true,
 // the swap key cycles the cyborg's own arms (fight/form/cyborg.zig), not the right hand's
 arms: bool = false,
-// the swap key cycles the vampire's weapon sets (fight/form/vampire/weapon_set.zig), `weapon`
-// the first
-sets: bool = false,
+// the swap key cycles the form's own weapon sets, `weapon` the first
+sets: Sets = .none,
 look: SheetStrip.Look,
 levels: []const Cells,
 tiles_wide: u8,
@@ -62,6 +65,7 @@ pub const files = std.EnumArray(fight_form.Id, type).init(.{
     .cyborg = @import("form/cyborg.zig"),
     .vampire = @import("form/vampire.zig"),
     .leopard = @import("form/leopard.zig"),
+    .pirate = @import("form/pirate.zig"),
 });
 
 pub const forms = blk: {

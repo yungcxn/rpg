@@ -157,40 +157,40 @@ err
 .rre
 '''),
 fleece_down=grid(-9, -11, '''
-..WWe........eee
-.eeeee......eeeee
-eeeeuee..eeeueeeeu
-euueeeueeeeuueueeu
-eeueeeueeeueeeeuuu
-.uu.uee.ueeueu.uw
-..w..uw..u.uw..w
+..WWe........WWe
+.WWeue......WWeue
+WWeuWWe..WWeuWWeuu
+WWeuWWeuWWeuWWeueu
+Weu.Weu.Weu.Weu.Wu
+Wu..Wu..Wu..Wu..uu
+u...u....u..u...w
 '''),
 fleece_right=grid(-8, -11, '''
-..WWe
-.eWeeee
-eeeeeueeee
-eueeeueeeeue
-eeueeeueeuee
-uue.ueeu.uueu
-.w...uw...uw
+...WW
+.WWeuW
+WWeuWWeuWW
+WWeuWWeuWWeu
+Weu.Weu.Weueu
+Wu..Wu..Wu.Wu
+.u...u..u...u
 '''),
 fleece_left=grid(-5, -11, '''
-.......WWe
-.....eeeeee
-..eeeeueeeee
-.eeueeeueeeue
-.eueeeueeeueeu
-.uueu.ueeu.uu
-..uw...uw...w
+.........WWe
+......WWeuWWe
+..WWeuWWeuWWeu
+.WWeuWWeuWWeueu
+.Weu.Weu.Weu.Weu
+.Wu..Wu..Wu..Wuu
+..u...u...u...uu
 '''),
 fleece_up=grid(-8, -12, '''
-...WWe......eee
-..eeeeeeueeeeeee
-.eeeueeeeeeueeeeu
-eeueeeueeeueeeueeu
-eeueeueeeueeueeeuu
-ueuu.ueeu.ueeu.uuw
-.uw...uw...uw...w
+....WWe.....WW
+..WWeuWWeuWWeue
+.WWeuWWeuWWeuWeuu
+WWeuWWeuWWeuWWeueu
+Weu.Weu.Weu.Weu.uu
+Wu..Wu..Wu..Wu..uu
+.u...u..u...u...w
 '''),
 scarf_down=grid(-5, -10, '''
 rrrrrrrwrr
@@ -213,7 +213,7 @@ rrrrrrrr
 '''),
 )
 BAND = dict(down=((6, -10), (-8, -5)), right=((3, -9), (-7, -6)), left=((-3, -9), (6, -6)), up=((-6, -11), (6, -6)))
-SKIN = ('uuwu', 'kskk', 'kkkk', 'wkww')         # a black skin, a lit upper edge, one row of pale scales
+SKIN = ('uuuu', 'sksk', 'kwkw', 'kkkk')         # a black skin, a lit upper edge, one row of pale scales, wine ones under it
 def scale(v):
     (a, b), (c, d) = BAND[v]; n = abs(c - a); px = {}
     for i in range(n + 1):
@@ -248,7 +248,7 @@ def hang(px, s, g, wave, t, ph, low, wide=0, cx=0):                # a patch on 
     for y in range(min(Y), top + 1): out.update({(x, y): c for x, c in R.get(y, ())})
     for b in range(top + 1, min(round(low), round(top + H * k)) + 1):
         u = (b - top) / (H * k); y = min(lo, max(top, round(top + (b - top) / k))); dx = s * u ** 1.3 + wave * math.sin(t * .85 - u * 2.6 + ph) * u; row = R.get(y, ())
-        if wide and row: xs = [x for x, _ in row]; a, z = min(xs), max(xs); c = dict(row); k_ = 1 + wide * u; mid = (a + z) / 2; row = [(x, c.get(round(mid + (x - mid) / k_), c[a if x < mid else z])) for x in range(round(mid - (mid - a) * k_), round(mid + (z - mid) * k_) + 1)]
+        if abs(wide) > .04 and row: xs = [x for x, _ in row]; a, z = min(xs), max(xs); c = dict(row); k_ = 1 + wide * u; mid = (a + z) / 2; row = [(x, c[min(z, max(a, round(mid + (x - mid) / k_)))]) for x in range(round(mid - (mid - a) * k_), round(mid + (z - mid) * k_) + 1) if min(z, max(a, round(mid + (x - mid) / k_))) in c]      # the notches between the locks stay open
         out.update({(x + round(dx), b): c for x, c in row})
     return out
 def tail(h, name, x, y, oy, n, seg, wide, tone, blow=(0, 0), weight=.42, damp=.8, reach=12):
@@ -286,6 +286,7 @@ def worn(h, fr, v, level, m, oy, ax, ay):            # the hides on a man who is
         if n == ('fleece' if level > 4 else 'scarf'): front.update({(x - ax, y - ay): c for (x, y), c in loose(h, v, ax, ay, oy, level).items()}); seam.clear()
         g = G[f'{n}_{v}']; a, b = LAG[n]; a *= .3 if n == 'spot' and v == 'right' else 1; g = {q: c for q, c in g.items() if q[1] < (-4 if n == 'rust' else -3)} if away and n in ('rust', 'spot') else g; own = m.get('shrug_' + n, -99); w = h.t - own; more = 1.6 * math.sin(w * .8) * math.exp(-w * .16) if 0 <= w < 20 else 0
         q0 = g if n == 'gap' else ink(g); o = m['o'] * (n in ('rust', 'spot', 'fleece')); g_ = hang(g, m['s'] * a + OUT[v].get(n, 0) * o * (0 if n == 'spot' and v == 'right' else 2), m['g'] * b + more - max(0, o) * 2 + ((level - 3) * .9 if n in ('rust', 'spot') and level > 3 else 0), 1.1 * m['f'] * a, h.t, len(n) * 1.3, low, o * (.32 if n == 'fleece' else .18)); q0 = g_ if n == 'gap' else ink(g_)
+        if n == 'fleece': q0 = {(x, y): 'w' if c == 'k' and (x - 1, y) in g_ and (x + 1, y) in g_ else c for (x, y), c in q0.items()}      # wine between the locks, ink only round them
         for q, c in q0.items():
             if q in seam and q not in g_: continue
             sinew.discard(q); n in ('gap', 'scale') and c == 'e' and sinew.add(q); seam.discard(q); front[q] = 'r' if c == '~' else c; c == '~' and seam.add(q)
@@ -293,23 +294,27 @@ def worn(h, fr, v, level, m, oy, ax, ay):            # the hides on a man who is
     front = {(x + ax, y + ay): c for (x, y), c in front.items()}
     keep = lambda q, c: fr.part.get(q) not in (('face', 'hand', 'leg') if m['up'] > 1.5 else ('face', 'hand')) and not (fr.part.get(q) == 'hair' and (c == 'k' or q[1] < ay - 11))
     front = {q: c for q, c in front.items() if keep(q, c) and q[1] <= low + ay + 1}; behind = open_(h, v, m, level, ax, ay)
-    q = shut(Look(body, behind, front)); q.glow = {(x + ax, y + ay): 'e' for x, y in sinew if q.front.get((x + ax, y + ay)) == 'e'}; return q      # by night the pale sinew shows the seams
+    q = shut(Look(body, behind, front)); q.glow = {(x + ax, y + ay): 'e' for x, y in sinew if q.front.get((x + ax, y + ay)) == 'e'}
+    if h.c.sc.night: q.glow.update({z: 'e' for z, c in {**q.behind, **q.body, **q.front}.items() if c == 'W' and q.body.get(z) != 'W'})      # by night the fleece is pale, never blue
+    return q                                         # and the pale sinew shows the seams
 # the flaps a blow throws open: hide, side, root, angle at rest and wide open (0 straight out, 90 down), length. each its own tongue with grass between; the skin's tail cracks out in the middle
-FLAPS = dict(right=(('spot', -1, -3, -6, 72, 30, 12), ('rust', -1, -2, -8, 70, -4, 14)), left=(('spot', 1, 2, -6, 72, 30, 12), ('rust', 1, 1, -8, 70, -4, 14)),
-    down=(('rust', -1, -4, -7, 84, 10, 9.5), ('spot', 1, 3, -7, 84, 16, 9)), up=(('spot', -1, -4, -7, 84, 16, 9), ('rust', 1, 3, -7, 84, 10, 9.5)))
+FLAPS = dict(right=(('spot', -1, -3, -6, 72, 30, 12), ('rust', -1, -2, -8, 70, 0, 14), ('fleece', -1, -3, -9, 66, -12, 10)), left=(('spot', 1, 2, -6, 72, 30, 12), ('rust', 1, 1, -8, 70, 0, 14), ('fleece', 1, 2, -9, 66, -12, 10)),
+    down=(('rust', -1, -4, -7, 84, 10, 9.5), ('spot', 1, 3, -7, 84, 16, 9), ('fleece', -1, -5, -8, 70, 0, 6), ('fleece', 1, 4, -8, 70, 0, 6)), up=(('spot', -1, -4, -7, 84, 16, 9), ('rust', 1, 3, -7, 84, 10, 9.5), ('fleece', -1, -5, -8, 70, 0, 6), ('fleece', 1, 4, -8, 70, 0, 6)))
 def wide_open(m): return min(1.1, max(0, m['o']) + max(0, m['f'] - .5) * 1.2)
 def open_(h, v, m, level, ax, ay):                   # behind him: in a run and higher in a blow each hide swings up on its own, fur on top, the red inside under it, its end torn; the lower one later, and it falls back first
     A = wide_open(m); out = {}
+    if h.act == 'roll': A = max(A, .9); ay = min(ay, 2)      # low out of the tumble they still stream behind him
     if A < .2: return out
     for i, (n, f, x0, y0, low, high, L) in enumerate(FLAPS[v]):
+        if n == 'fleece' and level < 5: continue
         n = 'red' if n == 'spot' and level < 3 else n; k_ = A if n == 'rust' else A * .92; L *= (.45 + .55 * min(1, k_)) * (.86 + .05 * level); th = lerp(low, high, min(1.1, k_)); x, y, px = x0, y0, {}; N = round(L * 2)
         for j in range(N + 1):
             u = j / N; a = math.radians(th + 26 * u * (1 - 1.4 * max(0, min(1, m['vo'] * 2))) + math.sin(h.t * .9 - u * 3 + i * 2) * 16 * u); x += math.cos(a) * .5; y += math.sin(a) * .5; half = 1.1 + 1.4 * math.sin(math.pi * (.18 + .8 * u ** 1.3))
             for b in range(-round(half * 2), round(half * 2) + 1):
                 k = b / 2 / half
                 if u > (.8 if k < -.4 else 1 if k < .2 else .7 if k < .6 else .86): continue
-                c = 'e' if n == 'rust' and level > 4 and u < .3 and k < .1 else ('w' if k > .8 else 'r') if k > .3 or n == 'red' else ('o' if k < -.8 and u < .7 else 'w' if j % 7 == 5 else 'u') if n == 'rust' else ('w' if j % 6 in (2, 3) and -.6 < k < .1 else 's')
-                px[round(ax + x0 + f * (x - x0 - math.sin(a) * b / 2)), min(round(ay + y + math.cos(a) * b / 2), round(ay + 1 - m['up']))] = c
+                c = ('W' if k < -.6 and .15 < u < .7 else 'w' if k > .75 else 'u' if k > .3 or (j // 2 + b) % 5 == 0 else 'e') if n == 'fleece' else 'e' if n == 'rust' and level > 4 and u < .3 and k < .1 else ('w' if k > .8 else 'r') if k > .3 or n == 'red' else ('o' if k < -.8 and u < .7 else 'w' if j % 7 == 5 else 'u') if n == 'rust' else ('w' if j % 6 in (2, 3) and -.6 < k < .1 else 's')
+                px[round(ax + x0 + f * (x - x0 - math.sin(a) * b / 2)), min(round(ay + y + math.cos(a) * b / 2), round(min(ay, 0) + 1 - m['up']))] = c
         out.update(ink(px))
     return out
 def shut(q):                                         # ink round all he wears: an open coloured px of the dress becomes its own outline
@@ -326,7 +331,7 @@ def fur(n, i, d, lit):                               # one hide's px in the bund
     if n == 'rust': return 'o' if d < 1 and lit else 'w' if (i + d) % 5 == 4 or d > 4 else 'u'
     if n == 'spot': return 'w' if i % 5 in (1, 2) and d % 5 in (1, 2) else 'u' if d > 3 or d < 1 and not lit else 's'
     if n == 'scale': return 's' if d == 1 and i % 3 == 0 else 'u' if d < 1 and lit else 'k'
-    if n == 'fleece': return 'W' if d < 1 and lit and i % 6 == 2 else 'u' if (i + d // 2) % 4 == 3 or d > 3 or not lit and d < 1 else 'e'
+    if n == 'fleece': return 'u' if (i + d // 2) % 4 == 3 or d > 3 or not lit and d < 1 else 'e' if (i + d // 2) % 4 == 2 else 'W'
     return 'e' if d % 3 == 1 else 'r'
 def tumbled(h, fr, v, level, m, oy):
     f = -1 if v == 'left' else 1; V = 'right' if v == 'left' else v; flip = lambda px: {(-1 - x, y): c for (x, y), c in px.items()} if f < 0 else px; top = min(y for _, y in fr.px)
@@ -521,7 +526,7 @@ def rise(c, h, level):
     else:                                            # he heaves the heavy fleece up, it comes down on him with all its weight, the old hides tear at the hem; he straightens under it
         for i in range(27):
             if i < 11:
-                x, up = through(i, (0, 0, 2), (3, 0, 0), (6, 0, 25), (8, 0, 28), (11, 0, 11)); st[0] = (turned(SKINS['fleece'], (0, 0, 0, 0, -14, -24, -12, 8, 20, 12, 0)[i]), x, up + (1 if i < 4 else 0), True); h.act, h.i = ('plunge', 1) if i < 4 else ('carry', 0)
+                x, up = through(i, (0, 0, 2), (3, 0, 0), (6, 0, 25), (8, 0, 28), (11, 0, 11)); st[0] = (turned(SKINS['fleece'], (0, 0, 0, 0, -5, -8, -5, 3, 6, 3, 0)[i]), x, up + (1 if i < 4 else 0), True); h.act, h.i = ('plunge', 1) if i < 4 else ('carry', 0)
             if i == 11:
                 st[0] = None; h.set_level(5); h.act, h.i = 'plunge', 1; m()['kick'] = 3; m()['whip'] = h.t; m()['hard'] = 1.4; c.jolt = max(c.jolt, 4); pressed(c, h.x, h.y + 1, 12, 40, True)
                 for f in (-1, 1): c.dust(h.x + 6 * f, h.y, 7, -f); shed(c, 'dust', h.x + 9 * f, h.y + 1, 10, 0 if f > 0 else 180, 1.4, 1.6)

@@ -103,6 +103,11 @@ statuses (the user 2026-12-07, q and a; none built yet):
   pip may turn, its frames side by side on the sheet: animated stacks, the user 2026-12-17,
   the stun's whirl first, view/fight/status.zig). A hit adds a stack; each stack runs its own
   timer and drops alone, so the effect degrades step by step.
+- fearshock (the user 2026-12-24, first given by the werewolf's howl, made for others too): stiff
+  with fear, fully frozen as long as one stack is left; stacks add up, each has its timer and drops
+  alone, so more stacks hold longer. Seen as the stiff grey body and the pile, nothing hung over the
+  foe and nothing on the ground. Clawed (the same day): 5 stacks, at the fifth one hit by itself,
+  back to 0 (forms.txt werewolf weapons).
 - weaknesses per mob (the collie, the grazer...), not only per type, each with a reason from
   what the mob is (a sealed shell: no poison; conductive: weak to charge); immune, normal or weak.
 - slowness first (moon sword, max 2, mist look); poison (scythe, max 3): health drains steadily

@@ -1,6 +1,7 @@
-# arms.py: weapon 3, the Red Arms on the skirt body: a rig of living limbs added to his picked skirt; sets a Shed, b Handed Round, c The Larder
+# arms.py: weapon 3, the Red Arms on the skirt body: a rig of living limbs whose ends are coals; sets a The Torch, b The Coal, c He Goes Round
 import keys
 from scene import *
+import body, mob
 U = random.uniform
 def film(c, g):                                      # as long as its script runs, to the frame
     end = []
@@ -28,6 +29,8 @@ def limbpx(pts, l, t=0, j=0, cut=1, thick=1, fork=True, w=None):    # pts in cel
         a = math.atan2(way[-1][1] - way[-6][1], way[-1][0] - way[-6][0]) if N > 6 else 0
         for s in (-.75, .75):
             for r in range(4): q = a + s * (1 - r * .15); px[round(way[-1][0] + math.cos(q) * r), round(way[-1][1] + math.sin(q) * r)] = 'r' if r < 1 else 'W'
+    if l < 3 and whole and N > 6:                     # a coal sits in the end
+        x, y = round(way[-1][0]), round(way[-1][1]); a, b = round(way[-4][0]), round(way[-4][1]); px[a, b] = 'r'; px[x, y] = 's' if (t // 6 + j) % 3 else 'W'; px[x + (l > 1), y + 1] = 'o'; px[x - 1, y] = 'o'
     if l == 3:                                        # it glows from inside: beads run out to the end, the end is a coal
         for q in range(2):
             i = int(((t / 38 + q / 2 + j * .29) % 1) * N * .8); [px.__setitem__((round(way[v][0]), round(way[v][1])), 'o' if v - i < 3 else 'r') for v in range(i, min(N, i + 5))]
@@ -41,7 +44,7 @@ class Rig(Act):
     def __init__(s, me):
         super().__init__(me.c, {}, me.x, me.y, 'right'); s.me, s.l = me, me.level; s.K = LOOK[s.l]; s.T = []; s.spin_ = None; s.still = False; s.solid = False; s.marks = []; s.flecks = []; s.calm = 1; me.rig = s
         for j in range(s.K['n']):
-            a = Limb(); a.j, a.k, a.to, a.e, a.at, a.bow, a.cut, a.cutto, a.vis, a.visto, a.front, a.ov, a.H, a.own = j, 0, 0, None, None, .2, 1, 1, 1, 1, STAND[s.l][j][0] > 0, None, [], None; a.q = None; s.T.append(a)
+            a = Limb(); a.j, a.k, a.to, a.e, a.at, a.bow, a.cut, a.cutto, a.vis, a.visto, a.front, a.ov, a.H, a.own = j, 0, 0, None, None, .2, 1, 1, 1, 1, STAND[s.l][j][0] > 0, None, [], None; a.q = None; a.hot = 0; s.T.append(a)
         me.c.acts.append(s)
     n = property(lambda s: s.K['n'])
     def aim(s, j, at, bow=.2, rate=.62): a = s.T[j % s.n]; a.at, a.bow, a.to, a.rate = at, bow, 1, rate; a.ov = None
@@ -78,8 +81,8 @@ class Rig(Act):
         for q in s.flecks: q.step()
         s.flecks = [q for q in s.flecks if q.t < q.life]
     def shed(s, a, e, fast):                          # what comes off an arm by itself, a kind a level
-        c = s.c; every = (26, 19, 9)[s.l - 1]
-        if (c.t + a.j * 7) % every == 0 or fast and c.t % 2: Fleck(c, ('skin', 'hook', 'coal')[s.l - 1], e[0], s.y, e[1], U(-.4, .4) - s.me.vx * .3, U(.1, .5), (34, 36, 26)[s.l - 1])
+        c = s.c; every = (26, 31, 9)[s.l - 1]
+        if (c.t + a.j * 7) % every == 0 or fast and c.t % 4 == a.j % 4: Fleck(c, 'coal' if a.hot else ('skin', 'hook', 'coal')[s.l - 1], e[0], s.y, e[1], U(-.4, .4) - s.me.vx * .3, U(.1, .5), (34, 24, 26)[s.l - 1])
         if not fast and e[1] < 3 and abs(s.me.vx) > .5 and c.t % 3 == 0: scar(c, e[0], s.y + 1, s.l, 3, 26)
     def draw(s, sc):
         me = s.me; t = s.c.t
@@ -92,11 +95,14 @@ class Rig(Act):
         if me.hidden: return
         for a in s.T:
             if a.vis < .15: continue
-            z = .7 if a.front else -.4; sw = swath(a, s.l, t, .8 if s.spin_ else (.7, .7, .78)[s.l - 1])
+            z = .7 if a.front else -.4; sw = swath(a, 3 if a.hot else s.l, t, (.86 if a.hot else .8) if s.spin_ else .88 if a.hot or s.l == 3 else .74)
             hx, hy = me.f * (1 + 13 * me.p.lean + me.p.head[0]), -20 + me.p.sink + me.p.head[1] - me.lift; free_ = lambda px: px if not a.front else {q: v for q, v in px.items() if ((q[0] - hx) / 7.6) ** 2 + ((q[1] - hy) / 8.4) ** 2 > 1}      # his face is never covered
             if sw: sc.put(Cell(free_({(x - round(me.x), y): v for (x, y), v in sw.items() if y <= 7 and (s.spin_ or (x - me.x) * me.f > 1)}), True), me.x, me.y, shadow=False, z=z - .05)
             px = limbpx([(x - me.x, -y) for x, y in a.H[-1][0]], s.l, t, a.j, a.cut); sc.put(Cell(free_(px), s.l == 3), me.x, me.y, shadow=False, z=z)
             if a.own: a.own(sc, a.H[-1][0], z)
+            if a.hot and a.vis > .5:                  # the fire at its end: stands and licks, or streams out behind when the arm is thrown
+                e = a.H[-1][0][9]; o = a.H[-2][0][9] if len(a.H) > 1 else e; vx, vy = e[0] - o[0], e[1] - o[1]; v = math.hypot(vx, vy); h = (6, 10, 15)[a.hot - 1]; q = comet(min(h * 1.5, 4 + v), h * .7, math.degrees(math.atan2(-vy, vx)), t, a.j) if v > 4 else tongue(h, None, t, a.j, -vx * 1.5)
+                sc.put(Cell(free_({(x + round(e[0] - me.x), y + round(-e[1]) + (v <= 4)): c for (x, y), c in q.items()}), True), me.x, me.y, shadow=False, z=z + .03)
     def bowed(s, sc, t):                              # level 3: the grass lies down away from him
         px = {}
         for i in range(17):
@@ -104,7 +110,7 @@ class Rig(Act):
             for q in range(6 + i % 3): x, y = round(math.cos(g + q * .03) * (r + q)), round(math.sin(g + q * .03) * (r + q) * .42 + q * .2); px[x, y] = 'g'; px.setdefault((x, y + 1), 'n' if 0 < q < 4 else 'g')
         sc.flat(Cell(px), s.me.x, s.me.y)
 def swath(a, l, t, g0=.42):                                   # the arm smears itself: what its outer half went over in the last frames, by level. world x, y from his ground
-    H = [h for h in a.H if t - h[2] <= 4]; px = {}; M = [(p, q) for p, q in zip(H, H[1:]) if q[1]]
+    H = [h for h in a.H if t - h[2] <= (2 if a.hot else 4)] if a.k > .75 or not a.hot else []; px = {}; M = [(p, q) for p, q in zip(H, H[1:]) if q[1]]
     if not M: return px
     for n, (p, q) in enumerate(M):
         d = math.dist(p[0][9], q[0][9]); m = max(2, int(d / .8)); age = t - q[2]
@@ -167,41 +173,110 @@ def splash(c, x, y, up, l, way=0, size=1.0, z=5):     # what a blow throws up wh
         sc.put(Cell(ink(px) if k < .75 else px, True), x, y + 3, lift=up, shadow=False, z=z)
     c.each.append(d); kind = ('skin', 'hook', 'coal')[l - 1]
     for i in range(round((3, 4, 7)[l - 1] * size)): g = a + U(-1, 1); Fleck(c, kind, x + math.cos(g) * 6, y + U(-2, 3), up, math.cos(g) * U(1.2, 2.6), U(.4, 1.8), 26, U(-.4, .4))
-class Wake(Act):                                      # the way of a thrown or handed body: a torn tail in the level's tones
-    def __init__(s, c, foe, l, w=5.5, n=6): super().__init__(c, {}, 0, 0, 'right'); s.foe, s.l, s.wd, s.nn = foe, l, w, n; s.H = []; s.on = True; s.solid = False; c.acts.append(s)
-    def tick(s): f = s.foe; s.H.append((f.x, f.y - f.high - f.lift, f.y)); del s.H[:-s.nn]
+class Wake(Act):                                      # the way of a burning body: a torn tail of fire, wider with each stack, cut into three by level 2's hooks
+    def __init__(s, c, foe, l, n=5): super().__init__(c, {}, 0, 0, 'right'); s.foe, s.l, s.nn = foe, l, n; s.H = []; s.on = True; s.solid = False; c.acts.append(s)
+    def tick(s): f = s.foe; s.H.append((f.x, f.y - f.high * .8 - f.lift, f.y)); del s.H[:-s.nn]
     def draw(s, sc):
         H = s.H; f = s.foe
         if not s.on or f.hidden or len(H) < 3 or math.dist(H[0][:2], H[-1][:2]) < 4.2 * len(H): return
-        way = curve([h[:2] for h in H]); N = len(way); px = {}; T = ('erw', 'Wrw', 'Wsorw')[s.l - 1]
+        way = curve([h[:2] for h in H]); N = len(way); px = {}; b = getattr(f, 'burn', 0); T = 'Wsorw' if b > 1 else 'sorrw' if b else 'erwww'; W_ = 3 + 1.1 * b
         for i, (x, y) in enumerate(way):
-            k = i / N; a, b = way[max(0, i - 1)], way[min(N - 1, i + 1)]; m = math.dist(a, b) or 1; ux, uy = -(b[1] - a[1]) / m, (b[0] - a[0]) / m; h = s.wd * k ** .7; q = -h
+            k = i / N; a, e = way[max(0, i - 1)], way[min(N - 1, i + 1)]; m = math.dist(a, e) or 1; ux, uy = -(e[1] - a[1]) / m, (e[0] - a[0]) / m; h = W_ * k ** .7; q = -h
             while q <= h:
                 X, Y = round(x + ux * q), round(y + uy * q); z = soft(X, Y, 7)
-                if z < k * 1.5 and not (s.l == 2 and abs(q) % 3.4 < .9): px[X - round(f.x), Y - round(f.y)] = T[min(len(T) - 1, int((1 - k + abs(q) / s.wd * .35) * len(T)))]
+                if z < k * 1.5 and not (s.l == 2 and abs(q) % 3.4 < .8): px[X - round(f.x), Y - round(f.y)] = T[min(len(T) - 1, int((1 - k + abs(q) / W_ * .35) * len(T)))]
                 q += .6
-        sc.put(Cell(ink({q: v for q, v in px.items() if q[1] < 4}), True), f.x, f.y, shadow=False, z=-.3)
-class Mob(Foe):
-    """the shared foe, a little more alive: rocks when struck, keeps 17 px of its own, jabs with the frames the game has"""
-    lv = 0; jab = -1; inside = False
-    def hit(s, vx=1.5, *a, **k):
-        super().hit(vx, *a, **k); s.lv += max(-.2, min(.2, vx * .06)) * (1 if s.big or not s.vu else 0); s.jab = -1
+        sc.put(Cell(edged({q: v for q, v in px.items() if q[1] < 4}), True), f.x, f.y, shadow=False, z=-.3)
+# fire: one drawn tongue, its edge wine red, never a cloud
+def edged(px, c='w'): out = dict(px); [out.setdefault((x + a, y + b), c) for x, y in px for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]; return out
+def tongue(h, w=None, t=0, seed=0, drag=0):           # stands on 0,0: fat low down, its tip licks about and is torn off; drag: px its tip is blown aside
+    w = w or 2.6 + h * .46; px = {}; H = math.ceil(h)
+    for y in range(H + 1):
+        u = y / h; hw = w / 2 * min(1, (u + .16) * 2.6) ** .6 * max(0, 1 - u) ** .6 * 1.2; mid = drag * u ** 1.5 + u ** 1.3 * h * .26 * math.sin(t * .55 + seed - u * 2.6)
+        for x in range(math.floor(mid - hw), math.ceil(mid + hw) + 1):
+            a = abs(x - mid) / max(.5, hw)
+            if a <= 1: v = u * .82 + a * .42 + (.12 if x < mid else 0); px[x, -y] = 'W' if v < .3 and h > 8 else 's' if v < .52 else 'o' if v < .86 else 'r'
+    p = (t * 2 + seed * 7) % 13                       # a lick breaks off its tip and goes out
+    if h > 6 and p < 7: x = round(drag * 1.15 + h * .26 * math.sin(t * .55 + seed - 2.6)); y = -H - 1 - round(p * .6); px[x, y] = px[x, y - 1] = 'o' if p < 4 else 'r'
+    return edged(px)
+def comet(L, w, ang, t=0, seed=0):                    # fire in flight: round and white ahead, its tail licks
+    def fn(u, v):
+        if u > w * .5 or u < -L: return
+        k = max(0, -u) / L; hw = w / 2 * (math.sqrt(max(0, 1 - (u / (w / 2)) ** 2)) if u > 0 else (1 - k) ** .62); a = abs(v - math.sin(t * .9 + seed - k * 5) * k * w * .45) / max(.4, hw)
+        if a <= 1: m = k * .85 + a * .38; return 'W' if m < .3 else 's' if m < .52 else 'o' if m < .86 else 'r'
+    return edged(shape(fn, ang, (L + 2, w + 2)))
+class Blaze(Act):                                     # fire that stands on the turf: catches, burns, sinks into its own black print
+    def __init__(s, c, x, y, h=8, life=26, wait=0, vx=0, vy=0, r=3, z=0): super().__init__(c, {}, x, y, 'right'); s.h, s.life, s.t, s.vx, s.vy, s.r, s.z, s.seed = h, life, -wait, vx, vy, r, z, U(0, 9); s.solid = False; c.acts.append(s)
     def tick(s):
-        super().tick(); s.lean += s.lv; s.lv = (s.lv - s.lean * .22) * .74; s.jab -= 1
-        if s.grip or s.hidden or s.lift > 0: return
+        s.t += 1
+        if s.t < 0: return
+        s.x += s.vx; s.y += s.vy; s.vx *= .97; s.vy *= .97
+        if s.t == 0: scar(s.c, s.x, s.y + 1, 3, s.r, s.life + 10)
+        if s.t % 9 == 5 and s.h > 7 and s.t < s.life: Fleck(s.c, 'coal', s.x, s.y, s.h * .7, U(-.3, .3), U(.3, .7), 16)
+    def draw(s, sc):
+        k = s.t / s.life
+        if k < 0 or k >= 1: return
+        h = s.h * min(1, (s.t + 1) / 3) * (1 - max(0, (k - .5) / .5) ** 1.4) * (1 + .08 * math.sin(s.t * .8 + s.seed))
+        if h > 1.6: sc.put(Cell(tongue(h, None, s.t, s.seed, -s.vx * 1.6), True), s.x, s.y, shadow=False, z=s.z)
+def blast(c, x, y, size=1.0, up=0):                   # a crown of flames bursts out of the spot, tall behind, low before
+    t0 = c.t; n = round(6 + 3 * size); S_ = [(i / n * math.tau + U(-.25, .25), U(.65, 1.2), U(0, 9)) for i in range(n)]; scar(c, x, y + 1, 3, round(6 + 5 * size), 44); c.jolt = max(c.jolt, round(1 + 2 * size)); c.lit(x, y, 26 * size, 4, 's')
+    def d(sc, t):
+        k = t - t0
+        if k > 10: return
+        H = (10, 18, 21, 19, 16, 13, 10, 8, 6, 4, 2)[k] * size; R = (4, 9, 13, 15, 16.5, 17.5, 18, 18.5, 19, 19, 19)[k] * size
+        for g, m, s in S_: sc.put(Cell(tongue(max(2, H * m * (1 if math.sin(g) < .3 else .62)), None, t, s, math.cos(g) * H * .5), True), x + math.cos(g) * R, y + math.sin(g) * R * .4, lift=up, shadow=False, z=.3)
+        if k < 6: sc.put(Cell(tongue(H * 1.35, H * .8, t, 1), True), x, y - 3, lift=up, shadow=False, z=.2)
+    c.each.append(d)
+    for i in range(round(5 * size)): g = U(0, math.tau); Fleck(c, 'coal', x + math.cos(g) * 8, y + math.sin(g) * 3, up + 6, math.cos(g) * U(1, 2.8), U(.6, 2), 24, math.sin(g) * .6)
+class Alive:
+    """what all foes here share: burn, 0 to 3 flames standing on them; carried: held in their hurt frame; doom: thrown, they break where they come down; 17 px of their own"""
+    burn = 0; lit = -99; carried = False; doom = False; gone = False; jab = -1; quake = 0
+    def light(s, n=1, most=3):
+        if s.hidden: return
+        s.burn = min(most, s.burn + n); s.lit = s.c.t; s.quake = 5
+    def hurt(s): return CRAB('hurt')[1] if not isinstance(s, mob.Mob) else mob.frames(s.kind, 'hurt')[0]
+    def cell(s):
+        if s.carried: q = s.hurt(); return Cell(dict((q.flip() if s.f < 0 else q).px), True)
+        if s.jab > 0 and s.stunned <= 0 and not s.big:
+            if not isinstance(s, mob.Mob): J = CRAB('jab'); q = J[min(len(J) - 1, int((1 - s.jab / 16) * len(J)))]; return q.flip() if s.f < 0 else q
+        return super().cell()
+    def hit(s, vx=1.5, vy=0, up=0, stun=14, **k): super().hit(vx, vy, up, stun, 0, None, 1, False); s.jab = -1; s.quake = 4
+    def tick(s):
+        was = s.lift; super().tick(); s.jab -= 1; s.quake -= 1; s.shake = s.quake > 0; s.turn = s.lean = 0; s.sq = 1
+        if s.burn and not s.hidden and (s.c.t + s.seed_) % (13 - 3 * s.burn) == 0: Fleck(s.c, 'coal', s.x + U(-5, 5), s.y, s.high + s.lift + 6, U(-.3, .3), .5, 14)
+        if s.grip or s.hidden: return
+        if s.doom and was > 0 and s.lift <= 0: s.wreck(1.7, way=.4 * (1 if s.vx > 0 else -1)); return
+        if s.lift > 0: return
         for o in s.c.foes:
             d = s.x - o.x; m = 17 + 5 * (s.big or o.big)
             if o is not s and not o.hidden and not o.grip and o.lift < 6 and abs(d) < m and abs(s.y - o.y) < 7: s.x += (1 if d > 0 or d == 0 and id(s) > id(o) else -1) * min(1, (m - abs(d)) * .3) * (.3 if s.big else 1)
-    def cell(s):
-        if abs(s.lean) < .02: s.lean = 0
-        if s.jab > 0 and not s.big and s.stunned <= 0:
-            J = kitcells('crab_jab', 33, 27); q = J[min(len(J) - 1, int((1 - s.jab / 16) * len(J)))]; q = q.flip() if s.f < 0 else q; px = dict(q.px); [px.update(g(s)) for g in s.over]; return Cell(px, q.glow)
-        return super().cell()
-    def to(s, x, y=None, v=.9): s.way = (x, s.y if y is None else y); s.speed = v; return s
-    def wreck(s, power=1.8, n=10, way=0):             # few lumps that are soon gone
+    seed_ = 0
+    def draw(s, sc):
         if s.hidden: return
-        s.grip = None; s.stunned = 0; s.sq = 1; s.lean = 0; s.over.clear(); s.gone = True; shatter(s.c, s, n, power, None, 1.9, 20, 3, way); s.c.burst('ember', s.x, s.y, s.high, 7, 2.2, lift=1.5, life=14); s.c.puff(s.x, s.y, s.high, 5, 'Wyyb', 13, vu=.5)
-    gone = False
+        super().draw(sc); t = s.c.t; new = max(0, 1 - (t - s.lit) / 7); vx = s.x - getattr(s, 'x_', s.x); s.x_ = s.x; w = 1.5 if s.big else 1; n = s.burn; drag = max(-7, min(7, -vx * 1.6))
+        for i in range(n):                            # a flame a stack, as the game sets them on a body
+            u = (i + .5) / n - .5; h = ((8, 7.5, 7.5)[n - 1] + (3 if i == n // 2 and n > 1 else 0)) * (1.15 if s.big else 1) * (1 + .6 * new * (i == n - 1)); x = u * (19 * w if n > 1 else 0) - 1; sc.put(Cell(tongue(h, None, t, i * 2.3 + s.seed_, drag), True), s.x + x * s.f, s.y, lift=s.lift + s.high * (.62 if i % 2 else .85), shadow=False, z=s.z + .12)
+    def to(s, x, y=None, v=.9): s.way = (x, s.y if y is None else y); s.speed = v; return s
+    def wreck(s, power=1.8, n=10, way=0):
+        if s.hidden: return
+        s.grip = None; s.stunned = 0; s.carried = False; s.over.clear(); s.gone = True; shatter(s.c, s, n, power, None, 1.9, 20, 3, way); s.c.burst('ember', s.x, s.y, s.high, 7, 2.2, lift=1.5, life=14)
+        if s.burn: blast(s.c, s.x, s.y, .3 + .1 * s.burn)
+        else: s.c.puff(s.x, s.y, s.high, 5, 'Wyyb', 13, vu=.5)
+class Crab(Alive, Foe): pass
+class Other(Alive, mob.Mob): pass
+def new(c, x, y, kind='crab', way=None, v=1.4, **k):
+    f = Crab(c, x, y, **k) if kind == 'crab' else Other(c, x, y, kind, **k); f.seed_ = len(c.foes) * 3; f.dir = 'right' if x < 80 else 'left'
+    return f.to(*way, v=v) if way else f
+def strikes(f, me, far=30, wind=12, vy=0):            # a blow with the frames the game has: the ogre's club, the cobra's bite, the crab's claw
+    f.way = None; f.dir = 'right' if me.x > f.x else 'left'; big = f.big
+    if big: f.show = 'wind'
+    else: f.jab = 16
+    for i in range(wind): f.quake = 2 if i > wind - 4 else 0; yield
+    f.show = 'hit' if big else None; w = f.f
+    if big: x = f.x + 24 * w; f.c.thud(x, f.y, .8)
+    if me.solid and (me.x - f.x) * w > 0 and abs(me.x - f.x) < far and abs(me.y - f.y) < 11: f.c.go(me.struck())
+    for i in range(12): yield
+    f.show = None
 def heart(me, f): return lambda: (f.x, me.y - f.y + f.high * .8 + f.lift)       # a foe's middle as a place for an arm
 def stage_(level, x=64, y=70, **k): c = Stage(**k); me = Alien(c, x, y, 'skirt', level); Rig(me); return c, me
 COIL = P(sink=2.5, lean=-.12, head=(-1, 0), tilt=-5, near=(1, -12), far=(4, -13), hang=dict(skirt=dict(drag=-2, wave=1.5), collar=dict(turn=-8)))
@@ -216,9 +291,16 @@ def lash(me, js, at, land=None, wind=5, hold=3, go=4, back=None, bow=.25, pose=R
     yield from me.play(Key(windp, wind, -2, 'both'))
     for i, (j, a) in enumerate(zip(js, ats)): R.aim(j, a, bow[i % len(bow)] if isinstance(bow, (list, tuple)) else bow, .7); R.T[j % R.n].front = True
     yield from me.play(Key(pose, 2, go, 'snap')); land() if land else None; yield from me.play(Key(pose, hold)); R.free(*js)
-def back_to(me, x, n=8):                              # he pours home, turns to the right and stands
-    if abs(x - me.x) > 4: yield from me.go(x - me.x, run=abs(x - me.x) > 34)
-    me.x = x; me.dir = 'right'; yield from me.settle(n)
+def walk(me, dx, dy=0, run=False, hold=None): keys.stick((dx > 0) - (dx < 0), (dy > 0) - (dy < 0)); yield from me.go(dx, dy, run=run, hold=hold); keys.stick()
+def back_to(me, x, n=8, y=None):                      # he pours home, turns to the right and stands
+    y = me.y if y is None else y
+    if abs(x - me.x) + abs(y - me.y) > 4: yield from walk(me, x - me.x, y - me.y, abs(x - me.x) > 34)
+    me.x, me.y = x, y; me.dir = 'right'; yield from me.settle(n)
+def once(fn): fn(); yield
+def burn_out(c, *keep):                               # who still burns is eaten up by it, who does not walks off
+    left = [f for f in c.foes if not f.hidden and not f.doom and f not in keep]
+    for i, f in enumerate(f for f in left if f.burn): f.way = None; f.grip = None; f.lit = c.t + 3 + 5 * i; f.quake = 12 + 5 * i; c.go(after(8 + 5 * i, once(lambda f=f: f.wreck(1.3))))
+    for f in left: f.burn or f.to(200 if f.x > c.me.x else -30, v=2.4)
 def arms(level):
     c, me = stage_(level, 70, 72); R = me.rig; hold = Held(R) if level == 2 else None
     def go():
@@ -235,299 +317,7 @@ class Held(Act):                                      # level 2: one arm always 
         if s.k == 52: R.free(0, rate=.16); s.k = 0; Fleck(R.c, 'blade', R.me.x - 15 * R.me.f, R.me.y, 2, .3, 1.2)
     def px(s, turn): m = s.THING[s.n % 3]; return rot(Cell(ink({(x - 2, y - 2): v for y, r in enumerate(m) for x, v in enumerate(r) if v != '.'})), turn * 45).px
     def show(s, sc, pts, z): x, y = pts[9]; sc.put(Cell(s.px(s.k // 5)), x, s.R.me.y, lift=y, shadow=False, z=z + .02) if s.k < 38 else None
-# a: Shed
-class Tip(Act):
-    """an arm's end left in a foe: holds on, thrashes, now and then lashes who stands beside; taut when he clenches"""
-    def __init__(s, me, foe, j, slot):
-        super().__init__(me.c, {}, foe.x, foe.y, 'right'); s.me, s.foe, s.j, s.l = me, foe, j, me.level; s.h0 = (70, 128, 30, 158, 96)[slot % 5]; s.at = ((1, 3), (-5, 1), (6, 0), (-7, -2), (3, 5))[slot % 5]; s.L = (13, 16, 21)[s.l - 1]; s.wait = 13 + slot * 6; s.reach = 0; s.aim = None; s.taut = 0; s.solid = False; s.dead = False; s.gone = 0; s.hs = []; me.c.acts.append(s); s.age = 0
-    def tick(s):
-        f = s.foe; s.age += 1; s.x, s.y = f.x, f.y; s.wait -= 1
-        if f.gone or s.dead: s.gone = 1; return
-        if s.wait <= 0 and not s.taut and not f.hidden:
-            near_ = [o for o in s.c.foes if o is not f and not o.hidden and abs(o.x - f.x) < 20 + s.L * .8 and abs(o.y - f.y) < 14]
-            if near_: s.aim = min(near_, key=lambda o: abs(o.x - f.x)); s.reach = 9
-            s.wait = 24 if near_ else 6
-        if s.reach > 0:
-            s.reach -= 1
-            if s.reach == 5: o = s.aim; w = 1 if o.x > f.x else -1; o.hit(1.6 * w, up=1.2, stun=12, scrap=False); splash(s.c, o.x - 4 * w, o.y, o.high + o.lift, s.l, 0 if w > 0 else 180, .6)
-        elif not s.taut and s.age % 13 == 0: f.lv += .07 * (1 if s.age % 26 else -1)       # it tugs its host about
-    def pts(s):
-        f = s.foe; t = s.c.t; x, y = f.x + s.at[0], f.high + f.lift + s.at[1]
-        if s.reach > 0:
-            o = s.aim; k = (0, .3, .75, 1, 1, .9, .3, -.25, -.4)[9 - s.reach - 1 if s.reach < 9 else 0]; ex, ey = o.x, o.high + o.lift + (f.y - o.y); back = (x - 9 * (1 if o.x > x else -1), y + 15); e = (lerp(x, ex, k), lerp(y, ey, k)) if k > 0 else (lerp(x, back[0], -k * 2), lerp(y, back[1], -k * 2)); return [(lerp(x, e[0], i / 9), lerp(y, e[1], i / 9) + math.sin(i / 9 * math.pi) * 7) for i in range(10)]
-        g = min(1, s.age / 6); w = 1 - s.taut; return integ(x, y, s.h0 + 26 * w * math.sin(t * .31 + s.j * 2), 60 * w * math.sin(t * .23 + s.j) + 300 * s.taut, 150 * w * math.sin(t * .17 + s.j * 1.4), s.L * g * (1 - .25 * s.taut), 40 * w, t * .5 + s.j)
-    def draw(s, sc):
-        if s.gone or s.foe.hidden: return
-        P_ = s.pts(); s.hs.append((P_, bool(s.hs) and s.reach > 0 and math.dist(P_[9], s.hs[-1][0][9]) > 5, s.c.t)); del s.hs[:-6]; a = Limb(); a.H, a.j = s.hs, s.j; sw = swath(a, s.l, s.c.t)
-        if sw: sc.put(Cell({(x - round(s.x), y): v for (x, y), v in sw.items() if y < 5}, True), s.x, s.y, shadow=False, z=.75)
-        sc.put(Cell(limbpx([(x - s.x, -y) for x, y in P_], s.l, s.c.t, s.j, thick=.8), s.l == 3), s.x, s.y, shadow=False, z=.8)
-class Snake(Act):                                     # an arm's end on its way home through the grass
-    def __init__(s, me, x, y, j, hits=(), v=3.0): super().__init__(me.c, {}, x, y, 'right'); s.me, s.j, s.v, s.l = me, j, v, me.level; s.H = [(x, y)]; s.t = 0; s.hits = set(hits); s.done = False; s.solid = False; me.c.acts.append(s)
-    def tick(s):
-        if s.done: return
-        s.t += 1; me = s.me; dx, dy = me.x - 3 * me.f - s.x, me.y + 2 - s.y; d = math.hypot(dx, dy) or 1; v = s.v * min(1, .3 + s.t / 8); w = math.cos(s.t * .75) * 1.5 * min(1, d / 24); s.x += dx / d * min(v, d) - dy / d * w; s.y += dy / d * min(v, d) + dx / d * w * .7; s.H.append((s.x, s.y)); del s.H[:-9]
-        if s.t % 2 == 0: scar(s.c, s.x, s.y, s.l, 3, 34)
-        if s.t % 3 == 0: Fleck(s.c, 'blade', s.x, s.y, 1, U(-.8, .8), 1.1, 18)
-        for f in near(s.c, s.x, s.y, 9, 7):
-            if id(f) not in s.hits: s.hits.add(id(f)); w = 1 if dx > 0 else -1; f.hit(1.4 * w, up=2.4, spin=9 * w, scrap=False); splash(s.c, f.x, f.y, 6, s.l, -90, .7)
-        if d < 15: s.me.rig.aim(s.j, lambda: (s.x, s.me.y - s.y + 1), .3, .5)
-        if d < 5: s.done = True; a = s.me.rig.T[s.j % s.me.rig.n]; a.cutto = a.cut = 1; s.me.rig.free(s.j); splash(s.c, s.me.x - 8 * me.f, s.me.y, 4, s.l, 90, .5, z=-1)
-    def draw(s, sc):
-        if s.done or len(s.H) < 3: return
-        n = len(s.H); sc.put(Cell(limbpx([(x - s.x, y - s.y - 1 - 1.5 * abs(math.sin(i * .9 + s.t * .5))) for i, (x, y) in enumerate(s.H)], s.l, s.c.t, s.j, thick=.8), s.l == 3), s.x, s.y, shadow=False, z=.2)
-class Shed:
-    def __init__(s, me): s.me, s.c, s.R, s.l = me, me.c, me.rig, me.level; s.tips = []; s.max = min(5, s.R.n - (s.l == 3)); s.n = 0
-    live = property(lambda s: [q for q in s.tips if not q.gone and not q.dead])
-    def plant(s, foe, j, vx=1.2, up=1.0):
-        if foe is None or foe.hidden: return
-        w = 1 if foe.x > s.me.x else -1; foe.hit(vx * w, up=up, stun=12, scrap=False); splash(s.c, foe.x - 5 * w, foe.y, foe.high + foe.lift, s.l, 0 if w > 0 else 180, .9); a = s.R.T[j % s.R.n]
-        if a.cut > .9: a.cutto = .56; a.cut = .6; s.tips.append(Tip(s.me, foe, j, len(foe.over) + s.n)); s.n += 1
-    def close(s, f):                                  # till it is within his reach: waits for who comes, goes to who does not
-        far = s.R.K['far'] * 1.15 + 7
-        for _ in range(12 if s.l == 1 else 30):
-            if abs(f.x - s.me.x) <= far or f.way is None: break
-            yield
-        d = f.x - s.me.x
-        if abs(d) > far: yield from s.me.go(d - (far - 6) * (1 if d > 0 else -1), run=True)
-    def low(s, f, j=1, go=4): yield from s.close(f); yield from lash(s.me, j, heart(s.me, f), lambda: s.plant(f, j), go=go, bow=-.18, back=dict(h=196, bend=-40, curl=-220, L=.9))
-    def over(s, f, j=0, go=3): yield from s.close(f); yield from lash(s.me, j, heart(s.me, f), lambda: (s.plant(f, j, .5, 0), scar(s.c, f.x, f.y + 1, s.l, 7), s.c.thud(f.x, f.y, .4)), go=go, bow=.75, windp=TALL, back=dict(h=100, bend=20, curl=60, L=1.25), pose=FIST)
-    def cross(s, f, g, js=(1, 2)):                    # two at once, one from above and one from under
-        yield from s.close(g); yield from lash(s.me, list(js), [heart(s.me, f), heart(s.me, g)], lambda: (s.plant(f, js[0], 1.6), s.plant(g, js[1], 1.6)), wind=8, go=5, bow=(-.5, .6), windp=WIDE, back=[dict(h=205, bend=-20, curl=-160, L=1), dict(h=120, bend=30, curl=120, L=1.2)])
-    def grow(s): [setattr(a, 'cutto', 1) for a in s.R.T]; [setattr(q, 'dead', True) for q in s.tips]
-    def storm(s, n, step=.5, last=True):                         # held: what is left of them beats short and quick ahead
-        me, R = s.me, s.R; reach_ = (24, 29, 35)[s.l - 1]
-        for i in range(n):
-            if i % 3 == 0 and not (last and i >= n - 6): j = i // 3 % R.n; k = i // 3; h = (4, 15, 9, 19, 1, 12)[k % 6]; r = reach_ - (0, 5, 2, 7, 3, 1)[k % 6]; R.free(j + R.n - 2, rate=.45); R.aim(j, (me.x + r * me.f, h), (.45, -.3, .6)[k % 3], .75); R.T[j].front = True
-            if last and i == n - 16: [(q.to(me.x + (reach_ - 8 + 14 * m) * me.f, q.y, 2.8), setattr(q, 'stunned', 0)) for m, q in enumerate(sorted((q for q in s.c.foes if not q.hidden and not q.big), key=lambda q: abs(q.x - me.x)))]
-            if i % 6 == 3 and not (last and n - 16 <= i < n - 9):
-                for f in ahead(s.c, reach_, 12): (f.wreck(1.8, way=.7 * me.f) if last and i >= n - 9 and not f.big else f.hit(1.1 * me.f * (i < n - 12), up=1.1, stun=9, scrap=i % 12 == 3)); splash(s.c, f.x - 5 * me.f, f.y, f.high + f.lift + U(-3, 3), s.l, U(-50, 50) + (0 if me.f > 0 else 180), .7)
-            if last and i == n - 6:                   # the last beat goes to whoever is left
-                for m, q in enumerate(q for q in s.c.foes if not q.hidden and not q.big and abs(q.x - me.x) < R.K['far'] + 12): R.aim(m, heart(me, q), .4, .75); R.T[m].front = True; q.way = None; s.c.go(after(4, once(lambda q=q: q.hidden or (splash(s.c, q.x - 4 * me.f, q.y, q.high + q.lift, s.l, 0 if me.f > 0 else 180, .8), q.wreck(1.8, way=.7 * me.f)))))
-            if i % 8 == 2: scar(s.c, me.x + reach_ * me.f * .8, me.y + 2, s.l, 5, 36); s.c.burst('turf', me.x + reach_ * me.f * .8, me.y, 0, 4, 1.6, 0 if me.f > 0 else 180, 100, lift=1.5, shape='leaf', rest=14, glow=False)
-            m = math.sin(i * .9); me.calm = False; me.p = P(sink=3 + m * .8, lean=.2 + .04 * m, head=(1, 0), tilt=4, near=(-4, -9), far=(6, -14), hang=dict(skirt=dict(drag=-4, wave=2.5, far=1.08), collar=dict(turn=12 + 6 * m)), phase=i * .8); me.x += step * me.f if i < n - 4 else 0; yield
-        R.free()
-    def clap(s, key=True):                            # heavy: all ends clench, whom they sit in is torn off its feet and into the next
-        me, c, R = s.me, s.c, s.R; T = s.live; F_ = list(dict.fromkeys(q.foe for q in T)); small = [f for f in F_ if not f.big]; keys.tap('heavy') if key else None
-        R.all(h=130, bend=60, curl=330, L=.8); me.calm = False
-        for i, _ in enumerate(me.play(Key(TALL, 4, how='both'), Key(FIST, 3, how='into'))):
-            for q in T: q.taut = min(1, i / 5); q.foe.lv += .05 * (-1) ** i
-            yield
-        if small:
-            mx = me.x + me.f * max(38, sum((f.x - me.x) * me.f for f in small) / len(small));  my = max(f.y for f in small); o = [(f.x, f.y, f.lift, (i - (len(small) - 1) / 2) * 13) for i, f in enumerate(small)]; W = [Wake(c, f, s.l) for f in small]; top = (13, 17, 24)[s.l - 1]; n = (8, 8, 10)[s.l - 1]
-            for f in small: f.grip = True; f.stunned = 40; c.dust(f.x, f.y, 6, 1)
-            for i in range(n):
-                k = EASE['into']((i + 1) / n)
-                for f, (x, y, u, d) in zip(small, o): f.x, f.y = lerp(x, mx + d * .55, k), lerp(y, my, k); f.lift = u + top * math.sin(min(1, (i + 1) / n * 1.1) * math.pi * .56) + (26 * math.sin(k * math.pi) if (f.x - me.x) * me.f < 30 and s.l > 2 else 0); f.turn = (30 if d > 0 else -30) * (i + 1) / n * (1 + (s.l == 3))
-                yield
-            c.stop = max(c.stop, 2); splash(c, mx, my, 14 + top, s.l, -90, (1.1, 1.35, 1.7)[s.l - 1]); c.jolt = 3
-            if s.l == 3:                              # the knot hangs and turns once before it comes down
-                for i in range(6):
-                    for m, f in enumerate(small): a = i * .5 + m * math.tau / len(small); f.x = mx + math.cos(a) * 9; f.lift = top + 3 + math.sin(a) * 5; f.turn += 24
-                    yield
-            for i in range(3):
-                for f in small: f.lift = max(0, f.lift - (9 if s.l == 3 else 7)); f.sq = .85
-                yield
-            [setattr(w, 'on', False) for w in W]; c.thud(mx, my, 1 + .25 * s.l); scar(c, mx, my + 1, s.l, 9 + 3 * s.l, 44); splash(c, mx, my, 6, s.l, -90, .8 + .2 * s.l)
-            for f in small: f.lift = 0; f.wreck(1.5 + .3 * s.l)
-        for q in T: q.dead = True
-        yield from me.play(Key(FIST, 5)); [setattr(a, 'cutto', 1) for a in R.T]; R.free(rate=.14); yield from me.settle(7)
-    def home(s, R_=None, extra=0, kill=()):                    # heavy held: he calls, they tear free and crawl to him; let go: one whip round with all of them
-        me, c, R = s.me, s.c, s.R; T = s.live; keys.press('heavy', len(T)); R.all(h=200, bend=-30, curl=-60, L=.9); W = P(sink=4, lean=.1, head=(1, 1), tilt=10, near=(7, -3), far=(10, -4), hang=dict(skirt=dict(far=1.2, wave=1.5), collar=dict(turn=14))); yield from me.play(Key(W, 7, how='both')); S = []
-        for i, q in enumerate(T):
-            f = q.foe; q.dead = True; w = 1 if me.x > f.x else -1; f.hit(1.8 * w, up=2.2, spin=6 * w, stun=22, scrap=False); splash(c, f.x, f.y, f.high + f.lift, s.l, 180 if w < 0 else 0, .8); S.append(Snake(me, f.x + 7 * w, f.y + 3, q.j, [id(f)]))
-            yield from me.play(Key(W, 5))
-        for _ in range(40 + extra):
-            keys.stage(sum(q.done for q in S))
-            if all(q.done for q in S): break
-            yield
-        keys.stage(len(T)); keys.let('heavy'); yield from s.whip(kill=kill)
-    def whip(s, turns=1.0, R_=None, kill=()):
-        me, c, R = s.me, s.c, s.R; r = R_ or (30, 38, 48)[s.l - 1]; R.free(rate=.3); [setattr(a, 'cutto', 1) for a in R.T]; js = range(R.n); R.whirl(0 if me.f > 0 else 180, 15, 5, .4, 14); yield from me.play(Key(FIST, 6, how='both')); seen = set(); n = round((13, 14, 16)[s.l - 1] * turns); f0 = me.f
-        for i in range(n):
-            k = EASE['both']((i + 1) / n); phi = (0 if f0 > 0 else 180) - 30 + 420 * turns * k * f0; R.whirl(phi, lerp(18, r, min(1, i / 4)), 7 + 3 * math.sin(i * .4), .36, -17 * f0); me.p = WIDE; me.p = WIDE.mix(TALL, .3 * math.sin(i * .5) ** 2); me.dir = 'right' if math.cos(math.radians(phi)) * 1 > 0 else 'left'
-            g = math.radians(phi); c.burst('turf', me.x + math.cos(g) * r * .8, me.y + math.sin(g) * r * .3, 0, 2, 1.4, math.degrees(g), 60, lift=1.6, shape='leaf', rest=14, glow=False)
-            if i % 3 == 0: scar(c, me.x + math.cos(g) * r * .85, me.y + math.sin(g) * r * .33, s.l, 5, 40, 90 + phi)
-            for f in s.c.foes:
-                if id(f) not in seen and not f.hidden and math.hypot(f.x - me.x, (f.y - me.y) * 2.2) < r + 7 and i > 2 and min(abs(((math.degrees(math.atan2((f.y - me.y) * 2.2, f.x - me.x)) - phi + 17 * f0 * q + 180) % 360) - 180) for q in js) < 17:
-                    seen.add(id(f)); w = 1 if f.x > me.x else -1; splash(c, f.x - 3 * w, f.y, f.high, s.l, 0 if w > 0 else 180, 1.3 if f.big else .9); f.wreck(2.2 if f.big else 1.8, 16 if f.big else 10, .7 * w) if not f.big or f in kill else f.hit(3.2 * w, stun=30)
-            yield
-        me.dir = 'right' if f0 > 0 else 'left'; R.whirl(); R.free(rate=.16); yield from me.play(Key(WIDE, 3), Key(me.rest, 7, how='both')); yield from me.settle(3)
-def once(fn): fn(); yield
-def a_light(level):
-    c, me = stage_(level, 52, 70); s = Shed(me); f1 = Mob(c, 186, 70).to(84, v=2.46); f2 = Mob(c, 214, 74).to(110, v=2.46)
-    def go():
-        yield from me.stand(30); keys.say('light: an arm end breaks off in the foe'); yield from me.go(4); yield from s.low(f1, 1); yield from me.settle(6)
-        f1.way = None; f2.to(f1.x + 21, 73, 1.4); yield from me.stand(10); keys.say('it lives on and lashes who stands beside'); yield from s.over(f1, 0); yield from me.settle(5); yield from me.stand(10)
-        if level > 1: f2.way = None; yield from s.cross(f1, f2, (1, 2)); yield from me.settle(5)
-        yield from me.stand(6 if level < 3 else 2)
-        if level > 2: yield from s.over(f2 if abs(f2.x - me.x) < 52 else f1, 3, go=6); yield from me.settle(5)
-        keys.say('held: the stumps beat on as he pours on'); keys.press('light'); f1.to(me.x + 26, 70, 1.2); f2.to(me.x + 44, 72, 1.2); yield from s.storm((33, 36, 34)[level - 1], .7); keys.let('light')
-        yield from me.settle(8); s.grow(); keys.say('his arms grow back'); yield from back_to(me, 52); yield from me.stand(14)
-    return film(c, go())
-def a_heavy(level):
-    c, me = stage_(level, 74, 70); s = Shed(me); f1 = Mob(c, 188, 70).to(104 - 8 * (level < 2), v=(2.8, 2.8, 3.6)[level - 1]); f2 = Mob(c, 212, 75).to(124, v=(2.61, 2.61, 3.6)[level - 1]); f3 = Mob(c, -14, 73, dir='right').to(44, v=1.89) if level > 1 else None
-    def go():
-        yield from me.stand((17, 18, 8)[level - 1]); keys.say('his ends stay in ' + ('two of them', 'two of them', 'three of them')[level - 1]); yield from s.low(f1, 1); f1.way = None; f2.to(f1.x + (22 if level > 1 else 17), 75, 2)
-        yield from (s.cross(f1, f2, (0, 2)) if level > 1 else s.low(f2, 0, 8)); yield from me.settle(2)
-        if level > 2: me.dir = 'left'; yield from s.low(f3, 3, 2); me.dir = 'right'; yield from me.settle(2)
-        keys.say('heavy: the ends clench, foes are clapped'); yield from s.clap()
-        g1 = Mob(c, 180, 68).to(me.x + 30, v=4); g2 = Mob(c, 200, 74).to(me.x + 47, v=3.6) if level > 1 else g1; g3 = Mob(c, -14, 74, dir='right').to(me.x - (27, 32, 32)[level - 1], 73, (1.5, 1, .75)[level - 1])
-        keys.say('lights: new ends in the next two' if level > 1 else 'light: a new end in the next'); yield from me.stand((6, 4, 0)[level - 1]); yield from (s.cross(g1, g2, (1, 2)) if level > 1 else s.low(g1, 1)); g1.way = g2.way = None
-        keys.say('held: they crawl home. let go: one whip'); yield from s.home(); yield from back_to(me, 74); yield from me.stand((8, 8, 5)[level - 1])
-    return film(c, go())
-def hammer(f, me, reach_=30):                         # the big one's blow, with the frames it has: leans back, comes down
-    f.held_ = True
-    for i in range(14): f.lean = lerp(f.lean, .3 * f.f * -1, .22); f.sq = 1.05; f.shake = i > 9; yield
-    f.shake = 0
-    for i in range(3): f.lean = lerp(f.lean, .45 * f.f, .7); f.sq = .88; f.x += 2 * f.f; yield
-    x = f.x + 15 * f.f; f.c.thud(x, f.y, 1.2)
-    if (me.x - f.x) * f.f > 0 and abs(me.x - f.x) < reach_ and abs(me.y - f.y) < 11 and me.solid: f.c.go(me.struck())
-    for i in range(12): f.sq = lerp(f.sq, 1, .2); yield
-    f.held_ = False
-def kneel(c, f, l, way=1, n=16):                      # its leg gives: it goes down on it, and forward
-    f.held_ = True; f.stunned = n + 20
-    for i in range(n): f.lean = lerp(f.lean, .5 * way, .25); f.sq = lerp(f.sq, .78, .3); yield
-    c.thud(f.x + 6 * way, f.y, 1.1); scar(c, f.x + 5 * way, f.y + 1, l, 9, 40)
-def a_big(level):
-    c, me = stage_(level, 50, 72); s = Shed(me); B = Mob(c, 160, 70, True).to(98, v=1.6); f = Mob(c, 206, 74).to(120, 73, 1.5)
-    def leg(m, q=0): return lambda: (B.x - 3 + q, 6)
-    def bite(j): s.plant(B, j, 1, 0); s.tips[-1].at = ((-5, -8), (3, -8))[len(s.tips) % 2]; s.tips[-1].h0 = (200, -20)[len(s.tips) % 2]
-    def go():
-        yield from me.stand(16); keys.say('too big to lift: two ends into its leg'); yield from me.go(12); yield from wait(12); B.way = None; yield from lash(me, 1, leg(me), lambda: bite(1), bow=-.15, go=4); yield from lash(me, 3, leg(me, 3), lambda: bite(3), bow=.1, go=2)
-        keys.say('heavy: the leg does what he wants'); keys.tap('heavy'); me.rig.all(h=130, bend=60, curl=330, L=.8); f.way = None
-        for q in s.live: q.taut = .8
-        yield from me.play(Key(TALL, 5, how='both'), Key(FIST, 3, how='into')); B.held_ = True; hopped = 0
-        for hop in range(3):                          # three stumbling steps into the small one behind it, one of its own legs dragging
-            B.dir = 'right'; x0 = B.x
-            for i in range(7): k = EASE['both']((i + 1) / 7); B.x = x0 + 9 * k; B.lean = .24 * math.sin(k * math.pi) * (1 if hop % 2 else -.6) + .1; B.sq = 1 - .1 * math.sin(k * math.pi); B.stunned = 9; yield
-            c.thud(B.x, B.y, .7); scar(c, B.x - 6, B.y + 1, 2, 6, 40)
-            if abs(f.x - B.x) < 24 and not f.hidden: splash(c, f.x - 4, f.y, 8, 2, 0, 1.2); f.wreck(1.8, way=1.2)
-        c.go(kneel(c, B, 2, -1)); yield from me.play(Key(FIST, 4)); yield from me.settle(4); keys.say('held: called home, then the whip'); yield from me.go(B.x - 32 - me.x, run=True)
-        yield from s.home(kill=(B,)); yield from back_to(me, 50); yield from me.stand(12)
-    return film(c, go())
-def a_fight(level):
-    c, me = stage_(level, 66, 70); s = Shed(me); f1 = Mob(c, 170, 70).to(102, v=2.6); f2 = Mob(c, 196, 76).to(122, 74, 2.6); f3 = Mob(c, -16, 72, dir='right').to(28, v=.9); B = Mob(c, 226, 64, True).to(158, 65, 1)
-    def go():
-        yield from me.stand(2); yield from me.go(7); keys.say('lights: each leaves an end in a foe'); yield from s.low(f1, 1); f1.way = None; yield from s.low(f2, 4, 4); f2.way = None
-        me.dir = 'left'; yield from s.low(f3, 2, 1); me.dir = 'right'; keys.say('heavy: all of them into one knot'); c.go(after(30, once(lambda: B.to(me.x + 30, 66, 3)))); yield from s.clap()
-        keys.say('its blow goes past him: he leaps away'); c.go(hammer(B, me)); yield from wait(9); yield from me.dash(-30); me.dir = 'right'; B.to(me.x + 40, 68, 2.2); g2 = Mob(c, 186, 74).to(me.x + 62, 74, 3.2)
-        keys.say('light, then held: the stumps beat'); yield from s.low(B, 4, 2); keys.press('light'); B.way = None; yield from s.storm(12, .1, False); keys.let('light'); g1 = Mob(c, -14, 73, dir='right').to(me.x - 30, 73, 1.5); g2.to(me.x + 44, 76, 1); keys.say('held heavy: it crawls home, one whip')
-        yield from s.home(extra=-8, kill=(B,)); yield from back_to(me, 66); yield from me.stand(5)
-    return film(c, go())
-# b: Handed Round
-class Ring(Act):
-    """small foes going round him from arm to arm: phi their place, w degrees a frame; each light is a push that dies down to a slow walk"""
-    def __init__(s, me): super().__init__(me.c, {}, 0, 0, 'right'); s.me, s.l, s.R = me, me.level, me.rig; s.F, s.phi, s.w, s.idle, s.n, s.up, s.seen, s.stay = [], 0, 0, 0, 0, 0, {}, None; s.solid = False; me.c.acts.append(s); s.r = s.r0 = (25, 28, 31)[s.l - 1]
-    def draw(s, sc): pass
-    def spot(s, i, phi=None): g = math.radians((s.phi if phi is None else phi) + i * 360 / max(1, len(s.F))); return s.me.x + math.cos(g) * s.r, s.me.y + math.sin(g) * s.r * .46, math.sin(g)
-    def take(s, f): f.grip = True; f.stunned = 0; f.held_ = True; s.F.append(f); f.wake = Wake(s.c, f, s.l, 6); f.k = 0; s.arm()
-    def arm(s):                                       # who holds: the arm next in turn; the one after it is already reaching
-        s.R.free(rate=.3)
-        for i, f in enumerate(s.F):
-            for m in range(2 if len(s.F) == 1 and s.R.n > 3 else 1): j = (s.n + i * 2 + m) % s.R.n; s.R.aim(j, lambda f=f, m=m: (f.x - 3 * m, s.me.y - f.y + f.lift + f.high * (.5 + .4 * m)), .15 if m == 0 else .5, .55); f.arms = getattr(f, 'arms', []); f.arms = (f.arms + [j])[-2:]
-    def tick(s):
-        if not s.F: return
-        if s.stay is not None: d = (s.stay - s.phi + 180) % 360 - 180; s.phi += max(-14, min(14, d * .3))
-        else: s.w += (s.idle - s.w) * .12; s.phi += s.w * s.me.f
-        for i, f in enumerate(s.F):
-            x, y, z = s.spot(i); f.k = min(1, f.k + .14); f.x, f.y = lerp(f.x, x, f.k), lerp(f.y, y, f.k); f.lift = lerp(f.lift, 7 + s.up * (.5 - .7 * z) + 2 * math.sin(s.c.t * .2 + i), .45); f.turn = 14 * math.sin(s.c.t * .35 + i) + min(60, s.w * 4) * s.me.f; f.dir = 'left' if s.c.t // 9 % 2 else 'right'
-            for j in getattr(f, 'arms', []): s.R.T[j].front = z > -.2
-            f.z = -.2 if z > 0 else .1
-            if s.w > 5 and s.stay is None:
-                if s.c.t % 2 == 0: s.c.burst('turf', f.x, f.y, 0, 1, 1.2, U(0, 360), 90, lift=1.2, shape='leaf', rest=10, glow=False)
-                for o in s.c.foes:
-                    if o not in s.F and not o.hidden and not o.grip and abs(o.x - f.x) < 17 and abs(o.y - f.y) < 11 and s.c.t - s.seen.get(id(o), -99) > 16:
-                        s.seen[id(o)] = s.c.t; w = 1 if o.x > s.me.x else -1; o.hit(min(4, .3 * s.w) * w, up=2 + .1 * s.w, spin=8 * w, stun=20); splash(s.c, o.x - 5 * w, o.y, o.high, s.l, 0 if w > 0 else 180, .8 + s.w * .02); f.flash = 1; o.grazed = getattr(o, 'grazed', 0) + 1; o.big or o.grazed < (2, 2, 1)[s.l - 1] or o.wreck(1.8, way=.7 * w)
-    def grab(s, f, j=1, key='light'):
-        s.n = j; s.phi = 0 if s.me.f > 0 else 180
-        def got(): s.take(f); f.flash = 2; splash(s.c, f.x, f.y, f.high, s.l, 0 if s.me.f > 0 else 180, .7)
-        yield from lash(s.me, j, heart(s.me, f), got, wind=5, hold=1, go=3, bow=-.2, key=key); s.idle = 2.2; s.arm()
-    def hand(s, k):                                   # a light: one arm further, faster by each
-        me = s.me; keys.tap('light'); s.n += 1; s.idle = 2 + k * 1.2; yield from me.play(Key(COIL.mix(WIDE, .5), 4, how='both')); s.arm(); s.w = (13, 17, 21, 24)[min(3, k)]; b = -.16 if k % 2 else .16; yield from me.play(Key(P(sink=2, lean=b, head=(0, 0), tilt=b * 40, near=(-8, -13) if k % 2 else (5, -16), far=(12, -13), hang=dict(skirt=dict(wave=2, turn=-b * 60, far=1.1), collar=dict(turn=b * 90))), 5, 0, 'out')); yield from me.play(Key(WIDE.mix(me.rest, .4), 7, how='both'))
-    def loose(s, w=6.0, n=1, spread=0, pierce=False, key=True):         # heavy: let go along the stick, as fast as it went
-        me, c = s.me, s.c; f0 = me.f; keys.tap('heavy') if key else None; s.w = max(s.w, 16); a = 0 if f0 > 0 else 180; me.calm = False; me.p = COIL.mix(WIDE, .4)
-        for _ in range(26):                           # it comes round to the front, and there the arm opens
-            if abs(((s.phi - a + 180) % 360) - 180) < 24: break
-            s.w = max(s.w, 18); yield
-        F_, s.F = s.F, []; s.R.free(rate=.3); arms_ = [1, 0, 2][:n + 1]
-        for i, f in enumerate(F_): f.x = me.x + (22 + 0 * i) * f0; f.y = me.y + (i - (len(F_) - 1) / 2) * 7; c.go(s.fly(f, w * (1 - .1 * i), f0, spread * (i - (len(F_) - 1) / 2), pierce))
-        for j in arms_: s.R.aim(j, (me.x + s.R.K['far'] * f0, 12 + 4 * j), .1, .8); s.R.T[j].front = True
-        splash(c, me.x + 24 * f0, me.y, 11, s.l, a, 1 + .15 * s.l); scar(c, me.x + 24 * f0, me.y + 2, s.l, 8, 40); yield from me.play(Key(REACH, 2, 3, 'snap'), Key(REACH, 6)); s.R.free(); yield from me.settle(7)
-    def fly(s, f, w, f0, vy, pierce):
-        f.stunned = 60; seen = set(); f.turn = 0
-        for i in range(34):
-            f.x += w * f0; f.y += vy * .5; f.lift = max(2, 7 + 3 * math.sin(i * .25)); f.turn += 23 * f0
-            if s.l == 3: Fleck(s.c, 'coal', f.x - 6 * f0, f.y, f.lift + 6, -f0 * .6, U(.1, .8), 22)
-            elif i % 2: Fleck(s.c, 'skin' if s.l == 1 else 'hook', f.x - 6 * f0, f.y, f.lift + 6, -f0 * .5, U(.3, .9), 22)
-            hitby = [o for o in s.c.foes if o is not f and not o.hidden and not o.grip and abs(o.x - f.x) < 12 + o.w * .4 and abs(o.y - f.y) < 11 and id(o) not in seen]
-            for o in hitby:
-                seen.add(id(o)); s.c.stop = max(s.c.stop, 2 if len(seen) == 1 else 0); splash(s.c, o.x - 4 * f0, o.y, o.high, s.l, 0 if f0 > 0 else 180, 1.2 + .15 * s.l); o.wreck(2.4, 16, .7 * f0) if o.big and getattr(o, 'last', 0) else o.hit(3.4 * f0, up=2.8, spin=15 * f0, stun=30)
-                if not o.big: s.c.go(after(5, once(lambda o=o: o.wreck(1.8, way=.8 * f0))))
-            if hitby and not pierce or f.x < 6 or f.x > 170: break
-            yield
-        f.wreck(2, way=.5 * f0); s.c.thud(f.x, f.y, .8)
-    def carousel(s, F_, n=34):                        # heavy held: all he can hold go round at once, higher and faster; let go: they fly
-        me, c = s.me, s.c; f0 = me.f; keys.press('heavy', len(F_) + len(s.F)); s.phi = 0 if f0 > 0 else 180; got = len(s.F); keys.stage(got)
-        yield from me.play(Key(COIL, 6, how='both')); top = {1: 0, 2: 4, 3: 9}[s.l]
-        for f in F_: s.n += 1; s.R.aim(s.n, heart(me, f), -.2, .7); yield from me.play(Key(WIDE, 4, how='out')); s.take(f); got += 1; keys.stage(got); s.idle = 6; s.w = 9; yield from me.play(Key(WIDE.mix(COIL, .4), 4, how='both'))
-        me.calm = False; up = me.lift
-        for i in range(n):
-            k = i / n; s.idle = 9 + (11 + 2 * s.l) * k; s.w = max(s.w, s.idle * .9); s.up = (6 + 3 * s.l) * k; s.r = s.r0 + 6 * min(1, k * 2); me.lift = top * EASE['both'](min(1, k * 1.6)); b = .1 * math.sin(i * .6); me.p = P(sink=1, lean=b, tilt=b * 50, near=(-9, -14 - 3 * k), far=(12, -14 - 3 * k), hang=dict(skirt=dict(far=1.12 + top * .035, wave=3), collar=dict(turn=20 * k)), phase=i * .9)
-            if i % 9 == 4: s.n += 1; s.arm()
-            if i % 5 == 0: scar(c, *[(x, y) for x, y, _ in [s.spot(0)]][0], s.l, 6, 40, s.phi + 90); Fleck(c, ('blade', 'blade', 'coal')[s.l - 1], me.x + U(-26, 26), me.y + U(-8, 8), 2, U(-1, 1), U(1, 2.2), 26)
-            yield
-        keys.let('heavy'); me.lift = 0; c.thud(me.x, me.y, .7) if top else None; yield from s.loose(5.2 + .5 * s.l, 2, 1.7, s.l == 3, key=False); s.up = 0; s.r = s.r0
-def b_light(level):
-    c, me = stage_(level, 82, 68); r = Ring(me); f1 = Mob(c, 190, 68).to(108, v=2.46); f2 = Mob(c, -14, 74, dir='right').to(48, 74, 1.3); f3 = Mob(c, 236, 74).to(124, 74, 2.17)
-    def go():
-        yield from me.stand((28, 24, 20)[level - 1]); keys.say('light: an arm takes a small one'); yield from r.grab(f1, 1); yield from me.play(Key(WIDE.mix(me.rest, .4), 6, how='both')); f1.wake.on = True; yield from wait(6)
-        keys.say('each light hands it on, faster')
-        for k in range((2, 3, 4)[level - 1]): yield from r.hand(k); yield from wait(5 if k == 0 else 1)
-        keys.say('held: it is his shield to that side'); f2.hits and f2.to(-30, 74, 1.8); g = f3 if not f3.gone and f3.x < 142 else Mob(c, 184, 70); f3 is g or f3.to(230, 74, 2.5); g.to(me.x + 46, 69, 3); keys.press('light'); r.stay = 0; r.idle = 0; H = P(sink=3, lean=.16, near=(-4, -10), far=(8, -13), hang=dict(skirt=dict(drag=-3, wave=1.5, far=1.08), collar=dict(turn=10))); yield from me.play(Key(H, 6, how='both')); g.jab = 16
-        for i in range(40):
-            me.p = H; me.x += .7 if i < 30 else 0
-            if i == 15: g.to(me.x + 48, 69, 2.4)
-            if i == 34 and not g.hidden: g.to(200, 69, 2)
-            if i in (14, 28) and not g.hidden and abs(g.x - f1.x) < 30: f1.flash = 2; f1.lv += .15; splash(c, f1.x + 8, f1.y, 12, level, 0, .8); (g.hit(2.4, up=1.6), setattr(g, 'jab', 14)) if i == 14 else g.wreck(1.8, way=.7)
-            yield
-        keys.let('light'); keys.say(); r.F.clear(); r.stay = None; f1.grip = None; f1.wake.on = False; f1.hit(3, up=2.5, spin=12); c.go(after(7, once(lambda: f1.wreck(1.8, way=.6))))
-        f2.to(-30, 74, 1.8)
-        me.rig.free(); yield from me.settle(8); yield from back_to(me, 82); yield from me.stand(12)
-    return film(c, go())
-def b_heavy(level):
-    c, me = stage_(level, 62, 68); r = Ring(me); f1 = Mob(c, 180, 68).to(88, v=2.75); f2 = Mob(c, 236, 70).to(128, 69, 2.46); f3 = Mob(c, 260, 70).to(149, 70, 2.46) if level > 1 else None
-    def go():
-        yield from me.stand(18); keys.say('two lights give it speed'); yield from r.grab(f1, 1); yield from r.hand(0); yield from r.hand(level - 1); keys.say('heavy: let go, as fast as it went'); yield from r.loose(5 + level * .6, pierce=level > 1)
-        G = [Mob(c, 184, 66).to(90, 66, 3.77), Mob(c, -12, 72, dir='right').to(36, 72, 2.46)] + ([Mob(c, 206, 74).to(94, 75, 3.77)] if level > 1 else []); T = [Mob(c, 206 + 0 * i, 70).to(136 + 18 * i, 70, .9) for i in range(1 if level < 3 else 2)]
-        yield from me.stand(14); keys.say('held: all go round. let go: all fly'); yield from r.carousel(G, (28, 30, 31)[level - 1])
-        [q.to(210, 70, 2.2) for q in T]; yield from back_to(me, 62); yield from me.stand(9)
-    return film(c, go())
-def round_big(me, B, l, key=True):                    # against a big one: he hands himself round it, arm by arm, low before its feet, to its back
-    R = me.rig; keys.tap('light') if key else None; x0, y0 = me.x, me.y; side = 1 if B.x > me.x else -1; R.coil(0, h=150, L=1); yield from me.play(Key(COIL, 5, how='both')); end = max(30, min(138, B.x + 27 * side)); n = 15; me.solid = False
-    for i in range(n):
-        k = EASE['both']((i + 1) / n); me.x = lerp(x0, end, k); me.y = lerp(y0, B.y + 1, k) + 13 * math.sin(k * math.pi); me.calm = False; me.p = P(sink=2, lean=.3 * (1 - k), head=(1, 0), near=(-5, -10), far=(9, -13), hang=dict(skirt=dict(wave=3.5, drag=-4, far=1.1), collar=dict(turn=16)), phase=i * .9); q = i // 4
-        R.aim(q, (B.x + side * (-8 + 8 * q), 8 + 4 * (q % 2) + me.y - B.y), .2, .6); R.aim(q + 1, (B.x + side * (2 + 8 * q), 13 + me.y - B.y), .3, .5); scar(me.c, me.x, me.y + 1, l, 5, 36) if i % 3 == 0 else None; yield
-    me.solid = True; me.dir = 'left' if side > 0 else 'right'; R.free(rate=.3); me.y = round(me.y); yield from me.settle(4)
-def b_big(level):
-    c, me = stage_(level, 50, 68); r = Ring(me); s = Shed(me); B = Mob(c, 146, 66, True).to(82, 67, 1.0)
-    def beat(j): return lash(me, [j, j + 1], [lambda: (B.x + 2, 9), lambda: (B.x, 17)], lambda: (B.hit(2 * me.f), splash(c, B.x + 6 * -me.f, B.y, 13, 2, 0 if me.f > 0 else 180, 1.2)), go=3, bow=(-.3, .5))
-    def go():
-        yield from me.stand(28); keys.say('too big: he hands himself round it'); c.go(hammer(B, me)); yield from me.stand(5); yield from round_big(me, B, 2); B.way = None; yield from beat(0); yield from me.settle(3); yield from beat(2); yield from me.settle(2)
-        keys.say('it turns, he is round it again'); B.dir = 'right'; c.go(hammer(B, me)); yield from me.stand(4); yield from round_big(me, B, 2); B.held_ = True; keys.say('heavy: from behind, off its legs'); keys.tap('heavy'); R = me.rig; [R.coil(j, h=160, bend=-60, curl=-150, L=1.1) for j in range(4)]; yield from me.play(Key(COIL, 7, -3, 'both'))
-        for j in range(4): R.aim(j, lambda j=j: (B.x + (-4, 4)[j % 2], 3 + 2 * j), (.1, -.1, .2, .3)[j], .7); R.T[j].front = True
-        yield from me.play(Key(REACH, 3, 4, 'snap')); splash(c, B.x, B.y, 6, 2, 0, 1.3); x0 = B.x; c.go(kneel(c, B, 2, 1, 9)); yield from me.play(Key(P(sink=4, lean=-.34, near=(1, -12), far=(5, -12), hang=dict(skirt=dict(drag=5, far=1.2))), 9, -9, 'both'))
-        R.free(); yield from s.whip(1, 36, (B,)); yield from back_to(me, 50); yield from me.stand(14)
-    return film(c, go())
-def b_fight(level):
-    c, me = stage_(level, 74, 68); r = Ring(me); f1 = Mob(c, 170, 68).to(100, v=2.46); f2 = Mob(c, -14, 73, dir='right').to(36, 73, 1.3); f3 = Mob(c, 200, 73).to(122, 72, 2.32); B = Mob(c, 210, 64, True).to(110, 66, 1.3)
-    def go():
-        yield from me.stand(9); keys.say('lights: taken, handed on, faster'); yield from r.grab(f1, 1); yield from r.hand(2); yield from r.hand(3); keys.say('heavy: let go into the big one'); yield from r.loose(6.6)
-        keys.say('its blow: round it, to its back'); yield from me.go(max(4, B.x - 36 - me.x), run=True); c.go(hammer(B, me)); yield from me.stand(3); yield from round_big(me, B, 3); B.way = None; yield from lash(me, [0, 1], [lambda: (B.x + 2, 9), lambda: (B.x, 18)], lambda: (B.hit(-3), splash(c, B.x - 2, B.y, 13, 3, 180, 1.1)), go=3, bow=(-.3, .5))
-        G = [Mob(c, -14, 73, dir='right').to(48, 73, 2.2), Mob(c, 190, 76).to(100, 76, 3.6), Mob(c, -34, 66, dir='right').to(36, 65, 2.2)]; yield from me.dash(74 - me.x); me.dir = 'right'; B.last = 1; B.to(134, 67, .8)
-        yield from me.stand(2); keys.say('held heavy: three at once, all fly'); yield from r.carousel(G, 22)
-        yield from back_to(me, 74); yield from me.stand(8)
-    return film(c, go())
-# c: The Larder
+# the high walk of the old Larder: arms arch over him and stand far out, one after another is set down
 PROF = dict(                                          # an arm of the cage as ten places, (out, up) in parts of its width and height: how it stands, waits, gapes, grips, lies flung out
     low=((.12, .26), (.22, .3), (.32, .27), (.42, .2), (.52, .11), (.61, .05), (.7, .01), (.77, 0), (.85, .05), (.86, .15)),
     arch=((.1, .3), (.19, .64), (.32, .92), (.5, 1), (.67, .87), (.81, .6), (.95, .28), (1.12, .03), (1.27, .1), (1.17, .24)),
@@ -535,24 +325,22 @@ PROF = dict(                                          # an arm of the cage as te
     open=((.12, .34), (.34, .5), (.6, .66), (.86, .86), (1.05, 1.08), (1.14, 1.3), (1.1, 1.5), (.96, 1.6), (.8, 1.58), (.7, 1.48)),
     fist=((.12, .4), (.36, .74), (.6, .9), (.76, .8), (.8, .58), (.74, .34), (.62, .12), (.46, .02), (.3, 0), (.2, .06)),
     splay=((.12, .3), (.36, .42), (.62, .4), (.88, .3), (1.1, .18), (1.3, .08), (1.48, .01), (1.62, 0), (1.76, .03), (1.8, .14)))
-CAGE = {1: dict(R=26, H=31, w=(5.2, 1.3), az=((24, 1, .9), (-24, .92, 1.12), (152, 1.05, 1.02), (204, .8, .84), (-70, .9, 1)), up=1),
-    2: dict(R=30, H=35, w=(6, 1.4), az=((28, 1, .86), (-6, 1.1, 1.06), (-46, .8, 1.16), (150, 1.02, 1.0), (194, .94, .86)), up=2),
-    3: dict(R=36, H=40, w=(7.4, 1.8), az=((30, .96, .84), (2, 1.12, 1.0), (-44, .8, 1.2), (150, 1.02, .92), (184, .96, 1.12), (226, .8, .86)), up=2)}
-GLOW = {1: 'eerw', 2: 'seerw', 3: 'ssoorw'}
-class Cage(Act):
-    """his arms go up, arch over his head and stand far out; w: how much of each PROF they are, want: where that goes; F: who is in it, each hung in a pocket of its own height, dark before a glow"""
+SPAN = {1: dict(R=26, H=31, w=(5.2, 1.3), az=((24, 1, .9), (-24, .92, 1.12), (152, 1.05, 1.02), (204, .8, .84), (-70, .9, 1))),
+    2: dict(R=30, H=35, w=(6, 1.4), az=((28, 1, .86), (-6, 1.1, 1.06), (-46, .8, 1.16), (150, 1.02, 1.0), (194, .94, .86))),
+    3: dict(R=36, H=40, w=(7.4, 1.8), az=((30, .96, .84), (2, 1.12, 1.0), (-44, .8, 1.2), (150, 1.02, .92), (184, .96, 1.12), (226, .8, .86)))}
+HANG = dict(sink=1, lean=0, head=(0, 0), near=None, far=None, hang=dict(collar=dict(turn=6)))
+class Stalk(Act):
+    """his arms as legs: w: how much of each PROF they are, want: where that goes; an arm with .at reaches for a place instead"""
     def __init__(s, me):
-        super().__init__(me.c, {}, me.x, me.y, 'right'); s.me, s.l, s.rig = me, me.level, me.rig; K = CAGE[s.l]; s.R, s.H, s.w_, s.up = K['R'], K['H'], K['w'], K['up']; s.left = next(j for j, z in enumerate(K['az']) if z[0] > 90); s.A = []; s.w = dict(low=1.0); s.want = 'low'; s.rate = .3; s.on = 0; s.tw = 0; s.F = []; s.lean = 0; s.big = 1; s.stride = False; s.solid = False; me.c.acts.append(s)
-        for j, (z, r, h) in enumerate(K['az']): a = Limb(); a.j, a.z, a.r, a.h, a.H, a.foot, a.step, a.at, a.k = j, z, r, h, [], None, 0, None, 0; s.A.append(a)
-    def spot(s, i): e = s.F[i]; i = e['i']; t = s.c.t; k = EASE['out'](min(1, (t - e['t']) / 7)); q = ((.62, .1), (-.62, .28), (.2, .8))[i]; kick = max(0, math.sin(t * .19 + i * 2.1)) ** 6; w = s.R * s.big * (1 - .4 * s.tw); e['kick'] = kick; to = (s.me.x + q[0] * w + kick * 3 * (1 if q[0] > 0 else -1), q[1] * s.H + 1 + 1.5 * math.sin(t * .13 + i)); return lerp(e['x'], to[0], k), lerp(e['up'], to[1], k), k
-    def catch(s, f): s.F.append(dict(f=f, x=f.x, up=f.lift, t=s.c.t, kick=0, d=f.dir, i=next(i for i in range(3) if all(e['i'] != i for e in s.F)))); f.hidden = f.grip = True
+        super().__init__(me.c, {}, me.x, me.y, 'right'); s.me, s.l, s.rig = me, me.level, me.rig; K = SPAN[s.l]; s.R, s.H, s.w_ = K['R'], K['H'], K['w']; s.A = []; s.w = dict(low=1.0); s.want = 'low'; s.rate = .3; s.on = 0; s.stride = False; s.solid = False; s.high = 9; s.lit = False; me.c.acts.append(s)
+        for j, (z, r, h) in enumerate(K['az']): a = Limb(); a.j, a.z, a.r, a.h, a.H, a.foot, a.step, a.at, a.k, a.hot = j, z, r, h, [], None, 0, None, 0, 0; a.bow = .3; s.A.append(a)
     def points(s, a):
-        me = s.me; t = s.c.t; up = me.lift; out = []; W = s.w; R, H = s.R * a.r * s.big, s.H * a.h * (.5 + .5 * s.big); tw = s.tw
+        me = s.me; t = s.c.t; up = me.lift; out = []; W = s.w; R, H = s.R * a.r, s.H * a.h; f = me.f
         for i in range(10):
-            k = i / 9; held = any(a.j == (0, s.left, s.up)[e['i']] for e in s.F); N = lambda n: 'fist' if held and n in ('open', 'splay') else 'feel' if n == 'arch' and a.j == s.up and not s.stride and not s.tw else n; r = sum(v * PROF[N(n)][i][0] * (.84 if n == 'splay' and s.l == 3 else 1) for n, v in W.items()) * R; h = sum(v * PROF[N(n)][i][1] * ((1, .84, .66)[s.l - 1] if n == 'open' else 1) for n, v in W.items()) * H; r *= 1 - .5 * tw * math.sin(k * math.pi) ** .7; g = math.radians(a.z + tw * 190 * k); live = math.sin(k * math.pi) * 1.3
-            out.append([me.x + r * math.cos(g) + s.lean * h + live * math.sin(t * .11 + a.j * 1.9 + k * 3), h + up * (1 - k * W.get('arch', 0)) ** 2 - math.sin(g) * r * .3 + live * .6 * math.cos(t * .09 + a.j), math.sin(g)])
+            k = i / 9; r = sum(v * PROF[n][i][0] * (.84 if n == 'splay' and s.l == 3 else 1) for n, v in W.items()) * R; h = sum(v * PROF[n][i][1] for n, v in W.items()) * H; g = math.radians(a.z); live = math.sin(k * math.pi) * 1.3
+            out.append([me.x + f * r * math.cos(g) + live * math.sin(t * .11 + a.j * 1.9 + k * 3), h + up * (1 - k * W.get('arch', 0)) ** 2 - math.sin(g) * r * .3 + live * .6 * math.cos(t * .09 + a.j), math.sin(g)])
         if s.stride:                                  # each end stays where it stands till he has gone past it, then goes over in a bow: no two at once beside each other
-            hx = me.x + s.R * a.r * math.cos(math.radians(a.z)); v = 9 * (1 if me.vx > 0 else -1) * (abs(me.vx) > .2)
+            hx = me.x + f * s.R * a.r * math.cos(math.radians(a.z)); v = 9 * (1 if me.vx > 0 else -1) * (abs(me.vx) > .2)
             if a.foot is None: a.foot = hx
             if a.step: a.step -= 1; q = 1 - a.step / 6; x = lerp(a.b0, hx + v, EASE['both'](q)); lift = 11 * math.sin(q * math.pi); a.foot = x
             else:
@@ -566,179 +354,426 @@ class Cage(Act):
         if a.k > .02:                                 # this one reaches for a place: bowed from above
             r0 = out[0]; ex, ey = a.e; d = math.dist(r0[:2], a.e)
             for i, p in enumerate(out): g = i / 9; p[0] = lerp(p[0], lerp(r0[0], ex, g), a.k); p[1] = lerp(p[1], lerp(r0[1], ey, g) + math.sin(g * math.pi) ** .8 * d * a.bow, a.k)
-        for i in range(len(s.F)):                     # the arms bend out where it pushes
-            x, h, k = s.spot(i); h += 6
-            for p in out[2:8]:
-                d = math.hypot(p[0] - x, (p[1] - h) * 1.1); m = (15 + 4 * s.F[i]['kick']) * k * (1 - tw); w = 1 if p[0] - me.x > (x - me.x) * .72 or x < me.x else -1; w = w if x > me.x else (-1 if p[0] - me.x < (x - me.x) * .72 else 1)
-                if d < m: p[0] += w * (m - d) * .85
         return out
-    def set_down(s, a, x): scar(s.c, x, s.me.y + 2 + a.z % 3, s.l, 4, 36); s.c.dust(x, s.me.y + 1, 3, s.me.f)
+    def set_down(s, a, x): y = s.me.y + 2 + a.z % 3; scar(s.c, x, y, s.l, 4, 36); s.c.dust(x, s.me.y + 1, 3, s.me.f); s.lit and a.j % 2 and Blaze(s.c, x, y, 4 + s.l, 16, r=2)
     def tick(s):
         s.x, s.y = s.me.x, s.me.y; s.on += ((s.want != 'low') - s.on) * .34
         for n in {*s.w, s.want}: s.w[n] = s.w.get(n, 0) + ((n == s.want) - s.w.get(n, 0)) * s.rate
-        for a in s.A: P_ = s.points(a); a.H.append((P_, bool(a.H) and math.dist(a.H[-1][0][9][:2], P_[9][:2]) > 6 and P_[9][1] < a.H[-1][0][9][1] + 1.5 and s.tw < .05, s.c.t)); del a.H[:-6]
-    def show(s): return s.on > .25
-    def pocket(s, i, px):                             # the one he keeps: a crab in the dark, kicking, before the glow of his own web
-        x, h, k = s.spot(i); e = s.F[i]; i = e['i']; t = s.c.t; cx, cy = round(x - s.me.x), round(-h - 6); T = GLOW[s.l]; S_ = 1 - .25 * s.tw; a, b = (12 + 2 * e['kick']) * S_, (11 + e['kick']) * S_; g_ = {}
-        for X in range(-16, 17):
-            for Y in range(-14, 14):
-                m = math.hypot(X / a, Y / b) + (soft(X + i * 31, Y + t // 5, 9) - .5) * .5
-                if m < 1.12 * k: g_[cx + X, cy + Y] = T[min(len(T) - 1, int(m * k * (.82 + .1 * math.sin(t * .2 + i)) * len(T)))]
-        px.update(ink(g_)); F_ = CRAB('jab' if e['kick'] > .15 else 'walk'); q = F_[min(len(F_) - 1, int(e['kick'] * 3.9)) if e['kick'] > .15 else t // 3 % len(F_)]; q = squash(rot(q, (6, -8, -14)[i] + 9 * math.sin(t * .23 + i * 2)), .86 * S_, .88 * S_); q = q.flip() if i % 2 == 0 else q; M = dict(o='n', u='n', w='k', s='y', y='b', W='y', b='b', n='n', r='n', e='n')
-        px.update({(cx + X, cy + Y + 7): M.get(v, 'k') for (X, Y), v in q.px.items()})
+        for a in s.A: P_ = s.points(a); a.H.append((P_, bool(a.H) and math.dist(a.H[-1][0][9][:2], P_[9][:2]) > 6 and P_[9][1] < a.H[-1][0][9][1] + 1.5, s.c.t)); del a.H[:-6]
     def draw(s, sc):
         me, l, t = s.me, s.l, s.c.t
-        if me.hidden or not s.show(): return
+        if me.hidden or s.on <= .25: return
         back, front = {}, {}; hx, hy = me.f * (1 + 13 * me.p.lean + me.p.head[0]), -20 + me.p.sink + me.p.head[1] - me.lift; rel = lambda P_: [(p[0] - me.x, -p[1]) for p in P_]; web = {}; A = sorted(s.A, key=lambda a: sum(p[2] for p in a.H[-1][0]))
         O = sorted(s.A, key=lambda a: (a.z + 90) % 360)      # the web between the roots, its edge hung from arm to arm
         for p, q in zip(O, O[1:] + O[:1]):
             U_, V_ = curve(rel(p.H[-1][0])[:7], 14), curve(rel(q.H[-1][0])[:7], 14); n = min(len(U_), len(V_))
-            if abs(p.H[-1][0][3][2] + q.H[-1][0][3][2]) > 1.5 and p.H[-1][0][3][2] > 0: continue
+            if abs(p.H[-1][0][3][2] + q.H[-1][0][3][2]) > 1.5 and p.H[-1][0][3][2] > 0 or p.k > .3 or q.k > .3: continue
             for i in range(n):
                 for v in range(57):
                     g = v / 56
                     if i / n < .95 - .6 * math.sin(g * math.pi) ** .6: x, y = lerp(U_[i][0], V_[i][0], g), lerp(U_[i][1], V_[i][1], g); web[round(x), round(y)] = 'n' if l == 3 and .3 < g < .7 else 'w' if l < 3 and .2 < g < .8 and i / n > .1 else 'k' if l == 3 or g > .5 else 'w'
-        back.update(ink(web)); glow = {}
-        for i in range(len(s.F)): s.pocket(i, glow)
+        back.update(ink(web))
         for a in A:
-            P_ = a.H[-1][0]; mid = sum(p[2] for p in P_[3:]) / 7; to = front if mid > .1 else back; sw = swath(a, l, t, .84)
-            if to is front and glow: back.update(glow); glow = {}
-            if sw: M = ({'e': 'r', 'r': 'w'}, {'W': 'e', 'y': 'r', 'e': 'r', 'r': 'w'}, {'W': 's', 's': 'o', 'o': 'r', 'r': 'w'})[l - 1]; to.update({(x - round(me.x), y): M.get(v, v) for (x, y), v in sw.items() if y < 10 and noise2(x // 2, y // 3, t // 2) > .3})
-            to.update(limbpx(rel(P_), l, t, a.j, w=s.w_, fork=False))
-        back.update(glow); front = {q: v for q, v in front.items() if ((q[0] - hx) / 7.6) ** 2 + ((q[1] - hy) / 8.4) ** 2 > 1}
-        sc.put(Cell(back, l == 3 or bool(s.F)), me.x, me.y, shadow=False, z=-.4); sc.put(Cell(front, l == 3), me.x, me.y, shadow=False, z=.75)
+            P_ = a.H[-1][0]; mid = sum(p[2] for p in P_[3:]) / 7; to = front if mid > .1 else back; to.update(limbpx(rel(P_), l, t, a.j, w=s.w_, fork=False))
+        front = {q: v for q, v in front.items() if ((q[0] - hx) / 7.6) ** 2 + ((q[1] - hy) / 8.4) ** 2 > 1}
+        sc.put(Cell(back, l == 3), me.x, me.y, shadow=False, z=-.4); sc.put(Cell(front, l == 3), me.x, me.y, shadow=False, z=.75)
         for a in s.A: x, y = a.H[-1][0][7][:2]; y < 5 and sc.flat(Cell({(p, q): 'g' for p in range(-5, 6) for q in range(-1, 3) if (p / 5) ** 2 + ((q - .5) / 1.7) ** 2 <= 1}), x, me.y - max(-12, min(y, 0)))
     def arms(s, on): [setattr(a, 'visto', 0 if on else 1) for a in s.rig.T]
-    def tips(s, size=1.0, far=1.0):                   # where the ends came down
-        for a in s.A: x, y = a.H[-1][0][8][:2]; g = math.radians(a.z); scar(s.c, s.me.x + (x - s.me.x) * far, s.me.y + max(-9, min(12, -y)), s.l, round(5 * size), 42, math.degrees(math.atan2(math.sin(g) * .5, math.cos(g))))
-        for w in (-1, 1): s.c.burst('turf', s.me.x + w * s.R, s.me.y + 2, 0, 4, 1.7, 0 if w > 0 else 180, 90, lift=1.6, shape='leaf', rest=14, glow=False)
-    def rise(s, n=8): s.arms(True); s.want = 'arch'; s.rate = .3; yield from s.me.play(Key(P(**HANG), n, how='both', lift=4))
-    def stand(s, n):
-        for i in range(n): s.me.calm = False; b = math.sin(s.c.t * .16); s.me.p = P(**{**HANG, 'sink': 1 + .8 * b, 'tilt': 4 * b}); s.me.lift = 4; yield
-    def fall(s, n=8):
-        s.want = 'low'; s.rate = .3; s.stride = False; s.arms(False); yield from s.me.play(Key(P(sink=2, hang=dict(skirt=dict(far=1.05))), n, how='both', lift=0)); yield from s.me.settle(4)
-    def over(s, *foes, key=True):                     # a light: arms up like an open hand, over them, and shut from above
-        me, c = s.me, s.c; f = foes[0]
-        for _ in range(40):
-            if abs(f.x - me.x) < 62: break
-            s.me.calm = s.want == 'low'; yield
-        keys.tap('light') if key else None; f0 = 1 if f.x > me.x else -1; me.dir = 'right' if f0 > 0 else 'left'; s.arms(True); s.want = 'open'; s.rate = .3; me.solid = False
-        for i in range(7): k = EASE['both']((i + 1) / 7); me.p = me.p.mix(P(**{**HANG, 'sink': 5, 'lean': -.14, 'tilt': -6}), .4); me.lift = lerp(me.lift, 0, .4); s.lean = -.1 * f0 * k; me.calm = False; yield
-        x0 = me.x; mid = sum(q.x for q in foes) / len(foes); to = mid - (15 * f0 if len(foes) == 1 else 0); to = max(x0 - 48, min(x0 + 48, to)); s.c.dust(x0, me.y, 7, f0); [setattr(q, 'way', None) for q in foes]
-        for i in range(8):
-            k = (i + 1) / 8; me.x = lerp(x0, to, EASE['both'](k)); me.lift = 9 * math.sin(k * math.pi * .8); s.lean = f0 * .34 * math.sin(k * math.pi * .62); me.p = P(**{**HANG, 'lean': .22 * math.sin(k * math.pi), 'sink': 1}); yield
-        s.want = 'arch'; s.rate = .72; s.lean = 0; yield from me.play(Key(P(**{**HANG, 'sink': 5, 'tilt': 5}), 3, how='into', lift=1)); c.thud(me.x, me.y, .6 + .12 * s.l); s.tips(); got = 0
-        for q in foes:
-            if not q.hidden and len(s.F) < s.l and abs(q.x - me.x) < s.R + 4: s.catch(q); got += 1; splash(c, q.x, q.y + 2, 4, s.l, -90, .6, z=-.3)
-        c.stop = max(c.stop, 2) if got else c.stop; s.want = 'fist'; s.rate = .5; yield from me.play(Key(P(**{**HANG, 'sink': 5, 'tilt': 8}), 6, how='out', lift=1)); s.want = 'arch'; s.rate = .3; me.solid = True; yield from me.play(Key(P(**HANG), 5, how='both', lift=4))
-    def lash(s, f, j=1, key=True, vx=3.0, kill=True): # full: a free arm goes out over his head and comes down on it
-        me, c = s.me, s.c; keys.tap('light') if key else None; f0 = 1 if f.x > me.x else -1; me.dir = 'right' if f0 > 0 else 'left'; a = s.A[j]; a.bow = .1; a.at = lambda: (me.x - 12 * f0, s.H + 12); yield from me.play(Key(P(**{**HANG, 'sink': 3, 'lean': -.12, 'tilt': -6}), 6, how='both'))
-        a.bow = .55; a.at = lambda: (f.x, f.high * .7 + f.lift); yield from me.play(Key(P(**{**HANG, 'lean': .16, 'tilt': 5}), 3, how='snap')); s.struck(f, f0, vx, kill); a.at = (f.x, 3); yield from me.play(Key(P(**{**HANG, 'lean': .16, 'tilt': 5}), 3)); a.at = None; yield from me.play(Key(P(**HANG), 6, how='both'))
-    def struck(s, f, f0, vx=3.0, kill=True):          # what an arm's end does to whom it lands on
-        c = s.c; splash(c, f.x - 3 * f0, f.y, f.high + f.lift, s.l, 0 if f0 > 0 else 180, .75); scar(c, f.x, f.y + 1, s.l, 6)
-        if kill and not f.big: f.wreck(1.7, way=.7 * f0)
-        else: f.hit(vx * f0, up=2.2, spin=8 * f0, stun=18)
-    def walk(s, dx, run=1.5):                         # held light: high on the ends of his arms, one after another set down; who stands in the way is stepped on: taken in, or, when he is full, broken
-        me, c = s.me, s.c; f0 = 1 if dx > 0 else -1; me.dir = 'right' if f0 > 0 else 'left'; n = round(abs(dx) / run); hit = set(); s.want = 'arch'; s.stride = True
-        def tread(f):
-            a = min(s.A, key=lambda a: abs(a.H[-1][0][9][0] - f.x) + 20 * (a.at is not None)); a.bow = .35; a.at = lambda: (f.x, 5); f.way = None; yield from wait(4)
-            if len(s.F) < s.l: splash(c, f.x, f.y + 1, 5, s.l, -90, .6); s.catch(f)
-            else: s.struck(f, f0)
-            yield from wait(3); a.at = None
+    def rise(s, n=8, lift=4): s.high = lift + 5; s.arms(True); s.want = 'arch'; s.rate = .3; yield from s.me.play(Key(P(**HANG), n, how='both', lift=lift))
+    def fall(s, n=7):
+        s.want = 'low'; s.rate = .34; s.stride = False; s.arms(False); [setattr(a, 'at', None) for a in s.A]; yield from s.me.play(Key(P(sink=2, hang=dict(skirt=dict(far=1.05))), n, how='both', lift=0)); yield from s.me.settle(3)
+    def walk(s, dx, run=1.5, each=None):              # high over the grass; each(i) runs every frame
+        me = s.me; f0 = 1 if dx > 0 else -1; me.dir = 'right' if f0 > 0 else 'left'; n = round(abs(dx) / run); s.want = 'arch'; s.stride = True; keys.stick(f0)
         for i in range(n):
-            v = run * min(1, (i + 1) / 6, (n - i) / 6 + .2); me.x += v * f0; me.calm = False; b = math.sin(i * .3); me.lift = lerp(me.lift, 9 + 2 * b, .25); me.p = P(**{**HANG, 'lean': .1 + .04 * b, 'tilt': 5 * b, 'sink': 1 - b})
-            for f in c.foes:
-                if not f.hidden and not f.big and id(f) not in hit and 0 < (f.x - me.x) * f0 < s.R + 13 and abs(f.y - me.y) < 12: hit.add(id(f)); c.go(tread(f))
-            yield
-        s.stride = False; yield from me.play(Key(P(**HANG), 5, how='both', lift=4))
-    def freed(s, w):                                  # the next one out of its pocket, there where it was seen
-        x, h, _ = s.spot(0); e = s.F.pop(0); f = e['f']; f.hidden = False; f.grip = True; f.held_ = True; f.x, f.y, f.lift, f.vx, f.vu = x, s.me.y + 1, max(1, h), 0, 0; f.dir = e['d']; f.stunned = 40; return f
-    def spit(s, f, w, v=6.0, fall=.35, size=1.0, to=None):         # thrown: breaks on the first it meets, or where it comes down
-        c = s.c; me = s.me; W = Wake(c, f, s.l); vu = 1.6; n = 0; over = (f.x - me.x) * w < -4                 # from his far side it is swung over his head, behind it
-        while n < 24:
-            n += 1; f.z = -1.2 if over and abs(f.x - me.x) < 17 else 0
-            if over and (f.x - me.x) * w < 2: vu = 2.2 + .3 * fall; f.lift = max(f.lift, 25 + me.lift)
-            elif over: vu -= .9
-            f.x += v * w; f.lift += vu; vu -= fall; f.turn += 24 * w
-            o = next((o for o in c.foes if o is not f and not o.hidden and not o.grip and abs(o.x - f.x) < 10 + o.w * .5 and abs(o.y - f.y) < 13 and abs(o.lift + o.high - f.lift - f.high) < 16), None)
-            if o or f.lift <= 0 or f.x < 9 or f.x > 167: break
-            yield
-        W.on = False; f.lift = max(0, f.lift); splash(c, f.x, f.y, f.high + f.lift, s.l, 0 if w > 0 else 180, size); f.wreck(1.7, way=.6 * w); c.thud(f.x, f.y, .7)
-        if o: o.hit(4 * w) if o.big else o.wreck(1.8, way=.7 * w)
-    def out(s, key=True, rest=9):                             # heavy: he shuts tight and opens: 1 one thrown ahead; 2 the second after it, on the same spot; 3 the third is brought down over his head on top of it all
-        me, c = s.me, s.c; f0 = me.f; keys.tap('heavy') if key else None; s.want = 'fist'; s.rate = .4; yield from me.play(Key(P(**{**HANG, 'sink': 5, 'lean': -.16, 'tilt': -6}), 7, -3, how='both', lift=1)); n = min(2, len(s.F)); last = len(s.F) > 2
+            v = run * min(1, (i + 1) / 6, (n - i) / 6 + .2); me.x += v * f0; me.calm = False; b = math.sin(i * .3); me.lift = lerp(me.lift, s.high + 2 * b, .25); me.p = P(**{**HANG, 'lean': .1 + .04 * b, 'tilt': 5 * b, 'sink': 1 - b}); each(i) if each else None; yield
+        keys.stick(); s.stride = False
+def touched(c, f, l, vx, up=1.6, n=1, kill=False):    # fire or a burning body meets a foe: struck, one flame more
+    f.light(n); splash(c, f.x - 5 * (1 if vx > 0 else -1), f.y, f.high + f.lift, 3, 0 if vx > 0 else 180, .7); f.hit(vx, up=up, stun=22); f.doom = kill and not f.big; f.way = f.way if f.big else None
+LEANS = P(sink=3, lean=.16, near=(-4, -10), far=(8, -13), hang=dict(skirt=dict(drag=-3, wave=1.5, far=1.08), collar=dict(turn=10)))
+# a: The Torch
+class Torch(Act):
+    """small foes going round him from arm to arm; each pass a free arm's coal end is pressed into them: one flame more. phi their place in degrees, 0 to his right, 90 before him"""
+    def __init__(s, me): super().__init__(me.c, {}, 0, 0, 'right'); s.me, s.c, s.l, s.R = me, me.c, me.level, me.rig; s.F, s.phi, s.n, s.up, s.k, s.fast = [], 0, 0, 0, 0, 0; s.still = False; s.met = {}; s.solid = False; s.r = s.r0 = (26, 29, 32)[s.l - 1]; me.c.acts.append(s)
+    def draw(s, sc): pass
+    def spot(s, i): g = math.radians(s.phi + i * 360 / max(1, len(s.F))); return s.me.x + math.cos(g) * s.r, s.me.y + math.sin(g) * s.r * .46, math.sin(g)
+    def take(s, f): f.grip = True; f.stunned = 0; f.held_ = f.carried = True; f.way = None; s.F.append(f); f.wake = Wake(s.c, f, s.l); f.k = 0; s.arm()
+    def arm(s):                                       # who holds: the arm next in turn; the one after it is already reaching
+        s.R.free(rate=.3)
+        for i, f in enumerate(s.F):
+            f.arms = []
+            for m in range(2 if len(s.F) == 1 and s.R.n > 3 else 1): j = (s.n + i * 2 + m) % s.R.n; s.R.aim(j, lambda f=f, m=m: (f.x - 3 * m, s.me.y - f.y + f.lift + f.high * (.5 + .4 * m)), .15 if m == 0 else .5, .55); f.arms.append(j)
+    def tick(s):
+        if not s.F or s.still: return
+        for i, f in enumerate(s.F):
+            x, y, z = s.spot(i); f.k = min(1, f.k + .16); vx = x - f.x; f.x, f.y = lerp(f.x, x, f.k), lerp(f.y, y, f.k); f.lift = lerp(f.lift, 7 + s.up * (.5 - .7 * z) + 1.5 * math.sin(s.c.t * .2 + i), .45); f.dir = 'left' if z > .05 else 'right' if z < -.05 else f.dir; f.z = -.2 if z > 0 else .1
+            for j in f.arms: s.R.T[j].front = z > -.2
+            if s.fast > 5:
+                if s.l == 3 and f.burn > 1 and s.c.t % 2 == 0: Blaze(s.c, f.x, f.y + 1, 6, 22, r=2)      # level 3: its way burns on
+                elif s.c.t % 2 == 0: s.c.burst('turf', f.x, f.y, 0, 1, 1.2, U(0, 360), 90, lift=1.2, shape='leaf', rest=10, glow=False)
+                for o in s.c.foes:
+                    if o not in s.F and not o.hidden and not o.grip and abs(o.x - f.x) < 17 + 5 * o.big and abs(o.y - f.y) < 11 and s.c.t - s.met.get(id(o), -99) > 11: s.met[id(o)] = s.c.t; w = 1 if o.x > s.me.x else -1; touched(s.c, o, s.l, 3.4 * w, 2.4, kill=o.burn > 0)
+    def grab(s, f, j=1, key='light'):
+        s.n = j; s.phi = 0 if s.me.f > 0 else 180
+        def got(): s.take(f); f.quake = 5; splash(s.c, f.x, f.y, f.high, s.l, 0 if s.me.f > 0 else 180, .7)
+        yield from lash(s.me, j, heart(s.me, f), got, wind=5, hold=2, go=3, bow=-.2, key=key)
+    def press(s, i=0):                                # a coal end goes in: hiss, one flame more
+        f = s.F[i]; j = next(j for j in range(s.n + 2, s.n + 2 + s.R.n) if j % s.R.n not in [q for g in s.F for q in g.arms]) % s.R.n if s.R.n > len(s.F) else s.n; s.R.T[j].hot = 1; s.R.aim(j, heart(s.me, f), .45, .85); yield; yield; f.light(); splash(s.c, f.x, f.y + 1, f.high + f.lift, 3, -90, .7); yield; yield; s.R.T[j].hot = 0; s.R.free(j)
+    def hand(s, key=True):                            # a light: once round him, from arm to arm, the coal end waits for it in front
+        me = s.me; s.k += 1; n = (18, 15, 13)[min(2, s.k - 1)]; p0 = s.phi; f0 = me.f; key and keys.tap('light'); me.calm = False; s.n += 1; s.arm()
         for i in range(n):
-            s.want = 'splay'; s.rate = .6; c.go(s.spit(s.freed(f0), f0, 5.6 + .5 * s.l, size=.8 + .1 * s.l)); splash(c, me.x + 17 * f0, me.y + 1, 9, s.l, 0 if f0 > 0 else 180, .6); yield from me.play(Key(P(**{**HANG, 'lean': .24, 'tilt': 5}), 3, 3, how='snap', lift=3)); s.tips(.8) if i == 0 else None; yield from me.play(Key(P(**{**HANG, 'lean': .2}), 4))
-        if last:                                      # level 3: all arms go up with the last one and come down as one
-            f = s.freed(f0); s.want = 'open'; s.rate = .4; x0, h0 = f.x, f.lift
-            for i in range(8): k = EASE['both']((i + 1) / 8); s.lean = -.1 * f0 * k; me.p = P(**{**HANG, 'sink': 2, 'lean': -.2 * k, 'tilt': -8 * k}); f.x = lerp(x0, me.x - 6 * f0, k); f.lift = lerp(h0, 44, k); f.turn += 8; yield
-            W = Wake(c, f, s.l, 7); tox = me.x + 43 * f0; x1 = f.x; [setattr(a, 'bow', .5) for a in s.A]; G = s.A[:3] if f0 > 0 else s.A[3:]; [setattr(a, 'at', (lambda f=f, q=q: (f.x + q, f.lift + 7))) for a, q in zip(G, (0, -6, 6))]; s.want = 'splay'; s.lean = 0
-            for i in range(4): k = ((i + 1) / 4) ** 1.6; f.x = lerp(x1, tox, k); f.lift = 44 * (1 - k ** 1.5) + 10 * math.sin(k * math.pi); f.turn += 40; me.p = P(**{**HANG, 'sink': 1 + 3 * k, 'lean': lerp(-.2, .3, k), 'tilt': 8 * k}); yield
-            W.on = False; f.lift = 0; c.stop = max(c.stop, 3); c.jolt = 3; c.thud(tox, me.y, 1.5); splash(c, tox, me.y, 7, 3, -90, 1.5); scar(c, tox, me.y + 1, 3, 13, 46); f.wreck(2.2)
-            for o in near(c, tox, me.y, 19, 13): o.hit(3 * f0) if o.big else o.wreck(1.8, way=.6 * f0)
-            yield from me.play(Key(P(**{**HANG, 'sink': 4, 'lean': .28, 'tilt': 8}), 5)); [setattr(a, 'at', None) for a in G]
-        s.want = 'arch'; s.rate = .22; yield from me.play(Key(P(**HANG), rest, how='both', lift=4))
-    def wring(s, stages, creep=0):                             # held heavy: a turn tighter with each stage; let go: the arms fly round and flat out, who is in them goes with them
-        me, c = s.me, s.c; keys.press('heavy', stages); me.calm = False; s.want = 'fist'; s.rate = .3
-        for q in range(stages):
-            for i in range(8):
-                me.x += creep; k = (q + EASE['both']((i + 1) / 8)) / stages; s.tw = k * (.62 + .11 * s.l); j = math.sin(i * 1.9) * k; me.lift = 3 + (2, 4, 12)[s.l - 1] * k; me.p = P(**{**HANG, 'tilt': 10 * k + 3 * j, 'lean': .05 * j, 'sink': 2, 'hang': dict(collar=dict(turn=40 * k))})
-                if i % 4 == 0: w = (-1, 1)[i // 4 % 2]; Fleck(c, ('skin', 'hook', 'coal')[s.l - 1], me.x + w * s.R * .6, me.y + 2, 9 + 6 * U(0, 1), w * U(.8, 2), U(.6, 1.8), 26)
-                yield
-            keys.stage(q + 1); c.jolt = max(c.jolt, 2)
-        keys.let('heavy'); f0 = me.f; tw = s.tw; s.want = 'splay'; s.rate = .62; seen = set()
-        for i in range(3): s.tw = tw * (1 - (i + 1) / 3); me.lift = lerp(me.lift, 1, .6); me.p = P(**{**HANG, 'sink': 5}); yield
-        c.stop = max(c.stop, 3); c.thud(me.x, me.y, 1 + .2 * s.l); s.tips(1.3, 1.1); reach_ = s.R * (1.7 if s.l < 3 else 1.5); c.jolt = max(c.jolt, s.l)
-        for i in range(len(s.F)): c.go(s.spit(s.freed(0), (f0, -f0, f0)[i], 6.2 if i < 2 else 4, .3 if i < 2 else .1, .9 + .1 * s.l))
-        for w in (-1, 1): splash(c, me.x + w * reach_ * .8, me.y + 2, 5, s.l, 0 if w > 0 else 180, (.9, 1.05, 1.25)[s.l - 1])
-        for f in near(c, me.x, me.y, reach_ + 9, 14): w = 1 if f.x > me.x else -1; (f.hit(5 * w), splash(c, f.x - 8 * w, f.y, 11, s.l, 0 if w > 0 else 180, 1)) if f.big else f.wreck(1.8, way=.7 * w)
-        yield from me.play(Key(P(**{**HANG, 'sink': 5}), 6, how='out', lift=1)); s.rate = .25
-    def crush(s):                                     # he lets go of who is left: it drops out of its pocket, broken
-        s.want = 'fist'; s.rate = .4; yield from s.me.play(Key(P(**{**HANG, 'sink': 4, 'tilt': 7}), 6, how='both', lift=2))
-        while s.F: s.freed(0).wreck(1.1)
-        s.c.thud(s.me.x, s.me.y, .5)
-HANG = dict(sink=1, lean=0, head=(0, 0), near=None, far=None, hang=dict(collar=dict(turn=6)))
-def c_light(level):
-    c, me = stage_(level, 66, 68); b = Cage(me); f1 = Mob(c, 186, 68).to(110, v=2.46); f2 = Mob(c, -14, 69, dir='right'); f2.to((30, 40, 59)[level - 1], 69, (.33, .7, 1)[level - 1]); f3 = Mob(c, 206, 70).to(127, 69, 2.46) if level == 3 else None
+            t = (i + 1) / n; e = lerp(t, EASE['both'](t), .6); was = s.phi; s.phi = p0 + 360 * e * f0; s.fast = abs(s.phi - was) / 3; b = .15 * math.cos(math.radians(s.phi)); me.p = P(sink=2, lean=-b * f0, head=(0, 0), tilt=b * 30, near=(-8, -13), far=(12, -13), hang=dict(skirt=dict(wave=2.4, turn=b * 50, far=1.12), collar=dict(turn=-b * 80)), phase=i * .8)
+            if i == n // 2: s.n += 1; s.arm()
+            if i == n - 5: s.c.go(s.press())
+            yield
+        s.phi = p0; s.fast = 0; yield from me.play(Key(WIDE.mix(me.rest, .5), 3, how='both'))
+    def loose(s, w=5.6, key=True):                    # heavy: let go along the stick
+        me, c = s.me, s.c; f0 = me.f; keys.tap('heavy') if key else None; keys.stick(f0); a = 0 if f0 > 0 else 180; me.calm = False; d0 = (a - s.phi) % 360 * f0 % 360; n = 9; p0 = s.phi
+        for i in range(n): s.phi = p0 + (360 * (1 if len(s.F) == 1 else 1)) * EASE['into']((i + 1) / n) * f0; s.fast = 6; me.p = COIL.mix(WIDE, i / n); yield
+        F_, s.F = s.F, []; s.fast = 0; s.R.free(rate=.3); m_ = (len(F_) - 1) / 2
+        for i, f in enumerate(F_): f.x = me.x + 24 * f0; f.y = me.y + (i - m_) * 9; c.go(s.fly(f, w * (1 - .16 * i), f0, (i - m_) * .7))
+        for j in [1, 0, 2][:len(F_) + 1]: s.R.aim(j, (me.x + s.R.K['far'] * f0, 12 + 4 * j), .1, .8); s.R.T[j % s.R.n].front = True
+        scar(c, me.x + 24 * f0, me.y + 2, s.l, 8, 40); yield from me.play(Key(REACH, 2, 3, 'snap'), Key(REACH, 6)); s.R.free(); s.k = 0; keys.stick(); yield from me.settle(6)
+    def fly(s, f, w, f0, vy):                         # it flies burning in its hurt frame, low; level 1 bursts on the first, 2 and 3 go on through one
+        f.dir = 'left' if f0 > 0 else 'right'; seen = []; f.z = 0
+        for i in range(34):
+            f.x += w * f0; f.y += vy; f.lift = max(0, 8 + 3 * math.sin(i * .2) - .012 * i * i); Fleck(s.c, 'coal', f.x - 6 * f0, f.y, f.lift + 8, -f0 * .6, U(.1, .8), 18) if i % 2 else 0
+            if s.l == 3 and i % 3 == 1: Blaze(s.c, f.x - 6 * f0, f.y + 1, 7, 24, r=2)
+            o = next((o for o in s.c.foes if o is not f and not o.hidden and not o.grip and o not in seen and abs(o.x - f.x) < 10 + o.w * .5 and abs(o.y - f.y) < 11), None)
+            if o:
+                seen.append(o); s.c.stop = max(s.c.stop, 2 if len(seen) == 1 else 0)
+                if o.big or len(seen) >= min(2, s.l): break
+                touched(s.c, o, s.l, 3.4 * f0, 2.6, f.burn, True)
+            if f.x < 20 or f.x > 148: break
+            yield
+        b = f.burn; f.burn = 0; x, y = f.x, f.y; f.lift = 0; f.wreck(2, way=.4 * f0); blast(s.c, x, y, .55 + .17 * b)
+        for o in near(s.c, x, y, 22 + 4 * b, 13):
+            w_ = 1 if o.x >= x else -1; o.big and getattr(o, 'last', 0) and o.wreck(2.4, 16, .6 * w_) or not o.hidden and touched(s.c, o, s.l, 3.2 * w_, 2.6, b, True)
+    def wheel(s, F_, turns=2.4):                      # heavy held: all he can hold go round, a wheel of fire; let go, all fly
+        me, c = s.me, s.c; f0 = me.f; keys.press('heavy', len(F_)); s.phi = 0 if f0 > 0 else 180; yield from me.play(Key(COIL, 5, how='both')); top = (0, 4, 9)[s.l - 1]
+        for i, f in enumerate(F_): s.n += 1; s.R.aim(s.n, heart(me, f), -.2, .7); yield from me.play(Key(WIDE, 4, how='out')); s.take(f); f.light(); splash(c, f.x, f.y, f.high, 3, -90, .7); keys.stage(i + 1); yield from me.play(Key(WIDE.mix(COIL, .4), 3, how='both'))
+        me.calm = False; n = round(12 * turns); p0 = s.phi; lit = 0
+        for i in range(n):
+            k = (i + 1) / n; was = s.phi; s.phi = p0 + 360 * turns * lerp(k, k * k, .5) * f0; s.fast = 6; s.up = (6 + 3 * s.l) * k; s.r = s.r0 + 6 * min(1, k * 2); me.lift = top * EASE['both'](min(1, k * 1.6)); b = .1 * math.sin(i * .6); me.p = P(sink=1, lean=b, tilt=b * 50, near=(-9, -14 - 3 * k), far=(12, -14 - 3 * k), hang=dict(skirt=dict(far=1.12 + top * .035, wave=3), collar=dict(turn=20 * k)), phase=i * .9)
+            if i % 9 == 4: s.n += 1; s.arm()
+            if k > (lit + 1) * .36 and lit < 2: lit += 1; [f.light() for f in s.F]
+            yield
+        for i in range(8): s.phi += 16 * f0; yield
+        keys.let('heavy'); me.lift = 0; c.thud(me.x, me.y, .7) if top else None; yield from s.loose(5 + .4 * s.l, key=False); s.up = 0; s.r = s.r0
+    def shield(s, dx, st):                            # light held: he stalks on behind it
+        me, f = s.me, s.F[0]; s.still = True; keys.press('light'); [setattr(a, 'visto', 0) for a in s.R.T]; hx = lambda: (36, 40, 45)[s.l - 1]
+        for j, a in enumerate(st.A[:2]): a.at = lambda j=j: (f.x - 5 * me.f, f.lift + 5 + 7 * j); a.bow = .3
+        def hold(i=0): f.x = lerp(f.x, me.x + hx() * me.f, .3); f.y = lerp(f.y, me.y + 3, .3); f.lift = lerp(f.lift, 6 + math.sin(s.c.t * .2), .3); f.dir = 'left' if me.f > 0 else 'right'; f.z = .2; [s.ward(o) for o in s.c.foes if o is not f and not o.hidden and abs(o.x - f.x) < 19 and abs(o.y - f.y) < 11 and o.stunned <= 0]
+        s.c.go(st.rise(8, 4))
+        for i in range(8): hold(); yield
+        yield from st.walk(dx, 1.2, hold); keys.let('light')
+    def ward(s, o): touched(s.c, o, s.l, 3.4 * s.me.f, 2.2, 1, o.burn > 0); s.F[0].quake = 4
+def thrown(s, st):                                    # at the shield's end it is pushed off him
+    f = s.F.pop(); s.still = False; s.R.free(); f.grip = None; f.carried = False; f.held_ = False; f.hit(3.6 * s.me.f, up=2.2); f.doom = True; yield from st.fall(6)
+class Spokes(Act):                                    # his arms as a wheel under him: dodge of a. edge: 1 seen from the side, less from before
+    def __init__(s, me): super().__init__(me.c, {}, 0, 0, 'right'); s.me, s.R, s.ang, s.edge, s.k, s.way = me, (15, 17, 19)[me.level - 1], 0, 1, 0, 1; s.solid = False; s.down = [0] * 6; s.H = []; me.c.acts.append(s)
+    def pts(s, i, back=0):
+        out = []; R = s.R * s.k; hub_ = 9 + s.me.lift
+        for m in range(10): u = m / 9; a = math.radians(s.ang + i * 60 - back) - .9 * u * s.way; out.append((math.cos(a) * R * u * s.edge, max(-1, hub_ + math.sin(a) * R * u)))
+        return out
+    def draw(s, sc):
+        me = s.me; l = me.level; t = s.c.t
+        if s.k < .1: return
+        hx, hy = me.f * (1 + 13 * me.p.lean + me.p.head[0]), -20 + me.p.sink - me.lift; free_ = lambda px: {q: v for q, v in px.items() if ((q[0] - hx) / 7.6) ** 2 + ((q[1] - hy) / 8.4) ** 2 > 1}
+        for i in range(6):
+            P_ = s.pts(i); z = .7 if i % 2 else -.4; e = P_[9]; w = limbpx([(x, -y) for x, y in P_], l, t, i, w=(3.6 + .4 * l, 1.4)); sc.put(Cell(free_(w), l == 3), me.x, me.y, shadow=False, z=z)
+            if e[1] > 4 and s.k > .8:                 # its coal draws a bent streak behind it
+                b = [s.pts(i, -q * s.way)[9] for q in range(0, 46, 6)]; px = {}
+                for n, (x, y) in enumerate(curve([(p, -q) for p, q in b])): px[round(x), round(y)] = 'W' if n < 4 else 's' if n < 10 else 'o' if n < 18 else 'r'; n < 14 and px.setdefault((round(x), round(y) + 1), 'o')
+                sc.put(Cell(free_(edged(px)), True), me.x, me.y, shadow=False, z=z - .05)
+            on = e[1] < 2
+            if on and not s.down[i] and s.k > .8: Blaze(s.c, me.x + e[0], me.y + 1, 3 + 2 * l, 14 + 6 * l, r=2); s.c.burst('turf', me.x + e[0], me.y, 0, 2, 1.2, 180 if s.way > 0 else 0, 60, lift=1.2, shape='leaf', rest=10, glow=False)
+            s.down[i] = on
+def hub(me): return body.hub(me)
+def cartwheel(me, dx=0, dy=0):                        # dodge of a: over his own arms, low, a coal pressed into the turf at each step
+    keys.stick((dx > 0) - (dx < 0), (dy > 0) - (dy < 0)); W = me.wheel = getattr(me, 'wheel', None) or Spokes(me); f0 = 1 if dx > 0 or dy > 0 else -1; me.solid = False; me.calm = False
+    if dx: me.dir = 'right' if dx > 0 else 'left'
+    W.edge = 1 if dx else .42; W.way = f0; W.ang = 90; d = abs(dx or dy); [setattr(a, 'visto', 0) for a in me.rig.T]; x0, y0 = me.x, me.y; h = lambda m: body.hub(m); me.under.append(h); n = 15
+    for i in range(3): W.k = (i + 1) / 3; me.p = P(sink=2 + i, lean=-.06, hide=('skirt',)); yield
+    for i in range(n):
+        t = (i + 1) / n; e = 1 - (1 - t) ** 1.6; W.ang = 90 - f0 * math.degrees(d * 1.15 * e / W.R); me.x, me.y = x0 + dx * e, y0 + dy * e; me.lift = 5 * math.sin(math.pi * min(1, t * 1.15)) if t < .87 else 0; me.p = P(sink=4 - 2 * t, lean=(.34 * (1 - t)) * (dx != 0), head=(0, 1), hide=('skirt',), hang=dict(collar=dict(turn=6)))
+        if i > n - 4: W.k = (n - i) / 4
+        yield
+    W.k = 0; me.under.remove(h); me.lift = 0; me.solid = True; [setattr(a, 'visto', 1) for a in me.rig.T]; c = me.c; c.dust(me.x, me.y, 6, -f0); keys.stick(); yield from me.play(Key(P(sink=3, hang=dict(skirt=dict(far=1.12, wave=1))), 2), Key(me.rest, 4, how='both'))
+def dodges(level, by, combo, kind='crab'):            # the dodge alone to the right and up; to the left through a blow; out of the set's own combo, back to where he began
+    c, me = stage_(level, 46, 80); me.set = SETS[by](me); go_ = DODGE[by]; f = new(c, 96, -12, kind)
     def go():
-        yield from me.stand(24); keys.say('light: the arms shut over one from above' if level < 3 else 'light: one grip shuts over two at once'); yield from b.over(*((f1,) if level < 3 else (f1, f3))); keys.say(('he keeps it alive, in a glow in his arms', 'he keeps it alive. the next hangs higher', 'kept alive. the third hangs over his head')[level - 1]); yield from b.stand((14, 8, 6)[level - 1])
-        g = Mob(c, 188, 68)
-        if level == 1:
-            g.to(me.x + 40, 68, 2.7); yield from b.stand(14); keys.say('his arms are full: now they only strike'); g.way = None; yield from b.lash(g, 1); f2.to(me.x - 40, 69, 1.4); yield from b.stand(8)
-        else: yield from b.over(f2); g.to(me.x + 48, 69, 2.6); yield from b.stand(5)
-        keys.say(('held: he stalks on his ends, over the next', 'held: he stalks on his ends, over the next', 'held: he stalks on, and breaks who is under')[level - 1]); keys.press('light'); d = (66 - me.x) if level == 1 else 40; yield from b.walk(d if abs(d) > 30 else -34, 1.5); keys.let('light')
-        yield from b.stand(2); keys.say('let go, what he kept drops out broken'); yield from b.crush(); yield from b.fall(); yield from back_to(me, 66); yield from me.stand(8)
+        yield from me.stand(5); keys.say('dodge: ' + SAYS[by]); yield from go_(me, 56); f.to(74, 50, 3.2); yield from me.stand(2); yield from go_(me, 0, -30); me.dir = 'left'; f.dir = 'right'
+        while f.x > 77: yield
+        keys.say('nothing touches him while it lasts'); c.go(strikes(f, me, 34, 9)); yield from me.stand(5); yield from go_(me, 48 - me.x); me.dir = 'right'; f.x = max(f.x, 72)
+        yield from combo(me, f); yield from go_(me, 46 - me.x if abs(46 - me.x) > 20 else 0, 0 if abs(46 - me.x) > 20 else 30); burn_out(c); me.dir = 'right'; yield from back_to(me, 46, 3, 80); yield from me.stand(9)
+    return film(c, go())
+# b: The Coal
+class Coal:
+    """the fire he keeps: j the arm that holds it, size 1 coal, 2 flame, 3 blaze; it goes from arm to arm, never the foe"""
+    def __init__(s, me): s.me, s.c, s.l, s.R = me, me.c, me.level, me.rig; s.j, s.size = 1, 1; s.show()
+    def show(s): [setattr(a, 'hot', 0) for a in s.R.T]; s.R.T[s.j % s.R.n].hot = s.size
+    def close(s, f):
+        far = s.R.K['far'] * 1.1 + 6
+        for _ in range(26):
+            if abs(f.x - s.me.x) <= far or f.way is None: break
+            yield
+        d = f.x - s.me.x
+        if abs(d) > far: yield from walk(s.me, d - (far - 6) * (1 if d > 0 else -1), run=True)
+    def light(s, f, k=0, way=None, dies=False):       # the arm that holds it lashes; it leaves a flame on the foe and comes back bigger, then the next arm takes it
+        me, R = s.me, s.R; j = s.j; up = k % 2; yield from s.close(f); me.dir = 'right' if f.x > me.x else 'left'; f.x_way = None
+        def land(): f.light(); splash(s.c, f.x - 4 * me.f, f.y, f.high + f.lift, 3, 0 if me.f > 0 else 180, .8 + .15 * s.size); f.hit(1.3 * me.f, up=0 if f.big else 1.2, stun=16); f.way = None if not f.big else f.way; s.size = min(3, s.size + 1); s.show(); dies and s.c.go(after(3, once(lambda: f.wreck(1.8, way=.6 * me.f))))
+        yield from lash(me, j, heart(me, f), land, wind=6, hold=3, go=4, bow=.7 if up else -.2, windp=TALL if up else COIL, back=dict(h=100, bend=20, curl=60, L=1.2) if up else dict(h=196, bend=-40, curl=-200, L=.95), pose=FIST if up else REACH)
+        yield from s.on()
+    def on(s, n=4):                                   # two arm ends meet low before him, the fire goes over
+        me, R = s.me, s.R; a, b = s.j, s.j + 1; R.aim(a, lambda: (me.x + 17 * me.f, 15), .35, .6); R.aim(b, lambda: (me.x + 20 * me.f, 13), -.4, .6); R.T[b % R.n].front = R.T[a % R.n].front = True; yield from me.play(Key(COIL.mix(me.rest, .3), n, how='both')); s.j = b; s.show(); Fleck(s.c, 'coal', me.x + 19 * me.f, me.y, 16, 0, .7, 16); yield; R.free(a, b, rate=.25); yield from me.play(Key(COIL.mix(me.rest, .7), 2, how='both'))
+    def throw(s, key=True, far=74):                   # heavy: all of it in a low arc; level 2 it skips on to a second, level 3 to a third
+        me, R = s.me, s.R; keys.tap('heavy') if key else None; keys.stick(me.f); j = s.j; R.coil(j, h=140, bend=40, curl=80, L=1.25); R.T[j % R.n].front = False; yield from me.play(Key(TALL, 7, -3, 'both')); R.aim(j, (me.x + 22 * me.f, 22), .3, .8); R.T[j % R.n].front = True; yield from me.play(Key(REACH, 2, 5, 'snap')); n = s.size; s.size = 1; [setattr(a, 'hot', 0) for a in R.T]; s.c.go(s.flight(me.x + 26 * me.f, me.y, 19, n, me.f, far)); yield from me.play(Key(REACH, 5)); R.free(); keys.stick(); s.show(); yield from me.settle(6)
+    def flight(s, x, y, up, n, f0, far):
+        c = s.c; skips = s.l; seen = []; vu = 1.2; q = dict(x=x, up=up, on=True); t0 = c.t; v = 4.6
+        def d(sc, t):
+            if q['on']: sc.put(Cell(comet((9, 13, 18)[n - 1], (6, 8, 10)[n - 1], math.degrees(math.atan2(-q['vu'], v * f0)), t), True), q['x'], y, lift=max(3, q['up']), shadow=False, z=1); sc.flat(Cell({(a, b): 'g' for a in range(-4, 5) for b in (0, 1)}), q['x'], y)
+        q['vu'] = vu; c.each.append(d)
+        for i in range(60):
+            q['x'] += v * f0; q['up'] += q['vu']; q['vu'] -= .34; Fleck(c, 'coal', q['x'] - 5 * f0, y, max(2, q['up']), -f0 * .5, U(.1, .7), 18) if i % 2 else 0
+            o = next((o for o in c.foes if not o.hidden and o not in seen and abs(o.x - q['x']) < 8 + o.w * .5 and abs(o.y - y) < 12 and q['up'] < o.high * 2 + 8), None)
+            if o or q['up'] <= 2:
+                seen += [o] if o else []; skips -= 1; blast(c, q['x'], (o.y if o else y) + 1, .3 + .15 * (n - len(seen) + 1), 0); c.stop = max(c.stop, 1 + (n > 2))
+                for p in near(c, q['x'], y, 13 + 3 * n, 11): seen += [p] if p not in seen else []; touched(c, p, s.l, 1.6 * f0, 0 if p.big else 1.8, max(1, n - len(seen) + 1), False); p.big and getattr(p, 'last', 0) and p.wreck(2.4, 16, .6 * f0)
+                if skips <= 0 or not 12 < q['x'] < 160: break
+                q['up'] = 9; q['vu'] = 2.5; q['x'] += 5 * f0
+            yield
+        q['on'] = False
+    def carry(s, dx, st):                             # light held: high on his ends, the fire low under him: whom he steps over burns
+        me, R = s.me, s.R; keys.press('light'); [setattr(a, 'hot', 0) for a in R.T]; q = dict(on=True, h=0.0); done = {}; n = s.size
+        def d(sc, t):
+            if q['on']: q['h'] = lerp(q['h'], 8 + 2.5 * n, .25); [sc.put(Cell(tongue(q['h'] * m, None, t, i * 3, -me.vx * 2.2), True), me.x + ox, me.y + 2 + oy, lift=1 + 1.5 * abs(math.sin(t * .3)), shadow=False, z=.9) for i, (ox, oy, m) in enumerate(((-5, -1, .7), (5, 0, .75), (0, 1, 1))[-n:] if n < 3 else ((-6, -1, .7), (6, 0, .75), (0, 1, 1)))]
+        s.c.each.append(d); a = st.A[0]; st.lit = True
+        def each(i):
+            if i % 5 == 2: Blaze(s.c, me.x - 4 * me.f, me.y + 2, 4 + s.l, 18, r=2)
+            for o in s.c.foes:
+                if not o.hidden and not o.big and abs(o.x - me.x) < 13 and abs(o.y - me.y) < 11 and s.c.t - done.get(id(o), -99) > 12: done[id(o)] = s.c.t; o.light(); o.stunned = 16; o.quake = 8; o.way = None; splash(s.c, o.x, o.y + 1, 7, 3, -90, .7)
+        yield from st.rise(8, 9); yield from st.walk(dx, 1.4, each); q['on'] = False; keys.let('light'); s.show(); yield from st.fall(6)
+    def feed(s, F_):                                  # heavy held: their fires run to him over the ground, he feeds his own with them; let go: one great burst
+        me, c, R = s.me, s.c, s.R; keys.press('heavy', len(F_)); [setattr(a, 'hot', 0) for a in R.T]; q = dict(h=6.0, to=8 + 3 * s.size, on=True); at = lambda: (me.x + 2, 34 + me.lift + q['h'] * .1)
+        def d(sc, t):
+            if q['on']: q['h'] = lerp(q['h'], q['to'], .2); sc.put(Cell(tongue(q['h'], q['h'] * .62, t, 0), True), me.x + 1, me.y, lift=33 + me.lift, shadow=False, z=.3)
+        c.each.append(d); js = range(R.n)
+        for j in js: g = (j + .5) / R.n * 2 - 1; R.aim(j, lambda g=g: (me.x + g * 9, 32 + me.lift + 3 * abs(g)), -.55, .35); R.T[j].front = False
+        yield from me.play(Key(WIDE.mix(TALL, .5), 8, how='both')); me.calm = False
+        for i, f in enumerate(F_):
+            b = f.burn; f.burn = 0; w = 1 if f.x > me.x else -1; f.hit((-3.6 if abs(f.x - me.x) > 40 else -.6) * w, stun=60); c.go(s.runs(f, q, b)); K_ = WIDE.mix(TALL, .5 + .2 * i)
+            yield from me.play(Key(K_, 11, how='both')); keys.stage(i + 1)
+        for i in range(9): me.p = WIDE.mix(TALL, 1 + .1 * math.sin(i * 2.2)); yield
+        keys.let('heavy'); q['on'] = False; big = len(F_) + s.size; R.whirl(0, (30, 38, 46)[s.l - 1], 12, .4, 360 / R.n); me.dir = me.dir; c.stop = max(c.stop, 3); [a.H.clear() for a in R.T]; s.burst(big); s.size = 1; yield from me.play(Key(P(sink=4, lean=0, near=(-10, -10), far=(13, -10), hang=dict(skirt=dict(far=1.25), collar=dict(turn=26))), 2, how='snap'), Key(WIDE, 10, how='out')); R.whirl(); R.free(rate=.16); s.show(); yield from me.settle(8)
+    def runs(s, f, q, b):                             # a fire on its way to him: tongues chase each other over the turf, black behind them
+        c, me = s.c, s.me; x0, y0 = f.x, f.y; to = me.x + (14 if x0 > me.x else -14); n = 9
+        for i in range(n):
+            k = EASE['into']((i + 1) / n) * .6 + (i + 1) / n * .4; x, y = lerp(x0, to, k), lerp(y0, me.y + 1, k) + 2 * math.sin(i * 1.3); Blaze(c, x, y, 7 + 2 * b - abs(i - n // 2) * .3, 9 + s.l * 2, r=2); yield
+        for i in range(4): k = (i + 1) / 4; Blaze(c, lerp(to, me.x + 3, k), me.y - 1, 6, 4, z=-1); yield
+        q['to'] += 3.5 + b * .8; Fleck(c, 'coal', me.x, me.y - 1, 40, -.6, .8, 20); Fleck(c, 'coal', me.x, me.y - 1, 40, .7, .7, 20)
+    def burst(s, big):                                # flames run out from him to all sides, tallest where they end
+        c, me = s.c, s.me; n = 12 + 3 * s.l; far = 29 + 5 * s.l + 2 * big; c.jolt = max(c.jolt, 4); c.lit(me.x, me.y, 60, 6)
+        for i in range(n):
+            g = i / n * math.tau + U(-.12, .12); v = far / 11 * U(.55, 1.15); Blaze(c, me.x + math.cos(g) * 16, me.y + 1 + math.sin(g) * 9, (10 + big + s.l) * U(.65, 1.2) * (1 if math.sin(g) < .2 else .75), 16 + round(U(0, 8)), vx=math.cos(g) * v, vy=math.sin(g) * v * .42, r=3)
+        for o in list(c.foes):
+            d = math.hypot(o.x - me.x, (o.y - me.y) * 2)
+            if not o.hidden and d < far + 17: c.go(after(round(d / 7), once(lambda o=o: s.reached(o))))
+    def reached(s, o):
+        if o.hidden: return
+        w = 1 if o.x > s.me.x else -1; splash(s.c, o.x - 5 * w, o.y, o.high, 3, 0 if w > 0 else 180, 1.1); o.light(3)
+        if o.big: o.hit(3 * w, stun=26); getattr(o, 'last', 0) and o.wreck(2.4, 16, .6 * w)
+        else: o.wreck(2, way=.8 * w)
+    def vault(s, dx=0, dy=0):                         # dodge of b: he sets the fire down, throws himself over it arm over arm, takes it up again on its other side
+        me, R, c = s.me, s.R, s.c; keys.stick((dx > 0) - (dx < 0), (dy > 0) - (dy < 0)); me.solid = False; me.calm = False
+        if dx: me.dir = 'right' if dx > 0 else 'left'
+        x0, y0 = me.x, me.y; mx, my = x0 + dx * .5, y0 + dy * .5; R.aim(s.j, lambda: (x0 + dx * .3, me.y - y0 - dy * .3 + 2), .3, .8); G = lambda x, y: (lambda: (x, me.y - y)); yield from me.play(Key(P(sink=4, lean=.12 * bool(dx), head=(1, 1)), 3, how='both')); [setattr(a, 'hot', 0) for a in R.T]; h = 11 + 3 * s.size; Blaze(c, mx, my + (2 if dx else 0), h, 26, r=5); sd = 1 if dx > 0 else -1
+        js = [(s.j + i) % R.n for i in range(R.n)]; n = 14
+        for i, j in enumerate(js): R.aim(j, G(x0 + (dx * .02 if dx else (-13, 13)[i % 2]), y0 + (0, 3)[i % 2]) if i % 2 else G(x0 + dx * (1.0 + .08 * (i % 4)) + (0 if dx else (-13, 13)[i // 2 % 2]), y0 + dy + 2 * (i % 3)), .45 if (i % 2 == 0) == (dx > 0) else -.45, .55)
+        h_ = lambda m: body.hub(m); me.under.append(h_)
+        for i in range(n):
+            t = (i + 1) / n; e = EASE['both'](t) * .5 + t * .5; me.x, me.y = x0 + dx * e, y0 + dy * e; me.lift = 23 * math.sin(math.pi * t) ** .8; me.p = P(sink=1, lean=(.34 - .6 * t) * bool(dx), head=(1, 0), near=(-6, -7), far=(9, -10), hide=('skirt',), hang=dict(collar=dict(turn=5)))
+            if i == 6: [R.free(j, rate=.3) for q, j in enumerate(js) if q % 2]
+            if i == n - 4: R.aim(s.j, lambda: (mx + 4 * sd * bool(dx), me.y - my + 5), .25, .8)
+            yield
+        me.under.remove(h_); me.lift = 0; me.solid = True; c.dust(me.x, me.y, 6, -sd); s.show(); keys.stick(); R.free(rate=.22); yield from me.play(Key(P(sink=4, lean=-.08 * bool(dx), hang=dict(skirt=dict(far=1.15, wave=1))), 2), Key(me.rest, 5, how='both'))
+# c: He Goes Round
+LOW = P(sink=4, lean=.42, head=(1, 0), tilt=4, near=(-6, -8), far=(9, -10), hang=dict(skirt=dict(drag=-3, wave=2, far=1.1), collar=dict(turn=16)))
+class Slings:
+    """one arm holds a foe, he goes round it low, all other arms out, coals at their ends; from one to the next he never touches the ground"""
+    def __init__(s, me): s.me, s.c, s.l, s.R = me, me.c, me.level, me.rig; s.post = None; s.j = 0; s.way = 1; s.seen = set()
+    def out(s, g, spin=0, skip=True): js = [j for j in range(s.R.n) if not skip or j != s.j]; s.R.whirl(math.degrees(g) - 12 * s.way, (23, 29, 33)[s.l - 1], 8 + s.me.lift * .4, .42, -(52, 40, 30)[s.l - 1] * s.way, js); [setattr(s.R.T[j], 'hot', 1) for j in js]
+    def cool(s): s.R.whirl(); [setattr(a, 'hot', 0) for a in s.R.T]
+    def cut(s, r=30, kill=False, up=2.2):             # who a burning end goes over
+        me = s.me
+        for o in s.c.foes:
+            if o is not s.post and not o.hidden and not o.grip and id(o) not in s.seen and math.hypot(o.x - me.x, (o.y - me.y) * 2) < r + o.w * .4: s.seen.add(id(o)); touched(s.c, o, s.l, (.5 if o.big else 2.2) * (1 if o.x > me.x else -1), up, 1, kill)
+    def drop(s, fall=False):
+        f = s.post; s.post = None
+        if f and not f.hidden: f.grip = None; f.carried = f.held_ = False; f.stunned = 50; f.quake = 0
+    def swing(s, f, key='light', deg=180, hold=2):    # a light: takes hold, and round; again on the same one: once more round
+        me, c, R = s.me, s.c, s.R; r1 = 25 + 3 * f.big; new_ = f is not s.post; me.calm = False
+        for _ in range(24):                           # out of his reach: he waits for it
+            if abs(f.x - me.x) < R.K['far'] + 14 or f.way is None: break
+            yield
+        key and keys.tap(key)
+        if new_:
+            s.j = (s.j + 1) % R.n; R.coil(s.j, h=170, bend=-40, curl=-160, L=1); me.lift = max(me.lift, 0); yield from me.play(Key(COIL, 3, how='both')); s.drop(); R.aim(s.j, heart(me, f), .08, .8); R.T[s.j].front = True; yield from me.play(Key(REACH, 2, 2, 'snap')); s.post = f; f.way = None; f.stunned = 0; f.quake = 4; f.show = None if f.big else getattr(f, 'show', None)
+            if not f.big: f.carried = f.held_ = f.grip = True
+        fl = .58; g0 = math.atan2((me.y - f.y) / fl, me.x - f.x); r0 = math.hypot(me.x - f.x, (me.y - f.y) / fl); n = round(11 * deg / 180); s.seen = {id(f)}; me.solid = False; s.way = -s.way
+        w = s.way if math.cos(g0) < 0 else -s.way
+        for i in range(n):
+            t = (i + 1) / n; e = lerp(t, EASE['both'](t), .5); g = g0 + math.radians(deg) * e * w; r = lerp(r0, r1, min(1, t * 2)); x = me.x; me.x, me.y = min(158, f.x + math.cos(g) * r), f.y + math.sin(g) * r * fl; vx = me.x - x; me.dir = ('right' if vx > 0 else 'left') if abs(vx) > 1 else me.dir; me.lift = lerp(me.lift, 5, .3); me.p = LOW; me.p.phase = i * .9; ww = s.way; s.way = w; s.out(g); s.way = ww; s.cut()
+            if s.l == 3 and i % 2 == 0: Blaze(c, f.x + math.cos(g) * (r + 13), f.y + math.sin(g) * (r + 13) * fl, 6, 22, r=2)
+            elif i % 2 == 0: c.burst('turf', me.x, me.y, 0, 1, 1.3, U(0, 360), 90, lift=1.2, shape='leaf', rest=10, glow=False)
+            if i == n // 2: f.light(); splash(c, f.x, f.y + 1, f.high, 3, -90, .7)
+            if not f.big: f.x += (me.x - f.x) * .012; f.dir = 'right' if vx > 0 else 'left'
+            yield
+        me.solid = True; s.cool(); [R.free(j, rate=.25) for j in range(R.n) if j != s.j]; me.dir = 'left' if me.x > f.x else 'right'; yield from s.hang(hold)
+    def hang(s, n):                                   # held by the one arm, clear of the grass
+        me = s.me
+        for i in range(n): me.calm = False; me.lift = lerp(me.lift, 5, .3); me.p = LOW.mix(me.rest, .6); yield
+    def fling(s, f0, dist, key='heavy', pierce=None, size=1.0, v=6.2):     # heavy: lets go, he is what is thrown: a flat wheel of arms and coals
+        me, c, R = s.me, s.c, s.R; key and keys.tap(key); keys.stick(f0); me.dir = 'right' if f0 > 0 else 'left'; me.solid = False; p = s.post; s.drop(); s.seen = {id(p)} if p and p.big else set()
+        if p and not p.big: p.hit(-2.6 * f0, up=2.4, stun=30); p.doom = True
+        n = round(dist / v); pierce = s.l > 1 if pierce is None else pierce; phi = 0; m = 0
+        for i in range(n):
+            t = i / n; q = v * (1.12 - .5 * t * t); me.x += q * f0; phi += 38 * f0; me.lift = 6 * (1 - t ** 3); me.calm = False; me.p = LOW; R.whirl(phi, (24, 30, 35)[s.l - 1], 9 + me.lift * .4, .4); [setattr(a, 'hot', 2 if size > 1 else 1) for a in R.T]; k = len(s.seen); s.cut((25, 29, 34)[s.l - 1], True, 2.8)
+            if i % 2 == 0: Blaze(c, me.x - 8 * f0, me.y + 1, 4 + s.l + 2 * (size > 1), 12 + 5 * s.l, r=2)
+            if len(s.seen) > k:
+                c.stop = max(c.stop, 2 if m == 0 else 0); m += 1; [o.wreck(2.4, 16, .6 * f0) for o in c.foes if o.big and id(o) in s.seen and getattr(o, 'last', 0) and not o.hidden]
+                if not pierce: break
+            yield
+        s.cool(); R.free(rate=.2); me.solid = True; hit_ = m and not pierce; c.dust(me.x, me.y, 8, -f0); scar(c, me.x + 8 * f0, me.y + 2, s.l, 8, 40, 5); yield from me.play(Key(P(sink=4, lean=-.2, near=(6, -6), far=(10, -6), hang=dict(skirt=dict(drag=5, far=1.15))), 5, -8 if hit_ else 5, 'out', lift=0)); keys.stick(); yield from me.settle(6)
+    def ride(s, f, dx, st):                           # light held: up on it, on his arm ends he stalks along, it burns under him
+        me, c = s.me, s.c; keys.press('light'); s.post = f; f.carried = f.held_ = f.grip = True; x0 = me.x; y0 = me.y; st.arms(True); st.want = 'arch'; st.rate = .3; st.lit = True
+        for i in range(9): t = EASE['both']((i + 1) / 9); me.calm = False; me.x = lerp(x0, f.x, t); me.y = lerp(y0, f.y + 1, t); me.lift = lerp(me.lift, 17, .3); me.p = P(**HANG); yield
+        def each(i):
+            f.x = me.x; f.y = me.y - 1; f.dir = 'right' if me.f > 0 else 'left'; f.quake = 3 if i % 12 < 4 else 0; f.lift = 0
+            if i % 14 == 8: f.light(); splash(c, f.x + 6, f.y + 1, 6, 3, -90, .6)
+            if i % 5 == 2: Blaze(c, me.x - 6 * me.f, me.y + 1, 3 + s.l, 14, r=2)
+            s.cut(st.R + 2)
+        st.high = 17; s.seen = {id(f)}; yield from st.walk(dx, 1.4, each); keys.let('light'); s.post = None; f.grip = None; f.carried = f.held_ = False; f.hit(-3.2 * me.f, up=1.2); f.doom = True; yield from st.fall(7)
+    def sling(s, a, b, stages=None, dist=104):        # heavy held: hold of two at once, back between them, taut; let go: he is shot through
+        me, c, R = s.me, s.c, s.R; n = stages or s.l
+        for _ in range(24):
+            if all(o.way is None or math.dist((o.x, o.y), o.way) < 6 for o in (a, b)): break
+            yield
+        a.way = b.way = None; keys.press('heavy', n); f0 = me.f; js = [0, 1] if R.n < 4 else [0, 1, 2, 3]; P_ = [a, b]; [R.coil(j, h=150, bend=-60, curl=-150) for j in js]; yield from me.play(Key(COIL, 5, how='both'))
+        for i, j in enumerate(js): f = P_[i % 2]; R.aim(j, (lambda f=f, q=i // 2: (f.x, me.y - f.y + f.high * (.5 + .5 * q) + f.lift)), .05, .8); R.T[j].front = f.y > me.y
+        yield from me.play(Key(REACH, 2, 0, 'snap'))
+        for f in P_: f.way = None; f.carried = f.held_ = f.grip = True; f.dir = 'left' if f0 > 0 else 'right'; f.quake = 4; splash(c, f.x, f.y, f.high, 3, -90, .6)
+        x0 = me.x; far = 10 + 6 * s.l; xs = [f.x for f in P_]; keys.stick(-f0)
+        for q in range(n):
+            for i in range(8): t = (q + EASE['out']((i + 1) / 8)) / n; me.x = x0 - far * t * f0; me.p = P(sink=4 + t, lean=.1 + .3 * t, head=(1, 1), tilt=6, near=(-6, -8), far=(9, -11), hang=dict(skirt=dict(drag=4, wave=1, far=1.1), collar=dict(turn=12))); [setattr(f, 'x', x - (3 * t + (i % 2) * t) * f0) for f, x in zip(P_, xs)]; me.tremble = i % 2 * (t > .7); i % 3 == 0 and c.burst('turf', me.x + 8 * f0, me.y, 0, 2, 1.4, 0 if f0 > 0 else 180, 50, lift=1.2, shape='leaf', rest=10, glow=False); yield
+            keys.stage(q + 1); [f.light() for f in P_]; scar(c, me.x + 6 * f0, me.y + 2, s.l, 6, 40, 4)
+        for i in range(6): me.tremble = i % 2; yield
+        me.tremble = 0; keys.let('heavy'); R.free(rate=.6); c.go(s.clap(a, b)); s.post = None; yield from s.fling(f0, dist, None, True, 2, 8.2)
+    def clap(s, a, b):                                # the two are torn together behind him
+        mx, my = (a.x + b.x) / 2, (a.y + b.y) / 2; o = [(f.x, f.y) for f in (a, b)]
+        for i in range(6): t = EASE['into']((i + 1) / 6); [(setattr(f, 'x', lerp(x, mx, t)), setattr(f, 'y', lerp(y, my, t)), setattr(f, 'lift', 6 * math.sin(t * math.pi))) for f, (x, y) in zip((a, b), o)]; yield
+        for f in (a, b): f.lift = 0; f.burn = 0; f.wreck(1.8)
+        blast(s.c, mx, my, .75 + .1 * s.l)
+    def turn(s, dx=0, dy=0):                          # dodge of c: hooks the ground, or the nearest foe, swings half round it, comes out where the stick points
+        me, R, c = s.me, s.R, s.c; keys.stick((dx > 0) - (dx < 0), (dy > 0) - (dy < 0)); me.solid = False; me.calm = False; x0, y0 = me.x, me.y; ax, ay = x0 + dx / 2, y0 + dy / 2; s.j = (s.j + 1) % R.n; foe = next((f for f in near(c, ax, ay, 16, 12)), None)
+        if dx: me.dir = 'right' if dx > 0 else 'left'
+        R.aim(s.j, (lambda: (ax, me.y - ay + (foe.high if foe else 0))), .15, .85); R.T[s.j].front = True; yield from me.play(Key(COIL, 3, how='both')); foe or (scar(c, ax, ay + 1, s.l, 6, 40), c.burst('dirt', ax, ay, 1, 5, 1.4, lift=1.6, shape='chip', rest=20, glow=False)); foe and (foe.light(), setattr(foe, 'quake', 8))
+        g0 = math.atan2(-dy, -dx); rx, ry = (abs(dx) / 2, 15) if dx else (24, abs(dy) / 2); w = (-1 if dx > 0 else 1) if dx else (1 if dy > 0 else -1) * -1; n = 14; s.seen = {id(foe)}; s.post = foe
+        for i in range(n):
+            t = (i + 1) / n; e = lerp(t, 1 - (1 - t) ** 2, .6); g = g0 + math.pi * e * w; x = me.x; me.x, me.y = ax + math.cos(g) * rx, ay + math.sin(g) * ry; vx = me.x - x; me.lift = 5 * math.sin(math.pi * min(1, t * 1.1)) if t < .9 else 0; me.p = LOW; me.p.phase = i; ww, s.way = s.way, w; s.out(g); s.way = ww; s.cut(24); i % 3 == 0 and Blaze(c, ax + math.cos(g) * (rx + 10), ay + math.sin(g) * (ry + 6), 4 + s.l, 14, r=2); yield
+        s.post = None; me.x, me.y = x0 + dx, y0 + dy; me.lift = 0; me.solid = True; s.cool(); R.free(rate=.25); c.dust(me.x, me.y, 6, -1 if dx > 0 else 1); keys.stick(); yield from me.play(Key(P(sink=3, lean=-.06, hang=dict(skirt=dict(far=1.12))), 2), Key(me.rest, 5, how='both'))
+SETS = dict(a=Torch, b=Coal, c=Slings); DODGE = dict(a=cartwheel, b=lambda me, *d: me.set.vault(*d), c=lambda me, *d: me.set.turn(*d))
+SAYS = dict(a='he rolls on his own arms', b='over his own fire', c='swings round a hold in the turf')
+# the scenes
+def a_light(level):
+    c, me = stage_(level, 62, 68); r = Torch(me); st = Stalk(me); f1 = new(c, 176, 68, 'crab', (89, 68), 3.6)
+    def go():
+        yield from me.stand(18); keys.say('light: an arm takes a small one'); yield from r.grab(f1, 1); yield from wait(3); keys.say('each light: once round, one flame more')
+        for k in range((2, 3, 3)[level - 1]):
+            if k == 0: new(c, 182, 72, 'collie', (me.x + 40, 71), 2.6); level > 1 and new(c, -10, 72, 'grazer', (me.x - 38, 73), 1.5)
+            yield from r.hand(); yield from wait(4 if k == 0 else 2)
+        keys.say('held: it is his shield, he stalks on'); G = [new(c, 190, 70, 'kite', (me.x + 66, 70), 2.8), new(c, 206, 74, 'grazer', (me.x + 86, 73), 2.4)][:1 + (level > 1)]; yield from r.shield(30, st); yield from thrown(r, st); keys.say(); burn_out(c)
+        yield from back_to(me, 62); yield from me.stand(12)
+    return film(c, go())
+def a_heavy(level):
+    c, me = stage_(level, 58, 68); r = Torch(me); f1 = new(c, 150, 68, 'crab', (85, 68), 3.4)
+    def go():
+        yield from me.stand(10); keys.say('two lights: two flames on it'); yield from r.grab(f1, 1); F_ = [new(c, 190, 68, 'collie', (134, 68), 3)] + ([new(c, 206, 70, 'kite', (156, 70), 3)] if level > 1 else [new(c, 200, 74, 'grazer', (150, 74), 3)]); yield from r.hand(); yield from r.hand(); keys.say(('heavy: thrown, it bursts on the first', 'heavy: thrown through one, into the next', 'heavy: thrown through one, into the next')[level - 1]); yield from r.loose()
+        G = [new(c, 180, 66, 'crab', (88, 66), 4), new(c, -12, 74, 'grazer', (30, 72), 2.6), new(c, 200, 75, 'kite', (92, 77), 4)][:1 + min(2, level)]; keys.say('held: a wheel of fire. let go: all fly'); yield from me.stand(12); T = [new(c, 196, 70, 'collie', (142, 70), 1.4)]; yield from r.wheel(G, (1.8, 2, 2.2)[level - 1])
+        yield from back_to(me, 58); yield from me.stand(10)
+    return film(c, go())
+def a_big(level):
+    c, me = stage_(level, 56, 70); r = Torch(me); g = new(c, -12, 72, 'grazer', (28, 71), 2.2); B = new(c, 190, 68, 'ogre', (100, 69), 2)
+    def go():
+        yield from me.stand(8); keys.say('too big to take: he takes a small one'); me.dir = 'left'; yield from r.grab(g, 1); me.dir = 'right'; r.phi = 180; B.way = None; yield from wait(1); keys.say('each pass sets the big one alight too'); yield from walk(me, B.x - 40 - me.x); yield from r.hand(); yield from r.hand(); r.F[0].light()
+        keys.say('its blow: he rolls off under it'); h = r.F.pop(); h.grip = None; h.carried = h.held_ = False; h.hit(3.4, up=2, stun=30); h.doom = True; r.k = 0; me.rig.free(); c.go(strikes(B, me, 44, 9)); yield from wait(5); yield from cartwheel(me, 24 - me.x); me.dir = 'right'; B.to(88, 69, 1.1)
+        g2 = new(c, 40, 0, 'crab', (me.x + 27, 70), 5); yield from me.stand(2); keys.say('heavy: the torch into it'); B.last = 1; yield from r.grab(g2, 1); yield from r.press(); yield from r.loose(6); yield from back_to(me, 56, 5); yield from me.stand(8)
+    return film(c, go())
+def a_fight(level):
+    c, me = stage_(level, 74, 68); r = Torch(me); st = Stalk(me); f1 = new(c, 170, 68, 'crab', (103, 68), 3.2); new(c, -14, 74, 'collie', (30, 73), 1.4); B = new(c, 222, 66, 'cobra', (150, 67), 1.3)
+    def go():
+        yield from me.stand(8); keys.say('lights: round him, a flame each time'); yield from r.grab(f1, 1); yield from r.hand(); yield from r.hand(); keys.say('heavy: into the big one'); yield from r.loose(6.4)
+        keys.say('it bites: he rolls away under it'); yield from walk(me, B.x - 40 - me.x, run=True); c.go(strikes(B, me, 44, 9)); yield from me.stand(4); G = [new(c, 190, 76, 'crab', (100, 76), 3.6), new(c, -14, 73, 'grazer', (34, 73), 1.8), new(c, -34, 65, 'kite', (42, 64), 2.2)]; yield from cartwheel(me, 72 - me.x); me.dir = 'right'; B.last = 1; B.to(140, 68, .7); yield from me.stand(3)
+        keys.say('held heavy: all go round, all fly'); yield from r.wheel(G, 1.9); yield from back_to(me, 74); yield from me.stand(10)
+    return film(c, go())
+def a_combo(me, f):
+    c, r = me.c, me.set; keys.say('out of a combo, at any time'); yield from r.grab(f, 1); yield from r.press(); h = r.F.pop(); h.grip = None; h.carried = h.held_ = False; h.hit(3.2, up=2); h.doom = True; r.k = 0; me.rig.free()
+def b_light(level):
+    c, me = stage_(level, 66, 68); s = Coal(me); st = Stalk(me); f1 = new(c, 176, 68, 'crab', (98 + 4 * level, 68), 3)
+    def go():
+        yield from me.stand(18); keys.say('light: it lights the foe, comes back bigger'); yield from s.light(f1); yield from me.stand(3); yield from s.light(f1, 1); keys.say('coal, flame, blaze: arm to arm'); f2 = new(c, -14, 71, 'collie', (me.x - 36, 70), 2.4)
+        if level > 1: yield from s.light(f2, 1)
+        me.dir = 'right'
+        keys.say('held: high, the fire under him'); G = [new(c, 186, 70, 'grazer', (108, 69), 3.2), new(c, 206, 70, 'kite', (127, 70), 3.2)][:1 if level < 2 else 2]; f1.hidden or f1.wreck(1.6); yield from s.carry(128 - me.x, st); keys.say(); burn_out(c); yield from back_to(me, 66); yield from me.stand(12)
+    return film(c, go())
+def b_heavy(level):
+    c, me = stage_(level, 60, 68); s = Coal(me); f1 = new(c, 170, 68, 'crab', ((86, 98, 98)[level - 1], 68), 4); f2 = new(c, 220, 69, 'collie', (131, 69), 3) if level > 1 else None; f3 = new(c, 240, 67, 'kite', (161, 67), 3.2) if level > 2 else None
+    def go():
+        yield from me.stand(14); keys.say('two lights: the coal is a blaze'); yield from s.light(f1); yield from s.light(f1, 1); keys.say(('heavy: thrown, all its flames on one', 'heavy: it skips on to a second', 'heavy: it skips on, twice')[level - 1]); yield from me.stand(3); yield from s.throw(); g = new(c, -12, 72, 'grazer', ((36, 26, 20)[level - 1], 70), 4)
+        yield from me.stand(6); keys.say('now light one on the other side'); me.dir = 'left'; yield from s.light(g); me.dir = 'right'; [setattr(o, 'way', None) for o in c.foes]
+        keys.say('held: their fires run to him, one burst'); yield from s.feed([o for o in (g, f1, f2, f3) if o and o.burn and not o.hidden]); burn_out(c); yield from back_to(me, 60); yield from me.stand(12)
+    return film(c, go())
+def b_big(level):
+    c, me = stage_(level, 58, 70); s = Coal(me); B = new(c, 190, 68, 'cobra', (98, 69), 3.4)
+    def go():
+        yield from me.stand(10); keys.say('a big one burns like a small one'); yield from s.light(B); yield from s.light(B, 1); keys.say('its bite goes into his fire'); c.go(strikes(B, me, 40, 8)); yield from wait(4); yield from s.vault(-34); B.light(); B.to(me.x + 38, 69, 2.2); g = new(c, -12, 73, 'grazer', (me.x - 32, 72), 3); me.dir = 'left'; yield from s.light(g, 1); me.dir = 'right'; keys.say('held heavy: feeds on both, then the burst'); B.last = 1; B.way = None; B.held_ = True; yield from s.feed([g, B]); yield from back_to(me, 58, 5); yield from me.stand(9)
+    return film(c, go())
+def b_fight(level):
+    c, me = stage_(level, 70, 70); s = Coal(me); st = Stalk(me); f1 = new(c, 170, 70, 'crab', (108, 70), 3.4); B = new(c, 240, 68, 'ogre', (144, 69), 2)
+    def go():
+        yield from me.stand(8); keys.say('light: a flame on it, a bigger one back'); yield from s.light(f1); keys.say('heavy: it skips on into the big one'); yield from s.throw(); f2 = new(c, -14, 73, 'collie', (me.x - 34, 72), 2.4); f1.hit(1.2, up=1.6); f1.doom = True; me.dir = 'left'; keys.say('light on the hound'); B.to(me.x + 40, 69, 2.2); yield from s.light(f2, 1); me.dir = 'right'
+        keys.say('the club: over his own fire'); c.go(strikes(B, me, 46, 8)); yield from me.stand(2); f2.to(10, v=1.4); yield from s.vault(-30); B.light(); me.dir = 'right'; keys.say('held light: the fire low under him'); g = new(c, 190, 74, 'grazer', (B.x - 26, 75), 4); yield from s.carry(26, st)
+        B.last = 1; B.way = None; B.held_ = True; keys.say('held heavy: all fires come, one burst'); yield from s.feed([f for f in (f2, B) if f.burn and not f.hidden]); burn_out(c); yield from back_to(me, 70, 5); yield from me.stand(9)
+    return film(c, go())
+def b_combo(me, f): keys.say('out of a combo, the fire comes along'); yield from me.set.light(f, 0)
+def c_light(level):
+    c, me = stage_(level, 24, 66); s = Slings(me); st = Stalk(me); f1 = new(c, 150, 66, 'crab', (50, 66), 4.2)
+    def go():
+        yield from me.stand(14); f1.way = None; keys.say('light: takes hold, goes round, it burns'); yield from s.swing(f1); yield from s.hang(12); me.dir = 'right'
+        keys.say('light by light, from one to the next'); f2 = new(c, 190, 64, 'collie', (88, 66), 7); f3 = new(c, 210, 70, 'kite', (122, 67), 7) if level > 1 else None; yield from s.swing(f2); yield from s.hang(2)
+        if f3: yield from s.swing(f3, deg=180); yield from s.hang(2)
+        keys.say('held: up on it, he stalks along'); s.R.free(rate=.3); f = f3 or f2; g = new(c, -12, 70, 'grazer', (52, 69), 1.8); yield from s.ride(f, -42 if f3 else -34, st); keys.say(); burn_out(c); yield from back_to(me, 24, 5, 66); yield from me.stand(9)
     return film(c, go())
 def c_heavy(level):
-    c, me = stage_(level, 58, 68); b = Cage(me); F_ = [Mob(c, 172 + 18 * i, 68 + i % 2).to((92, 84, 76)[level - 1] + 18 * i, v=(2.75, 2.75, 3.6)[level - 1]) for i in range(level)]; T = Mob(c, 236, 68).to(146, 68, 1.7)
+    c, me = stage_(level, 28, 68); s = Slings(me); f1 = new(c, 150, 68, 'crab', (54, 68), 4.6)
     def go():
-        yield from me.stand((18, 17, 8)[level - 1]); keys.say(('light: into his arms', 'light: one grip shuts over two', 'light: one grip shuts over all three')[level - 1]); yield from b.over(*F_); yield from b.stand(3 if level < 3 else 0)
-        T.way = None; keys.say(('heavy: thrown out into the next', 'heavy: both, one after the other', 'heavy: two thrown, the third brought down')[level - 1]); g = Mob(c, -14, 69, dir='right').to(me.x - 38, 69, (1.7, 1.7, 1.3)[level - 1]); yield from b.out(rest=(9, 8, 5)[level - 1]); keys.say('light: the next one'); q = (43, 48, 50)[level - 1]; n = (36, 42, 46)[level - 1]; X = max(g.x, 34) + 15; L_, R_ = Mob(c, -14, 70, dir='right').to(X - q, 70, max(.6, (X - q + 14) / n)), Mob(c, 186, 69).to(X + q, 69, (186 - X - q) / n); yield from b.over(g); m = n - 26; L_.to(me.x - q, 70, max(.4, abs(me.x - q - L_.x) / m)); R_.to(me.x + q, 69, max(.4, abs(me.x + q - R_.x) / m)); yield from b.stand((5, 2, 0)[level - 1])
-        keys.say('held: wrung tighter. let go: flung flat out'); yield from b.wring(level); yield from b.fall(7); yield from back_to(me, 58); yield from me.stand(7)
+        yield from me.stand(12); f1.way = None; keys.say('light, then heavy: he lets go'); F_ = [new(c, 190, 69, 'collie', (112, 68), 3)] + ([new(c, 214, 70, 'kite', (134, 69), 3)] if level > 1 else []); yield from s.swing(f1); yield from s.hang(3); keys.say(('he is what is thrown, up to the first', 'he is what is thrown, through them all', 'he is what is thrown, through them all')[level - 1]); yield from s.fling(1, 60)
+        a = new(c, 70, -10, 'crab', (98, 51), 2.8); b = new(c, 70, 112, 'collie', (98, 85), 2.6); yield from back_to(me, 82, 2); keys.say('held: hold of two, he draws himself back'); T = [new(c, 190, 68, 'grazer', (120, 68), 2.8), new(c, 208, 70, 'crab', (146, 69), 2.6)][:1 + (level > 1)]; yield from s.sling(a, b, dist=72)
+        keys.say(); burn_out(c); yield from back_to(me, 28, 4); yield from me.stand(8 - 3 * (level > 2))
     return film(c, go())
 def c_big(level):
-    c, me = stage_(level, 52, 68); b = Cage(me); B = Mob(c, 164, 66, True).to(98, 67, 1.3); f = Mob(c, -40, 70, dir='right')
+    c, me = stage_(level, 40, 70); s = Slings(me); B = new(c, 170, 66, 'ogre', (82, 67), 5)
     def go():
-        yield from me.stand(18); keys.say('too big to keep. its blow goes past him'); yield from b.rise(6); yield from b.stand(5); c.go(hammer(B, me, 0)); yield from b.stand(12); me.solid = False; b.lean = -.12; yield from me.play(Key(P(**{**HANG, 'lean': -.22, 'sink': 3}), 6, -14, 'out')); b.lean = 0; yield from b.stand(6); B.way = None; me.solid = True
-        keys.say('light: the arms shut on its leg'); keys.tap('light'); b.want = 'open'; yield from me.play(Key(P(**{**HANG, 'sink': 4, 'lean': -.1}), 6, how='both')); b.lean = .3; yield from me.play(Key(P(**{**HANG, 'lean': .25}), 6, B.x - 31 - me.x, 'both', lift=8)); b.want = 'arch'; b.rate = .6; b.lean = 0; G = b.A[:3]
-        for i, a in enumerate(G): a.bow = (.35, .5, .2)[i]; a.at = lambda i=i: (B.x - 5 + 3 * math.sin(c.t * .5 + i), 4 + 5 * i)
-        yield from me.play(Key(P(**{**HANG, 'sink': 3, 'lean': .15}), 3, how='into', lift=2)); splash(c, B.x - 7, B.y, 9, 2, 0, 1); B.hit(1); B.held_ = True; B.stunned = 90; c.thud(me.x, me.y, .8); yield from me.play(Key(P(**{**HANG, 'sink': 3, 'lean': .15}), 8))
-        keys.say('held heavy: its leg is wrung, it goes down'); keys.press('heavy', 2); B.shake = True; f.to(30, 70, 1.5)
-        for q in range(2):
-            for i in range(13): k = (q * 13 + i) / 26; me.x -= .25; me.p = P(**{**HANG, 'lean': .15 - .4 * k, 'tilt': -10 * k, 'sink': 3 + 1.5 * math.sin(i * .9)}); B.lean = -.25 * k * (1 + .3 * math.sin(i * 1.3)); i % 6 == 3 and splash(c, B.x - 7, B.y, 7, 2, (-150, -30)[q], .55); yield
-            keys.stage(q + 1); c.thud(B.x, B.y, .6)
-        B.shake = False; [setattr(a, 'at', None) for a in G]; c.go(kneel(c, B, 2, -1, 10)); keys.let('heavy'); keys.say('let go: all arms come down on it'); b.want = 'open'; b.rate = .35; yield from me.play(Key(P(**{**HANG, 'sink': 0, 'lean': -.2, 'tilt': -8}), 11, -4, 'both', lift=8))
-        for i, a in enumerate(b.A): a.bow = .4 + .08 * i; a.at = lambda i=i: (B.x + (-9, 0, 8, -4, 5)[i], 12 + (3, 0, 4, 7, 6)[i])
-        b.rate = .6; yield from me.play(Key(P(**{**HANG, 'sink': 4, 'lean': .3, 'tilt': 8}), 3, 6, 'snap', lift=0)); c.stop = 3; c.jolt = 3; splash(c, B.x, B.y, 12, 2, 0, 1.6); c.thud(B.x, B.y, 1.5); scar(c, B.x, B.y + 1, 2, 13, 44); B.wreck(2.3, 16, .7); yield from me.play(Key(P(**{**HANG, 'sink': 4, 'lean': .28, 'tilt': 8}), 6)); [setattr(a, 'at', None) for a in b.A]
-        b.want = 'arch'; yield from b.over(f); keys.say('the small one he keeps, and breaks'); yield from b.stand(3); yield from b.crush(); yield from b.fall(); yield from back_to(me, 52); yield from me.stand(8)
+        yield from me.stand(15); keys.say('a big one is the best thing to go round'); c.go(strikes(B, me, 44, 12)); yield from wait(5); B.way = None; yield from s.swing(B, deg=180); keys.say('it strikes where he was'); yield from s.hang(4); yield from s.swing(B, deg=360); yield from s.hang(1)
+        g = new(c, -14, 68, 'grazer', (24, 68), 2.4); yield from s.swing(B, deg=180); yield from s.hang(1); keys.say('heavy: off it, into the small one'); yield from s.fling(-1, 36, pierce=False); me.dir = 'right'; B.dir = 'left'; B.last = 1; B.to(112, 68, .8)
+        a, b = [new(c, 40, y0, k, (me.x + 24, y1), 3) for y0, y1, k in ((6, 53, 'kite'), (106, 85, 'crab'))]; yield from me.stand(7); keys.say('held: shot from between two, into it'); B.way = None; yield from s.sling(a, b, 2, 76); yield from back_to(me, 40, 5); yield from me.stand(8)
     return film(c, go())
 def c_fight(level):
-    c, me = stage_(level, 82, 68); b = Cage(me); f1 = Mob(c, 172, 68).to(122, v=2); f2 = Mob(c, 200, 69).to(143, 69, 2); B = Mob(c, 236, 66, True).to(158, 66, 1.3)
+    c, me = stage_(level, 26, 68); s = Slings(me); st = Stalk(me); f1 = new(c, 150, 68, 'crab', (52, 68), 5); B = new(c, 176, 66, 'tripod', (102, 68), 5.6)
     def go():
-        yield from me.stand(6); keys.say('held light: he stalks, takes whom he steps on'); keys.press('light'); yield from b.rise(5); yield from b.walk(32, 1.5); keys.let('light'); yield from b.stand(2); keys.say('heavy: both thrown at the big one'); yield from b.out(rest=4); keys.say('its blow throws him back, he leaps clear'); B.to(me.x + 29, 67, 3); b.arms(False); b.want = 'low'
-        c.go(hammer(B, me, 48)); G = [Mob(c, -14, 69, dir='right').to(48, 69, 1.7), Mob(c, -32, 70, dir='right').to(31, 70, 1.7)]; yield from me.play(Key(me.rest, 4, how='both', lift=0)); yield from wait(23); yield from me.dash(-max(24, me.x - 86)); me.dir = 'left'
-        keys.say('light: one grip shuts over two'); [q.to(q.x + 40, q.y, 1) for q in G]; B.to(134, 67, .8); yield from b.over(*G); B.to(me.x + 57, 67, 1.9); 
-        keys.say('held heavy: three turns, then flung flat out'); yield from b.wring(3, .45); B.hidden or (splash(c, B.x, B.y, 12, 3, 0, 1.5), B.wreck(2.4, 16, .7)); yield from b.fall(7); yield from back_to(me, 82); yield from me.stand(6)
+        yield from me.stand(12); f1.way = None; keys.say('light: round the first, it burns'); yield from s.swing(f1); yield from s.hang(2); keys.say('and on, twice round the big one'); yield from s.swing(B, deg=180); yield from s.hang(2); yield from s.swing(B, deg=180); f2 = new(c, -30, 69, 'collie', (28, 68), 3); me.dir = 'left'
+        keys.say('heavy: thrown back into the rest'); yield from s.fling(-1, 46); a = new(c, 190, 50, 'kite', (94, 51), 4.6); b = new(c, 190, 88, 'crab', (94, 85), 4.6); B.to(134, 68, 1.4); me.dir = 'right'; keys.say('dodge: a swing, out ahead'); yield from me.stand(8); yield from s.turn(74 - me.x)
+        keys.say('held: back between two, shot through'); yield from me.stand(2); B.way = None; B.last = 1; yield from s.sling(a, b, 3, 84); burn_out(c); yield from back_to(me, 26, 5); yield from me.stand(9)
     return film(c, go())
-SCENES = dict(arms=arms, a_light=a_light, a_heavy=a_heavy, a_big=a_big, a_fight=a_fight, b_light=b_light, b_heavy=b_heavy, b_big=b_big, b_fight=b_fight, c_light=c_light, c_heavy=c_heavy, c_big=c_big, c_fight=c_fight)
+def c_combo(me, f): s = me.set; keys.say('out of a combo, round what is near'); yield from s.swing(f, deg=360, hold=1); s.drop(); f.hit(2.4, up=2); f.doom = True
+SCENES = dict(arms=arms, **{f'{q}_dodge': (lambda l, q=q, g=g: dodges(l, q, g)) for q, g in dict(a=a_combo, b=b_combo, c=c_combo).items()}, a_light=a_light, a_heavy=a_heavy, a_big=a_big, a_fight=a_fight, b_light=b_light, b_heavy=b_heavy, b_big=b_big, b_fight=b_fight, c_light=c_light, c_heavy=c_heavy, c_big=c_big, c_fight=c_fight)
 LEVELS = dict(a_big=(2,), b_big=(2,), c_big=(2,), a_fight=(3,), b_fight=(3,), c_fight=(3,))

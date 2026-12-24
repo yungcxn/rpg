@@ -21,3 +21,14 @@ restore
 expect tick=30 x=670 y=480
 step 1
 expect tick=31 x=670
+# a body of the store in its live spot, then another one shown by the new library's store
+form pirate
+weapon flag
+step 1
+probe
+expect palette=100.00
+reload
+weapon gun
+step 1
+probe
+expect palette=100.00

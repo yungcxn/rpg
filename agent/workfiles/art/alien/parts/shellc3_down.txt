@@ -1,0 +1,90 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+light 1 osssoooo
+part legs at 25 38 move still z 0
+......nn......
+....ppnnnn....
+...ppnkknnn...
+...pnk..knn...
+...pnn..nnn...
+...ooo..ooo...
+...pnn..nnn...
+...pnn..nnn...
+..ppnn..nnnn..
+part body at 24 30 move breath z 2
+......knnnnk....
+..ppnnknnnknnnn.
+.ppnnnkn1nknnnnn
+.pnnnnkn1nknnnnn
+.nnnnkpn1nnknnnn
+.kkkkkpnnnnkkkkk
+.pnnkkko1okk.nnn
+.pnnkkknnnkk.nnn
+ppnnkkkkkkkk.pnn
+ppnn.........pnn
+.pnn.........nn.
+.ss..........ss.
+part head at 25 17 on body move still z 5
+s............u
+ss..........su
+.ss........su.
+.sssypppnssuu.
+..sspppnnnsu..
+..ppppnnnnnn..
+..posppnnson..
+..pooknnkoon..
+...poonnoon...
+...sonnnnos...
+...ssnnnnss...
+...sskkkkss...
+....ss..ss....
+.....s..s.....
+part blades at 21 27 on body move still z 4
+......................
+.s..................s.
+ss..................su
+sss................ssu
+.ssu..............ssu.
+.ssu..............ssu.
+.ssk..............ksu.
+.ssk..............ksu.
+..ssu............ssu..
+..ssk............ksu..
+...sk............ks...
+...ss............su...
+part hips at 27 38 on body move still z 1
+.ppnnnnn..
+ppnnkknnnn
+pnn....nnn
+part shoulders at 24 27 on body move still z 3
+...pp......nn...
+..ppnn....nnnn..
+.pppnnk..knnnnn.
+pppnnnk..knnnnnn
+ppnnnnk..knnnnnn
+pnnnnnk..knnnnnn
+kookkk....kkkook
+part m-belly at 29 37 on body move still z 0
+pppnnn
+pppnnn
+sssuuu
+pppnnn
+.ppnn.
+.ssuu.
+.ppnn.
+..pn..
+part m-hind at 13 33 move still z -1
+.....s..........................s.....
+......sp......................ns......
+.....pnnp....................nnnn.....
+.....pnnnpp................nnnnnn.....
+....pnnnnnnpp............nnnnnnnnn....
+....pp...nnnnnppp....nnnnnnnn...nn....
+....pn.....nnnnnn....nnnnnn.....nn....
+...ppn........nnn....nnn........nnn...
+..ppn............................nnn..
+..pnn............................nnn..
+.ppp..............................nnn.
+nnp................................nnn
+ssn................................nss
+ss..................................ss

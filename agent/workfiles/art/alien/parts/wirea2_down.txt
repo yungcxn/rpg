@@ -1,0 +1,118 @@
+light 1 Wiiiiiii
+light A Wipkkkkk
+light 2 iWiiiiii
+light B kWipkkkk
+light 3 iiWiiiii
+light C kkWipkkk
+light 4 iiiWiiii
+light D kkkWipkk
+light 5 iiiiWiii
+light E kkkkWipk
+light 6 iiiiiWii
+light F kkkkkWip
+light 7 iiiiiiWi
+light G pkkkkkWi
+light 8 iiiiiiiW
+light H ipkkkkkW
+light ! ipWWWWWW
+light @ WipWWWWW
+light $ WWipWWWW
+light % WWWipWWW
+light & WWWWipWW
+light * WWWWWipW
+light + WWWWWWip
+light = pWWWWWWi
+beat breath 0,0 0,0 0,0 0,1 0,1 0,1 0,1 0,0
+beat nod 0,0 0,0 0,0 0,0 0,1 0,1 0,0 0,0
+part legnear at 27 36 z 0
+.nnnk.nnnk.
+.nkkk.nkkk.
+.nGkk.kkGk.
+.nGk...nGk.
+nnHk...nHkk
+nkHk...nHkk
+nkAk...nAkk
+kkAk...nAkk
+.nBk...nBk.
+.nkk...nkk.
+knkk...nkkk
+kkkk...kkkk
+part body at 27 26 move breath z 2
+...kkkkk...
+.kknn5nnkk.
+knnnn5nnnnk
+knnnn6kknwk
+knnkG6Gkkwk
+knHGk7kGHwk
+.knnk7kkwk.
+.knnk8kwwk.
+..knn8kwk..
+.knnn1kknk.
+.knnn1kkwk.
+.knwwwwwwk.
+..kkkkkkk..
+part armL at 24 28 on body z 1
+.nnnk
+.nEkk
+.nEkk
+nnFk.
+nFkk.
+nGk..
+nGk..
+nHk..
+nHk..
+nAk..
+nAk..
+kBk..
+.nkk.
+.nkk.
+.k.k.
+part armR at 36 28 on body z 1
+nnnk.
+nkEk.
+kkEk.
+.nFkk
+.kkFk
+..nGk
+..nGk
+..nHk
+..nHk
+..nAk
+..nAk
+..nBk
+.nnk.
+.nkk.
+.k.k.
+part head at 23 19 on body move nod z 5
+......kkkkkkk......
+...kkkbbbbbbbkkk...
+..kbbbbnnnnnnbbbk..
+.kbbnnnnkkkkknnnbk.
+kbWkkkkkkkkkkkkkWbk
+kbWWWW223k322WWWWwk
+.kbWWwkbn5kwkbWWwk.
+..kkkkkbw5wwkkkkk..
+.......kkkkk.......
+part lobe at 16 20 on head z -1
+....kkkkkkkk.........kkkkkkkk.....
+...knnnnnnnnk.......kbbbbbbbbk....
+..knnkkkkkkknk.....kbbkkkkkkkbk...
+.knnkkkkkkkkwk.....kbkkkkkkpkkbk..
+.knkkwwwkkkwwk.....kbkkkwwwwpkwk..
+knnpwwkknwwwk.......kbwwwkkkbikbk.
+knpwwk..kkkk.........kkkk..kbkiwk.
+kniwk.......................kbWwk.
+kniwk.......................kbWkbk
+knWwk.......................kbkkwk
+knWwk........................kbkwk
+knkwk........................kbkwk
+knkwk.........................kwk.
+knkwk........................kkwk.
+.knk........................kbkwk.
+.knkk.......................kbkwk.
+.knknk......................kbkk..
+..knkk......................kkwk..
+..knWnk....................kbkwk..
+...knWk....................kWwk...
+....kk.....................kWwk...
+............................kk....

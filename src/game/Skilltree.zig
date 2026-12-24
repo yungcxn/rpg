@@ -5,6 +5,7 @@ const node = @import("skilltree/node.zig");
 const fight_form = @import("fight/form.zig");
 const weapon_set = @import("fight/form/vampire/weapon_set.zig");
 const fight_form_cyborg = @import("fight/form/cyborg.zig");
+const fight_form_pirate = @import("fight/form/pirate.zig");
 const arm_band = @import("art/form/cyborg/arm_band.zig");
 const Spot = @import("skilltree/Spot.zig");
 
@@ -29,6 +30,8 @@ owned: Owned = .empty,
 // the cyborg's arms without a node (`arm_level`); arms_undrawn: a dev holds the unfinished too
 arms: fight_form_cyborg.Levels = fight_form_cyborg.base,
 arms_undrawn: bool = false,
+// the pirate's hats, no node of their own yet (pirate-morph)
+hats: fight_form_pirate.Levels = .initFill(1),
 tools: std.EnumSet(node.Tool) = .empty,
 // the forms whose ring is owned: their branches open, the rest stay blacked out
 owned_forms: std.EnumSet(fight_form.Id) = .empty,
@@ -172,6 +175,7 @@ fn blade_level(self: *const Skilltree, class: combat.Weapon) u2 {
     // a set's level is its track's (kb/design/forms.txt levels: a level opens the hold)
     if (weapon_set.id_of(class)) |set| return @max(1, self.set_level(set));
     if (fight_form_cyborg.arm_of(class)) |arm| return @max(1, self.arm_level(arm));
+    if (fight_form_pirate.hat_of(class)) |hat| return @max(1, self.hats.get(hat));
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));
 }
@@ -275,6 +279,7 @@ pub fn blade_gain(self: *const Skilltree, weapon: combat.Weapon) u2 {
 pub fn set_blade_level(self: *Skilltree, class: combat.Weapon, blade: u2) void {
     if (weapon_set.id_of(class)) |set| return self.put_set_level(set, blade);
     if (fight_form_cyborg.arm_of(class)) |arm| return self.put_arm_level(arm, blade);
+    if (fight_form_pirate.hat_of(class)) |hat| return self.hats.set(hat, blade);
     const twig = twigs.get(class) orelse return;
     self.owned.setPresent(twig[0], blade >= 2);
     self.owned.setPresent(twig[1], blade >= 3);

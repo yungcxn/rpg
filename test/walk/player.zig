@@ -20,7 +20,8 @@ comptime {
         "mode",         "mode_ticks", "move",       "buffered", "buffer_age",
         "buffer_waits", "hold",       "hold_heavy", "landed",   "charge_from",
         "since_roll",   "niche",      "form",       "morph_to", "weapon",
-        "arms",         "since_run",  "rolling",    "sets",
+        "arms",         "since_run",  "rolling",    "sets",     "hats",
+        "swap_again",
     }, .{
         .pos = "every step starts at walks.center (step_held): the logic is position free",
         .prev_pos = "every step starts at walks.center (step_held)",
@@ -35,6 +36,9 @@ comptime {
         .scariness = "the wolf's cells: drawing only",
         .coat = "the vampire's body level: drawing, and the blood fed by systems outside update",
         .gain = "the held weapon's body row (drawing) and the rush's length (position only)",
+        .pool = "the water his hat went through: drawing only",
+        .reeled = "the walk hurts nothing: no knock ever starts",
+        .tired = "the last input's bar, kept for drawing only",
         .trail = "the dash trail: drawing only (check_forms bounds its length)",
         .trail_len = "the dash trail: drawing only (check_forms bounds it)",
         .events = "this tick's outputs, cleared by every update",
@@ -63,6 +67,8 @@ const Key = struct {
     weapon: sim.combat.Weapon,
     arm: sim.arm_band.Arm,
     set: sim.weapon_set.Id,
+    hat: sim.fight_form_pirate.Hat,
+    swap_again: bool,
     released: u3,
     momentum: u2,
     stuck: u16,
@@ -107,6 +113,9 @@ fn key(player: *const sim.Player) Key {
         .arm = if (player.form == .cyborg) player.arms.held else .saber,
         // read only in the vampire form (fighter, the swap)
         .set = if (player.form == .vampire) player.sets.set else .slash_drink,
+        // read only in the pirate form (fighter, the bow)
+        .hat = if (player.form == .pirate) player.hats.set else .tricorn,
+        .swap_again = player.swap_again,
         // read only by the pick of a waiting light press of a class that releases
         .released = if (player.buffered == .light and player.releases())
             player.arms.release_stage orelse 0
@@ -253,6 +262,9 @@ fn releases_at(
 fn relevant(player: sim.Player, input: sim.Player.Input) bool {
     const attack = player.mode == .attack;
     const unfinished = holding(player.move) or player.mode_ticks + 1 < player.spec().total();
+    const bows = player.mode == .swap and
+        player.mode_ticks + 1 < sim.fight_form_pirate.swap_ticks;
+    if (bows and (input.run or input.morph)) return false;
     const midway = (attack and unfinished) or player.mode == .morph;
     if (midway and (input.run or input.cycle_right or input.morph)) return false;
     return attack or !input.landed;
@@ -287,6 +299,10 @@ fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
         if (now.move == .parry and !now.shape().can_parry)
             return fail("a form parries that cannot", was, input, now);
     }
+    if (now.mode == .swap and now.mode_ticks >= sim.fight_form_pirate.swap_ticks)
+        return fail("a bow past its end", was, input, now);
+    if (now.mode == .swap and now.form != .pirate)
+        return fail("a bow with no hat", was, input, now);
     if (now.mode == .roll and now.mode_ticks >= now.rolling.ticks)
         return fail("a roll past its end", was, input, now);
     try check_forms(was, input, now);
@@ -299,8 +315,9 @@ fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
         if (!upgrade and input.tired and spec.stamina > 0 and move != .riposte)
             return fail("a paid move on an empty bar", was, input, now);
     }
-    const freed = free(now.mode) or now.events.started != null or now.mode == .roll;
-    const swaps_none = was.shape().weapon != null and !was.shape().sets;
+    const freed = free(now.mode) or now.events.started != null or now.mode == .roll or
+        now.mode == .swap;
+    const swaps_none = was.shape().weapon != null and was.shape().sets == .none;
     if (now.events.swapped and (swaps_none or !freed))
         return fail("a swap outside a free stance", was, input, now);
 }
@@ -622,6 +639,12 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
             p.fighter(), own.states, own.steps,
         });
     }
+    // the pirate, every hat reached by the bow
+    var hatted = start;
+    hatted.form = .pirate;
+    hatted.hats.levels = .initFill(3);
+    const own = try walk_from(hatted, .{}, &cover);
+    std.debug.print("pirate walk: {d} states, {d} transitions\n", .{ own.states, own.steps });
     try std.testing.expectEqual(rows_total(), cover.count());
 }
 

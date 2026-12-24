@@ -106,7 +106,7 @@ class Alien(Act):
     def go_done(s):
         if s.hover: s.c.go(_sink(s))
     def dash(s, dx=64):                             # the tentacle leap, his roll (the user 2026-12-19): thrown by his limbs, low and long, untouched
-        s.solid = False; s.dir = 'right' if dx > 0 else 'left'; yield from LEAP[s.kind](s, abs(dx)); s.solid = True
+        keys.tap('dodge'); s.solid = False; s.dir = 'right' if dx > 0 else 'left'; yield from LEAP[s.kind](s, abs(dx)); s.solid = True
     def struck(s, way=-1, n=10):                    # takes a blow
         s.flash = 2; H = P(lean=-.3, head=(-2, 1), tilt=-14, near=(5, -15), far=(8, -12), hang=dict(all=dict(drag=6)))
         yield from s.play(Key(H, 2, way * 5, 'snap'), Key(H, n - 6, way * 2), Key(s.rest, 4, how='both'))

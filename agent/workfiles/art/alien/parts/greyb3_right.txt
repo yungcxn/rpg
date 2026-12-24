@@ -1,0 +1,76 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+light 1 iieeeeii
+light 2 iieeWeei
+part feelers at 13 23 on head move lag z 0
+.............ppp..
+..........ppppppp.
+........pppppppppp
+......pppppppppppp
+....pppppwwppppppp
+...pppwwwppppwwww.
+..pppwwppppwwk....
+..ppwk.pppwk......
+.pppwk.ppwk.......
+.pppw.pppw........
+.ppw..ppw.........
+.ppw..ii..........
+.ppw...i..........
+.ii...............
+.ii...............
+..i...............
+part legs at 26 38 move still z 1
+.yynnnnnn..
+.yynnknnn..
+.yynnknnnn.
+.ynnk.knnn.
+.ynn...nnn.
+.ynn...nnn.
+.ynn...nn..
+.ynn...nn..
+.yynnn.nnnn
+part body at 27 30 move breath z 2 cover 1
+...ynnn..
+.yynnnnn.
+yynnnnn11
+ynnnnn111
+ynnnnn11n
+ynnnnnnnn
+.ynnnnnn.
+.ynnnnnn.
+.ynnnnnn.
+part arm at 28 31 on body move still z 4
+.yynn......
+yynnnk.....
+ynnnnk..y.y
+ynnnkkkynyy
+yynnnkynny.
+.yynnnnnnk.
+.knnnnnnk..
+..kkkkkk...
+part head at 17 21 on body move still z 3
+.......pyyyyyynnn...
+........pyyyyyynnnn.
+.......i2pyyyyynnnnn
+yy....i22pyyyyyynnnn
+.Wyyypp2nyyyykkkyynn
+..Wyyyyynnyyykkkkkyn
+....nyyynnnnyyykkkkn
+..........nnnnnyyyn.
+..............nnynn.
+...............nnn..
+part spur at 21 25 on feelers move still z 6
+s..........
+ss.........
+sss........
+.sss.......
+.ssssss....
+..sssssssu.
+...ssssssuu
+.....uuuuu.
+part g-skull at 18 17 on head move still z 4
+yy...............
+.Wyyy............
+..WWWyyyyyynnn...
+....WWWWyyyyynnn.
+......pWWyyyyynnn

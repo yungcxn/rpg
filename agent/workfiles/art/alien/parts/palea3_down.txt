@@ -1,0 +1,59 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+part legs at 28 37 move still z 1
+.WWyybb.
+WWyyybbn
+WWykkybn
+WWykkybn
+WWy..ybn
+.WWkkyb.
+.WWkkyb.
+.WWkkyb.
+.WWkkybn
+WWy..ybn
+part body at 23 31 move breath z 2
+....WWWWyybbbb....
+..WWWWWWyybbbbbn..
+.WWWWkWWyybbkbbbn.
+.WWWk.WWyybb.kybn.
+.WWy..WWyybb..ybn.
+.WWy...Wyyb...ybn.
+WWy....Wyyb....ybn
+WWy...WWyybb...ybn
+WWy............ybn
+.WWy..........ybn.
+.WWy..........ybn.
+.W.W..........y.b.
+part hold at 19 20 on body move still z 5
+.......W.y......b.y.......
+......WWkWk....kykyy......
+.....WWWWk......kyyyy.....
+....WWWy..........byyy....
+...WWWy............byyy...
+..WWWy..............byyy..
+.WWWy................byyy.
+.WWy..................byy.
+.WWy..................byy.
+.WWWy................byyy.
+.WWWy................byyy.
+..WWWyyy..........bbbyyy..
+...WWWyyy........bbbyyy...
+.....bbyy........bbnn.....
+part lid at 25 16 on head move still z 4
+....WWWyyy....
+..WWWWWyyyyb..
+.WWWWWyyyyybb.
+WWWWyyyyyybbbn
+WWyyyyyyybbbnn
+part head at 26 20 on body move still z 3
+.kkkwwwwkkk.
+.kwwwppwwwk.
+.kwwpiipwwk.
+..kwwppwwk..
+.WWWyyyyybb.
+.WWWyyyyybb.
+.Wkkyyyykkb.
+.WWnkyyknbb.
+..WWyyyybb..
+...Wyyybb...
+....yybb....

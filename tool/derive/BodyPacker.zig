@@ -80,7 +80,7 @@ fn inked(img: png.Rgba, cell: art.Rect) ?[4]i32 {
 }
 
 // whole tiles from the ink's lower left corner, grown toward the feet until the sprite's fields
-// hold how they stand
+// hold how they stand, mirrored too
 const Box = struct {
     x: i32,
     y: i32,
@@ -94,7 +94,7 @@ const Box = struct {
         var x = ink[0];
         var w = std.math.divCeil(i32, ink[2] - ink[0], tile) catch unreachable;
         while (feet[0] - (x + @divExact(w * tile, 2)) > std.math.maxInt(Across)) w += 1;
-        while (feet[0] - (x + @divExact(w * tile, 2)) < std.math.minInt(Across)) {
+        while (feet[0] - (x + @divExact(w * tile, 2)) < -std.math.maxInt(Across)) {
             x -= tile;
             w += 1;
         }

@@ -1,0 +1,70 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+beat flick 0,0 0,-1 0,0 0,1 0,0 0,-1 0,1 0,0
+light 1 ossssooo
+light 2 oosWsooo
+part skirt at 20 35 move still z 1
+........rrwwwww......
+.......krrwkrwwk.....
+......krrwkkrwwkw....
+.....krrwkkrrwwkkw...
+....krrwkkkrwwwkrww..
+...krrwwkkrrwwwkkrww.
+..krrwwkkkrwwwwkkrwwk
+..rrwwkk.krrwwk.kkrww
+.krrwk...krrwwk..krww
+.rrwwk...krrww...krrw
+rrrwk....krrww....krr
+rrww.....krrww.....rr
+part body at 28 29 move breath z 2 cover 2
+..pppw..
+.pppwww.
+ppppwwww
+ppppwwww
+.pppwww.
+.pppwww.
+..ppww..
+part arm at 28 30 on body move still z 4
+.iipk.
+iippk.
+ippk..
+ippk..
+ippk..
+ippk..
+ippk..
+kippk.
+kipppk
+kpkppk
+.kkkk.
+part head at 26 18 on body move still z 3
+.i.....p...
+.ii.1..pp..
+.iii221pppp
+iiiip11pppp
+iiiippp1ppw
+iiiippppkkw
+iiippppkksw
+.ipppppkkkw
+..ppppppppw
+...wwpppww.
+.....wpppw.
+part collar at 20 24 on body move lag z 1
+....r.....
+....rr....
+....rrw...
+....rrrw..
+.r.kkrrrww
+.rrkkrrrww
+.rrwkkrrww
+..rrwkkrww
+..krrrwwww
+....rrrw..
+part lapel at 26 29 on body move still z 5
+rrrwww..
+.rrrwww.
+..kkkk..
+part s-fire at 29 17 on head move flick z 2
+.o..
+oso.
+.sso
+osso

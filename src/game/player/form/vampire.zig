@@ -12,7 +12,7 @@ const art_form_vampire = @import("../../art/form/vampire.zig");
 
 pub const row: Form = .{
     .weapon = .talons,
-    .sets = true,
+    .sets = .vampire,
     .look = art_form_vampire.look,
     .levels = &levels,
     .tiles_wide = 1,

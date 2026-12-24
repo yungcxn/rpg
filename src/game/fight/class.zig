@@ -7,6 +7,7 @@ const fight_form_wolf = @import("form/wolf.zig");
 const fight_form_leopard = @import("form/leopard.zig");
 const fight_form_cyborg = @import("form/cyborg.zig");
 const fight_form_vampire = @import("form/vampire.zig");
+const fight_form_pirate = @import("form/pirate.zig");
 
 // null: any, in enum order
 fn listed(comptime kind: ?combat.Kind, comptime in_bag: ?bool) []const combat.Weapon {
@@ -87,6 +88,11 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .pipe = fight_form_cyborg.files.get(.pipe),
     .drill = fight_form_cyborg.files.get(.drill),
     .fork = fight_form_cyborg.files.get(.fork),
+    .flag = fight_form_pirate.files.get(.tricorn),
+    .gun = fight_form_pirate.files.get(.bicorn),
+    .anchor = fight_form_pirate.files.get(.navy),
+    .cutlass = fight_form_pirate.files.get(.feather),
+    .captain = fight_form_pirate.files.get(.scarf),
 });
 
 pub const by_weapon = by_weapon: {
@@ -253,7 +259,8 @@ test "a riposte never needs a cancel, a whiffed parry is punished in full" {
     for (std.enums.values(combat.Weapon)) |w| {
         const charge = by_weapon.getPtrConst(w).charge;
         try std.testing.expect(charge.min < charge.full and charge.full < charge.max);
-        if (!is_scroll(w)) try std.testing.expect(spec(w, .light1).windup < combat.charge_min);
+        const held = light_charges(w) and !is_scroll(w);
+        if (held) try std.testing.expect(spec(w, .light1).windup < combat.charge_min);
     }
 }
 
@@ -296,6 +303,11 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         .vein = 2,
         .shadow = 2,
         .bloodslash = 3,
+        .flag = 2,
+        .gun = 2,
+        .anchor = 2,
+        .cutlass = 2,
+        .captain = 2,
         .reach = 3,
         .shears = 4,
         .boulderhead = 2,

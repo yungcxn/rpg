@@ -1,0 +1,159 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+light G yWybbbbb
+light H bbyWybbb
+light I bbbbyWyb
+light J bbbbbbyW
+light A kkkkWWWk
+light B WWWWkkkW
+light C WWkkkkkW
+light D kkWWWWWk
+light E kkkWWkkk
+light F WWWkkWWW
+light 7 bnnnnnnn
+light 8 nbbnnnnn
+light 9 bbbnbbbb
+light 0 bbbbyybb
+light K yyyWWyyy
+part legs at 27 39 z 1
+.sbbnnnnn.
+.sbbkknnn.
+.sbn..nnn.
+.sbn..nnn.
+.sbn..nnn.
+.sbn..nnn.
+.sbn..nnn.
+sbbn..nnnn
+part body at 26 30 move breath z 2 cover 1
+ssbbbbnnnnoo
+.sbbbbnnnno.
+..bbbbnnnn..
+..bbbbnnnn..
+..bbbbnnnn..
+...bbbnnn...
+...bbbnnn...
+...bbbnnn...
+...bbbnnn...
+part head at 26 21 on body z 5
+....ssoo....
+..ssssssoo..
+.sssssssooo.
+ssssssssoooo
+ssssssssoouu
+.sssssssooo.
+.nsssssoonn.
+..nsssoonn..
+...nssonn...
+part armR at 22 30 on body z 3
+...sss
+..ssss
+..sssb
+..ssbn
+.sssn.
+.ssbn.
+.sbn..
+.sbn..
+.sbn..
+.sbn..
+.sbb..
+.sbbn.
+.bbbn.
+.y.yn.
+part armL at 36 30 on body z 3
+soo...
+nooo..
+kboo..
+knoo..
+.knoo.
+.knoo.
+..bno.
+..nno.
+..nnn.
+..nnn.
+..nnn.
+.bnnn.
+.bnnn.
+.yn.y.
+part stripe at 29 29 on body z 3
+..so..
+.ssoo.
+s.so.o
+..so..
+.ssoo.
+s.so.o
+..so..
+.ssoo.
+..so..
+..so..
+..s...
+part sail at 16 15 on head move lag z 6
+..........s.....s....o..........
+...ss......s...0s...o......oo...
+....ss0..00s0000s000o00..0oo....
+.....ss0000ss009s00oo0000oo.....
+....00ss9999s998s99o9999oo00....
+....099su888s888s88o888uo990....
+ss000998uu888u88u8u888uu899000oo
+.sss99888uu87u77u7u78uu88899ooo.
+..0ssu8888uu7uu7uuu7uu8888uoo0..
+...09uuuu77uu7u7nu7uu77uuuu90...
+...09988uuu7un7777nu7uuu88990...
+.sss998887uun777777nuu788899ooo.
+....sssuuuuu77777777uuuuuooo....
+............n......n............
+part lamp1 at 29 16 on head move lag z 9
+..nn..
+.nyyn.
+nyKKyn
+nyKKyn
+nyKKbn
+.nybn.
+..nn..
+part lamp2 at 37 19 on head move lag z 9
+..nn..
+.nyyn.
+nyKKbn
+nyKKbn
+.nbbn.
+..nn..
+part lamp3 at 21 19 on head move lag z 9
+..nn..
+.nyyn.
+nyKKbn
+nyKKbn
+.nbbn.
+..nn..
+part fin at 11 22 on armL z 2
+..........................................
+..........................................
+..........................................
+..........................................
+..........................................
+..........................................
+..........................................
+..........................................
+............s................s............
+.......sbbbbn................nbbbbs.......
+.......bnnbbbn..............nbbbnnb.......
+.......bbnnbbn..............nbbnnbb.......
+......bbbbnnbn..............nbnnbbbb......
+.....sbbbbbnnnn............nnnnbbbbbs.....
+......nnnnbbnnn............nnnbbnnnn......
+.......bbnnnnnn............nnnnnnbb.......
+........bbbbnnn............nnnbbbb........
+........bnnnnn..............nnnnnb........
+........s........................s........
+..........................................
+..........................................
+..........................................
+..........................................
+..........................................
+..........................................
+part glow at 23 33 on body z 5
+G................G
+..................
+..................
+H................H
+..................
+..................
+I................I

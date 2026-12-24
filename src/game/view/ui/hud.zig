@@ -30,6 +30,7 @@ const Run = @import("engine:sheet/Run.zig");
 const game_item = @import("../../item.zig");
 const fight_form = @import("../../fight/form.zig");
 const weapon_set = @import("../../fight/form/vampire/weapon_set.zig");
+const fight_form_pirate = @import("../../fight/form/pirate.zig");
 const arm_band = @import("../../art/form/cyborg/arm_band.zig");
 const Player = @import("../../Player.zig");
 const fight_form_cyborg = @import("../../fight/form/cyborg.zig");
@@ -225,11 +226,12 @@ pub fn sprites(
     return n;
 }
 
-// a vampire set or an arm just swapped to by its name under its sign, for a while
+// a vampire's set, a pirate's hat or an arm just swapped to by its name under its sign, for a while
 fn set_name(out: []layout.Sprite, game: *const Game, x: f32) usize {
     const held = game.player.wielded();
     const name = name: {
         if (weapon_set.id_of(held)) |set| break :name ui_text.lang.sets.get(set);
+        if (fight_form_pirate.hat_of(held)) |hat| break :name ui_text.lang.hats.get(hat);
         if (fight_form_cyborg.arm_of(held)) |arm| break :name ui_text.lang.arms.get(arm);
         return 0;
     };
@@ -237,11 +239,11 @@ fn set_name(out: []layout.Sprite, game: *const Game, x: f32) usize {
     return lettering.text_at(out, name, x, row_y + set_name_dy, .{ .plain = .gild });
 }
 
-// a form that holds the right hand's classes shows their sign, the vampire his set's, the cyborg
-// his arm's: the wolf's claws are none and the sword there would mislead
+// a form that holds the right hand's classes shows their sign, the vampire and the pirate their
+// set's, the cyborg his arm's: the wolf's claws are none and the sword there would mislead
 fn shows_sign(player: *const Player) bool {
     const shape = player.shape();
-    if (shape.sets or player.in_hand() != null) return true;
+    if (shape.sets != .none or player.in_hand() != null) return true;
     return shape.armed and shape.weapon == null and !shape.arms;
 }
 
@@ -695,12 +697,12 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
     }
 }
 
-test "the weapon sign: the human's right hand, the vampire's set, the cyborg's arm, else none" {
+test "the weapon sign: the human's right hand, a set's, the cyborg's arm, else none" {
     for (std.enums.values(fight_form.Id)) |id| {
         var game = Game.init_plain();
         game.player.form = id;
         game.player.arms.levels = .initFill(0);
-        const always = id == .human or id == .vampire;
+        const always = id == .human or id == .vampire or id == .pirate;
         try std.testing.expectEqual(always, shows_sign(&game.player));
         game.player.arms.levels = .initFill(1);
         try std.testing.expectEqual(always or id == .cyborg, shows_sign(&game.player));

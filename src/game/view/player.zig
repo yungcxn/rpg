@@ -52,8 +52,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
         const body: layout.Size = @bitCast(figure.size);
         const player = &game.player;
         const stepping = player.mode == .walk or player.mode == .run;
-        const half_steps = player_look.frame(player) * 2 / player_look.strip(player).frames % 2;
-        const rustle: u1 = if (stepping) @intCast(half_steps) else 0;
+        const rustle: u1 = if (stepping) player_look.stride_half(player) else 0;
         if (shown) for (0..body.w) |object| {
             const x = figure.x + @as(f32, @floatFromInt(object * layout.tile_px));
             const front = world_flora.front(wade, x, feet_key, rustle);

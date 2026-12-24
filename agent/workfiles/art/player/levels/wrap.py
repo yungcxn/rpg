@@ -80,8 +80,8 @@ grid('4right', -22, '''
 ....kuwwwuwwwuwwk...
 ....kwuwwuwwkwkkk...
 ...kwuwwwkwkrrkrk...
-...kwwkwkurrrrwwk...
-...kkwkurrrkwwok....''')
+...kurkwkrrrrrwwk...
+...kwwwwwwwkwwok....''')
 grid('4up', -22, '''
 .........kkk........
 .....k.kkuuuk.k.....
@@ -205,36 +205,38 @@ def seat(act, dir, i):                               # which way his drawn head 
 # a free end: where it hangs from, its angle at rest from joint to joint (0 to his right hand's side of the picture, 90 down), drawn over him or under him, its length
 SEG = 1.7
 END = {('3', 'down'): [((5, -7), (70, 66, 66, 60, 38, 12), 1, .9)], ('3', 'right'): [((-5, -10), (150, 124, 108, 100, 108, 124), 0)], ('3', 'up'): [((-3, -10), (150, 122, 108, 100, 112, 126), 1)],
-       ('4', 'down'): [((5, -7), (70, 66, 66, 60, 38, 12), 1, .9)], ('4', 'right'): [((-5, -10), (150, 124, 108, 100, 108, 124), 0)], ('4', 'up'): [((-3, -10), (150, 122, 108, 100, 112, 126), 1)],
-       ('5', 'down'): [((4, -7), (74, 68, 64, 58, 40, 12, -8), 0, .92), ((-2, -8), (118, 104, 92, 84, 80), 1, .85)], ('5', 'right'): [((-6, -10), (152, 132, 112, 100, 104, 122, 146), 0, 1.02), ((-5, -8), (104, 92, 84, 80, 84), 0, .85)], ('5', 'up'): [((2, -9), (48, 74, 88, 96, 84, 66), 1, .85), ((-2, -9), (142, 118, 100, 92, 104, 122), 1, 1.02)]}
-def ribbon(P, w0=2.6, w1=1.2, near=None, dark=0, fold=0):    # a flat band along the points, 2 px and a little more at its root, 1 at its tip, wine on the shaded edge; in motion it twists once (fold: its shaded side out); dark: the second end shows its wine side; near(i): is this joint before him -> (behind, front)
+       ('4', 'down'): [((5, -7), (72, 70, 70, 68, 56, 40, 24), 1, .8)], ('4', 'right'): [((-5, -10), (150, 124, 108, 100, 108, 124), 0)], ('4', 'up'): [((-3, -10), (150, 122, 108, 100, 112, 126), 1)],
+       ('5', 'down'): [((5, -8), (62, 74, 84, 88, 80, 66, 50), 0, .72), ((-2, -8), (118, 104, 92, 84, 80), 1, .85)], ('5', 'right'): [((-6, -10), (148, 116, 98, 94, 100, 112, 128), 0, .8), ((-5, -8), (100, 90, 84, 82, 84), 0, .72)], ('5', 'up'): [((2, -9), (48, 74, 88, 96, 84, 66), 1, .85), ((-2, -9), (138, 112, 96, 90, 98, 112), 1, .9)]}
+def ribbon(P, w0=2.8, w1=1.6, near=None, dark=0, fold=0, ph=0.0, far=2):    # a flat band along the points, wine on the shaded edge; in motion it turns over as it runs (fold: how much, ph: where): lit side, a pinch, its wine side; its tip is cut slantwise and frayed; dark: the second end shows its wine side first; near(i): is this joint before him -> (behind, front)
     out = ({}, {}); n = len(P) - 1; L = n * 10
     for j in range(L + 1):
         i = min(n - 1, j // 10); u = j / 10 - i; a, b = P[i], P[i + 1]; x, y = lerp(a[0], b[0], u), lerp(a[1], b[1], u); d = math.hypot(b[0] - a[0], b[1] - a[1]) or 1; nx, ny = -(b[1] - a[1]) / d, (b[0] - a[0]) / d; k = j / L
         if nx + ny * .6 > 0: nx, ny = -nx, -ny           # +v is the lit edge
-        twist = max(0, 1 - abs(k - .5) / .1) * fold; w = lerp(w0, w1, k) - twist * .6
+        face = math.cos(k * 8.4 + ph); w = lerp(w0, w1, k) * (1 - fold * .6 * max(0, 1 - abs(face) / .5)) * (1 - fold * .55 * max(0, k - .66) / .34); back = face < -.12 and fold > .3 and k > .12
         for q in range(-round(w * 2), round(w * 2) + 1):
             v = q / 4
-            if abs(v) > w / 2: continue
-            shade = twist > .3 or v < -w * .1; out[1 if near and near(i) else 0][round(x + nx * v), round(y + ny * v)] = ('r' if v > w * .22 and not twist else 'w') if dark else 'w' if shade else 'r'
+            if abs(v) > w / 2 or k > .86 and v / w > (1 - k) / .14 - .5: continue
+            out[1 if near and near(i) else 0][round(x + nx * v), round(y + ny * v)] = 'w' if k > far else ('r' if v > w * .22 else 'w') if back != bool(dark) else 'w' if v < -w * .1 else 'r'
     return out
 # how the ends fly in a blow, he faces right: (frame, angle from 180 behind him over 270 above to 360 ahead, how far drawn out, 1: round him flat over the ground)
-FLY = dict(l1=(((3, 156, 1.0, 0), (6, 244, 1.4, 0), (9, 236, 1.3, 0), (15, 150, 1, 0)), ((3, 120, 1, 0), (6, 176, 1.2, 0), (9, 170, 1.15, 0), (15, 118, 1, 0))),
-    l2=(((2, 128, 1, 0), (5, 184, 1.3, 0), (8, 178, 1.2, 0), (15, 124, 1, 0)), ((2, 150, 1.05, 0), (5, 244, 1.5, 0), (8, 236, 1.4, 0), (15, 130, 1, 0))),
-    l3=(((3, 190, 1.2, 0), (5, 258, 1.6, 0), (8, 268, 1.7, 0), (11, 226, 1.4, 0), (16, 150, 1.1, 0), (20, 128, 1, 0)), ((3, 150, 1.1, 0), (6, 186, 1.35, 0), (9, 178, 1.3, 0), (13, 150, 1.1, 0), (19, 122, 1, 0))),
-    heavy=(((4, 150, 1.0, 0), (6, 200, 1.3, 0), (8, 264, 1.75, 0), (11, 272, 1.75, 0), (14, 228, 1.5, 0), (18, 160, 1.15, 0), (24, 128, 1, 0)), ((5, 130, 1, 0), (8, 176, 1.35, 0), (11, 190, 1.35, 0), (15, 168, 1.2, 0), (20, 134, 1.05, 0), (25, 122, 1, 0))),
-    heavy2=(((4, 170, 1.1, .4), (7, 250, 1.2, 1), (10, 370, 1.4, 1), (13, 470, 1.4, 1), (17, 545, 1.2, .7), (23, 488, 1, 0)), ((5, 130, 1.1, .4), (9, 180, 1.2, 1), (12, 290, 1.4, 1), (15, 400, 1.4, 1), (19, 500, 1.1, .6), (24, 488, 1, 0))))
-FLY['open'] = (((3, 20, 1.2, 1), (7, 150, 1.3, 1), (12, 262, 1.2, .5), (18, 128, 1, 0)), ((3, 200, 1.2, 1), (7, 330, 1.3, 1), (12, 452, 1.2, .5), (18, 480, 1, 0))); FLY['rise'] = FLY['l1']; FLY['run'] = FLY['l2']
+FLY = dict(l1=(((3, 150, .9, 0), (6, 216, 1.12, 0), (9, 206, 1.12, 0), (15, 150, 1, 0)), ((3, 130, .9, 0), (7, 192, 1.12, 0), (10, 184, 1.2, 0), (16, 118, 1, 0))),
+    l2=(((2, 140, .9, 0), (5, 176, 1.12, 0), (8, 172, 1.2, 0), (15, 124, 1, 0)), ((2, 128, .9, 0), (6, 204, 1.16, 0), (9, 194, 1.12, 0), (15, 130, 1, 0))),
+    l3=(((3, 160, .9, 0), (6, 252, 1.36, 0), (9, 246, 1.36, 0), (13, 190, 1.35, 0), (18, 146, 1.1, 0), (22, 128, 1, 0)), ((4, 140, .9, 0), (7, 226, 1.36, 0), (10, 220, 1.3, 0), (14, 170, 1.16, 0), (20, 122, 1, 0))),
+    heavy=(((5, 112, .75, 0), (7, 190, 1.2, 0), (9, 262, 1.4, 0), (12, 252, 1.4, 0), (16, 196, 1.4, 0), (20, 150, 1.15, 0), (25, 128, 1, 0)), ((5, 104, .75, 0), (8, 170, 1.2, 0), (10, 234, 1.36, 0), (13, 228, 1.36, 0), (17, 172, 1.16, 0), (21, 134, 1.05, 0), (26, 122, 1, 0))),
+    heavy2=(((4, 160, 1, .3), (7, 230, 1.1, 1), (10, 350, 1.2, 1), (13, 470, 1.25, 1), (16, 550, 1.25, .7), (20, 556, 1.2, 0), (27, 488, 1, 0)), ((5, 150, 1, .3), (9, 210, 1.1, 1), (12, 320, 1.2, 1), (15, 440, 1.25, 1), (18, 530, 1.2, .7), (22, 545, 1.15, 0), (28, 482, 1, 0))))
+FLY['open'] = (((3, 60, 1.1, 1), (8, 200, 1.25, 1), (13, 318, 1.15, .7), (18, 334, 1, 0)), ((3, 130, 1.1, 1), (8, 270, 1.25, 1), (13, 375, 1.15, .7), (18, 388, 1, 0))); FLY['rise'] = FLY['l1']; FLY['run'] = FLY['l2']
 # how they stream when he goes: each joint's angle, a wave runs through it on top
-STREAM = dict(side=((212, 204, 188, 172, 164, 172, 190), (146, 158, 176, 192, 196, 184)), down=((62, 46, 24, 2, -18, -30, -16, 6), (104, 118, 142, 166, 188, 204, 190)), up=((128, 112, 98, 84, 92, 106), (60, 74, 86, 98, 88)))
+STREAM = dict(side=((212, 204, 188, 172, 164, 172, 190), (146, 158, 176, 192, 196, 184)), down=((-74, -66, -54, -40, -22, -2, 20), (-48, -38, -24, -8, 10, 28, 44)), up=((128, 112, 98, 84, 92, 106), (60, 74, 86, 98, 88)))
 def near_(a, to): return a + round((to - a) / 360) * 360
 class End:                                           # a free end of the cloth: every joint does what the one before it did, a little later; it hangs as drawn, streams behind his way, is thrown by a blow (FLY)
-    def __init__(s, n, k): s.n, s.k, s.a, s.w, s.l, s.path, s.t0, s.P, s.at, s.flat, s.long, s.go, s.wave, s.dir = n, k, None, [0.0] * n, 1.0, None, 0, [], None, 0.0, 1, 0, 0, ''
+    def __init__(s, n, k): s.n, s.k, s.a, s.w, s.l, s.path, s.t0, s.P, s.at, s.flat, s.long, s.go, s.wave, s.dir, s.flap, s.turn = n, k, None, [0.0] * n, 1.0, None, 0, [], None, 0.0, 1, 0, 0, '', 0, 0
     def throw(s, path, t): s.path = ((0, s.a[0], s.l, s.flat), *path) if s.a else None; s.t0 = t
     def tick(s, h, at, rest, flip, floor):
         rest = [*rest, *[rest[-1]] * s.n][:s.n]; rest = [180 - a if flip else a for a in rest]
         if s.a is None: s.a = [float(a) for a in rest]; s.at = at; s.l = s.long
-        t = h.t; s.dir = h.dir; g = .5 if math.hypot(at[0] - s.at[0], at[1] - s.at[1]) > 3 else 1; s.at = tuple(lerp(p, q, g) for p, q in zip(s.at, at)); go = s.go = min(1, math.hypot(h.vx, h.vy) / 3.2); ph = s.k * 2.1
+        if h.dir == 'down': q = min(1, s.go * 1.5) * (not s.path); at = lerp(at[0], 2, q), lerp(at[1], at[1] - 6 + 2 * s.k, q)     # toward us they stream up behind his head and show beside it
+        if h.dir in ('left', 'right') and not s.k: at = at[0], at[1] - (2.6 if h.level < 5 else 1.4) * max(s.flap, min(1, s.go * 1.5))     # in motion it streams from the knot at his nape, above his shoulder
+        t = h.t; s.dir = h.dir; g = .5 if math.hypot(at[0] - s.at[0], at[1] - s.at[1]) > 3 else 1; s.at = tuple(lerp(p, q, g) for p, q in zip(s.at, at)); go = s.go = min(1, math.hypot(h.vx, h.vy) / 3.2); ph = s.k * 1.1
         if s.path and t - s.t0 > s.path[-1][0] + s.n: s.path = None
         if s.path:                                   # thrown: the root goes the drawn way, the rest runs after it
             f = {'left': -1}.get(h.dir, 1); turn = {'down': 90, 'up': -90}.get(h.dir, 0); base = s.path[0][1]
@@ -244,7 +246,8 @@ class End:                                           # a free end of the cloth: 
                 for u, v in zip(K, K[1:]):
                     if q <= v[0]: e = EASE['both']((q - u[0]) / max(1, v[0] - u[0])); return [lerp(a, b, e) for a, b in zip(u[1:], v[1:])]
                 return K[-1][1:]
-            for i in range(s.n): s.a[i] = lerp(s.a[i], way(t - s.t0 - i * .8)[0] + math.sin(t * .8 - i * 1.1 + ph) * 5 * i / s.n, .85); s.w[i] = 0
+            back = (180 if f > 0 else 0) + turn          # the further out, the more it falls back behind him: an arch, never a stick
+            for i in range(s.n): q = way(t - s.t0 - i * .8); g = max(0, min(1, (K[-1][0] - t + s.t0 + i * .8) / 7)); k = (i + 1) / s.n * (1 - q[2]) * g; s.a[i] = lerp(s.a[i], q[0] - ((q[0] - back + 180) % 360 - 180) * k * .9 + math.sin(t * .6 - i * .8 + ph) * (62 if h.level < 5 else 50) * min(1, .1 * g + k * 1.1) * (1 - q[2]) * min(1, (t - s.t0) / 6), .85); s.w[i] = 0
             _, s.l, s.flat = way(t - s.t0 - 1)
         else:
             m = near_(rest[0], s.a[0]) - rest[0]; still = 1 - go; gust = max(0, math.sin(t * .045 + ph * .25)) ** 5 * still * (0, 0, 0, .3, .35, .6)[h.level]; f = 1 if h.vx >= 0 else -1
@@ -253,17 +256,17 @@ class End:                                           # a free end of the cloth: 
                 if go > .1: q = STREAM['side' if abs(h.vx) >= abs(h.vy) else 'down' if h.vy > 0 else 'up'][s.k]; q = q[min(i, len(q) - 1)]; to = lerp(to, near_(q if f > 0 else 180 - q, to), min(1, go * 1.4))
                 to += math.sin(t * .06 - i * .7 + ph) * 5 * k * still * (t > 14) - gust * 60 * k * (-1 if (rest[i] % 360) < 90 or (rest[i] % 360) > 270 else 1) * -1
                 s.w[i] = (s.w[i] + (to + m - s.a[i]) * (.36 - .16 * k)) * .62; s.a[i] += s.w[i]
-            s.l += (((.86 - .1 * (h.level > 4) if h.dir == 'down' else 1.1 if h.level < 5 else .84) if go > .1 else s.long) - s.l) * .2; s.flat += (0 - s.flat) * .3
-        s.wave += ((go * 38 if not s.path else 26 * (1 - s.flat)) - s.wave) * .3; A = [a + math.sin(t * .62 - i * 1.05 + ph) * s.wave * min(1, .3 + i * .25) for i, a in enumerate(s.a)]
+            s.l += (((1.0 if h.dir == 'down' else (0, 0, 1, 1.18, 1.0, .82)[h.level]) if go > .1 else s.long) - s.l) * .2; s.flat += (0 - s.flat) * .3
+        s.flap += (bool(s.path) - s.flap) * .3; s.turn += .34 * min(1, s.flap + go); s.wave += ((go * (56 if h.level < 5 else 46) if not s.path else 12 * (1 - s.flat)) - s.wave) * .3; A = [a + math.sin(t * .6 - i * .8 + ph) * s.wave * min(1.15, .1 + i * .24) for i, a in enumerate(s.a)]
         x, y = s.at; s.P = [(x, y)]
         for i in range(s.n): r = math.radians(A[i]); x += math.cos(r) * SEG * s.l; y = min(floor, y + math.sin(r) * SEG * s.l); s.P.append((x, y))
         if s.flat > .02:                             # swept round: it lies in a coil about his hips, opening to its tip, each joint where the one before it was
             for i, (x, y) in enumerate(s.P):
-                r = math.radians(s.a[max(0, i - 1)]); R = 8.5 + i * .72 * s.l; s.P[i] = lerp(x, math.cos(r) * R, s.flat), min(floor, lerp(y, s.at[1] + 4 + math.sin(r) * R * .44, s.flat))
+                r = math.radians(s.a[max(0, i - 1)]); R = 7.5 + i * .62 * s.l; s.P[i] = lerp(x, math.cos(r) * R, s.flat), min(floor, lerp(y, -5 + math.sin(r) * R * .4, s.flat))
     def draw(s, over):                               # never over his face: what is thrown above its own root goes behind him
-        return ribbon(s.P, near=lambda i: math.sin(math.radians(s.a[i])) > 0 if s.flat > .3 else over and not (s.dir == 'down' and s.go > .2) and s.P[i + 1][1] > s.at[1] - .5, dark=s.k and s.dir != 'down', fold=min(1, abs(s.l - s.long) * 4 + s.go))
+        m = min(1, s.go + s.flap); return ribbon(s.P, 2.8 - .3 * m, 1.6 - 1.1 * m, near=lambda i: math.sin(math.radians(s.a[i])) > 0 if s.flat > .3 else over and not (s.dir == 'down' and s.go > .2) and s.P[i + 1][1] > s.at[1] - .5, dark=s.k and s.dir != 'down', fold=min(1, abs(s.l - s.long) * 4 + s.go + s.flap), ph=s.k * 2 - s.turn, far=2 - 1.42 * m)      # in motion it runs out thin and dark: as wide as a sleeve and all red it was a raised arm
 def ends(h, level, d, ox, oy):                       # every free end of this level, ticked once a frame -> behind, front
-    M = h.mem; flip = d == 'left'; T = END.get((str(level), side(d)), ()) or [((-5, -9), (130, 120), 0)]; E = M.setdefault('ends', [End(4 if level < 3 else 8 - i if level > 4 else 6, i) for i in range(len(T))]); out = ({}, {})
+    M = h.mem; flip = d == 'left'; T = END.get((str(level), side(d)), ()) or [((-5, -9), (130, 120), 0)]; E = M.setdefault('ends', [End((4, 6, 7, 8)[level - 2] - i, i) for i in range(len(T))]); out = ({}, {})
     for e, (o, ang, over, *long) in zip(E, T):
         e.long = long[0] if long else 1
         if M.get('at') != h.t: e.tick(h, ((-1 - o[0] if flip else o[0]) + ox, o[1] + oy), ang, flip, -1.4 + h.lift)
@@ -277,6 +280,7 @@ def dress(h, fr, level):
     q = wound_(h, fr, level)
     if h.c.sc.night:                                 # by night the upper lit edge of every fold stays dusty red, else the turns drown in one brown
         a = {**q.behind, **q.body, **q.front}; q.glow = {p: 'u' for p, c in a.items() if c == 'r' and a.get((p[0], p[1] - 1)) == 'k' and a.get((p[0] - 1, p[1])) == 'r'}
+        q.glow.update({p: 'u' for p, c in {**q.behind, **q.front}.items() if c == 'r' and a[p] == c and a.get((p[0] - 1, p[1])) == 'k' and p[1] % 5})
     return q
 def wound_(h, fr, level):
     if fr.act == 'roll' and fr.i in (0, 8) and fr.dir in ('down', 'up'): fr = frame('walk', fr.dir, 2)     # he ducks into it and comes up out of it, whole
@@ -319,7 +323,7 @@ def tumble(h, fr, level):
             for x, y in q:
                 u = (x - cx) / R; m = (y - cy) * s - v * T * 1.1 + (u * u - .4) * 2.4 * (1 if v < 0 else -1) + u * 1.2
                 if abs(m) < W + .7: body[x, y] = 'k' if m * s > W else 'w' if m * s > W * .3 or u > .7 else 'r'
-        at, way = (round(cx), round(cy) - (0 if s > 0 else -2)), 330 if s > 0 else 148
+        at, way = (round(cx), round(cy) - (0 if s > 0 else -2)), 318 if s > 0 else 118
     else:
         X, Y, ux, uy = ROLL[fr.i]; X = X if f > 0 else -1 - X; ux *= f; g = math.hypot(ux, uy); ux, uy = ux / g, uy / g; fx, fy = -uy * f, ux * f; ring = {}
         for x in range(-13, 13):
@@ -329,18 +333,20 @@ def tumble(h, fr, level):
                 if c is None or c == 'k' or p < -5.6 or fr.part[x, y] == 'cloth': continue
                 if level > 2 and p < (-3.9 if level < 5 else -5) + .12 * min(0, q + 1): body[x, y] = 'w' if p < -5 else 'r'
                 elif level > 3 and (-1.4 < p < .9 + .16 * q * (level < 5) or level == 5 and p < .9 and q < -2): body[x, y] = 'w' if p < -.6 or q < -5 else 'r'
+        if level > 3 and uy < -.9:                       # upright: his hair and the brow turn as they are at rest
+            gx, gy = round(X - (1 if f > 0 else -2)), math.ceil(Y) + 15; [body.pop(q) for q in [*body] if q[1] <= gy - 15 and abs(q[0] - X) < 9]; body.update({(x + gx, y + gy): c for (x, y), c in turned(GRID[f'{level}right'], fr.dir).items() if y <= -15})
         ring = ink(ring); head = {p for p in body if (p[0] - X) * ux + (p[1] - Y) * uy > -4.8}; body.update({p: c for p, c in ring.items() if p not in head and p[1] < 1})
         at, way = (round(X - ux * 6 - fx * 3), min(-2, round(Y - uy * 6 - fy * 3))), 180 if f > 0 else 0
     if level < 3: return Look(body)
-    E = M.setdefault('ends', [End(8 - i if level > 4 else 6, i) for i in range(1 + (level > 4))]); behind = {}
+    E = M.setdefault('ends', [End((6, 7, 8)[level - 3] - i, i) for i in range(1 + (level > 4))]); behind = {}
     for e in E:
         flat = fr.dir in ('up', 'down')
         if M.get('at') != h.t:
-            e.path = None; w = near_(way + ((18 if e.k else -14) * f if not flat else -116 * e.k if fr.dir == 'up' else -120 * e.k), e.a[0] if e.a else way); e.a = e.a or [float(way)] * e.n; e.at = tuple(lerp(p, q, .6) for p, q in zip(e.at or at, at)); e.l += (((1.15 if fr.dir == 'up' else 1) - .4 * e.k if flat else 1.35) - e.l) * .4; e.flat *= .6
-            for i in range(e.n): e.a[i] += (w + ((math.sin(h.t * .6 - i * .5 + e.k * 1.7) * 24 - i * 8) * (1 - 2 * e.k) if fr.dir == 'up' else (i * 24 - 12 + math.sin(h.t * .6 - i * .5 + e.k * 1.7) * 26) * (1 - 2 * e.k) if flat else math.sin(h.t * .85 - i * .95 + e.k * 2.4) * (16 + 9 * i)) - e.a[i]) * (.6 - .05 * i); e.w[i] = 0
+            e.path = None; w = near_(way + ((-16 if e.k else 6) * f if not flat else -44 * e.k if fr.dir == 'up' else -52 * e.k), e.a[0] if e.a else way); e.a = e.a or [float(way)] * e.n; e.at = tuple(lerp(p, q, .6) for p, q in zip(e.at or at, at)); e.l += (((1.15 if fr.dir == 'up' else 1) - .4 * e.k if flat else 1.2 - .25 * (level > 4)) - e.l) * .4; e.flat *= .6
+            for i in range(e.n): e.a[i] += (w + ((math.sin(h.t * .6 - i * .5 + e.k * 1.7) * 24 - i * 8 * (1 - 2 * e.k)) if fr.dir == 'up' else (i * (22 - 8 * e.k) - 12 + math.sin(h.t * .6 - i * .5 + e.k * 1.7) * 26) if flat else math.sin(h.t * .85 - i * .95 + e.k * .8) * (12 + 5 * i)) - e.a[i]) * (.6 - .05 * i); e.w[i] = 0
             x, y = e.at; e.P = [(x, y)]
             for i in range(e.n): r = math.radians(e.a[i]); x += math.cos(r) * SEG * e.l; y = min(-.6, y + math.sin(r) * SEG * e.l); e.P.append((x, y))
-        behind.update(ink(ribbon(e.P, dark=e.k, fold=1)[0]))
+        behind.update(ink(ribbon(e.P, dark=e.k, fold=1, ph=h.t * .3 + e.k * 2)[0]))
     M['at'] = h.t; return Look(body, behind) if fr.dir != 'up' else Look(body, front={q: c for q, c in behind.items() if q[1] < 2})
 # what comes off it: a brown thread that rocks down and is gone, dust shaken out of the cloth where an end cracks, a swipe in the grass where the ends go round low
 THREAD = ({(0, 0): 'u', (1, 0): 'u', (2, 1): 'w', (3, 1): 'w'}, {(0, 1): 'w', (1, 0): 'u', (2, 0): 'u', (3, 1): 'w'})
@@ -388,13 +394,14 @@ def step(c, h, level, run): pass
 def rolled(c, h, level):
     if level > 2: thread(c, h.x - 3 * h.f, h.y + 1, 9, -.6 * h.f, 0)
 def struck(c, h, level, move):
-    for e, p in zip(h.mem.get('ends', []), FLY[move]): e.throw(tuple((k, a, 1 + (l - 1) * (1, .65, .95, 1)[level - 2], fl) for k, a, l, fl in p), h.t)
+    for e, p in zip(h.mem.get('ends', []), FLY[move]): e.throw(tuple((k, a, 1 + (l - 1) * (1, 1.4, 1.1, 1.1)[level - 2], fl) for k, a, l, fl in p), h.t)
     if move == 'heavy2' and level > 2: later(c, 5, lambda: swipe(c, h, level))
 def landed(c, h, level, move, foe):
     if level > 2 and move in ('l3', 'heavy'): later(c, 1, lambda: crack(c, h, level > 4, level))
     if level > 2 and move == 'heavy2': later(c, 2, lambda: crack(c, h, 0, level))
 # the change: he takes the loose cloth and turns himself into it, a turn runs up round him from the grass to its place, closes, and the ends open out
 UP = {2: 10, 3: 13, 4: 17, 5: 19}
+def lerp2(a, b, u): return lerp(a[0], b[0], u), lerp(a[1], b[1], u)
 def rise(c, h, level):
     n = {2: 13, 3: 14, 4: 15, 5: 18}[level]; t0 = c.t; turns = 1.6 + .25 * level + .35 * (level > 4); swipe(c, h, min(5, level + 1)) if level > 3 else c.dust(h.x, h.y, 4); level > 4 and swipe(c, h, 5, 5.6)
     def wound(sc, t):
@@ -404,7 +411,8 @@ def rise(c, h, level):
             head = EASE['both'](k) * turns * math.tau + m * math.pi; P = []; tail = 4.4 * math.sin(min(1, k * 1.3) * math.pi * .5) * (1 - max(0, k - .75) * 1.2)
             for j in range(9):
                 a = head - tail * (1 - j / 8); q = max(0, k - .30 * (1 - j / 8)); R = lerp(17, 7.5, EASE['both'](q)); P.append((math.cos(a) * R, -lerp(1, UP[level] - 5 * m, EASE['both'](q)) + math.sin(a) * R * .36))
-            A, B = ribbon(P[::-1], 3.6, 2.6, lambda i: P[8 - i][1] > -lerp(1, UP[level] - 5 * m, EASE['both'](max(0, k - .30 * i / 8))))
+            e = h.mem.get('ends'); tip = e[0].P[-1] if level > 3 and not m and e and e[0].P else (6 - 13 * m, -8); u = max(0, 1 - k / .55); P = [lerp2(q, tip, min(1, u * 1.5) * (1 - j / 8) ** .8 if j else min(1, u * 2)) for j, q in enumerate(P)]     # it grows out of the end he wears
+            A, B = ribbon(P[::-1], 2, 3.4, dark=m, fold=.7, ph=t * .4, near=lambda i: P[8 - i][1] > -lerp(1, UP[level] - 5 * m, EASE['both'](max(0, k - .30 * i / 8))))
             if A: sc.put(Cell(ink(A)), h.x, h.y, shadow=False, z=h.z + .4)
             if B: sc.put(Cell(ink(B)), h.x, h.y, shadow=False, z=h.z + .6)
     wound.stays = True; c.each.append(wound); W = ('down', 'left', 'up', 'right')

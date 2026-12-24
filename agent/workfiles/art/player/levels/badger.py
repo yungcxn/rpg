@@ -1,6 +1,6 @@
 # badger.py: set badger, The Badger: a small grim beast's hide, dusty brown, black bands, one pale stripe. his own hair stays free at all levels.
-# 2 a thick collar; 3 the hide on his shoulders, the stripe down its spine, a strap; 4 the striped piece as a flat hood on his nape, the hide closed over his chest with a bone toggle; 5 to the hem, heavy, the bands wide, the stripe narrow and worn through.
-# at rest it is drab; on a blow the hair stands up and a wave of pale tips runs over it from the nape to the hem.
+# 2 a thick collar; 3 the hide on his shoulders, a pale stripe down its back and one over each shoulder; 4 shut over his chest with a bone toggle, his red as its hem; 5 to the ground, ragged, open in front, the stripes twice as wide.
+# at rest it is drab; on a blow the hair stands up and a lighter fold runs over it from the nape to the hem.
 from him import *
 def grid(ax, ay, text): return {(ax + x, ay + y): c for y, r in enumerate(text.strip('\n').split('\n')) for x, c in enumerate(r.strip()) if c != '.'}
 def mir(px): return {(-1 - x, y): c for (x, y), c in px.items()}
@@ -209,8 +209,8 @@ def hang(px, dx, dy, s, g, tall, low=99, a=None):    # laid at a place: its uppe
         y = 2 + round((Y - 2) * (lo - 2) / max(1, end - 2)); k = (Y - 1) / tall; o = way(k)[0] if way else s * min(1.1, k) ** 1.25; out.update({(x + dx + round(o), Y + dy): c for x, c in R.get(y, ())})
     return out
 # ---- the hide down his spine, seen from the side: a heavy ribbon, from its outer edge in: dark, the pale stripe, dark, brown
-BAND = {3: ('ukWkw', 8, (-2, -1, 0, -.5, -2)), 4: ('ukWkkw', 11, (-1.5, 0, -1, 0, -2, -.5)), 5: ('ukWWkkw', 13.6, (-3, -1, 0, -.6, .4, -1.5, 0))}
-UNDER = {4: ('rrrrw', 12.4, (-2, 0, -1.5, 0, -1)), 5: ('rrrrrw', 15, (-2, 0, -1.4, .4, -1, 0))}       # his own red cape under it
+BAND = {3: ('ukWkw', 8, (-1.6, -.3, -1.2, -.5, -2)), 4: ('ukWkkw', 11, (-.6, 0, -1.6, 0, -2, -.5)), 5: ('ukWWkkw', 13.6, (-.8, .3, -1.6, -2.4, .4, -1.5, 0))}
+UNDER = {4: ('rrrrw', 13.2, (-1.2, 0, -.6, .2, -1)), 5: ('rrrrrw', 16.2, (-1.4, 0, -.8, .4, -.4, 0))}       # his own red cape under it
 BOW = (40, 20, 6, 2, 4, 8)                           # it follows his shoulder and back at rest
 def ribbon(ax, ay, a, level, g, low, hair=(), band=BAND, off=0):       # hair: (from, to, length, tip) belts along it where the hair stands up
     prof, L, jag = band[level]; L += g * .6; w = len(prof); seg = L / N; P = [(ax - (3.6, 4, 4.4)[level - 3] + off, ay - .6)]; D = []
@@ -236,7 +236,8 @@ def bristle(px, top, at_, wide, out=False, tip='W'):  # the hair stands up in a 
     for (x, y), c in px.items():
         k = at_ - (y - top)
         if 0 <= k < wide and c in 'uw':
-            if (x + round(3 * noise2(x // 4, y // 3, 5))) % 4 == 0 and (k < 1.5 or tip == 'w' and y % 3 == 0): q[x, y] = tip; q[x, y - 1] = 'w' if (x, y - 1) in px else q.get((x, y - 1), 'w')
+            if tip != 'w': q[x, y] = 'u' if k < 1.6 else 'w' if k < 3.6 else c           # a lighter fold that runs down him, no single white px
+            elif (x + round(3 * noise2(x // 4, y // 3, 5))) % 4 == 0 and (k < 1.5 or y % 3 == 0): q[x, y] = tip; q[x, y - 1] = 'w' if (x, y - 1) in px else q.get((x, y - 1), 'w')
         if out and 0 <= k < wide and y % 2 and x in X[y] and c in 'uwkW': q[x + (1 if x == X[y][1] else -1), y - 1] = 'u' if c != 'W' else 'W'
     return q
 def raised(h, level):                                # how his hair stands now: (rows down from the nape, belt, ragged, tip) or None. before a heavy it rises from the hem up and stays, on the blow a pale wave runs down it
@@ -251,7 +252,7 @@ def tips(h, px, top, level):
 def belts(h, level):
     r = raised(h, level)
     if not r: return ()
-    k, wide, big, tip = r; return ((k - wide, k + .1, (1 + (level > 3) if big else 1), 'u' if tip == 'w' else tip),)
+    k, wide, big, tip = r; return ((k - wide, k + .1, (1 + (level > 3) if big else 1), 'u'),)
 def dress(h, fr, level):
     q = tumble(h, fr, level) if fr.roll else worn(h, fr, level)
     if getattr(h.c.sc, 'night', False): q.front, q.behind = ({p: {'W': 'e', 's': 'o'}.get(c, c) for p, c in d.items()} for d in (q.front, q.behind))      # by night the stripe is dull, no lamp
@@ -269,7 +270,7 @@ def worn(h, fr, level):
     front.update(ink(tips(h, q, ay, level)))
     if side and level > 2: b = ribbon(ax, ay, a, level, g, low, belts(h, level)); front.update(ink(b if lim is None else rolled_up(b, ay + lim)))
     front = {p: c for p, c in front.items() if p[1] <= low}
-    front = {q: c for q, c in front.items() if part.get(q) not in ('hand', 'face') and not (part.get(q) == 'hair' and q[1] < ay - 1)}
+    front = {q: c for q, c in front.items() if part.get(q) != 'face' and (V == 'up' or part.get(q) != 'hand') and not (part.get(q) == 'hair' and q[1] < ay - 1)}
     al = {**px, **front}; behind = {(x + a, y + b): 'k' for (x, y), c in al.items() if c != 'k' for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (x + a, y + b) not in al}
     body = {p: 'u' if side and level > 3 and c == 'r' and p not in front and part.get(p) == 'cloth' and p[0] < ax - 1 and p[1] < ay + 3 else c for p, c in px.items()}
     return Look(mir(body) if left else body, *((mir(behind), mir(front)) if left else (behind, front)))
@@ -290,6 +291,12 @@ BACK_AT = dict(right={1: 215, 2: 275, 3: 350, 4: 20, 5: 165, 6: 200, 7: 215}, do
 HALF = {2: 48, 3: 78, 4: 100, 5: 124}
 def tumble(h, fr, level):                            # in the roll the hide goes round with him, a thick crust on his back; its loose end is flung after the spin
     left = fr.dir == 'left'; px, part = (mir(fr.px), mir(fr.part)) if left else (fr.px, fr.part); X = [x for x, _ in px]; Y = [y for _, y in px]; side = fr.dir in ('right', 'left')
+    if side and fr.i in (1, 6, 7):            # going down and coming up his head is upright: the hide hangs from his neck, not over his hair
+        a = [q * (.7, .7, .85, 1)[level - 2] for q in {1: (26, 34, 46, 60, 74, 84), 6: (18, 26, 40, 56, 66, 70), 7: (58, 74, 88, 96, 92, 80)}[fr.i]]; q = {}; h.mem.update(a=a, w=[0.] * N)
+        if level > 3: q.update(ink(ribbon(0, -9, a, level, 0, 1, (), UNDER, 1.5)))
+        q.update(ink(ribbon(0, -9, a, level, 0, 1)) if level > 2 else ink(hang(G['collar_right'], 0, -8, -2.5, 0, 6, 1))); front = {p: c for p, c in q.items() if not (p in px and p[1] < -9) and part.get(p) != 'hand' and p[1] <= 1}
+        body = {p: 'w' if level > 3 and c in 'ri' and part.get(p) == 'cloth' and p[1] < fr.hem - 1 else c for p, c in px.items()}; al = {**px, **front}; behind = {(x + a, y + b): 'k' for (x, y), c in al.items() if c != 'k' for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (x + a, y + b) not in al}; h.mem.pop('ly', None)
+        return Look(mir(body) if left else body, *((mir(behind), mir(front)) if left else (behind, front)))
     cx, cy = (min(X) + max(X)) / 2, (min(Y) + max(Y)) / 2; rx, ry = max(5.5, (max(X) - min(X)) / 2) + .6, max(5.5, (max(Y) - min(Y)) / 2) + .6; cy = min(cy, -ry); a0 = BACK_AT['right' if side else fr.dir][fr.i]; half = HALF[level]; q = {}
     deep = (.4, .5, .58, .66)[level - 2]; R = math.ceil(max(rx, ry)) + 7; h.mem.pop('ly', None)
     for x in range(-R, R + 1):
@@ -298,13 +305,13 @@ def tumble(h, fr, level):                            # in the roll the hide goes
             if side:
                 off = (a - a0 + 540) % 360 - 180; e = off + half; long = (0, 3, 5, 6.5)[level - 2] * max(0, 1 - e / 58) ** .8 if e >= 0 else 0; rim = 1 + long / rx
                 if e < 0 or off > half or r > rim or r < 1 - deep + long / rx * .8: continue
-                k = rim - r; d = k * rx - (level == 5) * .6; q[x, y] = 'u' if level == 2 else 'k' if d < 1 else 'W' if d < 1.8 and (int(off + 200) // 13 % 5 not in ((1, 4), (1, 4), (1, 2, 4))[level - 3]) else 'k' if d < 2.8 + .5 * (level - 3) else 'w' if (x + 2 * y) % 5 == 0 or w > .5 else 'u'
+                k = rim - r; d = k * rx; wide = 1 + (level == 5) * .8; q[x, y] = ('w' if (x + 2 * y) % 5 == 0 or w > .5 else 'u') if level == 2 else 'u' if d < 1 else 'k' if d < 1.9 else 'W' if d < 1.9 + wide and e > 36 and off < half - 12 else 'k' if d < 3.4 + wide or level == 3 else 'r' if d < 4.4 + wide else 'w'
             elif r <= 1:
-                z = x - round(cx); q[x, y] = 'W' if level > 2 and z in (-1, 0) and (level < 5 or (y + fr.i) % 4 or z) else 'k' if level > 2 and -4 <= z <= 3 else 'w' if (z + 2 * (y + fr.i * 2)) % 5 == 0 or u * .6 + w > .75 else 'u'
+                z = x - round(cx); q[x, y] = 'W' if level > 2 and z in (-1, 0) else 'k' if level > 2 and -4 <= z <= 3 else 'w' if (z + 2 * (y + fr.i * 2)) % 5 == 0 or u * .6 + w > .75 else 'u'
     if not side and level > 2:                       # its loose end flies off the ball, away from the turn
         w = -1 if a0 == 270 else 1; long = (3, 4, 5)[level - 3]; x0 = round(cx); y0 = round(cy + w * ry)
         for z in range(-4, 4):
-            for r in range(-2, long + (-2, 0, -1, 1, 0, -1, 0, -2)[z + 4]): q[x0 + z + round(r * .35 * (-1) ** fr.i), y0 + w * r] = 'W' if z == -1 and (level < 5 or r % 3) else 'k' if -3 <= z <= 1 else 'u' if z < 2 else 'w'
+            for r in range(-2, long + (-2, 0, -1, 1, 0, -1, 0, -2)[z + 4]): q[x0 + z + round(r * .35 * (-1) ** fr.i), y0 + w * r] = 'W' if z == -1 else 'k' if -3 <= z <= 1 else 'u' if z < 2 else 'w'
     keep = lambda p: part.get(p) in ('hand', 'face') and (not side or p not in q or math.hypot((p[0] - cx) / rx, (p[1] - cy) / ry) < .8)
     if side: front = {p: c for p, c in ink(q).items() if not keep(p) and p[1] <= 1}; behind = {}
     else:
@@ -331,9 +338,9 @@ def _fly(c, T, q, fur):
     def d(sc, t):
         n = t - t0
         if lie[0] is None:
-            q[0] += q[3] + (math.sin(n * .3 + k0) * .45 if fur and q[5] < 0 else 0); q[1] += q[4]; q[2] += q[5]; q[5] = max(q[5] - (.2 if fur else .24), -1.05 if fur else -9); q[3] *= .93 if fur else 1; q[4] *= .93 if fur else 1
+            q[0] += q[3] + (math.sin(n * .3 + k0) * .45 if fur and q[5] < 0 else 0); q[1] += q[4]; q[2] += q[5]; q[5] = max(q[5] - (.25 if fur else .26), -2 if fur else -9); q[3] *= .93 if fur else 1; q[4] *= .93 if fur else 1
             if q[2] <= 0: q[2] = 0; lie[0] = t if fur or q[5] > -1.2 else None; q[5] *= -.35; q[3] *= .4; q[4] *= .4
-        px = T[(k0 + ((lie[0] or t) - t0) // 5) % len(T)]; low = max(b for _, b in px); sink = 0 if lie[0] is None else (t - lie[0]) * (low + 1) // 13
+        px = T[(k0 + ((lie[0] or t) - t0) // 5) % len(T)]; low = max(b for _, b in px); sink = 0 if lie[0] is None else (t - lie[0]) * (low + 1) // 9
         if sink <= low: sc.put(Cell({(a, b - low + sink): v for (a, b), v in px.items() if b + sink <= low}), q[0], q[1], lift=q[2], shadow=False)
     c.each.append(d)
 def scuff(c, x, y, rx, ry, life=40, torn=False):     # grass laid flat where the hem drags; torn: a furrow, earth in its middle
@@ -372,22 +379,22 @@ def step(c, h, level, run):
     if run and level > 2 and k % (7, 5, 4)[level - 3] == 2: shed(c, TUFT, bx - 2 * f, by, 8, 1, 1, back, 40, .8)
     if run and level > 3 and k % 6 == 4: shed(c, CLOD, bx, by + 1, 1, 1, 1, back, 40, 1.3)
 def rolled(c, h, level):
-    f = h.f; m = h.mem; m['rolled'] = h.t + 14; m['up'] = 0; m['wave'] = None; shed(c, TUFT, h.x - 4 * f, h.y, 7, (1, 1, 2, 2)[level - 2], 1.1, 180 if f > 0 else 0, 80, 1)
+    f = h.f; m = h.mem; m['rolled'] = h.t + 14; m['up'] = 0; m['wave'] = None; shed(c, TUFT, h.x - 4 * f, h.y, 7, 1, 1.1, 180 if f > 0 else 0, 80, 1)
     def on():
         for i in range(15):
             if level > 3 and i in (4, 7, 10): scuff(c, h.x, h.y + 1, 4 + level - 4, 1.8, 30)
-            if i == 7 and level > 3: shed(c, CLOD, h.x, h.y + 1, 1, level - 3, 1.2, 180 if f > 0 else 0, 50, 1.4)
+            if i == 7 and level > 3: shed(c, CLOD, h.x, h.y + 1, 1, 1, 1.2, 180 if f > 0 else 0, 50, 1.4)
             yield
         kick(h, (0, 9, 12, 14)[level - 2], 1.5, 5); m['wave'] = (h.t, level > 3, 'W')
     c.go(on())
 def struck(c, h, level, move): h.mem['move'] = move
 def landed(c, h, level, move, foe):                  # fur flies up off his back, never off the foe
     big = move in BIG; f = h.f; way = 0 if f > 0 else 180; h.mem['hit'] = h.t
-    n = ((0, 1), (0, 1), (0, 1 + (move == 'heavy2')), (move == 'l2', 1 + (move == 'heavy2')))[level - 2][big]
+    n = ((0, 1), (0, 1), (0, 1), (0, 1 + (move == 'heavy2')))[level - 2][big]
     if n: shed(c, GUARD if level > 3 and big else TUFT, h.x - 6 * f, h.y - 2, 12, n, .9 + .3 * big, 180 - way, 70, 1.1 + .3 * big)
     if big and level > 3:
-        scuff(c, h.x + 5 * f, h.y + 1, (7, 9)[level - 4], (1.8, 2.3)[level - 4], 40, True); shed(c, CLOD, h.x + 8 * f, h.y + 2, 1, level - 3, 1.5, way, 70, 1.9)
-PELT = [{(x - 6, y - 2): c for y, r in enumerate(g.split('/')) for x, c in enumerate(r) if c != '.'} for g in ('..uuuuuuuu../.uuuWWkuuuuw/uuukWWkuuuww/.wwkWWkwwww./..w......w..', '...uuu....../..uuuuuu..../.wuuWWkuuu../...wuWWkuuuw/......wuuww.', '.....uu...../...uuuuuu.../..uukWWkuuw./..wukWWkuww./....wwwww...')]
+        scuff(c, h.x + 5 * f, h.y + 1, (7, 9)[level - 4], (1.8, 2.3)[level - 4], 40, True); shed(c, CLOD, h.x + 8 * f, h.y + 2, 1, 1, 1.5, way, 70, 1.9)
+PELT = [{(x - 6, y - 2): 'w' if c in 'Wk' else c for y, r in enumerate(g.split('/')) for x, c in enumerate(r) if c != '.'} for g in ('..uuuuuuuu../.uuuWWkuuuuw/uuukWWkuuuww/.wwkWWkwwww./..w......w..', '...uuu....../..uuuuuu..../.wuuWWkuuu../...wuWWkuuuw/......wuuww.', '.....uu...../...uuuuuu.../..uukWWkuuw./..wukWWkuww./....wwwww...')]
 def thrown(c, h, P_, n, scale=1):                    # the rolled skin on its way through points (frame, x, up), it turns as it flies
     t0 = c.t
     def d(sc, t):
@@ -411,7 +418,7 @@ def rise(c, h, level):
         h.dir = 'up'
         for i in range(3): yield
         h.set_level(3); m = h.mem; m.update(quiet=True, open=True)
-        for i in range(8): m['lim'] = round(1 + 8 * (i / 7) ** 1.8); yield
+        for i in range(8): m['lim'] = round(1 + 5 * (i / 7) ** 1.6); yield
         m.pop('lim'); m.update(vg=2.6, wave=(h.t, True, 'W'), o=2.2); slam(c, h, 1); shed(c, TUFT, h.x, h.y + 1, 5, 2, 1.1, 0, 300, 1)
         for i in range(6): yield
         h.dir = 'down'; yield; yield; m.pop('open'); m['shake'] = h.t + 4; m['vg'] = -1.5
@@ -427,10 +434,10 @@ def rise(c, h, level):
         for i in range(4): yield
     else:                                            # the hair rises all over him, he shakes, then the whole weight falls to the hem: the ground answers, a pale wave runs down it
         x0 = h.x
-        for i in range(8): m['up'] = min(1, .2 + i * .14) + .34; h.x = x0 + (i % 2) * (i > 2); i == 5 and shed(c, TUFT, h.x - 8, h.y + 1, 9, 1, 1, 180, 30, 1); yield
+        for i in range(8): m['up'] = min(1, .2 + i * .14) + .34; h.x = x0 + (i % 2) * (i > 2); yield
         h.x = x0; h.set_level(5); m = h.mem; m.update(quiet=True, lim=8)
         for i in range(3): m['lim'] = (8, 9, 11)[i]; yield
-        m.pop('lim'); m.update(vg=3.4, o=2.4, vo=1.5, wave=(h.t, True, 'W')); slam(c, h, 3); shed(c, CLOD, h.x + 8, h.y + 2, 1, 1, 1.4, 0, 50, 1.8); shed(c, CLOD, h.x - 8, h.y + 2, 1, 1, 1.4, 180, 50, 1.8); shed(c, GUARD, h.x - 9, h.y + 1, 9, 1, 1.2, 160, 30, 1.1); shed(c, GUARD, h.x + 8, h.y + 1, 12, 1, .9, 10, 30, 1.5)
+        m.pop('lim'); m.update(vg=3.4, o=2.4, vo=1.5, wave=(h.t, True, 'W')); slam(c, h, 3); shed(c, CLOD, h.x + 8, h.y + 2, 1, 1, 1.4, 0, 50, 1.8); shed(c, CLOD, h.x - 8, h.y + 2, 1, 1, 1.4, 180, 50, 1.8); shed(c, GUARD, h.x - 9, h.y + 1, 9, 1, 1.2, 160, 30, 1.1)
         for i in range(5): m['o'] = max(m.get('o', 0), 2.2 - i * .4); yield
         m['shake'] = h.t + 6
         for i in range(6): yield

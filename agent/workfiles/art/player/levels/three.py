@@ -281,7 +281,7 @@ def swing(h, M):                                     # the cape as a body of its
     for e in [e for e in M.get('push', ()) if e[0] <= h.t]: q[1] += e[1]; q[3] += e[2]; M['push'].remove(e)
     q[1] = (q[1] - math.sin(math.radians(q[0])) * 3.4) * .87; q[0] = (q[0] + q[1] + 180) % 360 - 180; q[3] = (q[3] - q[2] * .16) * .74; q[2] = max(-6, min(62, q[2] + q[3])); return q
 def cone(h, M, level, d, ox, oy):                    # the cape flung out: a torn sheet that hangs on his neck, drawn round him in the ground's depth. near: before him, far: behind him and seen from its dark inside
-    th, om, up, _, _ = swing(h, M); f = -1 if d == 'left' else 1; mid = {'down': -90, 'up': 90}.get(d, 180); ext = min(1, abs(om) / 22 + max(0, up) / 60 + min(1.6, math.hypot(h.vx, h.vy) * .32) * .55); L = (0, 0, 8.6, 9.6, 10.6, 12.4)[level] + ext * (1 + level * .4); sp = min(1.6, math.hypot(h.vx, h.vy) * .32)
+    th, om, up, _, _ = swing(h, M); f = -1 if d == 'left' else 1; mid = {'down': -90, 'up': 90}.get(d, 180); ext = min(1, abs(om) / 22 + max(0, up) / 60 + min(1.6, math.hypot(h.vx, h.vy) * .32) * .55); L = (0, 0, 8.6, 9.6, 10.4, 11.7)[level] + ext * (1.6 + level * .16); sp = min(1.6, math.hypot(h.vx, h.vy) * .32)
     phi = 13 + up + min(50, abs(om) * 2) + sp * (22 if abs(h.vx) > 1 else 8); bw = 2.5; wide = 66 + min(22, abs(om) * 1.6); near_, far, z = {}, {}, {}; t = h.t; vx, vy = h.vx * f, h.vy
     for j in range(-int(wide), int(wide) + 1, 3):
         g = noise2(int((j + 200) // 13), 3 + level); sj = math.sin(math.radians(mid + j + th - om)); fore = max(0, (math.cos(math.radians(mid + j + th - om)) if d in ('right', 'left') else sj if d == 'down' else 0)); long = min(L - g * 3.6 - abs(j / wide) ** 4 * 2, (11.6 - g * 3.4 - 1.35 * sj + min(0, vy) * .55) / max(.2, math.cos(math.radians(phi + 6)) + .42 * sj * math.sin(math.radians(phi + 6)))); edge = abs(j) > wide - 5
@@ -369,6 +369,7 @@ grid('hoodroll5', -16, """
 ........kwwwwk..........
 .........kkkk...........""")
 SIDE = {2: ((-3, -8), 1, (-2, -11), -130, 40), 3: ((3, -8), 2, (5, -13), -75, -50), 4: ((3, -7), 3, (6, -7), -25, 30), 5: ((-4, -6), 0, (-6, -6), 195, -25)}    # where his neck is in his own rolled frame, how many quarters it has turned, where the cape leaves him, which way, how it bends
+NAPE = {2: (0, -3), 3: (2, -2), 4: (3, 2), 5: (-2, 0)}; HIDE = {2: (-2, -5), 3: (2, -6), 4: (6, 0), 5: (-6, 1)}      # at 3 and 4: where the hood and, past it, the hide lie on his neck
 AWAY = {'down': {1: (-21, 1, 0, -18), 2: (-20, 1, 0, -12), 3: (-19, 1, 0, -11), 4: (-17, 1, 0, -9), 5: (-14, 1, 0, -4), 6: (-13, 1, 0, -4), 7: (-15, 0, 0, -11)}, 'up': {1: (-13, 0, 0, -17), 2: (-13, 0, 0, -18), 3: (-13, 0, 0, -19), 4: (-13, 0, 0, -18), 5: (-9, 0, 0, -5), 6: (-10, 0, 0, -4), 7: (-8, 0, 0, -4)}}     # towards us and away: the cape's top row, hem up or not, before or behind him, the fur's top row
 def strand(q, i): return q[0] > 5 if i == 2 else q[1] > -6 and i in (3, 4) and q[0] < (8, -1)[i - 3] or i == 5 and q[1] < -8      # hair that would stick out of the hood in the roll
 def tumble(h, fr, level, M):                         # the roll: his own drawn tumble, the hide goes over with his neck by quarters, the hood stays on his head, the cape comes last and lies down after him
@@ -378,12 +379,26 @@ def tumble(h, fr, level, M):                         # the roll: his own drawn t
     if crown:                                        # towards us and away one sees the top of his hood
         crown = {q for q in crown if q[1] > max(y for _, y in crown) - 13}; cx = sum(x for x, _ in crown) / len(crown); cy = sum(y for _, y in crown) / len(crown)
         for x, y in crown: body[x, y] = 'w' if (x - cx) + (y - cy) * 1.2 > 6 or abs(x - cx - 1 + (y - cy) * .3) < .6 and y > cy - 3 else 'r'
+    if level in (3, 4) and i in {'down': (1,), 'up': (5, 6, 7)}.get(h.dir, ()):      # at 3 and 4 the red lies between his hair and the hide
+        fy = AWAY[h.dir][i][3]; y0, y1 = (fy + 4, fy + 7) if h.dir == 'down' else (fy - 4, fy)
+        for (x, y), c in own.items():
+            if c in 'uw' and y0 <= y + (abs(x + .5) > 4) * (1 if h.dir == 'up' else -1) <= y1: body[x, y] = 'w' if x > 3 or y == y1 else 'r'; crown.add((x, y))
     if h.dir in ('left', 'right'):
-        (nx, ny), turn, (cx, cy), way, bend = SIDE[i]; n = (0, 0, 6, 8, 10, 13)[level]; flag = {}
+        (nx, ny), turn, (cx, cy), way, bend = SIDE[i]; n = (0, 0, 6, 8, 10, 13)[level]; flag, hide = {}, {}
         for (x, y), c in GRID['rollfur'].items():
             x, y = x + 5, y - 2
             for _ in range(turn): x, y = -y, x
-            if (x + nx, y + ny) not in skin and y + ny <= 0: front[x + nx, y + ny] = c
+            if level in (3, 4): x, y = x + HIDE[i][0], y + HIDE[i][1]
+            if (x + nx, y + ny) not in skin and y + ny <= 0: hide[x + nx, y + ny] = c
+        if level not in (3, 4): front.update(hide)
+        if level in (3, 4):                          # the hood on his nape goes over with his neck too
+            nape = set()
+            for (x, y), c in GRID['hood3right'].items():
+                if c == 'k': continue
+                x, y = x + 4, y + 11
+                for _ in range(turn): x, y = -y, x
+                nape.add((x + nx + NAPE[i][0], y + ny + NAPE[i][1]))
+            nape = {q for q in nape if q not in skin and q[1] < 0}; nape -= {(x, y) for x, y in nape if ((x - 1, y) in nape) + ((x + 1, y) in nape) + ((x, y - 1) in nape) + ((x, y + 1) in nape) < 3 and (x + y) % 3}; front.update({q: c for q, c in ink({(x, y): 'w' if (x + 1, y) not in nape or (x, y + 1) not in nape else 'r' for x, y in nape}).items() if q not in skin and q[1] <= 0}); front.update(hide)
         if level > 4: front.update(GRID['hoodroll%d' % i]); body = {q: c for q, c in body.items() if q in GRID['hoodroll%d' % i] or c not in 'uwk' or any((q[0] + a, q[1] + b) in own and own[q[0] + a, q[1] + b] not in 'uwk' for a in (-1, 0, 1) for b in (-1, 0, 1)) or not strand(q, i)}
         x, y = cx, cy
         for k in range(n * 2):
@@ -421,7 +436,8 @@ def wear(h, fr, level, M):
     c_ = swing(h, M); loose = abs(c_[0]) > 9 or abs(c_[1]) > 2 or c_[2] > 5; pull = max(-1.6, min(1.6, c_[1] * .07)); toss = max(0, min(3, c_[2] * .07))      # what a blow does to all he wears
     if level > 3 or loose:
         if not loose:   # the drawn hem; in the run it streams, a wave goes through it from his back to its end
-            beat = lambda x: round(math.sin(x * .55 * (back or 1) + t * .85) * 1.1 - (.6 if back else .2)) if fast else breath(x - 3)
+            knee = lambda x: -round((1.9 if fast else 1.3) * max(0, math.sin((fr.i + .5) * math.pi / 3 + (math.pi if x > ox else 0))))      # towards us and away his knees push the hem up, one side after the other
+            beat = lambda x: round(math.sin(x * .55 * (back or 1) + t * .85) * 1.1 - (.6 if back else .2)) + (0 if back else knee(x)) if fast else breath(x - 3) + (0 if back or fr.act != 'walk' else knee(x))
             cape = lay('cape%d' % level, d, ox, oy, (sw[0] * (1.5 if fast else .9), sw[1]) if back else sw, -8, 0, beat, hands)
         else:
             cape, far = cone(h, M, level, d, ox, oy); far = ink(far) if far else {}; behind.update(far); cape = {q: c for q, c in ink(cape).items() if q not in hands} if cape else {}
@@ -459,7 +475,7 @@ def dress(h, fr, level):
     return q
 # what is shed: tufts of his fur, scraps of the red, flakes of the charred hem; each a drawn cluster, few, gone soon after it lies
 SCRAP = {n: [[{(x - 2, y - 1): c for y, r in enumerate(g.split('/')) for x, c in enumerate(r) if c != '.'} for g in s.split()] for s in v] for n, v in dict(
-    fur=('.uu/uuw/.wk uu./.uw/.wk uuww/.kk.', '.u./uww/uk. .uu/uwk/... .uuw/wwk.'), red=('rrr./.wrr/..ww .rr/rrw/ww. rrrw/.www', 'rr../rrw./.wkk ..rr/.rrw/ww.. .rrr/www.'), char=('kw./kkk/.kk .kk/kkw/kk. kkwk/.kk.', 'ww./kkk/.k. .wk/kkk/.k. .wkk/kkk.')).items()}
+    fur=('.uu./uuuw/.wwk uuw./.uuw/..wk uuuww/.wkk.', '.uu./uuww/wwk. .uuw/uuwk/ww.. .uuuw/wwkk.'), red=('rrr./.wrr/..ww .rr/rrw/ww. rrrw/.www', 'rr../rrw./.wkk ..rr/.rrw/ww.. .rrr/www.'), char=('kw./kkk/.kk .kk/kkw/kk. kkwk/.kk.', 'ww./kkk/.k. .wk/kkk/.k. .wkk/kkk.')).items()}
 class Scrap(Piece):                                  # it rocks down through the air, lies, sinks from one end
     def __init__(s, *a, **k): super().__init__(*a, **k); s.swing = random.random() * 6
     def step(s):
@@ -471,7 +487,7 @@ class Scrap(Piece):                                  # it rocks down through the
         px = {(x, y - low): c for (x, y), c in q.items() if s.t < 15 or x + 2 > (s.t - 14) * .6}
         if len(px) > 2: sc.put(Cell(px), s.x, s.y, lift=s.up, shadow=not s.down and s.up < 40, z=s.z)
 def shed(c, kind, x, y, up, n, power=1.4, way=0, wide=120, lift=1.0):                  # never more than three about him
-    for i in range(min(n, 3 - sum(isinstance(p, Scrap) for p in c.pieces))): a = math.radians(way + ((i + .5) / n - .5) * wide + random.uniform(-15, 15)); v = power * random.uniform(.7, 1.4); c.pieces.append(Scrap(random.choice(SCRAP[kind]), x + random.uniform(-2, 2), y + random.uniform(-1, 1), max(1, up + random.uniform(-3, 3)), math.cos(a) * v, math.sin(a) * v * .4, lift * random.uniform(.6, 1.4), g=.1, rest=14, bounce=0, z=-3))
+    for i in range(min(n, 3 - sum(isinstance(p, Scrap) and p.t <= 20 for p in c.pieces))): a = math.radians(way + ((i + .5) / n - .5) * wide + random.uniform(-15, 15)); v = power * random.uniform(.7, 1.4); c.pieces.append(Scrap(random.choice(SCRAP[kind]), x + random.uniform(-2, 2), y + random.uniform(-1, 1), max(1, up + random.uniform(-3, 3)), math.cos(a) * v, math.sin(a) * v * .4, lift * random.uniform(.6, 1.4), g=.1, rest=14, bounce=0, z=-3))
 def torn(c, x, y, f, l=15):                          # where the hem's ends whipped the turf: torn, uneven, two tones, gone after 24 frames
     seed = random.randrange(99); t0 = c.t
     def d(sc, t):
@@ -503,11 +519,11 @@ def rolled(c, h, level):
     if level > 3: shed(c, 'char', h.x, h.y + 2, 4, 1, 1.4, w, 110)
 def struck(c, h, level, move):
     arc, a, b, r, stp, nxt = LIGHT[move]; M = h.mem; M['blow'] = h.t + a // 2; big = move in ('l3', 'heavy', 'heavy2'); M.setdefault('fv', [0, 0])[1] += 1.3 if big else .7
-    k = (0, 0, .7, .78, .88, 1)[level]; M.setdefault('push', []).extend([(h.t + max(0, a // 2 - 3), v * k, u * k) for v, u in [WIND[move]]] + [(h.t + a // 2, v * k, u * k) for v, u in [FLING[move]]])
+    k = (0, 0, .7, .78, .88, 1)[level]; M.setdefault('push', []).extend([(h.t + max(0, a // 2 - 3), v * k, u * k) for v, u in [WIND.get(move, (6, 0))]] + [(h.t + a // 2, v * k, u * k) for v, u in [FLING.get(move, (-30, 10))]])
 WIND = dict(l1=(7, 0), l2=(-6, 0), l3=(0, -2), heavy=(5, -3), heavy2=(9, 0)); FLING = dict(l1=(-34, 6), l2=(33, 6), l3=(-8, 34), heavy=(-12, 40), heavy2=(-76, 12))      # what the cape does: at the wind up, at the blow: (turn, up)
 def landed(c, h, level, move, foe):
     big = move in ('l3', 'heavy', 'heavy2'); w = 0 if h.f > 0 else 180; M = h.mem
-    if level < 4 or big: shed(c, 'fur', h.x + h.f * 3, h.y + 1, 12, 1 + (level < 4 and big), 1.3, w, 100, 1.3)
+    if level < 4 or big: shed(c, 'fur', h.x - h.f * 10, h.y + 1, 9, 1 + (level < 4 and big), 1.3, 180 - w, 60, .8)
     if level > 3: shed(c, 'char', h.x + h.f * 12, h.y + 2, 5, 1 + (level > 4 and big), 1.6, w, 100, 1.2)
     if level > 3 and big: torn(c, h.x + h.f * 13, h.y + 4, h.f, 9 + 3 * (level > 4))
     if level == 5 and big: c.jolt = max(c.jolt, 3)
@@ -531,11 +547,11 @@ def rise3(c, h):                                     # he goes round once, the r
     M['paint'] = over
     for k in range(8): i = k // 2; pose(h, 'spin', i); e[0] = -30; up[0] = (('down', 'left', 'up', 'right')[i], -12 - k * 2); yield
     pose(h, 'idle', 0); up[0] = ('down', -30); yield; yield; yield
-    M.pop('paint'); M.pop('mix'); M['fv'] = [3, 0]; M['blow'] = h.t; c.dust(h.x - 6, h.y, 4, -1); c.dust(h.x + 6, h.y, 4, 1); yield from h.stand(5)
+    M.pop('paint'); M.pop('mix'); M['fv'] = [3, 0]; M['blow'] = h.t; yield from h.stand(5)
 def rise4(c, h):                                     # he drops to the ground under a new weight; the hem goes black from below, tears, and the hide on his shoulders stands up
     h.dir = 'down'; h.set_level(4); M = h.mem; e = [3]; M['mix'] = lambda x, y: y > e[0] + noise2(x // 2, 5) * 3 - 1
     for k in range(4): pose(h, 'plunge', min(2, k)); yield
-    c.jolt = 3; c.dust(h.x - 7, h.y, 5, -1); c.dust(h.x + 7, h.y, 5, 1)
+    c.jolt = 3; torn(c, h.x - 13, h.y + 1, -1, 9); torn(c, h.x + 13, h.y + 1, 1, 9)
     for k in range(9):
         pose(h, 'plunge', 2 if k < 6 else 3); e[0] = lerp(1, -8, k / 8)
         if k % 2: shed(c, 'char', h.x + (8 if k % 4 == 1 else -8), h.y + 1, 4, 1, 1.2, 0 if k % 4 == 1 else 180, 60, 1.1)

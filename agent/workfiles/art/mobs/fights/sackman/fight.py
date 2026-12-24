@@ -5,6 +5,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..'), HERE]
 from moves import *
 import draw
+from ground import part_of, whole
 F = draw.load()
 if F['_count'][0] > 24: sys.exit('over 24 body frames')
 c = Show(208, 112, False, 21); me = c.hero(122, 90); rnd = random.Random(6)
@@ -77,30 +78,13 @@ def tug(n, end='left'):                         # he hangs on it; each pull cost
     a, b = WAY[f.dir]; f.shake = 0; f.lean = 0; f.pose = 'walk1'; f.dir = end or f.dir
     for i in range(6): v = out((i + 1) / 6) - out(i / 6); f.x -= a * 10 * v; f.y -= b * 6 * v; yield
 # --- his end
-SEEDS = dict(purple=((13, -28), (18, -26)), red=((-17, -16), (-18, -6)), green=((-11, -25), (-17, -22)), head=((-3, -36), (-3, -28)), belly=((-3, -20), (4, -17)), legs=((-4, -4), (6, -4), (0, -7)))
-ink_of = dict(purple='pi', red='riyWb', green='g', head='soW', belly='n', legs='nw')
-def part_of():                                  # each px of the reel to the one it came from
-    out_ = {}
-    for p, v in F['reel'].px.items():
-        out_[p] = min(SEEDS, key=lambda n: min((p[0] - a) ** 2 + (p[1] - b) ** 2 for a, b in SEEDS[n]) - (60 if v in ink_of[n] and v != 'k' else 0))
-    return out_
-def whole(px):                                  # the biggest lump alone, no loose ink
-    left, best = set(px), []
-    while left:
-        lump, edge = [], [left.pop()]
-        while edge:
-            x, y = edge.pop(); lump.append((x, y))
-            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if q in left: left.remove(q); edge.append(q)
-        best = max(best, lump, key=len)
-    return {q: px[q] for q in best}
 def drop(name, vx, vu, spin=.12, rest=400, up=0):
     px = {p: v for p, v in F['reel'].flip().px.items() if PART[-p[0], p[1]] == name} if f.dir == 'left' else {p: v for p, v in F['reel'].px.items() if PART[p] == name}
     for p in PART:
         if PART[p] == name: f.left[p] = False
     px = whole(px); mx, my = round(sum(x for x, _ in px) / len(px)), round(sum(y for _, y in px) / len(px)); q = Piece(ink({(x - mx, y - my): v for (x, y), v in px.items()}), f.x + mx, f.y + rnd.uniform(-2, 4), -my, vx, .15, vu, .26, spin, rest, .32); c.pieces.append(q)
     c.burst('splinter', f.x + mx, f.y, -my, 12, 2, lift=1.8, streak=4, life=30, rest=30, glow=False); c.jolt = 2; return q
-PART = part_of()
+PART = part_of(F['reel'].px)
 def soul(name, x, y, high, look):               # up out of the heap, one look back, then home
     q = F['fx_' + name]; q = q.flip() if look else q; t0 = c.t
     def d(sc, t):

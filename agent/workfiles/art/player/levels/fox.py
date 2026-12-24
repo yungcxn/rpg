@@ -1,5 +1,5 @@
-# fox.py: The Red Fox (hood and pelt). 2 his scarf gets an edge of rust fur; 3 a fox's pelt round the shoulders, its brush at his belt;
-# 4 a low hood of his red cloth with a fur rim, against the back of his head; 5 the hood dropped on his shoulders, the pelt down his back to the hem, the brush thick.
+# fox.py: The Red Fox (hood and pelt). 2 his scarf gets an edge of rust fur; 3 a fox's pelt round the shoulders, its brush on a cord at his belt;
+# 4 a hood of his red cloth with a fur rim round his face; 5 the hood lies lower, under it the pelt down his back to the hem, pale at the flanks, the brush full, its tip white.
 from him import *
 def grid(top, text):                                 # drawn on him as he stands: column 0 is x -10, '.' leaves what is under it
     return {(x - 10, top + y): c for y, r in enumerate(text.strip('\n').split('\n')) for x, c in enumerate(r) if c != '.'}
@@ -70,9 +70,9 @@ FUR = {                                              # rust: the hide u, its lit
 ..ouuuuo....ouuwuw..
 ..ouuwuo....ouuuuw..
 .oouuuuo....owuuw...
-.oouuwuo....ouuw....
-.ouuuuuo....ouuw....
-.ouuwuo.....ouww....
+.oouuwuo....ouuuw...
+.ouuuuuo....ouuuw...
+.ouuwuuo....ouuww...
 ..uwuuo......owu....
 ..w..w........w.....'''),
 (5, 'right'): grid(-10, '''
@@ -82,7 +82,7 @@ FUR = {                                              # rust: the hide u, its lit
 .oouuuwuuuoo........
 ..ouuuuuuuoo........
 ..oouuuuwuoo........
-..oouwuuuuo.........
+..oouuwuuuo.........
 .oouuuuwuoo.........
 .ouuuwuuuoo.........
 .oouuwuuuo..........
@@ -92,15 +92,15 @@ FUR = {                                              # rust: the hide u, its lit
 (5, 'up'): grid(-10, '''
 .oo..............uw.
 .ooouuuuuuuuuuuuuuw.
-.oouuuuuuwwuuuuuoow.
-..ouuwuuuwwuuuwuow..
-..ouuuuuuwwuuuuuow..
-..oouuwuuwwuuwuoow..
-..oouuuuwwwuuuuoow..
-.ooouuuuwwwwuuuooow.
-.oouuwuuwwwwuuwuoow.
-.oouuuuuwwwwuuuuoow.
-..oowuuwwuuwwuuwow..
+.eouuuuuuwwuuuuuuew.
+..eouwuuuwwuuuwuuew.
+..eouuuuuwwuuuuuuew.
+..eouuwuuwwuuwuuuew.
+..eouuuuwwwuuuuuuew.
+.eoouuuuwwwwuuuuuew.
+.eouuwuuwwwwuuwuuew.
+.eouuuuuwwwuuuuuuew.
+..eowuuwwuuwwuuwew..
 ...w.wuw.uw.wuw.w...
 ......w......w......'''),
 }
@@ -148,37 +148,38 @@ HOOD = {                                             # 4: his red cloth against 
 ....wwrrrrrrrrrw....
 ......wwwwwww.......'''),
 (4, 'up'): grid(-13, '''
-.....ooooouuuuu.....
-...oooouuuuuuuuuw...
-...roouuuuuuuuuww...
+.....rrrrrrrrww.....
+...ooooouuuuuuuuw...
+...rooouuuuuuuuww...
 ...rrrrrrrrrrrwrw...
 ....rrrrrrrrrwrw....
 .....rrrrrrrwrw.....
 ......wrrrrwrw......
 ........wrww........'''),
 (5, 'up'): grid(-13, '''
-.....eoooooouuu.....
-...eooouuuuuuuuuw...
-...rrouuuuuuuwwrw...
+.....rrrrrrrrww.....
+...eeoooouuuuuuuw...
+...rroouuuuuuwwrw...
 ...rrrrrrrrrrrwrw...
 ....wrrrrrrrrwrw....
 ......wwrrrrww......'''),
 }
 HEAD = {'down': (-6, -20), 'right': (-6, -20), 'up': (-5, -20)}; NECK = {'down': (-1, -10), 'right': (-2, -10), 'up': (0, -11)}; HIP = {}
 #            points, step, fattest, where it hangs from the neck and how it curls at rest (0 ahead, 90 down, 180 back)
-TAIL = {3: (6, 1.75, 1.7), 4: (6, 1.75, 2.0), 5: (7, 1.42, 2.3)}; CORD = 2.2; SLIM = {'down': .95, 'right': 1, 'up': .9}
+TAIL = {3: (6, 1.75, 1.7), 4: (6, 1.75, 2.0), 5: (7, 1.5, 2.75)}; CORD = 2.2; SLIM = {'down': .82, 'right': 1, 'up': .9}
 ROOT = {'down': (7, 5), 'right': (-3, 5), 'up': (4, 6)}
-CURL = {3: dict(down=(84, 92), right=(128, 160), up=(92, 122)), 4: dict(down=(84, 92), right=(130, 164), up=(92, 126)), 5: dict(down=(84, 92), right=(130, 172), up=(92, 136))}
+CURL = {3: dict(down=(84, 92), right=(128, 160), up=(92, 122)), 4: dict(down=(84, 92), right=(130, 164), up=(92, 126)), 5: dict(down=(84, 90), right=(118, 152), up=(92, 136))}
 #            what the brush does in a blow: frame, where it points at its root, how far it curls on
-WHIP = dict(l1=((0, 108, 30), (3, 100, -20), (5, 222, 40), (9, 196, 30)), l2=((0, 200, 30), (3, 236, 30), (5, 120, -50), (8, 150, 40)), l3=((0, 150, 40), (4, 246, 60), (7, 268, 40), (10, 158, 20), (13, 176, 30)),
-    heavy=((0, 120, 40), (6, 96, -60), (9, 250, 60), (12, 262, 40), (15, 160, 20)), heavy2=((0, 200, 60), (4, 250, 60), (6, 170, 0), (8, 64, -50), (11, 80, -40), (14, 196, 20), (18, 226, 40), (23, 170, 40)))
+WHIP = dict(l1=((0, 140, 10), (1, 118, -10), (2, 204, 6), (6, 196, -16), (11, 160, 20)), l2=((0, 196, 0), (1, 232, 10), (2, 164, 0), (7, 172, 8), (12, 166, 16)),
+    l3=((0, 160, 10), (2, 110, -36), (4, 212, 0), (8, 206, -20), (13, 190, -30), (18, 162, 20)), heavy=((0, 150, 0), (5, 100, -46), (7, 212, 0), (12, 206, -24), (17, 168, 10)),
+    heavy2=((0, 190, 20), (4, 112, -40), (6, 188, 0), (10, 186, 6), (13, 222, 12), (16, 230, 16), (20, 200, -20), (25, 166, 20)))
 def view(fr):                                        # the whirl turns him through all four sides
     o = ('right', 'down', 'left', 'up'); return o[(o.index(fr.dir) + fr.i) % 4] if fr.act == 'spin' else fr.dir
 def turn_to(a, b, k): return a + ((b - a + 180) % 360 - 180) * k
 class Brush:                                         # it wants to lie in its curl, his way and his blows bend it, every point is later than the one before: the tip comes to rest last
     def __init__(s, n, seg): s.n, s.seg, s.q, s.old, s.root = n, seg, [[0, 0, 0, 0] for _ in range(n)], [], None
-    def tick(s, x, y, a, b, floor, wag=lambda k: 0, stiff=1, big=1, cord=CORD):
-        A = B = 0; P = [(0, 0)]; L = [cord] + [s.seg * big] * (s.n - 2)
+    def tick(s, x, y, a, b, floor, wag=lambda k: 0, stiff=1, long=1, cord=CORD):
+        A = B = 0; P = [(0, 0)]; L = [cord] + [s.seg * long] * (s.n - 2)
         for i in range(1, s.n): k = (i - .5) / (s.n - 1); t = math.radians(a + ((b - a + 180) % 360 - 180) * k ** 1.2 + wag(k)); A += math.cos(t) * L[i - 1]; B += math.sin(t) * L[i - 1]; P.append((A, B))
         if s.root is None or math.hypot(x - s.root[0], y - s.root[1]) > 30: s.root = (x, y); [q.__setitem__(slice(0, 2), p) for q, p in zip(s.q, P)]
         dx, dy = x - s.root[0], y - s.root[1]; s.root = (x, y); s.old = [s.pts()] + s.old[:2]
@@ -192,7 +193,7 @@ class Brush:                                         # it wants to lie in its cu
 def cord(P, ox, oy, low):                            # what it hangs on, from the belt to its bound end
     (x0, y0), (x1, y1) = P[:2]; n = max(1, round(math.hypot(x1 - x0, y1 - y0) * 1.5)); return {(round(lerp(x0, x1, i / n) - ox), min(low, round(lerp(y0, y1, i / n) - oy))): 's' for i in range(n + 1)}
 def fluff(P, level, ox, oy, low, big=1, tip=True):   # the brush over its points: thin root, fat past its middle, a slim point; lit from the upper left
-    n, seg, R = TAIL[level]; R *= big; P = P[1:] if len(P) == n else P; n = len(P); N = (n - 1) * 6; out = {}; pale = {3: .86, 4: .84, 5: .84}[level]
+    n, seg, R = TAIL[level]; R *= big; P = P[1:] if len(P) == n else P; n = len(P); N = (n - 1) * 6; out = {}; pale = {3: .86, 4: .84, 5: .74}[level]
     for j in range(N + 1):
         k = j / N; i = min(n - 2, j // 6); f = j / 6 - i; a, b = P[i], P[i + 1]; r = (R * (.26 + .74 * math.sin(min(1, k / .58) * math.pi / 2)) if k < .58 else R * (1 - ((k - .58) / .42) ** 1.35) + .35); cx, cy = lerp(a[0], b[0], f) - ox, min(lerp(a[1], b[1], f) - oy, low - r)
         for X in range(math.floor(cx - r), math.ceil(cx + r) + 1):
@@ -234,13 +235,13 @@ def aim(h, fr, level, v):                            # where the brush wants to 
             return (90 + (A - 160) * .7, 90 + (A - 160 + C) * .8, None, 2)
     if k > .15:
         if side: way = (186 if f > 0 else -6); wag = lambda i: math.sin(t * .52 - i * 3.2) * (10 + 26 * i) * k * f; return turn_to(a, way - 14 * f, k), turn_to(b, way + 10 * f, k), wag, 1.1
-        wag = lambda i: math.sin(t * .4 - i * 2.4) * (14 + 34 * i) * k; return (lerp(a, 66, k), lerp(b, 24, k), wag, 1.1) if v == 'down' else (lerp(a, 90, k), lerp(b, 90, k), wag, 1.1)
+        wag = lambda i: math.sin(t * .4 - i * 2.4) * ((8 + 24 * i) if v == 'down' else (14 + 34 * i)) * k; return (lerp(a, -12, min(1, k * 1.3)), lerp(b, -84, min(1, k * 1.3)), wag, 1.1) if v == 'down' else (lerp(a, 90, k), lerp(b, 90, k), wag, 1.1)
     c = t % 76; flick = 46 * math.sin((c - 50) / 14 * math.pi * 2) * (1 - (c - 50) / 14) if 50 <= c < 64 else 0; d = f if side else 1
     return a, b, lambda i: (math.sin(t * .085 - i * 1.6) * 13 * i + flick * i * i) * d, .8
 def brush(h, fr, level, v, big=1):
     n, seg, _ = TAIL[level]; m = h.mem; B = m.setdefault('brush', Brush(n, seg)); V = 'right' if v == 'left' else v; x, y = ROOT[V]; nx, ny = fr.neck; nx = -1 - nx if v == 'left' else nx; hx = hip(fr, v)
     x = nx + x + hx * .6; x = -1 - x if v == 'left' else x; y = min(ny + y, fr.feet - 5); oy = h.y - h.lift
-    if m.get('seen') != h.t: m['seen'] = h.t; a, b, wag, stiff = aim(h, fr, level, v); B.tick(h.x + x, oy + y, a, b, h.y - .6, wag or (lambda k: 0), stiff, big)
+    if m.get('seen') != h.t: m['seen'] = h.t; a, b, wag, stiff = aim(h, fr, level, v); B.tick(h.x + x, oy + y, a, b, h.y - .6, wag or (lambda k: 0), stiff, (big if not m.get('whip') else 1.66) * ((1 if m.get('whip') else .85 - .13 * min(1, math.hypot(h.vx, h.vy) / 3)) if V == 'down' else 1))
     return B, {**cord(B.pts(), h.x, oy, h.lift - 1), **fluff(B.pts(), level, h.x, oy, h.lift - 1, big * SLIM[V])}
 def hip(fr, v):                                      # how far his hips stand before or behind his neck, against how he stands at rest; right facing
     f = -1 if v == 'left' else 1; q = [x if f > 0 else -1 - x for (x, y), a in fr.part.items() if a in ('tunic', 'leg') and y > fr.feet - 7]; n = fr.neck[0] if f > 0 else -1 - fr.neck[0]; V = 'right' if v == 'left' else v
@@ -260,8 +261,8 @@ def hung(g, h, fr, v, amt=1, reach=1.0):             # the pelt in any pose: fro
         if not row: continue
         lo, hi = min(row), max(row)
         for x, c in row.items(): out[round(x - ax + nx + d), Y + ny] = c
-        if bris > .15 and Y % 3 != 1:                # it bristles: every tuft a px longer at its sides
-            for q in range(1, 1 + round(bris * 1.6)): out[round(lo - ax + nx + d) - q, Y + ny + (q > 1)] = 'o' if V != 'right' or Y % 2 else 'u'; V != 'right' and out.__setitem__((round(hi - ax + nx + d) + q, Y + ny + (q > 1)), 'u' if Y % 2 else 'w')
+        if bris > .15 and Y % 3 != 1:                # it bristles: its tufts a px longer at the sides, every third two
+            for q in range(1, 1 + min(2 if Y % 3 == 2 else 1, round(bris * 1.6))): out[round(lo - ax + nx + d) - q, Y + ny + (q > 1)] = 'o' if V != 'right' or Y % 2 else 'u'; V != 'right' and out.__setitem__((round(hi - ax + nx + d) + q, Y + ny + (q > 1)), 'u' if Y % 2 else 'w')
     return out
 BACK_AT = (180, 180, 250, 340, 30, 165, 180, 180, 180)  # in the roll: where his back is, frame by frame; clockwise, right facing
 COVER = {'down': ((-.2, .5), (-.05, .75), (.1, .95), (.3, 1.1), (.55, 1.15), (.6, 1.1), (-.12, .5)), 'up': ((-.2, .4), (-.2, .3), (.5, 1.15), (.35, 1.1), (.15, 1), (-.05, .85), (-.15, .6))}  # rolling at us or away: what part of him, top to bottom, the pelt covers
@@ -271,6 +272,28 @@ def upright(dir, i):                                 # dive and rise of the side
     if i == 7: return g
     f = -1 if dir == 'left' else 1; g.neck = (o.neck[0] + f, o.neck[1]); a = o.head; g.head = (a[0] + f, a[1] + f, a[2] + 1, a[3] + 1); g.part = {(x, y): 'ink' if c == 'k' else ('face' if c in 'oeWs' else 'hair') if y < g.neck[1] else 'cloth' if c in 'rip' else 'hand' if c in 'oes' else 'leg' if y > g.feet - 4 else 'tunic' for (x, y), c in g.px.items()}; return g
 TUFT = ('uoouuw', 'uouuuw', 'wuuuww'); RUST = {'r': 'u', 'i': 'u', 'p': 'w'}
+#            the ball: where the brush lies round it, from his belt to its tip, then the red of cape or hood that shows beside it; right facing
+WRAP = {('right', 2): ((-9, -4), (-10, -10), (-6, -15), (0, -15), (4, -13)), ('right', 3): ((-1, -18), (5, -18), (9, -13), (9, -6), (6, -1)),
+    ('right', 4): ((7, -13), (9, -8), (8, -3), (3, 0), (-2, 0)), ('right', 5): ((-5, 0), (-10, -2), (-10, -8), (-7, -13), (-3, -15)),
+    ('down', 1): ((2, -14), (5, -17), (4, -20), (0, -21)), ('down', 2): ((3, -12), (6, -15), (9, -13), (10, -8)), ('down', 3): ((4, -14), (9, -12), (10, -7), (8, -2), (3, 0)), ('down', 4): ((9, -12), (10, -7), (8, -2), (3, 0), (-2, 0)),
+    ('down', 5): ((9, -10), (10, -5), (7, -1), (1, 0)), ('down', 6): ((4, -5), (7, -4), (9, -6), (9, -10)), ('down', 7): ((4, -5), (7, -4), (9, -5), (9, -8)),
+    ('up', 1): ((4, -7), (8, -5), (10, -8), (9, -13)), ('up', 2): ((4, -4), (9, -4), (11, -8), (9, -13)), ('up', 3): ((3, -2), (8, -3), (10, -8), (8, -14)), ('up', 4): ((0, -1), (6, -1), (10, -4), (9, -11)),
+    ('up', 5): ((-2, 0), (5, 0), (9, -4), (10, -9), (9, -14)), ('up', 6): ((-3, 0), (4, 0), (9, -3), (9, -8), (5, -11)), ('up', 7): ((7, -9), (9, -5), (7, -1), (1, 0))}
+REDS = {('down', 1): (-7, 6, -9), ('down', 2): (-6, 5, -6), ('up', 6): (-6, 7, -8), ('up', 7): (-6, 7, -7)}
+def along(P, n):                                     # n points at even steps on a bent line
+    D = [0]; [D.append(D[-1] + math.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(P, P[1:])]; out = []
+    for i in range(n): t = D[-1] * i / (n - 1); j = next((j for j in range(len(P) - 2, 0, -1) if D[j] <= t), 0); k = (t - D[j]) / (D[j + 1] - D[j]); out.append((lerp(P[j][0], P[j + 1][0], k), lerp(P[j][1], P[j + 1][1], k)))
+    return out
+def balled(h, fr, level):                            # from 3 on: hair, face and red stay seen in the ball, the brush lies close round it and turns with it
+    f = -1 if fr.dir == 'left' else 1; V = 'right' if f < 0 else fr.dir; px = dict(fr.px if f > 0 else mir(fr.px)); n, seg, _ = TAIL[level]; W = along(WRAP[V, fr.i], n - 1); limb = {q for q, c in px.items() if c in 'oeWs'}
+    B = h.mem.setdefault('brush', Brush(n, seg)); w = [(x if f > 0 else -1 - x, min(y, -1)) for x, y in [W[0]] + W]; x0, y0 = w[0]
+    if h.mem.get('seen') != h.t: h.mem['seen'] = h.t; B.old = [B.pts()] + B.old[:2] if B.root else []; B.root = (h.x + x0, h.y - h.lift + y0); B.q = [[x - x0, y - y0, 0, 0] for x, y in w]
+    if (V, fr.i) in REDS:
+        a, b, y = REDS[V, fr.i]
+        for x in range(a, b + 1): px.update({(x, y + j): c for j, c in ((0, 'r' if x < b - 2 else 'w'), (1, 'w' if x > b - 4 or level < 4 else 'r')) if (x, y + j) in px and (x, y + j) not in limb})
+    q = ink(fluff([(0, 0)] + W, level, 0, 0, 0)); front = {p: c for p, c in q.items() if p[1] <= 1 and p not in limb and not (c == 'k' and p in px and px[p] == 'k')}
+    back = {} if (V, fr.i) not in (('down', 1), ('down', 2), ('down', 6), ('down', 7)) else front; front = {} if back else front
+    return Look(*(mir(p) if f < 0 else p for p in (px, back, front)))
 def tumbled(h, fr, level):                           # he is a ball: the pelt goes round with him, tufts out, the hood between it and his hair, the brush flung round behind the spin
     f = -1 if fr.dir == 'left' else 1; side = fr.dir in ('left', 'right'); px = fr.px if f > 0 else mir(fr.px); cx = sum(x for x, _ in px) / len(px); cy = sum(y for _, y in px) / len(px); thick = (0, 0, 1.2, 1.9, 2.1, 2.7)[level]; out = {}
     behind = {}; body = {q: RUST.get(c, c) for q, c in px.items()} if level > 2 else dict(px); n, seg, _ = TAIL.get(level, (0, 0, 0)); limb = lambda q: px.get(q) in ('o', 'e', 'W', 's')
@@ -307,10 +330,14 @@ def tumbled(h, fr, level):                           # he is a ball: the pelt go
         else: behind = {b: c for b, c in q.items() if b[1] <= 1}
     front = {q: c for q, c in front.items() if q[1] <= 1}
     return Look(*(mir(p) if f < 0 else p for p in (body, behind, front)))
-def dress(h, fr, level):
+def dress(h, fr, level):                             # by night the white tip of the brush is a dull brown, never blue
+    q = worn(h, fr, level)
+    if h.c.sc.night: over = {**q.behind, **q.body, **q.front}; q.glow = {**q.glow, **{p: 'u' for d in (q.behind, q.front) for p, c in d.items() if c == 'W' and over[p] == 'W' and (d is q.front or p not in q.body and p not in q.front)}}
+    return q
+def worn(h, fr, level):
     mood(h, fr)
     if fr.roll and fr.dir in ('left', 'right') and fr.i in (1, 6, 7): fr = upright(fr.dir, fr.i)
-    if fr.roll: return tumbled(h, fr, level)
+    if fr.roll: return balled(h, fr, level) if level > 2 else tumbled(h, fr, level)
     v = view(fr); V = 'right' if v == 'left' else v; f = -1 if v == 'left' else 1; m = h.mem; px, part = (mir(fr.px), mir(fr.part)) if f < 0 else (fr.px, fr.part); K = m.get('grow', 1); front = {}; behind = {}
     skin = {q for q, a in part.items() if a in ('hand', 'face')}; hair = {q for q, a in part.items() if a == 'hair'}
     fur = hung(FUR[level, V], h, fr, v, .5 if level < 3 else 1, K); lay = ink(fur); ny = fr.neck[1]
@@ -320,7 +347,7 @@ def dress(h, fr, level):
         lay = {**keep, **{q: 'k' for q in own if lay.get(q, 'k') != 'k' and any(keep.get((q[0] + a, q[1] + b), 'k') != 'k' for a, b in ((-1, 0), (0, -1)))}}
     tail = {}
     if level > 2:
-        big = m.get('fat', 1) * (1 + (.28 if V == 'right' else .1) * min(1, max(math.hypot(h.vx, h.vy) / 3.4, m.get('whip') is not None))); B, t = brush(h, fr, level, v, big); tail = ink(t) if f > 0 else mir(ink(t)); tail = {q: c for q, c in tail.items() if q not in skin}
+        big = m.get('fat', 1) * (1 + ((.2, .2, .08)[level - 3] if V == 'right' else .1) * min(1, max(math.hypot(h.vx, h.vy) / 3.4, m.get('whip') is not None))); B, t = brush(h, fr, level, v, big); tail = ink(t) if f > 0 else mir(ink(t)); tail = {q: c for q, c in tail.items() if q not in skin}
     hood = {}
     if level > 3 and m.get('low', 0) > -5:
         a = fr.head; hx, hy = HEAD[V]; x0 = -1 - a[1] if f < 0 else a[0]; g = at(HOOD[level, V], x0 - hx, a[2] - hy - m.get('low', 0)); s = m.get('s', (0, 0))[0] * f
@@ -328,28 +355,27 @@ def dress(h, fr, level):
         hood = ink(g); hood = {q: c for q, c in hood.items() if q in g or q not in skin and not (q in hair and V != 'right')}; hood = {q: c for q, c in hood.items() if px.get(q) != 'W' and part.get(q) != 'hand'}
     if level > 2: lay.update(belt(fr, V, px, part, lay))
     if V == 'right': front = {**lay, **hood}; behind = tail
-    elif V == 'down': front = {**lay, **hood}; behind = tail      # from the front it hangs behind his leg
+    elif V == 'down': front = {**lay, **({q: c for q, c in tail.items() if q[0] > fr.neck[0] + 4 and q[1] > ny + 5} if level > 4 else {}), **hood}; behind = tail      # from the front it hangs behind his leg, at 5 over the edge of the long hide
     else: front = {**lay, **tail, **hood}
     if V == 'right' and level > 2:
-        W = m.get('whip'); round_ = W and W[0] == 'heavy2' and 5 <= h.t - W[1] <= 12      # in the last heavy it goes once all round him, before his legs
-        front.update({q: c for q, c in tail.items() if (round_ or q[0] <= fr_x(fr, f)) and q[1] > ny + (5 if round_ else 3)})
+        front.update({q: c for q, c in tail.items() if q[0] <= fr_x(fr, f) and q[1] > ny + (-9 if m.get('whip') else 3)})
     if level > 2 and m.get('whip') and len(B.old) > 1: behind = {**smear(B, h, f), **behind}
     if f < 0: front, behind = mir(front), mir(behind)
     return Look({q: 'w' if level > 4 and c == 'u' and fr.part.get(q) == 'tunic' else c for q, c in fr.px.items()}, behind, front)      # 5: a dark coat under the pelt, so the man is seen in it
 def fr_x(fr, f): return (fr.neck[0] if f > 0 else -1 - fr.neck[0]) - 2      # the brush lies over the pelt behind his hip, under it before it
-class Tuft(Piece):                                   # a lock of loose hair: thrown, soon slowed by the air, rocks down, lies, thins out in 15 frames
+class Tuft(Piece):                                   # a lock of loose hair: thrown, soon slowed by the air, rocks down, lies, thins out in 8 frames
     def __init__(s, *a, **k): super().__init__(*a, **k); s.swing = random.random() * 6
     def step(s):
-        if not s.down: s.vx *= .9; s.vy *= .9; s.vu = max(-.55, s.vu * .93); s.x += math.sin(s.t * .3 + s.swing) * .5
+        if not s.down: s.vx *= .9; s.vy *= .9; s.vu = max(-.8, s.vu * .93); s.x += math.sin(s.t * .3 + s.swing) * .5
         super().step()
     def draw(s, sc):
-        if s.lie > 15 or s.t <= s.wait: return
+        if s.lie > 8 or s.t <= s.wait: return
         a = s.px[1 if s.down else int(s.t * .16 + s.swing) % 2]; m = 1 if math.sin(s.swing) > 0 else -1; low = max(y for _, y in a)
-        sc.put(Cell({(x * m, y - low): 'w' if s.lie > 9 else c for (x, y), c in a.items() if s.lie < 7 or x > (s.lie - 7) // 3}), s.x, s.y, lift=s.up, shadow=False, z=s.z)
+        sc.put(Cell({(x * m, y - low): 'w' if s.lie > 5 else c for (x, y), c in a.items() if s.lie < 4 or x > (s.lie - 4) // 2}), s.x, s.y, lift=s.up, shadow=False, z=s.z)
 def lock(*rows): return {(x, y): c for y, r in enumerate(rows) for x, c in enumerate(r) if c != '.'}
 LOCKS = ((lock('.oou', 'ouw.', 'uw..'), lock('oou.', 'wuuw')), (lock('oo..', 'uou.', '.wuw'), lock('.oou', 'uuww')), (lock('.oo', 'ouw', 'uw.'), lock('ooou', '.uww')))
 def tufts(c, x, y, up, n, power=1.2, way=0, wide=360, lift=.9):
-    for i in range(n): a = math.radians(way + ((i + .5) / n - .5) * wide + random.uniform(-18, 18)); v = power * random.uniform(.6, 1.3); c.pieces.append(Tuft(LOCKS[(i + c.t) % 3], x + random.uniform(-3, 3), y + random.uniform(-1, 2), max(1, up + random.uniform(-3, 3)), math.cos(a) * v, math.sin(a) * v * .4, lift * random.uniform(.6, 1.4), g=.09, rest=15, bounce=0, z=-2))
+    for i in range(n): a = math.radians(way + ((i + .5) / n - .5) * wide + random.uniform(-18, 18)); v = power * random.uniform(.6, 1.3); c.pieces.append(Tuft(LOCKS[(i + c.t) % 3], x + random.uniform(-3, 3), y + random.uniform(-1, 2), max(1, up + random.uniform(-3, 3)), math.cos(a) * v, math.sin(a) * v * .4, lift * random.uniform(.6, 1.4), g=.09, rest=8, bounce=0, z=-2))
 def swept(c, x, y, r, a, b, life=40, wide=2.6):      # the brush has gone through the grass: a bent streak, laid dark, torn at its thin end, gone after 40 frames
     t0 = c.t; seed = random.randrange(999); px = {}
     for i in range(120):
@@ -364,17 +390,17 @@ def live(c, h, level):                                # at rest the brush flicks
 def step(c, h, level, run):
     if level < 3 or not run: return
     b = {'right': -1, 'left': 1}.get(h.dir, 0); k = h.mem['foot'] = (h.mem.get('foot', 0) + 1) % 4; x = h.x + b * 9; y = h.y + (0 if b else -3 if h.dir == 'down' else 3)
-    if k == 1 and level < 5 or level == 5 and k % 2: tufts(c, x, y, 6, 1, .5, 180 if b < 0 else 0, 60, .7)
+    if k == 1: tufts(c, x, y, 6, 1, .5, 180 if b < 0 else 0, 60, .7)
     if level == 5 and k % 2 == 0: c.burst('turf', x + b * 5, y, 1, 3, 1.1, 180 if b < 0 else 0 if b else 90, 90, lift=1.0, shape='leaf', rest=12, glow=False)
 def rolled(c, h, level):
-    tufts(c, h.x, h.y, 8, (0, 0, 1, 1, 2, 3)[level], 1.2); f = h.f
+    tufts(c, h.x, h.y, 8, (0, 0, 1, 1, 1, 2)[level], 1.2); f = h.f
     def later(sc, t, t0=c.t):
         if t == t0 + 9 and level > 3: swept(c, h.x - f * 4, h.y - 2, 11 + level, *((200, 60) if f > 0 else (-20, 120)), wide=1 + .4 * level)
     c.each.append(later)
 def struck(c, h, level, move): h.mem['whip'] = (move, h.t)
 def landed(c, h, level, move, foe):
     big = move in ('l3', 'heavy', 'heavy2'); h.mem['up'] = 1 + .5 * big; f = h.f
-    tufts(c, h.x - f * 5, h.y, 9, (0, 0, 0, 1, 1, 1)[level] + big + (big and level > 4), 1.1, 180 if f > 0 else 0, 130, 1.1)
+    tufts(c, h.x - f * 5, h.y, 9, (0, 0, 0, 0, 0, 1)[level] + big, 1.1, 180 if f > 0 else 0, 130, 1.1)
     if big and level > 3: swept(c, h.x - f * 2, h.y - 2, 12 + 2 * level, *((175, 50) if f > 0 else (5, 130)), wide=1 + .4 * level); c.dust(h.x - f * 14, h.y, 2 + level - 3, -f)
 def coil(h, level, st):                              # a brush that runs round him: st a (where its tip is, degrees), y (height), r (how wide), big, len (degrees)
     n = TAIL[level][0]
@@ -400,9 +426,9 @@ def rise2(c, h):                                     # loose hair comes out of t
     for k in range(5): st['t'] = 11 + k; h.mem['grow'] = min(1, .3 + .18 * k); yield
     h.over.remove(g); h.mem['grow'] = 1; h.mem['up'] = 1.6; tufts(c, h.x, h.y, 11, 2, 1.2, 0, 360); yield from h.stand(4)
 def rise3(c, h):                                     # a brush runs a ring round his feet, climbs him as he turns with it, and is the pelt; its end drops out last and bobs
-    st = dict(a=0, y=1, r=15, big=1.1, len=20); C = coil(h, 4, st); h.over += C
+    st = dict(a=250, y=9, r=2, big=.6, len=10); C = coil(h, 4, st); h.over += C
     for k in range(13):
-        q = k / 12; e = soft_(q); st.update(a=20 + 620 * q ** .85, y=1 + 10 * e, r=lerp(16, 9, e), len=min(200, 40 + 40 * k)); k > 2 and turned(h, (k - 3) // 2)
+        q = k / 12; e = soft_(q); o = soft_(min(1, k / 4)); st.update(a=250 + 480 * q ** 1.1, y=lerp(9, 1 + 10 * e, o), r=lerp(2, lerp(17, 9, e), o), big=lerp(.6, 1.1, o), len=min(200, 10 + 38 * k)); k > 2 and turned(h, (k - 3) // 2)
         if k in (1, 4): tufts(c, h.x, h.y, 3, 1, 1.4); [c.burst('turf', h.x + 15 * f, h.y + 1, 1, 2, 1.2, 0 if f > 0 else 180, 90, lift=1.2, shape='leaf', rest=12, glow=False) for f in (-1, 1)]
         yield
     [h.over.remove(g) for g in C]; h.set_level(3); h.act, h.i = 'idle', 0; h.mem['up'] = 1.6; c.jolt = 2; tufts(c, h.x, h.y, 10, 2, 1.4, 0, 180)
@@ -411,16 +437,16 @@ def rise4(c, h):                                     # he bends, takes hold behi
     h.set_level(4); h.mem['low'] = -7
     for k in range(4): h.act, h.i = 'cleave', 3 if k < 2 else 2; yield
     for k in range(6): h.mem['low'] = round(lerp(-5, 1, soft_((k + 1) / 6))); h.act, h.i = ('cleave', 2 if k < 2 else 3) if k < 4 else ('idle', 0); yield
-    h.mem['up'] = 1.5; tufts(c, h.x, h.y, 14, 3, 1.3, 0, 360); c.dust(h.x - 6, h.y, 3, -1); c.dust(h.x + 6, h.y, 3, 1); h.mem['whip'] = ('l1', h.t)
+    h.mem['up'] = 1.5; tufts(c, h.x, h.y, 14, 2, 1.3, 0, 360); c.dust(h.x - 6, h.y, 3, -1); c.dust(h.x + 6, h.y, 3, 1); h.mem['whip'] = ('l1', h.t)
     for y in (1, 1, 0, -1, -1, 0): h.mem['low'] = y; yield
 def rise5(c, h):                                     # down on his heels; the great brush sweeps the grass flat round him, twice, and closes over him; he stands up in it and shakes it out
-    st = dict(a=0, y=1, r=20, big=1.0, len=30); C = coil(h, 5, st); h.over += C
+    st = dict(a=250, y=9, r=2, big=.6, len=10); C = coil(h, 5, st); h.over += C
     for k in range(14):
-        q = k / 13; e = soft_(max(0, (q - .45) / .55)); st.update(a=700 * soft_(q) ** .9, y=1 + 9 * e, r=lerp(20, 8, e), big=lerp(.9, 1.5, q), len=min(230, 30 + 34 * k)); h.act, h.i = 'cleave', 3 if k < 2 else 2
+        q = k / 13; e = soft_(max(0, (q - .45) / .55)); o = soft_(min(1, k / 4)); st.update(a=250 + 560 * q ** 1.15, y=lerp(9, 1 + 6 * e, o), r=lerp(2, lerp(20, 8, e), o), big=lerp(.6, lerp(.9, 1.5, q), o), len=min(230, 10 + 34 * k)); h.act, h.i = 'cleave', 3 if k < 2 else 2
         if k in (4, 7): swept(c, h.x, h.y - 1, 18, 180 * (k == 7), 180 * (k == 7) + 190, 44, 3.4)
         if k in (3, 5, 7): [c.burst('turf', h.x + 20 * f, h.y + 1, 1, 2, 1.6, 0 if f > 0 else 180, 90, lift=1.4, shape='leaf', rest=14, glow=False) for f in (-1, 1)]
         yield
-    [h.over.remove(g) for g in C]; h.set_level(5); h.act, h.i = 'idle', 0; h.mem['up'] = 2.6; c.jolt = 4; tufts(c, h.x, h.y, 12, 5, 1.9, 0, 360, 1.3); [c.dust(h.x + 8 * f, h.y, 6, f) for f in (-1, 1)]
+    [h.over.remove(g) for g in C]; h.set_level(5); h.act, h.i = 'idle', 0; h.mem['up'] = 2.6; c.jolt = 4; tufts(c, h.x, h.y, 12, 3, 1.9, 0, 360, 1.3); [c.dust(h.x + 8 * f, h.y, 6, f) for f in (-1, 1)]
     for j, f in enumerate((1.5, 1.4, 1.2, .95, .95, 1.05, 1, 1)):
         h.mem['fat'] = f; h.mem['s'] = ((3, -3, 2, -2, 1, -1, 0, 0)[j], 0); j == 1 and h.mem.update(whip=('heavy', h.t)); yield
 PASSIVES = {}

@@ -455,6 +455,10 @@ design forms: the user's decisions on the forms (morphs)
     water. She stays as long as the key is held (2026-12-24), a salvo a stage, the stick aims.
   - held heavies charge in three stages, stage n opens with weapon level n (his words on the anchor,
     "just like the other weapons"; for the others the session's reading), but for the feather's.
+  - the bow in game (2026-12-24, the session's picks of swap.txt's open points): 40 ticks, he
+    stands; the new hat counts from the tick it turns under water, cut before it he keeps the old
+    one; the dash and a blow cut it at any tick, light and heavy wait for its end, the swap key
+    once more begins the next. All five hats are his with the ring until the tree has nodes.
   - in game (the user 2026-12-24, q and a, confirmed): foes turn to the dead sailors: one within 60
     px of a foe is its aim, one hit fells him. Dash with the stick against his look is the hop back.
     A big foe is held short: anchor 90 ticks, arm 120 or a salvo or three blows; it strikes ahead,
@@ -462,9 +466,13 @@ design forms: the user's decisions on the forms (morphs)
     and the two held. The ship always hangs at the top of the view, bow the way he last looked
     along x; facing up 30 px higher.
 - the alien (the user 2026-12-24, replaces 12-23's four): seven weapons, the one in hand sets his
-  body: Plumb the first grey one as he is, Shard, Nerve, Lure and Colony a new body each, Red Arms
-  the skirt, Mantis Arms the shell. The Husk is out. Their words: taste/alien.txt; the rules a
-  weapon: plans/form-alien.txt.
+  body: Plumb the first grey one as he is, Red Arms the skirt, Mantis Arms the shell; Shard, Nerve
+  and Colony a new body each; Lure the deep one made a lamp fish (q and a: same head and build, in
+  yellow and dark blue, the lamps grown from his crest). The Husk is out. Their words:
+  taste/alien.txt; the rules a weapon: plans/form-alien.txt.
+  The shell one's chameleon (q and a): his leap ends unseen, only outline and eyes drawn, foes run
+  to where he leapt from; it holds as long as he walks slowly, no clock; running, a blow taken or
+  his own blow ends it, and that one blow is the big one (a hole twice as large, from behind).
   Two of them live off the mobs: Shard strikes with the learnt mob's own mechanic, every kind;
   Colony takes what a felled light mob leaves on the ground, every light kind.
   A mob added without its answer must not compile (the user 2026-12-24: "compilation refuses
@@ -485,6 +493,18 @@ design forms: the user's decisions on the forms (morphs)
   dark, brown face and body, one roll of purple behind the nape; 3 all dark, long ears, pale eyes,
   two waves that run up his back. The same on both sides of him, never split. A stride and a blow
   move the waves, tufts fly; a weapon keeps its own smear. workfiles/art/wolf/levels.py.
+- werewolf weapons (the user 2026-12-24, words: taste/forms.txt; drawn: workfiles/art/wolf/): the
+  change in and back is Out of his Back, the change of weapon Each Its Own Way. Eight weapons:
+  - claws: The Beast Rises, all four presses; each landed claw also stays in the foe as a stack,
+    clawed, 5 at most, seen in its body; the fifth tears them all out at once by itself, one big
+    hit, back to 0. Neither heavy spends them. From level 2 a landed blow gives slowness too.
+  - night: Nightfall; at night he is a bit quicker with it.
+  - iron jaw: Wound Up, worn round his head as a muzzle, with more movement (open: page 2).
+  - tree: Timber and Root Ball in one rule, the tree carried in his mouth (open: page 2).
+  - bone: Gnawed Sharp's lights, Buried's heavies.
+  - howl: Full Chest; the howl gives fearshock (combat.txt statuses).
+  - the Ring and the Oldest, a weapon each; the Oldest gets another look, its attacks stay (page 2).
+  What They Left in Him is the zombie's now (plans/form-zombie.txt).
 - form gates (2026-12-04): the werewolf runs through fire; a mist barrier only the vampire
   passes; every ability's first level a found tool item, each form's first base attack from
   the start; weapons and special right hand items human only, the left hand every form;
