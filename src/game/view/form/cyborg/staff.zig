@@ -300,7 +300,7 @@ fn wheels(
         const deg = hand_grip.turned(view.dir, age * 30);
         const shoulder = view.spot(feet, 3, 10);
         cyborg_ink.bar(view.scratch, shoulder, at, 3, 2, &.{ .purple, .navy });
-        view.scratch.lay(view.layer.pen(), .ink, look.floor);
+        view.scratch.lay(view.layer.lit_pen(), .ink, look.floor);
         cut(view, at, deg, 1, look.floor);
         _ = shaft.locked(view.layer.pen(), view.scratch, at, deg, 0, look);
         mowed(view, view.spot(feet, 11, 0), ticks / 2);

@@ -48,6 +48,7 @@ test "pan: middle at the listener, sides grow with the offset, capped" {
 pub const bank = @import("engine:audio/bank.zig").Of(
     recipe.Id,
     &recipe.offsets,
+    &recipe.widths,
     @embedFile("sfx_adpcm"),
 );
 
@@ -58,6 +59,7 @@ test "every sound has samples, all short but thunder and what is named here" {
             .thunder, .thunder_near, .tripod_wake, .lightning_strike, .glove_cut_in => true,
             .ogre_blow_3, .ogre_blow_4, .cobra_death, .demon_cold => true,
             .suit_choke_1, .suit_choke_2, .suit_choke_3 => true,
+            .cyborg_punch_load3_hold, .cyborg_punch_load4_hold, .cyborg_punch_load5_hold => true,
             else => false,
         };
         const most: usize =
@@ -140,6 +142,8 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .demon_lit_5 => 4,
             .demon_lit_4, .demon_hurl_c => 3,
             .demon_lit_3, .demon_gather, .demon_hurl_b => 1,
+            // the click that runs along the staff as it leaps, picked by ear (2026-12-24)
+            .cyborg_staff_jump_3 => 1,
             else => 0,
         };
         var meter: Meter = .init(audio_synth.rate, 1);
@@ -160,6 +164,7 @@ const snr_floor_db = 21.0;
 test "every sound survives the codec: snr against its render above the floor" {
     const gpa = std.testing.allocator;
     var worst: f64 = std.math.inf(f64);
+    @setEvalBranchQuota(10_000);
     for (std.enums.values(recipe.Id)) |sound| {
         const made = recipe.sounds.get(sound);
         const pcm = try gpa.alloc(i16, made.samples());

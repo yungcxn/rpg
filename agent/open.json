@@ -23,10 +23,141 @@
   ],
   "jobs": [
     {
+      "id": "dev-tool-nits",
+      "title": "ctl, review page and recorder nits",
+      "topic": "tools",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [],
+      "est": 140,
+      "begun": "2026-12-05 00:00",
+      "subs": [
+        {
+          "id": "tool-nits",
+          "title": "tool nits: px free, ctl, bless",
+          "state": "idea",
+          "notes": [
+            "px free: no reserved blank frames, 20 rects only; ctl cannot hide hud",
+            "shot scripts need a creature hold",
+            "-Dbless rewrites 8 passing goldens' sound lines; banger never at night"
+          ]
+        },
+        {
+          "id": "restore-enum-change",
+          "title": "ctl restore of a dump into a library with a changed enum panics (index 170, len 37)",
+          "state": "ready",
+          "notes": [
+            "2026-12-13: dump with particle kind slow_mist added, reload HEAD lib, restore: panic",
+            "dump.zig should drop or default a value the new enum lacks, never index with it",
+            "again 2026-12-20: hot reload after particle Id grew 45 to 62: index 170, len 62"
+          ]
+        },
+        {
+          "id": "gate-stamp-art",
+          "title": "gate: art scripts another session writes keep a green full run unstamped",
+          "state": "ready",
+          "notes": [
+            "gate.zig counts: agent/workfiles/art is no step's input; seen 2026-12-23"
+          ]
+        },
+        {
+          "id": "ctl-shot-dir",
+          "title": "ctl shot into a missing folder writes nothing and answers no err",
+          "state": "ready",
+          "notes": [
+            "seen 2026-12-17 (glove page): a whole run of shots lost, crop found no files",
+            "make the dir or answer err; a test in the ctl tests"
+          ]
+        },
+        {
+          "id": "ctl-pad-first-press",
+          "title": "ctl pad: a d-pad press just after plugging did not move the cursor",
+          "state": "idea",
+          "notes": [
+            "pad dpad_down, step 1, pad: cursor stayed; a later pad cross lifted fine",
+            "unchecked: plug edge in pad.Reader or ctl; seen in lane hud-bag shots"
+          ]
+        },
+        {
+          "id": "recorder-sim-commands",
+          "title": "recorder: node, wear and hit change the sim but are not recorded",
+          "state": "idea",
+          "notes": [
+            "src/game/dev/Recorder.zig sim_commands; a recording with them replays wrong",
+            "status and level added 12-08 (fallow-scythe)"
+          ]
+        },
+        {
+          "id": "review-nits",
+          "title": "review pages and board nits",
+          "state": "idea",
+          "notes": [
+            "review.js scenes mode; px grade lacks house stamps; no night or motion",
+            "letters on panes a-d: take a pane label field (weapon-look's wl_relabel helper)",
+            "page tool: text grid sources and per frame names have no spec word yet"
+          ]
+        },
+        {
+          "id": "stop-hook-young-page",
+          "title": "the stop hook sends back over a page made minutes ago: skip pages under 10 minutes",
+          "state": "ready",
+          "notes": [
+            "noticed 12-22 and 12-23: a draft page had to be trashed and built again"
+          ]
+        },
+        {
+          "id": "page-check-hang",
+          "title": "zig build page --check hangs when its firefox profile asks for a cache rebuild",
+          "state": "ready",
+          "notes": [
+            "InvalidateCaches=1 in scratch/ff-profile/compatibility.ini: firefox restarts itself",
+            "fix: page.zig shoot drops that line first; it cost 5 min and 5 failed checks 12-23"
+          ]
+        },
+        {
+          "id": "hook-git-in-text",
+          "title": "hook: git words inside a heredoc or string are no git command",
+          "state": "ready",
+          "notes": [
+            "12-23: a handoff naming the forbidden git commands in its text was refused"
+          ]
+        },
+        {
+          "id": "session-claims-race",
+          "title": "session tool: files one session writes are booked to another whose call ran meanwhile",
+          "state": "ready",
+          "notes": [
+            "hook.zig touched() claims all changed by ctime; 4 times on 12-23, bodies cyborg wolf mobs",
+            "claim only unheld files the command names? and session.zig: drop <path>, one claim",
+            "take silently drops the job's older claims, the code seat too: say it or add to them"
+          ]
+        },
+        {
+          "id": "post-hook-wrong-owner",
+          "title": "post hook: a file one session writes goes to another whose shell call ran then",
+          "state": "done",
+          "notes": [
+            "hook.zig post: hold.claim of split.own; seen 12-24: navy_moves.py, scarf_moves.py",
+            "fix idea: claim from a shell call only what the command names or lies in own claims"
+          ]
+        },
+        {
+          "id": "gate-stamp-workfiles",
+          "title": "gate: another session's art working files no longer cost the full run its stamp",
+          "state": "idea",
+          "notes": [
+            "12-24: green 52 of 52 unstamped, only agent/workfiles/art of others had changed",
+            "leave out of the print what no gate step reads (agent/tool/gate.zig)"
+          ]
+        }
+      ]
+    },
+    {
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-23 23:05",
       "after": [],
       "notes": [
@@ -194,20 +325,28 @@
         {
           "id": "cyborg-machine-base",
           "title": "cyborg: the machine sound base in the engine: its language, its synth, stereo width",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "drafted, checked 12-24: scratch/cyborg4/port (361 sounds equal r9, 33 audio tests pass)",
-            "lands with cyborg-sounds-game: patches in port/patches; then kb/sound.txt, README lines",
-            "copy with old and new sounds side by side: scratch/cyborg4/wire (base: wire_base)"
+            "in main, not committed; 361 sounds equal page 8; gate still to run",
+            "closes with cyborg-sounds-game: old and new sounds stand side by side till then"
           ]
         },
         {
           "id": "cyborg-sounds-game",
           "title": "cyborg: picked sounds in game for the arms playable today: staff, fangs, punch, pipe",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "staff_b lightning rod, fangs_b winch, punch_c engine block, pipe_a furnace glass",
-            "sets: scratch/cyborg4/sound/r9/voice/; fork stays; takes cut for the bank"
+            "staff_b, fangs_b, punch_c in and read 12-24; pipe_a runs; then gain into arm_sound.play",
+            "then goldens (sound lines only), gate --gpu --full, docs as the handoff says"
+          ]
+        },
+        {
+          "id": "cyborg-old-releases",
+          "title": "cyborg: the old charge, cannon and punch releases out once the buster has its own set",
+          "state": "idea",
+          "notes": [
+            "cyborg_punch_1..5 play nowhere since 12-24; Kept ids: taking them out moves the ambience",
+            "after cyborg-cannon-game; recipe/form/cyborg.zig, sfx.zig, test_mix, listen/wolf.zig"
           ]
         },
         {
@@ -249,7 +388,7 @@
         {
           "id": "cyborg-arms-idle",
           "title": "cyborg: the picked way at rest for each arm in game, no long weapon cut off at the ground",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "picked 12-23, no new round: hand saber buster umbrella thrower drill fork, else back",
             "at_rest.zig place_of: one way an arm, const way and folded go; needs the code seat",
@@ -268,7 +407,7 @@
         {
           "id": "cyborg-strikes-night",
           "title": "cyborg: an arm that strikes at night stays as dark as he is, only its light glows",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "steel jumps to noon colours in a strike: scratch/cyborg4/night/hit.png",
             "fight/Layer.zig lit_pen is there (at rest uses it); goes with each arm's rework"
@@ -394,7 +533,7 @@
         {
           "id": "cyborg-arm-signs",
           "title": "cyborg: a sign for each of the twelve arms in the hud, full, half and edge",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "all 36 cells drawn and looked at 12-24: workfiles/art/ui/signs/cyborg_<arm>.txt",
             "next, code seat: px put row 45 from column 140, 3 an arm, order as arm_band; set_sign",
@@ -886,7 +1025,7 @@
           "title": "pirate: gun, anchor, cutlass, coin and captain sounds anew, a fitting one a deed",
           "state": "idea",
           "notes": [
-            "waits: cyborg's new base is in scratch/cyborg4/sound/r9/lib, his page not judged yet",
+            "base in main: audio/made/machine.zig; wiring: scratch/cyborg4/wiring.txt; kb/sound.txt",
             "first a list a weapon: every deed and what really sounds there (coin: a coin)",
             "flag: b b c d a d a d a, balanced by the session, no page; the rest five ideas anew"
           ]
@@ -908,7 +1047,7 @@
           "notes": [
             "pack as the vampire: assets/pirate, tool/derive/pirate_pack.zig, look.zig body_cell",
             "swap drawn: game/swap_moves.py, swap.txt: its open points as recommended there",
-            "third body round 12-24: scratch/pirate/game/fix3_brief.txt, plan body_game_plan.txt"
+            "third body round drawn 12-24, not in assets; plan: scratch/pirate/body_game_plan.txt"
           ]
         },
         {
@@ -991,6 +1130,68 @@
       ]
     },
     {
+      "id": "gate-flakes",
+      "title": "gate: name every flake, stale captures, bless drift",
+      "topic": "tools",
+      "state": "idea",
+      "at": "2026-12-06 17:30",
+      "after": [],
+      "notes": [],
+      "est": 70,
+      "begun": "2026-12-06 17:30",
+      "subs": [
+        {
+          "id": "gate-stale-configure",
+          "title": "build: a new import between two engine files is missed, the old configuration is reused",
+          "state": "idea",
+          "notes": [
+            "12-24: unable to load engine:audio/Held.zig though walk() names sounds.zig as an input",
+            "heals: --cache-poison=poisoned once, or its manifest out of .zig-cache/h; cause unknown",
+            "other sessions built in the same cache meanwhile; new bytes in the file did not heal it"
+          ]
+        },
+        {
+          "id": "gate-scratch-lint",
+          "title": "gate: other sessions' scratch files being written stop the full gate at its lints",
+          "state": "done",
+          "notes": [
+            "zig fmt --check runs over agent/, scratch is git ignored: zig fmt --exclude agent/scratch",
+            "three gates lost so on 12-24 (mobs and pirate sound sketches); textlint: check its walk"
+          ]
+        },
+        {
+          "id": "replay-stamp-stale",
+          "title": "replay: captures went stale with no asset edit after a green gate",
+          "state": "idea",
+          "notes": [
+            "12-08: gate green at cd4ce09 (wren), later replay 36/36 assets changed",
+            "between: only an old/new blade_looks swap and restore (same bytes); recaptured",
+            "find what the capture's asset stamp hashes (cache path? build order?)"
+          ]
+        },
+        {
+          "id": "golden-bless-drift",
+          "title": "goldens drift: a bless rewrites unrelated files, raises grades",
+          "state": "idea",
+          "notes": [
+            "lane combat-old3: bless rewrites sound rms/peak in 13 scenarios, drops kite grades",
+            "kite lane: wolf level_1 hurt_flash.down 90 -> 100 on bless (ratchet), reverted by hand",
+            "12-08 again: -Dbless rewrote 12 sound lines and cyborg grades 34 to 70; reverted"
+          ]
+        },
+        {
+          "id": "unexplained-flakes",
+          "title": "two unexplained flakes: offscreen runs not connecting, a failed test exiting 0",
+          "state": "idea",
+          "notes": [
+            "gate --gpu: every offscreen run failed to connect, twice (load 9, 15); ctl connect race?",
+            "zig build test printed a failed command, exit 0 (12-06, 12-07 the explore binary)",
+            "on the next one read agent/scratch/gate-fail/ first (whole outputs since 12-15)"
+          ]
+        }
+      ]
+    },
+    {
       "id": "wolf-form",
       "title": "werewolf made anew: eight weapons, three mechanics each, then in game",
       "topic": "forms",
@@ -1018,11 +1219,11 @@
         {
           "id": "wolf-levels-page",
           "title": "werewolf: page: new sets of levels 2 and 3 to pick, one level 1, effects moving",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "the user 12-24: the weapons page stays open; the pick then goes into all its clips",
-            "kit: workfiles/art/wolf/levels/<set>.py, WOLF_LOOK=<set> build.py; scratch/wolf/levels",
-            "after the pick: WOLF_LOOK on all chapters, stale.sh, pad.py, page rebuilt"
+            "answered 12-24: the breaker, no giant head; page 2: nine colour ways, his head changes",
+            "answered 12-24: half turned, but whole: all dark at 3, level 2 between; then done",
+            "frozen in workfiles/art/wolf/levels.py; all clips and the weapons page rebuilt with it"
           ]
         },
         {
@@ -1256,7 +1457,11 @@
           "id": "mobs-stuck",
           "title": "lumberjack, sack man, butcher, berserker in game, one of each placed",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "built in a copy: scratch/mobs/stuck/tree, into main when the code seat comes",
+            "berserker, butcher done there (tests, bots); left: sack man, lumberjack, walk, places",
+            "code seat: after pirate-body-game and world-land, before cyborg's next arms (12-24)"
+          ]
         },
         {
           "id": "mobs-heads",
@@ -1330,15 +1535,15 @@
     },
     {
       "id": "alien-form",
-      "title": "alien form: four bodies, a weapon each, three sets a weapon to pick",
+      "title": "alien form: seven bodies, a weapon each, all shown on one page",
       "topic": "forms",
       "state": "review",
       "at": "2026-12-24 03:30",
       "after": [],
       "notes": [
         "the user 2026-12-19: a grey alien morph; the tentacle leap is its roll (the dodge)",
-        "plans/form-alien.txt: rules, eight weapons, 24 sets (12-24); all is the proposal",
-        "the user 12-24: his weapon round now, with artists and critics; he picks a weapon a body"
+        "answered 12-24: seven weapons, a body each, four new; words: taste/alien.txt",
+        "the user 12-24: his weapon round now, with artists and critics"
       ],
       "est": 600,
       "begun": "2026-12-22 20:15",
@@ -1393,11 +1598,39 @@
           "page": "2026-12-24-alien-weapons"
         },
         {
+          "id": "alien-bodies-new",
+          "title": "alien: four new bodies, three looks each; new levels for the three that stay",
+          "state": "ready",
+          "notes": [
+            "Shard, Nerve, Lure (lamp fish, yellow and dark blue), Colony (pale grey, very light)",
+            "grey, skirt, shell: levels near today's, clearer steps, growing a little is fine"
+          ]
+        },
+        {
+          "id": "alien-weapons-two",
+          "title": "alien: the seven weapons drawn again after the answer, all levels, all presses",
+          "state": "ready",
+          "notes": [
+            "three hybrids for Plumb, three for Red Arms; the rest one set each, as answered",
+            "Shard and Nerve in new colours; no mob needs new sprites"
+          ]
+        },
+        {
+          "id": "alien-page-two",
+          "title": "alien: review page 2: all seven aliens and weapons, complete, moving",
+          "state": "idea",
+          "notes": [
+            "the user: next preview complete like this, with all weapons and aliens"
+          ]
+        },
+        {
           "id": "alien-weapons-game",
           "title": "alien: the picked weapons in game, the body changes with the weapon in hand",
           "state": "idea",
           "notes": [
-            "mobs need afloat, driven and lured states; sheet-room first"
+            "mobs need afloat, chained, lured states; no new mob sprites; sheet-room first",
+            "Shard, Colony: a switch names every mob, no else: a new mob must fail to compile",
+            "kb/design/forms.txt the alien: how; Colony also walks all kinds, light needs a trade"
           ]
         },
         {
@@ -1440,7 +1673,8 @@
           "state": "running",
           "notes": [
             "the user 12-24: more original levels, cooler base sprites; current base and colours",
-            "kit and briefs: scratch/dragon/; after the pick: the weapon rounds, as the others"
+            "kit workfiles/art/dragon (drake.py), briefs scratch/dragon/levels; then the weapon rounds",
+            "fix round of six sets runs, flashover at its critic (12-24); then rebuild, page, his pick"
           ]
         },
         {
@@ -1551,7 +1785,7 @@
           "state": "running",
           "notes": [
             "himself sword irons arm coffin bloom; an artist a file, brief scratch/zombie/brief.txt",
-            "then a critic a chapter (critic.txt), a fix round (fix.txt), then the page"
+            "12-24: himself, sword, arm done; irons a last round (irons/last.txt); walk coffin, bloom"
           ]
         },
         {
@@ -1642,7 +1876,7 @@
       "id": "wider-world",
       "title": "wider world: more land, ground, trees, old things and air",
       "topic": "world",
-      "state": "review",
+      "state": "running",
       "at": "2026-12-23 14:30",
       "after": [],
       "notes": [
@@ -1862,9 +2096,9 @@
           "title": "world: the painted map read by the build: grounds, edges, water, cliffs, heights",
           "state": "running",
           "notes": [
-            "copy scratch/world/try; seat: pirate body-store, cyborg sound base, then world-land",
-            "done there 12-24: low ground runs on under every cliff edge, test; 113 thirds, was 736",
-            "left: the build reads the map, rims' shade blocks in the scene, moss marks show the grid"
+            "copy scratch/world/try: runs with falls and bridge water merged; seat after cyborg, pirate",
+            "done there 12-24: map tool reads the pngs, all places on new tiles, scene, air, fireflies",
+            "left: 4 game tests, sim and ctl scenes, frame time, moss marks show the grid"
           ]
         },
         {
@@ -1873,26 +2107,47 @@
           "state": "ready",
           "notes": [
             "rows over the view plus a crown, sorted by foot; no lists",
-            "woods.zig done in scratch/world/try_woods, not wired: scratch/world/reports/woods.txt",
+            "wired in scratch/world/try, seen in game; scratch/world/reports/woods.txt",
             "left: lip as sprite over the crowns, giants' shade, sakura strands, great tree's place"
           ]
         },
         {
           "id": "world-falls",
           "title": "world: page: the river's three waterfalls, three looks, the small and the big fall",
-          "state": "review",
+          "state": "done",
           "notes": [
             "a curtain, b veils, c bowls; mine: a small, b big; then a sub for the picked tiles",
             "scratch/world/reports/falls.txt: tiles, engine needs, what is below the bar"
-          ],
-          "page": "2026-12-24-waterfalls"
+          ]
+        },
+        {
+          "id": "world-falls-tiles",
+          "title": "world: the river's three falls in the game: the picked veils cut, laid, moving",
+          "state": "ready",
+          "notes": [
+            "b veils at all three; small 11 wide 4 high at 463 127 and 429 170, big 24 x 6 at 534 79",
+            "merged into scratch/world/try 12-24 with drops, seen in game; the diff to read cold",
+            "reports/falls.txt; picks/world-falls-small, -big still to copy (pirate holds picks/)"
+          ]
         },
         {
           "id": "world-land-things",
           "title": "world: roads up, bridges, sea wall, lighthouse, wires, cable car, hollow giants",
           "state": "ready",
           "notes": [
-            "raw.json put, ways; rules in rock, bridge, iron, weight, ends .txt; links step him over"
+            "both reviewed and merged into scratch/world/try, seen in the running game",
+            "reports/ways.txt, things.txt; bridges by region: show him in the game, then ask",
+            "left: wires, moving parts; black bars under the moon bridge, crowns hide 2 bridge ends"
+          ]
+        },
+        {
+          "id": "world-land-links",
+          "title": "world: a step through a hollow giant leads to the other side of its wood",
+          "state": "ready",
+          "notes": [
+            "west pond, stump hill and mast have no other way: needed before world-land",
+            "map_links.txt the pairs; a dark blend hides the cut (juice focus closes round him)",
+            "companions and shots come along or end; walk test counts the links"
           ]
         },
         {
@@ -1928,6 +2183,64 @@
           "id": "world-air",
           "title": "world: particles, weather and ambient sound of each new place",
           "state": "ready"
+        }
+      ]
+    },
+    {
+      "id": "player-levels",
+      "title": "player: five levels that slowly change him, passives, a set to pick",
+      "topic": "forms",
+      "state": "running",
+      "at": "2026-12-24 14:48",
+      "after": [],
+      "notes": [
+        "the user 12-24: morphs look far more advanced than the base player and his weapons",
+        "plans/player-levels.txt: the six sets, stats, passives, cut ideas",
+        "level 1 is today's man px for px; weapon-remaster comes after his pick"
+      ],
+      "est": 600,
+      "begun": "2026-12-24 14:48",
+      "subs": [
+        {
+          "id": "player-levels-page",
+          "title": "player: page: six sets of five levels, all moving, with passives, to pick",
+          "state": "done",
+          "notes": [
+            "12-24 all six fixed; the session's pick is d, the pelt; a set or parts of several"
+          ]
+        },
+        {
+          "id": "player-levels-page-2",
+          "title": "player: page 2: twelve new sets near hood, pelt and ember, small, clear steps",
+          "state": "running",
+          "notes": [
+            "user 12-24: not huge, no fire power, no wolf, steps seen; plan round 2",
+            "12-24 all twelve move; faults in scratch/player/look-2.txt; critics, fix round, page"
+          ]
+        },
+        {
+          "id": "player-levels-rule",
+          "title": "player: what raises his level, the stats a level gives: asked with the pick",
+          "state": "done",
+          "notes": [
+            "the body branch of the tree is the session's pick; no souls currency"
+          ]
+        },
+        {
+          "id": "player-levels-strips",
+          "title": "player: the picked set over every move he has, four facings, rolls, casts",
+          "state": "idea",
+          "notes": [
+            "about 65 moves; dressed by the kit, then looked at one by one"
+          ]
+        },
+        {
+          "id": "player-levels-game",
+          "title": "player: levels in game: look, passives, level up, sounds, tree, hud",
+          "state": "idea",
+          "notes": [
+            "needs the code seat; no health, stamina, mana from a level (user 12-24)"
+          ]
         }
       ]
     },
@@ -2536,127 +2849,6 @@
       ]
     },
     {
-      "id": "dev-tool-nits",
-      "title": "ctl, review page and recorder nits",
-      "topic": "tools",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [],
-      "est": 140,
-      "subs": [
-        {
-          "id": "tool-nits",
-          "title": "tool nits: px free, ctl, bless",
-          "state": "idea",
-          "notes": [
-            "px free: no reserved blank frames, 20 rects only; ctl cannot hide hud",
-            "shot scripts need a creature hold",
-            "-Dbless rewrites 8 passing goldens' sound lines; banger never at night"
-          ]
-        },
-        {
-          "id": "restore-enum-change",
-          "title": "ctl restore of a dump into a library with a changed enum panics (index 170, len 37)",
-          "state": "ready",
-          "notes": [
-            "2026-12-13: dump with particle kind slow_mist added, reload HEAD lib, restore: panic",
-            "dump.zig should drop or default a value the new enum lacks, never index with it",
-            "again 2026-12-20: hot reload after particle Id grew 45 to 62: index 170, len 62"
-          ]
-        },
-        {
-          "id": "gate-stamp-art",
-          "title": "gate: art scripts another session writes keep a green full run unstamped",
-          "state": "ready",
-          "notes": [
-            "gate.zig counts: agent/workfiles/art is no step's input; seen 2026-12-23"
-          ]
-        },
-        {
-          "id": "ctl-shot-dir",
-          "title": "ctl shot into a missing folder writes nothing and answers no err",
-          "state": "ready",
-          "notes": [
-            "seen 2026-12-17 (glove page): a whole run of shots lost, crop found no files",
-            "make the dir or answer err; a test in the ctl tests"
-          ]
-        },
-        {
-          "id": "ctl-pad-first-press",
-          "title": "ctl pad: a d-pad press just after plugging did not move the cursor",
-          "state": "idea",
-          "notes": [
-            "pad dpad_down, step 1, pad: cursor stayed; a later pad cross lifted fine",
-            "unchecked: plug edge in pad.Reader or ctl; seen in lane hud-bag shots"
-          ]
-        },
-        {
-          "id": "recorder-sim-commands",
-          "title": "recorder: node, wear and hit change the sim but are not recorded",
-          "state": "idea",
-          "notes": [
-            "src/game/dev/Recorder.zig sim_commands; a recording with them replays wrong",
-            "status and level added 12-08 (fallow-scythe)"
-          ]
-        },
-        {
-          "id": "review-nits",
-          "title": "review pages and board nits",
-          "state": "idea",
-          "notes": [
-            "review.js scenes mode; px grade lacks house stamps; no night or motion",
-            "letters on panes a-d: take a pane label field (weapon-look's wl_relabel helper)",
-            "page tool: text grid sources and per frame names have no spec word yet"
-          ]
-        },
-        {
-          "id": "stop-hook-young-page",
-          "title": "the stop hook sends back over a page made minutes ago: skip pages under 10 minutes",
-          "state": "ready",
-          "notes": [
-            "noticed 12-22 and 12-23: a draft page had to be trashed and built again"
-          ]
-        },
-        {
-          "id": "page-check-hang",
-          "title": "zig build page --check hangs when its firefox profile asks for a cache rebuild",
-          "state": "ready",
-          "notes": [
-            "InvalidateCaches=1 in scratch/ff-profile/compatibility.ini: firefox restarts itself",
-            "fix: page.zig shoot drops that line first; it cost 5 min and 5 failed checks 12-23"
-          ]
-        },
-        {
-          "id": "hook-git-in-text",
-          "title": "hook: git words inside a heredoc or string are no git command",
-          "state": "ready",
-          "notes": [
-            "12-23: a handoff naming the forbidden git commands in its text was refused"
-          ]
-        },
-        {
-          "id": "session-claims-race",
-          "title": "session tool: files one session writes are booked to another whose call ran meanwhile",
-          "state": "ready",
-          "notes": [
-            "hook.zig touched() claims all changed by ctime; 4 times on 12-23, bodies cyborg wolf mobs",
-            "claim only unheld files the command names? and session.zig: drop <path>, one claim",
-            "take silently drops the job's older claims, the code seat too: say it or add to them"
-          ]
-        },
-        {
-          "id": "post-hook-wrong-owner",
-          "title": "post hook: a file one session writes goes to another whose shell call ran then",
-          "state": "ready",
-          "notes": [
-            "hook.zig post: hold.claim of split.own; seen 12-24: navy_moves.py, scarf_moves.py",
-            "fix idea: claim from a shell call only what the command names or lies in own claims"
-          ]
-        }
-      ]
-    },
-    {
       "id": "px-tools",
       "title": "px and sheet tools: free tiles, grades, critic crops, tri export",
       "topic": "tools",
@@ -2803,67 +2995,6 @@
           "notes": [
             "small-game-1: the full key was judged too many states; placements may go unwalked",
             "find a reduced key that still covers a place per kept item (verify.txt finite tier)"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "gate-flakes",
-      "title": "gate: name every flake, stale captures, bless drift",
-      "topic": "tools",
-      "state": "idea",
-      "at": "2026-12-06 17:30",
-      "after": [],
-      "notes": [],
-      "est": 70,
-      "subs": [
-        {
-          "id": "gate-stale-configure",
-          "title": "build: a new import between two engine files is missed, the old configuration is reused",
-          "state": "idea",
-          "notes": [
-            "12-24: unable to load engine:audio/Held.zig though walk() names sounds.zig as an input",
-            "heals: --cache-poison=poisoned once, or its manifest out of .zig-cache/h; cause unknown",
-            "other sessions built in the same cache meanwhile; new bytes in the file did not heal it"
-          ]
-        },
-        {
-          "id": "gate-scratch-lint",
-          "title": "gate: other sessions' scratch files being written stop the full gate at its lints",
-          "state": "idea",
-          "notes": [
-            "zig fmt --check runs over agent/, scratch is git ignored: zig fmt --exclude agent/scratch",
-            "three gates lost so on 12-24 (mobs and pirate sound sketches); textlint: check its walk"
-          ]
-        },
-        {
-          "id": "replay-stamp-stale",
-          "title": "replay: captures went stale with no asset edit after a green gate",
-          "state": "idea",
-          "notes": [
-            "12-08: gate green at cd4ce09 (wren), later replay 36/36 assets changed",
-            "between: only an old/new blade_looks swap and restore (same bytes); recaptured",
-            "find what the capture's asset stamp hashes (cache path? build order?)"
-          ]
-        },
-        {
-          "id": "golden-bless-drift",
-          "title": "goldens drift: a bless rewrites unrelated files, raises grades",
-          "state": "idea",
-          "notes": [
-            "lane combat-old3: bless rewrites sound rms/peak in 13 scenarios, drops kite grades",
-            "kite lane: wolf level_1 hurt_flash.down 90 -> 100 on bless (ratchet), reverted by hand",
-            "12-08 again: -Dbless rewrote 12 sound lines and cyborg grades 34 to 70; reverted"
-          ]
-        },
-        {
-          "id": "unexplained-flakes",
-          "title": "two unexplained flakes: offscreen runs not connecting, a failed test exiting 0",
-          "state": "idea",
-          "notes": [
-            "gate --gpu: every offscreen run failed to connect, twice (load 9, 15); ctl connect race?",
-            "zig build test printed a failed command, exit 0 (12-06, 12-07 the explore binary)",
-            "on the next one read agent/scratch/gate-fail/ first (whole outputs since 12-15)"
           ]
         }
       ]
@@ -3165,6 +3296,46 @@
         "count rounds a feature and verdicts of \"not what i said\"; undo what did not help"
       ],
       "est": 60
+    },
+    {
+      "id": "weapon-remaster",
+      "title": "base weapons remastered: light, looks, levels, particles, sounds",
+      "topic": "weapons",
+      "state": "idea",
+      "at": "2026-12-24 14:48",
+      "after": [
+        "player-levels"
+      ],
+      "notes": [
+        "the user 12-24: keep names, themes, if possible mechanics; often the light is boring",
+        "several sets of level ideas a weapon to pick from; sounds on point; more particles"
+      ],
+      "subs": [
+        {
+          "id": "weapon-critics",
+          "title": "weapons: critics walk all twelve in play: what is worth a change, what stays",
+          "state": "idea",
+          "notes": [
+            "after the user picked the player's set; light attacks first, particles, sounds"
+          ]
+        },
+        {
+          "id": "weapon-remaster-page",
+          "title": "weapons: page: several level sets a weapon, light and heavy, moving, with sound",
+          "state": "idea",
+          "notes": [
+            "playbooks/form-round.txt; loved parts (taste/weapons.txt) stay as they are"
+          ]
+        },
+        {
+          "id": "weapon-remaster-game",
+          "title": "weapons: the picked sets in game",
+          "state": "idea",
+          "notes": [
+            "needs the code seat; one weapon after the other"
+          ]
+        }
+      ]
     },
     {
       "id": "love-in-detail",

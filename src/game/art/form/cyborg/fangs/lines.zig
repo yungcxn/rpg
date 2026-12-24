@@ -105,7 +105,7 @@ const tooth_up = [_]f64{ 0.4, 0.8, 1, 1, 1, 0.95, 0.9, 0.8, 0.65, 0.5, 0.35, 0.2
 
 /// one px of the earth a dragged shell opened `age` frames ago; the level's own lies in it
 pub fn furrow(
-    pen: anytype,
+    on: anytype,
     x: f64,
     y: f64,
     age: f64,
@@ -114,6 +114,7 @@ pub fn furrow(
     level: usize,
     seed: usize,
 ) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     const closes = age / 38 + 0.35 * cyborg_ink.noise(col / 2, seed);
     if (closes >= 1) return;
     pen.put(x, y - 1, if (closes < 0.6) .wine else .rust);
@@ -127,10 +128,10 @@ pub fn furrow(
     const glows: f64 = if (level == 1) 11 else 8;
     if (age < glows * (0.7 + 0.5 * cyborg_ink.noise(col, 4))) {
         const cold = teeth.looks[level].bands[0];
-        pen.put(x, y, if (age < glows * 0.4) .snow else cold);
+        on.put(x, y, if (age < glows * 0.4) .snow else cold);
     }
     if (level < 2 or col % 9 != 0 or age > 12) return;
-    fang_blade.blade(pen, .{ x, y }, -90 + 18 * way, .{
+    fang_blade.blade(on, .{ x, y }, -90 + 18 * way, .{
         .len = 7 * tooth_up[@intFromFloat(age)],
         .half = &.{ 1.7, 1.1, 0.5 },
         .ramp = if (age < 6) &.{ .sand, .snow } else &.{ .orange, .sand },

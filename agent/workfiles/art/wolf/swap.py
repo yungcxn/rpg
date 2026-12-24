@@ -8,7 +8,7 @@ def mine(name):                                      # by its path: mobs/ has a 
 claws, night, trap, tree, steel, bone, voice, pack, body = map(mine, ('claws', 'night', 'trap', 'tree', 'steel', 'bone', 'voice', 'pack', 'body')); Field, Hound, SLOTS = pack.Field, pack.Hound, pack.SLOTS
 MAKE = dict(claws=claws.Claws, night=night.Nox, trap=trap.Jaw, tree=tree.Woods, steel=steel.Steel, bone=bone.Beast, voice=voice.Beast, pack=Wolf)
 ORDER = ('claws', 'night', 'trap', 'tree', 'steel', 'bone', 'voice', 'pack')
-TUFT = ('uuw', 'unn', 'pnk')
+TUFT = ('uuw', 'pnw', 'pnk')
 class Dead(list):                                    # night's marks take themselves off the stage
     def __init__(s, c): super().__init__(); s.c = c
     def append(s, d): s.c.each = [f for f in s.c.each if f is not d]

@@ -1,556 +1,304 @@
-//! the cyborg's staff: a bright steel rod; each pub []const Segment here is an id
+//! the cyborg's staff: a lightning rod, each plant charges it a step and a leap lets it go
 
-const std = @import("std");
-const segment = @import("engine:audio/segment.zig");
-const audio_synth = @import("engine:audio/synth.zig");
-const Segment = audio_synth.Segment;
+const machine = @import("engine:audio/made/machine.zig");
 
-pub const cyborg_staff_plant1: []const Segment = plants[1][0];
-pub const cyborg_staff_plant2: []const Segment = plants[1][1];
-pub const cyborg_staff_plant3: []const Segment = plants[1][2];
-pub const cyborg_staff_plant4: []const Segment = plants[1][3];
-pub const cyborg_staff_plant5: []const Segment = plants[1][4];
-pub const cyborg_staff_leaf1: []const Segment = talls[1][0];
-pub const cyborg_staff_leaf2: []const Segment = talls[1][1];
-pub const cyborg_staff_leaf3: []const Segment = talls[1][2];
-pub const cyborg_staff_leaf4: []const Segment = talls[1][3];
-pub const cyborg_staff_leaf5: []const Segment = talls[1][4];
-pub const cyborg_staff_bend1: []const Segment = bends[0];
-pub const cyborg_staff_bend2: []const Segment = bends[1];
-pub const cyborg_staff_bend3: []const Segment = bends[2];
-pub const cyborg_staff_bend4: []const Segment = bends[3];
-pub const cyborg_staff_bend5: []const Segment = bends[4];
-pub const cyborg_staff_slam1: []const Segment = struck_whole[0];
-pub const cyborg_staff_slam2: []const Segment = struck_whole[1];
-pub const cyborg_staff_slam3: []const Segment = struck_whole[2];
-pub const cyborg_staff_again1: []const Segment = leaves[0];
-pub const cyborg_staff_again2: []const Segment = leaves[1];
-pub const cyborg_staff_again3: []const Segment = leaves[2];
-pub const cyborg_staff_lock: []const Segment = locks;
-pub const cyborg_staff_thrust: []const Segment = thrust;
-pub const cyborg_staff_spring: []const Segment = spring;
-pub const cyborg_staff_out: []const Segment = shoots;
-pub const cyborg_staff_home: []const Segment = homes;
-pub const cyborg_staff_catch: []const Segment = caught;
-pub const cyborg_staff_soil: []const Segment = parts.soils[0];
-pub const cyborg_staff_land: []const Segment = parts.thuds[0];
-
-const pole_note = 262;
-
-// the row of the leaps: a major chord climbed
-const scale = [_]f32{ 0, 4, 7, 12, 16 };
-
-// a steel rod set on its foot: the knock, then its own note jumps up into place
-fn rod(comptime step: f32, comptime ring: f32, comptime light: kit.Light) []const Segment {
-    @setEvalBranchQuota(1_000_000);
-    return shared.joined(.{
-        [_]Segment{shared.crack(260, 0.004, 0.8)},
-        shared.struck(.{
-            .hz = pole_note * 2.76 * kit.up(step / 2),
-            .ratio = 1.96,
-            .q = 13,
-            .strike = 0.004,
-            .ring = 0.012,
-            .choke = 0.006,
-            .grit = 0.4,
-            .edge = 0.3,
-            .soft = 0.82,
-            .vol = 0.8,
-        }),
-    }) ++ kit.ping(pole_note * kit.up(step), ring, 0.85, light);
-}
-
-const plants = blk: {
-    @setEvalBranchQuota(4_000_000);
-    var out: [3][scale.len][]const Segment = undefined;
-    for (&out, kit.lights) |*level, light| for (level, scale) |*each, step| {
-        each.* = rod(step, 0.16, light);
-    };
-    break :blk out;
-};
-
-const bends = blk: {
-    @setEvalBranchQuota(4_000_000);
-    var out: [scale.len][]const Segment = undefined;
-    for (&out, scale) |*each, step| each.* = rod(step, 0.07, kit.lights[0]);
-    break :blk out;
-};
-
-// a piece snaps into its collar
-const locks: []const Segment = blk: {
-    @setEvalBranchQuota(1_000_000);
-    break :blk &shared.links(.{
-        .hz = 930,
-        .ratio = 1.71,
-        .q = 9,
-        .strike = 0.004,
-        .ring = 0.014,
-        .choke = 0.01,
-        .grit = 0.45,
-        .edge = 0.3,
-        .soft = 0.8,
-    }, &.{ 0.02, 0.034 }, 1.15);
-};
-
-// the whole pole on the ground: the chord thrown open to the note over the last leaf,
-// in fifths, torn
-const struck_whole = parts.levels(whole);
-
-fn whole(comptime level: usize) []const Segment {
-    const all = [_]f32{ 0, 7, 12, 16, 19 };
-    const steps = all[0 .. 2 + level];
-    const long = 0.34 + 0.08 * @as(f32, @floatFromInt(level));
-    return shared.joined(.{shared.scrape(1100, 2800, 0.02, 0.9)}) ++
-        kit.fanfare(pole_note, steps, long, 0.95, kit.lights[level - 1]);
-}
-
-// the leaf stands up out of the ground: a short draw of air up into its note
-fn standing(comptime step: f32, comptime ring: f32, comptime light: kit.Light) []const Segment {
-    @setEvalBranchQuota(1_000_000);
-    const note = kit.tone(pole_note * kit.up(step), ring, 0.9, light);
-    return &([_]Segment{segment.with(note, .{
-        .dur = 0.028,
-        .freq = note.freq * 0.5,
-        .vol = 0.3,
-        .vol_end = 0.9,
-        .breath = 0.45,
-        .attack = 0.003,
-    })} ++ segment.ring(note, 0, 0));
-}
-
-const talls = blk: {
-    @setEvalBranchQuota(4_000_000);
-    var out: [3][scale.len][]const Segment = undefined;
-    for (&out, kit.lights) |*level, light| for (level, scale) |*each, step| {
-        each.* = standing(step, 0.24, light);
-    };
-    break :blk out;
-};
-
-// a leaf of the staff shoots off: air drawn long, its level's matter in it
-const leaves = parts.levels(flying);
-
-fn flying(comptime level: usize) []const Segment {
-    const hz = ([3]f32{ 440, 392, 330 })[level - 1];
-    const duty = ([3]f32{ 0.25, 0.5, 0.125 })[level - 1];
-    const cut: Segment = .{
-        .wave = .pulse,
-        .duty = duty,
-        .dur = 0.025,
-        .freq = hz * 0.8,
-        .freq_end = hz * 1.9,
-        .vol = 0.2,
-        .vol_end = 0.95,
-        .detune = ([3]f32{ 20, shared.fifth, 95 })[level - 1],
-        .breath = 0.55,
-        .soft = 0.6,
-        .attack = 0.004,
-    };
-    return &.{ cut, segment.with(cut, .{
-        .dur = 0.14,
-        .freq = hz * 1.9,
-        .freq_end = hz * 1.7,
-        .vol = 0.95,
-        .vol_end = 0,
-        .soft = 0.5,
-        .attack = 0,
-    }) };
-}
-
-// air pushed by a pole: low and round, no blade in it
-fn air(low: f32, high: f32, vol: f32, vol_end: f32) Segment {
-    return .{
-        .wave = .noise,
-        .dur = 0,
-        .freq = 10000,
-        .vol = vol,
-        .vol_end = vol_end,
-        .formants = .{ low, high },
-        .formant_q = 2,
-        .chest = 0.03,
-        .soft = 0.66,
-        .attack = 0.02,
-    };
-}
-
-// the last bit of a blow's way: it swells into the contact
-const thrust: []const Segment = &.{
-    segment.with(air(620, 1750, 0.05, 1), .{ .dur = 0.055, .attack = 0.008 }),
-    segment.with(air(620, 1750, 1, 0), .{ .dur = 0.09, .attack = 0 }),
-};
-
-// let go: the pole whips straight, air and the octave
-const spring: []const Segment = blk: {
-    @setEvalBranchQuota(1_000_000);
-    break :blk shared.joined(.{
-        [_]Segment{shared.crack(230, 0.006, 0.9)},
-        kit.rush(500, 2300, 0.07, 0.95, 0.6),
-    }) ++ kit.fanfare(pole_note, &.{ 7, 12, 19 }, 0.2, 0.85, kit.lights[0]);
-};
-
-// it runs into the turning light and goes round with it
-const caught: []const Segment = shared.joined(.{
-    shared.struck(.{
-        .hz = 440,
-        .ratio = 1.5,
-        .q = 11,
-        .strike = 0.006,
-        .ring = 0.03,
-        .choke = 0.03,
-        .grit = 0.4,
-        .edge = 0.4,
-        .soft = 0.7,
-    }),
+pub const sounds = machine.sounds("cyborg_staff", &.{
+    .{
+        .seconds = &.{ 0.16187, 0.19241, 0.22897 },
+        .line =
+        \\plant db 0 tuned = fm 196 1.41 3>1@160 .5 d 200
+        \\ + arc 1600 9000 100 h 30 d 130 v .8
+        \\ + noise hp 1900 .7 dr 1 d 14
+        \\ + tri 150>70@45 dr .8 d 130 v .8
+        ,
+    },
+    .{
+        .seconds = &.{ 0.17413, 0.20713, 0.24638 },
+        .line =
+        \\plant2 db 0 tuned = fm 247 1.41 3.4>1@170 .5 h 20 d 200
+        \\ + arc 1600 9200 100 h 45 d 140 v .9
+        \\ + noise hp 1900 .7 dr 1 d 14
+        \\ + tri 155>70@45 dr .8 d 140 v .8
+        ,
+    },
+    .{
+        .seconds = &.{ 0.19491, 0.22691, 0.27566 },
+        .line =
+        \\plant3 db 1 tuned = fm 294 1.41 4>1.2@180 .5 h 35 d 210
+        \\ + arc 1500 9400 100 h 60 d 160
+        \\ + noise hp 1800 .7 dr 1 d 16
+        \\ + tri 160>66@50 dr .9 d 160 v .9
+        ,
+    },
+    .{
+        .seconds = &.{ 0.22003, 0.26166, 0.31116 },
+        .line =
+        \\plant4 db 1 tuned = fm 370 1.41 4.6>1.4@190 .6 h 50 d 220
+        \\ + arc 1300 9500 100 h 80 d 190
+        \\ + noise disp 140 -.78 d 160
+        \\ + tri 165>62@55 dr 1 d 180
+        ,
+    },
+    .{
+        .seconds = &.{ 0.29634, 0.35134, 0.41781 },
+        .line =
+        \\plant5 db 2 tuned = fm 494 1.41 5.4>1.6@220 .6 dr .6 h 70 d 260
+        \\ + arc 1000 9500 100 h 120 d 240
+        \\ + noise disp 220 -.82 d 230
+        \\ + tri 175>55@65 dr 1.1 h 15 d 230
+        ,
+    },
+    .{
+        .seconds = &.{ 0.19887, 0.23578, 0.28169 },
+        .line =
+        \\bend1 db -4 tuned = fm 196>220@180 3.01 1.2 .3 am 30 .5 h 150 d 90
+        \\ + arc 3400 9500 100 h 140 d 90 v .4
+        ,
+    },
+    .{
+        .seconds = &.{ 0.19534, 0.23228, 0.27625 },
+        .line =
+        \\bend2 db -4 tuned = fm 247>277@180 3.01 1.4 .3 am 33 .5 h 150 d 90
+        \\ + arc 3200 9500 100 h 140 d 90 v .5
+        ,
+    },
+    .{
+        .seconds = &.{ 0.19509, 0.23159, 0.27669 },
+        .line =
+        \\bend3 db -3 tuned = fm 294>330@180 3.01 1.7 .4 am 37 .5 h 150 d 90
+        \\ + arc 3000 9500 100 h 140 d 90 v .6
+        ,
+    },
+    .{
+        .seconds = &.{ 0.19516, 0.23206, 0.27597 },
+        .line =
+        \\bend4 db -3 tuned = fm 370>415@180 3.01 2 .4 am 41 .5 h 150 d 90
+        \\ + arc 2700 9500 100 h 140 d 90 v .7
+        ,
+    },
+    .{
+        .seconds = &.{ 0.22278, 0.26225, 0.31388 },
+        .line =
+        \\bend5 db -2 tuned = fm 494>587@200 3.01 2.4 .5 am 46 .5 h 170 d 100
+        \\ + arc 2200 9500 100 h 160 d 110 v .9
+        ,
+    },
+    .{
+        .seconds = &.{ 0.19247, 0.22231, 0.26609 },
+        .line =
+        \\spring db 0 = noise disp 240 -.82 d 250
+        \\ + arc 1400 9500 140 h 40 d 190
+        \\ + fm 147>880@150 1.41 3 .5 h 110 d 130 v .7
+        ,
+    },
+    .{
+        .seconds = &.{ 0.18156, 0.21541, 0.256 },
+        .line =
+        \\swing db -6 = fm 147>294@80>196@180 1.41 1.8 .4 ph 1200 1 6 .6 a 38 h 40 d 140
+        \\ + 2+ arc 2800 9500 100 a 40 h 50 d 110 v .5
+        ,
+    },
+    .{
+        .seconds = &.{ 0.32941, 0.39172, 0.46559 },
+        .line =
+        \\whirl db -7 = fm 147 1.41 2 .4 am 9>18@280 .8 a 30 h 260 d 120
+        \\ + arc 3000 9500 60 am 9>18@280 .9 a 30 h 260 d 110 v .5
+        ,
+    },
+    .{
+        .seconds = &.{ 0.39209, 0.46628, 0.55453 },
+        .line =
+        \\spin db -5 = fm 165>247@330 1.41 2.4 .5 am 14>27@330 .8 a 20 h 320 d 130
+        \\ + arc 2400 9500 90 am 14>27@330 .8 a 20 h 320 d 120 v .7
+        ,
+    },
+    .{
+        .line =
+        \\hold spin until stop,caught,throw loop 1020 db -12 = fm 247 1.41 2.4 .5 am 26.5 .8
+        \\ + arc 2400 9500 100 am 26.5 .8 v .6
+        ,
+    },
+    .{
+        .seconds = &.{ 0.14481, 0.17653, 0.21019 },
+        .line =
+        \\stop db -3 = fm 370>123@120 1.41 3 .5 d 180
+        \\ + arc 2400 9500 100 d 150 v .8
+        \\ + modes 1200 1:1:26 2.6:.6:14 at 110
+        ,
+    },
+    .{
+        .seconds = &.{ 0.30131, 0.35866, 0.42669 },
+        .line =
+        \\burst db 1 = arc 900 9500 70 h 90 d 280 v 1.1
+        \\ + noise disp 280 -.84 d 280
+        \\ + noise hp 1400 .7 dr 1 d 24
+        \\ + tri 190>48@70 dr 1.2 h 20 d 260
+        ,
+    },
+    .{
+        .seconds = &.{ 0.80247, 0.863, 0.97206 },
+        .line =
+        \\burst! db 4 room .7 .2 4200 = noise hp 1000 .7 dr 1.4 d 38
+        \\ + arc 600 9500 48 h 260 d 560 v 1.2
+        \\ + noise disp 380 -.87 d 400
+        \\ + tri 210>38@110 dr 1.4 h 60 d 480 v 1.2
+        \\ + fm 123>49@260 1.41 6>1@460 .8 dr 1 d 520 v .7
+        \\ + arc 1800 9500 26 at 300 h 180 d 340 v .5
+        ,
+    },
+    .{
+        .seconds = &.{ 0.15725, 0.18566, 0.22241 },
+        .line =
+        \\leaf1 db -3 tuned = fm 392 1.5 2>.5@140 .4 d 190
+        \\ + arc 2600 9500 120 d 130 v .7
+        ,
+    },
+    .{
+        .seconds = &.{ 0.16031, 0.19062, 0.23156 },
+        .line =
+        \\leaf2 db -2 tuned = fm 494 1.5 2.3>.5@150 .4 d 200
+        \\ + arc 2400 9500 120 d 140 v .8
+        ,
+    },
+    .{
+        .seconds = &.{ 0.17219, 0.20472, 0.24463 },
+        .line =
+        \\leaf3 db -2 tuned = fm 587 1.5 2.6>.6@160 .4 d 210
+        \\ + arc 2200 9500 120 h 15 d 150 v .9
+        ,
+    },
+    .{
+        .seconds = &.{ 0.19794, 0.23269, 0.27672 },
+        .line =
+        \\leaf4 db -1 tuned = fm 740 1.5 3>.6@170 .5 h 15 d 230
+        \\ + arc 1900 9500 110 h 30 d 170
+        \\ + noise disp 120 -.78 d 150 v .6
+        ,
+    },
+    .{
+        .seconds = &.{ 0.23506, 0.27603, 0.33241 },
+        .line =
+        \\leaf5 db 0 tuned = fm 988 1.5 3.4>.7@200 .5 h 30 d 270
+        \\ + arc 1500 9500 100 h 60 d 210
+        \\ + noise disp 200 -.82 d 220 v .8
+        ,
+    },
+    .{
+        .seconds = &.{ 0.37228, 0.44278, 0.52656 },
+        .line =
+        \\fire db -6 = arc 1500 8500 50 rough 18 .6 a 10 h 200 d 240
+        ,
+    },
+    .{
+        .seconds = &.{ 0.22278, 0.26497, 0.31572 },
+        .line =
+        \\again db -2 = fm 220>880@110 1.41 3 .5 swell a 110 d 40
+        \\ + arc 1800 9500 130 at 108 d 160
+        ,
+    },
+    .{
+        .seconds = &.{ 0.12806, 0.15056, 0.18819 },
+        .line =
+        \\jump db -3 = noise disp 170 -.8 d 190
+        \\ + fm 196>784@110 1.41 2.4 .4 h 80 d 90 v .7
+        ,
+    },
+    .{
+        .seconds = &.{ 0.3145, 0.374, 0.44272 },
+        .line =
+        \\fall db -8 = fm 494>196@280 1.5 1.6 .3 am 16 .7 h 240 d 120
+        \\ + arc 3000 9500 30 h 220 d 160 v .6
+        ,
+    },
+    .{
+        .seconds = &.{ 0.18513, 0.22419, 0.27925, 0.18506, 0.22453, 0.28644 },
+        .line =
+        \\hit1 db 0 = arc [1500|1250|1000] 9500 130 h 20 d [160|210|270]
+        \\ + fm [330|277|233]>[165|139|117]@50 1.41 3.6>1@150 .5 d 200 v .8
+        \\ + noise hp 1900 .7 dr 1 d 16
+        \\ + tri [185|160|138]>[66|57|50]@50 dr .9 d 160
+        \\ + 3+ noise disp 180 -.8 at 40 d 200 v .6
+        ,
+    },
+    .{
+        .seconds = &.{ 0.30944, 0.30944, 0.30944, 0.31016, 0.31134, 0.31016 },
+        .line =
+        \\hit2 db 1 = noise disp 180 -.8 d 200
+        \\ + arc [1300|1050|850] 9500 52 h 90 d 230
+        \\ + noise hp 1600 .7 dr 1 d 18
+        \\ + tri [170|145|125]>52@60 dr 1.1 h 10 d 210
+        ,
+    },
+    .{
+        .seconds = &.{ 0.64397, 0.70637, 0.80509 },
+        .line =
+        \\last! db 4 room .7 .18 4200 = noise disp 360 -.86 d 380
+        \\ + noise hp 1100 .7 dr 1.4 d 34
+        \\ + arc 700 9500 56 h 200 d 440 v 1.2
+        \\ + fm 247>62@200 1.41 6>1@400 .8 dr .9 d 460 v .8
+        \\ + tri 200>42@90 dr 1.4 h 50 d 400 v 1.1
+        ,
+    },
+    .{
+        .seconds = &.{ 0.13066, 0.15609, 0.18563 },
+        .line =
+        \\rake db -4 = arc 2200 9500 150 d 160
+        \\ + fm 440>220@80 1.41 2.4 .4 d 130 v .7
+        ,
+    },
+    .{
+        .seconds = &.{ 0.13497, 0.15803, 0.19219 },
+        .line =
+        \\out db -2 = noise disp 150 -.78 d 170
+        \\ + fm 294>587@90 1.41 2.4 .4 h 60 d 110
+        \\ + modes 1100 1:1:30 2.6:.6:16 at 30
+        \\ + modes 1200 1:1:30 2.6:.6:16 at 70
+        ,
+    },
+    .{
+        .seconds = &.{ 0.152, 0.18088, 0.21509 },
+        .line =
+        \\clack db -4 = modes 1000 1:1:36 2.6:.7:20
+        \\ + modes 1120 1:1:36 2.6:.7:20 at 36
+        \\ + modes 1250 1:1:40 2.6:.7:22 at 72
+        \\ + arc 2800 9500 130 at 72 d 110 v .7
+        ,
+    },
+    .{
+        .seconds = &.{ 0.23272, 0.27675, 0.32913 },
+        .line =
+        \\call db -5 = fm 196>659@210 1.41 2 .4 swell a 210 d 70
+        \\ + arc 2800 9500 60>150@210 swell a 210 d 60 v .5
+        ,
+    },
+    .{
+        .seconds = &.{ 0.15541, 0.18478, 0.21975 },
+        .line =
+        \\caught db -2 = arc 1900 9500 110 h 30 d 170
+        \\ + fm 294>440@90 1.41 2.4 .4 d 170 v .8
+        \\ + noise hp 2000 .7 d 12
+        ,
+    },
+    .{
+        .seconds = &.{ 0.14594, 0.17353, 0.20638 },
+        .line =
+        \\back db -2 = noise disp 190 -.82 d 210
+        \\ + arc 1700 9500 140 d 180 v .8
+        ,
+    },
+    .{
+        .seconds = &.{ 0.09106, 0.10828, 0.12872 },
+        .line =
+        \\spat db -8 = noise lp 3200>800@60 .9 dr 1 d 110
+        ,
+    },
+    .{ .seconds = &.{ 0.14975, 0.18141, 0.21097 }, .line = "throw db -3 = @out st -2" },
+    .{
+        .seconds = &.{ 0.10694, 0.13084, 0.15578 },
+        .line =
+        \\land db -9 = tri 130>58@50 dr .6 d 130
+        \\ + arc 3000 9500 100 d 90 v .5
+        ,
+    },
+    .{ .seconds = &.{ 0.04944, 0.05878, 0.06991 }, .line = "step db -14 = noise lp 1200 .8 d 60" },
 });
-
-// the pieces run out on their cords, and home again: collar, collar, collar
-const shoots: []const Segment = blk: {
-    @setEvalBranchQuota(1_000_000);
-    break :blk shared.joined(.{
-        shared.scrape(900, 2100, 0.05, 0.75),
-        shared.links(.{
-            .hz = 620,
-            .ratio = 1.71,
-            .q = 9,
-            .strike = 0.004,
-            .ring = 0.012,
-            .choke = 0.008,
-            .grit = 0.45,
-            .edge = 0.3,
-            .soft = 0.8,
-        }, &.{ 0.024, 0.03 }, 0.9),
-    });
-};
-
-const homes: []const Segment = blk: {
-    @setEvalBranchQuota(1_000_000);
-    break :blk shared.joined(.{
-        shared.scrape(900, 1900, 0.035, 0.45),
-        shared.links(.{
-            .hz = 560,
-            .ratio = 1.71,
-            .q = 11,
-            .strike = 0.005,
-            .ring = 0.022,
-            .choke = 0.012,
-            .grit = 0.45,
-            .edge = 0.35,
-            .soft = 0.8,
-        }, &.{ 0.04, 0.044, 0.05 }, 1.15),
-    });
-};
-
-const parts = struct {
-    // a sound each for level 1 to 3
-    pub fn levels(comptime make: fn (comptime usize) []const Segment) [3][]const Segment {
-        @setEvalBranchQuota(1_000_000);
-        return .{ make(1), make(2), make(3) };
-    }
-
-    // a shell of a crab or a big one's plate: hollow, dry
-    pub fn shell(comptime hz: f32, comptime vol: f32) shared.Metal {
-        return .{
-            .hz = hz,
-            .ratio = 1.74,
-            .q = 6,
-            .strike = 0.006,
-            .ring = 0.03,
-            .choke = 0.02,
-            .grit = 0.4,
-            .edge = 0.4,
-            .soft = 0.75,
-            .vol = vol,
-        };
-    }
-
-    // a body falls on its back in the grass: weight, then its shell settles
-    const thuds = [3][]const Segment{ thump(118), thump(106), thump(127) };
-
-    fn thump(comptime hz: f32) []const Segment {
-        @setEvalBranchQuota(1_000_000);
-        return shared.joined(.{
-            shared.thud(hz, 46, 0.12, 0.8),
-            [_]Segment{segment.rest(0.03)},
-            shared.struck(shell(330, 0.35)),
-        });
-    }
-
-    // steel into earth: the point goes in, clods and small stones come out
-    const soils = [3][]const Segment{ soil(1), soil(1.13), soil(0.9) };
-
-    fn soil(comptime up: f32) []const Segment {
-        @setEvalBranchQuota(1_000_000);
-        return shared.joined(.{
-            shared.scrape(620 * up, 1500 * up, 0.02, 0.8),
-            shared.thud(150 * up, 52, 0.11, 0.8),
-            shared.links(.{
-                .hz = 640 * up,
-                .ratio = 1.55,
-                .q = 3.5,
-                .strike = 0.004,
-                .ring = 0.006,
-                .choke = 0.006,
-                .grit = 0.8,
-                .edge = 0.3,
-                .soft = 0.55,
-                .vol = 0.4,
-            }, &.{0.12}, 0.7),
-        });
-    }
-};
-
-const kit = struct {
-    pub fn up(comptime semitones: f32) f32 {
-        return std.math.pow(f32, 2, semitones / 12.0);
-    }
-
-    // how a level's light sounds: its width, what stands beside it, how torn it is
-    pub const Light = struct { duty: f32, under: f32, breath: f32, soft: f32 };
-
-    pub const lights = [3]Light{
-        .{ .duty = 0.25, .under = 9, .breath = 0.06, .soft = 0.72 },
-        .{ .duty = 0.25, .under = shared.fifth, .breath = 0.1, .soft = 0.74 },
-        .{ .duty = 0.125, .under = shared.octave - 14, .breath = 0.24, .soft = 0.82 },
-    };
-
-    // a struck note: a fourth under it for one video frame, then the note, dying
-    pub fn ping(
-        comptime hz: f32,
-        comptime dur: f32,
-        comptime vol: f32,
-        comptime light: Light,
-    ) []const Segment {
-        const note = tone(hz, dur, vol, light);
-        return &([_]Segment{segment.with(note, .{
-            .dur = 0.016,
-            .freq = hz * 0.75,
-            .freq_end = hz * 0.75,
-            .vol_end = vol * 0.9,
-            .attack = 0.0008,
-        })} ++ segment.ring(note, 0, 0));
-    }
-
-    pub fn tone(hz: f32, dur: f32, vol: f32, l: Light) Segment {
-        return .{
-            .wave = .pulse,
-            .duty = l.duty,
-            .dur = dur,
-            .freq = hz,
-            .freq_end = hz,
-            .vol = vol,
-            .detune = l.under,
-            .breath = l.breath,
-            .soft = l.soft,
-            .attack = 0.001,
-        };
-    }
-
-    // a chord thrown open from the root up, a video frame a note; its top note rings
-    fn fanfare(
-        comptime root: f32,
-        comptime steps: []const f32,
-        comptime dur: f32,
-        comptime vol: f32,
-        comptime light: Light,
-    ) []const Segment {
-        @setEvalBranchQuota(1_000_000);
-        comptime var out: []const Segment = &.{};
-        inline for (steps, 0..) |step, place| {
-            const each = tone(root * up(step), dur, vol, light);
-            out = out ++ if (place + 1 == steps.len)
-                segment.ring(each, 0, 0)
-            else
-                [_]Segment{segment.with(each, .{ .dur = 0.024, .vol_end = vol * 0.75 })};
-        }
-        return out;
-    }
-
-    const pieces = 6;
-
-    // air drawn from `low` to `high` hz: it swells to its `peak` (0 to 1 of its time) and is gone
-    pub fn rush(low: f32, high: f32, dur: f32, vol: f32, peak: f32) [pieces]Segment {
-        var out: [pieces]Segment = undefined;
-        for (&out, 0..) |*piece, index| {
-            const from = @as(f32, @floatFromInt(index)) / pieces;
-            const hz = low * std.math.pow(f32, high / low, from);
-            piece.* = .{
-                .wave = .noise,
-                .dur = dur / pieces,
-                .freq = 14000,
-                .vol = vol * hump(from, peak),
-                .vol_end = vol * hump(from + 1.0 / @as(f32, pieces), peak),
-                .formants = .{ hz, hz * 2.4 },
-                .formant_q = 2.2,
-                .chest = 0.05,
-                .soft = 0.72,
-                .attack = if (index == 0) 0.004 else 0,
-            };
-        }
-        return out;
-    }
-
-    fn hump(at: f32, peak: f32) f32 {
-        const share = if (at <= peak) at / @max(peak, 0.01) else (1 - at) / (1 - peak);
-        return std.math.pow(f32, std.math.clamp(share, 0, 1), 1.3);
-    }
-};
-
-const shared = struct {
-    pub const fifth = 702;
-
-    pub const octave = 1200;
-
-    // the crushed first ms of an action sound: a low square drowned in noise
-    pub fn crack(comptime hz: f32, comptime dur: f32, comptime vol: f32) Segment {
-        return .{
-            .wave = .pulse,
-            .dur = dur,
-            .freq = hz,
-            .freq_end = hz * 0.6,
-            .vol = vol,
-            .vol_end = vol * 0.8,
-            .breath = 0.65,
-            .soft = 0.7,
-            .attack = 0.0005,
-        };
-    }
-
-    // a weight coming down: a triangle falls quickly to `low`, then dies there
-    pub fn thud(
-        comptime high: f32,
-        comptime low: f32,
-        comptime dur: f32,
-        comptime vol: f32,
-    ) [2]Segment {
-        return .{
-            .{
-                .wave = .triangle,
-                .dur = dur * 0.45,
-                .freq = high,
-                .freq_end = low * 1.15,
-                .vol = vol,
-                .vol_end = vol * 0.7,
-                .breath = 0.08,
-                .soft = 0.6,
-                .attack = 0.001,
-            },
-            .{
-                .wave = .triangle,
-                .dur = dur * 0.55,
-                .freq = low * 1.15,
-                .freq_end = low,
-                .vol = vol * 0.7,
-                .soft = 0.6,
-            },
-        };
-    }
-
-    // the interval of a partial `ratio` times its root
-    pub fn cents(comptime ratio: f32) f32 {
-        return 1200 * std.math.log2(ratio);
-    }
-
-    pub const Metal = struct {
-        // two modes of the body; `q` how long they ring: 10 db down after q / hz * 0.37 s
-        hz: f32,
-        ratio: f32,
-        q: f32,
-        ring: f32,
-        vol: f32 = 1,
-        strike: f32 = 0.007,
-        // the blow's level under the ring's: lower lets the body sing over it
-        blow: f32 = 1,
-        // the blow itself: noise in it, and how much is heard past the body
-        grit: f32 = 0.3,
-        edge: f32 = 0.25,
-        soft: f32 = 0.9,
-        // the hand on it: how quickly the ring is shut
-        choke: f32 = 0.012,
-    };
-
-    // real struck metal: a few ms of blow drive two resonances, then they ring on by themselves and
-    // are choked; the synth's throat is the body, a wave that stands still is no blow at all
-    pub fn struck(comptime metal: Metal) [3]Segment {
-        const blow: Segment = .{
-            .wave = .pulse,
-            .dur = metal.strike,
-            .freq = metal.hz,
-            .vol = metal.vol * metal.blow,
-            .vol_end = metal.vol * metal.blow,
-            .detune = cents(metal.ratio),
-            .breath = metal.grit,
-            .formants = .{ metal.hz, metal.hz * metal.ratio },
-            .formant_q = metal.q,
-            .chest = metal.edge,
-            .soft = metal.soft,
-            .attack = 0.0005,
-        };
-        const ringing = segment.with(blow, .{
-            .dur = metal.ring,
-            .vol = metal.vol,
-            .vol_end = metal.vol,
-            .attack = 0.004,
-            .freq = 0,
-            .duty = 1,
-            .detune = 0,
-            .breath = 0,
-            .chest = 0,
-        });
-        return .{ blow, ringing, segment.with(ringing, .{
-            .dur = metal.choke,
-            .vol_end = 0,
-            .attack = 0,
-        }) };
-    }
-
-    // steel dragged over steel: rough noise in two broad bands, the crunch between blow and ring
-    pub fn scrape(
-        comptime low_hz: f32,
-        comptime high_hz: f32,
-        comptime dur: f32,
-        comptime vol: f32,
-    ) [2]Segment {
-        const rough: Segment = .{
-            .wave = .noise,
-            .dur = dur * 0.4,
-            .freq = 15000,
-            .vol = vol,
-            .vol_end = vol * 0.7,
-            .formants = .{ low_hz, high_hz },
-            .formant_q = 1.8,
-            .chest = 0.12,
-            .soft = 0.9,
-            .attack = 0.0008,
-        };
-        const end = segment.with(rough, .{ .dur = dur * 0.6, .vol = vol * 0.7, .vol_end = 0 });
-        return .{ rough, end };
-    }
-
-    // one link of struck metal after another, `gaps` s apart, each `fade` as loud as the one before
-    pub fn links(
-        comptime metal: Metal,
-        comptime gaps: []const f32,
-        comptime fade: f32,
-    ) [4 * gaps.len]Segment {
-        var out: [4 * gaps.len]Segment = undefined;
-        var vol = metal.vol;
-        for (gaps, 0..) |gap, index| {
-            var link = metal;
-            // no two links of one length
-            link.hz *= ([4]f32{ 1, 1.12, 0.93, 1.06 })[index % 4];
-            link.vol = vol;
-            link.ring = @min(metal.ring, gap - metal.strike - metal.choke);
-            out[4 * index] = segment.rest(@max(gap - link.ring - link.strike - link.choke, 0.0005));
-            out[4 * index + 1 ..][0..3].* = struck(link);
-            vol *= fade;
-        }
-        return out;
-    }
-
-    // a sound put together from runs of segments
-    pub fn joined(comptime runs: anytype) []const Segment {
-        comptime var out: []const Segment = &.{};
-        inline for (runs) |run| out = out ++ @as([]const Segment, &run);
-        return out;
-    }
-};

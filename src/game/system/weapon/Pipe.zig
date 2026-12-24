@@ -10,11 +10,14 @@ bubble: Bubble = .{},
 ball: Ball = .{},
 // the splinters came home into the pipe: the next lash lays a layer more (level 3)
 loaded: bool = false,
-// the tick they are home
-home_tick: u32 = 0,
+// the tick they are nearly home: their tinkle ends as the last is in
+home_tick: ?u32 = null,
+splinters: Due = .{},
+kneels: Due = .{},
 
 const Pipe = @This();
 
+const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const recipe = @import("recipe");
 const SheetStrip = @import("engine:sheet/Strip.zig");
@@ -23,9 +26,13 @@ const fight_form_cyborg_pipe = @import("../../fight/form/cyborg/pipe.zig");
 const Scene = @import("../Scene.zig");
 const fight_hit = @import("../fight/hit.zig");
 const Context = @import("Context.zig");
+const arm_sound = @import("arm_sound.zig");
 const foe = @import("foe.zig");
 const Bubble = @import("Pipe/Bubble.zig");
 const Ball = @import("Pipe/Ball.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const vecmath = @import("engine:vecmath.zig");
+const audio_sfx = @import("../../audio/sfx.zig");
 
 /// ticks a frame of the page's strips lasts
 pub const tick_frames = 2;
@@ -36,11 +43,17 @@ const coat_ticks = 360;
 const set_ticks = 24;
 /// a layer more on the foe is so much more harm as it breaks
 const layer_damage = 14;
-const kneels = 48;
+const kneel_ticks = 48;
 /// from a break of level 3 till its splinters are in the pipe
 pub const home_ticks = 28;
-// the glass sings a step higher with each foe the break runs on to, each ball struck in
-pub const bells = [3]recipe.Id{ .cyborg_pipe_bell_1, .cyborg_pipe_bell_2, .cyborg_pipe_bell_3 };
+/// a sound some ticks after its cause: splinters fly on to who stands behind, a big foe's knees go
+const Due = struct { tick: ?u32 = null, at: [2]f32 = .{ 0, 0 } };
+const splinters_fly = 14;
+const falls_to_knees = 4;
+/// what sounds again sounds a little apart, as arm_sound does
+const apart: u8 = Mixer.pitch_of(0.4);
+/// a thrust of cold glass, under the hot whip
+const thrust_pitch = Mixer.pitch_of(-4);
 
 /// glass on a foe: full, the oldest coat makes room
 pub const Coat = struct {
@@ -85,7 +98,10 @@ pub const Whip = struct {
     from: [2]f32 = .{ 0, 0 },
     far: f32 = 0,
     dir: SheetStrip.Dir = .right,
+    met: bool = false,
 };
+/// thrown so many ticks ago it is blue
+const whip_sets = 14;
 const reach = [3]f32{ 62, 78, 100 };
 const long_reach = 112;
 
@@ -112,9 +128,18 @@ pub fn step(self: *Pipe, context: Context, _: ?[4]i32) void {
         const gone = scene.tick -| coat.laid >= coat_ticks or
             coat.mob >= scene.mobs.n or !scene.mobs.alive(coat.mob);
         if (gone) coat.live = false;
+        if (coat.live and scene.tick == coat.laid + set_ticks and !self.trails(coat)) {
+            rings(scene, ground_of(scene, coat.mob));
+        }
     }
+    const whip = &self.whip;
+    if (whip.live and !whip.met and scene.tick == whip.tick + whip_sets) rings(scene, whip.from);
     self.ball.step(self, scene);
-    if (scene.tick == self.home_tick) scene.sounds.insert(.cyborg_pipe_home_1);
+    if (scene.tick == self.home_tick) {
+        arm_sound.play_tuned(scene.sounds, "cyborg_pipe_home", level_of(scene) - 1);
+    }
+    if (scene.tick == self.splinters.tick) sound(scene, "hit2", self.splinters.at, 0);
+    if (scene.tick == self.kneels.tick) sound(scene, "kneel", self.kneels.at, 0);
     if (!fights) {
         self.bubble.live = false;
         return;
@@ -126,12 +151,55 @@ pub fn step(self: *Pipe, context: Context, _: ?[4]i32) void {
     } else if (move == .light3) {
         self.stabs(scene, tick);
     } else if (move == fight_form_cyborg_pipe.whirls) {
-        if (tick % 28 == 1) scene.sounds.insert(.cyborg_pipe_whirl_1);
+        if (tick % 28 == 1) own_sound(scene, "whirl", tick / 28);
     } else self.bubble.step(self, scene, tick);
 }
 
 pub fn level_of(scene: Scene) u2 {
     return @min(scene.player.gain + 1, 3);
+}
+
+/// a sound from him: the pipe, his breath
+pub fn own_sound(scene: Scene, comptime name: []const u8, nth: usize) void {
+    arm_sound.play(scene.sounds, "cyborg_pipe_" ++ name, level_of(scene) - 1, nth);
+}
+
+/// a sound of glass from where it is
+pub fn sound(scene: Scene, comptime name: []const u8, at: [2]f32, nth: usize) void {
+    sound_bent(scene, name, at, nth, scene.wander(apart));
+}
+
+pub fn sound_bent(
+    scene: Scene,
+    comptime name: []const u8,
+    at: [2]f32,
+    nth: usize,
+    pitch: i8,
+) void {
+    const from = subpixels(at);
+    const away = fixed.to_float(from - scene.player.feet_middle());
+    const near = @as(u16, audio_sfx.gain_of(vecmath.len(away)));
+    const gain: u8 = @intCast(near * arm_sound.set_gain / Mixer.full);
+    if (gain > 0) scene.play_pitched(id_of(scene, name, nth), from[0], gain, pitch);
+}
+
+fn id_of(scene: Scene, comptime name: []const u8, nth: usize) recipe.Id {
+    return arm_sound.id("cyborg_pipe_" ++ name, level_of(scene) - 1, nth);
+}
+
+// the tick of glass gone cold: a note, never bent
+fn rings(scene: Scene, at: [2]f32) void {
+    sound_bent(scene, "sets", at, 0, 0);
+}
+
+// of the coats one lash laid, two ticks apart, only the first rings as it sets
+fn trails(self: *const Pipe, coat: *const Coat) bool {
+    for (&self.coats) |*other| if (other.live and other.laid + 2 == coat.laid) return true;
+    return false;
+}
+
+pub fn subpixels(at: [2]f32) @Vector(2, i32) {
+    return fixed.from_px(.{ @intFromFloat(at[0]), @intFromFloat(at[1]) });
 }
 
 /// whom the glass can close round: the strips put crabs in it, the game's hefts call them big
@@ -192,9 +260,22 @@ pub fn show(self: *Pipe, scene: Scene, burst: Burst) void {
     self.next_burst = (self.next_burst + 1) % burst_most;
 }
 
-pub fn strike(scene: Scene, i: usize, damage: u16, poise: u8, sound: recipe.Id) void {
+/// foe i struck, heard from where it stands; felled by anything but a break it goes to pieces
+pub fn strike(
+    scene: Scene,
+    i: usize,
+    damage: u16,
+    poise: u8,
+    comptime name: []const u8,
+    nth: usize,
+) void {
     const from = scene.player.feet_middle();
-    _ = fight_hit.hit_mob(scene, i, .flown, damage, poise, from, sound);
+    const at = ground_of(scene, i);
+    const own = id_of(scene, name, nth);
+    _ = fight_hit.hit_mob(scene, i, .flown, damage, poise, from, own);
+    const shatters = comptime std.mem.startsWith(u8, name, "burst");
+    if (shatters or scene.mobs.alive(i)) return sound(scene, name, at, nth);
+    sound(scene, "out", at, 0);
 }
 
 pub fn coat_on(self: *Pipe, i: usize) ?*Coat {
@@ -238,9 +319,7 @@ fn lashes(self: *Pipe, scene: Scene, tick: u32, thrown: u32) void {
             last = on_line(scene, i)[0];
         }
         if (last > 0 and !long) self.whip.far = last;
-        const flies: [3]recipe.Id =
-            .{ .cyborg_pipe_lash_1, .cyborg_pipe_lash_2, .cyborg_pipe_lash_3 };
-        scene.sounds.insert(flies[level - 1]);
+        own_sound(scene, "lash", @intFromBool(move == .light2));
     }
     if (tick <= thrown + 4) self.whip.from = ahead_of(scene, 0);
     if (tick < thrown + 4 or (tick - thrown) % 2 != 0) return;
@@ -255,13 +334,9 @@ fn lashes(self: *Pipe, scene: Scene, tick: u32, thrown: u32) void {
     const whole: u8 = if (long) level else 1;
     self.lay(scene, found, whole + @intFromBool(self.loaded));
     if (nth + 1 == most_met(move, level)) self.loaded = false;
-    const lands: [3]recipe.Id =
-        .{ .cyborg_pipe_slap_1, .cyborg_pipe_slap_2, .cyborg_pipe_slap_3 };
-    strike(scene, found, spec.damage, spec.poise, lands[nth % 3]);
+    self.whip.met = true;
+    strike(scene, found, spec.damage, spec.poise, "splash1", nth);
     self.show(scene, .{ .at = ground_of(scene, found), .high = 11, .seed = @intCast(5 + nth * 3) });
-    const hisses: [3]recipe.Id =
-        .{ .cyborg_pipe_hiss_1, .cyborg_pipe_hiss_2, .cyborg_pipe_hiss_3 };
-    scene.sounds.insert(hisses[nth % 3]);
 }
 
 /// how many foes on the line a lash reaches
@@ -278,29 +353,43 @@ fn stabs(self: *Pipe, scene: Scene, tick: u32) void {
     const level = level_of(scene);
     const past = tick - spec.windup;
     if (past == 0) {
-        scene.sounds.insert(.cyborg_pipe_swing_1);
-        const i = next_on(scene, 0, 50) orelse return;
+        const i = next_on(scene, 0, 50) orelse {
+            const mouth = ahead_of(scene, Bubble.mouth_px);
+            return sound_bent(scene, "lash", mouth, 0, thrust_pitch);
+        };
+        const at = ground_of(scene, i);
         const behind = next_on(scene, on_line(scene, i)[0], on_line(scene, i)[0] + 60);
-        const broke = self.breaks(scene, i, 0);
-        if (scene.mobs.alive(i)) strike(scene, i, spec.damage, spec.poise, .cyborg_pipe_crack_1);
-        if (broke and level == 1) if (behind) |k| strike(scene, k, 10, 2, .cyborg_pipe_crack_2);
-        scene.player.landed = broke;
-        return;
+        const broke = self.breaks(scene, i, 0, "burst_great");
+        if (!broke) return strike(scene, i, spec.damage, spec.poise, "crack", 0);
+        if (scene.mobs.alive(i)) strike(scene, i, spec.damage, spec.poise, "burst_great", 0);
+        if (level == 1) if (behind) |k| {
+            self.splinters = .{ .tick = scene.tick + splinters_fly, .at = ground_of(scene, k) };
+            strike(scene, k, 10, 2, "burst_great", 0);
+        };
+        scene.player.landed = true;
+        // one break, heard from where the coat sprang
+        return sound(scene, "burst_great", at, 0);
     }
-    if (level == 1 or !scene.player.landed or past % 4 != 0) return;
+    if (level == 1 or !scene.player.landed) return;
+    if (past != 2 and past % 4 != 0) return;
+    const i = self.next_set(scene) orelse return;
+    if (past == 2) return sound(scene, "crack", ground_of(scene, i), 0);
+    _ = self.breaks(scene, i, @intCast(i % 3), "burst");
+}
+
+// a foe on his line whose coat is set: the break runs on to it
+fn next_set(self: *Pipe, scene: Scene) ?usize {
     for (0..scene.mobs.n) |i| {
         const at = on_line(scene, i);
         const coat = self.coat_on(i) orelse continue;
         if (at[0] < 0 or at[0] > long_reach + 12 or at[1] > lane(scene)) continue;
-        if (!coat.set(scene.tick)) continue;
-        _ = self.breaks(scene, i, @intCast(i % 3));
-        scene.sounds.insert(bells[(past / 4 - 1) % 3]);
-        return;
+        if (coat.set(scene.tick)) return i;
     }
+    return null;
 }
 
 /// a set coat goes to pieces: harm a layer; a big foe's guard goes with it
-pub fn breaks(self: *Pipe, scene: Scene, i: usize, seed: u8) bool {
+pub fn breaks(self: *Pipe, scene: Scene, i: usize, seed: u8, comptime name: []const u8) bool {
     const coat = self.coat_on(i) orelse return false;
     if (!coat.set(scene.tick)) return false;
     coat.live = false;
@@ -314,10 +403,7 @@ pub fn breaks(self: *Pipe, scene: Scene, i: usize, seed: u8) bool {
         .mob = coat.mob,
         .layers = coat.layers,
     });
-    const crashes: [3]recipe.Id =
-        .{ .cyborg_pipe_crash_1, .cyborg_pipe_crash_2, .cyborg_pipe_crash_3 };
-    const poise: u8 = if (big) 10 else 6;
-    strike(scene, i, layer_damage * layers, poise, crashes[level_of(scene) - 1]);
+    strike(scene, i, layer_damage * layers, if (big) 10 else 6, name, 0);
     if (level_of(scene) == 3) {
         self.loaded = true;
         self.home_tick = scene.tick + home_ticks;
@@ -326,14 +412,22 @@ pub fn breaks(self: *Pipe, scene: Scene, i: usize, seed: u8) bool {
 }
 
 /// hot glass in the face: it burns, a big foe goes down on its knees
-pub fn hot(self: *Pipe, scene: Scene, i: usize, damage: u16, poise: u8, size: f32) void {
+pub fn hot(
+    self: *Pipe,
+    scene: Scene,
+    i: usize,
+    damage: u16,
+    poise: u8,
+    size: f32,
+    comptime name: []const u8,
+) void {
     const big = !fits(scene.mobs, i);
     self.show(scene, .{ .kind = .hot, .at = ground_of(scene, i), .high = 12, .size = size });
-    const pops: [3]recipe.Id = .{ .cyborg_pipe_pop_1, .cyborg_pipe_pop_2, .cyborg_pipe_pop_3 };
-    strike(scene, i, damage, if (big) poise * 3 else poise, pops[level_of(scene) - 1]);
+    strike(scene, i, damage, if (big) poise * 3 else poise, name, 0);
     if (big and scene.mobs.alive(i)) {
-        scene.mobs.grab(i, scene.player.feet_middle(), kneels);
-        foe.wind(scene, i, kneels);
+        scene.mobs.grab(i, scene.player.feet_middle(), kneel_ticks);
+        foe.wind(scene, i, kneel_ticks);
+        self.kneels = .{ .tick = scene.tick + falls_to_knees, .at = ground_of(scene, i) };
     }
 }
 

@@ -17,7 +17,7 @@ import land
 HERE = land.HERE
 NAMES, RGB, SHEET = land.NAMES, land.RGB, land.cell
 T, WIDE = 16, 256
-SETS = [s for s in 'land cherry iron rock bridge weight ends rim'.split()
+SETS = [s for s in 'land cherry iron rock bridge weight ends rim falls'.split()
         if os.path.exists(f'{HERE}{s}.txt')]
 NONE = -1                                               # a px without a height
 KEPT_OLD = 'lime mid0 mid2 hatch'.split()               # what grounds are made of
@@ -27,8 +27,8 @@ PAINTS = dict(seg=['white'], lamp=['lit'], pylon=['white', 'blue', 'rust'], fram
               drift=['grass'], **dict.fromkeys(('foot', 'neck', 'arms'), ['red', 'white', 'blue']))
 RAMPED = {'c_his': ['cool']}                            # ends.txt, where which: map wood_night
 # words for the code that lays things
-DROPPED = re.compile(r'(once|mirror|repeat_[xy]|hangs|by|map|place|box [\d ]+|over cherry|'
-                     r'sways top|sixteen single petals .*)$')
+DROPPED = re.compile(r'(once|mirror|frames 4( across)?|repeat_[xy]|hangs|by|map|place|box [\d ]+|'
+                     r'over cherry|sways top|sixteen single petals .*)$')
 
 
 class Piece:
@@ -58,7 +58,7 @@ def text_of(name):
 # the three dialects: a text to its pieces and paints, in the text's order
 
 def read_words(name):
-    """land, cherry, iron, weight, ends, rim: words two spaces apart"""
+    """land, cherry, iron, weight, ends, rim, falls: words two spaces apart"""
     out = []
     for line in re.sub(r'\n {5}(?=\S)', '  ', text_of(name)).split('\n'):
         first, *words = line.split('  ')
@@ -483,6 +483,11 @@ def from_rock(_):
     return out
 
 
+def from_falls(_):
+    import falls
+    return {n: (art, np.where(high > 0, high, NONE)) for n, (art, high) in falls.load().items()}
+
+
 def from_rim(_):
     import rim
     return {n: (art, np.where(high, 0, NONE)) for n, (art, high) in rim.load().items()}
@@ -547,7 +552,8 @@ def check(root):
     loose = []
     for name, entries in table.items():
         want = (from_land(name, land_set) if name in ('land', 'cherry') else
-                dict(rock=from_rock, bridge=from_bridge, rim=from_rim).get(name, from_iron)(name))
+                dict(rock=from_rock, bridge=from_bridge, rim=from_rim, falls=from_falls)
+                .get(name, from_iron)(name))
         old = set(re.findall(r'\n(\w+) \d+ \d+ \d+ \d+ old', text_of(name))) - set(KEPT_OLD)
         assert set(want) - old == set(entries), (name, set(want) - old ^ set(entries))
         for n, entry in entries.items():

@@ -97,6 +97,8 @@ const Swing = struct {
     damage: u16 = 0,
     poise: u8 = 0,
     chain: ?combat.Move = null,
+    // else the move under it, a sword's, goes on into its own second heavy
+    chain_heavy: combat.Move = .heavy,
     chain_from: u16 = combat.never,
     cancel_from: u16,
     charges: bool = false,
@@ -126,7 +128,8 @@ fn light(ticks: [2]u16, px: i32, damage: u16, next: combat.Move) Swing {
 }
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-pub const sounds: Sounds = .{ .swing = .cyborg_staff_thrust, .hit = .clank_heavy };
+/// its system plays them all, off its moves' ticks
+pub const sounds: Sounds = .{ .swing = .cyborg_staff_swing_1, .hit = .cyborg_staff_hit1_1 };
 pub const hit_sprays = Spray.none;
 /// the body each move shows (art/form/cyborg/staff.zig)
 pub const bodies: []const Shown = &.{

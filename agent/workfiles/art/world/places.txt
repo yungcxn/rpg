@@ -1,5 +1,6 @@
 every place in the wider land, tiles of the cape map (1020 x 966). was: the tile on today's 96 x 64 map.
-at: the middle of a free box of that size; new: no free ground there yet, it is cut into the wood or lies inside a giant wood.
+at: the middle of a free box of that size; new: a glade compose.py cuts into the wood there.
+the box is free ground with no road through it (compose.py check_places); only 1 and 9 lie on the road.
 
 
 1 the great tree, the start
@@ -26,7 +27,7 @@ at: the middle of a free box of that size; new: no free ground there yet, it is 
  19 pots (3)                   was 21 16, 29 17, 30 17          at  490  637   3 x 1      round the well
  20 fences (2)                 was 20-22 18, 28-30 18           at  440  674   8 x 1      along the field, with a gap
  21 chest in thorns, its sign  was 15 22                        at  492  690   5 x 5      behind the field: what the farmer hid
- 22 wheat                      was 73-80 24-29                  at  444  690   1 x 1  new the big field
+ 22 wheat                      was 73-80 24-29                  at  444  690   1 x 1      the big field
  23 apples (2)                 was 36 47, 39 49                 at  548  640   6 x 4      under the fruit trees east of the road
  24 meadow flowers             was 32 34, 54 7, 38 54           at  600  636  10 x 5      three beds in the farm land
  25 poppies                    was 72 38                        at  420  716  10 x 5      at the edge of the field
@@ -37,11 +38,11 @@ at: the middle of a free box of that size; new: no free ground there yet, it is 
  30 pigeonhole                 was 25 19                        at  482  606   9 x 6      beside the west road, on the lawn's north edge
  31 slow heal 2                was 41 34                        at  526  700   1 x 1      on the way through the heath
  32 mushrooms (4)              was 37 13, 21 24, 60 23, 55 19   at  420  560   2 x 2      at the edges of the wood round the great tree
- 33 banger                     was 86 30                        at  790  690  14 x 8      the old playground: walls for his blast
+ 33 banger                     was 86 30                        at  802  684  14 x 8      the old playground: walls for his blast
 
 3 the black pond
  34 crabs (3)                  was 24 28, 56 13, 56 17          at  254  352  12 x 9      in the grass east of the pond, as he wants it
- 35 plank bridge               was 50 15                        at  137  372   1 x 1  new over the brook, on the way in
+ 35 plank bridge               was 50 15                        at  136  375   1 x 1      over the brook, on the way in
  36 reeds, iris                was 49-53 12-18                  at  250  370   3 x 2      round the pond
 
 4 the stump hill
@@ -70,16 +71,16 @@ M mobs to come
  53 suit                       was -                            at  440  817  14 x 8      coast, before the harbour
  54 gunslinger                 was -                            at  925  345  14 x 8      mast, iron about
  55 hellhound                  was -                            at  860  385  14 x 9      mast, scorched ground
- 56 hag                        was -                            at  250  505  13 x 7  new inside the drowned wood
- 57 demon                      was -                            at  880  600  13 x 9  new new clearing, burnt
- 58 butcher                    was -                            at  300  232  12 x 7  new new clearing, a dead end
- 59 imps (3)                   was -                            at  700  330  13 x 8  new new clearing, by a fire
- 60 headless                   was -                            at  470  415  13 x 7  new inside the middle wood
- 61 wolves                     was -                            at  520  400  14 x 9  new inside the middle wood
+ 56 hag                        was -                            at  242  513  13 x 7  new inside the drowned wood
+ 57 demon                      was -                            at  880  600  13 x 9  new a clearing, burnt
+ 58 butcher                    was -                            at  284  245  12 x 7  new a clearing, a dead end
+ 59 imps (3)                   was -                            at  700  330  13 x 8  new a clearing, by a fire
+ 60 headless                   was -                            at  470  416  13 x 7  new inside the middle wood
+ 61 wolves                     was -                            at  520  395  14 x 9  new inside the middle wood
  62 lumberjack                 was -                            at  570  425  16 x 10 new inside the middle wood, a cut edge
- 63 sackman                    was -                            at  430  385  14 x 9  new inside the middle wood, its edge
- 64 mecha                      was -                            at  810  480  13 x 8  new inside the sakura wood
- 65 cursed                     was -                            at  755  530  14 x 7  new inside the sakura wood, the way in
+ 63 sackman                    was -                            at  426  385  14 x 9  new inside the middle wood, its edge
+ 64 mecha                      was -                            at  808  474  13 x 8  new inside the sakura wood
+ 65 cursed                     was -                            at  764  515  14 x 7  new inside the sakura wood, the way in
 
 a type of mob lives in one region only:
   the great tree and its farm land (the start): grazers, collie, pigeonhole

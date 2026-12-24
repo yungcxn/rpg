@@ -8,7 +8,7 @@ MINE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 sys.path[:0] = [MINE, os.path.join(MINE, '..', 'mobs', 'fights')]
 from show import *
 import copy, random
-import beast, importlib
+import beast
 from beast import Pose, V, mat
 KIT = os.path.join(ROOT, 'agent/reference/kitframes')
 @functools.lru_cache(maxsize=None)
@@ -52,13 +52,13 @@ class Wolf(Act):
     """me: x, y his feet, lift, p the pose, dir. weapon: props, draw, cl of beast.cell and a function key(me) that names them for the cache"""
     def __init__(s, c, x, y, level, dir='right', rest=None):
         super().__init__(c, {}, x, y, dir); s.level = level; s.rest = rest or Pose(); s.p = s.rest; s.calm = True; s.smear = ''; s.trail = []; s.tone = 'Wyb'; s.long = 4; s.props = s.paint = s.cl = None; s.key = lambda me: None
-        s.over = []; s.now = s.last = None; s.tint = None; s.tremble = 0; s.vx = 0; s.lastx = x; s.breath = 0; s.F = None; s.w = 12; s.high = 22; s.thick = 1.1; s.st = (); s.mind = {}; s.seen = 0; c.acts.append(s); c.me = s
+        s.over = []; s.now = s.last = None; s.tint = None; s.tremble = 0; s.vx = 0; s.lastx = x; s.breath = 0; s.F = None; s.w = 12; s.high = 22; s.thick = 1.1; s.wave = (); s.mind = {}; s.seen = 0; c.acts.append(s); c.me = s
     @property
     def f(s): return -1 if s.dir == 'left' else 1
     def live(s):                                    # the pose with the tail's own swing
-        if not s.vx and not s.st: return s.p
-        q = Pose(s.p); q.st = s.st; q.tail = (q.tail[0] + min(5, abs(s.vx) * 1.1), q.tail[1]) if s.vx else q.tail; return q
-    def look(s, name, *a):                          # the level set's own part in play: live, step, blow, under, over
+        if not s.vx and not s.wave: return s.p
+        q = Pose(s.p); q.wave = s.wave; q.tail = (q.tail[0] + min(5, abs(s.vx) * 1.1), q.tail[1]) if s.vx else q.tail; return q
+    def look(s, name, *a):                          # his level's own part in play: live, step, blow, under, over
         g = beast.hook(name, s.level); return g(s, *a) if g else None
     def raw(s):
         q = s.live(); now = (s.c.t, len(s.c.sc.frames), s.dir, s.level, q.key(), s.breath, s.key(s))
@@ -102,6 +102,7 @@ class Wolf(Act):
         if not s.look('under', sc): sc.flat(Cell({(x, y): 'g' for x in range(-15, 16) for y in range(-2, 4) if (x / r) ** 2 + ((y - .5) / 2.8) ** 2 <= 1}), s.x, s.y)
         for h in 'rl':
             sw = s.ribbons(h)
+            if sw: sw = s.look('smear', h, sw) or sw
             if sw: sc.put(Cell(ink(sw), True), s.x, s.y, shadow=False, z=.8 if (h == 'r') == (s.dir != 'left') else .2)
         if s.flash > 0: c = Cell({q: 'W' if v != 'k' else 'k' for q, v in c.px.items()}, True)
         sc.put(c, s.x + (s.c.t % 2) * s.tremble, s.y, lift=s.lift, shadow=False, z=s.z + .5); s.look('over', sc)
@@ -273,4 +274,4 @@ def ahead(c, reach, dy=10, back=0): m = c.me; return [f for f in c.foes if not f
 def wait(n):
     for _ in range(n): yield
 def after(n, g): yield from wait(n); yield from g
-if os.environ.get('WOLF_LOOK'): sys.path.insert(0, os.path.join(MINE, 'levels')); beast.LOOK = importlib.import_module(os.environ['WOLF_LOOK'])
+import levels; beast.LOOK = levels

@@ -30,7 +30,8 @@ pub const How = struct {
     floor: f64,
 };
 
-pub fn draw(pen: anytype, scratch: *Scratch, joint: Joints, how: How) void {
+pub fn draw(on: anytype, scratch: *Scratch, joint: Joints, how: How) void {
+    const pen = cyborg_ink.in_light(on, how.lit orelse &.{});
     const shell: []const Color = how.lit orelse &.{ .peach, .pink, .purple };
     const steel: []const Color = &.{ .sand, .rust };
     cyborg_ink.bar(scratch, joint.shoulder, joint.elbow, 3, 3, steel);

@@ -509,6 +509,7 @@ fn recipes_module(b: *std.Build, engine: tools_engine.Table) *std.Build.Module {
             engine.get("audio/made/signal.zig"),
             engine.get("audio/made/Throat.zig"),
             engine.get("audio/made/matter.zig"),
+            engine.get("audio/made/machine.zig"),
         },
     });
 }

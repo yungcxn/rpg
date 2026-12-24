@@ -270,5 +270,8 @@ statuses (the user 2026-12-07, q and a; none built yet):
 - press buffer (2026-12-13, playtest round 2, q and a): a press made once the running move's
   blade is out waits until its chain opens (slow heavies chain 16 to 22 ticks after); a press
   in the wind up still ages out after combat.buffer_ticks, so mashing chains nothing early.
+- player levels (2026-12-24, q and a): the body branch of the skill tree raises the player from
+  level 1 to 5; a level changes his look and gives a passive at 3 and 5. "health, stamina and mana
+  are raised by collectibles": never by a level (plans/player-levels.txt).
 - riposte recovery (2026-12-13, q and a): a riposted mob that lives stays staggered until the
   riposte has recovered plus 10 ticks, so the player acts first after it.

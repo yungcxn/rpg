@@ -233,7 +233,8 @@ pub fn bits(pen: anytype, age: usize, b: Bits) void {
 }
 
 /// earth kicked up: low banks that slide out flat, a step lighter along the top, then come apart
-pub fn dust(pen: anytype, x: f64, y: f64, age: usize, size: f64, go: f64, seed: usize) void {
+pub fn dust(on: anytype, x: f64, y: f64, age: usize, size: f64, go: f64, seed: usize) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     for (0..3) |k| {
         const life = 8 + cyborg_ink.float(k) * 3 + cyborg_ink.noise(seed, k) * 3;
         const part = cyborg_ink.float(age) / life;

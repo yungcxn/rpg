@@ -30,6 +30,10 @@ DRESS = [None]                                       # the loaded hat's own
 def body_cell(f, level, hatname, p): px = drawn(f, level, hatname, copy.copy(p)).px; return DRESS[0](px, f, level, p) if DRESS[0] else px
 def boxed(px): w = max(max(-x, x + 1) for x, _ in px); h = Y0 - (Y0 + min(y for _, y in px)); return -(-2 * w // 16) * (-(-(h + 4) // 16))
 def load(hatname): sys.path.insert(0, os.path.join(MINE, 'game')); m = importlib.import_module(hatname + '_moves'); DRESS[0] = getattr(m, 'dress', None); return m
+def bow(hatname, level):                              # the change of weapon to this hat (swap_moves.py's files), a row a facing: bare headed but for the last frame; the bare bodies are one for all hats
+    at = f'{GAME}/swap/body_{level}'; im = Image.open(at + '.png'); marks = open(at + '_marks.txt').read().splitlines(); n = len(marks) // len(FACINGS); last = im.width // CELL - len(HATS) + list(HATS).index(hatname); out_ = Image.new('RGBA', (n * CELL, im.height))
+    for i in range(n): c = i if i < n - 1 else last; out_.paste(im.crop((c * CELL, 0, (c + 1) * CELL, im.height)), (i * CELL, 0))
+    return out_, marks
 def export(hatname):
     m = load(hatname); os.makedirs(GAME, exist_ok=True); bad, seen_, n_marks = [], set(), []; tiles = 0
     for level in (1, 2, 3):
@@ -44,6 +48,7 @@ def export(hatname):
                 if key not in seen_: seen_.add(key); tiles += boxed(px)
                 a, b = hands(f, level, k.pose); say = lambda h: f'{h[0] + X0},{h[1] + Y0}' if h else '-'; num = lambda v: '-' if v is None else str(round(v))
                 marks.append(f'{n} {f} {i} ticks {k.ticks} hand {say(a)} {num(k.ang)}{" behind" if k.behind else ""}{f" long {k.long}" if k.long != 100 else ""} off {say(b)} {num(k.ang2)}{" behind" if k.behind2 else ""}{f" long {k.long2}" if k.long2 != 100 else ""}' + (f' hit {k.hit}' if k.hit else ''))
+        swap_, more = bow(hatname, level); all_ = Image.new('RGBA', (max(im.width, swap_.width), im.height + swap_.height)); all_.paste(im, (0, 0)); all_.paste(swap_, (0, im.height)); im = all_; marks += more
         im.save(f'{GAME}/{hatname}_{level}.png'); open(f'{GAME}/{hatname}_{level}_marks.txt', 'w').write('\n'.join(marks) + '\n'); n_marks.append(len(marks))
     print(hatname, len(m.NAMES), 'moves', max(n_marks), 'frames a level,', len(seen_), 'bodies', tiles, 'tiles'); print('\n'.join(bad[:20]) or 'all inside their cells'); return not bad
 def shown(m, hatname, f, level, k):                 # a frame with what he holds, his fist over it

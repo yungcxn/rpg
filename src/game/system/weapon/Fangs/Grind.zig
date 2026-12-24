@@ -24,6 +24,21 @@ const pull_px = 6;
 
 const Carried = struct { live: bool = false, mob: u8 = 0, turn: f32 = 0 };
 
+/// whether `touch` will mark or pick up one of these anew
+pub fn takes(self: *const Grind, scene: Scene, met: Mobs.Set) bool {
+    if (scene.player.gain == 1) return met.differenceWith(self.scarred).count() > 0;
+    if (scene.player.gain != 2) return false;
+    var left = met;
+    var room = false;
+    for (self.carried) |one| {
+        if (one.live) left.unset(one.mob) else room = true;
+    }
+    var each = left.iterator(.{});
+    return while (each.next()) |i| {
+        if (room and foe.light(scene.mobs, i)) break true;
+    } else false;
+}
+
 /// those the ring touched since the last half turn
 pub fn touch(self: *Grind, scene: Scene, struck: Mobs.Set) void {
     if (scene.player.gain == 1) {

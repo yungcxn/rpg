@@ -1,0 +1,47 @@
+falls: a river that falls over a step in veils and breaks round rocks on the rim.
+made by falls.py, never by hand. read a line as in land.txt: name tx ty w h, then words two spaces
+apart; a line that starts blank goes on. words here:
+  frames 4       four frames of 4 ticks, h / 4 rows each, one under the other; frames 4 across: side
+                 by side
+  cell x y same [piece] X Y   that tile is empty in falls.png: it is tile X Y of that piece (mirror:
+                 mirrored)
+
+veil 26 0 5 4  flat  frames 4
+brink 5 0 5 4  flat  frames 4
+edge 15 0 1 4  flat  frames 4  mirror
+brink_edge 10 0 1 4  flat  frames 4  mirror
+pull 22 0 2 4  flat  frames 4  mirror
+ring 24 0 2 4  flat  frames 4  mirror
+foam 16 0 4 4  flat  frames 4
+foam_end 20 0 2 4  flat  frames 4  mirror
+drip 11 0 4 4  flat  frames 4 across  cell 0 1 same drip 2 0  cell 1 1 same drip 3 0
+     cell 2 1 same drip 0 0  cell 3 1 same drip 1 0  cell 0 2 same drip 0 0  cell 1 2 same drip 1 0
+     cell 2 2 same drip 2 0  cell 3 2 same drip 3 0  cell 0 3 same drip 2 0  cell 1 3 same drip 3 0
+     cell 2 3 same drip 0 0  cell 3 3 same drip 1 0
+isle 0 0 3 7  flat  mirror  cell 0 5 same isle 0 3  cell 2 5 same isle 2 3
+slim 3 0 2 7  flat  mirror
+
+a fall: rim = its first row of face, h rows of face, foot = the first row under it, a to b = the
+columns the river's edges run through above; below they run one column further out or more.
+s(x) = 0 2 1 3 1 2 by (x - a) div 5: how many frames that repeat runs behind the first
+  row rim - 1    pull in a+1 .. b-1, its two columns in turn, every other pair mirrored, s(pair)
+                 frames behind
+  row rim        a: rock:lip, brink_edge over it. b the same, brink_edge mirrored. between: brink,
+                 column (x - a) mod 5, s(x) frames behind
+  rows below     a and b: rock:face, on the last row rock:foot, edge over it. between: veil, column
+                 (x - a) mod 5, s(x) frames behind. veil and edge scroll 8 px a frame: an odd row of
+                 the face is the same drawing two frames ahead
+  rows foot, +1  ring over the water in a .. b, its two columns in turn; by hash a pair is mirrored
+                 and some frames ahead; three of four pairs, of those half in the second row too
+  isle, slim     over the veil, row 0 on row rim - 1. rows 0 1 2 5 6 for h = 4, all seven for 6.
+                 isle's middle column in rows 2 to 5 is rock:face column 2, wet: swap orange=rust
+                 rust=wine wine=navy navy=ink
+  flat sprites   drip down bare rock from row rim + 1; foam_end left of the foam and mirrored right
+                 of it, foam between them, 7 px over the foot row, never before isle. a sprite's
+                 frame goes by x + y: foam comes again every 64 px, drip every 64 px down
+  drops          code: px thrown up from the foot, see falls.zig Spray
+no shade of the cliff on the water. what differs from the accepted picture (212 tiles there):
+  isle stands half a tile aside: its middle column needs no tile of its own
+  the right edge is the left one mirrored; pull is 2 columns wide for 5, ring 2 for 4
+  foam lies 7 px off the tiles, so one row high for two, and comes again after 4 tiles for 5; its
+  ends have two heads less, foam covers them. slim's tip leans 5 px, into one column of tiles

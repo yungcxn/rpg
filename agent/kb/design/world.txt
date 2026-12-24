@@ -145,3 +145,6 @@ design world: the user's decisions on mobs, creatures and the world
 - the sea wall's ends (the user 2026-12-23): buried, by the dune in the east, by the grass bank at
   the river; he walks up beside it. Picks: world-wall-dunes, world-wall-river. The session: the wall
   is 2 tiles deep at the lawn's edge, so the beach below it is wider; three stairs lead down.
+- the river's three waterfalls (the user 2026-12-24, "B and B"): veils, at the small falls and the
+  big one alike: the river breaks round rocks on the edge, one with a bit of meadow on top, dark wet
+  stone between. Not picked: the closed curtain, the stone bowls.

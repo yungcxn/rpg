@@ -52,7 +52,8 @@ pub const Fork = struct {
 };
 
 /// collar, stem, bow and two prongs, cut from one shape turned to any angle, `at` the stem's foot
-pub fn fork(pen: anytype, at: [2]f64, degrees: f64, how: Fork) void {
+pub fn fork(on: anytype, at: [2]f64, degrees: f64, how: Fork) void {
+    const pen = cyborg_ink.in_light(on, if (how.hot) &.{.snow} else &.{});
     if (how.grown <= 0.1) return;
     const a = std.math.degreesToRadians(degrees);
     const cos = trig.cos(a);

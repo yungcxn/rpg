@@ -98,6 +98,12 @@ fn Turned(comptime Pen: type) type {
         pub fn kept(self: Self, x: f64, y: f64, share: f64) bool {
             return self.pen.kept(x, y, share);
         }
+
+        pub fn in_light(self: Self, burning: []const palette.Color) Self {
+            var out = self;
+            out.pen = cyborg_ink.in_light(self.pen, burning);
+            return out;
+        }
     };
 }
 
@@ -323,7 +329,8 @@ fn opened(now: stance.Moment, stage: usize) f64 {
 }
 
 // his head once more over sleeve and light: he looks at what he strikes
-fn head(pen: anytype, body: layout.Sprite, dir: SheetStrip.Dir, spot: usize) void {
+fn head(on: anytype, body: layout.Sprite, dir: SheetStrip.Dir, spot: usize) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     const shown: layout.Cell = @bitCast(body.cell);
     if (arm_band.bands.get(.punch).spot_at(shown.tx, shown.ty) != spot) return;
     const facing: arm_band.Facing = switch (dir) {

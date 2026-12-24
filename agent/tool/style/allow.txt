@@ -17,7 +17,6 @@ else src/game/fight/weapon/shears.zig 1
 else src/game/input/pad.zig 1
 else src/game/system/card/test_card.zig 1
 else src/game/system/fight/mob_turn.zig 2
-else src/game/system/form/cyborg.zig 1
 else src/game/system/fx/particle_sound.zig 1
 else src/game/system/weapon/Dreck.zig 1
 else src/game/system/weapon/Glowy.zig 1

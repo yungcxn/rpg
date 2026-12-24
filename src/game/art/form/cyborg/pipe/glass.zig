@@ -366,7 +366,8 @@ pub fn pipe(s: anytype, gob: f64, heat: f64) void {
         cyborg_ink.disc(s.layer, at_mouth[0] - 0.4, at_mouth[1], gob * 0.55, ramp[1], 1);
         s.layer.put(at_mouth[0] - 1, at_mouth[1] - 1, .snow);
     }
-    s.layer.lay(s.c, .ink, s.ground + below);
+    const burning: []const Color = if (gob > 0) ramp_of(heat) else &.{};
+    s.layer.lay(cyborg_ink.in_light(s.c, burning), .ink, s.ground + below);
 }
 
 /// the breath drawn in past the pipe

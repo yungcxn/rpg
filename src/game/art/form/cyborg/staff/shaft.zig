@@ -96,6 +96,11 @@ pub const leaves = [3][]const f64{
 };
 const white = [_]Color{.snow};
 
+/// what of the steel is light: a hot leaf and its collars
+pub fn burns(look: Look) []const Color {
+    return if (look.hot) &white else &.{};
+}
+
 const slopes = [_]f64{ 0, 14.036, 26.565, 45, 63.435, 75.964, 90 };
 
 pub fn tip(from: [2]f64, deg: f64, len: f64) [2]f64 {
@@ -230,13 +235,14 @@ fn filled(pen: anytype, scratch: *Scratch, ends: [2][2]f64, look: Look) void {
 
 /// locked: his hand on it `slide` px from its middle; its two leaf roots, the leading one last
 pub fn locked(
-    pen: anytype,
+    on: anytype,
     scratch: *Scratch,
     grip: [2]f64,
     deg: f64,
     slide: f64,
     look: Look,
 ) [2][2]f64 {
+    const pen = cyborg_ink.in_light(on, burns(look));
     const at = snap(deg);
     const hand = round(grip);
     const a = tip(hand, at, -half - slide);
@@ -248,7 +254,7 @@ pub fn locked(
         collar(scratch, tip(hand, at, u - slide), at, look);
     }
     scratch.lay(pen, .ink, look.floor);
-    if (look.sum > 0) filled(pen, scratch, .{ a, b }, look);
+    if (look.sum > 0) filled(on, scratch, .{ a, b }, look);
     return .{ a, b };
 }
 

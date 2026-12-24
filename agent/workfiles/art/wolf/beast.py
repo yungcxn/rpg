@@ -11,7 +11,7 @@ from sdf import Body, ik, V
 YAW = dict(down=0, right=90, up=180, left=270)
 BREATH = [.5 - .5 * math.cos(i / 8 * math.tau) for i in range(8)]
 MM = (-.7, .3, 1.3)
-LOOK = None                                          # a level set (levels/<name>.py, chosen by WOLF_LOOK): his levels 2 and 3; None: the picked blue ones
+LOOK = None                                          # levels.py, his levels 2 and 3, set by scene.py; None: the first pick's blue ones
 class Form:                                          # what a level is made of: body, coat, claw: which picked level (1 2 3) they come from; m his bulk (level 1 -.7, 2 .3, 3 1.3)
     def __init__(s, body, m=None, coat=None, claw=None): s.body, s.m, s.coat, s.claw = body, MM[body - 1] if m is None else m, coat or body, claw or body
 def form(lv): return LOOK.FORM[lv] if LOOK and lv > 1 else Form(lv)
@@ -21,8 +21,8 @@ class Pose:
     trunk's lean to his left. twist: degrees the shoulders turn, + his right shoulder forward. pitch: the head, - looks up. look: degrees
     the head turns to his left. jaw 0 to 1. mane 0 flat, 1 as at rest, 2 on end. tail (up, aside) shifts of its end. rh, lh: right and
     left hand (out from the middle, fwd, up), None at rest; rd, ld: where the fingers point (out, fwd, up) or None (along the arm).
-    rf, lf: feet (out, fwd, up), None at rest. spin: degrees he is turned off his facing. squat: px the hip sinks"""
-    F = dict(hip=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), tilt=0, roll=0, twist=0, pitch=0, look=0, jaw=0, mane=1, tail=(0, 0), rh=None, lh=None, rd=None, ld=None, rf=None, lf=None, spin=0, squat=0, st=())
+    rf, lf: feet (out, fwd, up), None at rest. spin: degrees he is turned off his facing. squat: px the hip sinks. wave: levels.py, where the swell of his back is"""
+    F = dict(hip=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), tilt=0, roll=0, twist=0, pitch=0, look=0, jaw=0, mane=1, tail=(0, 0), rh=None, lh=None, rd=None, ld=None, rf=None, lf=None, spin=0, squat=0, wave=())
     HOME = dict(rh=(6.6, 6.0, 2.4), lh=(6.0, 12.0, 10.4), rd=(0, 1, -.3), ld=(0, .5, -1), rf=(5.0, -6.8, 0), lf=(5.0, -4.0, 0))
     def __init__(s, base=None, **k):
         for n, v in Pose.F.items(): setattr(s, n, k.get(n, getattr(base, n) if base else v))
@@ -32,12 +32,12 @@ class Pose:
         for n in Pose.F:
             a, b = getattr(s, n), getattr(o, n)
             if a is None and b is None: continue
-            if n == 'st': out.st = a; continue
+            if n == 'wave': out.wave = a; continue
             a, b = (Pose.HOME[n] if q is None else q for q in (a, b))
             if n in ('rh', 'lh'): setattr(out, n, swung(a, b, k)); continue
             setattr(out, n, tuple(x + (y - x) * k for x, y in zip(a, b)) if isinstance(a, tuple) else a + (b - a) * k)
         return out
-    def key(s): return tuple(v if n == 'st' else tuple(round(q * 4) / 4 if abs(q) > 1.01 else round(q * 16) / 16 for q in v) if isinstance(v, tuple) else None if v is None else round(v * 8) / 8 for n in Pose.F for v in (getattr(s, n),))
+    def key(s): return tuple(v if n == 'wave' else tuple(round(q * 4) / 4 if abs(q) > 1.01 else round(q * 16) / 16 for q in v) if isinstance(v, tuple) else None if v is None else round(v * 8) / 8 for n in Pose.F for v in (getattr(s, n),))
 def swung(a, b, k):                                  # a hand goes round its shoulder, not through the chest
     o = np.array((4.6, 3., 18.6)); p, q = np.array(a) - o, np.array(b) - o; m, n = np.linalg.norm(p), np.linalg.norm(q); c = float(np.clip(p @ q / max(m * n, 1e-6), -1, 1)); w = math.acos(c)
     if w < .5 or w > 3.0: return tuple(np.array(a) * (1 - k) + np.array(b) * k)
@@ -189,23 +189,26 @@ D3 = coat.RAMP['ink']; LETTERS[2] = D3[1] * 2 + 'uw'; LETTERS[3] = D3[2] + D3[1]
 CLAW = face.CLAW
 def claws(px, dep, st, yaw, lv, cl):
     """three claws a hand: the drawn ones at rest, else strokes along the fingers. cl: (length, letters root to tip, how many) or None"""
-    p, kind, side, d, home = st; vx, vy, near = screen(p * V(1, 1, 1), yaw); flat = yaw % 360 in (0, 90)
+    p, kind, side, d, home = st; yaw %= 360; vx, vy, near = screen(p * V(1, 1, 1), yaw)
     front = lambda x, y: dep.get((x, y), -99) < near + 2.5
-    if home and cl is None and flat:
-        f = 'down' if yaw % 360 == 0 else 'right'; t = CLAW[kind, f][lv - 1]; w = len(t[0]); x = math.floor(vx) - (w // 2 if f == 'down' else 1 if kind == 'hang' else 0); y = min(math.floor(vy - 1), -len(t))
+    if home and cl is None and yaw in (0, 90, 270):
+        f, m = 'down' if yaw == 0 else 'right', -1 if yaw == 270 else 1; t = CLAW[kind, f][lv - 1]; w = len(t[0]); x = math.floor(vx * m) - (w // 2 if f == 'down' else 1 if kind == 'hang' else 0); y = min(math.floor(vy - 1), -len(t))
         for j, q in enumerate(t):
             q = q[::-1] if f == 'down' and side > 0 else q
             for k, v in enumerate(q):
-                if v != '.' and front(x + k, y + j): px[x + k, y + j] = v
+                if v != '.' and front((x + k) * m, y + j): px[(x + k) * m, y + j] = v
         return
     a, b, _ = screen(d, yaw); b -= 1; n = math.hypot(a, b); L, tone, many = cl or ((2, 3, 4)[lv - 1], 'W', 3); L = L * max(.45, min(1, n))
-    a, b = (a / n, b / n) if n > .15 else (0, 1); u, v = -b, a; vy -= 1; steep = abs(b) > abs(a)
+    a, b = (a / n, b / n) if n > .15 else (0, 1); vy -= 1; slant = min(abs(a), abs(b)) > .38 * max(abs(a), abs(b))
+    if L <= 5:                                       # so short that only straight and diagonal strokes read
+        a, b = [int(math.copysign(1, q)) if slant or abs(q) > .7 else 0 for q in (a, b)]; L *= .75 if slant else 1
+    steep = abs(b) > abs(a)
     for j in range(many):
-        o = (j - (many - 1) / 2) * 2; x0, y0 = vx + (o if steep else 0) - (0 if steep else abs(o) * .3 * (1 if a > 0 else -1)), vy + (0 if steep else o)
+        o = (j - (many - 1) / 2) * (3 if slant else 2); x0, y0 = vx + (o if steep else 0) - (0 if steep else abs(o) * .3 * (1 if a > 0 else -1)), vy + (0 if steep else o)
+        if slant and L <= 5: c = 3 * (j - many // 2); x0, y0 = vx + a * (c // 2), vy + b * (c // 2 - c)   # three px apart across the stroke: two make a checker
         for i in range(max(1, round(L))):
             q = (math.floor(x0 + a * i + .5), math.floor(y0 + b * i + .5))
             if front(*q) and q[1] <= 0: px[q] = tone[min(len(tone) - 1, int(i / L * len(tone)))]
-    for x, y in [q for q in px if px[q] == 'W' and False]: pass
 CACHE = {}; DRY = None; FEED = None                  # build.py: first a dry run that lists every pose, then all drawn side by side, then the real run
 def cell(facing, level, P, i=0, props=None, draw=None, cl=None, key=None, bare=False):
     """-> px, Frame: cell_ below, but in a dry run only the Frame (px empty), in the real run the px drawn before"""
@@ -230,12 +233,12 @@ def cell_(facing, level, P, i=0, props=None, draw=None, cl=None, key=None, bare=
     view = 'front' if yaw < 30 or yaw > 330 else 'back' if 150 < yaw < 210 else 'side'; f = 'down' if view != 'side' else 'right'
     B, F = skeleton(level, i, P, f); h = F.head; fm = form(level); flatten(B, F); model.head(B, h, level, **{}); own = len(B.p)
     if props: props(B, F)
-    R, RF = skeleton(level, i, Pose(mane=P.mane if fm.body == 1 and P.mane > 1.3 else 1, st=P.st), f); flatten(R, RF); model.head(R, RF.head, level); cells = render(B, yaw); col = coat.colour('d', fm.coat, i, f, RF.head); dye = hook('colour', level); px, dep, grp, lies = {}, {}, {}, {}
+    R, RF = skeleton(level, i, Pose(mane=P.mane if fm.body == 1 and P.mane > 1.3 else 1, wave=P.wave), f); flatten(R, RF); model.head(R, RF.head, level); cells = render(B, yaw); col = coat.colour('d', fm.coat, i, f, RF.head); dye = hook('colour', level); px, dep, grp, lies = {}, {}, {}, {}
     for (x, y), (v, m, g, t, q) in cells.items():
         name = B.p[m][5]; x, y = x - FX, y - FY; dep[x, y] = t; grp[x, y] = g; lies[x, y] = name in ('fore', 'paw', 'claw') or name in TONES
         if name in TONES: ramp, at = TONES[name]; px[x, y] = ramp[sum(v > a for a in at)]
         else:
-            w = rest_point(B.p[m], R.p[m], q) if m < own else q; a = (name, v, w, x + FX - 28, y + FY - 32); px[x, y] = dye(level, P.st, i, f, lambda: col(*a), *a) if dye else col(*a)
+            w = rest_point(B.p[m], R.p[m], q) if m < own else q; a = (name, v, w, x + FX - 28, y + FY - 32); px[x, y] = dye(level, P.wave, i, f, lambda: col(*a), *a) if dye else col(*a)
     for _ in range(2):
         px = {q: (c if len(nb := [px[u] for a, b in N8 if (u := (q[0] + a, q[1] + b)) in px and grp[u] == grp[q]]) == 0 or nb.count(c) > 1 else max(sorted(set(nb)), key=nb.count)) for q, c in px.items()}
     line = dict(px)
@@ -247,7 +250,7 @@ def cell_(facing, level, P, i=0, props=None, draw=None, cl=None, key=None, bare=
     px = line; S = lambda p: screen(p, yaw)
     for st in B.stamps: claws(px, dep, st, yaw, fm.claw, cl[0 if st[2] < 0 else 1] if cl else None)
     px = {q: c for q, c in px.items() if q[1] <= 0 or bare}
-    hx, hy, hz = S(h.c); jaw = 2 if P.jaw > .4 else 1 if P.jaw > .15 or (P.jaw == 0 and i % 8 in (5, 6)) else 0; deg = round(P.pitch / 15) * 15; H = headpx(view, jaw, deg, level, P.st); L = dict(zip('EDPQK', LETTERS[fm.coat] + 'k'))
+    hx, hy, hz = S(h.c); jaw = 2 if P.jaw > .4 else 1 if P.jaw > .15 or (P.jaw == 0 and i % 8 in (5, 6)) else 0; deg = round(P.pitch / 15) * 15; H = headpx(view, jaw, deg, level, P.wave); L = dict(zip('EDPQK', LETTERS[fm.coat] + 'k'))
     lookleft = (yaw + P.look * 0) % 360 > 180 and view == 'side'; ox, oy = math.floor(hx + .5), math.floor(hy - 1 + .5)
     if view == 'front' and abs(P.tilt) < 8:
         for y in range(oy - 30, oy - 3):

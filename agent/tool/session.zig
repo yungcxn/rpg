@@ -119,7 +119,7 @@ fn take(
     try hold.print(try hold.state_of(io, gpa, root, me), out);
 }
 
-/// a folder ends in / however it was typed
+/// a folder ends in / however it was typed; a new path without an extension is a folder to be
 fn as_area(
     io: std.Io,
     gpa: std.mem.Allocator,
@@ -127,8 +127,11 @@ fn as_area(
     path: []const u8,
 ) ![]const u8 {
     if (std.mem.endsWith(u8, path, "/")) return path;
-    const stat = root.statFile(io, path, .{}) catch return path;
-    return if (stat.kind == .directory) std.mem.concat(gpa, u8, &.{ path, "/" }) else path;
+    const is_folder = if (root.statFile(io, path, .{})) |stat|
+        stat.kind == .directory
+    else |_|
+        std.fs.path.extension(path).len == 0;
+    return if (is_folder) std.mem.concat(gpa, u8, &.{ path, "/" }) else path;
 }
 
 fn refuse(refusal: hold.Refusal, out: *std.Io.Writer) !void {
@@ -138,7 +141,7 @@ fn refuse(refusal: hold.Refusal, out: *std.Io.Writer) !void {
     return error.Failed;
 }
 
-test "as_area: a folder gets its slash, a file or a new path stays" {
+test "as_area: a folder, there or to be, gets its slash, a file stays" {
     const io = std.testing.io;
     var tmp = std.testing.tmpDir(.{});
     defer tmp.cleanup();
@@ -148,6 +151,7 @@ test "as_area: a folder gets its slash, a file or a new path stays" {
     try tmp.dir.createDirPath(io, "src");
     try std.testing.expectEqualStrings("src/", try as_area(io, gpa, tmp.dir, "src"));
     try std.testing.expectEqualStrings("src/", try as_area(io, gpa, tmp.dir, "src/"));
+    try std.testing.expectEqualStrings("art/new/", try as_area(io, gpa, tmp.dir, "art/new"));
     try std.testing.expectEqualStrings("new.txt", try as_area(io, gpa, tmp.dir, "new.txt"));
 }
 

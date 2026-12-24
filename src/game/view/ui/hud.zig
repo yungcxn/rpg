@@ -28,9 +28,10 @@ const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 const Run = @import("engine:sheet/Run.zig");
 const game_item = @import("../../item.zig");
-const Form = @import("../../player/Form.zig");
 const fight_form = @import("../../fight/form.zig");
 const weapon_set = @import("../../fight/form/vampire/weapon_set.zig");
+const arm_band = @import("../../art/form/cyborg/arm_band.zig");
+const Player = @import("../../Player.zig");
 const fight_form_cyborg = @import("../../fight/form/cyborg.zig");
 const Inventory = @import("../../player/Inventory.zig");
 
@@ -115,8 +116,8 @@ pub fn fps(out: []layout.Sprite, view_w: f32, rate: f32) usize {
 }
 
 /// each bag class's signs by its tag and level (art/hud.zig weapon_sign): full, half and edge
-/// on; a class drawn once shows it at every level; the vampire's sets have theirs, the other
-/// forms' own classes none
+/// on; a class drawn once shows it at every level; the vampire's sets and the cyborg's arms
+/// have theirs, the other forms' own classes none
 const signs = signs: {
     const bag = std.enums.values(combat.Weapon)[0..class.in_hand];
     const drawn = std.meta.fieldNames(@TypeOf(art_hud.weapon_sign)).len;
@@ -205,7 +206,7 @@ pub fn sprites(
     const left_x: f32 = @floatFromInt(left_x_for(hearts, vessel));
     n += left_hand(out[n..], &game.inventory, game.hint_id, game.hint_t, left_x);
     const sign = hud.sign(game.player.wielded());
-    const shown = shows_sign(game.player.shape());
+    const shown = shows_sign(&game.player);
     const sheet_cell = if (shown) sign_cell(sign.class, &game.skilltree, sign.pose) else null;
     if (sheet_cell) |sign_now| {
         const sign_x: f32 = @floatFromInt(sign_x_for(hearts, vessel));
@@ -236,10 +237,11 @@ fn set_name(out: []layout.Sprite, game: *const Game, x: f32) usize {
     return lettering.text_at(out, name, x, row_y + set_name_dy, .{ .plain = .gild });
 }
 
-// a form that holds the right hand's classes shows their sign, the vampire his set's: the wolf's
-// claws are none and the sword there would mislead
-fn shows_sign(shape: *const Form) bool {
-    if (shape.sets) return true;
+// a form that holds the right hand's classes shows their sign, the vampire his set's, the cyborg
+// his arm's: the wolf's claws are none and the sword there would mislead
+fn shows_sign(player: *const Player) bool {
+    const shape = player.shape();
+    if (shape.sets or player.in_hand() != null) return true;
     return shape.armed and shape.weapon == null and !shape.arms;
 }
 
@@ -693,10 +695,15 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
     }
 }
 
-test "the weapon sign: the human's right hand, the vampire's set, none for wolf and cyborg" {
+test "the weapon sign: the human's right hand, the vampire's set, the cyborg's arm, else none" {
     for (std.enums.values(fight_form.Id)) |id| {
-        const shown = id == .human or id == .vampire;
-        try std.testing.expectEqual(shown, shows_sign(Form.forms.getPtrConst(id)));
+        var game = Game.init_plain();
+        game.player.form = id;
+        game.player.arms.levels = .initFill(0);
+        const always = id == .human or id == .vampire;
+        try std.testing.expectEqual(always, shows_sign(&game.player));
+        game.player.arms.levels = .initFill(1);
+        try std.testing.expectEqual(always or id == .cyborg, shows_sign(&game.player));
     }
 }
 
@@ -718,6 +725,30 @@ test "a set swapped to: its sign and for a while its name, inside the view at ev
         var shown = false;
         for (buf[0..plain]) |sprite| shown = shown or sprite.cell == sign;
         try t.expect(shown);
+    }
+}
+
+test "the cyborg's sign: the arm in hand, each its own" {
+    const t = std.testing;
+    var buf: [512]layout.Sprite = undefined;
+    var game = Game.init();
+    game.player.form = .cyborg;
+    game.skilltree.arms_undrawn = true;
+    for (std.enums.values(arm_band.Arm)) |arm| {
+        game.skilltree.set_blade_level(fight_form_cyborg.weapon(arm), 1);
+    }
+    var seen: [std.enums.values(arm_band.Arm).len]u32 = undefined;
+    for (std.enums.values(arm_band.Arm), 0..) |arm, i| {
+        game.player.arms.held = arm;
+        const sign = sign_cell(game.player.fighter(), &game.skilltree, .full).?;
+        try t.expectEqual(null, std.mem.findScalar(u32, seen[0..i], sign));
+        seen[i] = sign;
+        game.step(.empty);
+        game.ui.hud.flip_t = set_name_ticks;
+        const drawn = buf[0..sprites(&buf, &game, false, camera.view_h)];
+        try t.expect(for (drawn) |sprite| {
+            if (sprite.cell == sign) break true;
+        } else false);
     }
 }
 

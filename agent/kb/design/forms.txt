@@ -130,6 +130,9 @@ design forms: the user's decisions on the forms (morphs)
   - at rest (page 6, 12-23): in the hand saber, buster, umbrella, thrower, drill, fork; on his back
     punch, staff, fangs, iron, wheel, pipe; never cut off at the ground. Hud signs: the whole arm.
     Smear: done.
+  - at night (the session, 12-24): steel, brass, his body and torn earth are as dark as the hour,
+    in a strike too; smears, heat, stored light and glass keep their colours. New arms draw what
+    does not burn through cyborg_ink.in_light.
   - every sound new and serious (kb/design/sound.txt), several directions side by side, code only.
   His body by level (the user 2026-12-23): the violet furnace, one heavy arm at every level. Level 1
   today's body; 2 a square shoulder with one short exhaust, two glowing slots in the forearm, a
@@ -383,8 +386,8 @@ design forms: the user's decisions on the forms (morphs)
   red cloth; gargoyle flint; dragon the violet elder's form in red, grows by level; spider the low
   hunter with many eyes (thorn and cave out, best strips in workfiles/art/spider/bodies/unpicked);
   vampire the count in the black and red coat with the duelist's hair, the night coat with it too;
-  werewolf on the prowl: on all fours, half risen, night blue climbing by level; zombie stabbed in
-  the back, dragging one chain at level 2, two at level 3, real physics as entities of their own.
+  werewolf on the prowl: on all fours, half risen (levels: below); zombie stabbed in the
+  back, dragging one chain at level 2, two at level 3, real physics as entities of their own.
   Diver: sunlit copper with the young coral, the bronze man under the first round's red reef and its
   light, the iron man under antlers whose slow colours light him. The coral is on his right side in
   every facing, so his left is drawn, no mirror. Turtle: he sheds his skin, brown, purple under
@@ -458,10 +461,16 @@ design forms: the user's decisions on the forms (morphs)
     never turns; a boss is only stopped. The captain's level 3 comet hits what it touches (24 px)
     and the two held. The ship always hangs at the top of the view, bow the way he last looked
     along x; facing up 30 px higher.
-- the alien (the user 2026-12-23): four weapons, and the weapon in hand sets his body: the grey, the
-  skirt, the shell, the deep; more than the 2 or 3 weapons below, on purpose.
-  His weapon round goes ahead of the leopard and the dragon (the user 2026-12-24, q and a), with
-  artists and critics; two weapons a body are shown, he picks (plans/form-alien.txt).
+- the alien (the user 2026-12-24, replaces 12-23's four): seven weapons, the one in hand sets his
+  body: Plumb the first grey one as he is, Shard, Nerve, Lure and Colony a new body each, Red Arms
+  the skirt, Mantis Arms the shell. The Husk is out. Their words: taste/alien.txt; the rules a
+  weapon: plans/form-alien.txt.
+  Two of them live off the mobs: Shard strikes with the learnt mob's own mechanic, every kind;
+  Colony takes what a felled light mob leaves on the ground, every light kind.
+  A mob added without its answer must not compile (the user 2026-12-24: "compilation refuses
+  through errors"): each is one switch over the mob Kind that names every tag, never else, never a
+  default; a kind with nothing to give says so by name. Colony's returns null for a heavy one, and a
+  comptime walk over all kinds refuses a light one with null and a heavy one with a trade.
 - form weapons (the user 2026-12-20, q and a): every form has 2 or 3 weapons of its own, the
   swap key cycles them (the cyborg's arm cycle as the rule for all); a weapon fills light,
   light hold, heavy, heavy hold where each fits (a slot may stay empty: a sword hit that does
@@ -471,11 +480,11 @@ design forms: the user's decisions on the forms (morphs)
   gives the most original distinct mechanic. Wolf, leopard and cyborg sets in their own jobs.
   Mechanics may overlap across sets, weapons and forms only where it is reasonable and logical
   (the user 2026-12-20); within a form no two moves share a mechanic (repetition bores).
-- werewolf levels (2026-12-05): the mid level body (a bit smaller) for all 3 levels, never
-  growing: look only; level 1 round 2's level 2 look, levels 2 and 3 add dusk with more
-  brown (round 6 take b), claw smear on the paw, hunch counts as look; howl as shown. Upgrades
-  (tree branch per form, enhancers): the howl in look and range, the claws a staggering armor
-  degrade (2 levels).
+- werewolf levels (the user 2026-12-24, replaces 12-05's): the breaker, turned. The brown wolf goes
+  dark blue and the fur of his back a purple swell. 1 all brown; 2 crown, ears, cheeks and forearms
+  dark, brown face and body, one roll of purple behind the nape; 3 all dark, long ears, pale eyes,
+  two waves that run up his back. The same on both sides of him, never split. A stride and a blow
+  move the waves, tufts fly; a weapon keeps its own smear. workfiles/art/wolf/levels.py.
 - form gates (2026-12-04): the werewolf runs through fire; a mist barrier only the vampire
   passes; every ability's first level a found tool item, each form's first base attack from
   the start; weapons and special right hand items human only, the left hand every form;

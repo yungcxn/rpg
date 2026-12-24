@@ -1,5 +1,4 @@
-# show_levels.py: the clips every level set (levels/<name>.py) is judged by, the same script for each: WOLF_LOOK=<name> build.py show_levels
-# glance (1 2 3 in one picture), rest (four sides), move, fight at a level, peak: the set's own scene of its level 3 (PEAK in its file)
+# show_levels.py: his levels by themselves, no weapon: glance (1 2 3 in one picture), rest (four sides), move, fight at a level
 import body
 from scene import *
 Him = body.Him
@@ -41,8 +40,7 @@ def fight(level):                                   # bare claws, no weapon: two
     a.way = lambda: (me.x + 26 * (1 if a.x > me.x else -1), me.y); b.way = lambda: (me.x + 34, me.y + 9)
     def s():
         yield from me.stand(12); yield from me.play(Key(COIL, 3, -1, 'both')); yield from me.go(a.x - 30 - me.x, run=True); a.way = None; yield from me.settle(3); yield from rake(me, [a, b]); yield from rake(me, [a, b], True, 2.2); yield from me.settle(5); b.way = None; me.dir = 'right'
-        yield from me.play(Key(COIL, 3, -1, 'both')); yield from me.go(max(4, min(a.x, b.x) - 30 - me.x), run=True); yield from crash(me, [a, b, g]); yield from me.go(108 - me.x) if me.x < 106 else iter(()); yield from me.stand(14); yield from rake(me, [g], False, 1.4); yield from rake(me, [g], True, 1.4); yield from crash(me, [g, a, b]); yield from me.stand(16)
-        g.wreck(1.8, 16, 1) if g.hits > 3 else None; [f.wreck(1.6) for f in (a, b) if not f.hidden and f.hits > 1]; yield from me.stand(20); yield from me.go(34 - me.x, speed=1.9); me.dir = 'right'; yield from me.stand(18)
+        yield from me.play(Key(COIL, 3, -1, 'both')); yield from me.go(max(4, min(a.x, b.x) - 30 - me.x), run=True); yield from crash(me, [a, b, g]); yield from me.go(108 - me.x) if me.x < 106 else iter(()); yield from me.stand(14); yield from rake(me, [g], False, 1.4); yield from rake(me, [g], True, 1.4); yield from me.play(Key(COIL, 6, 100 - me.x, 'both')) if me.x > 100 else iter(()); yield from crash(me, [g, a, b]); yield from me.stand(16)
+        g.wreck(1.8, 16, 1) if g.hits > 3 else None; [f.wreck(1.6, 12, 1.4) for f in (a, b) if not f.hidden and f.hits > 1]; yield from me.stand(20); yield from me.go(34 - me.x, speed=1.9); me.dir = 'right'; yield from me.stand(18)
     return c.film(s(), n=300)
-def peak(level): return beast.LOOK.PEAK(level) if beast.LOOK else rest(level)
-SCENES = dict(glance=glance, rest=rest, move=move, fight=fight, peak=peak); LEVELS = dict(glance=(3,), rest=(2, 3), move=(2, 3), fight=(2, 3), peak=(3,))
+SCENES = dict(glance=glance, rest=rest, move=move, fight=fight); LEVELS = dict(glance=(3,), rest=(2, 3), move=(2, 3), fight=(2, 3))

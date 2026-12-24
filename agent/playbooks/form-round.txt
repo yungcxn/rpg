@@ -71,3 +71,7 @@ what the critics found in every chapter of the alien's round (put it into the ar
   lengths are planned on paper first, the fix round is a fresh artist's from the start.
 - the body chapter is done before the weapons start, its moves in the kit; else a module lays them
   under every chapter at build (art/alien/moves.py) and each leap is looked at again.
+- the game's body frames are measured between the pictures, not only looked at one by one (two
+  rounds of the pirate missed it, 2026-12-24): art/pirate/game/pops.py lists hands, things and heads
+  that jump from frame to frame and move to move, and things held without a fist seen, each beside
+  the right side's value. Before the critic, not after.

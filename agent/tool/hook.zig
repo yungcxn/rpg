@@ -200,7 +200,7 @@ fn note_slow(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, input: Input)
 }
 
 /// what the call changed: an edit names its file, a command is asked of git; another session's
-/// files are told apart, the rest is this one's from now on
+/// files are told apart, of the rest this one claims what the command names
 const Touched = struct { own: []const []const u8 = &.{}, foreign: []const []const u8 = &.{} };
 
 fn touched(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, input: Input) !Touched {
@@ -214,8 +214,23 @@ fn touched(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, input: Input) !
     const me = try hold.current(io, gpa) orelse return .{ .own = changed };
     const split = try apart(gpa, changed, try hold.others(io, gpa, root, me));
     // lost only to a session that claimed one in this very moment: its next edit is refused
-    _ = try hold.claim(io, gpa, root, me, .{ .paths = split.own });
+    const named = try named_in(gpa, input.tool_input.command, split.own);
+    _ = try hold.claim(io, gpa, root, me, .{ .paths = named });
     return split;
+}
+
+/// the files a command names: the others that changed while it ran may be any session's
+fn named_in(
+    gpa: std.mem.Allocator,
+    command: []const u8,
+    paths: []const []const u8,
+) ![]const []const u8 {
+    var named: std.ArrayList([]const u8) = .empty;
+    for (paths) |path| {
+        const name = std.fs.path.basename(path);
+        if (std.mem.indexOf(u8, command, name) != null) try named.append(gpa, path);
+    }
+    return named.items;
 }
 
 fn apart(
@@ -561,6 +576,14 @@ test "apart: the other session's files, whatever part of the code it holds" {
     const split = try apart(arena.allocator(), &paths, &.{other});
     try std.testing.expectEqualDeep(@as([]const []const u8, paths[0..2]), split.foreign);
     try std.testing.expectEqualDeep(@as([]const []const u8, paths[2..]), split.own);
+}
+
+test "named_in: a file changed while a command ran is claimed only when the command names it" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const paths = [_][]const u8{ "agent/art/a/iron.py", "agent/art/b/drake.py" };
+    const named = try named_in(arena.allocator(), "cd b && sed -i s/x/y/ drake.py", &paths);
+    try std.testing.expectEqualDeep(@as([]const []const u8, paths[1..]), named);
 }
 
 test "below, tree_command_in: files of the checkout, commands over the whole tree" {

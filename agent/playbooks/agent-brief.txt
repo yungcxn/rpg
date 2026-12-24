@@ -25,7 +25,8 @@ rules an edit agent gets word for word:
 - no command that waits for input: no bare cat > file, no read, a heredoc or </dev/null instead (one
   such cat hung a shell for hours 2026-12-23). Before the report: no shell of yours still runs.
 - no git writes, no network, no agents of your own. Delete only what you made; scratch only under
-  agent/scratch/<part>/.
+  agent/scratch/<part>/, helper scripts too: the session's scratchpad in /tmp is shared by all its
+  agents (two artists' ed2.py overwrote each other 2026-12-24).
 - zig fmt, textlint, style, layer, dead clean for your files; new logic ships with its tests.
 
 the session after: reads every diff cold in the reviewer role, edits the shared files, runs the

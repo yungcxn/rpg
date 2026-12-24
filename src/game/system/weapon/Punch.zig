@@ -16,21 +16,29 @@ gone: i32 = 0,
 blocked: bool = false,
 // the foe whose blow the raised fist caught in this move
 caught: bool = false,
+// moves made: each takes the next take of its sounds
+turn: u8 = 0,
 
 const Punch = @This();
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const vecmath = @import("engine:vecmath.zig");
 const recipe = @import("recipe");
+const Mixer = @import("engine:audio/Mixer.zig");
+const Sounds = @import("engine:audio/sounds.zig").Of(recipe.Id);
+const audio_sfx = @import("../../audio/sfx.zig");
 const combat = @import("../../fight/combat.zig");
 const load = @import("../../fight/form/cyborg/load.zig");
 const Player = @import("../../Player.zig");
 const Mobs = @import("../../entity/Mobs.zig");
 const Shots = @import("../../entity/Shots.zig");
 const Dummy = @import("../../entity/Dummy.zig");
+const Status = @import("../../entity/Status.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const game_overworld = @import("../../overworld.zig");
 const world_grid = @import("../../world/grid.zig");
+const cyborg_ink = @import("../../art/form/cyborg/ink.zig");
 const art_form_cyborg_punch = @import("../../art/form/cyborg/punch.zig");
 const stance = @import("../../art/form/cyborg/punch/stance.zig");
 const punch_pressed_air = @import("../../art/form/cyborg/punch/pressed_air.zig");
@@ -38,6 +46,7 @@ const fight_form_cyborg_punch = @import("../../fight/form/cyborg/punch.zig");
 const Scene = @import("../Scene.zig");
 const fight_hit = @import("../fight/hit.zig");
 const Context = @import("Context.zig");
+const arm_sound = @import("arm_sound.zig");
 const foe = @import("foe.zig");
 
 /// a wave of pressed air on its way; two rams' worth, past it the oldest goes
@@ -56,6 +65,8 @@ pub const Wave = struct {
 };
 const waves_most = 2 * load.stages;
 const wave_damage = 4;
+// of a fist's blow, heard
+const wave_share = 0.6;
 
 pub const Mark = struct {
     live: bool = false,
@@ -66,6 +77,8 @@ pub const Mark = struct {
     last: bool = false,
     // the foe was about to strike
     timed: bool = false,
+    // the gust out of its back found another one
+    behind: bool = false,
     tick: u32 = 0,
     // his fist and his feet's line then, px
     at: [2]f64 = .{ 0, 0 },
@@ -130,7 +143,9 @@ pub fn step(self: *Punch, context: Context, _: ?[4]i32) void {
     const move = move_of(player);
     if (!self.awake and move == null) return;
     self.awake = true;
-    for (&self.waves) |*wave| if (wave.live) fly(context.scene, wave);
+    for (&self.waves) |*wave| if (wave.live) self.fly(context.scene, wave);
+    self.ring_on(context.scene);
+    self.breathless(context.scene);
     self.strike(context, move orelse return);
 }
 
@@ -142,6 +157,8 @@ fn strike(self: *Punch, context: Context, move: stance.Move) void {
         self.gone = 0;
         self.blocked = false;
         self.caught = false;
+        self.turn +%= 1;
+        if (move == .ram) self.let_go(scene, move.ram);
     }
     const f = ticks / stance.frame_ticks;
     self.go(scene, move, f);
@@ -155,15 +172,31 @@ fn strike(self: *Punch, context: Context, move: stance.Move) void {
     }
     if (ticks % stance.frame_ticks != 0) return;
     switch (move) {
-        .gut => if (f == stance.gut.hit) self.into_the_gut(context),
-        .ram => |stage| for (stance.rows[stage].hits, 0..) |hit, nth| {
-            if (f == hit) self.ram(context, stage, nth);
-            // the sleeve kicks open between two hits
-            const opens = nth + 1 < stance.rows[stage].hits.len and f == hit + 3;
-            if (opens and stage > 0) scene.sounds.insert(plate_sounds[stage - 1]);
+        .gut => switch (f) {
+            stance.gut.dive => say(scene, "swing", .{ .nth = self.turn }),
+            stance.gut.hit => self.into_the_gut(context),
+            else => {},
+        },
+        .ram => |stage| {
+            const row = stance.rows[stage];
+            for (row.hits, 0..) |hit, nth| {
+                if (f == hit) self.ram(context, stage, nth);
+                // the sleeve kicks open between two hits, unless the next one is there already
+                const opens = nth + 1 < row.hits.len and f == hit + stroke_frames and
+                    f < row.hits[nth + 1];
+                if (opens and stage > 0) say(scene, "plate", .{ .nth = self.turn +% nth });
+            }
+            // red's jets carry him on, no foe before him, till the arm springs back
+            const rides = f == row.last() + stroke_frames;
+            if (stage < load.stages or !(rides or f == row.recoil) or met(scene, too_near)) return;
+            const how: Said = .{ .nth = self.turn };
+            if (rides) say(scene, "ride", how) else say(scene, "toss", how);
         },
     }
 }
+
+// frames a stroke stands out before the arm goes back
+const stroke_frames = 3;
 
 // his way as drawn; a foe in the fist's reach holds him where he is
 fn go(self: *Punch, scene: Scene, move: stance.Move, f: usize) void {
@@ -210,7 +243,7 @@ fn fist_ahead(move: stance.Move, f: usize, dir: SheetStrip.Dir) [2]f64 {
     return stance.joints(now, art_form_cyborg_punch.spot_of(move, now.beat), dir).fist;
 }
 
-fn leave(self: *Punch, scene: Scene, move: stance.Move, f: usize, how: Mark) *const Mark {
+fn leave(self: *Punch, scene: Scene, move: stance.Move, f: usize, how: Mark) *Mark {
     const player = scene.player;
     const feet = fixed.to_float(player.feet_middle());
     const fist = fist_ahead(move, f, player.dir);
@@ -225,20 +258,144 @@ fn leave(self: *Punch, scene: Scene, move: stance.Move, f: usize, how: Mark) *co
     return out;
 }
 
-const row_sounds = [_]recipe.Id{ .cyborg_punch_row_1, .cyborg_punch_row_2, .cyborg_punch_row_3 };
-const last_sounds = [stance.rows.len]recipe.Id{
-    .cyborg_punch_row_2,  .cyborg_punch_last_1, .cyborg_punch_last_2,
-    .cyborg_punch_last_3, .cyborg_punch_last_4, .cyborg_punch_last_5,
-};
+const Said = struct { nth: usize = 0, semitones: f32 = 0, share: f32 = 1, pan: i8 = 0 };
 
-const last_notes = [load.stages]recipe.Id{
-    .cyborg_punch_last_1_notes, .cyborg_punch_last_2_notes, .cyborg_punch_last_3_notes,
-    .cyborg_punch_last_4_notes, .cyborg_punch_last_5_notes,
-};
-const plate_sounds = [load.stages]recipe.Id{
-    .cyborg_punch_plate_1, .cyborg_punch_plate_2, .cyborg_punch_plate_3,
-    .cyborg_punch_plate_4, .cyborg_punch_plate_5,
-};
+fn say(scene: Scene, comptime label: []const u8, how: Said) void {
+    put(scene, one_of(scene, label, how.nth), how);
+}
+
+// a sound of the arm's set, `nth` picks its take
+fn one_of(scene: Scene, comptime label: []const u8, nth: usize) Sounds.Entry {
+    var own: Sounds = .empty;
+    const level = scene.skilltree.blade_gain(.punch);
+    arm_sound.play(&own, "cyborg_punch_" ++ label, level, nth);
+    return own.slice()[0];
+}
+
+// over what a blow's own code put for the same sound: through three foes it is one, as loud as
+// the set stands
+fn put(scene: Scene, heard: Sounds.Entry, how: Said) void {
+    const gain = Mixer.gain_of(how.share * fight_form_cyborg_punch.sound_share);
+    scene.put(heard.sound, gain, how.pan, heard.pitch + Mixer.pitch_of(how.semitones));
+}
+
+// how a foe's own sound comes to him
+fn heard_from(scene: Scene, i: usize) Said {
+    const away = fixed.to_float(scene.mobs.middle(i) - scene.player.feet_middle());
+    const near = @as(f32, @floatFromInt(audio_sfx.gain_of(vecmath.len(away)))) / Mixer.full;
+    return .{ .nth = i, .share = near, .pan = scene.pan_at(scene.mobs.middle(i)[0]) };
+}
+
+fn let_go(self: *const Punch, scene: Scene, stage: u3) void {
+    switch (stage) {
+        0 => say(scene, "let", .{ .nth = self.turn }),
+        inline 1...load.stages => |k| {
+            say(scene, "let" ++ .{'0' + @as(u8, k)}, .{ .nth = self.turn });
+        },
+        else => unreachable,
+    }
+}
+
+// what a stroke came to, the loudest last
+const Met = enum(u8) { air, turned, felled, stands };
+
+fn louder(a: Met, b: Met) Met {
+    return @fromBackingInt(@max(@backingInt(a), @backingInt(b)));
+}
+
+// how a stroke sounds that goes in
+fn blow_of(self: *const Punch, scene: Scene, stage: u3, nth: usize) Sounds.Entry {
+    if (nth + 1 == stance.rows[stage].hits.len) return if (is_full(scene, stage))
+        one_of(scene, "last_great", self.turn)
+    else
+        one_of(scene, "last", self.turn);
+    return switch (nth) {
+        inline 0...load.stages - 1 => |k| one_of(scene, "hit" ++ .{'1' + k}, self.turn),
+        else => unreachable,
+    };
+}
+
+fn stroke(self: *const Punch, scene: Scene, stage: u3, nth: usize, came_to: Met) void {
+    const lets_go = stage > 0 and nth + 1 == stance.rows[stage].hits.len;
+    const how: Said = .{ .nth = self.turn +% nth };
+    switch (came_to) {
+        .stands => put(scene, self.blow_of(scene, stage, nth), .{}),
+        .felled => if (lets_go)
+            put(scene, self.blow_of(scene, stage, nth), .{})
+        else
+            say(scene, "burst", how),
+        // a shut shell and a pot ring themselves, its waves go off all the same
+        .air, .turned => if (lets_go)
+            say(scene, "gust", .{ .nth = self.turn, .semitones = gust_bend(stage) })
+        else if (came_to == .air)
+            say(scene, "jab", how),
+    }
+}
+
+// a bigger stage's air is heavier
+fn gust_bend(stage: u3) f32 {
+    return 1 - @as(f32, @floatFromInt(stage));
+}
+
+fn is_full(scene: Scene, stage: u3) bool {
+    return stage == load.cap(scene.skilltree.blade_gain(.punch) + 1);
+}
+
+// what is seen of a hit after it: orange's shells come down, the breath goes out of a foe
+fn ring_on(self: *const Punch, scene: Scene) void {
+    for (&self.marks) |*mark| {
+        // as the view counts: the frame this tick is drawn with
+        const ticks = scene.tick +% 1 -% mark.tick;
+        if (!mark.live or ticks >= mark_ticks or ticks % stance.frame_ticks != 0) continue;
+        const f = ticks / stance.frame_ticks;
+        switch (mark.kind) {
+            .ram => {
+                const throws = mark.stage == 3 and !mark.last;
+                if (throws and f == shell_lands(mark)) say(scene, "shell", .{ .nth = mark.nth });
+            },
+            .gut => if (mark.timed) switch (f) {
+                gust_at => if (mark.stage == 3) say(scene, "gust", .{ .nth = self.turn }),
+                gasp_at => say(scene, "gasp", .{ .nth = self.turn }),
+                behind_at => if (mark.behind) say(scene, "hit2", .{ .nth = self.turn }),
+                else => {},
+            },
+        }
+    }
+}
+
+// frames after a timed gut blow, the first two as view/form/cyborg/punch.zig draws them
+const gust_at = 1;
+const gasp_at = 2;
+const behind_at = 4;
+
+// frames after its hit, as art/form/cyborg/punch/grit.zig lets a shell fly (a test holds them
+// together)
+pub fn shell_lands(mark: *const Mark) usize {
+    const up = 2.8 + cyborg_ink.noise(mark.nth, 4);
+    const fall = 0.42;
+    const high = mark.floor - (mark.at[1] - 3);
+    const falls = (up + @sqrt(up * up + 2 * fall * high)) / fall;
+    return stroke_frames + 1 + @as(usize, @intFromFloat(falls));
+}
+
+// a foe without breath pants (each with its wisps, view/form/cyborg/wisps.zig), and what blow it
+// starts falls flat
+fn breathless(self: *const Punch, scene: Scene) void {
+    const mobs = scene.mobs;
+    // a weapon the counter itself knocked down: the blow is all that is heard
+    const countered = for (&self.marks) |*mark| {
+        if (mark.live and mark.kind == .gut and scene.tick -% mark.tick == 1) break true;
+    } else false;
+    for (0..mobs.n) |i| {
+        const left = scene.statuses.breath.left[@backingInt(Status.Carrier.mob(i))];
+        if (left == 0 or !mobs.alive(i)) continue;
+        if (left > 1 and (left - 1) % pant_ticks == 0) say(scene, "pant", heard_from(scene, i));
+        const stalled = !countered and mobs.state[i] == .recover and
+            mobs.timer[i] == mobs.strike(i).recover + Mobs.stall_ticks;
+        if (stalled) say(scene, "flop", heard_from(scene, i));
+    }
+}
+const pant_ticks = 30;
 
 // what a hit of a row takes by its stage: one of the others, the last, worth two of them
 const Share = struct { damage: u16, poise: u8 };
@@ -267,7 +424,6 @@ fn ram(self: *Punch, context: Context, stage: u3, nth: usize) void {
         .nth = @intCast(nth),
         .last = is_last,
     });
-    if (is_last and stage > 0) scene.sounds.insert(last_notes[stage - 1]);
     if (is_last) for (0..stage) |k| {
         self.waves[self.next_wave] = .{
             .live = true,
@@ -284,7 +440,8 @@ fn ram(self: *Punch, context: Context, stage: u3, nth: usize) void {
     const damage = harm.damage;
     const poise = harm.poise;
     const weight: combat.Weight = if (!is_last or stage == 0) .flown else .heavy;
-    const sound = if (is_last) last_sounds[stage] else row_sounds[@min(nth, 2)];
+    const sound = self.blow_of(scene, stage, nth).sound;
+    var came_to: Met = .air;
     const box = box_ahead(player, 0, reach_px, 18);
     const from = player.feet_middle();
     var big = false;
@@ -296,6 +453,7 @@ fn ram(self: *Punch, context: Context, stage: u3, nth: usize) void {
         // a small one hangs on the fist through the row, its claws do not shut between two hits
         if (light and (stage > 0 or nth > 0)) scene.mobs.grab(i, from, grip_ticks);
         const went_in = fight_hit.hit_mob(scene, i, weight, damage, poise, from, sound);
+        came_to = louder(came_to, if (!went_in) .turned else fate(scene, i));
         if (!went_in) continue;
         big = big or !light;
         const last_far = if (light) last_push[stage] else big_slide;
@@ -316,16 +474,23 @@ fn ram(self: *Punch, context: Context, stage: u3, nth: usize) void {
     }
     if (fixed.overlaps(box, Dummy.body(game_overworld.built.dummy))) {
         hit_dummy(scene, damage, weight);
-        scene.sounds.insert(sound);
+        came_to = .stands;
     }
     for (game_overworld.built.obj_pos, 0..) |spot, i| {
         if (scene.progress.gone.isSet(i)) continue;
-        if (fixed.overlaps(box, fight_hit.object_box(spot))) _ = fight_hit.hit_object(scene, i);
+        if (!fixed.overlaps(box, fight_hit.object_box(spot))) continue;
+        _ = fight_hit.hit_object(scene, i);
+        came_to = louder(came_to, .turned);
     }
+    self.stroke(scene, stage, nth, came_to);
 }
 
 // the longest wait between two hits of a row and a little
 const grip_ticks = 20;
+
+fn fate(scene: Scene, i: usize) Met {
+    return if (scene.mobs.alive(i)) .stands else .felled;
+}
 
 // px before his feet the fist's knuckles come to
 const reach_px = 28;
@@ -361,11 +526,19 @@ fn into_the_gut(self: *Punch, context: Context) void {
     const box = box_ahead(player, 0, reach_px, 16);
     const hit = nearest(scene, box);
     const timed = if (hit) |i| self.caught or about_to_strike(scene.mobs, i) else false;
-    _ = self.leave(scene, .gut, stance.gut.hit, .{ .kind = .gut, .stage = level, .timed = timed });
+    const mark = self.leave(scene, .gut, stance.gut.hit, .{
+        .kind = .gut,
+        .stage = level,
+        .timed = timed,
+    });
+    const blow = if (timed)
+        one_of(scene, "hit_great", self.turn)
+    else
+        one_of(scene, "hit1", self.turn);
     const i = hit orelse {
         if (fixed.overlaps(box, Dummy.body(game_overworld.built.dummy))) {
             hit_dummy(scene, player.spec().damage, .light);
-            scene.sounds.insert(.cyborg_punch_gut);
+            put(scene, blow, .{});
         }
         return;
     };
@@ -373,17 +546,12 @@ fn into_the_gut(self: *Punch, context: Context) void {
     foe.wind(scene, i, @as(u16, if (timed) level else 1) * second);
     const spec = player.spec();
     const damage = if (timed) timed_damage[level - 1] else spec.damage;
-    const sounds = [3]recipe.Id{
-        .cyborg_punch_won_1, .cyborg_punch_won_2, .cyborg_punch_won_3,
-    };
-    const notes = [3]recipe.Id{
-        .cyborg_punch_won_1_notes, .cyborg_punch_won_2_notes, .cyborg_punch_won_3_notes,
-    };
-    if (timed) scene.sounds.insert(notes[level - 1]);
-    const sound: recipe.Id = if (timed) sounds[level - 1] else .cyborg_punch_gut;
     const from = player.feet_middle();
     const weight: combat.Weight = if (timed) .big else .light;
-    _ = fight_hit.hit_mob(scene, i, weight, damage, spec.poise, from, sound);
+    if (fight_hit.hit_mob(scene, i, weight, damage, spec.poise, from, blow.sound)) {
+        const stands = timed or scene.mobs.alive(i);
+        if (stands) put(scene, blow, .{}) else say(scene, "burst", .{ .nth = self.turn });
+    }
     push(context, i, if (foe.light(scene.mobs, i)) 9 else 7, damage);
     if (!timed or level < 3) return;
     // the third level's gust out of its back: who stands behind loses a breath too
@@ -394,6 +562,7 @@ fn into_the_gut(self: *Punch, context: Context) void {
         const lifts = about_to_strike(scene.mobs, j);
         foe.wind(scene, j, @as(u16, if (lifts) level else 1) * second);
         push(context, j, 7, 0);
+        mark.behind = true;
     }
 }
 
@@ -445,7 +614,7 @@ pub fn start(wave: *const Wave) [2]f64 {
     return .{ wave.from[0] + ahead, if (flat) wave.floor - 8 - grade else wave.from[1] };
 }
 
-fn fly(scene: Scene, wave: *Wave) void {
+fn fly(self: *const Punch, scene: Scene, wave: *Wave) void {
     wave.age += 1;
     const how = drawn(wave) orelse return;
     const front = punch_pressed_air.front_of(how);
@@ -478,7 +647,14 @@ fn fly(scene: Scene, wave: *Wave) void {
         if (!fixed.overlaps(box, scene.mobs.body_of(i))) continue;
         wave.struck.set(i);
         const source = fixed.from_px(at);
-        _ = fight_hit.hit_mob(scene, i, .flown, wave_damage, 1, source, .cyborg_punch_row_1);
+        const nth = self.turn +% wave.nth;
+        const blow = one_of(scene, "hit1", nth);
+        if (!fight_hit.hit_mob(scene, i, .flown, wave_damage, 1, source, blow.sound)) continue;
+        // each behind the one before is smaller
+        const share = wave_share * (1 - 0.15 * @as(f32, @floatFromInt(wave.nth)));
+        const pan = scene.pan_at(scene.mobs.middle(i)[0]);
+        const said: Said = .{ .nth = nth, .share = share, .pan = pan };
+        if (scene.mobs.alive(i)) put(scene, blow, said) else say(scene, "burst", said);
     }
 }
 

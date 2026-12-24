@@ -7,7 +7,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, *['..'] * 4)); sys.path[:0] = [HERE]
 import numpy as np
 import skulls
-YAW = dict(down=0, right=90, up=180, left=270); CW, CH, FX, FY, NONE = 192, 144, 96, 104, 255
+YAW = dict(down=0, right=90, up=180, left=270); CW, CH, FX, FY, NONE = 304, 208, 152, 144, 255
 V = lambda *a: np.array(a, float); LOOK = None       # a level set, levels/<name>.py, chosen by DRAKE_LOOK: his levels 2 and 3
 def _load():
     src = open(f'{HERE}/raster.c', 'rb').read(); out = f'{ROOT}/agent/scratch/dragon/kit/raster-{hashlib.sha1(src).hexdigest()[:12]}.so'
@@ -83,7 +83,7 @@ def cr(pts, n):                                      # n places on a smooth line
     P = np.asarray(pts, float); u = np.linspace(0, len(P) - 1, n); k = np.minimum(u.astype(int), len(P) - 2); t = (u - k)[:, None]; a, b, c, d = P[np.maximum(k - 1, 0)], P[k], P[k + 1], P[np.minimum(k + 2, len(P) - 1)]
     return .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
 def ik(a, c, l1, l2, bend):                          # the joint between a and c, bones l1 and l2 long, bent toward bend; out of reach both stretch
-    d = c - a; n = math.sqrt(d @ d) + 1e-9; k = max(1, n / (l1 + l2) * 1.0001); l1, l2 = l1 * k, l2 * k; u = d / n; x = (l1 * l1 - l2 * l2 + n * n) / (2 * n); h = math.sqrt(max(l1 * l1 - x * x, 0)); return a + u * x + unit(bend - (bend @ u) * u) * h
+    d = c - a; n = math.sqrt(d @ d) + 1e-9; l2 = min(l2, l1 + n * .8); l1 = min(l1, l2 + n * .8); k = max(1, n / (l1 + l2) * 1.0001); l1, l2 = l1 * k, l2 * k; u = d / n; x = (l1 * l1 - l2 * l2 + n * n) / (2 * n); h = math.sqrt(max(l1 * l1 - x * x, 0)); return a + u * x + unit(bend - (bend @ u) * u) * h
 def smoothstep(t): t = max(0, min(1, t)); return t * t * (3 - 2 * t)
 class Prim: pass
 class Body:
@@ -163,7 +163,7 @@ def skeleton(level, i, P, yaw):
         moved = own != Pose.F['rh'] or op != 0; d = V(*own) * k * flip; shp = T(sh0); low = 1 - smoothstep(own[2] / 8); ground = .75 * toward(d) * low; o = max(0, min(1, op))
         knp = kn0 + d - (0, 0, ground); L1, L2, L3 = (np.linalg.norm(a - b) for a, b in ((el0, sh0), (wr0, el0), (kn0, wr0))); L2 = max(L2, L1 * 1.35 * o + L2 * (1 - o)); reach = L1 + L2 + L3; v = knp - shp; n = np.linalg.norm(v)
         if n > reach * 1.12 and moved: knp = shp + v * reach * 1.12 / n
-        rest3 = unit(kn0 - wr0); free = 1 - low; lift = unit(knp - shp + (0, 0, 1e-3)); d3 = unit(rest3 * (1 - free) + unit(lift + (0, 0, -.35 * (1 - o))) * free) if moved else rest3; h3 = L3 * (1 - .55 * o * free); wrp = knp - d3 * h3
+        rest3 = unit(kn0 - wr0); free = 1 - low; lift = unit(knp - shp + (0, 0, 1e-3)); d3 = unit(rest3 * (1 - free) + unit(lift + (0, 0, -.35 * (1 - o))) * free) if moved else rest3; h3 = L3 * (1 - .55 * o * free) * (1 - .45 * free * (1 - o) * (1 - smoothstep((knp[2] - shp[2] * .7) / (12 * k)))); wrp = knp - d3 * h3
         b0 = el0 - (sh0 + wr0) / 2; hi = smoothstep((wrp[2] - shp[2]) / (10 * k) + .5) * free; ben = unit(b0) * (1 - hi) + unit(V(s * .9, -.7, -.55)) * hi; elp = ik(shp, wrp, L1, L2, ben) if moved or not P.calm() else el0
         w = Wing(); w.name, w.side, w.sh, w.el, w.wr, w.kn, w.r, w.far, w.arm = side, s, shp, elp, wrp, knp, R, far, limb; w.root = 0
         hub0 = V(wr[0] * s + .4 * s * (1 - q), wr[1] - 1 + push, wr[2] * .8); w.hub = wrp + (hub0 - wr0) * (1 - o * .6 * free) if not moved else wrp + d3 * h3 * .2 * (1 - free) + (hub0 - wr0 - rest3 * L3 * .2) * (1 - free)
@@ -302,7 +302,7 @@ def cell_(facing, level, P, i, props, draw, yaw):
             if w.planted and w.arm: x, y, n = S(w.kn); rest = (dims(fm.body, fm.size)['d'][3][2 + 1] - .2); lay(skulls.paw(fm.head), math.floor(x + .5) if s > 0 else -math.floor(-x + .5), round(y - 1 + rest), n)
     for h in sorted(F.heads, key=lambda h: S(h.c)[2]):
         view, left = view_of(yaw + h.look); x, y, n = S(h.c); jaw = 2 if h.jaw > .55 else 1 if h.jaw > .2 else 0; deg = round(h.pitch / 10) * 10; px = headpx(view, jaw, deg, fm.head, level, P.st, left, h.px)
-        lay(px, math.floor(abs(x) + .5) * (1 if x >= 0 else -1), math.floor(y - 1 + .5), n + 1 + 4.5 * F.k)
+        lay(px, math.floor(abs(x) + .5) * (1 if x >= 0 else -1), math.floor(y + .5), n + 1 + 4.5 * F.k)
     if B.p is not None: C.finish(col.ctypes.data, keep.ctypes.data)
     ys, xs = np.nonzero(col); px = dict(zip(zip((xs - FX).tolist(), (ys - FY).tolist()), map(chr, col[ys, xs].tolist())))
     if pick: px = dict(picked('down' if yaw == 0 else 'right', int(fm.body), i % 8))

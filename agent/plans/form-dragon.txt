@@ -44,6 +44,12 @@ weapons are parts of the body; the swap key raises the part that leads
   what it ate decides (oil sticks, hay smokes, a lamp blinds): richest, dearest; c plain fire in
   pulses like a bombardier beetle: near the fire scroll and the fighter.
 
+levels, new (2026-12-24, replaces the looks below once one is picked): level 1, face and colours as
+picked, one idea a set. Drawn: maw (the mouth goes on down the neck), sails (wing skin burns off and
+grows back), gate (wings shut before him, a blow throws them open), hatched (four wings, his empty
+hide left standing), sleeper (a second head with a will of its own), tail (comes in late, coils
+round him), flashover (smoke mane, fire runs through it). The kit: workfiles/art/dragon/drake.py.
+
 levels are ages, each opens a part; the body stays the same size (rule: no body grows)
 - young: lean, smooth horns, clean hide, ink and wine; jaws; fire up to 3.
 - grown: neck spines, scarred chest, wings with holes; wings; fire up to 4.

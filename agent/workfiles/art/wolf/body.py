@@ -88,7 +88,7 @@ def rags(c, x, y, up, n, west=1, tones='rrw'):       # the cape goes: torn cloth
             o = round(math.sin((a + wave) * .8) * 1.2); [px.__setitem__((a, b + o), 'i' if b == 0 and a < l // 3 else 'w' if b == w - 1 else 'r') for b in range(w) if b == 0 or a < l - 2 - b]
         c.pieces.append(Piece(ink(px), x + random.uniform(-5, 5), y + random.uniform(-2, 3), up + random.uniform(-4, 5), -west * random.uniform(.5, 2.4), random.uniform(-.3, .5), random.uniform(1.2, 2.8), g=.13, spin=.2, rest=random.randint(10, 26), bounce=.1, glow=True, z=4))
 def fur(c, x, y, up, n, level, power=1.8):           # tufts of his own coat, falling as leaves do
-    for i in range(n): c.bit(x + random.uniform(-9, 9), y + random.uniform(-2, 2), up + random.uniform(-8, 8), random.uniform(-power, power * .5), random.uniform(-.3, .4), random.uniform(.2, 1.4), .06, random.randint(24, 40), ('uuw', 'unn', 'pnk')[level - 1] if i % 3 else 'unk', shape=('quill', 'leaf', 'chip')[i % 3], drag=.94, sway=.35, rest=12, glow=False)
+    for i in range(n): c.bit(x + random.uniform(-9, 9), y + random.uniform(-2, 2), up + random.uniform(-8, 8), random.uniform(-power, power * .5), random.uniform(-.3, .4), random.uniform(.2, 1.4), .06, random.randint(24, 40), ('uuw', 'pnw', 'pnk')[level - 1] if i % 3 else 'unk', shape=('quill', 'leaf', 'chip')[i % 3], drag=.94, sway=.35, rest=12, glow=False)
 def steam(c, me, n=3, name='mouth', r=4, ramp='Wyyb'):
     x, y, up = me.world(name)                        # breath: thin tongues out of the jaws, one after another, torn at once
     for i in range(n * 2): c.puff(x + me.f * (3 + r * .6), y, up + random.uniform(-1, 1), r * random.uniform(.45, .7), 'WWy', 11 + i, vx=me.f * random.uniform(1.2, 2.1), vu=random.uniform(-.1, .35), wait=i * 2, grow=1.5)
@@ -106,7 +106,7 @@ def pose(m, act, i, n, **k):
     m.act, m.i = act, i; [setattr(m, a, b) for a, b in k.items()]
     for _ in range(n): yield
 # ---- between man and wolf: one body on all fours, each part of him at its own size
-mat('cloth', 'wrri', .1, .34, .97); mat('skin', 'uo', .3); mat('hose', 'kwu', .2, .75); mat('limb1', 'kwwu', .08, .3, .85); mat('limb2', 'knnb', .08, .3, .92); mat('limb3', 'knb', .1, .8)
+mat('cloth', 'wrri', .1, .34, .97); mat('skin', 'uo', .3); mat('hose', 'kwu', .2, .75); mat('limb1', 'kwwu', .08, .3, .85); mat('limb2', 'knn', .08, .3); mat('limb3', 'knn', .1, .8)
 HEADS = [q.split() for q in ('''
 .....kkkk.....
 .....kuwukkk..
@@ -256,7 +256,7 @@ def shreds(c, x, y, up, n):                          # rags(), every other piece
     for j, q in enumerate(c.pieces[i:]): q.g = .21; q.rest = min(q.rest, 18); q.z = -3 if j % 2 else q.z
 def tufts(c, x, y, up, n, level, power=1.2):         # whole tufts of his coat, 3 to 5 px, that drift off west and fall
     for i in range(n):
-        a = ('uuw', 'nnu', 'nbn')[level - 1]; l = random.randint(2, 4); px = {(q, round(math.sin(q * .9 + i) * .7)): a[0] if q else a[1] for q in range(l)}; px[0, 1] = a[2]
+        a = ('uuw', 'ppw', 'pbn')[level - 1]; l = random.randint(2, 4); px = {(q, round(math.sin(q * .9 + i) * .7)): a[0] if q else a[1] for q in range(l)}; px[0, 1] = a[2]
         c.pieces.append(Piece(px, x + random.uniform(-7, 3), y + random.uniform(-2, 3), max(1, up + random.uniform(-6, 5)), -random.uniform(.25, 1) * power, random.uniform(-.1, .25), random.uniform(.1, .9), g=.07, spin=random.choice((.08, -.1, .12)), rest=random.randint(15, 24), bounce=0, glow=False, z=2))
 # ---- a: on hands and knees; each crack makes one part of him too big for the rest; the head last, drawn
 SCRAPE = P(tilt=12, squat=4, chest=(0, 1, -4.5), rh=(6.5, 16, 4), lh=(7, 9, 1.8), rf=(5, -6, 0), lf=(5, -3, 0), pitch=14, tail=(0, 0), mane=1.6, jaw=.3); SCRAPE2 = P(SCRAPE, rh=(6.5, 3, 1.8), lh=(7, 17, 4), chest=(0, 0, -5), twist=8); SCRAPE3 = P(SCRAPE, rh=(6.5, 12, 1.8), lh=(7, 4, 1.8), twist=-8)
@@ -392,13 +392,14 @@ k1113122211122uuuuuuuuuuuukkuuuukkuukk
 .....kkkkk................kkkkkkkk......'''
 def pelt(level, gone=0.0, seed=4):
     """his hide on the ground, seen from above, the back slit open -> px of the far half, px of the near half"""
-    C = {1: 'wuk', 2: 'nnk', 3: 'nbk'}[level]; T = dict(zip('123', C)); T['E'] = 'i'; T['2'] = {1: 'u', 2: 'b', 3: 'n'}[level]; T['1'] = {1: 'w', 2: 'n', 3: 'n'}[level]; T['3'] = 'k' if level > 1 else 'w'
-    if level == 3: T.update({'2': 'b'})
-    px = {}
+    T = {'1': 'w', '2': 'u', '3': 'w' if level == 1 else 'k', 'E': 'i' if level == 1 else 'b'}; px = {}
+    def turned(x, y, c):                             # his colours at 2 and 3 (levels.py): purple down the back, dark paws, at 3 all dark
+        if x > 9 and y < 0 and c in 'uw': return c if level == 2 else 'n'
+        if c == 'u': return 'b' if level == 3 and (x + y // 2) % 7 < 2 else 'p'
+        return 'n' if level == 3 or x > 0 else 'w'
     for (x, y), c in drawn_(PELT, 19, 11).items():
-        if level > 1 and c == 'u' and x < 0 and (x * 3 + y * 5) % 7 < level - 1: c = '1'
         if soft(x, y, seed) * .7 + (x + 20) / 40 * .3 < gone: continue
-        px[x, y] = T.get(c, c)
+        px[x, y] = turned(x, y, c) if level > 1 and c in 'uw12' else T.get(c, c)
     return {q: c for q, c in px.items() if q[1] < -3}, {q: c for q, c in px.items() if q[1] >= -3}
 REAR = P(tilt=-38, pitch=-24, jaw=1, rh=(9, 9, 27), lh=(9, 12, 29), mane=.5, chest=(0, 0, 1)); SLAM = P(tilt=8, chest=(0, 3, -3), rh=(6.5, 16, 1.8), lh=(7, 19, 1.8), rf=(5, -6, 0), lf=(5, -4, 0), jaw=1, mane=1.2, pitch=6)
 LIE = P(CROUCH, squat=8, chest=(0, 1, -9), tilt=20, rh=(6.5, 13, 1.8), lh=(7, 16, 1.8), pitch=-4, head=(0, 1.5, 4), mane=.4)

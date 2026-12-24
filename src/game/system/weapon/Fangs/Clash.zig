@@ -32,6 +32,12 @@ pub fn sling(self: *Clash, context: Context, k: usize, i: usize) void {
     self.flung[k] = .{ .live = context.knocks.flying.isSet(i), .mob = @intCast(i) };
 }
 
+/// two were slung and neither has come down yet
+pub fn both_fly(self: *const Clash, context: Context) bool {
+    for (self.flung) |one| if (!one.live or !context.knocks.flying.isSet(one.mob)) return false;
+    return true;
+}
+
 /// where two slung ones met each other this tick, if they did
 pub fn step(self: *Clash, context: Context) ?@Vector(2, i32) {
     const mobs = context.scene.mobs;

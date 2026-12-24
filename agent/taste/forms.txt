@@ -87,6 +87,14 @@ werewolf:
   levels into the wolf ... suggest different distinct and original sets of wolf levels, all starting
   with the same level 1. i want a bit more change between the levels and level 3 to be a bit more
   special ... with possible effects etc. get creative"; the pick then goes into the open page
+2026-12-24 mixed his level sets (seven shown), the breaker: "play with the colors of the breaker,
+  that special attack is not needed. id like to have the wolf changes across the levels to also
+  change him a bit, it does not need the same brown head always. play with the colors and suggest
+  multiple ideas" (the giant head that bites is out; his own head and coat change by level)
+2026-12-24 yes his levels, "half turned" of nine colour ways, made whole: "i like half turned, but
+  not that its halt: the darker side should be full at level 3, and adjust wrt that also level 2
+  then were done. as i like the looking right sprite really its looking good. from brown through
+  levels to that darkish with purple looks great" (level 1 brown, 2 between, 3 dark, purple back)
 2026-12-23 rule his revamp: "we do the revamp just as if its a new morph. we screw the current
   mechanics ... use agents, and give me full fletched fully detailed fully thought through previews,
   as many as possible and as high quality as possible. the lasst rounds of the other new morphs were
@@ -292,10 +300,6 @@ anchor, cutlass and pistol, captain):
 the pirate's fifth page (2026-12-24, 1 the men by level, 2 six flag skins, 3 the joined coin):
 2026-12-24 yes all: "use the black and gold flag its really nice. everything done go on into
   implementation" (2 a, at all three levels; the men and the coin as shown)
-
-the alien's weapons (2026-12-24):
-2026-12-24 rule his weapon round: "i want as high quality and as thought through and detailed and
-  visually enhanced and complete and big-in-variety and original (and so on) previews as possible"
 
 the zombie's weapons (2026-12-24):
 2026-12-24 rule his base play and weapons, before the page: "what you wrote about his mechanics i

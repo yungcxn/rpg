@@ -100,7 +100,8 @@ fn licks(how: Wave, row: usize, v: f64) f64 {
 }
 
 /// the grass pressed flat under the way of the air
-pub fn furrow(pen: anytype, stage: usize, x: f64, floor: f64, age: usize) void {
+pub fn furrow(on: anytype, stage: usize, x: f64, floor: f64, age: usize) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     const life = 12 + stage * 4;
     if (age > life or stage < 2) return;
     const grade = float(stage);

@@ -240,27 +240,34 @@ our base against this (2026-12-24, measured: scratch/cyborg4/sound strikes.py, s
   150 hz up, less feedback. A crackle's grain needs a quarter of a millisecond, not one sample.
 
 the machine base (2026-12-24, after page 7: "horrible. boring. sometimes sad. not fitting into the
-cyborg theme"; scratch/cyborg4/sound/r9, the language in the head of lib/band.zig; unheard so far)
+cyborg theme"; picked on page 8, 12 of 13 arms; engine/audio/made/machine.zig, the language:
+machine/Line.zig and LayerSpec.zig, a set a file in recipe/form/cyborg; the page tool: r9)
 - why, measured over 13 weapons (r9/judge.py): 7 % of the energy over 2 khz where what they replaced
   had 21; every sound we ever made is mono (side 0.00); saber and rockets fell 0.3 to 0.5 octaves
   within a sound; hits 8.2 db apart, the liked ones 9.4. The cause was our own rules: "middle at 450
   to 900 hz", "no glide over 200 hz", "0.28 to 0.42 under 200 hz", read off three liked arms and
-  then
-  laid on all. Serious means no jokes; it never meant dull, low and falling.
+  then laid on all. Serious means no jokes; it never meant dull, low and falling.
 - recordings of a servo, a charge and an arc are stacks of harmonics that move together into the
-  khz;
-  ours were noise bursts over a falling sine. New sources: motor (gear mesh, rotor, wear), arc
+  khz; ours were noise bursts over a falling sine. New sources: motor (gear mesh, rotor, wear), arc
   (struck anew each half wave of the mains), steel (24 modes), saw stacks, disp (a click through all
   passes: a discharge), phaser, flanger, comb, formants.
 - layers are matched by loudness (12 ms, over 80 hz), never by peak: a sine drowned every spark.
-- width: r9/lib/Mixer.zig, a wide voice also goes into one short delay line that is added left and
-  taken off right, so mono hears no change; one line for all voices, no bigger bank.
+- width: engine/audio/Width.zig, a clip's own (line option wide, 0.45 if not said): a wide voice
+  also goes into one short delay line that is added left and taken off right, so mono hears no
+  change; one line for all voices, no bigger bank.
 - a level is written out ([x|y|z], layers from level 2 or 3 on); a line without gets 3 semitones a
   level, deeper and longer. A stage of a load is its own line.
 - buzzes of 50 to 100 hz with one voice count as clicks (the farting): from 100 hz up.
 - r9/cross.py: the great blows of 39 sets against other weapons'; under 3.3 db one is rebuilt.
 - a page shows every sound alone at every level first (page tool: board 1), then the fights; make.py
   stops when a set's own sound is missing on it (the first try had lost all hits).
+- into the game (12-24, staff fangs punch pipe): system/weapon/arm_sound.zig picks level and take
+  and holds the one gain a whole set stands at (0.65; the punch, blow on blow, 0.4), never a gain a
+  sound: matched to its own old sounds each arm stood 7 db from the next. A great sound that screams
+  before its blow starts that much early. A page's word with no moment in game is named with its
+  reason in the arm's test (test_<arm>.zig: every sound of the set heard, each level only its own).
+- r9 ignored words after "@x st n" (a db in 6 lines of the sets not in game yet): machine.zig
+  refuses them; delete them there, the sound stays as heard.
 
 chip references (sfxr: jsfxr unlicense, sfxr mit; snes s-dsp and gbatek; techniques only)
 - sfxr units: frequency hz = 3528 * (p^2 + 0.001); an envelope stage ms = p^2 * 2268; punch starts

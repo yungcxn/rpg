@@ -102,12 +102,16 @@ pub const Patch = struct { layers: []const Layer, echo: ?Echo = null };
 /// a sound written as code: `make` returns its samples, -1 to 1, as many as `seconds` say
 pub const Made = struct {
     seconds: f32,
-    make: *const fn (std.mem.Allocator) std.mem.Allocator.Error![]f32,
+    make: *const fn (std.mem.Allocator) Error![]f32,
+    width: u8 = 0,
+
+    // a sound written in words may hold one nobody knows
+    pub const Error = std.mem.Allocator.Error || error{BadLine};
 
     /// `voice` called with an allocator, then `args`: a take, a level
     pub fn of(comptime seconds: f32, comptime voice: anytype, comptime args: anytype) Made {
         const Call = struct {
-            fn make(gpa: std.mem.Allocator) std.mem.Allocator.Error![]f32 {
+            fn make(gpa: std.mem.Allocator) Error![]f32 {
                 return @call(.auto, voice, .{gpa} ++ args);
             }
         };
@@ -130,7 +134,12 @@ pub const Made = struct {
     }
 };
 
-const RenderError = std.mem.Allocator.Error || error{WrongLength};
+const RenderError = Made.Error || error{WrongLength};
+
+/// how wide a sound stands (`Clip.width`) from a share: 0 one point, 1 the widest
+pub fn width_of(share: f32) u8 {
+    return @intFromFloat(@round(share * std.math.maxInt(u8)));
+}
 
 /// a sound of the game: a line of segments one after another, a patch, or code
 pub const Sound = union(enum) {
@@ -143,6 +152,13 @@ pub const Sound = union(enum) {
             .line => |segments| audio_synth.samples_of(segments),
             .patch => |patch| samples_of(patch),
             .made => |made| samples_in(made.seconds),
+        };
+    }
+
+    pub fn width(sound: Sound) u8 {
+        return switch (sound) {
+            .line, .patch => 0,
+            .made => |made| made.width,
         };
     }
 
@@ -323,7 +339,7 @@ fn turned(phase: f32, hz: f32) f32 {
 
 // polyblep: rounds a jump up of 2 at phase 0 over the sample on each side, so a high saw or pulse
 // folds no false notes back
-fn edge(phase: f32, step: f32) f32 {
+pub fn edge(phase: f32, step: f32) f32 {
     if (phase < step) {
         const x = phase / step;
         return x + x - x * x - 1;

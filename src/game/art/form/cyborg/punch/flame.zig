@@ -64,7 +64,8 @@ pub fn tongue(pen: anytype, at: [2]f64, aim: f64, how: Tongue) void {
 }
 
 /// flat lumps of dust kicked back off a heel, low over the grass
-pub fn heel_dust(pen: anytype, x: f64, floor: f64, age: usize, seed: usize) void {
+pub fn heel_dust(on: anytype, x: f64, floor: f64, age: usize, seed: usize) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     for (0..4) |k| {
         const roll = cyborg_ink.noise(k + seed, 6);
         const life = 9 + 6 * roll;
@@ -84,7 +85,8 @@ pub fn heel_dust(pen: anytype, x: f64, floor: f64, age: usize, seed: usize) void
 }
 
 /// skid marks and dust behind the feet that brake
-pub fn skid(pen: anytype, x0: f64, x1: f64, floor: f64, age: usize) void {
+pub fn skid(on: anytype, x0: f64, x1: f64, floor: f64, age: usize) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     if (age > 26) return;
     var x = x0;
     while (x < x1) : (x += 1) {

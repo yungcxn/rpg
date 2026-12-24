@@ -76,7 +76,10 @@ pub const moves = blk: {
 };
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-pub const sounds: Sounds = .{ .swing = .cyborg_punch_1, .hit = .clank_heavy };
+pub const sounds: Sounds = .{ .swing = .cyborg_punch_swing_1, .hit = .cyborg_punch_hit1_1 };
+/// how loud its set plays, one for all of it: the last blow of a full load by the human's slam,
+/// the first stage's engine still over the land; the shares in the set as the user picked them
+pub const sound_share = 0.4;
 pub const hit_sprays = Spray.none;
 pub const loads = &art_form_cyborg_punch.loads;
 /// the body each move shows (art/form/cyborg/punch.zig)

@@ -616,14 +616,10 @@ const Kept = enum {
 const self_named = .{
     @import("recipe/form/cyborg/saber.zig"),
     @import("recipe/form/cyborg/buster.zig"),
-    @import("recipe/form/cyborg/punch.zig"),
-    @import("recipe/form/cyborg/staff.zig"),
-    @import("recipe/form/cyborg/fangs.zig"),
     @import("recipe/form/cyborg/iron.zig"),
     @import("recipe/form/cyborg/wheel.zig"),
     @import("recipe/form/cyborg/umbrella.zig"),
     @import("recipe/form/cyborg/thrower.zig"),
-    @import("recipe/form/cyborg/pipe.zig"),
     @import("recipe/form/cyborg/drill.zig"),
     @import("recipe/form/cyborg/fork.zig"),
     @import("recipe/mob/ogre.zig"),
@@ -632,12 +628,23 @@ const self_named = .{
     @import("recipe/mob/demon.zig"),
 };
 
-/// every sound: the kept ones, then each arm's and each flesh mob's own
+// an arm whose sounds are lines of words: its file's `sounds`, an id a level and take
+const worded = .{
+    @import("recipe/form/cyborg/staff.zig"),
+    @import("recipe/form/cyborg/fangs.zig"),
+    @import("recipe/form/cyborg/punch.zig"),
+    @import("recipe/form/cyborg/pipe.zig"),
+};
+
+/// every sound: the kept ones, then each arm's and each flesh mob's own, the worded ones last
 pub const Id = blk: {
     @setEvalBranchQuota(100_000);
     var names: []const []const u8 = std.meta.fieldNames(Kept);
     for (self_named) |family| for (std.meta.declarations(family)) |name| {
         if (is_recipe(@TypeOf(@field(family, name)))) names = names ++ .{name};
+    };
+    for (worded) |family| for (family.sounds) |sound| {
+        names = names ++ .{sound.name};
     };
     var values: [names.len]u16 = undefined;
     for (&values, 0..) |*value, i| value.* = i;
@@ -700,7 +707,12 @@ fn is_recipe(comptime T: type) bool {
 pub const sounds = blk: {
     @setEvalBranchQuota(100_000);
     var table = std.enums.EnumArray(Id, layered.Sound).initUndefined();
-    for (std.enums.values(Id)) |sfx| {
+    var declared = std.enums.values(Id).len;
+    for (worded) |family| for (family.sounds) |sound| {
+        table.set(@field(Id, sound.name), .{ .made = sound.made });
+        declared -= 1;
+    };
+    for (std.enums.values(Id)[0..declared]) |sfx| {
         var found = 0;
         for (families) |family| {
             if (@hasDecl(family, @tagName(sfx))) {
@@ -736,3 +748,11 @@ pub const offsets = blk: {
     break :blk o;
 };
 pub const total = offsets[offsets.len - 1];
+
+/// how wide each sound stands between the ears, by its id's index
+pub const widths = blk: {
+    @setEvalBranchQuota(100_000);
+    var out: [std.enums.values(Id).len]u8 = undefined;
+    for (std.enums.values(Id), &out) |sound, *width| width.* = sounds.get(sound).width();
+    break :blk out;
+};

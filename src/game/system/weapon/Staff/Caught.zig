@@ -10,15 +10,19 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const Shots = @import("../../../entity/Shots.zig");
 const Scene = @import("../../Scene.zig");
+const rim = @import("../../../art/form/cyborg/staff/rim.zig");
+const Voice = @import("Voice.zig");
 
 const most = 4;
 /// px ahead of his feet and over the ground: the wheel's hub, and its rim where shots meet it
 pub const hub = [2]f32{ 9, 17 };
-pub const rim = [2]f32{ 32, 19 };
+const edge = [2]f32{ 32, 19 };
 /// once round before it goes back; from the rim to the staff's point before they all fly
 const round_ticks = 24;
 pub const gather_ticks = 8;
 const lies_ticks = 66;
+// as drawn: a frame is two ticks
+const falls_ticks = 2 * rim.falls;
 const flight_ticks = 40;
 const thrown_speed = 5;
 const flung_speed = 7.5;
@@ -60,8 +64,8 @@ pub fn take(self: *Caught, scene: Scene) void {
     self.shots[self.next] = .{
         .phase = if (player.gain == 0) .lies else .rides,
         .level = player.gain,
-        .at = ahead(scene, rim[0]),
-        .up = rim[1],
+        .at = ahead(scene, edge[0]),
+        .up = edge[1],
         .way = player.dir.ahead(),
     };
     self.next = (self.next + 1) % most;
@@ -82,6 +86,13 @@ pub fn let_go(self: *Caught, scene: Scene) void {
     }
 }
 
+/// some run to the staff's point: its last stab flings them
+pub fn gathers(self: *const Caught) bool {
+    return for (&self.shots) |*shot| {
+        if (shot.phase == .gathers) break true;
+    } else false;
+}
+
 /// a tick of each; `turns`: the wheel still goes round
 pub fn step(self: *Caught, scene: Scene, turns: bool) void {
     for (&self.shots) |*shot| {
@@ -89,16 +100,20 @@ pub fn step(self: *Caught, scene: Scene, turns: bool) void {
         shot.age += 1;
         switch (shot.phase) {
             .none => unreachable,
-            .lies => if (shot.age >= lies_ticks) shot.enter(.none),
+            .lies => {
+                if (shot.age == falls_ticks) Voice.say(scene, "land", shot.level, 0);
+                if (shot.age >= lies_ticks) shot.enter(.none);
+            },
             .rides => {
                 shot.rode += 1;
                 // he left the wheel: what is on it falls where it was
-                shot.at = ahead(scene, rim[0]);
+                shot.at = ahead(scene, edge[0]);
                 if (!turns) {
                     shot.enter(.lies);
                 } else if (shot.level == 1 and shot.age >= round_ticks) {
                     shot.way = to_sender(scene, shot.at);
                     shot.enter(.flies);
+                    Voice.say(scene, "back", shot.level, 0);
                 }
             },
             .gathers => if (shot.age >= gather_ticks) shot.enter(.flies),

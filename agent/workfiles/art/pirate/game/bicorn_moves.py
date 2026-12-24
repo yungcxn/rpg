@@ -24,8 +24,10 @@ class Held(Front):                                    # a Front with the gun: wh
         if s.bow and f == 'up':
             dy = round(s.head[1] + s.sink) - 1
             for p, d in zip(plaits(level, f), s.plait): lay(body_, {k: c for k, c in move(swing(p, d), round(s.head[0] + s.x), dy).items() if -10 + s.sink < k[1] < -1})
-        if q.fly and 1 not in s.hide:                 # the flying coat never covers the fist on the gun
-            a = s.arms[1]; lay(body_, {k: c for k, c in move(flung(level, 1, a, s.sink), round(s.x), 0).items() if abs(k[0] - a[1] - s.x) < 4 and abs(k[1] - a[2] - s.sink) < 4})
+            lay(body_, move(flung(level, 1, s.arms[1], s.sink), round(s.x), 0))     # bent over he still has the gun by its grip
+        a = s.arms[1]; at = (math.floor(a[1] + s.x + .5), math.floor(a[2] + s.sink + .5)); lost = f == 'up' and a[1] > 8 and sum(body_.get((at[0] + i, at[1] + j)) in ('o', 'u') for i in (-1, 0, 1) for j in (-1, 0, 1)) < 2
+        if (q.fly or lost) and 1 not in s.hide:       # the flying coat, or level 3's wide one, never covers the fist on the gun
+            lay(body_, {k: c for k, c in move(flung(level, 1, a, s.sink), round(s.x), 0).items() if abs(k[0] - a[1] - s.x) < 4 and abs(k[1] - a[2] - s.sink) < 4})
         return {**out_, **body_}
 def gunner(level): c, me, _ = bicorn.stage_(level, (), 88, 74); return me
 @functools.lru_cache(maxsize=None)
@@ -58,15 +60,16 @@ def pitch(f, a):                                      # the side's angle (down i
 def F(f, hand, off, ticks=2, ang=None, long=100, behind=None, hit='', hide=None, **k):     # hand (x, y) of the sword arm on the gun, off the other (x, y, elbow x, y); up: mirrored, the gun beyond him, the other arm behind him
     u = f == 'up'; el = lambda h, sd: (*h[:2], *(h[2:] or (sd * 12, min(-5, h[1] / 2 - 3)))); a, b = (el(hand, -1), el(off, 1)) if not u else (el(off, -1), el(hand, 1)); k.setdefault('dive', not u)
     q = Held(arms=(('to', *a), ('to', *b)), **k); q.hide = hide if hide is not None else (0,) if u else (); return Frame(q, ticks, (-90 if u else 90) if ang is None else ang, behind=u if behind is None else behind, hit=hit, long=long)
+FLIP = 26                                             # a gun going from down to up the screen, or back: on the frame between it points at the eye, its handles stand upright over the barrel, on neither side
 CARRY = dict(down=((0, -4), (6, -1)), up=((10, -7), (-4, -9, -12, -6)))
-def laid(f, q, ticks, side_ang=-2, dy=0):             # base.py's own move with the gun in both hands, before his chest as the strip carries it
-    (a, b), (c, d, *el) = CARRY[f]; dy += 0 if f == 'up' else max(0, min(q.head[1] * .9, 5 - q.sink)); ang, long = pitch(f, side_ang); k = {n: v for n, v in vars(q).items() if n not in ('arms', 'hat', 'dive')}; return F(f, (a, b + dy), (c, d + dy, *el), ticks, ang, long, hat=(q.hat[0], max(-1, q.hat[1])), **k)
+def laid(f, q, ticks, side_ang=-2, dy=0, name=''):             # base.py's own move with the gun in both hands, before his chest as the strip carries it
+    (a, b), (c, d, *el) = CARRY[f]; dy += 0 if f == 'up' else max(0, min(q.head[1] * .9, 5 - q.sink)); ang, long = pitch(f, side_ang); a, long = (12, 62) if q.bow and f == 'up' else (a, long); k = {n: v for n, v in vars(q).items() if n not in ('arms', 'hat', 'dive')}; k.update(dict(sink=2, head=(0, 2 + q.sink)) if q.bow and name == 'tired' else {}); return F(f, (a, b + dy), (c, d + dy, *el), ticks, ang, long, hat=(q.hat[0], max(-1, q.hat[1])), **k)
 SQUARE = ((-1, 0, ''), (1, 0, ''))
 def base_move(name, f):
     n, _, pose = ACTS[name]; T = dict(idle=8, walk=5, run=3, dash=3, land=4, hurt=4, tired=10)[name]; out_ = []
     for i in range(n):
         q = pose(f, i)
-        if f != 'right': out_.append(laid(f, Front(sink=BREATH[i], legs=SQUARE, hat=(0, BREATH[i] - LATE[i])) if name == 'idle' else q, T, dict(land=(-6, 5, 6, 3, 0, -2), hurt=(-24, -20, 4, 4, 0), tired=(5,) * 4).get(name, (-2,) * 8)[i], -1 if name == 'hurt' and i < 2 else 0)); continue
+        if f != 'right': out_.append(laid(f, Front(sink=BREATH[i], legs=SQUARE, hat=(0, BREATH[i] - LATE[i])) if name == 'idle' else q, T, dict(land=(-6, 5, 6, 3, 0, -2), hurt=(-24, -20, 4, 4, 0), tired=(5,) * 4).get(name, (-2,) * 8)[i], -1 if name == 'hurt' and i < 2 else 0, name)); continue
         rest, ang = bicorn.REST[LEVEL]
         if name == 'idle': q = copy.copy(rest); q.i = i
         elif name in ('walk', 'run'): q.near = (rest.near[0] - (i % 4 == 0), rest.near[1] + min(1, round(q.sink))); q.plait *= .5
@@ -81,7 +84,7 @@ def turn(f):                                          # the strip's own drawing:
     for i, d in enumerate(TURNED):
         a = math.radians(mid + d); x, y = round(math.cos(a) * 6), round(-6 + math.sin(a) * 6 * .42); p = Worn(sink=2 + (i > 1), near=(x, y), far=((x * .8 + 2) if f == 'right' else x * .9 + 2, y + 1), feet=((6, -(i < 2)), (-6, -(i > 1))), plait=5, lean=-.12, tail=6)
         if f == 'up': p.near, p.far = [(-1 - h[0], h[1]) for h in (p.near, p.far)]          # game.py mirrors them back
-        out_.append(Frame(p, 2, math.degrees(math.atan2(math.sin(a) * .42, math.cos(a))), behind=math.sin(a) < -.15, hit='turn', long=100 if f == 'right' else max(50, round(100 * math.hypot(math.cos(a), math.sin(a) * .42)))))
+        out_.append(Frame(p, 2, math.degrees(math.atan2(math.sin(a) * .42, math.cos(a))), behind=math.sin(a) < -.15, hit='turn', long=100 if f == 'right' else max(84 if f == 'up' and i in (1, 2) else 50, round(100 * math.hypot(math.cos(a), math.sin(a) * .42)))))
     return out_
 def field(name, f):                                   # the leap up or down as picked: turned about, flat on the gun, down on his knees, the gun before him again
     Q = film('leap_' + f); q = [(i, v) for i, v in enumerate(Q) if v[7]]; fly = [i for i, v in q if v[8]]; a, u, out_ = fly[0], f == 'up', []; s = 1 if u else -1
@@ -94,10 +97,10 @@ def field(name, f):                                   # the leap up or down as p
     if name == 'skid': [film_(i, 90 * s, 62, (3, -2, 1, 0)[i - fly[-1] - 1]) for i, v in q if fly[-1] < i < fly[-1] + 5]; return out_
     on_ = lambda *k: [out_.append(F(f, h, o, 2, g, l, sink=sink, legs=SQUARE, head=(0, hd), tail=(t, t), plait=(-p, p))) for h, o, g, l, sink, hd, t, p in k]
     if name == 'swing':                               # the first three frames only where he faced this way already: from the side the turn's bodies stand there
-        on_(*(((-3, -5), (3, -2), 90, 48, 4, 1, 1, 0), ((-7, -7), (0, -5, 7, -4), 90, 30, 3, 0, 2, 1), ((-10, -9), (-4, -7, 6, -4), -90, 38, 2, 0, 2, 1)) if not u else (((10, -8), (-4, -9, -12, -6), -90, 46, 4, 1, 1, 0), ((10, -9), (-4, -10, -12, -7), -90, 60, 3, 0, 2, 1), ((10, -10), (-4, -10, -12, -8), -90, 74, 2, 0, 2, 1)))
-        [film_(i, g, l) for i, (g, l) in zip([i for i, v in q if i < a], ((-90, 80), (-90, 84), (-90, 84), (-90, 80), (-90, 62), (-90, 62)) if not u else ((-90, 84), (-90, 84), (-90, 48), (90, 34), (90, 54), (90, 62)))]
+        on_(*(((-6, -5), (0, -2), 90, 46, 4, 1, 1, 0), ((-8, -7), (0, -5, 7, -4), 90, FLIP, 3, 0, 2, 1), ((-10, -9), (-4, -7, 6, -4), -90, 38, 2, 0, 2, 1)) if not u else (((10, -8), (-4, -9, -12, -6), -90, 46, 4, 1, 1, 0), ((10, -9), (-4, -10, -12, -7), -90, 60, 3, 0, 2, 1), ((10, -10), (-4, -10, -12, -8), -90, 74, 2, 0, 2, 1)))
+        [film_(i, g, l) for i, (g, l) in zip([i for i, v in q if i < a], ((-90, 80), (-90, 84), (-90, 84), (-90, 80), (-90, 62), (-90, 62)) if not u else ((-90, 84), (-90, 84), (-90, 44), (90, FLIP), (90, 50), (90, 62)))]
     else:                                             # and the last two of this
-        [film_(i, g, l) for i, (g, l) in zip([i for i, v in q if i > fly[-1] and i > fly[-1] + 4], ((-90, 80), (-90, 84), (-90, 50), (90, 28)) if not u else ((90, 40), (-90, 50), (-90, 84), (-90, 80)))]
+        [film_(i, g, l) for i, (g, l) in zip([i for i, v in q if i > fly[-1] and i > fly[-1] + 4], ((-90, 80), (-90, 84), (-90, 46), (90, FLIP)) if not u else ((90, FLIP), (-90, 46), (-90, 84), (-90, 80)))]
         on_(*(((-6, -7), (1, -5, 7, -4), 90, 34, 2, 0, 2, -1), ((-2, -5), (4, -2), 90, 42, 2, 0, 1, 0)) if not u else (((10, -9), (-4, -10, -12, -7), -90, 70, 2, 0, 2, -1), ((10, -8), (-4, -9, -12, -6), -90, 60, 2, 0, 1, 0)))
     return out_
 def at_(keys_, i):                                    # a value on its way from key to key: ((frame, value), ..)
@@ -106,13 +109,13 @@ def at_(keys_, i):                                    # a value on its way from 
     return keys_[-1][1]
 # what the side does not tell of a move: how far his coat stands off and its hem flies, the head's nod beyond the lean, the gun longer or shorter by, all by the frame of the strip
 MORE = dict(
-    shove=dict(tail=((0, 1), (2, 2), (5, 2), (6, 7), (7, 9), (8, 8), (9, 6), (11, 3), (12, 2)), lift=((0, 0), (5, 1), (6, 5), (7, 7), (8, 6), (9, 3), (11, 1), (12, 0)), long=((0, 0), (5, -8), (6, 4), (7, 18), (8, 22), (10, 14), (12, 8)), hand=((0, 0), (5, 0), (6, 1), (7, 3), (8, 3), (12, 2))),
-    fire=dict(tail=((0, 3), (1, 5), (2, 4), (5, 1)), lift=((0, 1), (1, 3), (2, 2), (5, 0))),
+    shove=dict(tail=((0, 1), (2, 2), (5, 2), (6, 7), (7, 9), (8, 8), (9, 6), (11, 3), (12, 2)), lift=((0, 0), (5, 1), (6, 5), (7, 7), (8, 6), (9, 3), (11, 1), (12, 0)), long=((0, 0), (5, -8), (6, 4), (7, 18), (8, 22), (10, 14), (12, 8)), aside=((0, .2), (5, .8), (6, 1), (10, 1), (12, .5)), hand=((0, 0), (5, 0), (6, 1), (7, 3), (8, 3), (12, 2))),
+    fire=dict(tail=((0, 3), (1, 5), (2, 4), (5, 1)), lift=((0, 1), (1, 3), (2, 2), (5, 0)), up=dict(long=((0, 14), (1, 32), (2, 20), (3, 8), (4, 0)), tail=((0, 4), (1, 9), (2, 8), (3, 5), (5, 1)), lift=((0, 2), (1, 7), (2, 5), (3, 2), (4, 0)), hand=((0, -1), (1, -4), (2, -2), (4, 0)), nod=((0, 0), (1, -2), (2, -1), (3, 0)))),
     brace=dict(tail=((0, 3), (1, 6), (3, 6), (6, 4), (12, 1)), lift=((0, 1), (1, 3), (4, 3), (7, 1), (12, 0)), nod=((0, 1), (12, 1))),
     kick=dict(tail=((0, 1), (2, 3), (3, 6), (5, 9), (8, 9), (10, 7), (13, 5), (16, 3), (20, 1)), lift=((0, 0), (2, 1), (3, 5), (5, 8), (8, 9), (10, 6), (13, 3), (16, 1), (20, 0))),
-    settle=dict(tail=((0, 1), (4, 1)), lift=((0, 0), (4, 0))), ready=dict(tail=((0, 1), (1, 3), (3, 1)), lift=((0, 0), (1, 2), (3, 0))),
+    settle=dict(tail=((0, 1), (4, 1)), lift=((0, 0), (4, 0))), ready=dict(tail=((0, 1), (1, 3), (3, 1)), lift=((0, 0), (1, 2), (3, 0)), aside=((0, .4), (2, 1))),
     mount=dict(tail=((0, 2), (2, 5), (5, 4), (6, 6), (7, 5)), lift=((0, 1), (3, 2), (5, 3), (6, 6), (7, 3))),
-    burst=dict(tail=((0, 5), (2, 7), (5, 6), (8, 4), (11, 3), (13, 6), (15, 9), (16, 9), (17, 7), (19, 4), (21, 2)), lift=((0, 2), (3, 1), (9, 2), (12, 4), (14, 7), (16, 9), (17, 5), (19, 1), (21, 0))))
+    burst=dict(tail=((0, 5), (2, 7), (5, 6), (8, 4), (11, 3), (13, 6), (15, 9), (16, 9), (17, 7), (19, 4), (21, 2)), lift=((0, 2), (3, 1), (9, 2), (12, 4), (14, 7), (16, 9), (17, 5), (19, 1), (21, 0)), aside=((11, 0), (16, .8), (17, 1), (21, 1), (22, .6)), nod=((14, 0), (15, .5), (16, 1), (17, -2), (18, -1), (19, 0))))
 def legs_of(p, f):                                    # the side's feet from the front or behind: the one ahead lower on the screen or higher, the one behind far or its sole at us
     u = f == 'up'; out_ = []
     for i, (x, y) in enumerate(p.feet):
@@ -122,12 +125,12 @@ def legs_of(p, f):                                    # the side's feet from the
         else: out_.append((dx, 1 if x > 9 else 0 if not far else -1 if p.lean > .2 else 0, 'far' if far and p.lean > .2 else ''))
     return tuple(out_ if not u else out_[::-1])
 def seen_from(f, v, i, more, hit=''):  # one frame of the strip facing us or away: sink, hat, feet, the gun's pitch are the side's own
-    p, a = v[0], v[1]; u = f == 'up'; k = lambda n: at_(more[n], i) if n in more else 0; ang, long = pitch(f, a); long = max(28, min(100, round(long + k('long')))); ahead = (p.near[0] - 10) * .25 + p.lean * 13 + k('hand')
+    p, a = v[0], v[1]; u = f == 'up'; more = {**more, **more.get('up', {})} if u else more; k = lambda n: at_(more[n], i) if n in more else 0; ang, long = pitch(f, a); long = max(28, min(100, round(long + k('long')))); ahead = (p.near[0] - 10) * .25 + p.lean * 13 + k('hand')
     n, l = k('tail'), k('lift'); swing_ = max(-4, min(4, p.plait * .4)); hat_ = (0, max(-1, round(p.hat[1]))); nod = round(p.lean * (6 if u else 9) + k('nod')); y0 = low(-5, p.sink)
     if u:
         hand = (12 if long < 40 else 10 + (n > 4), min(-5, max(-14, -7 - ahead * .8 + (p.near[1] + 4) * .3))); off_ = (-4, hand[1] - 2, -12, min(-5, hand[1] + 1))
-    else: hand = (0, min(1 - p.sink, max(-7.5 + long * .07 + max(0, nod), -4 + ahead * .8 + (p.near[1] + 4) * .3))); off_ = (6, hand[1] + 1 + 5 * long / 100)
-    q = F(f, hand, off_, 2, ang, long, hit=hit, sink=p.sink, legs=legs_of(p, f), head=(0, max(-1, min(4, nod))), hat=hat_, tail=(n, n), plait=(-swing_, swing_), open=max(0, (p.sink - 2) / 2), wave=i * 2, short=not u and n > 7)
+    else: hand = (-6 * k('aside'), min(1 - p.sink, max(-7.5 + long * .07 + max(0, nod), -4 + ahead * .8 + (p.near[1] + 4) * .3))); off_ = (6 + hand[0], hand[1] + 1 + 5 * long / 100)
+    q = F(f, hand, off_, 2, ang, long, hit=hit, sink=p.sink, legs=legs_of(p, f), head=(0 if u else 3 * k('aside'), max(-1, min(4, nod))), hat=hat_, tail=(n, n), plait=(-swing_, swing_), open=max(0, (p.sink - 2) / 2), wave=i * 2, short=not u and n > 7)
     if u: q.pose.fly = l if n >= 6 else 0; q.pose.lift = max(0, min(l, -y0 - 3))
     else: q.pose.lift = l
     return q
@@ -139,22 +142,23 @@ def drawn_anew(name, f):                              # down | up of a move whos
         for i, (k, v) in enumerate(zip(out_, Q)):
             a = v[1]
             if name == 'mount' or i == 0:
-                y = v[0].near[1] * .7 - 2; k.ang, k.long = (90, 98) if i > 2 or name == 'burst' else (90, (88, 97, 98)[i]) if not u else ((-90, 28), (90, 46), (90, 70))[i]; k.behind = True; q = F(f, (-1, y) if not u else (0, y, 13, y / 2 - 3), (5, y) if not u else (-4, y, -13, y / 2 - 3), hide=(0, 1) if u else ()); k.pose.arms, k.pose.hide, k.pose.dive = q.pose.arms, q.pose.hide, 1
-            elif u and i < 3: x = (0, 4, 8)[i]; k.ang, k.long = 90, (0, 76, 50)[i]; k.pose.arms, k.pose.hide = (('to', -4, -8, -12, -6), ('to', x, -8, 13, -7)), (0, 1)     # its mouth is still under him, away from us
+                y = v[0].near[1] * .7 - 2; k.ang, k.long = (90, 98) if i > 2 or name == 'burst' else (90, (88, 97, 98)[i]) if not u else ((-90, 28), (90, 46), (90, 74))[i]; k.behind = True; slide = u and name == 'mount' and i < 3; q = F(f, (-1, y) if not u else (0, y, 13, y / 2 - 3), (5, y) if not u else (-4, y, -13, y / 2 - 3), hide=(0, 1) if u else ()); k.pose.arms, k.pose.hide, k.pose.dive = q.pose.arms, q.pose.hide, 1
+                if slide: k.pose.arms, k.pose.hide = (('to', -4, y, -13, y / 2 - 3), ('to', (11, 9, 5)[i], (-7, -8, -7)[i], 14, -9)), (0,)      # from his hip in under him, the sword hand on it all the way
+            elif u and i < 3: k.ang, k.long = 90, (0, 72, 46)[i]; k.pose.arms, k.pose.hide = (('to', -4, -8, -12, -6), ('to', (0, 6, 9)[i], (0, -7, -9)[i], 14, -9)), (0,)     # out from under him to his hip, the sword hand on it
             elif not u: k.long = min(98, k.long)
     return out_
 def raised(name, f, Q, hit):                          # the breech into the turf: the gun goes up at his sword side, so hat and face stay clear
     u = f == 'up'; leg = 'sole' if u else 'knee'; m = -1 if u else 1; W = ((-3, 0, ''), (3, 1 - u, '')); J = lambda y: ((-1, y, leg), (1, y - 1, leg))
     # frame, sword hand, other hand, angle, length, then the body
-    K = (((0, ((-3, -6), (4, -4)), ((10, -7), (-4, -9, -12, -6)), 28 if not u else 76, dict(sink=3, head=(0, 1))), (1, ((-7, -10), (-1, -8, 7, -4)), ((11, -9), (-4, -10, -12, -7)), 28 if not u else 84, dict(sink=4, head=(0, 2))), (2, ((-11, -14), (-6, -10, 5, -4)), ((12, -12), (-2, -11, -12, -7)), 40 if not u else 92, dict(sink=4, head=(0, 2))),
-        (3, ((-13, -13), (-11, -8, 4, -5)), ((13, -12), (11, -17)), 74 if not u else 100, dict(sink=1.6, legs=J(-1), tail=(3, 3), lift=2, plait=(-1, 1))), (4, ((-14, -16), (-12, -9, 4, -5)), ((14, -15), (13, -21)), 100, dict(sink=0, legs=J(-2), hat=(0, -1), tail=(5, 5), lift=2, plait=(-1, 1))), (7, ((-14, -18), (-12, -11, 4, -5)), ((14, -17), (13, -23)), 100, dict(sink=-1, legs=J(-3), hat=(0, -1), tail=(3, 3), lift=1)), (9, ((-14, -17), (-12, -10, 4, -5)), ((14, -17), (13, -23)), 100, dict(sink=-1, legs=J(-2), hat=(0, -1), tail=(4, 4), lift=2, plait=(1, -1))),
-        (10, ((-14, -15), (-12, -9, 4, -5)), ((14, -14), (13, -19)), 100, dict(sink=1, legs=J(-2), hat=(0, -1), tail=(7, 7), lift=6, open=1, plait=(-2, 2))), (11, ((-13, -13), (-12, -7, 3, -4)), ((14, -11), (12, -16)), 100, dict(sink=6, legs=W, head=(0, 2), hat=(0, -2), tail=(6, 6), lift=5, open=2, plait=(-3, 3))), (12, ((-13, -14), (-12, -8, 3, -4)), ((14, -11), (12, -16)), 100, dict(sink=5, legs=W, head=(0, 2), hat=(0, -1), tail=(5, 5), lift=2, open=3, plait=(1, -1))), (14, ((-13, -14), (-12, -8, 3, -4)), ((14, -11), (12, -16)), 100, dict(sink=5, legs=W, head=(0, 2), hat=(0, 0), tail=(3, 3), lift=1, open=2, plait=(2, -2))), (19, ((-13, -14), (-12, -8, 3, -4)), ((14, -11), (12, -16)), 100, dict(sink=5, legs=W, head=(0, 2), tail=(1, 1), open=1))) if name == 'stamp' else
-        ((-1, ((-13, -14), (-12, -8, 3, -4)), ((14, -11), (12, -16)), 100, dict(sink=5, legs=W, head=(0, 2), tail=(1, 1), open=1)), (0, ((-11, -13), (-8, -8, 5, -4)), ((13, -11), (10, -15)), 62 if not u else 100, dict(sink=5, legs=W, head=(0, 2), tail=(2, 2), open=1)), (1, ((-7, -11), (-2, -8, 7, -4)), ((12, -11), (-2, -11, -12, -7)), 30 if not u else 92, dict(sink=4.5, legs=W, head=(0, 1), tail=(3, 3), lift=1, open=1)), (2, ((-3, -8), (4, -5)), ((11, -10), (-4, -10, -12, -7)), 32 if not u else 70, dict(sink=4, legs=W, head=(0, 1), tail=(2, 2), open=1)), (3, ((0, -6), (6, -3)), ((10, -9), (-4, -10, -12, -7)), 47 if not u else 53, dict(sink=4, legs=W, head=(0, 2), tail=(1, 1), open=1))))
+    K = (((0, ((-3, -6), (4, -4)), ((10, -7), (-4, -9, -12, -6)), 28 if not u else 76, dict(sink=3, head=(0, 1))), (1, ((-8, -10), (-1, -8, 7, -4)), ((11, -9), (-4, -10, -12, -7)), FLIP if not u else 84, dict(sink=4, head=(0, 2))), (2, ((-11, -14), (-6, -10, 5, -4)), ((12, -12), (-2, -11, -12, -7)), 40 if not u else 92, dict(sink=4, head=(0, 2))),
+        (3, ((-13, -13), (13, -7, 13, -9)), ((13, -12), (11, -17)), 74 if not u else 100, dict(sink=1.6, legs=J(-1), tail=(3, 3), lift=2, plait=(-1, 1))), (4, ((-14, -16), (15, -11, 14, -8)), ((14, -15), (13, -21)), 100, dict(sink=0, legs=J(-2), hat=(0, -1), tail=(5, 5), lift=2, plait=(-1, 1))), (7, ((-14, -18), (15, -15, 14, -9)), ((14, -17), (13, -23)), 100, dict(sink=-1, legs=J(-3), hat=(0, -1), tail=(3, 3), lift=1)), (9, ((-14, -17), (15, -13, 14, -8)), ((14, -17), (13, -23)), 100, dict(sink=-1, legs=J(-2), hat=(0, -1), tail=(4, 4), lift=2, plait=(1, -1))),
+        (10, ((-14, -15), (15, -16, 14, -10)), ((14, -14), (13, -19)), 100, dict(sink=1 if u else 2, legs=J(-2), hat=(0, -1), tail=(7, 7), lift=6, open=1, plait=(-2, 2))), (11, ((-13, -13), (15, -15, 14, -9)), ((14, -11), (12, -16)), 100, dict(sink=6 if u else 4, legs=W, head=(0, 2 if u else 1), hat=(0, -2 if u else -1), tail=(6, 6), lift=5, open=2, plait=(-3, 3))), (12, ((-13, -14), (12, -9, 14, -8)), ((14, -11), (12, -16)), 100, dict(sink=5 if u else 6, legs=W, head=(0, 2), hat=(0, -1 if u else -2), tail=(5, 5), lift=2, open=3, plait=(1, -1))), (14, ((-13, -14), (10, -6, 13, -8)), ((14, -11), (12, -16)), 100, dict(sink=5, legs=W, head=(0, 2), hat=(0, 0), tail=(3, 3), lift=1, open=2, plait=(2, -2))), (19, ((-13, -14), (9, -7, 13, -8)), ((14, -11), (12, -16)), 100, dict(sink=5, legs=W, head=(0, 2), tail=(1, 1), open=1))) if name == 'stamp' else
+        ((-1, ((-13, -14), (9, -7, 13, -8)), ((14, -11), (12, -16)), 100, dict(sink=5, legs=W, head=(0, 2), tail=(1, 1), open=1)), (0, ((-11, -13), (2, -7, 9, -3)), ((13, -11), (10, -15)), 46 if not u else 100, dict(sink=5, legs=W, head=(0, 2), tail=(2, 2), open=1)), (1, ((-8, -11), (-2, -8, 7, -4)), ((12, -11), (-2, -11, -12, -7)), FLIP if not u else 92, dict(sink=4.5, legs=W, head=(0, 1), tail=(3, 3), lift=1, open=1)), (2, ((-3, -8), (4, -5)), ((11, -10), (-4, -10, -12, -7)), 32 if not u else 70, dict(sink=4, legs=W, head=(0, 1), tail=(2, 2), open=1)), (3, ((0, -6), (6, -3)), ((10, -9), (-4, -10, -12, -7)), 47 if not u else 53, dict(sink=4, legs=W, head=(0, 2), tail=(1, 1), open=1))))
     out_ = []
     for i in range(len(Q)):
         b = next(k for k in K if k[0] >= i); a = max((k for k in K if k[0] <= i), key=lambda k: k[0]); t = (i - a[0]) / max(1, b[0] - a[0]); pose = lambda k: Front(**{**dict(legs=W), **k[4]}, arms=tuple(('to', *(h if len(h) == 4 else (*h, s_ * 13, min(-6, (h[1] - 9) / 2)))) for h, s_ in zip((k[1] if not u else k[2]), (-1, 1) if not u else (1, -1)))); q = between(pose(a), pose(b), t)
         long = round(a[3] + (b[3] - a[3]) * t); up_ = u or (name == 'stamp' and i > 1) or (name == 'lay' and i < 1); stand = -98 if not u else -82; ang = 90 if not up_ else stand if long == 100 else -90; hide = u and len((a if t < .5 else b)[2][1]) == 4
-        fr = F(f, q.arms[0][1:], q.arms[1][1:], 2, ang, long, hit=hit(i), hide=(0,) if hide else (), dive=0, **{n: v for n, v in vars(q).items() if n in ('sink', 'head', 'hat', 'legs', 'tail', 'lift', 'open', 'plait')}); fr.pose.wave = 2 * i; y0 = low(-5, q.sink); fr.pose.lift = max(0, min(q.lift, -y0 - 3)) if u else q.lift; out_.append(fr)
+        fr = F(f, q.arms[0][1:], q.arms[1][1:], 2, ang, long, hit=hit(i), hide=(0,) if hide else (), dive=0, behind=u or ang == stand or name == 'stamp' and i == 3, **{n: v for n, v in vars(q).items() if n in ('sink', 'head', 'hat', 'legs', 'tail', 'lift', 'open', 'plait')}); fr.pose.wave = 2 * i; y0 = low(-5, q.sink); fr.pose.lift = max(0, min(q.lift, -y0 - 3)) if u else q.lift; out_.append(fr)
     return out_
 LOWK = dict(legs=((-3, 0, ''), (3, 1, '')), head=(0, 2), open=1)
 def aim(f):                                           # light held: dug in, he trembles with the match
@@ -183,15 +187,24 @@ def built(f, level):
 def moves(name, f, level): return [copy.copy(k) for k in built(f, 1 if f == 'right' and level == 1 else LEVEL)[name]]
 RIM = {1: (4.3, 'Wyb'), 2: (5.2, 'Wso'), 3: (6.2, 'WWy')}
 def held(level):
+    r, tone = RIM[level]; L = bicorn.LONG[level]
+    def end(at, y, h, color):                         # a round end of it, h high: what color(d, x, y) says d of the way out
+        px = {(at[0] + x, round(y) + j): c for x in range(-7, 8) for j in range(-7, 8) for d in [math.hypot(x / r, j / h)] if d < 1.02 for c in [color(d, x, j)]}; return ink(px)
+    lit = lambda x, y: tone[0 if x + y < -2 else 1 if x + y < 4 else 2]
+    def mouth(d, x, y): return ('W' if level == 3 and (x + 7) % 3 == 0 else 'r' if level == 3 and y > 0 else 'k') if d < .62 else 'k' if level == 3 and d < .74 and (x + 7) % 3 else lit(x, y)
+    BUTT = {1: 'ybn', 2: 'sou', 3: 'ybn'}[level]
+    def butt(d, x, y): return BUTT[0 if x + y < -2 else 1] if d < .4 else 'k' if d < .62 else BUTT[0 if x + y < -3 else 1 if x + y < 3 else 2]
     def fn(at, ang, long=100):
-        q = long / 100; g = bicorn.gun_px(level, ang, at, q)
+        q = long / 100
+        if long == FLIP:                              # at the eye: the barrel is only its mouth, what stands on its back stands up behind that
+            g = {p: c for p, c in bicorn.gun_px(level, 90, at, q).items() if abs(p[0] - at[0]) < 6}; y = round(at[1] + L * q)
+            if level == 2: lay(g, ink({(at[0] + i, y - 6 - j): 'y' if i < 0 else 'b' for j, w in ((0, 1), (1, 1), (2, 2), (3, 2), (4, 1)) for i in range(-w, w)}))
+            if level == 3: lay(g, ink({(at[0] + s_ * (5 + j // 2) - (s_ < 0), y - 3 - j): 'W' if s_ < 0 else 'y' for s_ in (-1, 1) for j in range(6)}))
+            lay(g, end(at, y, r, mouth)); return g
+        g = bicorn.gun_px(level, ang, at, q)
         if long == 100: return {p: c for p, c in g.items() if p[1] <= 2}
-        if long > 44 or ang < 45: return g
-        r, tone = RIM[level]; h = r * min(1, .3 + (.44 - q) * 6); my = at[1] + bicorn.LONG[level] * q; px = {}         # near the eye's line its mouth is seen: a round rim, black inside
-        for x in range(-7, 8):
-            for y in range(-7, 8):
-                d = math.hypot(x / r, y / h)
-                if d < 1.02: px[at[0] + x, round(my) + y] = ('W' if level == 3 and (x + 7) % 3 == 0 else 'r' if level == 3 and y > 0 else 'k') if d < .62 else 'k' if level == 3 and d < .74 and (x + 7) % 3 else tone[0 if x + y < -2 else 1 if x + y < 4 else 2]
-        lay(g, ink(px)); return g
+        if long < 40 and ang < -45: lay(g, end(at, at[1] + 4, r * min(1, (.42 - q) * 10), butt))      # away from the eye: its round butt under his fist
+        if long <= 44 and ang >= 45: lay(g, end(at, at[1] + L * q, r * min(1, .3 + (.44 - q) * 6), mouth))      # near the eye's line its mouth is seen: a round rim, black inside
+        return g
     return fn
 def off(level): return None

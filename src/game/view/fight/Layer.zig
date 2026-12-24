@@ -39,11 +39,22 @@ pub const Pen = struct {
     mirror: ?f64 = null,
     // what does not burn: steel, wood, a shell
     lit: bool = false,
+    // the colors that burn all the same: heat in the steel, light in the arm
+    burning: std.EnumSet(palette.Color) = .empty,
 
     pub fn put(self: Pen, x: f64, y: f64, color: palette.Color) void {
         const shown = if (self.remap) |map| map[@backingInt(color)] else color;
         const across = if (self.mirror) |middle| 2 * middle - x else x;
-        self.layer.set(DotPen.half_even(across), DotPen.half_even(y), shown, self.lit);
+        self.layer.set(DotPen.half_even(across), DotPen.half_even(y), shown, self.lit and
+            !self.burning.contains(shown));
+    }
+
+    /// this pen for what the light of the hour falls on, all but `burning` of it
+    pub fn in_light(self: Pen, burning: []const palette.Color) Pen {
+        var out = self;
+        out.lit = true;
+        out.burning = .initMany(burning);
+        return out;
     }
 
     /// the 4x4 dither keeps `share` at a px
@@ -60,7 +71,7 @@ pub fn pen(self: *Layer) Pen {
 
 /// a pen of what the light of the hour falls on
 pub fn lit_pen(self: *Layer) Pen {
-    return .{ .layer = self, .lit = true };
+    return self.pen().in_light(&.{});
 }
 
 /// a pen whose blood is what the mob bleeds
@@ -147,5 +158,25 @@ test "layer: lit and burning px of one color are two runs, only the burning one 
         const size: layout.Size = @bitCast(item.s.size);
         try t.expectEqual(burns, size.unlit);
         try t.expectEqual(@backingInt(palette.Color.sand), size.tint);
+    }
+}
+
+test "layer: a pen in the light keeps what burns of its colors unlit, turned over as it was" {
+    const t = std.testing;
+    var layer: Layer = .{};
+    var buffers: Sorted.Buffers(64, 0) = .{};
+    var sorted = buffers.sorted();
+    layer.begin(.{ 0, 0 });
+    var turned = layer.pen();
+    turned.mirror = 50;
+    const steel = turned.in_light(&.{.snow});
+    steel.put(40, 20, .sky);
+    steel.put(41, 20, .snow);
+    layer.put(&sorted, 1);
+    try t.expectEqual(@as(usize, 2), sorted.n);
+    for (sorted.items[0..2], [2]f32{ 59, 60 }, [2]bool{ true, false }) |item, x, burns| {
+        const size: layout.Size = @bitCast(item.s.size);
+        try t.expectEqual(x, item.s.x);
+        try t.expectEqual(burns, size.unlit);
     }
 }

@@ -50,7 +50,8 @@ pub fn clash(pen: anytype, at: [2]f64, age: usize, how: Clash) void {
 }
 
 /// grass and clods off both sides of a shell that ploughs `way`, `fast` from 0 to 1.6
-pub fn ploughed(pen: anytype, at: [2]f64, way: f64, fast: f64, age: usize, seed: usize) void {
+pub fn ploughed(on: anytype, at: [2]f64, way: f64, fast: f64, age: usize, seed: usize) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     fang_blade.bits(pen, age, .{
         .at = .{ at[0] + 8 * way, at[1] },
         .n = 3,
@@ -80,7 +81,8 @@ pub fn ploughed(pen: anytype, at: [2]f64, way: f64, fast: f64, age: usize, seed:
 }
 
 /// grass blades torn up under a spin
-pub fn mown(pen: anytype, at: [2]f64, age: usize, seed: usize, floor: f64) void {
+pub fn mown(on: anytype, at: [2]f64, age: usize, seed: usize, floor: f64) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     fang_blade.bits(pen, age, .{
         .at = at,
         .n = 5,

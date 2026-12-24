@@ -1,162 +1,256 @@
-# inside.py: level set "Someone Inside": a man in him pushes from under the hide. level 2 his arm, level 3 his head and both hands
+# inside.py: level set "Someone Inside": a man under the hide. never seen: only what he presses into it from below. level 2 one hand, level 3 one face that never sinks
 from scene import *
 from beast import Form, V
 import numpy as np
-FORM = {2: Form(1, m=.1, coat=1, claw=2), 3: Form(1, m=.5, coat=1, claw=3)}
+FORM = {2: Form(1, m=-.4, coat=1, claw=2), 3: Form(1, m=0, coat=1, claw=3)}
 SIDE = dict(right=0, down=1, left=2, up=3)
-FACE = dict(shut='''
-...uuuu..
-..ueeeuw.
-.ueeeeuuw
-.eewueeww
-.wkkuwkkw
-.wkkewkkw
-.eewewweu
-.ueeuuuew
-..wwwwuw.
-..wkkkkw.
-...ueew..
-....ww...''', open='''
-...uuuu..
-..ueeeuw.
-.ueeeeuuw
-.eewueeww
-.wkkuwkkw
-.wkkewkkw
-.eewewweu
-.ueeuuuew
-.ewkkkkew
-.uwkkkkww
-..ukkkuw.
-..wueew..
-...www...''', cry='''
-...uuuu..
-..ueeeuw.
-.eewueeww
-.wkkuwkkw
-.wkkewkkw
-.ewwuwweu
-.eeuuuuew
-.eukkkkew
-.ewkkkkew
-.uwkkkkww
-.uwkkkkww
-.uukkkkww
-..ueeuuw.
-...wuww..''')
-HAND = dict(up='''
-....e.e...
-..e.ewe...
-..ewewewe.
-..ewewewe.
-e.euewewu.
-ew.ueueuu.
-.ewueuuuw.
-..euuuuw..
-...uuuw...
-...wuuw...''', fan='''
-..e..e....
-..e..e..e.
-..ew.ew.e.
-e.wewewew.
-ew.ewewew.e
-.euueueuwee
-.wuueeuuue.
-...uuuuuw..
-...wuuuw...
-....wuw....''', grab='''
-...ee.ee...
-.eeweewee..
-.euwuuwuee.
-eewuuwuuwu.
-euwwuwwuww.
-.uuuuuuuw..
-..uuuuuw...
-...wuuw....
-....ww.....''')
+# the relief he presses into the hide, drawn from outside. k sunk hollow, n w his coat, u stretched over bone. small letters stand out over his outline and take the ink along with them,
+# capitals are folds of the hide round it: they lie on him only
+FACE = {1: '''
+.......nnnnnn........
+.....nnwuuwwnnnn...WW
+....nwuuuuuwwnwwnnWNK
+...nwuuuuuuuwuuuuwNKN
+...uuuwwwuuuwwwwuwnKN
+..nwkkkkwuuwkkkkwnnN.
+..nwkkkkwuunkkkkwnnK.
+...wwwwwnuunwwwwwnnKK
+...uuuwnuuuwnuuwwnNNK
+..wuuwnnuuuwnnuuwnnWN
+..wuuuwnwkwnnwuuuwnNW
+...wuwnnnnnnnnwuuwnKN
+...nwnnwwwwwwnnwuwnNK
+....nnwkkkkkkwnwuwnNN
+....nnkkkkkkkknuuwnKN
+....nnkkkkkkkknnwwnNK
+....nnnwkkkkwnnwnnNN.
+...N.nnnwuuwnnnnNKN..
+....NNNnnnnnnNNNKNN..
+......KNNWNNKN.......
+.......KNNWNNK.......''', 2: '''
+.......nnnnnn........
+.....nnwuuwwnnnn...WW
+....nwuuuuuwwnwwnnWNK
+...nwuuuuuuuwuuuuwNKN
+...uuuwwwuuuwwwwuwnKN
+..nwkkkkwuuwkkkkwnnN.
+..nkkkkkwuunkkkkknnK.
+...kkkkwnuunwkkkwnnKK
+...wwwwnuuuwnwwwnnNNK
+..wuuwnnuuuwnnuuwnnWN
+..wuuuwnwkwnnwuuuwnNW
+...wuwnnnnnnnnwuuwnKN
+...nwnwkkkkkkwnwuwnNK
+....nnkkkkkkkknwuwnNN
+....nnkkkkkkkknnuwnKN
+....nnkkkkkkkknnwwnNK
+....nnwkkkkkkwnnwnnNN
+...N.nnwkkkkwnnnnNKN.
+....N.nwuuuwnnnnNKNN.
+....NN.wuuuwnnNNKNN..
+.....NNNwwwNNKKNN....
+......KNNWNNKN.......
+.......KNNWNNK.......''', 3: '''
+.......nnnnnn........
+.....nwuuuwwnnn....WW
+...nwuuuuuuuwwwnnnWNK
+..nuuuuuuuuuuuuuwnNKN
+..uuuwwwuuuwwwwuuwnKN
+.nwkkkkwuuwkkkkkwnnN.
+.nkkkkkwuuwkkkkkwnnK.
+.nwkkkwnuunwkkkwnnnKK
+..wwwwnuuuwnwwwwnnNNK
+.wuuwnuuuuwnnuuuwnnWN
+.wuuwnwkwkwnnwuuuwnNW
+..wuwnnnnnnnnnwuuwnKN
+...nwkkkkkkkwnnwuwnNK
+...nkkkkkkkkkwnwuwnNN
+...nkkkkkkkkkknnuwnKN
+...nkkkkkkkkkknnwwnNK
+...nkkkkkkkkkwnnwnnNN
+...nwkkkkkkkkwnwwNNK.
+....nwkkkkkkwnnwnNKN.
+.....nwkkkwwnnnnNKNN.
+.....nwuuuuwnnNNKNN..
+......wuuuwNNKKNN....
+......KNNWNNKN.......
+.......KNNWNNK.......'''}
+HAND = {1: '''
+.................
+......uu.uuw.....
+.....wuuwuuuw.u..
+..uuwwuukuuuwuuw.
+.wuuukuukuuukuuuw
+.wuuuwuukwuukuuuw
+.wwuuukwwwwwkwuuw
+..wwwwwuuuwwwwuw.
+uuwwuuuuuuuuuuuw.
+wuuuuuuuuuuuuuuw.
+.wuuuuuuuwwuuuw..
+wwwuuuuuwwwuuuw..
+wwwwuuuuwwuuuw...
+.wwwwwuuuuuuuw...
+..wwwwwuuuuuw....
+...wwwwwwuuw.....
+.....wwwwuww.....''', 2: '''
+.................
+.....uu...uu.....
+....wuuw.wuuw....
+..u.wuuukwuuw.uu.
+.uuuwkuukwuukwuuw
+.wuuuwkuuwuuwkuuw
+..wwuuwkuuuukwuuw
+.wwwwuuwuuuukuuw.
+uuw.wwuuuuuuuuuw.
+wuuuwwuuuuuuuuuw.
+.wuuuuuuuwwuuuw..
+wwwuuuuuwwwuuuw..
+wwwwuuuuwwuuuw...
+.wwwwwuuuuuuuw...
+..wwwwwuuuuuw....
+...wwwwwwuuw.....
+.....wwwwuww.....''', 3: '''
+....uu...........
+...wuuw...uu.....
+...wwuuw.wuuw....
+.uu.wwuukwuuw....
+wuuuwkuuuwuukwu..
+wwuuuwkuuwuukwuuw
+..wwuuwkuuuukwuuw
+.wwwwuuwuuuukuuw.
+uuw.wwuuuuuuuuuw.
+wuuuwwuuuuuuuuuw.
+.wuuuuuuuwwuuuw..
+wwwuuuuuwwwuuuw..
+wwwwuuuuwwuuuw...
+.wwwwwuuuuuuuw...
+..wwwwwuuuuuw....
+...wwwwwwuuw.....
+.....wwwwuww.....''', 4: '''
+...uu............
+..wuuw....uu.....
+..wwuuw..wuuw....
+uu.wwuuw.wuuw....
+wuuwwkuukwuuw..uu
+.wuuuwkuuwuukwuuw
+..wuuuwkuuuukwuuw
+.wwwwuuwuuuukuuw.
+uuw.wwuuuuuuuuuw.
+wuuuwwuuuuuuuuuw.
+.wuuuuuuuwwuuuw..
+wwwuuuuuwkwuuuw..
+wwwwuuuuwwuuuw...
+.wwwwwuuuuuuuw...
+..wwwwwuuuuuw....
+...wwwwwwuuw.....
+.....wwwwuww.....'''}
+REACH = '''
+.....wuuuuu......
+...wuuuuuuuuou...
+..wuuuuw....uoo..
+.wuuuuuuuuuuu....
+wuuuuuuuuuuuuuou.
+wuuuuuuk.....uuoo
+wuuuuuuuuuuuuu...
+wuuuuuuuuuuuuuou.
+wuuuuuuk.....uuoo
+.wuuuuuuuuuuu....
+.wuuuuuuuuuuuou..
+..uuuuww....uuo..
+..wuuuuw.........
+...wuuuuuo.......
+....wwuuuoo......
+......ww.........'''
+OUTER = '''
+......uuuwuuu.....
+....wuuuwuooouu...
+...wuuuwuuoooouu..
+..uwuuuwuuuuouuwu.
+.wuuwuuuwuuuuuuwu.
+.wuuuwwwwwuuuowwwu
+wuuuwkkkkkwuoowkkw
+wuuukkkkkkkuoowkkk
+wuuukkkkkkkuooukkk
+wuuuwkkkkkwuooowkw
+wuuuuwkkkwuuoooouu
+wuuoouuuuuuuooooou
+.wuoooouuwuuwooowu
+.wuuooouwwuuwkwkw.
+.wuuuuuuuwwkkkkww.
+..wuuuuwkkkkkkkkw.
+..wuuuukkkkkkkkkk.
+..wuuuukkkkkkkkkk.
+..wuuuukkkkkkkkkk.
+...wuuukkkkkkkkkk.
+...wuuuwkkkkkkkkw.
+....wuuuwkkkkkkw..
+.....wuuuuwwwwu...
+......wuuuuuuu....'''
 def sprite(s): R = s.strip('\n').split('\n'); w = max(map(len, R)); return {(x - w // 2, y - len(R) // 2): c for y, r in enumerate(R) for x, c in enumerate(r) if c != '.'}
-FACE, HAND = ({n: sprite(s) for n, s in D.items()} for D in (FACE, HAND))
+FACE, HAND = ({n: sprite(s) for n, s in D.items()} for D in (FACE, HAND)); OUTER, REACH = sprite(OUTER), sprite(REACH)
 flip = lambda px: {(-x, y): c for (x, y), c in px.items()}
-# where he is in the trunk at rest (to his left, forward, up), by the side he shows us: root, what he is born from; head; hands; look: each hand's drawing, - mirrored
-RIGHT = [dict(head=(-2.5, -8.5, 26), hands=((-1, -19, 16.5), (-7, -4, 12.5)), root=(-1, -4, 15), look=('fan-', 'up'), lean=0),
-         dict(hands=((-1, -14.5, 23.5),), root=(-1, -5, 14), look=('fan-',), alt=((-1, -9, 26.5),))]
-DOWN = [dict(head=(12.5, -1, 24.5), hands=((-12, 0, 24), (14, 1, 13)), root=(3, -1, 17), look=('fan-', 'fan'), lean=0),
-        dict(hands=((13, -1, 23.5),), root=(3, -1, 16), look=('fan',), alt=((-13, -1, 21.5),))]
-UP = [dict(head=(0, -11, 17), hands=((-11.5, -7, 22.5), (11.5, -7, 22.5)), root=(0, -3, 16), look=('fan', 'fan-'), lean=0),
-      dict(hands=((-12, -8, 21),), root=(-2, -5, 15), look=('fan',), alt=((11, -8, 24),))]
-turned = lambda s: {n: tuple((-q[0], *q[1:]) for q in v) if n in ('hands', 'alt') else (-v[0], *v[1:]) if n in ('head', 'root') else tuple(q[:-1] if q[-1] == '-' else q if q == 'up' else q + '-' for q in v) if n == 'look' else -v for n, v in s.items()}
-SPOT = {3: [RIGHT[0], DOWN[0], turned(RIGHT[0]), UP[0]], 2: [RIGHT[1], DOWN[1], turned(RIGHT[1]), UP[1]]}
-OUT = (0, .45, .72, .88, 1.05, 1.2)
-BORN = dict(head=(-2, -11, 33.5), hands=((0, -22, 27), (-6, 1.5, 20)))       # only in the peak: out to the waist, one hand in the beast's own neck
-# me.st: side, how far the head is out, the hands (0 to 5), mouth 0 1 2, fists, an arm struck out ahead 0 to 3 (+ 3: both), thrown back by the gallop 0 1 2, the lump that wanders 0 to 3, the other place
-REST = (0, 3, 3, 0, 0, 0, 0, 0, 0)
-MAN = []
-mat('limb', 'kwue', .1, .34, .72)
-def parts(lv, st):
-    d, hr, ha, _, _, lunge, drag, lump, alt = st; s = SPOT[lv][d]; R = np.array(s['root'], float); at = lambda p, k: R + (np.array(p) - R) * OUT[k]; hands = [at(h, ha) for h in (s['alt'] if alt else s['hands'])]
-    if hr == 5: q = turned(BORN) if d == 2 else BORN; return np.array(q['head']), [np.array(h) for h in q['hands']], R
-    if drag: hands[0] = hands[0] + (0, -1.5 * drag, 1.2 * drag)
-    if drag and len(hands) > 1: hands[1] = hands[1] + (0, 2.5 * drag, 2 * drag)
-    return at(s['head'], hr) + (0, -1.5 * drag, -1.2 * drag) if lv == 3 and hr else None, hands if ha else [], R
+# where he presses, by the side he shows us: his place on the body at rest (to his left, forward, up), the way out of the hide, mirrored, degrees turned
+FSPOT = [((-3.6, -8.8, 19.2), (-.5, -.6, .5), 0, 0), ((9, 4, 15.8), (.8, .2, -.1), 1, 10), ((3.6, -8.8, 19.2), (.5, -.6, .5), 1, 0), ((3.4, -4, 17.5), (.9, -.2, .3), 0, 0)]
+HSPOT = [((-3.0, -6.0, 20.5), (-.2, -.6, .7), 0, 0), ((9.6, 2.5, 18), (.8, 0, .4), 1, 0), ((3.0, -6.0, 20.5), (.2, -.6, .7), 1, 0), ((9.2, -3, 18.4), (.8, 0, .4), 0, 0)]
+DRAG = [(0, -.12, -.8), (-.08, 0, -.8), (0, -.12, -.8), (-.08, 0, -.8)]
+OUT = {2: (0, 0, 0, .3, 1.6), 3: (0, -.6, .8, 1.6, 2.8)}
+# me.st: side, the step of the hand's drag 0 to 6 (level 3: of the face's strain, 0 to 2), how it stands: hand 1 a fist under the hide 2 half open 3 spread 4 pushed hard, face 1 pressed flat 2 at rest 3 the scream 4 out with it, 5 6 7 he breaks forward out of him: coming, out, torn back
+REST = (0, 0, 2)
+def spot(lv, P): d, way, st, *_ = P.st or REST; p, o, m, a = (HSPOT if lv == 2 else FSPOT)[d]; u = max(0, min(15, P.tilt - 5)) * (d % 2 == 0); p = (p[0], p[1] + u * .2, p[2] - u * .3); k = OUT[lv][min(4, st)] if st < 5 else -2; g = DRAG[d]; return d, st, V(*p) + V(*o) * k + (V(*g) * way if lv == 2 else V(*o) * way * .5), m, a
 def mass(B, F, lv, i, P):
-    st = P.st or REST; head, hands, root = parts(lv, st); T = F.T; F.man = {}; q_ = V(1, beast.Q, 1); r = T(root); at = []; near = -1 if st[0] in (0, 1) else 1
-    cap = lambda a, b, u, v, k: B.cap(a, b, u, v, 'man', 'body', k)
-    if head is not None:
-        h = T(head); cap(r, h, 4.6, 3.6, 4); B.ell(h + V(0, 0, .3), (3.9, 3.7, 4.9), 'man', 'body', 3); F.man['head'] = h * q_; at.append(h * q_); cap(h, T((0, .5, 21)), 1.8, 2.0, 5)
-        if st[1] == 5: cap(T(root + (0, -1, 0)), T(root * .4 + head * .6 + (0, -1, 0)), 5.6, 4.0, 4); cap(T(root * .35 + head * .65 + (0, -4, -1)), T(root * .35 + head * .65 + (0, 4, -1)), 2.4, 2.4, 4)
-    gone = int(st[5] > 0) + int(st[5] > 3)
-    for n, p in enumerate(hands):
-        if n >= len(hands) - gone: continue
-        g = T(p); tip = g + (g - r) / np.linalg.norm(g - r) * 1.6; cap(r, g, 4.2, 2.6, 5); B.ell(g, (2.6, 2.4, 2.6), 'man', 'body', 2); F.man[f'hand{n}'] = tip * q_; at.append(g * q_)
-        if head is not None and st[0] != 1 - n: cap(h - V(0, 0, 1), g, 1.3, 1.0, 5)
-    for n in range(gone):                           # from behind the beast's head, over it and out ahead, clear of its face; in the body's own axes, so its bow does not press them down
-        s = -near * (3 + 3 * n); big = (st[5] - 1) % 3; g = V(s, (13, 25, 9)[big] - 7 * n, (35, 23, 25)[big] + 7 * n) + V(*P.hip); a = T((s, -2, 22)); m = a * .45 + g * .55 + V(0, -1, 4); [B.cap(*q, 'limb', 'limb', 1.5) for q in ((a, m, 2.4, 1.7), (m, g, 1.7, 1.3))]; F.man[f'hit{n}'] = g * q_
-    if st[7]:
-        x, y, z = LUMP[st[7]]; g = T((x if st[0] == 1 else 1.5 * x * near if st[0] != 3 else -x, y if st[0] != 3 else y - 2, z)); B.ell(g, (4.4, 4.2, 4.2), 'man', 'body', 3); at.append(g * q_)
-    MAN[:] = [(q, (q - r * q_) / (np.linalg.norm(q - r * q_) + 1e-6)) for q in at]
-LUMP = (None, (3, 0, 21.5), (3.5, -5, 18.5), (3.5, -10, 14.5))
-def fold(p):                                        # the hide runs in folds to what pushes it: -> how far from it, in a fold or on its ridge
-    if not MAN: return 99, 0
-    d, q, a = min(((np.linalg.norm(p - q), k, a) for k, (q, a) in enumerate(MAN)), key=lambda t: t[0]); w = p - MAN[q][0]; u = np.cross(a, (0, .31, .95)); u = u / (np.linalg.norm(u) + 1e-6); v = np.cross(a, u); return d, int((math.atan2(w @ v, w @ u) + 3.15) / math.tau * 14) % 2
+    d, st, p, m, a = spot(lv, P); T = F.T; c = T(p); F.man = c * V(1, beast.Q, 1)
+    if lv == 2: B.ell(c, (3.4, 3.6, 3.6), 'man', 'body', 5); return
+    thin = dict(tail=.6, tailtip=.6, arm=.86, fore=.88, leg=.86, haunch=.9); B.p[:] = [(q[0], q[1], q[2], q[3] * thin.get(q[5], 1), q[4] * thin.get(q[5], 1), *q[5:]) if q[0] == 'c' else q for q in B.p]     # the hide is drawn off his limbs, over the man
+    r = 5 + .4 * (st == 4); B.ell(c, (5, r, 6.5), 'man', 'body', 4); B.cap(c, T((0, 0, 21.5) if d % 2 == 0 else (3, 1 if d == 1 else -3, 21)), 3.8, 3.2, 'man', 'body', 3)
 def colour(lv, st, i, facing, own, name, v, p, x, y):
-    d, ridge = fold(p)
-    if name == 'man' or d < 9 and name in ('body', 'mane', 'haunch', 'arm'):
-        if v < .07: return 'k'
-        if st and st[1] == 5 and name == 'man' and d > 5 and p[2] > 19: q = (p[2] + abs(p[1] + 7) * .5) % 3.2; return ('u' if v > .55 else 'w') if q < 1.4 else 'n' if v > .2 else 'k'
-        if d < (4.6 if st and st[7] else 2.2): return 'u' if v > .3 else 'w'
-        if ridge and d < 9 and v > .2: return 'w' if lv == 3 or d > 6 else 'u'
-        return 'k' if v < .25 or lv == 2 and d < 7 else 'nw'[lv == 2]
+    if name == 'man': return ('n' if v > .14 else 'k') if lv == 3 else 'k' if v < .06 else 'w'
     c = own()
     if lv == 3: return {'u': 'n', 'w': 'n' if v > .3 else 'k'}.get(c, c)
-    return {'u': 'u' if v > .84 else 'w', 'w': 'w' if v > .2 else 'k'}.get(c, c)
-CROWN = {2: dict(E='w', D='k', P='w', Q='k'), 3: dict(E='n', D='k', P='n', Q='k')}
+    return {'u': 'u' if v > .88 else 'w', 'w': 'w' if v > .2 else 'k'}.get(c, c)
+CROWN = {2: dict(E='u', D='w', P='w', Q='w'), 3: dict(E='n', D='k', P='n', Q='k', i='w')}
 def head(px, view, jaw, lv, st): return {q: CROWN[lv].get(c, c) for q, c in px.items()}
-def lay(px, sp, x, y, near, dep, off, slack=6):
-    put = {}
+def lay(px, sp, x, y, near, dep, off, slack, line=False, claw=False):     # the relief on the bulge; where it stands out over the body it takes the ink line with it
+    x, y = round(x), round(y); new = {}
     for (a, b), c in sp.items():
-        q = (round(x) + a, round(y) + b)
-        if q not in off and dep.get(q, -99) <= near + slack: put[q] = c
-    for (a, b) in put:
-        for d, e in beast.N4:
-            if (a + d, b + e) not in put and (a + d, b + e) not in px: px[a + d, b + e] = 'k'
-    px.update(put)
-F_left = lambda S, F: S(F.head.c + F.head.f)[0] < S(F.head.c)[0]
+        q = (x + a, y + b)
+        if q in off or dep.get(q, -99) > near + slack or q[1] > -1 or claw and q[1] > -10 and (px.get(q) == 'W' or px.get(q) == 'k' and 'W' in (px.get((q[0] - 1, q[1])), px.get((q[0] + 1, q[1])))): continue
+        if c.islower(): new[q] = c
+        elif px.get(q, 'k') != 'k' or c == 'K' and q in px: px[q] = c.lower()
+    px.update(new)
+    for a, b in new:
+        for e, f in beast.N4:
+            q = (a + e, b + f)
+            if q not in px or line and q not in new and q not in off: px[q] = 'k'
+def band(px, A, B, w0, w1, off, t0=0):          # hide pulled long between two places: narrow in the middle, its folds run along it
+    n = round(math.dist(A, B) * 2) or 1; u, v = (B[0] - A[0]) * 2 / n, (B[1] - A[1]) * 2 / n; new = {}
+    for j in range(n + 1):
+        t = j / n; w = (w0 + (w1 - w0) * t) * (1 - .4 * math.sin(math.pi * t)); e = -w
+        while e <= w: q = (round(A[0] + (B[0] - A[0]) * t - v * e), round(A[1] + (B[1] - A[1]) * t + u * e)); g = e / w; new[q] = 'n' if t < .16 + .1 * (round(e) % 3) else 'u' if abs(g + .62 - .1 * t) < .16 or abs(g + .05) < .1 and t > .25 or abs(g - .5) < .1 and t > .4 else 'k' if g > .86 else 'w'; e += .4
+    lay(px, new, 0, 0, 99, {}, off, 0, t0 > 0)
+def breakout(px, S, F, st, off, m):                 # his face and both hands out ahead of the beast, the hide still round them
+    x, y, _ = S(F.T(V(0, 0, 19)) * V(1, beast.Q, 1)); at = lambda a, b: (x + m * a, y + b); f = flip if m < 0 else dict; f_ = dict if m < 0 else flip; go = lambda a, b: (a, min(b, -9 - y))
+    if st == 6:
+        band(px, at(2, -4), at(37, -26), 4.5, 2.6, off, 1); lay(px, f({(a, -b): c for (a, b), c in REACH.items()}), *at(43, -27), 99, {}, off, 0, True)
+        band(px, at(0, -2), at(20, -13), 10, 8, off, 1); lay(px, f(OUTER), *at(26, -12), 99, {}, off, 0, True)
+        e = go(33, 11); band(px, at(13, 3), at(*e), 4, 2.4, off, 1); lay(px, f(REACH), *at(e[0] + 6, e[1]), 99, {}, off, 0, True)
+    else: a, b = (15, -8) if st == 5 else (12, -7); band(px, at(-2, 0), at(a - 2, b), 9, 6, off); lay(px, f_(FACE[3 if st == 5 else 2]), *at(a, b), 99, {}, off, 0)
 def paint(px, F, S, dep, lv, i, P, view):
-    st = P.st or REST; d, hr, ha, mouth, fist, lunge = st[:6]; s = SPOT[lv][d]; off = ()
-    if view != 'back':
-        hx, hy, _ = S(F.head.c); m = -1 if view == 'side' and F_left(S, F) else 1; off = {(math.floor(hx + .5) + m * x, math.floor(hy - .5) + y) for x, y in beast.headpx(view, 2 if P.jaw > .4 else 0, round(P.pitch / 15) * 15, lv, st)}
-    for n, l in enumerate(s['look']):
-        if f'hand{n}' in F.man and ha > 1: sp = HAND['grab' if fist or ha == 2 else l.strip('-')]; mir = (l[-1] == '-') != bool(st[8] and d in (1, 3)); lay(px, flip(sp) if mir else sp, *S(F.man[f'hand{n}']), dep, off)
-    if 'head' in F.man and hr > 1: lay(px, beast.rotated(FACE[('shut', 'open', 'cry')[mouth]], s['lean']), *S(F.man['head']), dep, off)
-    for n in (0, 1):
-        if f'hit{n}' in F.man: sp = beast.rotated(HAND['fan'], (50, 105, 40)[(lunge - 1) % 3]) if view == 'side' else HAND['fan' if view == 'back' else 'grab']; lay(px, flip(sp) if view == 'side' and m < 0 else sp, *S(F.man[f'hit{n}']), dep, off, 30)
-class Tuft(Bit):                                    # a lock of his fur, torn loose where the hide is stretched: turns over, falls, lies
-    ART = [ink({q: 'n' for q in g}) for g in (((0, 0), (1, 0), (2, -1), (3, -1)), ((0, 0), (0, 1), (1, 2), (1, 3)), ((0, 0), (1, 1), (2, 1)), ((0, 1), (1, 0), (2, 0)))]
-    def cell(s): g = Tuft.ART[int(s.seed) % 4 if s.down else (s.t // 4 + int(s.seed)) % 4]; return Cell({q: s.ramp if c == 'n' else c for q, c in g.items()} if s.life - s.t > 5 else {q: 'k' for q, c in g.items() if c == 'n'}, True)
+    d, st, p, m, a = spot(lv, P); off = (); x, y, near = S(F.man)
+    if view != 'back': hx, hy, _ = S(F.head.c); w = -1 if view == 'side' and S(F.head.c + F.head.f)[0] < hx else 1; off = {(math.floor(hx + .5) + w * u, math.floor(hy - .5) + v) for u, v in beast.headpx(view, 2 if P.jaw > .4 else 0, round(P.pitch / 15) * 15, lv, P.st)}
+    if st > 4: return breakout(px, S, F, st, off, 1 if d == 0 else -1)
+    turn = round((P.tilt * (1 if d == 0 else -1) if d % 2 == 0 else -P.roll * (1 if d == 1 else -1)) / 10) * 10
+    sp = HAND[st] if lv == 2 else FACE[min(3, st)]; lay(px, beast.rotated(flip(sp) if m else sp, a + turn), x, y, near, dep, off, 6 + 4 * (d % 2), claw=d == 1)
+class Tuft(Bit):                                    # a lock of his fur, torn loose where the hide is stretched: a bent hair or two, turns over, falls, lies, goes
+    ART = [{q: 'n' for q in g} for g in (((0, 0), (1, 0), (2, 1), (3, 1), (1, 1)), ((0, 0), (0, 1), (1, 2), (1, 3), (1, 1)), ((0, 1), (1, 1), (2, 0), (3, 0), (2, 1)), ((1, 0), (1, 1), (0, 2), (0, 3), (0, 1)))]
+    hold = 1; wait = 0                              # while he stands it moves on threes like he does
+    def step(s):
+        s.wait = (s.wait + 1) % s.hold
+        if not s.wait: [Bit.step(s) for _ in range(s.hold)]
+    def cell(s): left = s.life - s.t; g = Tuft.ART[int(s.seed) % 2 * 2 if s.down else (s.t // 6 + int(s.seed)) % 4]; return Cell({q: s.ramp for j, q in enumerate(g) if left > 8 or j in (1, 2, 4)}, True)
 def fur(me, at, n, power=1.4, way=None):
     if me.c.t - me.mind.get('fur', -99) < 5: return
     x, y, up = me.world(at); me.mind['fur'] = me.c.t
-    for _ in range(n): a = random.uniform(-1, 1); me.c.bits.append(Tuft(x + a * 4, y + 1, max(2, up + random.uniform(-2, 3)), (a if way is None else way * random.uniform(.3, 1.3)) * power, random.uniform(-.2, .3), random.uniform(.9, 2), .13, 60, 'n' if me.level == 3 else 'w', drag=.96, rest=20, bounce=0)); me.c.bits[-1].ramp = 'n' if me.level == 3 else 'w'
+    for _ in range(n): a = random.uniform(-1, 1); me.c.bits.append(Tuft(x + a * 4, y + 1, max(2, up + random.uniform(-2, 3)), (a if way is None else way * random.uniform(.3, 1.3)) * power, random.uniform(-.2, .3), random.uniform(.9, 2), .13, 60, 'n' if me.level == 3 else 'w', drag=.96, rest=20, bounce=0)); me.c.bits[-1].ramp = 'n' if me.level == 3 else 'w'; me.c.bits[-1].hold = 3 if me.calm else 1
 STEP = dict(paw=sprite("""
 .gg.w.
 gwwg..
@@ -184,46 +278,53 @@ def step(me, i, run):
     n = me.mind['n'] = me.mind.get('n', 0) + 1; man = n % (2 if me.level == 3 else 4) == 0; side = 2 if n % 2 else -2; fx, fy = dict(right=(1, 0), left=(-1, 0), down=(0, 1), up=(0, -1))[me.dir]
     print_(me, 'foot' if man else 'paw', me.x + fx * 4 + side * fy, me.y + fy * 2 + side * abs(fx) * .8, 110)
 def blow(me, foe, way, size):
-    me.mind['hit'] = me.c.t; fur(me, 'nape', 1, 1.8, -way)
+    me.mind['hit'] = me.c.t; fur(me, (-10 * me.f, -15), 1, 1.8, -way)
     if size >= 1.6 and me.mind.get('slam', -99) < me.c.t - 6: me.mind['slam'] = me.c.t; [print_(me, 'palm', me.x + me.f * 21, me.y + s * 5, 130) for s in ((-1, 1) if me.level == 3 else (1,))]
-def cycle(lv, t):                                   # one round of his tries while the beast stands: how far the head, the hands, mouth, fists, lump, the other place
-    if lv == 2:
-        t, alt = t % 144, 0 if t % 144 < 50 or t % 144 > 120 else 1
-        for end, *v in ((22, 3, 0, 0), (30, 4, 0, 0), (36, 3, 1, 0), (42, 0, 1, 0), (47, 0, 0, 2), (52, 0, 0, 1), (58, 2, 1, 0), (78, 3, 0, 0), (96, 4, 0, 0), (104, 3, 1, 0), (110, 0, 1, 0), (116, 0, 0, 1), (121, 0, 0, 2), (126, 0, 0, 3), (134, 2, 1, 0), (144, 3, 0, 0)):
-            if t < end: return 0, v[0], 0, v[1], v[2], alt
-    for end, *v in ((26, 3, 3, 0, 0, 0), (36, 2, 3, 0, 1, 0), (46, 3, 3, 1, 1, 0), (88, 4, 4, 2, 0, 0), (96, 0, 4, 1, 1, 0), (103, 0, 2, 0, 1, 0), (109, 0, 0, 0, 0, 1), (115, 0, 0, 0, 0, 2), (121, 0, 0, 0, 0, 3), (128, 0, 3, 0, 1, 0), (134, 2, 3, 0, 0, 0), (144, 3, 3, 0, 0, 0)):
-        if t % 144 < end: return (*v, 0)
+def smear(me, h, sw):                               # 2: his claws, a rim of hide torn along with them; 3: the hide hangs between them like a hand's skin, the fingers press through it
+    if me.level == 2: return {q: dict(W='W', y='e', b='u')[c] for q, c in sw.items()}
+    out = {}
+    for x, y in {(x + a, y + b) for x, y in sw for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2)} - set(sw):
+        for a, b in ((1, 0), (0, 1), (1, 1), (1, -1)):
+            p, q = (next((sw[x + s * a * r, y + s * b * r] for r in (1, 2, 3) if (x + s * a * r, y + s * b * r) in sw), None) for s in (1, -1))
+            if p and q: out[x, y] = 'w' if 'W' not in (p, q) else 'u'; break
+    return out | {q: dict(W='e', y='o', b='u')[c] for q, c in sw.items()}
+# one round of his tries while the beast stands, 144 frames: until when, the step from, to, how he stands
+TRY = {2: ((16, 0, 0, 3), (54, 0, 4, 4), (64, 4, 4, 3), (70, 4, 4, 2), (88, 4, 0, 1), (94, 0, 0, 2), (100, 0, 0, 3), (112, 0, 1, 4), (118, 1, 0, 4), (144, 0, 0, 3)),
+       3: ((20, 0, 1, 2), (44, 1, 0, 2), (56, 0, 0, 1), (59, 0, 0, 2), (66, 0, 2, 3), (78, 2, 1, 3), (88, 1, 2, 3), (98, 2, 0, 3), (106, 0, 0, 2), (120, 0, 0, 1), (144, 0, 0, 2))}
+def cycle(lv, t):
+    t %= 144; t0 = 0
+    for end, a, b, st in TRY[lv]:
+        if t < end: k = (t - t0) / (end - t0); return round(a + (b - a) * k * k * (3 - 2 * k)), st
+        t0 = end
 def live(me):
-    m, t = me.mind, me.c.t; d = SIDE[me.dir]; fast = abs(me.vx) > 2.6; fresh = 'hr' not in m
-    if fresh: q = cycle(me.level, (0, 12, 36, 24)[d]); m.update(hr=q[0], ha=q[1], d=d, t0=t - (0, 12, 36, 24)[d], wind=-99, go=-99, drag=0, both=False)
-    if m['d'] != d: m.update(d=d, hr=0, ha=0, t0=t + 6)
-    if not me.calm: m['t0'] = t
-    hr, ha, mouth, fist, lump, alt = m.get('force') or (cycle(me.level, t - m['t0']) if me.calm else (3, 3, 0, 0, 0, 0))
-    if not me.calm and not m.get('force'):
-        mouth, fist = t // 38 % 2, int(t // 19 % 2); p = me.p; up = p.rh is not None and max(p.rh[2], p.lh[2]) > 15
-        if up: m['wind'] = t; m['both'] = min(p.rh[2], p.lh[2]) > 12; hr, ha, mouth, fist = 4, 4, 1, 1
+    m, t = me.mind, me.c.t; d = SIDE[me.dir]; fast = abs(me.vx) > 2.6; lv = me.level; late = (0, 6, 64, 104)[d]
+    if 'st' not in m: q = cycle(lv, late); m.update(way=q[0], st=q[1], d=d, t0=t - late, wind=-99, go=-99)
+    if m['d'] != d: m.update(d=d, t0=t)
+    if not me.calm: m['t0'] = t - 2
+    way, st = m.get('force') or cycle(lv, t - m['t0'])
+    if not me.calm and 'force' not in m:
+        way, st = (1 + round(math.sin(t / 7)), 2 + (t // 22 % 3 == 2)) if lv == 3 else (1 + round(math.sin(t / 9)), 3 + (t // 24 % 2)); p = me.p; hi = [q[2] if q else 0 for q in (p.rh, p.lh)]
+        if fast: way, st = (0, 2) if lv == 3 else (3, 3)              # the gallop throws him back towards the haunches
+        if max(hi) > 15: m['wind'] = t; st = 3 + (lv == 2)
         elif 0 < t - m['wind'] < 4 and t - m['go'] > 8: m['go'] = t
-        if fast: hr, ha, mouth, fist = 3, 3, 2, 0
-    g = t - m['go']; lunge = 0 if g > 9 else 1 if g < 1 else 3 if g > 7 else 2
-    if lunge: mouth, hr = 2, 3
-    m['drag'] = min(6, m['drag'] + 1) if fast else max(0, m['drag'] - 1)
-    for n, v in (('hr', hr), ('ha', ha)):
-        if v != m[n] and (t % 2 == 0 or v < m[n] or lunge): m[n] += 1 if v > m[n] else -1
-    if m['hr'] == 4 and mouth == 2 and t % 17 == 0 and me.level == 3: fur(me, 'nape', 1, .9)
-    if me.level == 2 and m['ha'] == 4 and t % 12 == 0: fur(me, 'nape', 1, .8)
-    me.st = (d, m['hr'] if me.level == 3 else 0, m['ha'], mouth if m['hr'] > 1 and me.level == 3 else 0, fist, lunge + 3 * (m['both'] and lunge > 0 and me.level == 3), (m['drag'] + 2) // 4 if fast or m['drag'] else 0, lump if m['ha'] == 0 and m['hr'] == 0 else 0, alt)
-def PEAK(level):
-    c = Stage(176, 100); me = Wolf(c, 80, 62, 3); F = lambda hr, ha, mouth=0, fist=0, lump=0: me.mind.__setitem__('force', (hr, ha, mouth, fist, lump, 0))
-    LOW = P(squat=4, tilt=5, chest=(0, 0, -4), head=(0, 1, -1), rh=(6.6, 7, 1.8), lh=(6.6, 11, 1.8), pitch=8); PRESS = P(LOW, squat=6, tilt=9, chest=(0, 0, -6), jaw=.3)
+        if t - m['go'] < 12: way, st = 2 if lv == 3 else 0, 4
+    beat = t % 3 == 0 or t - m['go'] < 12 or 'force' in m      # every look is held three frames, on the beat of his breath: no px blinks
+    if st > 4 or m['st'] > 4: m['st'] = st
+    elif st != m['st'] and beat: m['st'] += 1 if st > m['st'] else -1
+    if beat: m['way'] += (way > m['way']) - (way < m['way'])
+    if m['st'] >= 3 + (lv == 2) and me.calm and t % 23 == 0: fur(me, (-8 * me.f if d % 2 == 0 else 12 * (1 if d == 1 else -1), -20), 1, .8, -me.f if d % 2 == 0 else 2 - d)
+    me.st = (d, m['way'], m['st'])
+def PEAK(level):                                    # both scream, he forces him down; at the blow the man breaks out ahead of him and hits first
+    c = Stage(176, 100); me = Wolf(c, 62, 64, 3); g = Foe(c, 178, 63, big=True); F = lambda st, way=0: me.mind.__setitem__('force', (way, st)); g.way = (126, 63); g.speed = .8
+    LOW = P(squat=4, tilt=5, chest=(0, 0, -4), head=(0, 1, -1), rh=(6.6, 7, 1.8), lh=(6.6, 11, 1.8), pitch=8); PRESS = P(LOW, squat=6, tilt=9, chest=(0, 0, -6), jaw=.3, pitch=14)
     BOTH = P(LOW, squat=5, tilt=-4, chest=(0, -1, -3), head=(0, 0, 1), pitch=-30, jaw=1); REAR = P(tilt=-46, rh=(8, 6, 32), lh=(8, 8, 33), chest=(0, -2, 1), head=(0, 1, 0), pitch=-10, jaw=1, mane=1.6, rf=(5, -6, 0), lf=(5, -3, 0)); FALL = P(tilt=20, squat=3, rh=(5, 15, 1.8), lh=(5, 17, 1.8), chest=(0, 3, -5), rf=(5, -7, 0), lf=(5, -4, 0), jaw=1, mane=1.4)
     def s():
-        F(3, 3); yield from me.stand(12); F(0, 0, 0, 1); yield from me.play(Key(LOW, 6, how='both'))
-        for k in (1, 2, 3): F(0, 0, lump=k); yield from me.play(Key(P(LOW, roll=(0, 5, -5, 0)[k]), 5))
-        F(0, 0); yield from me.play(Key(LOW, 8))
-        F(0, 3, 0, 1); yield from me.play(Key(P(LOW, squat=6), 3, -2, 'snap')); fur(me, 'nape', 3); F(0, 4); yield from me.play(Key(LOW, 9, 1)); F(3, 4, 0, 1); yield from me.play(Key(PRESS, 12, how='both')); F(4, 4, 1); yield from me.play(Key(PRESS, 6))
-        F(5, 5, 2); me.mind.update(hr=5, ha=5); yield from me.play(Key(BOTH, 5, 0, 'snap')); fur(me, 'nape', 5, 2); me.tremble = 1
-        for k in range(6): F(5, 5, 2); yield from me.play(Key(P(BOTH, roll=(-7, 6)[k % 2], pitch=(-30, -45)[k % 2], squat=5 + k % 2, head=(0, -.5, 1 + k % 2)), 5, how='both')); fur(me, 'nape', 1, 1.6)
-        me.tremble = 0; F(4, 5, 2, 0); yield from me.play(Key(REAR, 9, -3, 'both'), Key(P(REAR, tilt=-50), 4)); F(0, 4, 0, 1); yield from me.play(Key(FALL, 3, 12, 'into')); c.thud(me.x + 14, me.y + 2, 1.4); c.stop = 2; [print_(me, 'palm', me.x + 21, me.y + q * 5, 60) for q in (-1, 1)]
-        yield from me.play(Key(FALL, 7)); F(0, 0, 0, 1); yield from me.play(Key(LOW, 6, -4, 'both')); F(0, 0, lump=2); yield from me.play(Key(LOW, 5, -4)); F(0, 0, lump=1); yield from me.play(Key(me.rest, 6, 80 - me.x, 'both')); me.x = 80; me.calm = True; F(0, 3); yield from me.stand(6); F(3, 3); yield from me.stand(20)
-    return c.film(s(), n=168)
-GL2, GL3 = (0, 3, 0, 0, 0, 0, 0, 0), (3, 3, 0, 0, 0, 0, 0, 0)
+        F(2); yield from me.stand(12); F(1); yield from me.play(Key(LOW, 7, how='both'))
+        for k in range(3): yield from me.play(Key(P(LOW, roll=(5, -5, 3)[k]), 4))
+        F(3); yield from me.play(Key(P(LOW, squat=6), 3, -2, 'snap')); F(4, 1); g.way = None; me.mind.update(st=3); yield from me.play(Key(BOTH, 5, 0, 'snap')); fur(me, (-11, -22), 3, 2, -1); me.tremble = 1; g.shake = True
+        for k in range(7): F(4, k % 3); g.x += .8; yield from me.play(Key(P(BOTH, roll=(-7, 6)[k % 2], pitch=(-30, -45)[k % 2], squat=5 + k % 2, head=(0, -.5, 1 + k % 2)), 5, how='both')); k % 3 == 1 and fur(me, (-11, -22), 1, 1.6, -1)
+        me.tremble = 0; g.shake = False; g.way = (104, 63); F(1); yield from me.play(Key(P(PRESS, roll=-9), 4, 0, 'snap'), Key(P(PRESS, roll=7), 6, 0, 'both'), Key(PRESS, 8, 0, 'both'))
+        F(2); yield from me.play(Key(REAR, 9, -3, 'both')); F(3, 2); yield from me.play(Key(P(REAR, tilt=-50), 5)); F(5); yield from me.play(Key(REAR.mix(FALL, .55), 2, 6, 'line')); F(6); yield from me.play(Key(FALL, 2, 8, 'line'))
+        c.thud(me.x + 52, me.y + 3, .9); c.stop = 3; g.way = None; g.hit(9, 0, 0, stun=60, scrap=False); g.vx, g.vu, g.lift, g.spin = 3.6, 3.4, .1, 16; [print_(me, 'palm', me.x + u, me.y + v, 60) for u, v in ((25, 5), (39, -4))]
+        yield from me.play(Key(P(FALL, tilt=23), 8)); F(7); yield from me.play(Key(P(FALL, tilt=14, squat=5), 3, -2)); me.mind.update(st=3); F(3); yield from me.play(Key(P(LOW, jaw=.6), 5, -2)); F(1); yield from me.play(Key(LOW, 9, 62 - me.x + 3, 'both')); F(2); yield from me.play(Key(me.rest, 6, 62 - me.x, 'both')); me.x = 62; me.calm = True; yield from me.stand(40)
+    return c.film(s(), n=164)

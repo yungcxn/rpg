@@ -22,23 +22,22 @@ project:
   it explains itself.
 
 layout (the code says the rest; each .zig opens with one //! line, textlint checks):
-- src/engine/: the reusable base for any 2d top down game (kb/design/code.txt engine), a module
-  per file, engine:<path> (tool/engine.zig, kb/design/dev.txt engine here): Platform.zig (the glfw
+- src/engine/: the reusable base for any 2d top down game (kb/design/code.txt engine), a module per
+  file, engine:<path> (tool/engine.zig, kb/design/dev.txt engine here): Platform.zig (the glfw
   window, keys, pad, clock), the vulkan Renderer (Renderer/), shader/ (the gpu code and its layout;
   hash.zig and dither.zig the u32 hashes and the 4x4 bayer cpu and gpu share), perf.zig and
   frame_stats.zig (the clock and frame numbers it ships), draw.zig and input.zig (what the game
   hands it, what the platform reports), cull.zig and Sorted.zig (the frame's y sorted sprites),
   pace.zig (real seconds into fixed ticks, the frame time), daylight.zig, vecmath.zig, trig.zig,
-  ease.zig, Bresenham.zig and Rng.zig, fixed.zig (the sim's subpixel units),
-  particle.zig (the pool's motion over a game's kinds), text.zig (pen, fit and wrap over a game's
-  font), sheet/ (cells, strips, three slice runs), tile/ (grid, band, sight), data/, audio/
-  (maker/: the live sound makers; the per tick sound set, segment.zig the recipe shapes, layered.zig
-  sounds of several layers or as code, made/ the parts of those, bank.zig a game's encoded sounds),
-  dump.zig (the state dump by reflection), Host.zig (what an exe hands a game library, its Api and
-  layout stamp), dev/ (captures, meter, golden, exhaustive, test reach: what only checks; Reload.zig
-  the library swap).
-  Never imports game code (zig rejects a path outside a module); the shaders' spirv builds
-  import engine files as engine:<path> too.
+  ease.zig, Bresenham.zig and Rng.zig, fixed.zig (the sim's subpixel units), particle.zig (the
+  pool's motion over a game's kinds), text.zig (pen, fit and wrap over a game's font), sheet/
+  (cells, strips, three slice runs), tile/ (grid, band, sight), data/, audio/ (maker/: the live
+  sound makers; the per tick sound set, segment.zig the recipe shapes, layered.zig sounds of several
+  layers or as code, made/ the parts of those and machine.zig (sounds as lines of words), Width.zig,
+  bank.zig a game's encoded sounds), dump.zig (the state dump by reflection), Host.zig (what an exe
+  hands a game library, its Api and layout stamp), dev/ (captures, meter, golden, exhaustive, test
+  reach: what only checks; Reload.zig the library swap). Never imports game code (zig rejects a path
+  outside a module); the shaders' spirv builds import engine files as engine:<path> too.
 - src/game/: content and rules via @import("engine:<path>"); src/game/sim.zig is the headless
   part (module sim) the tests and the overworld tool build on. main.zig (the exe: window,
   renderer, sound, ctl; the game behind EngineHost.Api, from ./librpg.so in a dev build),
@@ -251,5 +250,5 @@ its catalog.txt per sheet), decided-against (ideas not picked), blade-atlas, com
 lean, pad (glfw gamepad facts and whys), particles, perf, testing, ui, zig-0.17, zig-spirv.
 plans (unbuilt work, cut as it ships): mobs, forms, form-cyborg form-wolf form-leopard form-fighter
 form-turtle form-dragon form-alien form-spider form-zombie form-horse
-form-gargoyle form-pirate form-diver (the ideas per morph), combat,
+form-gargoyle form-pirate form-diver (the ideas per morph), player-levels, combat,
 world, ui, sound, ideas.

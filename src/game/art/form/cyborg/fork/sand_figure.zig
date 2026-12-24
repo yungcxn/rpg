@@ -199,7 +199,8 @@ pub fn wall(pen: anytype, at: [2]f64, t: usize, how: Figure, front: bool) void {
 }
 
 /// struck without a tone: nothing rings, a low roll of dust and pressed grass runs out and dies
-pub fn thud(pen: anytype, at: [2]f64, age: usize, ground: f64) void {
+pub fn thud(on: anytype, at: [2]f64, age: usize, ground: f64) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     if (age > 20) return;
     const far = 25 * (1 - overtone.slowed(age + 1));
     // the dust lies over the pressed grass

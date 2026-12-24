@@ -16,14 +16,17 @@ r: f32 = 0,
 count: u8 = 0,
 taken: [3]?u8 = @splat(null),
 more: bool = false,
+// the line ran through it: the skins go one after the other
+cracked: bool = false,
 // the next one on its way into it
 next: ?u32 = null,
 
-const recipe = @import("recipe");
+const Mixer = @import("engine:audio/Mixer.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const Scene = @import("../../Scene.zig");
 const Pipe = @import("../Pipe.zig");
 const Bubble = @import("Bubble.zig");
+const arm_sound = @import("../arm_sound.zig");
 
 pub const State = enum { none, flies, rolls, lies };
 const radii = [3]f32{ 12, 13, 9 };
@@ -37,6 +40,12 @@ pub const joins_ticks = 10;
 const waits_ticks = 60;
 const cracks_ticks = 24;
 const skin_ticks = 12;
+const crack_lead = 10;
+/// it stands under the weight, then rolls
+const stands_ticks = 8;
+/// cold and heavy, the ribbon's turning deeper; each ball that joins makes it deeper
+const roll_pitch = Mixer.pitch_of(-3);
+const join_pitches = [3]i8{ 0, Mixer.pitch_of(-3), Mixer.pitch_of(-5) };
 const skin_damage = 22;
 /// the ball's middle over the ground as it flies
 pub const flies_high = 13;
@@ -44,9 +53,9 @@ pub const flies_high = 13;
 pub const Shot = struct { small: bool = false, nth: u8 = 0, of: u8 = 1 };
 
 pub fn launch(self: *Ball, pipe: *Pipe, scene: Scene, shot: Shot) void {
-    scene.sounds.insert(.cyborg_pipe_swing_1);
-    scene.sounds.insert(if (shot.nth == 2) .cyborg_pipe_clack_3 else .cyborg_pipe_clack_1);
     const level = Pipe.level_of(scene);
+    // struck hot it only flies, a big one sets under the pipe
+    if (!shot.small) arm_sound.play_tuned(scene.sounds, "cyborg_pipe_sets", level - 1);
     const from = Pipe.ahead_of(scene, Bubble.mouth_px + 10);
     pipe.show(scene, .{ .kind = .touch, .at = from, .high = flies_high });
     if (shot.nth > 0 and self.state == .lies) {
@@ -104,13 +113,14 @@ fn flies(self: *Ball, pipe: *Pipe, scene: Scene) void {
     };
     if (self.small) {
         self.state = .none;
-        pipe.hot(scene, i, 12, 2, 13);
+        pipe.hot(scene, i, 12, 2, 13, "splash1");
         return pipe.lay(scene, i, 1);
     }
     if (!Pipe.fits(scene.mobs, i)) {
         self.state = .none;
-        _ = pipe.breaks(scene, i, 2);
-        return pipe.hot(scene, i, scene_damage(self.level), 6, 15);
+        const damage = scene_damage(self.level);
+        if (pipe.breaks(scene, i, 2, "burst")) return pipe.hot(scene, i, damage, 6, 15, "burst");
+        return pipe.hot(scene, i, damage, 6, 15, "hotburst");
     }
     if (self.level == 1) return self.bursts(pipe, scene, scene_damage(1));
     self.take(scene, i);
@@ -128,7 +138,8 @@ fn take(self: *Ball, scene: Scene, i: usize) void {
         break;
     };
     self.count = @max(1, self.count);
-    scene.sounds.insert(.cyborg_pipe_gulp_1);
+    // it thuds into the glass
+    Pipe.sound(scene, "kneel", self.at, 0);
 }
 
 /// where foe k hangs in the ball, off its middle on the ground and up: one a side, the third on top
@@ -153,9 +164,13 @@ fn rolls(self: *Ball, pipe: *Pipe, scene: Scene) void {
     const age = scene.tick - self.tick;
     self.r = @min(16, self.r + 0.4);
     const now: f32 = @floatFromInt(age);
-    if (age > 8) self.go(roll_px * 2 * (now - 8) / ((roll_ticks - 8) * (roll_ticks - 7)));
+    if (age == stands_ticks) Pipe.sound_bent(scene, "whirl", self.at, 0, roll_pitch);
+    if (age > stands_ticks) {
+        const rest = roll_ticks - stands_ticks;
+        self.go(roll_px * 2 * (now - stands_ticks) / (rest * (rest + 1)));
+    }
     self.carry(scene);
-    const met = age > 8 and self.meets(scene, self.r + 2) != null;
+    const met = age > stands_ticks and self.meets(scene, self.r + 2) != null;
     if (met or age >= roll_ticks) self.bursts(pipe, scene, scene_damage(2));
 }
 
@@ -166,8 +181,7 @@ fn lies(self: *Ball, pipe: *Pipe, scene: Scene) void {
         self.tick = scene.tick;
         self.count = @min(3, self.count + 1);
         pipe.show(scene, .{ .kind = .clink, .at = self.at, .high = 14 });
-        scene.sounds.insert(.cyborg_pipe_clack_2);
-        scene.sounds.insert(Pipe.bells[self.count - 1]);
+        Pipe.sound_bent(scene, "crack", self.at, 0, join_pitches[self.count - 1]);
         if (self.meets(scene, self.r + 28)) |i| if (Pipe.fits(scene.mobs, i)) self.take(scene, i);
     };
     const age = scene.tick - self.tick;
@@ -176,10 +190,9 @@ fn lies(self: *Ball, pipe: *Pipe, scene: Scene) void {
     self.r += (goal - self.r) * 0.25;
     self.carry(scene);
     const first: u32 = if (self.more or self.next != null) waits_ticks else cracks_ticks;
-    if (age == first - 10) {
-        const cracks: [3]recipe.Id =
-            .{ .cyborg_pipe_crack_1, .cyborg_pipe_crack_2, .cyborg_pipe_crack_3 };
-        scene.sounds.insert(cracks[self.count - 1]);
+    if (age == first - crack_lead and !self.cracked) {
+        self.cracked = true;
+        Pipe.sound(scene, "crack", self.at, 0);
     }
     if (age < first) return;
     self.more = false;
@@ -188,9 +201,9 @@ fn lies(self: *Ball, pipe: *Pipe, scene: Scene) void {
     self.taken[skin] = null;
     const r = self.r;
     pipe.show(scene, .{ .kind = .skin, .at = self.at, .high = r, .size = r, .seed = skin });
-    const crashes: [3]recipe.Id =
-        .{ .cyborg_pipe_crash_1, .cyborg_pipe_crash_2, .cyborg_pipe_crash_3 };
-    self.strikes(pipe, scene, skin_damage, crashes[skin]);
+    if (skin > 0) {
+        self.strikes(pipe, scene, skin_damage, "burst");
+    } else self.strikes(pipe, scene, skin_damage, "burst_great");
     self.tick = scene.tick - cracks_ticks + skin_ticks;
     if (self.count == 0) {
         self.state = .none;
@@ -208,22 +221,28 @@ fn eased(age: u32) f32 {
     return @as(f32, @floatFromInt(26 - age)) / (26 * 27 / 2);
 }
 
-fn strikes(self: *const Ball, pipe: *Pipe, scene: Scene, damage: u16, sound: recipe.Id) void {
+// one sound however many it meets, from its middle
+fn strikes(
+    self: *const Ball,
+    pipe: *Pipe,
+    scene: Scene,
+    damage: u16,
+    comptime name: []const u8,
+) void {
     const wide = self.r + 8;
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i)) continue;
         const ground = Pipe.ground_of(scene, i);
         if (@abs(ground[0] - self.at[0]) > wide or @abs(ground[1] - self.at[1]) > wide) continue;
-        _ = pipe.breaks(scene, i, 1);
-        if (scene.mobs.alive(i)) Pipe.strike(scene, i, damage, 6, sound);
+        _ = pipe.breaks(scene, i, 1, name);
+        if (scene.mobs.alive(i)) Pipe.strike(scene, i, damage, 6, name, 0);
     }
+    Pipe.sound(scene, name, self.at, 0);
 }
 
 fn bursts(self: *Ball, pipe: *Pipe, scene: Scene, damage: u16) void {
     self.state = .none;
     pipe.show(scene, .{ .kind = .ball, .at = self.at, .high = flies_high, .size = self.r });
-    scene.sounds.insert(.cyborg_pipe_crash_1);
-    const rains: [3]recipe.Id =
-        .{ .cyborg_pipe_rain_1, .cyborg_pipe_rain_2, .cyborg_pipe_rain_3 };
-    if (damage > 0) self.strikes(pipe, scene, damage, rains[self.level - 1]);
+    if (damage == 0) return Pipe.sound(scene, "burst", self.at, 0);
+    self.strikes(pipe, scene, damage, "burst_great");
 }

@@ -5,7 +5,8 @@ const shell = @import("../shell.zig");
 
 // the gate runs these two as well; over the whole tree, 0.16 s side by side: which files they
 // cover stays theirs to say, only the hits in a touched file are told
-pub const fmt = "zig fmt --check src tool build.zig agent test";
+// scratch is git ignored: a session writing there is never another one's red gate
+pub const fmt = "zig fmt --check --exclude agent/scratch src tool build.zig agent test";
 pub const textlint = "zig run agent/tool/textlint.zig -- src tool build.zig agent cdeps test";
 
 // other files (json, png) start no lint; a superset of what the two lines read

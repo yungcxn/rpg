@@ -13,14 +13,12 @@ const Hands = @import("../../../art/form/cyborg/Hands.zig");
 const hands_rest = @import("../../../art/form/cyborg/hands/rest.zig");
 const cyborg_rest = @import("../../../art/form/cyborg/rest.zig");
 const Scratch = @import("../../../art/form/cyborg/Scratch.zig");
+const palette = @import("palette");
 
 pub const max_sprites = 260;
 
 const window = 112;
 const over_body = 0.02;
-
-const Way = enum { ready, slung, folded };
-const way: Way = .ready;
 
 const Place = struct {
     from: Hands.Which = .fist,
@@ -32,63 +30,53 @@ const Place = struct {
     off: [arm_band.facings][2]f64 = @splat(.{ 0, 0 }),
     // one facing the viewer or away is shorter
     grown: [arm_band.facings]f64 = .{ 1, 1, 1 },
+    // px it hangs below the hand at most: a crouch lifts it, the ground never cuts it
+    reach: [arm_band.facings]f64,
 };
 
-const end_on = [3]f64{ 1, 0.45, 0.8 };
-
-const edge_on = [3]f64{ 1, 0.45, 0.45 };
+// the last row of the world it may cover, from his feet
+const ground = 3;
 
 fn place_of(arm: arm_band.Arm) Place {
-    return switch (way) {
-        .ready => switch (arm) {
-            .saber => .{ .deg = .{ -140, -112, -68 } },
-            .buster => .{ .deg = .{ 20, 84, -84 }, .grown = .{ 1, 0.1, 1 } },
-            .punch => .{ .deg = .{ 28, 90, -90 }, .grown = .{ 1, 0.1, 1 } },
-            .staff => .{ .deg = .{ -76, -104, -76 } },
-            .fangs => .{ .deg = .{ 165, 115, 65 } },
-            .iron => .{ .deg = .{ 20, 80, -80 }, .grown = end_on },
-            .wheel => .{ .deg = .{ 20, 90, 90 }, .broad = edge_on },
-            .umbrella => .{ .deg = .{ 24, -108, -72 } },
-            .thrower => .{ .deg = .{ 60, 90, 90 } },
-            .pipe => .{ .deg = .{ -145, -115, -65 } },
-            .drill => .{ .deg = .{ 20, 80, -84 }, .grown = end_on },
-            .fork => .{ .deg = .{ -50, -105, -75 } },
+    return switch (arm) {
+        .saber => .{ .deg = .{ -140, -112, -68 }, .reach = .{ 2, 2, 2 } },
+        .buster => .{
+            .deg = .{ 20, 84, -84 },
+            .grown = .{ 1, 0.1, 1 },
+            .reach = .{ 7, 6, 4 },
         },
-        .slung => switch (arm) {
-            .saber, .staff, .umbrella, .pipe, .fork => .{
-                .from = .wrist,
-                .deg = .{ -115, -45, -135 },
-                .behind = .{ true, true, false },
-            },
-            .fangs => .{
-                .from = .wrist,
-                .deg = .{ -112, -48, -132 },
-                .off = .{ .{ -3, -4 }, .{ 0, -4 }, .{ 0, 0 } },
-                .behind = .{ true, true, false },
-            },
-            .buster, .punch, .iron, .drill, .thrower => .{ .deg = .{ -60, -95, -85 } },
-            .wheel => .{
-                .from = .wrist,
-                .deg = .{ 180, 90, 90 },
-                .behind = .{ true, true, false },
-                .broad = .{ 0.45, 1, 1 },
-                .off = .{ .{ 0, 0 }, .{ 7, -2 }, .{ 0, 0 } },
-            },
+        .umbrella => .{ .deg = .{ 14, -108, -72 }, .reach = .{ 7, 4, 4 } },
+        .thrower => .{ .deg = .{ 50, 90, 90 }, .reach = .{ 8, 8, 8 } },
+        .drill => .{ .deg = .{ 20, 80, -84 }, .grown = .{ 1, 0.2, 0.8 }, .reach = .{ 7, 8, 5 } },
+        .fork => .{ .deg = .{ -50, -105, -75 }, .reach = .{ 1, 1, 1 } },
+        .staff => .{
+            .from = .wrist,
+            .deg = .{ -140, -45, -135 },
+            .behind = .{ true, true, false },
+            .reach = .{ 13, 13, 13 },
         },
-        .folded => switch (arm) {
-            .fangs => .{ .deg = .{ 20, 90, -90 }, .grown = @splat(0.5) },
-            .thrower => .{ .deg = .{ 45, 90, 90 }, .grown = @splat(0.5) },
-            .wheel => .{ .deg = .{ 20, 90, 90 }, .broad = edge_on, .grown = @splat(0.2) },
-            .saber,
-            .buster,
-            .punch,
-            .staff,
-            .iron,
-            .umbrella,
-            .pipe,
-            .drill,
-            => .{ .deg = .{ 20, 88, -88 }, .grown = .{ 0.35, 0.15, 0.35 } },
-            .fork => .{ .deg = .{ 20, 88, -88 }, .grown = @splat(0.66) },
+        .pipe => .{
+            .from = .wrist,
+            .deg = .{ -115, -45, -135 },
+            .behind = .{ true, true, false },
+            .reach = .{ 5, 5, 5 },
+        },
+        .fangs => .{
+            .from = .wrist,
+            .deg = .{ -112, -48, -132 },
+            .off = .{ .{ -3, -4 }, .{ 0, -4 }, .{ 0, 0 } },
+            .behind = .{ true, true, false },
+            .reach = .{ 4, 3, 3 },
+        },
+        .punch => .{ .deg = .{ -60, -95, -85 }, .reach = .{ 7, 6, 6 } },
+        .iron => .{ .deg = .{ -60, -95, -85 }, .reach = .{ 7, 6, 6 } },
+        .wheel => .{
+            .from = .wrist,
+            .deg = .{ 180, 90, 90 },
+            .behind = .{ true, true, false },
+            .broad = .{ 0.45, 1, 1 },
+            .off = .{ .{ 0, 0 }, .{ 7, -2 }, .{ 0, 0 } },
+            .reach = .{ 8, 12, 12 },
         },
     };
 }
@@ -109,40 +97,66 @@ pub fn add(
         @round(body.x) + @as(f64, @floatFromInt(size.w)) * layout.tile_px / 2,
         @round(body.y) + 46,
     };
-    const facing: arm_band.Facing = switch (player.dir) {
+    const place = place_of(arm);
+    var scratch: Scratch = undefined;
+    scratch.begin(.{ feet[0] - window / 2, feet[1] - 72 }, .{ window, 96 });
+    for (0..if (arm == .fangs) 2 else 1) |k| {
+        cyborg_rest.draw(layer.lit_pen(), layer.pen(), &scratch, arm, held_at(place, .{
+            .feet = feet,
+            .dir = player.dir,
+            .index = index,
+            .second = k > 0,
+            .level = player.gain,
+            .t = game.tick / 2,
+        }));
+    }
+    const behind = place.behind[@backingInt(facing_of(player.dir))];
+    layer.put(sorted, if (behind) feet_key - over_body else feet_key + over_body);
+}
+
+const Stand = struct {
+    feet: [2]f64,
+    dir: SheetStrip.Dir,
+    // the body's cell in hands/rest.zig
+    index: usize,
+    // the other fang
+    second: bool = false,
+    level: usize,
+    t: usize,
+};
+
+fn held_at(place: Place, stand: Stand) cyborg_rest.Held {
+    const facing = facing_of(stand.dir);
+    const way = @backingInt(facing);
+    const hand = hands_rest.hands.at(place.from, stand.dir, stand.index);
+    const off = place.off[way];
+    const ahead: f64 = if (stand.dir == .left) -1 else 1;
+    const angle = place.deg[way];
+    // the second fang crosses the first or stands off it
+    const own = pick: {
+        if (!stand.second) break :pick angle;
+        break :pick if (facing == .right) angle + 42 else -180 - angle;
+    };
+    return .{
+        .at = .{
+            stand.feet[0] + hand[0] + ahead * off[0],
+            stand.feet[1] + @min(hand[1] + off[1], ground - place.reach[way]),
+        },
+        .deg = if (stand.dir == .left) 180 - own else own,
+        .level = stand.level,
+        .t = stand.t,
+        .grown = place.grown[way],
+        .broad = place.broad[way],
+        .floor = stand.feet[1] + ground,
+    };
+}
+
+fn facing_of(dir: SheetStrip.Dir) arm_band.Facing {
+    return switch (dir) {
         .right, .left => .right,
         .down => .down,
         .up => .up,
     };
-    const place = place_of(arm);
-    const way_of = @backingInt(facing);
-    const angle = place.deg[way_of];
-    const off = place.off[way_of];
-    const ahead: f64 = if (player.dir == .left) -1 else 1;
-    var scratch: Scratch = undefined;
-    scratch.begin(.{ feet[0] - window / 2, feet[1] - 72 }, .{ window, 96 });
-    const both: []const Hands.Which = both: {
-        if (arm != .fangs) break :both &.{place.from};
-        break :both if (place.from == .fist) &.{ .other, .fist } else &.{ .wrist, .wrist };
-    };
-    for (both, 0..) |which, k| {
-        const hand = hands_rest.hands.at(which, player.dir, index);
-        // the second fang crosses the first or stands off it
-        const own = pick: {
-            if (arm != .fangs or k > 0) break :pick angle;
-            break :pick if (facing == .right) angle + 42 else -180 - angle;
-        };
-        cyborg_rest.draw(layer.lit_pen(), layer.pen(), &scratch, arm, .{
-            .at = .{ feet[0] + hand[0] + ahead * off[0], feet[1] + hand[1] + off[1] },
-            .deg = if (player.dir == .left) 180 - own else own,
-            .level = player.gain,
-            .t = game.tick / 2,
-            .grown = place.grown[way_of],
-            .broad = place.broad[way_of],
-            .floor = feet[1] + 3,
-        });
-    }
-    layer.put(sorted, if (place.behind[way_of]) feet_key - over_body else feet_key + over_body);
 }
 
 /// the body's own cell in the order of hands/rest.zig, null: an arm's strip
@@ -202,6 +216,47 @@ test "at rest: every arm at every level in every facing shows, inside its sprite
             layer.begin(.{ 0, 0 });
             add(&sorted, &layer, &game, body, 100);
             try t.expect(sorted.n > 0 and sorted.n <= max_sprites);
+        }
+    };
+}
+
+test "at rest: the ground cuts no arm in any cell, and none hangs higher than it must" {
+    const t = std.testing;
+    const Tally = struct {
+        low: f64 = -window,
+        pub fn put(tally: *@This(), _: f64, y: f64, _: palette.Color) void {
+            tally.low = @max(tally.low, @round(y));
+        }
+        pub fn kept(_: *@This(), _: f64, _: f64, _: f64) bool {
+            return true;
+        }
+    };
+    var scratch: Scratch = undefined;
+    for (std.enums.values(arm_band.Arm)) |arm| for (std.enums.values(SheetStrip.Dir)) |dir| {
+        const place = place_of(arm);
+        const reach = place.reach[@backingInt(facing_of(dir))];
+        var most: f64 = -window;
+        for (0..3) |level| for (0..8) |beat| for (0..hands_rest.cells) |index| {
+            for (0..if (arm == .fangs) 2 else 1) |k| {
+                scratch.begin(.{ -window / 2, -72 }, .{ window, 96 + window / 2 });
+                var tally: Tally = .{};
+                var held = held_at(place, .{
+                    .feet = .{ 0, 0 },
+                    .dir = dir,
+                    .index = index,
+                    .second = k > 0,
+                    .level = level,
+                    .t = beat * 12,
+                });
+                held.floor = window;
+                cyborg_rest.draw(&tally, &tally, &scratch, arm, held);
+                try t.expect(tally.low <= ground);
+                most = @max(most, tally.low - held.at[1]);
+            }
+        };
+        if (most + 1 < reach or most > reach) {
+            std.debug.print("{t} {t}: reach {d}, drawn {d}\n", .{ arm, dir, reach, most });
+            return error.TestUnexpectedResult;
         }
     };
 }

@@ -22,3 +22,18 @@ weapons.txt, ranged.txt, magic.txt; the patterns: agent/taste.txt.
   head"; "whats this pink square? remove that, no new round, we're done its nice"
 2026-12-09 rule casting: "what i fear the most is the player animation during usage of scrolls, it
   should be really creative and never pointing a weapon or something like you showed in the review"
+2026-12-24 mixed the player's levels, round 1 (hood, iron, summer, pelt, ember, road): "i like the
+  ideas of red hood, the pelt and ember. play around with them, suggest alternatives that are near
+  to those three, and/or combine between them. give me at least 10 fully new ideas"
+2026-12-24 no size by level: "the character getting too huge like the extreme size of the cap of the
+  read hood is a bit too much"
+2026-12-24 no ember as fire: "id like ember to not be only one clear element as it reads as if he is
+  now able to use fire"
+2026-12-24 mixed the pelt: "pelt is great but it looks like its too near to the wolf morph"
+2026-12-24 rule level steps: "id like to have those 5 updates have visible changes, in certain sub
+  steps between 2 and 4 the changes e.g. for ember were too light. but ofc no full changes across
+  levels - find the golden balance there" (measured: ember's steps changed 14 to 21 % of his px, the
+  hood's 50 to 70; checked: 24 or more a step)
+2026-12-24 yes a big change near the top: "ofc a broader, near-full change especially when coming
+  near max levels should not be forbidden tho. if it makes sense" (at most 45 % up to level 3,
+  60 to 4, no cap from 4 to 5)

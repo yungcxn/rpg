@@ -47,7 +47,7 @@ pub const looks = [3]Look{
 
 /// a hooked tooth of light in a dark grip with a brass guard
 pub fn fang(
-    pen: anytype,
+    on: anytype,
     from: [2]f64,
     deg: f64,
     grown: f64,
@@ -55,6 +55,7 @@ pub fn fang(
     hot: bool,
     look: Look,
 ) void {
+    const pen = cyborg_ink.in_light(on, if (hot) &.{ .pink, .snow } else &.{});
     if (grown < 0.1) return;
     const root = fang_blade.tip(from, deg, 1);
     fang_blade.blade(pen, root, deg, .{

@@ -50,8 +50,8 @@ speed: f32 = speed_unit,
 gain: [channels]f32 = @splat(0),
 cut_left: u32 = cut_frames,
 
-/// adds its next frames to `out` (left, right pairs)
-pub fn add(self: *Held, clips: []const adpcm.Clip, out: []i32) void {
+/// adds its next frames to `out` (left, right pairs), what of them is wide to `sent`, one a frame
+pub fn add(self: *Held, clips: []const adpcm.Clip, out: []i32, sent: []i32) void {
     const speed: f32 = @floatFromInt(speed_unit + @as(i32, self.want.pitch));
     var gain: [channels]f32 = undefined;
     for (&gain, panning.gains(self.want.gain, self.want.pan)) |*side, whole| {
@@ -79,10 +79,15 @@ pub fn add(self: *Held, clips: []const adpcm.Clip, out: []i32) void {
         } else self.cut_left -= 1;
         const share = @as(f32, @floatFromInt(self.cut_left)) / cut_frames;
 
+        const width: i32 = clips[self.clip].width;
         const value = self.next(clips) * share;
+        var summed: i32 = 0;
         for (out[frame..][0..channels], self.gain) |*side, side_gain| {
-            side.* += @intFromFloat(@round(value * side_gain));
+            const own: i32 = @intFromFloat(@round(value * side_gain));
+            side.* += own;
+            summed += own;
         }
+        sent[frame / channels] += (summed >> 1) * width >> 8;
     }
 }
 
@@ -114,6 +119,9 @@ fn next(self: *Held, clips: []const adpcm.Clip) f32 {
     return value;
 }
 
+// where the narrow clips of the tests send nothing
+var no_width: [4096]i32 = @splat(0);
+
 const Pair = struct {
     head: [500]i16 = @splat(8192),
     loop: [160]i16 = @splat(4096),
@@ -134,7 +142,7 @@ test "held: the head once, then the loop on and on, no gap between its rounds" {
     const clips = pair.clips();
     var held: Held = .{ .want = both };
     var out: [3000 * channels]i32 = @splat(0);
-    held.add(&clips, &out);
+    held.add(&clips, &out, &no_width);
     try std.testing.expectEqual(8192, out[100 * channels]);
     for (520..3000) |frame| try std.testing.expectEqual(4096, out[frame * channels]);
 }
@@ -144,16 +152,16 @@ test "held: a cut is silent within 3 ms and never jumps, a new take starts the h
     const clips = pair.clips();
     var held: Held = .{ .want = both };
     var out: [1000 * channels]i32 = @splat(0);
-    held.add(&clips, &out);
+    held.add(&clips, &out, &no_width);
 
     held.want.take = 1;
     @memset(&out, 0);
-    held.add(&clips, &out);
+    held.add(&clips, &out, &no_width);
     try std.testing.expectEqual(8192, out[(cut_frames + 50) * channels]);
 
     held.want = .{};
     @memset(&out, 0);
-    held.add(&clips, &out);
+    held.add(&clips, &out, &no_width);
     for (0..cut_frames) |frame| {
         const step = out[frame * channels] - out[(frame + 1) * channels];
         try std.testing.expect(step >= 0 and step <= 8192 / cut_frames + 1);
@@ -176,14 +184,14 @@ test "held: gain, side and speed glide while it runs, however the frames are cut
     var pieces: [2000 * channels]i32 = @splat(0);
     var a: Held = .{ .want = start };
     var b: Held = .{ .want = start };
-    a.add(&clips, whole[0 .. 1000 * channels]);
+    a.add(&clips, whole[0 .. 1000 * channels], &no_width);
     a.want = bent;
-    a.add(&clips, whole[1000 * channels ..]);
-    b.add(&clips, pieces[0 .. 1000 * channels]);
+    a.add(&clips, whole[1000 * channels ..], &no_width);
+    b.add(&clips, pieces[0 .. 1000 * channels], &no_width);
     b.want = bent;
     var from: usize = 1000 * channels;
     while (from < pieces.len) : (from += 50 * channels) {
-        b.add(&clips, pieces[from..][0 .. 50 * channels]);
+        b.add(&clips, pieces[from..][0 .. 50 * channels], &no_width);
     }
     try std.testing.expectEqualSlices(i32, &whole, &pieces);
 

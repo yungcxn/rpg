@@ -65,11 +65,18 @@ pub fn add(into: Samples, from: []const f32, at: f32, gain: f32) void {
 pub const Filter = struct {
     band_state: f32 = 0,
     low_state: f32 = 0,
+    // the tangent of the last `hz`: kept while it stands still, the costly part of a step
+    tuned_to: f32 = 0,
+    tune: f32 = 0,
 
     pub const Out = struct { low: f32, band: f32, high: f32 };
 
     pub fn next(self: *Filter, value: f32, hz: f32, q: f32) Out {
-        const tune = @tan(std.math.pi * @min(hz, 0.45 * rate) / rate);
+        if (hz != self.tuned_to) {
+            self.tuned_to = hz;
+            self.tune = @tan(std.math.pi * @min(hz, 0.45 * rate) / rate);
+        }
+        const tune = self.tune;
         const damping = 1 / q;
         const high = (value - (damping + tune) * self.band_state - self.low_state) /
             (1 + tune * (tune + damping));
@@ -86,12 +93,22 @@ pub const Filter = struct {
 pub const Mode = struct {
     last: f32 = 0,
     before: f32 = 0,
+    // what `hz` and `ring` come to, kept while they stand still
+    tuned_to: [2]f32 = @splat(0),
+    push: f32 = 0,
+    turned: f32 = 0,
+    keep: f32 = 0,
 
     pub fn next(self: *Mode, force: f32, hz: f32, ring: f32) f32 {
         if (hz >= 0.48 * rate) return 0;
-        const keep = @exp(-6.9078 / (ring * rate));
-        const value = force * @sin(std.math.tau * hz / rate) +
-            2 * keep * @cos(std.math.tau * hz / rate) * self.last - keep * keep * self.before;
+        if (hz != self.tuned_to[0] or ring != self.tuned_to[1]) {
+            self.tuned_to = .{ hz, ring };
+            self.keep = @exp(-6.9078 / (ring * rate));
+            self.push = @sin(std.math.tau * hz / rate);
+            self.turned = 2 * self.keep * @cos(std.math.tau * hz / rate);
+        }
+        const value = force * self.push + self.turned * self.last -
+            self.keep * self.keep * self.before;
         self.before = self.last;
         self.last = value;
         return value;

@@ -11,6 +11,7 @@ const panning = @import("engine:audio/panning.zig");
 const maker_call = @import("engine:audio/maker/call.zig");
 const adpcm = @import("engine:audio/adpcm.zig");
 const Held = @import("engine:audio/Held.zig");
+const Width = @import("engine:audio/Width.zig");
 
 const Mixer = @This();
 
@@ -78,6 +79,7 @@ speed: [voices]u32 = @splat(pitch_unit),
 // per voice and side volume in q16 (as rendered: q16_one), so the voice loop shifts
 gain_q16: [voices][channels]i32 = @splat(.{ q16_one, q16_one }),
 held: [Held.max]Held = @splat(.{}),
+width: Width = .{},
 lowpass_state: [channels]f32 = @splat(0),
 echo: [echo_cap]f32 = @splat(0),
 echo_write_at: u32 = 0,
@@ -171,6 +173,9 @@ pub fn mix(self: *Mixer, out: []i16) void {
 fn mix_block(self: *Mixer, out: []i16) void {
     const frames = out.len / channels;
     var dry: [audio_synth.block_frames * channels]i32 = @splat(0);
+    // what the wide sounds send to the width line
+    var sent: [audio_synth.block_frames]i32 = @splat(0);
+    var any_wide = false;
     for (&self.stream, &self.pos, self.speed, self.gain_q16, self.clip) |
         *stream,
         *pos,
@@ -187,22 +192,32 @@ fn mix_block(self: *Mixer, out: []i16) void {
             stream.* = decoder;
         }
         const data = self.tables.clips[sound].data;
-        for (0..frames) |frame| {
-            const sample_at = at >> frac_bits;
-            if (sample_at >= decoder.len) break;
-            const frac: i32 = @intCast(at & (pitch_unit - 1));
-            const two = decoder.pair(data, sample_at);
-            const value = two[0] + ((two[1] - two[0]) * frac >> frac_bits);
-            for (0..channels) |channel| {
-                dry[frame * channels + channel] += value * side_gain[channel] >> q16_bits;
-            }
-            at += speed;
+        const width: i32 = self.tables.clips[sound].width;
+        const middle_gain = (side_gain[0] + side_gain[1]) >> 1;
+        any_wide = any_wide or width > 0;
+        switch (width > 0) {
+            // a loop each: a narrow voice pays nothing for the width
+            inline else => |wide| for (0..frames) |frame| {
+                const sample_at = at >> frac_bits;
+                if (sample_at >= decoder.len) break;
+                const frac: i32 = @intCast(at & (pitch_unit - 1));
+                const two = decoder.pair(data, sample_at);
+                const value = two[0] + ((two[1] - two[0]) * frac >> frac_bits);
+                for (0..channels) |channel| {
+                    dry[frame * channels + channel] += value * side_gain[channel] >> q16_bits;
+                }
+                if (wide) sent[frame] += (value * middle_gain >> q16_bits) * width >> 8;
+                at += speed;
+            },
         }
     }
 
-    for (&self.held) |*held| held.add(self.tables.clips, dry[0..out.len]);
+    for (&self.held) |*held| {
+        any_wide = any_wide or self.may_be_wide(held);
+        held.add(self.tables.clips, dry[0..out.len], sent[0..frames]);
+    }
+    self.width.add(if (any_wide) &sent else null, dry[0..out.len]);
 
-    var send: [audio_synth.block_frames]i32 = @splat(0);
     var wild: [audio_synth.block_frames * channels]i32 = @splat(0);
     var wild_send: [audio_synth.block_frames]i32 = @splat(0);
     for (&self.calls) |*voice| {
@@ -231,7 +246,8 @@ fn mix_block(self: *Mixer, out: []i16) void {
         },
     };
     for (dry[0..out.len], wild[0..out.len]) |*mixed, voice| mixed.* += scaled(voice);
-    for (send[0..frames], wild_send[0..frames]) |*mixed, voice| mixed.* += scaled(voice);
+    var send: [audio_synth.block_frames]i32 = undefined;
+    for (send[0..frames], wild_send[0..frames]) |*mixed, voice| mixed.* = scaled(voice);
 
     const want = self.glide_room(frames);
     const room = self.room_now;
@@ -269,6 +285,16 @@ fn mix_block(self: *Mixer, out: []i16) void {
             out[frame * channels + channel] = @intFromFloat(clamped);
         }
     }
+}
+
+// a hold may begin or change its clip within the block
+fn may_be_wide(self: *const Mixer, held: *const Held) bool {
+    return self.width_of(held.clip) | self.width_of(held.want.head) |
+        self.width_of(held.want.loop) | self.width_of(held.running.loop) > 0;
+}
+
+fn width_of(self: *const Mixer, clip: u16) i32 {
+    return if (clip == Held.none) 0 else self.tables.clips[clip].width;
 }
 
 fn scaled(value: i32) i32 {
@@ -487,6 +513,36 @@ test "pan: a hard side silences the other, halfway keeps the near side full" {
     half.mix(&out);
     try t.expect(@abs(out[200 * channels] - 5120) <= 100);
     try t.expect(@abs(out[200 * channels + 1] - 10240) <= 2);
+}
+
+test "a wide sound differs between the ears, a narrow one never, their middle is the same" {
+    const t = std.testing;
+    var tone: [2000]i16 = undefined;
+    for (&tone, 0..) |*s, i| s.* = @intFromFloat(9000 * @sin(@as(f32, @floatFromInt(i)) * 0.2));
+    var data: [adpcm.bytes_of(tone.len)]u8 = undefined;
+    const narrow = encoded(&tone, &data);
+    var clips = [_]adpcm.Clip{ narrow, narrow };
+    clips[1].width = full;
+    for ([_]bool{ false, true }) |held| {
+        var outs: [2][1500 * channels]i16 = undefined;
+        for (&outs, 0..) |*out, clip| {
+            var m: Mixer = .init(.{ .clips = &clips });
+            var wants = Held.silent;
+            wants[0] = .{ .loop = @intCast(clip), .gain = full };
+            if (held) m.set_held(&wants) else m.play(@intCast(clip), full, 0, 0);
+            m.mix(out);
+            try t.expectEqual(clip == 1, m.width.left > 0);
+        }
+        var apart: u32 = 0;
+        for (0..1500) |frame| {
+            const one = outs[0][frame * channels ..][0..channels];
+            const wide = outs[1][frame * channels ..][0..channels];
+            try t.expectEqual(one[0], one[1]);
+            apart = @max(apart, @abs(@as(i32, wide[0]) - wide[1]));
+            try t.expect(@abs(@as(i32, wide[0]) + wide[1] - 2 * @as(i32, one[0])) <= 4);
+        }
+        try t.expect(apart > 3000);
+    }
 }
 
 test "pitch: faster ends sooner, slower later" {

@@ -17,6 +17,13 @@ pub const hot = [_]Color{ .snow, .sand, .orange, .rust, .wine };
 pub const soil = [_]Color{ .orange, .rust, .wine };
 pub const dust = [_]Color{ .peach, .sand, .rust };
 
+/// `pen` for steel, earth, a body: dark as the hour is, but for the colors `burning`; a pen that
+/// knows no hour (the mockups', a scratch) stays as it is
+pub fn in_light(pen: anytype, burning: []const Color) @TypeOf(pen) {
+    if (comptime !std.meta.hasMethod(@TypeOf(pen), "in_light")) return pen;
+    return pen.in_light(burning);
+}
+
 /// a line as wide as `colors`, one color per lane across it
 pub fn line(
     pen: anytype,
@@ -311,7 +318,8 @@ pub fn rope(
     }
 }
 
-pub fn clods(pen: anytype, at: [2]f64, age: usize, seed: usize, how: Clods) void {
+pub fn clods(on: anytype, at: [2]f64, age: usize, seed: usize, how: Clods) void {
+    const pen = in_light(on, &.{});
     // k round the colors
     var turn: usize = 0;
     for (0..how.n) |k| {
@@ -383,7 +391,7 @@ fn spark_at(from: [2]f64, aim: f64, speed: f64, age: f64, left: f64) [2]f64 {
 /// a ball of dust that holds, gets a hole, falls apart: light above, dark below, nothing under
 /// the world's line `floor`
 pub fn puff(
-    pen: anytype,
+    on: anytype,
     x: f64,
     y: f64,
     r0: f64,
@@ -392,6 +400,7 @@ pub fn puff(
     seed: usize,
     floor: f64,
 ) void {
+    const pen = in_light(on, &.{});
     const u = float(age) / life;
     if (u >= 1) return;
     const r = r0 * (0.6 + 0.6 * ease.out(.cubic, @min(1, u * 2)));

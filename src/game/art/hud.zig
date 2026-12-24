@@ -81,13 +81,25 @@ pub const weapon_sign = .{
     .glove = sign_at(128),
 };
 
-// the vampire's weapon sets by their class, one sign each at every level
+// the vampire's weapon sets and the cyborg's arms by their class, one sign each at every level
 pub const set_sign = .{
     .talons = sign_at(20),
     .bats = sign_at(23),
     .vein = sign_at(26),
     .shadow = sign_at(29),
     .bloodslash = sign_at(32),
+    .saber = sign_at(140),
+    .buster = sign_at(143),
+    .punch = sign_at(146),
+    .staff = sign_at(149),
+    .fangs = sign_at(152),
+    .iron = sign_at(155),
+    .wheel = sign_at(158),
+    .umbrella = sign_at(161),
+    .thrower = sign_at(164),
+    .pipe = sign_at(167),
+    .drill = sign_at(170),
+    .fork = sign_at(173),
 };
 
 // a sign's three cells side by side on row 45 from column `x`

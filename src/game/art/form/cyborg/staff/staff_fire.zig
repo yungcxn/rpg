@@ -393,7 +393,8 @@ pub fn sweep(pen: anytype, s: Sweep) void {
 }
 
 /// dust off the ground: light above, dark below, holed at two thirds, then crumbs
-pub fn dust(pen: anytype, x: f64, y: f64, age: usize, size: f64, go: f64, seed: usize) void {
+pub fn dust(on: anytype, x: f64, y: f64, age: usize, size: f64, go: f64, seed: usize) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     for (0..3) |k| {
         const life = 9 + float(k) * 3 + noise(seed, k) * 3;
         const part = float(age) / life;

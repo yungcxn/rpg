@@ -20,6 +20,8 @@ pub fn bytes_of(samples: usize) usize {
 pub const Clip = struct {
     data: []const u8 = &.{},
     len: u32 = 0,
+    // how wide it stands between the ears (audio/Width.zig): 0 one point, 255 the widest
+    width: u8 = 0,
 
     pub fn init(data: []const u8, len: u32) Clip {
         std.debug.assert(data.len == bytes_of(len));

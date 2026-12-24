@@ -18,7 +18,8 @@ fn cell(at: f64) f64 {
 }
 
 /// one bent plate off a big one's shell: flung turning, it bounces once and stays where it fell
-pub fn plate(pen: anytype, from: [2]f64, age: usize, out: f64, ground: f64) void {
+pub fn plate(on: anytype, from: [2]f64, age: usize, out: f64, ground: f64) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     const air = 22;
     const now = float(age);
     const bounce = part(age, air, air + 10);
@@ -76,6 +77,8 @@ pub fn apart(pen: anytype, source: anytype, foot: [2]f64, age: usize, how: Apart
     const voice = overtone.voices[how.level - 1];
     const heart = [2]f64{ x0, ground - 11 };
     const open = opening(age);
+    // its own px are a body's, white hot in the first frame
+    const body = cyborg_ink.in_light(pen, if (age < 1) &.{.snow} else &.{});
     if (how.level == 3 and age < hang) for (growth, 0..) |spike, k| {
         const long = spike[1] * ease.out(.cubic, part(age, k / 2, k / 2 + 5));
         const middle = cyborg_ink.polar(heart, spike[0], long * 0.9);
@@ -133,7 +136,7 @@ pub fn apart(pen: anytype, source: anytype, foot: [2]f64, age: usize, how: Apart
             const px = cell(base[0] + hum) + x - seed[0];
             const py = cell(y0) + y - seed[1];
             const shown = if (age < 1 and color != .ink) .snow else color;
-            pen.put(px, @min(py, lowest + 2), shown);
+            body.put(px, @min(py, lowest + 2), shown);
         };
         if (how.level == 2 and age < hang and age > 4) thread(pen, heart, base, age + k * 2);
     }

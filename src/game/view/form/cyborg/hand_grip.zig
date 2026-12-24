@@ -6,6 +6,7 @@ const palette = @import("palette");
 const Hands = @import("../../../art/form/cyborg/Hands.zig");
 const arm_band = @import("../../../art/form/cyborg/arm_band.zig");
 const base_sheet = @import("../../../art/base/sheet.zig");
+const cyborg_ink = @import("../../../art/form/cyborg/ink.zig");
 
 const cell_px = arm_band.cell * layout.tile_px;
 // his feet in a body's cell (arm_band.zig)
@@ -42,7 +43,8 @@ pub fn turned(dir: SheetStrip.Dir, deg: f64) f64 {
 }
 
 /// the body's own px round the hand, over what was drawn there
-pub fn close(pen: anytype, body: layout.Sprite, hand: [2]f64) void {
+pub fn close(on: anytype, body: layout.Sprite, hand: [2]f64) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     const shown: layout.Cell = @bitCast(body.cell);
     const left = @round(body.x);
     const top = @round(body.y);
@@ -67,7 +69,8 @@ pub fn close(pen: anytype, body: layout.Sprite, hand: [2]f64) void {
 }
 
 /// a flat, dithered copy of the body shown, `off` px from it: where he just was
-pub fn ghost(pen: anytype, body: layout.Sprite, off: [2]f64, color: palette.Color, keep: f64) void {
+pub fn ghost(on: anytype, body: layout.Sprite, off: [2]f64, color: palette.Color, keep: f64) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     const shown: layout.Cell = @bitCast(body.cell);
     const left = @round(body.x) + @round(off[0]);
     const top = @round(body.y) + @round(off[1]);

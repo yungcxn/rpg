@@ -75,9 +75,10 @@ what the code cannot say by itself.
   transcript names the new session, which takes the claims along. Code is one seat, not a file
   each: every build, test, golden and gate reads the one tree, the sheets are pngs git cannot
   merge, ./rpg is one file; two on code would need worktrees (ruled out) and still collide on the
-  sheets. A claim is seen before an edit (Edit, Write); a
-  shell write only after it: the hook then names the file, it cannot stop it. work and debt take a
-  lock around their files, the gate one for its whole run.
+  sheets. A claim is seen before an edit (Edit, Write); a shell write only after it: the hook then
+  names the file, it cannot stop it. Of the files that changed while a shell call ran only those
+  its command names are claimed (2026-12-24: one session's new files had gone to three others).
+  work and debt take a lock around their files, the gate one for its whole run.
 - work history (the user 2026-12-19, job work-history 2026-12-20): git is the store, nothing else
   grows: done.jsonl is gone and no hash is saved anywhere (a commit cannot hold its own hash).
   work done notes a step (a plain sentence, the note, the files changed since the step before,

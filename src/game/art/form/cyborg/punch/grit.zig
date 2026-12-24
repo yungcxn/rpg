@@ -58,7 +58,8 @@ pub fn off(pen: anytype, at: [2]f64, how: Blow) void {
 }
 
 // torn blades of grass, turning as they sail
-fn blades(pen: anytype, x: f64, how: Blow) void {
+fn blades(on: anytype, x: f64, how: Blow) void {
+    const pen = cyborg_ink.in_light(on, &.{});
     const life: f64 = if (how.last) 20 else 12;
     const age = float(how.age);
     if (age >= life) return;

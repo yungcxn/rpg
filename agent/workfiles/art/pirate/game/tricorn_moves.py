@@ -93,38 +93,41 @@ def hold(f, h, g, back=None, **k):
 WIDE = ((-2, 0, ''), (2, 0, '')); STEP_ = ((-1, -1, 'far'), (1, 2, 'knee')); FEET = ((-1, 0, ''), (1, 0, ''))
 # move: what it follows, {frame: state}. what a key does not name goes back to rest; up: what differs from behind. between keys all of it eases
 KEYS = dict(
-    light1=('', {3: dict(h=(-12, -14), g=7, x=-1, hat=(0, -1), legs=WIDE, tail=(2, 1), swing=-1, plait=(1, 1)), 6: dict(h=(-14, -9), g=7, sink=3, x=-2, head=(-1, 0), legs=WIDE, tail=(4, 2), lift=1, swing=-2, plait=(-2, -2)), 8: dict(h=(-7, -5), g=5, sink=3, x=0, head=(0, 1), legs=WIDE, tail=(3, 6), lift=3, swing=-2, plait=(-4, -4), open=1, up=dict(h=(-8, -9))),
-        10: dict(h=(3, -4), g=5, sink=3, x=2, head=(1, 2), legs=STEP_, tail=(7, 5), lift=4, swing=2, plait=(-2, -2), open=2, up=dict(h=(3, -11), head=(1, 0))), 13: dict(h=(5, -5), g=5, sink=3, x=2, head=(1, 1), legs=STEP_, tail=(3, 4), lift=1, swing=3, plait=(3, 3), open=1, up=dict(h=(5, -11), head=(1, 0)))}),
-    light2=('light1', {3: dict(h=(-3, -3), g=5, sink=4, head=(0, 2), legs=WIDE, tail=(2, 2), open=1, up=dict(h=(-7, -8), g=5, head=(0, 0))), 4: dict(h=(-7, -7), g=6, sink=2, head=(0, 1), legs=WIDE, tail=(3, 4), lift=2, plait=(1, 1), up=dict(h=(-9, -14))), 5: dict(h=(-10, -12), g=6, sink=0, hat=(0, -1), legs=((-1, 0, ''), (1, -1, 'far')), tail=(5, 6), lift=4, plait=(2, -2), open=1, up=dict(h=(-10, -20), g=9, tail=(3.5, 3.5), lift=2, legs=((-1, 0, ''), (1, -1, 'knee')))),
-        7: dict(h=(-10, -17), g=10, sink=0, x=1, head=(0, -1), legs=FEET, tail=(5, 4), lift=5, plait=(-1, 3), open=1, up=dict(h=(-10, -20), g=9, tail=(3.5, 3.5), lift=1)), 11: dict(h=(-10, -16), g=10, sink=1, x=1, legs=FEET, tail=(1, 1), plait=(1, -1), up=dict(h=(-10, -18), g=8))}),
-    light3=('light2', {3: dict(h=(-11, -9), g=6, sink=3, x=-1, legs=WIDE, tail=(2, 3), swing=-1, plait=(-1, -1)), 12: dict(h=(1, -4), g=5, sink=3, x=0, head=(0, 1), legs=STEP_, tail=(6, 4), lift=3, plait=(-3, -3), swing=-2, open=1, up=dict(h=(1, -11))), 16: dict(h=(4, -5), g=5, sink=3, x=1, head=(1, 1), legs=STEP_, tail=(2, 2), lift=.5, plait=(2, 2), swing=1, open=1, up=dict(h=(4, -11)))}),
+    light1=('', {3: dict(h=(-12, -14), g=7, x=-1, hat=(0, -1), legs=WIDE, tail=(2, 1), swing=-1, plait=(1, 1)), 6: dict(h=(-14, -9), g=7, sink=3, x=-2, head=(-1, 0), legs=WIDE, tail=(4, 2), lift=1, swing=-2, plait=(-2, -2)), 8: dict(h=(-7, -5), g=5, sink=3, x=0, head=(0, 1), legs=WIDE, tail=(3, 6), lift=3, swing=-2, plait=(-4, -4), open=1, up=dict(h=(-13, -12))),
+        10: dict(h=(3, -4), g=5, sink=3, x=2, head=(1, 2), legs=STEP_, tail=(7, 5), lift=4, swing=2, plait=(-2, -2), open=2, up=dict(h=(-12, -15), head=(2, 0))), 13: dict(h=(5, -5), g=5, sink=3, x=2, head=(1, 1), legs=STEP_, tail=(3, 4), lift=1, swing=3, plait=(3, 3), open=1, up=dict(h=(-11, -8), g=-24, head=(1, 0)))}),
+    light2=('light1', {3: dict(h=(-3, -3), g=5, sink=4, head=(0, 2), legs=WIDE, tail=(2, 2), open=1, up=dict(h=(-10, -6), g=-22, head=(2, 1))), 4: dict(h=(-7, -7), g=6, sink=2, head=(0, 1), legs=WIDE, tail=(3, 4), lift=2, plait=(1, 1), up=dict(h=(-12, -13), g=6, head=(1, 0))), 5: dict(h=(-10, -12), g=6, sink=0, hat=(0, -1), legs=((-1, 0, ''), (1, -1, 'far')), tail=(5, 6), lift=4, plait=(2, -2), open=1, up=dict(h=(-13, -20), g=9, tail=(3.5, 3.5), lift=2, legs=((-1, 0, ''), (1, -1, 'knee')))),
+        7: dict(h=(-13, -17), g=10, sink=0, x=1, head=(0, -1), legs=FEET, tail=(5, 4), lift=5, plait=(-1, 3), open=1, up=dict(h=(-12, -16), g=11, sink=1, x=-1, head=(1, 0), tail=(3.5, 3.5), lift=1, legs=WIDE)), 11: dict(h=(-13, -15), g=10, sink=1, x=1, legs=FEET, tail=(1, 1), plait=(1, -1), up=dict(h=(-11, -13), g=11, sink=2, x=-1, head=(1, 0), legs=WIDE))}),
+    light3=('light2', {3: dict(h=(-11, -9), g=6, sink=3, x=-1, legs=WIDE, tail=(2, 3), swing=-1, plait=(-1, -1)), 12: dict(h=(1, -4), g=5, sink=3, x=0, head=(0, 1), legs=STEP_, tail=(6, 4), lift=3, plait=(-3, -3), swing=-2, open=1, up=dict(h=(-14, -12), sink=4, head=(3, 0), tail=(8, 9), lift=5)), 16: dict(h=(4, -5), g=5, sink=3, x=1, head=(1, 1), legs=STEP_, tail=(2, 2), lift=.5, plait=(2, 2), swing=1, open=1, up=dict(h=(-13, -11), head=(2, 0), tail=(4, 4), lift=1))}),
     light4=('light3', {5: dict(h=(-8, -11), g=-9, sink=1, x=-1, head=(0, -1), legs=((-1, 0, ''), (2, 0, 'far')), tail=(1, 1), plait=(1, -1), up=dict(h=(-10, -4), g=-6, sink=3, head=(0, 1), legs=WIDE)), 7: dict(h=(-3, -2), g=5, sink=3, head=(0, 3), legs=STEP_, tail=(7, 7), lift=6, short=1, open=2, plait=(-2, 2), up=dict(h=(-8, -17), g=9, sink=2, head=(0, -1))),
         9: dict(h=(-3, -1), g=5, sink=4, head=(0, 2), legs=STEP_, tail=(8, 7), lift=5, short=1, open=2, plait=(-3, 3), up=dict(h=(-8, -18), g=9, sink=3, head=(0, -1))), 13: dict(h=(-3, -2), g=5, sink=3, head=(0, 2), legs=STEP_, tail=(3, 2), lift=1, plait=(1, -1), up=dict(h=(-8, -17), g=9, sink=3, head=(0, 0)))}),
-    charge_in=('', {4: dict(h=(-11, -9), g=6, sink=3, x=-1, head=(0, 0), legs=WIDE, tail=(1, 1), plait=(1, -1)), 6: dict(h=(-10, -8), g=5, sink=3, head=(0, 1), legs=WIDE, tail=(2, 2), lift=1, plait=(1, -1)), 9: dict(h=(-4, -7), g=5, sink=2, head=(0, 2), legs=STEP_, tail=(5, 4), lift=3, plait=(-1, 1), up=dict(h=(-4, -7), g=6))}),
-    charge_end=('charge', {2: dict(h=(-8, -8), g=5, sink=4, head=(0, -1), hat=(0, 1), legs=((-2, 1, ''), (2, 1, '')), tail=(3, 3), lift=1, plait=(-3, 3), open=2), 7: dict(h=(-10, -9), g=5, sink=4, head=(0, 1), legs=((-2, 1, ''), (2, 1, '')), tail=(1, 2), plait=(2, -2), open=1), 11: dict(h=(-11, -9), g=5, sink=2, legs=FEET, tail=(1, 0), plait=(-1, 0)), 15: dict()}),
-    tap=('', {3: dict(h=(-11, -14), g=8, sink=0, x=-1, head=(0, -1), legs=FEET, tail=(1, 1), plait=(1, 1)), 6: dict(h=(-10, -17), g=9, sink=1, x=-2, head=(-1, -1), legs=((-1, 0, ''), (2, -1, 'far')), tail=(2, 2), lift=1, plait=(2, 1), up=dict(h=(-10, -19), g=9)), 8: dict(h=(-6, -5), g=5, sink=3, x=1, head=(0, 3), legs=STEP_, tail=(6, 7), lift=6, short=1, open=2, plait=(-3, 2), up=dict(h=(-8, -17), g=9, sink=2, head=(0, -1))),
-        10: dict(h=(-5, -3), g=5, sink=4, x=1, head=(0, 3), legs=STEP_, tail=(7, 6), lift=5, short=1, open=2, plait=(-2, 3), up=dict(h=(-8, -14), g=8, head=(0, 0))), 13: dict(h=(-6, -4), g=5, sink=4, head=(0, 2), legs=STEP_, tail=(3, 2), lift=1, open=1, plait=(1, -2), up=dict(h=(-8, -13), g=8, head=(0, 0))), 17: dict(h=(-11, -8), g=6, sink=2, head=(0, 1), legs=FEET, tail=(1, 1), plait=(-1, 1)), 21: dict()}),
-    hold_up=('', {4: dict(h=(-10, -13), g=8, sink=2, legs=WIDE, hat=(0, 0), tail=(1, 1)), 7: dict(h=(-10, -16), g=10, sink=0, legs=WIDE, hat=(0, -1), tail=(2, 2), lift=1)}),
+    charge_in=('', {4: dict(h=(-11, -9), g=6, sink=3, x=-1, head=(0, 0), legs=WIDE, tail=(1, 1), plait=(1, -1)), 6: dict(h=(-10, -8), g=5, sink=3, head=(0, 1), legs=WIDE, tail=(2, 2), lift=1, plait=(1, -1)), 9: dict(h=(-4, -7), g=5, sink=2, head=(0, 2), legs=STEP_, tail=(5, 4), lift=3, plait=(-1, 1), up=dict(h=(-12, -9), g=6))}),
+    charge_end=('charge', {2: dict(h=(-8, -8), g=5, sink=4, head=(0, -1), hat=(0, 1), legs=((-2, 1, ''), (2, 1, '')), tail=(3, 3), lift=1, plait=(-3, 3), open=2, up=dict(h=(-12, -9))), 7: dict(h=(-10, -9), g=5, sink=4, head=(0, 1), legs=((-2, 1, ''), (2, 1, '')), tail=(1, 2), plait=(2, -2), open=1), 11: dict(h=(-11, -9), g=5, sink=2, legs=FEET, tail=(1, 0), plait=(-1, 0)), 15: dict()}),
+    tap=('', {3: dict(h=(-12, -14), g=8, sink=0, x=-1, head=(0, -1), legs=FEET, tail=(1, 1), plait=(1, 1), up=dict(h=(-13, -15), g=(14, -8))), 6: dict(h=(-13, -16), g=9, sink=1, x=-2, head=(-1, -1), legs=((-1, 0, ''), (2, -1, 'far')), tail=(2, 2), lift=1, plait=(2, 1), up=dict(h=(-13, -16), g=(15, -13), sink=3, head=(1, 0), legs=WIDE)), 8: dict(h=(-6, -5), g=(14, -10), sink=3, x=1, head=(0, 3), legs=STEP_, tail=(6, 7), lift=6, short=1, open=2, plait=(-3, 2), up=dict(h=(-15, -20), g=(15, -7), sink=1, head=(0, -1))),
+        10: dict(h=(-5, -3), g=(15, -9), sink=4, x=1, head=(0, 3), legs=STEP_, tail=(7, 6), lift=5, short=1, open=2, plait=(-2, 3), up=dict(h=(-15, -17), g=(15, -5), sink=3, head=(0, 0))), 13: dict(h=(-6, -4), g=(13, -7), sink=4, head=(0, 2), legs=STEP_, tail=(3, 2), lift=1, open=1, plait=(1, -2), up=dict(h=(-14, -13), g=(13, -5), head=(0, 0))), 17: dict(h=(-11, -8), g=6, sink=2, head=(0, 1), legs=FEET, tail=(1, 1), plait=(-1, 1)), 21: dict()}),
+    hold_up=('', {4: dict(h=(-12, -13), g=8, sink=2, legs=WIDE, hat=(0, 0), tail=(1, 1)), 7: dict(h=(-13, -15), g=10, sink=0, legs=WIDE, hat=(0, -1), tail=(2, 2), lift=1)}),
     hop=('', {1: dict(h=(-11, -8), g=6, sink=4, head=(0, 1), legs=WIDE, tail=(1, 1), plait=(-1, 1)), 3: dict(h=(-11, -9), g=6, sink=0, head=(0, -1), hat=(0, -1), legs=((-1, -1, 'knee'), (1, -2, 'knee')), tail=(5, 5), lift=5, plait=(2, -2), open=1), 6: dict(h=(-11, -10), g=(13, -14), sink=0, head=(0, 0), hat=(0, -1), legs=((-2, -2, 'knee'), (1, -1, 'knee')), tail=(7, 6), lift=7, short=1, plait=(3, -3), open=2), 8: dict(h=(-11, -9), g=(13, -11), sink=1, head=(0, 1), legs=((-2, 0, ''), (2, -1, 'knee')), tail=(6, 6), lift=5, plait=(1, -1), open=1),
         10: dict(h=(-11, -7), g=(12, -6), sink=5, head=(0, 2), legs=WIDE, tail=(3, 3), lift=1, plait=(-2, 2), open=2), 12: dict(h=(-11, -8), g=6, sink=3, legs=WIDE, tail=(1, 1), plait=(-1, 1), open=1), 17: dict()}))
 REST_END = {4: dict(h=(-11, -8), g=5, sink=2, legs=FEET, tail=(1, 2), plait=(-1, -1), swing=-1), 6: dict(h=(-11, -9), g=(8, -5), sink=1, plait=(1, 1), tail=(1, 0), swing=1), 8: dict()}
 for k_ in (1, 2, 3, 4): KEYS[f'light{k_}_end'] = (f'light{k_}', REST_END)
+KEYS['light1_end'] = ('light1', {**REST_END, 4: dict(REST_END[4], up=dict(h=(-13, -12)))})
 KEYS['light2_end'] = ('light2', {3: dict(h=(-11, -13), g=8, sink=1, legs=FEET, plait=(-1, 1)), 6: dict(g=(8, -5), sink=1, plait=(1, -1)), 8: dict()})
 KEYS['hold_go'] = ('hold_up', {k - 3: v for k, v in KEYS['tap'][1].items() if k > 3 and k != 21}); KEYS['hold_go'][1][19] = dict()
 # the pole by its own keys: frame: (screen angle, how long it looks, 'tip': it falls past the eye instead of swinging round)
 POLE = dict(
-    down=dict(rest=(-98, 100), charge=(90, 78), light1={3: (-126, 100), 6: (-160, 96), 7: (-202, 92), 8: (-238, 82), 9: (-262, 77), 10: (-274, 76), 13: (-296, 80)}, light2={3: (-268, 62), 4: (-250, 80), 5: (-218, 99), 6: (-150, 99), 7: (-110, 97), 11: (-97, 86)},
+    down=dict(rest=(-98, 100), charge=(90, 78), light1={3: (-126, 100), 6: (-160, 96), 7: (-202, 92), 8: (-238, 82), 9: (-262, 77), 10: (-274, 76), 13: (-296, 80)}, light2={3: (-268, 62), 4: (-250, 80), 5: (-218, 99), 6: (-160, 99), 7: (-114, 97), 11: (-97, 86)},
         light3={3: (-164, 99)}, light4={5: (96, 36, 'tip'), 6: (92, 66), 7: (90, 97), 8: (90, 95), 13: (89, 88)}, charge_in={6: (92, 36, 'tip'), 9: (90, 76)}, charge_end={7: (94, 56), 15: (-98, 100, 'tip')},
         tap={6: (-108, 76), 8: (94, 62, 'tip'), 9: (92, 72), 13: (93, 64), 21: (-98, 100, 'tip')}, hold_up={7: (-92, 100)}, hop={1: (-93, 74), 7: (-97, 96), 10: (-92, 80), 17: (-98, 100)}),
-    up=dict(rest=(-82, 100), charge=(-90, 78), light1={3: (-50, 100), 6: (14, 94), 7: (-10, 96), 8: (-52, 90), 9: (-84, 82), 10: (-94, 80), 13: (-116, 84)}, light2={3: (-92, 50), 4: (-90, 78), 5: (-88, 99), 7: (-86, 92), 11: (-83, 66)},
+    up=dict(rest=(-82, 100), charge=(-90, 78), light1={3: (-50, 100), 6: (14, 94), 7: (-12, 96), 8: (-48, 92), 9: (-76, 86), 10: (-92, 84), 11: (-112, 86), 12: (-135, 90), 13: (-156, 92)}, light2={2: (-178, 94), 3: (170, 92), 4: (-150, 95), 5: (-116, 99), 6: (-78, 99), 7: (-50, 97), 9: (-41, 94), 11: (-44, 92)},
         light3={3: (-18, 99)}, light4={5: (-86, 42), 6: (-88, 72), 7: (-90, 99), 8: (-90, 97), 13: (-89, 90)}, charge_in={6: (-86, 58), 9: (-90, 76)}, charge_end={7: (-85, 58), 15: (-82, 100)},
-        tap={6: (-78, 62), 7: (-85, 82), 8: (-90, 88), 9: (-90, 80), 13: (-88, 70), 21: (-82, 100)}, hold_up={7: (-88, 100)}, hop={1: (-88, 72), 7: (-83, 96), 10: (-88, 78), 17: (-82, 100)}))
+        tap={3: (-48, 94), 6: (36, 72), 7: (-22, 84), 8: (-68, 98), 9: (-74, 92), 13: (-74, 80), 21: (-82, 100)}, hold_up={7: (-88, 100)}, hop={1: (-88, 72), 7: (-83, 96), 10: (-88, 78), 17: (-82, 100)}))
 for f_, q in POLE.items():
-    for k_ in (1, 2, 3, 4): q[f'light{k_}_end'] = {8: (*q['rest'], 'tip')}
+    for k_ in (1, 2, 3, 4): q[f'light{k_}_end'] = {8: (*q['rest'], 'tip' if f_ == 'down' else '')}
     q['hold_go'] = {k - 3: v for k, v in q['tap'].items() if k != 21}; q['hold_go'][19] = q['tap'][21]
     a_ = 176 if f_ == 'down' else -4                 # light3: once round him on the field's plane, the blow ahead; it lies shorter towards us and away
     for i_ in range(9): p_ = math.radians(a_ - 64 * min(i_, 7) + (2 if i_ == 7 else 0) - 8 * (i_ == 8)); s_ = .72 * math.sin(p_); q['light3'][4 + i_] = (math.degrees(math.atan2(s_, math.cos(p_))), 96 * math.hypot(math.cos(p_), s_))
-    q['light3'][16] = (64, 80) if f_ == 'down' else (-116, 84)
+    q['light3'][16] = (64, 80) if f_ == 'down' else (-110, 84)
+POLE['up']['light1_end'] = {4: (-104, 97), 8: (-82, 100)}      # home over his right side, off the hat soon
+KEYS['light4', 'up', 1] = ('light3', {2: dict(h=(-13, -13), g=5, sink=2, head=(1, 0), legs=WIDE, tail=(2, 2), plait=(-1, 1)), **KEYS['light4'][1]}); POLE['up']['light4', 1] = {2: (-102, 88), **POLE['up']['light4']}      # at level 1 it follows light1: round his right side first, never a spearhead on the hat
 def mixed(a, b, k):
     if isinstance(a, dict): return {n: mixed(a[n], b[n], k) for n in a}
     if isinstance(a, str): return b if k >= .5 else a
@@ -133,11 +136,12 @@ def mixed(a, b, k):
 def before(name, l): return f'light{l}' if name == 'light4' else KEYS[name][0]      # a level's last blow follows the one it taps before
 def leaned(a, b, k, how):                            # the pole between two keys
     if how != 'tip': d = (b[0] - a[0] + 180) % 360 - 180; return a[0] + d * k, a[1] + (b[1] - a[1]) * k
-    v = [(math.cos(math.radians(q[0])) * q[1], math.sin(math.radians(q[0])) * q[1]) for q in (a, b)]; y = v[0][1] + (v[1][1] - v[0][1]) * k; x = v[0][0] + (v[1][0] - v[0][0]) * k; r = min(100, max(30, math.hypot(x, y)))
-    x = max(-.2 * r, min(.2 * r, x)) if abs(y) < 60 else x; return math.degrees(math.atan2(math.copysign(max(abs(y), 1), y), x if abs(y) > 25 else x * .3)) if abs(y) > 25 else math.copysign(90, y) - math.copysign(1, y) * x * .3, r
+    e = [math.asin(max(-1, min(1, math.sin(math.radians(q[0])) * q[1] / 100))) for q in (a, b)]; y = 100 * math.sin(e[0] + (e[1] - e[0]) * k); x = [math.cos(math.radians(q[0])) * q[1] for q in (a, b)]; x = x[0] + (x[1] - x[0]) * k
+    if abs(y) < 28: return math.copysign(90, y), 30  # it turns as a rod does, past the eye: here its end is seen round
+    x = max(-.4 * abs(y), min(.4 * abs(y), x)); return math.degrees(math.atan2(y, x)), max(31, min(100, math.hypot(x, y)))
 @functools.lru_cache(maxsize=None)
 def pole_at(name, f, i, l):
-    q = POLE[f].get(name)
+    q = POLE[f].get((name, l), POLE[f].get(name))
     if name in ('', 'charge') or q is None: return POLE[f]['charge' if name == 'charge' else 'rest']
     if i < 0: p = before(name, l); return pole_at(p, f, frames_of(p) - 1, l)
     ks = [-1, *q]; b = next((k for k in ks if k >= i), ks[-1]); v = q[b]
@@ -149,9 +153,9 @@ def state(name, f, i, l):
     full = lambda s: {**REST_AT, **{k: v for k, v in s.items() if k != 'up'}, **(s.get('up', {}) if f == 'up' else {})}
     def fist(s, i): g = s['g']; h = s['h']; a, n = pole_at(name, f, i, l); a = math.radians(180 - a if f == 'up' else a); return SIDE if g is None else (h[0] - math.cos(a) * g * max(.55, n / 100), h[1] - math.sin(a) * g * max(.55, n / 100)) if not isinstance(g, tuple) else g
     if name == '': return {**REST_AT, 'g': SIDE}
-    if name == 'charge': return {**REST_AT, 'h': (-4, -7), 'g': fist(dict(h=(-4, -7), g=5), 0), 'sink': 2, 'head': (0, 2), 'legs': STEP_, 'tail': (5, 5), 'lift': 4}
+    if name == 'charge': h = (-12, -8) if f == 'up' else (-4, -7); return {**REST_AT, 'h': h, 'g': fist(dict(h=h, g=5), 0), 'sink': 0, 'head': (0, 2), 'legs': STEP_, 'tail': (5, 5), 'lift': 4}
     if i < 0: p = before(name, l); return state(p, f, frames_of(p) - 1, l)
-    q = KEYS[name][1]; ks = [-1, *q]; b = next((k for k in ks if k >= i), ks[-1]); v = full(q[b]); v['g'] = fist(v, i)
+    q = KEYS.get((name, f, l), KEYS[name])[1]; ks = [-1, *q]; b = next((k for k in ks if k >= i), ks[-1]); v = full(q[b]); v['g'] = fist(v, i)
     if b <= i: return v
     a = max(k for k in ks if k < i); u = full(q[a]) if a >= 0 else dict(state(name, f, -1, l)); u['g'] = fist(u, i) if a >= 0 else u['g']; k = (i - a) / (b - a); return mixed(u, v, k if b - a < 4 else ease(k))
 def ease(k): return k * k * (3 - 2 * k)
@@ -161,26 +165,30 @@ def fronts(name, f, l):                              # [(Front, angle, how long,
         if name[:-1] == 'hold':                      # the jolt of a stage and the sway after it: the side's own numbers (tricorn.py raised)
             k = int(name[-1]); s = state('hold_up', f, 7, l); d = 1.5 * k * math.exp(-i * .35); a, long = pole_at('hold_up', f, 7, l); s = {**s, 'sink': max(0, d + .5 * math.sin(i * .8)), 'tail': (1.5 + k * .7 + math.sin(i * .7),) * 2, 'lift': .4 + k * .8, 'plait': (math.sin(i * .5) * k, -math.sin(i * .5) * k), 'open': .5 * k, 'hat': (0, -1 if 0 < i < 3 and k > 1 else 0)}
         else: s = state(name, f, i, l); a, long = pole_at(name, f, i, l)
-        behind = u
+        behind = u and not (name == 'light2' and i > 6 or name == 'light2_end' or name == 'light3' and i < 1)      # light2 ends with the pole laid over his back
         if name == 'light3' and 4 <= i <= 11:        # the pole goes round him, and his hands with it; behind him where the field is farther than he
             c = math.cos(math.radians(a)) * m; w = math.sin(math.radians(a)); behind = w < -.05; h = (10 * c - (c > 0), -8 + (4 if w > 0 else 7) * w); g = (h[0] - 5 * c, h[1] - 5 * w); b = i - 4
             s.update(h=h, g=g, sink=(1, 2, 3, 2, 1, 1, 2, 3)[b], x=round(1.4 * c), head=(0, (0, 1, 1, 0, 0, 0, 1, 1)[b]), legs=(WIDE, WIDE, STEP_, STEP_, WIDE, WIDE, STEP_, STEP_)[b], tail=(5 + 3 * c, 5 - 3 * c), lift=(3, 5, 5, 6, 6, 5, 5, 5)[b], swing=-3 * w, plait=(4 * w * m, 4 * w * m), open=2)
+            if u and i == 11: s.update(h=(-14, -12), g=(-12, -8), x=1, sink=4, head=(3, 1), tail=(9, 10), lift=7, legs=((-3, 0, ''), (2, 1, 'knee')))      # the hit: beside his hat, never out of it
         if s['g'] == SIDE: s['g'] = None              # at rest the drawn sleeve
-        p = hold(f, back=behind if name == 'light3' else None, wave=1.3 * i, **s); p.over = u and not behind; out_.append((p, a, long, behind))
+        p = hold(f, back=behind if name == 'light3' else None, wave=1.3 * i, **s); p.over = u and not behind; turn = name == 'light3' and 4 <= i < 11; p.grip = u and behind and name != 'light4' and not turn; p.fist = 'eye' if long == 30 else not turn and not (u and name == 'light4' and i > 1); out_.append((p, a, long, behind))
     if n: return out_
     low_ = dict(h=(-11, -10), g=None); long = 100
-    if name == 'charge': ps = [stride(f, i, True) for i in (0, 1, 3, 4, 5, 7)]; a, long = POLE[f]['charge']; s = state('charge', f, 0, l); low_ = dict(h=s['h'], g=s['g']); ang = [a] * 6
+    if name == 'charge': ps = [stride(f, i, True) for i in (0, 1, 3, 4, 5, 7)]; a, long = POLE[f]['charge']; s = state('charge', f, 0, l); low_ = dict(h=s['h'], g=s['g']); ang = [a] * 6; longs = [long] * 6
     else:
         n, _, pose = ACTS[name]; ps = [pose(f, i) if name != 'idle' else Front(i=i) for i in range(n)]
         ang = [-98 + (5 * math.cos((i - 1) * math.pi / 4) if name == 'run' else 2 * math.cos((i - 1) * math.pi / 4) if name == 'walk' else 0) for i in range(n)] if name in ('idle', 'walk', 'run', 'tired') else dict(dash=(-100, -94, -92, -92, -96), land=(-92, -92, -94, -98, -98, -98), hurt=(-122, -114, -102, -100, -98))[name]
         if u: ang = [-180 - a for a in ang]
+        longs = dict(dash=(100, 84, 70, 70, 84), land=(92, 100, 100, 100, 100, 100)).get(name, (long,) * n)
+        if u and name == 'dash': ang, longs = (-78, 90, 74, 72, 78), (64, 30, 62, 68, 40)      # it trails behind him: at us
+        if u and name == 'land': ang[0], longs = -88, (52, 88, 100, 100, 100, 100)
     for i, p in enumerate(ps):                       # only his sword arm changes; the other swings on
         q = low_; p.hat = (p.hat[0], max(-1, p.hat[1])); p.dive = max(p.dive, name == 'charge')
-        if name == 'dash' and i: q = dict(h=(-9, -12), g=None)
+        if name == 'dash' and i: q = dict(h=(-13, -11), g=None)
         if name == 'hurt': q = dict(h=((-14, -14), (-13, -10), (-12, -8), (-12, -8), (-11, -10))[i], g=None)
         if name == 'tired': q = dict(h=(-11, -9), g=None)
-        r = hold(f, back=u and name == 'charge', **q); s = 1 if u else 0; o = p.arms[1 - s]; p.arms = r.arms if name == 'charge' else (r.arms[0], o) if s == 0 else (o, r.arms[1])
-    return [(p, a, long, u and (name == 'charge' or any(q[-1] == 'back' for q in p.arms))) for p, a in zip(ps, ang)]
+        r = hold(f, back=u and name == 'charge', **q); s = 1 if u else 0; o = p.arms[1 - s]; p.arms = r.arms if name == 'charge' else (r.arms[0], o) if s == 0 else (o, r.arms[1]); p.grip = u and (name == 'charge' or bool(p.bow))
+    return [(p, a, v, u and (name == 'charge' or name != 'dash' and any(q[-1] == 'back' for q in p.arms))) for p, a, v in zip(ps, ang, longs)]
 TICKS = dict(idle=8, walk=5, run=3, dash=3, land=4, hurt=4, tired=10)
 def moves(name, f, level):
     l = KEYED or level; fr = fronts(name, f, l) if f != 'right' else [(p, a, 100, False) for p, a in (based(name, l) if name in TICKS else right(name, l))]; out_ = []; at, what = HIT.get(name, (-1, ''))
@@ -188,9 +196,15 @@ def moves(name, f, level):
         a = (a + 180) % 360 - 180; t = TICKS.get(name) or ((2, 1) * 3)[i] if name in TICKS or name == 'charge' else 2
         out_.append(Frame(p, t, a, None, behind, f == 'up', what if i == at else '', long=round(long)))
     return out_
+END = ((' uuu ', 'uWWyu', 'uWyyu', ' uuu '), ('  sss  ', ' sWWWs ', 'yyWWyyy', ' sWyys ', '  sss  '), ('s  sss  s', ' ssWWWss ', '  sWWso  ', ' ooWsooo ', 'o  ooo  o'))
 def held(level):                                     # pointed at us the butt goes under his arm, never over his face; shortened (long) it shortens along itself, its head whole
-    s = Stub(level); back = s.back
-    def pole(at, ang, long=100): low_ = math.sin(math.radians(ang)); s.back = 5 if low_ > .5 else back if long == 100 or low_ < -.1 else 6; s.back = max(3, s.back * long / 100) if long < 100 and low_ < -.1 else s.back; return T.Flag.poled(s, at, ang, long / 100)
+    s = Stub(level); back = s.back; whole_ = T.shape # down to 42; under that the head shortens too, and at 30 it points at the eye: its end, round, beside the fist
+    def pole(at, ang, long=100):
+        low_ = math.sin(math.radians(ang)); s.back = 5 if low_ > .5 else back if long == 100 or low_ < -.1 else 6; s.back = max(3, s.back * long / 100) if long < 100 and low_ < -.1 else s.back
+        if long <= 30: e = END[level - 1]; x0, y0 = at[0] - len(e[0]) // 2, at[1] + round(4 * low_) - len(e) // 2; return ink(T.tinted({(x0 + i, y0 + j): c for j, r in enumerate(e) for i, c in enumerate(r) if c != ' '}, T.SK().pole[level - 1]))
+        n, k = s.L * long / 100, min(1, .45 + .55 * (long - 30) / 12); T.shape = lambda fn, *a: whole_(lambda u, v: fn(u if u <= n else n + (u - n) / k, v), *a)
+        try: return T.Flag.poled(s, at, ang, long / 100)
+        finally: T.shape = whole_
     return pole
 def off(level): return None
 def red_back(px, sink):                              # Cap.cell (tricorn.py 46): the picked strips draw the coat's back red where the shared body has it brown
@@ -199,6 +213,11 @@ def dress(px, f, level, p):
     if f == 'right': return red_back(px, p.sink)
     if f == 'up' and getattr(p, 'over', False):      # the turn takes the pole over his back: both arms lie on the coat
         px = dict(px); [lay(px, move(flung(level, s, a, p.sink), round(p.x), 0)) for s, a in zip((-1, 1), p.arms) if a[0] == 'to']
+    if f == 'up' and getattr(p, 'grip', False):      # what he holds behind him he holds beside him: the arm outside his back lies over the coat's wings
+        px = dict(px); [lay(px, {q: c for q, c in move(flung(level, s, a, p.sink, True), round(p.x), 0).items() if (q[0] + .5 - p.x) * s > 8}) for s, a in zip((-1, 1), p.arms) if a[0] == 'to' and (s > 0 or not p.bow)]
+    if getattr(p, 'fist', True):                     # the fist on the pole lies over all beside his head: base.py's coat, cuffs and the shade under his hat eat it
+        s = 1 if f == 'up' else -1; a = p.arms[f == 'up']; x, y = hands(f, level, p)[0] if a[0] == 'to' else (0, 0)
+        if ((x + .5 - p.x) * s > 8 or getattr(p, 'fist', 0) == 'eye') and sum(px.get((x + i, y + j)) in ('o', 'u') for i in (-1, 0, 1) for j in (-1, 0, 1)) < 6: px = dict(px); lay(px, ink({(x + i, y + j): 'u' if i > 0 and j > -1 else 'o' for i in (-1, 0, 1) for j in (-1, 0, 1)}))
     if f == 'up' and getattr(p, 'bow', 0):           # bent over, his plaits still hang down his back (base.py's bowed back leaves them out)
         px = dict(px); top = min(y for x, y in px if px[x, y] == 'r' and abs(x) < 4) + 1; [lay(px, move(swing(t, d), round(p.x + p.head[0]) - 2 * s, top + 13)) for s, t, d in zip((-1, 1), plaits(level, f), p.plait)]
     return px

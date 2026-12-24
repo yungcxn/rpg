@@ -4,10 +4,10 @@
 #include <string.h>
 #include <stdlib.h>
 #define SS 4
-#define CW 192
-#define CH 144
-#define FX 96
-#define FY 104
+#define CW 304
+#define CH 208
+#define FX 152
+#define FY 144
 #define SW (CW * SS)
 #define SH (CH * SS)
 #define RING 14
@@ -23,9 +23,10 @@ static int X0, X1, Y0, Y1;
 static const float light[3] = {-0.4615f, 0.5538f, 0.6923f};
 
 void begin(float c, float s) {
+    static int first = 1;
+    if (first) { first = 0; X0 = 0; X1 = SW; Y0 = 0; Y1 = SH; }
+    for (int y = Y0; y < Y1; y++) for (int x = X0; x < X1; x++) { depth[y * SW + x] = -1e9f; mats[y * SW + x] = NONE; }
     cc = c; ss_ = s; X0 = SW; X1 = 0; Y0 = SH; Y1 = 0;
-    for (int i = 0; i < SW * SH; i++) depth[i] = -1e9f;
-    memset(mats, NONE, sizeof mats);
 }
 static void view(const float *p, float *o) { o[0] = p[0] * cc + p[1] * ss_; o[1] = p[1] * cc - p[0] * ss_; o[2] = p[2]; }
 static V vert(const float *v, const float *n, const float *a) {
@@ -201,7 +202,10 @@ void contour(u8 *col, const u8 *m, const u16 *p, const float *d, const u8 *seam,
     lone(0, col);
     static u8 was[CW * CH];
     memcpy(was, col, CW * CH);
-    for (int i = CW; i < CW * CH - CW; i++) if (!was[i] && (was[i - 1] || was[i + 1] || was[i - CW] || was[i + CW])) col[i] = 'k';
+    for (int y = 1; y < CH - 1; y++) for (int x = 1; x < CW - 1; x++) {
+        int i = y * CW + x;
+        if (!was[i] && (was[i - 1] || was[i + 1] || was[i - CW] || was[i + CW])) col[i] = 'k';
+    }
 }
 // what every frame ends with (bodies/finish.py): lone px gone but where keep says, ink round him, small holes inked
 void finish(u8 *col, const u8 *keep) {

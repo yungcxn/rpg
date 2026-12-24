@@ -28,15 +28,16 @@ rules of all
   the dead who rise (zombie), stone while he stands (gargoyle), gallop in steps (horse), late cuts,
   cloth, taunts (leopard), flag, gun, anchor, X marks, ship and kraken, a storming crew (pirate).
 
-levels (2026-12-24, sub wolf-levels-page): a set starts at the picked level 1 and has one idea, a
-second shape at 2, something that lives at 3. Drawn: skinned (his pelt crawls back up him), winter
-(ice grows on him, a blow bursts it), bone (blades and spine too big for the hide), inside (a man
-pushes under the hide), rye (a wave through burnt corn fur), breaker (his back fur rears up as
-a bigger wolf and bites), fog (his hind half comes late). Found, not drawn: evening on him (ink, one
-line of low light, his shadow stands on two legs and strikes after him), the hair inside (bare black
-hide, fur bursts out at a blow), out of the tar and the bog (he melts where he stands, black
-strings), bitten through (a hole, ribs, a heart that stops and kicks), the hounds that hang on (dead
-jaws grown into his flanks), the man's arms (six limbs), still changing, the caul.
+levels (picked 2026-12-24: the breaker, turned: kb/design/forms.txt). A set started at the picked
+level 1 and had one idea, a second shape at 2, something that lives at 3. Drawn: skinned (his pelt
+crawls back up him), winter (ice grows on him, a blow bursts it), bone (blades and spine too big for
+the hide), inside (a man pushes under the hide), rye (a wave through burnt corn fur), breaker (his
+back fur rears up as a bigger wolf and bites), fog (his hind half comes late). Found, not drawn:
+evening on him (ink, one line of low light, his shadow stands on two legs and strikes after him),
+the hair inside (bare black hide, fur bursts out at a blow), out of the tar and the bog (he melts
+where he stands, black strings), bitten through (a hole, ribs, a heart that stops and kicks), the
+hounds that hang on (dead jaws grown into his flanks), the man's arms (six limbs), still changing,
+the caul.
 
 1 claws: Bare Claws
 look: 1 short chipped horn, one broken off. 2 long black sickles, wine at the root, they click on

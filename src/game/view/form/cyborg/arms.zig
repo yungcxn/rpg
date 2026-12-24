@@ -109,3 +109,33 @@ test "every arm: a hand and a drawn cell for each of its bodies, as its list sta
         };
     }
 }
+
+test "every playable arm: struck with, its steel is in the light of the hour as he is" {
+    const t = std.testing;
+    const test_util = @import("../../../system/test_util.zig");
+    var buffers: Sorted.Buffers(max_sprites, 0) = .{};
+    for ([_]arm_band.Arm{ .staff, .fangs, .punch, .pipe, .fork }) |arm| {
+        var game = Game.init();
+        game.mobs.n = 0;
+        game.skilltree.arms.set(arm, 1);
+        game.player.form = .cyborg;
+        game.player.arms.held = arm;
+        game.player.dir = .right;
+        for (0..4) |tick| game.step(if (tick == 0) test_util.press(.attack) else .empty);
+        try t.expectEqual(.attack, game.player.mode);
+        const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 1));
+        var layer: Layer = undefined;
+        var sorted = buffers.sorted();
+        inline for (arms) |own| if (own == arm) {
+            layer.begin(.{ body.x - 100, body.y - 60 });
+            files.get(own).add(&sorted, &layer, &game, body, cull.bottom(body));
+        };
+        var lit: usize = 0;
+        for (sorted.items[0..sorted.n]) |item| {
+            const size: layout.Size = @bitCast(item.s.size);
+            lit += @intFromBool(!size.unlit);
+        }
+        errdefer std.debug.print("{t}: {d} of {d} lit\n", .{ arm, lit, sorted.n });
+        try t.expect(lit > 20);
+    }
+}

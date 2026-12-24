@@ -111,7 +111,7 @@ pub const raised = .{
 };
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-pub const sounds: Sounds = .{ .swing = .cyborg_fangs_air, .hit = .cyborg_fangs_snap };
+pub const sounds: Sounds = .{ .swing = .cyborg_fangs_swing_1, .hit = .cyborg_fangs_hit1_1 };
 pub const hit_sprays = Spray.none;
 /// the body each move shows (art/form/cyborg/fangs.zig)
 pub const bodies: []const Shown = &.{

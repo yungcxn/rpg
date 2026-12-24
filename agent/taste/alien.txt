@@ -1,0 +1,49 @@
+taste alien: the user's verdicts on the grey alien's bodies and weapons (job alien-form), in their
+words. What all forms share: taste/forms.txt. The page they answered: 2026-12-24-alien-weapons.
+
+2026-12-24 rule his weapon round: "i want as high quality and as thought through and detailed and
+  visually enhanced and complete and big-in-variety and original (and so on) previews as possible"
+
+the answer to the first page (2026-12-24, evening)
+2026-12-24 mixed the grey one's colour: "i wanted the grey one to be really grey and not have a blue
+  skin", then at the end "lets keep alien 1, i wanted a recolor now but lets not do that. lets
+  create a greyish (in the color of the weapon 9) really light alien thats fully new for the weapon
+  9" (read as: the first body stays as it is, the grey goes to a new one)
+2026-12-24 wish levels of the bodies: "id like more changes between levels for the aliens. its near
+  the state what i want but i still fear that its a bit boring. suggest levels near the ones where
+  we are at, growing some a bit (not much!) is also okay"
+2026-12-24 mixed Plumb: "mix between stolen weight and the gravity pull. the levitate stack is
+  really good, but should not require mobs to have additional sprites really. what i did not like
+  for the way done is the ground slam. so suggest out of those 2 3 hybrids"
+2026-12-24 yes Shard, It Learns: "it learns is nice, but we need a full new alien form for this
+  weapon ... also recolor the weapon so we have a distinctly colored and graphically created alien
+  and a recolored weapon ... it learns should steal a mobs mechanic aswell"
+2026-12-24 mixed Red Arms: "id like 4) to use the flame or fire stacks we have in game heavily, B is
+  good, think about movement aswell we can get creative here aswell with a custom leap/roll/dodge.
+  suggest 3 new on base of handed round., and movement sprites maybe similar to larder?"
+2026-12-24 yes Nerve, One Nerve: "also good as a auto target weapon, with each new hit starting from
+  the player going through the chain and it then getting the new enemy with a hit. we could have
+  distance requirements between connected pears ... if player, then a b c is connected, and c is too
+  far from b, then c is disconnected. if a leaves region of player, all are. and if b from a its
+  just b and c who are free. the hold heavy should shock like the driver but all in the chain, with
+  the nearest being shocked the most, as the electrical signal logically fades wrt the distance. but
+  we need a new alien for that aswell and a recolor for the nerve"
+2026-12-24 yes Mantis, Twice: "for mantis, twice is really good (6 A)"
+2026-12-24 no Husk: "7 i did not like. id like a chameleon mechanic for this alien where only
+  outline and eyes are drawn, and enemies dont see him"
+2026-12-24 mixed Lure, It Goes Ahead: "A is nice, but id like the biting monster to come from the
+  ground, and the head dongle does not fit sadly to the player, it needs proper rethinking. maybe we
+  do a new alien for that, a lamp fish like alien thats yellow and blue (darkish) and has these eyes
+  above"
+2026-12-24 yes Lure, the coat of Sea Sparkle (heavy held): "i want that heavy hold effect of sea
+  sparkle on the attack i chose somehow aswell i love it. anywhere i dont know where tho"
+2026-12-24 yes Colony, Next in Line: "id like next in line ... support all light enemies. id like to
+  have the besieged enemies to be dropped as items to the ground like in B, so the player needs to
+  take them, and the weaponry if reached max length is just dropping the oldest like in a queue -
+  just puffing away. and the key parts are neither consumable nor vanish, they stay until dropped
+  out of queue"
+2026-12-24 rule code: "in code we need exhaustive checks that if a mob gets added and its not in the
+  code-switch, that compilation refuses through errors. zig is good there. note that somewhere so it
+  does not get lost" (Shard and Colony)
+2026-12-24 wish the next page: "i want the next preview be complete like this, with all weapons and
+  aliens"

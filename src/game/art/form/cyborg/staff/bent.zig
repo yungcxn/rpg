@@ -49,12 +49,13 @@ pub const Open = struct {
 
 /// open: the pieces stay straight and long, the line bends only at the links; the far leaf's root
 pub fn open(
-    pen: anytype,
+    on: anytype,
     scratch: *Scratch,
     path: []const [2]f64,
     how: Open,
     look: shaft.Look,
 ) [2]f64 {
+    const pen = cyborg_ink.in_light(on, shaft.burns(look));
     var far: f64 = 0;
     var end = path[0];
     for (0..3) |k| {
@@ -85,7 +86,8 @@ fn links(pen: anytype, a: [2]f64, b: [2]f64) void {
     }
 }
 
-pub fn draw(pen: anytype, scratch: *Scratch, bow: Bow, look: shaft.Look) void {
+pub fn draw(on: anytype, scratch: *Scratch, bow: Bow, look: shaft.Look) void {
+    const pen = cyborg_ink.in_light(on, shaft.burns(look));
     const long = 3 * shaft.piece;
     // the shade first, whole, so that no step of the curve cuts into the light
     for ([_]Color{ .blue, .sky }) |tone| for (0..long * 2 + 1) |i| {
@@ -107,5 +109,5 @@ pub fn draw(pen: anytype, scratch: *Scratch, bow: Bow, look: shaft.Look) void {
         scratch.put(p[0], p[1], accent.lit[0]);
         scratch.put(p[0] + 1, p[1], accent.lit[1]);
     };
-    scratch.lay(pen, accent.lit_edge, look.floor);
+    scratch.lay(on, accent.lit_edge, look.floor);
 }

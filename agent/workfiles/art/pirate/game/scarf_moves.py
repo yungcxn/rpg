@@ -96,13 +96,33 @@ SCRIPT = dict(
     call=(REST, PASS, Key(3, 'both', 's', (7, 11, 4), 14, 8, -5, 4, 0, (0, 0, 2), (1, 0, 0), -1, 0), UP),
     order=(UP, Key(3, 'out', 's', (10, 14, 1), -16, 10, (-11, 11, 3), 3.5, 0, (0, 0, 1), (1, 0, 0), 0, 0, '', 1), Key(2, 'both', 's', (9, 23, 3), 12, -2, (-14, 20, 1), -2, 0, (0, -1, 0), (8, 6, 0), 3, 0, '', 1), key(UP, 5, 'both')),
     let=(UP, Key(2, 'out', 's', (9, 13, 2), 14, 4, (-9, 10, 3), 3, 0, (0, 0, 2), (3, 2, 0), 0, 0), Key(3, 'both', 's', (-4, 11, 4), 18, -10, -5, 2.5, 0, (0, 0, 1), (1, 0, 0), 0, 0), key(REST, 5)))
+# from behind the pole goes from hand to hand over his head: tipped across, the other hand takes it beside the hat. a blow goes past the hat, never out of it
+OVER = Key(2, 'both', 'o', (-13, 16, 1), 4, 44, (13, 14, 2), 1, 0, (-1, 0, 0), (2, 1, 0), 1, 1)
+BACK = Key(2, 'both', 'o', (-14, 15, 1), 4, -16, (12, 9, 2), 1.5, 0, (1, 0, 0), (3, 1, 0), 1, -1)
+SPY = key(SEEK, 4, grip=(14, 13, 0), other=(-8, 15, 3))
+OWN = dict(down=dict(
+    swing=(*SCRIPT['swing'][:6], Key(3, 'both', 's', (-5, 10, 6), 63, -10, -5, 1.5, -1, (-1, 0, 2), (2.5, 2, 2), 1, -1, '', 1), Key(1, 'both', 's', (-6, 10, 5), 31, -9, -5, 1.5, 0, (0, 0, 1), (2, 1, 1), 0, 0, '', 1), key(REST, 4)),
+    tap=(*SCRIPT['tap'][:4], *(key(k, k.n, k.how, other=o) for k, o in zip(SCRIPT['tap'][4:6], ((-14, 8, -4), (-15, 9, -6)))), *SCRIPT['tap'][6:])), up=dict(
+    stab=(REST, OVER, Key(3, 'both', 's', (15, 8, -5), 82, 14, (-13, 9, 2), 3, 1, (-2, 0, -3), (1, 0, 0), -1, 1, tilt=-.04), Key(1, 'both', 's', (15, 7, -7), 84, 14, (-13, 10, 3), 3.5, 1, (-2, 0, -4), (0, 0, 0), -1, 1, tilt=-.04),
+        Key(3, 'line', 's', (13, 14, 12), 72, 3, (-15, 8, -9), 1, 0, (-3, 0, 5), (7, 6, 0), 3, -1, 's', 2, 1, -.08), Key(2, 'out', 's', (13, 15, 14), 72, 2, (-16, 9, -10), 1, 0, (-3, 0, 6), (8, 6, 0), 3, -1, 's', 2, 1, -.08),
+        Key(3, 'both', 's', (13, 17, 4), 20, -34, (-13, 15, 1), 1.5, 0, (-1, 0, 2), (4, 2, 0), 1, 0, '', 1), key(BACK, 2), key(REST, 3)),
+    swing=(REST, OVER, Key(3, 'both', 's', (12, 17, -1), -20, 24, (-12, 10, 2), 2.5, 1, (0, 0, -2), (1, 0, 0), 0, 1), COCK,
+        Key(4, 'line', 's', (13, 17, 7), 62, -14, (-14, 11, -4), 1, -1, (-2, 0, 4), (6, 5, 1.5), 3, -2, 'o', 2, 1), Key(2, 'out', 's', (11, 19, 9), 58, -46, (-14, 14, -2), 1.5, -2, (-2, 0, 5), (5, 4, 2), 2, -3, 'o', 2, 1, -.04),
+        Key(2, 'both', 's', (11, 19, 5), 20, -50, (-14, 15, 1), 1.5, -1, (-1, 0, 2), (3, 2, 2), 1, -2, '', 1), key(BACK, 2), key(REST, 4)),
+    glass=(REST, OVER, SPY),
+    tap=(REST, OVER, Key(3, 'both', 's', (15, 14, -2), -28, 12, (-12, 9, 4), 3.5, 1, (1, 0, -2), (0, 0, 0), -1, 1), Key(5, 'out', 's', (12, 22, 1), 2, 2, (-14, 11, 1), -1, 0, (0, 0, 0), (4, 3, 0), 2, 0, '', 1),
+        Key(3, 'line', 's', (13, 11, 9), 84, 8, (-15, 9, -5), .5, 1, (-1, 0, 2), (5, 4, -2), 2, 1, 's', 1), Key(5, 'out', 's', (13, 11, 11), 86, 6, (-15, 10, -6), 0, 1, (-1, 0, 3), (4, 2, -2), 1, 1, 's', 1), Key(2, 'both', 's', (12, 17, 4), 16, -36, (-13, 15, 1), 1.5, 0, (0, 0, 1), (2, 1, 0), 0, 0), key(BACK, 1), key(REST, 3)),
+    glass_let=(SPY, key(SCRIPT['glass_let'][1], 3, grip=(13, 15, -1)), key(COCK, 4, 'both')), order=(UP, Key(3, 'out', 's', (13, 16, 1), -16, 8, (-12, 11, 3), 2.2, 0, (0, 0, 1), (1, 0, 0), 0, 0, '', 1), Key(2, 'both', 's', (11, 23, 3), 12, -2, (-14, 20, 1), -2, 0, (0, 0, 0), (8, 6, 0), 3, 0, '', 1), key(UP, 5, 'both')),
+    call=(REST, OVER, Key(3, 'both', 's', (12, 13, 3), 14, 10, (-13, 9, 3), 4, 0, (0, 0, 2), (1, 0, 0), -1, 0), UP),
+    let=(UP, Key(2, 'out', 's', (12, 17, 2), 14, -34, (-13, 15, 1), 3, 0, (0, 0, 2), (3, 2, 0), 0, 0), key(BACK, 3, sink=2.5), key(REST, 5))))
 STEER = dict(steer=UP, steer_ahead=key(UP, 4, grip=(8, 18, 7), tip=24, side=0, other=(-14, 16, 5), sink=1.5, head=(0, 1, 7), coat=(6, 5, 0), step='s', short=1), steer_back=key(UP, 4, grip=(11, 20, -3), tip=-18, side=4, other=(-13, 9, 4), sink=1.5, head=(0, 0, -5), coat=(2, 0, 0), fling=-1, open=0),
     steer_left=key(UP, 4, grip=(6, 20, 1), tip=0, side=-28, other=(-16, 12, 0), sink=.5, x=-2, head=(-2, 0, 0), coat=(4, 2, 3), sway=-2, fling=0, tilt=-.05), steer_right=key(UP, 4, grip=(12, 18, 1), tip=0, side=28, other=(-12, 18, 1), sink=.5, x=2, head=(2, 0, 0), coat=(4, 2, -3), sway=2, fling=0, tilt=.05))
+STEER_UP = dict(steer_left=key(STEER['steer_left'], 4, grip=(12, 20, 1)))      # from behind his fist stays beside the hat
 def mix(a, b, t): return tuple(mix(p, q, t) for p, q in zip(a, b)) if isinstance(a, tuple) else a + (b - a) * t
 def second(k):                                      # where the second hand is: a spot, or on the pole
     if isinstance(k.other, tuple): return k.other
     return tuple(g + d * k.other for g, d in zip(k.grip, along(k.tip, k.side)))
-def swapped(k): return key(k, k.n, k.how, hold='so'[k.hold == 's'], grip=second(k), other=-k.other if not isinstance(k.other, tuple) else k.grip)
+def swapped(k): return key(k, k.n, k.how, side=k.side * (.45 if isinstance(k.other, tuple) else 1), hold='so'[k.hold == 's'], grip=second(k), other=-k.other if not isinstance(k.other, tuple) else k.grip)
 def tween(a, b, t):
     if a.hold != b.hold: a = swapped(a)
     o = key(b, b.n, b.how); [setattr(o, n, mix(getattr(a, n), getattr(b, n), t)) for n in ('grip', 'tip', 'side', 'sink', 'x', 'head', 'coat', 'fling', 'sway', 'open', 'short', 'tilt')]
@@ -136,11 +156,11 @@ def seen_(f, k, eye=False):                         # his body as a Front, the w
     return Front(sink=k.sink, x=m * k.x, head=hd, hat=(-.3 * hd[0], getattr(k, 'late', 0)), tilt=m * k.tilt, plait=(sw - k.fling, sw + k.fling), arms=pair(arms), legs=pair(legs), tail=(max(0, t + c), max(0, t - c)) if d else (max(0, t - c), max(0, t + c)), lift=up if d else min(3.2, up), wave=getattr(k, 'wave', 0), swing=m * c * .5, open=k.open, short=k.short if d else 0)
 def framed(f, k, ticks, hit='', eye=False):
     s = f == 'up'; v, long = aimed(f, k.tip, k.side); past = k.tip > -12 if s else k.tip < -12; p = seen_(f, k, eye); mine = k.hold == 's'; g = Glass((90, -95)[s]) if eye else None
-    return Frame(p, ticks, v if mine else None, g if mine else v, past if mine else False, (s if eye else False) if mine else past, hit, long if mine else 100, ((30, 100)[s] if eye else 100) if mine else long)
+    return Frame(p, ticks, v if mine else None, g if mine else v, past if mine else False, (s if eye else False) if mine else past, hit, long if mine else 100, ((30, 60)[s] if eye else 100) if mine else long)
 def steered(name, f, ref):                          # frames 0 to 3 he leans into it, then a round: he gives and takes, the hem runs, the free hand feels the wind
     out_ = []; t = 0; first = 0 if name == 'steer' else 4; whole_ = sum(k.ticks for k in ref[first:])
     for i, k in enumerate(ref):
-        w = 0 if i < first else 2 * math.pi * (t + k.ticks / 2) / whole_; t += k.ticks if i >= first else 0; o = tween(UP, STEER[name], min(1, (i + 1) / 4)) if first else key(UP, 0); s1, s2, c2 = math.sin(w), math.sin(2 * w), math.cos(2 * w) - 1
+        w = 0 if i < first else 2 * math.pi * (t + k.ticks / 2) / whole_; t += k.ticks if i >= first else 0; o = tween(UP, STEER_UP.get(name, STEER[name]) if f == 'up' else STEER[name], min(1, (i + 1) / 4)) if first else key(UP, 0); s1, s2, c2 = math.sin(w), math.sin(2 * w), math.cos(2 * w) - 1
         o.half = 1 if o.step and i > 1 else .4; o.sink += .5 * s2; o.side += 2.5 * s1; o.tip += 2 * s2; a, u, d = o.other; o.other = (a + .8 * s1, u + 1.6 * s2, d); a, u, d = o.grip; o.grip = (a, u - .5 * s2, d); T_, L_, C = o.coat
         o.coat = (T_ + .9 * s2, max(0, L_ + .4 * c2), C + 1.1 * s1); o.sway += 1.2 * math.sin(2 * w - 1); o.fling += .5 * c2; o.wave = i * 1.2 if i < first else 12 * w / math.pi; out_.append(framed(f, o, k.ticks))
     return out_
@@ -149,9 +169,9 @@ def faced(name, f, level):
     if name in STEER: return steered(name, f, ref)
     if name == 'glass_hold':                        # he breathes, the glass goes along what he looks at
         out_ = []; t = 0; whole_ = sum(k.ticks for k in ref)
-        for k in ref: w = 2 * math.pi * (t + k.ticks / 2) / whole_; t += k.ticks; o = key(SEEK, 0, sink=2.5 + .6 * math.sin(w), side=16 + 3 * math.sin(w), coat=(1.6 + math.cos(w), 0, .8 * math.sin(w)), sway=.9 * math.sin(w - 1)); o.wave = 8 * w / math.pi; out_.append(framed(f, o, k.ticks, '', True))
+        for k in ref: w = 2 * math.pi * (t + k.ticks / 2) / whole_; t += k.ticks; o = key((SEEK, SPY)[f == 'up'], 0, sink=2.5 + .6 * math.sin(w), side=16 + 3 * math.sin(w), coat=(1.6 + math.cos(w), 0, .8 * math.sin(w)), sway=.9 * math.sin(w - 1)); o.wave = 8 * w / math.pi; out_.append(framed(f, o, k.ticks, '', True))
         return out_
-    w = played(SCRIPT[name]); out_ = []; at = 0
+    w = played(OWN[f].get(name, SCRIPT[name])); out_ = []; at = 0
     for k in ref: m = at + k.ticks // 2 - 1; at += k.ticks // 2; out_.append(framed(f, w[m], k.ticks, k.hit, name == 'glass' and m > 1))
     return out_
 def back_of(f, v): return f == 'up' and (v + 180) % 360 - 180 < 8      # from behind: what points up the screen lies past him
@@ -160,19 +180,14 @@ def base_faced(name, f, i):
     if name == 'idle': return Frame(Front(i=i, sink=(0, 0, 0, 1, 1, 1, 0, 0)[i], hat=(0, (0, 0, 0, -1, 0, 0, 1, 0)[i]), arms=(('to', -14, -9, -14, -6), (0, 0, ''))) if s else Front(i=i, hat=(0, (0, 0, 0, -1, 0, 0, 1, 0)[i]), arms=((0, 0, ''), T(13, -9, 14, -6))), 8, None, a, behind2=s)
     if name in ('walk', 'run'): p = stride(f, i, name == 'run'); y = -9 - round(p.sink) * (name == 'walk'); h = T(13, y, 14, -6) if not s else T(-14, y, -14, -6); p.arms = (p.arms[0], h) if not s else (h, p.arms[1]); return Frame(p, TICKS[name], None, a, behind2=s)
     if name == 'dash':
-        p = dash(f, i); h = (T(-9, -14, -14, -10), T(-11, -13, -14, -9), T(-11, -13, -14, -9), T(-11, -13, -14, -9), T(-10, -11, -14, -7))[i]; m = lambda h: ('to', -1 - h[1], h[2], -1 - h[3], h[4]); v = (-104, -98, -96, -96, -100)[i]
-        if s: h = (T(12, -8, 14, -11),) * 5; h = h[i]; v = (40, 72, 80, 80, 40)[i]; p.arms = (p.arms[0], h)
-        else: p.arms = (h, p.arms[1])
-        return Frame(p, 3, v, None, back_of(f, v))
-    if name == 'land':
-        p = land(f, i); hold_ = [(T(7, -9, -5, -4), T(9, -14, 14, -9)), (T(8, -9, -4, -4), T(10, -14, 14, -9)), (T(8, -9, -4, -4), T(10, -14, 14, -9)), (T(8, -9, -4, -4), T(10, -14, 14, -9)), ((-1, 0, ''), T(13, -11, 14, -7)), ((0, 0, ''), T(13, -9, 14, -6))][i]; far = i > 3
-        if s: hold_ = [(T(-6, -9, 13, -7, 'back'), T(-11, -14, -14, -9)), ((1, 0, ''), T(-14, -11, -14, -7)), ((0, 0, ''), T(-14, -9, -14, -6))][0 if i < 4 else i - 3]; p.arms = hold_[::-1]
-        else: p.arms = hold_
-        return Frame(p, 4, None if far else -90, a if far else None, s, s)
+        p = dash(f, i); h = (T(13, -12, 14, -8), T(14, -14, 14, -9), T(14, -14, 14, -9), T(14, -14, 14, -9), T(14, -13, 14, -8))[i] if not s else (T(-14, -11, -14, -7), T(-14, -17, -14, -11), T(-14, -18, -14, -12), T(-14, -18, -14, -12), T(-14, -15, -14, -10))[i]
+        v = (-74, -62, -57, -59, -70)[i] if not s else (-114, -150, 170, 166, -158)[i]; p.arms = (p.arms[0], h) if not s else (h, p.arms[1]); return Frame(p, 3, None, v, behind2=s)
+    if name == 'land':                              # the pole's foot bites with his boots, he rises along it
+        p = land(f, i); y = (-13, -15, -15, -14, -11, -9)[i]; h = T(13, y, 14, y + 4) if not s else T(-14, y, -14, y + 4); p.arms = (p.arms[0], h) if not s else (h, p.arms[1]); return Frame(p, 4, None, ((-82, -87, -88, -88, -88, -88), (-114, -96, -92, -92, -92, -92))[s][i], behind2=s)
     if name == 'hurt':
-        p = hurt(f, i); m = -1 if s else 1; p.hat = ((m, -1), (m, -1), (m, -1), (0, 1), (0, 0))[i]; p.tilt = (.1 * m, .12 * m, .05 * m, 0, 0)[i]; p.sink, p.head, p.bow = ((p.sink, p.head), (p.sink, p.head), (3.5, (0, 0)), (4, (0, 1)), (2, (0, 0)))[i] + (0,) if s else (p.sink, p.head, 0); h = [(15, -16, 14, -10), (14, -11, 14, -8), (12, -11, 14, -8), (12, -11, 14, -8), (13, -10, 14, -6)][i]; v = (-58, -68, -82, -84, -88)[i]; h = T(*h) if not s else T(-1 - h[0], h[1], -h[2], h[3]); v = v if not s else -180 - v
+        p = hurt(f, i); m = -1 if s else 1; p.hat = ((m, -1), (m, -1), (m, -1), (0, s), (0, 0))[i]; p.head = p.head if s or i not in (2, 3) else (0, 1); p.tilt = (.1 * m, .12 * m, .05 * m, 0, 0)[i]; p.sink, p.head, p.bow = ((p.sink, p.head), (p.sink, p.head), (3.5, (0, 0)), (4, (0, 1)), (2, (0, 0)))[i] + (0,) if s else (p.sink, p.head, 0); h = [(15, -16, 14, -10), (14, -11, 14, -8), (12, -11, 14, -8), (12, -11, 14, -8), (13, -10, 14, -6)][i]; v = (-58, -68, -82, -84, -88)[i]; h = T(*h) if not s else T(-1 - h[0], h[1], -h[2], h[3]); v = v if not s else -180 - v
         p.arms = (p.arms[0], h) if not s else (h, p.arms[1]); return Frame(p, 4, None, v, behind2=s)
-    p = tired(f, i); b = (0, -1, 0, 1)[i]; p.sink, p.head, p.bow = (3.5 + .8 * b, (0, 1), 0) if s else (p.sink, p.head, 0); h = T(12, -12 - b, 14, -8) if not s else T(-13, -10 - b, -14, -7); p.arms = (p.arms[0], h) if not s else (h, p.arms[1]); return Frame(p, 10, None, (-86, -94)[s] + b, behind2=s)
+    p = tired(f, i); b = (0, -1, 0, 1)[i]; p.sink, p.head, p.bow = (3.5 + .8 * b, (0, 1), 0) if s else (p.sink, p.head, 0); h = T(12, -12 - b, 14, -8) if not s else T(-14, -11 - b, -14, -7); p.arms = (p.arms[0], h) if not s else (h, p.arms[1]); return Frame(p, 10, None, (-86, -94)[s] + b, behind2=s)
 @functools.lru_cache(maxsize=None)
 def moves_(name, f, level):
     if name in TICKS: return [base_right(name, i) if f == 'right' else base_faced(name, f, i) for i in range(ACTS[name][0])]
@@ -182,14 +197,20 @@ def moves(name, f, level): return moves_(name, f, level)
 def tool(level):                                    # long: hundredths of it that show; the shaft gives way, fork and fist stay whole
     c, me, _ = captain.deck(level, ()); me.tick(); L, B = captain.LONG, captain.BACK_
     def draw(at, ang, long=100):
-        if isinstance(ang, Glass): return lens(at) if long < 50 else captain.glass(at, ang)
+        if isinstance(ang, Glass): return lens(at) if long < 50 else tube(at) if long < 100 else captain.glass(at, ang)
         if long == 100: return me.weapon(at, ang)
+        if long < 40: return points(level, at)
         captain.LONG, captain.BACK_ = tuple(max(12, round(n * long / 100)) for n in L), tuple(max(4, round(n * long / 100)) for n in B)
         try: w = captain.pole(level)[0]; w.me = me; return w(at, ang)
         finally: captain.LONG, captain.BACK_ = L, B
     return draw
 EYE = ('.kkkkk.', 'kksssok', 'ksWyyok', 'ksyybok', 'ksybbok', 'koooouk', '.kkkkk.')
 def lens(at): return {(at[0] - 9 + x, at[1] - 3 + y): c for y, r in enumerate(EYE) for x, c in enumerate(r) if c != '.'}      # it looks at us: a brass ring on his eye, sky in it
+ENDS = {1: ('..yy..', '.yWWy.', 'yWWWWb', '.yWWb.', '..bb..'), 2: ('..s..........o.', '.ss...yy....rr.', 'yWy..yWWb..yWy.', 'yWb..yWWb..yWb.', '.bbybbWWbbybb..', '......bb.......'), 3: ('..s............o..', '.sss...sWs....rrr.', 'sWWo..sWWWo..sWWo.', 'sWWo..sWWWo..sWWo.', '.sWo...WWo...sWo..', '..ossooWWoosooo...', '.......oo.........')}
+def points(level, at):                              # the pole looks at us: its three points in a row under the fist, the bar between them
+    r = ENDS[level]; return ink({(at[0] - len(r[0]) // 2 + x, at[1] + 3 + y): c for y, l in enumerate(r) for x, c in enumerate(l) if c != '.'})
+TUBE = ('yWb', 'sWs', 'www', 'swu', 'www', 'sss', 'wkw')
+def tube(at): return ink({(at[0] - 1 + x, at[1] - 9 + y): c for y, r in enumerate(TUBE) for x, c in enumerate(r)})      # from behind: brass, dark rings, the far rim with a glint
 def dress(px, f, level, p):                         # the black bottle at his hip (captain.py belt), over all but his back and an arm laid across it
     if f == 'up' or f == 'down' and isinstance(p, Front) and p.arms[0][0] == 'to' and p.arms[0][1] > -4: return px
     x, y = (round(3 + getattr(p, 'hip', 0) * .3), -4 + round(p.sink)) if f == 'right' else (-7 + round(getattr(p, 'x', 0)), -5 + round(min(1, p.sink)))

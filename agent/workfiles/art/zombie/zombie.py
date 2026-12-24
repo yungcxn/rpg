@@ -14,11 +14,11 @@ def lerp(a, b, k): return a + (b - a) * k
 def moved(px, dx, dy): dx, dy = round(dx), round(dy); return {(x + dx, y + dy): c for (x, y), c in px.items()} if dx or dy else dict(px)
 def turned(px, at, deg):                            # whole px, nearest, round a px of his frame
     if not px or abs(deg) < 1: return dict(px)
-    a = math.radians(deg); u, v = math.cos(a), math.sin(a); R = math.ceil(max(math.hypot(x - at[0], y - at[1]) for x, y in px)) + 1; out = {}
+    a = math.radians(deg); u, v = math.cos(a), math.sin(a); ax, ay = math.floor(at[0] + .5), math.floor(at[1] + .5); R = math.ceil(max(math.hypot(x - ax, y - ay) for x, y in px)) + 1; out = {}
     for X in range(-R, R + 1):
         for Y in range(-R, R + 1):
-            c = px.get((round(X * u + Y * v + at[0]), round(-X * v + Y * u + at[1])))
-            if c: out[round(X + at[0]), round(Y + at[1])] = c
+            c = px.get((math.floor(X * u + Y * v + ax + .5), math.floor(-X * v + Y * u + ay + .5)))
+            if c: out[X + ax, Y + ay] = c
     return out
 @functools.lru_cache(maxsize=None)
 def layers(level, f, walk):

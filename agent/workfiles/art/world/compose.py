@@ -166,7 +166,7 @@ for x in range(END_E, END_E+26): toe = wall_foot[END_E-1]+1+14*np.sin((x-END_E+4
 STAIRS = (392, 470, 546)
 for x in STAIRS: f = wall_foot[x]; lay(line([(x, 812), (x, f-2)], 3, True)); k[f-1:f+1, x-1:x+2] = K['stairs']
 for x, l in ((-48, 13), (-30, 20), (-11, 26)):                             # the groynes, stones he can walk on
-    m = line([((196+x)*3, wall_foot[(196+x)*3]+2), ((194+x)*3, (280+l*.5)*3), ((191+x)*3, (280+l)*3)], 3); box_ = box(m, 1, 0) & (k == K['creek']); k[box_] = K['flat']; k[m & (k != K['sea'])] = K['stones']
+    m = line([((196+x)*3, wall_foot[(196+x)*3]+2), ((194+x)*3, (280+l*.5)*3), ((191+x)*3, (280+l)*3)], 3); box_ = box(m, 1, 0) & (k == K['creek']); k[box_] = K['flat']; k[m & (k != K['sea']) & (k != K['wall'])] = K['stones']
 # the two creeks of the flat are trees: a trunk at the sea, forks, thin arms toward the land, threads a tile wide. x, y, width
 TREES = [[[(604, 917, 12), (606, 906, 10), (599, 896, 8.4), (601, 886, 7), (607, 877, 6), (603, 866, 5), (611, 854, 3.6), (616, 847, 2.2), (615, 841, 1)], [(599, 892, 5), (595, 885, 4.4), (587, 877, 3.6), (578, 867, 2.7), (566, 858, 1.2)], [(606, 878, 4.4), (618, 873, 3.8), (631, 863, 2.8), (645, 856, 1.2)],
     [(580, 869, 1.4), (582, 861, 1), (579, 856, 1), (582, 851, 1)], [(572, 862, 1), (564, 864, 1), (559, 862, 1)], [(610, 855, 1.4), (620, 851, 1), (626, 846, 1)], [(604, 866, 1.4), (597, 861, 1), (596, 854, 1)], [(612, 875, 1.4), (617, 866, 1), (624, 862, 1)], [(632, 862, 1), (633, 856, 1), (638, 851, 1)], [(603, 901, 2), (612, 896, 1.4), (616, 890, 1)]],
@@ -199,7 +199,8 @@ for y, x in zip(range(686, 707), np.interp(np.arange(686, 707), (686, 690, 694, 
 # giant woods: a rim seen from outside, the inside set back so that no view shows both, joined by a step through (links)
 FLOOR = ('bog', 'floor', 'petals'); links, inside = [], np.zeros((H, W), bool)
 rng = np.random.default_rng(12); INSET = (29, 23)                              # twice the widest view (420 x 240 px, layout.max_view) and a crown
-gates = {0: ((276, 559), (188, 427)), 1: ((513, 451), (508, 345)), 2: ((750, 558), (856, 427))}; moved = {}; ends = []
+gates = {0: ((276, 559), (188, 427)), 1: ((513, 451), (508, 345)), 2: ((750, 558), (856, 427))}; ends = []
+ROUND = {0: [(250, 505, 13, 7)], 1: [(470, 409, 13, 7), (520, 400, 14, 9), (570, 409, 16, 10), (430, 385, 14, 9)], 2: [(810, 480, 13, 8), (755, 523, 14, 7)]}   # what the road inside goes round by: x, y, w, h
 PASS = {0: (180, 412), 1: (517, 341), 2: (864, 425)}                        # where the road from the north comes down beside the ring
 def hollow(x, y, how, far=12):
     """the hollow giant (ends.txt): x, y the tile he changes woods on. ring: the way goes in to the north, foot row y + 1. trunk: to the south, corner row y + 2"""
@@ -212,10 +213,7 @@ for i in range(3):
     k[room] = K[('moss', 'floor', 'petals')[i]]; ys, xs = np.nonzero(room)
     (sx, sy), (nx_, ny_) = gates[i]
     a = min(zip(xs, ys), key=lambda q: abs(q[0]-sx)*3-q[1]); b = min(zip(xs, ys), key=lambda q: abs(q[0]-nx_)*3+q[1]); a, b = (int(a[0]), int(a[1])-2), (int(b[0]), int(b[1])+2)
-    mids = []
-    for n, x, y, w, h, new in places:
-        if new and giant[y, x] == i+1:
-            fit = shut(room, w//2+2, h//2+2); fy, fx = np.nonzero(fit); j = np.argmin(np.hypot(fx-x, fy-y)); moved[n] = (int(fx[j]), int(fy[j]), w, h); mids.append(moved[n])
+    mids = ROUND[i]
     stops = [(q[0], q[1]+q[3]//2) for q in mids]                             # the shortest round, with bends where nothing asks for one
     import itertools; hop = lambda p: sum(np.hypot(u[0]-v[0], u[1]-v[1]) for u, v in zip(p, p[1:])); stops = min(([a, *q, b] for q in itertools.permutations(stops)), key=hop)
     stops[1:1], stops[-1:-1] = [(a[0], a[1]-8)], [(b[0], b[1]+8)]; bent = [stops[0]]
@@ -234,7 +232,6 @@ for i in range(3):
         n = nd.gaussian_filter(rng.random((H, W)), 5); k[room & (k == K['moss']) & (n > np.quantile(n[room], .55))] = K['bog']
     hollow(*a, 'trunk'); hollow(*b, 'ring'); k[sy+2:sy+7, sx-2:sx+3] = K['road']; hollow(sx, sy, 'ring'); turn(*PASS[i], nx_, ny_)
     links += [((sx, sy), a), ((nx_, ny_), b)]; print(GIANT[i], 'inside', int(room.sum()), 'trunks', len(got), 'from', a, 'to', b)
-# rooms cut into the woods for the mobs to come, each with a way 3 wide to the nearest open ground
 def solid(): return ~WALK[k] | (faces(high) & (k != K['road']) & (k != K['bridge']))
 def reach():
     f = ~solid(); lab, _ = nd.label(f); s = {lab[594, 510]}; more = True
@@ -244,16 +241,22 @@ def reach():
             p, q = lab[ay-2:ay+4, ax-2:ax+3], lab[by-2:by+3, bx-2:bx+3]; p, q = set(p[p > 0]), set(q[q > 0])
             if (p & s and not q <= s) or (q & s and not p <= s): s |= p | q; more = True
     return np.isin(lab, [v for v in s if v])
-for n, x, y, w, h, new in places:
-    if not new or n in moved: continue
-    if giant[y, x]: continue
-    R = reach() & (giant == 0); d, (iy, ix) = nd.distance_transform_edt(~R | np.isin(k, [K['bridge']]), return_indices=True); to = (int(ix[y, x]), int(iy[y, x])); wob = rng.integers(-6, 7)
-    room = ((X-x)/(w/2+2.5))**4+((Y-y)/(h/2+2.5))**4 <= 1; way = line([(x, y), ((x+to[0])/2+wob, (y+to[1])/2+wob), to], 3); woods = (k >= K['wood_mixed']) & (k <= K['wood_shore'])
-    k[(room | way) & woods] = K['grass']; moved[n] = (x, y, w, h); print('cut', n, (x, y), 'way to', to, round(float(d[y, x])))
+# glades for the mobs to come, cut into the woods: the box and 2 tiles round it, then an edge that swings; a way 3 wide or more to the nearest open ground
+ROOMY = {'lumberjack': 2.5}                                                 # tiles more: his four trees stand beside the box
+woods = (k >= K['wood_mixed']) & (k <= K['wood_shore']); trunks = nd.label(k == K['trunk'])[0]; outside = reach() & (giant == 0); hidden = ~box(outside, 28, 16)   # no view shows a glade in a giant wood and the land outside
+for i, (n, x, y, w, h, new) in enumerate(places):
+    if not new: continue
+    deep_in = giant[y, x]; cut = (giant == deep_in) & hidden & np.isin(k, [K[q] for q in GIANT+('trunk', 'bog')]) if deep_in else woods; off = nd.distance_transform_edt(~spot(x, y, w, h))
+    room = spot(x, y, w, h, 2) | (off <= 2+ROOMY.get(n, 0)+np.clip(1.8+1.7*rough(2.6, 200+i), 0, 4.5)); room = nd.binary_fill_holes(nd.binary_opening(room & (cut | WALK[k]), np.ones((3, 3)))); lab, _ = nd.label(room); room = lab == lab[y, x]
+    R = reach() & ~room & ((giant == deep_in) & inside if deep_in else giant == 0) & (k != K['bridge']); d, (iy, ix) = nd.distance_transform_edt(~R, return_indices=True); to = (int(ix[y, x]), int(iy[y, x])); wob = np.random.default_rng(300+i).integers(-6, 7) if d[y, x] > 24 else 0
+    m = (room | line([(x, y), ((x+to[0])/2+wob, (y+to[1])/2+wob), to], 4)) & cut; m |= np.isin(trunks, trunks[m & (trunks > 0)])         # never half a trunk
+    k[m] = K[('grass', 'moss', 'floor', 'petals')[deep_in]]; inside |= m & (deep_in > 0)
+    if deep_in: k[box(m, 15, 15) & WALK[k] & ~reach() | box(m, 15, 10) & woods] = K[GIANT[deep_in-1]]     # the wood it now shows is closed, all giants
+    print('glade', n, (x, y), 'way to', to, round(float(d[y, x])))
 # a fight needs open ground: no loose tree inside a place
 ground = nd.distance_transform_edt(k == K['tree'], return_indices=True)[1]
 for n, x, y, w, h, new in places:
-    x, y = moved.get(n, (x, y))[:2]; b = (slice(y-h//2, y-h//2+h), slice(x-w//2, x-w//2+w)); t = k[b] == K['tree']; k[b][t] = k[ground[0][b][t], ground[1][b][t]]
+    b = (slice(y-h//2, y-h//2+h), slice(x-w//2, x-w//2+w)); t = k[b] == K['tree']; k[b][t] = k[ground[0][b][t], ground[1][b][t]]
 # side ways to land that no road reached: the lowest step's west lawn, three hills
 for pts in (((208, 223), (208, 212), (222, 202), (224, 188)), ((388, 664), (388, 688), (366, 680), (353, 664), (338, 646)), ((600, 670), (600, 694), (566, 694), (524, 686)), ((872, 880), (872, 897))):
     lay(line(pts, 3))
@@ -261,7 +264,7 @@ for pts in (((208, 223), (208, 212), (222, 202), (224, 188)), ((388, 664), (388,
 rim = np.zeros((H, W), bool); rim[1:] = high[1:] > high[:-1]; deep = 3+np.round(3*nd.gaussian_filter1d(np.random.default_rng(5).random(W), 2.5, mode='wrap').clip(.3, .7)*2.5-2.25).astype(int)
 WOODS = (k >= K['wood_mixed']) & (k <= K['wood_shore']); kind = k[tuple(nd.distance_transform_edt(~WOODS, return_indices=True)[1])]; kind[Y > 780] = K['wood_shore']
 kept = np.zeros((H, W), bool)
-for n, x, y, w, h, new in places: x, y = moved.get(n, (x, y))[:2]; kept[y-h//2:y-h//2+h, x-w//2:x-w//2+w] = True
+for n, x, y, w, h, new in places: kept[y-h//2:y-h//2+h, x-w//2:x-w//2+w] = True
 SOFT = np.isin(k, [K[q] for q in ('grass', 'lawn', 'heather', 'moss', 'sand', 'flat', 'petals', 'tree')]); behind = np.zeros((H, W), bool)
 for y, x in zip(*np.nonzero(rim)):
     for d in range(1, deep[x]+1):
@@ -372,7 +375,7 @@ def check_tide(b, zones):
     top_byte = FLOOR_ZERO+int(np.ceil(100*FULL)); half = TIDE/TPS/2; ground = (~solid() & (high == 0) | (b < LAND) & (k == K['sea']) | zones['ebb']) & (k != K['none'])
     def around(x, y, w, h): y, x = int(y), int(x); return b[y-h//2:y-h//2+h, x-w//2:x-w//2+w]
     # what must stay dry at the highest flood of all
-    for n, x, y, w, h, new in places: assert around(*moved.get(n, (x, y))[:2], w, h).min() == LAND, n
+    for n, x, y, w, h, new in places: assert around(x, y, w, h).min() == LAND, n
     for u, v in links: assert min(around(*u, 9, 9).min(), around(*v, 9, 9).min()) == LAND, u
     for n in ('road', 'bridge', 'stairs', 'wall', 'hollow', 'log', 'trunk'): assert b[k == K[n]].min() == LAND, n
     for n in ('art38x86', 'art38x92'):
@@ -446,6 +449,13 @@ def check_tide(b, zones):
         print(f'  {where(j)}', 'dry' if t_ == LAND else f'{(t_-FLOOR_ZERO)/100:.2f}', n, f'{where(i)} ({(e_-FLOOR_ZERO)/100:.2f}):', ' | '.join(out))
     assert min(left[q].min() for q in (('common', 'walks', 'land'), ('full moon', 'runs', 'land'), ('common', 'walks', 'where he can stand'), ('full moon', 'walks', 'where he can stand'))) >= 0, 'no way back in time'
     assert left['way', 'common', 'walks'] < spells(way_[day]).max() and left['way', 'full moon', 'runs'] < spells(way_)[1:-1].min(), 'the ebb way shuts before he is across'
+def check_places(on_foot):
+    """every place's box is open ground of one height he can walk to, no road through it but where the place is one; a glade has 2 tiles more on each side"""
+    paved = {'spawn': 'road', 'puddle': 'road', 'plank bridge': 'bridge'}
+    for n, x, y, w, h, new in places:
+        b = spot(x, y, w, h); s = spot(x, y, w, h, 2) if new else b; on = {KINDS[v][0] for v in np.unique(k[s])} & {'road', 'bridge', 'stairs', 'creek', 'stones', 'ebb'}
+        assert on <= {paved.get(n)} and (on_foot | (k == K['tree']))[s].all() and on_foot[b].all() and np.ptp(high[s]) == 0, f'{n} at {x} {y} is not free: {on or "not walked to"}'
+    print('places free and walked to', len(places))
 def check_outline():
     """every edge of the high land can be laid with the rock pieces (rock.txt), roads and river cross it only where WAYS_UP and FALLS say so"""
     t = high.astype(int); down, side = t[:-1]-t[1:], t[:, :-1]-t[:, 1:]; rock = faces(high); passes, mouths = np.zeros((2, H, W), bool); is_ = lambda *names: np.isin(k, [K[n] for n in names])
@@ -474,13 +484,8 @@ if __name__ == '__main__':
     Image.fromarray(high*16).save(OUT+'map_height.png', optimize=True); os.makedirs(SCRATCH, exist_ok=True); np.savez_compressed(SCRATCH+'land.npz', k=k, high=high, reach=R)
     with open(OUT+'map_links.txt', 'w') as f: how = {(x, y): h for x, y, h in ends}; f.write('the giant woods: a step from one tile to the other, both ways (tiles x y). what stands there (ends.txt):\nring: he goes in to the north, its foot row is y + 1. trunk: to the south, its corner row is y + 2\n'+''.join(f'{a[0]} {a[1]} {how[a]}  {b[0]} {b[1]} {how[b]}\n' for a, b in links))
     n = np.bincount(k.ravel(), minlength=len(KINDS)); print({KINDS[i][0]: int(v) for i, v in enumerate(n)}); wood = n[K['wood_mixed']:K['wood_shore']+1].sum(); print('wood', wood, 'reach', int(R.sum()), 'kept', round(float((k > 0).mean()), 3))
-    S = solid() | False; bad = []
-    for n, x, y, w, h, new in places:
-        x, y = moved.get(n, (x, y))[:2]; b = (slice(y-h//2, y-h//2+h), slice(x-w//2, x-w//2+w)); hit = [KINDS[v][0] for v in np.unique(k[b][S[b]])]
-        if hit or not R[b].any(): bad.append((n, x, y, w, h, hit, bool(R[b].any())))
     F_ = walked(); lost = R & ~F_; lab, n = nd.label(lost); big = [(int(v), *(int(q) for q in nd.center_of_mass(lost, lab, i+1)[::-1])) for i, v in enumerate(np.bincount(lab.ravel())[1:]) if v > 40]
     print('reached only over an edge', int(lost.sum()), sorted(big, reverse=True)[:20]); print('open behind a rim', int((np.roll(rim, -1, 0) & F_).sum()))
-    print('places not walked to', [n for n, x, y, w, h, new in places if not F_[moved.get(n, (x, y))[1], moved.get(n, (x, y))[0]]])
-    both = box(R & inside, 14, 8) & box(R & ~inside, 14, 8); print('tiles seen from inside and outside', int(both.sum()))
-    print('places', len(places), 'moved', len(moved), 'bad', *bad, sep='\n  ')
+    check_places(F_)
+    both = box(R & inside, 14, 8) & box(R & ~inside, 14, 8); assert not both.any(), 'a view shows a giant wood and the land outside'
     b, zones = sea_floor(); Image.fromarray(b).save(OUT+'map_floor.png', optimize=True); check_tide(b, zones)

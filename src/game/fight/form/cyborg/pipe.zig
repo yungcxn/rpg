@@ -108,7 +108,7 @@ const third: Moves = blk: {
 pub const raised = .{ second, third };
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-pub const sounds: Sounds = .{ .swing = .cyborg_pipe_breath_1, .hit = .cyborg_pipe_slap_1 };
+pub const sounds: Sounds = .{ .swing = .cyborg_pipe_lash_1, .hit = .cyborg_pipe_splash1_1 };
 pub const hit_sprays = Spray.none;
 /// the body each move shows (art/form/cyborg/pipe.zig)
 pub const bodies: []const Shown = &.{

@@ -2,7 +2,7 @@
 # lies alone (a ground.py beside its film adds what it does to the ground); prints its line for src/game/art/mob/pack.zig
 import sys, os
 sys.dont_write_bytecode = True
-ROOT = '/home/can/Documents/rpg'; R = f'{ROOT}/agent/workfiles/art/mobs'; n = sys.argv[1]
+OUT = '/home/can/Documents/rpg'; ROOT = os.environ.get('TREE', OUT); R = f'{OUT}/agent/workfiles/art/mobs'; n = sys.argv[1]
 sys.path[:0] = [f'{R}/fights/{n}', f'{R}/fights', f'{R}/roster']; os.chdir(f'{R}/fights/{n}')
 import draw
 from show import Cell, RGB
