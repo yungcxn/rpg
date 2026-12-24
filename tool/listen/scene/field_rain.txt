@@ -1,5 +1,5 @@
 # the field at noon in rain, 30 s: the rain bed and drips, the birds hushed
 clock 12
 weather rain
-tp 40 30
+tp 510 589
 step 1800

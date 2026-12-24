@@ -2,7 +2,7 @@
 # steps back west; it unfolds, plants and counts, the burst
 clock 23
 weather clear
-tp 46 54
+tp 577 302
 step 30
 hold right
 step 165

@@ -1,6 +1,7 @@
 //! tests: the clouds in play: who smells, who is smoked, chaff on a lock, the sources
 
 const std = @import("std");
+const layout = @import("engine:shader/layout.zig");
 const fixed = @import("engine:fixed.zig");
 const input_control = @import("../../input/control.zig");
 const t = std.testing;
@@ -27,6 +28,7 @@ test "the Hedgecutter through tall plants throws chaff and a whisk; other blades
     const corner: @Vector(2, i32) = @intFromFloat(at);
     const box = [4]i32{ corner[0] - 4, corner[1] - 4, 8, 8 };
     var game = Game.init_plain();
+    game.clouds.follow(at);
     game.player.weapon = .bridgebreaker;
     system_world_cloud.cut(game.make_scene(), box);
     try t.expectEqual(@as(u4, 0), game.clouds.density_at(.chaff, at));
@@ -39,6 +41,8 @@ test "the Hedgecutter through tall plants throws chaff and a whisk; other blades
 test "every body breathes: scent under the player, musk under a nose, none under a mob" {
     var game = Game.init_plain();
     game.weather_forced = .{};
+    // in the herd's window, too far off for a fight
+    test_util.feet_at(&game, game.mobs.feet(0) + fixed.from_px(.{ 0, 14 * layout.tile_px }));
     for (0..wind.wind_ticks * 4) |_| game.step(.empty);
     const feet = fixed.to_float(game.player.feet_middle());
     try t.expect(game.clouds.density_at(.scent, feet) > 0);

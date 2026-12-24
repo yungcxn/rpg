@@ -13,7 +13,9 @@ pub const Bits = packed struct(u16) {
     lit: bool = false,
     // the map or a flat sprite: lies on the terrain, never part of a standing caster
     ground: bool = false,
-    _: u2 = 0,
+    // under a sprite that turned into shade: no sun gets there (layout.Cell.shimmer)
+    shade: bool = false,
+    _: u1 = 0,
 };
 
 // sprite rows above that light like the top row (map elevation fits)

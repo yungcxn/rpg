@@ -2,5 +2,5 @@
 # the chorus at its height near sunrise, thinning toward the morning
 clock 4.5
 weather clear
-tp 6 20
+tp 514 485
 step 3600

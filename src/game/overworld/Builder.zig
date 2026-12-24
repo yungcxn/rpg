@@ -16,13 +16,19 @@ const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 const tile_grid = @import("engine:tile/grid.zig");
 const Stamp = @import("../art/base/Stamp.zig");
+const Source = @import("Source.zig");
+const cliff = @import("cliff.zig");
+const lay = @import("lay.zig");
+const things = @import("things.zig");
+const Drops = @import("Fall/Drops.zig");
+const woods = @import("woods.zig");
 
 const Builder = @This();
 
 const max_interactables = interactable.max;
 const max_objects = entity_object.max;
 
-pub const max_props = 2048;
+const max_props = 2048;
 const max_placed = 32;
 const max_mobs = entity_mob.max;
 const max_lamps = 16;
@@ -30,12 +36,24 @@ const max_buzz = 8;
 const hazard_pad = 2;
 const max_hazards = 64;
 
-pub const Kind = enum(u8) { grass, path, sand };
+const Marks = [world_grid.h][world_grid.w]bool;
 
-kind: [world_grid.h][world_grid.w]Kind = @splat(@splat(.grass)),
-over: [world_grid.h][world_grid.w]u32 = @splat(@splat(cell.empty)),
-solid: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
-low: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
+source: *const Source,
+/// two a tile, as the renderer takes them
+cells: lay.Cells = @splat(@splat(@splat(cell.empty))),
+solid: Marks = @splat(@splat(false)),
+/// solid and taller than he is
+cover: Marks = @splat(@splat(false)),
+// something lies on it, and nothing else may
+taken: Marks = @splat(@splat(false)),
+seeds: woods.Grid = @splat(@splat(.{})),
+flats: std.ArrayList(layout.Sprite) = .empty,
+standing: std.ArrayList(Stand) = .empty,
+// the bridges' and falls', in the order they lie on each other
+decks: []const layout.Sprite = &.{},
+rising: []const things.Rising = &.{},
+sprays: []const Drops = &.{},
+rims: cliff.Rims = .{ .west = &.{}, .east = &.{} },
 props: [max_props]layout.Sprite = undefined,
 n_props: usize = 0,
 placed: [max_placed]baked.Placed = undefined,
@@ -48,9 +66,8 @@ n_mobs: usize = 0,
 obj_pos: [max_objects][2]i32 = undefined,
 obj_kind: [max_objects]entity_object.Id = undefined,
 n_objs: usize = 0,
-ledge: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
-shallow: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
-wood: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
+ledge: Marks = @splat(@splat(false)),
+shallow: Marks = @splat(@splat(false)),
 interactable_pos: [max_interactables][2]i32 = undefined,
 interactable_kind: [max_interactables]interactable.Kind = undefined,
 interactable_arg: [max_interactables]u8 = undefined,
@@ -66,9 +83,16 @@ pickup_item: [Progress.max_pickups]game_item.Id = undefined,
 n_pickups: usize = 0,
 heart_piece_tile: [Progress.max_heart_pieces][2]i32 = undefined,
 n_heart_pieces: usize = 0,
-cliff: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
-relic: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
+rocky: Marks = @splat(@splat(false)),
+relic: Marks = @splat(@splat(false)),
 tall: [world_grid.h][world_grid.w]art_ground.flora.Plant = @splat(@splat(.none)),
+
+/// what stands, by the row of its foot
+pub const Stand = struct { key: i32, sprite: layout.Sprite };
+
+pub fn stand(self: *Builder, gpa: std.mem.Allocator, one: layout.Sprite, key: i32) !void {
+    try self.standing.append(gpa, .{ .key = key, .sprite = one });
+}
 
 /// a broken map: the world tool's run fails with the message, so the build does
 pub fn fail(comptime fmt: []const u8, args: anytype) noreturn {
@@ -80,30 +104,51 @@ fn mark_relic(self: *Builder, x: i32, y: i32) void {
     self.relic[@intCast(y)][@intCast(x)] = true;
 }
 
-pub fn in_map(x: i32, y: i32) bool {
+fn in_map(x: i32, y: i32) bool {
     return x >= 0 and y >= 0 and x < world_grid.w and y < world_grid.h;
 }
 
-// grass with nothing on it, under it or over it
-pub fn bare_grass(self: *const Builder, x: usize, y: usize) bool {
-    const open = self.kind[y][x] == .grass and !self.solid[y][x];
-    return open and self.over[y][x] == cell.empty;
+// open ground off the roads with nothing on it
+pub fn is_bare(self: *const Builder, x: usize, y: usize) bool {
+    return self.is_open(x, y) and self.source.kind[y][x] != .road;
+}
+
+fn is_open(self: *const Builder, x: usize, y: usize) bool {
+    if (self.solid[y][x] or self.taken[y][x] or self.tall[y][x] != .none) return false;
+    return switch (self.source.kind[y][x]) {
+        .grass, .lawn, .heather, .moss, .road, .sand, .flat, .ebb, .field, .petals, .floor => true,
+        .none, .creek, .stones, .bog, .bridge, .sea, .river, .pool, .fall => false,
+        .wood_mixed, .wood_groves, .wood_river, .wood_rowan, .wood_pine, .wood_shore => false,
+        .giant_drowned, .giant_red, .giant_sakura, .trunk, .tree, .wall, .stairs => false,
+        .hollow, .log, .wood_night => false,
+    };
 }
 
 pub fn require_free(self: *Builder, x: i32, y: i32) void {
     if (!in_map(x, y)) return;
-    if (!self.bare_grass(@intCast(x), @intCast(y))) fail("tile {d},{d} is taken", .{ x, y });
+    if (!self.is_bare(@intCast(x), @intCast(y))) self.fail_at(x, y);
 }
 
-pub fn require_free_box(self: *Builder, x: i32, y: i32, wide: usize, high: usize) void {
+/// the same where a road may run
+pub fn require_open(self: *Builder, x: i32, y: i32) void {
+    if (!self.is_open(@intCast(x), @intCast(y))) self.fail_at(x, y);
+}
+
+fn fail_at(self: *const Builder, x: i32, y: i32) noreturn {
+    const kind = self.source.kind[@intCast(y)][@intCast(x)];
+    fail("tile {d},{d} is taken: {t}", .{ x, y, kind });
+}
+
+fn require_free_box(self: *Builder, x: i32, y: i32, wide: usize, high: usize) void {
     for (0..wide) |i| for (0..high) |j| {
         self.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
     };
 }
 
-pub fn set_solid(self: *Builder, x: i32, y: i32) void {
+fn set_solid(self: *Builder, x: i32, y: i32) void {
     if (!in_map(x, y)) return;
     self.solid[@intCast(y)][@intCast(x)] = true;
+    self.cover[@intCast(y)][@intCast(x)] = true;
 }
 
 pub fn flatten_last(self: *Builder) void {
@@ -113,18 +158,13 @@ pub fn flatten_last(self: *Builder) void {
 
 pub fn set_low(self: *Builder, x: i32, y: i32) void {
     self.set_solid(x, y);
-    self.low[@intCast(y)][@intCast(x)] = true;
+    self.cover[@intCast(y)][@intCast(x)] = false;
 }
 
-pub fn area(self: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, kind: Kind) void {
-    var y = y0;
-    while (y <= y1) : (y += 1) {
-        var x = x0;
-        while (x <= x1) : (x += 1) {
-            self.require_free(x, y);
-            self.kind[@intCast(y)][@intCast(x)] = kind;
-        }
-    }
+// lies over a tile's ground, and nothing else may
+fn lay_over(self: *Builder, x: i32, y: i32, sheet_cell: u32) void {
+    self.cells[@intCast(y)][@intCast(x)][1] = sheet_cell;
+    self.taken[@intCast(y)][@intCast(x)] = true;
 }
 
 pub fn stamp(self: *Builder, comptime pattern: Stamp, x: i32, y: i32) void {
@@ -135,14 +175,9 @@ pub fn stamp(self: *Builder, comptime pattern: Stamp, x: i32, y: i32) void {
         const map_x = x + @as(i32, @intCast(i));
         const map_y = y + @as(i32, @intCast(j));
         self.require_free(map_x, map_y);
-        const water = art_ground.pond_water;
-        const pond_column = pattern.tx == Stamp.pond.tx and tx == water.tx;
-        const pond_water = pond_column and ty >= water.ty_first and ty <= water.ty_last;
-        const drawn = cell.at(@intCast(tx), @intCast(ty));
-        const sheet_cell = if (pond_water) art_ground.water else drawn;
-        self.over[@intCast(map_y)][@intCast(map_x)] = sheet_cell;
+        self.lay_over(map_x, map_y, cell.at(@intCast(tx), @intCast(ty)));
         self.set_solid(map_x, map_y);
-        self.cliff[@intCast(map_y)][@intCast(map_x)] = pattern.tx != Stamp.pond.tx;
+        self.rocky[@intCast(map_y)][@intCast(map_x)] = true;
     };
     if (self.n_placed == max_placed) fail("too many stamps", .{});
     self.placed[self.n_placed] = .{ .stamp = pattern, .x = x, .y = y };
@@ -168,13 +203,6 @@ pub fn prop_at(
     self.n_props += 1;
 }
 
-pub fn tree(self: *Builder, x: i32, y: i32) void {
-    self.require_free_box(x, y, 2, 4);
-    self.prop_at(x, y, art_ground.props.tree, 2, 4);
-    self.set_solid(x, y + 3);
-    self.set_solid(x + 1, y + 3);
-}
-
 pub fn flower(self: *Builder, x: i32, y: i32, sheet_cell: u32) void {
     self.require_free(x, y);
     self.require_free(x, y + 1);
@@ -183,7 +211,7 @@ pub fn flower(self: *Builder, x: i32, y: i32, sheet_cell: u32) void {
 
 pub fn pickup(self: *Builder, x: i32, y: i32, id: game_item.Id) void {
     if (self.n_pickups == Progress.max_pickups) fail("too many pickups", .{});
-    self.require_free(x, y);
+    self.require_open(x, y);
     self.pickup_tile[self.n_pickups] = .{ x, y };
     self.pickup_item[self.n_pickups] = id;
     self.n_pickups += 1;
@@ -323,7 +351,7 @@ pub fn ledge_row(self: *Builder, x0: i32, x1: i32, y: i32) void {
             if (x == x1) break :piece 2;
             break :piece 1;
         };
-        self.over[@intCast(y)][@intCast(x)] = prop.objects.ledge[piece];
+        self.lay_over(x, y, prop.objects.ledge[piece]);
         self.set_low(x, y);
         self.ledge[@intCast(y)][@intCast(x)] = true;
     }
@@ -334,20 +362,11 @@ pub fn puddle(self: *Builder, x: i32, y: i32) void {
     for (0..pattern.h) |j| for (0..pattern.w) |i| {
         const map_x = x + @as(i32, @intCast(i));
         const map_y = y + @as(i32, @intCast(j));
-        self.require_free(map_x, map_y);
+        self.require_open(map_x, map_y);
         const sheet_cell = cell.at(@intCast(pattern.tx + i), @intCast(pattern.ty + j));
-        self.over[@intCast(map_y)][@intCast(map_x)] = cell.shimmering(sheet_cell);
+        self.lay_over(map_x, map_y, cell.shimmering(sheet_cell));
         self.shallow[@intCast(map_y)][@intCast(map_x)] = true;
     };
-}
-
-pub fn bridge(self: *Builder, x0: i32, y: i32) void {
-    for (0..3) |i| {
-        const x = x0 + @as(i32, @intCast(i));
-        self.over[@intCast(y)][@intCast(x)] = prop.objects.bridge[i];
-        self.solid[@intCast(y)][@intCast(x)] = false;
-        self.wood[@intCast(y)][@intCast(x)] = true;
-    }
 }
 
 pub fn used_2x2(

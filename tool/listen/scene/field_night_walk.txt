@@ -2,7 +2,7 @@
 # the near crickets hush while the player moves, then come back one by one
 clock 23
 weather clear
-tp 40 30
+tp 510 589
 step 1200
 hold right
 step 300

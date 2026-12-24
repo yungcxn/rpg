@@ -73,11 +73,10 @@ part lapel at 25 28 on body move still z 5
 rrrrrwwwk
 .rrkrwwk.
 ..k.kkk..
-part s-tail at 31 37 move still z 2
-pppwww
-pppwww
-.kkkk.
-.1111.
-.1ss1.
-.1ss1.
-..11..
+part s-coal at 31 30 on body move still z 4
+.kkk.
+k11kk
+1ss1k
+1ss1k
+k11kk
+.kkk.

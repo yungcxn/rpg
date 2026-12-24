@@ -549,3 +549,29 @@ test "the vampire's bats sit by his bite's crunch, the cloud and the rush over i
         .{ .sound = .vamp_rush_whole, .like = .vamp_bite_crunch },
     });
 }
+
+// the shares of the page's mix (the user 2026-12-24): lu, the first over the second at least
+const Over = struct { recipe.Id, recipe.Id, f32 };
+
+test "the pirate's flag: the axe on top by the human's slam, his blows over the crew's, no bell" {
+    const t = std.testing;
+    try pinned(&.{.{ .sound = .flag_axe_small_3, .like = .slam, .over = 1 }});
+    for ([_]Over{
+        .{ .flag_axe_small_3, .flag_light_point_hit_3, 2 },
+        .{ .flag_light_point_hit_1, .clank, 3 },
+        .{ .flag_light_across_hit_1, .flag_crew_cut_1, 7 },
+        .{ .flag_light_across_hit_2, .flag_crew_cut_2, 7 },
+        .{ .flag_light_across_hit_3, .flag_crew_cut_3, 7 },
+        .{ .flag_skull_off1_1, .flag_skull_swing_1, 6 },
+        .{ .flag_skull_off2_2, .flag_skull_swing_2, 6 },
+        .{ .flag_skull_off3_3, .flag_skull_swing_3, 6 },
+        .{ .flag_charge_stage2_hold_3, .flag_charge_stage1_hold_3, 1 },
+        .{ .flag_charge_stage3_hold_3, .flag_charge_stage2_hold_3, 1 },
+    }) |pair| {
+        const over = lufs_of(pair[0]) - lufs_of(pair[1]);
+        if (over < pair[2]) std.debug.print("{t} {d:.1} over {t}\n", .{ pair[0], over, pair[1] });
+        try t.expect(over >= pair[2]);
+    }
+    // black iron rings only until he pulls the axe out
+    try t.expect(audio_sfx.bank.decoded(.flag_axe_small_3).len < audio_synth.rate * 6 / 10);
+}

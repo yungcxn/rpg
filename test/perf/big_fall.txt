@@ -1,0 +1,8 @@
+# perf scene: the river's big fall, its veils moving, drops and foam
+pause
+fx impact off
+weather clear
+clock 9
+tp 545 90
+perf 300
+quit

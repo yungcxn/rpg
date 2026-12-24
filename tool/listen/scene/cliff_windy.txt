@@ -2,5 +2,5 @@
 # strongest
 clock 12
 weather windy
-tp 42 47
+tp 500 665
 step 1800

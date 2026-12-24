@@ -5,7 +5,7 @@ const fixed = @import("engine:fixed.zig");
 const game_fx_particle = @import("../fx/particle.zig");
 const weather = @import("weather.zig");
 const engine_particle = @import("engine:particle.zig");
-const cull = @import("engine:cull.zig");
+const meadow = @import("meadow.zig");
 const layout = @import("engine:shader/layout.zig");
 const wind = @import("engine:shader/wind.zig");
 const vecmath = @import("engine:vecmath.zig");
@@ -37,17 +37,10 @@ const leaf_kinds = [_]particle_kind.Id{
     .leaf_sand, .leaf_orange, .leaf_orange, .leaf_rust, .leaf_rust,
 };
 // a 2x4 crown from its top left: leaves start low in it (`start_y`), over a ground
-// spot (`x`, `foot`) by the trunk's foot, so they sort with the tree like the drips. the
-// dense forest's inner rims shed theirs on the open side of the band, from every other
-// crown (a 2x4 prop every 2 tiles; the rest hide behind the rim)
-const Crown = struct { x: [2]f32, foot: [2]f32 };
+// spot (`leaf_x`, `leaf_foot`) by the trunk's foot, so they sort with the tree like the drips
 const start_y = [2]f32{ 20, 31 };
-const lone: Crown = .{ .x = .{ 3, 29 }, .foot = .{ 56, 66 } };
-const north_rim: Crown = .{ .x = .{ 3, 29 }, .foot = .{ 62, 70 } };
-const west_rim: Crown = .{ .x = .{ 28, 42 }, .foot = .{ 58, 66 } };
-const east_rim: Crown = .{ .x = .{ -10, 4 }, .foot = .{ 58, 66 } };
-const prop_px = 2 * layout.tile_px;
-const rim_step = 2 * prop_px;
+const leaf_x = [2]f32{ 3, 29 };
+const leaf_foot = [2]f32{ 56, 66 };
 // seed fluff over a meadow by day: about once in `fluff_every` ticks while a meadow spot is
 // within `meadow_reach`, in `fluff_box` around the player, at most `max_fluff`
 const fluff_every = 30;
@@ -91,12 +84,10 @@ pub const Now = struct {
 // side they stand on (-1..1)
 pub const Crowns = struct { around: f32 = 0, tipped: f32 = 0, side: f32 = 0 };
 
-// trees: the crown tops; meadows: the spots seed fluff rises from (the fireflies' by night)
+// crowns: the tiles whole trees stand on
 pub const Land = struct {
-    trees: []const [2]f32,
-    solid: *const world_grid.Tiles.Solid,
-    near: *const [world_grid.w * world_grid.h]world_ground.Near,
-    meadows: []const [2]f32,
+    crowns: *const world_grid.Tiles.Solid,
+    ground: meadow.Ground,
 };
 
 pub fn spawn(pool: *game_fx_particle.Pool, land: Land, now: Now) Crowns {
@@ -165,26 +156,59 @@ fn crowns(
         .wind_changed = wind_changed,
         .sheds = sheds,
     };
-    const middle_y = now.at[1] - crown_middle[1];
-    const reach_y = crown_reach[1];
-    const from, const to = cull.rows(land.trees, middle_y - reach_y, middle_y + reach_y);
-    for (land.trees[from..to]) |top_left| crown(pool, &heard, &walk, top_left, lone);
-
-    const listener = now.at;
-    const band: f32 = world_grid.forest_band * layout.tile_px;
-    var rim_x = @floor((listener[0] - crown_reach[0]) / rim_step) * rim_step;
-    while (rim_x < listener[0] + crown_reach[0]) : (rim_x += rim_step) {
-        if (rim_x < band or rim_x + prop_px > map[0] - band) continue;
-        crown(pool, &heard, &walk, .{ rim_x, 0 }, north_rim);
-    }
-    var rim_y = @floor((listener[1] - crown_reach[1]) / rim_step) * rim_step;
-    while (rim_y < listener[1] + crown_reach[1]) : (rim_y += rim_step) {
-        if (rim_y < 0 or rim_y >= map[1] - band) continue;
-        crown(pool, &heard, &walk, .{ band - prop_px, rim_y }, west_rim);
-        crown(pool, &heard, &walk, .{ map[0] - band, rim_y }, east_rim);
-    }
+    var feet: CrownIterator = .round(land.crowns, now.at, crown_reach);
+    while (feet.next()) |top_left| crown(pool, &heard, &walk, top_left);
     if (heard.around > 0) heard.side /= heard.around;
     return heard;
+}
+
+/// the crowns with their middle near a point, as a tree of two by four tiles from its top left
+pub const CrownIterator = struct {
+    crowns: *const world_grid.Tiles.Solid,
+    first: usize,
+    end: [2]usize,
+    x: usize,
+    y: usize,
+
+    pub fn round(
+        crowns_at: *const world_grid.Tiles.Solid,
+        at: [2]f32,
+        reach: [2]f32,
+    ) CrownIterator {
+        const first = tile_near(at[0] - reach[0], at[1] - reach[1]);
+        const last = tile_near(at[0] + reach[0], at[1] + reach[1]);
+        return .{
+            .crowns = crowns_at,
+            .first = first[0],
+            .end = .{ last[0] + 1, last[1] + 1 },
+            .x = first[0],
+            .y = first[1],
+        };
+    }
+
+    pub fn next(feet: *CrownIterator) ?[2]f32 {
+        while (feet.y < feet.end[1]) : ({
+            feet.y += 1;
+            feet.x = feet.first;
+        }) {
+            while (feet.x < feet.end[0]) {
+                const x = feet.x;
+                feet.x += 1;
+                if (!feet.crowns.isSet(feet.y * world_grid.w + x)) continue;
+                const west: f32 = @floatFromInt(x * layout.tile_px);
+                const north: f32 = @floatFromInt(feet.y * layout.tile_px);
+                return .{ west - layout.tile_px / 2, north - crown_middle[1] };
+            }
+        }
+        return null;
+    }
+};
+
+fn tile_near(x: f32, y: f32) [2]usize {
+    return .{
+        @intFromFloat(std.math.clamp(x / layout.tile_px, 0, world_grid.w - 1)),
+        @intFromFloat(std.math.clamp(y / layout.tile_px, 0, world_grid.h - 1)),
+    };
 }
 
 // one walk over the crowns: whether the wind just changed and whether leaves may fall
@@ -195,7 +219,6 @@ fn crown(
     heard: *Crowns,
     walk: *const Walk,
     top_left: [2]f32,
-    shape: Crown,
 ) void {
     const middle = [2]f32{ top_left[0] + crown_middle[0], top_left[1] + crown_middle[1] };
     if (!close_by(middle, walk.now.at, crown_reach)) return;
@@ -210,7 +233,7 @@ fn crown(
     const top = [2]f32{ top_left[0] + crown_middle[0], top_left[1] };
     if (!walk.wind_changed or !leans_further(walk.now.tick, top, walk.strength)) return;
     heard.tipped += near;
-    if (walk.sheds) shed(pool, walk.now, walk.strength, top_left, shape);
+    if (walk.sheds) shed(pool, walk.now, walk.strength, top_left);
 }
 
 fn shed(
@@ -218,12 +241,11 @@ fn shed(
     now: Now,
     strength: f32,
     top_left: [2]f32,
-    shape: Crown,
 ) void {
     const count: u32 = @intFromFloat(pool.range(shed_least, shed_most * strength));
     for (0..count) |_| {
-        const dx = pool.range(shape.x[0], shape.x[1]);
-        const dy = pool.range(shape.foot[0], shape.foot[1]);
+        const dx = pool.range(leaf_x[0], leaf_x[1]);
+        const dy = pool.range(leaf_foot[0], leaf_foot[1]);
         const at = [2]f32{ top_left[0] + dx, top_left[1] + dy };
         const z = at[1] - top_left[1] - pool.range(start_y[0], start_y[1]);
         const kind = leaf_kinds[pool.rand() % leaf_kinds.len];
@@ -238,8 +260,8 @@ fn open(land: Land, at: [2]f32) bool {
     const tile_x: usize = @intFromFloat(at[0] / layout.tile_px);
     const tile_y: usize = @intFromFloat(at[1] / layout.tile_px);
     const index = tile_y * world_grid.w + tile_x;
-    return !land.solid.isSet(index) and
-        land.near[index][@backingInt(world_ground.Place.forest)] >= open_tiles;
+    return !land.ground.solid.isSet(index) and
+        land.ground.near[index][@backingInt(world_ground.Place.forest)] >= open_tiles;
 }
 
 fn in_view(pool: *game_fx_particle.Pool, center: [2]f32, half: [2]f32) [2]f32 {
@@ -253,10 +275,15 @@ fn fluff(
     now: Now,
     strength: f32,
 ) void {
-    const meadow = for (land.meadows) |spot| {
-        if (close_by(spot, now.at, meadow_reach)) break true;
+    var spots: meadow.Iterator = .over(
+        land.ground,
+        .{ now.at[0] - meadow_reach[0], now.at[1] - meadow_reach[1] },
+        .{ now.at[0] + meadow_reach[0], now.at[1] + meadow_reach[1] },
+    );
+    const is_meadow = while (spots.next()) |spot| {
+        if (close_by(spot.at, now.at, meadow_reach)) break true;
     } else false;
-    if (!meadow or pool.count(.fluff) >= max_fluff or !pool.chance(fluff_every)) return;
+    if (!is_meadow or pool.count(.fluff) >= max_fluff or !pool.chance(fluff_every)) return;
     const at = in_view(pool, now.at, fluff_box);
     const blown = engine_particle.wind_speed_at(now.tick, at, strength);
     const drift = [3]f32{ blown, pool.range(-0.03, 0.03), 0 };
@@ -316,11 +343,9 @@ fn streams(
 // burst: the most motes in one tick
 const Seen = struct { leaves: usize = 0, specks: usize = 0, fluff: usize = 0, burst: usize = 0 };
 
-fn seen(land: Land, tile: [2]f32, hour: f32, conditions: weather.State, ticks: u32) Seen {
+fn seen(land: Land, at: [2]f32, hour: f32, conditions: weather.State, ticks: u32) Seen {
     var pool: game_fx_particle.Pool = .{};
     var out: Seen = .{};
-    const at =
-        [2]f32{ tile[0] * layout.tile_px, tile[1] * layout.tile_px };
     for (0..ticks) |i| {
         const tick: u32 = @intCast(i);
         pool.seed(tick);
@@ -340,44 +365,31 @@ fn seen(land: Land, tile: [2]f32, hour: f32, conditions: weather.State, ticks: u
     return out;
 }
 
-test "rows keeps every baked tree a full walk keeps (the bake's y order: test_overworld)" {
-    const t = std.testing;
-    const trees = @import("../overworld.zig").built.trees;
-    var top: f32 = -layout.tile_px;
-    while (top < map[1]) : (top += 7) {
-        const bottom = top + 3 * layout.tile_px;
-        const from, const to = cull.rows(trees, top, bottom);
-        for (trees, 0..) |tree, i| {
-            const inside = i >= from and i < to;
-            if (tree[1] >= top and tree[1] <= bottom) try t.expect(inside);
-            if (inside) try t.expect(tree[1] >= top - 1 and tree[1] <= bottom + 1);
-        }
-    }
-}
-
 test "crowns shed leaves as gusts tip them, more in a windy spell, none far from trees" {
     const land = @import("../overworld.zig").air_land();
+    const test_spots = @import("../overworld/test_spots.zig");
     const t = std.testing;
-    // a minute by the lone tree at tile 44, 22 (south east of its trunk); by the west forest;
-    // out in the middle
     const minute = 3600;
-    const calm = seen(land, .{ 46, 27 }, 22, .{}, minute);
-    const windy = seen(land, .{ 46, 27 }, 22, .{ .kind = .windy, .strength = 1 }, minute);
+    const trees = test_spots.lone_trees();
+    const calm = seen(land, trees[0], 22, .{}, minute);
+    const windy = seen(land, trees[0], 22, .{ .kind = .windy, .strength = 1 }, minute);
     try t.expect(calm.leaves >= 3);
     try t.expect(windy.leaves > calm.leaves * 2);
-    try t.expect(seen(land, .{ 6, 30 }, 22, .{}, minute).leaves >= 3);
-    try t.expectEqual(@as(usize, 0), seen(land, .{ 50, 40 }, 22, .{}, minute).leaves);
+    try t.expect(seen(land, trees[1], 22, .{}, minute).leaves >= 3);
+    try t.expectEqual(@as(usize, 0), seen(land, test_spots.treeless(), 22, .{}, minute).leaves);
 }
 
 test "motes hang in the sun by day, the gusts blow streams of them; none at night or in rain" {
     const land = @import("../overworld.zig").air_land();
+    const test_spots = @import("../overworld/test_spots.zig");
     const t = std.testing;
-    const day = seen(land, .{ 46, 30 }, 11, .{}, 1200);
+    const bare = test_spots.treeless();
+    const day = seen(land, bare, 11, .{}, 1200);
     try t.expect(day.specks >= 20);
     // a stream sets off: several motes in one tick
-    const gusty = seen(land, .{ 46, 30 }, 11, .{ .kind = .windy, .strength = 1 }, 1200);
+    const gusty = seen(land, bare, 11, .{ .kind = .windy, .strength = 1 }, 1200);
     try t.expect(gusty.burst >= stream_len[0] and gusty.specks > day.specks);
-    try t.expectEqual(@as(usize, 0), seen(land, .{ 46, 30 }, 22, .{}, 1200).specks);
-    const rain = seen(land, .{ 46, 30 }, 11, .{ .kind = .rain, .strength = 1 }, 1200);
+    try t.expectEqual(@as(usize, 0), seen(land, bare, 22, .{}, 1200).specks);
+    const rain = seen(land, bare, 11, .{ .kind = .rain, .strength = 1 }, 1200);
     try t.expectEqual(@as(usize, 0), rain.specks + rain.fluff);
 }

@@ -1,19 +1,35 @@
 light 1 Wiiiiiii
 light A Wipkkkkk
+light I ipwwwwwp
+light Q pwkkkkkk
 light 2 iWiiiiii
 light B kWipkkkk
+light J pipwwwww
+light R kpwkkkkk
 light 3 iiWiiiii
 light C kkWipkkk
+light K wpipwwww
+light S kkpwkkkk
 light 4 iiiWiiii
 light D kkkWipkk
+light L wwpipwww
+light T kkkpwkkk
 light 5 iiiiWiii
 light E kkkkWipk
+light M wwwpipww
+light U kkkkpwkk
 light 6 iiiiiWii
 light F kkkkkWip
+light N wwwwpipw
+light V kkkkkpwk
 light 7 iiiiiiWi
 light G pkkkkkWi
+light O wwwwwpip
+light X kkkkkkpw
 light 8 iiiiiiiW
 light H ipkkkkkW
+light P pwwwwwpi
+light Y wkkkkkkp
 light ! ipWWWWWW
 light @ WipWWWWW
 light $ WWipWWWW
@@ -50,41 +66,41 @@ knkkkk.
 .kkkkkk
 .kkkkkk
 part body at 28 27 move breath z 2
-..nnn5n..
-.nnnn5nn.
-nnnnk6kw.
-nnnkkGkwn
-nnkHG7kw.
-.nnkk7ww.
-.nnkkHw..
-..nAH8w..
-..nn1kw..
-.nnn1kkn.
-.nww2www.
+..nnnn5..
+.nnnnn5n.
+nnnnkN6w.
+nnnkM5Mwn
+nnkM5W5w.
+.nnM5W5w.
+.nnkM5w..
+..nnN6w..
+..nnXGw..
+.nnnYGXn.
+.nwwHwww.
 part arm at 27 27 on body z 4
-..kk...........
-.knnk..........
-.knkk..........
-knnEk..........
-knEkk..........
-knFk...........
-knFk..........k
-knGk......kkkk.
-.kkGkkkkkknnnk.
-..kkHnnnnBCkkkk
-...kkHAABkkk...
-.....kkkk......
-part head at 23 19 on body move nod z 5
-.......kkkkkk.....
-....kkkbbbbbbkk...
-..kkbbbbnnnnnbbkk.
-.kbbb334455kknnbbk
-kWW22nkkkkk66kkWwk
-.kkbwwwkkkkkkWWWwk
-...kkkkbnkkkk7WWwk
-.......kbwkk8kwwk.
-........kkb8wwwk..
-..........kkkkk...
+..kk............
+.knnk...........
+.knkk...........
+knnEk...........
+knEkk...........
+knFk............
+knFk........k...
+knGk......kknkk.
+.kkGkkkkkknnkknk
+..kkHnnnnBCkk.k.
+...kkHAABkkk..k.
+.....kkkk.......
+part head at 22 19 on body move nod z 5
+........kkkkkk.....
+.....kkkbbbbbbkk...
+...kkbbbyynnnnbbk..
+..kbbbnn44556Nkkkk.
+.kbbn233KLMMN6kWWWk
+kbnp2JKKkkkkO7kWWWk
+.kwpJwwkkkkkO7kkWkk
+..kkbwkbnkkkP8wwkk.
+....kk.kbwwww8wk...
+........kkkkkkk....
 part lobe at 10 16 on head z 3
 .........kkkk........
 .......kkbbbbkkk.....

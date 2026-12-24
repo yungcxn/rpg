@@ -64,15 +64,22 @@ fn sprite_texel(x: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) u32 
     );
 }
 
+// rock stands on its cliff's foot, `tiles` under its own tile (cell.lifted); ground stays ground
+fn raised(packed_material: u32, tiles: u32) u32 {
+    const elevation = layout.get(layout.Material, "elevation", packed_material);
+    if (elevation == 0) return packed_material;
+    return packed_material + layout.put(layout.Material, "elevation", tiles * layout.tile_px);
+}
+
 fn cell_texel(cell: u32, tx: u32, ty: u32, lx: u32, ly: u32) u32 {
     if (layout.get(layout.Cell, "present", cell) == 0) return 0;
-    const o = anim.origin(cell, 1, 1, push.pc.time, tx + ty) +
+    const o = anim.origin(cell, 1, 1, push.pc.time, layout.map_phase(cell, tx, ty)) +
         layout.page_origin(layout.Cell, "tint", cell);
     const px = (o & 0xffff) + lx;
     const py = (o >> 16) + ly;
     return texel_word(
         sprite.sheet_index(px, py),
-        sheet_material(px, py),
+        raised(sheet_material(px, py), layout.get(layout.Cell, "ticks", cell)),
         layout.get(layout.Cell, "glow", cell),
         layout.get(layout.Cell, "shimmer", cell),
     );
@@ -127,6 +134,18 @@ fn mixed(word: u32, x: i32, y: i32, mix: u32) u32 {
     return (word & ~layout.put(Texel, "index", 15)) | layout.put(Texel, "index", index);
 }
 
+// what stays of a sprite's texel in shade: its darkest px, and the west edge of what is a step over
+// them, as dark; `west` the px beside it
+fn line_of(word: u32, west: u32) u32 {
+    const index = layout.get(Texel, "index", word);
+    const down = sprite.darker(index);
+    if (index == 0 or down == index) return word;
+    const is_dark = sprite.darker(down) == down;
+    const west_down = sprite.darker(layout.get(Texel, "index", west));
+    if (!is_dark or sprite.darker(west_down) == west_down) return 0;
+    return (word & ~layout.put(Texel, "index", 15)) | layout.put(Texel, "index", down);
+}
+
 // glow from the drawn index, the light pass sees it under the status tint (Cell.tint)
 fn surface_bits(word: u32, quad: u32, status: u32) u32 {
     const index = layout.get(Texel, "index", word);
@@ -151,8 +170,12 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     // fragments are art pixel centers, every quad stands on whole art px
     const nx: i32 = @intFromFloat(@floor(p[0]));
     const ny: i32 = @intFromFloat(@floor(p[1]));
-    const mix = tint_in.* >> layout.mix_shift;
-    const drawn = mixed(texel(nx, ny, is_map, org, quad, base), nx, ny, mix);
+    const fades = tint_in.* >> layout.fades_shift != 0;
+    const mix = if (fades) 0 else tint_in.* >> layout.mix_shift;
+    var drawn = mixed(texel(nx, ny, is_map, org, quad, base), nx, ny, mix);
+    if (sprite.faded(tint_in.*, quad, nx, ny)) {
+        drawn = line_of(drawn, sprite_texel(nx - 1, ny, org, quad, base));
+    }
     const near = tinted(drawn, tint_in.*);
 
     // a sprite's empty pixel leaves the gbuf as it is (no blend: alpha is only 0 or 1); the map

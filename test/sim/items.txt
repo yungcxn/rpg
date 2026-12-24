@@ -1,8 +1,8 @@
-# the lantern lies at tile 37,30 near the spawn: E picks it up into the hand, Left cycles
+# the lantern lies at tile 499,591 near the spawn: E picks it up into the hand, Left cycles
 # the three left slots away and back, I opens the bag (the world waits), apples stack in the bag
 pause
 expect hand=- bag=0
-tp 37 29
+tp 499 590
 tap down
 step 1
 tap interact
@@ -21,7 +21,7 @@ step 1
 hold right
 step 10
 release
-expect x<593 x>591
+expect x<7985 x>7983
 tap bag
 step 2
 give apple 12

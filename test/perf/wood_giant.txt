@@ -1,0 +1,8 @@
+# perf scene: a giant wood at its hollow: trunks three views high, dark crowns behind
+pause
+fx impact off
+weather clear
+clock 9
+tp 276 560
+perf 300
+quit

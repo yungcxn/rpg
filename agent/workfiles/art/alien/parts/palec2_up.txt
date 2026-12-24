@@ -1,0 +1,90 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+part legs at 26 35 move still z 1
+.WWyb..ybbn.
+.WWyb..ybbn.
+.WWyb..ybbn.
+.WWyb..ybbn.
+.WWy....ybn.
+.WWy....ybn.
+WWyb....ybbn
+WWy......ybn
+WWy......ybn
+Wy........bn
+Wy........b.
+part body at 26 29 move breath z 2
+.WWWWyyybbb.
+.WWWWyyybbb.
+..WWWyyybbn.
+..WWkyyybbn.
+..WWWyyybbn.
+..WWkyyybbn.
+..WWWyyybbn.
+.WWWWyyybbbn
+part hem at 24 35 move still z 3
+..WWWWyyybbbb..
+.WWWkWWyyykbbn.
+WWWk.WWyyk.kbbn
+WWk...Wyk...kbn
+Wy....Wyk...kbn
+W.....y......bn
+.............bn
+..............n
+part claw at 35 28 on body move still z 1
+..bbb.......
+.bbbnbbbb...
+.bbbbbbbbbb.
+.nnn.nnnbbbb
+.........nbb
+.........nbb
+.........nbb
+........nbb.
+.......nnbb.
+......nbbbb.
+......n..b.b
+......n..b.b
+part clawfar at 17 26 on body move still z 1
+...nbbb..
+.nbbbbbbb
+nbbbnnnnb
+nbb......
+nbb......
+nbb......
+nnb......
+.nbb.....
+nnbbb....
+n.b.b....
+n.b..b...
+..b......
+part hollow at 24 23 on body move still z 5
+...b..b.
+.nnnnnnn
+nnnnnnn.
+nnnnnn..
+..nnn...
+part face at 24 20 on body move still z 6
+....nnnn..
+...nnnnnnn
+..nnnnnnn.
+.nnnnnnnn.
+.nnnnnnn..
+nnnnnnn...
+nnnnnn....
+..nnn.....
+part head at 23 15 on body move still z 7
+...............y...
+.............WWy...
+...........WWWWyy..
+............WWWWyb.
+...........WWWWWyyb
+............WWWWyyb
+...b.......WWWWyyyb
+..b.......WWWWyWyyb
+.b........WWWWWyyyb
+.b.......WWWWyWyyyb
+........WWWWWyWyyyb
+.......WWWyWWWyyybb
+.WW...WWWWWyWyyybb.
+.WWWWWWyWWWWyyyybb.
+..WWWWWWyWWyyyybb..
+...WWWWWWyyyybbb...

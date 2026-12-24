@@ -1,8 +1,10 @@
 beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
 beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
-beat flick 0,0 0,-1 0,0 0,1 0,0 0,-1 0,1 0,0
 light 1 ossssooo
 light 2 oosWsooo
+light 3 soooosWs
+light 4 uoosWsou
+light 5 wuoossou
 part skirt at 22 34 move still z 0
 .......rwwwww.......
 ......rrwwwwww......
@@ -30,18 +32,18 @@ iw........pw
 ip........pw
 i.p......p.w
 part head at 28 18 on body move still z 5
-i......w
-ii.1..pw
-iii21ppw
-iii22ppp
-iiip1ppw
-iipp1pww
-ikkppkkw
-pkskkskw
-.pwppww.
-.ipppww.
-..ippw..
-...ww...
+.....ppw.
+.1..pppw.
+i2..pppww
+ii21pppww
+iii2pppww
+i3ip1pww.
+ikkppkkw.
+pkskkskw.
+.pwppww..
+.ipppww..
+..ippw...
+...ww....
 part collar at 24 23 on body move lag z 1
 r..............w
 rr............ww
@@ -51,8 +53,28 @@ rrw..........rww
 ..rrwwkkkkrrww..
 ..rrwwwwwwrrww..
 ...rrwwwwwwww...
-part s-fire at 30 17 on head move flick z 4
-..o.
-oso.
+part s-fire at 28 16 on head move still z 4
+.r..
+.oo.
+.rso
 .sso
-osso
+rWWo
+rWWo
+rWWr
+part s-arm at 14 28 move still z -1
+i................
+ii....w..........
+iii1.1ww.........
+iiip1pww.........
+.iiippww.........
+..iippw..........
+...kkk...........
+...rrww..........
+..rrww.......rr..
+..rrw.......rrrr.
+..rrw......rrrrww
+..rrw.....rrrrwww
+..rrww.rrrrrrww..
+..rrrrrrrrrrww...
+...wwrrrwwwww....
+....wwwwwww......

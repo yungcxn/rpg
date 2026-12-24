@@ -4,7 +4,7 @@ pause
 clock 12
 weather clear
 # right of the first mob, facing it: it spots the player and stands alert
-tp 21 23
+tp 469 620
 tap left
 step 1
 tap attack
@@ -27,9 +27,9 @@ expect mode=idle hp=60
 weapon bridgebreaker
 step 1
 expect weapon=bridgebreaker
-tp 60 30
+tp 508 627
 step 2
-tp 27 34
+tp 475 631
 tap left
 step 1
 tap attack

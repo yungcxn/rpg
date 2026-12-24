@@ -23,7 +23,7 @@ const system_world_cloud = @import("../world/cloud.zig");
 const Status = @import("../../entity/Status.zig");
 const player_look = @import("../../player/look.zig");
 const game_fight_status = @import("../../fight/status.zig");
-const cull = @import("engine:cull.zig");
+const air = @import("../../world/air.zig");
 const drip_reach = @Vector(2, f32){ 240, 140 };
 const drip_rate = 0.08;
 const crown_bottom = 31;
@@ -267,10 +267,8 @@ pub fn spawn_cable_sparks(
 /// as `wet` as the rain or the player
 pub fn spawn_drips(parts: *game_fx_particle.Pool, player_at: @Vector(2, f32), wet: f32) void {
     if (wet <= 0) return;
-    const crown_y = player_at[1] - 3 * layout.tile_px;
-    const trees = game_overworld.built.trees;
-    const from, const to = cull.rows(trees, crown_y - drip_reach[1], crown_y + drip_reach[1]);
-    for (trees[from..to]) |tree| {
+    var trees: air.CrownIterator = .round(&game_overworld.grids.crowns, player_at, drip_reach);
+    while (trees.next()) |tree| {
         const crown = @Vector(2, f32){
             tree[0] + layout.tile_px,
             tree[1] + 3 * layout.tile_px,

@@ -15,6 +15,8 @@ const card_worn = @import("../card/worn.zig");
 const entity_mob_special = @import("../../entity/mob/special.zig");
 const fight_hit = @import("hit.zig");
 const Annoy = @import("Annoy.zig");
+const Crewman = @import("../../entity/Crewman.zig");
+const Hood = @import("../../entity/Hood.zig");
 const Uses = @import("../../item/Uses.zig");
 const use = @import("../world/use.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
@@ -55,8 +57,8 @@ const stray_dots = 12;
 const crab_roll = mob_kind.table.get(.crab).freewheel.?;
 
 /// each awake mob acts, then its blows land; `closed` free tiles no mob may enter
-/// (weapon/Hedgecutter.zig brambles)
-pub fn step(scene: Scene, closed: []const u32) void {
+/// (weapon/Hedgecutter.zig brambles), `men` and `hoods` of the pirate's flag
+pub fn step(scene: Scene, closed: []const u32, men: []Crewman, hoods: []const Hood) void {
     const player_at = scene.player.feet_middle();
     const hour = scene.hour;
     scene.mobs.quiet = hour < banger_from or hour >= banger_until;
@@ -67,7 +69,7 @@ pub fn step(scene: Scene, closed: []const u32) void {
         view,
         entity_mob.band_padding_px,
     );
-    var annoy: Annoy = undefined;
+    var annoy: Annoy = .{ .men = men, .hoods = hoods };
     annoy.gather(scene);
     for (0..scene.mobs.n) |i| {
         if (scene.mobs.asleep(i)) {
@@ -76,7 +78,7 @@ pub fn step(scene: Scene, closed: []const u32) void {
             continue;
         }
         for (0..scene.statuses.turns(Status.Carrier.mob(i))) |_| {
-            turn(scene, i, &annoy, player_at, closed);
+            turn(scene, i, &annoy, men, player_at, closed);
         }
     }
     fight_mob_loose.step(scene);
@@ -91,6 +93,7 @@ fn turn(
     scene: Scene,
     i: usize,
     annoy: *const Annoy,
+    men: []Crewman,
     player_at: @Vector(2, i32),
     closed: []const u32,
 ) void {
@@ -101,7 +104,7 @@ fn turn(
     for (closed) |tile| scene.solid.set(tile);
     const event = scene.mobs.update(
         i,
-        Annoy.point(scene, aim, player_at),
+        annoy.point(scene, aim, player_at),
         scene.tick,
         scene.solid,
         &game_overworld.grids.cover,
@@ -124,17 +127,22 @@ fn turn(
     steam(scene, i);
     huff(scene, i);
     special_effects(scene, i, event);
-    of_kind(scene, i, event, ground_under(scene, aim, player_at));
+    of_kind(scene, i, event, ground_under(annoy, scene, aim, player_at));
     if (scene.mobs.row(i).beam != null) tripod_tick(scene, i, event);
     if (body_blows(scene, i, player_at)) return;
-    if (scene.mobs.lunging(i) and !scene.mobs.strike(i).thrown) lunge(scene, i, aim);
+    if (scene.mobs.lunging(i) and !scene.mobs.strike(i).thrown) lunge(scene, i, aim, men);
 }
 
 // the ground what it throws comes down on
-fn ground_under(scene: Scene, aim: Annoy.Aim, player_at: @Vector(2, i32)) @Vector(2, i32) {
+fn ground_under(
+    annoy: *const Annoy,
+    scene: Scene,
+    aim: Annoy.Aim,
+    player_at: @Vector(2, i32),
+) @Vector(2, i32) {
     return switch (aim) {
         .mob => |j| scene.mobs.feet(j),
-        .player, .away, .bait => Annoy.point(scene, aim, player_at),
+        .player, .away, .bait, .man => annoy.point(scene, aim, player_at),
     };
 }
 
@@ -209,9 +217,9 @@ fn body_blows(scene: Scene, i: usize, player_at: @Vector(2, i32)) bool {
     return false;
 }
 
-// mob i's lunge lands on what it aims at: another mob, the bait, or the player (parried,
-// gripped by a decoy's post, or hit)
-fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
+// mob i's lunge lands on what it aims at: another mob, the bait, a man of the crew, or the
+// player (parried, gripped by a decoy's post, or hit)
+fn lunge(scene: Scene, i: usize, aim: Annoy.Aim, men: []Crewman) void {
     switch (aim) {
         .mob => |j| {
             if (!meets(scene, i, scene.mobs.middle(j), scene.mobs.body_of(j))) return;
@@ -225,6 +233,13 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
             const uses = scene.uses;
             if (!meets(scene, i, uses.bait.at, Uses.bait_box(uses))) return;
             use.swatted(scene);
+            scene.mobs.landed(i);
+            return;
+        },
+        .man => |k| {
+            const man = &men[k];
+            if (!meets(scene, i, man.at, man.body()) or !man.struck()) return;
+            scene.play_from(.flag_crew_broken, man.at, 0);
             scene.mobs.landed(i);
             return;
         },

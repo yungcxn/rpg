@@ -1,0 +1,8 @@
+# perf scene: the crowns of a dense wood over the whole view, each a sprite of its own
+pause
+fx impact off
+weather clear
+clock 9
+tp 500 480
+perf 300
+quit

@@ -1,5 +1,5 @@
 # lure.py: the Lure of the lamp fish (weapon 7, body lampb): his lamps leave his crest, foes walk to them, and under them the beast of the deep comes up out of
-# the land. a b c are one weapon; they differ in where his coat of light comes from: a heavy held, b what the beast swallowed, c his leap
+# the land. a b c are one weapon; his coat of light: a lamps called home, b what the beast swallowed (given back it is more beasts), c his leap
 from scene import *
 import mob, body_lamp
 KIND = 'lampb'
@@ -55,6 +55,7 @@ class Lure:
         for m in s.motes:
             m['t'] += 1; q = m['t'] / m['life']; k = m['kind']; on = m['on']
             if q >= 1: continue
+            if on and not on.out and abs(s.me.vx) + abs(s.me.vy) > .4: on = m['on'] = None; m['vx'] = m['vu'] = 0     # it does not trail from his crest as he goes
             if k == 'drip':
                 if m['down']: m['down'] += 1
                 else:
@@ -73,6 +74,8 @@ class Lure:
             else:
                 W = m['way'][::-1]; n = max(2, round(len(W) * min(1, (1 - q) * 2.2, q * 8)))
                 W = [(lerp(a[0], b[0], v), lerp(a[1], b[1], v)) for a, b in zip(W[:n], W[1:n]) for v in (0, .34, .67)] or W[:1]
+                if on and math.hypot(m['x'] - on.x, m['up'] - on.up) < 7: continue
+                W = [w for i, w in enumerate(W) if sum(math.dist(u, v) for u, v in zip(W[:i], W[1:i + 1])) < 7]
                 for i, (a, b) in enumerate(W):
                     X, Y = round(a - m['x']), round(m['up'] - b); px[X, Y] = 'k'
                     if 1 < i < 8: px[X, Y + 1] = 'k'; px[X, Y - 1] = 'b'
@@ -602,12 +605,13 @@ def figure(c, line=None, rams=()):                   # his light stays where he 
     l = c.lu.l; me = c.me; x, y, f = me.x, me.y, me.f; q = {(a * (f if me.dir == 'left' else 1), b): v for (a, b), v in me.cell().px.items()}; t0 = c.t; A, B, C, D = INKS[l]; g = dict(gone=None, sway=0, x=x, y=y, t0=t0)
     edge = {p: sum((p[0] + a, p[1] + b) in q for a, b in N4) for p in q}
     eyes = [(round((X - x)), -round(U), c.lu.orb(L)) for L in c.lu.lamps for X, U in [c.lu.home(L.i)]] if l > 1 else []
+    inner = {p for p in q if edge[p] == 4 and any(edge.get((p[0] + a, p[1] + b), 4) < 4 for a, b in N4)}
     def d(sc, t):
         if g['gone'] is not None and t >= g['gone']: return
         k = t - t0; px = {}; a_ = math.sin(t * .2) * 1; g['sway'] *= .8
         for (a, b), v in q.items() if l > 1 else ():     # torn from the feet up, the grass is seen through it
             up_ = (-b) / 34; h = soft(a, b * 1.2 - t * .35, 6)
-            if (edge[a, b] < 4 or h > .9) and (k < 3 or h > .62 - up_ * 1.1): X = a + round((g['sway'] + a_ * .6) * (-b / 26)); px[X, b] = A if h > .45 else B if l == 2 or h > .3 else 's'
+            if (edge[a, b] < 4 or (a, b) in inner and h > .5 or h > .9) and (k < 3 or h > .55 - up_ * 1.1): X = a + round((g['sway'] + a_ * .6) * (-b / 26)); px[X, b] = 's' if h > .4 else 'o' if l == 2 else 'b'
         for (a, b), v in q.items() if l == 1 else ():
             if k > 3 and soft(a, b * 1.2 - t * .35, 6) < .2 + .16 * (b > -7): continue
             h = soft(a * .8, b + t * .4, 9); X = a + round((g['sway'] + a_ * .6) * (-b / 26)); px[X, b] = (('W' if v in 'W' else A if edge[a, b] < 4 else B if h > .35 else C) if l < 3 else ('W' if v == 'W' else 's' if edge[a, b] < 4 else 'b' if h > .62 else 'k'))
@@ -663,7 +667,7 @@ def a_light(level):
         a, b = Prey(c, 92, 72, 'collie'), Prey(c, 86, 46, 'crab')
         def go():
             a.nears(24, .6); b.nears(26, .5); yield from me.stand(8); yield from call(c, L, 118, 'light: a lamp leaves him, stings and stays', y=66); yield from wait(3); a.lured(L); b.lured(L); keys.say('they turn from him and walk to it'); yield from rest(c); yield from me.stand(34)
-            yield from call(c, L, 138, 'light again: a step on', y=58); yield from rest(c); yield from me.stand(14); keys.press('light'); keys.say('held: the stick moves the light, they follow'); yield from lead(c, L, ((112, 36, 15), (82, 44, 15), (104, 84, 20), (168, 88, 26))); keys.let('light'); off(a, b)
+            yield from call(c, L, 138, 'light again: a step on', y=58); yield from rest(c); yield from me.stand(14); keys.press('light'); keys.say('held: the stick moves the light, they follow'); yield from lead(c, L, ((112, 36, 15), (82, 44, 15), (104, 84, 20), (168, 88, 23))); keys.let('light'); off(a, b)
             yield from both(back(c, L, 14), me.play(Key(CALL, 8))); yield from rest(c); yield from me.stand(16)
         return whole(c, go())
     if level == 2:
@@ -747,7 +751,7 @@ def brood(c, Q, line, line2, size=1.0, kw=None, gap=5):    # b, heavy held: skin
         for k in range(6): b.swell = .5 * (k + 1) / 6; yield
         while b.up == 0 and b.swell and b.swell <= .5: b.swell = .44 + .06 * math.sin(c.t * .5); yield
     c.go(both(*(after(5 * i, sink(i, L)) for i, L in enumerate(Q)))); yield from me.play(Key(OPEN, 7, how='both'), Key(OPEN, 9 + 4 * len(Q))); keys.let('heavy'); keys.say(line2)
-    yield from both(*(after(gap * i, rise(c, L, b.f, size=size, b=b, **(kw[i] if kw else {}))) for i, (L, b) in enumerate(zip(Q, B))), me.play(Key(OPEN, 7), Key(LIFT, 5, how='out'), Key(LIFT, 1), Key(SHUT, 1, 1), Key(SHUT, 11 + gap * len(Q)), Key(REST_, 9, -1, 'both')))
+    yield from both(*(after(gap * i, rise(c, L, b.f, size=size, b=b, **(kw[i] if kw else {}))) for i, (L, b) in enumerate(zip(Q, B))), me.play(Key(OPEN, 7), Key(LIFT, 5, how='out'), Key(LIFT, 1), Key(SHUT, 1, 1), Key(SHUT, 13), Key(REST_, 9, -1, 'both')))
 def b_coat(level):                                   # what the beast swallowed runs back into him; heavy held he gives it back for more beasts
     c, me, lu = start(level, 40, 74, seed=22); L = lu.main; fs = [Prey(c, *q) for q in ((90, 74, 'collie'), (140, 56, 'grazer'), (112, 104, 'crab'))[:max(2, level)]]; X = (100, 108, 110)[level - 1]
     def go():
@@ -773,8 +777,8 @@ def c_coat(level):                                   # his leap: his light stays
         d = Prey(c, 92, 58, 'grazer'); d.nears(22, .6); yield from me.stand(6); x0 = me.x; a.held_ = True
         def turn(o, g, w): yield from wait(w); o.held_ = False; o.call = None; s_ = 1 if o.x > g['x'] else -1; o.speed = 2.4; o.dir = 'left' if s_ > 0 else 'right'; o.way = lambda: (g['x'] + 21 * s_, g['y'] + 1)
         def mine(g): c.go(turn(a, g, 6)); c.go(turn(d, g, 10))
-        yield from leap(c, 58, Q[0], 'he leaps clear: his light stays, they go for it', own=mine); g = c.left; yield from me.stand(16); b.speed = 2.2
-        yield from leap(c, x0 - me.x, Q[1], 'he leaps back into it, and it goes off', [(b, 0)], early=lambda: lights_go(c, g)); keys.say('two skins. his other light waits out there'); me.dir = 'right'; yield from me.stand(6); yield from until(lambda: c.left['gone'] is not None, 60); yield from me.stand(26); c.on['n'] = 0; crest(c, me.x + 18, me.y, 11, 1, 1); crest(c, me.x - 18, me.y, 11, 1, -1); yield from rest(c); yield from me.stand(16)
+        yield from leap(c, 58, Q[0], 'he leaps clear: his light stays, they go for it', own=mine); g = c.left; yield from me.stand(8); b.speed = 2.2
+        yield from leap(c, x0 - me.x, Q[1], 'he leaps back into it, and it goes off', [(b, 0)], early=lambda: lights_go(c, g)); keys.say('two skins. his other light waits out there'); me.dir = 'right'; yield from me.stand(6); yield from until(lambda: c.left['gone'] is not None, 60); yield from me.stand(26); keys.say('the skins he did not need burst off him'); loose_(c); yield from me.play(Key(SHUT, 6)); yield from rest(c); yield from me.stand(16)
     return whole(c, go())
 def row_(level):                                     # c at 3: a row of his own lights; one is struck and they go off one after another
     c, me, lu = start(level, 30, 74, seed=23); a, b, d = Prey(c, -14, 76, 'crab'), Prey(c, 76, 40, 'collie'), Prey(c, 106, 112, 'grazer')
@@ -783,43 +787,43 @@ def row_(level):                                     # c at 3: a row of his own 
         def go_to(o, i, w=0): yield from wait(w); g = G[min(i, len(G) - 1)]; s_ = 1 if o.x > g['x'] else -1; o.call = None; o.speed = 2.6; o.way = lambda: (g['x'] + 20 * s_, g['y'] + 3)
         yield from leap(c, 44, Q[0], 'he leaps clear: his light stays behind'); G.append(c.left); yield from me.stand(2); yield from leap(c, 44, Q[1], 'once more for each lamp out there'); G.append(c.left); c.go(go_to(b, 1)); c.go(go_to(d, 2, 21)) ; yield from me.stand(2); yield from leap(c, 28, Q[2]); G.append(c.left); me.dir = 'left'; a.held_ = False
         c.go(strikes(c, a, G[0])); yield from until(lambda: G[0]['gone'] is not None, 60); keys.say('one is struck: all three go off in a row'); yield from me.stand(6); lights_go(c, G[1]); yield from me.stand(6); lights_go(c, G[2]); yield from me.stand(14)
-        g = Prey(c, 12, 74, 'kite'); g.x = -16; come(c, g, speed=2.4); keys.say('three skins: he runs them down'); keys.stick(-1); yield from me.go(30 - me.x, run=True, speed=3.2); keys.stick(); me.dir = 'right'; c.on['n'] = 0; crest(c, me.x + 18, me.y, 11, 1, 1); yield from rest(c, 5); yield from me.stand(16)
+        g = Prey(c, 12, 74, 'kite'); g.x = -16; come(c, g, speed=2.4); keys.say('three skins: he runs them down'); keys.stick(-1); yield from me.go(30 - me.x, run=True, speed=3.2); keys.stick(); me.dir = 'right'; loose_(c); yield from rest(c, 5); yield from me.stand(16)
     return whole(c, go())
 def a_big(level):
     c, me, lu = start(level, 40, 74, seed=24); L, L2 = lu.lamps; g = Prey(c, 100, 74, 'banger')
     def go():
-        g.nears(40, .5); yield from me.stand(3); yield from call(c, L, 114, 'the big one turns to the lamp as well'); g.lured(L, 2); g.speed = 1.6; yield from rest(c, 4); yield from me.stand(8)
+        g.nears(40, .5); yield from me.stand(3); yield from call(c, L, 114, 'the big one turns to the lamp as well'); g.lured(L, 2); g.speed = 1.8; yield from rest(c, 4); yield from me.stand(4)
         def other(): keys.tap('light'); keys.say('light: his other lamp stings it meanwhile'); yield from send(c, L2, 136, 9, 26); yield from send(c, L2, me.x + 26, 9, 22); yield from back(c, L2, 5)
-        yield from both(bitten(c, L, 'too big to swallow: the teeth hold it', hold=24, size=1.1), after(22, other())); g.stunned = 0; g.nears(12, 2.2); keys.press('heavy', 1); keys.say('heavy held: the coat')
-        x, y = L.x, L.y; c.go(back(c, L, 10, True)); yield from both(me.play(Key(OPEN, 3, how='both'), Key(GATHER, 9, how='both')), stream(c, x, y, 11)); keys.stage(1); c.on['n'] = 2; yield from both(until(lambda: c.on['n'] < 2, 60), hands(c, 1)); keys.say('it strikes the coat and is pushed back'); yield from hands(c, 14); keys.let('heavy'); c.on['n'] = 0; g.lured(L, 2); g.stunned = 14
-        yield from call(c, L, 106, 'and once more under its feet', n=7); g.stunned = 0; g.speed = 3; yield from me.play(Key(REST_, 6, how='both')); yield from bitten(c, L, 'heavy: the second bite breaks it', hold=5, size=1.16, crush=True); yield from both(back(c, L, 8), me.play(Key(CALL, 8))); yield from rest(c, 5); yield from me.stand(8)
+        yield from both(bitten(c, L, 'too big to swallow: the teeth hold it', hold=17, size=1.1, spit=16), after(20, other())); g.stunned = 0; g.nears(12, 3.1); keys.press('heavy', 1); keys.say('heavy held: the coat')
+        x, y = L.x, L.y; c.go(back(c, L, 10, True)); yield from both(me.play(Key(OPEN, 3, how='both'), Key(GATHER, 9, how='both')), stream(c, x, y, 11)); keys.stage(1); c.on['n'] = 2; yield from both(until(lambda: c.on['n'] < 2, 60), hands(c, 1)); keys.say('it strikes the coat and is pushed back'); yield from hands(c, 11); keys.let('heavy'); c.on['n'] = 0; g.lured(L, 2); g.stunned = 14
+        yield from call(c, L, 106, 'and once more under its feet', n=7); g.stunned = 0; g.speed = 3; yield from me.play(Key(REST_, 6, how='both')); yield from bitten(c, L, 'heavy: the second bite breaks it', hold=5, size=1.16, crush=True); yield from both(back(c, L, 8), me.play(Key(CALL, 7))); yield from rest(c, 5); yield from me.stand(7)
     return whole(c, go())
 def a_fight(level):
     c, me, lu = start(level, 104, 74, seed=25, dir='left'); a, b, d = Prey(c, 66, 74, 'collie'), Prey(c, 22, 58, 'grazer'), Prey(c, 30, 104, 'banger')
     def go():
-        a.nears(26, .6); yield from me.stand(3); Q = yield from spread(c, ((50, 74), (38, 66), (42, 82)), 'his lamps go out, they walk to them', 2); T = Lamp(9); T.x, T.y, T.up, T.out = 44, 75, 19, True; gather((a, T), (b, T), (d, T)); d.speed = 2; yield from rest(c, 4); yield from me.stand(17); e = Prey(c, 190, 75, 'crab'); e.way = (124, 75); e.speed = 1.9
-        yield from bitten(c, T, 'heavy: two are swallowed, the big one held', f=1, hold=8); e.speed = 2.8; yield from strike(c, e); keys.say('he is hit, and leaps clear over it'); keys.stick(1); yield from me.dash(44); keys.stick(); me.dir = 'left'; come(c, e, speed=1.5); d.stunned = 0; d.nears(14, 1.5); h = Prey(c, 100, 112, 'kite'); h.nears(18, 1.5)
+        a.nears(26, .6); yield from me.stand(3); Q = yield from spread(c, ((50, 74), (38, 66), (42, 82)), 'his lamps go out, they walk to them', 2); T = Lamp(9); T.x, T.y, T.up, T.out = 44, 75, 19, True; gather((a, T), (b, T), (d, T)); d.speed = 2; yield from rest(c, 4); yield from me.stand(17); e = Prey(c, 206, 75, 'crab'); e.way = (138, 75); e.speed = 1.3
+        yield from bitten(c, T, 'heavy: two are swallowed, the big one held', f=1, hold=8); e.speed = 2.8; yield from strike(c, e); keys.say('he is hit, and leaps clear over it'); keys.stick(1); c.go(after(9, once(lambda: e.lured(Q[2], 14)))); yield from me.dash(46); keys.stick(); me.dir = 'left'; d.stunned = 0; d.nears(14, 2.1); h = Prey(c, 112, -6, 'kite'); h.nears(18, 1.4)
         keys.press('heavy', 3); keys.say('heavy held: he calls his lights home')
         def pull(i, L): x, y = L.x, L.y; c.go(back(c, L, 14, True)); yield from stream(c, x, y, 15, 1 if i % 2 == 0 else -1, burns=True); keys.stage(i + 1)
-        yield from both(me.play(Key(OPEN, 5, how='both'), Key(GATHER, 8, how='both'), Key(GATHER, 22)), *(after(8 * i, pull(i, L)) for i, L in enumerate(Q))); come(c, e, h, speed=2.4); keys.say('who comes near is thrown off, burning'); keys.stick(-1); yield from both(me.go(-14, speed=1, hold=dict(near=(9, -15), far=(11, -20)))); keys.stick(); d.nears(14, 2.4); yield from until(lambda: c.on['n'] < 2 or e.hidden and h.hidden, 40); yield from until(lambda: abs(d.x - me.x) < 36, 50)
-        keys.let('heavy'); keys.say('let go: what is left bursts off him'); yield from me.play(Key(GATHER, 3, how='both')); loose_(c, 52); yield from me.play(Key(SHUT, 2, how='snap')); d.wreck(2, 14); yield from me.play(Key(SHUT, 6), Key(REST_, 4, how='both'))
-        keys.stick(-1); yield from me.go(104 - me.x, run=True, speed=3); keys.stick(); me.dir = 'left'; yield from me.stand(16)
+        yield from both(me.play(Key(OPEN, 5, how='both'), Key(GATHER, 8, how='both'), Key(GATHER, 22)), *(after(8 * i, pull(i, L)) for i, L in enumerate(Q))); come(c, e, h, speed=2.4); keys.say('who comes near is thrown off, burning'); keys.stick(-1); yield from both(me.go(-14, speed=1, hold=dict(near=(9, -15), far=(11, -20)))); keys.stick(); d.nears(14, 2.4); yield from until(lambda: c.on['n'] < 2 or e.hidden and h.hidden, 40); d.speed = 3; yield from until(lambda: abs(d.x - me.x) < 36, 50)
+        keys.let('heavy'); keys.say('let go: what is left bursts off him'); yield from me.play(Key(GATHER, 3, how='both')); loose_(c, 52); yield from me.play(Key(SHUT, 2, how='snap')); d.wreck(1.8, 9, -.8); yield from me.play(Key(SHUT, 6), Key(REST_, 4, how='both'))
+        keys.stick(-1); yield from me.go(104 - me.x, run=True, speed=3.4); keys.stick(); me.dir = 'left'; yield from me.stand(9)
     return whole(c, go())
 def b_fight(level):
     c, me, lu = start(level, 40, 74, seed=26); a, b, d = Prey(c, 88, 74, 'collie'), Prey(c, 150, 54, 'grazer'), Prey(c, 96, 106, 'crab'); L = lu.main
     def go():
-        a.nears(26, .6); yield from me.stand(3); yield from call(c, L, 110, 'a lamp goes out, they walk to it'); gather((a, L), (b, L), (d, L)); yield from rest(c, 4); yield from me.stand(15); e = Prey(c, -40, 74, 'crab'); e.nears(14, 1)
-        yield from both(bitten(c, L, 'heavy: three swallowed', f=-1), after(24, once(lambda: fed(c, 3, 110, 74, 'their light runs back: three skins')))); yield from both(back(c, L), me.play(Key(CALL, 6))); keys.say('who comes near is thrown off, burning'); e.speed = 2.6; yield from until(lambda: c.on['n'] < 3, 40); g = Prey(c, 200, 80, 'banger'); g.nears(20, 2.2); yield from me.stand(8)
-        Q = yield from spread(c, ((92, 72), (128, 76)), 'two lamps for the big one', 3); g.lured(Q[0], 0); g.speed = 2.4; yield from rest(c, 4)
-        yield from brood(c, Q, 'heavy held: his coat runs back into the land', 'the one throws it to the other', .72, [dict(hold=9, spit=36), dict(hold=6, crush=True)], gap=25)
-        yield from both(*(back(c, q, 8) for q in Q), me.play(Key(CALL, 8))); yield from rest(c, 5); yield from me.stand(12)
+        a.nears(26, .6); yield from me.stand(1); yield from call(c, L, 110, 'a lamp goes out, they walk to it'); gather((a, L), (b, L), (d, L)); yield from rest(c, 4); yield from me.stand(3); e = Prey(c, 198, 73, 'crab'); e.nears(14, .85)
+        yield from both(bitten(c, L, 'heavy: three swallowed', f=-1), after(24, once(lambda: fed(c, 3, 110, 74, 'their light runs back: three skins')))); c.go(back(c, L)); me.calm = False; keys.say('who comes near is thrown off, burning'); e.speed = 3.8; g = Prey(c, 214, 80, 'banger'); g.nears(30, 2.2); yield from until(lambda: e.stunned > 0, 40); yield from me.stand(2)
+        Q = yield from spread(c, ((92, 72), (128, 76)), 'two lamps for the big one', 3); g.lured(Q[0], 0); g.speed = 2.6
+        yield from brood(c, Q, 'heavy held: his coat runs back into the land', 'let go: one beast throws it to the other', .72, [dict(hold=6, spit=36), dict(hold=4, crush=True)], gap=19)
+        yield from both(*(back(c, q, 8) for q in Q), me.play(Key(CALL, 7))); yield from rest(c, 5); yield from me.stand(6)
     return whole(c, go())
 def c_fight(level):
     c, me, lu = start(level, 40, 74, seed=27); a, b = Prey(c, -10, 76, 'crab'), Prey(c, 170, 56, 'collie')
     def go():
-        a.nears(22, 1); yield from me.stand(3); Q = yield from spread(c, ((96, 74), (124, 52), (72, 94)), 'three lamps out, three leaps to spend', 2); b.lured(Q[1]); yield from rest(c, 4); yield from me.stand(3); a.nears(18, 2)
-        yield from leap(c, 104, Q[2], 'he leaps clear, his light stays and goes off', [(a, 0)]); me.dir = 'left'; d = Prey(c, 200, 74, 'grazer'); come(c, d, speed=2.8); keys.say('he lands in the coat'); yield from until(lambda: c.on['n'] < 1, 40); yield from me.stand(10); g = Prey(c, 206, 78, 'banger'); g.nears(18, 2.3); b.nears(24, 1.8); yield from me.stand(8)
-        yield from leap(c, me.f * (me.x - 40) if False else 40 - me.x, Q[1], 'and back: the next light waits for them', [(g, 0), (b, 20)]); me.dir = 'right'; yield from until(lambda: c.left['gone'] is not None, 40); yield from me.stand(12); g.stunned = 0; g.lured(Q[0], 0); g.speed = 2.6; h = Prey(c, 80, 112, 'kite'); h.lured(Q[0]); yield from me.stand(24)
-        yield from both(bitten(c, Q[0], 'heavy: under the last lamp, the beast', f=-1, hold=8, crush=True), guard(c, 40)); yield from both(back(c, Q[0], 9), me.play(Key(CALL, 9))); c.on['n'] = 0; yield from rest(c, 5); yield from me.stand(14)
+        a.nears(22, 1); yield from me.stand(3); Q = yield from spread(c, ((96, 81), (124, 52), (72, 94)), 'three lamps out, three leaps to spend', 2); b.lured(Q[1]); yield from rest(c, 4); yield from me.stand(3); a.nears(18, 2)
+        yield from leap(c, 95, Q[2], 'he leaps clear, his light stays and goes off', [(a, 0)]); me.dir = 'left'; d = Prey(c, 200, 74, 'grazer'); come(c, d, speed=2.8); keys.say('he lands in the coat'); yield from until(lambda: c.on['n'] < 1, 40); yield from me.stand(10); g = Prey(c, 206, 78, 'banger'); g.nears(18, 2.3); b.nears(24, 1.8); yield from me.stand(8)
+        yield from leap(c, me.f * (me.x - 40) if False else 40 - me.x, Q[1], 'and back: the next light waits for them', [(g, 0), (b, 20)]); me.dir = 'right'; yield from until(lambda: c.left['gone'] is not None, 40); yield from me.stand(12); g.stunned = 0; g.lured(Q[0], 0); g.speed = 2.6; h = Prey(c, 80, 112, 'kite'); h.lured(Q[0]); yield from me.stand(18)
+        yield from both(bitten(c, Q[0], 'heavy: under the last lamp, the beast', f=-1, hold=8, crush=True), guard(c, 40)); yield from both(back(c, Q[0], 9), me.play(Key(CALL, 6))); keys.say('the skin he did not need bursts off him'); loose_(c); yield from me.play(Key(SHUT, 6)); yield from rest(c, 5); yield from me.stand(10)
     return whole(c, go())
 SCENES = dict(arms=arms, a_light=a_light, a_heavy=a_heavy, a_coat=a_coat, b_coat=b_coat, c_coat=c_coat, a_big=a_big, a_fight=a_fight, b_fight=b_fight, c_fight=c_fight); LEVELS = {'a_big': (2,)} | {f'{k}_fight': (3,) for k in 'abc'}

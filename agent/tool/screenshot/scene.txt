@@ -3,6 +3,6 @@ pause
 fx impact off
 weather clear
 clock 12
-tp 40 30
+tp 510 589
 step 30
 shot docs/screenshot.png

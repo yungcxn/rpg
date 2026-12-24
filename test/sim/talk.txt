@@ -1,7 +1,7 @@
-# E talks to whoever stands in front of you: the princess at tile 46,28 (feet on 46,29).
+# E talks to whoever stands in front of you: the princess at tile 520,592 (feet on 520,593).
 # a page types itself out: E finishes it, the next E turns the page, the last one closes
 pause
-tp 45 28
+tp 519 592
 tap right
 step 1
 expect dir=right talk=-1
@@ -12,7 +12,7 @@ expect talk=0
 hold left
 step 10
 release
-expect x<722 x>720 talk=0
+expect x<8306 x>8304 talk=0
 # finish typing, then close (one page; a fresh press needs a released tick in between)
 tap interact
 step 2

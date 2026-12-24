@@ -5,7 +5,7 @@ const shaft_fit = @import("shaft_fit.zig");
 const kit = @import("../kit.zig");
 const hops = @import("hops.zig");
 const leap = @import("leap.zig");
-const pole = @import("pole.zig");
+const staff_pole = @import("pole.zig");
 const Canvas = @import("../../Canvas.zig");
 const Key = shaft_fit.Key;
 const float = shaft_fit.float;
@@ -95,7 +95,7 @@ pub fn light(comptime level: usize) Draw {
     const Scene = struct {
         fn draw(small: shaft_fit.Cast, out: []Canvas) !void {
             const cast = hops.wide_cast(small, field);
-            const look: pole.Look = .{ .level = tone };
+            const look: staff_pole.Look = .{ .level = tone };
             const start: hops.Track = .{ .cast = cast, .x = 30 };
             var leapt: hops.Scene = .{ .track = start, .level = tone };
             const track = &leapt.track;
@@ -351,7 +351,7 @@ pub fn light(comptime level: usize) Draw {
                 shaft_fit.rays(c, .{ wall, y }, gone, .{
                     .n = 6,
                     .r = 5,
-                    .ramp = pole.accents[tone].rays,
+                    .ramp = staff_pole.accents[tone].rays,
                 });
             }
             leap.shed(c, .{ wall, y }, gone, .{
@@ -405,14 +405,14 @@ fn shot(
     cast: shaft_fit.Cast,
     pose: shaft_fit.Pose,
     age: usize,
-    look: pole.Look,
+    look: staff_pole.Look,
     big: f64,
 ) !void {
     const gaps = [_]f64{ 6, 15, 17, 16, 16, 15, 15, 14, 10, 6, 3, 1, 0, 0 };
     const gap = gaps[@min(age, 13)] * big;
     const hand = shaft_fit.hand(cast, pose, "fist");
     const from: [2]f64 = .{ hand[0] - 6, hand[1] };
-    const end = from[0] + 3 * pole.piece + 2 * gap;
+    const end = from[0] + 3 * staff_pole.piece + 2 * gap;
     leap.lance(c, hand[0] + 8, end + 13, hand[1], age, 3 + 2 * big, look.level);
     const path = [_][2]f64{ from, .{ from[0] + 200, from[1] } };
     var lit = look;
@@ -423,7 +423,7 @@ fn shot(
         const far: f64 = if (k == 0) 12 else 4;
         leap.arc(c, .{ hand[0] + 6, y }, .{ end + far, hand[1] }, age / 2 + k * 5, age > 5);
     };
-    _ = try pole.open(c, cast, &path, .{ .gap = gap }, lit);
-    pole.close(c, cast, pose, "fist");
+    _ = try staff_pole.open(c, cast, &path, .{ .gap = gap }, lit);
+    staff_pole.close(c, cast, pose, "fist");
     if (age >= 11) kit.click(c, .{ from[0] + 14, from[1] }, age - 11, .snow);
 }

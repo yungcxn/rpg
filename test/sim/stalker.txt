@@ -1,9 +1,9 @@
-# stalker (src/game/mobs/mobs.zig, tripod.zig): the survey tripod in the south meadow spots the
+# stalker (src/game/mobs/mobs.zig, tripod.zig): the survey tripod on the stump hill spots the
 # player 96 px west of its feet, plants, counts 150 seen ticks and bursts: 30 hp
 pause
 clock 12
 weather clear
-tp 46 54
+tp 577 302
 step 175
 expect hp=60
 step 10

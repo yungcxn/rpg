@@ -380,6 +380,9 @@ design forms: the user's decisions on the forms (morphs)
 - bodies by level (the user 2026-12-23): a face stays the same face through all three levels; every
   dragon has wings (wyverns too); a picked level look reaches the whole form: every strip, attacks,
   passives (new ones for the levels) and tree branches.
+- the dragon's levels (the user 2026-12-24, two pages): The Sting is the base (low, head down, horns
+  forward, the blade over his head), with a smaller sting and new wings; the other seven are not
+  picked. Each level adds a specialty, particles and details of its own. Open: which ones.
 - bodies picked (the user 2026-12-23; pictures workfiles/art/picks/<morph>-body-*, sources
   workfiles/art/<morph>/bodies/): leopard the snow coat (gold, pale, snow and sky); skeleton horse
   the flayed; alien all four: the skirt, the shell, the pale grey, the deep with fins; fighter the
@@ -494,16 +497,22 @@ design forms: the user's decisions on the forms (morphs)
   two waves that run up his back. The same on both sides of him, never split. A stride and a blow
   move the waves, tufts fly; a weapon keeps its own smear. workfiles/art/wolf/levels.py.
 - werewolf weapons (the user 2026-12-24, words: taste/forms.txt; drawn: workfiles/art/wolf/): the
-  change in and back is Out of his Back, the change of weapon Each Its Own Way. Eight weapons:
+  change in and back is Out of his Back, the change of weapon Each Its Own Way. Seven weapons:
   - claws: The Beast Rises, all four presses; each landed claw also stays in the foe as a stack,
     clawed, 5 at most, seen in its body; the fifth tears them all out at once by itself, one big
-    hit, back to 0. Neither heavy spends them. From level 2 a landed blow gives slowness too.
-  - night: Nightfall; at night he is a bit quicker with it.
-  - iron jaw: Wound Up, worn round his head as a muzzle, with more movement (open: page 2).
-  - tree: Timber and Root Ball in one rule, the tree carried in his mouth (open: page 2).
+    hit, back to 0. Neither heavy spends them. From level 2 a landed blow gives slowness too. The
+    light held is The Last Rake: one last hit on the spot, from the ground up, a claw in each it
+    meets; he stands at full height after it, ready for the big fall (lastclaw.py).
+  - night: Nightfall; at night his blows come a quarter quicker, his steps do not: the weapon's own
+    trait, not the agility stack, no sign over him.
+  - iron jaw: Wound Up, worn round his head, a mouth round his mouth; its moves The Spring Throws
+    Him (the held light lets notches off, each a leap where the stick points).
+  - tree: carried in his mouth, Falls Both Ways: the lights load the root ball, heavy plants it,
+    heavy again fells it on his line and the load flies the other way.
   - bone: Gnawed Sharp's lights, Buried's heavies.
   - howl: Full Chest; the howl gives fearshock (combat.txt statuses).
-  - the Ring and the Oldest, a weapon each; the Oldest gets another look, its attacks stay (page 2).
+  - the Ring: they circle him, his blows push foes out to them (pack.py a).
+  Out for now, as a weapon idea at all: the Oldest (code: workfiles/art/wolf/shelved/).
   What They Left in Him is the zombie's now (plans/form-zombie.txt).
 - form gates (2026-12-04): the werewolf runs through fire; a mist barrier only the vampire
   passes; every ability's first level a found tool item, each form's first base attack from

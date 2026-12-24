@@ -353,9 +353,9 @@ pub fn releases(self: *const Player) bool {
     return self.keys().?.light.loads;
 }
 
-/// what the attack keys of the arm in hand do, null for any other class
+/// what the attack keys of the arm or the pirate's weapon in hand do, null for any other class
 pub fn keys(self: *const Player) ?*const combat.Keys {
-    if (!self.shape().arms) return null;
+    if (!self.shape().arms and self.shape().sets != .pirate) return null;
     return if (class.by_weapon.getPtrConst(self.fighter()).keys) |*own| own else null;
 }
 
@@ -461,7 +461,7 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
     const fed = self.buffered == .none and (let_go != null or holds_into_chain);
     if (fed) self.buffered = .light;
 
-    const cancel = move_spec.cancel_at(self.landed);
+    const cancel = move_spec.cancel_at(self.mode_ticks, self.landed);
     if (self.swaps_out(input, cancel)) return true;
     const link = if (fed) null else self.branch_row(input);
     const next = self.next_move(input, move_spec, link, let_go, cancel);

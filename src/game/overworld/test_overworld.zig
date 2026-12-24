@@ -1,54 +1,45 @@
-//! tests: the overworld's map, sight cover, places, terrain blocks and puddles
+//! tests: the overworld's map, sight cover, places, terrain blocks, puddles, ways through it
 
 const std = @import("std");
 const game_overworld = @import("../overworld.zig");
 const world_grid = @import("../world/grid.zig");
 const terrain = @import("terrain.zig");
 const bake = @import("bake.zig");
-
+const hollows = @import("hollows.zig");
 const cull = @import("engine:cull.zig");
 const draw = @import("engine:draw.zig");
-
 const layout = @import("engine:shader/layout.zig");
-
-const cell = @import("engine:sheet/cell.zig");
-
-const art_ground = @import("../art/ground.zig");
+const tile_grid = @import("engine:tile/grid.zig");
 const world_ground = @import("../world/ground.zig");
 const Stamp = @import("../art/base/Stamp.zig");
 
+const t = std.testing;
+
+fn index_of(at: [2]i32) usize {
+    return game_overworld.tile_index(at);
+}
+
 test "map invariants" {
-    const t = std.testing;
     const grids = game_overworld.grids;
     try t.expect(grids.is_solid(0, 0));
     try t.expect(grids.is_solid(-1, 5));
     try t.expect(grids.is_solid(world_grid.w, 5));
-    try t.expect(!grids.is_solid(40, 30));
+    const spawn = game_overworld.built.spawn;
+    try t.expect(!grids.solid.isSet(index_of(spawn)));
     for (grids.cells) |sheet_cell| {
         const ground: layout.Cell = @bitCast(sheet_cell[0]);
-        try t.expect(ground.present);
-        // the art of today's map is on the sheet's first page
-        for (sheet_cell) |bits| try t.expectEqual(0, layout.get(layout.Cell, "tint", bits));
+        const over: layout.Cell = @bitCast(sheet_cell[1]);
+        try t.expect(ground.present or over.present);
     }
-    try t.expectEqual(cell.at(64, 33), grids.cells[31 * world_grid.w + 40][0]);
-    try t.expectEqual(cell.at(69, 33), grids.cells[33 * world_grid.w + 72][0]);
-    try t.expectEqual(cell.at(72, 33), grids.cells[30 * world_grid.w + 69][0]);
-    try t.expectEqual(cell.at(66, 33), grids.cells[40 * world_grid.w + 30][0]);
-    const middle = grids.cells[32 * world_grid.w + 40][0];
-    try t.expect(std.mem.indexOfScalar(u32, &art_ground.way.middle_x, middle) != null);
-    try t.expectEqual(art_ground.water, grids.cells[13 * world_grid.w + 51][1]);
     const map = game_overworld.map_image();
     try t.expectEqual(draw.content_hash(map.w, map.h, map.texels), map.hash);
 }
 
-test "cover: trunks, cliffs and the forest block sight; low solid tiles do not" {
-    const t = std.testing;
+test "cover: what hides him is solid; plateaus and woods do, water and signs do not" {
     const world = &game_overworld.built;
     const grids = game_overworld.grids;
     for (grids.cover.words, grids.solid.words) |cover, solid| try t.expectEqual(0, cover & ~solid);
-    for ([_][2]usize{ .{ 44, 25 }, .{ 0, 30 } }) |spot| {
-        try t.expect(grids.cover.isSet(spot[1] * world_grid.w + spot[0]));
-    }
+    for (grids.water.words, grids.cover.words) |water, cover| try t.expectEqual(0, water & cover);
     var plateau: usize = 0;
     for (world.stamps) |placed| if (std.meta.eql(placed.stamp, Stamp.plateau_1)) {
         for (0..placed.stamp.h) |j| for (0..placed.stamp.w) |i| {
@@ -58,41 +49,57 @@ test "cover: trunks, cliffs and the forest block sight; low solid tiles do not" 
         };
     };
     try t.expect(plateau > 0);
-    for ([_][2]usize{ .{ 43, 34 }, .{ 21, 18 }, .{ 62, 36 }, .{ 51, 13 } }) |spot| {
-        try t.expect(grids.solid.isSet(spot[1] * world_grid.w + spot[0]));
-        try t.expect(!grids.cover.isSet(spot[1] * world_grid.w + spot[0]));
-    }
+    for (world.interactable_pos, world.interactable_kind) |at, kind| if (kind == .sign) {
+        try t.expect(grids.solid.isSet(index_of(at)) and !grids.cover.isSet(index_of(at)));
+    };
 }
 
-test "places: forest 0 in the edge band and growing inward, every place somewhere" {
-    const t = std.testing;
+test "places: every place somewhere, nearness grows a tile at a time" {
     const grids = game_overworld.grids;
-    const forest = @backingInt(world_ground.Place.forest);
-    try t.expectEqual(@as(u8, 0), grids.near[30 * world_grid.w + 0][forest]);
-    try t.expectEqual(
-        @as(u8, 0),
-        grids.near[30 * world_grid.w + world_grid.forest_band - 1][forest],
-    );
-    try t.expectEqual(@as(u8, 1), grids.near[30 * world_grid.w + world_grid.forest_band][forest]);
-    const above_band = (world_grid.h - world_grid.forest_band - 5) * world_grid.w + 40;
-    try t.expectEqual(@as(u8, 5), grids.near[above_band][forest]);
     for (0..world_ground.places) |place| {
         var on: usize = 0;
         for (grids.near) |nearness| on += @intFromBool(nearness[place] == 0);
         try t.expect(on > 0 and on < world_grid.w * world_grid.h / 2);
+        for (grids.near[1..], grids.near[0 .. grids.near.len - 1], 1..) |here, west, i| {
+            if (i % world_grid.w == 0) continue;
+            try t.expect(@max(here[place], west[place]) - @min(here[place], west[place]) <= 1);
+        }
     }
-    try t.expectEqual(
-        @as(u8, 0),
-        grids.near[13 * world_grid.w + 51][@backingInt(world_ground.Place.water)],
-    );
-    try t.expectEqual(
-        @as(u8, 0),
-        grids.near[34 * world_grid.w + 16][@backingInt(world_ground.Place.relic)],
-    );
-    try t.expectEqual(
-        @as(u8, 2),
-        grids.near[36 * world_grid.w + 16][@backingInt(world_ground.Place.relic)],
-    );
+}
+
+test "he can walk from the start to every pickup, chest, sign and mob" {
+    const gpa = t.allocator;
+    const built = &game_overworld.built;
+    const solid = &game_overworld.grids.solid;
+    const seen = try gpa.create(world_grid.Tiles.Solid);
+    defer gpa.destroy(seen);
+    seen.* = solid.*;
+    var open: std.ArrayList(u32) = .empty;
+    defer open.deinit(gpa);
+    try open.append(gpa, @intCast(index_of(built.spawn)));
+    while (open.pop()) |i| {
+        if (seen.isSet(i)) continue;
+        seen.setValue(i, true);
+        const x = i % world_grid.w;
+        const y = i / world_grid.w;
+        if (x > 0) try open.append(gpa, i - 1);
+        if (x + 1 < world_grid.w) try open.append(gpa, i + 1);
+        if (y > 0) try open.append(gpa, i - world_grid.w);
+        if (y + 1 < world_grid.h) try open.append(gpa, i + world_grid.w);
+        if (hollows.inside(x, y)) |end| {
+            const out = hollows.threshold(hollows.other(end));
+            try open.append(gpa, @intCast(out[1] * world_grid.w + out[0]));
+        }
+    }
+    const lists = [_][]const [2]i32{ built.pickup_pos, built.heart_piece_pos, built.mob_homes };
+    var missed: usize = 0;
+    for (lists) |list| for (list) |at| if (!seen.isSet(index_of(at))) {
+        missed += 1;
+        std.debug.print("no way to {d},{d}\n", .{
+            tile_grid.tile_of(at[0]), tile_grid.tile_of(at[1]),
+        });
+    };
+    try t.expectEqual(0, missed);
 }
 
 const lowest_face = 11;
@@ -100,9 +107,7 @@ const lowest_face = 11;
 test "terrain blocks: the plateaus stand on the map, each face on one feet row" {
     var buf: [terrain.max_blocks]layout.Sprite = undefined;
     const blocks = terrain.terrain_blocks(&game_overworld.built, &buf);
-    try std.testing.expect(
-        blocks.len > game_overworld.built.stamps.len and blocks.len < terrain.max_blocks,
-    );
+    try t.expect(blocks.len > game_overworld.built.stamps.len and blocks.len < terrain.max_blocks);
     const map_w: f32 = world_grid.w * layout.tile_px;
     const map_h: f32 = world_grid.h * layout.tile_px;
     var rows: [terrain.max_blocks]f32 = undefined;
@@ -110,13 +115,11 @@ test "terrain blocks: the plateaus stand on the map, each face on one feet row" 
     var ramp_rows: usize = 0;
     for (blocks) |block| {
         const lift: layout.Block = @bitCast(block.cell);
-        try std.testing.expect(lift.top > 0);
-        try std.testing.expect(lift.w > 0);
-        try std.testing.expect(lift.h > 0);
-        try std.testing.expect(lift.top <= layout.max_lift);
-        try std.testing.expect(block.x >= 0 and block.x + @as(f32, @floatFromInt(lift.w)) <= map_w);
+        try t.expect(lift.top > 0 and lift.w > 0 and lift.h > 0);
+        try t.expect(lift.top <= layout.max_lift);
+        try t.expect(block.x >= 0 and block.x + @as(f32, @floatFromInt(lift.w)) <= map_w);
         const row = block.y + @as(f32, @floatFromInt(lift.h));
-        try std.testing.expect(row <= map_h);
+        try t.expect(row <= map_h);
         if (lift.top < lowest_face) {
             ramp_rows += 1;
             continue;
@@ -124,24 +127,21 @@ test "terrain blocks: the plateaus stand on the map, each face on one feet row" 
         rows[faces] = row;
         faces += 1;
     }
-    try std.testing.expect(ramp_rows > 0);
+    try t.expect(ramp_rows > 0);
     std.mem.sort(f32, rows[0..faces], {}, std.sort.asc(f32));
     var distinct: usize = 1;
     for (1..faces) |i| distinct += @intFromBool(rows[i] != rows[i - 1]);
-    try std.testing.expect(distinct <= 4 * game_overworld.built.stamps.len);
+    try t.expect(distinct <= 4 * game_overworld.built.stamps.len);
 }
 
 test "puddle spots lie on free road tiles and fill at different wetness" {
-    const t = std.testing;
     const world = &game_overworld.built;
     const grids = game_overworld.grids;
     try t.expect(world.puddle_pos.len >= 5);
     var driest: f32 = 1;
     var wettest: f32 = 0;
     for (world.puddle_pos, world.puddle_fill) |pos, fill| {
-        const tx: usize = @intFromFloat(pos[0] / layout.tile_px);
-        const tile =
-            @as(usize, @intFromFloat(pos[1] / layout.tile_px)) * world_grid.w + tx;
+        const tile = index_of(.{ @intFromFloat(pos[0]), @intFromFloat(pos[1]) });
         try t.expect(grids.surface[tile] == .path and !grids.solid.isSet(tile));
         driest = @min(driest, fill);
         wettest = @max(wettest, fill);
@@ -151,32 +151,17 @@ test "puddle spots lie on free road tiles and fill at different wetness" {
     try t.expect(wettest - driest > 0.3);
 }
 
-test "forest floor: no meadow grass under the south band, the meadow edge row above it" {
-    const t = std.testing;
-    const floor_top = world_grid.h - world_grid.forest_band;
-    for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
-        const sheet_cell = game_overworld.grids.cells[y * world_grid.w + x][0];
-        const floor = std.mem.indexOfScalar(u32, &art_ground.floor, sheet_cell) != null;
-        const edge = sheet_cell == art_ground.floor_edge;
-        if (y >= floor_top) try t.expect(sheet_cell != art_ground.grass and !edge);
-        if (y == floor_top - 1) try t.expect(sheet_cell != art_ground.grass and !floor);
-        if (y < floor_top - 1) try t.expect(!floor and !edge);
-    };
-}
-
-test "flat and standing props run by bottom, trees and puddles by y: each is walked in its band" {
+test "flat things run by bottom, standing ones by their foot row, puddles by y" {
     const built = game_overworld.built;
-    const lists = [_][]const layout.Sprite{ built.flats, built.standing };
-    for (lists, [_]bool{ true, false }) |props, flat| {
-        try std.testing.expect(props.len > 0);
-        for (props) |placed_prop| try std.testing.expectEqual(flat, cull.is_flat(placed_prop));
-        for (props[1..], props[0 .. props.len - 1]) |placed_prop, before| {
-            try std.testing.expect(cull.bottom(placed_prop) >= cull.bottom(before));
-        }
+    try t.expect(built.flats.len > 0 and built.standing.len == built.standing_keys.len);
+    for (built.flats) |one| try t.expect(cull.is_flat(one));
+    for (built.flats[1..], built.flats[0 .. built.flats.len - 1]) |one, before| {
+        try t.expect(cull.bottom(one) >= cull.bottom(before));
     }
-    for ([_][]const [2]f32{ built.trees, built.puddle_pos }) |points| {
-        for (points[1..], points[0 .. points.len - 1]) |point, before| {
-            try std.testing.expect(point[1] >= before[1]);
-        }
+    const keys = built.standing_keys;
+    for (keys[1..], keys[0 .. keys.len - 1]) |key, before| try t.expect(key >= before);
+    const points = built.puddle_pos;
+    for (points[1..], points[0 .. points.len - 1]) |point, before| {
+        try t.expect(point[1] >= before[1]);
     }
 }

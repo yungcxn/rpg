@@ -6,18 +6,18 @@ expect mode=roll dir=down frame=0
 step 25
 expect mode=roll frame=8
 step 1
-expect mode=idle y=531
+expect mode=idle y=9475
 # holding roll rolls only once, a fresh press is needed
-tp 40 29
+tp 510 588
 hold roll
 step 40
-expect mode=idle y=531
+expect mode=idle y=9475
 release
 # a sideways roll goes the way you face, the left roll is the mirrored right one
-tp 40 29
+tp 510 588
 hold left
 step 1
 release
 tap roll
 step 27
-expect mode=idle dir=left x=571
+expect mode=idle dir=left x=8091

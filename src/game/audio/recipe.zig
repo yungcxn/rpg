@@ -634,6 +634,7 @@ const worded = .{
     @import("recipe/form/cyborg/fangs.zig"),
     @import("recipe/form/cyborg/punch.zig"),
     @import("recipe/form/cyborg/pipe.zig"),
+    @import("recipe/form/pirate/flag.zig"),
 };
 
 /// every sound: the kept ones, then each arm's and each flesh mob's own, the worded ones last

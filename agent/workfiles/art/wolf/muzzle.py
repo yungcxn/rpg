@@ -27,11 +27,12 @@ class Muzzle(Jaw):
     """the jaw hinged at his cheeks. kind a: above and below his snout, a mouth round his mouth; b: two halves that open to the sides; c: a mask, its upper half a plate that rides up over his brow"""
     def __init__(s, c, x, y, level, dir='right', kind='a'): super().__init__(c, x, y, level, dir); s.kind = kind; s.rest = HEAD[level]; s.p = s.rest; s.long = 4
     def A(s, x, f, u): h = s.F.head; return h.c + h.x * x + h.f * V(1, .9, 1) * f + h.u * u
+    gape = .6                                        # how much of its opening is seen from the front or behind
     def aim(s): return unit(s.F.head.f)
     def root(s): return s.A(0, 0, -.5)
     def size(s): return s.big * s.peak * .92
     def arc(s, g, op, t):                            # a place on one half: g 1 upper (left), -1 lower (right); t 0 to 180 round it
-        B = BOW[s.level]; k = s.size(); q = math.sin(math.radians(t)); w = math.cos(math.radians(t)); w = math.copysign(abs(w) ** .85, w); R, W, H = B['R'] * k, B['W'] * (.7 + .3 * k), B['H'] * (.6 + .4 * k); an = g * math.radians(36 * op * (1 if s.dir in ('left', 'right') else .6) - 9)
+        B = BOW[s.level]; k = s.size(); q = math.sin(math.radians(t)); w = math.cos(math.radians(t)); w = math.copysign(abs(w) ** .85, w); R, W, H = B['R'] * k, B['W'] * (.7 + .3 * k), B['H'] * (.6 + .4 * k); an = g * math.radians(36 * op * (1 if s.dir in ('left', 'right') else s.gape) - 9)
         f, u = R * q ** .85, g * H * math.sin(math.pi * q * .66); f, u = f * math.cos(an) - u * math.sin(an), u * math.cos(an) + f * math.sin(an); return s.A(w * W, f - 1.5, u - .8)
     def petals(s):                                   # b, the basket: bars from his cheeks that meet before his nose; wound they spread, each a toothed claw
         l = s.level; B = BOW[l]; k = s.size(); A = s.A; out = []; op = s.open; r = B['r']; n = 4 if l < 3 else 6; R = B['R'] * k; W = B['W'] * .95; ring = []

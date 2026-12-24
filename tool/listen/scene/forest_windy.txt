@@ -2,5 +2,5 @@
 # trunks creaking, the air and the whistle in the strongest
 clock 10
 weather windy
-tp 6 20
+tp 514 485
 step 3600

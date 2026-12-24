@@ -68,7 +68,8 @@ test "the wolf idles slower than the traveler" {
 
 test "drawn between ticks: even steps on a 180 hz display, no blend across a jump" {
     const testing = std.testing;
-    var player = Player.init(fixed.from_px(game_overworld.built.spawn));
+    // near the corner: at the start's px a float is as coarse as the tolerance
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
     var last: ?f32 = null;
     for (0..10) |_| {
         player.update(.{ .x = 1 }, solid);

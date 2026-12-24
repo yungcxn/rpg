@@ -33,8 +33,9 @@ what the user rejects again and again (n: the verdicts that say it, to 2026-12-2
   off its anchor. "it starts too far away from the player, the arrow should come out way closer to
   the player, thats illogical" (12-19); "too much angled to the side of the player and not to his
   front" (12-22). Measure start, centre, angle and direction in every facing.
-- levels that differ too little, 22: "more difference in there between levels so a level up feels
-  rewarding" (12-04); "a bitter difference across levels pls" (12-20). Shape, motion, effects and
+- levels that differ too little, 23: "more difference in there between levels so a level up feels
+  rewarding" (12-04); "a bitter difference across levels pls" (12-20); "the levels
+  across add no specialties no particles no details" (12-24). Shape, motion, effects and
   sound change, not colour alone; level 3 is the drama; a body never grows by level.
 - too big, thick, dense or many, 20: ui text, stacks, clouds, glow, wings, blades, waits. "its quite
   big" (12-09); "its too thick" (12-17). Start smaller and thinner; the exception is the top level's

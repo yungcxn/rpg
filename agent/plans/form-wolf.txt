@@ -171,39 +171,14 @@ dark that moves at the edge, now and then a flank or a jaw, old scars, bone whit
   grass; it comes back on the other side: next light from there, so blows cross. Heavy: all in one
   row at once. Light held: they hold what they bit, it cannot step. Heavy held: a hunt from edge to
   edge, he runs in front. Big foe: one at each leg.
-- c) The Oldest. Only one other, and it is huge: a head as big as he is, seen as far as the grass
-  hides it. Lights call it nearer: eyes, breath, jaw. Heavy: it bites once where he stood when he
-  leapt aside: he is the bait. Light held: he backs off, they follow him. Heavy held: it rises under
-  the dark, takes the whole field in one bite and is gone. Big foe: finally something bigger.
-  (never from under the ground: the vampire has that; it comes from the side, through the grass)
 
-page 2 (the user's answer of 2026-12-24 worked in; words taste/forms.txt, decisions
-  kb/design/forms.txt
-werewolf weapons). To choose, three each: the jaw's look, its movement, the tree merge, the Oldest's
-look. To confirm: claws, night, bone, howl. The session's proposals:
-- jaw on his head (muzzle.py). Looks: a) a mouth round his mouth, the trap above and below his
-  snout;
-  b) the basket, a real muzzle of bars that spreads open like claws (6 at level 3); c) the mask, the
-  upper half a plate over his brow that rides up. Movement, the rule stays (each foe hit a notch):
-  a) Through Them: a light leaps through the foe, heavy bites as far as it is wound, held light rams
-  shut, held heavy hauls them along and throws them on the turn. b) The Spring Throws Him: held
-  light lets notches off, each a leap where the stick points; heavy all in one high leap; held heavy
-  winds it on the ground. c) Hangs On: heavy holds, he swings round what it holds and kicks off;
-  held light shakes it; held heavy swings from one to the next. Pick: look a, movement b.
-- tree in his mouth, crosswise in his teeth, Timber and Root Ball in one (timber.py):
-  a) Falls Both Ways: lights pound the root end, the ball loads; heavy plants it, heavy again fells
-  it: the crown comes down on his line, the load is torn out and flies the other way.
-  b) Thrown Ahead: loaded it flies roots first and stands where it lands, farther by load; he goes
-  after it and fells it back over them. c) It Rises Again: planted on its loaded ball it falls and
-  the weight sets it up again, as often as it was loaded, each time where he strikes it.
-- the Oldest (oldest.py), its attacks as they were, no dark wolf any more: a) the land itself, a
-  hill with grass and birches on its back; b) winter, starved white, skull bare, antler long teeth;
-  c) not seen at all: grass pressed flat, breath and what sticks to it draw its outline.
-- claws: Clawed 1 to 5 on the foe; the fifth tears all out by itself; slowness 1 at level 2, 2 at 3.
-- night: by night one stack of agility (the shared buff) while he carries it.
-- bone: the lights sharpen it; heavy drives it into the ground, as sharp as it is so much of the
-  giant answers (hand, ribs, brow); it comes out blunt. Held: the arm falls along his line.
-- howl: a breath let out is a stack of fearshock on whom it meets, 1 to 3, a second each.
+page 2 is answered (2026-12-24): jaw a mouth round his mouth, the spring throws him; tree falls both
+ways; bone, howl as shown; night with quicker blows only. Drawn: muzzle.py, timber.py, sharp.py,
+fear.py, nightfall.py. Words taste/forms.txt, decisions kb/design/forms.txt werewolf weapons.
+
+page 3 is answered (2026-12-24): the Oldest is out as a weapon for now (code: shelved/, to be moved
+back beside scene.py if it returns), the claws' light held is The Last Rake. Seven weapons stand:
+claws, night, jaw, tree, bone, howl, the ring; clips px for px in kept/.
 
 in game later: sheet-room first; the body packs as the vampire's levels (assets/vampire,
 tool/derive/vampire_pack.zig). His old moves, tree words and sounds are named for removal then.

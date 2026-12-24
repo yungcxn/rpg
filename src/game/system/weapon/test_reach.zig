@@ -246,7 +246,7 @@ test "reach: annoying mobs heaped together go for each other, a lone one for the
     game.statuses.add(.mob(0), .annoying, 600, 1);
     const feet = fixed.to_float(game.player.feet_middle());
     const feet_at = fixed.from_floats(feet);
-    var annoy: Annoy = undefined;
+    var annoy: Annoy = .{};
     annoy.gather(game.make_scene());
     try t.expectEqual(Annoy.Aim.player, annoy.aim(game.make_scene(), 0, feet_at));
     game.statuses.add(.mob(3), .annoying, 600, 1);

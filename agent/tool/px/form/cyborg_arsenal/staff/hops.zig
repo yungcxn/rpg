@@ -6,7 +6,7 @@ const shaft_fit = @import("shaft_fit.zig");
 const kit = @import("../kit.zig");
 const form_fx = @import("../../fx.zig");
 const leap = @import("leap.zig");
-const pole = @import("pole.zig");
+const staff_pole = @import("pole.zig");
 const bent_guard = @import("bent_guard.zig");
 const Canvas = @import("../../Canvas.zig");
 const float = shaft_fit.float;
@@ -132,7 +132,7 @@ pub const Track = struct {
         for (0..hold) |age| {
             const u = float(age) / float(hold - 1);
             track.deg = caught + (end - caught) * (0.55 * u + 0.45 * u * (2 - u));
-            track.slide = track.grip - pole.half;
+            track.slide = track.grip - staff_pole.half;
             // before a wall he stays upright on it
             const over: u8 = if (end < -80) 7 else 2;
             const frame = if (u < 0.35) 1 else over;
@@ -146,7 +146,7 @@ pub const Track = struct {
         const from: [2]f64 = .{ track.x, track.lift };
         const left = track.deg;
         const held = track.slide;
-        const next_held = track.grip - pole.half;
+        const next_held = track.grip - staff_pole.half;
         var next = track.*;
         _ = next.hang("sf_hop", 1, shaft_fit.tip(foot, caught, track.grip));
         for (0..hold) |age| {
@@ -258,11 +258,11 @@ pub const Track = struct {
         track.bow(foot, -30, 2);
         track.bow(foot, 34, 3);
         track.deg = -56;
-        track.slide = track.grip - pole.half;
+        track.slide = track.grip - staff_pole.half;
     }
 
     fn bow(track: *Track, foot: [2]f64, turn: f64, frame: u8) void {
-        const curve: pole.Bow = .{ .foot = foot, .turn = turn };
+        const curve: staff_pole.Bow = .{ .foot = foot, .turn = turn };
         const move = if (frame == 3) "sf_hop" else "sf_vault";
         const pose = track.hang(move, frame, curve.point(curve.grip));
         track.add(pose, .{ .way = .bent, .foot = foot, .turn = turn, .sum = track.sum });
@@ -279,14 +279,14 @@ pub const Scene = struct {
         const pose = track.poses[t];
         const shot = track.shots[t];
         const fresh = t > 0 and shot.sum > track.shots[t - 1].sum;
-        const look: pole.Look = .{ .level = scene.level, .sum = shot.sum, .hot = fresh };
+        const look: staff_pole.Look = .{ .level = scene.level, .sum = shot.sum, .hot = fresh };
         const hand = shaft_fit.hand(cast, pose, "fist");
         switch (shot.way) {
             .held => {
                 var over = look;
                 // the leaf that comes down goes into the earth, not before it
                 if (pose.lift > 0) over.floor = ground + 2;
-                const roots = try pole.locked(c, cast, hand, pose.deg, pose.slide, over);
+                const roots = try staff_pole.locked(c, cast, hand, pose.deg, pose.slide, over);
                 if (scene.burning(t)) |age| leap.burning(c, roots, t, .{
                     .part = @min(1, float(burns - age) / 8),
                     .level = scene.level,
@@ -296,16 +296,16 @@ pub const Scene = struct {
                 var stuck = look;
                 stuck.stuck = true;
                 stuck.floor = shot.foot[1] + 1;
-                _ = try pole.locked(
+                _ = try staff_pole.locked(
                     c,
                     cast,
                     shot.foot,
-                    pole.angle(shot.foot, hand),
-                    -pole.half,
+                    staff_pole.angle(shot.foot, hand),
+                    -staff_pole.half,
                     stuck,
                 );
             },
-            .bent => try pole.bent(c, cast, .{ .foot = shot.foot, .turn = shot.turn }, look),
+            .bent => try staff_pole.bent(c, cast, .{ .foot = shot.foot, .turn = shot.turn }, look),
             .wheeled => try leap.wheel(c, cast, .{
                 .at = hand,
                 .deg = pose.deg,
@@ -313,10 +313,10 @@ pub const Scene = struct {
                 .fat = 6,
             }, look),
         }
-        pole.close(c, cast, pose, "fist");
+        staff_pole.close(c, cast, pose, "fist");
         if (t > 1 and shot.sum > 0 and shot.way == .planted) {
             for (0..2) |back| if (track.shots[t - back].sum > track.shots[t - back - 1].sum) {
-                const at = shaft_fit.tip(shot.foot, pole.angle(shot.foot, hand), 9 *
+                const at = shaft_fit.tip(shot.foot, staff_pole.angle(shot.foot, hand), 9 *
                     float(@min(4, shot.sum)) - 4);
                 kit.click(c, at, back, .snow);
             };
@@ -376,7 +376,7 @@ pub const Scene = struct {
     fn arc(scene: *const Scene, c: Canvas, s: Slam, t: usize) void {
         const age = since(t + 1, s.at) orelse return;
         if (age > 4) return;
-        const accent = pole.accents[scene.level];
+        const accent = staff_pole.accents[scene.level];
         const wide = 30 + float(s.count);
         shaft_fit.sweep(c, .{
             .at = .{ s.mark - wide + 4, ground - 8 },

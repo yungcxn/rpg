@@ -1,162 +1,143 @@
-//! the overworld's map: every stamp, road, field and interactable placed, then baked
+//! the overworld's map: the painted land, then every interactable, mob and bed put down by hand
 
 const std = @import("std");
 const baked = @import("baked.zig");
 const Builder = @import("Builder.zig");
-const road = @import("road.zig");
+const Source = @import("Source.zig");
+const painted = @import("painted.zig");
 const field = @import("field.zig");
 const bake = @import("bake.zig");
 const art_ground = @import("../art/ground.zig");
 const prop = @import("../art/prop.zig");
 const Stamp = @import("../art/base/Stamp.zig");
 
-pub fn build(gpa: std.mem.Allocator) !baked.Built {
+const blooms = art_ground.blooms;
+
+/// tiles: agent/workfiles/art/world/places.txt has every place and why it is there
+pub fn build(gpa: std.mem.Allocator, source: *const Source) !baked.Built {
     const builder = try gpa.create(Builder);
-    builder.* = .{};
+    builder.* = .{ .source = source };
+    try painted.build(gpa, builder);
+    his_cliffs(builder);
 
-    field.forest(builder);
-
-    road.way(builder, 0, 30, 9, 32);
-    road.way(builder, 10, 30, 24, 33);
-    road.way(builder, 25, 31, 47, 33);
-    road.way(builder, 48, 30, 72, 33);
-    road.way(builder, 69, 20, 72, 29);
-    road.way(builder, 70, 0, 72, 19);
-    road.way(builder, 30, 34, 31, 53);
-    road.way(builder, 32, 52, 50, 53);
-    builder.area(12, 8, 20, 14, .sand);
-
-    builder.stamp(Stamp.pond, 50, 12);
-    builder.stamp(Stamp.ring, 58, 42);
-    builder.stamp(Stamp.gorge, 63, 42);
-    builder.stamp(Stamp.plateau_ramps, 6, 40);
-    builder.stamp(Stamp.plateau_1, 38, 38);
-    builder.stamp(Stamp.plateau_2, 54, 50);
-    builder.stamp(Stamp.plateau_3, 78, 6);
-    builder.stamp(Stamp.plateau_4, 37, 4);
-    builder.stamp(Stamp.plateau_5, 80, 44);
-
-    for ([_][2]i32{
-        .{ 31, 5 }, .{ 44, 22 }, .{ 36, 46 }, .{ 86, 34 }, .{ 66, 22 }, .{ 26, 36 },
-    }) |t| builder.tree(t[0], t[1]);
-
-    field.ramp_tree(builder, 22, 20, .blossom);
-    field.ramp_tree(builder, 62, 6, .dark);
-    field.ramp_tree(builder, 89, 28, .gold);
-    field.ramp_tree(builder, 74, 54, .autumn);
-    field.rooted(builder, 58, 23, art_ground.flora.tall, 2, 5);
-    field.rooted(builder, 14, 25, art_ground.flora.short, 2, 3);
-    field.rooted(builder, 19, 53, art_ground.flora.broad, 3, 5);
-    field.rooted(builder, 6, 16, art_ground.flora.broad, 3, 5);
-    field.rooted(builder, 46, 11, art_ground.flora.willow, 3, 4);
-    builder.tree(9, 19);
-    field.ramp_tree(builder, 4, 22, .dark);
-    field.rooted(builder, 10, 24, art_ground.flora.short_gold, 2, 3);
-    field.ramp_tree(builder, 88, 13, .dark);
-    builder.tree(80, 15);
-    field.rooted(builder, 86, 30, art_ground.flora.short_gold, 2, 3);
-    field.flower_field(builder, 32, 34, 39, 37, .meadow);
-    field.flower_field(builder, 54, 7, 60, 10, .meadow);
-    field.flower_field(builder, 38, 54, 47, 57, .meadow);
-    field.flower_field(builder, 72, 38, 79, 41, .poppy);
-    field.flower_field(builder, 37, 14, 42, 19, .buttercup);
-    field.flower_field(builder, 24, 20, 28, 21, .lavender);
-    field.tall_field(builder, 73, 24, 80, 29, .wheat);
-    for ([_][2]i32{
-        .{ 49, 12 }, .{ 49, 13 }, .{ 49, 14 }, .{ 49, 16 }, .{ 49, 17 }, .{ 50, 18 },
-        .{ 51, 18 }, .{ 52, 18 }, .{ 53, 13 }, .{ 53, 14 },
-    }) |t| field.tall_plant(builder, t[0], t[1], .reeds);
-    for ([_][2]i32{
-        .{ 44, 4 },  .{ 45, 5 },  .{ 47, 4 },  .{ 4, 28 }, .{ 5, 29 }, .{ 4, 33 },
-        .{ 90, 26 }, .{ 91, 27 }, .{ 90, 29 },
-    }) |t| field.tall_plant(builder, t[0], t[1], .foxglove);
-
-    for ([_][2]i32{
-        .{ 36, 26 }, .{ 37, 27 }, .{ 38, 26 }, .{ 56, 34 }, .{ 57, 35 }, .{ 63, 20 },
-        .{ 64, 20 }, .{ 68, 20 }, .{ 18, 34 }, .{ 19, 35 }, .{ 48, 56 }, .{ 49, 57 },
-    }) |f| builder.flower(f[0], f[1], art_ground.props.sunflower);
-
-    for ([_]struct { i32, i32, art_ground.blooms.Kind }{
-        .{ 40, 34, .hollyhock },  .{ 41, 35, .foxglove },   .{ 40, 36, .hollyhock },
-        .{ 55, 5, .lupin },       .{ 56, 6, .lupin },       .{ 54, 6, .allium },
-        .{ 54, 11, .iris },       .{ 55, 12, .iris },       .{ 36, 54, .allium },
-        .{ 37, 55, .allium },     .{ 36, 56, .marguerite }, .{ 80, 38, .poppy },
-        .{ 81, 39, .poppy },      .{ 80, 40, .poppy },      .{ 43, 16, .marguerite },
-        .{ 44, 17, .marguerite }, .{ 43, 18, .coneflower }, .{ 23, 18, .hollyhock },
-        .{ 27, 18, .hollyhock },  .{ 31, 19, .coneflower }, .{ 32, 20, .coneflower },
-        .{ 79, 21, .marguerite }, .{ 80, 22, .coneflower },
-    }) |f| builder.flower(f[0], f[1], art_ground.blooms.of(f[2]));
-
-    const princess = [2]i32{ 46, 28 };
+    const princess = [2]i32{ 520, 592 };
     builder.require_free(princess[0], princess[1] + 1);
     builder.set_low(princess[0], princess[1] + 1);
+    great_tree(builder);
+    farm_land(builder);
+    further_out(builder);
 
-    for ([_]i32{ 16, 29, 52, 64 }) |x| builder.lamp_at(x, 34);
-    builder.low_interactable(43, 34, .{ .sign = .east_road });
-    builder.vending(58, 34);
-    builder.pole_with_cable(61, 27);
-    builder.low_interactable(60, 29, .{ .sign = .live_cable });
-    builder.car(24, 26);
-    builder.low_interactable(15, 22, .{ .chest = 3 });
-    builder.thorns(14, 22);
-    builder.thorns(16, 22);
-    builder.thorns(14, 23);
-    builder.thorns(16, 23);
-    builder.low_interactable(15, 24, .{ .sign = .thorns });
-    builder.mushrooms(37, 13);
-    builder.mushrooms(21, 24);
-    builder.mushrooms(60, 23);
-    builder.mushrooms(55, 19);
-
-    builder.fence(20, 22, 18);
-    builder.fence(28, 30, 18);
-    builder.object(21, 16, .pot);
-    builder.object(29, 17, .pot);
-    builder.object(30, 17, .pot);
-    builder.used_2x2(19, 19, prop.objects.well, .{ .well = .well });
-    const bushes = [_][2]i32{
-        .{ 12, 26 }, .{ 13, 26 }, .{ 12, 27 }, .{ 20, 29 }, .{ 33, 26 }, .{ 48, 26 },
-    };
-    for (bushes) |p| builder.object(p[0], p[1], .bush);
-    const rocks = [_][2]i32{ .{ 27, 28 }, .{ 22, 28 }, .{ 56, 22 }, .{ 63, 34 } };
-    for (rocks) |p| builder.object(p[0], p[1], .rock);
-    builder.ledge_row(60, 66, 36);
-    builder.puddle(33, 18);
-    builder.bridge(50, 15);
-    builder.used_2x2(74, 20, prop.objects.dish, .{ .dish = .dish });
-
-    builder.dummy(44, 28);
-    for ([_][2]i32{ .{ 20, 24 }, .{ 26, 35 }, .{ 18, 28 }, .{ 29, 24 } }) |r| {
-        builder.mob(.grazer, r[0], r[1]);
-    }
-    for ([_][2]i32{ .{ 24, 28 }, .{ 56, 13 }, .{ 56, 17 } }) |r| builder.mob(.crab, r[0], r[1]);
-    builder.mob(.collie, 22, 25);
-    builder.mob(.banger, 86, 30);
-    builder.mob(.tripod, 51, 52);
-    builder.mob(.pigeonhole, 25, 19);
-    for ([_][2]i32{ .{ 79, 27 }, .{ 26, 8 } }) |r| builder.mob(.kite, r[0], r[1]);
-    // each alone on open ground, the room its fight takes round it (13 by 8 and more)
-    builder.mob(.ogre, 9, 52);
-    builder.mob(.demon, 24, 43);
-    builder.mob(.cobra, 64, 13);
-    builder.mob(.suit, 71, 48);
-
-    builder.pickup(37, 30, .lantern);
-    builder.heart_piece(43, 29);
-    builder.pickup(36, 47, .apple);
-    builder.pickup(39, 49, .apple);
-    // the held consumables: bait at the grazers' meadow edge, the slow heal near the crabs and
-    // on the way south, flares on the way to the tripod and by the dish
-    builder.pickup(32, 30, .ragebait);
-    builder.pickup(31, 22, .ragebait);
-    builder.pickup(57, 15, .slowheal);
-    builder.pickup(41, 34, .slowheal);
-    builder.pickup(47, 47, .scare_em);
-    builder.pickup(76, 23, .scare_em);
-
-    field.undergrowth(builder);
-
-    const spawn = [2]i32{ 40, 29 };
-    builder.require_free(spawn[0], spawn[1] + 1);
+    const spawn = [2]i32{ 510, 588 };
+    builder.require_open(spawn[0], spawn[1] + 1);
     return bake.finish(builder, gpa, spawn, princess);
+}
+
+fn his_cliffs(builder: *Builder) void {
+    builder.stamp(Stamp.ring, 696, 206);
+    builder.stamp(Stamp.gorge, 701, 206);
+    builder.stamp(Stamp.plateau_ramps, 495, 656);
+    builder.stamp(Stamp.plateau_1, 376, 734);
+    builder.stamp(Stamp.plateau_2, 246, 717);
+    builder.stamp(Stamp.plateau_3, 606, 591);
+    builder.stamp(Stamp.plateau_4, 401, 217);
+    builder.stamp(Stamp.plateau_5, 412, 217);
+}
+
+// the start: under the great tree, where the three roads meet
+fn great_tree(builder: *Builder) void {
+    builder.dummy(494, 603);
+    builder.pickup(499, 591, .lantern);
+    builder.heart_piece(540, 580);
+    builder.low_interactable(515, 602, .{ .sign = .east_road });
+    for ([_][2]i32{ .{ 517, 612 }, .{ 498, 593 }, .{ 524, 590 }, .{ 515, 628 } }) |at| {
+        builder.lamp_at(at[0], at[1]);
+    }
+    builder.vending(528, 602);
+    builder.puddle(507, 618);
+    builder.pole_with_cable(555, 613);
+    builder.low_interactable(554, 615, .{ .sign = .live_cable });
+    builder.car(535, 615);
+    builder.pickup(498, 622, .slowheal);
+    builder.pickup(548, 588, .scare_em);
+    for ([_]struct { i32, i32, blooms.Kind }{
+        .{ 522, 603, .hollyhock },  .{ 523, 604, .foxglove },   .{ 522, 605, .hollyhock },
+        .{ 532, 600, .allium },     .{ 533, 601, .allium },     .{ 532, 602, .marguerite },
+        .{ 490, 598, .coneflower }, .{ 491, 599, .marguerite }, .{ 489, 600, .coneflower },
+    }) |one| builder.flower(one[0], one[1], blooms.of(one[2]));
+}
+
+fn farm_land(builder: *Builder) void {
+    builder.ledge_row(572, 578, 668);
+    for ([_][2]i32{ .{ 468, 621 }, .{ 474, 632 }, .{ 466, 625 }, .{ 477, 621 } }) |at| {
+        builder.mob(.grazer, at[0], at[1]);
+    }
+    builder.mob(.collie, 470, 622);
+    builder.pickup(490, 630, .ragebait);
+    builder.pickup(462, 626, .ragebait);
+    builder.used_2x2(494, 640, prop.objects.well, .{ .well = .well });
+    for ([_][2]i32{ .{ 491, 638 }, .{ 492, 637 }, .{ 497, 639 } }) |at| {
+        builder.object(at[0], at[1], .pot);
+    }
+    builder.fence(436, 438, 674);
+    builder.fence(441, 443, 674);
+    builder.low_interactable(492, 690, .{ .chest = 3 });
+    for ([_][2]i32{ .{ 491, 690 }, .{ 493, 690 }, .{ 491, 691 }, .{ 493, 691 } }) |at| {
+        builder.thorns(at[0], at[1]);
+    }
+    builder.low_interactable(492, 693, .{ .sign = .thorns });
+    builder.pickup(546, 640, .apple);
+    builder.pickup(550, 641, .apple);
+    field.flower_field(builder, 595, 634, 602, 637, .meadow);
+    field.flower_field(builder, 605, 637, 611, 640, .meadow);
+    field.flower_field(builder, 596, 640, 605, 643, .meadow);
+    field.flower_field(builder, 416, 714, 423, 717, .poppy);
+    field.flower_field(builder, 438, 609, 443, 614, .buttercup);
+    field.flower_field(builder, 636, 689, 644, 690, .lavender);
+    const bushes = [_][2]i32{
+        .{ 548, 659 }, .{ 549, 659 }, .{ 548, 660 }, .{ 556, 648 }, .{ 540, 672 }, .{ 562, 666 },
+    };
+    for (bushes) |at| builder.object(at[0], at[1], .bush);
+    for ([_][2]i32{ .{ 552, 661 }, .{ 560, 652 }, .{ 543, 668 }, .{ 566, 660 } }) |at| {
+        builder.object(at[0], at[1], .rock);
+    }
+    for ([_][2]i32{ .{ 616, 706 }, .{ 624, 710 } }) |at| builder.mob(.kite, at[0], at[1]);
+    builder.mob(.pigeonhole, 482, 606);
+    // what he is fed with
+    for ([_][2]i32{ .{ 477, 609 }, .{ 487, 610 } }) |at| builder.object(at[0], at[1], .rock);
+    builder.pickup(526, 700, .slowheal);
+    for ([_][2]i32{ .{ 420, 560 }, .{ 426, 562 }, .{ 452, 566 }, .{ 560, 566 } }) |at| {
+        builder.mushrooms(at[0], at[1]);
+    }
+    builder.mob(.banger, 802, 684);
+    // the wall his blast is turned on
+    builder.car(804, 684);
+    for ([_]struct { i32, i32, blooms.Kind }{
+        .{ 498, 642, .hollyhock }, .{ 499, 643, .hollyhock }, .{ 490, 642, .marguerite },
+        .{ 638, 686, .lupin },     .{ 640, 686, .lupin },     .{ 594, 632, .marguerite },
+        .{ 414, 712, .poppy },     .{ 424, 718, .poppy },     .{ 444, 611, .marguerite },
+    }) |one| builder.flower(one[0], one[1], blooms.of(one[2]));
+    for ([_][2]i32{
+        .{ 486, 640 }, .{ 487, 641 }, .{ 488, 640 }, .{ 503, 646 }, .{ 504, 647 },
+    }) |at| {
+        builder.flower(at[0], at[1], art_ground.props.sunflower);
+    }
+}
+
+// the black pond, the stump hill, the mast; each fight alone on open ground, 13 by 8 and more
+fn further_out(builder: *Builder) void {
+    for ([_][2]i32{ .{ 250, 350 }, .{ 257, 351 }, .{ 253, 355 } }) |at| {
+        builder.mob(.crab, at[0], at[1]);
+    }
+    for ([_][2]i32{
+        .{ 249, 369 }, .{ 250, 369 }, .{ 249, 370 }, .{ 250, 371 }, .{ 251, 370 },
+    }) |at| {
+        field.tall_plant(builder, at[0], at[1], .reeds);
+    }
+    builder.mob(.tripod, 582, 300);
+    builder.pickup(583, 318, .scare_em);
+    builder.used_2x2(918, 382, prop.objects.dish, .{ .dish = .dish });
+    builder.mob(.ogre, 109, 377);
+    builder.mob(.cobra, 210, 385);
+    builder.mob(.suit, 440, 817);
+    builder.mob(.demon, 880, 600);
 }

@@ -23,6 +23,9 @@ const mob_kind = @import("../../entity/mob/kind.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const health = @import("../../player/health.zig");
 
+// ticks a parried mob takes to stand open, with room to spare
+const parry_wait = 60;
+
 test "a mob's lunge costs a full heart; a roll through it costs nothing" {
     const t = std.testing;
     var game = Game.init_plain();
@@ -127,7 +130,11 @@ test "a mob the riposte leaves alive stays staggered past the riposte's end, Kit
         test_util.until_lunge(&game);
         game.mobs.hp[0] = 600;
         game.step(test_util.press(.parry));
-        while (!game.mobs.open(0)) game.step(.empty);
+        for (0..parry_wait) |_| {
+            if (game.mobs.open(0)) break;
+            game.step(.empty);
+        }
+        try t.expect(game.mobs.open(0));
         for (0..fight_hit.hit_stop_ticks + 3) |_| game.step(.empty);
         game.step(test_util.press(.attack));
         try t.expectEqual(combat.Move.riposte, game.player.move);
@@ -305,7 +312,7 @@ test "a guard meets a standing bang as one blow, and takes no harm of its later 
         // an arm's step sets it each tick, before the mobs; here only the first tick of the bang
         guard.answer = if (met == 0) .catches else .open;
         const scene = game.make_scene();
-        mob_turn.step(scene, &.{});
+        mob_turn.step(scene, &.{}, &game.runs.flag.crew.men, &game.runs.flag.hoods);
         if (guard.taken()) |blow| {
             try t.expectEqual(banger_harm, blow.harm);
             met += 1;

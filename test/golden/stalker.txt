@@ -1,12 +1,12 @@
 # golden for test/sim/stalker.txt: the state every 60 ticks and at the end, then the sound (headless mix)
 # intended? rewrite the golden files: zig build test -Dbless
-tick=60 hour=12.07 x=736 y=864 tile=46,55 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=1 cam=584.0,790.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=25.0
-tick=120 hour=12.13 x=736 y=864 tile=46,55 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=1 cam=584.0,790.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=25.0
-tick=180 hour=12.20 x=736 y=864 tile=46,55 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=0 cam=584.0,790.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=25.0
-tick=240 hour=12.27 x=721 y=866 tile=45,55 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=0 cam=569.0,792.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=30 stamina=25.0
-tick=300 hour=12.33 x=721 y=866 tile=45,55 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=1 cam=569.0,792.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=30 stamina=25.0
-tick=360 hour=12.40 x=721 y=866 tile=45,55 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=1 cam=569.0,792.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=30 stamina=25.0
-tick=420 hour=12.47 x=721 y=866 tile=45,55 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=0 cam=569.0,792.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=30 stamina=25.0
-tick=480 hour=12.53 x=721 y=880 tile=45,56 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=0 cam=569.0,805.9 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=30 stamina=20.0
-tick=490 hour=12.54 x=721 y=880 tile=45,56 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=0 cam=569.0,806.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=30 stamina=20.0
-sound rms_db=-24.2 peak_db=-3.1 silent=0.00 clipped=0 clicks=0
+tick=60 hour=12.07 x=9232 y=4832 tile=577,303 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=1 cam=9080.0,4758.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=25.0
+tick=120 hour=12.13 x=9232 y=4832 tile=577,303 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=1 cam=9080.0,4758.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=25.0
+tick=180 hour=12.20 x=9232 y=4832 tile=577,303 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=0 cam=9080.0,4758.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=25.0
+tick=240 hour=12.27 x=9217 y=4834 tile=576,303 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=0 cam=9065.0,4760.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=30 stamina=25.0
+tick=300 hour=12.33 x=9217 y=4834 tile=576,303 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=1 cam=9065.0,4760.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=30 stamina=25.0
+tick=360 hour=12.40 x=9217 y=4834 tile=576,303 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=1 cam=9065.0,4760.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=30 stamina=25.0
+tick=420 hour=12.47 x=9217 y=4834 tile=576,303 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=0 cam=9065.0,4760.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=30 stamina=25.0
+tick=480 hour=12.53 x=9217 y=4902 tile=576,307 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=0 cam=9065.0,4826.3 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=30 stamina=20.0
+tick=490 hour=12.54 x=9217 y=4902 tile=576,307 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=0 cam=9065.0,4827.4 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=30 stamina=20.0
+sound rms_db=-24.4 peak_db=-3.1 silent=0.00 clipped=0 clicks=0

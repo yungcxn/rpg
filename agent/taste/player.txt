@@ -37,3 +37,18 @@ weapons.txt, ranged.txt, magic.txt; the patterns: agent/taste.txt.
 2026-12-24 yes a big change near the top: "ofc a broader, near-full change especially when coming
   near max levels should not be forbidden tho. if it makes sense" (at most 45 % up to level 3,
   60 to 4, no cap from 4 to 5)
+2026-12-24 mixed the player's levels, round 2 (a turned, b three, d mane, j boar, k moth): "A B D J
+  K i liked. new rounds playing with those. A was the one i liked most. and j and k the least of
+  those i liked as they used some type of animal thats not fitting"
+2026-12-24 mixed the hood of The Turned Coat: "in a the had was a bit buggy and not really
+  beautiful, but the idea of a cap is nice, but should not eat the whole player"
+2026-12-24 wish this round's page: "be creative again in creative rounds. the sprites in page 1
+  where you see all are enough.the fighting scenes etc are here not relevant. but dont make that a
+  general rule" (standing sprites only, this page alone)
+2026-12-24 mixed the player's levels, round 3 (a turned, c worn, g redhood): "A C and G are really
+  nice but in A i dont like the cross like sign at level 5 and the hood around the head how it looks
+  (but hood idea is nice), in G i dont like the early levels and its hood is nice, and in C i like
+  the detailing but not that it does not really change" (six sets asked: "versions of those 3 with
+  what i ciriticiszed, and have 3 additional ideas around those"; b, d, e, f, h not named)
+2026-12-24 yes the player's levels, picked: D of page 4, The Open Coat: "i love D, keep that!" (his
+  five levels, px for px; picture workfiles/art/player/levels/player-levels-open.png)

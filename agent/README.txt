@@ -66,6 +66,9 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   runs, the renderer shows them by number (engine sheet/body_runs.zig, sheet/Live.zig).
   blades/: the blade, claw and smear specs; tool/derive.zig renders and packs them under
   the sheet at build (kb/blade-atlas.txt).
+  map.png, map_height.png: the whole land painted from above, a px a tile (its kind, its height),
+  written by agent/workfiles/art/world/compose.py; tool/overworld.zig lays the grounds, cliffs,
+  ways, things and woods from them (src/game/overworld/painted.zig), map.zig puts the rest on it.
   land.png, land_elevation.png: the drawn land, written by agent/workfiles/art/world/pack.py; the
   sheet's second page, from tile row 256 on: src/game/art/land/pack.zig says where each piece,
   paint, ground edge and tree lies and how the game asks, tool/derive/land.zig draws them.

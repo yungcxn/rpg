@@ -4,7 +4,7 @@ const std = @import("std");
 const shaft_fit = @import("shaft_fit.zig");
 const ease = @import("engine:ease.zig");
 const kit = @import("../kit.zig");
-const pole = @import("pole.zig");
+const staff_pole = @import("pole.zig");
 const cyborg_drawn = @import("cyborg_drawn");
 const Canvas = @import("../../Canvas.zig");
 const Color = shaft_fit.Color;
@@ -17,7 +17,7 @@ pub fn face(pose: shaft_fit.Pose, deg: f64) f64 {
 }
 
 /// in his hand at the pose's angle
-pub fn held(c: Canvas, cast: shaft_fit.Cast, pose: shaft_fit.Pose, look: pole.Look) !void {
+pub fn held(c: Canvas, cast: shaft_fit.Cast, pose: shaft_fit.Pose, look: staff_pole.Look) !void {
     _ = try gripped(c, cast, pose, look);
 }
 
@@ -26,11 +26,11 @@ pub fn gripped(
     c: Canvas,
     cast: shaft_fit.Cast,
     pose: shaft_fit.Pose,
-    look: pole.Look,
+    look: staff_pole.Look,
 ) ![2][2]f64 {
     const hand = shaft_fit.hand(cast, pose, "fist");
-    const roots = try pole.locked(c, cast, hand, face(pose, pose.deg), pose.slide, look);
-    pole.close(c, cast, pose, "fist");
+    const roots = try staff_pole.locked(c, cast, hand, face(pose, pose.deg), pose.slide, look);
+    staff_pole.close(c, cast, pose, "fist");
     return roots;
 }
 
@@ -65,19 +65,19 @@ pub const arc = cyborg_drawn.staff_fire.arc;
 pub const Wheel = struct { at: [2]f64, deg: f64, span: f64 = 130, fat: f64 = 5 };
 
 /// the staff turned round its middle, two commas of light behind its leaves
-pub fn wheel(c: Canvas, cast: shaft_fit.Cast, w: Wheel, look: pole.Look) !void {
+pub fn wheel(c: Canvas, cast: shaft_fit.Cast, w: Wheel, look: staff_pole.Look) !void {
     for ([_]f64{ 0, 180 }) |add| shaft_fit.sweep(c, .{
         .at = w.at,
-        .rx = pole.reach + 1,
-        .ry = pole.reach + 1,
+        .rx = staff_pole.reach + 1,
+        .ry = staff_pole.reach + 1,
         .a0 = w.deg + add - w.span,
         .a1 = w.deg + add,
         .thick = w.fat,
-        .bands = pole.accents[look.level].bands,
+        .bands = staff_pole.accents[look.level].bands,
         .strands = true,
         .floor = 63,
     });
-    _ = try pole.locked(c, cast, w.at, w.deg, 0, look);
+    _ = try staff_pole.locked(c, cast, w.at, w.deg, 0, look);
 }
 
 pub const fading = cyborg_drawn.staff_fire.fading;
@@ -97,20 +97,20 @@ pub fn wake(
 ) void {
     if (t == 0) return;
     const pose = poses[t];
-    const deg = pole.snap(face(pose, pose.deg));
-    const old = pole.snap(face(poses[t - 1], poses[t - 1].deg));
+    const deg = staff_pole.snap(face(pose, pose.deg));
+    const old = staff_pole.snap(face(poses[t - 1], poses[t - 1].deg));
     // half a turn more is the same staff
     const went = @mod(deg - old + 90, 180) - 90;
     if (@abs(went) < 20) return;
     const middle = shaft_fit.tip(shaft_fit.hand(cast, pose, "fist"), deg, -pose.slide);
     for ([_]f64{ 0, 180 }) |add| shaft_fit.sweep(c, .{
         .at = middle,
-        .rx = pole.reach,
-        .ry = pole.reach,
+        .rx = staff_pole.reach,
+        .ry = staff_pole.reach,
         .a0 = deg + add - went * 1.5,
         .a1 = deg + add,
         .thick = 5,
-        .bands = pole.accents[level].dying,
+        .bands = staff_pole.accents[level].dying,
         .strands = true,
         .floor = 63,
     });
@@ -138,7 +138,8 @@ pub fn split(c: Canvas, x: f64, age: usize, ways: []const [2]f64, level: usize) 
 pub const Leaf = cyborg_drawn.staff_fire.Leaf;
 
 pub fn stands_up(c: Canvas, cast: shaft_fit.Cast, at: [2]f64, age: usize, leaf: Leaf) !void {
-    cyborg_drawn.staff_fire.stands_up(c, try pole.wide_scratch(c, cast, at[0]), at, age, leaf);
+    const scratch = try staff_pole.wide_scratch(c, cast, at[0]);
+    cyborg_drawn.staff_fire.stands_up(c, scratch, at, age, leaf);
 }
 pub const Fire = cyborg_drawn.staff_fire.Fire;
 
@@ -163,7 +164,7 @@ pub fn ghosts(
     t: usize,
     level: usize,
 ) void {
-    for (pole.accents[level].ghosts, 1..) |tone, k| {
+    for (staff_pole.accents[level].ghosts, 1..) |tone, k| {
         const old = poses[t -| k * 2];
         if (@abs(old.x - poses[t].x) + @abs(old.lift - poses[t].lift) < 3) continue;
         shaft_fit.ghost(c, cast, old, tone, 0.62 - 0.16 * float(k));

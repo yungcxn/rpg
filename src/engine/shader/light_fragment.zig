@@ -185,10 +185,10 @@ fn sun_light(p: @Vector(2, f32), n: [3]f32, lift: f32, ground: bool) f32 {
 
 // the light level (luma) at the art pixel, and the warm point lights' strength 0..1 (no
 // shadows: a soft bounce). a light falls off by the distance between ground points (the
-// pixel's feet, the light's base)
-fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, ground: bool) Lit {
+// pixel's feet, the light's base). `sunlit`: what the sun gives it
+fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, sunlit: f32) Lit {
     const n = normals.vector(normal);
-    var level = push.pc.ambient + sun_light(p, n, lift, ground);
+    var level = push.pc.ambient + sunlit;
     var warm: f32 = 0;
     var i: u32 = 0;
     while (i < push.pc.light_count) : (i += 1) {
@@ -253,11 +253,10 @@ fn fogged(index: u32, steps: i32, p: @Vector(2, f32)) u32 {
     return ramp(haze_index, steps);
 }
 
-// a veil's cover at its ring's edge, what the depth past it adds, its most, the depth it is at its
+// a veil's cover at its ring's edge, what the depth past it adds, the depth it is at its
 // thickest; how far the ring breathes
 const veil_near = 0.3;
 const veil_deeper = 0.5;
-const veil_most = 0.95;
 const veil_depth = 0.9;
 const veil_breath = 0.05;
 
@@ -277,7 +276,7 @@ fn veiled(index: u32, p: @Vector(2, f32)) u32 {
     const edge = far + veil_breath * (sin5 * veil.wave_cos + cos5 * veil.wave_sin);
     if (edge < 1) return index;
     const depth = std.math.clamp((edge - 1) / veil_depth, 0, 1);
-    const cover = @min(veil_most, veil.keep * (veil_near + veil_deeper * depth));
+    const cover = @min(veil.most, veil.keep * (veil_near + veil_deeper * depth));
     if (bayer4_at(p) >= cover) return index;
     const blends = depth < veil.blend_to and bayer4_at(p + @Vector(2, f32){ 2, 1 }) < 0.5;
     return if (depth < veil.near_to or blends) veil.near else veil.far;
@@ -333,7 +332,10 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             const lift = gbuf.lift_of(g);
             const p = layout.art_origin(push.pc.cam) + @Vector(2, f32){ fc[0], fc[1] };
             const ground = gbuf.get("ground", bits) != 0;
-            const light = light_at(p, normal, gbuf.get("height", bits), lift, ground);
+            const in_shade = gbuf.get("shade", bits) != 0;
+            const facing = normals.vector(normal);
+            const sunlit: f32 = if (in_shade) 0 else sun_light(p, facing, lift, ground);
+            const light = light_at(p, normal, gbuf.get("height", bits), lift, sunlit);
             var level = light.level;
             if (gbuf.get("emissive", bits) != 0) level = @max(level, 1.0);
             // stipple only light band edges: where a light or the sun adds to the sky; plain
@@ -341,7 +343,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             const lit_extra = level - push.pc.ambient > lit_extra_min;
             const band_shift = if (ground and lit_extra) bayer2(p) * band_dither else 0.0;
             const steps = ramp_steps(level + band_shift);
-            out = shaded(index, steps, ground);
+            out = shaded(index, steps, ground or in_shade);
             if (light.warm * warm_max > bayer4_at(p)) out = lights.warm_of(out);
             out = veiled(fogged(out, steps, p), p);
         }

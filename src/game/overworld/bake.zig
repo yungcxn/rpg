@@ -8,30 +8,16 @@ const Builder = @import("Builder.zig");
 const game_item = @import("../item.zig");
 const entity_mob = @import("../entity/mob.zig");
 
-const road = @import("road.zig");
-const field = @import("field.zig");
-const art_ground = @import("../art/ground.zig");
+const painted = @import("painted.zig");
 const cull = @import("engine:cull.zig");
 const draw = @import("engine:draw.zig");
 const layout = @import("engine:shader/layout.zig");
-const cell = @import("engine:sheet/cell.zig");
 const tile_grid = @import("engine:tile/grid.zig");
 const interactable = @import("../entity/interactable.zig");
 const entity_object = @import("../entity/object.zig");
 
 const puddle_every = 9;
 pub const first_fill = 0.25;
-const firefly_spots = [_][2]f32{
-    .{ tile_grid.tile_pos(47), tile_grid.tile_pos(15) },
-    .{ tile_grid.tile_pos(48), tile_grid.tile_pos(19) },
-    .{ tile_grid.tile_pos(55), tile_grid.tile_pos(16) },
-    .{ tile_grid.tile_pos(54), tile_grid.tile_pos(21) },
-    .{ tile_grid.tile_pos(35), tile_grid.tile_pos(25) },
-    .{ tile_grid.tile_pos(39), tile_grid.tile_pos(24) },
-    .{ tile_grid.tile_pos(28), tile_grid.tile_pos(20) },
-    .{ tile_grid.tile_pos(44), tile_grid.tile_pos(34) },
-};
-
 pub fn finish(
     builder: *Builder,
     gpa: std.mem.Allocator,
@@ -39,7 +25,6 @@ pub fn finish(
     princess: [2]i32,
 ) !baked.Built {
     const tile_px: @Vector(2, i32) = @splat(layout.tile_px);
-    field.decorate(builder);
     const grids = try gpa.create(baked.Grids);
     @memset(std.mem.asBytes(grids), 0);
     var out: baked.Overworld = .{
@@ -63,25 +48,27 @@ pub fn finish(
         .interactable_arg = undefined,
         .lamps = undefined,
         .buzz = undefined,
-        .fireflies = &firefly_spots,
-        .trees = undefined,
+        .decks = builder.decks,
+        .standing_keys = undefined,
+        .rising = builder.rising,
+        .sprays = builder.sprays,
+        .rims_west = builder.rims.west,
+        .rims_east = builder.rims.east,
         .obj_pos = undefined,
         .obj_kind = undefined,
     };
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
-        grids.surface[y * world_grid.w + x] = switch (builder.kind[y][x]) {
-            .grass => .grass,
-            .path => .path,
-            .sand => .sand,
-        };
-        if (builder.wood[y][x]) grids.surface[y * world_grid.w + x] = .wood;
+        const at = y * world_grid.w + x;
+        const kind = builder.source.kind[y][x];
+        grids.surface[at] = painted.surface(kind);
+        grids.crowns.setValue(at, builder.seeds[y][x].is_whole_tree());
     };
+    grids.woods = builder.seeds;
     var puddle_pos: std.ArrayList([2]f32) = .empty;
     var puddle_fill: std.ArrayList(f32) = .empty;
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
-        const bare_path =
-            builder.kind[y][x] == .path and builder.over[y][x] == cell.empty;
-        const free = bare_path and !builder.solid[y][x] and !builder.wood[y][x];
+        const free = builder.source.kind[y][x] == .road and !builder.solid[y][x] and
+            !builder.taken[y][x];
         const roll = hash(@intCast(x), @as(u32, @intCast(y)) +% 991);
         if (!free or roll % puddle_every != 0) continue;
         try puddle_pos.append(gpa, .{
@@ -99,7 +86,8 @@ pub fn finish(
     out.obj_kind = try gpa.dupe(entity_object.Id, builder.obj_kind[0..builder.n_objs]);
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
         grids.ledge.setValue(y * world_grid.w + x, builder.ledge[y][x]);
-        grids.shallow.setValue(y * world_grid.w + x, builder.shallow[y][x]);
+        grids.shallow.setValue(y * world_grid.w + x, builder.shallow[y][x] or
+            painted.is_shallow(builder.source.kind[y][x]));
         grids.tall[y * world_grid.w + x] = builder.tall[y][x];
     };
     out.hazards = try gpa.dupe([4]i32, builder.hazard[0..builder.n_hazards]);
@@ -117,57 +105,39 @@ pub fn finish(
     const heart_tiles = builder.heart_piece_tile[0..builder.n_heart_pieces];
     out.heart_piece_pos = try tile_positions(gpa, heart_tiles);
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
-        grids.cells[y * world_grid.w + x] = .{
-            road.ground_cell(builder, @intCast(x), @intCast(y)),
-            builder.over[y][x],
-        };
-        grids.solid.setValue(y * world_grid.w + x, builder.solid[y][x]);
-        const pond = builder.over[y][x] == art_ground.water;
-        grids.water.setValue(y * world_grid.w + x, pond);
-        const covers = builder.solid[y][x] and !builder.low[y][x] and !pond;
-        grids.cover.setValue(y * world_grid.w + x, covers);
+        const at = y * world_grid.w + x;
+        grids.cells[at] = builder.cells[y][x];
+        grids.solid.setValue(at, builder.solid[y][x]);
+        grids.cover.setValue(at, builder.cover[y][x]);
+        grids.water.setValue(at, painted.is_water(builder.source.kind[y][x]));
     };
     out.map_hash = draw.content_hash(world_grid.w, world_grid.h, grids.texels());
-    const sorted = try gpa.dupe(layout.Sprite, builder.props[0..builder.n_props]);
-    cull.sort_by_bottom(sorted);
-    const flats = try gpa.alloc(layout.Sprite, sorted.len);
-    const standing = try gpa.alloc(layout.Sprite, sorted.len);
-    var n_flats: usize = 0;
-    var n_standing: usize = 0;
-    for (sorted) |sprite| if (cull.is_flat(sprite)) {
-        flats[n_flats] = sprite;
-        n_flats += 1;
-    } else {
-        standing[n_standing] = sprite;
-        n_standing += 1;
-    };
-    out.flats = flats[0..n_flats];
-    out.standing = standing[0..n_standing];
-    // a tree group counts as one 2x4 tree per two columns, standing on the group's foot row
-    var trees: std.ArrayList([2]f32) = .empty;
-    for (sorted) |sprite| if (sprite.cell == art_ground.props.tree or is_ramp_tree(sprite.cell)) {
-        const size: layout.Size = @bitCast(sprite.size);
-        const foot = @as(f32, @floatFromInt(@as(i32, size.h) - 4)) * layout.tile_px;
-        for (0..@max(1, size.w / 2)) |i| {
-            const column_x =
-                sprite.x + @as(f32, @floatFromInt(2 * i)) * layout.tile_px;
-            try trees.append(gpa, .{ column_x, sprite.y + foot });
-        }
-    };
-    out.trees = trees.items;
+    for (builder.props[0..builder.n_props]) |one| {
+        if (cull.is_flat(one)) {
+            try builder.flats.append(gpa, one);
+        } else try builder.stand(gpa, one, @intFromFloat(cull.bottom(one)));
+    }
+    cull.sort_by_bottom(builder.flats.items);
+    out.flats = builder.flats.items;
+    std.sort.block(Builder.Stand, builder.standing.items, {}, stands_higher);
+    const standing = try gpa.alloc(layout.Sprite, builder.standing.items.len);
+    const keys = try gpa.alloc(i32, standing.len);
+    for (builder.standing.items, standing, keys) |one, *drawn, *key| {
+        drawn.* = one.sprite;
+        key.* = one.key;
+    }
+    out.standing = standing;
+    out.standing_keys = keys;
     out.stamps = try gpa.dupe(baked.Placed, builder.placed[0..builder.n_placed]);
     const seeds = try gpa.create([world_ground.places][world_grid.h][world_grid.w]bool);
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
-        const edge = @min(@min(x, y), @min(world_grid.w - 1 - x, world_grid.h - 1 - y));
-        seeds[@backingInt(world_ground.Place.forest)][y][x] = edge < world_grid.forest_band;
-        seeds[
-            @backingInt(
-                world_ground.Place.water,
-            )
-        ][y][x] = builder.over[y][x] == art_ground.water or
-            builder.shallow[y][x];
+        const kind = builder.source.kind[y][x];
+        const is_forest = painted.is_wood(kind) or kind == .tree;
+        seeds[@backingInt(world_ground.Place.forest)][y][x] = is_forest;
+        seeds[@backingInt(world_ground.Place.water)][y][x] =
+            painted.is_water(kind) or painted.is_shallow(kind) or builder.shallow[y][x];
     };
-    seeds[@backingInt(world_ground.Place.cliff)] = builder.cliff;
+    seeds[@backingInt(world_ground.Place.cliff)] = builder.rocky;
     seeds[@backingInt(world_ground.Place.relic)] = builder.relic;
     const distance = try gpa.create([world_grid.h][world_grid.w]u32);
     for (seeds, 0..) |*seed, place| {
@@ -230,8 +200,6 @@ pub fn hash(x: u32, y: u32) u32 {
     return v ^ (v >> 16);
 }
 
-fn is_ramp_tree(sheet_cell: u32) bool {
-    for (art_ground.flora.trees.values) |tree| if (tree == sheet_cell) return true;
-    for (art_ground.flora.forest_trees) |tree| if (tree == sheet_cell) return true;
-    return false;
+fn stands_higher(_: void, a: Builder.Stand, b: Builder.Stand) bool {
+    return a.key < b.key;
 }

@@ -10,7 +10,7 @@ fx wind off
 fx clouds off
 weather clear
 clock 11
-tp 61 29
+tp 555 615
 step 285
 probe
 step 1
@@ -28,7 +28,7 @@ step 1
 probe
 expect diff>0.5 palette=100.00
 # sparks and a glint off the rock, kept on the palette
-tp 26 27
+tp 476 608
 step 2
 tap right
 step 2
@@ -46,7 +46,7 @@ expect palette=100.00
 clock 23
 weather clear
 give lantern
-tp 40 30
+tp 510 589
 step 60
 probe
 step 3
@@ -55,7 +55,7 @@ expect diff>0 palette=100.00
 # the air by day over the meadow: motes, seed fluff and leaves move each tick, more of them
 # in a windy spell (leaves, streams of motes)
 clock 11
-tp 46 31
+tp 604 640
 step 200
 probe
 step 1

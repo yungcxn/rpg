@@ -27,6 +27,7 @@ const Swing = @import("player/Swing.zig");
 const Steps = @import("player/Steps.zig");
 const Carry = @import("player/Carry.zig");
 const Lamp = @import("player/Lamp.zig");
+const Passing = @import("player/Passing.zig");
 const lantern = @import("system/world/lantern.zig");
 const lap = @import("system/lap.zig");
 const Binder = @import("card/Binder.zig");
@@ -57,6 +58,7 @@ const particle_sound = @import("system/fx/particle_sound.zig");
 const fight_carry = @import("system/fight/carry.zig");
 const Grip = @import("player/Grip.zig");
 const heart_piece = @import("system/world/heart_piece.zig");
+const hollow = @import("system/world/hollow.zig");
 const mob_turn = @import("system/fight/mob_turn.zig");
 const Uses = @import("item/Uses.zig");
 const use = @import("system/world/use.zig");
@@ -124,6 +126,7 @@ progress: Progress = .{},
 carry: Carry = .{},
 lamp: Lamp = .{},
 grip: ?Grip = null,
+passing: ?Passing = null,
 steps: Steps = .{},
 
 blade_was_out: bool = false,
@@ -272,6 +275,7 @@ pub fn respawn(self: *Game) void {
     self.player = .init(fixed.from_px(game_overworld.built.spawn));
     self.player.weapon = weapon;
     self.lamp = .{};
+    self.passing = null;
     self.vitals.health = self.skilltree.max_health;
     self.vitals.mana = health.in_parts(self.skilltree.vessel);
     self.vitals.form_time = health.form_max;
@@ -498,6 +502,8 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     input.carry = system_world_cloud.mist_carry(scene);
     input.pace = self.statuses.pace(.player);
     input.acts = self.statuses.turns(.player) > 0;
+    // what his weapons left standing stays on the other side
+    if (hollow.step(scene, &self.passing, &input)) system_weapon.reset(scene, &self.runs);
     const may_hop = input.y > 0 and self.player.ledge_hop == null and self.player.mode != .roll;
     if (may_hop) self.ledge_hop();
     const frame = player_look.frame(&self.player);
@@ -585,7 +591,8 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         const own = system_form.release_sound(weapon, move);
         const swing = own orelse fight_hit.swing_of(weapon, spec.motion);
         const again = striding == move;
-        if (move != .parry and spec.cast == .none and !again) {
+        const swings = spec.cast == .none and !class.by_weapon.getPtrConst(weapon).own_swings;
+        if (move != .parry and swings and !again) {
             const strike = kit.strike.getPtrConst(move);
             scene.cue(swing, strike.*, 0);
             var burn = strike.*;
@@ -667,7 +674,8 @@ fn step_mobs(self: *Game) void {
     const runs = &self.runs;
     runs.knocks.step(scene);
     var brambles: [Hedgecutter.max * Hedgecutter.tiles]u32 = undefined;
-    mob_turn.step(scene, runs.hedgecutter.brambles(scene.solid, &brambles));
+    const closed = runs.hedgecutter.brambles(scene.solid, &brambles);
+    mob_turn.step(scene, closed, &runs.flag.crew.men, &runs.flag.hoods);
     system_weapon.after_mobs(scene, runs);
     lap.end(.mobs);
     system_world_cloud.step(self.make_scene());

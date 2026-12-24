@@ -49,10 +49,15 @@ const skilltree_menu = @import("ui/skilltree_menu.zig");
 const binder = @import("ui/binder.zig");
 const view_player = @import("player.zig");
 const night = @import("world/night.zig");
+const Stand = @import("world/Stand.zig");
+const spray = @import("world/spray.zig");
+const things = @import("../overworld/things.zig");
+const woods = @import("../overworld/woods.zig");
 const light = @import("world/light.zig");
 const view_world_cloud = @import("world/cloud.zig");
 const effect = @import("fight/effect.zig");
 const fight = @import("fight.zig");
+const view_form_pirate_flag = @import("form/pirate/flag.zig");
 const thing = @import("world/thing.zig");
 const view_world_onlooker = @import("world/onlooker.zig");
 const GameView = @import("../View.zig");
@@ -68,20 +73,26 @@ pub const max_ui = 980;
 
 // the frame's sorted list holds every drawer's most at once; the ground list the rewind's line
 // over a kite's wire
-const most_sorted = 192 + game_fx_particle.max + game_fx_particle.line_dots_most +
+const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most +
     entity_mob.max * (2 * view_mob.bar_w + 2) +
     entity_mob.max * fight_shield.sprites_most + view_mob_tripod.max_sprites +
     view_form_vampire.max_sprites + blood_shield.max_sprites + vampire_talons.max_sprites +
     bite.max_sprites + drain.max_sprites + sets.max_sprites + arms.max_sprites + wisps.max_sprites +
+    view_form_pirate_flag.max_sprites +
     focus.max_sprites + zap.max_sprites +
     fight_wellchain.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
-    fight_ebur.max_sprites + view_mob_loose.max_sprites + entity_mob.max;
+    fight_ebur.max_sprites + view_mob_loose.max_sprites + entity_mob.max + spray.max_sprites;
 const most_ground = 192 + view_mob_loose.max_sprites + entity_mob.max +
     fight_thunder.max_sprites + fight_glove.max_ground;
 
+// a giant from under the tallest view up
+const most_giant_parts = 16;
+/// px the tallest flat piece of the land lies down the screen
+const tallest_flat = layout.max_sprite_tiles * layout.tile_px;
+
 const Buffers = Sorted.Buffers(most_sorted, most_ground);
-/// the lists and the layer each of sets, arms and wisps draws through, on the stack at once
-pub const stack_most = @sizeOf(Buffers) + 3 * @sizeOf(Layer);
+/// the lists and the layer each of sets, arms, flag and wisps draws through, on the stack at once
+pub const stack_most = @sizeOf(Buffers) + 4 * @sizeOf(Layer);
 
 comptime {
     std.debug.assert(view_mob_kite.max_wire_dots + 1 + rewind.max_sprites <= most_ground);
@@ -124,7 +135,9 @@ pub fn sprites(
     fight_numbers.add(&sorted, &game.mobs, &game.numbers, game.tick);
     thing.add_loose(&sorted, &game.parts, &game.carry, cam, view);
     thing.add_interactables(&sorted, &game.progress, cam, view);
-    add_fireflies(&sorted, game.hour(), game.tick, look);
+    add_fireflies(&sorted, game.hour(), game.tick, look, cam, view);
+    add_giants(&sorted, cam, view);
+    spray.add(&sorted, game.tick, cam, view);
     thing.add_pickups(&sorted, &game.progress, cam, view);
     thing.add_laid(&sorted, &game.uses, cam, view);
     thing.add_heart_pieces(&sorted, &game.progress, cam, view);
@@ -139,6 +152,7 @@ pub fn sprites(
     // last: hundreds at about one key, whatever came after them would be sorted past them all
     sets.add(&sorted, game, look, cam);
     arms.add(&sorted, game, look, cam);
+    view_form_pirate_flag.add(&sorted, game, look, cam);
     wisps.add(&sorted, game, cam, view);
     focus.add(&sorted, &game.juice.focus, game.tick);
     sorted.sort();
@@ -151,6 +165,7 @@ pub fn sprites(
         game.tick,
         weather.wet_share(game.counters.wetness),
         wade,
+        fixed.px(game.player.feet_middle()),
         sky.rain(),
         cam,
         view,
@@ -162,6 +177,7 @@ pub fn sprites(
     n += rain.drops(out[n..room], pour, now, cam, view);
     n += leaf.leaves(out[n..room], sky.of(.windy), now, cam, view);
     n += add_blocks(out[n..room], blocks, cam, view);
+    n += add_blocks(out[n..room], shaded_rims(game.hour()), cam, view);
     const laid = @min(extra.len, room - n);
     @memcpy(out[n..][0..laid], extra[0..laid]);
     n += laid;
@@ -247,19 +263,31 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
     }
 }
 
-fn add_fireflies(sorted: *Sorted, hour: f32, tick: u32, look: GameView) void {
-    var flies: [night.max_fireflies][2]f32 = undefined;
-    for (night.fireflies(hour, tick, look, &flies)) |fly| {
-        sorted.add(cell.sprite(fly[0], fly[1], prop.things.firefly, 1, 1));
+// the great tree goes on to the top of the view while its root is in it
+fn add_giants(sorted: *Sorted, cam: [2]f32, view: [2]f32) void {
+    for (game_overworld.built.rising) |giant| {
+        const foot: f32 = @floatFromInt(giant.foot - giant.step);
+        if (foot >= cam[1] + view[1]) continue;
+        var parts: [most_giant_parts]layout.Sprite = undefined;
+        const n = things.rise(giant, @intFromFloat(@floor(cam[1])), &parts);
+        for (parts[0..n]) |part| {
+            if (cull.casts_in(part, cam, view)) sorted.add_keyed(part, @floatFromInt(giant.foot));
+        }
     }
 }
 
-// the tallest of baked props, px: how far below the view's reach a prop's bottom may still cast in
-fn tallest(comptime props: []const layout.Sprite) f32 {
-    @setEvalBranchQuota(20 * props.len);
-    var most: u32 = 0;
-    for (props) |placed_prop| most = @max(most, @as(layout.Size, @bitCast(placed_prop.size)).h);
-    return most * layout.tile_px;
+fn add_fireflies(
+    sorted: *Sorted,
+    hour: f32,
+    tick: u32,
+    look: GameView,
+    cam: [2]f32,
+    view: [2]f32,
+) void {
+    var flies: [night.max_fireflies][2]f32 = undefined;
+    for (night.fireflies(hour, tick, look, cam, view, &flies)) |fly| {
+        sorted.add(cell.sprite(fly[0], fly[1], prop.things.firefly, 1, 1));
+    }
 }
 
 fn merge_world(
@@ -268,6 +296,7 @@ fn merge_world(
     tick: u32,
     wetness: f32,
     wade: world_flora.Wade,
+    him: @Vector(2, i32),
     rain_amount: f32,
     cam: [2]f32,
     view: [2]f32,
@@ -275,11 +304,18 @@ fn merge_world(
     var n: usize = 0;
     var next_sorted: usize = 0;
     const built = game_overworld.built;
-    const flats = cull.band(built.flats, cam, view, cull.flat_reach, comptime tallest(built.flats));
-    for (flats) |placed_prop| {
+    const flats = cull.band(built.flats, cam, view, cull.flat_reach, tallest_flat);
+    for ([_][]const layout.Sprite{ flats, built.decks }) |list| for (list) |placed_prop| {
         if (n == out.len) break;
         if (!cull.flat_casts_in(placed_prop, cam, view)) continue;
         out[n] = placed_prop;
+        n += 1;
+    };
+    var plants: [woods.most_plants]woods.Item = undefined;
+    const seen: woods.Rect = .of_view(cam, view, .{ 0, 0 });
+    for (woods.plants(&game_overworld.grids.woods, seen, &plants)) |plant| {
+        if (n == out.len) break;
+        out[n] = woods.sprite(plant);
         n += 1;
     }
     for (sorted.ground[0..@min(sorted.n_ground, out.len - n)]) |sprite| {
@@ -290,26 +326,18 @@ fn merge_world(
     n += rain.splashes(out[n..], rain_amount, tick, cam, view);
     n += rain.puddles(out[n..], wetness, cam, view);
 
-    const standing = cull.band(
-        built.standing,
-        cam,
-        view,
-        layout.cast_reach,
-        comptime tallest(built.standing),
-    );
-    for (standing) |placed_prop| {
-        if (n == out.len) break;
-        if (!cull.casts_in(placed_prop, cam, view)) continue;
-        const drawn = world_flora.shown(placed_prop, wade) orelse continue;
+    var room: Stand.Room = undefined;
+    var standing: Stand = .over(&room, wade, him, cam, view);
+    while (standing.next()) |one| {
         while (next_sorted < sorted.n and n < out.len and
-            sorted.items[next_sorted].key <= cull.bottom(placed_prop))
+            sorted.items[next_sorted].key <= one.key)
         {
             out[n] = sorted.items[next_sorted].s;
             n += 1;
             next_sorted += 1;
         }
         if (n == out.len) break;
-        out[n] = drawn;
+        out[n] = one.sprite;
         n += 1;
     }
 
@@ -318,6 +346,12 @@ fn merge_world(
         n += 1;
     }
     return n;
+}
+
+// the cliffs' sides away from the sun
+fn shaded_rims(hour: f32) []const layout.Sprite {
+    const is_west = lighting.sun_shadow(hour)[0] < 0;
+    return if (is_west) game_overworld.built.rims_west else game_overworld.built.rims_east;
 }
 
 fn add_blocks(
@@ -355,7 +389,6 @@ fn add_markers(
 
 test "props just outside the view stay in the list for their sun shadows" {
     var game = Game.init();
-    game.teleport(56, 24);
     var buf: [2048]layout.Sprite = undefined;
     const view = [2]f32{ 329, 180 };
     const cam = camera.corner(&game.player, .{}, view);
@@ -404,6 +437,8 @@ fn expect_ground_first(
 
 test "sprites: flat ground first, standing back to front, the hud last" {
     var game = Game.init();
+    const test_util = @import("../system/test_util.zig");
+    test_util.feet_at(&game, test_util.by_well());
     game.weather_forced = .{};
     var buf: [2048]layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
@@ -416,7 +451,7 @@ test "sprites: flat ground first, standing back to front, the hud last" {
         prop.items.pips.len;
     try std.testing.expectEqual(list.len - hud_count, world_part);
     for (flats + 1..world_part) |i|
-        try std.testing.expect(cull.bottom(list[i - 1]) <= cull.bottom(list[i]));
+        try std.testing.expect(cull.feet(list[i - 1]) <= cull.feet(list[i]));
 }
 
 test "sprites: a kite in the cast reach keeps its shadow and wire dots in the order" {

@@ -101,7 +101,7 @@ fn supports_dev_extensions(
 
     for (device_exts(mode)) |wanted| {
         const wanted_name = std.mem.sliceTo(wanted, 0);
-        const is_supported = for (supported_exts) |supported| {
+        const is_supported = for (supported_exts) |*supported| {
             const name = std.mem.sliceTo(&supported.extensionName, 0);
             if (std.mem.eql(u8, name, wanted_name)) break true;
         } else false;
@@ -201,6 +201,7 @@ fn create_device(
     const features = c.VkPhysicalDeviceFeatures{
         .samplerAnisotropy = c.VK_TRUE,
         .shaderInt16 = c.VK_TRUE,
+        .logicOp = c.VK_TRUE,
     };
     var vk12 = c.VkPhysicalDeviceVulkan12Features{
         .sType = c.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,

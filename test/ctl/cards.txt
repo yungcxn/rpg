@@ -8,7 +8,7 @@ fx impact off
 fx wind off
 fx clouds off
 clock 11
-tp 20 21
+tp 495 642
 step 2
 probe
 tap menu

@@ -1,8 +1,8 @@
-# grazer Boundary (src/game/mobs/mobs/Moves.zig): the lone grazer at (26,35) chases to the edge of
+# grazer Boundary (src/game/mobs/mobs/Moves.zig): the lone grazer at (474,632) chases to the edge of
 # its 56 px lawn, its lunges brake at the line, and the player 70 px out is never touched
 pause
 clock 12
 weather clear
-tp 30 35
+tp 478 632
 step 300
 expect hp=60

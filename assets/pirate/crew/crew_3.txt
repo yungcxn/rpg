@@ -1,0 +1,149 @@
+sabre_stand right 0 ticks 60 hand 40,49 -32 off - - head 32,40
+sabre_stand right 1 ticks 36 hand 40,49 -32 off - - head 32,41
+sabre_walk right 0 ticks 3 hand 40,49 -32 off - - head 33,40
+sabre_walk right 1 ticks 3 hand 40,50 -32 off - - head 33,41
+sabre_walk right 2 ticks 3 hand 40,49 -32 off - - head 33,40
+sabre_walk right 3 ticks 3 hand 40,49 -32 off - - head 33,40
+sabre_walk right 4 ticks 3 hand 40,50 -32 off - - head 33,41
+sabre_walk right 5 ticks 3 hand 40,49 -32 off - - head 33,40
+sabre_rise right 0 ticks 14 hand 40,44 -76 off 41,52 - head 35,43
+sabre_rise right 1 ticks 10 hand 40,46 -48 off 41,52 - head 33,42
+sabre_aside right 0 ticks 4 hand 40,49 -32 off - - head 30,41
+sabre_look right 0 ticks 10 hand 40,49 -32 off - - head 32,40
+sabre_hands right 0 ticks 20 hand 38,48 40 off 41,49 - head 33,43
+sabre_upright right 0 ticks 10 hand 40,49 -32 off - - head 30,40
+sabre_back right 0 ticks 14 hand 36,45 -76 off - - head 28,42
+sabre_cut right 0 ticks 6 hand 31,42 -112 off - - head 30,40
+sabre_cut right 1 ticks 2 hand 35,44 -65 off - - head 31,41
+sabre_cut right 2 ticks 2 hand 38,46 -17 off - - head 33,42
+sabre_cut right 3 ticks 2 hand 42,48 30 off - - head 35,43 hit light
+sabre_cut right 4 ticks 6 hand 39,51 44 off - - head 33,42
+sabre_low right 0 ticks 16 hand 27,51 128 off - - head 30,44
+sabre_low right 1 ticks 2 hand 32,48 78 off - - head 31,43
+sabre_low right 2 ticks 2 hand 36,45 16 off - - head 32,41
+sabre_low right 3 ticks 10 hand 41,42 -46 off - - head 33,40 hit light
+pike_stand right 0 ticks 60 hand 42,48 -86 off - - head 32,40
+pike_stand right 1 ticks 36 hand 42,48 -86 off - - head 32,41
+pike_walk right 0 ticks 3 hand 42,48 -86 off - - head 33,40
+pike_walk right 1 ticks 3 hand 42,49 -86 off - - head 33,41
+pike_walk right 2 ticks 3 hand 42,48 -86 off - - head 33,40
+pike_walk right 3 ticks 3 hand 42,48 -86 off - - head 33,40
+pike_walk right 4 ticks 3 hand 42,49 -86 off - - head 33,41
+pike_walk right 5 ticks 3 hand 42,48 -86 off - - head 33,40
+pike_guardwalk right 0 ticks 3 hand 30,48 -12 off 39,47 - head 33,41
+pike_guardwalk right 1 ticks 3 hand 30,49 -12 off 39,47 - head 33,42
+pike_guardwalk right 2 ticks 3 hand 30,48 -12 off 39,47 - head 33,41
+pike_guardwalk right 3 ticks 3 hand 30,48 -12 off 39,47 - head 33,41
+pike_guardwalk right 4 ticks 3 hand 30,49 -12 off 39,47 - head 33,42
+pike_guardwalk right 5 ticks 3 hand 30,48 -12 off 39,47 - head 33,41
+pike_rise right 0 ticks 14 hand 40,44 -80 off 41,52 - head 35,43
+pike_rise right 1 ticks 10 hand 41,46 -84 off 41,52 - head 33,42
+pike_aside right 0 ticks 4 hand 41,48 -86 off - - head 30,41
+pike_look right 0 ticks 10 hand 42,48 -86 off - - head 32,40
+pike_hands right 0 ticks 20 hand 38,48 -78 off 41,49 - head 33,43
+pike_upright right 0 ticks 10 hand 40,49 -86 off - - head 30,40
+pike_guard right 0 ticks 4 hand 30,48 -6 off 39,47 - head 32,42
+pike_thrust right 0 ticks 12 hand 24,48 0 off 34,47 - head 30,42
+pike_thrust right 1 ticks 2 hand 33,48 0 off 39,47 - head 33,43
+pike_thrust right 2 ticks 10 hand 41,47 0 off 43,47 - head 36,44 hit light
+pike_thrust right 3 ticks 12 hand 30,48 -6 off 39,47 - head 32,42
+axe_stand right 0 ticks 60 hand 37,48 -128 off 40,50 - head 32,40
+axe_stand right 1 ticks 36 hand 37,48 -128 off 40,50 - head 32,41
+axe_walk right 0 ticks 3 hand 37,48 -128 off 40,50 - head 33,40
+axe_walk right 1 ticks 3 hand 37,49 -128 off 40,50 - head 33,41
+axe_walk right 2 ticks 3 hand 37,48 -128 off 40,50 - head 33,40
+axe_walk right 3 ticks 3 hand 37,48 -128 off 40,50 - head 33,40
+axe_walk right 4 ticks 3 hand 37,49 -128 off 40,50 - head 33,41
+axe_walk right 5 ticks 3 hand 37,48 -128 off 40,50 - head 33,40
+axe_rise right 0 ticks 14 hand 40,44 -84 off 41,52 - head 35,43
+axe_rise right 1 ticks 10 hand 39,46 -112 off 41,51 - head 33,42
+axe_aside right 0 ticks 4 hand 37,48 -128 off 40,50 - head 30,41
+axe_look right 0 ticks 10 hand 37,48 -128 off 40,50 - head 32,40
+axe_hands right 0 ticks 20 hand 38,48 48 off 41,49 - head 33,43
+axe_upright right 0 ticks 10 hand 40,49 -128 off - - head 30,40
+axe_chop right 0 ticks 20 hand 29,35 -117 off 33,36 - head 28,40
+axe_chop right 1 ticks 2 hand 29,35 -116 off 33,36 - head 28,40
+axe_chop right 2 ticks 2 hand 33,39 -77 off 34,40 - head 30,41
+axe_chop right 3 ticks 16 hand 42,48 30 off 38,49 - head 36,45 hit heavy
+axe_chop right 4 ticks 14 hand 36,46 -60 off 40,48 - head 30,43
+skull_out down 0 ticks 2 hand - - off - -
+skull_out down 1 ticks 2 hand - - off - -
+skull_out down 2 ticks 2 hand - - off - -
+skull_out down 3 ticks 2 hand - - off - -
+skull_out down 4 ticks 2 hand - - off - -
+skull_out down 5 ticks 2 hand - - off - -
+skull_out down 6 ticks 2 hand - - off - -
+skull_out down 7 ticks 2 hand - - off - -
+skull_out up 0 ticks 2 hand - - off - -
+skull_out up 1 ticks 2 hand - - off - -
+skull_out up 2 ticks 2 hand - - off - -
+skull_out up 3 ticks 2 hand - - off - -
+skull_out up 4 ticks 2 hand - - off - -
+skull_out up 5 ticks 2 hand - - off - -
+skull_out up 6 ticks 2 hand - - off - -
+skull_out up 7 ticks 2 hand - - off - -
+skull_out right 0 ticks 2 hand - - off - -
+skull_out right 1 ticks 2 hand - - off - -
+skull_out right 2 ticks 2 hand - - off - -
+skull_out right 3 ticks 2 hand - - off - -
+skull_out right 4 ticks 2 hand - - off - -
+skull_out right 5 ticks 2 hand - - off - -
+skull_out right 6 ticks 2 hand - - off - -
+skull_out right 7 ticks 2 hand - - off - -
+skull_fly down 0 ticks 2 hand - - off - -
+skull_fly down 1 ticks 2 hand - - off - -
+skull_fly down 2 ticks 2 hand - - off - -
+skull_fly down 3 ticks 2 hand - - off - -
+skull_fly down 4 ticks 2 hand - - off - -
+skull_fly down 5 ticks 2 hand - - off - -
+skull_fly down 6 ticks 2 hand - - off - -
+skull_fly down 7 ticks 2 hand - - off - -
+skull_fly up 0 ticks 2 hand - - off - -
+skull_fly up 1 ticks 2 hand - - off - -
+skull_fly up 2 ticks 2 hand - - off - -
+skull_fly up 3 ticks 2 hand - - off - -
+skull_fly up 4 ticks 2 hand - - off - -
+skull_fly up 5 ticks 2 hand - - off - -
+skull_fly up 6 ticks 2 hand - - off - -
+skull_fly up 7 ticks 2 hand - - off - -
+skull_fly right 0 ticks 2 hand - - off - -
+skull_fly right 1 ticks 2 hand - - off - -
+skull_fly right 2 ticks 2 hand - - off - -
+skull_fly right 3 ticks 2 hand - - off - -
+skull_fly right 4 ticks 2 hand - - off - -
+skull_fly right 5 ticks 2 hand - - off - -
+skull_fly right 6 ticks 2 hand - - off - -
+skull_fly right 7 ticks 2 hand - - off - -
+skull_bite down 0 ticks 2 hand - - off - - hit bite
+skull_bite down 1 ticks 2 hand - - off - -
+skull_bite down 2 ticks 2 hand - - off - -
+skull_bite down 3 ticks 2 hand - - off - -
+skull_bite down 4 ticks 2 hand - - off - -
+skull_bite down 5 ticks 2 hand - - off - -
+skull_bite down 6 ticks 2 hand - - off - -
+skull_bite down 7 ticks 2 hand - - off - -
+skull_bite up 0 ticks 2 hand - - off - - hit bite
+skull_bite up 1 ticks 2 hand - - off - -
+skull_bite up 2 ticks 2 hand - - off - -
+skull_bite up 3 ticks 2 hand - - off - -
+skull_bite up 4 ticks 2 hand - - off - -
+skull_bite up 5 ticks 2 hand - - off - -
+skull_bite up 6 ticks 2 hand - - off - -
+skull_bite up 7 ticks 2 hand - - off - -
+skull_bite right 0 ticks 2 hand - - off - - hit bite
+skull_bite right 1 ticks 2 hand - - off - -
+skull_bite right 2 ticks 2 hand - - off - -
+skull_bite right 3 ticks 2 hand - - off - -
+skull_bite right 4 ticks 2 hand - - off - -
+skull_bite right 5 ticks 2 hand - - off - -
+skull_bite right 6 ticks 2 hand - - off - -
+skull_bite right 7 ticks 2 hand - - off - -
+skull_bare down 0 ticks 2 hand - - off - -
+skull_bare down 1 ticks 2 hand - - off - -
+skull_bare down 2 ticks 2 hand - - off - -
+skull_bare up 0 ticks 2 hand - - off - -
+skull_bare up 1 ticks 2 hand - - off - -
+skull_bare up 2 ticks 2 hand - - off - -
+skull_bare right 0 ticks 2 hand - - off - -
+skull_bare right 1 ticks 2 hand - - off - -
+skull_bare right 2 ticks 2 hand - - off - -

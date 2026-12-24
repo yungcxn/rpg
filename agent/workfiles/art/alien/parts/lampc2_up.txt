@@ -1,0 +1,138 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+beat bob1 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat bob2 0,1 0,1 0,1 0,0 0,0 0,0 0,0 0,1
+beat bob3 0,0 0,1 0,1 0,1 0,1 0,0 0,0 0,0
+light G yWybbbbb
+light H bbyWybbb
+light I bbbbyWyb
+light J bbbbbbyW
+light A kkkkWWWk
+light B WWWWkkkW
+light C WWkkkkkW
+light D kkWWWWWk
+light E kkkWWkkk
+light F WWWkkWWW
+light 7 bnnnnnnn
+light 8 nbbnnnnn
+light 9 bbbnbbbb
+light 0 bbbbyybb
+light K yyyWWyyy
+part legs at 27 39 z 1
+.sbbnnnnn.
+.sbbkknnn.
+.sbn..nnn.
+.sbn..nnn.
+.sbn..nnn.
+.sbn..nnn.
+.sbn..nnn.
+sbbn..nnnn
+part body at 26 30 move breath z 2 cover 1
+ssbbbbnnnnoo
+.sbbbbnnnno.
+..bbbbnnnn..
+..bbbbnnnn..
+..bbbbnnnn..
+...bbbnnn...
+...bbbnnn...
+...bbbnnn...
+...bbbnnn...
+part head at 26 21 on body z 5
+....ssoo....
+..ssssssoo..
+.sssssssooo.
+ssssssssoooo
+ssssssssoouu
+.sssssssooo.
+.nsssssoonn.
+..nsssoonn..
+...nssonn...
+part armR at 22 30 on body z 3
+...sss
+..ssss
+..sssb
+..ssbn
+.sssn.
+.ssbn.
+.sbn..
+.sbn..
+.sbn..
+.sbn..
+.sbb..
+.sbbn.
+.bbbn.
+.y.yn.
+part armL at 36 30 on body z 3
+soo...
+nooo..
+kboo..
+knoo..
+.knoo.
+.knoo.
+..bno.
+..nno.
+..nnn.
+..nnn.
+..nnn.
+.bnnn.
+.bnnn.
+.yn.y.
+part stripe at 30 29 on body z 3
+.so.
+.so.
+ssoo
+.so.
+.so.
+ssoo
+.so.
+.so.
+.so.
+.s..
+part horns at 20 12 on head z 3
+..n..................n..
+.nnn................nnn.
+.nn........nn........nn.
+nno........nn........unn
+sso........nn........uoo
+sso........s.........uoo
+sso........s.........uoo
+ssso.......s........uooo
+.ssso......s.......uooo.
+.ssssso...ss.o...uooooo.
+..ssssssssss.ooooooooo..
+....ssssssss.ooooooo....
+......ssssss.ooooo......
+part lamp1 at 34 15 on head move bob1 z 9
+..nn..
+.nyyn.
+nyKKbn
+nyKKbn
+.nbbn.
+..nn..
+part lamp2 at 24 15 on head move bob2 z 9
+..nn..
+.nyyn.
+nyKKbn
+nyKKbn
+.nbbn.
+..nn..
+part fin at 14 26 on armL z 2
+....................................
+....................................
+....................................
+....................................
+....................................
+....................................
+........s..................s........
+.......bbn................nbb.......
+....sbbbbn................nbbbbs....
+.....nnbbnn..............nnbbnn.....
+.....bbnnbn..............nbnnbb.....
+.....bbbbnnn............nnnbbbb.....
+.....bbnnnnn............nnnnnbb.....
+.....sn......................ns.....
+....................................
+....................................
+....................................
+....................................
+....................................

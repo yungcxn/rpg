@@ -3,7 +3,7 @@ pause
 fx impact off
 weather clear
 clock 12
-tp 21 23
+tp 469 620
 step 30
 expect rhp>0 mobs_awake>1 particles>0
 perf 300

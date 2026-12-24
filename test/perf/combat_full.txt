@@ -1,27 +1,29 @@
-# perf scene: a fight in the rain at the wrecks with seventeen mobs awake around the player: the
-# first mob a poisoned, slowed banger of 3000 hp, the far mobs and three more brought in; inside
-# the window the sword swings, rolls and hits heavy among them, splashes all along
+# perf scene: a fight in the rain on the first lawn with seventeen mobs awake around the player:
+# the first mob a poisoned, slowed banger of 3000 hp, the far mobs and five more brought in;
+# inside the window the sword swings, rolls and hits heavy among them, splashes all along
 pause
 tree bare
 fx impact off
 weather rain
 clock 12
 weapon hedgecutter
-tp 22 23
+tp 470 620
 step 2
 kind 0 banger 3000
 status 0 poison 2
 status 0 slow 2
-spawn crab 28 20 5
-spawn crab 19 21 6
-spawn banger 30 26 8
-spawn tripod 17 25 9
-spawn kite 27 27 11
-spawn kite 21 19 12
-spawn crab 31 22
-spawn grazer 18 23
-spawn collie 25 27
-tp 24 23
+spawn crab 476 617 5
+spawn crab 467 618 6
+spawn banger 478 623 8
+spawn tripod 465 622 9
+spawn kite 475 624 11
+spawn kite 469 616 12
+spawn crab 479 619
+spawn grazer 466 620
+spawn collie 473 624
+spawn grazer 466 616
+spawn crab 478 615
+tp 472 620
 tap left
 step 30
 expect rhp>0 mobs_awake=17 particles>5

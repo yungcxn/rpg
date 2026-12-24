@@ -2,5 +2,5 @@
 # from 5:30
 clock 4.5
 weather clear
-tp 40 30
+tp 510 589
 step 1800

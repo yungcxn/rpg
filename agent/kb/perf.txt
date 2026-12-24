@@ -379,6 +379,13 @@ compile loop (zig 0.17.1, 20 cpus; numbers under load, +-10 %):
   0.995 [0.987, 1.003], gpu the same; the library 109 MB for 95; the tree built cold in 47 s.
   All of world-map-size after the clouds (ab 8 rounds): cpu 1.008 [0.993, 1.020]; mobs +0.1 us,
   scene +0.1 us, world -0.05 us.
+- the wide land against the old map (2026-12-24, fast, cpu p50 ms, before wires, loose trees and
+  tall flowers): field_noon 0.0158 -> 0.0166, night_lights 0.0153 both, combat_full 0.0199 ->
+  0.0208; its own scenes wood_dense 0.0179, wood_giant 0.0184, big_fall 0.0168. gpu, the woods' sun
+  shade: 0.021 in a wood, 0.007 in a field. no page faults.
+  with loose trees, tall flowers and wires (12-24, 2 x 6 rounds in turns, both alike): field_noon
+  0.0159 -> 0.0176, combat_full 0.0195 -> 0.0220, all of it the scene lap (3.3 -> 5.2 us, 5.5 ->
+  8.1); wood_dense 0.0186, wood_giant 0.0179, big_fall 0.0168. the gpu as before: no more work.
 - after the host tool blobs (2026-12-06): whole sema 2.4 s; a one line edit: debug 3 s, release
   fast ~21 s (the llvm floor; llvm re-emits the whole module); a map edit ~1 s more (the world
   tool's debug compile, map.build runs natively in 16 ms). Measure decls: agent/tool/decl.zig.

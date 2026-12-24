@@ -18,6 +18,7 @@ const view_mob_tripod = @import("../mob/tripod.zig");
 const view_mob = @import("../mob.zig");
 const view_mob_demon = @import("../mob/demon.zig");
 const night = @import("night.zig");
+const Stand = @import("Stand.zig");
 const Uses = @import("../../item/Uses.zig");
 const art_ground = @import("../../art/ground.zig");
 const cull = @import("engine:cull.zig");
@@ -26,6 +27,7 @@ const daylight = @import("engine:daylight.zig");
 const Shots = @import("../../entity/Shots.zig");
 const Glowy = @import("../../system/weapon/Glowy.zig");
 const baked = @import("../../overworld/baked.zig");
+const woods = @import("../../overworld/woods.zig");
 const player_look = @import("../../player/look.zig");
 
 const ShotLight = struct { radius: f32, color: u32 };
@@ -71,6 +73,8 @@ const arc_height = 3;
 
 const sunflower_head_height = 23;
 const sunflower_px = 2 * layout.tile_px;
+// how many that nobody planted glow in one view
+const most_wild = 16;
 
 // a burning flare's light breathes a little, each flare out of step with the others
 const flare_flicker = 0.06;
@@ -266,8 +270,23 @@ pub fn lights(
         lit.add_near(by_night(own, sun), cam, view);
     }
 
+    const sunflower_color = daylight.by_night(lighting.sunflower_glow.color, sun);
+    const placed = Stand.keyed(cam[1], cam[1] + view[1] + sunflower_px);
+    if (sunflower_color != 0) for (game_overworld.built.standing[placed[0]..placed[1]]) |prop| {
+        const sunflower = prop.cell == art_ground.props.sunflower;
+        if (!sunflower or !cull.visible(prop, cam, view)) continue;
+        lit.add(glow_of(prop, sunflower_color));
+    };
+    var wild: [most_wild]woods.Item = undefined;
+    if (sunflower_color != 0) {
+        const seen: woods.Rect = .of_view(cam, view, .{ 0, 0 });
+        for (woods.sunflowers(&game_overworld.grids.woods, seen, &wild)) |item| {
+            lit.add(glow_of(woods.sprite(item), sunflower_color));
+        }
+    }
+
     var flies: [night.max_fireflies][2]f32 = undefined;
-    for (night.fireflies(hour, game.tick, look, &flies)) |fly| {
+    for (night.fireflies(hour, game.tick, look, cam, view, &flies)) |fly| {
         lit.add(.{
             .x = fly[0] + night.firefly_glow_dy,
             .y = fly[1] + night.firefly_glow_dy + night.firefly_height,
@@ -277,22 +296,17 @@ pub fn lights(
         });
     }
 
-    const sunflower_color = daylight.by_night(lighting.sunflower_glow.color, sun);
-    const standing = game_overworld.built.standing;
-    const rows = cull.band(standing, cam, view, @splat(1), sunflower_px);
-    if (sunflower_color != 0) for (rows) |prop| {
-        const sunflower = prop.cell == art_ground.props.sunflower;
-        if (!sunflower or !cull.visible(prop, cam, view)) continue;
-        lit.add(.{
-            .x = prop.x + layout.tile_px / 2,
-            .y = cull.bottom(prop) - foot_row,
-            .height = sunflower_head_height,
-            .radius = lighting.sunflower_glow.radius,
-            .color = sunflower_color,
-        });
-    };
-
     return lit.out[0..lit.n];
+}
+
+fn glow_of(sunflower: layout.Sprite, color: u32) layout.Light {
+    return .{
+        .x = sunflower.x + layout.tile_px / 2,
+        .y = cull.bottom(sunflower) - foot_row,
+        .height = sunflower_head_height,
+        .radius = lighting.sunflower_glow.radius,
+        .color = color,
+    };
 }
 
 test "lights: a burning flare lights its spot by night, none once burnt out" {
@@ -337,6 +351,8 @@ test "lights: a fire ring flashes where it burst (it lit 256x off, at the map co
 
 test "lights: the lantern only while held, first; only visible sunflowers" {
     var game = Game.init();
+    const test_util = @import("../../system/test_util.zig");
+    test_util.feet_at(&game, test_util.by_well());
     game.counters.day_tick = 21 * lighting.ticks_per_hour;
     var buf: [layout.max_lights]layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
@@ -347,7 +363,8 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
     const lit = lights(&buf, &game, .{}, cam, view);
     try std.testing.expectEqual(without + 1, lit.len);
     try std.testing.expectEqual(item_catalog.table.get(.lantern).light.?.radius, lit[0].radius);
-    try std.testing.expect(lit.len >= 4);
+    // five were planted round the well
+    try std.testing.expect(lit.len >= 1 + 5);
     for (lit[1..]) |light| {
         const on_screen =
             light.x > cam[0] - layout.tile_px and light.x < cam[0] + view[0] +

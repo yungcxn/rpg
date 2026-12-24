@@ -78,7 +78,6 @@ memcpy src/game/view/ui/skilltree_menu.zig view.ui.skilltree_menu.tag 1
 memcpy src/game/world/ambience.zig world.ambience.sounds 1
 memcpy src/game/world/Clouds.zig world.Clouds.step 1
 memmove src/engine/Audio.zig Audio.run 1
-memmove src/engine/Renderer/Base.zig Base.supports_dev_extensions 1
 memset src/engine/audio/Mixer.zig Mixer.init 1
 memset src/engine/audio/Mixer.zig Mixer.mix_block 5
 memset src/engine/Audio.zig Audio.start 1

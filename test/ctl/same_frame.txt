@@ -2,7 +2,7 @@
 # a fixed state, probed, the probed frame written as a png for the tool to compare
 pause
 clock 12
-tp 47 15
+tp 243 352
 step 5
 probe
 shot .zig-cache/same_frame.png

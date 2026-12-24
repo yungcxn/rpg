@@ -12,7 +12,7 @@ tree bare
 fx impact off
 weather clear
 clock 12
-tp 40 30
+tp 510 589
 step 1
 golden field_noon
 # the three light attacks facing right: swing, backhand, chop (art.Arc)
@@ -122,7 +122,7 @@ step 34
 fx impact off
 weather clear
 clock 11
-tp 26 27
+tp 476 608
 step 2
 tap right
 step 2
@@ -130,7 +130,7 @@ tap attack
 step 7
 golden particles_rock
 step 30
-tp 13 11
+tp 509 606
 step 2
 hold right run
 step 16
@@ -138,15 +138,15 @@ golden particles_sand
 release
 clock 23
 give lantern
-tp 40 30
+tp 510 589
 step 60
 golden particles_embers
 # the poise bar (src/game/view/scene.zig): a light hit chips the first mob, a 1 px sand bar
 # over ink shows over it while it winds up (far away first: the mobs wait at home)
 clock 12
-tp 60 30
+tp 508 627
 step 2
-tp 21 23
+tp 469 620
 tap left
 step 1
 tap attack
@@ -154,7 +154,7 @@ step 28
 golden poise_bar
 # the bag (the world waits): past its unroll and glint, the cursor glided down onto the
 # apples, their item line; the pickup toast of the apples under the bars
-tp 40 30
+tp 510 589
 step 2
 give apple 3
 step 1
@@ -166,7 +166,7 @@ golden bag
 tap bag
 step 8
 # the princess's line typed out, its cursive word riding the wave
-tp 45 28
+tp 519 592
 tap right
 step 1
 tap interact
@@ -192,7 +192,7 @@ pad circle
 step 1
 pad
 step 6
-tp 40 30
+tp 510 589
 step 2
 pad circle
 step 4
@@ -213,9 +213,9 @@ expect mode=idle
 expect talk=-1
 clock 12
 weather clear
-tp 60 30
+tp 508 627
 step 60
-tp 24 24
+tp 472 621
 step 1
 tap left
 step 27
@@ -237,7 +237,7 @@ step 4
 tap menu
 step 12
 # the card binder: every page of the five settled, then the slot pick with three cards worn
-tp 20 21
+tp 495 642
 step 2
 tap menu
 step 12
@@ -315,11 +315,11 @@ step 14
 # twice, its piles over its bar, the whirl, the hourglass and the drop mid turn
 clock 12
 weather clear
-tp 22 23
+tp 470 620
 step 2
 kind 0 banger 3000
 mob 0 recover 60000
-tp 24 22
+tp 472 619
 step 20
 status 0 stun 1
 status 0 slow 2
@@ -331,7 +331,7 @@ golden status_piles
 clock 12
 weather clear
 weapon ebur
-tp 40 30
+tp 510 589
 level ebur 3
 step 60
 tap right
@@ -341,7 +341,7 @@ step 48
 golden ebur_draw_pop
 release
 step 60
-tp 40 28
+tp 510 587
 level ebur 2
 step 60
 tap left
@@ -355,7 +355,7 @@ step 60
 # brim, facing right and then left, mirrored
 clock 12
 weather clear
-tp 47 22
+tp 564 640
 form pirate
 weapon flag
 hold right
@@ -373,3 +373,13 @@ step 60
 tap swap
 step 26
 golden pirate_bow_left
+# a giant he goes behind (view/world/giant_shade.zig): half shade at its edge, then all of it
+form human
+tp 565 389
+step 60
+hold right
+step 22
+golden giant_shade_half
+step 20
+golden giant_shade
+release

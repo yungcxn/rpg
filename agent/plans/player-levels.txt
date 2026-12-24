@@ -26,54 +26,15 @@ what a level gives (the user 2026-12-24, asked with the page)
 - so the look and the passives at 3 and 5 are the reward. Passives small, seen in play, not a card,
   node or form perk that exists.
 
-the six sets (a file each in workfiles/art/player/levels, letters as on the page)
-a hood (liked, too huge), The Red Hood: the red cloth closes over him. 2 the hood lies on his
-  shoulders, a scarf end hangs loose; 3 the hood is up, hair still at the brow, the end longer; 4 a
-  second layer over the shoulders, two ends, the hem torn; 5 a deep cowl, his eyes lit in its
-  shade, ends that never hang still. Leans: roll. Passives: 3 foes see him from a third less far; 5
-  a roll through a foe draws the cloth over its eyes, it swings wild for a second. (Field Mouse is
-  near 3: say so.)
-b iron, Bridge Iron: plates beaten from the old bridge, dark, riveted. 2 one shoulder; 3 gorget and
-  a gauntlet, a worn road stripe on the plate; 4 breastplate, both shoulders unequal, cape slit; 5
-  a whole black harness, a brow band, the cape in rags under it. Face free, no helmet. Leans:
-  health. Passives: 3 a light blow glances off the shoulder, sparks, half the shove (takes Sure
-  foot's place); 5 a heavy under way is not broken by a hit.
-c summer, Long Summer: the same august for decades, only he grows older. 2 hair longer, stubble; 3
-  hair tied back, a short beard, a scar, the cape faded at the hem; 4 grey at the temples, a full
-  beard, the cape patched; 5 a silver mane and beard, a heavy old cape, upright, calm. Eyes the
-  same px. Leans: stamina coming back. Passives: 3 a foe's blow he has parried once gets a wider
-  window from then on; 5 after a clean parry the next blow costs no stamina.
-d pelt (liked, too near the wolf), The Pelt: a hunter wears what he brought down. 2 a dark fur
-  collar; 3 a hide over one shoulder, a strap of teeth; 4 the hide down his back, its paws hang; 5
-  the great pelt, its brow over his hair, a mane that bristles. A dead hide, never a beast's own
-  face alive. Leans: blows at foes under a third of their health. Passives: 3 the wounded leave a
-  trail he sees; 5 a kill gives a stack of agility (the hare, a status we have).
-e ember (liked, reads as fire power, steps too light), Ember: the cape has caught fire once and
-  never quite goes out. 2 the hem is singed, one spark now and then; 3 a glowing seam creeps along
-  the hem; 4 the lower cape is coal with cracks of light, ash falls; 5 the whole cloth smoulders,
-  its torn edge burns off and grows back, his hair tips lit. At night he is his own light. Leans:
-  mana. Passives: 3 burn does nothing to him, a small light of his own; 5 a full charge sets what
-  it hits burning (a stack).
-f road, The Long Road: his load tells how far he came. 2 a bedroll across his back; 3 a frame pack,
-  a tin cup and a rope; 4 a lantern on a bent pole, a rolled hide; 5 the whole house on his back
-  under a patched cover, things that swing and knock. Worn and heavy, never a clown's or a
-  pedlar's. Leans: carrying. Passives: 3 one more quick slot; 5 a blow from behind meets the pack:
-  half of it.
+picked (the user 2026-12-24, page 4 of four rounds): D, The Open Coat: "i love D, keep that!"
+- always open in front, his legs free. 2 a short brown jacket, open; 3 longer, a red hood on his
+  nape; 4 the hood up, two long tails, short in front; 5 worn red side out, brown inside, tails
+  torn.
+- the spec is workfiles/art/player/levels/drawn/open.txt (letter grids, four sides), as he saw it:
+  levels/player-levels-open.png. Px for px: no fix he did not ask for.
+- all other sets are out (words: taste/player.txt); their files in levels go once D is in game.
 
-researched 2026-12-24: Shadow of the Colossus (rags, paler, small horns, in four steps), Journey
-(the scarf's length is the power, a pattern a level), Sword Hero (build and eyes by stat). Common
-ways: better armour, more gold, glow. Cut: horns and white hair by a curse (no curse in this world,
-game's direction C), feathers (bats, angels near), a straw hat (pirate, cowboy), less and less cloth
-(the fighter), machine trophies (b and d take their parts).
-
-the round (playbooks/form-round.txt): the kit is done and checked: him.py (his frames, the parts,
-the Hedgecutter's swings, chains that hang), build.py (the same clips for every set, check, cover),
-sample.py (how a set is written). Six artists side by side, a file each; then the session's own
-look, a cold critic for two sets each, one fix round, the page (a chapter a set, five fight panes).
-
-round 2 (his answer 2026-12-24, taste/player.txt): he likes hood, pelt, ember; iron, summer and road
-are not named (not picked). Twelve new sets near the three or across them, an artist each.
-rules on top of the rules of all sets, for round 2
+rules on top of the rules of all sets, since round 2 (his answer 2026-12-24)
 - he stays small: at rest at most 20 wide and 25 high (he is 14 to 16 by 22), 24 wide in motion.
   What sits on his head lies close: 1 px a side and 2 on top more than his own hair, no dome, no
   peak.
@@ -89,105 +50,24 @@ rules on top of the rules of all sets, for round 2
   One new thing a level that can be named in three words; the thing before it stays and grows.
 - from the front his cape hardly shows: each level needs something on chest, shoulders or head.
 
-near the hood
-wrap, The Wound Cloth: a long red cloth, wound round him a turn a level. 2 two turns round neck and
-  chin; 3 a turn over mouth and nose, one long end behind; 4 a band round the brow, his hair
-  standing out on top, the end crosses his chest; 5 head wound close, only eyes and a tuft of hair
-  free, two long ends that turn after him. Dust cloth of a wanderer, never a ninja's mask: thick
-  folds, worn.
-mane, The Red Mane: his own cloth frays until it is a pelt of its own. 2 the scarf's edge frays; 3
-  the scarf is a ruff of red threads; 4 the frays run down the cape in rows, like coarse hair; 5 a
-  shaggy red mane from nape to hem that rises on a blow and lies down again. Thread, not beast.
-turned, The Turned Coat: he wears the cape with its worn side out. 2 a brown patch of road cloth
-  over one shoulder; 3 a low hood on the back of his head, red seen inside it; 4 the outside is
-  road brown all over, the hem and hood edged red; 5 longer, split, and at every move the red
-  inside flashes out: at rest a drab man, in the fight all red. The scarf at the neck stays red at
-  all levels.
-near the pelt
-badger, The Badger: a small grim beast's hide. 2 a grey collar; 3 a hide over the shoulders with one
-  pale stripe down the spine; 4 the striped piece laid flat over his hair like a cap, no face, no
-  ears; 5 the hide to the hem, two dark bands beside the stripe, a short stiff ridge along it.
-  Never a skunk: grey body, narrow stripe with dark bands, worn, a strap and a bone toggle on his
-  chest.
-hides, Many Hides: a patch a level, each off another beast, sewn over the red. 2 a rust brown fur on
-  one shoulder; 3 a spotted sand one on the other; 4 a dark scaled strip across the back and chest;
-  5 a pale shaggy one round the neck, coarse stitches, red still in the gaps. No two sides are
-  alike.
-boar, The Bristle: a boar's hide, short, stiff. 2 a bristle collar; 3 a hide on shoulders and upper
-  back; 4 a crest of bristles down the spine, two small tusks as the clasp on his chest; 5 the crest
-  is long, its tips dull red, it stands up row by row before a heavy and rattles when he stands.
-near the ember
-weathers, The Long Wind (was Four Weathers: nobody read the four marks, the critic 12-24): the wind
-  has him and never leaves. All in his own red. 2 the hem lifts, one scarf end streams; 3 the cape
-  torn in two tongues; 4 three tongues, edges bleached, his hair combed to one side; 5 five ragged
-  tongues, low and long, grass and a leaf circle his feet. It blows from one side of the world, not
-  of him; before a heavy it falls still.
-thread, The Red Thread: the cape tears and he darns it, brighter each time. 2 one long tear, coarse
-  bright stitches; 3 a darned patch on the back, stitches over the chest; 4 the cloth has gone dark
-  and thin, the red stitches hold it as a pattern; 5 more thread than cloth, loose ends that pull
-  taut on a blow and go slack again, at night the thread is what one sees, a dull red.
-rook, The Rook: black feathers fall off him as ash fell off the ember. 2 a few feathers under the
-  scarf; 3 a short mantle over the shoulders; 4 the cape's lower half in rows of feathers; 5
-  feathers from neck to hem, ragged, some in his hair, they lift row by row and some always fall. A
-  mantle, never wings: nothing spreads out from him. Rust and wine in the black, no blue; red scarf
-  on top.
-across them
-fox, The Red Fox (hood and pelt): 2 the scarf has a fur edge; 3 a rust red pelt round the shoulders
-  and a fox's brush hanging from his belt; 4 a small low hood of red cloth with a fur rim, resting
-  on the back of his head; 5 pelt down the back, the brush full with a pale tip, it swings after
-  him and is the last to come to rest. No fox face, no ears.
-moth, The Moth (pelt and ember): 2 a pale soft collar; 3 the cape has a dusty pattern of wine and
-  sand; 4 two large eye spots on it, shut, like lids, the collar thicker; 5 the spots open on a blow
-  and shut again, the hem scalloped and torn, dust falls and glimmers dull red. The cape lies closed
-  on his back, never spread wings, never a butterfly: dry, dim, night.
-three, All Three (hood, pelt and ember): 2 a dark brown fur rim on the scarf; 3 a small hood of his
-  red cloth lying on the back of his head; 4 the hem charred black and torn, brown fur at the
-  shoulders; 5 the hood up, close to the head, hair at the brow, a dull red thread of light in the
-  charred seam that comes with a blow and goes. Small parts of each, balanced, none wins.
+into the game, in this order (open.json, job player-levels):
+- kit: open.txt split into parts that hang on him (hood, coat, tails), dressed over any pose. The
+  start: him.py (his moves and anchors), turned.py (how the coat of round 2 moved). The hood is
+  rigid and goes with the head, tails trail and settle. Check: standing frames equal the grids.
+- moves: about 65, four sides, levels 2 to 5: walk, run, roll, every weapon's blows, bow, casts,
+  lift, carry, throw, hurt, the change into a form. Looked at one by one, a cold critic after.
+- level: which of the six body nodes gives which level (four steps, the last node is 5), what the
+  passives at 3 and 5 are (none decided; three ideas or more each, seen in play), what a level up
+  looks and sounds like. The user's to pick.
+- page: all moves of the five levels, the level up with its sound, the passives to pick from.
+- game look: his bodies into the body store (kb/design/dev.txt bodies packed small: the third step
+  there, what is drawn in sheet.png), player/look.zig picks the body by level. Weapons, hands and
+  lamp still sit on him.
+- game rule: the nodes raise him, passives, level up, sounds, tree texts, dump, tests, goldens.
 
-what each set shows this round: line, gait, night, climb, five fights. The two passives a set in
-  words
-only, in clips once he has picked.
-
-the artist's brief, word for word (put <set> and its lines above in)
-  You design, animate and draw one set of levels for the player of a 2d top down action rpg
-  (320x180,
-  16 colours, zelda base, souls combat, dark fantasy). Work in /home/can/Documents/rpg. The user
-  judges moving pictures only and is demanding: what he rejects most is boring, levels that differ
-  too little, parts off their place, stiff motion, goofy. Take your time, several passes.
-  read, in this order: agent/taste.txt, agent/plans/player-levels.txt (your set is <set>, the other
-  five are being drawn beside you: stay off their ideas), agent/playbooks/agent-brief.txt (the rules
-  an edit agent gets), then in agent/workfiles/art/player/levels: him.py, build.py, sample.py. Two
-  or
-  three pictures in agent/reference that fit, to study, never to copy.
-  you own exactly agent/workfiles/art/player/levels/<set>.py and agent/scratch/player/<set>/.
-  Another file needs a change: say so in the report, never edit it.
-  the set file: dress(h, fr, level) -> Look; live (particles at rest and moving, each level its
-  own),
-  step, rolled, struck, landed (what his steps, roll and blows shed: this is where a level pays);
-  rise(c, h, level): the change into each level, a small scene of its own, 20 to 26 frames, no plain
-  flash; PASSIVES = {3: fn, 5: fn}, fn() -> frames (Field, Man, Foe; keys.tap, press, let, stick,
-  say
-  for the key strip), at most 170 frames, the foe shows what it does; at 5 also what is without it.
-  clips: python3 build.py <set> [regex] [look ..], build.py <set> check, build.py <set> cover.
-  order: 1 the five at rest, down, as black shapes and at 8x, until each step shows at 1x and all
-  are
-  one man; 2 right, up, left (the back is half of what is seen in play: up is no afterthought); 3
-  walk
-  and run: cloth and hanging things lag, swing, settle; 4 the fight at 5, then 4, 3, 2; 5 night,
-  climb, passives; 6 cover: no pose may tear the dress, in a roll it tumbles with him.
-  bar: every px on purpose, clusters no noise, 3 tones of a ramp, ink round all, light from the
-  upper
-  left; five small things on a 12 px chest are camouflage: one or two big ones. His eyes stay free.
-  Look at frames enlarged, every 5th of every strip, list faults, fix, look again: three passes.
-  report: agent/scratch/player/<set>/report.txt, 25 lines at most: what each level says, what you
-  changed from the plan and why, numbers of check, what is below the bar, what you did not look at.
-  Last message at most 8 lines. Stop at about 180k tokens of context and say what is left.
-
-after his pick: weapon-remaster (open.json). Critics walk all twelve weapons in play first (the
-user:
+then the weapon overhaul (open.json weapon-remaster), once D is in game. The user 2026-12-24:
 "i wanna keep the weapon names and themes, and if possible the mechanics, but often the light is a
-bit
-boring ... sounds should be on point ... particle wise its a bit lacking"), then several level sets
-a
-weapon on a page, he picks, they are built. Loved parts stand (taste/weapons.txt, ranged, magic).
+bit boring ... sounds should be on point ... particle wise its a bit lacking"
+- critics walk all twelve weapons in play first, then a page with several level sets a weapon, he
+  picks, they are built. Loved parts stand (taste/weapons.txt, ranged, magic).
+- every weapon is seen on the man in the open coat, at the levels he has.

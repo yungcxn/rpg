@@ -23,29 +23,31 @@ WWy..Wyyb..ybn
 ..Wy......yb..
 ..WWy....ybb..
 ...y.y..b.b...
-part head at 26 19 on body move still z 6
-...WWy...
-..WWWyyb.
+part head at 26 18 on body move still z 6
+..WWWWyy..
+.WWWWWyyy.
+WWWWWWyyyb
+WWWWWyyyyb
+WWWWWyyybb
+Wkkkyykkkb
+Wnkkyykknb
+.Wnyyyynb.
+.WWyynybb.
+..Wyyyyb..
+..Wnkknb..
+...Wyyb...
+...WWyb...
+...WWyyb..
+part bud at 35 24 on body move still z 5
+..WWWyyy.
 .WWWWyyyb
-.WWWWyyyb
-.WWWyyybb
-.WWWyyybb
-.Wkkyykkb
-.nWyyyybn
-.WWyyyybb
-.WWyyyybb
-..Wynnyb.
-..WWyybb.
-...yybb..
-part bud at 34 24 on body move still z 5
-...WWyy..
-..WWyyyb.
-.WWWyyybb
-.WWyyyybb
-.WWyyyybb
-.Wkkyykkb
-.nWyyyybn
-.WWyyyybb
-..Wynnyb.
-..WWyybb.
-....yb...
+WWWWWyyyb
+WWWWyyybb
+Wkkyyykkb
+Wnkyyyknb
+.Wnyyynb.
+.WWyyybb.
+..Wnknb..
+..WWyyb..
+.WWyyb...
+WWyyb....

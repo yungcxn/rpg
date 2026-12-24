@@ -1,8 +1,8 @@
 //! rain streaks and splashes, and puddles over the view
 
 const std = @import("std");
+const world_grid = @import("../../world/grid.zig");
 const game_overworld = @import("../../overworld.zig");
-const weather = @import("../../world/weather.zig");
 const Game = @import("../../Game.zig");
 const camera = @import("../camera.zig");
 const prop = @import("../../art/prop.zig");
@@ -166,27 +166,13 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
 }
 
 test "puddles fill with the wet" {
-    const view_scene = @import("../scene.zig");
     const t = std.testing;
-    var game = Game.init();
-    game.weather_forced = .{};
-    var buf: [2432]layout.Sprite = undefined;
-    const view = [2]f32{ 4000, 4000 };
-    const cam = [2]f32{ 0, 0 };
-    const count = struct {
-        fn puddles_in(list: []const layout.Sprite) usize {
-            var found: usize = 0;
-            for (list) |sprite| for (prop.weather.puddle) |sheet_cell| {
-                found += @intFromBool(sprite.cell == sheet_cell);
-            };
-            return found;
-        }
-    }.puddles_in;
-    const dry = view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
-    try t.expectEqual(@as(usize, 0), count(dry));
-    game.counters.wetness = weather.wet_full / 2;
-    const some = count(view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
-    game.counters.wetness = weather.wet_full;
-    const all = count(view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
-    try t.expect(some > 0 and some < all and all == game_overworld.built.puddle_pos.len);
+    const all = game_overworld.built.puddle_pos.len;
+    const buf = try t.allocator.alloc(layout.Sprite, all + 1);
+    defer t.allocator.free(buf);
+    const map = [2]f32{ world_grid.w * layout.tile_px, world_grid.h * layout.tile_px };
+    try t.expectEqual(0, puddles(buf, 0, .{ 0, 0 }, map));
+    const some = puddles(buf, 0.5, .{ 0, 0 }, map);
+    try t.expect(some > 0 and some < all);
+    try t.expectEqual(all, puddles(buf, 1, .{ 0, 0 }, map));
 }

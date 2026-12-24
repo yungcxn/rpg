@@ -14,16 +14,18 @@ const tick_frames = 2;
 const squash = 0.8;
 const over_all: f32 = 1 << 20;
 
-fn rim(look: Focus.Look) palette.Color {
+fn rim(look: Focus.Look) ?palette.Color {
     return switch (look) {
         .night => .snow,
         .blood => .red,
         .dusk => .purple,
+        .hollow => null,
     };
 }
 
 pub fn add(sorted: *Sorted, focus: *const Focus, tick: u32) void {
     if (focus.strength == 0) return;
+    const color = rim(focus.look) orelse return;
     const pen: DotPen = .{ .sorted = sorted, .key = over_all };
     const t = tick / tick_frames;
     const pad: f64 = focus.pad();
@@ -36,6 +38,6 @@ pub fn add(sorted: *Sorted, focus: *const Focus, tick: u32) void {
         if (!pen.kept(vampire_ink.float(k), vampire_ink.float(t), share)) continue;
         const x = focus.at[0] + trig.cos(a) * r;
         const y = focus.at[1] + trig.sin(a) * r * squash;
-        pen.put(x, y, rim(focus.look));
+        pen.put(x, y, color);
     }
 }

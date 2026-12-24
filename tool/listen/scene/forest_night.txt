@@ -2,5 +2,5 @@
 # off screen
 clock 23
 weather clear
-tp 6 20
+tp 514 485
 step 3600

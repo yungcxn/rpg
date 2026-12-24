@@ -1,12 +1,12 @@
 # normals and shadows change the frame (run: ctl --launch --float @test/ctl/light_fx.txt).
-# at midnight next to the princess the lantern lights the player; each effect is switched
-# on alone and must change pixels, her shadow must darken the area around the player (the
-# holder casts none). measured 2026-11-28: normals 0.2% changed; shadows 0.7% changed,
-# center -0.029
+# at midnight the lantern lights the edge of a wood, then the player beside the princess; each
+# effect is switched on alone and must change pixels, her shadow must darken the area around the
+# player (the holder casts none). measured 2026-12-24: normals 0.47% changed at the wood (open
+# grass is flat, 0.04%); shadows 0.84% changed, center -0.034
 pause
 give lantern
 clock 0
-tp 45 28
+tp 643 694
 step 5
 fx shadows off
 fx normals off
@@ -15,7 +15,10 @@ probe
 fx normals on
 step 2
 probe
-expect diff>0.1
+expect diff>0.3
+tp 519 592
+step 5
+probe
 fx shadows on
 step 2
 probe

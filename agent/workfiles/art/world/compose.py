@@ -273,6 +273,45 @@ for y, x in zip(*np.nonzero(rim)):
 side = nd.maximum_filter(np.where(behind, high+1, 0), (1, 5)) == high+1; behind |= side & (nd.maximum_filter(high, (1, 7)) > high)  # its ends stand round the corner
 print('behind the rims', int((behind & SOFT).sum()), 'left open for a place', int((behind & kept & SOFT).sum()), 'not soft', {KINDS[v][0] for v in np.unique(k[behind & ~SOFT])})
 behind &= SOFT & ~kept; k[behind] = kind[behind]
+# a crown hides what stands up to 6 rows north of its foot: no wood so near south of a bridge that lies across, its ends stay in sight
+spans, n = nd.label(k == K['bridge']); woods = (k >= K['wood_mixed']) & (k <= K['wood_shore']); bare = k[tuple(nd.distance_transform_edt(~np.isin(k, [K['grass'], K['lawn'], K['heather']]), return_indices=True)[1])]
+for i, (rows, cols) in enumerate(nd.find_objects(spans)):
+    if cols.stop-cols.start <= rows.stop-rows.start: continue
+    near = np.round(6.5+1.5*np.sin(X/2.3+i)+np.maximum(0, np.maximum(cols.start-X, X-cols.stop+1)-3)*-1.6); m = woods & (Y >= rows.start) & (Y < rows.stop+near) & (X >= cols.start-7) & (X < cols.stop+7)
+    k[m] = bare[m]; print('wood cut back at the bridge', (cols.start, rows.start), int(m.sum()))
+# what the game's map puts down by hand (overworld/map.zig): x0, y0, x1, y1
+def by_hand():
+    for t in open(os.environ.get('MAP_ZIG', OUT+'../../../../src/game/overworld/map.zig')):
+        n = [int(v) for v in re.findall(r'(?<![\w.])\d+(?![\w.])', t.split('//')[0])]
+        if 'builder.stamp(' in t: yield n[0], n[1], n[0]+11, n[1]+11
+        elif 'field.flower_field(' in t: yield n[0], n[1], n[2], n[3]
+        elif 'ledge_row(' in t or '.fence(' in t: yield n[0], n[2], n[1], n[2]
+        else:
+            for x, y in re.findall(r'(?<![\w.])(\d+), (\d+)', t.split('//')[0]): yield int(x), int(y), int(x)+1, int(y)+1
+# trees on open ground, alone or two and three together: thick in one stretch, bare in the next. never in a fight's place, its crown over none, off every way, rim, water, bridge and link
+def loose_trees():
+    rng = np.random.default_rng(77); open_ground = np.isin(k, [K[q] for q in ('grass', 'lawn', 'heather')]); off = ~open_ground & (k != K['tree']); keep = box(off, 1, 1)
+    step = np.zeros((H, W), bool); step[1:] |= high[1:] != high[:-1]; step[:, 1:] |= high[:, 1:] != high[:, :-1]; keep |= box(step | faces(high), 3, 5)
+    for m, wide, south in ((kept, 1, 5), (k == K['bridge'], 4, 7), (k == K['field'], 2, 5)):       # a crown hides 4 rows north of its foot
+        keep |= box(m, wide, 1)
+        for d in range(1, south+1): keep[d:] |= box(m, wide, 0)[:-d]
+    for a, b in links:
+        for x, y in (a, b): keep |= rect(x-6, x+6, y-6, y+8)
+    for x0, y0, x1, y1 in by_hand(): keep[max(y0-3, 0):y1+6, max(x0-3, 0):x1+4] = True
+    keep |= rect(366, 402, 806, 840) | box(np.isin(k, [K['wall'], K['stairs']]), 3, 5)       # the harbour and the sea wall
+    keep |= ell(510, 596, 26, 20); taken = box(k == K['tree'], 5, 4) | keep; thick = rough(16, 78); out = np.zeros((H, W), bool)
+    spots = np.argwhere(~taken); rng.shuffle(spots)
+    for y, x in spots:
+        if taken[y, x] or thick[y, x] < -.75: continue
+        near = 6 if thick[y, x] > .5 else 9; group = [(0, 0)]
+        for _ in range(rng.choice([0, 0, 0, 1, 1, 2])):
+            for _ in range(8):
+                dx, dy = int(rng.integers(-5, 6)), int(rng.integers(-3, 4)); q, p = y+dy, x+dx
+                if all(max(abs(dx-a), abs(dy-b)*1.5) >= 3 for a, b in group) and 0 <= q < H and 0 <= p < W and not taken[q, p]: group.append((dx, dy)); break
+        for dx, dy in group: out[y+dy, x+dx] = True
+        taken |= rect(x-near-3, x+near+3, y-near+1, y+near-1)
+    return out
+m = loose_trees(); k[m] = K['tree']; print('loose trees', int(m.sum()))
 def walked():
     """from the great tree on foot: a step up or down only on a road, a bridge or through a link"""
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components

@@ -1,11 +1,12 @@
 # mantis.py: weapon 5, the Mantis Arms, on body shell: two folded blades from his shoulders. one set, a Twice: a blow leaves a hole in the air, it strikes once more; and the chameleon:
 # his leap ends unseen, only his outline and eyes are drawn, foes run to where he left (scratch/alien/mantis/page.txt)
-import keys, mob
+import keys, mob, body_levels
 from scene import *
-RND = random.uniform
+RND = random.uniform; body_levels.wear(shell='shella')      # the body he wears: the wing cases
 # ---- the arms: an upper arm (at level 3 of two joints) and a blade each, degrees on the picture: 0 ahead, 90 down, -90 up
 UP, MID, LONG = (8, 11, 11), (0, 0, 11), (15, 23, 30)
 FOLD = (((-138, 122, 1), (-112, 142, 1)), ((-116, 134, 1), (-98, -172, 1)), ((-132, 12, 1), (-104, -16, 1)))       # near, far at rest: upper arm, blade, which side its teeth are on
+SNEAK = (((-168, 158, 1), (-150, 172, 1)), ((-172, 152, 1), (-150, 168, 1)), ((-146, 172, -1), (-122, -172, -1)))      # unseen: laid back low behind him, so that head and back stand free in the line
 FRONT = ((-32, 84, -1), (-52, 66, -1), (-74, -14, 1))     # and seen from the front
 SMEAR = ('Wso', 'Wyn', 'Weip'); ACC = 'syi'; LIFE = 45      # frames a hole stays open before it shuts by itself
 def low(x, y, seed=4): return y <= -2 + 9 * soft(x + 60, 3, seed)      # an effect that meets the ground ends in the grass, torn, never on a ruler
@@ -30,7 +31,7 @@ def blade(l, u, v, t, B):                            # one px of the blade: u al
 class Mantis(Alien):
     def __init__(s, c, x, y, level, dir='right'):
         super().__init__(c, x, y, 'shell', level, dir); s.arm = [list(q) for q in FOLD[level - 1]]; s.flat = [0, 0]; s.trail = []; s.under = [lambda m: m.limb(1), lambda m: m.limb(0) if m.dir == 'down' else {}]; s.over = [lambda m: m.limb(0) if m.dir != 'down' else {}]
-        c.each.append(s.smears); s.shut = 0; s.nudge = [0, 0]; s.veil = 0; s.want = 0; s.leaping = False; s.edge = 'c'; s.quiet = 0; s.left = (x, y)
+        c.each.append(s.smears); s.shut = 0; s.nudge = [0, 0]; s.veil = 0; s.want = 0; s.leaping = False; s.edge = 'c'; s.quiet = 0; s.left = (x, y); s.seam = None
     def live(s): p = super().live(); p.hide = (*p.hide, 'spur', 'blade', 'blades'); return p
     def geo(s, i, arm=None, flat=None):              # root, joints, where the blade begins, its degrees, teeth side, how flat it lies, its length
         a1, a2, fl = arm or s.arm[i]; flat = s.flat[i] if flat is None else flat; l = s.level - 1; p = s.p; front = s.dir in ('down', 'up')
@@ -58,35 +59,42 @@ class Mantis(Alien):
     def trunk(s): u, o = s.under, s.over; s.under, s.over = [], []; q = set(Alien.cell(s).px); s.under, s.over = u, o; return {(x * s.f, y) for x, y in q}
     def arm_px(s): return {q for i in (0, 1) for q in s.limb(i)}
     def cell(s):
-        q = super().cell(); s.line = {}
+        q = super().cell(); s.line = None
         if not s.veil: return q
-        px = {(x * s.f, y): c for (x, y), c in q.px.items()}; body, s.line = unseen(s, px); fl = lambda g: {(x * s.f, y): c for (x, y), c in g.items()}; s.line = fl(s.line); return Cell(fl(body), True)
+        px = {(x * s.f, y): c for (x, y), c in q.px.items()}; body, s.line = unseen(s, px); return Cell({(x * s.f, y): c for (x, y), c in body.items()}, True)
     def draw(s, sc):
         if not s.veil or s.hidden: return super().draw(sc)
         c = s.cell(); r = (s.shade - min(5, s.lift * .15)) * (1 - s.veil)
         if r > 1.5: sc.flat(Cell({(x, y): 'g' for x in range(-14, 15) for y in range(-2, 4) if (x / r) ** 2 + ((y - .5) / 2.6) ** 2 <= 1}), s.x, s.y)
         if c.px: sc.put(c, s.x, s.y, lift=s.lift, shadow=False, z=s.z + .5)
-        if s.line: sc.put(Cell(s.line, True), s.x, s.y, lift=s.lift, shadow=False, z=60)      # his line lies over whoever stands before him: the player never loses him
+        knows(sc)
+        if s.line: sc.put(Ghost(s.line), s.x, s.y, lift=s.lift, shadow=False, z=60)      # his line lies over whoever stands before him: the player never loses him
     def slip(s, dx, dy=0):                           # the leap that ends unseen
-        s.left = (s.x, s.y); s.leaping = True; s.c.go(after(4, one(lambda: setattr(s, 'want', 1)))); s.c.go(after(6, one(s.gone))); s.c.go(s.fold(11)); yield from s.dash(dx, dy); s.leaping = False
-    def fold(s, n):                                  # the blades fold while he flies
-        A = [list(q) for q in s.arm]; F = FOLD[s.level - 1]
+        s.left = (s.x, s.y); s.leaping = True; s.c.go(after(4, one(lambda: setattr(s, 'want', 1)))); s.c.go(after(6, one(s.gone))); s.c.go(s.tuck(11)); yield from s.dash(dx, dy); s.leaping = False
+    def tuck(s, n):                                  # the blades fold while he flies
+        A = [list(q) for q in s.arm]; F = SNEAK[s.level - 1]; s.low_ = True
         for j in range(n):
             t = ease((j + 1) / n)
             for i in (0, 1): s.arm[i] = [A[i][0] + turnto(A[i][0], F[i][0]) * t, A[i][1] + turnto(A[i][1], F[i][1]) * t, F[i][2] if t > .5 else A[i][2]]; s.flat[i] *= 1 - t
             yield
     def gone(s):
         O = [h for h in getattr(s.c, 'holes', []) if h.k is None and not h.dead]
-        if s.level == 3 and O: Double(s, O[0]); s.left = (O[0].x, O[0].y)      # his own shape stands in the first hole
+        if s.level == 3 and O: Double(s, O[0]); s.left = (O[0].x, O[0].y); [setattr(h, 'melt', 1) for h in O[1:]]      # his own shape stands in the first hole, the others run into it
+        s.seam = None
+        if s.level == 2 and not O and not getattr(s.c, 'noslit', False): s.seam = Hole(s.c, *s.left, 15, 90, 2, 1.3, None); s.seam.seam = True      # no hole stands: his leap tore one, it waits as a slit
         [f.lose(*s.left, i) for i, f in enumerate(f for f in s.c.foes if not f.hidden and f.way)]
     def seen(s):                                     # running, a blow taken or his own blow
         if s.want: s.want = 0; [f.find() for f in s.c.foes if f.lost]
+    def lapse(s):
+        if s.seam and not s.seam.dead: s.seam.seam = False; s.seam.wait = s.seam.t + 2
+        s.seam = None
     def stalk(s, dx, dy=0, speed=1.15, hold=None): keys.stick((dx > 0) - (dx < 0) if abs(dx) > 3 else 0, (dy > 0) - (dy < 0) if abs(dy) > 3 else 0); yield from s.go(dx, dy, speed=speed, hold=dict(sink=2) | (hold or {})); keys.stick(); s.p = s.rest; s.calm = True
     def tick(s):
         super().tick(); t = s.c.t; way = math.hypot(s.vx, s.vy); s.quiet = 0 if way > .3 or s.lift else s.quiet + 1; s.veil = max(s.want and .01, min(s.want or s.veil, s.veil + (1 / 9 if s.want else -1 / 9)))
         if s.veil < .02 and not s.want: s.veil = 0
-        if s.want and way > 2.6 and not s.leaping: s.seen()
+        if s.want and way > 2.6 and not s.leaping: s.seen(); s.lapse()
         if s.veil: s.nudge = [0, 0]
+        s.unfold()
         if s.veil and way > .3 and t % 5 == 0 and not s.lift: chip(s.c, 'blade', s.x - 3 * s.f, s.y, 1, -.4 * s.f, .7, 18)      # the grass knows
         if s.calm and not s.veil:                   # they live: a twitch, at level 3 a clack that lifts dust
             k = t % (41, 53, 60)[s.level - 1]; j = t // 41 % 2
@@ -97,6 +105,12 @@ class Mantis(Alien):
             if s.level == 2 and t % 9 == 0: J = s.geo(t // 9 % 2)[0][-1]; X, Y, h = s.world(J); chip(s.c, 'ripple', X + RND(-3, 3), Y, h + 1, RND(-.2, .2), .28, 20, g=0)
             if s.level == 3 and t % 8 == 0: q = s.tip(t // 8 % 2, RND(.5, 1)); X, Y, h = s.world(q); chip(s.c, 'mote', X, Y, h, RND(-.3, .3) , -.1, 26, g=-.012)
         s.trail.append((s.x, s.lift, s.f, [(s.geo(i)[0], s.geo(i)[1:]) for i in (0, 1)], s.smearing and s.hot, t)); del s.trail[:-9]
+    low_ = False
+    def unfold(s):                                   # seen again and at ease: the blades go home
+        if not s.low_ or s.want or not s.p is s.rest and s.smearing: return
+        F = FOLD[s.level - 1]; d = max(abs(turnto(s.arm[i][k], F[i][k])) for i in (0, 1) for k in (0, 1))
+        if d < 4: s.arm = [list(q) for q in F]; s.low_ = False; return
+        for i in (0, 1): s.arm[i] = [s.arm[i][k] + turnto(s.arm[i][k], F[i][k]) * min(1, 9 / d) for k in (0, 1)] + [F[i][2]]
     hot = (0, 1)                                     # which arms draw a smear in this key
     def flake(s, i):                                 # what falls off them at a twitch
         for r in (.4, .7) if s.level > 1 else (.6,): X, Y, h = s.world(s.tip(i, r)); chip(s.c, ('husk', 'tooth', 'glass')[s.level - 1], X, Y, h, -.3 * s.f + RND(-.2, .2), .5, 40)
@@ -117,17 +131,22 @@ class Mantis(Alien):
                     if (ky < .8 or low(x, y)) and (k > .35 or soft(x + 9, y, 4) < .25 + k * 2.2): px.setdefault((x, y), tones[0] if r < max(1, th * .28) else tones[1] if r < th * .68 else tones[2])
                     r += .5
             if px: sc.put(Cell({(x * s.f, y): c for (x, y), c in (ink(px) if l < 3 else {**{(x + a, y + b): 'p' for x, y in px for a, b in alien.N4}, **px}).items()}, True), s.x, s.y, lift=s.lift, shadow=False, z=.7 if i == 0 else .3)
-def outline(F):                                      # the way round the largest of him, a px at a time, clockwise from its top (moore's walk)
-    a = min(F, key=lambda q: (q[1], q[0])); R = ((1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)); way = [a]; p = a; d = 6
-    for _ in range(900):
-        for i in range(8):
-            j = (d + 6 + i) % 8; q = (p[0] + R[j][0], p[1] + R[j][1])
-            if q in F: break
-        else: break
-        p, d = q, j
-        if p == a and len(way) > 2: break
-        way.append(p)
-    return way
+DEEP = dict(l='g', g='n', s='u', o='r', r='w', u='w', W='y', y='b', b='n', i='p', e='i', p='n', w='k', n='k', k='n')      # a step darker than the land
+class Ghost(Cell):                                   # drawn last, it knows what stands behind it: paint(p, x, y, scene)
+    def __init__(s, paint): super().__init__({}, True); s.paint = paint
+def knows(sc):                                       # the stage draws a Ghost on the finished picture
+    if hasattr(sc, 'ghosts'): return
+    sc.ghosts = True; old = sc._draw; sc._draw = lambda p, c, x, y, lit=False: c.paint(p, x, y, sc) if isinstance(c, Ghost) else old(p, c, x, y, lit)
+def figure(me):                                      # the room he fills, body, plates and blades as one; small gaps inside count as him
+    F = me.trunk() | me.arm_px(); X, Y = [q[0] for q in F], [q[1] for q in F]; free = {(x, y) for x in range(min(X) - 1, max(X) + 2) for y in range(min(Y) - 1, max(Y) + 2)} - F; out = set(F)
+    while free:
+        q = [free.pop()]; got = set(q)
+        while q:
+            x, y = q.pop()
+            for a, b in alien.N4:
+                if (x + a, y + b) in free: free.discard((x + a, y + b)); got.add((x + a, y + b)); q.append((x + a, y + b))
+        if len(got) < 22: out |= got
+    return out
 def eyes(me):                                        # his own, wherever his head is now: the warm patches of his face, edged
     p = me.live(); f = me.side_
     if f == 'up': return {}
@@ -136,31 +155,41 @@ def eyes(me):                                        # his own, wherever his hea
     for q in E: E[q] = 'W' if (q[0], q[1] - 1) not in E and (q[0] + 1, q[1]) in E else 's' if (q[0], q[1] - 1) in E and (q[0], q[1] + 1) in E else E[q]
     return ink(E)
 def unseen(me, px):
-    """what of him is still his body, and the line that is left: plates turn from his feet up, his blades last (seen again: his blades first). me.edge: a ink, b broken ink, c ink with a light that runs along it"""
-    A = me.arm_px(); t = me.c.t; l = me.level; T = [me.tip(i) for i in (0, 1)]; body = {}; line = {}; far = UP[l - 1] + MID[l - 1] + LONG[l - 1]
+    """what of him is still his body, and what is painted of the rest: plates turn from his feet up, his blades last (seen again: his blades first). me.edge, how the unseen is drawn:
+    a ink, white where the land is dark | b the land itself, bent through him, its line a step darker than what lies behind | c glass, light on the edges to the sun, ink on the others"""
+    A = me.arm_px(); t = me.c.t; l = me.level; T = [me.tip(i) for i in (0, 1)]; body = {}; far = UP[l - 1] + MID[l - 1] + LONG[l - 1]
     def rank(x, y):
         r = y // 4; k = (x + 2 * (r % 2)) // 5; X, Y = k * 5 + 2, r * 4 + 2; e = (noise2(k, r, 4) - .5) * .16
         return .62 + .34 * (1 - min(1, min(math.dist((X, Y), q) for q in T) / far)) + e if (x, y) in A else .56 * min(1, max(0, -Y / 26)) + .05 + e
     if me.veil < .995:
         for q, c in px.items():
-            d = rank(*q) - me.veil
-            if d > 0: body[q] = c if d > .09 or c == 'k' else 'sWe'[l - 1]      # a plate about to turn catches the light
-    far_, near_ = set(me.limb(1)), set(me.limb(0)); trunk = me.trunk(); still = min(1, max(0, me.quiet - 4) / 14); walk = me.quiet < 3; run = t * 1.7
-    for F, hid, seed in ((far_, trunk | near_, 40), (trunk, near_, 0), (near_, set(), 80)):      # three shapes, each hides what lies behind it
-        if len(F) < 6: continue
-        W = outline(F); N = len(W); lit = max(1, round(N / 40))
-        for i, (x, y) in enumerate(W):
-            if (x, y) in hid: continue
-            n = 1 if walk and not me.lift and math.sin((i + seed) * .23 - t * 1.1) > .86 else 0; X = x + n * (1 if x > 0 else -1)      # it shivers as he goes
-            if me.edge != 'b' or (i + t // 2) % 11 < 8 - 2 * still: line[X, y] = 'k'
-            if still < .5 and me.edge != 'b': [line.setdefault((x + a, y + b), 'k') for a, b in ((1, 0), (0, 1)) if (x + a, y + b) in F and any((x + a + u, y + b + v) not in F for u, v in alien.N4)]      # moving: the full line, corners and all; still: it thins
-            if me.edge == 'c' and (g := (i + seed - run) % (N / lit)) < 19:
-                q = min(((X + a, y + b) for a, b in alien.N4 if (X + a, y + b) in F and any((X + a + u, y + b + v) in F for u, v in alien.N4)), key=lambda q: math.dist(q, (0, -12)), default=(X, y)); line[q] = 'sWW'[l - 1] if 3 < g < 16 else 'oye'[l - 1]
-    line = {q: c for q, c in line.items() if q not in body}
-    if me.veil > .5: line.update(eyes(me))
-    return body, line
+            if rank(*q) > me.veil: body[q] = c
+        edge = [q for q in body if any((q[0] + a, q[1] + b) in px and (q[0] + a, q[1] + b) not in body for a, b in alien.N4)]
+        for q in edge: body[q] = 'sWe'[l - 1]        # a plate that turns shines at its rim
+    f = me.f; F = {(x * f, y) for x, y in figure(me)}; line = [q for q in F if any((q[0] + a, q[1] + b) not in F for a, b in alien.N4)]; hid = {(x * f, y) for x, y in body}; still = min(1, max(0, me.quiet - 4) / 14); walk = me.quiet < 3 and not me.lift; E = {(x * f, y): c for (x, y), c in eyes(me).items()} if me.veil > .5 else {}
+    thick = [] if still > .5 else [(x + a, y + b) for x, y in line for a, b in ((1, 0), (0, 1)) if (x + a, y + b) in F]; run = t * 1.3 % 90 - 20; mode = me.edge
+    def paint(p, x0, y0, sc):
+        was = {}; get = lambda q: was.get(q) or was.setdefault(q, stage.BACK.get(p[q], 'k')) if 0 <= q[0] < sc.w and 0 <= q[1] < sc.h else None; at = lambda x, y: get((x0 + x, y0 + y)); out = {}
+        if mode == 'a':
+            for x, y in [*thick, *line]: v = sum((at(x + a, y + b) or 'l') in 'knwpub' for a, b in ((0, 0), (-3, 0), (3, 0), (0, -3), (0, 3))); out[x, y] = 'W' if v > 2 else 'k'
+        elif mode == 'b':
+            m = 3 if walk or me.lift else 2
+            for x, y in F:                           # bent: what lies beside it is seen in it, in bands that run down him as he goes
+                k = round(m * math.sin(y * .5 - t * .35 * (still < 1)) + (m if x * f > 0 else -m)); out[x, y] = at(x + k, y - (abs(k) > 1)) or 'l'
+            for q in [*thick, *line]: c = at(*q) or 'l'; d = DEEP[c]; out[q] = DEEP[d] if (q[0] + q[1] * 2 + t) % 17 < 6 and still < .5 or c == 'g' else d
+        else:
+            for x, y in line:
+                g = abs(x * .5 + y + 34 - run) < 3
+                if sum(a * .6 + b for a in range(-2, 3) for b in range(-2, 3) if (x + a, y + b) not in F) > 0: out[x, y] = 'k'; out.update({(x + a, y + b): 'k' for a, b in ((-1, 0),) if still < .5 and (x + a, y + b) in F})
+                else:
+                    out[x, y] = 'W'
+                    if still < .5 or g: out.setdefault((x + ((x - 1, y) not in F), y + ((x, y - 1) not in F)), 'W' if g else 'y')
+            if walk: out = {(x + (1 if math.sin(y * .5 - t * .9) > .9 else 0), y): c for (x, y), c in out.items()}
+        for (x, y), c in {**out, **E}.items():
+            if (x, y) not in hid and get((x0 + x, y0 + y)): p[x0 + x, y0 + y] = stage.RGB[c]
+    return body, paint
 def mv(me, pose, n, near=None, far=None, how='out', go=0, side=0, lift=None, smear=None, flat=None):      # to a pose; near, far: (upper arm, blade, teeth side, way round)
-    A = [list(q) for q in me.arm]; F = list(me.flat); W = [near, far]; D = [None if w is None else (turnto(A[i][0], w[0]), turnto(A[i][1], w[1], w[3] if len(w) > 3 else 0)) for i, w in enumerate(W)]; me.hot = smear if smear is not None else ()
+    A = [list(q) for q in me.arm]; F = list(me.flat); W = [near, far]; me.low_ = False; D = [None if w is None else (turnto(A[i][0], w[0]), turnto(A[i][1], w[1], w[3] if len(w) > 3 else 0)) for i, w in enumerate(W)]; me.hot = smear if smear is not None else ()
     for j, _ in enumerate(me.play(Key(pose, n, go, how, lift, side, smear=smear is not None))):
         t = EASE[how]((j + 1) / n)
         for i in (0, 1):
@@ -256,7 +285,7 @@ def bite(c, f, ang, l, size=1.0, up=None):           # a blow that lands, on the
 class Crowd:
     lv = 0; near_ = 21; lost = None; keep = 17; jab = 0; past = None
     def lose(s, x, y, i=0):                          # he is gone: it stops, runs to where he was, looks about there, left and right
-        o = (0, 18, -18, 30)[i % 4]; s.past = s.past or (s.way, s.speed); s.lost = dict(t=0, x=x + o * (1 if s.x > x else -1), y=y - 1 + (0, -5, 4, 0)[i % 4], at=None, n=i * 3); s.held_ = True
+        o = getattr(s.c, 'apart', (0, 18, -18, 30))[i % 4]; s.past = s.past or (s.way, s.speed); s.lost = dict(t=0, x=x + o * (1 if s.x > x else -1), y=y - 1 + (0, -5, 4, 0)[i % 4], at=None, n=i * 3); s.held_ = True
     def strike(s, to=None):                          # a blow at whatever stands there: its own frames, a lunge
         w = s.f; frames_ = hasattr(s, 'kind') and s.kind in mob.PACKED; s.blowing = True
         if frames_: s.show = 'wind'
@@ -338,7 +367,7 @@ def struck(me, reach, ang, push=1.5, up=0, size=1.0, hp=1, dy=10, stun=22, back_
 class Hole:
     """stands open where the blade stopped, trembles, slams shut after wait frames (None: till told), pulls in who is near and strikes once more. big: drags from far. twin: at level 3 a second one tears crosswise out of its seam"""
     def __init__(s, c, x, y, up, ang, l, size=1.0, wait=LIFE, big=False, twin=None, hp=1, throw=None, front=False):
-        s.c, s.x, s.y, s.up, s.a, s.l, s.size, s.wait, s.big, s.hp, s.throw = c, x, y, up, math.radians(ang), l, size, wait, big, hp, throw; s.twin = l == 3 if twin is None else twin; s.t = 0; s.k = None; s.seed = random.randrange(99); s.L, s.W = (10, 12, 16)[l - 1] * size, (3.2, 4, 5)[l - 1] * size; s.swell = 0; s.dead = False; s.drag = big; s.front = front; s.hard = False
+        s.c, s.x, s.y, s.up, s.a, s.l, s.size, s.wait, s.big, s.hp, s.throw = c, x, y, up, math.radians(ang), l, size, wait, big, hp, throw; s.twin = l == 3 if twin is None else twin; s.t = 0; s.k = None; s.seed = random.randrange(99); s.L, s.W = (10, 12, 16)[l - 1] * size, (3.2, 4, 5)[l - 1] * size; s.swell = 0; s.dead = False; s.drag = big; s.front = front; s.hard = False; s.seam = False; s.melt = 0
         if big: s.W *= 1.5; s.up = max(s.up, s.L * .72); s.got = []
         c.holes = [h for h in getattr(c, 'holes', []) if not h.dead] + [s]; c.each.append(s.draw)
     double = None
@@ -346,6 +375,8 @@ class Hole:
     def shut(s, wait=0): s.wait = s.t + wait
     def step(s):
         s.t += 1; c = s.c
+        if s.melt:
+            s.melt += 1; s.dead = s.melt > 6; s.swell = -s.melt / 7; return
         if s.k is None and s.wait is not None and s.t >= s.wait: s.k = 0; s.got = s.near(6)
         if s.k is None:
             if s.t % (3 if s.big else 7) == 2:      # the grass is drawn to it
@@ -354,7 +385,7 @@ class Hole:
                 for f in c.foes:
                     d = s.x - f.x; O = [h for h in c.holes if h.drag and h.k is None and not h.dead]
                     if not f.hidden and f.lift <= 0 and s is min(O, key=lambda h: abs(h.x - f.x)) and 5 < abs(d) < 52 and abs(f.y - s.y) < 22: v = 2.5 * (1 - abs(d) / 80) * (.3 if f.big else 1); f.x += math.copysign(v, d); f.y += (s.y - f.y) * .09; f.stunned = max(f.stunned, 9); f.lean = math.copysign(.3, d); f.dir = 'left' if d > 0 else 'right'; chip(c, 'clod', f.x, f.y, 1, -math.copysign(1, d), .8, 14) if s.t % 4 == 0 else 0
-            if s.l > 1 and not s.big and not s.double and s.t > 6 and any(f.lost and f.lift < 4 for f in s.near()):      # from level 2: who searches in it gets it harder, it opens wide and snaps
+            if s.l > 1 and not s.big and not s.seam and not s.double and s.t > 6 and any(f.lost and f.lift < 4 for f in s.near()):      # from level 2: who searches in it gets it harder, it opens wide and snaps
                 s.hard = True; s.wait = min(s.wait if s.wait is not None else 999, s.t + 8)
             s.hard = s.hard or bool(s.double)
             if s.hard: s.swell += (.75 - s.swell) * .3
@@ -376,7 +407,7 @@ class Hole:
         if s.twin and not s.dead: h = Hole(c, s.x, s.y, s.up, g + 90, s.l, s.size * .8, 7, False, False, s.hp, s.throw); h.got = s.got
     def draw(s, sc, t):
         if s.dead: return
-        s.step(); k = s.k; l = s.l; u, v = math.cos(s.a), math.sin(s.a); px = {}; tr = s.t * 5 // 2
+        s.step(); k = s.k; l = s.l; s.swell += (-.62 - s.swell) * .3 if s.seam and k is None else 0; u, v = math.cos(s.a), math.sin(s.a); px = {}; tr = s.t * 5 // 2
         if k is None or k < 3:
             g = min(1, (.35 + s.t * .3)); w = s.W * g * (1 + .12 * math.sin(s.t * .9)) * (1 + s.swell) * (1.3, .9, .4)[k] if k is not None else s.W * g * (1 + .12 * math.sin(s.t * .9)) * (1 + s.swell); L = s.L * (.7 + .3 * g) * (1 + s.swell * .5); R = math.ceil(L) + 3
             near_ = s.wait is not None and s.wait - s.t < 8
@@ -408,17 +439,19 @@ class Hole:
         if px and not (s.double and s.double.t > 5 and k is None): sc.put(Cell(px, True), s.x, s.y + 1, lift=s.up, shadow=False, z=2 if s.front or k is not None and k >= 3 and s.big else -1.5)
 class Double:                                        # level 3: the hole takes his shape a moment, black as the hole, and they fall for it
     def __init__(s, me, h):
-        f = me.f; k = me.p, me.arm, me.flat, me.veil; me.p, me.arm, me.flat, me.veil = me.rest, FOLD[2], [0, 0], 0; q = set(Alien.cell(me).px); me.p, me.arm, me.flat, me.veil = k; h.double = s; h.wait = h.t + 42; h.throw = lambda f: math.copysign(.5 + .35 * (round(f.y) % 5), f.x - h.x); lo = max(y for _, y in q); s.px = {(x, y - lo): 0 for x, y in q}; s.h, s.c, s.t = h, me.c, 0; s.e = 0; h.c.each.append(s.draw)
+        f = me.f; k = me.p, me.arm, me.flat, me.veil; me.p, me.arm, me.flat, me.veil = me.rest, FOLD[2], [0, 0], 0; q = set(Alien.cell(me).px); me.p, me.arm, me.flat, me.veil = k; h.double = s; h.wait = h.t + getattr(me.c, 'shape', 42); h.throw = lambda f: math.copysign(.5 + .35 * (round(f.y) % 5), f.x - h.x); lo = max(y for _, y in q); s.px = {(x, y - lo): 0 for x, y in q}; s.h, s.c, s.t = h, me.c, 0; s.e = 0; s.dents = []; h.c.each.append(s.draw)
         for (x, y) in s.px: s.px[x, y] = any((x + a, y + b) not in s.px for a, b in alien.N4)
     def draw(s, sc, t):
         s.t += 1; h = s.h
+        for f in s.c.foes:                           # each blow that lands tears a bit out of its edge
+            if f.jab == 6 and abs(f.x - h.x) < 26: w = 1 if f.x > h.x else -1; s.dents.append((w * 9, -9 - 4 * (len(s.dents) % 3), 6)); spray(s.c, 'glass', h.x + w * 9, h.y, 12, 4, 2, 0 if w > 0 else 180, 90); s.c.jolt = max(s.c.jolt, 2)
         if h.k is not None: s.e += 1
         if s.e > 3 or s.t < 3: return
         k = ease(min(1, (s.t - 2) / 6)) * (1, .7, .35, .12)[s.e]; out = {}
         for x in range(-50, 51):
             for (y) in range(-60, 1):
                 q = (round(x / k + math.sin(y * .5 + t * .6) * .5), y)
-                if q in s.px: rim = s.px[q]; out[x, y] = ('W' if (x * 2 + y + t * 3) % 23 < 8 else 'e') if rim else 'p' if soft(x + 60, y + 70 - t * .5, 5) > .68 else 'n' if soft(x + 60, y + 70 - t * .5, 5) > .56 else 'k'
+                if q in s.px and not any(math.hypot(q[0] - a, (q[1] - b) * .8) < r + 2 * soft(q[0] + 50, q[1] + 60, 3) for a, b, r in s.dents): rim = s.px[q]; out[x, y] = ('W' if (x * 2 + y + t * 3) % 23 < 8 else 'e') if rim else 'p' if soft(x + 60, y + 70 - t * .5, 5) > .68 else 'n' if soft(x + 60, y + 70 - t * .5, 5) > .56 else 'k'
         sc.put(Cell({**{(x + a, y + b): 'p' for x, y in out for a, b in alien.N4}, **out}, True), h.x, h.y, shadow=False, z=-1)
 def hole(me, i=0, ang=0, r=.9, **k):                 # where the tip of a blade stands now
     x, y, h = me.world(me.tip(i, r)); return Hole(me.c, x, me.y, max(7, min(26, h)), ang if me.f > 0 else 180 - ang, me.level, **k)
@@ -484,7 +517,7 @@ def a_heavy(level):
         keys.say('held: the holes grow and pull'); yield from heave(me, level, H, (16, 11, 8)[level - 1]); keys.say('let go: each throws them into the next'); yield from clap(me, H); yield from back(me); yield from until_(lambda: all(h.dead for h in H), 30); yield from home(me, x0, 12)
     return film(c, go())
 def hurt(me, w):                                     # a blow he takes: it lands on him, he is thrown back
-    c = me.c; me.flash = 4; me.seen(); c.stop = max(c.stop, 2); c.jolt = 4; slashmark(c, me, 24 * w, 13); spray(c, SHED[me.level - 1], me.x, me.y, 14, 6, 2.6, 0 if w > 0 else 180, 100); c.go(me.struck(way=w * me.f))
+    c = me.c; me.flash = 4; me.seen(); me.lapse(); c.stop = max(c.stop, 2); c.jolt = 4; slashmark(c, me, 24 * w, 13); spray(c, SHED[me.level - 1], me.x, me.y, 14, 6, 2.6, 0 if w > 0 else 180, 100); c.go(me.struck(way=w * me.f))
 def charge(f, me, n=11, most=22):                    # a foe's own blow: draws back, rushes till it touches; on crossed blades it breaks
     w = 1 if me.x > f.x else -1; f.held_ = True
     for i in range(n):
@@ -496,82 +529,183 @@ def charge(f, me, n=11, most=22):                    # a foe's own blow: draws b
     if abs(f.x - me.x) < 24: hurt(me, w)
 # ---- the chameleon
 def tree(c, x, y, kind='tree'): c.still.append((prop(kind), x, y))
-def a_edge(level):                                   # the line he leaves, three ways, one after another on the same path
-    x0 = 32; c = Stage(); me = Mantis(c, x0, 78, level); tree(c, 86, 70); A = Mob(c, 110, 69, hp=9)
-    def go():
-        for w, f, text in (('a', 1, 'a: a line of ink'), ('b', -1, 'b: broken ink, it crawls along him'), ('c', 1, 'c: ink, and a light that runs along it')):
-            me.edge = w; me.dir = 'right' if f > 0 else 'left'; keys.say(text); yield from me.stand(2); keys.stick(f); yield from me.slip(28 * f); keys.stick(); yield from me.stand(5); yield from me.stalk(42 * f, speed=1.3); yield from me.stand(2); me.seen(); yield from me.stand(2)
-        yield from home(me, x0, 4, 78)
-    return film(c, go())
-def fell(me, most=14, hp=9):                          # his own blow out of nothing: both blades, a hole twice as large in whom they strike; then he is seen, his blades first
-    c = me.c; l = me.level; R = FAR[l - 1]
-    def land():
-        F = near(c, me.x, me.y, R + 10, most) if l == 3 else ahead(c, R + 12, most, 0)
-        for f in F: w = 1 if f.x > me.x else -1; f.hit(.5 * w, stun=24 if f.big else 44, size=1.4); bite(c, f, 30 if w > 0 else 150, l, 1.3)
-        G = [f for f in F if (f.x - me.x) * me.f > 0] or F; X = sum(f.x for f in G) / len(G) if G else me.x + (R - 4) * me.f; Y = max((f.y for f in G), default=me.y); Hole(c, X, Y, 16, 84, l, (2, 2.1, 2.1)[l - 1], 9, True, hp=hp, front=any(f.big for f in F)); c.stop = 3; c.jolt = 6
-        grass(c, X, Y, 12, 2.6); mark(c, X, Y + 1, l, 0, 16)
-    keys.tap('light')
-    if l == 1: yield from blow(me, (WIND, (-128, -158, 1), (-108, -140, 1)), (REACH, (-20, 40, 1, 1), (-34, 22, 1, 1)), land, n=(8, 2, 8), arms_=(0, 1), go=(-3, 9))
-    elif l == 2: yield from cross(me, land, n=(9, 2, 8), go=(-4, 10))
-    else:                                            # both scythes out on the flat, from behind him right round
-        yield from mv(me, P(sink=6, lean=-.16, head=(-1, 0), feet=((-8, 0), (6, 0))), 9, (172, 184, -1), (160, 206, -1), 'both', flat=.85); me.seen(); grass(c, me.x, me.y, 12, 3)
-        for j, _ in enumerate(mv(me, P(sink=6, lean=.3, head=(1, 0), feet=((9, 0), (-8, 0))), 4, (8, -24, -1, -1), (14, -4, -1, -1), 'line', go=8, smear=(0, 1), flat=.85)):
-            if j == 2: land(); [mark(c, me.x + a * me.f, me.y + b, l, g * me.f, 11) for a, b, g in ((-26, 6, 24), (4, 13, 0), (32, 5, -24))]
+def edge_(way):                                      # one path, three ways to draw him: grass, bare dark earth, a trunk, a crab; slow, still, from the front
+    def fn(level):
+        x0 = 42; c = Stage(); c.faces = True; c.noslit = True; me = Mantis(c, x0, 78, level); me.edge = way; tree(c, 110, 71); A = Mob(c, 157, 74, hp=9); A.held_ = True
+        c.floor(Cell({(x, y): 'n' if soft(x + 40, y + 20, 3) > .62 else 'w' for x in range(-19, 20) for y in range(-13, 12) if (x / 19) ** 2 + (y / 11) ** 2 + (soft(x + 50, y + 30, 9) - .5) * .7 < 1}), 74, 68)
+        def go():
+            keys.say('the leap: he is gone from sight'); yield from me.stand(5); keys.stick(1); yield from me.slip(20); keys.stick(); yield from me.stand(6); keys.say('slowly over grass and dark earth'); yield from me.stalk(14, speed=1.3); yield from me.stand(14)
+            keys.say('before a trunk, slow, then still'); yield from me.stalk(36, speed=1.3); yield from me.stand(16); keys.say('right before a crab: it sees nothing'); yield from me.stalk(17, speed=1.3); yield from me.stand(14); me.dir = 'down'; yield from me.stand(20); me.dir = 'left'; keys.say('he runs: seen'); yield from home(me, x0, 12, 78)
+        return film(c, go())
+    return fn
+a_edgea, a_edgeb, a_edgec = (edge_(w) for w in 'abc')
+class Long:
+    """the cut he drew through them unseen: a hair of light that hangs in the air; then it opens as one lying hole as long as his way, holds all of them, and claps"""
+    def __init__(s, me, x0, l): s.me, s.c, s.l, s.x0, s.x1, s.y, s.t, s.open, s.k, s.got, s.done = me, me.c, l, x0, x0, me.y, 0, None, None, [], None; s.seed = random.randrange(99); s.c.each.append(s.draw)
+    def draw(s, sc, t):
+        s.t += 1; l = s.l; c = s.c; X = (s.x0 + s.x1) / 2; L = abs(s.x1 - s.x0) / 2; up = 12; px = {}; lip = {}
+        if s.k is not None and s.k > 8 or L < 2: return
+        if s.open is None:                           # the line: thin, a little bowed, it sings
+            for i in range(-round(L), round(L) + 1):
+                e = abs(i) / L; y = round(-2.5 * (1 - e * e) + math.sin(i * .9 + s.t * 1.7) * .5 * (s.t % 3 > 0))
+                if soft(i + s.seed, s.t // 2, 3) > .18 or e < .7: px[i, y] = 'W'; px.setdefault((i, y + 1), ('o', 'n', 'p')[l - 1]) if e < .85 else None
+            sc.put(Cell(px, True), X, s.y, lift=up, shadow=False, z=20); return
+        s.open += 1; O = s.open; g = (.25, .5, .8, 1.05, 1)[min(4, O - 1)]
+        if s.k is None:
+            for f in s.got:                          # they hang in it
+                if f.hidden: continue
+                f.stunned = max(f.stunned, 8); f.shake = O > 3; f.vx = f.vu = 0
+                if not f.big: f.lift = min(5, O); f.x += (X - f.x) * .03
+            if O % 2 == 0: r = RND(-L, L); chip(c, 'blade' if O % 4 else 'clod', X + r, s.y + 3, 1, 0, .6, 12, 0, to=(X + r * .5, s.y, up))
+        else:
+            s.k += 1; g = (.5, .16)[s.k - 1] if s.k < 3 else 0
+            if s.k == 3: s.clap(X, L)
+        if g:
+            H = (9.5, 11)[l - 1] * g
+            for i in range(-round(L), round(L) + 1):
+                e = 1 - (abs(i) / L) ** 2.2; tooth = 3.4 * abs((i % 7) - 3.5) / 3.5 * e if l == 2 else 0; a = -H * e * (.8 + .4 * soft(i + 40, s.seed, 5)) - 1; b = H * e * (.8 + .4 * soft(i + 90, s.seed, 6)) + 1
+                for y in range(round(a), round(b) + 1):
+                    d = min(y - a, b - y); D = soft(i * .7 + 40 - s.t * .25 * (1 if i > 0 else -1), y * 1.6 + 30, s.seed); px[i, y] = ('W' if y < 0 else ACC[l - 1]) if d < 1.2 else 'W' if d < tooth else 'n' if D > .62 else 'k'
+                    if y > 0 and b - y < max(3, tooth + 1): lip[i, y] = px[i, y]
+            rim = lambda q: {**{(x + a, y + b): 'u' if l == 1 else 'n' for x, y in q for a, b in alien.N4}, **q}; sc.put(Cell(rim(px), True), X, s.y - 9, lift=up - 9, shadow=False, z=-3); sc.put(Cell(lip, True), X, s.y, lift=up, shadow=False, z=9)
+        elif s.k and s.k < 9:                        # shut: a white seam as long as his way, and the two halves of the air knocked apart
+            j = s.k - 3
+            for i in range(-round(L * 1.15), round(L * 1.15) + 1):
+                m = max(0, 1 - (abs(i) / L / 1.15) ** 2); w = m * (3, 2.2, 1.2, .6, 0, 0)[j]
+                for y in range(-round(w), round(w) + 1): px[i, y] = 'W' if abs(y) < w * .7 or j < 2 else ACC[l - 1]
+                o = (5, 11, 15, 18, 20, 21)[j] * (.35 + .65 * m) * (1 + .12 * l); th = (3.4, 3.6, 2.6, 1.8, 1, .6)[j] * m ** .6; o += 2.6 * abs(i % 8 - 4) / 4 * (l == 2)
+                for sd in (-1, 1):
+                    for q in range(round(th) + 1):
+                        if th > .3 and soft(i + sd * 9, j * 3 + q, s.seed) > .1 + j * .13: px[i, round(sd * (o - q) * (1 if sd < 0 else .62))] = SMEAR[l - 1][0 if q < 1.2 and j < 3 else 1]
+            sc.put(Cell(ink(px) if j < 5 else px, True), X, s.y, lift=up, shadow=False, z=12)
+    def clap(s, X, L):
+        c = s.c; l = s.l; c.stop = 0 if s.me.seam else 2; c.jolt = 7
+        for r in (-.55, 0, .55): mark(c, X + L * r, s.y + 1 + 2 * (r == 0), l, 6 * r, round(L * .36)); grass(c, X + L * r, s.y, 5, 2.4)
+        [spray(c, SHED[l - 1], X + L * r, s.y, 12, 3, 2.6, 90 if r else -90, 200, 1.6) for r in (-.6, 0, .6)]; q = s.me.seam
+        F = [f for f in s.got if not f.hidden]
+        for n, f in enumerate(F):
+            f.shake = False; f.lift = 0 if f.big else f.lift; f.flash = 3
+            if s.done: s.done(f, n)
+            if q and not q.dead: f.hit((q.x - f.x) / 7, up=2.3, stun=40)                 # from level 2: thrown into the slit he left
+            else: f.wreck(2.3 - .7 * (n > 0), 10 - 4 * (n > 0), 1.2 * s.me.f) if f.hp <= 0 else f.hit(2.5 * s.me.f, up=2.4, stun=30)
+        if q and not q.dead: q.seam = False; q.size = 2; q.L, q.W, q.up = 24, 13, 17; q.swell = -.3; q.big = True; q.hp = 9 if not any(f.big for f in F) else 0; q.wait = q.t + 9; q.drag = True; s.me.seam = None
+LONG_ = (72, 78, 0)                                  # how far his way goes, through all who stand in it
+def nick(c, f, w): f.flash = 2; f.stunned = max(f.stunned, 30); slashmark(c, f, 4 * w, 9, 3); c.jolt = max(c.jolt, 2)
+def fell(me, most=14, hp=9, far=None):               # his own blow out of nothing, seen only when it is over: at 1 and 2 he goes right through them; at 3 all round him
+    c = me.c; l = me.level; keys.tap('light')
+    if l < 3:
+        far = far or LONG_[l - 1]; yield from mv(me, P(sink=6, lean=.1, head=(0, 1), feet=((-7, 0), (6, 0))), 7, (-165, 168, 1), (-150, 178, 1), 'both', -3); x0 = me.x; w = me.f; cut = Long(me, x0 + 10 * w, l); grass(c, me.x, me.y, 8, 2.2, 180 if w > 0 else 0); me.leaping = True
+        F = [f for f in c.foes if not f.hidden and 0 < (f.x - x0) * w < far + 6 and abs(f.y - me.y) <= most]
+        for j in range(5):
+            me.x = x0 + far * w * ((j + 1) / 5) ** .85; me.p = P(sink=5, lean=.5, head=(2, 1), feet=((9, 0), (-10, -1)) if j % 2 else ((-10, -1), (9, 0))); cut.x1 = me.x - (8, 17)[l - 1] * w; c.dust(me.x - 8 * w, me.y, 5, w)
+            for f in F:
+                if f not in cut.got and (me.x - f.x) * w > -4: cut.got.append(f); nick(c, f, w)
             yield
-        yield from mv(me, SHUT, 8, flat=.4)
+        for f in F: f.hp -= hp
+        me.leaping = False; me.seen(); yield from mv(me, P(sink=5, lean=.2, head=(1, 0), feet=((9, 0), (-8, 0))), 3, (-20, 12, 1), (-40, -20, 1), 'out', 4, flat=0); yield from mv(me, me.p, 6); cut.open = 0      # his back to them, his blades out: a beat
+        yield from mv(me, me.p, 9); cut.k = 0; yield from mv(me, P(sink=2, lean=.05), 5, (-100, 60, 1), (-100, 30, 1))
+        return
+    yield from mv(me, P(sink=6, lean=-.16, head=(-1, 0), feet=((-8, 0), (6, 0))), 9, (172, 184, -1), (160, 206, -1), 'both', flat=.85); F = near(c, me.x, me.y, FAR[2] + 10, most); R = Round(me, F, hp)
+    for j, _ in enumerate(mv(me, P(sink=6, lean=.3, head=(1, 0), feet=((9, 0), (-8, 0))), 4, (8, -24, -1, -1), (14, -4, -1, -1), 'line', go=8, smear=(0, 1), flat=.85)):
+        R.go(j)
+        if j == 2: me.seen(); [mark(c, me.x + a * me.f, me.y + b, l, g * me.f, 11) for a, b, g in ((-26, 8, 24), (4, 14, 0), (32, 7, -24))]
+        yield
+    yield from mv(me, SHUT, 6, flat=.6); yield from mv(me, me.p, 8, flat=.3)
+class Round:                                         # level 3: the cut runs right round him, opens as a ring of black glass on the ground, then tears crosswise under each
+    def __init__(s, me, F, hp): s.me, s.c, s.F, s.hp, s.t, s.k = me, me.c, F, hp, 0, 0; s.x, s.y = me.x + 4 * me.f, me.y; s.seed = random.randrange(99); s.c.each.append(s.draw)
+    def go(s, j): s.k = (j + 1) / 4; [nick(s.c, f, 1 if f.x > s.x else -1) for f in s.F] if j == 2 else None
+    def draw(s, sc, t):
+        if not s.k: return
+        s.t += 1; T = s.t; c = s.c; f = s.me.f
+        if T > 27: return
+        w = 1 if T < 6 else min(6.5, 1 + (T - 5) * 1.6) if T < 14 else (4, 2)[T - 14] if T < 16 else 0
+        if 6 <= T < 16:
+            for g in s.F: g.stunned = max(g.stunned, 9); g.vx = g.vu = 0; g.shake = T > 9; g.lift = 0 if g.big else min(4, T - 5)
+        if T == 16:
+            c.stop = 2; c.jolt = 8; c.flash = 1
+            for n, g in enumerate(q for q in s.F if not q.hidden):
+                d = 1 if g.x > s.x else -1; g.shake = False; g.hp -= s.hp; h = Hole(c, g.x, g.y, 15, 90 + 24 * d, 3, .95, 1, twin=False, hp=0, throw=lambda q, d=d: 2.4 * d); h.k = 0; h.got = [g]; c.go(after(7, one(lambda g=g, n=n, d=d: g.wreck(2.4 - .8 * (n > 0), 10 - 4 * (n > 0), 1.6 * d) if g.hp <= 0 else None)))
+            grass(c, s.x - 34, s.y + 6, 6, 2.4); grass(c, s.x + 34, s.y + 6, 6, 2.4)
+        if T >= 16: w = 0
+        back, front = {}, {}; j = T - 16
+        for i in range(round(720 * min(1, s.k))):
+            a = math.radians(200 - i / 2 if f > 0 else -20 + i / 2); K = i / 720; e = math.sin(min(1, K * .96 + .02) * math.pi) ** .7; W = w * 1.25 * e * (.5 + soft(i / 11, s.seed, 4)); RX, RY = 32 + 20 * K, 11 + 5 * K; u, v = math.cos(a), math.sin(a); out = front if v > 0 else back
+            if w:
+                q = -W
+                while q <= W: out[round(u * (RX + q)), round(v * (RY + q * .5))] = ('W' if T % 3 else 'e') if w <= 1 else ('W' if q < 0 else 'e') if W - abs(q) < 1.1 else 'p' if soft(i / 6 - T * .6, q + 30, 5) > .62 else 'k'; q += .5
+            elif j < 7:                              # shut: white, then the glass stands up out of it in splinters
+                n = i // 17; m = i % 17; tall = soft(n * 4, 7, s.seed); by = max((1 - min(1, abs(g.x - s.x - u * RX) / 16) for g in s.F), default=0)
+                h = (.3, .8, 1, 1, .8, .5, .25)[j] * (5 + 26 * tall * tall + 7 * by) * max(0, 1 - abs(m - 7) / (2.5 + 5 * tall)) * e if tall > .3 else (1.5 if j < 2 else 0)
+                for z in range(round(h) + 1):
+                    if h and (j < 2 or soft(i / 5, z + j * 2, 7) > j * .12): out[round(u * (RX + z * .75)), round(v * RY) - z] = 'W' if j < 2 or z > h * .6 else 'e' if z > h * .3 else 'i'
+        edge = lambda q: {**{(x + a, y + b): 'p' for x, y in q for a, b in alien.N4}, **q}
+        if back: sc.put(Cell(edge(back), True), s.x, s.y - 14, lift=-14, shadow=False, z=-1)
+        if front: sc.put(Cell(edge(front), True), s.x, s.y + 12, lift=12, shadow=False, z=0)
 def there(*F): return lambda: all(f.hidden or (f.lost and f.lost['at'] is not None and f.lift <= 0) for f in F)
 def stalk_to(me, f, y=72, **k):                      # slowly, till his blades reach it from behind
     w = 1 if f.x > me.x else -1; me.dir = 'right' if w > 0 else 'left'; x = f.x - w * (FAR[me.level - 1] - 3); yield from me.stalk(x - me.x if (x - me.x) * w > 0 else .5 * w, y - me.y, **k); me.dir = 'right' if w > 0 else 'left'; yield from until_(lambda: f.f == w or f.hidden, 12)      # it looks the other way
+def midst(me): w = 1 if me.left[0] > me.x else -1; me.dir = 'right' if w > 0 else 'left'; yield from me.stalk(me.left[0] - me.x, speed=1.35)      # to where he left his shape: they all stand about it
 def a_hidden(level):
-    c = Stage(); c.faces = True; c.grasp = 0; R = FAR[level - 1]; x0 = (44, 62, 82)[level - 1]; me = Mantis(c, x0, 72, level)
+    c = Stage(); c.faces = True; c.grasp = 0; R = FAR[level - 1]; x0 = (88, 84, 58)[level - 1]; me = Mantis(c, x0, 72, level)
     def one_():
-        A = Mob(c, 92, 70, speed=.8).come(me, 24); keys.say('his leap ends unseen'); yield from me.stand(5); yield from until_(lambda: A.x - me.x < 42, 40); keys.stick(1); yield from me.slip(56); keys.stick(); yield from me.stand(2); keys.say('it runs to where he was and looks about')
-        B = Beast(c, 184, 62, 'grazer', speed=2.4); B.way = (x0, 66); B.lose(x0 - 18, 73); B.lost['t'] = 13; yield from until_(there(A), 40); yield from me.stand(2); keys.say('unseen as long as he walks slowly'); yield from stalk_to(me, A); yield from until_(there(B), 20); keys.say('one great blow, a hole twice as large'); yield from fell(me); yield from back(me, 8)
-        C = Beast(c, 178, 72, 'collie', hp=1, speed=2.2).come(me, 24); me.dir = 'right'; yield from me.stand(2); keys.stick(1); keys.say('again unseen, but now he runs'); yield from me.slip(26); keys.stick(1); yield from me.go(16, run=True); keys.say('running: it sees him at once'); keys.stick(); yield from until_(lambda: C.x - me.x < R, 20); keys.tap('light'); yield from over(me, lambda: struck(me, R + 6, 40, 1.8, 1)); yield from back(me, 6); yield from home(me, x0, 9)
+        A = Mob(c, 130, 71, speed=.8).come(me, 24); keys.say('his leap ends unseen'); yield from me.stand(4); yield from until_(lambda: A.x - me.x < 38, 40); keys.stick(1); yield from me.slip(54); keys.stick(); yield from me.stand(2); keys.say('it runs to where he was and looks about')
+        B = Beast(c, 184, 64, 'grazer', speed=2.6); B.way = (x0, 66); B.lose(x0 - 24, 73); B.lost['t'] = 13; yield from until_(there(A), 40); yield from me.stand(2); keys.say('unseen as long as he walks slowly'); yield from stalk_to(me, A); yield from until_(there(B), 24); keys.say('one blow through them all: the line opens'); yield from fell(me); yield from back(me, 8)
+        C = Beast(c, 184, 73, 'collie', hp=1, speed=2.6).come(me, 24); me.dir = 'right'; yield from me.stand(3); keys.stick(1); keys.say('unseen once more, but now he runs'); yield from me.slip(26); keys.stick(1); yield from me.go(18, run=True); keys.say('running: it sees him at once'); keys.stick(); yield from until_(lambda: C.x - me.x < R, 20); keys.tap('light'); yield from over(me, lambda: struck(me, R + 6, 40, 1.8, 1)); yield from back(me, 6); yield from home(me, x0, 9)
     def two_():
-        A = Mob(c, 104, 70, speed=.8).come(me, 26); D = Beast(c, 8, 74, 'collie', dir='right', speed=1.2).come(me, 28); keys.say('two, from both sides: the leap'); yield from me.stand(5); yield from until_(lambda: A.x - me.x < 38, 40); keys.stick(1); yield from me.slip(56); keys.stick(); keys.say('they run to where he was')
-        yield from me.stand(2); yield from until_(there(A, D), 40); yield from me.stand(2); keys.say('he comes slowly, from behind'); yield from stalk_to(me, A); keys.say('one great blow takes both'); yield from fell(me); yield from back(me, 8)
-        W = Beast(c, 184, 73, 'wolf', hp=1, speed=2.6).come(me, 30); me.dir = 'right'; yield from until_(lambda: W.x - me.x < 52, 30); keys.stick(-1); yield from me.slip(-36); keys.stick(); me.dir = 'right'; keys.say('one runs into him: a blow taken, he is seen')
-        W.held_ = True; W.lost = None; W.dir = 'left'; W.show = 'wind'; yield from me.stand(5); W.show = 'hit'
-        while W.x - me.x > 17: W.x -= 5; W.lift = 4 * math.sin(min(1, (W.x - me.x - 15) / 40) * math.pi); yield
-        W.lift = 0; hurt(me, -1); yield from wait(4); W.show = None; yield from wait(5); keys.tap('light'); yield from over(me, lambda: struck(me, R + 10, 40, 2, 1, hp=9), go=(-2, 9)); yield from back(me, 6); yield from home(me, x0, 9)
+        c.apart = (17, 17, 0, 0); A = Mob(c, 122, 70, speed=.9).come(me, 26); D = Beast(c, 44, 74, 'collie', dir='right', speed=1.2).come(me, 30); keys.say('his leap tears the air: a slit stays'); yield from me.stand(4); yield from until_(lambda: A.x - me.x < 36, 20); keys.stick(1); yield from me.slip(54); keys.stick()
+        yield from until_(there(A, D), 30); yield from stalk_to(me, A); keys.say('one great blow, right through both'); yield from fell(me); keys.say('it throws them into the slit he left'); yield from back(me, 8)
+        W = Beast(c, 186, 73, 'wolf', hp=1, speed=3.2).come(me, 30); me.dir = 'right'; yield from until_(lambda: W.x - me.x < 74, 30); keys.stick(1); yield from me.slip(66); keys.stick(); keys.say('a wolf looks for him and snaps about'); yield from until_(there(W), 12); me.dir = 'left'; W.dir = 'left'; c.go(me.stalk(W.x + 34 - me.x))
+        def snap(n):
+            W.held_ = W.blowing = True; W.show = 'wind'; yield from wait(5); W.show = 'hit'
+            for i in range(n): W.x += 4.5 * W.f; W.lift = 4 * math.sin((i + 1) / n * math.pi); yield
+            W.lift = 0; yield from wait(2); W.show = None
+        yield from snap(3); W.dir = 'right'; keys.say('a blow finds him too: he is seen'); yield from snap(5); keys.stick(); hurt(me, 1); yield from wait(9); W.blowing = False; keys.tap('light'); yield from over(me, lambda: struck(me, R + 14, 40, -2, 1, hp=9), go=(-2, 9)); yield from back(me, 6); yield from home(me, x0, 18)
     def three_():
-        A = Mob(c, 128, 70, hp=9, speed=.8).come(me, R + 2); D = Beast(c, -6, 76, 'collie', hp=9, dir='right', speed=1.1).come(me, 40, 3); E = Beast(c, 170, 66, 'grazer', hp=9, speed=1.3).come(me, R + 28, -5); q = []; keys.say('a blow, a hole, and he leaps away'); yield from me.stand(5); keys.tap('light')
-        yield from over(me, lambda: (struck(me, R + 4, 40, 1), q.append(hole(me, 0, 80)))); keys.stick(-1); yield from me.slip(-46); keys.stick(); me.dir = 'right'; keys.say('his shape stands in the hole: they strike it')
+        c.apart = (20, 24, 38, 0); A = Mob(c, 106, 70, hp=9, speed=.8).come(me, R + 2); D = Beast(c, -20, 76, 'collie', hp=9, dir='right', speed=1.1).come(me, 46, 3); E = Beast(c, 160, 66, 'grazer', hp=9, speed=1.3).come(me, R + 28, -5); q = []; keys.say('a blow, a hole, and he leaps away'); yield from me.stand(3); keys.tap('light')
+        yield from over(me, lambda: (struck(me, R + 4, 40, 1), q.append(hole(me, 0, 80)))); keys.stick(1); yield from me.slip(62); keys.stick(); me.dir = 'left'; keys.say('his shape stands in the hole: they strike it')
         yield from until_(lambda: sum(there(f)() for f in (A, D, E)) > 1, 24); [c.go(after(4 * i, f.strike())) for i, f in enumerate((A, D, E))]; yield from until_(lambda: q[0].dead, 50); yield from me.stand(3); keys.say('slowly: he walks up to them, unseen'); yield from until_(lambda: all(f.lift <= 0 and f.stunned <= 0 for f in (A, D, E)), 20)
-        yield from stalk_to(me, min((A, D, E), key=lambda f: f.x)); keys.say('half the circle, and the great hole'); yield from fell(me, 18); yield from back(me, 9); yield from me.stand(24); yield from home(me, x0, 12)
+        yield from midst(me); keys.say('one great blow, right round him'); yield from fell(me, 18); yield from back(me, 9); yield from me.stand(4); me.dir = 'left'; yield from home(me, x0, 12)
     return film(c, (one_, two_, three_)[level - 1]())
 def a_holes(level):
-    c = Stage(); c.faces = True; c.grasp = 9; R = FAR[level - 1]; x0 = (96, 100, 76)[level - 1]; me = Mantis(c, x0, 72, level); A = Mob(c, x0 + R + 16, 70, hp=9, speed=.8).come(me, R - 3); F = [A]
+    c = Stage(); c.faces = True; c.grasp = 9; c.apart = (20, 19, 19, 0) if level == 3 else (0, 18, -18, 30); R = FAR[level - 1]; x0 = (96, 100, 94)[level - 1]; me = Mantis(c, x0, 72, level); A = Mob(c, x0 + R + (16, 16, 14)[level - 1], 70, hp=9, speed=.8).come(me, R - 3); F = [A]
     def go():
         keys.say(('light: his holes stand open', 'light: three holes stand open', 'light: two holes stand open')[level - 1]); yield from me.stand(4); yield from until_(lambda: A.x - me.x < R + 1, 20)
         F.append(Beast(c, (198, 190, 190)[level - 1], 67, 'grazer', hp=(1, 1, 3)[level - 1], speed=1.7).come(me, R + 40, -4))
-        if level > 1: F.append(Beast(c, (208, -8)[level - 2], 76, 'collie', hp=(1, 3)[level - 2], speed=(2.4, 1.4)[level - 2], dir=('left', 'right')[level - 2]).come(me, (R + 44, 40)[level - 2], 4))
-        H = yield from (row(me, 2) if level == 3 else lights(me)); A.hp = (1, 2, 3)[level - 1]; keys.say('the leap: he is gone'); keys.stick(-1); yield from me.slip(-(34, 24, 32)[level - 1]); keys.stick(); me.dir = 'right'
+        if level > 1: F.append(Beast(c, (208, 14)[level - 2], 76, 'collie', hp=(1, 1)[level - 2], speed=(2.4, 1.9)[level - 2], dir=('left', 'right')[level - 2]).come(me, (R + 44, 40)[level - 2], 4))
+        H = yield from (row(me, 2) if level == 3 else lights(me)); A.hp = (1, 2, 3)[level - 1]; keys.say('the leap: he is gone'); keys.stick(-1); yield from me.slip(-(34, 24, 24)[level - 1]); keys.stick(); me.dir = 'right'
         keys.say(('they look for him: into his holes', 'who searches in one gets it harder', 'they fall upon his shape in the first')[level - 1])
         if level == 3: yield from until_(lambda: sum(there(f)() for f in F) > 1, 30); [c.go(after(4 * i, f.strike())) for i, f in enumerate(F)]
         yield from until_(lambda: all(h.dead for h in H), 60); yield from me.stand(4)
         yield from me.stand(6); keys.say('he runs home: seen again'); me.seen(); yield from home(me, x0, (22, 24, 26)[level - 1])
     return film(c, go())
 def a_big(level):
-    x0 = 52; c = Stage(); c.faces = True; me = Mantis(c, x0, 72, level); G = Mob(c, 97, 71, True, hp=20, speed=.9).come(me, 34)
+    x0 = 84; c = Stage(); c.faces = True; c.apart = (4, 0, 0, 0); me = Mantis(c, x0, 72, level); G = Mob(c, 124, 71, True, hp=20, speed=1.3).come(me, 34); G.fast = 2
     def swing(w):                                    # the big one's blow, at nobody
         G.blowing = True; G.held_ = True
         for i in range(5): G.x -= .8 * w; yield
         for i in range(3): G.x += 5 * w; yield
         c.thud(G.x + 14 * w, G.y, 1); c.jolt = 4; grass(c, G.x + 14 * w, G.y, 7, 2); yield from wait(8); G.blowing = False
     def go():
-        keys.say('the big one strikes: he leaps over it'); yield from me.stand(2); yield from until_(lambda: G.x - me.x < 44, 30); c.go(after(6, swing(-1))); keys.stick(1); yield from me.slip(58); keys.stick(); keys.say('it strikes the place he left'); yield from me.stand(2); yield from until_(there(G), 40)
-        keys.say('it looks left and right and finds nobody'); yield from stalk_to(me, G); keys.say('into its back: a hole twice as large'); yield from fell(me, hp=1); G.shake = True; yield from back(me, 8); G.shake = False; me.dir = 'left'; yield from until_(lambda: not G.lost and G.stunned <= 0, 20)
-        keys.say('it turns on him, and he is gone again'); c.go(after(6, swing(1 if me.x > G.x else -1))); w = -1 if me.x > G.x else 1; keys.stick(w); yield from me.slip(w * 52 if me.x + w * 52 > 24 else 24 - me.x); keys.stick(); yield from until_(there(G), 24)
-        keys.say('from behind once more: it falls'); yield from stalk_to(me, G); yield from fell(me, hp=30); yield from back(me, 7); yield from home(me, x0, 6)
+        keys.say('the big one strikes: he leaps over it'); yield from me.stand(2); yield from until_(lambda: G.x - me.x < 44, 30); c.go(after(3, swing(-1))); keys.stick(1); yield from me.slip(47); keys.stick(); keys.say('it strikes and searches the place he left'); yield from me.stand(2); yield from until_(there(G), 40)
+        yield from stalk_to(me, G); keys.say('from behind, right through it'); yield from fell(me, hp=1, far=56); keys.say('the line shuts, then the slit he left'); yield from back(me, 6); me.dir = 'right'; yield from until_(lambda: all(h.dead for h in c.holes), 9); G.stunned = 0
+        G.dir = 'left'; keys.say('it turns on him, and he is gone again'); c.go(after(5, swing(-1))); keys.stick(1); yield from me.slip(48); keys.stick(); yield from until_(there(G), 24)
+        keys.say('from behind once more: it falls'); yield from stalk_to(me, G); yield from fell(me, hp=30, far=52); yield from back(me, 6); yield from home(me, x0, 13)
     return film(c, go())
 def a_fight(level):
-    x0 = 76; c = Stage(); c.faces = True; c.grasp = 0; me = Mantis(c, x0, 72, level); R = FAR[2]; A = Mob(c, 132, 70, hp=9, speed=.9).come(me, R - 2); D = Beast(c, -30, 76, 'collie', hp=9, dir='right', speed=1.5).come(me, 42, 4)
+    x0 = 58; c = Stage(); c.faces = True; c.grasp = 0; c.shape = 26; c.apart = (20, 38, 24, 0); me = Mantis(c, x0, 72, level); R = FAR[2]; A = Mob(c, 106, 70, hp=9, speed=.9).come(me, R - 2); D = Beast(c, -14, 76, 'collie', hp=9, dir='right', speed=1.3).come(me, 42, 4); K = Beast(c, 150, 66, 'kite', hp=9, speed=1.8).come(me, R + 30, -5)
     def go():
-        keys.say('light: two holes, and they come'); yield from me.stand(5); yield from until_(lambda: A.x - me.x < R + 2, 12); K = Beast(c, 190, 66, 'kite', hp=9, speed=1.8).come(me, R + 30, -5); H = yield from row(me, 2)
-        keys.say('the leap: only his shape is left there'); keys.stick(-1); yield from me.slip(-30); keys.stick(); me.dir = 'right'; F = (A, K, D); yield from until_(lambda: sum(there(f)() for f in F) > 1, 24); [c.go(after(4 * i, f.strike())) for i, f in enumerate(F)]; yield from until_(lambda: H[0].dead, 40)
-        keys.say('slowly, unseen, up to all of them'); L = [f for f in F if not f.hidden]; yield from until_(lambda: all(f.lift <= 0 for f in L), 12); yield from stalk_to(me, min(L, key=lambda f: f.x), speed=1.25); G = Mob(c, -22, 73, True, hp=9, dir='right', speed=1.6); G.way = (26, 73); c.go(after(10, one(lambda: setattr(c, 'flash', 2)))); keys.say('one blow: round, and the great hole'); yield from fell(me, 18, 9); G.come(me, 34); yield from back(me, 7)
-        keys.say('heavy: a great hole for the big one'); me.dir = 'left'; yield from until_(lambda: me.x - G.x < R + 8, 14); keys.tap('heavy'); yield from gate(me, lambda: (struck(me, R + 6, 60, .3, 0, 1.2, 0), hole(me, 0, 82, .85, size=1.9, big=True, wait=9, hp=9)), n=(7, 2, 8)); yield from back(me, 7); me.dir = 'right'; yield from home(me, x0, 15)
+        keys.say('light: a hole, and they come'); yield from me.stand(3); yield from until_(lambda: A.x - me.x < R + 2, 12); H = []; keys.tap('light'); yield from over(me, lambda: (struck(me, R + 6, 40, 1, hp=0), H.append(hole(me, 0, 80))))
+        keys.say('the leap: only his shape is left there'); keys.stick(1); yield from me.slip(62); keys.stick(); me.dir = 'left'; F = (A, K, D); yield from until_(lambda: sum(there(f)() for f in F) > 1, 12); [c.go(after(3 * i, f.strike())) for i, f in enumerate(F)]; yield from until_(lambda: H[0].dead, 40)
+        keys.say('slowly, unseen: one blow all round him'); yield from until_(lambda: all(f.lift <= 0 for f in F), 8); c.go(after(8, one(lambda: come_(c, me)))); yield from midst(me); yield from fell(me, 18, 9); G = c.foes[-1]
+        c.go(charge(G, me, 4, 70)); yield from back(me, 6); keys.say('a blow from behind: he gives ground'); yield from until_(lambda: me.flash > 0, 14); yield from wait(6); me.dir = 'right'; G.way = None; G.held_ = True
+        B = Mob(c, 184, 70, hp=9, speed=2.6); B.way = lambda: (G.x + 20, 70); keys.press('light'); H = []; w = (-128, -152, 1)
+        for j in range(3):
+            i = j % 2; keys.stick(-1 if j else 0); yield from mv(me, WIND, 5, *((None, w) if i else (w, None)), how='both', go=-STEP if j else -2)
+            for q, _ in enumerate(mv(me, REACH, 2, *((None, (-20, 14, 1, 1)) if i else ((-24, 20, 1, 1), None)), how='line', go=3, smear=(i,))):
+                if q == 1: struck(me, R - 4, 20, 1, stun=8, hp=0); H.append(hole(me, i, (110, 70, 100)[j], wait=None))
+                yield
+            yield from mv(me, REACH, 2)
+        keys.let('light'); keys.stick(); keys.say('heavy held: the three holes grow and pull'); yield from heave(me, 3, H, 4); keys.say('let go: each throws them into the next'); yield from clap(me, H); yield from back(me, 7); yield from until_(lambda: all(h.dead for h in H), 30); yield from home(me, x0, 18)
     return film(c, go())
-SCENES = {n: globals()[n] for n in ('arms', 'a_light', 'a_heavy', 'a_hidden', 'a_holes', 'a_big', 'a_fight', 'a_edge')}; LEVELS = dict(a_big=(2,), a_fight=(3,), a_edge=(2,))
+def come_(c, me): G = Mob(c, 196, 73, True, hp=9, speed=1.8); G.past = (G.way, G.speed); G.way = (me.left[0] + 62, 73)
+SCENES = {n: globals()[n] for n in ('arms', 'a_light', 'a_heavy', 'a_hidden', 'a_holes', 'a_big', 'a_fight', 'a_edgea', 'a_edgeb', 'a_edgec')}; LEVELS = dict(a_big=(2,), a_fight=(3,), a_edgea=(2,), a_edgeb=(2,), a_edgec=(2,))

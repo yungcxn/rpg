@@ -1,7 +1,7 @@
 # the vampire sinking back to the human (36 ticks) at noon on the field, then 2 s
 clock 12
 weather clear
-tp 40 30
+tp 510 589
 give blood_ring
 form vampire
 step 30

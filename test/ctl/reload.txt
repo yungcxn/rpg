@@ -4,23 +4,23 @@
 pause
 clock 21
 weather rain 1
-tp 40 30
+tp 510 589
 hold right
 step 30
 release
-expect tick=30 x=670 y=480 dir=right hand=moon_ring
+expect tick=30 x=8190 y=9424 dir=right hand=moon_ring
 reload
-expect tick=30 x=670 y=480 dir=right hand=moon_ring
+expect tick=30 x=8190 y=9424 dir=right hand=moon_ring
 dump
 reload
 hold left
 step 20
 release
-expect tick=50 x<670
+expect tick=50 x<8190
 restore
-expect tick=30 x=670 y=480
+expect tick=30 x=8190 y=9424
 step 1
-expect tick=31 x=670
+expect tick=31 x=8190
 # a body of the store in its live spot, then another one shown by the new library's store
 form pirate
 weapon flag

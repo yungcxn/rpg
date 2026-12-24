@@ -25,8 +25,8 @@ const cell = @import("engine:sheet/cell.zig");
 const Worn = @import("../card/Worn.zig");
 const world_grid = @import("../world/grid.zig");
 const player_look = @import("../player/look.zig");
+const blink = @import("blink.zig");
 
-const blink_ticks = 4;
 const Stance = struct { figure: layout.Sprite, feet_key: f32 };
 
 fn stance(player: *const Player, look: GameView) Stance {
@@ -42,9 +42,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
     const here = stance(&game.player, look);
     const figure = here.figure;
     const feet_key = here.feet_key;
-    // the hurt blink stops with the world: the body rides the rewind seen
-    const blinked = game.vitals.hurt_cool > 0 and game.vitals.hurt_cool / blink_ticks % 2 == 1;
-    const shown = !blinked or game.worn.rewind.holding();
+    const shown = !blink.off(game);
     const wade = Worn.wade(&game.player);
 
     if (wade.kind != .none) {

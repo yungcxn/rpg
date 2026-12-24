@@ -32,7 +32,7 @@ WWWyyybbn
 .WWyyybbn
 .WWyyybn.
 .WWyyybn.
-part arm at 29 31 on body move still z 4
+part sleeve at 29 31 on body move still z 4
 WWyy.....
 WWWyk....
 WWWyk....
@@ -45,59 +45,62 @@ kWWyyk...
 ...kWyb..
 ...kWWyb.
 ....W.y.b
-part chest at 34 31 on body move still z 3
-nn.
-nnn
-nnn
-nWi
-nnn
-nn.
-part innerfar at 36 25 on body move still z 0
-......n.n
-......nnn
-.......nn
-......nnn
-......nnn
-.....nnn.
-nnnnnnnn.
-nnnnnnn..
-nnnnn....
-part innerup at 34 22 on body move still z 3
-..........b.bn
-..........bbbn
-...........bbn
-...........bbn
-..........bbn.
-..........bbn.
-.........bbbn.
-bbbbbbbbbbbn..
-bbbbbbbbbbn...
-nnnnnnnnn.....
-part face at 28 17 on body move still z 4
-...nnnnn...
-..nbbnnnnn.
-.nbbnnnnnnn
-.nbnnWinnnn
-nnbnnnnnnnn
-nnnnWinnWin
-nnnnnnnnnnn
-nnnnnWinnnn
-nnnnnnnnWin
-.nnnnnnnnn.
-..nnnnnnn..
-...nnnn....
-part head at 18 17 on body move still z 5
-WWWWWy.......
-WWWWWWyy.....
-WWWyWWWyb....
-.WWWyWWyyb...
-.WWWWyWyyb...
-..WWWyWyyb...
-..WWWWyyybn..
-..WWWWyyybn..
-...WWWyyybbn.
-...WWWWyyybb.
-....WWWyyyybb
-.....WWWyyybb
-......WWWyyyb
-........WWyyy
+part clawfar at 36 23 on body move still z 0
+......yyyb..
+...yyyybbbb.
+.yyybbb.bbbb
+ybbb.....nnn
+.........ybn
+.........ybn
+........ybbn
+........ybbn
+........ybn.
+.........nn.
+........nnnn
+........n.nn
+..........n.
+part claw at 33 25 on body move still z 7
+.......WWWWy...
+....WWWWWWWyy..
+..WWWWWyyyWWyy.
+WWWWyyy...WWWyy
+WWyyy......nnnn
+Wyy.......WWWyb
+..........WWWyb
+.........WWWWyb
+.........WWWyb.
+.........WWWyb.
+..........Wyyb.
+..........nnnn.
+.........nnnnnn
+.........nn.nnn
+.........n..n.n
+............n..
+part face at 29 17 on body move still z 4
+...nnnn.....
+..nnnnnnn...
+.nnnnnnnnnn.
+nnnnnnWWnnnn
+nnnnnnWWWnnn
+nnWnnnnWWnnW
+nnnnnnnnnnnW
+nnnnWnnnnnWW
+nnnnnnnWnnn.
+.nnWnnnnnnn.
+..nnnnWnnn..
+part head at 19 15 on body move still z 5
+.WWW...............
+WWWWWy.............
+WWWWWWyy...........
+.WWWWWWyyb.........
+.WWyWWWWyyb........
+..WyWWWWWyyb.......
+..WWyWWWWyyb.......
+..WWyWWWWyyyb......
+...WWyWWWWyyb......
+...WWWWWWWyyyb.....
+....WWWWWWWyyybb...
+....WWWWWWWWyyyybb.
+.....WWWWWWWWyyyyb.
+......WWWWWWWyyyb..
+........WWWWyyyb...

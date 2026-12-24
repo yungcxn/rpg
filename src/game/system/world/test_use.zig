@@ -241,7 +241,7 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
 }
 
 fn aim_of(game: *Game, i: usize, player_at: @Vector(2, i32)) Annoy.Aim {
-    var annoy: Annoy = undefined;
+    var annoy: Annoy = .{};
     annoy.gather(game.make_scene());
     return annoy.aim(game.make_scene(), i, player_at);
 }

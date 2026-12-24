@@ -148,7 +148,10 @@ fn fight_room(mobs: *const Mobs, i: usize, surface: ?world_ground.Surface) bool 
     while (y <= middle[1] + fight_reach[1]) : (y += 1) {
         var x = middle[0] - fight_reach[0];
         while (x <= middle[0] + fight_reach[0]) : (x += 1) {
-            if (grids.is_solid(x, y)) return false;
+            if (grids.is_solid(x, y)) {
+                std.debug.print("something stands at {d},{d}\n", .{ x, y });
+                return false;
+            }
             const tile: usize = @intCast(y * world_grid.w + x);
             if (surface) |wanted| if (grids.surface[tile] != wanted) return false;
         }

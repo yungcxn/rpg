@@ -13,7 +13,7 @@ const tears = set ++ "kind 0 banger 3000\nmob 0 recover 60000\n" ++
 const reeled = set ++ "level vein 3\nhold heavy\nstep 94\nrelease\nstep 70\n";
 const slack = set ++ "hold heavy\nstep 34\nrelease\nstep 40\n";
 const veined = set ++ "tap attack\nstep 40\nstatus 0 wound 3\nstep 260\n";
-const snapped = set ++ "tap attack\nstep 40\nstatus 0 wound 1\ntp 40 30\nstep 30\n";
+const snapped = set ++ "tap attack\nstep 40\nstatus 0 wound 1\ntp 510 589\nstep 30\n";
 
 const lash_ids: @FieldType(Clip, "only") = .initMany(&.{
     .vamp_lash, .vamp_lash_crack, .vamp_vein_root,

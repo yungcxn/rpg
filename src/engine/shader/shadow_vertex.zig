@@ -57,7 +57,9 @@ export fn main() callconv(.spirv_vertex) void {
     ) != 0 or layout.get(layout.Size, "unlit", s.size) != 0;
     const present = block or layout.get(layout.Cell, "present", s.cell) != 0;
     const tinted = layout.get(layout.Size, "tint", s.size) != 0;
-    const on: f32 = if (unlit or tinted or !present or push.pc.sun == 0) 0.0 else 1.0;
+    // the land's flat pieces (second page) are ground: a river's picture or a deck throws none
+    const land = flat and layout.get(layout.Size, "second_page", s.size) != 0;
+    const on: f32 = if (unlit or tinted or land or !present or push.pc.sun == 0) 0.0 else 1.0;
     spv.position_out.* = .{
         on * (x / layout.shadow_w * 2.0 - 1.0),
         on * (y / layout.shadow_h * 2.0 - 1.0),

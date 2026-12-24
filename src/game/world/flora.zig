@@ -12,7 +12,7 @@ const cell = @import("engine:sheet/cell.zig");
 const most_nudge = 2;
 const plant_tiles_wide = 1;
 const plant_tiles_high = 2;
-const variant_shift = 8;
+const variant_shift = 16;
 
 const hash_x_mul = 374761393;
 const hash_y_mul = 668265263;
@@ -35,7 +35,8 @@ pub fn stand(kind: art_ground.flora.Plant, tile_x: i32, tile_y: i32) layout.Spri
 
     const x: f32 = @floatFromInt(tile_x * layout.tile_px + nudge);
     const y: f32 = @floatFromInt((tile_y - 1) * layout.tile_px);
-    const sheet_cell = cells[(roll >> variant_shift) % cells.len];
+    const variant = (roll >> variant_shift) * cells.len >> (32 - variant_shift);
+    const sheet_cell = cells[variant];
     return cell.sprite(x, y, sheet_cell, plant_tiles_wide, plant_tiles_high);
 }
 

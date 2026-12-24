@@ -16,7 +16,12 @@ pub const set_gain = Mixer.gain_of(0.65);
 
 /// `name`: "<weapon>_<label>"; `level` from 0; `nth`: how many of it came before in this move
 pub fn play(sounds: *Sounds, comptime name: []const u8, level: usize, nth: usize) void {
-    sounds.put(id(name, level, nth), set_gain, 0, apart[nth % apart.len]);
+    sounds.put(id(name, level, nth), set_gain, 0, pitch(nth));
+}
+
+/// how far repeat `nth` is off in pitch
+pub fn pitch(nth: usize) i8 {
+    return apart[nth % apart.len];
 }
 
 /// a sound with a note: always the same
@@ -32,16 +37,18 @@ pub fn id(comptime name: []const u8, level: usize, nth: usize) recipe.Id {
 fn takes_of(comptime name: []const u8) []const [levels]recipe.Id {
     if (@hasField(recipe.Id, name)) return &.{@splat(@field(recipe.Id, name))};
     const first = by_level(name, "");
-    if (!@hasField(recipe.Id, name ++ "_1_b")) return &.{first};
+    if (!@hasField(recipe.Id, name ++ "_3_b")) return &.{first};
     return &.{ first, by_level(name, "_b") };
 }
 
 fn by_level(comptime name: []const u8, comptime take: []const u8) [levels]recipe.Id {
-    return .{
-        @field(recipe.Id, name ++ "_1" ++ take),
-        @field(recipe.Id, name ++ "_2" ++ take),
-        @field(recipe.Id, name ++ "_3" ++ take),
-    };
+    var out: [levels]recipe.Id = @splat(@field(recipe.Id, name ++ "_3" ++ take));
+    // what comes in at a later level has no sound before it: there stands the next one's
+    for ([_][]const u8{ "_2", "_1" }, [_]usize{ 1, 0 }) |digit, level| {
+        const own = name ++ digit ++ take;
+        out[level] = if (@hasField(recipe.Id, own)) @field(recipe.Id, own) else out[level + 1];
+    }
+    return out;
 }
 
 test "a blow has two takes in turn, a hold one sound at every level, repeats differ in pitch" {
@@ -49,6 +56,8 @@ test "a blow has two takes in turn, a hold one sound at every level, repeats dif
     try t.expectEqual(recipe.Id.cyborg_staff_hit1_2, id("cyborg_staff_hit1", 1, 0));
     try t.expectEqual(recipe.Id.cyborg_staff_plant5_3, id("cyborg_staff_plant5", 2, 7));
     try t.expectEqual(recipe.Id.cyborg_punch_load5_hold, id("cyborg_punch_load5_hold", 1, 0));
+    try t.expectEqual(recipe.Id.flag_light_over_hit_2_b, id("flag_light_over_hit", 1, 1));
+    try t.expectEqual(recipe.Id.flag_axe_big_3, id("flag_axe_big", 0, 0));
     var sounds: Sounds = .empty;
     play(&sounds, "cyborg_staff_swing", 0, 0);
     play(&sounds, "cyborg_staff_jump", 0, 1);

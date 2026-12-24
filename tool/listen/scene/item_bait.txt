@@ -2,7 +2,7 @@
 # collie's herd comes and swats at it
 clock 12
 weather clear
-tp 31 27
+tp 479 624
 give ragebait 1
 step 40
 tap left

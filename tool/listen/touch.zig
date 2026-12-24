@@ -4,8 +4,8 @@ const std = @import("std");
 const sim = @import("sim");
 const Clip = @import("Clip.zig");
 
-const windy_forest = "clock 10\nweather windy\ntp 6 20\nstep 900";
-const rain_crowns = "clock 12\nweather rain\ntp 6 20\nstep 900";
+const windy_forest = "clock 10\nweather windy\ntp 514 485\nstep 900";
+const rain_crowns = "clock 12\nweather rain\ntp 514 485\nstep 900";
 const shallows = Clip.times("hold right\nstep 50\nrelease\nhold left\nstep 50\nrelease\n", 2);
 const hits = Clip.times("tap attack\nstep 30\n", 6);
 

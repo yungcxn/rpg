@@ -93,13 +93,15 @@ test "Slow Soul: the image fades 40 ticks after the roll; unworn, a roll leaves 
 test "Slow Soul in a fight: a grazer's lunge just after a roll hits the image, not the player" {
     const t = std.testing;
     var game = wearing(.slow_soul);
+    test_util.arena(&game, game_overworld.built.mob_homes[0..1], &.{.grazer});
     const home = game_overworld.built.mob_homes[0];
     const spot = fixed.from_px(.{ home[0] + 24, home[1] - 14 });
     game.player.place(spot);
     var rolled = false;
     var back = false;
     for (0..300) |_| {
-        if (!rolled and game.mobs.state[0] == .windup) {
+        // he is back before it winds up: the lunge is aimed at the spot the image stands on
+        if (!rolled and game.mobs.state[0] == .alert) {
             game.step(held(.roll, .up));
             rolled = true;
             continue;
@@ -248,7 +250,9 @@ test "Ring True's stagger: plain kinds out of a free or attacking stance, chasin
     for (std.enums.values(entity_mob.Kind)) |kind| for (states) |state| {
         var game = Game.init_plain();
         test_util.arena(&game, game_overworld.built.mob_homes[0..1], &.{kind});
-        game.player.place(fixed.from_px(.{ 0, 0 }));
+        // near enough that he is awake
+        const home = game_overworld.built.mob_homes[0];
+        game.player.place(fixed.from_px(.{ home[0] - 200, home[1] - 140 }));
         game.mobs.state[0] = state;
         game.mobs.timer[0] = 5;
         const row = game.mobs.row(0);

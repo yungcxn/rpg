@@ -4,7 +4,7 @@ tree bare
 fx impact off
 weather clear
 clock 12
-tp 34 22
+tp 482 619
 step 1
 form cyborg
 weapon staff

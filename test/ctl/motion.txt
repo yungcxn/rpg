@@ -6,7 +6,7 @@
 # run: ctl --launch --float @test/ctl/motion.txt
 pause
 clock 12
-tp 38 34
+tp 505 610
 step 2
 probe
 step 1
@@ -49,7 +49,7 @@ probe
 expect flicker<0.01
 release
 clock 18
-tp 40 24
+tp 510 583
 hold right
 step 1
 probe

@@ -54,6 +54,7 @@ pub fn shadow_origin(cam: [2]f32) @Vector(2, f32) {
 // one sheet tile reference. animation runs on the gpu: frame f shows the tile f steps along
 // `axis_y` (step = sprite size in tiles), each frame lasts `ticks` ticks; a still cell (one frame)
 // has no use for its ticks: there they are its mix, the 16ths of its px drawn in `Remaps.mix`;
+// a still map cell's are the tiles it stands over its cliff's foot;
 // nor for its axis: there it says buried, no row under its feet (`Size.feet_up`) is drawn
 pub const Cell = packed struct(u32) {
     tx: u8,
@@ -63,9 +64,12 @@ pub const Cell = packed struct(u32) {
     flip: bool = false,
     ticks: u5 = 0,
     // a sprite's colors swapped by a status tint map (`Remaps.tints`), 0 none; a map cell has no
-    // status: there 1 says its tile is on the sheet's second page
+    // status: there its lowest bit says its tile is on the sheet's second page, the two over it
+    // how many frames it runs ahead of its place (`map_phase`)
     tint: u3 = 0,
-    // animated art pixel sparkles, for water
+    // a map cell: animated art pixel sparkles, for water. a still sprite: it turns into shade over
+    // what is drawn before it, its dark lines stay; its ticks are the 16ths of its lowest row's
+    // px, one less every `fade_rows` up
     shimmer: bool = false,
     // pixels of glowing palette colors (push `flags` glow mask) shine regardless of light
     glow: bool = false,
@@ -114,6 +118,11 @@ pub const Block = packed struct(u32) {
 // the sheet's rows from here on are its second page: a tile's `Cell.ty` counts from there
 pub const second_page_row = 256;
 
+/// how many frames a map cell at tile tx, ty is ahead of the clock
+pub fn map_phase(cell: u32, tx: u32, ty: u32) u32 {
+    return tx + ty + (get(Cell, "tint", cell) >> 1);
+}
+
 /// the sheet px (y << 16) down to the page `v` is on: its field's lowest bit moved to the page's
 /// place, so nothing is unpacked per px
 pub fn page_origin(comptime T: type, comptime name: []const u8, v: u32) u32 {
@@ -133,6 +142,15 @@ test "a set page bit moves the origin 256 rows of tiles down, a clear one leaves
     try std.testing.expectEqual(below, page_origin(Size, "second_page", all));
     const first: u32 = @bitCast(Size{ .w = 63, .screen = true, .tint = 15, .feet_x = -1 });
     try std.testing.expectEqual(0, page_origin(Size, "second_page", first));
+}
+
+test "a map cell's own frames come on top of its place, its page does not" {
+    const std = @import("std");
+    const plain: u32 = @bitCast(Cell{ .tx = 9, .ty = 9, .tint = 1 });
+    const ahead: u32 = @bitCast(Cell{ .tx = 9, .ty = 9, .tint = 1 | 3 << 1 });
+    try std.testing.expectEqual(7, map_phase(plain, 3, 4));
+    try std.testing.expectEqual(10, map_phase(ahead, 3, 4));
+    try std.testing.expectEqual(page_origin(Cell, "tint", plain), page_origin(Cell, "tint", ahead));
 }
 
 // x, y in art pixels; drawn at whole art pixels (floored), the world's camera fraction shifts
@@ -267,9 +285,10 @@ pub const Veil = extern struct {
     // palette indices
     near: u32 = 0,
     far: u32 = 0,
-    // the ubo's 16 byte steps (no array: its stride there would be 16)
+    // the most it covers, 1 whole
+    most: f32 = 0,
+    // the ubo's 16 byte steps
     pad_a: u32 = 0,
-    pad_b: u32 = 0,
 };
 pub const veil_squash = 0.8;
 
@@ -357,6 +376,9 @@ pub const status_shift = 4;
 // and the cell's mix above that
 pub const mix_shift = 7;
 pub const mix_whole = 16;
+// over the mix: the cell turns into shade by it (`Cell.shimmer`), it has no second look
+pub const fades_shift = 12;
+pub const fade_rows = 16;
 
 // a sheet pixel's 16 bit material (tool/sheet.zig bakes it): the normal's index in the normal
 // table, the bevel height, and the art px a terrain pixel stands above its ground point

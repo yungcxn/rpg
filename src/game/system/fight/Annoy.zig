@@ -6,14 +6,18 @@ const Status = @import("../../entity/Status.zig");
 const Uses = @import("../../item/Uses.zig");
 const use = @import("../world/use.zig");
 const fixed = @import("engine:fixed.zig");
+const Crewman = @import("../../entity/Crewman.zig");
+const Hood = @import("../../entity/Hood.zig");
 const entity_mob = @import("../../entity/mob.zig");
 
 const Annoy = @This();
 
-/// `away`: a point away from a flare's light
-pub const Aim = union(enum) { player, away: @Vector(2, i32), bait, mob: u8 };
+/// `away`: a point away from a flare's light, or where one under a hood stumbles to; `man`: of the
+/// pirate's crew
+pub const Aim = union(enum) { player, away: @Vector(2, i32), bait, mob: u8, man: u8 };
 
-const max_sources = entity_mob.max + 1;
+const max_sources = entity_mob.max + 1 + Crewman.most;
+const first_man = bait_source - Crewman.most;
 const bait_source = std.math.maxInt(u8);
 
 // the sources this tick: where each is, how far it reaches, which mob (or the bait)
@@ -21,8 +25,11 @@ at: [max_sources]@Vector(2, i32) = undefined,
 reach: [max_sources]i32 = undefined,
 who: [max_sources]u8 = undefined,
 n: u8 = 0,
+// the pirate's crew, and the hoods of his flag
+men: []const Crewman = &.{},
+hoods: []const Hood = &.{},
 
-/// once a tick before the mobs move: every annoying mob standing and the bait
+/// once a tick before the mobs move: every annoying mob standing, the bait and the crew's men
 pub fn gather(self: *Annoy, scene: Scene) void {
     self.n = 0;
     const mobs = scene.mobs;
@@ -33,11 +40,20 @@ pub fn gather(self: *Annoy, scene: Scene) void {
     }
     const bait = Uses.bait_stacks(scene.uses);
     if (bait > 0) self.put(scene.uses.bait.at, bait, bait_source);
+    for (self.men, 0..) |*man, k| {
+        if (!man.stands()) continue;
+        const who = first_man + @as(u8, @intCast(k));
+        self.put_reaching(man.at, Crewman.draws_px * fixed.one, who);
+    }
 }
 
 fn put(self: *Annoy, at: @Vector(2, i32), stacks: u3, who: u8) void {
+    self.put_reaching(at, Status.annoy_reach[stacks], who);
+}
+
+fn put_reaching(self: *Annoy, at: @Vector(2, i32), reach: i32, who: u8) void {
     self.at[self.n] = at;
-    self.reach[self.n] = Status.annoy_reach[stacks];
+    self.reach[self.n] = reach;
     self.who[self.n] = who;
     self.n += 1;
 }
@@ -47,23 +63,33 @@ fn put(self: *Annoy, at: @Vector(2, i32), stacks: u3, who: u8) void {
 // blows and keeps on the player
 pub fn aim(self: *const Annoy, scene: Scene, i: usize, player_at: @Vector(2, i32)) Aim {
     if (use.shied(scene, i, player_at)) |away| return .{ .away = away };
+    if (Hood.blind(self.hoods, i)) |stumbles| return .{ .away = stumbles };
     const mobs = scene.mobs;
     const own = self.nearest(mobs.middle(i), i);
-    const lone = self.annoying(i) and (own == null or self.who[own.?] == bait_source);
+    const by_mob = own != null and self.who[own.?] < first_man;
+    const lone = self.annoying(i) and !by_mob;
     if (lone) return .player;
 
     const lead = if (own == null) mobs.herd.leader(mobs, i) else null;
     const by_leader = if (lead) |leader| self.nearest(mobs.middle(leader), i) else null;
     const index = own orelse by_leader orelse return .player;
-    return if (self.who[index] == bait_source) .bait else .{ .mob = self.who[index] };
+    const who = self.who[index];
+    if (who == bait_source) return .bait;
+    return if (who >= first_man) .{ .man = who - first_man } else .{ .mob = who };
 }
 
-pub fn point(scene: Scene, at: Aim, player_at: @Vector(2, i32)) @Vector(2, i32) {
+pub fn point(
+    self: *const Annoy,
+    scene: Scene,
+    at: Aim,
+    player_at: @Vector(2, i32),
+) @Vector(2, i32) {
     return switch (at) {
         .player => player_at,
         .away => |spot| spot,
         .bait => scene.uses.bait.at,
         .mob => |j| scene.mobs.middle(j),
+        .man => |k| self.men[k].at,
     };
 }
 

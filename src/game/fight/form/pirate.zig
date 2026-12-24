@@ -5,6 +5,7 @@ const combat = @import("../combat.zig");
 const held_sets = @import("held_sets.zig");
 const BranchRow = @import("../BranchRow.zig");
 const Sounds = @import("../Sounds.zig");
+const fight_form_pirate_flag = @import("pirate/flag.zig");
 const Spray = @import("../../fx/Spray.zig");
 const pirate_pack = @import("../../art/form/pirate/pack.zig");
 
@@ -30,13 +31,9 @@ pub const frame_ticks = 2;
 pub const swap_ticks = (pirate_pack.loose_frames + 1) * frame_ticks;
 pub const turned_at = pirate_pack.swap_turn * frame_ticks;
 
-// shortcut: a plain blow and a heavy one a hat, until its weapon is built (pirate-flag-game on)
+// shortcut: a plain blow and a heavy one a hat, until its weapon is built (pirate-gun-game on)
 pub const files = std.EnumArray(Hat, type).init(.{
-    .tricorn = plain(.{ .ticks = .{ 14, 8, 6 }, .reach = 44, .damage = 12 }, .{
-        .ticks = .{ 16, 6, 22 },
-        .reach = 44,
-        .damage = 20,
-    }),
+    .tricorn = fight_form_pirate_flag,
     .bicorn = plain(.{ .ticks = .{ 12, 6, 8 }, .reach = 24, .damage = 12 }, .{
         .ticks = .{ 24, 4, 12 },
         .reach = 26,
@@ -124,16 +121,16 @@ fn plain(comptime light: Blow, comptime heavy: Blow) type {
     };
 }
 
-/// the body `move` shows under `hat`
-pub fn body(hat: Hat, move: combat.Move) pirate_pack.Move {
+/// the strip `move` shows under `hat` after `ticks`, and the tick in it
+pub fn pose(hat: Hat, move: combat.Move, gain: usize, ticks: u32) fight_form_pirate_flag.Pose {
     const heavy = move == .heavy or move == .heavy2;
-    return switch (hat) {
-        .tricorn => if (heavy) .tap else .light1,
+    return .{ .tick = ticks, .move = switch (hat) {
+        .tricorn => return fight_form_pirate_flag.pose(move, gain, ticks),
         .bicorn => if (heavy) .stamp else .shove,
         .navy => if (heavy) .light3 else .light1,
         .feather => if (heavy) .light3 else .light1,
         .scarf => if (heavy) .butt else .stab,
-    };
+    } };
 }
 
 test "every hat is a weapon of its own and back" {
@@ -159,8 +156,9 @@ test "a plain blow's blade is out on the frame its strip lands it" {
     const class = @import("../class.zig");
     const lands = @backingInt(pirate_pack.Flag.hit);
     for (std.enums.values(Hat)) |hat| for ([_]combat.Move{ .light1, .heavy }) |move| {
+        if (hat == .tricorn) continue;
         const spec = class.spec(weapon_of(hat), move);
-        const strip = pirate_pack.table.strip(hat, 1, body(hat, move), .right);
+        const strip = pirate_pack.table.strip(hat, 1, pose(hat, move, 0, 0).move, .right);
         var at: u32 = 0;
         var out = false;
         for (strip.first..strip.first + strip.count) |frame| {

@@ -2,5 +2,5 @@
 # now and then swelling the air and tipping the crown, its leaves rustling as they let go
 clock 10
 weather clear
-tp 46 27
+tp 537 594
 step 3600

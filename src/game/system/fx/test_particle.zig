@@ -2,6 +2,9 @@
 
 const fixed = @import("engine:fixed.zig");
 const std = @import("std");
+const air = @import("../../world/air.zig");
+const meadow = @import("../../world/meadow.zig");
+const world_grid = @import("../../world/grid.zig");
 const game_overworld = @import("../../overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const ambience = @import("../../world/ambience.zig");
@@ -89,13 +92,26 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     try t.expect(zaps >= 4 and zaps <= 4 + system_fx_particle.zap_extra);
 }
 
+fn first_meadow() [2]f32 {
+    const map = [2]f32{ world_grid.w * layout.tile_px, world_grid.h * layout.tile_px };
+    var spots: meadow.Iterator = .over(game_overworld.meadow_ground(), .{ 0, 0 }, map);
+    return spots.next().?.at;
+}
+
+fn first_crown() [2]f32 {
+    const crowns = &game_overworld.grids.crowns;
+    const foot = game_overworld.tile_corner(crowns.next_set(0).?);
+    var trees: air.CrownIterator = .round(crowns, foot, .{ 1, 1 });
+    return trees.next().?;
+}
+
 test "particles: wet crowns drip after rain, the lantern spits embers after dark" {
     const t = std.testing;
     var game = Game.init();
     game.weather_forced = .{ .kind = .rain, .strength = 1 };
-    const tree = game_overworld.built.trees[0];
+    const tree = first_crown();
     const tile = layout.tile_px;
-    test_util.feet_at(&game, fixed.from_px(.{ tree[0] + tile, tree[1] + 3 * tile }));
+    test_util.feet_at(&game, fixed.from_floats(.{ tree[0] + tile, tree[1] + 3 * tile }));
     for (0..480) |_| game.step(.empty);
     game.weather_forced = .{};
     var drips: usize = 0;
@@ -118,7 +134,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     try t.expect(embers > 0);
     var morning = Game.init();
     morning.weather_forced = .{};
-    test_util.feet_at(&morning, fixed.from_floats(game_overworld.built.fireflies[0]));
+    test_util.feet_at(&morning, fixed.from_floats(first_meadow()));
     morning.counters.day_tick = 9 * lighting.ticks_per_hour;
     for (0..400) |_| morning.step(.empty);
     try t.expect(morning.parts.count(.fluff) >= 3);

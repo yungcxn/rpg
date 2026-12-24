@@ -27,6 +27,7 @@ def lone(lv, j, ang, size=1.0):                     # a claw off the paw, its po
     return ink(blade(pts[::-1], lv, j))
 def eroded(px, k, seed=0): return px if k <= 0 else {q: c for q, c in px.items() if soft(q[0] + seed, q[1] * 1.7 + seed, seed) > k}
 class Claws(Wolf):
+    floor = 4                                       # a smear ends here, px under his feet; game/claws_moves.py: lower when he strikes towards us
     """n: how many claws each paw still has. drum: which claw is lifted at rest. own smears by level"""
     def __init__(s, c, x, y, level, dir='right'):
         super().__init__(c, x, y, level, dir); s.n = dict(r=3, l=3); s.drum = 0; s.gleam = -9; s.props, s.paint, s.cl = s._grow, s._ink, ((.5, 'k', 1), (.5, 'k', 1)); s.key = lambda me: (me.n['r'], me.n['l'], me.drum); s.over = [s._gleam]; s.was = {}; s.quiet = False
@@ -88,7 +89,7 @@ class Claws(Wolf):
                 f = (u - start) / (1 - start); w = W * math.sin(math.pi * min(1, f * .55 + .08)) * (1.15 if j == 1 else .85); d = math.dist(way[i], sh) or 1; ex, ey = (way[i][0] - sh[0]) / d, (way[i][1] - sh[1]) / d; e = -w
                 if lv == 1 and noise2(i // 3, j, 7) < .3 * (1 - f): continue
                 while e <= w: z = e / max(.1, w); p = round(way[i][0] + ex * (R[j] + e)), round(way[i][1] + ey * (R[j] + e)); e += .45; o[p] = (T3[0] if z > (.45 if lv == 2 else .1) else T3[1]) if f > .55 else (T3[1] if z > 0 else T3[2]) if f > .25 else T3[2] if z > 0 else T3[3]
-        o = {q: c for q, c in o.items() if q[1] <= 4}; s.was[h] = (o,); return o
+        o = {q: c for q, c in o.items() if q[1] <= s.floor}; s.was[h] = (o,); return o
 def mark(c, px, x, y, life=44, wait=0):             # torn turf: lies, then closes
     t0 = c.t + wait; seed = round(x * 7 + y) % 97
     def d(sc, t):

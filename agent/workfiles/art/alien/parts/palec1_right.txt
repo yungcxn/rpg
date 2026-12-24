@@ -1,61 +1,89 @@
 beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
 beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
-part legfar at 32 37 move still z 0
-yybbn
-yybbn
-.bbbn
-.bbn.
-.bbn.
-.bbn.
-.bbn.
-.bnn.
-.bnn.
-..bbn
-part legs at 28 37 move still z 1
-WWWyyb
-WWWyyb
-WWWyb.
-WWWyb.
-.WWyb.
-.WWyb.
-.WWy..
-..Wyb.
-..Wyb.
-..WWyy
-part body at 27 29 move breath z 2 cover 1
-..WWyybb.
-.WWWyybbb
-WWWWyyybb
-WWWWyyybb
-WWWyyyybb
-WWWyyybbn
-.WWyyybbn
-.WWyyybn.
-.WWyyybn.
-part arm at 29 31 on body move still z 4
-WWyy.....
-WWWyk....
-WWWyk....
-kWWyyk...
-.kWWyk...
-.kWWyyk..
-..kWWyk..
-..kWWyk..
-..kWWyb..
-...kWyb..
-...kWWyb.
-....W.y.b
-part head at 24 18 on body move still z 5
-.......WWWWyy....
-....WWWWWWWWyyy..
-..WWWWWWWWWWWyyyb
-.WWWWWyyyWWWWyybb
-.WWWyyWWWyyyybbbn
-WWWyWWWyyybbbnnnn
-WWWWWWyyybnnnnnk.
-WWWWWyyybnnnnnnk.
-WWWWyyybbnnWWink.
-.WWWyyybbnnnnnk..
-.WWWWyyybbnnnnk..
-..WWWyyybbbnnk...
-...WWWyyybbn.....
+part legfar at 32 35 move still z 0
+bbnn..
+bbnn..
+.bbn..
+.bbnn.
+..bbn.
+..bbn.
+..bbn.
+...bn.
+...bbn
+....bn
+....bb
+part legs at 26 35 move still z 1
+.WWyb
+.WWyb
+.WWyb
+.WWyb
+.WWyb
+WWyb.
+WWyb.
+WWyb.
+Wyb..
+Wyb..
+Wy...
+part body at 25 29 move breath z 2
+.WWWWWyybb.
+.WWWWyyybb.
+..WWWyyybb.
+..WWWyyybb.
+..WWWyyybb.
+..WWWyyybn.
+.WWWWyyybn.
+.WWWkWyybn.
+part hem at 22 36 move still z 3
+...WWWWyyybbb..
+..WWWkWWyykbbn.
+.WWWk.WWyyk.bbn
+WWWk..WWyk..kbn
+WWy...WWy....bn
+Wy.....Wy.....n
+W......W.......
+part arm at 30 29 on body move still z 5
+WWy............
+WWWy...........
+.WWWyyWWWWW....
+.kWWWWWWyyWWy..
+..kWWWykkkkWWy.
+...kkkk....WWy.
+...........WWy.
+...........WyWy
+..........Wy..W
+..........W...W
+.........W...Wy
+.........W...W.
+........W......
+part hollow at 31 24 on body move still z 5
+.b..b.
+nnnnnn
+nnnnnn
+.nnnnn
+.nnnn.
+..nn..
+part face at 31 23 on body move still z 6
+nnnn..
+nnnnn.
+nnnnnn
+nnWWnn
+.nWWnn
+.nnnn.
+..nn..
+part head at 22 16 on body move still z 7
+..W...............
+.WWW..............
+.WWWW.............
+.WWWWy............
+WWWWWWy...........
+WWyWWWyb..........
+WWyWWWWyb.........
+WWWWWWWyb.........
+WWWyWWWyb........W
+WWWWyWWyb.......Wy
+.WWWWWWyb.......Wy
+.WWWWyWWyb......yb
+.WWWWWyWyb....Wyyb
+..WWWWWWWyb..yyyb.
+...WWWWWWWyybyybb.
+....WWWWWyyyyybb..

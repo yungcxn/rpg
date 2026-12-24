@@ -1,19 +1,35 @@
 light 1 Wiiiiiii
 light A Wipkkkkk
+light I ipwwwwwp
+light Q pwkkkkkk
 light 2 iWiiiiii
 light B kWipkkkk
+light J pipwwwww
+light R kpwkkkkk
 light 3 iiWiiiii
 light C kkWipkkk
+light K wpipwwww
+light S kkpwkkkk
 light 4 iiiWiiii
 light D kkkWipkk
+light L wwpipwww
+light T kkkpwkkk
 light 5 iiiiWiii
 light E kkkkWipk
+light M wwwpipww
+light U kkkkpwkk
 light 6 iiiiiWii
 light F kkkkkWip
+light N wwwwpipw
+light V kkkkkpwk
 light 7 iiiiiiWi
 light G pkkkkkWi
+light O wwwwwpip
+light X kkkkkkpw
 light 8 iiiiiiiW
 light H ipkkkkkW
+light P pwwwwwpi
+light Y wkkkkkkp
 light ! ipWWWWWW
 light @ WipWWWWW
 light $ WWipWWWW
@@ -39,68 +55,22 @@ kkkk...kkkk
 kkkk...kkkk
 part body at 24 20 move breath z 2
 .....bbbbbbb.....
-...bbbnnnnnnbb...
-..bbnn32223knnb..
-.bbn43kkkkk34knb.
-bbn4kkkkkkkkk4knb
-bn5kkkkkkkkkkk5ww
-.b5kkkkkkkkkkk5w.
+...byynnnnnnbb...
+..bbnn32223Knnb..
+.bbn43KJJJK34Lnb.
+bbn4LKkkkkkKL4Lnb
+bn5MkkkkkkkkkL5ww
+.b5MkkkkkkkkkM5w.
 ..bnkkkkkkkkkkw..
 ..bnkkkkkkkkkkw..
 ..bnkkkkkkkkkww..
 ...bnkkkkkkkkw...
 ...bnkkkkkkkkw...
 ...bnkkkkkkkww...
-....bnkkkkkkw....
-....bnkk6kkkw....
+....bnkkNkkkw....
+....bnkN6Nkkw....
 ....bwww6wwww....
 ........7........
-part armL at 20 23 on body z 3
-...k..
-..knk.
-..knkk
-..knkk
-.knnDk
-.knDkk
-knnEk.
-knEkk.
-knFk..
-knFk..
-knGk..
-knGk..
-knHk..
-knHk..
-knAk..
-knAk..
-.kBkk.
-.knBk.
-.knCk.
-.knkk.
-..k.k.
-..k.k.
-part armR at 38 23 on body z 3
-..k...
-.knk..
-knnk..
-knkk..
-knDkk.
-.kkDk.
-.knEkk
-..kkEk
-..knFk
-..knFk
-..knGk
-..knGk
-..knHk
-..knHk
-..knAk
-..knAk
-.knnBk
-.knBk.
-.knCk.
-.knkk.
-..k.k.
-..k.k.
 part head at 27 23 on body move nod z 6
 ...kkkkk...
 ..kbbbbbk..
@@ -115,46 +85,47 @@ kbnkkkkkwwk
 ..kbn%wwk..
 ...kbwwk...
 ....kkk....
-part mane at 20 23 on body z 5
-.....kkkk.......kkk......
-...kknnnWk.....kWnnkk....
-..knniiik.......kiiink...
-.knnikkk.........kkkikk..
-.knik...............kik..
-knik.................kik.
-knik.................kik.
-knik.................kik.
-knik.................kik.
-knik.................kik.
-kik..................knik
-kik..................knik
-kWk..................knWk
-kWk...................kWk
-.k.....................k.
-part reach at 12 16 on body z 7
-.........kkk................kkkk...........
-.......kknnnkk............kknnnnkk.........
-......knnnkkknk..........knnkkkkknk........
-.....knnkkkkkkkk........knnkkkkkkkkk.......
-....knnkkk..kkkkk......knnkkk....kpkk......
-...knnpk.....kkkkk....knnkkk......kpkk.....
-...knpk.......kkkkk..knnkkk........kik.....
-..knik.........kkWk..knWkk..........kik....
-..knik..........kkk...kkk...........knWk...
-..kWk................................kWk...
-.knWk.................................kk...
-.knk.................................knk...
-.knk.................................knk...
-.knk.................................knk...
-.knk.................................knk...
-.knk.................................knk...
-.knk.................................knk...
-..kkk................................knk...
-.knnnk...............................knk...
-knknknk...............................kk...
-knknknk..............................knnk..
-kWkWkWk.............................knknnk.
-.kkWkk..............................knknknk
-...k................................kWkWkWk
-.....................................kkWkk.
-.......................................k...
+part mane at 20 22 on body z 1
+.......kkk.....kkk.......
+....kkkbbbk...knnnkkk....
+...kbbbbWwk...knWknnnk...
+..kbbpppwwk...knwpppknk..
+.kbbpwwwkk.....kknwwpknk.
+kbbpwkkk.........kkknpknk
+kbpwk...............knpwk
+kbpwk...............knpwk
+kbpk.................kpwk
+kbpk.................kpwk
+kbpk.................kpwk
+kpwk.................knpk
+kpwk.................knpk
+kWwk.................knWk
+kWwk.................knWk
+.kk...................kk.
+part reach at 14 22 on body z 4
+.........kkkk...........kkkk.........
+......kkkbbbbk.........kbbbbkk.......
+....kkbbbkkkbbk.......kbbkkkbbkk.....
+...kbbkkkkppkbk.......kbkpkkkkbbk....
+..kbkkkkppkkkbk.......kbkkpppkkkbk...
+..kwkkppkkkkbk.........kbkkkkpkkkbk..
+.kbkkpkkkwwbk...........kbwkkkpkkwk..
+.kwkpkkkbkkk.............kkbwkkpkkbk.
+kbkkpkkbk..................kkbkpkkwk.
+kwkkpkbk....................kbkkpkwk.
+kwkpkkbk....................kbkkpkwk.
+kwkpkkbk.....................kbkpkwk.
+kwkpkbk......................kbkpkkbk
+kwkikbk......................kbkpkwwk
+kwkikbk......................kbkikwk.
+kwkWkbk......................kbkikwk.
+kwwkWbbk.....................kbkWkwk.
+.kwkpkbk.....................kbkWwwk.
+.kwwpkbk.....................kbkpwk..
+..kwkpbkk...................kbbpkwk..
+..kwkpbbbk.................kbbkpkwk..
+.kbkkkkkbbk...............kbbkkkkkbk.
+.kwkkkkkkbk...............kbkkkkkkwk.
+.kwkwwkwwbk...............kbwwkwwkwk.
+.kwbkwbkwbk...............kbwkbwkbwk.
+..kk.kk.kk.................kk.kk.kk..

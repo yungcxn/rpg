@@ -11,6 +11,7 @@ from sdf import Body, ik, V
 YAW = dict(down=0, right=90, up=180, left=270)
 BREATH = [.5 - .5 * math.cos(i / 8 * math.tau) for i in range(8)]
 MM = (-.7, .3, 1.3)
+RISES = 0                                            # game.py: over how many degrees of tilt his back comes up behind his crown; 0: all at 8, as in the picked clips
 LOOK = None                                          # levels.py, his levels 2 and 3, set by scene.py; None: the first pick's blue ones
 class Form:                                          # what a level is made of: body, coat, claw: which picked level (1 2 3) they come from; m his bulk (level 1 -.7, 2 .3, 3 1.3)
     def __init__(s, body, m=None, coat=None, claw=None): s.body, s.m, s.coat, s.claw = body, MM[body - 1] if m is None else m, coat or body, claw or body
@@ -252,9 +253,9 @@ def cell_(facing, level, P, i=0, props=None, draw=None, cl=None, key=None, bare=
     px = {q: c for q, c in px.items() if q[1] <= 0 or bare}
     hx, hy, hz = S(h.c); jaw = 2 if P.jaw > .4 else 1 if P.jaw > .15 or (P.jaw == 0 and i % 8 in (5, 6)) else 0; deg = round(P.pitch / 15) * 15; H = headpx(view, jaw, deg, level, P.wave); L = dict(zip('EDPQK', LETTERS[fm.coat] + 'k'))
     lookleft = (yaw + P.look * 0) % 360 > 180 and view == 'side'; ox, oy = math.floor(hx + .5), math.floor(hy - 1 + .5)
-    if view == 'front' and abs(P.tilt) < 8:
-        for y in range(oy - 30, oy - 3):
-            for x in range(ox - 6, ox + 7): px.pop((x, y), None)
+    if view == 'front' and (abs(P.tilt) < 8 or RISES and 0 < P.tilt < 8 + RISES):      # his back behind the crown
+        for x in range(ox - 6, ox + 7):
+            for y in range(oy - 30, oy - 3 - (max(0, round((P.tilt - 8) / RISES * 14 - ((x - ox) / 3) ** 2)) if P.tilt >= 8 else 0)): px.pop((x, y), None)
     put = set(); hdep = hz + 2.0
     for (x, y), c in H.items():
         q = (ox + (-x if lookleft else x), oy + y)

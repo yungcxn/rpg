@@ -31,30 +31,49 @@ def poly(P, fn):                                    # fn: letter or fn(x, y)
                 if (b > y) != (d > y) and x < (c - a) * (y - b) / (d - b) + a: n = not n
             if n: c = fn(x, y) if callable(fn) else fn; out.update({(x, y): c} if c else {})
     return out
+ink = alien.ink
 def flip(px, t=None): return {(-1 - x, y): (t or {}).get(c, c) for (x, y), c in px.items()}
-def claw(x, y, a, n=6, w=2.6, t='ssu'):               # a piece of his horns: a bowed sliver, its point outward
-    a = math.radians(a); u, v = math.cos(a), -math.sin(a); return leaf([(x - u * n / 2, y - v * n / 2), (x + v * .8, y - u * .8), (x + u * n / 2, y + v * n / 2)], w, t, .35, .7)
-# the wing cases, the blades on their rims and the wings under them, by how far they stand open: 0 shut (level 2 at rest), 1 open (level 3 at rest), 2 thrown up over him
-CASES = dict(right=([(-3, -17), (-9, -12), (-12, -1)], [(-3, -16), (-11, -19), (-19, -15)], [(-3, -16), (-10, -24), (-18, -29)]), down=([(-6, -16), (-10, -9), (-9, -1)], [(-5, -15), (-12, -16), (-19, -11)], [(-5, -15), (-11, -22), (-18, -27)]),
-    up=([(-3, -17), (-6, -10), (-5, -1)], [(-3, -16), (-11, -17), (-19, -12)], [(-3, -16), (-10, -23), (-17, -28)]))
-BLADES = dict(right=([(-3, -9), (-8, -7), (-11, -1)], [(-6, -14), (-12, -15), (-20, -12)], [(-6, -17), (-13, -22), (-21, -26)]), down=([(-10, -12), (-13, -7), (-10, -1)], [(-7, -13), (-13, -13), (-20, -8)], [(-8, -15), (-14, -20), (-21, -23)]),
-    up=([(-8, -14), (-11, -8), (-7, 0)], [(-7, -14), (-13, -14), (-20, -9)], [(-8, -16), (-14, -21), (-20, -24)]))
-WINGS = dict(right=([(-3, -13), (-6, -12), (-9, -8), (-9, -4), (-8, -2), (-6, -3), (-3, -8)], [(-3, -13), (-9, -13), (-17, -9), (-16, -3), (-11, -1), (-7, -4), (-3, -8)], [(-3, -14), (-10, -19), (-20, -20), (-22, -13), (-16, -8), (-9, -8), (-3, -9)]),
-    down=([(-4, -13), (-7, -11), (-9, -7), (-9, -4), (-8, -2), (-6, -4), (-4, -8)], [(-4, -13), (-10, -12), (-17, -7), (-16, -2), (-11, -1), (-7, -3), (-4, -8)], [(-4, -14), (-11, -18), (-21, -18), (-22, -11), (-16, -7), (-9, -7), (-4, -9)])); WINGS['up'] = WINGS['down']
-VEINS = dict(right=([(-4, -12), (-10, -10), (-16, -7)], [(-4, -11), (-8, -7), (-13, -2)], [(-4, -10), (-6, -6), (-8, -4)]), down=([(-5, -11), (-10, -9), (-15, -5)], [(-5, -10), (-8, -6), (-12, -2)])); VEINS['up'] = VEINS['down']
-DIM = dict(y='p', p='n', s='s', u='u')
-def between(K, o):
-    a, b, t = (K[0], K[1], o) if o <= 1 else (K[1], K[2], o - 1); return [(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) for p, q in zip(a, b)]
-def case(f, o, turn=0):
-    w = {'right': (8, 7, 7), 'down': (7, 6.4, 6.4), 'up': (8, 6.8, 6.4)}[f]; w = w[0] + (w[1] - w[0]) * min(1, o); q = leaf(between(CASES[f], o), w, 'ypnnn' if f == 'right' and o < .5 else 'ypnn', .4, .7, sharp=True); return q if f == 'right' else {**q, **flip(q, DIM)}
-def blade(f, o): q = leaf(between(BLADES[f], o), 3.4 if f == 'right' else 3 + .4 * min(1, o), 'ssu', .4, .4, sharp=True); return q if f == 'right' else {**q, **flip(q)}
-def wing(f, o, flap=0):                               # flap: degrees its free end hangs lower (or stands higher) than it rests
-    a = math.radians(flap); r = WINGS[f][1][0]; T = lambda p: (r[0] + ((p[0] - r[0]) * math.cos(a) + (p[1] - r[1]) * math.sin(a)), r[1] + (-(p[0] - r[0]) * math.sin(a) + (p[1] - r[1]) * math.cos(a))); k = min(1, .35 + .65 * o)
-    q = poly(alien.curve([T(p) for p in between(WINGS[f], o)]), 'p'); rows = {}
-    for x, y in q: rows.setdefault(y, []).append(x)
-    if o != 1 or flap: q.update({(x, y): 'p' for y, X in rows.items() for x in range(min(X), max(X) + 1)})      # bent, its edge may cross itself
-    for v in VEINS[f]: q.update({p: 'i' for p in alien.tentacle([T((r[0] + (x - r[0]) * k, r[1] + (y - r[1]) * k)) for x, y in v], 1, 1, 'i', edge=False) if p in q})
-    return q if f == 'right' else {**q, **flip(q)}
+def shard(x, y, a, n=9, w=3.4, t='Wsu'):              # a splinter of the collar he took: a needle at angle a, one edge straight, the other cut back to it, snapped off aslant with its dark core in the break; round x, y, n long
+    a = math.radians(a); u, v = math.cos(a), -math.sin(a); p, q = (-v, u) if u + -v * .6 > 0 else (v, -u); px = {}; X, Y = math.floor(x), math.floor(y); m = math.ceil(n / 2) + 3
+    for i in range(-m, m + 1):
+        for j in range(-m, m + 1):
+            dx, dy = X + i - x, Y + j - y; e = dx * p + dy * q; along = dx * u + dy * v + n / 2; k = max(0, along / n); d = e + w * .34 * k; r = w / 2 * (1 - k); start = (e + w / 2) * .75 - .3
+            if start <= along <= n and abs(d) <= max(r + .1, .52): px[X + i, Y + j] = 'w' if along < start + 1 and abs(d) < r * .5 else 'u' if along < start + .9 else t[0] if d < -r * .3 or k > .84 else t[2] if d > r * .38 else t[1]
+    return px
+# the wing cases, the blades on them and the wings under them, by how far they stand open: 0 shut (level 2 at rest), 1 raised (level 3 at rest), 2 thrown up over him. each is a flat hard shape in a frame of
+# its own (along it from its root, across it to its outer side) that turns round its root: root, the angle it points at in the three states, its length in them
+_shut = [(-1, -2.2), (-.6, 3.2), (5, 3.6), (12, 2.2), (18, 0), (11, -2.4), (4, -3.2)]; PLATE = (_shut, [(-7, -1.6), (-12.6, 1.4), (-4, 3.2), (4, 3), (10, .6), (4, -2.4), (-2, -2.8)], _shut)
+HOOK = ([(9, 2.4), (7.6, 6), (2.6, 7.4)], [(6, 1.6), (5.4, 7), (-3.4, 9.6)], [(7, 2), (13, 6.4), (20, 7)])      # the blade: out from under it like the thorn of level 1, grown; thrown up it stands off it
+SWING = dict(right=((-4, -16.5), (258, 290, 160), (-3, 1)), down=((-6, -16.5), (262, 283, 144), (-2, 1)), up=((-5, -16.5), (268, 283, 144), (-3, 1)))      # root, angles, and how far its root has gone out as it is raised
+LIMP = 9                                           # raised, the plate of his other side leans farther out than its twin
+TORN = [(0, -1.8), (6, -3), (13, -3.4), (10, -1.2), (16, .2), (11, 1.4), (13, 3.4), (6, 3), (0, 1.8)]; RIBS = ([(1, 0), (7, -1.2), (12, -2.8)], [(1, .4), (8, .6), (14, .2)])      # a wing, as it is: ragged, dark, narrow
+WINGS = dict(right=((-4, -13), (244, 238, 172)), down=((-6, -13), (262, 246, 168)), up=((-5, -13), (262, 246, 168)))
+DIM = dict(y='p', p='n', s='s', u='u', n='n')
+def between(K, o): a, b, t = (K[0], K[1], o) if o <= 1 else (K[1], K[2], o - 1); return a + (b - a) * t
+def laid_(at, ang, far=1.0): a = math.radians(ang); u, v = math.cos(a), -math.sin(a); return lambda q: (at[0] + u * q[0] * far - v * q[1], at[1] + v * q[0] * far + u * q[1])      # out of its own frame onto him; across: his outer side while it hangs, the upper one as it stands
+def slab(T, pts):                                   # one plate: two flat faces that meet in a ridge, a lit edge
+    q = poly([T(p) for p in pts], 'n'); (x0, y0), (x1, y1) = T((0, 0)), T((1, 0)); u, v = x1 - x0, y1 - y0; d = math.hypot(u, v); o = dict(q)
+    for x, y in q:
+        e = ((y - y0) * u - (x - x0) * v) / d; o[x, y] = 'y' if e > 0 and ((x - 1, y) not in q or (x, y - 1) not in q) else 'p' if e > .4 else 'n'
+    return o
+LAG = [0.0]                                         # degrees the plates swing out behind him as he darts
+def raised(f, o, m=1, turn=0, far=1.0, at=None):       # the frame of one plate and its outline; m -1: the one of his other side
+    r, A, out = SWING[f]; at = at or r; k = max(0, 1 - abs(1 - o)); a, b, t = (0, 1, o) if o <= 1 else (1, 2, o - 1)
+    return laid_((at[0] + out[0] * k, at[1] + (out[1] + (1.6 if m < 0 else 0)) * k), between(A, o) + turn - LAG[0] - (LIMP * k if m < 0 else 0), far), lambda K: [(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) for p, q in zip(K[a], K[b])]
+def case(f, o):
+    if f == 'up' and o < .4:                         # shut over his back one laps over the other aslant, their ends unlike
+        k = 1 - o / .4; (T, m), (U, _) = raised(f, o, 1, 14 * k, 1, (-4, -16.5)), raised(f, o, -1, 6 * k, 1 - .16 * k, (-5, -16)); a = slab(T, [(x, y * (1 + .5 * k)) for x, y in m(PLATE)]); b = flip(slab(U, [(x, y * (1 + .3 * k)) for x, y in m(PLATE)]), DIM)
+        return {**b, **{p: c for p, c in ink(a).items() if c != 'k' or p in b}}
+    T, m = raised(f, o); q = slab(T, m(PLATE)); U = raised(f, o, -1)[0]; return q if f == 'right' else {**q, **flip(slab(U, m(PLATE)), DIM)}
+def blade(f, o):
+    T, m = raised(f, o); one = lambda T: leaf([T(p) for p in m(HOOK)], 3 + .5 * min(1, o), 'ssu', .3, .6, sharp=True); return one(T) if f == 'right' else {**one(T), **flip(one(raised(f, o, -1)[0]))}
+def wing(f, o, flap=0):                               # flap: degrees its free end stands higher than it rests
+    at, A = WINGS[f]; T = laid_(at, between(A, max(0, o)) - flap); far = min(1, .45 + .55 * o); S = lambda pts, k=1: [T((x * far * k, y)) for x, y in pts]
+    def one(k):
+        q = poly(S(TORN, k), 'n'); q.update({p: 'p' for p in q if (p[0] - 1, p[1]) not in q})
+        for g in RIBS: q.update({p: 'w' for p in alien.tentacle(S(g, k), 1, 1, 'w', edge=False) if p in q})
+        return q
+    return one(1) if f == 'right' else {**one(1), **flip(one(.86), dict(p='n'))}
 # a part: where it holds on, right and down (down: x of the left one, both of a pair move alike; None: it is one thing), and its hang at rest, w a breath
 LIFE = {}
 def new(n, right, down, life, role='hang', pair=True): alien.ROLE[n] = role; LIFE[n] = (right, ('two', *down) if pair and down else down or right, life)
@@ -63,9 +82,12 @@ new('g-core', (0, -24), (0, -24), lambda w: {}, pair=False)
 new('g-legs', (0, -11), (0, -11), lambda w: dict(turn=3 * sin(w), wave=.6), pair=False)
 for j in (1, 2, 3): new(f'g-shard{j}', (0, 0), (0, 0), lambda w: {}, pair=False)
 for j in range(1, 7): new(f's-petal{j}', (-2, -15), (-2, -16), lambda w, j=j: dict(turn=11 * (slow(w, -j * .5) - .5) * (1 if j < 4 else -1), wave=.5))
-new('s-fire', (-1, -25), (0, -25), lambda w: dict(wave=1.8, far=1 + .08 * sin(w * 3)), pair=False)
-new('s-tail', (0, -10), (0, -10), lambda w: dict(wave=1, turn=5 * sin(w)), pair=False)
+new('s-fire', (-1, -25), (0, -25), lambda w: {}, pair=False)
+alien.ROLE['s-wall'] = 'trunk'
+new('s-arm', (-3, -9), (0, -9), lambda w: dict(turn=3.5 * sin(w), wave=.9), pair=False)
+alien.ROLE['s-coal'] = 'trunk'
 new('m-case', (-3, -15), (-5, -14), lambda w: dict(turn=7 * slow(w)))
+alien.ROLE['m-under'] = 'trunk'
 new('m-wing', (-3, -13), (-5, -13), lambda w: dict(turn=5 * slow(w) + 3 * sin(w * 8), wave=.5))
 new('m-casefar', (-3, -13), (-5, -14), lambda w: dict(turn=-4 * slow(w)))
 new('m-jaw', (3, -19), (-4, -18), lambda w: dict(turn=3 * slow(w) - 13 * snap(w)))
@@ -91,6 +113,7 @@ def picked(kind, level, f):                                      # the shared bl
     if src is None: return src
     me = NOW[0]; nu = me and getattr(me, 'nu', None)
     if nu and nu.on and nu.look == kind: src = nu.parts(*src, f)
+    if LIT[0] is not None and kind == 'skirtb': src = (burning(src[0], level, f), *src[1:])
     P, B, L = src; a, c = body.CTX['swing']
     if abs(a) > 1 or abs(c) > 1:                     # arms swung by body.py: it does that on its own four, so once more here
         P = dict(P)
@@ -133,7 +156,6 @@ def still(kind, level, f, t, n=32):                              # him at rest, 
 
 # ---- the picks in motion. each of them has one thing that obeys the world and not his pose; it is ticked with him, so it lives in every scene and under every weapon
 from scene import P, Key, EASE, lerp, Cell, soft
-ink = alien.ink
 class New:
     """what is new on him, moving: on (it has left its place, so it is drawn here), ease 0 to 1 (how much of its life at rest is back)"""
     def __init__(s, me): s.me, s.look, s.on, s.ease, s.hurt, s.was, s.side, s.away = me, look(me.kind), False, 1.0, 99, 0, me.side_, 0; s.vx = s.vy = s.up = 0.0; s.low = me.lift + me.hover; s.start()
@@ -151,15 +173,15 @@ near_ = lambda a, b: (b - a + 180) % 360 - 180         # the short way round fro
 
 # greyc, weightless: he is not carried by the ground and the broken pieces of his horns are not carried by him: they stay where they were, turn their points after him and come, one behind
 # the other; in the leap they go round him as moons; a blow drives him out of the middle of them
-def _arc(cx, cy, r, D): return [(cx + r * math.cos(math.radians(d)), cy - r * math.sin(math.radians(d)), d - 58, 9, 2.8, 1) for d in D]
-_L2 = [(-14, -21, 100, 8, 2.8, 1), (-16, -11, 135, 8, 2.8, 1)]; _L3 = _arc(-1, -15, 16, (158, 184, 210)); _both = lambda S: S + [(x, y, a, n, w, -1) for x, y, a, n, w, _ in S]
-SEAT = {(2, 'right'): [(-14, -21, 100, 8, 2.8, 1), (-15, -11, 135, 8, 2.8, 1)], (3, 'right'): _arc(-2, -15, 16, (152, 174, 196, 216)), (2, 'down'): _both(_L2), (3, 'down'): _both(_L3)}
-GROUP = {(2, 'right'): (1, 2), (3, 'right'): (1, 2, 1, 2), (2, 'down'): (1, 2, 1, 2), (3, 'down'): (1, 2, 1, 2, 1, 2)}
-for d in (SEAT, GROUP): d.update({(l, 'up'): d[l, 'down'] for l in (2, 3)})
+SEAT = {(2, 'right'): [(-17, -23, -34, 11, 3.4), (-20, -13, -8, 8, 3.2)], (3, 'right'): [(-18, -26, -42, 8, 3.2), (-20, -18, -24, 13, 3.6), (-20, -10, -4, 8, 3.2), (-16, -4, 16, 11, 3.4)],
+    (2, 'down'): [(-15, -24, -56, 8, 3.4), (-16, -11, -72, 12, 4), (16, -18, -116, 10, 3.8)], (3, 'down'): [(-15, -26, -46, 8, 3.4), (-17, -17, -68, 13, 4), (-14, -3, -82, 7, 3.2), (15, -24, -122, 11, 4), (16, -8, -106, 9, 3.6)],
+    (2, 'up'): [(-16, -17, 64, 10, 3.8), (15, -23, 122, 8, 3.4), (16, -9, 108, 12, 4)], (3, 'up'): [(-16, -21, 60, 11, 4), (-16, -7, 72, 9, 3.6), (14, -26, 134, 8, 3.4), (16, -14, 112, 13, 4), (13, -3, 98, 7, 3.2)]}      # x, y, the angle it points at (to the foe), length, width at the break
+GROUP = {(l, f): tuple(1 + j % 2 for j in range(len(q))) for (l, f), q in SEAT.items()}; ROW = {k: len(q) if k[1] == 'right' else (len(q) + 1) // 2 for k, q in SEAT.items()}
+def hung(level, f, g): out = {}; [out.update(ink(shard(*q))) for q, w in zip(SEAT[level, f], GROUP[level, f]) if w == g]; return out
 class Ring(New):
     def start(s): s.Q = None
     def seat(s, j):                                  # where piece j belongs, on the screen: x, y, the angle it is drawn at
-        me = s.me; x, y, a, n, w, m = SEAT[me.level, me.side_][j]; x = x if m > 0 else -1 - x; F = me.f; return me.x + (F * x if F > 0 else -1 - x), me.y + y - me.lift - me.hover, a if m * F > 0 else 180 - a
+        me = s.me; x, y, a, n, w = SEAT[me.level, me.side_][j]; F = me.f; return me.x + (x if F > 0 else -1 - x), me.y + y - me.lift - me.hover, a if F > 0 else 180 - a
     def move(s):
         me = s.me; S = SEAT[me.level, me.side_]; N = len(S); home = [s.seat(j) for j in range(N)]; new = lambda h: dict(x=h[0], y=h[1], a=h[2], vx=0.0, vy=0.0, way=[], lap=0, front=False)
         if s.Q is None: s.Q = [new(h) for h in home]
@@ -167,22 +189,22 @@ class Ring(New):
             old = s.Q; s.Q = [{**q, 'way': list(q['way'])} for q in (min(old, key=lambda q: math.dist((q['x'], q['y']), h[:2])) for h in home)]; s.on = True
         if s.fast > .35 or s.away or s.hurt < 3 or abs(s.up) > .6: s.on = True
         if not s.on: s.Q = [new(h) for h in home]; return
-        run = max(0, min(1, (s.fast - .6) / 2)); way = math.degrees(math.atan2(-me.vy, me.vx)); far = 0; mx, my = me.x, me.y - me.lift - me.hover - 13; row = N if me.side_ == 'right' else N // 2
+        run = max(0, min(1, (s.fast - .6) / 2)); way = math.degrees(math.atan2(-me.vy, me.vx)); far = 0; mx, my = me.x, me.y - me.lift - me.hover - 15; row = ROW[me.level, me.side_]
         for j, (q, h) in enumerate(zip(s.Q, home)):
             q['way'].append((q['x'], q['y'])); del q['way'][:-4]; x, y, a, vx, vy = q['x'], q['y'], q['a'], q['vx'], q['vy']; o = j % row; hx, hy, ha = h
             if s.hurt == 0: vx, vy = (hx - me.x) * .1 - s.way * 1.1, (hy - me.y + 12) * .16; q['lap'] = 0
-            if me.side_ == 'right': hy = lerp(hy, my + (o - (N - 1) / 2) * 4.2, run * .6)      # running they draw up into a tail
+            if me.side_ == 'right': hy = lerp(hy, my + (o - (N - 1) / 2) * 5.6, run * .7); hx -= me.f * run * (0, 5, -1, 6)[o % 4]      # running they draw up into a tail
             if s.hurt < 9: vx, vy = vx * .9, vy * .9; a += 9 * (1 if o % 2 else -1)
             else:
                 K = (.13, .105, .088, .075)[o % 4]; C = .46; vx += (hx - x) * K - vx * C; vy += (hy - y) * K - vy * C; a += near_(a, ha + near_(ha, way + (o - 1) * 9) * run * .9) * .22
             x, y = x + vx, y + vy; d = math.dist((x, y), (hx, hy)); most = 17
             if d > most and s.hurt > 8: x, y = hx + (x - hx) * most / d, hy + (y - hy) * most / d
-            if q['lap'] or s.away > 3 + 1.7 * o and me.lift > 2:      # one after another they go once round him, before him and behind him, each back to its own place
+            if q['lap'] or s.away > 3 + 2.2 * o and me.lift > 2:      # one after another they go once round him, before him and behind him, each back to its own place
                 q['lap'] += min(24, 9 + q['lap'] * .3) if q['lap'] < 270 else max(9, (372 - q['lap']) * .24)
                 if q['lap'] >= 360: q['lap'] = 0; vx, vy = 0.0, 0.0; x, y = hx, hy
                 else:
-                    g = 1 if hx < mx else -1; t = math.radians((180 if g > 0 else 0) + q['lap'] * me.f); w = max(0, math.cos(math.radians(q['lap']))) ** 2; r = lerp(18, abs(hx - mx), w); ex, ey = mx + r * math.cos(t), lerp(my + 7 * math.sin(t) * me.f * -1 - 3 * math.cos(t) * me.f, hy, w); k = EASE['both'](min(1, q['lap'] / 100)); q['front'] = math.sin(t) * me.f < 0
-                    u, v = -math.sin(t) * me.f * 18, 7 * math.cos(t) * -1; x, y = lerp(x, ex, k), lerp(y, ey, k); a += near_(a, lerp(0, 1, 1) * math.degrees(math.atan2(-v, u)) if w < .5 else ha) * .4; vx = vy = 0.0
+                    g = 1 if hx < mx else -1; t = math.radians((180 if g > 0 else 0) + q['lap'] * me.f); w = max(0, math.cos(math.radians(q['lap']))) ** 2; r = lerp(18, abs(hx - mx), w); ex, ey = mx + r * math.cos(t), lerp(my + 9 * math.sin(t) * me.f * -1 - 3 * math.cos(t) * me.f, hy, w); k = EASE['both'](min(1, q['lap'] / 100)); q['front'] = math.sin(t) * me.f < 0
+                    u, v = -math.sin(t) * me.f * 18, 9 * math.cos(t) * -1; x, y = lerp(x, ex, k), lerp(y, ey, k); a += near_(a, lerp(0, 1, 1) * math.degrees(math.atan2(-v, u)) if w < .5 else ha) * .4; vx = vy = 0.0
             q.update(x=x, y=y, a=a, vx=vx, vy=vy); far = max(far, d, abs(near_(a, ha)) / 6, math.hypot(vx, vy) * 3, 9 * (q['lap'] > 0))
         if me.calm and far < .8 and s.hurt > 12: s.on = False
     def parts(s, P, B, L, f): return {n: p for n, p in P.items() if not n.startswith('g-shard')}, B, L
@@ -194,7 +216,7 @@ class Ring(New):
         if not s.on or me.hidden: return
         for j, q in enumerate(s.Q):
             if f'g-shard{GROUP[me.level, me.side_][j]}' in me.p.hide: continue
-            x, y, a, T = q['x'], q['y'], q['a'], q['way']; _, _, _, n, w, _ = SEAT[me.level, me.side_][j]; X, Y = math.floor(x), math.floor(y); px = {}; z = (1.2 if q['front'] else -1.4) if q['lap'] else -.8 if me.side_ == 'down' else 1.2
+            x, y, a, T = q['x'], q['y'], q['a'], q['way']; _, _, _, n, w = SEAT[me.level, me.side_][j]; X, Y = math.floor(x), math.floor(y); px = {}; z = (1.2 if q['front'] else -1.4) if q['lap'] else -.8 if me.side_ == 'down' else 1.2
             way = [*T, (x, y)]
             if math.dist(way[-2], way[-1]) > 4.6:     # it goes too fast to be seen: what stays in the eye, thin and torn to its end
                 c = alien.curve([(u - X, v - Y) for u, v in way[-4:]]); m = len(c)
@@ -203,31 +225,66 @@ class Ring(New):
                     for e in (-1, 0, 1):
                         g = round(u), round(v + e * r)
                         if soft(g[0] + X, g[1] + Y, j) < k * 1.7: px[g] = 's' if k > .72 and e < 1 else 'u' if k > .4 else 'p'
-            body_ = ink(claw(x - X, y - Y, a, n, w, 'ssu')); px.update(body_)
+            body_ = ink(shard(x - X, y - Y, a, n, w)); px.update(body_)
             if me.flash > 0: px = {g: 'W' if c != 'k' else c for g, c in px.items()}
             if me.tint: px = {g: me.tint.get(c, c) for g, c in px.items()}
             sc.put(Cell(px, True), X, me.y, lift=me.y - Y, shadow=False, z=me.z + z)
 
+_thrown = body.thrown_by
+def thrown_by(s, L, d, v, veil=None):                # greyc's leap: every tail of the cape springs from his shoulder and trails up behind him, none hangs from under him
+    if look(s.kind) == 'greyc' and s.level > 1 and v[0]:
+        for q, (root, trail, bow) in zip(L, (((-6, -16), (-17, -8), 4), ((-5, -16), (-16, -3), 3), ((-5, -15), (-15, 1), -3), ((-4, -17), (-14, -12), 4))): q.root, q.trail, q.bow = root, trail, bow
+    at = s.kind, s.level; tones = alien.TONES[at]; alien.TONES[at] = {**tones, **OWN.get((look(s.kind), s.level), {})}
+    try: return _thrown(s, L, d, v, veil)
+    finally: alien.TONES[at] = tones
+body.thrown_by = thrown_by
+OWN = {('greyc', 3): dict(tip='w')}                  # letters of a pick that differ from those of the kind it is drawn as
+
 # skirtb, the crater: he pours over the ground as before, and it is the fire that shows how he goes: it lies back over the rim as a mane, flares in the leap, a blow knocks it out of his
 # skull, he smokes, and it catches again
-HEARTH = {(2, 'right'): (-1.5, -25, 1.7, 6), (2, 'down'): (-.8, -25, 1.7, 6), (2, 'up'): (-.8, -25, 1.7, 6), (3, 'right'): (-2.5, -24, 3.3, 7), (3, 'down'): (-.5, -24, 3.3, 7), (3, 'up'): (-.5, -24, 3.3, 7)}      # root, half its width, how high it burns
-def flame(level, f, heat, wx, wy, t):
-    """the fire in his skull: tongues out of one root, each with a height and a sway of its own, blown by wx, wy px at its end; it is torn where it ends"""
-    x0, y0, w, h = HEARTH[level, f]; px = {}; h *= heat; L = math.hypot(wx, wy); side = abs(wx) > 5
-    for m, (o, s, ph) in enumerate(((.1, 1, 0), (-.75, .68, 2.1), (.8, .56, 4.2), (-.2, .8, 5.5)) if level > 2 else ((0, 1, 0), (.6, .6, 2.4))):
-        g = s * (1 + .24 * math.sin(t * .62 + ph)); n = max(4, round((h + L) * 2.4))
+HEARTH = {(2, 'right'): (-2.5, -24, 1.7, 5), (2, 'down'): (-2.5, -24, 1.7, 5), (2, 'up'): (1.5, -24, 1.7, 5), (3, 'right'): (-1, -23, 3, 7.4), (3, 'down'): (-2, -23, 3, 7.4), (3, 'up'): (1.5, -23.5, 3, 7.4)}      # root, half its width, how high it burns
+BOWL = {'right': (-14.5, -23.5), 'down': (-14.5, -23.5), 'up': (13.5, -23.5)}      # level 3: where it burns in the piece of his skull that an arm of the skirt holds up
+TONGUES = {0: ((0, 1, 1, 1.3), (.9, .55, .7, 3.6)), 2: ((0, 1, 1, 0),), 3: ((-.15, 1, 1.25, 0), (-1, .56, .9, 2.1), (.95, .68, .95, 4.2))}      # beside the root, how high, how thick, its beat
+BURN = dict(A='W', B='s', C='o', D='r'); BURNT = {v: k for k, v in BURN.items()}
+def flame(level, f, heat, wx, wy, t, at=None):
+    """the fire in his skull: tongues of unlike length with air between them, each with a sway of its own, blown by wx, wy px at its end; its tones run along it, white hot inside, red outside; no ink, it is light"""
+    x0, y0, w, h = (*at, 1.8, 5) if at else HEARTH[level, f]; level = 0 if at else level; px = {}; h *= heat; L = math.hypot(wx, wy); side = abs(wx) > 5
+    for o, s, fat, ph in TONGUES[level]:
+        g = s * (1 + .2 * math.sin(t * .6283 + ph)); n = max(4, round((h + L) * 3))
         for i in range(n + 1):
-            k = i / n; b = k ** 1.2; sw = (1 + .09 * L) * math.sin(k * 4.6 - t * .85 + ph) * k
-            if side: x = x0 + o * w * .5 * (1 - k) + wx * g * b; y = y0 - h * g * .95 * math.sin(min(1, k * 1.9) * math.pi / 2) + (o * 3.4 + wy) * k + sw
-            else: x = x0 + o * w * (1 - .15 * k) + wx * g * b + sw; y = y0 - h * g * k + wy * g * b
-            r = w * (.56 if m == 0 else .42) * min(1.3, .7 + heat * .3) * (1 - k) ** .75 * (.85 + .3 * math.sin(k * math.pi)) + .4; q = -r
+            k = i / n; b = k ** 1.2; sw = (.9 + .09 * L) * math.sin(k * 4.2 - t * .8378 + ph) * k
+            if side: x = x0 + o * w * .5 * (1 - k) + wx * g * b; y = y0 - h * g * .95 * math.sin(min(1, k * 1.9) * math.pi / 2) + (o * 6 + wy) * k + sw
+            else: x = x0 + o * w * (1 + .1 * k) + wx * g * b + sw; y = y0 - h * g * k + wy * g * b
+            r = fat * (1.75 if level > 2 else 1.5) * min(1.25, .75 + heat * .25) * (1 - k) ** .62 * (.8 + .45 * math.sin(k * math.pi)) * (.74 if side else 1); q = -r
             while q <= r:
-                X, Y = (x, y + q) if side and k > .25 else (x + q, y); e = math.floor(X + .5), math.floor(Y + .5); a = abs(q) / max(.6, r); c = 'W' if k < .26 and a < .5 and heat > .7 else 's' if k < .48 and a < .8 else 'o' if k < .78 else 'r'
-                if k > .5 and soft(e[0] * .8 - t * (1.6 if wx > 2 else -1.6 if wx < -2 else 0), e[1] + (0 if side else t * 1.3), 3 + m) < (k - .5) * 1.25: q += .5; continue
+                X, Y = (x, y + q) if side and k > .25 else (x + q, y); e = math.floor(X + .5), math.floor(Y + .5); a = abs(q) / max(.7, r); c = 'W' if a < .4 and k < (.22 if side else .4) / max(1, heat) and heat > .7 else 's' if a < .45 and k < .72 else 'o' if a < .8 and k < .9 else 'r'
+                if side and k > .55 and soft(e[0] * .8 - t * (1.6 if wx > 2 else -1.6), e[1], 3) < (k - .55) * 1.1: q += .4; continue
                 if e not in px or 'Wsor'.index(c) < 'Wsor'.index(px[e]): px[e] = c
-                q += .5
+                q += .4
     return px
+_alcell, _finish = alien.cell, alien.finish; LIT = [None]      # the pose being drawn when its fire burns
+def cell_(kind, level, f, p, *a, **k):
+    was = LIT[0]; LIT[0] = p if look(kind) == 'skirtb' and level > 1 else None
+    try: return _alcell(kind, level, f, p, *a, **k)
+    finally: LIT[0] = was
+def finish(px):                                     # ink round him, none round his fire
+    if LIT[0] is None: return _finish(px)
+    out = _finish(px); fire = lambda q: px.get(q, 'k') in BURN
+    for q in [q for q in out if q not in px]:
+        N = [e for e in ((q[0] + i, q[1] + j) for i, j in alien.N4) if e in px]
+        if N and all(map(fire, N)): del out[q]
+    return {q: BURN.get(c, c) for q, c in out.items()}
+alien.cell, alien.finish = cell_, finish
+def burning(P, level, f):                           # at rest too the fire is never the same twice: a breath of it, over again; the parts file holds one beat
+    me = NOW[0]; nu = me and getattr(me, 'nu', None)
+    q = (nu.heat, nu.wx, nu.wy, nu.t) if nu and nu.look == 'skirtb' and nu.on else (1, 0, 0, LIT[0].phase / math.tau * 30); mark = lambda px: {e: BURNT[c] for e, c in px.items()}
+    if 's-fire' in P: P = {**P, 's-fire': {**grid(mark(flame(level, f, *q)), P['s-fire']), 'move': 'still'}}
+    if level > 2 and 's-arm' in P and q[0] >= .16: arm = alien.piece(P['s-arm'], {}, 0); P = {**P, 's-arm': grid({**mark(flame(level, f, q[0], q[1] * .6, q[2] * .6, q[3] + 11, BOWL[f])), **arm}, P['s-arm'])}
+    return P
+
+COLD = str.maketrans('12345', 'wwwwu')            # what glows on him while his fire is out
 class Fire(New):
+    def hang(s, p): return {'s-arm': dict(drag=max(-7, min(7, s.wx * .4)), turn=max(-14, min(14, s.wy * -1.5)) if s.me.side_ != 'right' else 0, far=1 - .02 * max(-4, min(4, s.wy)))}
     def start(s): s.heat, s.hv, s.wx, s.wy, s.lumps, s.t = 1.0, 0.0, 0.0, 0.0, [], 0
     def tip(s, k=.5): x, y, _, h = HEARTH[s.me.level, s.me.side_]; me = s.me; return me.x + me.f * (x + s.wx * k), y - h * k + s.wy * k
     def move(s):
@@ -238,7 +295,7 @@ class Fire(New):
         if dark and s.hurt > 1 and s.hurt % 4 == 0: c.puff(me.x + me.f * HEARTH[me.level, me.side_][0], me.y, 27 + me.lift, 2.2 + .6 * big, 'ybnn', 14, vu=.9, vx=.2 * s.way)
         if s.hurt == (13, 17)[big]: s.hv = .5; x, y = s.tip(0); c.burst('ember', x, me.y, -y + me.lift, 7, 1.6, lift=1.8, life=18)
         if not dark: want = 1.75 if s.away and s.away > 2 else 1; s.hv += (want - s.heat) * .16; s.hv *= .72; s.heat = max(0, s.heat + s.hv)
-        ax = max(-r, min(r, -s.vx * (7.2 if side else 0))); ay = -max(-5, min(7, me.vy * 3.2)) if not side else max(-6, min(3, s.up * .6)); s.wx += (ax - s.wx) * .3; s.wy += (ay - s.wy) * .3
+        ax = max(-r, min(r, -s.vx * (7.2 if side else 0))); ay = -max(-5, min(3, me.vy * -1.6 if me.vy < 0 else me.vy * -2.6)) if not side else max(-6, min(3, s.up * .6)); s.wx += (ax - s.wx) * .3; s.wy += (ay - s.wy) * .3
         if s.away == 3: x, y = s.tip(0); c.burst('ember', x, me.y, -y + me.lift, 6 + 6 * big, 2.2, 180 if me.f > 0 else 0, 120, lift=1.6, life=22)
         if not dark and (s.fast > 1 or s.away) and s.t % (2 if s.away else 5 - big) == 0: x, y = s.tip(.9); c.rise_('ember', x, me.y - 1, -y + me.lift + me.hover, 1, 2, vu=.5, life=20)
         for q in s.lumps: q[0] += q[3]; q[2] += q[4]; q[3] *= .93; q[4] -= .22; q[5] += 1; q[5] % 2 or c.rise_('ember', q[0], q[1], max(0, q[2]), 1, 2, vu=.4, life=14)
@@ -246,8 +303,8 @@ class Fire(New):
         s.on = s.fast > .35 or bool(s.away) or s.hurt < 60 and (dark or abs(s.heat - 1) > .06 or abs(s.hv) > .02) or abs(s.wx) + abs(s.wy) > 1 or abs(s.heat - 1) > .06
     def parts(s, P, B, L, f):
         P = dict(P); z = 6 if f == 'up' and s.wy > 2 else P['s-fire']['z']
-        if s.heat < .16: P.pop('s-fire'); P['head'] = {**P['head'], 'rows': [r.replace('2', 'w').replace('1', 'w' if s.t % 9 else 'u') for r in P['head']['rows']]}; return P, B, L
-        P['s-fire'] = {**grid(flame(s.me.level, f, s.heat, s.wx, s.wy, s.t), P['s-fire']), 'z': z, 'move': 'still'}; return P, B, L
+        if s.heat < .16: P.pop('s-fire'); P.update({n: {**P[n], 'rows': [r.translate(COLD) for r in P[n]['rows']]} for n in P if n in ('head', 's-wall', 's-arm')}); return P, B, L
+        P['s-fire'] = {**P['s-fire'], 'z': z}; return P, B, L
     def bend(s, p): p.hang['s-fire'] = {}
     def draw(s, sc):
         for x, y, up, vx, vu, t in s.lumps:
@@ -261,39 +318,37 @@ class Fire(New):
 
 # shella, the wing cases: he darts and stands as before; the plates give a crack at each dart, clap shut under a blow, and in the leap they are thrown up over him and there are wings
 class Cases(New):
-    def start(s): s.rest_ = s.me.level - 2; s.o, s.v, s.past = float(s.rest_), 0.0, float(s.rest_); s.buzz = 0.0; s.flap = 0.0; s.shut = 0; s.landed = 99; s.me.under.append(s.under); s.me.over.append(s.over)
+    def start(s): s.rest_ = s.me.level - 2; s.o, s.v, s.past = float(s.rest_), 0.0, float(s.rest_); s.buzz = 0.0; s.flap = 0.0; s.lag = 0.0; s.shut = 0; s.landed = 99; s.me.under.append(s.under); s.me.over.append(s.over)
     def move(s):
         me = s.me; l3 = me.level > 2; s.past = s.o; s.landed = 0 if s.was_away and not s.away else s.landed + 1
         if s.hurt == 0: s.shut = 24
         s.shut -= 1; fly = s.away > 4 and me.lift > .5 or s.away in (5, 6)
-        want = 0 if s.shut > 0 else 1.9 if fly else 0 if s.away or s.landed < 5 else ((.42 if s.fast > 3.4 else .55) if l3 else .3) if s.fast > 1 else s.rest_
+        want = 0 if s.shut > 0 else 1.9 if fly else 0 if s.away or s.landed < 5 else ((.5 if l3 else .3) if me.side_ != 'right' else .2 * l3) if s.fast > 1 else s.rest_
         s.v += (want - s.o) * (.5 if fly or s.shut > 0 else .3); s.v *= .5 if fly or s.shut > 0 or want < s.o else .62; s.o = max(0, min(2, s.o + s.v)); s.buzz = 1.0 if fly else max(0, s.buzz - .5)
+        want = 0 if fly or s.shut > 0 or s.away else min(1, s.fast / 3) * ((60 if l3 else 40) if me.side_ == 'right' else 7 if l3 else 16); s.lag += (want - s.lag) * .55; s.lag = 0 if s.lag < .4 and not want else s.lag
         s.flap = 9 * math.sin(s.landed * 1.9) * max(0, 1 - s.landed / 22) if l3 and s.landed < 22 else 0
-        s.on = s.fast > .35 or bool(s.away) or s.shut > 0 or abs(s.o - s.rest_) > .02 or abs(s.v) > .01 or s.landed < 22
+        s.on = s.fast > .35 or bool(s.away) or s.shut > 0 or abs(s.o - s.rest_) > .02 or abs(s.v) > .01 or s.lag > 0 or s.landed < 22
         if not s.on: s.o, s.v = float(s.rest_), 0.0
     was_away = 0
     def step(s): s.was_away = s.away; super().step()
     def parts(s, P, B, L, f):
-        P = dict(P); o = round(s.o * 24) / 24; b = 'blade' if f == 'right' else 'blades'; P['m-case'] = grid(case(f, o), P['m-case']); P[b] = grid(blade(f, o), P[b])
-        if o > .25 and not s.buzz: P['m-wing'] = grid(wing(f, o, s.flap), P.get('m-wing') or dict(z=dict(right=0, down=-2, up=3)[f], on='body', move='still', cover=0))
+        P = dict(P); o = round(s.o * 24) / 24; LAG[0] = s.lag; b = 'blade' if f == 'right' else 'blades'; P['m-case'] = grid(case(f, o), P['m-case']); P[b] = grid(blade(f, o), P[b]); LAG[0] = 0.0
+        if (o > .25 or s.lag > 4 and s.me.level > 2) and not s.buzz: P['m-wing'] = grid(wing(f, max(o, .8 * (s.lag > 4)), s.flap + s.lag * .9), P.get('m-wing') or dict(z=dict(right=0, down=-2, up=3)[f], on='body', move='still', cover=0))
         else: P.pop('m-wing', None)
         return P, B, L
     def bend(s, p):
         for n in ('blade', 'blades', 'm-case', 'm-wing'): p.hang[n] = {}
-    def blur(s):                                     # wings too fast to be seen: the room they fill, streaked from the root, its two edges bright
-        me = s.me; f = me.side_; k = me.p.lean if f == 'right' else 0; out = {}; t = me.c.t; r = WINGS[f][1][0]; dy = round(me.p.sink)
-        for j, a in enumerate(range(-34, 35, 4)):
-            for (x, y), c in wing(f, 1.3, a).items():
-                d = math.hypot((x if x < 0 or f == 'right' else -1 - x) - r[0], y - r[1])
-                if (j + t * 2) % 4 < 2 and d > 5 or abs(a) > 30 and c == 'i': out[x + round(-(y + 7) * k), y + dy] = 'i' if abs(a) > 28 or (j + t) % 5 == 0 else 'p'
-        return out
+    def blur(s):                                     # wings that beat: up in one frame, down in the next, both sides alike, with an ink edge as all that is on him; between them the streaks of the way they came
+        me = s.me; f = me.side_; k = me.p.lean if f == 'right' else 0; t = me.c.t; dy = round(me.p.sink); up = t % 2; out = {}
+        for j, a in enumerate((-14, -4, 6, 16)): out.update({p: 'p' for p, c in wing(f, 1.6, a).items() if (p[0] * 2 + p[1] * 3 + j * 5 + t * 7) % 9 < 2 and abs(p[0]) > 9})
+        out.update(ink(wing(f, 1.6, 26 if up else -24))); return {(x + round(-(y + 7) * k), y + dy): c for (x, y), c in out.items()}
     def under(s, me):
         out = {}
         if NOW[0] is not me: return out
         if 'm-wing' not in me.p.hide and s.buzz and me.side_ != 'up': out.update(s.blur())
         if abs(s.o - s.past) > .3 and 'm-case' not in me.p.hide:      # the way the plates went
             k = me.p.lean if me.side_ == 'right' else 0
-            for i in range(1, 7): u = i / 7; out.update({(x + round(-(y + 7) * k), y + round(me.p.sink)): 'p' if u > .5 else 'n' for (x, y), c in case(me.side_, lerp(s.past, s.o, u)).items() if soft(x * .6, y * 1.7, 5) < .15 + .55 * u})
+            for i in range(1, 7): u = i / 7; out.update({(x + round(-(y + 7) * k), y + round(me.p.sink)): 'p' if u > .5 else 'n' for (x, y), c in case(me.side_, lerp(s.past, s.o, u)).items() if c != 'k' and soft(x * .6, y * 1.7, 5) < .15 + .55 * u})
         return out
     def over(s, me):
         if NOW[0] is not me or not s.buzz or me.side_ != 'up' or 'm-wing' in me.p.hide: return {}
@@ -306,9 +361,11 @@ def tick(s):
         if getattr(s, 'nu', None) is None or s.nu.look != k: s.nu = PICKS[k](s)
         s.nu.step()
 def cell(s):
-    was = NOW[0]; NOW[0] = s
+    was, kind, worn = NOW[0], s.kind, dict(WEAR); NOW[0] = s
+    if kind in BASE: s.kind = BASE[kind]; WEAR[s.kind] = kind      # what is hung on him asks for the old name: it finds him under it
+    at = s.kind, s.level; tones = alien.TONES[at]; alien.TONES[at] = {**tones, **OWN.get((look(kind), s.level), {})}
     try: return _cell(s)
-    finally: NOW[0] = was
+    finally: alien.TONES[at] = tones; NOW[0] = was; s.kind = kind; WEAR.clear(); WEAR.update(worn)
 def draw(s, sc):
     _draw(s, sc); nu = getattr(s, 'nu', None); nu and nu.draw(sc)
 def go(s, *a, **k):                                   # scene.go asks for the four by name: it hovers for grey and darts for shell
@@ -326,9 +383,7 @@ def on_his_back(s, k, o, whirr):                       # thrown on his plates: t
     for m in (1, -1):
         X = lambda px: px if m < 0 else {(-x, y): dict(y='p', p='n').get(c, c) for (x, y), c in px.items()}
         if whirr:
-            for j, a in enumerate(range(-6, 30, 4)):
-                r = math.radians(a); q = leaf([(-7, -3), (-15 * math.cos(r), -3 - 13 * math.sin(r)), (-25 * math.cos(r), -2 - 24 * math.sin(r) * .8)], 3, 'pi', .6, .3)
-                if (j + t) % 3: out.update(X({p: c for p, c in q.items() if (p[0] + p[1] + t) % 2 or c == 'i'}))
+            T = laid_((-8, -3), 176 - (34 if t % 2 else 8)); q = poly([T((x * 1.15, y)) for x, y in TORN], 'n'); q.update({p: 'p' for p in q if (p[0], p[1] - 1) not in q}); [q.update({p: 'w' for p in alien.tentacle([T((x * 1.15, y)) for x, y in g], 1, 1, 'w', edge=False) if p in q}) for g in RIBS]; out.update(X(ink(q)))
         out.update(X(ink({**leaf([(-3, -3), (-11, -4 + 2 * o), (-16 - 5 * o, -5 + 5 * o)], 5, 'ypn', .4, .7, sharp=True), **leaf([(-6, -1), (-12, -1 + o), (-17 - 5 * o, -4 + 5 * o)], 2.6, 'ssu', .4, .5, sharp=True)})))
     return {**out, **body.beetle(s, *k)}
 def hurl_case(s):                                     # body.py's wheel and beetle; what sets him on his feet again are the plates, that shut under him with a crack

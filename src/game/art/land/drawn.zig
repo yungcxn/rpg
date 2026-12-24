@@ -930,3 +930,32 @@ pub const ends = struct {
     pub const dune_bend: Piece = .{ .tx = 140, .ty = 12, .w = 2, .h = 1, .flat = true };
     pub const dune_flat: Piece = .{ .tx = 140, .ty = 13, .w = 2, .h = 1, .flat = true };
 };
+
+pub const rim = struct {
+    pub const rim_a: Piece = .{ .tx = 157, .ty = 0, .w = 1, .h = 1, .flat = true };
+    pub const rim_b: Piece = .{ .tx = 157, .ty = 1, .w = 1, .h = 1, .flat = true };
+    pub const rim_c: Piece = .{ .tx = 157, .ty = 2, .w = 1, .h = 1, .flat = true };
+    pub const rim_d: Piece = .{ .tx = 157, .ty = 3, .w = 1, .h = 1, .flat = true };
+    pub const rim_corner: Piece = .{ .tx = 157, .ty = 4, .w = 1, .h = 1, .flat = true };
+    pub const rim_corner_east: Piece = .{ .tx = 157, .ty = 5, .w = 1, .h = 1, .flat = true };
+    pub const rim_inner: Piece = .{ .tx = 157, .ty = 6, .w = 1, .h = 1, .flat = true };
+    pub const rim_inner_east: Piece = .{ .tx = 157, .ty = 7, .w = 1, .h = 1, .flat = true };
+    pub const rim_side: Piece = .{ .tx = 157, .ty = 13, .w = 1, .h = 1, .flat = true };
+    pub const rim_side_east: Piece = .{ .tx = 158, .ty = 0, .w = 1, .h = 1, .flat = true };
+    pub const rim_side_low: Piece = .{ .tx = 158, .ty = 1, .w = 1, .h = 1, .flat = true };
+    pub const rim_side_low_east: Piece = .{ .tx = 158, .ty = 2, .w = 1, .h = 1, .flat = true };
+};
+
+pub const falls = struct {
+    pub const veil: Piece = .{ .tx = 162, .ty = 0, .w = 5, .h = 4, .flat = true };
+    pub const brink: Piece = .{ .tx = 163, .ty = 4, .w = 5, .h = 4, .flat = true };
+    pub const edge: Piece = .{ .tx = 158, .ty = 3, .w = 1, .h = 4, .flat = true };
+    pub const brink_edge: Piece = .{ .tx = 160, .ty = 7, .w = 1, .h = 4, .flat = true };
+    pub const pull: Piece = .{ .tx = 167, .ty = 8, .w = 2, .h = 4, .flat = true };
+    pub const ring: Piece = .{ .tx = 168, .ty = 4, .w = 2, .h = 4, .flat = true };
+    pub const foam: Piece = .{ .tx = 163, .ty = 8, .w = 4, .h = 4, .flat = true };
+    pub const foam_end: Piece = .{ .tx = 169, .ty = 8, .w = 2, .h = 4, .flat = true };
+    pub const drip: Piece = .{ .tx = 167, .ty = 0, .w = 4, .h = 4, .flat = true };
+    pub const isle: Piece = .{ .tx = 159, .ty = 0, .w = 3, .h = 7, .flat = true };
+    pub const slim: Piece = .{ .tx = 161, .ty = 7, .w = 2, .h = 7, .flat = true };
+};

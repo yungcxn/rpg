@@ -2,7 +2,7 @@
 # burst hits, the player rolls the second, runs west out of its give up
 clock 12
 weather clear
-tp 46 54
+tp 577 302
 step 429
 tap roll
 step 60

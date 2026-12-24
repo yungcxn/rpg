@@ -17,8 +17,8 @@ const palette = @import("palette");
 const layout = @import("engine:shader/layout.zig");
 const trig = @import("engine:trig.zig");
 
-/// black, a reddish and a purplish dark
-pub const Look = enum { night, blood, dusk };
+/// black, a reddish and a purplish dark; a hollow trunk's, that leaves nothing to see
+pub const Look = enum { night, blood, dusk, hollow };
 
 /// the padding round the vampire alone
 const pad_alone = 26;
@@ -35,6 +35,7 @@ const Dark = struct {
     near_to: f32 = 0,
     blend_to: f32 = 0,
     density: f32 = 1,
+    most: f32 = 0.95,
 };
 
 fn dark(look: Look) Dark {
@@ -42,6 +43,7 @@ fn dark(look: Look) Dark {
         .night => .{ .near = .ink, .far = .ink, .density = 1.3 },
         .blood => .{ .near = .red, .far = .wine, .near_to = 0.06, .blend_to = 0.06 },
         .dusk => .{ .near = .navy, .far = .ink, .near_to = 0.35, .blend_to = 0.7 },
+        .hollow => .{ .near = .ink, .far = .ink, .density = 1.3, .most = 1 },
     };
 }
 
@@ -55,6 +57,7 @@ pub fn hold(self: *Focus, look: Look, at: [2]f32, strength: f32) void {
 
 pub fn step(self: *Focus) void {
     if (!self.held) self.strength = @max(0, self.strength - fade_step);
+    if (self.strength == 0) self.clear = pad_alone;
     self.held = false;
 }
 
@@ -78,6 +81,7 @@ pub fn veil(self: *const Focus, tick: u32) layout.Veil {
         .blend_to = shade.blend_to,
         .near = @backingInt(shade.near),
         .far = @backingInt(shade.far),
+        .most = shade.most,
     };
 }
 

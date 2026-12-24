@@ -1,6 +1,7 @@
 //! windblown leaves over the view in a windy spell
 
 const std = @import("std");
+const camera = @import("../camera.zig");
 const Game = @import("../../Game.zig");
 const prop = @import("../../art/prop.zig");
 const Rng = @import("engine:Rng.zig");
@@ -58,8 +59,8 @@ test "leaves fly only in a windy spell" {
     var game = Game.init();
     game.weather_forced = .{};
     var buf: [2432]layout.Sprite = undefined;
-    const view = [2]f32{ 4000, 4000 };
-    const cam = [2]f32{ 0, 0 };
+    const view = [2]f32{ 427, 180 };
+    const cam = camera.corner(&game.player, .{}, view);
     const count = struct {
         fn leaves_in(list: []const layout.Sprite) usize {
             var found: usize = 0;

@@ -126,7 +126,7 @@ class Body(Alien):
         a = s.aim or (0, 0); s.swing = [lerp(q, r, .45) for q, r in zip(s.swing, a)]; s.aim = None
     def turn(s, dir): s.dir = dir; s.softv -= 3
     def dash(s, dx=64, dy=0):
-        s.solid = False; s.dir = ('down' if dy > 0 else 'up') if dy else 'right' if dx > 0 else 'left'; yield from scene.LEAP[s.kind](s, abs(dy or dx), (0, 1 if dy > 0 else -1) if dy else (1, 0)); s.solid = True
+        scene.keys.tap('dodge'); s.solid = False; s.dir = ('down' if dy > 0 else 'up') if dy else 'right' if dx > 0 else 'left'; yield from scene.LEAP[s.kind](s, abs(dy or dx), (0, 1 if dy > 0 else -1) if dy else (1, 0)); s.solid = True
 def _greyF(s, n, q, k, run):
     b, w = math.sin(n * .22), math.sin(n * .13); d = 1 if s.dir == 'down' else 0; return dict(sink=.5 * b, head=(w, d * k + .4 * b), feet=((-3 - w * .5, 1 + b), (3 - w * .5, 1 - b)), hang=dict(feelers=dict(turn=(26 if run else 15) * k, wave=1.8, far=1 + .08 * k), spurs=dict(turn=5 * k)), phase=n * .35)
 def _skirtF(s, n, q, k, run): return dict(sink=1 + math.sin(n * .5) * .8, head=(math.sin(n * .25) * .8, .5 * k), hang=dict(skirt=dict(wave=2.6 if run else 2.1, drag=-3 * k), collar=dict(turn=-6 * k, wave=1)), phase=n * (.8 if run else .55))

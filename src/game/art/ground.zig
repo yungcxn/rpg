@@ -10,7 +10,6 @@ pub const floor = [_]u32{
     cell.at(2, 156),
     cell.at(3, 156),
 };
-pub const floor_edge = cell.at(4, 156);
 pub const water = cell.glowing(cell.shimmering(cell.anim(
     10,
     1,
@@ -18,27 +17,6 @@ pub const water = cell.glowing(cell.shimmering(cell.anim(
     18,
     true,
 )));
-
-pub const path_by_sides = blk: {
-    const north = 1;
-    const east = 2;
-    const south = 4;
-    const west = 8;
-    var t: [16]u32 = @splat(cell.at(3, 0));
-    t[north | south] = cell.at(3, 0);
-    t[north] = cell.at(3, 4);
-    t[south] = cell.at(3, 2);
-    t[east | west] = cell.at(3, 1);
-    t[east] = cell.at(3, 5);
-    t[west] = cell.at(3, 3);
-    t[west | south] = cell.at(4, 0);
-    t[north | west] = cell.at(4, 1);
-    t[north | east] = cell.at(4, 2);
-    t[east | south] = cell.at(4, 3);
-    t[east | west | north] = cell.at(3, 1);
-    t[east | west | south] = cell.at(3, 1);
-    break :blk t;
-};
 
 pub const way = struct {
     pub const Quad = enum(u8) { inside, along_x, along_y, convex, concave };
@@ -72,12 +50,6 @@ pub const sand = [3][3]u32{
     .{ cell.at(5, 0), cell.at(6, 0), cell.at(7, 0) },
     .{ cell.at(5, 1), cell.at(6, 1), cell.at(7, 1) },
     .{ cell.at(5, 2), cell.at(6, 2), cell.at(7, 2) },
-};
-
-pub const pond_water = struct {
-    pub const tx = 10;
-    pub const ty_first = 1;
-    pub const ty_last = 4;
 };
 
 pub const decor = struct {
@@ -115,11 +87,6 @@ pub const flora = struct {
     pub const willow = cell.swaying(cell.at(96, 16));
     pub const pine_pair = cell.swaying(cell.at(0, 144));
     pub const pine_three = cell.swaying(cell.at(4, 144));
-    pub const birch_pair = cell.swaying(cell.at(9, 144));
-    pub const pine_birch = cell.swaying(cell.at(16, 144));
-    pub const forest_trees = [_]u32{
-        pine, birch, willow, pine_pair, pine_three, birch_pair, pine_birch,
-    };
     pub const stump = cell.at(99, 16);
     pub const log = cell.at(100, 16);
     pub const brambles = [_]u32{
@@ -139,7 +106,7 @@ pub const flora = struct {
     }
 
     pub const Plant = enum(u8) { none, wheat, reeds, foxglove };
-    pub const Tall = struct { stand: []const u32, parted: u32, lean: u32, front: [2]u32 };
+    const Tall = struct { stand: []const u32, parted: u32, lean: u32, front: [2]u32 };
     pub const tall_plants = std.enums.EnumArray(Plant, Tall).init(.{
         .none = undefined,
         .wheat = plant(48, 3, 35),

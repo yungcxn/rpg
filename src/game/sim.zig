@@ -88,6 +88,7 @@ pub const ambience_call = @import("world/ambience/call.zig");
 pub const Heard = @import("world/ambience/Heard.zig");
 pub const Where = @import("world/ambience/Where.zig");
 pub const map = @import("overworld/map.zig");
+pub const Source = @import("overworld/Source.zig");
 pub const SlowSoul = @import("card/SlowSoul.zig");
 pub const Homesick = @import("card/Homesick.zig");
 

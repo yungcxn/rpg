@@ -10,6 +10,11 @@ const cell = @import("engine:sheet/cell.zig");
 pub const Piece = @import("Piece.zig");
 pub const Tree = @import("Tree.zig");
 pub const grounds = @import("grounds.zig");
+pub const rock = @import("rock.zig");
+pub const brow = @import("brow.zig");
+pub const way = @import("way.zig");
+pub const fall = @import("fall.zig");
+pub const span = @import("span.zig");
 const land_drawn = @import("drawn.zig");
 
 /// tiles across the sheet
@@ -19,7 +24,14 @@ const feet_reach = -std.math.minInt(@FieldType(layout.Size, "feet_up"));
 
 /// what the build makes; a paint without swaps is a piece that hangs too high over its feet for
 /// its own tiles
-pub const Made = union(enum) { paint: Piece.Paint, ground: grounds.Ground, tree: Tree };
+pub const Made = union(enum) {
+    paint: Piece.Paint,
+    ground: grounds.Ground,
+    tree: Tree,
+    // the river under the bridge of that place in span.all: its image and shade, its frames
+    // side by side
+    water: usize,
+};
 pub const Placed = struct { name: []const u8, made: Made, at: Piece };
 pub const Drawn = struct { name: []const u8, at: Piece };
 
@@ -70,6 +82,9 @@ fn listed() []const Placed {
             out = out ++ .{Placed{ .name = name, .made = .{ .paint = paint }, .at = at }};
         }
     }
+    for (rock.paints ++ brow.paints ++ way.paints ++ fall.paints) |paint| {
+        out = out ++ .{Placed{ .name = "cliff", .made = .{ .paint = paint }, .at = paint.of }};
+    }
     for (std.enums.values(grounds.Ground)) |of_ground| {
         const w = grounds.looks.get(of_ground).tiles();
         out = out ++ .{Placed{
@@ -88,6 +103,15 @@ fn listed() []const Placed {
             .w = tiles(w),
             .h = high,
             .stands = high * layout.tile_px - 1,
+        } }};
+    }
+    for (span.all, 0..) |one, i| {
+        out = out ++ .{Placed{ .name = "water", .made = .{ .water = i }, .at = .{
+            .tx = 0,
+            .ty = 0,
+            .w = one.frames() * one.water.wide(),
+            .h = one.water.high(),
+            .flat = true,
         } }};
     }
     return out;
@@ -156,13 +180,27 @@ pub fn of(comptime what: anytype) Piece {
                 break :found what
             else
                 .{ .paint = .{ .of = what, .swaps = &.{} } },
-            Piece.Paint => .{ .paint = what },
+            Piece.Paint => if (what.is_plain()) break :found of(what.of) else .{ .paint = what },
             Tree => .{ .tree = what },
             else => |T| @compileError("not on the land page: " ++ @typeName(T)),
         };
         @setEvalBranchQuota(100_000);
         for (placed) |one| if (std.meta.eql(one.made, wanted)) break :found one.at;
         @compileError("the build does not make this: add it to drawn.zig or Tree.kinds");
+    };
+}
+
+/// the first picture of a bridge's river
+pub fn of_water(comptime which: usize) Piece {
+    return comptime found: {
+        @setEvalBranchQuota(100_000);
+        for (placed) |one| {
+            if (!std.meta.eql(one.made, .{ .water = which })) continue;
+            var first = one.at;
+            first.w = span.all[which].water.wide();
+            break :found first;
+        }
+        unreachable;
     };
 }
 
@@ -180,12 +218,20 @@ pub fn sprite(at: Piece, x: f32, y: f32) layout.Sprite {
     return cell.feet_up(whole, @intCast(h - 1 - feet_row));
 }
 
+/// a still map cell as a flat sprite with its top left at x, y
+pub fn tile_sprite(bits: u32, x: f32, y: f32) layout.Sprite {
+    var of_cell: layout.Cell = @bitCast(bits);
+    of_cell.tint = 0;
+    of_cell.ticks = 0;
+    return cell.flat(cell.second_page(cell.sprite(x, y, @bitCast(of_cell), 1, 1)));
+}
+
 const runs: std.EnumArray(grounds.Ground, [2]u8) = blk: {
     @setEvalBranchQuota(100_000);
     var out: std.EnumArray(grounds.Ground, [2]u8) = .initUndefined();
     for (placed) |one| switch (one.made) {
         .ground => |of_ground| out.set(of_ground, .{ one.at.tx, one.at.ty }),
-        .paint, .tree => {},
+        .paint, .tree, .water => {},
     };
     break :blk out;
 };
@@ -196,3 +242,92 @@ pub fn ground(of_ground: grounds.Ground, x: u32, y: u32, corners: u4) u32 {
     const tx, const ty = runs.get(of_ground);
     return cell.second_page_tile(cell.at(tx + at, ty));
 }
+
+const Ends = std.EnumArray(grounds.High, [2]Piece);
+
+const rock_at = blk: {
+    @setEvalBranchQuota(100_000_000);
+    var out: std.EnumArray(rock.Part, std.EnumArray(rock.Hatch, Ends)) = undefined;
+    for (std.enums.values(rock.Part)) |part| for (std.enums.values(rock.Hatch)) |hatch| {
+        for (std.enums.values(grounds.High)) |high| for ([_]bool{ false, true }, 0..) |turn, i| {
+            const look: rock.Look = .{
+                .part = part,
+                .hatch = hatch,
+                .mirrored = turn,
+                .high = high,
+            };
+            out.getPtr(part).getPtr(hatch).getPtr(high)[i] = of(rock.paint(look));
+        };
+    };
+    break :blk out;
+};
+
+/// the map cell x, y tiles into a part of a cliff, `lift` tiles over its foot
+pub fn rock_tile(look: rock.Look, x: u32, y: u32, lift: u5) u32 {
+    const at = rock_at.get(look.part).get(look.hatch).get(look.high)[@intFromBool(look.mirrored)];
+    return cell.lifted(tile(at, @intCast(x % at.w), @intCast(y % at.h)), lift);
+}
+
+const rim_at = blk: {
+    @setEvalBranchQuota(100_000_000);
+    var out: std.EnumArray(brow.Part, Ends) = undefined;
+    for (std.enums.values(brow.Part)) |part| for (std.enums.values(grounds.High)) |high| {
+        for ([_]bool{ false, true }, 0..) |mirrored, i| {
+            const look: brow.Look = .{ .part = part, .high = high, .mirrored = mirrored };
+            out.getPtr(part).getPtr(high)[i] = of(brow.paint(look));
+        }
+    };
+    break :blk out;
+};
+
+/// the map cell of a part of high land's back edge
+pub fn brow_tile(look: brow.Look) u32 {
+    return tile(rim_at.get(look.part).get(look.high)[@intFromBool(look.mirrored)], 0, 0);
+}
+
+const way_at = blk: {
+    @setEvalBranchQuota(100_000_000);
+    var out: std.EnumArray(way.Part, std.EnumArray(grounds.High, Piece)) = undefined;
+    for (std.enums.values(way.Part)) |part| for (std.enums.values(grounds.High)) |high| {
+        out.getPtr(part).set(high, of(way.paint(.{ .part = part, .high = high })));
+    };
+    break :blk out;
+};
+
+/// the map cell x, y tiles into a part of a road up, `lift` tiles over the step's foot
+pub fn way_tile(look: way.Look, x: u32, y: u32, lift: u5) u32 {
+    const at = way_at.get(look.part).get(look.high);
+    return cell.lifted(tile(at, @intCast(x % at.w), @intCast(y % at.h)), lift);
+}
+
+const fall_at = blk: {
+    @setEvalBranchQuota(100_000_000);
+    var out: std.EnumArray(fall.Part, [2]Piece) = undefined;
+    for (std.enums.values(fall.Part)) |part| for ([_]bool{ false, true }, 0..) |mirrored, i| {
+        out.getPtr(part)[i] = of(fall.paint(.{ .part = part, .mirrored = mirrored }));
+    };
+    break :blk out;
+};
+
+/// the map cell x, y tiles into a still part of a waterfall, `lift` tiles over its foot
+pub fn fall_tile(look: fall.Look, x: u32, y: u32, lift: u5) u32 {
+    std.debug.assert(!look.part.moves());
+    const at = fall_at.get(look.part)[@intFromBool(look.mirrored)];
+    return cell.lifted(tile(at, @intCast(x % at.w), @intCast(y % at.h)), lift);
+}
+
+/// the map cell of a moving part's column, `ahead` frames further than its place in the map is
+pub fn fall_water(look: fall.Look, x: u32, ahead: u2) u32 {
+    std.debug.assert(look.part.moves());
+    const at = fall_at.get(look.part)[@intFromBool(look.mirrored)];
+    const column = at.tx + @as(u8, @intCast(x % at.w));
+    const moving = cell.anim(column, at.ty, fall.frames, fall.ticks, true);
+    return cell.ahead(cell.second_page_tile(moving), ahead);
+}
+
+/// the ramp up to a felled giant, in the colours of the ground it stands on
+pub const ramps: std.EnumArray(grounds.High, Piece) = blk: {
+    var out: std.EnumArray(grounds.High, Piece) = undefined;
+    for (std.enums.values(grounds.High)) |high| out.set(high, of(way.ramp(high)));
+    break :blk out;
+};

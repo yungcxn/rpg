@@ -10,6 +10,7 @@ const air = @import("../air.zig");
 const ambience_call = @import("call.zig");
 const call_id = @import("call_id.zig");
 const game_fx_particle = @import("../../fx/particle.zig");
+const test_spots = @import("../../overworld/test_spots.zig");
 const game_overworld = @import("../../overworld.zig");
 const ambience = @import("../ambience.zig");
 const Where = @import("Where.zig");
@@ -246,10 +247,10 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
             ambience.sounds(still).levels.get(.rustle).drive,
         );
     }
-    for ([_][2]f32{ .{ 46, 27 }, .{ 6, 30 } }) |tile| for ([_]f32{ 0, 1 }) |windy| {
+    for (test_spots.lone_trees()) |tree| for ([_]f32{ 0, 1 }) |windy| {
         var p: game_fx_particle.Pool = .{};
         var where = probe.at_hour(12, @splat(world_ground.far));
-        where.at = .{ tile[0] * 16, tile[1] * 16 };
+        where.at = tree;
         where.weather = .{ .kind = .windy, .strength = windy };
         var shed: u32 = 0;
         for (0..60 * layout.ticks_per_second) |i| {

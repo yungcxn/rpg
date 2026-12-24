@@ -7,13 +7,13 @@ fx impact off
 weather clear
 clock 12
 ambience off
-tp 88 30
+tp 804 683
 tap left
 step 1
 tap attack
 step 12
 expect mob=banger:8 beds=0
-tp 84 30
+tp 800 684
 mob 8 hiss 1
 step 12
 mob 8 recover 60000

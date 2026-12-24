@@ -2,7 +2,7 @@
 # tripod's count in chaff (the lock's static), a lone grazer catching the player's scent (sniff)
 clock 11
 weather clear
-tp 78 27
+tp 446 692
 hold left
 step 1
 release
@@ -10,14 +10,14 @@ tap attack
 step 45
 tap attack
 step 45
-tp 51 47
+tp 582 295
 step 100
-cloud chaff 51 47 15
-cloud chaff 50 47 15
-cloud chaff 52 47 15
+cloud chaff 582 295 15
+cloud chaff 581 295 15
+cloud chaff 583 295 15
 step 120
-tp 40 35
+tp 488 632
 step 30
-cloud scent 26 35 15
-cloud scent 27 35 15
+cloud scent 474 632 15
+cloud scent 475 632 15
 step 240

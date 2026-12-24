@@ -5,6 +5,7 @@ const anim = @import("engine:shader/anim.zig");
 const fetch = @import("engine:shader/fetch.zig");
 const wind = @import("engine:shader/wind.zig");
 const push = @import("engine:shader/push.zig");
+const dither = @import("engine:shader/dither.zig");
 
 pub const sheet = @extern(*addrspace(.constant) fetch.Image(u32), .{
     .name = "sheet",
@@ -121,6 +122,21 @@ fn index_in(atlas: *addrspace(.constant) fetch.Image(u32), x: u32, y: u32) u32 {
 
 pub fn sheet_index(x: u32, y: u32) u32 {
     return index_in(sheet, x, y);
+}
+
+/// has this px of a sprite turned into shade, `tint` the scene's varying
+pub fn faded(tint: u32, quad: u32, x: i32, y: i32) bool {
+    if (tint >> layout.fades_shift & 1 == 0) return false;
+    const lowest = tint >> layout.mix_shift & (1 << layout.fades_shift - layout.mix_shift) - 1;
+    const row: u32 = @bitCast(y);
+    const up = layout.get(layout.Quad, "h_tiles", quad) * layout.tile_px - 1 - row;
+    const rank = dither.bayer4(@as(u32, @bitCast(x)) & 3, row & 3);
+    return rank + up / layout.fade_rows < lowest;
+}
+
+/// the next darker color
+pub fn darker(index: u32) u32 {
+    return push.pc.palette[index] >> layout.ramp_shift & 15;
 }
 
 pub fn menu_index(x: u32, y: u32) u32 {

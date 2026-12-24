@@ -4,18 +4,18 @@
 # the field at night and in the rain
 clock 12
 weather clear
-tp 40 30
+tp 510 589
 step 360
-tp 6 20
+tp 514 485
 step 360
-tp 48 14
+tp 243 352
 step 360
-tp 42 47
+tp 500 665
 step 360
-tp 58 32
+tp 551 613
 step 360
 clock 23
-tp 40 30
+tp 510 589
 step 360
 weather rain
 step 360

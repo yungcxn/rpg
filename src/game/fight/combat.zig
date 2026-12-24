@@ -128,7 +128,8 @@ pub const Move = enum(u8) {
     stage3,
     stage4,
     stage5,
-    // free for each of the cyborg's arms to name in its own file: they land as a light, as a heavy
+    // free for each of the cyborg's arms and the pirate's weapons to name in its own file: they
+    // land as a light, as a heavy
     arm_light1,
     arm_light2,
     arm_light3,
@@ -380,6 +381,8 @@ pub const Niche = struct {
     from_second: ?Move = null,
     // stamina the move costs each tick it runs, in health.part; empty, a held move lets go
     drain: u16 = 0,
+    // the dash breaks its wind up too, never the blow itself (the pirate's flag)
+    quits: bool = false,
 };
 
 /// what one attack key of an arm does, as data; an empty one does nothing
@@ -456,7 +459,8 @@ pub const Spec = struct {
     }
 
     // the tick a roll or parry may cut the move
-    pub fn cancel_at(self: Spec, landed: bool) u16 {
+    pub fn cancel_at(self: Spec, ticks: u32, landed: bool) u16 {
+        if (self.niche.quits and ticks < self.windup) return 0;
         return if (landed) @min(self.cancel_hit, self.cancel_from) else self.cancel_from;
     }
 
@@ -511,6 +515,10 @@ pub const Class = struct {
     // every class starts from the hedgecutter's (fight/class.zig class)
     moves: Table = .initFill(unreleased),
     lights: u8 = 3,
+    // its lights say themselves what follows them; else each goes on into the next
+    own_chains: bool = false,
+    // its system plays its swings on their own ticks, no move starts with one
+    own_swings: bool = false,
     spell: ?Move = null,
     finale: ?Move = null,
     armor: bool = false,

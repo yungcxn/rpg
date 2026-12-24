@@ -54,6 +54,7 @@ pub fn deinit(self: @This()) void {
 const Draw = struct {
     shadow: c.VkPipeline,
     scene: c.VkPipeline,
+    shade: c.VkPipeline,
     light: c.VkPipeline,
     stretch: c.VkPipeline,
     ui: c.VkPipeline,
@@ -61,6 +62,8 @@ const Draw = struct {
     set: c.VkDescriptorSet,
     ubo_offsets: [2]u32,
     instances: u32,
+    // the first instance that turns into shade and the one past the last, 0 and 0 without any
+    shades: [2]u32,
     push: *const layout.Push,
     // the sheet and its material, and the bodies new in them this frame
     sheet: c.VkImage,
@@ -158,7 +161,14 @@ pub fn record_command_buffer(
     const scene_attachments = [_]c.VkRenderingAttachmentInfo{attachment(draw.gbuf.view, none)};
     begin(cmd, draw.art, &scene_attachments);
     bind(cmd, draw.scene, art_area);
-    c.vkCmdDraw(cmd, 6, draw.instances, 0, 0);
+    const first = draw.shades[0];
+    if (first > 0) {
+        c.vkCmdDraw(cmd, 6, first, 0, 0);
+        c.vkCmdBindPipeline(cmd, c.VK_PIPELINE_BIND_POINT_GRAPHICS, draw.shade);
+        c.vkCmdDraw(cmd, 6, draw.shades[1] - first, 0, first);
+        c.vkCmdBindPipeline(cmd, c.VK_PIPELINE_BIND_POINT_GRAPHICS, draw.scene);
+    }
+    c.vkCmdDraw(cmd, 6, draw.instances - first, 0, first);
     c.vkCmdEndRendering(cmd);
     stamp(cmd, draw, .scene);
 

@@ -12,7 +12,7 @@ const px_blade = @import("px/blade.zig");
 const pose = @import("px/pose.zig");
 const compose = @import("px/compose.zig");
 const px_page = @import("px/page.zig");
-const shape = @import("px/shape.zig");
+const px_shape = @import("px/shape.zig");
 const px_synth = @import("px/synth.zig");
 const px_shadow = @import("px/shadow.zig");
 const view = @import("px/view.zig");
@@ -22,7 +22,7 @@ const px_grade = @import("px/grade.zig");
 const pair = @import("px/pair.zig");
 const diff = @import("px/diff.zig");
 const churn = @import("px/churn.zig");
-const smear = @import("px/smear.zig");
+const px_smear = @import("px/smear.zig");
 const grid_op = @import("px/grid_op.zig");
 const px_font = @import("px/font.zig");
 const tree_bud = @import("px/tree_bud.zig");
@@ -42,8 +42,8 @@ const groups = [_]Group{
     },
     .{
         .title = "drawn art: art made from specs and the user's pieces",
-        .commands = &(shape.commands ++ px_synth.commands ++ compose.commands ++
-            smear.commands ++
+        .commands = &(px_shape.commands ++ px_synth.commands ++ compose.commands ++
+            px_smear.commands ++
             px_flora.commands ++ px_font.commands),
     },
     .{

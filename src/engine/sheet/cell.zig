@@ -44,6 +44,22 @@ pub fn second_page_tile(cell_bits: u32) u32 {
     return @bitCast(flagged);
 }
 
+/// a moving map cell on the frame `frames` after the one its place in the map gives it
+pub fn ahead(cell_bits: u32, frames: u2) u32 {
+    var flagged: layout.Cell = @bitCast(cell_bits);
+    std.debug.assert(flagged.frames_minus1 > 0);
+    flagged.tint |= @as(u3, frames) << 1;
+    return @bitCast(flagged);
+}
+
+/// a still map cell standing `tiles` over its foot: what stands in it does so that much higher
+pub fn lifted(cell_bits: u32, tiles: u5) u32 {
+    var raised: layout.Cell = @bitCast(cell_bits);
+    std.debug.assert(raised.frames_minus1 == 0);
+    raised.ticks = tiles;
+    return @bitCast(raised);
+}
+
 pub fn sprite(x: f32, y: f32, c: u32, w: u8, h: u8) layout.Sprite {
     std.debug.assert(w <= layout.max_sprite_tiles and h <= layout.max_sprite_tiles);
     const size: layout.Size = .{ .w = @intCast(w), .h = @intCast(h) };

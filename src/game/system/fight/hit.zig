@@ -122,7 +122,7 @@ pub fn hit_mob(
     damage: u16,
     poise: u8,
     from: @Vector(2, i32),
-    sound: recipe.Id,
+    sound: ?recipe.Id,
 ) bool {
     const middle = scene.mobs.middle(i);
     const before = scene.mobs.hp[i];
@@ -162,7 +162,7 @@ pub fn hit_mob(
         system_fx_particle.spray_off(scene.parts, bled(scene, i), middle, foot, from, drops);
     }
     if (!down) {
-        scene.hit_cue(sound, scene.kit().hit.get(.mob), scene.pan_at(middle[0]));
+        if (sound) |own| scene.hit_cue(own, scene.kit().hit.get(.mob), scene.pan_at(middle[0]));
     } else wreck(scene, i);
     return damage > 0;
 }

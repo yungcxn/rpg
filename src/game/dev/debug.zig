@@ -881,13 +881,22 @@ fn fight(tick: usize) input_control.Actions {
     return actions;
 }
 
+// a tile right of the first grazer's home and one up: he spots him at once
+fn beside_grazer(game: *Game) [2]u16 {
+    const home = game_overworld.built.mob_homes[0];
+    const x = @divFloor(home[0], layout.tile_px) + 1;
+    const y = @divFloor(home[1], layout.tile_px) - 1;
+    game.teleport(x, y);
+    return .{ @intCast(x), @intCast(y) };
+}
+
 test "drawn every tick in every layer, the overlay changes nothing in the game" {
     const t = std.testing;
     var drawn = Game.init();
-    drawn.teleport(21, 23);
+    const x, const y = beside_grazer(&drawn);
     var hedge: Hedgecutter.Wall = .{
         .age = 0,
-        .at = .{ .{ 23, 22 }, .{ 23, 23 }, .{ 23, 24 } },
+        .at = .{ .{ x + 2, y - 1 }, .{ x + 2, y }, .{ x + 2, y + 1 } },
     };
     hedge.up.set(0);
     hedge.waiting.set(2);
@@ -913,7 +922,8 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
 test "layers: walls only in world and all, the mobs' boxes only in actors and all" {
     const t = std.testing;
     var game = Game.init();
-    game.teleport(21, 23);
+    _ = beside_grazer(&game);
+    test_util.wall_by(&game, .{ 1, 0 }, 3);
     var buf: [4096]layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
     const cam = camera.corner(&game.player, .{}, view);

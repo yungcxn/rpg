@@ -39,6 +39,7 @@ class Nox(Wolf):
     def cell(s):
         q = super().cell(); return cut_(q, s.clip, s.x) if s.clip else q
     def settle(s, n=6): yield from super().settle(min(n, 4))
+    floor = 5                                        # a smear ends here, px under his feet; game/night_moves.py: lower when he strikes towards us
     clip = None                                      # (x on the picture, side): only what is on that side of a rip is still here
     def tick(s):
         old = s.trail; s.x = max(14, min(160, s.x)); super().tick(); s.trail = [q for q in old if s.c.t - q[6] < 9]
@@ -50,7 +51,7 @@ class Nox(Wolf):
         l = s.level; k_ = 3 if h == 'r' else 4; pts = [(q[0] + q[k_][0] - s.x, q[1] - s.y + q[k_][1] - q[2] + s.lift) for q in T]; sh = s.at('rs' if h == 'r' else 'ls'); way = []
         for (a, b), (d, e) in zip(pts, pts[1:]): m = max(1, round(math.dist((a, b), (d, e)) * 1.7)); way += [(a + (d - a) * j / m, b + (e - b) * j / m) for j in range(m)]
         N = len(way); L = (s.long + s.more) * s.sw + 3; ins, hot = set(), {}; eat = late * .2
-        if l == 3 and h == 'l' and T[-1][5] == 'rl': return {}      # both paws at once: one set of three, not a comb of six
+        if l == 3 and h == 'l' and T[-1][5] == 'rl' and s.dir in ('left', 'right'): return {}      # both paws at once: one set of three, not a comb of six
         if l == 3:
             for i, (a, b) in enumerate(way):
                 k = (i + 1) / N; g = (k - eat) / max(.01, 1 - eat)
@@ -65,7 +66,7 @@ class Nox(Wolf):
             for a, b in ins:                         # one lit side, no lace
                 for u, v in ((0, -1), (-1, 0)):
                     if (a + u, b + v) not in ins and noise2((a + u) // 3, (b + v) // 3, 6) > .3: px[a + u, b + v] = 'b'
-            return {q: v for q, v in px.items() if q[1] <= 5 + s.lift}
+            return {q: v for q, v in px.items() if q[1] <= s.floor + s.lift}
         for i, (a, b) in enumerate(way):
             k = (i + 1) / N
             if k < eat or eat >= 1: continue
@@ -79,7 +80,7 @@ class Nox(Wolf):
                     if e > M - (2, 2.6, 3.4)[l - 1] * g and g > .35 and late < 2: hot[q] = 'W' if l > 1 else 'e'
                 e += .5
         if not ins: return {}
-        x, y, t = s.x, s.y - s.lift, s.c.t; px = {q: hot.get(q) or sky(q[0] + x, q[1] + y, t, l) for q in ins}; px.update(rimmed(ins, l, t)); return {q: v for q, v in px.items() if q[1] <= 5 + s.lift}
+        x, y, t = s.x, s.y - s.lift, s.c.t; px = {q: hot.get(q) or sky(q[0] + x, q[1] + y, t, l) for q in ins}; px.update(rimmed(ins, l, t)); return {q: v for q, v in px.items() if q[1] <= s.floor + s.lift}
     def tips(s, h='r'):                              # px round his feet where the middle talon of a hand ends, as drawn
         a, b = s.at(h + 'h'); e = s.F.S(getattr(s.F, h + 'e')); d = math.dist((a, b), e[:2]) or 1; L = s.long + s.more; return (a + (a - e[0]) / d * L * .8, b + (b - e[1]) / d * L * .8) if getattr(s.p, h + 'h') else (a + (L * .8 * s.f if h == 'r' and s.dir in ('left', 'right') else 0), min(0, b + (0 if h == 'r' else L * .7)))
     def shed(s, sc, t):                              # what falls off it by itself
@@ -108,14 +109,21 @@ def arms_(B, F, me):
             B.cap(sh, e, 3.3, 3.3, m, g).cap(e, hd, 3.4, 3.0, m, g).ell(hd + d * .6, (3.1, 3.1, 2.7), m, g)
             for p, w, n in ((sh + V(0, -2.5, -1.5), (s * .55, -1.3, .55), 9), (sh * .5 + e * .5, (s * .9, -.8, .5), 7), (e, tuple(-d + V(s * .5, -.5, .6)), 12), (e * .5 + hd * .5, tuple(-d * .7 + V(s * .6, 0, .7)), 8)): B.tuft(p + V(s * 1.4, 0, .8), w, n, 2.4, m, g)
 def np_(v): return V(*v)
+def root_(F, S, me, h):                              # where a hand's talons spring from: (x, y, depth), the way they point, their hook, how much of their length is seen
+    hd, e = V(*getattr(F, h + 'h')), V(*getattr(F, h + 'e')); own = getattr(me.p, h + 'h'); d = getattr(me.p, h + 'd'); s = -1 if h == 'r' else 1
+    if own is None: d = V(0, 1, -.12) if h == 'r' else V(s * .1, .62, -.8)
+    else: d = V(s * d[0], d[1], d[2]) if d else hd - e
+    d = d / (math.hypot(*d) + 1e-6); a = S(hd); b = S(hd + d * 6); ux, uy = (b[0] - a[0]) / 6, (b[1] - a[1]) / 6; n = math.hypot(ux, uy); f = max(.5, min(1, n)); u0 = (ux / n, uy / n) if n > .15 else (0, 1); vx, vy = -u0[1], u0[0]
+    if vy < 0 or (abs(vy) < .3 and vx * (1 if (beast.YAW[me.dir] + me.p.spin) % 360 < 180 else -1) > 0): vx, vy = -vx, -vy       # they hook toward the ground
+    return a, u0, (vx, vy), f
+def ends_(F, S, me, h):                              # the px where its three talons end, none under the ground
+    a, u0, (vx, vy), f = root_(F, S, me, h); L = me.long + me.more; l = me.level; out = []
+    for j in (0, 1, 2): o = (j - 1) * (2.2 + .4 * l); w0 = math.radians((j - 1) * (7, 11, 15)[l - 1] * (1 if L < 26 else .5)); ux, uy = u0[0] * math.cos(w0) - u0[1] * math.sin(w0), u0[0] * math.sin(w0) + u0[1] * math.cos(w0); m = L * f * (.8, 1, .72)[j]; k = m * .2 * (1 if L < 24 else .6); out.append((a[0] + ux * m - u0[1] * o + vx * k, min(a[1] - .5 + uy * m + u0[0] * o + vy * k, 1 + a[2] * .25)))
+    return out
 def talons_(px, F, S, dep, me):                      # three drawn sickles a hand, bent, thick at the root, as long as the night has run down them
     l = me.level; L = me.long + me.more; W = (1.0, 1.3, 1.9)[l - 1]; done = {}
     for h in 'lr':
-        hd, e = V(*getattr(F, h + 'h')), V(*getattr(F, h + 'e')); own = getattr(me.p, h + 'h'); d = getattr(me.p, h + 'd'); s = -1 if h == 'r' else 1
-        if own is None: d = V(0, 1, -.12) if h == 'r' else V(s * .1, .62, -.8)
-        else: d = V(s * d[0], d[1], d[2]) if d else hd - e
-        d = d / (math.hypot(*d) + 1e-6); a = S(hd); b = S(hd + d * 6); ux, uy = (b[0] - a[0]) / 6, (b[1] - a[1]) / 6; n = math.hypot(ux, uy); f = max(.5, min(1, n)); u0 = (ux / n, uy / n) if n > .15 else (0, 1); vx, vy = -u0[1], u0[0]
-        if vy < 0 or (abs(vy) < .3 and vx * (1 if (beast.YAW[me.dir] + me.p.spin) % 360 < 180 else -1) > 0): vx, vy = -vx, -vy       # they hook toward the ground
+        a, u0, (vx, vy), f = root_(F, S, me, h)
         low = 1 + a[2] * .25; M = L * f; fan = (7, 11, 15)[l - 1] * (1 if L < 26 else .5)
         for j in (0, 2, 1):
             o = (j - 1) * (2.2 + .4 * l); w0 = math.radians((j - 1) * fan); ux, uy = u0[0] * math.cos(w0) - u0[1] * math.sin(w0), u0[0] * math.sin(w0) + u0[1] * math.cos(w0); m = M * (.8, 1, .72)[j]; i = 0.

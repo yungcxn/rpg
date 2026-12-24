@@ -2,14 +2,15 @@
 # men: facing right only (they fight from the side, left mirrors), without weapon: the mockup's own scenes run (tricorn.py Dead, Crew's
 # steps) and each frame is one of theirs; the walk and the stand are the same poses with the cloth's wave laid into the loop.
 # skull: from the side the strips' own frames, from the front and from behind drawn here (FRONT, BACK_, TRAIL).
-# -> scratch/pirate/game/crew/crew_<level>.png (a row a man and move, 64 px a frame, feet at 32, 56), crew_<level>_marks.txt as game.py's
+# -> assets/pirate/crew/crew_<level>.png (a row a man and move, 64 px a frame, feet at 32, 56), crew_<level>.txt a line a frame as game.py's, a man's with
+# the left and top of his face; the pictures of look go to scratch/pirate/game/crew. the build packs them (tool/derive/crew_pack.zig)
 import functools, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from game import *
 import tricorn as T
 from moves import P, WALK
 CALM = 3.4                                           # a plait's swing at most: in a held frame a wider one stands torn in the air
-F_ = T.F_; DIR = os.path.join(GAME, 'crew'); KINDS = ('sabre', 'pike', 'axe'); SCENES = {1: ('a_heavy',), 2: ('a_heavy', 'a_rule', 'a_big'), 3: ('a_heavy', 'a_fight')}
+F_ = T.F_; DIR = os.path.join(GAME, 'crew'); OUT = os.path.join(ROOT, 'assets/pirate/crew'); KINDS = ('sabre', 'pike', 'axe'); SCENES = {1: ('a_heavy',), 2: ('a_heavy', 'a_rule', 'a_big'), 3: ('a_heavy', 'a_fight')}
 RESTS = (P(near=(8, -7), feet=F_(4, -4), lean=.06), P(near=(10, -8), feet=F_(4, -4), lean=.06), P(near=(5, -8), far=(8, -6), feet=F_(4, -4), lean=.06)); RESTANG = (-32, -86, -128)
 FACE = ((-1, -16), (6, -10)); KEPT = 'sink lean head near far feet'.split()
 def flat_(v): return tuple(x for q in v for x in flat_(q)) if isinstance(v, tuple) else (None if v is None else round(v, 3),)
@@ -107,10 +108,11 @@ def flames_(v, t):                                   # six tongues, blown up beh
     return out_
 def trail(v, t):
     rows_ = TRAIL[t // 2 % 2]; rows_ = [r[::-1] for r in rows_] if t // 4 % 2 else rows_; n = 4 if v < 1.2 else 2 if v < 1.6 else 0; rows_ = rows_[:4] + rows_[4 + n:]; return {(x - 6, y - 5): c for y, r in enumerate(rows_) for x, c in enumerate(r) if c != '.'}
-def skull(l, f, jaw, nod, vx, t, lit=True):
+def skull(l, f, jaw, nod, vx, t, lit=True, bare=False):     # bare: the bone alone, no ink, blades or fire: what falls to ash (T 578)
     l = l if lit else 1
     if f == 'right':
         got = []; b = T.Bite(stage_(), type('Flag', (), dict(level=l)), 0, 0, 0, lit); stage_().acts.pop(); b.t, b.jaw, b.nod, b.vx = t, jaw, nod, vx
+        if bare: return b.px()
         b.draw(type('Sheet', (), dict(flat=lambda *a: None, put=lambda c, *a, **k: got.append(c.px)))); return got[0]
     top, under = (FRONT if f == 'down' else BACK_)[l - 1]; h, w, j, low = len(top), len(top[0]) // 2, round(jaw) if f == 'down' else min(1, round(jaw)), int(nod >= 2); q = {}; put = lambda rows_, x0, y0: q.update({(x0 + x, y0 + y): c for y, r in enumerate(rows_) for x, c in enumerate(r) if c != '.'})
     open_ = max(j, low); q.update({(x, y - 2): 'k' if f == 'down' else 'b' if abs(x) > w - 4 else 'n' for y in range(low, open_) for x in range(2 - w, w - 1)}); put(under, -w, open_ - 2); put(top, -w, low - h - 2)
@@ -119,6 +121,7 @@ def skull(l, f, jaw, nod, vx, t, lit=True):
         if f == 'up': k = KNOT[l - 1].split(); k = k if t // 3 % 2 else k[:-1] + [k[-1][1:] + '.']; put(k, -(len(k[0]) // 2), y0 + len(cloth) - 1)
         elif l > 1: [q.__setitem__((a, b + low), T.SK().eyeglow[l - 2][t // 3 % 2 == 0 if l == 2 else (t + a) % 4 == 0]) for a, b in GLOW[l - 1]]
     else: q = {k: {'W': 'b', 'y': 'n', 'b': 'n'}.get(v, v) for k, v in q.items()}
+    if bare: return q
     q = ink(q)
     if lit and l == 2:                               # its two blades lie behind it: before it when it flies from us
         b = {}; s = T.SK().steel[1]
@@ -130,17 +133,19 @@ def skull(l, f, jaw, nod, vx, t, lit=True):
 # (strip frame, jaw, nod, way) as bitten and nibble set them: out of the cloth, on its way, its teeth in the foe
 SKULL = dict(out=[(1, 0, 0, 0), (2, .4, 0, 2.048), (3, .8, 0, 2.62144), (4, 1.2, 1, 3.35544), (5, 1.6, 1, 4.29497), (6, 2, 1, 5.4), (7, 2.4, 1, 5.4), (8, 2.8, 2, 5.4)], fly=[(t, 3, 2, 5.4) for t in range(9, 17)], bite=[(17 + i, 0 if i % 4 < 2 else 2, 2 if i % 4 < 2 else 1, 0) for i in range(8)])
 DARK = SKULL['out'][:6] + [(7, 0, 2, 5.4)]
+BARE = [SKULL['bite'][0], SKULL['bite'][2], SKULL['fly'][0]]      # its teeth shut, open, on its way; the dark one's last
 def skulls(l):
     out_ = {('skull_' + n, f): [skull(l, f, j, nod, vx, t) for t, j, nod, vx in fr] for n, fr in SKULL.items() for f in FACINGS}
+    out_.update({('skull_bare', f): [skull(l, f, j, nod, vx, t, True, True) for t, j, nod, vx in BARE] + [skull(1, f, j, nod, vx, t, False, True) for t, j, nod, vx in DARK[-1:] if l == 1] for f in FACINGS})
     if l == 1: out_.update({('skull_dark', f): [skull(1, f, j, nod, vx, t, False) for t, j, nod, vx in DARK] for f in FACINGS})
     return out_
 def rows_of(l):                                      # [(move, facing, [(px, ticks, hand, off, angle, hit)])]
     out_ = [(n, 'right', [(m.px, m.ticks, m.near, m.far, m.ang, m.hit) for m in r]) for n, r in men(l).items()]
     return out_ + [(n, f, [(px, 2, None, None, None, 'bite' if n == 'skull_bite' and i == 0 else '') for i, px in enumerate(r)]) for (n, f), r in skulls(l).items()]
-def heads(l):                                        # where the 7 x 7 face lies in the cell, its left and top: for the face turned about and the axe man's fire
-    return [f'{n} {i} {-1 + round(p.head[0] + 12 * p.lean) + X0},{-16 + round(p.sink) + round(p.head[1]) + BREATH[p.i % 8] + Y0}' for n, r in men(l).items() for i, m in enumerate(r) for p in [m.args['p']]]
+def heads(l):                                        # where the 7 x 7 face lies in the cell, its left and top: for his eyes and the axe man's fire
+    return {(n, i): f'{-1 + round(p.head[0] + 12 * p.lean) + X0},{-16 + round(p.sink) + round(p.head[1]) + BREATH[p.i % 8] + Y0}' for n, r in men(l).items() for i, m in enumerate(r) for p in [m.args['p']]}
 def export(l):
-    rows_ = rows_of(l); os.makedirs(DIR, exist_ok=True); im = Image.new('RGBA', (max(len(r) for *_, r in rows_) * CELL, len(rows_) * CELL)); p = im.load(); marks, seen_, tiles, bad = [], set(), 0, []
+    rows_ = rows_of(l); face = heads(l); os.makedirs(OUT, exist_ok=True); im = Image.new('RGBA', (max(len(r) for *_, r in rows_) * CELL, len(rows_) * CELL)); p = im.load(); marks, seen_, tiles, bad = [], set(), 0, []
     say = lambda h: f'{h[0] + X0},{h[1] + Y0}' if h else '-'; num = lambda v: '-' if v is None else str(round(v))
     for r, (n, f, fr) in enumerate(rows_):
         for i, (px, ticks, a, b, ang, hit) in enumerate(fr):
@@ -148,8 +153,8 @@ def export(l):
                 if not (0 <= x + X0 < CELL and 0 <= y + Y0 < CELL): bad.append(f'{n} {f} {i}: px at {x},{y} past the cell'); break
                 p[i * CELL + x + X0, r * CELL + y + Y0] = RGB[c] + (255,)
             if frozenset(px.items()) not in seen_: seen_.add(frozenset(px.items())); tiles += boxed(px)
-            marks.append(f'{n} {f} {i} ticks {ticks} hand {say(a)} {num(ang)} off {say(b)} -' + (f' hit {hit}' if hit else ''))
-    im.save(f'{DIR}/crew_{l}.png'); open(f'{DIR}/crew_{l}_marks.txt', 'w').write('\n'.join(marks) + '\n'); open(f'{DIR}/crew_{l}_heads.txt', 'w').write('\n'.join(heads(l)) + '\n')
+            marks.append(f'{n} {f} {i} ticks {ticks} hand {say(a)} {num(ang)} off {say(b)} -' + (f' head {face[n, i]}' if (n, i) in face else '') + (f' hit {hit}' if hit else ''))
+    im.save(f'{OUT}/crew_{l}.png'); open(f'{OUT}/crew_{l}.txt', 'w').write('\n'.join(marks) + '\n')
     m = {frozenset(q[0].items()) for n, _, r in rows_ if n[:5] != 'skull' for q in r}; print(f'level {l}: {len(rows_)} rows {len(marks)} frames, {len(m)} bodies of men, {len(seen_) - len(m)} skulls, {tiles} tiles;', bad[:9] or 'all inside their cells')
 def look(l, k=3, wide=12):                          # a man's moves in a line, his weapon in hand; the skull from the side, the front, behind, 7 px over the grass
     W_, H_ = 58, 66; lines, S = [], skulls(l)

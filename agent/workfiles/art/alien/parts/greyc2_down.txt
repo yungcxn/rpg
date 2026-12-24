@@ -4,18 +4,17 @@ beat float 0,0 0,-1 0,-1 0,-1 0,0 0,0 0,1 0,0
 beat fone 0,0 0,0 -1,-1 -1,-1 -1,-1 0,0 0,0 0,0
 beat ftwo 0,0 -1,0 -1,0 -1,1 -1,1 0,1 0,0 0,0
 beat fthree 0,1 0,1 0,0 0,0 0,0 0,0 0,1 0,1
-part feelers at 19 22 on body move lag z 0
-...pp................pp...
-...pp................pp...
-...pww..............wwp...
-...ppppppp......ppppppp...
-....wppppppp..pppppppw....
-.....wwppppp..pppppww.....
-pp..ppwwwppp..pppwwwpp..pp
-ppp.pppwpwpw..wpwpwppp.ppp
-.wpppppppwww..wwwpppppppw.
-..wppppppwww..wwwppppppw..
-...wwwwwww......wwwwwww...
+part feelers at 21 23 on body move lag z 0
+...pp............pp...
+...pw............wp...
+...pwppp......pppwp...
+...pwppppp..pppppwp...
+....wwpppp..ppppww....
+pp.ppwpppp..ppppwpp.pp
+pppppppwpw..wpwppppppp
+pppppppwww..wwwppppppp
+.wpppppwww..wwwpppppw.
+..wwwwwww....wwwwwww..
 part legs at 28 38 move still z 1
 .yynnnn.
 Wyynnnnn
@@ -63,25 +62,35 @@ W.y..........n.W
 part chin at 28 27 on head move still z 1
 k......k
 k......k
-part g-shard1 at 15 20 on body move fone z 6
-..k............................k..
-.ksk..........................ksk.
-kssuk........................kussk
-ksuuk........................kuusk
-kssuk........................kussk
-kssuk........................kussk
-ksssuk......................kusssk
-kssuuk......................kuussk
-.kssuk......................kussk.
-.ksssk......................ksssk.
-..kkk........................kkk..
-part g-shard2 at 12 31 on body move ftwo z 6
-.k....................................k.
-kskk................................kksk
-ksusk..............................ksusk
-ksusskk..........................kkssusk
-.kussssk........................kssssuk.
-.kuussssk......................kssssuuk.
-..kuusssk......................ksssuuk..
-...kkuusk......................ksuukk...
-.....kkk........................kkk.....
+part g-shard1 at 15 17 on body move fone z 6
+.k...................................
+kuk..................................
+kwWk.................................
+ksWk.................................
+kusWk................................
+.kusk................................
+..kuWk...........................kk..
+...kWWk.........................kWwk.
+....kk..........................kWsk.
+...............................kWWsuk
+...............................kWsuk.
+...............................ksuk..
+..............................kWuk...
+..............................ksk....
+.............................kWk.....
+.............................kWk.....
+..............................k......
+part g-shard2 at 12 29 on body move ftwo z 6
+.k....
+kukkk.
+kWwwuk
+kWWsuk
+.kWsuk
+.kWsuk
+..ksuk
+..kWuk
+..kWuk
+...ksk
+...kWk
+...kWk
+....k.

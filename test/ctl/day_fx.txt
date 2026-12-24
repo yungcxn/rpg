@@ -3,7 +3,7 @@
 # 2026-11-28: shadows 8.0% changed, luma 0.628 -> 0.614; clouds 17.3%, luma -> 0.584
 pause
 clock 8
-tp 38 27
+tp 488 643
 fx clouds off
 fx wind off
 fx shadows off
@@ -27,22 +27,21 @@ fx wind on
 probe
 expect diff>0.1
 # a tree just left of the view still throws its evening shadow in (it reached in only partly
-# while shadows were found on screen): the side strips darken, 0.616 -> 0.581 (2026-11-28),
-# -> 0.598 since flat shadow light stopped stippling (2026-11-29)
+# while shadows were found on screen): the side strips darken, 0.499 -> 0.454 (2026-12-24)
 clock 18.5
-tp 56 24
+tp 575 613
 fx shadows off
 step 2
 probe
 fx shadows on
 step 1
 probe
-expect diff>5 edge<0.607
+expect diff>5 edge<0.48
 # terrain: a plateau (a stamp with heights, assets/elevation.png) throws its morning shadow
 # west over the grass. shadows on change 11.5% here, 3.3% without its blocks (2026-12-23)
 clock 9
 fx clouds off
-tp 77 11
+tp 603 594
 fx shadows off
 step 2
 probe

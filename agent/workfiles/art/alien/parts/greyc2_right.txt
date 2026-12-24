@@ -61,25 +61,19 @@ nyyyykkkyynn
 ....nnnyyyn.
 ......nnynn.
 .......nnn..
-part g-shard1 at 15 20 on body move fone z 6
-..k...
-.ksk..
-kssuk.
-ksuuk.
-kssuk.
-kssuk.
-ksssuk
-kssuuk
-.kssuk
-.ksssk
-..kkk.
-part g-shard2 at 13 31 on body move ftwo z 6
-.k.......
-kskk.....
-ksusk....
-ksusskk..
-.kussssk.
-.kuussssk
-..kuusssk
-...kkuusk
-.....kkk.
+part g-shard1 at 11 18 on body move fone z 6
+.k.........
+kWk........
+kwWk.......
+kwsWkk.....
+kuusWWk....
+.kkuusWkk..
+...kkkusWk.
+......kkWWk
+........kk.
+part g-shard2 at 8 30 on body move ftwo z 6
+.k........
+kWkkkkkkk.
+kwWWWWWWWk
+.kwuuukkk.
+..kkkk....

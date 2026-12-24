@@ -15,6 +15,8 @@ const layout = @import("engine:shader/layout.zig");
 test "sounds: steps while walking, roll, pickup, bag, item switch" {
     const t = std.testing;
     var game = Game.init_plain();
+    game.mobs.n = 0;
+    test_util.feet_at(&game, test_util.ground_run(&game, .{ .surface = .grass }, 12));
     var heard: audio_sfx.Set = .empty;
     for (0..60) |_| {
         game.step(test_util.press(.right));

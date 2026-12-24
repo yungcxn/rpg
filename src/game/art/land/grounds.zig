@@ -20,6 +20,25 @@ pub const Ground = enum {
     heaps_deep,
 };
 
+/// the grounds high land ends with
+pub const High = enum {
+    lawn,
+    heather,
+    grass,
+    shade,
+
+    /// the one fill its edge pieces show
+    pub fn fill(high: High) Piece.Paint {
+        const ground: Ground = switch (high) {
+            .lawn => .lawn,
+            .heather => .heather,
+            .grass => .grass,
+            .shade => .shade,
+        };
+        return looks.get(ground).fills[0];
+    }
+};
+
 /// what becomes of an edge tile's parts, each drawn in a colour of its own (`part`): its fill and
 /// the second px from the border show the ground, the rest is said here; null: the ground too
 pub const Edge = struct {
@@ -65,8 +84,8 @@ pub const looks: std.EnumArray(Ground, Look) = .init(.{
     },
     .moss = .{
         .fills = paints(.{land_drawn.land.green}),
-        .rare = paints(.{land_drawn.land.green_a}),
-        .rare_percent = 50,
+        .rare = scattered(land_drawn.land.green_a),
+        .rare_percent = 35,
         .edge = .blades(.green),
     },
     .lawn = .{ .fills = paints(.{land_drawn.land.lime}), .edge = .blades(.lime) },
@@ -121,6 +140,16 @@ pub const looks: std.EnumArray(Ground, Look) = .init(.{
         .edge = .{},
     },
 });
+
+// a tile's mark in other places of it: in the middle of each it would show the map's grid
+fn scattered(comptime of: Piece) []const Piece.Paint {
+    return &.{
+        .{ .of = of, .swaps = &.{}, .moved = .{ 3, 2 } },
+        .{ .of = of, .swaps = &.{}, .moved = .{ 13, 14 } },
+        .{ .of = of, .swaps = &.{}, .moved = .{ 12, 3 } },
+        .{ .of = of, .swaps = &.{}, .moved = .{ 1, 15 } },
+    };
+}
 
 fn paints(comptime list: anytype) []const Piece.Paint {
     var out: [list.len]Piece.Paint = undefined;

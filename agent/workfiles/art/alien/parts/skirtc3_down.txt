@@ -67,11 +67,10 @@ part mantle at 24 28 on body move still z 4
 rrrwwk....krrwww
 rrwkwk....krwkww
 rwwkk......kkwww
-part s-tail at 29 36 move still z 2
-pppwww
-pppwww
+part s-coal at 29 30 on body move still z 4
 .kkkk.
-.1111.
-.1ss1.
-.1ss1.
-..11..
+k1111k
+11ss11
+k1ss1k
+.k11k.
+..kk..

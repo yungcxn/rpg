@@ -3,6 +3,7 @@
 const std = @import("std");
 const world_grid = @import("world/grid.zig");
 const air = @import("world/air.zig");
+const meadow = @import("world/meadow.zig");
 const baked = @import("overworld/baked.zig");
 const blob = @import("blob");
 const draw = @import("engine:draw.zig");
@@ -49,11 +50,13 @@ pub fn map_image() draw.Image {
 
 pub fn air_land() air.Land {
     return .{
-        .trees = built.trees,
-        .solid = &grids.solid,
-        .near = &grids.near,
-        .meadows = built.fireflies,
+        .crowns = &grids.crowns,
+        .ground = meadow_ground(),
     };
+}
+
+pub fn meadow_ground() meadow.Ground {
+    return .{ .surface = &grids.surface, .solid = &grids.solid, .near = &grids.near };
 }
 
 test "the overworld read at comptime equals the blob read at run time, every field" {
@@ -69,6 +72,9 @@ test "the overworld read at comptime equals the blob read at run time, every fie
 
 test {
     _ = @import("overworld/test_overworld.zig");
+    _ = @import("overworld/test_spots.zig");
+    _ = @import("overworld/hollows.zig");
+    _ = @import("overworld/painted.zig");
 }
 
 /// the tile a whole px lies in, clamped onto the map
@@ -76,4 +82,12 @@ pub fn tile_index(at: [2]i32) usize {
     const col = std.math.clamp(tile_grid.tile_of(at[0]), 0, world_grid.w - 1);
     const row = std.math.clamp(tile_grid.tile_of(at[1]), 0, world_grid.h - 1);
     return @intCast(row * world_grid.w + col);
+}
+
+/// a tile's top left, px
+pub fn tile_corner(index: usize) [2]f32 {
+    return .{
+        @floatFromInt(index % world_grid.w * layout.tile_px),
+        @floatFromInt(index / world_grid.w * layout.tile_px),
+    };
 }

@@ -1,6 +1,7 @@
 //! writes a live session as a scenario file that test/runner.zig replays headless
 
 const std = @import("std");
+const game_overworld = @import("../overworld.zig");
 const fixed = @import("engine:fixed.zig");
 const input_control = @import("../input/control.zig");
 const Game = @import("../Game.zig");
@@ -70,10 +71,11 @@ test "held actions become hold, release and step lines; sim commands are kept" {
     try recorder.tick(.empty);
 
     var game = Game.init();
+    const spawn = game_overworld.built.spawn;
     try recorder.finish(&game.player, game.tick);
     try t.expectEqualStrings(
-        "step 3\ntp 40 30\nrelease\nhold right run\nstep 5\nrelease\nstep 1\n" ++
-            "expect tick=0 x=640 y=464\n",
+        comptime "step 3\ntp 40 30\nrelease\nhold right run\nstep 5\nrelease\nstep 1\n" ++
+            std.fmt.comptimePrint("expect tick=0 x={d} y={d}\n", .{ spawn[0], spawn[1] }),
         writer.buffered(),
     );
 }

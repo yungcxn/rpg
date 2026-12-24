@@ -639,12 +639,16 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
             p.fighter(), own.states, own.steps,
         });
     }
-    // the pirate, every hat reached by the bow
-    var hatted = start;
-    hatted.form = .pirate;
-    hatted.hats.levels = .initFill(3);
-    const own = try walk_from(hatted, .{}, &cover);
-    std.debug.print("pirate walk: {d} states, {d} transitions\n", .{ own.states, own.steps });
+    // the pirate at each level, every hat reached by the bow
+    for (1..4) |level| {
+        var hatted = start;
+        hatted.form = .pirate;
+        hatted.hats.levels = .initFill(@intCast(level));
+        const own = try walk_from(hatted, .{}, &cover);
+        std.debug.print("pirate {d} walk: {d} states, {d} transitions\n", .{
+            level, own.states, own.steps,
+        });
+    }
     try std.testing.expectEqual(rows_total(), cover.count());
 }
 

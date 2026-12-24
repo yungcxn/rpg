@@ -6,9 +6,10 @@ const vk_result = @import("engine:Renderer/vk_result.zig");
 pipeline: c.VkPipeline,
 device: c.VkDevice,
 
-const Blend = enum { none, premultiplied, max };
+const Blend = enum { none, premultiplied, max, bits };
 
-// `blend`: plain writes, premultiplied alpha over the attachments, or the larger value
+// `blend`: plain writes, premultiplied alpha over the attachments, the larger value, or bits set in
+// an integer attachment and none cleared
 pub fn init(
     device: c.VkDevice,
     format: c.VkFormat,
@@ -97,7 +98,7 @@ pub fn init(
             c.VK_COLOR_COMPONENT_G_BIT |
             c.VK_COLOR_COMPONENT_B_BIT |
             c.VK_COLOR_COMPONENT_A_BIT,
-        .blendEnable = if (blend == .none) c.VK_FALSE else c.VK_TRUE,
+        .blendEnable = @intFromBool(blend == .premultiplied or blend == .max),
         // premultiplied alpha, 0 or 1: clear art pixels keep what is below
         .srcColorBlendFactor = c.VK_BLEND_FACTOR_ONE,
         .dstColorBlendFactor = c.VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA,
@@ -109,8 +110,8 @@ pub fn init(
 
     const color_blending = c.VkPipelineColorBlendStateCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
-        .logicOpEnable = c.VK_FALSE,
-        .logicOp = c.VK_LOGIC_OP_COPY,
+        .logicOpEnable = @intFromBool(blend == .bits),
+        .logicOp = c.VK_LOGIC_OP_OR,
         .attachmentCount = 1,
         .pAttachments = &color_blend_attachment,
     };

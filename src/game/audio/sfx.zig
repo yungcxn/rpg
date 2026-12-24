@@ -60,6 +60,10 @@ test "every sound has samples, all short but thunder and what is named here" {
             .ogre_blow_3, .ogre_blow_4, .cobra_death, .demon_cold => true,
             .suit_choke_1, .suit_choke_2, .suit_choke_3 => true,
             .cyborg_punch_load3_hold, .cyborg_punch_load4_hold, .cyborg_punch_load5_hold => true,
+            .flag_run_hold_1, .flag_run_hold_2, .flag_run_hold_3 => true,
+            .flag_charge_stage1_hold_1, .flag_charge_stage1_hold_2 => true,
+            .flag_charge_stage1_hold_3, .flag_charge_stage2_hold_2 => true,
+            .flag_charge_stage2_hold_3, .flag_charge_stage3_hold_3 => true,
             else => false,
         };
         const most: usize =
@@ -144,6 +148,9 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .demon_lit_3, .demon_gather, .demon_hurl_b => 1,
             // the click that runs along the staff as it leaps, picked by ear (2026-12-24)
             .cyborg_staff_jump_3 => 1,
+            // hard fronts of the flag's dry things, picked by ear (2026-12-24)
+            .flag_charge_stage2_3, .flag_skull_off1_2, .flag_rise_pike_2 => 1,
+            .flag_crew_cut_2, .flag_go_rags_2 => 1,
             else => 0,
         };
         var meter: Meter = .init(audio_synth.rate, 1);

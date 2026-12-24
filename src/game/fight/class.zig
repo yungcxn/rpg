@@ -101,7 +101,7 @@ pub const by_weapon = by_weapon: {
     for (std.enums.values(combat.Weapon)) |weapon| {
         const file = files.get(weapon);
         var built = file.finish(class(file.class, file.moves));
-        if (file.class.kind == .cyborg_arm) if (@TypeOf(file.raised) != @TypeOf(null)) {
+        if (@hasDecl(file, "raised")) if (@TypeOf(file.raised) != @TypeOf(null)) {
             var raised: [2]combat.Table = undefined;
             for (&raised, 0..) |*table, i| table.* = class(file.class, file.raised[i]).moves;
             const kept = raised;
@@ -161,7 +161,9 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
     }
 
     const own = combat.lights[0..base.lights];
-    for (own, 0..) |move, index| out.moves.getPtr(move).chain = own[(index + 1) % own.len];
+    if (!base.own_chains) for (own, 0..) |move, index| {
+        out.moves.getPtr(move).chain = own[(index + 1) % own.len];
+    };
     const full_momentum = combat.momentum_steps * combat.momentum_ticks;
     if (base.momentum) for (own) |move| if (out.moves.get(move).windup <= full_momentum)
         @compileError(@tagName(move) ++ ": no wind up left at full momentum");
@@ -303,7 +305,6 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         .vein = 2,
         .shadow = 2,
         .bloodslash = 3,
-        .flag = 2,
         .gun = 2,
         .anchor = 2,
         .cutlass = 2,

@@ -44,6 +44,25 @@ pub fn spend(self: *Homesick) void {
     self.since_hit = window_ticks;
 }
 
+/// he was set down elsewhere: nothing leads back
+pub fn forget(self: *Homesick) void {
+    self.spend();
+    self.next = 0;
+    self.len = 0;
+}
+
+test "set down elsewhere he has no way back, a hit there leads only as far as he stood there" {
+    const t = std.testing;
+    var homesick: Homesick = .{};
+    for (0..back_ticks + 7) |_| homesick.step(.{ 1, 1 }, true);
+    homesick.forget();
+    try t.expect(!homesick.open());
+    homesick.step(.{ 9, 9 }, false);
+    homesick.step(.{ 8, 8 }, true);
+    try t.expect(homesick.open());
+    try t.expectEqual(.{ 9, 9 }, homesick.back());
+}
+
 test "the path walked whole: every reachable ring state reads newest first, ends on back" {
     const t = std.testing;
     var homesick: Homesick = .{};

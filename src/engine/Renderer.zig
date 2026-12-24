@@ -29,6 +29,7 @@ const passes = RendererCommand.stamps_per_frame - 1;
 
 const scene_vert align(@alignOf(u32)) = @embedFile("scene_vertex_shader").*;
 const scene_frag align(@alignOf(u32)) = @embedFile("scene_fragment_shader").*;
+const shade_frag align(@alignOf(u32)) = @embedFile("shade_fragment_shader").*;
 const fill_vert align(@alignOf(u32)) = @embedFile("fill_vertex_shader").*;
 const light_frag align(@alignOf(u32)) = @embedFile("light_fragment_shader").*;
 const stretch_frag align(@alignOf(u32)) = @embedFile("stretch_fragment_shader").*;
@@ -42,6 +43,7 @@ queue: Queue,
 output: union(enum) { chain: SwapChain, offscreen: Offscreen },
 shadow_pipeline: Pipeline,
 scene_pipeline: Pipeline,
+shade_pipeline: Pipeline,
 light_pipeline: Pipeline,
 stretch_pipeline: Pipeline,
 ui_pipeline: Pipeline,
@@ -104,6 +106,14 @@ pub fn init(
         &scene_frag,
         .none,
     );
+    const shade_pipeline = try Pipeline.init(
+        base.device,
+        Resources.gbuf_format,
+        resources.pipeline_layout,
+        &scene_vert,
+        &shade_frag,
+        .bits,
+    );
     const light_pipeline = try Pipeline.init(
         base.device,
         Resources.lit_format,
@@ -148,6 +158,7 @@ pub fn init(
         .output = output,
         .shadow_pipeline = shadow_pipeline,
         .scene_pipeline = scene_pipeline,
+        .shade_pipeline = shade_pipeline,
         .light_pipeline = light_pipeline,
         .stretch_pipeline = stretch_pipeline,
         .ui_pipeline = ui_pipeline,
@@ -172,6 +183,7 @@ pub fn deinit(self: *@This()) vk_result.Error!void {
     self.ui_pipeline.deinit();
     self.stretch_pipeline.deinit();
     self.light_pipeline.deinit();
+    self.shade_pipeline.deinit();
     self.scene_pipeline.deinit();
     self.shadow_pipeline.deinit();
     self.resources.deinit(alloc);
@@ -432,6 +444,7 @@ fn draw_frame(
         .{
             .shadow = self.shadow_pipeline.pipeline,
             .scene = self.scene_pipeline.pipeline,
+            .shade = self.shade_pipeline.pipeline,
             .light = self.light_pipeline.pipeline,
             .stretch = self.stretch_pipeline.pipeline,
             .ui = self.ui_pipeline.pipeline,
@@ -439,6 +452,7 @@ fn draw_frame(
             .set = resources.set,
             .ubo_offsets = .{ sprite_slot[0], light_slot[0] },
             .instances = 1 + sprite_slot[1],
+            .shades = shades_in(sprites[0..drawn.len]),
             .push = push,
             .sheet = resources.atlases.get(.sheet).img,
             .material = resources.atlases.get(.material).img,
@@ -630,6 +644,28 @@ pub fn render(self: *@This(), drawn: draw.Frame) vk_result.Error!void {
             fit_now.scale,
         );
     }
+}
+
+// the instances from the first sprite that turns into shade to past the last (instance 0 is the
+// map). they come in one run: a sprite between them would lie over all of their shade
+fn shades_in(sprites: []const layout.Sprite) [2]u32 {
+    const bit: u32 = 1 << @bitOffsetOf(layout.Cell, "shimmer");
+    var run: [2]u32 = .{ 0, 0 };
+    for (sprites, 1..) |one, instance| {
+        if (one.cell & bit == 0) continue;
+        if (run[0] == 0) run[0] = @intCast(instance);
+        run[1] = @intCast(instance + 1);
+    }
+    return run;
+}
+
+test "the run of sprites in shade, none without one" {
+    const still: layout.Cell = .{ .tx = 0, .ty = 0 };
+    const plain: layout.Sprite = .{ .x = 0, .y = 0, .cell = @bitCast(still), .size = 0 };
+    var fades = plain;
+    fades.cell |= 1 << @bitOffsetOf(layout.Cell, "shimmer");
+    try std.testing.expectEqual([2]u32{ 0, 0 }, shades_in(&.{ plain, plain }));
+    try std.testing.expectEqual([2]u32{ 2, 4 }, shades_in(&.{ plain, fades, fades, plain }));
 }
 
 test "rgb word" {

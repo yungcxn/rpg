@@ -10,6 +10,9 @@ const world_ground = @import("../world/ground.zig");
 const art_ground = @import("../art/ground.zig");
 const interactable = @import("../entity/interactable.zig");
 const entity_object = @import("../entity/object.zig");
+const things = @import("things.zig");
+const Drops = @import("Fall/Drops.zig");
+const woods = @import("woods.zig");
 const Stamp = @import("../art/base/Stamp.zig");
 
 pub const Placed = struct { stamp: Stamp, x: i32, y: i32 };
@@ -30,6 +33,9 @@ pub const Grids = extern struct {
     surface: [tiles]world_ground.Surface,
     near: [tiles]world_ground.Near,
     tall: [tiles]art_ground.flora.Plant,
+    woods: woods.Grid,
+    /// where a whole tree stands: its crown rustles, sheds leaves and drips
+    crowns: world_grid.Tiles.Solid,
 
     /// the layout in the name: an object of another layout fails the link
     pub const symbol = std.fmt.comptimePrint("overworld_grids_{x}", .{blob.stamp(Grids)});
@@ -48,9 +54,18 @@ pub const Built = struct { lists: Overworld, grids: *const Grids };
 
 /// what is placed, as lists read at comptime
 pub const Overworld = struct {
-    // the props by bottom, the flat ones apart: a frame draws each kind in its own pass
+    // by bottom; the standing ones apart: a frame draws each kind in its own pass
     flats: []const layout.Sprite,
+    // the bridges' and falls', in the order they lie on each other
+    decks: []const layout.Sprite,
     standing: []const layout.Sprite,
+    // the row each of `standing` stands on, px, which it is sorted by
+    standing_keys: []const i32,
+    rising: []const things.Rising,
+    sprays: []const Drops,
+    // the cliffs' sides that throw the sun's shade, by the side they look to
+    rims_west: []const layout.Sprite,
+    rims_east: []const layout.Sprite,
     stamps: []const Placed,
     // whole px, the tile corners below as well: where the player starts
     spawn: [2]i32,
@@ -62,8 +77,6 @@ pub const Overworld = struct {
     obj_kind: []const entity_object.Id,
     lamps: []const [2]f32,
     buzz: []const [2]f32,
-    fireflies: []const [2]f32,
-    trees: []const [2]f32,
     // whole px
     hazards: []const [4]i32,
     dummy: [2]i32,

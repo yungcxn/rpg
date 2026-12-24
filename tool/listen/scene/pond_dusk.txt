@@ -2,5 +2,5 @@
 # insects coming in from 19:30
 clock 18.5
 weather clear
-tp 48 14
+tp 243 352
 step 1800

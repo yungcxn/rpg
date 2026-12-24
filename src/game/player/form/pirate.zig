@@ -1,6 +1,8 @@
 //! the pirate: his speeds and gauge, a hat a weapon, and the body drawn out of the store
 
+const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const trig = @import("engine:trig.zig");
 const Form = @import("../Form.zig");
 const health = @import("../health.zig");
 const player_pace = @import("../pace.zig");
@@ -80,11 +82,12 @@ pub fn shown(player: *const Player) Shown {
         .walk => looped(player, gait(player, .walk, .walk_slung)),
         .run => looped(player, gait(player, .run, .run_slung)),
         .roll => dashing(player),
-        .attack => posed(
-            player,
-            fight_form_pirate.body(player.hats.set, player.move),
-            player.mode_ticks,
-        ),
+        .attack => {
+            const gain = level(player) - 1;
+            const ticks = player.mode_ticks;
+            const pose = fight_form_pirate.pose(player.hats.set, player.move, gain, ticks);
+            return posed(player, pose.move, pose.tick);
+        },
         .morph => posed(player, .idle, 0),
         .swap => posed(player, .swap, player.mode_ticks),
     };
@@ -101,7 +104,9 @@ fn gait(player: *const Player, plain: pirate_pack.Move, slung: pirate_pack.Move)
 }
 
 fn dashing(player: *const Player) Shown {
-    const strip = strip_of(player, .dash);
+    // away from the way he looks he hops back, the flag before him
+    const back = @reduce(.Add, player.roll_vel * player.dir.way()) < 0;
+    const strip = strip_of(player, if (back and player.hats.set == .tricorn) .hop else .dash);
     // the frame whose share of the dash has begun, counted up: no divide
     const passed = player.mode_ticks * strip.count;
     var at: u8 = 0;
@@ -134,6 +139,64 @@ fn ticks_of(strip: pirate_pack.Strip) u32 {
     var sum: u32 = 0;
     for (pirate_pack.table.ticks[strip.first..][0..strip.count]) |ticks| sum += ticks;
     return sum;
+}
+
+/// what his sword hand holds: where the fist is from his feet, px, the angle on the screen (0
+/// right, 90 down), how much of the length shows, whether it lies behind him
+pub const Grip = struct { fist: [2]f64, degrees: f64, long: f64, behind: bool };
+
+/// null: that hand is empty or not seen
+pub fn grip(player: *const Player) ?Grip {
+    const table = &pirate_pack.table;
+    const frame = shown(player).frame();
+    const angle = table.angle[frame];
+    const hand = table.hand[frame];
+    if (angle == pirate_pack.empty or std.mem.eql(i8, &hand, &pirate_pack.gone)) return null;
+    const left = player.dir == .left;
+    const x: f64 = @floatFromInt(hand[0]);
+    const degrees: f64 = @floatFromInt(angle);
+    const shown_share = @as(f64, @floatFromInt(table.long[frame])) / 100;
+    return .{
+        .fist = .{ if (left) -x else x, @floatFromInt(hand[1]) },
+        .degrees = if (left) 180 - degrees else degrees,
+        .long = shown_share * shortened(player, degrees),
+        .behind = table.flags[frame] & @backingInt(pirate_pack.Flag.behind) != 0,
+    };
+}
+
+// from the side the marks hold the pole's angle on the screen, not how much of it shows: a turn
+// laid down onto the ground is shorter where it comes towards us
+fn shortened(player: *const Player, degrees: f64) f64 {
+    if (player.dir == .up or player.dir == .down) return 1;
+    const squeezed = 1 - 0.66 * lying(player);
+    const aim = std.math.degreesToRadians(degrees);
+    const across = trig.cos(aim);
+    const down = trig.sin(aim) / squeezed;
+    return 1 / @sqrt(across * across + down * down);
+}
+
+// how far the flag's round lies on the ground, 0 to 1: it eases there and back
+fn lying(player: *const Player) f64 {
+    if (player.mode != .attack or player.hats.set != .tricorn) return 0;
+    const frame = player.mode_ticks / 2;
+    if (player.move == .light1) {
+        return 0.55 * if (frame < 14) 1 - rest_of(frame -| 3) else rest_of(frame - 13);
+    }
+    if (player.move == .light3) {
+        return if (frame < 17) 1 - rest_of(frame + 1) else rest_of(frame - 16);
+    }
+    // the third level's point comes out of the round
+    return if (player.move == .light4 and player.gain == 2) rest_of(frame + 1) else 0;
+}
+
+// what is left of a way after `frames`, each goes .55 of the rest
+fn rest_of(frames: u32) f64 {
+    const table = comptime table: {
+        var out: [12]f64 = undefined;
+        for (&out, 0..) |*left, i| left.* = std.math.pow(f64, 0.45, i);
+        break :table out;
+    };
+    return if (frames < table.len) table[frames] else 0;
 }
 
 /// his body with his feet where the figure `placed` stands

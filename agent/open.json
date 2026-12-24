@@ -44,6 +44,15 @@
           ]
         },
         {
+          "id": "layer-fix-claims",
+          "title": "layer --fix renames in files another session holds, past the hook",
+          "state": "ready",
+          "notes": [
+            "12-24: pirate's run renamed an import in three of cyborg's files; they kept it",
+            "fix: only files the session holds or nobody does, print the rest"
+          ]
+        },
+        {
           "id": "restore-enum-change",
           "title": "ctl restore of a dump into a library with a changed enum panics (index 170, len 37)",
           "state": "ready",
@@ -350,6 +359,14 @@
           ]
         },
         {
+          "id": "cyborg-arms-blink",
+          "title": "cyborg: after a hit his body blinks but the arm he holds stays drawn",
+          "state": "ready",
+          "notes": [
+            "read in code, not seen: view/form/cyborg/arms.zig asks no blink; view/blink.zig off()"
+          ]
+        },
+        {
           "id": "cyborg-weapons-page-5",
           "title": "cyborg: page 5: thirteen sound chapters, six directions each; eleven arms at rest",
           "state": "done",
@@ -468,7 +485,16 @@
           "notes": [
             "the breech (a) with the tongs' fuse heavy (b); front on the foe till he has the core",
             "pictures: px/form/cyborg_arsenal/heat ht_a_light, ht_b_heavy (its arm redrawn as a's)",
-            "12-24: bodies, drawing, sounds, rules green in iron/tree; next the view: iron/plan.txt"
+            "12-24: judged, green in its copy (cyborg4/iron); merge waits on the code seat: plan.txt"
+          ]
+        },
+        {
+          "id": "cyborg-arm-flash",
+          "title": "cyborg: the arm flashes white and vanishes with his body, every weapon",
+          "state": "idea",
+          "notes": [
+            "a blow turns his body white, the arm at rest stays coloured (seen 12-24)",
+            "the iron and the arm at rest vanish as he blinks (view/blink.zig), other held arms do not"
           ]
         },
         {
@@ -476,9 +502,17 @@
           "title": "wheel in game: the sleeper, the held drive that drags foes",
           "state": "ready",
           "notes": [
-            "after cyborg-game-base; pictures: px/form/cyborg_arsenal/spool",
-            "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt",
+            "12-24: drawn, sounds and mix done in the copy; next split, critic, reviewer (step 7)",
+            "plan, steps and rules: scratch/cyborg4/wheel/plan.txt; built in the copy (iron/tree)",
             "sounds picked 12-24: cyborg4/sound/r9/voice/wheel_a saw wheel"
+          ]
+        },
+        {
+          "id": "cyborg-fangs-drag-cost",
+          "title": "cyborg fangs: the held drag costs next to no stamina, 2 parts a tick",
+          "state": "idea",
+          "notes": [
+            "fight/form/cyborg/fangs.zig drag(): 50 s on the first bar; the wheel's drive takes 24"
           ]
         },
         {
@@ -1072,10 +1106,20 @@
         {
           "id": "pirate-flag-game",
           "title": "pirate: the black and gold flag in game: light, skull, the crew by level, its sounds",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "spec: art/pirate/tricorn.py, picks pirate-colours-*; crew fights with sense, 3 at most",
-            "sounds b b c d a d a d a from scratch/pirate/sound/flag, the mix balanced by the session"
+            "12-24: rules, drawing, sounds wired (Flag/Din.zig); left: look, listen, review, full gate"
+          ]
+        },
+        {
+          "id": "pirate-flag-small",
+          "title": "pirate: the flag's small rest: shadows under his men, a felled man's bones, by ear",
+          "state": "ready",
+          "notes": [
+            "the strips have a green oval under men and skull, a felled man 8 lumps (ours rags)",
+            "nobody has heard it in play yet: the small axe first, he wants no gong",
+            "damage, 36 ticks between a man's blows, hood 180 ticks are the session's numbers"
           ]
         },
         {
@@ -1193,14 +1237,14 @@
     },
     {
       "id": "wolf-form",
-      "title": "werewolf made anew: eight weapons, three mechanics each, then in game",
+      "title": "werewolf made anew: seven weapons, all picked, now into the game",
       "topic": "forms",
-      "state": "review",
+      "state": "running",
       "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
         "the user 12-23: \"just as if its a new morph. we screw the current mechanics\"",
-        "plans/form-wolf.txt: rules, the 24 sets; all is the session's proposal",
+        "plans/form-wolf.txt: rules, the sets; picked: kb/design/forms.txt werewolf weapons",
         "old moves in game go when the picks are built"
       ],
       "est": 270,
@@ -1229,11 +1273,79 @@
         {
           "id": "wolf-prowl-moves",
           "title": "werewolf: the picked body in game: every move, three levels, all four sides",
+          "state": "running",
+          "notes": [
+            "drawn: workfiles/art/wolf/game.py base -> scratch/wolf/game/base_<level>.png, .txt",
+            "next, needs the code seat: assets/wolf, packed as the pirate's (tool/bodies.zig)",
+            "level 3 is up to 35 px wide at rest, 46 in the gallop (today 24): hits, doors"
+          ]
+        },
+        {
+          "id": "wolf-claws-game",
+          "title": "werewolf: claws in game: the beast rises, clawed stacks, the last rake, sounds",
           "state": "ready",
           "notes": [
-            "left and back come from beast.py, 1 to 2 % of the px off the pick at rest",
-            "level 3 is up to 35 px wide (today 24): hits, doors",
-            "after the weapon picks; sheet-room first"
+            "drawn: game.py claws -> scratch/wolf/game/claws_*; rules in ticks: claws.txt there",
+            "ask first: gallop and dash put him back on all fours? recommended yes",
+            "old rakes and maul go out here; clips kept/wolf-claws-*"
+          ]
+        },
+        {
+          "id": "wolf-night-game",
+          "title": "werewolf: night in game: nightfall, quicker blows at night, sounds",
+          "state": "ready",
+          "notes": [
+            "drawn: game.py night -> scratch/wolf/game/night_*; rules in ticks: night.txt there",
+            "nightfall.py, night.py; clips kept/wolf-night-*; no agility stack, no sign"
+          ]
+        },
+        {
+          "id": "wolf-jaw-game",
+          "title": "werewolf: iron jaw in game: round his mouth, the spring throws him, sounds",
+          "state": "ready",
+          "notes": [
+            "drawn: game.py jaw -> scratch/wolf/game/jaw_*; rules in ticks: jaw.txt there",
+            "muzzle.py; clips kept/wolf-jaw-*"
+          ]
+        },
+        {
+          "id": "wolf-tree-game",
+          "title": "werewolf: tree in game: in his mouth, falls both ways, sounds",
+          "state": "ready",
+          "notes": [
+            "timber.py; clips kept/wolf-tree-*"
+          ]
+        },
+        {
+          "id": "wolf-bone-game",
+          "title": "werewolf: bone in game: gnawed sharp, buried, sounds",
+          "state": "ready",
+          "notes": [
+            "sharp.py; clips kept/wolf-bone-*"
+          ]
+        },
+        {
+          "id": "wolf-howl-game",
+          "title": "werewolf: howl in game: a full chest, fearshock as a status for all, sounds",
+          "state": "ready",
+          "notes": [
+            "fear.py; clips kept/wolf-howl-*; fearshock: kb/design/combat.txt statuses"
+          ]
+        },
+        {
+          "id": "wolf-ring-game",
+          "title": "werewolf: the ring in game: the pack circles, his blows push foes to it, sounds",
+          "state": "ready",
+          "notes": [
+            "pack.py a; clips kept/wolf-ring-*"
+          ]
+        },
+        {
+          "id": "wolf-swap-game",
+          "title": "werewolf: change of weapon in game: each its own way, seven weapons",
+          "state": "ready",
+          "notes": [
+            "swap.py; clips kept/wolf-swap-*; the Oldest left out"
           ]
         },
         {
@@ -1249,13 +1361,21 @@
         {
           "id": "wolf-weapons-page-2",
           "title": "werewolf: page 2: the merged sets, jaw on his head, tree in his mouth, the Oldest",
-          "state": "review",
+          "state": "done",
           "notes": [
-            "to choose: jaw look and moves, tree merge, the Oldest's look, three each",
-            "to confirm: claws with clawed, night, bone a and c, howl with fearshock",
-            "readings: kb/design/forms.txt werewolf weapons, plans/form-wolf.txt page 2"
-          ],
-          "page": "2026-12-24-wolf-weapons-2"
+            "answered 12-24: jaw a and b, tree a, bone, howl; night only quicker blows",
+            "open again: the Oldest's play (he only conducts), the claws' light held",
+            "picks frozen px for px in workfiles/art/wolf/kept; night's clips redone, no hare"
+          ]
+        },
+        {
+          "id": "wolf-weapons-page-3",
+          "title": "werewolf: page 3: he conducts the Oldest, three ways; claws' light held, three ways",
+          "state": "done",
+          "notes": [
+            "answered 12-24: the Oldest out as a weapon for now; claws' light held: a, the last rake",
+            "frozen in workfiles/art/wolf/kept; the Oldest's code in wolf/shelved"
+          ]
         },
         {
           "id": "morph-wolf",
@@ -1469,15 +1589,18 @@
           "state": "ready",
           "notes": [
             "built in a copy: scratch/mobs/stuck/tree, into main when the code seat comes",
-            "all four done there (tests, bots); left: into main, the walk, places, goldens",
-            "code seat: after pirate-body-game and world-land, before cyborg's next arms (12-24)"
+            "all four done there (tests, walk, bots, night); left: into main, places, goldens",
+            "code seat: after pirate's flag, cyborg's hot iron and world-land (world, 12-24)"
           ]
         },
         {
           "id": "mobs-heads",
           "title": "headless, imps, hellhound, gunslinger in game, one of each placed",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "built in the copy like mobs-stuck; headless done there 12-24 (tests, walk, bots)",
+            "next the imps, then hellhound, gunslinger; the design: scratch/mobs/heads/"
+          ]
         },
         {
           "id": "mobs-packs",
@@ -1539,111 +1662,6 @@
             "ogre, cobra, suit, demon: a, b or c each, or parts of several; no one heard them yet",
             "after the pick: free code as a new kind of recipe in tool/sfx.zig, then mob by mob",
             "sixteen other mobs later; tools, critic.txt in scratch/mobs/sound"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "dragon-form",
-      "title": "dragon form: a fearsome four legged dragon that ages with its levels",
-      "topic": "forms",
-      "state": "review",
-      "at": "2026-12-22 20:15",
-      "after": [],
-      "notes": [
-        "the user 2026-12-12: on all fours, far scarier; levels grow it old and fearsome",
-        "original design: Spyro only as the genre idea, no look, colors or shape of it",
-        "plans/form-dragon.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
-      ],
-      "est": 600,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "dragon-levels-page",
-          "title": "dragon: page: new sets of levels 2 and 3 to pick, level 1 as picked, moving",
-          "state": "review",
-          "notes": [
-            "the user 12-24: more original levels, cooler base sprites; current base and colours",
-            "kit workfiles/art/dragon (drake.py), briefs scratch/dragon/levels; then the weapon rounds",
-            "page up 12-24 (he said yes); rebuilt by scratch/dragon/page.py"
-          ],
-          "page": "2026-12-24-dragon-levels"
-        },
-        {
-          "id": "dragon-body-sides",
-          "title": "dragon: the picked body from the left and from behind, three levels",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "dragon-bodies-page",
-          "title": "dragon: review page 3: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: a Violet Elder as is, but many colours to choose from, violet with them",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r6_dragon*/; my pick: d,f"
-          ]
-        },
-        {
-          "id": "dragon-trees",
-          "title": "dragon: the four idea trees as a page: silhouettes, state, one key move each",
-          "state": "idea",
-          "notes": [
-            "after the body is picked: state and key moves of the pick"
-          ]
-        },
-        {
-          "id": "dragon-ages",
-          "title": "dragon: the picked body at its three ages, still, side and front",
-          "state": "idea",
-          "notes": [
-            "far scarier, not cute; each age told by outline, not colour"
-          ]
-        },
-        {
-          "id": "dragon-body",
-          "title": "dragon: model, idle, walk, slow turn; head and neck as a part of their own",
-          "state": "idea",
-          "notes": [
-            "the neck must show the swallowed lump and sweep alone"
-          ]
-        },
-        {
-          "id": "dragon-eat",
-          "title": "dragon: eats what it broke, the lump, the belly fire on the body",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "dragon-breath",
-          "title": "dragon: molten iron, its sweep, the cooling crust that blocks and bursts",
-          "state": "idea",
-          "notes": [
-            "a ground thing with a life: glows, sets, breaks; cap and overflow rule"
-          ]
-        },
-        {
-          "id": "dragon-parts",
-          "title": "dragon: claws, wings and tail as the three weapons, the lunge",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "dragon-morph",
-          "title": "dragon: the change in and back, voice, steps, iron door, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "dragon-levels-fit",
-          "title": "dragon: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
           ]
         }
       ]
@@ -1718,7 +1736,7 @@
           "notes": [
             "Shard, Nerve, Colony (pale grey, very light) new; the deep one is made the lamp fish",
             "grey, skirt, shell: levels near today's, clearer steps, growing a little is fine",
-            "all looks drawn 12-24, lamp fish moves; left: fixes, back views and gaits of the picks"
+            "all drawn, moving, critic's list fixed 12-24 night; left: a last cold look"
           ]
         },
         {
@@ -1727,7 +1745,7 @@
           "state": "running",
           "notes": [
             "three hybrids for Plumb, three for Red Arms; the rest one set each, as answered",
-            "12-24 evening: mantis, plumb, arms, lure drawn, no critic yet; then shard, cord, colony",
+            "all seven drawn; left: cord and colony fixes, shard's tail, a last cold look",
             "Shard and Nerve in new colours; no mob needs new sprites"
           ]
         },
@@ -1760,6 +1778,130 @@
         {
           "id": "alien-levels-fit",
           "title": "alien: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dragon-form",
+      "title": "dragon form: a fearsome four legged dragon that ages with its levels",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-22 20:15",
+      "after": [],
+      "notes": [
+        "the user 2026-12-12: on all fours, far scarier; levels grow it old and fearsome",
+        "original design: Spyro only as the genre idea, no look, colors or shape of it",
+        "plans/form-dragon.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
+      ],
+      "est": 600,
+      "begun": "2026-12-22 20:15",
+      "subs": [
+        {
+          "id": "dragon-levels-page",
+          "title": "dragon: page: new sets of levels 2 and 3 to pick, level 1 as picked, moving",
+          "state": "done",
+          "notes": [
+            "the user 12-24: more original levels, cooler base sprites; current base and colours",
+            "kit workfiles/art/dragon (drake.py), briefs scratch/dragon/levels; then the weapon rounds",
+            "page up 12-24 (he said yes); rebuilt by scratch/dragon/page.py"
+          ]
+        },
+        {
+          "id": "dragon-levels-page-2",
+          "title": "dragon: page 2: eight new sets, the whole dragon changes, at a glance only",
+          "state": "done",
+          "notes": [
+            "liked c (shut gate), more wing and tail, the late tail was too much; all of him changes",
+            "two sets on c's concept; free of the picked build from level 2 on, but red; agents",
+            "page up 12-24, my pick c; only levels standing, the pick gets his moves next"
+          ]
+        },
+        {
+          "id": "dragon-levels-page-3",
+          "title": "dragon: page 3: the sting again, smaller, new wings, each level a thing of its own",
+          "state": "ready",
+          "notes": [
+            "the user 12-24: sting liked; the sting too big, the wings boring; do not start yet",
+            "a level adds a specialty, particles, details; words: taste/forms.txt the dragon",
+            "why two rounds missed and what the brief needs: plans/form-dragon.txt answer"
+          ]
+        },
+        {
+          "id": "dragon-body-sides",
+          "title": "dragon: the picked body from the left and from behind, three levels",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "dragon-bodies-page",
+          "title": "dragon: review page 3: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: a Violet Elder as is, but many colours to choose from, violet with them",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r6_dragon*/; my pick: d,f"
+          ]
+        },
+        {
+          "id": "dragon-trees",
+          "title": "dragon: the four idea trees as a page: silhouettes, state, one key move each",
+          "state": "idea",
+          "notes": [
+            "after the body is picked: state and key moves of the pick"
+          ]
+        },
+        {
+          "id": "dragon-ages",
+          "title": "dragon: the picked body at its three ages, still, side and front",
+          "state": "idea",
+          "notes": [
+            "far scarier, not cute; each age told by outline, not colour"
+          ]
+        },
+        {
+          "id": "dragon-body",
+          "title": "dragon: model, idle, walk, slow turn; head and neck as a part of their own",
+          "state": "idea",
+          "notes": [
+            "the neck must show the swallowed lump and sweep alone"
+          ]
+        },
+        {
+          "id": "dragon-eat",
+          "title": "dragon: eats what it broke, the lump, the belly fire on the body",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "dragon-breath",
+          "title": "dragon: molten iron, its sweep, the cooling crust that blocks and bursts",
+          "state": "idea",
+          "notes": [
+            "a ground thing with a life: glows, sets, breaks; cap and overflow rule"
+          ]
+        },
+        {
+          "id": "dragon-parts",
+          "title": "dragon: claws, wings and tail as the three weapons, the lunge",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "dragon-morph",
+          "title": "dragon: the change in and back, voice, steps, iron door, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "dragon-levels-fit",
+          "title": "dragon: the picked levels in every strip, attack, passive and tree branch",
           "state": "idea",
           "notes": [
             "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
@@ -1907,7 +2049,7 @@
       "notes": [
         "the user 12-23: lean into my style; not nature only; no houses to enter; not a full world",
         "order: sketches from above, he picks; tilesets, he picks; then built. mobs: other job",
-        "today: one flat ground, 1 tile water, plateaus as loose stamps, straight roads"
+        "the wide land is in main since 12-24; places: workfiles/art/world/places.txt"
       ],
       "est": 1500,
       "begun": "2026-12-23 14:30",
@@ -2119,21 +2261,21 @@
         {
           "id": "world-land-ground",
           "title": "world: the painted map read by the build: grounds, edges, water, cliffs, heights",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "copy scratch/world/try: runs with falls and bridge water merged; seat after cyborg, pirate",
-            "done there 12-24: map tool reads the pngs, all places on new tiles, scene, air, fireflies",
-            "left: suit test (main newer), live, perf scenes, frame time, moss marks show the grid"
+            "scratch/world/try holds main up to 2943f1cb, its clone is gated; seat after cyborg",
+            "read cold 12-24: bad outlines stop the build, 5 files of tests run now, no divides",
+            "left: merge what pirate and cyborg change; scratch/world/clone is the clean version"
           ]
         },
         {
           "id": "world-land-woods",
           "title": "world: trees by hash over the view, giants, loose trees, flowers of each region",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "rows over the view plus a crown, sorted by foot; no lists",
-            "wired in scratch/world/try, seen in game; scratch/world/reports/woods.txt",
-            "left: lip as sprite over the crowns, giants' shade, sakura strands, great tree's place"
+            "12-24: 2200 loose trees, tall flowers by region, denser beds: open land was empty",
+            "left: giants' shade, sakura strands; the rim's lip needs no sprite (seen in game)"
           ]
         },
         {
@@ -2148,27 +2290,27 @@
         {
           "id": "world-falls-tiles",
           "title": "world: the river's three falls in the game: the picked veils cut, laid, moving",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "b veils at all three; small 11 wide 4 high at 463 127 and 429 170, big 24 x 6 at 534 79",
-            "merged into scratch/world/try 12-24 with drops, seen in game; the diff to read cold",
+            "merged into scratch/world/try 12-24 with drops, seen in game, read cold",
             "reports/falls.txt; picks/world-falls-small, -big still to copy (pirate holds picks/)"
           ]
         },
         {
           "id": "world-land-things",
           "title": "world: roads up, bridges, sea wall, lighthouse, wires, cable car, hollow giants",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "both reviewed and merged into scratch/world/try, seen in the running game",
             "reports/ways.txt, things.txt; bridges by region: show him in the game, then ask",
-            "left: wires, moving parts; black bars under the moon bridge, crowns hide 2 bridge ends"
+            "left: moving parts; rail's shade: water under bridges by gbuf.shade, not baked"
           ]
         },
         {
           "id": "world-land-links",
           "title": "world: a step through a hollow giant leads to the other side of its wood",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "built in scratch/world/try 12-24, filmed at all three kinds of end: good; done with main",
             "overworld/hollows.zig the pairs, system/world/hollow.zig the step, player/Passing.zig",
@@ -2178,7 +2320,7 @@
         {
           "id": "world-land",
           "title": "world: every place, mob and pickup on the new land; scenarios and goldens moved",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "start under the great tree; places.txt (places.py); test_shield.zig: wall, throwable near",
             "map.png and map_height.png become its source: plans/world.txt, build of the wide land",
@@ -2188,20 +2330,31 @@
         {
           "id": "world-tide",
           "title": "world: the shore follows the tide: creeks fill, banks go under, the flood carries him",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "reads Counters.sea_level; a height a tile corner, solid follows it",
+            "12-24: built in scratch/world/try_tide, water seen in game at low, half and high tide",
             "map_floor.png is the floor: (byte - 60) / 100 as sea_level, 255 never wet (compose.py)",
-            "wet feet, slow steps, then the beach for a little life; big_coast.py is the mock"
+            "left: run the carry, tests, wall, quay and wreck at flood, cost, goldens; after world-land"
           ]
         },
         {
           "id": "world-giant-shade",
           "title": "world: giants turn into their own shadow while he is behind; no other tree does",
+          "state": "done",
+          "notes": [
+            "built in scratch/world/try 12-24, filmed, like his pick: view/world/giant_shade.zig",
+            "two goldens (giant_shade, _half); its gate in clone; done with main",
+            "picks/world-giant-shade.png, scratch/world/woods/whole.py shade"
+          ]
+        },
+        {
+          "id": "world-moving-parts",
+          "title": "world: wheel, cabin and lamps move and glow, the mast hums, bridge rails' shade fixed",
           "state": "ready",
           "notes": [
-            "no giant is in the game before world-tiles and world-land",
-            "picks/world-giant-shade.png, scratch/world/woods/whole.py shade"
+            "the near rail of the moon bridge throws black bars on the water: gbuf.shade, not baked",
+            "dead/allow.txt keeps 2 lines for drawn.zig: pieces not laid yet, gone with this",
+            "ask him then: which bridge where; the red bow he picked stands nowhere"
           ]
         },
         {
@@ -2215,12 +2368,12 @@
       "id": "player-levels",
       "title": "player: five levels that slowly change him, passives, a set to pick",
       "topic": "forms",
-      "state": "review",
+      "state": "ready",
       "at": "2026-12-24 14:48",
       "after": [],
       "notes": [
         "the user 12-24: morphs look far more advanced than the base player and his weapons",
-        "plans/player-levels.txt: the six sets, stats, passives, cut ideas",
+        "plans/player-levels.txt: the picked open coat, its rules, the way into the game",
         "level 1 is today's man px for px; weapon-remaster comes after his pick"
       ],
       "est": 600,
@@ -2237,13 +2390,31 @@
         {
           "id": "player-levels-page-2",
           "title": "player: page 2: twelve new sets near hood, pelt and ember, small, clear steps",
-          "state": "review",
+          "state": "done",
           "notes": [
             "user 12-24: not huge, no fire power, no wolf, steps seen; plan round 2",
             "12-24 page 2 stands: eleven sets a to k, my pick a (The Turned Coat)",
             "The Long Wind (weathers) left out: its levels too alike in the fight; file kept"
-          ],
-          "page": "2026-12-24-player-levels-2"
+          ]
+        },
+        {
+          "id": "player-levels-page-3",
+          "title": "player: page 3: new sets round the turned coat, standing sprites only",
+          "state": "done",
+          "notes": [
+            "user 12-24: a most; b, d too; j, k least: no animals; hood small and beautiful",
+            "fights not on this page (not a rule); plan round 3",
+            "12-24 eight sets a to h, my pick a; grids in levels/drawn, page by drawn.py"
+          ]
+        },
+        {
+          "id": "player-levels-page-4",
+          "title": "player: page 4: A, C, G redrawn after his words, three new sets round them",
+          "state": "done",
+          "notes": [
+            "user 12-24: a no cross, new hood; c change more; g early levels new; six sets",
+            "12-24 a coat, b masked, c torn, d open, e thrown, f hooded (was g, my pick)"
+          ]
         },
         {
           "id": "player-levels-rule",
@@ -2254,8 +2425,18 @@
           ]
         },
         {
+          "id": "player-levels-kit",
+          "title": "player: the open coat in parts that hang on him, dressed over any pose",
+          "state": "ready",
+          "notes": [
+            "picked 12-24: D, The Open Coat, \"i love D, keep that!\"; spec levels/drawn/open.txt",
+            "plans/player-levels.txt into the game; start from him.py and turned.py",
+            "check: standing frames equal the picked grids px for px"
+          ]
+        },
+        {
           "id": "player-levels-strips",
-          "title": "player: the picked set over every move he has, four facings, rolls, casts",
+          "title": "player: the open coat over every move he has, four facings, rolls, casts",
           "state": "idea",
           "notes": [
             "about 65 moves; dressed by the kit, then looked at one by one",
@@ -2263,11 +2444,38 @@
           ]
         },
         {
-          "id": "player-levels-game",
-          "title": "player: levels in game: look, passives, level up, sounds, tree, hud",
+          "id": "player-levels-passives",
+          "title": "player: which body node gives which level, passives at 3 and 5, the level up",
           "state": "idea",
           "notes": [
-            "needs the code seat; no health, stamina, mana from a level (user 12-24)"
+            "three ideas or more each; no health, stamina, mana from a level (user 12-24)",
+            "six nodes, four steps, the last node is level 5"
+          ]
+        },
+        {
+          "id": "player-levels-page-5",
+          "title": "player: page: the open coat in every move, level up with sound, passives to pick",
+          "state": "idea",
+          "notes": [
+            "the level up and the passives are the user's to pick; the look is picked"
+          ]
+        },
+        {
+          "id": "player-levels-game-look",
+          "title": "player: the open coat in game: his bodies in the body store, drawn by level",
+          "state": "idea",
+          "notes": [
+            "needs the code seat; kb/design/dev.txt bodies packed small, its third step",
+            "weapons, hands and lamp still sit on him; copy his picture to art/picks"
+          ]
+        },
+        {
+          "id": "player-levels-game",
+          "title": "player: levels in game: tree nodes, passives, level up, sounds, texts, tests",
+          "state": "idea",
+          "notes": [
+            "needs the code seat; no health, stamina, mana from a level (user 12-24)",
+            "then the unpicked sets in art/player/levels go; next: weapon-remaster"
           ]
         }
       ]
@@ -3327,7 +3535,7 @@
     },
     {
       "id": "weapon-remaster",
-      "title": "base weapons remastered: light, looks, levels, particles, sounds",
+      "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
       "topic": "weapons",
       "state": "idea",
       "at": "2026-12-24 14:48",
@@ -3336,7 +3544,8 @@
       ],
       "notes": [
         "the user 12-24: keep names, themes, if possible mechanics; often the light is boring",
-        "several sets of level ideas a weapon to pick from; sounds on point; more particles"
+        "several sets of level ideas a weapon to pick from; sounds on point; more particles",
+        "user 12-24 again: comes right after the player's levels; plans/player-levels.txt end"
       ],
       "subs": [
         {
@@ -3344,7 +3553,7 @@
           "title": "weapons: critics walk all twelve in play: what is worth a change, what stays",
           "state": "idea",
           "notes": [
-            "after the user picked the player's set; light attacks first, particles, sounds"
+            "once the open coat is in game; light attacks first, particles, sounds"
           ]
         },
         {

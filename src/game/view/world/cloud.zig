@@ -113,6 +113,7 @@ test "each cloud kind draws flat patches in its own tint; scent never, musk only
     var buf: [1024]layout.Sprite = undefined;
     for (std.enums.values(Clouds.Kind)) |kind| {
         game.clouds = .{};
+        game.clouds.follow(feet);
         game.clouds.add(&open, kind, .{ feet[0] + 32, feet[1] }, Clouds.most);
         game.player.form = .human;
         const list = drawn(&game, &buf);

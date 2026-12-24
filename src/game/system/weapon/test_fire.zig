@@ -119,7 +119,8 @@ test "fire: the heavy lights the ring; it draws mana, catches a mob in it, goes 
 }
 
 test "fire: the lit ring spares a mob far across the map, its squares in range" {
-    var game = scroll_at(4000, .grazer);
+    var game = scroll_at(30, .grazer);
+    game.mobs.pos[0] -= fixed.from_px(.{ 4000, 0 });
     game.step(test_util.press(.heavy));
     for (0..90) |_| game.step(.empty);
     try t.expect(game.runs.fire.on and game.mobs.hp[0] == 1000);

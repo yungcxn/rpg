@@ -2,5 +2,5 @@
 # irregular gaps over a stronger base, a whistle in the strongest, the crown's leaves
 clock 10
 weather windy
-tp 46 27
+tp 537 594
 step 3600
