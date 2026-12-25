@@ -44,6 +44,15 @@
           ]
         },
         {
+          "id": "gate-stamp-drawings",
+          "title": "gate: a drawing script or history picture saved in a run costs it its stamp",
+          "state": "idea",
+          "notes": [
+            "12-25: wolf's .py in agent/workfiles/art; gate.zig counts() leaves out only blender/",
+            "no build step reads workfiles or history: leave both out, after a look at every step"
+          ]
+        },
+        {
           "id": "layer-fix-claims",
           "title": "layer --fix renames in files another session holds, past the hook",
           "state": "ready",
@@ -1642,7 +1651,7 @@
         {
           "id": "mobs-heads",
           "title": "headless, imps, hellhound, gunslinger in game, one of each placed",
-          "state": "running",
+          "state": "done",
           "notes": [
             "the headless man is in main since 12-25, place 470 416",
             "imps, hellhound, gunslinger in main 12-25, gated with the wolves"

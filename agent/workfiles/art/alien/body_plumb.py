@@ -44,13 +44,14 @@ got_ = _got; _got = _plain; body._picked = got
 # ---- what is new in motion
 SET = dict(arm='arm', armL='armL', armR='armR', hide='arms', head='head', chin='head', feelers='cape', body='trunk', gapn='trunk', legs='legs', shin='legs', shins='legs', hips='legs')
 def group(n): return SET.get(n) or ('legs' if n.startswith('g-legs') else 'shard' if n.startswith('g-shard') else 'trunk')
-HOME = {2: dict(right=dict(head=(0, -4), cape=(-1, -1), arm=(5, 0)), down=dict(head=(0, -4), armL=(-4, 1), armR=(4, 1))), 3: dict(right=dict(head=(2, -11), trunk=(0, -4), cape=(-4, -5), arm=(7, -3), legs=(-2, 2)), down=dict(head=(0, -10), trunk=(0, -4), cape=(0, -4), armL=(-6, -3), armR=(6, -3), legs=(0, 2)))}
+HOME = {2: dict(right=dict(head=(1, -7), cape=(-2, -1), arm=(9, 1)), down=dict(head=(0, -7), armL=(-7, 2), armR=(7, 2))), 3: dict(right=dict(head=(2, -11), trunk=(0, -4), cape=(-4, -5), arm=(7, -3), legs=(-2, 2)), down=dict(head=(0, -10), trunk=(0, -4), cape=(0, -4), armL=(-6, -3), armR=(6, -3), legs=(0, 2)))}
 PULL = dict(head=(.34, .5), trunk=(.5, .5), cape=(.2, .5), arm=(.26, .5), armL=(.26, .5), armR=(.22, .5), legs=(.16, .5))
 class Grit(Ring):
     """the splinters as picked, and round each of them grit in rings, faster while he moves"""
     def start(s): super().start(); s.spin = 0.0; s.off = {}; s.trail_ = []
     def move(s):
-        super().move(); me = s.me; s.spin += 4 + min(8, s.fast * 2.5) + (8 if s.away or s.hurt < 14 else 0)
+        turned = s.Q is not None and s.side != s.me.side_; super().move(); me = s.me; s.calm_ = 5 if turned else max(0, getattr(s, 'calm_', 0) - 1); s.spin += 4 + min(8, s.fast * 2.5) + (8 if s.away or s.hurt < 14 else 0)
+        if s.calm_: [q.update(way=[(q['x'], q['y'])]) for q in s.Q]      # as he turns they change places: no streak, it stood as a flat brown patch
         H = HOME[me.level]['right' if me.side_ == 'right' else 'down']
         for g, (k, c) in PULL.items():              # each piece of him comes after him by itself, the head first, the legs last
             hx, hy = H.get(g, (0, 0)); q = s.off.setdefault(g, [hx, hy, 0.0, 0.0]); loose = me.level > 2 or g[:3] == 'arm' or g == 'head'
@@ -161,7 +162,7 @@ def cell(kind, level, f, p, held=None, off=None, under=None, over=None):
     all_ = {}; [all_.update(T[g]) for g in (('cape', 'legs', 'trunk', 'head', 'shard', 'arm') if f != 'up' else ('arm', 'legs', 'trunk', 'cape', 'head', 'shard'))]; glow = {}
     mid = lambda g, top: (lambda L: (sum(x for x, _ in L) / len(L), L[0][1]))([(x, y) for x, y in T[g] if y == (min if top else max)(b for _, b in T[g])]) if T.get(g) else None
     if True:
-        for a, b, w in (('head', 'trunk', 2), ('trunk', 'legs', 2))[:level - 1]:
+        for a, b, w in (('head', 'trunk', 3 if level == 2 else 2), ('trunk', 'legs', 2))[:level - 1]:
             A, B = mid(a, False), mid(b, True)
             if A and B: glow.update(light((A[0], A[1] - 2), (B[0], B[1] + 2), t, all_, w))
     if not p.near and T.get('arm') and T.get('trunk'):

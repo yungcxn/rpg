@@ -97,13 +97,13 @@ class Shovel:
         every = (23, 15, 6)[L - 1]
         if t % every == 3: x, y = s.at_(b0 + 4 + t * 5 % (b1 - b0 - 6), LV[L]['w'] * s.flat * .7 * (1 if t % 2 else -1)); c.bit(x, m.y + 1, max(0, -y), 0, 0, 0, .2, 22, 'uwk' if L != 2 or t % 4 else 'rww', shape='chip' if L == 3 and t % 4 == 0 else 'dot', rest=26, glow=False)
 FLAT = {1: .6, 2: .6, 3: .75}; REST = {1: 158, 2: 163, 3: 166}; AT = {1: -6, 2: -5, 3: -4}
-def to(me, pose, n, ang=None, how='out', go=0, flat=None, at=None, side=0, short=None):      # him and the shovel together, one key
+def to(me, pose, n, ang=None, how='out', go=0, flat=None, at=None, side=0, short=None, low=False):      # him and the shovel together, one key. low: it swings past below him, so it lies on the ground, seen shorter
     sh = me.sh; a0, f0, t0, s0 = sh.ang, sh.flat, sh.at, sh.short; g = me.play(Key(pose, n, go, how, side=side))
     for i in range(n):
-        next(g, None); k = EASE[how]((i + 1) / n); sh.ang = lerp(a0, ang, k) if ang is not None else a0; sh.flat = lerp(f0, flat, k) if flat is not None else f0; sh.at = lerp(t0, at, k) if at is not None else t0; sh.short = lerp(s0, short, k) if short is not None else s0; yield
+        next(g, None); k = EASE[how]((i + 1) / n); sh.ang = lerp(a0, ang, k) if ang is not None else a0; sh.flat = lerp(f0, flat, k) if flat is not None else f0; sh.at = lerp(t0, at, k) if at is not None else t0; sh.short = (lerp(s0, short, k) if short is not None else s0) * (1 - .42 * low * math.sin(math.pi * k) * max(0, math.sin(math.radians(sh.ang)))); yield
     next(g, None)
 def hang(L): return P(near=LV[L]['grip'], sink=.8, lean=.2 if L < 3 else .3, head=(1, 0))
-def rest(me, n=9): a = REST[me.level]; a += 360 * round((me.sh.ang - a) / 360); yield from to(me, me.rest, n, a, 'both', flat=FLAT[me.level], at=AT[me.level], short=1); me.sh.ang = REST[me.level]; me.sh.back = True; me.p = me.rest; me.calm = True
+def rest(me, n=9): a = REST[me.level]; a += 360 * round((me.sh.ang - a) / 360); yield from to(me, me.rest, n, a, 'both', flat=FLAT[me.level], at=AT[me.level], short=1, low=True); me.sh.ang = REST[me.level]; me.sh.back = True; me.p = me.rest; me.calm = True
 def begin(L, x=60, y=60, dir='right'): c = Stage(); c.rows = []; me = Zombie(c, x, y, L, dir, rest=hang(L)); Shovel(me); me.ruts = []; return c, me, me.sh
 class Rut:
     """what the blade cut on its way: a torn line in the ground that fades by itself; own: frames a place of it stays"""
@@ -112,7 +112,7 @@ class Rut:
         if not s.P or math.dist(s.P[-1][:2], (x, y)) > .8:
             if s.P and math.dist(s.P[-1][:2], (x, y)) < 26:
                 a = s.P[-1]; n = math.ceil(1.5 * math.dist(a[:2], (x, y))); [s.P.append((lerp(a[0], x, i / n), lerp(a[1], y, i / n), s.c.t)) for i in range(1, n)] if n > 1 else None
-            s.P.append((x, y, s.c.t))
+            s.P.append((x, y, s.c.t)); s.c.until = max(getattr(s.c, 'until', 0), s.c.t + s.stay)
     def draw(s, sc, t):
         px = {}
         for x, y, b in s.P:
