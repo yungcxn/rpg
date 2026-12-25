@@ -297,6 +297,27 @@ test "places: frogs and water louder nearer the pond, woodpecker by day" {
     );
 }
 
+test "frogs take turns: no two start within a third of a second, in the rain either" {
+    const t = std.testing;
+    const minutes = 5 * 60 * layout.ticks_per_second;
+    var where: Where = .{ .tick = 0, .hour = 22, .water = .{ 16, 0 }, .at = .{ 0, 0 } };
+    for ([_]f32{ 0, 1 }) |rain| {
+        where.weather = .{ .kind = .rain, .strength = rain };
+        var last: ?u32 = null;
+        for (0..minutes) |tick| {
+            where.tick = @intCast(tick);
+            for (ambience.sounds(where).calls.slice()) |played| {
+                const is_frog = played.call == probe.index_of(&ambience_call.frog) or
+                    played.call == probe.index_of(&ambience_call.frog_trill);
+                if (!is_frog) continue;
+                if (last) |before| try t.expect(where.tick - before >= 18);
+                last = where.tick;
+            }
+        }
+        try t.expect(last != null);
+    }
+}
+
 test "sounds from a place come from its side, louder nearer" {
     const t = std.testing;
     var left: ?Heard = null;

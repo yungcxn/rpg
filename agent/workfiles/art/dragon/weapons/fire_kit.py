@@ -139,6 +139,7 @@ def spikes(c, x, y, up, size=1., tones='WWsor', n=8, life=7, seed=None, z=6, fl=
         for p in [p for p in px if sum((p[0] + a, p[1] + b) in px for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) < 1]: del px[p]
         px and sc.put(Cell(px, True), x, y, lift=up, shadow=False, z=z)
     c.each.append(d)
+LIT, BODY = ['oos', 'sso', 'WWs'], ['rrww', 'orrw', 'sorr']     # his fire's lines and body by level, hot to cold
 class Blaze(Him):
     """his fire in his own shape: the same body and moves, drawn as flame. great: 0 or 1, it stands higher; fade: 0 whole .. 1 gone"""
     def __init__(s, c, me, x, y, dir='right'):
@@ -152,20 +153,29 @@ class Blaze(Him):
         for (x, y), v in B.items():
             n = sum((x + a, y + b) in B for a, b in ((2, 0), (-2, 0), (0, 2), (0, -2), (0, -4), (3, 1))); f = soft(x * .8 + 60, y * .7 + t * 1.3, 5)
             m = 0 if v == 'r' else 1 if v in 'wuoj' else 2; m = 1 if v in 'sW' and v != 'W' else m; m += (n < 6) * .6 + (f - .5) * 1.1; g[x, y] = hot[max(0, min(2, int(m + .35)))]
-            if v == 'k' and n == 6 and lv < 3: g[x, y] = 'r'
-            elif v == 'k' and n == 6 and soft(x * 1.1 + 20, y * .8 + t * 1.5, 13) > .56: g[x, y] = 's' if soft(x + 9, y + t * 1.5, 4) > .4 else 'o'
+            tall = -y / (44 * (1 + .28 * s.great)); cold = tall * 1.3 + (soft(x * .5 + 31, y * .35 + t * 1.3, 21) - .5) * 1.6
+            if v in 'ke': g[x, y] = LIT[lv - 1][max(0, min(2, int(cold * 2.2 + .3)))]       # his black lines are the light
+            else: g[x, y] = BODY[lv - 1][max(0, min(3, int(cold * 2.2 + .5 + (v in 'wnu') - (v in 'soW'))))]
         if lv == 3 and s.dir in ('left', 'right'):  # white hot, but the eye and the line of the jaw stay his
             R = red.OPEN.split() if s.m['grin'] > .5 else red.HEAD.split(); bx, by = s.spot('brow'); hx, hy = bx - len(R[0]) * .4, by - 1; k = 1 + .28 * s.great
             for r, row in enumerate(R):
                 for i, v in enumerate(row):
                     if v in 'keE' and 0 < i < len(row) - 1 and '.' not in row[i - 1:i + 2] and (i > 7 and r in ((8, 9, 10) if len(R) > 12 else (6, 7)) or 4 < i < 9 and 2 < r < 6):
                         for a in range(math.floor((hx + i) * k + .5), math.floor((hx + i + 1) * k + .5)):
-                            for b in range(math.floor((hy + r) * k + .5), math.floor((hy + r + 1) * k + .5)): (a * s.f, b) in g and g.__setitem__((a * s.f, b), 'k' if v in 'eE' or r > 5 else 'w')
-        for x, y in top.items():                    # its back is torn upward
-            h = (5 + 3 * lv + 6 * s.great) * max(0, soft(x * .9 + 9, t * .8 + x * .1, 31) - .28) * 1.5
-            for j in range(1, round(h) + 1): k = j / h; g.setdefault((x - s.f * round(k * k * 4), y - j), hot[min(2, int(k * 2.4 + .7))])
+                            for b in range(math.floor((hy + r) * k + .5), math.floor((hy + r + 1) * k + .5)): (a * s.f, b) in g and g.__setitem__((a * s.f, b), 'W')
+        side = s.dir in ('left', 'right'); brow = s.spot('brow')[0] * (1 + .28 * s.great) - 9 if side else 99
+        for x, y in top.items():                    # its back is torn upward, the head is not
+            if x * s.f > brow: continue
+            h = (7 + 4 * lv + 6 * s.great) * max(0, soft(x * .42 + 9, t * .55, 31) - .34) * 2.6 * .95
+            for j in range(1, round(h) + 1): k = j / h; g.setdefault((x - s.f * round(k * k * 9), y - j), 'sor'[min(2, int(k * 2.6 + .5))])
+        feet = {q for q in g if q[1] > -5 and soft(q[0] * 1.2, q[1] + t * 1.6, 55) < .42}; g = {q: v for q, v in g.items() if q not in feet}
         if s.fade > 0: g = {q: v for q, v in g.items() if soft(q[0] + 7, q[1] + t * .9, 77) * .7 + .3 * (q[1] + 45) / 46 > s.fade}
-        return Cell(ink(g), True)
+        edge = {}                                   # no black line round a flame: a red one, dark only below, open above
+        for x, y in g:
+            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = x + a, y + b
+                if q not in g and (b == 1 or b == 0 and soft(q[0], q[1] + t, 17) > .3): edge[q] = 'u' if b == 1 else 'r'
+        return Cell({**edge, **g}, True)
     def tick(s):
         super().tick()
         if s.hidden: return

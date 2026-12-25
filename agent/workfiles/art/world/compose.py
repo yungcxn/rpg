@@ -288,6 +288,7 @@ def by_hand():
         elif 'ledge_row(' in t or '.fence(' in t: yield n[0], n[2], n[1], n[2]
         else:
             for x, y in re.findall(r'(?<![\w.])(\d+), (\d+)', t.split('//')[0]): yield int(x), int(y), int(x)+1, int(y)+1
+LOOSE = OUT+'loose_trees.txt'       # x y, eight a line; without the file all are sown anew
 # trees on open ground, alone or two and three together: thick in one stretch, bare in the next. never in a fight's place, its crown over none, off every way, rim, water, bridge and link
 def loose_trees():
     rng = np.random.default_rng(77); open_ground = np.isin(k, [K[q] for q in ('grass', 'lawn', 'heather')]); off = ~open_ground & (k != K['tree']); keep = box(off, 1, 1)
@@ -299,7 +300,11 @@ def loose_trees():
         for x, y in (a, b): keep |= rect(x-6, x+6, y-6, y+8)
     for x0, y0, x1, y1 in by_hand(): keep[max(y0-3, 0):y1+6, max(x0-3, 0):x1+4] = True
     keep |= rect(366, 402, 806, 840) | box(np.isin(k, [K['wall'], K['stairs']]), 3, 5)       # the harbour and the sea wall
-    keep |= ell(510, 596, 26, 20); taken = box(k == K['tree'], 5, 4) | keep; thick = rough(16, 78); out = np.zeros((H, W), bool)
+    keep |= ell(510, 596, 26, 20)
+    if os.path.exists(LOOSE):       # the land's trees stay where they were sown: only one in the way of something new goes
+        old = np.array(open(LOOSE).read().split(), int).reshape(-1, 2); out = np.zeros((H, W), bool); out[old[:, 1], old[:, 0]] = True; gone = out & (keep | ~open_ground)
+        print('loose trees in the way', [(int(x), int(y)) for y, x in np.argwhere(gone)]); return out & ~gone
+    taken = box(k == K['tree'], 5, 4) | keep; thick = rough(16, 78); out = np.zeros((H, W), bool)
     spots = np.argwhere(~taken); rng.shuffle(spots)
     for y, x in spots:
         if taken[y, x] or thick[y, x] < -.75: continue

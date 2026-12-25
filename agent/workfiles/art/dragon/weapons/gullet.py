@@ -9,7 +9,7 @@ def over(c):
 def film(c, g, n=360):
     end = []
     def whole():
-        yield from g; over(c); yield from emptied(c, 40); yield from wait(max(0, c.done + 17 - c.t)); away = c.me.x > 220; yield from c.me.settle(5) if not (c.me.calm or away) else wait(0); c.me.i = -9; yield from wait(1 if away else 9); end.append(len(c.sc.frames) + 1)
+        yield from g; over(c); [setattr(p, 'rest', min(p.rest, i % 6)) for i, p in enumerate(c.pieces) if c.me.x > 220]; yield from emptied(c, 10 if c.me.x > 220 else 40); yield from wait(max(0, c.done + 17 - c.t)); away = c.me.x > 220; yield from c.me.settle(5) if not (c.me.calm or away) else wait(0); c.me.i = -9; yield from wait(1 if away else 9); end.append(len(c.sc.frames) + 1)
     c.run(whole(), n=n); c.sc._close(); return c.sc.frames[:end[0] if end else n]
 def also(c, g): c.scripts.append(g)
 def home(me, x, y=80, run=True, end='right'):
@@ -136,18 +136,18 @@ def b_light(L):
         for i in range((1, 2, 1)[L - 1]): strip.tap('heavy'); strip.say(('one out, and the crab goes with it', 'the second goes high and bursts')[i] if L < 3 else 'and one out. two stay in him'); yield from cough(me, ('carry', 'high')[i] if L < 3 else 'carry', back=4); L == 2 and i == 0 and setattr(F[1], 'way', chase(c, F[1], 62, 3))
         me.glow = 0; yield from wait((8, 10, 14)[L - 1]); strip.say(); yield from home(me, X, 80)
     return film(c, g())
-def trudge(me, x):
+def trudge(me, x, slow=1.15):
     """he comes in full: every step dents the turf"""
-    strip.stick(1); yield from me.go(x - me.x, hold=heavy_(me)['hold'], speed=1.15); strip.stick(); yield from me.play(Key(me.rest, 3, how='both'))
+    strip.stick(1); yield from me.go(x - me.x, hold=heavy_(me)['hold'], speed=slow); strip.stick(); yield from me.play(Key(me.rest, 3, how='both'))
 def light_off(me, text='empty he is light, and quick'):
     """he leaves over the edge he looks at: so the next clip can begin with him full"""
-    over(me.c); strip.say(text); strip.stick(1); yield from me.go(238 - me.x, run=True, speed=1.75); strip.stick()
+    over(me.c); [setattr(p, 'rest', min(p.rest, max(0, p.lie) + 14 + i % 7)) for i, p in enumerate(me.c.pieces)]; strip.say(text); strip.stick(1); yield from me.go(226 - me.x, run=True, speed=1.75); strip.stick()
 def b_heavy(L):
-    c = Ground(); me = Maw(c, -32, 80, L); loaded(me, L); me.full = 9; me.drool = False; X = (40, 40, 46)[L - 1]; F = [Foe(c, 218, y) for y in ((80, 80), (80, 81), (80, 81, 76, 88))[L - 1]]
+    c = Ground(); me = Maw(c, -32, 80, L); loaded(me, L); me.full = 9; me.drool = False; X = (40, 40, 46)[L - 1]; D = (26, 36, 16)[L - 1]; F = [Foe(c, 218, y) for y in ((80, 80), (80, 81), (80, 81, 76, 88))[L - 1]]
     def g():
-        strip.say(('a stone in him. each step sinks in', 'two stones in him. his belly hangs', 'three stones. his belly is on the grass')[L - 1]); soon(c, F[0], X + 66, at=0, speed=2.8)
-        for i, f in enumerate(F[1:]): soon(c, f, X + ((62,), (66,), (68, 92, 108))[L - 1][i], at=((84,), (92,), (88, 104, 106))[L - 1][i], speed=2.8)
-        yield from trudge(me, X)
+        strip.say(('a stone in him. each step sinks in', 'two stones in him. his belly hangs', 'three stones. his belly is on the grass')[L - 1]); soon(c, F[0], X + 66, at=D, speed=2.8)
+        for i, f in enumerate(F[1:]): soon(c, f, X + ((62,), (66,), (68, 92, 108))[L - 1][i], at=D + ((84,), (92,), (88, 104, 106))[L - 1][i], speed=2.8)
+        yield from trudge(me, X, (X + 32) / ((X + 32) / 1.15 + D))
         if L < 2:
             strip.tap('heavy'); strip.say('one comes up, and the crab goes with it'); yield from cough(me)
             strip.tap('light'); strip.say('he takes another'); yield from plough(me, 12, fast=1, then=BACK(c, 62, (0,), 1.6))

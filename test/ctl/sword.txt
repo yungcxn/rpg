@@ -4,7 +4,7 @@ pause
 tree bare
 clock 11
 weather clear
-tp 492 603
+tp 498 603
 hold right
 step 8
 release

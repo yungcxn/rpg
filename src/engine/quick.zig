@@ -24,7 +24,9 @@ fn exp_wide(x: f64) f64 {
     const rest = power - twos * std.math.ln2;
     var sum: f64 = 1;
     comptime var term = 10;
-    inline while (term > 0) : (term -= 1) sum = 1 + sum * rest / term;
+    inline while (term > 0) : (term -= 1) {
+        sum = 1 + sum * rest * (1.0 / @as(comptime_float, term));
+    }
     const exponent: u64 = @intCast(@as(i64, @intFromFloat(twos)) + exponent_bias);
     return sum * @as(f64, @bitCast(exponent << mantissa_bits));
 }

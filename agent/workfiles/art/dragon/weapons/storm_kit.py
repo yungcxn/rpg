@@ -81,7 +81,7 @@ def low(p, q):                                      # the way of his own lightni
 def old(c, k, life, n=24): z = getattr(c, 'closing', None); return max((k - life + n) / n, (c.t - z) / 22 if z is not None else 0)
 def fern(c, x, y, r, lv=2, ang=None, wide=math.tau, arms=5, life=None):
     """the mark a lightning burns into turf: it branches as it runs, white, then embers (2), glass that stands (3), then soot the grass takes back"""
-    seed = random.randrange(999); t0 = c.t; px = {}; life = life or (54, 66, 78)[lv - 1]; c.until = max(getattr(c, 'until', 0), t0 + life - 10)
+    seed = random.randrange(999); t0 = c.t; px = {}; life = 25; flame = [None]; c.until = max(getattr(c, 'until', 0), t0 + life - 10)
     def grow(p, a, l, d, n):
         e = (p[0] + math.cos(a) * l, p[1] + math.sin(a) * l); s = R(p[0] * 7 + p[1] * 13) + n; P = jag(p, e, seed + s, 1.6, 4)
         for i, (u, v) in enumerate(zip(P, P[1:])):
@@ -90,25 +90,15 @@ def fern(c, x, y, r, lv=2, ang=None, wide=math.tau, arms=5, life=None):
     for j in range(arms): grow((0, 0), (ang or 0) + (j + .5 + (noise2(j, 1, seed) - .5) * .5) / arms * wide - (wide / 2 if ang is not None else 0), r * (.7 + .5 * noise2(j, 2, seed)), 0, 1)
     def d(sc, t):
         k = t - t0
-        gone = old(c, k, life)
+        gone = old(c, k, life, 12); top_ = max(px.values())
         if gone >= 1: return
         o = {}
         for q, far in px.items():
             a = k - far / 9
-            if a < 0 or noise2(*q, seed) < gone: continue
-            o[q] = 'W' if a < 3 else 's' if a < 6 else 'o' if a < (9, 20, 26)[lv - 1] + 10 * noise2(*q, 3) else 'w' if a < life * .55 else 'g'
-            if a < (9, 16, 20)[lv - 1]: o.setdefault((q[0], q[1] + 1), 'w')
+            if a < 0 or gone > 0 and far > top_ * (1.1 - gone) * (.75 + .5 * noise2(q[0] // 3, q[1] // 2, seed)): continue
+            o[q] = 'W' if a < 2 else 's' if a < 4 else 'o' if a < (6, 9, 11)[lv - 1] else ('s' if lv == 3 and abs(far - (k - 11) * 3) < 2 else 'k' if far < top_ * .55 else 'w')      # 3: the sand in it is glass, a glint runs out along it
         sc.flat(Cell(o), x, y)
-    c.each.append(d)
-    if lv == 3:
-        for j in range(4): a = noise2(j, 21, seed) * 6.3; glass(c, x + math.cos(a) * r * .55, y + math.sin(a) * r * .28, 5 + 4 * noise2(j, 22, seed), life - 26, 2 + j)
-def glass(c, x, y, h, life=40, late=0):             # a splinter of molten sand: it stands up out of the turf, white, then dark glass, then it falls to crumbs
-    t0 = c.t + late; lean = random.uniform(-2.5, 2.5)
-    def d(sc, t):
-        k = t - t0
-        if getattr(c, 'closing', None) is not None and k < life: k = max(k, life - 14 + c.t - c.closing)
-        if 0 <= k < life: g = min(1, (k + 1) / 3); px = {}; lay(px, {q: 'W' if k < 5 or q[0] <= lean * -q[1] / h - .4 else 'o' if k < 14 else 'w' for q in ribbon([(0, 0), (lean * g, -h * g)], 1.1, 0) if q[1] <= 0}); sc.put(Cell(px, True), x, y, shadow=False)
-        if k == life: c.burst('steel', x, y, 2, 4, 1, lift=.8, shape='flake', rest=6, streak=0, life=8)
+        if lv > 1 and r > 12 and 5 < k < 20: g = min(1, (20 - k) / 8); sc.put(Cell({(R(math.sin(t * 1.3 + v) * v * .3) + u, -v): 'W' if v < 1 else 's' if v < 3 else 'o' for v in range(R(4 * g + t % 3)) for u in range(-(v < 2), 1 + (0 < v < 3 * g))}, True), x + r * .4, y, shadow=False)
     c.each.append(d)
 def zap(c, f, lv, w=1., vx=1.5, up=1.6, kill=False, rays=None):    # the touch itself: a white star torn to forks, the body black and white, its light on the grass
     f.hit(vx, up=up, scrap=False, stun=18); t0 = c.t; seed = random.randrange(999); n = rays or (3, 4, 5)[lv - 1]; x, y, h = f.x, f.y, f.high + f.lift; l = (11, 14, 18)[lv - 1] * (.7 + .3 * w) * (1.25 if f.big else 1); f.flash = 0; f.shock = 4
@@ -128,15 +118,15 @@ def earth(c, x, y, ang, long, lv, speed=6, kill=(), w=1., fin=26, onhit=None, hi
     """lightning in the ground: the turf cracks open on its way, white inside, short bolts leap out behind its front, whoever stands on it gets it from below"""
     seed = random.randrange(999); a = math.radians(ang); far = val(long); e = (x + math.cos(a) * far, y + math.sin(a) * far * .55); P = jag((x, y), e, seed, 5, 9); W_ = gait.crv([(p[0], p[1], 0) for p in P], 1) if 0 else []; t0 = c.t; done = hits if hits is not None else set(); path = []
     for p, q in zip(P, P[1:]): n = max(1, R(math.dist(p, q))); path += [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(n)]
-    life = 40; c.until = max(getattr(c, 'until', 0), t0 + life + 14)
+    life = 25; c.until = max(getattr(c, 'until', 0), t0 + life + 8)
     def d(sc, t):
         k = t - t0; N = min(len(path), R((k + 1) * speed)); o = {}
         if k > life + len(path) / speed: return
         for i in range(N):
             X, Y = R(path[i][0]), R(path[i][1]); g = k - i / speed; thick = 1 if g < 9 and w > .6 else 0
             if noise2(X, Y, seed) < old(c, g, life, 16): continue
-            for j in range(-1 - thick, 2 + thick): o.setdefault((X, Y + j), 'k' if g < 14 else 'w')
-            v = 'W' if g < 5 else 's' if g < 8 else 'o' if g < (11, 18, 24)[lv - 1] else 'k'
+            for j in (0, 1): o.setdefault((X, Y + j), 'k' if g < 12 else 'w')
+            v = 'W' if g < 5 else 's' if g < 8 else 'o' if g < (10, 12, 14)[lv - 1] else 'k'
             for j in range(-(thick and g < 5), 1 + thick * (g < 7)): o[X, Y + j] = v
         sc.flat(Cell(o), 0, 0)
     c.each.append(d)
@@ -155,24 +145,58 @@ def earth(c, x, y, ang, long, lv, speed=6, kill=(), w=1., fin=26, onhit=None, hi
     c.go(g()); return e
 def one(fn): fn(); yield
 # the cloud of his own dust: red where light is on it, umber, black below, lit from inside when it rubs
+def bank(w, h, t, seed, veins=(), thick=.8, glow=0):
+    """a flat bank of dust, w and h half its size, its middle at 0 0: thick and steep to the wind, drawn out into streaks behind; holes, the underside darkest. veins: lightning inside, the dust before it"""
+    px = {}; hot_ = {}; tail = 1.5
+    for v in veins:
+        x0, x1, y0, y1, r = v; P = crack((x0, y0), (x1, y1), seed + t // 2 * 7 + R(x0), 2.2)
+        for q, u in taper(P, lambda u: r * (1 - .7 * abs(2 * u - 1))).items(): hot_[q] = 0
+        for (a, b) in list(hot_):
+            for q in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)): hot_.setdefault(q, 1)
+    S = ((-.02, -.95, .62, .5), (.3, -.35, .8, .72), (-.22, .1, .95, .62), (.12, .62, .85, .6), (-.5, .95, .7, .34), (.42, 1.25, .4, .3))      # its streaks: middle, height, half length, half thickness
+    for X in range(-R(w * tail), R(w * 1.3) + 1):
+        bow = h * .9 * (float(da.vn(X / 17. - t * .012, seed * 1.7, 5)) - .5)
+        for Y in range(-R(h * 2), R(h * 2) + 1):
+            best = 9; low_ = 0
+            for i, (cx, cy, l, r) in enumerate(S):
+                u = (X / w - cx - .05 * math.sin(t * .04 + i * 2)) / l; u = u / 1.0 if u > 0 else u / 1.25
+                if abs(u) >= 1: continue
+                a = r * ((1 - u) ** .45 if u > 0 else (1 + u) ** .9); v = ((Y - bow) / h - cy) / (a + .02)
+                if abs(v) < best: best = abs(v); low_ = v
+            if best > 1.3: continue
+            n = .55 * float(da.vn((X + 1.8 * Y) / 9. - t * .03, Y / 1.4 + seed, 1)) + .45 * float(da.vn((X + Y) / 3.6 - t * .05, Y / 1.2, 2)); hole = float(da.vn((X + 2 * Y) / 7. - t * .02, Y / 1.7 + 3, 4)); den = 1.02 - .62 * best ** 1.5 - .1 * max(0, -X / w)
+            if n > den * (.72 + .35 * thick) or hole > .7: continue
+            s = (Y - bow) / h * .85 + low_ * .3 + (n - .5) * 1.6; o = 'k' if s > .55 else 'w' if s > -.62 else 'u'
+            if (X, Y) in hot_ and hole > .3: o = 'W' if hot_[X, Y] == 0 else 's' if n < .5 else 'o'
+            elif glow and s > .1 and n < .47 and abs(X - glow[0]) < glow[1] * (.6 + .8 * hole): o = 'o'
+            px[X, Y] = o
+    for q in [q for q in px if sum((q[0] + a, q[1] + b) in px for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) == 0]: del px[q]
+    return px
 def stormy(sc, x, y, up, w, h, t, seed, lit=0, thick=.8, z=0, seam=None):
-    """x y its ground, up its middle; w and h half its size: flecks and torn veils of dust_air heaped up, rags at its foot; lit: how much light runs along its cracks, seam: where it gathers"""
-    B = []
-    for i, (m, v, r, q) in enumerate(((-.7, -.1, .42, .55), (-.32, .35, .5, .85), (.12, .55, .46, .95), (.46, .1, .46, .75), (.86, -.15, .34, .42), (-.05, -.2, .62, .6))):
-        b = da.Blob(x + (m + .04 * math.sin(t * .05 + i * 2)) * w, y, up + v * h, r * w, kind='fix'); b.rx, b.ry, b.k, b.fix = r * w * 1.05, q * h * 1.3, 1.45, thick; B.append(b)
-    for i in range(5): b = da.Blob(x + (-.75 + .36 * i + .1 * noise2(i, 2, seed)) * w, y, up - h * (.75 + .5 * noise2(i, 3, seed)), 1, kind='fix'); b.rx, b.ry, b.k, b.fix = 2.2 + w * .05, h * (.45 + .4 * noise2(i, 4, seed)), .95, thick; B.append(b)
-    px, _ = da.mass(B, t + seed * 31, 1); L = [seam] if seam is not None else [x + (noise2(j, t // 3, seed) * 1.5 - .75) * w for j in range(min(2, R(lit)))]; lo = y - up; o = {}
-    for (X, Y), v in px.items():
-        n = float(da.vn(X / 7. + Y / 9 + t // 3 * .7 * (lit > 2), Y / 4.6 - X / 11, 3)); k = (Y - lo) / h; g = min([math.hypot(X - l, (Y - lo - h * .3) * 1.5) / (h * (1.25 if lit < 3 else 2)) for l in L], default=9)
-        if k > .1 and v == 'w' and noise2(X // 2, Y, seed) < .35 + .4 * k: v = 'k'
-        elif k > .35 and v == 'u': v = 'w'
-        e = abs(n - .5)
-        if g < 1 and e < .2 * (1.15 - g): v = 'W' if e < .075 * (1.2 - g) and lit > 2 else 's' if e < .11 * (1.1 - g) else 'o'
-        elif seam is not None and k > .1 and abs(X - seam) < 10 - 5 * noise2(X, t // 2, 2): v = 's' if abs(X - seam) < 5 and k > .4 else 'o'
-        o[X, Y - R(y)] = v
-    o and sc.put(Cell(o, True), 0, y, shadow=False, z=z)
+    """x y its ground, up its middle; lit: a bolt leaves it, all its veins are on; seam: where the light sits that has found the tallest: two uneven veins that flash two frames and go"""
+    V = []; g = 0
+    if lit > 2: V = [(-w * .8, -w * .1, -h * .2, h * .3, 1.2), (w * .05, w * .75, h * .35, -h * .3, 1.6)]; g = (0, w)
+    elif seam is not None:
+        s = seam - x; p = t % 13
+        if p < 2: V = [(s - 11, s + 7, -h * .1, h * .45, 1.3)]; g = (s, 9)
+        elif 5 <= p < 7: V = [(s + 2, s + 12, h * .3, -h * .15, .6)]; g = (s + 5, 5)
+        elif t % 39 in (9, 10): V = [(s - 26, s - 9, h * .1, -h * .2, .8)]
+    px = bank(w, h, t, seed, V, thick, g); o = {(X, Y - up): v for (X, Y), v in px.items()}
+    o and sc.put(Cell(o, True), x, y, shadow=False, z=z)
 class Stage(arena.Stage):                           # the kit's; what he throws up is umber, torn, see through: not his own red
     closing = None
+    def lit(s, x, y, r, n=3, tone='s'):              # the light tears on the tufts: tongues of it along the grass, long to one side, no even disc
+        t0 = s.t; seed = random.randrange(99); r *= .85
+        def d(sc, t):
+            k = t - t0
+            if k >= n: return
+            q = r * (1 - k / n * .45); px = {}
+            for b in range(-R(q * .42), R(q * .42) + 1):
+                for a in range(-R(q * 1.25), R(q * 1.25) + 1):
+                    m = math.hypot(a / (1.25 if a > 0 else .8), b * 2.5) / q; edge = .3 + .85 * noise2(b, a > 0, seed) * (.5 + noise2(b // 3, a > 0, seed + 5))
+                    if m < edge and noise2((a + b) // 3, b, seed + 2) > .3 + .5 * m: px[a, b] = tone
+            sc.flat(Cell(px, True), x, y)
+        s.each.append(d)
     def puff_dust(s, x, y, size, way, lv, life=20, long=1.3, z=2, up=0):
         t0 = s.t; seed = random.randrange(7)
         def d(sc, t):
@@ -247,6 +271,7 @@ class Beast(Dragon):                                # the kit's, turned within a
         if s.p and hasattr(s.p, 'trunk') != (s.dir in ('left', 'right')): s.cell()
         super().tick()
     def cell(s): c = super().cell(); s.seen = c.px.keys(); return c
+    def step(s, x, y, size=1.0): s.c.puff_dust(x - 2 * s.f, y + 1, (2.6 + .5 * s.level) * size, s.f, 1, 11); t0 = s.c.t; s.level == 3 and s.c.closing is None and s.c.each.append(lambda sc, t: t - t0 < 46 and s.c.closing is None and sc.flat(Cell({q: v for q, v in printed(t - t0, s.dir in ('left', 'right'), 3).items() if v}), x, y))
 def Him(c, x, y, L, n=None, dir='right'):
     """him with his storm: n blades stand (None: all, and they are no count), horned: how far each horn has grown, tilt 1: the horns point ahead"""
     me = Beast(c, x, y, L, dir); me.cap = SPREAD[L][0]; me.counts = n is not None; me.n = me.cap if n is None else n; me.blades = [1. if j < me.n else 0. for j in range(me.cap)]; me.lit = [1. if j < me.n else 0 for j in range(me.cap)]; me.horned = [1., 1.]; me.tilt = 0.; me.quiet = False; me.tips = []; me.ht = {}; me.cloudy = L == 3; me.grow = {}
@@ -305,36 +330,34 @@ class F(Foe):                                       # the kit's foe, and the cra
         if s.stunned <= 0 and not s.hidden: me.struck(way, hard)
         yield from wait(9); s.held_ = False
 DOWN = (10, 15, 13)
-STUB = {1: ([(0, 0, .8), (1.5, -8, 2.2), (.5, -17, 3.4)],), 2: ([(3, -11, 1.6), (9, -17, .3)], [(0, 0, .8), (3.5, -9, 2.3), (0, -14, 2.7), (2, -22, 3.5)]),
-        3: ([(-1, -15, 1.8), (-9, -19, .3)], [(4, -9, 1.6), (10, -13, .3)], [(0, 0, .9), (4, -9, 2.5), (-1, -15, 2.8), (3, -25, 3.7)])}
+STUB = {1: ([(-1, 1, .3), (4.5, -4, 1.3), (7, -11, 2.3), (6, -18, 3)],), 2: ([(-1, 1, .3), (5.5, -5, 1.4), (8.5, -13, 2.6), (7, -21, 3.4)],), 3: ([(-1, 1, .3), (6.5, -6, 1.5), (10, -15, 2.8), (8, -24, 3.7)],)}
 def stub(L, turn=0.):
-    """the broken horn: its point in the ground, thicker to where it broke; 1 ringed bone, 2 kinked and scarred, 3 facets of black glass; the break is a jagged cup that glows"""
-    px = {}; C = 'Wsu' if L < 3 else 'Wkw'
-    for B in STUB[L]:
-        for (x0, y0, r0), (x1, y1, r1) in zip(B, B[1:]):
-            for y in range(R(y1), R(y0) + 1):
-                u = (y - y0) / ((y1 - y0) or 1); x, w = lerp(x0, x1, u), lerp(r0, r1, u)
-                for X in range(math.floor(x - w + .5), math.floor(x + w + .5) + 1): k = (X - x) / (w + .5); px[X, y] = C[0] if k < -.45 else C[1] if k < (.35 if L < 3 else .5) else C[2]
-        if B is STUB[L][-1]:
-            (xt, yt, rt) = B[-1]; yt = R(yt)
-            for X in range(R(xt - rt), R(xt + rt) + 1): h = R((X - xt + rt) * .75) + (0, 1, -1, 0, 1)[X % 5]; [px.update({(X, yt - i - 1): 'W' if L == 3 else 's'}) for i in range(h)]; px[X, yt] = px[X, yt + 1] = 'o' if L < 3 else 'W'
-    if L < 3: px.update({(x, y): 'u' if L == 1 else 'r' for (x, y), v in px.items() if (y + x // 3) % 5 == 0 and y > STUB[L][-1][-1][1] + 2 and v != 'u'})
-    if turn: px = rot(Cell(px), turn).px
+    """the broken horn: one curve, its point in the ground, thick at its broken root; dark, one lit edge; 2 rings burnt into it, 3 black glass; the break is aslant and glows"""
+    B = [p[:3] for p in gait.crv([(x, y, r) for x, y, r in STUB[L][0]], 26)]; S = {}; px = {}; yt = STUB[L][0][-1][1]; x0 = STUB[L][0][-1][0] - STUB[L][0][-1][2]
+    for x, y, r in B:
+        for X in range(math.floor(x - r + .5), math.floor(x + r + .5) + 1): S[X, R(y)] = min(S.get((X, R(y)), 9), (X - x + r) / (2 * r + .01))
+    for (X, Y), k in S.items():
+        if Y < yt - 3 + .75 * (X - x0) + max(0, 6 - 2.2 * abs(X - x0 - 4)): continue      # one long splinter, one short, a deep notch: cut straight it was a hood, the horn a cobra
+        v = Y - yt; px[X, Y] = (('s', 'w', 'k'), ('s', 'w', 'k'), ('W', 'k', 'k'))[L - 1][0 if k < .24 else 1 if k < .72 else 2]
+        if L == 2 and .4 < k < .6 and v % 6 < 4: px[X, Y] = 'r'
+    for X in {x for x, _ in px}: Y = min(y for x, y in px if x == X); Y < yt + 9 and abs(X - x0 - 4) < 2.8 and px.update({(X, Y): 's', (X, Y + 1): 'o', (X, Y + 2): 'r'})
+    if turn: m = -1 if turn < 0 else 1; px = rot(Cell({(x * m, y): {'w': 'k', 'o': 'u', 'r': 'k'}.get(v, v) if L < 3 else {'r': 'k', 'o': 'w'}.get(v, v) for (x, y), v in px.items()}), turn).px      # in a foe: out of his chest and up, no glow
     return px
 class Pole:                                         # his horn, broken off, its point in the ground or in a foe: the break glows, the lightning wants it
     def __init__(s, c, me, i, x, y, host=None):
-        s.c, s.L, s.x, s.y, s.host, s.i, s.t0, s.gone, s.me = c, me.level, x, y, host, i, c.t, False, me; s.lean = random.uniform(-.12, .12) - .2 * me.f; s.side = -me.f; host or fern(c, x, y, 5 + s.L, s.L); c.thud(x, y, .5); c.each.append(s.draw)
+        s.c, s.L, s.x, s.y, s.host, s.i, s.t0, s.gone, s.me = c, me.level, x, y, host, i, c.t, False, me; s.lean = random.uniform(-.12, .12) - .2 * me.f; s.side = -me.f; s.face = host and host.dir; host or fern(c, x, y, 5 + s.L, s.L); c.thud(x, y, .5); c.each.append(s.draw)
         a, b, r = HORN[s.L][0][-1][-1]; k = 1.15; s.rows = [[((x - a) * k * .7, (b - y) * k, r * 1.45 + .3) for x, y, r in B] for B in HORN[s.L][0]]; s.h = -STUB[s.L][-1][-1][1]; s.rows = [[(x, y, r) for x, y, r in B] for B in STUB[s.L]]
     def at(s): return (s.host.x + 5 * s.side, s.host.y, 11) if s.host else (s.x, s.y, 0)      # in his chest, it stands out of it to the front
     def top(s):
         x, y, h = s.at()
-        if s.host: return x + s.side * s.h * .8, y, h + s.h * .42
+        if s.host: return x + s.side * s.h * .8, y, h + s.h * .3
         return x + 2, y, h + s.h * .55
     def draw(s, sc, t):
         if s.gone or (s.host and s.host.hidden): return
+        if s.host and s.host.way is not None: s.host.dir = s.face
         x, y, h = s.at(); k = t - s.t0; sh = (1, -1, 1, 0)[k] if k < 4 else 0; px = {}
-        px = {(X + sh, Y): v for (X, Y), v in ink(stub(s.L, 62 * s.side if s.host else 0)).items() if s.host or Y <= 0}; T = (R(STUB[s.L][-1][-1][0]), -R(s.h) - 2) if not s.host else (R(s.side * s.h * .85), -R(s.h * .45))
-        if not s.host: px.update({(u, v): 'w' if (u + v) % 3 else 'k' for u in range(-5, 7) for v in range(-2, 2) if abs(u - .5) / 5.5 + (1 - v) / 5 < .75 + .3 * noise2(u, v, 3)})      # the earth it threw up
+        px = {(X + sh, Y): v for (X, Y), v in ink(stub(s.L, 66 * s.side if s.host else 0)).items() if s.host or Y <= 0}; T = (R(STUB[s.L][-1][-1][0]), -R(s.h) - 2) if not s.host else (R(s.side * s.h * .85), -R(s.h * .3))
+        if not s.host: px.update({(u, v): 'k' if v > 0 or noise2(u, v, 8) < .45 else 'w' if noise2(u, v, 9) < .6 else 'u' for u in range(-7, 9) for v in range(-2, 2) if abs(u - .5) / 7 + (1 - v) / 4.4 < .62 + .55 * noise2(u, v // 2, 3)})      # the earth it threw up
         if t % 13 < 3: O = {q: 'o' for q in ribbon(jag(T, (T[0] + (-1) ** (t // 11) * 6, T[1] - 7), t // 2, 2.4, 3), .8, 0)}; O.update({q: 'W' for q in ribbon(jag(T, (T[0] + (-1) ** (t // 11) * 6, T[1] - 7), t // 2, 2.4, 3), 0, 0)}); lay(px, O)
         if not s.host: sc.flat(Cell({(u, v): 'g' for u in range(-7, 8) for v in range(-1, 3) if (u / 7) ** 2 + ((v - .5) / 2) ** 2 < 1}), x + 1, y)
         sc.put(Cell(px, True), x, y, lift=h, shadow=False, z=3 if s.host else 0)
@@ -360,7 +383,7 @@ def wire(c, a, b, lv, w=.35, on=lambda: True, every=8, kill=3, skip=(), pin=Fals
             yield
     c.each.append(d); c.go(g())
 class Cloud:                                        # his dust over the field: size 0 to 3, a size is one bolt; its shadow on the grass is the place it can strike
-    W_ = (0, 17, 25, 33); H_ = (0, 6, 8, 10)
+    W_ = (0, 20, 29, 38); H_ = (0, 4.2, 5.4, 6.6)
     def __init__(s, c, L, x, y): s.c, s.L, s.x, s.y, s.size, s.s, s.t0, s.lit = c, L, x, y, 0, 0., c.t, 0; c.each.append(s.draw)
     def up(s): return s.y - 21
     def draw(s, sc, t):
@@ -370,9 +393,9 @@ class Cloud:                                        # his dust over the field: s
         who = s.tall() if s.size else None
         if who is not s.who: s.who = who; s.since = t
         x = None if who is None else max(s.x - w * .8, min(s.x + w * .8, who.x + (14 * who.f if who is s.c.me else 0))); stormy(sc, s.x, s.y, s.up(), w, h, t, 6, 3 if s.lit > 0 else 1 if who else 0, max(.35, min(.85, s.s * .8)), 12, x if s.lit <= 0 else None)
-        if who and s.lit <= 0:                      # its light stands over the tallest: feelers down from the cloud, others up from his head
-            top = tip(who) if who is s.c.me else (who.x, who.y, who.high * 2 + who.lift - (6 if who.big else 0)); y0 = s.y - s.up() + h * .6; y1 = who.y - top[2]; g = max(3, (y1 - y0) * (.34 + .16 * noise2(t // 2, 1, 4))); px = {}
-            hot(px, crack((x + 5 * noise2(t, 2, 1) - 2, y0 + g), (x, y0), t, 4.5), .55); t % 3 and hot(px, crack((x - 5 - 4 * noise2(t, 3, 1), y0 + g * .55), (x - 3, y0), t + 9, 3), .3); t % 5 < 3 and hot(px, crack((top[0] + 3 * math.sin(t * 2.1), y1 - 6), (top[0], y1), t + 3, 1.6), .4); show(sc, px, max(s.y, who.y) + 1, 12)
+        if who and s.lit <= 0:                      # and it answers from the head of the tallest: thin feelers up, in time with the vein
+            top = tip(who) if who is s.c.me else (who.x, who.y, who.high * 2 + who.lift - (6 if who.big else 0)); y1 = who.y - top[2]; px = {}; p = t % 13
+            if p < 2 or 5 <= p < 7: hot(px, crack((top[0] + (4 if p < 5 else -5), y1 - (10 if p < 5 else 6)), (top[0], y1), t // 2, 2.4), .3); show(sc, px, max(s.y, who.y) + 1, 12)
             if t - s.since < 3: sc.flat(Cell({(a, b): 's' for a in range(-12, 13) for b in range(-4, 5) if math.hypot(a / 12, b / 4.5) < .5 + .5 * soft(a, b * 2, t)}), who.x, who.y)
     who = None; since = -9
     def tall(s):                                    # he stands higher than all of them, unless he lies down

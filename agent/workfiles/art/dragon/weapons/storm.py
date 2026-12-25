@@ -36,9 +36,12 @@ def toss(me, i, hitfn, go=7, k=6):
 def horned(c, me):                                  # the way of the horn's tip: one blade of light, wide at the horn, torn at its tail
     me.track('horn', lambda m: m.cell() and (lambda P: (P[-1][0], P[-1][1]) if P else None)(m.ht.get(0) or m.ht.get(1)))
     def d(sc, t):
-        T = [q for q in me.tracks['horn'][1] if t - q[3] <= 5][-4:]
+        T = [q for q in me.tracks['horn'][1] if t - q[3] <= 3][-4:]
         if len(T) < 2 or t - T[-1][3] > 1: return
-        way = [(p[0], p[1]) for p in gait.crv([(a, b + y, 0) for a, b, y, _ in T], 9)]; w = 1 + .5 * me.level; O = {q: 'o' for q in ribbon(way, 0, w)}; O.update({q: 's' for q in ribbon(way[len(way) // 3:], 0, w * .7)}); O.update({q: 'W' for q in ribbon(way[len(way) // 2:], 0, w * .45)}); px = {}; lay(px, {q: v for q, v in O.items() if v != 'o' or soft(*q, 3) > .3}); show(sc, px, me.y, .8)
+        way = [(p[0], p[1]) for p in gait.crv([(a, b + y, 0) for a, b, y, _ in T], 9)]; px = {}
+        for q, u in taper(way, lambda u: .5 if u > .55 else 0).items():
+            if noise2(R(u * 14), 2, me.level + t) > .75 - .7 * u: px[q] = 's' if u > .7 else 'o'
+        show(sc, px, me.y, .8)
     c.each.append(d)
 def mid(f): return (f.x, f.y, f.high + f.lift)
 def give(c, me, fs, L, w=.6, kill=False, up=1.6, far=()):
@@ -55,10 +58,9 @@ def paws(c, me, n, say_=True):                      # he rubs himself full where
 def a_rule(L):
     c = Stage(); me = Him(c, 40, 82, L, 0); a, = crabs(c, (232, 83)); horned(c, me)
     def g():
-        say('his own dust rubs his mane up as he walks'); stick(1); c.go(rubbing(me, 27)); yield from me.go(62); still(me); stick(); me.n = 2; yield from me.stand(6)
-        a.way = lambda: (me.x + 33, 83); a.speed = 3.4; yield from wait(22)
-        for i in range(3):
-            tap('light'); say('a touch gives him one blade of it' if i < 2 else 'mane down: it is only horn'); a.held_ = True; yield from toss(me, i % 2, lambda: give(c, me, [a], L), 3 + (i > 0)); a.vx *= .5; yield from me.settle(8); a.held_ = False; a.stunned = min(a.stunned, 3); yield from wait(13 if i < 2 else 12)
+        say('his own dust rubs his mane up as he walks'); stick(1); c.go(rubbing(me, 27)); a.way = lambda: (me.x + 33, 83); a.speed = 3.2; yield from me.go(42); still(me); stick(); me.n = 1; yield from me.stand(8)
+        for i in range(2):
+            tap('light'); say('one touch gives the blade to him' if i < 1 else 'mane down: it is only horn'); a.held_ = True; yield from toss(me, i % 2, lambda: give(c, me, [a], L), 3 + 2 * (i > 0)); a.vx *= .5; yield from me.settle(8); a.held_ = False; a.stunned = min(a.stunned, 3); yield from wait(14 if i < 1 else 6)
         stick(-1); close(c); yield from me.go(40 - me.x, 0); stick(); yield from me.turn('right')
     return film(c, g())
 def a_light(L):
@@ -88,13 +90,13 @@ def horns_in(c, me, on, k=8):                       # rears, then both horns int
     L = me.level; me.to = -.2; yield from me.play(Key(dict(hip=(-1, 3), chest=(-4, -5), head=(-4, -6), fn=(4, 9), ff=(5, 6), wing=.9, tail=.4, hot=1.5, grin=1), k, how='both')); me.to = 1.15; P = dict(hip=(1, -.5), chest=(3, 6), head=(6, DOWN[L - 1]), wing=-.2, tail=1, hot=2, fn=(5, 0), ff=(5, 0)); me.smear_on(); yield from me.play(Key(P, 3, 5, 'into')); on(); me.smear_off(); c.stop = 2; yield from me.play(Key({**P, 'wing': .4}, 5), Key({**P, 'wing': .1, 'tail': .7}, 9)); me.to = 0.
 def spill(c, me, ways, long=62, w=1., kill='all'):          # every blade that stands runs out through the ground, a fork a blade
     x, y = me.x + me.f * 23, me.y + 1; hits = set(); n = me.n; c.jolt = 5; c.lit(x, y, 34, 4); fern(c, x, y, 10 + me.level, me.level); strike(c, lambda: me.world((me.tips[-1][1], me.tips[-1][2])), (x, y, 2), me.level, .9, 8, 2)
-    for j in range(n): a, x0 = ways[j % len(ways)]; earth(c, x if not x0 else me.x + me.f * x0, y, a if me.f > 0 else 180 - a, long, me.level, 5, kill, w, hits=hits)
+    for j in range(n): a, x0 = ways[j % len(ways)]; c.go(after(2 * j, one(lambda a=a, x0=x0: earth(c, x if not x0 else me.x + me.f * x0, y, a if me.f > 0 else 180 - a, long, me.level, 6, kill, w, hits=hits))))
     def fall():
         while me.n: me.n -= 1; yield from wait(2)
     c.go(fall())
 WAYS_ = {1: [(0, 0), (-34, 0), (34, 0)], 2: [(-14, 0), (18, 0), (-52, 0), (180, -14)], 3: [(0, 0), (-48, 0), (48, 0), (200, -14), (160, -14)]}
 def a_heavy(L):
-    c = Stage(); me = Him(c, 40, 82, L, 0); horned(c, me); X = {1: [(128, 82), (141, 71)], 2: [(126, 77), (134, 91), (34, 82)], 3: [(140, 82), (122, 64), (120, 99), (38, 92)]}[L]; fs = crabs(c, *X)
+    c = Stage(); me = Him(c, 40, 82, L, 0); horned(c, me); X = {1: [(128, 82), (141, 71)], 2: [(126, 77), (134, 91), (34, 82)], 3: [(147, 82), (140, 64), (140, 100), (38, 91), (41, 73)]}[L]; fs = crabs(c, *X)
     def g():
         c.go(enter(c, *fs, n=30)); say('walking and running stand his mane up'); stick(1); c.go(rubbing(me, 44 / me.cap)); yield from me.go(46); still(me); stick(); me.n = me.cap; yield from me.stand(6)
         tap('heavy'); say(('horns in the earth: a fork for every blade', 'four blades, four forks, one behind him', 'five blades: it runs out all round him')[L - 1]); yield from horns_in(c, me, lambda: spill(c, me, WAYS_[L])); yield from me.settle(10); yield from me.stand(6)
@@ -141,7 +143,7 @@ def call(c, me, P, L, w=.8, kill=2, i=0, to=None):   # a toss of the head: the b
 def sweep(c, me, P, L, way, hold=True):             # the wire stands while he walks round it
     on = [True]; press('light'); yield from me.play(wound(me, True, 5)); me.to = .8; wire(c, lambda: tip(me), P.top if not isinstance(P, list) else P[0].top, L, .35 + .1 * L, lambda: on[0], kill=1); isinstance(P, list) and len(P) > 1 and (wire(c, lambda: tip(me), P[1].top, L, .3, lambda: on[0], kill=1), wire(c, P[0].top, P[1].top, L, .3, lambda: on[0], kill=1))
     for dx, dy in way: stick((dx > 0) - (dx < 0), (dy > 0) - (dy < 0)); yield from me.go(dx, dy, turn=False, speed=1.1, hold=lambda m, i: {**m, 'head': (m['head'][0] + 4, m['head'][1] + 8), 'hot': 2})
-    stick(); on[0] = False; let('light'); yield from me.settle()
+    stick(); on[0] = False; let('light'); me.to = 0.; yield from me.settle()
 def answer(c, me, Ps, L, n):
     """all horns and he at once: a stage a bolt between them, let go: what stands within the lines is in it, the horns shatter"""
     T = [lambda: tip(me)] + [p.top for p in Ps]; on = [True]; E_ = [(0, 1)] if len(Ps) == 1 else [(0, 1), (1, 2), (2, 0)]; press('heavy', n); me.calm = False; me.to = -.2
@@ -150,7 +152,7 @@ def answer(c, me, Ps, L, n):
         for a, b in E_[:s + 1] if len(E_) > 1 else E_: wire(c, T[a], T[b], L, .3 + .25 * s, lambda: on[0], every=99, kill=9, pin=True)
         me.tremble = 1; yield from wait(9 if s < n - 1 else 13); me.tremble = 0
     let('heavy'); me.to = .9; P = dict(hip=(1, 0), chest=(4, 4), head=(8, 5), wing=1, tail=.9, hot=2, grin=1, fn=(4, 0)); yield from me.play(Key(P, 3, 4, 'into')); on[0] = False; c.jolt = 7; c.flash = L == 3; c.stop = 3; pts = [T[0]()] + [mid(p.host) if p.host else p.top() for p in Ps]; fl = [(p[0], p[1]) for p in pts]
-    for a, b in E_: strike(c, pts[a], pts[b], L, 1.25, 10, 1)
+    for a, b in E_: strike(c, T[0] if a == 0 else pts[a], T[0] if b == 0 else pts[b], L, 1.25, 10, 1)
     def inside(f): 
         if len(fl) < 3: return f in between(c, fl[0], fl[1], 16)
         s = [(fl[i][0] - fl[i - 1][0]) * (f.y - fl[i - 1][1]) - (fl[i][1] - fl[i - 1][1]) * (f.x - fl[i - 1][0]) for i in range(3)]; return all(q >= -200 for q in s) or all(q <= 200 for q in s) or any(f in between(c, fl[i], fl[i - 1], 15) for i in range(3))
@@ -158,21 +160,21 @@ def answer(c, me, Ps, L, n):
     def struck():                                   # the lines are gone, then the ground inside them gives it to whoever stands there
         for f in H: leaps(c, f.x, f.y + 2, 26 + 4 * L, L, .9, 8); zap(c, f, L, 1.1, .5, 2.2); c.go(after(5, one(lambda f=f: f.big or f.wreck(2.2, 11))))
         if L > 1: fern(c, mx, my, 22 if L == 2 else 28, L, arms=6)
-    c.go(after(2, one(struck)))
+    c.go(after(2, one(struck))); [c.go(after(13, one(lambda f=p.host: f.wreck(2.6, 15)))) for p in Ps if p.host]; c.go(after(19, one(lambda: close(c))))
     if L == 3:                                      # from the corners it goes on to who stands outside
         def on_():
             for f in [f for f in c.foes if not f.hidden and f not in H and not f.big and 0 < f.x < W]:
                 p = min(pts[1:], key=lambda p: math.dist(p[:2], (f.x, f.y)))
                 if math.dist(p[:2], (f.x, f.y)) < 58: strike(c, p, lambda f=f: mid(f), 3, 1, 9, 1); zap(c, f, 3, 1, 1, 2); fern(c, f.x, f.y + 2, 12, 3); c.go(after(5, one(lambda f=f: f.wreck(2, 11))))
         c.go(after(9, one(on_)))
-    [c.go(after(6 + 3 * i, one(p.shatter))) for i, p in enumerate(Ps)]; yield from me.play(Key({**P, 'wing': .8}, 6), Key({**P, 'wing': .3, 'tail': .5}, 8)); me.to = 0.; yield from me.settle(10)
+    [c.go(after(6 + 3 * i, one(lambda p=p: p.shatter(10)))) for i, p in enumerate(Ps)]; yield from me.play(Key({**P, 'wing': .8}, 6), Key({**P, 'wing': .3, 'tail': .5}, 8)); me.to = 0.; yield from me.settle(6)
 @scene(1)
 def b_rule(L):
-    c = Stage(); me = Him(c, 78, 80, L); a, b = crabs(c, (240, 81), (252, 98)); horned(c, me)
+    c = Stage(); me = Him(c, 66, 80, L); a, b = crabs(c, (240, 81), (252, 98)); horned(c, me)
     def g():
-        yield from me.stand(6); tap('heavy'); say('he drives a horn in and breaks it off'); p = yield from plant(c, me, 0); a.held_ = b.held_ = False
-        stick(-1); yield from me.go(-34, 0, turn=False); stick(); a.way = lambda: (82, 81); b.way = lambda: (92, 98); a.speed = b.speed = 2.3; a.x, b.x = 214, 226; yield from me.stand(58)
-        tap('light'); say('light: the bolt always goes to the horn'); yield from call(c, me, p, L, .9, 1); yield from me.settle(); say('who stood beside it is untouched'); yield from me.stand(26); b.way = lambda: (-60, 98); say('do not stand between'); p.shatter(4); yield from me.stand(30); stick(1); yield from me.go(78 - me.x, 0); stick()
+        yield from wait(2); tap('heavy'); say('he drives a horn in and breaks it off'); p = yield from plant(c, me, 0, k=7)
+        a.way = lambda: (78, 81); b.way = lambda: (90, 99); a.speed = b.speed = 3.9; a.x, b.x = 214, 224; stick(-1); yield from me.go(-24, 0, turn=False); stick(); yield from me.stand(13)
+        tap('light'); say('light: the bolt always goes to the horn'); yield from call(c, me, p, L, .9, 1); yield from me.settle(4); tap('light'); say('who stands beside the line is missed'); yield from call(c, me, p, L, .9, 9); yield from me.settle(4); p.shatter(-4); close(c); stick(1); yield from me.go(66 - me.x, 0); stick()
     return film(c, g())
 @scene()
 def b_light(L):
@@ -183,13 +185,13 @@ def b_light(L):
         yield from me.stand(3); tap('heavy'); say('a horn in the ground'); p = yield from plant(c, me, 0, k=7); Ps = [p]
         if L < 3: march(fs, X, 2.9); stick(-1); yield from me.go(-35, 0, turn=False, speed=1.2); stick(); yield from me.stand(24)
         else:
-            stick(-1, 1); yield from me.go(-26, 36, turn=False, run=True, speed=.8); stick(); march(fs, X, 2.6); tap('heavy'); say('the second horn, further down'); Ps.append((yield from plant(c, me, 1, k=7))); stick(-1, -1); yield from me.go(36 - me.x, -16, turn=False, run=True, speed=.8); stick(); yield from me.stand(2)
+            stick(-1, 1); yield from me.go(-26, 36, turn=False, run=True, speed=.8); stick(); march(fs, X, 3.3); tap('heavy'); say('the second horn, further down'); Ps.append((yield from plant(c, me, 1, k=7))); stick(-1, -1); yield from me.go(36 - me.x, -16, turn=False, run=True, speed=1); stick()
         L < 3 and march(gs, GS, 3)
         tap('light'); say(('light: the bolt goes to it, through all between', 'from the horn it springs on to the next one', 'light: to one horn, and on to the other')[L - 1]); yield from call(c, me, p, L, .8, 2 if L == 1 else 1, 0, None if L == 1 else (lambda: fs[2]) if L == 2 else Ps[1]); yield from me.settle(6)
         if L == 1: tap('light'); yield from call(c, me, p, L, 1, 2, 1); yield from me.settle(5)
-        if L == 3: march(gs, GS, 3.8)
-        stick(0, -1); yield from me.go(0, 60 - me.y, turn=False, speed=1.1); stick(); yield from me.stand((4, 8, 22)[L - 1])
-        say(('held: the bolt stays, he walks it through them', 'held: the bolt stays, he walks it through them', 'held: all three lines stand and sweep')[L - 1]); yield from sweep(c, me, Ps if L == 3 else p, L, [(0, 38)]); [q.shatter(2 + 6 * i) for i, q in enumerate(Ps)]; say('spent, a new horn grows'); yield from me.stand(6); close(c); stick(1, -1); yield from me.go((72 if L < 3 else 92) - me.x, (78 if L < 3 else 64) - me.y, run=True, speed=.8, turn=False); stick()
+        if L == 3: march(gs, GS, 4.4)
+        stick(0, -1); yield from me.go(0, 60 - me.y, turn=False, speed=1.1); stick(); yield from me.stand((4, 8, 16)[L - 1])
+        say(('held: the bolt stays, he walks it through them', 'held: the bolt stays, he walks it through them', 'held: all three lines stand and sweep')[L - 1]); yield from sweep(c, me, Ps if L == 3 else p, L, [(0, 38)]); [q.shatter(-2 + 4 * i) for i, q in enumerate(Ps)]; close(c); say('spent, a new horn grows'); stick(1, -1); yield from me.go((72 if L < 3 else 92) - me.x, (78 if L < 3 else 64) - me.y, run=True, speed=.8 if L < 3 else 1.2, turn=False); stick()
     return film(c, g())
 @scene()
 def b_heavy(L):
@@ -198,7 +200,7 @@ def b_heavy(L):
         yield from me.stand(4); tap('heavy'); say('a horn, driven in and snapped off'); Ps = [(yield from plant(c, me, 0, k=7))]
         if L > 1: stick(-1, 1); yield from me.go(-34, 36, turn=False, run=True, speed=.85); stick(); tap('heavy'); say('and the second one'); Ps.append((yield from plant(c, me, 1, k=7)))
         for f, (x, y) in zip(fs, X): f.x = 214 + (x - 74); f.way = lambda x=x, y=y: (x, y); f.speed = 3.2
-        stick(-1, -(L > 1)); yield from me.go(40 - me.x, 82 - me.y, turn=False, run=L > 1, speed=.8); stick(); yield from me.stand(max(6, 30 - 10 * L)); say(('held: he and his horn answer each other', 'held: all three corners call each other', 'held: three corners, and on to who stands outside')[L - 1]); yield from answer(c, me, Ps, L, (2, 3, 3)[L - 1]); say('the horns are gone, new ones grow'); yield from me.stand(6); close(c); stick(1); yield from me.go((96 if L > 1 else 84) - me.x, (65 if L > 1 else 80) - me.y, turn=False, run=True, speed=.8); stick()
+        stick(-1, -(L > 1)); yield from me.go(40 - me.x, 82 - me.y, turn=False, run=L > 1, speed=.8); stick(); yield from me.stand(max(6, 30 - 10 * L)); say(('held: he and his horn answer each other', 'held: all three corners call each other', 'held: three corners, and on to who stands outside')[L - 1]); yield from answer(c, me, Ps, L, (2, 3, 3)[L - 1]); say('the horns are gone, new ones grow'); close(c); stick(1); yield from me.go((96 if L > 1 else 84) - me.x, (65 if L > 1 else 80) - me.y, turn=False, run=True, speed=.8); stick()
     return film(c, g())
 @scene(2)
 def b_big(L):
@@ -208,7 +210,7 @@ def b_big(L):
         for f, x in zip(fs, (84, 104)): f.way = lambda x=x: (x, 81); f.speed = 2.9
         stick(-1); yield from me.go(-12, 0, turn=False); stick(); say('now he carries it, and his friends come past'); yield from me.stand(30); big.dir = 'left'
         for i, w in ((0, .8), (1, 1)): tap('light'); say('the bolt goes to him, through all of them') if i else None; yield from call(c, me, p, L, w, 2, i); yield from me.settle(6)
-        big.way = lambda: (100, 81); big.speed = 1.3; yield from me.stand(26); big.held_ = True; say('held: he and the horn in him'); yield from answer(c, me, [p], L, 3); big.hidden or big.wreck(2.6, 15); say('the big one was the pole'); yield from me.stand(8); close(c); stick(1); yield from me.go(50 - me.x, 80 - me.y, turn=False); stick()
+        big.way = lambda: (100, 81); big.speed = 1.3; yield from me.stand(26); big.held_ = True; say('held: he and the horn in him'); yield from answer(c, me, [p], L, 3); say('the big one was the pole'); close(c); stick(1); yield from me.go(50 - me.x, 80 - me.y, turn=False); stick()
     return film(c, g())
 def beat(c, me, cl, big=True):                      # both wings throw his dust up: it climbs in rags to the cloud
     L = me.level; yield from me.play(Key(dict(hip=(0, 2), chest=(-2, -2), head=(-3, -3), wing=1, flap=-4, tail=.5, hot=1, fn=(0, 2)), 6, how='both')); x0 = me.x + 12 * me.f
@@ -243,17 +245,22 @@ def reared(c, me, cl, L, n, ways=None):
     press('heavy', n); me.to = -.1; UP = dict(hip=(-1, 2.5), chest=(-5, -9), head=(-3, -8), fn=(7, 13), ff=(9, 9), wing=1, tail=-.3, hot=2, grin=1); yield from me.play(Key(UP, 9, how='both'))
     for i in range(n):
         stage(i + 1); cl.lit = 9; strike(c, cl.belly(me.x), lambda: tip(me), L, .8 + .25 * i, 10, 2, 6, 8); me.flash = 2; c.jolt = 3 + i; cl.size = max(0, cl.size - 1); me.tint = GLOW[max(0, i + 3 - n)]; c.lit(me.x, me.y, 26 + 8 * i, 5); me.tremble = 1; yield from me.play(Key({**UP, 'flap': -3 if i % 2 else 2, 'head': (-3 - i, -8 - i)}, 3), Key(UP, 8 if i < n - 1 else 12)); me.tremble = 0
-    let('heavy'); me.to = .5; P = dict(hip=(0, 1), chest=(3, 6), head=(6, 8), fn=(5, 0), ff=(5, 0), wing=.7, tail=.9, hot=2, grin=1); yield from me.play(Key(P, 3, 4, 'into')); x, y = me.x + 10 * me.f, me.y + 1; c.jolt = 8; c.stop = 3; c.flash = 1 if L == 3 else 0; c.thud(x, y, 1.3); fern(c, x, y, 20 + 5 * L, L, arms=5 + L); H = set()
-    for j, a in enumerate(ways or ((2, 178, -62), (0, 180, 55, -118), (0, 180, 48, -45, 136))[L - 1]): earth(c, x, y, a, (46, 56, 66)[L - 1] * (1, .95, .85, .9, .8)[j], L, 7, 'all', .7 + .2 * L, 14 + 6 * L, hits=H)
-    for s, h in ((1, 40), (-1, 26))[:max(1, L - 1)]: strike(c, (x + (24 + 3 * L) * s, y, 2), (x + (42 + 4 * L) * s, y - 2, h + 4 * L), L, 1.1, 10, 1)
-    yield from me.play(Key(P, 4)); me.tint = GLOW[0]; yield from me.play(Key({**P, 'wing': .3}, 7)); me.tint = None; me.to = 0.; yield from me.settle(10)
+    let('heavy'); me.to = .5; P = dict(hip=(0, 1), chest=(3, 6), head=(6, 8), fn=(5, 0), ff=(5, 0), wing=.7, tail=.9, hot=2, grin=1); yield from me.play(Key(P, 3, 4, 'into')); x, y = me.x + 10 * me.f, me.y + 1; c.jolt = 8; c.stop = 3; c.flash = 1 if L == 3 else 0; c.thud(x, y, 1.3); fern(c, x, y, 13 + 2 * L, L, arms=4); H = set()
+    for j, a in enumerate(ways or ((2, 178), (0, 180, 48), (0, 180, 48))[L - 1]): earth(c, x, y, a, (46, 56, 66)[L - 1] * (1, .95, .85, .9, .8)[j], L, 7, 'all', .7 + .2 * L, 14 + 6 * L, hits=H)
+    def on_():                                      # 3: from each who stood in a fork it goes on to one behind him
+        for f in [f for f in c.foes if f in H and not f.big]:
+            G = [g for g in c.foes if g not in H and not g.hidden and math.dist((f.x, f.y), (g.x, g.y)) < 34]
+            if G: g = min(G, key=lambda g: math.dist((f.x, f.y), (g.x, g.y))); H.add(g); strike(c, mid(f), lambda g=g: mid(g), L, .9, 9, 1); zap(c, g, L, .9, .8, 2); fern(c, g.x, g.y + 2, 10, L); c.go(after(6, one(lambda g=g: g.wreck(2, 11))))
+    L == 3 and c.go(after(11, one(on_))); c.go(after(16, one(lambda: [f.wreck(2.5, 15) for f in H if f.big]))); c.go(after(21, one(lambda: close(c))))
+    yield from me.play(Key(P, 4)); me.tint = GLOW[0]; yield from me.play(Key({**P, 'wing': .3}, 7)); me.tint = None; me.to = 0.; yield from me.settle(7)
 def sky(c, me, x, y): me.cloudy = False; away(*c.foes); return Cloud(c, me.level, x, y)
 @scene(1)
 def c_rule(L):
-    c = Stage(); me = Him(c, 72, 84, L); big = F(c, 112, 80, big=True); a = F(c, 92, 94); cl = sky(c, me, 92, 84)
+    c = Stage(); me = Him(c, 72, 84, L); big = F(c, 112, 80, big=True); cl = sky(c, me, 92, 84)
     def g():
-        tap('light'); say('a beat of the wings: a cloud of his dust'); yield from beat(c, me, cl); yield from me.stand(6); tap('light'); yield from beat(c, me, cl); yield from come(c, big, a, n=26); say('it takes the tallest. now that is he'); yield from me.play(Key(dict(chest=(-1, -5), head=(1, -9), hip=(0, 1), wing=.5, fn=(1, 0)), 8, how='both')); yield from wait(18)
-        tap('heavy'); say('heavy: he drops flat, now it is the other'); yield from flat(c, me, cl, L, 26, False); say('not him, and not the small one'); yield from me.stand(4); big.way = lambda: (250, 80); a.way = lambda: (250, 94); big.speed = a.speed = 3.4; cl.size = 0; yield from me.stand(34); tap('heavy'); say('no cloud: he only lies down'); yield from flat(c, me, cl, L, 12); close(c)
+        tap('light'); say('a beat of the wings: a cloud of his dust'); c.go(after(8, come(c, big, n=26))); yield from beat(c, me, cl); yield from me.stand(6); say('it takes the tallest. now that is he'); yield from me.play(Key(dict(chest=(-1, -5), head=(1, -9), hip=(0, 1), wing=.5, fn=(1, 0)), 8, how='both')); yield from wait(10)
+        tap('heavy'); say('heavy: he drops flat, now it is the other'); yield from flat(c, me, cl, L, 12, False)
+        tap('heavy'); say('no cloud: he only lies down'); yield from flat(c, me, cl, L, 8); close(c)
     return film(c, g())
 @scene()
 def c_light(L):
@@ -271,11 +278,11 @@ def c_light(L):
     return film(c, g())
 @scene()
 def c_heavy(L):
-    c = Stage(); me = Him(c, 96, 84, L); X = {1: [(138, 85), (70, 86)], 2: [(142, 85), (64, 85), (126, 101)], 3: [(146, 85), (54, 85), (134, 102), (133, 70), (78, 100)]}[L]; fs = crabs(c, *X); n = (1, 2, 3)[L - 1]; cl = sky(c, me, 98, 84)
+    c = Stage(); me = Him(c, 96, 84, L); X = {1: [(138, 85), (70, 86)], 2: [(142, 85), (64, 85), (126, 101)], 3: [(146, 85), (58, 85), (134, 102), (161, 70), (37, 100)]}[L]; fs = crabs(c, *X); n = (1, 2, 3)[L - 1]; cl = sky(c, me, 98, 84)
     def g():
         say('his own dust over him')
         for i in range(n): tap('light'); yield from beat(c, me, cl)
-        yield from come(c, *fs, n=26); say(('held: he rears, now he is the tallest', 'held: he rears, two bolts go into him', 'held: he rears, three bolts go into him')[L - 1]); yield from reared(c, me, cl, L, n); say('and he gives it all to the ground'); yield from me.stand(8); close(c); stick(-1); yield from me.go(96 - me.x, 0, turn=False); stick()
+        yield from come(c, *fs, n=26); say(('held: he rears, now he is the tallest', 'held: he rears, two bolts go into him', 'held: he rears, three bolts go into him')[L - 1]); yield from reared(c, me, cl, L, n); say('and he gives it all to the ground'); close(c); stick(-1); yield from me.go(96 - me.x, 0, turn=False); stick()
     return film(c, g())
 @scene(2)
 def c_big(L):
@@ -283,8 +290,8 @@ def c_big(L):
     def g():
         for i in range(3): tap('light'); say('three beats: three bolts over the field') if not i else None; yield from beat(c, me, cl)
         yield from come(c, big, *fs, n=24)
-        for i in range(2): tap('heavy'); say('a big foe is always the tallest' if not i else 'as long as he himself lies down'); big.held_ = True; yield from flat(c, me, cl, L, 12, False); yield from me.stand(5)
-        say('too slow: he strikes'); yield from blow(c, big, me, 34); me.struck(-1); c.go(back(c, big, me.x + 46, 10)); yield from me.stand(8); say('held: the last one he takes himself'); yield from reared(c, me, cl, L, 1, (0, 40, 170, -50)); big.hidden or big.wreck(2.5, 15); yield from me.stand(6); close(c); stick(-1); yield from me.go(58 - me.x, 86 - me.y, turn=False); stick()
+        for i in range(2): tap('heavy'); say('a big foe is always the tallest' if not i else 'as long as the dragon lies down'); big.held_ = True; yield from flat(c, me, cl, L, 12, False); yield from me.stand(5)
+        say('too slow: the big one strikes'); yield from blow(c, big, me, 34); me.struck(-1); c.go(back(c, big, me.x + 46, 10)); yield from me.stand(8); say('held: he takes the last bolt himself'); yield from reared(c, me, cl, L, 1, (0, 40, 170)); close(c); stick(-1); yield from me.go(58 - me.x, 86 - me.y, turn=False); stick()
     return film(c, g())
 def blown(me, f):                                   # a heavy blow: the storm leaves him through the grass
     c = me.c; yield from blow(c, f, me, 32); me.n, was = 0, me.n; x, y = me.x, me.y
@@ -298,15 +305,14 @@ def a_fight(L):
         for i in range(3):
             tap('light'); say('three throws: what he gave them, he calls down') if not i else None; [setattr(f, 'held_', True) for f in A]
             yield from toss(me, i, lambda i=i: (give(c, me, ahead(c, 56), L, .6, far=A[1:]), [setattr(f, 'charge', i + 1) for f in A]) if i < 2 else (setattr(me, 'n', me.n - 1), yell(c, A, L)), (6, 6, 2)[i]); yield from me.settle(4)
-        big.way = lambda: (me.x + 34, me.y); big.speed = 2.2; yield from wait(16); say('a heavy blow: his storm runs off into the grass'); big.held_ = True; big.dir = 'left'; yield from blown(me, big)
-        c.go(come(c, *B, n=34)); say('gliding rubs him full at once'); stick(1); c.go(trail(me, 2)); k = 0; big.held_ = False; big.way = lambda: (90, 81); big.speed = .9
-        stick(1, 1); y0 = me.y
-        for _ in me.glide('right'): k += 1; me.y = min(96, y0 + k * .8); k % 5 == 0 and rub(me); yield
+        big.way = lambda: (me.x + 34, me.y); big.speed = 2.6; yield from wait(9); say('a heavy blow: his storm runs off into the grass'); big.held_ = True; big.dir = 'left'; yield from blown(me, big)
+        c.go(come(c, *B, n=34)); say('gliding rubs him full at once'); stick(1); c.go(trail(me, 2)); k = 0; big.held_ = False; big.way = lambda: (84, 81); big.speed = .9
+        stick(1, 1); y0 = me.y; x_ = me.x
+        for _ in me.glide('right'): k += 1; me.y = min(96, y0 + k * .8); k % 5 == 0 and rub(me); me.x -= .3 * max(0, me.x - x_); x_ = me.x; yield
         me.dusty = False; stick(); me.n = 5
-        if me.x > 146: me.x = 146
         yield from me.turn('left'); stick(-1, -1); yield from me.go(124 - me.x, 80 - me.y, run=True); stick(); tap('heavy'); say('horns in the earth among them'); big.held_ = True
-        yield from horns_in(c, me, lambda: spill(c, me, WAYS_[3], 76, 1, [f for f in c.foes if not f.big])); big.held_ = False; big.way = lambda: (52, 81); big.speed = 1.3; yield from me.settle(6)
-        stick(1); yield from me.go(156 - me.x, 0); stick(); yield from me.turn('left'); press('heavy', 3); say('and the last run is for the big one'); stick(-1); c.go(trail(me, 3)); me.n = 0; yield from me.play(Key(gait.COIL, 5, how='both'))
+        yield from horns_in(c, me, lambda: spill(c, me, WAYS_[3], 76, 1, [f for f in c.foes if not f.big])); big.dir = 'right'; c.go(back(c, big, 54, 16)); yield from me.settle(6)
+        stick(1); yield from me.go(144 - me.x, 0); stick(); yield from me.turn('left'); press('heavy', 3); say('and the last run is for the big one'); stick(-1); c.go(trail(me, 3)); me.n = 0; yield from me.play(Key(gait.COIL, 5, how='both'))
         for i in range(3):
             stage(i + 1); me.to = .3 + .2 * i
             for j, _ in enumerate(me.go(-15, run=True, speed=(.5, .65, .8)[i], hold=lambda m, k: {**m, 'head': (m['head'][0] + 3, m['head'][1] + 4)})):
@@ -318,27 +324,26 @@ def a_fight(L):
     return film(c, g())
 @scene(3)
 def b_fight(L):
-    c = Stage(); me = Him(c, 72, 68, L); horned(c, me); A = crabs(c, (82, 74), (98, 71)); big = F(c, 122, 96, big=True); B = crabs(c, (76, 88), (92, 82), (126, 78)); away(big, *A, *B)
+    c = Stage(); me = Him(c, 72, 68, L); horned(c, me); A = crabs(c, (82, 74), (98, 71)); big = F(c, 128, 96, big=True); B = crabs(c, (76, 88), (92, 82), (126, 78)); away(big, *A, *B)
     def g():
-        tap('heavy'); say('the first horn, up here'); p = yield from plant(c, me, 0, k=7); c.go(come(c, *A, n=19)); stick(-1, 1); yield from me.go(38 - me.x, 10, turn=False, speed=1.3); stick(); yield from me.stand(8); [setattr(f, 'held_', True) for f in A]
-        tap('light'); say('and whoever stands between is struck'); yield from call(c, me, p, L, .9, 1); c.go(come(c, big, n=34)); yield from me.settle(5)
+        tap('heavy'); say('the first horn, up here'); p = yield from plant(c, me, 0, k=7); c.go(come(c, *A, n=16)); stick(-1, 1); yield from me.go(38 - me.x, 10, turn=False, speed=1.3); stick(); yield from me.stand(4); [setattr(f, 'held_', True) for f in A]
+        c.go(come(c, big, n=30)); tap('light'); say('and whoever stands between is struck'); yield from call(c, me, p, L, .9, 1); yield from me.settle(4)
         stick(1, 1); yield from me.go(84 - me.x, 96 - me.y, run=True); stick(); yield from wait(1); big.held_ = True; tap('heavy'); say('the second one goes into the big one'); q = yield from plant(c, me, 1, big, 6); Ps = [p, q]
-        say('he strikes back, and carries it'); yield from blow(c, big, me, 34); me.struck(-1, 1.4); c.go(back(c, big, 146, 16)); yield from me.settle(5); c.go(come(c, *B, n=32))
-        big.held_ = True; stick(-1, -1); yield from me.go(38 - me.x, 70 - me.y, run=True, turn=False, speed=.8); stick(); big.dir = 'left'; yield from me.stand(4); say('horn, horn and he: three lines that sweep'); yield from sweep(c, me, Ps, L, [(0, 18)])
-        say('held: all three corners at once'); yield from answer(c, me, Ps, L, 3); big.hidden or big.wreck(2.6, 15); say('new horns grow'); yield from me.stand(6); close(c); stick(1); yield from me.go(72 - me.x, 68 - me.y, turn=False, run=True, speed=.8); stick()
+        say('he strikes back, and carries it'); yield from blow(c, big, me, 36); me.struck(-1, 1.4); c.go(back(c, big, 146, 16)); yield from me.settle(5); c.go(come(c, *B, n=32))
+        big.held_ = True; stick(-1, -1); yield from me.go(38 - me.x, 70 - me.y, run=True, turn=False, speed=.8); stick(); big.dir = 'left'; say('horn, horn and he: three lines that sweep'); yield from sweep(c, me, Ps, L, [(0, 18)])
+        say('held: all three corners at once'); yield from answer(c, me, Ps, L, 3); say('new horns grow'); close(c); stick(1); yield from me.go(72 - me.x, 68 - me.y, turn=False, run=True, speed=.8); stick()
     return film(c, g())
 @scene(3)
 def c_fight(L):
-    c = Stage(); me = Him(c, 60, 86, L); horned(c, me); A = crabs(c, (106, 80), (124, 88), (138, 77)); big = F(c, 138, 84, big=True); B = crabs(c, (76, 101), (129, 102), (50, 87)); cl = sky(c, me, 96, 84)
+    c = Stage(); me = Him(c, 60, 86, L); horned(c, me); A = crabs(c, (106, 80), (124, 88), (138, 77)); big = F(c, 138, 84, big=True); B = crabs(c, (129, 102), (50, 87)); cl = sky(c, me, 96, 84)
     def g():
         for i in range(2): tap('light'); say('two beats, his dust hangs over the field') if not i else None; yield from beat(c, me, cl)
-        yield from come(c, *A, n=22); tap('heavy'); say('he ducks: from the first it goes on to all'); yield from flat(c, me, cl, L, 10); c.go(come(c, big, n=40)); tap('light'); say('more dust'); yield from beat(c, me, cl); cl.size = max(2, cl.size)
+        yield from come(c, *A, n=18); tap('heavy'); say('he ducks: from the first it goes on to all'); yield from flat(c, me, cl, L, 7); c.go(come(c, big, n=36)); tap('light'); say('more dust'); yield from beat(c, me, cl); cl.size = max(2, cl.size)
         press('light'); say('he takes the cloud along, over the big one'); stick(1); on = [True]
         def along():
             while on[0]: cl.x = min(128, cl.x + me.vx * 1.2); yield
-        c.go(along()); yield from me.go(22, 0, speed=1.1, hold=dict(wing=.5, head=(1, -4))); on[0] = False; let('light'); stick(); big.held_ = True; tap('heavy'); say('the tallest is he, as long as I lie down'); yield from flat(c, me, cl, L, 8, False)
-        yield from blow(c, big, me, 34); me.struck(-1); c.go(back(c, big, 140, 10)); yield from me.stand(4); c.go(come(c, *B, n=26)); say('they close in: now he stands up'); stick(1); yield from me.go(10, 0); stick(); yield from me.stand(6); cl.size = 3; yield from reared(c, me, cl, L, 3, (0, 180, 45, -55, 135)); big.hidden or big.wreck(2.6, 15); [f.hidden or f.wreck(2, 11) for f in B]
-        say('and all of it goes into the ground'); yield from me.stand(6); close(c); stick(-1); yield from me.go(60 - me.x, 86 - me.y, run=True); stick(); yield from me.turn('right')
+        c.go(along()); yield from me.go(22, 0, speed=1.1, hold=dict(wing=.5, head=(1, -4))); on[0] = False; let('light'); stick(); big.held_ = True; tap('heavy'); say('the big one is the tallest while he lies flat'); yield from flat(c, me, cl, L, 5, False)
+        yield from blow(c, big, me, 34); me.struck(-1); c.go(back(c, big, 147, 10)); yield from me.stand(4); c.go(come(c, *B, n=26)); say('held: they close in, now he rears'); stick(1); yield from me.go(10, 0); stick(); cl.size = 3; yield from reared(c, me, cl, L, 3, (0, 180, 45)); say('and all of it goes into the ground'); close(c); stick(-1); yield from me.go(60 - me.x, 86 - me.y, turn=False); stick()
     return film(c, g())
 @scene(2)
 def a_big(L):
@@ -347,7 +352,7 @@ def a_big(L):
         yield from enter(c, big, n=26); big.way = lambda: (me.x + 46, 84); big.speed = 1.2; yield from wait(8); say('a big foe strikes: he glides past him'); c.go(blow(c, big, NS(x=me.x + 12, f=1), 24)); yield from wait(7); stick(1); c.go(trail(me, 2)); k = 0; y0 = me.y
         for _ in me.glide('right'): k += 1; me.y = lerp(y0, 97, min(1, k / 9)); k % 6 == 3 and rub(me); yield
         big.dir = 'right'
-        me.dusty = False; stick(); me.n = me.cap; say('his own dust has rubbed him full'); yield from me.turn('left'); stick(-1, -1); yield from me.go(min(-1, big.x + 38 - me.x), 80 - me.y); stick(); tap('heavy'); say('horns into him: all blades in one body')
+        me.dusty = False; stick(); me.n = me.cap; say('his own dust has rubbed him full'); yield from me.turn('left'); stick(-1, -1); yield from me.go(big.x + 40 - me.x, 87 - me.y, turn=False); stick(); tap('heavy'); say('horns into him: all blades in one body')
         def on():
             c.jolt = 6; c.lit(big.x, big.y, 40, 5); n = me.n; me.n = 0; fern(c, big.x, big.y + 2, 22, L, arms=6)
             for j in range(n): c.go(after(j * 3, one(lambda j=j: (strike(c, lambda: tip(me), lambda: mid(big), L, 1.1, 8, 1), strike(c, lambda: (big.x, big.y, 8), (big.x - 10 + 7 * (j - 1), big.y, 52 + 4 * j), L, .9 + .15 * j, 10, 3, 6), zap(c, big, L, 1.1, -.8)))))

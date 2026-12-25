@@ -9,7 +9,7 @@ REST = {1: (180, -42, 0, 78, 1), 2: (180, -50, 0, 96, 1.04), 3: (180, -46, 0, 11
 class Tail:
     """me: whose it is (None: it lies free at root). to(pose, n, how, lag): every link sets out lag frames after the one before. rest(): follows him softly. pin: (x, y, h, weight) where the end has to be. lit: links that glow from the end. n_: links it has now"""
     def __init__(s, c, me=None, lv=None, root=None, n=None):
-        s.c, s.me, s.lv = c, me, lv or me.level; P = SPEC[s.lv]; s.N = P['n']; s.n_ = n or s.N; s.l = P['l']; s.root_ = root; s.P = [[*s.goal(i)] for i in range(s.N)]; s.tw = None; s.pin = None; s.lit = 0; s.high = 0; s.fork = 0.; s.rat = 0.; s.slow = 0; s.trace = []; s.smearing = False; s.old = None; s.x = s.y = 0; s.hidden = False; s.flash = 0; s.jaw = False; s.burn = 0; s.drag = False; s.wave = 0; s.arch = 0.; s.arch_to = 0.; s.over = True; s.bow = 0.; s.coil = 0.
+        s.c, s.me, s.lv = c, me, lv or me.level; P = SPEC[s.lv]; s.N = P['n']; s.n_ = n or s.N; s.l = P['l']; s.root_ = root; s.P = [[*s.goal(i)] for i in range(s.N)]; s.tw = None; s.pin = None; s.lit = 0; s.high = 0; s.fork = 0.; s.rat = 0.; s.slow = 0; s.trace = []; s.smearing = False; s.old = None; s.x = s.y = 0; s.hidden = False; s.flash = 0; s.jaw = False; s.burn = 0; s.drag = False; s.wave = 0; s.arch = 0.; s.arch_to = 0.; s.over = True; s.bow = 0.; s.coil = 0.; s.tight = 0.; s.R = None
         c.acts.append(s)
         if me: me.tail = s; me.shapes.append(s._hide); me.under.append(lambda m: s.paint(0)); me.over.append(lambda m: s.paint(1))
     def _hide(s, o, m, me):
@@ -80,7 +80,7 @@ class Tail:
             s.trace.append((s.c.t - 1 + u, q))
     def smear_(s, sc, t):
         """each link of the outer half drags strands of its own, 5 to 8 px thick at the link, torn at their old end; between link and link the grass is seen"""
-        n = (2.4, 2.8, 3.2)[s.lv - 1]; s.trace = [q for q in s.trace if t - q[0] <= n]
+        n = (2.4, 2.8, 3.2)[s.lv - 1] if s.smearing else 1.1; s.trace = [q for q in s.trace if t - q[0] <= n]
         if not s.trace: return
         px = {}; me = s.me or s; X0, Y0 = round(me.x), round(me.y); m = len(s.trace[-1][1]); g0 = max(1, m // 3); seed = s.lv * 7
         for i in range(g0, m):
@@ -95,6 +95,8 @@ class Tail:
                         X, Y = math.floor(x0 + ux * v + .5) - X0, math.floor(y0 + uy * v + .5) - Y0; k = 0 if e < .34 and out > .7 and abs(v) < r * .6 else 1 if e < .5 + .2 * (v < 0) else 2
                         if (X, Y) not in px or px[X, Y] > k: px[X, Y] = k
                     v += .5
+        me_ = s.me and getattr(s.me, 'seen', None); up = round(s.me.m['lift']) if s.me else 0
+        if me_: px = {q: k for q, k in px.items() if (q[0], q[1] + up) not in me_}
         for piece in list(red.islands(px)):
             if len(piece) < 4: [px.pop(q) for q in piece]
         if not px: return
@@ -111,7 +113,7 @@ class Tail:
         if s.hidden: return {}
         if s.coil: return s.coiled(which)
         N = s.nodes(); f, X0, Y0 = (s.me.f, s.me.x, s.me.y) if s.me else (1, s.x, s.y); up0 = s.me.m['lift'] if s.me else 0
-        V = [((x - X0) * f, y - Y0 - h + round(up0)) for x, y, h in N]; keep = red.K[:]; red.K[:] = [1, 1, 1]; px = {}; R = SPEC[s.lv]['r']; hot = s.c.t; n = len(V) - 1; lay = red.lay
+        V = [((x - X0) * f, y - Y0 - h + round(up0)) for x, y, h in N]; keep = red.K[:]; red.K[:] = [1, 1, 1]; px = {}; R = s.R or SPEC[s.lv]['r']; n = len(V) - 1; lay = red.lay
         for i in range(n):
             if s.layer(i, N) != which: continue
             a, b = V[i], V[i + 1]
@@ -119,28 +121,36 @@ class Tail:
         order = [i for i in range(n) if s.layer(i, N) == which]; order.sort(key=lambda i: N[i][1])
         for i in order[::-1] if which == 0 or (s.me and s.me.dir == 'up') else order: s.link(px, i, V, R, n)
         s.seams(px, V, R, n, order)
+        if not s.me:                                # where it was torn off it glows, ragged
+            a, b = V[0], V[1]; d = math.dist(a, b) or .1; ux, uy = (a[0] - b[0]) / d, (a[1] - b[1]) / d; hot = s.c.t // 2
+            for j in range(-3, 4):
+                m = 1 + 2.4 * noise2(j, hot, s.lv)
+                for i in range(round(m) + 1): q = math.floor(a[0] + ux * (i + .5) - uy * j * .8 + .5), math.floor(a[1] + uy * (i + .5) + ux * j * .8 + .5); abs(j) * .8 <= R[0] and px.__setitem__(q, 'W' if i == 0 and abs(j) < 2 else 's' if i < 2 and abs(j) < 3 else 'o')
         red.K[:] = keep
-        if s.flash > 0: px = {q: 'W' if v != 'k' else 'k' for q, v in px.items()}
+        if s.flash > 0: px = {q: {'r': 'o', 'w': 'r', 'u': 's', 'o': 's'}.get(v, v) for q, v in px.items()}      # it is hot through, never a white tail
         return px
     def seams(s, px, V, R, n, order):               # the light between the links, over all of them: it runs down the tail
         if s.lv == 1: return
         for i in order:
             if i == 0: continue
-            a, b = V[i], V[i + 1]; d = math.dist(a, b) or .1; ux, uy = (b[0] - a[0]) / d, (b[1] - a[1]) / d; z = (s.c.t // 3 - i) % 9; g = 'W' if z < 2 or i >= n - s.lit else 's' if z < 5 else 'o'; r = R[i] * (.75 if s.lv == 3 else .4)
+            a, b = V[i], V[i + 1]; d = math.dist(a, b) or .1; ux, uy = (b[0] - a[0]) / d, (b[1] - a[1]) / d; z = (s.c.t // 3 - i) % 9; g = 'W' if z < 2 or i >= n - s.lit else 's' if z < 5 else 'o'; g = g if s.me else 'o' if z < 3 else 'w'; r = R[i] * (.75 if s.lv == 3 else .4)
             for j in range(-6, 7):
                 v = j / 6 * r; X, Y = math.floor(a[0] - uy * v + .5), math.floor(a[1] + ux * v + .5)
                 if (X, Y) in px: px[X, Y] = g if s.lv == 3 else 'o' if g != 'W' else 's'
-    def coiled(s, which):                           # wound round his legs, coil rounds: a band lies on a band, in front of his feet; the end stands off behind him
-        K = red.AGE[s.lv]; rx, ry = 21 * K[0], 7.5; me = s.me; bx, by, bh = s.base(); V = [((bx - me.x) * me.f, -bh + round(me.m['lift']))]; Y = [-1]; full = 360 * s.coil; step = 24; n = max(2, round(full / step)); F = []
-        for j in range(n + 1):
-            a = math.radians(180 - full * j / n); r = 1 - .13 * (full * j / n / 360) + .03 * math.sin(j * 2.3); d = math.sin(a) * -1; V.append((math.cos(a) * rx * r - 1.5, d * -ry * -1 - 1.2 - 3.9 * full * j / n / 360)); Y.append(d)
-        x, y = V[-1]; o = -1 if Y[-1] <= .2 and x < 0 else 1; V += [(x + o * 4, y - 2), (x + o * 7, y - 6)]; Y += [Y[-1]] * 2; n = len(V) - 1; T_ = SPEC[s.lv]['r']; R = [max(1.8, T_[1] * (.84 - .3 * i / n) + .5 * (i % 2)) for i in range(n)]; keep = red.K[:]; red.K[:] = [1, 1, 1]; px = {}      # every link swells a little, no hoop
-        for i in sorted(range(n), key=lambda i: (V[i][1] < -6 * 9, -i if which == 0 else i)):
-            if (Y[i] + Y[i + 1] > 0 or i >= n - 2) != bool(which): continue
-            s.link(px, i, V, R, n, 0 if s.lv == 1 else 9)
-        for i in range(1, n - 2):                   # the cord shines along the upper edge of every band: so the bands are counted
-            if which and Y[i] + Y[i + 1] > 0:
-                for j in range(3, 11): x, y = [lerp(p, q, j / 12) for p, q in zip(V[i], V[i + 1])]; q = math.floor(x + .5), math.floor(y - 1.6 + .5); px[q] = {1: 'u', 2: 'o', 3: 's'}[s.lv] if (i + j // 9) % 4 else 's' if s.lv < 3 else 'W'; px[q[0], q[1] - 1] = 'k'
+    def coiled(s, which):                           # held: once round his legs, low before his feet, the end free and up behind him; coil 0 to 1 draws it on, tight 0 to 1 draws it close; lit joints from the tip inward
+        K = red.AGE[s.lv]; me = s.me; bx, by, bh = s.base(); on = min(1, s.coil); z = s.tight; rx, ry = lerp(25, 18.5, z) * K[0], lerp(8.5, 6.5, z); t = s.c.t; up0 = round(me.m['lift']); n = s.N + 2; shiver = math.sin(t * 2.3) * (.4 + 1.3 * z)
+        def at(u):                                  # u: 0 his root, .25 behind him, .5 before his forepaws, .75 our side, 1 behind him again
+            a = u * math.tau; c_ = -math.cos(a); h = lerp(bh, 1.4, min(1, max(0, u) / .3)) if u < .3 else 1.4; return -2 + c_ * rx, math.sin(a) * -ry + 1.6 * c_ - h
+        U = [lerp(.02 + .3 * j / n, .02 + .1 * j if j < 3 else lerp(.47, .99, (j - 3) / (n - 3)), on) for j in range(n + 1)]; V = [at(u) for u in U]; Y = [1 if u > .49 else -1 for u in U]
+        for j, (a, b) in ((n - 1, (2, 5)), (n, (4 + shiver, 14))): V[j] = V[j][0] - a * on, V[j][1] - b * on
+        T_ = SPEC[s.lv]['r']; R = [T_[min(len(T_) - 1, max(0, i - 2))] * .95 for i in range(n)]; keep = red.K[:]; red.K[:] = [1, 1, 1]; px = {}
+        V = [(x, y + up0) for x, y in V]; mine = [i for i in range(n) if (Y[i + 1] > 0) == bool(which)]
+        for i in mine: red.lay(px, red.mass([(*V[i], .9), (*V[i + 1], .9)], {1: 'uw', 2: 'or', 3: 'so'}[s.lv] + 'w', (.2, -2), 6)) if math.dist(V[i], V[i + 1]) > s.l * .5 and i != 2 else None
+        lit, s.lit = s.lit, 0; [s.link(px, i, V, R, n, max(0, i - 2)) for i in mine if i != 2]; s.lit = lit      # the links stay as they are, only the joints glow
+        for i in mine:                              # the joints, one after another
+            if i < n - s.lit: continue
+            x, y = [math.floor(q + .5) for q in V[i]]
+            for a, b, c in ((0, 0, 'W'), (0, -1, 'W'), (-1, 0, 's'), (1, 0, 's'), (0, 1, 'o'), (0, -2, 's'), (-1, -1, 'o'), (1, -1, 'o')): px[x + a, y + b] = c if s.lv > 1 else {'W': 's', 's': 'u', 'o': 'u'}[c]
         red.K[:] = keep; return px
     def link(s, px, i, V, R, n, look=None):
         lay, mass, lv, t = red.lay, red.mass, s.lv, s.c.t; a, b = V[i], V[i + 1]; d = math.dist(a, b) or .1; ux, uy = (b[0] - a[0]) / d, (b[1] - a[1]) / d; real = min(d * .8, s.l * 1.9) if d > s.l * 1.1 else min(d, s.l); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); r = R[i] * (1 - .16 * min(1, max(0, d / s.l - 1))); lit = i >= n - s.lit; last = i == n - 1; whole = n == s.N or getattr(s, 'ended', False) or look is not None; i = i if look is None else look
@@ -155,7 +165,9 @@ class Tail:
         elif lv == 2:
             lay(px, mass([(*p(-.5), r * .85), (*p(0), r), (*p(.5), r * .8)], 'Wso' if lit else 'rwk', (-.05, -.85), 5)); h = r + (5, 7, 7.2, 6, 4.6, 2.4)[min(i, 5)] + rat * 1.2
             if i < 5: A, B, T_ = q(-.62, r * .4), q(.55, r * .4), q(.5 + rat * .16, h); lay(px, red.poly([A, B, T_], 'W' if lit else 'u')); [px.__setitem__((math.floor(lerp(A[0], T_[0], j / 8) + .5), math.floor(lerp(A[1], T_[1], j / 8) + .5)), 's') for j in range(2, 9)]
-            if last and whole: lay(px, red.poly([e_(-1.5, -1.5), e_(4.8, -1.6), e_(6.6, 3.6), e_(2.4, 6.6), e_(-1.2, 2.6)], 'u')); [px.__setitem__((math.floor(x + .5), math.floor(y + .5)), v) for v, x, y in [('s', *e_(lerp(5.4, 6.0, j / 4), lerp(-.4, 3.0, j / 4))) for j in range(5)] + [('s', *e_(lerp(5.8, 2.8, j / 4), lerp(4, 5.8, j / 4))) for j in range(5)] + [('w', *e_(lerp(0, 3.4, j / 4), lerp(1.2, 4, j / 4))) for j in range(5)]]   # one blunt plate, broad at its end
+            if last and whole:                      # one flat uneven plate, a torn axe head: broad to its upper side, two notches in its edge, dark, only the cutting edge is worn bright
+                lay(px, red.poly([e_(-3.5, -1.4), e_(3, -2.3), e_(9.5, -1.6), e_(8, 1.4), e_(5.9, 1.6), e_(7.6, 6.4), e_(4.2, 4.6), e_(3.6, 8.6), e_(-.6, 5.2), e_(-2.6, 1.6)], 'w' if not lit else 'o'))
+                for (u0, v0), (u1, v1), c in (((-2, 0), (6, -.6), 'u'), ((-1, 2), (4.6, 2.2), 'u'), ((9, -1.2), (7.6, 1.2), 's'), ((7, 5.6), (5.6, 1.8), 's'), ((3.4, 7.6), (3.9, 4.4), 's')): [px.__setitem__((math.floor(x + .5), math.floor(y + .5)), c) for x, y in (e_(lerp(u0, u1, j / 9), lerp(v0, v1, j / 9)) for j in range(10))]
         else:
             lay(px, mass([(*p(-.5), r * .9), (*p(0), r), (*p(.5), r * .85)], 'Wso' if lit else 'rwk', (.3, -.75), 5)); h = r + 3.4 - i * .25
             if i % 2 == 0 and i < 6: lay(px, red.poly([q(-.4, r * .5), q(.4, r * .5), q(1.15, h + .8)], 'o' if lit else 'r'))
@@ -223,7 +235,7 @@ def umber(k, size, way, seed, life, long, lv):       # his dust: torn sheets of 
         for y in range(-math.ceil(r * 1.5) - 2, 3):
             h = -y; X = x - way * k * .5 - h * way * .35; d = math.hypot(X / long, (h - r * .3) * 1.25) / r + (soft(x * .8 + seed, y * 1.2 + k * .5, seed) - .5) * .95
             if d > .95 or soft(x * 1.1 + seed * 3, y * 1.7 - k * .4, seed + 1) < .2 + a * .95: continue
-            g = noise2(x, y, seed); px[x, y] = 'o' if lv == 3 and k < 6 and g > .93 else 's' if g > .96 and k < 9 else 'u' if X * way * .3 - y * .9 + g * 3 > r * .45 else 'w'
+            g = noise2(x, y, seed); px[x, y] = 'o' if lv > 1 and k < 6 and g > .95 - .01 * lv else 's' if lv > 1 and g > .97 and k < 9 else 'u' if X * way * .3 - y * .9 + g * 3 > r * .45 else 'w'
     for piece in list(red.islands(px)):
         if len(piece) < 3: [px.pop(q) for q in piece]
     return px
@@ -249,15 +261,23 @@ def split(c, x0, x1, y, lv, step=14):               # what tells how hard it was
         for w in (-1, 1): puffs(c, x + w * 2, y + w, h * (.7 + .5 * noise2(i, w + 2, c.t)), w * .8, lv, 15 + round(9 * u), .75, z=w * 2.5)
         c.burst('turf', x, y, 1, 2 + round(3 * u), 1.8, lift=2.2 + u, shape='leaf', rest=14, glow=False)
 class Beast(Dragon):                                 # the kit's him: his pose is built anew the moment he faces another way (arena.py spot() else reads the old view)
+    def cell(s): q = super().cell(); s.seen = q.px; return q
     @property
     def dir(s): return s.dir_
     @dir.setter
     def dir(s, v): old = getattr(s, 'dir_', None); s.dir_ = v; old not in (None, v) and getattr(s, 'p', None) and s.cell()
+def enter(c, *foes, n=34):                           # the kit's, but from so far out that nothing of them is in the first frame
+    K = [(f, f.x, f.y, f.way, f.speed) for f in foes]
+    for f, x, y, _, _ in K: w = -1 if x < c.me.x else 1; f.x = x + w * max(abs((W + 24 if w > 0 else -24) - q[1]) for q in K if (q[1] < c.me.x) == (w < 0)); f.speed = abs(f.x - x) / n; f.way = lambda x=x, y=y: (x, y)
+    for _ in range(n + 2):
+        if all(abs(f.x - x) < 3 for f, x, *_ in K): break
+        yield
+    for f, x, y, way, v in K: f.way, f.speed = way, v; f.x = x; f.dir = 'left' if x > c.me.x else 'right'
 def scene(L, x=100, y=80, dir='right', **k): c = Stage(**k); c.puff_dust = lambda *a, **q: puffs(c, *a, **q); c.lit = lambda *a, **q: lit_(c, *a, **q); me = Beast(c, x, y, L, dir); c.home = (x, y, dir); T = Tail(c, me); return c, me, T
-def play_(c, g, n=360, last=10):                     # the kit's film(), but he ends on the breath he began with: the clip closes
+def play_(c, g, n=360, last=9):                      # the kit's film(), but he ends on the breath he began with: the clip closes
     end = []; me = c.me
     def whole():
-        yield from g; leave(c, 4); [setattr(p, 'rest', min(p.rest, p.lie + 4 + i % 9)) for i, p in enumerate(c.pieces)]; [c.marks.__setitem__(q, (t0, k, min(n, c.t - t0 + 22))) for q, (t0, k, n) in getattr(c, 'marks', {}).items()]; yield from emptied(c, getattr(c, 'bye', 16)); yield from (None for _ in range(max(0, min(8, getattr(c, 'until', 0) - c.t)))); x, y, d = c.home
+        yield from g; leave(c, 4); [setattr(p, 'rest', min(p.rest, p.lie + 4 + i % 9)) for i, p in enumerate(c.pieces)]; [c.marks.__setitem__(q, (t0, k, min(n, c.t - t0 + 11))) for q, (t0, k, n) in getattr(c, 'marks', {}).items()]; yield from emptied(c, getattr(c, 'bye', 11)); yield from (None for _ in range(max(0, min(5, getattr(c, 'until', 0) - c.t)))); x, y, d = c.home
         if 1.5 < math.dist((x, y), (me.x, me.y)) <= 7: a, b = me.x, me.y; yield from (setattr(me, 'x', lerp(a, x, i / 6)) or setattr(me, 'y', lerp(b, y, i / 6)) for i in range(1, 7))
         if math.dist((x, y), (me.x, me.y)) > 1.5: strip.stick((x > me.x + 2) - (x < me.x - 2), (y > me.y + 2) - (y < me.y - 2)); yield from me.go(x - me.x, y - me.y, run=math.dist((x, y), (me.x, me.y)) > 26); strip.stick()
         if me.dir != d: yield from me.turn(d)

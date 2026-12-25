@@ -256,7 +256,7 @@ scratch/zombie/count/table.txt, run.py films every settled scene again)
   - two ways to have it: between them (idle, walk) and carried by the door's level (idle1 walk1
     run1 ..). take<l>: from carried to between, backward to put it away. In a fight it stands
     between them: every move and the lurch end there.
-  - new, not picked: the lurch with the door lies him under it like a shell (dash from between,
+  - picked: the lurch with the door lies him under it like a shell (dash from between,
     cdash from carried, land); from the front it stands aside, he looks past its edge; from behind
     1 leans on his shoulder, 2 and 3 are dragged toward the view; round: 16 places as he turns.
   - the tremble while held, chips, dust, spores, drips, the drag's crumbs and the dents that jump
@@ -277,10 +277,36 @@ scratch/zombie/count/table.txt, run.py films every settled scene again)
     loadhill.py drive, feed; pictures clod, bone .. in spadefx, a quarter turn each.
   - the hill, in order: mouth heave burst stand (settle planks settled) (bare) sink bones, under it
     torn and rifts; what each is: head of spadefx_moves.py. It is a blocker: loadhill.py solid.
-  - new, not picked: all from the front and behind; run: it scrapes behind him (run_in, run_out);
+  - picked: all from the front and behind; run: it scrapes behind him (run_in, run_out);
     the lurch: he keeps hold of it; tired: hung over it, the blade in the grass.
   - crumbs, dust and sparks are the game's. The hill's shiver: shift its upper px by one.
   - checks, scratch/zombie/shovelout: looks.py (HEAP=n), check.py (joins), pick.py, fx.py <level>.
+- the screen, first half exported (2026-12-25), 6 sheets, every frame read back right:
+  telly_<body level> 983, 1285, 1371 pictures (34 moves; over the 1200 aimed at, the thorn's sway is
+  311 and 385 of them), tube_<set level> 185, 150, 149 (the set itself).
+  - the set is a box in space: every picture is an angle (yaw by 10, tip by 6 degrees), so every
+    swing shares them; turn: it upright in 36 ways, for what the game moves by itself.
+  - its glass is a hole in the picture: the pen draws what is in it (game/glass.py: snow, who, near,
+    dark, white, line; 374 px at most), 432 cases to port against in tight/glasses.txt.
+  - num of tube: over, glass, plug (where the cable goes in), shade, looks: head of tube_moves.py.
+    The cable is a rope (telly.py Cord) from mark hand to plug.
+  - carried two ways, by the set's level: 1 hangs from his fist (idle1 walk1 ..), 2 and 3 are
+    dragged over his shoulder (idle2 ..). Every blow ends in one stance, home1 home2 lead back.
+  - light: wind, then there and back in turn (tube there1 2 3: by the cable let out), _end, home;
+    held: round, 36 places; heavy: heavy_in only when it hangs, lands on 15, then take (tube
+    takeh); held: set_in, put (down on 10), lean1 2 3 a stage with pull12 23, leanwalk as he walks,
+    letgo, stand while it is out, take, home. A blow while he does it: jolt only; hurt is him's.
+  - new, not picked: all from the front and behind: at rest and before him the set keeps to one side
+    (REST, SET, LAND), from behind it looks away to the right so that who comes out is seen; the
+    lurch: it hops after him; run.
+  - the game's own: level 1's swing on his fist and the drag (hanging, drawn in telly_moves.py say
+    how), the lines it leaves in the air (tellycable.py Orbit.band), ruts, sparks, drips, the dark
+    grass before the glass (telly.py dead).
+  - open, second half: tellyfx (the picture that jumps out: tellycable.py picture; crater, scrape,
+    paw_), who comes out while held (tellyout.py Guest, tellymix.py outs: rule for the pen, so that
+    a hand reaches the foe that is there), the runners as pictures (tellymix.py man, beast: out,
+    run, undone, turn, in, grip, through), side as picked, front and back drawn new; homeward: pen.
+  - checks, scratch/zombie/screenout: looks.py (N= cable, GLASS=), check.py (joins), holes.py.
 - most of what he does is picked from the side only: each move from the front and behind is still
   to be drawn in the same manner, the box alone has all four.
 - moving clips from the exported frames: scratch/zombie/sidespage/play.py (kit, facing, level, a

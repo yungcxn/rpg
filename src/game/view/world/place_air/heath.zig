@@ -103,6 +103,10 @@ fn ahead(y: f32, tick: u32) f32 {
         6 * quick.sin(now * 0.041 + y * 0.017);
 }
 
+// a strip lies up to so many px under its row
+const lower = 4;
+const most_rows = 64;
+
 fn add_gust(sorted: *Sorted, now: Now) void {
     var memo: wind.Memo = .init(now.tick);
     add_hem(sorted, now, &memo);
@@ -111,33 +115,50 @@ fn add_gust(sorted: *Sorted, now: Now) void {
         @divFloor(@as(i32, @intFromFloat(now.cam[1])), strip[1]),
     };
     const across: usize = @intFromFloat(now.view[0] / @as(f32, strip[0]) + 2);
-    const down: usize = @intFromFloat(now.view[1] / @as(f32, strip[1]) + 2);
+    const down: usize = @min(most_rows, @as(usize, @intFromFloat(
+        now.view[1] / @as(f32, strip[1]) + 2,
+    )));
+    var fingers: [most_rows][lower]f32 = undefined;
+    for (fingers[0..down], 0..) |*row, i| for (row, 0..) |*finger, under| {
+        const y = (first[1] + @as(i32, @intCast(i))) * strip[1] + @as(i32, @intCast(under));
+        finger.* = ahead(@floatFromInt(y), now.tick);
+    };
     var lying: usize = 0;
     var back: usize = 0;
+    var strong: wind.Strong = undefined;
+    gather_fronts(&strong, &memo, now);
+    const all: u32 = @intCast(down * across);
+    const stride = quick.split(397, all).rest;
+    var step: u32 = 0;
+    var k: u32 = 0;
     // over all of the view in an order of its own: the most there may be thins it evenly
-    for (0..down * across) |k| {
-        const step = quick.split(@intCast(k * 397), @intCast(down * across)).rest;
-        const cell_at = quick.split(step, @intCast(across));
-        const x = first[0] + @as(i32, @intCast(cell_at.rest));
-        const y = first[1] + @as(i32, @intCast(cell_at.times));
-        const bits = shader_hash.scramble(@bitCast(x ^ y << 14));
-        const at = [2]f32{
-            @floatFromInt(x * strip[0] + @as(i32, @intCast(bits >> 4 & 7))),
-            @floatFromInt(y * strip[1] + @as(i32, @intCast(bits >> 16 & 3))),
-        };
-        const runs = [2]f32{ at[0] + ahead(at[1], now.tick), at[1] };
-        const look = bent(&memo, now.tick, runs, bits >> 10 & 15) orelse continue;
-        const count = if (look == .late) &back else &lying;
-        const most: usize = if (look == .late) most_late else most_strips;
-        if (count.* == most) continue;
-        if (!on_heather(at)) continue;
-        const bits_of = switch (look) {
-            .lifted => lifted[bits >> 14 & 1],
-            .laid => laid[bits >> 14 & 1],
-            .late => late_sprig,
-        };
-        sorted.add_ground(cell.flat(placed(bits_of, .{ at[0], at[1] - 4 }, false)));
-        count.* += 1;
+    while (k < all) : (k += lanes) {
+        var strips: [lanes]Strip = undefined;
+        var wind_x: [lanes]f32 = undefined;
+        var wind_y: [lanes]f32 = undefined;
+        for (&strips, &wind_x, &wind_y) |*one, *x, *y| {
+            const cell_at = quick.split(step, @intCast(across));
+            step += stride;
+            if (step >= all) step -= all;
+            one.* = .of(first, cell_at, &fingers, &memo, now.tick);
+            x.* = one.passed.wind_x();
+            y.* = one.passed.y;
+        }
+        const may: [lanes]bool = strong.may_blow(wind_x, wind_y);
+        for (strips[0..@min(lanes, all - k)], may[0..@min(lanes, all - k)]) |one, may_bend| {
+            if (!may_bend) continue;
+            const look = bent(one.passed, one.bits >> 10 & 15) orelse continue;
+            const count = if (look == .late) &back else &lying;
+            const most: usize = if (look == .late) most_late else most_strips;
+            if (count.* == most or !on_heather(one.at)) continue;
+            const art = switch (look) {
+                .lifted => lifted[one.bits >> 14 & 1],
+                .laid => laid[one.bits >> 14 & 1],
+                .late => late_sprig,
+            };
+            sorted.add_ground(cell.flat(placed(art, .{ one.at[0], one.at[1] - 4 }, false)));
+            count.* += 1;
+        }
     }
     const before = sorted.n;
     var near = seen(now.cam, now.view);
@@ -146,24 +167,55 @@ fn add_gust(sorted: *Sorted, now: Now) void {
     }
 }
 
+const lanes = wind.Strong.lanes;
+
+const Strip = struct {
+    bits: u32,
+    at: [2]f32,
+    passed: place_heath.Passed,
+
+    fn of(
+        first: [2]i32,
+        cell_at: quick.Split,
+        fingers: *const [most_rows][lower]f32,
+        memo: *wind.Memo,
+        tick: u32,
+    ) Strip {
+        const x = first[0] + @as(i32, @intCast(cell_at.rest));
+        const y = first[1] + @as(i32, @intCast(cell_at.times));
+        const bits = shader_hash.scramble(@bitCast(x ^ y << 14));
+        const under = bits >> 16 & (lower - 1);
+        const at = [2]f32{
+            @floatFromInt(x * strip[0] + @as(i32, @intCast(bits >> 4 & 7))),
+            @floatFromInt(y * strip[1] + @as(i32, @intCast(under))),
+        };
+        const runs = [2]f32{ at[0] + fingers[cell_at.times][under], at[1] };
+        return .{ .bits = bits, .at = at, .passed = .of(memo, tick, runs) };
+    }
+};
+
+// the most px `ahead` moves a front, and what a strip lies outside the view
+const beside = 27 + 2 * 9;
+
+// the gusts that can bend a strip of the view
+fn gather_fronts(strong: *wind.Strong, memo: *wind.Memo, now: Now) void {
+    const top = now.cam[1] - beside;
+    const low = now.cam[1] + now.view[1] + beside;
+    const west: place_heath.Passed = .of(memo, now.tick, .{ now.cam[0] - beside, top });
+    const east: place_heath.Passed =
+        .of(memo, now.tick, .{ now.cam[0] + now.view[0] + beside, low });
+    strong.gather(memo, .{ west.wind_x(), top }, .{ east.wind_x(), low }, bends);
+}
+
 const Bent = enum { lifted, laid, late };
 
 // where the front came by a moment ago
-fn bent(memo: *wind.Memo, tick: u32, at: [2]f32, luck: u32) ?Bent {
-    const passed = struct {
-        memo: *wind.Memo,
-        tick: u32,
-        at: [2]f32,
-
-        fn blows(self: @This(), ago: f32) bool {
-            return place_heath.front(self.memo, self.tick, self.at, ago) >= bends;
-        }
-    }{ .memo = memo, .tick = tick, .at = at };
-    if (!passed.blows(0)) return null;
-    if (!passed.blows(lifts_ticks)) return .lifted;
-    if (!passed.blows(lies_ticks)) return .laid;
-    if (luck > 1 or !passed.blows(late_ticks[0])) return null;
-    return if (passed.blows(late_ticks[1])) null else .late;
+fn bent(passed: place_heath.Passed, luck: u32) ?Bent {
+    if (!passed.blew(0, bends)) return null;
+    if (!passed.blew(lifts_ticks, bends)) return .lifted;
+    if (!passed.blew(lies_ticks, bends)) return .laid;
+    if (luck > 1 or !passed.blew(late_ticks[0], bends)) return null;
+    return if (passed.blew(late_ticks[1], bends)) null else .late;
 }
 
 const hem_lifts = 0.45;
@@ -234,7 +286,7 @@ test "air: a front lifts the heather, lays it over, then leaves it; most fronts 
     for (0..60 * 60 * layout.ticks_per_second / 2) |k| {
         const tick: u32 = @intCast(k * 2);
         var memo: wind.Memo = .init(tick);
-        const look = bent(&memo, tick, .{ 11200, 11680 }, 9);
+        const look = bent(.of(&memo, tick, .{ 11200, 11680 }), 9);
         if (look == .laid) try t.expect(last == .lifted or last == .laid);
         lifts += @intFromBool(look == .lifted and last == null);
         last = look;

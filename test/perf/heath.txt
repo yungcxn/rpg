@@ -1,0 +1,10 @@
+# perf scene: noon on the open heath in a windy spell: the gust over the heather
+pause
+fx impact off
+weather windy
+clock 12
+tp 700 729
+step 120
+expect tile=700,730 particles>10
+perf 300
+quit

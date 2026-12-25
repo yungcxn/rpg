@@ -1,7 +1,6 @@
 //! the heath's gust: where its heather lies, how the wind's front runs over it, what is heard
 
 const std = @import("std");
-const quick = @import("engine:quick.zig");
 const layout = @import("engine:shader/layout.zig");
 const wind = @import("engine:shader/wind.zig");
 const shader_hash = @import("engine:shader/hash.zig");
@@ -111,24 +110,55 @@ const stretch = 560.0;
 const stretch_middle = 11220.0;
 /// the share of the wind's own px in the middle of a stretch: a front runs 1 / this as fast
 pub const quickens = 0.4;
-const dies = 9;
 
 /// the spot whose wind blows here
 fn runs_at(x: f32) f32 {
     const stretches = (x - stretch_middle) / stretch;
     const which = @round(stretches);
     const off = stretches - which;
-    const end = quick.pow(2 * @abs(off), dies) * std.math.sign(off);
+    const end = ninth(2 * off);
     const share = quickens * off + (1 - quickens) * 0.5 * end;
     return stretch_middle + stretch * (which + share);
 }
 
+// how late in a stretch a front dies: hardly before its end
+fn ninth(x: f32) f32 {
+    const squared = x * x;
+    const fourth = squared * squared;
+    return fourth * fourth * x;
+}
+
 /// the wind over the heather `ago` ticks back, at a strength of 1
 pub fn front(memo: *wind.Memo, tick: u32, at: [2]f32, ago: f32) f32 {
-    // the wind holds for 6 ticks: between them the front runs on
+    return @abs(memo.blow(runs_at(at[0]) + rolled(tick, ago), at[1], 1));
+}
+
+/// when the front came by a spot
+pub const Passed = struct {
+    memo: *wind.Memo,
+    tick: u32,
+    x: f32,
+    y: f32,
+
+    pub fn of(memo: *wind.Memo, tick: u32, at: [2]f32) Passed {
+        return .{ .memo = memo, .tick = tick, .x = runs_at(at[0]), .y = at[1] };
+    }
+
+    /// where the wind is asked that blows there now
+    pub fn wind_x(self: Passed) f32 {
+        return self.x + rolled(self.tick, 0);
+    }
+
+    /// whether it was `least` or stronger there `ago` ticks back
+    pub fn blew(self: Passed, ago: f32, least: f32) bool {
+        return self.memo.blows(self.x + rolled(self.tick, ago), self.y, least);
+    }
+};
+
+// the wind holds for 6 ticks: between them the front runs on
+fn rolled(tick: u32, ago: f32) f32 {
     const since_step: f32 = @floatFromInt(tick % wind.wind_ticks);
-    const x = runs_at(at[0]) + (since_step - ago) * wind_px;
-    return @abs(memo.blow(x, at[1], 1));
+    return (since_step - ago) * wind_px;
 }
 
 // px the wind rolls a tick

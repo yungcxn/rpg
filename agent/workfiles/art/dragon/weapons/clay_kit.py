@@ -3,6 +3,14 @@ import numpy as np
 from arena import *
 from red import lay, mass, poly, crv, islands
 from clay_fire import burn, clump, rag, vn
+def soft_(f): return not f.big or getattr(f, 'breaks', 0)      # whom a blow may break: small ones, and a big one at its end
+def fade(c, t, life, t0): return min(life - (t - t0), getattr(c, 'over', 9999) + 22 - t)      # frames a mark has left: all of them are gone when the clip begins again
+def burnt(c, x, y, rx, ry=None, life=90):           # soot as in arena, but it goes with the clip
+    ry = ry or rx * .4; seed = random.randrange(99); t0 = c.t; px = {(a, b): m for a in range(-round(rx) - 3, round(rx) + 4) for b in range(-round(ry) - 2, round(ry) + 3) for m in (math.hypot(a / rx, b / ry) + (soft(a, b, seed) - .5) * .6,) if m < 1}
+    def d(sc, t): k = fade(c, t, life, t0); k > 0 and sc.flat(Cell({q: 'n' if m < .5 else 'w' if m < .8 else 'g' for q, m in px.items() if k > 24 or noise2(*q, seed) < k / 24}), x, y)
+    c.each.append(d)
+def gleam(c, x, y, r, n=4):                          # the grass answers his fire on one side only, torn by the tufts
+    t0 = c.t; seed = random.randrange(99); c.each.append(lambda sc, t: t - t0 < n and sc.flat(Cell({(a, b): 's' for a in range(-round(r), round(r) + 1) for b in range(-round(r * .3), round(r * .3) + 1) if math.hypot(a, b * 3.2) < r * (1.1 - (t - t0) / n * .5) * (.45 + soft(a, b * 2, seed)) and noise2(a // 2, b, seed) > .55}, True), x, y))
 WET = ('ouw', 'ouw', 'ouw')
 def arm_rows(me, p, far):                          # elbow to paw, where the foreleg is on this frame, px
     K = red.K; g = me.m['ff' if far else 'fn']
@@ -62,44 +70,49 @@ def splat(c, x, y, up, L, size=1.0, way=0, wide=360, z=4):
             for b in range(-n, n + 1):
                 g = math.degrees(math.atan2(-b, a)); off = (g - way + 180) % 360 - 180
                 if abs(off) > wide / 2: continue
-                u = (g % 360) / 360 * 11 * max(.6, size ** .5); i = math.floor(u); f = abs(u - i - .5) * 2; long = .42 + .58 * noise2(i % 97, 1, seed); r = math.hypot(a, b * 1.1) / R; edge = long * (1 - .62 * f ** 1.4)
-                if r > edge or r < (k - 3.5) * .13 * (.6 + .8 * soft(a, b, seed)): continue
+                u = (g % 360) / 360 * 11 * max(.6, size ** .5); i = math.floor(u); f = abs(u - i - .5) * 2; long = .2 + .9 * noise2(i % 97, 1, seed) ** 1.6; r = math.hypot(a, b * 1.1) / R; edge = long * (1 - .85 * f ** 1.1)
+                if r > edge or r < (k - .5) * .15 * (.5 + soft(a, b, seed)) or soft(a * 1.3 + 7, b * 1.3, seed) < .2 + .05 * k: continue      # few long fingers, off its middle at once: closed it was a hand or a starfish
                 px[a, b] = lit_ if k < 2 and r < .3 else lit_ if a + b < -.5 * R * long and r > edge - .2 else mid if r < edge * .72 else low if (a + b) > 0 else mid
         px and sc.put(Cell(ink(px) if k < 7 else px, True), x, y + 1, lift=up, shadow=False, z=z)
     c.each.append(d); K = dict(shape='chip', rest=26, glow=False); c.burst(('uuuw', 'soou', 'sonk')[L - 1], x, y, up, round(9 * size), 2.2 * size ** .5, -way, min(wide, 200) if wide < 360 else 360, lift=1.7, **K); L == 3 and c.burst('ember', x, y, up, round(7 * size), 2.6, -way, min(wide, 220) if wide < 360 else 360, lift=1.6, life=20)
 def clod(c, x, y, r, L, life=80):
-    life = round(life * .62)                 # his mark in the turf: 1 a wet flat smear with a spark, 2 dry earth cracked in plates, 3 a skin of glaze with a glowing rim that goes dark
-    t0 = c.t; seed = random.randrange(99); c.until = max(getattr(c, 'until', 0), t0 + life); P = {}
+    life = round(life * .5)                 # his mark in the turf: 1 a wet flat smear with a spark, 2 dry earth cracked in plates, 3 a skin of glaze with a glowing rim that goes dark
+    t0 = c.t; seed = random.randrange(99); P = {}
     for a in range(-round(r * 1.5) - 1, round(r * 1.5) + 2):
         for b in range(-round(r * .6) - 1, round(r * .6) + 2):
             m = math.hypot(a / (r * 1.35), b / (r * .5)) + (soft(a, b * 1.6, seed) - .5) * .7
             if m < 1: P[a, b] = m
     def d(sc, t):
-        k = t - t0
-        if k >= life: return
+        k = t - t0; rest = fade(c, t, life, t0)
+        if rest <= 0: return
         px = {}
         for (a, b), m in P.items():
-            if k < 3 and m > .4 + .3 * k or life - k < 18 and noise2(a, b, seed) > (life - k) / 18: continue
+            if k < 3 and m > .4 + .3 * k or rest < 18 and noise2(a, b, seed) > rest / 18: continue
             crack = abs(soft(a + 60, b * 2, seed + 4) - .5) < .06
             px[a, b] = ('s' if k < 30 and noise2(a // 2, b, seed) > .93 else 'u' if m < .8 else 'w') if L == 1 else ('w' if crack else 'o' if m < .55 and b < 0 else 'u') if L == 2 else (('s' if k < 12 else 'o' if k < 34 else 'u') if crack or m > .86 else 'k' if m > .5 else 'n')
         sc.flat(Cell(px, True), x, y)
     c.each.append(d)
 def film(c, g, n=480):                            # as in arena, but his breath is where it was on the first frame when it ends
     end = []
-    def whole(): yield from g; [setattr(f, 'base', 2.6) for f in c.foes if hasattr(f, 'base')]; leave(c, 3.6); [setattr(p, 'rest', min(p.rest, max(26, p.lie + 6 + i % 9))) for i, p in enumerate(c.pieces)]; yield from emptied(c, 44); yield from (None for _ in range(max(0, min(12, getattr(c, 'until', 0) - c.t)))); P = getattr(c.me, 'plates', []); yield from homed(c.me); yield from shed(c, P); c.me.i = -9; yield from c.me.stand(3); end.append(len(c.sc.frames) + 1)
+    def whole(): yield from g; c.over = c.t; [setattr(f, 'base', 2.6) for f in c.foes if hasattr(f, 'base')]; leave(c, 4.4); c.each.append(clearing(c)); P = getattr(c.me, 'plates', []); yield from homed(c.me); yield from emptied(c, max(0, 30 - (c.t - c.over))); yield from wait(max(0, c.over + 25 - c.t) if any(h.stump is not None for h in getattr(c, 'hills', [])) else 0); yield from shed(c, P); c.me.i = -9; yield from c.me.stand(3); end.append(len(c.sc.frames) + 1)
     c.run(whole(), n=n); c.sc._close(); return c.sc.frames[:end[0] if end else n]
+def clearing(c):                                    # what still lies goes, one after the other, and so does what comes down later
+    seen = set()
+    def d(sc, t):
+        for i, p in enumerate(c.pieces): id(p) in seen or (seen.add(id(p)), setattr(p, 'rest', min(p.rest, p.lie + i % 7)))
+    return d
 def shed(c, P):                                    # what he still wears falls off him before the clip begins again
     while P: P.pop(); q = c.me.world(c.me.spot('belly')); c.burst('dirt', q[0], q[1], q[2], 5, 1.2, 0, 360, lift=1, shape='chip', rest=12, glow=False); yield from wait(3)
 def homed(me):
-    if me.x - me.home[0] > 40:
-        if me.dir != 'left': yield from me.turn('left')
+    if abs(me.x - me.home[0]) > 24:
+        if me.dir != ('left' if me.x > me.home[0] else 'right'): yield from me.turn('left' if me.x > me.home[0] else 'right')
         yield from me.go(me.home[0] - me.x, me.home[1] - me.y, run=True)
     if me.dir != 'right': yield from me.turn('right')
     dx, dy = me.home[0] - me.x, me.home[1] - me.y
     if abs(dx) + abs(dy) > 7: yield from me.go(dx - (3 if dx > 0 else -3 if dx < 0 else 0), dy, turn=False); dx, dy = me.home[0] - me.x, me.home[1] - me.y
     yield from me.play(Key(me.rest, 6, dx, 'both', dy)); me.x, me.y = me.home; me.calm = True
-WETMAP = dict(o='u', s='u', u='w', n='w', b='w', r='u')     # wet: his shell and legs go to mud, his claws and eye stay his own steel
-DRY = {1: dict(W='o', y='u', b='w', n='w', o='u', s='o', u='w', r='u'), 2: dict(W='s', y='o', b='u', n='w', o='u', s='o', u='w', r='u'), 3: dict(W='W', y='b', b='n', n='k', o='n', s='u', u='k', r='n')}
+WETMAP = dict(o='w', s='u', u='w', n='w', b='w', r='w', y='u')     # wet: his shell and legs go to mud, his claws and eye stay his own steel
+DRY = {1: dict(W='o', y='o', b='u', n='u', o='u', s='o', u='w', r='u'), 2: dict(W='s', y='o', b='u', n='u', o='o', s='s', u='u', r='o'), 3: dict(W='W', y='W', b='b', n='n', o='n', s='b', u='n', r='n')}
 SMOULDER = dict(W='u', y='w', b='w', n='k', o='w', s='u', u='w', w='k', r='w')       # him seen against the fire
 class Mud(Foe):
     """a foe that can wear clay: clay 0 to 3 is how high it has climbed him, baked stands stiff in the frame he was in; colours and a clod at his feet only, the same for every body"""
@@ -115,7 +128,8 @@ class Mud(Foe):
                     if v != 'k' and m < .045 + .03 * s.cracks: c = 'k'
                     if v != 'k' and m < .024 + .024 * s.cracks + .02 * s.glow_ and soft(x, y * .7 - t * .05, 5) > .42 - .25 * s.cracks - .3 * s.glow_: c = 's' if s.glow_ > .55 or s.cracks > 1 else 'o' if s.L < 3 else 's'
                     if s.glow_ > .75 and c == 'u': c = 'o'
-                else: c = 's' if e < 1 and noise2(x // 2, 0, s.seed) > .62 else 'o' if e < 1.3 else WETMAP.get(v, v)
+                else: c = 'u' if e < 1.3 else 's' if noise2(x // 2, y // 2, s.seed) > .93 else WETMAP.get(v, v)
+                if s.baked and v != 'k' and c not in 'ks' and q.px.get((x - 1, y - 1), 'k') == 'k' and q.px.get((x, y - 1), 'k') == 'k': c = 'oWW'[s.L - 1]        # fired hard: a lit edge
                 px[x, y] = 'k' if v == 'k' else c
             if not s.baked and s.clay >= 1:                              # it runs off his edge, one drop after the other
                 for i in range(2):
@@ -135,9 +149,11 @@ class Mud(Foe):
     def crack(s, way=0, n=8, reach=30, deal=True, fire=True, m=5, kill=False, wide=360):       # the pot goes: sherds cut whoever stands near
         if s.hidden: return
         s.flash = 0; s.cracks = 2; s.glow_ = 0; HITS.append((len(s.c.sc.frames), 'big' if s.big else 'small', s.c.foes.index(s))); L = s.L; splat(s.c, s.x, s.y, s.high, L, 1.0, z=3); clod(s.c, s.x, s.y, 9, L, 70)
-        if s.big: s.baked = 0; s.frozen = None; s.clay = 0; s.wet = 0; s.cracks = 0; sherds(s.c, s.x, s.y, 10, n, L, way, 360, reach, deal, s, kill=kill); return
+        if s.big: s.baked = 0; s.frozen = None; s.clay = 0; s.wet = 0; s.cracks = 0; sherds(s.c, s.x, s.y, 10, n, L, way, 360, reach, deal, s, kill=kill); getattr(s, 'breaks', 0) and s.wreck(2.2, 12, way); return
         shatter(s.c, s, m, 1.9, None, 2, 34, 3, way * .6); sherds(s.c, s.x, s.y, 9, n, L, 0, wide, reach, deal, s, kill=kill)
         if L == 3 and fire: fireball(s.c, s.x, s.y, 1.0)
+    def split(s, late=5, *a, **k):                          # the blow runs up him: white cracks first, then he goes
+        s.cracks = 1.7; s.glow_ = 1; s.baked = max(s.baked, 60); s.flash = 0; s.c.go(later(late, lambda: s.hidden or s.crack(*a, **k)))
     def draw(s, sc):
         super().draw(sc)
         if s.hidden or s.wet < .4: return
@@ -158,7 +174,7 @@ def sherds(c, x, y, up, n, L, way=0, wide=360, reach=30, deal=1, own=None, v=5.2
         k = t - t0
         for x0, y0, a, b, r, i, m, late in B:
             u = 1 - (1 - min(1, max(0, k - late * .5) * v / max(1, reach) / 1.6)) ** 2
-            if k > 26 + i % 5 * 3: continue
+            if k > 17 + i % 5 * 3: continue
             g = r * u; fly = u < 1; h = up * (1 - u ** 2) + ((3 + i % 4 * 2) * math.sin(math.pi * u) if fly else 0); q = SH[(i + (k // 2 if fly else 0)) % 4]; q = q if m > 1 or i % 2 else q[:4]; T = (('uuw', 'ouw', 'bnk') if m > 1 else ('ouw', 'ouw', 'Wnk'))[L - 1]; px = {}
             for (p, w) in q: [px.__setitem__((p * m + j - m, w * m + l - m), T[0] if p + w == 0 else T[1] if w < 1 else T[2]) for j in range(m) for l in range(m)]
             X, Y = x0 + a * g, y0 + b * g; sc.put(Cell(ink(px), True), X, Y, lift=h, shadow=not fly, z=2)
@@ -172,7 +188,7 @@ def cut(f, way):                                    # a sherd lands
     if f.hp <= 1 and not f.big: f.flash = 0; f.wreck(1.8, 5, way * .8); HITS.append((len(f.c.sc.frames), 'small', f.c.foes.index(f))); return
     f.hp -= 1; f.hit(2.4 * way, 0, 2, 20, cut=-30 * way)
 def fireball(c, x, y, size=1.0, up=6, life=13, z=3):     # the fire that was shut in: it leaps out as uneven tongues on a torn foot, and goes out one by one
-    t0 = c.t; seed = random.randrange(99); burnt(c, x, y + 1, 12 * size, life=48); c.lit(x, y, 26 * size, 4); c.burst('ember', x, y, up, round(12 * size), 2.8, lift=2.4, life=26); T = clump(10 * size, 30 * size, seed, 3 * size)
+    t0 = c.t; seed = random.randrange(99); burnt(c, x, y + 1, 12 * size, life=48); gleam(c, x + 8 * size, y + 2, 15 * size); c.burst('ember', x, y, up, round(12 * size), 2.8, lift=2.4, life=26); T = clump(10 * size, 30 * size, seed, 3 * size)
     def d(sc, t):
         k = t - t0
         if k <= life + 3: g = min(1, (k + 1.6) / 4); q = k / (life + 3); px = burn([(a * (.6 + .4 * g), b, h * g, w * 1.25 * size ** .5, l) for a, b, h, w, l in T], t, seed, 'Wsor' if q < .4 else 'sor', max(0, q - .3) / .7); px and sc.put(Cell(px, True), x, y + 3, shadow=False, z=z)
@@ -243,16 +259,16 @@ def rear(me, L, foes, high, say=None, end=None, step=11, way=5, **k):
     """held: he stands up over them, higher by the stage; let go he comes down with all he weighs, and every baked one cracks on the same blow"""
     strip.press('heavy', high); say and strip.say(say); c = me.c
     for i in range(high):
-        up = Key(dict(RISE, hip=(-2 - i, 3), chest=(-3 - i, -5 - 2 * i), head=(-3, -5 - i), fn=(3, 13 + 3 * i), ff=(2, 12 + 3 * i), wing=.5 + .25 * i, flap=-1 * i, tail=-.2 - .2 * i, hot=1.2 + .4 * i), step - 3, -.6, 'both'); yield from me.play(up); strip.stage(i + 1); L == 3 and [c.rise_('ember', me.x + 14 * me.f, me.y + 1, 18 + 3 * i, 3, 9, .8, 18)]; me.tremble = i == 2; yield from me.play(Key(up.pose, 3 + 5 * (i == high - 1)))
+        up = Key(dict(RISE, hip=(-2 - i, 3), chest=(-3 - i, -5 - 2 * i), head=(-3, -5 - i), fn=(3, 13 + 3 * i), ff=(2, 12 + 3 * i), wing=.5 + .25 * i, flap=-1 * i, tail=-.2 - .2 * i, hot=1.2 + .4 * i), step - 3, -.6, 'both'); yield from me.play(up); strip.stage(i + 1); [setattr(f, 'cracks', .35 * (i + 1)) for f in foes if f.baked]; L == 3 and [c.rise_('ember', me.x + 14 * me.f, me.y + 1, 18 + 3 * i, 3, 9, .8, 18)]; me.tremble = i == 2; yield from me.play(Key(up.pose, 3 + 5 * (i == high - 1)))
     me.tremble = 0; strip.let('heavy'); end and strip.say(end); me.smear_on(); yield from me.play(Key(dict(fn=(14, 0), ff=(10, 0), hip=(2, -2), chest=(5, 5), head=(4, 7), hot=2, wing=-.6, tail=1, grin=1), 2, way + 2, 'line'))
-    for f in foes: not f.hidden and f.baked and f.crack(me.f, **{**dict(n=6, reach=34, kill=True, m=4, fire=False), **k})
+    for f in foes: not f.hidden and f.baked and f.split(2, me.f, **{**dict(n=6, reach=34, kill=True, m=4, fire=False), **k})
     x = me.x + me.f * 26; c.thud(x, me.y, 1.4); c.thud(x + 20 * me.f, me.y, .9); clod(c, x + 4 * me.f, me.y + 2, 17, L, 70); L == 3 and (fireball(c, x + 14 * me.f, me.y - 3, 1.35, 6, 16, -2), setattr(c, 'flash', 1)); c.jolt = 6; c.stop = 3; yield from me.play(Key(dict(fn=(14, 0), ff=(10, 0), hip=(2, -1), chest=(5, 6), head=(4, 8), hot=2, wing=-.5, tail=.6, grin=1), 7)); me.smear_off(); yield from me.play(Key({}, 11, 0, 'both'))
 def leap(c, a, K, n=8, crack=True):                             # level 3: the fire out of the broken one runs over to who still wears clay, one after the other
     while not a.hidden: yield
     x = a.x
     for f in sorted(K, key=lambda f: abs(f.x - x)):
         yield from wait(n)
-        if not f.hidden and f.clay: f.bake(); f.baked = 300; yield from wait(n); crack and f.crack(0, 6, 22, False)
+        if not f.hidden and f.clay: f.bake(); f.baked = 300; yield from wait(n + 3); crack and f.split(5, 0, 6, 22, False)
 def litter(c, x, y, w):                             # at 3 his sherds lie and burn; who walks into one goes up
     done = []; t0 = c.t + 12
     for i, (a, b) in enumerate(((-14, 1), (-3, 5), (8, -3), (17, 3))): c.go(later(12, flame_, c, x + a * w, y + b, (3, 4, 3, 2)[i], (9, 15, 11, 8)[i], 76))
@@ -263,19 +279,22 @@ MODE = {}
 # --- b: the crust
 def seats(me, p):
     K = red.K
-    if me.dir in ('right', 'left'): t, n = p.trunk, p.neck; P = [(t[2][0] - 3, t[2][1] - 1), (t[0][0] + 1, t[0][1] - 1), (t[1][0] - 2, t[1][1] - 5), (n[1][0] - 3, n[1][1] - 1), (t[0][0] - 6, t[0][1] - 3)]
+    if me.dir in ('right', 'left'): t, n = p.trunk, p.neck; P = [(n[1][0] - 2, n[1][1] - 2), (t[1][0] - 2, t[1][1] - 6), (t[0][0] - 6, t[0][1] - 5), (t[2][0] - 3, t[2][1] + 5), (t[0][0] + 0, t[0][1] + 1)]
     else: x, y, _ = p.sh; P = [(-x - 1, y - 2), (x + 1, y - 2), (0, y + 7), (-x - 3, y + 6), (x + 3, y + 6)]
     return [(a * K[0], b * K[1]) for a, b in P]
 def crust(me, px, p):                               # a plate: a sherd of earth as broad as his paw, pale lip, one crack; hot: his fire under it
     L = me.level
     for i, ((x, y), b) in enumerate(zip(seats(me, p), me.plates)):
-        k = me.c.t - b['t']; g = min(1, .5 + k * .2); hot = b['hot']; w, h = 5.6 * g, 4.4 * g; m = {}; T = ('ouw', 'sou', 'Wbn')[L - 1]; T = {1: 'sou', 2: 'sso', 3: 'Wso'}[min(3, math.ceil(hot))] if hot > .2 else T
+        k = me.c.t - b['t']; g = min(1, .5 + k * .2); hot = b['hot']; w, h = 4.5 * g, 4.6 * g; m = {}; T = ('ouw', 'sou', 'Wbn')[L - 1]; T = {1: 'sou', 2: 'sso', 3: 'Wso'}[min(3, math.ceil(hot))] if hot > .2 else T
         for a in range(-7, 8):
             for d in range(-6, 7):
                 q = abs(a + d * .35) / w + abs(d) / h * .75 + (noise2((a + 9) // 2, (d + 9) // 2, i) - .5) * .25
                 if q < 1: m[round(x) + a, round(y) + d] = T[0] if a + d * 1.6 < -h * .75 else T[1] if a + d < h * .55 else T[2]
-        lay(px, m); r = (0, 1, 1, 2, 2); [px.__setitem__((round(x) - 1 + r[n + 1], round(y) + n), ('s' if L == 3 else 'k') if hot < .2 else 'W' if hot > 1 else 's') for n in range(-1, 3)]; L == 3 and hot < .2 and px.__setitem__((round(x) - 2, round(y) - 3), 'W')
-def crusted(me): me.mode = 'b'; me.part('wing', lambda px, q, p: me.dir in ('right', 'left') and crust(me, px, p)); me.part('body', lambda px, q, p: me.dir in ('up', 'down') and crust(me, px, p))
+        [px.__setitem__((a + u, b_ + v), 'k') for a, b_ in m for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (a + u, b_ + v) not in m]; lay(px, m); r = (0, 1, 1, 2, 2); [px.__setitem__((round(x) - 1 + r[n + 1], round(y) + n), ('s' if L == 3 else 'k') if hot < .2 else 'W' if hot > 1 else 's') for n in range(-1, 3)]; L == 3 and hot < .2 and px.__setitem__((round(x) - 2, round(y) - 3), 'W')
+def scar(me, px, p):                                # where one is gone: a dark bed of raw earth, till it crumbles
+    i, t0 = getattr(me, 'lost', (0, -99)); k = me.c.t - t0
+    if k < 46 and i >= len(me.plates): x, y = seats(me, p)[i]; [px.__setitem__((round(x) + a, round(y) + b), 'k' if abs(a) + abs(b) > 2 else 'w') for a in range(-4, 5) for b in range(-3, 4) if abs(a) + abs(b) < 5 and noise2(a, b, i) > (k - 20) / 26]
+def crusted(me): me.mode = 'b'; me.part('wing', lambda px, q, p: me.dir in ('right', 'left') and (scar(me, px, p), crust(me, px, p))); me.part('body', lambda px, q, p: me.dir in ('up', 'down') and crust(me, px, p))
 MAX = {1: 3, 2: 4, 3: 5}
 def gain(me, L, F, x):                              # what splashes back flies in a bow to its place on him and sticks
     if not F or len(me.plates) + getattr(me, 'due', 0) >= MAX[L]: return
@@ -296,7 +315,7 @@ def strikes(f, me, L):
     if f.hidden: return
     f.held_ = False; hot = [b for b in me.plates if b['hot'] > .2]
     if hot: hot[-1]['hot'] = 0.; me.struck(w, .6); me.flash = 0; back(me, L, f, w, 4)
-    elif me.plates: me.plates.pop(); me.struck(w, .5); me.flash = 0; back(me, L, f, w, 5 + L)
+    elif me.plates: me.plates.pop(); me.lost = len(me.plates), me.c.t; me.struck(w, .5); me.flash = 0; back(me, L, f, w, 5 + L)
     else: me.go_ = 1; me.struck(w, 1.4)
     yield from wait(4); f.frozen = None
 def back(me, L, f, w, n): L == 3 and me.plates is not None and not f.big and litter(me.c, f.x - 6 * w, f.y, -w); sherds(me.c, f.x + 12 * w, f.y, 12, n, L, 180 if w > 0 else 0, 90, 34, 1, None, on=lambda g, way: (g.hit(3.4 * -w, 0, 2, 22, cut=30), L == 3 and fireball(me.c, g.x, g.y, .6), setattr(g, 'hp', g.hp - 1), g.hp <= 0 and not g.big and g.wreck(1.8, 5, -w)), kill=True); splat(me.c, f.x + 12 * w, f.y + 1, 14, L, .9, 180 if w > 0 else 0, 200); me.c.stop = 2
@@ -315,15 +334,15 @@ def shake(me, L, say=None, fire=False):
     if not fire: strip.tap('heavy'); say and strip.say(say)
     yield from me.play(Key(dict(hip=(-2, 4), chest=(-4, 5), head=(-5, 4), wing=-.6, tail=-.3, hot=1), 6, how='both'), *[Key(dict(hip=(1.5 * w, 1), chest=(3 * w, 1 + w), head=(-4 * w, 3 * w), wing=.3 + .5 * w, flap=4 * w, tail=.5 * w, swing=5 * w, mane=.5, hot=1.5), 2, how='both') for w in (1, -1, 1)]); P = [me.world(q) for q in seats(me, me.p)[:n]]; me.plates = []
     for i, (x, y, u) in enumerate(P): splat(c, x, y, u, L, .5, z=2)
-    n and sherds(c, me.x, me.y, 14, n * 2 + 4, L, 8, 360, 44 + 6 * n, 1, None, 6, True, on=lambda f, way: (f.hit(3.8 * way, 0, 2.4, 24, cut=40 * way), setattr(f, 'hp', f.hp - 2), L == 3 and fireball(c, f.x, f.y, .7), f.hp <= 0 and not f.big and f.wreck(2, 5, way))); c.stop = 3 if n else 0; c.jolt = 5
+    n and sherds(c, me.x, me.y, 14, n * 2 + (8 if L == 1 else 4), L, 8, 360, 44 + 6 * n, 1, None, 6, True, on=lambda f, way: (f.hit(3.8 * way, 0, 2.4, 24, cut=40 * way), setattr(f, 'hp', f.hp - 2), L == 3 and fireball(c, f.x, f.y, .7), f.hp <= 0 and soft_(f) and f.wreck(2, 12 if f.big else 5, way))); c.stop = 3 if n else 0; c.jolt = 5
     if fire: fireball(c, me.x - 3, me.y - 4, 1.8, 8, 17, -9); me.tint = COAL; c.flash = 1
     yield from me.play(Key(dict(chest=(1, -1), head=(2, -3), grin=1, wing=1, flap=-3, tail=1, hot=2), 3), Key(dict(chest=(1, 0), head=(2, -2), grin=1, wing=.9, tail=.8, hot=2), 7)); me.tint = None; yield from me.settle(9)
 def fired(me, L, n, say=None, end=None):
     """he bakes them on himself: a stage a glow, a plate that glows stands one blow more; full at 3 they go off"""
     strip.press('heavy', n); say and strip.say(say); yield from me.play(Key(dict(hip=(0, 3), chest=(-1, 5), head=(-3, 6), hot=2, wing=-.4, tail=-.2), 8, how='both'))
     for i in range(n):
-        strip.stage(i + 1); [b.update(hot=float(i + 1)) for b in me.plates]; me.c.lit(me.x, me.y, 20 + 9 * i, 6); me.tremble = i > 1
-        for j in range(10):
+        strip.stage(i + 1); [b.update(hot=float(i + 1)) for b in me.plates]; me.tremble = i > 1
+        for j in range(8):
             j % 3 == 0 and me.c.rise_('ember', me.x - 4 * me.f, me.y + 1, 16, 1 + i, 14, .9, 20); j == 5 and rag(me.c, me.x - 8 + 7 * i, me.y, 30, 8, 20, .5, 'uuw'); me.m = {**me.m, 'chest': (-1, 5 + (j // 4 % 2)), 'hot': 2, 'mane': .15 * i, 'wing': -.4 + .15 * i}; yield
     me.tremble = 0; strip.let('heavy'); end and strip.say(end)
     if n == 3 and L == 3: yield from shake(me, L, fire=True)
@@ -339,7 +358,7 @@ class Hill:
         s.now += (s.size - s.now) * .3
         if s.stump is not None: return s.torn(sc, t - s.stump)
         if s.gone or s.now < .15: return
-        i = min(2, int(s.now)); B = lerp(s.B[i], s.B[i + 1], s.now - i) * (1 + .1 * s.swell); H_ = s.top(); px = {}; L = s.L; warm = s.hot > .15 or s.swell > 0; T = ('ouuw', 'souw' if warm else 'ouuw', 'Wnnk')[L - 1]; shake = (t % 2) * (s.swell > .8)
+        i = min(2, int(s.now)); B = lerp(s.B[i], s.B[i + 1], s.now - i) * (1 + .1 * s.swell); H_ = s.top(); px = {}; L = s.L; warm = s.hot > .15 or s.swell > 0; T = ('ouuw', 'souw' if warm else 'ouuw', 'nnkk' if warm else 'bnnk')[L - 1]; shake = (t % 2) * (s.swell > .8)
         for x in range(-math.ceil(B) - 2, math.ceil(B) + 3):
             for y in range(-4, math.ceil(H_) + 1):
                 q = max(0, y) / max(1, H_); step_ = (soft(x * .5 + 9, y * .9, s.seed) - .5) * 3.4; tw = 4.6 + .1 * H_; w = tw + (B - tw) * max(0, 1 - q) ** (1.12 - .2 * s.swell) + step_ + (1.8 * soft(y * .55, 2, s.seed + (x > 0) * 9) - .9)
@@ -348,14 +367,15 @@ class Hill:
                 if abs(x) > w or y > lip: continue
                 v = x / max(3, w) + (soft(x, y, s.seed + 1) - .5) * .7; c_ = T[0] if v < -.62 else T[1] if v < -.05 else T[2] if v < .6 else T[3]
                 if L == 2 and (y + int(2 * soft(x, 1, 4))) % 5 == 0 and y > 0: c_ = 'w'
-                if L == 3 and y < H_ * .3 + 2.5 * noise2(x // 2, 2, s.seed): c_ = ('o' if v < 0 else 'u') if warm else 'u' if v < 0 else 'w'
+                if L == 3 and y < H_ * .3 + 2.5 * noise2(x // 2, 2, s.seed): c_ = ('W' if y < 1 + 5 * s.swell * soft(x * .7, 5, s.seed) and soft(x * .9, y * 1.4, s.seed + 5) > .52 else 's' if y < H_ * (.12 + .1 * s.swell) + 2 else 'o') if warm else 'u' if v < 0 else 'w'
                 crack = abs(soft(x * .8 + s.seed, y * .55, 7) - .5) < .02 + .055 * max(s.hot, s.swell) + .02 * (L == 3)
-                if crack and y < H_ - 2: c_ = ('W' if s.swell > .7 else 's') if s.hot > .25 or s.swell else 's' if L == 3 else 'w'
+                if crack and y < H_ - 2: c_ = ('W' if s.swell > .7 and (L < 3 or y < H_ * .5) else 's' if L < 3 or y < H_ * .72 else 'o') if s.hot > .25 or s.swell else 's' if L == 3 else 'w'
                 if H_ > 11 and y > lip - 2.2 and -2 < x < 4: c_ = ('W' if s.swell > .7 and y > lip - 1.2 else 's') if s.hot > .3 else 'k'
                 px[x, -y] = c_
         sc.flat(Cell({(x, y): 'g' for x in range(-math.ceil(B) - 3, math.ceil(B) + 6) for y in range(-2, 6) if (x / (B + 4)) ** 2 + (y / 5) ** 2 < 1}), s.x, s.y); sc.put(Cell(ink(px), True), s.x + shake, s.y, shadow=False, z=0); s.hot = max(0, s.hot - .012)
         if s.hot > .3 and t % 4 == 0: t % 12 == 0 and rag(s.c, s.x + 2, s.y, H_ + 7, 8, 22, .55, 'uwk', z=2); s.c.rise_('ember', s.x + 1, s.y, H_, 1, 3, 1, 18)
     def torn(s, sc, k, life=46):                    # what stands when the top is gone: a black broken rim, fire in it, it crumbles
+        left = getattr(s.c, 'over', 9999) + 24 - s.c.t; k = max(k, life - left) if left < 20 else k
         if k > life: return
         B = s.B[3] * .95; px = {}; low = max(0, k - 26) / 20; hot = k < 30
         for x in range(-math.ceil(B), math.ceil(B) + 1):
@@ -370,20 +390,20 @@ class Hill:
         t0 = s.c.t; T = clump(5, 17, 4, 5); s.c.each.append(lambda sc, t: t - t0 < 10 and sc.put(Cell(burn(T, t, 4, 'Wsor', max(0, (t - t0 - 3) / 7)), True), s.x + 1, s.y + .1, lift=u - 2, shadow=False, z=1)); s.c.burst('stone', s.x, s.y, u, 7, 2.4, 0, 150, lift=1.4, shape='chip', rest=40); s.c.jolt = 3
     def blow(s, last=True):
         c = s.c; h = s.top(); s.stump = c.t; fireball(c, s.x, s.y - 1, 1.35 + .15 * s.L, 8, 18); sherds(c, s.x, s.y, h, 9 + 2 * s.L, s.L, 0, 360, 48, 1, None, 6, True, on=blown); clod(c, s.x, s.y, 17, s.L, 90); c.jolt = 7; c.stop = 3; c.flash = 1 if s.L == 3 and last else 0
-        for i in range(4): rag(c, s.x + (-9, 7, 0, 13)[i], s.y, h + (4, 12, 22, 2)[i], (11, 13, 9, 7)[i], 34, (.3, .5, .7, .9)[i], 'uwk', wait=5 + 3 * i)
+        for i in range(3): rag(c, s.x + (-9, 7, 1)[i], s.y, h + (0, 6, 13)[i], (11, 14, 9)[i], 22, (.3, .5, .7)[i], 'uuw', wait=3 + 2 * i)
         for f in c.foes:
             if not f.hidden and abs(f.x - s.x) < 36 and abs(f.y - s.y) < 18: f.hp -= 2; blown(f, 1 if f.x > s.x else -1)
-def blown(f, way): f.hp -= 1; f.hit(4.2 * way, 0, 3, 26, cut=30); f.hp <= 0 and not f.big and f.wreck(2.2, 4, way)
+def blown(f, way): f.hp -= 1; f.hit(4.2 * way, 0, 3, 26, cut=30); f.hp <= 0 and soft_(f) and f.wreck(2.2, 12 if f.big else 4, way)
 def lob(c, x0, y0, u0, x1, y1, L, wait_=0, n=24, high=18, i=0):  # a black lump split by fire: its shadow lies where it will come down, before it does
     t0 = c.t + wait_; seed = i * 7 + 3
     def d(sc, t):
         k = (t - t0) / n
         if k < 0 or k > 1: return
-        r = 3 + 4.5 * k; sc.flat(Cell({(a, b): 'n' if (a / r) ** 2 + (b / (r * .45)) ** 2 < .5 else 'g' for a in range(-9, 10) for b in range(-4, 5) if (a / r) ** 2 + (b / (r * .45)) ** 2 + (soft(a, b, 3) - .5) * .5 < 1}), x1, y1)
+        r = 4 + 5.5 * k; sc.flat(Cell({(a, b): 'n' if (a / r) ** 2 + (b / (r * .45)) ** 2 < .5 else 'g' for a in range(-9, 10) for b in range(-4, 5) if (a / r) ** 2 + (b / (r * .45)) ** 2 + (soft(a, b, 3) - .5) * .5 < 1}), x1, y1)
         x, y, u = lerp(x0, x1, k), lerp(y0, y1, k), u0 * (1 - k) + high * 4 * k * (1 - k); vx, vu = (x1 - x0) / n, (high * 4 * (1 - 2 * k) - u0) / n; m = math.hypot(vx, vu) or 1; px = {}; g = seed + t // 3
-        for j in range(4, 12):
-            if noise2(j // 2, t, seed) > .35 + .04 * j: X, Y = -vx / m * j * 1.3, vu / m * j * 1.3; px[math.floor(X + .5), math.floor(Y + .5)] = 'soor'[min(3, (j - 4) // 2)]; j < 8 and px.__setitem__((math.floor(X + 1.5), math.floor(Y + .5)), 'o')
-        R = (3.4, 4.4, 3.8)[i % 3]; body = {(a, b): 's' if abs(a * .8 + b * .7 + 1.5 * noise2(a, 1, g)) < .9 else 'w' if a + b < -R * .5 else 'n' if L == 3 and a < 0 else 'k' for a in range(-6, 7) for b in range(-6, 6) if math.hypot(a, b * 1.2) < R * (.62 + .62 * noise2(int(math.atan2(b, a) * 1.6 + 9), seed, g))}; px.update(body); sc.put(Cell(ink(px), True), x, y, lift=u, shadow=False, z=5)
+        for j in range(6, 15):
+            if noise2(j // 2, t, seed) > .35 + .04 * j: X, Y = -vx / m * j * 1.3, vu / m * j * 1.3; px[math.floor(X + .5), math.floor(Y + .5)] = 'soor'[min(3, (j - 6) // 2)]; j < 11 and px.__setitem__((math.floor(X + 1.5), math.floor(Y + .5)), 'o')
+        R = (5.2, 6.4, 5.7)[i % 3]; body = {(a, b): 's' if abs(a * .8 + b * .7 + 1.5 * noise2(a, 1, g)) < .9 else 'w' if a + b < -R * .5 else 'n' if L == 3 and a < 0 else 'k' for a in range(-9, 10) for b in range(-8, 9) if math.hypot(a, b * 1.2) < R * (.62 + .62 * noise2(int(math.atan2(b, a) * 1.6 + 9), seed, g))}; px.update(body); sc.put(Cell(ink(px), True), x, y, lift=u, shadow=False, z=5)
     def g():
         yield from wait(wait_ + n); splat(c, x1, y1, 3, L, .95, 90, 240); fireball(c, x1, y1, .62, 4, 9); clod(c, x1, y1, 7, L, 60); c.jolt = 3
         for f in near(c, x1, y1, 15, 10): blown(f, 1 if f.x >= x1 else -1)
@@ -410,10 +430,10 @@ def gutter(c, h, L, long, slope=0, life=52, end=None):     # the furrow his claw
             if end and run >= long and not st.get('end'): st['end'] = 1; end()
     c.each.append(d); return st
 def later(n, fn, *a): yield from wait(n); fn(*a)          # its things are bound now: in a loop a bare generator would take the last one for all
-def enter(c, *F, v=3.3):
+def enter(c, *F, v=3.3, side=None):
     """each walks in from past the nearer edge, the whole way on his own feet, to where he was set down; then he takes up the way he had"""
     K = [(f, f.x, f.y, f.way) for f in F]
-    for f, x, y, _ in K: right = x >= c.me.x; f.x = (W + 15 if right else -15) + (max(0, x - 110) * .5 if right else 0); f.hidden = False; f.grip = None; f.coming = True; f.speed = v; f.way = lambda x=x, y=y: (x, y)
+    for f, x, y, _ in K: right = x >= c.me.x if side is None else side > 0; f.x = (W + 15 if right else -15) + (max(0, x - 110) * .5 if right else 0); f.hidden = False; f.grip = None; f.coming = True; f.speed = v; f.way = lambda x=x, y=y: (x, y)
     left = list(K); n = 0
     while left and n < 90:
         n += 1
@@ -421,3 +441,16 @@ def enter(c, *F, v=3.3):
             f, x, y, way = q
             if f.hidden or abs(f.x - x) + abs(f.y - y) < 4 or f.clay: f.coming = False; f.speed = f.base; f.way = way; f.dir = 'left' if x > c.me.x else 'right'; left.remove(q)
         yield
+
+def swings(f, c, w, say=None):
+    """a big one's blow at what is not there: wound up, a lunge, and the ground takes it. w 1: to the right"""
+    J = BANG('walk'); f.held_ = True; f.dir = 'right' if w > 0 else 'left'; pic = lambda i: setattr(f, 'frozen', J[min(i, len(J) - 1)].flip() if w < 0 else J[min(i, len(J) - 1)])
+    for i in range(8): pic(i // 4); f.x -= .6 * w; yield
+    say and strip.say(say)
+    for i in range(3): pic(len(J) // 2); f.x += 4 * w; yield
+    c.thud(f.x + 18 * w, f.y + 2, 1); c.puff_dust(f.x + 20 * w, f.y + 2, 9, w, 1); c.jolt = 4
+    yield from wait(7); f.frozen = None; f.held_ = False
+def skim(me, far, dy=0, dir=None):
+    """his settled glide over a shorter way: the same frames, far px of it"""
+    me.dir = dir or me.dir; me.calm = False; M = gait.moves('skim', me.level); k_ = far / sum(k.go for i, k in enumerate(M) if i % 4 != 2); me.c.puff_dust(me.x - 10 * me.f, me.y, 14, -me.f, me.level)
+    for k in [k for i, k in enumerate(M) if i % 4 != 2]: me.m = dict(k.m); me.x += k.go * k_ * me.f; me.y += dy / len(M) * 4 / 3; yield

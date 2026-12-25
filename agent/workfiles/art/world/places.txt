@@ -6,7 +6,7 @@ the box is free ground with no road through it (compose.py check_places); only 1
 1 the great tree, the start
   1 spawn                      was 40 29                        at  510  594   9 x 5      before the trunk, where the three roads meet
   2 princess                   was 46 28                        at  520  592   2 x 2      beside the east root
-  3 dummy                      was 44 28                        at  496  604   5 x 3      on the grass between the west and the south road
+  3 dummy                      was 44 28                        at  500  604   3 x 3      on the grass between the west and the south road, off the tree
   4 lantern                    was 37 30                        at  499  591   1 x 1      at the hollow in the west root
   5 heart piece                was 43 29                        at  540  580   1 x 1      behind the east root
   6 sign east road             was 43 34                        at  515  602   1 x 1      where the roads meet; its words change

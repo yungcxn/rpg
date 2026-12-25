@@ -46,7 +46,10 @@ const twig_far = 70;
 const creak_heard = 7;
 const creaks_per_minute = 9;
 const creak_far = 40;
-const frog_every = 2;
+// a frog waits for the last one's croak: at most one a slot, early in it
+const frog_slot = 90;
+const frog_slot_rain = 45;
+const frog_percent = 75;
 const woodpecker_every = 14;
 const woodpecker_near = 40;
 const woodpecker_step = 18;
@@ -116,6 +119,12 @@ pub fn cable_spark(tick: u32) bool {
     return Rng.chance(tick, @backingInt(Salt.spark), spark_every);
 }
 
+fn croaks(tick: u32, comptime slot: u32) bool {
+    const bits = Rng.hash(tick / slot, @backingInt(Salt.frog));
+    const latest = slot * 3 / 5;
+    return bits % 100 < frog_percent and tick % slot == (bits >> 8) % latest;
+}
+
 pub fn cicada(tick: u32, day_hour: f32) ?*const maker_call.Spec {
     const dawn = day_hour >= hour.dawn_from and day_hour < hour.dawn_to;
     const dusk = day_hour >= hour.dusk_from and day_hour < hour.dusk_to;
@@ -166,10 +175,7 @@ pub fn sounds(where: Where) Heard {
         }
 
         const frogs = evening_on or hushed;
-        const croak = if (hushed)
-            Rng.chance(tick, @backingInt(Salt.frog), 1)
-        else
-            Rng.chance(tick, @backingInt(Salt.frog), frog_every);
+        const croak = if (hushed) croaks(tick, frog_slot_rain) else croaks(tick, frog_slot);
         if (frogs and croak) {
             const distance = vecmath.len(offset);
             const away: u8 = @intFromFloat(distance / water_heard * frog_far);

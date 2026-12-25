@@ -444,3 +444,8 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
 - Bridgebreaker sprint attack (2026-12-13, q and a): a running overhead chop on its chop arc,
   the greatsword raised back over the shoulder in the wind up (the thrust it inherited held
   the blade forward, no wind back). Reach's heavy2 springs in only after the heavy hopped back.
+- The remaster (weapon-remaster, 2026-12-25, q and a, each the recommended answer: said back to him
+  with his picks before the first build): every weapon is carried in the hand between blows, always
+  (standing, walking, running, every facing); Bridgebreaker and the Moon Sword get a third light
+  blow that ends the chain; Bridgebreaker 3 is a torn piece of dark road, a worn line and a few
+  flakes of red paint, no longer red (it melted into the coat).

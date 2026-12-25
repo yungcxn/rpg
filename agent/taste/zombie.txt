@@ -93,3 +93,7 @@ the zombie's page 3 again, the plough alone (heavy, heavy held, light, light hel
   open furrow, held 2, 2, 3 stages; picks/zombie-plough-*)
 2026-12-25 rule his own dragged chains (q and a: trip foes, slow them or neither): "no extra
   mechanic they do nothing"
+
+the zombie's page of sword, door and shovel from the front and behind (20 steps, 3 levels):
+2026-12-25 yes all 20 steps: "review is done looks fine" (the lurch under the door, the dragged
+  shovel and its lurch from the side too)

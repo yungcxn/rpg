@@ -45,7 +45,7 @@ fn his_cliffs(builder: *Builder) void {
 
 // the start: under the great tree, where the three roads meet
 fn great_tree(builder: *Builder) void {
-    builder.dummy(494, 603);
+    builder.dummy(500, 603);
     builder.pickup(499, 591, .lantern);
     builder.heart_piece(540, 580);
     builder.low_interactable(515, 602, .{ .sign = .east_road });

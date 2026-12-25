@@ -28,7 +28,7 @@ rules of all sets
   it. 17 of the 20 new mobs are big: every move that lifts, ties or throws has its answer for the
   big one.
 - a weapon shows only while it swings (the user 2026-12-07); bow and cat are carried. To carry the
-  others at rest is his to decide: a question on the page, never assumed.
+  others at rest: yes, always (he, 12-25).
 - the land answers: a mark in grass, sand, wheat, heather, wet; it fades, never walls the way.
 
 what the cold critics saw (score 1 to 5 at levels 1 2 3; 4 ships; whole: critic/<weapon>.txt)
@@ -327,8 +327,8 @@ c Its Shadow. "The smaller the cat, the bigger the shadow." Each muzzle flash th
   grass behind him: a cat, a lynx, a beast 110 long whose jaw shuts on the last round. Only a look:
   may lie under a or b.
 
-his to decide, asked on the page: weapons carried at rest; a third light blow for Bridgebreaker and
-the Moon Sword (two today); sky or steel instead of red on Bridgebreaker 3. Later: water at the well
+decided 12-25 (kb/design/weapons.txt the remaster): carried always, a third light for Bridgebreaker
+and the Moon Sword, dark road on Bridgebreaker 3. Still his to decide, later: water at the well
 ("just no water" was said of the captain), shorn as a back hit, burn on Glowy's line.
 
 the way: critics and ideas are done. Now an artist a weapon, the four weakest first, brief

@@ -179,15 +179,27 @@ pub const Memo = struct {
 
     pub fn calm_blow(self: *Memo, wx: f32, wy: f32) f32 {
         const ahead = (wx + slant * wy) / roll_px_s;
+        return -(drift(self.steps, ahead) + self.strongest(ahead, wy));
+    }
+
+    /// whether calm_blow is `least` or stronger there: the breeze is only asked where it decides
+    pub fn blows(self: *Memo, wx: f32, wy: f32, least: f32) bool {
+        const ahead = (wx + slant * wy) / roll_px_s;
+        const gust = self.strongest(ahead, wy);
+        if (gust + base[1] < least) return false;
+        return gust + base[0] >= least or gust + drift(self.steps, ahead) >= least;
+    }
+
+    fn strongest(self: *Memo, ahead: f32, across: f32) f32 {
         const at = span(self.steps, ahead, slot_steps);
         var most: f32 = 0;
         inline for (0..slots_back) |b| {
             const back: u32 = b;
             if (self.slot(at.index -% back)) |gust| {
-                most = @max(most, gust.blow(at.into + back_s(b), wy));
+                most = @max(most, gust.blow(at.into + back_s(b), across));
             }
         }
-        return -(drift(self.steps, ahead) + most);
+        return most;
     }
 
     pub fn blow(self: *Memo, wx: f32, wy: f32, strength: f32) f32 {
@@ -202,6 +214,79 @@ pub const Memo = struct {
             self.gusts[place] = if (h & 63 < occupied) Gust.of(h) else null;
         }
         return self.gusts[place];
+    }
+};
+
+/// the gusts of one tick that can blow `least` hard somewhere in a box, asked for many spots at
+/// once before each is asked by itself
+pub const Strong = struct {
+    pub const lanes = 8;
+    // a box as wide as this many slots at 120 px each holds no more; past it none is left out,
+    // every spot may blow
+    const most_gusts = 32;
+    // more than the two ways of adding up can differ by
+    const slack = 1e-3;
+
+    gusts: [most_gusts]Gust,
+    // seconds the wind runs ahead at a spot where the gust begins there
+    begins: [most_gusts]f32,
+    n: usize,
+    // what the gust itself must blow: the breeze is `base[1]` at most
+    least: f32,
+    is_full: bool,
+
+    // in place: the gusts are too many to copy each frame
+    pub fn gather(self: *Strong, memo: *Memo, first: [2]f32, last: [2]f32, least: f32) void {
+        self.n = 0;
+        self.is_full = false;
+        self.least = least - base[1] - slack;
+        const low = span(memo.steps, (first[0] + slant * first[1]) / roll_px_s, slot_steps);
+        const high = span(memo.steps, (last[0] + slant * last[1]) / roll_px_s, slot_steps);
+        const into = @as(f32, @floatFromInt(memo.steps % slot_steps)) * step_s;
+        const now = memo.steps / slot_steps;
+        for (0..high.index -% low.index +% slots_back) |k| {
+            const index = high.index -% @as(u32, @intCast(k));
+            const gust = memo.slot(index) orelse continue;
+            if (gust.top < self.least) continue;
+            if (self.n == most_gusts) {
+                self.is_full = true;
+                break;
+            }
+            const off: i32 = @bitCast(index -% now);
+            self.gusts[self.n] = gust;
+            self.begins[self.n] = @as(f32, @floatFromInt(off)) * slot_s + gust.start - into;
+            self.n += 1;
+        }
+    }
+
+    /// false only where calm_blow is weaker than `least`; the spots lie in the box
+    pub fn may_blow(
+        self: *const Strong,
+        wx: @Vector(lanes, f32),
+        wy: @Vector(lanes, f32),
+    ) @Vector(lanes, bool) {
+        const zero = wide(0);
+        const one = wide(1);
+        const ahead = (wx + wide(slant) * wy) / wide(roll_px_s);
+        var most = if (self.is_full) wide(calm_most) else zero;
+        for (self.gusts[0..self.n], self.begins[0..self.n]) |gust, begins| {
+            const since = ahead - wide(begins);
+            const up = @max(zero, @min(one, since / wide(gust.up)));
+            const down = (since - wide(gust.up)) / wide(gust.down);
+            const left = one - @max(zero, @min(one, down));
+            const rises = up * up * (wide(3) - up - up);
+            const q = (wy - wide(gust.middle)) / wide(band_px) + wide(0.5);
+            const off = (q - @floor(q) - wide(0.5)) * wide(band_px / gust.half);
+            const near = @max(zero, one - off * off);
+            // it rises before it falls: the one that is not on is whole
+            const strength = rises * left * left * near * near;
+            most = @max(most, strength * wide(gust.top));
+        }
+        return most >= wide(self.least);
+    }
+
+    fn wide(value: f32) @Vector(lanes, f32) {
+        return @splat(value);
     }
 };
 
@@ -375,6 +460,36 @@ test "a gust rolls west: the wind 40 px east blows a second earlier" {
     }
 }
 
+test "no spot of a box that blows hard is left out by the gusts strong enough for it" {
+    var asked: u32 = 0;
+    var kept: u32 = 0;
+    for (0..600) |i| {
+        const tick: u32 = @intCast(i * i * 13 % 200_003);
+        var memo: Memo = .init(tick);
+        const from = [2]f32{ @floatFromInt(i * 97 % 12_000), @floatFromInt(i * 31 % 9_000) };
+        for ([_]f32{ 0.35, 0.5, 0.8 }) |least| {
+            var strong: Strong = undefined;
+            strong.gather(&memo, from, .{ from[0] + 700, from[1] + 240 }, least);
+            for (0..40) |k| {
+                var x: [Strong.lanes]f32 = undefined;
+                var y: [Strong.lanes]f32 = undefined;
+                for (&x, &y, 0..) |*one, *other, lane| {
+                    one.* = from[0] + @as(f32, @floatFromInt((k * 8 + lane) * 211 % 701));
+                    other.* = from[1] + @as(f32, @floatFromInt((k * 8 + lane) * 89 % 241));
+                }
+                const may: [Strong.lanes]bool = strong.may_blow(x, y);
+                for (may, x, y) |may_one, one, other| {
+                    asked += 1;
+                    kept += @intFromBool(may_one);
+                    if (memo.blows(one, other, least)) try std.testing.expect(may_one);
+                }
+            }
+        }
+    }
+    // and most of the others are
+    try std.testing.expect(kept < asked / 4);
+}
+
 test "the memo blows the same bits as calm_blow, slots wrapping at tick 0 and far apart" {
     for ([_]u32{ 0, 5, 6, 179, 180, 123_456 }) |tick| {
         var memo: Memo = .init(tick);
@@ -383,6 +498,10 @@ test "the memo blows the same bits as calm_blow, slots wrapping at tick 0 and fa
             for ([_]f32{ -40, 0, 333.3, 2900 }) |y| {
                 const want: u32 = @bitCast(calm_blow(tick, x, y));
                 try std.testing.expectEqual(want, @as(u32, @bitCast(memo.calm_blow(x, y))));
+                const strong = -calm_blow(tick, x, y);
+                for ([_]f32{ 0.05, 0.2, 0.3, 0.5, 0.9 }) |least| {
+                    try std.testing.expectEqual(strong >= least, memo.blows(x, y, least));
+                }
             }
         }
     }

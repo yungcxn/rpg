@@ -8,7 +8,7 @@ def hunt(me, *F, speed=.45, off=22):                                     # they 
 def arms(L):
     c, me = stage_(L, 78, 84)
     def g():
-        yield from me.stand(10); yield from me.play(K(dict(up=.35, low=.2, chest=(-1, 3), head=(-3, 4), hip=(0, 2), tail=.1, hot=1), 7, how='both'), K(dict(fly=1, beat=.8, trail=-.1, chest=(1, -2), head=(2, -6), hip=(0, 2), tail=.9, mane=.5, grin=1, hot=2, glow=1.3), 7, how='both')); c.puff_dust(me.x - 30, 85, 6 + L, -2, L); c.puff_dust(me.x + 24, 86, 4 + L, 2, L)
+        say(('frayed wings, dust in every beat', 'a hook at each wrist, holes that glimmer', 'broad blades, ember veins, the grass lies flat')[L - 1]); yield from me.stand(10); yield from me.play(K(dict(up=.35, low=.2, chest=(-1, 3), head=(-3, 4), hip=(0, 2), tail=.1, hot=1), 7, how='both'), K(dict(fly=1, beat=.8, trail=-.1, chest=(1, -2), head=(2, -6), hip=(0, 2), tail=.9, mane=.5, grin=1, hot=2, glow=1.3), 7, how='both')); c.puff_dust(me.x - 30, 85, 6 + L, -2, L); c.puff_dust(me.x + 24, 86, 4 + L, 2, L)
         yield from me.play(K(dict(fly=1, beat=.6, trail=.1, chest=(1, -1), head=(2, -5), hip=(0, 2), tail=1, mane=.6, grin=1, hot=2, glow=1.6), 14, how='both')); L > 1 and gust(c, me.x + 20, 84, 'right', 26 + 8 * L, L); L == 3 and gust(c, me.x - 20, 84, 'left', 40, L)
         yield from me.play(K(dict(sweep=.8, fsweep=.8, low=.3, chest=(3, 2), head=(3, 3), hip=(1, 0), tail=.6, hot=1.6, glow=.8), 3)); yield from me.settle(9)
         yield from me.go(30); yield from me.turn('left', 3); yield from me.go(-30, run=True); yield from me.turn('right', 3); yield from me.stand(8)
@@ -231,12 +231,12 @@ def c_big(L):
 def c_fight(L):
     c, me = stage_(L, 96, 93); F = foes(c, (142, 94), (170, 91), (60, 98)); B = Foe(c, 260, 96, big=True); B.held_ = True; hunt(me, *F, speed=.65, off=10); aloft_shadow(me)
     def g():
-        yield from enter(c, *F, n=14); yield from rises(me, 1, 'up'); yield from rises(me, 2); F[0].speed = 1.5; yield from hover(me, 11, 2, 140 - me.x); tap('heavy'); say('and down'); yield from drop(me, 2, 1); B.held_ = False; B.x = 214; B.speed = 1.1; B.way = lambda: (158, 95); yield from me.settle(4); say('he glides out of their ring'); stick(-1); yield from me.turn('left', 2); yield from me.glide(); stick(); yield from me.turn('right', 2)
+        yield from enter(c, *F, n=14); yield from rises(me, 1, 'up'); yield from rises(me, 2); F[0].speed = 1.5; yield from hover(me, 11, 2, 140 - me.x); tap('heavy'); say('and down'); yield from drop(me, 2, 1); B.held_ = False; B.x = 214; B.speed = 1.1; B.way = lambda: (156, 95); yield from me.settle(4); say('he glides out of their ring'); stick(-1); yield from me.turn('left', 2); yield from me.glide(); stick(); yield from me.turn('right', 2)
         yield from rises(me, 1, 'three beats'); yield from rises(me, 2); yield from rises(me, 3); press('heavy', 3); say('heavy held: gone'); yield from vanish(me, 3); me.hidden = True; ax = [me.x, me.y]; live_ = [f for f in F if not f.hidden]; T = min(live_, key=lambda f: abs(f.x - 100)) if live_ else B
         for st in (1, 2, 3):
             stage(st); me.dark = st > 1; me.strike = (40, 34, 28)[st - 1]; stick(1 if T.x > ax[0] else -1)
             for i in range(8): ax[0] += max(-5, min(5, (T.x - ax[0]) * .3)); ax[1] += (T.y - ax[1]) * .15; me.aim = tuple(ax); yield
-        stick(); let('heavy'); say('all they saw was his shadow'); me.hidden = False; me.dir = 'right'; c.flash = 1; yield from dive(me, ax[0], ax[1], 2); say('thrown up again, on to the big one'); me.dark = False; yield from climb(me, 3, False, 3); stick(1); yield from hover(me, 12, 3, B.x - me.x, B.y - me.y - 1); stick(); tap('heavy'); yield from drop(me, 3, 2); B.wreck(3, 24); yield from me.settle(9); yield from me.stand(2)
+        stick(); let('heavy'); say('all they saw was his shadow'); me.hidden = False; me.dir = 'right'; c.flash = 1; yield from dive(me, ax[0], ax[1], 2); say('thrown up again, on to the big one'); me.dark = False; yield from climb(me, 3, False, 3); stick(1); yield from hover(me, 12, 3, B.x - 14 - me.x, B.y - me.y - 1); stick(); tap('heavy'); yield from drop(me, 3, 2); B.wreck(3, 24); yield from me.settle(9); yield from me.stand(2)
     return film(c, g())
 SCENES = {n: globals()[n] for n in ('arms', 'a_rule', 'a_light', 'a_heavy', 'a_big', 'a_fight', 'b_rule', 'b_light', 'b_heavy', 'b_big', 'b_fight', 'c_rule', 'c_light', 'c_heavy', 'c_big', 'c_fight')}
 LEVELS = {**{f'{s}_rule': (1,) for s in 'abc'}, **{f'{s}_big': (2,) for s in 'abc'}, **{f'{s}_fight': (3,) for s in 'abc'}}

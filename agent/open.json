@@ -872,6 +872,15 @@
           ]
         },
         {
+          "id": "riposte-light-day",
+          "title": "a riposte's light by day is a mesh of red dots on the grass",
+          "state": "idea",
+          "notes": [
+            "seen in the saber's crowd picture 12-25 (build/saber/look/4c_crowd.png), any weapon",
+            "warm light only tints by day; the way: layout.raises, as buster, drill, saber have it"
+          ]
+        },
+        {
           "id": "cyborg-levels-tree",
           "title": "cyborg levels: tree branches for body 2 and 3 and their passives: nodes, art, words",
           "state": "idea",
@@ -1208,7 +1217,7 @@
         {
           "id": "mobs-sounds-four-game",
           "title": "butcher, berserker, sack man, lumberjack: the picked voices in game as code",
-          "state": "running",
+          "state": "done",
           "notes": [
             "picked 12-25: butcher b, berserker b, sackman b, lumberjack c (taste/creatures.txt)",
             "done in the copy (scratch/mobs/stuck/tree), quick tests, lints, hot green",
@@ -1220,7 +1229,7 @@
           "title": "the twelve other mobs: three voices each on pages, then in game as code",
           "state": "running",
           "notes": [
-            "first page: skeleton, hag, cursed, headless; films out of the game first",
+            "first page: skeleton, hag, cursed, headless: twelve voices drafted, a cold critic, then page",
             "ask before the bank passes about 8 mb"
           ]
         },
@@ -1465,7 +1474,7 @@
           "title": "alien: the picked weapons in game, the body changes with the weapon in hand",
           "state": "running",
           "notes": [
-            "all 7 exported, checked cold: scratch/alien/*2/report.txt; next: agent/handoff/alien.txt",
+            "in scratch/alien/copy he walks with limbs and fire; next his blows: handoff alien",
             "Shard, Colony: a switch names every mob, no else: a new mob must fail to compile",
             "kb/design/forms.txt the alien: how; Colony also walks all kinds, light needs a trade"
           ]
@@ -1492,6 +1501,173 @@
         {
           "id": "alien-levels-fit",
           "title": "alien: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dragon-form",
+      "title": "dragon form: a fearsome four legged dragon that ages with its levels",
+      "topic": "forms",
+      "state": "review",
+      "at": "2026-12-24 23:09",
+      "after": [],
+      "notes": [
+        "the user 2026-12-12: on all fours, far scarier; levels grow it old and fearsome",
+        "original design: Spyro only as the genre idea, no look, colors or shape of it",
+        "plans/form-dragon.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
+      ],
+      "est": 600,
+      "begun": "2026-12-22 20:15",
+      "subs": [
+        {
+          "id": "dragon-levels-page",
+          "title": "dragon: page: new sets of levels 2 and 3 to pick, level 1 as picked, moving",
+          "state": "done",
+          "notes": [
+            "the user 12-24: more original levels, cooler base sprites; current base and colours",
+            "kit workfiles/art/dragon (drake.py), briefs scratch/dragon/levels; then the weapon rounds",
+            "page up 12-24 (he said yes); rebuilt by scratch/dragon/page.py"
+          ]
+        },
+        {
+          "id": "dragon-levels-page-2",
+          "title": "dragon: page 2: eight new sets, the whole dragon changes, at a glance only",
+          "state": "done",
+          "notes": [
+            "liked c (shut gate), more wing and tail, the late tail was too much; all of him changes",
+            "two sets on c's concept; free of the picked build from level 2 on, but red; agents",
+            "page up 12-24, my pick c; only levels standing, the pick gets his moves next"
+          ]
+        },
+        {
+          "id": "dragon-levels-page-3",
+          "title": "dragon: page 3: the sting again, smaller, new wings, each level a thing of its own",
+          "state": "done",
+          "notes": [
+            "the user 12-24: sting liked; the sting too big, the wings boring; begun 12-24",
+            "a level adds a specialty, particles, details; words: taste/forms.txt the dragon",
+            "base levels/small.py; six sets, agents (he said so): scratch/dragon/round3/"
+          ]
+        },
+        {
+          "id": "dragon-levels-page-4",
+          "title": "dragon: page 4: new dragons from level 1 on, armoured, bare and with fire",
+          "state": "done",
+          "notes": [
+            "answered 12-25: f the red wallow, levels 1 and 3 brilliant, 2 fully out of place"
+          ]
+        },
+        {
+          "id": "dragon-wallow-sets",
+          "title": "dragon: page 5: the red wallow, new level sets, a new level 2 between 1 and 3",
+          "state": "done",
+          "notes": [
+            "heads of 1 and 3 stay, bodies mostly; 2 gets a new head, a merge of both (Q&A 12-25)",
+            "some sets change only level 2, the rest runs one idea through all three; agents",
+            "answered 12-25: e fire dust; 3 and the animations settled, 1 and 2 younger and smaller"
+          ]
+        },
+        {
+          "id": "dragon-young",
+          "title": "dragon: fire dust: 1 a whelp, 2 half grown, 3 a young adult, the moves as they are",
+          "state": "done",
+          "notes": [
+            "the user 12-25: scaling was wrong, age is build; not so small; 3 and the moves stay"
+          ]
+        },
+        {
+          "id": "dragon-details",
+          "title": "dragon: page 6: small details that grow by level, several ideas to pick or mix",
+          "state": "done",
+          "notes": [
+            "the user 12-25: a tiny bit too generic; dark paws his own idea; small but distinct",
+            "kit workfiles/art/dragon/free/detail.py on firedust.py; the plain one stands beside them",
+            "page up 12-25: 1 the ages anew, 2 the details a to j; my pick j (paws, mask, mane)"
+          ]
+        },
+        {
+          "id": "dragon-body-sides",
+          "title": "dragon: the picked body in every move, three levels, from behind too",
+          "state": "done",
+          "notes": [
+            "answered 12-25: all moves accepted; the lunge becomes a small flight, may outrun the roll",
+            "page up 12-25: the flight, a one beat, b low glide, c climb and drop; my pick a",
+            "then the weapon round: playbooks/form-round.txt"
+          ]
+        },
+        {
+          "id": "dragon-bodies-page",
+          "title": "dragon: review page 3: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: a Violet Elder as is, but many colours to choose from, violet with them",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r6_dragon*/; my pick: d,f"
+          ]
+        },
+        {
+          "id": "dragon-trees",
+          "title": "dragon: the weapon round as a page: each weapon with three full sets at three levels",
+          "state": "review",
+          "notes": [
+            "seven weapons and himself, 21 sets, planned 12-25: plans/form-dragon.txt; his words: taste",
+            "kit workfiles/art/dragon/weapons/ (arena.py, build.py), briefs scratch/dragon/weapons/",
+            "12-25: page up, 8 chapters; he picks a set each and answers 11 questions on it"
+          ],
+          "page": "2026-12-25-dragon-weapons"
+        },
+        {
+          "id": "dragon-ages",
+          "title": "dragon: the picked body at its three ages, still, side and front",
+          "state": "done",
+          "notes": [
+            "far scarier, not cute; each age told by outline, not colour"
+          ]
+        },
+        {
+          "id": "dragon-body",
+          "title": "dragon: the picked body in game: every move, three levels, all four sides",
+          "state": "ready",
+          "notes": [
+            "export like wolf/game.py from free/gait.py and flight.py; needs the code seat"
+          ]
+        },
+        {
+          "id": "dragon-eat",
+          "title": "dragon: eats what it broke, the lump, the belly fire on the body",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "dragon-breath",
+          "title": "dragon: molten iron, its sweep, the cooling crust that blocks and bursts",
+          "state": "idea",
+          "notes": [
+            "a ground thing with a life: glows, sets, breaks; cap and overflow rule"
+          ]
+        },
+        {
+          "id": "dragon-parts",
+          "title": "dragon: claws, wings and tail as the three weapons",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "dragon-morph",
+          "title": "dragon: the change in and back, voice, steps, iron door, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "dragon-levels-fit",
+          "title": "dragon: the picked levels in every strip, attack, passive and tree branch",
           "state": "idea",
           "notes": [
             "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
@@ -1869,7 +2045,7 @@
           "state": "running",
           "notes": [
             "spec: art/pirate/navy.py, picks pirate-anchor-*; a blow makes him let go, walls stop it",
-            "12-25: rules, look done in two copies, unread: scratch/pirate/anchor_game/plan.txt"
+            "12-25: joined, filmed; two agents review and mend it: scratch/pirate/anchor_game/plan.txt"
           ]
         },
         {
@@ -1911,176 +2087,10 @@
       ]
     },
     {
-      "id": "dragon-form",
-      "title": "dragon form: a fearsome four legged dragon that ages with its levels",
-      "topic": "forms",
-      "state": "running",
-      "at": "2026-12-24 23:09",
-      "after": [],
-      "notes": [
-        "the user 2026-12-12: on all fours, far scarier; levels grow it old and fearsome",
-        "original design: Spyro only as the genre idea, no look, colors or shape of it",
-        "plans/form-dragon.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
-      ],
-      "est": 600,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "dragon-levels-page",
-          "title": "dragon: page: new sets of levels 2 and 3 to pick, level 1 as picked, moving",
-          "state": "done",
-          "notes": [
-            "the user 12-24: more original levels, cooler base sprites; current base and colours",
-            "kit workfiles/art/dragon (drake.py), briefs scratch/dragon/levels; then the weapon rounds",
-            "page up 12-24 (he said yes); rebuilt by scratch/dragon/page.py"
-          ]
-        },
-        {
-          "id": "dragon-levels-page-2",
-          "title": "dragon: page 2: eight new sets, the whole dragon changes, at a glance only",
-          "state": "done",
-          "notes": [
-            "liked c (shut gate), more wing and tail, the late tail was too much; all of him changes",
-            "two sets on c's concept; free of the picked build from level 2 on, but red; agents",
-            "page up 12-24, my pick c; only levels standing, the pick gets his moves next"
-          ]
-        },
-        {
-          "id": "dragon-levels-page-3",
-          "title": "dragon: page 3: the sting again, smaller, new wings, each level a thing of its own",
-          "state": "done",
-          "notes": [
-            "the user 12-24: sting liked; the sting too big, the wings boring; begun 12-24",
-            "a level adds a specialty, particles, details; words: taste/forms.txt the dragon",
-            "base levels/small.py; six sets, agents (he said so): scratch/dragon/round3/"
-          ]
-        },
-        {
-          "id": "dragon-levels-page-4",
-          "title": "dragon: page 4: new dragons from level 1 on, armoured, bare and with fire",
-          "state": "done",
-          "notes": [
-            "answered 12-25: f the red wallow, levels 1 and 3 brilliant, 2 fully out of place"
-          ]
-        },
-        {
-          "id": "dragon-wallow-sets",
-          "title": "dragon: page 5: the red wallow, new level sets, a new level 2 between 1 and 3",
-          "state": "done",
-          "notes": [
-            "heads of 1 and 3 stay, bodies mostly; 2 gets a new head, a merge of both (Q&A 12-25)",
-            "some sets change only level 2, the rest runs one idea through all three; agents",
-            "answered 12-25: e fire dust; 3 and the animations settled, 1 and 2 younger and smaller"
-          ]
-        },
-        {
-          "id": "dragon-young",
-          "title": "dragon: fire dust: 1 a whelp, 2 half grown, 3 a young adult, the moves as they are",
-          "state": "done",
-          "notes": [
-            "the user 12-25: scaling was wrong, age is build; not so small; 3 and the moves stay"
-          ]
-        },
-        {
-          "id": "dragon-details",
-          "title": "dragon: page 6: small details that grow by level, several ideas to pick or mix",
-          "state": "done",
-          "notes": [
-            "the user 12-25: a tiny bit too generic; dark paws his own idea; small but distinct",
-            "kit workfiles/art/dragon/free/detail.py on firedust.py; the plain one stands beside them",
-            "page up 12-25: 1 the ages anew, 2 the details a to j; my pick j (paws, mask, mane)"
-          ]
-        },
-        {
-          "id": "dragon-body-sides",
-          "title": "dragon: the picked body in every move, three levels, from behind too",
-          "state": "done",
-          "notes": [
-            "answered 12-25: all moves accepted; the lunge becomes a small flight, may outrun the roll",
-            "page up 12-25: the flight, a one beat, b low glide, c climb and drop; my pick a",
-            "then the weapon round: playbooks/form-round.txt"
-          ]
-        },
-        {
-          "id": "dragon-bodies-page",
-          "title": "dragon: review page 3: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: a Violet Elder as is, but many colours to choose from, violet with them",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r6_dragon*/; my pick: d,f"
-          ]
-        },
-        {
-          "id": "dragon-trees",
-          "title": "dragon: the weapon round as a page: each weapon with three full sets at three levels",
-          "state": "running",
-          "notes": [
-            "seven weapons and himself, 21 sets, planned 12-25: plans/form-dragon.txt; his words: taste",
-            "kit workfiles/art/dragon/weapons/ (arena.py, build.py), briefs scratch/dragon/weapons/",
-            "12-25: dust gullet fire wings finished; clay storm tail next, himself last, then one page"
-          ]
-        },
-        {
-          "id": "dragon-ages",
-          "title": "dragon: the picked body at its three ages, still, side and front",
-          "state": "done",
-          "notes": [
-            "far scarier, not cute; each age told by outline, not colour"
-          ]
-        },
-        {
-          "id": "dragon-body",
-          "title": "dragon: the picked body in game: every move, three levels, all four sides",
-          "state": "ready",
-          "notes": [
-            "export like wolf/game.py from free/gait.py and flight.py; needs the code seat"
-          ]
-        },
-        {
-          "id": "dragon-eat",
-          "title": "dragon: eats what it broke, the lump, the belly fire on the body",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "dragon-breath",
-          "title": "dragon: molten iron, its sweep, the cooling crust that blocks and bursts",
-          "state": "idea",
-          "notes": [
-            "a ground thing with a life: glows, sets, breaks; cap and overflow rule"
-          ]
-        },
-        {
-          "id": "dragon-parts",
-          "title": "dragon: claws, wings and tail as the three weapons",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "dragon-morph",
-          "title": "dragon: the change in and back, voice, steps, iron door, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "dragon-levels-fit",
-          "title": "dragon: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
       "id": "zombie-form",
       "title": "zombie form: the lurch, ten weapons that belong to the dead, his crows",
       "topic": "forms",
-      "state": "review",
+      "state": "running",
       "at": "2026-12-23 01:40",
       "after": [],
       "notes": [
@@ -2302,20 +2312,21 @@
         {
           "id": "zombie-sides-page",
           "title": "zombie: a page of sword, door, shovel from the front and behind, not picked",
-          "state": "review",
+          "state": "done",
           "notes": [
             "20 steps, front | behind | side; nothing to pick: ok, or the step and what is off",
             "new from the side too: 3.7 lurch under the door, 4.2 shovel dragged, 4.7 lurch",
             "rebuild: scratch/zombie/sidespage clips.py, page.py, then zig build page"
-          ],
-          "page": "2026-12-25-zombie-sides"
+          ]
         },
         {
           "id": "zombie-export-weapons",
           "title": "zombie: the other seven weapons as sheets and numbers, front and back drawn too",
-          "state": "idea",
+          "state": "running",
           "notes": [
-            "order and split in plans/form-zombie.txt IN GAME; screen after the shovel"
+            "order and split in plans/form-zombie.txt IN GAME",
+            "screen: him and the set are exported from all sides (telly_, tube_)",
+            "next: the screen's second half, who comes out of it, its marks; then the arm"
           ]
         },
         {
@@ -2410,7 +2421,7 @@
       "id": "wider-world",
       "title": "wider world: more land, ground, trees, old things and air",
       "topic": "world",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-23 14:30",
       "after": [],
       "notes": [
@@ -2831,7 +2842,7 @@
         {
           "id": "world-air-time",
           "title": "world: the heath's gust costs too much of a frame",
-          "state": "running",
+          "state": "done",
           "notes": [
             "scene at the heath 0.206 ms, 0.008 before the airs; now 0.031, sakura 0.03, rest less",
             "built and tested in scratch/world/now, 1200 film frames same px; to main with the seat"
@@ -2840,7 +2851,7 @@
         {
           "id": "world-land-set",
           "title": "world: the airs' water cells as a set, so pack.py keeps them",
-          "state": "running",
+          "state": "done",
           "notes": [
             "air_water.py and pack.py done, 60 cells same px; other sets stay where they were",
             "left: land.png, drawn.zig from pack.py, captures blessed; with the code seat"
@@ -2849,17 +2860,26 @@
         {
           "id": "world-frogs-peak",
           "title": "world: the pond's frogs at dusk stack up at one spot, peaks too high",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "12-25 at 140 378, 19.3 h: peak -6.0 db, the limit is -8.5; four frogs in half a second"
+            "12-25 at 140 378, 19.3 h: peak -6.0 db, the limit is -8.5; four frogs in half a second",
+            "they take turns now: -9.3 db; tested in scratch/world/now, to main with the seat"
           ]
         },
         {
           "id": "world-dummy-tree",
           "title": "the training dummy stands half behind a small tree's crown",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "dummy at 496 604, the tree right before it; seen 12-25: scratch/wolf/loads/dummy.png"
+            "the dummy moves to 500 603, open grass; tested in scratch/world/now, to main with the seat"
+          ]
+        },
+        {
+          "id": "world-map-again",
+          "title": "world: compose.py no longer makes the map.png that is in the game",
+          "state": "done",
+          "notes": [
+            "12-25: 3996 tiles differ, all loose trees; one changed input shuffles the whole land's"
           ]
         },
         {
@@ -2877,7 +2897,7 @@
       "id": "weapon-remaster",
       "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
       "topic": "weapons",
-      "state": "running",
+      "state": "review",
       "at": "2026-12-24 14:48",
       "after": [],
       "notes": [
@@ -2908,20 +2928,22 @@
         {
           "id": "weapon-remaster-page",
           "title": "weapons: page: several level sets a weapon, light and heavy, moving, with sound",
-          "state": "running",
+          "state": "review",
           "notes": [
             "playbooks/form-round.txt; loved parts (taste/weapons.txt) stay as they are",
-            "12-25: page stands (pages/2026-12-25-weapons-four), waits for sounds and moon set c"
-          ]
+            "answered 12-25: carried always, third light for two, dark road (kb/design/weapons.txt)",
+            "12-25: first four weapons, all with sound; he picks a set each; then the other eight"
+          ],
+          "page": "2026-12-25-weapons-four"
         },
         {
           "id": "weapon-faults",
           "title": "weapons: Glowy's throw has the Hedgecutter's smear, Reach's rake hits before it is there",
           "state": "ready",
           "notes": [
-            "seen 12-25 in frames, not traced: Glowy charged f1 to 4 at every level (critic/glowy.txt)",
-            "Reach charged f10 to 14 at 2 and 3: the hit is 5 frames ahead (critic/reach.txt)",
-            "Kittygun pounce at 4 tiles lands on the crab without harm, at 3 it hits (kittygun.txt)"
+            "traced 12-25. Glowy: smear lines of glowy_throw_*.txt name no style: add style glowy, 6",
+            "Reach.zig blade(): a thin slice, hits a quarter early: strike the drawn quarter instead",
+            "Kittygun: prey sought 64 px from his feet, leap 64 from the hand: rake what it lands on"
           ]
         },
         {

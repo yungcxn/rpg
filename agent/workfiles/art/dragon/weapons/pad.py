@@ -20,6 +20,16 @@ def wrap(source, target, count):
 
 def find(chapter, path): return path if os.path.exists(path) else f'{S}/{chapter}/{path}'
 
+def ordered(lines):
+    """the whole fight first (the overview takes its pictures from there), then the levels at rest, a tab each"""
+    starts = [i for i, line in enumerate(lines) if line.startswith('step ')] + [len(lines)]
+    steps = [lines[a:b] for a, b in zip(starts, starts[1:])]
+    for step in steps:
+        if any('_arms_1' in line for line in step) and not any(line.startswith('tab ') for line in step):
+            step[:] = [x for line in step for x in (['tab ' + line.split('|')[0][5:].strip() + '\n', line] if line.startswith('pane ') else [line])]
+    steps.sort(key=lambda step: not any('_fight_' in line for line in step))
+    return [line if line.endswith('\n') else line + '\n' for line in lines[:starts[0]] + sum(steps, [])]
+
 for chapter in sys.argv[1:]:
     to = f'{S}/pad/{chapter}'; os.makedirs(to, exist_ok=True)
     out, group, step = [], [], 0
@@ -40,5 +50,5 @@ for chapter in sys.argv[1:]:
         if word == 'pane': group.append((len(out), line.split('|')[1].split()[0], line))
         out.append(line)
     flush()
-    open(f'{to}/page.txt', 'w').writelines(out)
+    open(f'{to}/page.txt', 'w').writelines(ordered(out))
     print(f'{to}/page.txt: {step} tabs')
