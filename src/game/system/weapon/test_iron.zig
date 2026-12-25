@@ -9,6 +9,7 @@ const game_overworld = @import("../../overworld.zig");
 const layout = @import("engine:shader/layout.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const fight_form_cyborg_iron = @import("../../fight/form/cyborg/iron.zig");
+const test_rockets = @import("test_rockets.zig");
 const test_util = @import("../test_util.zig");
 const arm_sound = @import("arm_sound.zig");
 
@@ -116,6 +117,7 @@ test "iron: the fuse bursts tapped, held and rolled away from, then the arm is d
     const How = enum { tapped, held, rolled };
     for ([_]How{ .tapped, .held, .rolled }) |how| for ([_]u2{ 1, 3 }) |level| {
         var game = armed(level, .right);
+        test_rockets.held_back(&game);
         for (0..level) |_| {
             foe_ahead(&game, 40);
             _ = shot(&game) orelse return error.NeverHome;

@@ -16,6 +16,9 @@ const view_mob_imp = @import("imp.zig");
 const view_mob_hellhound = @import("hellhound.zig");
 const view_mob_gunslinger = @import("gunslinger.zig");
 const view_mob_beekeeper = @import("beekeeper.zig");
+const view_mob_skeleton = @import("skeleton.zig");
+const view_mob_hag = @import("hag.zig");
+const view_mob_cursed = @import("cursed.zig");
 
 // a cloud is two, before and behind who stands in it
 const most_each = 2;
@@ -85,6 +88,20 @@ pub fn add(sorted: *Sorted, things: *const Loose, cam: [2]f32, view: [2]f32) voi
             .comb,
             .wax,
             => |its| view_mob_beekeeper.add_loose(sorted, things, k, Loose.part(its), at),
+            inline .bone_flies,
+            .bone_creeps,
+            .bone_leaps,
+            .bone_dust,
+            .bone_bit,
+            => |its| view_mob_skeleton.add_loose(sorted, things, k, Loose.part(its), at),
+            inline .shard,
+            .veil,
+            .stub,
+            => |its| view_mob_hag.add_loose(sorted, things, k, Loose.part(its), at),
+            inline .gash,
+            .gore,
+            .relic,
+            => |its| view_mob_cursed.add_loose(sorted, things, k, Loose.part(its), at),
         }
     }
 }
@@ -114,5 +131,9 @@ pub fn light(things: *const Loose, k: usize, tick: u32, at: [2]f32) ?layout.Ligh
         .snout_flies, .snout_hops, .snout_squats, .snout_snaps, .snout_rests => null,
         .snout_dead, .neck => null,
         .swarm, .swarm_lost, .swarm_home, .swarm_gone, .comb, .wax => null,
+        .bone_flies, .bone_creeps, .bone_leaps, .bone_dust, .bone_bit => null,
+        .stub => view_mob_hag.stub_light(things, k, tick, at),
+        .shard, .veil => null,
+        .gash, .gore, .relic => null,
     };
 }

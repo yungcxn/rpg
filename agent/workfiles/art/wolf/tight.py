@@ -1,7 +1,8 @@
-"""tight.py [<file>_<level>..]: game/'s sheets, mostly empty, as tight/<file>_<level>.png (4 bit palette, every picture once, all layers together) and .txt:
+"""tight.py [<file>_<level>[_<body>]..]: game/'s sheets, mostly empty, as tight/<file>_<level>.png (4 bit palette, every picture once, all layers together) and .txt:
   body <i> <x> <y> <w> <h>                      where it lies in the png
   <move> <facing> <n> ticks .. (game.py's own line) at <layer>:<i>,<x>,<y> ..     its top left in the old cell; layer body is him, the others as their sheet's name ends
-then lays every frame again out of it and holds it against game/, px for px. For assets/wolf"""
+then lays every frame again out of it and holds it against game/, px for px. For assets/wolf
+<file>_<weapon's level>_<body's level> is a sheet on the body of another level: out of mixed/c<body>/<file>_<weapon>"""
 import sys, re, glob, os; os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 4, "agent/scratch/wolf"))
 import numpy as np
 from multiprocessing import Pool
@@ -14,14 +15,18 @@ def codes(p, pal):
     o = np.zeros(v.shape, np.uint8)
     for c, i in pal.items(): o[v == c] = i
     return o
+def source(n): s, w, *b = n.split('_'); return f'mixed/c{b[0]}/{s}_{w}' if b else f'game/{n}'
 def one(n):
-    C = 208 if n.split('_')[0] in WIDE else 128; pal = {}; S = {'body': codes(f'game/{n}.png', pal)}
-    for p in sorted(glob.glob(f'game/{n}_*.png')): S[p[len(f'game/{n}_'):-4]] = codes(p, pal)
-    if 'dark' in S:                                   # in his own night: level 1 is a picture of its own, over that only what still shows on the black of him
+    C = 208 if n.split('_')[0] in WIDE else 128; pal = {}; src = source(n); S = {'body': codes(f'{src}.png', pal)}
+    for p in sorted(glob.glob(f'{src}_*.png')): S[p[len(f'{src}_'):-4]] = codes(p, pal)
+    if 'dark' in S:                                   # in his own night, by his body's level (the last number): the first is a picture of its own, over that only what still shows on the black of him
         black = next((i for c, i in pal.items() if c - 1 == 0x0a080d), 0); d = S.pop('dark'); S['dark' if n.endswith('1') else 'lit'] = d if n.endswith('1') else np.where(d == black, 0, d)
-    lines = [l.rstrip() for l in open(f'game/{n}.txt')]; order = []; ids = {}; B = []; out = []; want = []
+    lines = [l.rstrip() for l in open(f'{src}.txt')]; order = []; ids = {}; B = []; out = []; want = []
     for l in lines:
         w = l.split(); k = (w[0], w[1]); k in order or order.append(k); y, x = order.index(k) * C, int(w[2]) * C; at = []
+        if n.count('_') == 2 and w[0].startswith(('loose_', 'left_')):       # what falls off him or lies there is the weapon's: of the like pair, for every body
+            for s in S.values(): s[y:y+C, x:x+C] = 0
+            continue
         for layer, s in S.items():
             c = s[y:y+C, x:x+C]; ys = np.flatnonzero(c.any(1)) if c.size else ()
             if not len(ys): continue
@@ -46,7 +51,7 @@ def one(n):
         (x, y), (bh, bw) = place[i], B[i].shape; cell = np.zeros((C, C, 4), np.uint8); cell[y0:y0+bh, x0:x0+bw] = back[y:y+bh, x:x+bw]; on = c > 0; bad += int((cell[..., 3] > 0).astype(int).__ne__(on).sum() + (cell[..., :3][on] != col[c[on]]).any(1).sum())
     return n, len(B), len(pal), im.size, os.path.getsize(f'tight/{n}.png'), bad, drawn - seen
 if __name__ == '__main__':
-    N = sys.argv[1:] or [f'{f}_{l}' for f in FILES for l in (1, 2, 3) if os.path.exists(f'game/{f}_{l}.txt')]; tot = 0; red = []
+    N = sys.argv[1:] or [n for n in [f'{f}_{l}' for f in FILES for l in (1, 2, 3)] + [f'{f}_{l}_{b}' for f in FILES for l in (1, 2, 3) for b in (1, 2, 3) if b != l] if os.path.exists(source(n) + '.txt')]; tot = 0; red = []
     with Pool(4) as p:
-        for n, b, c, s, k, bad, lost in p.imap(one, N): tot += k; (bad or lost) and red.append((n, bad, lost)); print(f'{n:9} bodies {b:5} colours {c:2} {s[0]}x{s[1]} {k//1024} KB')
+        for n, b, c, s, k, bad, lost in p.imap(one, N): tot += k; (bad or lost) and red.append((n, bad, lost)); print(f'{n:11} bodies {b:5} colours {c:2} {s[0]}x{s[1]} {k//1024} KB')
     print('all', tot // 1024, 'KB', len(N), 'sheets; red (sheet, px wrong, px in no frame):', red)

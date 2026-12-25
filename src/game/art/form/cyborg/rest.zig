@@ -81,9 +81,14 @@ const shell = [3]Color{ .peach, .pink, .purple };
 const brass = [3]Color{ .sand, .orange, .rust };
 const sparks = [3]Color{ .sky, .sand, .lime };
 
+/// the mouth of the buster, a load stands before it
+pub fn mouth_of(held: Held) [2]f64 {
+    return polar(held.at, held.deg, 4 + 4 * held.grown);
+}
+
 fn buster(pen: anytype, glow: anytype, scratch: *Scratch, held: Held) void {
     const long = 4 + 4 * held.grown;
-    const mouth = polar(held.at, held.deg, long);
+    const mouth = mouth_of(held);
     bar(scratch, polar(held.at, held.deg, -3), polar(held.at, held.deg, long - 2), 5, 6, &shell);
     bar(scratch, polar(held.at, held.deg, long - 2), mouth, 7, 7, &brass);
     scratch.lay(pen, .ink, held.floor);

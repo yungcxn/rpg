@@ -10,6 +10,9 @@ const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
 const burst = @import("burst.zig");
 const flight = @import("flight.zig");
+const cyborg_drawn = @import("cyborg_drawn");
+const back_fin = cyborg_drawn.back_fin;
+const hull = cyborg_drawn.hull;
 
 const Color = palette.Color;
 const Cast = cyborg_ideas.Cast;
@@ -136,7 +139,7 @@ pub const fights = [3]Fight{
 pub const Him = struct {
     cast: Cast,
     // the rocket as it flies: the same one stands on his back
-    look: flight.Look,
+    look: hull.Look,
     poses: [frames]Pose,
     // a fin a rocket: the frame it clacks up, the frame it leaves; `whole` when its row is full
     up: []const usize,
@@ -222,64 +225,18 @@ pub const Him = struct {
             const age = since(t, him.up[fin]) orelse continue;
             if (t >= him.gone[fin]) continue;
             const spot = him.fin_of(t, fin);
-            const full = t >= him.whole[fin];
-            // out with a snap past its length, back, then still
-            const grown: f64 = switch (age) {
-                0 => 0.45,
-                1, 2 => 1.3,
-                3 => 0.85,
-                else => 1,
-            };
-            // full: every one shivers in its rail, each at its own beat
-            const shiver: f64 = if ((t + fin) % 2 == 0) 0.6 else -0.6;
-            // its tail sits in the back
-            const long = (him.look.long + 2) * grown;
-            const a = std.math.degreesToRadians(spot.deg);
-            const at = [2]f64{
-                spot.foot[0] + @cos(a) * long / 2 + if (full) shiver else 0,
-                spot.foot[1] + @sin(a) * long / 2,
-            };
-            const awake = full and (t / 2 + fin) % 2 == 0;
-            var look = him.look;
-            look.long = long;
-            look.fin = 0;
-            look.nose = 2.6;
-            // five side by side are thin, or they are one lump
-            if (him.count > 3) {
-                look.half = 0.9;
-                look.band = null;
-            }
-            if (age < 2) {
-                look.hull = .{ .snow, .snow };
-                look.band = null;
-            }
-            const calm: Color = if (full and him.count < 4) .orange else .sand;
-            look.tip = if (age < 2 or awake) .snow else calm;
-            flight.shape(c, look, at, a);
-            const end = [2]f64{
-                spot.foot[0] + @cos(a) * (long + 1),
-                spot.foot[1] + @sin(a) * (long + 1),
-            };
-            if (age < 4) clack(c, end, a, float(age));
+            back_fin.draw(c, him.look, .{
+                .foot = spot.foot,
+                .deg = spot.deg,
+                .age = age,
+                .full = t >= him.whole[fin],
+                .count = him.count,
+                .beat = t + fin,
+                .glow = t / 2 + fin,
+            });
         }
     }
 };
-
-/// three short lines off the end of a fin that snapped home
-fn clack(c: Canvas, at: [2]f64, a: f64, k: f64) void {
-    for ([3]f64{ -0.9, 0, 0.9 }, [3]f64{ 2.2, 3.4, 2.2 }) |turn, long| {
-        const from = 1.2 + k * 1.3;
-        const to = from + long - k * 0.6;
-        if (to <= from) continue;
-        c.line(
-            at[0] + @cos(a + turn) * from,
-            at[1] + @sin(a + turn) * from,
-            at[0] + @cos(a + turn) * to,
-            at[1] + @sin(a + turn) * to,
-            &.{if (k < 2) .snow else .sand},
-        );
-    }
-}
 
 pub const Knock = struct { at: usize, to: [2]f64, spin: f64 = 0, white: usize = 1 };
 pub const Mob = struct {

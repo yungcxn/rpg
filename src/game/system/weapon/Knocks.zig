@@ -83,11 +83,7 @@ pub fn step(self: *Knocks, scene: Scene) void {
 }
 
 fn in_flight(mobs: *const Mobs, i: usize) bool {
-    if (!mobs.alive(i)) return false;
-    return switch (mobs.state[i]) {
-        .stagger, .open, .flipped => true,
-        else => false,
-    };
+    return mobs.alive(i) and mobs.reeling(i);
 }
 
 // the first other live mob mob i's body meets on this tick's flight

@@ -1,7 +1,6 @@
-//! the cyborg in the game: its arms' tree levels, the hold's and releases' sounds, the dash ring
+//! the cyborg in the game: its arms' tree levels, the punch's load heard, the dash ring
 
 const std = @import("std");
-const combat = @import("../../fight/combat.zig");
 const Scene = @import("../Scene.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const recipe = @import("recipe");
@@ -16,7 +15,7 @@ const Mixer = @import("engine:audio/Mixer.zig");
 // the arms that are finished (own bodies, effects and sounds as accepted): only these reach a
 // player; a dev holds the others by `Skilltree.arms_undrawn` (ctl weapon <arm>)
 pub const drawn: std.EnumSet(arm_band.Arm) = .initMany(&.{
-    .punch, .staff, .fangs, .iron, .wheel, .umbrella, .thrower, .pipe, .fork,
+    .buster, .punch, .staff, .fangs, .iron, .wheel, .umbrella, .thrower, .pipe, .fork,
 });
 
 /// the arms he holds by level, 0: not owned or not finished
@@ -28,35 +27,12 @@ pub fn levels(tree: *const Skilltree) fight_form_cyborg.Levels {
     return out;
 }
 
-const cannon_sounds = [load.stages]recipe.Id{
-    .cyborg_cannon_1, .cyborg_cannon_2, .cyborg_cannon_3, .cyborg_cannon_4, .cyborg_cannon_5,
-};
-
-// a release's own sound by its stage; the punch says its own (system/weapon/Punch.zig)
-pub fn release_sound(weapon: combat.Weapon, move: combat.Move) ?recipe.Id {
-    const stage = load.stage_of_move(move);
-    return if (weapon == .buster and stage > 0) cannon_sounds[stage - 1] else null;
-}
-
-// a stage's loading over the one before: a whole step, in Mixer.pitch_unit
-const level_step = 31;
-
 // the held voice his load sounds on
 const load_voice = 0;
 
-// the hold: the arm loading as it reaches each stage; the shot cuts it
+/// the punch's engine; the buster's load is heard from its own system (weapon/Buster/turbine.zig)
 pub fn hold(scene: Scene) void {
-    const player = scene.player;
-    const stage = player.charge_stage();
-    if (player.in_hand() == .punch) return engine_runs(scene, stage);
-    if (stage == 0) return;
-    const pitch: i8 = @intCast(@as(i16, stage - 1) * level_step);
-    scene.sounds.held[load_voice] = .{
-        .head = @backingInt(recipe.Id.cyborg_charge),
-        .gain = Mixer.full,
-        .pitch = pitch,
-        .take = stage,
-    };
+    if (scene.player.in_hand() == .punch) engine_runs(scene, scene.player.charge_stage());
 }
 
 const engine_turns = [3]recipe.Id{
@@ -82,18 +58,6 @@ fn engine_runs(scene: Scene, stage: u3) void {
         .gain = Mixer.gain_of(fight_form_cyborg_punch.sound_share),
         .take = stage,
     };
-}
-
-test "every release of the cannon has its stage's own sound" {
-    var seen: std.EnumSet(recipe.Id) = .empty;
-    for (1..load.stages + 1) |k| {
-        const move = load.release(@intCast(k));
-        const sound = release_sound(.buster, move).?;
-        try std.testing.expect(!seen.contains(sound));
-        seen.insert(sound);
-        try std.testing.expectEqual(@as(?recipe.Id, null), release_sound(.saber, move));
-    }
-    try std.testing.expectEqual(@as(?recipe.Id, null), release_sound(.buster, .light1));
 }
 
 pub const ring_count = 28;

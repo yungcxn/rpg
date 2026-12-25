@@ -338,6 +338,8 @@ pub const Motion = enum(u8) {
 };
 
 pub const Niche = struct {
+    // its system takes the stamina as the blow leaves, not the press: a hurt before costs none
+    pays_late: bool = false,
     // subpixels per tick the stick walks the body while the move runs (Well Chain's whirl)
     walk: i32 = 0,
     // whole px half a side of a blow that lands only around the reach's end (the slam's shock

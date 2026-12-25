@@ -291,11 +291,48 @@ class Mob(mob.Mob):
 WHO = 'casta'                                        # metal.py puts one of its three here
 STANCE = dict(right=(P(near=(13, -11)), -50), down=(P(near=(-11, -8)), -112), up=(P(near=(11, -8)), -68))
 G = lambda t, **k: dict(cast=dict(turn=-t * .5))
+LUNGE = ((-7, 0), (8, 0))                            # the step of a blow: his trunk stays up, his head over the front foot; the arm and the metal go far
+def out_(near, low=0, hang=30): return P(sink=1.5 + 2 * low, lean=.16 + .12 * low, near=near, head=(3 - low, -2 + 1.5 * low), feet=LUNGE, hang=G(hang))
+# ---- his head never jumps. a way is told by the px his head goes: what the pose pushes it (hx) and what his feet go
+STRIKE = {1: (8,), 2: (7.5, 11.8), 3: (7, 11.8, 11.6), 4: (5, 7.9, 11.8, 11.6), 5: (4, 7.5, 11.5, 11.8, 11.5), 6: (4, 6.5, 7.9, 11.5, 11.8, 11.5), 7: (3.5, 6, 7.9, 7.9, 11.5, 11.8, 11.5), 8: (3.5, 5.5, 7.5, 7.9, 7.9, 11.5, 11.8, 11.5)}      # out of the crouch slow, then three fast frames, held on contact
+SOFT = 5.8                                           # all else: px a frame at most
+def hx(p): k = p.lean if p.lean < .3 else .3 + (p.lean - .3) * .4; return 15 * .85 * k + p.head[0]
+def hy(p): return p.sink + p.head[1]
+def need(D, n=1): return next((i for i in range(n, 9) if sum(STRIKE[i]) >= abs(D)), 8) if n < 9 else n      # frames a blow of D px wants
+SHORT = {1: (1,), 2: (.3, .7), 3: (.12, .25, .63), 4: (.05, .11, .24, .6)}       # a way under 24 px is no lunge: it gathers, then the last frame is the blow, up to 15 px, his trail in it
+def short(D, n): return abs(D) < 24 and n in SHORT
+def struck_in(D, n, far=False): q = STRIKE[n] if far or not short(D, n) else SHORT[n]; g = sum(q); return [sum(q[:i + 1]) / g for i in range(n)]
+def flat(D, n, how, top=SOFT):                       # an eased way of D px in n frames, its fast middle cut down to top px and what is cut laid on its slow ends
+    n = max(n, math.ceil(abs(D) / 7.3 - .01)); top = max(top, abs(D) / n); e = [EASE[how]((i + 1) / n) for i in range(n)]; w = [b - a for a, b in zip([0] + e, e)]; top = top / max(1e-6, abs(D))
+    if max(w) <= top: return e
+    for _ in range(30): over = sum(max(0, q - top) for q in w); room = [i for i, q in enumerate(w) if q < top - 1e-6]; w = [min(q, top) for q in w]; w = [q + over / len(room) * (i in room) for i, q in enumerate(w)] if room else w
+    g = sum(w); return [sum(w[:i + 1]) / g for i in range(n)]
 class Cast(Alien):
     def tick(s): super().tick(); m = s.c.metal; m.tick(s); s.load += ((s.level > 2 and sum(n != m.name for n in m.know) > 1) - s.load) * (1 if s.c.t < 3 else .25)
     def go(s, dx, dy=0, run=False, hold=None, ang=None, **k):       # the metal is carried low and ahead, off his face
         a = (-14 if run else -36) if ang is None else ang; hold = hold or dict(near=(14, -7 if run else -9))
-        for _ in super().go(dx, dy, run=run, hold=hold, **k): s.ang += max(-9, min(9, (a - s.ang) * .3)); yield
+        p0 = s.p; i = 0
+        for _ in super().go(dx, dy, run=run, hold=hold, **k):
+            s.ang += max(-9, min(9, (a - s.ang) * .3)); i += 1
+            if not s.asis and i < 12: s.p = p0.mix(s.p, i / 12)
+            yield
+    asis = False                                     # the scenes the user took px for px
+    def play(s, *ks):                                # as Alien.play, but the way of his head is even: a blow (snap, or into with a smear) by STRIKE, a wind-up before it gives it the frames it wants, all else by flat
+        if s.asis or s.side_ != 'right': yield from super().play(*ks); return
+        way = []; q = s.p
+        for k in ks: way.append(k.go + hx(k.pose) - hx(q)); q = k.pose
+        hits = [(k.how in ('snap', 'reach') or k.how == 'into' and k.smear) and k.go >= 0 and D > 0 for k, D in zip(ks, way)]; N = [need(D, k.n) if h else k.n for k, h, D in zip(ks, hits, way)]
+        for i in range(1, len(ks)):
+            if hits[i] and not hits[i - 1]: N[i - 1] = max(3, N[i - 1] - (N[i] - ks[i].n)) if N[i - 1] > 3 else N[i - 1]
+        for k, h, D, n in zip(ks, hits, way, N):
+            fast = k.how in ('snap', 'reach'); T = struck_in(D, n, k.how == 'reach') if h and n < 9 else flat(D, n, 'out' if fast else k.how, 11.5 if fast else SOFT); a, x, y, l0, g0, g1 = s.p, s.x, s.y, s.lift, s.ang, s.ang2; s.calm = False; s.smearing = k.smear
+            for t in T:
+                s.p = a.mix(k.pose, t); s.x = x + k.go * t * s.f; s.y = y + k.side * t
+                if k.ang is not None: s.ang = lerp(g0, k.ang, t)
+                if k.ang2 is not None: s.ang2 = lerp(g1, k.ang2, t)
+                if k.lift is not None: s.lift = lerp(l0, k.lift, t)
+                yield
+            s.smearing = False
     def stand_(s, m, n): yield from s.play(Key(P(sink=1, near=(13, -11)), n, how='both', ang=-34))
     def face(s, d): s.dir = d; s.rest, s.restang = STANCE['right' if d == 'left' else d]
     def live(s):                                     # the shape before the newest lies in his far hand, low
@@ -318,8 +355,9 @@ def small(m, n, at, ang, k):
 def blow(me, m, a0, a1, pre=None, hit=None, n=(6, 3, 3, 6), go=5, on_=None, big=None, key='light', back=-3, shape=None):
     """one deed of the metal: back, along a0 to a1, hangs, comes home. He strikes as a snake does: neck and hand shoot out together"""
     if key == 'light': me.c.go(tailblow(me.c, me, m, 2))
-    keys.tap(key) if key else None; pre = pre or P(sink=2, lean=-.22, near=(12, -17), head=(-3, 0), hang=G(-16)); hit = hit or P(sink=2, lean=.36, near=(17, -12), head=(7, 3), hang=G(34)); m.to(shape or m.name, n[0], big) if shape or big else None; yield from me.play(Key(pre, n[0], back, 'both', ang=a0 if a0 < 90 else a0 - 360)); me.ang = m.olda = a0; b1 = m.big; x = me.x
-    for i in range(n[1]): t = ((i + 1) / n[1]) ** 1.4; me.p = pre.mix(hit, t); me.ang = lerp(a0, a1, t); me.smearing = me.ang < 60; m.big = b1 * (1 - .5 * max(0, math.sin(math.radians(me.ang))) * (a0 > 90)); me.x = x + me.f * (go - back) * t; yield
+    keys.tap(key) if key else None; pre = pre or P(sink=2, lean=-.2, near=(12, -17), head=(-2, 0), hang=G(-16)); hit = hit or out_((20, -14), 0, 34); D = hx(hit) - hx(pre) + go - back; N = need(D, n[1]); n0 = max(3, n[0] - N + n[1])
+    m.to(shape or m.name, n0, big) if shape or big else None; yield from me.play(Key(pre, n0, back, 'both', ang=a0 if a0 < 90 else a0 - 360)); me.ang = m.olda = a0; b1 = m.big; x = me.x
+    for i, t in enumerate(struck_in(D, N)): u = t if short(D, N) else max(0, (i + 1 - N + n[1]) / n[1]) ** 1.4; me.p = pre.mix(hit, t); me.ang = lerp(a0, a1, u); me.smearing = me.ang < 60 and u > 0; m.big = b1 * (1 - .5 * max(0, math.sin(math.radians(me.ang))) * (a0 > 90)); me.x = x + me.f * (go - back) * t; yield      # he is on his way before the arm whips
     m.big = b1; on_() if on_ else None; me.smearing = False; yield from me.play(Key(hit, n[2], 1, ang=a1 + (a1 - a0) * .06)); yield from me.play(Key(me.rest, n[3], how='both', ang=me.restang)) if n[3] else ()
 def bite(c, f, vx=2.4, up=0, size=1.0, high=None, way=None, wide=150, stun=18, jolt=2, dmg=1, star=True, vy=0):
     s = 1 if vx >= 0 else -1; h = high if high is not None else f.high; splash(c, f.x - s * 3, f.y, h + f.lift, way if way is not None else (0 if s > 0 else 180), size, wide) if star else None; f.hit(vx, vy, up, stun); f.hits += dmg - 1; c.jolt = max(c.jolt, jolt); f.scrap(s) if f.hits >= f.life_ else None
@@ -334,10 +372,10 @@ def coat(px, k, T, seed=0):                          # the metal runs down over 
 def learn(c, me, m, f, quick=True):
     """light held: the metal bows onto a mob, runs down over it as a skin; the skin steps off it, whole, in the mob's own shape, and pours into his hand"""
     keys.press('light', 1); n0, n1, n2, n3 = (3, 3, 3, 7) if quick else (6, 4, 7, 12); way, f.way = f.way, None; f.stunned = 40; f.vx = f.vy = 0; gap = abs(f.x - me.x); far = 24 * SL[m.level - 1]; up_ = f.y - f.high * 1.5 - (me.y - 14); big = max(.55, min(1.15, math.hypot(gap - 16, up_) / far)); m.to('arch', n0, big); want = 16 + math.sqrt(max(60, (far * big) ** 2 - up_ ** 2)); k_ = [0.0]; aim = max(-68, math.degrees(math.atan2(up_, want - 16)) - 10); T = ('yyW'[m.level - 1], m.level)
-    yield from me.play(Key(P(sink=1, lean=-.1, near=(10, -18), hang=G(-10)), n0, (gap - want) * .5, 'both', ang=min(-62, aim - 24)), Key(P(sink=2, lean=.24, near=(16, -14), head=(4, 2), hang=G(20)), n1, (gap - want) * .5, 'both', ang=aim)); f.shake = 1; c.jolt = 1; splash(c, f.x, f.y, f.high * 1.6, -90, .5, 160)
+    yield from me.play(Key(P(sink=1, lean=-.1, near=(10, -18), hang=G(-10)), n0, (gap - want) * .5, 'both', ang=min(-62, aim - 24)), Key(P(sink=2, lean=.24, near=(16, -14), head=(2, 1), feet=((-5, 0), (6, 0)), hang=G(20)), n1, (gap - want) * .5, 'both', ang=aim)); f.shake = 1; c.jolt = 1; splash(c, f.x, f.y, f.high * 1.6, -90, .5, 160)
     def skin(s): o, s.over = s.over, []; px = s.cell().px; s.over = o; return coat(px, k_[0], T)
     f.over.append(skin)
-    for i in range(n2): k_[0] = (i + 1) / (n2 - 1.5); f.stunned = 24; yield from me.play(Key(P(sink=2 + i % 2 * .6, lean=.24, near=(16, -14), head=(4, 2 + i % 2 * .5), hang=G(20)), 1))
+    for i in range(n2): k_[0] = (i + 1) / (n2 - 1.5); f.stunned = 24; yield from me.play(Key(P(sink=2 + i % 2 * .6, lean=.24, near=(16, -14), head=(2, 1 + i % 2 * .5), feet=((-5, 0), (6, 0)), hang=G(20)), 1))
     f.over.remove(skin); f.shake = 0; keys.stage(1); Q = {(x * (f.f if f.f < 0 else 1), y): v for (x, y), v in cellof(f.kind).px.items()}; Q = cast(Q, m.level); x0, y0 = f.x, f.y; t0 = c.t; n = n3; m.hide = True; to = [0, 0]
     def double(sc, t):                               # its shape in his metal: one step off the mob, then head first into the hand
         k = (t - t0) / n
@@ -345,23 +383,23 @@ def learn(c, me, m, f, quick=True):
         off = 12 * min(1, k * 2.4); out = {}
         for (x, y), v in Q.items(): u = max(0, min(1, (k - .42) * 2.6 - .7 * soft(x * .7, y * .7, 5))); u = u * u; out[round(lerp(x0 - me.f * off + x, to[0], u) - me.x), round(lerp(y + 1 + y0 - me.y, to[1], u))] = v
         sc.put(Cell(out, True), me.x, me.y + 1, shadow=False, z=2)
-    c.each.append(double)
+    c.each.append(double); p0 = me.p
     for i in range(n):
-        h = me.hand(); to[:] = [me.x + me.f * h[0], h[1]]; yield from me.play(Key(P(sink=1, lean=-.12 * min(1, i / 6), near=(13, -13), hang=G(-10)), 1, -.5, 'line', ang=-40)); f.stunned = 6
+        h = me.hand(); to[:] = [me.x + me.f * h[0], h[1]]; yield from me.play(Key(p0.mix(P(sink=1, lean=-.12 * min(1, i / 6), near=(13, -13), hang=G(-10)), min(1, (i + 1) / 4)), 1, -.5, 'line', ang=lerp(me.ang, -40, min(1, (i + 1) / 3)))); f.stunned = 6
         if i == n - 5: m.know = ([q for q in m.know if q != f.kind] + [f.kind])[-m.level:]; m.now = SHAPES[f.kind]; m.big = .3; m.to(f.kind, 6, 1.0); m.hide = False
     keys.let('light'); f.way = way
 # ---- one function a mob: light, heavy. S_: how huge
 def drops_in(c, f, me, r=16): splash(c, f.x, f.y, f.high, 0 if me.f > 0 else 180, .7, 300)
 def grazer(c, me, m, heavy=False, S_=1.0, key='auto'):          # shears: two snips low; heavy: he lies down and mows a strip ahead
-    LOW = P(sink=4, lean=.3, near=(16, -6), head=(4, 2), hang=G(20))
+    LOW = out_((19, -7), 1, 20)
     if not heavy:
-        keys.tap('light') if key else None; m.busy = 1; yield from me.play(Key(P(sink=3, lean=.05, near=(9, -9)), 5, -2, 'both', ang=-8)); d = near_to(me, c, m, 4)
+        keys.tap('light') if key else None; m.busy = 1; A = P(sink=3, lean=.05, near=(9, -9)); d = near_to(me, c, m, 4) + 2; e = need(d + hx(LOW) - hx(A), 3) - 3; yield from me.play(Key(A, max(3, 5 - e), -2, 'both', ang=-8))
         for q in range(2):
             yield from me.play(Key(LOW, 3, d if not q else 6, 'snap', ang=8 - 14 * q, smear=True)); [bite(c, f, me.f * 1.4, 0, .6, 5, dmg=1 + q) for f in reach_(c, m)[:2]]; mown(c, me.x + me.f * 30, me.y, 14); yield from me.play(Key(LOW, 3, -1))
         m.busy = 0; yield from me.settle(6); return
-    keys.tap('heavy') if key else None; m.busy = 1; m.to('grazer', 7, 1.25 * S_); yield from me.play(Key(P(sink=5, lean=-.1, near=(6, -7), hang=G(-14)), 8, -8, 'both', ang=4)); got = []; far = min(64, (136 - me.x) if me.f > 0 else me.x - 40)
+    keys.tap('heavy') if key else None; m.busy = 1; m.to('grazer', 7, 1.25 * S_); A = P(sink=5, lean=-.1, near=(6, -7), hang=G(-14)); yield from me.play(Key(A, 8, -8, 'both', ang=4)); got = []; far = min(64, (136 - me.x) if me.f > 0 else me.x - 40)
     for i in range(16):
-        t = EASE['both']((i + 1) / 16); w = EASE['both'](i / 16); me.going = 3; me.fast = True; me.x += me.f * far * (t - w); me.p = P(sink=6.5, lean=.6, near=(17, -5), head=(0, i % 2 * .6), hang=G(40)); me.ang = 5; tip = me.x + me.f * (18 + m.len() * .7)
+        t = EASE['both']((i + 1) / 16); w = EASE['both'](i / 16); me.going = 3; me.fast = True; me.x += me.f * far * (t - w); w_ = i * .9; me.p = A.mix(P(sink=5.5, lean=.45, near=(18, -5), head=(0, i % 2 * .6), feet=((-2 - 7 * math.sin(w_), -3.5 * max(0, math.cos(w_))), (3 + 7 * math.sin(w_), -3.5 * max(0, -math.cos(w_)))), hang=G(40)), min(1, (i + 1) / 4)); me.ang = 5; tip = me.x + me.f * (18 + m.len() * .7)
         if i % 2: mown(c, tip, me.y, 11); c.burst('turf', tip, me.y - 4, 3, 2, 2.4, -90, 60, lift=2.2, shape='leaf', rest=20, glow=False); c.burst('turf', tip, me.y + 4, 3, 2, 2.4, 90, 60, lift=2.2, shape='leaf', rest=20, glow=False)
         for f in reach_(c, m, 2, 15):
             if f not in got: got.append(f); bite(c, f, me.f * 2, 2.6, .9, 6, vy=1.5 if f.y >= me.y else -1.5, dmg=3)
@@ -376,8 +414,9 @@ def mown(c, x, y, l, life=64):                       # shorn grass: two tones in
 def crab(c, me, m, heavy=False, S_=1.0, key='auto'):            # a claw that grabs and flings; heavy: a shell shuts round him, he rolls and rebounds
     if heavy: yield from roll(c, me, m, S_, key); return
     keys.tap('light') if key else None; f0 = first(c); d0 = max(-20, min(30, (f0.x - me.x) * me.f - 18 - m.len() * .8)) if f0 else 4
-    for i in range(6): me.p = me.p.mix(P(sink=2, lean=-.18, near=(7, -14), hang=G(-14)), .4); m.open = 24 * (i + 1) / 6; me.ang += (0 - me.ang) * .5; yield
-    R = P(sink=2, lean=.34, near=(17, -11), head=(6, 3), hang=G(30)); yield from me.play(Key(R, 3, d0, 'snap', ang=0, smear=True)); got = reach_(c, m, 2); f = got[0] if got else None; m.open = 4; yield; m.open = -5
+    A = P(sink=2, lean=-.18, near=(7, -14), hang=G(-14)); R = out_((19, -12)); w = max(3, 9 - need(d0 + hx(R) - hx(A), 3))
+    for i in range(w): me.p = me.p.mix(A, .4 if w > 4 else .55); m.open = 24 * (i + 1) / w; me.ang += (0 - me.ang) * .5; yield
+    yield from me.play(Key(R, 3, d0, 'snap', ang=0, smear=True)); got = reach_(c, m, 2); f = got[0] if got else None; m.open = 4; yield; m.open = -5
     if f: bite(c, f, 0, 0, .7, wide=300, stun=40)
     if f and not f.big and not f.hidden:
         f.grip = True; hold_ = lambda: (setattr(f, 'x', me.x + me.f * (17 + math.cos(math.radians(me.ang)) * m.len() * .72)), setattr(f, 'y', me.y + .5), setattr(f, 'lift', max(0, 6 - math.sin(math.radians(me.ang)) * m.len() * .72)))
@@ -457,7 +496,7 @@ def dog(c, m, at, face, run, bite_=False):            # the hound out of his han
     q = cast(cellof('collie', 'walk', run // 2).px, m.level, c.t); q = {(x if face > 0 else -x, y): v for (x, y), v in q.items()}; c.t and c.sc.put(Cell(q, True), at[0], at[1], lift=at[2] if len(at) > 2 else 0, shadow=True, z=1)
 def collie(c, me, m, heavy=False, S_=1.0, key='auto', N=22, at_=None):          # light: the hound is let go, nips, is back; heavy: it runs round them all and drives them to one heap
     st = dict(at=(me.x + 30 * me.f, me.y + 1), f=me.f, n=0); draw = lambda sc, t: dog(c, m, st['at'], st['f'], st['n']) if m.away else None; c.each.append(draw); keys.tap('heavy' if heavy else 'light') if key else None
-    c.go(tailblow(c, me, m, 2)) if not heavy and key else None; yield from me.play(Key(P(sink=3, lean=-.2, near=(12, -14), hang=G(-14)), 6 if N > 20 else 3, -3, 'both', ang=-50)); m.away = 1; PT = P(sink=2, lean=.3, near=(18, -13), head=(5, 2), hang=G(24)); c.go(me.play(Key(PT, 3, 4, 'snap', ang=-10)))
+    c.go(tailblow(c, me, m, 2)) if not heavy and key else None; yield from me.play(Key(P(sink=3, lean=-.2, near=(12, -14), hang=G(-14)), 6 if N > 20 else 3, -3, 'both', ang=-50)); m.away = 1; PT = out_((20, -14), 0, 24); c.go(me.play(Key(PT, 3, 4, 'snap', ang=-10)))
     def to(x, y, n, how='line', hop=0):
         x0, y0 = st['at'][:2]; st['f'] = 1 if x >= x0 else -1
         for i in range(n): t = EASE[how]((i + 1) / n); st['at'] = (lerp(x0, x, t), lerp(y0, y, t), hop * math.sin(math.pi * t)); st['n'] += 1; i % 3 == 0 and c.burst('turf', st['at'][0] - 8 * st['f'], st['at'][1], 1, 1, 1.4, 180 if st['f'] > 0 else 0, 60, lift=1, shape='leaf', rest=12, glow=False); yield
@@ -496,7 +535,7 @@ def banger(c, me, m, heavy=False, S_=1.0, key='auto'):          # the horn: a sh
     c.stop = 2; m.busy = 0; yield from me.play(Key(P(sink=5, lean=-.3, near=(10, -13), far=(15, -9), hang=G(-20)), 3, -3, 'line', ang=0)); m.to('banger', 8, 1.0); yield from me.play(Key(P(sink=2, lean=-.5, near=(10, -18), hang=G(-40)), 4, -12 if me.f < 0 else -max(2, min(12, me.x - 34)), 'snap', ang=-24), Key(P(sink=3, lean=-.2, near=(12, -14)), 6, -2, ang=-30)); yield from me.settle(6)
 def tripod(c, me, m, heavy=False, S_=1.0, key='auto'):          # three legs stab at once; heavy: it stands on them, its eye counts three, then the burst under its look
     if not heavy: yield from blow(me, m, -44, 4, go=near_to(me, c, m), key='light' if key else None, on_=lambda: [(bite(c, f, me.f * 2, 0, .6), splash(c, f.x - 3 * me.f, f.y, 3, 0, .4, 200), splash(c, f.x - 3 * me.f, f.y, f.high * 2, 0, .4, 200)) for f in reach_(c, m, 2)[:2]]); return
-    keys.tap('heavy') if key else None; yield from me.play(Key(P(sink=4, lean=.3, near=(18, -10), head=(4, 2)), 6, 2, 'both', ang=30)); m.away = 1; m.hide = True; Q = cast(cellof('tripod').px, m.level); x, y = me.x + 26 * me.f, me.y + 1; tx = max(24, min(152, me.x + 74 * me.f)); st = dict(k=0, n=0, on=1); splash(c, x, y, 3, -90, .5, 200); c.thud(x, y, .3)
+    keys.tap('heavy') if key else None; yield from me.play(Key(out_((19, -10), 1, 0), 6, 2, 'both', ang=30)); m.away = 1; m.hide = True; Q = cast(cellof('tripod').px, m.level); x, y = me.x + 26 * me.f, me.y + 1; tx = max(24, min(152, me.x + 74 * me.f)); st = dict(k=0, n=0, on=1); splash(c, x, y, 3, -90, .5, 200); c.thud(x, y, .3)
     def d(sc, t):
         if not st['on']: return
         sc.put(Cell(Q, True), x, y); n = st['n']; blink = st['k'] < 3; sc.put(Cell(ink({(i, j): 'W' if blink or i + j < 0 else 'y' for i in range(-3, 4) for j in range(-3, 4) if i * i + j * j < (11 if blink else 6)}), True), x + me.f * 3, y + 1, lift=23, shadow=False, z=1)
@@ -516,11 +555,11 @@ def tripod(c, me, m, heavy=False, S_=1.0, key='auto'):          # three legs sta
     yield from wait(5); st['on'] = 0; m.hide = False; m.away = 0; splash(c, x, y, 10, -90, .6, 240); yield from me.settle(7)
 def kite(c, me, m, heavy=False, S_=1.0, key='auto', carry=False):            # the sail scoops one up; heavy: out on its line it sweeps all before him off
     if not heavy: yield from blow(me, m, 16, -38, go=near_to(me, c, m), key='light' if key else None, on_=lambda: ([bite(c, f, me.f * 2.6, 3.2, .7, way=-70, wide=120) for f in reach_(c, m, 2)[:2]], gust(c, me, -30, 20))); return
-    keys.tap('heavy') if key else None; yield from me.play(Key(P(sink=4, lean=-.3, near=(11, -18), head=(-2, 0), hang=G(-24)), 8, -4, 'both', ang=-110)); m.hide = True; st = dict(a=78.0, on=1, r=.3); got = []; T = SHAPES['kite'][0]; hold_ = P(sink=3, lean=.2, near=(17, -13), head=(3, 2), hang=G(20))
+    keys.tap('heavy') if key else None; yield from me.play(Key(P(sink=4, lean=-.3, near=(11, -18), head=(-2, 0), hang=G(-24)), 8, -4, 'both', ang=-110)); m.hide = True; st = dict(a=78.0, on=1, r=.3); got = []; T = SHAPES['kite'][0]; hold_ = out_((19, -14), 0, 20)
     def pos(a, r=1): return me.x + me.f * (16 + 46 * r * math.cos(math.radians(a))), me.y + (17 if a > 0 else 15) * r * math.sin(math.radians(a))
     def d(sc, t):
         if not st['on']: return
-        x, y = pos(st['a'], st['r']); h = me.hand(); a = st['a'] * .5; X = (x - me.x) * me.f; up = 11; line_ = {}; way = curve([h, (lerp(h[0], X, .5), lerp(h[1], y - me.y - up, .5) + 3), (X - 9, y - me.y - up)]); [line_.__setitem__((round(p), round(q)), 'W' if i % 7 < 2 else 'k') for i, (p, q) in enumerate(way)]
+        x, y = pos(st['a'], st['r']); h = me.hand(); h = (h[0], h[1] - (9 if y > me.y + 4 else 1)); a = st['a'] * .5; X = (x - me.x) * me.f; up = 11; line_ = {}; way = curve([h, (lerp(h[0], X, .5), lerp(h[1], y - me.y - up, .5) + 3), (X - 9, y - me.y - up)]); [line_.__setitem__((round(p), round(q)), 'W' if i % 7 < 2 else 'k') for i, (p, q) in enumerate(way)]
         px = tongue(m.level, (X - 10, y - me.y - up), a, (T[0] * .95 * S_, 0, 0, 0, T[4]), t, 1, 0, 1, 1, 0, True, 'pleat')
         for j in (1, 2): u, v = pos(min(78, st['a'] + 13 * j), st['r']); [px.setdefault(q_, 'g' if j == 1 else 'k') for q_ in tongue(m.level, ((u - me.x) * me.f - 10, v - me.y - up), a + 6 * j, (T[0] * .95 * S_, 0, 0, 0, T[4]), t, 1, 0, 1, 1, 0, False, 'pleat') if soft(q_[0], q_[1], t + j) > .4 + .14 * j]
         sc.put(Cell({(p * me.f, q): v for (p, q), v in {**line_, **px}.items()}, True), me.x, me.y + 1 + (8 if y > me.y + 4 else 0), shadow=False, z=1); sc.flat(Cell({(i, j): 'g' for i in range(-9, 10) for j in range(-2, 3) if (i / 9) ** 2 + (j / 2.4) ** 2 < 1}), x, y)
@@ -537,25 +576,26 @@ def kite(c, me, m, heavy=False, S_=1.0, key='auto', carry=False):            # t
             c.stop = 1; c.jolt = 4
             for j, f in enumerate(q for q in got if q.grip): f.grip = f.carry = None; f.hit(me.f * (2.7, 1.5, .3)[j % 3], (.2, -.5, .6)[j % 3], (2.4, 3, 3.6)[j % 3], 40); c.go(crash(c, f, me.f))
         yield
-    yield from me.play(Key(P(sink=1, lean=-.1, near=(11, -17)), 1)); st['on'] = 0; m.hide = False; yield from me.settle(8)
+    yield from me.play(Key(me.p.mix(P(sink=1, lean=-.1, near=(11, -17)), .4), 1)); st['on'] = 0; m.hide = False; yield from me.settle(8)
 def gust(c, me, ang, l, x=None, y=None):             # wind seen by what it carries: leaves and bowed grass
     x, y = (me.x + 34 * me.f, me.y) if x is None else (x, y); c.burst('turf', x, y, 4, 5, 3, (0 if me.f > 0 else 180), 50, lift=1.4, shape='leaf', rest=14, glow=False, sway=.4)
 def pigeonhole(c, me, m, heavy=False, S_=1.0, key='auto'):      # an open V: a small one is caught and kept in it; heavy: spat out again, hard
     keys.tap('heavy' if heavy else 'light') if key else None
     if not heavy or not m.lit:
-        for i in range(6): me.p = me.p.mix(P(sink=2, lean=-.16, near=(8, -13), hang=G(-10)), .4); m.open = 10 * (i + 1) / 6; me.ang += (0 - me.ang) * .5; yield
-        f = first(c); yield from me.play(Key(P(sink=3, lean=.3, near=(17, -10), head=(5, 3), hang=G(24)), 3, max(-8, min(28, (f.x - me.x) * me.f - 17 - m.len() * .8)) if f else 6, 'snap', ang=2, smear=True))
+        A = P(sink=2, lean=-.16, near=(8, -13), hang=G(-10)); R = out_((19, -11), 0, 24); f = first(c); w = max(3, 9 - need((max(-8, min(28, (f.x - me.x) * me.f - 17 - m.len() * .8)) if f else 6) + hx(R) - hx(A), 3))
+        for i in range(w): me.p = me.p.mix(A, .4 if w > 4 else .55); m.open = 10 * (i + 1) / w; me.ang += (0 - me.ang) * .5; yield
+        f = first(c); yield from me.play(Key(R, 3, max(-8, min(28, (f.x - me.x) * me.f - 17 - m.len() * .8)) if f else 6, 'snap', ang=2, smear=True))
         if f and not f.big: bite(c, f, 0, 0, .7, wide=300, stun=60); f.grip = True; m.lit = 1; m.meal = f; f.carry = lambda: (lambda h, a: (setattr(f, 'x', me.x + me.f * (h[0] + math.cos(a) * m.len() * .8)), setattr(f, 'lift', max(0, -h[1] - math.sin(a) * m.len() * .8 - f.high)), setattr(f, 'y', me.y - .5), setattr(f, 'stunned', 12)))(me.hand(), math.radians(me.ang)); f.carry()
         elif f: bite(c, f, me.f * 2, 0, .8, wide=300)
         m.open = -17; c.jolt = 2; yield; m.open = -13; yield from me.play(Key(P(sink=1, near=(13, -12)), 6, -3, 'both', ang=-18)); 
         if heavy: yield from me.settle(5)
         return
-    f = m.meal; yield from me.play(Key(P(sink=4, lean=-.3, near=(10, -13), head=(-2, 0), hang=G(-24)), 8, -4, 'both', ang=-24)); me.tremble = 1; yield from wait(4); me.tremble = 0; m.open = 14; yield from me.play(Key(P(sink=2, lean=.36, near=(18, -13), head=(6, 3), hang=G(30)), 2, 5, 'snap', ang=0, smear=True)); f.grip = f.carry = None; f.x, f.y, f.lift = me.x + me.f * (14 + m.len()), me.y, 8; m.lit = 0; splash(c, f.x, f.y, 11, 0 if me.f > 0 else 180, 1.0, 70); c.jolt = 3; f.life_ = 1; yield from thrown(c, me, f, 7, 13, .4); f.scrap(me.f) if not f.hidden else None; m.open = 0; yield from me.settle(6)
+    f = m.meal; yield from me.play(Key(P(sink=4, lean=-.3, near=(10, -13), head=(-2, 0), hang=G(-24)), 8, -4, 'both', ang=-24)); me.tremble = 1; yield from wait(3); me.tremble = 0; m.open = 14; yield from me.play(Key(out_((20, -14)), 2, 5, 'snap', ang=0, smear=True)); f.grip = f.carry = None; f.x, f.y, f.lift = me.x + me.f * (14 + m.len()), me.y, 8; m.lit = 0; splash(c, f.x, f.y, 11, 0 if me.f > 0 else 180, 1.0, 70); c.jolt = 3; f.life_ = 1; yield from thrown(c, me, f, 7, 13, .4); f.scrap(me.f) if not f.hidden else None; m.open = 0; yield from me.settle(6)
 def ogre(c, me, m, heavy=False, S_=1.0, key='auto'):            # the club comes from behind, low, and knocks one away; heavy: it ploughs in and the crack runs on
-    LOW = P(sink=4, lean=.3, near=(17, -13), head=(5, 2), hang=G(30)); BK = P(sink=3, lean=-.36, near=(-2, -13), head=(-3, 1), hang=G(-30))
+    LOW = out_((19, -13), .3); BK = P(sink=3, lean=-.36, near=(-2, -13), head=(-3, 1), hang=G(-30))
     if not heavy: yield from blow(me, m, 165, -20, BK, LOW, (8, 4, 4, 7), near_to(me, c, m), key='light' if key else None, on_=lambda: [(bite(c, f, me.f * 5, 2.4, 1.1, way=-30, wide=170, stun=26, dmg=2, jolt=4), f.big and c.go(shoved(f, 30 * me.f, 9))) for f in reach_(c, m, 4)[:2]]); return
     room = lambda f: (f.x - me.x) * me.f - (16 if f.big else 9) - 24 - m.len()      # the club lands on free ground before who stands there, the crack runs in under him
-    keys.tap('heavy') if key else None; m.to('ogre', 9, 1.25 * S_); f0 = first(c); L_ = max(g[0] for g in SHAPES['ogre']) * SL[m.level - 1] * 1.25 * S_; need = room(f0) + m.len() - L_ if f0 else 8; back_ = max(7, min(40, 4 - need, (me.x - 26) if me.f > 0 else 150 - me.x)); yield from me.play(Key(P(sink=5, lean=-.25, near=(6, -8), head=(-3, 1), hang=G(-24)), 9, -back_, 'both', ang=2)); me.tremble = 1; yield from wait(2); me.tremble = 0; me.smearing = True; f0 = first(c); yield from me.play(Key(P(sink=6, lean=.42, near=(18, -7), head=(7, 3), hang=G(40)), 3, max(3, min(15, room(f0))) if f0 else 15, 'into', ang=9, smear=True)); x0 = me.x + me.f * (16 + m.len()); far = (150 - x0) if me.f > 0 else x0 - 26; far = min(78, far); c.go(crack(c, me, x0, me.y + 2, far, S_)); c.jolt = 5; sod(c, x0, me.y, 12); yield from me.play(Key(P(sink=5, lean=.36, near=(17, -9), head=(6, 3)), 12 if key else 7, 0, ang=12)); m.to('ogre', 8 if key else 3, 1.0); yield from me.settle(8 if key else 2)
+    keys.tap('heavy') if key else None; m.to('ogre', 9, 1.25 * S_); f0 = first(c); L_ = max(g[0] for g in SHAPES['ogre']) * SL[m.level - 1] * 1.25 * S_; need = room(f0) + m.len() - L_ if f0 else 8; back_ = max(7, min(40, 4 - need, (me.x - 26) if me.f > 0 else 150 - me.x)); yield from me.play(Key(P(sink=5, lean=-.25, near=(6, -8), head=(-3, 1), hang=G(-24)), 9, -back_, 'both', ang=2)); me.tremble = 1; yield from wait(2); me.tremble = 0; me.smearing = True; f0 = first(c); DOWN = out_((20, -7), 2.2, 40); yield from me.play(Key(DOWN, 3, max(3, min(15, room(f0))) if f0 else 15, 'into', ang=9, smear=True)); x0 = me.x + me.f * (16 + m.len()); far = (150 - x0) if me.f > 0 else x0 - 26; far = min(78, far); c.go(crack(c, me, x0, me.y + 2, far, S_)); c.jolt = 5; sod(c, x0, me.y, 12); yield from wait(3); yield from me.play(Key(out_((19, -9), 1, 0), 9 if key else 4, 0, 'both', ang=12)); m.to('ogre', 8 if key else 3, 1.0); yield from me.settle(8 if key else 2)
 def shoved(f, dx, n):                                 # a big one is driven back over the grass, upright
     for i in range(n): f.x += dx * (EASE['out']((i + 1) / n) - EASE['out'](i / n)); i % 3 == 0 and f.c.burst('turf', f.x, f.y, 0, 2, 1.2, 180 if dx > 0 else 0, 60, lift=.8, shape='leaf', rest=14, glow=False); yield
 def heaved(c, f, way):                                # the crack comes under him: up he goes whole; is it his end he breaks in the air
@@ -586,12 +626,12 @@ def cobra(c, me, m, heavy=False, S_=1.0, key='auto'):           # a neck with a 
         def sting():
             for f in reach_(c, m, 12)[:1]: bite(c, f, me.f * .8, 0, .7, wide=90); f.ill = 60 * (f.kind not in ('cobra', 'suit'))
         yield from blow(me, m, -84, -4, go=near_to(me, c, m, 9), key='light' if key else None, on_=sting); return
-    keys.tap('heavy') if key else None; yield from me.play(Key(P(sink=3, lean=-.3, near=(12, -17), head=(-3, 0), hang=G(-24)), 9, -4, 'both', ang=-84)); yield from me.play(Key(P(sink=2, lean=.3, near=(17, -14), head=(5, 2), hang=G(26)), 3, 6, 'snap', ang=-22, smear=True)); x0, y0, u0 = me.x + me.f * (24 + m.len()), me.y, 24; x1 = max(26, min(146, me.x + me.f * 78)); t0 = c.t; n = 12
+    keys.tap('heavy') if key else None; yield from me.play(Key(P(sink=3, lean=-.3, near=(12, -17), head=(-3, 0), hang=G(-24)), 9, -4, 'both', ang=-84)); yield from me.play(Key(out_((19, -15), 0, 26), 3, 6, 'snap', ang=-22, smear=True)); x0, y0, u0 = me.x + me.f * (24 + m.len()), me.y, 24; x1 = max(26, min(146, me.x + me.f * 78)); t0 = c.t; n = 12
     def glob(sc, t):
         k = (t - t0) / n
         if k <= 1:
             for j in range(3): q = max(0, k - j * .07); r = (4.2, 3, 1.8)[j]; sc.put(Cell(ink({(a, b): 'W' if a + b < -r * .7 and not j else 'i' if a + b < 1 else 'p' for a in range(-5, 6) for b in range(-5, 6) if math.hypot(a, b) < r}), True), lerp(x0, x1, q), y0 + 1, lift=lerp(u0, 0, q) + 22 * math.sin(math.pi * q), shadow=j == 0, z=3 - j)
-    c.each.append(glob); c.go(me.settle(9)); yield from wait(n); pool(c, x1, y0 + 1, 21 * S_, 58); c.burst('poison', x1, y0, 2, 10, 2.6, lift=2.2); yield from wait(3)
+    c.each.append(glob); c.go(after(3, me.settle(9))); yield from wait(n); pool(c, x1, y0 + 1, 21 * S_, 58); c.burst('poison', x1, y0, 2, 10, 2.6, lift=2.2); yield from wait(3)
 def pool(c, x, y, r, life):                          # venom on the grass: a torn puddle, dark rim, blisters that burst; who stands in it is ill
     t0 = c.t; s = random.randrange(99)
     def d(sc, t):
@@ -611,7 +651,7 @@ def pool(c, x, y, r, life):                          # venom on the grass: a tor
     c.each.append(d)
 def suit(c, me, m, heavy=False, S_=1.0, key='auto'):            # the case swung on its arm; heavy: set down and opened, a cloud he can stand in and they cannot
     if not heavy: yield from blow(me, m, 150, -14, P(sink=3, lean=-.3, near=(1, -14), hang=G(-20)), None, (6, 4, 3, 6), near_to(me, c, m, 4), key='light' if key else None, on_=lambda: [bite(c, f, me.f * 3.4, 1.4, .9, way=-20, wide=200, dmg=2) for f in reach_(c, m, 10)[:1]]); return
-    keys.tap('heavy') if key else None; yield from me.play(Key(P(sink=5, lean=.3, near=(17, -4), head=(4, 3)), 7, 2, 'both', ang=40)); m.away = 1; x, y = me.x + 24 * me.f, me.y + 4; t0 = c.t; Q = {(x_, y_ - 11): v for (x_, y_), v in CASE(m.level).items()}; c.thud(x, y, .3); N = 38
+    keys.tap('heavy') if key else None; yield from me.play(Key(P(sink=4.5, lean=.3, near=(18, -4), head=(2, 1), feet=LUNGE), 7, 2, 'both', ang=40)); m.away = 1; x, y = me.x + 24 * me.f, me.y + 4; t0 = c.t; Q = {(x_, y_ - 11): v for (x_, y_), v in CASE(m.level).items()}; c.thud(x, y, .3); N = 38
     def d(sc, t):
         k = t - t0
         if k > N: return
@@ -630,7 +670,7 @@ def demon(c, me, m, heavy=False, S_=1.0, key='auto'):           # each blow with
         yield from blow(me, m, *A, n=(3, 3, 2, 0 if n < 2 else 5), go=near_to(me, c, m) if n == 0 else 4, on_=burn, key='light' if key else None); return
     keys.tap('heavy') if key else None; yield from me.play(Key(P(sink=4, lean=-.34, near=(11, -18), hang=G(-24)), 7, -4, 'both', ang=-112)); k0 = m.lit or 1
     for i in range(k0):
-        yield from me.play(Key(P(sink=3, lean=.34, near=(18, -13), head=(6, 3), hang=G(30)), 2, 3, 'snap', ang=-4, smear=True)); m.lit = max(0, m.lit - 1); c.go(hurled(c, me, (0, 5, -5)[i], S_)); yield from me.play(Key(P(sink=3, lean=-.1, near=(10, -16)), 4, -2, 'both', ang=-70)) if i < k0 - 1 else wait(3)
+        yield from me.play(Key(out_((20, -14)), 2, 3, 'snap', ang=-4, smear=True)); m.lit = max(0, m.lit - 1); c.go(hurled(c, me, (0, 5, -5)[i], S_)); yield from me.play(Key(P(sink=3, lean=-.1, near=(10, -16)), 4, -2, 'both', ang=-70)) if i < k0 - 1 else wait(3)
     yield from me.settle(8)
 def hurled(c, me, dy, S_=1.0):                        # a flame along the stick, its head first, till it meets one
     x, y, f = me.x + me.f * 38, me.y + dy, me.f; st = [1]; t0 = c.t
@@ -652,16 +692,25 @@ def hurled(c, me, dy, S_=1.0):                        # a flame along the stick,
         yield
 SKILL = dict(grazer=grazer, crab=crab, collie=collie, banger=banger, tripod=tripod, kite=kite, pigeonhole=pigeonhole, ogre=ogre, cobra=cobra, suit=suit, demon=demon)
 def home(c, me, m, x=46, y=70, rest=10):             # back where the loop began; what he has learnt stays in his hands
-    keys.stick(); d = x - me.x; m.lit = 0; me.lash = 0; m.to(m.name, 6, 1.0)
-    if abs(d) > 3 or abs(y - me.y) > 3: keys.stick(1 if d > 0 else -1); yield from me.go(d, y - me.y, run=abs(d) > 20, turn=abs(d) > 3, speed=5 if abs(d) > 70 else 1.4); keys.stick()
-    if me.dir != 'right': yield from turned(me, m, 'right')
-    yield from me.settle(5); yield from me.stand(rest)
-def turned(me, m, d):                                # over the front view, never mirrored in a frame
-    if me.dir in ('left', 'right') and d in ('left', 'right') and d != me.dir: me.face('down'); me.p = me.rest; me.ang = -112; yield; yield
-    me.face(d); yield from me.play(Key(me.rest, 4, how='both', ang=me.restang))
+    keys.stick(); d = x - me.x; e = 0; m.lit = 0; me.lash = 0; m.to(m.name, 6, 1.0)
+    if abs(d) > 3 or abs(y - me.y) > 3:
+        keys.stick(1 if d > 0 else -1); e = (yield from turned(me, m, 'right' if d > 0 else 'left', False)) or 0 if abs(d) > 3 else 0; yield from me.go(d, y - me.y, run=abs(d) > 20, turn=abs(d) > 3, speed=5 if abs(d) > 70 else 1.4); keys.stick()
+    if me.dir != 'right': e += (yield from turned(me, m, 'right')) or 0; rest = max(1, rest - (rest > 2) - e)
+    else: yield from me.play(Key(me.rest, 5, (x - me.x) * me.f, 'both', lift=0, ang=me.restang, ang2=me.restang2)); me.p = me.rest; me.calm = True      # to the px where the loop began
+    yield from me.stand(rest)
+def turned(me, m, d, rest=True):                     # over the front view, never mirrored in a frame: he leans back over his feet, is seen from the front, leans out the other way; rest: into his stance, or he goes on from there
+    across = me.dir in ('left', 'right') and d in ('left', 'right') and d != me.dir
+    if me.asis or not across:
+        if across: me.face('down'); me.p = me.rest; me.ang = -112; yield; yield
+        if me.asis or rest or d != me.dir: me.face(d); yield from me.play(Key(me.rest, 4, how='both', ang=me.restang))
+        return
+    A = P(sink=1.5, lean=-.22, head=(-3, 0), near=(8, -11), hang=G(-8)); far = m.len() > 27; gone = getattr(m, 'vis', 1) < .3; n = 1 if gone else 2 + far; w = 12 * me.f; m.folds = [[.24], [.79, .52, .26], [.72, .46]][0 if gone else 1 if far else 2] + ([.28, .28, .26, .45, .62, .77, .9] if far else [.4, .4, .46, .74])      # what he holds closes towards the hand, swings through before his belly, opens on the other side; a long one takes a frame more
+    yield from me.play(Key(A, n, how='both' if n > 2 else 'line', ang=54)); me.face('down'); me.p = P(sink=1, near=(-2 + w / 4, -14)); me.ang = 90 - w; yield; me.p = P(sink=1, near=(-2 - w / 4, -14)); me.ang = 90 + w; yield; me.face(d); me.p = A; me.ang = 54; yield
+    if rest: yield from me.play(Key(me.rest, 3 + gone, how='both', ang=me.restang))
+    return n - 1 - rest                              # frames more than a turn had: a rest gives them back
 def know(m, *n): m.know = list(n); m.now = m.a = m.b = SHAPES[n[-1]]; m.name = n[-1]; m.to(n[-1], 1); m.k = 1; m.olda = None
 def arms(level):                                     # it rests in his palm; every level a hand more to hold a shape
-    c, me, m, _ = stage_(level, x=50, y=72); m.know = [[], ['crab'], ['grazer', 'crab']][level - 1]
+    c, me, m, _ = stage_(level, x=50, y=72); m.know = [[], ['crab'], ['grazer', 'crab']][level - 1]; me.asis = True
     def go():
         yield from me.stand(13); yield from me.go(26, speed=1.6); yield from me.settle(4); yield from me.go(42, run=True); yield from me.settle(5); yield from turned(me, m, 'left'); yield from me.stand(8); yield from turned(me, m, 'down'); yield from me.stand(11)
         me.face('right'); me.dir = 'left'; yield from me.go(-68, run=True); me.face('right'); m.still = True; m.to('home', 6); yield from me.settle(5); yield from me.stand(4)
@@ -686,18 +735,17 @@ def gallery(kind):
         for f in F: f.life_ = 7 if f.big else 5 if kind == 'demon' else 4
         def go():
             keys.say(say[0]); yield from me.stand(4); T.show = 'wind' if kind in mob.PACKED else None; yield from wait(3 if kind != 'collie' else 8); yield from learn(c, me, m, T, kind != 'ogre'); T.show = T.way = None; keys.say(say[1])
-            if kind in GOES: T.free = T.flee = True; T.stunned = 0; T.way = (210, 46); T.speed = 2.2; yield from me.settle(4)
+            if kind in GOES: T.free = T.flee = True; T.stunned = 0; T.way = (210, 46); T.speed = 2.2; yield from me.play(Key(me.rest, 2 if kind == 'demon' else 4, 11 if kind == 'tripod' else 0, 'both', ang=me.restang, ang2=me.restang2)); me.p = me.rest; me.calm = True      # the legs reach one 50 px off: a step nearer first
             if kind == 'pigeonhole': F[1].seek(44, 4, 2.4); yield from wait(7); F[1].way = None
             for _ in range(3 if kind == 'demon' else 1): yield from SKILL[kind](c, me, m)
             d = X - me.x
-            if abs(d) > 2: x0 = me.x; c.go(back(me, x0, X))
-            keys.say(say[2]); yield from me.play(Key(P(sink=1, near=(13, -12)), 5, how='both', ang=me.restang)); [setattr(f, 'way', None) for f in F if not f.flee]
+            keys.say(say[2]); yield from me.play(Key(P(sink=1, near=(13, -12)), 5, d * me.f if abs(d) > 2 else 0, 'both', ang=me.restang)); [setattr(f, 'way', None) for f in F if not f.flee]
             if kind == 'suit': F[1].way, F[2].way = (78, 80), (92, 60); [(setattr(f, 'speed', 2), setattr(f, 'life_', 2)) for f in F[1:]]
             yield from SKILL[kind](c, me, m, True); m.to(kind, 5, 1.0); keys.stick(); x0 = me.x; c.go(back(me, x0, X, 10)); yield from me.settle(9); yield from me.stand(8)
         return film(c, go())
     return scene_
 def back(me, x0, x1, n=5):
-    for i in range(n): me.going = 3 if abs(x1 - x0) > 8 else 0; me.x = lerp(x0, x1, EASE['both']((i + 1) / n)); yield
+    for t in flat(x1 - x0, n, 'both', 5.2): me.x = lerp(x0, x1, t); yield
 def quiet(F): [setattr(f, 'way', None) for f in F]
 def a_light(level):                                  # 1 one shape; 2 a shape a hand, they strike in turn; 3 the first is in the hand of his tail and strikes behind him
     c, me, m, F = stage_(level, [[(92, 70), (134, 82, 'grazer')], [(90, 70, 'kite'), (142, 76, 'collie')], [(124, 60, 'kite')]][level - 1], x=(44, 44, 80)[level - 1]); X = me.x; quiet(F)
@@ -741,7 +789,7 @@ def a_big(level):                                    # the banger: it drives him
     def hurt(): c.jolt = 5; c.stop = 2; splash(c, me.x + 10, me.y, 13, 180, 1.0, 150); c.go(driven())
     def driven():                                    # a body length back over the grass, the loop drags, the neck is thrown
         me.flash = 2; H = P(lean=-.42, head=(-4, 2), tilt=-16, near=(6, -16), far=(9, -11), hang=dict(all=dict(drag=7)))
-        for i in range(12): d = 26 * (EASE['out']((i + 1) / 12) - EASE['out'](i / 12)); me.p = me.p.mix(H, .7); me.x -= d; me.ang += (-70 - me.ang) * .3; i % 3 == 0 and scar(c, me.x + 6, me.y + 2, 8, -1, 30); yield
+        for i in range(12): d = 26 * (EASE['out']((i + 1) / 12) - EASE['out'](i / 12)); me.p = me.p.mix(H, .35); me.x -= d; me.ang += (-70 - me.ang) * .3; i % 3 == 0 and scar(c, me.x + 6, me.y + 2, 8, -1, 30); yield
         yield from me.play(Key(P(sink=4, lean=-.1, near=(11, -14), hang=G(-12)), 5, how='both', ang=-50))
     def go():
         keys.say('its horn drives him back'); c.go(f.strike(hurt, 9, 36)); yield from me.stand(10); yield from wait(20); me.calm = False; keys.say('hold light: the metal learns the horn'); f.way = lambda: (me.x + 48, 70); yield from wait(3); yield from learn(c, me, m, f, False); f.way = None; f.stunned = 6; keys.say('light: he shoves it back'); yield from banger(c, me, m)

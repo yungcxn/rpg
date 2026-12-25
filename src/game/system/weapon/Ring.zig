@@ -673,10 +673,10 @@ fn shuts(self: *Ring, scene: Scene, i: usize, nth: usize) void {
 
 // a small one hangs in its teeth, off the ground with it
 fn carries(self: *Ring, scene: Scene, hound: *const Hound, i: usize, small: bool) void {
-    if (!small or !RingFlight.reels(scene.mobs, i)) return;
+    if (!small or !scene.mobs.reeling(i)) return;
     const mouth: f32 = 20;
     const to = @Vector(2, f32){ hound.at[0] + hound.side() * (mouth + 2), hound.at[1] - 1 };
-    RingFlight.drags(scene, i, fixed.from_floats(to - over_feet(scene, i)), fixed.sub(5));
+    foe.hold(scene, i, fixed.from_floats(to - over_feet(scene, i)), fixed.sub(5));
     self.flights[i].carried(@max(0, hound.lift));
 }
 
@@ -977,7 +977,7 @@ fn shoves(self: *Ring, scene: Scene) bool {
         const px: @Vector(2, f32) = @splat(22 + 14 * behind);
         behind += 1;
         const to = him + @as(@Vector(2, f32), @floatFromInt(way)) * along * px;
-        RingFlight.drags(scene, i, fixed.from_floats(to - over_feet(scene, i)), fixed.sub(4));
+        foe.hold(scene, i, fixed.from_floats(to - over_feet(scene, i)), fixed.sub(4));
         there = there or self.rim(ground(scene, i)) > 0.8;
     }
     const run = player.mode_ticks - from;
@@ -1115,7 +1115,7 @@ fn herds(self: *Ring, scene: Scene, tick: u32) void {
         const far = Hound.length(to - at);
         const share = 0.026 * @as(f32, @floatFromInt(1 + @as(u8, self.stage)));
         const most = fixed.from_float(far * share);
-        RingFlight.drags(scene, i, fixed.from_floats(to - over_feet(scene, i)), most);
+        foe.hold(scene, i, fixed.from_floats(to - over_feet(scene, i)), most);
     }
 }
 

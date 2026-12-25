@@ -19,6 +19,7 @@ pub fn hold(scene: Scene, i: usize, to: @Vector(2, i32), step: i32) void {
     scene.mobs.grab(i, scene.player.feet_middle(), held_ticks);
     // one on its back slides as it lies
     if (!gripped(scene.mobs, i)) return;
+    scene.mobs.in_hand.set(i);
     const way = to - scene.mobs.middle(i);
     const length = @min(fixed.len(way), step);
     scene.mobs.aim[i] = fixed.scale(fixed.unit_or(way, .{ 0, 0 }), length);
@@ -26,8 +27,7 @@ pub fn hold(scene: Scene, i: usize, to: @Vector(2, i32), step: i32) void {
 
 /// a grab took it and it reels, lies or stands open: else it goes its own way, no hand has it
 pub fn gripped(mobs: *const Mobs, i: usize) bool {
-    const state = mobs.state[i];
-    return state == .stagger or state == .flipped or state == .open;
+    return mobs.reeling(i);
 }
 
 /// a grab takes mob i now, false: it is about something no hand stops

@@ -180,7 +180,8 @@ pub const Sprites = extern struct {
 // it, color 0xRRGGBB: brightness falls off smoothly to 0 at `radius` with the distance between
 // ground points (a streetlamp lights the ground under its pole), normals and short shadows aim
 // at the light itself. the frame's input as games and captures hold it (the pads keep the
-// capture format)
+// capture format). a color with `raises` also lifts the flat ground round it a step up its ramp,
+// by day too: a light otherwise only counts against darkness
 pub const Light = extern struct {
     x: f32,
     y: f32,
@@ -188,6 +189,8 @@ pub const Light = extern struct {
     color: u32,
     height: f32 = 16,
 };
+
+pub const raises = 1 << 24;
 
 // a light as the light pass reads it: light only steps colors along their ramps, so a color
 // counts by its luma alone, and a warm light (red over blue) tints what it lights
@@ -200,7 +203,8 @@ pub const PackedLight = extern struct {
     pub fn of(l: Light) PackedLight {
         const shape: Shape = .{
             .radius = fixed(u15, l.radius, radius_unit),
-            .height = fixed(u16, l.height, height_unit),
+            .height = fixed(u15, l.height, height_unit),
+            .raises = l.color & raises != 0,
             .warm = l.color >> 16 & 255 > l.color & 255,
         };
         return .{ .x = l.x, .y = l.y, .luma = luma_of(l.color), .shape = @bitCast(shape) };
@@ -210,7 +214,8 @@ pub const PackedLight = extern struct {
 // radius and height in fixed point, steps of 1 / unit px
 pub const Shape = packed struct(u32) {
     radius: u15,
-    height: u16,
+    height: u15,
+    raises: bool,
     warm: bool,
 };
 pub const radius_unit = 32.0;
@@ -496,6 +501,10 @@ test "packed light keeps whole and half px, luma and warm" {
     try std.testing.expectApproxEqAbs(@as(f32, 0.7486), p.luma, 0.0001);
     const cold = PackedLight.of(.{ .x = 0, .y = 0, .radius = 1, .color = 0x4060ff });
     try std.testing.expect(!@as(Shape, @bitCast(cold.shape)).warm);
+    try std.testing.expect(!s.raises);
+    const day = PackedLight.of(.{ .x = 0, .y = 0, .radius = 9, .color = raises });
+    try std.testing.expect(@as(Shape, @bitCast(day.shape)).raises);
+    try std.testing.expectEqual(0, day.luma);
     try std.testing.expectEqual(16, @sizeOf(PackedLight));
 }
 

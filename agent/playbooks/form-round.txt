@@ -65,6 +65,11 @@ what the critics found in every chapter of the alien's round (put it into the ar
 - the peak is one big burst a scene, behind him and the foe; a level 3 weapon needs fewer foes.
 - a joke nobody meant (teeth, bread, a ball gown, an obscene fold): every new shape is looked at
   enlarged, frame by frame, by the session too.
+- a new body or back also gets a naming test before it is taken: a critic who reads no file sees it
+  at 1x and 5x and says what it is, rude and silly things first (2026-12-25: a back that an artist
+  and a briefed critic had been through was "a bare backside" at first sight).
+- a limit on px a frame kills the snap: a short blow (under 24 px of way) may step 15 px on the
+  frame of contact, with its trail; the limit is for turns, walks and ways home.
 - a hole seen from above: dark floor, inner wall on its north side only, a flat torn rim.
 - a row, a count or a cord is the same on the last frame as on the first: the loop shows the rule.
 - a first artist runs out of room before the polish: every strip stands by 120k tokens, clip

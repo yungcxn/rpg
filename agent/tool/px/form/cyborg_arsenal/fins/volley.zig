@@ -10,33 +10,15 @@ const flight = @import("flight.zig");
 const burst = @import("burst.zig");
 const launch = @import("launch.zig");
 const forge = @import("forge.zig");
-const crackle = @import("crackle.zig");
-const rocket_art = @import("rocket_art.zig");
-const ease = @import("engine:ease.zig");
+const cyborg_drawn = @import("cyborg_drawn");
+const arc = cyborg_drawn.arc;
+const hull = cyborg_drawn.hull;
 
 const Color = palette.Color;
 const float = form_fx.float;
 const ground = form_fx.ground;
 const since = cyborg_ideas.since;
 pub const frames = cyborg_ideas.frames;
-
-pub const Take = enum { forge, crackle, drawn };
-
-const looks = [3]flight.Look{
-    .{ .long = 7, .half = 1, .nose = 2.4, .fin = 1.6 },
-    .{ .long = 8, .half = 1.2, .nose = 3, .fin = 2, .band = .sand },
-    .{ .long = 9, .half = 1.5, .nose = 3.4, .fin = 2.4, .band = .sand, .vane = .wine },
-};
-
-/// the ramps of the bursts and flames, by level
-pub const fires = [3][]const Color{
-    &.{ .sand, .orange, .red, .rust, .wine },
-    &.{ .sand, .orange, .red, .rust, .wine },
-    &.{ .sand, .orange, .red, .purple, .wine },
-};
-
-const lives = [3]f64{ 26, 21, 9 };
-const kicked = 9;
 
 /// a foe a lane, one inside the other so that no two ways cross: how high each goes over the top
 const tops = [3][3]f64{ .{ 4, 4, 4 }, .{ 18, 11, 4 }, .{ 23.5, 14.5, 4 } };
@@ -59,17 +41,14 @@ fn path(level: usize, n: usize, from: f64, target: usize, goal: [2]f64) Path {
     return .{ .hang = hang, .top = .{ @max(hang[0] + 6, goal[0] - lead), top } };
 }
 
-pub fn draw(
-    comptime take: Take,
-    comptime level: usize,
-) fn (cyborg_ideas.Cast, []Canvas) anyerror!void {
+pub fn draw(comptime level: usize) fn (cyborg_ideas.Cast, []Canvas) anyerror!void {
     return struct {
         fn draw(cast: cyborg_ideas.Cast, out: []Canvas) anyerror!void {
             const fight = comptime launch.fights[level - 1];
             const shot_count = fight.targets.len;
             const salvos = shot_count / fight.full;
             const arena = cast.env.arena;
-            const look = looks[level - 1];
+            const look = hull.looks[level - 1];
 
             var strikes: [fight.cuts.len]usize = undefined;
             for (&strikes, fight.cuts) |*at, key| {
@@ -81,7 +60,6 @@ pub fn draw(
             var whole: [fin_count]usize = undefined;
             var seat: [fin_count]usize = undefined;
             var shots: [shot_count]flight.Shot = undefined;
-            const wait: usize = if (take == .drawn) rocket_art.wait else 0;
             for (0..salvos) |salvo| for (0..fight.full) |i| {
                 const n = salvo * fight.full + i;
                 const full = strikes[(salvo + 1) * fight.full - 1] + 1;
@@ -94,7 +72,6 @@ pub fn draw(
                     .born = gone[n],
                     .lit = hit,
                     .hit = hit,
-                    .bang = hit + wait,
                     .target = fight.targets[n],
                 };
             };
@@ -123,10 +100,10 @@ pub fn draw(
             });
             const last_far = for (0..shot_count) |back| {
                 const shot = shots[shot_count - 1 - back];
-                if (shot.target == launch.far) break shot.bang;
+                if (shot.target == launch.far) break shot.hit;
             } else unreachable;
             // it is seen whole in the blast before it comes apart
-            const died = last_far + 3 + if (take == .crackle) crackle.beat * (level - 1) else 0;
+            const died = last_far + 3;
             const heavy = level == 3;
             for (&shots, 0..) |*shot, n| {
                 const now = launch.tumble(
@@ -141,64 +118,44 @@ pub fn draw(
                 const i = n % fight.full;
                 const from = him.poses[gone[n - i]].x;
                 const way = path(level, n, from, shot.target, goal);
-                const pace: flight.Pace = .of(way.hang, way.top, goal);
-                shot.lit = shot.hit - @as(usize, @intFromFloat(pace.climb + pace.fall));
+                const pace: arc.Pace = .of(way.hang, way.top, goal, 300);
+                shot.lit = shot.hit - @as(usize, @intFromFloat(pace.long()));
                 hung(shot, him.fin_of(shot.born, n).foot, way.hang);
                 try shot.fly(arena, way.top, goal);
-                if (take == .drawn) try knocks[shot.target].append(
-                    arena,
-                    .{ .at = shot.hit, .to = .{ 0, 0 }, .white = 0 },
-                );
-                const high = (if (take == .drawn) @as(f64, 2.9) else 2.5) + 0.25 * float(level);
-                // the standing fire throws it clear, to be seen beside it
-                const aside: f64 = if (take == .drawn) 0.95 else 0.5;
-                const blows = if (take == .crackle) level else 1;
-                const turn: f64 = if (big) 0 else -360 / (2 * high / 0.42 + 6 * float(blows - 1));
-                for (0..blows) |blow| {
-                    // each bang of a string throws it up once more
-                    const throw: [2]f64 = .{
-                        aside / float(blow + 1),
-                        if (blow == 0) high else high * 0.45,
-                    };
-                    try knocks[shot.target].append(arena, .{
-                        .at = shot.bang + blow * crackle.beat,
-                        .to = if (big) .{ 1.3 / float(blows), 0 } else throw,
-                        .spin = turn,
-                        .white = if (blow == 0) 1 else 0,
-                    });
-                }
+                const high = 2.5 + 0.25 * float(level);
+                try knocks[shot.target].append(arena, .{
+                    .at = shot.hit,
+                    .to = if (big) .{ 1.3, 0 } else .{ 0.5, high },
+                    .spin = if (big) 0 else -360 / (2 * high / 0.42),
+                    .white = 1,
+                });
             }
             var crabs: [3][frames]launch.Mob = undefined;
             for (&crabs, launch.spots, &knocks) |*mob, x, list| {
                 mob.* = launch.tumble(x, list.items);
             }
 
-            const fire = fires[level - 1];
+            const fire = hull.fires[level - 1];
             for (out, 0..) |c, t| {
                 for (&shots, 0..) |*shot, i| {
                     if (shot.alive(t) and t > shot.lit) {
                         form_fx.shade(c, shot.at[t][0], ground + 1, 3);
                     }
-                    if (since(t, shot.bang)) |age| {
+                    if (since(t, shot.hit)) |age| {
                         const x = shot.at[shot.hit][0];
                         if (age < 5) burst.light(c, x, 12 + 4 * float(level), .sand);
-                        const stays = @min(40, float(frames - 3 - shot.bang));
+                        const stays = @min(40, float(frames - 3 - shot.hit));
                         burst.scorch(c, x, 5 + 1.6 * float(level), age, stays, i);
                     }
-                    if (take == .drawn) rocket_art.under(c, shot, t, level);
                 }
                 var blasts: [shot_count]?Seen = undefined;
                 for (&blasts, &shots, 0..) |*seen, *shot, i| {
                     const grown: f64 = if (i + 1 == shot_count and level > 1) 1.2 else 1;
                     const big = heavy and shot.target == launch.middle;
-                    seen.* = if (since(t, shot.bang)) |age| .{
-                        .arena = arena,
+                    seen.* = if (since(t, shot.hit)) |age| .{
                         .at = shot.at[shot.hit],
-                        .mob = &crabs[shot.target],
-                        .heavy = big,
                         .level = level,
                         .age = age,
-                        .bang = shot.bang,
                         .seed = i * 7 + 3,
                         .fire = fire,
                         .big = if (big) 0.75 else grown,
@@ -206,10 +163,10 @@ pub fn draw(
                 }
                 // the foe flies up in front of the smoke that led to it
                 for (&shots, 0..) |*shot, i| {
-                    if (t >= shot.bang) try smoke(take, arena, c, shot, t, level, i);
+                    if (t >= shot.hit) flight.braid(c, shot, t, level, i, look.tail());
                 }
-                for (&blasts, &shots) |seen, *shot| {
-                    if (seen) |one| try blast(take, c, shot, one, .behind);
+                for (&blasts) |seen| {
+                    if (seen) |one| forge.blast(c, one, .behind);
                 }
                 if (t < died) launch.crab(c, cast, t, crabs[launch.far][t], .broken);
                 if (heavy) {
@@ -219,7 +176,7 @@ pub fn draw(
                         .hurt = if (now.hurt != null) 0 else null,
                     });
                 } else if (level == 2) {
-                    const worn: launch.Wear = if (t >= shots[2].bang) .plate_off else .whole;
+                    const worn: launch.Wear = if (t >= shots[2].hit) .plate_off else .whole;
                     launch.crab(c, cast, t, crabs[launch.middle][t], worn);
                 }
                 const loose = strikes[if (level == 1) 0 else 1];
@@ -251,72 +208,35 @@ pub fn draw(
                     });
                 };
                 for (&shots, 0..) |*shot, i| if (since(t, shot.born)) |age| {
-                    flight.cough(c, him.fin_of(shot.born, i).foot, 160, age, 0.75, i);
+                    hull.cough(c, him.fin_of(shot.born, i).foot, 160, age, 0.75, i);
                 };
                 for (&shots, 0..) |*shot, i| {
-                    if (t < shot.bang) try smoke(take, arena, c, shot, t, level, i);
-                    if (take == .forge) forge.sparks(c, shot, t, level, look.long / 2 + 1);
+                    if (t < shot.hit) flight.braid(c, shot, t, level, i, look.tail());
+                    forge.sparks(c, shot, t, level, look.tail());
                 }
                 for (&shots, 0..) |*shot, i| if (shot.alive(t)) {
                     const lit = since(t, shot.lit);
                     if (lit) |age| {
-                        const first = if (age < 3) @as(f64, 1.7) else 1;
-                        const fast = std.math.clamp(shot.speed(t) / 9, 0.8, 1.5);
-                        const big = (0.85 + 0.12 * float(level)) * @max(first, fast);
-                        flight.flame(c, look, shot.at[t], shot.deg[t], t + i, big, fire);
+                        const big = hull.flame_size(level, age, shot.speed(t));
+                        hull.flame(c, look, shot.at[t], shot.deg[t], t + i, big, fire);
                     }
-                    // cold it is a folded dart, the vanes snap open as it lights
-                    var shown = look;
-                    if (lit == null) shown.fin = 0.4;
-                    flight.rocket(c, shown, shot.at[t], shot.deg[t]);
+                    const shown = if (lit == null) look.folded() else look;
+                    hull.rocket(c, shown, shot.at[t], shot.deg[t]);
                 };
-                if (take == .drawn) for (&shots) |*shot| {
-                    rocket_art.leaking(c, shot, &crabs[shot.target], t, level);
-                };
-                for (&blasts, &shots) |seen, *shot| {
-                    if (seen) |one| try blast(take, c, shot, one, .before);
+                for (&blasts) |seen| {
+                    if (seen) |one| forge.blast(c, one, .before);
                 }
             }
         }
     }.draw;
 }
 
-fn smoke(
-    take: Take,
-    arena: std.mem.Allocator,
-    c: Canvas,
-    shot: *const flight.Shot,
-    t: usize,
-    level: usize,
-    i: usize,
-) !void {
-    const how: flight.Braid = switch (take) {
-        .forge => .{ .strands = level, .life = lives[level - 1], .seed = i },
-        .crackle => crackle.lasting(shot, t, level, i),
-        .drawn => rocket_art.pulled(shot, t, level, i),
-    };
-    try flight.braid(arena, c, shot, t, how, looks[level - 1].long / 2 + 1);
-}
-
 pub const Part = enum { behind, before };
 
-fn blast(take: Take, c: Canvas, shot: *const flight.Shot, seen: Seen, part: Part) !void {
-    switch (take) {
-        .forge => try forge.blast(c, seen, part),
-        .crackle => try crackle.blast(c, shot, seen, part),
-        .drawn => try rocket_art.blast(c, seen, part),
-    }
-}
-
 pub const Seen = struct {
-    arena: std.mem.Allocator,
     at: [2]f64,
-    // the foe it hit, frame by frame
-    mob: *const [frames]launch.Mob,
-    heavy: bool,
     level: usize,
     age: usize,
-    bang: usize,
     seed: usize,
     fire: []const Color,
     big: f64,
@@ -326,14 +246,12 @@ pub const Seen = struct {
 fn hung(shot: *flight.Shot, foot: [2]f64, hang: [2]f64) void {
     for (shot.born..shot.lit + 1) |t| {
         const age = float(t - shot.born);
-        const u = ease.out(.cubic, @min(1, age / kicked));
-        const side = ease.smoothstep(@floatCast(@min(1, @max(0, age - 1.5) / 9)));
-        const sink = @max(0, age - kicked) * 0.14 + @sin(age * 0.5) * 0.5;
+        const now = arc.hop(age);
         shot.at[t] = .{
-            foot[0] - 5 + (hang[0] - foot[0] + 5) * side,
-            foot[1] - 4 + (hang[1] - foot[1] + 4) * u + sink,
+            foot[0] - 5 + (hang[0] - foot[0] + 5) * now.aside,
+            foot[1] - 4 + (hang[1] - foot[1] + 4) * now.up + now.sunk,
         };
         const look = float(t) - float(shot.lit) + 6;
-        shot.deg[t] = if (look > 0) -360 - look * 3 else -140 - 220 * u;
+        shot.deg[t] = if (look > 0) -360 - look * 3 else -140 - 220 * now.up;
     }
 }

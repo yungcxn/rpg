@@ -504,9 +504,11 @@ fn push(self: *Fork, scene: Scene) void {
 }
 
 fn inside(at: @Vector(2, i32), r: @Vector(2, i32), mobs: *const Mobs, i: usize) bool {
-    const off = fixed.px(@Vector(2, i32){ mobs.middle(i)[0], mobs.foot_y(i) } - at);
-    const x, const y = .{ off[0] * r[1], off[1] * r[0] };
-    return x * x + y * y <= r[0] * r[0] * r[1] * r[1];
+    // squared, one far over the land is past 32 bits
+    const off: @Vector(2, i64) = fixed.px(.{ mobs.middle(i)[0] - at[0], mobs.foot_y(i) - at[1] });
+    const wide: @Vector(2, i64) = r;
+    const x, const y = .{ off[0] * wide[1], off[1] * wide[0] };
+    return x * x + y * y <= wide[0] * wide[0] * wide[1] * wide[1];
 }
 
 /// waves the ground has taken, and the rim they have drawn

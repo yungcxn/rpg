@@ -79,21 +79,3 @@ fn plain(rows: anytype, x: f64, y: f64) u8 {
     const index = rows[@intFromFloat(y)][@intFromFloat(x)];
     return if (index == art.Grid.hole) 0 else index;
 }
-
-/// what each shove leaves in the grass: the heel's rut, a wall of earth pushed up behind it
-pub fn heel(c: Canvas, x: f64, age: usize, seed: usize) void {
-    if (age > 40) return;
-    for (0..5) |k| {
-        const at = x + 3 + float(k);
-        if (form_fx.noise(k, seed) * 30 < float(age) - 10) continue;
-        c.put(at, ground + 1, if (k == 4) .rust else .wine);
-        if (k > 2) c.put(at, ground, .rust);
-    }
-    kit.puff(c, x + 10, ground - 2, 2.6, age, 12, seed + 3);
-    kit.clods(c, .{ x + 9, ground }, age, seed * 5 + 1, .{
-        .n = 4,
-        .up = 2.2,
-        .lean = 1.2,
-        .out = 1,
-    });
-}

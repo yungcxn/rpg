@@ -16,5 +16,7 @@ place: @Vector(2, i32) = .{ 0, 0 },
 rest: u16 = 0,
 /// ticks of its own: a suit's breath left out of his cloud
 clock: u16 = 0,
+/// which of its looks stands there, 1 the first: a cursed swordsman's; 0 not drawn yet
+level: u8 = 0,
 
 pub const Table = @import("engine:data/slots.zig").Of(@This(), entity_mob.max);

@@ -157,4 +157,7 @@ fn further_out(builder: *Builder) void {
     builder.mob(.hellhound, 860, 385);
     builder.mob(.gunslinger, 925, 344);
     builder.mob(.beekeeper, 472, 574);
+    builder.mob(.skeleton, 470, 212);
+    builder.mob(.hag, 242, 513);
+    builder.mob(.cursed, 764, 515);
 }

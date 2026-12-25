@@ -482,11 +482,11 @@ pub const strings: Strings = .{
         },
         .scariness_2 = .{
             .name = "Scariness 2 of 3",
-            .about = "A scarier look, the base stats up a little.",
+            .about = "A scarier body that stays the wolf longer.",
         },
         .scariness_3 = .{
             .name = "Scariness 3 of 3",
-            .about = "The scariest look, a longer wolf state.",
+            .about = "Longer still. Who sees him kill freezes in fear.",
         },
         .howl_2 = .{
             .name = "Howl 2 of 3",

@@ -10,7 +10,6 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const Shots = @import("../../../entity/Shots.zig");
-const world_grid = @import("../../../world/grid.zig");
 const Scene = @import("../../Scene.zig");
 const Context = @import("../Context.zig");
 const Staff = @import("../Staff.zig");
@@ -71,9 +70,9 @@ pub const Great = struct {
             .flies => {
                 self.age += 1;
                 self.left -= great_speed;
-                go(&self.at, self.dir, great_speed);
+                point.go(&self.at, self.dir, great_speed);
                 self.passes(umbrella, context, around(self.at, 7));
-                const ends = self.left <= 0 or walled(context.scene, self.at);
+                const ends = self.left <= 0 or point.walled(context.scene, self.at);
                 if (self.phase == .flies and ends) self.opens(umbrella, context);
             },
             .saws => {
@@ -93,7 +92,7 @@ pub const Great = struct {
                 .harm = fight_form_cyborg_umbrella.moves.arm_heavy3.damage,
                 .poise = 2,
                 .weight = .light,
-                .from = fixed.from_floats(back_of(self.at, self.dir)),
+                .from = fixed.from_floats(point.back_of(self.at, self.dir)),
                 .hurls = self.dir.way(),
             });
             umbrella.leaves_at(scene, .splash, target);
@@ -123,7 +122,7 @@ pub const Great = struct {
                 .harm = saw.harm,
                 .poise = saw.poise,
                 .weight = if (last) .heavy else .light,
-                .from = fixed.from_floats(back_of(self.at, self.dir)),
+                .from = fixed.from_floats(point.back_of(self.at, self.dir)),
                 .hurls = if (last) self.dir.way() else null,
             });
             umbrella.leaves_at(context.scene, if (last) .burst else .saw, target);
@@ -180,11 +179,11 @@ pub fn step(self: *Flight, umbrella: *Umbrella, context: Context) void {
         if (!drop.live) continue;
         drop.age += 1;
         drop.left -= drop_speed;
-        go(&drop.at, drop.dir, drop_speed);
+        point.go(&drop.at, drop.dir, drop_speed);
         const box = around(drop.at, 4);
         if (point.nearest(scene, box, drop.dir, .empty)) |target| {
             bursts(drop, umbrella, context, target);
-        } else if (drop.left <= 0 or walled(scene, drop.at)) {
+        } else if (drop.left <= 0 or point.walled(scene, drop.at)) {
             drop.live = false;
             const at = seen(drop.at, drop.dir);
             umbrella.leave(scene, .{ .kind = .spent, .at = at, .ground = drop.at[1] });
@@ -200,7 +199,7 @@ fn bursts(drop: *Drop, umbrella: *Umbrella, context: Context, target: point.Targ
         .harm = harm,
         .poise = 2,
         .weight = if (drop.last) .heavy else .light,
-        .from = fixed.from_floats(back_of(drop.at, drop.dir)),
+        .from = fixed.from_floats(point.back_of(drop.at, drop.dir)),
         .hurls = if (drop.last) drop.dir.way() else null,
     });
     umbrella.leaves_at(context.scene, .splash, target);
@@ -222,29 +221,12 @@ pub fn seen(ground: [2]f32, dir: SheetStrip.Dir) [2]f32 {
 
 fn before(scene: Scene, far: f32) [2]f32 {
     var at: [2]f32 = fixed.px_float(scene.player.feet_middle());
-    go(&at, scene.player.dir, far);
+    point.go(&at, scene.player.dir, far);
     return at;
-}
-
-fn go(at: *[2]f32, dir: SheetStrip.Dir, far: f32) void {
-    const ahead = dir.ahead();
-    at.* = .{ at[0] + ahead[0] * far, at[1] + ahead[1] * far };
-}
-
-fn back_of(at: [2]f32, dir: SheetStrip.Dir) [2]f32 {
-    var out = at;
-    go(&out, dir, -24);
-    return out;
 }
 
 fn around(at: [2]f32, wide: i32) [4]i32 {
     const x: i32 = @intFromFloat(@round(at[0]));
     const y: i32 = @intFromFloat(@round(at[1]));
     return .{ x - wide, y - wide - 4, 2 * wide, 2 * wide + 4 };
-}
-
-fn walled(scene: Scene, at: [2]f32) bool {
-    const x: i32 = @intFromFloat(@round(at[0]));
-    const y: i32 = @intFromFloat(@round(at[1]));
-    return world_grid.Tiles.first_solid_in(scene.solid, .{ x - 2, y - 2, 4, 3 }) != null;
 }

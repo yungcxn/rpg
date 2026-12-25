@@ -1,7 +1,7 @@
 //! a charged shot: its keys, flight and beats, he walks while he loads and shoots
 
 const std = @import("std");
-const palette = @import("palette");
+const cyborg_drawn = @import("cyborg_drawn");
 const Canvas = @import("../../Canvas.zig");
 const form_fx = @import("../../fx.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
@@ -11,24 +11,16 @@ const ease = @import("engine:ease.zig");
 const kit = @import("../kit.zig");
 const thrown_crab = @import("thrown_crab.zig");
 
-const Color = palette.Color;
 const Key = cyborg_ideas.Key;
 const float = form_fx.float;
 const since = cyborg_ideas.since;
 const ground = form_fx.ground;
 
 /// the tap, then five stages
-pub const stages = 6;
+pub const stages = cyborg_drawn.globe.stages;
 
 /// dark to white, a stage's own colours
-pub const ramps = [stages][4]Color{
-    .{ .rust, .orange, .sand, .snow },
-    .{ .rust, .orange, .sand, .snow },
-    .{ .navy, .blue, .sky, .snow },
-    .{ .red, .orange, .sand, .snow },
-    .{ .navy, .blue, .sky, .snow },
-    .{ .purple, .red, .pink, .snow },
-};
+pub const ramps = cyborg_drawn.globe.ramps;
 
 pub const Held = struct { at: [2]f64, stage: usize, age: usize, of: usize, t: usize };
 pub const Fly = struct {
@@ -290,20 +282,6 @@ fn stage_of(age: usize, long: usize, top: usize) struct { stage: usize, age: usi
     return .{ .stage = stage, .age = age - stage * each };
 }
 
-fn skid(c: Canvas, x: f64, age: usize, stage: usize) void {
-    if (stage < 3 or age < 3 or age > 24) return;
-    const dug = 3 + float(stage) * 2;
-    for (0..@intFromFloat(dug)) |k| {
-        if (form_fx.noise(k, stage) * 24 < float(age) - 8) continue;
-        c.put(x + 6 + float(k), ground, .rust);
-        if (k % 3 != 0) c.put(x + 6 + float(k), ground + 1, .wine);
-    }
-    for (0..stage - 1) |k| {
-        const out = float(k) * 3.4 - 3;
-        kit.puff(c, x - out, ground - 2, 1.6 + float(stage) * 0.3, age - 3, 15, k + stage);
-    }
-}
-
 fn draw_mob(
     c: Canvas,
     cast: cyborg_ideas.Cast,
@@ -386,7 +364,10 @@ fn draw_bout(cast: cyborg_ideas.Cast, out: []Canvas, bout: Bout, take: Take) !vo
         var loaded: ?Held = null;
         for (bout.shots) |shot| {
             const fired = cyborg_ideas.start_of(bout.keys, shot.key);
-            if (since(t, fired)) |age| if (age < 26) skid(c, poses[fired + 3].x, age, shot.stage);
+            if (since(t, fired)) |age| if (age < 26) {
+                const heels = [2]f64{ poses[fired + 3].x, ground };
+                cyborg_drawn.little_world.skid(c, c, heels, age, shot.stage);
+            };
             const begun = cyborg_ideas.start_of(bout.keys, shot.load orelse continue);
             if (t < begun + 2 or t > fired) continue;
             const now = stage_of(t - begun - 2, fired - begun - 2, shot.stage);

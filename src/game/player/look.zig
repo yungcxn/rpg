@@ -101,7 +101,10 @@ pub fn loading(player: *const Player) ?*const Body {
     };
     if (player.arms.charge < load.shown_from) return null;
     return switch (player.mode) {
-        .idle, .walk, .run => fight_form_cyborg.loads.get(player.in_hand() orelse return null),
+        .idle, .walk, .run => {
+            const bodies = fight_form_cyborg.loads.get(player.in_hand() orelse return null);
+            return (bodies orelse return null)[player.charge_stage()];
+        },
         .roll, .attack, .morph, .swap => null,
     };
 }

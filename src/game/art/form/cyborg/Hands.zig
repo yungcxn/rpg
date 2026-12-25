@@ -9,10 +9,13 @@ fist: [arm_band.facings][]const [2]i8 = @splat(&.{}),
 wrist: [arm_band.facings][]const [2]i8 = @splat(&.{}),
 other: [arm_band.facings][]const [2]i8 = @splat(&.{}),
 shoulder: [arm_band.facings][]const [2]i8 = @splat(&.{}),
+// his neck, and the degrees he leans ahead there: what stands on his back goes with it
+neck: [arm_band.facings][]const [2]i8 = @splat(&.{}),
+lean: []const i16 = &.{},
 
 const Hands = @This();
 
-pub const Which = enum { fist, wrist, other, shoulder };
+pub const Which = enum { fist, wrist, other, shoulder, neck };
 
 /// a hand from his feet (x right, y down) as the body's cell `spot` stands drawn facing `dir`
 pub fn at(hands: *const Hands, which: Which, dir: SheetStrip.Dir, spot: usize) [2]f64 {
@@ -26,6 +29,7 @@ pub fn at(hands: *const Hands, which: Which, dir: SheetStrip.Dir, spot: usize) [
         .wrist => &hands.wrist,
         .other => &hands.other,
         .shoulder => &hands.shoulder,
+        .neck => &hands.neck,
     };
     const point = rows[@backingInt(facing)][spot];
     // a cell mirrors about the line left of its middle px

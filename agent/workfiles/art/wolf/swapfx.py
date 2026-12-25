@@ -1,7 +1,10 @@
 """swapfx.py: what a change of weapon leaves, out of the picked clip's own drawing (swap.py hole; claws.py gouges; voice.py breath), as clawfx.py's sheet:
 swapfx_<level>.png, .txt; tight.py swapfx_1 swapfx_2 swapfx_3 after it. dent_<weapon>: the hole it came out of, it closes from its rim; furrow: he tries the
 new claws; breath_off, breath_on: from his mouth on. flash_<weapon>: he is white for a moment, a picture each. claw<n>, wood<n>, rag<n>: what falls off him, out of game.py's sheet swap, round its own middle, a
-picture a quarter turn; `mouth` in its lines is where it was on him"""
+picture a quarter turn; `mouth` in its lines is where it was on him
+swapfx.py flash <body> <weapon>: only flash_<weapon>, on the body of another level, out of its sheet swap in mixed/c<body>, beside it"""
+import os, sys
+if sys.argv[1:2] == ['flash']: os.environ['GAME'] = os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 4, 'agent/scratch/wolf/mixed', 'c' + sys.argv[2])
 from game import *
 import clawfx, claws, voice, swap
 WHERE = dict(claw='loose_claws', wood='loose_tree', rag='loose_howl')
@@ -15,14 +18,21 @@ def worn(l):                                         # the loose pieces of the s
             px = {(x - 104, y - 124): back[p[x, y][:3]] for x in range(208) for y in range(208) if p[x, y][3]}
             a, b = (round((min(q[j] for q in px) + max(q[j] for q in px)) / 2) for j in (0, 1)); out[f'{n}{i}', w[1]] = {(x - a, y - b): c for (x, y), c in px.items()}, (a, b)
     return out
-FLASH = dict(claws=(4, 7, 10), jaw=(9,), howl=(13,))    # the frames of on_<weapon> he is white in, with what he wears
+FLASH = dict(claws=(8, 14, 20), jaw=(18,), howl=(26,))  # the ticks of on_<weapon> he is white from, with what he wears (Change.zig's own); a sheet's frames may be cut otherwise
+def frame_at(l, move, f, tick):
+    at = 0
+    for w in map(str.split, open(f'{GAME}/swap_{l}.txt')):
+        if (w[0], w[1]) != (move, f): continue
+        if at == tick: return int(w[2])
+        at += int(w[4])
+    raise SystemExit(f'swap_{l} {move} {f}: no frame begins at tick {tick}')
 def white(l):
     I = [Image.open(p).convert('RGBA') for p in (f'{GAME}/swap_{l}.png', f'{GAME}/swap_{l}_jaw0.png')]; keys = []; out = {}
     for w in map(str.split, open(f'{GAME}/swap_{l}.txt')): (w[0], w[1]) in keys or keys.append((w[0], w[1]))
     for n, at in FLASH.items():
         for f in ('right', 'down', 'up'):
             out[f'flash_{n}', f] = []; r = keys.index((f'on_{n}', f))
-            for i in at:
+            for i in (frame_at(l, f'on_{n}', f, t) for t in at):
                 px = {}
                 for im in I:
                     if im.width <= i * 208: continue
@@ -43,7 +53,8 @@ def rows(l):
         for f in ('right', 'down', 'up'): yield f'breath_{n}', f, breath(l, size, f)
     for (n, f), P in white(l).items(): yield n, f, P
     for (n, f), (px, _) in sorted(worn(l).items()): yield n, f, [(quarter(px, k), 4) for k in range(4)]
-if __name__ == '__main__':
+if __name__ == '__main__' and sys.argv[1:2] == ['flash']: clawfx.sheet(int(sys.argv[3]), lambda l: ((n, f, P) for (n, f), P in white(l).items()), 'swapfx')
+elif __name__ == '__main__':
     for l in (1, 2, 3):
         clawfx.sheet(l, rows, 'swapfx'); at = {k: m for k, (_, m) in worn(l).items()}; p = f'{GAME}/swapfx_{l}.txt'; L = [s.split() for s in open(p)]
         open(p, 'w').write('\n'.join(' '.join(w + ([f'mouth', f'{104 + at[w[0], w[1]][0]},{124 + at[w[0], w[1]][1]}'] if (w[0], w[1]) in at else [])) for w in L) + '\n')

@@ -68,6 +68,11 @@ test "every sound has samples, all short but thunder and what is named here" {
             .cyborg_umbrella_open_hold => true,
             // a whole tower strikes the grass and rings out
             .cyborg_thrower_fell_great_2, .cyborg_thrower_fell_great_3 => true,
+            .cyborg_buster_load3_hold, .cyborg_buster_load4_hold => true,
+            .cyborg_buster_load5_hold => true,
+            // the shock wave rolls away
+            .cyborg_buster_burst_great_2, .cyborg_buster_burst_great_3 => true,
+            .cyborg_rockets_full_hold, .cyborg_rockets_bang_great_3 => true,
             .flag_run_hold_1, .flag_run_hold_2, .flag_run_hold_3 => true,
             .flag_charge_stage1_hold_1, .flag_charge_stage1_hold_2 => true,
             .flag_charge_stage1_hold_3, .flag_charge_stage2_hold_2 => true,
@@ -175,8 +180,15 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             // the teeth of the crusher's ratchet, picked by ear (2026-12-24)
             .cyborg_thrower_swing_1, .cyborg_thrower_stop_2 => 1,
             .cyborg_thrower_rim_2, .cyborg_thrower_rim_3 => 2,
+            // hard fronts of the cut and of a rocket's blast, picked by ear (2026-12-24)
+            .cyborg_rockets_bang_3 => 3,
+            .cyborg_rockets_cut_3 => 2,
+            .cyborg_rockets_bang_3_b => 1,
             .cyborg_thrower_fall_2 => 4,
             .cyborg_thrower_fall_3 => 5,
+            // the crank's ratchet and glowing crumbs that patter down, picked by ear (2026-12-24)
+            .cyborg_buster_load1 => 3,
+            .cyborg_buster_grit_1, .cyborg_buster_grit_3 => 1,
             // hard fronts of the flag's dry things, picked by ear (2026-12-24)
             .flag_charge_stage2_3, .flag_skull_off1_2, .flag_rise_pike_2 => 1,
             .flag_crew_cut_2, .flag_go_rags_2 => 1,

@@ -466,6 +466,9 @@ sources (2026-12-18; vendor guides by name above are their current web versions)
 - Marshall 2000, More AI in less processor time: egocentric AI, Game Developer
 - Panchenko 2019, BOLT, CGO, arxiv.org/abs/1807.06735
 
+werewolf's pack (2026-12-25, release, best of 4): seven wolves and six foes about him against claws
+and the same foes: cpu p50 0.043 against 0.031 ms, scene 0.018 / 0.014, record 0.016 / 0.009.
+Bodies a frame: 107 at most in 588 random plays, 153 fit (engine/sheet/Live.zig).
 vampire sets (2026-12-22, test/perf/vampire_sets.txt, release): scene p50 0.15 -> 0.058 ms, worst
 0.43 -> 0.27: Sorted.sort shifted each of an fx layer's hundreds at one key past every standing
 sprite alone, now a run moves as a block, and the layers are added last. view/fight/Layer.zig: an

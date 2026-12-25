@@ -29,6 +29,7 @@ const sleeve = @import("../../../art/form/cyborg/punch/sleeve.zig");
 const stance = @import("../../../art/form/cyborg/punch/stance.zig");
 const blink = @import("../../blink.zig");
 const hand_grip = @import("hand_grip.zig");
+const turned_pen = @import("turned_pen.zig");
 const float = cyborg_ink.float;
 
 /// the most sprites a frame, the test below finds the worst
@@ -78,49 +79,6 @@ pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
     sprite.* = cell.off_ground(sprite.*, game.runs.punch.height(i, game.tick));
 }
 
-// a pen for what is drawn going right: turned about `at` the way he faces
-fn Turned(comptime Pen: type) type {
-    return struct {
-        pen: Pen,
-        at: [2]f64,
-        dir: SheetStrip.Dir,
-
-        const Self = @This();
-
-        pub fn put(self: Self, x: f64, y: f64, color: palette.Color) void {
-            const dx = @round(x) - @round(self.at[0]);
-            const dy = @round(y) - @round(self.at[1]);
-            const ox = @round(self.at[0]);
-            const oy = @round(self.at[1]);
-            switch (self.dir) {
-                .right => self.pen.put(ox + dx, oy + dy, color),
-                .left => self.pen.put(ox - 1 - dx, oy + dy, color),
-                .down => self.pen.put(ox - dy, oy + dx, color),
-                .up => self.pen.put(ox + dy, oy - dx, color),
-            }
-        }
-
-        pub fn kept(self: Self, x: f64, y: f64, share: f64) bool {
-            return self.pen.kept(x, y, share);
-        }
-
-        pub fn in_light(self: Self, burning: []const palette.Color) Self {
-            var out = self;
-            out.pen = cyborg_ink.in_light(self.pen, burning);
-            return out;
-        }
-    };
-}
-
-fn turned(pen: anytype, at: [2]f64, dir: SheetStrip.Dir) Turned(@TypeOf(pen)) {
-    return .{ .pen = pen, .at = at, .dir = dir };
-}
-
-// what falls and rises keeps up as up: from the side mirrored, else as it is
-fn mirrored(pen: anytype, at: [2]f64, dir: SheetStrip.Dir) Turned(@TypeOf(pen)) {
-    return .{ .pen = pen, .at = at, .dir = if (dir == .left) .left else .right };
-}
-
 fn is_side(dir: SheetStrip.Dir) bool {
     return dir == .right or dir == .left;
 }
@@ -142,7 +100,7 @@ fn air_behind(pen: anytype, scratch: *Scratch, punch: *const Punch, tick: u32) v
     for (&punch.marks) |*mark| {
         const age = age_of(mark, tick) orelse continue;
         if (!mark.last or mark.kind != .ram) continue;
-        const flat = turned(pen, .{ mark.at[0], mark.floor }, mark.dir);
+        const flat = turned_pen.turned(pen, .{ mark.at[0], mark.floor }, mark.dir);
         punch_pressed_air.furrow(flat, mark.stage, mark.at[0] + 8, mark.floor, age);
         if (mark.stage < 2 or !is_side(mark.dir)) continue;
         flame.skid(flat, mark.at[0] - 24, mark.at[0] - 8, mark.floor, age);
@@ -151,7 +109,7 @@ fn air_behind(pen: anytype, scratch: *Scratch, punch: *const Punch, tick: u32) v
         var how = Punch.drawn(wave) orelse continue;
         const from = Punch.start(wave);
         const at = [2]f64{ wave.from[0], from[1] };
-        const way = turned(pen, at, wave.dir);
+        const way = turned_pen.turned(pen, at, wave.dir);
         var tones: [4]palette.Color = undefined;
         how.ramp = thrifty(how, wave.nth, &tones);
         how.barbs = wave.nth == 0;
@@ -434,7 +392,7 @@ fn stroke(
     arm: ?Arm,
 ) void {
     const at = mark.at;
-    const way = turned(pen, at, mark.dir);
+    const way = turned_pen.turned(pen, at, mark.dir);
     const grade = float(mark.stage);
     const floor = if (is_side(mark.dir)) mark.floor else mark.floor + window;
     // red's last hit has its own waves, the ones before give way to them
@@ -443,7 +401,7 @@ fn stroke(
     if (mark.stage >= 1) {
         // flame and splash stay on the arm as it goes on
         const here = if (arm) |now| (if (now.move == .ram) now.joint.fist else at) else at;
-        const on_arm = turned(pen, here, mark.dir);
+        const on_arm = turned_pen.turned(pen, here, mark.dir);
         const ramp = punch_fist_of_light.ramps[mark.stage - 1];
         jet(scratch, .{ here[0] - 12, here[1] }, age, mark, ramp);
         scratch.lay(on_arm, .ink, floor + 2);
@@ -468,7 +426,7 @@ fn stroke(
             scratch.lay(on_arm, .ink, floor + 3);
         }
     }
-    const loose = mirrored(pen, at, mark.dir);
+    const loose = turned_pen.mirrored(pen, at, mark.dir);
     if (mark.stage == 3 and !mark.last) if (cyborg_ink.since(age, 3)) |out| {
         punch_grit.shell(loose, .{ at[0] - 8, at[1] - 3 }, mark.floor, out, mark.nth);
     };
@@ -549,8 +507,8 @@ fn jet(
 fn gut(pen: anytype, scratch: *Scratch, mark: *const Punch.Mark, age: usize) void {
     const at = mark.at;
     const level: usize = mark.stage;
-    const way = turned(pen, at, mark.dir);
-    const loose = mirrored(pen, at, mark.dir);
+    const way = turned_pen.turned(pen, at, mark.dir);
+    const loose = turned_pen.mirrored(pen, at, mark.dir);
     const floor = if (is_side(mark.dir)) mark.floor else mark.floor + window;
     const size: f64 = if (mark.timed) 10 + 3 * float(level) else 6;
     const accent = punch_gale.accent(level);

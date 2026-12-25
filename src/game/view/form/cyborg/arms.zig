@@ -10,8 +10,10 @@ const fixed = @import("engine:fixed.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
 const arm_band = @import("../../../art/form/cyborg/arm_band.zig");
-const Hands = @import("../../../art/form/cyborg/Hands.zig");
 const at_rest = @import("at_rest.zig");
+const input_control = @import("../../../input/control.zig");
+const view_form_cyborg_rockets = @import("rockets.zig");
+const on_back = @import("rockets/on_back.zig");
 const player_look = @import("../../../player/look.zig");
 const system_form_cyborg = @import("../../../system/form/cyborg.zig");
 
@@ -33,19 +35,23 @@ const arms = std.enums.values(arm_band.Arm);
 
 // a swap keeps the last arm's effects flying beside the next one's
 pub const max_sprites = blk: {
-    var sum: usize = at_rest.max_sprites;
+    var sum: usize = at_rest.max_sprites + view_form_cyborg_rockets.max_sprites;
     for (arms) |arm| sum += files.get(arm).max_sprites;
     break :blk sum;
 };
 
 pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void {
     const player = &game.player;
-    if (player.form != .cyborg or player.mode == .morph) return;
+    // begin sets what it reads: a default would copy its whole 100 KB
+    var layer: Layer = undefined;
+    layer.begin(cam);
+    if (player.form != .cyborg or player.mode == .morph) {
+        return view_form_cyborg_rockets.add(sorted, &layer, game, null, 0);
+    }
     const on_ground = player_look.drawn(player, player_look.sprite_at(player, look.draw_t));
     var body = on_ground;
     body.y -= player.hop_lift();
-    // begin sets what it reads: a default would copy its whole 100 KB
-    var layer: Layer = undefined;
+    view_form_cyborg_rockets.add(sorted, &layer, game, body, cull.bottom(on_ground));
     inline for (arms) |arm| {
         const file = files.get(arm);
         if (file.max_sprites == 0) continue;
@@ -62,6 +68,7 @@ pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
         const file = files.get(arm);
         if (comptime @hasDecl(file, "lift")) file.lift(game, i, sprite);
     }
+    view_form_cyborg_rockets.lift(game, i, sprite);
 }
 
 /// what the arms' fires light, into `out`; how many
@@ -71,7 +78,7 @@ pub fn lights(game: *const Game, sun: [3]f32, out: []layout.Light) usize {
         const file = files.get(arm);
         if (comptime @hasDecl(file, "lights")) n += file.lights(game, sun, out[n..]);
     }
-    return n;
+    return n + view_form_cyborg_rockets.lights(game, sun, out[n..]);
 }
 
 test {
@@ -130,20 +137,6 @@ test "every arm: a hand and a drawn cell for each of its bodies, as its list sta
     const t = std.testing;
     const drawn = @import("../../../art/form/cyborg/drawn.zig").arms;
     const base_sheet = @import("../../../art/base/sheet.zig");
-    const hands = std.EnumArray(arm_band.Arm, *const Hands).init(.{
-        .saber = &@import("../../../art/form/cyborg/hands/saber.zig").hands,
-        .buster = &@import("../../../art/form/cyborg/hands/buster.zig").hands,
-        .punch = &@import("../../../art/form/cyborg/hands/punch.zig").hands,
-        .staff = &@import("../../../art/form/cyborg/hands/staff.zig").hands,
-        .fangs = &@import("../../../art/form/cyborg/hands/fangs.zig").hands,
-        .iron = &@import("../../../art/form/cyborg/hands/iron.zig").hands,
-        .wheel = &@import("../../../art/form/cyborg/hands/wheel.zig").hands,
-        .umbrella = &@import("../../../art/form/cyborg/hands/umbrella.zig").hands,
-        .thrower = &@import("../../../art/form/cyborg/hands/thrower.zig").hands,
-        .pipe = &@import("../../../art/form/cyborg/hands/pipe.zig").hands,
-        .drill = &@import("../../../art/form/cyborg/hands/drill.zig").hands,
-        .fork = &@import("../../../art/form/cyborg/hands/fork.zig").hands,
-    });
     inline for (arms) |arm| {
         const poses = @field(drawn, @tagName(arm)).poses;
         const band = arm_band.bands.get(arm);
@@ -154,10 +147,13 @@ test "every arm: a hand and a drawn cell for each of its bodies, as its list sta
             end = first + pose.frames.len;
             filled.setRangeValue(.{ .start = first, .end = end }, true);
         }
-        const table = hands.get(arm);
+        const table = on_back.tables.get(arm);
         for ([_]@TypeOf(table.fist){ table.fist, table.wrist, table.other }) |rows| {
             for (rows) |row| try t.expectEqual(end, row.len);
         }
+        // his neck, for the rockets on his back: px bodies <arm> writes it
+        for (table.neck) |row| try t.expectEqual(end, row.len);
+        try t.expectEqual(end, table.lean.len);
         for (std.enums.values(arm_band.Facing)) |facing| for (0..band.room()) |spot| {
             const at = band.at(facing, spot);
             const tx = band.tx + at[0] * arm_band.cell;
@@ -166,6 +162,17 @@ test "every arm: a hand and a drawn cell for each of its bodies, as its list sta
             try t.expectEqual(filled.isSet(spot), cell_drawn);
         };
     }
+}
+
+// the buster's steel is baked in his body, its brass goes on the sphere with a press in time
+fn rings_on(game: *Game, heavy: input_control.Actions) void {
+    const Beat = @import("../../../fight/form/cyborg/buster.zig").Beat;
+    game.step(heavy);
+    while (game.runs.buster.mine == null or game.player.mode_ticks < Beat.touches(0)) {
+        game.step(.empty);
+    }
+    game.step(heavy);
+    for (0..14) |_| game.step(.empty);
 }
 
 test "every playable arm: struck with, its steel is in the light of the hour as he is" {
@@ -180,7 +187,9 @@ test "every playable arm: struck with, its steel is in the light of the hour as 
         game.player.form = .cyborg;
         game.player.arms.held = arm;
         game.player.dir = .right;
-        for (0..4) |tick| game.step(if (tick == 0) test_util.press(.attack) else .empty);
+        if (arm == .buster) rings_on(&game, test_util.press(.heavy)) else {
+            for (0..4) |tick| game.step(if (tick == 0) test_util.press(.attack) else .empty);
+        }
         try t.expectEqual(.attack, game.player.mode);
         const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 1));
         var layer: Layer = undefined;
@@ -213,8 +222,13 @@ test "every playable arm: struck again he blinks, and what he holds goes with hi
             game.player.form = .cyborg;
             game.player.arms.held = arm;
             game.player.dir = dir;
-            for (0..4) |tick| game.step(if (tick == 0) test_util.press(.attack) else .empty);
-            try t.expectEqual(.attack, game.player.mode);
+            // a shot that left the buster is no longer his: under a load he holds one
+            if (arm == .buster) {
+                for (0..60) |_| game.step(test_util.press(.attack));
+            } else {
+                for (0..4) |tick| game.step(if (tick == 0) test_util.press(.attack) else .empty);
+                try t.expectEqual(.attack, game.player.mode);
+            }
             game.vitals.hurt_cool = if (off) 4 else 0;
             try t.expectEqual(off, blink.off(&game));
             var sorted = buffers.sorted();

@@ -300,6 +300,9 @@ pub fn cut(scene: Scene, blade: [4]i32) void {
             .passed, .hurled, .sent, .coal, .tongue => continue,
             .slug, .slug_sent, .hat, .eye, .iron => continue,
             .swarm, .swarm_lost, .swarm_home, .swarm_gone, .comb, .wax => continue,
+            .bone_flies, .bone_creeps, .bone_leaps, .bone_dust, .bone_bit => continue,
+            .shard, .veil, .stub => continue,
+            .gash, .gore, .relic => continue,
         }
         const at = things.at[k] - fixed.from_px(.{ 0, flies_high });
         if (fixed.overlaps(blade, fixed.box_about(at, cut_box))) cuts_down(scene, k);

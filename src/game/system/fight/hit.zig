@@ -226,6 +226,7 @@ fn bled(scene: Scene, i: usize) particle_kind.Id {
     return switch (scene.mobs.row(i).bleeds) {
         .oil => .oil,
         .blood => .blood,
+        .bone => .bone_chip,
     };
 }
 

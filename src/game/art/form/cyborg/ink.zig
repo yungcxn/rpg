@@ -119,8 +119,15 @@ pub fn loop(
     turn: f64,
 ) void {
     const steps: usize = @max(16, @as(usize, @intFromFloat(@trunc((rx + ry) * 4))));
+    // where it is torn: every second of twice as many parts as gaps
+    var part: usize = 0;
+    var torn = false;
     for (0..steps) |s| {
-        if (gaps > 0 and (s * gaps * 2 / steps) % 2 == 1) continue;
+        defer {
+            part += gaps * 2;
+            while (part >= steps) : (part -= steps) torn = !torn;
+        }
+        if (torn) continue;
         const a = float(s) / float(steps) * std.math.tau + turn;
         pen.put(cx + trig.cos(a) * rx, cy + trig.sin(a) * ry, color);
     }
@@ -191,13 +198,13 @@ pub fn twinkle(pen: anytype, x: f64, y: f64, color: Color) void {
 pub fn converge(
     pen: anytype,
     t: usize,
-    n: usize,
-    life: usize,
+    comptime n: usize,
+    comptime life: usize,
     r0: f64,
     x: f64,
     y: f64,
     shape: u8,
-    colors: []const Color,
+    comptime colors: []const Color,
     seed: usize,
 ) void {
     for (0..n) |p| {

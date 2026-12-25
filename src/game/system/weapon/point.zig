@@ -1,4 +1,4 @@
-//! what an arm's point, light or held foe strikes: the nearest body in a box, one blow on it
+//! what an arm's point, light or held foe strikes: the nearest body in a box, its way, one blow
 
 const fixed = @import("engine:fixed.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
@@ -6,6 +6,7 @@ const combat = @import("../../fight/combat.zig");
 const Shots = @import("../../entity/Shots.zig");
 const Dummy = @import("../../entity/Dummy.zig");
 const game_overworld = @import("../../overworld.zig");
+const world_grid = @import("../../world/grid.zig");
 const Scene = @import("../Scene.zig");
 const fight_hit = @import("../fight/hit.zig");
 const Context = @import("Context.zig");
@@ -51,6 +52,22 @@ pub fn meets(scene: Scene, target: Target, box: [4]i32) bool {
     };
 }
 
+/// it is there and not felled yet
+pub fn stands(scene: Scene, target: Target) bool {
+    return switch (target) {
+        .dummy => true,
+        .mob => |i| scene.mobs.alive(i),
+        .object => unreachable,
+    };
+}
+
+/// nothing holds a foe for certain: it still stands within `px` of where it was struck
+pub fn stays(scene: Scene, target: Target, at: [2]f32, px: f32) bool {
+    if (!stands(scene, target)) return false;
+    const off = fixed.px_float(ground(scene, target)) - @as(@Vector(2, f32), at);
+    return @reduce(.Add, off * off) <= px * px;
+}
+
 pub fn ground(scene: Scene, target: Target) @Vector(2, i32) {
     return switch (target) {
         .dummy => Dummy.feet(game_overworld.built.dummy),
@@ -92,4 +109,37 @@ pub fn strike(context: Context, target: Target, blow: Blow) void {
     const way = blow.hurls orelse return;
     if (!went_in or !scene.mobs.alive(i) or !foe.light(scene.mobs, i)) return;
     context.knocks.hurl(scene, i, way * @as(@Vector(2, i32), @splat(fixed.one)), hurl_speed, 2);
+}
+
+/// a ground px on its way
+pub fn go(at: *[2]f32, dir: SheetStrip.Dir, far: f32) void {
+    const ahead = dir.ahead();
+    at.* = .{ at[0] + ahead[0] * far, at[1] + ahead[1] * far };
+}
+
+/// whence what flies `dir` strikes
+pub fn back_of(at: [2]f32, dir: SheetStrip.Dir) [2]f32 {
+    var out = at;
+    go(&out, dir, -24);
+    return out;
+}
+
+/// px from `at` along `dir` till a wall stands in the way, `far` if none does
+pub fn free_way(scene: Scene, at: [2]f32, dir: SheetStrip.Dir, far: f32) f32 {
+    var gone: f32 = 0;
+    while (gone < far) {
+        const next = @min(gone + 1, far);
+        var to = at;
+        go(&to, dir, next);
+        if (walled(scene, to)) return gone;
+        gone = next;
+    }
+    return far;
+}
+
+/// whether that ground is no way on
+pub fn walled(scene: Scene, at: [2]f32) bool {
+    const x: i32 = @intFromFloat(@round(at[0]));
+    const y: i32 = @intFromFloat(@round(at[1]));
+    return world_grid.Tiles.first_solid_in(scene.solid, .{ x - 2, y - 2, 4, 3 }) != null;
 }

@@ -14,6 +14,7 @@ const Swap = @import("weapon/Swap.zig");
 const Knocks = @import("weapon/Knocks.zig");
 const Context = @import("weapon/Context.zig");
 const Blow = @import("weapon/Blow.zig");
+const Rockets = @import("weapon/Rockets.zig");
 const Thunder = @import("weapon/Thunder.zig");
 const Fire = @import("weapon/Fire.zig");
 const Glove = @import("weapon/Glove.zig");
@@ -104,11 +105,12 @@ fn bite(
     };
 }
 
-/// one field a class named by its tag, plus the bodies knocked flying and the werewolf's change
+/// one field a class named by its tag, plus the bodies knocked flying, the werewolf's change and
+/// the rockets all arms feed
 pub const Runs = runs: {
-    var names: [weapons.len + 2][]const u8 = undefined;
-    var types: [weapons.len + 2]type = undefined;
-    var attrs: [weapons.len + 2]std.lang.Type.Struct.FieldAttributes = undefined;
+    var names: [weapons.len + 3][]const u8 = undefined;
+    var types: [weapons.len + 3]type = undefined;
+    var attrs: [weapons.len + 3]std.lang.Type.Struct.FieldAttributes = undefined;
     for (weapons, 0..) |weapon, i| {
         const Run = files.get(weapon);
         const default: Run = .{};
@@ -124,6 +126,10 @@ pub const Runs = runs: {
     names[weapons.len + 1] = "swap";
     types[weapons.len + 1] = Swap;
     attrs[weapons.len + 1] = .{ .default_value_ptr = &swap };
+    const rockets: Rockets = .{};
+    names[weapons.len + 2] = "rockets";
+    types[weapons.len + 2] = Rockets;
+    attrs[weapons.len + 2] = .{ .default_value_ptr = &rockets };
     break :runs @Struct(.auto, null, &names, &types, &attrs);
 };
 
@@ -264,6 +270,7 @@ pub fn reset(scene: Scene, runs: *Runs) void {
             @field(runs, @tagName(weapon)).reset(hooks);
     }
     runs.swap.reset();
+    runs.rockets.reset();
 }
 
 /// after the mobs moved: what each class's system leaves standing in the world ages
@@ -273,6 +280,7 @@ pub fn after_mobs(scene: Scene, runs: *Runs) void {
         if (comptime has(weapon, "after_mobs"))
             @field(runs, @tagName(weapon)).after_mobs(hooks);
     }
+    runs.rockets.step(hooks);
 }
 
 pub fn cast(scene: Scene, runs: *Runs, spell: combat.Cast) void {

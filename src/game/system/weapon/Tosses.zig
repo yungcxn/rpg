@@ -33,8 +33,9 @@ const Toss = struct {
     from: f32 = 0,
     up: f32 = 0,
     ticks: u16 = 1,
-    lies: u16 = 0,
+    lies: ?u16 = 0,
     turns: ?Turns = null,
+    rolls: bool = false,
 };
 
 list: [most]Toss = @splat(.{}),
@@ -42,16 +43,18 @@ list: [most]Toss = @splat(.{}),
 next: u8 = 0,
 
 /// `way` `one` long; `px` far, from `from` px off the ground `up` px higher, down again after
-/// `ticks` and on its back for `lies` more; what it meets takes `harm`
+/// `ticks` and on its back for `lies` more, null: free as it lands; what it meets takes
+/// `harm`, 0: it is thrown into nobody; `rolls`: it turns over however low, as it did when struck
 pub const Fling = struct {
     way: @Vector(2, i32),
     px: f32,
     from: f32 = 0,
     up: f32,
     ticks: u16,
-    lies: u16 = 12,
+    lies: ?u16 = 12,
     harm: u16 = 0,
     turns: ?Turns = .plain,
+    rolls: bool = false,
 };
 
 /// a small one flies, a big one only slides, what no grab takes stays on its feet
@@ -60,10 +63,14 @@ pub fn fling(self: *Tosses, context: Context, mob: u8, how: Fling) void {
     if (!scene.mobs.alive(mob)) return;
     const light = foe.light(scene.mobs, mob);
     const far: i32 = @intFromFloat((if (light) how.px else how.px / 4) * fixed.one);
-    const down = how.ticks + how.lies;
+    const down = how.ticks + (how.lies orelse 0);
     if (light) scene.mobs.grab(mob, scene.player.feet_middle(), down);
-    context.knocks.hurl(scene, mob, how.way, Mobs.push_for(far), how.harm);
+    const speed = Mobs.push_for(far);
+    if (how.harm > 0) {
+        context.knocks.hurl(scene, mob, how.way, speed, how.harm);
+    } else _ = scene.mobs.hurl(mob, fixed.scale(how.way, speed));
     if (!light or !foe.gripped(scene.mobs, mob)) return;
+    scene.mobs.in_hand.set(mob);
     self.forget(mob);
     self.list[self.next] = .{
         .live = true,
@@ -75,6 +82,7 @@ pub fn fling(self: *Tosses, context: Context, mob: u8, how: Fling) void {
         .ticks = how.ticks,
         .lies = how.lies,
         .turns = how.turns,
+        .rolls = how.rolls,
     };
     self.next = (self.next + 1) % most;
 }
@@ -107,13 +115,14 @@ pub fn step(self: *Tosses, scene: Scene) Mobs.Set {
         if (!toss.live) continue;
         const mob = toss.mob;
         const age = scene.tick -| toss.tick;
-        const down = toss.ticks + toss.lies;
+        const down = toss.ticks + (toss.lies orelse 0);
         if (mob >= scene.mobs.n or age > down) {
             toss.live = false;
             continue;
         }
         if (!scene.mobs.alive(mob)) continue;
-        if (!keeps_down(scene, mob, @intCast(down - age))) {
+        const free = toss.lies == null and age == down;
+        if (!free and !keeps_down(scene, mob, @intCast(down - age))) {
             toss.live = false;
             continue;
         }
@@ -121,7 +130,8 @@ pub fn step(self: *Tosses, scene: Scene) Mobs.Set {
         if (age < toss.ticks and fixed.dot(scene.mobs.aim[mob], toss.way) < 0) {
             scene.mobs.aim[mob] = fixed.scale(toss.way, goes_on);
         }
-        if (toss.up < turns_px or age < turns_from or age > toss.ticks) continue;
+        if (toss.up < turns_px and !toss.rolls) continue;
+        if (age < turns_from or age > toss.ticks) continue;
         const turns = toss.turns orelse continue;
         const off = scene.player.feet_middle() - scene.mobs.feet(mob);
         const sides = [4]SheetStrip.Dir{ .left, .up, .right, .down };
@@ -137,12 +147,11 @@ pub fn step(self: *Tosses, scene: Scene) Mobs.Set {
 // off its feet for `ticks` more at least; false: it is about something else
 fn keeps_down(scene: Scene, mob: u8, ticks: u16) bool {
     const mobs = scene.mobs;
-    // off its lawn it strikes nobody either
-    if (mobs.state[mob] == .blind) return true;
     if (!foe.gripped(mobs, mob)) mobs.grab(mob, scene.player.feet_middle(), ticks);
     if (!foe.gripped(mobs, mob)) return false;
     mobs.timer[mob] = @max(mobs.timer[mob], ticks);
     if (mobs.state[mob] == .stagger) mobs.held.set(mob);
+    mobs.in_hand.set(mob);
     return true;
 }
 

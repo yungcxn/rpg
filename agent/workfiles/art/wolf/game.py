@@ -8,8 +8,8 @@ from scene import *
 from multiprocessing import get_context
 from PIL import Image
 import stage
-FACINGS = ('down', 'up', 'right'); CELL, X0, Y0 = 128, 64, 88; GAME = os.path.join(ROOT, 'agent/scratch/wolf/game')
-beast.RISES = 9
+FACINGS = ('down', 'up', 'right'); CELL, X0, Y0 = 128, 64, 88; GAME = os.environ.get('GAME') or os.path.join(ROOT, 'agent/scratch/wolf/game')
+beast.RISES = 9; COAT = int(os.environ.get('COAT', 0))      # his body's level where it is not the weapon's
 RGB = {c: q[:3] for q, c in stage.BACK.items()}
 class Frame:
     """pose with its wave, breath (beast.cell's i), claws' colours, ticks of 1/60 s, lift px off the ground, go px he went ahead on it; hit: what lands.
@@ -19,7 +19,7 @@ class Frame:
 WEAR = {}                                            # name -> fn(level, state, facing, pose) -> props, draw of beast.cell_, set by a weapon's file
 FINISH = {}                                          # name -> fn(px, Frame, facing, level, marks) -> {'': body px, layer: px}: its stand-in letters become colours; every layer a png of its own
 def body(q):
-    f, level, pose, breath, cl, kit = q; props, draw = WEAR[kit[0]](level, kit[1], f, pose) if kit else (None, None); return beast.cell_(f, level, pose, breath, props, draw, cl, ('game', cl, kit))
+    f, level, pose, breath, cl, kit = q; props, draw = WEAR[kit[0]](level, kit[1], f, pose) if kit else (None, None); return beast.cell_(f, COAT or level, pose, breath, props, draw, cl, ('game', cl, kit))
 def seen(k, D, f, level):                            # {'': body px, 'smear': .., and FINISH's} of a frame: the smear behind him shows where he is not
     px, at = D[k.key(f, level)]; L = FINISH[k.kit[0]](px, k, f, level, at) if k.kit and k.kit[0] in FINISH else {'': px}; L[''] = {**L[''], **k.over}; behind, before = k.smear
     if getattr(k, 'low', False): L['under'] = behind; L['smear'] = before; return L       # under him and what he carries: drawn first

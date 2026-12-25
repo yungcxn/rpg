@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const Held = @import("engine:audio/Held.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
 const Meter = @import("engine:dev/Meter.zig");
 const audio_synth = @import("engine:audio/synth.zig");
@@ -199,6 +200,10 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
                 for (clip.swap) |pair| for (game.sounds.entries[0..game.sounds.len]) |*entry| {
                     if (entry.sound == pair[0]) entry.sound = pair[1];
                 };
+                for (&game.sounds.held) |*want| {
+                    if (want.loop == Held.none) continue;
+                    if (clip.mute.contains(@fromBackingInt(want.loop))) want.* = .{};
+                }
                 try log(&game, events);
                 game.hear(Dry{ .mixer = &mixer });
                 const frames = Mixer.tick_frames(game.tick);

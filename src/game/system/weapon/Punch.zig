@@ -511,7 +511,7 @@ fn toss(self: *Punch, context: Context, mob: u8, arc: Arc, far: i32, damage: u16
         .px = @floatFromInt(far),
         .up = arc.up,
         .ticks = arc.ticks,
-        .lies = 0,
+        .lies = null,
         .harm = damage / 2,
         .turns = null,
     });

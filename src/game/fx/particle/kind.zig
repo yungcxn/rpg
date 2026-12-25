@@ -64,6 +64,10 @@ pub const Id = enum(u8) {
     plume,
     // out of the beekeeper's comb
     honey,
+    // off a skeleton
+    bone_chip,
+    // off the hag as the stone climbs her or falls
+    stone,
     ember_flake,
     light_line,
     light_star,
@@ -72,7 +76,7 @@ pub const Id = enum(u8) {
 
 /// what a struck body bleeds (the mob row's `bleeds`): a machine oil, flesh blood, the same in
 /// all but colour (kb/design/forms.txt oil; view/fight/DotPen.zig its colours)
-pub const Bleed = enum { oil, blood };
+pub const Bleed = enum { oil, blood, bone };
 const mist_steps: []const Step = &.{
     look(.snow, .blob), look(.sky, .blob),  look(.sky, .blob),  look(.sky, .wide),
     look(.blue, .wide), look(.blue, .wide), look(.navy, .wide), look(.navy, .dot),
@@ -593,6 +597,26 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .life = .{ 50, 80 },
         .gravity = 0.1,
         .drag = 0.98,
+        .grip = 1,
+    },
+    .bone_chip = .{
+        .steps = &.{
+            look(.snow, .wide), look(.snow, .tall), look(.snow, .wide), look(.sand, .tall),
+            look(.sand, .dot),  look(.sand, .dot),  look(.rust, .dot),
+        },
+        .life = .{ 34, 56 },
+        .gravity = 0.14,
+        .drag = 0.96,
+        .grip = 1,
+    },
+    .stone = .{
+        .steps = &.{
+            look(.sky, .dot),  look(.blue, .wide), look(.blue, .tall), look(.navy, .wide),
+            look(.navy, .dot), look(.navy, .dot),
+        },
+        .life = .{ 36, 60 },
+        .gravity = 0.14,
+        .drag = 0.97,
         .grip = 1,
     },
     .ember_flake = .{

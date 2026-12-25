@@ -11,12 +11,15 @@ const art_form_cyborg = @import("../../../art/form/cyborg.zig");
 const cyborg_band = @import("../../../art/form/cyborg_band.zig");
 const Hands = @import("../../../art/form/cyborg/Hands.zig");
 const hands_rest = @import("../../../art/form/cyborg/hands/rest.zig");
+const cyborg_ink = @import("../../../art/form/cyborg/ink.zig");
 const cyborg_rest = @import("../../../art/form/cyborg/rest.zig");
 const Scratch = @import("../../../art/form/cyborg/Scratch.zig");
 const palette = @import("palette");
 const blink = @import("../../blink.zig");
 
 pub const max_sprites = 260;
+
+pub const hands = &hands_rest.hands;
 
 const window = 112;
 const flash = art_form_cyborg.look.hurt_flash;
@@ -146,7 +149,21 @@ pub fn hand(body: layout.Sprite, dir: SheetStrip.Dir) ?[2]f64 {
     return .{ feet[0] + own[0], feet[1] + own[1] };
 }
 
-fn feet_of(body: layout.Sprite) [2]f64 {
+/// where a load `off` px before the buster's mouth stands as he carries it, null: an arm's strip
+pub fn before_mouth(body: layout.Sprite, dir: SheetStrip.Dir, off: f64) ?[2]f64 {
+    const shown: layout.Cell = @bitCast(body.cell);
+    const held = held_at(place_of(.buster), .{
+        .feet = feet_of(body),
+        .dir = dir,
+        .index = cell_of(shown.tx, shown.ty) orelse return null,
+        .level = 0,
+        .t = 0,
+    });
+    return cyborg_ink.polar(cyborg_rest.mouth_of(held), held.deg, off);
+}
+
+/// his feet in the world under his own body
+pub fn feet_of(body: layout.Sprite) [2]f64 {
     const size: layout.Size = @bitCast(body.size);
     return .{
         @round(body.x) + @as(f64, @floatFromInt(size.w)) * layout.tile_px / 2,
@@ -204,7 +221,7 @@ fn facing_of(dir: SheetStrip.Dir) arm_band.Facing {
 }
 
 /// the body's own cell in the order of hands/rest.zig, null: an arm's strip
-fn cell_of(tx: u8, ty: u8) ?usize {
+pub fn cell_of(tx: u8, ty: u8) ?usize {
     if (ty != cyborg_band.band_row or tx >= 3 * cyborg_band.facing_tiles) return null;
     const along = tx % cyborg_band.facing_tiles;
     if (along < cyborg_band.dash_tx) return along / 2;
@@ -235,6 +252,23 @@ test "at rest: every cell of his own body has a hand in every facing, no arm's c
     }
     const band = arm_band.bands.get(.staff);
     try t.expectEqual(null, cell_of(band.tx, band.ty));
+}
+
+test "at rest: a load in a dash stands before the mouth he carries, none before an arm's strip" {
+    const t = std.testing;
+    const cell = @import("engine:sheet/cell.zig");
+    for ([_]SheetStrip.Dir{ .down, .up, .right, .left }) |dir| {
+        const strip = art_form_cyborg.look.roll.get(dir);
+        const body = cell.sprite(100, 60, cell.at(strip.tx, strip.ty), strip.w, strip.h);
+        const at = before_mouth(body, dir, 8).?;
+        const from = hand(body, dir).?;
+        const ahead = dir.ahead();
+        const far = (at[0] - from[0]) * ahead[0] + (at[1] - from[1]) * ahead[1];
+        try t.expect(far > 8 and far < 18);
+    }
+    const band = arm_band.bands.get(.buster);
+    const armed = cell.sprite(0, 0, cell.at(band.tx, band.ty), 3, 3);
+    try t.expectEqual(null, before_mouth(armed, .up, 8));
 }
 
 test "at rest: every arm at every level in every facing shows, inside its sprite budget" {

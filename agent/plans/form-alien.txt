@@ -164,17 +164,36 @@ workfiles/art/picks/alien-<weapon>-<move>-<level>.png). It wins over all above.
 A light tone never touches the outline as lime: that is the grass. What made the drawn bodies good:
 one line from foot to tip, a big calm head that leans, no trousers, no hands on hips, large flat
 planes of two or three tones, small slanted eyes. Modelled ones came out as men in costumes.
-A back (up) for the new bodies only once they are picked.
+Backs (up) are drawn for all seven (2026-12-25): art/picks/alien-shard-back, alien-colony-back.
 
-PAGE FOUR (in work, briefs: scratch/alien/brief5-shard.txt, brief5-eyes.txt)
-The Shard's body, refused three times (serpent; caster, glass, lode): slender, a clear face with
-brow, eyes, mouth, chin, the same at all levels, nothing over it; body and metal one idea. The rule
-It Learns and the scenes of shard.py stay.
-- a) fold, the Draper: one thin sheet, black outside, gold within, over his arm. Thrown over the
-  mob it clings, is snapped off and stands there creased as the mob.
-- b) lace, the Wirewright: copper wire, long neck in rings, a tail of wire. Wound round the mob,
-  which steps out of its cage; shapes hollow, the land seen through.
-- c) scale, the Shoal: hundreds of scales that live on a lean hunter and fly as fish swim; they
-  settle on the mob row by row and slide off as one.
-The Lure's small eyes as shots: a comet, b dart, c the artist's own; birth, smear, hit, rest; the
-beast, the coat and The Last One stay px for px.
+PICKED on page 4 (2026-12-25), wins over all above too
+- Shard: It Learns, the scenes of shard.py; the alien and metal the Shoal (body_scale.py,
+  metal_scale.py, scale.py): hundreds of scales live on a lean hunter and fly as fish swim, settle
+  on the mob row by row, slide off as one. 1: on arm, brow, spine. 2: a mane. 3: they swim round
+  him, and so do the shapes he holds in reserve.
+- Lure: the small eyes the Comet (eyes.py, set a): 1 water, 2 gold and fire, 3 black with a gold
+  edge, three arms of dark. The beast, the coat and The Last One stay px for px.
+
+IN GAME (planned 2026-12-25 from a read of the code; places and lines: scratch/alien/reach.txt)
+- his art goes the wolf's way: pictures in the body store, clips and frames as blobs, moves named by
+  the marks file (art/form/wolf/pack.zig, derive/wolf_pack.zig), no sheet tiles. Not the pirate's:
+  his tables name a body by u16 and fail past 65536.
+- room: the store holds 131072 bodies, 45638 were free on 12-25; the wolf alone took 67892. Seven
+  bodies at three levels are measured with one weapon first, before the other six are exported.
+- the kit has no exporter: a game.py on alien.py's cell(), with merged, export and split shaped as
+  the wolf's; tight.py's packing is reused.
+- mob states that exist: thrown (Tosses, Lifts), drawn to a point (weapon/foe.zig hold), a foe that
+  loses him (Blinds), lured to a point (fight/Annoy.zig aim), burn taken off a foe (Status.drop).
+- states to build: afloat for seconds with 1 to 3 stacks and circling a point (Plumb), a chain from
+  foe to foe with lengths (Nerve), a part that a felled light mob leaves lying (Colony; carry.zig
+  spawn_drop is near it).
+- order: exporter and the form's shell first (ring, change, people's words, light); then a weapon at
+  a time, cheapest in new rules first: Red Arms, Mantis, Lure, Plumb, Nerve, Colony, Shard last (one
+  mechanic a mob kind, 25 kinds by then more).
+- compiles though forgotten: player/look.zig form == lines, test_look.zig's skips, the dev weapon
+  command and its usage text, a ctl golden, a perf script.
+- the Comet as measured from his scenes (first guesses; a frame is 33 ms, two ticks): out
+  9 px a frame, home 7, led 2 to 3; it goes through whom it hits. Box 20x18 px, 26x18 on a big foe,
+  the same out, led and home; the same foe again after 16 frames; led only while it really moves.
+  At its goal, at rest and just before the crest it hurts no one. Led at level 1 it is slow.
+- the Colony's trades are drawn to the left and right only: each needs its way north and south.

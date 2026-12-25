@@ -9,7 +9,7 @@ else src/game/entity/mob/banger.zig 1
 else src/game/entity/mob/decoy.zig 1
 else src/game/entity/mob/Herd.zig 1
 else src/game/entity/mob/Reel.zig 1
-else src/game/entity/Mobs.zig 8
+else src/game/entity/Mobs.zig 6
 else src/game/fight/class.zig 1
 else src/game/fight/combat.zig 2
 else src/game/fight/weapon/boulderhead.zig 1
@@ -20,7 +20,6 @@ else src/game/system/fight/mob_turn.zig 2
 else src/game/system/fx/particle_sound.zig 1
 else src/game/system/weapon/Dreck.zig 1
 else src/game/system/weapon/Glowy.zig 1
-else src/game/system/weapon/Knocks.zig 1
 else src/game/system/weapon/moon.zig 1
 else src/game/system/weapon/Reach.zig 3
 else src/game/system/weapon/Wellchain.zig 2

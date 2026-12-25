@@ -19,7 +19,7 @@ WHOLE = ('claws_', 'night', 'howl')                  # these change the body its
 def wear(level, st, f, pose):
     (name, state), tone, breath, cl = st; props, draw = WEAR[name](level, state, f, pose)
     if tone is None or name not in WHOLE: return props, draw
-    def both(px, F, S, dep): draw and draw(px, F, S, dep); px['bare'] = beast.cell_(f, level, pose, breath, cl=cl)[0]
+    def both(px, F, S, dep): draw and draw(px, F, S, dep); px['bare'] = beast.cell_(f, COAT or level, pose, breath, cl=cl)[0]
     return props, both
 def finish(px, k, f, level, at):
     (name, state), tone, *_ = k.kit[1]; bare = px.get('bare'); px = {q: c for q, c in px.items() if q != 'bare'}; k = copy.copy(k); k.kit = (name, state)

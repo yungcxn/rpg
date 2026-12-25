@@ -62,6 +62,7 @@ fn command(ctx: *Ctx, out: *std.Io.Writer, args: []const []const u8) !void {
         }
         try hands.writer.writeAll("    },\n");
     }
+    try necks(ctx, &hands.writer, poses);
     try hands.writer.writeAll("};\n");
     for (std.enums.values(arm_band.Facing)) |facing| for (poses, 0..) |pose, index| {
         const rig = try rig_of(ctx, pose.name, facing);
@@ -133,6 +134,29 @@ fn hands_row(
         }
     }
     try out.writeAll("        },\n");
+}
+
+// where the neck sits a facing, and how far he leans: from the front and behind that is not seen,
+// it is the lean of the same frame seen from the side
+fn necks(ctx: *Ctx, out: *std.Io.Writer, poses: []const arm_band.Pose) !void {
+    try out.writeAll("    .neck = .{\n");
+    for (std.enums.values(arm_band.Facing)) |facing| {
+        try hands_row(ctx, out, poses, facing, "neck");
+    }
+    try out.writeAll("    },\n    .lean = &.{\n");
+    var spot: usize = 0;
+    for (poses, 0..) |pose, index| {
+        while (spot < arm_band.spot_of(poses, index)) : (spot += 1) {
+            try out.writeAll("        0,\n");
+        }
+        const rig = try rig_of(ctx, pose.name, .right);
+        for (pose.frames) |frame| {
+            const lean = @mod(rig.mark("neck", frame, 0, 0).angle + 90 + 180, 360) - 180;
+            try out.print("        {d},\n", .{@as(i16, @intFromFloat(@round(lean)))});
+            spot += 1;
+        }
+    }
+    try out.writeAll("    },\n");
 }
 
 fn render_poses(

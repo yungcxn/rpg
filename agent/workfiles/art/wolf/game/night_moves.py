@@ -36,7 +36,7 @@ def kit(me): return 'night', round(me.more)
 def wear(level, more, f, pose): m = types.SimpleNamespace(level=level, more=more, long=N.REACH[level], bare=False, dir=f, p=pose); return (lambda B, F: N.arms_(B, F, m)), (lambda px, F, S, dep: N.talons_(px, F, S, dep, m))
 import types
 def finish(px, k, f, level, at):                     # night.sky_ without its stars, and where it asked for the sky
-    hole = {}; sky, star = N.sky, N.star; m = types.SimpleNamespace(level=level, c=types.SimpleNamespace(t=k.t), x=0, y=k.lift, lift=k.lift, last=px, dark=0, at=at.__getitem__); L = {}
+    hole = {}; sky, star = N.sky, N.star; m = types.SimpleNamespace(level=level, coat=COAT or level, c=types.SimpleNamespace(t=k.t), x=0, y=k.lift, lift=k.lift, last=px, dark=0, at=at.__getitem__); L = {}
     def asked(x, y, *a): hole[round(x), round(y)] = 'W'; return sky(x, y, *a)
     N.star = lambda *a: None; N.sky = asked
     try:

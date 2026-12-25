@@ -466,7 +466,7 @@ design forms: the user's decisions on the forms (morphs)
     and load a status, x-mark-parts: one part a stroke, two the full X, the same at every level,
     one X a foe; stamped on the foe and piled over its head as the other stacks. No light spends it
     (the third light no longer opens the X; q and a 2026-12-24), only the heavy. Heavy (the user
-    2026-12-24): no charge; a coin is flipped, then every full X in view is shot at once, high noon.
+    2026-12-24): no charge; a coin is flipped, then every full X is shot at once, high noon.
     Heads: far wilder, and each foe that still stands keeps its full X for a follow up. Tails: the
     plain volley, the X are spent. One in two is heads, at every level (the user 2026-12-24).
     One coin throw for all (page 4). Where the foes stand decides the shooting: all ahead, High Noon
@@ -488,6 +488,12 @@ design forms: the user's decisions on the forms (morphs)
     never turns; a boss is only stopped. The captain's level 3 comet hits what it touches (24 px)
     and the two held. The ship always hangs at the top of the view, bow the way he last looked
     along x; facing up 30 px higher.
+  - rules asked in chat (the user 2026-12-25): the captain's ship past her last salvo: "Stays,
+    silent". The anchor's weight is seen, not paid for: normal speed at every level. The volley:
+    "for every still loaded mob, all - ever. too far away unloaded mobs ofc not": no cap, not only
+    those in view: every full X on a mob awake (Mobs.asleep); the beat halving from the seventh
+    ball is the session's. The form's time runs out in a hold: it lets go as if the key was
+    released, the blow lands with what was charged, then the change back; for every form.
 - the alien (the user 2026-12-24, replaces 12-23's four): seven weapons, the one in hand sets his
   body: Plumb the first grey one as he is, Red Arms the skirt, Mantis Arms the shell; Shard, Nerve
   and Colony a new body each; Lure the deep one made a lamp fish (q and a: same head and build, in
@@ -503,8 +509,11 @@ design forms: the user's decisions on the forms (morphs)
   eyes hit on the way out as on the way home, with the same light.
   Decided on page 3 (the user 2026-12-25): Plumb's body He Comes Apart, Colony's the Drifter, Red
   Arms' light held The Hedge, Lure's release The Last One as it is. The Lure's small eyes read as
-  shots: a smear, a trail, a hit of their own wherever they fly. The Shard's body is open again:
-  slender, with a clear face, never a mound or a pot; body and metal new.
+  shots: a smear, a trail, a hit of their own wherever they fly.
+  Decided on page 4 (the user 2026-12-25): the Shard's alien is the Shoal, a lean hunter with teeth
+  whose scales are the metal: they swim over a foe row by row and slide off as one. The Lure's eyes
+  are the Comet: torn from the crest, through the foe, a great eye tears open on whom it hits. Not
+  named on two pages, so taken: Red Arms' long legs, leap and heavies as on page 3.
   Two of them live off the mobs: Shard strikes with the learnt mob's own mechanic, every kind;
   Colony takes what a felled light mob leaves on the ground, every light kind.
   A mob added without its answer must not compile (the user 2026-12-24: "compilation refuses
@@ -554,6 +563,12 @@ design forms: the user's decisions on the forms (morphs)
     while its shield is not cracked; the buried bone comes back blunt if he leaves early; a warm
     light on him as he changes at night.
   Out for now, as a weapon idea at all: the Oldest (code: workfiles/art/wolf/shelved/).
+- werewolf levels and tree (the user 2026-12-25, q and a): his body has a branch of its own, apart
+  from his weapons; each weapon has its own branch and level, and so it shall be for every morph
+  (vampire: yes; cyborg: buster, punch and saber only; pirate, leopard: none yet). A body level is
+  like the vampire's: a tenth more time as wolf, no more damage, no more speed. One passive, Word
+  Gets Round, at one body level (3, the session's reading of "2 or 3 only"), with no steps: who sees
+  him fell a foe gets one stack of fearshock. Nodes that do nothing go out.
 - zombie (the user 2026-12-25): every attack is a weapon's; his dash is the lurch, with a hitbox, an
   attack by itself. Out: bare hands, losing flesh, the risen dead, What They Left in Him, growth,
   clock, mirror, drum. Levels: the thorn. Weapons: sword Driven Through, irons It Keeps Coming, arm

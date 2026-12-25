@@ -114,6 +114,8 @@ jolted: [entity_mob.max]u32 = @splat(0),
 bump: [entity_mob.max]u8 = @splat(no_bump),
 // gripped (grab): held through its stagger, it can't tuck into a guard; a fresh stagger lets go
 held: std.StaticBitSet(entity_mob.max) = .empty,
+// in an arm's grip or thrown by one this tick (system/weapon/foe.zig, Tosses.zig)
+in_hand: Set = .empty,
 // ticks the flood has held each (system/world/tide.zig), `under` once it went down in it
 flood: [entity_mob.max]u8 = @splat(0),
 quiet: bool = false,
@@ -524,10 +526,7 @@ pub fn landed(self: *Mobs, i: usize) void {
 /// held on a blade (Dreck's stuck twist, Shears' snap): a struck one stands where it is,
 /// still reeling, for `ticks` more at least
 pub fn pin(self: *Mobs, i: usize, ticks: u16) void {
-    switch (self.state[i]) {
-        .stagger, .open, .flipped => {},
-        else => return,
-    }
+    if (!self.reeling(i)) return;
     self.aim[i] = .{ 0, 0 };
     self.timer[i] = @max(self.timer[i], ticks);
 }
@@ -567,23 +566,27 @@ pub fn stagger(self: *Mobs, i: usize, from: @Vector(2, i32)) bool {
     self.aim[i] = fixed.scale(fixed.unit(mid - from), stagger_push);
     return true;
 }
+
+/// it goes where a blow, a throw or a grip takes it, not its own way: off its lawn too
+pub fn reeling(self: *const Mobs, i: usize) bool {
+    return self.state[i] == .stagger or self.open(i);
+}
+
 /// a blow or a grip still moves it
 pub fn flung(self: *const Mobs, i: usize) bool {
-    const state = self.state[i];
-    const carried = state == .stagger or state == .open or state == .flipped;
-    return carried and @reduce(.Or, self.aim[i] != @as(@Vector(2, i32), .{ 0, 0 }));
+    return self.reeling(i) and @reduce(.Or, self.aim[i] != @as(@Vector(2, i32), .{ 0, 0 }));
 }
 
 /// thrown along `push` (subpixels a tick, fading as a stagger push) by a move's knock
-/// (system/weapon/Knocks.zig): a free one with the plain chase staggers for it, a staggered,
-/// opened or flipped one keeps its state; a guard, a roll or a kind's own stance holds its ground
+/// (system/weapon/Knocks.zig): a free one with the plain chase staggers for it, one that reels
+/// keeps its state; a guard, a roll or a kind's own stance holds its ground
 pub fn hurl(self: *Mobs, i: usize, push: @Vector(2, i32)) bool {
     if (!self.alive(i) or self.aloft(i)) return false;
     const kind = self.row(i);
     const own = kind.blast != null or kind.beam != null or kind.decoy != null or kind.winding;
     switch (self.state[i]) {
         .open, .flipped => {},
-        .stagger => self.timer[i] = @max(self.timer[i], stagger_ticks),
+        .stagger, .blind => self.timer[i] = @max(self.timer[i], stagger_ticks),
         .patrol, .alert, .chase, .windup, .lunge, .recover => {
             if (own) return false;
             self.state[i] = .stagger;
@@ -605,13 +608,10 @@ pub fn parried(self: *Mobs, i: usize, from: @Vector(2, i32)) void {
     self.aim[i] = fixed.scale(fixed.unit(mid - from), parry_push);
 }
 
-/// a struck mob already moving (staggered, opened, flipped) dragged `length` subpixels toward
+/// a struck mob already moving (it reels) dragged `length` subpixels toward
 /// `to` over the ticks it still moves (Fallow's hook); one standing its ground is not
 pub fn pull(self: *Mobs, i: usize, to: @Vector(2, i32), length: i32) void {
-    switch (self.state[i]) {
-        .stagger, .open, .flipped => {},
-        else => return,
-    }
+    if (!self.reeling(i)) return;
     const left = self.timer[i];
     if (left == 0) return;
     const push = push_over(length, left);
@@ -1031,6 +1031,9 @@ test {
     _ = @import("mob/hellhound.zig");
     _ = @import("mob/gunslinger.zig");
     _ = @import("mob/beekeeper.zig");
+    _ = @import("mob/skeleton.zig");
+    _ = @import("mob/hag.zig");
+    _ = @import("mob/cursed.zig");
     _ = @import("Grove.zig");
     _ = @import("mob/test_collie.zig");
 }

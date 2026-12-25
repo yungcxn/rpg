@@ -101,7 +101,7 @@ pub fn flings(wheel: *Wheel, context: Context, mob: u8, how: Fling) void {
         .px = how.px,
         .up = how.up,
         .ticks = how.ticks,
-        .lies = 0,
+        .lies = null,
         .harm = how.harm,
     });
 }

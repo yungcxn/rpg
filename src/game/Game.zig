@@ -49,6 +49,7 @@ const sound = @import("system/player/sound.zig");
 const BootFire = @import("system/player/BootFire.zig");
 const Rise = @import("system/player/Rise.zig");
 const SystemFormWolfChange = @import("system/form/wolf/Change.zig");
+const Word = @import("system/form/wolf/Word.zig");
 const listener = @import("system/world/listener.zig");
 const menus = @import("system/menus.zig");
 const system_weapon = @import("system/weapon.zig");
@@ -156,6 +157,7 @@ runs: system_weapon.Runs = .{},
 boots: BootFire = .{},
 rise: Rise = .{},
 change: SystemFormWolfChange = .{},
+word: Word = .{},
 ring: FxRing = .{},
 numbers: Numbers = .{},
 combo: Combo = .{},
@@ -451,20 +453,20 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
         self.teach(.cycle);
     }
     if (self.talk) |*talk| {
-        input = .{};
+        input = .{ .blanked = true };
         if (!self.talk_tick(talk, talk.speech(), interact_pressed)) self.talk = null;
     } else if (bag or self.windows.open(.bag)) {
-        input = .{};
+        input = .{ .blanked = true };
         menus.bag(self.menu_context(), bag, esc, nav, interact_pressed);
     } else if (interact_pressed and self.carry.held != null) {
         fight_carry.throw(self.make_scene());
-        input = .{};
+        input = .{ .blanked = true };
     } else if (interact_pressed) {
         const palm_full = self.runs.thrower.bears_any();
         const lifts = if (palm_full) null else fight_carry.object_in_reach(self.make_scene());
         if (lifts) |object| {
             fight_carry.lift(self.make_scene(), object);
-            input = .{};
+            input = .{ .blanked = true };
         } else if (interact.pickup_in_reach(&self.player, &self.progress)) |pickup| {
             const id = game_overworld.built.pickup_item[pickup];
             const about = item_catalog.table.getPtrConst(id);
@@ -475,26 +477,28 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
                 if (about.scroll != null) self.teach(.scroll);
                 if (about.effect != .none) self.teach(.use);
             }
-            input = .{};
+            input = .{ .blanked = true };
         } else if (interact.interactable_in_reach(&self.player)) |interactable| {
             interact.use_interactable(self.make_scene(), &self.talk, interactable);
-            input = .{};
+            input = .{ .blanked = true };
         } else if (interact.can_talk(&self.player)) {
             interact.talk_to(self.make_scene(), &self.talk, .princess);
             self.sounds.insert(.page);
-            input = .{};
+            input = .{ .blanked = true };
         } else if (use.use_held(self.make_scene())) {
-            input = .{};
+            input = .{ .blanked = true };
         }
     }
     if (self.carry.held != null) input.press = .none;
     input.press = self.runs.glowy.bare(self.make_scene(), input.press);
+    input.press = self.runs.buster.bare(self.make_scene(), input.press);
     const held = self.player.fighter();
     input.press = self.runs.kittygun.bare(held, input.press);
     input = self.runs.glove.hands(self.make_scene(), held, input);
     input = self.runs.thrower.hands(&self.player, input);
     if (self.grip != null) input = .{};
-    if (self.carry.hold.lift > 0) input = .{ .x = 0, .y = 0, .wade = input.wade };
+    if (self.carry.hold.lift > 0) input = .{ .wade = input.wade, .blanked = true };
+    input.drops_load = self.carry.held != null;
     input.tired = self.vitals.stamina == 0;
     const walks_from = class.by_weapon.getPtrConst(self.player.fighter()).walks_from;
     const level = 1 + self.skilltree.blade_gain(self.player.fighter());
@@ -529,9 +533,9 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     // what his weapons left standing stays on the other side
     if (hollow.step(scene, &self.passing, &input)) system_weapon.reset(scene, &self.runs);
     tide.remember(scene, &self.dry);
-    if (tide.drown(scene, &self.drowning, self.dry, &input)) {
-        system_weapon.reset(scene, &self.runs);
-    }
+    const given_back = tide.drown(scene, &self.drowning, self.dry, &input);
+    self.runs.rockets.drowns = self.drowning != null;
+    if (given_back) system_weapon.reset(scene, &self.runs);
     const may_hop = input.y > 0 and self.player.ledge_hop == null and self.player.mode != .roll;
     if (may_hop) self.ledge_hop();
     const frame = player_look.frame(&self.player);
@@ -618,8 +622,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     if (self.player.events.started) |move| {
         const spec = self.player.spec();
         const weapon = self.player.fighter();
-        const own = system_form.release_sound(weapon, move);
-        const swing = own orelse fight_hit.swing_of(weapon, spec.motion);
+        const swing = fight_hit.swing_of(weapon, spec.motion);
         const again = striding == move;
         const swings = spec.cast == .none and !class.by_weapon.getPtrConst(weapon).own_swings;
         if (move != .parry and swings and !again) {
@@ -687,6 +690,7 @@ fn step_mobs(self: *Game) void {
         &runs.ring.bitten,
     );
     system_weapon.after_mobs(scene, runs);
+    self.word.step(scene);
     lap.end(.mobs);
     system_world_cloud.step(self.make_scene());
     lap.end(.particles);
@@ -878,6 +882,9 @@ test {
     _ = @import("system/fight/mob/test_wolves.zig");
     _ = @import("system/fight/mob/test_vultures.zig");
     _ = @import("system/fight/mob/test_beekeeper.zig");
+    _ = @import("system/fight/mob/test_skeleton.zig");
+    _ = @import("system/fight/mob/test_hag.zig");
+    _ = @import("system/fight/mob/test_cursed.zig");
     _ = @import("system/form/test_wolf.zig");
     _ = @import("system/form/test_cyborg.zig");
     _ = @import("system/fx/test_particle.zig");

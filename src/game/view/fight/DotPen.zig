@@ -26,6 +26,16 @@ const oil = blk: {
     break :blk map;
 };
 
+// a dead thing's: dry chips where flesh bleeds
+const bone = blk: {
+    var map: [16]palette.Color = undefined;
+    for (&map, 0..) |*to, i| to.* = @fromBackingInt(@intCast(i));
+    map[@backingInt(palette.Color.red)] = .sand;
+    map[@backingInt(palette.Color.wine)] = .rust;
+    map[@backingInt(palette.Color.pink)] = .snow;
+    break :blk map;
+};
+
 /// blood gone cold: a vein with no wound under it, a sword called with no blood to pay it
 pub const cold = blk: {
     var map: [16]palette.Color = undefined;
@@ -41,6 +51,7 @@ pub fn remap_of(bleeds: particle_kind.Bleed) ?*const [16]palette.Color {
     return switch (bleeds) {
         .blood => null,
         .oil => &oil,
+        .bone => &bone,
     };
 }
 

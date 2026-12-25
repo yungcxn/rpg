@@ -119,3 +119,53 @@ POSES = {
 }
 
 globals().update(B.shots(POSES))
+
+
+# the camera looks along the ground: an arm thrust ahead shows its fist before his chest from the
+# front and behind. There it goes where the ball stands on the screen: up past his head as he turns
+# his back, down before his knees as he faces us. name: {facing: {frame: changes}}
+def reach(body, **change):
+    lean = change.pop("lean", body["pivot"][0])
+    arm = change.pop("arm")
+    return dict(body, pivot=(lean, 0, 0), upperarm_R=(arm - lean, 0, change.pop("out", 0)),
+                forearm_R=(change.pop("elbow", -4), 0, 0), **change)
+
+
+UP = dict(arm=-150, out=-30)
+KICK = dict(arm=-172, out=-16)
+DOWN = dict(arm=-34, elbow=-6)
+BACK = dict(arm=40, out=-52, elbow=-60)
+HIT = dict(arm=-30, elbow=-2, out=-8)
+TURNED = {
+    "bu_aim2": {"up": UP, "down": dict(DOWN, elbow=-14)},
+    "bu_aim3": {"up": UP, "down": dict(DOWN, elbow=-10)},
+    "bu_tap": {"up": {0: UP, 1: KICK, 2: UP}, "down": {0: DOWN, 1: dict(arm=-62, elbow=-10), 2: DOWN}},
+    "bu_fire": {"up": {0: UP, 1: KICK, 2: KICK, 3: UP},
+                "down": {0: DOWN, 1: dict(arm=-80, elbow=-12), 2: dict(arm=-62, elbow=-14), 3: DOWN}},
+    "bu_full": {"up": {0: UP, 1: UP, 2: KICK, 3: KICK, 5: dict(UP, arm=-120)},
+                "down": {0: DOWN, 1: dict(DOWN, arm=-52)}},
+    "bu_push": {"up": {1: UP, 2: dict(UP, arm=-130, elbow=-20)}, "down": {1: DOWN}},
+    "bu_jab": {"up": {2: UP, 3: UP}, "down": {1: BACK, 2: HIT, 3: HIT}},
+    "bu_backfist": {"up": {2: UP, 3: UP}, "down": {2: HIT, 3: HIT}},
+    "bu_deep": {"up": {2: UP, 3: KICK}, "down": {0: BACK, 1: dict(BACK, lean=30), 2: HIT, 3: dict(HIT, arm=-50)}},
+    "bu_snap": {"down": {1: BACK}},
+    "bu_clench": {"up": {0: UP}},
+}
+
+
+def turn(name, facing, frames):
+    how = TURNED.get(name, {}).get(facing)
+    if how is None:
+        return None
+    if isinstance(next(iter(how)), str):
+        how = {i: how for i in range(len(frames))}
+    return [reach(f, **how[i]) if i in how else f for i, f in enumerate(frames)]
+
+
+for _n, (_shot, _action, _facing, _ticks, _hidden) in enumerate(SHOTS):
+    _frames = turn(_action, _facing, POSES.get(_action, ()))
+    if _frames:
+        # all poses stand on one line of time
+        _own = [t + {"down": 300, "up": 600}[_facing] for t in _ticks]
+        ACTIONS[_shot] = [(t, K.pose(**f)) for t, f in zip(_own, _frames)]
+        SHOTS[_n] = (_shot, _shot, _facing, _own, _hidden)

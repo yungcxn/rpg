@@ -15,6 +15,7 @@ const foe = @import("foe.zig");
 const world_grid = @import("../../world/grid.zig");
 const Kind = @import("../../entity/mob.zig").Kind;
 const test_wheel = @import("test_wheel.zig");
+const test_rockets = @import("test_rockets.zig");
 const Tower = @import("Thrower/Tower.zig");
 
 const dirs = std.enums.values(SheetStrip.Dir);
@@ -254,6 +255,7 @@ fn let_go(game: *Game, ripe: bool) !void {
 test "thrower: let go as it leans ahead it falls on the row, else on him, and nobody is struck" {
     for (levels) |level| for (dirs) |dir| for ([_]bool{ true, false }) |ripe| {
         var game = try stacked(level, dir);
+        test_rockets.held_back(&game);
         try let_go(&game, ripe);
         // who stands in its way
         const last: usize = 3;
@@ -511,7 +513,7 @@ test "thrower: whom he threw strikes nobody until it stands again, and lands ahe
                     ahead_px(&game, toss.mob),
                 });
                 const age = game.tick -| toss.tick;
-                if (age < toss.ticks + toss.lies) {
+                if (age < toss.ticks + (toss.lies orelse 0)) {
                     try t.expect(foe.gripped(&game.mobs, toss.mob));
                 }
                 // whatever it flies into, it does not come back at him

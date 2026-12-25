@@ -151,8 +151,8 @@ def sky_(me):                                        # the stand-in letters beco
             else: o[x, y] = RIM[l][c == '3' and l > 1 and noise2(x, y + t // 6, 2) > (.45 if l == 2 else .74)] if edge and (c != '1' or noise2(x, y + t // 6, 1) > .4) else sky(x + X, y + Y, t, l, 4)
         elif c in T: o[x, y] = T[c]
         elif c == 'k' and l == 3 and any(px.get((x + a, y + b), '.') in '123' for a, b in N4) and any((x + a, y + b) not in px for a, b in N4): o[x, y] = 'b' if noise2(x, y + t // 5, 3) > .55 else 'k'
-        elif me.dark and l == 1: o[x, y] = c if c in 'so' or (c == 'W' and y < -8) else ('kn' if l == 3 else 'nk')[not (any((x + a, y + b) not in px for a, b in N4) or c in 'ue')] if noise2(x, y, 8) < me.dark else c
-    if me.dark and l > 1:                            # one flat black beast: two eyes, three white tips a hand
+        elif me.dark and getattr(me, 'coat', l) == 1: o[x, y] = c if c in 'so' or (c == 'W' and y < -8) else ('kn' if l == 3 else 'nk')[not (any((x + a, y + b) not in px for a, b in N4) or c in 'ue')] if noise2(x, y, 8) < me.dark else c
+    if me.dark and getattr(me, 'coat', l) > 1:                            # one flat black beast: two eyes, three white tips a hand
         eyes = [q for q, c in px.items() if c in 'so' and q[1] < me.at('mouth')[1] + 1]
         for q, c in px.items():
             if noise2(*q, 8) < me.dark * 1.05: o[q] = 'W' if c == '7' else c if q in eyes or (c == 'W' and q[1] < -8) else 'k'

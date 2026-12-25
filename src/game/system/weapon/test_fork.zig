@@ -163,3 +163,12 @@ test "held he walks the pattern on, it holds who stands on it; let go it throws,
         try t.expectEqual(rolls, game.mobs.hp[0] == whole);
     };
 }
+
+test "a silent fork stamped on strikes who stands close, a foe far over the land is left alone" {
+    var game = start(1, &.{ .{ .ahead = 20 }, .{ .ahead = 9000 } });
+    const whole = [2]u16{ game.mobs.hp[0], game.mobs.hp[1] };
+    run(&game, .heavy, 1);
+    run(&game, null, 40);
+    try t.expect(game.mobs.hp[0] < whole[0]);
+    try t.expectEqual(whole[1], game.mobs.hp[1]);
+}

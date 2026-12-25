@@ -66,6 +66,10 @@ pub const Input = struct {
     run: bool = false,
     press: combat.Press = .none,
     attack_held: bool = false,
+    /// his keys are not read (a talk, the bag, a pot lifted): none counts as let go, a load waits
+    blanked: bool = false,
+    /// his hands are full: a load is lost
+    drops_load: bool = false,
     // charges a heavy that charges, or any scroll's heavy
     heavy_held: bool = false,
     wade: bool = false,
@@ -395,10 +399,14 @@ pub fn keys(self: *const Player) ?*const combat.Keys {
 
 // the hold charges in any mode but a change; letting go makes the press of the level reached
 fn charge_step(self: *Player, input: Input) bool {
-    if (!self.releases() or self.mode == .morph) {
+    const loads = self.releases();
+    if (!loads or self.mode == .morph or input.drops_load) {
+        if (loads and self.buffered == .light) self.buffered = .none;
         self.arms.charge = 0;
+        self.arms.release_stage = null;
         return false;
     }
+    if (input.blanked) return false;
     const cap = self.arms.levels.get(self.in_hand().?);
     if (input.attack_held) {
         self.arms.charge = @min(self.arms.charge + 1, load.top(cap));
@@ -640,6 +648,7 @@ pub fn stick(self: *const Player, input: Input) branch.Stick {
 }
 
 fn held_key(self: *const Player, input: Input) bool {
+    if (input.blanked) return self.hold;
     return if (self.hold_heavy) input.heavy_held else input.attack_held;
 }
 
@@ -860,6 +869,7 @@ fn begin(
 ) bool {
     const press = self.buffered;
     if (press == .none) return false;
+    if (press == .light) self.arms.release_stage = null;
 
     if (press != .roll and !self.armed()) {
         self.buffered = .none;
@@ -943,7 +953,7 @@ fn begin(
     self.niche.taut = false;
     self.niche.held_ticks = 0;
     self.events.started = move;
-    self.events.spend = cost;
+    self.events.spend = if (self.spec().niche.pays_late) 0 else cost;
 
     if (carries(move)) {
         self.entry_step = @min(self.last_step, self.rolling.speed);
@@ -1108,11 +1118,16 @@ pub fn drunk(self: *Player, hp: u16) u16 {
     return self.blood.healed(hp, self.coat_index());
 }
 
-/// form time parts a tick: his own body levels stretch the vampire's (the user 2026-12-23)
+/// form time parts a tick: his own body levels stretch the vampire's and the werewolf's (the user
+/// 2026-12-23, 12-25)
 pub fn form_drain(self: *const Player) i32 {
     const drain = self.shape().drain;
-    if (self.form != .vampire) return drain;
-    return @divExact(drain * (10 - @as(i32, @intCast(self.coat_index()))), 10);
+    const tenths: i32 = switch (self.form) {
+        .vampire => @intCast(self.coat_index()),
+        .wolf => player_form_wolf.level(self) - 1,
+        .human, .cyborg, .leopard, .pirate => return drain,
+    };
+    return @divExact(drain * (10 - tenths), 10);
 }
 
 pub fn morph_len(self: *const Player) u32 {

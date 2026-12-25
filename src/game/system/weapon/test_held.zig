@@ -12,6 +12,7 @@ const Kind = @import("../../entity/mob.zig").Kind;
 const mob_kind = @import("../../entity/mob/kind.zig");
 const test_util = @import("../test_util.zig");
 const test_wheel = @import("test_wheel.zig");
+const Context = @import("Context.zig");
 const foe = @import("foe.zig");
 const world_grid = @import("../../world/grid.zig");
 const hurt = @import("../fight/hurt.zig");
@@ -77,8 +78,7 @@ fn check(game: *const Game, off: *Off) !void {
         else
             false;
         off.grip[i] = if (held) off.grip[i] + 1 else 0;
-        const harmless = gripped or !game.mobs.alive(i) or game.mobs.state[i] == .blind;
-        const flies = !harmless and up_px(game, i) > 1;
+        const flies = game.mobs.alive(i) and !gripped and up_px(game, i) > 1;
         off.air[i] = if (flies) off.air[i] + 1 else 0;
         errdefer std.debug.print("mob {d} {t} {t} {t} {t}+{d} off {d} air {d} up {d}\n", .{
             i,
@@ -135,8 +135,10 @@ fn plays(arm: Arm, kind: Kind, seed: u64, still: bool) !void {
 }
 
 // one that goes its own way off its lawn, in its guard, on a wire, in a move of its own, up in the
-// air, under a swarm
-const kinds = [_]Kind{ .grazer, .crab, .kite, .imp, .vultures, .beekeeper };
+// air, under a swarm, in a heap, in stone, with a blade in it
+const kinds = [_]Kind{
+    .grazer, .crab, .kite, .imp, .vultures, .beekeeper, .skeleton, .hag, .cursed,
+};
 
 test "held: any keys, any foes: whom an arm holds reels in its grip, whom it threw in the air" {
     for (arms) |arm| for (kinds) |kind| {
@@ -251,7 +253,7 @@ test "held: a wall between them takes the towed one off the line" {
 
 const Out = enum { rolls_by, leaves_its_lawn, dies };
 
-test "held: whom the ball of glass can not hold is not in it: rolling, off its lawn, dead" {
+test "held: the ball of glass holds a grazer off its lawn, not one rolling or dead" {
     for ([_]u2{ 2, 3 }) |level| for (std.enums.values(Out)) |out| {
         var game = armed(.pipe, level, .right);
         test_wheel.placed(&game, if (out == .leaves_its_lawn) .grazer else .crab, 1, .{.{ 90, 0 }});
@@ -284,4 +286,44 @@ fn holds_any(game: *const Game) bool {
     if (game.runs.fork.pattern.state == .open or game.runs.umbrella.drops > 0) return true;
     for (0..game.mobs.n) |i| if (held_at(game, i) != null) return true;
     return false;
+}
+
+const Taken = enum { thrown, dragged, tossed };
+
+test "held: a grazer off its lawn is thrown, dragged and tossed as far as one on it" {
+    for (std.enums.values(Taken)) |taken| {
+        var far: [2]i32 = undefined;
+        for (&far, [_]bool{ false, true }) |*moved, strays| {
+            var game = armed(.pipe, 1, .right);
+            test_wheel.placed(&game, .grazer, 1, .{.{ 40, 0 }});
+            test_util.still(&game, 0);
+            if (strays) {
+                game.mobs.home[0][0] -= 2 * mob_kind.table.get(.grazer).lawn.?.lone;
+                game.mobs.state[0] = .blind;
+                game.mobs.timer[0] = 40;
+            }
+            const from = game.mobs.middle(0);
+            const to = from + fixed.from_px(.{ 30, 0 });
+            const scene = game.make_scene();
+            const way: @Vector(2, i32) = .{ fixed.one, 0 };
+            switch (taken) {
+                .thrown => game.runs.knocks.hurl(scene, 0, way, fixed.sub(4), 0),
+                .tossed => game.runs.punch.tosses.fling(
+                    Context.of(scene, &game.runs.knocks),
+                    0,
+                    .{ .way = way, .px = 30, .up = 12, .ticks = 14 },
+                ),
+                .dragged => {},
+            }
+            for (0..14) |_| {
+                if (taken == .dragged) foe.hold(game.make_scene(), 0, to, 3 * fixed.one);
+                game.step(.empty);
+                if (taken != .thrown) try t.expect(foe.gripped(&game.mobs, 0));
+            }
+            moved.* = game.mobs.middle(0)[0] - from[0];
+        }
+        errdefer std.debug.print("{t} on its lawn {d} off it {d}\n", .{ taken, far[0], far[1] });
+        try t.expect(far[1] > 12 * fixed.one);
+        try t.expect(@abs(far[0] - far[1]) < 3 * fixed.one);
+    }
 }

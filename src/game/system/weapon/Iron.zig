@@ -574,7 +574,7 @@ fn throws(self: *Iron, context: Context, i: usize, way: @Vector(2, i32), how: Th
         .px = @floatFromInt(how.px),
         .up = how.up,
         .ticks = how.ticks,
-        .lies = 0,
+        .lies = null,
         .harm = how.harm,
         .turns = if (how.up > quick_up) .quick else .slow,
     });

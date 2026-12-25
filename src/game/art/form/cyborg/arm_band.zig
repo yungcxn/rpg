@@ -65,7 +65,10 @@ pub const Band = struct {
         const column = (tx - band.tx) / cell;
         const row = (ty - band.ty) / cell;
         if (column >= columns or row >= band.lines * facings) return null;
-        return @as(usize, row % band.lines) * columns + column;
+        // a facing's few lines taken off by turns: an arm not known before would be a divide
+        var line = row;
+        while (line >= band.lines) line -= band.lines;
+        return @as(usize, line) * columns + column;
     }
 };
 

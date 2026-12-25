@@ -69,6 +69,9 @@ const kind_files = std.EnumArray(entity_mob.Kind, type).init(.{
     .wolves = @import("mob/wolves.zig"),
     .vultures = @import("mob/vultures.zig"),
     .beekeeper = @import("mob/beekeeper.zig"),
+    .skeleton = @import("mob/skeleton.zig"),
+    .hag = @import("mob/hag.zig"),
+    .cursed = @import("mob/cursed.zig"),
 });
 
 pub const eye = eye: {
@@ -460,7 +463,7 @@ pub fn eye_light(
     i: usize,
 ) ?layout.Light {
     // flesh has no lamp to tell by
-    if (mobs.row(i).bleeds == .blood or statuses.is_stunned(.mob(i))) return null;
+    if (mobs.row(i).bleeds != .oil or statuses.is_stunned(.mob(i))) return null;
     const winding = mobs.state[i] == .windup;
     const snow = mobs.state[i] == .hiss and mobs.timer[i] <= view_mob_banger.snow_ticks;
     const flash = mobs.state[i] == .bang;

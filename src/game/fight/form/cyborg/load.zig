@@ -2,12 +2,15 @@
 
 const std = @import("std");
 const combat = @import("../../combat.zig");
+const Body = @import("../../../art/form/cyborg/Body.zig");
 
 pub const stages = 5;
 /// ticks of holding each stage takes: 0.6, 1.4, 2.4, 3.6, 5.0 s; before the first it is the tap
 pub const at = [stages]u16{ 36, 84, 144, 216, 300 };
 /// held this long the arm shows its load: a tap never does
 pub const shown_from = 8;
+/// the body shown under a load by its stage, the first before any is reached
+pub const Bodies = [stages + 1]*const Body;
 /// the stages a weapon level opens
 const opened = [3]u3{ 1, 3, stages };
 

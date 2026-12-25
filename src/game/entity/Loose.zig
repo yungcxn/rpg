@@ -76,6 +76,21 @@ pub const Kind = enum(u8) {
     swarm_gone,
     comb,
     wax,
+    // the skeleton's: a part of him flung, on its way home over the ground, on its last leap, dust;
+    // a lump of him at his end
+    bone_flies,
+    bone_creeps,
+    bone_leaps,
+    bone_dust,
+    bone_bit,
+    // the hag's: a piece she broke into, her veil, the candle out of her hand
+    shard,
+    veil,
+    stub,
+    // the cursed swordsman's: a cut in the turf, the black under his knees, what he leaves
+    gash,
+    gore,
+    relic,
 };
 
 /// each mob's own of them, so that its switch names no other's
@@ -99,6 +114,9 @@ pub const Hellhound = enum {
 
 pub const Gunslinger = enum { slug, slug_sent, hat, eye, iron };
 pub const Beekeeper = enum { swarm, swarm_lost, swarm_home, swarm_gone, comb, wax };
+pub const Skeleton = enum { bone_flies, bone_creeps, bone_leaps, bone_dust, bone_bit };
+pub const Hag = enum { shard, veil, stub };
+pub const Cursed = enum { gash, gore, relic };
 
 /// the thing as one of its mob's own
 pub fn part(comptime kind: Kind) PartOf(kind) {
@@ -107,8 +125,8 @@ pub fn part(comptime kind: Kind) PartOf(kind) {
 
 fn PartOf(comptime kind: Kind) type {
     const owners = .{
-        Ogre,       Cobra,     Suit, Demon, Berserker, Sackman, Headless, Imp, Hellhound,
-        Gunslinger, Beekeeper,
+        Ogre,       Cobra,     Suit,     Demon, Berserker, Sackman, Headless, Imp, Hellhound,
+        Gunslinger, Beekeeper, Skeleton, Hag,   Cursed,
     };
     for (owners) |Own| {
         if (@hasField(Own, @tagName(kind))) return Own;
@@ -165,6 +183,17 @@ pub const life = std.EnumArray(Kind, u16).init(.{
     .swarm_gone = 110,
     .comb = 600,
     .wax = 800,
+    .bone_flies = 16,
+    .bone_creeps = 300,
+    .bone_leaps = 12,
+    .bone_dust = 400,
+    .bone_bit = 240,
+    .shard = 800,
+    .veil = 500,
+    .stub = 180,
+    .gash = 420,
+    .gore = 420,
+    .relic = 800,
 });
 
 /// whom a thing struck, once each: the mobs, then the player

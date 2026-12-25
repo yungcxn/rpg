@@ -1,10 +1,37 @@
 # metal_scale.py: the Shoal's metal over the scenes of shard.py: hundreds of scales that lie on him and fly as fish swim. rows of overlapping scales, a light that runs
 # over them; they stand up as it strikes and lie down again from the tip back; loose, each is a sickle that flashes as it turns over. wear(level) puts it on
 import inspect, math, random
-import shard, metal, scene, body_scale
-from metal import way, lit, rim, marks, line
+import shard, scene, body_scale
 from scene import Cell, EASE, soft, noise2, P, Key, curve, lerp, ink
 from shard import SL, SW, SHAPES
+def way(level, at, ang, tg, big, lag):               # the tongue's middle line and half widths: f(k) -> x, y, along, over, under
+    L, bow, off, _, pf = tg; L *= SL[level - 1] * big; w = SW[level - 1] * big ** .8; bow *= SL[level - 1] * big; a = math.radians(ang + off); u, v = math.cos(a), math.sin(a)
+    def f(k):
+        z = bow * 4 * k * (1 - k) + lag * k * k; d = (bow * 4 * (1 - 2 * k) + 2 * lag * k) / max(1, L); m = math.hypot(1, d); p, s = pf[max(0, min(40, int(k * 40)))]
+        return at[0] + u * L * k - v * z, at[1] + v * L * k + u * z, ((u - v * d) / m, (v + u * d) / m), p * w, s * w
+    return L, f
+def lit(px, q): return px.get((q[0], q[1] - 1), 'k') == 'k' or px.get((q[0] - 1, q[1]), 'k') == 'k'
+def marks(px):                                       # its eyes, teeth, claws: small bright spots, they stay what they are in every metal
+    return {q for q, c in px.items() if c in 'We' and sum(px.get((q[0] + a, q[1] + b), 'k') in 'We' for a in (-1, 0, 1) for b in (-1, 0, 1)) < 7}
+def line(px, q): return px[q] == 'k' and sum(px.get((q[0] + a, q[1] + b), '.') == 'k' for a in (-1, 0, 1) for b in (-1, 0, 1)) < 7      # a drawn line of it, no black plane
+def rim(px, q): return any((q[0] + a, q[1] + b) not in px for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+LUM = {c: .3 * r + .59 * g + .11 * b for c, (r, g, b, *_) in shard.stage.BACK.items()} if not isinstance(next(iter(shard.stage.BACK)), tuple) else {q: .3 * c[0] + .59 * c[1] + .11 * c[2] for c, q in shard.stage.BACK.items()}
+_shed, _spray = shard.Metal.shed, shard.Metal.spray
+_studs = shard.EXTRA['ogre']
+def studs(m, at, ang, L, f):                         # the club's spikes sit on its head at every size it is held
+    k = L / (28 * SL[m.level - 1])
+    if k > .95: return _studs(m, at, ang, L, f)
+    w = SW[m.level - 1] * k ** .8; out = {}
+    for r, z in ((.66, -7), (.88, -6.6), (.72, 6.2), (1.0, 0)):
+        for j in range(-2, 3): q = shard.on(at, ang, L * r + (j if not z else 0), z * w * .9 + (j if z > 0 else -j if z < 0 else 0)); out[round(q[0]), round(q[1])] = shard.oil('W' if j > 1 else 'l' if j > 0 else 'g', r * 40, m.level)
+    return ink(out)
+_scrap = shard.Mob.scrap
+def scrap(s, way=1):                                 # a big one that breaks falls away from him and behind him, never into his lap
+    n = len(s.c.pieces); _scrap(s, way)
+    if not s.big: return
+    me = s.c.me; a = 1 if s.x > me.x else -1
+    for i, p in enumerate(s.c.pieces[n:]): p.vx = a * (1.9 + .55 * (i % 5)); p.vy = -.55 + .1 * (i % 3); p.y = min(p.y, me.y) - 4; p.rest = 12; p.z = -1; p.bounce = 0
+shard.Mob.scrap = scrap
 D = body_scale.D
 KIND = 'scale'; HOMES = ('leaf', 'quick', 'one', 'fan', 'crown', 'arch')
 ST = dict(hot=False, since=99, name=None, small=False)      # it strikes; frames since it did; whose shape; held small
@@ -56,7 +83,7 @@ def tongue(level, at, ang, tg, t, big=1.0, loose=0.0, live=1.0, f=1, crease=0, e
     return ink({**px, **swim}) if edge else {**px, **swim}
 def cast(px, level, t=0, seams=True, up=0.0):        # a mob in scales: its own lines, eyes and teeth stay drawn, every plane of it is rows of them, lit by what it was and by the light that climbs it
     if not px: return {}
-    out = {}; M = marks(px); ys = [y for _, y in px]; y1 = max(ys); LU = metal.LUM; Lm = sorted(LU.get(v, 60) for v in px.values() if v != 'k'); lo, hi = (Lm[len(Lm) // 4], Lm[len(Lm) * 3 // 5]) if Lm else (0, 0); big = len(px) > 420; W, S = (4, 4) if big else (3, 3)
+    out = {}; M = marks(px); ys = [y for _, y in px]; y1 = max(ys); LU = LUM; Lm = sorted(LU.get(v, 60) for v in px.values() if v != 'k'); lo, hi = (Lm[len(Lm) // 4], Lm[len(Lm) * 3 // 5]) if Lm else (0, 0); big = len(px) > 420; W, S = (4, 4) if big else (3, 3)
     for (x, y), v in px.items():
         if (x, y) in M: out[x, y] = 'W'; continue
         if v == 'k': out[x, y] = 'k' if rim(px, (x, y)) or line(px, (x, y)) else 'n'; continue
@@ -159,7 +186,7 @@ def learn(c, me, m, f, quick=True):
             if q > born or q < (1 - st['on']) * 1.3: continue
             s = 1 if i % 3 else -1; far_ = f.x - side * wide * (.2 + .8 * noise2(i, 3)) * s; W = curve([a, ((a[0] + f.x) / 2, min(a[1], top) - 6 - 7 * (i % 3)), (far_, top - 2)], 9); j = max(1, min(len(W) - 2, round(q * (len(W) - 1)))); b, d_ = W[j - 1], W[j + 1]; fish(px, W[j][0] - me.x, W[j][1] + (i % 5 - 2) * 2.2 * math.sin(math.pi * q), math.degrees(math.atan2(d_[1] - b[1], d_[0] - b[0])), 5.5, i * 1.1 + t * .3, 1.5)
         dy = max(me.y, f.y) + 2 - me.y; px = body_scale.clear(ink(px), me); sc.put(Cell({(x, y - round(dy)): v for (x, y), v in px.items()}, True), me.x, me.y + dy, shadow=False, z=3) if px else None
-    c.each.append(stream); yield from me.play(Key(P(sink=3, lean=-.12, near=(8, -17), head=(-2, 1), hang=G(-16)), n0, (gap - want) * .5, 'both', ang=-60)); m.hide = True; me.stream = [(2, -27, 0), (10, -22, 0), (16, -15, 1)] if m.level == 3 else None; st['go'] = c.t - t0 + 0 or 1; R_ = P(sink=3, lean=.32, near=(18, -14), far=(16, -10), head=(4, 3), hang=G(22)); yield from me.play(Key(R_, 3, (gap - want) * .5, 'snap', ang=aim)); f.shake = 1
+    c.each.append(stream); yield from me.play(Key(P(sink=3, lean=-.12, near=(8, -17), head=(-2, 1), hang=G(-16)), n0, (gap - want) * .5, 'both', ang=-60)); m.hide = True; me.stream = [(2, -27, 0), (10, -22, 0), (16, -15, 1)] if m.level == 3 else None; st['go'] = c.t - t0 + 0 or 1; REACH = ((-5, 0), (6, 0)); R_ = P(sink=2, lean=.18, near=(19, -15), far=(16, -10), head=(3, -1), feet=REACH, hang=G(22)); yield from me.play(Key(R_, 3, (gap - want) * .5, 'reach', ang=aim)); f.shake = 1
     def skin(s):
         o, s.over = s.over, []; px = s.cell().px; s.over = o; ys = [y for _, y in px]; y1 = max(ys); h = max(1, y1 - min(ys)); full = cast(px, m.level, t0 * 0 + c.t); k = st['k'] * (h + 5); out = {}
         for (x, y), v in full.items():
@@ -167,9 +194,9 @@ def learn(c, me, m, f, quick=True):
             if d > 0: out[x, y] = 'k' if v == 'k' else 'W' if d < 2.5 else 'y' if d < 5 else v
         return {**stand(px, m.level, c.t, 1, 1.1), **out} if st.get('up') else out
     f.over.append(skin)
-    for i in range(n2): st['k'] = EASE['line']((i + 1) / n2); st['on'] = min(1, (n2 - i) / 5); f.stunned = 24; yield from me.play(Key(P(sink=3 + i % 2 * .6, lean=.32, near=(18, -14 + (i % 4 > 1)), far=(16, -10), head=(4, 3 + i % 2 * .5), hang=G(22)), 1))
+    for i in range(n2): st['k'] = EASE['line']((i + 1) / n2); st['on'] = min(1, (n2 - i) / 5); f.stunned = 24; yield from me.play(Key(P(sink=2 + i % 2 * .6, lean=.18, near=(19, -15 + (i % 4 > 1)), far=(16, -10), head=(3, -1 + i % 2 * .5), feet=REACH, hang=G(22)), 1))
     c.each.remove(stream); keys.stage(1); c.jolt = 2
-    for i in range(shiver): st['up'] = i < 2; f.shake = 1; yield from me.play(Key(P(sink=4, lean=.2, near=(16, -16), far=(15, -11), head=(3, 2), hang=G(-20)), 1))
+    for i in range(shiver): st['up'] = i < 2; f.shake = 1; yield from me.play(Key(P(sink=3, lean=.14, near=(17, -16), far=(15, -11), head=(3, -1), feet=REACH, hang=G(-20)), 1))
     f.over.remove(skin); f.shake = 0; f.flash = 1; x0, y0 = f.x, f.y; t1 = c.t; n = n3; to = [0, 0]; raw = {(x * (f.f if f.f < 0 else 1), y): v for (x, y), v in shard.cellof(f.kind).px.items()}; scar(c, x0 - side * 9, y0 + 2, 11, -side, 40)
     cells = {}; [cells.setdefault((x // 4, y // 3), []).append((x, y)) for x, y in raw]; order = sorted(cells, key=lambda q: -q[1] * 3 * 0 + q[0] * 4 * side + q[1] * 1.5); y_ = min(y for _, y in raw)
     def double(sc, t):
@@ -186,9 +213,9 @@ def learn(c, me, m, f, quick=True):
                 u = u ** 1.35; cx, cy = x0 - side * off + q[0] * 4 + 2 - me.x, Y + q[1] * 3 + 1; b = 10 * math.sin(math.pi * u) * (1 if j % 3 else -.4); X = lambda u: lerp(cx, hx, u); Yy = lambda u: lerp(cy, hy, u) - 11 * math.sin(math.pi * u) * (1 if j % 3 else -.3); fish(loose, X(u), Yy(u), math.degrees(math.atan2(Yy(u + .05) - Yy(u), X(u + .05) - X(u))), 5.6, j * 1.3 + t * .4, 1.6)
             out.update(ink(loose))
         sc.put(Cell(body_scale.clear(out, me), True), me.x, me.y + 1, shadow=False, z=2)
-    c.each.append(double)
+    c.each.append(double); p0, a0 = me.p, me.ang
     for i in range(n):
-        h = me.hand(); to[:] = [me.x + me.f * h[0], h[1]]; yield from me.play(Key(P(sink=1, lean=-.1 * min(1, i / 6), near=(14, -14), hang=G(-10 if i < n // 2 else -20)), 1, -.4, 'line', ang=-34)); f.stunned = 6
+        h = me.hand(); to[:] = [me.x + me.f * h[0], h[1]]; yield from me.play(Key(p0.mix(P(sink=1, lean=-.1 * min(1, i / 6), near=(14, -14), hang=G(-10 if i < n // 2 else -20)), min(1, (i + 1) / 4)), 1, -.4, 'line', ang=lerp(a0, -34, min(1, (i + 1) / 3)))); f.stunned = 6
         if i == n - 5: m.know = ([q for q in m.know if q != f.kind] + [f.kind])[-m.level:]; m.now = SHAPES[f.kind]; m.big = .3; m.to(f.kind, 6, 1.0); m.hide = False; me.stream = None
     keys.let('light'); f.way = way_
 # ---- the shell he rolls in: he curls up as a scaled beast does, plates in rows round him, their points out behind the way he turns, claws and tail left outside
@@ -304,7 +331,7 @@ def f_demon(m, at, ang, k, t, hot):                  # the demon's wing for a bl
         for i in range(29): q = P(lerp(12, e[0], i / 28), lerp(-5, e[1], i / 28)); o[round(q[0]), round(q[1])] = 'b' if i < 25 else 'y'
     o.update(build([dict(pts=bone, base=(0, 0), to=0, tone=None)], at, ang, k, t, hot))
     fl = {}; F = [(34, -5), (22, -9.5), (10, -8)]
-    for i in range(max(1, m.lit)): shard.flame(fl, *P(*F[i]), (5 + m.c.t // 3 % 2) if not m.lit else 8 + 1.5 * m.level, m.c.t, i * 2)
+    for i in range(max(1, m.lit)): shard.flame(fl, *P(*F[i]), ((5 + m.c.t // 3 % 2) if not m.lit else 8 + 1.5 * m.level) * min(1, .1 + 1.3 * k), m.c.t, i * 2)
     return {**o, **ink(fl)}
 def f_suit(m, at, ang, k, t, hot): return shard.lay(shard.CASE(m.level, m.c.t), (at[0] + 7 * math.cos(math.radians(ang)), at[1] + 7 * math.sin(math.radians(ang)) + 1), ang - 90 if m.busy else 0)
 FORMS = dict(cobra=f_cobra, grazer=f_grazer, collie=f_collie, pigeonhole=f_pigeonhole, tripod=f_tripod, demon=f_demon, suit=f_suit)
@@ -323,13 +350,13 @@ def px(s, at, ang, f=1):
     c, me = s.c, s.c.me; hot = me.smearing or s.hot > 0
     if getattr(s, 'was', None) is None or c.t < 26: s.was, s.old, s.oldn, s.new, s.vis, s.stab, s.lastt = s.name, None, 0, 1, 1, 0, -1
     if s.lastt != c.t:
-        s.lastt = c.t; s.cold = 0 if hot else getattr(s, 'cold', 99) + 1; go = 0 if s.hide or s.away and s.name in ('collie', 'suit') else 1; s.vis += max(-.3, min(.3, go - s.vis)); s.stab += ((hot or s.cold < 7) - s.stab) * .5
+        s.lastt = c.t; q_ = getattr(s, 'folds', None); s.fold = q_.pop(0) if q_ else min(1, getattr(s, 'fold', 1) + .26); s.cold = 0 if hot else getattr(s, 'cold', 99) + 1; go = 0 if s.hide or s.away and s.name in ('collie', 'suit') else 1; s.vis += max(-.3, min(.3, go - s.vis)); s.stab += ((hot or s.cold < 7) - s.stab) * .5
         if s.name != s.was: s.old, s.oldn, s.new, s.was = s.was if s.vis > .3 else None, 1.0, 0, s.name
         F = [(f.x - me.x) * me.f - f.w * .75 - 8 * f.big for f in getattr(c, 'foes', []) if not f.hidden and abs(f.y - me.y) < 14 and 0 < (f.x - me.x) * me.f < 64]; w = max(.22, min(1, (min(F) - at[0] - 3) / (s.len() * .82))) if F and s.name in HOMES and not hot else 1; s.fit = getattr(s, 'fit', w) + (w - getattr(s, 'fit', w)) * (.8 if hot else .3)      # nothing learnt: he keeps it short before one who stands close
         s.new = min(1, s.new + 1 / max(3, min(5, s.n))); s.oldn -= .3
     a = math.radians(ang); r0 = 1 + (s.level == 3) * 2; q = (at[0] + math.cos(a) * r0, at[1] + math.sin(a) * r0); out = {}; ST.update(hot=hot, since=s.cold, small=False)
     if s.old and s.oldn > 0: out.update(part(held(s, s.old, q, ang, 1, c.t, f), q, ang, min(s.oldn, s.vis), c.t))
-    g = min(s.new, s.vis); g > 0 and out.update(part(held(s, s.name, q, ang, s.big * (s.fit if s.name in HOMES else 1), c.t, f), q, ang, g, c.t)); ST.update(hot=False, since=99, name=None); return out
+    g = min(s.new, s.vis, s.fold ** 2.2 if s.name == 'collie' else 1); g > 0 and out.update(part(held(s, s.name, q, ang, s.big * s.fold * (s.fit if s.name in HOMES else 1), c.t, f), q, ang, g, c.t)); ST.update(hot=False, since=99, name=None); return out
 def small(m, n, at, ang, k):
     was = dict(ST); ST.update(name=n, small=True, hot=False, since=99); o = {}; b, m.big = m.big, k
     if n in FORMS: o = FORMS[n](m, at, ang, SIZE[m.level - 1] * k, m.c.t, was['hot'])
@@ -340,11 +367,11 @@ def older(me): return {}
 def others(m): return [n for n in m.know if n != m.name][::-1]
 SCHOOL = ((5, 0), (.4, -3.2), (.4, 3.2), (-4.4, 0), (-6.6, -4.4), (-6.6, 4.4))
 LOOP = [115]                                         # frames of one round; scale.py sets it so that a clip ends as it began
-def dart(px, x, y, a, tip):
+def dart(px, x, y, a, tip, lit=False):            # lit: it passes before his legs: its upper side is in the light, cold blue, so that it never lies dark on dark
     u, v = math.cos(math.radians(a)), math.sin(math.radians(a))
     for i in range(-6, 7):
         k = i / 2; w = 1 if -2 < k < 2 else 0
-        for z in ((0, 1) if w else (0,)): px[round(x + u * k - v * z), round(y + v * k + u * z)] = tip if k > 1.4 or z == 0 and k > .4 else 'b' if k > -1.8 else 'n'
+        for z in ((0, 1) if w else (0,)): px[round(x + u * k - v * z), round(y + v * k + u * z)] = tip if k > 1.4 or z == 0 and k > .4 else ('y' if z == (u < 0) else 'b') if lit else 'b' if k > -1.8 else 'n'
 def schools(c, me, m):
     S = {}; st = dict(cx=-8.0, lag=0.0, t=-1)
     def d(sc, t):
@@ -367,19 +394,23 @@ def schools(c, me, m):
             out = {}
             if close > .02: ST['hot'] = close > .9; g = small(m, n, (x - 7 * math.cos(math.radians(a)), y), a, .74); ST['hot'] = False; out.update(part(g, (x, y), a, close, t))
             if close < .75:
-                ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a)); z = 1 - close * .6
-                for i, (p, r) in enumerate(SCHOOL): p *= z; r *= z; r += .4 * math.sin(t * .3 - p * .3); dart(px, x + p * ca - r * sa, y + (p * sa + r * ca) * .9, a, 'W' if not i or (t // 5 + i) % 9 == 0 else 'y')
-                for i in (1,): ww = w - .8; X, Y = at_(ww); X2, Y2 = at_(ww + .1); e > .97 and not close and dart(px, X, Y + 1.5 * math.sin(i * 3 + t * .2), math.degrees(math.atan2(Y2 - Y, X2 - X)), 'b')
+                ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a)); z = 1 - close * .6; bright = lambda i: m.level > 2 and front and (math.sin(w) > .05 + .07 * i or e < .97)      # one after the other they come into the light
+                for i, (p, r) in enumerate(SCHOOL): p *= z; r *= z; r += .4 * math.sin(t * .3 - p * .3); dart(px, x + p * ca - r * sa, y + (p * sa + r * ca) * .9, a, 'W' if not i or (t // 5 + i) % 9 == 0 or i < 3 and bright(i) else 'y', bright(i))
+                for i in (1,): ww = w - .8; X, Y = at_(ww); X2, Y2 = at_(ww + .1); e > .97 and not close and dart(px, X, Y + 1.5 * math.sin(i * 3 + t * .2), math.degrees(math.atan2(Y2 - Y, X2 - X)), 'y' if bright(0) else 'b', bright(0))
             out = {**ink(px), **out}; X0 = round(me.x)
             sc.put(Cell(body_scale.clear_at(out, me, 0, 0), True), me.x, me.y + (1 if front else -1), lift=me.lift, shadow=False, z=1.2 if front else -1)
     c.each.append(d)
 # ---- when he shoots forward he comes apart: his scales are still on the way, they catch up with him
+def trunk(me, x, y):                                 # which px of him trail: his trunk's, never a leg's or an arm's, or a lone scale lies before him or between his feet. at level 3 it is a stick and his tail lies over its middle: more of it, above and under the tail
+    old = x % 7 == 2 and y % 6 == (x // 7 % 2) * 3 and abs(x) < 12
+    if me.asis: return old and y > -22
+    return -10 < x < 8 and x % 4 == {-21: 1, -18: 3, -10: 0}.get(y, 9) if me.level > 2 else old and -22 < y < (-8 if x < 6 else -12)
 def trail(c, me):
-    st = dict(x=None, y=0, t=-1, f=1); R = []
+    st = dict(x=None, y=0, Y=0, Z=0, t=-1, f=1); R = []
     def d(sc, t):
-        H = [x for x, _ in body_scale.STATE.get('head') or ()]; X = me.x + me.f * (sum(H) / len(H) if H else 0)
-        if st['t'] != t and st['x'] is not None and st['f'] == me.f and abs(X - st['x']) > 8 and not me.hidden: R.append((t, me.x + st['x'] - X, st['y'], me.x, me.y, [(x * me.f, y - me.lift) for (x, y), v in body_scale.alien.cell(KIND, me.level, me.side_, me.live()).px.items() if v != 'k' and x % 7 == 2 and y % 6 == (x // 7 % 2) * 3 and abs(x) < 12 and y > -22]))
-        st.update(t=t, x=None if me.hidden else X, y=me.y, f=me.f); R[:] = [r for r in R if t - r[0] < 5]
+        H = [x for x, _ in body_scale.STATE.get('head') or ()]; p = me.live(); X = me.x + me.f * (sum(H) / len(H) if H else 0); Z = me.x + me.f * shard.hx(p); Y = me.y - me.lift + shard.hy(p)
+        if st['t'] != t and st['x'] is not None and st['f'] == me.f and (abs(X - st['x']) > 8 if me.asis else math.hypot(Z - st['Z'], Y - st['Y']) > 5.95) and not me.hidden: R.append((t, me.x + st['x'] - X, st['y'], me.x, me.y, [(x * me.f, y - me.lift) for (x, y), v in body_scale.alien.cell(KIND, me.level, me.side_, me.live()).px.items() if v != 'k' and trunk(me, x, y)]))
+        st.update(t=t, x=None if me.hidden else X, Y=Y, Z=Z, y=me.y, f=me.f); R[:] = [r for r in R if t - r[0] < 5]
         for t0, x0, y0, x1, y1, Q in R:
             px = {}; k = t - t0; way = 0 if x1 > x0 else 180
             for i, (x, y) in enumerate(Q):
@@ -395,36 +426,45 @@ def stage_(level, *a, **k):
 _live = shard.Cast.live
 def live(s):                                         # his far hand is free: what else he knows swims
     if s.kind != KIND: return _live(s)
-    p = super(shard.Cast, s).live(); return p
+    p = super(shard.Cast, s).live(); q = (s.p.lean, s.p.sink, *s.p.head, s.x, s.dir); t = s.c.t
+    if getattr(s, 'heldt', -1) != t: s.heldn = getattr(s, 'heldn', 0) + 1 if q == getattr(s, 'heldq', None) and not s.calm and not s.asis else 0; s.heldt, s.heldq = t, q; g = watched(s); s.gaze = lerp(getattr(s, 'gaze', 0.0), g if s.heldn > 4 else 0.0, .3)
+    if s.heldn > 4:                                  # he holds a pose for long: he breathes, and his head goes after who runs round before him
+        k = min(1, (s.heldn - 4) / 4); b = math.sin((s.heldn - 4) * .5); p.head = (p.head[0] + 1.5 * k * s.gaze, p.head[1] + .8 * k * b); p.sink += .35 * k * (1 + b)
+    return p
+def watched(s):                                      # -1 near him .. 1 far off: the hound that is out, or whoever moves nearest
+    at = s.c.metal.dogat if getattr(s.c.metal, 'dogt', -9) >= s.c.t - 2 and getattr(s.c.metal, 'dogat', None) else next(((f.x, f.y) for f in sorted(getattr(s.c, 'foes', []), key=lambda f: abs(f.x - s.x)) if not f.hidden and (f.x - s.x) * s.f > 0), None)
+    return 0.0 if not at else max(-1.0, min(1.0, ((at[0] - s.x) * s.f - 66) / 24))
 shard.Cast.live = live
-_play = shard.Cast.play
-def play(s, *ks):                                    # no lunge over 8 px a frame: a long one has frames more, evenly spread
-    if s.kind != KIND: yield from _play(s, *ks); return
-    for k in ks:
-        n = max(k.n, math.ceil(abs(k.go) / 7.4))
-        if k.how != 'snap' or n == k.n and abs(k.pose.lean - s.p.lean) < .25: yield from _play(s, k); continue
-        a, g0, x0, p1 = s.p, s.ang, s.x, k.go * s.f
-        for i in range(n): t = EASE['out']((i + 1) / n); q = Key(a.mix(k.pose, t), 1, k.go / n, 'line', ang=lerp(g0, k.ang, t) if k.ang is not None else None, smear=k.smear); yield from _play(s, q)
-shard.Cast.play = play
+def pounce(s, dx, v=(1, 0)):                         # body_scale's low spring, but his head leaves the crouch slowly, is fast in three frames, and comes down easing
+    if s.dir == 'up': yield from body_scale.pounce_up(s, dx); return
+    LEAPS = (4.5, 7.6, 11.2, 11.4, 11.2, 7.7, 7.7, 7.6, 7.2, 6, 4.6, 3.3); m = getattr(s.c, 'metal', None); s.calm = False; yield from s.play(Key(P(sink=6, lean=.3, head=(1, 3), near=(9, -4), far=(12, -5), feet=((-4, 0), (2, 0)), hang=dict(cast=dict(turn=8))), 4, -3, 'both')); s.c.dust(s.x, s.y, 7, s.f); s.c.burst('turf', s.x - 6 * s.f, s.y, 0, 6, 1.8, 180 if s.f > 0 else 0, 70, lift=1.4, shape='leaf', rest=16, glow=False); x0, y0, h0, n = s.x, s.y, shard.hx(s.p), len(LEAPS)
+    for i in range(n):
+        t = (i + 1) / n; w = max(0, 1 - t * 1.05); k = min(1, (i + 1) / 3); g = sum(LEAPS[:i + 1]) / sum(LEAPS); s.lift = 9 * math.sin(math.pi * t); m and m.shed(s.x - 13 * s.f, s.y + (i % 3 - 1) * 2, 8 + s.lift + i % 4 * 2, 1.4 * s.f, 0, .5)
+        s.p = P(sink=lerp(6, 1 + 4 * t, k), lean=lerp(.3, .62 * w + .2, k), head=(lerp(1, 3 * w, k), lerp(3, 1.6 * w + 1, k)), near=(lerp(9, 24, w ** .6), lerp(-3, -10, w)), far=(lerp(13, 27, w ** .6), lerp(-3, -13, w)), feet=((-2 - 10 * w, -4 * w), (3 - 7 * w, -8 * w)), hang=dict(cast=dict(turn=20 * w)))
+        q = h0 + (dx + 2.55 - h0) * g - shard.hx(s.p) if v[0] else dx * g; s.x, s.y = x0 + q * v[0] * s.f, y0 + q * v[1]; yield
+    s.lift = 0; s.c.dust(s.x, s.y, 6, -s.f); s.c.burst('turf', s.x + 8 * s.f, s.y, 0, 4, 1.4, 0 if s.f > 0 else 180, 70, lift=1.2, shape='leaf', rest=16, glow=False); yield from s.play(Key(P(sink=6, lean=.24, head=(1, 3), near=(12, -3), far=(15, -3), feet=((-4, 0), (4, 0)), hang=dict(cast=dict(turn=-20))), 3), Key(s.rest, 6, how='both')); s.p = s.rest; s.calm = True
+scene.LEAP[KIND] = pounce
 _dog = shard.dog
 def dog(c, m, at, face, run, bite_=False):           # it runs together out of the hand, scale on scale, and is gone into it so
     if not mine(): return _dog(c, m, at, face, run, bite_)
     if getattr(m, 'dogt', -9) < c.t - 2: m.dog0 = c.t
-    m.dogt = c.t; g = min(1, (c.t - m.dog0 + 1) / 5); q = cast(shard.cellof('collie', 'walk', run // 2).px, m.level, c.t); q = part(q, (12, -9), 180, g, c.t); c.sc.put(Cell({(x if face > 0 else -x, y): v for (x, y), v in q.items()}, True), at[0], at[1], lift=at[2] if len(at) > 2 else 0, shadow=True, z=1)
+    m.dogt = c.t; m.dogat = at; g = min(1, (c.t - m.dog0 + 1) / 5); q = cast(shard.cellof('collie', 'walk', run // 2).px, m.level, c.t); q = part(q, (12, -9), 180, g, c.t); c.sc.put(Cell({(x if face > 0 else -x, y): v for (x, y), v in q.items()}, True), at[0], at[1], lift=at[2] if len(at) > 2 else 0, shadow=True, z=1)
 _src = inspect.getsource(shard.arms); _d = {}
 exec(_src.replace("me.face('right'); m.still = True", "yield from turned(me, m, 'right'); m.still = True").replace('stand(11)', 'stand(7)').replace('stand(8)', 'stand(5)'), shard.__dict__, _d); shard.SCENES['arms'] = arms = _d['arms']
 def shed(s, x, y, up, vx, vy, vu, n=1, z=2):         # one now and then at rest, a handful on a blow
-    if vx or vy or vu or s.c.t % 6 == 0: metal._shed(s, x, y, up, vx, vy, vu, n, z)
-def spray(s, x, y, up, way, n, power=2.4, wide=80): metal._spray(s, x, y, up, way, max(1, round(n * .5)), power, wide)
+    if vx or vy or vu or s.c.t % 6 == 0: _shed(s, x, y, up, vx, vy, vu, n, z)
+def spray(s, x, y, up, way, n, power=2.4, wide=80): _spray(s, x, y, up, way, max(1, round(n * .5)), power, wide)
 REST = {1: ((12, -16), -14), 2: ((12, -8), -26), 3: ((14, -13), -22)}
-def rest(level): (h, a) = REST[level]; shard.STANCE['right'] = (P(near=h), a); shard.STANCE['down'] = (P(near=body_scale.HAND['down'][level]), -112); shard.STANCE['up'] = (P(near=(11, -8)), -68)
+def rest(level): (h, a) = REST[level]; shard.STANCE['right'] = (P(near=h), a); shard.STANCE['down'] = (P(near=body_scale.HAND['down'][level]), -112); shard.STANCE['up'] = (P(near=body_scale.HAND['up'][level], far=body_scale.FAR_UP[level]), -68)
 _go = shard.Cast.go
 def go(s, dx, dy=0, run=False, hold=None, ang=None, **k): return _go(s, dx, dy, run, hold, (4 if run else -12) if ang is None and s.kind == KIND else ang, **k)
 shard.Cast.go = go
 def tether(W, t):                                    # the sail's line: scales one behind the other, swimming out along it
     if not mine(): return {(round(p), round(q)): 'W' if i % 7 < 2 else 'k' for i, (p, q) in enumerate(W)}
-    px = {}; n = len(W); L = sum(math.dist(a, b) for a, b in zip(W, W[1:])); m = max(2, round(L / 6.5))
-    for i in range(m): j = max(1, min(n - 2, round(((i + t * .16) % m) / m * (n - 1)))); a, b = W[j - 1], W[j + 1]; fish(px, W[j][0], W[j][1] + 1.2 * math.sin(i * 1.9 + t * .3), math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])), 4.6, .5 * math.sin(i * 2 + t * .4), 1.2)
+    px = {}; n = len(W); D = [0]; [D.append(D[-1] + math.dist(a, b)) for a, b in zip(W, W[1:])]; L = D[-1]; m = max(2, round(L / 6.5))      # it leaves his palm: the first scale stays there; none goes up before his face
+    for i in range(-1, m):
+        d = (4.5 if L > 16 else 1) if i < 0 else 6 + (L - 6) * ((i + t * .16) % m) / m; j = max(1, min(n - 2, next((k for k, q in enumerate(D) if q >= d), n))); a, b = W[j - 1], W[j + 1]
+        if i < 0 or W[j][1] > W[0][1] - 3 or W[j][0] > W[0][0] + 4: fish(px, W[j][0], W[j][1] + 1.2 * (i >= 0) * math.sin(i * 1.9 + t * .3), math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])), 4.6, .5 * math.sin(i * 2 + t * .4), 1.2)
     return ink(px)
 _src = inspect.getsource(shard.kite); _old = "[line_.__setitem__((round(p), round(q)), 'W' if i % 7 < 2 else 'k') for i, (p, q) in enumerate(way)]"
 if _old in _src: shard.TETHER = tether; exec(_src.replace(_old, 'line_.update(TETHER(way, t))').replace("'g' if j == 1 else 'k'", "'g'"), shard.__dict__); shard.SKILL['kite'] = shard.kite
@@ -439,12 +479,11 @@ if _old in _src: shard.EYE_RING = eye_ring; exec(_src.replace(_old, 'sc.flat(Cel
 def wear(level):
     shard.WHO = KIND; rest(level); ST.update(hot=False, since=99, name=None, small=False)
     for n in ('oil', 'oiled', 'cast', 'Mote', 'splash', 'scar', 'older', 'learn', 'small', 'shell', 'cone', 'stage_', 'dog', 'arms'): setattr(shard, n, globals()[n])
-    shard.tongue = tongue_; shard.EXTRA['ogre'] = metal.studs; shard.Metal.draw = draw; shard.Metal.px = px; shard.Metal.shed = shed; shard.Metal.spray = spray
+    shard.tongue = tongue_; shard.EXTRA['ogre'] = studs; shard.Metal.draw = draw; shard.Metal.px = px; shard.Metal.shed = shed; shard.Metal.spray = spray
 
 _src = inspect.getsource(shard.a_fight); _d = {}
-for _a, _b in (("yield from me.stand(4)", "yield from me.stand(2)"), ("yield from me.settle(3)\n", "yield from me.settle(1)\n"), ("c.go(O.strike(None, 9, 3)); keys.stick(1); yield from wait(3)", "c.go(O.strike(None, 9, 3)); keys.stick(1); yield from wait(1)"), ("yield from home(c, me, m, X, 70, 6)", "m.to('demon', 5); yield from home(c, me, m, X, 70, 2)")): assert _a in _src; _src = _src.replace(_a, _b)
+for _a, _b in (("yield from me.stand(4)", "yield from me.stand(2)"), ("yield from me.settle(3)\n", "yield from me.settle(1)\n"), ("c.go(O.strike(None, 9, 3)); keys.stick(1); yield from wait(3)", "c.go(O.strike(None, 10, 3)); keys.stick(1)"), ("yield from home(c, me, m, X, 70, 6)", "m.to('demon', 5); yield from home(c, me, m, X, 70, 4)")): assert _a in _src; _src = _src.replace(_a, _b)
 exec(_src, shard.__dict__, _d); shard.SCENES['a_fight'] = _d['a_fight']      # four short waits less: it ends whole, in the rest it begins with
-_src = inspect.getsource(shard.blow); _a = "me.x = x + me.f * (go - back) * t; yield"; assert _a in _src; exec(_src.replace(_a, "me.x = x + me.f * (go - back) * (i + 1) / n[1]; yield"), shard.__dict__)      # the arm whips, his feet come evenly
 _src = inspect.getsource(shard.crack)      # the crack: broken, never a bar; it closes from its thin places, back to grass
 for _a, _b in (("k > 44", "k > 32"), ("prof((0, 3, 3), (.5, 2.2, 2.2), (1, .2, .2))", "prof((0, 1.9, 1.9), (.5, 1.5, 1.5), (1, .1, .1))"), ("if k < 22: g = min(1, (k + 1) / 2.5) * (1 if k < 13 else max(0, 1 - (k - 13) / 9))", "if k < 17: g = min(1, (k + 1) / 2.5) * (1 if k < 9 else max(0, 1 - (k - 9) / 8))"), ("round(lerp(yy, a2[1], u) - y + j)), 'k' if j < w - 1 else 'w')", "round(lerp(yy, a2[1], u) - y + j) + (0, 1, 2, 0, -1, -2, 0)[(q + i * 2) % 7])  , 'g' if k > 18 + (q * 5 + i * 3) % 11 else 'k' if j < w - 1 and (q + i) % 5 else 'w')")): assert _a in _src, _a; _src = _src.replace(_a, _b)
 exec(_src, shard.__dict__)

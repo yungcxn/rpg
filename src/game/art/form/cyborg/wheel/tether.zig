@@ -1,5 +1,6 @@
 //! what ties the loose wheel to his arm: the fork, the cable, the ribbon it drags
 
+const std = @import("std");
 const palette = @import("palette");
 const trig = @import("engine:trig.zig");
 const cyborg_ink = @import("../ink.zig");
@@ -41,7 +42,7 @@ pub fn hung(pen: anytype, a: [2]f64, b: [2]f64, sag: f64, t: usize, floor: f64) 
     for (0..count + 1) |i| {
         const p = cyborg_ink.bend(a, via, b, float(i) / float(count));
         const y = @min(p[1], floor + 1);
-        const link = (i / 2 + 1000 - t) % 6;
+        const link = (i / 2 + 10 - t % 6) % 6;
         const strand: Color = if (taut) .sky else .blue;
         if (steep) pen.put(p[0] + 1, y, .ink) else pen.put(p[0], y + 1, .ink);
         const lit: Color = if (taut) .snow else .sky;
@@ -74,4 +75,19 @@ pub fn ribbon_of(heat: f64, level: usize) [3]Color {
     if (heat < 1) return cold_ribbon;
     const accent = wheel_rim.accents[level];
     return .{ accent[0], accent[1], accent[2] };
+}
+
+test "tether: the light runs along it however long the run has lasted" {
+    const Tally = struct {
+        lit: usize = 0,
+        pub fn put(tally: *@This(), _: f64, _: f64, color: Color) void {
+            tally.lit += @intFromBool(color == .snow);
+        }
+    };
+    var early: Tally = .{};
+    var late: Tally = .{};
+    hung(&early, .{ 0, 0 }, .{ 40, 0 }, 0, 4, 20);
+    hung(&late, .{ 0, 0 }, .{ 40, 0 }, 0, 4 + 6 * 2000, 20);
+    try std.testing.expect(early.lit > 0);
+    try std.testing.expectEqual(early.lit, late.lit);
 }

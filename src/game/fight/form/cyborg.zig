@@ -5,6 +5,7 @@ const combat = @import("../combat.zig");
 const Shown = @import("cyborg/Shown.zig");
 const Body = @import("../../art/form/cyborg/Body.zig");
 const arm_band = @import("../../art/form/cyborg/arm_band.zig");
+const load = @import("cyborg/load.zig");
 
 const arms = std.enums.values(arm_band.Arm);
 
@@ -99,9 +100,9 @@ pub fn stance_body(arm: arm_band.Arm, stance: Stance) ?*const Body {
     };
 }
 
-/// the body each arm shows under its load, where he stands, walks or runs; null: his own
+/// the bodies each arm shows under its load, where he stands, walks or runs; null: his own
 pub const loads = blk: {
-    var out: std.EnumArray(arm_band.Arm, ?*const Body) = .initFill(null);
+    var out: std.EnumArray(arm_band.Arm, ?load.Bodies) = .initFill(null);
     for (arms) |arm| if (@hasDecl(files.get(arm), "loads")) out.set(arm, files.get(arm).loads);
     break :blk out;
 };
@@ -158,5 +159,5 @@ test "what an arm drains as it is held empties the first bar within half a minut
 }
 
 test {
-    _ = @import("cyborg/load.zig");
+    _ = load;
 }

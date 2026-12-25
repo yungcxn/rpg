@@ -39,6 +39,9 @@ const fight_mob_gunslinger = @import("mob/gunslinger.zig");
 const fight_mob_wolves = @import("mob/wolves.zig");
 const fight_mob_vultures = @import("mob/vultures.zig");
 const fight_mob_beekeeper = @import("mob/beekeeper.zig");
+const fight_mob_skeleton = @import("mob/skeleton.zig");
+const fight_mob_hag = @import("mob/hag.zig");
+const fight_mob_cursed = @import("mob/cursed.zig");
 const Bresenham = @import("engine:Bresenham.zig");
 const layout = @import("engine:shader/layout.zig");
 const vecmath = @import("engine:vecmath.zig");
@@ -133,9 +136,12 @@ fn turn(
     const target = switch (scene.mobs.kind[i]) {
         .headless => fight_mob_headless.after(scene, i, aim, point),
         .wolves => fight_mob_wolves.after(scene, i, aim, point),
+        .hag => fight_mob_hag.after(scene, i, point),
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => point,
         .ogre, .cobra, .suit, .demon, .berserker, .butcher, .sackman => point,
         .lumberjack, .imp, .hellhound, .gunslinger, .vultures, .beekeeper => point,
+        .skeleton => point,
+        .cursed => point,
     };
     // set in place and taken back: a copy of the walls would grow with the map
     for (closed) |tile| scene.solid.set(tile);
@@ -201,6 +207,9 @@ fn of_kind(scene: Scene, i: usize, event: ?entity_mob.Event, at: @Vector(2, i32)
         .wolves => fight_mob_wolves.turned(scene, i, event),
         .vultures => fight_mob_vultures.turned(scene, i, event),
         .beekeeper => fight_mob_beekeeper.turned(scene, i, event, at),
+        .skeleton => fight_mob_skeleton.turned(scene, i, event),
+        .hag => fight_mob_hag.turned(scene, i, event),
+        .cursed => fight_mob_cursed.turned(scene, i, event),
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
     }
 }
@@ -225,6 +234,11 @@ fn blows_answered(scene: Scene) void {
             .vultures => fight_mob_vultures.struck(scene, i),
             // the swarm answers for him (its hum as it swells)
             .beekeeper => {},
+            .skeleton => fight_mob_skeleton.struck(scene, i),
+            // stone rings by its own clink
+            .hag => {},
+            // the fed blade is heard as it drinks
+            .cursed => {},
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
         }
     }
@@ -331,6 +345,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim, men: []Crewman) void {
     };
     if (hurts and scene.mobs.kind[i] == .suit) fight_mob_suit.bitten(scene, i);
     if (hurts and scene.mobs.kind[i] == .butcher) fight_mob_butcher.tossed(scene, i);
+    if (hurts and scene.mobs.kind[i] == .hag) fight_mob_hag.clawed(scene, i);
     scene.mobs.landed(i);
 }
 

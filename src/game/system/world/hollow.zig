@@ -50,6 +50,7 @@ fn walk(input: *Player.Input, y: i2) void {
         .tired = input.tired,
         .pace = input.pace,
         .acts = input.acts,
+        .blanked = true,
     };
 }
 

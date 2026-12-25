@@ -13,6 +13,7 @@ const input_control = @import("../../input/control.zig");
 const test_util = @import("../test_util.zig");
 const test_heard = @import("test_heard.zig");
 const test_wheel = @import("test_wheel.zig");
+const test_rockets = @import("test_rockets.zig");
 const Umbrella = @import("Umbrella.zig");
 const system_weapon = @import("../weapon.zig");
 const recipe = @import("recipe");
@@ -183,6 +184,7 @@ fn filled(level: u2, dir: SheetStrip.Dir, n: usize) Game {
 test "umbrella: let go it stays taut to its end, then the drops go one by one" {
     for (levels, [_]usize{ 1, 3, 4 }) |level, n| for (dirs) |dir| {
         var game = filled(level, dir, n);
+        test_rockets.held_back(&game);
         test_wheel.placed(&game, .banger, 1, .{.{ 70, 0 }});
         game.step(.empty);
         try t.expectEqual(shoots, game.player.move);

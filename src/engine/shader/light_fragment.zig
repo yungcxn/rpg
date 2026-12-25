@@ -46,6 +46,9 @@ const lit_extra_min = 0.02;
 // counterparts, dithered 4x4: up to half the pixels where a warm light is at full strength,
 // fewer toward its edge, so the base and the warm color blend
 const warm_max = 0.5;
+// a light that raises the ground: the most of it whole in the middle, a flat round as shadows are
+const raised_most = 1.3;
+const raised_flat = 2.0;
 // light level (luma, capped at 1: light only matters against darkness) to ramp steps
 const ramp_keep_at = 0.75;
 const ramp_down1_at = 0.45;
@@ -190,6 +193,7 @@ fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, sunlit: f32
     const n = normals.vector(normal);
     var level = push.pc.ambient + sunlit;
     var warm: f32 = 0;
+    var raised: f32 = 0;
     var i: u32 = 0;
     while (i < push.pc.light_count) : (i += 1) {
         const l = lights.buffer.items[i];
@@ -199,6 +203,10 @@ fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, sunlit: f32
         const d2 = dx * dx + feet_dy * feet_dy;
         const r2 = radius * radius;
         if (d2 >= r2) continue;
+        if (layout.get(layout.Shape, "raises", l.shape) != 0) {
+            const across = d2 + feet_dy * feet_dy * (raised_flat * raised_flat - 1.0);
+            raised = @max(raised, raised_most * (1.0 - @sqrt(across / r2)));
+        }
         const fall = (1.0 - d2 / r2) * (1.0 - d2 / r2);
         if (layout.get(layout.Shape, "warm", l.shape) != 0) warm += fall * l.luma;
         // toward the light itself on screen: its base lifted by its height
@@ -215,10 +223,10 @@ fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, sunlit: f32
         const shade: f32 = if (casts and shadowed(p, dx, dy, dist, height)) shadow_keep else 1.0;
         level += l.luma * (fall * facing * shade);
     }
-    return .{ .level = level, .warm = std.math.clamp(warm, 0.0, 1.0) };
+    return .{ .level = level, .warm = std.math.clamp(warm, 0.0, 1.0), .raised = raised };
 }
 
-const Lit = struct { level: f32, warm: f32 };
+const Lit = struct { level: f32, warm: f32, raised: f32 };
 
 fn fixed(v: u32, unit: f32) f32 {
     return @as(f32, @floatFromInt(v)) / unit;
@@ -305,6 +313,10 @@ fn shaded(index: u32, steps: i32, ground: bool) u32 {
     return if (dark) index else lit;
 }
 
+fn brighter(index: u32) u32 {
+    return push.pc.palette[index] >> layout.ramp_shift >> 4;
+}
+
 // `steps` down the palette ramp (ramp_steps never returns more than 0)
 fn ramp(index: u32, steps: i32) u32 {
     var i = index;
@@ -346,6 +358,10 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             const band_shift = if (ground and lit_extra) bayer2(p) * band_dither else 0.0;
             const steps = ramp_steps(level + band_shift);
             out = shaded(index, steps, ground or in_shade);
+            if (ground and light.raised > bayer4_at(p)) {
+                // out of the dark first, only a color that stands whole goes past itself
+                out = if (steps < 0) ramp(index, steps + 1) else brighter(index);
+            }
             if (light.warm * warm_max > bayer4_at(p)) out = lights.warm_of(out);
             out = veiled(fogged(out, steps, p), p);
         }

@@ -27,8 +27,10 @@ pub fn listens(
     };
     for (game.sounds.held) |want| {
         if (want.gain == 0) continue;
-        const sound: recipe.Id = @fromBackingInt(want.loop);
-        if (ours(sound, arm)) set.insert(sound);
+        for ([_]u16{ want.head, want.loop }) |clip| {
+            const sound = std.enums.fromInt(recipe.Id, clip) orelse continue;
+            if (ours(sound, arm)) set.insert(sound);
+        }
     }
 }
 

@@ -56,7 +56,6 @@ pub const moves = blk: {
         };
     }
     // a press is a load whatever he does: out of a dash or a run it is the same tap
-    out.light1.chain = .light1;
     out.roll_attack = out.light1;
     out.sprint_attack = out.light1;
     out.arm_heavy1 = .{
@@ -81,7 +80,7 @@ pub const sounds: Sounds = .{ .swing = .cyborg_punch_swing_1, .hit = .cyborg_pun
 /// the first stage's engine still over the land; the shares in the set as the user picked them
 pub const sound_share = 0.4;
 pub const hit_sprays = Spray.none;
-pub const loads = &art_form_cyborg_punch.loads;
+pub const loads: load.Bodies = @splat(&art_form_cyborg_punch.loads);
 /// the body each move shows (art/form/cyborg/punch.zig)
 pub const bodies: []const Shown = blk: {
     var out: []const Shown = &.{.{ .move = gut_blow, .body = &art_form_cyborg_punch.gut_blow }};

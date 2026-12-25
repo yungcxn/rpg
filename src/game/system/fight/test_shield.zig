@@ -41,6 +41,8 @@ test "no blow, drain or mob's blow ends any kind before its shield is hot, then 
             kind != .beekeeper;
         const whole = game.mobs.hp[0];
         for (0..3) |_| {
+            // a heap takes none: he is up again
+            if (kind == .skeleton) test_util.still(&game, 0);
             try t.expectEqual(goes_in, blow(&game, whole));
             try t.expect(!fight_hit.drain(game.make_scene(), 0, whole, .poison));
             const below = game.mobs.middle(0) + fixed.from_px(.{ 0, 20 });
@@ -182,9 +184,13 @@ fn fights_alone(mobs: *const Mobs, i: usize) bool {
             .berserker, .butcher, .sackman, .lumberjack, .headless => {
                 break :spot mobs.row(other).senses.spot;
             },
-            .imp, .hellhound, .gunslinger, .wolves, .vultures, .beekeeper => {
+            .imp, .hellhound, .gunslinger, .wolves, .vultures, .beekeeper, .hag => {
                 break :spot mobs.row(other).senses.spot;
             },
+            .skeleton => {
+                break :spot mobs.row(other).senses.spot;
+            },
+            .cursed => mobs.row(other).senses.spot,
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => continue,
         };
         const apart = @abs(mobs.feet(other) - mobs.feet(i));
@@ -219,7 +225,8 @@ test "where the map places them each has what its way needs: a wall, a throw, op
             .sackman, .lumberjack, .headless, .imp, .hellhound, .gunslinger => {
                 break :has fight_room(&game.mobs, i, null);
             },
-            .wolves, .vultures, .beekeeper => fight_room(&game.mobs, i, null),
+            .wolves, .vultures, .beekeeper, .skeleton, .hag => fight_room(&game.mobs, i, null),
+            .cursed => fight_room(&game.mobs, i, null),
             .grazer, .crab, .collie, .tripod, .kite => true,
         };
         if (has_way) continue;

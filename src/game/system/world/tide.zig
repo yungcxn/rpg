@@ -78,7 +78,7 @@ pub fn drown(scene: Scene, drowning: *?Drowning, dry: usize, input: *Player.Inpu
         drowning.* = null;
         return false;
     }
-    input.* = .{ .wade = true };
+    input.* = .{ .wade = true, .drops_load = true };
     if (now.goes_under()) {
         const waterline = player.feet_middle() - fixed.from_px(.{ 0, layout.max_dip });
         scene.parts.burst(.drop, waterline, 1, splash_drops, 1.0, 1.9);

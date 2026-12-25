@@ -417,3 +417,10 @@ jaw, 4 tree, 5 bone, 6 howl, 7 pack, 8 the change):
   heart, which stops at level 3; not the torn throat, not the eaten who scream out of him)
 2026-12-25 yes the sounds of the weapon change (page wolf-swap-sounds, one set, each weapon off and
   on in its own picked matter): "sounds are perfect"
+
+the werewolf's levels and tree (2026-12-25, asked in chat):
+2026-12-25 rule nodes that do nothing: "non usable trees get out"
+2026-12-25 rule a branch for the body, one for each weapon: "the base wolf upgrades are distinct
+  from the weapons. each weapon has its own branch i hope we have that on all morphes?"
+2026-12-25 yes the passive Word Gets Round, of four: "but please either at level 2 or 3 only and no
+  leveling"; the body's levels "like the vampire, with the additional passive"

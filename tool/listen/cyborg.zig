@@ -1,6 +1,7 @@
-//! the cyborg's arms at one still foe for zig build listen: each alone, its light and its heavy
+//! the cyborg at one still foe for zig build listen: each arm alone, light and heavy, his rockets
 
 const std = @import("std");
+const sim = @import("sim");
 const Clip = @import("Clip.zig");
 
 const Arm = struct { name: []const u8, light: []const u8 = taps, heavy: []const u8 = held };
@@ -13,6 +14,7 @@ const arms = [_]Arm{
     .{ .name = "wheel", .light = "tap attack\nstep 50\ntap attack\nstep 90\n" },
     .{ .name = "umbrella", .heavy = shield },
     .{ .name = "thrower", .light = "tap attack\nstep 26\n" ++ taps, .heavy = tower },
+    .{ .name = "buster", .light = loads, .heavy = beat },
 };
 const taps = Clip.times("tap attack\nstep 28\n", 5);
 // three shots kept, then let go
@@ -21,6 +23,12 @@ const shield = "shoot bullet 60 0\nstep 1\nshoot bullet 60 0\nstep 1\nshoot bull
 // the one before him on the palm, felled as it leans ahead
 const tower = "spawn crab 511 589 1\nmob 1 recover 60000\nstep 2\n" ++
     "hold heavy\nstep 90\nrelease heavy\nstep 90\n";
+// two taps, the first stage, then all his level has at a new foe: struck he loses the load
+const loads = Clip.times("tap attack\nstep 28\n", 2) ++
+    "hold attack\nstep 40\nrelease attack\nstep 50\n" ++ foe ++
+    "hold attack\nstep 146\nrelease attack\nstep 80\n";
+// both jaws of the second level struck as they touch, the sphere's rings and burst after it
+const beat = "tap heavy\nstep 48\ntap heavy\nstep 33\ntap heavy\nstep 130\n";
 const held = "hold heavy\nstep 80\nrelease heavy\nstep 60\n";
 // a foe two tiles ahead on open grass, a new one each round
 const foe = "tp 510 589\nspawn crab 512 589 0\nmob 0 recover 60000\nstep 2\n";
@@ -34,7 +42,7 @@ const clips = blk: {
             out[2 * i + k] = .{
                 .name = arm.name ++ "_" ++ key[0],
                 .form = .cyborg,
-                .mute = Clip.not_the_weapon,
+                .mute = Clip.not_the_weapon.unionWith(rockets),
                 .script = start ++ Clip.times(foe ++ key[1], 3),
             };
         }
@@ -42,6 +50,36 @@ const clips = blk: {
     break :blk out;
 };
 
+// they feed on the blows of any arm: heard alone, the blows alone, both
+const rockets = blk: {
+    @setEvalBranchQuota(200_000);
+    var set: std.EnumSet(sim.recipe.Id) = .empty;
+    for (std.enums.values(sim.recipe.Id)) |sound| {
+        if (std.mem.startsWith(u8, @tagName(sound), "cyborg_rockets_")) set.insert(sound);
+    }
+    break :blk set;
+};
+const crowd = foe ++ "spawn crab 515 591 1\nmob 1 recover 60000\n" ++
+    "spawn crab 517 588 2\nmob 2 recover 60000\nstep 2\n";
+const volleys = blk: {
+    var out: [3 * 3]Clip = undefined;
+    for (0..3) |i| {
+        const level: [1]u8 = .{'1' + i};
+        const start = "form cyborg\nweapon staff\nlevel staff " ++ level ++ "\n" ++
+            "tp 510 589\nstep 30\ntap right\nstep 10\n";
+        const script = start ++ Clip.times(crowd ++ taps ++ taps, 3);
+        const parts = .{ "alone", "blows", "both" };
+        for (parts, 0..) |part, k| out[3 * i + k] = .{
+            .name = "rockets_" ++ level ++ "_" ++ part,
+            .form = .cyborg,
+            .mute = if (k == 1) Clip.not_the_weapon.unionWith(rockets) else Clip.not_the_weapon,
+            .only = if (k == 0) rockets else null,
+            .script = script,
+        };
+    }
+    break :blk out;
+};
+
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    try Clip.write_clips(gpa, io, out, lines, "cyborg", &clips);
+    try Clip.write_clips(gpa, io, out, lines, "cyborg", &clips ++ volleys);
 }

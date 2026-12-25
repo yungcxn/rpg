@@ -41,6 +41,16 @@ test "wolf time: a change needs a quarter, drains as a wolf, forces the change b
     try t.expect(game.vitals.form_time > low);
 }
 
+test "each body level the wolf lasts a tenth longer" {
+    const t = std.testing;
+    var game = Game.init_plain();
+    game.player.form = .wolf;
+    for ([_]i32{ 10, 9, 8 }, 1..) |tenths, level| {
+        game.player.scariness = @intCast(level);
+        try t.expectEqual(@divExact(health.part * tenths, 10), game.player.form_drain());
+    }
+}
+
 test "the wolf's kit: two paws a stride on its contact frames, each over the step pitched down" {
     const t = std.testing;
     var game = Game.init_plain();

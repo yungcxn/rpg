@@ -9,6 +9,8 @@ const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 
 const behind_player = 0.01;
+// and past what rests on his back (rockets/on_back.zig)
+const behind_fins = 0.04;
 
 // the dash's afterimages as picked: tinted silhouettes of the lean where the body was, drawn
 // between ticks like the body; the dither that thins the older ones is baked in their cells
@@ -34,7 +36,8 @@ pub fn add(
             width,
         );
         const age: f32 = @floatFromInt(i + 1);
-        const key = feet_key + was[1] - fixed.px_float(player.pos)[1] - behind_player * age;
+        const beyond = was[1] - fixed.px_float(player.pos)[1];
+        const key = feet_key + beyond - behind_fins - behind_player * age;
         sorted.add_keyed(ghost, key);
     }
 }
