@@ -63,6 +63,10 @@ const kind_files = std.EnumArray(entity_mob.Kind, type).init(.{
     .sackman = @import("mob/sackman.zig"),
     .lumberjack = @import("mob/lumberjack.zig"),
     .headless = @import("mob/headless.zig"),
+    .imp = @import("mob/imp.zig"),
+    .hellhound = @import("mob/hellhound.zig"),
+    .gunslinger = @import("mob/gunslinger.zig"),
+    .wolves = @import("mob/wolves.zig"),
 });
 
 pub const eye = eye: {
@@ -166,12 +170,15 @@ pub fn add_beside(sorted: *Sorted, game: *const Game, i: usize) void {
     }
 }
 
-/// a layer of its own body over it: it moves and is tinted with it
-pub fn skin(game: *const Game, i: usize) ?layout.Sprite {
+/// a body has so many layers over it at most
+pub const most_skins = posed.most_skins;
+
+/// the layers of its own body over it: they move and are tinted with it
+pub fn skins(game: *const Game, i: usize, out: *[most_skins]layout.Sprite) usize {
     return switch (game.mobs.kind[i]) {
         inline else => |kind| {
             const file = kind_files.get(kind);
-            return if (@hasDecl(file, "skin")) file.skin(seen_of(game), i) else null;
+            return if (@hasDecl(file, "skins")) file.skins(seen_of(game), i, out) else 0;
         },
     };
 }

@@ -103,11 +103,11 @@ def drag_round(me, stages):                           # held: he turns with it, 
         cutting(me, seen_.setdefault(W_, []), lambda f: (f.hit((.5 + .7 * W_) * (1 if f.x > me.x else -1), (f.y - me.y) * .02 * W_, up=1.1 + .6 * W_, stun=30, spin=20 if W_ else 0, size=1.2), W_ >= max(1, n - 2) and not f.big and c.go(after(8, S_gone(f, 1 if f.x > me.x else -1)))), 5, True); c.jolt = max(c.jolt, 1 + W_)
         if c.t % 2 == 0: c.burst('uuwk', x, me.y + y * .6 + 4, 2, 1 + W_, 1.6, math.degrees(math.atan2(y, x - me.x)) - 60, 50, lift=1.2, shape='chip', rest=18, life=20, glow=False)
         if W_ >= 1 and c.t % 3 == 0: spout(c, x, me.y + (y + 5) * .8 + 1, 5 + 3 * L, L) if L > 1 else c.puff(x, me.y + 2, 3, 4, DUST[L], 16, vu=.3)
-    trail(me, 400, 5); T = len(c.each) - 1; d0 = me.dir; yield from turning(me, n, each=each); me.dir = d0; sh.ang = REST[L]; c.each.pop(T) if len(c.each) > T else None; keys.let('heavy'); sh.short = 1; sh.far = 0; me.p = LOW; c.thud(sh.tip()[0], me.y + 2, 1.2); spray(c, sh.tip()[0], me.y + 2, -me.f, 3, L); yield from to(me, BACK, 6, REST[L] + 4); yield from rest(me, 7)
+    u_ = getattr(c, 'until', 0); trail(me, 400, 5); c.until = u_; T = len(c.each) - 1; d0 = me.dir; yield from turning(me, n, each=each); me.dir = d0; sh.ang = REST[L]; c.each.pop(T) if len(c.each) > T else None; keys.let('heavy'); sh.short = 1; sh.far = 0; me.p = LOW; c.thud(sh.tip()[0], me.y + 2, 1.2); spray(c, sh.tip()[0], me.y + 2, -me.f, 3, L); yield from to(me, BACK, 6, REST[L] + 4); yield from rest(me, 7)
 def a(L):
     c, me, sh = begin(L, 58, 58); heaps(me); f = crab(c, 116, 60, (116, 60))
     def go():
-        keys.say('it lies behind him. he drags it'); yield from me.stand(4); keys.stick(1); yield from walk(me, 24, speed=1.3 if L < 3 else 1.7, rut=Rut(me, 90)); keys.stick(); keys.say('light: the longer dragged, the harder'); yield from drag_light(me)
+        keys.say('it lies behind him. he drags it'); yield from enter(c, f); yield from me.stand(2); keys.stick(1); yield from walk(me, 24, speed=1.3 if L < 3 else 1.7, rut=Rut(me, 90)); keys.stick(); keys.say('light: the longer dragged, the harder'); yield from drag_light(me)
         F = [crab(c, 180 + 14 * i, 54 + 8 * i, lambda i=i: (me.x + 26 + 12 * i, me.y + 1), 1.9) for i in range(1 + (L > 1))]; keys.say('light held: who steps into the rut goes down'); yield from about(me, 'left', 7); yield from drag_walk(me, -38); [setattr(q, 'way', after_(me, 25 + 9 * i, 1)) for i, q in enumerate(F)]
         keys.say('heavy: out of the ground, straight up'); yield from about(me, 'right', 7); keys.stick(1); yield from walk(me, 18, speed=1.7); keys.stick(); yield from drag_heavy(me)
         [crab(c, x, y, after_(me, dx, dy), 2.6) for x, y, dx, dy in ((178, 40, 25, -8), (-8, 70, -25, 5), (178, 84, 20, 13))[:1 + L]]; keys.say('heavy held: the rut becomes a ring'); yield from me.stand(9 if L < 3 else 5); yield from drag_round(me, L); yield from back(me, 58, 58, speed=2.2 if L < 3 else 4)
@@ -116,7 +116,7 @@ def a_big(L):                                         # not thrown: every blow o
     c, me, sh = begin(L, 52, 58); heaps(me); f = Mob(c, 130, 59, True, dir='left'); f.way = lambda: (me.x + 27, 59); f.speed = .8
     def lame(): f.speed *= .6; f.crooked = min(9, f.crooked + 4); c.burst('kkw', f.x, f.y + 1, 4, 6, 1.4, lift=1.4, shape='dot', rest=26, life=24, glow=False)
     def go():
-        keys.say('a big one: the drag goes into its legs'); yield from me.stand(3); keys.stick(1); yield from walk(me, 26, speed=1.6, rut=Rut(me, 90)); keys.stick(); yield from drag_light(me); lame(); keys.say('it limps. walk off, and it comes slower')
+        keys.say('a big one: the drag goes into its legs'); yield from enter(c, f); yield from me.stand(2); keys.stick(1); yield from walk(me, 26, speed=1.6, rut=Rut(me, 90)); keys.stick(); yield from drag_light(me); lame(); keys.say('it limps. walk off, and it comes slower')
         keys.stick(-1); yield from about(me, 'left', 7); yield from walk(me, -34, speed=1.9, rut=Rut(me, 90)); keys.stick(); yield from about(me, 'right', 7); f.way = lambda: (me.x + 25, 59); keys.stick(1); yield from walk(me, max(4, f.x - me.x - 27), speed=1.9, rut=Rut(me, 70)); keys.stick(); keys.say('heavy: up through it, not off its feet'); yield from drag_heavy(me); lame()
         keys.say('heavy held: the ring wears it down'); yield from drag_round(me, 2); f.hidden or f.wreck(2.2, 18, 1); keys.say(); yield from wait(2); me.dir = 'right'; yield from rest(me, 5); yield from home_(me, 52, 58)
     return ended(c, go(), 240)

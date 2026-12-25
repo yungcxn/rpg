@@ -167,9 +167,15 @@ pub fn light(seen: MobSeen, i: usize) ?layout.Light {
 }
 
 /// a flying fire's light, or the burning turf's, less and less as it goes out
-pub fn light_of(things: *const Loose, k: usize, tick: u32, at: [2]f32) ?layout.Light {
+pub fn light_of(
+    things: *const Loose,
+    k: usize,
+    kind: Loose.Demon,
+    tick: u32,
+    at: [2]f32,
+) ?layout.Light {
     const age = things.age[k];
-    return switch (things.kind[k]) {
+    return switch (kind) {
         .fire => .{
             .x = at[0],
             .y = at[1],
@@ -188,9 +194,7 @@ pub fn light_of(things: *const Loose, k: usize, tick: u32, at: [2]f32) ?layout.L
                 .height = 6,
             };
         },
-        .stump, .chip, .tear, .rift, .hole, .glob, .pool, .rag, .bone => null,
-        .trail, .cloud, .scorch, .arm, .furrow, .limb, .soul => null,
-        .head, .head_lies, .head_hops, .head_sent, .head_rid, .noise => null,
+        .scorch => null,
     };
 }
 

@@ -5,6 +5,7 @@ const Game = @import("../../Game.zig");
 const Drowning = @import("../../player/Drowning.zig");
 const Dummy = @import("../../entity/Dummy.zig");
 const Mobs = @import("../../entity/Mobs.zig");
+const entity_mob = @import("../../entity/mob.zig");
 const Wet = @import("../../overworld/Wet.zig");
 const shore = @import("../../overworld/shore.zig");
 const game_overworld = @import("../../overworld.zig");
@@ -278,4 +279,62 @@ test "a tide that rises by itself takes him, no jump needed" {
         if (game.drowning != null) return;
     }
     return error.NeverTaken;
+}
+
+fn put_mob(game: *Game, i: usize, kind: entity_mob.Kind, tile: usize) void {
+    const at = Mobs.tile_mid(.{ @intCast(tile % world_grid.w), @intCast(tile / world_grid.w) });
+    game.mobs.kind[i] = kind;
+    game.mobs.join_tables(i);
+    game.mobs.pos[i] += at - game.mobs.feet(i);
+    game.mobs.home[i] = game.mobs.pos[i];
+}
+
+// he stays by the mob: brought back to dry land he would leave it asleep
+fn step_beside(game: *Game, tile: usize) void {
+    game.drowning = null;
+    stand_on(game, tile);
+    game.step(.empty);
+}
+
+test "every kind the flood catches is held, goes under with a splash and is beaten for good" {
+    for (std.enums.values(entity_mob.Kind)) |kind| {
+        var game = at_low_water();
+        const sand = bank(80);
+        stand_on(&game, sand);
+        put_mob(&game, 0, kind, sand);
+        game.step(.empty);
+        try t.expect(game.mobs.alive(0) and game.mobs.flood[0] == 0);
+
+        put_mob(&game, 0, kind, sand);
+        game.counters.set_tide(0);
+        game.step(.empty);
+        const held = game.mobs.pos[0];
+        for (1..Drowning.held_ticks) |_| {
+            step_beside(&game, sand);
+            try t.expect(game.mobs.alive(0) and !game.mobs.drowned(0));
+            try t.expectEqual(held, game.mobs.pos[0]);
+        }
+        step_beside(&game, sand);
+        try t.expect(!game.mobs.alive(0) and game.mobs.drowned(0));
+        for (0..30) |_| {
+            step_beside(&game, sand);
+            try t.expect(!game.mobs.alive(0) and game.mobs.drowned(0));
+        }
+        game.mobs.rest(0);
+        try t.expect(game.mobs.alive(0) and !game.mobs.drowned(0) and game.mobs.flood[0] == 0);
+    }
+}
+
+test "a foe on the flat at low water, or dry at the flood, is left alone" {
+    var game = at_low_water();
+    const sand = bank(80);
+    stand_on(&game, sand);
+    put_mob(&game, 0, .grazer, sand);
+    for (0..60) |_| game.step(.empty);
+    try t.expect(game.mobs.alive(0) and game.mobs.flood[0] == 0);
+    put_mob(&game, 0, .grazer, game.dry);
+    stand_on(&game, game.dry);
+    game.counters.set_tide(0);
+    for (0..60) |_| game.step(.empty);
+    try t.expect(game.mobs.alive(0) and game.mobs.flood[0] == 0);
 }

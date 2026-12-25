@@ -29,6 +29,10 @@ const mob_states = std.EnumArray(sim.entity_mob.Kind, usize).init(.{
     .sackman = 21723,
     .lumberjack = 12521,
     .headless = 35876,
+    .imp = 19573,
+    .hellhound = 33753,
+    .gunslinger = 39373,
+    .wolves = 10965,
 });
 const grazer_exact_states = 131551;
 const hitter = fixed.sub(30);
@@ -50,7 +54,33 @@ const Scene = struct {
     // what the play puts in the way of his move under way (system/fight/mob/), its rules are his
     in_way: InWay = .nothing,
 };
-const InWay = enum { nothing, player, solid, tree, stump, noise, head };
+const InWay = enum {
+    nothing,
+    player,
+    solid,
+    tree,
+    stump,
+    noise,
+    head,
+    // the imps': one to toss it to, no fire left, a coal on its way, his own cut back
+    mate,
+    dark,
+    coal,
+    sent,
+    bat,
+    // the gunslinger's: a shot of his own came home
+    home,
+    // the hellhound's: a neck's clock ran out
+    clock,
+    // the scarred wolf's: a call, his time for one is there, one of his own flies into him; what
+    // the others do is his too: the leap he called for, thrown off him, without him
+    call,
+    rested,
+    crash,
+    called,
+    thrown,
+    alone,
+};
 const Side = enum { front, back, flank };
 const walled_ground: sim.world_grid.Tiles.Solid = .full;
 const edge_shift = fixed.sub(55);
@@ -94,6 +124,40 @@ const headless_scenes = [_]Scene{
     .{ .in_way = .noise },
     .{ .in_way = .head },
 };
+// alone: his fire on its way, a mate who can catch, no fire anywhere, a coal that hops to him, his
+// own cut back at him: it goes off in his hands, or he bats it
+const imp_scenes = [_]Scene{
+    .{},
+    .{ .low = true },
+    .{ .in_way = .mate },
+    .{ .in_way = .dark },
+    .{ .in_way = .coal },
+    .{ .in_way = .sent },
+    .{ .in_way = .sent, .low = true },
+    .{ .in_way = .bat },
+};
+const hellhound_scenes = [_]Scene{
+    .{},
+    .{ .in_way = .clock },
+};
+const gunslinger_scenes = [_]Scene{
+    .{},
+    .{ .low = true },
+    .{ .in_way = .home },
+    .{ .in_way = .home, .low = true },
+};
+const wolves_scenes = [_]Scene{
+    .{},
+    .{ .low = true },
+    .{ .in_way = .rested },
+    .{ .in_way = .rested, .low = true },
+    .{ .in_way = .call },
+    .{ .in_way = .crash },
+    .{ .in_way = .crash, .low = true },
+    .{ .in_way = .called },
+    .{ .in_way = .thrown },
+    .{ .in_way = .alone },
+};
 const crab_scenes = blk: {
     var out: [8]Scene = undefined;
     for (&out, 0..) |*e, i| {
@@ -123,6 +187,10 @@ fn scenes_of(k: sim.entity_mob.Kind) []const Scene {
         .sackman => comptime aired(&sackman_scenes, .sackman),
         .lumberjack => comptime aired(&lumberjack_scenes, .lumberjack),
         .headless => comptime aired(&headless_scenes, .headless),
+        .imp => comptime aired(&imp_scenes, .imp),
+        .hellhound => comptime aired(&hellhound_scenes, .hellhound),
+        .gunslinger => comptime aired(&gunslinger_scenes, .gunslinger),
+        .wolves => comptime aired(&wolves_scenes, .wolves),
         inline .banger,
         .tripod,
         .kite,
@@ -171,7 +239,8 @@ fn start_of(k: sim.entity_mob.Kind) sim.Mobs {
         .grazer, .banger, .tripod, .kite, .pigeonhole => sim.Mobs.init(&.{mob_home}, &.{k}),
         .ogre, .cobra, .suit, .demon => sim.Mobs.init(&.{mob_home}, &.{k}),
         .berserker, .butcher, .sackman, .lumberjack => sim.Mobs.init(&.{mob_home}, &.{k}),
-        .headless => sim.Mobs.init(&.{mob_home}, &.{k}),
+        .headless, .hellhound, .gunslinger, .wolves => sim.Mobs.init(&.{mob_home}, &.{k}),
+        .imp => sim.Mobs.init(&.{ mob_home, herded }, &.{ .imp, .imp }),
     };
 }
 
@@ -232,6 +301,7 @@ comptime {
         .face = "not proven: the facing a blow's side reads",
         .bend = "not proven: the collie drive's curve",
         .jolted = "only the view reads it",
+        .flood = "not proven: no tide here; system/world/test_tide holds it",
         .walked = "not proven: a tripod's step this tick",
         .bump = "not proven: the mob a roll last bumped",
         .held = "not proven: a grab's hold (no grab here); test_dreck and test_shears hold it",
@@ -281,10 +351,21 @@ fn mob_key(mobs: *const sim.Mobs) MobKey {
         .spun = mobs.row(0).blast != null and mobs.blasters.spun[mobs.blasters.slot[0]],
         .reel = mobs.reels[0],
         .phase = mobs.own.of(0).phase,
-        .own_count = mobs.own.of(0).count,
+        .own_count = if (mobs.kind[0] == .hellhound)
+            alike(mobs.own.of(0).count)
+        else
+            mobs.own.of(0).count,
         .resting = mobs.own.of(0).rest > 0,
         .clock = mobs.own.of(0).clock,
     };
+}
+
+// a hound's necks are alike: the same three ends in another order are one state
+fn alike(count: i8) i8 {
+    var ends: [hellhound.necks]i8 = undefined;
+    for (&ends, 0..) |*end, which| end.* = count >> @intCast(2 * which) & 3;
+    std.mem.sort(i8, &ends, {}, std.sort.asc(i8));
+    return ends[0] | ends[1] << 2 | ends[2] << 4;
 }
 
 const Blow = struct { damage: u16 = 0, poise: u8 = 0, side: Side = .front };
@@ -314,19 +395,41 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
         .cobra => cobra.sheds(&next, 0),
         .demon => true,
         // these crack in the step itself, one short of hot before it
-        .berserker, .butcher, .sackman, .lumberjack, .headless => false,
+        .berserker, .butcher, .sackman, .lumberjack, .headless, .imp, .hellhound => false,
+        .gunslinger, .wolves => false,
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole, .ogre, .suit => travels,
     };
     if (scene.low and cracks) next.shield[0].heat();
     if (!next.shield[0].hot()) next.shield[0].cracks = switch (next.kind[0]) {
         .berserker => @intCast(berserker.arms_off(&next, 0)),
-        .butcher, .sackman, .lumberjack, .headless => if (scene.low) Shield.hot_at - 1 else 0,
+        .butcher, .sackman, .lumberjack, .headless, .imp, .gunslinger, .wolves => cracks: {
+            break :cracks if (scene.low) Shield.hot_at - 1 else 0;
+        },
+        // as many as his necks are shut
+        .hellhound => cracks: {
+            var shut: u2 = 0;
+            for (0..hellhound.necks) |which|
+                shut += @intFromBool(hellhound.neck(&next, 0, which) == .shut);
+            break :cracks shut;
+        },
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => next.shield[0].cracks,
         .ogre, .cobra, .suit, .demon => next.shield[0].cracks,
     };
+    if (next.kind[0] == .wolves) {
+        wolves.acted(&next, 0, null);
+        // it runs down only where the scene says so: every other tick is its first
+        const rest = &next.own.at(0).rest;
+        if (scene.in_way == .rested) rest.* = 0;
+        if (rest.* > 0) rest.* = wolf_rest;
+    }
     next.air = @splat(air_of(scene.air));
     next.target_air = .{};
-    if (next.n == 2) {
+    if (next.kind[0] == .imp) {
+        // a mate looks for the fire, or lies there and is none
+        next.hp[1] = if (scene.in_way == .mate) next.hp[0] else 0;
+        next.state[1] = if (scene.in_way == .mate) .patrol else .down;
+        next.own.at(1).* = .{};
+    } else if (next.n == 2) {
         const grazer = sim.mob_kind.table.get(.grazer);
         next.hp[1] = grazer.hp;
         next.poise[1] = grazer.poise;
@@ -382,7 +485,9 @@ fn meets(
                 .nothing => {},
                 .player => butcher.catches(mobs, 0, at),
                 .solid => butcher.misses(mobs, 0),
-                .tree, .stump, .noise, .head => unreachable,
+                .tree, .stump, .noise, .head, .mate, .dark => unreachable,
+                .coal, .sent, .bat, .clock, .home => unreachable,
+                .call, .rested, .crash, .called, .thrown, .alone => unreachable,
             },
             .hauls => if (in_way == .solid) butcher.misses(mobs, 0),
             .stalks, .returns, .rears, .reels => {},
@@ -396,7 +501,9 @@ fn meets(
                 .nothing => {},
                 .player => sackman.strikes(mobs, 0),
                 .solid => sackman.bites(mobs, 0, sackman.eighth_of(mobs.aim[0])),
-                .tree, .stump, .noise, .head => unreachable,
+                .tree, .stump, .noise, .head, .mate, .dark => unreachable,
+                .coal, .sent, .bat, .clock, .home => unreachable,
+                .call, .rested, .crash, .called, .thrown, .alone => unreachable,
             },
             .stalks, .stuck, .reels => {},
         },
@@ -406,7 +513,8 @@ fn meets(
             .solid => lumberjack.stops(mobs, 0),
             .tree => lumberjack.bites(mobs, 0, 1),
             .stump => lumberjack.trips(mobs, 0),
-            .noise, .head => unreachable,
+            .noise, .head, .mate, .dark, .coal, .sent, .bat, .clock, .home => unreachable,
+            .call, .rested, .crash, .called, .thrown, .alone => unreachable,
         },
         .headless => {
             if (event == .lunge and mobs.strike(0).thrown) headless.throws(mobs, 0);
@@ -414,6 +522,71 @@ fn meets(
             _ = headless.missed(mobs, 0);
             headless.catches(mobs, 0);
         },
+        .imp => fire_meets(mobs, at, in_way),
+        .wolves => pack_meets(mobs, at, in_way),
+        .hellhound => necks_meet(mobs, event, in_way),
+        .gunslinger => if (in_way == .home and mobs.alive(0)) {
+            if (gunslinger.is_open(mobs, 0))
+                _ = mobs.hit(0, at, gunslinger.pair.harm, 1)
+            else
+                gunslinger.jams(mobs, 0, at);
+        },
+    }
+}
+
+// what the play does with his necks: a head leaves one, a clock runs out, the last fire ends him
+fn necks_meet(mobs: *sim.Mobs, event: ?sim.entity_mob.Event, in_way: InWay) void {
+    if (event == .lunge and mobs.strike(0).thrown) _ = hellhound.shoots(mobs, 0);
+    if (hellhound.does(mobs, 0, .swells) and mobs.timer[0] == 0)
+        _ = mobs.drain(0, std.math.maxInt(u16));
+    if (in_way != .clock) return;
+    if (hellhound.first(mobs, 0, .buds)) |which| hellhound.becomes(mobs, 0, which, .whole);
+    if (hellhound.first(mobs, 0, .glows)) |which| hellhound.becomes(mobs, 0, which, .buds);
+}
+
+const wolf_rest = 100;
+
+// what the play does with a wolf once it has had its turn
+fn pack_meets(mobs: *sim.Mobs, at: @Vector(2, i32), in_way: InWay) void {
+    if (!mobs.alive(0) or wolves.does(mobs, 0, .flees)) return;
+    const prowls = wolves.does(mobs, 0, .prowls);
+    switch (in_way) {
+        .nothing, .rested => {},
+        .call => if (wolves.may_call(mobs, 0)) wolves.calls(mobs, 0),
+        .crash => if (!mobs.shield[0].hot()) wolves.struck_by_own(mobs, 0, .{ fixed.one, 0 }),
+        .called => if (prowls) wolves.crouches(mobs, 0, at - mobs.feet(0)),
+        .thrown => if (wolves.leaps(mobs, 0) and mobs.state[0] == .lunge)
+            wolves.thrown(mobs, 0),
+        .alone => wolves.flees(mobs, 0),
+        .player, .solid, .tree, .stump, .noise, .head, .mate, .dark => unreachable,
+        .coal, .sent, .bat, .clock, .home => unreachable,
+    }
+}
+
+// what the play does with the pack's fire once he has had his turn
+fn fire_meets(mobs: *sim.Mobs, at: @Vector(2, i32), in_way: InWay) void {
+    const waits = imp.does(mobs, 0, .waits);
+    const empty = imp.stands(mobs, 0) and !imp.holds_fire(mobs, 0);
+    switch (in_way) {
+        .nothing, .mate => {},
+        .dark => if (imp.can_catch(mobs, 0)) imp.lights(mobs, 0),
+        .coal => if (waits) imp.takes(mobs, 0, 1) else if (imp.can_catch(mobs, 0)) {
+            imp.waits(mobs, 0);
+        },
+        .sent, .bat => {
+            if (!waits) {
+                if (empty) imp.waits(mobs, 0);
+                return;
+            }
+            if (mobs.shield[0].hot()) {
+                imp.takes(mobs, 0, 0);
+                _ = mobs.hit(0, at, imp.throw.harm, 0);
+                return;
+            }
+            if (in_way == .bat) imp.bats(mobs, 0) else imp.bursts(mobs, 0, at);
+        },
+        .player, .solid, .tree, .stump, .noise, .head, .clock, .home => unreachable,
+        .call, .rested, .crash, .called, .thrown, .alone => unreachable,
     }
 }
 
@@ -423,6 +596,10 @@ const butcher = sim.entity_mob.kind_file(.butcher);
 const sackman = sim.entity_mob.kind_file(.sackman);
 const lumberjack = sim.entity_mob.kind_file(.lumberjack);
 const headless = sim.entity_mob.kind_file(.headless);
+const imp = sim.entity_mob.kind_file(.imp);
+const hellhound = sim.entity_mob.kind_file(.hellhound);
+const gunslinger = sim.entity_mob.kind_file(.gunslinger);
+const wolves = sim.entity_mob.kind_file(.wolves);
 const cobra = sim.entity_mob.kind_file(.cobra);
 const suit = sim.entity_mob.kind_file(.suit);
 const demon = sim.entity_mob.kind_file(.demon);
@@ -776,7 +953,142 @@ fn check_own_step(st: Step, b: MobKey) walk.Fail!void {
             if (b.hot and !a.hot and (!fell or still_heard))
                 return own_fail("a crack while he still is heard", st, b);
         },
+        .imp => try check_imp_step(st, b),
+        .hellhound => try check_hellhound_step(st, b),
+        .gunslinger => try check_gunslinger_step(st, b),
+        .wolves => try check_wolves_step(st, b),
     }
+}
+
+// only one of his own cracks him; cold he never leaps uncalled; who runs never comes back
+fn check_wolves_step(st: Step, b: MobKey) walk.Fail!void {
+    const a = st.a;
+    const now: wolves.Phase = @fromBackingInt(b.phase);
+    const was_own = a.state == .own;
+    if (was_own and @as(wolves.Phase, @fromBackingInt(a.phase)) == .flees) {
+        const runs = b.state == .own and now == .flees;
+        if (!runs and b.state != .down and b.state != .patrol)
+            return own_fail("a fleeing wolf that comes back", st, b);
+        return;
+    }
+    const by_play = st.ex.in_way != .nothing and st.ex.in_way != .rested;
+    if (b.hot and !a.hot and st.ex.in_way != .crash and st.ex.in_way != .alone)
+        return own_fail("a crack by no wolf", st, b);
+    const leaps = b.state == .windup and a.state != .windup and b.pick == 1;
+    if (leaps and !a.hot and st.ex.in_way != .called)
+        return own_fail("a leap nobody called for", st, b);
+    const held = was_own and a.timer > 1 and b.state != .own and b.state != .down;
+    if (held and !by_play and st.met != .patrol)
+        return own_fail("a wolf torn out of its move", st, b);
+}
+
+// a shot is a pipe less, home three; dry he loads, nothing else lights them; a crack is a blow into
+// the open coat
+fn check_gunslinger_step(st: Step, b: MobKey) walk.Fail!void {
+    const a = st.a;
+    const was: gunslinger.Phase = @fromBackingInt(a.phase);
+    const now: gunslinger.Phase = @fromBackingInt(b.phase);
+    if (b.own_count < 0 or b.own_count > gunslinger.rounds)
+        return own_fail("more pipes than he has", st, b);
+    if (b.state == .patrol or b.state == .down) return;
+    const home = st.ex.in_way == .home;
+    const fires = a.state == .windup or a.state == .gap;
+    const spent = b.own_count - a.own_count;
+    const most: i8 = @as(i8, @intFromBool(fires)) + if (home) @as(i8, 3) else 0;
+    if (spent > most) return own_fail("a pipe out without a shot", st, b);
+    const fills = was == .loads or was == .reels;
+    // a cut of this very tick finds him still loading
+    const calms = st.met == .patrol or a.state == .patrol or a.state == .alert;
+    // out of reach he calmed down and had six again as the shot came home
+    const calm_hit = home and a.state == .chase and b.own_count == 3;
+    if (spent < 0 and !(a.state == .own and fills) and !calms and !calm_hit)
+        return own_fail("a pipe lit without loading", st, b);
+    if (b.state == .windup and b.own_count == gunslinger.rounds and !home)
+        return own_fail("he aims with nothing to shoot", st, b);
+    const opened = a.state == .own and (was == .loads or was == .dry and a.timer <= 1);
+    const cut = st.ev == .hit and st.blow.damage > 0 or home;
+    if (b.hot and !a.hot and !(opened and cut)) return own_fail("a crack in a shut coat", st, b);
+    if (b.hp < a.hp and !opened) return own_fail("hurt in a shut coat", st, b);
+    const held = a.state == .own and a.timer > 1 and b.state != .own;
+    if (held) return own_fail("torn out of his move", st, b);
+    if (b.hot and now == .paces and was != .paces and was != .reels)
+        return own_fail("hot and he still paces", st, b);
+}
+
+fn necks_in(own_count: i8, what: hellhound.Neck) u8 {
+    var n: u8 = 0;
+    for (0..hellhound.necks) |which| {
+        n += @intFromBool((own_count >> @intCast(2 * which)) & 3 == @backingInt(what));
+    }
+    return n;
+}
+
+// a neck is shut by a blow while it glows and never opens again; no head, no shot; all three shut
+// he swells and ends of it
+fn check_hellhound_step(st: Step, b: MobKey) walk.Fail!void {
+    const a = st.a;
+    const now: hellhound.Phase = @fromBackingInt(b.phase);
+    // home asleep he is whole again
+    if (b.state == .patrol and b.own_count == 0) return;
+    const shut_before = necks_in(a.own_count, .shut);
+    const shut = necks_in(b.own_count, .shut);
+    if (shut < shut_before) return own_fail("a shut neck open again", st, b);
+    const cut = st.ev == .hit and st.blow.damage > 0 and st.blow.side != .back;
+    if (shut > shut_before and (!cut or shut > shut_before + 1))
+        return own_fail("a neck shut without a cut", st, b);
+    // or it began to as he shot this very tick
+    const just_shot = a.pick == 1 and a.timer <= 1;
+    const glowed = necks_in(a.own_count, .glows) > 0 or just_shot;
+    if (shut > shut_before and !glowed)
+        return own_fail("a neck shut that did not glow", st, b);
+    if (b.hp < a.hp and b.state != .down and shut == shut_before)
+        return own_fail("hurt with no neck aglow", st, b);
+    if (b.hot != (shut == hellhound.necks))
+        return own_fail("cracks are not his shut necks", st, b);
+    if (b.state == .down) {
+        if (shut < hellhound.necks) return own_fail("down too soon", st, b);
+        return;
+    }
+    const shoots = b.state == .windup and b.pick == 1;
+    if (shoots and necks_in(b.own_count, .whole) == 0)
+        return own_fail("a shot without a head", st, b);
+    if (b.hot and !(b.state == .own and now == .swells))
+        return own_fail("hot and not swelling", st, b);
+    const held = a.state == .own and a.timer > 1 and b.state != .own;
+    if (held) return own_fail("a hound torn out of his move", st, b);
+}
+
+// one fire: who has none is not hurt, throws nothing, and gets one only from a spark or a flight
+fn check_imp_step(st: Step, b: MobKey) walk.Fail!void {
+    const a = st.a;
+    const was: imp.Phase = @fromBackingInt(a.phase);
+    const now: imp.Phase = @fromBackingInt(b.phase);
+    const calms = was == .holds and st.met == .patrol;
+    const flies = st.ex.in_way == .sent or st.ex.in_way == .bat;
+    const held = a.state == .own and a.timer > 1 and b.state != .own and b.state != .down;
+    if (held and !calms) return own_fail("an imp torn out of his move", st, b);
+    const lit = was == .lights and a.timer <= 1;
+    const caught = was == .waits and (st.ex.in_way == .coal or (a.hot and flies));
+    if (b.own_count > a.own_count and !lit and !caught)
+        return own_fail("a fire from nowhere", st, b);
+    if (b.state == .down) return;
+    if (now == .burnt and b.own_count > 0) return own_fail("a burnt one with a fire", st, b);
+    const throws = b.state == .windup and a.state != .windup;
+    if (throws and b.own_count == 0) return own_fail("a throw with empty hands", st, b);
+    // a shove without harm out of his calm: he winds up at once
+    if (throws and a.state == .own and a.resting and st.ex.in_way == .mate)
+        return own_fail("a throw at you before it went round", st, b);
+    if (now == .passes and was != .passes and st.ex.in_way != .mate)
+        return own_fail("a pass to nobody", st, b);
+    const blown = st.ev == .hit and st.blow.damage > 0 and (a.own_count > 0 or lit or caught);
+    const burst = now == .burnt and (was != .burnt or b.timer > a.timer);
+    if (burst and !blown and !(was == .waits and st.ex.in_way == .sent))
+        return own_fail("burnt without his fire", st, b);
+    if (b.hot and !a.hot and !burst) return own_fail("a crack while he is not burnt", st, b);
+    const up = was == .burnt and now != .burnt;
+    const up_for = now == .lights or (now == .waits and flies);
+    if (up and !(up_for and a.timer <= 1 and st.ex.in_way != .mate))
+        return own_fail("a burnt one up while a mate stands", st, b);
 }
 
 fn own_fail(comptime what: []const u8, st: Step, b: MobKey) walk.Fail {
@@ -1076,6 +1388,7 @@ fn explore_mob(
     var hot = cold;
     hot.shield[0].heat();
     if (k == .berserker) hot.own.at(0).count = berserker.arms_most;
+    if (k == .hellhound) hot.own.at(0).count = hellhound.all_shut;
     for ([_]sim.Mobs{ cold, hot }) |start| {
         try seen.put(gpa, mob_key(&start), {});
         try queue.append(gpa, start);
@@ -1084,7 +1397,8 @@ fn explore_mob(
     const flanks = kind_row.freewheel != null or kind_row.turnabout != null;
     const sides: usize = sides: {
         if (flanks) break :sides 3;
-        if (kind_row.back > 1 or kind_row.guard != null or k == .butcher) break :sides 2;
+        const by_side = k == .butcher or k == .hellhound;
+        if (kind_row.back > 1 or kind_row.guard != null or by_side) break :sides 2;
         break :sides 1;
     };
     const bar = @as(usize, kind_row.poise) + 1;

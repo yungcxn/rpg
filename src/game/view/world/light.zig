@@ -18,8 +18,9 @@ const item_catalog = @import("../../item/catalog.zig");
 const ambience = @import("../../world/ambience.zig");
 const view_mob_tripod = @import("../mob/tripod.zig");
 const view_mob = @import("../mob.zig");
-const view_mob_demon = @import("../mob/demon.zig");
+const view_mob_loose = @import("../mob/loose.zig");
 const night = @import("night.zig");
+const moving = @import("moving.zig");
 const Stand = @import("Stand.zig");
 const Uses = @import("../../item/Uses.zig");
 const art_ground = @import("../../art/ground.zig");
@@ -68,6 +69,12 @@ const strike_light_radius = 72;
 const strike_color = 0xd8f0ff;
 const glowy_color = 0xb0f0ff;
 
+const lantern_radius = 44;
+const lantern_height = 14;
+const beacon_radius = 40;
+const beacon_height = 4;
+const beacon_color = 0xff7040;
+
 const arc_flash_ticks = 4;
 const arc_light_radius = 26;
 const arc_color = 0xd0f0ff;
@@ -111,6 +118,26 @@ const List = struct {
         if (cull.near(light.x, light.y, light.radius, cam, view)) list.add(light);
     }
 };
+
+// the stone lanterns' flames, the mast's red lamp while it is on
+fn moving_lights(lit: *List, tick: u32, cam: [2]f32, view: [2]f32, sun: [3]f32) void {
+    for (game_overworld.built.moving.flames) |flame| lit.add_near(by_night(.{
+        .x = flame[0],
+        .y = flame[1],
+        .radius = lantern_radius,
+        .color = night.lamp_color,
+        .height = lantern_height,
+    }, sun), cam, view);
+    if (!moving.lamp_is_on(tick)) return;
+    const at = moving.lamp_middle;
+    lit.add_near(by_night(.{
+        .x = at[0],
+        .y = at[1],
+        .radius = beacon_radius,
+        .color = beacon_color,
+        .height = beacon_height,
+    }, sun), cam, view);
+}
 
 fn by_night(light: layout.Light, sun: [3]f32) layout.Light {
     var out = light;
@@ -164,6 +191,8 @@ pub fn lights(
             .height = baked.lamp_height,
         });
     }
+
+    moving_lights(&lit, game.tick, cam, view, sun);
 
     if (game.ring.kind == .fire and game.ring.age < fire_flash_ticks) {
         const ring_at = fixed.px_float(game.ring.at);
@@ -271,7 +300,7 @@ pub fn lights(
 
     for (0..game.loose.n) |k| {
         const at = fixed.px_float(game.loose.at[k]);
-        const own = view_mob_demon.light_of(&game.loose, k, game.tick, at) orelse continue;
+        const own = view_mob_loose.light(&game.loose, k, game.tick, at) orelse continue;
         lit.add_near(by_night(own, sun), cam, view);
     }
 

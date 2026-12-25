@@ -2,7 +2,7 @@
 
 const Drowning = @This();
 
-const held_ticks = 40;
+pub const held_ticks = 40;
 const under_ticks = 28;
 // nothing is seen while the camera cuts
 const dark_ticks = 14;

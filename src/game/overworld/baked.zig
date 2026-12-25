@@ -13,6 +13,7 @@ const entity_object = @import("../entity/object.zig");
 const things = @import("things.zig");
 const Drops = @import("Fall/Drops.zig");
 const woods = @import("woods.zig");
+const shore = @import("shore.zig");
 const Stamp = @import("../art/base/Stamp.zig");
 
 pub const Placed = struct { stamp: Stamp, x: i32, y: i32 };
@@ -39,6 +40,7 @@ pub const Grids = extern struct {
     woods: woods.Grid,
     /// where a whole tree stands: its crown rustles, sheds leaves and drips
     crowns: world_grid.Tiles.Solid,
+    tidal: shore.Tidal,
 
     /// the layout in the name: an object of another layout fails the link
     pub const symbol = std.fmt.comptimePrint("overworld_grids_{x}", .{blob.stamp(Grids)});
@@ -66,6 +68,7 @@ pub const Overworld = struct {
     standing_keys: []const i32,
     rising: []const things.Rising,
     sprays: []const Drops,
+    moving: things.Moving,
     // the cliffs' sides that throw the sun's shade, by the side they look to
     rims_west: []const layout.Sprite,
     rims_east: []const layout.Sprite,

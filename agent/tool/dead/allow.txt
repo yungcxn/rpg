@@ -2,7 +2,7 @@ nowhere src/game/audio/recipe/form/cyborg.zig 2
 own_file src/game/art/base/blade_pack.zig 2
 own_file src/game/art/form/leopard.zig 1
 own_file src/game/art/land/drawn.zig 34
-nowhere src/game/art/land/drawn.zig 174
+nowhere src/game/art/land/drawn.zig 168
 own_file src/game/art/menu/skilltree.zig 2
 own_file src/game/art/player.zig 2
 own_file src/game/art/prop.zig 1

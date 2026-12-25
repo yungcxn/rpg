@@ -6,8 +6,8 @@ import sys, re, glob, os; os.chdir(os.path.join(os.path.dirname(os.path.abspath(
 import numpy as np
 from multiprocessing import Pool
 from PIL import Image
-Image.MAX_IMAGE_PIXELS = None; WIDE = ('bone', 'swap', 'morph', 'clawfx'); W = 1024
-FILES = 'base claws night jaw tree stand bone grave howl ring hound swap morph clawfx'.split()
+Image.MAX_IMAGE_PIXELS = None; WIDE = ('bone', 'swap', 'morph', 'clawfx', 'nightfx', 'jawfx'); W = 1024
+FILES = 'base claws night jaw tree stand bone grave howl ring hound swap morph clawfx nightfx jawfx'.split()
 def codes(p, pal):
     im = np.array(Image.open(p).convert('RGBA')); v = (im[..., 0].astype(np.uint32) << 16 | im[..., 1].astype(np.uint32) << 8 | im[..., 2]) + 1; v[im[..., 3] == 0] = 0
     for c in np.unique(v): c and pal.setdefault(int(c), len(pal) + 1)
@@ -17,7 +17,8 @@ def codes(p, pal):
 def one(n):
     C = 208 if n.split('_')[0] in WIDE else 128; pal = {}; S = {'body': codes(f'game/{n}.png', pal)}
     for p in sorted(glob.glob(f'game/{n}_*.png')): S[p[len(f'game/{n}_'):-4]] = codes(p, pal)
-    S.pop('dark', 0)                                  # game.py's own working layer
+    if 'dark' in S:                                   # in his own night: level 1 is a picture of its own, over that only what still shows on the black of him
+        black = next((i for c, i in pal.items() if c - 1 == 0x0a080d), 0); d = S.pop('dark'); S['dark' if n.endswith('1') else 'lit'] = d if n.endswith('1') else np.where(d == black, 0, d)
     lines = [l.rstrip() for l in open(f'game/{n}.txt')]; order = []; ids = {}; B = []; out = []; want = []
     for l in lines:
         w = l.split(); k = (w[0], w[1]); k in order or order.append(k); y, x = order.index(k) * C, int(w[2]) * C; at = []
@@ -27,6 +28,7 @@ def one(n):
             xs = np.flatnonzero(c.any(0)); t = c[ys[0]:ys[-1]+1, xs[0]:xs[-1]+1]; q = (t.shape, t.tobytes()); i = ids.get(q)
             if i is None: i = ids[q] = len(B); B.append(t)
             at.append(f'{layer}:{i},{xs[0]},{ys[0]}'); want.append((i, c, xs[0], ys[0]))
+        if len(at) == 1 and at[0].startswith('smear:'): at = ['body' + at[0][5:]]      # a blow drawn in one piece with him is him
         out.append(l + (' at ' + ' '.join(at) if at else ''))
     drawn = sum(int((s > 0).sum()) for s in S.values()); seen = sum(int((c > 0).sum()) for _, c, _, _ in want)
     place = [None] * len(B); x = y = h = 0

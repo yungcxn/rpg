@@ -34,9 +34,11 @@ test "no blow, drain or mob's blow ends any kind before its shield is hot, then 
         if (kind == .butcher) game.mobs.face[0] = .{ 0, -fixed.one };
         // steel: a lumberjack takes them torn open alone
         if (kind == .lumberjack) game.mobs.state[0] = .open;
+        // an imp's empty hands turn all aside, a hound whose necks all bear a head, a shut coat
+        const goes_in = kind != .imp and kind != .hellhound and kind != .gunslinger;
         const whole = game.mobs.hp[0];
         for (0..3) |_| {
-            try t.expect(blow(&game, whole));
+            try t.expectEqual(goes_in, blow(&game, whole));
             try t.expect(!fight_hit.drain(game.make_scene(), 0, whole, .poison));
             const below = game.mobs.middle(0) + fixed.from_px(.{ 0, 20 });
             fight_hit.mob_blow(game.make_scene(), 0, whole, below, 1);
@@ -167,10 +169,15 @@ fn fight_room(mobs: *const Mobs, i: usize, surface: ?world_ground.Surface) bool 
 // whether no other mob with a fight of its own spots a player on this one's ground
 fn fights_alone(mobs: *const Mobs, i: usize) bool {
     for (0..mobs.n) |other| {
-        if (other == i) continue;
+        const mate = (mobs.kind[i] == .imp or mobs.kind[i] == .wolves) and
+            mobs.same_pack(i, other);
+        if (other == i or mate) continue;
         const spot = spot: switch (mobs.kind[other]) {
             .ogre, .cobra, .suit, .demon => mobs.row(other).senses.spot,
             .berserker, .butcher, .sackman, .lumberjack, .headless => {
+                break :spot mobs.row(other).senses.spot;
+            },
+            .imp, .hellhound, .gunslinger, .wolves => {
                 break :spot mobs.row(other).senses.spot;
             },
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => continue,
@@ -203,7 +210,8 @@ test "where the map places them each has what its way needs: a wall, a throw, op
             } else false,
             // the club breaks turf, no road
             .ogre => fight_room(&game.mobs, i, .grass),
-            .cobra, .suit, .demon, .berserker, .butcher, .sackman, .lumberjack, .headless => {
+            .cobra, .suit, .demon, .berserker, .butcher => fight_room(&game.mobs, i, null),
+            .sackman, .lumberjack, .headless, .imp, .hellhound, .gunslinger, .wolves => {
                 break :has fight_room(&game.mobs, i, null);
             },
             .grazer, .crab, .collie, .tripod, .kite => true,

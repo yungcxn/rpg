@@ -60,6 +60,7 @@ pub fn build(gpa: std.mem.Allocator, builder: *Builder) !void {
     }
     for (stood.standing.items, stood.keys.items) |one, key| try builder.stand(gpa, one, key);
     builder.rising = stood.rising.items;
+    builder.moving = stood.moving;
     try sow.fill(gpa, source, &builder.seeds);
     for (&source.kind, 0..) |*row, y| for (row, 0..) |kind, x| {
         if (kind == .field and builder.is_bare(x, y)) builder.tall[y][x] = .wheat;

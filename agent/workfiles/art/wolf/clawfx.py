@@ -1,6 +1,6 @@
 """clawfx.py: what the claws leave, out of the picked clips' own drawing (claws.py gash, lone, crater, rakes), as a sheet like game.py's: scratch/wolf/game/
 clawfx_<level>.png, .txt; tight.py clawfx_1 clawfx_2 clawfx_3 after it. each stands on the point it is made at. pressed and furrow_*: flat on the ground,
-their last 8 pictures close them again. claw: how the 1st to 6th sticks in a foe; spin<j>, stand<j>: claw j in the air, turning, and in the turf"""
+their last 8 pictures close them again; what is green in them is a layer of its own, turf (its right half turffar), for ground that grows some. claw: how the 1st to 6th sticks in a foe; spin<j>, stand<j>: claw j in the air, turning, and in the turf"""
 from game import *
 import claws
 CELL, X0, Y0 = 208, 104, 124                         # as bone's: the widest crater
@@ -30,18 +30,18 @@ def rows(l):
     for n, a, b in (('furrow_low', 8, reach + 6), ('furrow_top', 14, reach + (10, 14, 34)[l - 1]), ('furrow_last', 10, reach + (6, 10, 30)[l - 1])):
         px = {(q + a, v + 3): w for (q, v), w in claws.gouges(b - a, l, a % 41).items()}; yield n, 'right', gone(px, a)
         for f, s in (('down', 1), ('up', -1)): yield n, f, gone({(round(v), round(q * .75) * s): w for (q, v), w in {(q, v - 3): w for (q, v), w in px.items()}.items()}, a)
-def sheet(l):
-    R = list(rows(l)); size = (max(len(fr) for *_, fr in R) * CELL, len(R) * CELL); im, more = (Image.new('RGBA', size) for _ in 'ab'); p, q = im.load(), more.load(); out = []; bad = 0
+def sheet(l, rows=rows, name='clawfx'):
+    R = list(rows(l)); size = (max(len(fr) for *_, fr in R) * CELL, len(R) * CELL); im, more, turf, turf_far = I = [Image.new('RGBA', size) for _ in 'abcd']; P = [i.load() for i in I]; out = []; bad = 0
     for r, (n, f, fr) in enumerate(R):
         wide = max((max(a for a, _ in px) - min(a for a, _ in px) + 1 for px, _ in fr if px), default=0) > 78      # the store takes 80 px: its right half is a layer of its own, far
         for i, (px, ticks) in enumerate(fr):
             for (x, y), c in px.items():
-                if 0 <= x + X0 < CELL and 0 <= y + Y0 < CELL: (q if wide and x > 0 else p)[i * CELL + x + X0, r * CELL + y + Y0] = RGB[c] + (255,)
+                if 0 <= x + X0 < CELL and 0 <= y + Y0 < CELL: P[(wide and x > 0) + 2 * (c == 'g' and n[:4] in ('pres', 'furr', 'dent', 'skid'))][i * CELL + x + X0, r * CELL + y + Y0] = RGB[c] + (255,)
                 else: bad += 1
             out.append(f'{n} {f} {i} ticks {ticks}')
-    im.save(f'{GAME}/clawfx_{l}.png'); more.save(f'{GAME}/clawfx_{l}_far.png'); open(f'{GAME}/clawfx_{l}.txt', 'w').write('\n'.join(out) + '\n'); print(l, len(R), 'rows', len(out), 'pictures,', bad, 'px past a cell')
-    turf = grass(104, 52); look = Image.new('RGB', (9 * 104, len(R) * 52)); view = Image.alpha_composite(im, more)
+    [i.save(f'{GAME}/{name}_{l}{e}.png') for i, e in zip(I, ('', '_far', '_turf', '_turffar'))]; open(f'{GAME}/{name}_{l}.txt', 'w').write('\n'.join(out) + '\n'); print(l, len(R), 'rows', len(out), 'pictures,', bad, 'px past a cell')
+    lawn = grass(104, 52); look = Image.new('RGB', (9 * 104, len(R) * 52)); view = Image.alpha_composite(Image.alpha_composite(im, more), Image.alpha_composite(turf, turf_far))
     for r in range(len(R)):
-        for i in range(9): look.paste(turf, (i * 104, r * 52)); cut = view.crop((i * CELL + 52, r * CELL + 86, i * CELL + 156, r * CELL + 138)); look.paste(cut, (i * 104, r * 52), cut)
-    look.save(f'{GAME}/../clawfx_look_{l}.png')
+        for i in range(9): look.paste(lawn, (i * 104, r * 52)); cut = view.crop((i * CELL + 52, r * CELL + 86, i * CELL + 156, r * CELL + 138)); look.paste(cut, (i * 104, r * 52), cut)
+    look.save(f'{GAME}/../{name}_look_{l}.png')
 if __name__ == '__main__': [sheet(l) for l in (1, 2, 3)]

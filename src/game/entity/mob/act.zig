@@ -17,8 +17,6 @@ const stale = fixed.sub(1.5 * Mobs.tile_px);
 pub const patrol_radius = fixed.sub(36);
 const patrol_speed = fixed.sub(0.35);
 const circle_steer = 2;
-// a leader farther than this from the target heads straight for its spot
-const circle_loose = @divTrunc(Herd.circle * 3, 2);
 const wander_ticks = 150;
 
 /// what a mob's turn sees: its attack, where it is, the target, the tick and the walls
@@ -354,6 +352,7 @@ pub fn circle(
     i: usize,
     target: @Vector(2, i32),
     spot: @Vector(2, i32),
+    ring: i32,
     speed: i32,
     solid: *const world_grid.Tiles.Solid,
 ) void {
@@ -361,7 +360,8 @@ pub fn circle(
     const left = fixed.distance(mid, spot);
     if (left <= speed) return;
     const distance = fixed.distance(mid, target);
-    if (distance > circle_loose) {
+    // much farther off it heads straight for its spot
+    if (distance > @divTrunc(ring * 3, 2)) {
         mobs.move(i, fixed.scale(fixed.unit(spot - mid), speed), solid);
         return;
     }
@@ -370,8 +370,8 @@ pub fn circle(
     const away = fixed.unit(mid - target);
     const to_spot = fixed.unit(spot - target);
     const turn: i32 = if (fixed.cross(away, to_spot) >= 0) 1 else -1;
-    const round_by: @Vector(2, i32) = @splat(turn * Herd.circle);
-    const inward_by: @Vector(2, i32) = @splat((Herd.circle - distance) * circle_steer);
+    const round_by: @Vector(2, i32) = @splat(turn * ring);
+    const inward_by: @Vector(2, i32) = @splat((ring - distance) * circle_steer);
     const round = @Vector(2, i32){ -away[1], away[0] } * round_by;
     const inward = away * inward_by;
     const heading = fixed.unit(round + inward);
@@ -476,7 +476,7 @@ fn chase(turn: Turn, comptime row: mob_kind.KindRow) ?entity_mob.Event {
         const whistled = !busy and mobs.timer[i] == 0 and mobs.herd.whistle(mobs, i, target);
         if (whistled) return .alert;
         const was_at = mobs.pos[i];
-        circle(mobs, i, target, spot, row.run, solid);
+        circle(mobs, i, target, spot, Herd.circle, row.run, solid);
         const stuck = @reduce(.And, was_at == mobs.pos[i]);
         if (!busy and stuck and pick != null) return mobs.wind_up(row, i, pick.?, to);
     } else {

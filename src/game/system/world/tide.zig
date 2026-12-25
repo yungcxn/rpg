@@ -24,6 +24,8 @@ const chest_up = 10;
 const closed_ring = 1;
 const reeling = @Vector(2, i32){ 0, fixed.sub(0.3) };
 const splash_drops = 30;
+const struggle_ticks = 8;
+const struggle_drops = 4;
 // the middle of a px, so no part of a step shows
 const on_px = @Vector(2, i32){ 0, fixed.sub(0.5) };
 
@@ -42,29 +44,10 @@ pub fn close(solid: *world_grid.Tiles.Solid, line: *u8, sea: i32) void {
         layout.Floor.land - 1,
     ));
     if (now == line.*) return;
-    const low = @min(now, line.*);
-    const high = @max(now, line.*);
     const closes = now > line.*;
+    const moved = game_overworld.grids.tidal.between(@min(now, line.*), @max(now, line.*));
     line.* = now;
-
-    const lanes = 64;
-    const heights = &game_overworld.grids.high;
-    const walls = &game_overworld.grids.solid;
-    const full = heights.len / lanes * lanes;
-    var first: usize = 0;
-    while (first < heights.len) : (first += lanes) {
-        const some: @Vector(lanes, u8) = if (first < full)
-            heights[first..][0..lanes].*
-        else // past the last tile: dry
-            heights[full..].* ++ @as([full + lanes - heights.len]u8, @splat(layout.Floor.land));
-        const from_low: u64 = @bitCast(some >= @as(@Vector(lanes, u8), @splat(low)));
-        const to_high: u64 = @bitCast(some < @as(@Vector(lanes, u8), @splat(high)));
-        var changed = from_low & to_high;
-        while (changed != 0) : (changed &= changed - 1) {
-            const tile = first + @ctz(changed);
-            solid.setValue(tile, closes or walls.isSet(tile));
-        }
-    }
+    for (moved) |tile| solid.setValue(tile, closes);
 }
 
 /// notes the dry ground he stands on, where it is open to both sides (never half on a rail)
@@ -128,10 +111,42 @@ pub fn drown(scene: Scene, drowning: *?Drowning, dry: usize, input: *Player.Inpu
 fn is_caught(scene: Scene) bool {
     const player = scene.player;
     if (player.mode == .morph or player.grip != null or player.ledge_hop != null) return false;
-    const at = fixed.px(player.feet_middle());
+    return takes(scene, player.feet_middle());
+}
+
+// the flood closed the tile round these feet and stands deep over them
+fn takes(scene: Scene, feet: @Vector(2, i32)) bool {
+    const at = fixed.px(feet);
     const tile = game_overworld.tile_index(at);
     if (!scene.solid.isSet(tile) or game_overworld.grids.solid.isSet(tile)) return false;
     return scene.wetness.depth(at) > deep_from * Wet.step;
+}
+
+/// a mob the flood has: held as he is, then under with a splash, beaten; true: it has no turn
+pub fn drown_mob(scene: Scene, i: usize) bool {
+    const mobs = scene.mobs;
+    if (!mobs.alive(i)) return mobs.drowned(i);
+    const feet = mobs.feet(i);
+    const held = &mobs.flood[i];
+    if (held.* == 0) {
+        if (!takes(scene, feet)) return false;
+        // pushed nowhere: its own feet
+        _ = mobs.stagger(i, feet);
+        scene.play_from(.splash, feet, 0);
+    }
+    const waterline = feet - fixed.from_px(.{ 0, layout.max_dip });
+    if (held.* % struggle_ticks == 0) {
+        mobs.jolted[i] = scene.tick;
+        scene.parts.burst(.drop, waterline, 1, struggle_drops, 0.6, 1.2);
+    }
+    held.* += 1;
+    if (held.* <= Drowning.held_ticks) return true;
+    scene.parts.burst(.drop, waterline, 1, splash_drops, 1.0, 1.9);
+    scene.play_from(.splash, feet, 0);
+    scene.numbers.end_mob(@intCast(i), mobs.drawn_middle(i));
+    scene.statuses.clear(.mob(i));
+    mobs.drown(i);
+    return true;
 }
 
 test {

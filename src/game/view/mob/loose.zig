@@ -12,6 +12,9 @@ const view_mob_demon = @import("demon.zig");
 const view_mob_berserker = @import("berserker.zig");
 const view_mob_sackman = @import("sackman.zig");
 const view_mob_headless = @import("headless.zig");
+const view_mob_imp = @import("imp.zig");
+const view_mob_hellhound = @import("hellhound.zig");
+const view_mob_gunslinger = @import("gunslinger.zig");
 
 // a cloud is two, before and behind who stands in it
 const most_each = 2;
@@ -54,6 +57,53 @@ pub fn add(sorted: *Sorted, things: *const Loose, cam: [2]f32, view: [2]f32) voi
             .head_rid,
             .noise,
             => |its| view_mob_headless.add_loose(sorted, things, k, Loose.part(its), at),
+            inline .passed,
+            .hurled,
+            .sent,
+            .coal,
+            .tongue,
+            => |its| view_mob_imp.add_loose(sorted, things, k, Loose.part(its), at),
+            inline .snout_flies,
+            .snout_hops,
+            .snout_squats,
+            .snout_snaps,
+            .snout_rests,
+            .snout_dead,
+            .neck,
+            => |its| view_mob_hellhound.add_loose(sorted, things, k, Loose.part(its), at),
+            inline .slug,
+            .slug_sent,
+            .hat,
+            .eye,
+            .iron,
+            => |its| view_mob_gunslinger.add_loose(sorted, things, k, Loose.part(its), at),
         }
     }
+}
+
+/// a burning thing's own light by night
+pub fn light(things: *const Loose, k: usize, tick: u32, at: [2]f32) ?layout.Light {
+    return switch (things.kind[k]) {
+        inline .fire,
+        .blaze,
+        .scorch,
+        => |its| view_mob_demon.light_of(things, k, Loose.part(its), tick, at),
+        inline .passed,
+        .hurled,
+        .sent,
+        .coal,
+        .tongue,
+        => |its| view_mob_imp.light_of(things, k, Loose.part(its), tick, at),
+        inline .slug,
+        .slug_sent,
+        .hat,
+        .eye,
+        .iron,
+        => |its| view_mob_gunslinger.light_of(Loose.part(its), at),
+        .stump, .chip, .tear, .rift, .hole, .glob, .pool, .rag, .bone, .trail => null,
+        .cloud, .arm, .furrow, .limb, .soul => null,
+        .head, .head_lies, .head_hops, .head_sent, .head_rid, .noise => null,
+        .snout_flies, .snout_hops, .snout_squats, .snout_snaps, .snout_rests => null,
+        .snout_dead, .neck => null,
+    };
 }

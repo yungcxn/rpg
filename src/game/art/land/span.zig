@@ -380,7 +380,7 @@ pub const Bridge = struct {
 
 /// which bridge stands where, the session's choice by region (2026-12-24): blue stone below the
 /// lake on the mountain, a felled giant between grass and heath, the crooked planks where the bank
-/// runs aslant. the red bow stands nowhere yet
+/// runs aslant, the red bow over the two waters outside the woods, west and east of the great tree
 pub const all = [_]Bridge{
     .{
         .box = .{ .x = 540, .y = 105, .w = 12, .h = 3 },
@@ -447,6 +447,34 @@ pub const all = [_]Bridge{
             "#######",
             "#####..",
             "##.....",
+        } },
+    },
+    .{
+        .box = .{ .x = 630, .y = 601, .w = 8, .h = 5 },
+        .kind = .{ .arch = bow },
+        .water = .{ .x = 629, .y = 603, .wet = &.{
+            ".########..",
+            ".########..",
+            ".########..",
+            ".########..",
+            "..#######..",
+            "...#####...",
+            "...#####...",
+            "...#####...",
+        } },
+    },
+    .{
+        .box = .{ .x = 390, .y = 610, .w = 8, .h = 5 },
+        .kind = .{ .arch = bow },
+        .water = .{ .x = 389, .y = 612, .wet = &.{
+            ".########..",
+            ".########..",
+            ".########..",
+            ".########..",
+            "..#######..",
+            "########...",
+            "########...",
+            "###########",
         } },
     },
 };

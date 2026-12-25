@@ -91,3 +91,27 @@ pub fn cmd_spawn(call: Control.Call) ?[]const u8 {
     call.game.statuses.clear(Status.Carrier.mob(mob));
     return "ok";
 }
+
+/// every awake mob and loose thing, off the player's feet in px, as many as the line holds
+pub fn cmd_around(call: Control.Call) ?[]const u8 {
+    const mobs = &call.game.mobs;
+    const loose = &call.game.loose;
+    const feet = call.game.player.feet_middle();
+    var line = std.Io.Writer.fixed(call.buf);
+    for (0..mobs.n) |i| {
+        if (mobs.asleep(i)) continue;
+        const own = if (mobs.row(i).own) mobs.own.of(i).* else @TypeOf(mobs.own.of(i).*){};
+        const off = fixed.px(mobs.feet(i) - feet);
+        line.print("mob:{d}:{t}:{t}:{d}:{d}:{d}:{d}:{d}:{d} ", .{
+            i,         mobs.kind[i],          mobs.state[i], mobs.timer[i], own.phase,
+            own.count, mobs.shield[i].cracks, off[0],        off[1],
+        }) catch return line.buffered();
+    }
+    for (0..loose.n) |k| {
+        const off = fixed.px(loose.at[k] - feet);
+        line.print("loose:{t}:{d}:{d}:{d}:{d} ", .{
+            loose.kind[k], loose.age[k], loose.look[k], off[0], off[1],
+        }) catch break;
+    }
+    return line.buffered();
+}

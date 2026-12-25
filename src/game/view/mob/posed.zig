@@ -25,17 +25,20 @@ pub fn LooseOf(comptime kind: entity_mob.Kind) type {
 }
 
 /// how a kind stands this tick: its pose (a loose frame in its stead), `deep` px of it under the
-/// ground or `high` px over it, `low` px its bars come down with him, `dx` px aside
+/// ground or `high` px over it, `low` px its bars come down with him (up, under 0), `dx` px aside
 pub fn Stance(comptime kind: entity_mob.Kind) type {
     return struct {
         pose: PoseOf(kind),
         loose: ?LooseOf(kind) = null,
         deep: u8 = 0,
-        low: u8 = 0,
+        low: i8 = 0,
         high: u8 = 0,
         dx: f32 = 0,
     };
 }
+
+/// a body has so many layers of its own over it at most
+pub const most_skins = 3;
 
 pub fn sprite(
     comptime kind: entity_mob.Kind,

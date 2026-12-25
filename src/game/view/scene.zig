@@ -58,6 +58,7 @@ const burning = @import("fight/burning.zig");
 const night = @import("world/night.zig");
 const Stand = @import("world/Stand.zig");
 const spray = @import("world/spray.zig");
+const moving = @import("world/moving.zig");
 const things = @import("../overworld/things.zig");
 const woods = @import("../overworld/woods.zig");
 const light = @import("world/light.zig");
@@ -88,10 +89,12 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     wisps.max_sprites + view_form_pirate_flag.max_sprites + view_player_boot_fire.max_sprites +
     rise.max_sprites + burning.max_sprites + focus.max_sprites + zap.max_sprites +
     chain_links.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
-    fight_ebur.max_sprites + view_mob_loose.max_sprites + entity_mob.max +
+    fight_ebur.max_sprites + view_mob_loose.max_sprites +
+    entity_mob.max * view_mob.most_skins +
     view_mob_butcher.max_sprites + view_mob_sackman.max_sprites +
-    view_mob_lumberjack.max_sprites + view_mob_lumberjack.max_trees + spray.max_sprites;
-const most_ground = 192 + view_mob_loose.max_sprites + entity_mob.max +
+    view_mob_lumberjack.max_sprites + view_mob_lumberjack.max_trees + spray.max_sprites +
+    moving.max_sprites;
+const most_ground = 192 + moving.max_ground + view_mob_loose.max_sprites + entity_mob.max +
     fight_thunder.max_sprites + fight_glove.max_ground;
 
 // a giant from under the tallest view up
@@ -149,6 +152,7 @@ pub fn sprites(
     add_fireflies(&sorted, game.hour(), game.tick, look, cam, view);
     add_giants(&sorted, cam, view);
     spray.add(&sorted, game.tick, cam, view);
+    moving.add(&sorted, game.tick, cam, view);
     thing.add_pickups(&sorted, &game.progress, cam, view);
     thing.add_laid(&sorted, &game.uses, cam, view);
     thing.add_heart_pieces(&sorted, &game.progress, cam, view);
@@ -205,6 +209,7 @@ pub fn sprites(
 
 fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (0..game.mobs.n) |i| {
+        if (game.mobs.drowned(i)) continue;
         const flashed = game.runs.dreck.flashes(i);
         const sag = view_fight_status.limp_dy(&game.mobs, &game.statuses, game.tick, i);
         if (game.mobs.row(i).beam != null) {
@@ -256,7 +261,8 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
         arms.lift(game, i, &sprite);
         sprite.x += view_mob.jolt(&game.mobs, i, game.tick);
         sorted.add_keyed(sprite, key);
-        if (view_mob.skin(game, i)) |skin| {
+        var skins: [view_mob.most_skins]layout.Sprite = undefined;
+        for (skins[0..view_mob.skins(game, i, &skins)]) |skin| {
             var worn =
                 view_fight_status.tinted(&game.statuses, game.tick, .mob(i), flashed, skin);
             worn.x += sprite.x - plain.x;

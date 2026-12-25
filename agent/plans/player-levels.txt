@@ -61,7 +61,8 @@ check, then game.py writes assets/player; the build packs it. What the drawing h
 - the roll toward and away is one ball 18 px wide that keeps its size: two soles side by side are a
   frog's eyes, boots over hair ears.
 
-then the weapon overhaul (open.json weapon-remaster), once D is in game. The user 2026-12-24:
+the weapon overhaul (open.json weapon-remaster): postponed, the user 2026-12-25: "nah i dont want
+the weapon remaster" now; it starts only when the user asks. The user 2026-12-24:
 "i wanna keep the weapon names and themes, and if possible the mechanics, but often the light is a
 bit boring ... sounds should be on point ... particle wise its a bit lacking"
 - critics walk all twelve weapons in play first, then a page with several level sets a weapon, he

@@ -6,11 +6,30 @@ from rot import fx
 import show
 FIELD = {1: 120, 2: 180, 3: 240}; STACKS = {1: 2, 2: 3, 3: 3}; STACK = 15      # frames a field stands; stacks a furrow gives; frames a stack holds (the game's half second)
 WHEAT = {1: dict(h=8, ear=3, step=3, ranks=(-1.6, 2.6), stem='uou', dark='w', awn='s'), 2: dict(h=12, ear=4, step=3, ranks=(-1.8, 3.2), stem='uwu', dark='w', awn='o'), 3: dict(h=14, ear=5, step=5, ranks=(1.4,), stem='nwn', dark='k', awn='s')}
-DRY = dict(s='u', o='w', W='o', u='w', r='w')
+DRY = dict(s='o', W='s', o='u', u='u', w='w')
+K.LV[1].update(smear='ouw', dust='uuwn'); K.LV[2].update(smear='suw', dust='suwn'); K.LV[3].update(smear='sow', dust='suwn'); K.STRAP.update({1: 'uw', 2: 'uw', 3: 'on'})
+RUST = {1: dict(s='u', u='w', w='w', W='o', y='u', b='w'), 2: dict(y='u', b='w', W='o', r='u', s='o'), 3: dict(W='o', y='u', b='w')}
+_plough = K.plough_px
+def rusted(level, yaw, pitch=0, roll=0, t=0, live=0):  # the same plough, long dead: wood gone grey and split, iron rust to the core with holes in it, old straw hangs in it; level 3's light is the gold of its wheat
+    px = _plough(level, yaw, pitch, roll, t, live); M = RUST[level]; out = {}
+    for (x, y), v in px.items():
+        q, f = noise2(x // 2, y // 2, 31), noise2(x, y, 32); c = M.get(v, v)
+        if v == 'W' and level == 3 and live > .5: c = 's'
+        elif v in 'yWb' and q > .86: c = 'n' if v != 'W' else 'u'
+        elif v in 'yW' and f > .9: c = 'o' if v == 'y' else 's'
+        elif level == 1 and v == 's' and f > .82: c = 'y'
+        elif v == 'u' and level == 1 and f > .7: c = 'u'
+        out[x, y] = c
+    low = sorted((x, y) for x, y in px if (x, y + 1) not in px and y < -2)
+    for i, (x, y) in enumerate(low):
+        if noise2(x, level, 33) > .93 - .05 * level:
+            for j in range(1, 3 + round(2 * noise2(x, 7))): out[x + round(math.sin(t * .1 + x) * .35 * j), y + j] = 'o' if j % 3 == 1 else 's' if j % 3 else 'u'
+    return out
+K.plough_px = rusted
 def whirl(k): p = Image.open(os.path.join(ROOT, 'assets/sheet.png')).convert('RGBA').load(); back = {v: c for c, v in show.RGB.items() if c in 'kwnruglosipbyeW'}; return {(x - 3, y): back[p[k * 16 + x, 49 * 16 + y][:3]] for x in range(16) for y in range(16) if p[k * 16 + x, 49 * 16 + y][3]}
 WHIRL = [whirl(k) for k in (21, 22, 23, 24)]
 def stun(f, n):                                       # the game's: it stands still a while a stack, they drop one by one, none is added while it stands
-    c = f.c; W = WHEAT[c.me.level]; tall = W['h'] + W['ear'] + 3
+    c = f.c
     if getattr(f, 'stuns', 0) or f.hidden: return
     f.stuns = n; f.stun0 = c.t; f.stuck = True; f.held_ = True; f.stunned = 0
     def d(sc, t):
@@ -18,7 +37,7 @@ def stun(f, n):                                       # the game's: it stands st
         if t - f.stun0 >= STACK:
             f.stuns -= 1; f.stun0 = t
             if not f.stuns: free(f); return
-        for i in range(f.stuns): sc.put(Cell(WHIRL[t // 5 % 4], True), f.x, f.y + 3, lift=max(26 if f.big else 17, tall) + i * 3 + max(0, f.lift) + (2 if t - f.stun0 < 2 and i == f.stuns - 1 and n == f.stuns else 0), shadow=False, z=7 + i * .1)
+        for i in range(f.stuns): sc.put(Cell(WHIRL[t // 5 % 4], True), f.x, f.y + 3, lift=(29 if f.big else 19) + i * 3 + max(0, f.lift) + (2 if t - f.stun0 < 2 and i == f.stuns - 1 and n == f.stuns else 0), shadow=False, z=7 + i * .1)
     c.each.append(d)
 def free(f):
     f.stuck = f.held_ = False; f.sinkto = 0; f.row and f in f.row.full and f.row.full.remove(f); f.freed = f.row; f.row = None; f.way = getattr(f, 'then', None) or f.way
@@ -33,11 +52,28 @@ def taken(c, pl, rows, f, big=None):                  # the share under a foe: u
         f.turn = f.spin = 0; f.lift = 0; f.vx = f.vy = f.vu = 0; c.burst('dirt', f.x, f.y, 2, 6, 1.4, lift=1.6, shape='chip', rest=20, glow=False); caught(f, row, n)
     c.go(fall())
 def caught(f, row, n): f.row = row; f.sinkto = 2; f.vx = f.vy = 0; f in row.full or row.full.append(f); stun(f, n)
+ROPE = dict(s='u', u='w', W='o', y='u', b='w', n='n')
+def traces(s, sc, t):
+    put = sc.put; sc.put = lambda c, *a, **k: put(Cell({q: ROPE.get(v, v) for q, v in c.px.items()}, True), *a, **k)
+    try: _traces(s, sc, t)
+    finally: sc.put = put
+_traces = K.Plough.traces; K.Plough.traces = traces
 OldRow, OldSod = K.Row, K.Sod
 class Sod(OldSod):                                    # no grass on it: earth, and straw trodden flat
     def cell(s, hump=0):
         q = super().cell(hump)
-        if s.a >= 148: return {a: 'w' if v == 'g' else v for a, v in q.items()}
+        if s.a >= 148:                                # clods: no two reach as far, they thin out to both ends
+            out = {}; lo, hi, r = getattr(s, 'ends', (s.x0, s.x1, 0)); far = max((y for _, y in q), default=0) or 1
+            for (x, y), v in q.items():
+                e = min(x - lo, hi - x); rim = min(1, max(0, e + 1.5 + 3 * noise2(x // 2, r, 21)) / 11) ** .8; reach_ = far * rim * (.42 + .72 * soft(x * 1.2, r * 7, 22)); up = round(1.6 * soft(x * .9, r, 23) - .4)
+                if y <= reach_ and not (noise2(x, y, 24) > .8 and y > reach_ - 1.5): out[x, y - up] = 'w' if v == 'g' else v
+            return out
+        if s.shut:                                    # shut: a scar with torn edges, not a tape
+            lo, hi, r = getattr(s, 'ends', (s.x0, s.x1, 0)); far = min((y for _, y in q), default=0); out = {}
+            for (x, y), v in q.items():
+                e = min(x - lo, hi - x); rim = min(1, max(0, e + 1 + 3 * noise2(x // 2, r, 21)) / 9); a, b = far * (.98 - .5 * soft(x * 1.1, r, 25)) * rim, -1.8 * soft(x * 1.3, r, 26) + .4
+                if a <= y <= b and noise2(x, y, 27) > .06: out[x, y] = v
+            q = out
         out = {}
         for (x, y), v in q.items():
             if v in 'lg' and s.a > 12: v = K.earth(x, y, s.seed, -.1)
@@ -68,6 +104,7 @@ class Field(OldRow):
         super().step()
     def age(s, x): return s.c.t - s.born.get(x, s.c.t)
     def flat(s, sc):
+        for o in s.sods: o.ends = (min(s.cols), max(s.cols), s.seed)
         super().flat(sc)
         if not s.cols or s.life is not None and s.life < 4: return
         W = WHEAT[s.L]; L_ = s.L; c = s.c; me = c.me; lo, hi = min(s.cols), max(s.cols); fold = {x: o.a for o in s.sods for x in range(o.x0, o.x1 + 1)}; bodies = [(f.x, f.y, f.w * .42) for f in c.foes if not f.hidden and f.lift < 6] + [(me.x, me.y, 4)]
@@ -77,15 +114,15 @@ class Field(OldRow):
                 if x in s.down or x - lo < 2 or hi - x < 2: continue
                 q = noise2(x, n, s.seed); a = s.age(x) - 3 - 9 * q; g = min(1, a / 9); g = g * (1 + .22 * math.sin(min(1, a / 16) * math.pi)) if a > 0 else 0; dead = max(0, min(1, (s.age(x) - s.stand - 10 * q) / 20)); f_ = fold.get(x, 180); shut = max(0, min(1, (f_ - 15) / 80)) if f_ < 95 else 1
                 if g <= 0: continue
-                near_ = min((max(0, min(1, (abs(x - bx) - r) / 3)) for bx, by, r in bodies if -4 < y + dy - by < (7 if L < 3 else 19)), default=1); low = 1 if dy < 0 else lerp(.5 if L < 3 else .4, 1, near_); rim = min(1, .45 + min(x - lo, hi - x) / 11) * s.tall
-                h = W['h'] * (.62 + .55 * soft(x * 1.1, n * 9, s.seed + 3) + .3 * (q - .5)) * g * low * rim * (.35 + .65 * shut) * (1 - .55 * dead); way = 1 if me.x > x else -1
-                lean = 9 * math.sin(c.t * .085 + x * .07 + n) + 22 * (q - .5) + 30 * s.pull * way + 60 * dead * (1 if q > .5 else -1) - 60 * (1 - shut) * way + (1 - near_) * 24 * (1 if x > min(bodies, key=lambda b: abs(b[0] - x))[0] else -1)
+                near_ = min((max(0, min(1, (abs(x - bx) - r) / 3)) for bx, by, r in bodies if -4 < y + dy - by < (7 if L < 3 else 19)), default=1); low = lerp(.6 if dy < 0 else .5 if L < 3 else .4, 1, near_); rim = min(1, .45 + min(x - lo, hi - x) / 11) * s.tall
+                h = W['h'] * (.62 + .55 * soft(x * 1.1, n * 9, s.seed + 3) + .3 * (q - .5)) * g * low * rim * (.35 + .65 * shut) * (1 - .12 * dead); way = 1 if me.x > x else -1
+                lean = 9 * math.sin(c.t * .085 + x * .07 + n) + 22 * (q - .5) + 30 * s.pull * way + (48 + 34 * noise2(x, 77)) * dead * (1 if noise2(x // 2, 78) > .5 else -1) - 60 * (1 - shut) * way + (1 - near_) * 24 * (1 if x > min(bodies, key=lambda b: abs(b[0] - x))[0] else -1)
                 if L == 3 and not s.pull and not dead: t_ = min((f for f in c.foes if not f.hidden), key=lambda f: abs(f.x - x), default=None); lean += 0 if t_ is None else max(-13, min(13, (t_.x - x) * .5))
                 for j in range(round(h * .55)): px[x + round(math.sin(math.radians(lean * .5)) * j), round(y + dy - Y - j)] = W['dark'] if noise2(x, j // 3, 5) > .22 else 'u' if L < 3 else 'n'      # the dark between them
                 if (x + round(noise2(x // step, n, 8) * (step - 1))) % step == 0: stalks.append((noise2(x, n, 6), x, y + dy - Y, h, lean, dead, q, g))
             for _, x, y, h, lean, dead, q, g in sorted(stalks):
-                at = lambda j: (round(x + math.sin(math.radians(lean * min(1.4, j / max(1, h)))) * j), round(y - math.cos(math.radians(lean * min(1.4, j / max(1, h)))) * j)); m = lambda v: DRY.get(v, v) if dead > .25 else v; stem = W['stem'][int(q * 97) % 3]; H_ = round(h); E = 0 if g < .6 else W['ear'] if dead < .6 else 1; side = 1 if lean >= 0 else -1
-                for j in range(H_): px[at(j)] = m(stem if j < h * .7 else 'o')
+                at = lambda j: (round(x + math.sin(math.radians(lean * min(1.4, j / max(1, h)))) * j), round(y - math.cos(math.radians(lean * min(1.4, j / max(1, h)))) * j)); m = lambda v: DRY.get(v, v) if dead > .25 else v; stem = W['stem'][int(q * 97) % 3]; H_ = round(h); E = 0 if g < .6 else W['ear'] if dead < .6 else 2; side = 1 if lean >= 0 else -1
+                for j in range(H_): px[at(j)] = m(stem if j < h * .7 else 'o') if dead < .5 else 's' if (j + x) % 3 and j > 1 else 'o'
                 ear = {}
                 for j in range(E):
                     X, Z = at(H_ + j); ear[X, Z] = m('W' if s.pull > .7 and j % 2 or L == 3 and (c.t // 3 + x) % 31 == j else 's'); ear[X + side, Z] = m('s' if j % 2 and L > 1 else 'o')
@@ -104,49 +141,55 @@ def rows(c, L):                                       # three side by side: the 
 _rows = K.new_rows; K.new_rows = rows
 def clap(me, rows_, L):                              # the held heavy, and what is said the moment he lets go
     for i, _ in enumerate(K.clap(me, rows_, max(2, L), L == 3)): i == 11 * max(2, L) + 5 and keys.say('let go: every row falls shut'); yield
-def begin(L, x=76, y=52): c, me, pl = K.actors(L, x, y); pl.R = 50; pl.x = x - 50; return c, me, pl
+def begin(L, x=76, y=52):
+    c, me, pl = K.actors(L, x, y); pl.R = 50; pl.x = x - 50
+    if START.get('pl') and abs(START['x'] - x) < 4: pl.x, pl.y, pl.yaw, pl.sag = START['pl']
+    puff = c.puff; c.puff = lambda x, y, up, r, ramp='suwn', *a, **k: puff(x, y, up, r, 'suwn' if ramp in ('Wyyb', 'yuwn') else ramp, *a, **k); return c, me, pl
 def crab(c, x, y, way=None, speed=1.2): f = K.Foe_(c, x, y); f.way = way; f.speed = speed; return f
 def after_(me, dx, dy=2): return lambda: (me.x + dx, me.y + dy)
-def ended(c, g, n):
-    end = []
+_film = film
+def film(c, g, n=360):                                       # the rows go as he does, then the view is empty
     def all_():
         yield from g
-        for r in c.rows: r.life = min(r.life or 20, 20)
-        for p in c.pieces: p.rest = min(p.rest, p.lie + 14)
-        yield from wait(18)
-        while c.pieces and any(p.lie <= p.rest for p in c.pieces) and len(c.sc.frames) < n - 7: yield
-        end.append(len(c.sc.frames) + 6)
-    fr = c.film(all_(), n=int(os.environ.get('DEV') or n)); os.environ.get('DEV') and print('ends', end); return fr[:max(end or [n])]
-def field(L):                                         # one field from its first ear to its last
-    c, me, pl = begin(L, 60, 56); a = crab(c, 78, -10, (78, -10), 1)
+        for r in c.rows: r.life = min(r.life or 30, 30)
+        c.until = max([getattr(c, 'until', 0)] + [c.t + r.life for r in c.rows])
+    return _film(c, all_(), n)
+def ended(c, g, n=0): return film(c, g)
+def pair(c, me, big=False):                           # one at the share, one between it and him
+    d = me.x - me.pl.x + 1; e = max(20, d - 23); A = crab(c, me.x - e, 57, after_(me, -e, 1), 1.0) if not big else K.Foe_(c, me.x - e, 57, True); A.way = after_(me, -e, 1); return A, crab(c, me.x - d, 51, after_(me, -d, -1), 1.0)
+def off_(f, x, y, speed=1.7): f.then = (x, y); f.speed = speed
+def field(L):                                         # one field from its first ear to its last: he comes in from the left, and is gone when it is
+    c, me, pl = begin(L, -12, 56); a = crab(c, 78, -14, (78, -14), 1)
     def go():
-        keys.say('light held: out of the cut grows wheat'); keys.stick(1); yield from K.pull(me, 88, 22, speed=1.9); keys.stick(); a.way = (78, 60); a.speed = 1.6; yield from me.stand(10)
-        keys.say(f'who walks in is stunned: {STACKS[L]} stack' + 's' * (L > 1)); a.then = (78, 130); yield from me.stand(FIELD[L] - 104); keys.say(f'{FIELD[L] // 30} seconds, then it is only straw'); yield from me.stand(44)
-    if L < 3: return ended(c, go(), 240)
-    fr = ended(c, go(), 290); cut = max(0, len(fr) - 238); keys.LOG[:] = [(max(0, e[0] - cut), *e[1:]) for e in keys.LOG]; return fr[cut:]       # its 8 s are longer than a clip: it starts in the cut
+        keys.stick(1); yield from K.limp(me, 68, 0, run=True, speed=2.6); keys.say('light held: out of the cut grows wheat'); yield from K.pull(me, 92, 22, speed=2.5); keys.stick(); a.way = (78, 58); a.speed = 2.2; yield from me.stand(14)
+        keys.say(f'who walks in is stunned: {STACKS[L]} stacks'); off_(a, 78, 130, 2); yield from me.stand(15 * STACKS[L] + 14); keys.say('then it walks free. the wheat still stands')
+        while c.rows and c.rows[0].cols and c.t - max(c.rows[0].born.values()) < FIELD[L] - 4: yield
+        keys.say(f'{FIELD[L] // 30} seconds: then it is only straw'); yield from me.stand(6); keys.stick(1); yield from K.limp(me, 100, 0, run=True, speed=2.6); keys.say()
+    return film(c, go(), 370)
 def a_light(L):
-    c, me, pl = begin(L); A = crab(c, 38, 58, after_(me, -25), 1.0); B = crab(c, 8, 50, after_(me, -38, -1), 1.0)
+    c, me, pl = begin(L, 84); A, B = pair(c, me)
     def go():
-        keys.say('they follow him. the plough lies behind them'); yield from me.stand(9); keys.stick(1); yield from K.limp(me, 6); keys.stick(); keys.say('light: he pulls. they land in the wheat'); r1 = yield from K.yank(me)
-        keys.say('stunned: half a second a stack, then free'); yield from me.stand(16); C = crab(c, 186, 74, after_(me, 28, 26), 1.7); D_ = crab(c, 198, 80, after_(me, 42, 30), 1.7); yield from me.stand(8); keys.say('light held: he walks, a long row behind him')
-        yield from K.swing(me, 'left', 11, 14, 26); keys.stick(-1); yield from K.pull(me, -66, 22, speed=1.5); keys.stick(); keys.say('stacks gone: they walk on, out of it'); yield from me.stand(34); [f.hidden or f.wreck(1.3) for f in c.foes]; keys.say(); yield from me.stand(6); yield from K.home(me, 76, 52)
-    return ended(c, go(), 240)
+        keys.say('they follow him. the plough lies behind them'); yield from enter(c, A, B); yield from me.stand(8); keys.say('light: he pulls. they land in the wheat'); r1 = yield from K.yank(me); off_(A, A.x + 8, -30); off_(B, B.x - 8, -30)
+        keys.say('stunned: half a second a stack, then free'); yield from me.stand(15 * STACKS[L] + 4); C = crab(c, 200, 82, after_(me, 26, 2), 2.4); D_ = crab(c, 224, 78, after_(me, 50, 0), 2.4)
+        keys.say('light held: he walks, a long row behind him'); yield from K.swing(me, 'left', 11, 18, 24); yield from me.stand(10); keys.stick(-1); yield from K.pull(me, -58, 22, speed=1.5); keys.stick(); yield from me.stand(6); keys.say('heavy: it falls shut over them'); yield from K.heel(me, pl.rows, 1); yield from me.stand(14); keys.say(); yield from K.home(me, 84, 52)
+    return film(c, go())
 def b_heavy(L):
-    c, me, pl = begin(L); crab(c, 40, 58, after_(me, -25), 1.0); crab(c, 10, 50, after_(me, -38, -1), 1.0)
+    c, me, pl = begin(L, 84); A, B = pair(c, me)
     def go():
-        yield from me.stand(8); r1 = yield from K.yank(me); keys.say('heavy: the row falls shut over them'); yield from me.stand(5); yield from K.heel(me, r1, 1.5); yield from me.stand(3); keys.say()
-        A = crab(c, 186, 56, after_(me, 25), 2.4); B = crab(c, 199, 62, after_(me, 37), 2.4); keys.stick(-1); yield from K.swing(me, 'left', 11, -4, 3); yield from K.limp(me, -14, run=True); keys.stick(); yield from me.stand(8); r2 = yield from K.yank(me, 12, 14); A.then = (150, 116); B.then = (134, 122); A.speed = B.speed = 1.6
-        keys.say('too late: the stacks ran out, they left' if L < 3 else 'out of one row, into the next: stunned'); yield from me.stand(15 * STACKS[L] - 2); yield from K.heel(me, r2, 1.5); keys.say(); yield from K.swing(me, 'right', 11, 76 - me.x, 52 - me.y); yield from me.stand(3)
-    return ended(c, go(), 240)
+        keys.say('they follow him, and he pulls'); yield from enter(c, A, B); yield from me.stand(4); r1 = yield from K.yank(me); keys.say('heavy: the row falls shut over them'); yield from me.stand(8); yield from K.heel(me, r1, 1.5); yield from me.stand(16); keys.say()
+        E = crab(c, 200, 57, after_(me, 24, 1), 2.6); G = crab(c, 224, 51, after_(me, 47, -1), 2.6); yield from K.swing(me, 'left', 11, -10, 0); yield from me.stand(30); r2 = yield from K.yank(me, 12, 14); off_(E, E.x - 6, 130); off_(G, G.x + 8, 130)
+        keys.say('he waits too long: the stacks run out'); yield from me.stand(15 * STACKS[L] + 6); keys.say('they are out. it shuts over nobody'); yield from K.heel(me, r2, 1.5); yield from me.stand(12); keys.say(); yield from K.home(me, 84, 52)
+    return film(c, go())
 def held(L):
-    c, me, pl = begin(L, 66); crab(c, 30, 58, after_(me, -25), 1.0); crab(c, 0, 50, after_(me, -38, -1), 1.0)
+    c, me, pl = begin(L, 72); A, B = pair(c, me)
     def go():
-        yield from me.stand(6); r1 = yield from K.yank(me); G = [crab(c, 186 + 12 * i, 84 - 6 * i, after_(me, 28 + 13 * i, 1 - 2 * i), 2.6) for i in range(min(3, 1 + L))]; yield from K.swing(me, 'left', 11, 18, 26); [crab(c, -8 - 13 * i, 54, (46 - 16 * i, 54), 1.7) for i in range(1 + (L > 1))]; yield from me.stand(12); r2 = yield from K.yank(me, 14, 14)
-        keys.say('heavy held: all the wheat bows to him'); yield from clap(me, r1 + r2, L); [setattr(f, 'way', (-40 if f.x < 88 else 216, f.y)) or setattr(f, 'speed', 2.6) for f in c.foes]; yield from me.stand(4); keys.say(); yield from K.home(me, 66, 52)
-    return ended(c, go(), 240)
+        keys.say('one row, and then another'); yield from enter(c, A, B); yield from me.stand(4); r1 = yield from K.yank(me); G = [crab(c, 200 + 24 * i, 78 - 4 * (i % 2), after_(me, 28 + 22 * i, 1 - 2 * (i % 2)), 2.8) for i in range(2)]; yield from K.swing(me, 'left', 11, 22, 24)
+        yield from me.stand(16); r2 = yield from K.yank(me, 14, 14); yield from me.stand(3); keys.say('heavy held: all the wheat bows to him'); yield from clap(me, r1 + r2, L); yield from me.stand(18); keys.say(); yield from K.home(me, 72, 52)
+    return film(c, go())
 def big(L):
-    c, me, pl = begin(L); A = K.Foe_(c, 26, 56, True); A.way = after_(me, -24); A.speed = .9; crab(c, 0, 48, after_(me, -40, -2), 1.1)
+    c, me, pl = begin(L, 84); A, B = pair(c, me, True)
     def go():
-        keys.say('a big one is not thrown, but it is stunned'); yield from me.stand(14); r1 = yield from K.yank(me); yield from me.stand(34); keys.say('its stacks run out: it walks free'); yield from me.stand(26); keys.say('heavy held: the row shuts on its legs'); yield from clap(me, r1, 2); keys.say(); yield from me.stand(4); yield from K.home(me, 76, 52); yield from me.stand(8)
-    return ended(c, go(), 240)
+        keys.say('a big one is not thrown'); yield from enter(c, A, B); yield from me.stand(8); r1 = yield from K.yank(me); keys.say('but it is stunned as well'); A.then = (A.x, 72); B.then = (B.x, -30); B.speed = 1.7; yield from me.stand(15 * STACKS[L] + 2); keys.say('its stacks run out: it walks free'); yield from me.stand(26)
+        A.way = (A.x, r1[0].y(A.x) + 1); A.freed = None; yield from me.stand(18); keys.say('heavy held: the row shuts on its legs'); yield from clap(me, r1, 2); yield from me.stand(22); keys.say(); yield from K.swing(me, 'left', 11, 4, 2); yield from me.stand(4); yield from K.home(me, 84, 52)
+    return film(c, go())
 SCENES = dict(field=field, light=a_light, heavy=b_heavy, held=held, big=big); LEVELS = {'big': (2,)}

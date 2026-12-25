@@ -6,6 +6,7 @@ const wire = @import("wire.zig");
 const land_pack = @import("../../art/land/pack.zig");
 const land_iron = @import("../../art/land/iron.zig");
 const land_drawn = @import("../../art/land/drawn.zig");
+const CableCar = @import("CableCar.zig");
 
 const high_end = [2]i32{ 774, 90 };
 const beach_end = [2]i32{ 954, 837 };
@@ -17,7 +18,6 @@ const bends = [_][2]i32{
 };
 // a longer span would sag to the ground under a cabin (land_iron.txt: 1 px in 17)
 const longest_span = 40 * Site.tile;
-const sag_way = 17;
 
 const necks = 2;
 const arms_high = (4 + 2 * necks) * Site.tile;
@@ -27,10 +27,12 @@ const pillar_feet = [_]Site.Rect{
     .{ .x = -32, .y = -20, .w = 16, .h = 20 }, .{ .x = 16, .y = -20, .w = 16, .h = 20 },
 };
 
-pub fn lay_all(site: *Site) Site.Error!void {
+pub fn lay_all(site: *Site) Site.Error!CableCar {
+    var hangs: std.ArrayList(CableCar.Hang) = .empty;
     const high = try weight(site, high_end, .high);
     const beach = try weight(site, beach_end, .beach);
     var from = high;
+    try hang(site, &hangs, high);
     var last = Site.foot_of(high_end[0], high_end[1]);
     for (0..bends.len + 1) |i| {
         const is_last = i == bends.len;
@@ -50,23 +52,49 @@ pub fn lay_all(site: *Site) Site.Error!void {
             };
             const top = try pillar(site, at);
             try cables(site, from, top);
+            try hang(site, &hangs, top);
             from = top;
         }
         last = to;
     }
     try cables(site, from, beach);
-    try cabin(site, beach, from);
+    try hang(site, &hangs, beach);
+    const all = hangs.items;
+    const whole = all[all.len - 1].way;
+    return .{
+        .hangs = all,
+        .ends = .{ end_of(high), end_of(beach) },
+        .stops = .{ stop(all[0], all[1]), whole - stop(all[all.len - 1], all[all.len - 2]) },
+    };
+}
+
+fn hang(site: *Site, hangs: *std.ArrayList(CableCar.Hang), top: Top) !void {
+    const way = if (hangs.getLastOrNull()) |last| last.way + apart(last, top) else 0;
+    try hangs.append(site.gpa, .{ .x = top.x, .y = top.y, .key = top.key, .way = way });
+}
+
+fn apart(a: anytype, b: anytype) f32 {
+    return std.math.hypot(
+        @as(f32, @floatFromInt(b.x - a.x)),
+        @as(f32, @floatFromInt(b.y - a.y)),
+    );
+}
+
+fn end_of(top: Top) CableCar.End {
+    return .{ .x = top.x - top_off[0], .y = top.y + top_off[1], .key = top.key };
+}
+
+/// px of cable from an end to where the cabin stands
+fn stop(end: CableCar.Hang, next: CableCar.Hang) f32 {
+    const across: f32 = @floatFromInt(@abs(next.x - end.x));
+    return @abs(next.way - end.way) * (cabin_off - top_off[0]) / across;
 }
 
 /// where the upper cable hangs
 const Top = struct { x: i32, y: i32, key: i32 };
 
 fn cables(site: *Site, a: Top, b: Top) !void {
-    const way = std.math.hypot(
-        @as(f32, @floatFromInt(b.x - a.x)),
-        @as(f32, @floatFromInt(b.y - a.y)),
-    );
-    const sag: i32 = @round(way / sag_way);
+    const sag: i32 = @round(apart(a, b) / CableCar.sag_way);
     for ([_]i32{ 0, cable_gap }) |down| try wire.hang(site, .{
         .from = .{ a.x, a.y + down },
         .to = .{ b.x, b.y + down },
@@ -108,8 +136,8 @@ const End = enum { high, beach };
 const weight_feet = [_]Site.Rect{
     .{ .x = -42, .y = -40, .w = 84, .h = 52 }, .{ .x = 78, .y = -40, .w = 16, .h = 52 },
 };
-// the block sinks this far while the cabin stands at its end
-const block_drop = 23;
+// the wheel's top from the end's corner
+const top_off = [2]i32{ 15, 122 };
 
 fn weight(site: *Site, tile: [2]i32, end: End) Site.Error!Top {
     const on: Site.On = if (end == .beach) .flat else .land;
@@ -120,45 +148,18 @@ fn weight(site: *Site, tile: [2]i32, end: End) Site.Error!Top {
         .high => land_pack.of(land_drawn.weight.shaft),
         .beach => land_pack.of(land_drawn.weight.shaft_wet),
     };
-    const block = switch (end) {
-        .high => land_pack.of(land_drawn.weight.block),
-        .beach => land_pack.of(land_drawn.weight.block_wet),
-    };
-    // the cabin is at the beach: there the block is down, at the other end it hangs over its shaft
-    const drop: i32 = if (end == .beach) block_drop else 0;
     const beams = land_pack.of(land_drawn.weight.beams);
     try site.stand(key, Site.piece(shaft, at.x - 33, at.y - 40));
     const back = land_pack.of(land_drawn.weight.frame_back);
     try site.stand(key, Site.piece(back, at.x - 45, at.y - 83 - 44));
-    const stone = Site.piece(block, at.x - 22, at.y - 63 + drop);
-    try site.stand(key, if (drop > 0) Site.sunk(stone, drop) else stone);
     try site.stand(key, Site.piece(beams, at.x - 44, at.y - 127 - 22));
-    // behind the wheel, before the block
-    try wire.hang(site, .{
-        .from = .{ at.x, at.y - 82 },
-        .to = .{ at.x, at.y - 60 + drop },
-        .wide = 2,
-        .key = key,
-    });
-    try site.stand(key, Site.piece(land_pack.of(land_drawn.weight.wheel0), at.x - 1, at.y - 127));
-    try site.stand(key, Site.piece(land_pack.of(land_drawn.weight.frame), at.x - 45, at.y - 83));
-    try site.stand(key, Site.piece(beams, at.x - 44, at.y - 127));
-    try site.stand(key, Site.piece(land_pack.of(land_drawn.weight.bearing), at.x + 10, at.y - 95));
-    return .{ .x = at.x + 15, .y = at.y - 122, .key = key };
+    // what moves lies between the two rows (view/world/moving.zig): block, rope and wheel
+    const front = key + 1;
+    try site.stand(front, Site.piece(land_pack.of(land_drawn.weight.frame), at.x - 45, at.y - 83));
+    try site.stand(front, Site.piece(beams, at.x - 44, at.y - 127));
+    const bearing = land_pack.of(land_drawn.weight.bearing);
+    try site.stand(front, Site.piece(bearing, at.x + 10, at.y - 95));
+    return .{ .x = at.x + top_off[0], .y = at.y - top_off[1], .key = key };
 }
 
 const cabin_off = 134;
-
-fn cabin(site: *Site, end: Top, next: Top) !void {
-    const x = end.x - 15 + cabin_off;
-    const t = @as(f32, @floatFromInt(x - end.x)) / @as(f32, @floatFromInt(next.x - end.x));
-    const way = std.math.hypot(
-        @as(f32, @floatFromInt(next.x - end.x)),
-        @as(f32, @floatFromInt(next.y - end.y)),
-    );
-    const line = @as(f32, @floatFromInt(next.y - end.y)) * t + 4 * way / sag_way * t * (1 - t);
-    const cable = end.y + @as(i32, @round(line));
-    const whole = land_pack.of(land_drawn.iron.cabin);
-    // its box begins 2 px right and 8 down in its tiles
-    try site.stand(end.key, Site.piece(whole, x - 30 - 2, cable - 3 - 8));
-}

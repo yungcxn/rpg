@@ -18,7 +18,8 @@ pub const Hold = struct {
 const mast_segs = 9;
 const mast_high = mast_segs * 32;
 
-pub fn lay_all(site: *Site) Site.Error!void {
+/// the middle of the mast's crown line, and the row it is sorted by
+pub fn lay_all(site: *Site) Site.Error![3]i32 {
     const foot = try raise(site);
     const coast = try tower(site, .{ 588, 831 }, 0);
     // the second one, by the river: the nearest open ground to the sketch's
@@ -33,6 +34,7 @@ pub fn lay_all(site: *Site) Site.Error!void {
         from = to;
     }
     try leg(site, from, .{ .at = coast, .kind = .tower }, &held);
+    return .{ foot.x, foot.y - mast_high, foot.y };
 }
 
 const wire_gap = 13;
@@ -40,21 +42,13 @@ const wire_gap = 13;
 /// its foot: the ground line under its middle, where the road to it begins
 pub fn raise(site: *Site) Site.Error!Site.Point {
     const at: Site.Point = .{ .x = 888 * Site.tile + 8, .y = 375 * Site.tile + 8 };
-    const base: Site.Rect = .{ .x = -33, .y = -16, .w = 66, .h = 40 };
-    try site.claim("the mast", Site.from(at, base), .land, .hides);
+    try footing(site, "the mast", at);
     const top = at.y - mast_high;
     const climbs = (2 * mast_segs - 6) / 4;
     const back = land_pack.of(land_drawn.iron.climb_back);
     const front = land_pack.of(land_drawn.iron.climb_front);
-    try mast_part(site, at, land_pack.of(land_drawn.iron.base), -3, at.y - 16);
     for (0..climbs) |i| try mast_part(site, at, back, -2, at.y - 48 - 64 * int(i));
-    for (0..mast_segs) |i| {
-        const seg = if (i / 2 % 2 == 0)
-            land_pack.of(land_drawn.iron.seg)
-        else
-            land_pack.of(land_drawn.iron.seg_white);
-        try mast_part(site, at, seg, -1, at.y - 32 - 32 * int(i));
-    }
+    try lattice(site, at, mast_segs);
     for (0..climbs) |i| try mast_part(site, at, front, -2, at.y - 64 - 64 * int(i));
     try mast_part(site, at, land_pack.of(land_drawn.iron.mast_crown), -3, top + 5 * 16);
     try mast_part(site, at, land_pack.of(land_drawn.iron.rings), -3, top - 6 * 16);
@@ -63,6 +57,30 @@ pub fn raise(site: *Site) Site.Error!Site.Point {
         try guy(site, at, top, side * off[0], at.y + off[1]);
     };
     return at;
+}
+
+// the stone block a mast stands on
+fn footing(site: *Site, name: []const u8, at: Site.Point) Site.Error!void {
+    const base: Site.Rect = .{ .x = -33, .y = -16, .w = 66, .h = 40 };
+    try site.claim(name, Site.from(at, base), .land, .hides);
+    try mast_part(site, at, land_pack.of(land_drawn.iron.base), -3, at.y - 16);
+}
+
+fn lattice(site: *Site, at: Site.Point, segs: usize) !void {
+    for (0..segs) |i| {
+        const seg = if (i / 2 % 2 == 0)
+            land_pack.of(land_drawn.iron.seg)
+        else
+            land_pack.of(land_drawn.iron.seg_white);
+        try mast_part(site, at, seg, -1, at.y - 32 - 32 * int(i));
+    }
+}
+
+/// a second mast that never grew past its first lengths
+pub fn stump(site: *Site, tile: [2]i32) Site.Error!void {
+    const at: Site.Point = .{ .x = tile[0] * Site.tile + 8, .y = tile[1] * Site.tile + 8 };
+    try footing(site, "a mast's stump", at);
+    try lattice(site, at, 2);
 }
 
 fn int(i: usize) i32 {

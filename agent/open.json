@@ -167,7 +167,7 @@
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-23 23:05",
       "after": [],
       "notes": [
@@ -529,11 +529,19 @@
         {
           "id": "cyborg-thrower-game",
           "title": "thrower in game: the foe as weapon, a new heavy",
-          "state": "ready",
+          "state": "running",
           "notes": [
             "after cyborg-game-base; pictures: px/form/cyborg_arsenal/grasp hn_light, hn_b_heavy",
             "the user picked b, the tower; rules: cyborg4/design.txt, grasp/report.txt",
-            "sounds picked 12-24: cyborg4/sound/r9/voice/thrower_c car crusher"
+            "sounds: r9/voice/thrower_c; how far it is: scratch/cyborg4/thrower/plan.txt"
+          ]
+        },
+        {
+          "id": "cyborg-tosses-shared",
+          "title": "cyborg: wheel and iron throw foes through the shared Tosses.zig too",
+          "state": "idea",
+          "notes": [
+            "after cyborg-thrower-game; Wheel/blow.zig flings and tumbles, Iron.zig its own copy"
           ]
         },
         {
@@ -1308,26 +1316,26 @@
           "notes": [
             "drawn: workfiles/art/wolf/game.py base -> scratch/wolf/game/base_<level>.png, .txt",
             "in the copy scratch/wolf/in_game/tree: store, pack done; next Form.Sets .wolf, the body",
-            "level 3 is up to 35 px wide at rest, 46 in the gallop (today 24): hits, doors"
+            "in the copy: body, gaits, paws, hud, tests; left: doors at level 3, walk test, merge"
           ]
         },
         {
           "id": "wolf-claws-game",
           "title": "werewolf: claws in game: the beast rises, clawed stacks, the last rake, sounds",
-          "state": "ready",
+          "state": "running",
           "notes": [
             "drawn: game.py claws -> scratch/wolf/game/claws_*; rules in ticks: claws.txt there",
             "answered 12-24: gallop and dash put him back on all fours; walking keeps his height",
-            "old rakes and maul go out here; clips kept/wolf-claws-*"
+            "built in the copy, sounds, pictures, tests; old rakes and maul go out at the merge"
           ]
         },
         {
           "id": "wolf-night-game",
           "title": "werewolf: night in game: nightfall, quicker blows at night, sounds",
-          "state": "ready",
+          "state": "running",
           "notes": [
             "drawn: game.py night -> scratch/wolf/game/night_*; rules in ticks: night.txt there",
-            "nightfall.py, night.py; clips kept/wolf-night-*; no agility stack, no sign"
+            "built in the copy: patches, blind foes, claws, gather, sounds; handoff/wolf.txt"
           ]
         },
         {
@@ -1637,7 +1645,7 @@
           "state": "running",
           "notes": [
             "the headless man is in main since 12-25, place 470 416",
-            "imps, hellhound, gunslinger done in the copy 12-25: into main with the code seat"
+            "imps, hellhound, gunslinger in main 12-25, gated with the wolves"
           ]
         },
         {
@@ -1646,7 +1654,7 @@
           "state": "running",
           "notes": [
             "wolves never attack the werewolf",
-            "wolves first, in the copy: design in scratch/mobs/heads/wolves.txt"
+            "wolves in main 12-25 (436 268); next vultures, beekeeper, skeleton"
           ]
         },
         {
@@ -2007,7 +2015,7 @@
           "state": "running",
           "notes": [
             "after the critic; critic and fix round before it: the session's walk, a chapter at a time",
-            "walked, fixed: crows, arm, box, door, candelabra; next plough, shovel, gallows, screen"
+            "walked, fixed: up to the plough and shovel a; next shovel b, c, gallows, screen"
           ]
         },
         {
@@ -2419,9 +2427,9 @@
           "title": "world: the tide's loose ends: a foe on the flat, rails at full flood, the river mouth",
           "state": "ready",
           "notes": [
-            "a foe the flood catches drowns for good, as he does, counts as beaten (kb/design/world)",
-            "2 px of sand beside the stairs' rails at full flood; creek slowing is untested",
-            "dry squares under 11 trees: fixed in compose.py, map_floor.png still to go to assets/"
+            "a foe in the flood drowns: in main since 12-25, film in scratch/world/drown",
+            "left: 2 px of sand by the stairs' rails at full flood; black bars under the moon bridge",
+            "dry squares under 11 trees: map_floor.png is in assets/ now"
           ]
         },
         {
@@ -2429,9 +2437,9 @@
           "title": "world: a step of the sea touches only the tiles it moves, then the frame baseline anew",
           "state": "ready",
           "notes": [
-            "built and tested in the copy agent/scratch/world/next, patch ready (handoff world)",
+            "in main since 12-25, gate green",
             "53014 open tiles sorted by height, about 290 a step, no walk over the land",
-            "left: merge with the seat, then perf bless in a fresh copy: 26 lines, 13 scenes"
+            "left: perf bless --rounds 5 in a fresh copy: 26 lines, 13 scenes"
           ]
         },
         {
@@ -2447,7 +2455,7 @@
         {
           "id": "world-moving-parts",
           "title": "world: wheel, cabin and lamps move and glow, the mast hums, bridge rails' shade fixed",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "in the copy: red bow twice, gardens, cable car, mast lamp and ring light, lanterns",
             "arched bridges carry him up and over: he was stuck unseen behind the moon bridge's rail",
@@ -2457,7 +2465,7 @@
         {
           "id": "world-gunslinger-cover",
           "title": "world: one or two solid things near the gunslinger's place, his shots bounce off them",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "mobs asked 12-25: about 5 tiles from 925 345; 6 to each side, 3 up and down stay free"
           ]
@@ -2468,7 +2476,7 @@
           "state": "ready",
           "notes": [
             "the user 12-25: \"like the early snes or nes map. pls as simple as possible\"",
-            "made by the build from the painted land, never a drawn png; right after the merge"
+            "made by the build from the painted land, never a drawn png; the design is in handoff world"
           ]
         },
         {
@@ -2559,45 +2567,6 @@
       "notes": [
         "the user 2026-12-13: dev start owns all; a player start only once found (Inventory.own)",
         "where each lies in the world and its icon: a decision and a page"
-      ]
-    },
-    {
-      "id": "weapon-remaster",
-      "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
-      "topic": "weapons",
-      "state": "idea",
-      "at": "2026-12-24 14:48",
-      "after": [],
-      "notes": [
-        "the user 12-24: keep names, themes, if possible mechanics; often the light is boring",
-        "several sets of level ideas a weapon to pick from; sounds on point; more particles",
-        "user 12-24 again: comes right after the player's levels; plans/player-levels.txt end"
-      ],
-      "subs": [
-        {
-          "id": "weapon-critics",
-          "title": "weapons: critics walk all twelve in play: what is worth a change, what stays",
-          "state": "idea",
-          "notes": [
-            "once the open coat is in game; light attacks first, particles, sounds"
-          ]
-        },
-        {
-          "id": "weapon-remaster-page",
-          "title": "weapons: page: several level sets a weapon, light and heavy, moving, with sound",
-          "state": "idea",
-          "notes": [
-            "playbooks/form-round.txt; loved parts (taste/weapons.txt) stay as they are"
-          ]
-        },
-        {
-          "id": "weapon-remaster-game",
-          "title": "weapons: the picked sets in game",
-          "state": "idea",
-          "notes": [
-            "needs the code seat; one weapon after the other"
-          ]
-        }
       ]
     },
     {
@@ -4401,6 +4370,47 @@
         "if it shows (guess 10-30 us a tick): an evdev reader is the user's architecture call"
       ],
       "postponed": "needs a pad plugged in (the user 2026-12-18)"
+    },
+    {
+      "id": "weapon-remaster",
+      "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
+      "topic": "weapons",
+      "state": "idea",
+      "at": "2026-12-24 14:48",
+      "after": [],
+      "notes": [
+        "the user 12-24: keep names, themes, if possible mechanics; often the light is boring",
+        "several sets of level ideas a weapon to pick from; sounds on point; more particles",
+        "plans/player-levels.txt end; how far it got: agent/handoff/player.txt"
+      ],
+      "postponed": "the user 2026-12-25: not now; only when the user asks for it",
+      "subs": [
+        {
+          "id": "weapon-critics",
+          "title": "weapons: critics walk all twelve in play: what is worth a change, what stays",
+          "state": "idea",
+          "notes": [
+            "light attacks first, particles, sounds",
+            "scratch/weapons/shoot.py shoots every move at 3 levels; no verdict made yet"
+          ]
+        },
+        {
+          "id": "weapon-remaster-page",
+          "title": "weapons: page: several level sets a weapon, light and heavy, moving, with sound",
+          "state": "idea",
+          "notes": [
+            "playbooks/form-round.txt; loved parts (taste/weapons.txt) stay as they are"
+          ]
+        },
+        {
+          "id": "weapon-remaster-game",
+          "title": "weapons: the picked sets in game",
+          "state": "idea",
+          "notes": [
+            "needs the code seat; one weapon after the other"
+          ]
+        }
+      ]
     },
     {
       "id": "later-world",

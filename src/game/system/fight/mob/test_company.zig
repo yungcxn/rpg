@@ -15,10 +15,13 @@ const test_util = @import("../../test_util.zig");
 const t = std.testing;
 
 const stuck_mobs = [_]entity_mob.Kind{
-    .berserker, .butcher, .sackman, .lumberjack, .headless,
+    .berserker,  .butcher, .sackman, .lumberjack, .headless, .imp, .hellhound,
+    .gunslinger, .wolves,
 };
 const fight_ticks = 1500;
 const turn_ticks = 14;
+// past the longest hit stop: nothing goes on in one
+const settle_ticks = 20;
 const presses = [_]input_control.Action{ .attack, .attack, .roll, .heavy, .parry };
 
 fn any_hauls(game: *const Game) bool {
@@ -74,7 +77,7 @@ test "two of them at once, whoever they are: he is held only by a hook, never in
         // poison takes its toll by the way gone: so far a jump would kill him
         game.statuses.clear(.player);
         test_util.feet_at(&game, game.mobs.feet(0) + fixed.from_px(.{ 900, 0 }));
-        for (0..2) |_| game.step(.empty);
+        for (0..settle_ticks) |_| game.step(.empty);
         try t.expectEqual(0, game.grove.n);
         try t.expectEqual(0, solids(&game));
         try t.expectEqual(null, game.player.grip);

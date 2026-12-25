@@ -54,6 +54,7 @@ pub fn finish(
         .standing_keys = undefined,
         .rising = builder.rising,
         .sprays = builder.sprays,
+        .moving = builder.moving,
         .rims_west = builder.rims.west,
         .rims_east = builder.rims.east,
         .obj_pos = undefined,
@@ -115,6 +116,7 @@ pub fn finish(
     };
     shore.lay(builder, grids);
     shore.banks(grids);
+    try grids.tidal.sort(&grids.high, &grids.solid);
     out.floor_hash = draw.content_hash(world_grid.w, world_grid.h, &grids.floor);
     out.map_hash = draw.content_hash(world_grid.w, world_grid.h, grids.texels());
     for (builder.props[0..builder.n_props]) |one| {

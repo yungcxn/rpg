@@ -46,6 +46,28 @@ pub const Kind = enum(u8) {
     head_sent,
     head_rid,
     noise,
+    // the imps': their fire on its way to a mate, to the player, cut back at who threw it, a coal
+    // that hops home; a tongue of their end
+    passed,
+    hurled,
+    sent,
+    coal,
+    tongue,
+    // the hellhound's: a head he shot off himself, in the air, hopping after you, about to snap, at
+    // it, getting its breath, dead; the clock of a neck that lost one
+    snout_flies,
+    snout_hops,
+    snout_squats,
+    snout_snaps,
+    snout_rests,
+    snout_dead,
+    neck,
+    // the gunslinger's: a shot, one sent back at him; his hat, his eye and a gun at his end
+    slug,
+    slug_sent,
+    hat,
+    eye,
+    iron,
 };
 
 /// each mob's own of them, so that its switch names no other's
@@ -56,6 +78,18 @@ pub const Demon = enum { fire, blaze, scorch };
 pub const Berserker = enum { arm };
 pub const Sackman = enum { furrow, limb, soul };
 pub const Headless = enum { head, head_lies, head_hops, head_sent, head_rid, noise };
+pub const Imp = enum { passed, hurled, sent, coal, tongue };
+pub const Hellhound = enum {
+    snout_flies,
+    snout_hops,
+    snout_squats,
+    snout_snaps,
+    snout_rests,
+    snout_dead,
+    neck,
+};
+
+pub const Gunslinger = enum { slug, slug_sent, hat, eye, iron };
 
 /// the thing as one of its mob's own
 pub fn part(comptime kind: Kind) PartOf(kind) {
@@ -63,7 +97,11 @@ pub fn part(comptime kind: Kind) PartOf(kind) {
 }
 
 fn PartOf(comptime kind: Kind) type {
-    for (.{ Ogre, Cobra, Suit, Demon, Berserker, Sackman, Headless }) |Own| {
+    const owners = .{
+        Ogre,       Cobra, Suit, Demon, Berserker, Sackman, Headless, Imp, Hellhound,
+        Gunslinger,
+    };
+    for (owners) |Own| {
         if (@hasField(Own, @tagName(kind))) return Own;
     }
     @compileError("a loose thing of no mob: " ++ @tagName(kind));
@@ -95,6 +133,23 @@ pub const life = std.EnumArray(Kind, u16).init(.{
     .head_sent = 40,
     .head_rid = 800,
     .noise = 15,
+    .passed = 26,
+    .hurled = 26,
+    .sent = 22,
+    .coal = 44,
+    .tongue = 26,
+    .snout_flies = 20,
+    .snout_hops = 8,
+    .snout_squats = 18,
+    .snout_snaps = 8,
+    .snout_rests = 40,
+    .snout_dead = 58,
+    .neck = 144,
+    .slug = 70,
+    .slug_sent = 60,
+    .hat = 800,
+    .eye = 90,
+    .iron = 800,
 });
 
 /// whom a thing struck, once each: the mobs, then the player
@@ -164,6 +219,22 @@ pub fn fly(self: *Loose, k: usize) bool {
 pub fn step_to(comptime kind: Kind, from: @Vector(2, i32), to: @Vector(2, i32)) @Vector(2, i32) {
     return @divTrunc(to - from, @as(@Vector(2, i32), @splat(comptime life.get(kind))));
 }
+
+/// the step a tick that is `way` in `ticks` of them
+pub fn step_over(way: @Vector(2, i32), ticks: u16) @Vector(2, i32) {
+    const wide: @Vector(2, i64) = way;
+    const share: @Vector(2, i64) = @splat(shares[@min(ticks, most_shared)]);
+    return @intCast((wide * share) >> @splat(share_bits));
+}
+
+const most_shared = 63;
+const share_bits = 16;
+// one over so many ticks, in 1 << share_bits
+const shares = blk: {
+    var out: [most_shared + 1]i64 = undefined;
+    for (&out, 0..) |*share, ticks| share.* = (1 << share_bits) / @as(i64, @max(1, ticks));
+    break :blk out;
+};
 
 test "a thing lives its kind's ticks and ends within a px of where it was thrown" {
     const t = std.testing;

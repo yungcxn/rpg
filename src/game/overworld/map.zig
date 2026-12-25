@@ -145,4 +145,12 @@ fn further_out(builder: *Builder) void {
     builder.mob(.lumberjack, 570, 425);
     builder.mob(.sackman, 426, 385);
     builder.mob(.headless, 470, 416);
+    for ([_][2]i32{ .{ 697, 329 }, .{ 700, 329 }, .{ 698, 332 } }) |at| {
+        builder.mob(.imp, at[0], at[1]);
+    }
+    for ([_][2]i32{ .{ 436, 268 }, .{ 433, 267 }, .{ 434, 270 } }) |at| {
+        builder.mob(.wolves, at[0], at[1]);
+    }
+    builder.mob(.hellhound, 860, 385);
+    builder.mob(.gunslinger, 925, 344);
 }

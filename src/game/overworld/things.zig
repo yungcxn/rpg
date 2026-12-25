@@ -17,11 +17,24 @@ const links = @import("things/links.zig");
 const coast = @import("things/coast.zig");
 const mast = @import("things/mast.zig");
 const cable = @import("things/cable.zig");
+const cover = @import("things/cover.zig");
+const garden = @import("things/garden.zig");
+const CableCar = @import("things/CableCar.zig");
 
 pub const Error = Site.Error;
 
 /// a giant whose trunk goes on to the top of the view: `middle` again every `step` px over its root
 pub const Rising = struct { x: i32, foot: i32, step: i32, middle: layout.Sprite };
+
+/// what moves by the clock, drawn by view/world/moving.zig
+pub const Moving = struct {
+    car: CableCar,
+    koi: []const garden.Koi,
+    /// the middle of the mast's crown line and the row it is sorted by
+    mast: [3]i32,
+    /// the stone lanterns' flames, px
+    flames: []const [2]f32,
+};
 
 pub const Placed = struct {
     /// by their lowest row
@@ -35,6 +48,7 @@ pub const Placed = struct {
     cover: *cliff.Solid,
     /// the tiles built up over the shore, no tide climbs them
     raised: *cliff.Solid,
+    moving: Moving = undefined,
 };
 
 pub fn build(gpa: std.mem.Allocator, land: cliff.Land, out: *Placed) Error!void {
@@ -49,8 +63,11 @@ pub fn build(gpa: std.mem.Allocator, land: cliff.Land, out: *Placed) Error!void 
     try trees.cherry(&site);
     try trees.stumps(&site);
     try coast.lay_all(&site);
-    try mast.lay_all(&site);
-    try cable.lay_all(&site);
+    const crown = try mast.lay_all(&site);
+    const car = try cable.lay_all(&site);
+    try cover.lay_all(&site);
+    const grown = try garden.lay_all(&site);
+    out.moving = .{ .car = car, .koi = grown.koi, .mast = crown, .flames = grown.flames };
 
     std.mem.sort(Site.Stand, site.stands.items, {}, key_above);
     for (site.stands.items) |one| {

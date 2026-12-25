@@ -34,6 +34,7 @@ class Key:
     """to a pose in n frames: go px ahead, side px down the view, how eased (EASE), lift px off the ground, ang and ang2 degrees of what the near and far hand hold; smear: what is tracked leaves its smear in this key"""
     def __init__(s, pose, n, go=0, how='out', lift=None, side=0, ang=None, ang2=None, smear=False): s.pose, s.n, s.go, s.how, s.lift, s.side, s.ang, s.ang2, s.smear = pose, n, go, how, lift, side, ang, ang2, smear
 HIP = 4
+START, LAST = {}, []                                 # the state a clip ended in, so its second run begins in it (build.py): chains hang as they hung, the clip loops
 class Zombie(Act):
     """me: x, y his feet, lift, p the pose, dir right left down up. weapon hooks, all px in his own frame facing right (left is mirrored by itself): held(hand, ang, me),
     off(hand, ang2, me): px in his near and far hand; under, over: lists of fn(me) -> px behind and before him; chains: his own, by level (none, wrist, wrist and ankle),
@@ -42,7 +43,8 @@ class Zombie(Act):
         super().__init__(c, {}, x, y, dir); s.level = level; s.rest = rest or P(); s.p = s.rest; s.calm = True; s.held, s.off = held, off; s.restang, s.restang2 = ang, ang2; s.ang, s.ang2 = ang, ang2
         s.under, s.over = [], []; s.tint = None; s.tremble = 0; s.vx = s.vy = 0; s.lastx, s.lasty = x, y; s.high = 12; s.w = 8; s.tracks = {}; s.shade = 8; s.smearing = False; s.jolt = 0; s.blows = 0; s.gait = 0
         s.chains = {}; s.ghosts = 0; c.acts.append(s); c.me = s
-        if chains:
+        if chains and START.get('chains') and abs(START['x'] - x) < 4 and abs(START['y'] - y) < 4: s.chains = copy.deepcopy(START['chains'])
+        elif chains:
             for q in ('wrist', 'ankle')[:level - 1]: s.chains[q] = sets.lay(s.anchor(q), 176 if s.f > 0 else 4, 8, 1, C.LINKS[q])
             for _ in range(90): s.drag()
     @property
@@ -215,7 +217,7 @@ class Puff:                                         # one ball of smoke: lit fro
                 l = (x * .5 + y * .85) / r + d * .35 + k * .8 - .1; px[x, y] = s.ramp[max(0, min(n - 1, int(max(0, (l + .8) / 1.9) ** 1.45 * n)))]
         return px
 class Stage(Show):
-    def __init__(s, w=176, h=100, night=False, seed=5): super().__init__(w, h, night, seed=seed); s.foes, s.puffs, s.me = [], [], None; s.each.append(s._smoke); s.wind = -.1; keys.LOG.clear(); keys.NOW[0] = lambda: len(s.sc.frames)
+    def __init__(s, w=176, h=100, night=False, seed=5): super().__init__(w, h, night, seed=seed); s.foes, s.puffs, s.me = [], [], None; LAST[:] = [s]; s.each.append(s._smoke); s.wind = -.1; keys.LOG.clear(); keys.NOW[0] = lambda: len(s.sc.frames)
     def puff(s, x, y, up, r, ramp='WWyyb', life=26, **k): s.puffs.append(Puff(x, y, up, r, ramp, life, **k))
     def _smoke(s, sc, t):
         for p in s.puffs:
@@ -292,15 +294,15 @@ def leave(c, speed=2.6):                             # who is left goes
     for f in c.foes:
         if not f.hidden: f.stunned = min(f.stunned, 6); f.held_ = False; f.speed = speed; f.way = lambda f=f: (250 if f.x > c.me.x else -70, f.y)
 def emptied(c, n=80):                                # nobody and nothing left in the view
-    while n and (any(not f.hidden and -15 < f.x < 191 for f in c.foes) or any(p.lie <= p.rest for p in c.pieces)): n -= 1; yield
+    while n and (any(not f.hidden and -15 < f.x < 191 for f in c.foes) or any(p.lie <= p.rest and -4 < p.x < 180 and p.y < 104 for p in c.pieces)): n -= 1; yield
 
 def rut(c, x, y, L):                                 # what its foot tears open: crumbs of earth, never a line, the grass closes over it
     t0 = c.t; r = random.Random(c.t * 7 + L); px = {(round(r.uniform(-1.5, 1.5)) + a, round(r.uniform(-1.4, 1.8 + .4 * L)) + b): v for _ in range(2 + L) for a, b, v in ((0, 0, 'w'), (1, 0, 'u'), (0, 1, 'g'))[:r.randint(1, 3)]}; life = r.randint(26, 46)
     c.each.append(lambda sc, t: sc.flat(Cell(px), x, y) if t - t0 < life else None)
-def film(c, g):                                      # till nobody and nothing is left in the view
+def film(c, g, n=360):                                      # till nobody and nothing is left in the view
     end = []
     def whole(): yield from g; leave(c); yield from emptied(c); yield from (None for _ in range(max(0, min(44, getattr(c, 'until', 0) - c.t)))); yield from c.me.stand(8); end.append(len(c.sc.frames) + 1)
-    c.run(whole(), n=360); c.sc._close(); return c.sc.frames[:end[0] if end else 360]
+    c.run(whole(), n=n); c.sc._close(); return c.sc.frames[:end[0] if end else n]
 
 MOSS = dict(r='w', o='u', s='o', W='y', y='b')      # a machine that got up again: its warm colours gone to rust, one lamp dead
 def risen(foe, targets, reach_=15, every=26):

@@ -19,6 +19,7 @@ const Crewman = @import("../../entity/Crewman.zig");
 const Hood = @import("../../entity/Hood.zig");
 const Uses = @import("../../item/Uses.zig");
 const use = @import("../world/use.zig");
+const tide = @import("../world/tide.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
 const Rng = @import("engine:Rng.zig");
 const fight_mob_loose = @import("mob/loose.zig");
@@ -31,6 +32,10 @@ const fight_mob_butcher = @import("mob/butcher.zig");
 const fight_mob_sackman = @import("mob/sackman.zig");
 const fight_mob_lumberjack = @import("mob/lumberjack.zig");
 const fight_mob_headless = @import("mob/headless.zig");
+const fight_mob_imp = @import("mob/imp.zig");
+const fight_mob_hellhound = @import("mob/hellhound.zig");
+const fight_mob_gunslinger = @import("mob/gunslinger.zig");
+const fight_mob_wolves = @import("mob/wolves.zig");
 const Bresenham = @import("engine:Bresenham.zig");
 const layout = @import("engine:shader/layout.zig");
 const vecmath = @import("engine:vecmath.zig");
@@ -79,12 +84,15 @@ pub fn step(scene: Scene, closed: []const u32, men: []Crewman, hoods: []const Ho
     var annoy: Annoy = .{ .men = men, .hoods = hoods };
     annoy.gather(scene);
     fight_mob_headless.listen(scene);
+    fight_mob_imp.lead(scene);
+    fight_mob_wolves.lead(scene);
     for (0..scene.mobs.n) |i| {
         if (scene.mobs.asleep(i)) {
             scene.mobs.rest(i);
             scene.statuses.clear(Status.Carrier.mob(i));
             continue;
         }
+        if (tide.drown_mob(scene, i)) continue;
         for (0..scene.statuses.turns(Status.Carrier.mob(i))) |_| {
             turn(scene, i, &annoy, men, player_at, closed);
         }
@@ -110,8 +118,13 @@ fn turn(
     const winding = scene.mobs.state[i] == .windup;
     const aim = annoy.aim(scene, i, player_at);
     const point = annoy.point(scene, aim, player_at);
-    const deaf = scene.mobs.kind[i] == .headless;
-    const target = if (deaf) fight_mob_headless.after(scene, i, aim, point) else point;
+    const target = switch (scene.mobs.kind[i]) {
+        .headless => fight_mob_headless.after(scene, i, aim, point),
+        .wolves => fight_mob_wolves.after(scene, i, aim, point),
+        .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => point,
+        .ogre, .cobra, .suit, .demon, .berserker, .butcher, .sackman => point,
+        .lumberjack, .imp, .hellhound, .gunslinger => point,
+    };
     // set in place and taken back: a copy of the walls would grow with the map
     for (closed) |tile| scene.solid.set(tile);
     const event = scene.mobs.update(
@@ -170,6 +183,10 @@ fn of_kind(scene: Scene, i: usize, event: ?entity_mob.Event, at: @Vector(2, i32)
         .sackman => fight_mob_sackman.turned(scene, i, event, at),
         .lumberjack => fight_mob_lumberjack.turned(scene, i, event),
         .headless => fight_mob_headless.turned(scene, i, event),
+        .imp => fight_mob_imp.turned(scene, i, event, at),
+        .hellhound => fight_mob_hellhound.turned(scene, i, event, at),
+        .gunslinger => fight_mob_gunslinger.turned(scene, i, event, at),
+        .wolves => fight_mob_wolves.turned(scene, i, event),
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
     }
 }
@@ -187,7 +204,10 @@ fn blows_answered(scene: Scene) void {
             .demon => {},
             .berserker => fight_mob_berserker.struck(scene, i),
             // skull and steel ring by the blow's own clink; cloth and straw have no voice yet
-            .butcher, .sackman, .lumberjack, .headless => {},
+            .butcher, .sackman, .lumberjack, .headless, .hellhound, .gunslinger => {},
+            // empty hands glint and he laughs; the fire going off is his cry
+            .imp => {},
+            .wolves => fight_mob_wolves.struck(scene, i),
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
         }
     }

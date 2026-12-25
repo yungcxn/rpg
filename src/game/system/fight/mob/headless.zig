@@ -87,6 +87,10 @@ fn head_of(scene: Scene, i: usize) ?usize {
             .head_rid, .noise => {},
             .stump, .chip, .tear, .rift, .hole, .glob, .pool, .rag, .bone, .trail => {},
             .cloud, .fire, .blaze, .scorch, .arm, .furrow, .limb, .soul => {},
+            .passed, .hurled, .sent, .coal, .tongue => {},
+            .snout_flies, .snout_hops, .snout_squats, .snout_snaps, .snout_rests => {},
+            .snout_dead, .neck => {},
+            .slug, .slug_sent, .hat, .eye, .iron => {},
         }
     }
     return null;
@@ -225,16 +229,6 @@ fn flies(scene: Scene, k: usize, lives: bool) bool {
     return true;
 }
 
-// one over the ticks left of its hop, in 1 << share_bits
-const share_bits = 16;
-const share_of = blk: {
-    var out: [Loose.life.get(.head_hops) + 1]i64 = undefined;
-    for (&out, 0..) |*share, left| {
-        share.* = (1 << share_bits) / @as(i64, @max(1, left));
-    }
-    break :blk out;
-};
-
 fn hops(scene: Scene, k: usize, lives: bool) bool {
     const things = scene.loose;
     const by = things.by[k];
@@ -242,9 +236,8 @@ fn hops(scene: Scene, k: usize, lives: bool) bool {
         entity_mob_headless.catches(scene.mobs, by);
         return false;
     }
-    const to: @Vector(2, i64) = scene.mobs.feet(by) - things.at[k];
-    const share: @Vector(2, i64) = @splat(share_of[Loose.life.get(.head_hops) - things.age[k]]);
-    things.step[k] = @intCast((to * share) >> @splat(share_bits));
+    const left = Loose.life.get(.head_hops) - things.age[k];
+    things.step[k] = Loose.step_over(scene.mobs.feet(by) - things.at[k], left);
     bleeds(scene, k, high_of(.head_hops, things.age[k]));
     return true;
 }

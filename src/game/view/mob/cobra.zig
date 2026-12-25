@@ -147,18 +147,19 @@ pub fn add(sorted: *Sorted, seen: MobSeen, i: usize) void {
 }
 
 /// the eaten skin over her body
-pub fn skin(seen: MobSeen, i: usize) ?layout.Sprite {
+pub fn skins(seen: MobSeen, i: usize, out: *[posed.most_skins]layout.Sprite) usize {
     const mobs = seen.mobs;
     const cracks = mobs.shield[i].cracks;
-    if (mobs.state[i] == .down or cracks == 0 or bare(mobs, i)) return null;
+    if (mobs.state[i] == .down or cracks == 0 or bare(mobs, i)) return 0;
     const feet = posed.feet_at(mobs, i);
     const stood = stance(seen, i);
-    const pose = std.mem.findScalar(Pose, &laid_poses, stood.pose) orelse return null;
+    const pose = std.mem.findScalar(Pose, &laid_poses, stood.pose) orelse return 0;
     const eaten = laid[pose][cracks - 1][@backingInt(way_of(mobs, i))];
     var drawn = posed.loose(.cobra, eaten, feet, 0);
     if (posed.drawn_way(mobs, i) == .left) drawn = posed.mirrored(drawn, feet[0]);
     drawn.x += stood.dx;
-    return drawn;
+    out[0] = drawn;
+    return 1;
 }
 
 // ticks a pool takes to creep out, by its size
@@ -191,14 +192,14 @@ pub fn add_loose(
         },
         .pool => add_pool(sorted, age, look, at),
         .rag => {
-            const skins = [_][2]Drawn{
+            const rags = [_][2]Drawn{
                 .{ .pale1, .pale2 }, .{ .rot1, .rot2 }, .{ .skin1, .skin2 },
             };
             const share = share_of(age, fight_mob_cobra.rag_falls);
             const high = (14 + 4 * @as(f32, @floatFromInt(look))) * (1 - share * share);
             const turn = if (share < 1) (age + look) / 7 % 2 else 0;
-            const drawn = posed.loose(.cobra, skins[look % skins.len][turn], at, high);
-            const shown = if (look >= skins.len) posed.mirrored(drawn, at[0]) else drawn;
+            const drawn = posed.loose(.cobra, rags[look % rags.len][turn], at, high);
+            const shown = if (look >= rags.len) posed.mirrored(drawn, at[0]) else drawn;
             lies_or_flies(sorted, shown, share, rag_life - age, at);
         },
         .bone => {
@@ -260,6 +261,7 @@ test "her skin follows her cracks: whole, eaten once, eaten twice, bare" {
         .grip = null,
     };
     mobs.face[0] = .{ 0, fixed.one };
+    var out: [posed.most_skins]layout.Sprite = undefined;
     const looks = [_]?Drawn{ null, .walk_d1, .walk_d2, null };
     for (looks, 0..) |want, cracks| {
         mobs.state[0] = .chase;
@@ -268,7 +270,7 @@ test "her skin follows her cracks: whole, eaten once, eaten twice, bare" {
         try t.expectEqual(@as(Pose, if (cracks == 3) .bare else .walk1), shown.pose);
         mobs.state[0] = .windup;
         try t.expectEqual(@as(Pose, if (cracks == 3) .bare else .low), stance(seen, 0).pose);
-        try t.expectEqual(cracks == 1 or cracks == 2, skin(seen, 0) != null);
+        try t.expectEqual(cracks == 1 or cracks == 2, skins(seen, 0, &out) == 1);
         mobs.shield[0].crack();
     }
 }

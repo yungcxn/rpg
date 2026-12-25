@@ -23,6 +23,7 @@ const entity_mob_tripod = @import("mob/tripod.zig");
 
 pub const Set = std.StaticBitSet(entity_mob.max);
 pub const no_bump = 255;
+const under = 255;
 
 // a misfired attack's extra stand on top of its recover
 pub const stall_ticks = 24;
@@ -112,6 +113,8 @@ jolted: [entity_mob.max]u32 = @splat(0),
 bump: [entity_mob.max]u8 = @splat(no_bump),
 // gripped (grab): held through its stagger, it can't tuck into a guard; a fresh stagger lets go
 held: std.StaticBitSet(entity_mob.max) = .empty,
+// ticks the flood has held each (system/world/tide.zig), `under` once it went down in it
+flood: [entity_mob.max]u8 = @splat(0),
 quiet: bool = false,
 awake_band: Band = Band.everywhere,
 // the target's step since last tick and where it was then (track sets them)
@@ -454,6 +457,15 @@ pub fn asleep(self: *const Mobs, i: usize) bool {
     return !self.awake_band.holds(at) and !self.awake_band.holds(home);
 }
 
+/// homes of one kind nearer than this to each other are one pack
+const pack_reach = fixed.sub(120);
+
+/// `j` is one of the pack of mob `i`, itself too
+pub fn same_pack(self: *const Mobs, i: usize, j: usize) bool {
+    return self.kind[i] == self.kind[j] and
+        fixed.within(self.home[i], self.home[j], pack_reach);
+}
+
 /// the middle of its sprite standing at home
 pub fn home_middle(self: *const Mobs, i: usize) @Vector(2, i32) {
     const size = self.row(i).size;
@@ -469,6 +481,7 @@ pub fn rest(self: *Mobs, i: usize) void {
     self.poise_rest[i] = 0;
     self.walked[i] = false;
     self.bump[i] = no_bump;
+    self.flood[i] = 0;
     self.shield[i] = .{};
     if (self.own.has(i)) self.own.at(i).* = .{};
     if (kind.herd == .member) self.herd.reset(i);
@@ -692,6 +705,17 @@ pub fn fall(self: *Mobs, i: usize) void {
     if (kind.herd == .leader) self.herd.scatter_from(self, i);
     // a collie's own way: its herd thinned
     if (self.herd.leader(self, i)) |leader| self.shield[leader].crack();
+}
+
+/// the flood takes it: beaten, nothing of it is seen again
+pub fn drown(self: *Mobs, i: usize) void {
+    self.fall(i);
+    self.timer[i] = 0;
+    self.flood[i] = under;
+}
+
+pub fn drowned(self: *const Mobs, i: usize) bool {
+    return self.flood[i] == under;
 }
 
 /// a blow on mob i from `from`: its hp stops at a sliver until its shield is hot (mob/Shield.zig)
@@ -976,6 +1000,9 @@ test {
     _ = @import("mob/butcher.zig");
     _ = @import("mob/sackman.zig");
     _ = @import("mob/lumberjack.zig");
+    _ = @import("mob/imp.zig");
+    _ = @import("mob/hellhound.zig");
+    _ = @import("mob/gunslinger.zig");
     _ = @import("Grove.zig");
     _ = @import("mob/test_collie.zig");
 }

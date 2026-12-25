@@ -13,6 +13,41 @@ const land = layout.Floor.land;
 // no flood climbs over this (Counters: a full moon's, and the swell on it)
 pub const top = 200;
 
+/// the open tiles the tide can close, lowest first
+pub const Tidal = extern struct {
+    const most = 60_000;
+
+    /// where the tiles of each height start; the last one ends the list
+    starts: [@as(usize, land) + 1]u32,
+    tiles: [most]u32,
+
+    /// those from height `low` on, lower than `high`
+    pub fn between(tidal: *const Tidal, low: u8, high: u8) []const u32 {
+        return tidal.tiles[tidal.starts[low]..tidal.starts[high]];
+    }
+
+    /// counted by height, then each put in its place, in the map's order
+    pub fn sort(tidal: *Tidal, high: []const u8, solid: *const world_grid.Tiles.Solid) !void {
+        var next: [land]u32 = @splat(0);
+        for (high, 0..) |height, tile| {
+            if (height < land and !solid.isSet(tile)) next[height] += 1;
+        }
+        var count: u32 = 0;
+        for (&next, tidal.starts[0..land]) |*tiles, *start| {
+            start.* = count;
+            count += tiles.*;
+            tiles.* = start.*;
+        }
+        tidal.starts[land] = count;
+        if (count > most) return error.TooManyTidalTiles;
+        for (high, 0..) |height, tile| {
+            if (height == land or solid.isSet(tile)) continue;
+            tidal.tiles[next[height]] = @intCast(tile);
+            next[height] += 1;
+        }
+    }
+};
+
 /// the corners' heights, and the mark on every ground cell the water may lie over
 pub fn lay(builder: *const Builder, grids: *baked.Grids) void {
     for (0..h) |y| for (0..w) |x| {

@@ -179,6 +179,10 @@ const heart_up = std.EnumArray(entity_mob.Kind, f64).init(.{
     .sackman = 20,
     .lumberjack = 24,
     .headless = 20,
+    .imp = 13,
+    .wolves = 12,
+    .hellhound = 17,
+    .gunslinger = 20,
 });
 
 // the chest of the mob a mark is on, where it stood once it is gone

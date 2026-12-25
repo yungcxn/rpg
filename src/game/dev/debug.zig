@@ -298,7 +298,10 @@ fn kind_view(
         .kite => kite_view(mobs, mob, more),
         .pigeonhole => pigeonhole_view(canvas, mobs, mob, more),
         .ogre => ogre_view(canvas, mobs, mob, more),
-        .cobra, .suit, .demon, .berserker, .butcher, .sackman, .lumberjack, .headless => {
+        .cobra, .suit, .demon, .berserker, .butcher, .sackman => {
+            own_view(canvas, mobs, mob, more);
+        },
+        .lumberjack, .headless, .imp, .hellhound, .gunslinger, .wolves => {
             own_view(canvas, mobs, mob, more);
         },
         .banger => {},

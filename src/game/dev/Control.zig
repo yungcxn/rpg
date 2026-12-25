@@ -564,6 +564,21 @@ test "the state line names the nearest awake mob's kind, state, timer, hp and po
     try t.expect(std.mem.indexOf(u8, line, " mob=") != null);
 }
 
+test "around names every awake mob and loose thing, cut to what the line holds" {
+    const t = std.testing;
+    var game = Game.init();
+    game.mobs.n = 0;
+    var control: Control = .{};
+    var buf: [96]u8 = undefined;
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
+    try t.expectEqualStrings("", control.command("around", &game, view, &buf).?);
+    game.loose.add(.{ .kind = .coal, .at = game.player.feet_middle(), .by = 0 });
+    const one = control.command("around", &game, view, &buf).?;
+    try t.expect(std.mem.startsWith(u8, one, "loose:coal:0:0:0:0"));
+    for (0..9) |_| game.loose.add(.{ .kind = .coal, .at = .{ 0, 0 }, .by = 0 });
+    try t.expect(control.command("around", &game, view, &buf).?.len <= buf.len);
+}
+
 test "spawn puts a fresh mob on a tile in the next slot or slot i, never past the last" {
     const t = std.testing;
     var game = Game.init();
@@ -929,6 +944,14 @@ pub const commands = [_]Command{
         .usage = "cloud <kind> <tx> <ty> [amount] more of a cloud kind (Clouds.Kind: smoke dust " ++
             "mist chaff scent musk) on a tile, 15 by default (review captures, tests)",
         .run = world.cmd_cloud,
+    },
+    .{
+        .name = "around",
+        .usage = "around replies mob:<i>:<kind>:<state>:<timer>:<phase>:<count>:<cracks>:<dx>:" ++
+            "<dy> of each awake mob, loose:<kind>:<age>:<look>:<dx>:<dy> of each loose thing " ++
+            "(bots that play a pack)",
+        .sim = true,
+        .run = control_mob.cmd_around,
     },
     .{
         .name = "crack",

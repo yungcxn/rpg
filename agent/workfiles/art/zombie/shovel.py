@@ -16,8 +16,8 @@ def shovel_px(L, ang, flat=1.0, t=0, heap=0, short=1.0, bones=True):
             if top - 1 <= u < top + 1 and abs(v) <= 3: return 'u' if v < 0 else 'w'
             if top <= u < b0 + 4 and abs(v) <= 1.2: return 'k' if -8 < u < -3 or 1 < u < 5 and v > -.4 else 'w' if v > .3 or noise2(int(u / 2), 3) < .25 else 'u'
         if L == 2:                                    # broken once: a thigh bone laid along it, rope round both
-            if -9 < u < 5 and -2.8 < v < -.6: return 'W' if v < -1.6 else 'y'
-            if (u < -6.6 and u > -10 or 2.6 < u < 6) and -3.6 < v < -.4: return 'W' if v < -2 else 'y'
+            if -9 < u < 5 and -2.8 < v < -.6: return 'W' if v < -1.6 else 's'
+            if (u < -6.6 and u > -10 or 2.6 < u < 6) and -3.6 < v < -.4: return 'W' if v < -2 else 's'
             if top <= u < b0 + 5 and abs(v) <= 1.5: return 'w' if v > .1 or noise2(int(u / 2), 5) < .35 else 'u'
             if top - 1 <= u < top + 1 and abs(v) <= 2.4: return 'w'
         if L == 3:                                    # a spine: a knuckle every 4 px, a rib stub out of each second one
@@ -42,14 +42,14 @@ def shovel_px(L, ang, flat=1.0, t=0, heap=0, short=1.0, bones=True):
             if math.hypot(u - b0 - 8.5, (v - 2.2) * 1.2) < 1.5 or math.hypot(u - b0 - 11, v + 1.8) < 1: return
             if abs(v) < 1 and k < .5: return 'u' if v < 0 else 'w'         # the socket runs on down the face
             if k < .1: return 's' if v < -1 else 'u'
-            if k > .86 and v < 1: return 'y' if noise2(int(v), 1) > .35 else 'u'
+            if k > .86 and v < 1: return 'o' if noise2(int(v), 1) > .35 else 'u'
             return rust(u * .8, v * .8 + 20, 4, -.06 if v > 0 else .1)
         if L == 2:                                    # beaten thin: saw teeth down both sides, one long broken point; blood dried on its half
             saw = ((u - b0) % 5) * .62; w = W * (1 if k < .5 else max(0, 1 - ((k - .5) / .52) ** 1.7)) - (saw if .12 < k < .8 else 0) + .8
             if abs(v) > w: return
             if math.hypot(u - b0 - 6, v - 3) < 1.3: return
             rim = w - abs(v)
-            if rim < 1.1 and k > .12: return 'W' if saw < .7 else 'y' if v < 0 else 'u'
+            if rim < 1.1 and k > .12: return 's' if saw < .7 and v < 0 else 'o' if v < 0 or saw < .7 else 'w'
             if k < .1: return 'u' if v < 0 else 'w'
             if abs(v - .3) < .8 and k < .5: return 'w' if v > .3 else 'o'
             g_ = soft(u * .5 + 33, v * .8 + 30, 8) + k * .4
@@ -57,7 +57,7 @@ def shovel_px(L, ang, flat=1.0, t=0, heap=0, short=1.0, bones=True):
             return rust(u * .8, v * .8 + 40, 7, -.1 if v > 0 else .04)
         jag = (0, 3.6, 1.2, 4.6, .6, 3, 5.2, 1)[int((v + W) / 2.7) % 8]; w = W * (.7 + .3 * min(1, k * 3)) - .9 * noise2(int(u) // 2, 5 + (v > 0))
         if abs(v) > w or u > b1 - jag - 1.2 * abs(((v + W) % 2.7) - 1.35): return
-        if u > b1 - jag - 3.4 and k > .6: return 'W' if noise2(int(v), 3) > .6 else 'y' if v < 3 else 'b'           # the broken edge, bare
+        if u > b1 - jag - 3.4 and k > .6: return 's' if noise2(int(v), 3) > .6 else 'o' if v < 3 else 'w'           # the broken edge
         a, b = (0 if v < -3.4 else 1 if v < 4.2 else 2), (0 if k < .34 + .06 * (v > 0) else 1); s1 = min(abs(v + 3.4), abs(v - 4.2)); s2 = abs(k - .34 - .06 * (v > 0)) * N
         if s1 < .55 or s2 < .5: return 'k'
         if s1 < 1.9 and int(u) % 5 == 1 and s1 > .9 or s2 < 1.7 and int(v + 20) % 5 == 2: return 's' if v < 0 else 'o'      # rivets
@@ -118,7 +118,8 @@ class Rut:
         for x, y, b in s.P:
             k = (t - b) / s.stay
             if k >= 1: continue
-            X = round(x); w = s.w * (1 - .7 * max(0, k - .6) / .4)
+            X = round(x); w = s.w * (1 - .7 * max(0, k - .6) / .4) * (.25 + 1.15 * soft(X * .9, y * .7, s.seed + 1)); y += 2.6 * (soft(X * .8, y * .8, s.seed + 2) - .5)      # torn, never drawn: as wide as the ground let go, a clod left standing here and there
+            if soft(X * 1.4, y * 1.4, s.seed + 3) > .74: continue
             for q in range(-math.ceil(w) - 1, math.ceil(w) + 2):
                 Y = round(y) + q; n = noise2(X, Y, s.seed)
                 if soft(X, Y, s.seed) < (k - .62) * 2.6: continue

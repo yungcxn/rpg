@@ -64,6 +64,7 @@ const Grip = @import("player/Grip.zig");
 const heart_piece = @import("system/world/heart_piece.zig");
 const hollow = @import("system/world/hollow.zig");
 const tide = @import("system/world/tide.zig");
+const arch = @import("system/world/arch.zig");
 const mob_turn = @import("system/fight/mob_turn.zig");
 const Uses = @import("item/Uses.zig");
 const use = @import("system/world/use.zig");
@@ -394,6 +395,7 @@ fn step_tick(self: *Game, actions: input_control.Actions) void {
     self.step_props();
     const stride = self.step_player(self.hands(actions));
     self.step_weapons();
+    arch.follow(&self.player, &self.solid);
     self.step_mobs();
     const crowns = self.step_body(stride);
     self.player.camera_lag.follow(self.player.pos - self.player.prev_pos);
@@ -886,6 +888,10 @@ test {
     _ = @import("system/fight/mob/test_sackman.zig");
     _ = @import("system/fight/mob/test_lumberjack.zig");
     _ = @import("system/fight/mob/test_headless.zig");
+    _ = @import("system/fight/mob/test_imp.zig");
+    _ = @import("system/fight/mob/test_hellhound.zig");
+    _ = @import("system/fight/mob/test_gunslinger.zig");
+    _ = @import("system/fight/mob/test_wolves.zig");
     _ = @import("system/form/test_wolf.zig");
     _ = @import("system/form/test_cyborg.zig");
     _ = @import("system/fx/test_particle.zig");

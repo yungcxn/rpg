@@ -25,11 +25,11 @@ pub fn hang(site: *Site, line: Rope) !void {
     };
 }
 
-const Pieces = struct {
+pub const Pieces = struct {
     line: Rope,
     step: i32 = 0,
 
-    fn next(pieces: *Pieces) ?Piece {
+    pub fn next(pieces: *Pieces) ?Piece {
         const line = pieces.line;
         const last = steps(line);
         if (pieces.step > last) return null;
@@ -69,7 +69,7 @@ fn apart(a: [2]i32, b: [2]i32) u32 {
     return @max(@abs(a[0] - b[0]), @abs(a[1] - b[1]));
 }
 
-fn sprite(piece: Piece) layout.Sprite {
+pub fn sprite(piece: Piece) layout.Sprite {
     const steep = @abs(piece.to[1] - piece.from[1]) > @abs(piece.to[0] - piece.from[0]);
     const major = @intFromBool(steep);
     const forward = piece.from[major] <= piece.to[major];
