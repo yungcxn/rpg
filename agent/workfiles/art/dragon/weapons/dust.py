@@ -205,17 +205,20 @@ def bites(me, air, K, reach=44, jumps=99, go=9):
     yield from me.play(Key(dict(OUT, grin=0, head=(10, 9), chest=(5, 4), hot=2), 3), Key(dict(chest=(-3, 1), head=(-3, -2), wing=.6, hot=1.5), 6, -go * .6), Key({}, 7, -go * .4, 'both'))
 def ember_run(me, air, K, way, stages, reach=44):
     """held: an ember between his teeth, he runs past them; who he brushes is lit and goes up behind his tail"""
-    c = me.c; done = set(); trail = []; strip.press('heavy', stages); yield from me.play(Key(dict(UPS, grin=1), 8, how='both')); me.mane.hot = 1; x, y, u = me.at('jaws'); spark(c, x, y, u)
+    c = me.c; done = set(); trail = []; strip.press('heavy', stages); yield from me.play(Key(dict(UPS, grin=1), 8, how='both')); me.mane.hot = 1; x, y, u = me.at('jaws'); c.burst('ember', x - 4 * me.f, y, u, 5, 1.6, lift=1, life=14)
     def lick(sc, t):
-        jx, jy, ju = me.at('jaws'); trail.append((jx, ju)); del trail[:-9]; B = []
-        for i, (a, b_) in enumerate(trail[:-1]): b = Blob(a - 3 * me.f, me.y, b_ + (len(trail) - i) * .9, 0, kind='fix'); b.rx = 1.2 + i * .22; b.ry = 1. + i * .16; b.T = t - 4 - (len(trail) - i) * 1.1; b.ex, b.dur = 1.1, 15; B.append(b)
-        if B: w, _ = mass(B, t, 3, .2); sc.put(Cell(w, True), 0, me.y - .7, lift=me.y - .7, shadow=False)
+        jx, jy, ju = me.at('jaws'); trail.append((jx - 5 * me.f, ju + 2)); del trail[:-22]; n = len(trail); px = {}
+        for i, (a, b_) in enumerate(trail):     # a thread of smoke, behind his head, torn at its old end
+            j = n - i
+            if j < 3 or noise2((t - j) // 2, 3, 5) < j / 22 - .25: continue
+            x_, y_ = math.floor(a + .5), -math.floor(b_ + j * .8 + 1.4 * math.sin(j * .5 - t * .3) + .5); [px.__setitem__((x_ + e, y_ + g), 'u' if g == 0 else 'w') for e in (0, 1) for g in (0, 1)]
+        sc.put(Cell(px, True), 0, me.y - .7, lift=-.7, shadow=False); fl = t // 3 % 3; q = {(-6, 0): 'o', (-5, 0): 's' if fl else 'o', (-4, 0): 'o' if fl == 2 else 's', (-5, -1): 'o', (-6, 1): 'r'}; sc.put(Cell({(a * me.f, b_): v for (a, b_), v in q.items()}, True), math.floor(jx + .5), me.y + .7, lift=math.floor(ju + .5) + .7, shadow=False)
     c.each.append(lick); n = sum(max(abs(a), abs(b)) for a, b in way); d = 0
     for dx, dy in way:
         strip.stick((dx > 0) - (dx < 0), (dy > 3) - (dy < -3))
         for _ in me.go(dx, dy, run=True, hold=lambda m, i: {**m, 'head': (4, 3), 'hot': 2}):
             d += math.hypot(me.vx, me.vy); q = min(stages, int(d / n * stages) + 1); strip.LOG[-1][1:] != ('stage', q) and strip.stage(q)
-            for f in near(c, me.x + 14 * me.f, me.y, 13, 20):
+            for f in near(c, me.x + 14 * me.f, me.y, 13, 24):
                 if id(f) not in done and K.of(f): done.add(id(f)); f.stunned = 12; spark(c, f.x, f.y, 10, .7); c.go(after(8, K.up(f, reach + 6 * stages, 99, k=.85 + .2 * stages)))
             yield
     c.each.remove(lick); strip.stick(); strip.let('heavy'); yield from me.act('halt'); me.mane.hot = 0; me.calm = True
@@ -225,7 +228,7 @@ def b_rule(L):
         strip.say('a bite on a clean one: only a bite'); yield from me.stand(14); yield from bites(me, air, K); a.way = lambda: (80, 82); yield from me.stand(8); strip.say('dust on both: it lies on their backs'); yield from dusts(me, air, K, 76); yield from me.stand(6); strip.say('he lights the first. it lights the other'); yield from bites(me, air, K); yield from me.stand(10); yield from me.home(42, 80)
     return film(c, g())
 def b_light(L):
-    c, me, air, F, K = set_b(L, 70, 80, foes=((104, 82), (121, 76), (34, 84), (139, 82))[:max(2, L + 1)]); come(c, *F, n=30)
+    c, me, air, F, K = set_b(L, 70, 80, foes=((104, 82), (121, 76), (28, 84), (139, 82))[:max(2, L + 1)]); come(c, *F, n=30)
     def g():
         yield from me.stand(16); strip.say('dust on them: a coat'); yield from dusts(me, air, K, 60); strip.say('held: he shakes, a coat for all around'); yield from shakes(me, air, K, 30 + 4 * L, 46 + 6 * L); yield from me.stand(5); strip.say(('one is lit: it lights one more', 'one is lit: it goes through all of them', 'one is lit: who is clean gets dusted')[L - 1]); yield from bites(me, air, K, 44 if L < 3 else 52, 1 if L == 1 else 99); yield from me.stand(16)
         rest = [f for f in F if not f.hidden]
@@ -234,9 +237,9 @@ def b_light(L):
         yield from me.home(70, 80)
     return film(c, g())
 def b_heavy(L):                                     # he runs past above the row; the blasts stand behind his tail. 1 each by itself, 2 each throws its fire to the row below, 3 they powder who comes late, and it goes on without him
-    c, me, air, F, K = set_b(L, 36, 70, foes=((80, 86), (106, 84), (132, 87), (93, 101), (119, 101))[:(2, 5, 3)[L - 1]]); late = [Foe(c, x, y) for x, y in ((100, 101), (126, 101))] if L == 3 else []; [dusted(f, K.of, L) for f in late]; [setattr(f, 'hidden', True) for f in late]; come(c, *F, n=30)
+    c, me, air, F, K = set_b(L, 36, 70, foes=((80, 90), (106, 88), (132, 91), (93, 104), (119, 104))[:(2, 5, 3)[L - 1]]); late = [Foe(c, x, y) for x, y in ((100, 104), (126, 104))] if L == 3 else []; [dusted(f, K.of, L) for f in late]; [setattr(f, 'hidden', True) for f in late]; come(c, *F, n=30)
     def g():
-        yield from me.stand(12); strip.say('he powders the row'); yield from dusts(me, air, K, 70, dy=36); yield from dusts(me, air, K, 100, dy=36); strip.say('held: an ember in his teeth'); [bring(c, f, *q, 30, 1) for f, q in zip(late, ((100, 101), (126, 101)))]
+        yield from me.stand(12); strip.say('he powders the row'); yield from dusts(me, air, K, 70, dy=36); yield from dusts(me, air, K, 100, dy=36); strip.say('held: an ember in his teeth'); [bring(c, f, *q, 30, 1) for f, q in zip(late, ((100, 104), (126, 104)))]
         c.go(after(12, iter_(lambda: strip.say(('he runs past: who he brushes is lit', 'each one throws its fire to the next row', 'the blasts dust who comes late: they go too')[L - 1])))); yield from ember_run(me, air, K, [((92, 112, 112)[L - 1], 0)], L, 40)
         if L == 3: yield from wait(4); [c.go(after(6 * i, K.up(f, 40, 99, k=1.3))) for i, f in enumerate(late)]
         yield from me.stand(18); yield from me.home(36, 70)
@@ -250,7 +253,7 @@ def b_big(L):
 def b_fight(L):
     c, me, air, F, K = set_b(L, 66, 78, foes=((100, 80), (117, 74), (32, 82), (15, 76), (112, 88, 1))); z = F[4]; z.hp = 9; z.hidden = True; come(c, *F[:4], n=28)
     def g():
-        strip.say('they come from both sides'); yield from me.stand(24); c.go(smack(F[0], me)); strip.say('he shakes it over all of them'); yield from shakes(me, air, K, 36, 60); strip.say('lights one, it lights the next'); yield from bites(me, air, K, 40); yield from me.turn('left'); strip.stick(-1); strip.say('and the other side'); yield from bites(me, air, K, 40); strip.stick(); bring(c, z, 112, 94, 34, 1); yield from me.turn('right')
+        strip.say('they come from both sides'); yield from me.stand(24); c.go(smack(F[0], me)); strip.say('he shakes it over all of them'); yield from shakes(me, air, K, 36, 60); strip.say('lights one, it lights the next'); yield from bites(me, air, K, 40); yield from me.turn('left'); strip.stick(-1); strip.say('and the other side'); yield from bites(me, air, K, 40); strip.stick(); bring(c, z, 112, 98, 34, 1); yield from me.turn('right')
         strip.say('a big one: he dusts it'); yield from dusts(me, air, K, 74, dy=20); yield from dusts(me, air, K, 74, dy=20); K.n[id(z)] = 3; strip.say('held: past it, the ember in his teeth'); yield from ember_run(me, air, K, [(78, -2)], 3); strip.say('it goes up behind him'); yield from me.stand(14); yield from me.turn('left'); strip.stick(-1); strip.say('and he is gone through the smoke'); yield from me.glide(); strip.stick(); yield from me.home(66, 78)
     return film(c, g())
 class Line:
@@ -341,7 +344,7 @@ def c_big(L):
         strip.say('he leads the line past it, twice'); yield from heaps(me, air, W_, 42); yield from way_(me, W_, (26, -4), (46, 4), (8, 18), run=True); yield from me.turn('left'); yield from way_(me, W_, (-62, 2), run=True); W_.heap(me.x + 18, me.y, 9.5); c.burst('dirt', me.x + 18, me.y, 4, 8, 1.6, lift=1.2, life=16, shape='chip', glow=True); yield from way_(me, W_, (-22, -8)); yield from me.turn('right'); strip.say('one strike: both heaps, both its sides'); T = yield from strikes(me, W_, 2); yield from watches(me, T, 14); yield from me.home(58, 72)
     return film(c, g())
 def c_fight(L):
-    c, me, air, F, W_ = set_c(L, 56, 72, foes=((112, 80), (129, 76), (118, 90), (100, 84), (108, 82, 1))); z = F[4]; z.hp = 6; z.hidden = True; come(c, *F[:4], n=56)
+    c, me, air, F, W_ = set_c(L, 56, 72, foes=((125, 80), (142, 76), (131, 90), (114, 85), (108, 82, 1))); z = F[4]; z.hp = 6; z.hidden = True; come(c, *F[:4], n=56)
     def g():
         strip.say('a heap before them'); yield from heaps(me, air, W_, 32); strip.say('he glides past, the line with him'); strip.stick(1); yield from me.glide(); strip.stick(); strip.say('down, and back below them'); W_.ring = [(88, 72), (146, 70), (164, 82), (146, 96), (92, 96), (76, 84)]; yield from way_(me, W_, (2, 22), (-68, 2), run=True); c.go(smack(F[2], me)); yield from way_(me, W_, (-24, -10), (4, -10), (12, -4), run=True); W_.P.append((88, 73)); me.dir = 'right'; me.cell()
         strip.say('the line is closed'); T = yield from strikes(me, W_); c.go(fills(c, me, air, W_, T)); yield from watches(me, T, 10); bring(c, z, 122, 80, 52); strip.say('a big one: two heaps under its nose'); yield from heaps(me, air, W_, 40, 10); yield from heaps(me, air, W_, 60, 10); yield from me.turn('left'); yield from way_(me, W_, (-22, 4), run=True); yield from me.turn('right'); strip.say('held: he blows, and it breaks'); T = yield from strikes(me, W_, 2); yield from watches(me, T, 14); yield from me.home(56, 72)

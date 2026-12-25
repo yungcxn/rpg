@@ -81,9 +81,9 @@ def turned(me, d, stages, F, texts, hot=False, split=False):                    
     for f in F:
         if not f.hidden and f.lift < 2 and abs(f.x - me.x) < R * 1.25 + 10: f.hit(6 * (1 if f.x > me.x else -1), 0, 1.4, 24, size=1.6); f.big or c.go(falls(c, f))
     if split:
-        for w in (-1, 1): e = Devil(c, me.x + 30 * w, me.y + 2 * w, me.level); e.size = 2; e.z = 1.6; e.hot = True; e.power = 28; e.vx = 3.6 * w; e.boom = True; two.append(e)
+        for w in (-1, 1): e = Devil(c, me.x + 30 * w, me.y + 2 * w, me.level); e.size = 2; e.z = 1.6; e.hot = True; e.power = 21; e.vx = 3.6 * w; e.boom = True; two.append(e)
     yield from me.play(K(dict(fly=1, beat=.7, trail=.1, chest=(1, 0), head=(2, -3), hip=(0, 2), tail=.8, mane=.5, grin=1, hot=2, glow=1), 9))
-    if two: say('it splits: two run on without him'); yield from me.play(K(dict(fly=1, beat=.4, trail=.2, chest=(1, 1), head=(2, 0), hip=(0, 2), tail=.6, mane=.3, hot=1.6, glow=.8), 14, how='both'))
+    if two: say('it splits: two run on without him'); yield from me.play(K(dict(fly=1, beat=.4, trail=.2, chest=(1, 1), head=(2, 0), hip=(0, 2), tail=.6, mane=.3, hot=1.6, glow=.8), 8, how='both'))
     yield from me.settle(9)
     while any(e.alive for e in two): yield
 def a_heavy(L):
@@ -91,7 +91,7 @@ def a_heavy(L):
     if L == 1:
         F = foes(c, (110, 84), (154, 78)); hunt(me, *F, speed=.3)
         def g():
-            yield from enter(c, *F, n=18); yield from raised(me, D, 2, 'light, light: a foe rides in it'); yield from whips(me, D[0], '', 4.4, 5); yield from me.stand(5); yield from follow(me, D[0], 36); yield from clap(me, D[0], 'heavy: he claps it flat'); yield from me.stand(12); F[1].hidden or setattr(F[1], 'speed', .7); yield from clap(me, None, 'no devil: only wind that shoves'); yield from me.stand(4)
+            yield from enter(c, *F, n=18); yield from raised(me, D, 2, 'light, light: a foe rides in it'); yield from whips(me, D[0], '', 4.4, 5); yield from me.stand(5); yield from follow(me, D[0], 36); yield from clap(me, D[0], 'heavy: he claps it flat'); yield from me.stand(12); F[1].hidden or setattr(F[1], 'speed', .7); yield from clap(me, None, 'no devil: only wind'); yield from me.stand(4)
     else:
         F = foes(c, *([(106, 85), (142, 78), (14, 88)] if L == 2 else [(128, 85), (164, 79), (28, 86), (190, 90)])); hunt(me, *F, speed=.35); me.x = 62 if L == 2 else 92
         def g():
@@ -113,7 +113,7 @@ def a_fight(L):
             if abs(F[2].x - me.x) < 31: break
             yield
         me.struck(1); yield from me.stand(5); say('he glides past it, to its other side'); stick(1); d.fan = True; F[2].speed = .5; yield from me.glide(); stick(); d.fan = False; yield from me.turn('left', 2); yield from whips(me, d, 'and beats it back over them', 3.6, 5); d.power = 80; stick(-1); yield from me.go(84 - me.x, run=True); stick(); B.x = 214; B.held_ = False; hunt(me, B, speed=1.2, off=34)
-        B.way = lambda: (me.x + 66, 86); yield from turned(me, d, 3, F, ('heavy held: the devil and he are one', 'wider', 'it burns', 'let go'), True, True); yield from me.stand(4)
+        B.way = lambda: (me.x + 66, 86); yield from turned(me, d, 3, F, ('heavy held: the devil and he are one', 'wider', 'it burns', 'let go'), True, True)
     return film(c, g())
 # b -------------------------------------------------------------------------------------------------
 def reach_(me, r=52, dy=12): return lambda: ahead(me.c, r, dy)
@@ -209,7 +209,7 @@ def c_heavy(L):
     c, me = stage_(L, 78, 93); F = foes(c, (112, 94), *([(150, 90)] if L < 3 else [(134, 88), (30, 98)])); hunt(me, *F, speed=.6, off=6); aloft_shadow(me)
     def g():
         yield from enter(c, *F, n=16); yield from rises(me, 1, 'two beats, two steps'); yield from hover(me, 4, 1); yield from rises(me, 2); F[0].speed = 1.8; yield from hover(me, 16 if L == 1 else 10, 2)
-        if L == 1: tap('heavy'); say('heavy: he drops on them'); yield from drop(me, 2); yield from me.settle(8); yield from rises(me, 1, 'one step only'); F[1].speed = 1.6; yield from hover(me, 18, 1); tap('heavy'); say('is a smaller blow'); yield from drop(me, 1); yield from me.settle(8); yield from me.stand(2); return
+        if L == 1: tap('heavy'); say('heavy: he drops on them'); yield from drop(me, 2); yield from me.settle(8); yield from rises(me, 1, 'one step only'); F[1].speed = 2.2; yield from hover(me, 22, 1); tap('heavy'); say('is a smaller blow'); yield from drop(me, 1); yield from me.settle(8); yield from me.stand(2); return
         yield from rises(me, 3, 'the third step'); yield from hover(me, 3, 3); press('heavy', L); say('heavy held: out of the view'); yield from vanish(me, 3); me.hidden = True
         T = [F[1]] if L == 2 else [F[1], F[2]]; ax = [me.x, me.y]; me.aim = tuple(ax); say('only his shadow, the stick moves it')
         def seek(f, n, st):
@@ -229,13 +229,13 @@ def c_big(L):
         yield from enter(c, B, a, n=16); yield from rises(me, 1, 'the big one still reaches him'); yield from hover(me, 5, 1); yield from rises(me, 2); B.speed = 1.6; yield from hover(me, 14, 2); say('his blow costs a step'); me.struck(-1); c.burst('spark', me.x + 8, me.y, 26, 7, 2.4, 180, 90); yield from me.play(K(dict(fly=1, beat=.4, chest=(-4, 0), head=(-5, -4), tail=1, grin=1, lift=STEP, hot=2), 5, -8)); yield from hover(me, 6, 1); yield from rises(me, 2, 'up again, over him'); yield from hover(me, 5, 2, 12); yield from rises(me, 3); yield from hover(me, 14, 3, B.x - me.x, B.y - me.y - 1); tap('heavy'); say('heavy: three steps, down on him'); yield from drop(me, 3, 0); B.wreck(3, 24); yield from me.settle(9); yield from me.stand(2)
     return film(c, g())
 def c_fight(L):
-    c, me = stage_(L, 78, 93); F = foes(c, (142, 94), (170, 91), (52, 98)); B = Foe(c, 260, 96, big=True); B.held_ = True; hunt(me, *F, speed=.65, off=10); aloft_shadow(me)
+    c, me = stage_(L, 96, 93); F = foes(c, (142, 94), (170, 91), (60, 98)); B = Foe(c, 260, 96, big=True); B.held_ = True; hunt(me, *F, speed=.65, off=10); aloft_shadow(me)
     def g():
-        yield from enter(c, *F, n=14); yield from rises(me, 1, 'up'); yield from rises(me, 2); F[0].speed = 1.5; yield from hover(me, 14, 2, 140 - me.x); tap('heavy'); say('and down'); yield from drop(me, 2, 1); B.held_ = False; B.x = 214; hunt(me, B, speed=1.1, off=20); yield from me.settle(5); say('he glides out of their ring'); stick(-1); yield from me.turn('left', 2); yield from me.glide(); stick(); yield from me.turn('right', 2)
+        yield from enter(c, *F, n=14); yield from rises(me, 1, 'up'); yield from rises(me, 2); F[0].speed = 1.5; yield from hover(me, 11, 2, 140 - me.x); tap('heavy'); say('and down'); yield from drop(me, 2, 1); B.held_ = False; B.x = 214; B.speed = 1.1; B.way = lambda: (158, 95); yield from me.settle(4); say('he glides out of their ring'); stick(-1); yield from me.turn('left', 2); yield from me.glide(); stick(); yield from me.turn('right', 2)
         yield from rises(me, 1, 'three beats'); yield from rises(me, 2); yield from rises(me, 3); press('heavy', 3); say('heavy held: gone'); yield from vanish(me, 3); me.hidden = True; ax = [me.x, me.y]; live_ = [f for f in F if not f.hidden]; T = min(live_, key=lambda f: abs(f.x - 100)) if live_ else B
         for st in (1, 2, 3):
             stage(st); me.dark = st > 1; me.strike = (40, 34, 28)[st - 1]; stick(1 if T.x > ax[0] else -1)
-            for i in range(9): ax[0] += max(-5, min(5, (T.x - ax[0]) * .3)); ax[1] += (T.y - ax[1]) * .15; me.aim = tuple(ax); yield
+            for i in range(8): ax[0] += max(-5, min(5, (T.x - ax[0]) * .3)); ax[1] += (T.y - ax[1]) * .15; me.aim = tuple(ax); yield
         stick(); let('heavy'); say('all they saw was his shadow'); me.hidden = False; me.dir = 'right'; c.flash = 1; yield from dive(me, ax[0], ax[1], 2); say('thrown up again, on to the big one'); me.dark = False; yield from climb(me, 3, False, 3); stick(1); yield from hover(me, 12, 3, B.x - me.x, B.y - me.y - 1); stick(); tap('heavy'); yield from drop(me, 3, 2); B.wreck(3, 24); yield from me.settle(9); yield from me.stand(2)
     return film(c, g())
 SCENES = {n: globals()[n] for n in ('arms', 'a_rule', 'a_light', 'a_heavy', 'a_big', 'a_fight', 'b_rule', 'b_light', 'b_heavy', 'b_big', 'b_fight', 'c_rule', 'c_light', 'c_heavy', 'c_big', 'c_fight')}

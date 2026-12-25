@@ -59,6 +59,10 @@ test "every sound has samples, all short but thunder and what is named here" {
             .thunder, .thunder_near, .tripod_wake, .lightning_strike, .glove_cut_in => true,
             .ogre_blow_3, .ogre_blow_4, .cobra_death, .demon_cold => true,
             .suit_choke_1, .suit_choke_2, .suit_choke_3 => true,
+            // his last scream; the chain runs as long as he does, and on in the ground
+            .berserker_death => true,
+            .lumberjack_runs_1, .lumberjack_runs_2, .lumberjack_runs_3 => true,
+            .lumberjack_runs_4, .lumberjack_digs, .lumberjack_digs_torn => true,
             // his fire burns as long as it is seen, the wind blows as long as his coat changes
             .boot_strike, .boot_catch, .boot_through => true,
             .level_up_2, .level_up_3, .level_up_4, .level_up_5 => true,
@@ -168,6 +172,9 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .ogre_throw, .ogre_blow_2, .ogre_sinks => 1,
             .cobra_coil_4, .cobra_bare_b => 2,
             .cobra_glide_4, .cobra_bare, .cobra_death => 1,
+            // his folds tear, teeth meet the trunk: picked by ear (2026-12-25)
+            .berserker_roar_3_b, .berserker_hacks_1, .berserker_hacks_2 => 1,
+            .lumberjack_bites, .lumberjack_crawls_torn => 1,
             .demon_bursts => 7,
             .demon_lit_5 => 4,
             .demon_lit_4, .demon_hurl_c => 3,

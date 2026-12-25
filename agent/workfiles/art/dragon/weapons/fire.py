@@ -101,9 +101,9 @@ SEAMS = {1: 3, 2: 4, 3: 5}
 def a_rule(L):
     c, me, st = start(L, 52, 80, SEAMS[L]); st.on = .4; a = Foe(c, 94, 81); b = Foe(c, 118, 81)
     def g():
-        strip.say('his seams are dark: he has no warmth'); b.x = 260; yield from enter(c, a, n=30); strip.say('a bite takes it: the foe turns blue, slow')
-        for i in range(3): yield from bite(c, me, lunge=5)
-        strip.say('heavy gives it all: a cold one cracks'); yield from give(c, me, L); strip.say('nothing taken, nothing to give: a shove'); b.x = me.x + 41; yield from enter(c, b, n=22); yield from give(c, me, L); leave(c); yield from home(c, me, 52)
+        strip.say('his seams are dark: he has no warmth'); b.x = 260; yield from enter(c, a, n=20); strip.say('a bite takes it: the foe turns blue, slow')
+        for i in range(2): yield from bite(c, me, lunge=5)
+        strip.say('heavy gives it all: a cold one cracks'); yield from give(c, me, L); strip.say('nothing taken, nothing to give: a shove'); b.x = me.x + 41; yield from enter(c, b, n=14); yield from give(c, me, L); leave(c); yield from home(c, me, 52)
     return film(c, g())
 def home(c, me, x, y=80):                           # backward to where the clip began
     clear(c)
@@ -149,7 +149,7 @@ def a_heavy(L):
         if L == 1: yield from breathe_in(c, me, 14, 100, every=8)
         if L > 1 and hit: yield from flung(c, hit[0], F[1:3], L, L == 2); yield from me.stand(4 if L == 2 else 1)
         if L == 2: F[1].speed = F[2].speed = .5; F[1].way = lambda: (me.x + 44, 76); F[2].way = lambda: (me.x + 58, 90); yield from wait(4)
-        if L == 3: strip.stick(-1); yield from me.turn('left'); strip.stick(); yield from breathe_in(c, me, 13, 90, every=6)
+        if L == 3: strip.stick(-1); yield from me.turn('left'); strip.stick(); yield from breathe_in(c, me, 11, 90, every=5)
         strip.say('held: wave after wave, each one wider'); yield from let_out(c, me, 2 if L == 1 else 3, L); clear(c); L == 3 and (yield from me.turn('right')); yield from home(c, me, 58 if L < 3 else 92)
     return film(c, g())
 def slam(c, b, me):                                 # the banger strikes: the game's own frame, moved
@@ -219,7 +219,7 @@ def twice(c, me, fire): strip.tap('light'); yield from both(swat(c, fire), swat(
 @scene(1)
 def b_rule(L):
     c, me, st, fire = pair(L, 60); a = Foe(c, 99, 80)
-    def g(): yield from enter(c, a, n=26); strip.say('heavy: his fire goes, he stays behind black'); yield from went(c, me, fire, 78); yield from me.stand(12); strip.say('light: both strike, from both its sides'); yield from twice(c, me, fire); yield from twice(c, me, fire); strip.say('heavy again: home, through who is between'); a.stunned = 40; yield from came(c, me, fire, L); a.wreck(1.8, 12, -1); yield from home(c, me, 60)
+    def g(): yield from enter(c, a, n=26); strip.say('heavy: his fire goes, he stays behind black'); yield from went(c, me, fire, 78); yield from me.stand(6); strip.say('light: both strike, from both its sides'); yield from twice(c, me, fire); strip.say('heavy again: home, through who is between'); a.stunned = 40; yield from came(c, me, fire, L); a.wreck(1.8, 12, -1); yield from home(c, me, 60)
     return film(c, g())
 @scene()
 def b_light(L):
@@ -230,7 +230,7 @@ def b_light(L):
         for dx, dy in (((9, 0),), ((3, -14),), ((2, -13), (-2, 24)))[L - 1]: yield from mirrored(c, me, fire, dx, dy)
         if L > 1: yield from both(back(me, y0), back(fire, y0))
         for f in F: f.stunned = 30; f.y += (me.y - f.y) * (abs(f.y - me.y) > 9) * .3
-        yield from twice(c, me, fire); L == 3 and [f.hit(0, up=4.6, stun=30, scrap=False) for f in F]; yield from wait(10 if L == 3 else 0); [f.wreck(1.8, 12 if L < 3 else 5) for f in F if not f.hidden]; strip.say('it burns down, and grows back in him'); yield from me.stand(6); yield from merged(c, me, fire, L); yield from home(c, me, 60, y0)
+        yield from twice(c, me, fire); L == 3 and [f.hit(0, up=4.6, stun=30, scrap=False) for f in F]; yield from wait(9 if L == 3 else 0); [f.wreck(1.8, 12 if L < 3 else 5) for f in F if not f.hidden]; strip.say('it burns down, and grows back in him'); yield from wait(6 if L < 3 else 1); yield from merged(c, me, fire, L); yield from home(c, me, 60, y0)
     return film(c, g())
 def scorched(c, H):
     yield from wait(9)
@@ -333,14 +333,14 @@ def closing(c, me, stages, lv):
     if lv == 3: c.flash = 1
     for f in c.foes:
         if not f.hidden and abs(f.x - me.x) < 40 and abs(f.y - me.y) < 24:
-            if f.big: c.go(ground_down(f, me.x))
+            if f.big: c.go(ground_down(f, me.x + (26 if f.x > me.x else -26)))
             else: c.go(taken_up(c, f, me.x + (14 if f.x > me.x else -14)))
-    yield from me.play(Key(dict(hip=(0, 0), chest=(0, -5), head=(0, -8), wing=1, tail=1, mane=1.2, hot=2, grin=1), 3, how='snap'), Key(dict(hip=(0, 0), chest=(0, -4), head=(0, -7), wing=.9, tail=.9, mane=1.1, hot=2, grin=1), 14)); clear(c); me.tint = None; me.stove.swell = 0; yield from me.settle(8)
+    yield from me.play(Key(dict(hip=(0, 0), chest=(0, -5), head=(0, -8), wing=1, tail=1, mane=1.2, hot=2, grin=1), 3, how='snap'), Key(dict(hip=(0, 0), chest=(0, -4), head=(0, -7), wing=.9, tail=.9, mane=1.1, hot=2, grin=1), 14)); clear(c); me.tint = None; me.stove.swell = 0; yield from me.settle(5)
 def round_them(c, me, x, y=80):                     # past them and round to their other side
     w = 1 if x > me.x else -1; strip.stick(w); yield from me.glide('right' if w > 0 else 'left')
     if (x - me.x) * w > 4: yield from me.go(x - me.x, y - me.y, run=True)
     strip.stick(-w); yield from me.turn('left' if w > 0 else 'right'); strip.stick()
-def runs_home(c, me, x): clear(c); strip.stick(-1 if x < me.x else 1); yield from me.go(x - me.x, run=True, speed=1.15); me.x = x; yield from me.turn('right'); strip.stick(); yield from me.settle(4)
+def runs_home(c, me, x): clear(c); strip.stick(-1 if x < me.x else 1); yield from me.go(x - me.x, run=True, speed=1.6); me.x = x; yield from me.turn('right'); strip.stick(); yield from me.settle(4)
 def flying(c, x0, x1, y, L, n, lv, land=None, over=22):        # a torn arc of fire in the air: thrown off the wings, over who stands there; land() when it is down
     t0 = c.t; seed = random.randrange(90); w = 1 if x1 > x0 else -1; seen = set()
     def d(sc, t):
@@ -355,7 +355,7 @@ def flying(c, x0, x1, y, L, n, lv, land=None, over=22):        # a torn arc of f
 @scene(1)
 def c_rule(L):
     c, me, st = start(L, 40, 80); a = Foe(c, 84, 81)
-    def g(): yield from enter(c, a, n=24); strip.say('light: a low fire creeps off and drives it'); yield from kindle(c, me, L, 84, v=.45); strip.say('he goes round behind it'); yield from round_them(c, me, 150); strip.say('a second one: where they meet it goes up'); yield from kindle(c, me, L); yield from me.stand(24); yield from runs_home(c, me, 40)
+    def g(): yield from enter(c, a, n=24); strip.say('light: a low fire creeps off and drives it'); yield from kindle(c, me, L, 84, v=.45); strip.say('he goes round behind it'); yield from round_them(c, me, 150); strip.say('a second one: where they meet it goes up'); yield from kindle(c, me, L); yield from me.stand(8); yield from runs_home(c, me, 40)
     return film(c, g())
 @scene()
 def c_light(L):
@@ -363,7 +363,7 @@ def c_light(L):
     def g():
         yield from enter(c, *F, n=24)
         if L == 3:
-            strip.say('grown: one stroke, a fire to each side'); yield from kindle(c, me, L, 60, True, v=.4); strip.say('round, and the second against the first'); strip.stick(1); yield from me.go(162 - me.x, run=True); strip.stick(-1); yield from me.turn('left'); strip.stick(); O = yield from kindle(c, me, L, 90, v=.4); strip.say('held: he blows, it runs, they meet'); yield from blow_on(c, me, O)
+            strip.say('grown: one stroke, a fire to each side'); yield from kindle(c, me, L, 60, True, v=.4); strip.say('round, and the second against the first'); strip.stick(1); yield from me.go(170 - me.x, run=True); strip.stick(-1); yield from me.turn('left'); strip.stick(); O = yield from kindle(c, me, L, 90, v=.4); strip.say('held: he blows, it runs, they meet'); yield from blow_on(c, me, O)
             for o in c.fronts: o.dead is None and o.out()
             yield from me.stand(12); yield from runs_home(c, me, 96); return
         strip.say(('one fire alone only drives it', 'half grown: its two ends run ahead')[L - 1]); yield from kindle(c, me, L, 92, v=.5, horns=14 * (L > 1)); strip.say(('he goes round behind it', 'nobody slips by, and he goes round')[L - 1]); yield from round_them(c, me, 152); strip.say('the other against it'); O = yield from kindle(c, me, L, v=.5, horns=14 * (L > 1)); strip.say('held: he blows, it runs, they meet'); yield from blow_on(c, me, O); yield from me.stand(8); yield from runs_home(c, me, 40)
@@ -382,7 +382,7 @@ def c_heavy(L):
         yield from enter(c, *F, n=20); strip.say('light: a low fire, it drives them'); A = yield from kindle(c, me, L, 90, v=(1.0, .5, .4)[L - 1]); yield from me.stand((3, 2, 1)[L - 1])
         if L == 1: F[0].way = lambda: (me.x + 46, 80); F[0].speed = 1.3; strip.say('heavy: his wings call it back'); yield from wings_turn(c, me, A, -1); strip.say('over its own black it burns half as high'); yield from kindle(c, me, L, 90, v=.8); yield from me.stand(5)
         else: strip.say(('heavy: half of it flies over, they are shut in', 'heavy: his wings throw it, all of it')[L - 2]); yield from wings_turn(c, me, A, 1, (split, thrown)[L - 2]); yield from me.stand(11)
-        come(c, dict(zip(H, ((146, 78), (40, 86), (152, 92), (32, 74))))); strip.stick(1); yield from me.go(96 - me.x, run=True); strip.stick(); yield from me.settle(4); strip.say('held: a ring of fire closes from outside'); yield from closing(c, me, L if L > 1 else 2, L); yield from home(c, me, 44)
+        come(c, dict(zip(H, ((146, 78), (40, 86), (152, 92), (32, 74))))); strip.stick(1); yield from me.go(96 - me.x, run=True); strip.stick(); yield from me.settle(4); strip.say('held: a ring of fire closes from outside'); yield from closing(c, me, L if L > 1 else 2, L); yield from runs_home(c, me, 44)
     return film(c, g())
 @scene(2)
 def c_big(L):

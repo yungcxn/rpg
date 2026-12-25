@@ -152,7 +152,7 @@ class Devil:
     def step(s):
         s.p += (.09 + .028 * s.z) * (1.5 if s.power > 50 else 1 if s.power > 20 else .5); s.z += (s.size - s.z) * .25; s.x += s.vx; s.y += s.vy; s.vx *= .93; s.vy *= .93; s.lean += (s.vx * 1.6 - s.lean) * .2
         if not s.fan and not s.round: s.power -= 1
-        if s.power <= 0 and s.boom: s.out(2.2, 3.); splash(s.c, s.x, s.y, 30, 20, 1, 16, clear=4); burnt(s.c, s.x, s.y + 1, 14, 5, 50); s.alive = False; s.gone = 2; return
+        if s.power <= 0 and s.boom: s.out(2.2, 3.); splash(s.c, s.x, s.y, 30, 20, 1, 16, clear=4); burnt(s.c, s.x, s.y + 1, 14, 5, 32); s.alive = False; s.gone = 2; return
         if s.power <= 0: s.out(1.2, 1.2, False); s.alive = False; s.gone = 14; s.c.puff_dust(s.x - 5, s.y, 9, -1, 1); s.c.puff_dust(s.x + 5, s.y, 9, 1, 1)
         for f in s.c.foes:
             if f.hidden or f.grip or s.wait.get(f, 0) > s.c.t: continue
@@ -261,7 +261,7 @@ def hover(me, n, step, dx=0, dy=0, each=None):                               # h
 def crush(me, step, hot, dy=17):                                              # he lands: all under the shadow
     c = me.c; R = RADIUS[step]; got = [f for f in c.foes if not f.hidden and abs(f.x - me.x) <= R + f.w * .5 and abs(f.y - me.y) <= dy]; splash(c, me.x, me.y + 1, R * 1.35 + 6, 12 + step * 5, 0, 16 + 2 * step, clear=18 + 4 * step); hot and [c.go(after(3, iter_(lambda q=q: blaze(c, me.x + q * R * .75, me.y - 2, q, R * (.95 if q > 0 else .7), 13 if q > 0 else 9, 14, z=-4)))) for q in (-1, 1)]; c.thud(me.x, me.y, .6 + .3 * step); crater(c, me.x, me.y - 1, R * .95 + 9, step)
     for f in c.foes:
-        if f not in got and not f.hidden and not f.grip and abs(f.x - me.x) <= R * 1.35 + 8 and abs(f.y - me.y) <= 20: f.hit((3.6 if step else 1.6) * (1 if f.x >= me.x else -1), 0, 1.4 + .5 * step, 18 + 5 * step, size=.7)
+        if f not in got and not f.hidden and not f.grip and abs(f.x - me.x) <= R * 1.5 + 12 and abs(f.y - me.y) <= 20: f.hit((3.6 if step else 1.6) * (1 if f.x >= me.x else -1), 0, 1.4 + .5 * step, 18 + 5 * step, size=.7)
     for f in got: w = 1 if f.x >= me.x else -1; f.y = min(f.y, me.y - 6) if abs(f.x - me.x) < 24 else f.y; f.hit(3 * w, .3, 0, 20, size=1.3); f.big and step < 3 or f.wreck(3, 20 if f.big else 9, way=w)      # who is under him breaks where he stands
     c.stop = 2 + (step > 2); return got
 def drop(me, step, hot=0):                                                       # wings up, he falls on them

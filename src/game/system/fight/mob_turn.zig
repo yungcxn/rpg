@@ -224,6 +224,7 @@ fn of_kind(scene: Scene, i: usize, event: ?entity_mob.Event, at: @Vector(2, i32)
 fn blows_answered(scene: Scene) void {
     const mobs = scene.mobs;
     for (mobs.shield[0..mobs.n], mobs.kind[0..mobs.n], 0..) |shield, kind, i| {
+        if (shield.fresh(.cracked) or shield.fresh(.split)) cracked(scene, i);
         if (!shield.fresh(.struck) and !shield.fresh(.glint)) continue;
         switch (kind) {
             .ogre => fight_mob_ogre.struck(scene, i),
@@ -232,7 +233,7 @@ fn blows_answered(scene: Scene) void {
             // each blow lights a flame on him, heard as it catches
             .demon => {},
             .berserker => fight_mob_berserker.struck(scene, i),
-            // skull and steel ring by the blow's own clink; cloth and straw have no voice yet
+            // skull and steel ring by the blow's own clink; straw has no voice yet
             .butcher, .sackman, .lumberjack, .headless, .hellhound, .gunslinger => {},
             // empty hands glint and he laughs; the fire going off is his cry
             .imp => {},
@@ -251,6 +252,18 @@ fn blows_answered(scene: Scene) void {
             .cowboy => {},
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
         }
+    }
+}
+
+// the voice of whom the player's own blow cracks: the others' cracks are heard where they happen
+fn cracked(scene: Scene, i: usize) void {
+    switch (scene.mobs.kind[i]) {
+        .butcher => fight_mob_butcher.cut_open(scene, i),
+        .lumberjack => fight_mob_lumberjack.teeth_out(scene, i),
+        .ogre, .cobra, .suit, .demon, .berserker, .sackman => {},
+        .headless, .imp, .hellhound, .gunslinger, .wolves, .vultures, .beekeeper => {},
+        .skeleton, .hag, .cursed, .mecha, .cowboy => {},
+        .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
     }
 }
 

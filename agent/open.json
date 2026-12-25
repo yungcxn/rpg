@@ -1212,15 +1212,15 @@
           "notes": [
             "picked 12-25: butcher b, berserker b, sackman b, lumberjack c (taste/creatures.txt)",
             "done in the copy (scratch/mobs/stuck/tree), quick tests, lints, hot green",
-            "left: the code seat (wolf has it), up.py go, into.py go, main.sh, the full gate"
+            "left: code seat 12-25 22:30: alien, world, then us; up.py go, into.py go, main.sh, gate"
           ]
         },
         {
           "id": "mobs-sounds-rest",
           "title": "the twelve other mobs: three voices each on pages, then in game as code",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "the cues follow the game's ticks (kb/sound.txt); four a page",
+            "first page: skeleton, hag, cursed, headless; films out of the game first",
             "ask before the bank passes about 8 mb"
           ]
         },
@@ -1454,7 +1454,7 @@
         {
           "id": "alien-form-pack",
           "title": "alien: the wolf's way to keep bodies becomes one every form can use",
-          "state": "running",
+          "state": "done",
           "notes": [
             "ready in scratch/alien/pure: packed files byte for byte as main's, quick tests green",
             "into main once the user has committed the drill; then the gate, then tell cyborg"
@@ -2018,7 +2018,7 @@
           "notes": [
             "seven weapons and himself, 21 sets, planned 12-25: plans/form-dragon.txt; his words: taste",
             "kit workfiles/art/dragon/weapons/ (arena.py, build.py), briefs scratch/dragon/weapons/",
-            "all eight criticised 12-25; seven fix artists at work, himself last, then one page"
+            "12-25: dust gullet fire wings finished; clay storm tail next, himself last, then one page"
           ]
         },
         {

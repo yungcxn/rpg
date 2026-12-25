@@ -10,6 +10,7 @@ const Scene = @import("../../Scene.zig");
 const fight_hit = @import("../hit.zig");
 const hurt = @import("../hurt.zig");
 const mob_voice = @import("voice.zig");
+const recipe = @import("recipe");
 
 // px about the spot of ground the hook is over
 const hook_box: @Vector(2, i32) = .{ 10, 10 };
@@ -36,16 +37,67 @@ const leaks_at = blk: {
 const belly = 17;
 const brow = 40;
 
+// by the cuts in his belly: the horns he blows split further with each
+const whirls = [_]recipe.Id{
+    .butcher_whirl_1, .butcher_whirl_2, .butcher_whirl_3, .butcher_whirl_4,
+};
+const lowers = [_]recipe.Id{
+    .butcher_lowers_1, .butcher_lowers_2, .butcher_lowers_3, .butcher_lowers_4,
+};
+const gapes = [_]recipe.Id{
+    .butcher_gapes_1, .butcher_gapes_2, .butcher_gapes_3, .butcher_gapes_4,
+};
+const gores = [_]recipe.Id{
+    .butcher_gores_1, .butcher_gores_2, .butcher_gores_3, .butcher_gores_4,
+};
+const gashes = [_]recipe.Id{ .butcher_gash_1, .butcher_gash_2, .butcher_gash_3 };
+const shuts = [_]recipe.Id{ .butcher_shuts_1, .butcher_shuts_2, .butcher_shuts_3 };
+const staggers = [_]recipe.Id{ .butcher_staggers_1, .butcher_staggers_2, .butcher_staggers_3 };
+const steps = [_]recipe.Id{ .butcher_step, .butcher_step_b };
+const risings = [_]recipe.Id{ .butcher_rises, .butcher_rises_b };
+// whole, then torn: from the second cut on
+const throws = [_]recipe.Id{ .butcher_throws, .butcher_throws_torn };
+const bites = [_]recipe.Id{ .butcher_bites, .butcher_bites_torn };
+const draws = [_]recipe.Id{ .butcher_rears, .butcher_rears_torn };
+const pulls = [_][3]recipe.Id{
+    .{ .butcher_pull_1, .butcher_pull_2, .butcher_pull_3 },
+    .{ .butcher_pull_1_torn, .butcher_pull_2_torn, .butcher_pull_3_torn },
+};
+// ticks left of his recovery as he gets his horns out of the ground
+const rises_at = 18;
+
+fn torn_by(cracks: u8) usize {
+    return @intFromBool(cracks > 1);
+}
+
+// what he blows as he begins it
+fn blows_horn(scene: Scene, i: usize, event: ?entity_mob.Event) void {
+    const mobs = scene.mobs;
+    const cracks = mobs.shield[i].cracks;
+    const thrown = mobs.strike(i).thrown;
+    if (event == .alert) mob_voice.say(scene, i, .butcher_notice);
+    if (event == .windup) mob_voice.say(scene, i, if (thrown) whirls[cracks] else lowers[cracks]);
+    if (event == .lunge)
+        mob_voice.say(scene, i, if (thrown) throws[torn_by(cracks)] else gores[cracks]);
+    if (mobs.state[i] == .recover and !thrown and mobs.timer[i] == rises_at)
+        mob_voice.say_one(scene, i, &risings);
+}
+
+/// the player's blow is in his belly: the horn splits
+pub fn cut_open(scene: Scene, i: usize) void {
+    mob_voice.say(scene, i, gashes[scene.mobs.shield[i].cracks - 1]);
+}
+
 /// after his turn: where his hook is and whom it holds, what his weight does to the ground
 pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     const mobs = scene.mobs;
     const feet = mobs.feet(i);
     if (mobs.state[i] == .down) return ends(scene, i);
+    blows_horn(scene, i, event);
     switch (entity_mob_butcher.phase_of(mobs, i)) {
         .throws => flies(scene, i, event == .lunge),
         .hauls => hauls(scene, i),
-        .rears => if (mobs.timer[i] == entity_mob_butcher.gapes_ticks)
-            scene.parts.burst(.huff, feet, belly, 4, 0.8, 0.5),
+        .rears => rears(scene, i),
         .reels => gushes(scene, i),
         .stalks, .returns => {},
     }
@@ -60,7 +112,19 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
         const left = scene.tick / step_ticks % 2 == 0;
         const side: i32 = if (left) -foot_px else foot_px;
         scene.parts.burst(.dust, feet + fixed.from_px(.{ side, 0 }), 1, 4, 0.6, 0.15);
+        mob_voice.say(scene, i, steps[@intFromBool(left)]);
     }
+}
+
+// a breath in through both horns, then the one long note he has: a cut ends it
+fn rears(scene: Scene, i: usize) void {
+    const mobs = scene.mobs;
+    const cracks = mobs.shield[i].cracks;
+    const whole = entity_mob_butcher.gather_ticks + entity_mob_butcher.gapes_ticks;
+    if (mobs.timer[i] == whole) mob_voice.say(scene, i, draws[torn_by(cracks)]);
+    if (entity_mob_butcher.gapes(mobs, i)) mob_voice.hold(scene, i, gapes[cracks], .once);
+    if (mobs.timer[i] == entity_mob_butcher.gapes_ticks)
+        scene.parts.burst(.huff, mobs.feet(i), belly, 4, 0.8, 0.5);
 }
 
 fn flies(scene: Scene, i: usize, leaves_hand: bool) void {
@@ -83,14 +147,14 @@ fn flies(scene: Scene, i: usize, leaves_hand: bool) void {
     scene.parts.burst(.blood, scene.player.feet_middle(), chest, 9, 1.8, 1.2);
     scene.juice.hit_stop = fight_hit.hit_stop_ticks;
     scene.juice.shake = fight_hit.shake_ticks;
-    scene.play_from(.wellchain_hook, scene.player.feet_middle(), 0);
+    mob_voice.say(scene, i, bites[torn_by(mobs.shield[i].cracks)]);
 }
 
 // off a wall or a guard: sparks, and it is on its way home
 fn rings(scene: Scene, i: usize) void {
     const at = scene.mobs.own.of(i).place;
     scene.parts.burst(.spark, at, chest, 8, 1.6, 1.2);
-    scene.play_from(.wellchain_clink, at, 0);
+    scene.play_from(.butcher_misses, at, 0);
     entity_mob_butcher.misses(scene.mobs, i);
 }
 
@@ -120,7 +184,10 @@ fn hauls(scene: Scene, i: usize) void {
     // the next blow is his gore: what the hook took does not shield from it
     scene.vitals.hurt_cool = 0;
     if (!jerks) return;
-    if (gone == 0) scene.play_from(.wellchain_reel, mobs.feet(i), 0);
+    if (gone == 0) {
+        const pull = entity_mob_butcher.pull_of(mobs, i);
+        mob_voice.say(scene, i, pulls[torn_by(mobs.shield[i].cracks)][pull]);
+    }
     if (gone % 2 == 0) scene.parts.burst(.clod, own.place, 1, 2, 1, 1);
     if (gone == 1) {
         scene.parts.burst(.dust, own.place, 1, 5, 1, 0.2);
@@ -140,6 +207,9 @@ pub fn tossed(scene: Scene, i: usize) void {
 }
 
 const gush_ticks = 12;
+const stagger_every = 6;
+// ticks after a cut his palm is on the bell
+const shuts_after = 20;
 
 fn gushes(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
@@ -151,7 +221,12 @@ fn gushes(scene: Scene, i: usize) void {
         scene.juice.shake = fight_hit.shake_ticks;
     }
     if (gone < gush_ticks) scene.parts.burst(.blood, at, belly, 2, 1.3, 0.8);
-    if (gone % 6 == 2) scene.parts.burst(.dust, mobs.feet(i), 1, 4, 0.9, 0.2);
+    if (gone % stagger_every == 2) {
+        scene.parts.burst(.dust, mobs.feet(i), 1, 4, 0.9, 0.2);
+        const nth = gone / stagger_every;
+        if (nth < staggers.len) mob_voice.say(scene, i, staggers[nth]);
+    }
+    if (gone == shuts_after) mob_voice.say(scene, i, shuts[mobs.shield[i].cracks - 1]);
 }
 
 /// ticks of his end: the seam runs up, he comes apart, both halves are down
@@ -168,6 +243,7 @@ fn ends(scene: Scene, i: usize) void {
     if (scene.mobs.timer[i] == 0) return;
     const gone = End.gone(scene.mobs, i);
     const feet = scene.mobs.feet(i);
+    if (gone == 1) mob_voice.say(scene, i, .butcher_seam);
     if (gone < End.tears) {
         const high = belly + (brow - belly) * @as(f32, @floatFromInt(gone)) / End.tears;
         return scene.parts.burst(.blood, feet, high, 2, 1.3, 1);
@@ -176,7 +252,7 @@ fn ends(scene: Scene, i: usize) void {
     if (gone == End.tears) {
         scene.juice.impact = fight_hit.impact_ticks;
         scene.juice.shake = fight_hit.shake_ticks;
-        mob_voice.say(scene, i, .plate_snap);
+        mob_voice.say(scene, i, .butcher_splits);
     }
     if (gone != End.lands) return;
     for ([_]i32{ -16, 16 }) |side| {
@@ -185,5 +261,5 @@ fn ends(scene: Scene, i: usize) void {
         scene.parts.burst(.blood, at, 3, 8, 1.8, 1.2);
     }
     scene.juice.shake = fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .slam);
+    mob_voice.say(scene, i, .butcher_halves);
 }

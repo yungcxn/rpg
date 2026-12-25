@@ -61,7 +61,7 @@ def wingprint(c, me, L=74, life=46):                                            
             for e in range(-3, 4):
                 if abs(e) <= h: px[f * math.floor(q[0] + .5), math.floor(q[1] + e + .5)] = 'n' if abs(e) < h - 1.1 else 'w'
         for i in range(n): k = (i + .55 + .4 * noise2(b, i, 3)) / n; q = at(k); P.append((x + f * q[0], y + q[1] + .5, 2 + 3.6 * noise2(i, b, 7), .5 + .8 * noise2(b, i, 9), 2 + i * 2))
-    c.until = max(getattr(c, 'until', 0), t0 + life + 14); c.each.append(lambda sc, t: t - t0 < life + 14 and sc.flat(Cell({q: v for q, v in px.items() if abs(q[0]) < 14 * (t - t0 + 1) and (t - t0 < life - 10 or noise2(*q, 3) > (t - t0 - life + 10) / 24)}), x, y))
+    c.until = max(getattr(c, 'until', 0), t0 + life + 14); c.each.append(lambda sc, t: t - t0 < life + 14 and sc.flat(Cell({q: v for q, v in px.items() if abs(q[0]) < 14 * (t - t0 + 1) and (t - t0 < life - 10 or soft(q[0] * .5, q[1] * .8, 3) > (t - t0 - life + 10) / 24)}), x, y))
     burn = set()
     def each(px_, py, w):
         for g in c.foes:
@@ -88,7 +88,7 @@ def crater(c, x, y, R, step, life=38):                                          
             z = round(h * math.sqrt(max(0, 1 - (e / (w + .5)) ** 2)) + noise2(e, i, seed) - .5)
             for j in range(z): near_[math.floor(m + e), math.floor(b0 - j - V + .5)] = 'g' if j == z - 1 and e < 0 and i % 2 else 'u' if j > z * .45 and e < w * .4 else 'w'
         a += 2 * w + (1, 9, 3, 14, 5)[(i * 2 + seed) % 5]; i += 1
-    stays = lambda q, k: k < life - 20 or noise2(*q, seed) > (k - life + 20) / 20
+    stays = lambda q, k: k < life - 16 or .55 * soft(q[0] * .45, q[1] * .8, seed + 3) + .6 * (1.25 - math.hypot(q[0] / R, (q[1] - V * .35) / V)) > 1.05 * (k - life + 16) / 16
     def d(sc, t):
         k = t - t0
         if k >= life: return

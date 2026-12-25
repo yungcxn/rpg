@@ -6,16 +6,17 @@
 // --swap_pool=<png> --marks=<txt> (derive/pirate_pack.zig), --crew=<png> --marks=<txt> a level
 // (derive/crew_pack.zig), --wolf=<png> --marks=<txt> for every sheet and level,
 // and each of the werewolf's on the bodies of the other levels
-// (derive/wolf_pack.zig), written to --out_wolf_clips=<bin> and --out_wolf_frames=<bin>
+// (derive/form_packer.zig), written to --out_wolf_clips=<bin> and --out_wolf_frames=<bin>
 const std = @import("std");
 const png = @import("png");
 const BodyPacker = @import("derive/BodyPacker.zig");
 const pirate_pack = @import("derive/pirate_pack.zig");
 const derive_crew_pack = @import("derive/crew_pack.zig");
 const player_pack = @import("derive/player_pack.zig");
-const wolf_pack = @import("derive/wolf_pack.zig");
+const form_packer = @import("derive/form_packer.zig");
 const pack = @import("pirate_pack");
 const player_levels = @import("player_pack").levels;
+const wolf_pack = form_packer.Packer(@import("wolf_pack"));
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;

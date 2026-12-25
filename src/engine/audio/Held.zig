@@ -7,8 +7,9 @@ const panning = @import("engine:audio/panning.zig");
 
 const Held = @This();
 
-// two for one hold (a body and a crackle whose loops never meet), for two things at once
-pub const max = 4;
+// two for one hold (a body and a crackle whose loops never meet), for two things at once; the last
+// two are what the player does not hold
+pub const max = 6;
 pub const none = std.math.maxInt(u16);
 pub const silent: [max]Want = @splat(.{});
 

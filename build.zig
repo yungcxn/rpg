@@ -153,6 +153,8 @@ const Libs = struct {
     pirate_pack: *std.Build.Module,
     crew_pack: *std.Build.Module,
     player_pack: *std.Build.Module,
+    // how a form's bodies are kept, over the sheets it has: every form's pack imports it
+    form_pack: *std.Build.Module,
     wolf_pack: *std.Build.Module,
     // the art libs (tool/art.zig) the build's bakes and the agent's tools share
     art: *std.Build.Module,
@@ -173,6 +175,12 @@ const Libs = struct {
         });
         const blob = file_module(b, "tool/blob.zig");
         const blade_room = file_module(b, "src/game/art/base/blade_room.zig");
+        const form_pack = b.createModule(.{
+            .root_source_file = b.path("src/game/art/form/form_pack.zig"),
+            .imports = &.{
+                .{ .name = "blob", .module = blob },
+            },
+        });
         const dev_flags = b.addOptions();
         const dev = b.option(bool, "dev", "Dev mode: F1/F2/F3, ctl, record, hot reload, the " ++
             "dev start (default on; off is the player release)") orelse true;
@@ -223,10 +231,11 @@ const Libs = struct {
                     .{ .name = "blob", .module = blob },
                 },
             }),
+            .form_pack = form_pack,
             .wolf_pack = b.createModule(.{
                 .root_source_file = b.path("src/game/art/form/wolf/pack.zig"),
                 .imports = &.{
-                    .{ .name = "blob", .module = blob },
+                    .{ .name = "form_pack", .module = form_pack },
                 },
             }),
             .art = b.createModule(.{
@@ -346,6 +355,7 @@ fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
         .{ .name = "pirate_pack", .module = libs.pirate_pack },
         .{ .name = "crew_pack", .module = libs.crew_pack },
         .{ .name = "player_pack", .module = libs.player_pack },
+        .{ .name = "form_pack", .module = libs.form_pack },
         .{ .name = "wolf_pack", .module = libs.wolf_pack },
         engine.get("shader/layout.zig"),
         engine.get("sheet/body_runs.zig"),
@@ -535,6 +545,7 @@ fn overworld(
             .{ .name = "blade_room", .module = libs.blade_room },
             .{ .name = "recipe", .module = recipes },
             .{ .name = "blob", .module = libs.blob },
+            .{ .name = "form_pack", .module = libs.form_pack },
         },
     });
     tools_engine.import_all(engine, sim_host);
@@ -636,6 +647,7 @@ const GameRoots = struct {
                 .{ .name = "blade_room", .module = roots.libs.blade_room },
                 .{ .name = "recipe", .module = recipes },
                 .{ .name = "blob", .module = roots.libs.blob },
+                .{ .name = "form_pack", .module = roots.libs.form_pack },
                 .{ .name = "art", .module = roots.libs.art },
             },
         });

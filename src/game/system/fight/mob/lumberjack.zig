@@ -15,6 +15,7 @@ const Scene = @import("../../Scene.zig");
 const fight_hit = @import("../hit.zig");
 const hurt = @import("../hurt.zig");
 const mob_voice = @import("voice.zig");
+const recipe = @import("recipe");
 
 const run = entity_mob_lumberjack.run;
 const poison = Status.rules.get(.poison);
@@ -35,6 +36,38 @@ const plot = [Grove.each]struct { kind: Grove.Kind, off: [2]i32 }{
     .{ .kind = .pine, .off = .{ -1, 4 } },
 };
 
+// by the rows of teeth out of his chain: the snarl gets its gaps
+const revving = [_]recipe.Id{
+    .lumberjack_revs_1, .lumberjack_revs_2, .lumberjack_revs_3, .lumberjack_revs_4,
+};
+const running = [_]recipe.Id{
+    .lumberjack_runs_1, .lumberjack_runs_2, .lumberjack_runs_3, .lumberjack_runs_4,
+};
+const teeth = [_]recipe.Id{ .lumberjack_teeth_1, .lumberjack_teeth_2, .lumberjack_teeth_3 };
+const slaps = [_]recipe.Id{ .lumberjack_slaps, .lumberjack_slaps_b, .lumberjack_slaps_c };
+const leaps = [_]recipe.Id{ .lumberjack_leaps, .lumberjack_leaps_b };
+const steps = [_]recipe.Id{ .lumberjack_step, .lumberjack_step_b };
+// whole, then torn: from the second row on
+const biting = [_]recipe.Id{ .lumberjack_bites, .lumberjack_bites_torn };
+const crawling = [_]recipe.Id{ .lumberjack_crawls, .lumberjack_crawls_torn };
+const frees = [_]recipe.Id{ .lumberjack_frees, .lumberjack_frees_torn };
+const brakes = [_]recipe.Id{ .lumberjack_brakes, .lumberjack_brakes_torn };
+const digging = [_]recipe.Id{ .lumberjack_digs, .lumberjack_digs_torn };
+const slap_every = 9;
+// ticks in a trunk until the bite has died and the links only crawl
+const crawls_after = 12;
+// ticks before he is through that the chain runs again
+const frees_at = 8;
+
+fn torn(scene: Scene, i: usize) usize {
+    return @intFromBool(scene.mobs.shield[i].cracks > 1);
+}
+
+/// the player's blow has teeth fly off the chain
+pub fn teeth_out(scene: Scene, i: usize) void {
+    mob_voice.say(scene, i, teeth[scene.mobs.shield[i].cracks - 1]);
+}
+
 /// after his turn: the run and what it meets, the saw in the trunk, how he ends
 pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     const mobs = scene.mobs;
@@ -42,13 +75,22 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     if (!scene.grove.has(i)) plant(scene, i);
     if (mobs.state[i] == .down) return ends(scene, i);
     // through: down it goes
-    if (event == .slam) {
-        scene.grove.fell(entity_mob_lumberjack.tree_of(mobs, i));
-        mob_voice.say(scene, i, .hedge_saw_tear);
-    }
+    if (event == .slam) scene.grove.fell(entity_mob_lumberjack.tree_of(mobs, i));
+    const cracks = mobs.shield[i].cracks;
+    if (event == .alert) mob_voice.say(scene, i, .lumberjack_notice);
+    if (event == .windup) mob_voice.say(scene, i, revving[cracks]);
+    // he ran past all of it
+    if (mobs.state[i] == .recover and mobs.timer[i] == run.recover)
+        mob_voice.say(scene, i, brakes[torn(scene, i)]);
     if (event == .lunge) scene.parts.burst(.dust, feet, 1, 8, 1.3, 0.2);
     switch (entity_mob_lumberjack.phase_of(mobs, i)) {
-        .runs => runs(scene, i),
+        .runs => {
+            runs(scene, i);
+            // what stops him ends the snarl
+            const still = mobs.state[i] == .lunge;
+            if (still) mob_voice.hold(scene, i, running[cracks], .once);
+            if (still and mobs.timer[i] % slap_every == 0) mob_voice.say_one(scene, i, &slaps);
+        },
         .stuck => heaves(scene, i),
         .saws => saws(scene, i),
         .trips => falls_over(scene, i),
@@ -62,6 +104,7 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
             const left = scene.tick / step_ticks % 2 == 0;
             const side: i32 = if (left) -foot_px else foot_px;
             scene.parts.burst(.dust, feet + fixed.from_px(.{ side, 0 }), 1, 4, 0.6, 0.15);
+            mob_voice.say(scene, i, steps[@intFromBool(left)]);
         },
     }
 }
@@ -124,7 +167,7 @@ fn comes_down(scene: Scene, k: usize) void {
         scene.parts.burst(.clod, at, 1, 2, 1.4, 1.3);
     }
     scene.juice.shake = 2 * fight_hit.shake_ticks;
-    scene.play_from(.slam, from, 0);
+    scene.play_from(.lumberjack_tree, from, 0);
     for (0..mobs.n) |j| {
         if (j == grove.by[k] or !mobs.alive(j) or !fixed.overlaps(box, mobs.base_of(j))) continue;
         fight_hit.mob_blow(scene, j, tree_harm, from, blow_sparks);
@@ -142,7 +185,6 @@ fn revs(scene: Scene, i: usize) void {
     if (left % rev_every != 0) return;
     scene.parts.burst(.huff, mobs.feet(i), 44, 2, 0.4, 0.7);
     if (left < 2 * rev_every) scene.parts.burst(.dust, mobs.feet(i), 1, 4, 1.1, 0.2);
-    if (left % (2 * rev_every) == 0) mob_voice.say(scene, i, .hedge_saw_rasp);
 }
 
 // px off his way a tree still draws the saw, a stump his foot; how far before him
@@ -229,7 +271,6 @@ fn kicks_up(scene: Scene, i: usize) void {
     scene.parts.burst(.blade, back, 1, 1, 1.2, 1);
     if (scene.tick % 2 == 0) scene.parts.burst(.clod, back, 1, 1, 1.2, 1.1);
     if (scene.tick % 4 == 0) scene.parts.burst(.dust, back, 1, 4, 0.9, 0.2);
-    if (scene.tick % 8 == 0) mob_voice.say(scene, i, .wolf_scrape);
 }
 
 // px about his drawn feet the saw and what carries it sweep: a box, left, top, w, h
@@ -263,7 +304,7 @@ fn sweeps(scene: Scene, i: usize) void {
 fn crashes(scene: Scene, i: usize) void {
     scene.parts.burst(.dust, scene.mobs.feet(i), 1, 10, 1.6, 0.3);
     scene.juice.shake = fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .slam);
+    mob_voice.say(scene, i, .lumberjack_crash);
     entity_mob_lumberjack.stops(scene.mobs, i);
 }
 
@@ -280,7 +321,7 @@ fn bites(scene: Scene, i: usize, k: usize, way: SheetStrip.Dir) void {
     scene.juice.hit_stop = 2 * fight_hit.hit_stop_ticks;
     scene.juice.impact = fight_hit.impact_ticks;
     scene.juice.shake = 2 * fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .hedge_saw_tear);
+    mob_voice.say(scene, i, biting[torn(scene, i)]);
 }
 
 fn chips(scene: Scene, k: usize, n: u32) void {
@@ -296,16 +337,19 @@ pub const heave_ticks = 9;
 
 fn heaves(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
+    if (mobs.timer[i] <= entity_mob_lumberjack.stuck_ticks - crawls_after)
+        mob_voice.hold(scene, i, crawling[torn(scene, i)], .once);
     if (mobs.timer[i] % heave_ticks != 0) return;
     const k = entity_mob_lumberjack.tree_of(mobs, i);
     scene.grove.shake[k] = 6;
     scene.parts.burst(.leaf, scene.grove.feet(k), crown, 2, 1.2, 0.5);
     scene.parts.burst(.huff, mobs.feet(i), 44, 3, 0.4, 0.8);
     scene.parts.burst(.dust, mobs.feet(i), 1, 3, 0.8, 0.2);
-    if (mobs.timer[i] % (2 * heave_ticks) == 0) mob_voice.say(scene, i, .hedge_saw_rasp);
+    mob_voice.say_one(scene, i, &leaps);
 }
 
 fn saws(scene: Scene, i: usize) void {
+    if (scene.mobs.timer[i] == frees_at) mob_voice.say(scene, i, frees[torn(scene, i)]);
     const k = entity_mob_lumberjack.tree_of(scene.mobs, i);
     const left = @min(scene.mobs.timer[i], Grove.through);
     scene.grove.cut[k] = @max(scene.grove.cut[k], Grove.through - @as(u8, @intCast(left)));
@@ -321,7 +365,7 @@ fn over(scene: Scene, i: usize, k: usize) void {
     scene.parts.burst(.leaf_sand, scene.grove.feet(k), 8, 12, 2, 1.4);
     scene.juice.hit_stop = fight_hit.hit_stop_ticks;
     scene.juice.shake = fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .slam);
+    mob_voice.say(scene, i, .lumberjack_trips);
 }
 
 fn falls_over(scene: Scene, i: usize) void {
@@ -332,13 +376,14 @@ fn falls_over(scene: Scene, i: usize) void {
     scene.parts.burst(.clod, feet, 1, 14, 2, 1.6);
     scene.parts.burst(.dust, feet, 1, 14, 1.8, 0.2);
     scene.juice.shake = 2 * fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .slam);
+    mob_voice.say(scene, i, .lumberjack_falls);
 }
 
 // on his face the chain still runs: it digs
 fn digs(scene: Scene, i: usize) void {
-    if (scene.tick % 3 != 0) return;
     const mobs = scene.mobs;
+    mob_voice.hold(scene, i, digging[torn(scene, i)], .over);
+    if (scene.tick % 3 != 0) return;
     const out: i32 = if (mobs.face[i][0] < 0) -42 else 42;
     const at = mobs.feet(i) + fixed.from_px(.{ out, 6 });
     scene.parts.burst(.clod, at, 1, 1, 1.5, 1.5);
@@ -360,6 +405,9 @@ pub const End = struct {
     /// somebody sits down on it, as on any stump
     pub const sits = down + 15;
     const runs_off = parted + 9;
+    /// the chain leaves the bar and pours; its last link
+    const pours = parted + 2;
+    const last = down + 43;
     // px along the way he looks the saw is by then, and down from his feet
     const far = 62;
     const low = 34;
@@ -431,7 +479,6 @@ fn ends(scene: Scene, i: usize) void {
         const turned_round: i32 = if (mobs.face[i][0] > 0) -fixed.one else fixed.one;
         mobs.face[i] = .{ turned_round, 0 };
         scene.parts.burst(.spark, feet, 18, 16, 2.4, 1.6);
-        mob_voice.say(scene, i, .plate_snap);
     }
     const looks: f32 = if (mobs.face[i][0] < 0) -1 else 1;
     const saw = End.saw(gone);
@@ -447,18 +494,20 @@ fn ends(scene: Scene, i: usize) void {
     }
     if (gone == End.lands) {
         scene.parts.burst(.dust, saw_at, 1, 8, 1.4, 0.2);
-        scene.play_from(.hedge_saw_rasp, saw_at, 0);
+        scene.play_from(.lumberjack_round, saw_at, 0);
     }
     if (gone == End.cuts) {
         scene.juice.hit_stop = fight_hit.hit_stop_ticks;
         scene.juice.impact = fight_hit.impact_ticks;
-        mob_voice.say(scene, i, .hedge_saw_tear);
+        mob_voice.say(scene, i, .lumberjack_through);
     }
     if (gone == End.down) {
         const at = feet - fixed.from_floats(.{ 40 * looks, 0 });
         scene.parts.burst(.scrap, at, 5, 14, 2.2, 1.8);
         scene.parts.burst(.dust, at, 1, 12, 1.8, 0.2);
         scene.juice.shake = 2 * fight_hit.shake_ticks;
-        mob_voice.say(scene, i, .slam);
+        mob_voice.say(scene, i, .lumberjack_down);
     }
+    if (gone == End.pours) scene.play_from(.lumberjack_pours, saw_at, 0);
+    if (gone == End.last) scene.play_from(.lumberjack_last, saw_at, 0);
 }

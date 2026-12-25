@@ -15,7 +15,7 @@ pub const row = mob_kind.kind_row(.{
     .shies_light = false,
     .sound_falls_off = true,
     .bleeds = .blood,
-    .wreck_sound = .slam,
+    .wreck_sound = .berserker_death,
     .hp = 130,
     .poise = 6,
     .senses = .{ .spot = fixed.sub(128), .give_up = fixed.sub(180) },
@@ -123,7 +123,7 @@ pub fn step(turn: act.Turn) ?entity_mob.Event {
     return null;
 }
 
-pub const sound = cue.plain;
+pub const sound = cue.voiced;
 
 const home = [2]i32{ 640, 480 };
 const open_ground: world_grid.Tiles.Solid = .empty;

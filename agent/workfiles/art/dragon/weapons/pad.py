@@ -18,16 +18,18 @@ def wrap(source, target, count):
         sheet.paste(strip.crop((x, 0, x + W, H)), (k % COLS * W, k // COLS * H))
     sheet.save(target)
 
+def find(chapter, path): return path if os.path.exists(path) else f'{S}/{chapter}/{path}'
+
 for chapter in sys.argv[1:]:
     to = f'{S}/pad/{chapter}'; os.makedirs(to, exist_ok=True)
     out, group, step = [], [], 0
     def flush():
         global group, step
         if not group: return
-        count = max(Image.open(path).width // W for _, path, _ in group)
+        count = max(Image.open(find(chapter, path)).width // W for _, path, _ in group)
         for at, path, line in group:
             target = f'{to}/{step}_{os.path.basename(path)}'
-            wrap(path, target, count)
+            wrap(find(chapter, path), target, count)
             line = re.sub(r' (cols|frames) \d+', '', line)
             out[at] = line.replace(path, f'{target} cols {COLS} frames {count}')
         group, step = [], step + 1

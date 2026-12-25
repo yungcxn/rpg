@@ -15,7 +15,7 @@ pub const row = mob_kind.kind_row(.{
     .shies_light = false,
     .sound_falls_off = true,
     .bleeds = .blood,
-    .wreck_sound = .slam,
+    .wreck_sound = .sackman_death,
     .hp = 150,
     .poise = 6,
     .senses = .{ .spot = fixed.sub(128), .give_up = fixed.sub(180) },
@@ -241,7 +241,7 @@ fn fit(feet: @Vector(2, i32), tile: [2]i32, side: usize) @Vector(2, i32) {
     return fixed.from_px(@max(-most, @min(most, @as(@Vector(2, i32), off))));
 }
 
-pub const sound = cue.plain;
+pub const sound = cue.voiced;
 
 const home = [2]i32{ 640, 480 };
 const open_ground: world_grid.Tiles.Solid = .empty;
