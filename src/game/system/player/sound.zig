@@ -14,7 +14,6 @@ const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
 const Scene = @import("../Scene.zig");
 const player_look = @import("../../player/look.zig");
-const weather = @import("../../world/weather.zig");
 const test_util = @import("../test_util.zig");
 const game_overworld = @import("../../overworld.zig");
 const world_ground = @import("../../world/ground.zig");
@@ -52,11 +51,11 @@ pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     scene.steps.at = scene.tick;
     scene.steps.next = ~foot;
     const tile = game_overworld.tile_index(fixed.px(scene.player.feet_middle()));
-    const wet = scene.wetness > weather.wet_ground;
+    const wet = scene.wetness.is_soaked();
     const ground = ground_of(
         game_overworld.grids.surface[tile],
         wet,
-        game_overworld.grids.shallow.isSet(tile),
+        scene.wetness.is_water(fixed.px(scene.player.feet_middle())),
     );
     const cue = scene.kit().step.get(ground);
     const off: i16 = scene.wander(step_wander);

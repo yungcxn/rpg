@@ -106,6 +106,18 @@ pub fn loose(
     return cell.feet_x(cell.feet_up(drawn, held(i6, lifted)), held(i5, frame.feet_x));
 }
 
+/// a standing sprite `deep` px down in the ground, less than its height
+pub fn sunk(s: layout.Sprite, deep: u8) layout.Sprite {
+    if (deep == 0) return s;
+    var out = s;
+    var size: layout.Size = @bitCast(s.size);
+    size.h -= @intCast(deep / tile_px);
+    size.feet_up = held(i6, @as(i32, size.feet_up) + deep % tile_px);
+    out.size = @bitCast(size);
+    out.y += @floatFromInt(deep);
+    return cell.buried(out);
+}
+
 /// a loose frame's sprite turned the other way about the ground at `x`
 pub fn mirrored(s: layout.Sprite, x: f32) layout.Sprite {
     var out = s;

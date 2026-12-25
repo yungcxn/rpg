@@ -1,19 +1,17 @@
-plan form-zombie: the zombie's base play and weapons (job zombie-form), 2026-12-24. The user picked
-him for the next weapon round and said: "what you wrote about his mechanics i always want it
-graphically and also with more than 1 thought". So nothing here is told only: each open mechanic is
-three moving ideas. Decided: his body (stabbed in the back, one dragged chain at level 2, two at 3,
-real physics). All else is the session's proposal, numbers first guesses. The kit:
-workfiles/art/zombie (zombie.py, scene.py, build.py); brief scratch/zombie/brief.txt; the text of
-12-23: git show 7fbf50ee:agent/plans/form-zombie.txt.
+plan form-zombie: the zombie's lurch, weapons and passives (job zombie-form), 2026-12-25, after the
+user's answer to the 17 chapters (his words: taste/zombie.txt; decisions: kb/design/forms.txt the
+zombie). The text of the first two rounds with every idea now out: scratch/zombie/plan-1224.txt.
+The kit: workfiles/art/zombie (zombie.py, scene.py, solid.py, keys.py, build.py); briefs
+scratch/zombie/brief.txt, brief2.txt.
 
-in play: he walks through every blow, gets his hands on one, and it stands up again on his side.
-Told to a friend: "I just kept walking. At the end there were four of us."
-the hole he fills: every weapon and form today pays for not being hit (roll, parry, bound, guard).
-He is the one who is paid for walking on. He is slow, close, heavy, and can not be got rid of.
+in play: he falls onto what others would dodge, and every weapon of his is something that belongs
+to a dead man. Every attack is a weapon's; no bare hands, no flesh, no risen dead, no steel kept in
+him.
 
 rules of all
-- a set is one rule with four presses (light, light held, heavy, heavy held), never four tricks. The
-  three sets of a weapon share the weapon, not the play. A sentence a player would tell a friend.
+- a set is one rule with four presses (light, light held, heavy, heavy held), never four tricks.
+  The three sets of a weapon share the weapon, not the play. A sentence a player would tell a
+  friend.
 - its count is seen on the thing itself, on him or on the foe, never a bar, sign or text.
 - he does not dodge, hop, spin on his toes or strike a pose. He drops his weight, drags, leans,
   falls into it, and is slow to get up. A blow that lands on him moves him a little and stops
@@ -29,173 +27,150 @@ rules of all
 - stacks are shared by several weapons and mobs (kb/design/combat.txt): use slowness, poison,
   annoying, stun where they fit. One new one is proposed, loose: a part of the foe hangs by a
   thread, 3 at most; at 3 it falls off, and what it struck with is gone (sword b first).
-- taken: the wolf's steel in the back, nails through two, trap, bone, night, howl, pack; the
-  pirate's flag and dead sailors, gun, anchor, X and coin, ship; the cyborg's ram, bite and drag,
-  hot core, drill dive, umbrella, foe as weapon, steered wheel; the vampire's wounds, bats, veins,
-  jaws from below, flying sword; the alien's weight, scales, driven foe, worn husk, larder, mouth;
-  spider lines, turtle shell, diver water, dragon eating, gargoyle stone, leopard cloth; Well
+- horror, dark, brutal, rotten (2026-12-25): wood is grey, split and wet, iron is rust to the core,
+  nothing shines, nothing is straight or new. Dried blood as wine and ink is wanted on the gallows
+  and the shovel. No clean blue steel, no cold light as "level 3".
+- taken: the wolf's bone, night, howl, pack; the pirate's flag, gun, anchor, X and coin, ship; the
+  cyborg's ram, hot core, drill, umbrella, foe as weapon, steered wheel; the vampire's wounds,
+  bats, veins, flying sword; the alien's weight, scales, larder; spider lines, turtle shell; Well
   Chain's hook and drag, Shears, Boulderhead's wave, Glowy's boomerang, Dreck's gunk.
 
-0 himself (chapter file himself.py): what he is before any weapon, bare hands
-moves, level 1 2 3: the limp, the hungry run, all four sides, chains, a blow taken in the walk
-the dash key (he has no roll), three ideas
-- a) The Lurch. He throws his weight ahead, nothing stops it, blows land and do not matter; who
-  stands there is shoved off its feet. "I did not dodge it, I fell on it."
-- b) Comes Apart. He drops to pieces on the spot, the blow goes through the gap, the pieces roll on
-  under it and he puts himself together there. A blow on a piece costs him that piece a while.
-- c) Face Down. He falls flat and crawls as long as the key is held: high blows go over him, he
-  gets an ankle, and pulls himself up on the foe.
-what a blow costs him, three ideas
-- a) Flesh. His form time is his flesh, a blow takes some; no part ever leaves him, he wastes: coat
-  torn, a dark hole with 2 or 3 short bent ribs, then a thin black figure of bone. The less is left,
-  the hungrier: each state walks faster and bites harder, a bite gives flesh back.
-- b) Not Yet. As long as he walks no blow counts: what struck him sticks in him and shakes. When he
-  stands still he trembles, then it all comes due at once; each foe he brings down takes one of
-  them with it. The splinters stand out of back and shoulders like quills, one more a blow.
-- c) Leaves It Lying. Every third blow knocks a part off: an arm, then a leg, and he crawls on. The
-  part lies there and twitches; who walks over it has it back. Each state fights in its own way.
-who gets up, three ideas (level 1, 2, 3 is one, two, three of them)
-- a) On His Side. What he bites to death stands up, rust and moss in the plates, one lamp dead, and
-  stumbles with him for 12 s. Of a big one only the front half, crawling.
-- b) The Heap. They do not get up one by one: the fallen drag themselves together into one thing,
-  1 legs, 2 a torso, 3 a hulk of three machines that walks beside him and falls on what it meets.
-- c) The Last Walk. Nobody rises while he stands. When his time is over he falls, and everyone he
-  felled gets up in the same moment, the heads turn one way, they walk over him in a line and out of
-  the view, through what stands there, while the human crawls out from under.
+settled, not shown again
+- the lurch: his dash, with a hitbox, is an attack by itself (himself.py a).
+- body by level: the thorn (bodysets.py thorn), as drawn, its flying petals cut to about a third.
+- sword a, Driven Through (sword.py):
+  look: 1 a notched arming sword, rust, black where it sat in him. 2 longer than he is, teeth broken
+  out of the edge, a wine groove that drips. 3 a slab too big for a man, broken off at the point,
+  cold light in the cracks, the black of him smokes off it. The hilt is the picked one of the
+  level.
+  - a) Driven Through. It stays in him. Every blow he takes drives it further out at his chest: the
+    point stands out 1 to 5 steps, that is the count and his reach. Light: walks into them, chest
+    first, a short heavy thrust of the whole body. Light held: leans on who hangs on it and walks
+    on. Heavy: hauls it through himself by the grip over his shoulder, the point shoots out ahead.
+    Heavy held: leans back till the hilt props him, then falls on it; the ground drives it back out
+    behind him, that spends the count. Left alone it sinks back. The steel keeps its length: what
+    is longer is his own black, set hard on the point. Big foe: every blow it gives him sinks him
+    deeper in it. "Every blow they gave me made my sword longer."
+- irons a, It Keeps Coming (irons.py):
+  look: 1 a cuff and a rusty chain, a padlock at its end. 2 links as thick as his wrist, a ball with
+  a broken ring. 3 two chains and the piece of wall they were let into, stone, mortar and a barred
+  hole with a cold light in it. Real physics always (bodies/chain.py): it hangs, drags, winds,
+  swings past.
+  - a) It Keeps Coming. He stops, what he drags does not. The iron gathers speed while he walks or
+    swings (seen: it glows a step hotter, a heavy spends it) and comes round him when he stands:
+    the iron is solid to him, never through him, and no chain ever stretches. Light: a jerk, it
+    hops ahead a length. Light held: walks and lets it run up. Heavy: digs his heels in: it flies
+    past him to the chain's end. Heavy held: turns with it, slow, wide, faster. Big foe: hit by it
+    from behind while it looks at him. "I stopped. What I was dragging did not."
 
-what they left in him (the user 2026-12-24, moved here from the werewolf: "must be used for the
-zombie i love it"; "arrange together a base idea move i want it there!"). The wolf session's
-proposal is a; drawn on him 2026-12-24 (workfiles/art/zombie/left.py), page step 1.5, my pick a
-- a) Given Back. A base move, no weapon: he walks through a blow, and what struck him stays in his
-  back, one thing a blow, up to 2, 3, 4 by level; his back is the count. Light then tears the next
-  one out and strikes with it (spear stabs, axe hews, sword sweeps), it stays in the foe. Heavy:
-  no leap, he leans back and hauls: all that sticks in foes tears loose and drags home to him
-  through the grass, through who stands between. Heavy held: one in each fist, he walks and cuts.
-  "I let them stab me, then I gave it all back." Bare hands when his back is empty, so being hit
-  is what arms him.
-- fits "what a blow costs him": it is Not Yet's quills made useful; with Flesh the steel is what he
-  gets for the flesh. The picked sword is the first piece and never leaves by itself (weapon 1).
-- b) Its Owner. A black thread in the grass ties the steel in him to who put it there. Light: he
-  turns it in his back, all who are tied feel it, near or far. Heavy: he draws one out, its owner is
-  dragged onto its own point. Heavy held: all of it over his knee, and they break with it.
-- c) Thrown Back. The only far thing he has. Light throws the next, a miss stands in the grass and
-  he has it again by walking into it. Heavy: all at once, a fan. Heavy held: the longest, through a
-  row, it stays in the big one.
-- all three: left alone it falls out of him. Proposed: bare hands use it, with a weapon in hand it
-  only gathers. Open for the game: which foe leaves which piece (drawn: each carries its own)
+the next page: one step or chapter each, in this order
 
-1 sword (sword.py): the Sword in His Back; when it is in his hand the back is empty
-look: 1 a notched arming sword, rust, black where it sat in him. 2 longer than he is, teeth broken
-out of the edge, a wine groove that drips. 3 a slab too big for a man, broken off at the point, cold
-light in the cracks, the black of him smokes off it. The hilt is the picked one of the level.
-- a) Driven Through. It stays in him. Every blow he takes drives it further out at his chest: the
-  point stands out 1 to 5 steps, that is the count and his reach. Light: walks into them, chest
-  first, a short heavy thrust of the whole body. Light held: leans on who hangs on it and walks on.
-  Heavy: hauls it through himself by the grip over his shoulder, the point shoots out ahead. Heavy
-  held: leans back till the hilt props him, then falls on it; the ground drives it back out behind
-  him, that spends the count. Left alone it sinks back. The steel keeps its length: what is longer
-  is his own black, set hard on the point. Big foe: every blow it gives him sinks him deeper in it.
-  "Every blow they gave me made my sword longer."
-- b) His Own Sheath. Drawn out of his back it is black and wet; each strike wipes some off on the
-  foe (loose, the new stack), the blade gets paler, then it is only iron. Heavy: shoves it back into
-  himself and draws it again, black. Light held: draws the flat along the foe, all of it at once.
-  Heavy held: turns it in the wound, longer, blacker, and the draw itself cuts all round. Big foe:
-  its hammer arm comes loose, then off. Count: the black on the blade.
-- c) The Cork. The sword holds something back. Light: fists and shoulder, and each strike jolts the
-  sword a notch out of his back; out of the wound runs black, over the grass behind him, and who
-  steps in it is slow. Heavy: tears it out: what was behind it gushes ahead, by the notches.
-  Light held: walks and lets it run, a lane. Heavy held: drives it back in to the hilt: all the
-  black on the ground runs together 14 px before him with what stands in it, rises as one wave over
-  the heap, hangs, falls; a higher wave a level. Big foe: up to its knees.
+arm (arm.py): a, It Holds On; the lights stay as they are, only the heavy is new
+look: 1 his own, pale, a torn sleeve, the fingers move. 2 longer, an elbow too many, sewn with
+wire, black nails. 3 long as he is tall, dark, of bone and sinew and many finger joints, a cold
+spark runs down it when it closes. Strange and sad, never a joke: no waving, no slapstick.
+- heavy, a tap, no charge: the arm shoots out, takes a small foe, lifts it over his head and
+  smashes it: onto the foe with the least life in range if there is one, else into the ground. Both
+  are struck. As high as the hand hung (foot, belt, throat), so hard. 1 one smash, 2 longer reach
+  and who stands beside the landing is thrown, 3 twice: into the ground, up again, onto the
+  weakest. Big foe: not lifted, the hand takes a small one and he beats the big one with it.
 
-2 irons (irons.py): the Irons, the chain he was laid in; brings its own chain (me.drop_chains())
-look: 1 a cuff and a rusty chain, a padlock at its end. 2 links as thick as his wrist, a ball with a
-broken ring. 3 two chains and the piece of wall they were let into, stone, mortar and a barred hole
-with a cold light in it. Real physics always (bodies/chain.py): it hangs, drags, winds, swings past.
-- a) It Keeps Coming. He stops, what he drags does not. The iron gathers speed while he walks or
-  swings (seen: it glows a step hotter, a heavy spends it) and comes round him when he stands: the
-  iron is solid to him, never through him, and no chain ever stretches. Light: a
-  jerk, it hops ahead a length. Light held: walks and lets it run up. Heavy: digs his heels in: it
-  flies past him to the chain's end. Heavy held: turns with it, slow, wide, faster. Big foe: hit by
-  it from behind while it looks at him. "I stopped. What I was dragging did not."
-- b) Shackled. Light shuts the free cuff round a foe: now the two are one: a blow he takes runs down
-  the chain, seen link by link, and strikes the other end. Light held: hauls hand over hand, his
-  walk drags it. Heavy: throws all his weight back, it falls at his feet. Heavy held: shuts the
-  other end round a second one, strikes one, both are struck, and the chain snaps them together.
-  Level 3: one chain on the foe, the other still on the wall, a blow drags both. Big foe: best to be
-  chained to. "I chained myself to the big one and let the small ones hit me."
-- c) Wound Round. He turns into the chain: each strike lays a turn round him, chest, arm, neck, 1 to
-  5: heavier, slower, less gets through, his fists are iron. Heavy: throws the turns off at once,
-  the end whips round him, wider by each turn. Light held: butts with the wrapped shoulder. Heavy
-  held: winds a foe in with him and squeezes. Big foe: its leg is wound to him.
+box (coffin.py): b, The Nails, made anew; only the box fights, he never strikes
+- it is dragged upright behind him on its chain, always, in all four directions; walking it
+  scrapes.
+- arms that can be: each has a shoulder inside the box, an elbow and a wrist of fixed lengths,
+  comes out of the gap behind the lid's edge and before the far wall; they pass behind and beside
+  him, never over his face, never through each other; at most as many as fit the gap.
+- light: the arms reach out in the cone he looks at and strike at most 2, 3, 4 foes, one arm a foe.
+- heavy: takes the nearest small foe, pulls it in; the lid shuts and opens on it, 2, 3, 4 times,
+  each shut is the hit; thrown out ahead with 1, 2, 3 stacks of fearshock.
+- heavy held: the lid goes on and on, each time costs stamina; let go or empty: thrown out.
+- light held: none asked for; nothing. Big foe: too big, the lid bites the arm that comes near.
+- shown: light, heavy, held at three levels; the four directions.
 
-3 arm (arm.py): the Loose Arm; his far sleeve is empty while he holds it
-look: 1 his own, pale, a torn sleeve, the fingers move. 2 longer, an elbow too many, sewn with wire,
-black nails. 3 long as he is tall, dark, of bone and sinew and many finger joints, a cold spark
-runs down it when it closes. Strange and sad, never a joke: no waving, no slapstick.
-- a) It Holds On. Each strike the hand grips higher: foot, belt, throat: the count is where it
-  hangs. He lets it go there and strikes on with shoulder and forehead. Light held: 1 drags what it
-  holds, 2 slings it into the next, 3 throws it over his head. Slowness by where it hangs.
-  Heavy: it closes, as hard as it hangs high. Heavy held: it drags the foe down into the grass and
-  only the hand is seen, then it comes back to him on its fingers. Big foe: climbs to its lamp.
-- b) Arm's Length. What he has hold of pulls away, and the arm gives: a sinew, a joint, a notch
-  longer each time, 3, 4, 5 by level. Longer reaches wider and swings later. Light: throws it out
-  and grips. Light held: holds and is dragged, it grows. Heavy: it snaps back to its old length and
-  all in its way is struck. Heavy held: one sweep all round at full length, low, through the legs.
-  Big foe: pulls hardest, gives the most.
-- c) The Other One. Heavy sets the hand down in the grass, it stands on its fingers. Now they are
-  two: he comes from one side, it from the other, and who turns to one has its back to the other.
-  Light: both strike where they stand. Light held: the stick leads the hand, he stands. Heavy: they
-  close on each other, all between is crushed. Heavy held: the hand digs in, and he is hauled to it,
-  through everybody. The count is how high the hand stands; the empty sleeve points to it. Big foe:
-  held by the heel while he comes from the front.
+door (door.py): c, Between Us, a rotten wood door
+look: 1 grey wet boards, moss, a hole one sees him through, one hinge. 2 half a man bigger, black
+with rot, shelves of fungus, its edges smoulder. 3 the biggest, burnt to coal, red cracks, flames
+along its top edge; bits fall off. Another colour each, more gone from it and yet more of it.
+- the moves of c stay: light a fist through the gap, held pushes on, heavy falls flat on them,
+  heavy held every dent jumps out. 2 leaves rot on the ground, 3 burns (burn stacks).
+- the guard: a small foe's blow from the front loses 30%, seen as splinters and a dent. A heavy
+  blow from the front knocks the door over: he takes that blow whole and 30% more, lies under it,
+  hauls it up again; until then nothing guards him. From behind and the side nothing is held.
 
-4 coffin (coffin.py): the Box; he drags it by a chain, it lies or stands beside him
-look: 1 raw pine boards, a rope. 2 black oak with iron bands, a split lid, long nails. 3 taller than
-he, iron and stone, chained shut, it breathes, a cold light in the seams, something knocks.
-- a) Room for One. Heavy: opens and shuts over a small foe: it is in. Light: strikes the lid, a nail
-  goes in each time, it knocks from inside, weaker. Light held: he lies on the lid, the kicks from
-  inside ram the box ahead and each works a nail loose: quiet box, strong ally, or a loud ram. Heavy
-  held: opens it: what comes out is on his side, stronger by each nail. Big foe: the lid shuts on
-  its arm and it carries the box about. Count: nails, and how it knocks. "I shut it in, waited, and
-  it came out as one of mine."
-- b) The Nails. What is in there wants out. Light: pulls a nail and drives it into a foe's foot
-  (slowness); each nail gone and the lid stands wider open, and what is inside reaches out further.
-  Heavy: it strikes, as far as the lid lets it. Light held: holds the lid a hand open, it gropes.
-  Heavy held: all out: it comes, takes what stands there with it, the lid falls to, the nails are
-  back (light held: from each pinned foe that breaks). The box stands upright behind him. Never seen
-  whole: many dark joints, a cold light. Big foe: held at the lid's edge.
-- c) Pushed Ahead. He puts his shoulder to it and walks. Who stands before it is shoved, then the
-  next, a row that grows, he gets slower and does not stop. Light: a shove. Light held: pushes on.
-  Heavy: a kick, it slides off with all of them till something stops it, and there they are crushed.
-  Heavy held: sets it on its end and lets it fall, flat, on the whole row, 1, 2, 3 falls end over
-  end by level; then he has to fetch it. Big foe: it pushes back;
-  who has more in front of him wins. "I pushed my own coffin through all of them."
+candelabra (tallow.py): b, Burning Down, on a huge standing chandelier
+look: taller than he, a stand on three clawed feet, he pushes it by the shaft, it scrapes two ruts
+and tips. 1 rusty rod, three arms, stumps of yellow fat. 2 five crooked arms, curtains of wax to
+the ground. 3 a wheel of flames on a trunk of black wax, chains, the wax runs like roots. No
+church.
+- length and flame are the count as in b: long candles reach far and are cool, short ones close and
+  hot. The flames, ground fire, growing and shrinking are taken from b.
+- light: shoves it, it tips over the foe and rights itself, the candles burn shorter. Light held:
+  pushes on and tips it, 1, 2, 3 fires run ahead on the ground. Heavy: rams it down on them, all
+  the heat at once. Heavy held: the wax flows back up from grass and foes, it is long again.
+- burn: 1, 2, 3 stacks by level. Wax clumps: burning lumps fly off at each blow, stick to a foe,
+  burn there for a while and hurt it more, fall off as a cold crust. Things, not alive.
 
-5 bloom (bloom.py): the Growth, what has begun to live on him, out of his forearm
-look: 1 a few shelves of sand and rust on the arm, a stub of a stalk. 2 a torn fan, peach
-gills, threads that hang and feel about. 3 a pale crown wider than he, gills lit violet
-from within, it opens and shuts slowly, spores stand in the air round it. Beautiful and wrong, no
-fairy tale: no red with white dots, no cute caps.
-- a) Sown. Each strike sets a bud on the foe, it grows as the foe runs (poison), 1 to 3. Heavy: he
-  stamps, all that is ripe bursts and sows who stands beside it. Light held: breathes a low bank of
-  spores ahead. Heavy held: the buds root, they stand fast in the grass, overgrown, and burst one
-  after another. Big foe: its whole back a garden, slower by each. "The more it ran, the more grew."
-- b) Where I Stood. Where he stands still they come up round him, a torn patch, wider by the second,
-  1 to 3; in it foes sink and slow, and who falls there gets up on his side. Light: short blows on
-  the spot, each one shakes the patch wider. Light held: roots himself, a blow he takes only throws
-  spores. Heavy: the patch shoots up under them. Heavy held: all of it ripens, tall as men, then
-  falls to dust. Level 3: his crown goes into the ground, his arm is bare, the wood stands as an arc
-  only behind him, a clear gap round him, so he is always found. It dies back when he leaves. Big
-  foe: stands in it to the axles. The set for him who stays.
-- c) Let It Grow. The growth on his arm grows by itself while he does not strike, 3, 4, 5 sizes by
-  level, up to one he can only drag. Each blow breaks some of it off: small and quick or late and
-  huge. Light: a swing at the size it has. Light held: holds it before him, it takes blows, crumbs
-  fly. Heavy: all of it in one overhead fall, it breaks and the stump stands there and puffs. Heavy
-  held: feeds it with himself, it swells at once. Big foe: the only thing in the field as big as the
-  banger.
+plough (plough.py): a, Turned Under, with wheat
+- wheat grows out of every furrow, ears of old gold, knee to hip high by level, on any ground the
+  same; a field stands 4, 6, 8 s, then it withers to straw. No grass is drawn.
+- who stands in a furrow gets stun (the shared stack, its own whirl), nothing special is drawn on
+  it; stacks run out, then it walks free. Heavy: the row falls shut over who is still in it.
 
-not taken into the round: a spade that hammers foes into the ground (kept as a spare idea), a grave
-bell, flies (the vampire's bats), bearers of the coffin (a joke by now), hands out of the grass.
-in game later: gate poison air (he does not breathe); sun nothing, rain slower rot, fire burns
-twice; the change in: stiff, on his face, a beat of nothing, then a hand; sounds after the picks.
+shovel (spade.py): a shovel; the three old sets are out
+look: 1 a grave digger's shovel, handle black with hands, the blade rust eaten through, dirt and
+hair on it. 2 longer, its edge beaten out to teeth, the shaft mended with rope and a bone, dried
+blood. 3 a huge scoop of rust plates riveted, a jaw of broken edge, the shaft a spine of old wood,
+dirt keeps falling from it.
+- a) The Drag. He drags it behind him: the blade cuts a rut and the further it was dragged the
+  harder the next blow (count: earth heaped before the blade, sparks off stones). Light: out of the
+  drag, a low swing round. Light held: walks on dragging, who steps into the rut trips. Heavy: from
+  the rut straight up through the foe. Heavy held: turns with it, the rut becomes a ring, all are
+  cut. "You hear it scraping before you see him."
+- b) Dig In. He digs in them as in earth: light sets the blade in the foe and his foot drives it
+  deeper, 1 to 3 (count: how deep). Light held: walks on with it on the blade. Heavy: he levers, it
+  breaks open where the blade is. Heavy held: lifts it on the blade over his head and slams it
+  down. Big foe: a plate a time is pried off it. "He put his foot on it and dug."
+- c) The Load. The shovel is never empty: each light takes up what the ground gives here: earth,
+  then bones, then a skull, a heavier blow each (count: the heap). Light held: shovels on, a hail
+  of it ahead. Heavy: the whole load flung in a fan. Heavy held: turns with it, the load goes round
+  with him, then all of it over one place: they are buried. "He threw a graveyard at me."
+
+gallows (gibbet.py): the post, longer, rotten, a real rope and noose, someone hangs in it
+look: 1 a grey post, a strut, a dead man on the rope. 2 longer, two beams bound with rope, a dead
+woman, hair and torn dress hang down. 3 the biggest, a whole beam frame black with old blood, and
+in the noose the smallest: a dead child in its cloth. All three are zombies: they turn their heads,
+grab. Rope and body are real physics. Sad and terrible, never a joke, nothing cut open.
+- a) Round and Round. Light: half a turn of the whole gallows, the next goes on from it, faster,
+  the hanged one flies out flat (count: how flat). Light held: keeps turning and walks. Heavy: the
+  rope runs out, the hanged one goes far ahead and is yanked back. Heavy held: three turns, then
+  the whole gallows comes down on them.
+- b) Room on the Rope. Light: the noose is thrown and closes on a foe. It hangs beside the dead one
+  (count: 1, 2, 3 on the rope). Light held: swings them all. Heavy: lets them drop. Heavy held:
+  whirls and the rope lets go, all fly. Big foe: by its arm, it drags him.
+- c) What Hangs There. The dead one is hungry: light swings it into a foe, it clings and bites, and
+  stays wilder each time (count: how it thrashes). Light held: lowered, it grabs around. Heavy: it
+  drops, runs out on its rope, drags one back. Heavy held: hauled up with all it holds, let fall. 1
+  strangles, 2 her hair takes several, 3 leaps from foe to foe.
+
+screen (screen.py): a tube set of the old world, dark, old, dead
+look: 1 a small round tube in black bakelite, cracked. 2 a wooden cabinet, wet, split, cloth torn
+before the speaker, two bent rods. 3 a black chest as big as he, the glass broken in, a nest of
+rods and cables, something moves behind it. Grey green dead light, no pink, no clean blue.
+- a) On its Cable. He slings it round him by the cable (count: how much is let out). Light: a
+  swing. Light held: it goes round and round. Heavy: overhead into the ground, the picture jumps
+  out where it lands. Heavy held: let go, it flies, hauled back through them.
+- b) He Comes Out. A figure in the glass comes further out with each light (hand, arm, to the
+  waist) and strikes from there. Light held: it holds who is near. Heavy: it leaps out whole, runs
+  through them and is noise. Heavy held: pulls one into the glass; it goes dark, spat out.
+- c) Loud. Light: he breaks a rod off and sticks it into a foe or the ground (count: rods
+  standing). Light held: the noise, a low humming push. Heavy: turned up: a sound wave, and every
+  rod answers with its own. Heavy held: 1, 2, 3 waves, each louder, the glass splits.
+
+crows (crows.py): a passive, no weapon
+- 1, 3, 5 crows by level circle him all the time, 30 px off and more, never before or over him,
+  each with its own height and pace. On a long cooldown one dives at a foe in reach, pecks, flies
+  back to its place. Never two at once at level 1 to 3 on one foe.
+
+later in game: gate poison air (he does not breathe); fire burns twice; the change in: stiff, on his
+face, a beat of nothing, then a hand; sounds after the picks.

@@ -58,6 +58,11 @@ const kind_files = std.EnumArray(entity_mob.Kind, type).init(.{
     .cobra = @import("mob/cobra.zig"),
     .suit = @import("mob/suit.zig"),
     .demon = @import("mob/demon.zig"),
+    .berserker = @import("mob/berserker.zig"),
+    .butcher = @import("mob/butcher.zig"),
+    .sackman = @import("mob/sackman.zig"),
+    .lumberjack = @import("mob/lumberjack.zig"),
+    .headless = @import("mob/headless.zig"),
 });
 
 pub const eye = eye: {

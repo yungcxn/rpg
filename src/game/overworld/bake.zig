@@ -9,6 +9,7 @@ const game_item = @import("../item.zig");
 const entity_mob = @import("../entity/mob.zig");
 
 const painted = @import("painted.zig");
+const shore = @import("shore.zig");
 const cull = @import("engine:cull.zig");
 const draw = @import("engine:draw.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -37,6 +38,7 @@ pub fn finish(
         .pickup_item = undefined,
         .heart_piece_pos = undefined,
         .map_hash = undefined,
+        .floor_hash = undefined,
         .dummy = tile_grid.corner_of(builder.dummy_at),
         .mob_homes = undefined,
         .mob_kinds = undefined,
@@ -111,6 +113,9 @@ pub fn finish(
         grids.cover.setValue(at, builder.cover[y][x]);
         grids.water.setValue(at, painted.is_water(builder.source.kind[y][x]));
     };
+    shore.lay(builder, grids);
+    shore.banks(grids);
+    out.floor_hash = draw.content_hash(world_grid.w, world_grid.h, &grids.floor);
     out.map_hash = draw.content_hash(world_grid.w, world_grid.h, grids.texels());
     for (builder.props[0..builder.n_props]) |one| {
         if (cull.is_flat(one)) {

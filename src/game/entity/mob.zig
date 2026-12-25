@@ -52,6 +52,11 @@ const kind_files = struct {
     pub const cobra = @import("mob/cobra.zig");
     pub const suit = @import("mob/suit.zig");
     pub const demon = @import("mob/demon.zig");
+    pub const berserker = @import("mob/berserker.zig");
+    pub const butcher = @import("mob/butcher.zig");
+    pub const sackman = @import("mob/sackman.zig");
+    pub const lumberjack = @import("mob/lumberjack.zig");
+    pub const headless = @import("mob/headless.zig");
 };
 pub const Kind = std.meta.DeclEnum(kind_files);
 

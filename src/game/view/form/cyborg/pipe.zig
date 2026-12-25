@@ -29,8 +29,9 @@ const bat = @import("../../../art/form/cyborg/pipe/bat.zig");
 const hands_pipe = @import("../../../art/form/cyborg/hands/pipe.zig");
 const view_mob = @import("../../mob.zig");
 const key_bias = @import("../../key_bias.zig");
+const blink = @import("../../blink.zig");
 const hand_grip = @import("hand_grip.zig");
-const thin = @import("pipe/thin.zig");
+const thin = @import("thin.zig");
 
 /// the most sprites a frame, what is past it is not drawn
 pub const max_sprites = 800;
@@ -238,7 +239,8 @@ fn draw(
     back.begin(cam);
     pane.c = layer.pen();
     low = nowhere;
-    const grips = player.in_hand() == .pipe and player.mode == .attack;
+    const holds = player.in_hand() == .pipe and !blink.off(game);
+    const grips = holds and player.mode == .attack;
     var mine = pane.facing(player.dir);
     const shown = grips and gripped(&mine, body, player);
     const held_at = mine.own(mine.hand);

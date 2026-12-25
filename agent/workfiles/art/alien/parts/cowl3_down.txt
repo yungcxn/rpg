@@ -1,0 +1,147 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+beat look 0,0 0,0 0,0 1,0 1,0 1,0 0,0 0,0
+light 1 WWWWWWnW
+light 2 WnWWWWWW
+light 3 WWWnWWWW
+light 4 ybbbyWWy
+part root at 22 33 move still z 2
+.....WWWWyyb......
+.....WWWyWyb......
+.....WWWyWyb......
+.....WWWyWyb......
+.....WWWyWyb......
+....WWWWyWyyb.....
+....WWWyyWyyb.....
+...WWWykWWkyyb....
+..WWWyk.WWy.kyyb..
+.WWWyk..WWy..kyybb
+WWyk.k..WWy....kbb
+.k.......k........
+part trunk at 25 24 move breath z 3 cover 2
+.WWWWWWyyyb.
+WWWWWWWyyybb
+WWWyWWWWyybb
+WWWyWWWyyybb
+WWWyWWWyyybb
+.WWyWWWyyyb.
+.WWyWWWyWyb.
+..WWWWWyWyb.
+..WWWWWyWyb.
+..WWWWyyyb..
+part face at 27 16 move breath z 5
+..nnnnnnn..
+.bnnnnnnnn.
+bWnnnnnnnWn
+bWWWnnnWWWn
+bnW1WnW1Wnn
+bnnWWnWWnnn
+nnnnnnnnnnn
+nWkWkWkWkWn
+nkkkkkkkkkn
+.nWkWkWkWn.
+..nnnnnnn..
+part leaf0 at 19 26 move lag z 4
+......W...
+....WWbb..
+...Wbbbbn.
+..Wbbbbnn.
+.WWbbnnnnW
+.WbbnnnnW.
+WbbnnnnWW.
+WbnnnnnW..
+WnnnnWW...
+WnnnWW....
+nnnW......
+WnnW......
+WWbW......
+WW........
+WWW.......
+part leaf1 at 8 13 move breath z 4
+.........W...........
+.....W.WWWWWWWWW.....
+...WWbbbbbbbbbbWWW...
+.W.WbbbbbbbbbbbbbWW..
+WWWbbnnnnnnnnbbbbbbW.
+WWWWnnnnnnnnnnnbbbbbW
+.WWW.WWW.nnnnnnnnbbbb
+.........WWWnnnnnnnb.
+...........WWnnnnnnn.
+.............WWWnnn..
+................WW...
+part leaf2 at 28 5 move look z 4
+.....WW.
+....WWWW
+...Wbnn.
+..WbbnWW
+..Wbnnn.
+.WbbnnWW
+.WbbnnnW
+.WbnnnnW
+.WbnnnnW
+WbbnnnnW
+WnnnnnnW
+WnnnnnnW
+.WnnnnnW
+..Wnn...
+part leaf3 at 35 12 move lag z 4
+.......WWWWWW....
+.....WWbbbbbbbWW.
+..WWWbbbbbbbnnnWW
+..WbbbbbnnnnnnWWW
+.WbbbnnnnnnnnWWWW
+.WbbbnnnnnWWW....
+WbbnnnnnnWW......
+.bbnnnnnWW.......
+..nnnnnWW........
+...nWWW..........
+part leaf4 at 37 26 move breath z 4
+.WWWW.....
+.bbbbWW...
+nnbbbbW...
+nnnnbbbW..
+nnnnnnbbW.
+WWnnnnbbb.
+.WWnnnnbbW
+...WWnnnbW
+.....WnnbW
+......WWbW
+........WW
+.......WWW
+part armL at 18 27 on trunk move still z 8
+.....bnn
+...bnnnn
+..bnnnk.
+.bnnnk..
+.bnnk...
+bnnk....
+bnnk....
+bnn.....
+bnnn....
+n.nn....
+n.n.n...
+..n.n...
+part armR at 36 27 on trunk move still z 8
+nnn.....
+nnnnn...
+.knnnn..
+..knnnn.
+...knnnk
+....knnk
+....knnk
+....knnn
+....nnnn
+....nn.n
+...n.n.n
+...n.n..
+part tear at 29 27 move breath z 7
+nnnnn
+Wnnn4
+4WnW4
+knnnk
+Wnnn4
+.WnW.
+.nnn.
+.WnW.
+..n..
+..n..

@@ -14,10 +14,18 @@ const hands_rest = @import("../../../art/form/cyborg/hands/rest.zig");
 const cyborg_rest = @import("../../../art/form/cyborg/rest.zig");
 const Scratch = @import("../../../art/form/cyborg/Scratch.zig");
 const palette = @import("palette");
+const blink = @import("../../blink.zig");
 
 pub const max_sprites = 260;
 
 const window = 112;
+const flash = art_form_cyborg.look.hurt_flash;
+/// a hard blow turns him white but for his edge, and what he holds with him
+pub const white = blk: {
+    var map: [16]palette.Color = @splat(.snow);
+    for ([_]palette.Color{ .clear, .ink }) |kept| map[@backingInt(kept)] = kept;
+    break :blk map;
+};
 const over_body = 0.02;
 
 const Place = struct {
@@ -90,28 +98,58 @@ pub fn add(
 ) void {
     const player = &game.player;
     const arm = player.in_hand() orelse return;
+    if (blink.off(game)) return;
+    if (arm == .wheel and game.runs.wheel.out()) return;
     const shown: layout.Cell = @bitCast(body.cell);
     const index = cell_of(shown.tx, shown.ty) orelse return;
-    const size: layout.Size = @bitCast(body.size);
-    const feet = [2]f64{
-        @round(body.x) + @as(f64, @floatFromInt(size.w)) * layout.tile_px / 2,
-        @round(body.y) + 46,
-    };
+    const feet = feet_of(body);
     const place = place_of(arm);
     var scratch: Scratch = undefined;
     scratch.begin(.{ feet[0] - window / 2, feet[1] - 72 }, .{ window, 96 });
+    var lit = layer.lit_pen();
+    lit.remap = if (flashes(body)) &white else null;
+    const burning = if (flashes(body)) lit else layer.pen();
     for (0..if (arm == .fangs) 2 else 1) |k| {
-        cyborg_rest.draw(layer.lit_pen(), layer.pen(), &scratch, arm, held_at(place, .{
+        cyborg_rest.draw(lit, burning, &scratch, arm, held_at(place, .{
             .feet = feet,
             .dir = player.dir,
             .index = index,
             .second = k > 0,
             .level = player.gain,
             .t = game.tick / 2,
+            .core = game.runs.iron.loaded(),
+            .dead = game.runs.iron.dead(),
         }));
     }
     const behind = place.behind[@backingInt(facing_of(player.dir))];
     layer.put(sorted, if (behind) feet_key - over_body else feet_key + over_body);
+}
+
+/// the body shown is the white one
+pub fn flashes(body: layout.Sprite) bool {
+    const shown: layout.Cell = @bitCast(body.cell);
+    for (std.enums.values(SheetStrip.Dir)) |dir| {
+        const strip = flash.get(dir);
+        if (shown.tx == strip.tx and shown.ty == strip.ty) return true;
+    }
+    return false;
+}
+
+/// his hand where he stands, walks, dashes or is hurt, null: an arm's strip
+pub fn hand(body: layout.Sprite, dir: SheetStrip.Dir) ?[2]f64 {
+    const shown: layout.Cell = @bitCast(body.cell);
+    const index = cell_of(shown.tx, shown.ty) orelse return null;
+    const own = hands_rest.hands.at(.fist, dir, index);
+    const feet = feet_of(body);
+    return .{ feet[0] + own[0], feet[1] + own[1] };
+}
+
+fn feet_of(body: layout.Sprite) [2]f64 {
+    const size: layout.Size = @bitCast(body.size);
+    return .{
+        @round(body.x) + @as(f64, @floatFromInt(size.w)) * layout.tile_px / 2,
+        @round(body.y) + 46,
+    };
 }
 
 const Stand = struct {
@@ -123,12 +161,14 @@ const Stand = struct {
     second: bool = false,
     level: usize,
     t: usize,
+    core: ?u2 = 0,
+    dead: bool = false,
 };
 
 fn held_at(place: Place, stand: Stand) cyborg_rest.Held {
     const facing = facing_of(stand.dir);
     const way = @backingInt(facing);
-    const hand = hands_rest.hands.at(place.from, stand.dir, stand.index);
+    const own_hand = hands_rest.hands.at(place.from, stand.dir, stand.index);
     const off = place.off[way];
     const ahead: f64 = if (stand.dir == .left) -1 else 1;
     const angle = place.deg[way];
@@ -139,12 +179,14 @@ fn held_at(place: Place, stand: Stand) cyborg_rest.Held {
     };
     return .{
         .at = .{
-            stand.feet[0] + hand[0] + ahead * off[0],
-            stand.feet[1] + @min(hand[1] + off[1], ground - place.reach[way]),
+            stand.feet[0] + own_hand[0] + ahead * off[0],
+            stand.feet[1] + @min(own_hand[1] + off[1], ground - place.reach[way]),
         },
         .deg = if (stand.dir == .left) 180 - own else own,
         .level = stand.level,
         .t = stand.t,
+        .core = stand.core,
+        .dead = stand.dead,
         .grown = place.grown[way],
         .broad = place.broad[way],
         .floor = stand.feet[1] + ground,
@@ -216,6 +258,38 @@ test "at rest: every arm at every level in every facing shows, inside its sprite
             layer.begin(.{ 0, 0 });
             add(&sorted, &layer, &game, body, 100);
             try t.expect(sorted.n > 0 and sorted.n <= max_sprites);
+        }
+    };
+}
+
+test "at rest: white from a blow his arm is as white as he is, only its edge stays ink" {
+    const t = std.testing;
+    const cell = @import("engine:sheet/cell.zig");
+    var game = Game.init();
+    @import("../../../system/test_util.zig").arena(&game, &.{}, &.{});
+    game.player.form = .cyborg;
+    game.skilltree.arms_undrawn = true;
+    game.runs.iron.core.heat = 3;
+    var layer: Layer = undefined;
+    for (std.enums.values(arm_band.Arm)) |arm| for (std.enums.values(SheetStrip.Dir)) |dir| {
+        game.player.arms.held = arm;
+        game.player.dir = dir;
+        for ([_]SheetStrip.Strips{ art_form_cyborg.look.hurt, flash }) |strips| {
+            const strip = strips.get(dir);
+            const body = cell.sprite(100, 60, cell.at(strip.tx, strip.ty), strip.w, strip.h);
+            var buffers: Sorted.Buffers(2 * max_sprites, 0) = .{};
+            var sorted = buffers.sorted();
+            layer.begin(.{ 0, 0 });
+            add(&sorted, &layer, &game, body, 100);
+            try t.expect(sorted.n > 0);
+            var all_white = true;
+            for (sorted.items[0..sorted.n]) |item| {
+                const size: layout.Size = @bitCast(item.s.size);
+                const tone: palette.Color = @fromBackingInt(@intCast(size.tint));
+                all_white = all_white and !size.unlit and (tone == .snow or tone == .ink);
+            }
+            errdefer std.debug.print("{t} {t}\n", .{ arm, dir });
+            try t.expectEqual(strip.tx == flash.get(dir).tx, all_white);
         }
     };
 }

@@ -789,7 +789,7 @@ fn explore_grip() !usize {
             .throw = g.throw,
         }).beat())) return error.Invariant;
         var p = sim.Player.init(center);
-        p.grip = g.height();
+        p.grip = .{ .high = g.height() };
         for (0..input_count()) |k| {
             const in = input_at(k);
             const n = step(p, in);
@@ -797,7 +797,7 @@ fn explore_grip() !usize {
                 std.debug.print("grip tick {}: input {} moved the player\n", .{ g.tick, k });
                 return error.Invariant;
             }
-            const held = @as(f32, @floatFromInt(p.grip.?)) / fixed.one;
+            const held = @as(f32, @floatFromInt(p.grip.?.high)) / fixed.one;
             if (!n.invulnerable() or n.hop_lift() != held) return error.Invariant;
         }
     }

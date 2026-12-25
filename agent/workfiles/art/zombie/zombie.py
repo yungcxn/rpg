@@ -21,7 +21,12 @@ def turned(px, at, deg):                            # whole px, nearest, round a
             if c: out[X + ax, Y + ay] = c
     return out
 @functools.lru_cache(maxsize=None)
-def layers(level, f, walk):
+def layers(level, f, walk):                         # level 2 and 3 wear the thorn (thorn.py), but for the picked walk's own frames
+    L = plain(level, f, walk)
+    if level == 1 or walk or f == 'up': return L
+    import thorn; return thorn.cut(level, f, L, sets.r6sets.BR)
+@functools.lru_cache(maxsize=None)
+def plain(level, f, walk):
     """[(role, sides that get ink, [px of each of 8 frames])], low to high; the up view comes from bodies/up.py when it is there, else from the front"""
     if f == 'up': return up_layers(level, walk)
     F = sets.make('b', f, level, False, walk); out = []
@@ -108,10 +113,13 @@ def cell(level, f, p, held=None, off=None, under=None, over=None):
     for which, hand, thing in ((1, p.far, off), (0, p.near, held)):
         if hand is None or ('far' if which else 'near') in p.hide: continue
         px, at, w = arm(f, hand, which, p); posed['far' if which else 'near'] = (px, thing(at) if thing else {}, at, w)
+    if level > 1 and 'bush' not in p.hide: import thorn; bush = thorn.bush(level, f, getattr(p, 't', 0))
+    else: bush = {}
     lean = lambda px: {(x + round(-(y + 4 - s) * k) if y < -4 + s else x, y): c for (x, y), c in px.items()} if abs(k) > .01 else px
     def limb(n):
         px, th, at, w = posed[n]; g.update(th); ringed(g, px, 'lrud')
         if n == 'near' and 'ring' not in p.hide and f != 'up' or n == 'far' and f == 'up' and 'ring' not in p.hide: ringed(g, iron(w), 'lrud')
+    if f != 'up': g.update(lean(moved(bush, 0, s)))
     if f == 'up': [limb(n) for n in posed]
     elif 'far' in posed and f == 'right': limb('far')
     for role, sides, fr in layers(level, f, p.walk is not None):
@@ -132,6 +140,7 @@ def cell(level, f, p, held=None, off=None, under=None, over=None):
         ringed(g, px, sides)
     if f == 'right' and 'near' in posed and 'head' in p.hide: limb('near')
     if f == 'down': [limb(n) for n in posed]
+    if f == 'up': g.update(moved(bush, 0, s))
     for (x, y), c in list(g.items()):
         if c != 'k':
             for dx, dy in SIDES.values(): g.setdefault((x + dx, y + dy), 'k')
@@ -151,7 +160,7 @@ def ankle_at(level, f, p):
 if __name__ == '__main__':                          # at rest and in the picked walk he is the pick
     from PIL import Image; bad = 0
     for f in ('down', 'right'):
-        for l in (1, 2, 3):
+        for l in (1,):                              # 2 and 3 wear the thorn: thorn.py checks them
             im = [r for r in sets.make('b', f, l, False).frames()]
             for i in range(8):
                 want = {(x - CX, y - FEET): c for y, r in enumerate(im[i]) for x, c in enumerate(r) if c != '.'}; got = {a: c for a, c in cell(l, f, Pose(i=i)).px.items() if a[1] <= 1}; n = [a for a in set(want) | set(got) if want.get(a) != got.get(a)]; bad += len(n)

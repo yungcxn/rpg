@@ -220,12 +220,17 @@ def x_fire(m, at, ang, L, f):
 EXTRA = dict(grazer=x_shears, collie=x_hound, banger=x_horn, tripod=x_lens, ogre=x_studs, cobra=x_snake, suit=x_case, demon=x_fire)
 import body_cast
 _way = body_cast.way_now
-def way_now(s, p, f, level, i):                      # our own bend in his tail: out behind him, or in under him
-    W = _way(s, p, f, level, i); k = getattr(s, 'lash', 0) if s else 0
-    if not k or s.lying: return W
-    n = len(W); c = round(n * .42); R = W[c]; X, H = s.tailto; return [w if j < c else tuple(lerp(a, b, k) for a, b in zip(w, (lerp(R[0], X, u), lerp(R[1], 0, u), lerp(R[2], H, u) + 6 * math.sin(math.pi * u)))) for j, w in enumerate(W) for u in ((j - c) / (n - 1 - c),)]
+def way_now(s, p, f, level, i):                      # our own bends in his tail: the arch opened by the shape that hangs in its hand, and out behind him or in under him
+    W = _way(s, p, f, level, i)
+    if not s or s.lying or not (s.load or s.lash): return W
+    n = len(W); c = round(n * .42); R = W[c]; g = 1 if W[-1][0] > 0 else -1; out = W[:c]
+    for j in range(c, n):
+        u = (j - c) / (n - 1 - c); w = W[j]
+        for X, H, B, k in ((28 * g, 17, 15, .82 * s.load), (*s.tailto, 6, s.lash)): w = tuple(lerp(a, b, k) for a, b in zip(w, (lerp(R[0], X, u), lerp(R[1], 0, u), lerp(R[2], H, u) + B * math.sin(math.pi * u))))
+        out.append(w)
+    return out
 body_cast.way_now = way_now
-Alien.lash = 0; Alien.tailto = (-36, 9)
+Alien.lash = Alien.load = 0; Alien.tailto = (-36, 9)
 def tailblow(c, me, m, after_=0):                    # level 3: a light, and the oldest shape strikes by itself who stands behind him
     k = [n for n in m.know if n != m.name][::-1]; q = [f for f in c.foes if not f.hidden and not f.grip and -72 < (f.x - me.x) * me.f < -14 and abs(f.y - me.y) < 16]
     if me.level < 3 or len(k) < 2 or not q: return
@@ -237,12 +242,10 @@ def tailblow(c, me, m, after_=0):                    # level 3: a light, and the
     for i in range(4): yield
     for i in range(8): me.lash = 1 - EASE['both']((i + 1) / 8); yield
     me.lash = 0
-def tail(me):                                        # where his third hand is, level 3
-    import body_cast as b; q = b.way_now(me, me.live(), 'right', 3, me.live().i % 8)[-1]; return q[0], q[1] - q[2]
-def older(me):                                       # a hand more each level, a shape more: the one before in the far hand, the first in the hand of his tail
+def older(me):                                       # a hand more each level, a shape more: the one before in the far hand, the first hangs from the hand of his tail
     m = me.c.metal; k = [n for n in m.know if n != m.name][::-1]
     if len(k) < 2 or me.level < 3 or me.flow: return {}
-    x, y = tail(me); u = max(0, min(1, me.lash)); return m.kept(k[1], (x - 2 * u, y - 5 * (1 - u)), lerp(-100, -182, u), .62)
+    x, y = body_cast.palm(me); u = max(0, min(1, me.lash)); g = 1 if x > 0 else -1; return m.kept(k[1], (x - 2 * u, y - 4 - 3 * u), lerp(90 - 28 * g, 178, u), .62)
 # ---- foes: the game's own frames, never turned or bent
 class Mob(mob.Mob):
     keep = 22; carry = None; flee = False; free = False; life_ = 5; act_ = None; burn = 0; ill = 0
@@ -285,10 +288,11 @@ class Mob(mob.Mob):
     def scrap(s, way=1):
         if s.hidden: return
         s.stunned = 0; s.flash = 0; shatter(s.c, s, 5, 1.7, None, 1.6, 26, 3, way * 1.1); s.c.burst('steel', s.x, s.y, s.high, 4, 2.2, 0 if way > 0 else 180, 120, lift=2.2, shape='shard', rest=16, streak=0, life=22)
+WHO = 'casta'                                        # metal.py puts one of its three here
 STANCE = dict(right=(P(near=(13, -11)), -50), down=(P(near=(-11, -8)), -112), up=(P(near=(11, -8)), -68))
 G = lambda t, **k: dict(cast=dict(turn=-t * .5))
 class Cast(Alien):
-    def tick(s): super().tick(); s.c.metal.tick(s)
+    def tick(s): super().tick(); m = s.c.metal; m.tick(s); s.load += ((s.level > 2 and sum(n != m.name for n in m.know) > 1) - s.load) * (1 if s.c.t < 3 else .25)
     def go(s, dx, dy=0, run=False, hold=None, ang=None, **k):       # the metal is carried low and ahead, off his face
         a = (-14 if run else -36) if ang is None else ang; hold = hold or dict(near=(14, -7 if run else -9))
         for _ in super().go(dx, dy, run=run, hold=hold, **k): s.ang += max(-9, min(9, (a - s.ang) * .3)); yield
@@ -302,7 +306,7 @@ def stage_(level, foes=(), x=46, y=70, shape='home', seed=5):
     c = Stage(seed=seed); m = Metal(c, level, shape); m.busy = m.away = 0; m.lit = 0
     m.kept = lambda n, at, ang, k: cast(rot(Cell(cutout('collie', 'walk', 3, 16, -18, -6, (9, -12))), 0).px, level) and lay(cast(cutout('collie', 'walk', 3, 16, -18, -6, (4, -10)), level), at) if n == 'collie' else lay(cast(cutout('suit', 'walk', -7, 9, -13, -2, (1, -13)), level), at) if n == 'suit' else small(m, n, at, ang, k)
     def far(at, a, me): k = [n for n in m.know if n != m.name][::-1]; return m.kept(k[0], at, 8 if at[0] > 5 else 172, .62) if k and level > 1 else {}
-    me = Cast(c, x, y, 'casta', level, 'right', STANCE['right'][0], lambda at, a, me: m.px(at, a, me.f), far, ang=STANCE['right'][1]); me.under.append(older); me.shade = 12
+    me = Cast(c, x, y, WHO, level, 'right', STANCE['right'][0], lambda at, a, me: m.px(at, a, me.f), far, ang=STANCE['right'][1]); me.under.append(older); me.shade = 12
     F = [Mob(c, *f) for f in foes]
     for i in range(24): m.c.t += 1; m.tick(me)
     m.way.clear(); return c, me, m, F
@@ -549,8 +553,17 @@ def pigeonhole(c, me, m, heavy=False, S_=1.0, key='auto'):      # an open V: a s
     f = m.meal; yield from me.play(Key(P(sink=4, lean=-.3, near=(10, -13), head=(-2, 0), hang=G(-24)), 8, -4, 'both', ang=-24)); me.tremble = 1; yield from wait(4); me.tremble = 0; m.open = 14; yield from me.play(Key(P(sink=2, lean=.36, near=(18, -13), head=(6, 3), hang=G(30)), 2, 5, 'snap', ang=0, smear=True)); f.grip = f.carry = None; f.x, f.y, f.lift = me.x + me.f * (14 + m.len()), me.y, 8; m.lit = 0; splash(c, f.x, f.y, 11, 0 if me.f > 0 else 180, 1.0, 70); c.jolt = 3; f.life_ = 1; yield from thrown(c, me, f, 7, 13, .4); f.scrap(me.f) if not f.hidden else None; m.open = 0; yield from me.settle(6)
 def ogre(c, me, m, heavy=False, S_=1.0, key='auto'):            # the club comes from behind, low, and knocks one away; heavy: it ploughs in and the crack runs on
     LOW = P(sink=4, lean=.3, near=(17, -13), head=(5, 2), hang=G(30)); BK = P(sink=3, lean=-.36, near=(-2, -13), head=(-3, 1), hang=G(-30))
-    if not heavy: yield from blow(me, m, 165, -20, BK, LOW, (8, 4, 4, 7), near_to(me, c, m), key='light' if key else None, on_=lambda: [(bite(c, f, me.f * 5, 2.4, 1.1, way=-30, wide=170, stun=26, dmg=2, jolt=4)) for f in reach_(c, m, 4)[:2]]); return
-    keys.tap('heavy') if key else None; m.to('ogre', 9, 1.25 * S_); yield from me.play(Key(P(sink=5, lean=-.25, near=(6, -8), head=(-3, 1), hang=G(-24)), 9, -7, 'both', ang=2)); me.tremble = 1; yield from wait(2); me.tremble = 0; me.smearing = True; f0 = first(c); yield from me.play(Key(P(sink=6, lean=.42, near=(18, -7), head=(7, 3), hang=G(40)), 3, max(4, min(15, (f0.x - me.x) * me.f - 12 - m.len() * .7)) if f0 else 15, 'into', ang=9, smear=True)); [bite(c, f, me.f * 1.6, 3.4, 1.1, 6, -60, 160, 28, 4, 4) for f in reach_(c, m, -6)]; x0 = me.x + me.f * (14 + m.len() * .8); far = (150 - x0) if me.f > 0 else x0 - 26; far = min(78, far); c.go(crack(c, me, x0, me.y + 2, far, S_)); c.jolt = 5; sod(c, x0, me.y, 12); yield from me.play(Key(P(sink=5, lean=.36, near=(17, -9), head=(6, 3)), 12 if key else 7, 0, ang=12)); m.to('ogre', 8 if key else 3, 1.0); yield from me.settle(8 if key else 2)
+    if not heavy: yield from blow(me, m, 165, -20, BK, LOW, (8, 4, 4, 7), near_to(me, c, m), key='light' if key else None, on_=lambda: [(bite(c, f, me.f * 5, 2.4, 1.1, way=-30, wide=170, stun=26, dmg=2, jolt=4), f.big and c.go(shoved(f, 30 * me.f, 9))) for f in reach_(c, m, 4)[:2]]); return
+    room = lambda f: (f.x - me.x) * me.f - (16 if f.big else 9) - 24 - m.len()      # the club lands on free ground before who stands there, the crack runs in under him
+    keys.tap('heavy') if key else None; m.to('ogre', 9, 1.25 * S_); f0 = first(c); L_ = max(g[0] for g in SHAPES['ogre']) * SL[m.level - 1] * 1.25 * S_; need = room(f0) + m.len() - L_ if f0 else 8; back_ = max(7, min(40, 4 - need, (me.x - 26) if me.f > 0 else 150 - me.x)); yield from me.play(Key(P(sink=5, lean=-.25, near=(6, -8), head=(-3, 1), hang=G(-24)), 9, -back_, 'both', ang=2)); me.tremble = 1; yield from wait(2); me.tremble = 0; me.smearing = True; f0 = first(c); yield from me.play(Key(P(sink=6, lean=.42, near=(18, -7), head=(7, 3), hang=G(40)), 3, max(3, min(15, room(f0))) if f0 else 15, 'into', ang=9, smear=True)); x0 = me.x + me.f * (16 + m.len()); far = (150 - x0) if me.f > 0 else x0 - 26; far = min(78, far); c.go(crack(c, me, x0, me.y + 2, far, S_)); c.jolt = 5; sod(c, x0, me.y, 12); yield from me.play(Key(P(sink=5, lean=.36, near=(17, -9), head=(6, 3)), 12 if key else 7, 0, ang=12)); m.to('ogre', 8 if key else 3, 1.0); yield from me.settle(8 if key else 2)
+def shoved(f, dx, n):                                 # a big one is driven back over the grass, upright
+    for i in range(n): f.x += dx * (EASE['out']((i + 1) / n) - EASE['out'](i / n)); i % 3 == 0 and f.c.burst('turf', f.x, f.y, 0, 2, 1.2, 180 if dx > 0 else 0, 60, lift=.8, shape='leaf', rest=14, glow=False); yield
+def heaved(c, f, way):                                # the crack comes under him: up he goes whole; is it his end he breaks in the air
+    last = f.hits + 4 >= f.life_; f.life_ += 99 * last; bite(c, f, way * (.4 if last else 1.2), 0 if last else 4, 1.0, 4, -90, 140, 28, 4, 4)
+    if not last: return
+    f.grip = True
+    for i in range(8): f.lift = 18 * EASE['out']((i + 1) / 8); f.flash = 2 if i < 3 or i > 5 else 0; yield
+    c.jolt = 4; f.grip = False; f.scrap(way)
 def crack(c, me, x0, y, far, S_=1.0):                 # the ground tears away from him, step by step, black teeth stand up out of it, then it shuts
     n = round(far / 6); R = random.Random(c.t); T = [(x0 + me.f * 6 * i, y + R.uniform(-2.5, 2.5), R.uniform(.7, 1.25) * (9 + 9 * i / n) * S_, R.uniform(-22, 22)) for i in range(n + 1)]; t0 = c.t; got = []
     def d(sc, t):
@@ -566,7 +579,7 @@ def crack(c, me, x0, y, far, S_=1.0):                 # the ground tears away fr
     for i in range(round(n * .8) + 2):
         q = x0 + me.f * 6 * i / .8; i % 2 == 0 and sod(c, q, y, 7, 5); c.jolt = max(c.jolt, 2)
         for f in c.foes:
-            if not f.hidden and f not in got and abs(f.x - q) < 11 + f.w * .4 and abs(f.y - y) < 14: got.append(f); bite(c, f, me.f * 1.2, 4, 1.0, 4, -90, 140, 28, 4, 4)
+            if not f.hidden and f not in got and (abs(f.x - q) < 11 + f.w * .4 or i == 0 and 0 < (f.x - me.x) * me.f < (q - me.x) * me.f) and abs(f.y - y) < 14: got.append(f); c.go(heaved(c, f, me.f))
         yield
 def cobra(c, me, m, heavy=False, S_=1.0, key='auto'):           # a neck with a hood: it bites as he does, venom stays in; heavy: a glob, where it lands a pool
     if not heavy:
@@ -662,11 +675,11 @@ CAST_ = dict(                                        # who teaches: where, whenc
     banger=((90, 70), (98, 70), ((124, 82, 'crab'), (130, 58, 'grazer')), 'hold light on a banger: its horn', 'light: the mouth of it shoves', 'heavy: the blast, a cone, it throws him back'),
     tripod=((92, 66), (100, 58), ((116, 76, 'crab'), (134, 62, 'grazer')), 'hold light on a tripod: three legs, an eye', 'light: three legs stab at once', 'heavy: the eye counts three, then the burst'),
     pigeonhole=((84, 52), (92, 48), ((112, 76, 'crab'), (142, 72, 'grazer')), 'hold light on a pigeonhole: a jaw of boards', 'light: it shuts on a small one and keeps it', 'heavy: it spits it out again'),
-    ogre=((90, 70), (90, 70), ((124, 78, 'crab'), (142, 66, 'grazer')), 'hold light on an ogre: its club', 'light: a blow from behind, low', 'heavy: he drives it in, the crack runs on'),
+    ogre=((86, 70), (86, 70), ((136, 78, 'crab'), (152, 66, 'grazer')), 'hold light on an ogre: its club', 'light: a blow from behind, low', 'heavy: he drives it in, the crack runs on'),
     cobra=((84, 54), (96, 50), ((98, 74, 'crab'), (126, 74, 'grazer')), 'hold light on a cobra: hood and fang', 'light: it bites, the venom stays in', 'heavy: a glob, where it lands a pool'),
     suit=((88, 70), (92, 64), ((118, 80, 'crab'), (124, 60, 'grazer')), 'hold light on a suit: its case', 'light: the case, swung', 'heavy: poison to all but him and the suit'),
-    demon=((84, 54), (92, 50), ((94, 74, 'crab'), (122, 68, 'grazer'), (142, 74, 'kite')), 'hold light on a demon: a blade that takes fire', 'light: each blow lights a flame on it', 'heavy: he throws as many as are lit'))
-GOES = ('pigeonhole', 'cobra', 'demon')              # what these teach is tried on others, they make off
+    demon=((84, 54), (92, 50), ((94, 74, 'crab'), (122, 68, 'grazer'), (142, 74, 'kite')), 'hold light on a demon: a blade for fire', 'light: each blow lights a flame on it', 'heavy: he throws as many as are lit'))
+GOES = ('pigeonhole', 'cobra', 'demon', 'tripod')              # what these teach is tried on others, they make off
 def gallery(kind):
     def scene_(level):
         (tx, ty), (fx, fy), more, *say = CAST_[kind]; c, me, m, F = stage_(level, [(fx, fy, kind), *more], x=40); X = me.x; T = F[0]; T.way = (tx, ty); T.speed = 2.6 if kind == 'collie' else 1.6
@@ -700,8 +713,8 @@ def a_light(level):                                  # 1 one shape; 2 a shape a 
             keys.say('the sail goes to his other hand'); yield from learn(c, me, m, F[1]); yield from me.settle(4); quiet(F); A = comes(186, 70, 'grazer', 44, 0, 3); F[1].life_ = 1; yield from wait(8)
             keys.say('light: the hound out of one hand'); yield from collie(c, me, m); keys.say('light again: the sail out of the other'); m.to('kite', 5); A.seek(36, 0, 2); yield from me.settle(3); yield from kite(c, me, m); m.to('collie', 6)
         else:
-            keys.say('a third shape: the first goes to his tail'); yield from learn(c, me, m, F[0]); yield from me.settle(3); quiet(F); F[0].life_ = 1; A = comes(-14, 72, 'crab', 44, 1, 3); yield from wait(15)
-            keys.say('light: the sail ahead, his tail behind'); yield from kite(c, me, m); quiet([A]); yield from wait(4); keys.say('one press, and two are struck'); B = comes(-12, 72, 'grazer', 42, 0, 3.2); E_ = comes(186, 70, 'crab', 42, 0, 3.2); yield from wait(20); quiet([B, E_]); yield from kite(c, me, m); yield from wait(6)
+            keys.say('a third shape: the first goes behind him'); yield from learn(c, me, m, F[0]); yield from me.settle(3); quiet(F); F[0].life_ = 1; A = comes(-14, 72, 'crab', 44, 1, 3); yield from wait(15)
+            keys.say('light: the sail ahead, the first behind'); yield from kite(c, me, m); quiet([A]); yield from wait(4); keys.say('one press, and two are struck'); B = comes(-12, 72, 'grazer', 42, 0, 3.2); E_ = comes(186, 70, 'crab', 42, 0, 3.2); yield from wait(20); quiet([B, E_]); yield from kite(c, me, m); yield from wait(6)
         yield from me.stand(4); yield from home(c, me, m, X)
     return film(c, go())
 def called(c, me, m, order):                         # heavy held: he draws up, the metal runs through all it holds, one a stage
@@ -709,10 +722,10 @@ def called(c, me, m, order):                         # heavy held: he draws up, 
     for i, n in enumerate(order): keys.stage(i + 1); m.to(n, 3, .8); splash(c, me.x + me.f * 16, me.y, 34, -90, .5, 260, 5); yield from me.play(Key(UP, 8 if len(order) == 1 or i == len(order) - 1 else 4))
     keys.let('heavy'); yield from me.play(Key(P(sink=3, near=(12, -14)), 3, how='into', ang=-50))
 def a_heavy(level):                                  # tap and held are two deeds: 1 rebounds | its claws catch, the shell flings; 2 the sail | herded, then carried off; 3 the blast | herded, thrown up, blown off
-    K = [('crab',), ('collie', 'kite'), ('collie', 'ogre', 'banger')][level - 1]; X = (74, 44, 50)[level - 1]; c, me, m, F = stage_(level, [[(126, 70), (22, 73, 'grazer')], [(100, 82, 'grazer'), (108, 60, 'crab')], [(98, 64, 'collie'), (116, 80, 'kite')]][level - 1], x=X); know(m, *K); quiet(F)
+    K = [('crab',), ('collie', 'kite'), ('collie', 'ogre', 'banger')][level - 1]; X = (74, 44, 62)[level - 1]; c, me, m, F = stage_(level, [[(126, 70), (22, 73, 'grazer')], [(100, 82, 'grazer'), (108, 60, 'crab')], [(108, 64, 'collie'), (126, 80, 'kite')]][level - 1], x=X); know(m, *K); quiet(F)
     for f in F: f.life_ = 2
     def go():
-        yield from me.stand(6); keys.say(('heavy: he rolls, from one to the next', 'heavy: the newest, the sail sweeps all off', 'heavy: the newest, the blast')[level - 1]); yield from SKILL[K[-1]](c, me, m, True)
+        yield from me.stand(4 if level > 2 else 6); keys.say(('heavy: he rolls, from one to the next', 'heavy: the newest, the sail sweeps all off', 'heavy: the newest, the blast')[level - 1]); yield from SKILL[K[-1]](c, me, m, True)
         if abs(X - me.x) > 3: yield from me.go(X - me.x, 0, turn=False, run=True)
         yield from me.settle(3); new = [Mob(c, 186 + 14 * i, (72, 64, 78)[i], k) for i, k in enumerate((('grazer', 'crab', 'collie'), ('crab', 'kite', 'grazer'), ('crab', 'grazer', 'collie'))[level - 1])]
         for i, f in enumerate(new): f.free = True; f.seek(((34, 54, 74), (48, 70, 92), (46, 66, 88))[level - 1][i], ((1, -4, 5), (3, -10, 10), (2, -9, 9))[level - 1][i], 4); f.life_ = 99
@@ -736,15 +749,19 @@ def a_big(level):                                    # the banger: it drives him
     return film(c, go())
 def a_fight(level):                                  # three shapes, an ogre; the leap past it, a fourth shape, all of them on it
     X = 42; c, me, m, F = stage_(level, [(82, 70, 'crab')], x=X); know(m, 'grazer', 'collie', 'demon'); quiet(F); F[0].life_ = 3; X = me.x
+    def tries(O):                                    # it has turned and winds up again; the hound gets it before the club falls
+        O.tried = True; yield from wait(12); O.show = 'wind'
+        while O.tried: O.stunned = 0; O.shake = c.t % 4 < 2; yield
+        yield from wait(4); O.shake = 0; O.show = None; bite(c, O, -1.2, 0, 1.0, stun=40, jolt=3)
     def go():
-        yield from me.stand(4); keys.say('light: a flame a blow, his tail strikes behind'); A = Mob(c, -12, 72, 'grazer', 'right'); A.free = True; A.life_ = 2; A.seek(42, 0, 2.2); O = Mob(c, 214, 70, 'ogre'); O.free = True; O.life_ = 99; O.speed = 4; O.way = lambda: (max(90, me.x + 42), 70)
+        yield from me.stand(4); keys.say('light: a flame a blow, and one behind him'); A = Mob(c, -12, 72, 'grazer', 'right'); A.free = True; A.life_ = 2; A.seek(42, 0, 2.2); O = Mob(c, 214, 70, 'ogre'); O.free = True; O.life_ = 99; O.speed = 4; O.way = lambda: (max(84, me.x + 40), 70)
         yield from demon(c, me, m); yield from demon(c, me, m); A.way = None; yield from demon(c, me, m); yield from me.settle(3)
         for _ in range(24):
             if O.x < me.x + 48: break
             yield
-        O.way = None; O.free = False; keys.say('the ogre swings, and he is behind it'); c.go(O.strike(None, 9, 3)); keys.stick(1); yield from wait(3); m.hide = True; yield from me.dash(138 - me.x); m.hide = False; keys.stick(-1); yield from turned(me, m, 'left')
-        keys.stick(); keys.say('hold light: he takes its club'); yield from learn(c, me, m, O); O.way = None; B = [Mob(c, -14, 62, 'crab', 'right'), Mob(c, -26, 82, 'grazer', 'right')]
+        O.way = None; O.free = False; keys.say('the ogre swings, and he is behind it'); c.go(O.strike(None, 9, 3)); keys.stick(1); yield from wait(3); m.hide = True; yield from me.dash(128 - me.x); m.hide = False; keys.stick(-1); yield from turned(me, m, 'left')
+        keys.stick(); keys.say('hold light: he takes its club'); yield from learn(c, me, m, O); O.way = None; O.dir = 'right'; c.go(tries(O)); B = [Mob(c, -14, 62, 'crab', 'right'), Mob(c, -26, 82, 'grazer', 'right')]
         for i, b in enumerate(B): b.free = True; b.life_ = 3; b.way = (56 - 20 * i, (62, 80)[i]); b.speed = 3.4
-        keys.say('hold heavy: all three, on it'); yield from called(c, me, m, ('collie', 'demon', 'ogre')); quiet(B); [setattr(b, 'life_', 1) for b in B]; m.to('collie', 2); yield from collie(c, me, m, True, .8, None, 12, O.x - 42); m.to('demon', 3); m.lit = 3; yield from demon(c, me, m, True, 1.1, None); m.lit = 0; O.life_ = 1; m.to('ogre', 3); keys.say('the crack ends it'); yield from ogre(c, me, m, True, 1.1, None); yield from home(c, me, m, X, 70, 6)
+        keys.say('hold heavy: all three, on it'); yield from called(c, me, m, ('collie', 'demon', 'ogre')); quiet(B); [setattr(b, 'life_', 1) for b in B]; m.to('collie', 2); O.tried = False; yield from collie(c, me, m, True, .8, None, 12, O.x - 42); m.to('demon', 3); m.lit = 3; c.go(shoved(O, 50 - O.x, 26)); yield from demon(c, me, m, True, 1.1, None); m.lit = 0; O.life_ = 1; m.to('ogre', 3); keys.say('the crack ends it'); yield from ogre(c, me, m, True, .8, None); yield from home(c, me, m, X, 70, 6)
     return film(c, go())
 SCENES = dict(arms=arms, a_light=a_light, a_heavy=a_heavy, a_big=a_big, a_fight=a_fight, **{f'learn_{k}': gallery(k) for k in CAST_}); LEVELS = {'a_big': (2,), 'a_fight': (3,), **{f'learn_{k}': (2,) for k in CAST_}}

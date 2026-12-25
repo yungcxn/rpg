@@ -106,6 +106,12 @@ pub fn build(b: *std.Build) void {
         twin(b, on_demand.page, optimize),
         twin(b, runner, optimize),
     };
+    // one part's tests in seconds, while it is built: -Donly="iron: "
+    const only = b.option([]const u8, "only", "the names test-only runs");
+    const one = b.addTest(.{ .root_module = game, .filters = &.{only orelse "no test"} });
+    const one_run = b.addRunArtifact(one);
+    one_run.setCwd(b.path("."));
+    b.step("test-only", "The game's tests named by -Donly").dependOn(&one_run.step);
     // each engine file with tests is a test root of its own (tool/engine.zig Table.tested)
     for (&[_][]const *std.Build.Module{ &test_mods, engine.game.tested }) |mods| for (mods) |mod| {
         const t = b.addTest(.{ .root_module = mod });
@@ -482,6 +488,7 @@ fn overworld(
     }));
     run.addFileArg(b.path("assets/map.png"));
     run.addFileArg(b.path("assets/map_height.png"));
+    run.addFileArg(b.path("assets/map_floor.png"));
     return .{
         .lists = run.addOutputFileArg("overworld.bin"),
         .grids = run.addOutputDirectoryArg("grids").path(b, "grids.zig"),

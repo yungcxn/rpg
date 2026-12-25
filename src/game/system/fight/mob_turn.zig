@@ -26,6 +26,11 @@ const fight_mob_ogre = @import("mob/ogre.zig");
 const fight_mob_cobra = @import("mob/cobra.zig");
 const fight_mob_suit = @import("mob/suit.zig");
 const fight_mob_demon = @import("mob/demon.zig");
+const fight_mob_berserker = @import("mob/berserker.zig");
+const fight_mob_butcher = @import("mob/butcher.zig");
+const fight_mob_sackman = @import("mob/sackman.zig");
+const fight_mob_lumberjack = @import("mob/lumberjack.zig");
+const fight_mob_headless = @import("mob/headless.zig");
 const Bresenham = @import("engine:Bresenham.zig");
 const layout = @import("engine:shader/layout.zig");
 const vecmath = @import("engine:vecmath.zig");
@@ -69,8 +74,11 @@ pub fn step(scene: Scene, closed: []const u32, men: []Crewman, hoods: []const Ho
         view,
         entity_mob.band_padding_px,
     );
+    // who hauls the player takes hold again on each of his turns
+    if (scene.grip.* == null) scene.player.grip = null;
     var annoy: Annoy = .{ .men = men, .hoods = hoods };
     annoy.gather(scene);
+    fight_mob_headless.listen(scene);
     for (0..scene.mobs.n) |i| {
         if (scene.mobs.asleep(i)) {
             scene.mobs.rest(i);
@@ -82,6 +90,7 @@ pub fn step(scene: Scene, closed: []const u32, men: []Crewman, hoods: []const Ho
         }
     }
     fight_mob_loose.step(scene);
+    fight_mob_lumberjack.trees(scene);
     poison(scene);
     burn(scene);
     blows_answered(scene);
@@ -100,11 +109,14 @@ fn turn(
     if (limps(scene, i)) return;
     const winding = scene.mobs.state[i] == .windup;
     const aim = annoy.aim(scene, i, player_at);
+    const point = annoy.point(scene, aim, player_at);
+    const deaf = scene.mobs.kind[i] == .headless;
+    const target = if (deaf) fight_mob_headless.after(scene, i, aim, point) else point;
     // set in place and taken back: a copy of the walls would grow with the map
     for (closed) |tile| scene.solid.set(tile);
     const event = scene.mobs.update(
         i,
-        annoy.point(scene, aim, player_at),
+        target,
         scene.tick,
         scene.solid,
         &game_overworld.grids.cover,
@@ -153,6 +165,11 @@ fn of_kind(scene: Scene, i: usize, event: ?entity_mob.Event, at: @Vector(2, i32)
         .cobra => fight_mob_cobra.turned(scene, i, event, at),
         .suit => fight_mob_suit.turned(scene, i, event),
         .demon => fight_mob_demon.turned(scene, i, event, at),
+        .berserker => fight_mob_berserker.turned(scene, i, event, at),
+        .butcher => fight_mob_butcher.turned(scene, i, event),
+        .sackman => fight_mob_sackman.turned(scene, i, event, at),
+        .lumberjack => fight_mob_lumberjack.turned(scene, i, event),
+        .headless => fight_mob_headless.turned(scene, i, event),
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
     }
 }
@@ -168,6 +185,9 @@ fn blows_answered(scene: Scene) void {
             .suit => fight_mob_suit.struck(scene, i),
             // each blow lights a flame on him, heard as it catches
             .demon => {},
+            .berserker => fight_mob_berserker.struck(scene, i),
+            // skull and steel ring by the blow's own clink; cloth and straw have no voice yet
+            .butcher, .sackman, .lumberjack, .headless => {},
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
         }
     }
@@ -273,6 +293,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim, men: []Crewman) void {
         hurt.afflict(scene, kind, rule.ticks, rule.max);
     };
     if (hurts and scene.mobs.kind[i] == .suit) fight_mob_suit.bitten(scene, i);
+    if (hurts and scene.mobs.kind[i] == .butcher) fight_mob_butcher.tossed(scene, i);
     scene.mobs.landed(i);
 }
 

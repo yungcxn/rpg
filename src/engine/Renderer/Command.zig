@@ -244,7 +244,8 @@ pub const copy_to_sampled: Transition = .{
     .src_access = c.VK_ACCESS_2_TRANSFER_WRITE_BIT,
     .dst_access = c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
     .src_stage = c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
-    .dst_stage = c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+    .dst_stage = c.VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT |
+        c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
 };
 
 // all commands: a stamp waits for every earlier command, the last frame's tail included

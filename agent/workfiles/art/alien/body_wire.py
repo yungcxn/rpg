@@ -446,7 +446,7 @@ def _thrown(s, d, v=(1, 0)):                        # the bar shoots out ahead, 
     ROPE = (15, 27, 32, 31, 26, 20, 14.5, 10, 6.5, 4, 3)
     for i in range(N):
         t = (i + 1) / N; k = 1 - (1 - min(1, (i + 1) / 8)) ** 2.0; a = d * k; b = 22 + 2.5 * math.sin(math.pi * min(1, t * 1.1)); D.rope = ROPE[i]; D.air = .95 if i < 5 else .74; D.step((a * g[0] - 3.5 * g[0] * (1 - k), a * g[1], b)); D.dark = [0, max(0, .58 - i * .07), max(0, .58 - i * .06)]
-        D.hang = (0, 0, 0, 0, .7, .9, 1, 1, 1, 1, 1)[i] if g[1] > 0 else 0; D.lobe = dict(turn=(22 if g[0] else 10) * (1 - t), drag=-7 * (1 - t), far=1.08) if g[1] <= 0 else dict(turn=30 * math.sin(math.pi * min(1, t * 1.05)), drag=0, far=.92); D.tilt = 0; w.rate = .8; m = D.Q['hip']; D.go(s, lerp(m[0], D.bar[0], .35) if g[0] else 0, lerp(m[1], D.bar[1], .35) if g[1] else 0); s.shade = 8 - 2.5 * math.sin(math.pi * t); yield
+        D.hang = (0, 0, 0, 0, .7, .9, 1, 1, 1, 1, 1)[i] if g[1] > 0 else 0; D.lobe = dict(turn=(22 if g[0] else 10) * (1 - t), drag=-7 * (1 - t), far=1.08) if g[1] <= 0 else dict(turn=-46 * math.sin(math.pi * min(1, t * 1.05)), drag=0, far=1); D.tilt = 0; w.rate = .8; m = D.Q['hip']; D.go(s, lerp(m[0], D.bar[0], .35) if g[0] else 0, lerp(m[1], D.bar[1], .35) if g[1] else 0); s.shade = 8 - 2.5 * math.sin(math.pi * t); yield
     D.trunk = D.f; s.shade = 9; D.go(s, d * g[0], d * g[1]); body and body.turf_(s, 1); sparks(s, s.x, s.y, 2, 3 + s.level, 270); D.dark = [0, 0, 0]
     for i in range(3): D.rope = 3; D.step((d * g[0], d * g[1], 22)); w.rate = .5; D.lobe = dict(turn=-6 * (1 - i / 3), drag=3 * (1 - i / 3)); yield
     D.grip(); held = D.hang

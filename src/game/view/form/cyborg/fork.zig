@@ -22,6 +22,8 @@ const hands_fork = @import("../../../art/form/cyborg/hands/fork.zig");
 const combat = @import("../../../fight/combat.zig");
 const fight_form_cyborg_fork = @import("../../../fight/form/cyborg/fork.zig");
 const view_mob = @import("../../mob.zig");
+const blink = @import("../../blink.zig");
+const at_rest = @import("at_rest.zig");
 const hand_grip = @import("hand_grip.zig");
 
 /// the most sprites a frame; the pattern of three waves is the most of it
@@ -48,7 +50,7 @@ pub fn add(
     const cam: [2]f32 = .{ @floatFromInt(layer.corner[0]), @floatFromInt(layer.corner[1]) };
     const player = &game.player;
     const level: usize = @min(player.gain + 1, 3);
-    if (player.in_hand() == .fork) {
+    if (player.in_hand() == .fork and !blink.off(game)) {
         const tip = he(layer, game, body, level);
         layer.put(sorted, if (player.dir == .up) feet_key - over_body else feet_key + over_body);
         layer.begin(cam);
@@ -107,7 +109,7 @@ fn he(layer: *Layer, game: *const Game, body: layout.Sprite, level: usize) ?[2]f
     };
     const fights = player.mode == .attack;
     if (!fights and fork.tone.waves == 0 and now > closes) return null;
-    const hold = grip(body, dir) orelse at_rest(standing(body), dir);
+    const hold = grip(body, dir) orelse stands_low(standing(body), dir);
     const spec = player.spec();
     const out = player.mode_ticks -| spec.windup;
     const strikes = fights and swings(player.move) and player.mode_ticks >= spec.windup;
@@ -122,7 +124,9 @@ fn he(layer: *Layer, game: *const Game, body: layout.Sprite, level: usize) ?[2]f
         });
     }
     const silent = fork.tone.waves == 0 and !fights;
-    fork_brass.fork(pen, hold.hand, hold.degrees, .{
+    var brass = pen;
+    if (at_rest.flashes(body)) brass.remap = &at_rest.white;
+    fork_brass.fork(brass, hold.hand, hold.degrees, .{
         .swing = if (strikes) fork_brass.rung(age, &.{0}) else 0,
         .grown = if (silent) 1 - overtone.part(now, 0, closes) else 1,
         .hot = strikes and age < 2,
@@ -206,7 +210,7 @@ fn standing(body: layout.Sprite) [2]f64 {
 }
 
 // between the blows he stands and walks as ever, the open fork low before him
-fn at_rest(feet: [2]f64, dir: SheetStrip.Dir) Hold {
+fn stands_low(feet: [2]f64, dir: SheetStrip.Dir) Hold {
     return switch (dir) {
         .right, .left => .{ .hand = .{ feet[0] + 5, feet[1] - 9 }, .degrees = -28 },
         .down => .{ .hand = .{ feet[0] - 6, feet[1] - 8 }, .degrees = 62 },

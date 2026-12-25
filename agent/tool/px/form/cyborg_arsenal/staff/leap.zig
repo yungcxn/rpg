@@ -151,10 +151,10 @@ pub fn earth(c: Canvas, x: f64, age: usize, seed: usize, big: f64) void {
 
 /// what a crab spits at him: a drop with a tail
 pub fn spit(c: Canvas, at: [2]f64, way: f64, t: usize, ours: bool) void {
-    cyborg_drawn.rim.spit(c, at, .{ way, 0 }, t, ours);
+    cyborg_drawn.staff_rim.spit(c, at, .{ way, 0 }, t, ours);
 }
 
-pub const rim = cyborg_drawn.rim;
+pub const rim = cyborg_drawn.staff_rim;
 
 /// flat copies of him where he just was
 pub fn ghosts(

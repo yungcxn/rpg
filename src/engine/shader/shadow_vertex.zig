@@ -6,6 +6,7 @@ const layout = @import("engine:shader/layout.zig");
 const sun = @import("engine:shader/sun.zig");
 const push = @import("engine:shader/push.zig");
 const sprite = @import("engine:shader/sprite.zig");
+const water = @import("engine:shader/water.zig");
 
 const feet_out = @extern(*addrspace(.output) f32, .{
     .name = "feet",
@@ -27,11 +28,15 @@ export fn main() callconv(.spirv_vertex) void {
     const right = layout.get_float(layout.Size, "feet_x", s.size);
     const feet = [2]f32{ origin[0] + w_px / 2.0 + right, origin[1] + h_px - up };
     const flat = layout.get(layout.Size, "flat", s.size) != 0;
-    const lift = sun.cast_lift(h_px - up - uv[1], flat);
-    var at = sun.thrown(feet, uv[0] - w_px / 2.0 - right, lift, push.pc.sun_shadow);
+    const block = layout.get(layout.Size, "block", s.size) != 0;
+    // what stands in the water throws its shadow on it from the waterline on
+    const dip = if (flat or block) 0 else water.dip_of(s, shape);
+    const dip_px: f32 = @floatFromInt(dip);
+    const lift = sun.cast_lift(h_px - up - uv[1] - dip_px, flat);
+    const foot = [2]f32{ feet[0], feet[1] - dip_px };
+    var at = sun.thrown(foot, uv[0] - w_px / 2.0 - right, lift, push.pc.sun_shadow);
 
     // a terrain block covers its footprint swept along the shadow up to its top
-    const block = layout.get(layout.Size, "block", s.size) != 0;
     var block_uv: @Vector(2, f32) = .{ 0, 0 };
     if (block) {
         const bw: f32 = @floatFromInt(layout.get(layout.Block, "w", s.cell));
@@ -74,5 +79,6 @@ export fn main() callconv(.spirv_vertex) void {
     else
         sprite.world_origin(s, shape.w, shape.h, shape.phase);
     sprite.quad_out.* = sprite.quad_of(s, shape.w, shape.h) |
-        layout.put(layout.Quad, "block", @intFromBool(block));
+        layout.put(layout.Quad, "block", @intFromBool(block)) |
+        layout.put(layout.Quad, "dip", dip);
 }

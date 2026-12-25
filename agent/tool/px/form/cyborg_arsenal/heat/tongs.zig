@@ -24,13 +24,8 @@ const cuff: hot_iron.Stamp = .{ .pivot = .{ 4, 3 }, .rows = &.{
     "..nnnn..",
 } };
 
-const ember: hot_iron.Stamp = .{ .pivot = .{ 2, 2 }, .rows = &.{
-    "..22.",
-    ".2112",
-    "21110",
-    "11100",
-    ".000.",
-} };
+const drawn = @import("cyborg_drawn").fuse_fire;
+const ember: hot_iron.Stamp = .{ .pivot = drawn.ember.pivot, .rows = drawn.ember.rows };
 
 pub const machine: kicked.Machine = .{
     .arm = arm,
@@ -69,30 +64,12 @@ fn arm(pen: Pen, hand: kicked.Hand, how: kicked.Arm) void {
     if (heat > 1) hot_iron.smoke(pen.c, .{ at[0], at[1] - 3 }, pen.t, 0.6);
 }
 
-/// no barrel round it: the fire opens as a fan between the claws
 fn flare(pen: Pen, fx: Fx) void {
-    const s = 10 + 5 * float(fx.heat);
-    if (fx.age < 5) kit.glow(pen.c, fx.at[0] + 4, s * 1.5, hot_iron.light(fx.heat));
-    iron_fire.tongue(pen, fx.at, fx.aim - 32, fx.age, s * 0.95, fx.heat, fx.seed + 3);
-    iron_fire.tongue(pen, fx.at, fx.aim + 28, fx.age, s * 0.8, fx.heat, fx.seed + 5);
-    iron_fire.tongue(pen, fx.at, fx.aim, fx.age, s * 1.25, fx.heat, fx.seed);
+    drawn.fan(pen.pane(), fx.drawn());
 }
 
-/// the ember bursts at its skin: a round fire, shards of it on arcs
 fn strike(pen: Pen, fx: Fx) void {
-    const s = fx.size * (0.8 + 0.28 * float(fx.heat));
-    if (fx.age < 6) kit.glow(pen.c, fx.at[0], s * 1.7, hot_iron.light(fx.heat));
-    iron_fire.boom(pen, fx.at, fx.age, .{ .size = s, .heat = fx.heat, .seed = fx.seed });
-    if (fx.age > 2) hot_iron.motes(pen, fx.at, fx.age, fx.seed, .{ .n = 4, .fan = 80 });
-    iron_fire.shards(
-        pen,
-        fx.at,
-        fx.age,
-        4 + 2 * fx.heat,
-        2.2 + 0.5 * float(fx.heat),
-        fx.heat,
-        fx.seed,
-    );
+    drawn.blown(pen.pane(), fx.drawn());
 }
 
 const Line = struct {
@@ -314,75 +291,30 @@ fn dusts(pen: Pen, fx: Fx) void {
 }
 
 fn lies(pen: Pen, fx: Fx) void {
-    const at = [2]f64{ @round(fx.at[0]), ground - 1 };
-    const beats = fx.age / 4 % 2 == 0;
-    kit.glow(pen.c, at[0], 9 + 3 * float(fx.heat), hot_iron.light(fx.heat));
-    ember.put(pen, at, 0, hot_iron.heats[if (beats) fx.heat else @max(1, fx.heat - 1)], .ink);
-    kit.lay(pen.c, pen.layer, if (fx.heat == 3) .red else .ink, ground + 2);
-    hot_iron.smoke(pen.c, .{ at[0], at[1] - 2 }, pen.t, 0.8);
+    drawn.lies(pen.pane(), fx.drawn());
 }
 
-/// torn as far as he has come, glowing till the spark has eaten it, black behind the spark
 fn furrow(pen: Pen, fx: Fx) void {
     const age = float(fx.age);
-    const core = fx.at[0];
-    const heel = @max(fx.at[1], pen.lip[0] - 14);
     const run = @max(0, age - fx.aim) / (fx.size - fx.aim);
-    const eaten = fx.at[1] + (core - fx.at[1]) * @min(1, run * run);
-    var x = @min(heel, core);
-    while (x < core) : (x += 1) {
-        const cell: usize = @intFromFloat(@abs(x));
-        if (age > fx.size and hot_iron.noise(cell / 2, 4) < (age - fx.size) / 20) continue;
-        const burnt = run > 0 and x < eaten;
-        const wave = @round(0.7 * @sin(x * 0.35));
-        const hot: Color = if (hot_iron.noise(cell, fx.age / 3) > 0.45) .orange else .red;
-        pen.c.put(x, ground + wave, if (burnt) .ink else hot);
-        const seam: Color = if (cell % 5 == 0) .sand else hot;
-        pen.c.put(x, ground + 1 + wave, if (burnt) .wine else seam);
-        pen.c.put(x, ground + 2 + wave, .wine);
-        if (cell % 3 == 0) pen.c.put(x, ground - 1 + wave, .rust);
-    }
+    drawn.furrow(pen.pane(), .{
+        .core = .{ fx.at[0], ground },
+        .heel = @max(fx.at[1], pen.lip[0] - 14),
+        .from = fx.at[1],
+        .burnt = @min(1, run * run),
+        .gone = @max(0, age - fx.size),
+        .age = fx.age,
+    });
 }
 
 fn runs(pen: Pen, fx: Fx) void {
     const u = @max(0, float(fx.age) - fx.aim) / fx.size;
-    const x = fx.at[0] + (fx.at[1] - fx.at[0]) * u * u;
-    if (u > 0) hot_iron.comb(pen, .{ x, ground - 1 }, 0, 26 * u, 1, .{ .red, .orange, .sand });
-    iron_fire.spark(pen, @round(x), if (fx.age % 6 < 3) fx.heat else @max(1, fx.heat - 1));
+    var one = fx.drawn();
+    one.at = .{ fx.at[0] + (fx.at[1] - fx.at[0]) * u * u, ground };
+    one.aim = 0;
+    drawn.runs(pen.pane(), one, u);
 }
 
-/// the great one: a second fire opens inside the first as that tears
 fn goes_up(pen: Pen, fx: Fx) void {
-    const s = fx.size;
-    if (fx.age < 9) kit.glow(pen.c, fx.at[0], s * 2.2, hot_iron.light(fx.heat));
-    iron_fire.boom(pen, .{
-        fx.at[0],
-        fx.at[1] - 3,
-    }, fx.age, .{ .size = s, .heat = fx.heat, .seed = fx.seed, .life = 20, .rise = 16 });
-    if (fx.age > 5) iron_fire.boom(pen, .{
-        fx.at[0] + 3,
-        fx.at[1] - 6,
-    }, fx.age - 5, .{
-        .size = s * 0.6,
-        .heat = fx.heat,
-        .seed = fx.seed + 5,
-        .life = 17,
-        .rise = 20,
-    });
-    iron_fire.star(pen.c, .{ fx.at[0], fx.at[1] - 4 }, fx.age, s * 1.1, 0, .sand);
-    iron_fire.shards(
-        pen,
-        fx.at,
-        fx.age,
-        7 + 3 * fx.heat,
-        3.4 + 0.6 * float(fx.heat),
-        fx.heat,
-        fx.seed,
-    );
-    if (fx.age < 5) return;
-    hot_iron.motes(pen, fx.at, fx.age, fx.seed, .{ .n = 11, .fan = 85, .speed = 5 });
-    kit.clods(pen.c, .{
-        fx.at[0],
-        ground,
-    }, fx.age, fx.seed, .{ .n = 6 + 2 * fx.heat, .up = 4, .out = 2.4 });
+    drawn.goes_up(pen.pane(), fx.drawn());
 }

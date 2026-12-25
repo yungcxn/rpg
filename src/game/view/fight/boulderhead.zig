@@ -1,6 +1,6 @@
 //! Boulderhead's spikes and its rolling stone as drawn
 const fixed = @import("engine:fixed.zig");
-const fight_wellchain = @import("wellchain.zig");
+const chain_links = @import("../chain_links.zig");
 const Sorted = @import("engine:Sorted.zig");
 const prop = @import("../../art/prop.zig");
 const cull = @import("engine:cull.zig");
@@ -85,6 +85,6 @@ fn add_roll(
     const hands = [2]f32{ feet[0] + way[0] * rope_hand_px, feet[1] - rope_hand_up };
     const eye = [2]f32{ at[0], at[1] - roll_eye_up };
     const slack: f32 = if (roll.back) 0 else 1;
-    const rope: fight_wellchain.Run = .{ .hand = hands, .head = eye, .sag = slack };
-    fight_wellchain.add_links(sorted, rope, fight_wellchain.rope_look, @max(key - 1, feet[1]));
+    const rope: chain_links.Run = .{ .hand = hands, .head = eye, .sag = slack };
+    chain_links.add(sorted, rope, chain_links.rope_look, @max(key - 1, feet[1]));
 }

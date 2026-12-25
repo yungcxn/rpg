@@ -32,16 +32,24 @@ const dynamic_ubo = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
 const sampled = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
 const fragment = c.VK_SHADER_STAGE_FRAGMENT_BIT;
 
+// the vertex shader asks the floor how deep a sprite stands in the water
+fn stages_of(slot: u32) c.VkShaderStageFlags {
+    const asked_early = slot == layout.binding_floor;
+    return if (asked_early) fragment | c.VK_SHADER_STAGE_VERTEX_BIT else fragment;
+}
+
 const atlas_formats = std.EnumArray(draw.Atlas, c.VkFormat).init(.{
     .sheet = c.VK_FORMAT_R32_UINT,
     .material = c.VK_FORMAT_R32_UINT,
     .map = c.VK_FORMAT_R32G32_UINT,
+    .floor = c.VK_FORMAT_R32_UINT,
     .menu = c.VK_FORMAT_R32_UINT,
 });
 const atlas_bindings = std.EnumArray(draw.Atlas, u32).init(.{
     .sheet = layout.binding_sheet,
     .material = layout.binding_material,
     .map = layout.binding_map,
+    .floor = layout.binding_floor,
     .menu = layout.binding_menu,
 });
 
@@ -50,6 +58,7 @@ const rows_under = std.EnumArray(draw.Atlas, u32).init(.{
     .sheet = Bodies.live_px,
     .material = Bodies.live_px,
     .map = 0,
+    .floor = 0,
     .menu = 0,
 });
 
@@ -63,7 +72,9 @@ fn binding(
 
 const bindings = blk: {
     var list: [atlas_bindings.values.len]c.VkDescriptorSetLayoutBinding = undefined;
-    for (&list, atlas_bindings.values) |*b, slot| b.* = binding(slot, sampled, fragment);
+    for (&list, atlas_bindings.values) |*b, slot| {
+        b.* = binding(slot, sampled, stages_of(slot));
+    }
     break :blk list ++ [_]c.VkDescriptorSetLayoutBinding{
         binding(layout.binding_sprites, dynamic_ubo, c.VK_SHADER_STAGE_VERTEX_BIT),
         binding(layout.binding_lights, dynamic_ubo, fragment),

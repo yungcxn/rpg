@@ -1,6 +1,7 @@
 //! particle recipes: sprays and bursts off bodies, ground, cables and trees
 
 const std = @import("std");
+const Wet = @import("../../overworld/Wet.zig");
 const fixed = @import("engine:fixed.zig");
 const half_tile = layout.tile_px / 2;
 const ambience = @import("../../world/ambience.zig");
@@ -14,7 +15,6 @@ const Player = @import("../../Player.zig");
 const Mobs = @import("../../entity/Mobs.zig");
 const Clouds = @import("../../world/Clouds.zig");
 const game_overworld = @import("../../overworld.zig");
-const weather = @import("../../world/weather.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const engine_particle = @import("engine:particle.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -172,7 +172,7 @@ const bell_look = 1;
 
 pub fn kick_up_ground(
     parts: *game_fx_particle.Pool,
-    wetness: u16,
+    wetness: Wet,
     at: @Vector(2, i32),
     dir: f32,
     spread: f32,
@@ -182,12 +182,12 @@ pub fn kick_up_ground(
     const round = spread >= std.math.pi;
     const lead: f32 = if (round) 0 else heel_px;
     const heel = at + fixed.from_floats(.{ @cos(dir) * lead, @sin(dir) * lead / 2 });
-    if (game_overworld.grids.shallow.isSet(tile)) {
+    if (wetness.is_water(fixed.px(at))) {
         return parts.spray(.drop, heel, 1, count + 4, dir, spread + 0.9, 0.7, 1.8);
     }
     const under = game_overworld.grids.surface[tile];
     if (under == .wood) return;
-    if (wetness > weather.wet_ground) {
+    if (wetness.is_soaked()) {
         return parts.spray(.drop, heel, 0, count, dir, spread, 0.5, 0.9);
     }
     switch (under) {
@@ -205,13 +205,12 @@ pub fn kick_up_ground(
 /// none on water or wet ground
 pub fn dust_wave(
     parts: *game_fx_particle.Pool,
-    wetness: u16,
+    wetness: Wet,
     at: @Vector(2, i32),
     motes: usize,
     speed: f32,
 ) void {
-    const tile = game_overworld.tile_index(fixed.px(at));
-    if (game_overworld.grids.shallow.isSet(tile) or wetness > weather.wet_ground) return;
+    if (wetness.is_water(fixed.px(at)) or wetness.is_soaked()) return;
     for (0..motes) |i| {
         const turn = @as(f32, @floatFromInt(i)) * std.math.tau / @as(f32, @floatFromInt(motes));
         const out = [2]f32{ @cos(turn) * speed, @sin(turn) * speed * engine_particle.view_squash };
@@ -228,7 +227,7 @@ pub fn behind_roll(player: *const Player) f32 {
 pub fn graze(scene: Scene, box: [4]i32) void {
     const at = fixed.middle(box);
     const tile = game_overworld.tile_index(fixed.px(at));
-    if (scene.solid.isSet(tile) or game_overworld.grids.shallow.isSet(tile)) return;
+    if (scene.solid.isSet(tile) or scene.wetness.is_water(fixed.px(at))) return;
     const out = scene.player.dir.angle();
     if (scene.player.shape().digs) {
         scene.parts.spray(.clod, at, 1, 3, out, 0.8, 0.7, 1.1);

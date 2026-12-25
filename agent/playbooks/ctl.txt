@@ -64,7 +64,8 @@ game at that size.
   it goes through the same pad.Reader as a real one (kb/pad.txt).
   clock 21 sets the time of day (night shows sunflower glows, water glints; the lantern
   only burns in hand: give lantern). weather rain|storm|fog|windy [0..1] forces the
-  weather, weather auto gives it back to the day.
+  weather, weather auto gives it back to the day. tide <turn> [moon]: 0 high water, 0.5 low;
+  the moon 0 new, 0.5 full (the highest flood).
 - probe copies the next frame back and replies with numbers about it: palette= (% on
   the palette), luma= center= edge= (brightness), diff= (% changed since the last
   probe), flicker= (% changed and changed back over the last three probes at the same

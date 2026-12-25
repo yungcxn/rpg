@@ -189,7 +189,8 @@ pub fn light_of(things: *const Loose, k: usize, tick: u32, at: [2]f32) ?layout.L
             };
         },
         .stump, .chip, .tear, .rift, .hole, .glob, .pool, .rag, .bone => null,
-        .trail, .cloud, .scorch => null,
+        .trail, .cloud, .scorch, .arm, .furrow, .limb, .soul => null,
+        .head, .head_lies, .head_hops, .head_sent, .head_rid, .noise => null,
     };
 }
 

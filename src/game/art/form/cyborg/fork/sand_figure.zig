@@ -125,7 +125,7 @@ pub fn figure(pen: anytype, at: [2]f64, t: usize, how: Figure) void {
                 const valley = if (how.level > 1 and runs) voice.low else .navy;
                 turf(pen, px, py, if (how.hot) voice.rim else valley);
             } else if (off >= 2.1 and !how.sparse and @abs(f) > 0.75) {
-                if (overtone.wrap(px + py * 2 + float(t / 4 % 2) * 2, 4) != 0) continue;
+                if (cyborg_ink.wrap(px + py * 2 + float(t / 4 % 2) * 2, 4) != 0) continue;
                 turf(pen, px, py, .navy);
             }
         }
@@ -139,7 +139,7 @@ pub fn needles(pen: anytype, at: [2]f64, how: Figure) void {
         var column: f64 = -7;
         while (column <= 7) : (column += 1) {
             const own = cyborg_ink.noise(@intFromFloat(column + 20), @intFromFloat(row + 9));
-            const x = column * 9 + overtone.wrap(row, 2) * 4.5 + own * 2;
+            const x = column * 9 + cyborg_ink.wrap(row, 2) * 4.5 + own * 2;
             const y = row * 7;
             const far = trig.hypot(x / how.rx, y / how.ry);
             const px = @round(at[0] + x);

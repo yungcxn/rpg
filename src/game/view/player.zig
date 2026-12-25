@@ -1,7 +1,7 @@
 //! the player as sprites: body, its form's own, sword overlay, held lantern, carried thing, wading
 
 const fixed = @import("engine:fixed.zig");
-const game_overworld = @import("../overworld.zig");
+const Wet = @import("../overworld/Wet.zig");
 const Game = @import("../Game.zig");
 const GameView = @import("../View.zig");
 const Player = @import("../Player.zig");
@@ -23,7 +23,6 @@ const cull = @import("engine:cull.zig");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 const Worn = @import("../card/Worn.zig");
-const world_grid = @import("../world/grid.zig");
 const player_look = @import("../player/look.zig");
 const blink = @import("blink.zig");
 
@@ -127,14 +126,10 @@ fn coated(player: *const Player, body: layout.Sprite, hour: f32) layout.Sprite {
     return out;
 }
 
-pub fn add_ripple(sorted: *Sorted, player: *const Player, look: GameView) void {
+pub fn add_ripple(sorted: *Sorted, player: *const Player, wet: Wet, look: GameView) void {
     const figure = stance(player, look).figure;
     const middle = fixed.px(fixed.middle(player.feet()));
-    const tile = @divFloor(middle, @as(@Vector(2, i32), @splat(layout.tile_px)));
-    const last_tile = @Vector(2, i32){ world_grid.w - 1, world_grid.h - 1 };
-    const clamped = @min(@max(tile, @as(@Vector(2, i32), @splat(0))), last_tile);
-    const on_map: @Vector(2, usize) = @intCast(clamped);
-    const wading = game_overworld.grids.shallow.isSet(on_map[1] * world_grid.w + on_map[0]);
+    const wading = wet.is_water(middle);
 
     if (wading and player.ledge_hop == null) {
         const ripple = cell.sprite(

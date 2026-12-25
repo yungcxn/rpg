@@ -7,6 +7,8 @@ const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
 const wheel_parts = @import("wheel_parts.zig");
 const sawn_foe = @import("sawn_foe.zig");
+const sawn = @import("cyborg_drawn").sawn;
+const wheel_track = @import("cyborg_drawn").track;
 const press_bite = @import("press_bite.zig");
 const wheel_flecks = @import("wheel_flecks.zig");
 
@@ -495,38 +497,16 @@ fn strikes(frame: Frame, kind: enum { narrow, wide }) void {
 fn strike(frame: Frame, hit: Hit, k: usize) void {
     const age = kit.since(frame.t, hit.at) orelse return;
     if (age > 40) return;
-    const c = frame.c;
-    const spot = [2]f64{ hit.x, ground - hit.y };
-    if (hit.size >= 14) {
-        const floor = ground - hit.deep;
-        wheel_parts.dust(c, hit.x - 4 * hit.lean, floor, age, k * 5, 3, -hit.lean);
-    }
-    const deg = if (hit.lean < 0) -hit.deg else hit.deg;
-    wheel_parts.sawcut(c, frame.layer, spot, age, .{
+    const layer: wheel_parts.Layer = .{ .c = frame.layer };
+    sawn.struck(frame.c, layer, .{ hit.x, ground - hit.y }, age, .{
         .size = hit.size,
-        .deg = deg,
+        .deg = hit.deg,
         .level = frame.show.level,
-        .seed = k * 3 + 1,
+        .seed = k,
+        .lean = hit.lean,
+        .line = ground - hit.deep,
+        .floor = ground,
     });
-    // off both ends of the cut, the way the rim turns
-    const aim = if (deg > 0 or (deg == 0 and hit.lean < 0)) deg + 180 else deg;
-    const ends = kit.polar(spot, aim, hit.size * 0.7);
-    wheel_flecks.throw(c, ends, age, k * 17, .{
-        .level = frame.show.level,
-        .n = @intFromFloat(hit.size / 3),
-        .aim = aim,
-        .fan = 13,
-        .speed = hit.size / 2.6,
-    });
-    kit.clods(c, spot, age, k * 13 + 2, .{
-        .n = @intFromFloat(1 + hit.size / 7),
-        .up = 1.6 + hit.size / 14,
-        .lean = hit.lean * 0.8,
-        .colors = &.{ .orange, .rust, .navy },
-    });
-    if (frame.show.level > 0) return;
-    const count: usize = @intFromFloat(hit.size / 6);
-    wheel_parts.shavings(c, spot, age, k * 11, count, hit.lean * 1.5);
 }
 
 fn afterimages(frame: Frame) void {
@@ -615,7 +595,12 @@ fn prints(frame: Frame) void {
             var step: f64 = 0;
             while (step < steps) : (step += 1) {
                 const at = kit.mix(a, b, step / steps);
-                wheel_parts.print(frame.c, @round(at[0]), @round(at[1]), float(frame.t - t), 46);
+                const x = @round(at[0]);
+                wheel_track.print(frame.c, .{
+                    .at = .{ x, @round(at[1]) },
+                    .far = @intFromFloat(@abs(x)),
+                    .age = float(frame.t - t),
+                }, false);
             }
         }
     }

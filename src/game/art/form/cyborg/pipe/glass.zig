@@ -58,7 +58,7 @@ pub fn strand(s: anytype, run: Run) void {
             if (loose > 0) {
                 const along = u * links - link;
                 if (along < 0.16 + loose * 0.05) continue;
-                const tilt: f64 = if (rest(link, 2) < 1) 1 else -1;
+                const tilt: f64 = if (cyborg_ink.wrap(link, 2) < 1) 1 else -1;
                 p[1] += 0.3 * loose * loose + tilt * (along - 0.5) * loose;
                 if (p[1] > s.ground + 1) {
                     if (loose > 7) continue;
@@ -402,11 +402,6 @@ fn slowed_87(age: f64) f64 {
 pub fn slowed_84(age: f64) f64 {
     const table = comptime powers(0.84);
     return table[@min(table.len - 1, @as(usize, @intFromFloat(age)))];
-}
-
-/// x past the last whole `span` under it
-pub fn rest(x: f64, span: f64) f64 {
-    return x - @floor(x / span) * span;
 }
 
 fn world_px(scratch: *const Scratch, column: usize, row: usize) [2]usize {

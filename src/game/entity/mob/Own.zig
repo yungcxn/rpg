@@ -3,12 +3,13 @@
 const entity_mob = @import("../mob.zig");
 
 /// the kind's own word: a kite's the eighth of the turn round it he stands in, 0 none; the
-/// Phase of an ogre, a cobra, a suit, a demon
+/// Phase of a flesh mob
 phase: u8 = 0,
 /// a kite's: the eighths he walked round it, one way up, the other down; an ogre's: his blows on
-/// `place`; a demon's: the flames on him; a suit's: 1 since the case was struck shut on him
+/// `place`; a demon's: the flames on him; a suit's: 1 since the case was struck shut on him; a
+/// sack man's: 1 once his spin met the player
 count: i8 = 0,
-/// a spot on the ground in subpixels: where an ogre's club broke it
+/// a spot on the ground in subpixels: where an ogre's club broke it, a butcher's hook is
 place: @Vector(2, i32) = .{ 0, 0 },
 
 /// ticks before the attack that rests comes again (kind.zig Attack.rest)

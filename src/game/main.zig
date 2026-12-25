@@ -102,7 +102,7 @@ pub fn main(init: std.process.Init) !void {
     api.renderer_config(&config);
     // kb/design/dev.txt: dev builds validate, a timing run (agent/tool/perf.zig) does not
     const validate = build_options.dev and init.environ_map.get("RPG_NO_VALIDATION") == null;
-    var renderer = Renderer.init(config, &platform, validate) catch |err| crash(err);
+    var renderer = Renderer.init(&config, &platform, validate) catch |err| crash(err);
     var tables: Mixer.Tables = undefined;
     api.mixer_tables(&tables);
     var audio: Audio = .{};

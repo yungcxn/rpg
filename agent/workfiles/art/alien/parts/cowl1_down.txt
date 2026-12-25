@@ -1,0 +1,77 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+beat look 0,0 0,0 0,0 1,0 1,0 1,0 0,0 0,0
+light 1 WWWWWWnW
+light 2 WnWWWWWW
+light 3 WWWnWWWW
+light 4 ybbbyWWy
+part root at 22 33 move still z 2
+.....WWWWyyb......
+.....WWWyWyb......
+.....WWWyWyb......
+.....WWWyWyb......
+.....WWWyWyb......
+....WWWWyWyyb.....
+....WWWyyWyyb.....
+...WWWykWWkyyb....
+..WWWyk.WWy.kyyb..
+.WWWyk..WWy..kyybb
+WWyk.k..WWy....kbb
+.k.......k........
+part trunk at 25 24 move breath z 3 cover 2
+.WWWWWWyyyb.
+WWWWWWWyyybb
+WWWyWWWWyybb
+WWWyWWWyyybb
+WWWyWWWyyybb
+.WWyWWWyyyb.
+.WWyWWWyWyb.
+..WWWWWyWyb.
+..WWWWWyWyb.
+..WWWWyyyb..
+part face at 27 16 move breath z 5
+..nnnnnnn..
+.bnnnnnnnn.
+bbnnnnnnnnn
+bnW1nnnn1Wn
+bnWWWnnWWWn
+bnn1WnnW1nn
+nnnnnnnnnnn
+.nnnnnnnnn.
+..nnnnnnn..
+...kkkkk...
+part lid at 21 9 move breath z 6
+........WWWWW.......
+.....WWWWWWWWWW.....
+....WWWWWyWWWWWWy...
+...WWWWWyWWWWWWWWy..
+..WWWWWyWWWWWyWWWWy.
+..WWWWyWWWWWyyyyWWy.
+.WWWWyWWWyybbbbbyWWy
+.WWWWyWWyb......byWy
+.WWWyWWyb........yWy
+.WWWyWWy..........Wy
+.WWWyWWy..........y.
+.WWWyWWy..........y.
+..WWyWWy.........yy.
+..WWyWWWy.......yyb.
+...WWyWWWy.....yyb..
+....WWyWWWyyyyyyb...
+part armL at 21 27 on trunk move still z 8
+....bn
+...bnn
+..bnn.
+..bnn.
+.bnn..
+.bnn..
+.nnn..
+.n.n..
+part armR at 35 27 on trunk move still z 8
+nn....
+nnk...
+.nnk..
+.nnk..
+..nnk.
+..nnk.
+..nnn.
+..n.n.

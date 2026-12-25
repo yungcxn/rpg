@@ -20,7 +20,7 @@ pub fn grab(scene: Scene, i: usize) void {
     scene.player.set_mode(.idle);
     scene.player.knock = .{ 0, 0 };
     scene.player.ledge_hop = null;
-    scene.player.grip = 0;
+    scene.player.grip = .{};
     scene.grip.* = grip;
     scene.play_at(.pigeon_catch, mobs.middle(i)[0]);
 }
@@ -62,7 +62,7 @@ pub fn step(scene: Scene) void {
             go_to(scene, grip.part(grip.from, grip.from + grip.throw));
         },
     }
-    scene.player.grip = grip.height();
+    scene.player.grip = .{ .high = grip.height() };
     if (grip.tick < Grip.total) return;
     scene.grip.* = null;
     scene.player.grip = null;

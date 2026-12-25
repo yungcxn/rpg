@@ -7,6 +7,7 @@ const form_fx = @import("../../fx.zig");
 const kit = @import("../kit.zig");
 const wheel_parts = @import("wheel_parts.zig");
 const wheel_flecks = @import("wheel_flecks.zig");
+const wheel_track = @import("cyborg_drawn").track;
 const press_bite = @import("press_bite.zig");
 const burning_track = @import("burning_track.zig");
 const wheel_drag = @import("wheel_drag.zig");
@@ -277,19 +278,6 @@ fn pants(frame: Frame) void {
         const brow = [2]f64{ @round(him.at[0]) - 7, ground + him.at[1] - 16 };
         const x = @round(brow[0] - side * age * 0.9);
         const y = @round(brow[1] - 1.5 * age + 0.2 * age * age);
-        drop(frame.c, x, y);
+        wheel_track.drop(frame.c, x, y);
     }
-}
-
-fn drop(c: Canvas, x: f64, y: f64) void {
-    const rim = [_][2]f64{
-        .{ 0, -1 }, .{ -1, 0 }, .{ -1, 1 }, .{ 2, 0 }, .{ 2, 1 }, .{ 0, 2 }, .{ 1, 2 },
-    };
-    for (rim) |p| {
-        c.put(x + p[0], y + p[1], .navy);
-    }
-    c.put(x, y, .snow);
-    c.put(x + 1, y, .sky);
-    c.put(x, y + 1, .sky);
-    c.put(x + 1, y + 1, .sky);
 }

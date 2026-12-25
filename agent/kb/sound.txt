@@ -18,6 +18,21 @@ checking without ears
   not; a 7 ms pop of bare noise right after a formant voice clicks (keep it in the throat, the
   mouth opened bright); a pulse thump falling to 55 hz clicks, a triangle does not. The sfx
   click test lists every clicking sound and the ms each click counts at (a few ms late).
+- the werewolf's 24 sets (2026-12-25, scratch/wolf/sound; measures, not verdicts): "sounds like
+  fire" is a voice that is no line: the approved howl is voiced 0.96 (autocorrelation) with 4 %
+  over 3 khz, the refused kind 0.3 with 13-42 %. A voice never goes through what brightens wood
+  and bone (Track.speak beside play). A great blow stands 1.5 db or more over the loudest rest of
+  its clip (margin.py): quieten what competes, it is at the top already. Rows at one pace (teeth,
+  joints, feet, wings) read as a motor or a ratchet: uneven gaps, pauses. Air after a knock 8 db
+  under it and gone before the next blow. A contact is read off the film, not off the clip's
+  jolts.
+- a voice that tears (2026-12-25, scratch/wolf/sound/lib/Gorge.zig; measures, not verdicts): two
+  folds of unlike tension that push each other (a two mass model) give octaves under it, two pitches
+  and chaos by themselves; dice on one fold did not. With tension that jumps about
+  and a gate on top (slaps, 28 to 110 a second) a roar reads as the jaguar and tiger do: voiced 0.4
+  to 0.5, 2 % over 3 khz, roughness 0.2 to 0.3. A step in the tube's width at the folds whistles at
+  4 khz: widen it slowly, and let each piece of tube swallow some of the highs. Many screams at once
+  are one band of noise: let them come in one by one, each falls back when the next is there.
 - a formant (synth svf) is stable while tune^2 + 2 tune / q < 4, tune = 2 sin(pi hz / 32000): a
   10.5 khz formant at q 2 rang up to full scale (read as one click at the end); synth asserts it.
 - a cannon (the user 2026-12-15, Glowy's fire): a noise crack over a falling low thump, the layer 8

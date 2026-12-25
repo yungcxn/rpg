@@ -10,6 +10,9 @@ const fight_mob_ogre = @import("ogre.zig");
 const fight_mob_cobra = @import("cobra.zig");
 const fight_mob_suit = @import("suit.zig");
 const fight_mob_demon = @import("demon.zig");
+const fight_mob_berserker = @import("berserker.zig");
+const fight_mob_sackman = @import("sackman.zig");
+const fight_mob_headless = @import("headless.zig");
 
 pub fn step(scene: Scene) void {
     const loose = scene.loose;
@@ -35,6 +38,18 @@ pub fn step(scene: Scene) void {
             .blaze,
             .scorch,
             => |its| fight_mob_demon.loose(scene, k, Loose.part(its), lives),
+            inline .arm => |its| fight_mob_berserker.loose(scene, k, Loose.part(its), lives),
+            inline .furrow,
+            .limb,
+            .soul,
+            => |its| fight_mob_sackman.loose(scene, k, Loose.part(its), lives),
+            inline .head,
+            .head_lies,
+            .head_hops,
+            .head_sent,
+            .head_rid,
+            .noise,
+            => |its| fight_mob_headless.loose(scene, k, Loose.part(its), lives),
         };
         if (stays) k += 1 else loose.drop(k);
     }

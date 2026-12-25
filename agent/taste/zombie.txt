@@ -1,0 +1,58 @@
+taste zombie: the user's verdicts on the zombie form (his body rounds before 12-24: forms.txt)
+
+the zombie's weapons (2026-12-24):
+2026-12-24 rule his base play and weapons, before the page: "what you wrote about his mechanics i
+  always want it graphically and also with more than 1 thought" (each open mechanic is drawn moving,
+  three rival ideas; holds for every form); he chose him over diver, fighter and gargoyle
+2026-12-24 wish more weapons, before he judged the page: "i want more weapons. do creative rounds
+  for more weapons and be more creative, dont just use the ones the zombie has on his body. get
+  creative. append 10 weapon ideas with alternative movesets each"
+2026-12-24 wish his levels: "propose but dont yet use different base leveling sets as only whats
+  inside the body of the zombie chanhes but the zombie itself not"
+
+the zombie's page of 17 chapters ("what i liked fully stays out of the next review"):
+2026-12-25 mixed base play (1): "does not make sense, attacks only have a weapon. and weaponless
+  mechanics can exist but not like that i guess. i wanna keep the dash lurch tho, thats for the
+  zombie a standard: his dash is the lurch which has a hitbox and is an attack at the same time. the
+  1.3 to 1.5 does not make sense and/or is too complex like the what they left in him mechanic"
+2026-12-25 yes body by level (17): "id say the thorn as is, but dont exaggerate on the flying
+  particles, turn their amount down its too much. but they should exist ofc"
+2026-12-25 yes sword, irons (2, 3): "A", "A"
+2026-12-25 mixed arm (4): "A the heavy should pick up light enemies and smash them either to the
+  ground or the lowest live enemy in some range. id say non chargeable"
+2026-12-25 mixed box (5): "B but the visuals look a bit uncanny and not physically possible.
+  readjust the arm overlap. the light should use the arms to hit at max n enemies in some view range
+  from the player, and the heavy traps the nearest light enemy and throws him out with the fearshock
+  stack (higher per level), opens and closes and opens and closes which is the hits on him. holding
+  takes stamina and plays those hits continuosly. the box is ofc moved with the player all the time.
+  we need directional versions ofc. and the player attacking by himself will not be possible, only
+  the box does all"
+2026-12-25 no growth, clock, mirror, drum (6, 8, 9, 10): "does not fit the zombie"; "i dont like"
+2026-12-25 mixed door (7): "i love c but use a rotten wood door and it rotts and burns and grows
+  more and changed color across levels. it blocks light enemies hits from the front by 30% but heavy
+  attacks from the front let the door fall for additional 30% of the one attack hitting the door for
+  the player"
+2026-12-25 mixed candle (11): "a huge standing chandelier would be nicer and moving it means pushing
+  it. it induces the fire/flame/burn buff/debuff at levels and should emit sticky burning non-living
+  entities (wax clumps) that stay on an enemy for a certain time and damage him extra. the fighting
+  moves can be derived from burning. the huge ground flames and the moving flame and particle and
+  growing and shrinking etc should be taken all from B its good"
+2026-12-25 mixed plough (12): "A, but do we have a general paralyze/stuck buff? that should be
+  induced, no special stuck animation for the mobs thats too complex. and through that enemies could
+  escape aswell. and the fields should stay for some time longer also growing with levels and that
+  growing stuff should not be grass but wheet? i think its better and better usable for different
+  grounds"
+2026-12-25 mixed spade (13): "the spade is nice, should be a shovel and needs a retexture it looks
+  too good and modern. should be horror and dark and brutal and rotten. and 3 new movesets. the
+  spade as is does not fit"
+2026-12-25 mixed gallows (14): "needs also such a said retexture. its a gread idea BUT the movesets
+  are too boring. more swinging around the whole thing. let it be longer and have a better sling.
+  some blood on it etc... or a hanging thing on it. level 1 is a dead man, level 2 a dead woman and
+  level 3 a dead baby. ofc zombies"
+2026-12-25 mixed screen (15): "the tv is really nice, id say throwing it around and using its cable
+  or antenne and having some image pop out or sound waves will all be nice ideas. but levels give a
+  too modern locking röhrenfernseher. he needs to be dark and old. 3 new movesets"
+2026-12-25 mixed crows (16): "not as a weapon lets have it as a passive. permanent crows not resting
+  on him but permanently flying around him. they attack with a high cooldown to not be so rewarding,
+  they start with 1 at level 1, 3 at 2 and 5 at 3. their in distance alwas from the player tho so
+  they dont intervene visually with his stance"

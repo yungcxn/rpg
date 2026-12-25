@@ -383,3 +383,13 @@ golden giant_shade_half
 step 20
 golden giant_shade
 release
+# the water (engine shader/water.zig): the sea at half tide, light then dark, its strokes thicker
+# with the depth; a lake, few strokes at its bank
+release
+tide 0.25 0.25
+tp 435 850
+step 66
+golden water_sea
+tp 540 111
+step 66
+golden water_lake

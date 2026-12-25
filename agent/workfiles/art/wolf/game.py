@@ -22,14 +22,15 @@ def body(q):
     f, level, pose, breath, cl, kit = q; props, draw = WEAR[kit[0]](level, kit[1], f, pose) if kit else (None, None); return beast.cell_(f, level, pose, breath, props, draw, cl, ('game', cl, kit))
 def seen(k, D, f, level):                            # {'': body px, 'smear': .., and FINISH's} of a frame: the smear behind him shows where he is not
     px, at = D[k.key(f, level)]; L = FINISH[k.kit[0]](px, k, f, level, at) if k.kit and k.kit[0] in FINISH else {'': px}; L[''] = {**L[''], **k.over}; behind, before = k.smear
+    if getattr(k, 'low', False): L['under'] = behind; L['smear'] = before; return L       # under him and what he carries: drawn first
     L['smear'] = {**{q: c for q, c in behind.items() if q not in L['']}, **before}; return L
 def filmed(make, level, script, f, kit, over=lambda me: {}, x=80, y=62):      # a weapon's own actor through a script, with his smears; the skeleton is built, no px. before him only what does not cross him
     c = Stage(176, 100); me = make(c, x, y, level, f); out = []; a, b = dict(right=(1, 0), down=(0, 1), up=(0, -1))[f]; beast.DRY = []
     for _ in script(me):
-        x, y = me.lastx, getattr(me, 'lasty', me.y); me.tick(); me.lasty = me.y; r, l = (ink(q) if q else {} for q in (me.ribbons('r'), me.ribbons('l'))); both = {**l, **r}; sw = me.sweep() if hasattr(me, 'sweep') else {}
+        x, y = me.lastx, getattr(me, 'lasty', me.y); me.tick(); me.lasty = me.y; r, l = (ink(q) if q else {} for q in (me.ribbons('r'), me.ribbons('l'))); both = {**l, **r}; sw = me.trace() if hasattr(me, 'trace') else {}
         sm = (l, r) if f == 'right' else tuple({q: v for q, v in both.items() if (q[1] < -8) == up} for up in (True, False)) if f == 'down' else (both, {})
-        if sw: sm = ({**sm[0], **ink(sw)}, sm[1]) if f != 'right' else (sm[0], {**sm[1], **ink(sw)})      # a tool's own way through the air, trap.py
-        out.append(Frame(Pose(me.live()), 2, me.breath, me.cl, round(me.lift), (me.x - x) * a + (me.y - y) * b, kit=kit(me), over=over(me), smear=sm, t=c.t)); c.t += 1
+        if sw: sm = ({**sm[0], **sw}, sm[1]) if f != 'right' or getattr(me, 'low', False) else (sm[0], {**sm[1], **sw})      # a tool's own way through the air, trap.py
+        out.append(Frame(Pose(me.live()), 2, me.breath, me.cl, round(me.lift), (me.x - x) * a + (me.y - y) * b, kit=kit(me), over=over(me), smear=sm, t=c.t)); out[-1].low = getattr(me, 'low', False); c.t += 1
     beast.DRY = None; return out
 def along_blow(me, h, span, ribbons):                # a weapon's own ribbons, seen from the front or behind: they fan along the blow from a point at his back; the hand passes his shoulder there
     T = [q for q in me.trail if h in q[5] and me.c.t - q[6] < span]
@@ -61,7 +62,7 @@ def merged(frames, f, level, D):                     # equal frames in a row are
     return [q for q, _ in out]
 def big(px): w, h = ((max(q[i] for q in px) - min(q[i] for q in px) + 1 for i in (0, 1)) if px else (0, 0)); return (w, h) if max(w, h) > 80 else None
 def export(name, levels=(1, 2, 3)):                  # one level alone: game.py <file> <level>, three of them side by side are done soonest
-    m = importlib.import_module(name + '_moves'); os.makedirs(GAME, exist_ok=True); bad = []
+    global CELL, X0, Y0; m = importlib.import_module(name + '_moves'); CELL, X0, Y0 = getattr(m, 'CELLS', (CELL, X0, Y0)); os.makedirs(GAME, exist_ok=True); bad = []
     A = {(n, f, l): m.moves(n, f, l) for l in levels for n in m.NAMES for f in FACINGS}; D = drawn([(f, l, k) for (n, f, l), fr in A.items() for k in fr])
     for l in levels:
         rows_ = [(n, f, merged(A[n, f, l], f, l, D)) for n in m.NAMES for f in FACINGS if A[n, f, l]]; im = Image.new('RGBA', (max(len(fr) for *_, fr in rows_) * CELL, len(rows_) * CELL)); marks = []; layers = {'': (im, set())}
@@ -77,9 +78,14 @@ def export(name, levels=(1, 2, 3)):                  # one level alone: game.py 
                         p[i * CELL + x + X0, r * CELL + y + Y0] = RGB[c] + (255,)
                 marks.append(f'{n} {f} {i} ticks {k.ticks} ' + ' '.join(f'{h} {a + X0},{b + Y0}' for h, (a, b) in at.items()) + (f' lift {k.lift}' if k.lift else '') + (f' go {k.go:.1f}' if abs(k.go) > .05 else '') + (f' hit {k.hit}' if k.hit else ''))
         for lay_, (im, kinds) in layers.items(): (not lay_ or kinds) and im.save(f'{GAME}/{name}_{l}{lay_ and "_" + lay_}.png')
-        bodies = layers.pop('')[1]; open(f'{GAME}/{name}_{l}.txt', 'w').write('\n'.join(marks) + '\n'); W = max(max(q[0][0] for q in b) - min(q[0][0] for q in b) + 1 for b in bodies); H = max(1 - min(q[0][1] for q in b) for b in bodies)
+        bodies = [b for b in layers.pop('')[1] if b] or [{((0, 0), 'k')}]; open(f'{GAME}/{name}_{l}.txt', 'w').write('\n'.join(marks) + '\n'); W = max(max(q[0][0] for q in b) - min(q[0][0] for q in b) + 1 for b in bodies); H = max(1 - min(q[0][1] for q in b) for b in bodies)
         print(f'level {l}: {len(m.NAMES)} moves, {len(marks)} frames, {len(bodies)} bodies, {"".join(f"{len(v)} {n}, " for n, (_, v) in layers.items())}the widest {W}, the tallest {H} px')
     print('\n'.join(bad[:12]) or 'all inside their cells'); return not bad
+def split(n, px):                                    # the store takes 80 px: a longer picture is two, the second named with a b, both drawn at the same place
+    for a in (0, 1):
+        s = [q[a] for q in px]
+        if s and max(s) - min(s) >= 80: m = (max(s) + min(s)) // 2; return {n: {q: c for q, c in px.items() if q[a] <= m}, n + 'b': {q: c for q, c in px.items() if q[a] > m}}
+    return {n: px}
 def grass(w, h): return Stage(w, h).film(wait(1), n=1)[0].convert('RGB')
 def lay(im, px, x, y, lift=0):
     p = im.load(); r = 12
@@ -92,7 +98,7 @@ def look(name, move, level=2, every=1, w=64, h=60):
     m = importlib.import_module(name + '_moves'); R = {f: m.moves(move, f, level)[::every] for f in ('right', 'down', 'up')}; D = drawn([(f, level, k) for f, fr in R.items() for k in fr]); g = grass(w, h)
     n = max(map(len, R.values())); im = Image.new('RGB', (n * w, 3 * h))
     for r, (f, fr) in enumerate(R.items()):
-        for i, k in enumerate(fr): q = g.copy(); L = seen(k, D, f, level); lay(q, {**L['dark' if os.environ.get('DARK') else ''], **L.get(os.environ.get('LAYER', 'jaw0'), next((L[n] for n in L if n[:-1] == 'jaw'), {})), **L['smear']}, w // 2, h - (42 if h > 90 else 10), k.lift); im.paste(q, (i * w, r * h))
+        for i, k in enumerate(fr): q = g.copy(); L = seen(k, D, f, level); lay(q, {**L.get('under', {}), **L['dark' if os.environ.get('DARK') else ''], **L.get(os.environ.get('LAYER', 'jaw0'), next((L[n] for n in L if n[-1:].isdigit()), {})), **L.get(os.environ.get('LAYER', 'jaw0') + 'b', {}), **L.get('farunder', {}), **L.get('far', {}), **L['smear']}, w // 2, h - (42 if h > 90 else 10), k.lift); im.paste(q, (i * w, r * h))
     k = max(1, min(5, 1900 // im.width)); GAME_ = os.environ.get('OUT', f'{GAME}/look.png'); im.resize((im.width * k, im.height * k), 0).save(GAME_); print(move, [len(r) for r in R.values()], f'{k}x')
 if __name__ == '__main__':
     import game                                      # one module for it and the weapon's file, WEAR too

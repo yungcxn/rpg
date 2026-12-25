@@ -54,7 +54,9 @@ Read first: taste.txt (the standing patterns, one page), taste/<system>.txt whol
   recolour alone is "too boring"), body px within 1.25 of level 1, nothing held up or beside him.
   What drew nine morphs well (2026-12-22): drawn px parts that hang on each other (scratch/bodies/
   parts.py: head, trunk, arms, cloth, gear on the part that wears it), never rows drawn over a
-  finished sprite; no model under 32 px. align.py measures every frame (outline, holes, feet, head
+  finished sprite; no model under 32 px (tried again 2026-12-25 on six aliens: seven rounds, still
+  costumes; drawn by hand two stood after a few). align.py measures every frame (outline, holes,
+  feet, head
   and feet on level 1's middle, size); what it can not see is looked at 8x: facing right the near
   arm hangs from the middle of the trunk, both shoulders level, no limb level at the hips, a tail or
   pipe that reads as something else. An artist, the session's look, a fix round with named strips.

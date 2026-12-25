@@ -18,13 +18,13 @@ rules of all sets
   long coat (pirate), bare chest and red cloth (fighter), wolf's body (werewolf), copper (diver).
 
 what a level gives (the user 2026-12-24, asked with the page)
-- the nodes of the body branch of the skill tree raise him. Which node gives which level: open, to
-  be worked out with the build (six nodes, four steps, the last node is level 5).
+- the nodes of the body branch of the skill tree raise him, a level each for the root, either
+  bough done and the tip (kb/design/combat.txt player levels).
 - "health, stamina and mana are raised by collectibles": no such number from a level, and no set
   leans to one (the "Leans" below are void). The cheaper roll was in the same proposal and he did
   not name it: out unless he asks for it.
-- so the look and the passives at 3 and 5 are the reward. Passives small, seen in play, not a card,
-  node or form perk that exists.
+- so the look, more iframes in the roll and armor are the reward, a flame at 3, a burning roll at 5
+  (the user 2026-12-25, kb/design/combat.txt); no other passive.
 
 picked (the user 2026-12-24, page 4 of four rounds): D, The Open Coat: "i love D, keep that!"
 - always open in front, his legs free. 2 a short brown jacket, open; 3 longer, a red hood on his
@@ -38,7 +38,8 @@ rules on top of the rules of all sets, since round 2 (his answer 2026-12-24)
 - he stays small: at rest at most 20 wide and 25 high (he is 14 to 16 by 22), 24 wide in motion.
   What sits on his head lies close: 1 px a side and 2 on top more than his own hair, no dome, no
   peak.
-- nothing says he commands fire, or any element: no flame, no burning edge, no yellow or orange
+- nothing on his look says he commands fire (the flame of level 3 is the user's own, on the ground
+  only), or any element: no flame, no burning edge, no yellow or orange
   light, no scorch marks. Light, where a set has it, is a dull red or wine of his own cloth, a few
   px.
 - no fur that could be the werewolf's: no navy or blue fur, no beast head on his head, no claws, no
@@ -51,15 +52,22 @@ rules on top of the rules of all sets, since round 2 (his answer 2026-12-24)
 - from the front his cape hardly shows: each level needs something on chest, shoulders or head.
 
 into the game, in this order (open.json, job player-levels):
-- kit: open.txt split into parts that hang on him (hood, coat, tails), dressed over any pose. The
-  start: him.py (his moves and anchors), turned.py (how the coat of round 2 moved). The hood is
-  rigid and goes with the head, tails trail and settle. Check: standing frames equal the grids.
-- moves: about 65, four sides, levels 2 to 5: walk, run, roll, every weapon's blows, bow, casts,
-  lift, carry, throw, hurt, the change into a form. Looked at one by one, a cold critic after.
-- level: which of the six body nodes gives which level (four steps, the last node is 5), what the
-  passives at 3 and 5 are (none decided; three ideas or more each, seen in play), what a level up
-  looks and sounds like. The user's to pick.
-- page: all moves of the five levels, the level up with its sound, the passives to pick from.
+- kit (built 2026-12-24): workfiles/art/player/levels/opencoat.py, wear(clip, dir, frame, level) for
+  all 73 clips the game draws (his_clips.py reads them out of src/game/art/player.zig). The hood is
+  rigid on his head; the coat swings as far as his own cape does in that frame, 24 px wide at most.
+  opencoat.py check: standing equals the picked grids, no fault in any frame.
+- moves (built 2026-12-24): blows, levels 4 and 5: the arm comes out over the coat, shoulder to
+  grip, in the coat's other colour (his_arms.py reads the grips out of assets/blades and the order
+  out of Pose.zig). Hood and coat are wider than he: drawn/holds.txt says how far hand and blade
+  move out, a clip, side, frame and level (3; 4 and 5), so as much blade shows as at level 1. The
+  game must move the blade by the same table. The roll toward and away
+  (redrawn 2026-12-25, roll.py): one ball 18 px wide that keeps its size, crown, back, seat, one
+  sole, face go over it in turn; two soles side by side are a frog's eyes, boots over hair ears.
+- level (accepted 2026-12-25): the ball roll at every level, 1 too; iframes, armor, the fire and
+  the burning roll by kb/design/combat.txt player levels; a new level comes as c, the wind takes
+  the old coat (levels/page5.py gust, kit5/rise_sound.py rise c). The fire's look, picked
+  2026-12-25: level 3 the burning grass (levels/fire.py style c), level 5 the two furrows (style a,
+  level 5) and the sickle through the foe; sound fire_sound.py, scenes page6.py.
 - game look: his bodies into the body store (kb/design/dev.txt bodies packed small: the third step
   there, what is drawn in sheet.png), player/look.zig picks the body by level. Weapons, hands and
   lamp still sit on him.

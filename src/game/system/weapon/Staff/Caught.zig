@@ -10,7 +10,7 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const Shots = @import("../../../entity/Shots.zig");
 const Scene = @import("../../Scene.zig");
-const rim = @import("../../../art/form/cyborg/staff/rim.zig");
+const staff_rim = @import("../../../art/form/cyborg/staff/rim.zig");
 const Voice = @import("Voice.zig");
 
 const most = 4;
@@ -22,7 +22,7 @@ const round_ticks = 24;
 pub const gather_ticks = 8;
 const lies_ticks = 66;
 // as drawn: a frame is two ticks
-const falls_ticks = 2 * rim.falls;
+const falls_ticks = 2 * staff_rim.falls;
 const flight_ticks = 40;
 const thrown_speed = 5;
 const flung_speed = 7.5;

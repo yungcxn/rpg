@@ -276,7 +276,16 @@ statuses (the user 2026-12-07, q and a; none built yet):
   blade is out waits until its chain opens (slow heavies chain 16 to 22 ticks after); a press
   in the wind up still ages out after combat.buffer_ticks, so mashing chains nothing early.
 - player levels (2026-12-24, q and a): the body branch of the skill tree raises the player from
-  level 1 to 5; a level changes his look and gives a passive at 3 and 5. "health, stamina and mana
-  are raised by collectibles": never by a level (plans/player-levels.txt).
+  level 1 to 5; a level changes his look. "health, stamina and mana are raised by collectibles":
+  never by a level (plans/player-levels.txt). What a level gives (the user 2026-12-25: "lets just
+  say the levels give iframes in role and armor. no special mechanic"): more ticks untouchable in
+  the roll and less harm from a blow. Level 3: a roll leaves a small flame where he leaps, a foe
+  that touches it before it goes out gets one burn stack; level 5: a foe he rolls through while
+  untouchable gets the same stack too. Looks: 3 the grass burns, 5
+  two furrows (picks/player-fire-3, -5). The numbers, shown and accepted 2026-12-25: 17 to 21 of
+  27 ticks, a heart's blow 20 to 16, the flame 1.5 s, one stack a foe and roll. Which nodes raise
+  him (the session's call, "that tree question is decided by you" 2026-12-25): one level each for
+  the root, for either bough done and for the tip, so root 2, a bough 3, both 4, the tip 5. The
+  tip can be bought before both boughs: then it is one step too, no level is ever skipped.
 - riposte recovery (2026-12-13, q and a): a riposted mob that lives stays staggered until the
   riposte has recovered plus 10 ticks, so the player acts first after it.

@@ -3,7 +3,7 @@
 from game import *
 import muzzle as M, trap, base_moves as base
 MOST = {1: 2, 2: 3, 3: 3}; TO = (.06, .38, .68, .98)
-NAMES = ('idle', 'walk', 'run', 'dash', 'land', 'halt', 'hurt', 'tired', 'light1', 'light2', 'light3', 'off', 'off_end', 'dig', 'dig1', 'dig2', 'dig3', 'burst0', 'burst1', 'burst2', 'burst3')
+NAMES = ('idle', 'walk', 'run', 'dash', 'land', 'halt', 'hurt', 'tired', 'light1', 'light2', 'light3', 'light1_end', 'light2_end', 'light3_end', 'off', 'off_end', 'dig', 'dig1', 'dig2', 'dig3', 'burst0', 'burst1', 'burst2', 'burst3')
 STEP = (.001, .001, .001, .001, 9999)                # how finely its opening, size, bite and flicker are told apart; rougher saved few pictures and put up to 236 px off the pick
 FAR = dict(right=66, down=46, up=46); OFF = dict(right=46, down=34, up=34)
 class Worn(M.Muzzle):                                # it keeps the side it is asked for: the scripts turn him right or left
@@ -13,6 +13,7 @@ class Worn(M.Muzzle):                                # it keeps the side it is a
     def tick(s):                                     # from the front or behind the middles of both bows run one line, a stick through his face: there its two corners leave the streaks
         super().tick()
         if s.dir != 'right': c = [s.S(s.arc(1, s.open, q)) for q in (28, 152, 66, 114)]; s.edge = (*s.edge[:-1], (*s.edge[-1][:2], *((s.x + (x + (2 if x > 0 else -2) * (i < 2)), s.y + y - s.lift) for i, (x, y, _) in enumerate(c))))
+    def trace(s): return ink(s.sweep())
     def sweep(s):                                    # the streaks bend in from the sides to a thin tail: straight they are two rails, or ears
         if s.dir == 'right': return super().sweep()
         T = [q for q in s.edge if s.c.t - q[0] < 4]; l = s.level; o_ = {}; tone = {1: 'usW', 2: 'byW', 3: 'npi'}[l]
@@ -57,6 +58,9 @@ def fixed(fr, level, loop=True):                     # moves without a script of
         k.kit = ('jaw', tuple((n, (round((TO[n] + b * .05) / STEP[0]), round((1 + n * (.05, .09, .12)[level - 1]) / STEP[1]), round(1 / STEP[2]), n, None, i * k.ticks // 6 % 4 if level == 3 else 0, .6)) for n in range(MOST[level] + 1)))
     return fr
 def light(i): return lambda me: M.lunge(me.c, me, i)
+def light_end(i):                                    # no second blow comes: home from where the light leaves him
+    def s(me): me.p = (M.B1, M.B2, M.B3)[i].mix(me.rest, .4); yield from M.rest_(me.c, me, 6)
+    return s
 def off(me): n = me.notch; return M.off(me.c, me, OFF[me.dir])
 def off_end(me): me.p = M.BRAKE; yield from M.rest_(me.c, me, 6)
 def dig(me): yield from me.blow(Key(M.A3, 5, 0)); yield from me.blow(Key(P(M.B3, pitch=26), 2, 2, 'line', 'r'))
@@ -70,6 +74,7 @@ def burst(me): return M.burstleap(me.c, me, FAR[me.dir], True)
 @functools.lru_cache(maxsize=None)
 def moves(name, f, level):
     n = int(name[-1]) if name[-1].isdigit() else 0
+    if name[:5] == 'light' and name.endswith('_end'): return film(level, light_end(int(name[5]) - 1), f)
     if name[:-1] in ('dig', 'burst') and n > MOST[level]: return []
     if name[:-1] == 'light':
         fr = film(level, light(n - 1), f); fr[8].hit = name; return fr

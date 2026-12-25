@@ -83,7 +83,7 @@ def _c(n, px, l, f, t, w):
 # ---- he hangs from his own hood: the hood goes level as if on a line, all of him swings under it, both feet together. ST: how he hangs in the cell being drawn
 ST = {}; NECK = -18
 def hung(h):                                        # px of his drawing -> px as he hangs: below the neck along the swing, above it round the neck by tilt
-    a0, v, side = h['ang'], h['vel'], h['f']; H = h['high']; lie = min(1, max(0, (14 - H) / 5)); low = min(1, H / 18) if not lie else 1; floor_ = H - 5 * lie; X, Y = [0.0], [0.0]; A = []
+    a0, v, side = h['ang'], h['vel'], h['f']; H = h['high']; lie = 0 if h.get('fold') else min(1, max(0, (14 - H) / 5)); low = min(1, H / 18) if not lie else 1; floor_ = H - 5 * lie; X, Y = [0.0], [0.0]; A = []
     for i in range(48):                             # half px of him, from the neck down
         a = a0 - v * h.get('whip', 2.2) * i / 36
         if side == 'right': u, d = math.sin(math.radians(a)), math.cos(math.radians(a))
@@ -254,6 +254,8 @@ def acell(s):
         if live_: s.live = live_
         else: del s.live
     dx, dy = s.rush_[0], s.rush_[1] - s.rush_[2]; px = q.px
+    far = math.hypot(dx, dy)
+    if o and 'root' not in o and s.level > 2 and 1.2 < far < 10: dx, dy = dx * 10 / far, dy * 10 / far      # the empty case tears in a short leap too: whole, it is a bare shaft
     if max(abs(dx), abs(dy)) > 6.2 and s.seen_: px = {**streak({p: c for p, c in px.items() if abs(p[0]) < 10} if s.level == 1 and abs(dy) > abs(dx) else px, dx, dy, s.c.t), **px}
     if out: out = {(-x, y): c for (x, y), c in out.items()} if s.f < 0 else out; px = {**out, **px} if s.dir == 'up' or o.get('behind') else {**px, **out}
     return Cell(px, True)
@@ -271,7 +273,7 @@ def _leave(s, d, v=(1, 0)):
     for a in (0, 180): s.c.burst('turf', x0 + f * v[0] * far + (12 if a == 0 else -12), y0 + g * far + 1, 0, 2 + l, 1.3, a, 70, lift=1.2, shape='leaf', rest=16, glow=False)
     m = 8
     for i in range(m):                              # the case streams after it, feet last
-        t = (i + 1) / m; e = EASE['both'](t ** 1.15); s.x, s.y = x0 + f * v[0] * d * e, y0 + g * d * e; s.lift = 9 * math.sin(math.pi * t ** 1.2) * (1 if side else .8); q = math.sin(math.pi * min(1, t * 1.1)); s.led_ = dict(ang=(-16 - 62 * q) if side else (-58 * q), high=18, tilt=(17 + 14 * q) * (1 - max(0, t - .7) / .3 * .6) * side, dx=2.5 * (1 - t) * side, roll=0, arms=[0, 0], shut=2); o.update(arms=1 - .5 * t, bow=0, size=1 - .15 * t); s.p = P(); yield
+        t = (i + 1) / m; e = EASE['both'](t ** 1.15); s.x, s.y = x0 + f * v[0] * d * e, y0 + g * d * e; s.lift = 9 * math.sin(math.pi * t ** 1.2) * (1 if side else .8); q = math.sin(math.pi * min(1, t * 1.1)); s.led_ = dict(ang=(-16 - (62 if l < 3 else 24) * q) if side else (-58 * q), high=18, tilt=(17 + (14 if l < 3 else 24) * q) * (1 - max(0, t - .7) / .3 * .6) * side, dx=2.5 * (1 - t) * side, roll=0, arms=[0, 0], shut=2); o.update(arms=1 - .5 * t, bow=0, size=1 - .15 * t); s.p = P(); yield
     h['out'] = None; s.lift = 0; s.x, s.y = x0 + f * v[0] * d, y0 + g * d; body.aside(s, 'turf', 4, 1.0, 7)
     for i in range(6):                              # it is in him again: he swings through once, its eyes open last
         t = (i + 1) / 6; s.led_ = dict(ang=(-6 + 46 * math.sin(t * 2.3)) if side else (-6 + 34 * math.sin(t * 2.3)), high=(16, 15.4, 16, 17, 18, 18)[i], tilt=(-10 * math.sin(t * 2.6)) * side, dx=0, arms=[-20 * math.sin(t * 2.6)] * 2, shut=2 if i < 3 else 0); s.p = P(); yield
@@ -293,14 +295,17 @@ def struck(s, way=-1, n=10):
     s.flash = 2; yield from _knocked(s, way, n)
 scene.Alien.struck = struck
 def _take(s): body.bits(s.c, s.x + 6, s.y, 14, 'WWyb', 9); yield from _knocked(s, -1, 22, 12)
-def _heap(s):                                       # thrown: the case flies and falls empty, lies as a cast skin does; then the eyes open in it, its arms come out, and the hood goes up as if drawn, the rest of him hangs after it
-    x, h, l = s.x, s.swung_, s.level; body.bits(s.c, x + 6, s.y, 16, 'WWyb', 13); s.calm = False; lie = 5
+def _heap(s):                                       # thrown: he flies bent like a hook, arms flung over him; where he lands the case folds straight down under its hood, never on its side; eyes shut, a hand in the grass; then they open and the hood goes up as if drawn
+    x, h, l = s.x, s.swung_, s.level; body.bits(s.c, x + 6, s.y, 16, 'WWyb', 13); s.calm = False; low = 5.5
     for i in range(18):
-        t = (i + 1) / 18; s.x = x - 46 * (1 - (1 - t) ** 1.9); s.lift = 17 * math.sin(math.pi * t ** .66); s.led_ = dict(ang=lerp(50, 96, t) if i > 1 else 30 + 20 * i, vel=9 * math.cos(i * .8) * (1 - t), high=lerp(17, lie, EASE['into'](t)), lay=1, tilt=lerp(-16, -84, EASE['both'](t)), dx=0, shut=9, arms=[-75 * t * (l == 1), 0]); s.p = P(); yield
+        t = (i + 1) / 18; b = math.sin(min(1, t * 1.5) * math.pi / 2) * (1 - EASE['into'](max(0, (t - .55) / .45))); s.x = x - 46 * (1 - (1 - t) ** 1.9); s.lift = 17 * math.sin(math.pi * t ** .66)
+        s.led_ = dict(ang=78 * b, vel=6 * math.cos(i * .7) * b, high=lerp(18, 13, max(0, t - .7) / .3), fold=1, lay=1, tilt=-13 * b + 8 * (1 - b) * t, dx=0, reach=1 + .1 * b, shut=2, arms=[-92 * b - 8 * math.sin(i * .9), -128 * b + 10 * math.sin(i * .9 + 1)]); s.p = P(); yield
     s.lift = 0; body.aside(s, 'turf', 14, 1.4, 13)
-    for i in range(20): q = math.exp(-i * .35) * math.sin(i * 1.15); s.lift = max(0, 3 * math.sin(min(1, i / 6) * math.pi)); s.led_ = dict(ang=96, vel=0, high=lie, lay=1, tilt=-84 + 9 * q, shut=9 if i < 12 else 0, duck=5 * (1 - EASE['both'](max(0, i - 12) / 7)), arms=[-75 * (l == 1) + 12 * q * (l == 1), 0]); s.p = P(); yield
-    for i in range(20):                             # up: the hood first, level, slowly, then as if it had never lain
-        t = (i + 1) / 20; u = EASE['both'](t ** 1.25); s.led_ = dict(ang=0, vel=0, high=lerp(lie, 19.5, u), lay=1, tilt=-84 * (1 - EASE['both'](min(1, t * 1.7))), shut=0, duck=0, arms=[lerp(-70, 0, u) - 14 * math.sin(i * .7) * (1 - t), lerp(-40, 0, u) + 14 * math.sin(i * .7) * (1 - t)]); s.p = P(); yield
-    s.swung_.update(ang=9.0, vel=-5.0); s.p = s.rest; s.calm = True
+    for i in range(24):                             # down through his knees, a bounce, then only breath
+        q = math.exp(-i * .24) * math.cos(i * .8); a = 30 * math.exp(-i * .3) * math.sin(i * .9)
+        s.led_ = dict(ang=0, vel=0, fold=1, high=low + 7 * max(0, q), lay=1, tilt=(-9 + 17 * q), dx=0, reach=1, shut=2 if i < 14 else 0, duck=4 * (1 - EASE['both'](max(0, i - 13) / 8)), arms=[-a, -a * .7]); s.p = P(); yield
+    for i in range(18):                             # up: the hood first, slowly, then as if it had never lain
+        t = (i + 1) / 18; u = EASE['both'](t ** 1.25); s.led_ = dict(ang=0, vel=0, fold=1, high=lerp(low, 19, u), lay=1, tilt=-9 * (1 - u) + 10 * math.sin(math.pi * u), dx=0, reach=1, shut=0, duck=0, arms=[16 * math.sin(math.pi * u) - 8 * math.sin(i * .7) * (1 - t), 10 * math.sin(math.pi * u) + 8 * math.sin(i * .7) * (1 - t)]); s.p = P(); yield
+    s.swung_.update(ang=9.0, vel=-5.0, fold=0); s.p = s.rest; s.calm = True
     for _ in range(12): yield
 body.TAKE['palec'], body.HURL['palec'] = _take, _heap

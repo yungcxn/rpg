@@ -1,0 +1,4 @@
+water: the strokes on all water, a tile of 4 x 4 in 4 frames side by side, that repeats.
+made by water.py, never by hand: its colours are numbers, water.py says what they mean
+
+strokes 0 0 16 4  flat

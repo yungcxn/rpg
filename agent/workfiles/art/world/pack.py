@@ -17,7 +17,7 @@ import land
 HERE = land.HERE
 NAMES, RGB, SHEET = land.NAMES, land.RGB, land.cell
 T, WIDE = 16, 256
-SETS = [s for s in 'land cherry iron rock bridge weight ends rim falls'.split()
+SETS = [s for s in 'land cherry iron rock bridge weight ends rim falls water'.split()
         if os.path.exists(f'{HERE}{s}.txt')]
 NONE = -1                                               # a px without a height
 KEPT_OLD = 'lime mid0 mid2 hatch'.split()               # what grounds are made of
@@ -493,6 +493,11 @@ def from_rim(_):
     return {n: (art, np.where(high, 0, NONE)) for n, (art, high) in rim.load().items()}
 
 
+def from_water(_):
+    import water
+    return {n: (art, np.full(art.shape, NONE)) for n, art in water.load().items()}
+
+
 def from_bridge(_):
     """laid by the class that lays the accepted pictures, on an empty ground"""
     import bridge
@@ -552,7 +557,8 @@ def check(root):
     loose = []
     for name, entries in table.items():
         want = (from_land(name, land_set) if name in ('land', 'cherry') else
-                dict(rock=from_rock, bridge=from_bridge, rim=from_rim, falls=from_falls)
+                dict(rock=from_rock, bridge=from_bridge, rim=from_rim, falls=from_falls,
+                     water=from_water)
                 .get(name, from_iron)(name))
         old = set(re.findall(r'\n(\w+) \d+ \d+ \d+ \d+ old', text_of(name))) - set(KEPT_OLD)
         assert set(want) - old == set(entries), (name, set(want) - old ^ set(entries))

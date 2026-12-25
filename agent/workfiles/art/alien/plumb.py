@@ -229,6 +229,19 @@ def hollow(R, H, L, seed, k=1.0):                       # seen from above: a dar
     return px
 def trodden(c, x, y, R, L, life=52):
     seed = random.randrange(99); fx(c, life, lambda k, sc: sc.flat(Cell(hollow(R, R * .3 + 1, L, seed, min(1, .6 + k * .2) - max(0, k - life * .6) / (life * .4)), True), x, y + 1))
+def torn(c, x, y, up, way, size, seed, n=8):            # a death: what was left of its weight tears off it, black slivers as they race round the stone, four of four sizes, most of them on the way it was struck
+    E = {1: 's', 2: 'W', 3: 'e'}[c.me.L]; w = 1 if way > 0 else -1; j_ = seed % 24 - 12
+    def d(k, sc):
+        px = {}; e = 1 - (1 - (k + 1) / n) ** 2.4
+        for j, (a, l, b, r) in enumerate(((-38, 13, 5, 19), (14, 10, 4.2, 24), (-104, 8, 3.6, 15), (158, 7, 3, 17))):
+            a = math.radians(a + j_); u, v = math.cos(a) * w, math.sin(a) * .8; r0 = (3 + r * e) * size; l = l * size * min(1, .55 + k * .25); bow = (.16, -.2, .22, -.18)[j]
+            for i in range(round(l * 2) + 1):
+                q = i / (l * 2); h = b * size * math.sin(min(1, q * 1.25 + .12) * math.pi) ** .8 * (1 - .55 * max(0, k - 4) / (n - 5)); m = r0 - l * .5 + i / 2; o = bow * l * (q - .5) ** 2 * 4
+                for g in range(-6, 7):
+                    if h < 1.4 or abs(g / 2) > h / 2 or soft(i * .8 + seed, g * .7 + j * 9, seed) < (k - 4.2) * .17 * (1.5 - q): continue
+                    X, Y = round(u * m - v * (g / 2 + o)), round(v * m + u * (g / 2 + o)); px[X, Y] = E if (g / 2 + .8 > h / 2) == (u > 0) and .25 < q < .8 and abs(g / 2) + .9 > h / 2 and k < 6 else px.get((X, Y), 'k')
+        px = {q: v for q, v in px.items() if sum((q[0] + a, q[1] + b) in px for a, b in N4) > 1}; sc.put(Cell(px, True), x, y, lift=up, shadow=False, z=1)
+    fx(c, n, d)
 CRABS = ('crab', 'banger')
 @functools.lru_cache(maxsize=None)
 def body_of(kind):                                     # half its width and its height, in px
@@ -289,8 +302,8 @@ class Mob(Foe):
     def wreck(s, power=1.7, n=9, way=0):
         if s.hidden: return
         s.stunned = 9; s.move = None; n0 = len(s.c.pieces); shatter(s.c, s, n * 2 // 3 + 1, power, None, 1.9, 4, 3, way); m = s.c.me
-        for p in s.c.pieces[n0:]: p.g = .4; p.vx = sgn(p.x - m.x) * max(abs(p.vx), (36 - abs(p.x - m.x)) / 13) if abs(p.x - m.x) < 34 else p.vx; p.z = -3 if abs(p.x - m.x) < 26 else 0
-        s.c.burst('ember', s.x, s.y, s.high + s.lift, 7, 2.2, lift=1.3, life=15); s.c.puff(s.x, s.y, s.high + s.lift, 6, 'yybn', 14, vu=.4)
+        for p in s.c.pieces[n0:]: p.rest = 18; p.g = .4; p.vx = sgn(p.x - m.x) * max(abs(p.vx), (36 - abs(p.x - m.x)) / 13) if abs(p.x - m.x) < 34 else p.vx; p.z = -3 if abs(p.x - m.x) < 26 else 0
+        s.c.burst('ember', s.x, s.y, s.high + s.lift, 7, 2.2, lift=1.3, life=15); torn(s.c, s.x, s.y, s.high + s.lift, way or sgn(s.x - m.x), 1.3 if s.big else 1, random.randrange(999))
 # what moves them: every fall is sideways, through the air, into something
 def fall_to(at, on=None, wait=0, v0=.7, acc=1.24, top=7.5, low=None):      # at() -> x, y, lift; slow, then fast; on(f) as it strikes
     q = [v0, 0]
@@ -656,14 +669,14 @@ def press_down(me, H, F, G, says=(), N=15):              # heavy held: weight af
     yield from me.play(Key(CRADLE, 5)); empty(me)
     for f in down: f.move = None; f.stunned = 0
 def b_light(level):
-    X0 = (42, 82, 42)[level - 1]; c, me, st = stage_(level, X0); A = Mob(c, X0 + 62, 68, 'grazer', 40, .7, -5); B = Mob(c, X0 + 92, 80, 'kite', 68, 1, 8); H = Mob(c, X0 + 140, 72, 'crab', 88, 1.1); C = Mob(c, 214, 70, 'collie', 116, 1) if level == 3 else None; K = Mob(c, 98, 116, 'imp', None) if level == 2 else None
+    X0 = (42, 82, 42)[level - 1]; c, me, st = stage_(level, X0); A = Mob(c, X0 + 62, 68, 'grazer', 40, .7, -5); B = Mob(c, X0 + 92, 80, 'kite', 68, 1, 8); H = Mob(c, X0 + 140, 72, 'crab', 88, 1.1); C = Mob(c, 214, 70, 'collie', 116, 1) if level == 3 else None; K = Mob(c, 98, 138, 'imp', None) if level == 2 else None
     def go():
         yield from me.stand(6); yield from until_(lambda: A.x - me.x < 46, 14); keys.say('light: over it, and home with its weight'); yield from hook1(me); yield from back(me, 5); yield from me.stand((8, 0, 0)[level - 1]); B.nears(50, 1.6, 7); A.gone = 1
         keys.say('and one more'); yield from until_(lambda: B.x - me.x < 56, 12); yield from hook2(me); yield from back(me, 5); B.gone = max(1, B.gone)
         if level > 2: keys.say('the third goes round him'); yield from light3(me); yield from back(me, 4)
         F = [f for f in (A, B) if f.gone]; H.gone = 0; H.lift = 0; H.nears(58, 2); yield from until_(lambda: H.x - me.x < 64 and H.lift <= 0, 16); keys.say('light held: this one is down now')
         if C: C.nears(108, 2)
-        if K: K.way = (98, 91); K.speed = .9; K.dir = 'right'
+        if K: K.way = (98, 91); K.speed = 1.8; K.dir = 'right'
         yield from lay_on(me, H, F, ([(-10, 14), (24, 6), (-16, -16)], -42, 32)[level - 1], None if level < 3 else crash_push(level), (16, 12, 12)[level - 1], [K] if K else None); keys.say('let go: they slip off'); yield from back(me, 6)
         for f in c.foes: f.hidden or f.off(2)
         yield from home(me, X0, 10)
@@ -739,11 +752,11 @@ def tumble(F, x, y, on, top=8, chain=False, n=34):            # at once and fast
             if o and o not in F: on(s, o)
             elif q[1] > n or not -30 < s.x < 206: s.move = None; s.vx = x * 2; s.hidden = s.hidden or not -28 < s.x < 204
         f.move = m
-def heave(me, F, x, y, on, say=None):                     # heavy: he says it hard: the stone shoots out along the stick till the thread stops it, and all fall after it
+def heave(me, F, x, y, on, say=None, fall=None, high=32):                     # heavy: he says it hard: the stone shoots out along the stick till the thread stops it, and all fall after it
     c, st, L = me.c, me.st, me.L; keys.stick(x, y); keys.tap('heavy')
     if x: me.dir = 'right' if x > 0 else 'left'
-    st.gapto = 1.8 if L == 1 else 4.4; st.aim = over(me, (-24, 20)); yield from me.play(Key(YANK, 9, -2, 'both', lift=1)); st.dyto = 18 * y; r_ = min(64, me.x - 20 if me.f < 0 else 158 - me.x); st.fly([(8, 14), (r_, 13 if L == 1 else 32)], 5, 'into'); c.down.along(x, y, 1.2); c.down.fast = 3; yield from me.play(Key(pointing(x, y, .16), 5, 7, 'into', lift=0, smear=True)); clang(c, st.x, st.y, st.up, L, me.f, .5); tumble(F, x, y, on); keys.say(say) if say else None; yield from me.play(Key(pointing(x, y, .22), 4, 2))
-    yield from until_(lambda: not any(f.move and not f.hidden for f in F), 24); c.down.none(); c.down.fast = 1; keys.stick(); st.gapto = 1.8; empty(me)
+    st.gapto = 1.8 if L == 1 else 4.4; st.aim = over(me, (-24, 20)); yield from me.play(Key(YANK, 9, -2, 'both', lift=1)); st.dyto = 18 * y; r_ = min(64, me.x - 20 if me.f < 0 else 158 - me.x); st.fly([(8, 14), (r_, 13 if L == 1 else high)], 5, 'into'); c.down.along(x, y, 1.2); c.down.fast = 3; yield from me.play(Key(pointing(x, y, .16), 5, 7, 'into', lift=0, smear=True)); clang(c, st.x, st.y, st.up, L, me.f, .5); (fall or tumble)(F, x, y, on); keys.say(say) if say else None; yield from me.play(Key(pointing(x, y, .22), 4, 2))
+    yield from until_(lambda: not any(f.move and not f.hidden for f in F), 24 - 9 * bool(fall)); c.down.none(); c.down.fast = 1; keys.stick(); st.gapto = 1.8; empty(me)
 def carry(F, level, most, keep=False):                               # who is struck falls on with them, till the last one stops them all
     n = [0]
     def on(f, o):
@@ -753,6 +766,22 @@ def carry(F, level, most, keep=False):                               # who is st
         c.stop = 2; c.jolt = 4; o.wreck(2, way=w) if not o.big else o.touch(w, 3, 24)
         for g in F: g.hidden or (setattr(g, 'move', None), setattr(g, 'gone', int(keep)), setattr(g, 'vx', -1.2 * w), setattr(g, 'stunned', 26), setattr(g, 'flash', 2))
     return on
+def train(me, S, E):                                      # level 3: they fall into S, it falls on ahead of them, a wedge of three, and E stops them all: the two break on each other, the thrown ones drop there and lie
+    c, L = me.c, me.L; v = [0.0]; hit = [0]
+    def fall(F, x, y, on):
+        for f, row, lag, dy in zip(F, (62, 82), (19, 17), ((15, 0), (3, -1))):
+            def m(s, q=[.9], row=row, lag=lag, dy=dy):
+                s.stunned = max(s.stunned, 12); s.lift += (6 - s.lift) * .2; s.y += (row - s.y) * .3
+                if hit[0] < 1:
+                    q[0] = min(6.5, q[0] * 1.3 + .1); s.x = min(s.x + q[0], S.x - lag)
+                    if s.x >= S.x - lag and s is F[0]: hit[0] = 1; v[0] = 1.6; S.gone = 1; S.lift = 1; S.move = lead; S.flash = 2; s.flash = 2; clang(c, S.x - 9, S.y, 13, L, 1, .6); c.stop = 2; c.jolt = 3
+                elif hit[0] < 2: s.x += (S.x - lag - s.x) * .6
+                else: s.flash = 2; s.move = tossed(*dy, 8, None, 10, 8)
+            f.move = m
+    def lead(s):
+        v[0] = min(5.2, v[0] * 1.22 + .1); s.x += v[0]; s.y += (E.y - s.y) * .3; s.lift += (6 - s.lift) * .3; s.stunned = max(s.stunned, 12)
+        if s.x >= E.x - 17: hit[0] = 2; clang(c, E.x - 9, E.y, 12, L, 1, .9); c.stop = 3; c.jolt = 5; E.wreck(1.7, way=.5); s.wreck(1.5, way=-.3)
+    return fall
 FALLING = P(lean=.62, near=(17, -9), far=(13, -6), head=(1, 1), feet=((-13, -1), (-9, 0)), hang=F_(30, wave=3, far=1.25))
 BRAKE = P(lean=-.26, sink=3, near=(13, -14), far=(11, -9), feet=((4, 0), (9, 0)), hang=F_(-22, wave=1, far=1.1))
 BEHIND = ((-13, -16, 4), (-17, 16, 3), (-35, -14, 7), (-39, 15, 2))       # they fall beside him and after him, never through him
@@ -810,19 +839,22 @@ def c_light(level):
         empty(me); yield from home(me, X0, 10)
     return film(c, go())
 def c_heavy(level):
-    X0 = (28, 62, 34)[level - 1]; c, me, st = stage_(level, X0); A = Mob(c, X0 + 52, 66, 'crab', 42, .5, -6); B = Mob(c, X0 + 72, 78, 'kite', 56, .7, 6); S = Mob(c, X0 + 118, 73, 'collie', (106, 84, 88)[level - 1], 1.2); S2 = Mob(c, 2, 71, 'crab', 40, .6) if level == 2 else Mob(c, 190, 72, 'crab', 110, 1.3) if level == 3 else None
-    Q = [Mob(c, x, y, k, g, v, y - 72) for x, y, k, g, v in ((226, 50, 'grazer', 52, 1.5), (240, 92, 'kite', 66, 1.5))]
+    X0 = (28, 62, 34)[level - 1]; c, me, st = stage_(level, X0); A = Mob(c, X0 + 52, 66, 'crab', 42, .5, -6); B = Mob(c, X0 + 72, 78, 'kite', 56, .7, 6); S = Mob(c, X0 + (118, 118, 101)[level - 1], 73, 'collie', (106, 84, 81)[level - 1], 1.2); S2 = Mob(c, 2, 71, 'crab', 40, .6) if level == 2 else Mob(c, 178, 74, 'crab', 114, 1.3) if level == 3 else None
+    Q = [Mob(c, x, y, k, g, v, y - 72) for x, y, k, g, v in ((226, 50 - 12 * (level == 3), 'grazer', 52, 1.5), (240 - 18 * (level == 3), 92 + 7 * (level == 3), 'kite', 66 - 8 * (level == 3), 1.5))]
     def go():
         yield from me.stand((6, 6, 3)[level - 1]); yield from until_(lambda: A.x - me.x < 48, 10); keys.say('light: they lose their weight'); yield from jab(me, nw=5); keys.stick(); yield from back(me, 5); F = [f for f in (A, B) if f.gone]
-        keys.say('heavy: that way, at once'); yield from heave(me, F, 1, 0, carry(F, level, 3 if level == 3 else 1, level == 2), 'till something stops them' if level < 3 else 'who is struck falls on with them'); yield from back(me, 4)
+        keys.say('heavy: that way, at once'); yield from heave(me, F, 1, 0, carry(F, level, 1, level == 2), 'till something stops them' if level < 3 else 'who is struck falls on with them', train(me, S, S2) if level == 3 else None, 32 if level < 3 else 45); yield from back(me, 4)
         if level == 2: keys.say('and the other way'); F = [f for f in (A, B) if not f.hidden]; [setattr(f, 'stunned', 0) for f in F]; yield from heave(me, F, -1, 0, carry(F, level, 1)); me.dir = 'right'; yield from back(me, 4)
         for f in (A, B): f.hidden or (setattr(f, 'way', (f.x + 60, 72)), setattr(f, 'speed', 2)) if level != 2 else f.hidden or f.off(2.4)
+        if level == 3: A.way, B.way, A.speed, B.speed = (240, 58), (240, 88), 2.8, 2.8
         for f, g, d in zip(Q, (38, 54), (-4, 5)): f.nears(g, 2.6, d)
-        if level == 3: Q.append(Mob(c, -14, 76, 'kite', 34, 2.4, 6))
+        if level == 3:                                     # round those who lie there, not through them
+            for f, g, d, y in zip(Q, (38, 54), (-4, 5), (38, 99)): f.speed = 3.3; f.way = lambda f=f, g=g, d=d, y=y: (me.x + g, 72 + d if f.x < 118 else y)
+            Q.append(Mob(c, -14, 76, 'kite', 34, 2.4, 6))
         T = Mob(c, (216, -30, 218)[level - 1], 72, 'crab'); T.way = ((138, 72), (20, 72), (142, 72))[level - 1]; T.speed = 1.2; yield from until_(lambda: all(abs(f.x - me.x) < 58 and abs(f.y - 72) < 9 for f in Q[:2]), 22); keys.say('light again')
         yield from (jab(me, nw=5) if level < 3 else gulp(me, 1, 5)); keys.stick(); yield from back(me, 3); [setattr(f, 'gone', 0) for f in c.foes if f not in Q]
         yield from ride(me, [f for f in Q if f.gone], ([(1, 0, 22)], [(1, 0, 18), (0, 1, 5), (-1, 0, 20)], [(1, 0, 15), (0, -1, 7), (-1, 0, 15), (0, 1, 6), (1, 0, 12)])[level - 1], bump(level), (('heavy held: he falls that way with them',), ('heavy held: he falls that way with them', None, 'stick back: all of them turn with him'), ('heavy held: he falls that way with them', None, 'faster and faster, wherever he points'))[level - 1])
-        yield from back(me, 5); [f.hidden or f.off(2.4) for f in c.foes]; yield from home(me, X0, (8, 5, 4)[level - 1], 4.6)
+        yield from back(me, 5); [f.hidden or f.off(2.4) for f in c.foes]; yield from home(me, X0, (8, 5, 3)[level - 1], 4.6)
     return film(c, go())
 # the big one, and a whole fight
 def lunge(G, me, far=3.8):                             # the big one's own blow: it shakes, then throws itself forward; without weight it does not stop where it wants
@@ -844,16 +876,35 @@ def pound(c, me, level, G, need, power=1.0, back_=None):      # bodies thrown in
         if last: G.wreck(2.1, 16, .5 * w); c.stop = 3
         else: G.flash = 2; G.stunned = 20; G.vx = 1.5 * power * w; c.stop = 1
     return on
+def aside(at): return lambda s: (setattr(s, 'x', s.x + (at[0] - s.x) * .22), setattr(s, 'y', s.y + (at[1] - s.y) * .22), setattr(s, 'lift', s.lift + (at[2] - s.lift) * .22), setattr(s, 'steps', s.steps + s.c.t % 2))
+def beaten(me, G, F, blows=3, R=22):                    # light held at the big one: the stone hangs short of it and higher, the two swing round it, down into its chest and up again behind
+    c, st = me.c, me.st; keys.press('light'); T = [-1.05]; k_ = [0.0]; n = [0]; st.k = .3; st.gapto = 3.4; X = [G.x - R - 13]; st.at = (X[0], 31, me.y); c.down.point(lambda: (st.x, st.y), 58)
+    def slide(w):
+        for v in (1.6, 1.2, .8, .4): G.x += v * w; yield
+    def blow(f):
+        n[0] += 1; clang(c, G.x - 9, G.y, 15, me.L, 1, .8); f.flash = 1; G.flash = 2; G.stunned = 7; c.jolt = 3; c.stop = 1; c.go(slide(1)); c.dust(G.x + 8, G.y, 5, 1)
+    def m(s, j):
+        a = T[0] + j * math.pi; X_, Y, U = X[0] + math.cos(a) * R, 72 + math.sin(a) * 10, 14 - 8 * math.cos(a); k = k_[0]; s.x += (X_ - s.x) * k; s.y += (Y - s.y) * k; s.lift += (U - s.lift) * k; s.steps += 1
+    for j, f in enumerate(F): f.move = lambda s, j=j: m(s, j)
+    yield from me.play(Key(HOLD, 5, how='both', lift=2)); walk = None
+    while n[0] < blows or T[0] % math.pi < .7:
+        k_[0] = min(1, k_[0] + .2); t = T[0]; T[0] += .33 - .15 * math.sin(2 * t); X[0] += (G.x - R - 13 - X[0]) * .3; st.at = (X[0], 31, me.y)
+        if t // math.pi != T[0] // math.pi and n[0] < blows: blow(F[int(T[0] // math.pi) % 2])
+        if n[0] == 1 and not walk: keys.stick(1); walk = me.go(13, speed=.8, hold=dict(near=(14, -17), far=(8, -13)), turn=False)
+        if walk and next(walk, 1): keys.stick(); me.p = HOLD; me.calm = False
+        yield
+    keys.let('light'); keys.stick(); c.down.none(); st.gapto = 1.8; st.k = .16; st.at = None
+    for f in F: f.move = None; f.vx, f.vy = 0, 0
 def a_big(level):
     c, me, st = stage_(level, 34); G = Mob(c, 94, 72, 'banger', 46, .45); A = Mob(c, 180, 50, 'grazer', None); B = Mob(c, 190, 92, 'kite', None)
     def go():
         yield from me.stand(5); yield from until_(lambda: G.x - me.x < 48, 14); keys.say('light: too heavy to lift, but now it slides'); G.vx = 0; yield from light1(me, 0); yield from back(me, 3); G.speed = 0; A.speed = B.speed = 1.9; A.way = (me.x + 44, 50); B.way = (me.x + 62, 90)
         G.shake = 1; yield from me.stand(9); G.shake = 0; keys.say('it shoots, and its own shot throws it back'); keys.stick(0, -1); c.go(me.go(0, -16, run=True, turn=False)); ball(c, G, -1, n=15, y=8); G.vx = 1.9; yield from wait(20); keys.stick(); G.vx = 0
-        keys.say('light: the small ones hang'); G.gone = 1; B.way = (me.x + 46, 66); B.speed = 2.6; yield from until_(lambda: B.y < 74, 8); yield from light1(me, 0); [setattr(f, 'gone', 2) for f in (A, B)]; yield from back(me, 4)
-        keys.say('light held: they beat it as they go round'); keys.stick(0, 1); yield from me.go(0, 16, run=True, turn=False); G.way = (118, 72); G.speed = 3; yield from orbit(me, [A, B], 20, 25, .24, 0, 3, 7, 1.5); A.gone = B.gone = 2; yield from back(me, 3); G.way = None
-        keys.say('heavy: down is there now, just before it'); [setattr(f, 'move', None) for f in (A, B)]; on = pound(c, me, level, G, 2); X = min(G.x, 132); yield from hurl(me, X - me.x - 4, 48); st.gapto = 5
+        keys.say('light: the small ones hang'); G.gone = 1; B.way = (me.x + 46, 66); B.speed = 2.6; yield from until_(lambda: B.y < 74, 8); yield from light1(me, 0); [setattr(f, 'gone', 2) for f in (A, B)]; A.move, B.move = aside((G.x - 24, 60, 11)), aside((G.x - 46, 84, 11)); yield from back(me, 4)
+        keys.say('light held: they beat it as they go round'); keys.stick(0, 1); yield from me.go(0, 16, run=True, turn=False); G.way = None; yield from beaten(me, G, [A, B]); A.gone = B.gone = 2; A.move, B.move = aside((G.x - 44, 88, 14)), aside((G.x - 50, 56, 14)); yield from back(me, 3)
+        keys.say('heavy: down is there now, just before it'); on = pound(c, me, level, G, 2); X = min(G.x, 132); yield from hurl(me, X - me.x - 4, 48); st.gapto = 5
         for j, f in enumerate((A, B)): f.move = fall_to(lambda f=f, j=j: (G.x - 17, 72 + (-3, 4)[j], 4), lambda f: on(f, G), 2 + 9 * j)
-        yield from me.play(Key(PALM, 6)); keys.say('two bodies fall into it'); yield from until_(lambda: G.hidden, 26); yield from me.play(Key(PALM, 7)); c.down.none(); empty(me); st.gapto = 1.8; yield from back(me, 6); [f.hidden or f.off(2) for f in c.foes]; yield from home(me, 34, 8)
+        yield from me.play(Key(PALM, 6)); keys.say('two bodies fall into it'); yield from until_(lambda: G.hidden, 26); yield from me.play(Key(PALM, 5)); c.down.none(); empty(me); st.gapto = 1.8; yield from back(me, 6); [f.hidden or f.off(2) for f in c.foes]; yield from home(me, 34, 7)
     return film(c, go())
 def b_big(level):
     c, me, st = stage_(level, 44); G = Mob(c, 150, 72, 'banger', 74, .6); A = Mob(c, 90, 73, 'grazer', 36); B = Mob(c, 112, 71, 'kite', 53, .8); D = Mob(c, 206, 74, 'collie', 128, .8)

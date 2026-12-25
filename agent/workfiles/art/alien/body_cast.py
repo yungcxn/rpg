@@ -156,7 +156,8 @@ def way_now(s, p, f, level, i):                     # his body as it lies: at re
             r = d_ - c; B = T[r]; q = T[max(0, r - 24)]; vx, vy = q[0] - B[0], q[1] - B[1]; v = math.hypot(vx, vy) or 1; vx, vy = vx / v, vy / v; A_ = arch(n - d_, s.haste); T[r:] = [(B[0] + vx * p + (17 if vy < 0 else 14) * vy * s.f * min(1, h / 12) * (1 if j < len(A_) * .62 else max(.78 if vy < 0 else .68, 1 - (j / len(A_) - .62) * 1.4)), B[1] + vy * p * (1 - .7 * abs(vy)), B[2] + h) for j, (p, h) in enumerate(A_)]      # up and down the view it bows out to a side, never a pole
         T = [((x - s.x) * s.f, y - s.y, h) for x, y, h in T]
         k = min(12, len(T)); T = [tuple(lerp(b, t, EASE['both'](min(1, m / k))) for b, t in zip((base[0], base[1], max(2.4, base[2] - m * .5)), t)) for m, t in enumerate(T)]
-        W = [w if j < c else tuple(lerp(a, b, u) for a, b in zip(w, T[j - c])) for j, w in enumerate(W)]
+        side = level > 2 and f != 'right'; stay = lambda j: lerp(1, .22, EASE['both'](min(1, (j - c) / (d_ - c)))) if side else 1      # straight up or down the view the arch stays out beside him as at rest, never a pole behind his head
+        W = [w if j < c else tuple(lerp(a, b, u * stay(j)) for a, b in zip(w, T[j - c])) for j, w in enumerate(W)]
     return W
 def turned(px, tilt): return {(x + 1, y - 17): c for (x, y), c in scene.rot(Cell({(x - 1, y + 17): c for (x, y), c in px.items()}), tilt).px.items()} if tilt else px
 def whole(px):                                      # no grass through the small gaps of a heap
@@ -171,6 +172,11 @@ def whole(px):                                      # no grass through the small
         done |= hole
         if len(hole) < 7: out.update(dict.fromkeys(hole, 'w'))
     return out
+FLAT = ('....s.s..', '.oos.s...', 'ooooossss', '.ooo.....', '..s.sss..', '.s.......'), ('.oo..', 'ooos.', 'o.o.s', 's.s.s', 's..s.')      # his hand on the grass, fingers apart; slack from the wrist
+def propped(neck_, hand, lift):                      # lying and rising: a thin arm bent at a high elbow, its hand flat on the grass; lift: how far it is off the grass again
+    x, y = neck_; X, Y = hand; s = (x + 1, y + 3.5); e = (lerp(s[0], X, .62) + 1, min(s[1], Y) - lerp(min(5, 1.5 + max(0, Y - s[1]) * .25), 1, lift)); g = FLAT[lift > .3]
+    px = ink(tentacle([s, tuple(lerp(a, b, .7) for a, b in zip(s, e)), e, tuple(lerp(a, b, .3) for a, b in zip(e, hand)), (X, Y - 1)], 3.4, 2, 'ouw', edge=False)); f = {(math.floor(X + .5) + i - 1, math.floor(Y + .5) + j - 2 + (lift > .3)): c for j, r in enumerate(g) for i, c in enumerate(r) if c != '.'}
+    return {**px, **ink(f)}
 def serpent(level, f, p, held=None, off=None, under=None, over=None):
     s = NOWHO[0]; i = p.i % 8; out = dict(under or {}); W0 = rest(level, f, 0)
     if s and s.flow: out.update(whole(poured(s, level, f))); out.update(over or {}); return Cell(ink(out), True)
@@ -193,6 +199,7 @@ def serpent(level, f, p, held=None, off=None, under=None, over=None):
         lay.append((q['z'], px))
     for which, hand, thing in ((1, p.far, off), (0, p.near, held)):
         if hand is None: continue
+        if s and s.lying and thing is None and s.prop is not None: lay.append((P_['head']['z'] - .1, propped((W[0][0], W[0][1] - W[0][2]), hand, s.prop))); continue
         limb, at = arm('casta', level, f, hand, which, P(lean=0, sink=0, head=(dx, dy), elbow=p.elbow) if s and s.lying else p); g = {**limb, **(thing(at) if thing else {})}; g.update({q: c for q, c in limb.items() if math.dist(q, at) < 2.6 and c != 'k'}); lay.append((1 if f == 'up' else (-.5 if which else 7) if f == 'right' else 7, g))
     own = {}
     for _, px in sorted(lay, key=lambda v: v[0]): own.update(px)
@@ -209,8 +216,15 @@ def shell_on(W, level, side):                        # in the leap the shell lie
             i = round(c * (len(mid) - 1)); p, q = mid[i], mid[i + 1]; dx, dy = q[0] - p[0], q[1] - p[1]; m = math.hypot(dx, dy) or 1
             for z in (-1, 0, 1, 2): px[math.floor(p[0] + dx / m * z + .5), math.floor(p[1] + dy / m * z + .5)] = 'r' if z in (0, 1) else 'k'
     return ink(px)
+def rounded(W, far, k):                             # the kinks of a way ironed out over far places to each side; k: how much of it
+    n = len(W); add = [(0, 0, 0)]
+    for q in W: add.append(tuple(a + b for a, b in zip(add[-1], q)))
+    def at(i): m = min(far, i, n - 1 - i); return tuple(lerp(w, (b - a) / (2 * m + 1), k) for w, a, b in zip(W[i], add[i - m], add[i + m + 1]))
+    return [at(i) for i in range(n)]
 def poured(s, level, f):                            # in the leap: every part of him goes the way his hands went first
-    W = seen(s, s.flow.body(len(rest(level, f)))); a, b = W[0], W[5]; T = unit(tuple(p - q for p, q in zip(a, b))); nx, ny = a[0], a[1] - a[2]; out = {}; body_ = tube(W, level, f, s.c.t / 48, .92); ahead = 5 + 9 * s.reach_; T_ = (T[0], T[1] - T[2])
+    W = seen(s, s.flow.body(len(rest(level, f)))); w = s.flow
+    if level > 2 and f != 'right': W = rounded(rounded(W, 46, k := max(0, min(1, (w.at - w.start) / 10, ((len(w.pts) - 1) * STEP - w.at) / 20))), 16, k)
+    a, b = W[0], W[5]; T = unit(tuple(p - q for p, q in zip(a, b))); nx, ny = a[0], a[1] - a[2]; out = {}; body_ = tube(W, level, f, s.c.t / 48, .92); ahead = 5 + 9 * s.reach_; T_ = (T[0], T[1] - T[2])
     if level > 2: body_ = {**ink(body_), **ink(grasp(W, s.c.t // 2, .3))}
     if f == 'right':
         up = min(.35, math.atan2(T[2], T[0])) if T[0] > -.2 or T[2] < 0 else .35; c, v = math.cos(up), -math.sin(up); at = lambda q: (nx + q[0] * c - q[1] * v, ny + q[0] * v + q[1] * c); H = planes(filled([at(q) for q in round_(HEAD_SIDE)]), 'sou')
@@ -246,7 +260,7 @@ def cell(kind, level, f, p, held=None, off=None, under=None, over=None):
     if kind != 'casta': return _castcell(kind, level, f, p, held, off, under, over)
     BEAT[0] = p.i % 8; return serpent(level, f, p, held, off, under, over)
 alien.cell = cell
-def init(s, *a, **k): _init(s, *a, **k); s.slide, s.trail, s.fast, s.flow, s.reach_, s.lying, s.haste = 0.0, [], False, None, 0, False, 0.0
+def init(s, *a, **k): _init(s, *a, **k); s.slide, s.trail, s.fast, s.flow, s.reach_, s.lying, s.haste, s.prop = 0.0, [], False, None, 0, False, 0.0, None
 def acell(s):
     if s.kind != 'casta': return _acell(s)
     was = NOWHO[0]; NOWHO[0] = s
@@ -312,15 +326,16 @@ scene.Alien.struck = struck
 def take(s, way=-1): yield from struck(s, way, 24)
 def hurl(s, way=-1):                                       # thrown: he goes as a loose chain, falls link by link into a heap, lies, and the neck draws itself up out of it
     x, y, l = s.x, s.y, s.level; body.bits(s.c, x + 6, y, 15, 'souw', 12); s.calm = False; W = rest(l, 'right'); n = len(W); A = [(x + p * s.f, y + g, h) for p, g, h in W]; heap = lambda j: (x - 40 + 11 * math.cos(j * .155) * (1 - j / n * .35), y - 1 + 4.6 * math.sin(j * .155) * (1 - j / n * .3), 2.4 + 2.2 * (j < 34))
-    s.lying = seen(s, A); s.back = 0; s.limp = True
+    s.lying = seen(s, A); s.back = 0; s.limp = True; s.prop = 1
     for i in range(24):
         X = x - 40 * (1 - (1 - min(1, (i + 1) / 20)) ** 1.8); s.x = X; pts = []
         for j, a in enumerate(A): t = max(0, min(1, (i + 1 - j * .11) / 13)); u = 1 - (1 - t) ** 1.6; b = heap(j); pts.append((lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], t ** 1.6) + 15 * math.sin(math.pi * t) * (1 - .4 * j / n)))
-        s.lying = seen(s, pts); s.p = P(tilt=-16 * min(1, i / 5) * (1 if i < 14 else max(.0, 1 - (i - 14) / 6)), near=(s.lying[0][0] + 9 + 2 * math.sin(i * .6), s.lying[0][1] - s.lying[0][2] + lerp(-7, 5, min(1, i / 18))), hang=dict(cast=dict(turn=14 * math.sin(i * .5)))); s.c.thud(s.x, s.y, .6) if i in (15, 19) else None; yield
-    for i in range(14): s.p = P(near=(s.lying[0][0] + 7, -1), hang=dict(cast=dict(turn=10))); yield
+        s.lying = seen(s, pts); s.p = P(tilt=-16 * min(1, i / 5) * (1 if i < 14 else max(.0, 1 - (i - 14) / 6)), near=(s.lying[0][0] + 12 + 2 * math.sin(i * .6), min(1, s.lying[0][1] - s.lying[0][2] + lerp(-7, 8, min(1, i / 16)))), hang=dict(cast=dict(turn=14 * math.sin(i * .5)))); s.prop = 1 - EASE['both'](max(0, min(1, (i - 11) / 6))); s.c.thud(s.x, s.y, .6) if i in (15, 19) else None; yield
+    for i in range(14): s.p = P(near=(s.lying[0][0] + 13, 1), hang=dict(cast=dict(turn=10))); yield
     low = s.lying
-    for i in range(18): u = (i + 1) / 18; s.back = 0; T = rest(l, 'right', 0); s.lying = [tuple(lerp(a, b, EASE['both'](max(0, min(1, u * 1.5 - .5 * j / n)))) for a, b in zip(q, w)) for j, (q, w) in enumerate(zip(low, T))]; s.p = P(near=(lerp(low[0][0] + 7, 11, u), lerp(-1, -12, u ** 2)) if u < .9 else None, hang=dict(cast=dict(turn=10 * (1 - u)))); yield
-    s.lying = False; b = 0
+    for i in range(18):
+        u = (i + 1) / 18; up = EASE['both'](max(0, (u - .5) / .4)) if u < .9 else 1; s.prop = up; s.back = 0; T = rest(l, 'right', 0); s.lying = [tuple(lerp(a, b, EASE['both'](max(0, min(1, u * 1.5 - .5 * j / n)))) for a, b in zip(q, w)) for j, (q, w) in enumerate(zip(low, T))]; s.p = P(near=(lerp(low[0][0] + 13, 12, up), lerp(1, -10, up)) if u < .9 else None, hang=dict(cast=dict(turn=10 * (1 - u)))); yield
+    s.lying = False; s.prop = None; b = 0
     for i in range(7): b = math.sin(i * 1.2) * (1 - i / 7); s.p = P(sink=1.4 * b, lean=.06 * b); yield
     s.p = s.rest; s.calm = True
 body.TAKE['casta'], body.HURL['casta'] = take, hurl

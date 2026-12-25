@@ -24,6 +24,11 @@ const mob_states = std.EnumArray(sim.entity_mob.Kind, usize).init(.{
     .cobra = 8813,
     .suit = 32686,
     .demon = 39100,
+    .berserker = 13537,
+    .butcher = 9927,
+    .sackman = 21723,
+    .lumberjack = 12521,
+    .headless = 35876,
 });
 const grazer_exact_states = 131551;
 const hitter = fixed.sub(30);
@@ -42,7 +47,10 @@ const Scene = struct {
     low: bool = false,
     // what it stands in: a pool that has not had her, his own cloud
     stands_in: enum { turf, pool, cloud } = .turf,
+    // what the play puts in the way of his move under way (system/fight/mob/), its rules are his
+    in_way: InWay = .nothing,
 };
+const InWay = enum { nothing, player, solid, tree, stump, noise, head };
 const Side = enum { front, back, flank };
 const walled_ground: sim.world_grid.Tiles.Solid = .full;
 const edge_shift = fixed.sub(55);
@@ -56,6 +64,36 @@ const ogre_scenes = [_]Scene{ .{}, .{ .place = .broken } };
 const cobra_scenes = [_]Scene{ .{}, .{ .stands_in = .pool }, .{ .low = true } };
 const suit_scenes = [_]Scene{ .{}, .{ .stands_in = .cloud } };
 const demon_scenes = [_]Scene{ .{}, .{ .low = true } };
+const berserker_scenes = [_]Scene{ .{}, .{ .in_way = .player } };
+const butcher_scenes = [_]Scene{
+    .{},
+    .{ .low = true },
+    .{ .in_way = .player },
+    .{ .in_way = .solid },
+};
+const sackman_scenes = [_]Scene{
+    .{},
+    .{ .in_way = .player },
+    .{ .in_way = .solid },
+    .{ .in_way = .solid, .low = true },
+};
+const lumberjack_scenes = [_]Scene{
+    .{},
+    .{ .low = true },
+    .{ .in_way = .player },
+    .{ .in_way = .solid },
+    .{ .in_way = .tree },
+    .{ .in_way = .tree, .low = true },
+    .{ .in_way = .stump },
+    .{ .in_way = .stump, .low = true },
+};
+// silent, heard, his head on its way or home again
+const headless_scenes = [_]Scene{
+    .{},
+    .{ .low = true },
+    .{ .in_way = .noise },
+    .{ .in_way = .head },
+};
 const crab_scenes = blk: {
     var out: [8]Scene = undefined;
     for (&out, 0..) |*e, i| {
@@ -80,6 +118,11 @@ fn scenes_of(k: sim.entity_mob.Kind) []const Scene {
         .cobra => comptime aired(&cobra_scenes, .cobra),
         .suit => comptime aired(&suit_scenes, .suit),
         .demon => comptime aired(&demon_scenes, .demon),
+        .berserker => comptime aired(&berserker_scenes, .berserker),
+        .butcher => comptime aired(&butcher_scenes, .butcher),
+        .sackman => comptime aired(&sackman_scenes, .sackman),
+        .lumberjack => comptime aired(&lumberjack_scenes, .lumberjack),
+        .headless => comptime aired(&headless_scenes, .headless),
         inline .banger,
         .tripod,
         .kite,
@@ -127,6 +170,8 @@ fn start_of(k: sim.entity_mob.Kind) sim.Mobs {
         .collie => sim.Mobs.init(&.{ mob_home, herded }, &.{ .collie, .grazer }),
         .grazer, .banger, .tripod, .kite, .pigeonhole => sim.Mobs.init(&.{mob_home}, &.{k}),
         .ogre, .cobra, .suit, .demon => sim.Mobs.init(&.{mob_home}, &.{k}),
+        .berserker, .butcher, .sackman, .lumberjack => sim.Mobs.init(&.{mob_home}, &.{k}),
+        .headless => sim.Mobs.init(&.{mob_home}, &.{k}),
     };
 }
 
@@ -169,7 +214,7 @@ fn bands(kind_row: *const sim.mob_kind.KindRow) Bands {
 
 // columns marked "not proven" are merged across states that differ in them: a known gap of the
 // walk (open.json mob-walk-columns), not a proof; of `own` a kite's turn (kite.zig tests it) and
-// the ogre's place are merged too
+// the places an ogre or a butcher keeps are merged too
 comptime {
     walk.covers(sim.Mobs, &.{
         "kind",  "state",  "timer", "hp", "poise", "poise_rest", "pick", "tripods", "blasters",
@@ -268,9 +313,17 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
     const cracks = switch (next.kind[0]) {
         .cobra => cobra.sheds(&next, 0),
         .demon => true,
+        // these crack in the step itself, one short of hot before it
+        .berserker, .butcher, .sackman, .lumberjack, .headless => false,
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole, .ogre, .suit => travels,
     };
     if (scene.low and cracks) next.shield[0].heat();
+    if (!next.shield[0].hot()) next.shield[0].cracks = switch (next.kind[0]) {
+        .berserker => @intCast(berserker.arms_off(&next, 0)),
+        .butcher, .sackman, .lumberjack, .headless => if (scene.low) Shield.hot_at - 1 else 0,
+        .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => next.shield[0].cracks,
+        .ogre, .cobra, .suit, .demon => next.shield[0].cracks,
+    };
     next.air = @splat(air_of(scene.air));
     next.target_air = .{};
     if (next.n == 2) {
@@ -291,7 +344,15 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
             .{ mob_home[0] + apart_px, mob_home[1] });
     }
     const ground = if (scene.walled) &walled_ground else &walk.empty;
-    _ = next.update(0, at, 0, ground, &walk.empty);
+    // he goes by ear: the play hands him the spot of the last noise
+    const hears = next.kind[0] == .headless;
+    const felt = next.shield[0].hot() and next.state[0] != .patrol;
+    const heard = scene.in_way == .noise and
+        fixed.within(at, next.feet(0), headless.hears_within(&next, 0));
+    if (hears and next.alive(0) and (felt or heard)) headless.hear(&next, 0, at);
+    const to = if (hears) headless.target(&next, 0) else at;
+    const event = next.update(0, to, 0, ground, &walk.empty);
+    if (!next.asleep(0)) meets(&next, event, at, scene.in_way);
     if (!next.asleep(0)) switch (scene.stands_in) {
         .turf => {},
         .pool => _ = cobra.eat(&next, 0),
@@ -302,6 +363,66 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
     return next;
 }
 
+// what his play does after his turn with what is in his way
+fn meets(
+    mobs: *sim.Mobs,
+    event: ?sim.entity_mob.Event,
+    at: @Vector(2, i32),
+    in_way: InWay,
+) void {
+    switch (mobs.kind[0]) {
+        .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
+        .ogre, .cobra, .suit, .demon => {},
+        .berserker => if (event == .lunge) {
+            const way: i32 = if (in_way == .player) -behind_him else behind_him;
+            _ = berserker.hacks(mobs, 0, mobs.feet(0) + fixed.scale(mobs.aim[0], way));
+        },
+        .butcher => switch (butcher.phase_of(mobs, 0)) {
+            .throws => switch (in_way) {
+                .nothing => {},
+                .player => butcher.catches(mobs, 0, at),
+                .solid => butcher.misses(mobs, 0),
+                .tree, .stump, .noise, .head => unreachable,
+            },
+            .hauls => if (in_way == .solid) butcher.misses(mobs, 0),
+            .stalks, .returns, .rears, .reels => {},
+        },
+        .sackman => switch (sackman.phase_of(mobs, 0)) {
+            .runs => {
+                if (in_way == .solid) mobs.walked[0] = false;
+                sackman.runs_after(mobs, 0, at);
+            },
+            .spins => switch (in_way) {
+                .nothing => {},
+                .player => sackman.strikes(mobs, 0),
+                .solid => sackman.bites(mobs, 0, sackman.eighth_of(mobs.aim[0])),
+                .tree, .stump, .noise, .head => unreachable,
+            },
+            .stalks, .stuck, .reels => {},
+        },
+        .lumberjack => if (lumberjack.phase_of(mobs, 0) == .runs) switch (in_way) {
+            .nothing => {},
+            .player => lumberjack.spend(mobs, 0),
+            .solid => lumberjack.stops(mobs, 0),
+            .tree => lumberjack.bites(mobs, 0, 1),
+            .stump => lumberjack.trips(mobs, 0),
+            .noise, .head => unreachable,
+        },
+        .headless => {
+            if (event == .lunge and mobs.strike(0).thrown) headless.throws(mobs, 0);
+            if (in_way != .head or !headless.head_off(mobs, 0)) return;
+            _ = headless.missed(mobs, 0);
+            headless.catches(mobs, 0);
+        },
+    }
+}
+
+const behind_him = fixed.sub(20);
+const berserker = sim.entity_mob.kind_file(.berserker);
+const butcher = sim.entity_mob.kind_file(.butcher);
+const sackman = sim.entity_mob.kind_file(.sackman);
+const lumberjack = sim.entity_mob.kind_file(.lumberjack);
+const headless = sim.entity_mob.kind_file(.headless);
 const cobra = sim.entity_mob.kind_file(.cobra);
 const suit = sim.entity_mob.kind_file(.suit);
 const demon = sim.entity_mob.kind_file(.demon);
@@ -334,7 +455,7 @@ fn mob_event(
             last_hit = next.hit(0, from_side, blow.damage, blow.poise);
         },
         .parried => if (next.lunging(0) and next.strike(0).parry) next.parried(0, at),
-        .landed => if (next.lunging(0)) next.landed(0),
+        .landed => if (next.lunging(0) and !next.strike(0).thrown) next.landed(0),
         .thrown => if (next.row(0).decoy != null) {
             _ = sim.decoy.catches(
                 &next,
@@ -451,7 +572,10 @@ fn check_mob_step(
     const at = c.attack(b.pick);
     if (b.state == .windup and a.state != .windup and b.timer != at.windup)
         return mob_fail("a wind up cut short at its start", a, band, ev, b);
-    const told = a.state == .windup and a.timer <= 1;
+    // the open belly over whom he hauled in tells the butcher's gore
+    const rears = b.kind == .butcher and a.state == .own and
+        a.phase == @backingInt(butcher.Phase.rears);
+    const told = (a.state == .windup or rears) and a.timer <= 1;
     if (b.state == .lunge and a.state != .lunge and !told)
         return mob_fail("a lunge without its full telegraph", a, band, ev, b);
     if (b.state == .gap and a.state != .gap and a.state != .lunge and !told)
@@ -468,7 +592,10 @@ fn check_mob_step(
         .recover, .open, .flipped, .stagger, .down, .patrol => true,
         .guard => ev == .hit,
         // a pool holds her in the middle of it, the fifth flame ends it, he chokes after it
-        .own => b.kind == .cobra or b.kind == .demon or b.kind == .suit,
+        // the axe, the hook, the cleaver and the saw are held by what they met
+        .own => b.kind != .ogre and b.kind != .kite,
+        // his run up ends in the wind up of his spin
+        .windup => b.kind == .sackman and a.pick == 1 and b.pick == 0,
         else => false,
     };
     const slept = band >= sleep;
@@ -563,6 +690,91 @@ fn check_own_step(st: Step, b: MobKey) walk.Fail!void {
                 return own_fail("a cold demon that burns", st, b);
             if ((was == .spent or was == .cold) and now != .spent and now != .cold)
                 return own_fail("a cold demon warm again", st, b);
+        },
+        .berserker => {
+            const now: berserker.Phase = @fromBackingInt(b.phase);
+            if (held) return own_fail("a berserker torn out of his move", st, b);
+            const undone = b.own_count == berserker.arms_most;
+            if (b.state != .down and b.hot != undone)
+                return own_fail("cracks that are not his arms", st, b);
+            const hacked = now == .hacked and (enters or b.state == .down);
+            if (b.own_count > a.own_count and !(hacked and
+                b.own_count == a.own_count + 1 and st.ex.in_way == .player))
+                return own_fail("an arm off without a blow behind him", st, b);
+            const strikes = b.state == .windup or b.state == .lunge;
+            if (undone and (strikes or b.clock > 0))
+                return own_fail("one arm that strikes, or is mad", st, b);
+            if ((b.state == .own) != (now != .strikes) and b.state != .down)
+                return own_fail("a phase out of its state", st, b);
+        },
+        .butcher => {
+            const was: butcher.Phase = @fromBackingInt(a.phase);
+            const now: butcher.Phase = @fromBackingInt(b.phase);
+            if (held and !(was == .hauls and st.ex.in_way == .solid))
+                return own_fail("a butcher torn out of his move", st, b);
+            const fits = switch (now) {
+                .stalks => b.state != .own,
+                .throws => b.state == .lunge and b.pick == 1,
+                .returns => b.state == .recover,
+                .hauls, .rears, .reels => b.state == .own or b.state == .down,
+            };
+            // a blow of this very step may tear him out of a throw
+            if (!fits and !(st.ev == .hit and b.state != .own))
+                return own_fail("a phase out of its state", st, b);
+            const gaped = was == .rears and a.timer <= butcher.gapes_ticks + 1;
+            if (now == .reels and was != .reels and !(gaped and st.ev == .hit))
+                return own_fail("a cut into a belly that is shut", st, b);
+            if (b.hot and !a.hot and now != .reels)
+                return own_fail("a crack that is no cut", st, b);
+            const torn = st.met == .open or st.met == .stagger;
+            if (st.blow.side == .front and b.hp < a.hp and !a.hot and !torn and now != .reels)
+                return own_fail("a blow through his skull", st, b);
+        },
+        .sackman => {
+            const was: sackman.Phase = @fromBackingInt(a.phase);
+            const now: sackman.Phase = @fromBackingInt(b.phase);
+            if (held) return own_fail("a sack man off his cleaver", st, b);
+            // the third bite and the blow that ends him may be one step
+            const bit = now == .stuck and a.state != .own and a.state != .down;
+            if ((enters and !bit) or (bit and st.ex.in_way != .solid))
+                return own_fail("a blade that holds in nothing", st, b);
+            if (b.hot and !a.hot and !bit) return own_fail("a crack without a bite", st, b);
+            const freed = was == .stuck and a.state == .own and b.state != .own;
+            if (freed and st.ev == .none and (b.state == .recover) != b.hot)
+                return own_fail("undone he reels, else he comes on", st, b);
+        },
+        .lumberjack => {
+            const was: lumberjack.Phase = @fromBackingInt(a.phase);
+            const now: lumberjack.Phase = @fromBackingInt(b.phase);
+            if (held) return own_fail("a lumberjack torn out of his move", st, b);
+            if (enters and st.ex.in_way != .tree and st.ex.in_way != .stump)
+                return own_fail("held by neither tree nor stump", st, b);
+            const cut_free = now == .saws and (was == .stuck or enters);
+            const cracked = st.ev == .hit and (cut_free or now == .lies);
+            if (b.hot and !a.hot and !cracked)
+                return own_fail("a crack while nothing holds him", st, b);
+            const torn = st.met == .open or st.met == .stagger;
+            if (b.hp < a.hp and !a.hot and !torn and !cracked)
+                return own_fail("a blow through his steel", st, b);
+        },
+        .headless => {
+            const now: headless.Phase = @fromBackingInt(b.phase);
+            const heard = st.ex.in_way == .noise or st.ev == .hit or a.hot;
+            if (held and !heard) return own_fail("a deaf man who stops listening", st, b);
+            if (b.phase > a.phase and !heard) return own_fail("a noise nobody made", st, b);
+            const winds = b.state == .windup and a.state != .windup;
+            if (winds and now == .deaf) return own_fail("a blow at nothing he heard", st, b);
+            if (winds and b.pick == 1 and a.own_count > 0)
+                return own_fail("a throw without a head", st, b);
+            // a blow of this very step may tear him out of it
+            const thrown = a.state == .windup and a.timer <= 1 and a.pick == 1;
+            if (b.own_count > a.own_count and !thrown)
+                return own_fail("a head off without a throw", st, b);
+            const fell = a.state == .lunge or st.ex.in_way == .head;
+            // a cut of this very step is heard after the crack
+            const still_heard = b.clock > 0 and st.ev != .hit;
+            if (b.hot and !a.hot and (!fell or still_heard))
+                return own_fail("a crack while he still is heard", st, b);
         },
     }
 }
@@ -863,6 +1075,7 @@ fn explore_mob(
     const cold = start_of(k);
     var hot = cold;
     hot.shield[0].heat();
+    if (k == .berserker) hot.own.at(0).count = berserker.arms_most;
     for ([_]sim.Mobs{ cold, hot }) |start| {
         try seen.put(gpa, mob_key(&start), {});
         try queue.append(gpa, start);
@@ -871,7 +1084,7 @@ fn explore_mob(
     const flanks = kind_row.freewheel != null or kind_row.turnabout != null;
     const sides: usize = sides: {
         if (flanks) break :sides 3;
-        if (kind_row.back > 1 or kind_row.guard != null) break :sides 2;
+        if (kind_row.back > 1 or kind_row.guard != null or k == .butcher) break :sides 2;
         break :sides 1;
     };
     const bar = @as(usize, kind_row.poise) + 1;
@@ -898,7 +1111,11 @@ fn explore_mob(
             refills[n_refills] = .breath;
             n_refills += 1;
         }
-        if (depth == .main and k == .demon and mobs.own.of(0).rest > 0) {
+        // no headless man rests from a throw while his head is still away
+        const bereft = k == .headless and headless.head_off(&mobs, 0);
+        const rested = k == .demon or k == .butcher or k == .sackman or
+            (k == .headless and !bereft);
+        if (depth == .main and rested and mobs.own.of(0).rest > 0) {
             refills[n_refills] = .rested;
             n_refills += 1;
         }
@@ -978,7 +1195,7 @@ fn explore_mob(
 }
 
 // a clock pinned to its whole, on its last tick: the bar's rest, the tripod's legs, the suit's
-// breath, the rest of the demon's throw
+// breath or the berserker's madness, the rest of a far attack
 const Refill = enum { none, rest, legs, breath, rested };
 
 fn bar_rule(kind_row: *const sim.mob_kind.KindRow, poise: u8, rest: u8, hits: u8) [2]u8 {

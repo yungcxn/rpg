@@ -3,7 +3,8 @@
 import collections, os, sys
 import numpy as np
 from PIL import Image
-G = os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 4, 'scratch/wolf/game'); LOOPS = ('idle', 'walk', 'run', 'tired'); C = 128
+Image.MAX_IMAGE_PIXELS = None                        # the sheets are our own
+G = os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 4, 'scratch/wolf/game'); LOOPS = ('idle', 'walk', 'run', 'tired'); C = 208 if sys.argv[1:2] in (['bone'], ['swap'], ['morph']) else 128      # the bone's cells are wider (CELLS)
 def rows(name, l):
     im = np.array(Image.open(f'{G}/{name}_{l}.png')); R = collections.OrderedDict()
     for t in open(f'{G}/{name}_{l}.txt'): w = t.split(); R.setdefault((w[0], w[1]), []).append({k: tuple(map(int, v.split(','))) for k, v in zip(w[5::2], w[6::2]) if ',' in v})

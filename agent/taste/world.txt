@@ -125,3 +125,13 @@ kb/design/world.txt.
   both"
 2026-12-24 waterfalls: "B and B": veils round rocks for both, over my mix (a closed curtain for the
   small ones): rock and meadow in the water, the same look at every fall.
+2026-12-25 mixed the sea, of calm, long lines, small caps: "long lines as particles are nice, but
+  the water does not really fit my style. lets suggest water that lies somewhere between my style
+  and yours. suggest multiple tilesets and you will only use them for water then"
+2026-12-25 no the flood carrying him off: "not carry of, let him just get stuck when water already
+  collided with him in that manner and he just falls in and "drowns" like in zelda"
+2026-12-25 yes the water "deepens", of loose, deepens, rafts, swells, bands (my pick): "i want
+  deepens for all": sea, shore, river and lake alike.
+2026-12-25 no the red bow over a new stream in the sakura wood (my pick; also black pond, great
+  steps): "find places outside the woods"
+2026-12-25 yes a foe in the flood drowns for good, over back at home, never follows

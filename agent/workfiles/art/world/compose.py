@@ -312,6 +312,17 @@ def loose_trees():
         taken |= rect(x-near-3, x+near+3, y-near+1, y+near-1)
     return out
 m = loose_trees(); k[m] = K['tree']; print('loose trees', int(m.sum()))
+# the red bow's two waters, outside the woods (kb), laid last so no other tree moves: a stream out of the trees into a pond on the way to the
+# sakura wood, a pond the west road crosses. the bow lies west to east only: x, y the first column right of its middle and the road's middle row
+BOWS = [(634, 603), (394, 612)]; NECK, SPAN = 4, 9; wob = .16*rough(5, 61)
+def pond(x, y, a, b): return np.hypot((X-x)/a, (Y-y)/b)+wob < 1
+WATERS = [line([(646, 572), (641, 582), (635, 592), (634, 603), (633, 614), (629, 624)], 6) | pond(627, 629, 11, 6.5),
+    line([(395, 600), (394, 612), (390, 622)], 9) | pond(400, 598, 12, 6) | pond(388, 599, 7, 4) | pond(386, 625, 13, 6.5) | pond(396, 622, 7, 5)]
+for (x, y), m in zip(BOWS, WATERS):
+    m = m & ~rect(x-15, x+14, y-3, y+3) | rect(x-NECK, x+NECK-1, y-4, y+4); at = rect(x-SPAN, x+SPAN-1, y-2, y+2); way = rect(x-SPAN, x+SPAN-1, y-9, y+9) & (k == K['road'])
+    trees = (k == K['tree']) | (k >= K['wood_mixed']) & (k <= K['wood_shore']); hides = trees & (box(m, 2, 1) | rect(x-SPAN-3, x+SPAN+2, y-3, y+8+int(x) % 2))
+    assert (high[box(m, 2, 2)] == 0).all() and not (kept & box(m, 1, 1)).any(), 'the bow\'s water'; free = np.isin(k, [K['grass'], K['lawn'], K['heather']])
+    near = nd.distance_transform_edt(~free, return_indices=True)[1]; bare = k[near[0], near[1]]; k[way | hides] = bare[way | hides]; k[m] = K['river']; lay(at)
 def walked():
     """from the great tree on foot: a step up or down only on a road, a bridge or through a link"""
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
@@ -405,6 +416,9 @@ def sea_floor():
             if 0 <= yy < H and 0 <= xx < W and full[yy, xx] == 999 and b[yy, xx] < LAND: u = max(v, int(b[yy, xx])); full[yy, xx] = u; heapq.heappush(q, (u, yy, xx))
     filled = (full > b) & (full < 999); full[full == 999] = LAND; out = full-np.where(pool & (full < LAND), np.minimum(2*nd.distance_transform_edt(pool), 5).astype(int), 0)*(full >= FLOOR_ZERO+10)
     print('floor: tiles', int(((out < LAND) & ~none).sum()), 'tiles in holes, filled', int((filled & ~pool).sum()), 'by at most', int((full-b)[filled & ~pool].max(initial=0)), 'over 3', int(((full-b > 3) & filled & ~pool).sum()), 'pool tiles', int(pool.sum()))
+    # a lone tree of the wood stands out in the flat: its tile lies as high as the flat round it, else a dry square stays in the flood
+    sides = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]]); wet_ = (out < LAND).astype(int); trunk = (k >= K['wood_mixed']) & (k <= K['wood_shore']) & (out == LAND) & (nd.convolve(wet_, sides, mode='constant') >= 3)
+    out = np.where(trunk, nd.convolve(out*wet_, sides, mode='constant')//np.maximum(nd.convolve(wet_, sides, mode='constant'), 1), out); print('lone trunks in the flood', int(trunk.sum()))
     return out.astype(np.uint8), dict(sea=sea, ebb=ebb, flat=flat, beach=beach, hill=hill, marsh=marsh, pool=pool, tidal=tidal)
 def since_low(level, flood):
     """seconds from low water until a rising tide of that height stands at level; inf: it never does"""

@@ -959,3 +959,7 @@ pub const falls = struct {
     pub const isle: Piece = .{ .tx = 159, .ty = 0, .w = 3, .h = 7, .flat = true };
     pub const slim: Piece = .{ .tx = 161, .ty = 7, .w = 2, .h = 7, .flat = true };
 };
+
+pub const water = struct {
+    pub const strokes: Piece = .{ .tx = 170, .ty = 4, .w = 16, .h = 4, .flat = true };
+};

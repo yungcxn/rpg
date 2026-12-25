@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const Scene = @import("../Scene.zig");
+const elsewhere = @import("elsewhere.zig");
 const Player = @import("../../Player.zig");
 const Passing = @import("../../player/Passing.zig");
 const Mobs = @import("../../entity/Mobs.zig");
@@ -70,14 +71,7 @@ fn come_out(scene: Scene, end: usize) void {
     const feet = player.feet_middle();
     // the two floors lie in one column
     std.debug.assert(from.x == hollows.ends[end].x);
-    player.set_mode(.idle);
-    player.trail_len = 0;
-    player.place(player.pos + @Vector(2, i32){ 0, middle[1] - feet[1] });
-    scene.statuses.carried(.player);
-    scene.mobs.target_was = null;
-    // a rewind never runs through the wood
-    scene.worn.home.forget();
-    scene.lamp.* = .{};
+    elsewhere.put(scene, player.pos + @Vector(2, i32){ 0, middle[1] - feet[1] });
 }
 
 test {

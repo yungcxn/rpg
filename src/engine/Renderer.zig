@@ -66,7 +66,7 @@ mix: [16]u4,
 
 /// validate: the vulkan validation layer, in a debug build only
 pub fn init(
-    config: draw.Config,
+    config: *const draw.Config,
     platform: *const Platform,
     validate: bool,
 ) vk_result.Error!@This() {
@@ -87,7 +87,7 @@ pub fn init(
         &base,
         queue.graphics,
         command,
-        &config,
+        config,
     );
 
     const shadow_pipeline = try Pipeline.init(
@@ -592,7 +592,8 @@ pub fn render(self: *@This(), drawn: draw.Frame) vk_result.Error!void {
         .palette = palette,
         .cam = drawn.cam,
         .view = fit_now.view,
-        .map_size = self.resources.map_size,
+        .map_size = self.resources.map_size[0] | self.resources.map_size[1] << 16,
+        .tide = drawn.tide,
         .time = drawn.time,
         .scale = fit_now.scale,
         .ambient = layout.luma_of(rgb_word(drawn.ambient)),

@@ -21,7 +21,7 @@ const player_look = @import("../../player/look.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const blood_shield = @import("blood_shield.zig");
 const vampire_talons = @import("vampire/talons.zig");
-const bite = @import("vampire/bite.zig");
+const vampire_bite = @import("vampire/bite.zig");
 const drain = @import("vampire/drain.zig");
 
 // its share of the dynamic sprites (a test walks every frame, pulse and facing)
@@ -218,7 +218,7 @@ pub fn add(
     if (game.player.niche.gone) return vampire_talons.add(sorted, game, feet_key);
     blood_shield.add(sorted, &game.player, game.tick, body, feet_key);
     vampire_talons.add(sorted, game, feet_key);
-    bite.add(sorted, game, body, feet_key);
+    vampire_bite.add(sorted, game, body, feet_key);
     drain.add(sorted, game, body, feet_key);
     if (!glows(&game.skilltree)) return;
     const face = face_of(&game.player) orelse return;

@@ -301,11 +301,6 @@ the pirate's fifth page (2026-12-24, 1 the men by level, 2 six flag skins, 3 the
 2026-12-24 yes all: "use the black and gold flag its really nice. everything done go on into
   implementation" (2 a, at all three levels; the men and the coin as shown)
 
-the zombie's weapons (2026-12-24):
-2026-12-24 rule his base play and weapons, before the page: "what you wrote about his mechanics i
-  always want it graphically and also with more than 1 thought" (each open mechanic is drawn moving,
-  three rival ideas; holds for every form); he chose him over diver, fighter and gargoyle
-
 the dragon (2026-12-24):
 2026-12-24 wish his levels, before his weapons: "include a more original level scaling which means
   the base sprites should look cooler across levels. suggest multiple ideas for leveling but use
@@ -328,7 +323,36 @@ the dragon (2026-12-24):
   sting, d vulture, e lance, f red sun, g ten fingers, h furnace): "i liked the sting but the
   sting is too big and the wings are boring. you again did not get what i wanted: i wanted you to
   have more creativity here, the levels across add no specialties no particles no details..." (the
-  sting is the base, not accepted as it is; read as: the blade and its tail over his head too big)
+  sting is the base, not accepted as it is)
+2026-12-24 rule his size (Q&A): both were too big: the whole dragon shrinks (level 3 at most about
+  52 x 36 px) and the tail is thinner, its blade half as long; levels differ by what he has
+2026-12-24 no his third page, five sets on the small sting (page dragon-levels-3: a iron, b shell, c
+  quills, d deep, e whet), no set picked: "i decided: lets do armoured dragons, different idea. go
+  away from the current form but the things that change per level are okay. get really creative here
+  again - agentic"
+2026-12-24 wish the same round: "also do unarmoured dragons - play with them. have some dragons also
+  play with fire"
+2026-12-25 mixed his fourth page, ten new dragons (page dragon-new), f the red wallow is the base:
+  "i love F, especially level 3. 1 is also good. they both are brilliant. 2 is fully out of place.
+  suggest different new variants of F with a fixed level 2 and i will choose. new creative rounds
+  for the level sets. but really keep level 1 and 3 heads as bases and bodies aswell mostly"; asked
+  back on the heads: "1 and 3, 2 needs a new one. some merge in between idk" (out at 2: skin fans,
+  ropes of mud, the lowered head, the puddle)
+2026-12-25 yes his fifth page, eight level sets of the red wallow (page dragon-wallow), e fire dust:
+  "fire dust. but make the level 1 and 2 smaller in age and size please. 3 and animations are
+  settled"
+2026-12-25 wish his details: "add across levels some detailing like colors, pfoten [paws] darkened a
+  bit ... add creative detailing variations - multiple ones please. as i think the dragon is now
+  really nice but looks a tiny bit too generic. really only small details. but distinct and
+  different ideas"
+2026-12-25 no his young levels: "you just scaled the dragon. i wanted it younger and younger. does
+  not need to be soo small aswell. ofc size differences but make level 1 youngest, level 2 younger
+  and your level 3 i would deem a [y]oung adult, that last one stays" (age is build, not size)
+2026-12-25 yes his sixth page (page dragon-details: 1 the ages anew, 2 nine small details), c the
+  seams: "review nice. glowing seams." (the three ages as shown; the seams alone, no second detail)
+2026-12-25 mixed his moves (page dragon-moves: 1 stand, 2 walk, 3 run, 4 lunge, 5 brake, 6 hit and
+  worn out): "everything nice but the dodge/leap should be a small flying action and can be longer
+  than the dodge/leap of the player" (all but the lunge accepted, from behind too)
 
 the werewolf's weapons (2026-12-24, page wolf-weapons: 1 himself, 2 the change of weapon, 3 claws,
 4 night, 5 iron jaw, 6 tree, 7 steel, 8 bone, 9 howl, 10 pack):
@@ -375,3 +399,16 @@ the werewolf's third weapon page (2026-12-24, wolf-weapons-3: 1 the Oldest condu
 light held):
 2026-12-24 no the Oldest (1), all three: "lets remove 1) fully for now as a weapon idea"
 2026-12-24 yes the claws' light held (2): "A" (the last rake: a last hit, from the ground up)
+2026-12-24 yes his height with the claws, asked in chat: "yes" (gallop and dash put him back on all
+  fours; walking keeps it, a blow taken costs one step)
+2026-12-25 yes how long the change into him and back takes, asked in chat: "As shown" (not twice as
+  fast, not as short as the other forms); the change of weapon: "as shown. its okay"
+
+the werewolf's sounds (2026-12-25, page wolf-sounds, three sets a weapon: 1 claws, 2 night, 3 iron
+jaw, 4 tree, 5 bone, 6 howl, 7 pack, 8 the change):
+2026-12-25 yes seven of eight: "1) c, 2) b is brilliant. 3) b, 4) c, 5) a ... 7 c, 8 a. done" (hide
+  and sinew, the frost, rust, hollow, dry bone, their talk, hide and joints)
+2026-12-25 no the howl (6), all three (one clear line, a gale, others answer): "new round i want
+  really scary and brutal sounds here"
+2026-12-25 yes the howl's second round: "c" (struck deaf: one slam, then deaf ears, a ring, the own
+  heart, which stops at level 3; not the torn throat, not the eaten who scream out of him)

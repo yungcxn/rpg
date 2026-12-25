@@ -31,8 +31,6 @@ const foe = @import("foe.zig");
 const Bubble = @import("Pipe/Bubble.zig");
 const Ball = @import("Pipe/Ball.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
-const vecmath = @import("engine:vecmath.zig");
-const audio_sfx = @import("../../audio/sfx.zig");
 
 /// ticks a frame of the page's strips lasts
 pub const tick_frames = 2;
@@ -176,11 +174,7 @@ pub fn sound_bent(
     nth: usize,
     pitch: i8,
 ) void {
-    const from = subpixels(at);
-    const away = fixed.to_float(from - scene.player.feet_middle());
-    const near = @as(u16, audio_sfx.gain_of(vecmath.len(away)));
-    const gain: u8 = @intCast(near * arm_sound.set_gain / Mixer.full);
-    if (gain > 0) scene.play_pitched(id_of(scene, name, nth), from[0], gain, pitch);
+    arm_sound.heard(scene, id_of(scene, name, nth), at, pitch);
 }
 
 fn id_of(scene: Scene, comptime name: []const u8, nth: usize) recipe.Id {

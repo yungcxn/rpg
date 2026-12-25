@@ -44,6 +44,8 @@ cells: lay.Cells = @splat(@splat(@splat(cell.empty))),
 solid: Marks = @splat(@splat(false)),
 /// solid and taller than he is
 cover: Marks = @splat(@splat(false)),
+/// built up over the shore: no tide climbs it
+raised: Marks = @splat(@splat(false)),
 // something lies on it, and nothing else may
 taken: Marks = @splat(@splat(false)),
 seeds: woods.Grid = @splat(@splat(.{})),

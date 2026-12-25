@@ -123,7 +123,7 @@ fn farm_land(builder: *Builder) void {
     }
 }
 
-// the black pond, the stump hill, the mast; each fight alone on open ground, 13 by 8 and more
+// the black pond, the stump hill, the mast, the woods; each fight alone on open ground
 fn further_out(builder: *Builder) void {
     for ([_][2]i32{ .{ 250, 350 }, .{ 257, 351 }, .{ 253, 355 } }) |at| {
         builder.mob(.crab, at[0], at[1]);
@@ -140,4 +140,9 @@ fn further_out(builder: *Builder) void {
     builder.mob(.cobra, 210, 385);
     builder.mob(.suit, 440, 817);
     builder.mob(.demon, 880, 600);
+    builder.mob(.berserker, 640, 153);
+    builder.mob(.butcher, 282, 245);
+    builder.mob(.lumberjack, 570, 425);
+    builder.mob(.sackman, 426, 385);
+    builder.mob(.headless, 470, 416);
 }

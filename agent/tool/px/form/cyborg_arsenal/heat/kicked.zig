@@ -8,6 +8,9 @@ const kit = @import("../kit.zig");
 const iron_fire = @import("iron_fire.zig");
 const hot_iron = @import("hot_iron.zig");
 const foe_bodies = @import("foe_bodies.zig");
+const cyborg_drawn = @import("cyborg_drawn");
+
+const marks = cyborg_drawn.traces;
 
 pub const Pen = hot_iron.Pen;
 pub const Color = hot_iron.Color;
@@ -230,6 +233,18 @@ pub const Fx = struct {
     under: bool = false,
     age: usize = 0,
     draw: *const fn (Pen, Fx) void,
+
+    /// as the game's drawing takes it
+    pub fn drawn(fx: Fx) cyborg_drawn.metal.Fx {
+        return .{
+            .at = fx.at,
+            .age = fx.age,
+            .heat = fx.heat,
+            .seed = fx.seed,
+            .aim = fx.aim,
+            .size = fx.size,
+        };
+    }
 };
 
 /// one flight of the core: fired, struck, over his head, in the grass behind him, home
@@ -534,10 +549,13 @@ pub const Scene = struct {
     pub fn play(scene: *const Scene, out: []Canvas) !void {
         const layer = try kit.fresh(scene.cast);
         const dark = try kit.fresh(scene.cast);
+        const scratch = try scene.cast.env.arena.create(cyborg_drawn.Scratch);
         for (out, 0..) |c, t| {
+            scratch.begin(.{ 0, 0 }, .{ c.w, c.h });
             const pen: Pen = .{
                 .c = c,
                 .layer = layer,
+                .scratch = scratch,
                 .cast = scene.cast,
                 .level = scene.level,
                 .t = t,
@@ -587,24 +605,11 @@ pub const Scene = struct {
 
 /// heels through the grass, dust ahead of where he went
 pub fn skid(pen: Pen, fx: Fx) void {
-    const age = float(fx.age);
-    const x0 = fx.at[0] + 2;
-    const drawn = x0 + fx.size * (1 - @min(1, age / 8));
-    hot_iron.scar(pen.c, drawn, x0 + fx.size, 2, 1.2 - age / 34, .{ .wine, .rust });
-    if (fx.size > 12) for (0..2 + fx.heat) |k| {
-        if (fx.age < 2 + k * 2) continue;
-        const own = float(k) / float(1 + fx.heat);
-        const x = x0 + fx.size * (0.75 - 0.75 * own);
-        const r = 2 + 0.7 * float(fx.heat);
-        kit.puff(pen.c, x, ground - 1, r, fx.age - 2 - k * 2, 14, fx.seed + k);
-    };
+    marks.skid(pen.pane(), fx.drawn());
 }
 
-/// the light of a blow, before the foe
 fn glint(pen: Pen, fx: Fx) void {
-    const size = 7 + 2.5 * float(fx.heat);
-    const turn: f64 = if (fx.heat % 2 == 0) 0 else 22;
-    iron_fire.star(pen.c, fx.at, fx.age, size, turn, hot_iron.light(fx.heat));
+    marks.glint(pen.pane(), fx.drawn());
 }
 
 /// where the core will come down, seen from the moment it springs off the foe
@@ -612,17 +617,12 @@ fn marked(pen: Pen, fx: Fx) void {
     iron_fire.shadow(pen.c, fx.at[0], float(fx.age) / over, 6, fx.heat);
 }
 
-/// the core drops into the grass
 fn thud(pen: Pen, fx: Fx) void {
-    const burnt: Color = if (fx.heat > 1) .red else .wine;
-    hot_iron.scar(pen.c, fx.at[0] - 6, fx.at[0] + 6, 3, 1.4 - float(fx.age) / 30, .{ .ink, burnt });
-    kit.clods(pen.c, fx.at, fx.age, fx.seed, .{ .n = 4, .up = 2, .out = 1.1, .grass = true });
-    if (fx.age < 10) iron_fire.ring(pen.c, fx.at[0], fx.age, 9, hot_iron.dust, fx.seed);
+    marks.thud(pen.pane(), fx.drawn());
 }
 
-/// it is in the arm: the plates take the heat, the light runs out along them once
 fn gained(pen: Pen, fx: Fx) void {
-    const middle = [2]f64{ pen.lip[0] - 6, pen.lip[1] };
-    iron_fire.star(pen.c, middle, fx.age, 9 + 2 * float(fx.heat), 45, hot_iron.light(fx.heat));
-    hot_iron.motes(pen, middle, fx.age, fx.seed, .{ .n = 3 + fx.heat, .fan = 80, .speed = 1.8 });
+    var one = fx.drawn();
+    one.at = pen.lip;
+    marks.gained(pen.pane(), one);
 }

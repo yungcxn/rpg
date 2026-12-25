@@ -7,7 +7,6 @@ const Scratch = @import("Scratch.zig");
 const arm_band = @import("arm_band.zig");
 const cyborg_ink = @import("ink.zig");
 const fork_brass = @import("fork/brass.zig");
-const overtone = @import("fork/overtone.zig");
 const shaft = @import("staff/shaft.zig");
 const teeth = @import("fangs/teeth.zig");
 
@@ -22,6 +21,9 @@ pub const Held = struct {
     deg: f64,
     // from 0
     level: usize,
+    // the iron's core: its heat from 0, null none; dead: spent, the arm has no life
+    core: ?u2 = 0,
+    dead: bool = false,
     // frames of the strips, two ticks each: what breathes or turns at rest
     t: usize,
     // 1 whole, less: drawn into the arm
@@ -133,25 +135,32 @@ fn fang(pen: anytype, scratch: *Scratch, held: Held) void {
     scratch.lay(pen, .ink, held.floor);
 }
 
-const heats = [3][3]Color{
+const heats = [4][3]Color{
+    .{ .navy, .purple, .purple },
     .{ .wine, .red, .pink },
     .{ .red, .orange, .sand },
     .{ .orange, .sand, .snow },
 };
 
 fn iron(pen: anytype, glow: anytype, scratch: *Scratch, held: Held) void {
-    const heat = heats[held.level];
+    const heat = heats[held.core orelse 0];
+    const steel: []const Color = if (held.dead)
+        &.{ .purple, .navy, .navy }
+    else
+        &.{ .pink, .purple, .navy };
     const long = 5 + 8 * held.grown;
     const lip = polar(held.at, held.deg, long);
-    bar(scratch, polar(held.at, held.deg, 2), lip, 4, 4, &.{ .pink, .purple, .navy });
-    bar(scratch, polar(held.at, held.deg, -5), polar(held.at, held.deg, 5), 7, 6, &shell);
+    bar(scratch, polar(held.at, held.deg, 2), lip, 4, 4, steel);
+    const plates = if (held.dead) steel else &shell;
+    bar(scratch, polar(held.at, held.deg, -5), polar(held.at, held.deg, 5), 7, 6, plates);
     bar(scratch, polar(held.at, held.deg, long - 1), lip, 6, 6, &.{ .purple, .navy });
     scratch.lay(pen, .ink, held.floor);
     // the breech's window: the iron in it breathes
     const lit: usize = if (held.t % 60 < 34) 1 else 2;
     const window = [2][2]f64{ polar(held.at, held.deg, -2), polar(held.at, held.deg, 3) };
     bar(pen, window[0], window[1], 3, 3, &.{.ink});
-    bar(glow, window[0], polar(held.at, held.deg, 1 + float(held.level)), 1, 1, &.{heat[lit]});
+    const core = held.core orelse return;
+    bar(glow, window[0], polar(held.at, held.deg, float(core)), 1, 1, &.{heat[lit]});
     bar(glow, lip, lip, 2, 2, &.{heat[0]});
 }
 
@@ -172,11 +181,11 @@ fn wheel(pen: anytype, scratch: *Scratch, held: Held) void {
         while (dx <= wide) : (dx += 1) {
             const u = dx * r / rx;
             const d = trig.hypot(u, dy);
-            const a = overtone.wrap(trig.atan2(dy, u) - turn, std.math.tau);
-            const tooth = overtone.wrap(a, each) / each < 0.5;
+            const a = cyborg_ink.wrap(trig.atan2(dy, u) - turn, std.math.tau);
+            const tooth = cyborg_ink.wrap(a, each) / each < 0.5;
             if (d > r + @as(f64, if (tooth) 1.9 else 0)) continue;
             const dark = dx + dy > r * 0.3;
-            const spoke = overtone.wrap(a, std.math.tau / 5.0) * d < 1.5;
+            const spoke = cyborg_ink.wrap(a, std.math.tau / 5.0) * d < 1.5;
             const tone: Color = pick: {
                 if (d > r) break :pick teeth_tones[held.level][@intFromBool(dark)];
                 if (d > r - 1.7 and dx + dy < -r) break :pick .snow;
@@ -315,7 +324,7 @@ fn drill(pen: anytype, scratch: *Scratch, held: Held) void {
                 if (@abs(v) > half) continue;
                 if (part > 0.88) break :pick .snow;
                 const round = std.math.clamp(v / (half + 0.6), -1, 1);
-                const phase = overtone.wrap(part * 9.5 - turn - round * 1.3, std.math.tau);
+                const phase = cyborg_ink.wrap(part * 9.5 - turn - round * 1.3, std.math.tau);
                 if (phase < 1.7) break :pick thread[@intFromFloat(phase / 0.6)];
                 break :pick if (v < -half * 0.3) .blue else .navy;
             };

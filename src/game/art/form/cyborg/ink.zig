@@ -423,6 +423,11 @@ pub fn puff(
     }
 }
 
+/// x past the last whole `round` under it: no call, as @mod of a float is
+pub fn wrap(x: f64, round: f64) f64 {
+    return x - round * @floor(x / round);
+}
+
 /// a blow: a few spikes of unequal length, solid, then leaves that drift off
 pub fn burst(
     pen: anytype,

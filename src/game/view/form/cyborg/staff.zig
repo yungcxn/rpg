@@ -16,9 +16,10 @@ const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
 const Scratch = @import("../../../art/form/cyborg/Scratch.zig");
 const shaft = @import("../../../art/form/cyborg/staff/shaft.zig");
+const blink = @import("../../blink.zig");
 const hand_grip = @import("hand_grip.zig");
 const shots = @import("staff/shots.zig");
-const rim = @import("../../../art/form/cyborg/staff/rim.zig");
+const staff_rim = @import("../../../art/form/cyborg/staff/rim.zig");
 const hands_staff = @import("../../../art/form/cyborg/hands/staff.zig");
 
 /// the most sprites a frame: five leaves of light standing at once, a row of one is seven
@@ -114,7 +115,7 @@ pub fn add(
             .level = mark.level,
         });
     };
-    if (player.in_hand() == .staff and player.mode == .attack) {
+    if (player.in_hand() == .staff and player.mode == .attack and !blink.off(game)) {
         if (hand_grip.at(.staff, &hands_staff.hands, .fist, body, player.dir)) |fist| {
             held(view, state, player.move, player.mode_ticks, fist);
             if (player.dir != .up) hand_grip.close(layer.pen(), body, fist);
@@ -304,7 +305,7 @@ fn wheels(
         cut(view, at, deg, 1, look.floor);
         _ = shaft.locked(view.layer.pen(), view.scratch, at, deg, 0, look);
         mowed(view, view.spot(feet, 11, 0), ticks / 2);
-        rim.sheds(view.layer.pen(), at, ticks / 2, view.level, look.floor);
+        staff_rim.sheds(view.layer.pen(), at, ticks / 2, view.level, look.floor);
         shots.turning(view.layer.pen(), &state.caught, at, view.dir);
         return;
     }

@@ -230,9 +230,10 @@ class Ring(New):
             if me.tint: px = {g: me.tint.get(c, c) for g, c in px.items()}
             sc.put(Cell(px, True), X, me.y, lift=me.y - Y, shadow=False, z=me.z + z)
 
+SPLINTERED = {'greyc'}                               # body_plumb.py adds the three that keep his splinters
 _thrown = body.thrown_by
 def thrown_by(s, L, d, v, veil=None):                # greyc's leap: every tail of the cape springs from his shoulder and trails up behind him, none hangs from under him
-    if look(s.kind) == 'greyc' and s.level > 1 and v[0]:
+    if look(s.kind) in SPLINTERED and s.level > 1 and v[0]:
         for q, (root, trail, bow) in zip(L, (((-6, -16), (-17, -8), 4), ((-5, -16), (-16, -3), 3), ((-5, -15), (-15, 1), -3), ((-4, -17), (-14, -12), 4))): q.root, q.trail, q.bow = root, trail, bow
     at = s.kind, s.level; tones = alien.TONES[at]; alien.TONES[at] = {**tones, **OWN.get((look(s.kind), s.level), {})}
     try: return _thrown(s, L, d, v, veil)

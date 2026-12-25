@@ -106,6 +106,7 @@ class Bone(Wolf):
                 k = j / n; u = axes(lerp(q[2], now[2], k) * s.sgn(), lerp(q[3], now[3], k), q[5] + dy * k)[0]; s.way.append((s.c.t + k, lerp(q[0], now[0], k), lerp(q[1], now[1], k), u))
         s.way = [w for w in s.way if s.c.t + 1 - w[0] < (4, 5, 5)[s.level - 1]]; s.prev = now
     # the spine: a rope of vertebrae pinned to his teeth; slack 1 it drapes along his near flank to the grass, 0 it is cast along az, el, each knot later than the last
+    drag, tow = .86, 0                               # how long it swings on; game/bone_moves.py hang
     def chain(s):
         m = s.mouth(); M = (s.x + m[0], -m[1], s.y * 4 + m[2]); N, G = s.N, s.GAP; f = s.f; hist = s.__dict__.setdefault('hist', []); hist.append((s.az, s.el, s.yaw)); del hist[:-14]
         if s.dir in ('left', 'right'): D = [(M[0] - f * min(i, 9) * G * .97 - f * max(0, i - 9) * G * .8, None, s.y * 4 + 11 + 1.5 * math.sin(i * .6 + s.c.t * .05)) for i in range(N + 1)]; H = [M[1], M[1] - 1.5, M[1] - 2.0, M[1] - 2.5, M[1] - 4, M[1] - 6.5, M[1] - 9.5, M[1] - 13, 6, 4.5, 4, 4, 4]
@@ -119,7 +120,7 @@ class Bone(Wolf):
             az, el, yw = hist[max(0, len(hist) - 1 - round(i * .22))]; el = el if el <= 60 else 60 + (el - 60) * (.25 + 1.9 * i / N); u = axes(az * s.sgn(), el, yw)[0]; x, h, n = x + u[0] * G, h - (u[1] - u[2] * .25) * G, n + u[2] * G; reach.append((x, max(1.2, h), n))
         cast = 1 - s.slack
         for i in range(1, N + 1):
-            a, b, v = old[i], s.cv[i], D[i]; pull = .10 + .16 * (1 - i / N); q = [a[j] + b[j] * .86 for j in range(3)]; q[1] -= .55
+            a, b, v = old[i], s.cv[i], D[i]; pull = .10 + .16 * (1 - i / N) + s.tow; q = [a[j] + b[j] * s.drag for j in range(3)]; q[1] -= .55 * pull / (pull - s.tow)
             t = (v[0], max(1.5, H[i]) + (1.2 * math.sin(s.c.t * .4 + i) if abs(s.vx) > 1 else 0), v[2]); q = [q[j] + (t[j] - q[j]) * pull for j in range(3)]
             q = [lerp(q[j], reach[i - 1][j], cast ** .5) for j in range(3)]
             p = new[-1]; d = math.dist(q, p) or 1; g = G * (1 + .25 * cast); q = [p[j] + (q[j] - p[j]) * g / d for j in range(3)]; q[1] = max(1.4 if i < N else 4.6, q[1]); new.append(tuple(q))
@@ -155,7 +156,8 @@ class Bone(Wolf):
                     if k < .1 + .16 * j: continue
                     r = R * q - h
                     while r <= R * q + h: out[round(x + u[0] * r - s.x), round(y + u[1] * r - s.y)] = ('W' if k > .5 else 'e' if k > .25 else 'r') if j == 0 else ('e' if k > .6 else 'r' if k > .3 else 'w'); r += .5
-        return tuple({q: c for q, c in g.items() if q[1] <= 7} for g in (near, far))
+        return tuple({q: c for q, c in g.items() if q[1] <= s.low} for g in (near, far))
+    low = 7                                          # how far below his feet it is still seen
     def draw(s, sc):
         if s.hidden: return
         if beast.DRY is not None or not s.held: super().draw(sc); s.ghosts(sc) if beast.DRY is None and s.level == 3 and s.held else None; return
@@ -169,8 +171,11 @@ class Bone(Wolf):
         if front: sc.put(Cell(front, True), s.x, s.y, shadow=False, z=.75)
         if s.held and not s.hop and s.dir in ('left', 'right') and abs(s.p.spin) < 30: sc.put(Cell(s.fangs(), True), s.x + (s.c.t % 2) * s.tremble, s.y, shadow=False, z=.76)
     def fangs(s): m = s.mouth(); x, y = round(m[0]), round(m[1]); f = s.f; return {(x - f, y - 2): 'W', (x - f, y - 1): 'W', (x + 2 * f, y - 2): 'W', (x + 2 * f, y - 1): 'W', (x, y + 1): 'W', (x + f, y - 2): 'k', (x - f * 2, y - 1): 'k'}
-    def ghosts(s, sc):                               # the spine cast: the bones it was a frame ago stay as torn blue light
-        if s.slack > .6 or s.mute or not s.__dict__.get('trailed'): return
+    def ghosts(s, sc):
+        for px, z in zip(s.ghostpx(), (.65, .1)):
+            if px: sc.put(Cell(ink(px), True), s.x, s.y, shadow=False, z=z)
+    def ghostpx(s):                                  # the spine cast: the bones it was a frame ago stay as torn blue light. (before him, behind him)
+        if s.slack > .6 or s.mute or not s.__dict__.get('trailed'): return {}, {}
         T = [q for q in s.trailed if s.c.t - q[0] < 5]; near, far = {}, {}
         for a, b in zip(T, T[1:]):
             for i in range(5, s.N + 1):
@@ -180,9 +185,7 @@ class Bone(Wolf):
                     k = j / d; v = lerp(p[2], q[2], k) - s.y * 4; X, Y = lerp(p[0], q[0], k) - s.x, -lerp(p[1], q[1], k) + v * .25; e = -wd; px = near if v > 0 else far
                     if soft(round(X) + 80, round(Y) + 80, 6) < age * .13: continue
                     while e <= wd: px[round(X), round(Y + e)] = 'W' if age < 1 and i > 9 and abs(e) < 1 else 'y' if age < 2 and i > 7 else 'b' if age < 3 else 'n'; e += .5
-        for px, z in ((near, .65), (far, .1)):
-            px = {q: c for q, c in px.items() if q[1] <= 7}
-            if px: sc.put(Cell(ink(px), True), s.x, s.y, shadow=False, z=z)
+        return tuple({q: c for q, c in px.items() if q[1] <= s.low} for px in (near, far))
 def s_up(u): return 1 if u >= 0 else -1
 def film(c, g, most=230):
     end = []

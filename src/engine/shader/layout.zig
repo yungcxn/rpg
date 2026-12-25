@@ -13,6 +13,7 @@ pub const binding_gbuf = 5;
 pub const binding_shadow_map = 6;
 pub const binding_menu = 7;
 pub const binding_lit = 8;
+pub const binding_floor = 9;
 
 // the sun's shadow map (rg16 unorm, one texel per world art px from `shadow_origin`
 // on): every sprite is drawn as its silhouette projected onto the ground along the sun,
@@ -67,13 +68,14 @@ pub const Cell = packed struct(u32) {
     // status: there its lowest bit says its tile is on the sheet's second page, the two over it
     // how many frames it runs ahead of its place (`map_phase`)
     tint: u3 = 0,
-    // a map cell: animated art pixel sparkles, for water. a still sprite: it turns into shade over
+    // a map cell: water, the shader draws its strokes. a still sprite: it turns into shade over
     // what is drawn before it, its dark lines stay; its ticks are the 16ths of its lowest row's
     // px, one less every `fade_rows` up
     shimmer: bool = false,
     // pixels of glowing palette colors (push `flags` glow mask) shine regardless of light
     glow: bool = false,
-    // upper rows of a sprite lean with the wind by whole art pixels (grass, flowers, trees)
+    // upper rows of a sprite lean with the wind by whole art pixels (grass, flowers, trees); a map
+    // cell: the tide may reach its tile (`Floor`)
     sway: bool = false,
     present: bool = true,
 
@@ -92,7 +94,8 @@ pub const Size = packed struct(u32) {
     // its sun shadow
     block: bool = false,
     // its feet stand this many px above the quad's bottom, below it when negative (an overlay
-    // hanging below or packed above its holder's feet): heights and shadows count from there
+    // hanging below or packed above its holder's feet): heights and shadows count from there; on a
+    // flat piece of the land it says that it lies on something built, over any water
     feet_up: i6 = 0,
     // its feet stand this many px right of the quad's middle (an overlay reaching further to
     // one side, or packed off it): its shadow turns about them
@@ -332,7 +335,10 @@ pub const Push = extern struct {
     palette: [16]u32,
     cam: [2]f32,
     view: [2]f32,
-    map_size: [2]u32,
+    // in tiles, the height over the width
+    map_size: u32,
+    // how high the sea stands, in `Floor`'s unit
+    tide: f32,
     time: u32,
     scale: f32,
     // sky light everywhere before sun and point lights, `luma_of` its color, 1 is unshaded
@@ -351,6 +357,28 @@ comptime {
     if (@sizeOf(Push) > 128) @compileError("push constants over the 128 bytes vulkan promises");
 }
 
+// how high the ground stands at a tile's four corners: water lies where `Push.tide` is over it
+pub const Floor = packed struct(u32) {
+    north_west: u8,
+    north_east: u8,
+    south_west: u8,
+    south_east: u8,
+
+    /// where no tide comes
+    pub const land = 255;
+    pub const dry: Floor = @bitCast(@as(u32, 0xffff_ffff));
+};
+/// a tile of nothing but water has no upper map cell: there lies how many px its corners are from
+/// the bank, as a `Floor`, this many at most: `Cell.present` stays off
+pub const bank_most = 48;
+
+/// the drawn strokes of all water (agent/workfiles/art/world/water.py), square frames side by side
+pub const strokes_at = [2]u32{ 170, second_page_row + 4 };
+pub const strokes_tiles = [2]u32{ 16, 4 };
+
+/// art px what stands in the water sinks a step of its depth
+pub const sunk_px = 0.52;
+
 // per quad data for the fragment shader: its size in tiles and its kind
 pub const Quad = packed struct(u32) {
     w_tiles: u6 = 0,
@@ -364,8 +392,13 @@ pub const Quad = packed struct(u32) {
     block: bool = false,
     feet_up: i6 = 0,
     menu: bool = false,
-    _: u6 = 0,
+    // a flat piece of the land, where the tide may lie over it
+    sinks: bool = false,
+    // the px of a standing sprite that are under water, from its feet up
+    dip: u5 = 0,
 };
+/// his face always stays over the water
+pub const max_dip = 10;
 
 // the widest and tallest sprite in tiles
 pub const max_sprite_tiles = (1 << @bitSizeOf(@FieldType(Quad, "w_tiles"))) - 1;

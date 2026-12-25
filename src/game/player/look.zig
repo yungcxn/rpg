@@ -26,7 +26,9 @@ pub fn strip(player: *const Player) SheetStrip {
         return cells.morph orelse cells.look.idle.get(.down);
     }
     const look = held_look(player);
-    if (player.grip != null) return look.hurt_flash.get(player.dir);
+    if (player.grip) |held| {
+        return (if (held.flash) look.hurt_flash else look.hurt).get(player.dir);
+    }
     if (loading(player)) |body| return body.strips.get(player.dir);
     if (player.flinching()) {
         const flash = @reduce(.Add, @abs(player.knock)) > flash_knock;
@@ -83,6 +85,10 @@ fn arm_strip(player: *const Player) SheetStrip {
 /// the body under an arm that shows its load over him; null: he shows no load now
 pub fn loading(player: *const Player) ?*const Body {
     if (player.grip != null or player.flinching()) return null;
+    if (stance_of(player)) |body| return switch (player.mode) {
+        .idle, .walk, .run => body,
+        .roll, .attack, .morph, .swap => null,
+    };
     if (player.arms.charge < load.shown_from) return null;
     return switch (player.mode) {
         .idle, .walk, .run => fight_form_cyborg.loads.get(player.in_hand() orelse return null),
@@ -90,7 +96,14 @@ pub fn loading(player: *const Player) ?*const Body {
     };
 }
 
+// the body the arm's system puts in place of his own
+fn stance_of(player: *const Player) ?*const Body {
+    if (player.arms.stance == .none or !player.shape().arms) return null;
+    return fight_form_cyborg.stance_body(player.in_hand() orelse return null, player.arms.stance);
+}
+
 fn arm_body(player: *const Player) ?*const Body {
+    if (stance_of(player)) |body| return body;
     const arm = player.in_hand() orelse return null;
     const shown = fight_form_cyborg.shown(arm, player.move, player.gain) orelse return null;
     return shown.body;
@@ -191,16 +204,12 @@ pub fn stride_half(player: *const Player) u1 {
 }
 
 fn frame_of(player: *const Player, body: SheetStrip) u32 {
-    if (loading(player)) |shown| {
-        const ticks = shown.beats[0].ticks;
-        return switch (player.mode) {
-            .walk => player.mode_ticks / ticks % body.frames,
-            .run => player.mode_ticks * Player.walk_frame_ticks / (Player.run_frame_ticks * ticks) %
-                body.frames,
-            .idle, .roll, .attack, .morph, .swap => 0,
-        };
-    }
-    const per: u32 = switch (player.mode) {
+    const load_body = loading(player);
+    if (load_body) |shown| switch (player.mode) {
+        .walk, .run => {},
+        .idle, .roll, .attack, .morph, .swap => return shown.beats[0].frame,
+    };
+    const per: u32 = if (load_body) |shown| shown.beats[0].ticks else switch (player.mode) {
         .idle, .swap => player.shape().idle_ticks,
         .walk => Player.walk_frame_ticks,
         .run => Player.run_frame_ticks,
@@ -243,7 +252,10 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
             return if (player.morph_to == .human) frames - 1 - index else index;
         },
     };
-    return (player.mode_ticks / per) % body.frames;
+    const runs_loaded = load_body != null and player.mode == .run;
+    const quicker = player.mode_ticks * Player.walk_frame_ticks / Player.run_frame_ticks;
+    const ticks = if (runs_loaded) quicker else player.mode_ticks;
+    return (ticks / per) % body.frames;
 }
 
 // the frame of a pose's beats at a tick of its move, the last `loops` of them going round
@@ -254,6 +266,25 @@ fn timed(beats: []const SheetStrip.Beat, loops: u8, ticks: u32) u32 {
     // a hold goes round a few dozen times at most: cheaper than a divide
     if (round > 0) while (at >= once + round) : (at -= round) {};
     return beats[SheetStrip.beat_at(beats, at)].frame;
+}
+
+test "a stance shows its own first frame as he stands, and goes round as he walks" {
+    const t = @import("std").testing;
+    var player: Player = .{ .pos = .{ 0, 0 }, .prev_pos = .{ 0, 0 } };
+    player.form = .cyborg;
+    player.arms.held = .wheel;
+    for ([_]fight_form_cyborg.Stance{ .leads, .stands, .backs, .sidles, .caught }) |stance| {
+        player.arms.stance = stance;
+        const body = fight_form_cyborg.stance_body(.wheel, stance).?;
+        player.mode = .idle;
+        for ([_]u32{ 0, 30, 200 }) |ticks| {
+            player.mode_ticks = ticks;
+            try t.expectEqual(body.beats[0].frame, frame(&player));
+        }
+        player.mode = .walk;
+        player.mode_ticks = body.beats[0].ticks;
+        try t.expectEqual(1, frame(&player));
+    }
 }
 
 test "timed: a pose's beats run once, then its last ones go round" {

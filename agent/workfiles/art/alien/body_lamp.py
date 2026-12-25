@@ -67,12 +67,6 @@ RIBS = {                                            # (level, facing): where the
     (1, 'down'): ((-.5, -18), ((34, 13), (62, 12.4), (90, 11.4), (118, 12.4), (146, 13))), (2, 'down'): ((-.5, -18), ((9, 13), (32, 16), (61, 13.6), (90, 12.3), (119, 13.6), (148, 16), (171, 13))),
     (3, 'down'): ((-.5, -18), ((3, 13.4), (31, 17.6), (61, 16), (90, 14.6), (119, 16), (149, 17.6), (177, 13.4)))}
 for l in (1, 2, 3): RIBS[l, 'up'] = RIBS[l, 'down']
-SLOT = {5: (0, 1, 2), 7: (0, 1, 2, 2), 9: (0, 1, 1, 2, 2)}      # shut: which ribs lie on which, counted from the middle
-def shutto(level, f, j, n):                         # where rib j lies when the sail is shut: from the front a crest that lies back away, from behind down his back
-    c = j - (n - 1) / 2; k = SLOT[n][round(abs(c))]; long = (10, 12, 14)[level - 1] - 1.8 * k if f == 'down' else (17, 19, 20.5)[level - 1] - 2.6 * k; return 90 + math.copysign(k, c) * 15, long
-def spot(level, f, o):                              # where the ribs spring from, how wide and how high the sail is seen
-    (x, y), _ = RIBS[level, f]; v = 1 if f != 'up' else lerp(-1, 1, EASE['both'](min(1, o * 1.15)))
-    return lerp(-.5, x, o), lerp(-22 if f == 'down' else -26, y, o), v if abs(v) > .2 else math.copysign(.2, v)
 def bent(a, b, c): return lambda u: tuple((1 - u) ** 2 * p + 2 * u * (1 - u) * q + u * u * r for p, q, r in zip(a, b, c))      # a rib: from a to c, drawn aside by b
 def web(ribs, skin, bone, hollow=.12, fine=90):     # skin between ribs that may bend: skin(j, u, t), bone(j, u) -> letter; every rib is a fn(0 to 1) -> px
     px = {}; at = lambda x, y: (math.floor(x + .5), math.floor(y + .5))
@@ -90,20 +84,29 @@ def side_ribs(level, o):                            # from the side: a fan that 
         t = j // 2 / K; w = lerp(208 + 30 * t, a, o); q = lerp((15.5 + 2.4 * level) * (1 - .5 * t), m, o); x, y = lerp(-1.5 - 4 * t, cx, o), lerp(-23.5 + 2.6 * t, cy, o); u, v = math.cos(math.radians(w)), math.sin(math.radians(w)); h = lerp(1.6 - 1.4 * t, 0, o) * 1.6
         out.append(bent((x, y), (x + u * q / 2 + v * h, y - v * q / 2 - abs(u) * h), (x + u * q, y - v * q)))
     return out
+def blown_sail(level, k):                           # a blow from the side: the sail is torn apart in three tongues that stream off him, dark, only the ends of the ribs lit; k: how they flap
+    px = {}
+    for g, (a, m) in enumerate(((128, 13), (163, 16), (203, 14.5))):
+        a += 7 * math.sin(k * 1.3 + g * 1.9); m += level; R = []; x, y = -3 - g * .6, -21 + 2.4 * g
+        for z in (-1, 1): w = math.radians(a + z * (11 if g != 1 else 8)); n = m * (1 if z > 0 else .74); c = math.radians(a + z * 16); R.append(bent((x, y), (x + math.cos(c) * n * .5, y - math.sin(c) * n * .5 + 1.5 * math.sin(k + g)), (x + math.cos(w) * n, y - math.sin(w) * n)))
+        px.update(ink(web(R, lambda j, u, t: 'b' if u > .45 and t < .6 else 'n', lambda j, u, g=g: ('s' if g < 2 else 'o') if u > .8 else 'n', .5)))
+    return px
 CALM = dict(skin=lambda j, u, t: '0' if u > .9 and abs(t - .5) < .3 else 'b' if u > .56 else 'n', hollow=.17)      # level 3: one dark mass, only the ribs' ends lit, so that the lamps are what one looks at
 def side_sail(level, o):
     R = side_ribs(level, o); n = len(R); tight = o < .5
     if level == 3 and not tight: return web(R, CALM['skin'], lambda j, u: None if u < .5 else 'n' if u < .82 else 's' if j > 1 else 'o', CALM['hollow'])
     skin = (lambda j, u, t: 'b' if j < n * .6 else 'n') if tight else lambda j, u, t: '0' if u > .88 else 'n' if u < .3 else '789'[min(2, int((u - .3) * 5.2))]
     return web(R, skin, lambda j, u: ('s' if j < 2 else 'n') if tight and .12 < u < .68 else None if u < .2 else ('s' if j < n * .55 else 'n' if u < .84 else 'o') if tight else 'n' if u < .6 else 's' if j > 0 else 'o', lerp(.3, .12, o))
+SWEPT_DOWN = {5: ((-16, 13), (20, 16), (118, 7), (160, 17), (197, 12)), 7: ((-22, 12), (4, 16), (30, 17), (118, 7.5), (150, 18), (177, 17), (203, 11))}
 SWEPT = {5: ((-58, 11), (-8, 14.5), (112, 9), (186, 15.5), (234, 12)), 7: ((-62, 11), (-34, 15), (2, 14.5), (112, 10), (176, 16.5), (210, 16), (238, 11.5))}
-def back_sail(level, o):
+def back_sail(level, o, front=False):
     """from behind: open it stands up round his skull; shut it parts into two wings swept back over his shoulders, as a ray swims; one rib stays up on the skull"""
     (cx, cy), rays = RIBS[level, 'up']; rays = sorted(rays); n = len(rays); o = max(0, min(1.12, o)); R = []; c = (n - 1) // 2; e = EASE['both'](min(1, o))
-    for j, ((a, m), (b, w)) in enumerate(zip(rays, SWEPT[n])):
-        d = lerp(b, a, e); r = lerp(w * (.82 + .06 * level), m, e); q = (c - j) / c; x0, y0 = cx + q * 3 * (1 - e), lerp(-19 - (j == c) * 4, cy, e); u, v = math.cos(math.radians(d)), math.sin(math.radians(d)); h = (1 - e) * (7.5 if abs(j - c) == 1 else 3 if j != c else 0)
+    for j, ((a, m), (b, w)) in enumerate(zip(rays, (SWEPT_DOWN if front else SWEPT)[n])):
+        d = lerp(b, a, e); r = lerp(w * (.82 + .06 * level), m, e); q = (c - j) / c; x0, y0 = cx + q * 3 * (1 - e), lerp(-19 - (j == c) * (6 if front else 4), cy, e); u, v = math.cos(math.radians(d)), math.sin(math.radians(d)); h = (1 - e) * (7.5 if abs(j - c) == 1 else 3 if j != c else 0)
         R.append(bent((x0, y0), (x0 + u * r / 2, y0 - v * r / 2 - h), (x0 + u * r, y0 - v * r)))
     if o > .5:
+        if front: return web(R, CALM['skin'] if level == 3 else lambda j, u, t: '0' if u > .88 else '789'[max(0, min(2, int((u - .25) * 4)))], lambda j, u: 'n' if u < .6 else 's' if j >= c else 'o', CALM['hollow'])
         if level == 3: return web(R, CALM['skin'], lambda j, u: 'u' if u < .5 else 'n' if u < .8 else 's' if j >= c else 'o', CALM['hollow'])
         return web(R, lambda j, u, t: '0' if u > .88 else '789'[max(0, min(2, int((u - .25) * 4)))], lambda j, u: 'u' if .3 < u < .66 else 'n' if u <= .3 else 's' if j >= c else 'o')
     skin, bone = (lambda j, u, t: 'n' if u < .34 or j < c and u < .6 else 'b'), lambda j, u: 'n' if u < .5 else 's' if j >= c else 'o'
@@ -115,28 +118,14 @@ def laid_(px, o, z, f):                             # px as a part
     x0, y0, x1, y1 = min(x for x, _ in px), min(y for _, y in px), max(x for x, _ in px), max(y for _, y in px)
     return dict(x=x0 + 32, y=y0 + 46, rows=[''.join(px.get((x, y), '.') for x in range(x0, x1 + 1)) for y in range(y0, y1 + 1)], z=z, on='head', move='lag', cover=0)
 @functools.lru_cache(maxsize=None)
-def sail(level, f, o, z):
+def sail(level, f, o, z, blown=None):
     """his sail as a part, o 1 open, 0 shut: open, ribs with bright tips and skin hollowed between them; shut, the ribs lie together in pairs, a pleat between each two"""
-    if f != 'down': return laid_((side_sail if f == 'right' else back_sail)(level, o), o, z, f)
-    rays = sorted(RIBS[level, f][1]); n = len(rays); cx, cy, sy = spot(level, f, o); r0 = (8 if f == 'down' else 13) * max(0, 1 - o) ** 3; cy += r0 * sy; rays = [(lerp(a, p, min(1, o)), r0 + lerp(b, m, min(1, o))) for (p, m), (a, b) in ((r, shutto(level, f, j, n)) for j, r in enumerate(rays))]; px = {}; tight = o < .5
-    for x in range(-34, 34) if rays else ():
-        for y in range(-46, 2):
-            dx, dy = x - cx, (cy - y) / sy; d = math.hypot(dx, dy); a = math.degrees(math.atan2(dy, dx)); a = a + 360 if a < -90 else a
-            for j, ((p, m), (q, w)) in enumerate(zip(rays, rays[1:])):
-                if p <= a <= q and q - p > .5:
-                    t = (a - p) / (q - p); L = (m + (w - m) * t - .6) * (1 - (lerp(.24, .12, o) if level < 3 else lerp(.24, .17, o)) * math.sin(t * math.pi) ** .7)
-                    if r0 <= d <= L: px[x, y] = ('b' if x < cx else 'n') if tight else ('0' if d > L - 1.3 and abs(t - .5) < .3 else 'b' if d > L * .6 else 'n') if level == 3 else '0' if d > L - 1.5 else '789'[max(0, min(2, int((d - 4) / (L - 3.9) * 3)))]
-    order = sorted(range(n), key=lambda j: -abs(j - (n - 1) / 2))
-    for j in order if rays else ():
-        p, m = rays[j]
-        for i in range(max(12, round(r0 * 3)), int(m * 3) + 1):
-            r = i / 3; x, y = cx + r * math.cos(math.radians(p)), cy - r * math.sin(math.radians(p)) * sy; far = r > m - (3 if level == 3 and not tight else 5 if not tight else 4 if f == 'down' else 6)
-            lit = 's' if x < cx + 1 else 'o'
-            px[math.floor(x + .5), math.floor(y + .5)] = lit if far else 'u' if f == 'up' and r > 4.5 and not (tight and x < cx) else 'n'
-    return laid_(px, o, z, f)
+    if blown is not None: return dict(laid_(blown_sail(level, blown), 1, z, f))
+    if f == 'down': return laid_(back_sail(level, o, True), o, z, f)      # towards us too it shuts to two swept wings, never to a row of spikes over his head
+    return laid_((side_sail if f == 'right' else back_sail)(level, o), o, z, f)
 ST = {}                                             # what the actor being drawn is at: sail, sway, turn of the arms, flicker; empty for a bare cell
 WAKE = ((-15, -25), (-20, -18.5), (-27, -16))      # and where they stream when he runs
-SEAT = dict(right=((-9, -25), (-15, -19), (-16, -11)), down1=((-.5, -27),), down2=((-3.5, -27), (5.5, -24.5)), down3=((-.5, -28), (-7.5, -25.5), (6.5, -25.5)), up1=((15, -21),), up2=((14, -25), (18, -17)), up3=((13, -27), (18.5, -21), (16, -13)))      # where his lamps sit on the shut sail
+SEAT = dict(right=((-9, -25), (-15, -19), (-16, -11)), down1=((9, -25),), down2=((-12, -25), (11, -26)), down3=((5, -29), (-14, -25), (15, -24)), up1=((15, -21),), up2=((14, -25), (18, -17)), up3=((13, -27), (18.5, -21), (16, -13)))      # where his lamps sit on the shut sail
 def bow(y): a, ph = ST.get('sway', (0, 0)); return a * math.sin(ph + (y + 22) * .15) * min(1, max(0, -y - 6) / 12)     # water goes up through him: px a row of him is aside
 def swayed(p, dx, whole=None):
     rows = p['rows'] + [p['rows'][-1]] * p['cover']; by = [round(dx if whole else bow(p['y'] - 46 + j)) for j in range(len(rows))]; lo, hi = min(by), max(by)
@@ -154,13 +143,14 @@ def picked(kind, level, f):
     if not ST: return P, B, L
     ST['parts'] = P, B, L; P = {n: p for n, p in P.items() if n not in ('lamp1', 'lamp2', 'lamp3', 'lids')}; o = round(ST['open'] * 16) / 16
     if ST['feel'][0] and f != 'up': P['feelers'] = combed(P['feelers'], *ST['feel'], f == 'right')
-    if abs(o - 1) > .05: P['sail'] = sail(level, f, o, P['sail']['z'])
+    if abs(o - 1) > .05: P['sail'] = sail(level, f, o, P['sail']['z'], ST.get('blown'))
     if ST['sway'][0]: hb = bow(-22); P = {n: p if n == 'legs' or p['on'] in ('arm', 'armL') else swayed(p, hb, n == 'sail' or p['on'] == 'head' or n == 'head') for n, p in P.items()}
     return P, B, L
 alien.picked = picked
 def seat(s, i, p=None):                             # px in his own frame of a lamp's place on the sail as it is now
     p = p or s.p; f = s.side_; o = min(1, s.sail); x, y = (lerp(a, b, o) for a, b in zip([lerp(q, r, s.wake) for q, r in zip(SEAT['right'][i], WAKE[i])] if f == 'right' else SEAT[f'{f}{s.level}'][i], AT['lampb', s.level, f][i]))
     if s.fish: return s.fish(x, y)
+    if f == 'right' and s.flick > 0 and s.sail < .66: x, y = ((-15, -35), (-28, -27), (-26, -9))[i]      # blown off behind the torn sail
     x, y = x + p.head[0] + bowing(s), y + p.head[1]
     if p.tilt: a = math.radians(p.tilt); u, v = x - 1, y + 17; x, y = u * math.cos(a) - v * math.sin(a) + 1, u * math.sin(a) + v * math.cos(a) - 17
     y += round(p.sink); return x - (y + 7) * (p.lean if f == 'right' else 0), y
@@ -216,7 +206,7 @@ _cell = scene.Alien.cell
 def cell(s):
     if s.kind != 'lampb': return _cell(s)
     if s.loose is None: follow(s)
-    p = s.live(); own = s.__dict__.get('live'); over = s.over; plain = not isinstance(s, body.Body); was = body.CTX['swing']; s.live = lambda: p; v = p.hang.get('feelers', p.hang.get('all', {})); p.hang = {**p.hang, 'feelers': {}}; v = v if any(abs(v.get(k, 0) - (k == 'far')) > .1 for k in ('drag', 'wave', 'far') if k in v) else {}; ST.update(open=s.sail, sway=s.sway, feel=(v, p.phase))
+    p = s.live(); own = s.__dict__.get('live'); over = s.over; plain = not isinstance(s, body.Body); was = body.CTX['swing']; s.live = lambda: p; v = p.hang.get('feelers', p.hang.get('all', {})); p.hang = {**p.hang, 'feelers': {}}; v = v if any(abs(v.get(k, 0) - (k == 'far')) > .1 for k in ('drag', 'wave', 'far') if k in v) else {}; ST.update(blown=s.flick % 12 // 2 if s.side_ == 'right' and s.flick > 0 and s.sail < .66 and not s.fish else None, open=s.sail, sway=s.sway, feel=(v, p.phase))
     if plain: s.swung = [lerp(q, r, .45) for q, r in zip(s.__dict__.get('swung', (0, 0)), s.__dict__.pop('aim', None) or (0, 0))]; body.CTX['swing'] = tuple(s.swung)
     alien.picked('lampb', s.level, s.side_)      # sets ST['parts']
     if not s.fish: s.over = [lambda m: lamps(m, p), *over]
@@ -276,15 +266,17 @@ scene.Alien.struck = struck
 def take(s, way=-1):                                # the crab's blow: folds round it, the lamps knocked out over his back, he swings upright as weed does, the sail opens last
     body.bits(s.c, s.x - way * 6 * s.f, s.y, 13, 'Wybn', 9); yield from struck(s, way, 26)
 # ---- thrown: the sail shuts down over all of him from the crown to the grass, ribs outside, one white eye between two of them. it opens, and he comes up out of it
+FRAY = (.92, .7, 1.14, .8, 1.24, .62, 1.02, .76, 1.16)
 class Hood:
     """him folded up in his own sail. o 0 shut to 1 the open sail behind him, wide: how far its hem stands out, tall: how high it is, turn: degrees he is turned over in the air"""
-    def __init__(s, me, o=0.0, wide=1.0, tall=1.0, turn=0): s.me, s.l, s.o, s.wide, s.tall, s.turn, s.t = me, me.level, o, wide, tall, math.radians(turn), me.c.t; s.h = (15 + s.l) * tall
+    def __init__(s, me, o=0.0, wide=1.0, tall=1.0, turn=0, torn=0.0): s.torn = torn; s.me, s.l, s.o, s.wide, s.tall, s.turn, s.t = me, me.level, o, wide, tall, math.radians(turn), me.c.t; s.h = (15 + s.l) * tall
     def bend(s, x, y): c, q = math.cos(s.turn), math.sin(s.turn); m = -9 if abs(s.turn) > .8 else -9 * abs(s.turn) / .8; return x * c - (y - m) * q, x * q + (y - m) * c + m
     def ribs(s):                                    # left ones swing out and up by the left, right ones by the right; the outer ones go first
         (cx, cy), rays = RIBS[s.l, 'right']; rays = sorted(rays)[::-1]; n = len(rays); out = []; cy += s.me.p.sink + s.me.p.head[1]; cx += s.me.p.head[0]
         for j, (a, m) in enumerate(rays):
             left = a > 95; q = -1 + 2 * j / (n - 1); k = round((q + 1) * 2.5) / 2.5 - 1; o = EASE['both'](max(0, min(1, s.o * 1.5 - .5 * (1 - abs(q))))); x0, y0 = .5 + k * 2.5, -s.h + abs(k) * 1.5; ex, ey = k * (8.6 + .8 * s.l) * s.wide - x0, -y0 + .5 - 1.6 * k * k; w = math.degrees(math.atan2(-ey, ex)); w = w + 360 if left else w
             w = math.radians(lerp(w, a, o)); r = lerp(math.hypot(ex, ey), m, o); x, y = lerp(x0, cx, o), lerp(y0, cy, o); u, v = math.cos(w), math.sin(w); h = 3.4 * k * (1 - o)
+            if s.torn: r *= lerp(1, FRAY[j % 9], s.torn); w += s.torn * .16 * math.sin(j * 2.3 + s.t * .5); y -= 3.4 * s.torn; x *= 1 - .7 * s.torn; u, v = math.cos(w), math.sin(w)
             out.append(lambda t, f=bent((x, y), (x + u * r / 2 + h, y - v * r / 2 - abs(h) * .5), (x + u * r, y - v * r)): s.bend(*f(t)))
         return out, next(j for j, (a, _) in enumerate(rays) if a <= 95)
     def web(s):
@@ -295,8 +287,18 @@ class Hood:
         for i, q in enumerate(parts): px.update(web(q, lambda j, u, t, d=i * mid: skin(j + d, u, t), lambda j, u, d=i * mid: bone(j + d, u), .12 if wide else .14, 70))
         return {q: 'y' if c == '0' and (q[0] + s.t) % 5 == 0 else 'b' if c == '0' else c for q, c in px.items()}
     def __call__(s, x, y): return s.bend(x, y)
+    def flung(s, px):                               # in the air: the ribs lie over his head, no two of a length, two hang loose from it and an arm trails
+        at = lambda x, y: tuple(math.floor(v + .5) for v in s.bend(x, y)); q = 1.6 * math.sin(s.t * .8); arm, rib = {}, {}
+        skull = {at(i / 3 + .5, j / 3 - s.h + 3.5): 'o' if i > 4 else 's' for i in range(-14, 15) for j in range(-12, 14) if (i / 14) ** 2 + (j / 13) ** 2 <= 1}; skull.update({at(2.5 + i / 2, 5 - s.h + i * .15): 'W' for i in range(4)})
+        for x, d, m in ((-3, -9, 7), (2.5, 8.5, 9.5)):
+            f = bent(s.bend(x, -s.h + 2), s.bend(x + d * .8, -s.h), s.bend(x + d, -s.h + m + q)); rib.update({tuple(math.floor(v + .5) for v in f(i / 40)): 's' if i > 31 else 'n' for i in range(41)})
+        h = s.bend(6, 1 - q); arm.update(tentacle([s.bend(3, -8), s.bend(10, -6 + q), h], 2.8, 1.3, 'bbn', edge=False)); c, v = math.cos(s.turn), math.sin(s.turn)
+        for j in (-1, 0, 1): 
+            for k in (1, 2, 3, 4): x, y = j * k * .95 - k * .4, k * 1.1 - abs(j) * .5; arm[math.floor(h[0] + x * c - y * v + .5), math.floor(h[1] + x * v + y * c + .5)] = 's' if k > 3 else 'b'
+        return {**ink(arm), **ink(rib), **ink({**skull, **{q: c for q, c in px.items() if q not in skull or c in 'so'}})}
     def draw(s, own):                               # own: his px, crouched, without sail and lamps
         px = ink(s.web())
+        if s.torn > .3: return s.flung(px)
         if s.o > .5: return {**px, **own}
         if s.o >= .12: return {**own, **px, **{q: c for q, c in own.items() if q[1] < -s.h + 6}}
         at = lambda x, y: tuple(math.floor(v + .5) for v in s.bend(x, y)); cap = {}
@@ -321,7 +323,7 @@ def hurl(s, way=-1):
     for i in range(2): s.fold = 0; s.x = x + way * f * 3 * (i + 1); s.p = P(sink=2 + 2 * i, lean=.2, head=(2, 1.5), feet=((-3, 0), (3, 0)), hide=hid, hang=dict(fin=dict(turn=-20))); adrift(on); yield
     n = 15
     for i in range(n):                              # shut while he flies, over backwards once
-        t = (i + 1) / n; s.fold = 0; s.sail = 0; s.x = x + way * f * (6 + 40 * (1 - (1 - t) ** 1.7)); s.lift = 17 * math.sin(math.pi * t ** .7); s.p = crouch(); s.shade = 8; s.fish = Hood(s, (.5, .25)[i] if i < 2 else 0, lerp(.62, .9, t), 1.08, 0 if i < 2 else way * lerp(20, 338, (i - 1) / (n - 2))); adrift(on); yield
+        t = (i + 1) / n; s.fold = 0; s.sail = 0; s.x = x + way * f * (6 + 40 * (1 - (1 - t) ** 1.7)); s.lift = 17 * math.sin(math.pi * t ** .7); s.p = crouch(); s.shade = 8; s.fish = Hood(s, (.5, .25)[i] if i < 2 else 0, lerp(.62, .9, t), 1.08, 0 if i < 2 else way * lerp(20, 338, (i - 1) / (n - 2)), max(0, min(1, (i - 1) / 2, (n - 1 - i) / 3))); adrift(on); yield
     s.lift = 0; body.aside(s, 'turf', 7, 1.4, 12); s.c.dust(s.x, s.y, 7, 1); s.c.thud(s.x, s.y, .4); x1 = s.x
     for i in range(27):                             # the ribs' ends take hold of the grass; he sinks under it, breathes, the lamps come and sit down on him
         q = math.exp(-i * .3); H[0] *= .7; s.fold = 0; s.sail = 0; s.x = x1 + way * f * 9 * (1 - math.exp(-i * .28)); b = .03 * math.sin(i * .42); k = math.exp(-i * .22) * math.cos(i * .75); s.fish = Hood(s, 0, 1 + .3 * k - b + .1 * H[0], .95 - .24 * k + b - .1 * H[0], -way * 22 * q * math.cos(i * .5)); adrift(on)

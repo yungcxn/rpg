@@ -158,7 +158,7 @@ fn thread(pen: anytype, a: [2]f64, b: [2]f64, t: usize) void {
     while (d < far - 2) : (d += 0.5) {
         const p = cyborg_ink.mix(a, b, d / far);
         const off = trig.sin(d / far * std.math.pi * 2) * trig.cos(float(t) * 1.3) * 1.4;
-        const lit = overtone.wrap(d - float(t) * 1.5, 9) < 2.5;
+        const lit = cyborg_ink.wrap(d - float(t) * 1.5, 9) < 2.5;
         const x = p[0] - (b[1] - a[1]) / far * off;
         pen.put(x, p[1] + (b[0] - a[0]) / far * off, if (lit) .snow else .sky);
     }

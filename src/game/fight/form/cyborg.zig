@@ -72,6 +72,15 @@ const bodies = blk: {
     break :blk out;
 };
 
+/// how the wheel's man stands: leading its cable, driving it in place, backwards, along the field,
+/// having caught it
+pub const Stance = enum { none, leads, stands, backs, sidles, caught };
+
+/// the body of a stance, null: the move's own
+pub fn stance_body(arm: arm_band.Arm, stance: Stance) ?*const Body {
+    return if (arm == .wheel) files.get(.wheel).stances.get(stance) else null;
+}
+
 /// the body each arm shows under its load, where he stands, walks or runs; null: his own
 pub const loads = blk: {
     var out: std.EnumArray(arm_band.Arm, ?*const Body) = .initFill(null);

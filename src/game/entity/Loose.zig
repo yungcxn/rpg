@@ -32,6 +32,20 @@ pub const Kind = enum(u8) {
     fire,
     blaze,
     scorch,
+    // the berserker's: an arm he hacked off himself
+    arm,
+    // the sack man's: turf his cleaver laid open, a part of him, one of those he was sewn from
+    furrow,
+    limb,
+    soul,
+    // the headless man's: his head thrown, lying where it bit, hopping home, cut back at him, rid
+    // of him; the ring a noise makes in the turf he hears it through
+    head,
+    head_lies,
+    head_hops,
+    head_sent,
+    head_rid,
+    noise,
 };
 
 /// each mob's own of them, so that its switch names no other's
@@ -39,6 +53,9 @@ pub const Ogre = enum { stump, chip, tear, rift, hole };
 pub const Cobra = enum { glob, pool, rag, bone, trail };
 pub const Suit = enum { cloud };
 pub const Demon = enum { fire, blaze, scorch };
+pub const Berserker = enum { arm };
+pub const Sackman = enum { furrow, limb, soul };
+pub const Headless = enum { head, head_lies, head_hops, head_sent, head_rid, noise };
 
 /// the thing as one of its mob's own
 pub fn part(comptime kind: Kind) PartOf(kind) {
@@ -46,7 +63,7 @@ pub fn part(comptime kind: Kind) PartOf(kind) {
 }
 
 fn PartOf(comptime kind: Kind) type {
-    for (.{ Ogre, Cobra, Suit, Demon }) |Own| {
+    for (.{ Ogre, Cobra, Suit, Demon, Berserker, Sackman, Headless }) |Own| {
         if (@hasField(Own, @tagName(kind))) return Own;
     }
     @compileError("a loose thing of no mob: " ++ @tagName(kind));
@@ -68,6 +85,16 @@ pub const life = std.EnumArray(Kind, u16).init(.{
     .fire = 24,
     .blaze = 68,
     .scorch = 240,
+    .arm = 800,
+    .furrow = 420,
+    .limb = 600,
+    .soul = 150,
+    .head = 40,
+    .head_lies = 26,
+    .head_hops = 26,
+    .head_sent = 40,
+    .head_rid = 800,
+    .noise = 15,
 });
 
 /// whom a thing struck, once each: the mobs, then the player
@@ -106,6 +133,14 @@ pub fn add(self: *Loose, thing: Thrown) void {
     self.look[k] = thing.look;
     self.struck[k] = .empty;
     self.n += 1;
+}
+
+/// thing `k` goes on as another kind, from where it is
+pub fn become(self: *Loose, k: usize, kind: Kind) void {
+    self.kind[k] = kind;
+    self.step[k] = .{ 0, 0 };
+    self.age[k] = 0;
+    self.struck[k] = .empty;
 }
 
 /// thing `k` is gone, the last one takes its row

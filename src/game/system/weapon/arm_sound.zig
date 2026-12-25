@@ -3,6 +3,10 @@
 const std = @import("std");
 const recipe = @import("recipe");
 const Mixer = @import("engine:audio/Mixer.zig");
+const fixed = @import("engine:fixed.zig");
+const vecmath = @import("engine:vecmath.zig");
+const audio_sfx = @import("../../audio/sfx.zig");
+const Scene = @import("../Scene.zig");
 const Sounds = @import("engine:audio/sounds.zig").Of(recipe.Id);
 
 const levels = 3;
@@ -27,6 +31,15 @@ pub fn pitch(nth: usize) i8 {
 /// a sound with a note: always the same
 pub fn play_tuned(sounds: *Sounds, comptime name: []const u8, level: usize) void {
     sounds.put(id(name, level, 0), set_gain, 0, 0);
+}
+
+/// a sound from where it is, px: fainter the farther off, to its side
+pub fn heard(scene: Scene, sound: recipe.Id, at: [2]f32, off: i8) void {
+    const from = fixed.from_floats(at);
+    const away = vecmath.len(fixed.to_float(from - scene.player.feet_middle()));
+    const near = @as(u16, audio_sfx.gain_of(away));
+    const gain: u8 = @intCast(near * set_gain / Mixer.full);
+    if (gain > 0) scene.play_pitched(sound, from[0], gain, off);
 }
 
 pub fn id(comptime name: []const u8, level: usize, nth: usize) recipe.Id {

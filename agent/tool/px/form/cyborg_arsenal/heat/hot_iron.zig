@@ -6,6 +6,8 @@ const Canvas = @import("../../Canvas.zig");
 const form_fx = @import("../../fx.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
+const cyborg_drawn = @import("cyborg_drawn");
+const metal = cyborg_drawn.metal;
 
 pub const Color = palette.Color;
 pub const Cast = cyborg_ideas.Cast;
@@ -13,13 +15,11 @@ pub const float = form_fx.float;
 pub const noise = form_fx.noise;
 pub const ground = form_fx.ground;
 
-/// edge, middle, light of a core: cold, red, orange, white
-pub const heats = [4][3]Color{
-    .{ .navy, .navy, .purple },
-    .{ .wine, .red, .pink },
-    .{ .red, .orange, .sand },
-    .{ .sand, .snow, .snow },
-};
+pub const heats = metal.heats;
+pub const light = metal.light;
+pub const trims = metal.trims;
+pub const local = metal.local;
+pub const dust = metal.dust;
 
 /// the line round a hot shape; white iron keeps an orange rim
 pub fn rim(heat: usize) Color {
@@ -38,55 +38,40 @@ pub fn stage_of(now: f64, ends: []const f64) usize {
     return ends.len;
 }
 
-/// its light on the grass
-pub fn light(heat: usize) Color {
-    return ([4]Color{ .rust, .red, .orange, .sand })[heat];
-}
-
-/// the arm's fittings by level: copper, brass, white steel
-pub const trims = [3][2]Color{ .{ .orange, .rust }, .{ .sand, .orange }, .{ .snow, .sky } };
-
 pub const Pen = struct {
     c: Canvas,
     layer: Canvas,
+    // the same as the game's drawing asks for it
+    scratch: *cyborg_drawn.Scratch,
     cast: Cast,
     level: usize,
     t: usize,
     lip: [2]f64 = .{ 0, 0 },
+
+    pub fn pane(pen: Pen) Pane {
+        return .{ .c = pen.c, .layer = pen.scratch, .level = pen.level, .t = pen.t };
+    }
 };
 
-/// a point of a thing turned by `deg` round `at`: u along it, v below it
-pub fn local(at: [2]f64, deg: f64, u: f64, v: f64) [2]f64 {
-    const a = std.math.degreesToRadians(deg);
-    return .{ at[0] + @cos(a) * u - @sin(a) * v, at[1] + @sin(a) * u + @cos(a) * v };
-}
+/// the strips' frame as the game's drawing takes the world (art/form/cyborg/iron/metal.zig)
+pub const Pane = struct {
+    c: Canvas,
+    layer: *cyborg_drawn.Scratch,
+    level: usize,
+    t: usize,
+    ground: f64 = form_fx.ground,
+    left: f64 = 0,
+    ahead: [2]f64 = .{ 1, 0 },
 
-/// a drawing in letters, turned round its pivot; 0 1 2 are the ramp it is given, e its bore
+    pub fn glow(pane: Pane, x: f64, reach: f64, near: Color) void {
+        kit.glow(pane.c, x, reach, near);
+    }
+};
+
+/// a drawing in letters; the game's own (metal.zig), with the mockup's order of arguments
 pub const Stamp = struct {
     rows: []const []const u8,
     pivot: [2]f64,
-
-    fn tone(letter: u8, trim: [2]Color, ramp: [3]Color, bore: Color) ?Color {
-        return switch (letter) {
-            '0' => ramp[0],
-            '1' => ramp[1],
-            '2' => ramp[2],
-            'e' => bore,
-            'i' => .ink,
-            'n' => .navy,
-            'b' => .blue,
-            's' => .sky,
-            'W' => .snow,
-            'p' => .purple,
-            'k' => .pink,
-            'o' => trim[1],
-            'y' => trim[0],
-            'r' => .rust,
-            'w' => .wine,
-            'R' => .red,
-            else => null,
-        };
-    }
 
     pub fn put(
         stamp: Stamp,
@@ -96,26 +81,11 @@ pub const Stamp = struct {
         ramp: [3]Color,
         bore: Color,
     ) void {
-        const reach = float(@max(stamp.rows[0].len, stamp.rows.len)) + 1;
-        var y = @floor(at[1] - reach);
-        while (y <= at[1] + reach) : (y += 1) {
-            var x = @floor(at[0] - reach);
-            while (x <= at[0] + reach) : (x += 1) {
-                const from = local(.{ 0, 0 }, -deg, x - at[0], y - at[1]);
-                const i = @round(from[0] + stamp.pivot[0]);
-                const j = @round(from[1] + stamp.pivot[1]);
-                if (i < 0 or j < 0 or j >= float(stamp.rows.len)) continue;
-                const row = stamp.rows[@intFromFloat(j)];
-                if (i >= float(row.len)) continue;
-                if (tone(row[@intFromFloat(i)], trims[pen.level - 1], ramp, bore)) |color| {
-                    pen.layer.put(x, y, color);
-                }
-            }
-        }
+        const own: metal.Stamp = .{ .rows = stamp.rows, .pivot = stamp.pivot };
+        own.put(pen.layer, at, deg, .{ .ramp = ramp, .bore = bore, .level = pen.level });
     }
 };
 
-pub const dust = [3]Color{ .peach, .sand, .rust };
 pub const steam = [3]Color{ .snow, .snow, .sky };
 
 pub const Roll = struct {
@@ -163,141 +133,35 @@ pub fn roll(c: Canvas, at: [2]f64, age: usize, seed: usize, how: Roll) void {
     };
 }
 
-/// the grass burnt along the ground, torn at its rim, closing from both ends; `left` 1 to 0
+/// the grass burnt along the ground; `left` 1 to 0
 pub fn scar(c: Canvas, x0: f64, x1: f64, rows: usize, left: f64, colors: [2]Color) void {
-    if (left <= 0) return;
-    const half = @abs(x1 - x0) / 2;
-    const middle = (x0 + x1) / 2;
-    for (0..rows) |row| {
-        const inset = float(if (row * 2 < rows) rows - row else row) * 1.2 - float(rows) * 0.6;
-        var dx = -half + inset;
-        while (dx <= half - inset) : (dx += 1) {
-            const x = @round(middle + dx);
-            const cell: usize = @intFromFloat(@abs(x) / 2);
-            if (noise(cell, row + 5) > left * 1.6 * (1.2 - @abs(dx) / half)) continue;
-            c.put(x, ground + float(row), colors[if (noise(cell, row) > 0.55) 1 else 0]);
-        }
-    }
+    metal.scar(c, x0, x1, ground, .{ .rows = rows, .left = left, .colors = colors });
 }
 
-pub const Motes = struct { n: usize, aim: f64 = -90, fan: f64 = 60, speed: f64 = 3 };
+pub const Motes = metal.Motes;
 
 /// the blast's colours: a cold core only blows powder
 pub fn blast(heat: usize) [3]Color {
     return if (heat == 0) .{ .wine, .rust, .orange } else heats[heat];
 }
 
-/// what flies off the hot thing. level 1: scale, dark flakes that turn and fall; 2: drops of
-/// melt that lie glowing in the grass; 3: tongues of white fire that climb and lick out yellow
+/// what flies off the hot thing
 pub fn motes(pen: Pen, at: [2]f64, age: usize, seed: usize, how: Motes) void {
-    const now = float(age);
-    const c = pen.c;
-    for (0..how.n) |k| {
-        const part = if (how.n > 1) float(k) / float(how.n - 1) * 2 - 1 else 0;
-        const aim = std.math.degreesToRadians(how.aim + how.fan * (part * 0.8 +
-            0.4 * (noise(k + seed, 3) - 0.5)));
-        const speed = how.speed * (0.55 + 0.7 * noise(k * 5 + seed, 9));
-        const vx = @cos(aim) * speed;
-        const vy = @sin(aim) * speed;
-        if (pen.level == 3) {
-            const life = 9 + 9 * noise(k + seed, 21);
-            if (now >= life) continue;
-            const slow = 3.4 * (1 - std.math.pow(f64, 0.74, now + 1));
-            const sway = 1.3 * @sin(now * 0.6 + float(k) * 2);
-            const x = at[0] + vx * slow + sway;
-            const y = @min(ground, at[1] + vy * slow) - now * 0.55;
-            const high = @round((1 - now / life) * 5 + 1);
-            const lean: f64 = if (k % 2 == 0) 1 else -1;
-            for (0..@intFromFloat(high)) |step| {
-                const s = float(step);
-                const upper: Color = if (s < high * 0.75) .sand else .orange;
-                const tone: Color = if (s < high * 0.4) .snow else upper;
-                c.put(x + (if (s > high * 0.6) lean else 0), y - s, tone);
-                if (s < high * 0.45) c.put(x + lean, y - s, if (now < life * 0.5) .snow else .sand);
-            }
-            continue;
-        }
-        const fall: f64 = if (pen.level == 1) 0.3 else 0.36;
-        const drop = @max(0, ground + float(k % 3) - at[1]);
-        const lands = (-vy + @sqrt(vy * vy + 2 * fall * drop)) / fall;
-        const live = @min(now, lands);
-        const lain = now - lands;
-        const x = at[0] + vx * live;
-        const y = at[1] + vy * live + fall * live * live / 2;
-        if (pen.level == 1) {
-            if (lain > 7) continue;
-            const flat = (age / 2 + k) % 2 == 0;
-            const tone = stage(now, &.{ 4, 9 }, &.{ .orange, .red, .wine });
-            for (0..3) |i| {
-                const s = float(i) - 1;
-                c.put(x + (if (flat) s else 0), y + (if (flat) 0 else s), tone);
-            }
-            if (k % 2 == 0) c.put(x + 1, y + 1, .ink);
-            continue;
-        }
-        if (lain > 14 + 8 * noise(k, seed)) continue;
-        if (lain > 0) {
-            const tone = stage(lain, &.{ 5, 10 }, &.{ .sand, .orange, .red });
-            c.put(x - 1, y, if (lain < 9) .orange else .wine);
-            c.put(x, y, tone);
-            c.put(x + 1, y, if (lain < 9) .orange else .wine);
-            if (lain < 6) c.put(x, y - 1, .sand);
-            continue;
-        }
-        const vy_now = vy + fall * live;
-        const long = @max(1, std.math.hypot(vx, vy_now));
-        for (0..4) |i| {
-            const s = float(i);
-            const px = x - vx / long * s;
-            const py = y - vy_now / long * s;
-            c.put(px, py, stage(s, &.{ 1, 3 }, &.{ .snow, .sand, .orange }));
-            if (i < 2) c.put(px + 1, py, .orange);
-        }
-    }
+    metal.motes(pen.pane(), at, age, seed, how);
 }
 
-/// the air torn behind a fast thing: rows of uneven length, a clean edge ahead
 pub fn comb(pen: Pen, at: [2]f64, deg: f64, long: f64, half: f64, ramp: [3]Color) void {
-    var v = -half;
-    while (v <= half) : (v += 1) {
-        const row: usize = @intFromFloat(v + half);
-        const slim = 1 - 0.5 * @abs(v) / @max(1, half);
-        const reach = long * slim * (0.35 + 0.65 * noise(row, pen.t / 2 + 2));
-        const gap = noise(row * 3, pen.t) * 4;
-        var d: f64 = 0;
-        while (d < reach) : (d += 0.7) {
-            if (d > reach * 0.6 and @mod(d + gap, 5) < 2) continue;
-            const tone: usize = @intFromFloat(@min(2, d / long * 3));
-            const p = local(at, deg, -d, v);
-            if (p[1] < ground + 1) pen.c.put(p[0], p[1], ramp[2 - tone]);
-        }
-    }
+    metal.comb(pen.pane(), at, deg, long, half, ramp);
 }
 
-/// thin smoke out of an open, spent thing
 pub fn smoke(c: Canvas, at: [2]f64, t: usize, strong: f64) void {
-    for (0..4) |k| {
-        const rise = float((t + k * 5) % 20);
-        const r = 1.9 * strong * (1 - rise / 22);
-        if (r < 0.75) continue;
-        const x = at[0] - rise * 0.35 + 1.8 * @sin(float(t) * 0.2 + float(k) * 2 + rise * 0.2);
-        c.disc(x, at[1] - 1 - rise, r, if (k % 2 == 0) .peach else .snow, 1);
-    }
+    metal.smoke(c, at, t, strong);
 }
 
-/// a drawing with the life gone out of it: every step of it down to iron, wine and ink
+/// a drawing with the life gone out of it
 pub fn darkened(c: Canvas, from: Canvas) void {
     for (c.px, from.px) |*to, index| {
-        if (index == 0) continue;
-        const color: Color = @fromBackingInt(@intCast(index));
-        to.* = @backingInt(@as(Color, switch (color) {
-            .snow, .pink => .purple,
-            .sky, .purple, .blue, .peach => .navy,
-            .sand => .rust,
-            .orange, .rust, .red => .wine,
-            .wine, .navy, .ink, .green, .lime => .ink,
-            .clear => .ink,
-        }));
+        if (index != 0) to.* = @backingInt(metal.spent[index]);
     }
     @memset(from.px, 0);
 }

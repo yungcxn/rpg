@@ -8,6 +8,7 @@ const Game = @import("../../Game.zig");
 const GameView = @import("../../View.zig");
 const lantern = @import("../../system/world/lantern.zig");
 const view_form = @import("../form.zig");
+const arms = @import("../form/cyborg/arms.zig");
 const fight_form = @import("../../fight/form.zig");
 const system_fx_particle = @import("../../system/fx/particle.zig");
 const zap = @import("../fight/zap.zig");
@@ -191,6 +192,8 @@ pub fn lights(
     inline for (comptime std.enums.values(fight_form.Id)) |form_id| {
         if (view_form.light(form_id, &game.player, sun, figure)) |light| lit.add(light);
     }
+
+    lit.n += arms.lights(game, sun, lit.out[lit.n..]);
 
     const flying = Glowy.thrown(&game.shots);
     if (game.player.weapon == .glowy or flying != null) {

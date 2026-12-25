@@ -28,6 +28,8 @@ const Steps = @import("player/Steps.zig");
 const Carry = @import("player/Carry.zig");
 const Lamp = @import("player/Lamp.zig");
 const Passing = @import("player/Passing.zig");
+const Wet = @import("overworld/Wet.zig");
+const Drowning = @import("player/Drowning.zig");
 const lantern = @import("system/world/lantern.zig");
 const lap = @import("system/lap.zig");
 const Binder = @import("card/Binder.zig");
@@ -59,12 +61,14 @@ const fight_carry = @import("system/fight/carry.zig");
 const Grip = @import("player/Grip.zig");
 const heart_piece = @import("system/world/heart_piece.zig");
 const hollow = @import("system/world/hollow.zig");
+const tide = @import("system/world/tide.zig");
 const mob_turn = @import("system/fight/mob_turn.zig");
 const Uses = @import("item/Uses.zig");
 const use = @import("system/world/use.zig");
 const Status = @import("entity/Status.zig");
 const Shots = @import("entity/Shots.zig");
 const Loose = @import("entity/Loose.zig");
+const Grove = @import("entity/Grove.zig");
 const system_world_cloud = @import("system/world/cloud.zig");
 const Glowy = @import("system/weapon/Glowy.zig");
 const Kittygun = @import("system/weapon/Kittygun.zig");
@@ -127,6 +131,11 @@ carry: Carry = .{},
 lamp: Lamp = .{},
 grip: ?Grip = null,
 passing: ?Passing = null,
+drowning: ?Drowning = null,
+/// the tile he last stood dry on, with room beside it: the flood gives him back there
+dry: usize = game_overworld.tile_index(game_overworld.built.spawn),
+// every tile lower than this is closed by the tide (system/world/tide.zig)
+tide_line: u8 = 0,
 steps: Steps = .{},
 
 blade_was_out: bool = false,
@@ -140,6 +149,7 @@ uses: Uses = .{},
 
 shots: Shots = .{},
 loose: Loose = .{},
+grove: Grove = .{},
 runs: system_weapon.Runs = .{},
 ring: Ring = .{},
 numbers: Numbers = .{},
@@ -197,6 +207,7 @@ pub fn make_scene(self: *Game) Scene {
         .statuses = &self.statuses,
         .shots = &self.shots,
         .loose = &self.loose,
+        .grove = &self.grove,
         .progress = &self.progress,
         .solid = &self.solid,
         .clouds = &self.clouds,
@@ -217,7 +228,7 @@ pub fn make_scene(self: *Game) Scene {
         .tick = self.tick,
         .hour = self.hour(),
         .sky = self.weather_now(),
-        .wetness = self.counters.wetness,
+        .wetness = .of(&self.counters),
         .held = self.prev,
         .blade_was_out = self.blade_was_out,
     };
@@ -276,6 +287,7 @@ pub fn respawn(self: *Game) void {
     self.player.weapon = weapon;
     self.lamp = .{};
     self.passing = null;
+    self.drowning = null;
     self.vitals.health = self.skilltree.max_health;
     self.vitals.mana = health.in_parts(self.skilltree.vessel);
     self.vitals.form_time = health.form_max;
@@ -305,13 +317,14 @@ const under_objects: world_grid.Tiles.Solid = blk: {
     break :blk solid;
 };
 
-fn init_with(skilltree: Skilltree) Game {
+inline fn init_with(skilltree: Skilltree) Game {
     const world = &game_overworld.built;
     var game = unplayed;
     const walls = &game_overworld.grids.solid;
     for (&game.solid.words, walls.words, under_objects.words) |*word, wall, object| {
         word.* = wall | object;
     }
+    tide.close(&game.solid, &game.tide_line, Wet.of(&game.counters).sea());
     game.mobs.place(world.mob_homes, world.mob_kinds);
     game.skilltree = skilltree;
     game.vitals = .{
@@ -336,10 +349,6 @@ pub fn talk_tick(
     const going = talk.press(speech);
     if (!going or talk.page != page) self.sounds.insert(.page);
     return going;
-}
-
-fn tile_under_feet(self: *const Game) usize {
-    return game_overworld.tile_index(fixed.px(self.player.feet_middle()));
 }
 
 pub fn hear(self: *const Game, sink: anytype) void {
@@ -376,6 +385,7 @@ fn step_tick(self: *Game, actions: input_control.Actions) void {
     if (card_worn.rewinding(self.make_scene(), &self.calls, &self.beds)) return;
     // input, menus and the rewind check count as world, not as the particles lapped next
     lap.end(.world);
+    tide.close(&self.solid, &self.tide_line, Wet.of(&self.counters).sea());
     self.step_props();
     const stride = self.step_player(self.hands(actions));
     self.step_weapons();
@@ -498,12 +508,16 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     }
     const forced = changed and self.vitals.form_time == 0 and self.player.mode != .morph;
     if (forced) input.morph = true;
-    input.wade = game_overworld.grids.shallow.isSet(self.tile_under_feet());
+    input.wade = tide.slows(scene);
     input.carry = system_world_cloud.mist_carry(scene);
     input.pace = self.statuses.pace(.player);
     input.acts = self.statuses.turns(.player) > 0;
     // what his weapons left standing stays on the other side
     if (hollow.step(scene, &self.passing, &input)) system_weapon.reset(scene, &self.runs);
+    tide.remember(scene, &self.dry);
+    if (tide.drown(scene, &self.drowning, self.dry, &input)) {
+        system_weapon.reset(scene, &self.runs);
+    }
     const may_hop = input.y > 0 and self.player.ledge_hop == null and self.player.mode != .roll;
     if (may_hop) self.ledge_hop();
     const frame = player_look.frame(&self.player);
@@ -554,11 +568,11 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         self.vitals.spend(self.player.rolling.stamina);
         const feet = self.player.feet_middle();
         const behind = system_fx_particle.behind_roll(&self.player);
-        system_fx_particle.kick_up_ground(&self.parts, self.counters.wetness, feet, behind, 0.7, 3);
+        system_fx_particle.kick_up_ground(&self.parts, .of(&self.counters), feet, behind, 0.7, 3);
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
         const feet = self.player.feet_middle();
         const behind = system_fx_particle.behind_roll(&self.player);
-        system_fx_particle.kick_up_ground(&self.parts, self.counters.wetness, feet, behind, 0.5, 1);
+        system_fx_particle.kick_up_ground(&self.parts, .of(&self.counters), feet, behind, 0.5, 1);
     }
     if (self.player.events.morphing and !system_form.own_change(&self.player)) {
         const change: recipe.Id = if (self.player.morph_to == .human) .morph_out else .morph_in;
@@ -643,7 +657,7 @@ fn step_blade(self: *Game) void {
         const paws = fixed.from_px(below_feet(&self.player));
         system_fx_particle.kick_up_ground(
             &self.parts,
-            self.counters.wetness,
+            .of(&self.counters),
             paws,
             0,
             std.math.pi,
@@ -858,6 +872,12 @@ test {
     _ = @import("system/fight/mob/test_cobra.zig");
     _ = @import("system/fight/mob/test_suit.zig");
     _ = @import("system/fight/mob/test_demon.zig");
+    _ = @import("system/fight/mob/test_berserker.zig");
+    _ = @import("system/fight/mob/test_butcher.zig");
+    _ = @import("system/fight/mob/test_company.zig");
+    _ = @import("system/fight/mob/test_sackman.zig");
+    _ = @import("system/fight/mob/test_lumberjack.zig");
+    _ = @import("system/fight/mob/test_headless.zig");
     _ = @import("system/form/test_wolf.zig");
     _ = @import("system/form/test_cyborg.zig");
     _ = @import("system/fx/test_particle.zig");

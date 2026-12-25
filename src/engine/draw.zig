@@ -20,7 +20,7 @@ pub fn content_hash(w: u32, h: u32, texels: []const u32) u64 {
 }
 
 // the images the renderer samples, uploaded once; capture hashes them in this order
-pub const Atlas = enum { sheet, material, map, menu };
+pub const Atlas = enum { sheet, material, map, floor, menu };
 pub const Atlases = std.EnumArray(Atlas, Image);
 
 pub const Config = struct {
@@ -54,6 +54,8 @@ pub const Frame = struct {
     fog: f32 = 0,
     gust: f32 = 1,
     veil: layout.Veil = .{},
+    // how high the sea stands (layout.Floor)
+    tide: f32 = 0,
 };
 
 pub const Pixels = struct { bgra: []const u8, w: u32, h: u32 };

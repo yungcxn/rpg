@@ -48,6 +48,15 @@ pub fn map_image() draw.Image {
     };
 }
 
+pub fn floor_image() draw.Image {
+    return .{
+        .w = world_grid.w,
+        .h = world_grid.h,
+        .texels = &grids.floor,
+        .hash = built.floor_hash,
+    };
+}
+
 pub fn air_land() air.Land {
     return .{
         .crowns = &grids.crowns,

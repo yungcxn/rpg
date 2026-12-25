@@ -88,8 +88,17 @@ design world: the user's decisions on mobs, creatures and the world
   session's picks: the moon's length follows from tide and day, so a full moon's flood always comes
   round noon and midnight; the new moon's is a common one (nature has two high ones a month, one is
   easier to learn); a start on a falling tide, eight days before the full moon.
-- the flood (the user 2026-12-23, asked twice, confirmed): wet feet and slower steps warn, then the
-  water carries him to the beach for a little life; never a dead end, never a sudden death.
+- the flood (the user 2026-12-25, over the carry of 12-23): wet feet and slower steps warn, then
+  "let him just get stuck when water already collided with him in that manner and he just falls in
+  and drowns like in zelda": held where it caught him, he goes under with a splash and stands on
+  the last dry ground he had, half a heart poorer (the session's reading); no drifting.
+- a foe in the flood (the user 2026-12-25) drowns for good, held and under with a splash as he is:
+  it counts as beaten, so luring one out before the flood is a trick he can use.
+- the red bow (the user 2026-12-25): "find places outside the woods", not in the sakura wood: the
+  session picks them; streams over open land, so moon bridge, giant and planks stay where they are.
+- water has its own tileset, used for water only (the user 2026-12-25), between his style and the
+  session's: calm at the edge, more strokes the deeper it gets, on every water ("deepens for all");
+  long lines move over the open water as particles.
 - wood he never sees is not in the map (the user 2026-12-23): only the edge his screen reaches is
   there, measured 30 % of the drawn wood (132k of 432k tiles). Of the trees only wood or no wood a
   tile is kept, kind and place come from a hash (the session's pick, he had no preference); trees

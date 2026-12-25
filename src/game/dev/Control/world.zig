@@ -21,6 +21,16 @@ pub fn cmd_clock(call: Control.Call) ?[]const u8 {
     return "ok";
 }
 
+/// turns since high water, then since new moon, at the hour it is
+pub fn cmd_tide(call: Control.Call) ?[]const u8 {
+    const share = std.fmt.parseFloat(f32, call.args.next() orelse "") catch return "err bad share";
+    call.game.counters.set_tide(share);
+    if (call.args.next()) |word| {
+        call.game.counters.set_moon(std.fmt.parseFloat(f32, word) catch return "err bad moon");
+    }
+    return "ok";
+}
+
 pub fn cmd_weather(call: Control.Call) ?[]const u8 {
     const name = call.args.next() orelse "";
     if (Control.eql(name, "auto")) {

@@ -6,6 +6,7 @@ const Scene = @import("Scene.zig");
 const Player = @import("../Player.zig");
 const combat = @import("../fight/combat.zig");
 const fight_hit = @import("fight/hit.zig");
+const fight_mob_headless = @import("fight/mob/headless.zig");
 const Knocks = @import("weapon/Knocks.zig");
 const Context = @import("weapon/Context.zig");
 const Blow = @import("weapon/Blow.zig");
@@ -163,6 +164,7 @@ fn strike(runs: *Runs, hooks: Context, box: [4]i32) void {
         system_fx_particle.graze(scene, box);
         system_world_cloud.cut(scene, box);
     }
+    fight_mob_headless.cut_back(scene, box);
     const on_dummy = fixed.overlaps(box, Dummy.body(game_overworld.built.dummy));
     if (!scene.swing.landed and on_dummy) {
         scene.swing.landed = true;

@@ -8,7 +8,7 @@ from PIL import Image
 S = os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 4, 'agent/scratch/zombie')
 def one(job):
     hat, name, level = job; m = importlib.import_module(hat); fr = keys.under(m.SCENES[name](level), {c: q[:3] for q, c in m.stage.BACK.items()}); d = f'{S}/{hat}'; os.makedirs(d, exist_ok=True); w, h = fr[0].size
-    o = Image.new('RGB', (w * len(fr), h)); [o.paste(f, (i * w, 0)) for i, f in enumerate(fr)]; o.quantize(colors=32, dither=0).save(f'{d}/{name}_{level}.png'); top = 130 if name == 'arms' else 230 if name.endswith('fight') else 210; return f'{name}_{level} {len(fr)}' + (f' TOO LONG, {top} at most' if len(fr) > top and hat != 'himself' else '')
+    o = Image.new('RGB', (w * len(fr), h)); [o.paste(f, (i * w, 0)) for i, f in enumerate(fr)]; o.quantize(colors=32, dither=0).save(f'{d}/{name}_{level}.png'); top = 130 if name == 'arms' else 240 if len(name) == 1 or name.endswith('_big') else 230 if name.endswith('fight') else 210; return f'{name}_{level} {len(fr)}' + (f' TOO LONG, {top} at most' if len(fr) > top and hat != 'himself' else '')
 if __name__ == '__main__':
     hat = sys.argv[1]; a = sys.argv[2:]; look = a[a.index('look') + 1:] if 'look' in a else None; rx = a[0] if a and a[0] != 'look' else '.'
     m = importlib.import_module(hat); jobs = [(hat, n, l) for n in m.SCENES for l in m.LEVELS.get(n, (1, 2, 3)) if re.search(rx, f'{n}_{l}')]

@@ -122,3 +122,21 @@ test "his load sounds while it is held, a stage at a time, and the shot or a men
     game.step(test_util.press(.menu));
     try t.expectEqual(Held.silent, game.sounds.held);
 }
+
+test "every arm: a light held on goes where its keys say, never into the sword's charge" {
+    const t = std.testing;
+    const arm_band = @import("../../art/form/cyborg/arm_band.zig");
+    for (std.enums.values(arm_band.Arm)) |arm| {
+        var game = Game.init();
+        game.mobs.n = 0;
+        game.player.form = .cyborg;
+        game.skilltree.arms_undrawn = true;
+        game.skilltree.arms.set(arm, 1);
+        game.player.arms.held = arm;
+        errdefer std.debug.print("{t}\n", .{arm});
+        for (0..80) |_| {
+            game.step(test_util.press(.attack));
+            try t.expect(game.player.move != .charge and game.player.move != .charged);
+        }
+    }
+}

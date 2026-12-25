@@ -16,6 +16,7 @@ const Progress = @import("../entity/Progress.zig");
 const Status = @import("../entity/Status.zig");
 const Shots = @import("../entity/Shots.zig");
 const Loose = @import("../entity/Loose.zig");
+const Grove = @import("../entity/Grove.zig");
 const Dummy = @import("../entity/Dummy.zig");
 const game_fx_particle = @import("../fx/particle.zig");
 const Juice = @import("../fx/Juice.zig");
@@ -26,6 +27,7 @@ const Hush = @import("../world/ambience/Hush.zig");
 const Kit = @import("../audio/Kit.zig");
 const audio_sfx = @import("../audio/sfx.zig");
 const Clouds = @import("../world/Clouds.zig");
+const Wet = @import("../overworld/Wet.zig");
 const weather = @import("../world/weather.zig");
 const world_grid = @import("../world/grid.zig");
 const Edge = @import("../fight/Edge.zig");
@@ -56,6 +58,7 @@ dummy: *Dummy,
 statuses: *Status,
 shots: *Shots,
 loose: *Loose,
+grove: *Grove,
 progress: *Progress,
 solid: *world_grid.Tiles.Solid,
 clouds: *Clouds,
@@ -76,11 +79,15 @@ sounds: *Sounds,
 tick: u32,
 hour: f32,
 sky: weather.State,
-// how wet the ground is (Counters)
-wetness: u16,
+wetness: Wet,
 // the directions held this tick (the glowy's throw aims by them)
 held: input_control.Actions,
 blade_was_out: bool,
+
+// llvm copies up to 256 bytes in place, more is a memcpy call at every hand on
+comptime {
+    std.debug.assert(@sizeOf(Scene) <= 256);
+}
 
 pub fn kit(scene: Scene) *const Kit {
     return scene.player.shape().kit;

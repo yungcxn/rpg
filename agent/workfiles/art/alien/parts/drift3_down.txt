@@ -1,0 +1,177 @@
+beat breath 0,0 0,0 0,-1 0,-1 0,-1 0,0 0,0 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,-1 0,0 0,1
+beat sway 0,0 -1,0 -1,0 -1,0 0,0 1,0 1,0 0,0
+beat yaws 1,0 0,0 0,0 -1,0 -1,0 0,0 0,0 1,0
+light 1 WWWWWWnW
+light 2 Wybbbyyb
+light 3 bWybbbyy
+light 4 bbWybbby
+light 5 nbbWynnb
+light 6 WWWnWWWW
+light 7 WnWWWWWW
+part bell at 19 13 move breath z 6
+........yWWW..WWWWW.......
+......yyWWy.W.WWWyWyW.....
+....yyyWWW....yWWyWWyWy...
+...yyW..Wy....yWWWyWWyWy..
+..yyWy..Wy.....WW..WWWyWy.
+..yyy..........W...WWWWyy.
+.yyy...............yWWWyWy
+.yyWyWW.............WWWyWy
+.yyWyW...............WWyWy
+yyyWy.................WyWy
+.byW...................yWy
+.bb.....................Wy
+..b.....................y.
+..b.....................y.
+part face at 22 12 move breath z 5
+..........n..........
+.........nn..........
+........n.n..........
+.......nnnn..........
+...nn..nnnn..........
+...nn..nnnnn..nn.....
+..nnnbnnnbnn.nnn.....
+.nnnnnnnnnnnnnnn.....
+....nnnnnnnnnnnnn....
+...nnnnnnnnnnnnnnn...
+..nnnnnnnnnnnnnnnnn..
+.nnnnnnnnnnnnnnnnnnn.
+nnnnnnnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnnnnnnn
+.nnnnnnnnnnnnnnnnnnn.
+..nnnnnnnnnnnnnnnnn..
+...nnnnnnnnnnnnnnn...
+.....nnnnnnnnnnn.....
+..........n..........
+part look at 25 23 move breath z 7
+WW...........WW
+WWWWW.....WWWWW
+WW1WWW...WWW1WW
+.WWWW.....WWWW.
+...............
+...............
+...6..7.6..7...
+......7.6......
+part sail at 18 5 move breath z 4
+..........W..WW...W.........
+.........WWWWWWW.WW.........
+......W..WWWWbWWWWWW........
+......WWWbWbbbWbWbWW.WW.....
+.....WWWWbWbbbWbbbWbWWW.....
+.....WWbbbWbbbWbbbWbWbW.....
+...WWbWbbbWbbbybbbWbbbWW.W..
+..WWWbWbbbybbbybbbybbbWWWWW.
+..WbbbybbnynbnynbnynbbybWbW.
+.WWbbbynbnynbnynbnynbnybbbW.
+.WWnbnynb...........bnynbnWW
+.nynbn.................nbnWW
+Wny.......................yn
+W...........................
+part root0 at 20 30 move lag z 2
+..y.nnnnn
+....nnnnn
+....nnnnn
+...ynnnnn
+.....nnn.
+....nnn..
+..ynnnn..
+..nnnn...
+.nnnn....
+nnnn.....
+nn.......
+part root1 at 25 30 move breath z 3
+.ybbbnnnn
+..bbbnnnn
+...bbnnn.
+.y.bbnnn.
+...bbnnn.
+...bbnnn.
+.ybbnnn..
+..bbnnn..
+..bnnn...
+y.bnn....
+.bnnn....
+.bnn.....
+.bnn.....
+..n......
+part root2 at 30 30 move lag z 2
+ynnnnnnn
+..nnnnn.
+..nnnnn.
+y.nnnnn.
+..nnnnn.
+..nnnnn.
+.ynnnnn.
+...nnn..
+...nnn..
+..ynnn..
+....nnn.
+....nnn.
+......n.
+part root3 at 35 30 move breath z 3
+ybbnnn..
+.bbnnn..
+.bbnnn..
+y.bnn...
+...bnn..
+...bbnn.
+...ybnn.
+.....bnn
+......n.
+part thread0 at 15 27 move sway z 1
+....2
+....2
+....3
+....3
+....4
+..4..
+.5...
+5....
+part thread1 at 20 30 move yaws z 1
+....2
+....2
+....3
+....3
+...4.
+..4..
+..5..
+...5.
+...2.
+....2
+....3
+...3.
+..4..
+.4...
+5....
+part thread2 at 44 28 move sway z 1
+.2...
+.2...
+.3...
+.3...
+4....
+.4...
+..5..
+...5.
+....2
+part bud0 at 12 34 move sway z 8
+..WWW..
+.WWWWy.
+WWyyyyb
+WnnnnnW
+.nW6nn.
+..nnn..
+part bud1 at 17 41 move yaws z 8
+..WW..
+.WWWy.
+WynnyW
+.nW7n.
+..nn..
+part bud2 at 44 36 move sway z 8
+..WW..
+.WWWy.
+WynnyW
+.nW7n.
+..nn..

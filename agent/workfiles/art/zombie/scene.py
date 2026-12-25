@@ -7,7 +7,7 @@ sys.dont_write_bytecode = True
 MINE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(MINE, *['..'] * 4))
 sys.path[:0] = [MINE, os.path.join(MINE, '..', 'mobs', 'fights')]
 from show import *
-import zombie, chain as C
+import zombie, thorn, chain as C
 from zombie import Pose, curve, line, joint, turned, moved, sets
 KIT = os.path.join(ROOT, 'agent/reference/kitframes')
 @functools.lru_cache(maxsize=None)
@@ -57,7 +57,7 @@ class Zombie(Act):
             a = s.anchor(q); w = getattr(ch, 'at', a); d = math.dist(a, w); k = min(1, 4 / d) if d else 1; ch.at = tuple(lerp(u, v, k) for u, v in zip(w, a)); ch.tick(ch.at)
         if len(s.chains) > 1: C.apart(*s.chains.values())
     def live(s):
-        p = copy.copy(s.p); p.i = s.c.t // 9 if s.calm else p.i
+        p = copy.copy(s.p); p.t = s.c.t; p.i = s.c.t // 9 if s.calm else p.i
         if s.jolt > .2: p.lean = p.lean - .05 * s.jolt * s.jway * s.f; p.head = (p.head[0] - .8 * s.jolt * s.jway * s.f * .5, p.head[1]); p.sink = p.sink + .4 * s.jolt
         return p
     def cell(s):
@@ -68,7 +68,7 @@ class Zombie(Act):
         p = s.live(); h = p.far if which else p.near; return zombie.arm(s.side_, h, which, p)[1] if h else (((0, -2), (3, -3)) if s.side_ == 'right' else ((-5, -2), (5, -2)))[which]
     def world(s, q): return s.x + s.f * q[0], s.y, -q[1] + s.lift       # px of his frame -> x, y, height
     def tick(s):
-        super().tick(); s.vx, s.vy = s.x - s.lastx, s.y - s.lasty; s.lastx, s.lasty = s.x, s.y; s.jolt *= .72; s.drag(); s.drag()
+        super().tick(); s.vx, s.vy = s.x - s.lastx, s.y - s.lasty; s.lastx, s.lasty = s.x, s.y; s.jolt *= .72; s.drag(); s.drag(); thorn.petals(s.c, s, s.c.t)
         for n, (fn, T) in s.tracks.items():
             q = fn(s)
             if q is not None and s.smearing: T.append((s.x + s.f * q[0], q[1] - s.lift, s.y, s.c.t))

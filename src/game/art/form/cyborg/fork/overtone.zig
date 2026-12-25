@@ -34,10 +34,6 @@ const slowing: [32]f64 = blk: {
     break :blk out;
 };
 
-pub fn wrap(x: f64, round: f64) f64 {
-    return x - round * @floor(x / round);
-}
-
 /// 0 to 1 over the frames `from` to `to`
 pub fn part(t: usize, from: usize, to: usize) f64 {
     return @min(1, float(t -| from) / float(to - from));
@@ -96,7 +92,7 @@ const strands = [3][]const Strand{
 fn shape(level: usize, turns: f64) f64 {
     const round = trig.sin(turns * pi);
     if (level < 3) return round;
-    const saw = 1 - @abs(wrap(turns, 1) * 2 - 1);
+    const saw = 1 - @abs(cyborg_ink.wrap(turns, 1) * 2 - 1);
     return std.math.sign(round) * saw * 1.15;
 }
 
@@ -114,7 +110,7 @@ pub fn wave(pen: anytype, a: [2]f64, b: [2]f64, t: usize, how: Wave) void {
             if (torn(d, strand.phase * 9, 5, how.gone * 1.1)) continue;
             const p = cyborg_ink.mix(a, b, u);
             const tall = shape(how.level, u * how.bellies) * how.tall * (1 - how.gone * 0.5);
-            if (how.level == 1 and wrap(d, 4) < 2.5) for ([_]f64{ -1, 1 }) |side| {
+            if (how.level == 1 and cyborg_ink.wrap(d, 4) < 2.5) for ([_]f64{ -1, 1 }) |side| {
                 const out = side * (tall + std.math.sign(tall));
                 pen.put(p[0] + n[0] * side * tall, p[1] + n[1] * side * tall, .orange);
                 pen.put(p[0] + n[0] * out, p[1] + n[1] * out, .rust);
@@ -200,7 +196,7 @@ pub fn waves(pen: anytype, free: Free, how: Waves) void {
         while (d <= end) : (d += 0.3) {
             const flip: f64 = if (how.level == 1 and how.flips) -1 else 1;
             const dashed = how.level == 1 and line.side < 0;
-            if (dashed and wrap(d, 3.7) > 2.2) continue;
+            if (dashed and cyborg_ink.wrap(d, 3.7) > 2.2) continue;
             const off = flip * line.side * how.tall * off_at(how.level, d / eyed);
             const light = if (how.lit) .snow else line.light;
             if (!edge) {

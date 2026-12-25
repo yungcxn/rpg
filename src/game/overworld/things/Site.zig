@@ -197,6 +197,11 @@ pub fn flipped_if(drawn: layout.Sprite, flip: bool) layout.Sprite {
     return if (flip) flipped(drawn) else drawn;
 }
 
+/// a flat piece that lies on something built: no water over it
+pub fn raised(drawn: layout.Sprite) layout.Sprite {
+    return cell.feet_up(drawn, 1);
+}
+
 /// its lowest `px` rows are in the ground or under water: not drawn
 pub fn sunk(drawn: layout.Sprite, px: i32) layout.Sprite {
     const size: layout.Size = @bitCast(drawn.size);

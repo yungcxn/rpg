@@ -52,3 +52,21 @@ weapons.txt, ranged.txt, magic.txt; the patterns: agent/taste.txt.
   what i ciriticiszed, and have 3 additional ideas around those"; b, d, e, f, h not named)
 2026-12-24 yes the player's levels, picked: D of page 4, The Open Coat: "i love D, keep that!" (his
   five levels, px for px; picture workfiles/art/player/levels/player-levels-open.png)
+2026-12-25 no the roll toward and away in the open coat (over one shoulder, two soles): "the rolls
+  are really fucked visually. i mean the top and bottom roles" (drawn anew as one ball that keeps
+  its size, page 2026-12-25-player-roll; missed: only ever checked as strips, never travelling)
+2026-12-25 rule what a level gives: "lets just say the levels give iframes in role and armor. no
+  special mechanic. but level 3 leaves a small flame at the ground when leaping so enemies get 1
+  burn stack from that when they touch it before it goes off, and the level 5 update additionally
+  gives the same stack if the iframe touched the enemy" (the six passives of page 5 are out)
+2026-12-25 wish order: "show animations for those before doing the weapon stuff"
+2026-12-25 yes the ball roll, the flame's and the burning roll's rules, the numbers: "nice ... but
+  yes thats what i wanted" (picks/player-roll.png: level 1, 3, 5, toward then away)
+2026-12-25 yes a new level comes: "5) c is nice" (the wind takes the old coat off him in scraps;
+  picks/player-level-up.png, a strip of 128x72 frames, 40 a row)
+2026-12-25 no the flame's look (the game's 7x9 flame set on the grass): "the flame visuals are
+  extremely boring it needs more detailing, ground impacts, particles etc.." (page
+  2026-12-25-player-fire: three fires that break the ground, surge, spit, leave it burnt)
+2026-12-25 yes the fire: "1 c), 2 a). done ." (level 3 the burning grass, level 5 the two furrows
+  with the torn sickle through the foe; picks/player-fire-3.png and player-fire-5.png, strips of
+  190x134 frames, 20 a row; broken ground is out)

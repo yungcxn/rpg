@@ -3,7 +3,7 @@
 const FormStrip = @import("../Strip.zig");
 const Canvas = @import("../Canvas.zig");
 const cyborg_ideas = @import("../cyborg_ideas.zig");
-const breech = @import("heat/breech.zig");
+const heat_breech = @import("heat/breech.zig");
 const drop_hammer = @import("heat/drop_hammer.zig");
 const iron_lights = @import("heat/iron_lights.zig");
 const tongs = @import("heat/tongs.zig");
@@ -40,6 +40,6 @@ fn alone(comptime name: []const u8, comptime draw: Draw) [1]FormStrip {
 
 pub const strips: []const FormStrip = &(leveled("ht_a_light_", iron_lights.long) ++
     leveled("ht_b_light_", iron_lights.claw) ++ leveled("ht_c_light_", iron_lights.head) ++
-    leveled("ht_a_heavy_", breech.ram) ++ leveled("ht_b_heavy_", tongs.fuse) ++
-    leveled("ht_c_heavy_", drop_hammer.falls) ++ alone("ht_a_big", breech.ram_big) ++
+    leveled("ht_a_heavy_", heat_breech.ram) ++ leveled("ht_b_heavy_", tongs.fuse) ++
+    leveled("ht_c_heavy_", drop_hammer.falls) ++ alone("ht_a_big", heat_breech.ram_big) ++
     alone("ht_b_big", tongs.fuse_big) ++ alone("ht_c_big", drop_hammer.falls_big));

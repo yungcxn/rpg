@@ -793,6 +793,13 @@ pub const commands = [_]Command{
         .run = world.cmd_tp,
     },
     .{
+        .name = "tide",
+        .scene = true,
+        .usage = "tide <turn> [moon]  set the tide, 0 high water, 0.5 low; the moon, 0.5 full",
+        .sim = true,
+        .run = world.cmd_tide,
+    },
+    .{
         .name = "clock",
         .scene = true,
         .usage = "clock <hour> set the time of day, 0 to 24",

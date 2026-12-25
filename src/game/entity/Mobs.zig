@@ -719,6 +719,15 @@ pub fn hit(
     if (self.state[i] == .roll) return .clink;
     const guard_holds = self.state[i] == .guard and !behind and poise < kind.guard.?.holds;
     if (guard_holds) return .clink;
+    if (damage > 0 and !self.shield[i].hot()) switch (self.kind[i]) {
+        inline else => |each| {
+            const file = entity_mob.kind_file(each);
+            if (@hasDecl(file, "turns_aside")) if (file.turns_aside(self, i, behind)) {
+                self.shield[i].glint();
+                return .clink;
+            };
+        },
+    };
     self.hp[i] = self.shield[i].struck(self.hp[i], damage);
     if (self.hp[i] == 0) {
         self.fall(i);
@@ -963,5 +972,10 @@ test {
     _ = @import("mob/cobra.zig");
     _ = @import("mob/suit.zig");
     _ = @import("mob/demon.zig");
+    _ = @import("mob/berserker.zig");
+    _ = @import("mob/butcher.zig");
+    _ = @import("mob/sackman.zig");
+    _ = @import("mob/lumberjack.zig");
+    _ = @import("Grove.zig");
     _ = @import("mob/test_collie.zig");
 }

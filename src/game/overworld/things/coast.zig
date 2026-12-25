@@ -92,6 +92,8 @@ fn sea_wall(site: *Site) Site.Error!Ends {
             const drawn_tile = land_pack.tile(steps, @intCast(i), @intCast(j));
             // he climbs 28 px over their 71
             try site.put(x + i, top + j, cell.lifted(drawn_tile, @intFromBool(j < 2)));
+            // the lowest step ends inside its tile: the water comes over it
+            site.out.raised[top + j][x + i] = j + 1 < steps.h;
             site.taken[top + j][x + i] = true;
         };
     }
@@ -180,6 +182,7 @@ fn quay(site: *Site) Site.Error!void {
             const slab = land_pack.tile(pave, 0, @intCast(2 - j % 3));
             site.bare(x, y, slab);
             site.land.solid[y][x] = false;
+            site.out.raised[y][x] = true;
             site.taken[y][x] = true;
         }
         for (0..quay_deep / 3) |j| worn(site, x, quay_lip - 3 * j);
@@ -195,6 +198,7 @@ fn quay(site: *Site) Site.Error!void {
             site.bare(x, y, lay.fill_at(site.land.source, x, quay_lip + wall.h));
             try site.put(x, y, cell.lifted(stone, @intCast(wall.h - 1 - j)));
             site.land.solid[y][x] = true;
+            site.out.raised[y][x] = true;
             site.taken[y][x] = true;
         }
     }
@@ -236,14 +240,17 @@ fn kerbs(site: *Site, x: usize, is_left: bool) !void {
             land_pack.of(land_drawn.iron.kerb_side_drop)
         else
             land_pack.of(land_drawn.iron.kerb_side);
-        try site.lie(Site.flipped_if(Site.piece(strip, left, @intCast(y * px)), is_left));
+        const drawn_strip = Site.flipped_if(Site.piece(strip, left, @intCast(y * px)), is_left);
+        try site.lie(Site.raised(drawn_strip));
         if (falls) site.land.solid[y][x] = true;
     }
     const lip: i32 = @intCast(quay_lip * px);
     const corner = land_pack.of(land_drawn.iron.kerb_corner);
     const end = land_pack.of(land_drawn.iron.wall_end);
-    try site.lie(Site.flipped_if(Site.piece(corner, left, lip - px), is_left));
-    try site.lie(Site.flipped_if(Site.piece(end, left, lip), is_left));
+    const drawn_corner = Site.flipped_if(Site.piece(corner, left, lip - px), is_left);
+    try site.lie(Site.raised(drawn_corner));
+    const drawn_end = Site.flipped_if(Site.piece(end, left, lip), is_left);
+    try site.lie(Site.raised(drawn_end));
     for (quay_lip - 1..quay_lip + 2) |y| {
         site.land.solid[y][x] = true;
         site.taken[y][x] = true;

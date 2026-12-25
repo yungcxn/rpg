@@ -60,6 +60,18 @@ pub const drawn_size: [2]u16 = blk: {
     break :blk size;
 };
 
+comptime {
+    const strokes = land_drawn.water.strokes;
+    const at = [2]u32{ strokes.tx, @as(u32, layout.second_page_row) + strokes.ty };
+    if (!std.meta.eql(at, layout.strokes_at)) {
+        @compileError("the page was packed anew: layout.strokes_at is " ++
+            std.fmt.comptimePrint("{d}, second_page_row + {d}", .{ strokes.tx, strokes.ty }));
+    }
+    if (!std.meta.eql([2]u32{ strokes.w, strokes.h }, layout.strokes_tiles)) {
+        @compileError("the water's strokes have another size than layout.strokes_tiles");
+    }
+}
+
 const packed_page = blk: {
     @setEvalBranchQuota(10_000_000);
     break :blk placed_all(listed());

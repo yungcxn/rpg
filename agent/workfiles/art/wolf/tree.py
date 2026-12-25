@@ -48,13 +48,17 @@ def bark(lv, kind, s, v, val, raw):                  # one px of wood: tone by t
 class Tree:
     """stage 0 whole, 1 the crown gone, 2 a stump. load 0..3 earth in the roots. flip: held by the crown's end, the roots strike. notch 0..3 cuts at its foot"""
     def __init__(s, lv, stage=0, load=0, flip=False, seed=0): s.lv, s.stage, s.load, s.flip, s.notch = lv, stage, load, flip, 0; s.trunk, s.limbs, s.ends = grown(lv, seed); s.bend = [0, 0]; s.fat = float(load); s.t = 0; s.seed = seed; s.bare = 0; s.fist = 0; s.roll = 0; s.open = 1
+    earth = True                                     # False: drawn without the earth in its roots
+    tw = 0                                           # degrees it is turned about its own trunk: most of its limbs grow in one plane
     @property
     def long(s): return min(LEN[s.lv], CUT[s.lv][s.stage] + 6 * (s.lv == 1 and s.flip))
     @property
     def ball(s): return BALL[s.lv] + s.fat * (1.7, 2.1, 2.5)[s.lv - 1]
     def place(s, at, az, el, yaw, gr, soft_=True):       # -> a place on it -> px round the feet, nearness, height
         d, u, v = axes(az, el); c, q = math.cos(RD(yaw)), math.sin(RD(yaw)); L = LEN[s.lv]; way = -1 if s.flip else 1; bu, bv = s.bend if soft_ else (0, 0); K = max(8, L - gr if way > 0 else gr + 6); X0, Y0, N0 = beast.screen((at[0], at[1] * beast.Q, at[2]), yaw)
+        ct, st = math.cos(RD(s.tw)), math.sin(RD(s.tw))
         def place(l, a=0, b=0):
+            if s.tw: a, b = a * ct - b * st, a * st + b * ct
             l = (l - gr) * way; k = max(0, l / K) ** 2; a += bu * k; b += bv * k; x, y, z = (d[i] * l + u[i] * a + v[i] * b for i in range(3)); near = y * c - x * q; return X0 + x * c + y * q, Y0 + near * SINK - z, N0 + near, at[2] + z
         return place
     def drawn(s, at, az, el, yaw, gr, low=0, r0=0):
@@ -97,7 +101,7 @@ class Tree:
             w = FAT[s.lv]
             for j, (o, l) in enumerate(((-.8, 3), (-.25, 6), (.3, 4), (.8, 7))): seg(place(cut - 1, o * w, 0), place(cut + l * (.55 + .2 * s.lv), o * w * 1.1, 0), max(.9, w * .42), .3, 'raw', 0, 1, False); [px.__setitem__(p_, (RAW[s.lv][j % 3], px[p_][1] + .2)) for p_ in line_(place(cut, o * w, 0), place(cut + l * (.55 + .2 * s.lv), o * w * 1.1, 0)) if p_ in px]
         R = s.ball
-        if s.lv > 1 or s.fat > .2:                   # the earth in the roots: lumps, stones, grass still on it
+        if s.earth and (s.lv > 1 or s.fat > .2):     # the earth in the roots: lumps, stones, grass still on it
             A = place(-R * .45, 0, 0); m = math.ceil(R * 1.2)
             for x in range(-m, m + 1):
                 for y in range(-m, m + 1):

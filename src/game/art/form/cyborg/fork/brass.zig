@@ -151,7 +151,7 @@ pub fn smear(pen: anytype, from: Held, to: Held, age: usize, how: Trail) void {
             const a = a0 + (a1 - a0) * u;
             const full = (u - eaten) / (1 - eaten);
             const swell = 0.6 + 2.8 * full;
-            const tooth = overtone.wrap(u * @abs(a1 - a0) / 17, 1);
+            const tooth = cyborg_ink.wrap(u * @abs(a1 - a0) / 17, 1);
             const off = switch (level) {
                 1 => 0,
                 2 => trig.sin(u * @abs(a1 - a0) * 0.3 + float(lane) * 2) * 1.6 * full,
@@ -196,7 +196,7 @@ fn thrust(pen: anytype, to: Held, age: usize, level: usize) void {
             const bent = switch (level) {
                 1 => 0,
                 2 => trig.sin(d * 0.7 + float(k)) * 1.2,
-                else => @abs(overtone.wrap(d, 6) - 3) - 1.5,
+                else => @abs(cyborg_ink.wrap(d, 6) - 3) - 1.5,
             };
             const q = cyborg_ink.polar(cyborg_ink.polar(p, a, -d), a + 90, bent);
             pen.put(q[0], q[1] + 1, if (level == 1) .orange else voice.low);

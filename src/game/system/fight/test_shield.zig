@@ -30,11 +30,16 @@ fn blow(game: *Game, damage: u16) bool {
 test "no blow, drain or mob's blow ends any kind before its shield is hot, then the lightest does" {
     for (std.enums.values(entity_mob.Kind)) |kind| {
         var game = lone(kind);
+        // his back: a butcher's skull turns what comes from before him
+        if (kind == .butcher) game.mobs.face[0] = .{ 0, -fixed.one };
+        // steel: a lumberjack takes them torn open alone
+        if (kind == .lumberjack) game.mobs.state[0] = .open;
         const whole = game.mobs.hp[0];
         for (0..3) |_| {
             try t.expect(blow(&game, whole));
             try t.expect(!fight_hit.drain(game.make_scene(), 0, whole, .poison));
-            fight_hit.mob_blow(game.make_scene(), 0, whole, .{ 0, 0 }, 1);
+            const below = game.mobs.middle(0) + fixed.from_px(.{ 0, 20 });
+            fight_hit.mob_blow(game.make_scene(), 0, whole, below, 1);
             try t.expect(game.mobs.alive(0) and game.mobs.hp[0] == 1);
         }
         const cracks = game.mobs.shield[0].cracks;
@@ -163,8 +168,11 @@ fn fight_room(mobs: *const Mobs, i: usize, surface: ?world_ground.Surface) bool 
 fn fights_alone(mobs: *const Mobs, i: usize) bool {
     for (0..mobs.n) |other| {
         if (other == i) continue;
-        const spot = switch (mobs.kind[other]) {
+        const spot = spot: switch (mobs.kind[other]) {
             .ogre, .cobra, .suit, .demon => mobs.row(other).senses.spot,
+            .berserker, .butcher, .sackman, .lumberjack, .headless => {
+                break :spot mobs.row(other).senses.spot;
+            },
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => continue,
         };
         const apart = @abs(mobs.feet(other) - mobs.feet(i));
@@ -182,7 +190,7 @@ test "where the map places them each has what its way needs: a wall, a throw, op
     for (built.mob_kinds, 0..) |kind, i| {
         if (i >= game.mobs.n) break;
         const middle = game.mobs.middle(i);
-        const has_way = switch (kind) {
+        const has_way = has: switch (kind) {
             .banger => for ([_][2]i32{ .{ 0, 1 }, .{ 0, -1 }, .{ 1, 0 }, .{ -1, 0 } }) |way| {
                 const by = fixed.scale(fixed.from_px(way), game.mobs.row(i).blast.?.depth);
                 const from = game.mobs.feet(i);
@@ -195,7 +203,9 @@ test "where the map places them each has what its way needs: a wall, a throw, op
             } else false,
             // the club breaks turf, no road
             .ogre => fight_room(&game.mobs, i, .grass),
-            .cobra, .suit, .demon => fight_room(&game.mobs, i, null),
+            .cobra, .suit, .demon, .berserker, .butcher, .sackman, .lumberjack, .headless => {
+                break :has fight_room(&game.mobs, i, null);
+            },
             .grazer, .crab, .collie, .tripod, .kite => true,
         };
         if (has_way) continue;

@@ -3,12 +3,12 @@
 const Canvas = @import("../../Canvas.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kicked = @import("kicked.zig");
-const breech = @import("breech.zig");
+const heat_breech = @import("breech.zig");
 const tongs = @import("tongs.zig");
 const drop_hammer = @import("drop_hammer.zig");
 
 pub fn long(cast: cyborg_ideas.Cast, out: []Canvas, level: usize) !void {
-    return chain(cast, out, level, breech.machine);
+    return chain(cast, out, level, heat_breech.machine);
 }
 
 pub fn claw(cast: cyborg_ideas.Cast, out: []Canvas, level: usize) !void {

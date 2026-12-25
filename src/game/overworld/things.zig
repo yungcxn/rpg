@@ -33,6 +33,8 @@ pub const Placed = struct {
     rising: std.ArrayList(Rising) = .empty,
     /// the solid tiles whose thing is taller than he is
     cover: *cliff.Solid,
+    /// the tiles built up over the shore, no tide climbs them
+    raised: *cliff.Solid,
 };
 
 pub fn build(gpa: std.mem.Allocator, land: cliff.Land, out: *Placed) Error!void {
@@ -86,6 +88,7 @@ const Bench = struct {
     shown: lay.Shown,
     solid: cliff.Solid,
     cover: cliff.Solid,
+    raised: cliff.Solid,
     taken: cliff.Solid,
     thirds: std.ArrayList(lay.Third),
     out: Placed,
@@ -97,9 +100,10 @@ const Bench = struct {
         bench.shown = @splat(@splat(0));
         bench.solid = @splat(@splat(false));
         bench.cover = @splat(@splat(false));
+        bench.raised = @splat(@splat(false));
         bench.taken = @splat(@splat(false));
         bench.thirds = .empty;
-        bench.out = .{ .cover = &bench.cover };
+        bench.out = .{ .cover = &bench.cover, .raised = &bench.raised };
         return bench;
     }
 

@@ -9,6 +9,9 @@ const view_mob_ogre = @import("ogre.zig");
 const view_mob_cobra = @import("cobra.zig");
 const view_mob_suit = @import("suit.zig");
 const view_mob_demon = @import("demon.zig");
+const view_mob_berserker = @import("berserker.zig");
+const view_mob_sackman = @import("sackman.zig");
+const view_mob_headless = @import("headless.zig");
 
 // a cloud is two, before and behind who stands in it
 const most_each = 2;
@@ -37,6 +40,20 @@ pub fn add(sorted: *Sorted, things: *const Loose, cam: [2]f32, view: [2]f32) voi
             .blaze,
             .scorch,
             => |its| view_mob_demon.add_loose(sorted, things, k, Loose.part(its), at),
+            inline .arm => |its| {
+                view_mob_berserker.add_loose(sorted, things, k, Loose.part(its), at);
+            },
+            inline .furrow,
+            .limb,
+            .soul,
+            => |its| view_mob_sackman.add_loose(sorted, things, k, Loose.part(its), at),
+            inline .head,
+            .head_lies,
+            .head_hops,
+            .head_sent,
+            .head_rid,
+            .noise,
+            => |its| view_mob_headless.add_loose(sorted, things, k, Loose.part(its), at),
         }
     }
 }

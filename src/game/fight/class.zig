@@ -148,6 +148,10 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
     if (!chain_fits) @compileError("a light chain of 2 to 4");
     var out = base;
     out.moves = fight_weapon_hedgecutter.base_moves;
+    // what a held key does its keys say: the sword's charge is not handed on
+    if (base.keys != null) for (std.enums.values(combat.Move)) |move| {
+        out.moves.getPtr(move).charges = false;
+    };
     for (std.meta.fieldNames(@TypeOf(deltas))) |move_name| {
         const delta = @field(deltas, move_name);
         const move_spec = out.moves.getPtr(@field(combat.Move, move_name));

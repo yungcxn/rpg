@@ -8,6 +8,7 @@ const lights = @import("engine:shader/lights.zig");
 const sprite = @import("engine:shader/sprite.zig");
 const push = @import("engine:shader/push.zig");
 const dither = @import("engine:shader/dither.zig");
+const water = @import("engine:shader/water.zig");
 
 const map = @extern(*addrspace(.constant) fetch.Image(u32), .{
     .name = "map",
@@ -27,7 +28,7 @@ const gbuf_out = @extern(*addrspace(.output) u32, .{
     .decoration = .{ .location = 0 },
 });
 
-const sparkle_index = 15;
+const foam_index = 15;
 
 // one art pixel as a word: palette index, layout.Material, flags
 const Texel = packed struct(u32) {
@@ -87,36 +88,45 @@ fn cell_texel(cell: u32, tx: u32, ty: u32, lx: u32, ly: u32) u32 {
 
 // overlay over ground at a world pixel
 fn map_texel(x: i32, y: i32) u32 {
-    const w: i32 = @bitCast(push.pc.map_size[0] * layout.tile_px);
-    const h: i32 = @bitCast(push.pc.map_size[1] * layout.tile_px);
+    const w: i32 = @bitCast((push.pc.map_size & 0xffff) * layout.tile_px);
+    const h: i32 = @bitCast((push.pc.map_size >> 16) * layout.tile_px);
     if (x < 0 or y < 0 or x >= w or y >= h) return 0;
     const ux: u32 = @bitCast(x);
     const uy: u32 = @bitCast(y);
     const tx = ux / layout.tile_px;
     const ty = uy / layout.tile_px;
     const cells = fetch.texel(u32, map, .{ @bitCast(tx), @bitCast(ty) });
-    const over = cell_texel(cells[1], tx, ty, ux % layout.tile_px, uy % layout.tile_px);
-    if (layout.get(Texel, "index", over) != 0) return over;
-    return cell_texel(cells[0], tx, ty, ux % layout.tile_px, uy % layout.tile_px);
+    var word = cell_texel(cells[1], tx, ty, ux % layout.tile_px, uy % layout.tile_px);
+    if (layout.get(Texel, "index", word) == 0) {
+        word = cell_texel(cells[0], tx, ty, ux % layout.tile_px, uy % layout.tile_px);
+    }
+    if (layout.get(Texel, "shimmer", word) != 0) {
+        const is_whole = layout.get(layout.Cell, "present", cells[1]) == 0;
+        const index = layout.get(Texel, "index", word);
+        const drawn = water.still(index, if (is_whole) cells[1] else 0, ux, uy);
+        word = (word & ~layout.put(Texel, "index", 15)) | layout.put(Texel, "index", drawn);
+    }
+    if (layout.get(layout.Cell, "sway", cells[0]) == 0) return word;
+    return flooded(word, x, y);
 }
 
-// moving sparkles on shimmering texels, decided per art pixel center so they step with the art
-fn sparkled(word: u32, center: @Vector(2, f32)) u32 {
-    if (layout.get(Texel, "shimmer", word) == 0) return word;
-    const t = @as(f32, @floatFromInt(push.pc.time)) / layout.ticks_per_second;
-    const a = @sin(center[0] * 0.9 + center[1] * 0.35 + t * 2.0);
-    const b = @sin(center[1] * 1.3 - t * 1.5 + @sin(center[0] * 0.21) * 2.0);
-    if (a * b < 0.9) return word;
-    return (word & ~layout.put(Texel, "index", 15)) | layout.put(Texel, "index", sparkle_index);
+// the tide over a texel of the map
+fn flooded(word: u32, x: i32, y: i32) u32 {
+    const index = layout.get(Texel, "index", word);
+    const is_creek = layout.get(Texel, "shimmer", word) != 0;
+    const wet = water.over(index, is_creek, water.corners_at(x, y), @bitCast(x), @bitCast(y));
+    if (wet == index) return word;
+    return layout.put(Texel, "index", wet);
+}
+
+// is this px of a flat piece of the land under water: a stone's top stands out longer
+fn drowned(word: u32, x: i32, y: i32) bool {
+    const above = layout.get(layout.Material, "elevation", layout.get(Texel, "material", word));
+    return water.depth_at(x, y) * layout.sunk_px > @as(f32, @floatFromInt(above));
 }
 
 fn texel(x: i32, y: i32, is_map: bool, org: u32, quad: u32, base: @Vector(2, f32)) u32 {
-    const word = if (is_map) map_texel(x, y) else sprite_texel(x, y, org, quad, base);
-    const center = base + @Vector(2, f32){
-        @as(f32, @floatFromInt(x)) + 0.5,
-        @as(f32, @floatFromInt(y)) + 0.5,
-    };
-    return sparkled(word, center);
+    return if (is_map) map_texel(x, y) else sprite_texel(x, y, org, quad, base);
 }
 
 fn tinted(word: u32, tint_bits: u32) u32 {
@@ -144,6 +154,14 @@ fn line_of(word: u32, west: u32) u32 {
     const west_down = sprite.darker(layout.get(Texel, "index", west));
     if (!is_dark or sprite.darker(west_down) == west_down) return 0;
     return (word & ~layout.put(Texel, "index", 15)) | layout.put(Texel, "index", down);
+}
+
+// foam where a sprite stands out of the water, a px wider than it on both sides
+fn ringed(word: u32, x: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) u32 {
+    const left = sprite_texel(x - 1, y, org, quad, base);
+    const right = sprite_texel(x + 1, y, org, quad, base);
+    if (layout.get(Texel, "index", word | left | right) == 0) return word;
+    return layout.put(Texel, "index", foam_index);
 }
 
 // glow from the drawn index, the light pass sees it under the status tint (Cell.tint)
@@ -176,6 +194,18 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     if (sprite.faded(tint_in.*, quad, nx, ny)) {
         drawn = line_of(drawn, sprite_texel(nx - 1, ny, org, quad, base));
     }
+    const flat = layout.get(layout.Quad, "flat", quad) != 0;
+    if (layout.get(layout.Quad, "sinks", quad) != 0) {
+        const wx: i32 = @intFromFloat(base[0]);
+        const wy: i32 = @intFromFloat(base[1]);
+        if (drowned(drawn, wx + nx, wy + ny)) drawn = 0;
+    }
+    const dip = layout.get(layout.Quad, "dip", quad);
+    if (dip > 0) {
+        const up = sprite.lift(ny, quad);
+        if (up <= dip) drawn = 0;
+        if (up == dip + 1) drawn = ringed(drawn, nx, ny, org, quad, base);
+    }
     const near = tinted(drawn, tint_in.*);
 
     // a sprite's empty pixel leaves the gbuf as it is (no blend: alpha is only 0 or 1); the map
@@ -186,7 +216,6 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     }
     // flat sprites lie on the ground: lit like it. the map stands as high as its terrain
     // (plateau tops and cliffs)
-    const flat = layout.get(layout.Quad, "flat", quad) != 0;
     const elevation = layout.get(layout.Material, "elevation", layout.get(Texel, "material", near));
     var lift: u32 = 0;
     if (is_map) lift = elevation;

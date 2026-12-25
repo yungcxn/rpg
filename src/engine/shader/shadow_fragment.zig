@@ -27,8 +27,10 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     var index: u32 = 0;
     if (at != sprite.outside) index = sprite.sheet_index(at & 0xffff, at >> 16);
     const flat = layout.get(layout.Quad, "flat", quad) != 0;
-    const lift = sun.cast_lift(@floatFromInt(sprite.lift(y, quad)), flat);
-    if (index == 0) {
+    const up = sprite.lift(y, quad);
+    const dip = layout.get(layout.Quad, "dip", quad);
+    const lift = sun.cast_lift(@floatFromInt(up -% dip), flat);
+    if (index == 0 or (dip > 0 and up <= dip)) {
         out.* = @splat(0);
         return;
     }

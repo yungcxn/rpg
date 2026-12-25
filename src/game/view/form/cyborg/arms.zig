@@ -6,6 +6,8 @@ const GameView = @import("../../../View.zig");
 const Layer = @import("../../fight/Layer.zig");
 const Sorted = @import("engine:Sorted.zig");
 const cull = @import("engine:cull.zig");
+const fixed = @import("engine:fixed.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
 const arm_band = @import("../../../art/form/cyborg/arm_band.zig");
 const Hands = @import("../../../art/form/cyborg/Hands.zig");
@@ -61,6 +63,16 @@ pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
     }
 }
 
+/// what the arms' fires light, into `out`; how many
+pub fn lights(game: *const Game, sun: [3]f32, out: []layout.Light) usize {
+    var n: usize = 0;
+    inline for (arms) |arm| {
+        const file = files.get(arm);
+        if (comptime @hasDecl(file, "lights")) n += file.lights(game, sun, out[n..]);
+    }
+    return n;
+}
+
 test {
     inline for (arms) |arm| {
         _ = files.get(arm);
@@ -114,7 +126,7 @@ test "every playable arm: struck with, its steel is in the light of the hour as 
     const t = std.testing;
     const test_util = @import("../../../system/test_util.zig");
     var buffers: Sorted.Buffers(max_sprites, 0) = .{};
-    for ([_]arm_band.Arm{ .staff, .fangs, .punch, .pipe, .fork }) |arm| {
+    for ([_]arm_band.Arm{ .staff, .fangs, .punch, .iron, .wheel, .pipe, .fork }) |arm| {
         var game = Game.init();
         game.mobs.n = 0;
         game.skilltree.arms.set(arm, 1);
@@ -137,5 +149,31 @@ test "every playable arm: struck with, its steel is in the light of the hour as 
         }
         errdefer std.debug.print("{t}: {d} of {d} lit\n", .{ arm, lit, sorted.n });
         try t.expect(lit > 20);
+    }
+}
+
+test "every playable arm: struck again he blinks, and what he holds goes with him" {
+    const t = std.testing;
+    const test_util = @import("../../../system/test_util.zig");
+    const blink = @import("../../blink.zig");
+    var buffers: Sorted.Buffers(max_sprites, 0) = .{};
+    for ([_]arm_band.Arm{ .staff, .fangs, .punch, .iron, .wheel, .pipe, .fork }) |arm| {
+        for (std.enums.values(SheetStrip.Dir)) |dir| for ([_]bool{ false, true }) |off| {
+            var game = Game.init();
+            game.mobs.n = 0;
+            game.skilltree.arms.set(arm, 1);
+            game.player.form = .cyborg;
+            game.player.arms.held = arm;
+            game.player.dir = dir;
+            for (0..4) |tick| game.step(if (tick == 0) test_util.press(.attack) else .empty);
+            try t.expectEqual(.attack, game.player.mode);
+            game.vitals.hurt_cool = if (off) 4 else 0;
+            try t.expectEqual(off, blink.off(&game));
+            var sorted = buffers.sorted();
+            const at = fixed.px_float(game.player.pos);
+            add(&sorted, &game, .{ .draw_t = 1 }, .{ at[0] - 100, at[1] - 60 });
+            errdefer std.debug.print("{t} {t}: {d} sprites\n", .{ arm, dir, sorted.n });
+            try t.expectEqual(off, sorted.n == 0);
+        };
     }
 }

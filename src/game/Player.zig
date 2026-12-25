@@ -109,6 +109,8 @@ pub const Arms = struct {
     // set each tick by the arm's system: what a blow on him meets, the subpixels it lifts him
     guard: Guard = .{},
     lift: i32 = 0,
+    // and the body it shows in place of the move's or the walk's own
+    stance: fight_form_cyborg.Stance = .none,
 };
 
 /// an attack key pressed while a move ran, and the move's tick then
@@ -184,8 +186,8 @@ entry_step: i32 = 0,
 knock: @Vector(2, i32) = .{ 0, 0 },
 camera_lag: CameraLag = .{},
 ledge_hop: ?Hop = null,
-// held by a mob (player/Grip.zig): the height it holds the body at; no input acts
-grip: ?i32 = null,
+// held by a mob (player/Grip.zig, a hook): no input acts
+grip: ?Held = null,
 form: fight_form.Id = .human,
 scariness: u3 = 0,
 // the vampire's body level, 1 the first (0: no tree told yet, drawn as the first)
@@ -234,6 +236,9 @@ events: Events = .{},
 pub fn init(pos: @Vector(2, i32)) Player {
     return .{ .pos = pos, .prev_pos = pos };
 }
+
+/// the height in subpixels a mob holds the body at, whether it shows the blow's flash
+pub const Held = struct { high: i32 = 0, flash: bool = true };
 
 const knock_keep_hundredths = 80;
 const knock_control = fixed.sub(0.6);
@@ -1225,7 +1230,7 @@ pub fn start_hop(self: *Player, to_y: i32) void {
 }
 
 pub fn hop_lift(self: *const Player) f32 {
-    if (self.grip) |z| return fixed.float_of(z);
+    if (self.grip) |held| return fixed.float_of(held.high);
     if (self.arms.lift != 0) return fixed.float_of(self.arms.lift);
     if (self.mode == .attack and self.spec().motion == .bite) {
         return fight_form_vampire.bite_lift(self.spec(), self.mode_ticks, self.niche.clings);

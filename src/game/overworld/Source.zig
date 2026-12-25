@@ -8,6 +8,8 @@ const Source = @This();
 kind: [world_grid.h][world_grid.w]Kind,
 /// how many tiles each stands over the sea
 high: [world_grid.h][world_grid.w]u8,
+/// how high its ground stands under the tide (layout.Floor), map_floor.png
+floor: [world_grid.h][world_grid.w]u8 = @splat(@splat(255)),
 
 pub const Kind = enum(u8) {
     none,
@@ -93,11 +95,16 @@ const height_unit = 16;
 
 pub const Error = error{ WrongSize, UnknownColour, UnevenHeight };
 
-/// `kinds` and `heights`: the two pictures' px as rgba, a px a tile
-pub fn read(self: *Source, kinds: []const [4]u8, heights: []const [4]u8) Error!void {
+/// the three pictures' px as rgba, a px a tile
+pub fn read(
+    self: *Source,
+    kinds: []const [4]u8,
+    heights: []const [4]u8,
+    floors: []const [4]u8,
+) Error!void {
     const tiles = world_grid.w * world_grid.h;
-    if (kinds.len != tiles or heights.len != tiles) return error.WrongSize;
-    for (kinds, heights, 0..) |colour, height, i| {
+    if (kinds.len != tiles or heights.len != tiles or floors.len != tiles) return error.WrongSize;
+    for (kinds, heights, floors, 0..) |colour, height, floor, i| {
         const x = i % world_grid.w;
         const y = i / world_grid.w;
         self.kind[y][x] = kind_of(colour) orelse {
@@ -106,6 +113,7 @@ pub fn read(self: *Source, kinds: []const [4]u8, heights: []const [4]u8) Error!v
         };
         if (height[0] % height_unit != 0) return error.UnevenHeight;
         self.high[y][x] = height[0] / height_unit;
+        self.floor[y][x] = floor[0];
     }
 }
 

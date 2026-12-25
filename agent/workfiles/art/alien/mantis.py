@@ -661,9 +661,9 @@ def a_hidden(level):
             W.lift = 0; yield from wait(2); W.show = None
         yield from snap(3); W.dir = 'right'; keys.say('a blow finds him too: he is seen'); yield from snap(5); keys.stick(); hurt(me, 1); yield from wait(9); W.blowing = False; keys.tap('light'); yield from over(me, lambda: struck(me, R + 14, 40, -2, 1, hp=9), go=(-2, 9)); yield from back(me, 6); yield from home(me, x0, 18)
     def three_():
-        c.apart = (20, 24, 38, 0); A = Mob(c, 106, 70, hp=9, speed=.8).come(me, R + 2); D = Beast(c, -20, 76, 'collie', hp=9, dir='right', speed=1.1).come(me, 46, 3); E = Beast(c, 160, 66, 'grazer', hp=9, speed=1.3).come(me, R + 28, -5); q = []; keys.say('a blow, a hole, and he leaps away'); yield from me.stand(3); keys.tap('light')
-        yield from over(me, lambda: (struck(me, R + 4, 40, 1), q.append(hole(me, 0, 80)))); keys.stick(1); yield from me.slip(62); keys.stick(); me.dir = 'left'; keys.say('his shape stands in the hole: they strike it')
-        yield from until_(lambda: sum(there(f)() for f in (A, D, E)) > 1, 24); [c.go(after(4 * i, f.strike())) for i, f in enumerate((A, D, E))]; yield from until_(lambda: q[0].dead, 50); yield from me.stand(3); keys.say('slowly: he walks up to them, unseen'); yield from until_(lambda: all(f.lift <= 0 and f.stunned <= 0 for f in (A, D, E)), 20)
+        c.shape = 26; c.apart = (20, 38, 24, 0); A = Mob(c, 106, 70, hp=9, speed=.8).come(me, R - 2); D = Beast(c, -20, 76, 'collie', hp=9, dir='right', speed=1.1).come(me, 46, 3); E = Beast(c, 160, 66, 'grazer', hp=9, speed=1.3).come(me, R + 28, -5); q = []; keys.say('a blow, a hole, and he leaps away'); yield from me.stand(3); keys.tap('light')
+        yield from over(me, lambda: (struck(me, R + 4, 40, 1), q.append(hole(me, 0, 80)))); keys.stick(1); yield from me.slip(80); keys.stick(); me.dir = 'left'; keys.say('his shape stands in the hole: they strike it')
+        yield from until_(lambda: sum(there(f)() for f in (A, D, E)) > 1, 24); [c.go(after(4 * i, f.strike())) for i, f in enumerate((A, D, E))]; yield from until_(lambda: q[0].dead, 50); yield from until_(lambda: all(f.lift <= 0 for f in (A, D, E)), 12); keys.say('slowly: he walks up to them, unseen')
         yield from midst(me); keys.say('one great blow, right round him'); yield from fell(me, 18); yield from back(me, 9); yield from me.stand(4); me.dir = 'left'; yield from home(me, x0, 12)
     return film(c, (one_, two_, three_)[level - 1]())
 def a_holes(level):

@@ -14,79 +14,31 @@ const Fx = kicked.Fx;
 const float = hot_iron.float;
 const ground = hot_iron.ground;
 
-const sleeve: hot_iron.Stamp = .{ .pivot = .{ 4, 4 }, .rows = &.{
-    "..yyyy.....",
-    ".kkkkkkkk..",
-    "kpppppppnn.",
-    "kp......pn.",
-    "pp......nn.",
-    "pn......nn.",
-    ".nnnnnnnnn.",
-    "..oo..oo...",
-} };
-
-const barrel: hot_iron.Stamp = .{ .pivot = .{ 0, 3 }, .rows = &.{
-    "......yo..",
-    "......ky..",
-    "kkkkkkkpp.",
-    "pppppppnee",
-    "nnnnnnnnee",
-    "......no..",
-    "......oo..",
-} };
+const drawn = @import("cyborg_drawn").iron_breech;
 
 pub const machine: kicked.Machine = .{
     .arm = arm,
-    .core = .{ .pivot = .{ 3, 2 }, .rows = &.{ ".22222.", "2111112", "1111110", ".00000." } },
-    .muzzle = .{ 14, 0 },
+    .core = .{ .pivot = drawn.core.pivot, .rows = drawn.core.rows },
+    .muzzle = .{ drawn.muzzle, 0 },
     .flare = flare,
     .strike = strike,
 };
 
-/// the barrel stands back at a shot and eases out; the window lengthens and the seam lights by heat
 fn arm(pen: Pen, hand: kicked.Hand, how: kicked.Arm) void {
-    const heat = how.heat orelse 0;
-    const ramp = hot_iron.heats[heat];
-    const slam: f64 = if (how.shot < 10) ([10]f64{ 5, 5, 5, 4, 4, 3, 2, 2, 1, 1 })[how.shot] else 0;
-    const at = hot_iron.local(hand.at, hand.deg, 5 - slam, 0);
-    barrel.put(pen, at, hand.deg, ramp, if (how.heat != null and heat > 1) ramp[1] else .ink);
-    sleeve.put(pen, hand.at, hand.deg, ramp, .ink);
-    const long = if (how.heat == null) 0 else ([4]usize{ 2, 3, 5, 6 })[heat];
-    for (0..6) |i| for (0..3) |down| {
-        const lit = how.heat != null and i < long;
-        const own: Color = if (heat == 0) .purple else ramp[2 - down];
-        const p = hot_iron.local(hand.at, hand.deg, float(i) - 2, float(down) - 1);
-        pen.layer.put(p[0], p[1], if (lit) own else .ink);
-    };
-    if (how.load > 0 or heat == 3) for (0..6) |i| {
-        const p = hot_iron.local(hand.at, hand.deg, 6 + float(i), 0);
-        if (float(i) < 6 * @max(how.load, 0.7)) pen.layer.put(p[0], p[1], ramp[2]);
-    };
-    kit.lay(pen.c, pen.layer, .ink, ground + 2);
-    if (heat > 1 and !how.dead) hot_iron.smoke(pen.c, pen.lip, pen.t, 0.5);
-}
-
-/// a tongue ahead and two short ones thrown back out of the fork: the brake at work
-fn flare(pen: Pen, fx: Fx) void {
-    const s = 11 + 6 * float(fx.heat);
-    if (fx.age < 5) kit.glow(pen.c, fx.at[0] + 6, s * 1.5, hot_iron.light(fx.heat));
-    iron_fire.tongue(pen, fx.at, fx.aim - 125, fx.age, s * 0.7, fx.heat, fx.seed + 3);
-    iron_fire.tongue(pen, fx.at, fx.aim + 125, fx.age, s * 0.5, fx.heat, fx.seed + 5);
-    iron_fire.tongue(pen, fx.at, fx.aim, fx.age, s * 1.2, fx.heat, fx.seed);
-    iron_fire.star(pen.c, fx.at, fx.age, s * 0.6, 0, hot_iron.light(fx.heat));
-}
-
-/// the slug drives on: the fire goes through the foe and out behind it
-fn strike(pen: Pen, fx: Fx) void {
-    const s = fx.size * (0.75 + 0.28 * float(fx.heat));
-    if (fx.age < 6) kit.glow(pen.c, fx.at[0], s * 1.7, hot_iron.light(fx.heat));
-    iron_fire.boom(pen, fx.at, fx.age, .{ .size = s, .heat = fx.heat, .seed = fx.seed, .aim = 0 });
-    hot_iron.motes(pen, fx.at, fx.age, fx.seed, .{
-        .n = 3 + 2 * fx.heat,
-        .aim = -50,
-        .fan = 60,
-        .speed = 2.4 + 0.5 * float(fx.heat),
+    drawn.arm(pen.pane(), .{ .at = hand.at, .deg = hand.deg }, .{
+        .heat = how.heat,
+        .shot = how.shot,
+        .load = how.load,
+        .dead = how.dead,
     });
+}
+
+fn flare(pen: Pen, fx: Fx) void {
+    drawn.flare(pen.pane(), fx.drawn());
+}
+
+fn strike(pen: Pen, fx: Fx) void {
+    drawn.strike(pen.pane(), fx.drawn());
 }
 
 const reach = [3][3]f64{ .{ 46, 0, 0 }, .{ 34, 42, 0 }, .{ 30, 36, 46 } };
@@ -212,7 +164,7 @@ fn strains(pen: Pen, fx: Fx) void {
 
 /// the grass laid flat and burnt under his flight
 fn track(pen: Pen, fx: Fx) void {
-    const drawn = fx.size * @min(1, (float(fx.age) + 2) / 7);
+    const far = fx.size * @min(1, (float(fx.age) + 2) / 7);
     const tone: Color = if (fx.age < 7) hot_iron.light(fx.heat) else .wine;
-    hot_iron.scar(pen.c, fx.at[0], fx.at[0] + drawn, 2, 1.2 - float(fx.age) / 36, .{ tone, .rust });
+    hot_iron.scar(pen.c, fx.at[0], fx.at[0] + far, 2, 1.2 - float(fx.age) / 36, .{ tone, .rust });
 }

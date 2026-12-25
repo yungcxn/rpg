@@ -35,6 +35,38 @@ test "map invariants" {
     try t.expectEqual(draw.content_hash(map.w, map.h, map.texels), map.hash);
 }
 
+test "the water knows how far its bank is: none at land, whole px from there, no step in between" {
+    const cells = &game_overworld.grids.cells;
+    var whole: usize = 0;
+    var far: usize = 0;
+    for (0..world_grid.h - 1) |y| for (0..world_grid.w - 1) |x| {
+        const i = y * world_grid.w + x;
+        if (!is_open_water(cells[i])) continue;
+        whole += 1;
+        const bank: layout.Floor = @bitCast(cells[i][1]);
+        const east = cells[i + 1];
+        const south = cells[i + world_grid.w];
+        const across = cells[i + world_grid.w + 1];
+        if (is_open_water(east)) {
+            const beside: layout.Floor = @bitCast(east[1]);
+            try t.expectEqual(bank.north_east, beside.north_west);
+            try t.expectEqual(bank.south_east, beside.south_west);
+        }
+        const at_land = !(is_open_water(east) and is_open_water(south) and is_open_water(across));
+        try t.expectEqual(at_land, bank.south_east == 0);
+        try t.expect(at_land or bank.south_east >= layout.tile_px);
+        try t.expect(bank.south_east <= layout.bank_most);
+        far += @intFromBool(bank.south_east == layout.bank_most);
+    };
+    try t.expect(whole > 1000 and far > 0 and far < whole);
+}
+
+fn is_open_water(cells: [2]u32) bool {
+    const ground: layout.Cell = @bitCast(cells[0]);
+    const over: layout.Cell = @bitCast(cells[1]);
+    return ground.shimmer and !over.present;
+}
+
 test "cover: what hides him is solid; plateaus and woods do, water and signs do not" {
     const world = &game_overworld.built;
     const grids = game_overworld.grids;

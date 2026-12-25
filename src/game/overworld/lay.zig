@@ -5,6 +5,7 @@ const Source = @import("Source.zig");
 const world_grid = @import("../world/grid.zig");
 const land_pack = @import("../art/land/pack.zig");
 const cell = @import("engine:sheet/cell.zig");
+const layout = @import("engine:shader/layout.zig");
 
 const Ground = land_pack.grounds.Ground;
 
@@ -51,6 +52,8 @@ fn ground_of(kind: Source.Kind) ?Ground {
 const beside_reach = 12;
 
 pub fn ground_at(source: *const Source, x: usize, y: usize) Ground {
+    // the sea over the shore is the tide's (engine shader/water.zig), its bed is the flat
+    if (is_tidal_sea(source, x, y)) return .flat;
     if (ground_of(source.kind[y][x])) |ground| return ground;
     for (1..beside_reach) |far| {
         const beside = [_][2]usize{
@@ -62,6 +65,10 @@ pub fn ground_at(source: *const Source, x: usize, y: usize) Ground {
         };
     }
     return .grass;
+}
+
+fn is_tidal_sea(source: *const Source, x: usize, y: usize) bool {
+    return source.kind[y][x] == .sea and source.floor[y][x] != layout.Floor.land;
 }
 
 pub const Cells = [world_grid.h][world_grid.w][2]u32;
@@ -89,7 +96,7 @@ pub fn grounds(
     for (tiles, 0..) |*row, y| for (row, 0..) |*tile, x| {
         tile.* = .{
             .rank = rank_of.get(ground_at(source, x, y)),
-            .deep = is_deep(source.kind[y][x]),
+            .deep = is_deep(source.kind[y][x]) and !is_tidal_sea(source, x, y),
             .level = if (shown[y][x] == rock) rock else source.high[y][x],
         };
     };

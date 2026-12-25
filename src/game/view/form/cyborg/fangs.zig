@@ -14,6 +14,7 @@ const hands_fangs = @import("../../../art/form/cyborg/hands/fangs.zig");
 const fang_blade = @import("../../../art/form/cyborg/fangs/fang_blade.zig");
 const teeth = @import("../../../art/form/cyborg/fangs/teeth.zig");
 const lines = @import("../../../art/form/cyborg/fangs/lines.zig");
+const blink = @import("../../blink.zig");
 const hand_grip = @import("hand_grip.zig");
 const thrown = @import("fangs/thrown.zig");
 
@@ -83,7 +84,7 @@ fn spinner(game: *const Game) ?lines.Ring {
 fn held(pen: anytype, game: *const Game, body: layout.Sprite, level: usize) void {
     const player = &game.player;
     const run = &game.runs.fangs;
-    if (player.mode != .attack or run.spins) return;
+    if (player.mode != .attack or run.spins or blink.off(game)) return;
     const winds = player.mode_ticks < player.spec().windup;
     // back low as he winds up, ahead as he bites
     const angles: [2]f64 = if (winds) .{ 184, 174 } else .{ 24, -26 };

@@ -5,6 +5,7 @@ const spv = std.spirv;
 const layout = @import("engine:shader/layout.zig");
 const push = @import("engine:shader/push.zig");
 const sprite = @import("engine:shader/sprite.zig");
+const water = @import("engine:shader/water.zig");
 
 // the tint varying: the solid tint in its low 4 bits, the status tint (Cell.tint) above them, then
 // a still cell's mix and whether it turns into shade by it
@@ -45,6 +46,12 @@ export fn main() callconv(.spirv_vertex) void {
             tint |= layout.get(layout.Cell, "ticks", s.cell) << layout.mix_shift |
                 layout.get(layout.Cell, "shimmer", s.cell) << layout.fades_shift;
         }
+        // the land's own flat pieces lie under the water, whatever else is flat floats on it
+        if (layout.get(layout.Size, "flat", s.size) != 0) {
+            const on_ground = layout.get(layout.Size, "feet_up", s.size) == 0;
+            const is_land = layout.get(layout.Size, "second_page", s.size) != 0;
+            quad |= layout.put(layout.Quad, "sinks", @intFromBool(is_land and on_ground));
+        } else quad |= layout.put(layout.Quad, "dip", water.dip_of(s, shape));
         // screen sprites are the ui pass's (ui_vertex.zig)
         const skipped = layout.get(layout.Size, "block", s.size) != 0 or
             layout.get(layout.Size, "screen", s.size) != 0;

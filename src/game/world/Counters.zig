@@ -78,6 +78,16 @@ pub fn set_hour(self: *Counters, hours: f32) void {
     self.moon = shifted(self.moon, shift, moon_ticks);
 }
 
+/// `turn` of the way from one high water to the next
+pub fn set_tide(self: *Counters, turn: f32) void {
+    self.tide = @intFromFloat(@mod(turn, 1) * tide_ticks);
+}
+
+/// `turn` of the way from one new moon to the next: 0.5 is full
+pub fn set_moon(self: *Counters, turn: f32) void {
+    self.moon = @intFromFloat(@mod(turn, 1) * moon_ticks);
+}
+
 fn shifted(counter: u32, shift: i32, cycle: u31) u32 {
     return @intCast(@mod(@as(i32, @intCast(counter)) + shift, cycle));
 }

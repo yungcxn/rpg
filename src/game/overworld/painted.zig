@@ -35,7 +35,7 @@ pub fn build(gpa: std.mem.Allocator, builder: *Builder) !void {
     var fallen: Fall.Placed = .{};
     try Fall.build(gpa, land, &fallen);
     builder.cover = builder.solid;
-    var stood: things.Placed = .{ .cover = &builder.cover };
+    var stood: things.Placed = .{ .cover = &builder.cover, .raised = &builder.raised };
     try things.build(gpa, land, &stood);
     close(source, builder);
     for (over.open.items) |at| {

@@ -25,6 +25,9 @@ const tiles = world_grid.w * world_grid.h;
 /// compile 1.4 s
 pub const Grids = extern struct {
     cells: [tiles][2]u32,
+    /// each tile's corners under the tide (layout.Floor), and the tile's own height
+    floor: [tiles]u32,
+    high: [tiles]u8,
     solid: world_grid.Tiles.Solid,
     cover: world_grid.Tiles.Solid,
     ledge: world_grid.Tiles.Solid,
@@ -89,4 +92,5 @@ pub const Overworld = struct {
     pickup_item: []const game_item.Id,
     heart_piece_pos: []const [2]i32,
     map_hash: u64,
+    floor_hash: u64,
 };

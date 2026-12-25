@@ -44,22 +44,12 @@ weapons are parts of the body; the swap key raises the part that leads
   what it ate decides (oil sticks, hay smokes, a lamp blinds): richest, dearest; c plain fire in
   pulses like a bombardier beetle: near the fire scroll and the fighter.
 
-levels, new (2026-12-24, replaces the looks below once one is picked): level 1, face and colours as
-picked, one idea a set. Drawn: maw (the mouth goes on down the neck), sails (wing skin burns off and
-grows back), gate (wings shut before him, a blow throws them open), hatched (four wings, his empty
-hide left standing), sleeper (a second head with a will of its own), tail (comes in late, coils
-round him), flashover (smoke mane, fire runs through it). The kit: workfiles/art/dragon/drake.py.
-second round (gate liked, one new part on the same body too little): from level 2 on all of him
-changes. Drawn, standing only: bars (a gate, the tail its bolt), trap (wings as a mouth), sting
-(tail blade over his head), vulture (torn mantle, hung neck), lance (all swept to a point), fan (a
-frill that bursts open), arches (walks on his wing fingers), furnace (fire behind open ribs).
-answer (2026-12-24): sting liked, but the sting too big, the wings boring, and "the levels across
-add no specialties no particles no details". Why it missed twice: the brief asked for outline and
-stance, one moving thing a set, big shapes before detail and hardly any fire or smoke; level 2 was
-the half way to 3, so no level brought a thing of its own. Third round, not begun: the sting as
-base; per level, written out before drawing: its specialty (what he has or can now), its particles
-(what comes off him, from where), its details (hide, horn, wing, claw). Several ideas for the
-wings.
+levels, picked (2026-12-25): Fire Dust with glowing seams, 1 a whelp, 2 half grown, 3 a young adult
+(kb/design/forms.txt; pictures workfiles/art/picks/dragon-firedust-*; code
+workfiles/art/dragon/free/: red.py, firedust.py, detail.py, the stage free.py). Refused on the
+way, not to be drawn again: his words in taste/forms.txt the dragon. Why three rounds missed: the
+briefs asked for outline and stance, one moving thing a set; no level brought a specialty,
+particles and details of its own.
 
 levels are ages, each opens a part; the body stays the same size (rule: no body grows)
 - young: lean, smooth horns, clean hide, ink and wine; jaws; fire up to 3.

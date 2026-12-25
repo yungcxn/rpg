@@ -26,6 +26,7 @@ const punch_pressed_air = @import("../../../art/form/cyborg/punch/pressed_air.zi
 const punch_sky_charge = @import("../../../art/form/cyborg/punch/sky_charge.zig");
 const sleeve = @import("../../../art/form/cyborg/punch/sleeve.zig");
 const stance = @import("../../../art/form/cyborg/punch/stance.zig");
+const blink = @import("../../blink.zig");
 const hand_grip = @import("hand_grip.zig");
 const float = cyborg_ink.float;
 
@@ -47,6 +48,7 @@ pub fn add(
     if (player.in_hand() != .punch and !punch.awake) return;
     var scratch: Scratch = undefined;
     const move = Punch.move_of(player);
+    const gone = blink.off(game);
     const feet = hand_grip.feet_of(body);
     const f = player.mode_ticks / stance.frame_ticks;
 
@@ -54,16 +56,18 @@ pub fn add(
     air_behind(layer.pen(), &scratch, punch, game.tick);
     scratch.begin(.{ feet[0] - window / 2, feet[1] - window / 2 }, .{ window, window });
     const arm: ?Arm = if (move) |now| .of(now, f, feet, player.dir, player.gain) else null;
-    if (arm) |shown| if (shown.behind) shown.draw(layer.pen(), &scratch);
+    if (arm) |shown| if (shown.behind and !gone) shown.draw(layer.pen(), &scratch);
     layer.put(sorted, feet_key - over_body);
 
     // the same corner, nothing drawn yet
     layer.begin(.{ @floatFromInt(layer.corner[0]), @floatFromInt(layer.corner[1]) });
     if (arm) |shown| {
         if (now_ram(move)) |stage| swing(layer.pen(), &scratch, feet, stage, f, player.dir);
-        if (!shown.behind) shown.draw(layer.pen(), &scratch);
-        if (shown.head_over) head(layer.pen(), body, player.dir, shown.spot);
-    } else if (player_look.loading(player) != null) raised(layer.pen(), &scratch, player, body);
+        if (!shown.behind and !gone) shown.draw(layer.pen(), &scratch);
+        if (shown.head_over and !gone) head(layer.pen(), body, player.dir, shown.spot);
+    } else if (player_look.loading(player) != null and !gone) {
+        raised(layer.pen(), &scratch, player, body);
+    }
     blows(layer.pen(), &scratch, punch, game.tick, arm);
     layer.put(sorted, feet_key + over_body);
 }

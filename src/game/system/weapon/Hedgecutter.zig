@@ -6,7 +6,6 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const Mobs = @import("../../entity/Mobs.zig");
 const half_tile = layout.tile_px / 2;
-const game_overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
 const fight_hit = @import("../fight/hit.zig");
 const art_ground = @import("../../art/ground.zig");
@@ -104,7 +103,8 @@ pub fn raise(self: *Hedgecutter, scene: Scene, box: [4]i32) void {
         const at = [2]u16{ @intCast(tile[0]), @intCast(tile[1]) };
         wall.at[k] = at;
         const i = tile_index(at);
-        if (!scene.solid.isSet(i) and !game_overworld.grids.shallow.isSet(i)) wall.waiting.set(k);
+        const middle = fixed.px(Mobs.tile_mid(tile));
+        if (!scene.solid.isSet(i) and !scene.wetness.is_water(middle)) wall.waiting.set(k);
     }
     if (wall.waiting.count() == 0) return;
     rise_clear(scene, &wall);

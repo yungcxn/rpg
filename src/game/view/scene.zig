@@ -8,6 +8,7 @@ const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 const palette = @import("palette");
 const lighting = @import("../world/lighting.zig");
+const Wet = @import("../overworld/Wet.zig");
 const weather = @import("../world/weather.zig");
 const game_overworld = @import("../overworld.zig");
 const Game = @import("../Game.zig");
@@ -25,14 +26,14 @@ const camera = @import("camera.zig");
 const view_form_vampire = @import("form/vampire.zig");
 const blood_shield = @import("form/blood_shield.zig");
 const vampire_talons = @import("form/vampire/talons.zig");
-const bite = @import("form/vampire/bite.zig");
+const vampire_bite = @import("form/vampire/bite.zig");
 const drain = @import("form/vampire/drain.zig");
 const focus = @import("fight/focus.zig");
 const Layer = @import("fight/Layer.zig");
 const sets = @import("form/vampire/sets.zig");
 const arms = @import("form/cyborg/arms.zig");
 const wisps = @import("form/cyborg/wisps.zig");
-const fight_wellchain = @import("fight/wellchain.zig");
+const chain_links = @import("chain_links.zig");
 const rewind = @import("fight/rewind.zig");
 const entity_mob = @import("../entity/mob.zig");
 const rain = @import("world/rain.zig");
@@ -40,6 +41,9 @@ const leaf = @import("world/leaf.zig");
 const view_mob_kite = @import("mob/kite.zig");
 const view_mob = @import("mob.zig");
 const view_mob_loose = @import("mob/loose.zig");
+const view_mob_butcher = @import("mob/butcher.zig");
+const view_mob_sackman = @import("mob/sackman.zig");
+const view_mob_lumberjack = @import("mob/lumberjack.zig");
 const fight_shield = @import("fight/shield.zig");
 const fight_numbers = @import("fight/numbers.zig");
 const view_fight_status = @import("fight/status.zig");
@@ -77,11 +81,12 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     entity_mob.max * (2 * view_mob.bar_w + 2) +
     entity_mob.max * fight_shield.sprites_most + view_mob_tripod.max_sprites +
     view_form_vampire.max_sprites + blood_shield.max_sprites + vampire_talons.max_sprites +
-    bite.max_sprites + drain.max_sprites + sets.max_sprites + arms.max_sprites + wisps.max_sprites +
-    view_form_pirate_flag.max_sprites +
-    focus.max_sprites + zap.max_sprites +
-    fight_wellchain.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
-    fight_ebur.max_sprites + view_mob_loose.max_sprites + entity_mob.max + spray.max_sprites;
+    vampire_bite.max_sprites + drain.max_sprites + sets.max_sprites + arms.max_sprites +
+    wisps.max_sprites + view_form_pirate_flag.max_sprites + focus.max_sprites + zap.max_sprites +
+    chain_links.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
+    fight_ebur.max_sprites + view_mob_loose.max_sprites + entity_mob.max +
+    view_mob_butcher.max_sprites + view_mob_sackman.max_sprites +
+    view_mob_lumberjack.max_sprites + view_mob_lumberjack.max_trees + spray.max_sprites;
 const most_ground = 192 + view_mob_loose.max_sprites + entity_mob.max +
     fight_thunder.max_sprites + fight_glove.max_ground;
 
@@ -126,12 +131,13 @@ pub fn sprites(
     const wade = view_player.add(&sorted, game, look, fight_seen);
     effect.add_shots(&sorted, game);
     effect.add_nova(&sorted, &game.ring);
-    view_player.add_ripple(&sorted, &game.player, look);
+    view_player.add_ripple(&sorted, &game.player, .of(&game.counters), look);
     thing.add_objects(&sorted, &game.progress, &game.carry, cam, view);
     fight.add(&sorted, fight_seen);
     thing.add_dummy(&sorted, &game.dummy, cam, view);
     add_mobs(&sorted, game, cam, view);
     view_mob_loose.add(&sorted, &game.loose, cam, view);
+    view_mob_lumberjack.add_trees(&sorted, &game.grove, game.tick, cam, view);
     fight_numbers.add(&sorted, &game.mobs, &game.numbers, game.tick);
     thing.add_loose(&sorted, &game.parts, &game.carry, cam, view);
     thing.add_interactables(&sorted, &game.progress, cam, view);
@@ -557,6 +563,7 @@ pub fn frame(
         .fog = sky.of(.fog),
         .gust = sky.gusts(),
         .veil = game.juice.focus.veil(game.tick),
+        .tide = Wet.level(&game.counters),
     };
 }
 
