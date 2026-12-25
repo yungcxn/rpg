@@ -1,4 +1,4 @@
-# body_colony.py: three new bodies for the Colony: cowl (a white pitcher, a dark thing in it), masks (a dark one under a long white face, then two, three), drift (a white
+# body_colony.py: three new bodies for the Colony: cowl (a white pitcher plant, a dark thing in it), masks (a dark one under a long white face, then two, three), drift (a white
 # float, the face looks out of it). drawn parts in parts/ (draw/<kind>.py); here they lean, step, reach, swing. right and down; up falls back to down
 import functools, math, sys
 import alien, scene, body
@@ -23,7 +23,7 @@ def push(kind, p, f):                               # how far a px at height y h
     return lambda y: (-(y - h) * k if y < h else 0, s if y < h else s * y / h)
 def arm(kind, level, f, hand, which, p):
     if kind not in KINDS: return _arm(kind, level, f, hand, which, p)
-    g = 'right' if f == 'right' else 'down'; a = SH[kind][g][which]; dx, dy = push(kind, p, f)(a[1]); a = (a[0] + dx, a[1] + dy); far = which and f == 'right'; L = dict(cowl=(11, 17, 18), masks=(20, 20, 20), drift=(14, 18, 20))[kind][level - 1]; h = alien.reach(a, hand, L); px = {}; T = 'nn' if far else 'bn'
+    g = 'right' if f == 'right' else 'down'; a = SH[kind][g][which]; dx, dy = push(kind, p, f)(a[1]); a = (a[0] + dx, a[1] + dy); far = which and f == 'right'; L = dict(cowl=(16, 18, 18), masks=(20, 20, 20), drift=(14, 18, 20))[kind][level - 1]; h = alien.reach(a, hand, L); px = {}; T = 'nn' if far else 'bn'
     if f == 'up': a = (-a[0], a[1])
     d = math.dist(a, h) or 1; end = (math.floor(h[0] + .5), math.floor(h[1] + .5))
     if kind == 'drift':                             # no bones: an arm of the sea, thick where it comes out, frilled, curled at its end
@@ -68,8 +68,11 @@ def cell(kind, level, f, p, held=None, off=None, under=None, over=None):
             px = alien.moved(px, dx, dy); feet = p.feet or ((0, 0), (0, 0)); own.update(stepped(px, HIP[kind], feet, p.sink)); continue
         px = alien.moved(px, dx, dy)
         if g == 'leaf':                             # the strips of the lid, each about its own root, stiffer the shorter
-            r = (0, -23) if side else (0, -24); s_ = 1 if side else (-1 if sum(x for x, _ in px) < 0 else 1); px = swung(px, r, turn * (.8 if side else .5) * s_, drag * (.7 if side else 0))
-        if g == 'kin': r = (-7, -22) if n in ('neck2', 'second') or not side else (-6, -12); r = (-r[0], r[1]) if n in ('neck3', 'third') and not side else r; px = swung(px, r, turn * (.45 if side else (.4 if r[0] < 0 else -.4)), drag * .8)
+            r = ((-7, -17) if side else (-8, -18)) if level < 3 else (0, -23) if side else (0, -24); s_ = 1 if side else (-1 if sum(x for x, _ in px) < 0 else 1); px = swung(px, r, turn * (.8 if side else .5) * s_, drag * (.7 if side else 0))
+        if n == 'lid' and level < 3:                # its hook hangs free: the further out, the later it comes and the deeper it nods
+            q = max(-3, min(4, turn * .16 + abs(drag) * .3)) + (0, 0, 0, 1, 1, 1, 0, 0)[(i + 6) % 8]; px = {(x, y + round(q * min(1, max(0, x - 2) / 15) ** 1.6)): c for (x, y), c in px.items()}
+        if g == 'kin': r = (-7, -22) if n in ('neck2', 'second') or not side else (2, -14); r = (-r[0], r[1]) if n in ('neck3', 'third') and not side else r; px = swung(px, r, turn * ((.45 if r[0] < 0 else -.3) if side else (.4 if r[0] < 0 else -.4)), drag * .8)
+        if side and n in ('neck3', 'third'): q = p.lean * 16; px = {(x + round(q if n == 'third' else q * max(0, min(1, (x + 2) / 12))), y): c for (x, y), c in px.items()}      # he bends over it: it goes ahead of his chin
         if g == 'hang': r = (sum(x for x, y in px if y < min(b for _, b in px) + 2) / max(1, len([1 for x, y in px if y < min(b for _, b in px) + 2])), min(y for _, y in px) - (8 if n.startswith('bud') else 0)); px = swung(px, r, -turn * .5, drag)
         if kind == 'drift' and puff and g == 'trunk':      # the float draws in and swells
             sx, sy = 1 + puff * .16, 1 - puff * .16; box = [min(x for x, _ in px), max(x for x, _ in px), min(y for _, y in px), max(y for _, y in px)]; w = {}
@@ -78,11 +81,13 @@ def cell(kind, level, f, p, held=None, off=None, under=None, over=None):
                     c = px.get((round(x / sx), round((y + 16) / sy - 16)))
                     if c: w[x, y] = c
             px = w
-        h = p.head if g == 'head' or kind == 'drift' and g == 'trunk' else (p.head[0] * .5, p.head[1] * .5) if g == 'leaf' else (0, 0)
-        if g in ('head', 'leaf') and not (g == 'leaf' and abs(p.lean) < .01): a, b = go(-22); px = {(x + round(a + h[0]), y + round(b + h[1])): c for (x, y), c in px.items()}      # a face never shears
+        h = p.head if g == 'head' or kind == 'drift' and g == 'trunk' else p.head if g == 'leaf' else (0, 0)
+        if n == 'lid' and level == 1:               # one piece with the belly: its foot bends with it, its top goes with the head
+            a, b = go(-22); m = lambda y: max(0, min(1, (-y - 15) / 14)); px = {(x + round(lerp(go(y)[0], a + h[0], m(y))), y + round(lerp(go(y)[1], b + h[1], m(y)))): c for (x, y), c in sorted(px.items())}
+        elif g in ('head', 'leaf') and not (g == 'leaf' and abs(p.lean) < .01): a, b = go(-22); px = {(x + round(a + h[0]), y + round(b + h[1])): c for (x, y), c in px.items()}      # a face never shears
         elif kind == 'drift' and n in ('face', 'look'): a, b = go(-20); px = {(x + round(a + h[0]), y + round(b + h[1])): c for (x, y), c in px.items()}
         else: px = {(x + round(go(y)[0] + h[0]), y + round(go(y)[1] + h[1])): c for (x, y), c in px.items()}
-        if g == 'head' and abs(p.tilt) > 3: px = scene.rot(Cell({(x, y + 17): c for (x, y), c in px.items()}), p.tilt).px; px = {(x, y - 17): c for (x, y), c in px.items()}
+        if g == 'head' and abs(p.tilt) > 3 and not (n == 'lid' and level == 1): px = scene.rot(Cell({(x, y + 17): c for (x, y), c in px.items()}), p.tilt).px; px = {(x, y - 17): c for (x, y), c in px.items()}
         (late if g in ('arm', 'armfar') and q['z'] > 6 else own).update(px)
     own.update(late); out.update(ink(own))
     for w, g in hands:
@@ -107,15 +112,15 @@ def live(s):
     p.lean += -a / 95; p.sink += sk + ahead * .05 + (0 if r else abs(a) * .06); p.tilt += tl * dict(cowl=.9, masks=.8, drift=0)[s.kind] * r; p.head = (p.head[0] + ahead * dict(cowl=.13, masks=.07, drift=.05)[s.kind] * r, p.head[1] + (0 if r else ahead * .07)); p.hang = {**p.hang, 'all': h}
     if r and s.kind != 'drift' and not p.feet and abs(a) > 8: q = max(-6, min(6, -a * .16)); p.feet = ((-abs(q) * .6, 0), (abs(q) * .8, 0))      # he plants himself for it
     return p
-def go(s, *a, **k):                                 # what drifts raises no sand, the grass bows under it
-    if s.kind != 'drift': yield from _go(s, *a, **k); return
+def go(s, *a, **k):                                 # none of them raises sand: the grass bows under the float, roots and feet tear it up
+    if s.kind not in KINDS: yield from _go(s, *a, **k); return
     G = _go(s, *a, **k); n = 0
     while True:
         s.c.dust = lambda *a, **k: None
         try: next(G)
         except StopIteration: return
         finally: del s.c.dust
-        n += 1; n % 9 == 4 and s.c.burst('turf', s.x - 5 * s.f, s.y, 0, 2, .7, 180 if s.f > 0 else 0, 70, lift=.8, shape='leaf', rest=12, glow=False); yield
+        n += 1; n % (9 if s.kind == 'drift' else 6) == 4 and s.c.burst('turf', s.x - 5 * s.f, s.y, 0, 2 if s.kind == 'drift' else 4, .7 if s.kind == 'drift' else 1.1, 180 if s.f > 0 else 0, 70, lift=.8, shape='leaf', rest=12, glow=False); yield
 scene.Alien.__init__, scene.Alien.tick, scene.Alien.live, scene.Alien.go = init, tick, live, go
 def _cowl(s, n, q, k, run):                         # it pulls its roots out one after the other, the lid nods behind its step
     w = q * math.tau / (24 if run else 17); a, b = math.sin(w), math.cos(w); r = 5.5 if run else 3.6; return dict(sink=(1.4 if run else .4) * k + abs(b) * .9, lean=(.34 if run else .12) * k + .05 * a * k, head=((1.5 if run else .6) * k, .7 * abs(a) * k), feet=((-r * a, -3 * max(0, b)), (r * a, -3 * max(0, -b))), hang=dict(all=dict(turn=((10 if run else 4) + 5 * a) * k)))

@@ -41,7 +41,7 @@ pub fn lay(
             .{ pack.feet[0], pack.feet[1] },
         ) orelse return error.PlayerFrameEmpty;
         const at = level * lines.items.len + frame;
-        body[at] = placed.body;
+        body[at] = try placed.low();
         foot[at] = .{ placed.feet_x, placed.feet_up };
         hand[at] = line.reach[level].hand;
         off[at] = line.reach[level].off;

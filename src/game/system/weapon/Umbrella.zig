@@ -20,7 +20,7 @@ struck: Shots.Struck = .empty,
 first: u32 = 0,
 // the drops sent off since it clapped shut
 sent: u8 = 0,
-flight: Flight = .{},
+flight: UmbrellaFlight = .{},
 marks: [marks_most]Mark = @splat(.{}),
 next_mark: u8 = 0,
 // the move's tick acted on last: a hit stop holds his tick, not the systems'
@@ -42,8 +42,8 @@ const Scene = @import("../Scene.zig");
 const Context = @import("Context.zig");
 const Staff = @import("Staff.zig");
 const arm_sound = @import("arm_sound.zig");
-const point = @import("Umbrella/point.zig");
-const Flight = @import("Umbrella/Flight.zig");
+const point = @import("point.zig");
+const UmbrellaFlight = @import("Umbrella/Flight.zig");
 const Volley = fight_form_cyborg_umbrella.Volley;
 
 /// the drops a cloth holds, by level
@@ -258,6 +258,7 @@ fn stands_free(player: *Player) void {
     switch (player.arms.stance) {
         .braced, .heels => player.arms.stance = .none,
         .none, .leads, .stands, .backs, .sidles, .caught => {},
+        .bears, .leans_back, .leans_ahead => {},
     }
 }
 

@@ -43,9 +43,12 @@ def worn(level, states, f, pose):
             g, az, el, gr, lift, load, fat, bend, roll, t, fist = q; T = R.Tree(level, 0, load, True); T.fat, T.bend, T.roll, T.t, T.fist = fat, list(bend), roll, t, fist; T.tw = turn(f, az)
             m = Bite.__new__(Bite); m.__dict__.update(kept=f, level=level, T=T, az=az, el=el, gr=gr, lift=lift, x=0, y=0, F=F, p=pose, over=[], tint=None, where={}, raw=lambda: {**plain, R.DEP: dep}, grip_=lambda: g)
             out[n] = {k: c for k, c in m.cell().px.items() if plain.get(k) != c}
+            if level == 3 and 'crow0' not in out: out.update(crows([(x, lift - up) for x, up in m.where.get('seats', [])], f))
         px['lay'] = out
     return None, draw
-def finish(px, k, f, level, at): return {'': {q: c for q, c in px.items() if q != 'lay'}, **{a: b for n, v in px['lay'].items() for a, b in split(f'tree{n}', v).items()}}
+def crows(seats, f):                                 # level 3: each of the three as it sits on its twig, a layer of its own, gone while it flies
+    return {f'crow{j}': {((-a if f == 'right' else a) + round(x), b + round(y)): c for (a, b), c in R.CROW['sit'].items()} for j, (x, y) in enumerate(seats)}
+def finish(px, k, f, level, at): return {'': {q: c for q, c in px.items() if q != 'lay'}, **{a: b for n, v in px['lay'].items() for a, b in (split(f'tree{n}', v) if isinstance(n, int) else {n: v}).items()}}
 WEAR['tree'], FINISH['tree'] = worn, finish
 def film(level, script, f, loads=None):              # the script once with every load; a frame's tree goes to the layer of the load it has then
     runs = []; steep(f)

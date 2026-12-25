@@ -51,7 +51,7 @@ const Grind = @import("Fangs/Grind.zig");
 const Clash = @import("Fangs/Clash.zig");
 const winch = @import("Fangs/winch.zig");
 
-const Stuck = struct { live: bool = false, mob: u8 = 0, left: u16 = 0 };
+const Stuck = struct { live: bool = false, mob: u8 = 0, left: u16 = 0, strays: u8 = 0 };
 const Flight = struct { live: bool = false, tick: u32 = 0, at: @Vector(2, i32) = .{ 0, 0 } };
 pub const Spot = struct { live: bool = false, tick: u32 = 0, x: f32 = 0, y: f32 = 0 };
 pub const Mark = struct { live: bool = false, tick: u32 = 0, x: f32 = 0, y: f32 = 0, big: u8 = 0 };
@@ -530,7 +530,7 @@ fn tow(self: *Fangs, context: Context, ticks: u32) void {
         const away = at - holder;
         const loose = @min(fixed.len(away), leash_px * fixed.one);
         const to = holder + fixed.scale(fixed.unit_or(away, .{ 0, 0 }), loose);
-        foe.hold(scene, fang.mob, to, 6 * fixed.one);
+        if (!drawn(scene, fang, to, 6)) continue;
         if (ticks % 2 == 0) self.leave_spot(scene.tick, scene.mobs, fang.mob);
         if (ticks % 12 != 0) continue;
         // what it is dragged into is hit; at level 2 the first small one hangs on too
@@ -590,7 +590,18 @@ fn pass(self: *Fangs, context: Context) void {
     const scene = context.scene;
     const aside = fixed.from_px(.{ 0, 8 });
     const to = before(scene.player, 20) + aside;
-    for (self.stuck) |fang| if (fang.live) foe.hold(scene, fang.mob, to, 7 * fixed.one);
+    for (&self.stuck) |*fang| if (fang.live) {
+        _ = drawn(scene, fang, to, 7);
+    };
+}
+
+// `px` a tick on the line to `to`; false: what does not come along the fang falls out of
+fn drawn(scene: Scene, fang: *Stuck, to: @Vector(2, i32), px: i32) bool {
+    const step_px = px * fixed.one;
+    if (foe.keeps(scene, fang.mob, to, step_px, &fang.strays, foe.strays_most)) return true;
+    fang.live = false;
+    winch.say(scene, "land");
+    return false;
 }
 
 /// past him and off ahead; two on two fangs meet in one point
@@ -713,4 +724,5 @@ fn quarter_of(dir: SheetStrip.Dir) usize {
 
 test {
     _ = @import("test_fangs.zig");
+    _ = @import("test_held.zig");
 }

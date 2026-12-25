@@ -623,9 +623,10 @@ fn turning(self: *Staff, context: Context, ticks: u32) void {
 fn thrown(self: *Staff, context: Context) void {
     const scene = context.scene;
     const player = scene.player;
-    const turns = player.mode == .attack and player.move == .light4 and
+    const stabs = player.mode == .attack and player.move == .light4;
+    const turns = stabs and
         player.mode_ticks <= fight_form_cyborg_staff.wheel_turns[player.gain];
-    self.caught.step(scene, turns);
+    self.caught.step(scene, stabs, turns);
     for (&self.caught.shots) |*shot| {
         if (shot.phase != .flies) continue;
         const before = shot.struck.count();

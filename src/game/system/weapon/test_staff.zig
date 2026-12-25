@@ -10,7 +10,8 @@ const test_util = @import("../test_util.zig");
 const recipe = @import("recipe");
 const combat = @import("../../fight/combat.zig");
 const Beat = @import("../../fight/form/cyborg/staff.zig").Beat;
-const Action = @import("../../input/control.zig").Action;
+const input_control = @import("../../input/control.zig");
+const Action = input_control.Action;
 
 fn armed(level: u2) Game {
     var game: Game = Game.init();
@@ -202,6 +203,26 @@ test "staff: a shot from behind and a claw pass the wheel, and one left early dr
     game.step(.empty);
     game.step(.empty);
     try t.expect(shot.phase == .lies);
+}
+
+test "staff: struck as his shots run to its point they fall, the stab that flings them never came" {
+    for ([_]?Action{ null, .attack, .heavy }) |next| {
+        var game = armed(3);
+        wheel(&game);
+        shoot_at_him(&game, 60);
+        const shot = &game.runs.staff.caught.shots[0];
+        for (0..90) |_| if (shot.phase != .gathers) game.step(.empty);
+        try t.expect(shot.phase == .gathers);
+        const from = game.player.feet_middle() + fixed.from_px(.{ -20, 0 });
+        const keys: input_control.Actions = if (next) |press| test_util.press(press) else .empty;
+        game.step(keys);
+        game.vitals.hurt_cool = 0;
+        try t.expect(hurt.by_mob(game.make_scene(), 5, from, .claw));
+        for (0..24) |_| {
+            game.step(keys);
+            try t.expect(shot.phase != .flies);
+        }
+    }
 }
 
 test "staff: at level three the fire leaps from the foe it strikes to one beside the line" {

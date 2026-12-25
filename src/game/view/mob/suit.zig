@@ -205,8 +205,11 @@ pub fn add_loose(
             const back = [2]f32{ at[0], at[1] - behind };
             const low: f32 = if (wisp) 2 else before;
             const front = [2]f32{ at[0], at[1] + low };
-            sorted.add_keyed(cell.flat(posed.loose(.suit, far[look], back, 0)), back[1]);
-            sorted.add_keyed(cell.flat(posed.loose(.suit, near[look], front, heave)), front[1]);
+            // poison keeps its purple in shade and by night
+            const far_half = cell.unlit(cell.flat(posed.loose(.suit, far[look], back, 0)));
+            const near_half = cell.unlit(cell.flat(posed.loose(.suit, near[look], front, heave)));
+            sorted.add_keyed(far_half, back[1]);
+            sorted.add_keyed(near_half, front[1]);
         },
     }
 }

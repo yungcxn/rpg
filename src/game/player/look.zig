@@ -11,6 +11,7 @@ const fight_form_vampire = @import("../fight/form/vampire.zig");
 const Player = @import("../Player.zig");
 const Pose = @import("Pose.zig");
 const player_form_pirate = @import("form/pirate.zig");
+const player_form_wolf = @import("form/wolf.zig");
 const art_form_vampire = @import("../art/form/vampire.zig");
 const art_player = @import("../art/player.zig");
 const player_pack = @import("../art/player/pack.zig");
@@ -71,6 +72,7 @@ fn holds_cat(player: *const Player) bool {
 /// clockwise back to it, as the rake strikes)
 pub fn shown_dir(player: *const Player) SheetStrip.Dir {
     if (player.mode != .attack) return player.dir;
+    if (player.arms.looks) |dir| return dir;
     const move_spec = player.spec();
     return turned(player, move_spec, Pose.poses.getPtrConst(move_spec.motion).rounds);
 }
@@ -87,7 +89,7 @@ fn turned(player: *const Player, move_spec: combat.Spec, rounds: u8) SheetStrip.
 // an arm's own body for the move; none drawn yet: he stands
 fn arm_strip(player: *const Player) SheetStrip {
     const shown = arm_body(player) orelse return player.shape().look.idle.get(player.dir);
-    return shown.strips.get(player.dir);
+    return shown.strips.get(shown_dir(player));
 }
 
 /// the body under an arm that shows its load over him; null: he shows no load now
@@ -161,7 +163,6 @@ pub fn pose(player: *const Player) *const Pose {
 
 pub fn blade_block(player: *const Player) art_player.sword.Source {
     const move_spec = player.spec();
-    if (move_spec.motion == .pounce) return art_player.sword.pounce;
     const blade = blade_class(player);
     const whirling = player.mode == .attack and move_spec.whirling(player.mode_ticks);
     if (whirling) if (art_player.sword.whirl(blade)) |whirl| return whirl;
@@ -198,21 +199,30 @@ pub fn draws_own_blade(weapon: combat.Weapon) bool {
 // the move's own crescent, when its class has one drawn
 pub fn smeared(player: *const Player) ?art_player.sword.Source {
     const move_spec = player.spec();
-    if (move_spec.motion == .pounce) return null;
     return art_player.sword.smeared(blade_class(player), move_spec.smear);
 }
 
+/// the frames of the walk or run shown that a foot comes down on
+pub fn contacts(player: *const Player) [2]u8 {
+    if (player.form == .wolf) return player_form_wolf.contacts(player);
+    return player.shape().look.steps;
+}
+
 pub fn frame(player: *const Player) u32 {
-    if (player.drawn_id() == .pirate) return player_form_pirate.shown(player).at;
-    return frame_of(player, strip(player));
+    return switch (player.drawn_id()) {
+        .pirate => player_form_pirate.shown(player).at,
+        .wolf => player_form_wolf.shown(player).at,
+        .human, .cyborg, .vampire, .leopard => frame_of(player, strip(player)),
+    };
 }
 
 /// the foot of a walk's or a run's stride that is down, for the plants it brushes
 pub fn stride_half(player: *const Player) u1 {
-    const frames = if (player.drawn_id() == .pirate)
-        player_form_pirate.shown(player).strip.count
-    else
-        strip(player).frames;
+    const frames = switch (player.drawn_id()) {
+        .pirate => player_form_pirate.shown(player).strip.count,
+        .wolf => player_form_wolf.shown(player).strip.count,
+        .human, .cyborg, .vampire, .leopard => strip(player).frames,
+    };
     return @intFromBool(frame(player) * 2 >= frames);
 }
 
@@ -347,10 +357,11 @@ pub fn sprite(player: *const Player) layout.Sprite {
 
 pub fn sprite_at(player: *const Player, alpha: f32) layout.Sprite {
     const at = player.drawn_at(alpha);
+    const aside = player.arms.aside;
 
     return cell.sprite(
-        at[0] - overhang(player),
-        at[1],
+        at[0] + aside[0] - overhang(player),
+        at[1] + aside[1],
         body_cell(player).cell,
         player.drawn_form().tiles_wide,
         2,
@@ -362,7 +373,9 @@ const BodyCell = struct { cell: u32, w: u8, h: u8 };
 
 // the body's cell on the sheet: a strip's own, the vampire's where his level's png was laid
 fn body_cell(player: *const Player) BodyCell {
-    if (player.drawn_id() == .pirate) return .{ .cell = cell.empty, .w = 1, .h = 2 };
+    if (player.drawn_id() == .pirate or player.drawn_id() == .wolf) {
+        return .{ .cell = cell.empty, .w = 1, .h = 2 };
+    }
     const body = strip(player);
     const source = body.cell(frame_of(player, body));
     if (player.drawn_id() != .vampire) return .{ .cell = source, .w = body.w, .h = body.h };
@@ -382,6 +395,7 @@ pub fn drawn(
     placed: layout.Sprite,
 ) layout.Sprite {
     if (player.drawn_id() == .pirate) return player_form_pirate.sprite(player, placed);
+    if (player.drawn_id() == .wolf) return player_form_wolf.sprite(player, placed);
     if (player.drawn_id() == .human) {
         return worn(player, shown_cell(player), placed) orelse on_sheet(player, placed);
     }

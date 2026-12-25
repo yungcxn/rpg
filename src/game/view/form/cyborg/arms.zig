@@ -81,6 +81,51 @@ test {
     }
 }
 
+test "a foe an arm throws or holds up is drawn higher, its shadow stays where it stands" {
+    const t = std.testing;
+    const test_util = @import("../../../system/test_util.zig");
+    const view_mob = @import("../../mob.zig");
+    var game: Game = Game.init();
+    _ = test_util.mob_target(&game, 40);
+    game.tick = 100;
+    const thrown: @TypeOf(game.runs.iron.tosses.list[0]) = .{
+        .live = true,
+        .mob = 0,
+        .tick = 80,
+        .up = 20,
+        .ticks = 40,
+    };
+    for (std.enums.values(enum { iron, punch, thrower, pipe, wheel })) |arm| {
+        var held = game;
+        switch (arm) {
+            .iron => {
+                held.runs.iron.awake = true;
+                held.runs.iron.tosses.list[0] = thrown;
+            },
+            .punch => held.runs.punch.tosses.list[0] = thrown,
+            .wheel => {
+                held.runs.wheel.awake = true;
+                held.runs.wheel.tosses.list[0] = thrown;
+            },
+            .thrower => {
+                held.runs.thrower.awake = true;
+                held.runs.thrower.tosses.list[0] = thrown;
+            },
+            .pipe => {
+                held.runs.pipe.awake = true;
+                held.runs.pipe.ball = .{ .state = .rolls, .r = 14, .count = 1 };
+                held.runs.pipe.ball.taken[0] = 0;
+            },
+        }
+        const stands = view_mob.sprite(&held, 0);
+        var sprite = stands;
+        lift(&held, 0, &sprite);
+        errdefer std.debug.print("{t} {d} {d}\n", .{ arm, stands.y, sprite.y });
+        try t.expect(sprite.y <= stands.y - 5);
+        try t.expectEqual(cull.feet(stands), cull.feet(sprite));
+    }
+}
+
 test "every arm: a hand and a drawn cell for each of its bodies, as its list stands now" {
     const t = std.testing;
     const drawn = @import("../../../art/form/cyborg/drawn.zig").arms;
@@ -175,8 +220,12 @@ test "every playable arm: struck again he blinks, and what he holds goes with hi
             var sorted = buffers.sorted();
             const at = fixed.px_float(game.player.pos);
             add(&sorted, &game, .{ .draw_t = 1 }, .{ at[0] - 100, at[1] - 60 });
-            errdefer std.debug.print("{t} {t}: {d} sprites\n", .{ arm, dir, sorted.n });
-            try t.expectEqual(off, sorted.n == 0);
+            // a furrow in the grass, keyed under all who stand on it, is not his to blink
+            const grass = at[1] - 60;
+            var his: usize = 0;
+            for (sorted.items[0..sorted.n]) |item| his += @intFromBool(item.key > grass + 1);
+            errdefer std.debug.print("{t} {t}: {d} sprites\n", .{ arm, dir, his });
+            try t.expectEqual(off, his == 0);
         };
     }
 }

@@ -151,6 +151,10 @@ fn further_out(builder: *Builder) void {
     for ([_][2]i32{ .{ 436, 268 }, .{ 433, 267 }, .{ 434, 270 } }) |at| {
         builder.mob(.wolves, at[0], at[1]);
     }
+    for ([_][2]i32{ .{ 410, 710 }, .{ 407, 709 }, .{ 411, 712 } }) |at| {
+        builder.mob(.vultures, at[0], at[1]);
+    }
     builder.mob(.hellhound, 860, 385);
     builder.mob(.gunslinger, 925, 344);
+    builder.mob(.beekeeper, 472, 574);
 }

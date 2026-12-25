@@ -71,6 +71,7 @@ pub fn renderer_config() draw.Config {
         .bodies = sim.base_sheet.bodies,
         .tints = sim.base_sheet.tints,
         .mix = sim.base_sheet.day_coat,
+        .stiff = sim.base_sheet.stiff,
     };
 }
 

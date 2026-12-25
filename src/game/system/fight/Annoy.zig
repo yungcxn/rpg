@@ -8,12 +8,13 @@ const use = @import("../world/use.zig");
 const fixed = @import("engine:fixed.zig");
 const Crewman = @import("../../entity/Crewman.zig");
 const Hood = @import("../../entity/Hood.zig");
+const Blinds = @import("../../entity/Blinds.zig");
 const entity_mob = @import("../../entity/mob.zig");
 
 const Annoy = @This();
 
-/// `away`: a point away from a flare's light, or where one under a hood stumbles to; `man`: of the
-/// pirate's crew
+/// `away`: a point away from a flare's light, or where one under a hood or in the werewolf's night
+/// stumbles to; `man`: of the pirate's crew
 pub const Aim = union(enum) { player, away: @Vector(2, i32), bait, mob: u8, man: u8 };
 
 const max_sources = entity_mob.max + 1 + Crewman.most;
@@ -25,9 +26,12 @@ at: [max_sources]@Vector(2, i32) = undefined,
 reach: [max_sources]i32 = undefined,
 who: [max_sources]u8 = undefined,
 n: u8 = 0,
-// the pirate's crew, and the hoods of his flag
+// the pirate's crew and the hoods of his flag, whom the werewolf's night blinds
 men: []const Crewman = &.{},
 hoods: []const Hood = &.{},
+blinds: *const Blinds = &.{},
+// who was bitten in the leg by the werewolf's pack turns to the wolf that did it
+bitten: *const Blinds = &.{},
 
 /// once a tick before the mobs move: every annoying mob standing, the bait and the crew's men
 pub fn gather(self: *Annoy, scene: Scene) void {
@@ -64,6 +68,8 @@ fn put_reaching(self: *Annoy, at: @Vector(2, i32), reach: i32, who: u8) void {
 pub fn aim(self: *const Annoy, scene: Scene, i: usize, player_at: @Vector(2, i32)) Aim {
     if (use.shied(scene, i, player_at)) |away| return .{ .away = away };
     if (Hood.blind(self.hoods, i)) |stumbles| return .{ .away = stumbles };
+    if (self.blinds.gropes(i)) |gropes| return .{ .away = gropes };
+    if (self.bitten.gropes(i)) |biter| return .{ .away = biter };
     const mobs = scene.mobs;
     const own = self.nearest(mobs.middle(i), i);
     const by_mob = own != null and self.who[own.?] < first_man;

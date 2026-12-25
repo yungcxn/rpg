@@ -12,6 +12,7 @@ const Game = @import("../../Game.zig");
 const fight_hit = @import("hit.zig");
 const test_util = @import("../test_util.zig");
 const entity_mob = @import("../../entity/mob.zig");
+const entity_mob_beekeeper = @import("../../entity/mob/beekeeper.zig");
 const t = std.testing;
 
 fn lone(kind: entity_mob.Kind) Game {
@@ -34,8 +35,10 @@ test "no blow, drain or mob's blow ends any kind before its shield is hot, then 
         if (kind == .butcher) game.mobs.face[0] = .{ 0, -fixed.one };
         // steel: a lumberjack takes them torn open alone
         if (kind == .lumberjack) game.mobs.state[0] = .open;
-        // an imp's empty hands turn all aside, a hound whose necks all bear a head, a shut coat
-        const goes_in = kind != .imp and kind != .hellhound and kind != .gunslinger;
+        // an imp's empty hands turn all aside, a hound whose necks all bear a head, a shut coat, a
+        // swarm on its hive
+        const goes_in = kind != .imp and kind != .hellhound and kind != .gunslinger and
+            kind != .beekeeper;
         const whole = game.mobs.hp[0];
         for (0..3) |_| {
             try t.expectEqual(goes_in, blow(&game, whole));
@@ -52,6 +55,7 @@ test "no blow, drain or mob's blow ends any kind before its shield is hot, then 
         }
         game.mobs.hp[0] = whole;
         test_util.still(&game, 0);
+        if (kind == .beekeeper) entity_mob_beekeeper.leaves(&game.mobs, 0);
         try t.expect(blow(&game, 1));
         try t.expect(!game.mobs.alive(0) and game.mobs.hp[0] == 0);
     }
@@ -169,7 +173,8 @@ fn fight_room(mobs: *const Mobs, i: usize, surface: ?world_ground.Surface) bool 
 // whether no other mob with a fight of its own spots a player on this one's ground
 fn fights_alone(mobs: *const Mobs, i: usize) bool {
     for (0..mobs.n) |other| {
-        const mate = (mobs.kind[i] == .imp or mobs.kind[i] == .wolves) and
+        const packs = std.EnumSet(entity_mob.Kind).initMany(&.{ .imp, .wolves, .vultures });
+        const mate = packs.contains(mobs.kind[i]) and
             mobs.same_pack(i, other);
         if (other == i or mate) continue;
         const spot = spot: switch (mobs.kind[other]) {
@@ -177,7 +182,7 @@ fn fights_alone(mobs: *const Mobs, i: usize) bool {
             .berserker, .butcher, .sackman, .lumberjack, .headless => {
                 break :spot mobs.row(other).senses.spot;
             },
-            .imp, .hellhound, .gunslinger, .wolves => {
+            .imp, .hellhound, .gunslinger, .wolves, .vultures, .beekeeper => {
                 break :spot mobs.row(other).senses.spot;
             },
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => continue,
@@ -211,9 +216,10 @@ test "where the map places them each has what its way needs: a wall, a throw, op
             // the club breaks turf, no road
             .ogre => fight_room(&game.mobs, i, .grass),
             .cobra, .suit, .demon, .berserker, .butcher => fight_room(&game.mobs, i, null),
-            .sackman, .lumberjack, .headless, .imp, .hellhound, .gunslinger, .wolves => {
+            .sackman, .lumberjack, .headless, .imp, .hellhound, .gunslinger => {
                 break :has fight_room(&game.mobs, i, null);
             },
+            .wolves, .vultures, .beekeeper => fight_room(&game.mobs, i, null),
             .grazer, .crab, .collie, .tripod, .kite => true,
         };
         if (has_way) continue;

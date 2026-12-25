@@ -17,6 +17,7 @@ const fight_hit = @import("hit.zig");
 const Annoy = @import("Annoy.zig");
 const Crewman = @import("../../entity/Crewman.zig");
 const Hood = @import("../../entity/Hood.zig");
+const Blinds = @import("../../entity/Blinds.zig");
 const Uses = @import("../../item/Uses.zig");
 const use = @import("../world/use.zig");
 const tide = @import("../world/tide.zig");
@@ -36,6 +37,8 @@ const fight_mob_imp = @import("mob/imp.zig");
 const fight_mob_hellhound = @import("mob/hellhound.zig");
 const fight_mob_gunslinger = @import("mob/gunslinger.zig");
 const fight_mob_wolves = @import("mob/wolves.zig");
+const fight_mob_vultures = @import("mob/vultures.zig");
+const fight_mob_beekeeper = @import("mob/beekeeper.zig");
 const Bresenham = @import("engine:Bresenham.zig");
 const layout = @import("engine:shader/layout.zig");
 const vecmath = @import("engine:vecmath.zig");
@@ -67,8 +70,16 @@ const stray_dots = 12;
 const crab_roll = mob_kind.table.get(.crab).freewheel.?;
 
 /// each awake mob acts, then its blows land; `closed` free tiles no mob may enter
-/// (weapon/Hedgecutter.zig brambles), `men` and `hoods` of the pirate's flag
-pub fn step(scene: Scene, closed: []const u32, men: []Crewman, hoods: []const Hood) void {
+/// (weapon/Hedgecutter.zig brambles), `men` and `hoods` of the pirate's flag, `blinds` of the night
+/// and `bitten` of the werewolf's pack
+pub fn step(
+    scene: Scene,
+    closed: []const u32,
+    men: []Crewman,
+    hoods: []const Hood,
+    blinds: *const Blinds,
+    bitten: *const Blinds,
+) void {
     const player_at = scene.player.feet_middle();
     const hour = scene.hour;
     scene.mobs.quiet = hour < banger_from or hour >= banger_until;
@@ -81,11 +92,12 @@ pub fn step(scene: Scene, closed: []const u32, men: []Crewman, hoods: []const Ho
     );
     // who hauls the player takes hold again on each of his turns
     if (scene.grip.* == null) scene.player.grip = null;
-    var annoy: Annoy = .{ .men = men, .hoods = hoods };
+    var annoy: Annoy = .{ .men = men, .hoods = hoods, .blinds = blinds, .bitten = bitten };
     annoy.gather(scene);
     fight_mob_headless.listen(scene);
     fight_mob_imp.lead(scene);
     fight_mob_wolves.lead(scene);
+    fight_mob_vultures.lead(scene);
     for (0..scene.mobs.n) |i| {
         if (scene.mobs.asleep(i)) {
             scene.mobs.rest(i);
@@ -93,7 +105,7 @@ pub fn step(scene: Scene, closed: []const u32, men: []Crewman, hoods: []const Ho
             continue;
         }
         if (tide.drown_mob(scene, i)) continue;
-        for (0..scene.statuses.turns(Status.Carrier.mob(i))) |_| {
+        for (0..scene.statuses.turns(.mob(i), scene.mobs.flung(i))) |_| {
             turn(scene, i, &annoy, men, player_at, closed);
         }
     }
@@ -123,7 +135,7 @@ fn turn(
         .wolves => fight_mob_wolves.after(scene, i, aim, point),
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => point,
         .ogre, .cobra, .suit, .demon, .berserker, .butcher, .sackman => point,
-        .lumberjack, .imp, .hellhound, .gunslinger => point,
+        .lumberjack, .imp, .hellhound, .gunslinger, .vultures, .beekeeper => point,
     };
     // set in place and taken back: a copy of the walls would grow with the map
     for (closed) |tile| scene.solid.set(tile);
@@ -187,6 +199,8 @@ fn of_kind(scene: Scene, i: usize, event: ?entity_mob.Event, at: @Vector(2, i32)
         .hellhound => fight_mob_hellhound.turned(scene, i, event, at),
         .gunslinger => fight_mob_gunslinger.turned(scene, i, event, at),
         .wolves => fight_mob_wolves.turned(scene, i, event),
+        .vultures => fight_mob_vultures.turned(scene, i, event),
+        .beekeeper => fight_mob_beekeeper.turned(scene, i, event, at),
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
     }
 }
@@ -208,6 +222,9 @@ fn blows_answered(scene: Scene) void {
             // empty hands glint and he laughs; the fire going off is his cry
             .imp => {},
             .wolves => fight_mob_wolves.struck(scene, i),
+            .vultures => fight_mob_vultures.struck(scene, i),
+            // the swarm answers for him (its hum as it swells)
+            .beekeeper => {},
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
         }
     }

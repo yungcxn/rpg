@@ -1,0 +1,86 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat hum 0,0 1,0 0,0 -1,0 0,0 1,0 0,0 0,0
+beat ring 0,0 0,0 -1,0 0,0 1,0 0,0 0,0 0,0
+light 1 Wooooooo
+light 2 sWssssss
+light 3 ssWsssss
+light 4 sssWssss
+light 5 ssssWsss
+light 6 sssssWss
+light 7 ssssssWs
+light 8 sssssssW
+light 9 Wsssssss
+part legs at 28 37 z 1
+.uuukk...
+.uwwkkk..
+uwwk.kwk.
+uwwk..ww.
+.uwk..ww.
+.uwk.kwk.
+..uw.ww..
+..uw.ww..
+..uw..w..
+..uwk.wwk
+part body at 27 30 move breath z 2 cover 1
+..uuk..
+.uwwkk.
+uwwwkkk
+uwwwkkk
+.uwwkk.
+..uwk..
+..uwk..
+part neck at 29 26 on body z 3
+..www
+..sso
+.www.
+.sso.
+www..
+part head at 21 14 on neck z 5
+....uuuuu.......
+..uuwwwwwuu.....
+uuwwwwwwwwwuo...
+wwwwwwwwwwwwuo..
+.wwwwwkwkkkkkoo.
+..wwwwkkwkkWWoo.
+...wwwwkuuukkuo.
+.....wwwuuuuuuoo
+......wwwuuuuuoo
+......wwwuoouuo.
+.......wwuouukk.
+.......wwuuuoo..
+........wwuuo...
+part bound at 21 16 on neck z 6
+1........
+1........
+.2.......
+..3......
+...3.....
+....4....
+.....5...
+......6..
+.......6.
+.......7.
+........8
+part armfar at 33 27 on body z 1
+.....wwk...
+....wwwwkk.
+...ww.w.w.w
+..ww..w.w.w
+wwk........
+part arm at 28 31 on body z 7
+uw...........
+wwk..........
+.uw..........
+.wwk.........
+..ww.........
+..wwk.....w.w
+...uwwk.w.w.w
+....uwwuwkkk.
+......uwwkk..
+part strings at 39 30 on body z 6
+9.4.7
+2.5.8
+3.7.2
+5.8.3
+6.2.5
+7....

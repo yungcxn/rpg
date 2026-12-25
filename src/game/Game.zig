@@ -2,6 +2,8 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const lighting = @import("world/lighting.zig");
+const fight_form_wolf_night = @import("fight/form/wolf/night.zig");
 const vecmath = @import("engine:vecmath.zig");
 const fight_shot = @import("system/fight/shot.zig");
 const game_overworld = @import("overworld.zig");
@@ -46,6 +48,7 @@ const system_world_onlooker = @import("system/world/onlooker.zig");
 const sound = @import("system/player/sound.zig");
 const BootFire = @import("system/player/BootFire.zig");
 const Rise = @import("system/player/Rise.zig");
+const SystemFormWolfChange = @import("system/form/wolf/Change.zig");
 const listener = @import("system/world/listener.zig");
 const menus = @import("system/menus.zig");
 const system_weapon = @import("system/weapon.zig");
@@ -80,7 +83,7 @@ const Talk = @import("ui/dialogue/Talk.zig");
 const hint = @import("ui/hint.zig");
 const dialogue = @import("ui/dialogue.zig");
 const Sounds = @import("engine:audio/sounds.zig").Of(recipe.Id);
-const Ring = @import("fx/Ring.zig");
+const FxRing = @import("fx/Ring.zig");
 const Numbers = @import("fx/Numbers.zig");
 const Combo = @import("fx/Combo.zig");
 const Hush = @import("world/ambience/Hush.zig");
@@ -98,12 +101,8 @@ const world_grid = @import("world/grid.zig");
 const Edge = @import("fight/Edge.zig");
 const Heard = @import("world/ambience/Heard.zig");
 const ambience_bed = @import("world/ambience/bed.zig");
-const Where = @import("world/ambience/Where.zig");
 const player_look = @import("player/look.zig");
 
-const echo_ticks = 24;
-pub const echo_gain = 101;
-const echo_pitch = -15;
 const hop_height = 24;
 
 comptime {
@@ -156,7 +155,8 @@ grove: Grove = .{},
 runs: system_weapon.Runs = .{},
 boots: BootFire = .{},
 rise: Rise = .{},
-ring: Ring = .{},
+change: SystemFormWolfChange = .{},
+ring: FxRing = .{},
 numbers: Numbers = .{},
 combo: Combo = .{},
 hush: Hush = .{},
@@ -246,6 +246,7 @@ pub fn pad_context(self: *const Game) pad.Context {
         .menu => .menu,
         .skilltree => .skilltree,
         .cards => .cards,
+        .map => .map,
     };
 }
 
@@ -300,6 +301,7 @@ pub fn respawn(self: *Game) void {
     self.loose.n = 0;
     system_weapon.reset(self.make_scene(), &self.runs);
     self.boots.reset();
+    self.change.reset();
     self.sounds.insert(.respawn);
 }
 
@@ -458,7 +460,9 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
         fight_carry.throw(self.make_scene());
         input = .{};
     } else if (interact_pressed) {
-        if (fight_carry.object_in_reach(self.make_scene())) |object| {
+        const palm_full = self.runs.thrower.bears_any();
+        const lifts = if (palm_full) null else fight_carry.object_in_reach(self.make_scene());
+        if (lifts) |object| {
             fight_carry.lift(self.make_scene(), object);
             input = .{};
         } else if (interact.pickup_in_reach(&self.player, &self.progress)) |pickup| {
@@ -488,6 +492,7 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
     const held = self.player.fighter();
     input.press = self.runs.kittygun.bare(held, input.press);
     input = self.runs.glove.hands(self.make_scene(), held, input);
+    input = self.runs.thrower.hands(&self.player, input);
     if (self.grip != null) input = .{};
     if (self.carry.hold.lift > 0) input = .{ .x = 0, .y = 0, .wade = input.wade };
     input.tired = self.vitals.stamina == 0;
@@ -518,7 +523,9 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     input.wade = tide.slows(scene);
     input.carry = system_world_cloud.mist_carry(scene);
     input.pace = self.statuses.pace(.player);
-    input.acts = self.statuses.turns(.player) > 0;
+    input.acts = self.statuses.turns(.player, false) > 0;
+    const by_night = self.player.fighter() == .night and lighting.is_night(self.hour());
+    input.twice = by_night and self.tick % fight_form_wolf_night.twice_every == 0;
     // what his weapons left standing stays on the other side
     if (hollow.step(scene, &self.passing, &input)) system_weapon.reset(scene, &self.runs);
     tide.remember(scene, &self.dry);
@@ -547,6 +554,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     self.player.arms.levels = system_form_cyborg.levels(&self.skilltree);
     self.player.sets.levels = self.skilltree.vampire_sets();
     self.player.hats.levels = self.skilltree.hats;
+    self.player.beast.held.levels = self.skilltree.beast;
     card_worn.roll_out(scene, input.press);
     self.player.update(input, &self.solid);
     card_worn.after_update(scene);
@@ -636,6 +644,7 @@ fn step_weapons(self: *Game) void {
     const scene = self.make_scene();
     self.boots.step(scene);
     self.rise.step(scene);
+    self.change.step(scene);
     fight_shot.step(scene);
     var drops: [Status.capacity]Status.Drop = undefined;
     for (self.statuses.tick(&drops)) |drop| {
@@ -648,38 +657,7 @@ fn step_weapons(self: *Game) void {
 
 fn step_blade(self: *Game) void {
     const scene = self.make_scene();
-    const kit = scene.kit();
     const blade = system_weapon.step(scene, &self.runs);
-    const swung = blade != null or self.blade_was_out;
-    const pounce = swung and self.player.spec().motion == .pounce;
-    if (pounce and blade != null and !self.blade_was_out) {
-        if (kit.leap) |leap| scene.cue(.roll, leap, 0);
-        const roar = if (self.player.move == .charged) kit.roar else null;
-        if (roar) |roar_sound| scene.put(
-            roar_sound,
-            Mixer.full,
-            0,
-            scene.wander(Scene.hit_wander),
-        );
-    }
-    const charging = self.player.move == .charge;
-    if (self.blade_was_out and blade == null and pounce and !charging) {
-        const paws = fixed.from_px(below_feet(&self.player));
-        system_fx_particle.kick_up_ground(
-            &self.parts,
-            .of(&self.counters),
-            paws,
-            0,
-            std.math.pi,
-            4,
-        );
-        self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
-        if (kit.landing) |landing| scene.cue(.thud, landing, 0);
-        if (kit.step_on_land) sound.step_sound(scene, 0, Mixer.full);
-        const charged = self.player.move == .charged;
-        const jolt: u8 = if (charged) Juice.leap_shake_charged else Juice.leap_shake;
-        self.juice.shake = @max(self.juice.shake, jolt);
-    }
     self.blade_was_out = blade != null;
     const growl = scene.kit().growl orelse Kittygun.growl(scene) orelse Ebur.breath(scene);
     sound.charge_growl(scene, growl);
@@ -699,7 +677,15 @@ fn step_mobs(self: *Game) void {
     runs.knocks.step(scene);
     var brambles: [Hedgecutter.max * Hedgecutter.tiles]u32 = undefined;
     const closed = runs.hedgecutter.brambles(scene.solid, &brambles);
-    mob_turn.step(scene, closed, &runs.flag.crew.men, &runs.flag.hoods);
+    const flag = &runs.flag;
+    mob_turn.step(
+        scene,
+        closed,
+        &flag.crew.men,
+        &flag.hoods,
+        &runs.night.blinds,
+        &runs.ring.bitten,
+    );
     system_weapon.after_mobs(scene, runs);
     lap.end(.mobs);
     system_world_cloud.step(self.make_scene());
@@ -745,8 +731,6 @@ fn step_ambience(self: *Game, crowns: air.Crowns) void {
     const tile_x: usize = @intCast(std.math.clamp(@divFloor(feet[0], tile), 0, world_grid.w - 1));
     const tile_y: usize = @intCast(std.math.clamp(@divFloor(feet[1], tile), 0, world_grid.h - 1));
     const ear = fixed.to_float(self.player.feet_middle());
-    if (self.ring.kind == .howl and self.ring.age == echo_ticks)
-        scene.put(.howl, echo_gain, listener.forest_side(tile_x, tile_y), echo_pitch);
     if (!self.ambience_on) {
         self.beds = .initFill(.{});
         lap.end(.ambience);
@@ -764,7 +748,7 @@ fn step_ambience(self: *Game, crowns: air.Crowns) void {
         .still = self.player.mode == .idle,
         .crowns = crowns,
         .scared = listener.scared(&self.hush, self.player.feet_middle()),
-        .howled = if (self.ring.kind == .howl) self.ring.age else Where.long_ago,
+        .howled = self.runs.howl.howled,
     });
     for (heard.shots.slice()) |shot| {
         scene.put(shot.sound, shot.gain, shot.pan, shot.pitch);
@@ -892,6 +876,8 @@ test {
     _ = @import("system/fight/mob/test_hellhound.zig");
     _ = @import("system/fight/mob/test_gunslinger.zig");
     _ = @import("system/fight/mob/test_wolves.zig");
+    _ = @import("system/fight/mob/test_vultures.zig");
+    _ = @import("system/fight/mob/test_beekeeper.zig");
     _ = @import("system/form/test_wolf.zig");
     _ = @import("system/form/test_cyborg.zig");
     _ = @import("system/fx/test_particle.zig");

@@ -149,7 +149,7 @@ def back_(me, x, n=14): yield from me.go(x - me.x, speed=1.8, turn=False, hold=d
 def arms(L):
     c, me, s = begin(L, 70); h = dict(near=(9, -10), far=(9, -13))
     def go():
-        yield from me.stand(24); yield from me.go(22, hold=h, speed=1.1); yield from me.stand(10); me.dir = 'left'; yield from me.stand(12); yield from me.go(-20, hold=h, speed=1.2); yield from me.stand(8); me.dir = 'down'; me.p = me.rest = P(near=(-4, -8), far=(5, -8)); s.gap = 0; yield from me.stand(18)
+        yield from me.stand(24); yield from me.go(22, hold=h, speed=1.1); yield from me.stand(10); me.dir = 'left'; yield from me.stand(12); yield from me.go(-22, hold=h, speed=1.2); yield from me.stand(8); me.dir = 'down'; me.p = me.rest = P(near=(-4, -8), far=(5, -8)); s.gap = 0; yield from me.stand(18)
         me.dir = 'right'; me.rest = me.p = REST(L); s.gap = (0, 14, 16, 15)[L]; yield from me.stand(6); yield from me.go(-2, hold=h, turn=False) if False else iter(()); yield from me.stand(14)
     return c.film(go(), n=126)
 def a_light(L):

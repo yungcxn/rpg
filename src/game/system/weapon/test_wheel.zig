@@ -14,6 +14,7 @@ const game_overworld = @import("../../overworld.zig");
 const Kind = @import("../../entity/mob.zig").Kind;
 const Action = @import("../../input/control.zig").Action;
 const test_util = @import("../test_util.zig");
+const hurt = @import("../fight/hurt.zig");
 const arm_sound = @import("arm_sound.zig");
 const recipe = @import("recipe");
 
@@ -144,9 +145,9 @@ test "wheel: one foe a call, two at level 2, a half behind each and a clap at 3"
         }
         try t.expectEqual(level, opened);
         try t.expect(gnawed > 0);
-        var hurt: usize = 0;
-        for (0..3) |i| hurt += @intFromBool(game.mobs.hp[i] < 10_000);
-        try t.expectEqual(level, hurt);
+        var struck: usize = 0;
+        for (0..3) |i| struck += @intFromBool(game.mobs.hp[i] < 10_000);
+        try t.expectEqual(level, struck);
     }
 }
 
@@ -259,9 +260,9 @@ test "wheel: launched hot at a big one it climbs its front, not through it, then
         game.runs.wheel.heat = 3;
         game.step(test_util.press(.heavy));
         _ = try runs_until(&game, .climbs, 60);
-        const hurt = game.mobs.hp[0];
+        const bitten = game.mobs.hp[0];
         _ = try runs_until(&game, .returns, 40);
-        try t.expect(game.mobs.hp[0] < hurt and hurt <= full);
+        try t.expect(game.mobs.hp[0] < bitten and bitten <= full);
         _ = try runs_until(&game, .home, 60);
     };
 }
@@ -564,3 +565,47 @@ test "wheel: standing he shows the catch for a moment, walking he walks on" {
         try t.expectEqual(.none, game.player.arms.stance);
     }
 }
+
+test "wheel: whom no grab takes never hangs on its teeth, they bite it as it passes" {
+    for ([_]Kind{ .kite, .imp, .crab }) |kind| {
+        var game = armed(3, .right);
+        placed(&game, kind, 1, .{.{ 34, 0 }});
+        for (0..60) |tick| {
+            if (kind == .crab and tick < 20) game.mobs.state[0] = .roll;
+            game.step(test_util.press(.heavy));
+            for (game.runs.wheel.hooked) |one| if (one) |mob| {
+                errdefer std.debug.print("wheel {t} tick {d}\n", .{ kind, tick });
+                try t.expect(foe.gripped(&game.mobs, mob));
+            };
+        }
+        try t.expect(kind != .kite or game.mobs.hp[0] < 10_000);
+    }
+}
+
+test "wheel: hurt in the drive those on it are free, whatever key is down" {
+    for ([_][2]Actions{
+        .{ press_heavy, press_heavy },
+        .{ .initMany(&.{ .heavy, .attack }), press_heavy },
+        .{ .empty, press_heavy },
+        .{ .initMany(&.{ .heavy, .attack }), .empty },
+    }, 0..) |keys, nth| {
+        var game = armed(3, .right);
+        foes_at(&game, 2, .{ .{ 30, 0 }, .{ 36, 5 } });
+        for (0..60) |_| game.step(press_heavy);
+        try t.expect(game.runs.wheel.hooked[0] != null);
+        game.step(keys[0]);
+        game.step(keys[1]);
+        game.vitals.hurt_cool = 0;
+        const from = game.player.feet_middle() + fixed.from_px(.{ 12, 0 });
+        try t.expect(hurt.by_mob(game.make_scene(), 5, from, .claw));
+        var freed = false;
+        for (0..14) |_| {
+            game.step(keys[1]);
+            freed = freed or game.runs.wheel.hooked[0] == null;
+        }
+        errdefer std.debug.print("wheel {d} {t}\n", .{ nth, game.runs.wheel.phase });
+        try t.expect(freed);
+    }
+}
+const Actions = @import("../../input/control.zig").Actions;
+const press_heavy = test_util.press(.heavy);

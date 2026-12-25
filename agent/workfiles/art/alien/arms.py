@@ -97,7 +97,7 @@ class Rig(Act):
         for a in s.T:
             if a.vis < .15: continue
             z = .7 if a.front else -.4; sw = swath(a, s.l, t, s.clean)
-            hx, hy = me.f * (1 + 13 * me.p.lean + me.p.head[0]), -20 + me.p.sink + me.p.head[1] - me.lift; free_ = lambda px: px if not a.front else {q: v for q, v in px.items() if ((q[0] - hx) / 7.6) ** 2 + ((q[1] - hy) / 8.4) ** 2 > 1}      # his face is never covered
+            hx, hy = me.f * (1 + 13 * me.p.lean + me.p.head[0]), -20 + me.p.sink + me.p.head[1] - me.lift - me.hover; free_ = lambda px: px if not a.front else {q: v for q, v in px.items() if ((q[0] - hx) / 7.6) ** 2 + ((q[1] - hy) / 8.4) ** 2 > 1}      # his face is never covered
             if sw: sc.put(Cell(free_({(x - round(me.x), y): v for (x, y), v in sw.items() if y <= 7}), True), me.x, me.y, shadow=False, z=z - .05)
             px = limbpx([(x - me.x, -y) for x, y in a.H[-1][0]], s.l, t, a.j, a.cut); sc.put(Cell(free_(px), s.l == 3), me.x, me.y, shadow=False, z=z)
             if a.own: a.own(sc, a.H[-1][0], z)

@@ -76,3 +76,10 @@ design ui: the user's decisions on the hud, menus, bag, controls and text
   into a pooled total). The plain pop and fall was dropped (shrapnel is its original twin).
   The style is a hash of the mob's slot and home: no stored field, a respawn rolls anew.
   Seen in game frames 2026-12-17: "its good" (the three styles as built).
+- map (the user 2026-12-25: "build-generated map please to see where i am", "like the early snes or
+  nes map. pls as simple as possible"): M, or L1 in the pause menu, shows the whole land on black,
+  no words, a blinking dot where he stands. The build shrinks assets/map.png 6 to 1
+  (overworld/shrink.zig; 5 to 1 is higher than the view), never a drawn png. It lies in free tiles
+  of the menu atlas: a screen sprite cannot read the land page.
+- every window holds the world, from its own key as from the pause menu (2026-12-25: under the tree
+  and the binder opened by their keys he walked on unseen).

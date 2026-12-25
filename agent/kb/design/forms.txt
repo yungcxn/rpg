@@ -127,6 +127,9 @@ design forms: the user's decisions on the forms (morphs)
     again by itself. The heavy spends all the heat, then the arm is dead for two seconds. A press
     with no core in the arm is a dry click.
     Thrower: the tower. Drill: the shell that opens.
+    Thrower built so (the session, 12-25): the held foe takes half of each blow that meets somebody,
+    only the last one lets it go; heels round at every level. A tower let go wrong, or a blow on him
+    under it, lays him down, no hearts lost by the drop. Under it no light, no run, no pot.
   - every weapon is seen while he stands idle (the session's reading: walking and running too).
   - sound: the synth is extended first (synthesis in code stays), then every weapon gets several
     distinct new voices beside today's; the wheel's and the drill's of today are liked.
@@ -433,8 +436,8 @@ design forms: the user's decisions on the forms (morphs)
   vampire was done and the cyborg is: body, weapon pages, then in game. The vampire is finished
   (2026-12-23); the pirate runs now, the werewolf waits for a full revamp, then the other humanoid
   morphs, the dragon, the alien, the rest.
-  The werewolf runs beside the pirate since 2026-12-23, made as a new morph: his mechanics in game
-  (rakes, maul, pounce, howl) are out, only the picked body stands (plans/form-wolf.txt).
+  The werewolf, made as a new morph, is in main with his seven weapons (2026-12-25); his tree and
+  the levels of the old skills are still open.
   The back and left of a picked body are drawn as the first step of its morph's turn.
 - the pirate (the user 2026-12-23): one body, the red coat with the bare face and the long plaits,
   and a hat per weapon, on at the swap: skull tricorn, skull bicorn, navy tricorn, feather, skull
@@ -498,6 +501,10 @@ design forms: the user's decisions on the forms (morphs)
   Nerve, Mantis, Red Arms and Lure stand. No alien stands so high that he goes over a foe: where a
   blow from up there lands can not be judged; Red Arms stands a little up on long legs. The Lure's
   eyes hit on the way out as on the way home, with the same light.
+  Decided on page 3 (the user 2026-12-25): Plumb's body He Comes Apart, Colony's the Drifter, Red
+  Arms' light held The Hedge, Lure's release The Last One as it is. The Lure's small eyes read as
+  shots: a smear, a trail, a hit of their own wherever they fly. The Shard's body is open again:
+  slender, with a clear face, never a mound or a pot; body and metal new.
   Two of them live off the mobs: Shard strikes with the learnt mob's own mechanic, every kind;
   Colony takes what a felled light mob leaves on the ground, every light kind.
   A mob added without its answer must not compile (the user 2026-12-24: "compilation refuses
@@ -541,6 +548,11 @@ design forms: the user's decisions on the forms (morphs)
     (the foe is heard, not the claw), night b the frost (what he touches freezes and breaks), jaw b
     rust, tree c hollow, bone a dry bone, pack c their talk, change a hide and joints, howl c
     struck deaf (heard by those it hits: one slam, then a ring and the own heart, which stops at 3).
+  - chosen by the session as it was built (2026-12-25), the user has not judged it: the weapon key
+    pressed again in a change goes on to the next one at once; the pack keeps up with him and comes
+    up beside him when he left it over 240 px behind; a small foe a wolf bites keeps its last hp
+    while its shield is not cracked; the buried bone comes back blunt if he leaves early; a warm
+    light on him as he changes at night.
   Out for now, as a weapon idea at all: the Oldest (code: workfiles/art/wolf/shelved/).
 - zombie (the user 2026-12-25): every attack is a weapon's; his dash is the lurch, with a hitbox, an
   attack by itself. Out: bare hands, losing flesh, the risen dead, What They Left in Him, growth,
@@ -549,7 +561,14 @@ design forms: the user's decisions on the forms (morphs)
   box (only the box fights; heavy gives fearshock, held costs stamina), rotten door, standing
   candelabra (burn, sticking wax), plough (wheat, stun: q and a), shovel, gallows, old screen.
   The door takes 30% off a small foe's blow from the front; a heavy blow from the front knocks it
-  over and does 30% more (q and a). Crows are a passive: 1, 3, 5 circle him, rare dives.
+  over and does 30% more (q and a). Crows are a passive: 1, 3, 5 about him, rare dives.
+  Page 2 (the user 2026-12-25; words: taste/zombie.txt): arm, box, door as drawn. Crows fly freely,
+  spread out and further off, never on a circle. Candelabra: all but the light blow, which gets new
+  ideas. Plough: a blow leaves the furrow bare, the wheat shoots out of it a beat later, and that is
+  the hit. Shovel: The Load, nobody is dug at or buried; the held one's hill bursts up, pushes all
+  away, blocks the way and sinks slowly. Gallows: Room on the Rope; heavy throws off all who hang
+  there; held does that first, then the dead one runs out on its rope at the rest, a run a stage.
+  Screen: On its Cable; heavy is its blow; held and let go, he runs out of the glass through them.
 - form gates (2026-12-04): the werewolf runs through fire; a mist barrier only the vampire
   passes; every ability's first level a found tool item, each form's first base attack from
   the start; weapons and special right hand items human only, the left hand every form;

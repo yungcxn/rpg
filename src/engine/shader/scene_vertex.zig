@@ -51,6 +51,9 @@ export fn main() callconv(.spirv_vertex) void {
             const on_ground = layout.get(layout.Size, "feet_up", s.size) == 0;
             const is_land = layout.get(layout.Size, "second_page", s.size) != 0;
             quad |= layout.put(layout.Quad, "sinks", @intFromBool(is_land and on_ground));
+            const feet_x = layout.get_int(layout.Size, "feet_x", s.size);
+            const in_shade = is_land and feet_x == layout.shade_drawn;
+            tint |= @as(u32, @intFromBool(in_shade)) << layout.shade_drawn_shift;
         } else quad |= layout.put(layout.Quad, "dip", water.dip_of(s, shape));
         // screen sprites are the ui pass's (ui_vertex.zig)
         const skipped = layout.get(layout.Size, "block", s.size) != 0 or

@@ -22,6 +22,7 @@ pub const Action = enum {
     menu,
     skilltree,
     cards,
+    map,
     browse_up,
     browse_down,
 };
@@ -46,6 +47,7 @@ pub const bindings = std.enums.EnumArray(Action, []const engine_input.Key).init(
     .menu = &.{.escape},
     .skilltree = &.{ .g, .h },
     .cards = &.{.b},
+    .map = &.{.m},
     .browse_up = &.{.up},
     .browse_down = &.{.down},
 });

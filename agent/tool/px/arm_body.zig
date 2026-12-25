@@ -51,8 +51,11 @@ fn command(ctx: *Ctx, out: *std.Io.Writer, args: []const []const u8) !void {
         .{ "fist", "fist" },
         .{ "wrist", "hand" },
         .{ "other", "hand_l" },
+        .{ "shoulder", "paul" },
     };
-    for (marks) |mark| {
+    // only a body without its arm is asked where the drawn one hangs
+    const bare = std.mem.startsWith(u8, poses[0].name, "bare_");
+    for (marks[0..if (bare) marks.len else marks.len - 1]) |mark| {
         try hands.writer.print("    .{s} = .{{\n", .{mark[0]});
         for (std.enums.values(arm_band.Facing)) |facing| {
             try hands_row(ctx, &hands.writer, poses, facing, mark[1]);
@@ -159,10 +162,16 @@ fn render_poses(
                     .right => pose.name,
                     .down, .up => try std.fmt.allocPrint(arena, "{s}.{t}", .{ pose.name, facing }),
                 };
+                // seen from the side one on his back looks up; else his face is as when he stands
+                const lies = facing == .right and std.mem.endsWith(u8, pose.name, "_lies");
                 const head = try std.fmt.allocPrint(
                     arena,
-                    "{s} paste neck agent/workfiles/art/cyborg/head_{t}.txt 8 11",
-                    .{ kitframe.cyborg_wide, facing },
+                    "{s} paste neck agent/workfiles/art/cyborg/head_{t}{s}",
+                    .{
+                        kitframe.cyborg_wide,
+                        facing,
+                        if (lies) "_lies.txt 11 6" else ".txt 8 11",
+                    },
                 );
                 try kitframe.raster(ctx, out, tri, .{
                     .shot = shot,

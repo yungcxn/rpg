@@ -641,6 +641,7 @@ pub const strings: Strings = .{
             .menu = "Close",
             .skilltree = "Tree",
             .cards = "Cards",
+            .map = "Map",
             .browse_up = "Browse",
             .browse_down = "Browse",
         }),

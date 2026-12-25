@@ -41,6 +41,7 @@ const leaf = @import("world/leaf.zig");
 const view_mob_kite = @import("mob/kite.zig");
 const view_mob = @import("mob.zig");
 const view_mob_loose = @import("mob/loose.zig");
+const view_mob_beekeeper = @import("mob/beekeeper.zig");
 const view_mob_butcher = @import("mob/butcher.zig");
 const view_mob_sackman = @import("mob/sackman.zig");
 const view_mob_lumberjack = @import("mob/lumberjack.zig");
@@ -51,12 +52,13 @@ const ui_hud = @import("ui/hud.zig");
 const window = @import("ui/window.zig");
 const skilltree_menu = @import("ui/skilltree_menu.zig");
 const binder = @import("ui/binder.zig");
+const land_map = @import("ui/land_map.zig");
 const view_player = @import("player.zig");
 const view_player_boot_fire = @import("player/boot_fire.zig");
 const rise = @import("player/rise.zig");
 const burning = @import("fight/burning.zig");
-const night = @import("world/night.zig");
-const Stand = @import("world/Stand.zig");
+const world_night = @import("world/night.zig");
+const WorldStand = @import("world/Stand.zig");
 const spray = @import("world/spray.zig");
 const moving = @import("world/moving.zig");
 const things = @import("../overworld/things.zig");
@@ -66,6 +68,11 @@ const view_world_cloud = @import("world/cloud.zig");
 const effect = @import("fight/effect.zig");
 const fight = @import("fight.zig");
 const view_form_pirate_flag = @import("form/pirate/flag.zig");
+const view_form_wolf = @import("form/wolf.zig");
+const view_form_wolf_night = @import("form/wolf/night.zig");
+const view_form_wolf_swap = @import("form/wolf/swap.zig");
+const view_form_wolf_change = @import("form/wolf/change.zig");
+const view_form_wolf_ring = @import("form/wolf/ring.zig");
 const thing = @import("world/thing.zig");
 const view_world_onlooker = @import("world/onlooker.zig");
 const GameView = @import("../View.zig");
@@ -77,7 +84,7 @@ const Juice = @import("../fx/Juice.zig");
 const Player = @import("../Player.zig");
 const Mobs = @import("../entity/Mobs.zig");
 
-pub const max_ui = 980;
+pub const max_ui = 990;
 
 // the frame's sorted list holds every drawer's most at once; the ground list the rewind's line
 // over a kite's wire
@@ -92,10 +99,14 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     fight_ebur.max_sprites + view_mob_loose.max_sprites +
     entity_mob.max * view_mob.most_skins +
     view_mob_butcher.max_sprites + view_mob_sackman.max_sprites +
+    view_mob_beekeeper.max_sprites +
     view_mob_lumberjack.max_sprites + view_mob_lumberjack.max_trees + spray.max_sprites +
-    moving.max_sprites;
+    moving.max_sprites + view_form_wolf_change.max_sprites +
+    view_form_wolf_ring.max_sprites;
 const most_ground = 192 + moving.max_ground + view_mob_loose.max_sprites + entity_mob.max +
-    fight_thunder.max_sprites + fight_glove.max_ground;
+    fight_thunder.max_sprites + fight_glove.max_ground +
+    view_form_wolf_night.max_ground + view_form_wolf_swap.max_ground +
+    view_form_wolf_change.max_ground + view_form_wolf_ring.max_ground;
 
 // a giant from under the tallest view up
 const most_giant_parts = 16;
@@ -132,6 +143,10 @@ pub fn sprites(
     }
     if (game.windows.open(.cards)) {
         return out[0..binder.sprites(out, &game.windows.cards, &game.cards, view)];
+    }
+    if (game.windows.open(.map)) {
+        const feet = game.player.feet_middle();
+        return out[0..land_map.draw(out[0..land_map.max_sprites], game.windows.map_t, feet, view)];
     }
     var buffers: Buffers = .{};
     var sorted = buffers.sorted();
@@ -207,10 +222,16 @@ pub fn sprites(
     return out[0..n];
 }
 
+// a Dreck fill gunked it full: snow; in the werewolf's night it is dark
+fn tint_over(game: *const Game, i: usize) palette.Tint {
+    if (game.runs.dreck.flashes(i)) return .flash;
+    return if (game.runs.night.dims(&game.mobs, i)) .dark else .none;
+}
+
 fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (0..game.mobs.n) |i| {
         if (game.mobs.drowned(i)) continue;
-        const flashed = game.runs.dreck.flashes(i);
+        const over = tint_over(game, i);
         const sag = view_fight_status.limp_dy(&game.mobs, &game.statuses, game.tick, i);
         if (game.mobs.row(i).beam != null) {
             var chunks: [view_mob_tripod.max_sprites]layout.Sprite = undefined;
@@ -222,11 +243,12 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
                 sag,
             );
             for (chunks[0..n_chunks]) |chunk| sorted.add_keyed(chunk, beam_key);
-            const drawn = view_mob_tripod.drawn(&game.mobs, game.tick, i);
+            const tick = game.statuses.shown_tick(.mob(i), game.tick);
+            const drawn = view_mob_tripod.drawn(&game.mobs, tick, i);
             if (!cull.casts_in(drawn.legs, cam, view)) continue;
             const key = cull.feet(drawn.legs);
             sorted.add_keyed(
-                view_fight_status.tinted(&game.statuses, game.tick, .mob(i), flashed, drawn.legs),
+                view_fight_status.tinted(&game.statuses, game.tick, .mob(i), over, drawn.legs),
                 key,
             );
             if (drawn.head) |head| {
@@ -234,7 +256,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
                     &game.statuses,
                     game.tick,
                     .mob(i),
-                    flashed,
+                    over,
                     head,
                 );
                 sagged.y += sag;
@@ -251,7 +273,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
             continue;
         }
         const plain = view_mob.sprite(game, i);
-        var sprite = view_fight_status.tinted(&game.statuses, game.tick, .mob(i), flashed, plain);
+        var sprite = view_fight_status.tinted(&game.statuses, game.tick, .mob(i), over, plain);
         if (!cull.casts_in(sprite, cam, view)) continue;
         const key = cull.feet(sprite);
         view_mob.add_beside(sorted, game, i);
@@ -259,12 +281,13 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
         const standing = sprite.y;
         sets.lift(game, i, &sprite);
         arms.lift(game, i, &sprite);
+        view_form_wolf.lift(game, i, &sprite);
         sprite.x += view_mob.jolt(&game.mobs, i, game.tick);
         sorted.add_keyed(sprite, key);
         var skins: [view_mob.most_skins]layout.Sprite = undefined;
         for (skins[0..view_mob.skins(game, i, &skins)]) |skin| {
             var worn =
-                view_fight_status.tinted(&game.statuses, game.tick, .mob(i), flashed, skin);
+                view_fight_status.tinted(&game.statuses, game.tick, .mob(i), over, skin);
             worn.x += sprite.x - plain.x;
             worn.y += sprite.y - plain.y;
             sorted.add_keyed(worn, key + key_bias.lit);
@@ -303,8 +326,8 @@ fn add_fireflies(
     cam: [2]f32,
     view: [2]f32,
 ) void {
-    var flies: [night.max_fireflies][2]f32 = undefined;
-    for (night.fireflies(hour, tick, look, cam, view, &flies)) |fly| {
+    var flies: [world_night.max_fireflies][2]f32 = undefined;
+    for (world_night.fireflies(hour, tick, look, cam, view, &flies)) |fly| {
         sorted.add(cell.sprite(fly[0], fly[1], prop.things.firefly, 1, 1));
     }
 }
@@ -345,8 +368,8 @@ fn merge_world(
     n += rain.splashes(out[n..], rain_amount, tick, cam, view);
     n += rain.puddles(out[n..], wetness, cam, view);
 
-    var room: Stand.Room = undefined;
-    var standing: Stand = .over(&room, wade, him, cam, view);
+    var room: WorldStand.Room = undefined;
+    var standing: WorldStand = .over(&room, wade, him, cam, view);
     while (standing.next()) |one| {
         while (next_sorted < sorted.n and n < out.len and
             sorted.items[next_sorted].key <= one.key)

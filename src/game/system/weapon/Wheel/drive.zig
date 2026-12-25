@@ -40,6 +40,7 @@ pub fn driving(wheel: *Wheel, context: Context, age: u32) void {
     wheel.trails(scene);
     wheel.against = null;
     var count: usize = 0;
+    var loose: ?u8 = null;
     for (&wheel.hooked) |*one| if (one.*) |mob| {
         if (scene.mobs.alive(mob)) count += 1 else one.* = null;
     };
@@ -59,8 +60,14 @@ pub fn driving(wheel: *Wheel, context: Context, age: u32) void {
             continue;
         }
         if (count > level) continue;
-        for (&wheel.hooked) |*one| if (one.* == null) {
+        // what no grab takes is cut in passing
+        if (!foe.takes(scene, i)) {
+            loose = mob;
+            continue;
+        }
+        for (&wheel.hooked, &wheel.strays) |*one, *strays| if (one.* == null) {
             one.* = mob;
+            strays.* = 0;
             break;
         };
         count += 1;
@@ -76,10 +83,11 @@ pub fn driving(wheel: *Wheel, context: Context, age: u32) void {
     if (scene.tick < wheel.next_bite) return;
     const stopped = wheel.against != null;
     const things = blow.cuts_things(wheel, scene);
-    if (count == 0 and !stopped and !things) return;
+    if (count == 0 and !stopped and !things and loose == null) return;
     const beat = @max(beat_least, beat_most -| wheel.nth -| 2 * @as(u32, level));
     wheel.next_bite = scene.tick + beat;
     if (wheel.against) |big| blow.bites(wheel, context, big, .bite, Wheel.drag_harm[wheel.warm()]);
+    if (loose) |mob| blow.bites(wheel, context, mob, .bite, Wheel.drag_harm[wheel.warm()]);
     if (count > 0) {
         // a divide by a constant each, one by a count is slow
         var turn = switch (count) {
@@ -124,15 +132,18 @@ pub fn hangs_on(wheel: *const Wheel, i: usize) bool {
 const hooks = [Wheel.stops_most][2]f32{ .{ 14, 0 }, .{ 10, -10 }, .{ 17, 6 } };
 
 pub fn drags(wheel: *Wheel, scene: Scene) void {
-    for (wheel.hooked, hooks) |one, hook| if (one) |mob| {
-        if (!scene.mobs.alive(mob)) continue;
+    for (&wheel.hooked, &wheel.strays, hooks) |*one, *strays, hook| if (one.*) |mob| {
         const ahead = wheel.dir.ahead();
         const to: [2]f32 = if (ahead[1] == 0)
             .{ wheel.at[0] + ahead[0] * hook[0], wheel.at[1] + hook[1] }
         else
             .{ wheel.at[0] + hook[1] * 1.4, wheel.at[1] + ahead[1] * hook[0] * 0.7 };
         const middle = scene.mobs.middle(mob) - scene.mobs.feet(mob);
-        foe.hold(scene, mob, course.subpixels(to) + middle, Wheel.drag_step);
+        const at = course.subpixels(to) + middle;
+        if (!foe.keeps(scene, mob, at, Wheel.drag_step, strays, foe.strays_most)) {
+            one.* = null;
+            continue;
+        }
         // it looks at who drags it
         scene.mobs.face[mob] = -course.way_of(wheel.dir);
     };

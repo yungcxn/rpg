@@ -11,10 +11,10 @@ const hurt = @import("../fight/hurt.zig");
 const fight_form_cyborg_umbrella = @import("../../fight/form/cyborg/umbrella.zig");
 const input_control = @import("../../input/control.zig");
 const test_util = @import("../test_util.zig");
+const test_heard = @import("test_heard.zig");
 const test_wheel = @import("test_wheel.zig");
 const Umbrella = @import("Umbrella.zig");
 const system_weapon = @import("../weapon.zig");
-const arm_sound = @import("arm_sound.zig");
 const recipe = @import("recipe");
 
 const opens = fight_form_cyborg_umbrella.opens;
@@ -264,24 +264,8 @@ test "umbrella: a reset ends what it holds and all that flies, the next opening 
     }
 }
 
-const Heard = std.EnumSet(recipe.Id);
-
-fn ours(sound: recipe.Id) bool {
-    return std.mem.startsWith(u8, @tagName(sound), "cyborg_umbrella_");
-}
-
-fn listens(game: *Game, keys: input_control.Actions, set: *Heard) !void {
-    game.step(keys);
-    for (game.sounds.slice()) |entry| if (ours(entry.sound)) {
-        try t.expect(entry.gain <= arm_sound.set_gain);
-        set.insert(entry.sound);
-    };
-    for (game.sounds.held) |want| {
-        if (want.gain == 0) continue;
-        const sound: recipe.Id = @fromBackingInt(want.loop);
-        if (ours(sound)) set.insert(sound);
-    }
-}
+const Heard = test_heard.Heard;
+const arm = "cyborg_umbrella";
 
 const Play = struct {
     // px ahead of him
@@ -320,23 +304,23 @@ fn plays_out(level: u2, play: Play, set: *Heard) !void {
         placed(&game, play);
         game.player.set_mode(.attack);
         game.player.follow(move);
-        for (0..60) |_| try listens(&game, .empty, set);
+        for (0..60) |_| try test_heard.listens(&game, .empty, arm, set);
     };
     if (play.stabs) return;
     var game = armed(level, .right);
     placed(&game, play);
-    try listens(&game, heavy, set);
+    try test_heard.listens(&game, heavy, arm, set);
     for (0..play.kept) |_| {
         _ = struck(&game, .claw, 12);
-        try listens(&game, heavy, set);
+        try test_heard.listens(&game, heavy, arm, set);
     }
     for (0..50) |tick| {
         if (play.blocked and tick == 20) _ = struck(&game, .claw, 12);
         var keys = heavy;
         if (play.twirls and tick == 40) keys.insert(.attack);
-        try listens(&game, keys, set);
+        try test_heard.listens(&game, keys, arm, set);
     }
-    for (0..160) |_| try listens(&game, .empty, set);
+    for (0..160) |_| try test_heard.listens(&game, .empty, arm, set);
 }
 
 // a cloth of one drop fills with every blow and shoots only one, the light goes through a second
@@ -353,21 +337,8 @@ test "umbrella: every sound is heard, a level only its own, never over the arm's
     for (levels) |level| {
         var heard: Heard = .empty;
         for (plays) |play| try plays_out(level, play, &heard);
-        var each = heard.iterator();
-        while (each.next()) |sound| {
-            const own = std.mem.trimEnd(u8, @tagName(sound), "_b");
-            const digit = own[own.len - 1];
-            if (std.ascii.isDigit(digit)) try t.expectEqual('0' + @as(u8, level), digit);
-        }
+        try test_heard.only_its_own(heard, level);
         all.setUnion(heard);
     }
-    var missing: usize = 0;
-    for (std.enums.values(recipe.Id)) |sound| {
-        if (!ours(sound)) continue;
-        const silent = std.mem.findScalar(recipe.Id, &never, sound) != null;
-        if (all.contains(sound) != silent) continue;
-        std.debug.print("M {s}: {t}\n", .{ if (silent) "heard now" else "never heard", sound });
-        missing += 1;
-    }
-    try t.expectEqual(0, missing);
+    try test_heard.all_but(all, arm, &never);
 }

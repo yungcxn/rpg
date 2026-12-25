@@ -4,7 +4,6 @@ const std = @import("std");
 const combat = @import("../fight/combat.zig");
 const fight_weapon_reach = @import("../fight/weapon/reach.zig");
 const art_player = @import("../art/player.zig");
-const art_form_wolf = @import("../art/form/wolf.zig");
 const art_form_vampire = @import("../art/form/vampire.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const swing_frame = @import("../art/base/swing_frame.zig");
@@ -78,16 +77,6 @@ const others = struct {
     pub const read_glove_hold: Pose = .{
         .body = art_player.read_glove,
         .frames = reading,
-        .held = true,
-    };
-    pub const claw: Pose = .{ .body = art_form_wolf.levels[0].look.swing };
-    pub const pounce: Pose = .{
-        .body = art_form_wolf.levels[0].pounce,
-        .frames = .{ 0, 1, 1, 2, 2 },
-    };
-    pub const howl: Pose = .{
-        .body = art_form_wolf.levels[0].howl,
-        .frames = .{ 0, 1, 1, 1, 1 },
         .held = true,
     };
     // the vampire's rakes: wind, the cut held through the contact, the follow, the ready stance

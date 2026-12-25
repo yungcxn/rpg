@@ -3,14 +3,16 @@
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const arm_band = @import("arm_band.zig");
 
-// the machine arm's fist and wrist, the other hand; facings as arm_band.Facing
+// the machine arm's fist and wrist, the other hand; where the arm hangs on a body drawn without
+// it, empty for the others; facings as arm_band.Facing
 fist: [arm_band.facings][]const [2]i8 = @splat(&.{}),
 wrist: [arm_band.facings][]const [2]i8 = @splat(&.{}),
 other: [arm_band.facings][]const [2]i8 = @splat(&.{}),
+shoulder: [arm_band.facings][]const [2]i8 = @splat(&.{}),
 
 const Hands = @This();
 
-pub const Which = enum { fist, wrist, other };
+pub const Which = enum { fist, wrist, other, shoulder };
 
 /// a hand from his feet (x right, y down) as the body's cell `spot` stands drawn facing `dir`
 pub fn at(hands: *const Hands, which: Which, dir: SheetStrip.Dir, spot: usize) [2]f64 {
@@ -23,6 +25,7 @@ pub fn at(hands: *const Hands, which: Which, dir: SheetStrip.Dir, spot: usize) [
         .fist => &hands.fist,
         .wrist => &hands.wrist,
         .other => &hands.other,
+        .shoulder => &hands.shoulder,
     };
     const point = rows[@backingInt(facing)][spot];
     // a cell mirrors about the line left of its middle px

@@ -34,7 +34,7 @@ pub const Context = struct {
     talking: bool,
 };
 
-// the skill tree or the binder up, over the pause menu when it was up
+// the skill tree, the binder or the map up, over the pause menu when it was up
 fn over(windows: *Windows, window: Windows.Id) void {
     windows.menu_under = windows.top == .menu;
     windows.top = window;
@@ -109,10 +109,9 @@ pub fn step(context: Context, actions: input_control.Actions) bool {
     if (context.windows.open(.bag) and !context.windows.open(.menu)) return false;
     const skilltree = actions.contains(.skilltree) and !context.prev.contains(.skilltree);
     const binder = actions.contains(.cards) and !context.prev.contains(.cards);
-    const shown = context.windows.open(.menu) or context.windows.open(
-        .skilltree,
-    ) or context.windows.open(.cards);
-    const untouched = !toggle and !skilltree and !binder and !shown;
+    const map = actions.contains(.map) and !context.prev.contains(.map);
+    const shown = context.windows.top != null;
+    const untouched = !toggle and !skilltree and !binder and !map and !shown;
     if (untouched) return false;
     context.sounds.len = 0;
     context.calls.len = 0;
@@ -120,6 +119,8 @@ pub fn step(context: Context, actions: input_control.Actions) bool {
         step_skilltree(context, actions, toggle or skilltree);
     } else if (context.windows.open(.cards)) {
         step_cards(context, actions, toggle or binder);
+    } else if (context.windows.open(.map)) {
+        step_map(context, toggle or map);
     } else if (toggle) {
         context.windows.top = if (context.windows.top == .menu) null else .menu;
         context.sounds.insert(if (context.windows.open(.menu)) .bag_open else .bag_close);
@@ -132,11 +133,15 @@ pub fn step(context: Context, actions: input_control.Actions) bool {
         over(context.windows, .cards);
         context.windows.cards.open();
         context.sounds.insert(.bag_open);
+    } else if (map) {
+        over(context.windows, .map);
+        context.windows.map_t = 0;
+        context.sounds.insert(.page);
     } else if (quit) {
         context.windows.quit = true;
     }
     context.prev.* = actions;
-    return context.windows.open(.menu) or toggle;
+    return context.windows.top != null or toggle;
 }
 
 fn step_skilltree(context: Context, actions: input_control.Actions, leave: bool) void {
@@ -175,6 +180,13 @@ fn step_cards(context: Context, actions: input_control.Actions, leave: bool) voi
     if (event.lifted or event.took_off) context.sounds.insert(.sleeve_crinkle);
     if (event.snapped) context.sounds.insert(.card_snap);
     if (event.refused) context.sounds.insert(.skilltree_knock);
+}
+
+fn step_map(context: Context, leave: bool) void {
+    context.windows.map_t +%= 1;
+    if (!leave) return;
+    close_over(context.windows);
+    context.sounds.insert(.page);
 }
 
 pub fn ui(context: Context) void {

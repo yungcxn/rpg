@@ -16,7 +16,7 @@ const Context = @import("../Context.zig");
 const Staff = @import("../Staff.zig");
 const Umbrella = @import("../Umbrella.zig");
 const fight_form_cyborg_umbrella = @import("../../../fight/form/cyborg/umbrella.zig");
-const point = @import("point.zig");
+const point = @import("../point.zig");
 
 const most = 4;
 // px ahead of his feet it is on the ground as it leaves the tip

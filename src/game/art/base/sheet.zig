@@ -85,6 +85,13 @@ pub const day_coat: [palette.day_coat.len]u4 = blk: {
     break :blk out;
 };
 
+// the look of a body stiff with fear (engine_draw.Config.stiff)
+pub const stiff: [palette.stiff.len]u4 = blk: {
+    var out: [16]u4 = undefined;
+    for (&out, palette.stiff) |*o, c| o.* = @backingInt(c);
+    break :blk out;
+};
+
 pub const glow_mask: u16 = blk: {
     var m: u16 = 0;
     for (palette.glowing) |c| m |= @as(u16, 1) << @backingInt(c);

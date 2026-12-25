@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const Canvas = @import("../../Canvas.zig");
+const cyborg_drawn = @import("cyborg_drawn");
 const kit = @import("../kit.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const palm_parts = @import("palm_parts.zig");
 const tossed = @import("tossed.zig");
-const aftermath = @import("aftermath.zig");
 
 const float = palm_parts.float;
 const ground = palm_parts.ground;
@@ -19,10 +19,8 @@ const drag = "bare_hn_drag";
 const sole = "bare_hn_sole";
 const hurl = "bare_hn_hurl";
 const heel = "bare_hn_heel";
-const air = [4]palm_parts.Color{ .snow, .sand, .orange, .rust };
-const gilt = [4]palm_parts.Color{ .snow, .sand, .pink, .purple };
-const fire = [4]palm_parts.Color{ .snow, .sand, .orange, .red };
-pub const accents = [3]*const [4]palm_parts.Color{ &air, &gilt, &fire };
+const accents = cyborg_drawn.swept.accents;
+const air = accents[0];
 
 /// the chain by level: the first starts out of reach, he swings himself round his own hand
 fn chain(comptime level: usize) []const Key {
@@ -147,7 +145,7 @@ const falls = 13;
 const grip_turn = -0.7;
 /// where the turn over his head hands over to the drag
 const now_at_drag = -2.3;
-const heel_reach = [2]f64{ 25, 9 };
+const heel_reach = cyborg_drawn.jointed.heel_round;
 const vaulted_at = vault_at + heel_turn;
 const rising = 2;
 
@@ -309,7 +307,7 @@ fn swinging(cast: cyborg_ideas.Cast, out: []Canvas, level: usize, keys: []const 
                 .from = grip_turn + 0.4,
                 .to = now.a,
                 .wide = 13,
-                .ramp = &air,
+                .ramp = air,
             };
             const hub: [2]f64 = .{ held_from[0], held_from[1] + 2 };
             if (t > take_at) tossed.swing(c, hub, over_him, t -| (beat.drag - 2), .all);
@@ -343,7 +341,7 @@ fn swinging(cast: cyborg_ideas.Cast, out: []Canvas, level: usize, keys: []const 
         } else if (vaults and t >= vaulted_at and t < vaulted_at + rising) {
             rise(c, cast, pose, post, t - vaulted_at);
         } else if (acting) {
-            if (behind and !turns) palm_parts.machine(c, root, grip, .{});
+            if (behind and !turns) palm_parts.machine(c, root, grip, palm_parts.fist);
             if (behind) if (hooked) |own| {
                 foes[own.foe].show(c, cast, t + 4);
                 hot(c, foes[own.foe], heat, t + 5);
@@ -359,9 +357,12 @@ fn swinging(cast: cyborg_ideas.Cast, out: []Canvas, level: usize, keys: []const 
                 .front
             else
                 .all);
-            if (!behind and !turns) palm_parts.machine(c, root, grip, .{
-                .rows = if (weapon == null) palm_parts.palm else palm_parts.fist,
-            });
+            if (!behind and !turns) palm_parts.machine(
+                c,
+                root,
+                grip,
+                if (weapon == null) palm_parts.palm else palm_parts.fist,
+            );
             if (!behind) if (hooked) |own| {
                 foes[own.foe].show(c, cast, t + 4);
                 hot(c, foes[own.foe], heat, t + 5);
@@ -382,17 +383,17 @@ fn swinging(cast: cyborg_ideas.Cast, out: []Canvas, level: usize, keys: []const 
             tossed.furrows(c, post - 4, post + 5, age, 2);
         };
         if (palm_parts.since(t, beat.grab)) |age|
-            palm_parts.rays(c, .{ poses[beat.grab].x + 10, ground - 9 }, age, 5, &air, 1);
+            palm_parts.rays(c, .{ poses[beat.grab].x + 10, ground - 9 }, age, 5, air, 1);
         if (level == 2) if (palm_parts.since(t, take_at)) |age| {
             const under = cast.mark("paul", poses[take_at]);
-            palm_parts.rays(c, palm_parts.polar(under, grip_turn, 14), age, 4, &air, 1);
+            palm_parts.rays(c, palm_parts.polar(under, grip_turn, 14), age, 4, air, 1);
         };
         for (blows, 0..) |blow, k| if (palm_parts.since(t, blow.t)) |age| {
             struck_dust(c, blow, age, k * 3 + 1, level);
         };
         if (level > 1) if (palm_parts.since(t, broke.t)) |age| {
             if (!next_falls) broken(c, broke.at, age, level);
-            if (level == 3) burning(c, broke.at, age);
+            if (level == 3) cyborg_drawn.shattered.burning(c, broke.at, age, .{ .ground = ground });
         };
     }
 }
@@ -432,7 +433,7 @@ fn wheel_at(
         .from = @max(std.math.pi, a - 1.9),
         .to = a,
         .wide = 6,
-        .ramp = &air,
+        .ramp = air,
     };
     const near = @sin(a) >= 0;
     tossed.swing(c, about, sweep, 0, .back);
@@ -443,10 +444,10 @@ fn wheel_at(
     own.x = @round(post + @cos(a) * 9);
     const lift = @round((5 - 3 * @sin(a)) * up);
     const hip: [2]f64 = .{ own.x + @cos(a) * 3, ground - lift - 5 };
-    if (!near) legs(c, hip, about, reach, a);
+    if (!near) cyborg_drawn.jointed.legs(c, hip, about, reach, a);
     const root = palm_parts.man(c, cast, own, .{ .lift = lift });
-    if (near) legs(c, hip, about, reach, a);
-    palm_parts.machine(c, root, .{ post, ground - 1 }, .{});
+    if (near) cyborg_drawn.jointed.legs(c, hip, about, reach, a);
+    palm_parts.machine(c, root, .{ post, ground - 1 }, palm_parts.fist);
 }
 
 /// the round is over: his knees come in under him while the hand still holds the grass
@@ -457,23 +458,10 @@ fn rise(c: Canvas, cast: cyborg_ideas.Cast, pose: cyborg_ideas.Pose, post: f64, 
     own.x = post - 10;
     if (step == 0) {
         const hip: [2]f64 = .{ own.x - 3, ground - 7 };
-        legs(c, hip, .{ post, ground - 5 }, .{ 20, 0 }, std.math.pi);
+        cyborg_drawn.jointed.legs(c, hip, .{ post, ground - 5 }, .{ 20, 0 }, std.math.pi);
     }
     const root = palm_parts.man(c, cast, own, .{ .lift = if (step == 0) 2 else 0 });
-    palm_parts.machine(c, root, .{ post, ground - 1 }, .{});
-}
-
-/// both straight out from the hip, the hind one a little behind
-fn legs(c: Canvas, hip: [2]f64, about: [2]f64, reach: [2]f64, a: f64) void {
-    for ([2]f64{ 0.3, 0 }, [2]f64{ 0.72, 1 }) |late, far| {
-        const boot: [2]f64 = .{
-            about[0] + @cos(a - late) * reach[0] * far,
-            about[1] + @sin(a - late) * reach[1] * far,
-        };
-        c.line(hip[0], hip[1], boot[0], boot[1], &.{ .ink, .rust, .wine, .ink });
-        c.disc(boot[0], boot[1], 2.6, .ink, 1);
-        c.disc(boot[0], boot[1], 1.6, .rust, 1);
-    }
+    palm_parts.machine(c, root, .{ post, ground - 1 }, palm_parts.fist);
 }
 
 /// the dust of a blow, when the foe is read; it lies behind them all
@@ -485,27 +473,16 @@ fn dust_of(c: Canvas, blow: Blow, age: usize, seed: usize) void {
 
 /// the chips of a blow
 fn struck_dust(c: Canvas, blow: Blow, age: usize, seed: usize, level: usize) void {
-    if (level > 1) aftermath.bits(c, blow.at, age, seed, level, 0.6);
+    if (level > 1) cyborg_drawn.debris.bits(c, blow.at, age, seed, .{
+        .level = level,
+        .size = 0.6,
+    });
     palm_parts.scatter(c, age, blow.at, seed, .{
         .count = 2,
         .angle = -1,
         .speed = 3,
-        .ramp = &tossed.shell,
+        .ramp = &cyborg_drawn.debris.shell,
     });
-}
-
-/// the dragged shell glows, at the last level it burns
-fn hot(c: Canvas, foe: tossed.Foe, heat: f64, t: usize) void {
-    if (heat < 0.25) return;
-    const count: usize = @intFromFloat(3 + heat * 5);
-    for (0..count) |k| {
-        const x = foe.x - 8 + float(k) * 16 / float(count);
-        const y = ground - 5 - foe.lift - 5 * palm_parts.noise(k, 2);
-        const long = heat * (6 + 8 * palm_parts.noise(k, t / 3));
-        palm_parts.blade(c, .{ x, y }, -2.4, long, 4.4 * heat + 1, .red);
-        palm_parts.blade(c, .{ x, y }, -2.4, long * 0.75, 3 * heat + 0.6, .orange);
-        if (heat > 0.5) palm_parts.blade(c, .{ x, y }, -2.4, long * 0.45, 1.8, .sand);
-    }
 }
 
 const Swept = struct { arc: tossed.Arc, age: usize };
@@ -531,53 +508,12 @@ fn arc_of(t: usize, level: usize, beat: Beat, longer: f64) ?Swept {
     return null;
 }
 
-/// both burst: their shells fly out in a fan with fire behind them and burn out on the grass
-fn burning(c: Canvas, at: [2]f64, age: usize) void {
-    if (age > 26) return;
-    for (0..5) |k| {
-        const aim = -0.2 - 0.27 * float(k);
-        const speed = 3 + 1.4 * palm_parts.noise(k, 5);
-        const down = down: {
-            for (1..27) |n| if (palm_parts.fall(at, aim, speed, 0.34, float(n))[1] > ground)
-                break :down n;
-            break :down 27;
-        };
-        const p = palm_parts.fall(at, aim, speed, 0.34, float(@min(age, down)));
-        const lying = age >= down;
-        if (lying and age > down + 9) continue;
-        const was = palm_parts.fall(at, aim, speed, 0.34, float(age) - 1);
-        const back = if (lying) palm_parts.up else std.math.atan2(was[1] - p[1], was[0] - p[0]);
-        const long = if (lying)
-            (9 + 3 * palm_parts.noise(k, age / 2)) * (1 - float(age - down) / 10)
-        else
-            @min(15, 5 * float(age + 1));
-        palm_parts.blade(c, p, back, long, 6, .red);
-        palm_parts.blade(c, p, back, long * 0.75, 4, .orange);
-        palm_parts.blade(c, p, back, long * 0.45, 2.4, .sand);
-        c.disc(p[0], p[1], 2.8, .ink, 1);
-        c.disc(p[0], p[1], 1.8, if (k % 2 == 0) .wine else .rust, 1);
-    }
+fn hot(c: Canvas, foe: tossed.Foe, heat: f64, t: usize) void {
+    cyborg_drawn.shattered.hot(c, .{ foe.x, ground - foe.lift }, heat, t);
 }
 
-/// the held one is spent: it goes to pieces, plates first
-pub fn broken(c: Canvas, at: [2]f64, age: usize, level: usize) void {
-    palm_parts.scatter(c, age, at, 31, .{
-        .count = 5 + 2 * level,
-        .angle = -1,
-        .spread = 2.6,
-        .speed = 4.2,
-        .life = 34,
-        .ramp = &tossed.shell,
-        .big = true,
-    });
-    palm_parts.scatter(c, age, at, 37, .{
-        .count = 4,
-        .angle = -1.2,
-        .spread = 3,
-        .speed = 3.4,
-        .life = 30,
-        .ramp = &palm_parts.iron,
-    });
+fn broken(c: Canvas, at: [2]f64, age: usize, level: usize) void {
+    cyborg_drawn.shattered.broken(c, at, age, .{ .ground = ground, .level = level });
 }
 
 /// him turning with his catch on one heel: side, front, side, back
@@ -599,7 +535,7 @@ pub fn whirled(
     turned.frame = @intCast((pose.age / 4) % 2);
     const root: [2]f64 = .{ turned.x + @cos(a) * 4, ground - 10 };
     const away = @sin(a) < -0.2;
-    if (away) palm_parts.machine(c, root, grip, .{});
+    if (away) palm_parts.machine(c, root, grip, palm_parts.fist);
     _ = palm_parts.man(c, cast, turned, .{ .flip = flip });
-    if (!away) palm_parts.machine(c, root, grip, .{});
+    if (!away) palm_parts.machine(c, root, grip, palm_parts.fist);
 }

@@ -64,7 +64,7 @@ fn way_of_its_own(game: *Game, now: u32) void {
         .cobra => game.loose.add(.{ .kind = .pool, .at = mobs.feet(0), .by = 0 }),
         .demon => mobs.shield[0].crack(),
         .ogre, .suit, .berserker, .butcher, .sackman, .lumberjack => {},
-        .headless, .imp, .hellhound, .gunslinger, .wolves => {},
+        .headless, .imp, .hellhound, .gunslinger, .wolves, .vultures, .beekeeper => {},
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
     }
 }

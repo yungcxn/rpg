@@ -20,7 +20,7 @@ const Grove = @import("../entity/Grove.zig");
 const Dummy = @import("../entity/Dummy.zig");
 const game_fx_particle = @import("../fx/particle.zig");
 const Juice = @import("../fx/Juice.zig");
-const Ring = @import("../fx/Ring.zig");
+const FxRing = @import("../fx/Ring.zig");
 const Numbers = @import("../fx/Numbers.zig");
 const Combo = @import("../fx/Combo.zig");
 const Hush = @import("../world/ambience/Hush.zig");
@@ -71,7 +71,7 @@ edge: *Edge,
 steps: *Steps,
 parts: *game_fx_particle.Pool,
 juice: *Juice,
-ring: *Ring,
+ring: *FxRing,
 numbers: *Numbers,
 combo: *Combo,
 hush: *Hush,

@@ -616,7 +616,6 @@ const Kept = enum {
 const self_named = .{
     @import("recipe/form/cyborg/saber.zig"),
     @import("recipe/form/cyborg/buster.zig"),
-    @import("recipe/form/cyborg/thrower.zig"),
     @import("recipe/form/cyborg/drill.zig"),
     @import("recipe/form/cyborg/fork.zig"),
     @import("recipe/mob/ogre.zig"),
@@ -635,7 +634,17 @@ const worded = .{
     @import("recipe/form/cyborg/iron.zig"),
     @import("recipe/form/pirate/flag.zig"),
     @import("recipe/form/cyborg/wheel.zig"),
+    @import("recipe/form/wolf/claws.zig"),
+    @import("recipe/form/wolf/night.zig"),
+    @import("recipe/form/wolf/jaw.zig"),
+    @import("recipe/form/wolf/tree.zig"),
+    @import("recipe/form/wolf/swap.zig"),
+    @import("recipe/form/wolf/change.zig"),
+    @import("recipe/form/wolf/bone.zig"),
+    @import("recipe/form/wolf/howl.zig"),
+    @import("recipe/form/wolf/ring.zig"),
     @import("recipe/form/cyborg/umbrella.zig"),
+    @import("recipe/form/cyborg/thrower.zig"),
 };
 
 /// every sound: the kept ones, then each arm's and each flesh mob's own, the worded ones last

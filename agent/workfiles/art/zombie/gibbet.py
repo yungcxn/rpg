@@ -168,7 +168,7 @@ def mark(c, x, y, r, life=56):                       # a torn dent in the sod: d
         for j in range(-round(r * .4) - 2, round(r * .4) + 3):
             q = math.hypot(i, j * 2.7) / (r * .85) + (soft(i + seed, j * 2, seed) - .5) * .5
             if q < 1.12: d[i, j] = (q, 'k' if q < .5 or q < .72 and j < 0 else 'w' if q < .74 else 'g')
-    fx(c, life, lambda k, sc: sc.flat(Cell({q: v for q, (e, v) in d.items() if e < 1.12 - max(0, k / life - .55) * 2.3}), x, y))
+    fx(c, life, lambda k, sc: sc.flat(Cell({q: v for q, (e, v) in d.items() if noise2(*q, seed) > (k / life - .55) * 2.3 - e * .3}), x, y))
 def shards(c, x, y, n=9):                            # level 3: the light in it breaks out along the ground, in long uneven splinters
     seed = random.randrange(40)
     def d(k, sc):

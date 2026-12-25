@@ -4,13 +4,15 @@
 // --player=<png> for every level in order, --player_marks=<txt> (derive/player_pack.zig),
 // --pirate=<png> --marks=<txt> for every hat and level, --swap_hats=<png> --marks=<txt> a level,
 // --swap_pool=<png> --marks=<txt> (derive/pirate_pack.zig), --crew=<png> --marks=<txt> a level
-// (derive/crew_pack.zig)
+// (derive/crew_pack.zig), --wolf=<png> --marks=<txt> for every sheet and level
+// (derive/wolf_pack.zig), written to --out_wolf_clips=<bin> and --out_wolf_frames=<bin>
 const std = @import("std");
 const png = @import("png");
 const BodyPacker = @import("derive/BodyPacker.zig");
 const pirate_pack = @import("derive/pirate_pack.zig");
 const derive_crew_pack = @import("derive/crew_pack.zig");
 const player_pack = @import("derive/player_pack.zig");
+const wolf_pack = @import("derive/wolf_pack.zig");
 const pack = @import("pirate_pack");
 const player_levels = @import("player_pack").levels;
 
@@ -22,12 +24,15 @@ pub fn main(init: std.process.Init) !void {
     var out_pirate: []const u8 = "";
     var out_crew: []const u8 = "";
     var out_player: []const u8 = "";
+    var out_wolf_clips: []const u8 = "";
+    var out_wolf_frames: []const u8 = "";
     var player: std.ArrayList(png.Rgba) = .empty;
     var player_marks: []const u8 = "";
     var pirate: std.ArrayList(pirate_pack.Source) = .empty;
     var hats: std.ArrayList(pirate_pack.Loose) = .empty;
     var pool: ?pirate_pack.Loose = null;
     var crew: std.ArrayList(derive_crew_pack.Source) = .empty;
+    var wolf: std.ArrayList(wolf_pack.Source) = .empty;
     // the marks of the png named last
     var marks: ?*[]const u8 = null;
     for ((try init.minimal.args.toSlice(arena))[1..]) |arg| {
@@ -39,6 +44,10 @@ pub fn main(init: std.process.Init) !void {
             out_crew = path;
         } else if (value(arg, "--out_player=")) |path| {
             out_player = path;
+        } else if (value(arg, "--out_wolf_clips=")) |path| {
+            out_wolf_clips = path;
+        } else if (value(arg, "--out_wolf_frames=")) |path| {
+            out_wolf_frames = path;
         } else if (value(arg, "--player=")) |path| {
             try player.append(arena, try picture(io, arena, path));
         } else if (value(arg, "--player_marks=")) |path| {
@@ -60,13 +69,22 @@ pub fn main(init: std.process.Init) !void {
         } else if (value(arg, "--crew=")) |path| {
             try crew.append(arena, .{ .img = try picture(io, arena, path), .marks = "" });
             marks = &crew.items[crew.items.len - 1].marks;
+        } else if (value(arg, "--wolf=")) |path| {
+            const sheet, const level = wolf_pack.named(path) orelse {
+                std.log.err("bodies: {s}: no <sheet>_<level> of the werewolf", .{path});
+                return error.UnknownSet;
+            };
+            const img = try picture(io, arena, path);
+            try wolf.append(arena, .{ .sheet = sheet, .level = level, .img = img, .marks = "" });
+            marks = &wolf.items[wolf.items.len - 1].marks;
         } else if (value(arg, "--marks=")) |path| {
             const text = marks orelse return error.Usage;
             text.* = try cwd.readFileAlloc(io, path, arena, .unlimited);
         } else return error.Usage;
     }
     const packs = out_pirate.len > 0 and out_crew.len > 0 and out_player.len > 0;
-    const outs = out_bodies.len > 0 and packs;
+    const wolfs = out_wolf_clips.len > 0 and out_wolf_frames.len > 0;
+    const outs = out_bodies.len > 0 and packs and wolfs;
     const levels = hats.items.len == pack.levels and crew.items.len == pack.levels;
     const his = player.items.len == player_levels and player_marks.len > 0;
     if (!outs or pool == null or !levels or !his) return error.Usage;
@@ -83,6 +101,10 @@ pub fn main(init: std.process.Init) !void {
     const coats = player.items[0..player_levels].*;
     const player_table = try player_pack.lay(arena, &bodies, coats, player_marks);
     try cwd.writeFile(io, .{ .sub_path = out_player, .data = player_table });
+    // the biggest by far: last, the sets before him keep to numbers of 2 bytes
+    const wolf_files = try wolf_pack.lay(arena, &bodies, wolf.items);
+    try cwd.writeFile(io, .{ .sub_path = out_wolf_clips, .data = wolf_files.clips });
+    try cwd.writeFile(io, .{ .sub_path = out_wolf_frames, .data = wolf_files.frames });
     try bodies.write(io, out_bodies);
 }
 

@@ -144,6 +144,10 @@ pub fn step(self: *Pipe, context: Context, _: ?[4]i32) void {
     }
     const tick = player.mode_ticks;
     const move = player.move;
+    // hurt as he blew, the next press on its way: his breath is gone
+    const lights = combat.is_light(move) or move == fight_form_cyborg_pipe.whirls or
+        move == fight_form_cyborg_pipe.throws;
+    if (lights) self.bubble.live = false;
     if (move == .light1 or move == .light2 or move == fight_form_cyborg_pipe.throws) {
         self.lashes(scene, tick, 10);
     } else if (move == .light3) {
@@ -199,6 +203,11 @@ pub fn subpixels(at: [2]f32) @Vector(2, i32) {
 /// whom the glass can close round: the strips put crabs in it, the game's hefts call them big
 pub fn fits(mobs: anytype, i: usize) bool {
     return foe.light(mobs, i) or mobs.kind[i] == .crab;
+}
+
+/// whom it stays round: hot glass bursts on what no hand holds
+pub fn closes(mobs: anytype, i: usize) bool {
+    return fits(mobs, i) and !foe.slips(mobs, i);
 }
 
 /// how far beside his line a foe is still met, px: foes are wider than deep

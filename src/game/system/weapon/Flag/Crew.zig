@@ -24,7 +24,7 @@ const entity_mob = @import("../../../entity/mob.zig");
 const fight_hit = @import("../../fight/hit.zig");
 const Scene = @import("../../Scene.zig");
 const foe = @import("../foe.zig");
-const Din = @import("Din.zig");
+const FlagDin = @import("Din.zig");
 
 const most = Crewman.most;
 
@@ -114,7 +114,7 @@ pub fn dismiss(self: *Crew, scene: Scene) void {
         .waits => man.phase = .none,
         .climbs, .fights, .leaves => {
             man.enter(.scatters);
-            Din.say_from(scene, "crew_broken", self.level, 0, man.at);
+            FlagDin.say_from(scene, "crew_broken", self.level, 0, man.at);
         },
     };
 }
@@ -153,9 +153,9 @@ fn turn(self: *Crew, scene: Scene, k: usize) void {
         .waits => if (age >= apart_ticks * k) {
             man.enter(.climbs);
             switch (man.kind) {
-                .sabre => Din.say_from(scene, "rise_sabre", self.level, k, man.at),
-                .pike => Din.say_from(scene, "rise_pike", self.level, k, man.at),
-                .axe => Din.say_from(scene, "rise_axe", self.level, k, man.at),
+                .sabre => FlagDin.say_from(scene, "rise_sabre", self.level, k, man.at),
+                .pike => FlagDin.say_from(scene, "rise_pike", self.level, k, man.at),
+                .axe => FlagDin.say_from(scene, "rise_axe", self.level, k, man.at),
             }
         },
         .climbs => if (age >= climb_ticks) man.enter(.fights),
@@ -163,13 +163,13 @@ fn turn(self: *Crew, scene: Scene, k: usize) void {
             const leaves = self.life <= self.leaving(k);
             if (leaves and man.deed.ticks() == 0) {
                 man.enter(.leaves);
-                return Din.say_from(scene, "go_fade", self.level, k, man.at);
+                return FlagDin.say_from(scene, "go_fade", self.level, k, man.at);
             }
             self.fight(scene, k);
         },
         .leaves => {
             const sinks = sink_ticks[@intFromBool(self.held)];
-            if (age == sinks) Din.say_from(scene, "go_rags", self.level, k, man.at);
+            if (age == sinks) FlagDin.say_from(scene, "go_rags", self.level, k, man.at);
             if (age >= sinks + rags_ticks) man.phase = .none;
         },
         .scatters => if (age >= scatter_ticks) {
@@ -229,16 +229,16 @@ fn act(self: *Crew, scene: Scene, k: usize) void {
 fn swings(self: *const Crew, scene: Scene, man: *const Crewman, age: u16) void {
     const lands = man.deed.lands() orelse {
         if (man.deed != .feint or age != 9) return;
-        return Din.say_from(scene, "crew_feint", self.level, 0, man.at);
+        return FlagDin.say_from(scene, "crew_feint", self.level, 0, man.at);
     };
     if (man.kind == .sabre and age + 5 == lands) {
-        Din.say_from(scene, "crew_feint", self.level, 0, man.at);
+        FlagDin.say_from(scene, "crew_feint", self.level, 0, man.at);
     }
     if (man.deed != .chop or age + 6 != lands) return;
     const big = if (self.prey) |i| !foe.light(scene.mobs, i) else false;
     if (big) {
-        Din.say_from(scene, "axe_big", self.level, 0, man.at);
-    } else Din.say_from(scene, "axe_small", self.level, 0, man.at);
+        FlagDin.say_from(scene, "axe_big", self.level, 0, man.at);
+    } else FlagDin.say_from(scene, "axe_small", self.level, 0, man.at);
 }
 
 fn alone(self: *const Crew) bool {
@@ -275,8 +275,8 @@ fn land(self: *Crew, scene: Scene, man: *Crewman, i: usize) void {
     const hurts = harm.get(man.kind)[self.level];
     _ = fight_hit.hit_mob(scene, i, .flown, hurts, poise.get(man.kind), man.at, null);
     switch (man.kind) {
-        .sabre => Din.say_from(scene, "crew_cut", self.level, self.reels, man.at),
-        .pike => Din.say_from(scene, "crew_pike", self.level, self.reels, man.at),
+        .sabre => FlagDin.say_from(scene, "crew_cut", self.level, self.reels, man.at),
+        .pike => FlagDin.say_from(scene, "crew_pike", self.level, self.reels, man.at),
         // his was heard coming down
         .axe => {},
     }

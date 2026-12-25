@@ -124,6 +124,7 @@ pub fn hit_mob(
     from: @Vector(2, i32),
     sound: ?recipe.Id,
 ) bool {
+    if (scene.mobs.aloft(i)) return false;
     const middle = scene.mobs.middle(i);
     const before = scene.mobs.hp[i];
     const hit = scene.mobs.hit(i, from, damage, poise);
@@ -171,7 +172,7 @@ pub fn hit_mob(
 /// felled it falls as a player's blow would fell it
 pub fn mob_blow(scene: Scene, j: usize, harm: u16, from: @Vector(2, i32), sparks: usize) void {
     const mobs = scene.mobs;
-    if (!mobs.alive(j)) return;
+    if (!mobs.alive(j) or mobs.aloft(j)) return;
     const at = mobs.middle(j);
     system_fx_particle.spark_off(scene.parts, at, mobs.foot_y(j), from, sparks);
     const before = mobs.hp[j];

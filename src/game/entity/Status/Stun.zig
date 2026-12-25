@@ -21,11 +21,11 @@ test "a stun stack stands its carrier still half a second a stack held, none add
     var out: [Status.capacity]Status.Drop = undefined;
     const mob_carrier = Status.Carrier.mob(2);
     try t.expect(statuses.stun(mob_carrier, 3, 1));
-    try t.expectEqual(0, statuses.turns(mob_carrier));
+    try t.expectEqual(0, statuses.turns(mob_carrier, false));
     try t.expect(!statuses.stun(mob_carrier, 3, 1));
     try t.expectEqual(1, statuses.stacks(mob_carrier, .stun));
     for (0..ticks) |_| _ = statuses.tick(&out);
-    try t.expectEqual(1, statuses.turns(mob_carrier));
+    try t.expectEqual(1, statuses.turns(mob_carrier, false));
     try t.expect(statuses.stun(mob_carrier, 3, 1));
     try t.expectEqual(2, statuses.stacks(mob_carrier, .stun));
     for (0..2 * ticks - 1) |_| _ = statuses.tick(&out);

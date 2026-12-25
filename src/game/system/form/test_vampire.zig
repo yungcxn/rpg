@@ -83,12 +83,12 @@ test "the blood-ring changes into the vampire over the slow flash flare and sink
     try t.expect(!out.frames.isSet(@backingInt(art_form_vampire.Frame.flare)));
 }
 
-test "the vampire's change is untouchable and the wolf's change keeps its own cues" {
+test "the vampire's change is untouchable, the leopard's keeps the sound all share" {
     var game = ready();
     game.step(test_util.press(.morph));
     try t.expect(game.player.invulnerable());
     var with_ring = Game.init_plain();
-    _ = with_ring.inventory.add(.moon_ring, 1);
+    _ = with_ring.inventory.add(.animal_ring, 1);
     with_ring.step(test_util.press(.morph));
     try t.expect(
         with_ring.sounds.contains(.morph_in) and !system_form_vampire.own_change(&with_ring.player),

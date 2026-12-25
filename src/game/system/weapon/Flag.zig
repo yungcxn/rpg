@@ -16,7 +16,7 @@ raised: u8 = 0,
 stage: u2 = 0,
 opened_at: u32 = 0,
 colours: Colours = .{},
-din: Din = .{},
+din: FlagDin = .{},
 // where the run began, the foes its point has met
 run_from: @Vector(2, i32) = .{ 0, 0 },
 run_met: Mobs.Set = .empty,
@@ -41,7 +41,7 @@ const Blow = @import("Blow.zig");
 const Colours = @import("Flag/Colours.zig");
 const Crew = @import("Flag/Crew.zig");
 const Skull = @import("Flag/Skull.zig");
-const Din = @import("Flag/Din.zig");
+const FlagDin = @import("Flag/Din.zig");
 const Bite = @import("Bite.zig");
 
 const Raise = fight_form_pirate_flag.Raise;
@@ -227,7 +227,7 @@ fn taps_instead(scene: Scene) void {
     const player = scene.player;
     player.move = .heavy;
     player.mode_ticks = player.spec().windup;
-    Din.say(scene, "skull_swing", player.gain, 0);
+    FlagDin.say(scene, "skull_swing", player.gain, 0);
 }
 
 // a stage opens: a man more, while there is white for him
@@ -251,7 +251,7 @@ fn throws(self: *Flag, scene: Scene, men: u8, held: bool) void {
     self.crew.dismiss(scene);
     const lit = men > 0;
     self.skull = .let_go(scene, pole_off(scene.player), lit);
-    Din.skull_off(scene, men, scene.player.gain);
+    FlagDin.skull_off(scene, men, scene.player.gain);
     // the new men take the places of those who just fell apart
     if (lit) for (&self.crew.men) |*man| {
         if (man.phase == .scatters) self.colours.falls_apart(man, self.crew.level + 1);
@@ -301,7 +301,7 @@ fn runs_down(self: *Flag, context: Context) bool {
         const small = foe.light(scene.mobs, i);
         stopped = stopped or !small;
         if (!went_in) continue;
-        Din.say(scene, "run_ram", player.gain, nth);
+        FlagDin.say(scene, "run_ram", player.gain, nth);
         self.crew.name(i);
         self.colours.struck(scene, i, 2);
         if (!small or !scene.mobs.alive(i)) continue;

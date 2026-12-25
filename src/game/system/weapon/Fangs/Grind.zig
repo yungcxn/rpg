@@ -22,7 +22,7 @@ const deep = 14;
 const round_ticks = 44;
 const pull_px = 6;
 
-const Carried = struct { live: bool = false, mob: u8 = 0, turn: f32 = 0 };
+const Carried = struct { live: bool = false, mob: u8 = 0, turn: f32 = 0, strays: u8 = 0 };
 
 /// whether `touch` will mark or pick up one of these anew
 pub fn takes(self: *const Grind, scene: Scene, met: Mobs.Set) bool {
@@ -35,7 +35,7 @@ pub fn takes(self: *const Grind, scene: Scene, met: Mobs.Set) bool {
     }
     var each = left.iterator(.{});
     return while (each.next()) |i| {
-        if (room and foe.light(scene.mobs, i)) break true;
+        if (room and hangs(scene.mobs, i)) break true;
     } else false;
 }
 
@@ -49,8 +49,12 @@ pub fn touch(self: *Grind, scene: Scene, struck: Mobs.Set) void {
     if (scene.player.gain != 2) return;
     var met = struck.iterator(.{});
     while (met.next()) |i| {
-        if (scene.mobs.alive(i) and foe.light(scene.mobs, i)) self.pick(scene, i);
+        if (scene.mobs.alive(i) and hangs(scene.mobs, i)) self.pick(scene, i);
     }
+}
+
+fn hangs(mobs: *const Mobs, i: usize) bool {
+    return foe.light(mobs, i) and !foe.slips(mobs, i);
 }
 
 fn pick(self: *Grind, scene: Scene, i: usize) void {
@@ -68,14 +72,14 @@ fn pick(self: *Grind, scene: Scene, i: usize) void {
 pub fn turn(self: *Grind, scene: Scene) void {
     for (&self.carried) |*one| {
         if (!one.live) continue;
-        one.live = scene.mobs.alive(one.mob);
-        if (!one.live) continue;
         one.turn -= std.math.tau / @as(f32, round_ticks);
         const off = fixed.from_floats(.{
             @floatCast(trig.cos(one.turn) * wide),
             @floatCast(trig.sin(one.turn) * deep),
         });
-        foe.hold(scene, one.mob, scene.player.feet_middle() + off, pull_px * fixed.one);
+        const to = scene.player.feet_middle() + off;
+        const step = pull_px * fixed.one;
+        one.live = foe.keeps(scene, one.mob, to, step, &one.strays, foe.strays_most);
     }
 }
 

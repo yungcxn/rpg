@@ -204,7 +204,7 @@ pub fn skins(seen: MobSeen, i: usize, out: *[posed.most_skins]layout.Sprite) usi
     const facing = posed.facing_of(way);
     const feet = posed.feet_at(mobs, i);
     const ends = mounts.get(facing)[@backingInt(stood.pose)];
-    for (ends, out, 0..) |end, *slot, which| {
+    for (ends, out[0..necks], 0..) |end, *slot, which| {
         const has = worn(seen, i, facing, which);
         const x = feet[0] + @as(f32, @floatFromInt(end[0] + has.off[0]));
         const high: f32 = @floatFromInt(@as(i32, stood.high) - end[1] - has.off[1]);

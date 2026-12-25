@@ -56,3 +56,26 @@ the zombie's page of 17 chapters ("what i liked fully stays out of the next revi
   on him but permanently flying around him. they attack with a high cooldown to not be so rewarding,
   they start with 1 at level 1, 3 at 2 and 5 at 3. their in distance alwas from the player tho so
   they dont intervene visually with his stance"
+
+the zombie's page 2 of 9 chapters ("review done"):
+2026-12-25 mixed crows (1): "crows: should fly around not just in a circle but more distributed.
+  circle is boring. intelligent algorithm here. and a bit more distanced is better even"
+2026-12-25 yes crows, arm, box, door (1 to 4): "1-4 is brilliant"
+2026-12-25 mixed candelabra (5): "the light hits are a bit boring have more ideas there, but rest
+  is brilliant"
+2026-12-25 mixed plough (6): "the "out-earthed" is what would be created by the attacks and the
+  weat coming out is the attack - thats what i meant - and not that the wheat is directly there.
+  readjust. but rest perfect"
+2026-12-25 mixed shovel (7), c The Load: "the load, but i dont wanna dig in mobs as its hard to
+  make something like this for variadically sized heavy and non heavy mobs. therefore id say keep
+  all of that but the hill is an attack that pushes out in all directions the enemies and then
+  vanishes again slowly, you cant walk on it ofc its a blocker"
+2026-12-25 mixed gallows (8), b with c: "room on the rope and the women attacking is her attacking
+  in what hangs there. just pressing heavy once throws the enemies away, which means the hold
+  starts with letting of those that are on and only after that she attacks those not hanging. else
+  its too op"
+2026-12-25 mixed screen (9), a with b: "on the cable i love it, but he comes out is the heavy"
+2026-12-25 rule screen, heavy (q and a): "heavy tab is hit, him running fully out is the held and
+  release" (tap: On its Cable's blow; held, let go: he runs out of the glass)
+2026-12-25 yes plough and gallows (q and a, the options as offered): the wheat shoots up a beat
+  after the same press; the gallows' held: she runs out on her rope

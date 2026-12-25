@@ -1,5 +1,6 @@
-# body_plumb.py: three ideas for Plumb's levels 2 and 3, each on the picked greyc px for px: greyd (He Comes Apart), greye (His Down Is Elsewhere: his cape falls to the stone),
-# greyf (The Dark Moon). all: rings of grit turn round every splinter. level 1 is his as it was
+# body_plumb.py: three ideas for Plumb's levels 2 and 3, over the picked greyc: greyd (He Comes Apart), greye (His Down Is Elsewhere: his cape falls to the stone, at 3 it stands over him),
+# greyf (The Dark Moon: 2 half his skull is dark, 3 all of it, cracked, one tilted belt of rubble round it). what is new is drawn in DRAWN. the splinters stay px for px, rings of grit turn round
+# each; as he turns they pass behind him. level 1 is his as it was
 import copy, math
 import alien, scene, body, body_levels as bl
 from scene import lerp, Cell, ink, soft
@@ -9,32 +10,256 @@ for k in KINDS:
     bl.BASE[k] = 'grey'; scene.GAIT[k], scene.LEAP[k] = scene.GAIT['grey'], scene.LEAP['grey']; bl.OWN[k, 3] = dict(tip='w')
     for l in (1, 2, 3): alien.TONES[k, l] = alien.TONES['grey', l]
 sind, cosd = lambda a: math.sin(math.radians(a)), lambda a: math.cos(math.radians(a))
-def moon(P, f):                                     # greyf 3: his skull has gone dark and round, a crack runs over it, light in the crack
-    P = dict(P); h = dict(P['head']); rows = [list(r.ljust(17, '.')) for r in h['rows']]; T = dict(W='b', y='n', n='k', k='k')
-    if f == 'right': C, R, at = (30.5, 24), 7.4, (20, 15)
-    else: C, R, at = (31.5, 24), 6.8, (20, 15)
-    px = {}
-    for x in range(20, 44):
-        for y in range(12, 36):
-            dx, dy = x - C[0], (y - C[1]) * (1 if y < C[1] else .92)
-            if math.hypot(dx, dy) > R: continue
-            l = dx * .55 + dy * .8; px[x, y] = 'b' if l < -R * .62 else 'n' if l < R * .35 else 'k'
-    pits = ((-4, 1, 1), (-1, -4, 1), (3, 3, 0)) if f == 'right' else ((-4, -2, 1), (4, 1, 1), (-1, 4, 0))
-    for a, b, r in pits: [px.__setitem__((round(C[0] + a + i), round(C[1] + b + j)), 'k' if j < 1 else 'b') for i in range(r + 1) for j in range(2) if (round(C[0] + a + i), round(C[1] + b + j)) in px]
-    crack = ((-2, -8), (-1, -6), (-2, -5), (0, -3), (-1, -2), (1, 0), (1, 1), (3, 3), (2, 4), (4, 6)) if f != 'up' else ((2, -8), (1, -5), (3, -3), (1, -1), (2, 2), (0, 4), (1, 6))
-    for (a, b), (c, d) in zip(crack, crack[1:]):
-        for i in range(5): q = (round(C[0] + lerp(a, c, i / 4)), round(C[1] + lerp(b, d, i / 4))); q in px and px.__setitem__(q, '8' if -4 < b < 4 else '9')
-    if f == 'right': eyes = ((34, 24, 3, 1), (33, 25, 4, 1))
-    elif f == 'down': eyes = ((27, 24, 3, 1), (28, 25, 2, 1), (34, 24, 3, 1), (34, 25, 2, 1))
-    else: eyes = ()
-    for x, y, w, n in eyes: [px.__setitem__((x + i, y), 'e') for i in range(w) if (x + i, y) in px]
-    x0, y0, x1, y1 = min(x for x, _ in px), min(y for _, y in px), max(x for x, _ in px), max(y for _, y in px); h.update(x=x0, y=y0 - 4, cover=0, rows=[''.join(px.get((x, y), '.') for x in range(x0, x1 + 1)) for y in range(y0, y1 + 1)]); P['head'] = h; P.pop('chin', None); P.pop('gapn', None); return P
+# ---- drawn px by px: '<level>_<side> <part> x y z on move', then its rows. 8 9: light in a break, E: an eye that glows
+DRAWN = """
+f3_right head 24 10 3 body still
+.....yynnn.....
+...yybnniinn...
+..ybbnnnninnn..
+.ybbnnnnn8nnnn.
+.ybnnnnn88nnnn.
+ybnnnnnn8nEEnnn
+ybnnnnnn9nnEEEn
+ybnnnii9nnnnEEn
+ybkknniin9nnnnn
+ybkbnnnnn9nnnnn
+.bbnnnnnninnnk.
+.bbnnnnnnnnnnk.
+..bbnkknnnnnk..
+...bbnnnnnkk...
+.....bnnnn.....
+f3_right m-neck 29 24 1 body still
+.nnn
+ynnn
+ynnn
+ynnn
+f3_right feelers 17 27 0 body lag
+..........pp
+........pppp
+......pppppp
+.....ppppwpp
+...ppppwwppp
+..pppwwpppww
+.pppw.pppww.
+ppw..pppw...
+pw..pppw....
+....ppw.....
+...ppw......
+...pw.......
+...w........
+f3_down head 25 10 3 body still
+.....yybn.....
+...yybnniin...
+..ybbnnn8nnn..
+.ybnnknnn8nnn.
+.ybnnnknn88nn.
+ybnEEnnnnnEEnn
+ybnEEEnnnEEEnn
+ybnnEEnnnEEnnn
+ybnnnnnnnnnnnn
+ybbnnnnnnn9nnk
+.bbnnnnnni9nk.
+.bknnnnnnninn.
+..bnnkknnnnk..
+...bbnnnnkk...
+.....nnnn.....
+f3_down m-neck 30 24 1 body still
+ynnn
+ynnn
+ynnn
+f3_down feelers 20 28 0 body lag
+......ppp......ppp......
+....ppppp......ppppp....
+...ppppw........wpppp...
+..pppww..........wwppp..
+..ppw..............wpp..
+.ppw................wpp.
+.pw..................wp.
+.w....................w.
+f2_right head 25 16 3 body still
+....yyybn....
+..yWWWyynnn..
+.yWWWyyybnnn.
+.WWWWWyynnnn.
+yWWWWyyybnnnn
+yWWWyyyynnnnn
+yWWyyyybnEEnn
+yWyyyyyynnEEE
+yyyyyyybnnnEn
+.yyyyyyynnnn.
+.nyyyyybnnnn.
+..nyyyynnnn..
+....nynnn....
+f2_down head 26 16 3 body still
+....Wybn....
+..yWWyynnn..
+.yWWWybnnnn.
+.WWWWyynnnn.
+yWWWWybnnnnn
+yWkyyyynnEnn
+yWkkyybnEEnn
+yykkkynEEEnn
+yyykkynEEnnn
+.yyyyyynnnn.
+.nyyyybnnnn.
+..nyyynnnn..
+....nynn....
+e3_right g-legs 28 33 1 body still
+ynnnknnn.
+yynnknnn.
+.ynnknnn.
+.yynknnn.
+..ynnknn.
+..ynnknn.
+..yynknn.
+...ynknn.
+...ynnkn.
+...yynn..
+....ynn..
+....yn...
+....n....
+e3_down g-legs 27 33 1 body still
+yynnnknnnn
+yynnnknnnn
+.yynnknnn.
+.yynnknnn.
+.yynnknnn.
+..ynnknn..
+..yynknn..
+..yynknn..
+...ynkn...
+...ynkn...
+...yn.n...
+....n.n...
+e3_right cape 10 5 0 body still
+...............p......
+..............pp......
+..............ppw.....
+.............pppw..p..
+........p....pppw.pp..
+.......pp...ppppwppw..
+.......ppw.pppppwppw..
+...p..pppw.ppppwwppw..
+...pp.pppwppppppwppw..
+...pppppppppppppwpww..
+...wppppppp.ppppwpw...
+....ppppwpp..pppwpw...
+....wpppwwppppppwpw...
+.....ppppwwpppppwww...
+.....wppppwwppppww....
+......ppppppwpppww....
+......wppppppwppw.....
+.......ppppppwppw.....
+.......wpppppwpww.....
+........ppppppwpw.....
+........wpppppwppw....
+.........wppppwppw....
+..........wppppwppw...
+...........wwppppppp..
+.............wwppppp..
+...............wwpppp.
+................wwppp.
+e3_down cape 19 5 0 body still
+................p.........
+...............pp.........
+...............ppw........
+......p.......pppw...p....
+.....pp.......pppw..pp....
+.....ppw.....ppppw..ppw...
+..p..ppp.p..pppppwp.ppw...
+..pp.ppppp.ppppppwppppw...
+..pppppppppppppppwwpppw...
+..wpppppwpppppppppwppww...
+...ppppppwppppp.ppwppw....
+...wpppppwwpppp..pwppw....
+....pppppppwppppppwppw....
+....wppppppwwpppppwpw.....
+.....pppppppwpppppwpw.....
+.....wpppppppwppppwpw.....
+......pppppppwppppww......
+......wppppppwppppww......
+......wppppppppppppw......
+.......ppppppppppppw......
+.......pppppppppppww......
+.......ppppppppppppw......
+......ppppppppppppppw.....
+.....wpppppppppppppppw....
+.....pppppppppppppppppw...
+....wppppwwwwwwwwwwppppw..
+....wppw............wppw..
+e2_down cape 17 19 0 body still
+...p......................p...
+...pp....p...........p...pp...
+p..ppw..pp...........pp..ppw..
+pp.pppw.ppw.........ppw.pppw.p
+pppppppwppp.........pppwpppwpp
+.pppppppwppp.......pppwppppppw
+.wppppppwpppp.....ppppwpppppw.
+..wppppppwpppppppppppwppppppw.
+...wpppppwpppppppppppwpppppw..
+....wpppppwpppppppppwpppppw...
+.....wwppppppppppppppppppww...
+.......wwwppppppppppppwww.....
+..........wwwwwwwwwww.........
+d3_down g-legs 27 33 1 body still
+...n..n...
+.8nn.8n8..
+yynnnknnnn
+yynn.nnnnn
+yynn..nnnn
+.ynn..nnnn
+.ynn...nnn
+.ynn...nnn
+.ynn...nnn
+.ynn...nn.
+..yn..nnn.
+..nn..nnn.
+..nn..nn..
+..nn..nn..
+d3_right body 27 27 2 - float
+...ynnn..
+.yynnnnn.
+yynnnnn11
+ynnnnn111
+ynnnnn11n
+ynnnnnnnn
+.ynnnnnn.
+.y8nnn8n.
+...8n8...
+d3_right g-legs 28 33 1 body still
+....n....
+y..nn.8n.
+yn8nkn8nn
+yynnknnnn
+.ynnknnnn
+..ynn.nnn
+..ynn.nnn
+..ynn.nn.
+.yyn.nnn.
+.ynn.nnn.
+ynn..nn..
+nn...nn..
+"""
+def read():
+    out, cur = {}, None
+    for l in DRAWN.split('\n'):
+        w = l.split()
+        if len(w) == 7: at, n, x, y, z, on, mv = w; cur = out.setdefault(at, {})[n] = dict(x=int(x), y=int(y), z=int(z), on=None if on == '-' else on, move=mv, cover=0, rows=[])
+        elif w: cur['rows'].append(l)
+    return out
+D = read(); alien.ROLE.update({'m-neck': 'trunk', 'cape': 'hang'})
+def behind(h, eyes=True):                            # his head from behind: no eyes, the crack on the other side, the light still from the left
+    R = [r[::-1].translate(str.maketrans('EybW', 'nnnn') if eyes else str.maketrans('kEb', 'yny')) for r in h['rows']]; R = [r if len(r.strip('.')) < 3 else r[:len(r) - len(r.lstrip('.'))] + 'yb' + r.lstrip('.')[2:] for r in R]; return {**h, 'rows': R, 'x': 63 - h['x'] - len(h['rows'][0]) + (h['x'] + len(h['rows'][0]) // 2 == 31)}
 _got = body._picked
 def got(kind, level, f):
     k = look(kind)
     if k not in KINDS: return _got(kind, level, f)
     P, B, L = _got('greyc', level, f)
-    if k == 'greyf' and level == 3: P, L = moon(P, f), {**L, '8': 'eeWeeeWe', '9': 'ieeiiiei'}
+    own = D.get(f'{k[-1]}{level}_{f}') or D.get(f'{k[-1]}{level}_down')
+    if own:
+        P = {n: p for n, p in P.items() if n not in ('chin', 'gapn')} if k == 'greyf' else dict(P); L = {**L, '8': 'iiieeiii', '9': 'ppiiiipp', 'E': 'n' * 8 if body.CTX['blink'] else 'WWWWWeeW'}
+        for n, p in own.items():
+            if n != 'cape': P[n] = behind(p, level > 2) if f == 'up' and n == 'head' else {**p, 'z': P[n]['z']} if n in P else p
     return P, B, L
 def _plain(kind, level, f):                          # look() must not turn greyc into what is worn just now
     worn = dict(bl.WEAR); bl.WEAR.clear()
@@ -44,13 +269,13 @@ got_ = _got; _got = _plain; body._picked = got
 # ---- what is new in motion
 SET = dict(arm='arm', armL='armL', armR='armR', hide='arms', head='head', chin='head', feelers='cape', body='trunk', gapn='trunk', legs='legs', shin='legs', shins='legs', hips='legs')
 def group(n): return SET.get(n) or ('legs' if n.startswith('g-legs') else 'shard' if n.startswith('g-shard') else 'trunk')
-HOME = {2: dict(right=dict(head=(1, -7), cape=(-2, -1), arm=(9, 1)), down=dict(head=(0, -7), armL=(-7, 2), armR=(7, 2))), 3: dict(right=dict(head=(2, -11), trunk=(0, -4), cape=(-4, -5), arm=(7, -3), legs=(-2, 2)), down=dict(head=(0, -10), trunk=(0, -4), cape=(0, -4), armL=(-6, -3), armR=(6, -3), legs=(0, 2)))}
+HOME = {2: dict(right=dict(head=(1, -7), cape=(-2, -1), arm=(9, 1)), down=dict(head=(0, -7), armL=(-7, 2), armR=(7, 2))), 3: dict(right=dict(head=(2, -12), trunk=(0, -5), cape=(-4, -6), arm=(8, -4), legs=(-2, 1)), down=dict(head=(0, -12), trunk=(0, -6), cape=(0, -4), armL=(-6, -3), armR=(6, -3), legs=(0, 2)))}
 PULL = dict(head=(.34, .5), trunk=(.5, .5), cape=(.2, .5), arm=(.26, .5), armL=(.26, .5), armR=(.22, .5), legs=(.16, .5))
 class Grit(Ring):
     """the splinters as picked, and round each of them grit in rings, faster while he moves"""
-    def start(s): super().start(); s.spin = 0.0; s.off = {}; s.trail_ = []
+    def start(s): super().start(); s.spin = 0.0; s.off = {}; s.faced = s.me.dir
     def move(s):
-        turned = s.Q is not None and s.side != s.me.side_; super().move(); me = s.me; s.calm_ = 5 if turned else max(0, getattr(s, 'calm_', 0) - 1); s.spin += 4 + min(8, s.fast * 2.5) + (8 if s.away or s.hurt < 14 else 0)
+        turned = s.Q is not None and s.faced != s.me.dir; s.faced = s.me.dir; super().move(); me = s.me; s.calm_ = 9 if turned else max(0, getattr(s, 'calm_', 0) - 1); s.spin += 4 + min(8, s.fast * 2.5) + (8 if s.away or s.hurt < 14 else 0)
         if s.calm_: [q.update(way=[(q['x'], q['y'])]) for q in s.Q]      # as he turns they change places: no streak, it stood as a flat brown patch
         H = HOME[me.level]['right' if me.side_ == 'right' else 'down']
         for g, (k, c) in PULL.items():              # each piece of him comes after him by itself, the head first, the legs last
@@ -63,7 +288,6 @@ class Grit(Ring):
         for j, q in enumerate(s.Q):
             if f'g-shard{GROUP[L, me.side_][j]}' in me.p.hide: continue
             _, _, _, n, w = SEAT[L, me.side_][j]; X, Y = math.floor(q['x']), math.floor(q['y']); a = q['a']; u, v = cosd(a), -sind(a)
-            if s.look == 'greyf' and L > 2: continue      # there they ride in his own rings
             R = 4.6 + n * .16; px = {}; way = 1 if j % 2 else -1; b0 = s.spin * way + j * 80      # one arc across the needle, seen aslant, in the violet of his light: never the splinter's own colours
             for i in range(0, 200, 5):
                 b = b0 - i * way; d = sind(b)
@@ -73,53 +297,51 @@ class Grit(Ring):
         if t % (7, 4)[L - 2] == 0 and s.fast > .8 or t % 23 == 0: q = s.Q[t // 3 % len(s.Q)]; me.c.bit(q['x'], me.y, me.y - q['y'], -me.vx * .1, 0, 0, .05, 14, 'su' if t % 2 else 'uw', shape='dot', glow=False)
     def draw(s, sc):
         if s.me.hidden or s.Q is None: return
+        if s.calm_:                                  # while they change sides they pass behind him, never over his face
+            K = [(q['lap'], q['front']) for q in s.Q]; [q.update(lap=1, front=False) for q in s.Q]; super().draw(sc); [q.update(lap=a, front=b) for q, (a, b) in zip(s.Q, K)]; return
         s.rings(sc, False); super().draw(sc); s.rings(sc, True)
 class Apart(Grit): pass
 class Aloft(Grit): pass
 class Moon(Grit):
-    """level 3: the splinters have no seat, they ride round his skull in the two rings of it"""
-    def seat(s, j):
-        me = s.me
-        if me.level < 3: return super().seat(j)
-        x, y, a = ride(j, me.c.t, me.side_ == 'right', len(SEAT[me.level, me.side_])); F = me.f; k = me.p.lean if me.side_ == 'right' else 0; x += k * 14; return me.x + (x if F > 0 else -1 - x), me.y + y - me.lift - me.hover, a if F > 0 else 180 - a
-    def move(s):
-        if s.me.level > 2: s.on = True
-        super().move()
-        if s.me.level > 2:
-            s.on = True
-            for j, q in enumerate(s.Q): q['front'] = False
+    """the belt of rock keeps its own pace round his skull: slow at rest, faster as he moves, and a blow sets it racing"""
+    def start(s): super().start(); s.turn, s.pace = 0.0, 1.6
+    def move(s): super().move(); s.pace += ((1.6 + min(5, s.fast * 1.3) + (9 if s.hurt < 12 or s.away else 0)) - s.pace) * .15; s.turn += s.pace
 bl.PICKS.update(greyd=Apart, greye=Aloft, greyf=Moon)
-TILT = ((-13, 18, 5), (17, 15, 4.4))               # the two rings about his skull: how they lie, half their length and depth
-def hoop(ring, b, f): a, R, r = TILT[ring]; a = a if f else a * .8; x, y = R * cosd(b), r * sind(b); return x * cosd(a) - y * sind(a) + (-1 if f else -.5), x * sind(a) + y * cosd(a) - 19
-def ride(j, t, f, n):
-    ring = j % 2; b = t * (2.6 if ring == 0 else -2.1) + j * 360 / n; x, y = hoop(ring, b, f); X, Y = hoop(ring, b + (12 if ring == 0 else -12), f); return x, y, math.degrees(math.atan2(-(Y - y), X - x))
-def band(ring, t, f, front, small=False):            # a ring of broken rock seen aslant: four torn pieces of a flat band, two px thick, near ones lit, far ones dark, all with an edge
-    px = {}; k = .8 if small else 1; way = 2.0 if ring == 0 else -1.6
-    for a, n in ((0, 74), (92, 52), (166, 88), (276, 60)):
-        for i in range(0, n, 3):
-            b = a + i + t * way
-            if (sind(b) > 0) != front: continue
-            x, y = hoop(ring, b, f); x, y = (x * k, (y + 19) * k - 17) if small else (x, y); X, Y = round(x), round(y); e = min(i, n - i); c = ('W' if i < n * .3 else 's' if i < n * .7 else 'u') if front else 'u' if i < n * .4 else 'w'
-            if px.get((X, Y)) != 'W': px[X, Y] = c
-            if e > 7: px.setdefault((X, Y + 1), 'u' if front else 'w')
-    return ink(px)
+ROCK = {3: (('.uuu suuw .ww.', 'uuu uuw ww.'), ('.uu suw .ww', 'suu uww'), ('uu uw .w', '.uw uww'), ('uw', 'uu .w')), 2: (('suu .ww', 'uu. uww'), ('uu .w', 'uuw'), ('uw', '.u uw'), ('u', 'uw'))}      # rubble in the brown of the stone he holds, neither his skin nor the bone of the splinters: by how near they are to the eye, two each
+RING_ = {(3, 1): (17, 4, 20), (2, 1): (13.5, 2.9, 20), (3, 0): (16.5, 4, -17), (2, 0): (13.5, 2.9, -17)}
+def belt(level, side, turn, C, front, tilt=0):       # the near half or the far half of one belt of small rocks about C: half its length, half its depth, how it lies (high behind him, under the eyes before)
+    R, r, a = RING_[level, side]; a += tilt; px = {}; N = 13 if level == 3 else 11
+    for j in sorted(range(N), key=lambda j: sind(j * 360 / N + turn)):
+        b = j * 360 / N + (0, 5, -4, 3, -6)[j % 5] + turn; d = sind(b); u, v = R * cosd(b), r * d
+        if (d > 0) != front: continue
+        x, y = C[0] + u * cosd(a) - v * sind(a), C[1] + .5 + u * sind(a) + v * cosd(a); q = ROCK[level][0 if d > .75 else 1 if d > .3 else 2 if d > -.3 else 3][j % 2].split(); w, h = max(map(len, q)), len(q)
+        px.update(ink({(round(x - (w - 1) / 2) + i, round(y - (h - 1) / 2) + n): c if d > -.3 else 'w' for n, row in enumerate(q) for i, c in enumerate(row) if c != '.'}))
+    return px
+def skull(kind, level, f, p):                        # where the middle of his skull is, in his own frame
+    P, B, _ = body._picked(kind, level, f); h = P['head']; w, n = len(h['rows'][0]), len(h['rows']); dx, dy = alien.shifted(P, B, 'head', p.i % 8); x, y = h['x'] - alien.CX + (w - 1) / 2 + dx + p.head[0], h['y'] - alien.FEET + (n - 1) / 2 + dy + round(p.sink) + p.head[1]
+    if p.tilt: u, v = x - 1, y + 17; x, y = 1 + u * cosd(p.tilt) - v * sind(p.tilt), -17 + u * sind(p.tilt) + v * cosd(p.tilt)
+    return (x - (y + 7) * p.lean if f == 'right' else x), y
+def standing(kind, level, f, p, to, t, drag):        # greye: the cape as it stands over him, bent toward the stone, waves going up it
+    q = D[f'e{level}_right' if f == 'right' else f'e{level}_down']['cape']; px = alien.piece(q, {}, p.i); at = (-4, -16) if f == 'right' else (0, -16)
+    if f != 'right': turn = max(-10, min(10, to[0] * .3))
+    else: turn = max(-16, min(24, math.degrees(math.atan2(to[0], max(8, -to[1]))) * .35))
+    return ink(alien.warp(px, at, turn - drag, 1 + min(.06, abs(drag) * .004), 1.1, t * .16))
 def strands(level, f, t, to, drag, lean):            # greye: his cape. each strand leaves his shoulder as cloth does, then falls toward the stone
-    px = {}; N = 5 if level == 2 else 7; side = f == 'right'; gx, gy = to; d = math.hypot(gx, gy) or 1; gx, gy = gx / d, gy / d
+    px = {}; N = 5 if level == 2 else 7; side = f == 'right'; gx, gy = to; d = math.hypot(gx, gy) or 1; GX, GY = gx / d, gy / d
     for j in range(N) if side else [*range(N), *range(-N, 0)]:
-        m = 1 if side or j >= 0 else -1; i = j if j >= 0 else -1 - j; z = i / (N - 1); L = (15, 24)[level - 2] * (1 - .36 * abs(z - .4)); r = (-5 + 1.5 * z, -15 - 2 * z) if side else (-m * (3 + 2.6 * z), -16 + 1.5 * z); a = (-1.0, .75 - .9 * z) if side else (-m * (.7 + .5 * z), .7 - .5 * z)
-        if level == 3: a = (a[0] * .8, a[1] - .7)
-        w = [r]; x, y = r; vx, vy = a
+        m = 1 if side or j >= 0 else -1; i = j if j >= 0 else -1 - j; z = i / (N - 1); L = (21, 24)[level - 2] * (1 - .36 * abs(z - .4)); r = (-5 + 1.5 * z, -15 - 2 * z) if side else (-m * (3 + 2.6 * z), -16 + 1.5 * z); a = (-1.0, .75 - .9 * z) if side else (-m * (.7 + .5 * z), .7 - .5 * z)
+        w = [r]; x, y = r; vx, vy = a; sp = (z - .45) * .75 * (1 if side else -m); gx, gy = GX * math.cos(sp) - GY * math.sin(sp), GX * math.sin(sp) + GY * math.cos(sp)      # they fan out on their way, or the ends close to one round lump
         for s in range(6):
-            k = (s + 1) / 6; g = k ** 1.2 * (1.0 if level == 2 else 1.7); vx, vy = vx + gx * g * .55, vy + gy * g * .55; q = math.hypot(vx, vy) or 1; vx, vy = vx / q, vy / q; sw = math.sin(t * .13 - s * .9 + i * 1.4) * (.35 + .5 * k); x += vx * L / 6 - vy * sw + drag * .16 * k - lean * 1.4 * k; y += vy * L / 6 + vx * sw; w.append((x, y))
-        px.update(alien.tentacle(w, 3.6 if level == 2 else 4, 1, 'ppw' if (i + (m < 0)) % 2 else 'pww', 'i' if level == 3 and i % 2 else 'w', edge=False))
+            k = (s + 1) / 6; g = k ** 1.2 * (1.5 if level == 2 else 1.7); vx, vy = vx + gx * g * .55, vy + gy * g * .55; q = math.hypot(vx, vy) or 1; vx, vy = vx / q, vy / q; sw = math.sin(t * .13 - s * .9 + i * 1.4) * (.35 + .5 * k); x += vx * L / 6 - vy * sw + drag * .16 * k - lean * 1.4 * k; y += vy * L / 6 + vx * sw; w.append((x, y))
+        px.update(alien.tentacle(w, 3.6 if level == 2 else 4, .5, 'ppw' if (i + (m < 0)) % 2 else 'pww', 'w', edge=False))
     return ink(px)
 def cut(px, a, b, t):                                # an arm that is held out: its middle is gone, light stands in it
     d = math.dist(a, b) or 1; u, v = (b[0] - a[0]) / d, (b[1] - a[1]) / d; out = {}
     for (x, y), c in px.items():
         k = ((x - a[0]) * u + (y - a[1]) * v) / d; s = abs((x - a[0]) * v - (y - a[1]) * u)
-        if .3 < k < .58 and s < 6: continue
+        if .28 < k < .64 and s < 6: continue
         out[x, y] = c
-    for i in range(round(d * .28)): q = d * .3 + i + .5; out.setdefault((round(a[0] + u * q), round(a[1] + v * q + math.sin(i * 1.7 + t * .5) * .8)), 'eei'[(i + t // 2) % 3])
+    for i in range(round(d * .36)): q = d * .28 + i + .5; out.setdefault((round(a[0] + u * q), round(a[1] + v * q + math.sin(i * 1.7 + t * .5) * .8)), 'eei'[(i + t // 2) % 3])
     return out
 def light(A, B, t, all_, w=2):                       # what holds two pieces of him: a flicker of violet in the gap
     out = {}; d = max(1, math.dist(A, B))
@@ -136,14 +358,16 @@ def cell(kind, level, f, p, held=None, off=None, under=None, over=None):
     if k not in KINDS or level == 1: return _cell(kind, level, f, p, held, off, under, over)
     me = NOW[0]; nu = me and getattr(me, 'nu', None); t = me.c.t if me else p.i * 6; side = f == 'right'; names = list(body._picked(kind, level, f)[0])
     if k == 'greye':                                # the cape is his, the weight in it the stone's
-        st = getattr(me, 'st', None); to = (0, -30)
-        if st and not st.hidden: to = ((st.x - me.x) * me.f + 4, -(st.up - me.lift - me.hover) + 16); far = math.hypot(*to); to = (to[0], to[1] - 10) if level == 2 and far < 30 else to
-        q = copy.copy(p); q.hide = (*p.hide, 'feelers'); c = strands(level, f, t, to, (nu.vx * -3 if nu and side else 0), p.lean) if 'feelers' not in p.hide else {}; c = {(x + round(-(y + 7) * p.lean * .6) if side else x, y + round(p.sink)): v for (x, y), v in c.items()}
+        st = getattr(me, 'st', None); to = (0, -30); hide = p.hide
+        if st and not st.hidden: to = ((st.x - me.x) * me.f + 4, -(st.up - me.lift - me.hover) + 16); far = math.hypot(*to); to = (to[0] * .2 - 7, to[1] - 26) if level == 2 and far < 30 else to
+        if nu: nu.to = to = tuple(lerp(a, b, .2) for a, b in zip(getattr(nu, 'to', None) or (0, -30), (max(-26, min(26, to[0])), min(-24, to[1]))))
+        q = copy.copy(p); q.hide = (*p.hide, 'feelers'); c = {}
+        if 'feelers' not in p.hide: c = strands(level, f, t, to, (nu.vx * -3 if nu and side else 0), p.lean) if level == 2 and side else standing(kind, level, f, p, to, t, max(-4, min(11, nu.vx * 4)) if nu and side else 0)
+        c = {(x + round(-(y + 7) * p.lean * .6) if side else x, y + round(p.sink)): v for (x, y), v in c.items()}
         return _cell(kind, level, f, q, held, off, {**(under or {}), **c} if f != 'up' else under, over if f != 'up' else {**c, **(over or {})})
     if k == 'greyf':
-        n = 1 if level == 2 else 2; dx = round(22 * p.lean) if side else 0; dx += round(p.head[0]); dy = round(p.sink + p.head[1]); mv = lambda g: {(x + dx, y + dy): c for (x, y), c in g.items()}; a, b = {}, {}
-        for r in range(n): a.update(mv(band(r, t, side, False, level == 2))); b.update(mv(band(r, t, side, True, level == 2)))
-        return _cell(kind, level, f, p, held, off, {**(under or {}), **a}, {**b, **(over or {})})
+        q = copy.copy(p); q.hide = (*p.hide, 'm-neck') if 'head' in p.hide else p.hide; C = skull(kind, level, f, p); turn = nu.turn if nu else t * 1.6; far, near = ({}, {}) if 'head' in p.hide else (belt(level, side, turn, C, w, p.tilt) for w in (False, True))
+        return _cell(kind, level, f, q, held, off, {**(under or {}), **far}, {**near, **(over or {})})
     H = HOME[level]['right' if side else 'down']; O = lambda g: tuple(nu.off[g][:2]) if nu and g in nu.off else H.get(g, (0, 0)); T = {}
     for g in ('cape', 'legs', 'trunk', 'head', 'shard', 'arm'):
         mine = [n for n in names if (group(n) if group(n) not in ('arms', 'armL', 'armR') else 'arm') == g]; q = copy.copy(p); q.hide = tuple({*p.hide, *(n for n in names if n not in mine)}); hands = g == 'arm'

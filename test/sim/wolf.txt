@@ -1,5 +1,5 @@
-# werewolf mode: with the moon-ring in the left hand t / u changes into the wolf (40 ticks,
-# untouchable), its own moves (heavy howls, in a run it pounces), wolf time drains, t / u changes back
+# werewolf mode: with the moon-ring in the left hand t / u changes into the wolf (170 ticks,
+# untouchable), its own moves (light claws, heavy falls on them), wolf time drains, t / u changes back
 pause
 expect form=human form_time=2400
 tap morph
@@ -10,16 +10,16 @@ step 1
 tap morph
 step 1
 expect mode=morph
-step 40
+step 170
 expect form=wolf mode=idle
 tap attack
 step 1
-expect move=light1 stamina=22.0
-step 30
+expect move=light1 stamina=21.0
+step 40
 tap heavy
 step 1
-expect move=howl
+expect move=heavy
 step 60
 tap morph
-step 31
+step 87
 expect form=human mode=idle

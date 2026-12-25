@@ -565,13 +565,13 @@ def heaved(c, f, way):                                # the crack comes under hi
     for i in range(8): f.lift = 18 * EASE['out']((i + 1) / 8); f.flash = 2 if i < 3 or i > 5 else 0; yield
     c.jolt = 4; f.grip = False; f.scrap(way)
 def crack(c, me, x0, y, far, S_=1.0):                 # the ground tears away from him, step by step, black teeth stand up out of it, then it shuts
-    n = round(far / 6); R = random.Random(c.t); T = [(x0 + me.f * 6 * i, y + R.uniform(-2.5, 2.5), R.uniform(.7, 1.25) * (9 + 9 * i / n) * S_, R.uniform(-22, 22)) for i in range(n + 1)]; t0 = c.t; got = []
+    n = round(far / 6); R = random.Random(c.t); T = [(x0 + me.f * 6 * i, y + (-1) ** i * R.uniform(1.2, 2.9), R.uniform(.7, 1.25) * (9 + 9 * i / n) * S_, R.uniform(-22, 22)) for i in range(n + 1)]; t0 = c.t; got = []
     def d(sc, t):
         px = {}
         for i, (x, yy, h, a) in enumerate(T):
             k = t - t0 - i * .8
             if k < 0 or k > 44: continue
-            a2 = T[min(n, i + 1)]; w = (2.2 if k < 30 else 1.2) * (1 - .4 * i / n)
+            a2 = T[min(n, i + 1)]; w = (2.2 if k < 30 else 1.2) * (1 - .4 * i / n) * (.45 if i % 3 == 0 else 1)
             for q in range(7): u = q / 6; [px.__setitem__((round(lerp(x, a2[0], u) - x0), round(lerp(yy, a2[1], u) - y + j)), 'k' if j < w - 1 else 'w') for j in range(-1, round(w) + 1)]
             if k < 22: g = min(1, (k + 1) / 2.5) * (1 if k < 13 else max(0, 1 - (k - 13) / 9)); sc.put(Cell(tongue(me.level, (0, 1), -90 + a + 14 * me.f, (h * g / SL[me.level - 1], 0, 0, 0, prof((0, 3, 3), (.5, 2.2, 2.2), (1, .2, .2))), 0, 1, 0, 0), True), x, yy + 1, shadow=False) if g > .2 else None
         sc.flat(Cell(px, True), x0, y) if px else None
@@ -668,7 +668,7 @@ def arms(level):                                     # it rests in his palm; eve
     return film(c, go())
 # ---- the gallery: each mob learnt, its light, its heavy. who else stands there, what is said
 CAST_ = dict(                                        # who teaches: where, whence it comes; who else; is it the long way to learn; what is said
-    grazer=((86, 74), (104, 82), ((126, 66, 'grazer'), (108, 60, 'crab')), 'hold light on a grazer: a row of shears', 'light: two snips, low', 'heavy: he lies down and mows a strip'),
+    grazer=((86, 74), (104, 82), ((126, 66, 'grazer'), (108, 60, 'crab')), 'hold light on a grazer: a row of shears', 'light: two snips, low', 'heavy: he bends low and mows a strip'),
     crab=((84, 68), (92, 84), ((122, 72, 'grazer'),), 'hold light on a crab: its claw', 'light: it grabs one and flings it', 'heavy: its shell shuts, he rolls and rebounds'),
     collie=((90, 66), (128, 58), ((120, 80, 'grazer'), (142, 66, 'kite')), 'hold light on a collie: a hound of metal', 'light: it runs out, nips, comes back', 'heavy: it drives them all to one heap'),
     kite=((82, 58), (96, 46), ((104, 82, 'crab'), (120, 64, 'grazer')), 'hold light on a kite: its sail', 'light: the sail scoops one up', 'heavy: out on its line it sweeps all off'),

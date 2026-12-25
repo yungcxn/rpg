@@ -14,6 +14,7 @@ const Burn = @import("Status/Burn.zig");
 const Charge = @import("Status/Charge.zig");
 const Stun = @import("Status/Stun.zig");
 const Breath = @import("Status/Breath.zig");
+const Fearshock = @import("Status/Fearshock.zig");
 const entity_mob = @import("mob.zig");
 const mob_kind = @import("mob/kind.zig");
 
@@ -32,6 +33,8 @@ pub const rules = std.EnumArray(game_fight_status.Kind, Rule).init(.{
     .hamstrung = .{ .max = 2, .ticks = 1 },
     .wound = .{ .max = 3, .ticks = 5 * 60 },
     .agility = .{ .max = 3, .ticks = 4 * 60 },
+    .clawed = .{ .max = 5, .ticks = 1 },
+    .fearshock = .{ .max = 3, .ticks = Fearshock.ticks },
 });
 /// the share of its own attack's harm a gunked mob's misfire deals itself, by the stacks it
 /// held: 1 50%, 2 75%, 3 100% (the user 2026-12-08)
@@ -94,6 +97,7 @@ burns: Burn = .{},
 charge: Charge = .{},
 stuns: Stun = .{},
 breath: Breath = .{},
+fears: Fearshock = .{},
 
 fn affinity(kind_of_mob: entity_mob.Kind, kind: game_fight_status.Kind) game_fight_status.Affinity {
     return mob_kind.table.get(kind_of_mob).resist.get(kind);
@@ -126,10 +130,13 @@ pub fn armed(self: *const Status, holder: Carrier, kind: game_fight_status.Kind)
 }
 
 /// the turns the carrier takes this tick: slowed it skips a share of ticks, agile it takes two on
-/// some, so it moves and attacks slower or quicker alike; stunned none
-pub fn turns(self: *Status, holder: Carrier) u8 {
-    if (self.stuns.left[@backingInt(holder)] > 0) return 0;
-    return self.slow.turns(@backingInt(holder), self.pace(holder));
+/// some, so it moves and attacks slower or quicker alike; stunned none; frightened stiff none
+/// either, unless a blow still carries it along (`flung`)
+pub fn turns(self: *Status, holder: Carrier, flung: bool) u8 {
+    const slot = @backingInt(holder);
+    const shocks = self.stacks(holder, .fearshock);
+    if (self.stuns.left[slot] > 0) return self.fears.turns(slot, shocks, flung, 0);
+    return self.fears.turns(slot, shocks, flung, self.slow.turns(slot, self.pace(holder)));
 }
 
 fn find(self: *const Status, holder: Carrier, kind: game_fight_status.Kind) ?usize {
@@ -200,6 +207,7 @@ pub fn clear(self: *Status, holder: Carrier) void {
     self.charge.zap_in[slot] = 0;
     self.stuns.left[slot] = 0;
     self.breath.left[slot] = 0;
+    self.fears.still[slot] = 0;
 }
 
 /// the hp poison drains as the carrier moves to `at` (every px alike: its own steps, knocks,
@@ -241,6 +249,11 @@ fn take_one(self: *Status, index: usize) void {
     const entry = &self.entries[index];
     entry.stacks -= 1;
     if (entry.stacks == 0) self.held[@backingInt(entry.carrier)].remove(entry.kind);
+}
+
+/// every stack of `kind` out of the carrier at once
+pub fn drop(self: *Status, holder: Carrier, kind: game_fight_status.Kind) void {
+    while (self.find(holder, kind)) |index| self.take_one(index);
 }
 
 /// put elsewhere, not walked there: its poison counts from where it stands next
@@ -294,6 +307,29 @@ pub fn stun(self: *Status, holder: Carrier, max: u3, laid: u3) bool {
     const held: u16 = self.stacks(holder, .stun);
     self.stuns.left[@backingInt(holder)] = Stun.ticks * held;
     return true;
+}
+
+/// `count` stacks of fear, each running out after those there; a full pile (`max`) only starts
+/// over
+pub fn shock(self: *Status, holder: Carrier, max: u3, count: usize) void {
+    const each = rules.get(.fearshock).ticks;
+    for (0..count) |_| {
+        const full = self.stacks(holder, .fearshock) == max;
+        self.add(holder, .fearshock, self.ends_in(holder, .fearshock) + each, max);
+        if (!full or max == 0) continue;
+        const entry = &self.entries[self.find(holder, .fearshock).?];
+        for (entry.timers[0..max], 1..) |*left, nth| left.* = each * @as(u16, @intCast(nth));
+    }
+}
+
+/// it stands frozen with fear
+pub fn is_stiff(self: *const Status, holder: Carrier) bool {
+    return self.fears.still[@backingInt(holder)] > 0;
+}
+
+/// the tick the pictures of it are at: stiff it stands still in all of them
+pub fn shown_tick(self: *const Status, holder: Carrier, tick_now: u32) u32 {
+    return tick_now -% self.fears.still[@backingInt(holder)];
 }
 
 pub fn is_stunned(self: *const Status, holder: Carrier) bool {

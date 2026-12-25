@@ -12,7 +12,10 @@ const row_texels = @divExact(@sizeOf(u64), @sizeOf(u32));
 const low_texels = @divExact(tile, layout.material_px);
 
 /// `at`: its first run in the store's bytes; its box in tiles
-pub const Body = packed struct(u32) { at: u24, w: u4, h: u4 };
+pub const Body = packed struct(u32) { at: u26, w: u3, h: u3 };
+comptime {
+    std.debug.assert(max_tiles <= std.math.maxInt(@FieldType(Body, "w")));
+}
 
 /// a run: a palette index and the px it covers less one, over the box row by row
 const Run = packed struct(u8) { color: u4, more: u4 };

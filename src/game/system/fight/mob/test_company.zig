@@ -15,8 +15,8 @@ const test_util = @import("../../test_util.zig");
 const t = std.testing;
 
 const stuck_mobs = [_]entity_mob.Kind{
-    .berserker,  .butcher, .sackman, .lumberjack, .headless, .imp, .hellhound,
-    .gunslinger, .wolves,
+    .berserker,  .butcher, .sackman,  .lumberjack, .headless, .imp, .hellhound,
+    .gunslinger, .wolves,  .vultures, .beekeeper,
 };
 const fight_ticks = 1500;
 const turn_ticks = 14;

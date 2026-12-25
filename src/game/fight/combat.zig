@@ -25,6 +25,12 @@ pub const Weapon = enum(u8) {
     fire,
     glove,
     claws,
+    night,
+    jaw,
+    tree,
+    bone,
+    howl,
+    ring,
     strikes,
     talons,
     bats,
@@ -97,7 +103,6 @@ pub const Move = enum(u8) {
     sprint_attack,
     riposte,
     parry,
-    howl,
     // Dreck's: held light after the chain keeps stabbing (Kittygun's: keeps firing, full auto);
     // the stuck heavy's second press rips
     flurry,
@@ -176,7 +181,7 @@ pub fn weight(move: Move) Weight {
         .flurry => .graze,
         .light1, .light2, .light3, .light4, .late_light, .roll_attack, .sprint_attack => .light,
         .back_cut, .side_cut, .whirl, .reel, .reach_level, .stage1, .stage2 => .light,
-        .parry, .charge, .channel, .howl, .run_hop, .caught => .light,
+        .parry, .charge, .channel, .run_hop, .caught => .light,
         .arm_light1, .arm_light2, .arm_light3, .arm_light4 => .light,
         .heavy, .heavy2, .late_heavy, .lunge, .rip, .leap, .reach_run => .heavy,
         .stage3, .stage4, .arm_heavy1, .arm_heavy2, .arm_heavy3, .arm_heavy4 => .heavy,
@@ -190,7 +195,6 @@ pub const Cast = enum(u8) {
     none,
     fork,
     fork_big,
-    howl,
     // the class's own system does it (system/weapon/), off the move's ticks
     own,
     twin_balls,
@@ -223,9 +227,6 @@ pub const Motion = enum(u8) {
     read_thunder_hold,
     read_glove,
     read_glove_hold,
-    claw,
-    pounce,
-    howl,
     // the vampire's rakes: the right hand, the left, both down (fight/form/vampire.zig)
     talon_right,
     talon_left,
@@ -351,6 +352,8 @@ pub const Niche = struct {
     let_go: ?Move = null,
     // the stick turns the body while the move runs; with no stick it runs on along the facing
     steers: bool = false,
+    // a held move goes on in stretches (Beast.round_over): the stick turns him between them
+    turns: bool = false,
     // ticks a landed blade stays stuck in the mob at its end, waiting for the heavy press that
     // rips it out (`.rip`, Dreck's twist and rip); 0: it never sticks
     stick: u16 = 0,
@@ -506,7 +509,7 @@ pub const back_hop_ticks = 12;
 pub const never = std.math.maxInt(u16);
 pub const Table = std.enums.EnumArray(Move, Spec);
 
-// spell: the spell press's move, `finale` after a finisher (only the claws' howl); a scroll
+// spell: the spell press's move, `finale` after a finisher; a scroll
 // casts on the attack keys and has no parry, riposte or branch
 pub const Class = struct {
     kind: Kind = .blade,

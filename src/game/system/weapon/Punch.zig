@@ -7,9 +7,8 @@ next_wave: u8 = 0,
 // the hits landed lately, struck or not, for the view; a new one takes the oldest's place
 marks: [marks_most]Mark = @splat(.{}),
 next_mark: u8 = 0,
-// small foes off the ground, for the view; past it the oldest lands at once
-flights: [flights_most]Flight = @splat(.{}),
-next_flight: u8 = 0,
+// small foes off the ground
+tosses: Tosses = .{},
 // the px of his way done by the move under way
 gone: i32 = 0,
 // a foe stood before him: he goes no farther till the next move
@@ -48,6 +47,7 @@ const fight_hit = @import("../fight/hit.zig");
 const Context = @import("Context.zig");
 const arm_sound = @import("arm_sound.zig");
 const foe = @import("foe.zig");
+const Tosses = @import("Tosses.zig");
 
 /// a wave of pressed air on its way; two rams' worth, past it the oldest goes
 pub const Wave = struct {
@@ -91,20 +91,22 @@ const marks_most = 10;
 /// ticks a mark is drawn at most
 pub const mark_ticks = 60;
 
-pub const Flight = struct { live: bool = false, mob: u8 = 0, tick: u32 = 0, up: f32 = 0 };
-const flights_most = 6;
 const flight_fall = 0.34;
 // px a frame a thrown one leaves the ground with, by stage; a tap only shoves
 const throw_up = [stance.rows.len]f32{ 0, 2.9, 3.1, 3.2, 3.2, 3 };
+const Arc = struct { up: f32, ticks: u16 };
+const arcs = blk: {
+    var out: [throw_up.len]Arc = undefined;
+    for (&out, throw_up) |*arc, up| arc.* = .{
+        .up = up * up / (2 * flight_fall),
+        .ticks = @intFromFloat(@round(2 * up / flight_fall * stance.frame_ticks)),
+    };
+    break :blk out;
+};
 
 /// px mob i is off the ground now
 pub fn height(self: *const Punch, i: usize, tick: u32) f32 {
-    for (self.flights) |flight| {
-        if (!flight.live or flight.mob != i) continue;
-        const age = @as(f32, @floatFromInt(tick -% flight.tick)) / stance.frame_ticks;
-        if (age < 40) return @max(0, flight.up * age - flight_fall * age * age / 2);
-    }
-    return 0;
+    return self.tosses.height(i, tick);
 }
 
 const inner_push = 3;
@@ -123,7 +125,7 @@ pub fn reset(self: *Punch, _: Context) void {
     self.awake = false;
     for (&self.waves) |*wave| wave.live = false;
     for (&self.marks) |*mark| mark.live = false;
-    for (&self.flights) |*flight| flight.live = false;
+    self.tosses.clear();
     self.gone = 0;
     self.blocked = false;
     self.caught = false;
@@ -144,6 +146,7 @@ pub fn step(self: *Punch, context: Context, _: ?[4]i32) void {
     if (!self.awake and move == null) return;
     self.awake = true;
     for (&self.waves) |*wave| if (wave.live) self.fly(context.scene, wave);
+    _ = self.tosses.step(context.scene);
     self.ring_on(context.scene);
     self.breathless(context.scene);
     self.strike(context, move orelse return);
@@ -459,8 +462,9 @@ fn ram(self: *Punch, context: Context, stage: u3, nth: usize) void {
         const last_far = if (light) last_push[stage] else big_slide;
         const far = if (is_last) last_far else inner_push;
         if (!light and !is_last) continue;
-        push(context, i, far, damage);
-        if (is_last and light and stage > 0) self.toss(i, scene.tick, throw_up[stage]);
+        if (is_last and light and stage > 0) {
+            self.toss(context, @intCast(i), arcs[stage], far, damage);
+        } else push(context, i, far, damage);
     }
     if (is_last) for (&self.waves) |*wave| {
         // who takes the fist does not take its waves too
@@ -501,12 +505,16 @@ fn hit_dummy(scene: Scene, damage: u16, weight: combat.Weight) void {
     fight_hit.hit_dummy(scene, side, damage, weight);
 }
 
-fn toss(self: *Punch, i: usize, tick: u32, up: f32) void {
-    for (&self.flights) |*flight| if (flight.mob == i) {
-        flight.live = false;
-    };
-    self.flights[self.next_flight] = .{ .live = true, .mob = @intCast(i), .tick = tick, .up = up };
-    self.next_flight = (self.next_flight + 1) % flights_most;
+fn toss(self: *Punch, context: Context, mob: u8, arc: Arc, far: i32, damage: u16) void {
+    self.tosses.fling(context, mob, .{
+        .way = context.scene.player.dir.way() * @as(@Vector(2, i32), @splat(fixed.one)),
+        .px = @floatFromInt(far),
+        .up = arc.up,
+        .ticks = arc.ticks,
+        .lies = 0,
+        .harm = damage / 2,
+        .turns = null,
+    });
 }
 
 fn push(context: Context, i: usize, far: i32, damage: u16) void {

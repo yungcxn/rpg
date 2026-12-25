@@ -11,7 +11,7 @@ const layout = @import("engine:shader/layout.zig");
 // and light (its light on the world, every form each frame; null: none)
 const files = std.EnumArray(fight_form.Id, type).init(.{
     .human = @import("form/plain.zig"),
-    .wolf = @import("form/plain.zig"),
+    .wolf = @import("form/wolf.zig"),
     .cyborg = @import("form/cyborg.zig"),
     .vampire = @import("form/vampire.zig"),
     .leopard = @import("form/leopard.zig"),

@@ -3,7 +3,7 @@
 # earth, over its foot), torn (the bare patch), under (its smear; falling towards us the mound too), far and farunder (level 3 facing right: what lies past CUT)
 from game import *
 import tree as R, types
-from tree_moves import steep, band
+from tree_moves import steep, band, crows
 def steep_(f): steep(f); R.SINK = .56 if f != 'right' else R.SINK      # at .72 the lying crown left its cell at level 3
 CROWN = {1: 9, 2: 14, 3: 19}                         # half as wide as the crown is
 NAMES = (*(f'stand{w}' for w in range(4)), *(f'shake{w}' for w in range(4)), *(f'fall{w}' for w in range(4)), 'rode', 'lie')
@@ -19,7 +19,7 @@ def shot(st, level, t):                              # its px as it stands now
     else: low = band(A, t, level, CROWN[level], 7) if len(A) > 2 else {}
     back = f == 'down' and st.el < 55; return {'': body, 'under': {**mound, **low} if back else low, 'mound': {} if back else mound}
 def played(level, f, load, el, shake, t, arc=(), notch=0, fist=0):
-    steep_(f); c, me, st = built(level, f, load); T = st.T; st.el = el; st.z = lerp(-4, 3, (1 - el / 90) ** 2); T.t = t; T.bend = [shake, 0]; T.notch = notch; T.fist = fist; c.t = t; st.c = c; st.side = f; st.arc = list(arc); st.seed = 7; return halved({**shot(st, level, t), 'torn': st.torn}, level, f)
+    steep_(f); c, me, st = built(level, f, load); T = st.T; st.el = el; st.z = lerp(-4, 3, (1 - el / 90) ** 2); T.t = t; T.bend = [shake, 0]; T.notch = notch; T.fist = fist; c.t = t; st.c = c; st.side = f; st.arc = list(arc); st.seed = 7; E = sorted((e for e in T.ends if e[0] > 20), key=lambda e: -e[0])[:12:4] if level == 3 and el == 90 else []; L = shot(st, level, t); q = T.place(*st.args()); return halved({**L, 'torn': st.torn, **crows([(q(*e[1])[0], q(*e[1])[1] - 1) for e in E], f)}, level, f)
 def halved(L, level, f):                             # lying it is 90 px long at level 3, the store takes 80: what lies past CUT is a picture of its own, layers far and farunder
     if level < 3 or f != 'right': return L
     return {**L, **{n: {q: c for q, c in L[n].items() if q[0] <= CUT} for n in ('', 'under')}, **{'far' + n: {q: c for q, c in L[n].items() if q[0] > CUT} for n in ('', 'under')}}

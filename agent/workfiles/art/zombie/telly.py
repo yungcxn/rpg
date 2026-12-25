@@ -118,8 +118,7 @@ class Telly:
             for a in range(4, round(R)):
                 h = s.w * .3 + a * .22
                 if abs(b - a * .16) > h * .7: continue
-                v = noise2((a + sd * 3) // 4, b, sd % 7)
-                if v < .3 * (1.15 - a / R): px[a * f, b] = 'g' if v > .035 * L else 'w'
+                if soft(a * .8 + sd * 1.7, b * 1.6, sd % 7) < .4 * (1.1 - a / R) and noise2(a, b, sd) > .25: px[a * f, b] = 'g'
         sc.flat(Cell(px), x0, s.p[1] * D + 2)
     def draw_cable(s, sc):
         h, p = s.fist(), s.plug(); d = math.dist(h, p); s.cord = s.cord or Cord(h, p, s.cable); s.cord.long = max(s.cable, d); s.cord.tick(h, p); X0, Y0 = round(s.me.x), round(s.me.y); g = {}; last = None; n = 0
@@ -146,7 +145,10 @@ LIMBS = {1: [(('rod', (6, -2, -2), (11, -5, -2), (12, -3, -2), (18, -1, -2)), 'k
          2: [(('rod', (12, -1, 0), (19, -7, 0), (21, -6, 0), (28, -15, 0)), 'kku'), (('rod', (12, 1, 0), (18, 4, 0), (17, 10, 0), (13, 15, 0)), 'kku'), (('leg', (-12, -9, 4), (-16, -11, 5)), 'w'), (('leg', (-12, 9, 4), (-16, 10, 5)), 'w')],
          3: [(('rod', (14, -10, 0), (21, -13, 0), (23, -11, 0), (32, -18, 0)), 'kkw'), (('rod', (14, -9, 0), (19, -4, 0), (24, -9, 0), (29, -6, 0)), 'kwu'), (('rod', (14, -2, 0), (26, 1, 0), (27, 5, 0), (36, 2, 0)), 'kkw'), (('rod', (14, 6, 0), (20, 9, 0), (18, 13, 0), (25, 17, 0)), 'kwu'), (('rod', (14, 9, 0), (19, 18, 0), (14, 21, 0), (8, 20, 0)), 'kkw'), (('rod', (26, -12, 0), (24, -3, 0), (27, 3, 0)), 'kw'), (('wire', (14, -4, 0), (18, 0, 0), (17, 5, 0), (14, 8, 0)), 'www')]}
 def rut(c, x, y, d, L):                               # its foot tears the grass
-    g = {(a, b): 'w' if noise2(a + round(x), b, 4) > .3 else 'k' for a in range(-1, math.ceil(d) + 1) for b in ((-3, 4) if L < 3 else (-5, -4, 4, 5))}; fx(c, 40, lambda k, sc: k < 30 + 10 * noise2(round(x), 1) and sc.flat(Cell(g), x, y))
+    g = {}; r = random.Random(round(x) * 31 + round(y))
+    for side in ((-3, 4) if L < 3 else (-4, 5)):      # sods and crumbs, never a line
+        for _ in range(max(1, round(d * .45))): a, b = r.randint(-1, math.ceil(d)), side + r.choice((-2, -1, 0, 0, 1)); g.update({(a - 1, b): 'g', (a, b + 1): 'g', (a, b): 'w', (a + 1, b): r.choice('wug')})
+    fx(c, 42, lambda k, sc: sc.flat(Cell({q: v for q, v in g.items() if noise2(q[0] + round(x), q[1], 5) > (k - 24) / 18}), x, y))
 def drips(tv):                                        # what never stops: water out of the wood, sparks where the cable goes in, snow that falls out of the glass
     c, L = tv.c, tv.L
     def d(sc, t):

@@ -5,6 +5,7 @@ const node = @import("skilltree/node.zig");
 const fight_form = @import("fight/form.zig");
 const weapon_set = @import("fight/form/vampire/weapon_set.zig");
 const fight_form_cyborg = @import("fight/form/cyborg.zig");
+const fight_form_wolf = @import("fight/form/wolf.zig");
 const fight_form_pirate = @import("fight/form/pirate.zig");
 const arm_band = @import("art/form/cyborg/arm_band.zig");
 const Spot = @import("skilltree/Spot.zig");
@@ -32,6 +33,8 @@ arms: fight_form_cyborg.Levels = fight_form_cyborg.base,
 arms_undrawn: bool = false,
 // the pirate's hats, no node of their own yet (pirate-morph)
 hats: fight_form_pirate.Levels = .initFill(1),
+// the werewolf's weapons, 0 not found yet, no node of their own yet (wolf-tree-nodes)
+beast: fight_form_wolf.Levels = .initFill(1),
 tools: std.EnumSet(node.Tool) = .empty,
 // the forms whose ring is owned: their branches open, the rest stay blacked out
 owned_forms: std.EnumSet(fight_form.Id) = .empty,
@@ -207,6 +210,8 @@ fn blade_level(self: *const Skilltree, class: combat.Weapon) u2 {
     if (weapon_set.id_of(class)) |set| return @max(1, self.set_level(set));
     if (fight_form_cyborg.arm_of(class)) |arm| return @max(1, self.arm_level(arm));
     if (fight_form_pirate.hat_of(class)) |hat| return @max(1, self.hats.get(hat));
+    // the werewolf's body and his weapons share one level
+    if (fight_form_wolf.set_of(class) != null) return @intCast(@max(1, self.level(.scariness)));
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));
 }
@@ -311,6 +316,11 @@ pub fn set_blade_level(self: *Skilltree, class: combat.Weapon, blade: u2) void {
     if (weapon_set.id_of(class)) |set| return self.put_set_level(set, blade);
     if (fight_form_cyborg.arm_of(class)) |arm| return self.put_arm_level(arm, blade);
     if (fight_form_pirate.hat_of(class)) |hat| return self.hats.set(hat, blade);
+    if (fight_form_wolf.set_of(class) != null) {
+        self.owned.setPresent(.scariness_2, blade >= 2);
+        self.owned.setPresent(.scariness_3, blade >= 3);
+        return;
+    }
     const twig = twigs.get(class) orelse return;
     self.owned.setPresent(twig[0], blade >= 2);
     self.owned.setPresent(twig[1], blade >= 3);

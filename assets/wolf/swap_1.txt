@@ -1,0 +1,1608 @@
+body 0 995 351 28 31
+body 1 0 383 28 31
+body 2 28 383 28 31
+body 3 112 383 27 31
+body 4 818 318 27 32
+body 5 845 318 27 32
+body 6 734 318 28 32
+body 7 56 383 28 31
+body 8 762 318 28 32
+body 9 872 318 27 32
+body 10 295 285 27 33
+body 11 322 285 27 33
+body 12 90 252 33 33
+body 13 378 318 33 32
+body 14 123 252 33 33
+body 15 411 318 33 32
+body 16 156 252 33 33
+body 17 189 252 33 33
+body 18 112 218 27 34
+body 19 664 77 26 36
+body 20 448 77 27 36
+body 21 475 77 27 36
+body 22 597 148 26 35
+body 23 690 77 26 36
+body 24 502 77 27 36
+body 25 516 148 27 35
+body 26 529 77 27 36
+body 27 556 77 27 36
+body 28 583 77 27 36
+body 29 610 77 27 36
+body 30 637 77 27 36
+body 31 969 0 27 37
+body 32 996 0 27 37
+body 33 0 40 27 37
+body 34 716 77 26 36
+body 35 139 218 27 34
+body 36 166 218 27 34
+body 37 309 113 34 35
+body 38 198 113 37 35
+body 39 235 113 37 35
+body 40 272 113 37 35
+body 41 383 40 39 36
+body 42 422 40 39 36
+body 43 121 113 39 35
+body 44 303 40 40 36
+body 45 343 40 40 36
+body 46 41 113 40 35
+body 47 221 40 41 36
+body 48 262 40 41 36
+body 49 0 113 41 35
+body 50 81 113 40 35
+body 51 160 113 38 35
+body 52 343 113 34 35
+body 53 764 183 30 34
+body 54 972 183 28 34
+body 55 349 285 27 33
+body 56 126 528 34 24
+body 57 546 552 34 22
+body 58 580 552 34 22
+body 59 614 552 34 22
+body 60 670 528 34 23
+body 61 704 528 34 23
+body 62 648 552 34 22
+body 63 738 528 34 23
+body 64 772 528 34 23
+body 65 682 552 34 22
+body 66 806 528 34 23
+body 67 840 528 34 23
+body 68 716 552 34 22
+body 69 750 552 34 22
+body 70 90 528 36 24
+body 71 947 444 34 28
+body 72 834 351 34 31
+body 73 347 183 33 34
+body 74 411 113 33 35
+body 75 599 218 23 34
+body 76 622 218 23 34
+body 77 645 218 23 34
+body 78 668 218 23 34
+body 79 492 351 23 32
+body 80 479 218 24 34
+body 81 503 218 24 34
+body 82 527 218 24 34
+body 83 917 285 23 33
+body 84 444 113 33 35
+body 85 477 113 33 35
+body 86 510 113 33 35
+body 87 543 113 33 35
+body 88 576 113 33 35
+body 89 222 252 33 33
+body 90 219 473 28 28
+body 91 321 528 30 24
+body 92 305 597 31 20
+body 93 780 597 32 19
+body 94 812 597 32 19
+body 95 128 473 31 28
+body 96 675 318 30 32
+body 97 60 148 29 35
+body 98 974 40 28 36
+body 99 0 77 28 36
+body 100 28 77 28 36
+body 101 292 148 28 35
+body 102 320 148 28 35
+body 103 56 77 28 36
+body 104 543 148 27 35
+body 105 193 218 27 34
+body 106 857 383 28 30
+body 107 411 501 30 26
+body 108 290 528 31 24
+body 109 543 575 32 21
+body 110 145 597 32 20
+body 111 278 444 31 29
+body 112 794 183 30 34
+body 113 713 40 29 36
+body 114 773 0 28 37
+body 115 801 0 28 37
+body 116 829 0 28 37
+body 117 84 77 28 36
+body 118 348 148 28 35
+body 119 0 218 28 34
+body 120 570 148 27 35
+body 121 220 218 27 34
+body 122 110 444 34 29
+body 123 284 501 34 26
+body 124 330 552 36 22
+body 125 784 552 34 22
+body 126 0 473 32 28
+body 127 154 285 29 33
+body 128 956 113 30 35
+body 129 623 40 30 36
+body 130 653 40 30 36
+body 131 683 40 30 36
+body 132 986 113 30 35
+body 133 824 183 30 34
+body 134 592 40 31 36
+body 135 560 40 32 36
+body 136 609 113 33 35
+body 137 292 351 25 32
+body 138 978 618 17 17
+body 139 404 414 25 30
+body 140 570 597 17 20
+body 141 635 444 26 29
+body 142 917 575 17 21
+body 143 661 444 26 29
+body 144 934 575 17 21
+body 145 356 473 26 28
+body 146 891 473 26 27
+body 147 382 473 26 28
+body 148 687 444 26 29
+body 149 222 414 26 30
+body 150 380 383 25 31
+body 151 317 351 25 32
+body 152 670 285 25 33
+body 153 653 618 17 18
+body 154 342 351 25 32
+body 155 36 618 17 19
+body 156 328 383 26 31
+body 157 587 597 17 20
+body 158 248 414 26 30
+body 159 604 597 17 20
+body 160 274 414 26 30
+body 161 300 414 26 30
+body 162 326 414 26 30
+body 163 354 383 26 31
+body 164 162 351 26 32
+body 165 367 351 25 32
+body 166 695 285 25 33
+body 167 255 252 33 33
+body 168 322 575 19 22
+body 169 444 318 33 32
+body 170 643 501 18 26
+body 171 698 383 34 30
+body 172 661 501 18 26
+body 173 732 383 33 30
+body 174 605 501 19 26
+body 175 309 444 31 29
+body 176 340 444 31 29
+body 177 371 444 31 29
+body 178 765 383 33 30
+body 179 868 351 33 31
+body 180 477 318 33 32
+body 181 288 252 33 33
+body 182 899 318 27 32
+body 183 352 414 26 30
+body 184 713 444 25 29
+body 185 408 473 25 28
+body 186 433 473 24 28
+body 187 182 501 24 27
+body 188 621 597 17 20
+body 189 917 473 26 27
+body 190 951 575 17 21
+body 191 439 528 27 24
+body 192 670 618 17 18
+body 193 456 597 29 20
+body 194 84 669 17 12
+body 195 762 654 17 13
+body 196 336 597 30 20
+body 197 101 669 17 12
+body 198 366 597 30 20
+body 199 118 669 17 12
+body 200 485 597 29 20
+body 201 779 654 17 13
+body 202 514 597 29 20
+body 203 796 654 17 13
+body 204 828 383 29 30
+body 205 375 654 17 15
+body 206 376 148 28 35
+body 207 522 637 17 16
+body 208 112 77 28 36
+body 209 539 637 17 16
+body 210 140 77 28 36
+body 211 556 637 17 16
+body 212 168 77 28 36
+body 213 573 637 17 16
+body 214 404 148 28 35
+body 215 590 637 17 16
+body 216 89 148 29 35
+body 217 607 637 17 16
+body 218 183 285 28 33
+body 219 619 654 17 14
+body 220 211 285 28 33
+body 221 392 654 17 15
+body 222 926 318 27 32
+body 223 409 654 17 15
+body 224 624 637 17 16
+body 225 376 285 27 33
+body 226 188 351 26 32
+body 227 405 383 25 31
+body 228 430 383 25 31
+body 229 529 414 24 30
+body 230 553 414 24 30
+body 231 687 618 17 18
+body 232 378 414 26 30
+body 233 995 618 17 17
+body 234 275 473 27 28
+body 235 296 552 17 23
+body 236 381 528 29 24
+body 237 968 575 17 21
+body 238 0 637 17 17
+body 239 194 552 30 23
+body 240 704 618 17 18
+body 241 351 528 30 24
+body 242 426 654 17 15
+body 243 410 528 29 24
+body 244 641 637 17 16
+body 245 817 501 29 25
+body 246 658 637 17 16
+body 247 705 318 29 32
+body 248 443 654 17 15
+body 249 432 148 28 35
+body 250 636 654 17 14
+body 251 196 77 28 36
+body 252 460 654 17 15
+body 253 857 0 28 37
+body 254 653 654 17 14
+body 255 885 0 28 37
+body 256 670 654 17 14
+body 257 224 77 28 36
+body 258 687 654 17 14
+body 259 118 148 29 35
+body 260 477 654 17 15
+body 261 460 148 28 35
+body 262 813 654 17 13
+body 263 28 218 28 34
+body 264 494 654 17 15
+body 265 247 218 27 34
+body 266 704 654 17 14
+body 267 511 654 17 15
+body 268 321 252 33 33
+body 269 510 318 33 32
+body 270 901 351 33 31
+body 271 75 444 35 29
+body 272 144 444 34 29
+body 273 178 444 34 29
+body 274 861 575 19 21
+body 275 981 444 34 28
+body 276 943 597 18 19
+body 277 249 501 35 26
+body 278 899 575 18 21
+body 279 366 552 36 22
+body 280 559 618 19 18
+body 281 414 637 18 16
+body 282 402 552 36 22
+body 283 321 654 18 15
+body 284 438 552 36 22
+body 285 339 654 18 15
+body 286 474 552 36 22
+body 287 357 654 18 15
+body 288 510 552 36 22
+body 289 432 637 18 16
+body 290 934 351 31 31
+body 291 578 618 19 18
+body 292 914 183 29 34
+body 293 961 597 18 19
+body 294 742 40 29 36
+body 295 979 597 18 19
+body 296 771 40 29 36
+body 297 997 597 18 19
+body 298 800 40 29 36
+body 299 0 618 18 19
+body 300 147 148 29 35
+body 301 18 618 18 19
+body 302 176 148 29 35
+body 303 924 597 19 19
+body 304 0 148 30 35
+body 305 960 618 18 17
+body 306 671 183 31 34
+body 307 635 618 18 18
+body 308 750 252 32 33
+body 309 597 618 19 18
+body 310 616 618 19 18
+body 311 515 351 23 32
+body 312 689 597 49 19
+body 313 760 218 22 34
+body 314 132 183 21 35
+body 315 782 218 22 34
+body 316 804 218 22 34
+body 317 940 285 23 33
+body 318 538 351 23 32
+body 319 92 318 48 32
+body 320 772 148 23 35
+body 321 841 148 22 35
+body 322 795 148 23 35
+body 323 691 218 23 34
+body 324 714 218 23 34
+body 325 737 218 23 34
+body 326 354 252 33 33
+body 327 576 383 43 30
+body 328 708 113 31 35
+body 329 702 183 31 34
+body 330 739 113 31 35
+body 331 770 113 31 35
+body 332 479 183 32 34
+body 333 782 252 32 33
+body 334 132 552 31 23
+body 335 851 552 32 22
+body 336 883 552 32 22
+body 337 915 552 32 22
+body 338 947 552 32 22
+body 339 48 654 47 15
+body 340 979 552 32 22
+body 341 885 618 48 17
+body 342 0 575 32 22
+body 343 99 618 49 18
+body 344 32 575 32 22
+body 345 738 618 49 17
+body 346 64 575 32 22
+body 347 787 618 49 17
+body 348 68 552 32 23
+body 349 148 618 49 18
+body 350 755 501 31 25
+body 351 34 637 49 16
+body 352 318 501 31 26
+body 353 83 637 49 16
+body 354 349 501 31 26
+body 355 132 637 49 16
+body 356 380 501 31 26
+body 357 181 637 49 16
+body 358 965 351 30 31
+body 359 932 637 48 15
+body 360 854 183 30 34
+body 361 571 654 48 14
+body 362 252 77 28 36
+body 363 736 637 49 15
+body 364 280 77 28 36
+body 365 785 637 49 15
+body 366 308 77 28 36
+body 367 834 637 49 15
+body 368 336 77 28 36
+body 369 883 637 49 15
+body 370 364 77 28 36
+body 371 230 637 49 16
+body 372 205 148 29 35
+body 373 0 654 48 15
+body 374 56 218 28 34
+body 375 328 637 48 16
+body 376 239 285 28 33
+body 377 279 637 49 16
+body 378 267 285 28 33
+body 379 836 618 49 17
+body 380 953 318 27 32
+body 381 197 618 49 18
+body 382 980 318 27 32
+body 383 246 618 49 18
+body 384 786 501 31 25
+body 385 96 575 32 22
+body 386 177 597 32 20
+body 387 209 597 32 20
+body 388 128 575 32 22
+body 389 555 528 43 23
+body 390 100 552 32 23
+body 391 511 528 44 23
+body 392 194 528 32 24
+body 393 936 501 45 24
+body 394 226 528 32 24
+body 395 0 528 45 24
+body 396 258 528 32 24
+body 397 45 528 45 24
+body 398 605 473 32 27
+body 399 738 444 47 28
+body 400 159 473 31 28
+body 401 528 383 48 30
+body 402 402 444 31 29
+body 403 188 318 47 32
+body 404 433 444 31 29
+body 405 914 218 47 33
+body 406 464 444 31 29
+body 407 961 218 47 33
+body 408 94 285 30 33
+body 409 566 0 46 37
+body 410 30 148 30 35
+body 411 230 0 46 38
+body 412 392 77 28 36
+body 413 46 0 46 39
+body 414 913 0 28 37
+body 415 92 0 46 39
+body 416 0 0 46 40
+body 417 941 0 28 37
+body 418 138 0 46 39
+body 419 420 77 28 36
+body 420 184 0 46 39
+body 421 234 148 29 35
+body 422 276 0 46 38
+body 423 488 148 28 35
+body 424 519 0 47 37
+body 425 84 218 28 34
+body 426 900 77 47 35
+body 427 274 218 27 34
+body 428 153 183 47 34
+body 429 403 285 27 33
+body 430 0 252 47 33
+body 431 140 318 48 32
+body 432 160 528 34 24
+body 433 598 528 36 23
+body 434 874 528 34 23
+body 435 908 528 34 23
+body 436 634 528 36 23
+body 437 738 597 42 19
+body 438 942 528 34 23
+body 439 34 597 43 20
+body 440 976 528 34 23
+body 441 411 575 44 21
+body 442 0 552 34 23
+body 443 455 575 44 21
+body 444 34 552 34 23
+body 445 499 575 44 21
+body 446 722 501 33 25
+body 447 679 501 43 25
+body 448 572 473 33 27
+body 449 529 473 43 27
+body 450 32 473 32 28
+body 451 577 414 43 29
+body 452 64 473 32 28
+body 453 620 414 43 29
+body 454 96 473 32 28
+body 455 663 414 43 29
+body 456 124 285 30 33
+body 457 137 40 42 36
+body 458 943 183 29 34
+body 459 698 0 42 37
+body 460 829 40 29 36
+body 461 612 0 43 37
+body 462 858 40 29 36
+body 463 322 0 44 38
+body 464 887 40 29 36
+body 465 366 0 44 38
+body 466 916 40 29 36
+body 467 410 0 43 38
+body 468 945 40 29 36
+body 469 655 0 43 37
+body 470 263 148 29 35
+body 471 179 40 42 36
+body 472 884 183 30 34
+body 473 947 77 42 35
+body 474 801 113 31 35
+body 475 200 183 43 34
+body 476 511 183 32 34
+body 477 47 252 43 33
+body 478 814 252 32 33
+body 479 607 351 43 31
+body 480 387 252 33 33
+body 481 650 351 43 31
+body 482 667 473 28 27
+body 483 943 473 26 27
+body 484 441 501 28 26
+body 485 969 473 26 27
+body 486 469 501 28 26
+body 487 995 473 26 27
+body 488 695 473 28 27
+body 489 247 473 28 28
+body 490 608 444 27 29
+body 491 84 383 28 31
+body 492 0 351 27 32
+body 493 27 351 27 32
+body 494 885 383 28 30
+body 495 929 654 28 12
+body 496 524 444 28 29
+body 497 957 654 28 12
+body 498 552 444 28 29
+body 499 985 654 28 12
+body 500 913 383 28 30
+body 501 941 383 28 30
+body 502 139 383 27 31
+body 503 790 318 28 32
+body 504 430 285 27 33
+body 505 457 285 27 33
+body 506 38 444 37 29
+body 507 376 637 19 16
+body 508 867 444 40 28
+body 509 450 637 18 16
+body 510 907 444 40 28
+body 511 911 414 40 29
+body 512 0 444 38 29
+body 513 693 351 36 31
+body 514 543 318 33 32
+body 515 420 252 33 33
+body 516 453 252 33 33
+body 517 190 473 29 28
+body 518 844 597 31 19
+body 519 396 597 30 20
+body 520 241 597 32 20
+body 521 273 597 32 20
+body 522 426 597 30 20
+body 523 77 597 34 20
+body 524 504 669 9 8
+body 525 111 597 34 20
+body 526 637 473 30 27
+body 527 457 473 24 28
+body 528 592 285 26 33
+body 529 481 473 24 28
+body 530 649 148 25 35
+body 531 505 473 24 28
+body 532 724 148 24 35
+body 533 206 501 24 27
+body 534 748 148 24 35
+body 535 379 218 25 34
+body 536 0 501 26 27
+body 537 720 285 25 33
+body 538 26 501 26 27
+body 539 618 285 26 33
+body 540 52 501 26 27
+body 541 214 351 26 32
+body 542 78 501 26 27
+body 543 166 383 27 31
+body 544 104 501 26 27
+body 545 168 414 27 30
+body 546 130 501 26 27
+body 547 495 444 29 29
+body 548 163 552 31 23
+body 549 427 618 30 18
+body 550 363 618 32 18
+body 551 395 618 32 18
+body 552 457 618 30 18
+body 553 295 618 34 18
+body 554 739 669 29 4
+body 555 329 618 34 18
+body 556 793 669 24 4
+body 557 798 383 30 30
+body 558 269 654 28 15
+body 559 623 148 26 35
+body 560 95 654 29 15
+body 561 674 148 25 35
+body 562 124 654 29 15
+body 563 742 77 24 36
+body 564 153 654 29 15
+body 565 766 77 24 36
+body 566 699 148 25 35
+body 567 182 654 29 15
+body 568 404 218 25 34
+body 569 211 654 29 15
+body 570 301 218 26 34
+body 571 240 654 29 15
+body 572 644 285 26 33
+body 573 0 669 28 12
+body 574 54 351 27 32
+body 575 28 669 28 12
+body 576 81 351 27 32
+body 577 56 669 28 12
+body 578 212 444 33 29
+body 579 818 552 33 22
+body 580 575 575 32 21
+body 581 639 575 30 21
+body 582 669 575 30 21
+body 583 607 575 32 21
+body 584 699 575 30 21
+body 585 573 669 14 7
+body 586 729 575 30 21
+body 587 245 444 33 29
+body 588 216 575 27 22
+body 589 32 285 31 33
+body 590 160 575 28 22
+body 591 832 113 31 35
+body 592 188 575 28 22
+body 593 863 113 31 35
+body 594 894 113 31 35
+body 595 925 113 31 35
+body 596 243 575 27 22
+body 597 733 183 31 34
+body 598 813 575 25 21
+body 599 846 252 32 33
+body 600 514 618 25 18
+body 601 878 252 32 33
+body 602 395 637 19 16
+body 603 576 318 33 32
+body 604 468 637 18 16
+body 605 609 318 33 32
+body 606 486 637 18 16
+body 607 561 351 23 32
+body 608 455 383 25 31
+body 609 429 414 25 30
+body 610 454 414 25 30
+body 611 479 414 25 30
+body 612 504 414 25 30
+body 613 480 383 25 31
+body 614 392 351 25 32
+body 615 963 285 23 33
+body 616 745 285 25 33
+body 617 417 351 25 32
+body 618 442 351 25 32
+body 619 467 351 25 32
+body 620 770 285 25 33
+body 621 845 285 24 33
+body 622 486 252 33 33
+body 623 310 318 34 32
+body 624 275 318 35 32
+body 625 729 351 35 31
+body 626 764 351 35 31
+body 627 344 318 34 32
+body 628 519 252 33 33
+body 629 552 252 33 33
+body 630 193 383 27 31
+body 631 795 285 25 33
+body 632 869 285 24 33
+body 633 826 218 22 34
+body 634 863 148 22 35
+body 635 885 148 22 35
+body 636 907 148 22 35
+body 637 790 77 22 36
+body 638 812 77 22 36
+body 639 834 77 22 36
+body 640 27 40 22 37
+body 641 49 40 22 37
+body 642 71 40 22 37
+body 643 505 383 23 31
+body 644 302 473 27 28
+body 645 723 473 28 27
+body 646 751 473 28 27
+body 647 779 473 28 27
+body 648 807 473 28 27
+body 649 497 501 28 26
+body 650 525 501 28 26
+body 651 835 473 28 27
+body 652 863 473 28 27
+body 653 329 473 27 28
+body 654 195 414 27 30
+body 655 220 383 27 31
+body 656 247 383 27 31
+body 657 108 351 27 32
+body 658 484 285 27 33
+body 659 429 218 25 34
+body 660 551 218 24 34
+body 661 848 218 22 34
+body 662 929 148 22 35
+body 663 951 148 22 35
+body 664 973 148 22 35
+body 665 856 77 22 36
+body 666 93 40 22 37
+body 667 115 40 22 37
+body 668 453 0 22 38
+body 669 475 0 22 38
+body 670 497 0 22 38
+body 671 986 285 23 33
+body 672 274 383 27 31
+body 673 969 383 28 30
+body 674 0 414 28 30
+body 675 28 414 28 30
+body 676 56 414 28 30
+body 677 84 414 28 30
+body 678 580 444 28 29
+body 679 112 414 28 30
+body 680 140 414 28 30
+body 681 301 383 27 31
+body 682 135 351 27 32
+body 683 511 285 27 33
+body 684 538 285 27 33
+body 685 565 285 27 33
+body 686 910 252 32 33
+body 687 543 183 32 34
+body 688 63 285 31 33
+body 689 575 183 32 34
+body 690 607 183 32 34
+body 691 380 183 33 34
+body 692 413 183 33 34
+body 693 642 113 33 35
+body 694 675 113 33 35
+body 695 461 40 33 36
+body 696 494 40 33 36
+body 697 527 40 33 36
+body 698 740 0 33 37
+body 699 235 318 40 32
+body 700 619 383 41 30
+body 701 706 414 41 29
+body 702 747 414 41 29
+body 703 788 414 41 29
+body 704 829 414 41 29
+body 705 785 444 41 28
+body 706 826 444 41 28
+body 707 870 414 41 29
+body 708 951 414 39 29
+body 709 660 383 38 30
+body 710 799 351 35 31
+body 711 642 318 33 32
+body 712 585 252 33 33
+body 713 618 252 33 33
+body 714 584 351 23 32
+body 715 0 318 23 33
+body 716 23 318 23 33
+body 717 46 318 23 33
+body 718 651 252 33 33
+body 719 684 252 33 33
+body 720 240 351 26 32
+body 721 893 285 24 33
+body 722 870 218 22 34
+body 723 995 148 22 35
+body 724 0 183 22 35
+body 725 22 183 22 35
+body 726 892 218 22 34
+body 727 69 318 23 33
+body 728 820 285 25 33
+body 729 266 351 26 32
+body 730 327 218 26 34
+body 731 575 218 24 34
+body 732 44 183 22 35
+body 733 66 183 22 35
+body 734 878 77 22 36
+body 735 88 183 22 35
+body 736 110 183 22 35
+body 737 818 148 23 35
+body 738 454 218 25 34
+body 739 353 218 26 34
+body 740 942 252 32 33
+body 741 974 252 32 33
+body 742 446 183 33 34
+body 743 279 183 34 34
+body 744 243 183 36 34
+body 745 377 113 34 35
+body 746 313 183 34 34
+body 747 717 252 33 33
+body 748 639 183 32 34
+body 749 0 285 32 33
+body 750 360 575 17 22
+body 751 985 575 17 21
+body 752 1002 575 17 21
+body 753 638 597 17 20
+body 754 655 597 17 20
+body 755 53 618 17 19
+body 756 721 618 17 18
+body 757 17 637 17 17
+body 758 675 637 17 16
+body 759 721 654 17 14
+body 760 396 669 17 9
+body 761 670 669 16 6
+body 762 817 669 15 4
+body 763 866 669 1 1
+body 764 313 552 17 23
+body 765 377 575 17 22
+body 766 394 575 17 22
+body 767 0 597 17 21
+body 768 17 597 17 21
+body 769 672 597 17 20
+body 770 70 618 17 19
+body 771 692 637 17 16
+body 772 709 637 17 16
+body 773 528 654 17 15
+body 774 830 654 17 13
+body 775 135 669 16 12
+body 776 362 669 5 10
+body 777 631 669 4 7
+body 778 230 501 19 27
+body 779 624 501 19 26
+body 780 898 501 19 25
+body 781 917 501 19 25
+body 782 492 528 19 24
+body 783 277 552 19 23
+body 784 341 575 19 22
+body 785 880 575 19 21
+body 786 504 637 18 16
+body 787 545 654 17 15
+body 788 314 669 16 10
+body 789 330 669 16 10
+body 790 867 669 1 1
+body 791 156 501 26 27
+body 792 553 501 26 26
+body 793 579 501 26 26
+body 794 846 501 26 25
+body 795 872 501 26 25
+body 796 466 528 26 24
+body 797 251 552 26 23
+body 798 297 575 25 22
+body 799 838 575 23 21
+body 800 902 597 22 19
+body 801 539 618 20 18
+body 802 443 669 6 9
+body 803 527 669 6 8
+body 804 868 669 1 1
+body 805 900 654 29 12
+body 806 164 669 29 11
+body 807 193 669 29 11
+body 808 256 669 29 10
+body 809 285 669 29 10
+body 810 367 669 29 9
+body 811 453 669 29 8
+body 812 544 669 29 7
+body 813 643 669 27 6
+body 814 768 669 25 4
+body 815 843 669 23 3
+body 816 224 552 27 23
+body 817 270 575 27 22
+body 818 759 575 27 21
+body 819 786 575 27 21
+body 820 543 597 27 20
+body 821 875 597 27 19
+body 822 487 618 27 18
+body 823 933 618 27 17
+body 824 297 654 24 15
+body 825 847 654 17 13
+body 826 222 669 16 11
+body 827 346 669 16 10
+body 828 715 669 8 5
+body 829 626 669 5 7
+body 830 539 669 5 8
+body 831 614 669 6 7
+body 832 533 669 6 8
+body 833 620 669 6 7
+body 834 607 669 7 7
+body 835 434 669 9 9
+body 836 686 669 11 6
+body 837 482 669 12 8
+body 838 880 654 13 13
+body 839 697 669 7 6
+body 840 238 669 11 11
+body 841 413 669 11 9
+body 842 424 669 10 9
+body 843 738 654 17 14
+body 844 151 669 13 12
+body 845 494 669 10 8
+body 846 704 669 11 5
+body 847 864 654 16 13
+body 848 249 669 7 11
+body 849 87 618 12 19
+body 850 726 637 10 16
+body 851 562 654 9 15
+body 852 449 669 4 9
+body 853 587 669 12 7
+body 854 755 654 7 14
+body 855 635 669 4 7
+body 856 729 669 5 5
+body 857 893 654 7 13
+body 858 513 669 7 8
+body 859 723 669 6 5
+body 860 734 669 5 5
+body 861 599 669 8 7
+body 862 839 669 4 4
+body 863 639 669 4 7
+body 864 520 669 7 8
+body 865 832 669 7 4
+off_claws down 0 ticks 4 rh 97,124 lh 111,118 mouth 104,110 nape 104,104 tail 104,116 hit off_claws at body:0,91,96
+off_claws down 1 ticks 4 rh 97,124 lh 111,119 mouth 104,111 nape 104,104 tail 104,117 at body:1,91,96
+off_claws down 2 ticks 4 rh 97,124 lh 111,118 mouth 104,110 nape 104,104 tail 104,116 at body:2,91,96
+off_claws down 3 ticks 2 rh 97,124 lh 111,118 mouth 104,109 nape 104,103 tail 104,116 at body:3,92,95
+off_claws down 4 ticks 2 rh 97,124 lh 111,117 mouth 104,108 nape 104,103 tail 104,116 at body:4,92,94
+off_claws down 5 ticks 2 rh 97,124 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:5,92,94
+off_claws up 0 ticks 4 rh 111,121 lh 97,113 mouth 104,105 nape 104,103 tail 104,123 hit off_claws at body:6,89,93
+off_claws up 1 ticks 4 rh 111,121 lh 97,113 mouth 104,106 nape 104,104 tail 104,123 at body:7,89,94
+off_claws up 2 ticks 4 rh 111,121 lh 97,113 mouth 104,105 nape 104,103 tail 104,123 at body:8,89,93
+off_claws up 3 ticks 2 rh 111,121 lh 97,113 mouth 104,104 nape 104,103 tail 104,123 at body:9,89,93
+off_claws up 4 ticks 2 rh 111,121 lh 97,112 mouth 104,104 nape 104,102 tail 104,122 at body:10,89,92
+off_claws up 5 ticks 2 rh 111,121 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:11,89,92
+off_claws right 0 ticks 4 rh 110,124 lh 115,114 mouth 114,107 nape 105,103 tail 91,119 hit off_claws at body:12,90,94
+off_claws right 1 ticks 4 rh 110,125 lh 115,114 mouth 114,108 nape 106,104 tail 91,120 at body:13,90,95
+off_claws right 2 ticks 4 rh 110,124 lh 115,114 mouth 114,107 nape 105,103 tail 91,119 at body:14,90,94
+off_claws right 3 ticks 2 rh 110,124 lh 115,114 mouth 114,107 nape 105,103 tail 91,119 at body:15,90,94
+off_claws right 4 ticks 2 rh 109,124 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:16,90,93
+off_claws right 5 ticks 2 rh 109,124 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:17,90,93
+on_claws down 0 ticks 2 rh 95,121 lh 112,117 mouth 104,105 nape 104,100 tail 104,118 at body:18,91,91
+on_claws down 1 ticks 2 rh 95,119 lh 113,117 mouth 104,104 nape 104,100 tail 104,119 at body:19,91,89
+on_claws down 2 ticks 2 rh 94,118 lh 114,117 mouth 104,104 nape 104,99 tail 104,119 at body:20,91,89
+on_claws down 3 ticks 2 rh 94,118 lh 114,117 mouth 104,104 nape 104,99 tail 104,119 at body:21,91,89
+on_claws down 4 ticks 2 rh 94,118 lh 114,117 mouth 104,105 nape 104,100 tail 104,120 hit on_claws at body:22,91,90
+on_claws down 5 ticks 2 rh 94,118 lh 114,117 mouth 104,104 nape 104,100 tail 104,120 at body:23,91,89
+on_claws down 6 ticks 2 rh 94,118 lh 114,117 mouth 104,104 nape 104,99 tail 104,119 at body:24,91,89
+on_claws down 7 ticks 2 rh 94,118 lh 114,117 mouth 104,105 nape 104,100 tail 104,120 at body:25,91,90
+on_claws down 8 ticks 2 rh 94,118 lh 114,117 mouth 104,104 nape 104,100 tail 104,120 at body:26,91,89
+on_claws down 9 ticks 2 rh 94,118 lh 114,117 mouth 104,104 nape 104,99 tail 104,119 at body:27,91,89
+on_claws down 10 ticks 2 rh 94,118 lh 114,117 mouth 104,105 nape 104,100 tail 104,120 at body:28,91,90
+on_claws down 11 ticks 2 rh 94,118 lh 114,117 mouth 104,104 nape 104,100 tail 104,120 at body:29,91,89
+on_claws down 12 ticks 2 rh 94,118 lh 114,117 mouth 104,104 nape 104,99 tail 104,119 at body:30,91,89
+on_claws down 13 ticks 2 rh 95,119 lh 113,117 mouth 104,104 nape 104,99 tail 104,119 at body:31,91,89
+on_claws down 14 ticks 2 rh 95,120 lh 113,117 mouth 104,105 nape 104,100 tail 104,118 at body:32,91,90
+on_claws down 15 ticks 2 rh 96,121 lh 112,117 mouth 104,106 nape 104,101 tail 104,117 at body:33,91,91
+on_claws down 16 ticks 2 rh 96,122 lh 111,117 mouth 104,107 nape 104,101 tail 104,117 at body:34,92,92
+on_claws down 17 ticks 2 rh 97,123 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:35,92,94
+on_claws down 18 ticks 2 rh 97,124 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:36,92,94
+on_claws up 0 ticks 2 rh 117,117 lh 91,112 mouth 104,102 nape 104,101 tail 104,124 at body:37,88,90
+on_claws up 1 ticks 2 rh 119,113 lh 89,112 mouth 104,101 nape 104,101 tail 104,125 at body:38,86,90
+on_claws up 2 ticks 2 rh 120,112 lh 89,111 mouth 104,101 nape 104,102 tail 104,125 at body:39,86,90
+on_claws up 3 ticks 2 rh 120,112 lh 88,111 mouth 104,101 nape 104,102 tail 104,125 at body:40,86,90
+on_claws up 4 ticks 2 rh 120,112 lh 88,111 mouth 104,102 nape 104,102 tail 104,127 hit on_claws at body:41,85,90
+on_claws up 5 ticks 2 rh 120,112 lh 88,111 mouth 104,102 nape 104,102 tail 104,126 at body:42,85,90
+on_claws up 6 ticks 2 rh 120,112 lh 88,111 mouth 104,101 nape 104,102 tail 104,125 at body:43,85,90
+on_claws up 7 ticks 2 rh 120,112 lh 88,111 mouth 104,102 nape 104,102 tail 104,127 at body:44,84,90
+on_claws up 8 ticks 2 rh 120,112 lh 88,111 mouth 104,102 nape 104,102 tail 104,126 at body:45,84,90
+on_claws up 9 ticks 2 rh 120,112 lh 88,111 mouth 104,101 nape 104,102 tail 104,125 at body:46,84,90
+on_claws up 10 ticks 2 rh 120,112 lh 88,111 mouth 104,102 nape 104,102 tail 104,127 at body:47,84,90
+on_claws up 11 ticks 2 rh 120,112 lh 88,111 mouth 104,102 nape 104,102 tail 104,126 at body:48,84,90
+on_claws up 12 ticks 2 rh 120,112 lh 88,111 mouth 104,101 nape 104,102 tail 104,125 at body:49,84,90
+on_claws up 13 ticks 2 rh 119,113 lh 89,111 mouth 104,101 nape 104,101 tail 104,125 at body:50,85,90
+on_claws up 14 ticks 2 rh 119,115 lh 90,112 mouth 104,102 nape 104,101 tail 104,124 at body:51,86,90
+on_claws up 15 ticks 2 rh 117,117 lh 92,113 mouth 104,102 nape 104,101 tail 104,124 at body:52,88,90
+on_claws up 16 ticks 2 rh 114,120 lh 94,112 mouth 104,103 nape 104,101 tail 104,123 at body:53,89,91
+on_claws up 17 ticks 2 rh 112,121 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:54,89,91
+on_claws up 18 ticks 2 rh 111,121 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:55,89,92
+on_claws right 0 ticks 2 rh 113,125 lh 115,118 mouth 115,116 nape 107,109 tail 91,121 at body:56,90,102
+on_claws right 1 ticks 2 rh 115,125 lh 116,121 mouth 115,121 nape 108,114 tail 91,123 at body:57,89,106
+on_claws right 2 ticks 2 rh 115,125 lh 116,122 mouth 115,123 nape 109,115 tail 91,123 at body:58,89,108
+on_claws right 3 ticks 2 rh 115,125 lh 116,122 mouth 115,123 nape 109,115 tail 91,123 at body:59,89,108
+on_claws right 4 ticks 2 rh 115,125 lh 116,122 mouth 115,124 nape 109,116 tail 91,125 hit on_claws at body:60,89,109
+on_claws right 5 ticks 2 rh 115,125 lh 116,122 mouth 115,123 nape 109,116 tail 91,124 at body:61,89,109
+on_claws right 6 ticks 2 rh 115,125 lh 116,122 mouth 115,123 nape 109,115 tail 91,123 at body:62,89,108
+on_claws right 7 ticks 2 rh 115,125 lh 116,122 mouth 115,124 nape 109,116 tail 91,125 at body:63,89,109
+on_claws right 8 ticks 2 rh 115,125 lh 116,122 mouth 115,123 nape 109,116 tail 91,124 at body:64,89,109
+on_claws right 9 ticks 2 rh 115,125 lh 116,122 mouth 115,123 nape 109,115 tail 91,123 at body:65,89,108
+on_claws right 10 ticks 2 rh 115,125 lh 116,122 mouth 115,124 nape 109,116 tail 91,125 at body:66,89,109
+on_claws right 11 ticks 2 rh 115,125 lh 116,122 mouth 115,123 nape 109,116 tail 91,124 at body:67,89,109
+on_claws right 12 ticks 2 rh 115,125 lh 116,122 mouth 115,123 nape 109,115 tail 91,123 at body:68,89,108
+on_claws right 13 ticks 2 rh 115,125 lh 116,121 mouth 115,122 nape 109,114 tail 91,123 at body:69,89,107
+on_claws right 14 ticks 2 rh 114,125 lh 116,120 mouth 115,119 nape 108,112 tail 91,122 at body:70,89,104
+on_claws right 15 ticks 2 rh 112,125 lh 115,118 mouth 115,114 nape 107,108 tail 91,121 at body:71,90,100
+on_claws right 16 ticks 2 rh 111,125 lh 115,115 mouth 114,110 nape 106,105 tail 91,120 at body:72,90,97
+on_claws right 17 ticks 2 rh 110,124 lh 115,114 mouth 114,107 nape 105,103 tail 91,119 at body:73,90,94
+on_claws right 18 ticks 2 rh 109,124 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:74,90,93
+off_night down 0 ticks 6 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 hit off_night at body:75,93,94
+off_night down 1 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:76,93,94
+off_night down 2 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:77,93,94
+off_night down 3 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:78,93,94
+off_night down 4 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:79,93,94
+off_night up 0 ticks 8 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 hit off_night at body:80,92,92
+off_night up 1 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:81,92,92
+off_night up 2 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:82,92,92
+off_night up 3 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:83,92,92
+off_night right 0 ticks 4 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 hit off_night at body:84,90,93
+off_night right 1 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:85,90,93
+off_night right 2 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:86,90,93
+off_night right 3 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:87,90,93
+off_night right 4 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:88,90,93
+off_night right 5 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:89,90,93
+on_night down 0 ticks 2 rh 97,124 lh 111,118 mouth 104,109 nape 104,103 tail 104,116 at body:3,92,95
+on_night down 1 ticks 2 rh 97,125 lh 111,120 mouth 104,113 nape 104,106 tail 104,117 at body:90,91,98
+on_night down 2 ticks 2 rh 98,125 lh 111,122 mouth 104,117 nape 104,109 tail 104,118 at body:91,90,102
+on_night down 3 ticks 2 rh 98,126 lh 111,124 mouth 104,121 nape 104,113 tail 104,119 at body:92,89,106
+on_night down 4 ticks 2 rh 98,126 lh 111,126 mouth 104,125 nape 104,115 tail 104,120 at body:93,88,109
+on_night down 5 ticks 6 rh 98,127 lh 111,127 mouth 104,126 nape 104,116 tail 104,120 at body:94,88,110
+on_night down 6 ticks 2 rh 97,120 lh 111,120 mouth 104,113 nape 104,107 tail 104,120 hit on_night at body:95,89,99
+on_night down 7 ticks 2 rh 97,117 lh 111,116 mouth 104,106 nape 104,102 tail 104,120 at body:96,89,93
+on_night down 8 ticks 2 rh 97,115 lh 111,114 mouth 104,102 nape 104,100 tail 104,120 at body:97,90,90
+on_night down 9 ticks 2 rh 96,114 lh 112,113 mouth 104,101 nape 104,99 tail 104,120 at body:98,90,89
+on_night down 10 ticks 2 rh 96,114 lh 112,113 mouth 104,101 nape 104,99 tail 104,120 at body:99,90,89
+on_night down 11 ticks 2 rh 96,115 lh 111,113 mouth 104,101 nape 104,99 tail 104,120 at body:100,90,89
+on_night down 12 ticks 2 rh 96,117 lh 111,114 mouth 104,103 nape 104,100 tail 104,119 at body:101,90,90
+on_night down 13 ticks 2 rh 96,119 lh 111,115 mouth 104,104 nape 104,100 tail 104,118 at body:102,91,91
+on_night down 14 ticks 2 rh 96,122 lh 111,116 mouth 104,106 nape 104,101 tail 104,117 at body:103,91,92
+on_night down 15 ticks 2 rh 97,123 lh 111,117 mouth 104,107 nape 104,102 tail 104,116 at body:104,92,93
+on_night down 16 ticks 2 rh 97,124 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:105,92,94
+on_night up 0 ticks 2 rh 111,121 lh 97,113 mouth 104,105 nape 104,103 tail 104,123 at body:9,89,93
+on_night up 1 ticks 2 rh 111,121 lh 97,114 mouth 104,108 nape 104,105 tail 104,123 at body:106,89,95
+on_night up 2 ticks 2 rh 110,121 lh 97,116 mouth 104,112 nape 104,108 tail 104,124 at body:107,88,99
+on_night up 3 ticks 2 rh 110,121 lh 97,118 mouth 104,116 nape 104,111 tail 104,125 at body:108,88,102
+on_night up 4 ticks 2 rh 110,121 lh 97,120 mouth 104,119 nape 104,113 tail 104,126 at body:109,88,105
+on_night up 5 ticks 6 rh 110,121 lh 97,121 mouth 104,120 nape 104,114 tail 104,126 at body:110,88,106
+on_night up 6 ticks 2 rh 111,116 lh 97,115 mouth 104,109 nape 104,107 tail 104,126 hit on_night at body:111,88,97
+on_night up 7 ticks 2 rh 111,112 lh 97,111 mouth 104,103 nape 104,103 tail 104,126 at body:112,89,92
+on_night up 8 ticks 2 rh 111,111 lh 97,110 mouth 104,100 nape 104,102 tail 104,126 at body:113,89,90
+on_night up 9 ticks 2 rh 112,110 lh 96,109 mouth 104,99 nape 104,101 tail 104,126 at body:114,90,89
+on_night up 10 ticks 2 rh 112,110 lh 96,109 mouth 104,99 nape 104,101 tail 104,126 at body:115,90,89
+on_night up 11 ticks 2 rh 112,111 lh 97,109 mouth 104,99 nape 104,101 tail 104,126 at body:116,90,89
+on_night up 12 ticks 2 rh 112,113 lh 97,110 mouth 104,100 nape 104,101 tail 104,125 at body:117,90,90
+on_night up 13 ticks 2 rh 112,115 lh 97,110 mouth 104,101 nape 104,101 tail 104,124 at body:118,89,90
+on_night up 14 ticks 2 rh 112,118 lh 97,111 mouth 104,102 nape 104,101 tail 104,123 at body:119,89,91
+on_night up 15 ticks 2 rh 111,120 lh 97,112 mouth 104,103 nape 104,102 tail 104,123 at body:120,89,91
+on_night up 16 ticks 2 rh 111,121 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:121,89,92
+on_night right 0 ticks 2 rh 110,124 lh 115,114 mouth 114,107 nape 105,103 tail 91,119 at body:15,90,94
+on_night right 1 ticks 2 rh 111,125 lh 115,115 mouth 114,110 nape 106,105 tail 91,120 at body:122,90,97
+on_night right 2 ticks 2 rh 112,125 lh 115,118 mouth 115,114 nape 107,108 tail 91,121 at body:123,90,100
+on_night right 3 ticks 2 rh 114,125 lh 116,120 mouth 115,119 nape 108,112 tail 91,122 at body:124,89,104
+on_night right 4 ticks 2 rh 115,125 lh 116,121 mouth 115,122 nape 109,114 tail 91,123 at body:125,89,107
+on_night right 5 ticks 6 rh 115,125 lh 116,122 mouth 115,123 nape 109,115 tail 91,123 at body:59,89,108
+on_night right 6 ticks 2 rh 114,120 lh 114,116 mouth 113,111 nape 105,107 tail 91,123 hit on_night at body:126,90,98
+on_night right 7 ticks 2 rh 113,116 lh 113,112 mouth 110,105 nape 102,103 tail 91,123 at body:127,90,93
+on_night right 8 ticks 2 rh 112,115 lh 113,110 mouth 109,101 nape 100,101 tail 91,123 at body:128,90,91
+on_night right 9 ticks 2 rh 112,114 lh 113,109 mouth 108,100 nape 99,100 tail 91,123 at body:129,90,90
+on_night right 10 ticks 2 rh 112,114 lh 113,109 mouth 108,100 nape 99,100 tail 91,123 at body:130,90,90
+on_night right 11 ticks 2 rh 112,115 lh 113,109 mouth 108,100 nape 100,100 tail 91,123 at body:131,90,90
+on_night right 12 ticks 2 rh 112,117 lh 113,110 mouth 110,101 nape 101,100 tail 91,122 at body:132,90,91
+on_night right 13 ticks 2 rh 112,119 lh 114,111 mouth 111,103 nape 102,101 tail 91,121 at body:133,90,92
+on_night right 14 ticks 2 rh 111,122 lh 114,112 mouth 112,104 nape 103,101 tail 91,120 at body:134,90,92
+on_night right 15 ticks 2 rh 110,124 lh 114,113 mouth 113,105 nape 104,102 tail 91,119 at body:135,90,92
+on_night right 16 ticks 2 rh 109,124 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:136,90,93
+off_jaw down 0 ticks 2 rh 97,125 lh 111,117 mouth 104,109 nape 104,103 tail 104,116 at body:137,92,94 jaw0:138,96,101
+off_jaw down 1 ticks 2 rh 97,125 lh 111,117 mouth 104,110 nape 104,104 tail 104,116 at body:139,92,96 jaw0:140,96,101
+off_jaw down 2 ticks 2 rh 97,125 lh 111,117 mouth 104,112 nape 104,105 tail 104,117 at body:141,91,97 jaw0:142,96,101
+off_jaw down 3 ticks 2 rh 97,125 lh 111,117 mouth 104,112 nape 104,105 tail 104,117 at body:143,91,97 jaw0:144,96,102
+off_jaw down 4 ticks 2 rh 97,125 lh 111,117 mouth 104,114 nape 104,106 tail 104,117 hit off_jaw at body:145,91,98
+off_jaw down 5 ticks 2 rh 97,125 lh 111,117 mouth 104,114 nape 104,106 tail 104,117 at body:146,91,99
+off_jaw down 6 ticks 2 rh 97,125 lh 111,117 mouth 104,114 nape 104,106 tail 104,117 at body:147,91,98
+off_jaw down 7 ticks 2 rh 97,125 lh 111,117 mouth 104,113 nape 104,105 tail 104,117 at body:148,91,97
+off_jaw down 8 ticks 2 rh 97,125 lh 111,117 mouth 104,111 nape 104,104 tail 104,116 at body:149,91,96
+off_jaw down 9 ticks 2 rh 97,125 lh 111,117 mouth 104,110 nape 104,103 tail 104,116 at body:150,92,95
+off_jaw down 10 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,103 tail 104,116 at body:151,92,94
+off_jaw down 11 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:79,93,94
+off_jaw up 0 ticks 2 rh 111,122 lh 97,112 mouth 104,104 nape 104,102 tail 104,122 at body:152,91,92 jaw0:153,96,94
+off_jaw up 1 ticks 2 rh 111,122 lh 97,112 mouth 104,105 nape 104,103 tail 104,123 at body:154,91,93 jaw0:155,96,94
+off_jaw up 2 ticks 2 rh 111,122 lh 97,112 mouth 104,107 nape 104,104 tail 104,123 at body:156,91,94 jaw0:157,96,94
+off_jaw up 3 ticks 2 rh 111,122 lh 97,112 mouth 104,107 nape 104,104 tail 104,123 at body:158,91,95 jaw0:159,96,95
+off_jaw up 4 ticks 2 rh 111,122 lh 97,112 mouth 104,109 nape 104,105 tail 104,123 hit off_jaw at body:160,91,95
+off_jaw up 5 ticks 2 rh 111,122 lh 97,112 mouth 104,110 nape 104,105 tail 104,123 at body:161,91,95
+off_jaw up 6 ticks 2 rh 111,122 lh 97,112 mouth 104,109 nape 104,105 tail 104,123 at body:162,91,95
+off_jaw up 7 ticks 2 rh 111,122 lh 97,112 mouth 104,108 nape 104,104 tail 104,123 at body:163,91,94
+off_jaw up 8 ticks 2 rh 111,122 lh 97,112 mouth 104,107 nape 104,103 tail 104,123 at body:164,91,93
+off_jaw up 9 ticks 2 rh 111,122 lh 97,112 mouth 104,105 nape 104,103 tail 104,122 at body:165,91,93
+off_jaw up 10 ticks 2 rh 111,122 lh 97,112 mouth 104,104 nape 104,102 tail 104,122 at body:166,91,92
+off_jaw up 11 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:83,92,92
+off_jaw right 0 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:167,90,93 jaw0:168,104,95
+off_jaw right 1 ticks 2 rh 109,125 lh 114,113 mouth 114,108 nape 106,103 tail 91,120 at body:169,90,94 jaw0:170,104,94
+off_jaw right 2 ticks 2 rh 109,125 lh 114,113 mouth 114,109 nape 106,104 tail 91,120 at body:171,90,96 jaw0:172,104,94
+off_jaw right 3 ticks 2 rh 109,125 lh 114,113 mouth 114,110 nape 106,105 tail 91,120 at body:173,90,96 jaw0:174,104,95
+off_jaw right 4 ticks 2 rh 109,125 lh 114,113 mouth 113,112 nape 107,105 tail 91,120 hit off_jaw at body:175,90,97
+off_jaw right 5 ticks 2 rh 109,125 lh 114,113 mouth 113,112 nape 107,105 tail 91,120 at body:176,90,97
+off_jaw right 6 ticks 2 rh 109,125 lh 114,113 mouth 113,111 nape 107,105 tail 91,120 at body:177,90,97
+off_jaw right 7 ticks 2 rh 109,125 lh 114,113 mouth 113,110 nape 106,105 tail 91,120 at body:178,90,96
+off_jaw right 8 ticks 2 rh 109,125 lh 114,113 mouth 113,109 nape 106,104 tail 91,120 at body:179,90,95
+off_jaw right 9 ticks 2 rh 109,125 lh 114,113 mouth 113,107 nape 105,103 tail 91,119 at body:180,90,94
+off_jaw right 10 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:181,90,93
+off_jaw right 11 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:89,90,93
+on_jaw down 0 ticks 2 rh 97,124 lh 111,118 mouth 104,109 nape 104,103 tail 104,116 at body:182,92,94
+on_jaw down 1 ticks 2 rh 97,125 lh 111,121 mouth 104,110 nape 104,104 tail 104,116 at body:183,92,96
+on_jaw down 2 ticks 2 rh 98,126 lh 111,123 mouth 104,111 nape 104,105 tail 104,116 at body:184,92,97
+on_jaw down 3 ticks 2 rh 98,126 lh 111,126 mouth 104,113 nape 104,106 tail 104,116 at body:185,92,98
+on_jaw down 4 ticks 2 rh 98,127 lh 111,127 mouth 104,113 nape 104,107 tail 104,116 at body:186,92,98
+on_jaw down 5 ticks 2 rh 98,127 lh 111,127 mouth 104,113 nape 104,107 tail 104,116 at body:187,92,99 jaw0:188,96,104
+on_jaw down 6 ticks 2 rh 98,127 lh 111,127 mouth 104,114 nape 104,108 tail 104,116 at body:189,91,99 jaw0:190,96,104
+on_jaw down 7 ticks 2 rh 98,127 lh 111,127 mouth 104,116 nape 104,109 tail 104,117 at body:191,91,102 jaw0:192,96,107
+on_jaw down 8 ticks 2 rh 98,127 lh 111,127 mouth 104,121 nape 104,111 tail 104,118 at body:193,90,106 jaw0:194,96,112
+on_jaw down 9 ticks 2 rh 98,127 lh 111,127 mouth 104,121 nape 104,111 tail 104,118 hit on_jaw at body:193,90,106 jaw0:195,96,112
+on_jaw down 10 ticks 2 rh 98,127 lh 111,127 mouth 104,121 nape 104,112 tail 104,119 at body:196,89,106 jaw0:197,96,113
+on_jaw down 11 ticks 2 rh 98,127 lh 111,127 mouth 104,121 nape 104,112 tail 104,119 at body:198,89,106 jaw0:199,96,113
+on_jaw down 12 ticks 2 rh 98,127 lh 111,127 mouth 104,121 nape 104,112 tail 104,118 at body:200,90,106 jaw0:201,96,112
+on_jaw down 13 ticks 2 rh 98,127 lh 111,127 mouth 104,121 nape 104,111 tail 104,118 at body:202,90,106 jaw0:203,96,112
+on_jaw down 14 ticks 2 rh 97,119 lh 111,119 mouth 104,109 nape 104,104 tail 104,119 at body:204,90,95 jaw0:205,96,102
+on_jaw down 15 ticks 2 rh 97,116 lh 111,115 mouth 104,103 nape 104,100 tail 104,120 at body:206,90,90 jaw0:207,96,95
+on_jaw down 16 ticks 2 rh 96,114 lh 112,113 mouth 104,101 nape 104,99 tail 104,120 at body:208,90,89 jaw0:209,96,93
+on_jaw down 17 ticks 2 rh 96,114 lh 112,113 mouth 104,101 nape 104,99 tail 104,120 at body:210,90,89 jaw0:211,96,93
+on_jaw down 18 ticks 2 rh 96,115 lh 112,113 mouth 104,101 nape 104,99 tail 104,120 at body:212,90,89 jaw0:213,96,93
+on_jaw down 19 ticks 2 rh 96,116 lh 111,114 mouth 104,102 nape 104,99 tail 104,119 at body:214,90,90 jaw0:215,96,94
+on_jaw down 20 ticks 2 rh 96,118 lh 111,115 mouth 104,104 nape 104,100 tail 104,118 at body:216,90,90 jaw0:217,96,96
+on_jaw down 21 ticks 2 rh 96,120 lh 111,116 mouth 104,105 nape 104,101 tail 104,118 at body:218,91,92 jaw0:219,96,99
+on_jaw down 22 ticks 2 rh 96,122 lh 111,116 mouth 104,107 nape 104,101 tail 104,117 at body:220,91,93 jaw0:221,96,100
+on_jaw down 23 ticks 2 rh 97,123 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:222,92,94 jaw0:223,96,101
+on_jaw down 24 ticks 2 rh 97,124 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:5,92,94 jaw0:224,96,101
+on_jaw up 0 ticks 2 rh 111,121 lh 97,113 mouth 104,104 nape 104,102 tail 104,122 at body:225,89,92
+on_jaw up 1 ticks 2 rh 111,121 lh 97,115 mouth 104,105 nape 104,103 tail 104,122 at body:226,90,93
+on_jaw up 2 ticks 2 rh 110,121 lh 97,118 mouth 104,106 nape 104,104 tail 104,122 at body:227,91,94
+on_jaw up 3 ticks 2 rh 110,121 lh 97,120 mouth 104,108 nape 104,105 tail 104,122 at body:228,91,95
+on_jaw up 4 ticks 2 rh 110,121 lh 97,121 mouth 104,108 nape 104,106 tail 104,122 at body:229,92,96
+on_jaw up 5 ticks 2 rh 110,121 lh 97,121 mouth 104,108 nape 104,106 tail 104,122 at body:230,92,96 jaw0:231,96,96
+on_jaw up 6 ticks 2 rh 110,121 lh 97,121 mouth 104,109 nape 104,106 tail 104,122 at body:232,91,96 jaw0:233,96,97
+on_jaw up 7 ticks 2 rh 110,121 lh 97,121 mouth 104,111 nape 104,107 tail 104,123 at body:234,90,98 jaw0:235,96,99
+on_jaw up 8 ticks 2 rh 110,121 lh 97,121 mouth 104,115 nape 104,110 tail 104,124 at body:236,89,102 jaw0:237,96,103
+on_jaw up 9 ticks 2 rh 110,121 lh 97,121 mouth 104,115 nape 104,110 tail 104,124 hit on_jaw at body:236,89,102 jaw0:238,96,107
+on_jaw up 10 ticks 2 rh 110,121 lh 97,121 mouth 104,115 nape 104,110 tail 104,125 at body:239,89,102 jaw0:240,96,107
+on_jaw up 11 ticks 2 rh 110,121 lh 97,121 mouth 104,115 nape 104,110 tail 104,125 at body:241,89,102 jaw0:242,96,107
+on_jaw up 12 ticks 2 rh 110,121 lh 97,121 mouth 104,115 nape 104,110 tail 104,124 at body:243,89,102 jaw0:244,96,107
+on_jaw up 13 ticks 2 rh 110,121 lh 97,121 mouth 104,115 nape 104,109 tail 104,124 at body:245,89,101 jaw0:246,96,107
+on_jaw up 14 ticks 2 rh 111,115 lh 97,114 mouth 104,105 nape 104,104 tail 104,125 at body:247,89,94 jaw0:248,96,96
+on_jaw up 15 ticks 2 rh 111,111 lh 97,110 mouth 104,101 nape 104,102 tail 104,126 at body:249,90,91 jaw0:250,96,92
+on_jaw up 16 ticks 2 rh 112,110 lh 96,109 mouth 104,99 nape 104,101 tail 104,126 at body:251,90,90 jaw0:252,96,90
+on_jaw up 17 ticks 2 rh 112,110 lh 96,109 mouth 104,99 nape 104,101 tail 104,126 at body:253,90,89 jaw0:254,96,90
+on_jaw up 18 ticks 2 rh 112,111 lh 96,109 mouth 104,99 nape 104,101 tail 104,126 at body:255,90,89 jaw0:256,96,90
+on_jaw up 19 ticks 2 rh 112,112 lh 97,109 mouth 104,100 nape 104,101 tail 104,125 at body:257,90,90 jaw0:258,96,91
+on_jaw up 20 ticks 2 rh 112,114 lh 97,110 mouth 104,100 nape 104,101 tail 104,125 at body:259,89,90 jaw0:260,96,91
+on_jaw up 21 ticks 2 rh 112,117 lh 97,111 mouth 104,101 nape 104,101 tail 104,124 at body:261,89,90 jaw0:262,96,93
+on_jaw up 22 ticks 2 rh 112,119 lh 97,111 mouth 104,102 nape 104,101 tail 104,123 at body:263,89,91 jaw0:264,96,94
+on_jaw up 23 ticks 2 rh 111,121 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:265,89,91 jaw0:266,96,95
+on_jaw up 24 ticks 2 rh 111,121 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:11,89,92 jaw0:267,96,95
+on_jaw right 0 ticks 2 rh 110,124 lh 115,114 mouth 113,106 nape 105,102 tail 91,119 at body:268,90,93
+on_jaw right 1 ticks 2 rh 111,125 lh 115,116 mouth 114,107 nape 105,104 tail 91,119 at body:269,90,94
+on_jaw right 2 ticks 2 rh 113,125 lh 116,119 mouth 114,109 nape 106,105 tail 91,119 at body:270,90,95
+on_jaw right 3 ticks 2 rh 115,125 lh 116,121 mouth 114,110 nape 106,106 tail 91,119 at body:271,89,97
+on_jaw right 4 ticks 2 rh 115,125 lh 116,122 mouth 114,111 nape 106,106 tail 91,119 at body:272,89,97
+on_jaw right 5 ticks 2 rh 115,125 lh 116,122 mouth 114,111 nape 106,106 tail 91,119 at body:273,89,97 jaw0:274,104,96
+on_jaw right 6 ticks 2 rh 115,125 lh 116,122 mouth 114,112 nape 106,107 tail 91,119 at body:275,89,98 jaw0:276,105,97
+on_jaw right 7 ticks 2 rh 115,125 lh 116,122 mouth 115,114 nape 107,108 tail 91,120 at body:277,89,100 jaw0:278,106,99
+on_jaw right 8 ticks 2 rh 115,125 lh 116,122 mouth 116,118 nape 108,110 tail 91,121 at body:279,89,104 jaw0:280,107,104
+on_jaw right 9 ticks 2 rh 115,125 lh 116,122 mouth 116,118 nape 108,110 tail 91,121 hit on_jaw at body:279,89,104 jaw0:281,108,109
+on_jaw right 10 ticks 2 rh 115,125 lh 116,122 mouth 116,118 nape 108,111 tail 91,122 at body:282,89,104 jaw0:283,108,110
+on_jaw right 11 ticks 2 rh 115,125 lh 116,122 mouth 116,118 nape 108,111 tail 91,122 at body:284,89,104 jaw0:285,108,110
+on_jaw right 12 ticks 2 rh 115,125 lh 116,122 mouth 116,118 nape 108,111 tail 91,121 at body:286,89,104 jaw0:287,108,110
+on_jaw right 13 ticks 2 rh 115,125 lh 116,122 mouth 116,118 nape 108,110 tail 91,121 at body:288,89,104 jaw0:289,108,109
+on_jaw right 14 ticks 2 rh 113,119 lh 114,115 mouth 112,107 nape 103,104 tail 91,122 at body:290,90,95 jaw0:291,102,98
+on_jaw right 15 ticks 2 rh 112,115 lh 113,111 mouth 109,102 nape 100,101 tail 91,123 at body:292,90,92 jaw0:293,99,92
+on_jaw right 16 ticks 2 rh 112,114 lh 113,109 mouth 108,100 nape 99,100 tail 91,123 at body:294,90,90 jaw0:295,98,90
+on_jaw right 17 ticks 2 rh 112,114 lh 113,109 mouth 108,100 nape 99,100 tail 91,123 at body:296,90,90 jaw0:297,98,90
+on_jaw right 18 ticks 2 rh 112,114 lh 113,109 mouth 108,100 nape 100,100 tail 91,123 at body:298,90,90 jaw0:299,98,90
+on_jaw right 19 ticks 2 rh 112,116 lh 113,110 mouth 109,101 nape 100,100 tail 91,122 at body:300,90,91 jaw0:301,99,91
+on_jaw right 20 ticks 2 rh 112,118 lh 113,111 mouth 110,102 nape 102,101 tail 91,121 at body:302,90,91 jaw0:303,100,92
+on_jaw right 21 ticks 2 rh 111,120 lh 114,111 mouth 111,103 nape 103,101 tail 91,121 at body:304,90,91 jaw0:305,102,94
+on_jaw right 22 ticks 2 rh 110,122 lh 114,112 mouth 112,104 nape 104,101 tail 91,120 at body:306,90,92 jaw0:307,103,95
+on_jaw right 23 ticks 2 rh 110,124 lh 114,113 mouth 113,105 nape 105,102 tail 91,119 at body:308,90,93 jaw0:309,103,96
+on_jaw right 24 ticks 2 rh 109,124 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:17,90,93 jaw0:310,104,97
+off_tree down 0 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:311,93,94 tree0:312,78,97
+off_tree down 1 ticks 2 rh 97,125 lh 111,117 mouth 104,105 nape 104,100 tail 104,116 hit off_tree at body:313,94,92
+off_tree down 2 ticks 4 rh 97,125 lh 111,117 mouth 104,105 nape 104,100 tail 104,116 at body:314,94,91
+off_tree down 3 ticks 2 rh 97,125 lh 111,117 mouth 104,105 nape 104,100 tail 104,116 at body:315,94,92
+off_tree down 4 ticks 2 rh 97,125 lh 111,117 mouth 104,106 nape 104,101 tail 104,116 at body:316,94,92
+off_tree down 5 ticks 2 rh 97,125 lh 111,117 mouth 104,107 nape 104,102 tail 104,116 at body:317,93,93
+off_tree down 6 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:318,93,94
+off_tree down 7 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:79,93,94
+off_tree up 0 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:83,92,92 tree0:319,83,90
+off_tree up 1 ticks 2 rh 111,122 lh 97,112 mouth 104,101 nape 104,101 tail 104,122 hit off_tree at body:320,92,90
+off_tree up 2 ticks 4 rh 111,122 lh 97,112 mouth 104,101 nape 104,101 tail 104,122 at body:321,93,90
+off_tree up 3 ticks 2 rh 111,122 lh 97,112 mouth 104,101 nape 104,101 tail 104,122 at body:322,92,90
+off_tree up 4 ticks 2 rh 111,122 lh 97,112 mouth 104,102 nape 104,101 tail 104,122 at body:323,92,91
+off_tree up 5 ticks 2 rh 111,122 lh 97,112 mouth 104,102 nape 104,101 tail 104,122 at body:324,92,91
+off_tree up 6 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:325,92,91
+off_tree up 7 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:83,92,92
+off_tree right 0 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:326,90,93 tree0:327,90,94
+off_tree right 1 ticks 2 rh 109,125 lh 114,113 mouth 112,103 nape 103,101 tail 91,119 hit off_tree at body:328,90,91
+off_tree right 2 ticks 4 rh 109,125 lh 114,113 mouth 112,103 nape 103,100 tail 91,119 at body:329,90,92
+off_tree right 3 ticks 2 rh 109,125 lh 114,113 mouth 112,103 nape 103,101 tail 91,119 at body:330,90,91
+off_tree right 4 ticks 2 rh 109,125 lh 114,113 mouth 112,104 nape 104,101 tail 91,119 at body:331,90,91
+off_tree right 5 ticks 2 rh 109,125 lh 114,113 mouth 113,105 nape 104,101 tail 91,119 at body:332,90,92
+off_tree right 6 ticks 2 rh 109,125 lh 114,113 mouth 113,105 nape 105,102 tail 91,119 at body:333,90,93
+off_tree right 7 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:89,90,93
+on_tree down 0 ticks 2 rh 98,125 lh 111,123 mouth 104,118 nape 104,110 tail 104,118 at body:334,89,103
+on_tree down 1 ticks 2 rh 98,126 lh 111,126 mouth 104,124 nape 104,115 tail 104,119 at body:335,88,108
+on_tree down 2 ticks 2 rh 98,127 lh 111,127 mouth 104,125 nape 104,116 tail 104,120 at body:336,88,110
+on_tree down 3 ticks 2 rh 98,127 lh 111,127 mouth 104,126 nape 104,116 tail 104,120 at body:337,88,110
+on_tree down 4 ticks 2 rh 98,125 lh 111,125 mouth 104,123 nape 104,114 tail 104,120 at body:338,88,108 tree0:339,78,112
+on_tree down 5 ticks 2 rh 98,124 lh 111,124 mouth 104,121 nape 104,113 tail 104,120 at body:340,88,106 tree0:341,78,110
+on_tree down 6 ticks 2 rh 98,124 lh 111,124 mouth 104,121 nape 104,112 tail 104,120 at body:342,88,105 tree0:343,78,109
+on_tree down 7 ticks 2 rh 98,124 lh 111,124 mouth 104,120 nape 104,112 tail 104,120 at body:344,88,105 tree0:345,78,109
+on_tree down 8 ticks 2 rh 98,124 lh 111,124 mouth 104,120 nape 104,112 tail 104,120 at body:346,88,105 tree0:347,78,109
+on_tree down 9 ticks 2 rh 98,122 lh 111,122 mouth 104,117 nape 104,110 tail 104,120 at body:348,88,102 tree0:349,78,106
+on_tree down 10 ticks 2 rh 98,121 lh 111,121 mouth 104,115 nape 104,108 tail 104,120 at body:350,89,100 tree0:351,78,105
+on_tree down 11 ticks 2 rh 97,121 lh 111,120 mouth 104,114 nape 104,107 tail 104,120 at body:352,89,99 tree0:353,78,104
+on_tree down 12 ticks 2 rh 97,120 lh 111,120 mouth 104,113 nape 104,107 tail 104,120 at body:354,89,99 tree0:355,78,103
+on_tree down 13 ticks 2 rh 97,120 lh 111,120 mouth 104,113 nape 104,107 tail 104,120 at body:356,89,99 tree0:357,78,103
+on_tree down 14 ticks 2 rh 97,117 lh 111,117 mouth 104,107 nape 104,103 tail 104,120 hit on_tree at body:358,89,94 tree0:359,79,99
+on_tree down 15 ticks 2 rh 97,115 lh 111,115 mouth 104,103 nape 104,100 tail 104,120 at body:360,89,91 tree0:361,79,96
+on_tree down 16 ticks 2 rh 97,114 lh 112,114 mouth 104,102 nape 104,99 tail 104,120 at body:362,90,89 tree0:363,78,94
+on_tree down 17 ticks 2 rh 96,114 lh 112,113 mouth 104,101 nape 104,99 tail 104,120 at body:364,90,89 tree0:365,78,94
+on_tree down 18 ticks 2 rh 96,114 lh 112,113 mouth 104,101 nape 104,99 tail 104,120 at body:366,90,89 tree0:367,78,94
+on_tree down 19 ticks 2 rh 96,114 lh 112,113 mouth 104,101 nape 104,99 tail 104,120 at body:368,90,89 tree0:369,78,94
+on_tree down 20 ticks 2 rh 96,116 lh 111,114 mouth 104,102 nape 104,99 tail 104,119 at body:370,90,89 tree0:371,78,94
+on_tree down 21 ticks 2 rh 96,117 lh 111,114 mouth 104,103 nape 104,100 tail 104,119 at body:372,90,90 tree0:373,79,94
+on_tree down 22 ticks 2 rh 96,119 lh 111,115 mouth 104,104 nape 104,100 tail 104,118 at body:374,91,91 tree0:375,79,95
+on_tree down 23 ticks 2 rh 96,121 lh 111,116 mouth 104,106 nape 104,101 tail 104,117 at body:376,91,92 tree0:377,78,96
+on_tree down 24 ticks 2 rh 97,123 lh 111,117 mouth 104,107 nape 104,102 tail 104,117 at body:378,91,93 tree0:379,78,96
+on_tree down 25 ticks 2 rh 97,124 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:380,92,94 tree0:381,78,96
+on_tree down 26 ticks 2 rh 97,124 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:382,92,94 tree0:383,78,97
+on_tree up 0 ticks 2 rh 110,121 lh 97,117 mouth 104,113 nape 104,109 tail 104,125 at body:384,88,100
+on_tree up 1 ticks 2 rh 110,121 lh 97,120 mouth 104,118 nape 104,112 tail 104,126 at body:385,88,104
+on_tree up 2 ticks 2 rh 110,121 lh 97,121 mouth 104,120 nape 104,114 tail 104,126 at body:386,88,106
+on_tree up 3 ticks 2 rh 110,121 lh 97,121 mouth 104,120 nape 104,114 tail 104,126 at body:387,88,106
+on_tree up 4 ticks 2 rh 110,120 lh 97,119 mouth 104,118 nape 104,112 tail 104,126 at body:388,88,104 tree0:389,83,104
+on_tree up 5 ticks 2 rh 110,119 lh 97,119 mouth 104,116 nape 104,111 tail 104,126 at body:390,88,103 tree0:391,83,103
+on_tree up 6 ticks 2 rh 110,119 lh 97,118 mouth 104,115 nape 104,111 tail 104,126 at body:392,88,102 tree0:393,83,102
+on_tree up 7 ticks 2 rh 110,119 lh 97,118 mouth 104,115 nape 104,111 tail 104,126 at body:394,88,102 tree0:395,83,102
+on_tree up 8 ticks 2 rh 110,119 lh 97,118 mouth 104,115 nape 104,111 tail 104,126 at body:396,88,102 tree0:397,83,102
+on_tree up 9 ticks 2 rh 110,117 lh 97,117 mouth 104,112 nape 104,109 tail 104,126 at body:398,88,99 tree0:399,83,98
+on_tree up 10 ticks 2 rh 110,116 lh 97,116 mouth 104,110 nape 104,107 tail 104,126 at body:400,88,98 tree0:401,83,96
+on_tree up 11 ticks 2 rh 111,116 lh 97,115 mouth 104,109 nape 104,107 tail 104,126 at body:402,88,97 tree0:403,84,95
+on_tree up 12 ticks 2 rh 111,116 lh 97,115 mouth 104,109 nape 104,107 tail 104,126 at body:404,88,97 tree0:405,84,94
+on_tree up 13 ticks 2 rh 111,116 lh 97,115 mouth 104,109 nape 104,107 tail 104,126 at body:406,88,97 tree0:407,84,94
+on_tree up 14 ticks 2 rh 111,113 lh 97,112 mouth 104,104 nape 104,104 tail 104,126 hit on_tree at body:408,89,93 tree0:409,84,88
+on_tree up 15 ticks 2 rh 111,111 lh 97,110 mouth 104,101 nape 104,102 tail 104,126 at body:410,89,91 tree0:411,84,85
+on_tree up 16 ticks 2 rh 111,110 lh 96,109 mouth 104,100 nape 104,101 tail 104,126 at body:412,90,90 tree0:413,84,83
+on_tree up 17 ticks 2 rh 112,110 lh 96,109 mouth 104,99 nape 104,101 tail 104,126 at body:414,90,89 tree0:415,84,83
+on_tree up 18 ticks 2 rh 112,110 lh 96,109 mouth 104,99 nape 104,101 tail 104,126 at body:253,90,89 tree0:416,84,82
+on_tree up 19 ticks 2 rh 112,110 lh 96,109 mouth 104,99 nape 104,101 tail 104,126 at body:417,90,89 tree0:418,84,83
+on_tree up 20 ticks 2 rh 112,112 lh 97,109 mouth 104,100 nape 104,101 tail 104,126 at body:419,90,90 tree0:420,84,83
+on_tree up 21 ticks 2 rh 112,113 lh 97,110 mouth 104,100 nape 104,101 tail 104,125 at body:421,89,90 tree0:422,84,84
+on_tree up 22 ticks 2 rh 112,115 lh 97,110 mouth 104,101 nape 104,101 tail 104,124 at body:423,89,90 tree0:424,84,85
+on_tree up 23 ticks 2 rh 112,117 lh 97,111 mouth 104,102 nape 104,101 tail 104,123 at body:425,89,91 tree0:426,84,87
+on_tree up 24 ticks 2 rh 111,119 lh 97,111 mouth 104,103 nape 104,102 tail 104,123 at body:427,89,91 tree0:428,84,88
+on_tree up 25 ticks 2 rh 111,121 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:429,89,92 tree0:430,84,89
+on_tree up 26 ticks 2 rh 111,121 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:11,89,92 tree0:431,84,90
+on_tree right 0 ticks 2 rh 113,125 lh 115,118 mouth 115,116 nape 107,109 tail 91,121 at body:432,90,102
+on_tree right 1 ticks 2 rh 115,125 lh 116,121 mouth 115,121 nape 108,114 tail 91,123 at body:433,89,106
+on_tree right 2 ticks 2 rh 115,125 lh 116,122 mouth 115,123 nape 109,115 tail 91,123 at body:434,89,108
+on_tree right 3 ticks 2 rh 115,125 lh 116,122 mouth 115,123 nape 109,115 tail 91,123 at body:435,89,108
+on_tree right 4 ticks 2 rh 115,124 lh 116,121 mouth 115,120 nape 108,113 tail 91,123 at body:436,89,106 tree0:437,93,108
+on_tree right 5 ticks 2 rh 115,123 lh 116,120 mouth 115,119 nape 108,112 tail 91,123 at body:438,90,104 tree0:439,92,107
+on_tree right 6 ticks 2 rh 115,123 lh 115,119 mouth 115,118 nape 107,112 tail 91,123 at body:440,90,104 tree0:441,91,106
+on_tree right 7 ticks 2 rh 115,123 lh 115,119 mouth 115,118 nape 107,111 tail 91,123 at body:442,90,103 tree0:443,91,106
+on_tree right 8 ticks 2 rh 115,123 lh 115,119 mouth 115,118 nape 107,111 tail 91,123 at body:444,90,103 tree0:445,91,106
+on_tree right 9 ticks 2 rh 114,121 lh 115,118 mouth 114,114 nape 106,109 tail 91,123 at body:446,90,101 tree0:447,91,102
+on_tree right 10 ticks 2 rh 114,120 lh 115,116 mouth 113,112 nape 105,108 tail 91,123 at body:448,90,99 tree0:449,90,100
+on_tree right 11 ticks 2 rh 114,120 lh 115,116 mouth 113,111 nape 105,107 tail 91,123 at body:450,90,98 tree0:451,90,98
+on_tree right 12 ticks 2 rh 114,120 lh 114,116 mouth 113,111 nape 105,107 tail 91,123 at body:452,90,98 tree0:453,90,98
+on_tree right 13 ticks 2 rh 114,120 lh 114,116 mouth 113,111 nape 105,107 tail 91,123 at body:454,90,98 tree0:455,90,98
+on_tree right 14 ticks 2 rh 113,117 lh 114,112 mouth 111,105 nape 102,103 tail 91,123 hit on_tree at body:456,90,93 tree0:457,88,91
+on_tree right 15 ticks 2 rh 112,115 lh 113,111 mouth 109,102 nape 101,101 tail 91,123 at body:458,90,92 tree0:459,87,88
+on_tree right 16 ticks 2 rh 112,114 lh 113,110 mouth 108,101 nape 100,100 tail 91,123 at body:460,90,90 tree0:461,85,86
+on_tree right 17 ticks 2 rh 112,114 lh 113,109 mouth 108,100 nape 99,100 tail 91,123 at body:462,90,90 tree0:463,84,85
+on_tree right 18 ticks 2 rh 112,114 lh 113,109 mouth 108,100 nape 99,100 tail 91,123 at body:464,90,90 tree0:465,84,85
+on_tree right 19 ticks 2 rh 112,114 lh 113,109 mouth 108,100 nape 100,100 tail 91,123 at body:466,90,90 tree0:467,85,85
+on_tree right 20 ticks 2 rh 112,115 lh 113,110 mouth 109,101 nape 100,100 tail 91,122 at body:468,90,90 tree0:469,85,86
+on_tree right 21 ticks 2 rh 112,117 lh 113,110 mouth 110,102 nape 101,100 tail 91,122 at body:470,90,91 tree0:471,87,87
+on_tree right 22 ticks 2 rh 112,119 lh 114,111 mouth 111,103 nape 102,101 tail 91,121 at body:472,90,92 tree0:473,88,88
+on_tree right 23 ticks 2 rh 111,121 lh 114,112 mouth 112,104 nape 103,101 tail 91,120 at body:474,90,91 tree0:475,89,90
+on_tree right 24 ticks 2 rh 110,123 lh 114,112 mouth 113,105 nape 104,102 tail 91,120 at body:476,90,92 tree0:477,89,91
+on_tree right 25 ticks 2 rh 110,124 lh 114,113 mouth 113,105 nape 105,102 tail 91,119 at body:478,90,93 tree0:479,90,93
+on_tree right 26 ticks 2 rh 109,124 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:480,90,93 tree0:481,90,93
+off_bone down 0 ticks 2 rh 97,125 lh 111,123 mouth 104,113 nape 104,106 tail 104,115 at body:482,90,99 bone0:483,89,105
+off_bone down 1 ticks 2 rh 96,126 lh 112,126 mouth 104,115 nape 104,107 tail 104,114 at body:484,90,100 bone0:485,89,106
+off_bone down 2 ticks 2 rh 96,126 lh 112,126 mouth 104,115 nape 104,108 tail 104,114 at body:486,90,100 bone0:487,89,106
+off_bone down 3 ticks 2 rh 96,125 lh 111,125 mouth 104,114 nape 104,107 tail 104,114 hit off_bone at body:488,90,99
+off_bone down 4 ticks 2 rh 97,125 lh 111,124 mouth 104,113 nape 104,106 tail 104,114 at body:489,90,98
+off_bone down 5 ticks 2 rh 97,125 lh 111,122 mouth 104,111 nape 104,105 tail 104,115 at body:490,91,97
+off_bone down 6 ticks 2 rh 97,124 lh 111,119 mouth 104,110 nape 104,104 tail 104,115 at body:491,91,95
+off_bone down 7 ticks 2 rh 97,124 lh 111,118 mouth 104,109 nape 104,103 tail 104,116 at body:492,92,94
+off_bone down 8 ticks 2 rh 97,124 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:493,92,94
+off_bone up 0 ticks 2 rh 111,121 lh 97,118 mouth 104,108 nape 104,104 tail 104,121 at body:494,90,95 bone0:495,94,104
+off_bone up 1 ticks 2 rh 112,121 lh 96,120 mouth 104,109 nape 104,105 tail 104,120 at body:496,90,96 bone0:497,94,105
+off_bone up 2 ticks 2 rh 112,121 lh 96,120 mouth 104,109 nape 104,105 tail 104,120 at body:498,90,96 bone0:499,94,105
+off_bone up 3 ticks 2 rh 112,121 lh 97,120 mouth 104,109 nape 104,105 tail 104,120 hit off_bone at body:500,90,95
+off_bone up 4 ticks 2 rh 111,121 lh 97,118 mouth 104,108 nape 104,105 tail 104,121 at body:501,90,95
+off_bone up 5 ticks 2 rh 111,121 lh 97,116 mouth 104,106 nape 104,104 tail 104,121 at body:502,90,94
+off_bone up 6 ticks 2 rh 111,121 lh 97,114 mouth 104,105 nape 104,103 tail 104,122 at body:503,89,93
+off_bone up 7 ticks 2 rh 111,121 lh 97,113 mouth 104,104 nape 104,102 tail 104,122 at body:504,89,92
+off_bone up 8 ticks 2 rh 111,121 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:505,89,92
+off_bone right 0 ticks 2 rh 112,125 lh 115,119 mouth 115,111 nape 107,105 tail 91,118 at body:506,87,97 bone0:507,115,110
+off_bone right 1 ticks 2 rh 113,125 lh 115,121 mouth 116,112 nape 108,106 tail 91,117 at body:508,85,98 bone0:509,116,111
+off_bone right 2 ticks 2 rh 114,125 lh 115,121 mouth 116,112 nape 108,107 tail 91,117 at body:510,85,98 bone0:509,116,111
+off_bone right 3 ticks 2 rh 113,125 lh 115,121 mouth 116,111 nape 108,106 tail 91,117 hit off_bone at body:511,85,97
+off_bone right 4 ticks 2 rh 112,125 lh 115,119 mouth 115,110 nape 107,105 tail 91,118 at body:512,86,97
+off_bone right 5 ticks 2 rh 111,125 lh 115,117 mouth 115,109 nape 107,104 tail 91,118 at body:513,88,95
+off_bone right 6 ticks 2 rh 110,125 lh 115,115 mouth 114,107 nape 106,103 tail 91,118 at body:514,90,94
+off_bone right 7 ticks 2 rh 110,124 lh 115,114 mouth 113,106 nape 105,102 tail 91,119 at body:515,90,93
+off_bone right 8 ticks 2 rh 109,124 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:516,90,93
+on_bone down 0 ticks 2 rh 97,125 lh 110,119 mouth 104,113 nape 104,106 tail 105,118 at body:517,91,98
+on_bone down 1 ticks 2 rh 98,126 lh 110,122 mouth 105,123 nape 105,114 tail 107,123 at body:518,89,107
+on_bone down 2 ticks 2 rh 98,127 lh 110,123 mouth 105,128 nape 105,118 tail 107,125 at body:519,88,111
+on_bone down 3 ticks 2 rh 98,126 lh 110,124 mouth 104,128 nape 104,118 tail 106,125 at body:520,88,111
+on_bone down 4 ticks 2 rh 98,124 lh 110,126 mouth 104,128 nape 104,118 tail 103,125 at body:521,88,111
+on_bone down 5 ticks 2 rh 98,123 lh 110,127 mouth 103,128 nape 103,118 tail 101,125 at body:522,90,111
+on_bone down 6 ticks 2 rh 98,124 lh 110,126 mouth 104,128 nape 104,118 tail 103,125 at body:521,88,111
+on_bone down 7 ticks 2 rh 98,126 lh 110,124 mouth 104,128 nape 104,118 tail 106,125 at body:520,88,111
+on_bone down 8 ticks 2 rh 98,127 lh 110,123 mouth 105,128 nape 105,118 tail 107,125 at body:519,88,111
+on_bone down 9 ticks 2 rh 98,126 lh 110,124 mouth 104,128 nape 104,118 tail 106,125 at body:520,88,111
+on_bone down 10 ticks 2 rh 98,124 lh 110,126 mouth 104,128 nape 104,118 tail 103,125 at body:521,88,111
+on_bone down 11 ticks 2 rh 98,123 lh 110,127 mouth 103,128 nape 103,118 tail 101,125 at body:522,90,111
+on_bone down 12 ticks 2 rh 98,126 lh 110,126 mouth 104,128 nape 104,118 tail 104,125 at body:523,87,111 bone0:524,105,118
+on_bone down 13 ticks 2 rh 98,126 lh 110,125 mouth 104,128 nape 104,118 tail 105,125 at body:525,87,111 bone0:524,105,118
+on_bone down 14 ticks 2 rh 97,122 lh 111,122 mouth 104,113 nape 104,107 tail 105,120 hit on_bone at body:526,89,99 bone0:527,90,104
+on_bone down 15 ticks 2 rh 96,120 lh 112,120 mouth 104,105 nape 104,102 tail 104,118 at body:528,91,92 bone0:529,90,96
+on_bone down 16 ticks 2 rh 96,120 lh 112,119 mouth 104,102 nape 104,100 tail 104,117 at body:530,91,90 bone0:531,90,93
+on_bone down 17 ticks 2 rh 96,119 lh 112,119 mouth 104,102 nape 104,100 tail 104,117 at body:532,92,90 bone0:533,90,93
+on_bone down 18 ticks 2 rh 96,120 lh 112,119 mouth 104,102 nape 104,100 tail 104,117 at body:534,92,90 bone0:531,90,93
+on_bone down 19 ticks 2 rh 96,120 lh 112,119 mouth 104,103 nape 104,100 tail 104,117 at body:535,92,91 bone0:536,89,95
+on_bone down 20 ticks 2 rh 96,121 lh 111,118 mouth 104,105 nape 104,100 tail 104,117 at body:537,92,92 bone0:538,89,96
+on_bone down 21 ticks 2 rh 97,122 lh 111,118 mouth 104,107 nape 104,101 tail 104,116 at body:539,92,93 bone0:540,89,98
+on_bone down 22 ticks 2 rh 97,123 lh 111,118 mouth 104,108 nape 104,102 tail 104,116 at body:541,92,94 bone0:542,89,100
+on_bone down 23 ticks 2 rh 97,124 lh 111,117 mouth 104,109 nape 104,102 tail 104,116 at body:543,92,95 bone0:544,89,101
+on_bone down 24 ticks 2 rh 97,124 lh 111,117 mouth 104,110 nape 104,102 tail 104,116 at body:545,92,96 bone0:546,89,101
+on_bone up 0 ticks 2 rh 111,121 lh 98,114 mouth 104,108 nape 104,105 tail 103,125 at body:547,88,96
+on_bone up 1 ticks 2 rh 110,121 lh 98,119 mouth 103,118 nape 103,112 tail 101,129 at body:548,88,103
+on_bone up 2 ticks 2 rh 110,121 lh 98,121 mouth 103,123 nape 103,115 tail 101,131 at body:549,90,108
+on_bone up 3 ticks 2 rh 110,121 lh 98,121 mouth 104,123 nape 104,115 tail 102,131 at body:550,88,108
+on_bone up 4 ticks 2 rh 110,121 lh 98,121 mouth 104,123 nape 104,115 tail 105,131 at body:551,88,108
+on_bone up 5 ticks 2 rh 110,121 lh 98,121 mouth 105,123 nape 105,115 tail 107,131 at body:552,88,108
+on_bone up 6 ticks 2 rh 110,121 lh 98,121 mouth 104,123 nape 104,115 tail 105,131 at body:551,88,108
+on_bone up 7 ticks 2 rh 110,121 lh 98,121 mouth 104,123 nape 104,115 tail 102,131 at body:550,88,108
+on_bone up 8 ticks 2 rh 110,121 lh 98,121 mouth 103,123 nape 103,115 tail 101,131 at body:549,90,108
+on_bone up 9 ticks 2 rh 110,121 lh 98,121 mouth 104,123 nape 104,115 tail 102,131 at body:550,88,108
+on_bone up 10 ticks 2 rh 110,121 lh 98,121 mouth 104,123 nape 104,115 tail 105,131 at body:551,88,108
+on_bone up 11 ticks 2 rh 110,121 lh 98,121 mouth 105,123 nape 105,115 tail 107,131 at body:552,88,108
+on_bone up 12 ticks 2 rh 110,121 lh 98,121 mouth 104,123 nape 104,115 tail 104,131 at body:553,87,108 bone0:554,93,122
+on_bone up 13 ticks 2 rh 110,121 lh 98,121 mouth 104,123 nape 104,115 tail 103,131 at body:555,87,108 bone0:556,98,122
+on_bone up 14 ticks 2 rh 111,118 lh 97,117 mouth 104,108 nape 104,106 tail 103,127 hit on_bone at body:557,89,96 bone0:558,94,104
+on_bone up 15 ticks 2 rh 112,116 lh 96,115 mouth 104,101 nape 104,102 tail 104,124 at body:559,91,91 bone0:560,93,97
+on_bone up 16 ticks 2 rh 112,115 lh 96,114 mouth 104,99 nape 104,101 tail 104,123 at body:561,92,90 bone0:562,93,94
+on_bone up 17 ticks 2 rh 112,115 lh 96,114 mouth 104,99 nape 104,101 tail 104,123 at body:563,92,89 bone0:564,93,94
+on_bone up 18 ticks 2 rh 112,116 lh 96,114 mouth 104,99 nape 104,101 tail 104,123 at body:565,92,89 bone0:564,93,94
+on_bone up 19 ticks 2 rh 112,116 lh 96,114 mouth 104,100 nape 104,101 tail 104,123 at body:566,91,90 bone0:567,93,95
+on_bone up 20 ticks 2 rh 112,118 lh 97,113 mouth 104,101 nape 104,101 tail 104,123 at body:568,91,91 bone0:569,93,96
+on_bone up 21 ticks 2 rh 111,119 lh 97,113 mouth 104,102 nape 104,101 tail 104,123 at body:570,90,91 bone0:571,93,98
+on_bone up 22 ticks 2 rh 111,120 lh 97,112 mouth 104,103 nape 104,101 tail 104,122 at body:572,90,92 bone0:573,94,100
+on_bone up 23 ticks 2 rh 111,121 lh 97,112 mouth 104,104 nape 104,102 tail 104,122 at body:574,89,93 bone0:575,94,101
+on_bone up 24 ticks 2 rh 111,121 lh 97,112 mouth 104,105 nape 104,102 tail 104,122 at body:576,89,93 bone0:577,94,101
+on_bone right 0 ticks 2 rh 111,125 lh 113,115 mouth 114,111 nape 106,106 tail 91,121 at body:578,90,97
+on_bone right 1 ticks 2 rh 115,125 lh 111,119 mouth 114,120 nape 108,113 tail 91,125 at body:579,90,105
+on_bone right 2 ticks 2 rh 117,125 lh 108,120 mouth 114,125 nape 109,116 tail 91,127 at body:580,90,111
+on_bone right 3 ticks 2 rh 115,125 lh 111,121 mouth 114,125 nape 109,117 tail 91,128 at body:581,90,111
+on_bone right 4 ticks 2 rh 111,124 lh 115,122 mouth 114,125 nape 109,117 tail 91,128 at body:582,90,111
+on_bone right 5 ticks 2 rh 108,123 lh 117,122 mouth 114,125 nape 109,117 tail 91,129 at body:583,90,111
+on_bone right 6 ticks 2 rh 111,124 lh 115,122 mouth 114,125 nape 109,117 tail 91,128 at body:582,90,111
+on_bone right 7 ticks 2 rh 115,125 lh 111,121 mouth 114,125 nape 109,117 tail 91,128 at body:581,90,111
+on_bone right 8 ticks 2 rh 117,125 lh 108,120 mouth 114,125 nape 109,116 tail 91,127 at body:580,90,111
+on_bone right 9 ticks 2 rh 115,125 lh 111,121 mouth 114,125 nape 109,117 tail 91,128 at body:581,90,111
+on_bone right 10 ticks 2 rh 111,124 lh 115,122 mouth 114,125 nape 109,117 tail 91,128 at body:582,90,111
+on_bone right 11 ticks 2 rh 108,123 lh 117,122 mouth 114,125 nape 109,117 tail 91,129 at body:583,90,111
+on_bone right 12 ticks 2 rh 113,125 lh 112,122 mouth 114,125 nape 109,117 tail 91,128 at body:584,90,111 bone0:585,104,119
+on_bone right 13 ticks 2 rh 114,125 lh 112,122 mouth 114,125 nape 109,117 tail 91,128 at body:586,90,111 bone0:585,104,119
+on_bone right 14 ticks 2 rh 113,122 lh 113,118 mouth 113,111 nape 105,106 tail 91,123 hit on_bone at body:587,90,97 bone0:588,106,104
+on_bone right 15 ticks 2 rh 113,120 lh 114,115 mouth 112,103 nape 103,102 tail 91,121 at body:589,90,93 bone0:590,103,97
+on_bone right 16 ticks 2 rh 112,119 lh 114,115 mouth 111,101 nape 102,100 tail 91,120 at body:591,90,91 bone0:592,102,94
+on_bone right 17 ticks 2 rh 112,119 lh 114,115 mouth 111,100 nape 102,100 tail 91,120 at body:593,90,91 bone0:592,102,94
+on_bone right 18 ticks 2 rh 112,120 lh 114,114 mouth 111,101 nape 102,100 tail 91,120 at body:594,90,91 bone0:592,102,94
+on_bone right 19 ticks 2 rh 112,120 lh 114,114 mouth 111,102 nape 102,100 tail 91,120 at body:595,90,91 bone0:596,104,95
+on_bone right 20 ticks 2 rh 111,121 lh 114,114 mouth 112,103 nape 103,101 tail 91,120 at body:597,90,92 bone0:598,107,97
+on_bone right 21 ticks 2 rh 110,122 lh 114,114 mouth 113,104 nape 104,101 tail 91,119 at body:599,90,93 bone0:600,107,101
+on_bone right 22 ticks 2 rh 110,123 lh 114,113 mouth 113,106 nape 104,102 tail 91,119 at body:601,90,93 bone0:602,114,105
+on_bone right 23 ticks 2 rh 109,124 lh 114,113 mouth 114,107 nape 105,102 tail 91,119 at body:603,90,94 bone0:604,114,106
+on_bone right 24 ticks 2 rh 109,124 lh 114,113 mouth 114,107 nape 105,102 tail 91,119 at body:605,90,94 bone0:606,114,107
+off_howl down 0 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:607,93,94
+off_howl down 1 ticks 2 rh 97,125 lh 111,117 mouth 104,110 nape 104,103 tail 104,116 hit off_howl at body:608,92,95
+off_howl down 2 ticks 2 rh 97,125 lh 111,117 mouth 104,110 nape 104,104 tail 104,116 at body:609,92,96
+off_howl down 3 ticks 4 rh 97,125 lh 111,117 mouth 104,111 nape 104,104 tail 104,116 at body:610,92,96
+off_howl down 4 ticks 2 rh 97,125 lh 111,117 mouth 104,111 nape 104,104 tail 104,116 at body:611,92,96
+off_howl down 5 ticks 2 rh 97,125 lh 111,117 mouth 104,110 nape 104,104 tail 104,116 at body:612,92,96
+off_howl down 6 ticks 2 rh 97,125 lh 111,117 mouth 104,109 nape 104,103 tail 104,116 at body:613,92,95
+off_howl down 7 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:614,92,94
+off_howl down 8 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:79,93,94
+off_howl up 0 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:615,92,92
+off_howl up 1 ticks 2 rh 111,122 lh 97,112 mouth 104,104 nape 104,102 tail 104,122 hit off_howl at body:616,91,92
+off_howl up 2 ticks 2 rh 111,122 lh 97,112 mouth 104,105 nape 104,103 tail 104,122 at body:617,91,93
+off_howl up 3 ticks 6 rh 111,122 lh 97,112 mouth 104,105 nape 104,103 tail 104,122 at body:618,91,93
+off_howl up 4 ticks 2 rh 111,122 lh 97,112 mouth 104,104 nape 104,102 tail 104,122 at body:619,91,93
+off_howl up 5 ticks 2 rh 111,122 lh 97,112 mouth 104,104 nape 104,102 tail 104,122 at body:620,91,92
+off_howl up 6 ticks 2 rh 111,122 lh 97,112 mouth 104,104 nape 104,102 tail 104,122 at body:621,91,92
+off_howl up 7 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:83,92,92
+off_howl right 0 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:622,90,93
+off_howl right 1 ticks 2 rh 109,125 lh 114,113 mouth 115,107 nape 106,103 tail 91,119 hit off_howl at body:623,90,94
+off_howl right 2 ticks 2 rh 109,125 lh 114,113 mouth 115,108 nape 107,103 tail 91,119 at body:624,90,94
+off_howl right 3 ticks 4 rh 109,125 lh 114,113 mouth 115,108 nape 107,104 tail 91,119 at body:625,90,95
+off_howl right 4 ticks 2 rh 109,125 lh 114,113 mouth 115,108 nape 107,103 tail 91,119 at body:626,90,95
+off_howl right 5 ticks 2 rh 109,125 lh 114,113 mouth 115,107 nape 106,103 tail 91,119 at body:627,90,94
+off_howl right 6 ticks 2 rh 109,125 lh 114,113 mouth 114,106 nape 106,103 tail 91,119 at body:628,90,93
+off_howl right 7 ticks 2 rh 109,125 lh 114,113 mouth 114,106 nape 105,102 tail 91,119 at body:629,90,93
+off_howl right 8 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:89,90,93
+on_howl down 0 ticks 2 rh 97,124 lh 111,118 mouth 104,108 nape 104,102 tail 104,116 at body:630,92,94
+on_howl down 1 ticks 2 rh 97,124 lh 111,119 mouth 104,107 nape 104,102 tail 104,116 at body:631,93,93
+on_howl down 2 ticks 2 rh 97,124 lh 111,121 mouth 104,106 nape 104,101 tail 104,115 at body:632,93,93
+on_howl down 3 ticks 2 rh 97,123 lh 111,122 mouth 104,105 nape 104,101 tail 104,115 at body:633,93,92
+on_howl down 4 ticks 2 rh 97,123 lh 111,122 mouth 104,104 nape 104,100 tail 104,114 at body:634,93,91
+on_howl down 5 ticks 2 rh 97,122 lh 111,122 mouth 104,103 nape 104,100 tail 104,114 at body:635,93,91
+on_howl down 6 ticks 2 rh 97,122 lh 111,122 mouth 104,103 nape 104,100 tail 104,114 at body:636,93,91
+on_howl down 7 ticks 2 rh 97,122 lh 111,121 mouth 104,102 nape 104,99 tail 104,114 hit on_howl at body:637,93,90
+on_howl down 8 ticks 2 rh 97,121 lh 111,121 mouth 104,101 nape 104,99 tail 104,114 at body:638,93,89
+on_howl down 9 ticks 2 rh 97,121 lh 111,120 mouth 104,100 nape 104,99 tail 104,114 at body:639,93,89
+on_howl down 10 ticks 2 rh 97,121 lh 111,120 mouth 104,100 nape 104,98 tail 104,114 at body:640,93,88
+on_howl down 11 ticks 2 rh 97,120 lh 111,120 mouth 104,100 nape 104,98 tail 104,114 at body:641,93,88
+on_howl down 12 ticks 2 rh 97,120 lh 111,120 mouth 104,100 nape 104,98 tail 104,114 at body:642,93,88
+on_howl down 13 ticks 2 rh 96,125 lh 112,126 mouth 104,108 nape 104,104 tail 104,114 at body:643,92,95
+on_howl down 14 ticks 2 rh 96,126 lh 112,126 mouth 104,111 nape 104,106 tail 104,114 at body:644,90,98
+on_howl down 15 ticks 2 rh 96,126 lh 112,126 mouth 104,112 nape 104,107 tail 104,114 at body:645,90,99
+on_howl down 16 ticks 2 rh 96,126 lh 112,126 mouth 104,113 nape 104,107 tail 104,114 at body:646,90,99
+on_howl down 17 ticks 2 rh 96,126 lh 112,126 mouth 104,113 nape 104,107 tail 104,114 at body:647,90,99
+on_howl down 18 ticks 2 rh 96,126 lh 112,126 mouth 104,113 nape 104,107 tail 104,114 at body:648,90,99
+on_howl down 19 ticks 2 rh 96,126 lh 112,126 mouth 104,113 nape 104,107 tail 104,114 at body:649,90,100
+on_howl down 20 ticks 2 rh 96,126 lh 112,126 mouth 104,113 nape 104,107 tail 104,114 at body:650,90,100
+on_howl down 21 ticks 2 rh 96,125 lh 112,126 mouth 104,113 nape 104,107 tail 104,114 at body:651,90,99
+on_howl down 22 ticks 2 rh 97,125 lh 111,124 mouth 104,112 nape 104,106 tail 104,114 at body:652,90,99
+on_howl down 23 ticks 2 rh 97,125 lh 111,123 mouth 104,111 nape 104,105 tail 104,115 at body:653,91,98
+on_howl down 24 ticks 2 rh 97,125 lh 111,121 mouth 104,110 nape 104,104 tail 104,115 at body:654,91,96
+on_howl down 25 ticks 2 rh 97,124 lh 111,119 mouth 104,109 nape 104,103 tail 104,116 at body:655,92,95
+on_howl down 26 ticks 2 rh 97,124 lh 111,118 mouth 104,108 nape 104,103 tail 104,116 at body:656,92,94
+on_howl down 27 ticks 2 rh 97,124 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:657,92,94
+on_howl up 0 ticks 2 rh 111,121 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:658,89,92
+on_howl up 1 ticks 2 rh 111,121 lh 97,114 mouth 104,102 nape 104,102 tail 104,122 at body:659,90,91
+on_howl up 2 ticks 2 rh 111,121 lh 97,115 mouth 104,102 nape 104,101 tail 104,121 at body:660,91,91
+on_howl up 3 ticks 2 rh 111,120 lh 97,117 mouth 104,101 nape 104,101 tail 104,121 at body:661,93,91
+on_howl up 4 ticks 2 rh 111,120 lh 97,118 mouth 104,100 nape 104,101 tail 104,121 at body:662,93,90
+on_howl up 5 ticks 2 rh 111,119 lh 97,118 mouth 104,99 nape 104,101 tail 104,120 at body:663,93,90
+on_howl up 6 ticks 2 rh 111,119 lh 97,118 mouth 104,99 nape 104,101 tail 104,120 at body:664,93,90
+on_howl up 7 ticks 2 rh 111,119 lh 97,117 mouth 104,98 nape 104,100 tail 104,120 hit on_howl at body:665,93,89
+on_howl up 8 ticks 2 rh 111,118 lh 97,117 mouth 104,97 nape 104,100 tail 104,120 at body:666,93,88
+on_howl up 9 ticks 2 rh 111,118 lh 97,117 mouth 104,97 nape 104,100 tail 104,120 at body:667,93,88
+on_howl up 10 ticks 2 rh 111,118 lh 97,116 mouth 104,96 nape 104,100 tail 104,120 at body:668,93,87
+on_howl up 11 ticks 2 rh 111,118 lh 97,116 mouth 104,96 nape 104,99 tail 104,120 at body:669,93,87
+on_howl up 12 ticks 2 rh 111,117 lh 97,116 mouth 104,96 nape 104,99 tail 104,120 at body:670,93,87
+on_howl up 13 ticks 2 rh 112,121 lh 96,121 mouth 104,102 nape 104,103 tail 104,120 at body:671,93,92
+on_howl up 14 ticks 2 rh 112,121 lh 96,120 mouth 104,105 nape 104,104 tail 104,120 at body:672,91,94
+on_howl up 15 ticks 2 rh 112,121 lh 96,120 mouth 104,106 nape 104,105 tail 104,120 at body:673,90,95
+on_howl up 16 ticks 2 rh 112,121 lh 96,120 mouth 104,106 nape 104,105 tail 104,120 at body:674,90,95
+on_howl up 17 ticks 2 rh 112,121 lh 96,120 mouth 104,106 nape 104,105 tail 104,120 at body:675,90,95
+on_howl up 18 ticks 2 rh 112,121 lh 96,120 mouth 104,106 nape 104,105 tail 104,120 at body:676,90,95
+on_howl up 19 ticks 2 rh 112,121 lh 96,120 mouth 104,106 nape 104,105 tail 104,120 at body:677,90,95
+on_howl up 20 ticks 2 rh 112,121 lh 96,120 mouth 104,107 nape 104,105 tail 104,120 at body:678,90,96
+on_howl up 21 ticks 2 rh 112,121 lh 96,120 mouth 104,106 nape 104,105 tail 104,120 at body:679,90,95
+on_howl up 22 ticks 2 rh 111,121 lh 97,119 mouth 104,106 nape 104,105 tail 104,121 at body:680,90,95
+on_howl up 23 ticks 2 rh 111,121 lh 97,117 mouth 104,105 nape 104,104 tail 104,121 at body:681,90,94
+on_howl up 24 ticks 2 rh 111,121 lh 97,115 mouth 104,105 nape 104,103 tail 104,121 at body:682,90,93
+on_howl up 25 ticks 2 rh 111,121 lh 97,114 mouth 104,104 nape 104,103 tail 104,122 at body:683,89,92
+on_howl up 26 ticks 2 rh 111,121 lh 97,112 mouth 104,104 nape 104,102 tail 104,122 at body:684,89,92
+on_howl up 27 ticks 2 rh 111,121 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:685,89,92
+on_howl right 0 ticks 2 rh 109,124 lh 114,113 mouth 113,105 nape 105,102 tail 91,119 at body:686,90,93
+on_howl right 1 ticks 2 rh 110,125 lh 114,115 mouth 113,105 nape 104,102 tail 91,119 at body:687,90,92
+on_howl right 2 ticks 2 rh 110,124 lh 114,116 mouth 113,104 nape 104,101 tail 91,118 at body:688,90,93
+on_howl right 3 ticks 2 rh 110,124 lh 114,118 mouth 112,103 nape 103,101 tail 91,118 at body:689,89,92
+on_howl right 4 ticks 2 rh 110,123 lh 113,118 mouth 112,102 nape 103,101 tail 91,117 at body:690,88,92
+on_howl right 5 ticks 2 rh 110,123 lh 112,118 mouth 112,101 nape 102,100 tail 91,117 at body:691,87,92
+on_howl right 6 ticks 2 rh 110,123 lh 112,118 mouth 112,101 nape 102,100 tail 91,117 at body:692,87,92
+on_howl right 7 ticks 2 rh 110,122 lh 112,117 mouth 112,100 nape 102,100 tail 91,117 hit on_howl at body:693,87,91
+on_howl right 8 ticks 2 rh 110,121 lh 112,117 mouth 112,99 nape 102,99 tail 91,117 at body:694,87,91
+on_howl right 9 ticks 2 rh 110,121 lh 112,117 mouth 112,99 nape 102,99 tail 91,117 at body:695,87,90
+on_howl right 10 ticks 2 rh 110,121 lh 111,117 mouth 112,98 nape 102,99 tail 91,117 at body:696,87,90
+on_howl right 11 ticks 2 rh 110,121 lh 111,116 mouth 112,98 nape 102,99 tail 91,117 at body:697,87,90
+on_howl right 12 ticks 2 rh 110,121 lh 111,116 mouth 112,98 nape 102,99 tail 91,117 at body:698,87,89
+on_howl right 13 ticks 2 rh 113,125 lh 115,121 mouth 116,105 nape 106,103 tail 91,117 at body:699,85,94
+on_howl right 14 ticks 2 rh 113,125 lh 115,121 mouth 117,108 nape 108,105 tail 91,117 at body:700,85,96
+on_howl right 15 ticks 2 rh 114,125 lh 115,121 mouth 117,109 nape 108,106 tail 91,117 at body:701,85,97
+on_howl right 16 ticks 2 rh 114,125 lh 115,121 mouth 117,109 nape 108,106 tail 91,117 at body:702,85,97
+on_howl right 17 ticks 2 rh 114,125 lh 115,121 mouth 117,109 nape 108,106 tail 91,117 at body:703,85,97
+on_howl right 18 ticks 2 rh 114,125 lh 115,121 mouth 117,110 nape 108,106 tail 91,117 at body:704,85,97
+on_howl right 19 ticks 2 rh 114,125 lh 115,121 mouth 117,110 nape 108,106 tail 91,117 at body:705,85,98
+on_howl right 20 ticks 2 rh 114,125 lh 115,121 mouth 117,110 nape 108,106 tail 91,117 at body:706,85,98
+on_howl right 21 ticks 2 rh 113,125 lh 115,121 mouth 117,110 nape 108,106 tail 91,117 at body:707,85,97
+on_howl right 22 ticks 2 rh 113,125 lh 115,120 mouth 116,109 nape 107,106 tail 91,117 at body:708,86,97
+on_howl right 23 ticks 2 rh 112,125 lh 115,118 mouth 116,108 nape 107,105 tail 91,118 at body:709,87,96
+on_howl right 24 ticks 2 rh 111,125 lh 115,116 mouth 115,107 nape 106,104 tail 91,118 at body:710,89,95
+on_howl right 25 ticks 2 rh 110,125 lh 115,115 mouth 114,107 nape 106,103 tail 91,119 at body:711,90,94
+on_howl right 26 ticks 2 rh 109,124 lh 114,113 mouth 114,106 nape 105,102 tail 91,119 at body:712,90,93
+on_howl right 27 ticks 2 rh 109,124 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:713,90,93
+off_ring down 0 ticks 4 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:311,93,94
+off_ring down 1 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:714,93,94
+off_ring down 2 ticks 4 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:79,93,94
+off_ring up 0 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:715,92,92
+off_ring up 1 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:716,92,92
+off_ring up 2 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:717,92,92
+off_ring up 3 ticks 4 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:83,92,92
+off_ring right 0 ticks 4 rh 109,125 lh 114,113 mouth 114,105 nape 105,102 tail 91,119 at body:718,90,93
+off_ring right 1 ticks 2 rh 109,125 lh 114,113 mouth 114,105 nape 105,102 tail 91,119 at body:719,90,93
+off_ring right 2 ticks 4 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:89,90,93
+on_ring down 0 ticks 2 rh 97,124 lh 111,118 mouth 104,107 nape 104,102 tail 104,116 at body:720,92,94
+on_ring down 1 ticks 2 rh 97,124 lh 111,120 mouth 104,106 nape 104,102 tail 104,115 at body:721,93,93
+on_ring down 2 ticks 2 rh 97,124 lh 111,123 mouth 104,105 nape 104,101 tail 104,115 at body:722,93,92
+on_ring down 3 ticks 2 rh 97,123 lh 111,123 mouth 104,104 nape 104,101 tail 104,114 at body:723,93,91
+on_ring down 4 ticks 22 rh 97,123 lh 111,123 mouth 104,103 nape 104,100 tail 104,114 at body:724,93,91
+on_ring down 5 ticks 2 rh 97,123 lh 111,123 mouth 104,103 nape 104,101 tail 104,114 at body:725,93,91
+on_ring down 6 ticks 2 rh 97,123 lh 111,123 mouth 104,104 nape 104,101 tail 104,114 at body:726,93,92
+on_ring down 7 ticks 2 rh 97,124 lh 111,121 mouth 104,106 nape 104,101 tail 104,115 at body:727,93,93
+on_ring down 8 ticks 2 rh 97,124 lh 111,119 mouth 104,107 nape 104,102 tail 104,115 at body:728,93,93
+on_ring down 9 ticks 2 rh 97,124 lh 111,118 mouth 104,108 nape 104,102 tail 104,116 at body:729,92,94
+on_ring down 10 ticks 2 rh 97,124 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:493,92,94
+on_ring up 0 ticks 2 rh 111,121 lh 97,113 mouth 104,103 nape 104,102 tail 104,122 at body:730,90,91
+on_ring up 1 ticks 2 rh 111,121 lh 97,115 mouth 104,102 nape 104,101 tail 104,122 at body:731,91,91
+on_ring up 2 ticks 2 rh 111,121 lh 97,118 mouth 104,100 nape 104,101 tail 104,121 at body:732,93,90
+on_ring up 3 ticks 2 rh 111,120 lh 97,118 mouth 104,99 nape 104,101 tail 104,120 at body:733,93,90
+on_ring up 4 ticks 22 rh 111,120 lh 97,118 mouth 104,98 nape 104,100 tail 104,120 at body:734,93,89
+on_ring up 5 ticks 2 rh 111,120 lh 97,118 mouth 104,99 nape 104,101 tail 104,120 at body:735,93,90
+on_ring up 6 ticks 2 rh 111,120 lh 97,118 mouth 104,100 nape 104,101 tail 104,121 at body:736,93,90
+on_ring up 7 ticks 2 rh 111,121 lh 97,116 mouth 104,101 nape 104,101 tail 104,121 at body:737,92,90
+on_ring up 8 ticks 2 rh 111,121 lh 97,114 mouth 104,102 nape 104,101 tail 104,122 at body:738,90,91
+on_ring up 9 ticks 2 rh 111,121 lh 97,113 mouth 104,103 nape 104,102 tail 104,122 at body:739,90,91
+on_ring up 10 ticks 2 rh 111,121 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:505,89,92
+on_ring right 0 ticks 2 rh 109,124 lh 114,114 mouth 113,105 nape 105,102 tail 91,119 at body:740,90,93
+on_ring right 1 ticks 2 rh 110,125 lh 114,116 mouth 113,104 nape 105,101 tail 91,118 at body:741,90,93
+on_ring right 2 ticks 2 rh 110,124 lh 114,118 mouth 113,102 nape 104,101 tail 91,118 at body:742,89,92
+on_ring right 3 ticks 2 rh 110,123 lh 113,119 mouth 113,101 nape 104,101 tail 91,117 at body:743,88,92
+on_ring right 4 ticks 22 rh 110,123 lh 113,119 mouth 113,101 nape 104,100 tail 91,117 at body:744,87,92
+on_ring right 5 ticks 2 rh 110,123 lh 113,119 mouth 113,101 nape 104,101 tail 91,117 at body:745,88,91
+on_ring right 6 ticks 2 rh 110,124 lh 114,119 mouth 113,102 nape 104,101 tail 91,118 at body:746,88,92
+on_ring right 7 ticks 2 rh 110,124 lh 114,117 mouth 113,103 nape 104,101 tail 91,118 at body:747,89,93
+on_ring right 8 ticks 2 rh 110,125 lh 114,115 mouth 113,104 nape 105,102 tail 91,118 at body:748,90,92
+on_ring right 9 ticks 2 rh 109,124 lh 114,114 mouth 113,105 nape 105,102 tail 91,119 at body:749,90,93
+on_ring right 10 ticks 2 rh 109,124 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:516,90,93
+left_jaw down 0 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:750,96,102
+left_jaw down 1 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:750,96,105
+left_jaw down 2 ticks 6 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:750,96,108
+left_jaw down 3 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:751,96,109
+left_jaw down 4 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:752,96,109
+left_jaw down 5 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:753,96,110
+left_jaw down 6 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:754,96,110
+left_jaw down 7 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:755,96,111
+left_jaw down 8 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:756,96,112
+left_jaw down 9 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:757,96,113
+left_jaw down 10 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:758,96,114
+left_jaw down 11 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:759,96,116
+left_jaw down 12 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:760,96,117
+left_jaw down 13 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:761,97,120
+left_jaw down 14 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:762,98,122
+left_jaw down 15 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:763,98,124
+left_jaw up 0 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:764,96,97
+left_jaw up 1 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:764,96,102
+left_jaw up 2 ticks 6 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:764,96,107
+left_jaw up 3 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:765,96,108
+left_jaw up 4 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:766,96,108
+left_jaw up 5 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:767,96,109
+left_jaw up 6 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:768,96,109
+left_jaw up 7 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:769,96,110
+left_jaw up 8 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:770,96,111
+left_jaw up 9 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:771,96,112
+left_jaw up 10 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:772,96,113
+left_jaw up 11 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:773,96,115
+left_jaw up 12 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:774,96,116
+left_jaw up 13 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:775,97,118
+left_jaw up 14 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:776,98,119
+left_jaw up 15 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:777,98,123
+left_jaw right 0 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:778,104,96
+left_jaw right 1 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:778,104,99
+left_jaw right 2 ticks 6 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:778,104,101
+left_jaw right 3 ticks 4 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:779,104,102
+left_jaw right 4 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:780,104,103
+left_jaw right 5 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:781,104,103
+left_jaw right 6 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:782,104,104
+left_jaw right 7 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:783,104,105
+left_jaw right 8 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:784,104,106
+left_jaw right 9 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:785,104,107
+left_jaw right 10 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:786,104,109
+left_jaw right 11 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:787,104,110
+left_jaw right 12 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:788,104,117
+left_jaw right 13 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:789,104,118
+left_jaw right 14 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:790,104,123
+left_bone down 0 ticks 10 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:791,89,106
+left_bone down 1 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:792,89,107
+left_bone down 2 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:793,89,107
+left_bone down 3 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:794,89,108
+left_bone down 4 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:795,89,108
+left_bone down 5 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:796,89,109
+left_bone down 6 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:797,89,110
+left_bone down 7 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:798,89,111
+left_bone down 8 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:799,89,112
+left_bone down 9 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:800,90,114
+left_bone down 10 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:801,91,115
+left_bone down 11 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:802,102,118
+left_bone down 12 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:803,102,120
+left_bone down 13 ticks 2 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:804,107,123
+left_bone up 0 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:805,93,108
+left_bone up 1 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:805,93,113
+left_bone up 2 ticks 6 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:805,93,118
+left_bone up 3 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:806,93,119
+left_bone up 4 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:807,93,119
+left_bone up 5 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:808,93,120
+left_bone up 6 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:809,93,120
+left_bone up 7 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:810,93,121
+left_bone up 8 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:811,93,122
+left_bone up 9 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:812,93,123
+left_bone up 10 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:813,94,124
+left_bone up 11 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:814,94,126
+left_bone up 12 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:815,95,127
+left_bone up 13 ticks 2 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:790,98,129
+left_bone up 14 ticks 4 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122
+left_bone right 0 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:816,107,104
+left_bone right 1 ticks 8 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:816,107,105
+left_bone right 2 ticks 4 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:817,107,106
+left_bone right 3 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:818,107,107
+left_bone right 4 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:819,107,107
+left_bone right 5 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:820,107,108
+left_bone right 6 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:821,107,109
+left_bone right 7 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:822,107,110
+left_bone right 8 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:823,107,111
+left_bone right 9 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:824,107,113
+left_bone right 10 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:825,107,114
+left_bone right 11 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:826,107,117
+left_bone right 12 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:827,107,118
+left_bone right 13 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:828,107,120
+loose_claws down 0 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:829,91,126
+loose_claws down 1 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:830,94,125
+loose_claws down 2 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:829,97,126
+loose_claws up 0 ticks 1 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:831,106,118
+loose_claws up 1 ticks 1 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:832,109,118
+loose_claws up 2 ticks 1 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:831,112,118
+loose_claws right 0 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:833,108,123
+loose_claws right 1 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:834,110,123
+loose_claws right 2 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:833,114,123
+loose_tree down 0 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:835,97,105
+loose_tree down 1 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:836,103,106
+loose_tree down 2 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:837,112,107
+loose_tree down 3 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:838,86,97
+loose_tree down 4 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:839,120,110
+loose_tree down 5 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:840,78,99
+loose_tree up 0 ticks 1 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:841,95,97
+loose_tree up 1 ticks 1 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:842,104,102
+loose_tree up 2 ticks 1 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:843,83,90
+loose_tree up 3 ticks 1 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:844,118,110
+loose_tree up 4 ticks 1 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:845,112,104
+loose_tree up 5 ticks 1 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:846,110,109
+loose_tree right 0 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:847,111,96
+loose_tree right 1 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:848,124,94
+loose_tree right 2 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:849,96,101
+loose_tree right 3 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:850,90,108
+loose_tree right 4 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:851,105,105
+loose_tree right 5 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:852,129,95
+loose_howl down 0 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:853,98,110
+loose_howl down 1 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:854,94,100
+loose_howl down 2 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:855,102,117
+loose_howl down 3 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:856,102,115
+loose_howl down 4 ticks 1 rh 97,125 lh 111,117 mouth 104,108 nape 104,102 tail 104,116 at body:857,107,101
+loose_howl up 0 ticks 1 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:858,94,98
+loose_howl up 1 ticks 1 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:859,99,97
+loose_howl up 2 ticks 1 rh 111,122 lh 97,112 mouth 104,103 nape 104,102 tail 104,122 at body:860,103,97
+loose_howl right 0 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:861,104,103
+loose_howl right 1 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:862,112,118
+loose_howl right 2 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:863,112,112
+loose_howl right 3 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:864,102,97
+loose_howl right 4 ticks 1 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:865,106,108

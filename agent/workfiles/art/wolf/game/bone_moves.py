@@ -6,7 +6,7 @@ from bone import BK, P
 NAMES = ('idle', 'walk', 'run', 'dash', 'land', 'halt', 'hurt', 'tired', 'swing1', 'swing1_end', 'swing2', 'swing2_end', 'lunge', 'lunge_end', 'snap', 'mend', 'gnaw_in', 'gnaw', 'gnaw_end', 'bury', 'off', 'out', 'out_end', 'grip', 'tug1', 'tug2', 'tug3', 'heave', 'heave_end')
 CELLS = 208, 104, 124                                # the rope swings wide: cell, his feet in it
 class Nip(B.Beast):
-    def __init__(s, c, x, y, level, dir): super().__init__(c, x, y, level, dir); s.low = 7 if dir == 'right' else 60; s.az = s.home()
+    def __init__(s, c, x, y, level, dir): super().__init__(c, x, y, level, dir); s.low = 60; s.az = s.home()      # all of it is seen: it hangs before him, lower than his feet; only the ground he drives it into cuts it (bury)
     def home(s): return B.AZ0[s.level - 1] if s.dir == 'right' or s.level == 3 else 64      # from the front and behind he carries it crosswise, straight ahead it hid behind him
     def settle(s, n=7):
         if s.dir == 'right' or s.level == 3: yield from super().settle(n); return
@@ -69,18 +69,18 @@ def gnawing(me, n):                                  # bone.py gnaw, its even je
     for i in range(n):
         q = i % 5; w = Pose(B.GNAW); w.head = (1.5 * (1 if i % 10 < 5 else -1), 1 + (2 if q < 2 else -1), -4 + (2 if q < 2 else 0)); w.jaw = 1 if q < 2 else .3; w.pitch = 15 if q > 1 else 0; me.p = me.p.mix(w, .6); yield
 def gnaw_in(me): yield from me.play(BK(B.GNAW, 7, 14, 0, 0, 'both', roll=0, slack=0 if me.level < 3 else .25)); yield from gnawing(me, 10)
-def bury(me): yield from me.play(BK(B.REAR, 6, 0, 70 if me.level < 3 else 120, 0, 'both', roll=0, slack=0), BK(B.SLAM, 3, 0, -82, 2, 'into', slack=0)); me.held = False; me.loose = 'in'; me.rest = Pose(); yield from B.digs(me, 4)
+def bury(me): me.low = 7 if me.dir == 'right' else 60; yield from me.play(BK(B.REAR, 6, 0, 70 if me.level < 3 else 120, 0, 'both', roll=0, slack=0), BK(B.SLAM, 3, 0, -82, 2, 'into', slack=0)); me.held = False; me.loose = 'in'; me.rest = Pose(); yield from B.digs(me, 4)
 def away(me): me.held = False; me.loose = 'in'; me.rest = Pose(); me.p = Pose(B.DIG); yield from ()
 def has(me, el): me.held = True; me.loose = None; me.rest = B.CARRY; me.ch = None; me.st = 0; me.az, me.el, me.slack, me.roll = 0, el, 0, 0
 def off(me): away(me); me.p = Pose(B.DIG2); yield from B.off_(me, 8); yield from me.play(BK(P(), 4, how='both'))
-def out(me): me.held = False; me.loose = 'in'; me.p = Pose(); yield from me.play(BK(P(B.DIG, jaw=.6), 5, how='both')); has(me, -30); yield from me.play(BK(B.REAR, 5, 0, 60 if me.level < 3 else 100, 0, 'out'))
+def out(me): me.low = 7 if me.dir == 'right' else 60; me.held = False; me.loose = 'in'; me.p = Pose(); yield from me.play(BK(P(B.DIG, jaw=.6), 5, how='both')); has(me, -30); yield from me.play(BK(B.REAR, 5, 0, 60 if me.level < 3 else 100, 0, 'out'))
 def grip(me): me.held = False; me.loose = 'in'; me.p = Pose(B.DIG2); yield from me.play(BK(P(B.DIG, jaw=.6), 5, how='both'))
 def tug(me):
     for k in range(2): yield from me.play(BK(P(GRIP, tilt=-6 - 7 * k, look=8 * (k % 2)), 3, go=-1.2, how='both'))
 def heave(me): has(me, 0); l = me.level; yield from me.play(BK(B.REAR, 8, 0, 125 if l < 3 else 108, -8, 'both'), BK(B.REAR, 3 + (l == 3), 0, 132 if l < 3 else 114), BK(B.SLAM, 5, 0, -30 if l < 3 else -12, 4, 'into', True, 'into'), BK(B.SLAM, 6, 0, -30 if l < 3 else -12))
 RUNS = [(('swing1', 'swing1_end'), (lambda me: B.side1(me, hit, 5, 6), settle)), (('swing1', 'swing2', 'swing2_end'), (lambda me: B.side1(me, hit, 5, 6), lambda me: B.side2(me, hit, 3, 5), settle)),
     (('lunge', 'lunge_end'), (lunge, lambda me: chain_(me.play(BK(B.LANDED, 4, 0, -10, 4), BK(me.rest, 5, me.home(), B.EL0[me.level - 1], how='both', slack=1)), hang(me)))), (('lunge', 'snap', 'mend'), (lunge, snap, lambda me: chain_(B.mend(me), settle(me)))),
-    (('gnaw_in', 'gnaw', 'gnaw_end'), (gnaw_in, lambda me: gnawing(me, 10), settle)), (('bury', 'off'), (bury, off)), (('out', 'out_end'), (out, settle)), (('grip', 'tug1', 'tug2', 'tug3', 'heave', 'heave_end'), (grip, tug, tug, tug, heave, settle))]
+    (('gnaw_in', 'gnaw', 'gnaw_end'), (gnaw_in, lambda me: gnawing(me, 10), settle)), (('bury', 'off'), (bury, off)), (('out', 'out_end'), (out, lambda me: (setattr(me, 'low', 60), settle(me))[1])), (('grip', 'tug1', 'tug2', 'tug3', 'heave', 'heave_end'), (grip, tug, tug, tug, heave, settle))]
 def chain_(*g):
     for q in g: yield from q
 @functools.lru_cache(maxsize=None)

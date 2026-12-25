@@ -2,16 +2,13 @@
 
 const recipe = @import("recipe");
 const fixed = @import("engine:fixed.zig");
-const SheetStrip = @import("engine:sheet/Strip.zig");
 const combat = @import("../../../fight/combat.zig");
-const Mobs = @import("../../../entity/Mobs.zig");
 const Dummy = @import("../../../entity/Dummy.zig");
 const game_overworld = @import("../../../overworld.zig");
 const Scene = @import("../../Scene.zig");
 const fight_hit = @import("../../fight/hit.zig");
 const Context = @import("../Context.zig");
 const arm_sound = @import("../arm_sound.zig");
-const foe = @import("../foe.zig");
 const Wheel = @import("../Wheel.zig");
 const course = @import("course.zig");
 const drive = @import("drive.zig");
@@ -99,45 +96,21 @@ const Fling = struct { way: [2]f32, px: f32, up: f32, ticks: u16, harm: u16 = 0 
 
 // a small one flies, a big one only slides
 pub fn flings(wheel: *Wheel, context: Context, mob: u8, how: Fling) void {
-    const scene = context.scene;
-    if (!scene.mobs.alive(mob)) return;
-    const light = foe.light(scene.mobs, mob);
-    const far: i32 = @intFromFloat((if (light) how.px else how.px / 4) * fixed.one);
-    if (light) scene.mobs.grab(mob, scene.player.feet_middle(), how.ticks);
-    const way = fixed.unit_or(course.subpixels(how.way), course.way_of(wheel.dir));
-    context.knocks.hurl(scene, mob, way, Mobs.push_for(far), how.harm);
-    if (!light) return;
-    for (&wheel.flights) |*toss| if (toss.mob == mob) {
-        toss.live = false;
-    };
-    wheel.flights[wheel.next_flight] = .{
-        .live = true,
-        .mob = mob,
-        .tick = scene.tick,
+    wheel.tosses.fling(context, mob, .{
+        .way = fixed.unit_or(course.subpixels(how.way), course.way_of(wheel.dir)),
+        .px = how.px,
         .up = how.up,
         .ticks = how.ticks,
-    };
-    wheel.next_flight = (wheel.next_flight + 1) % Wheel.flights_most;
+        .lies = 0,
+        .harm = how.harm,
+    });
 }
 
-// thrown high it turns by its four sides; down again it lands and faces him
+// those that come down now are heard
 pub fn tumbles(wheel: *Wheel, scene: Scene) void {
-    for (&wheel.flights) |*toss| {
-        if (!toss.live) continue;
-        const mob = toss.mob;
-        const age = scene.tick -| toss.tick;
-        if (mob >= scene.mobs.n or age > toss.ticks) {
-            toss.live = false;
-            continue;
-        }
-        if (!scene.mobs.alive(mob)) continue;
-        const at = fixed.px_float(scene.mobs.feet(mob));
-        if (age == toss.ticks) wheel.heard(scene, "falls", at, 0);
-        if (toss.up < 10 or age < 4) continue;
-        const off = scene.player.feet_middle() - scene.mobs.feet(mob);
-        const sides = [4]SheetStrip.Dir{ .left, .up, .right, .down };
-        const side = if (age == toss.ticks) SheetStrip.facing(off) else sides[(age - 4) / 5 % 4];
-        scene.mobs.face[mob] = course.way_of(side);
+    var landed = wheel.tosses.step(scene).iterator(.{});
+    while (landed.next()) |i| {
+        wheel.heard(scene, "falls", fixed.px_float(scene.mobs.feet(i)), 0);
     }
 }
 

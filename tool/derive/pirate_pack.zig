@@ -95,7 +95,7 @@ fn read(
             .{ .x = x, .y = y, .w = cell_px, .h = cell_px },
             .{ pack.feet[0], pack.feet[1] },
         ) orelse return error.PirateFrameEmpty;
-        try frames.body.append(arena, placed.body);
+        try frames.body.append(arena, try placed.low());
         try frames.foot.append(arena, .{ placed.feet_x, placed.feet_up });
         try frames.ticks.append(arena, line.ticks);
         try frames.hand.append(arena, line.hands[0].at);
@@ -186,7 +186,7 @@ fn beside(
         .{ .x = x, .y = y, .w = cell_px, .h = cell_px },
         .{ middle - @as(i32, at[0]), middle - @as(i32, at[1]) },
     ) orelse return error.PirateFrameEmpty;
-    return .{ placed.body, .{ placed.feet_x, placed.feet_up } };
+    return .{ try placed.low(), .{ placed.feet_x, placed.feet_up } };
 }
 
 /// `<move> <facing> <frame> ticks <n> hand <x,y> <angle> [behind] [long <n>] off (as hand)

@@ -170,7 +170,7 @@ def arms(L):
     c.each.append(lambda sc, t: K.bear(me, d)); hold = dict(K.CARRY[L])
     def go():
         yield from me.stand(22); yield from me.go(22, hold=hold, speed=1.1); yield from me.stand(8); d.late = 9; me.dir = 'left'; yield from me.stand(10); yield from me.go(-36, run=True, hold=hold); yield from me.stand(6); d.late = 9; me.dir = 'down'; me.p = me.rest = P(near=(-8, -7), far=(8, -7)); yield from me.stand(18)
-        me.rest = K.rest(L); d.late = 9; me.dir = 'right'; me.p = me.rest; yield from me.go(10, hold=hold); yield from me.stand(9)
+        me.rest = K.rest(L); d.late = 9; me.dir = 'right'; me.p = me.rest; yield from me.go(14, hold=hold); yield from me.stand(6)
     return c.film(go(), n=126)
 def a_light(L):
     c, me, d = begin(L); f = K.crab(c, 104, 60, come(me, 17), .8, 1 + (L > 1)); g, h = K.crab(c, 214, 59, None, 2.4, 2), K.crab(c, 242, 61, None, 2.4, 2)

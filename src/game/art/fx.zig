@@ -1,4 +1,4 @@
-//! sheet cells of effects: sprays, fire, the moon sword's mist, nova, howl, Kittygun's rounds
+//! sheet cells of effects: sprays, fire, the moon sword's mist, nova, Kittygun's rounds
 
 const std = @import("std");
 const SheetStrip = @import("engine:sheet/Strip.zig");
@@ -46,11 +46,6 @@ pub const nova = [3]u32{
     cell.glowing(cell.at(11, 45)),
     cell.glowing(cell.at(14, 45)),
     cell.glowing(cell.at(17, 45)),
-};
-pub const howl = [3]u32{
-    cell.at(11, 55),
-    cell.at(14, 55),
-    cell.at(17, 55),
 };
 
 // Kittygun's rounds per heading, up to down by 22.5 degrees (left mirrors them): the burst's

@@ -312,7 +312,7 @@ test "a guard meets a standing bang as one blow, and takes no harm of its later 
         // an arm's step sets it each tick, before the mobs; here only the first tick of the bang
         guard.answer = if (met == 0) .catches else .open;
         const scene = game.make_scene();
-        mob_turn.step(scene, &.{}, &game.runs.flag.crew.men, &game.runs.flag.hoods);
+        mob_turn.step(scene, &.{}, &.{}, &.{}, &.{}, &.{});
         if (guard.taken()) |blow| {
             try t.expectEqual(banger_harm, blow.harm);
             met += 1;

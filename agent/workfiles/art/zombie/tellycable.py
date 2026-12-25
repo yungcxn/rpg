@@ -92,13 +92,16 @@ def picture(c, x, y, f, L, side=0.0, size=1.0, hit=None, late=0):      # it jump
     fx(c, n, d, late)
 def crater(c, x, y, L):                               # where a corner of it went in: a square dent, cracks from its corners, glass in the grass
     g = {}; w, h = 7 + 3 * L, 3 + L
-    for a in range(-w, w + 1):
-        for b in range(-h, h + 1): k = max(abs(a) / w, abs(b) / h) + (noise2(a, b, 3) - .5) * .3; k < 1 and g.__setitem__((a, b), 'k' if b < h * .2 and k < .8 else 'w' if k < .85 else 'u')
+    for a in range(-w - 3, w + 4):                    # deep where the corner struck, shallow where it slid in: a wedge, its rim thrown up in lumps
+        q = (a + w) / (2 * w); deep = h * (.35 + .75 * max(0, q) ** .8) * (1 - max(0, q - .82) * 3.4); wob = (soft(a * .7, 3, 5) - .5) * 3.2
+        for b in range(-h - 3, h + 4):
+            k = abs(b - wob * .5) / max(.4, deep) + (soft(a * .9, b * 1.3, 6) - .5) * .7
+            if -.04 < q < 1.12 and k < 1.25: g[a, b] = 'k' if k < .62 and b < h * .45 else 'w' if k < .9 else ('u' if noise2(a, b, 2) > .45 else 'g')
     for i, an in enumerate((25, 155, 205, 335, 70, 285)):
         X, Y, an = math.cos(math.radians(an)) * w, math.sin(math.radians(an)) * h, math.radians(an)
         for j in range(5 + 3 * L): an += (noise2(i, j, 5) - .5) * 1.1; X += math.cos(an); Y += math.sin(an) * .6; g.setdefault((round(X), round(Y)), 'k' if j < 6 else 'w')
     for i in range(3 + 2 * L): a = i * 2.4; g[round(math.cos(a) * (w + 4 + i)), round(math.sin(a) * (h + 2 + i * .4))] = 'Wlg'[i % 3]
-    fx(c, 60, lambda k, sc: sc.flat(Cell({q: v for q, v in g.items() if soft(*q, 4) > (k - 40) / 20}), x, y))
+    fx(c, 60, lambda k, sc: sc.flat(Cell({q: v for q, v in g.items() if noise2(*q, 4) > (k - 38) / 20}), x, y))
 def slam(me, R=None):                                 # heavy: up behind him, over, and down before him with one corner first
     o, c, L, tv = me.o, me.c, me.level, me.tv; f = me.f; keys.tap('heavy'); R = R or (30, 35, 38)[L - 1]; me.count = max(1, me.count); o.from_(); tv.lit = 0; me.calm = False; tv.cord = None
     r0, z0 = o.r * (math.cos(math.radians(o.th)) * f), o.z; h = 9

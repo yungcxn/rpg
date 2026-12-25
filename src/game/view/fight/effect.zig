@@ -11,7 +11,7 @@ const cell = @import("engine:sheet/cell.zig");
 const palette = @import("palette");
 const Shots = @import("../../entity/Shots.zig");
 const Glowy = @import("../../system/weapon/Glowy.zig");
-const Ring = @import("../../fx/Ring.zig");
+const FxRing = @import("../../fx/Ring.zig");
 const art_player = @import("../../art/player.zig");
 const blade_room = @import("blade_room");
 const Skilltree = @import("../../Skilltree.zig");
@@ -225,17 +225,16 @@ fn add_cloud(sorted: *Sorted, shots: *const Shots, i: usize) void {
     }
 }
 
-pub fn add_nova(sorted: *Sorted, ring: *const Ring) void {
-    if (ring.age >= Ring.ticks) return;
+pub fn add_nova(sorted: *Sorted, ring: *const FxRing) void {
+    if (ring.age >= FxRing.ticks) return;
 
-    const frame = @as(usize, ring.age) * art_fx.nova.len / Ring.ticks;
+    const frame = @as(usize, ring.age) * art_fx.nova.len / FxRing.ticks;
     const center = fixed.px_float(ring.at);
     const at = [2]f32{
         center[0] - 1.5 * layout.tile_px,
         center[1] - 1.5 * layout.tile_px - nova_lift,
     };
-    const nova_frames = if (ring.kind == .howl) art_fx.howl else art_fx.nova;
-    var sheet_cell: layout.Cell = @bitCast(nova_frames[frame]);
+    var sheet_cell: layout.Cell = @bitCast(art_fx.nova[frame]);
     if (ring.kind == .fire) sheet_cell.tint = @backingInt(palette.Tint.burn);
     const sprite = cell.sprite(at[0], at[1], @bitCast(sheet_cell), 3, 3);
     sorted.add_keyed(cell.flat(sprite), center[1] + layout.tile_px);
@@ -286,11 +285,11 @@ test "effects: a flying shot is drawn on its box, every heading (the crescent sa
     };
 }
 
-test "effects: a nova, howl or fire ring is drawn about its spot (it drew 256x off, at 0, 0)" {
+test "effects: a nova or fire ring is drawn about its spot (it drew 256x off, at 0, 0)" {
     const half_px: @Vector(2, i32) = @splat(fixed.one / 2);
     const at = fixed.from_px(.{ 1000, 600 }) + half_px;
-    for (std.enums.values(Ring.Kind)) |kind| {
-        var ring: Ring = .{};
+    for (std.enums.values(FxRing.Kind)) |kind| {
+        var ring: FxRing = .{};
         ring.start(at, kind);
         var buffers: Sorted.Buffers(8, 0) = .{};
         var sorted = buffers.sorted();

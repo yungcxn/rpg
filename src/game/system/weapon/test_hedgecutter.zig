@@ -82,7 +82,7 @@ fn grazer_crosses(game: *Game, closed: []const u32) bool {
     const to = fixed.middle(bramble) + fixed.from_px(.{ 2 * layout.tile_px, 0 });
     test_util.feet_at(game, to);
     for (0..240) |_| {
-        mob_turn.step(game.make_scene(), closed, &game.runs.flag.crew.men, &game.runs.flag.hoods);
+        mob_turn.step(game.make_scene(), closed, &.{}, &.{}, &.{}, &.{});
         game.tick += 1;
         if (fixed.overlaps(bramble, game.mobs.base_of(0))) return true;
     }

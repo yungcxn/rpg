@@ -6,7 +6,7 @@ const std = @import("std");
 const ease = @import("engine:ease.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const cyborg_ink = @import("../ink.zig");
-const marks = @import("marks.zig");
+const punch_marks = @import("marks.zig");
 const sleeve = @import("sleeve.zig");
 const flame = @import("flame.zig");
 
@@ -202,7 +202,7 @@ pub fn joints(now: Moment, spot: usize, dir: SheetStrip.Dir) sleeve.Joints {
         .down => 1,
         .up => 2,
     };
-    const mark = marks.shoulder[facing][spot];
+    const mark = punch_marks.shoulder[facing][spot];
     const x: f64 = @floatFromInt(if (dir == .left) -1 - @as(i32, mark[0]) else mark[0]);
     const shoulder = [2]f64{ x, @floatFromInt(mark[1]) };
     const slow: usize = switch (now.beat) {

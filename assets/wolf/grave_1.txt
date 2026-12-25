@@ -1,0 +1,214 @@
+body 0 979 85 10 5
+body 1 416 61 15 21
+body 2 963 85 16 7
+body 3 431 61 13 21
+body 4 910 85 19 9
+body 5 827 85 23 12
+body 6 736 85 29 13
+body 7 989 85 31 4
+body 8 850 85 22 12
+body 9 602 85 36 13
+body 10 290 85 40 14
+body 11 219 61 26 22
+body 12 528 85 37 13
+body 13 457 61 40 20
+body 14 773 0 26 27
+body 15 450 85 39 13
+body 16 135 61 40 23
+body 17 711 0 26 30
+body 18 330 85 40 13
+body 19 956 0 40 24
+body 20 685 0 26 31
+body 21 370 85 40 13
+body 22 0 61 40 24
+body 23 659 0 26 32
+body 24 410 85 40 13
+body 25 444 61 13 21
+body 26 336 61 38 21
+body 27 799 0 24 27
+body 28 705 61 37 18
+body 29 40 61 26 24
+body 30 146 85 36 16
+body 31 270 61 24 22
+body 32 921 61 36 17
+body 33 294 61 24 22
+body 34 957 61 36 17
+body 35 245 61 25 22
+body 36 0 85 36 17
+body 37 175 61 25 23
+body 38 742 61 36 18
+body 39 66 61 26 24
+body 40 591 61 38 19
+body 41 92 61 25 24
+body 42 629 61 38 19
+body 43 890 0 24 25
+body 44 497 61 38 20
+body 45 848 0 24 26
+body 46 535 61 38 20
+body 47 823 0 25 26
+body 48 667 61 38 19
+body 49 914 0 24 25
+body 50 200 85 38 15
+body 51 374 61 24 21
+body 52 489 85 39 13
+body 53 872 85 38 9
+body 54 238 85 23 15
+body 55 565 85 37 13
+body 56 0 102 24 3
+body 57 929 85 19 9
+body 58 638 85 36 13
+body 59 24 102 10 3
+body 60 674 85 32 13
+body 61 706 85 30 13
+body 62 765 85 29 13
+body 63 117 61 18 24
+body 64 550 0 18 37
+body 65 449 0 18 45
+body 66 345 0 18 50
+body 67 255 0 18 53
+body 68 201 0 18 54
+body 69 54 0 18 55
+body 70 219 0 18 54
+body 71 318 61 18 22
+body 72 605 0 18 34
+body 73 486 0 18 42
+body 74 413 0 18 48
+body 75 327 0 18 51
+body 76 273 0 18 53
+body 77 237 0 18 54
+body 78 72 0 18 55
+body 79 200 61 19 23
+body 80 568 0 19 36
+body 81 467 0 19 44
+body 82 394 0 19 49
+body 83 291 0 18 53
+body 84 182 0 19 54
+body 85 90 0 18 55
+body 86 108 0 18 55
+body 87 309 0 18 53
+body 88 431 0 18 48
+body 89 587 0 18 35
+body 90 182 85 18 16
+body 91 641 0 18 33
+body 92 36 0 18 56
+body 93 18 0 18 59
+body 94 0 0 18 61
+body 95 126 0 18 55
+body 96 623 0 18 34
+body 97 144 0 18 55
+body 98 162 0 20 54
+body 99 363 0 31 49
+body 100 504 0 46 38
+body 101 778 61 55 17
+body 102 755 0 18 29
+body 103 938 0 18 25
+body 104 573 61 18 20
+body 105 92 85 18 17
+body 106 261 85 18 15
+body 107 812 85 15 13
+body 108 737 0 18 30
+body 109 872 0 18 26
+body 110 398 61 18 21
+body 111 110 85 18 17
+body 112 794 85 18 13
+body 113 948 85 15 8
+body 114 833 61 48 17
+body 115 881 61 40 17
+body 116 36 85 31 17
+body 117 67 85 25 17
+body 118 128 85 18 17
+body 119 279 85 11 15
+hole right 0 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at mound:0,60,86 stick:1,58,68
+hole right 1 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at mound:2,57,85 stick:3,60,68
+hole right 2 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at mound:4,55,83 stick:1,58,68
+hole right 3 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at mound:5,53,82 stick:3,60,68
+hole right 4 ticks 4 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at mound:6,50,81 stick:3,59,68
+hand right 0 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:7,50,87 back:8,55,77 mound:9,47,81 stick:1,58,68
+hand right 1 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:10,46,77 back:11,54,67 mound:12,46,81 stick:3,60,68
+hand right 2 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:13,45,71 back:14,53,62 mound:15,44,81 stick:1,58,68
+hand right 3 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:16,46,68 back:17,54,59 mound:18,44,81 stick:3,60,68
+hand right 4 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:19,45,67 back:20,53,58 mound:21,44,81 stick:3,59,68
+hand right 5 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:22,46,67 back:23,54,57 mound:24,44,81 stick:25,60,68
+hand_shut right 0 ticks 6 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:22,45,67 back:23,53,57 mound:24,44,81 stick:1,58,68
+hand_shut right 1 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:26,46,70 back:27,54,62 mound:24,44,81 stick:1,58,68
+hand_shut right 2 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:28,47,73 back:29,53,65 mound:24,44,81 stick:3,59,68
+hand_shut right 3 ticks 8 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 hit hand_shut at body:30,47,75 back:31,54,67 mound:24,44,81 stick:3,59,68
+hand_shut right 4 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:32,47,74 back:33,54,67 mound:24,44,81 stick:3,59,68
+hand_shut right 5 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:34,47,74 back:35,54,67 mound:24,44,81 stick:3,59,68
+hand_shut right 6 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:36,47,74 back:37,54,66 mound:24,44,81 stick:3,59,68
+hand_shut right 7 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:38,47,73 back:39,53,65 mound:24,44,81 stick:3,59,68
+hand_shut right 8 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:40,46,72 back:41,54,65 mound:24,44,81 stick:3,59,68
+hand_shut right 9 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:42,46,72 back:43,54,64 mound:24,44,81 stick:3,59,68
+hand_shut right 10 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:44,46,71 back:45,54,63 mound:24,44,81 stick:3,59,68
+hand_shut right 11 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:46,46,71 back:47,54,63 mound:24,44,81 stick:3,59,68
+sink1 right 0 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:48,46,72 back:49,54,64 mound:18,44,81 stick:1,58,68
+sink1 right 1 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:50,46,76 back:51,54,68 mound:52,44,81 stick:1,58,68
+sink1 right 2 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:53,46,82 back:54,55,74 mound:55,46,81 stick:1,58,68
+sink1 right 3 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:56,53,88 back:57,56,80 mound:58,47,81 stick:1,58,68
+sink1 right 4 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at back:59,60,86 mound:60,48,81 stick:3,59,68
+sink1 right 5 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at mound:61,49,81 stick:3,59,68
+sink1 right 6 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at mound:62,50,81 stick:3,59,68
+sink1 right 7 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at mound:6,50,81 stick:3,59,68
+arm_up down 0 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:63,56,68 mound:6,50,81
+arm_up down 1 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:64,56,56 mound:6,50,81
+arm_up down 2 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:65,56,48 mound:6,50,81
+arm_up down 3 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:66,56,43 mound:6,50,81
+arm_up down 4 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:67,56,40 mound:6,50,81
+arm_up down 5 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:68,56,39 mound:6,50,81
+arm_up down 6 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:69,56,38 mound:6,50,81
+arm_up down 7 ticks 8 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:70,56,39 mound:6,50,81
+arm_up up 0 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:71,56,70 mound:6,50,81
+arm_up up 1 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:72,56,59 mound:6,50,81
+arm_up up 2 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:73,56,51 mound:6,50,81
+arm_up up 3 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:74,56,45 mound:6,50,81
+arm_up up 4 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:75,56,42 mound:6,50,81
+arm_up up 5 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:76,56,40 mound:6,50,81
+arm_up up 6 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:77,56,39 mound:6,50,81
+arm_up up 7 ticks 8 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:78,56,38 mound:6,50,81
+arm_up right 0 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:79,55,69 mound:6,50,81
+arm_up right 1 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:80,54,57 mound:6,50,81
+arm_up right 2 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:81,54,49 mound:6,50,81
+arm_up right 3 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:82,54,44 mound:6,50,81
+arm_up right 4 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:83,55,40 mound:6,50,81
+arm_up right 5 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:84,55,39 mound:6,50,81
+arm_up right 6 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:85,56,38 mound:6,50,81
+arm_up right 7 ticks 8 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:86,56,38 mound:6,50,81
+arm_fall down 0 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:87,56,40 mound:6,50,81
+arm_fall down 1 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:88,56,45 mound:6,50,81
+arm_fall down 2 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:89,56,58 mound:6,50,81
+arm_fall down 3 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:90,56,77 mound:6,50,81
+arm_fall down 4 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 hit arm_fall at body:91,56,86 mound:6,50,81
+arm_fall up 0 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:92,56,37 mound:6,50,81
+arm_fall up 1 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:93,56,34 mound:6,50,81
+arm_fall up 2 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:94,56,32 mound:6,50,81
+arm_fall up 3 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:95,56,38 mound:6,50,81
+arm_fall up 4 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 hit arm_fall at body:96,56,59 mound:6,50,81
+arm_fall right 0 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:97,58,38 mound:6,50,81
+arm_fall right 1 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:98,61,39 mound:6,50,81
+arm_fall right 2 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:99,61,44 mound:6,50,81
+arm_fall right 3 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:100,61,55 mound:6,50,81
+arm_fall right 4 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 hit arm_fall at body:101,61,79 mound:6,50,81
+arm_lie down 0 ticks 12 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:91,56,86 mound:6,50,81
+arm_lie up 0 ticks 12 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:96,56,59 mound:6,50,81
+arm_lie right 0 ticks 12 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:101,61,79 mound:6,50,81
+arm_back down 0 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:102,56,86 mound:6,50,81
+arm_back down 1 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:103,56,86 mound:6,50,81
+arm_back down 2 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:104,56,87 mound:6,50,81
+arm_back down 3 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:105,56,86 mound:6,50,81
+arm_back down 4 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:106,56,84 mound:6,50,81
+arm_back down 5 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at body:107,56,82 mound:6,50,81
+arm_back down 6 ticks 2 rh 57,89 lh 71,81 mouth 64,72 nape 64,66 tail 64,80 at mound:6,50,81
+arm_back up 0 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:108,56,63 mound:6,50,81
+arm_back up 1 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:109,56,67 mound:6,50,81
+arm_back up 2 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:110,56,71 mound:6,50,81
+arm_back up 3 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:111,56,75 mound:6,50,81
+arm_back up 4 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:112,56,78 mound:6,50,81
+arm_back up 5 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at body:113,56,82 mound:6,50,81
+arm_back up 6 ticks 2 rh 71,86 lh 57,76 mouth 64,67 nape 64,66 tail 64,86 at mound:6,50,81
+arm_back right 0 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:114,61,79 mound:6,50,81
+arm_back right 1 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:115,61,79 mound:6,50,81
+arm_back right 2 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:116,63,79 mound:6,50,81
+arm_back right 3 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:117,62,79 mound:6,50,81
+arm_back right 4 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:118,62,79 mound:6,50,81
+arm_back right 5 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at body:119,62,79 mound:6,50,81
+arm_back right 6 ticks 2 rh 69,89 lh 74,77 mouth 73,70 nape 65,66 tail 51,83 at mound:6,50,81

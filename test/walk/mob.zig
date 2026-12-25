@@ -11,7 +11,7 @@ const walk = @import("../walk.zig");
 const Shield = std.meta.Child(@FieldType(sim.Mobs, "shield"));
 const mob_home = [2]i32{ 40 * 16, 30 * 16 };
 const MobEvent = enum { none, hit, parried, landed, thrown, knocked };
-const mob_busy_max = 500;
+const mob_busy_max = 620;
 const mob_states = std.EnumArray(sim.entity_mob.Kind, usize).init(.{
     .grazer = 1273,
     .crab = 6177,
@@ -33,6 +33,8 @@ const mob_states = std.EnumArray(sim.entity_mob.Kind, usize).init(.{
     .hellhound = 33753,
     .gunslinger = 39373,
     .wolves = 10965,
+    .vultures = 2680,
+    .beekeeper = 74883,
 });
 const grazer_exact_states = 131551;
 const hitter = fixed.sub(30);
@@ -80,6 +82,13 @@ const InWay = enum {
     called,
     thrown,
     alone,
+    // the vultures': his turn to come, one who does not stir under him, one to eat, one who stirs
+    tears,
+    lies,
+    eats,
+    stirs,
+    // the beekeeper's: his swarm led far from him (home: it is back)
+    lured,
 };
 const Side = enum { front, back, flank };
 const walled_ground: sim.world_grid.Tiles.Solid = .full;
@@ -158,6 +167,21 @@ const wolves_scenes = [_]Scene{
     .{ .in_way = .thrown },
     .{ .in_way = .alone },
 };
+const vultures_scenes = [_]Scene{
+    .{},
+    .{ .in_way = .tears },
+    .{ .in_way = .lies },
+    .{ .in_way = .lies, .low = true },
+    .{ .in_way = .eats },
+    .{ .in_way = .stirs },
+};
+const beekeeper_scenes = [_]Scene{
+    .{},
+    .{ .low = true },
+    .{ .in_way = .home },
+    .{ .in_way = .lured },
+    .{ .in_way = .lured, .low = true },
+};
 const crab_scenes = blk: {
     var out: [8]Scene = undefined;
     for (&out, 0..) |*e, i| {
@@ -191,6 +215,8 @@ fn scenes_of(k: sim.entity_mob.Kind) []const Scene {
         .hellhound => comptime aired(&hellhound_scenes, .hellhound),
         .gunslinger => comptime aired(&gunslinger_scenes, .gunslinger),
         .wolves => comptime aired(&wolves_scenes, .wolves),
+        .vultures => comptime aired(&vultures_scenes, .vultures),
+        .beekeeper => comptime aired(&beekeeper_scenes, .beekeeper),
         inline .banger,
         .tripod,
         .kite,
@@ -239,7 +265,8 @@ fn start_of(k: sim.entity_mob.Kind) sim.Mobs {
         .grazer, .banger, .tripod, .kite, .pigeonhole => sim.Mobs.init(&.{mob_home}, &.{k}),
         .ogre, .cobra, .suit, .demon => sim.Mobs.init(&.{mob_home}, &.{k}),
         .berserker, .butcher, .sackman, .lumberjack => sim.Mobs.init(&.{mob_home}, &.{k}),
-        .headless, .hellhound, .gunslinger, .wolves => sim.Mobs.init(&.{mob_home}, &.{k}),
+        .headless, .hellhound, .gunslinger => sim.Mobs.init(&.{mob_home}, &.{k}),
+        .wolves, .vultures, .beekeeper => sim.Mobs.init(&.{mob_home}, &.{k}),
         .imp => sim.Mobs.init(&.{ mob_home, herded }, &.{ .imp, .imp }),
     };
 }
@@ -396,15 +423,16 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
         .demon => true,
         // these crack in the step itself, one short of hot before it
         .berserker, .butcher, .sackman, .lumberjack, .headless, .imp, .hellhound => false,
-        .gunslinger, .wolves => false,
+        .gunslinger, .wolves, .vultures, .beekeeper => false,
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole, .ogre, .suit => travels,
     };
     if (scene.low and cracks) next.shield[0].heat();
     if (!next.shield[0].hot()) next.shield[0].cracks = switch (next.kind[0]) {
         .berserker => @intCast(berserker.arms_off(&next, 0)),
-        .butcher, .sackman, .lumberjack, .headless, .imp, .gunslinger, .wolves => cracks: {
+        .butcher, .sackman, .lumberjack, .headless, .imp, .gunslinger => cracks: {
             break :cracks if (scene.low) Shield.hot_at - 1 else 0;
         },
+        .wolves, .vultures, .beekeeper => if (scene.low) Shield.hot_at - 1 else 0,
         // as many as his necks are shut
         .hellhound => cracks: {
             var shut: u2 = 0;
@@ -422,6 +450,7 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
         if (scene.in_way == .rested) rest.* = 0;
         if (rest.* > 0) rest.* = wolf_rest;
     }
+    if (next.kind[0] == .vultures) vultures.acted(&next, 0, null);
     next.air = @splat(air_of(scene.air));
     next.target_air = .{};
     if (next.kind[0] == .imp) {
@@ -488,6 +517,7 @@ fn meets(
                 .tree, .stump, .noise, .head, .mate, .dark => unreachable,
                 .coal, .sent, .bat, .clock, .home => unreachable,
                 .call, .rested, .crash, .called, .thrown, .alone => unreachable,
+                .tears, .lies, .eats, .stirs, .lured => unreachable,
             },
             .hauls => if (in_way == .solid) butcher.misses(mobs, 0),
             .stalks, .returns, .rears, .reels => {},
@@ -504,6 +534,7 @@ fn meets(
                 .tree, .stump, .noise, .head, .mate, .dark => unreachable,
                 .coal, .sent, .bat, .clock, .home => unreachable,
                 .call, .rested, .crash, .called, .thrown, .alone => unreachable,
+                .tears, .lies, .eats, .stirs, .lured => unreachable,
             },
             .stalks, .stuck, .reels => {},
         },
@@ -515,6 +546,7 @@ fn meets(
             .stump => lumberjack.trips(mobs, 0),
             .noise, .head, .mate, .dark, .coal, .sent, .bat, .clock, .home => unreachable,
             .call, .rested, .crash, .called, .thrown, .alone => unreachable,
+            .tears, .lies, .eats, .stirs, .lured => unreachable,
         },
         .headless => {
             if (event == .lunge and mobs.strike(0).thrown) headless.throws(mobs, 0);
@@ -524,6 +556,8 @@ fn meets(
         },
         .imp => fire_meets(mobs, at, in_way),
         .wolves => pack_meets(mobs, at, in_way),
+        .vultures => birds_meet(mobs, at, in_way),
+        .beekeeper => swarm_meets(mobs, event, in_way),
         .hellhound => necks_meet(mobs, event, in_way),
         .gunslinger => if (in_way == .home and mobs.alive(0)) {
             if (gunslinger.is_open(mobs, 0))
@@ -560,7 +594,38 @@ fn pack_meets(mobs: *sim.Mobs, at: @Vector(2, i32), in_way: InWay) void {
         .alone => wolves.flees(mobs, 0),
         .player, .solid, .tree, .stump, .noise, .head, .mate, .dark => unreachable,
         .coal, .sent, .bat, .clock, .home => unreachable,
+        .tears, .lies, .eats, .stirs, .lured => unreachable,
     }
+}
+
+// what the play does with a bird once it has had its turn
+fn birds_meet(mobs: *sim.Mobs, at: @Vector(2, i32), in_way: InWay) void {
+    if (!mobs.alive(0)) return;
+    const waits = vultures.does(mobs, 0, .rounds);
+    switch (in_way) {
+        .nothing => {},
+        .tears => if (waits) vultures.tears(mobs, 0, at - mobs.feet(0)),
+        .lies => if (vultures.stoops(mobs, 0) and mobs.state[0] == .lunge) vultures.passes(mobs, 0),
+        .eats => if (waits and mobs.shield[0].hot()) vultures.lands(mobs, 0, at),
+        .stirs => if (vultures.does(mobs, 0, .walks))
+            vultures.lifts(mobs, 0, .{ fixed.one, 0 })
+        else if (vultures.does(mobs, 0, .lands) and mobs.aloft(0))
+            vultures.calls_off(mobs, 0),
+        .player, .solid, .tree, .stump, .noise, .head, .mate, .dark => unreachable,
+        .coal, .sent, .bat, .clock, .home => unreachable,
+        .call, .rested, .crash, .called, .thrown, .alone, .lured => unreachable,
+    }
+}
+
+// what the play does with his swarm: off his hand or him, led far, home
+fn swarm_meets(mobs: *sim.Mobs, event: ?sim.entity_mob.Event, in_way: InWay) void {
+    if (!mobs.alive(0)) return;
+    const out = beekeeper.bare(mobs, 0);
+    if (!out and (event == .lunge or beekeeper.roused(mobs, 0) == 1))
+        return beekeeper.leaves(mobs, 0);
+    if (!out) return;
+    if (in_way == .home) beekeeper.comes_home(mobs, 0);
+    if (in_way == .lured) mobs.shield[0].crack();
 }
 
 // what the play does with the pack's fire once he has had his turn
@@ -587,6 +652,7 @@ fn fire_meets(mobs: *sim.Mobs, at: @Vector(2, i32), in_way: InWay) void {
         },
         .player, .solid, .tree, .stump, .noise, .head, .clock, .home => unreachable,
         .call, .rested, .crash, .called, .thrown, .alone => unreachable,
+        .tears, .lies, .eats, .stirs, .lured => unreachable,
     }
 }
 
@@ -600,6 +666,8 @@ const imp = sim.entity_mob.kind_file(.imp);
 const hellhound = sim.entity_mob.kind_file(.hellhound);
 const gunslinger = sim.entity_mob.kind_file(.gunslinger);
 const wolves = sim.entity_mob.kind_file(.wolves);
+const vultures = sim.entity_mob.kind_file(.vultures);
+const beekeeper = sim.entity_mob.kind_file(.beekeeper);
 const cobra = sim.entity_mob.kind_file(.cobra);
 const suit = sim.entity_mob.kind_file(.suit);
 const demon = sim.entity_mob.kind_file(.demon);
@@ -957,7 +1025,46 @@ fn check_own_step(st: Step, b: MobKey) walk.Fail!void {
         .hellhound => try check_hellhound_step(st, b),
         .gunslinger => try check_gunslinger_step(st, b),
         .wolves => try check_wolves_step(st, b),
+        .vultures => try check_vultures_step(st, b),
+        .beekeeper => try check_beekeeper_step(st, b),
     }
+}
+
+// his swarm on him nothing goes in, hot or cold; out, he throws nothing and stands; led far it is
+// the one thing that cracks him
+fn check_beekeeper_step(st: Step, b: MobKey) walk.Fail!void {
+    const a = st.a;
+    const out = b.own_count == 1;
+    if (b.own_count < 0 or b.own_count > 1) return own_fail("more swarms than one", st, b);
+    if (b.hp < a.hp and !out) return own_fail("hurt through his swarm", st, b);
+    if (b.poise < a.poise and st.blow.damage > 0 and !out)
+        return own_fail("shaken through his swarm", st, b);
+    if (b.hot and !a.hot and !(out and st.ex.in_way == .lured))
+        return own_fail("a crack by no swarm led off", st, b);
+    if (b.state == .windup and out) return own_fail("a throw with no swarm to throw", st, b);
+    const walks = b.state == .patrol or b.state == .alert or b.state == .chase;
+    if (walks and out and st.ev != .hit) return own_fail("a step without his swarm", st, b);
+    if (b.state == .own and a.state != .own and !out and st.ex.in_way != .home)
+        return own_fail("he waits for bees that sit on him", st, b);
+    const held = a.state == .own and a.timer > 1 and b.state != .own and b.state != .down;
+    if (held and a.own_count == 1 and st.ex.in_way != .home)
+        return own_fail("he walks off while they are out", st, b);
+}
+
+// up high nothing touches it; only one who lies still cracks it; cold none comes down to eat
+fn check_vultures_step(st: Step, b: MobKey) walk.Fail!void {
+    const a = st.a;
+    const now: vultures.Phase = @fromBackingInt(b.phase);
+    const was_round = a.state == .own and @as(vultures.Phase, @fromBackingInt(a.phase)) == .rounds;
+    if (was_round and (b.hp != a.hp or b.poise != a.poise) and b.hp < a.hp)
+        return own_fail("a shadow that bleeds", st, b);
+    if (b.hot and !a.hot and st.ex.in_way != .lies)
+        return own_fail("a crack by no still one", st, b);
+    if (b.state == .own and now == .lands and !b.hot)
+        return own_fail("a cold one that eats", st, b);
+    if (b.state == .patrol or b.state == .alert) return own_fail("a bird that walks home", st, b);
+    const tears = b.state == .windup and b.pick == 1 and a.state != .windup;
+    if (tears and st.ex.in_way != .tears) return own_fail("a stoop nobody sent", st, b);
 }
 
 // only one of his own cracks him; cold he never leaps uncalled; who runs never comes back
@@ -1305,7 +1412,9 @@ fn check_mob_calms(
     const rest: sim.entity_mob.State = if (kind_row.blast != null) .brace else .patrol;
     var next = mobs;
     for (0..mob_busy_max) |_| {
-        const calm = next.state[0] == rest or next.state[0] == .down;
+        // a bird's shadow goes round home
+        const circles = next.kind[0] == .vultures and vultures.does(&next, 0, .rounds);
+        const calm = next.state[0] == rest or next.state[0] == .down or circles;
         if (calm and next.poise[0] == kind_row.poise) return;
         next = mob_step(next, away, .none, .{}, .{});
     }
@@ -1358,6 +1467,8 @@ fn reachable(
     if (kind_row.shed == null) s.remove(.fetch);
     if (kind_row.decoy == null) s.remove(.file);
     if (!has_own_moves(k)) s.remove(.own);
+    // it never walks: from its shadow to the ground and back
+    if (k == .vultures) for ([_]sim.entity_mob.State{ .alert, .chase }) |b| s.remove(b);
     if (kind_row.blast == null) {
         for ([_]sim.entity_mob.State{
             .brace,
@@ -1427,7 +1538,7 @@ fn explore_mob(
         }
         // no headless man rests from a throw while his head is still away
         const bereft = k == .headless and headless.head_off(&mobs, 0);
-        const rested = k == .demon or k == .butcher or k == .sackman or
+        const rested = k == .demon or k == .butcher or k == .sackman or k == .beekeeper or
             (k == .headless and !bereft);
         if (depth == .main and rested and mobs.own.of(0).rest > 0) {
             refills[n_refills] = .rested;
@@ -1494,6 +1605,10 @@ fn explore_mob(
     while (keys.next()) |key_seen| states.insert(key_seen.state);
     const want = reachable(k, kind_row);
     if (!states.eql(want)) {
+        for (std.enums.values(sim.entity_mob.State)) |state| {
+            if (states.contains(state) == want.contains(state)) continue;
+            std.debug.print("{t} error: {t}\n", .{ k, state });
+        }
         var missing = want;
         missing.setIntersection(states.complement());
         var extra = states;
@@ -1528,7 +1643,9 @@ fn bar_fail(comptime what: []const u8, from: [2]u8, hits: usize, to: [2]u8) walk
 fn explore_bar(gpa: std.mem.Allocator, k: sim.entity_mob.Kind) !usize {
     const kind_row = sim.mob_kind.table.getPtrConst(k);
     const b = bands(kind_row);
-    const start = start_of(k);
+    var start = start_of(k);
+    // up in the air no blow meets it
+    if (start.aloft(0)) start.state[0] = .chase;
     var seen: std.AutoHashMapUnmanaged([2]u8, void) = .empty;
     defer seen.deinit(gpa);
     var queue: std.ArrayList([2]u8) = .empty;

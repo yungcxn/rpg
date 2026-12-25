@@ -75,7 +75,8 @@ pub const Cell = packed struct(u32) {
     // pixels of glowing palette colors (push `flags` glow mask) shine regardless of light
     glow: bool = false,
     // upper rows of a sprite lean with the wind by whole art pixels (grass, flowers, trees); a map
-    // cell: the tide may reach its tile (`Floor`)
+    // tile's lower cell: the tide may reach it (`Floor`); its upper cell: what is drawn there stays
+    // dry, the water beside the tile comes up to it
     sway: bool = false,
     present: bool = true,
 
@@ -98,7 +99,8 @@ pub const Size = packed struct(u32) {
     // flat piece of the land it says that it lies on something built, over any water
     feet_up: i6 = 0,
     // its feet stand this many px right of the quad's middle (an overlay reaching further to
-    // one side, or packed off it): its shadow turns about them
+    // one side, or packed off it): its shadow turns about them; a flat piece of the land with
+    // `shade_drawn` here is drawn as it looks in shade (`gbuf.Bits.shade_drawn`)
     feet_x: i5 = 0,
     // its art is not on the sheet's first page: a world sprite's is on the second, a screen
     // sprite's in the menu atlas (own image, no material)
@@ -110,6 +112,9 @@ pub const Size = packed struct(u32) {
     // throwing no shadow
     unlit: bool = false,
 };
+
+/// as `Size.feet_x`: further off than any feet stand
+pub const shade_drawn: i5 = -16;
 
 // a terrain block's footprint size in art px and its top `top` px above the ground
 pub const Block = packed struct(u32) {
@@ -259,13 +264,21 @@ pub const Remaps = extern struct {
     tints: [tints_max]Remap,
     // a second look dithered into a still sprite by its cell's mix
     mix: Remap,
+    // the look a still sprite takes on whole at the mix `mix_stiff`
+    stiff: Remap,
 
     pub fn of(
         warm: *const [16]u4,
         tints: *const [tints_max][16]u4,
         mix: *const [16]u4,
+        stiff: *const [16]u4,
     ) Remaps {
-        var r: Remaps = .{ .warm = .of(warm), .tints = undefined, .mix = .of(mix) };
+        var r: Remaps = .{
+            .warm = .of(warm),
+            .tints = undefined,
+            .mix = .of(mix),
+            .stiff = .of(stiff),
+        };
         for (&r.tints, tints) |*t, to| t.* = .of(&to);
         return r;
     }
@@ -409,8 +422,12 @@ pub const status_shift = 4;
 // and the cell's mix above that
 pub const mix_shift = 7;
 pub const mix_whole = 16;
+/// no share: the whole sprite in the look `Remaps.stiff`
+pub const mix_stiff = 31;
 // over the mix: the cell turns into shade by it (`Cell.shimmer`), it has no second look
 pub const fades_shift = 12;
+// over that: it is drawn in shade (`shade_drawn` of a flat piece of the land)
+pub const shade_drawn_shift = 13;
 pub const fade_rows = 16;
 
 // a sheet pixel's 16 bit material (tool/sheet.zig bakes it): the normal's index in the normal
@@ -488,7 +505,7 @@ test "the warm and tint maps pack 4 bits per index, 16 bytes a map" {
     for (&t, 0..) |*v, i| v.* = @intCast(15 - i);
     var tints: [tints_max][16]u4 = @splat(std.simd.iota(u4, 16));
     tints[2] = t;
-    const r = Remaps.of(&t, &tints, &t);
+    const r = Remaps.of(&t, &tints, &t, &t);
     for (0..16) |i| {
         const shift: u5 = @intCast(i % 8 * 4);
         const want: u32 = 15 - @as(u32, @intCast(i));
@@ -500,31 +517,49 @@ test "the warm and tint maps pack 4 bits per index, 16 bytes a map" {
         try std.testing.expectEqual(want, swapped >> shift & 15);
     }
     try std.testing.expectEqual(r.warm, r.mix);
-    try std.testing.expectEqual(16 * (2 + tints_max), @sizeOf(Remaps));
+    try std.testing.expectEqual(16 * (3 + tints_max), @sizeOf(Remaps));
 }
 
 /// the second page's tile rows from here on hold no tiles: a world sprite's cell there names a body
-/// of the store (sheet/body_runs.zig), row by row; the renderer turns it into the spot it lies in
+/// of the store (sheet/body_runs.zig), row by row, the numbers past the last row by its frames: a
+/// body has one alone; the renderer turns it into the spot it lies in
 const body_row = 128;
 /// tiles across the sheet
 pub const page_tiles_wide = 256;
-pub const max_bodies = (256 - body_row) * page_tiles_wide;
+const bodies_a_round = (256 - body_row) * page_tiles_wide;
+const rounds = 1 << @bitSizeOf(@FieldType(Cell, "frames_minus1"));
+pub const max_bodies = rounds * bodies_a_round;
+comptime {
+    if (max_bodies != 1 << @bitSizeOf(u17)) @compileError("a body's number is no u17");
+}
 
 /// the body a sprite shows, null: art of the sheet
-pub fn body_of(s: Sprite) ?u16 {
+pub fn body_of(s: Sprite) ?u17 {
     const kinds: Size = .{ .w = 0, .h = 0, .second_page = true, .screen = true, .block = true };
     const world: Size = .{ .w = 0, .h = 0, .second_page = true };
     if (s.size & @as(u32, @bitCast(kinds)) != @as(u32, @bitCast(world))) return null;
     const cell: Cell = @bitCast(s.cell);
     if (cell.ty < body_row) return null;
-    return @as(u16, cell.ty - body_row) * page_tiles_wide + cell.tx;
+    const in_round = @as(u17, cell.ty - body_row) * page_tiles_wide + cell.tx;
+    return @as(u17, cell.frames_minus1) * bodies_a_round + in_round;
 }
 
-pub fn body_cell(id: u16) Cell {
-    return .{ .tx = @truncate(id), .ty = @intCast(body_row + id / page_tiles_wide) };
+pub fn body_cell(id: u17) Cell {
+    return .{
+        .tx = @truncate(id),
+        .ty = @intCast(body_row + id % bodies_a_round / page_tiles_wide),
+        .frames_minus1 = @intCast(id / bodies_a_round),
+    };
 }
 
-pub fn body_sprite(x: f32, y: f32, id: u16, w: u6, h: u6) Sprite {
+pub fn body_sprite(x: f32, y: f32, id: u17, w: u6, h: u6) Sprite {
     const size: Size = .{ .w = w, .h = h, .second_page = true };
     return .{ .x = x, .y = y, .cell = @bitCast(body_cell(id)), .size = @bitCast(size) };
+}
+
+test "a body's number comes back from its sprite, from the first to the last the cell can name" {
+    const std = @import("std");
+    for ([_]u17{ 0, 255, 256, bodies_a_round - 1, bodies_a_round, max_bodies - 1 }) |id| {
+        try std.testing.expectEqual(id, body_of(body_sprite(3, 4, id, 2, 2)).?);
+    }
 }

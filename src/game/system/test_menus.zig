@@ -115,6 +115,44 @@ test "the skill tree opens from the world and the controls menu, walks, refuses,
     try t.expectEqual(tick + 1, game.tick);
 }
 
+test "the map opens from the world and the controls menu, holds the world, closes on M or Esc" {
+    const t = std.testing;
+    var game = Game.init_plain();
+    const map = input_control.Actions.initOne(.map);
+    game.step(map);
+    try t.expect(game.windows.open(.map) and game.sounds.contains(.page));
+    const tick = game.tick;
+    const at = game.player.pos;
+    for (0..30) |_| game.step(.initOne(.right));
+    try t.expectEqual(tick, game.tick);
+    try t.expectEqual(at, game.player.pos);
+    game.step(map);
+    try t.expect(game.windows.top == null and game.sounds.contains(.page));
+    game.step(.empty);
+    test_util.tap(&game, .map);
+    test_util.tap(&game, .menu);
+    try t.expectEqual(null, game.windows.top);
+    test_util.tap(&game, .menu);
+    test_util.tap(&game, .map);
+    try t.expect(game.windows.open(.map) and game.windows.open(.menu));
+    test_util.tap(&game, .menu);
+    try t.expect(!game.windows.open(.map) and game.windows.open(.menu));
+}
+
+test "the skill tree and the binder opened from the world hold it as the pause menu does" {
+    const t = std.testing;
+    for ([_]input_control.Action{ .skilltree, .cards }) |opens| {
+        var game = Game.init();
+        game.step(.initOne(opens));
+        try t.expect(game.windows.top != null and !game.windows.menu_under);
+        const tick = game.tick;
+        const at = game.player.pos;
+        for (0..30) |_| game.step(.initOne(.right));
+        try t.expectEqual(tick, game.tick);
+        try t.expectEqual(at, game.player.pos);
+    }
+}
+
 test "the controls menu holds the world, closes on its key, quits on the item key" {
     const t = std.testing;
     var game = Game.init_plain();

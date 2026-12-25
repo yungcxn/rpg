@@ -7,6 +7,7 @@ const Game = @import("../../../Game.zig");
 const Layer = @import("../../fight/Layer.zig");
 const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
+const cell = @import("engine:sheet/cell.zig");
 const layout = @import("engine:shader/layout.zig");
 const palette = @import("palette");
 const Wheel = @import("../../../system/weapon/Wheel.zig");
@@ -274,7 +275,7 @@ fn tied(pane: Pane, purse: *Purse, hand: [2]f64, dir: SheetStrip.Dir, feet_key: 
 /// a foe thrown or hung on the teeth is off the ground
 pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
     const wheel = &game.runs.wheel;
-    if (wheel.awake) sprite.y -= @round(wheel.height(i, game.tick));
+    if (wheel.awake) sprite.* = cell.off_ground(sprite.*, wheel.height(i, game.tick));
 }
 
 // its light by its warmth; a level's blow

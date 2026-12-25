@@ -490,10 +490,6 @@ pub const sword = struct {
         @setEvalBranchQuota(10_000);
         break :blk base_blade_pack.source("glowy/thrown_fast");
     };
-    pub const pounce = blk: {
-        @setEvalBranchQuota(10_000);
-        break :blk base_blade_pack.source("claws/pounce");
-    };
 
     // a class never shows the branch arcs it has no move for: those point at its nearest arc
     const nearest = std.enums.EnumArray(SheetStrip.Arc, SheetStrip.Arc).init(.{
@@ -726,12 +722,10 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
     }
 }
 
-test "the wolf's claw blocks: marks on strike, contact and fade, clear on wind up and recover" {
-    const claws = [_]sword.Source{ sword.block(sword.claws_class, .swing), sword.pounce };
-    for (claws) |b| for (std.enums.values(SheetStrip.Dir)) |d| {
-        for (0..sword.frames) |f| {
-            const drawn = sword.frame(b, null, 0, d, @intCast(f)) != null;
-            try std.testing.expectEqual(f > 0 and f < sword.frames - 1, drawn);
-        }
+test "the claws' blocks: marks on strike, contact and fade, clear on wind up and recover" {
+    const claws = sword.block(sword.claws_class, .swing);
+    for (std.enums.values(SheetStrip.Dir)) |d| for (0..sword.frames) |f| {
+        const drawn = sword.frame(claws, null, 0, d, @intCast(f)) != null;
+        try std.testing.expectEqual(f > 0 and f < sword.frames - 1, drawn);
     };
 }

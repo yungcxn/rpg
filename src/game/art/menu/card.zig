@@ -6,7 +6,7 @@ const base_sheet = @import("../base/sheet.zig");
 const skilltree = @import("skilltree.zig");
 const card_row = @import("card_row.zig");
 
-fn part(x: f32, y: f32, place: card_row.Place) layout.Sprite {
+pub fn part(x: f32, y: f32, place: card_row.Place) layout.Sprite {
     const at_x = x - @as(f32, @floatFromInt(place.dx));
     const at_y = y - @as(f32, @floatFromInt(place.dy));
     const ty = card_row.first_ty + place.ty;
@@ -61,7 +61,7 @@ fn tile_empty(tx: usize, ty: usize) bool {
     return base_sheet.menu_tile_empty(tx, card_row.first_ty + ty);
 }
 
-fn area_filled(place: card_row.Place) bool {
+pub fn area_filled(place: card_row.Place) bool {
     for (0..place.h) |dy| for (0..place.w) |dx| {
         if (tile_empty(place.tx + dx, place.ty + dy)) return false;
     };

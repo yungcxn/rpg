@@ -8,7 +8,7 @@ const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
 const cane = @import("cane.zig");
 const caught_drawn = @import("cyborg_drawn").caught;
-const claws = @import("claws.zig");
+const canopy_claws = @import("claws.zig");
 const gusts = @import("gusts.zig");
 
 const float = kit.float;
@@ -16,9 +16,9 @@ const since = kit.since;
 const ground = kit.ground;
 pub const frames = cyborg_ideas.frames;
 
-pub const When = claws.When;
-pub const Blow = claws.Blow;
-pub const Foe = claws.Foe;
+pub const When = canopy_claws.When;
+pub const Blow = canopy_claws.Blow;
+pub const Foe = canopy_claws.Foe;
 
 /// a pose held, and what the umbrella comes to in it (null: as it was)
 pub const Beat = struct {
@@ -95,7 +95,7 @@ pub const Set = struct {
     // drawn by the set itself: behind the foes, over all
     under: ?*const fn (Play, Canvas, usize) anyerror!void = null,
     over: ?*const fn (Play, Canvas, usize) anyerror!void = null,
-    foe_at: ?*const fn (Play, usize, usize) ?claws.Mob = null,
+    foe_at: ?*const fn (Play, usize, usize) ?canopy_claws.Mob = null,
     // the cloth keeps the light of a blow
     keeps: bool = false,
 };
@@ -115,7 +115,7 @@ pub const Play = struct {
     cast: kit.Cast,
     layer: Canvas,
     states: []const State,
-    field: claws.Field,
+    field: canopy_claws.Field,
 
     pub fn when(play: Play, at: When) usize {
         return play.field.when(at);
@@ -129,10 +129,10 @@ pub const Play = struct {
         return since(t, play.when(at));
     }
 
-    pub fn foe(play: Play, index: usize, t: usize) claws.Mob {
+    pub fn foe(play: Play, index: usize, t: usize) canopy_claws.Mob {
         const set = play.set;
         if (set.foe_at) |at| if (at(play, index, t)) |mob| return mob;
-        return claws.mob(set.foes[index], play.field, t);
+        return canopy_claws.mob(set.foes[index], play.field, t);
     }
 
     fn spot(play: Play, on: Spot, t: usize) [2]f64 {
@@ -333,7 +333,7 @@ pub fn play_set(cast: kit.Cast, out: []Canvas, set: Set) !void {
 fn acted(cast: kit.Cast, set: Set) !Play {
     const arena = cast.env.arena;
     const states = try states_of(cast, set);
-    const tags = try arena.alloc(claws.Tag, set.beats.len);
+    const tags = try arena.alloc(canopy_claws.Tag, set.beats.len);
     var starts: usize = 0;
     for (tags, set.beats) |*tag, beat| {
         tag.* = .{ .name = if (beat.tag.len > 0) beat.tag else "-", .at = starts };
@@ -442,10 +442,10 @@ fn frame(play: Play, c: Canvas, state: State, t: usize) !void {
     for (set.foes, 0..) |foe, index| if (foe.down > 0) try foe_frame(play, c, index, t);
     for (set.foes, 0..) |foe, index| for (foe.blasts) |at| {
         const lands = play.when(at);
-        const now = since(t + claws.blast_way + 9, lands) orelse continue;
+        const now = since(t + canopy_claws.blast_way + 9, lands) orelse continue;
         const mob = play.foe(index, t);
         const front = play.field.cloth[lands] + 8;
-        claws.blast(c, play.layer, .{ mob.x - 16, 33 }, .{ front, ground - 13 }, now);
+        canopy_claws.blast(c, play.layer, .{ mob.x - 16, 33 }, .{ front, ground - 13 }, now);
     };
     caught(play, c, t);
     for (set.fx) |fx| if (!fx.behind) play.effect(c, fx, t);
@@ -474,7 +474,7 @@ fn foe_frame(play: Play, c: Canvas, index: usize, t: usize) !void {
             kit.puff(c, fell.x + side, ground + mob.down - 1, 2.6, back, 14, born + index);
         }
     };
-    try claws.draw(c, play.cast, t, foe, mob);
+    try canopy_claws.draw(c, play.cast, t, foe, mob);
 }
 
 // what his feet do to the ground: dust at a push off, clods at a landing

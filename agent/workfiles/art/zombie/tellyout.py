@@ -94,7 +94,7 @@ class Guest:
         q = s.q
         if not q.a and not q.b and q.out < 1: s.past = []; return
         x, y = s.at(); f = s.me.f; g = static(s.shape(t), t, s.L); low = s.base(); g = {(a * f, b): v for (a, b), v in g.items() if a >= -SCREEN[s.L] and b <= low + 1}
-        put = lambda px, z: sc.put(Cell({(a, round(b - low)): v for (a, b), v in px.items()}, True), round(x), round(y + low), shadow=False, z=z)
+        put = lambda px, z: sc.put(Cell({(a, math.floor(b - low + .5)): v for (a, b), v in px.items()}, True), round(x), round(y + low), shadow=False, z=z)
         trail(sc, s.past, t, 2); hand = max((h for h in (q.a, q.b) if h), key=lambda h: h[0], default=(q.out, 0)); s.past.append((t, {(a + round(x), b + round(y)): v for (a, b), v in g.items()}, hand)); del s.past[:-6]
         if q.out > 8 or q.a and q.a[1] > low - 6: r = max(q.out, (q.a or (0, 0))[0]); sc.flat(Cell({(a * f, b): 'g' for a in range(2, round(r) + 5) for b in range(-2, 3) if ((a - r * .5) / (r * .5 + 4)) ** 2 + (b / 2.4) ** 2 <= 1}), round(x), round(y + low))
         put(g, 2.2)
@@ -128,10 +128,17 @@ def knock(tv, deg):                                   # it rocks on its foot and
     def g():
         for k in (1, .8, -.35, .3, -.1, 0): tv.a, tv.n = solid.stand(24 * tv.me.f); tv.a, tv.n = (solid.spin(e, (0, 1, 0), deg * k * tv.me.f) for e in (tv.a, tv.n)); yield
     tv.c.go(g())
-def scrape(c, x, y, L, l, f):                         # what its fingers do to the ground: four torn lines, and what burns out of them is snow
-    seed = random.randrange(60); n = 3 if L == 1 else 4
-    def d(k, sc): sc.flat(Cell({(a * f, b * 3 - n + (noise2(a // 4, b, seed) > .6)): 'k' if noise2(a, b, seed) > .3 else 'w' for b in range(n) for a in range(-round(l * (.6 + .4 * noise2(b, 3, seed))), 1) if noise2(a // 2, b, seed + 1) > (k - 30) / 16}), x, y)
-    fx(c, 46, d)
+def scrape(c, x, y, L, l, f):                         # what its fingers do to the ground: torn sods, bent and broken off, and the grass comes back
+    seed = random.randrange(60); n = 3 if L == 1 else 4; g = {}
+    for b in range(n):
+        l_ = l * (.5 + .5 * noise2(b, 3, seed)); a0 = 5 * noise2(b, 7, seed)
+        for a in range(round(l_)):
+            k = a / l_; v = round((b - (n - 1) / 2) * (2 + k * 1.2) + 1.6 * (soft(a, b * 9, seed) - .5) * 2)
+            if soft(a * 1.3, b * 7 + 40, seed + 2) > .62 - .3 * k: continue
+            g[round(-a - a0) * f, v] = 'w' if k < .45 else 'u'
+            if noise2(a, b, seed + 4) > .5: g[round(-a - a0) * f, v + 1] = 'g'
+            if noise2(a, b, seed + 5) > .86: g[round(-a - a0) * f, v - 1] = 'u'
+    fx(c, 40, lambda k, sc: sc.flat(Cell({q: v for q, v in g.items() if noise2(*q, seed + 1) > (k - 22) / 16}), x, y))
 def strike(me, n, look, k=2, again=0):                # the hand goes there in k frames; all on its way is struck once
     c, G, L = me.c, me.guest, me.level; f = me.f; G.to(look, k, 'snap'); done = []; r = look.a[0]
     for i in range(k + 3):
@@ -153,7 +160,7 @@ def push(me, dx, n):                                  # he leans on it, it goes 
     for i in range(n):
         a = dx / n * (1 + math.sin(i / n * math.tau * round(n / 13) - 1.6)); me.x += a; tv.p[0] += a; w += abs(a); q = i / 13 * math.tau
         me.p = P(near=(9, -9), far=(8, -7), lean=.42 if dx > 0 else -.3, sink=2.6 + .5 * math.sin(q), head=(1, 1), feet=((-5 + 3 * math.sin(q), min(0, -1.4 * math.cos(q))), (3 - 3 * math.sin(q), min(0, 1.4 * math.cos(q)))))
-        if w > 1: rut(me.c, tv.p[0] - me.f * tv.w * .4, me.y + 1, w, L); w = 0; i % 3 == 0 and me.c.burst('uwk', tv.p[0] + me.f * tv.w * .3, me.y + 2, 0, 2, .9, lift=1, shape='chip', rest=14, glow=False)
+        if w > 1: rut(me.c, tv.p[0] - me.f * tv.w * .4, me.y + 1, w, L); w = 0; i % 3 == 0 and me.c.burst('uwg', tv.p[0] + me.f * tv.w * .3, me.y + random.uniform(0, 4), 0, 2, .9, lift=1, shape='chip', rest=8, glow=False)
         yield
 def held(me, foes, dx, n=52):                         # each hand closes on one and holds it off the ground; every bite of the noise costs it, he leans on the set and pushes
     c, G, L = me.c, me.guest, me.level; f = me.f; B = G.base(); keys.press('light'); keys.stick(1 if dx > 0 else -1); G.sway = 0; me.calm = False
@@ -215,7 +222,7 @@ def leap(me, far, back=False):                        # heavy: he throws himself
         while d > 0:
             v = v0 * (.8 + .3 * abs(math.sin(pos['q']))); pos['x'] += v * way * f; d -= v; pos['q'] += (.95, .85, .62)[L - 1]; pos['grow'] = min(1, pos['grow'] + .16); pos['k'] += 1; meet(way)
             X = x0 + pos['x'] * f
-            if pos['k'] % (4 if L < 3 else 5) == 0: c.burst('uwk' if L < 3 else 'kwn', X, me.y + 3, 0, 2 + L, 1.2, 180 if way > 0 else 0, 70, lift=1.3, shape='chip', rest=16, glow=False); L == 3 and (paw(c, X + 20 * way, me.y + 4, way), setattr(c, 'jolt', max(c.jolt, 3)))
+            if pos['k'] % (4 if L < 3 else 5) == 0: c.burst('uwg' if L < 3 else 'gwn', X, me.y + 3 + random.uniform(-3, 2), 0, 2 + L, 1.2, 180 if way > 0 else 0, 70, lift=1.3, shape='chip', rest=16, glow=False); L == 3 and (paw(c, X + 20 * way, me.y + 4, way), setattr(c, 'jolt', max(c.jolt, 3)))
             yield
     g = run(far, f); i = 0
     for _ in g:
@@ -278,7 +285,7 @@ def eat(me, foes, stages, far=74):                    # heavy held: a stage, a f
     tv.m = 'near' if L < 3 else 'snow'; G.to(Look(0, a=(3, 1), b=None if L == 1 else (2, -2), oa=.2, ob=.2), 7, 'both'); yield from me.play(Key(lean, 7, 0, 'both')); tv.m = 'snow'; G.sway = 0
     for i in range(stages):
         q = foes[i]; gx, gy = G.at(); h = ((q.x - gx) * f, q.y - q.high * .8 - gy); two = L > 1; G.to(Look((3, 6, 10)[L - 1], 0, a=(h[0], h[1] - 2), b=(h[0] - 4, h[1] + 3) if two else None, oa=1, ob=1, jaw=1), 3, 'snap'); yield from wait(3); q.hit(0, stun=60, size=.8); q.held_ = True; q.vx = q.vy = q.vu = 0; noisy(q, 40); c.stop = 1; c.jolt = 3; x0, y0 = q.x, q.y; r0 = h[0]; near_ = 13 + 3 * L
-        for j in range(8): e = EASE['into']((j + 1) / 8); r = lerp(r0, near_, e); q.x = gx + r * f; q.y = lerp(y0, me.y + 2, e); q.lift = lerp(0, max(0, B - 11), e); G.job = None; G.q = Look(lerp((3, 6, 10)[L - 1], 0, e), 0, a=(r, lerp(h[1] - 2, -1, e)), b=(r - 3, lerp(h[1] + 3, 3, e)) if two else None, oa=.4, ob=.4, jaw=1); q.stunned = 30; j % 2 == 0 and q.lift < 2 and c.burst('uwk', q.x, q.y, 0, 2, .9, lift=1, shape='chip', rest=12, glow=False); yield
+        for j in range(8): e = EASE['into']((j + 1) / 8); r = lerp(r0, near_, e); q.x = gx + r * f; q.y = lerp(y0, me.y + 2, e); q.lift = lerp(0, max(0, B - 11), e); G.job = None; G.q = Look(lerp((3, 6, 10)[L - 1], 0, e), 0, a=(r, lerp(h[1] - 2, -1, e)), b=(r - 3, lerp(h[1] + 3, 3, e)) if two else None, oa=.4, ob=.4, jaw=1); q.stunned = 30; j % 2 == 0 and q.lift < 2 and c.burst('uwg', q.x, q.y + random.uniform(-3, 3), 0, 2, .9, lift=1, shape='chip', rest=12, glow=False); yield
         swallow(me, q); q in c.foes and c.foes.remove(q); G.to(Look(0, a=(1, 0), b=(1, 0) if two else None, oa=.1, ob=.1), 3, 'both'); yield from wait(3); G.q = Look(); G.job = None; yield from wait(6); tv.flash = 1; knock(tv, -5); taken.append(q); seen and tv.extra.remove(seen); seen = inmate(me, taken); tv.extra.append(seen); keys.stage(i + 1); G.q = Look(); G.job = None; c.jolt = 2; yield from wait(7)
     yield from wait(4); tv.extra.remove(seen); tv.m = 'line'; yield from wait(2); tv.m = 'dark'; tv.lit = 0; keys.say('the glass goes dark'); yield from wait(7)
     for i in range(1 + L):                            # something is done to them in there
@@ -288,11 +295,11 @@ def eat(me, foes, stages, far=74):                    # heavy held: a stage, a f
     yield from wait(4); tv.m = 'line'; yield from wait(3); tv.m = 'dark'; yield from me.play(Key(BEHIND[L], 11, -me_off(me), 'both')); me.p = BEHIND[L]; me.calm = True; me.count = 0; yield from wait(14); tv.m = 'snow'; tv.lit = 1; G.sway = 1; yield from wait(6); tv.m = 'who'
 def me_off(me): return -1
 def spat(me, q, gx, i, far):
-    c, f = me.c, me.f; q.hidden = False; q.x, q.y = gx + 4 * f, me.y + 2; q.lift = max(3, me.guest.base() - 9); q.held_ = False; q.hits = 0; q.stunned = 60; noisy(q, 70); c.foes.append(q); past = []; vx = (6.2, 6.8, 7.4)[me.level - 1] * f; vy = (0, -.55, .6)[i % 3]; x0 = q.x; q.grip = me; q.turn = 0; up = 1.2
+    c, f = me.c, me.f; q.hidden = False; q.x, q.y = gx + 4 * f, me.y + 2; q.lift = max(3, me.guest.base() - 9); q.held_ = False; q.hits = 0; q.stunned = 60; noisy(q, 70); c.foes.append(q); past = []; vx = (6.2, 6.8, 7.4)[me.level - 1] * f; vy = (0, .6, -.55)[i % 3]; x0 = q.x; q.grip = me; q.turn = 0; up = 1.2
     def lines(k, sc): not q.hidden and past.append((c.t, {(x + round(q.x), y + round(q.y - q.lift)): v for (x, y), v in q.cell().px.items()}, (q.x, 0))); del past[:-6]; trail(sc, past, c.t, 1)
     fx(c, 40, lines); met = None
     while abs(q.x - x0) < far + 9 * i and not met:
-        q.x += vx; q.y += vy; q.lift = max(0, q.lift + up); up -= .28; q.turn += 24 * f; met = next((o for o in c.foes if o is not q and not o.hidden and o.grip is None and abs(o.x - q.x) < 13 and abs(o.y - q.y) < 11), None); yield
+        q.x += vx; q.y += vy; q.lift = max(0, q.lift + up); up -= .28; q.turn += 24 * f; met = next((o for o in c.foes if o is not q and not o.hidden and o.grip is None and o.hits < 9 and abs(o.x - q.x) < 13 and abs(o.y - q.y) < 11), None); yield
     q.grip = None; q.turn = 0; c.stop = 2; c.jolt = max(c.jolt, 6); burst_(c, q.x, q.y + 1, .62 + .1 * me.level); c.thud(q.x, q.y, .9); smash(q, f, 2, 9)
     if met: met.hits += 9; noisy(met, 20); met.hit(3 * f, up=2.4, spin=18 * f, stun=26, size=1.5); yield from wait(9); smash(met, f, 2, 9)
 def start(L, x=None, y=60): c, me, tv = begin(L, x or (48, 42, 34)[L - 1], y, stands=True); me.count = 0; Guest(me); return c, me, (me.x, me.y)
@@ -300,19 +307,19 @@ def home(me, x):                                      # it goes back in, he pull
     keys.say(); [setattr(f, 'way', (216, f.y)) or setattr(f, 'speed', 2.6) for f in me.c.foes]; me.guest.q.a and (yield from go_in(me))
     if abs(x - me.x) > 1: yield from push(me, x - me.x, 14 + round(abs(x - me.x))); yield from me.play(Key(BEHIND[me.level], 6, 0, 'both'))
     me.x = x; me.tv.stood(); me.p = BEHIND[me.level]; me.calm = True; yield from wait(12)
-def spot_(me, n, dy=0, back=0): return lambda: (me.guest.at()[0] + REACH[me.level][n - 1] - 2 - back, me.y + 2 + dy)
+def spot_(me, n, dy=0, back=0): return lambda: (me.guest.at()[0] + REACH[me.level][n - 1] - 2 - back + 11 * max(0, n - 1 - me.count), me.y + 2 + dy)
 def b(L):
-    c, me, X0 = start(L); [mob(c, 192 + 26 * i, y, spot_(me, i + 1, dy), 2.7) for i, (y, dy) in enumerate(((62, 0), (55, -4), (68, 4)))]
+    c, me, X0 = start(L); [mob(c, 192 + 26 * i, y, spot_(me, i + 1, dy), 2.7) for i, (y, dy) in enumerate(((62, 0), (54, -8), (69, 7)))]
     def go():
         keys.say('light: he strikes it, a hand comes out'); yield from wait(26); yield from light(me); keys.say('again: the whole arm'); yield from light(me); keys.say('again: to the waist, and it stays out'); yield from light(me)
         N = [mob(c, 190 + 16 * i, 60 + (0, 5)[i], (lambda i=i: (me.guest.at()[0] + (31, 40, 54)[L - 1] + 17 * i, me.y + 2 + (0, 3)[i])), 3.4) for i in range(1 if L == 1 else 2)]; yield from wait(24 - 4 * L); keys.say('light held: it holds on, and he pushes'); yield from held(me, N[::-1], (10, 8, 6)[L - 1], (44, 48, 52)[L - 1])
         [mob(c, x, y, lambda dx=dx, dy=dy: (me.guest.at()[0] + dx, me.y + 2 + dy), 3) for x, y, dx, dy in ((190, 60, 38, 0), (206, 52, 56, -6), (222, 70, 72, 6))[:1 + L]]; yield from wait(24); keys.say(('heavy: it leaps out and runs through them', 'heavy: out, through them, and back in', 'heavy: all of it comes out')[L - 1]); yield from leap(me, (72, 70, 74)[L - 1], L == 2); yield from home(me, X0[0])
     return ended(c, go(), 372)
 def b_in(L):
-    c, me, X0 = start(L); F = [mob(c, 190 + 15 * i, 60 + (0, -5, 5)[i], (lambda i=i: (me.guest.at()[0] + (24, 32, 42)[L - 1] + 14 * i, me.y + 2 + (0, -5, 5)[i])), 2.8) for i in range(L)]
+    c, me, X0 = start(L); F = [mob(c, 190 + 18 * i, 60 + (0, -7, 6)[i], (lambda i=i: (me.guest.at()[0] + (24, 32, 42)[L - 1] + 17 * i, me.y + 2 + (0, -7, 6)[i])), 2.8) for i in range(L)]
     def go():
         keys.say('heavy held: it pulls one in' if L == 1 else 'heavy held: it pulls them in'); yield from wait(30); c.go(after((44, 74, 104)[L - 1], late())); yield from eat(me, F, L, (62, 62, 58)[L - 1]); yield from home(me, X0[0])
-    def late(): [mob(c, 194 + 14 * i, 61 + (0, 8)[i], (lambda i=i: (me.guest.at()[0] + 56 + 12 * i, me.y + 2 + (0, 7)[i])), 1.6) for i in range(1 + (L > 1))]; yield
+    def late(): [mob(c, 194 + 18 * i, 58 + (0, 14)[i], (lambda i=i: (me.guest.at()[0] + 56 + 10 * i, me.y + 2 + (-6, 9)[i] * (L > 1))), 1.6) for i in range(1 + (L > 1))]; yield
     return ended(c, go(), 280)
 def b_big(L):                                         # too big for the glass: it hangs on its neck and turns it to snow; then it goes in at the front and out at the back
     c, me, X0 = start(L); f = mob(c, 194, 60, lambda: (me.guest.at()[0] + 38, me.y + 1), 3.2, True); G = me.guest; B = G.base()

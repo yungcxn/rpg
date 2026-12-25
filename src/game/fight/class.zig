@@ -69,7 +69,13 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .thunder = @import("weapon/thunder.zig"),
     .fire = @import("weapon/fire.zig"),
     .glove = @import("weapon/glove.zig"),
-    .claws = fight_form_wolf.claws,
+    .claws = fight_form_wolf.files.get(.claws),
+    .night = fight_form_wolf.files.get(.night),
+    .jaw = fight_form_wolf.files.get(.jaw),
+    .tree = fight_form_wolf.files.get(.tree),
+    .bone = fight_form_wolf.files.get(.bone),
+    .howl = fight_form_wolf.files.get(.howl),
+    .ring = fight_form_wolf.files.get(.ring),
     .strikes = fight_form_leopard.strikes,
     .talons = fight_form_vampire.talons,
     .bats = @import("form/vampire/bats.zig"),
@@ -219,11 +225,11 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
                 @compileError(name ++ ": chains into " ++ @tagName(target) ++ ", not in the class");
         }
 
-        // blade moves cost stamina, spells mana (the howl costs wolf time, `Game`)
+        // blade moves cost stamina, spells mana
         if (move_spec.cast != .none and move_spec.cast != .own and move_spec.stamina != 0)
             @compileError(name ++ ": a cast for stamina");
         const spell = switch (move_spec.cast) {
-            .none, .howl, .own => false,
+            .none, .own => false,
             .fork, .fork_big, .twin_balls, .fire_circle, .inferno => true,
             .strike, .strike_big, .slap, .flick, .stomp, .stomp_full => true,
         };
@@ -302,7 +308,6 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         .thunder = 3,
         .fire = 2,
         .glove = 3,
-        .claws = 3,
         .strikes = 3,
         .talons = 3,
         .bats = 2,
@@ -344,8 +349,6 @@ test "a heavy chains into the second heavy and back; the light key goes to the o
         try std.testing.expectEqual(combat.Move.heavy2, spec(w, .heavy).chain_heavy);
         try std.testing.expectEqual(combat.Move.heavy, spec(w, .heavy2).chain_heavy);
         try std.testing.expectEqual(@as(?combat.Move, .light1), spec(w, .heavy2).chain);
-        try std.testing.expectEqual(spec(w, .heavy).motion == .pounce, w == .claws);
-        try std.testing.expectEqual(spec(w, .heavy2).motion == .pounce, w == .claws);
     }
 }
 
@@ -362,18 +365,6 @@ test "a riposte deals three of the class's heavies, untouchable and free" {
     }
     try std.testing.expectEqual(@as(u16, 60), spec(.hedgecutter, .riposte).damage);
     try std.testing.expectEqual(@as(u16, 90), spec(.bridgebreaker, .riposte).damage);
-}
-
-test "the claws: quick, the spell key howls, more stamina for less, a pounce" {
-    const claw = spec(.claws, .light1);
-    try std.testing.expect(claw.total() < spec(.hedgecutter, .light1).total());
-    try std.testing.expectEqual(@as(?combat.Move, .howl), spec(.claws, .light1).spell);
-    try std.testing.expectEqual(@as(?combat.Move, .howl), spec(.claws, .light3).spell);
-    try std.testing.expectEqual(combat.Cast.howl, spec(.claws, .howl).cast);
-    try std.testing.expect(spec(.claws, .heavy).step > spec(.hedgecutter, .heavy).step);
-    for ([_]combat.Move{ .heavy, .charge, .charged }) |m| {
-        try std.testing.expectEqual(combat.Motion.pounce, spec(.claws, m).motion);
-    }
 }
 
 test "a class takes the hedgecutter's base moves where its deltas are silent" {

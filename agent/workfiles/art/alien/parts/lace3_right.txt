@@ -1,0 +1,197 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat hum 0,0 1,0 0,0 -1,0 0,0 1,0 0,0 0,0
+beat ring 0,0 0,0 -1,0 0,0 1,0 0,0 0,0 0,0
+light 1 Wooooooo
+light 2 sWssssss
+light 3 ssWsssss
+light 4 sssWssss
+light 5 ssssWsss
+light 6 sssssWss
+light 7 ssssssWs
+light 8 sssssssW
+light 9 Wsssssss
+part legs at 29 35 z 1
+uuukk...
+uwwkk...
+uwwkkk..
+uwwkkk..
+uwwk.ww.
+uwk..ww.
+.uw..ww.
+.uw.kwk.
+.uw.ww..
+.uw.ww..
+.uw..w..
+.uwk.wwk
+part body at 27 28 move breath z 2 cover 1
+..uuk..
+.uwwkk.
+uwwwkkk
+uwwwkkk
+.uwwkk.
+..uwk..
+..uwk..
+part neck at 29 24 on body z 3
+..www
+..sso
+.www.
+.sso.
+www..
+part head at 21 12 on neck z 5
+....uuuuu.......
+..uuwwwwwuu.....
+uuwwwwwwwwwuo...
+wwwwwwwwwwwwuo..
+.wwwwwkwkkkkkoo.
+..wwwwkkwkkWWoo.
+...wwwwkuuukkuo.
+.....wwwuuuuuuoo
+......wwwuuuuuoo
+......wwwuoouuo.
+.......wwuouukk.
+.......wwuuuoo..
+........wwuuo...
+part bound at 21 14 on neck z 6
+1........
+1........
+.2.......
+..3......
+...3.....
+....4....
+.....5...
+......6..
+.......6.
+.......7.
+........8
+part armfar at 33 30 on body z 1
+w........
+ww.......
+.ww......
+.kwk.....
+..ww.....
+...ww.w.w
+...kwwk.w
+....wwwkk
+......wwk
+part reins at 34 27 on body z 0
+8.4.....
+7.3.....
+.6.2....
+..5.9...
+..4.8...
+...3.7..
+....2.6.
+....9.5.
+.....9.5
+part arm at 17 29 on body z 7
+..........uuk
+.........uwk.
+.........uw..
+........uwk..
+.......uwk...
+......uwk....
+u.w.wwwk.....
+u.w.wwk......
+uuwwkk.......
+.uwwk........
+part fan at 6 9 on body z 0
+...o..................
+...o..................
+....o.................
+.....o................
+......o...............
+.......o..............
+........o.............
+.........o............
+..........o...........
+..........o...........
+...........o..........
+............o.........
+.............o........
+..............o.......
+...............o......
+...............o......
+................o.....
+.................o....
+..................o...
+...................o..
+....................o.
+............oooooooooo
+oooooooooooo..........
+part string0a at 22 24 on body z -1
+9
+part string0m at 21 25 on body z -1 move hum
+2
+3
+4
+5
+6
+part string0b at 21 30 on body z -1
+7
+part string1a at 17 19 on body z -1
+.3
+3.
+4.
+part string1m at 16 22 on body z -1 move ring
+.4
+.5
+.6
+.6
+.7
+.7
+8.
+part string1b at 16 29 on body z -1
+9
+9
+2
+part string2a at 13 14 on body z -1
+.5
+.5
+5.
+6.
+part string2m at 12 18 on body z -1 move hum
+.6
+.7
+.7
+.8
+.8
+9.
+9.
+9.
+2.
+2.
+part string2b at 11 28 on body z -1
+.3
+.3
+.4
+4.
+part string3a at 9 10 on body z -1
+.7
+7.
+7.
+8.
+8.
+part string3m at 7 15 on body z -1 move ring
+..8
+..9
+..9
+..9
+.2.
+.2.
+.3.
+.3.
+.3.
+.4.
+.4.
+4..
+part string3b at 7 27 on body z -1
+5
+5
+5
+6
+6
+part harp at 18 31 on body z -1
+2...6
+4...8
+6...2
+8...4

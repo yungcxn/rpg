@@ -417,7 +417,7 @@ def sea_floor():
     filled = (full > b) & (full < 999); full[full == 999] = LAND; out = full-np.where(pool & (full < LAND), np.minimum(2*nd.distance_transform_edt(pool), 5).astype(int), 0)*(full >= FLOOR_ZERO+10)
     print('floor: tiles', int(((out < LAND) & ~none).sum()), 'tiles in holes, filled', int((filled & ~pool).sum()), 'by at most', int((full-b)[filled & ~pool].max(initial=0)), 'over 3', int(((full-b > 3) & filled & ~pool).sum()), 'pool tiles', int(pool.sum()))
     # a lone tree of the wood stands out in the flat: its tile lies as high as the flat round it, else a dry square stays in the flood
-    sides = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]]); wet_ = (out < LAND).astype(int); trunk = (k >= K['wood_mixed']) & (k <= K['wood_shore']) & (out == LAND) & (nd.convolve(wet_, sides, mode='constant') >= 3)
+    sides = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]]); wet_ = (out < LAND).astype(int); trunk = ((k >= K['wood_mixed']) & (k <= K['wood_shore']) | (k == K['tree'])) & (out == LAND) & (nd.convolve(wet_, sides, mode='constant') >= 3)
     out = np.where(trunk, nd.convolve(out*wet_, sides, mode='constant')//np.maximum(nd.convolve(wet_, sides, mode='constant'), 1), out); print('lone trunks in the flood', int(trunk.sum()))
     return out.astype(np.uint8), dict(sea=sea, ebb=ebb, flat=flat, beach=beach, hill=hill, marsh=marsh, pool=pool, tidal=tidal)
 def since_low(level, flood):

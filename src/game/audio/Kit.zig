@@ -15,9 +15,6 @@ roll: Cue = .{},
 hop: Cue = .{},
 // the swing a move starts with (the fighter's own sound)
 strike: std.enums.EnumArray(combat.Move, Cue) = .initFill(.{}),
-// a pounce: the leap as the blade comes out, the landing as it goes in
-leap: ?Cue = null,
-landing: ?Cue = null,
 // where a dash comes down (the human's has none)
 dash_land: ?Cue = null,
 hit: std.enums.EnumArray(StrikeTarget, Cue) = .initFill(.{}),
@@ -35,8 +32,6 @@ pants_after_run: bool = false,
 torn: ?recipe.Id = null,
 // over the turn's footfall: the claws digging in
 pivot: ?recipe.Id = null,
-// on the charged leap
-roar: ?recipe.Id = null,
 
 pub const Cue = struct {
     // speed in 1/`Mixer.pitch_unit` (the layer keeps its own pitch)

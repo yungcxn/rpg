@@ -25,6 +25,7 @@ stops_n: u8 = 0,
 stop: u8 = 0,
 // who hangs on the spikes, in the order caught
 hooked: [stops_most]?u8 = @splat(null),
+strays: [stops_most]u8 = @splat(0),
 next_bite: u32 = 0,
 nth: u8 = 0,
 // home by its own way, not put away: he stands there a moment with it
@@ -33,8 +34,7 @@ caught: bool = false,
 against: ?u8 = null,
 // foes the loose wheel struck on this way
 struck: Mobs.Set = .empty,
-flights: [flights_most]Toss = @splat(.{}),
-next_flight: u8 = 0,
+tosses: Tosses = .{},
 marks: [marks_most]Mark = @splat(.{}),
 next_mark: u8 = 0,
 // the ground it went over, a new spot takes the oldest's place
@@ -58,6 +58,7 @@ const Mobs = @import("../../entity/Mobs.zig");
 const Scene = @import("../Scene.zig");
 const Context = @import("Context.zig");
 const arm_sound = @import("arm_sound.zig");
+const Tosses = @import("Tosses.zig");
 const foe = @import("foe.zig");
 const course = @import("Wheel/course.zig");
 const recall = @import("Wheel/recall.zig");
@@ -65,7 +66,6 @@ const drive = @import("Wheel/drive.zig");
 const blow = @import("Wheel/blow.zig");
 
 pub const stops_most = 3;
-pub const flights_most = 8;
 const marks_most = 32;
 const spots_most = 96;
 pub const trail_ticks = 12;
@@ -121,8 +121,6 @@ const spot_px = 5;
 const motor_voice = 1;
 
 const Seen = struct { move: combat.Move, ticks: u32 };
-const Toss = struct { live: bool = false, mob: u8 = 0, tick: u32 = 0, up: f32 = 0, ticks: u16 = 1 };
-
 /// `gnaw`: one more bite in the cut a `bite` opened, it leaves none of its own
 pub const Kind = enum {
     bite,
@@ -184,7 +182,7 @@ pub fn reset(self: *Wheel, context: Context) void {
     self.goes_home();
     self.heat = 0;
     self.seen = null;
-    for (&self.flights) |*one| one.live = false;
+    self.tosses.clear();
     for (&self.marks) |*one| one.live = false;
     for (&self.spots) |*one| one.live = false;
 }
@@ -216,11 +214,8 @@ pub fn warm(self: *const Wheel) u2 {
 
 /// px mob i is thrown or carried up now
 pub fn height(self: *const Wheel, i: usize, tick: u32) f32 {
-    for (&self.flights) |*toss| {
-        if (!toss.live or toss.mob != i) continue;
-        const u = course.share(tick -| toss.tick, toss.ticks);
-        return if (u < 1) toss.up * 4 * u * (1 - u) else 0;
-    }
+    const thrown = self.tosses.height(i, tick);
+    if (thrown > 0) return thrown;
     for (self.hooked) |one| if (one == @as(u8, @intCast(i))) return 1;
     return 0;
 }

@@ -63,6 +63,7 @@ split: Split = .{},
 probe: Probe = .{},
 tints: [layout.tints_max][16]u4,
 mix: [16]u4,
+stiff: [16]u4,
 
 /// validate: the vulkan validation layer, in a debug build only
 pub fn init(
@@ -170,6 +171,7 @@ pub fn init(
         .ms_per_timestamp_tick = props.limits.timestampPeriod / ns_per_ms,
         .tints = config.tints,
         .mix = config.mix,
+        .stiff = config.stiff,
     };
 }
 
@@ -199,6 +201,7 @@ pub fn reload_art(self: *@This(), config: draw.Config) vk_result.Error!void {
     try self.resources.reload_art(self.queue.graphics, self.command, &config);
     self.tints = config.tints;
     self.mix = config.mix;
+    self.stiff = config.stiff;
 }
 
 // the counter bits of the graphics queue's family, 0 for none
@@ -626,7 +629,7 @@ pub fn render(self: *@This(), drawn: draw.Frame) vk_result.Error!void {
         &push,
         drawn.sprites,
         drawn.lights,
-        layout.Remaps.of(drawn.warm, &self.tints, &self.mix),
+        layout.Remaps.of(drawn.warm, &self.tints, &self.mix, &self.stiff),
         drawn.veil,
         fit_now.viewport,
         .{

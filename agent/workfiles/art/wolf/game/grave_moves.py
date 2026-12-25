@@ -8,7 +8,12 @@ class Hole(B.Grave):
 class Eye:
     def __init__(s): s.L = {'': {}, 'back': {}, 'mound': {}, 'stick': {}, 'brow': {}}
     def put(s, c, x, y, z=0, **k):
-        if z == -6: x = y = 0                        # the brow stands 14 px ahead of the hole and 33 behind it, a sprite of its own place
+        if z == -6:
+            x = y = 0                        # the brow stands 14 px ahead of the hole and 33 behind it, a sprite of its own place
+            c = types.SimpleNamespace(px={p: 'w' if v == 'g' and any((p[0] + a, p[1] + b) not in c.px for a, b in ((1, 0), (-1, 0), (0, -1))) else v for p, v in c.px.items()})      # the land is as green as his turf: its edge is closed
+            for a, b in list(c.px):              # and its dark side bears tufts
+                tuft = ((a - 1, b - 1), (a, b), (a + 1, b - 1))
+                if (a // 9 * 5 + b // 6 * 3) % 4 < 2 and a % 9 == b // 6 % 2 * 4 and b % 6 == 3 and all(c.px.get((p, q + d)) == 'g' for p, q in tuft for d in (-1, 0, 1)): c.px.update({p: 'l' for p in tuft})
         s.L['back' if z == -9 else 'brow' if z == -6 else 'stick' if z == .3 else ''].update({(round(a + x), round(b + y)): v for (a, b), v in c.px.items()})
     def flat(s, c, x, y): s.L['mound'].update({(round(a + x), round(b + y)): v for (a, b), v in c.px.items()})
 def shot(level, f, up, shut, arm, ext, curl, stuck, shake, t, age):

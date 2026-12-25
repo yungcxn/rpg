@@ -141,6 +141,7 @@ const Libs = struct {
     pirate_pack: *std.Build.Module,
     crew_pack: *std.Build.Module,
     player_pack: *std.Build.Module,
+    wolf_pack: *std.Build.Module,
     // the art libs (tool/art.zig) the build's bakes and the agent's tools share
     art: *std.Build.Module,
     // -Ddev (kb/design/code.txt dev mode): the exe plus the game library it reloads, F1/F2/F3,
@@ -206,6 +207,12 @@ const Libs = struct {
             }),
             .player_pack = b.createModule(.{
                 .root_source_file = b.path("src/game/art/player/pack.zig"),
+                .imports = &.{
+                    .{ .name = "blob", .module = blob },
+                },
+            }),
+            .wolf_pack = b.createModule(.{
+                .root_source_file = b.path("src/game/art/form/wolf/pack.zig"),
                 .imports = &.{
                     .{ .name = "blob", .module = blob },
                 },
@@ -312,6 +319,8 @@ const Bodies = struct {
     pirate_pack: std.Build.LazyPath,
     crew_pack: std.Build.LazyPath,
     player_pack: std.Build.LazyPath,
+    wolf_clips: std.Build.LazyPath,
+    wolf_frames: std.Build.LazyPath,
     tool: *std.Build.Module,
 };
 
@@ -325,6 +334,7 @@ fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
         .{ .name = "pirate_pack", .module = libs.pirate_pack },
         .{ .name = "crew_pack", .module = libs.crew_pack },
         .{ .name = "player_pack", .module = libs.player_pack },
+        .{ .name = "wolf_pack", .module = libs.wolf_pack },
         engine.get("shader/layout.zig"),
         engine.get("sheet/body_runs.zig"),
     });
@@ -349,11 +359,17 @@ fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
         run.addPrefixedFileArg("--player=", b.path(b.fmt("assets/player/{s}.png", .{level})));
     }
     run.addPrefixedFileArg("--player_marks=", b.path("assets/player/bodies.txt"));
+    for (names_in(b, "assets/wolf", ".png")) |set| {
+        run.addPrefixedFileArg("--wolf=", b.path(b.fmt("assets/wolf/{s}.png", .{set})));
+        run.addPrefixedFileArg("--marks=", b.path(b.fmt("assets/wolf/{s}.txt", .{set})));
+    }
     return .{
         .store = run.addPrefixedOutputFileArg("--out_bodies=", "bodies.bin"),
         .pirate_pack = run.addPrefixedOutputFileArg("--out_pirate=", "pirate_pack.bin"),
         .crew_pack = run.addPrefixedOutputFileArg("--out_crew=", "crew_pack.bin"),
         .player_pack = run.addPrefixedOutputFileArg("--out_player=", "player_pack.bin"),
+        .wolf_clips = run.addPrefixedOutputFileArg("--out_wolf_clips=", "wolf_clips.bin"),
+        .wolf_frames = run.addPrefixedOutputFileArg("--out_wolf_frames=", "wolf_frames.bin"),
         .tool = tool,
     };
 }
@@ -374,6 +390,8 @@ const Blobs = struct {
     pirate_pack: std.Build.LazyPath,
     crew_pack: std.Build.LazyPath,
     player_pack: std.Build.LazyPath,
+    wolf_clips: std.Build.LazyPath,
+    wolf_frames: std.Build.LazyPath,
 
     fn embed(blobs: Blobs, m: *std.Build.Module) void {
         inline for (@typeInfo(Blobs).@"struct".field_names) |field| {
@@ -413,10 +431,6 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
     const sheet_bin = run_sheet.addOutputFileArg("colors.bin");
     const material_bin = run_sheet.addOutputFileArg("material.bin");
 
-    const menu_tool = host_module(b, "tool/menu.zig", .fast, bake_imports);
-    const run_menu = run_tool(b, "menu", menu_tool);
-    run_menu.addFileArg(pngs.menu);
-
     const ink_tool = host_module(b, "tool/ink.zig", .fast, &.{
         .{ .name = "blob", .module = libs.blob },
         .{ .name = "png", .module = libs.png },
@@ -432,6 +446,13 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
     const bodies = pack_bodies(b, libs, engine);
     const recipes = recipes_module(b, engine);
     const world = overworld(b, libs, engine, recipes, sheet_bin);
+
+    const menu_tool = host_module(b, "tool/menu.zig", .fast, bake_imports);
+    menu_tool.addImport("map_page", file_module(b, "src/game/art/menu/map_page.zig"));
+    const run_menu = run_tool(b, "menu", menu_tool);
+    run_menu.addFileArg(pngs.menu);
+    run_menu.addFileArg(world.picture);
+
     const run_sfx = run_tool(b, "sfx", host_module(b, "tool/sfx.zig", .debug, &.{
         .{ .name = "recipe", .module = recipes },
         engine.get("audio/adpcm.zig"),
@@ -463,6 +484,8 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
             .pirate_pack = bodies.pirate_pack,
             .crew_pack = bodies.crew_pack,
             .player_pack = bodies.player_pack,
+            .wolf_clips = bodies.wolf_clips,
+            .wolf_frames = bodies.wolf_frames,
         },
         .grids = world.grids,
         .derive = pngs.tool,
@@ -473,7 +496,11 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
     };
 }
 
-const OverworldFiles = struct { lists: std.Build.LazyPath, grids: std.Build.LazyPath };
+const OverworldFiles = struct {
+    lists: std.Build.LazyPath,
+    grids: std.Build.LazyPath,
+    picture: std.Build.LazyPath,
+};
 
 // map.zig runs natively in tool/overworld.zig, the game embeds its lists and links its grids; the
 // tool roots a host sim, but analysis is lazy: the map reaches the sheet blob alone (tile
@@ -508,6 +535,7 @@ fn overworld(
     return .{
         .lists = run.addOutputFileArg("overworld.bin"),
         .grids = run.addOutputDirectoryArg("grids").path(b, "grids.zig"),
+        .picture = run.addOutputFileArg("picture.bin"),
     };
 }
 
@@ -558,6 +586,8 @@ fn recipes_module(b: *std.Build, engine: tools_engine.Table) *std.Build.Module {
             engine.get("audio/layered.zig"),
             engine.get("audio/made/signal.zig"),
             engine.get("audio/made/Throat.zig"),
+            engine.get("audio/made/Call.zig"),
+            engine.get("audio/made/Gorge.zig"),
             engine.get("audio/made/matter.zig"),
             engine.get("audio/made/machine.zig"),
         },
@@ -712,8 +742,8 @@ fn tools(
     return .{ .px = px, .loud = loud, .listen = listen, .shot = shot, .page = page };
 }
 
-// the exhaustive walks (test/walk.zig): optimized, safety checks kept, in three shards side by
-// side: the two longest walks alone, the rest (they skip there) in the third
+// the exhaustive walks (test/walk.zig): optimized, safety checks kept, in four shards side by
+// side: the three longest walks alone, the rest (they skip there) in the fourth
 fn walks(
     b: *std.Build,
     test_step: *std.Build.Step,
@@ -721,8 +751,8 @@ fn walks(
     engine: tools_engine.Table,
     target: std.Build.ResolvedTarget,
 ) void {
-    const heavy_walks = [_][]const u8{ "player logic: ", "mob logic: " };
-    for ([_]?[]const u8{ null, heavy_walks[0], heavy_walks[1] }) |walk| {
+    const heavy_walks = [_][]const u8{ "player logic: ", "werewolf logic: ", "mob logic: " };
+    for ([_]?[]const u8{null} ++ heavy_walks) |walk| {
         const walk_options = b.addOptions();
         walk_options.addOption(bool, "skip_heavy", walk == null);
         const walks_mod = b.createModule(.{

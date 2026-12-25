@@ -90,7 +90,7 @@ const Folds = struct {
     }
 };
 
-fn shape(areas: []f32, open: f32, hump: f32, tight: f32) void {
+pub fn shape(areas: []f32, open: f32, hump: f32, tight: f32) void {
     const last: f32 = @floatFromInt(areas.len - 1);
     for (areas, 0..) |*area, i| {
         const x = @as(f32, @floatFromInt(i)) / last;

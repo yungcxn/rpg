@@ -11,7 +11,7 @@ def rows(l):
     for i, size in enumerate((.7, 1.02, 1.1, 1.18, 1.26)):
         c, shot = clawfx.tape(); trap.dents(quiet(c), 0, 0, l, size); c.t = 0; yield f'dents{i}', 'right', clawfx.gone(shot(0), i * 5 + 3)
     for n, size in (('skid', 1), ('skid_far', 1.6)):
-        c, shot = clawfx.tape(); trap.skid(quiet(c), 0, 0, -1, round(20 * size), .8 * size); px = {(-x, y): v for (x, y), v in shot(0).items()}; px = {(-abs(x), y): v for (x, y), v in px.items()}
+        c, shot = clawfx.tape(); trap.skid(quiet(c), 0, 0, -1, round(20 * size), .8 * size); px = {(-x, y): v for (x, y), v in shot(0).items()}; px = {(-abs(x), y): v for (x, y), v in px.items()}; px = {(x, y): v for (x, y), v in px.items() if -x >= 7 * noise2(y, 5, 11)}      # torn off ragged where he left, no straight edge
         yield n, 'right', clawfx.gone(px, 11)
         for f, s in (('down', 1), ('up', -1)): yield n, f, clawfx.gone({(y, round(x * .75) * s): v for (x, y), v in px.items()}, 11)
 if __name__ == '__main__': [clawfx.sheet(l, rows, 'jawfx') for l in (1, 2, 3)]

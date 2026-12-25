@@ -31,6 +31,8 @@ pub const Config = struct {
     tints: [layout.tints_max][16]u4 = @splat(std.simd.iota(u4, 16)),
     // each index in the second look a still sprite may mix in (Cell.ticks)
     mix: [16]u4 = std.simd.iota(u4, 16),
+    // each index in the look of a stiff sprite (sheet/cell.zig stiff)
+    stiff: [16]u4 = std.simd.iota(u4, 16),
 };
 
 pub const Frame = struct {

@@ -61,6 +61,25 @@ test "the water knows how far its bank is: none at land, whole px from there, no
     try t.expect(whole > 1000 and far > 0 and far < whole);
 }
 
+test "the flood comes up to what stands in it: a rail, a cliff's side; a tree has no dry square" {
+    const upper = struct {
+        fn of(at: [2]usize) layout.Cell {
+            return @bitCast(game_overworld.grids.cells[tile_of(at)][1]);
+        }
+    }.of;
+    for ([_][2]usize{ .{ 545, 836 }, .{ 547, 837 }, .{ 864, 888 } }) |at| {
+        try t.expectEqual(layout.Floor.land, game_overworld.grids.high[tile_of(at)]);
+        try t.expect(upper(at).present and upper(at).sway);
+    }
+    try t.expect(!upper(.{ 546, 836 }).sway);
+    const tree_in_the_flat = [2]usize{ 974, 341 };
+    try t.expect(game_overworld.grids.high[tile_of(tree_in_the_flat)] != layout.Floor.land);
+}
+
+fn tile_of(at: [2]usize) usize {
+    return at[1] * world_grid.w + at[0];
+}
+
 fn is_open_water(cells: [2]u32) bool {
     const ground: layout.Cell = @bitCast(cells[0]);
     const over: layout.Cell = @bitCast(cells[1]);

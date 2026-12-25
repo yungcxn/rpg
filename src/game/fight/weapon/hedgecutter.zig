@@ -5,7 +5,6 @@ const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
-const fight_form_wolf = @import("../form/wolf.zig");
 const fight_weapon_dreck = @import("dreck.zig");
 const branch_move = @import("../branch_move.zig");
 
@@ -198,7 +197,6 @@ pub const base_moves = combat.Table.init(.{
         .step = 0,
         .stamina = 4,
     },
-    .howl = fight_form_wolf.howl,
     .flurry = .{
         .windup = 1,
         .active = 3,

@@ -21,7 +21,7 @@ comptime {
         "buffer_waits", "hold",       "hold_heavy", "landed",   "charge_from",
         "since_roll",   "niche",      "form",       "morph_to", "weapon",
         "arms",         "since_run",  "rolling",    "sets",     "hats",
-        "swap_again",
+        "swap_again",   "beast",      "gain",
     }, .{
         .pos = "every step starts at walks.center (step_held): the logic is position free",
         .prev_pos = "every step starts at walks.center (step_held)",
@@ -33,10 +33,10 @@ comptime {
         .camera_lag = "the camera's trail, set by Game after the tick: the view only",
         .ledge_hop = "the walk's open ground has no ledge",
         .grip = "the walk has no mob to grip the player",
-        .scariness = "the wolf's cells: drawing only",
+        .scariness = "the wolf's body: his strips' ways (position only), the change's length " ++
+            "(one level walked)",
         .coat = "the vampire's body level: drawing, and the blood fed by systems outside update",
         .level = "the walk stays at the first: a tick more untouchable each (test_boot_fire.zig)",
-        .gain = "the held weapon's body row (drawing) and the rush's length (position only)",
         .pool = "the water his hat went through: drawing only",
         .reeled = "the walk hurts nothing: no knock ever starts",
         .tired = "the last input's bar, kept for drawing only",
@@ -73,6 +73,36 @@ const Key = struct {
     released: u3,
     momentum: u2,
     stuck: u16,
+    beast: BeastKey,
+};
+
+// read only in the werewolf's form: his weapon, how he stands with it, whose ticks go by its level
+const BeastKey = struct {
+    set: sim.fight_form_wolf.Set = .claws,
+    count: u2 = 0,
+    turn: u2 = 0,
+    gain: u2 = 0,
+    spent: bool = false,
+    // the breaths a move of the howl began with, no other weapon asks
+    from: u2 = 0,
+    // read only in the change of weapon
+    change: sim.FightFormWolfChange = .{},
+
+    // where his tree is comes from outside (`stances`); `halts`, `left`, `dark`: drawing only,
+    // `lean`: the way the long howl goes
+    fn of(player: *const sim.Player) BeastKey {
+        if (player.form != .wolf) return .{};
+        const how = player.beast.how;
+        return .{
+            .set = player.beast.held.set,
+            .count = how.count,
+            .turn = how.turn,
+            .gain = player.gain,
+            .spent = how.spent,
+            .from = if (player.beast.held.set == .howl) how.from else 0,
+            .change = if (player.mode == .swap) player.beast.change else .{},
+        };
+    }
 };
 
 fn key(player: *const sim.Player) Key {
@@ -127,14 +157,31 @@ fn key(player: *const sim.Player) Key {
         .momentum = if (attack) player.niche.momentum else 0,
         // a sticking blade's ticks in its mob (stuck_in), reset by every new move
         .stuck = if (attack) player.niche.stuck else 0,
+        .beast = .of(player),
     };
+}
+
+// where a tree of his may be on any tick: the run moves it, not his logic; other weapons have none
+fn stances(player: *const sim.Player) []const sim.WolfStand.Tree {
+    const planted = player.form == .wolf and player.beast.held.set == .tree;
+    return if (planted) std.enums.values(sim.WolfStand.Tree) else &.{.held};
+}
+
+// by night his night runs a tick twice now and then
+fn paces(player: *const sim.Player) []const bool {
+    const hastened = player.form == .wolf and player.beast.held.set == .night;
+    return if (hastened) &.{ false, true } else &.{false};
 }
 
 // a hold's ticks are read only against its full charge and its most (`Player.charging`): past the
 // full one they are all one state up to the last, which the walk steps too (`ages_at`)
 fn ticks_told(player: *const sim.Player) u32 {
     // an arm's held move runs until its key is let go: past its cancel tick no tick differs
-    if (arm_holds(player)) return @min(player.mode_ticks, player.spec().cancel_from);
+    if (arm_holds(player)) {
+        // the werewolf's change as they go on, each done with it by then (test below)
+        const told = if (player.form == .wolf) beast_told else player.spec().cancel_from;
+        return @min(player.mode_ticks, told);
+    }
     if (player.mode != .attack or !holding(player.move)) return player.mode_ticks;
     const charge = sim.class.by_weapon.getPtrConst(player.fighter()).charge;
     const last = charge.max - 1;
@@ -150,6 +197,31 @@ fn ages_at(player: *const sim.Player, out: *[2]u32) []const u32 {
     out[1] = charge.max - 1;
     const folded = player.mode_ticks > charge.full and player.mode_ticks < out[1];
     return out[0..if (folded) 2 else 1];
+}
+
+const beast_told = 160;
+
+test "werewolf logic: his held moves tell nothing new past the ticks the walk knows apart" {
+    for (std.enums.values(sim.fight_form_wolf.Set)) |set| for (0..3) |gain| {
+        var player = sim.Player.init(center);
+        player.form = .wolf;
+        player.gain = @intCast(gain);
+        player.beast.held.set = set;
+        const keys = player.keys() orelse continue;
+        for ([_]sim.combat.Key{ keys.light, keys.heavy }) |own| {
+            const held = own.hold orelse continue;
+            for (0..4) |count| {
+                player.beast.how.count = @intCast(count);
+                var told = player.beast;
+                for (0..beast_told) |tick| told.moves_on(held, false, @intCast(tick), gain);
+                var later = told;
+                for (beast_told..4 * beast_told) |tick| {
+                    later.moves_on(held, false, @intCast(tick), gain);
+                }
+                try std.testing.expectEqual(told.how, later.how);
+            }
+        }
+    };
 }
 
 // a stance a held key charges in
@@ -263,7 +335,7 @@ fn releases_at(
 fn relevant(player: sim.Player, input: sim.Player.Input) bool {
     const attack = player.mode == .attack;
     const unfinished = holding(player.move) or player.mode_ticks + 1 < player.spec().total();
-    const bows = player.mode == .swap and
+    const bows = player.mode == .swap and player.form == .pirate and
         player.mode_ticks + 1 < sim.fight_form_pirate.swap_ticks;
     if (bows and (input.run or input.morph)) return false;
     const midway = (attack and unfinished) or player.mode == .morph;
@@ -300,9 +372,11 @@ fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
         if (now.move == .parry and !now.shape().can_parry)
             return fail("a form parries that cannot", was, input, now);
     }
-    if (now.mode == .swap and now.mode_ticks >= sim.fight_form_pirate.swap_ticks)
+    if (now.form == .wolf) try check_beast(was, input, now);
+    const bows = now.mode == .swap and now.form != .wolf;
+    if (bows and now.mode_ticks >= sim.fight_form_pirate.swap_ticks)
         return fail("a bow past its end", was, input, now);
-    if (now.mode == .swap and now.form != .pirate)
+    if (bows and now.form != .pirate)
         return fail("a bow with no hat", was, input, now);
     if (now.mode == .roll and now.mode_ticks >= now.rolling.ticks)
         return fail("a roll past its end", was, input, now);
@@ -313,7 +387,9 @@ fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
         if (!upgrade and spec.mana > input.mana) {
             return fail("a spell without mana", was, input, now);
         }
-        if (!upgrade and input.tired and spec.stamina > 0 and move != .riposte)
+        // a hold let go goes off on an empty bar, free (the check above): its press was paid
+        const goes_free = upgrade or move == .riposte or arm_holds(&was);
+        if (!goes_free and input.tired and spec.stamina > 0)
             return fail("a paid move on an empty bar", was, input, now);
     }
     const freed = free(now.mode) or now.events.started != null or now.mode == .roll or
@@ -321,6 +397,27 @@ fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
     const swaps_none = was.shape().weapon != null and was.shape().sets == .none;
     if (now.events.swapped and (swaps_none or !freed))
         return fail("a swap outside a free stance", was, input, now);
+}
+
+// the werewolf's change of weapon: never past the end of its half, the old one his until it is off
+// him, from there on the new one; his weapon changes by nothing else
+fn check_beast(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fail!void {
+    const beast = &now.beast;
+    if (now.mode != .swap) {
+        const own = was.beast.held.set == beast.held.set;
+        return if (own) {} else fail("a weapon changed outside its change", was, input, now);
+    }
+    const level = beast_level(&now);
+    if (now.mode_ticks >= beast.change.ticks_of(level))
+        return fail("a change of weapon past its half", was, input, now);
+    const is_off = beast.change.is_off(now.mode_ticks, level);
+    const his = if (is_off) beast.change.to else beast.change.from;
+    if (beast.held.set != his)
+        return fail("the weapon he has is not the change's", was, input, now);
+}
+
+fn beast_level(player: *const sim.Player) u2 {
+    return @intCast(player.scariness);
 }
 
 // the form rules: a form changes only where a change ends; a tap starts the change into the
@@ -390,8 +487,8 @@ fn arm_holds(player: *const sim.Player) bool {
 }
 
 // the cyborg's arms: a class that releases starts only its levels' moves and its heavy, none past
-// the arm's level, and no other class starts one; a swap lands on an owned arm; a hold never
-// counts past its arm's top
+// the arm's level, and no other class starts one (the werewolf's weapons go by those names too); a
+// swap lands on an owned arm; a hold never counts past its arm's top
 fn check_arms(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fail!void {
     if (now.events.started) |move| {
         const level = load.stage_of_move(move);
@@ -401,7 +498,7 @@ fn check_arms(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
             }
             if (level > load.cap(now.arms.levels.get(now.arms.held)))
                 return fail("a release past its arm's level", was, input, now);
-        } else if (level != 0) {
+        } else if (level != 0 and now.form != .wolf) {
             return fail("a release from a class that holds none", was, input, now);
         }
     }
@@ -563,9 +660,13 @@ const Worker = struct {
                 var holds: [load.stages + 1]u16 = undefined;
                 var ages: [2]u32 = undefined;
                 const aged = ages_at(&queued, &ages);
-                for (aged) |age| for (releases_at(player, input, &holds)) |held| {
+                for (aged) |age| for (releases_at(player, input, &holds)) |held| for (
+                    stances(&player),
+                ) |tree| for (paces(&player)) |twice| {
                     var from = player;
                     from.mode_ticks = age;
+                    from.beast.how.tree = tree;
+                    input.twice = twice;
                     const next = step_held(from, input, held);
                     self.steps += 1;
                     try check_step(from, input, next);
@@ -651,6 +752,61 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
         });
     }
     try std.testing.expectEqual(rows_total(), cover.count());
+}
+
+test "werewolf logic: each weapon at each level, however he stands with it" {
+    if (walk_options.skip_heavy) return error.SkipZigTest;
+    var cover: Cover = Cover.empty;
+    for (std.enums.values(sim.fight_form_wolf.Set)) |set| for (0..3) |gain| {
+        var beast = sim.Player.init(center);
+        beast.form = .wolf;
+        beast.scariness = @intCast(gain + 1);
+        beast.gain = @intCast(gain);
+        beast.beast.held.set = set;
+        beast.beast.held.levels.set(set, 1);
+        const own = try walk_from(beast, .{}, &cover);
+        std.debug.print("werewolf {t} {d} walk: {d} states, {d} transitions\n", .{
+            set, gain + 1, own.states, own.steps,
+        });
+        try std.testing.expect(own.states > 100);
+    };
+}
+
+test "werewolf logic: the change of weapon, from each to each, cut or turned at any tick" {
+    if (walk_options.skip_heavy) return error.SkipZigTest;
+    var states: usize = 0;
+    for (1..4) |level| for (std.enums.values(sim.fight_form_wolf.Set)) |set| {
+        var beast = sim.Player.init(center);
+        beast.form = .wolf;
+        beast.scariness = @intCast(level);
+        beast.gain = @intCast(level - 1);
+        beast.beast.held = .{ .set = set, .levels = .initFill(1) };
+        var ways: [2]sim.Player = .{ step(beast, .{ .cycle_right = true }), undefined };
+        try std.testing.expectEqual(.swap, ways[0].mode);
+        // turned on again and again: each tick of each half has the key pressed once
+        for (0..400) |tick| {
+            for ([_]sim.Player.Input{
+                .{ .cycle_right = true }, .{ .press = .roll },      .{ .press = .light },
+                .{ .press = .heavy },     .{ .x = 1 },              .{ .attack_held = true },
+                .{ .morph = true },       .{ .run = true, .y = 1 },
+            }) |input| {
+                ways[1] = step(ways[0], input);
+                try check_step(ways[0], input, ways[1]);
+                states += 1;
+                var on = ways[1];
+                for (0..200) |_| {
+                    if (on.mode != .swap) break;
+                    const next = step(on, .{});
+                    try check_step(on, .{}, next);
+                    on = next;
+                } else return error.NeverOver;
+            }
+            if (ways[0].mode != .swap) break;
+            const goes_on: sim.Player.Input = .{ .cycle_right = tick % 37 == 36 };
+            ways[0] = step(ways[0], goes_on);
+        }
+    };
+    std.debug.print("change of weapon: {d} steps\n", .{states});
 }
 
 // the hold alone, every count of every arm at every level, held or let go, standing, mid

@@ -337,7 +337,9 @@ fn river_of(arena: std.mem.Allocator, land: art.Grid, heights: png.Rgba, which: 
         const dimmed = if (is_shaded) @backingInt(palette.ramps[under].down) else under;
         const open = if (is_dark) in_hole(under, at) else dimmed;
         const color = if (is_image) @backingInt(shown) else open;
-        if (color != under) out.px[y * out.w + frame * ground.w + x] = color;
+        // in shade every px is the picture's: a shadow on the map's own would show through it
+        const is_drawn = color != under or is_shaded or is_dark;
+        if (is_drawn) out.px[y * out.w + frame * ground.w + x] = color;
     };
     return out;
 }

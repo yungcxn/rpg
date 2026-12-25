@@ -26,7 +26,7 @@ const fight_hit = @import("../../fight/hit.zig");
 const fight_form_pirate_flag = @import("../../../fight/form/pirate/flag.zig");
 const foe = @import("../foe.zig");
 const Scene = @import("../../Scene.zig");
-const Din = @import("Din.zig");
+const FlagDin = @import("Din.zig");
 
 pub const Phase = enum { none, flies, bites, ash };
 
@@ -103,7 +103,7 @@ pub fn step(self: *Skull, scene: Scene) News {
 /// nothing holds it any more: it falls where it is
 pub fn crumble(self: *Skull, scene: Scene) void {
     if (self.phase != .flies and self.phase != .bites) return;
-    if (self.lit) Din.say_from(scene, "bite_ash", self.level, 0, self.at);
+    if (self.lit) FlagDin.say_from(scene, "bite_ash", self.level, 0, self.at);
     self.phase = .ash;
     self.age = 0;
 }
@@ -169,7 +169,7 @@ fn bites(self: *Skull, scene: Scene, age: u16) News {
         self.crumble(scene);
         return .over;
     }
-    Din.chews(scene, self.level, self.at);
+    FlagDin.chews(scene, self.level, self.at);
     const front = @divTrunc(mobs.body_of(i)[2], 2);
     self.at = mobs.feet(i) - along(self.dir, front);
     if (!foe.light(mobs, i)) return .none;

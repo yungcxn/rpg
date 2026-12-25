@@ -1,0 +1,710 @@
+body 0 820 131 4 1
+body 1 779 131 6 3
+body 2 770 131 9 3
+body 3 636 131 13 5
+body 4 622 131 14 5
+body 5 485 131 16 7
+body 6 467 131 18 7
+body 7 91 131 20 9
+body 8 0 131 22 10
+body 9 598 116 23 13
+body 10 550 116 24 13
+body 11 343 116 26 14
+body 12 963 95 31 16
+body 13 931 95 32 16
+body 14 568 95 35 18
+body 15 603 95 35 18
+body 16 352 95 36 19
+body 17 232 95 44 19
+body 18 708 71 46 21
+body 19 612 71 48 21
+body 20 354 71 48 22
+body 21 808 44 50 24
+body 22 640 44 50 25
+body 23 791 131 5 3
+body 24 668 131 8 5
+body 25 649 131 10 5
+body 26 517 131 12 7
+body 27 501 131 16 7
+body 28 131 131 18 9
+body 29 111 131 20 9
+body 30 869 116 21 11
+body 31 845 116 24 11
+body 32 369 116 25 14
+body 33 221 116 26 15
+body 34 994 95 28 16
+body 35 836 95 31 17
+body 36 708 95 34 18
+body 37 149 95 36 20
+body 38 75 95 37 20
+body 39 960 71 38 21
+body 40 754 71 46 21
+body 41 195 71 48 23
+body 42 145 71 50 23
+body 43 858 44 50 24
+body 44 342 44 52 26
+body 45 0 44 52 27
+body 46 796 131 4 3
+body 47 785 131 6 3
+body 48 684 131 7 5
+body 49 659 131 9 5
+body 50 576 131 11 6
+body 51 529 131 12 7
+body 52 167 131 14 9
+body 53 149 131 18 9
+body 54 22 131 20 10
+body 55 788 116 22 12
+body 56 716 116 24 12
+body 57 525 116 25 13
+body 58 164 116 30 15
+body 59 897 95 34 16
+body 60 638 95 35 18
+body 61 276 95 38 19
+body 62 314 95 38 19
+body 63 843 71 39 21
+body 64 800 71 43 21
+body 65 449 71 46 22
+body 66 739 44 46 25
+body 67 690 44 49 25
+body 68 103 44 50 27
+body 69 728 131 6 4
+body 70 676 131 8 5
+body 71 587 131 9 6
+body 72 541 131 11 7
+body 73 428 131 13 8
+body 74 181 131 14 9
+body 75 62 131 16 10
+body 76 890 116 20 11
+body 77 810 116 22 12
+body 78 419 116 24 14
+body 79 394 116 25 14
+body 80 194 116 27 15
+body 81 867 95 30 17
+body 82 532 95 36 18
+body 83 112 95 37 20
+body 84 882 71 39 21
+body 85 921 71 39 21
+body 86 288 71 41 23
+body 87 243 71 45 23
+body 88 956 44 47 24
+body 89 153 44 48 27
+body 90 52 44 51 27
+body 91 920 0 52 28
+body 92 135 71 10 24
+body 93 320 0 10 35
+body 94 202 0 10 41
+body 95 96 0 10 44
+body 96 106 0 10 44
+body 97 212 0 9 41
+body 98 330 0 9 35
+body 99 568 0 14 33
+body 100 874 0 14 30
+body 101 612 44 14 26
+body 102 599 71 13 22
+body 103 472 95 13 19
+body 104 317 116 13 15
+body 105 832 116 13 12
+body 106 441 131 13 8
+body 107 826 95 10 18
+body 108 323 44 10 27
+body 109 719 0 10 32
+body 110 595 0 10 33
+body 111 387 0 10 34
+body 112 729 0 10 32
+body 113 333 44 9 27
+body 114 626 44 14 26
+body 115 96 71 14 24
+body 116 61 95 14 21
+body 117 801 95 13 18
+body 118 330 116 13 15
+body 119 621 116 13 13
+body 120 78 131 13 10
+body 121 454 131 13 8
+body 122 123 71 12 24
+body 123 294 0 13 35
+body 124 165 0 13 41
+body 125 70 0 13 44
+body 126 83 0 13 44
+body 127 191 0 11 41
+body 128 307 0 13 35
+body 129 508 0 25 33
+body 130 849 0 25 30
+body 131 562 44 25 26
+body 132 530 71 24 22
+body 133 448 95 24 19
+body 134 247 116 24 15
+body 135 740 116 24 12
+body 136 380 131 24 8
+body 137 814 95 12 18
+body 138 297 44 13 27
+body 139 683 0 13 32
+body 140 582 0 13 33
+body 141 374 0 13 34
+body 142 708 0 11 32
+body 143 310 44 13 27
+body 144 587 44 25 26
+body 145 36 71 25 24
+body 146 36 95 25 21
+body 147 742 95 24 18
+body 148 271 116 24 15
+body 149 574 116 24 13
+body 150 992 116 24 10
+body 151 404 131 24 8
+body 152 80 71 16 24
+body 153 278 0 16 35
+body 154 134 0 16 41
+body 155 38 0 16 44
+body 156 54 0 16 44
+body 157 178 0 13 41
+body 158 261 0 17 35
+body 159 445 0 36 33
+body 160 813 0 36 30
+body 161 490 44 36 26
+body 162 495 71 35 22
+body 163 388 95 35 19
+body 164 94 116 35 15
+body 165 681 116 35 12
+body 166 310 131 35 8
+body 167 785 95 16 18
+body 168 281 44 16 27
+body 169 652 0 16 32
+body 170 552 0 16 33
+body 171 358 0 16 34
+body 172 696 0 12 32
+body 173 264 44 17 27
+body 174 526 44 36 26
+body 175 0 71 36 24
+body 176 0 95 36 21
+body 177 673 95 35 18
+body 178 129 116 35 15
+body 179 490 116 35 13
+body 180 957 116 35 10
+body 181 345 131 35 8
+body 182 61 71 19 24
+body 183 242 0 19 35
+body 184 116 0 18 41
+body 185 0 0 19 44
+body 186 19 0 19 44
+body 187 150 0 15 41
+body 188 221 0 21 35
+body 189 397 0 48 33
+body 190 765 0 48 30
+body 191 394 44 48 26
+body 192 402 71 47 22
+body 193 185 95 47 19
+body 194 0 116 47 15
+body 195 634 116 47 12
+body 196 216 131 47 8
+body 197 766 95 19 18
+body 198 245 44 19 27
+body 199 633 0 19 32
+body 200 533 0 19 33
+body 201 339 0 19 34
+body 202 668 0 15 32
+body 203 224 44 21 27
+body 204 442 44 48 26
+body 205 908 44 48 24
+body 206 660 71 48 21
+body 207 485 95 47 18
+body 208 47 116 47 15
+body 209 443 116 47 13
+body 210 910 116 47 10
+body 211 263 131 47 8
+body 212 554 71 23 22
+body 213 972 0 33 28
+body 214 888 0 32 29
+body 215 329 71 25 23
+body 216 110 71 13 24
+body 217 423 95 25 19
+body 218 739 0 26 31
+body 219 201 44 23 27
+body 220 295 116 22 15
+body 221 42 131 20 10
+body 222 577 71 22 22
+body 223 481 0 27 33
+body 224 605 0 28 32
+body 225 785 44 23 25
+body 226 764 116 24 12
+body 227 749 131 3 4
+body 228 752 131 3 4
+body 229 755 131 3 4
+body 230 804 131 3 3
+body 231 816 131 2 3
+body 232 818 131 2 3
+body 233 800 131 4 3
+body 234 711 131 2 5
+body 235 807 131 3 3
+body 236 810 131 3 3
+body 237 767 131 2 4
+body 238 769 131 1 4
+body 239 758 131 3 4
+body 240 596 131 6 6
+body 241 566 131 5 7
+body 242 608 131 5 6
+body 243 734 131 5 4
+body 244 761 131 3 4
+body 245 764 131 3 4
+body 246 713 131 8 4
+body 247 213 131 3 9
+body 248 721 131 7 4
+body 249 739 131 5 4
+body 250 744 131 5 4
+body 251 618 131 3 6
+body 252 621 131 1 6
+body 253 571 131 5 7
+body 254 602 131 6 6
+body 255 613 131 5 6
+body 256 691 131 5 5
+body 257 552 131 7 7
+body 258 195 131 9 9
+body 259 204 131 9 9
+body 260 559 131 7 7
+body 261 696 131 5 5
+body 262 701 131 5 5
+body 263 706 131 5 5
+body 264 813 131 3 3
+blot0 right 0 ticks 2 at body:0,103,124
+blot0 right 1 ticks 2 at body:1,102,123
+blot0 right 2 ticks 2 at body:2,100,123
+blot0 right 3 ticks 2 at body:3,98,122
+blot0 right 4 ticks 2 at body:4,97,122
+blot0 right 5 ticks 2 at body:5,96,121
+blot0 right 6 ticks 2 at body:6,95,121
+blot0 right 7 ticks 2 at body:7,94,120
+blot0 right 8 ticks 2 at body:8,92,120
+blot0 right 9 ticks 2 at body:9,92,118
+blot0 right 10 ticks 2 at body:10,91,118
+blot0 right 11 ticks 2 at body:11,90,118
+blot0 right 12 ticks 2 at body:12,89,117
+blot0 right 13 ticks 2 at body:13,89,117
+blot0 right 14 ticks 2 at body:14,88,116
+blot0 right 15 ticks 2 at body:15,88,116
+blot0 right 16 ticks 2 at body:16,87,115
+blot0 right 17 ticks 2 at body:17,83,115
+blot0 right 18 ticks 2 at body:18,82,114
+blot0 right 19 ticks 2 at body:19,81,114
+blot0 right 20 ticks 2 at body:20,81,113
+blot0 right 21 ticks 2 at body:21,80,113
+blot0 right 22 ticks 2 at body:22,80,112
+rim0 right 0 ticks 2 at body:23,103,123
+rim0 right 1 ticks 2 at body:24,101,122
+rim0 right 2 ticks 2 at body:25,100,122
+rim0 right 3 ticks 2 at body:26,98,121
+rim0 right 4 ticks 2 at body:27,96,121
+rim0 right 5 ticks 2 at body:28,95,120
+rim0 right 6 ticks 2 at body:29,94,120
+rim0 right 7 ticks 2 at body:30,94,119
+rim0 right 8 ticks 2 at body:31,91,119
+rim0 right 9 ticks 2 at body:32,91,117
+rim0 right 10 ticks 2 at body:33,90,117
+rim0 right 11 ticks 2 at body:34,89,117
+rim0 right 12 ticks 2 at body:35,88,116
+rim0 right 13 ticks 2 at body:36,88,116
+rim0 right 14 ticks 2 at body:37,88,115
+rim0 right 15 ticks 2 at body:38,87,115
+rim0 right 16 ticks 2 at body:39,86,114
+rim0 right 17 ticks 2 at body:40,82,114
+rim0 right 18 ticks 2 at body:41,81,113
+rim0 right 19 ticks 2 at body:42,80,113
+rim0 right 20 ticks 2 at body:43,80,112
+rim0 right 21 ticks 2 at body:44,79,112
+rim0 right 22 ticks 2 at body:45,79,111
+blot1 right 0 ticks 2 at body:46,102,123
+blot1 right 1 ticks 2 at body:47,101,123
+blot1 right 2 ticks 2 at body:48,101,122
+blot1 right 3 ticks 2 at body:49,100,122
+blot1 right 4 ticks 2 at body:50,99,122
+blot1 right 5 ticks 2 at body:51,99,121
+blot1 right 6 ticks 2 at body:52,98,120
+blot1 right 7 ticks 2 at body:53,95,120
+blot1 right 8 ticks 2 at body:54,94,119
+blot1 right 9 ticks 2 at body:55,93,118
+blot1 right 10 ticks 2 at body:56,92,118
+blot1 right 11 ticks 2 at body:57,92,117
+blot1 right 12 ticks 2 at body:58,89,116
+blot1 right 13 ticks 2 at body:59,86,116
+blot1 right 14 ticks 2 at body:60,86,115
+blot1 right 15 ticks 2 at body:61,85,115
+blot1 right 16 ticks 2 at body:62,85,115
+blot1 right 17 ticks 2 at body:63,85,114
+blot1 right 18 ticks 2 at body:64,82,114
+blot1 right 19 ticks 2 at body:65,80,114
+blot1 right 20 ticks 2 at body:66,80,112
+blot1 right 21 ticks 2 at body:67,80,112
+blot1 right 22 ticks 2 at body:68,79,111
+rim1 right 0 ticks 2 at body:69,101,123
+rim1 right 1 ticks 2 at body:70,100,122
+rim1 right 2 ticks 2 at body:71,100,122
+rim1 right 3 ticks 2 at body:72,99,121
+rim1 right 4 ticks 2 at body:73,98,121
+rim1 right 5 ticks 2 at body:74,98,120
+rim1 right 6 ticks 2 at body:75,97,120
+rim1 right 7 ticks 2 at body:76,94,119
+rim1 right 8 ticks 2 at body:77,93,118
+rim1 right 9 ticks 2 at body:78,92,117
+rim1 right 10 ticks 2 at body:79,92,117
+rim1 right 11 ticks 2 at body:80,91,116
+rim1 right 12 ticks 2 at body:81,90,115
+rim1 right 13 ticks 2 at body:82,85,115
+rim1 right 14 ticks 2 at body:83,85,114
+rim1 right 15 ticks 2 at body:84,85,114
+rim1 right 16 ticks 2 at body:85,85,114
+rim1 right 17 ticks 2 at body:86,84,113
+rim1 right 18 ticks 2 at body:87,81,113
+rim1 right 19 ticks 2 at body:88,80,113
+rim1 right 20 ticks 2 at body:89,79,111
+rim1 right 21 ticks 2 at body:90,79,111
+rim1 right 22 ticks 2 at body:91,78,111
+fang0 right 0 ticks 2 at body:92,99,103
+fang0 right 1 ticks 2 at body:93,99,92
+fang0 right 2 ticks 2 at body:94,99,86
+fang0 right 3 ticks 2 at body:95,99,83
+fang0 right 4 ticks 2 at body:96,99,83
+fang0 right 5 ticks 2 at body:96,99,83
+fang0 right 6 ticks 2 at body:96,99,83
+fang0 right 7 ticks 2 at body:96,99,83
+fang0 right 8 ticks 2 at body:96,99,83
+fang0 right 9 ticks 2 at body:97,100,86
+fang0 right 10 ticks 2 at body:98,100,92
+fang0 right 11 ticks 2 at body:99,100,94
+fang0 right 12 ticks 2 at body:99,100,94
+fang0 right 13 ticks 2 at body:99,100,94
+fang0 right 14 ticks 2 at body:99,100,94
+fang0 right 15 ticks 2 at body:100,100,97
+fang0 right 16 ticks 2 at body:101,100,101
+fang0 right 17 ticks 2 at body:102,101,105
+fang0 right 18 ticks 2 at body:103,101,108
+fang0 right 19 ticks 2 at body:104,101,112
+fang0 right 20 ticks 2 at body:105,101,115
+fang0 right 21 ticks 2 at body:106,101,119
+fang0_low right 0 ticks 2 at body:107,99,109
+fang0_low right 1 ticks 2 at body:108,99,100
+fang0_low right 2 ticks 2 at body:109,99,95
+fang0_low right 3 ticks 2 at body:110,99,94
+fang0_low right 4 ticks 2 at body:111,99,93
+fang0_low right 5 ticks 2 at body:111,99,93
+fang0_low right 6 ticks 2 at body:111,99,93
+fang0_low right 7 ticks 2 at body:111,99,93
+fang0_low right 8 ticks 2 at body:111,99,93
+fang0_low right 9 ticks 2 at body:112,99,95
+fang0_low right 10 ticks 2 at body:113,100,100
+fang0_low right 11 ticks 2 at body:114,100,101
+fang0_low right 12 ticks 2 at body:114,100,101
+fang0_low right 13 ticks 2 at body:114,100,101
+fang0_low right 14 ticks 2 at body:114,100,101
+fang0_low right 15 ticks 2 at body:115,100,103
+fang0_low right 16 ticks 2 at body:116,100,106
+fang0_low right 17 ticks 2 at body:117,101,109
+fang0_low right 18 ticks 2 at body:118,101,112
+fang0_low right 19 ticks 2 at body:119,101,114
+fang0_low right 20 ticks 2 at body:120,101,117
+fang0_low right 21 ticks 2 at body:121,101,119
+fang1 right 0 ticks 2 at body:122,97,103
+fang1 right 1 ticks 2 at body:123,96,92
+fang1 right 2 ticks 2 at body:124,96,86
+fang1 right 3 ticks 2 at body:125,96,83
+fang1 right 4 ticks 2 at body:126,96,83
+fang1 right 5 ticks 2 at body:126,96,83
+fang1 right 6 ticks 2 at body:126,96,83
+fang1 right 7 ticks 2 at body:126,96,83
+fang1 right 8 ticks 2 at body:126,96,83
+fang1 right 9 ticks 2 at body:127,98,86
+fang1 right 10 ticks 2 at body:128,100,92
+fang1 right 11 ticks 2 at body:129,100,94
+fang1 right 12 ticks 2 at body:129,100,94
+fang1 right 13 ticks 2 at body:129,100,94
+fang1 right 14 ticks 2 at body:129,100,94
+fang1 right 15 ticks 2 at body:130,100,97
+fang1 right 16 ticks 2 at body:131,100,101
+fang1 right 17 ticks 2 at body:132,101,105
+fang1 right 18 ticks 2 at body:133,101,108
+fang1 right 19 ticks 2 at body:134,101,112
+fang1 right 20 ticks 2 at body:135,101,115
+fang1 right 21 ticks 2 at body:136,101,119
+fang1_low right 0 ticks 2 at body:137,97,109
+fang1_low right 1 ticks 2 at body:138,96,100
+fang1_low right 2 ticks 2 at body:139,96,95
+fang1_low right 3 ticks 2 at body:140,96,94
+fang1_low right 4 ticks 2 at body:141,96,93
+fang1_low right 5 ticks 2 at body:141,96,93
+fang1_low right 6 ticks 2 at body:141,96,93
+fang1_low right 7 ticks 2 at body:141,96,93
+fang1_low right 8 ticks 2 at body:141,96,93
+fang1_low right 9 ticks 2 at body:142,98,95
+fang1_low right 10 ticks 2 at body:143,100,100
+fang1_low right 11 ticks 2 at body:144,100,101
+fang1_low right 12 ticks 2 at body:144,100,101
+fang1_low right 13 ticks 2 at body:144,100,101
+fang1_low right 14 ticks 2 at body:144,100,101
+fang1_low right 15 ticks 2 at body:145,100,103
+fang1_low right 16 ticks 2 at body:146,100,106
+fang1_low right 17 ticks 2 at body:147,101,109
+fang1_low right 18 ticks 2 at body:148,101,112
+fang1_low right 19 ticks 2 at body:149,101,114
+fang1_low right 20 ticks 2 at body:150,101,117
+fang1_low right 21 ticks 2 at body:151,101,119
+fang2 right 0 ticks 2 at body:152,93,103
+fang2 right 1 ticks 2 at body:153,93,92
+fang2 right 2 ticks 2 at body:154,93,86
+fang2 right 3 ticks 2 at body:155,93,83
+fang2 right 4 ticks 2 at body:156,93,83
+fang2 right 5 ticks 2 at body:156,93,83
+fang2 right 6 ticks 2 at body:156,93,83
+fang2 right 7 ticks 2 at body:156,93,83
+fang2 right 8 ticks 2 at body:156,93,83
+fang2 right 9 ticks 2 at body:157,96,86
+fang2 right 10 ticks 2 at body:158,100,92
+fang2 right 11 ticks 2 at body:159,100,94
+fang2 right 12 ticks 2 at body:159,100,94
+fang2 right 13 ticks 2 at body:159,100,94
+fang2 right 14 ticks 2 at body:159,100,94
+fang2 right 15 ticks 2 at body:160,100,97
+fang2 right 16 ticks 2 at body:161,100,101
+fang2 right 17 ticks 2 at body:162,101,105
+fang2 right 18 ticks 2 at body:163,101,108
+fang2 right 19 ticks 2 at body:164,101,112
+fang2 right 20 ticks 2 at body:165,101,115
+fang2 right 21 ticks 2 at body:166,101,119
+fang2_low right 0 ticks 2 at body:167,93,109
+fang2_low right 1 ticks 2 at body:168,93,100
+fang2_low right 2 ticks 2 at body:169,93,95
+fang2_low right 3 ticks 2 at body:170,93,94
+fang2_low right 4 ticks 2 at body:171,93,93
+fang2_low right 5 ticks 2 at body:171,93,93
+fang2_low right 6 ticks 2 at body:171,93,93
+fang2_low right 7 ticks 2 at body:171,93,93
+fang2_low right 8 ticks 2 at body:171,93,93
+fang2_low right 9 ticks 2 at body:172,97,95
+fang2_low right 10 ticks 2 at body:173,100,100
+fang2_low right 11 ticks 2 at body:174,100,101
+fang2_low right 12 ticks 2 at body:174,100,101
+fang2_low right 13 ticks 2 at body:174,100,101
+fang2_low right 14 ticks 2 at body:174,100,101
+fang2_low right 15 ticks 2 at body:175,100,103
+fang2_low right 16 ticks 2 at body:176,100,106
+fang2_low right 17 ticks 2 at body:177,101,109
+fang2_low right 18 ticks 2 at body:178,101,112
+fang2_low right 19 ticks 2 at body:179,101,114
+fang2_low right 20 ticks 2 at body:180,101,117
+fang2_low right 21 ticks 2 at body:181,101,119
+fang3 right 0 ticks 2 at body:182,90,103
+fang3 right 1 ticks 2 at body:183,90,92
+fang3 right 2 ticks 2 at body:184,91,86
+fang3 right 3 ticks 2 at body:185,90,83
+fang3 right 4 ticks 2 at body:186,90,83
+fang3 right 5 ticks 2 at body:186,90,83
+fang3 right 6 ticks 2 at body:186,90,83
+fang3 right 7 ticks 2 at body:186,90,83
+fang3 right 8 ticks 2 at body:186,90,83
+fang3 right 9 ticks 2 at body:187,94,86
+fang3 right 10 ticks 2 at body:188,100,92
+fang3 right 11 ticks 2 at body:189,100,94
+fang3 right 12 ticks 2 at body:189,100,94
+fang3 right 13 ticks 2 at body:189,100,94
+fang3 right 14 ticks 2 at body:189,100,94
+fang3 right 15 ticks 2 at body:190,100,97
+fang3 right 16 ticks 2 at body:191,100,101
+fang3 right 17 ticks 2 at body:192,101,105
+fang3 right 18 ticks 2 at body:193,101,108
+fang3 right 19 ticks 2 at body:194,101,112
+fang3 right 20 ticks 2 at body:195,101,115
+fang3 right 21 ticks 2 at body:196,101,119
+fang3_low right 0 ticks 2 at body:197,90,109
+fang3_low right 1 ticks 2 at body:198,90,100
+fang3_low right 2 ticks 2 at body:199,90,95
+fang3_low right 3 ticks 2 at body:200,90,94
+fang3_low right 4 ticks 2 at body:201,90,93
+fang3_low right 5 ticks 2 at body:201,90,93
+fang3_low right 6 ticks 2 at body:201,90,93
+fang3_low right 7 ticks 2 at body:201,90,93
+fang3_low right 8 ticks 2 at body:201,90,93
+fang3_low right 9 ticks 2 at body:202,94,95
+fang3_low right 10 ticks 2 at body:203,100,100
+fang3_low right 11 ticks 2 at body:204,100,101
+fang3_low right 12 ticks 2 at body:204,100,101
+fang3_low right 13 ticks 2 at body:204,100,101
+fang3_low right 14 ticks 2 at body:204,100,101
+fang3_low right 15 ticks 2 at body:205,100,103
+fang3_low right 16 ticks 2 at body:206,100,106
+fang3_low right 17 ticks 2 at body:207,101,109
+fang3_low right 18 ticks 2 at body:208,101,112
+fang3_low right 19 ticks 2 at body:209,101,114
+fang3_low right 20 ticks 2 at body:210,101,117
+fang3_low right 21 ticks 2 at body:211,101,119
+slash right 0 ticks 2 at body:212,94,112
+slash right 1 ticks 2 at body:213,94,112
+slash right 2 ticks 2 at body:214,99,112
+slash right 3 ticks 2 at body:215,105,115
+slash right 4 ticks 2 at body:216,115,117
+slash_down right 0 ticks 2 at body:217,95,114
+slash_down right 1 ticks 2 at body:218,95,113
+slash_down right 2 ticks 2 at body:219,98,117
+slash_down right 3 ticks 2 at body:220,98,129
+slash_down right 4 ticks 2 at body:221,100,134
+slash_up right 0 ticks 2 at body:222,92,113
+slash_up right 1 ticks 2 at body:223,92,102
+slash_up right 2 ticks 2 at body:224,92,98
+slash_up right 3 ticks 2 at body:225,94,98
+slash_up right 4 ticks 2 at body:226,96,101
+wisp0 right 0 ticks 2 at body:227,103,122
+wisp0 right 1 ticks 2 at body:227,103,122
+wisp0 right 2 ticks 2 at body:227,103,122
+wisp0 right 3 ticks 2 at body:227,103,122
+wisp0 right 4 ticks 2 at body:227,103,122
+wisp0 right 5 ticks 2 at body:228,103,122
+wisp0 right 6 ticks 2 at body:228,103,122
+wisp0 right 7 ticks 2 at body:228,103,122
+wisp0 right 8 ticks 2 at body:228,103,122
+wisp0 right 9 ticks 2 at body:228,103,122
+wisp0 right 10 ticks 2 at body:229,103,123
+wisp0 right 11 ticks 2 at body:230,103,123
+wisp0 right 12 ticks 2 at body:230,103,123
+wisp0 right 13 ticks 2 at body:230,103,123
+wisp0 right 14 ticks 2 at body:231,103,123
+wisp0 right 15 ticks 2 at body:232,104,123
+wisp0 right 16 ticks 2 at body:232,104,123
+wisp0 right 17 ticks 2 at body:232,104,123
+wisp1 right 0 ticks 2 at body:233,102,123
+wisp1 right 1 ticks 2 at body:233,103,123
+wisp1 right 2 ticks 2 at body:233,103,123
+wisp1 right 3 ticks 2 at body:233,103,123
+wisp1 right 4 ticks 2 at body:233,103,123
+wisp1 right 5 ticks 2 at body:234,103,122
+wisp1 right 6 ticks 2 at body:234,103,122
+wisp1 right 7 ticks 2 at body:234,103,122
+wisp1 right 8 ticks 2 at body:234,103,122
+wisp1 right 9 ticks 2 at body:234,103,122
+wisp1 right 10 ticks 2 at body:233,102,123
+wisp1 right 11 ticks 2 at body:235,103,123
+wisp1 right 12 ticks 2 at body:235,103,123
+wisp1 right 13 ticks 2 at body:236,103,123
+wisp1 right 14 ticks 2 at body:236,103,123
+wisp1 right 15 ticks 2 at body:237,104,123
+wisp1 right 16 ticks 2 at body:238,104,123
+wisp1 right 17 ticks 2 at body:238,104,123
+wisp2 right 0 ticks 2 at body:229,103,123
+wisp2 right 1 ticks 2 at body:229,103,123
+wisp2 right 2 ticks 2 at body:229,103,123
+wisp2 right 3 ticks 2 at body:229,103,123
+wisp2 right 4 ticks 2 at body:229,103,123
+wisp2 right 5 ticks 2 at body:239,103,123
+wisp2 right 6 ticks 2 at body:239,103,123
+wisp2 right 7 ticks 2 at body:239,103,123
+wisp2 right 8 ticks 2 at body:239,103,123
+wisp2 right 9 ticks 2 at body:239,103,123
+wisp2 right 10 ticks 2 at body:227,103,122
+wisp2 right 11 ticks 2 at body:230,103,123
+wisp2 right 12 ticks 2 at body:230,103,123
+wisp2 right 13 ticks 2 at body:230,103,123
+wisp2 right 14 ticks 2 at body:231,103,123
+wisp2 right 15 ticks 2 at body:232,104,123
+wisp2 right 16 ticks 2 at body:232,104,123
+wisp2 right 17 ticks 2 at body:232,104,123
+wisp3 right 0 ticks 2 at body:233,102,123
+wisp3 right 1 ticks 2 at body:233,103,123
+wisp3 right 2 ticks 2 at body:233,103,123
+wisp3 right 3 ticks 2 at body:233,103,123
+wisp3 right 4 ticks 2 at body:233,103,123
+wisp3 right 5 ticks 2 at body:234,103,122
+wisp3 right 6 ticks 2 at body:234,103,122
+wisp3 right 7 ticks 2 at body:234,103,122
+wisp3 right 8 ticks 2 at body:234,103,122
+wisp3 right 9 ticks 2 at body:234,103,122
+wisp3 right 10 ticks 2 at body:233,102,123
+wisp3 right 11 ticks 2 at body:235,103,123
+wisp3 right 12 ticks 2 at body:235,103,123
+wisp3 right 13 ticks 2 at body:236,103,123
+wisp3 right 14 ticks 2 at body:236,103,123
+wisp3 right 15 ticks 2 at body:237,104,123
+wisp3 right 16 ticks 2 at body:238,104,123
+wisp3 right 17 ticks 2 at body:238,104,123
+rag0 right 0 ticks 2 at body:240,101,121
+rag0 right 1 ticks 2 at body:240,101,121
+rag0 right 2 ticks 2 at body:240,101,121
+rag0 right 3 ticks 2 at body:240,101,121
+rag0 right 4 ticks 2 at body:240,101,121
+rag0 right 5 ticks 2 at body:241,102,121
+rag0 right 6 ticks 2 at body:241,102,121
+rag0 right 7 ticks 2 at body:241,102,121
+rag0 right 8 ticks 2 at body:241,102,121
+rag0 right 9 ticks 2 at body:241,102,121
+rag0 right 10 ticks 2 at body:242,102,122
+rag0 right 11 ticks 2 at body:243,102,123
+rag0 right 12 ticks 2 at body:243,102,123
+rag0 right 13 ticks 2 at body:243,102,123
+rag0 right 14 ticks 2 at body:244,103,122
+rag0 right 15 ticks 2 at body:245,103,122
+rag0 right 16 ticks 2 at body:245,103,122
+rag0 right 17 ticks 2 at body:245,103,122
+rag1 right 0 ticks 2 at body:246,100,123
+rag1 right 1 ticks 2 at body:246,101,123
+rag1 right 2 ticks 2 at body:246,101,123
+rag1 right 3 ticks 2 at body:246,101,123
+rag1 right 4 ticks 2 at body:246,101,123
+rag1 right 5 ticks 2 at body:247,103,120
+rag1 right 6 ticks 2 at body:247,103,120
+rag1 right 7 ticks 2 at body:247,103,120
+rag1 right 8 ticks 2 at body:247,103,120
+rag1 right 9 ticks 2 at body:247,103,120
+rag1 right 10 ticks 2 at body:248,101,123
+rag1 right 11 ticks 2 at body:249,102,122
+rag1 right 12 ticks 2 at body:249,102,122
+rag1 right 13 ticks 2 at body:250,102,122
+rag1 right 14 ticks 2 at body:250,102,122
+rag1 right 15 ticks 2 at body:251,104,121
+rag1 right 16 ticks 2 at body:252,104,121
+rag1 right 17 ticks 2 at body:252,104,121
+rag2 right 0 ticks 2 at body:253,102,121
+rag2 right 1 ticks 2 at body:253,102,121
+rag2 right 2 ticks 2 at body:253,102,121
+rag2 right 3 ticks 2 at body:253,102,121
+rag2 right 4 ticks 2 at body:253,102,121
+rag2 right 5 ticks 2 at body:254,101,122
+rag2 right 6 ticks 2 at body:254,101,122
+rag2 right 7 ticks 2 at body:254,101,122
+rag2 right 8 ticks 2 at body:254,101,122
+rag2 right 9 ticks 2 at body:254,101,122
+rag2 right 10 ticks 2 at body:255,102,121
+rag2 right 11 ticks 2 at body:243,102,123
+rag2 right 12 ticks 2 at body:243,102,123
+rag2 right 13 ticks 2 at body:243,102,123
+rag2 right 14 ticks 2 at body:244,103,122
+rag2 right 15 ticks 2 at body:245,103,122
+rag2 right 16 ticks 2 at body:245,103,122
+rag2 right 17 ticks 2 at body:245,103,122
+rag3 right 0 ticks 2 at body:246,100,123
+rag3 right 1 ticks 2 at body:246,101,123
+rag3 right 2 ticks 2 at body:246,101,123
+rag3 right 3 ticks 2 at body:246,101,123
+rag3 right 4 ticks 2 at body:246,101,123
+rag3 right 5 ticks 2 at body:247,103,120
+rag3 right 6 ticks 2 at body:247,103,120
+rag3 right 7 ticks 2 at body:247,103,120
+rag3 right 8 ticks 2 at body:247,103,120
+rag3 right 9 ticks 2 at body:247,103,120
+rag3 right 10 ticks 2 at body:248,101,123
+rag3 right 11 ticks 2 at body:249,102,122
+rag3 right 12 ticks 2 at body:249,102,122
+rag3 right 13 ticks 2 at body:250,102,122
+rag3 right 14 ticks 2 at body:250,102,122
+rag3 right 15 ticks 2 at body:251,104,121
+rag3 right 16 ticks 2 at body:252,104,121
+rag3 right 17 ticks 2 at body:252,104,121
+star right 0 ticks 2 at body:256,102,122
+star right 1 ticks 2 at body:256,102,122
+star right 2 ticks 2 at body:257,101,121
+star right 3 ticks 2 at body:258,100,120
+star right 4 ticks 2 at body:257,101,121
+star right 5 ticks 2 at body:257,101,121
+star right 6 ticks 2 at body:259,100,120
+star right 7 ticks 2 at body:259,100,120
+star right 8 ticks 2 at body:260,101,121
+star right 9 ticks 2 at body:261,102,122
+star right 10 ticks 2 at body:261,102,122
+star right 11 ticks 2 at body:261,102,122
+star right 12 ticks 2 at body:262,102,122
+star right 13 ticks 2 at body:263,102,122
+star right 14 ticks 2 at body:263,102,122
+star right 15 ticks 2 at body:264,103,123
+star right 16 ticks 2 at body:264,103,123
+star right 17 ticks 2 at body:264,103,123

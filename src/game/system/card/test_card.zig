@@ -264,8 +264,9 @@ test "Ring True's stagger: plain kinds out of a free or attacking stance, chasin
         };
         const middle = game.mobs.middle(0);
         const left = middle - fixed.from_px(.{ 10, 0 });
-        try t.expectEqual(plain and free, game.mobs.stagger(0, left));
-        if (!(plain and free)) {
+        const reached = plain and free and !game.mobs.aloft(0);
+        try t.expectEqual(reached, game.mobs.stagger(0, left));
+        if (!reached) {
             try t.expectEqual(state, game.mobs.state[0]);
             continue;
         }

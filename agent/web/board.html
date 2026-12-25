@@ -88,6 +88,36 @@ a.open {
 .log .t { color: var(--mute); text-decoration: none; flex: 1; }
 .log a.t:hover { color: var(--text); }
 main > h2 a.count { text-decoration: none; }
+.card { scroll-margin-top: 64px; }
+main.overview {
+  display: grid; max-width: none; padding: 20px 28px; gap: 16px;
+  grid-template-columns: repeat(var(--columns), var(--side)); place-content: space-evenly;
+}
+.tile { color: var(--text); text-decoration: none; }
+.tile.postponed { --good: #3f5a4d; color: var(--mute); }
+.square {
+  width: var(--side); height: var(--side); border-radius: 12px; padding: 8%;
+  display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+  background: color-mix(in oklab, var(--good) var(--done), #1c2a26);
+  font-size: calc(var(--side) * .085);
+}
+.square.far { color: var(--bg); }
+.square.none { background: #22252c; color: var(--mute); }
+.tile:hover .square, .tile:focus-visible .square { outline: 2px solid var(--text); }
+.square b { font-size: 1.35em; line-height: 1.2; overflow-wrap: anywhere; }
+.square .chip { align-self: flex-start; font-size: .8em; background: var(--bg); }
+.numbers { display: flex; justify-content: space-between; align-items: flex-end; line-height: 1.4; }
+.numbers strong { font-size: 2em; line-height: 1; }
+#sort { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; cursor: pointer; }
+#sort:hover { color: var(--text); }
+.tile.running .square { animation: pulse 2s ease-out infinite; }
+@keyframes pulse {
+  from { box-shadow: 0 0 0 0 var(--state); }
+  to { box-shadow: 0 0 0 14px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile.running .square { animation: none; box-shadow: 0 0 0 3px var(--state); }
+}
 </style>
 </head>
 <body>
@@ -95,6 +125,8 @@ main > h2 a.count { text-decoration: none; }
   <span class="dot" id="dot"></span>
   <h1>rpg · worklog</h1>
   <span class="sub" id="sub">agent/open.json · git log</span>
+  <a class="sub" id="view" href="#overview">overview</a>
+  <button class="sub" id="sort" hidden></button>
   <a class="sub" href="history.html">history</a>
   <a class="sub" href="graph.html">imports</a>
   <span class="you" id="you"></span>
@@ -104,13 +136,19 @@ main > h2 a.count { text-decoration: none; }
 // the board: agent/open.json top to bottom in its file order (work fmt sorts it), grouped as
 // work.zig's sections with a divider per topic, each job with its subs as a checklist, then
 // the last few done steps (board.zig's /git/log: not committed first, then the commits'), each
-// linking to the history page; open.json read every 2 s, the log every 20 s, nothing written back
+// linking to the history page; #overview instead fills the window with a square per job that has
+// subs, its colour the share done, a click leads to its card; open.json
+// read every 2 s, the log every 20 s, nothing written back
 const files = ['open.json'];
 const done_shown = 8;
 const log_every_ms = 20000;
 let recent = [];
 const you = ['review', 'waits'];
 const sections = [['next', 'next'], ['future', 'future work'], ['postponed', 'postponed']];
+const square_gap = 16;
+const sorts = ['original', '% high to low'];
+let sort = Number(localStorage.getItem('overview_sort')) % sorts.length || 0;
+const smallest_square = 96;
 let last = '';
 const opened = new Set();
 
@@ -142,7 +180,8 @@ function card(j) {
     .filter(Boolean).map(esc).join(' · ');
   const progress = subs.length ? `<div class="bar"><i style="width:` +
     `${100 * ticked / subs.length}%"></i></div>` : '';
-  return `<div class="card ${j.state}"><div class="top"><span class="title">` +
+  return `<div class="card ${j.state}" id="job-${esc(j.id)}"><div class="top">` +
+    `<span class="title">` +
     `${esc(j.title)}</span>` +
     (subs.length ? `<span class="at">${ticked}/${subs.length}</span>` : '') +
     `${chip(j.state)}</div>` + progress +
@@ -151,6 +190,51 @@ function card(j) {
     (subs.length ? `<div class="subs">${subs.map((s, i) => sub(s, i === current)).join('')}` +
       `</div>` : '') +
     `<div class="meta">${meta}</div></div>`;
+}
+
+const in_overview = () => location.hash === '#overview';
+
+const done_count = j => j.subs.filter(s => s.state === 'done').length;
+const share = j => done_count(j) / j.subs.length;
+
+function tile(j) {
+  const done = done_count(j);
+  const percent = Math.floor(100 * share(j));
+  const shade = done === 0 ? ' none' : percent >= 50 && !j.postponed ? ' far' : '';
+  const active = j.subs.filter(s => s.state === 'running').map(s => '\u2022 ' + s.title);
+  const label = j.postponed ? '<span class="chip idea">postponed</span>' :
+    j.state === 'running' || you.includes(j.state) ? chip(j.state) : '';
+  return `<a class="tile ${j.postponed ? 'postponed' : j.state}" href="#job-${esc(j.id)}" ` +
+    `title="${esc([j.title, ...active].join('\n'))}">` +
+    `<div class="square${shade}" style="--done: ${percent}%">` +
+    `<b>${esc(j.id.replaceAll('-', ' '))}</b>${label}<div class="numbers">` +
+    `<span>${done} done<br>${j.subs.length - done} open</span>` +
+    `<strong>${percent}%</strong></div></div></a>`;
+}
+
+// the column count whose squares come out largest in the window
+function fit() {
+  const main = document.getElementById('main');
+  const count = main.childElementCount;
+  if (!in_overview() || !count) return;
+  const style = getComputedStyle(main);
+  const width = main.clientWidth - parseFloat(style.paddingLeft) * 2;
+  const height = innerHeight - document.querySelector('header').offsetHeight -
+    parseFloat(style.paddingTop) * 2;
+  let best = { side: 0, columns: 1 };
+  for (let columns = 1; columns <= count; columns++) {
+    const rows = Math.ceil(count / columns);
+    const side = Math.floor(Math.min((width - square_gap * (columns - 1)) / columns,
+      (height - square_gap * (rows - 1)) / rows));
+    if (side > best.side) best = { side, columns };
+  }
+  if (best.side < smallest_square) {
+    const columns = Math.floor((width + square_gap) / (smallest_square + square_gap));
+    best = { side: smallest_square, columns: Math.max(1, columns) };
+  }
+  main.style.setProperty('--side', best.side + 'px');
+  main.style.setProperty('--columns', best.columns);
+  main.style.minHeight = height + parseFloat(style.paddingTop) * 2 + 'px';
 }
 
 function waiting(jobs) {
@@ -176,6 +260,25 @@ function render(open) {
     `<a class="t" href="history.html#${encodeURIComponent(d.id)}">${esc(d.plain)}</a>` +
     `${d.pending ? '<span class="chip review">not committed</span>' : ''}</div>`);
   const open_subs = subs.filter(s => s.state !== 'done').length;
+  document.getElementById('sub').textContent = `${jobs.length} jobs · ${open_subs} open ` +
+    `subjobs · changed ${new Date().toLocaleTimeString()}`;
+  const main = document.getElementById('main');
+  const view = document.getElementById('view');
+  main.className = in_overview() ? 'overview' : '';
+  main.style.minHeight = '';
+  view.textContent = in_overview() ? 'list' : 'overview';
+  view.href = in_overview() ? '#list' : '#overview';
+  const sort_button = document.getElementById('sort');
+  sort_button.hidden = !in_overview();
+  sort_button.textContent = 'sort: ' + sorts[sort];
+  if (in_overview()) {
+    const big = sections.flatMap(([key]) =>
+      jobs.filter(j => section(j) === key && j.subs?.length));
+    if (sort === 1) big.sort((a, b) => share(b) - share(a));
+    main.innerHTML = big.map(tile).join('');
+    fit();
+    return;
+  }
   let html = waiting(jobs);
   for (const [key, name] of sections) {
     const list = jobs.filter(j => section(j) === key);
@@ -188,17 +291,28 @@ function render(open) {
       html += card(j);
     }
   }
-  document.getElementById('main').innerHTML = html +
+  main.innerHTML = html +
     `<h2>done, newest first<a class="count" href="history.html">whole history</a></h2>` +
     done_rows.join('');
-  document.getElementById('sub').textContent = `${jobs.length} jobs · ${open_subs} open ` +
-    `subjobs · changed ${new Date().toLocaleTimeString()}`;
 }
 
 document.addEventListener('toggle', e => {
   const id = e.target.dataset?.id;
   if (id) e.target.open ? opened.add(id) : opened.delete(id);
 }, true);
+
+addEventListener('resize', fit);
+document.getElementById('sort').addEventListener('click', () => {
+  sort = (sort + 1) % sorts.length;
+  localStorage.setItem('overview_sort', sort);
+  render(...last.split('\u0000'));
+});
+addEventListener('hashchange', () => {
+  render(...last.split('\u0000'));
+  const job = document.getElementById(location.hash.slice(1));
+  if (job) job.scrollIntoView();
+  else scrollTo(0, 0);
+});
 
 async function tick() {
   const dot = document.getElementById('dot');
@@ -223,7 +337,9 @@ async function load_log() {
       for (const s of [...c.steps].reverse()) steps.push({ ...s, at: c.at });
       if (steps.length >= done_shown) break;
     }
-    recent = steps.slice(0, done_shown);
+    const newest = steps.slice(0, done_shown);
+    if (JSON.stringify(newest) === JSON.stringify(recent)) return;
+    recent = newest;
     last = '';
     tick();
   } catch {

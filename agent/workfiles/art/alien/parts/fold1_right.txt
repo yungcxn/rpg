@@ -1,0 +1,108 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat sway1 0,0 0,0 1,0 1,0 1,0 0,0 0,0 0,0
+beat sway2 0,0 0,0 0,0 1,0 1,0 1,0 0,0 0,0
+beat fan 0,0 0,0 0,0 -1,0 -1,0 -1,0 0,0 0,0
+light 1 Wsssssss
+light 2 sWssssss
+light 3 ssWsssss
+light 4 sssWssss
+light 5 ssssWsss
+light 6 sssssWss
+light 7 ssssssWs
+light 8 sssssssW
+beat back1 0,0 0,0 -1,0 -1,0 -1,0 0,0 0,0 0,0
+beat back2 0,0 0,0 0,0 -1,0 -1,0 -1,0 0,0 0,0
+part legfar at 30 34 z 1
+kkk...
+knnk..
+.nnk..
+.nnk..
+..nk..
+..nnk.
+..nnk.
+...nk.
+...nk.
+...nk.
+...nk.
+...nnk
+part legs at 26 34 z 2
+bnnnk..
+bnnnk..
+.bnnk..
+.bnk...
+.bnk...
+..bnk..
+..bnk..
+..bk...
+...bk..
+...bk..
+...bk..
+...bnnk
+part body at 26 23 move breath z 3 cover 1
+..bnk..
+..bnk..
+.bnk...
+.bnkk..
+.bnnkk.
+.nnnnkk
+.nnnnkk
+.nnnkk.
+.nnnk..
+.bnk...
+.bnnk..
+bnnkk..
+part head at 23 12 on body z 5
+.bbbb........
+bbbbbyyW.....
+bnnnnbyWWW...
+knnnnnnyWWW..
+.kknnnnyWWWW.
+...kknkkkkWW.
+.....nkkskkW.
+.....kyyyWWWW
+.....knyyWWW.
+......kyyWWW.
+......knyykk.
+.......kyWWW.
+........kyW..
+part armfar at 31 27 on body z 2
+kk.............
+nkk............
+.nnkk..bbbnn...
+..nnnbbnnnnnnn.
+...nnnnnkkk.nnn
+............n.n
+..............n
+part sheeta at 42 31 on body z 7
+.nkn..
+.nkn..
+.nkn1.
+nnkn2.
+nnkn2o
+part sheetb at 41 36 on body z 7 move sway1
+.nkkn3o..
+.nkknn3o.
+nnkknn4o.
+nnkknn4so
+nkkknn5so
+part sheetc at 39 41 z 6 move sway2
+.nnkkknn5so
+.nnkkknn6o.
+nnnkkkn....
+nn.........
+part arm at 22 27 on body z 8
+...bnn
+..bnk.
+.bnk..
+.bnk..
+bnk...
+bnk...
+bnk...
+bnk...
+.bk...
+.bnk..
+.bnk..
+.nnnk.
+.n.nn.
+.n.n.n
+...n..

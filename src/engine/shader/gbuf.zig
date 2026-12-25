@@ -15,7 +15,8 @@ pub const Bits = packed struct(u16) {
     ground: bool = false,
     // under a sprite that turned into shade: no sun gets there (layout.Cell.shimmer)
     shade: bool = false,
-    _: u1 = 0,
+    // its colour is the one it has in shade: no shadow and no cloud darkens it once more
+    shade_drawn: bool = false,
 };
 
 // sprite rows above that light like the top row (map elevation fits)

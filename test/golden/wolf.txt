@@ -1,6 +1,10 @@
 # golden for test/sim/wolf.txt: the state every 60 ticks and at the end, then the sound (headless mix)
 # intended? rewrite the golden files: zig build test -Dbless
-tick=60 hour=8.07 x=8160 y=9413 tile=510,589 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=wolf form_time=2381 frame=0 cam=8000.0,9337.4 view=320.0,180.0 paused=1 held=0 talk=-1 hand=moon_ring bag=0 hp=60 stamina=22.0
-tick=120 hour=8.13 x=8160 y=9415 tile=510,589 dir=down mode=idle move=howl weapon=hedgecutter mana=25.0 form=wolf form_time=2021 frame=0 cam=8000.0,9341.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=moon_ring bag=0 hp=60 stamina=22.0
-tick=166 hour=8.18 x=8160 y=9415 tile=510,589 dir=down mode=idle move=howl weapon=hedgecutter mana=25.0 form=human form_time=2007 frame=0 cam=8008.0,9341.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=moon_ring bag=0 hp=60 stamina=25.0
-sound rms_db=-20.4 peak_db=-11.4 silent=0.00 clipped=0 clicks=4
+tick=60 hour=8.07 x=8160 y=9408 tile=510,589 dir=down mode=morph move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=19 cam=8008.0,9334.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=moon_ring bag=0 hp=60 stamina=25.0
+tick=120 hour=8.13 x=8160 y=9408 tile=510,589 dir=down mode=morph move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=45 cam=8008.0,9334.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=moon_ring bag=0 hp=60 stamina=25.0
+tick=180 hour=8.20 x=8160 y=9406 tile=510,589 dir=down mode=attack move=light1 weapon=hedgecutter mana=25.0 form=wolf form_time=2391 frame=3 cam=8008.0,9333.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=moon_ring bag=0 hp=60 stamina=21.0
+tick=240 hour=8.27 x=8160 y=9424 tile=510,590 dir=down mode=attack move=heavy weapon=hedgecutter mana=25.0 form=wolf form_time=2331 frame=12 cam=8008.0,9345.6 view=320.0,180.0 paused=1 held=0 talk=-1 hand=moon_ring bag=0 hp=60 stamina=12.0
+tick=300 hour=8.33 x=8160 y=9424 tile=510,590 dir=down mode=morph move=heavy weapon=hedgecutter mana=25.0 form=wolf form_time=2296 frame=9 cam=8008.0,9350.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=moon_ring bag=0 hp=60 stamina=13.2
+tick=360 hour=8.40 x=8160 y=9424 tile=510,590 dir=down mode=morph move=heavy weapon=hedgecutter mana=25.0 form=wolf form_time=2296 frame=31 cam=8008.0,9350.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=moon_ring bag=0 hp=60 stamina=25.0
+tick=362 hour=8.40 x=8160 y=9424 tile=510,590 dir=down mode=idle move=heavy weapon=hedgecutter mana=25.0 form=human form_time=2297 frame=0 cam=8008.0,9350.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=moon_ring bag=0 hp=60 stamina=25.0
+sound rms_db=-21.9 peak_db=-1.3 silent=0.00 clipped=0 clicks=0

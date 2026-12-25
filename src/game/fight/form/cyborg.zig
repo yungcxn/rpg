@@ -73,8 +73,21 @@ const bodies = blk: {
 };
 
 /// how he stands by his arm: leading the wheel's cable, driving it in place, backwards, along the
-/// field, having caught it; behind the open umbrella, thrown back on his heels by a blow on it
-pub const Stance = enum { none, leads, stands, backs, sidles, caught, braced, heels };
+/// field, having caught it; behind the open umbrella, thrown back on his heels by a blow on it;
+/// under the tower of foes, against its sway back, after it as it leans ahead
+pub const Stance = enum {
+    none,
+    leads,
+    stands,
+    backs,
+    sidles,
+    caught,
+    braced,
+    heels,
+    bears,
+    leans_back,
+    leans_ahead,
+};
 
 /// the body of a stance, null: the move's own
 pub fn stance_body(arm: arm_band.Arm, stance: Stance) ?*const Body {
@@ -131,6 +144,16 @@ test "a level of an arm never hits softer than the one before" {
         const weaker = class.spec_at(weapon(arm), move, @intCast(gain - 1));
         const stronger = class.spec_at(weapon(arm), move, @intCast(gain));
         try std.testing.expect(stronger.damage >= weaker.damage);
+    };
+}
+
+test "what an arm drains as it is held empties the first bar within half a minute" {
+    const class = @import("../class.zig");
+    const health = @import("../../player/health.zig");
+    const bar = (health.Vitals{}).stamina;
+    for (arms) |arm| for (std.enums.values(combat.Move)) |move| for (0..levels_most) |gain| {
+        const cost = class.spec_at(weapon(arm), move, @intCast(gain)).niche.drain;
+        if (cost > 0) try std.testing.expect(bar / cost <= 30 * 60);
     };
 }
 

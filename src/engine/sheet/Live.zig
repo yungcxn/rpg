@@ -19,11 +19,11 @@ pub const color_texels = spot_px / layout.color_px;
 pub const material_texels = spot_px / layout.material_px;
 
 /// a body's new place: its texels lie at `slot` of the frame's upload
-pub const Copy = struct { spot: u8, w: u4, h: u4 };
+pub const Copy = struct { spot: u8, w: u8, h: u8 };
 
 kept: body_runs.Kept,
 // the first `used` spots hold a body each, and the frame that last showed it
-body_in: [spots]u16 = undefined,
+body_in: [spots]u17 = undefined,
 shown_in: [spots]u64 = undefined,
 used: usize = 0,
 frame: u64 = 0,
@@ -61,13 +61,14 @@ pub fn place(
         const at = corner(spot);
         cell.tx = @intCast(at[0]);
         cell.ty = @intCast(first_row + at[1]);
+        cell.frames_minus1 = 0;
         drawn[i].cell = @bitCast(cell);
     }
     return live.copies[0..live.copy_count];
 }
 
-fn spot_for(live: *Live, id: u16, upload: Upload) ?u8 {
-    if (std.mem.findScalar(u16, live.body_in[0..live.used], id)) |held| {
+fn spot_for(live: *Live, id: u17, upload: Upload) ?u8 {
+    if (std.mem.findScalar(u17, live.body_in[0..live.used], id)) |held| {
         live.shown_in[held] = live.frame;
         return @intCast(held);
     }

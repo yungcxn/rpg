@@ -95,7 +95,6 @@ pub const names = [_][]const u8{
     "wellchain/wellchain_cast",
     "wellchain/wellchain_slam",
     "claws/swing",
-    "claws/pounce",
     "hedgecutter/smear_late",
     "hedgecutter/smear_finisher",
     "hedgecutter/smear_lunge",

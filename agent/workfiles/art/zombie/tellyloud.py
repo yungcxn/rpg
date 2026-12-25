@@ -66,7 +66,10 @@ def wave(me, x0, y0, f, loud, far, hit=None, v=None, rods=(), who=None, wide=1.0
             g.update(ink(one) if e == 0 else one)
         sc.put(Cell(g, True), x0, y0, shadow=False, z=2.6)
         if k % 2 == 0 and q < 1:                      # the grass lies down where it went, in short lines
-            G = {}; [G.__setitem__((round(f * (R - 3) * math.cos(p_)) + e, round(R * .52 * math.sin(p_)) + 1), 'g' if e % 5 else 'k') for i in range(-3, 4) for p_ in [math.radians(34 * wide) * i / 3.2] for e in range(3 + round(4 * noise2(i, k, seed)))]; fx(c, 15 + 6 * loud, lambda j, sc_: j < 12 + 8 * noise2(j, 2) and sc_.flat(Cell(G), x0, y0))
+            G = {}
+            for i in range(9):                        # blades pressed flat, each by itself, bent the way it went
+                p_ = math.radians(34 * wide) * (2 * noise2(i, k, seed) - 1); r_ = R - 3 - 5 * noise2(i, k, seed + 1); a, b = round(f * r_ * math.cos(p_)), round(r_ * .55 * math.sin(p_) + 3 * noise2(i, k, seed + 2)); [G.__setitem__((a + f * e, b + v), 'g') for e, v in ((0, 0), (1, 1), (2, 1), (3, 1 + i % 2))[:2 + i % 3]]
+            fx(c, 13 + 5 * loud, lambda j, sc_, G=G: sc_.flat(Cell({q: v for q, v in G.items() if noise2(*q, seed) > (j - 6 - 3 * loud) / 7}), x0, y0))
         for o in list(c.foes):
             dx, dy = (o.x - x0) * f, (o.y - y0) / .55
             if o.hidden or o in done or o is who or dx < -4 or abs(dy) > dx * .75 * wide + 13 or not R - v - 6 <= math.hypot(dx, dy) < R + 5: continue
@@ -77,7 +80,7 @@ def wave(me, x0, y0, f, loud, far, hit=None, v=None, rods=(), who=None, wide=1.0
 def shove(me):                                        # what a front does: 0 it leans on them, 1 pushes, 2 throws, 3 breaks
     c, L = me.c, me.level
     def hit(o, loud, f):
-        if loud == 0: o.vx += (1.5 if not o.big else .5) * f; o.lean = .16 * f * o.f * o.f; o.shake = 1; o.humming = c.t; c.go(ease_(o)); c.t % 3 == 0 and noisy(o, 5); return
+        if loud == 0: o.vx = (1.35 if not o.big else .4) * f; o.stunned = max(o.stunned, 10); o.lean = .16 * f * o.f * o.f; o.shake = 1; o.humming = c.t; c.go(ease_(o)); c.t % 3 == 0 and noisy(o, 5); return
         o.hits += loud - 1; o.hit((1.1 + .9 * loud) * f, (o.y - me.y) * .05, up=.7 + .8 * loud, spin=(0, 10, 20)[loud - 1] * f, stun=18 + 6 * loud, size=.6 + .3 * loud); noisy(o, 10 + 7 * loud); c.jolt = max(c.jolt, 1 + loud)
         if o.hits >= (99 if o.big else 3): c.go(after(10, _smash(o, f)))
     return hit
@@ -173,20 +176,20 @@ def home(me):
     keys.say(); [setattr(f, 'way', (216, f.y)) or setattr(f, 'speed', 2.6) for f in me.c.foes]; yield from regrow(me); me.tv.m = 'who'; me.tv.stood(); me.p = BEHIND[me.level]; me.calm = True; yield from wait(12)
 def by(me, d, dy=0): return lambda: (me.tv.glass()[0] + d * me.f, me.y + 2 + dy)
 def c_(L):
-    c, me, X0 = start(L); A = mob(c, 192, 62, by(me, DIST[0]), 2.8); B = mob(c, 236, 54, by(me, DIST[1] + 10, -5), 2.4)
+    c, me, X0 = start(L); A = mob(c, 192, 62, by(me, DIST[0]), 2.8); B = mob(c, 236, 54, by(me, DIST[1] + 6, -7), 2.4)
     def go():
         keys.say('light: he breaks off a rod and throws it'); yield from wait(28); yield from light(me, A); keys.say('again: up to three stand, and hum'); yield from wait(3); yield from light(me); yield from wait(3); yield from light(me, B if L > 1 else None)
-        N = [mob(c, 190 + 14 * i, y, by(me, 22 + 14 * i, dy), 1.5) for i, (y, dy) in enumerate(((64, 3), (52, -8), (74, 12))[:min(3, L)])]; yield from wait(10); keys.say('light held: it hums, and pushes them off'); yield from wait(8); yield from held(me, (46, 52, 58)[L - 1])
+        N = [mob(c, 190 + 14 * i, y, by(me, 70 + 13 * i, dy), 1.9) for i, (y, dy) in enumerate(((66, 7), (52, -9), (73, 13))[:min(3, L)])]; yield from wait(10); keys.say('light held: it hums, and pushes them off'); yield from wait(8); yield from held(me, (46, 52, 58)[L - 1])
         [setattr(q, 'speed', 2.2) for q in N]; yield from wait(8); keys.say('heavy: loud, and every rod answers'); yield from wait(6); yield from heavy(me); yield from home(me)
     return ended(c, go(), 340)
 def c_loud(L):
-    c, me, X0 = start(L); far = (52, 60, 64)[L - 1]; F = [mob(c, 192 + 13 * i, 60 + dy, by(me, far - 16 + 11 * i, dy), 2.6) for i, dy in enumerate((0, -8, 9, 2)[:1 + L])]
+    c, me, X0 = start(L); far = (52, 60, 64)[L - 1]; F = [mob(c, 192 + 14 * i, 60 + dy, by(me, far - 16 + 12 * i, dy), 2.6) for i, dy in enumerate((0, -10, 11, 0)[:1 + L])]
     def go():
         keys.say('first a rod, then'); yield from wait(8)
         for _ in range(min(2, L)): yield from light(me); yield from wait(3)
         keys.say(('heavy held: louder', 'heavy held: twice, each time louder', 'heavy held: louder, till the glass splits')[L - 1]); yield from wait(6)
         L > 1 and c.go(after(24, late(L))); L > 2 and c.go(after(60, late(3, 3.4))); yield from louder(me, L); yield from home(me)
-    def late(n, v=2.2): [mob(c, 194 + 16 * i, 60 + dy, by(me, 40 + 13 * i, dy), v) for i, dy in enumerate((4, -7, 11)[:n])]; yield
+    def late(n, v=2.2): [mob(c, 194 + 16 * i, 60 + dy, by(me, 40 + 15 * i, dy), v) for i, dy in enumerate((3, -9, 13)[:n])]; yield
     return ended(c, go(), 290)
 def c_big(L):                                         # it is not pushed: so the rods go into it, and it is loud in there
     c, me, X0 = start(L); f = mob(c, 194, 60, by(me, 50, 1), 2.4, True)

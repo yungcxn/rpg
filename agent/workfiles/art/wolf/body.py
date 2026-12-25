@@ -1,6 +1,7 @@
 # body.py: the werewolf himself, no weapon: his four sides at rest, his gaits, a blow taken, and the change in and back, three ways
 # (a three cracks, b out of the man's back, c his shadow gets up). build.py body
 from scene import *
+from PIL import Image
 import numpy as np
 import scene, stage
 N8 = beast.N8; N4 = beast.N4
@@ -57,12 +58,24 @@ def part(level, P_, groups, k=1.0, dir='right', i=0):
     def clean(px, F, S, dep): [px.pop(q) for q in [q for q in px if q[1] > 60]]
     return beast.cell(dir, level, P_, i, props=props, draw=clean, key=('part', groups, k))[0]
 def np_(a): return V(*a)
+# ---- the man's coat, by the player's own level: what of him is torn, bulges or is left lying is cut from the cloth he wears (workfiles/art/player/levels)
+COAT = [1]                                           # 1 the red cape, 2 the short brown jacket, 3 brown, a red hood on his nape, 4 the hood up, 5 red side out
+CLOTH = {1: {}, 2: dict(r='u', i='u', l='r'), 3: dict(r='u', i='u', l='r'), 4: dict(r='u', i='u', l='r'), 5: dict(i='r', l='u')}      # his cape's letters as each coat has them; l: the lining, where it shows
+def cloth(px): t = {'l': 'w', **CLOTH[COAT[0]]}; return {q: t.get(c, c) for q, c in px.items()}
+def player(act, dir, i=0):                           # his frame in the coat he wears: level 1 is the sheet's own man, px for px
+    return stage.player(act, dir, i) if COAT[0] == 1 else coated(act, dir, i % stage.ACT[act][dir][2], COAT[0])
+WORN = os.path.join(ROOT, 'agent/../assets/player')
+@functools.lru_cache(maxsize=None)
+def coated(act, dir, i, level):
+    cells = {tuple(w[:3]): w[4] for w in map(str.split, open(f'{WORN}/bodies.txt'))}; x, y = map(int, cells[{'walk': 'move'}.get(act, act), dir, str(i)].split(',')); return worn(level, x, y)
+@functools.lru_cache(maxsize=None)
+def worn(level, x, y): im = Image.open(f'{WORN}/level_{level}.png').convert('RGBA').crop((x * 48, y * 32, x * 48 + 48, y * 32 + 32)); p = im.load(); return Cell({(a - 24, b - 31): stage.BACK[p[a, b][:3]] for a in range(48) for b in range(32) if p[a, b][3]})
 def shift(px, dx, dy): return {(x + dx, y + dy): c for (x, y), c in px.items()}
 class Man(Act):
     """the player's own frames; under and over: functions of him that give px round his feet, laid beneath and on top"""
     def __init__(s, c, x, y): super().__init__(c, {}, x, y, 'right'); s.act, s.i, s.lean, s.sq, s.up, s.dx, s.over, s.under, s.white, s.show, s.sh, s.clip = 'idle', 0, 0, 1, 0, 0, [], [], 0, True, 6, None; c.acts.append(s); s.z = 1
     def man(s):
-        q = stage.player(s.act, 'right', s.i); q = bend(q, s.lean) if s.lean else q; q = squash(q, 2 - s.sq if s.sq > 1 else 1 + (1 - s.sq) * .35, s.sq) if s.sq != 1 else q
+        q = player(s.act, 'right', s.i); q = bend(q, s.lean) if s.lean else q; q = squash(q, 2 - s.sq if s.sq > 1 else 1 + (1 - s.sq) * .35, s.sq) if s.sq != 1 else q
         px = shift(q.px, round(s.dx), -round(s.up)); return {q: v for q, v in px.items() if s.clip is None or s.clip(*q)}
     def cell(s):
         px = {}; [px.update(g(s)) for g in s.under]; px.update(s.man() if s.show else {}); [px.update(g(s)) for g in s.over]
@@ -81,12 +94,15 @@ def cast(px, k, stretch=.42, lean=.55):              # a body's px as its shadow
         h = -y
         for q in (0, .5): out[round((x * (.3 + .7 * k)) + (h + q) * lean * k), round((h + q) * stretch * k)] = 'g'
     return out
+from show import RAMP as RAMPS_
+class Cloth(Piece): pass                             # what is torn off his coat
+class Skin(Piece): pass                              # all of him that is left, thrown
 def rags(c, x, y, up, n, west=1, tones='rrw'):       # the cape goes: torn cloth, whole pieces, turning, blown off west
     for i in range(n):
         l, w, wave = random.randint(5, 10), random.randint(2, 3), random.randint(0, 3); px = {}
         for a in range(l):
             o = round(math.sin((a + wave) * .8) * 1.2); [px.__setitem__((a, b + o), 'i' if b == 0 and a < l // 3 else 'w' if b == w - 1 else 'r') for b in range(w) if b == 0 or a < l - 2 - b]
-        c.pieces.append(Piece(ink(px), x + random.uniform(-5, 5), y + random.uniform(-2, 3), up + random.uniform(-4, 5), -west * random.uniform(.5, 2.4), random.uniform(-.3, .5), random.uniform(1.2, 2.8), g=.13, spin=.2, rest=random.randint(10, 26), bounce=.1, glow=True, z=4))
+        c.pieces.append(Cloth(ink(cloth(px)), x + random.uniform(-5, 5), y + random.uniform(-2, 3), up + random.uniform(-4, 5), -west * random.uniform(.5, 2.4), random.uniform(-.3, .5), random.uniform(1.2, 2.8), g=.13, spin=.2, rest=random.randint(10, 26), bounce=.1, glow=True, z=4))
 def fur(c, x, y, up, n, level, power=1.8):           # tufts of his own coat, falling as leaves do
     for i in range(n): c.bit(x + random.uniform(-9, 9), y + random.uniform(-2, 2), up + random.uniform(-8, 8), random.uniform(-power, power * .5), random.uniform(-.3, .4), random.uniform(.2, 1.4), .06, random.randint(24, 40), ('uuw', 'pnw', 'pnk')[level - 1] if i % 3 else 'unk', shape=('quill', 'leaf', 'chip')[i % 3], drag=.94, sway=.35, rest=12, glow=False)
 def steam(c, me, n=3, name='mouth', r=4, ramp='Wyyb'):
@@ -374,6 +390,37 @@ kirrwrrkkwwkkrrwrrrrrkk.
 krrwwwrrkkkkrrrwwrrrwwrk
 .kkwwkkrrrrrrkkkkwwwkkk.
 ...kk..kkkkkk....kkk....''', 11, 5)]
+HOODED = [drawn_('''
+........kkkkk.....
+......kkrrrwwkk...
+.....krrrrrrkwuk..
+..kkkkrrrrrrwkuk..
+.krrrkrrrrrrlkwk..
+krrrrrkrrrrrlook..
+krrrkrrkrrrllook..
+krrkkkwrkrlloook..
+krrkkwwrrklwook...
+krrrwwrrrrkkkkk...
+krrrwrrrrrrookk...
+kwwwwwwwwwuuoouk..
+.kkkkkkkkkkkkkkk..''', 8, 12), drawn_('''
+............kkkk......
+..kkkk....kkrrwwkk....
+.krrrrkkkkrrrrrrkuk...
+krrrkkkrrrkrrrrrwkwk..
+krrkkkkkrrrkrrrllook..
+krwwkkwrrrrrkkrllokkk.
+kwwrrrrwwwrrrrkkkooouk
+.kkkkkkkkkkkkkkkkkkkk.''', 10, 7)]                  # the slumped man with the hood over his head, the face under its edge
+def fold(k):                                         # what is left of him: 0 slumped, 1 lying, 2 empty; in his own coat
+    n = COAT[0]; px = dict(HOODED[k] if n > 3 and k < 2 else FOLDS[k])
+    if n > 1 and k == 2: px.update({q: 'l' for q in ((-2, -2), (-1, -2), (0, -2), (1, -2)) if px.get(q) == 'w'})       # the slit in it shows the lining
+    if n in (2, 3) and k < 2: head = {q for q in px if q[0] >= (-2 if k == 0 else 1) and px[q] in 'uwo'}; px = {**cloth(px), **{q: px[q] for q in head}}
+    else: px = cloth(px)
+    if n == 3 and k < 2: px.update({q: 'r' for q in (((-6, -8), (-5, -8), (-4, -8), (-5, -7), (-4, -7), (-3, -7), (-2, -6)) if k == 0 else ((-3, -4), (-2, -4), (-2, -3), (-1, -3), (0, -3))) if px.get(q) in ('u', 'w')})     # the hood on his nape
+    return px
+def lips():                                          # the torn seam: the lining shows in it
+    n = COAT[0]; return LIPS if n == 1 else cloth({q: 'l' if c == 'w' else c for q, c in LIPS.items()})
 PELT = '''
 ........kkkk...........kkkk...........
 .......k1222k........kk1222kk.........
@@ -416,9 +463,9 @@ class Birth(Act):
             if s.clip: w = {q: v for q, v in w.items() if q[1] <= -10 + abs(q[0] + 4) * .3 + (soft(q[0], 1, 7) - .5) * 3 and (q[1] < -14 or -13 < q[0] < 5)}
             sc.put(Cell(w, True), s.x, s.y, shadow=False, z=-1)
         if s.m is not None:
-            px = dict(stage.player('roll', 'right', 1).px) if s.m == 0 else dict(FOLDS[s.m - 1])
-            if s.lump is not None and s.lump < 3: px = {**PUSH_[s.lump], **{q: v for q, v in px.items() if q[0] > -5 or q not in PUSH_[s.lump]}}
-            if s.lips and s.m < 2: px = {**px, **shift(LIPS, -4, -11 if s.m == 0 else -6)}
+            px = dict(player('roll', 'right', 1).px) if s.m == 0 else fold(s.m - 1)
+            if s.lump is not None and s.lump < 3: px = {**cloth(PUSH_[s.lump]), **{q: v for q, v in px.items() if q[0] > -5 or q not in PUSH_[s.lump]}}
+            if s.lips and s.m < 2: px = {**px, **shift(lips(), -4, -11 if s.m == 0 else -6)}
             if s.hook is not None:
                 for f in (-1, 1): px.update({(-7 + f * round(s.hook + 1.2) + (a if f < 0 else -a), b - 14 + round(s.hook * .3)): 'wnn'[s.level - 1] if v == '1' else v for (a, b), v in HOOK.items()})
             sc.put(Cell(px, True), s.x + s.mx + s.dx, s.y, shadow=False, z=0)
@@ -427,8 +474,8 @@ class Birth(Act):
         a, v = s.p, {q: getattr(s, q) for q in k}
         for i in range(n): t = EASE[how]((i + 1) / n); s.p = a.mix(p, t) if p else a; [setattr(s, q, lerp(v[q], k[q], t)) for q in k]; s.dx = (i % 2) * shake; yield
         s.dx = 0
-def back(level):
-    N = (188, 208, 210)[level - 1]; c, me, m = begin(level); h = Birth(c, 88, 66, level); hide = {'on': False, 'in': True, 'gone': 0.0, 'x': 0.0, 'up': 0.0, 'wave': 0}
+def back(level, longer=0):
+    N = (188, 208, 210)[level - 1] + longer; c, me, m = begin(level); h = Birth(c, 88, 66, level); hide = {'on': False, 'in': True, 'gone': 0.0, 'x': 0.0, 'up': 0.0, 'wave': 0}
     def ground(near):                                # the empty hide lies round the slit he stands up in
         def d(sc, t):
             if not hide['on']: return
@@ -480,7 +527,7 @@ def back(level):
             if k < 1 and px: q = squash(Cell(px), 1 + .06 * k, 1 - .3 * k).px; sc.put(Cell({p: v for p, v in q.items() if soft(p[0], p[1], 6) > k * 1.1 - .15}, True), me.x, me.y + 1, shadow=False, z=3)
         return d
     def gone(a):                                     # what he left goes to dust where it lies
-        px = dict(FOLDS[2]); a.hidden = True; t0 = c.t
+        px = fold(2); a.hidden = True; t0 = c.t
         def d(sc, t):
             k = (t - t0) / 26
             if k < 1: sc.put(Cell({q: v if soft(*q, 3) > k * 1.1 else 'w' for q, v in px.items() if soft(*q, 3) > k * 1.1 - .1}, True), a.x, a.y, shadow=False, z=-3)
@@ -489,9 +536,9 @@ def back(level):
         px = {}
         for x in range(9):
             l = 11 - abs(x - 4) + (x * 5) % 4
-            for y in range(l): px[round(x - 4 + math.sin(y * .5 + t * .9) * y * .22), y] = 'i' if x == 2 and y < 7 else 'w' if x in (5, 8) or y > l - 2 else 'r'
-        return ink(px)
-    def fling(x, y, up, vx, vu): c.pieces.append(Piece(dict(FOLDS[2]), x, y, up, vx, -.2, vu, g=.13, spin=.14, rest=22, bounce=0, glow=True, z=3))
+            for y in range(l): px[round(x - 4 + math.sin(y * .5 + t * .9) * y * .22), y] = 'i' if x == 2 and y < 7 else 'l' if y > l - 2 else 'w' if x in (5, 8) else 'r'
+        return ink(cloth(px))
+    def fling(x, y, up, vx, vu): c.pieces.append(Skin(fold(2), x, y, up, vx, -.2, vu, g=.13, spin=.14, rest=22, bounce=0, glow=True, z=3))
     def leaves():                                    # the hide goes: 1 to tufts where it lies, 2 creeps away first, 3 whole, the wind takes it
         if level == 2:
             for x in (-7, -16):                      # empty as it is, it drags itself off by its claws, twice

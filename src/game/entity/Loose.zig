@@ -68,6 +68,14 @@ pub const Kind = enum(u8) {
     hat,
     eye,
     iron,
+    // the beekeeper's: his swarm after somebody, lost over the ground, on its way home, off for
+    // good at his end; comb that broke off him, a piece of the hive as it bursts
+    swarm,
+    swarm_lost,
+    swarm_home,
+    swarm_gone,
+    comb,
+    wax,
 };
 
 /// each mob's own of them, so that its switch names no other's
@@ -90,6 +98,7 @@ pub const Hellhound = enum {
 };
 
 pub const Gunslinger = enum { slug, slug_sent, hat, eye, iron };
+pub const Beekeeper = enum { swarm, swarm_lost, swarm_home, swarm_gone, comb, wax };
 
 /// the thing as one of its mob's own
 pub fn part(comptime kind: Kind) PartOf(kind) {
@@ -98,8 +107,8 @@ pub fn part(comptime kind: Kind) PartOf(kind) {
 
 fn PartOf(comptime kind: Kind) type {
     const owners = .{
-        Ogre,       Cobra, Suit, Demon, Berserker, Sackman, Headless, Imp, Hellhound,
-        Gunslinger,
+        Ogre,       Cobra,     Suit, Demon, Berserker, Sackman, Headless, Imp, Hellhound,
+        Gunslinger, Beekeeper,
     };
     for (owners) |Own| {
         if (@hasField(Own, @tagName(kind))) return Own;
@@ -150,6 +159,12 @@ pub const life = std.EnumArray(Kind, u16).init(.{
     .hat = 800,
     .eye = 90,
     .iron = 800,
+    .swarm = 260,
+    .swarm_lost = 60,
+    .swarm_home = 200,
+    .swarm_gone = 110,
+    .comb = 600,
+    .wax = 800,
 });
 
 /// whom a thing struck, once each: the mobs, then the player

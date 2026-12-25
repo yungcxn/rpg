@@ -20,6 +20,7 @@ const Rng = @import("engine:Rng.zig");
 const Band = @import("engine:tile/Band.zig");
 const fixed = @import("engine:fixed.zig");
 const entity_mob_tripod = @import("mob/tripod.zig");
+const entity_mob_vultures = @import("mob/vultures.zig");
 
 pub const Set = std.StaticBitSet(entity_mob.max);
 pub const no_bump = 255;
@@ -240,17 +241,27 @@ pub fn strike(self: *const Mobs, i: usize) *const mob_kind.Attack {
 
 /// the body's box in whole px, from the px the position lies in
 pub fn body_of(self: *const Mobs, i: usize) [4]i32 {
+    if (self.aloft(i)) return nowhere;
     return self.box_at(i, self.row(i).body);
 }
 
 /// the base's box in whole px: the box a step slides
 pub fn base_of(self: *const Mobs, i: usize) [4]i32 {
+    if (self.aloft(i)) return nowhere;
     return self.box_at(i, self.row(i).base);
 }
+
+// a box no other meets: off the land
+const nowhere = [4]i32{ -4096, -4096, 1, 1 };
 
 fn box_at(self: *const Mobs, i: usize, box: [4]i32) [4]i32 {
     const at = fixed.px(self.pos[i]);
     return .{ at[0] + box[0], at[1] + box[1], box[2], box[3] };
+}
+
+/// up out of reach, its shadow alone on the ground: no blow meets it, nothing aims at it
+pub fn aloft(self: *const Mobs, i: usize) bool {
+    return self.kind[i] == .vultures and entity_mob_vultures.aloft(self, i);
 }
 
 pub fn strike_box(self: *const Mobs, i: usize) [4]i32 {
@@ -296,7 +307,7 @@ pub fn drawn_at(self: *const Mobs, i: usize) @Vector(2, f32) {
 
 /// the body's middle in subpixels on the whole px it is drawn at: what rides on the sprite
 pub fn drawn_middle(self: *const Mobs, i: usize) @Vector(2, i32) {
-    return fixed.middle(self.body_of(i));
+    return fixed.middle(self.box_at(i, self.row(i).body));
 }
 
 pub fn alive(self: *const Mobs, i: usize) bool {
@@ -540,7 +551,7 @@ pub fn stall(self: *Mobs, i: usize) void {
 // knocked off balance away from `from` (Ring True's clang): only a kind with the plain
 // chase and lunge, only out of a free or attacking stance; it chases again after
 pub fn stagger(self: *Mobs, i: usize, from: @Vector(2, i32)) bool {
-    if (!self.alive(i)) return false;
+    if (!self.alive(i) or self.aloft(i)) return false;
     const kind = self.row(i);
     const own = kind.blast != null or kind.beam != null or kind.decoy != null or kind.winding;
     if (own) return false;
@@ -556,11 +567,18 @@ pub fn stagger(self: *Mobs, i: usize, from: @Vector(2, i32)) bool {
     self.aim[i] = fixed.scale(fixed.unit(mid - from), stagger_push);
     return true;
 }
+/// a blow or a grip still moves it
+pub fn flung(self: *const Mobs, i: usize) bool {
+    const state = self.state[i];
+    const carried = state == .stagger or state == .open or state == .flipped;
+    return carried and @reduce(.Or, self.aim[i] != @as(@Vector(2, i32), .{ 0, 0 }));
+}
+
 /// thrown along `push` (subpixels a tick, fading as a stagger push) by a move's knock
 /// (system/weapon/Knocks.zig): a free one with the plain chase staggers for it, a staggered,
 /// opened or flipped one keeps its state; a guard, a roll or a kind's own stance holds its ground
 pub fn hurl(self: *Mobs, i: usize, push: @Vector(2, i32)) bool {
-    if (!self.alive(i)) return false;
+    if (!self.alive(i) or self.aloft(i)) return false;
     const kind = self.row(i);
     const own = kind.blast != null or kind.beam != null or kind.decoy != null or kind.winding;
     switch (self.state[i]) {
@@ -612,7 +630,7 @@ pub fn nearest(
     var best: ?usize = null;
     var best_squared = @as(i64, reach) * reach;
     for (0..self.n) |j| {
-        if (skip(context, j) or !self.alive(j)) continue;
+        if (skip(context, j) or !self.alive(j) or self.aloft(j)) continue;
         const squared = fixed.squared(self.middle(j) - from);
         if (squared > best_squared) continue;
         best_squared = squared;
@@ -726,7 +744,7 @@ pub fn hit(
     damage: u16,
     poise: u8,
 ) entity_mob.Hit {
-    if (!self.alive(i)) return .none;
+    if (!self.alive(i) or self.aloft(i)) return .none;
     const kind = self.row(i);
     const mid = self.middle(i);
     // a blow from the middle itself (the double clap's palms from both sides, a burn) pushes
@@ -740,6 +758,15 @@ pub fn hit(
             return .rolled;
         }
     }
+    if (damage > 0) switch (self.kind[i]) {
+        inline else => |each| {
+            const file = entity_mob.kind_file(each);
+            if (@hasDecl(file, "covered")) if (file.covered(self, i)) {
+                self.shield[i].glint();
+                return .clink;
+            };
+        },
+    };
     if (self.state[i] == .roll) return .clink;
     const guard_holds = self.state[i] == .guard and !behind and poise < kind.guard.?.holds;
     if (guard_holds) return .clink;
@@ -1003,6 +1030,7 @@ test {
     _ = @import("mob/imp.zig");
     _ = @import("mob/hellhound.zig");
     _ = @import("mob/gunslinger.zig");
+    _ = @import("mob/beekeeper.zig");
     _ = @import("Grove.zig");
     _ = @import("mob/test_collie.zig");
 }

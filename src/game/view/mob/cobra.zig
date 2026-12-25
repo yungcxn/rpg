@@ -5,6 +5,7 @@ const cell = @import("engine:sheet/cell.zig");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
 const Sorted = @import("engine:Sorted.zig");
+const palette = @import("palette");
 const mob_pack = @import("../../art/mob/pack.zig");
 const timing = @import("../timing.zig");
 const key_bias = @import("../key_bias.zig");
@@ -149,17 +150,56 @@ pub fn add(sorted: *Sorted, seen: MobSeen, i: usize) void {
 /// the eaten skin over her body
 pub fn skins(seen: MobSeen, i: usize, out: *[posed.most_skins]layout.Sprite) usize {
     const mobs = seen.mobs;
+    if (climbed(mobs, i)) |up| {
+        const body = posed.sprite(.cobra, mobs, i, stance(seen, i));
+        out[0] = cell.unlit(cell.tinted(body, @backingInt(palette.Color.purple)));
+        const edge = cell.unlit(cell.tinted(body, @backingInt(palette.Color.pink)));
+        out[1] = over(edge, up -| edge_px);
+        out[2] = over(body, up);
+        const worn = eaten_skin(seen, i) orelse return 3;
+        out[3] = over(worn, up);
+        return 4;
+    }
+    out[0] = eaten_skin(seen, i) orelse return 0;
+    return 1;
+}
+
+// px of her the poison has climbed, nothing while none does
+fn climbed(mobs: *const Mobs, i: usize) ?u8 {
+    if (mobs.state[i] != .own or entity_mob_cobra.phase_of(mobs, i) != .eaten) return null;
+    const left = mobs.timer[i] -| entity_mob_cobra.writhe_ticks;
+    if (left == 0) return null;
+    return climbs[entity_mob_cobra.eaten_ticks - entity_mob_cobra.writhe_ticks - left];
+}
+
+const climbs = climbs: {
+    var out: [entity_mob_cobra.eaten_ticks - entity_mob_cobra.writhe_ticks]u8 = undefined;
+    for (&out, 1..) |*up, gone| up.* = climbs_px * gone / out.len;
+    break :climbs out;
+};
+// reared up she is so high
+const climbs_px = 44;
+const edge_px = 2;
+
+// what of a layer stands over `up` px
+fn over(layer: layout.Sprite, up: u8) layout.Sprite {
+    var out = cell.flat(posed.sunk(layer, up));
+    out.y = layer.y;
+    return out;
+}
+
+fn eaten_skin(seen: MobSeen, i: usize) ?layout.Sprite {
+    const mobs = seen.mobs;
     const cracks = mobs.shield[i].cracks;
-    if (mobs.state[i] == .down or cracks == 0 or bare(mobs, i)) return 0;
+    if (mobs.state[i] == .down or cracks == 0 or bare(mobs, i)) return null;
     const feet = posed.feet_at(mobs, i);
     const stood = stance(seen, i);
-    const pose = std.mem.findScalar(Pose, &laid_poses, stood.pose) orelse return 0;
+    const pose = std.mem.findScalar(Pose, &laid_poses, stood.pose) orelse return null;
     const eaten = laid[pose][cracks - 1][@backingInt(way_of(mobs, i))];
     var drawn = posed.loose(.cobra, eaten, feet, 0);
     if (posed.drawn_way(mobs, i) == .left) drawn = posed.mirrored(drawn, feet[0]);
     drawn.x += stood.dx;
-    out[0] = drawn;
-    return 1;
+    return drawn;
 }
 
 // ticks a pool takes to creep out, by its size
@@ -273,4 +313,51 @@ test "her skin follows her cracks: whole, eaten once, eaten twice, bare" {
         try t.expectEqual(cracks == 1 or cracks == 2, skins(seen, 0, &out) == 1);
         mobs.shield[0].crack();
     }
+}
+
+test "a pool climbs her px by px: purple under its edge, her own skin over it, then none is left" {
+    const t = std.testing;
+    const Status = @import("../../entity/Status.zig");
+    const Player = @import("../../Player.zig");
+    const statuses: Status = .{};
+    const player: Player = undefined;
+    var out: [posed.most_skins]layout.Sprite = undefined;
+    for (0..Shield.hot_at) |cracks| {
+        var mobs = Mobs.init(&.{.{ 640, 480 }}, &.{.cobra});
+        for (0..cracks) |_| mobs.shield[0].crack();
+        const seen: MobSeen = .{
+            .mobs = &mobs,
+            .statuses = &statuses,
+            .tick = 0,
+            .player = &player,
+            .grip = null,
+        };
+        try t.expect(climbed(&mobs, 0) == null);
+        try t.expect(entity_mob_cobra.eat(&mobs, 0));
+
+        var before: u8 = 0;
+        while (mobs.timer[0] > entity_mob_cobra.writhe_ticks) : (mobs.timer[0] -= 1) {
+            const up = climbed(&mobs, 0).?;
+            try t.expect(up >= before);
+            before = up;
+            const layers: usize = if (cracks == 0) 3 else 4;
+            try t.expectEqual(layers, skins(seen, 0, &out));
+            const poison: layout.Size = @bitCast(out[0].size);
+            try t.expectEqual(@backingInt(palette.Color.purple), poison.tint);
+            for (out[2..layers]) |own| {
+                const size: layout.Size = @bitCast(own.size);
+                try t.expectEqual(0, size.tint);
+                const cut = out[0].y + tall(out[0]) - own.y - tall(own);
+                const whole_tiles = @as(u32, @intFromFloat(cut)) / layout.tile_px;
+                try t.expectEqual(up / layout.tile_px, whole_tiles);
+            }
+        }
+        try t.expectEqual(climbs_px, before);
+        try t.expect(climbed(&mobs, 0) == null);
+    }
+}
+
+fn tall(s: layout.Sprite) f32 {
+    const size: layout.Size = @bitCast(s.size);
+    return @floatFromInt(@as(u32, size.h) * layout.tile_px);
 }

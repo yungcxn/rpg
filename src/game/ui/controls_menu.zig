@@ -92,13 +92,13 @@ pub fn menu_groups_of(comptime strings: *const Strings) [2]Group {
         .{
             .title = words.move,
             .entries = entries(strings, &.{ .up, .run, .roll, .interact, .bag }) ++
-                &[_]Entry{bag_lift} ++ entries(strings, &.{.skilltree}) ++ &[_]Entry{browse},
+                &[_]Entry{bag_lift} ++ entries(strings, &.{.map}) ++ &[_]Entry{browse},
         },
         .{
             .title = words.fight,
             .entries = entries(
                 strings,
-                &.{ .attack, .heavy, .parry, .swap, .left_hand, .morph, .cards },
+                &.{ .attack, .heavy, .parry, .swap, .left_hand, .morph, .skilltree, .cards },
             ),
         },
     };

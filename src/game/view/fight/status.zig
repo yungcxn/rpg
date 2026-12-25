@@ -27,6 +27,8 @@ pub const cells = struct {
     pub const charge = cell.at(25, 48);
     pub const clap = cell.at(34, 48);
     pub const hamstrung = cell.at(20, 49);
+    pub const clawed = cell.at(19, 49);
+    pub const fearshock = cell.at(18, 49);
     // the stun's whirl turning a quarter a frame
     pub const stun = [_]u32{
         cell.at(21, 49), cell.at(22, 49),
@@ -72,6 +74,8 @@ fn cell_of(kind: game_fight_status.Kind, tick: u32) ?u32 {
         .stun => turning(&cells.stun, turn_ticks, tick),
         .clap => cells.clap,
         .hamstrung => cells.hamstrung,
+        .clawed => cells.clawed,
+        .fearshock => cells.fearshock,
         .agility => turning(&cells.agility, leap_ticks, tick),
         // the player's own: the balm shimmer shows it; the wounds' marks on the body show them
         .mend, .wound => null,
@@ -92,7 +96,9 @@ fn tint_of(kind: game_fight_status.Kind) palette.Tint {
         // the rake's wounds blacken it one step (kb/design/forms.txt)
         .wound => .dark,
         // dark only while it stands stunned (`tint`), not for the stacks held after
-        .annoying, .mend, .stun, .clap, .hamstrung, .agility => .none,
+        .annoying, .mend, .stun, .clap, .hamstrung, .agility, .clawed => .none,
+        // stiff it has a look of its own (`tinted`)
+        .fearshock => .none,
     };
 }
 
@@ -117,15 +123,16 @@ pub fn tint(statuses: *const Status, tick: u32, carrier: Status.Carrier) palette
     return shown[tick / tint_ticks % tints];
 }
 
-/// the sprite in its statuses' tint, snow while `flashed` (a Dreck fill gunked it full)
+/// the sprite in its statuses' tint, or in the one `over` it (none: its statuses')
 pub fn tinted(
     statuses: *const Status,
     tick: u32,
     carrier: Status.Carrier,
-    flashed: bool,
+    over: palette.Tint,
     sprite: layout.Sprite,
 ) layout.Sprite {
-    const shown: palette.Tint = if (flashed) .flash else tint(statuses, tick, carrier);
+    if (statuses.is_stiff(carrier)) return cell.stiff(sprite);
+    const shown = if (over == .none) tint(statuses, tick, carrier) else over;
     if (shown == .none) return sprite;
     var out = sprite;
     var sheet_cell: layout.Cell = @bitCast(sprite.cell);
@@ -339,6 +346,13 @@ test "a pip per stack, slow, annoying, poison and hamstrung, none for the player
     try t.expectEqual(null, cell_of(.mend, 0));
 }
 
+test "every pip is drawn in the sheet: an empty tile has no box to lay a pile by" {
+    for (std.enums.values(game_fight_status.Kind)) |kind| {
+        const ink = ink_of(cell_of(kind, 0) orelse continue);
+        try std.testing.expect(ink.x1 > ink.x0);
+    }
+}
+
 test "a turning pip shows a frame for its ticks, round and back" {
     const t = std.testing;
     const turns = [_]struct { game_fight_status.Kind, u32, usize }{
@@ -385,11 +399,11 @@ test "a mob's tint: cold slowed, green poisoned, both in turn, none annoying" {
     }
     try t.expect(seen.eql(.initMany(&.{ .cold, .poison })));
     const sheet_cell: layout.Cell = @bitCast(
-        tinted(&game.statuses, game.tick, .mob(0), false, view_mob.sprite(&game, 0)).cell,
+        tinted(&game.statuses, game.tick, .mob(0), .none, view_mob.sprite(&game, 0)).cell,
     );
     try t.expect(sheet_cell.tint != 0);
     const flashed: layout.Cell = @bitCast(
-        tinted(&game.statuses, game.tick, .mob(0), true, view_mob.sprite(&game, 0)).cell,
+        tinted(&game.statuses, game.tick, .mob(0), .flash, view_mob.sprite(&game, 0)).cell,
     );
     try t.expectEqual(@backingInt(palette.Tint.flash), flashed.tint);
 }
@@ -401,6 +415,26 @@ fn sagged(game: *const Game) u32 {
         ticks += @intFromFloat(limp_dy(&game.mobs, &game.statuses, @intCast(tick), 0));
     }
     return ticks;
+}
+
+test "who fears stands stiff in its own color, whatever else is on it, and is itself again" {
+    const t = std.testing;
+    var statuses: Status = .{};
+    const carrier = Status.Carrier.mob(0);
+    const plain = cell.sprite(0, 0, cells.fearshock, 1, 1);
+    statuses.add(carrier, .poison, 600, 3);
+    const poisoned = tinted(&statuses, 0, carrier, .none, plain);
+    try t.expect(!std.meta.eql(poisoned, plain));
+    statuses.shock(carrier, 3, 1);
+    _ = statuses.turns(carrier, false);
+    try t.expectEqual(cell.stiff(plain), tinted(&statuses, 0, carrier, .flash, plain));
+    try t.expect(!std.meta.eql(poisoned, cell.stiff(plain)));
+    var out: [Status.capacity]Status.Drop = undefined;
+    for (0..61) |_| {
+        _ = statuses.tick(&out);
+        _ = statuses.turns(carrier, false);
+    }
+    try t.expect(!std.meta.eql(cell.stiff(plain), tinted(&statuses, 0, carrier, .none, plain)));
 }
 
 test "a mob armed by its burn keeps its own colours, another burning one is red" {

@@ -15,6 +15,7 @@ const view_mob_headless = @import("headless.zig");
 const view_mob_imp = @import("imp.zig");
 const view_mob_hellhound = @import("hellhound.zig");
 const view_mob_gunslinger = @import("gunslinger.zig");
+const view_mob_beekeeper = @import("beekeeper.zig");
 
 // a cloud is two, before and behind who stands in it
 const most_each = 2;
@@ -77,6 +78,13 @@ pub fn add(sorted: *Sorted, things: *const Loose, cam: [2]f32, view: [2]f32) voi
             .eye,
             .iron,
             => |its| view_mob_gunslinger.add_loose(sorted, things, k, Loose.part(its), at),
+            inline .swarm,
+            .swarm_lost,
+            .swarm_home,
+            .swarm_gone,
+            .comb,
+            .wax,
+            => |its| view_mob_beekeeper.add_loose(sorted, things, k, Loose.part(its), at),
         }
     }
 }
@@ -105,5 +113,6 @@ pub fn light(things: *const Loose, k: usize, tick: u32, at: [2]f32) ?layout.Ligh
         .head, .head_lies, .head_hops, .head_sent, .head_rid, .noise => null,
         .snout_flies, .snout_hops, .snout_squats, .snout_snaps, .snout_rests => null,
         .snout_dead, .neck => null,
+        .swarm, .swarm_lost, .swarm_home, .swarm_gone, .comb, .wax => null,
     };
 }

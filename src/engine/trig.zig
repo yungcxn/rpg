@@ -123,8 +123,12 @@ fn rem_pio2(x: f64, y: *[2]f64) i32 {
 // an angle past the medium range folded into one turn (never reached by a strip)
 fn folded(x: f64) f64 {
     const ix: u32 = @truncate((@as(u64, @bitCast(x)) >> 32) & 0x7fffffff);
-    if (ix < 0x413921fb) return x;
-    return x - @floor(x / std.math.tau) * std.math.tau;
+    return if (ix < 0x413921fb) x else one_turn(x);
+}
+
+/// the same angle in 0 to tau
+pub fn one_turn(angle: f64) f64 {
+    return angle - @floor(angle / std.math.tau) * std.math.tau;
 }
 
 pub fn sin(angle: f64) f64 {

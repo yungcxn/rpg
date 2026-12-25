@@ -6,6 +6,7 @@ const node = @import("../../skilltree/node.zig");
 const Game = @import("../../Game.zig");
 const fight_form_cyborg = @import("../../fight/form/cyborg.zig");
 const system_form_cyborg = @import("../../system/form/cyborg.zig");
+const fight_form_wolf = @import("../../fight/form/wolf.zig");
 const fight_form_pirate = @import("../../fight/form/pirate.zig");
 const weapon_set = @import("../../fight/form/vampire/weapon_set.zig");
 const combat = @import("../../fight/combat.zig");
@@ -112,7 +113,8 @@ pub fn cmd_level(call: Control.Call) ?[]const u8 {
     const levels = Skilltree.twigs.get(named_weapon) != null or
         weapon_set.id_of(named_weapon) != null or
         fight_form_cyborg.arm_of(named_weapon) != null or
-        fight_form_pirate.hat_of(named_weapon) != null;
+        fight_form_pirate.hat_of(named_weapon) != null or
+        fight_form_wolf.set_of(named_weapon) != null;
     if (!levels) return "err no levels";
     const level = std.fmt.parseInt(u2, call.args.next() orelse "", 10) catch return "err bad level";
     if (level == 0) return "err levels 1 to 3";
@@ -155,6 +157,10 @@ pub fn cmd_weapon(call: Control.Call) ?[]const u8 {
     }
     if (fight_form_pirate.hat_of(weapon)) |hat| {
         call.game.player.hats = .{ .set = hat, .levels = call.game.skilltree.hats };
+        return "ok";
+    }
+    if (fight_form_wolf.set_of(weapon)) |set| {
+        call.game.player.beast.held = .{ .set = set, .levels = call.game.skilltree.beast };
         return "ok";
     }
     // a class the bag holds comes into the right hand, in the slot of the one in hand

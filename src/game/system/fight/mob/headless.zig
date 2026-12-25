@@ -91,6 +91,7 @@ fn head_of(scene: Scene, i: usize) ?usize {
             .snout_flies, .snout_hops, .snout_squats, .snout_snaps, .snout_rests => {},
             .snout_dead, .neck => {},
             .slug, .slug_sent, .hat, .eye, .iron => {},
+            .swarm, .swarm_lost, .swarm_home, .swarm_gone, .comb, .wax => {},
         }
     }
     return null;

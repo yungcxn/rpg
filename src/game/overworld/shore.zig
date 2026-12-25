@@ -55,6 +55,10 @@ pub fn lay(builder: *const Builder, grids: *baked.Grids) void {
         grids.high[i] = floor_of(builder, x, y);
         if (grids.high[i] == land) {
             grids.floor[i] = @bitCast(layout.Floor.dry);
+            const upper = &grids.cells[i][1];
+            if (is_present(upper.*) and stands_in_water(builder, x, y)) {
+                upper.* = cell.swaying(upper.*);
+            }
             continue;
         }
         const corners = [4]u8{
@@ -71,6 +75,13 @@ pub fn lay(builder: *const Builder, grids: *baked.Grids) void {
             grids.cells[i][0] = cell.swaying(grids.cells[i][0]);
         }
     };
+}
+
+// a rail or a cliff's side leaves px of the low ground open in its own tile: the flood beside it
+// comes over them, up to the stone
+fn stands_in_water(builder: *const Builder, x: usize, y: usize) bool {
+    if (!builder.solid[y][x] and !builder.raised[y][x]) return false;
+    return floor_of(builder, x -| 1, y) != land or floor_of(builder, @min(x + 1, w - 1), y) != land;
 }
 
 fn floor_of(builder: *const Builder, x: usize, y: usize) u8 {

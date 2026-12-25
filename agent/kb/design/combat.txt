@@ -32,8 +32,7 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
 - scroll signs (2026-12-06, page scroll-icons): closed rolls on the blades' diagonal; spark slim,
   cold, a blue cord; burst fat, warm, dark knobs, a red wax seal; the swap turns them as rolls.
 - arrows never walk, WASD walks (2026-12-06: "why would up down walk?"); in windows the arrows
-  browse. The wolf: scratch on attack, heavy howls standing and pounces in a run (2026-12-06,
-  asked as q and a).
+  browse. The wolf: forms.txt werewolf weapons.
 - hands (2026-12-06, as dark souls): right hand weapons (blades, scrolls) cycled by d-pad right
   / right arrow; left hand 3 quickslots (rings, the lantern) by d-pad left / left arrow, the
   selected one active (a ring there: no lantern).
@@ -107,7 +106,8 @@ statuses (the user 2026-12-07, q and a; none built yet):
   with fear, fully frozen as long as one stack is left; stacks add up, each has its timer and drops
   alone, so more stacks hold longer. Seen as the stiff grey body and the pile, nothing hung over the
   foe and nothing on the ground. Clawed (the same day): 5 stacks, at the fifth one hit by itself,
-  back to 0 (forms.txt werewolf weapons).
+  back to 0 (forms.txt werewolf weapons). Fear adds up with no cap in time: a big foe hit again in
+  time stays frozen for good.
 - weaknesses per mob (the collie, the grazer...), not only per type, each with a reason from
   what the mob is (a sealed shell: no poison; conductive: weak to charge); immune, normal or weak.
 - slowness first (moon sword, max 2, mist look); poison (scythe, max 3): health drains steadily

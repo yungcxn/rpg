@@ -301,7 +301,7 @@ fn kind_view(
         .cobra, .suit, .demon, .berserker, .butcher, .sackman => {
             own_view(canvas, mobs, mob, more);
         },
-        .lumberjack, .headless, .imp, .hellhound, .gunslinger, .wolves => {
+        .lumberjack, .headless, .imp, .hellhound, .gunslinger, .wolves, .vultures, .beekeeper => {
             own_view(canvas, mobs, mob, more);
         },
         .banger => {},

@@ -10,6 +10,7 @@ const fight_mob_headless = @import("fight/mob/headless.zig");
 const fight_mob_imp = @import("fight/mob/imp.zig");
 const fight_mob_hellhound = @import("fight/mob/hellhound.zig");
 const fight_mob_gunslinger = @import("fight/mob/gunslinger.zig");
+const Swap = @import("weapon/Swap.zig");
 const Knocks = @import("weapon/Knocks.zig");
 const Context = @import("weapon/Context.zig");
 const Blow = @import("weapon/Blow.zig");
@@ -17,7 +18,6 @@ const Thunder = @import("weapon/Thunder.zig");
 const Fire = @import("weapon/Fire.zig");
 const Glove = @import("weapon/Glove.zig");
 const Bite = @import("weapon/Bite.zig");
-const system_form_wolf = @import("form/wolf.zig");
 const system_fx_particle = @import("fx/particle.zig");
 const system_world_cloud = @import("world/cloud.zig");
 const class = @import("../fight/class.zig");
@@ -46,7 +46,13 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .thunder = Thunder,
     .fire = Fire,
     .glove = Glove,
-    .claws = none,
+    .claws = @import("weapon/Claws.zig"),
+    .night = @import("weapon/Night.zig"),
+    .jaw = @import("weapon/Jaw.zig"),
+    .tree = @import("weapon/Tree.zig"),
+    .bone = @import("weapon/Bone.zig"),
+    .howl = @import("weapon/Howl.zig"),
+    .ring = @import("weapon/Ring.zig"),
     .strikes = none,
     .talons = @import("weapon/Talons.zig"),
     .bats = @import("weapon/Bats.zig"),
@@ -98,11 +104,11 @@ fn bite(
     };
 }
 
-/// one field a class named by its tag, plus the bodies knocked flying
+/// one field a class named by its tag, plus the bodies knocked flying and the werewolf's change
 pub const Runs = runs: {
-    var names: [weapons.len + 1][]const u8 = undefined;
-    var types: [weapons.len + 1]type = undefined;
-    var attrs: [weapons.len + 1]std.lang.Type.Struct.FieldAttributes = undefined;
+    var names: [weapons.len + 2][]const u8 = undefined;
+    var types: [weapons.len + 2]type = undefined;
+    var attrs: [weapons.len + 2]std.lang.Type.Struct.FieldAttributes = undefined;
     for (weapons, 0..) |weapon, i| {
         const Run = files.get(weapon);
         const default: Run = .{};
@@ -114,6 +120,10 @@ pub const Runs = runs: {
     names[weapons.len] = "knocks";
     types[weapons.len] = Knocks;
     attrs[weapons.len] = .{ .default_value_ptr = &knocks };
+    const swap: Swap = .{};
+    names[weapons.len + 1] = "swap";
+    types[weapons.len + 1] = Swap;
+    attrs[weapons.len + 1] = .{ .default_value_ptr = &swap };
     break :runs @Struct(.auto, null, &names, &types, &attrs);
 };
 
@@ -129,6 +139,7 @@ pub fn step(scene: Scene, runs: *Runs) ?[4]i32 {
         blade = @field(runs, @tagName(weapon)).blade(hooks, blade);
     }
     if (blade) |box| strike(runs, hooks, box);
+    runs.swap.step(scene, &runs.tree, &runs.ring);
     inline for (weapons) |weapon| {
         if (comptime has(weapon, "step")) @field(runs, @tagName(weapon)).step(hooks, blade);
     }
@@ -252,6 +263,7 @@ pub fn reset(scene: Scene, runs: *Runs) void {
         if (comptime has(weapon, "reset"))
             @field(runs, @tagName(weapon)).reset(hooks);
     }
+    runs.swap.reset();
 }
 
 /// after the mobs moved: what each class's system leaves standing in the world ages
@@ -272,7 +284,6 @@ pub fn cast(scene: Scene, runs: *Runs, spell: combat.Cast) void {
         .twin_balls => Fire.twin(scene),
         .fire_circle => runs.fire.toggle(scene),
         .inferno => Fire.throw(scene),
-        .howl => system_form_wolf.howl(scene),
         .slap => runs.glove.send(scene, .slap, false),
         .flick => runs.glove.send(scene, .flick, false),
         .stomp => runs.glove.send(scene, .stomp, false),

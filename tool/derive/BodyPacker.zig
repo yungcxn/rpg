@@ -16,15 +16,34 @@ arena: std.mem.Allocator,
 list: std.ArrayList(body_runs.Body) = .empty,
 runs: std.ArrayList(u8) = .empty,
 // by its box and runs
-known: std.StringHashMapUnmanaged(u16) = .empty,
+known: std.StringHashMapUnmanaged(u17) = .empty,
 
 /// a frame's body and where its feet stand in the box, as the sprite takes them
-pub const Placed = struct { body: u16, feet_x: i8, feet_up: i8 };
+pub const Placed = struct {
+    body: u17,
+    feet_x: i8,
+    feet_up: i8,
+
+    /// the number for a table of the first 65536 bodies: a set laid early keeps to 2 bytes each
+    pub fn low(placed: Placed) !u16 {
+        return std.math.cast(u16, placed.body) orelse error.BodyLaidTooLate;
+    }
+};
 
 /// the ink of `cell`, its feet at `feet` in it; null: nothing is drawn
 pub fn add(bodies: *BodyPacker, img: png.Rgba, cell: art.Rect, feet: [2]i32) !?Placed {
     const ink = inked(img, cell) orelse return null;
-    const box: Box = .round(ink, feet);
+    return try bodies.boxed(img, cell, feet, .round(ink, feet));
+}
+
+/// as `add`, but the ink may lie far from the feet, further than a sprite can say
+/// (art/base/stored.zig keeps the sprite to what it can)
+pub fn add_far(bodies: *BodyPacker, img: png.Rgba, cell: art.Rect, feet: [2]i32) !?Placed {
+    const ink = inked(img, cell) orelse return null;
+    return try bodies.boxed(img, cell, feet, .tight(ink));
+}
+
+fn boxed(bodies: *BodyPacker, img: png.Rgba, cell: art.Rect, feet: [2]i32, box: Box) !Placed {
     if (@max(box.w, box.h) > body_runs.max_tiles) return error.BodyTooBig;
 
     var px: [most_px * most_px]u8 = undefined;
@@ -48,7 +67,9 @@ fn index(img: png.Rgba, cell: art.Rect, x: i32, y: i32) !u8 {
     return if (px[3] == 0) 0 else try image.palette.index_of(px);
 }
 
-fn once(bodies: *BodyPacker, px: []const u8, w: u4, h: u4) !u16 {
+const Side = @FieldType(body_runs.Body, "w");
+
+fn once(bodies: *BodyPacker, px: []const u8, w: Side, h: Side) !u17 {
     const at = bodies.runs.items.len;
     try body_runs.pack(bodies.arena, &bodies.runs, px);
     const key = try std.mem.concat(bodies.arena, u8, &.{ &.{ w, h }, bodies.runs.items[at..] });
@@ -89,6 +110,12 @@ const Box = struct {
 
     const Across = @FieldType(layout.Size, "feet_x");
     const Up = @FieldType(layout.Size, "feet_up");
+
+    fn tight(ink: [4]i32) Box {
+        const w = std.math.divCeil(i32, ink[2] - ink[0], tile) catch unreachable;
+        const h = std.math.divCeil(i32, ink[3] - ink[1], tile) catch unreachable;
+        return .{ .x = ink[0], .y = ink[3] - h * tile, .w = w, .h = h };
+    }
 
     fn round(ink: [4]i32, feet: [2]i32) Box {
         var x = ink[0];
@@ -148,6 +175,9 @@ test "frames of one body are one, each with its own feet; ink past the biggest b
     try t.expectEqual(0, rows[11]);
     try t.expectEqual(0x111, rows[12]);
     try t.expectEqual(0x888, rows[31]);
+
+    const away = (try bodies.add_far(img, cell_at(0), .{ 90, 10 })).?;
+    try t.expectEqual(Placed{ .body = 0, .feet_x = 42, .feet_up = 40 }, away);
 
     try t.expectEqual(null, try bodies.add(img, cell_at(2), feet));
     for (0..81) |x| img.at(2 * 96 + x, 0).* = image.palette.rgba_of(1);

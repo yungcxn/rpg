@@ -13,7 +13,6 @@ const stored = @import("../art/base/stored.zig");
 const fight_blade = @import("../view/fight/blade.zig");
 const blade_room = @import("blade_room");
 const base_sheet = @import("../art/base/sheet.zig");
-const art_form_wolf = @import("../art/form/wolf.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
 const Pose = @import("Pose.zig");
@@ -48,25 +47,6 @@ test "the run shows its own strip, six frames at five ticks, the walk its own" {
     for (seen) |s| try testing.expect(s);
     player.update(.{ .x = 1 }, solid);
     try testing.expectEqual(art_player.move.get(.right), player_look.strip(&player));
-    player.form = .wolf;
-    player.update(.{ .x = 1, .run = true }, solid);
-    try testing.expectEqual(
-        art_form_wolf.levels[0].look.run.get(.right),
-        player_look.strip(&player),
-    );
-}
-
-test "the wolf idles slower than the traveler" {
-    var player = Player.init(fixed.from_px(game_overworld.built.spawn));
-    player.form = .wolf;
-    player.mode = .idle;
-    player.mode_ticks = player_pace.idle_frame_ticks;
-    try std.testing.expectEqual(@as(u32, 0), player_look.frame(&player));
-    player.mode_ticks = Form.forms.get(.wolf).idle_ticks;
-    try std.testing.expectEqual(@as(u32, 1), player_look.frame(&player));
-    player.form = .human;
-    player.mode_ticks = player_pace.idle_frame_ticks;
-    try std.testing.expectEqual(@as(u32, 1), player_look.frame(&player));
 }
 
 test "drawn between ticks: even steps on a 180 hz display, no blend across a jump" {
@@ -123,7 +103,7 @@ test "a level's body stands on the figure's feet, a wide or tall strip's grows a
     const at = stored.stand(player_look.sprite(&player));
     for ([_]Player.Mode{ .idle, .walk, .run, .roll, .attack }) |mode| {
         for (std.enums.values(SheetStrip.Dir)) |dir| {
-            var bodies: [levels]?u16 = undefined;
+            var bodies: [levels]?u17 = undefined;
             for (&bodies, 1..) |*body, level| {
                 player.mode = mode;
                 player.dir = dir;
@@ -143,21 +123,6 @@ test "a level's body stands on the figure's feet, a wide or tall strip's grows a
             }
         }
     }
-    player.level = 1;
-    player.mode = .idle;
-    player.form = .wolf;
-    const ws = player_look.sprite(&player);
-    const wb = player_look.drawn(&player, ws);
-    const size: layout.Size = @bitCast(wb.size);
-    try testing.expectEqual(player_look.strip(&player).h, size.h);
-    try testing.expectEqual(
-        ws.y + 2 * layout.tile_px,
-        wb.y + @as(f32, @floatFromInt(size.h)) * layout.tile_px,
-    );
-    try testing.expectEqual(
-        ws.x + layout.tile_px,
-        wb.x + @as(f32, @floatFromInt(size.w)) * layout.tile_px / 2,
-    );
 }
 
 test "every frame of every strip of his has a body at every level, his hands reach out from 3" {
@@ -222,11 +187,6 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
             player_look.blade_block(&player),
         );
     }
-    player.form = .wolf;
-    try testing.expectEqual(
-        art_form_wolf.levels[0].look.swing.get(.right),
-        player_look.strip(&player),
-    );
 }
 
 test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
@@ -443,7 +403,7 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
     try std.testing.expectEqual(@as(usize, 0), hits);
 }
 
-test "a parry holds the overlay's wind up; a cast reads, flares; the howl rears, then howls" {
+test "a parry holds the overlay's wind up; a cast reads, flares" {
     const testing = std.testing;
     var player = Player.init(fixed.from_px(.{ 100, 100 }));
     player.mode = .attack;
@@ -463,62 +423,12 @@ test "a parry holds the overlay's wind up; a cast reads, flares; the howl rears,
         player.mode_ticks = 40;
         try testing.expectEqual(@as(u32, 1), player_look.frame(&player));
     }
-    player.form = .wolf;
-    player.move = .howl;
-    player.mode_ticks = player.spec().windup;
-    try testing.expectEqual(@as(u32, 0), player.swing_phase());
-    try testing.expectEqual(@as(u32, 1), player_look.frame(&player));
-    try testing.expectEqual(art_form_wolf.levels[0].howl.get(.down), player_look.strip(&player));
-}
-
-test "the wolf's overlays: claws for its claws and howl, a two paw rake for the pounce" {
-    const testing = std.testing;
-    var player = Player.init(fixed.from_px(.{ 100, 100 }));
-    player.mode = .attack;
-    player.form = .wolf;
-    for ([_]combat.Move{ .light1, .light2, .light3, .howl }) |m| {
-        player.move = m;
-        const claws = art_player.sword.block(art_player.sword.claws, .swing);
-        try testing.expectEqual(claws, player_look.blade_block(&player));
-    }
-    for ([_]combat.Move{ .heavy, .charge, .charged }) |m| {
-        player.move = m;
-        try testing.expectEqual(art_player.sword.pounce, player_look.blade_block(&player));
-    }
-    player.form = .human;
-    player.move = .heavy;
-    try testing.expectEqual(
-        art_player.sword.block(@backingInt(player.weapon), .chop),
-        player_look.blade_block(&player),
-    );
-}
-
-test "the wolf draws the cells of the skill tree's scariness level in every action" {
-    inline for (0..8) |scariness| {
-        const cells = art_form_wolf.at(scariness);
-        var player = Player.init(fixed.from_px(game_overworld.built.spawn));
-        player.form = .wolf;
-        player.scariness = scariness;
-        player.mode = .idle;
-        try std.testing.expectEqual(cells.look.idle.get(.down), player_look.strip(&player));
-        player.mode = .roll;
-        try std.testing.expectEqual(cells.look.roll.get(.down), player_look.strip(&player));
-        player.mode = .morph;
-        try std.testing.expectEqual(cells.morph, player_look.strip(&player));
-        player.mode = .attack;
-        player.move = .howl;
-        try std.testing.expectEqual(cells.howl.get(.down), player_look.strip(&player));
-        player.move = .heavy;
-        try std.testing.expectEqual(cells.pounce.get(.down), player_look.strip(&player));
-        player.move = .light1;
-        try std.testing.expectEqual(cells.look.swing.get(.down), player_look.strip(&player));
-    }
 }
 
 test "every mode of every form shows a frame its strip has, the whole dash through" {
     for (std.enums.values(fight_form.Id)) |id| {
-        // his frames are the store's (player/form/test_pirate.zig)
-        if (id == .pirate) continue;
+        // their frames are the store's (player/form/test_pirate.zig, test_wolf.zig)
+        if (id == .pirate or id == .wolf) continue;
         var player = Player.init(fixed.from_px(game_overworld.built.spawn));
         player.form = id;
         player.update(.{ .press = .roll, .x = 1 }, solid);

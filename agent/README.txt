@@ -140,7 +140,7 @@ gates (all green before done): zig run agent/tool/gate.zig
   test/vector/, px structure only on menu.png or px; then the lean vectors check, the headless
   golden run and its replay when src, assets or tests changed.
 - every step and every test, whatever changed, in the full gate, gate --gpu --full (zig build test:
-  test-quick plus test/walk.zig in three shards and the exhaustive walks optimized), run by the
+  test-quick plus test/walk.zig in four shards and the exhaustive walks optimized), run by the
   session whenever work finishes (rules.txt every task 7). .githooks/pre-commit refuses a staged
   file of 50 MB or more and any hit of the fast lints (zig fmt on the staged .zig files, textlint,
   layer, style; about 2 s) with "you code wrong" and the hits; on with git config core.hooksPath

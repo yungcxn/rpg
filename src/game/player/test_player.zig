@@ -552,17 +552,17 @@ test "morph: the change plays out untouchable, then the wolf fights with its own
     try testing.expect(player.events.morphing and player.mode == .morph and player.invulnerable());
     var n: u32 = 1;
     while (player.mode == .morph) : (n += 1) player.update(.{ .press = .light }, solid);
-    try testing.expectEqual(@as(u32, Player.morph_in_ticks), n);
+    try testing.expectEqual(170, n);
     try testing.expect(player.form == .wolf and player.events.morphed);
     try testing.expect(player.fighter() == .claws);
     player.update(.{ .press = .light }, solid);
     try testing.expectEqual(combat.Move.light1, player.move);
     try testing.expectEqual(class.spec(.claws, .light1).windup, player.spec().windup);
     const size: layout.Size = @bitCast(player_look.sprite(&player).size);
-    try testing.expectEqual(@as(u8, 2), size.w);
+    try testing.expectEqual(@as(u8, 1), size.w);
 }
 
-test "the wolf: no parry, heavy howls standing and pounces in a run, no swap, quicker" {
+test "the wolf: no parry, heavy falls on them, no swap, quicker" {
     const testing = std.testing;
     var player = Player.init(spawn_at);
     player.form = .wolf;
@@ -571,13 +571,7 @@ test "the wolf: no parry, heavy howls standing and pounces in a run, no swap, qu
     player.update(.{ .press = .parry }, solid);
     try testing.expect(player.mode != .attack);
     player.update(.{ .press = .heavy }, solid);
-    try testing.expectEqual(combat.Move.howl, player.move);
-    var r = Player.init(spawn_at);
-    r.form = .wolf;
-    run_ticks(&r, .{ .x = 1, .run = true }, 30);
-    r.update(.{ .x = 1, .run = true, .press = .heavy }, solid);
-    try testing.expect(r.move != .howl);
-    try testing.expectEqual(combat.Motion.pounce, r.spec().motion);
+    try testing.expectEqual(combat.Move.heavy, player.move);
     var w = Player.init(spawn_at);
     w.form = .wolf;
     var h = Player.init(spawn_at);

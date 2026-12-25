@@ -36,7 +36,7 @@ def sheet(l, rows=rows, name='clawfx'):
         wide = max((max(a for a, _ in px) - min(a for a, _ in px) + 1 for px, _ in fr if px), default=0) > 78      # the store takes 80 px: its right half is a layer of its own, far
         for i, (px, ticks) in enumerate(fr):
             for (x, y), c in px.items():
-                if 0 <= x + X0 < CELL and 0 <= y + Y0 < CELL: P[(wide and x > 0) + 2 * (c == 'g' and n[:4] in ('pres', 'furr', 'dent', 'skid'))][i * CELL + x + X0, r * CELL + y + Y0] = RGB[c] + (255,)
+                if 0 <= x + X0 < CELL and 0 <= y + Y0 < CELL: P[(wide and x > 0) + 2 * (c == 'g' and n[:4] in ('pres', 'furr', 'dent', 'skid', 'tren'))][i * CELL + x + X0, r * CELL + y + Y0] = RGB[c] + (255,)
                 else: bad += 1
             out.append(f'{n} {f} {i} ticks {ticks}')
     [i.save(f'{GAME}/{name}_{l}{e}.png') for i, e in zip(I, ('', '_far', '_turf', '_turffar'))]; open(f'{GAME}/{name}_{l}.txt', 'w').write('\n'.join(out) + '\n'); print(l, len(R), 'rows', len(out), 'pictures,', bad, 'px past a cell')

@@ -7,6 +7,7 @@ const Player = @import("../../../Player.zig");
 const player_look = @import("../../../player/look.zig");
 const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
+const cell = @import("engine:sheet/cell.zig");
 const trig = @import("engine:trig.zig");
 const layout = @import("engine:shader/layout.zig");
 const palette = @import("palette");
@@ -21,7 +22,7 @@ const punch_fist_of_light = @import("../../../art/form/cyborg/punch/fist_of_ligh
 const flame = @import("../../../art/form/cyborg/punch/flame.zig");
 const punch_gale = @import("../../../art/form/cyborg/punch/gale.zig");
 const punch_grit = @import("../../../art/form/cyborg/punch/grit.zig");
-const marks = @import("../../../art/form/cyborg/punch/marks.zig");
+const punch_marks = @import("../../../art/form/cyborg/punch/marks.zig");
 const punch_pressed_air = @import("../../../art/form/cyborg/punch/pressed_air.zig");
 const punch_sky_charge = @import("../../../art/form/cyborg/punch/sky_charge.zig");
 const sleeve = @import("../../../art/form/cyborg/punch/sleeve.zig");
@@ -74,7 +75,7 @@ pub fn add(
 
 /// a small foe the last hit threw is off the ground
 pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
-    sprite.y -= @round(game.runs.punch.height(i, game.tick));
+    sprite.* = cell.off_ground(sprite.*, game.runs.punch.height(i, game.tick));
 }
 
 // a pen for what is drawn going right: turned about `at` the way he faces
@@ -343,7 +344,7 @@ fn head(on: anytype, body: layout.Sprite, dir: SheetStrip.Dir, spot: usize) void
         .up => .up,
     };
     const side = arm_band.cell * layout.tile_px;
-    const chin = marks.chin[@backingInt(facing)][spot];
+    const chin = punch_marks.chin[@backingInt(facing)][spot];
     const feet_row = 46;
     for (0..@intCast(@max(0, feet_row + @as(i32, chin) + 1))) |row| for (0..side) |column| {
         const across = if (shown.flip) side - 1 - column else column;

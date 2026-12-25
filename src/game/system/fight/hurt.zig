@@ -54,7 +54,8 @@ pub fn afflict(scene: Scene, kind: game_fight_status.Kind, ticks: u16, max: u3) 
         .burn => .ignite,
         .poison => .sap_drip,
         .slow => .mist_hiss,
-        .mend, .annoying, .gunk, .charge, .clap, .stun, .hamstrung, .wound, .agility => return,
+        .mend, .annoying, .gunk, .charge, .clap, .stun, .hamstrung => return,
+        .wound, .agility, .clawed, .fearshock => return,
     };
     scene.sounds.insert(caught);
 }
@@ -105,6 +106,7 @@ pub fn take(scene: Scene, harm: u16, from: @Vector(2, i32)) void {
     vitals.hurt_cool = health.hurt_ticks;
     scene.edge.hurt();
     player.arms.charge = 0;
+    player.beast.struck();
     const kit = scene.kit();
     scene.cue(.hurt, kit.hurt, 0);
     const last = vitals.health > 0 and vitals.health <= hp.heart;

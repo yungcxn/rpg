@@ -8,6 +8,7 @@ const Game = @import("../../../Game.zig");
 const Layer = @import("../../fight/Layer.zig");
 const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
+const cell = @import("engine:sheet/cell.zig");
 const cull = @import("engine:cull.zig");
 const ease = @import("engine:ease.zig");
 const trig = @import("engine:trig.zig");
@@ -267,11 +268,14 @@ pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
     const pipe = &game.runs.pipe;
     if (!pipe.awake) return;
     const bubble = &pipe.bubble;
-    if (bubble.live and bubble.near) for (bubble.foes[0..bubble.count], 0..) |mob, k| {
-        if (mob == i) sprite.y -= @round(@min(5, float32(game.tick -| bubble.births[k]) / 6));
+    if (bubble.live and bubble.near) for (bubble.foes[0..bubble.count], 0..) |held_mob, k| {
+        if (held_mob != @as(u8, @intCast(i))) continue;
+        const up = @min(5, float32(game.tick -| bubble.births[k]) / 6);
+        sprite.* = cell.off_ground(sprite.*, up);
     };
     for (pipe.ball.taken, 0..) |held_mob, k| if (held_mob) |mob| {
-        if (mob == i and pipe.ball.state != .none) sprite.y -= @round(pipe.ball.seat(k)[1]);
+        if (mob != i or pipe.ball.state == .none) continue;
+        sprite.* = cell.off_ground(sprite.*, pipe.ball.seat(k)[1]);
     };
 }
 
@@ -463,9 +467,9 @@ fn lobes(sorted: *Sorted, pane: Pane, game: *const Game) void {
     own.haze = hazes[bubble.count - 1];
     var seen: [3]Foe = undefined;
     var n: usize = 0;
-    for (bubble.foes[0..bubble.count]) |i| {
+    for (bubble.foes[0..bubble.count]) |held_mob| if (held_mob) |i| {
         n += @intFromBool(within(sorted, own, game, i, heat <= 0.15, &seen[n]));
-    }
+    };
     own.foes = seen[0..n];
     const flat = pane.ground - floor < 4 and pane.ground - floor > -4;
     pipe_glass.ball(own, out[0..bubble.count], heat, if (after < 2 and flat) pane.tip else null);
@@ -696,7 +700,6 @@ fn px64(p: [2]f32) [2]f64 {
 test "pipe: every move, facing and level, five foes in the glass, within its sprites" {
     const t = std.testing;
     const fixed = @import("engine:fixed.zig");
-    const cell = @import("engine:sheet/cell.zig");
     const test_util = @import("../../../system/test_util.zig");
     const fight_form_cyborg = @import("../../../fight/form/cyborg.zig");
     const Play = struct { heavy: bool, held: usize, every: usize, foe_from: i32 };

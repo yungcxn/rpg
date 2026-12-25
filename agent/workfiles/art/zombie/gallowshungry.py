@@ -35,7 +35,7 @@ class Maw:
         if n and not W.pin and not s.arms and W.grab is None and not W.hands:      # the count: fits, longer and closer together, at 3 it never rests; the rope and the post feel it
             on = t % (46, 28, 16)[n - 1] < (16, 18, 16)[n - 1]; W.wild += ((.5 + .2 * n) * on - W.wild) * .4
             if on and t % 5 == 0: W.push(random.choice((-1, 1)) * (.5 + .35 * n), random.uniform(-.4, .4), .3 * n)
-            if on and n > 1 and t % 6 == 0: c.burst(('su', 'yb', 'uw')[L - 1], *ga_view(me.ga.hook()), 1, .7, lift=.2, life=12, shape='flake', glow=False)
+            if on and n > 1 and t % 6 == 0: c.burst(('su', 'su', 'uw')[L - 1], *ga_view(me.ga.hook()), 1, .7, lift=.2, life=12, shape='flake', glow=False)
         x, y, z = W.mid(); neck = W.N[W.neck]
         if s.arms:
             f = s.arms; s.own(f); f.stunned = max(f.stunned, 12); W.look = w
@@ -67,7 +67,7 @@ class Maw:
             for j in range(2): y0 = -f.lift - f.high * (.45 + .75 * j) * (1.4 if f.big else 1); [g.update({q: 'n' if (i + j) % 6 else 'b' for e in ((0, 1) if abs(i) > r * .55 else (0,)) if (q := (i, round(y0 - (i / r) ** 2 * 2.5 + i * .2 * (-1) ** j) + e)) in on_}) for i in range(-round(r), round(r) + 1)]
         sc.put(Cell(ink(g), True), X, Y, shadow=False, z=1.7)
     def rakes(s, sc, t):                              # the smear of this set: fingers. four thin torn lines on the way the hands went
-        W = s.W; a, b = W.at('hl'), W.at('hr'); s.T.append((t, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) if s.rake else None); s.T = s.T[-6:]; tones = ('Wyu', 'Wbn', 'euk')[s.L - 1]; g = {}
+        W = s.W; a, b = W.at('hl'), W.at('hr'); s.T.append((t, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) if s.rake else None); s.T = s.T[-6:]; tones = ('Wuw', 'uwn', 'euk')[s.L - 1]; g = {}
         for e in (1,):
             for i, (p, q) in enumerate(zip(s.T, s.T[1:])):
                 if not p or not q: continue
@@ -144,8 +144,10 @@ def scuttle(me, goal, speed, near_=6, most=60, each=None):      # on its hands: 
         if abs(ux) > .3: W.look = 1 if ux > 0 else -1
         pay(me, p, 1.12); n += 1; each and each(n); yield
 def nails(c, at, ux, uy, L):                          # where a hand went in: four short furrows, gone after a while
-    g = {}; m = math.hypot(ux, uy * D) or 1; a, b = ux / m, uy * D / m
-    for j in range(4 - (L == 3)): [g.__setitem__((round(-a * i - b * (j - 1.5) * 1.8), round(-b * i + a * (j - 1.5) * 1.8)), 'w' if i < 4 else 'g') for i in range((5, 5, 3)[L - 1] + (j in (1, 2)))]
+    g = {}; m = math.hypot(ux, uy * D) or 1; a, b = ux / m, uy * D / m; seed = random.randrange(60)
+    for j in range(4 - (L == 3)):                     # torn, no two alike: deep where the nail went in, a crumb here and there after it
+        o = (j - 1.5) * 1.7 + (noise2(j, 1, seed) - .5) * 1.4; late = noise2(j, 2, seed) * 3; n = (6, 6, 4)[L - 1] * (.5 + noise2(j, 3, seed))
+        for i in range(round(n)): x, y = round(-a * (i + late) - b * o + (noise2(i, j, seed) - .5) * 1.2 * abs(b)), round(-b * (i + late) + a * o + (noise2(i, j, seed) - .5) * 1.6 * abs(a)); (i < 2 or noise2(i, j + 9, seed) > .4) and g.__setitem__((x, y), 'w' if i < n * .5 else 'g')
     fx(c, 46, lambda k, sc: sc.flat(Cell({q: v for q, v in g.items() if noise2(*q, 3) > (k - 34) / 12}), at[0], at[1] * D))
 def held(me, n, dx):                                  # light held: let down on the grass, it goes for whoever comes near its rope, and he walks on behind it
     ga, c, L, m = me.ga, me.c, me.level, me.maw; W = ga.who; A = LV[L]['ang']; w = me.f; keys.press('light'); keys.stick(w); me.calm = False; R = (40, 44, 54)[L - 1]; on_ = [True]; done = {}
@@ -168,7 +170,7 @@ def held(me, n, dx):                                  # light held: let down on 
     while H in c.scripts: yield
     fed(me); c.go(let(me, 10)); yield from rest(me, 13); W.reel = 1
 class Trail:
-    """what is dragged tears the grass open: two torn lines a foe, unbroken, that close again"""
+    """what is dragged tears the grass open: two rows of torn sods a foe, that close again"""
     def __init__(s, c, foes): s.c, s.px, s.on, s.F = c, {}, True, list(foes); s.last = {f: (f.x, f.y) for f in s.F}; c.each.append(s.step)
     def step(s, sc, t):
         for f in s.F if s.on else ():
@@ -176,7 +178,10 @@ class Trail:
             if abs(f.x - x0) < .4: continue
             for i in range(n + 1):
                 x, y = round(lerp(x0, f.x, i / n)), lerp(y0, f.y, i / n)
-                for o in (-1.5, 2.5): v = round(y + o + .9 * soft(x, o * 9, 6)); s.px[x, v] = ('w', t); noise2(x, v, 3) > .45 and s.px.setdefault((x, v + 1), ('g', t)); noise2(x // 2, v, 4) > .72 and s.px.setdefault((x, v - 1), ('u', t))
+                for o in (-1.6, 2.4):                 # sods, thrown up unevenly: a dark one, its lit edge, grass pressed flat round it
+                    k = noise2(x, round(o * 9), 8); v = round(y + o + (noise2(x // 2, round(o * 5), 6) - .5) * 4.4)
+                    if x % 2 or k > .72: continue
+                    for a, b, tone in ((0, 0, 'w'), (1, 0, 'w' if k < .3 else 'g'), (0, 1, 'g'), (1, -1, 'u' if k < .2 else None), (-1, 0, 'g')): tone and (tone != 'g' or (x + a, v + b) not in s.px) and s.px.__setitem__((x + a, v + b), (tone, t))
         s.px = {q: v for q, v in s.px.items() if t - v[1] < 44 + 22 * noise2(q[0] // 2, q[1], 8)}
         if s.px: sc.flat(Cell({(x, y - 60): v for (x, y), (v, _) in s.px.items()}), 0, 60)
 def fetch(me, far):                                   # heavy: it drops, runs out as far as the rope goes, and is hauled home with what it holds
@@ -221,7 +226,7 @@ def drop(me, stages, G_):                             # heavy held: down among t
     for i in range(stages):                           # a notch a stage: he lets himself fall back on the post, it creaks
         q0, q1 = i / stages, (i + 1) / stages; g = me.play(Key(P(sink=1, lean=.06, near=(6, -13), far=(3, -10), feet=((-4, 0), (4, 0))), 4, 0, 'both'), Key(P(sink=3.6, lean=-.3 - .04 * i, head=(-1, 0), near=(2, -11 - i), far=(-1, -8 - i), feet=((-6, 0), (5, 0))), 7, -2, 'out'))
         for e in range(11): next(g, None); q = lerp(q0, q1, EASE['out'](max(0, e - 3) / 7)); ga.ang = lerp(a0, 92, q); W.reel = lerp(r0, (.6, .5, .4)[L - 1], q); W.wild = .5; W.push((-1) ** e * .3, 0, 0); yield
-        o = m.all()[i % len(m.all())]; yield from bite(me, o, 1, True); keys.stage(i + 1); c.burst(('uw', 'yu', 'wk')[L - 1], *ga_view(ga.hook()), 4, 1, lift=.6, life=16, shape='flake', glow=False)
+        o = m.all()[i % len(m.all())]; yield from bite(me, o, 1, True); keys.stage(i + 1); c.burst(('uw', 'su', 'wk')[L - 1], *ga_view(ga.hook()), 4, 1, lift=.6, life=16, shape='flake', glow=False)
     keys.let('heavy'); me.tremble = 1; yield from wait(3); me.tremble = 0; x1 = me.x + (46, 50, 52)[L - 1] * w; g = me.play(Key(P(sink=4, lean=.46, head=(1, 2), tilt=14, near=(9, -7), far=(7, -6), feet=((-6, 0), (6, 0))), 5, 6, 'into')); a = W.N[W.neck][:]; W.wild = 1; m.rake = True; H = m.all(); at = {o: (o.x - a[0], a[2] - o.lift) for o in H}; m.up = False
     for i in range(5):                                # all of it comes down on the one place
         next(g, None); q = ((i + 1) / 5) ** 2; ga.ang = lerp(92, A - 24, q); W.pin = [lerp(a[0], x1 - 6 * w, q), lerp(a[1], me.y / D + 2, q), lerp(a[2], 8, q) + 8 * math.sin(q * math.pi)]; pay(me, W.pin, 1.05)

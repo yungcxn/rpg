@@ -78,6 +78,9 @@ pub const arm_band = @import("art/form/cyborg/arm_band.zig");
 pub const fight_form_cyborg = @import("fight/form/cyborg.zig");
 pub const load = @import("fight/form/cyborg/load.zig");
 pub const fight_form_pirate = @import("fight/form/pirate.zig");
+pub const fight_form_wolf = @import("fight/form/wolf.zig");
+pub const FightFormWolfChange = @import("fight/form/wolf/Change.zig");
+pub const WolfStand = @import("fight/form/wolf/Stand.zig");
 pub const weapon_set = @import("fight/form/vampire/weapon_set.zig");
 pub const branch = @import("fight/branch.zig");
 pub const Grip = @import("player/Grip.zig");
@@ -89,6 +92,7 @@ pub const Heard = @import("world/ambience/Heard.zig");
 pub const Where = @import("world/ambience/Where.zig");
 pub const map = @import("overworld/map.zig");
 pub const Source = @import("overworld/Source.zig");
+pub const shrink = @import("overworld/shrink.zig");
 pub const SlowSoul = @import("card/SlowSoul.zig");
 pub const Homesick = @import("card/Homesick.zig");
 

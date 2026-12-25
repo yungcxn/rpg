@@ -16,6 +16,7 @@ const fight_mob_headless = @import("headless.zig");
 const fight_mob_imp = @import("imp.zig");
 const fight_mob_hellhound = @import("hellhound.zig");
 const fight_mob_gunslinger = @import("gunslinger.zig");
+const fight_mob_beekeeper = @import("beekeeper.zig");
 
 pub fn step(scene: Scene) void {
     const loose = scene.loose;
@@ -73,6 +74,13 @@ pub fn step(scene: Scene) void {
             .eye,
             .iron,
             => |its| fight_mob_gunslinger.loose(scene, k, Loose.part(its), lives),
+            inline .swarm,
+            .swarm_lost,
+            .swarm_home,
+            .swarm_gone,
+            .comb,
+            .wax,
+            => |its| fight_mob_beekeeper.loose(scene, k, Loose.part(its), lives),
         };
         if (stays) k += 1 else loose.drop(k);
     }

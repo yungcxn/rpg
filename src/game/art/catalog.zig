@@ -11,7 +11,6 @@ pub const sprites = .{
     .{ "tripod", @import("mob/tripod.zig") },
     .{ "kite", @import("mob/kite.zig") },
     .{ "player", @import("player.zig") },
-    .{ "wolf", @import("form/wolf.zig") },
     .{ "cyborg", @import("form/cyborg.zig") },
     .{ "leopard", @import("form/leopard.zig") },
     .{ "glove", @import("glove.zig") },

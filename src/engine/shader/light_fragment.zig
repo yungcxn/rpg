@@ -334,7 +334,9 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             const ground = gbuf.get("ground", bits) != 0;
             const in_shade = gbuf.get("shade", bits) != 0;
             const facing = normals.vector(normal);
-            const sunlit: f32 = if (in_shade) 0 else sun_light(p, facing, lift, ground);
+            const is_drawn_so = gbuf.get("shade_drawn", bits) != 0;
+            const open = if (is_drawn_so) push.pc.sun else sun_light(p, facing, lift, ground);
+            const sunlit = if (in_shade) 0.0 else open;
             const light = light_at(p, normal, gbuf.get("height", bits), lift, sunlit);
             var level = light.level;
             if (gbuf.get("emissive", bits) != 0) level = @max(level, 1.0);

@@ -29,15 +29,15 @@ test "a slowed mob acts on 3 of 4 ticks with one stack, 2 of 4 with two; weak an
     var statuses: Status = .{};
     const mob_carrier = Status.Carrier.mob(2);
     var acted: usize = 0;
-    for (0..4) |_| acted += statuses.turns(mob_carrier);
+    for (0..4) |_| acted += statuses.turns(mob_carrier, false);
     try t.expectEqual(4, acted);
     statuses.add(mob_carrier, .slow, 900, 2);
     acted = 0;
-    for (0..8) |_| acted += statuses.turns(mob_carrier);
+    for (0..8) |_| acted += statuses.turns(mob_carrier, false);
     try t.expectEqual(6, acted);
     statuses.add(mob_carrier, .slow, 900, 2);
     acted = 0;
-    for (0..8) |_| acted += statuses.turns(mob_carrier);
+    for (0..8) |_| acted += statuses.turns(mob_carrier, false);
     try t.expectEqual(4, acted);
     try t.expectEqual(3, Status.max_for(.crab, .slow));
     try t.expectEqual(0, Status.max_for(.kite, .slow));
@@ -51,7 +51,7 @@ test "agility: 5, 6, 7 turns in 4 ticks by its stacks; slow and agility take eac
     for (1..4) |stacks| {
         statuses.add(mob_carrier, .agility, 900, 3);
         var turned: usize = 0;
-        for (0..4) |_| turned += statuses.turns(mob_carrier);
+        for (0..4) |_| turned += statuses.turns(mob_carrier, false);
         try t.expectEqual(4 + stacks, turned);
     }
     statuses.add(mob_carrier, .slow, 900, 2);

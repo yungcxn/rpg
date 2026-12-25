@@ -9,6 +9,7 @@ const Player = @import("../../../Player.zig");
 const Layer = @import("../../fight/Layer.zig");
 const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
+const cell = @import("engine:sheet/cell.zig");
 const layout = @import("engine:shader/layout.zig");
 const Iron = @import("../../../system/weapon/Iron.zig");
 const fight_form_cyborg_iron = @import("../../../fight/form/cyborg/iron.zig");
@@ -189,7 +190,7 @@ fn flash_of(mark: *const Iron.Mark) Flash {
 /// a foe thrown by the core goes up and comes down
 pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
     const iron = &game.runs.iron;
-    if (iron.awake) sprite.y -= @round(iron.height(i, game.tick));
+    if (iron.awake) sprite.* = cell.off_ground(sprite.*, iron.height(i, game.tick));
 }
 
 // frames of the drawings since a mark was left

@@ -1,0 +1,175 @@
+beat breath 0,0 0,0 0,0 0,1 0,1 0,1 0,0 0,0
+beat lag 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,0
+beat sway 0,0 0,1 0,1 0,1 0,0 0,0 0,-1 0,-1
+beat arms 0,0 0,0 0,0 0,1 0,1 0,1 0,1 0,0
+light 1 yWWyyyyy
+light 2 yyWWyyyy
+light 3 yyyWWyyy
+light 4 yyyyWWyy
+light 5 yyyyyWWy
+light A yyWWWyyg
+light B gyyWWWyy
+light C ygyyWWWy
+light D yygyyWWW
+light E WyygyyWW
+light F WWyygyyW
+light G WWWyygyy
+light H yWWWyygy
+light 6 sssssskk
+light 7 ooooookk
+beat wave0 0,0 0,0 1,1 3,2 3,2 2,1 0,0 0,0
+beat wave1 0,0 0,0 0,0 1,1 3,2 3,2 2,1 0,0
+beat wave2 0,0 0,0 0,0 0,0 1,1 3,2 3,2 2,1
+beat wave3 2,1 0,0 0,0 0,0 0,0 1,1 3,2 3,2
+beat wave4 3,2 2,1 0,0 0,0 0,0 0,0 1,1 3,2
+beat wavr0 0,0 0,0 -1,1 -3,2 -3,2 -2,1 0,0 0,0
+beat wavr1 0,0 0,0 0,0 -1,1 -3,2 -3,2 -2,1 0,0
+beat wavr2 0,0 0,0 0,0 0,0 -1,1 -3,2 -3,2 -2,1
+beat wavr3 -2,1 0,0 0,0 0,0 0,0 -1,1 -3,2 -3,2
+beat wavr4 -3,2 -2,1 0,0 0,0 0,0 0,0 -1,1 -3,2
+part tail at 31 28 move sway z 0
+...................k.
+...................nk
+...................nk
+....................k
+....................n
+nnn.................k
+kknn...............nk
+kkknnn............nnk
+..kkknnn..........nk.
+....kkknnnn.....nnk..
+......kkkknnnnnnkk...
+........kkkkkkkkk....
+part legs at 21 34 z 2
+.......nnn..nnn.......
+......nnnn..knnn......
+.....nnnnk..kknnnn....
+....nnnnkk..kkkknnn...
+...nnnkk......kkkknn..
+..nnnkk.........nnk...
+...nnk..........nkk...
+...nnk..........nk....
+....nn..........kn....
+....nk..........kkn...
+nnnnk............nnn..
+nnnnn............nnnnn
+part mane0 at 21 18 move wave0 z 1
+.kk........
+k22kk......
+k22ggkk....
+.knngggk...
+..knngggk..
+...knnggnk.
+....knnnnnk
+.....knnnk.
+......knk..
+.......k...
+part mane1 at 34 18 move wavr0 z 1
+........kk.
+......kk22k
+....kkgg22k
+...kgggnnk.
+..kgggnnk..
+.knnnnnk...
+knnnnnk....
+knnnkk.....
+.knk.......
+..k........
+part mane2 at 18 22 move wave1 z 1
+.kkkkk......
+k333ggkkk...
+.k33gggggk..
+..kknngggnk.
+....knnnnnnk
+.....kknnnnk
+.......kknnk
+.........kk.
+part mane3 at 35 23 move wavr1 z 1
+....kkkkk.
+..kkggg33k
+.kngggg33k
+knnnnnnkk.
+knnnnnk...
+.knkkk....
+..k.......
+part mane4 at 20 26 move wave2 z 1
+.....k...
+.kkkkgkk.
+k44gggnnk
+k44nngnnk
+.kkknnnnk
+....kkkk.
+part mane5 at 36 27 move wavr2 z 1
+.kkkkkkkk.
+knngggg44k
+knngggg44k
+.knnnnkkk.
+..kkkk....
+part body at 28 24 move breath z 4
+..nnnnk..
+.nnnnnkk.
+nnnnnnkkk
+nnnnnnkkk
+nnnnnnkkk
+nnnnnnkkk
+nnnnnnkkk
+.nnnnkkk.
+.nnnnkkk.
+..nnnkk..
+..nnnkk..
+..nnnkk..
+..nnnkk..
+...nnk...
+part head at 26 15 move lag z 6
+.....n.....
+....nnk....
+...nnnnn...
+..nnngnnn..
+.nnnggnnnn.
+gnnnggnnnng
+ggnnngnnngg
+gggngggnggg
+bkgggggggkn
+bsskgggkssn
+bbkokgkokbn
+.bbkkbkkbn.
+.nbbbybbbn.
+..bbkbkbn..
+.nkWkWkWkn.
+..nbbbbnn..
+...nbbnn...
+part armL at 18 26 move arms z 5
+........k..
+.......knk.
+......knnnk
+.....knnnk.
+....knnnk..
+...knnkk...
+..knnkgk...
+.kggggk....
+.k1ggk.....
+.k1ggk.....
+.kggggk....
+.k2ggk.....
+.knngk.....
+knnnnk.....
+kWknWk.....
+.kkWk......
+...k.......
+part armR at 37 26 move arms z 5
+.k........
+knk.......
+knnk......
+kknnkk....
+.kknnnk...
+..kkknnk..
+..kggggnk.
+...kggggk.
+....kkg2k.
+...kggggk.
+....kgg3k.
+....knnnk.
+....knnnnk
+....kWnkWk
+.....kWkk.
+......k...

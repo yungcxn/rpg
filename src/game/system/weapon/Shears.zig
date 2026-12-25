@@ -11,7 +11,7 @@ const combat = @import("../../fight/combat.zig");
 const Bite = @import("Bite.zig");
 const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
-const Lane = @import("Lane.zig");
+const WeaponLane = @import("Lane.zig");
 
 const Shears = @This();
 
@@ -56,24 +56,25 @@ fn lead(self: *Shears, scene: Scene, held: combat.Weapon) void {
         else
             fight_weapon_shears.dash_speed;
         self.carry_left -= stride;
-        Lane.carry(scene, self.past, player.dir.way() * @as(@Vector(2, i32), @splat(stride)));
+        WeaponLane.carry(scene, self.past, player.dir.way() * @as(@Vector(2, i32), @splat(stride)));
     }
     if (player.mode_ticks != spec.windup + spec.active) return;
     const past = self.past orelse return;
-    if (Lane.of(player).passed(Lane.body_of(scene, past))) player.dir = player.dir.opposite();
+    const body = WeaponLane.body_of(scene, past);
+    if (WeaponLane.of(player).passed(body)) player.dir = player.dir.opposite();
 }
 
 // subpixels still to run to end `run_past` px beyond the far edge of what the run aims past
 // where it stands now, never back and never past the run's most
 fn to_past(self: *Shears, scene: Scene, past: fight_hit.Target) i32 {
-    const far = Lane.of(scene.player).to_far(Lane.body_of(scene, past));
+    const far = WeaponLane.of(scene.player).to_far(WeaponLane.body_of(scene, past));
     const beyond = (far + fight_weapon_shears.run_past) * fixed.one;
     return std.math.clamp(beyond, 0, self.carry_left);
 }
 
 // the nearest body in the run's reach (the run then aims past it); none, a plain dash
 fn plan(scene: Scene) Shears {
-    const past = Lane.of(scene.player).nearest(scene, fight_weapon_shears.run_reach);
+    const past = WeaponLane.of(scene.player).nearest(scene, fight_weapon_shears.run_reach);
     return .{ .past = past, .carry_left = fight_weapon_shears.run_most };
 }
 

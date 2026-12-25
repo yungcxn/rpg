@@ -5,7 +5,7 @@ from ploughwheat import ended, crab, after_
 from plough import Mob, earth
 RATE = (0, 9, 14, 21)                                 # degrees a frame at count 1, 2, 3
 LOW = {1: 37, 2: 38, 3: 37}; REEL = {1: 1.0, 2: .72, 3: .4}      # how low the post lies in a turn, how much rope then
-TONES = {1: 'suw', 2: 'Wyw', 3: 'uwk'}
+TONES = {1: 'suw', 2: 'suw', 3: 'uwk'}
 def spun(yaw): a = yaw % 360; return 'right' if a < 50 or a > 310 else 'down' if a < 130 else 'left' if a < 230 else 'up'
 def hands(me, sink=1.6, lean=-.2): return P(near=(6, -10), far=(4, -7), sink=sink, lean=lean, feet=((-4, 0), (3, 0))) if me.side_ == 'right' else P(near=(-2, -6), far=(3, -6), sink=sink)
 def to(me, pose, n, ang=None, how='out', go=0, reel=None, yaw=None, side=0):       # him, post and rope together, one key
@@ -31,7 +31,7 @@ class Wake:
         if not s.T: return
         L = me.level; tones = TONES[L]; back, front = {}, {}
         for p, q in zip(s.T, s.T[1:]):
-            turn = [(q[e][0] - p[e][0] + math.pi) % math.tau - math.pi for e in (0, 1)]; go = abs(turn[1]) * q[1][1]
+            turn = [(q[e][0] - p[e][0] + math.pi) % math.tau - math.pi for e in (0, 1)]; go = max(abs(turn[e]) * q[e][1] + abs(q[e][1] - p[e][1]) + abs(q[e][2] - p[e][2]) for e in (0, 1))
             if go < 3.4: continue
             m = max(2, round(go * 1.4))
             for i in range(m):
@@ -39,9 +39,10 @@ class Wake:
                 for e in range(n + 1):
                     z = e / n; edge = abs(z - .55) * 2
                     strand = noise2(int(z * l / 1.7), s.seed) * .75 + (1 - edge) * .3        # strands, each of its own length: hair, hems, a rope's end
-                    if old > .12 + strand: continue
+                    if old > .12 + strand or old > .16 and soft(z * l * 1.1, (p[1][0] + turn[1] * j) * q[1][1] * .22, s.seed) < .2 + old * .5: continue
                     x, y, h = (lerp(A[o], B[o], z) for o in range(3)); (front if y * D > me.y else back)[round(x - me.x), round(y * D - h - me.y)] = tones[0] if old < .22 and strand > .6 else tones[1] if old < .5 else tones[2]
-        back and sc.put(Cell(ink(back) if L < 3 else back, True), me.x, me.y, shadow=False, z=-3); front and sc.put(Cell(ink(front) if L < 3 else front, True), me.x, me.y, shadow=False, z=3)
+        whole = {**back, **front}; whole = ink(whole) if L < 3 else whole; hind = {k: v for k, v in whole.items() if k in back and k not in front or v == 'k' and k not in front and not any((k[0] + a, k[1] + b) in front for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}      # inked as one, so no seam where it comes round
+        hind and sc.put(Cell(hind, True), me.x, me.y, shadow=False, z=-3); fore = {k: v for k, v in whole.items() if k not in hind}; fore and sc.put(Cell(fore, True), me.x, me.y, shadow=False, z=3)
         if s.hit and s.on and len(s.T) > 1: s.strike(t)
     def strike(s, t):
         me, c, (p, q) = s.me, s.c, s.T[-2:]; W = s.ga.who
@@ -68,11 +69,11 @@ def smash(f, way, power=1.6, n=8):                    # its scrap is small and s
     if f.hidden: return
     k = len(c.pieces); f.stunned = 0; shatter(c, f, n * (2 if f.big else 1), power, None, 1.7, 16, 3, way); c.burst('ember', f.x, f.y, f.high + f.lift, 8, 2.2, lift=1.5, life=16); c.burst('steel', f.x, f.y, f.high + f.lift, 4, 2, lift=2.2, shape='shard', rest=24, streak=0, life=24); c.puff(f.x, f.y, f.high, 5, 'uwn', 14)
 def gone(f, way): smash(f, way); yield
-def splat(c, f, way, n, L): c.burst(('uuw', 'yWb', 'uwk')[L - 1], f.x, f.y + 1, f.high, 3 + 2 * n, 1.6 + .4 * n, math.degrees(math.atan2(way[1], way[0])), 60, lift=1.2, shape='shard' if L == 2 else 'flake', rest=20, life=20, glow=False)
+def splat(c, f, way, n, L): c.burst(('uuw', 'suw', 'uwk')[L - 1], f.x, f.y + 1, f.high, 3 + 2 * n, 1.6 + .4 * n, math.degrees(math.atan2(way[1], way[0])), 60, lift=1.2, shape='shard' if L == 2 else 'flake', rest=20, life=20, glow=False)
 def ring(me, rate):                                   # what the turn does to the ground under him: his heels and the post's foot grind it, dust goes round with it
     c, L = me.c, me.level; a = math.radians(me.ga.yaw)
     if c.t % 2 == 0: c.burst('uwk', me.x + math.cos(a) * -7, me.y + 1 + math.sin(a) * -3, 0, 1 + (rate > 12), 1, math.degrees(a) + 90, 60, lift=.9, shape='chip', rest=22, glow=False)
-    if rate > 12 and c.t % (4 - L) == 0: x, y, z = me.ga.who.mid(); c.burst(('uw', 'yW', 'wk')[L - 1], x, y * D, max(1, z - 4), 1, .7, math.degrees(math.atan2(y * D - me.y, x - me.x)), 40, lift=.2, shape='flake', life=20, rest=8, glow=False)
+    if rate > 12 and c.t % (4 - L) == 0: x, y, z = me.ga.who.mid(); c.burst(('uw', 'su', 'wk')[L - 1], x, y * D, max(1, z - 4), 1, .7, math.degrees(math.atan2(y * D - me.y, x - me.x)), 40, lift=.2, shape='flake', life=20, rest=8, glow=False)
 def bounce(me, f):                                    # a big one stops it: it springs back, and goes round the other way
     ga = me.ga; ga.sense *= -1; ga.rate *= .55; [ga.who.O.__setitem__(k, [2 * p[i] - ga.who.O[k][i] for i in range(3)]) for k, p in ga.who.N.items() if k != 'r0']; me.c.burst('steel', f.x, f.y + 1, 16, 6, 2.2, lift=1.6, shape='shard', rest=20, life=20); me.c.jolt = 4
 def turn(me, deg, rate, each=None, walk=None):        # so far round, at that rate, it takes its speed over from what it had
@@ -142,7 +143,7 @@ def slam(me, stages, hit):                            # heavy held: turn on turn
             else: smash(q_, f, 2, 9)
     yield from wait(9); W.wild = 0; yield from to(me, P(sink=2, lean=.1, near=(7, -9), far=(4, -7), feet=((-5, 0), (4, 0))), 8, 40, 'into', reel=1); yield from rest(me, 10)
 def splinters(c, me, x, L):                           # the wood gives: long black splinters stand in the ground a while, all leaning away
-    f = me.f; S = [(me.x + f * lerp(16, abs(x - me.x) + 8, i / (4 * L)), me.y + (-1) ** i * (3 + 4 * noise2(i, 5)) + 3 * (i % 3 == 0), 6 + 9 * noise2(i, 6) * (L - 1), (noise2(i, 7) - .3) * 9 * f, i) for i in range(4 * L + 1)]
+    f = me.f; S = [(me.x + f * lerp(16, abs(x - me.x) + 8, i / (2 * L + 2)), me.y + (-1) ** i * (3 + 4 * noise2(i, 5)) + 3 * (i % 3 == 0), 4 + 7 * noise2(i, 6) * (L - 1) * (i % 2 + .4), (noise2(i, 7) - .1) * 11 * f, i) for i in range(2 * L + 3)]
     for X, Y, h, tilt, i in S:
         def d(k, sc, X=X, Y=Y, h=h, tilt=tilt, i=i):
             up = min(1, (k + 1) / 3) * (1 if k < 36 else max(0, 1 - (k - 36) / 10)); g = {}; line(g, (0, 0), (tilt * up, -h * up), 2.4, 'uw' if L == 2 else 'wk'); line(g, (tilt * up * .6, -h * up * .6), (tilt * up * 1.2, -h * up * 1.25), 1, 'e' if L == 2 else 'u'); sc.put(Cell(ink(g), True), X, Y, shadow=False, z=.1)

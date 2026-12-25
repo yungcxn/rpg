@@ -1,11 +1,11 @@
-//! the ring of a nova or a howl: where it began and how old it is
+//! the ring of a nova: where it began and how old it is
 
 const Ring = @This();
 
 pub const ticks = 12;
 
 /// fire: a fire nova's or the inferno's, drawn in the burn tint
-pub const Kind = enum { nova, howl, fire };
+pub const Kind = enum { nova, fire };
 
 // subpixels (engine/fixed.zig)
 at: @Vector(2, i32) = .{ 0, 0 },

@@ -129,14 +129,14 @@ class Hung:
                     if abs(v) > w or u > d + 1 + 2 * noise2(j // 2, 4): continue
                     n = soft(u * 1.2 + 9, v * 1.5, 3); tr[round(neck[0] + ux * u + vx * v), round(neck[1] + uy * u + vy * v)] = 'y' if abs(v - f * .8) < .6 and u < d * .5 else 'w' if v * f < -1.3 or n < .25 else 'o' if v * f > 1.2 and u < 3 else 'u'
             lay(tr); l = limb((s.neck, 'e' + near_, 'h' + near_), 2.6, 'uw', -1.8 * f); l.update(hand(near_, 'Wy')); lay(l)
-        if L == 2:                                    # a long pale dress, torn and dirty from below; nothing under it but the feet
-            for q in 'lr': l = limb(('k' + q, 'f' + q), 1.8, 'yb'); lay(l)
-            l = limb((s.neck, 'e' + far_, 'h' + far_), 1.9, 'yb'); l.update(hand(far_, 'yb')); lay(l); tr = {}; rows = [(neck, 2.2), ((neck[0] + ux * 3, neck[1] + uy * 3), 2.7), (hip, 2.4)]
+        if L == 2:                                    # a long dress, once white, gone yellow and brown from below; nothing under it but the feet
+            for q in 'lr': l = limb(('k' + q, 'f' + q), 1.8, 'eu'); lay(l)
+            l = limb((s.neck, 'e' + far_, 'h' + far_), 1.9, 'uw'); l.update(hand(far_, 'eu')); lay(l); tr = {}; rows = [(neck, 2.2), ((neck[0] + ux * 3, neck[1] + uy * 3), 2.7), (hip, 2.4)]
             for i in range(9):
                 k = i / 8; x, y = lerp(neck[0], hip[0], k), lerp(neck[1], hip[1], k); w = 3 + .4 * math.sin(k * 3) - .8 * (k > .75)
                 for j in range(-6, 7):
                     v = j / 2
-                    if abs(v) <= w: tr[round(x + vx * v), round(y + vy * v)] = 'b' if v * f < -1.6 else 'W' if v * f > -.4 else 'y'
+                    if abs(v) <= w: tr[round(x + vx * v), round(y + vy * v)] = 'u' if v * f < -1.6 else 'W' if v * f > -.2 else 's'
             T = [[A['hip']] * 3, [A[f'd{i}'] for i in range(3)], [A[f't{i}'] for i in range(3)]]; H = 26
             for i in range(H + 1):                    # the skirt: a sheet between three threads
                 k = i / H * 2; a = int(min(1, k)); b = k - a; row = [tuple(lerp(T[a][m][z], T[a + 1][m][z], b) for z in (0, 1)) for m in range(3)]
@@ -147,8 +147,8 @@ class Hung:
                         q = m + j / n; x, y = (lerp(row[m][z], row[m + 1][z], j / n) for z in (0, 1)); tear = noise2(int(q * 4.5), 7) * .55
                         if k > 2 - tear or k > 1.35 and noise2(int(q * 5), 12) > .84: continue
                         fold = math.sin(q * 7 + s.t * .05 + k); e = q / 2 if f > 0 else 1 - q / 2; dirt = k * .55 + soft(q * 6, k * 7, 5) * .5
-                        tr[round(x), round(y)] = 'w' if dirt > 1.2 else 'u' if dirt > 1.02 else 'b' if fold < -.8 or e < .12 else 'y' if fold < -.1 or e < .3 else 'W'
-            dress = {**tr}; lay(tr); l = limb((s.neck, 'e' + near_, 'h' + near_), 2.2, 'Wy', -1.6 * f); l.update(hand(near_, 'Wy')); lay(l)
+                        tr[round(x), round(y)] = 'n' if dirt > 1.36 else 'w' if dirt > 1.2 else 'u' if dirt > 1.04 or fold < -.8 or e < .12 else 's' if fold < .1 or e < .3 or dirt > .86 else 'W'
+            dress = {**tr}; lay(tr); l = limb((s.neck, 'e' + near_, 'h' + near_), 2.2, 'su', -1.6 * f); l.update(hand(near_, 'We')); lay(l)
         if L == 3:                                    # wound in its cloth, the end of it trails; the feet look out, a hand holds a doll of rags
             tail = {}; way = curve([A['hip'], *[A[f'c{i}'] for i in range(1, 6)]]); N = len(way)
             for i, (x, y) in enumerate(way):

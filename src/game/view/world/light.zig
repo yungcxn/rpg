@@ -19,9 +19,9 @@ const ambience = @import("../../world/ambience.zig");
 const view_mob_tripod = @import("../mob/tripod.zig");
 const view_mob = @import("../mob.zig");
 const view_mob_loose = @import("../mob/loose.zig");
-const night = @import("night.zig");
+const world_night = @import("night.zig");
 const moving = @import("moving.zig");
-const Stand = @import("Stand.zig");
+const WorldStand = @import("Stand.zig");
 const Uses = @import("../../item/Uses.zig");
 const art_ground = @import("../../art/ground.zig");
 const cull = @import("engine:cull.zig");
@@ -125,7 +125,7 @@ fn moving_lights(lit: *List, tick: u32, cam: [2]f32, view: [2]f32, sun: [3]f32) 
         .x = flame[0],
         .y = flame[1],
         .radius = lantern_radius,
-        .color = night.lamp_color,
+        .color = world_night.lamp_color,
         .height = lantern_height,
     }, sun), cam, view);
     if (!moving.lamp_is_on(tick)) return;
@@ -182,12 +182,12 @@ pub fn lights(
     }
 
     for (game_overworld.built.lamps) |lamp| {
-        if (!cull.near(lamp[0], lamp[1], night.lamp_light_radius, cam, view)) continue;
+        if (!cull.near(lamp[0], lamp[1], world_night.lamp_light_radius, cam, view)) continue;
         lit.add(.{
             .x = lamp[0],
             .y = lamp[1],
-            .radius = night.lamp_light_radius,
-            .color = daylight.by_night(night.lamp_color, sun),
+            .radius = world_night.lamp_light_radius,
+            .color = daylight.by_night(world_night.lamp_color, sun),
             .height = baked.lamp_height,
         });
     }
@@ -305,7 +305,7 @@ pub fn lights(
     }
 
     const sunflower_color = daylight.by_night(lighting.sunflower_glow.color, sun);
-    const placed = Stand.keyed(cam[1], cam[1] + view[1] + sunflower_px);
+    const placed = WorldStand.keyed(cam[1], cam[1] + view[1] + sunflower_px);
     if (sunflower_color != 0) for (game_overworld.built.standing[placed[0]..placed[1]]) |prop| {
         const sunflower = prop.cell == art_ground.props.sunflower;
         if (!sunflower or !cull.visible(prop, cam, view)) continue;
@@ -319,14 +319,14 @@ pub fn lights(
         }
     }
 
-    var flies: [night.max_fireflies][2]f32 = undefined;
-    for (night.fireflies(hour, game.tick, look, cam, view, &flies)) |fly| {
+    var flies: [world_night.max_fireflies][2]f32 = undefined;
+    for (world_night.fireflies(hour, game.tick, look, cam, view, &flies)) |fly| {
         lit.add(.{
-            .x = fly[0] + night.firefly_glow_dy,
-            .y = fly[1] + night.firefly_glow_dy + night.firefly_height,
-            .radius = night.firefly_light_radius,
-            .color = night.firefly_color,
-            .height = night.firefly_height,
+            .x = fly[0] + world_night.firefly_glow_dy,
+            .y = fly[1] + world_night.firefly_glow_dy + world_night.firefly_height,
+            .radius = world_night.firefly_light_radius,
+            .color = world_night.firefly_color,
+            .height = world_night.firefly_height,
         });
     }
 

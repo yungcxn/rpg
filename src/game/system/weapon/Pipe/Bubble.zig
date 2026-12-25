@@ -7,7 +7,9 @@ level: u2 = 1,
 born: u32 = 0,
 freed: ?u32 = null,
 count: u8 = 0,
-foes: [3]u8 = @splat(0),
+// null: it got out or died, its lobe is empty
+foes: [3]?u8 = @splat(null),
+strays: [3]u8 = @splat(0),
 // each lobe's middle on the ground, and when it began
 spots: [3][2]f32 = @splat(.{ 0, 0 }),
 births: [3]u32 = @splat(0),
@@ -141,6 +143,7 @@ fn is_near(scene: Scene) ?usize {
 }
 
 fn puffs(self: *Bubble, pipe: *Pipe, scene: Scene, tick: u32) void {
+    if (tick == 0) self.live = false;
     if (tick == 1) {
         self.* = .{ .level = Pipe.level_of(scene) };
         self.breathe(scene);
@@ -184,18 +187,20 @@ fn blows(self: *Bubble, pipe: *Pipe, scene: Scene, tick: u32) void {
         }
     }
     // never round a big one: it flattens on its front and bursts there, he springs free
-    if (is_near(scene)) |i| if (self.count == 0 and !Pipe.fits(scene.mobs, i)) {
+    if (is_near(scene)) |i| if (self.count == 0 and !Pipe.closes(scene.mobs, i)) {
         if (tick < flattens_tick) return;
         self.live = false;
         self.blown = null;
         pipe.hot(scene, i, 28, 6, 15, "hotburst");
         return player.set_mode(.idle);
     };
-    for (swells[0..self.level], 0..) |at, k| if (tick == at and self.count == k) {
-        const last = if (k == 0) 0 else Pipe.on_line(scene, self.foes[k - 1])[0];
+    for (swells[0..self.level], 0..) |at, k| if (self.count == k) {
+        // the first one may have to end what it is about
+        if (tick != at and (k > 0 or tick < at)) continue;
+        const last = if (k == 0) 0 else self.lobe_ahead(scene, k - 1);
         const to: f32 = if (k == 0) mouth_px + near_px else last + 56;
         const i = Pipe.next_on(scene, last, to) orelse continue;
-        if (!Pipe.fits(scene.mobs, i)) continue;
+        if (!Pipe.closes(scene.mobs, i) or !foe.takes(scene, i)) continue;
         self.foes[k] = @intCast(i);
         // where the foe stands, never on him, one lobe grown on the last
         const stands = Pipe.on_line(scene, i)[0];
@@ -216,17 +221,23 @@ fn blows(self: *Bubble, pipe: *Pipe, scene: Scene, tick: u32) void {
     self.holds(scene);
 }
 
-// who is in the glass stands still in its middle
-fn holds(self: *const Bubble, scene: Scene) void {
-    for (self.foes[0..self.count], self.spots[0..self.count]) |i, spot| {
-        if (scene.mobs.alive(i)) hold_at(scene, i, spot);
-    }
+fn lobe_ahead(self: *const Bubble, scene: Scene, k: usize) f32 {
+    if (self.foes[k]) |i| return Pipe.on_line(scene, i)[0];
+    return Pipe.on_line_at(scene, self.spots[k])[0];
 }
 
-/// foe i drawn with its feet to `ground` (px)
-pub fn hold_at(scene: Scene, i: usize, ground: [2]f32) void {
-    const to = Pipe.subpixels(ground);
-    foe.hold(scene, i, to + scene.mobs.middle(i) - scene.mobs.feet(i), pull);
+// who is in the glass stands still in its middle
+fn holds(self: *Bubble, scene: Scene) void {
+    const n = self.count;
+    for (self.foes[0..n], self.strays[0..n], 0..) |*held, *strays, k| if (held.*) |i| {
+        if (!hold_at(scene, i, self.spots[k], strays, foe.strays_most)) held.* = null;
+    };
+}
+
+/// foe i drawn with its feet to `ground` (px); false: it is not in the glass (foe.keeps)
+pub fn hold_at(scene: Scene, i: usize, ground: [2]f32, strays: *u8, most: u8) bool {
+    const to = Pipe.subpixels(ground) + scene.mobs.middle(i) - scene.mobs.feet(i);
+    return foe.keeps(scene, i, to, pull, strays, most);
 }
 
 // it sets, he steps up and touches it, the line runs through, it breaks: one sound for all lobes
@@ -255,7 +266,6 @@ fn taps(self: *Bubble, pipe: *Pipe, scene: Scene, tick: u32) void {
     self.live = false;
     const spec = scene.player.spec();
     for (0..self.count) |k| {
-        const i = self.foes[k];
         pipe.show(scene, .{
             .kind = .ball,
             .at = self.spots[k],
@@ -263,9 +273,8 @@ fn taps(self: *Bubble, pipe: *Pipe, scene: Scene, tick: u32) void {
             .size = 16,
             .seed = @intCast(k),
         });
-        if (scene.mobs.alive(i)) {
-            Pipe.strike(scene, i, spec.damage, spec.poise, "burst_great", 0);
-        }
+        const i = self.foes[k] orelse continue;
+        Pipe.strike(scene, i, spec.damage, spec.poise, "burst_great", 0);
     }
     if (self.count > 0) self.cools(scene, tick);
 }

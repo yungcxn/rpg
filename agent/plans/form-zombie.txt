@@ -63,7 +63,27 @@ settled, not shown again
     past him to the chain's end. Heavy held: turns with it, slow, wide, faster. Big foe: hit by it
     from behind while it looks at him. "I stopped. What I was dragging did not."
 
-the next page: one step or chapter each, in this order
+page 2 is answered (2026-12-25): arm, box, door settled as drawn. What page 3 shows is in the block
+"page 3" below; the chapters after it are the picked ones' rules.
+
+page 3
+- crows: each flies curves of its own to where the least others are, 44 px off and more, glides,
+  brakes, crosses; no ring, no common way round. Dives, pecks, loads and counts stay.
+- candelabra, only the light blow, three ideas; length and heat stay the count, the wax still
+  sticks: a) The Flames Leap: he rams the foot down, the flames jump off the wicks, run from foe
+  to foe over the wax and come home. b) Wax All Round: he spins it on its foot, wax is flung round
+  him and burns where it lands. c) Felled: it falls full length, a row of fire where each candle
+  strikes; then low round over the grass; then torn up again, the fire goes up with it.
+- plough: light: the furrow opens, bare earth, they stumble in it; a beat later the wheat shoots
+  up out of it in a wave: hit and stun. Held: the wave runs along the long row behind him.
+- shovel, The Load: held: the load goes round him, then into the ground, and a hill bursts up
+  there: it throws all off to every side, blocks foe and blow, then sinks slowly back.
+- gallows: Room on the Rope; heavy: one round, all on the rope fly. Held: the same first, then the
+  dead one runs out on its rope at who does not hang, 1, 2, 3 runs.
+- screen: On its Cable; heavy: overhead into the ground. Held: he comes further out of the glass a
+  stage (hand, arm, waist); let go: out whole, through all of them, back as noise.
+
+the rules of each, as on page 2
 
 arm (arm.py): a, It Holds On; the lights stay as they are, only the heavy is new
 look: 1 his own, pale, a torn sleeve, the fingers move. 2 longer, an elbow too many, sewn with

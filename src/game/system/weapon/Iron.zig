@@ -12,8 +12,7 @@ rests: [2]f32 = .{ 0, 0 },
 gone: f32 = 0,
 // who stands behind the first one a hot core struck: struck a moment later
 second: ?Second = null,
-flights: [flights_most]Toss = @splat(.{}),
-next_flight: u8 = 0,
+tosses: Tosses = .{},
 marks: [marks_most]Mark = @splat(.{}),
 next_mark: u8 = 0,
 // the move's tick acted on last: a hit stop holds his tick, not the systems'
@@ -39,11 +38,11 @@ const fight_hit = @import("../fight/hit.zig");
 const Context = @import("Context.zig");
 const arm_sound = @import("arm_sound.zig");
 const foe = @import("foe.zig");
+const Tosses = @import("Tosses.zig");
 
 /// ticks a frame of the page's strips lasts
 pub const tick_frames = 2;
 const marks_most = 24;
-const flights_most = 8;
 
 /// by the core's heat, 0 cold to 3 white: he is kicked back and lifted (px); a foe is struck,
 /// thrown, lifted, for so many ticks
@@ -92,9 +91,8 @@ const burst_size = [4]f32{ 11, 15, 19, 24 };
 const burst_harm = [4]u16{ 20, 45, 75, 120 };
 const burst_poise = [4]u8{ 2, 6, 10, 12 };
 const burst_rows = 0.6;
-// thrown so high a foe turns over in the air, a moment after the blow
-const tumble_up = 10;
-const tumble_from = 4;
+// thrown so high it turns over faster
+const quick_up = 24;
 const row_most = [4]u8{ 0, 0, 2, 5 };
 const row_ticks = 6;
 const row_after = 8;
@@ -173,8 +171,6 @@ pub const Fuse = struct {
     }
 };
 
-const Toss = struct { live: bool = false, mob: u8 = 0, tick: u32 = 0, up: f32 = 0, ticks: u16 = 1 };
-
 pub const Kind = enum {
     // his shot at the lips, into the ground; a blow of the core, a round one of the row
     flare,
@@ -214,18 +210,13 @@ pub fn reset(self: *Iron, _: Context) void {
     self.gone = 0;
     self.second = null;
     self.seen = null;
-    for (&self.flights) |*one| one.live = false;
+    self.tosses.clear();
     for (&self.marks) |*one| one.live = false;
 }
 
 /// px mob i is thrown up now
 pub fn height(self: *const Iron, i: usize, tick: u32) f32 {
-    for (&self.flights) |*toss| {
-        if (!toss.live or toss.mob != i) continue;
-        const u = share(tick -| toss.tick, toss.ticks);
-        return if (u < 1) toss.up * 4 * u * (1 - u) else 0;
-    }
-    return 0;
+    return self.tosses.height(i, tick);
 }
 
 /// what of a core is in the arm: its heat, null none
@@ -250,7 +241,7 @@ pub fn step(self: *Iron, context: Context, _: ?[4]i32) void {
         self.meets(context, next.mob, next.heat, .on);
     };
     self.flies(context);
-    self.tumbles(scene);
+    _ = self.tosses.step(scene);
     self.burns(context, fights);
     self.forges(scene, holds);
     if (!fights) {
@@ -574,42 +565,19 @@ const Throw = struct { px: i32, up: f32, ticks: u16, harm: u16 };
 fn throws(self: *Iron, context: Context, i: usize, way: @Vector(2, i32), how: Throw) void {
     const scene = context.scene;
     if (!scene.mobs.alive(i)) return;
-    const light = foe.light(scene.mobs, i);
-    const px = if (light) how.px else @divTrunc(how.px * big_slides, 8);
-    if (light) scene.mobs.grab(i, scene.player.feet_middle(), how.ticks);
-    context.knocks.hurl(scene, i, way, Mobs.push_for(px * fixed.one), how.harm);
-    if (!light) return;
-    for (&self.flights) |*toss| if (toss.mob == i) {
-        toss.live = false;
-    };
-    self.flights[self.next_flight] = .{
-        .live = true,
-        .mob = @intCast(i),
-        .tick = scene.tick,
+    if (!foe.light(scene.mobs, i)) {
+        const px = @divTrunc(how.px * big_slides, 8);
+        return context.knocks.hurl(scene, i, way, Mobs.push_for(px * fixed.one), how.harm);
+    }
+    self.tosses.fling(context, @intCast(i), .{
+        .way = way,
+        .px = @floatFromInt(how.px),
         .up = how.up,
         .ticks = how.ticks,
-    };
-    self.next_flight = (self.next_flight + 1) % flights_most;
-}
-
-// thrown high it turns by its four sides, down again it faces who threw it
-fn tumbles(self: *Iron, scene: Scene) void {
-    for (&self.flights) |*toss| {
-        if (!toss.live or toss.up < tumble_up) continue;
-        const i = toss.mob;
-        const age = scene.tick -| toss.tick;
-        if (i >= scene.mobs.n or age > toss.ticks) {
-            toss.live = false;
-            continue;
-        }
-        if (age < tumble_from or !scene.mobs.alive(i)) continue;
-        const turning = age - tumble_from;
-        const quarter = if (toss.up > 24) turning / 4 else turning / 6;
-        const sides = [4]SheetStrip.Dir{ .left, .up, .right, .down };
-        const off = scene.player.feet_middle() - scene.mobs.feet(i);
-        const side = if (age == toss.ticks) SheetStrip.facing(off) else sides[quarter % 4];
-        scene.mobs.face[i] = way_of(side);
-    }
+        .lies = 0,
+        .harm = how.harm,
+        .turns = if (how.up > quick_up) .quick else .slow,
+    });
 }
 
 // the nearest foe close behind the one struck, on the core's way

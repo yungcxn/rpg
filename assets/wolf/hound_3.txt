@@ -1,0 +1,458 @@
+body 0 801 126 12 25
+body 1 495 176 4 1
+body 2 231 176 12 4
+body 3 522 69 12 29
+body 4 351 176 16 3
+body 5 113 98 12 28
+body 6 243 176 12 4
+body 7 415 126 12 26
+body 8 906 152 18 5
+body 9 534 69 12 29
+body 10 440 176 11 2
+body 11 776 98 12 27
+body 12 184 176 16 4
+body 13 70 37 12 32
+body 14 546 69 12 29
+body 15 871 37 12 30
+body 16 883 37 12 30
+body 17 82 37 12 32
+body 18 181 0 12 36
+body 19 823 98 46 26
+body 20 501 176 1 1
+body 21 959 152 30 4
+body 22 951 37 45 29
+body 23 259 176 26 3
+body 24 134 69 43 29
+body 25 698 69 41 28
+body 26 815 152 26 5
+body 27 214 37 42 31
+body 28 609 152 32 6
+body 29 529 0 45 33
+body 30 124 176 22 4
+body 31 38 126 33 26
+body 32 101 176 23 4
+body 33 370 69 33 29
+body 34 856 69 31 28
+body 35 579 98 31 27
+body 36 887 69 31 28
+body 37 989 152 28 4
+body 38 403 69 33 29
+body 39 293 37 33 31
+body 40 686 37 33 30
+body 41 719 37 31 30
+body 42 750 37 31 30
+body 43 39 37 31 32
+body 44 253 0 33 35
+body 45 813 126 12 25
+body 46 825 126 12 25
+body 47 427 126 12 26
+body 48 837 126 12 25
+body 49 414 37 12 31
+body 50 426 37 12 31
+body 51 438 37 12 31
+body 52 450 37 12 31
+body 53 305 98 40 27
+body 54 739 69 40 28
+body 55 345 98 40 27
+body 56 385 98 40 27
+body 57 71 126 30 26
+body 58 101 126 30 26
+body 59 131 126 30 26
+body 60 716 126 30 25
+body 61 781 37 30 30
+body 62 326 37 30 31
+body 63 811 37 30 30
+body 64 841 37 30 30
+body 65 462 37 12 31
+body 66 895 37 12 30
+body 67 907 37 12 30
+body 68 169 0 12 37
+body 69 193 0 12 36
+body 70 205 0 12 36
+body 71 614 0 39 33
+body 72 574 0 40 33
+body 73 956 0 40 32
+body 74 484 37 48 30
+body 75 719 0 53 32
+body 76 436 0 47 34
+body 77 286 0 51 34
+body 78 483 0 46 34
+body 79 0 0 45 37
+body 80 116 37 51 31
+body 81 45 0 44 37
+body 82 89 0 40 37
+body 83 337 0 51 34
+body 84 866 0 45 32
+body 85 579 152 10 21
+body 86 940 152 10 5
+body 87 475 126 10 26
+body 88 216 176 15 4
+body 89 885 126 10 25
+body 90 451 176 10 2
+body 91 463 152 10 23
+body 92 175 152 10 24
+body 93 950 152 9 5
+body 94 391 152 12 23
+body 95 692 152 17 6
+body 96 209 98 10 28
+body 97 849 126 12 25
+body 98 200 176 16 4
+body 99 485 126 10 26
+body 100 895 126 10 25
+body 101 125 98 12 28
+body 102 106 37 10 32
+body 103 709 152 16 6
+body 104 185 152 40 23
+body 105 758 152 30 5
+body 106 505 98 39 27
+body 107 0 176 27 4
+body 108 950 98 38 26
+body 109 285 176 24 3
+body 110 986 126 37 24
+body 111 474 176 11 1
+body 112 819 69 37 28
+body 113 866 152 21 5
+body 114 218 69 39 29
+body 115 641 152 30 6
+body 116 225 152 29 23
+body 117 887 152 19 5
+body 118 191 126 29 26
+body 119 146 176 19 4
+body 120 310 152 27 23
+body 121 333 176 18 3
+body 122 136 152 27 24
+body 123 499 176 2 1
+body 124 307 126 27 26
+body 125 220 126 29 26
+body 126 671 152 21 6
+body 127 949 69 29 28
+body 128 249 126 29 26
+body 129 670 98 27 27
+body 130 334 126 27 26
+body 131 495 69 27 29
+body 132 356 37 29 31
+body 133 555 152 12 21
+body 134 589 152 10 21
+body 135 567 152 12 21
+body 136 599 152 10 21
+body 137 495 126 10 26
+body 138 505 126 10 26
+body 139 515 126 10 26
+body 140 525 126 10 26
+body 141 0 152 36 24
+body 142 649 126 36 25
+body 143 36 152 36 24
+body 144 72 152 36 24
+body 145 337 152 27 23
+body 146 364 152 27 23
+body 147 501 152 27 22
+body 148 528 152 27 22
+body 149 361 126 27 26
+body 150 697 98 27 27
+body 151 774 126 27 25
+body 152 388 126 27 26
+body 153 812 98 11 27
+body 154 439 126 12 26
+body 155 861 126 12 25
+body 156 474 37 10 31
+body 157 931 37 10 30
+body 158 941 37 10 30
+body 159 651 37 35 30
+body 160 335 69 35 29
+body 161 544 98 35 27
+body 162 869 98 42 26
+body 163 751 98 25 27
+body 164 0 69 45 29
+body 165 45 69 45 29
+body 166 0 37 39 32
+body 167 425 98 40 27
+body 168 219 98 45 27
+body 169 0 126 38 26
+body 170 465 98 40 27
+body 171 532 37 45 30
+body 172 217 0 36 35
+body 173 403 152 12 23
+body 174 924 152 16 5
+body 175 788 98 12 27
+body 176 367 176 11 3
+body 177 451 126 12 26
+body 178 485 176 10 1
+body 179 163 152 12 24
+body 180 470 176 4 2
+body 181 463 126 12 26
+body 182 461 176 9 2
+body 183 873 126 12 25
+body 184 255 176 4 4
+body 185 558 69 12 29
+body 186 800 98 12 27
+body 187 137 98 12 28
+body 188 149 98 12 28
+body 189 919 37 12 30
+body 190 683 0 12 33
+body 191 905 126 43 24
+body 192 725 152 33 5
+body 193 264 98 41 27
+body 194 27 176 25 4
+body 195 779 69 40 28
+body 196 788 152 27 5
+body 197 911 98 39 26
+body 198 378 176 28 2
+body 199 257 69 39 29
+body 200 309 176 24 3
+body 201 177 69 41 29
+body 202 52 176 25 4
+body 203 685 126 31 25
+body 204 841 152 25 5
+body 205 610 98 31 27
+body 206 165 176 19 4
+body 207 278 126 29 26
+body 208 425 176 15 2
+body 209 746 126 28 25
+body 210 406 176 19 2
+body 211 978 69 29 28
+body 212 161 126 30 26
+body 213 77 176 24 4
+body 214 436 69 31 29
+body 215 918 69 31 28
+body 216 641 98 29 27
+body 217 0 98 29 28
+body 218 385 37 29 31
+body 219 653 0 30 33
+body 220 415 152 12 23
+body 221 427 152 12 23
+body 222 439 152 12 23
+body 223 451 152 12 23
+body 224 161 98 12 28
+body 225 570 69 12 29
+body 226 173 98 12 28
+body 227 582 69 12 29
+body 228 535 126 38 25
+body 229 573 126 38 25
+body 230 611 126 38 25
+body 231 948 126 38 24
+body 232 254 152 28 23
+body 233 108 152 28 24
+body 234 473 152 28 22
+body 235 282 152 28 23
+body 236 29 98 28 28
+body 237 467 69 28 29
+body 238 57 98 28 28
+body 239 85 98 28 28
+body 240 594 69 12 29
+body 241 185 98 12 28
+body 242 197 98 12 28
+body 243 695 0 12 33
+body 244 707 0 12 33
+body 245 94 37 12 32
+body 246 256 37 37 31
+body 247 577 37 37 30
+body 248 614 37 37 30
+body 249 654 69 44 28
+body 250 724 98 27 27
+body 251 772 0 47 32
+body 252 167 37 47 31
+body 253 388 0 48 34
+body 254 911 0 45 32
+body 255 606 69 48 28
+body 256 296 69 39 29
+body 257 90 69 44 29
+body 258 819 0 47 32
+body 259 129 0 40 37
+run0 down 0 ticks 3 rh 64,77 lh 64,77 mouth 64,77 nape 64,76 tail 64,77 at body:0,58,63 blink:1,62,73 fray:2,52,84
+run0 down 1 ticks 3 rh 64,78 lh 64,78 mouth 64,78 nape 64,77 tail 64,78 at body:3,58,63 blink:1,62,74 fray:4,51,85
+run0 down 2 ticks 3 rh 64,79 lh 64,79 mouth 64,79 nape 64,78 tail 64,79 at body:5,58,63 blink:1,62,74 fray:6,53,84
+run0 down 3 ticks 3 rh 64,78 lh 64,78 mouth 64,78 nape 64,77 tail 64,78 at body:7,58,63 blink:1,62,73 fray:8,49,83
+run0 down 4 ticks 3 rh 64,77 lh 64,77 mouth 64,77 nape 64,76 tail 64,77 at body:9,58,62 blink:1,62,72 fray:10,56,86
+run0 down 5 ticks 3 rh 64,76 lh 64,76 mouth 64,76 nape 64,75 tail 64,76 at body:11,58,61 blink:1,62,71 fray:12,51,84
+run0 up 0 ticks 3 rh 64,68 lh 64,68 mouth 64,68 nape 64,65 tail 64,68 at body:13,58,56 fray:2,52,84
+run0 up 1 ticks 3 rh 64,69 lh 64,69 mouth 64,69 nape 64,67 tail 64,69 at body:14,58,58 fray:4,51,85
+run0 up 2 ticks 3 rh 64,70 lh 64,70 mouth 64,70 nape 64,67 tail 64,70 at body:15,58,59 fray:6,53,84
+run0 up 3 ticks 3 rh 64,69 lh 64,69 mouth 64,69 nape 64,67 tail 64,69 at body:16,58,58 fray:8,49,83
+run0 up 4 ticks 3 rh 64,68 lh 64,68 mouth 64,68 nape 64,66 tail 64,68 at body:17,58,57 fray:10,56,86
+run0 up 5 ticks 3 rh 64,66 lh 64,66 mouth 64,66 nape 64,64 tail 64,66 at body:18,58,55 fray:12,51,84
+run0 right 0 ticks 3 rh 83,72 lh 83,72 mouth 83,72 nape 86,71 tail 83,72 at body:19,41,59 blink:20,80,69 fray:21,34,84
+run0 right 1 ticks 3 rh 83,74 lh 83,74 mouth 83,74 nape 85,72 tail 83,74 at body:22,42,61 blink:20,80,70 fray:23,42,85
+run0 right 2 ticks 3 rh 82,74 lh 82,74 mouth 82,74 nape 85,73 tail 82,74 at body:24,43,61 blink:20,79,71 fray:6,53,84
+run0 right 3 ticks 3 rh 81,74 lh 81,74 mouth 81,74 nape 84,72 tail 81,74 at body:25,44,60 blink:20,78,70 fray:26,42,83
+run0 right 4 ticks 3 rh 81,72 lh 81,72 mouth 81,72 nape 84,71 tail 81,72 at body:27,43,59 blink:20,78,69 fray:28,35,82
+run0 right 5 ticks 3 rh 83,71 lh 83,71 mouth 83,71 nape 85,70 tail 83,71 at body:29,42,57 blink:20,79,68 fray:30,46,84
+run_slant0 down 0 ticks 3 rh 78,76 lh 78,76 mouth 78,76 nape 80,75 tail 78,76 at body:31,48,61 blink:20,74,72 fray:32,41,84
+run_slant0 down 1 ticks 3 rh 77,77 lh 77,77 mouth 77,77 nape 79,76 tail 77,77 at body:33,48,63 blink:20,73,73 fray:23,42,85
+run_slant0 down 2 ticks 3 rh 77,77 lh 77,77 mouth 77,77 nape 79,76 tail 77,77 at body:34,49,63 blink:20,73,73 fray:6,53,84
+run_slant0 down 3 ticks 3 rh 76,77 lh 76,77 mouth 76,77 nape 78,76 tail 76,77 at body:35,49,62 blink:20,72,73 fray:26,42,83
+run_slant0 down 4 ticks 3 rh 76,75 lh 76,75 mouth 76,75 nape 78,74 tail 76,75 at body:36,49,62 blink:20,72,71 fray:37,40,84
+run_slant0 down 5 ticks 3 rh 77,74 lh 77,74 mouth 77,74 nape 79,73 tail 77,74 at body:38,48,60 blink:20,73,71 fray:30,46,84
+run_slant0 up 0 ticks 3 rh 78,69 lh 78,69 mouth 78,69 nape 80,67 tail 78,69 at body:39,48,57 fray:32,41,84
+run_slant0 up 1 ticks 3 rh 77,70 lh 77,70 mouth 77,70 nape 79,68 tail 77,70 at body:40,48,58 fray:23,42,85
+run_slant0 up 2 ticks 3 rh 77,71 lh 77,71 mouth 77,71 nape 79,69 tail 77,71 at body:41,49,59 fray:6,53,84
+run_slant0 up 3 ticks 3 rh 76,71 lh 76,71 mouth 76,71 nape 78,69 tail 76,71 at body:42,49,58 fray:26,42,83
+run_slant0 up 4 ticks 3 rh 76,69 lh 76,69 mouth 76,69 nape 78,67 tail 76,69 at body:43,49,58 fray:37,40,84
+run_slant0 up 5 ticks 3 rh 77,68 lh 77,68 mouth 77,68 nape 79,66 tail 77,68 at body:44,48,56 fray:30,46,84
+walk0 down 0 ticks 6 rh 64,81 lh 64,81 mouth 64,81 nape 64,81 tail 64,81 at body:45,58,66 blink:1,62,77
+walk0 down 1 ticks 6 rh 64,81 lh 64,81 mouth 64,81 nape 64,80 tail 64,81 at body:46,58,66 blink:1,62,76
+walk0 down 2 ticks 6 rh 64,81 lh 64,81 mouth 64,81 nape 64,81 tail 64,81 at body:47,58,66 blink:1,62,77
+walk0 down 3 ticks 6 rh 64,81 lh 64,81 mouth 64,81 nape 64,80 tail 64,81 at body:48,58,66 blink:1,62,76
+walk0 up 0 ticks 6 rh 64,73 lh 64,73 mouth 64,73 nape 64,71 tail 64,73 at body:49,58,61
+walk0 up 1 ticks 6 rh 64,72 lh 64,72 mouth 64,72 nape 64,70 tail 64,72 at body:50,58,60
+walk0 up 2 ticks 6 rh 64,73 lh 64,73 mouth 64,73 nape 64,71 tail 64,73 at body:51,58,61
+walk0 up 3 ticks 6 rh 64,72 lh 64,72 mouth 64,72 nape 64,70 tail 64,72 at body:52,58,60
+walk0 right 0 ticks 6 rh 82,77 lh 82,77 mouth 82,77 nape 84,76 tail 82,77 at body:53,45,63 blink:20,79,73
+walk0 right 1 ticks 6 rh 82,77 lh 82,77 mouth 82,77 nape 84,75 tail 82,77 at body:54,45,62 blink:20,79,73
+walk0 right 2 ticks 6 rh 82,77 lh 82,77 mouth 82,77 nape 84,76 tail 82,77 at body:55,45,63 blink:20,79,73
+walk0 right 3 ticks 6 rh 82,77 lh 82,77 mouth 82,77 nape 84,75 tail 82,77 at body:56,45,62 blink:20,79,73
+walk_slant0 down 0 ticks 6 rh 76,80 lh 76,80 mouth 76,80 nape 78,79 tail 76,80 at body:57,50,65 blink:20,73,76
+walk_slant0 down 1 ticks 6 rh 76,80 lh 76,80 mouth 76,80 nape 78,79 tail 76,80 at body:58,50,65 blink:20,73,76
+walk_slant0 down 2 ticks 6 rh 76,80 lh 76,80 mouth 76,80 nape 78,79 tail 76,80 at body:59,50,65 blink:20,73,76
+walk_slant0 down 3 ticks 6 rh 76,80 lh 76,80 mouth 76,80 nape 78,79 tail 76,80 at body:60,50,65 blink:20,73,76
+walk_slant0 up 0 ticks 6 rh 76,74 lh 76,74 mouth 76,74 nape 78,72 tail 76,74 at body:61,50,61
+walk_slant0 up 1 ticks 6 rh 76,74 lh 76,74 mouth 76,74 nape 78,72 tail 76,74 at body:62,50,60
+walk_slant0 up 2 ticks 6 rh 76,74 lh 76,74 mouth 76,74 nape 78,72 tail 76,74 at body:63,50,61
+walk_slant0 up 3 ticks 6 rh 76,74 lh 76,74 mouth 76,74 nape 78,72 tail 76,74 at body:64,50,60
+watch0 down 0 ticks 8 rh 64,74 lh 64,74 mouth 64,74 nape 64,73 tail 64,74 at body:65,58,60 blink:1,62,70
+watch0 down 1 ticks 8 rh 64,75 lh 64,75 mouth 64,75 nape 64,74 tail 64,75 at body:66,58,61 blink:1,62,71
+watch0 down 2 ticks 8 rh 64,76 lh 64,76 mouth 64,76 nape 64,75 tail 64,76 at body:67,58,61 blink:1,62,71
+watch0 up 0 ticks 8 rh 64,66 lh 64,66 mouth 64,66 nape 64,63 tail 64,66 at body:68,58,55
+watch0 up 1 ticks 8 rh 64,67 lh 64,67 mouth 64,67 nape 64,64 tail 64,67 at body:69,58,56
+watch0 up 2 ticks 8 rh 64,67 lh 64,67 mouth 64,67 nape 64,65 tail 64,67 at body:70,58,56
+watch0 right 0 ticks 8 rh 81,70 lh 81,70 mouth 81,70 nape 83,68 tail 81,70 at body:71,45,57 blink:20,77,67
+watch0 right 1 ticks 8 rh 81,71 lh 81,71 mouth 81,71 nape 83,69 tail 81,71 at body:72,45,57 blink:20,78,68
+watch0 right 2 ticks 8 rh 81,72 lh 81,72 mouth 81,72 nape 84,70 tail 81,72 at body:73,45,58 blink:20,78,68
+leap0 right 0 ticks 2 rh 85,71 lh 85,71 mouth 85,71 nape 87,70 tail 85,71 at body:74,41,58 blink:20,81,68 torn:75,26,56
+leap0 right 1 ticks 2 rh 85,71 lh 85,71 mouth 85,71 nape 87,70 tail 85,71 at body:74,41,58 blink:20,81,68 torn:76,32,56
+leap0 right 2 ticks 2 rh 87,73 lh 87,73 mouth 87,73 nape 91,69 tail 87,73 at body:77,41,54 blink:20,83,68 torn:78,28,56
+leap0 right 3 ticks 2 rh 87,73 lh 87,73 mouth 87,73 nape 91,69 tail 87,73 at body:77,41,54 blink:20,83,68 torn:79,30,54
+leap0 right 4 ticks 2 rh 89,71 lh 89,71 mouth 89,71 nape 91,64 tail 89,71 at body:80,41,57 blink:20,83,67 torn:81,28,56
+leap0 right 5 ticks 2 rh 89,71 lh 89,71 mouth 89,71 nape 91,64 tail 89,71 at body:80,41,57 blink:20,83,67 torn:82,32,56
+leap0 right 6 ticks 2 rh 87,72 lh 87,72 mouth 87,72 nape 91,69 tail 87,72 hit shut at body:83,41,54 blink:20,83,68 torn:84,30,58
+run1 down 0 ticks 3 rh 64,79 lh 64,79 mouth 64,79 nape 64,78 tail 64,79 at body:85,59,67 blink:1,62,75 fray:86,57,83
+run1 down 1 ticks 3 rh 64,80 lh 64,80 mouth 64,80 nape 64,79 tail 64,80 at body:87,59,66 blink:1,62,76 fray:88,50,84
+run1 down 2 ticks 3 rh 64,80 lh 64,80 mouth 64,80 nape 64,79 tail 64,80 at body:89,59,66 blink:1,62,76 fray:90,51,86
+run1 down 3 ticks 3 rh 64,79 lh 64,79 mouth 64,79 nape 64,78 tail 64,79 at body:91,59,66 blink:1,62,75
+run1 down 4 ticks 3 rh 64,78 lh 64,78 mouth 64,78 nape 64,77 tail 64,78 at body:92,59,66 blink:1,62,74 fray:93,57,83
+run1 down 5 ticks 3 rh 64,77 lh 64,77 mouth 64,77 nape 64,77 tail 64,77 at body:94,58,65 blink:1,62,73 fray:95,50,82
+run1 up 0 ticks 3 rh 64,70 lh 64,70 mouth 64,70 nape 64,68 tail 64,70 at body:96,59,60 fray:86,57,83
+run1 up 1 ticks 3 rh 64,71 lh 64,71 mouth 64,71 nape 64,69 tail 64,71 at body:97,58,62 fray:98,49,84
+run1 up 2 ticks 3 rh 64,72 lh 64,72 mouth 64,72 nape 64,70 tail 64,72 at body:99,59,63 fray:90,51,86
+run1 up 3 ticks 3 rh 64,72 lh 64,72 mouth 64,72 nape 64,70 tail 64,72 at body:100,59,63
+run1 up 4 ticks 3 rh 64,70 lh 64,70 mouth 64,70 nape 64,68 tail 64,70 at body:101,58,61 fray:93,57,83
+run1 up 5 ticks 3 rh 64,69 lh 64,69 mouth 64,69 nape 64,67 tail 64,69 at body:102,59,59 fray:103,51,82
+run1 right 0 ticks 3 rh 81,74 lh 81,74 mouth 81,74 nape 83,73 tail 81,74 at body:104,44,63 blink:20,78,72 fray:105,37,83
+run1 right 1 ticks 3 rh 80,76 lh 80,76 mouth 80,76 nape 83,74 tail 80,76 at body:106,45,63 blink:20,78,73 fray:107,38,84
+run1 right 2 ticks 3 rh 80,76 lh 80,76 mouth 80,76 nape 82,75 tail 80,76 at body:108,45,64 blink:20,77,73 fray:109,37,85
+run1 right 3 ticks 3 rh 79,76 lh 79,76 mouth 79,76 nape 81,74 tail 79,76 at body:110,46,64 blink:20,76,73 fray:111,39,87
+run1 right 4 ticks 3 rh 79,74 lh 79,74 mouth 79,74 nape 82,73 tail 79,74 at body:112,46,62 blink:20,76,71 fray:113,45,83
+run1 right 5 ticks 3 rh 80,73 lh 80,73 mouth 80,73 nape 83,72 tail 80,73 at body:114,45,61 blink:20,77,70 fray:115,38,82
+run_slant1 down 0 ticks 3 rh 76,77 lh 76,77 mouth 76,77 nape 78,76 tail 76,77 at body:116,50,65 blink:20,72,74 fray:117,49,83
+run_slant1 down 1 ticks 3 rh 76,78 lh 76,78 mouth 76,78 nape 77,77 tail 76,78 at body:118,50,65 blink:20,72,75 fray:119,46,84
+run_slant1 down 2 ticks 3 rh 75,79 lh 75,79 mouth 75,79 nape 77,78 tail 75,79 at body:120,51,67 blink:20,72,75 fray:121,43,85
+run_slant1 down 3 ticks 3 rh 75,78 lh 75,78 mouth 75,78 nape 76,77 tail 75,78 at body:122,51,65 blink:20,71,75 fray:123,48,87
+run_slant1 down 4 ticks 3 rh 75,77 lh 75,77 mouth 75,77 nape 76,76 tail 75,77 at body:124,51,64 blink:20,71,73 fray:113,45,83
+run_slant1 down 5 ticks 3 rh 76,76 lh 76,76 mouth 76,76 nape 77,75 tail 76,76 at body:125,50,63 blink:20,72,73 fray:126,47,82
+run_slant1 up 0 ticks 3 rh 76,71 lh 76,71 mouth 76,71 nape 78,70 tail 76,71 at body:127,50,60 fray:117,49,83
+run_slant1 up 1 ticks 3 rh 76,73 lh 76,73 mouth 76,73 nape 77,71 tail 76,73 at body:128,50,62 fray:119,46,84
+run_slant1 up 2 ticks 3 rh 75,73 lh 75,73 mouth 75,73 nape 77,71 tail 75,73 at body:129,51,62 fray:121,43,85
+run_slant1 up 3 ticks 3 rh 75,73 lh 75,73 mouth 75,73 nape 76,71 tail 75,73 at body:130,51,62 fray:123,48,87
+run_slant1 up 4 ticks 3 rh 75,72 lh 75,72 mouth 75,72 nape 76,70 tail 75,72 at body:131,51,61 fray:113,45,83
+run_slant1 up 5 ticks 3 rh 76,70 lh 76,70 mouth 76,70 nape 77,69 tail 76,70 at body:132,50,60 fray:126,47,82
+walk1 down 0 ticks 6 rh 64,82 lh 64,82 mouth 64,82 nape 64,82 tail 64,82 at body:133,58,70 blink:1,62,78
+walk1 down 1 ticks 6 rh 64,82 lh 64,82 mouth 64,82 nape 64,82 tail 64,82 at body:134,59,70 blink:1,62,78
+walk1 down 2 ticks 6 rh 64,82 lh 64,82 mouth 64,82 nape 64,82 tail 64,82 at body:135,58,70 blink:1,62,78
+walk1 down 3 ticks 6 rh 64,82 lh 64,82 mouth 64,82 nape 64,82 tail 64,82 at body:136,59,70 blink:1,62,78
+walk1 up 0 ticks 6 rh 64,75 lh 64,75 mouth 64,75 nape 64,73 tail 64,75 at body:137,59,65
+walk1 up 1 ticks 6 rh 64,74 lh 64,74 mouth 64,74 nape 64,73 tail 64,74 at body:138,59,65
+walk1 up 2 ticks 6 rh 64,75 lh 64,75 mouth 64,75 nape 64,73 tail 64,75 at body:139,59,65
+walk1 up 3 ticks 6 rh 64,74 lh 64,74 mouth 64,74 nape 64,73 tail 64,74 at body:140,59,65
+walk1 right 0 ticks 6 rh 79,79 lh 79,79 mouth 79,79 nape 82,77 tail 79,79 at body:141,47,66 blink:20,77,75
+walk1 right 1 ticks 6 rh 79,78 lh 79,78 mouth 79,78 nape 82,77 tail 79,78 at body:142,47,65 blink:20,77,75
+walk1 right 2 ticks 6 rh 79,79 lh 79,79 mouth 79,79 nape 82,77 tail 79,79 at body:143,47,66 blink:20,77,75
+walk1 right 3 ticks 6 rh 79,78 lh 79,78 mouth 79,78 nape 82,77 tail 79,78 at body:144,47,65 blink:20,77,75
+walk_slant1 down 0 ticks 6 rh 75,81 lh 75,81 mouth 75,81 nape 77,81 tail 75,81 at body:145,51,68 blink:20,72,78
+walk_slant1 down 1 ticks 6 rh 75,81 lh 75,81 mouth 75,81 nape 77,80 tail 75,81 at body:146,51,68 blink:20,72,77
+walk_slant1 down 2 ticks 6 rh 75,81 lh 75,81 mouth 75,81 nape 77,81 tail 75,81 at body:147,51,68 blink:20,72,78
+walk_slant1 down 3 ticks 6 rh 75,81 lh 75,81 mouth 75,81 nape 77,80 tail 75,81 at body:148,51,68 blink:20,72,77
+walk_slant1 up 0 ticks 6 rh 75,76 lh 75,76 mouth 75,76 nape 77,74 tail 75,76 at body:149,51,65
+walk_slant1 up 1 ticks 6 rh 75,75 lh 75,75 mouth 75,75 nape 77,74 tail 75,75 at body:150,51,64
+walk_slant1 up 2 ticks 6 rh 75,76 lh 75,76 mouth 75,76 nape 77,74 tail 75,76 at body:151,51,65
+walk_slant1 up 3 ticks 6 rh 75,75 lh 75,75 mouth 75,75 nape 77,74 tail 75,75 at body:152,51,64
+watch1 down 0 ticks 8 rh 64,76 lh 64,76 mouth 64,76 nape 64,75 tail 64,76 at body:153,59,64 blink:1,62,72
+watch1 down 1 ticks 8 rh 64,77 lh 64,77 mouth 64,77 nape 64,76 tail 64,77 at body:154,58,65 blink:1,62,73
+watch1 down 2 ticks 8 rh 64,78 lh 64,78 mouth 64,78 nape 64,77 tail 64,78 at body:155,58,66 blink:1,62,74
+watch1 up 0 ticks 8 rh 64,69 lh 64,69 mouth 64,69 nape 64,66 tail 64,69 at body:156,59,60
+watch1 up 1 ticks 8 rh 64,69 lh 64,69 mouth 64,69 nape 64,67 tail 64,69 at body:157,59,61
+watch1 up 2 ticks 8 rh 64,70 lh 64,70 mouth 64,70 nape 64,68 tail 64,70 at body:158,59,61
+watch1 right 0 ticks 8 rh 79,72 lh 79,72 mouth 79,72 nape 81,71 tail 79,72 at body:159,47,60 blink:20,75,69
+watch1 right 1 ticks 8 rh 79,73 lh 79,73 mouth 79,73 nape 81,72 tail 79,73 at body:160,47,61 blink:20,76,70
+watch1 right 2 ticks 8 rh 79,74 lh 79,74 mouth 79,74 nape 81,72 tail 79,74 at body:161,47,63 blink:20,76,71
+leap1 right 0 ticks 2 rh 82,73 lh 82,73 mouth 82,73 nape 84,72 tail 82,73 at body:162,44,62 blink:20,79,70 torn:163,39,65
+leap1 right 1 ticks 2 rh 82,73 lh 82,73 mouth 82,73 nape 84,72 tail 82,73 at body:162,44,62 blink:20,79,70 torn:164,33,61
+leap1 right 2 ticks 2 rh 84,75 lh 84,75 mouth 84,75 nape 88,71 tail 84,75 at body:165,44,59 blink:20,81,70 torn:166,36,58
+leap1 right 3 ticks 2 rh 84,75 lh 84,75 mouth 84,75 nape 88,71 tail 84,75 at body:165,44,59 blink:20,81,70 torn:167,33,63
+leap1 right 4 ticks 2 rh 86,74 lh 86,74 mouth 86,74 nape 87,67 tail 86,74 at body:168,44,61 torn:169,32,63
+leap1 right 5 ticks 2 rh 86,74 lh 86,74 mouth 86,74 nape 87,67 tail 86,74 at body:168,44,61 torn:170,30,63
+leap1 right 6 ticks 2 rh 84,75 lh 84,75 mouth 84,75 nape 87,72 tail 84,75 hit shut at body:171,44,58 torn:172,40,56
+run2 down 0 ticks 3 rh 64,78 lh 64,78 mouth 64,78 nape 64,77 tail 64,78 at body:173,58,65 blink:1,62,74 fray:174,51,83
+run2 down 1 ticks 3 rh 64,79 lh 64,79 mouth 64,79 nape 64,78 tail 64,79 at body:175,58,65 blink:1,62,75 fray:176,54,85
+run2 down 2 ticks 3 rh 64,79 lh 64,79 mouth 64,79 nape 64,78 tail 64,79 at body:177,58,65 blink:1,62,75 fray:178,51,87
+run2 down 3 ticks 3 rh 64,79 lh 64,79 mouth 64,79 nape 64,78 tail 64,79 at body:179,58,65 blink:1,62,74 fray:180,62,86
+run2 down 4 ticks 3 rh 64,77 lh 64,77 mouth 64,77 nape 64,77 tail 64,77 at body:181,58,64 blink:1,62,73 fray:182,52,86
+run2 down 5 ticks 3 rh 64,77 lh 64,77 mouth 64,77 nape 64,76 tail 64,77 at body:183,58,63 blink:1,62,73 fray:184,62,84
+run2 up 0 ticks 3 rh 64,69 lh 64,69 mouth 64,69 nape 64,67 tail 64,69 at body:185,58,59 fray:174,51,83
+run2 up 1 ticks 3 rh 64,70 lh 64,70 mouth 64,70 nape 64,68 tail 64,70 at body:186,58,60 fray:176,54,85
+run2 up 2 ticks 3 rh 64,71 lh 64,71 mouth 64,71 nape 64,69 tail 64,71 at body:187,58,61 fray:178,51,87
+run2 up 3 ticks 3 rh 64,71 lh 64,71 mouth 64,71 nape 64,69 tail 64,71 at body:188,58,60 fray:180,62,86
+run2 up 4 ticks 3 rh 64,69 lh 64,69 mouth 64,69 nape 64,67 tail 64,69 at body:189,58,59 fray:182,52,86
+run2 up 5 ticks 3 rh 64,68 lh 64,68 mouth 64,68 nape 64,66 tail 64,68 at body:190,58,58 fray:184,62,84
+run2 right 0 ticks 3 rh 82,74 lh 82,74 mouth 82,74 nape 84,72 tail 82,74 at body:191,43,61 blink:20,79,70 fray:192,35,83
+run2 right 1 ticks 3 rh 81,75 lh 81,75 mouth 81,75 nape 84,73 tail 81,75 at body:193,44,63 blink:20,78,72 fray:194,40,84
+run2 right 2 ticks 3 rh 81,75 lh 81,75 mouth 81,75 nape 83,74 tail 81,75 at body:195,44,62 blink:20,78,72 fray:196,34,83
+run2 right 3 ticks 3 rh 80,75 lh 80,75 mouth 80,75 nape 82,73 tail 80,75 at body:197,45,62 blink:20,77,72 fray:198,38,86
+run2 right 4 ticks 3 rh 80,73 lh 80,73 mouth 80,73 nape 83,72 tail 80,73 at body:199,45,61 blink:20,77,70 fray:200,37,85
+run2 right 5 ticks 3 rh 81,72 lh 81,72 mouth 81,72 nape 84,71 tail 81,72 at body:201,44,61 blink:20,78,69 fray:202,41,84
+run_slant2 down 0 ticks 3 rh 77,77 lh 77,77 mouth 77,77 nape 78,76 tail 77,77 at body:203,49,63 blink:20,73,73 fray:204,43,83
+run_slant2 down 1 ticks 3 rh 76,78 lh 76,78 mouth 76,78 nape 78,77 tail 76,78 at body:205,49,64 blink:20,73,74 fray:206,46,84
+run_slant2 down 2 ticks 3 rh 76,78 lh 76,78 mouth 76,78 nape 78,77 tail 76,78 at body:207,50,64 blink:20,72,74 fray:208,46,86
+run_slant2 down 3 ticks 3 rh 75,78 lh 75,78 mouth 75,78 nape 77,76 tail 75,78 at body:209,50,64 blink:20,72,74 fray:210,47,86
+run_slant2 down 4 ticks 3 rh 75,76 lh 75,76 mouth 75,76 nape 77,75 tail 75,76 at body:211,50,62 blink:20,72,73 fray:182,52,86
+run_slant2 down 5 ticks 3 rh 76,76 lh 76,76 mouth 76,76 nape 78,74 tail 76,76 at body:212,49,63 blink:20,73,72 fray:213,42,84
+run_slant2 up 0 ticks 3 rh 77,70 lh 77,70 mouth 77,70 nape 78,69 tail 77,70 at body:214,49,59 fray:204,43,83
+run_slant2 up 1 ticks 3 rh 76,72 lh 76,72 mouth 76,72 nape 78,70 tail 76,72 at body:215,49,60 fray:206,46,84
+run_slant2 up 2 ticks 3 rh 76,72 lh 76,72 mouth 76,72 nape 78,70 tail 76,72 at body:216,50,62 fray:208,46,86
+run_slant2 up 3 ticks 3 rh 75,72 lh 75,72 mouth 75,72 nape 77,70 tail 75,72 at body:217,50,60 fray:210,47,86
+run_slant2 up 4 ticks 3 rh 75,70 lh 75,70 mouth 75,70 nape 77,69 tail 75,70 at body:218,50,59 fray:182,52,86
+run_slant2 up 5 ticks 3 rh 76,69 lh 76,69 mouth 76,69 nape 78,67 tail 76,69 at body:219,49,58 fray:213,42,84
+walk2 down 0 ticks 6 rh 64,82 lh 64,82 mouth 64,82 nape 64,81 tail 64,82 at body:220,58,68 blink:1,62,78
+walk2 down 1 ticks 6 rh 64,82 lh 64,82 mouth 64,82 nape 64,81 tail 64,82 at body:221,58,68 blink:1,62,77
+walk2 down 2 ticks 6 rh 64,82 lh 64,82 mouth 64,82 nape 64,81 tail 64,82 at body:222,58,68 blink:1,62,78
+walk2 down 3 ticks 6 rh 64,82 lh 64,82 mouth 64,82 nape 64,81 tail 64,82 at body:223,58,68 blink:1,62,77
+walk2 up 0 ticks 6 rh 64,74 lh 64,74 mouth 64,74 nape 64,72 tail 64,74 at body:224,58,63
+walk2 up 1 ticks 6 rh 64,73 lh 64,73 mouth 64,73 nape 64,72 tail 64,73 at body:225,58,62
+walk2 up 2 ticks 6 rh 64,74 lh 64,74 mouth 64,74 nape 64,72 tail 64,74 at body:226,58,63
+walk2 up 3 ticks 6 rh 64,73 lh 64,73 mouth 64,73 nape 64,72 tail 64,73 at body:227,58,62
+walk2 right 0 ticks 6 rh 80,78 lh 80,78 mouth 80,78 nape 83,77 tail 80,78 at body:228,46,65 blink:20,78,75
+walk2 right 1 ticks 6 rh 80,78 lh 80,78 mouth 80,78 nape 83,76 tail 80,78 at body:229,46,65 blink:20,78,74
+walk2 right 2 ticks 6 rh 80,78 lh 80,78 mouth 80,78 nape 83,77 tail 80,78 at body:230,46,65 blink:20,78,75
+walk2 right 3 ticks 6 rh 80,78 lh 80,78 mouth 80,78 nape 83,76 tail 80,78 at body:231,46,65 blink:20,78,74
+walk_slant2 down 0 ticks 6 rh 76,81 lh 76,81 mouth 76,81 nape 77,80 tail 76,81 at body:232,51,68 blink:20,72,77
+walk_slant2 down 1 ticks 6 rh 76,80 lh 76,80 mouth 76,80 nape 77,80 tail 76,80 at body:233,51,67 blink:20,72,77
+walk_slant2 down 2 ticks 6 rh 76,81 lh 76,81 mouth 76,81 nape 77,80 tail 76,81 at body:234,51,68 blink:20,72,77
+walk_slant2 down 3 ticks 6 rh 76,80 lh 76,80 mouth 76,80 nape 77,80 tail 76,80 at body:235,51,67 blink:20,72,77
+walk_slant2 up 0 ticks 6 rh 76,75 lh 76,75 mouth 76,75 nape 77,73 tail 76,75 at body:236,51,63
+walk_slant2 up 1 ticks 6 rh 76,75 lh 76,75 mouth 76,75 nape 77,73 tail 76,75 at body:237,51,62
+walk_slant2 up 2 ticks 6 rh 76,75 lh 76,75 mouth 76,75 nape 77,73 tail 76,75 at body:238,51,63
+walk_slant2 up 3 ticks 6 rh 76,75 lh 76,75 mouth 76,75 nape 77,73 tail 76,75 at body:239,51,62
+watch2 down 0 ticks 8 rh 64,75 lh 64,75 mouth 64,75 nape 64,74 tail 64,75 at body:240,58,62 blink:1,62,71
+watch2 down 1 ticks 8 rh 64,76 lh 64,76 mouth 64,76 nape 64,75 tail 64,76 at body:241,58,63 blink:1,62,72
+watch2 down 2 ticks 8 rh 64,77 lh 64,77 mouth 64,77 nape 64,76 tail 64,77 at body:242,58,63 blink:1,62,73
+watch2 up 0 ticks 8 rh 64,67 lh 64,67 mouth 64,67 nape 64,65 tail 64,67 at body:243,58,58
+watch2 up 1 ticks 8 rh 64,68 lh 64,68 mouth 64,68 nape 64,66 tail 64,68 at body:244,58,58
+watch2 up 2 ticks 8 rh 64,69 lh 64,69 mouth 64,69 nape 64,67 tail 64,69 at body:245,58,59
+watch2 right 0 ticks 8 rh 79,71 lh 79,71 mouth 79,71 nape 82,69 tail 79,71 at body:246,46,59 blink:20,76,68
+watch2 right 1 ticks 8 rh 80,72 lh 80,72 mouth 80,72 nape 82,71 tail 80,72 at body:247,46,60 blink:20,77,69
+watch2 right 2 ticks 8 rh 80,73 lh 80,73 mouth 80,73 nape 82,71 tail 80,73 at body:248,46,60 blink:20,77,70
+leap2 right 0 ticks 2 rh 83,72 lh 83,72 mouth 83,72 nape 86,71 tail 83,72 at body:249,43,60 blink:20,80,69 torn:250,36,65
+leap2 right 1 ticks 2 rh 83,72 lh 83,72 mouth 83,72 nape 86,71 tail 83,72 at body:249,43,60 blink:20,80,69 torn:251,31,58
+leap2 right 2 ticks 2 rh 86,74 lh 86,74 mouth 86,74 nape 89,70 tail 86,74 at body:252,43,57 blink:20,82,69 torn:253,27,56
+leap2 right 3 ticks 2 rh 86,74 lh 86,74 mouth 86,74 nape 89,70 tail 86,74 at body:252,43,57 blink:20,82,69 torn:254,30,56
+leap2 right 4 ticks 2 rh 87,73 lh 87,73 mouth 87,73 nape 89,66 tail 87,73 at body:255,43,60 torn:256,32,61
+leap2 right 5 ticks 2 rh 87,73 lh 87,73 mouth 87,73 nape 89,66 tail 87,73 at body:255,43,60 torn:257,27,61
+leap2 right 6 ticks 2 rh 85,74 lh 85,74 mouth 85,74 nape 89,71 tail 85,74 hit shut at body:258,43,56 torn:259,35,56

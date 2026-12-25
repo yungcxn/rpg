@@ -86,7 +86,7 @@ class Jaw(Act):
         [l.step() for l in s.limbs]
     def draw(s, sc):
         L = s.L; l, w, *_ = SIZE[L]; r = math.radians(s.tilt); a = (math.sin(r), 0, math.cos(r)); n0 = FACE[s.me.side_]; d = sum(p * q for p, q in zip(a, n0)); n = K.unit(tuple(p - d * q for p, q in zip(n0, a))); R3 = lambda v: tuple(round(q, 2) for q in v); up = s.me.side_ == 'up'; lid = round(min(s.lid, 24 if up else 99) / 4) * 4
-        body, low, _, dark = solid_(L, R3(a), R3(n), 60, True, 0, 0, None, True); lidpx = solid_(L, R3(a), R3(n), lid, False, 0, 0, 'lid', True)[0]; low = l / 2; rust = {2: {'b': 'u', 'y': 'o'}}.get(L, {}); body, lidpx = {q: rust.get(v, v) for q, v in body.items()}, {q: rust.get(v, v) for q, v in lidpx.items()}; lidpx = {q: ('k' if (q[0] + round(q[1] * .12)) % 5 == 0 else 'b' if noise2(q[0] // 2, q[1] // 5, 3) > .8 else v) if up and v in 'nk' else v for q, v in lidpx.items()}; flip = (lambda g: {(-x, y): c for (x, y), c in g.items()}) if s.f < 0 else (lambda g: g); put = lambda g, z: sc.put(Cell({(x, math.floor(y - low + .5)): c for (x, y), c in g.items()}, True), s.x, s.y, lift=s.jump, shadow=False, z=z)
+        body, low, _, dark = solid_(L, R3(a), R3(n), 60, True, 0, 0, None, True); lidpx = solid_(L, R3(a), R3(n), lid, False, 0, 0, 'lid', True)[0]; low = l / 2; rust = {1: {'b': 'w', 'y': 'u', 'i': 'u'}, 2: {'b': 'u', 'y': 'o', 'i': 'u'}, 3: {'i': 'u', 'y': 'n', 'b': 'n', 'W': 'b'}}[L]; cloth = lambda q: 'k' if (q[0] * 2 + q[1] // 3) % 5 == 0 or soft(*q, 11) > .66 else 'u' if soft(q[0] * 2, q[1], 4) > .78 else 'w'; body, lidpx = ({q: cloth(q) if v == 'p' else rust.get(v, v) for q, v in g_.items()} for g_ in (body, lidpx)); lidpx = {q: ('k' if (q[0] + round(q[1] * .12)) % 5 == 0 else 'b' if noise2(q[0] // 2, q[1] // 5, 3) > .8 else v) if up and v in 'nk' else v for q, v in lidpx.items()}; flip = (lambda g: {(-x, y): c for (x, y), c in g.items()}) if s.f < 0 else (lambda g: g); put = lambda g, z: sc.put(Cell({(x, math.floor(y - low + .5)): c for (x, y), c in g.items()}, True), s.x, s.y, lift=s.jump, shadow=False, z=z)
         sc.flat(Cell({(x, y): 'g' for x in range(-round(w) - 5, round(w) + 6) for y in range(-3, 5) if (x / (w + 3)) ** 2 + ((y - .5) / 3.2) ** 2 <= 1}), s.x, s.y); h = s.me.hand(0); p = s.me.world(h); q = (s.x + s.f * (w - 1), s.y, l * .55); P = curve([(p[0], p[1] - p[2]), ((p[0] + q[0]) / 2, max(p[1] - p[2], q[1] - q[2]) + 4), (q[0], q[1] - q[2])]); g = {}
         for i, (x, y) in enumerate(P): g[round(x - s.x), round(y - s.y)] = 'y' if i // 3 % 2 else 'b'
         arms = [(s.y + s.near_ + (.02 * i), q) for i, q in enumerate(s.limbs) if q.out]; arms.sort(key=lambda t: -abs(t[1].tip[0] - s.x) - abs(t[1].tip[1] - s.y))
@@ -99,7 +99,7 @@ class Jaw(Act):
         if not up:
             if s.what:                               # what sticks out between box and lid
                 f = s.what; c_ = Cell(f.cell().px, True); c_ = squash(c_, .72 + .1 * (s.lid > 30), 1.06); jaw = 1 if s.lid > 24 else 0; sc.put(c_, s.x + s.f * (4 + jaw), s.y, lift=l * .42 + s.jump, shadow=False, z=.1)
-        put(ink(flip(lidpx)), .2 if s.lid < 24 or up else .15)
+        put(ink(flip(lidpx)), -.2 if up else .2 if s.lid < 24 else .15)
         if not up: limbs(.3 if s.me.side_ == 'right' else 12)
         sc.put(Cell(ink(g), True), s.x, s.y, shadow=False, z=.25)
     def whip(s, sc, q, z):                           # the way the hand came, a few torn threads
@@ -193,12 +193,14 @@ def a_held(L):
         for _ in range(12): me.stam = min(1, me.stam + 1 / 12); yield
         me.show = 0; keys.stick(-1); yield from me.go(62 - me.x, turn=False); keys.stick()
     return film(c, go())
+def until_(q, n):                                     # till they stand where they are met
+    while n and any(abs(f.way[0] - f.x) + abs(f.way[1] - f.y) > 4 for f in q): n -= 1; yield
 def sides(L):
     c, me, b = begin(L, 88, 56); S = {'right': (44, 4), 'down': (4, 32), 'left': (-44, 4), 'up': (4, -28)}
     def go():
         for d, (x, y) in S.items():
             me.dir = d; keys.stick(*dict(right=(1, 0), left=(-1, 0), up=(0, -1), down=(0, 1))[d]); keys.say(dict(right='to the right', down='toward us: they reach past him', left='to the left', up='away from us')[d]); q = [crab(c, me.x + x, me.y + y, dir='left' if x > 0 else 'right'), crab(c, me.x + x * (1.25 if y == 4 else -4.5), me.y + y * (3.5 if y == 4 else 1), dir='left' if x > 0 else 'right')]
-            v = dict(right=(8, 0), left=(-8, 0), up=(0, -6), down=(0, 6))[d]; yield from me.go(*v); yield from me.stand(4); keys.tap('light'); yield from light(me, b); [f.wreck(1.3) for f in q]; yield from me.stand(4); yield from me.go(-v[0], -v[1], turn=False, speed=1.6)
+            [setattr(f, 'way', (f.x, f.y)) or setattr(f, 'speed', 3.2) for f in q]; [setattr(f, *dict(right=('x', 190 + 14 * i), left=('x', -14 - 14 * i), up=('y', -12), down=('y', 116))[d]) for i, f in enumerate(q)]; v = dict(right=(8, 0), left=(-8, 0), up=(0, -6), down=(0, 6))[d]; yield from me.go(*v); yield from until_(q, 24); yield from me.stand(3); [setattr(f, 'way', None) for f in q]; keys.tap('light'); yield from light(me, b); [f.wreck(1.3) for f in q]; yield from me.stand(4); yield from me.go(-v[0], -v[1], turn=False, speed=1.6)
         me.dir = 'right'; keys.stick(); keys.say(); yield from me.stand(16)
     return film(c, go())
 def big(L):

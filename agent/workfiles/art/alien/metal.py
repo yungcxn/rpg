@@ -3,7 +3,9 @@ import math
 import shard
 from shard import SL, SW, ink, lerp
 OF = dict(caster='gold', glass='mirror', lode='iron')
-DUSK = 'ssooiipppnnn'                                # the mirror's other world, hand to tip
+DUSK = 'ssooiipppnnn'                                # the mirror's other world, from its sun to its night
+REACH = 'nnnnpppppiio'                               # the same along what he holds: night at the hand, the last light of it at the tip
+LEARNT = [None]                                      # the mob whose shape is held, None: his own
 def way(level, at, ang, tg, big, lag):               # the tongue's middle line and half widths: f(k) -> x, y, along, over, under
     L, bow, off, _, pf = tg; L *= SL[level - 1] * big; w = SW[level - 1] * big ** .8; bow *= SL[level - 1] * big; a = math.radians(ang + off); u, v = math.cos(a), math.sin(a)
     def f(k):
@@ -48,21 +50,27 @@ def flat(P, tone, lit):                              # a splinter: hard corners,
             if n: px[x, y] = tone(x, y)
     return {q: 'W' if lit and (q[0], q[1] - 1) not in px else c for q, c in px.items()}
 def mirror(level, L, f, t, hot):                     # flat splinters in a row with air between, none like the next; they lock into one blade as they strike
-    n = 2 if FAN[0] else max(1, min((3, 4, 5)[level - 1], round(L / 7))); out = {}; skew = (.5, -.35, .6, -.5, .4, -.3); W_ = min((3.8, 4.9, 6)[level - 1], L * .24) * (.6 if FAN[0] else 1)
+    n = 2 if FAN[0] else max(1, min((3, 4, 5)[level - 1], round(L / 7))); cut_ = [0]; [cut_.append(cut_[-1] + 1.62 ** -(i * .8)) for i in range(n)]; cut_ = [c / cut_[-1] for c in cut_]; out = {}; skew = (.5, -.35, .6, -.5, .4, -.3); W_ = min((3.8, 4.9, 6)[level - 1], L * .24) * (.6 if FAN[0] else 1)
     for i in range(n):
-        gap = .4 if hot else 1.7; a0, a1 = i / n * L + gap / 2, (i + 1) / n * L - gap / 2; end = i == n - 1; o = 0 if hot else ((1.5, -1.3)[i % 2] * min(1, i) + math.sin(t * .11 + i * 1.7) * .6)
+        gap = .4 if hot else 1.7; a0, a1 = cut_[i] * L + gap / 2, cut_[i + 1] * L - gap / 2; end = i == n - 1; o = 0 if hot else ((1.5, -1.3)[i % 2] * min(1, i) + math.sin(t * .11 + i * 1.7) * .6)
         w0, w1 = W_ * (.45 if not i else .95 - .1 * (i % 2)), W_ * (1, .8)[i % 2]; b0, b1 = max(f(a0 / L)[3:]) * .92, max(f(min(1, a1 / L))[3:]) * .92; broad = max(b0, b1) > W_ * 1.25; w0, w1 = (b0, b1) if broad else (w0, w1); end = end and not broad and n > 1
         def at(l, z): x, y, (u, v), *_ = f(max(0, min(1, l / L))); return x - v * (z + o), y + u * (z + o)
         s0, s1 = skew[i], skew[(i + 1) % 6]
         P = [at(a0 + s0 * 2.4, -w0), at(a1 + s1 * 2.4, -w1), at(a1 - s1 * 2.4, w1 * .8), at(a0 - s0 * 2.4, w0 * .8)] if not end else [at(a0 + s0 * 2.4, -w0), at(L + 2, 1), at(a0 - s0 * 2.4, w0 * .8)]
         c0 = f((a0 + a1) / 2 / L); u, v = c0[2]
         def tone(x, y, i=i, c0=c0, u=u, v=v):
-            q = (x - c0[0]) * u + (y - c0[1]) * v; z = -(x - c0[0]) * v + (y - c0[1]) * u; k = (i + .5) / n + (q + z * .7) / L * 1.1
-            return 'W' if ((i / n * L + q + z * .8) - t * .8) % 40 < 2.4 else DUSK[max(0, min(11, int(k * 12)))]
-        out.update(ink(flat(P, tone, True)))
+            q = (x - c0[0]) * u + (y - c0[1]) * v; z = -(x - c0[0]) * v + (y - c0[1]) * u; k = (cut_[i] + cut_[i + 1]) / 2 + (q + z * .7) / L * .9 + (.06, -.04)[i % 2]
+            return 'W' if ((cut_[i] * L + q + z * .8) - t * .8) % 46 < 2 else REACH[max(0, min(11, int(k * 12)))]
+        out.update(ink(flat(P, tone, L > 11 or i == 0)))
     return out
 def thin(p): return min(1, .62 + max(0, p - 5) * .12)
 def iron(level, L, f, t, hot):                       # black and wet; its edge is spines that rise in a wave, all of them forward on the blow
+    if LEARNT[0] and LEARNT[0] != 'crab':            # what it has learnt is smooth: full width, a cold light along its upper edge, few spines on its back, all of them up as it strikes
+        px = fill(f, 0, 1, L, lambda k, r: 'W' if r < -.35 and (k * L + r * 3 - t * .7) % 34 < 2.2 else 'y' if r < -.72 else 'b' if r < -.38 else 'n' if r < .4 else 'k', lambda k, p, s: (p * .96 + .3, s * .96 + .3)); n = max(1, round(L / 6.5)) if not FAN[0] else 0
+        for i in range(n):
+            x, y, (u, v), p, s = f(.16 + .62 * i / n); up_ = v * 1 if u < 0 else -v; nx, ny = (v, -u) if -u < 0 or u == 0 else (-v, u); e = p if u >= 0 else s; l = (2.2 + .4 * level) * (1.7 if hot else .8 + .35 * math.sin(i * 1.3 - t * .2))
+            for j in range(round((l + 1) * 2) + 1): q = j / 2 - 1; px[math.floor(x + nx * (e + q) - u * q * .5 * (-1 if hot else 1) + .5), math.floor(y + ny * (e + q) - v * q * .5 * (-1 if hot else 1) + .5)] = ('W' if hot else 'y') if q > l - 1 else 'b'
+        return ink(px)
     px = fill(f, 0, 1, L, lambda k, r: 'y' if r < -.2 and (k * L - t * .8) % 22 < 4 else 'b' if r < -.45 else 'n' if r < -.05 else 'k', lambda k, p, s: (p * thin(p) + .5, s * thin(s) + .5))
     n = min((5, 7, 9)[level - 1], max(2, round(L / 3.6)))
     for side in (-1, 1):
@@ -89,27 +97,47 @@ def cells_(x0, x1, y0, y1, n, seed):                 # px of a box -> which of i
     return {(x, y): min(range(len(S)), key=lambda i: sk(x, y, *S[i])) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
 def split(px, n=6, seed=3):
     xs, ys = [x for x, _ in px], [y for _, y in px]; w = lambda v, k: math.floor(v / k) * k; return cells_(w(min(xs), 12), w(max(xs), 12) + 12, w(min(ys), 12), w(max(ys), 12) + 12, n, seed)
-def cast(px, level, t=0, seams=True):
+FACE = [1]                                           # which way the mob that is cast looks: its spines stand on the back, never on the head
+def marks(px):                                       # its eyes, teeth, claws: small bright spots, they stay what they are in every metal
+    return {q for q, c in px.items() if c in 'We' and sum(px.get((q[0] + a, q[1] + b), 'k') in 'We' for a in (-1, 0, 1) for b in (-1, 0, 1)) < 7}
+def line(px, q): return px[q] == 'k' and sum(px.get((q[0] + a, q[1] + b), '.') == 'k' for a in (-1, 0, 1) for b in (-1, 0, 1)) < 7      # a drawn line of it, no black plane
+def rim(px, q): return any((q[0] + a, q[1] + b) not in px for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+def cast(px, level, t=0, seams=True, up=0.0):
     if not px: return {}
-    m = NOW[0]; out = {}; RK = shard.RANK; ys = [y for _, y in px]; y0, y1 = min(ys), max(ys); h = max(1, y1 - y0); xs = [x for x, _ in px]; x0, w = min(xs), max(1, max(xs) - min(xs))
+    m = NOW[0]; out = {}; RK = shard.RANK; ys = [y for _, y in px]; y0, y1 = min(ys), max(ys); h = max(1, y1 - y0); xs = [x for x, _ in px]; x0, w = min(xs), max(1, max(xs) - min(xs)); M = marks(px)
     if m == 'gold':                                  # a statue of it: bronze below and in the shade, the melt above and in every seam, a light that runs down it
         for (x, y), v in px.items():
-            if v == 'k': out[x, y] = 'k' if (x * .7 + y * 1.1 - t * .5) % 19 > 2.4 or lit(px, (x, y)) and v == 'k' and any((x + a, y + b) not in px for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) else 'o'; continue
+            if v == 'k': out[x, y] = 'k' if (x * .7 + y * 1.1 - t * .5) % 19 > 2.4 or lit(px, (x, y)) and rim(px, (x, y)) else 'o'; continue
             q = RK.get(v, 1); k = (y - y0) / h + (soft(x * .7, y * .7, 4) - .5) * .9; e = lit(px, (x, y)); run = (x * .5 + y - t * .7) % 24 < 2.5
-            out[x, y] = ('W' if run or q > 3 and e else 's' if q > 1 or e else 'o') if k < .52 else 'o' if k < .62 else ('y' if e and q > 2 else 'g' if q > 1 or e else 'n')
+            out[x, y] = 'W' if (x, y) in M else ('W' if run or q > 3 and e else 's' if q > 1 or e else 'o') if k < .52 else 'o' if k < .62 else ('y' if e and q > 2 else 'g' if q > 1 or e else 'n')
         return out
-    if m == 'mirror':                                # set out of splinters: each one flat, each with its own piece of the dusk, ink in the joints
-        C = split(px); g = {}; [g.setdefault(C[q], []).append(q) for q in px]
-        tone = {}
+    if m == 'mirror':                                # set out of splinters: each one flat, each with its own piece of the dusk; its own lines, eyes and teeth stay drawn over them
+        C = split(px, 7 if len(px) > 420 else 6); g = {}; [g.setdefault(C[q], []).append(q) for q in px]; tone = {}
         for i, Q in g.items():
-            k = sum(x for x, _ in Q) / len(Q); j = sum(y for _, y in Q) / len(Q); r = sum(RK.get(px[q], 1) for q in Q) / len(Q); tone[i] = max(0, min(10, int(((k - x0) / w * .5 + (j - y0) / h * .5) * 9 + (i * 7 % 5 - 2) * 1.0 + 1.6 - r * .9)))
+            k = sum(x for x, _ in Q) / len(Q); j = sum(y for _, y in Q) / len(Q); tone[i] = max(0, min(10, int(((k - x0) / w * .3 + (j - y0) / h * .7) * 9.5 + (i * 7 % 5 - 2) * .9 + 1)))
         for i, Q in g.items():
-            n = tone[i]; flash = (i * 3.7 - t * .35) % 17 < 1.2; r = 1
-            for x, y in Q: a = any(q in px and C[q] != i and DUSK[tone[C[q]]] == DUSK[n] for q in ((x + 1, y), (x, y + 1))); out[x, y] = 'k' if px[x, y] == 'k' and any((x + a_, y + b_) not in px for a_, b_ in ((1, 0), (-1, 0), (0, 1), (0, -1))) or a and seams else 'W' if flash or (C.get((x, y - 1)) != i or px.get((x, y - 1), 'k') == 'k' and (x, y - 2) not in px) and (x + y) % 9 < 6 and r > .8 else DUSK[n]
+            n = tone[i]
+            for q in Q:
+                x, y = q; top = px.get((x, y - 1), 'k') == 'k' and (x, y - 2) not in px and px[q] != 'k'
+                out[q] = 'k' if rim(px, q) and px[q] == 'k' or line(px, q) else 'W' if q in M or top or (x - y * .6 - t * 1.1) % 52 < 2.2 else 'n' if px[q] == 'k' else 'k' if seams and len(px) > 420 and any(r in px and C[r] != i and DUSK[tone[C[r]]] == DUSK[n] for r in ((x + 1, y), (x, y + 1))) else DUSK[n]
         return out
-    for (x, y), v in px.items():                     # black and wet, a blue edge to the light, and its outline stands up in spines, a wave runs through them
-        q = RK.get(v, 1); e = lit(px, (x, y)); out[x, y] = 'k' if v == 'k' or q < 1 else ('y' if (x + y - t * .6) % 24 < 3 else 'b') if e and q > 1 else 'n' if q > 1 or e else 'k'
-    return {**bristle(px, level, t), **out}
+    L = sorted(LUM.get(v, 60) for v in px.values() if v != 'k'); mid, top_ = (L[len(L) // 3], L[len(L) * 4 // 5]) if L else (0, 0)      # black and wet: smooth, its own lines in it, a cold light along the top of every part, spines on its back alone
+    for q, v in px.items():
+        x, y = q; r = rim(px, q); a = px.get((x, y - 1), 'k') == 'k'; low = px.get((x, y + 1), 'k') == 'k' or px.get((x + 1, y), 'k') == 'k'
+        if q in M: out[q] = 'W'; continue
+        if v == 'k': out[q] = 'k'; continue
+        top = a and (x, y - 2) not in px; run = (x + y * .6 - t * .6) % 30 < 3
+        l = LUM.get(v, 60); out[q] = 'W' if top and run else 'y' if top or run and a else 'b' if a or l >= top_ and l > mid and not low or run else 'k' if low and l < mid else 'n'
+    return {**ridge(px, level, t, up), **out}
+LUM = {c: .3 * r + .59 * g + .11 * b for c, (r, g, b, *_) in shard.stage.BACK.items()} if not isinstance(next(iter(shard.stage.BACK)), tuple) else {q: .3 * c[0] + .59 * c[1] + .11 * c[2] for c, q in shard.stage.BACK.items()}
+def ridge(px, level, t, up=0.0):                     # a row of spines from the nape to the tail, laid back; up: they stand, all of them, as it learns and as it strikes
+    if up >= 1: return bristle(px, level, t, up)
+    top = {}; [top.__setitem__(x, min(y, top.get(x, 99))) for x, y in px]; xs = sorted(top); f = FACE[0]; w = xs[-1] - xs[0]; out = {}
+    for i, x in enumerate(xs[::4] if f > 0 else xs[::-4]):
+        k = abs(x - (xs[0] if f > 0 else xs[-1])) / max(1, w); l = 2 + (math.sin(t * .2 - i) > -.2); y = top[x]
+        if not .1 < k < .56 or (x, y + 3) not in px: continue
+        for j in range(1, l + 1): out[x - round(j * .6) * f, y - j] = 'y' if j == l else 'b'
+    return ink(out) if out else {}
 def bristle(px, level, t, k=1.0, far=1.0, only=False):
     out = {}; O = set(px); xs = [x for x, _ in O]; cx = (min(xs) + max(xs)) / 2; ys = [y for _, y in O]; cy = (min(ys) + max(ys)) / 2; ring = sorted((q for q in O if any((q[0] + a, q[1] + b) not in O for a, b in ((1, 0), (-1, 0), (0, -1)))), key=lambda q: math.atan2(q[1] - cy, q[0] - cx)); was = None
     for q in ring:
@@ -125,6 +153,35 @@ def facets(px, t, n=9, turn=.3):                     # a ball of flat plates tha
         edge = any(q not in px for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))); seam = any(of.get(q, i) != i for q in ((x + 1, y), (x, y + 1))); up_ = of.get((x, y - 1), i) != i or of.get((x - 1, y), i) != i
         out[x, y] = 'k' if edge else 'W' if i in hot_ else 'n' if seam else 's' if up_ and tone[i] < 5 else DUSK[tone[i]]
     return out
+CUT = [(1.0, .02), (1.02, .16), (.93, .3), (1.04, .43), (.98, .58), (.92, .71), (1.03, .86)]      # corners of the cut stone he shuts himself in: how far, where round
+CRACK = [(-1.01, -.4), (-.58, -.24), (-.42, .1), (-.12, .0), (.02, .36), (.46, .2), (.6, -.12), (1.01, -.02)]
+def shell(c, me, m, R, st):                          # the shell he rolls in. gold: one dark shell, a crack of melt turns in it; mirror: a cut stone, straight edges, a corner ahead
+    if NOW[0] == 'iron': return _shell(c, me, m, R, st)
+    def ball(sc, t):
+        if not st['on']: return
+        k = min(1, st['k']); a0 = st['a']; far = {}; gold_ = NOW[0] == 'gold'; px = {}
+        if k >= 1:
+            for i in (1, 2, 4, 5): w = i / 6 * math.tau + a0; far.update({(round(math.cos(w) * (R + j) + (j > 3) * math.sin(w) * -1.6), round(math.sin(w) * (R + j) - R + (j > 3) * math.cos(w) * 1.6)): ('g' if j < 4 else 's') if gold_ else ('p' if j < 4 else 'W') for j in range(7)})
+            far = ink(far)
+            for i in (0, 3): w = i / 6 * math.tau + a0; far.update(small(m, 'crab', (math.cos(w) * (R - 1), math.sin(w) * (R - 1) - R), math.degrees(w), .5))
+        V = [(math.cos(w * math.tau + a0) * r * R * 1.08, math.sin(w * math.tau + a0) * r * R * 1.08) for r, w in CUT]; n = len(V); ca, sa = math.cos(-a0), math.sin(-a0); side = lambda i, j, x, y: ((V[j][0] - V[i][0]) * (y - V[i][1]) - (V[j][1] - V[i][1]) * (x - V[i][0])) / math.dist(V[i], V[j])
+        look = lambda i, j: ((V[i][0] + V[j][0]) * .5 + (V[i][1] + V[j][1]) * .85) / 2 / R; plane = lambda g: 'oippnnnnn'[max(0, min(8, int((g + .95) * 4.7)))]
+        for x in range(-22, 23):
+            for y in range(-22, 23):
+                if (math.degrees(math.atan2(y, x * me.f)) - 180) % 360 > 360 * k + 2: continue
+                if gold_:                            # dark and whole, one crack from rim to rim, a fork off it, the melt stands in it
+                    r = math.hypot(x, y) / R
+                    if r > 1: continue
+                    u, v = (x * ca - y * sa) / R, (x * sa + y * ca) / R; z = next(lerp(p_[1], q_[1], (u - p_[0]) / (q_[0] - p_[0])) for p_, q_ in zip(CRACK, CRACK[1:]) if u <= q_[0]); d = abs(v - z) * .8; e = abs((u - .22) - (v - .1) * .45) if v > z else 9; w_ = .085 * (1 - .6 * abs(u + .1)); light = x * .55 + y * .85; m_ = (u * 7 + v * 3 - t * .25) % 9
+                    px[x, y] = 'W' if d < w_ * .6 and m_ < 3 else 's' if d < w_ else 'o' if d < w_ + .025 or e < .05 and v < .7 else 'y' if light < -R * .74 and r < .93 else 'g' if light < -R * .34 and r < .95 else 'n' if light < R * .4 else 'k'
+                    continue
+                if any(side(i, (i + 1) % n, x, y) < 0 for i in range(n)): continue
+                q = [side(0, 2, x, y), side(2, 4, x, y), side(4, 6, x, y)]; i = min(range(3), key=lambda i: q[i]); D_ = side(6, 3, x, y)      # one great plane cut across the front, three beside it, never a wheel of them
+                on_ = q[i] >= 0; g_ = (look(3, 6) * .35 + (.12 if D_ > 0 else -.3)) if on_ else look(2 * i, 2 * i + 2) * 1.25; e_ = min(side(j, (j + 1) % n, x, y) for j in range(n))
+                px[x, y] = 'W' if e_ < 1.2 and x * .5 + y < -R * .25 or 0 <= q[i] < .9 and g_ < .5 or (x - y * .7 - t * 1.4) % 44 < 2.2 else 'k' if on_ and abs(D_) < .5 else plane(g_)
+        px = {(x, y - round(R)): c_ for (x, y), c_ in px.items()}; sc.flat(Cell({(x, y): 'g' for x in range(-15, 16) for y in range(-2, 4) if (x / 13) ** 2 + ((y - .5) / 2.8) ** 2 <= 1}), me.x, me.y); sc.put(Cell({**far, **ink(px)}, True), me.x, me.y, lift=me.lift, shadow=False, z=3)
+    return ball
+_shell = shard.shell
 def oiled(px, lv, t=0):                              # plates that turn (the shell he rolls in): their seams stay, each metal lies on them its own way
     if NOW[0] == 'mirror' and len(px) > 300: return facets(px, t)
     m = NOW[0]; T = dict(gold=dict(k='n', g='o', l='s'), mirror=dict(k='p', g='i', l='o'), iron=dict(k='k', g='n', l='b'))[m]; out = {}
@@ -197,17 +254,26 @@ def draw(s, sc, t):
     if px: px = {(x - round(me.x), y): c for (x, y), c in px.items() if y <= 1 + 5 * soft(x, 0, 4)}; sc.put(Cell(px if m == 'mirror' else ink(px), True), me.x, me.y, shadow=False, z=.3)
 # ---- where it bites, and what stays in the turf
 def splash(c, x, y, up, way=0, size=1.0, wide=200, n=None, z=3):
-    lv = c.metal.level; t0 = c.t; R = random.Random(t0 + round(x)); m = NOW[0]; n = round((n or (6, 8, 9)[lv - 1]) * (1 if m != 'iron' else 1.7)); T = [(way + ((i + .5) / n - .5) * wide + R.uniform(-9, 9), R.uniform(.55, 1.1) * (12, 15, 18)[lv - 1] * size, R.random()) for i in range(n)]; N = dict(gold=11, mirror=11, iron=10)[m]
+    c.wounds = [w for w in getattr(c, 'wounds', []) if c.t - w[0] < 3]; near_ = sum(abs(w[1] - x) < 12 for w in c.wounds); c.wounds.append((c.t, x))      # many small bites in one body are one wound, no pole of them
+    if near_: return
+    lv = c.metal.level; t0 = c.t; R = random.Random(t0 + round(x)); m = NOW[0]; n = round((n or (6, 8, 9)[lv - 1]) * (1 if m != 'iron' else 1.7)); T = [(way + ((i + .5) / n - .5) * wide + R.uniform(-9, 9), R.uniform(.55, 1.1) * (12, 15, 18)[lv - 1] * size, R.random()) for i in range(n)]; N = dict(gold=6, mirror=11, iron=10)[m]
     def d(sc, t):
         k = (t - t0) / N
         if k > 1: return
         px = {}; q0 = t - t0
         if m == 'gold':
-            for a, l, r in T:                        # gobs on a string: each flies its own bow, its thread tears, it falls
-                b = math.radians(a); e = l * (1 - (1 - k) ** 2.4); w = (1.5 + 1.5 * r) * size ** .4 * (1 - .55 * k); X, Y = math.cos(b) * e, math.sin(b) * e + 13 * k * k
-                for j in range(7): u = max(0, k - .032 * j); e2 = l * (1 - (1 - u) ** 2.4); X2, Y2 = math.cos(b) * e2, math.sin(b) * e2 + 13 * u * u; r2 = max(.75, w * (1 - j * .13)); [px.__setitem__((round(X2 + a_), round(Y2 + b_)), 'W' if k < .28 or a_ + b_ < -r2 * .8 and k < .6 else 's' if k < .55 or a_ + b_ < 0 else 'o') for a_ in range(-3, 4) for b_ in range(-3, 4) if math.hypot(a_ - .5, b_ - .5) <= r2]
-            r = 6 * size * (1 - k * 2)
-            if r > 0: px.update({(a, b): 'W' for a in range(-7, 8) for b in range(-7, 8) if abs(a) + abs(b) * 1.3 < r})
+            for a, l, r in T[::2] if len(T) > 4 else T: # thin drips, each a heavy drop on a thread of 8 px at most, white, gold, coral, dark, gone
+                b = math.radians(way + (a - way) * (.55 if wide < 200 else 1)); e = lambda u: l * .8 * (1 - (1 - u) ** 2.2); P0 = lambda u: (math.cos(b) * e(u), math.sin(b) * e(u) + 7 * u * u); X, Y = P0(k); n_ = min(8, e(k) * .7) * (1 - k * .75); r2 = (1.1 + .7 * r) * size ** .3 * (1.15 - .55 * k); ux, uy = math.cos(b), math.sin(b) - .5 * k; c_ = min(3, int(k * 4))
+                for j in range(round(n_ * 2)): q = j / 2; px[round(X - ux * q), round(Y - uy * q)] = 'soun'[min(3, c_ + (q > n_ * .5))]
+                for a_ in range(-3, 4):
+                    for b_ in range(-3, 4):
+                        if math.hypot(a_, b_) <= r2: px[round(X + a_), round(Y + b_)] = 'Wsou'[c_] if a_ + b_ < 1 else 'soun'[c_]
+            r = (5.5, 7, 4, 0)[min(3, q0)] * min(1.35, size ** .6)
+            if r > 0:                                # the wound itself: a torn star of melt, two frames white, then gold
+                for a in range(-12, 13):
+                    for b in range(-12, 13):
+                        w = math.atan2(b, a); d_ = math.hypot(a, b * 1.15) / (r * (.72 + .5 * abs(math.sin(w * 2.5 + t0))))
+                        if d_ < 1: px[a, b] = ('W' if d_ < .75 else 's') if q0 < 2 else 's' if d_ < .5 else 'o'
         elif m == 'mirror':
             for i, (a, l, r) in enumerate(T):        # it breaks: big flat splinters fly off, each turning, small when they go
                 b = math.radians(a); e = l * (.25 + .75 * (1 - (1 - k) ** 2.6)); g = (3.2 + 2.6 * r) * size ** .5 * (1 - k ** 2 * .8); w = math.radians(a + (q0 * 17 + 40) * (1 if i % 2 else -1) * (.3 + r)); X, Y = math.cos(b) * e, math.sin(b) * e + 5 * k * k; at = lambda d, s: (X + math.cos(w + d) * g * s, Y + math.sin(w + d) * g * s); px.update(ink(flat([at(0, 1.5), at(2.2, .8), at(3.6, 1.0), at(5.0, .55)], lambda *_: 'W' if q0 < 2 else 'soipnpois'[i % 9], q0 % 4 < 2)))
@@ -258,7 +324,7 @@ def older(me):
     a = math.degrees(math.atan2(e[1] - mid[1], e[0] - mid[0])) if u > .1 else 118; return {**px, **m.kept(k[1], e, lerp(118, 178, u) if u else 118, .62)}
 # ---- light held: how it learns
 def learn(c, me, m, f, quick=True):
-    keys = shard.keys; w = NOW[0]; keys.press('light', 1); n0, n1, n2, n3 = (3, 3, 8, 10) if quick else (6, 4, 13, 16); way, f.way = f.way, None; f.stunned = 60; f.vx = f.vy = 0; gap = abs(f.x - me.x); far = 24 * SL[m.level - 1]; up_ = f.y - f.high * 1.5 - (me.y - 14); big = max(.55, min(1.15, math.hypot(gap - 16, up_) / far)); m.to('arch', n0, big); want = 16 + math.sqrt(max(60, (far * big) ** 2 - up_ ** 2)); k_ = [0.0]; aim = max(-68, math.degrees(math.atan2(up_, want - 16)) - 10); G = shard.G
+    keys = shard.keys; w = NOW[0]; keys.press('light', 1); n0, n1, n2, n3 = (3, 3, 8, 13) if quick else (6, 4, 13, 16); way, f.way = f.way, None; f.stunned = 60; f.vx = f.vy = 0; gap = abs(f.x - me.x); far = 24 * SL[m.level - 1]; up_ = f.y - f.high * 1.5 - (me.y - 14); big = max(.55, min(1.15, math.hypot(gap - 16, up_) / far)); m.to('arch', n0, big); want = 16 + math.sqrt(max(60, (far * big) ** 2 - up_ ** 2)); k_ = [0.0]; aim = max(-68, math.degrees(math.atan2(up_, want - 16)) - 10); G = shard.G
     yield from me.play(Key(P(sink=1, lean=-.1, near=(10, -18), hang=G(-10)), n0, (gap - want) * .5, 'both', ang=min(-62, aim - 24)), Key(P(sink=2, lean=.24, near=(16, -14), head=(4, 2), hang=G(20)), n1, (gap - want) * .5, 'both', ang=aim)); f.shake = 1; c.jolt = 1; splash(c, f.x, f.y, f.high * 1.6, -90, .5, 160); side = 1 if me.x < f.x else -1
     def skin(s):
         o, s.over = s.over, []; px = s.cell().px; s.over = o; k = k_[0]; xs = [x for x, _ in px]; ys = [y for _, y in px]; x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys); h = max(1, y1 - y0); out = {}; t = c.t
@@ -274,11 +340,11 @@ def learn(c, me, m, f, quick=True):
                 if q <= 0: continue
                 Q = g[i]; e = 1 - (1 - min(1, q)) ** 2; cx, cy = sum(x for x, _ in Q) / len(Q), sum(y for _, y in Q) / len(Q); dx, dy = (hx - cx) * (1 - e), (hy - cy) * (1 - e) - 9 * math.sin(math.pi * e); one = {(round(x + dx), round(y + dy)): 'W' if 1 <= q < 1.35 and full[x, y] != 'k' else full[x, y] for x, y in Q}; out.update(ink(one) if q < 1 else one)
             return out
-        front = k * 1.35                             # its spines stand up on the near side first, the black runs in behind them
+        front = k * 1.5; FACE[0] = s.f; full = cast(px, m.level, t)      # a wave of spines goes over it from the near side; behind them it lies smooth, black, and is seen for what it is
         for (x, y), v in px.items():
             d = front - (((x - x0) if side > 0 else (x1 - x)) / max(1, x1 - x0) + (soft(x, y * 1.4, 5) - .5) * .4)
-            if d > .12: out[x, y] = 'k' if v == 'k' or not lit(px, (x, y)) else 'b' if d < .4 else 'n'
-        B = bristle(px, m.level, t * 1.6, 1, 1.5); [out.setdefault(q, v) for q, v in B.items() if front > ((q[0] - x0) if side > 0 else (x1 - q[0])) / max(1, x1 - x0) + .02 and q not in px]; return out
+            if d > .12: out[x, y] = 'W' if d < .2 and v != 'k' and lit(px, (x, y)) else full[x, y]
+        B = bristle(px, m.level, t * 1.6, 1, 1.4); FACE[0] = 1; far_ = lambda q: front - ((q[0] - x0) if side > 0 else (x1 - q[0])) / max(1, x1 - x0); [out.setdefault(q, v) for q, v in B.items() if .02 < far_(q) < .42 and q not in px]; return out
     f.over.append(skin); beat = P(sink=2, lean=.24, near=(16, -14), head=(4, 2), hang=G(20))
     for i in range(n2):
         k_[0] = (i + 1) / (n2 - 1); f.stunned = 24; yield from me.play(Key(P(sink=2 + i % 2 * .6, lean=.24, near=(16, -14), head=(4, 2 + i % 2 * .5), hang=G(20)), 1))
@@ -295,7 +361,7 @@ def learn(c, me, m, f, quick=True):
     def double(sc, t):
         k = (t - t0) / n
         if k >= 1: return
-        off = 13 * EASE['out'](min(1, k * 2.6)); out = {}; Q = cast(raw, m.level, t, True); hx, hy = to[0] - me.x, to[1]; X = lambda x: x0 - side * off + x - me.x; Y = y0 + 1 - me.y; k2 = max(0, (k - .4) / .6)
+        off = (20 if f.big else 14) * EASE['out'](min(1, k * 2.6)); out = {}; FACE[0] = f.f; Q = cast(raw, m.level, t, True, 1.0 if w == 'iron' and k < .16 else 0); FACE[0] = 1; hx, hy = to[0] - me.x, to[1]; X = lambda x: x0 - side * off + x - me.x; Y = y0 + 1 - me.y; k2 = max(0, (k - .5) / .5)
         if w == 'gold':                              # it steps off, melts from the head down, runs over the grass to him and climbs into his hand
             a = min(1, k2 * 2.4); b = max(0, (k2 - .3) / .7); top = min(y for _, y in Q)
             if a < 1: [out.__setitem__((round(X(x * (1 + .5 * a))), round(Y + y * (1 - a * .85))), v if a < .3 or v == 'k' else 'W' if y < top * .6 else 's' if y < top * .3 else 'o') for (x, y), v in Q.items()]
@@ -304,11 +370,12 @@ def learn(c, me, m, f, quick=True):
                 for i in range(s0, min(N, s1)): x, y = W[i]; r = 2.6 * math.sin(math.pi * min(1, max(.12, (i - s0 + 2) / max(1, s1 - s0)))) ** .5; [out.__setitem__((round(x), round(y + z / 2)), 'W' if z < 0 and i > s1 - 9 else 's' if z < r else 'o') for z in range(-round(r * 2), round(r * 1.4) + 1)]
             out = ink(out)
         elif w == 'mirror':                          # it stands there in pieces, air between them; then they fly to his hand one after another
-            for j, i in enumerate(order):
-                q = max(0, min(1, (k2 * 1.6 - j / len(order) * .6))); q = q * q * (3 - 2 * q); G_ = g[i]; cx, cy = sum(x for x, _ in G_) / len(G_), sum(y for _, y in G_) / len(G_); gapx, gapy = cx * .14 * min(1, k * 4), (cy + 7) * .14 * min(1, k * 4); dx, dy = lerp(X(gapx), hx - cx, q), lerp(Y + gapy, hy - cy, q) - 10 * math.sin(math.pi * q)
-                if q < .97: out.update(ink({(round(x + dx), round(y + dy)): Q[x, y] if not 0 < q < .25 else 'W' for x, y in G_ if Q[x, y] != 'k'}))
+            if k2 <= 0: out = {(round(X(x)), round(Y + y)): v for (x, y), v in Q.items()}
+            for j, i in enumerate(order if k2 > 0 else ()):
+                q = max(0, min(1, (k2 * 1.6 - j / len(order) * .6))); q = q * q * (3 - 2 * q); G_ = g[i]; cx, cy = sum(x for x, _ in G_) / len(G_), sum(y for _, y in G_) / len(G_); gapx, gapy = cx * .1 * min(1, k2 * 5), (cy + 7) * .1 * min(1, k2 * 5); dx, dy = lerp(X(gapx), hx - cx, q), lerp(Y + gapy, hy - cy, q) - 10 * math.sin(math.pi * q)
+                if q < .97: out.update(ink({(round(x + dx), round(y + dy)): Q[x, y] if not 0 < q < .1 else 'W' for x, y in G_ if Q[x, y] != 'k'}))
         else:                                        # only its outline walks off, hollow; the black fills it; then all of it is pulled to his hand in points
-            hollow = max(0, 1 - k * 3)
+            hollow = max(0, 1 - k * 5)
             for (x, y), v in Q.items():
                 if hollow > 0 and (x, y) in raw and raw[x, y] != 'k' and soft(x, y, 3) < hollow * 1.4: continue
                 x_, y_ = X(x), Y + y; d = math.hypot(x_ - hx, y_ - hy); u = max(0, min(1, k2 * 1.9 - d / 60 + .1 - .45 * soft(y * 2.4, 1, 8))); u = u ** 1.6; out[round(lerp(x_, hx, u)), round(lerp(y_, hy, u))] = v if u < .5 or v != 'k' else 'n'
@@ -320,7 +387,10 @@ def learn(c, me, m, f, quick=True):
     keys.let('light'); f.way = way
 SHAPES = shard.SHAPES
 _px = shard.Metal.px
-def px(s, at, ang, f=1): HOT[0] = s.c.me.smearing or s.hot > 0; FAN[0] = s.name in ('tripod', 'fan', 'crown'); o = _px(s, at, ang, f); HOT[0] = FAN[0] = False; return o
+def px(s, at, ang, f=1): HOT[0] = s.c.me.smearing or s.hot > 0; FAN[0] = s.name in ('tripod', 'fan', 'crown'); LEARNT[0] = s.name if s.name in shard.CAST_ else None; o = _px(s, at, ang, f); HOT[0] = FAN[0] = False; LEARNT[0] = None; return o
+_small = shard.small
+def small(m, n, at, ang, k):
+    was = LEARNT[0], FAN[0]; LEARNT[0], FAN[0] = n if n in shard.CAST_ else None, n == 'tripod'; o = _small(m, n, at, ang, k); LEARNT[0], FAN[0] = was; return o
 _shed, _spray = shard.Metal.shed, shard.Metal.spray
 def shed(s, x, y, up, vx, vy, vu, n=1, z=2):         # gold drips all the time; glass and iron lose nothing unless they strike
     if NOW[0] == 'gold' or vx or vy or vu: _shed(s, x, y, up, vx, vy, vu, n, z)
@@ -333,7 +403,18 @@ def studs(m, at, ang, L, f):                         # the club's spikes sit on 
     for r, z in ((.66, -7), (.88, -6.6), (.72, 6.2), (1.0, 0)):
         for j in range(-2, 3): q = shard.on(at, ang, L * r + (j if not z else 0), z * w * .9 + (j if z > 0 else -j if z < 0 else 0)); out[round(q[0]), round(q[1])] = shard.oil('W' if j > 1 else 'l' if j > 0 else 'g', r * 40, m.level)
     return ink(out)
+REST_ = dict(caster=-50, glass=-24, lode=-50)     # how high he carries it: the splinters lie forward
+_go = shard.Cast.go
+def go(s, dx, dy=0, run=False, hold=None, ang=None, **k): return _go(s, dx, dy, run, hold, (-10 if run else -20) if ang is None and s.kind == 'glass' else ang, **k)
+shard.Cast.go = go
+_scrap = shard.Mob.scrap
+def scrap(s, way=1):                                 # a big one that breaks falls away from him and behind him, never into his lap
+    n = len(s.c.pieces); _scrap(s, way)
+    if not s.big: return
+    me = s.c.me; a = 1 if s.x > me.x else -1
+    for i, p in enumerate(s.c.pieces[n:]): p.vx = a * (1.9 + .55 * (i % 5)); p.vy = -.55 + .1 * (i % 3); p.y = min(p.y, me.y) - 4; p.rest = 12; p.z = -1; p.bounce = 0
+shard.Mob.scrap = scrap
 def wear(kind):                                      # from here on the scenes of shard.py are played by this one, in its metal
-    NOW[0] = OF[kind]; shard.WHO = kind
-    for n in ('oil', 'oiled', 'cast', 'Mote', 'splash', 'scar', 'older', 'learn'): setattr(shard, n, globals()[n])
+    NOW[0] = OF[kind]; shard.WHO = kind; shard.STANCE['right'] = (shard.STANCE['right'][0], REST_[kind])
+    for n in ('oil', 'oiled', 'cast', 'Mote', 'splash', 'scar', 'older', 'learn', 'small', 'shell'): setattr(shard, n, globals()[n])
     shard.tongue = tongue_; shard.EXTRA['ogre'] = studs; shard.Metal.draw = draw; shard.Metal.px = px; shard.Metal.shed = shed; shard.Metal.spray = spray

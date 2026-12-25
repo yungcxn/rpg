@@ -150,79 +150,31 @@ lamp fish; three sets of levels for the other three; gait, leap, change), 2 Plum
 with every mob, 4 Red Arms a b c, 5 Nerve, 6 Mantis, 7 Lure with the coat a b c, 8 Colony with every
 bead. 
 
-PAGE THREE (his answer of 2026-12-25: taste/alien.txt). Only what did not fit; it wins over all
-above. The bodies are drawn px by px as parts (workfiles/art/alien/
-parts/<kind><level>_<side>.txt, scripts and the viewer in draw/); six modelled ones were dropped on
-2026-12-25: men in costumes, a frog, a girl with blond hair. What made the drawn ones good: one line
-from foot to tip, a big calm head that leans, no trousers and no hands on hips, large flat planes of
-two or three tones, small slanted eyes. A light tone never touches the outline as lime: that is the
-grass.
+PICKED (pages 2 and 3, 2026-12-25; his words: taste/alien.txt; every picked strip as he saw it:
+workfiles/art/picks/alien-<weapon>-<move>-<level>.png). It wins over all above.
+- Plumb: The Stone Is Down; the body He Comes Apart (body_plumb.py apart, plumb3.py): level 1 stays,
+  2 head and forearm float, 3 all of him in pieces, a violet thread between.
+- Nerve, Mantis: as shown (cord.py, mantis.py, its unseen line c).
+- Red Arms: The Coal on long legs (arms3.py), his feet a hand above the grass, never over a foe;
+  light held The Hedge: he stands, his legs planted round him as burning posts, who comes in is
+  struck by the nearest one, with the stick the ring walks. 4, 5, 6 posts.
+- Lure: He Calls Them Home (lure3.py); let go: The Last One (lastone.py), as it is.
+- Colony: Next in Line; the body the Drifter (body_colony.py drift, colony3.py): a man of war, the
+  face in a dark window. 2: torn, a sail, a bud with an eye. 3: a great sail, teeth, three buds.
+A light tone never touches the outline as lime: that is the grass. What made the drawn bodies good:
+one line from foot to tip, a big calm head that leans, no trousers, no hands on hips, large flat
+planes of two or three tones, small slanted eyes. Modelled ones came out as men in costumes.
+A back (up) for the new bodies only once they are picked.
 
-Plumb, the body, levels 2 and 3 (level 1 stays, the splinters px for px as shown): three ideas,
-drawn on his picked parts, not modelled. The splinters get rings of dust and grit that turn round
-them.
-- a) He Comes Apart: where weight was taken a gap stands, violet light in it. 2: the forearms
-  float off him. 3: head, trunk, hands, legs, each by itself, held together by nothing.
-- b) His Down Is Elsewhere: the cape falls upward. 2: its ends rise. 3: all of it stands over him.
-- c) The Dark Moon: 2: a tilted ring of grit about his skull. 3: the skull dark and cracked, light
-  in the crack, two rings that cross, the splinters ride in them.
-
-Shard, body and metal are one idea each, the rule stays It Learns. The scenes of shard.py stay: a
-new kind instead of casta, and in place of the serpent's tail (way_now, tailblow, older) a third
-hand of the metal itself. The metal is a drawing of its own, never oil() in another colour:
-tongue, cast, coat, splash, scar, Mote and the smear, each three ways.
-- a) caster, drawn: dark green bronze, a tall crown leans back off a narrow face and flares, molten
-  gold stands in it, three thin legs. 2: it runs over behind him into one arm. 3: the crown burst in
-  staves, gold in every seam, both arms molten. Metal: heavy at its end, drips to the ground, a cold
-  skin that cracks bright when it strikes. It learns by being poured: runs down the mob, sets, the
-  shell is knocked off and is the shape.
-- b) glass, the Broken Mirror, drawn: a thin black body under one great cut plate, in it the dusk of
-  another world, cracked, a glint runs over it. 2: a blade out of the back, blades on the forearms.
-  3: a fan of them, and other eyes look out of the plate. Never round, never pink: it read as flesh.
-  Metal: four to six flat splinters with gaps, that lock as they strike. It learns as a mosaic:
-  splinters fly onto the mob, one by one, and come back in its shape.
-- c) lode, the Lodestone: a big rust red mask with hollow eyes, carried by a mound of black wet
-  metal without legs that bristles in waves. 2: the stone is cracked through. 3: held apart in two,
-  the metal looks out between. Metal: black, wet, spines in waves along its edge, all forward on the
-  blow. It learns by bristling: spines stand up all over the mob, their tips are its outline, the
-  outline walks off.
-
-Drawn 2026-12-25: all six bodies at three levels, right and down (draw/lode, cowl, masks, drift.py
-write their parts). The Shard plays whole in all three metals: shard3.py runs the scenes of shard.py
-after metal.wear(kind); body_metal.py poses the bodies (lean, sink, legs, arms, gait, leap). In
-place of the tail (level 3) the metal reaches out of him behind;
-glass gives two splinters of his fan for it.
-
-The Colony's three and Plumb's three play whole too: body_colony.py with colony3.py, body_plumb.py
-with plumb3.py (his cape in b falls to the stone, wherever it is; rings of violet arcs round each
-splinter, never in the splinter's own colours: they buried it).
-
-Colony, the body, white outside, dark within, white eyes: three ideas, the weapon stays as it is.
-- a) cowl: a white pitcher grows out of the grass, its lid a crescent that hooks over a big dark
-  face. 2: the lid is torn, long dark arms. 3: the lid has burst, its strips
-  stand off him, dark inside with a white rim, a jaw, all of it awake.
-  Seen from behind never a smooth round column: ribs, a pointed lid.
-- b) masks: bent and dark, a long white face with hollow eyes. Then a second, then three, each
-  awake.
-- c) drift: a man of war (itself a colony): no body, the face looks out of a dark window in the
-  float. 2: the rim torn, a sail, a bud with an eye of its own on a thread. 3: a great sail, torn
-  wide open, teeth, three buds awake.
-
-Red Arms, The Coal: long legs, his feet a hand above the grass, never over a foe. Everything of
-set b that shows the high walk goes (light held, dodge, fight). Light held, three ideas, all
-beside him:
-- a) The Rake: he strides on, the long legs draw the fire round him through the grass in a low
-  arc, a step a side; the line left behind burns a while.
-- b) The Stamp: each step sets a coal leg down ahead, hard; the turf bursts in fire where it
-  stands.
-- c) The Hedge: he stands, his legs planted round him as burning posts; who comes in is struck by
-  the nearest one, and with the stick the ring walks.
-
-Lure, He Calls Them Home. Light: the lamp runs out over the grass with the light, the fire and the
-hit that a_coat_3 has on the way home, at every level, fewer by level. The beast is not touched.
-The release of the coat, three ideas in place of the burst off him:
-- a) The Tide: the light falls off him onto the ground and runs out as one low wave of teeth.
-- b) The Last One: all skins go into one lamp, it stands over his hand like a sun, he sets it down
-  and the beast that comes for it is the greatest of all.
-- c) He Is the Lure: the coat stays standing where he was and walks to them, he is elsewhere,
-  dark.
+PAGE FOUR (in work, briefs: scratch/alien/brief5-shard.txt, brief5-eyes.txt)
+The Shard's body, refused three times (serpent; caster, glass, lode): slender, a clear face with
+brow, eyes, mouth, chin, the same at all levels, nothing over it; body and metal one idea. The rule
+It Learns and the scenes of shard.py stay.
+- a) fold, the Draper: one thin sheet, black outside, gold within, over his arm. Thrown over the
+  mob it clings, is snapped off and stands there creased as the mob.
+- b) lace, the Wirewright: copper wire, long neck in rings, a tail of wire. Wound round the mob,
+  which steps out of its cage; shapes hollow, the land seen through.
+- c) scale, the Shoal: hundreds of scales that live on a lean hunter and fly as fish swim; they
+  settle on the mob row by row and slide off as one.
+The Lure's small eyes as shots: a comet, b dart, c the artist's own; birth, smear, hit, rest; the
+beast, the coat and The Last One stay px for px.

@@ -7,7 +7,7 @@ const base_sheet = @import("base/sheet.zig");
 const palette = @import("palette");
 const land_pack = @import("land/pack.zig");
 const Piece = @import("land/Piece.zig");
-const Tree = @import("land/Tree.zig");
+const LandTree = @import("land/Tree.zig");
 const land_drawn = @import("land/drawn.zig");
 
 const tile_px = layout.tile_px;
@@ -106,7 +106,7 @@ test "an edge tile of the road: the sand under it, its rust border, green blades
 }
 
 test "a tree: its crown over its trunk, navy shade 2 px below the crown, the feet at the bottom" {
-    const oak = land_pack.of(Tree.kinds.oak);
+    const oak = land_pack.of(LandTree.kinds.oak);
     // the crown 54 x 40 over the trunk 39 x 36 by 8 px: 54 x 68, on 4 x 5 tiles from px 5, 12
     try std.testing.expectEqual([3]u8{ 4, 5, 79 }, .{ oak.w, oak.h, oak.stands.? });
     var shaded: usize = 0;

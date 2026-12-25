@@ -25,7 +25,8 @@ pub fn LooseOf(comptime kind: entity_mob.Kind) type {
 }
 
 /// how a kind stands this tick: its pose (a loose frame in its stead), `deep` px of it under the
-/// ground or `high` px over it, `low` px its bars come down with him (up, under 0), `dx` px aside
+/// ground or `high` px over it, `low` px its bars come down with him (up, under 0), `dx` px aside;
+/// `gone`: nothing of the body is seen
 pub fn Stance(comptime kind: entity_mob.Kind) type {
     return struct {
         pose: PoseOf(kind),
@@ -34,11 +35,12 @@ pub fn Stance(comptime kind: entity_mob.Kind) type {
         low: i8 = 0,
         high: u8 = 0,
         dx: f32 = 0,
+        gone: bool = false,
     };
 }
 
 /// a body has so many layers of its own over it at most
-pub const most_skins = 3;
+pub const most_skins = 4;
 
 pub fn sprite(
     comptime kind: entity_mob.Kind,
@@ -61,6 +63,7 @@ pub fn sprite(
     const feet_up = @as(i32, frame.feet_up) + stance.deep % tile_px - stance.high;
     const top = feet_up - @as(i32, h) * tile_px;
     var sheet_cell: layout.Cell = @bitCast(cell.at(frame.tx, frame.ty));
+    if (stance.gone) sheet_cell = @bitCast(cell.empty);
     sheet_cell.flip = flip;
     const drawn = cell.sprite(
         at[0] + @as(f32, @floatFromInt(feet[0] + left)) + stance.dx,

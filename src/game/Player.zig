@@ -7,7 +7,7 @@ const class = @import("fight/class.zig");
 const Player = @This();
 const player_look = @import("player/look.zig");
 
-/// swap: the pirate bows and changes his hat (every other form swaps in a tick)
+/// swap: the pirate changes his hat, the werewolf his weapon (every other form in a tick)
 pub const Mode = enum { idle, walk, run, roll, attack, morph, swap };
 const Form = @import("player/Form.zig");
 const fight_form = @import("fight/form.zig");
@@ -30,6 +30,8 @@ const branch = @import("fight/branch.zig");
 const player_pace = @import("player/pace.zig");
 const CameraLag = @import("player/CameraLag.zig");
 const Blood = @import("player/Blood.zig");
+const Beast = @import("player/Beast.zig");
+const player_form_wolf = @import("player/form/wolf.zig");
 
 pub const morph_in_ticks = 40;
 pub const morph_out_ticks = 30;
@@ -90,6 +92,8 @@ pub const Input = struct {
     // an attack stands still, a roll never slows
     pace: u8 = Slow.quarters,
     acts: bool = true,
+    // a blow runs two ticks in this one
+    twice: bool = false,
 };
 
 // the body on the 16 x 32 sprite
@@ -112,6 +116,9 @@ pub const Arms = struct {
     lift: i32 = 0,
     // and the body it shows in place of the move's or the walk's own
     stance: fight_form_cyborg.Stance = .none,
+    // px off his feet he is drawn and the side he shows, as what he swings turns him with it
+    aside: [2]f32 = .{ 0, 0 },
+    looks: ?SheetStrip.Dir = null,
 };
 
 /// an attack key pressed while a move ran, and the move's tick then
@@ -203,6 +210,7 @@ weapon: combat.Weapon = .hedgecutter,
 arms: Arms = .{},
 sets: weapon_set.Held = .{},
 hats: fight_form_pirate.Held = .{},
+beast: Beast = .{},
 // the swap key once more during a swap: the next begins as it ends
 swap_again: bool = false,
 pool: Pool = .{},
@@ -253,6 +261,8 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
     self.lags = false;
     self.arms.guard.lower();
     self.arms.lift = 0;
+    self.arms.aside = .{ 0, 0 };
+    self.arms.looks = null;
     self.last_step = fixed.len(self.pos - self.prev_pos);
     self.prev_pos = self.pos;
 
@@ -304,17 +314,29 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
         },
         .attack => {
             self.lags = !input.acts;
-            if (self.lags or self.attack_tick(input, solid)) return;
+            if (self.lags) return;
+            const goes_on = self.attack_tick(input, solid);
+            // a held move is a step, no blow
+            const twice = input.twice and goes_on and self.mode == .attack and
+                self.key_held_on() == null;
+            if (goes_on and !(twice and !self.attack_tick(input, solid))) return;
         },
         .morph => {
             self.mode_ticks += 1;
-            if (self.mode_ticks < self.morph_len()) return;
+            const left = self.morph_len() -| self.mode_ticks;
+            const steered = input.x != 0 or input.y != 0 or self.buffered != .none;
+            if (left > 0 and !(steered and self.walks_out(left))) return;
+            // where he is drawn then: on his way out of the hide
+            if (left > 0) self.move_by(player_form_wolf.still_in(left), solid);
             self.form = self.morph_to;
             self.events.morphed = true;
+            self.beast.drops();
             self.set_mode(.idle);
             return;
         },
-        .swap => if (self.swap_tick(input, solid)) return,
+        .swap => if (self.form == .wolf) {
+            if (self.beast_tick(input, solid)) return;
+        } else if (self.swap_tick(input, solid)) return,
         .idle, .walk, .run => {},
     }
     self.free(input, solid);
@@ -360,9 +382,14 @@ pub fn releases(self: *const Player) bool {
     return self.keys().?.light.loads;
 }
 
-/// what the attack keys of the arm or the pirate's weapon in hand do, null for any other class
+/// what the attack keys of an arm, the pirate's or the werewolf's weapon do, null for any other
 pub fn keys(self: *const Player) ?*const combat.Keys {
-    if (!self.shape().arms and self.shape().sets != .pirate) return null;
+    const by_keys = switch (self.shape().sets) {
+        .none => self.shape().arms,
+        .vampire => false,
+        .pirate, .wolf => true,
+    };
+    if (!by_keys) return null;
     return if (class.by_weapon.getPtrConst(self.fighter()).keys) |*own| own else null;
 }
 
@@ -426,6 +453,7 @@ fn next_move(
     if (light and self.releases()) return null;
     if (let_go != null and light) return let_go;
     if (!chained) return null;
+    if (self.shape().sets == .wolf) return self.pick(input);
     if (!light) return if (self.stuck_in(move_spec)) .rip else move_spec.chain_heavy;
     if (move_spec.niche.held != null and self.hold) return move_spec.niche.held;
     return move_spec.chain;
@@ -436,6 +464,7 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
     if (self.move == .reach_level) return self.leveling(input);
     if (self.key_held_on()) |key| return self.holding(input, key, solid);
     const move_spec = self.spec();
+    self.beast_on(input, solid);
 
     if (carries(self.move) and self.mode_ticks < move_spec.windup) {
         self.carry_on(move_spec, self.mode_ticks + 1, solid);
@@ -489,12 +518,12 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
     self.mode_ticks += 1;
     if (self.keys()) |own| if (self.hold and self.mode_ticks == move_spec.windup) {
         const key = if (self.hold_heavy) own.heavy else own.light;
-        if (key.hold) |held| {
+        if (key.hold) |held| if (self.form != .wolf or self.beast.holds(held)) {
             self.follow(held);
             self.hold = true;
             self.events.started = held;
             return true;
-        }
+        };
     };
     // held through the wind up it charges from the tick the blade would come out
     if (move_spec.charges and self.hold and self.mode_ticks == move_spec.windup) {
@@ -510,6 +539,14 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
     if (self.mode_ticks < move_spec.total()) return true;
     self.set_mode(.idle);
     return false;
+}
+
+// the werewolf's strips say how far he goes in them, his moves how high he stands after them
+fn beast_on(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void {
+    if (self.form != .wolf) return;
+    self.beast.steers(self.move, .{ input.x, input.y }, self.mode_ticks, self.gain, self.dir);
+    self.beast.moves_on(self.move, self.landed, self.mode_ticks, self.gain);
+    self.move_by(along(self.dir.way(), player_form_wolf.ahead(self)), solid);
 }
 
 // the swap key cutting an arm's move from `cancel` on (Keys.swap_cancels)
@@ -529,8 +566,8 @@ fn key_held_on(self: *const Player) ?*const combat.Key {
     return if (key.hold == self.move) key else null;
 }
 
-// an arm's held move: he walks at its pace, the facing kept, until the key is let go, his
-// stamina is drained or a dash cuts it
+// an arm's held move: he walks at its pace, the facing kept (or runs on, steered: Niche.steers),
+// until the key is let go, his stamina is drained or a dash cuts it
 fn holding(
     self: *Player,
     input: Input,
@@ -538,29 +575,40 @@ fn holding(
     solid: *const world_grid.Tiles.Solid,
 ) bool {
     const move_spec = self.spec();
+    self.beast_on(input, solid);
     self.mode_ticks += 1;
-    const walking = (input.x != 0 or input.y != 0) and move_spec.niche.walk > 0;
+    const steered = input.x != 0 or input.y != 0;
+    const walking = (steered or move_spec.niche.steers) and move_spec.niche.walk > 0;
     self.niche.run_ticks = if (walking) self.niche.run_ticks +| 1 else 0;
     if (walking) {
         const pace = waded(move_spec.niche.walk, input.wade);
         self.move_by(stride(input.x, input.y, self.dir, pace), solid);
+        if (move_spec.niche.steers and steered) self.dir = facing(self.dir, input.x, input.y);
     }
     if (self.swaps_out(input, move_spec.cancel_from)) return true;
     if (self.buffered == .roll and self.mode_ticks >= move_spec.cancel_from) {
         if (self.begin(input, null, solid)) return true;
     }
     const drained = input.tired and move_spec.niche.drain > 0;
-    if (self.hold and !drained) return true;
+    if (move_spec.niche.turns) {
+        if (!self.beast.round_over(self.mode_ticks, self.gain)) return true;
+        if (self.hold and !drained and self.beast.holds(self.move)) {
+            if (steered and self.beast.turns()) self.dir = facing(self.dir, input.x, input.y);
+            return true;
+        }
+    } else if (self.hold and !drained) return true;
 
     const held = self.mode_ticks;
     const after = key.let_go orelse {
         self.set_mode(.idle);
         return true;
     };
-    self.follow(after);
+    // the wolf's weapon says which it is as he stands
+    self.follow(if (self.form == .wolf) self.beast.pressed(after) else after);
     self.niche.held_ticks = @intCast(@min(held, std.math.maxInt(u16)));
-    self.events.started = after;
-    self.events.spend = self.spec().stamina;
+    self.events.started = self.move;
+    // let go on an empty bar it goes off all the same, the press was paid
+    self.events.spend = if (input.tired) 0 else self.spec().stamina;
     return true;
 }
 
@@ -658,6 +706,7 @@ fn rooted(self: *const Player) bool {
 fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void {
     const moving = input.x != 0 or input.y != 0;
     if (moving) self.dir = facing(self.dir, input.x, input.y);
+    self.beast.looks(self.dir);
 
     if (input.morph) {
         const into: ?fight_form.Id = if (self.form != .human) .human else input.ring;
@@ -685,6 +734,12 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
     } else if ((input.cycle_right or self.swap_again) and self.shape().sets == .pirate) {
         self.swap_again = false;
         if (self.hats.next() != self.hats.set) return self.set_mode(.swap);
+    } else if (input.cycle_right and self.shape().sets == .wolf) {
+        if (self.beast.changes()) {
+            self.set_mode(.swap);
+            self.mode_ticks = self.beast.leaves_from(player_form_wolf.level(self));
+            return self.takes_up();
+        }
     } else if (input.cycle_right and swaps_weapon) {
         self.weapon = input.cycle.next(self.weapon);
         self.events.swapped = true;
@@ -697,8 +752,12 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
         if (input.run) break :next .run;
         break :next .walk;
     };
+    if (self.mode == .run and next != .run) self.beast.ran(self.niche.run_ticks);
     self.niche.run_ticks = if (next == .run) self.niche.run_ticks +| 1 else 0;
-    if (next == .run) self.since_run = 0;
+    if (next == .run) {
+        self.since_run = 0;
+        self.beast.drops();
+    } else if (moving) self.beast.halts = false;
     self.set_mode(next);
     self.mode_ticks += @intFromBool(input.acts);
 
@@ -706,6 +765,8 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
         const full = if (next == .run) self.shape().run else self.shape().walk;
         const pace = @divTrunc(full * input.pace, Slow.quarters);
         self.move_by(stride(input.x, input.y, self.dir, waded(pace, input.wade)), solid);
+    } else if (self.form == .wolf) {
+        self.move_by(along(self.dir.way(), player_form_wolf.ahead(self)), solid);
     }
 }
 
@@ -722,6 +783,30 @@ fn swap_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) 
     if (self.mode_ticks < fight_form_pirate.swap_ticks) return true;
     self.set_mode(.idle);
     return false;
+}
+
+// he stands while one weapon leaves him and the next comes; the dash cuts it at any tick, a blow
+// too (hurt.zig), the key once more goes on to the one after; an attack key waits for its end
+fn beast_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) bool {
+    const beast = &self.beast;
+    const level = player_form_wolf.level(self);
+    if (input.cycle_right) {
+        const after = beast.held.after(beast.change.to);
+        self.mode_ticks = beast.change.again(self.mode_ticks, level, after);
+        self.takes_up();
+        return true;
+    }
+    if (self.buffered == .roll and self.begin(input, null, solid)) return true;
+    self.mode_ticks = beast.change.next_tick(self.mode_ticks, level) orelse {
+        self.set_mode(.idle);
+        return false;
+    };
+    self.takes_up();
+    return true;
+}
+
+fn takes_up(self: *Player) void {
+    self.beast.takes_up(self.mode_ticks, player_form_wolf.level(self));
 }
 
 fn swap_arm(self: *Player, from: arm_band.Arm) void {
@@ -741,7 +826,8 @@ fn keyed(self: *const Player, key: *const combat.Key, input: Input) ?combat.Move
     const ran = self.mode == .run and self.niche.run_ticks >= combat.sprint_min;
     if (key.ran != null and ran) return key.ran;
     if (key.pushed != null and (input.x != 0 or input.y != 0)) return key.pushed;
-    return key.starts();
+    const plain = key.starts() orelse return null;
+    return if (self.form == .wolf) self.beast.pressed(plain) else plain;
 }
 
 fn pick(self: *const Player, input: Input) ?combat.Move {
@@ -821,6 +907,7 @@ fn begin(
         self.rolling = self.next_roll();
         self.since_run = std.math.maxInt(u16);
         self.set_mode(.roll);
+        self.beast.drops();
         self.events.rolled = true;
         self.roll_vel = stride(input.x, input.y, self.dir, self.rolling.speed);
         self.move_by(self.roll_vel + @Vector(2, i32){ input.carry, 0 }, solid);
@@ -941,12 +1028,13 @@ pub fn fighter(self: *const Player) combat.Weapon {
     return switch (own_form.sets) {
         .vampire => self.sets.weapon(),
         .pirate => self.hats.weapon(),
+        .wolf => self.beast.held.weapon(),
         .none => own_form.weapon orelse self.weapon,
     };
 }
 
-/// the class the hud shows as in hand: a set of the vampire's or the pirate's, an arm of the
-/// cyborg's, else the right hand's
+/// the class the hud shows as in hand: a set of a form that has them, an arm of the cyborg's,
+/// else the right hand's
 pub fn wielded(self: *const Player) combat.Weapon {
     const own = self.shape().sets != .none or self.in_hand() != null;
     return if (own) self.fighter() else self.weapon;
@@ -956,7 +1044,7 @@ pub fn wielded(self: *const Player) combat.Weapon {
 fn next_roll(self: *const Player) combat.Roll {
     const own_form = self.shape();
     const own: combat.Roll = .{
-        .ticks = roll_ticks,
+        .ticks = own_form.dash_ticks orelse roll_ticks,
         .speed = own_form.dash,
         .stamina = own_form.dash_cost,
     };
@@ -1028,8 +1116,14 @@ pub fn form_drain(self: *const Player) i32 {
 }
 
 pub fn morph_len(self: *const Player) u32 {
+    if (self.drawn_id() == .wolf) return player_form_wolf.change_ticks(self);
     if (self.change_beats()) |beats| return SheetStrip.ticks_of(beats);
     return if (self.morph_to == .human) morph_out_ticks else morph_in_ticks;
+}
+
+// the man is out of the wolf's hide: he need not see it go
+fn walks_out(self: *const Player, left: u32) bool {
+    return self.form == .wolf and self.morph_to == .human and left <= player_form_wolf.steps_out;
 }
 
 pub fn change_beats(self: *const Player) ?[]const SheetStrip.Beat {
@@ -1056,7 +1150,7 @@ pub fn set_mode(self: *Player, next: Mode) void {
     if (next == self.mode) return;
     const next_moves = next == .walk or next == .run;
     const same_strip = next_moves and (self.mode == .walk or self.mode == .run);
-    if (self.mode == .swap) self.pool = .{
+    if (self.mode == .swap and self.form == .pirate) self.pool = .{
         .left = if (self.mode_ticks < fight_form_pirate.swap_ticks)
             Pool.after_cut
         else
@@ -1204,7 +1298,7 @@ pub fn parrying(self: *const Player) bool {
 pub fn invulnerable(self: *const Player) bool {
     if (self.grip != null) return true;
     if (self.mode == .morph) return true;
-    if (self.mode == .attack) return self.spec().invulnerable;
+    if (self.mode == .attack) return self.spec().invulnerable or self.beast.covered;
     if (self.mode == .roll and self.shape().misty) return true;
     const in_window = self.mode_ticks >= invulnerable_from_tick and
         self.mode_ticks < invulnerable_to_tick + @as(u32, self.level) - 1;
@@ -1249,6 +1343,7 @@ pub fn hop_lift(self: *const Player) f32 {
         const progress = 1 - @as(f32, @floatFromInt(hop.ticks)) / ledge_hop_ticks;
         return @sin(progress * std.math.pi) * hop_height;
     }
+    if (self.drawn_id() == .wolf) return @floatFromInt(player_form_wolf.lift(self));
     const step = self.charge_steps() orelse return 0;
     return @floatFromInt(step % 2 * charge_step_lift);
 }

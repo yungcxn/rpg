@@ -10,7 +10,7 @@ const palette = @import("palette");
 const Game = @import("../../../Game.zig");
 const Layer = @import("../../fight/Layer.zig");
 const Umbrella = @import("../../../system/weapon/Umbrella.zig");
-const Flight = @import("../../../system/weapon/Umbrella/Flight.zig");
+const UmbrellaFlight = @import("../../../system/weapon/Umbrella/Flight.zig");
 const Scratch = @import("../../../art/form/cyborg/Scratch.zig");
 const cyborg_ink = @import("../../../art/form/cyborg/ink.zig");
 const cloth = @import("../../../art/form/cyborg/umbrella/cloth.zig");
@@ -154,10 +154,10 @@ fn shines(
     });
 }
 
-fn flies(layer: *Layer, scratch: *Scratch, flight: *const Flight, purse: *Purse) void {
+fn flies(layer: *Layer, scratch: *Scratch, flight: *const UmbrellaFlight, purse: *Purse) void {
     for (&flight.drops) |*drop| {
         if (!drop.live) continue;
-        const over_ground = Flight.seen(drop.at, drop.dir);
+        const over_ground = UmbrellaFlight.seen(drop.at, drop.dir);
         const at: [2]f64 = .{ over_ground[0], over_ground[1] };
         glow.bolt(round(layer, scratch, at), scratch, at, .{
             .aim = hand_grip.turned(drop.dir, 0),
@@ -171,7 +171,7 @@ fn flies(layer: *Layer, scratch: *Scratch, flight: *const Flight, purse: *Purse)
     const ahead = one.dir.ahead();
     const along: [2]f64 = .{ ahead[0], ahead[1] };
     const ground: f64 = one.at[1];
-    const middle = Flight.seen(one.at, one.dir);
+    const middle = UmbrellaFlight.seen(one.at, one.dir);
     const way: great.Way = .{
         .at = .{
             @round(middle[0] - along[0] * great_back),
@@ -372,7 +372,7 @@ test "umbrella: a drop leaves at the tip of the umbrella as drawn, a kept blow i
         }
         end = tip_of(&game);
         const drop = &state.flight.drops[0];
-        for (Flight.seen(drop.at, dir), end) |at, tip| try t.expectApproxEqAbs(tip, at, 1);
+        for (UmbrellaFlight.seen(drop.at, dir), end) |at, tip| try t.expectApproxEqAbs(tip, at, 1);
     }
 }
 

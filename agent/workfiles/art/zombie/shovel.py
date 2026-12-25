@@ -6,7 +6,8 @@ from plough import earth, crescent, Foe_, Mob
 from rot import fx
 import show
 LV = {1: dict(top=-15, blade=(9, 24), w=5.2, grip=(-4, -5)), 2: dict(top=-16, blade=(12, 34), w=6.6, grip=(-4, -5)), 3: dict(top=-15, blade=(13, 37), w=10.5, grip=(-3, -6))}
-SMEAR = {1: 'suw', 2: 'orw', 3: 'son'}; DUST = {1: 'uuwn', 2: 'uwwn', 3: 'ouwn'}
+SMEAR = {1: 'suw', 2: 'orw', 3: 'son'}; DUST = {1: 'uuwn', 2: 'uwwn', 3: 'uwnn'}
+def soil(x, y, seed): n = soft(x, y, seed) + (noise2(x, y, seed + 3) - .5) * .4; return 'k' if n < .3 else 'n' if n < .5 else 'w' if n < .86 else 'u'      # grave earth, black against the rust
 def rust(u, v, seed, lit=0): n = soft(u, v, seed) * .75 + noise2(int(u), int(v), seed) * .25 + lit; return 'k' if n < .14 else 'w' if n < .42 else 'u' if n < .7 else 'o' if n < .9 else 's'
 def shovel_px(L, ang, flat=1.0, t=0, heap=0, short=1.0, bones=True):
     q = LV[L]; b0, b1 = q['blade']; top = q['top']; W = q['w']; N = b1 - b0; out = {}; flat = max(.18, flat)
@@ -63,13 +64,22 @@ def shovel_px(L, ang, flat=1.0, t=0, heap=0, short=1.0, bones=True):
         if s1 < 1.9 and int(u) % 5 == 1 and s1 > .9 or s2 < 1.7 and int(v + 20) % 5 == 2: return 's' if v < 0 else 'o'      # rivets
         if a == 2 and b == 1 and int(u + v) % 7 == 0: return 'k'
         return rust(u * .7, v * .7 + 60, 11 + a * 3 + b, (.16, .02, -.14)[a] - .06 * b)
-    def load(u, v):                                   # what lies on it: earth, bones out of it, a skull on top
-        u /= short; v = v / flat; n = min(3, math.ceil(heap)); r = (0, 3.4, 4.8, 6.2)[n] * (.8 + .16 * L); m = math.hypot((u - (b0 + b1) / 2 - 1) * .8, v) + 1.3 * noise2(int(u), int(v), 9)
-        return earth(int(u), int(v), 5) if m < r else None
-    G = [(shaft, (max(-top + 6, b0 + 8), 7)), (blade, (b1 + 2, W + 2))] + ([(load, (b1, 9))] if heap > 0 else [])
+    n = min(3, math.ceil(heap)); lies = abs(math.sin(math.radians(ang))) < .7
+    def load(u, v):                                   # what lies on it, blade upright: earth, held by nothing but its own weight
+        u /= short; v = v / flat; r = (0, 3.4, 4.8, 6.2)[n] * (.8 + .16 * L); m = math.hypot((u - (b0 + b1) / 2 - 1) * .8, v) + 1.3 * noise2(int(u), int(v), 9)
+        return soil(int(u), int(v), 5) if m < r else None
+    G = [(shaft, (max(-top + 6, b0 + 8), 7)), (blade, (b1 + 2, W + 2))] + ([(load, (b1, 9))] if heap > 0 and not lies else [])
     for fn, box in G: px = shape(fn, ang, box); out.update({q: 'k' for q in ink(px) if q not in out or fn is not load}); out.update(px)
+    high = (0, 3.5, 6, 8.5)[n] * (.8 + .16 * L)
+    if heap > 0 and lies:                             # blade level: a heap that stands up off it, the grass still on its top
+        c, s_ = math.cos(math.radians(ang)), math.sin(math.radians(ang)); q = ((b0 + b1) / 2 + 1) * short; mx, my = c * q, s_ * q; w = (0, 4.5, 6.5, 8.5)[n] * (.8 + .16 * L); H = {}
+        for a in range(-math.ceil(w), math.ceil(w) + 1):
+            t = high * max(0, 1 - (a / w) ** 2) ** .6 * (.75 + .5 * soft(a * 1.3 + 9, n * 7, 4)); y = my + a * s_ / c
+            if t >= 1:
+                for j in range(-1, round(t) + 1): H[round(mx) + a, round(y) - j] = 'g' if j > t - 1.6 and soft(a * 1.5, 3, 6) > .3 else soil(a, j, 5)
+        out.update(ink(H))
     if heap > 1.2 and bones:
-        c, s_ = math.cos(math.radians(ang)), math.sin(math.radians(ang)); mx, my = c * ((b0 + b1) / 2 + 1) * short, s_ * ((b0 + b1) / 2 + 1) * short; lift = (3, 4, 5)[L - 1]
+        c, s_ = math.cos(math.radians(ang)), math.sin(math.radians(ang)); mx, my = c * ((b0 + b1) / 2 + 1) * short, s_ * ((b0 + b1) / 2 + 1) * short; lift = round(high) - 1 if lies else (3, 4, 5)[L - 1]
         bone = {(-4, 0): 'W', (-4, 1): 'e', (-3, 0): 'e', (-2, 0): 'W', (-1, -1): 'W', (0, -1): 'e', (1, -2): 'W', (2, -2): 'W', (2, -3): 'e', (3, -2): 'e'}; out.update({(round(mx) + x, round(my) - lift + 2 + y): v for (x, y), v in ink(bone).items()})
         if heap > 2.2: sk = {(x, y): v for y, r in enumerate(('.WWe.', 'WWWWe', 'WkWke', '.WeW.', '.e.e.')) for x, v in enumerate(r) if v != '.'}; out.update({(round(mx) + x - 2, round(my) - lift - 4 + y): v for (x, y), v in ink(sk).items()})
     return out
@@ -80,7 +90,7 @@ class Shovel:
     def tip(s, k=1.0): b = LV[s.L]['blade']; return s.at_(lerp(*b, k))
     def draw(s, sc, t):
         if not s.shows or s.me.hidden: return
-        m, L, c = s.me, s.L, s.c; b0, b1 = LV[L]['blade']; h = m.hand(0); a = math.radians(s.ang); g = shovel_px(L, s.ang, s.flat, t, s.heap, s.short, s.bones); ox, oy = h[0] - math.cos(a) * s.at * s.short + s.off[0], h[1] - math.sin(a) * s.at * s.short + s.off[1]; g = {(round(x + ox), round(y + oy)): v for (x, y), v in g.items()}
+        m, L, c = s.me, s.L, s.c; b0, b1 = LV[L]['blade']; h = m.hand(0); a = math.radians(s.ang); g = shovel_px(L, s.ang, s.flat, t, s.heap, s.short, s.bones); ox, oy = h[0] - math.cos(a) * s.at * s.short + s.off[0], h[1] - math.sin(a) * s.at * s.short + s.off[1]; g = {(math.floor(x + ox + .5), math.floor(y + oy + .5)): v for (x, y), v in g.items()}
         if L == 1:                                    # hair caught in the rust: it hangs, whatever the blade does
             for i in range(4):
                 x, y = s.at_(b0 + 5 + i * 1.6, LV[1]['w'] * s.flat * (.8 - .2 * i)); x = (x - m.x) * m.f

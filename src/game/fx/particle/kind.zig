@@ -18,6 +18,7 @@ pub const Id = enum(u8) {
     fleck,
     drip,
     glint,
+    rust_flake,
     spark,
     arc,
     zap,
@@ -59,6 +60,10 @@ pub const Id = enum(u8) {
     ember_mote,
     light_mote,
     feather,
+    // off a vulture's coat
+    plume,
+    // out of the beekeeper's comb
+    honey,
     ember_flake,
     light_line,
     light_star,
@@ -203,6 +208,20 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .life = .{ 6, 6 },
         .gravity = 0,
         .glow = true,
+    },
+    // a flake of rust off old iron
+    .rust_flake = .{
+        .steps = &.{
+            look(.orange, .dot),
+            look(.orange, .wide),
+            look(.rust, .dot),
+            look(.wine, .dot),
+        },
+        .life = .{ 26, 40 },
+        .gravity = 0.1,
+        .drag = 0.95,
+        .grip = 0.8,
+        .sway = 1,
     },
     // hot metal off a blade
     .spark = .{
@@ -553,6 +572,28 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .wind = 0.03,
         .flutter = 3.5,
         .fall = 0.25,
+    },
+    .plume = .{
+        .steps = &.{
+            look(.navy, .leaf), look(.ink, .tilt), look(.navy, .leaf), look(.ink, .edge),
+            look(.navy, .tilt), look(.ink, .leaf), look(.navy, .leaf), look(.ink, .edge),
+        },
+        .life = .{ 70, 110 },
+        .gravity = 0,
+        .grip = 0,
+        .wind = 0.03,
+        .flutter = 3.5,
+        .fall = 0.3,
+    },
+    .honey = .{
+        .steps = &.{
+            look(.sand, .dot),   look(.orange, .dot), look(.orange, .dot), look(.orange, .dot),
+            look(.orange, .dot), look(.rust, .dot),
+        },
+        .life = .{ 50, 80 },
+        .gravity = 0.1,
+        .drag = 0.98,
+        .grip = 1,
     },
     .ember_flake = .{
         .steps = &.{

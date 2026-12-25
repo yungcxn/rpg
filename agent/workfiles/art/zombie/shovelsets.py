@@ -12,7 +12,9 @@ def trail(me, n, keep=4, tones=None):                 # what the blade leaves in
         for p, q in zip(L, L[1:]):
             turn = (q[2] - p[2] + 180) % 360 - 180; m = max(2, round(abs(turn) * .75))
             for i in range(m + 1):
-                j = i / m; a = math.radians(p[2] + turn * j); x, y, sh_ = (lerp(p[e], q[e], j) for e in (0, 1, 3)); old = (c.t - lerp(p[4], q[4], j)) / keep; R = b1 - me.sh.at; r0 = lerp(b0 + (b1 - b0) * .45, b1 - 2, min(1, old * 1.1)) - me.sh.at
+                j = i / m; a = math.radians(p[2] + turn * j); x, y, sh_ = (lerp(p[e], q[e], j) for e in (0, 1, 3)); old = (c.t - lerp(p[4], q[4], j)) / keep; R = b1 - me.sh.at
+                if old > .55: continue
+                r0 = lerp(b0 + (b1 - b0) * .45, b1 - 2, min(1, old * 1.1)) - me.sh.at
                 for e in range(int((R - r0) * 1.5) + 1):
                     d_ = R - e / 1.5; z = (R - d_) / max(1, R - r0)
                     if soft(round(d_ * .8), int(math.degrees(a) / 9), seed) < old * 1.15 - .2 * (z < .3): continue

@@ -92,13 +92,14 @@ pub fn mobs(game: *const sim.Game) Error!void {
         const whole = table.row(i).poise;
         const guarded = @intFromBool(table.row(i).guard != null);
         if (table.pick[i] >= table.row(i).attacks.len + guarded) return error.OutOfRange;
-        if (!inside(table.body_of(i))) return error.OffMap;
+        // up high there is no body to be off the land or in a wall
+        const stands = !table.aloft(i);
+        if (stands and !inside(table.body_of(i))) return error.OffMap;
         if (table.hp[i] > table.row(i).hp) return error.OutOfRange;
         if (table.poise[i] == 0 or table.poise[i] > whole) return error.OutOfRange;
         if ((table.poise[i] < whole) != (table.poise_rest[i] > 0)) return error.OutOfRange;
-        if (sim.world_grid.Tiles.first_solid_in(&game.solid, table.base_of(i)) != null) {
-            return error.FeetInSolid;
-        }
+        const under = sim.world_grid.Tiles.first_solid_in(&game.solid, table.base_of(i));
+        if (stands and under != null) return error.FeetInSolid;
     }
 }
 

@@ -83,7 +83,7 @@ fn read(
             .{ .x = x, .y = y, .w = cell_px, .h = cell_px },
             .{ pack.feet[0], pack.feet[1] },
         ) orelse return error.CrewFrameEmpty;
-        try frames.body.append(arena, placed.body);
+        try frames.body.append(arena, try placed.low());
         try frames.foot.append(arena, .{ placed.feet_x, placed.feet_up });
         try frames.ticks.append(arena, line.ticks);
         try frames.hand.append(arena, line.hand);

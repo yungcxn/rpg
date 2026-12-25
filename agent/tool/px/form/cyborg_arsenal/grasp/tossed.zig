@@ -1,7 +1,8 @@
-//! the foes that are thrown, the furrows and the smear of a swung thing
+//! the foes that are thrown
 
 const std = @import("std");
 const Canvas = @import("../../Canvas.zig");
+const cyborg_drawn = @import("cyborg_drawn");
 const kit = @import("../kit.zig");
 const palm_parts = @import("palm_parts.zig");
 
@@ -10,60 +11,11 @@ const Cast = palm_parts.Cast;
 const float = palm_parts.float;
 const ground = palm_parts.ground;
 
-pub const shell = [_]Color{ .ink, .wine, .rust, .orange, .sand };
+pub const Arc = cyborg_drawn.swept.Arc;
+pub const swing = cyborg_drawn.swept.swing;
 
-/// four furrows where fingertips went, hot at first
 pub fn furrows(c: Canvas, from: f64, to: f64, age: usize, lines: usize) void {
-    if (age > 52) return;
-    const long = (to - from) * @min(1, float(age + 1) / 5);
-    for (0..lines) |k| {
-        const y = ground - 2 + float(k) * 3;
-        var d: f64 = float(k * 5);
-        while (d < @abs(long) - float(k * 3)) : (d += 1) {
-            const cell: usize = @intFromFloat(d / 3);
-            if (palm_parts.noise(cell, k) > @min(0.8, 1.6 - float(age) / 32)) continue;
-            const x = from + d * std.math.sign(long);
-            const hot = age < 9 + cell / 5;
-            const warm: Color = if (hot) .orange else .wine;
-            c.put(x, y, if (hot and age < 5) .sand else warm);
-            if (cell % 2 == 0) c.put(x, y - 1, if (hot) .rust else .lime);
-        }
-    }
-}
-
-pub const Arc = struct {
-    r: [2]f64,
-    from: f64,
-    to: f64,
-    wide: f64,
-    ramp: []const Color,
-    seed: usize = 1,
-};
-
-/// the air behind a swung body: blunt and white where the body is, strands that thin out to the
-/// start; eaten from the start as it ages. `half` draws only the part behind or before him
-pub fn swing(c: Canvas, about: [2]f64, own: Arc, age: usize, half: enum { all, back, front }) void {
-    const gone = float(age) / 9;
-    // its last end would be a bare block
-    if (gone > 0.7) return;
-    const long = @abs(own.to - own.from);
-    const steps: usize = @intFromFloat(@max(8, long * (own.r[0] + own.r[1])));
-    for (0..steps) |k| {
-        const u = float(k) / float(steps);
-        if (u < gone) continue;
-        const a = own.from + (own.to - own.from) * u;
-        if (half != .all and (@sin(a) < 0) != (half == .back)) continue;
-        const wide = own.wide * (0.12 + 0.88 * u) * (1 - gone * 0.7);
-        var s = -wide / 2;
-        while (s <= wide / 2) : (s += 0.5) {
-            const lane: usize = @intFromFloat(@floor((s / own.wide + 0.5) * 7));
-            if (palm_parts.noise(lane, own.seed) * 0.7 > u + 0.15 - gone * 0.5) continue;
-            const edge = @abs(s) / @max(1, own.wide) * 1.7 + (1 - u) * 1.0 + gone * 0.7;
-            const tone: usize = @intFromFloat(@min(float(own.ramp.len - 1), edge * 2.1));
-            const x = about[0] + @cos(a) * (own.r[0] + s);
-            c.put(x, about[1] + @sin(a) * (own.r[1] + s), own.ramp[tone]);
-        }
-    }
+    cyborg_drawn.swept.furrows(c, from, to, ground, .{ .age = age, .lines = lines });
 }
 
 /// a small foe with weight: struck it flies, falls, slides, gets up

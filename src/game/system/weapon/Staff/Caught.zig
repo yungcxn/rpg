@@ -93,8 +93,8 @@ pub fn gathers(self: *const Caught) bool {
     } else false;
 }
 
-/// a tick of each; `turns`: the wheel still goes round
-pub fn step(self: *Caught, scene: Scene, turns: bool) void {
+/// a tick of each; `stabs`: the wheel's move goes on; `turns`: the wheel still goes round
+pub fn step(self: *Caught, scene: Scene, stabs: bool, turns: bool) void {
     for (&self.shots) |*shot| {
         if (shot.phase == .none) continue;
         shot.age += 1;
@@ -116,7 +116,10 @@ pub fn step(self: *Caught, scene: Scene, turns: bool) void {
                     Voice.say(scene, "back", shot.level, 0);
                 }
             },
-            .gathers => if (shot.age >= gather_ticks) shot.enter(.flies),
+            // the stab that would fling them was cut
+            .gathers => if (!stabs) shot.enter(.lies) else if (shot.age >= gather_ticks) {
+                shot.enter(.flies);
+            },
             .flies => {
                 const speed: f32 = if (shot.level == 2) flung_speed else thrown_speed;
                 for (&shot.at, shot.way) |*at, way| at.* += way * speed;

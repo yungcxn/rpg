@@ -67,6 +67,8 @@ const kind_files = std.EnumArray(entity_mob.Kind, type).init(.{
     .hellhound = @import("mob/hellhound.zig"),
     .gunslinger = @import("mob/gunslinger.zig"),
     .wolves = @import("mob/wolves.zig"),
+    .vultures = @import("mob/vultures.zig"),
+    .beekeeper = @import("mob/beekeeper.zig"),
 });
 
 pub const eye = eye: {
@@ -115,18 +117,18 @@ pub const bar_w = 10;
 pub const bar_dy = 2;
 pub const fade_ticks = 16;
 
-fn seen_of(game: *const Game) MobSeen {
+fn seen_of(game: *const Game, i: usize) MobSeen {
     return .{
         .mobs = &game.mobs,
         .statuses = &game.statuses,
-        .tick = game.tick,
+        .tick = game.statuses.shown_tick(.mob(i), game.tick),
         .player = &game.player,
         .grip = game.grip,
     };
 }
 
 pub fn sprite(game: *const Game, i: usize) layout.Sprite {
-    const seen = seen_of(game);
+    const seen = seen_of(game, i);
     return switch (game.mobs.kind[i]) {
         inline else => |kind| if (comptime is_packed(kind))
             posed.sprite(kind, &game.mobs, i, kind_files.get(kind).stance(seen, i))
@@ -140,7 +142,7 @@ pub fn sprite(game: *const Game, i: usize) layout.Sprite {
 pub fn deep(game: *const Game, i: usize) f32 {
     return switch (game.mobs.kind[i]) {
         inline else => |kind| if (comptime is_packed(kind))
-            lowered(kind_files.get(kind).stance(seen_of(game), i))
+            lowered(kind_files.get(kind).stance(seen_of(game, i), i))
         else
             0,
     };
@@ -155,7 +157,7 @@ pub fn own_light(game: *const Game, i: usize) ?layout.Light {
     return switch (game.mobs.kind[i]) {
         inline else => |kind| {
             const file = kind_files.get(kind);
-            return if (@hasDecl(file, "light")) file.light(seen_of(game), i) else null;
+            return if (@hasDecl(file, "light")) file.light(seen_of(game, i), i) else null;
         },
     };
 }
@@ -165,7 +167,7 @@ pub fn add_beside(sorted: *Sorted, game: *const Game, i: usize) void {
     switch (game.mobs.kind[i]) {
         inline else => |kind| {
             const file = kind_files.get(kind);
-            if (@hasDecl(file, "add")) file.add(sorted, seen_of(game), i);
+            if (@hasDecl(file, "add")) file.add(sorted, seen_of(game, i), i);
         },
     }
 }
@@ -178,7 +180,7 @@ pub fn skins(game: *const Game, i: usize, out: *[most_skins]layout.Sprite) usize
     return switch (game.mobs.kind[i]) {
         inline else => |kind| {
             const file = kind_files.get(kind);
-            return if (@hasDecl(file, "skins")) file.skins(seen_of(game), i, out) else 0;
+            return if (@hasDecl(file, "skins")) file.skins(seen_of(game, i), i, out) else 0;
         },
     };
 }

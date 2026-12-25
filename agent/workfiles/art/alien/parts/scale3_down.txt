@@ -1,0 +1,323 @@
+beat breath 0,0 0,0 0,0 0,1 0,1 0,1 0,0 0,0
+beat lag 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,0
+beat sway 0,0 0,1 0,1 0,1 0,0 0,0 0,-1 0,-1
+beat arms 0,0 0,0 0,0 0,1 0,1 0,1 0,1 0,0
+light 1 yWWyyyyy
+light 2 yyWWyyyy
+light 3 yyyWWyyy
+light 4 yyyyWWyy
+light 5 yyyyyWWy
+light A yyWWWyyg
+light B gyyWWWyy
+light C ygyyWWWy
+light D yygyyWWW
+light E WyygyyWW
+light F WWyygyyW
+light G WWWyygyy
+light H yWWWyygy
+light 6 sssssskk
+light 7 ooooookk
+beat swim0 0,0 1,0 2,0 3,-1 4,-1 5,-1 6,-1 7,-1
+beat swim1 0,0 1,0 2,0 3,0 4,0 5,0 6,0 6,0
+beat swim2 0,0 1,0 2,0 3,0 4,0 5,0 5,0 6,0
+beat swim3 0,0 1,0 2,1 3,1 4,1 4,1 5,1 6,1
+beat swim4 0,0 1,0 1,1 2,1 3,1 3,1 4,2 5,2
+beat swim5 0,0 0,1 1,2 2,2 2,2 3,3 3,4 4,4
+beat swim6 0,0 1,1 1,1 1,2 1,3 1,3 1,4 1,5
+beat swim7 0,0 0,0 0,1 0,2 -1,2 -1,3 -1,3 -2,4
+beat swim8 0,0 0,1 -1,1 -1,2 -2,2 -2,2 -3,3 -3,3
+beat swim9 0,0 -1,0 -1,0 -2,1 -2,1 -3,1 -3,1 -4,1
+beat swim10 0,0 -1,0 -1,0 -2,0 -2,0 -2,0 -3,0 -3,0
+beat swim11 0,0 0,0 -1,0 -1,0 -1,0 -1,0 -1,0 -1,0
+beat swim12 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0
+beat swim13 0,0 -1,0 -1,0 -2,1 -3,1 -4,2 -5,2 -7,3
+beat swim14 0,0 -1,0 -2,0 -2,0 -3,0 -4,0 -6,0 -7,0
+beat swim15 0,0 0,0 -1,0 -2,0 -3,-1 -3,-2 -4,-2 -5,-3
+beat swim16 0,0 -1,-1 -1,-2 -1,-2 -1,-3 -1,-4 -1,-4 0,-5
+beat swim17 0,0 1,-1 1,-1 2,-2 3,-3 4,-3 4,-3 5,-3
+beat swim18 0,0 1,0 2,-1 2,-1 3,-1 4,-1 5,-1 6,-1
+beat swim19 0,0 1,0 2,0 2,0 3,0 4,0 5,0 5,0
+beat swim20 0,0 1,0 2,0 3,0 4,0 4,0 5,0 6,0
+beat swim21 0,0 1,0 2,0 3,0 3,0 4,0 5,0 6,0
+beat swim22 0,0 1,0 2,0 2,1 3,1 4,1 4,1 5,1
+beat swim23 0,0 0,0 1,0 1,1 2,1 2,1 3,1 3,2
+beat swim24 0,0 1,0 1,1 1,1 2,2 2,2 2,2 3,3
+beat swim25 0,0 0,0 0,1 1,1 1,2 1,2 1,3 1,4
+beat swim26 0,0 0,1 0,1 0,1 0,2 0,2 -1,2 -1,3
+beat swim27 0,0 0,0 0,1 -1,1 -1,2 -1,2 -2,2 -2,2
+beat swim28 0,0 -1,0 -1,0 -1,0 -2,0 -2,0 -2,1 -2,1
+beat swim29 0,0 0,0 0,0 -1,0 -1,0 -1,0 -2,0 -2,0
+beat swim30 0,0 -1,0 -1,0 -1,0 -2,0 -2,0 -2,0 -2,0
+beat swim31 0,0 -1,0 -1,0 -1,0 -1,0 -1,0 -2,0 -2,0
+beat swim32 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0
+beat swim33 0,0 -1,0 -1,0 -1,-1 -1,-1 0,-2 0,-3 1,-3
+beat swim34 0,0 1,0 1,0 2,0 3,-1 4,-1 5,-1 6,-1
+beat swim35 0,0 1,0 2,0 3,0 4,0 5,0 6,0 7,0
+beat swim36 0,0 1,0 1,0 3,0 4,0 4,0 5,0 6,0
+beat swim37 0,0 1,0 2,0 2,0 4,0 4,0 5,0 6,0
+beat swim38 0,0 1,0 2,0 2,0 3,0 4,1 4,1 5,1
+beat swim39 0,0 1,0 1,1 2,1 3,1 3,2 3,2 4,2
+beat swim40 0,0 1,0 1,0 1,0 1,1 1,1 2,1 2,2
+beat swim41 0,0 0,1 0,1 0,1 0,2 0,2 -1,2 -1,3
+beat swim42 0,0 0,0 0,0 0,1 -1,1 -1,1 -1,2 -1,2
+beat swim43 0,0 0,0 0,1 -1,1 -1,1 -1,1 -1,1 -1,1
+beat swim44 0,0 0,0 -1,0 -1,0 -1,0 -2,0 -2,0 -2,0
+beat swim45 0,0 -1,0 -1,0 -1,0 -1,0 -2,0 -2,0 -2,0
+beat swim46 0,0 0,0 -1,0 -1,0 -1,0 -1,0 -1,0 -1,0
+part tail at 15 32 move sway z 0
+................nnk
+................nkk
+...............nnkk
+..............nnkk.
+..............nkk..
+.............nnk...
+kn.........nnkkk...
+.knn......nnkk.....
+..kknnnnnnkkk......
+....kkkkkkk........
+......k............
+part legs at 25 33 z 2
+....nn..nkk...
+...nnnk.nkk...
+...nnkk.nnkk..
+..nnnk..nnkk..
+..nnkk...nnkk.
+..nnk.....nkk.
+..nnk.....nkk.
+..nnk....nnk..
+...nk....nk...
+...nn....nk...
+...nn.....nk..
+nnnnk....nnn..
+nnnnn....nnnnn
+part body at 28 18 move breath z 4
+..nkkkk..
+.nnkkkkk.
+nnnkkkkkk
+nnnkkkkkk
+nnnkkkkkk
+nnnkkkkkk
+nnnkkkkkk
+.nnkkkkk.
+.nnkkkkk.
+.nnkkkkk.
+.nnnkkkk.
+..nnkkk..
+..nnkkk..
+..nnkkk..
+..nnkkk..
+..nnkkk..
+..nnkkk..
+..nnkkk..
+...nkk...
+part head at 26 10 move lag z 6
+.....n.....
+....nnk....
+...nnnnn...
+..nnngnnn..
+.nnnggnnnn.
+gnnnggnnnng
+ggnnngnnngg
+gggngggnggg
+bkgggggggkn
+bsskgggkssn
+bbkokgkokbn
+.bbkkbkkbn.
+.nbbbybbbn.
+..bbkbkbn..
+.nkWkWkWkn.
+..nbbbbnn..
+...nbbnn...
+part armL at 12 20 move arms z 5
+...............k..
+..............knk.
+.............knnnk
+............knnnk.
+..........kknnkk..
+.........knnnkk...
+........knnnk.....
+......kknnnk......
+..kkkknnnkk.......
+.knnnnnkk.........
+kWnnnnk...........
+.knnkk............
+kWnkWk............
+.kWkk.............
+..k...............
+part armR at 36 20 move arms z 5
+.k............
+knk...........
+knnk..........
+kknnk.........
+.kknnk........
+..kknnk.......
+...kknnk......
+....kknnk.....
+.....kknnk....
+......kknnkk..
+.......kknnnk.
+........knnnWk
+.........knnk.
+........kWknWk
+.........kkWk.
+...........k..
+part loose0 at 16 18 move swim0 z -1
+gyA
+.n.
+part loose1 at 24 17 move swim1 z -1
+gyB
+.n.
+part loose2 at 31 17 move swim2 z -1
+gyC
+.n.
+part loose3 at 38 17 move swim3 z -1
+gyE
+.n.
+part loose4 at 45 18 move swim4 z 9
+ggF
+.n.
+part loose5 at 51 20 move swim5 z 9
+ng.
+gg.
+..G
+part loose6 at 55 25 move swim6 z 9
+ng.
+gg.
+..H
+part loose7 at 56 31 move swim7 z 9
+.n
+gg
+.A
+part loose8 at 54 35 move swim8 z 9
+.gn
+.gg
+B..
+part loose9 at 51 38 move swim9 z 9
+.gn
+.gg
+C..
+part loose10 at 47 39 move swim10 z 9
+Dgg
+.n.
+part loose11 at 44 39 move swim11 z 9
+Dgg
+.n.
+part loose12 at 42 38 move swim12 z 9
+Dgg
+.n.
+part loose13 at 30 31 move swim13 z -1
+.gn
+.gy
+A..
+part loose14 at 22 34 move swim14 z -1
+Cyg
+.n.
+part loose15 at 14 34 move swim15 z -1
+Dyg
+.n.
+part loose16 at 9 30 move swim16 z -1
+F..
+.yg
+.gn
+part loose17 at 9 24 move swim17 z -1
+..H
+gy.
+ng.
+part loose18 at 15 21 move swim18 z -1
+gyA
+.n.
+part loose19 at 22 20 move swim19 z -1
+gyB
+.n.
+part loose20 at 28 20 move swim20 z -1
+gyD
+.n.
+part loose21 at 34 20 move swim21 z -1
+gyE
+.n.
+part loose22 at 40 20 move swim22 z -1
+ggF
+.n.
+part loose23 at 46 21 move swim23 z 9
+ggG
+.n.
+part loose24 at 50 23 move swim24 z 9
+ng.
+gg.
+..H
+part loose25 at 53 26 move swim25 z 9
+ng.
+gg.
+..A
+part loose26 at 54 30 move swim26 z 9
+.n
+gg
+.B
+part loose27 at 53 33 move swim27 z 9
+.gn
+.gg
+C..
+part loose28 at 51 36 move swim28 z 9
+.gn
+.gg
+C..
+part loose29 at 48 37 move swim29 z 9
+Dgg
+.n.
+part loose30 at 46 37 move swim30 z 9
+Dgg
+.n.
+part loose31 at 44 37 move swim31 z 9
+Egg
+.n.
+part loose32 at 42 37 move swim32 z 9
+Egg
+.n.
+part loose33 at 11 28 move swim33 z -1
+G..
+.yg
+.gn
+part loose34 at 12 24 move swim34 z -1
+..A
+gy.
+ng.
+part loose35 at 19 23 move swim35 z -1
+gyB
+.n.
+part loose36 at 27 23 move swim36 z -1
+gyD
+.n.
+part loose37 at 34 23 move swim37 z -1
+gyE
+.n.
+part loose38 at 41 23 move swim38 z -1
+ggG
+.n.
+part loose39 at 46 24 move swim39 z 9
+ggH
+.n.
+part loose40 at 50 27 move swim40 z 9
+ng.
+gg.
+..A
+part loose41 at 52 29 move swim41 z 9
+.n
+gg
+.B
+part loose42 at 51 32 move swim42 z 9
+.gn
+.gg
+C..
+part loose43 at 49 34 move swim43 z 9
+.gn
+.gg
+D..
+part loose44 at 47 35 move swim44 z 9
+Egg
+.n.
+part loose45 at 45 35 move swim45 z 9
+Egg
+.n.
+part loose46 at 43 35 move swim46 z 9
+Fgg
+.n.

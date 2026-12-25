@@ -32,12 +32,17 @@ pub fn Held(
 
         /// the next set found, in order, the one in hand when there is no other
         pub fn next(self: *const Self) Set {
-            const from: usize = @backingInt(self.set);
+            return self.after(self.set);
+        }
+
+        /// the next set found after `last`, itself when there is no other
+        pub fn after(self: *const Self, last: Set) Set {
+            const from: usize = @backingInt(last);
             for (1..sets.len) |step| {
                 const set = sets[(from + step) % sets.len];
                 if (self.levels.get(set) > 0) return set;
             }
-            return self.set;
+            return last;
         }
 
         /// the set a class is, null for any other form's or hand's

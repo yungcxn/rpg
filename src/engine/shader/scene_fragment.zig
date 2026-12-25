@@ -97,7 +97,8 @@ fn map_texel(x: i32, y: i32) u32 {
     const ty = uy / layout.tile_px;
     const cells = fetch.texel(u32, map, .{ @bitCast(tx), @bitCast(ty) });
     var word = cell_texel(cells[1], tx, ty, ux % layout.tile_px, uy % layout.tile_px);
-    if (layout.get(Texel, "index", word) == 0) {
+    const is_open = layout.get(Texel, "index", word) == 0;
+    if (is_open) {
         word = cell_texel(cells[0], tx, ty, ux % layout.tile_px, uy % layout.tile_px);
     }
     if (layout.get(Texel, "shimmer", word) != 0) {
@@ -106,15 +107,22 @@ fn map_texel(x: i32, y: i32) u32 {
         const drawn = water.still(index, if (is_whole) cells[1] else 0, ux, uy);
         word = (word & ~layout.put(Texel, "index", 15)) | layout.put(Texel, "index", drawn);
     }
-    if (layout.get(layout.Cell, "sway", cells[0]) == 0) return word;
-    return flooded(word, x, y);
+    if (layout.get(layout.Cell, "sway", cells[0]) != 0) {
+        return flooded(word, water.corners_at(x, y), x, y);
+    }
+    const stays_dry = layout.get(layout.Cell, "sway", cells[1]) != 0 and
+        layout.get(layout.Cell, "present", cells[1]) != 0;
+    if (!stays_dry or !is_open) return word;
+    const is_west = ux % layout.tile_px < layout.tile_px / 2;
+    const beside: i32 = if (is_west) -layout.tile_px else layout.tile_px;
+    return flooded(word, water.corners_at(x + beside, y), x, y);
 }
 
-// the tide over a texel of the map
-fn flooded(word: u32, x: i32, y: i32) u32 {
+// the tide over a texel of the map, `corners` its ground's
+fn flooded(word: u32, corners: u32, x: i32, y: i32) u32 {
     const index = layout.get(Texel, "index", word);
     const is_creek = layout.get(Texel, "shimmer", word) != 0;
-    const wet = water.over(index, is_creek, water.corners_at(x, y), @bitCast(x), @bitCast(y));
+    const wet = water.over(index, is_creek, corners, @bitCast(x), @bitCast(y));
     if (wet == index) return word;
     return layout.put(Texel, "index", wet);
 }
@@ -135,12 +143,15 @@ fn tinted(word: u32, tint_bits: u32) u32 {
     return (word & ~layout.put(Texel, "index", 15)) | layout.put(Texel, "index", tint);
 }
 
-// the texel in the second look where the 4x4 dither of the sprite's own px keeps its `mix`
+// the texel in the second look where the 4x4 dither of the sprite's own px keeps its `mix`, a
+// stiff sprite's in its own look
 fn mixed(word: u32, x: i32, y: i32, mix: u32) u32 {
     const column = @as(u32, @bitCast(x)) & 3;
     const row = @as(u32, @bitCast(y)) & 3;
     if (dither.bayer4(column, row) >= mix) return word;
-    const index = lights.buffer.remaps.mix.get(layout.get(Texel, "index", word));
+    const own = layout.get(Texel, "index", word);
+    const remaps = &lights.buffer.remaps;
+    const index = if (mix == layout.mix_stiff) remaps.stiff.get(own) else remaps.mix.get(own);
     return (word & ~layout.put(Texel, "index", 15)) | layout.put(Texel, "index", index);
 }
 
@@ -222,5 +233,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     if (!is_map and !flat) lift = sprite.lift(ny, quad);
     const status = tint_in.* >> layout.status_shift & 7;
     const ground = gbuf.put("ground", @intFromBool(is_map or flat));
-    gbuf_out.* = gbuf.encode(surface_bits(near, quad, status) | ground, lift);
+    const drawn_in_shade = tint_in.* >> layout.shade_drawn_shift & 1;
+    const shade = gbuf.put("shade_drawn", drawn_in_shade);
+    gbuf_out.* = gbuf.encode(surface_bits(near, quad, status) | ground | shade, lift);
 }

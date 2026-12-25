@@ -86,31 +86,31 @@ step 60
 # the werewolf after its change (the moon-ring worn in the active left slot)
 give moon_ring
 tap morph
-step 120
+step 180
 golden wolf
-# the wolf's claw rake at contact, facing right (assets/blades/claws_*.txt)
+# his rake as it lands, facing right, on into the sod
 tap attack
-step 6
+step 16
 golden wolf_claws
-step 30
-# facing down: the paw out low beside the hip, the marks from it, the hit glint
+step 54
+# facing down
 tap down
 step 20
 tap attack
-step 6
+step 18
 golden wolf_claws_down
-step 30
-# the pounce facing down out of a run (heavy standing howls): its own two paw rake
+step 72
+# he falls on them out of a run, both paws
 hold down run
 step 20
 tap heavy
-step 16
-golden wolf_pounce_down
+step 24
+golden wolf_falls_down
 release
-step 30
+step 96
 # the side roll facing right, upside down (the tumble's frame 3), the traveler again
 tap morph
-step 60
+step 90
 tap right
 step 1
 tap roll
@@ -393,3 +393,20 @@ golden water_sea
 tp 540 111
 step 66
 golden water_lake
+# the land's map (view/ui/land_map.zig): black around it, the dot where he stands
+tap map
+step 4
+golden land_map
+tap map
+step 2
+# under a bridge no shadow of its rail falls on the shade its picture already has
+clock 12
+tide 0.25 0
+tp 634 604
+step 66
+golden bridge_shade
+# full flood: the water comes up to the stairs' rails
+tide 0 0.5
+tp 546 838
+step 66
+golden stairs_flood

@@ -6,8 +6,8 @@ import sys, re, glob, os; os.chdir(os.path.join(os.path.dirname(os.path.abspath(
 import numpy as np
 from multiprocessing import Pool
 from PIL import Image
-Image.MAX_IMAGE_PIXELS = None; WIDE = ('bone', 'swap', 'morph', 'clawfx', 'nightfx', 'jawfx'); W = 1024
-FILES = 'base claws night jaw tree stand bone grave howl ring hound swap morph clawfx nightfx jawfx'.split()
+Image.MAX_IMAGE_PIXELS = None; WIDE = ('bone', 'swap', 'morph', 'clawfx', 'nightfx', 'jawfx', 'treefx', 'bonefx', 'howlfx', 'ringfx', 'swapfx', 'morphfx'); W = 1024
+FILES = 'base claws night jaw tree stand bone grave howl ring hound swap morph clawfx nightfx jawfx treefx bonefx howlfx ringfx swapfx morphfx'.split()
 def codes(p, pal):
     im = np.array(Image.open(p).convert('RGBA')); v = (im[..., 0].astype(np.uint32) << 16 | im[..., 1].astype(np.uint32) << 8 | im[..., 2]) + 1; v[im[..., 3] == 0] = 0
     for c in np.unique(v): c and pal.setdefault(int(c), len(pal) + 1)

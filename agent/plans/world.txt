@@ -47,6 +47,8 @@ build of the wide land (in main since 2026-12-24):
   picked pictures have 2 to 5 things a view. compose.py loose_trees() (about 2200, thick and bare
   stretches, off fights, ways, rims and all map.zig puts down), sow.zig tall flowers by region
   (walked through, no list), beds of small plants 7 x 5 tiles. MAP_ZIG names the map.zig it reads.
+  any new place in map.zig moves all 2000 of them (one shuffled run, seen 12-25): run it for a new
+  floor and take map_floor.png alone, or give each tile its own hash first.
 - built.standing lies by its keys, never by lowest px: find in it with Stand.keyed only.
 - places.txt has lamps, bushes and rocks at one spot a group; the east road sign needs new words.
 - terrain blocks (view/scene.zig add_blocks, terrain.zig) stay for the placed plateaus and are

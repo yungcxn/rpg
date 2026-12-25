@@ -33,7 +33,7 @@ pub fn lay(
         bits.ticks = frame_ticks;
     }
     picture.cell = @bitCast(bits);
-    try flats.append(gpa, cell.flat(picture));
+    try flats.append(gpa, cell.flat(cell.feet_x(picture, layout.shade_drawn)));
 }
 
 // the picture is cut along the bank as the table says it: said wrong, water would lie on grass

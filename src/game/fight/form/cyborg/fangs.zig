@@ -69,7 +69,7 @@ fn chained(comptime spec: combat.Spec, comptime next: combat.Move) combat.Spec {
 
 fn drag(comptime pace: f64) combat.Spec {
     var spec = own(0, 10, 8);
-    spec.niche = .{ .walk = fixed.sub(pace), .drain = 2 };
+    spec.niche = .{ .walk = fixed.sub(pace), .drain = 8 };
     return spec;
 }
 

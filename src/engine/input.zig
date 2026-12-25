@@ -38,6 +38,7 @@ pub const Key = enum {
     t,
     u,
     b,
+    m,
 };
 
 pub const PadButton = enum {

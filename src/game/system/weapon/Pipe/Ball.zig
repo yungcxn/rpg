@@ -15,6 +15,7 @@ r: f32 = 0,
 // skins grown together, each may hold a foe
 count: u8 = 0,
 taken: [3]?u8 = @splat(null),
+strays: [3]u8 = @splat(0),
 more: bool = false,
 // the line ran through it: the skins go one after the other
 cracked: bool = false,
@@ -26,6 +27,7 @@ const SheetStrip = @import("engine:sheet/Strip.zig");
 const Scene = @import("../../Scene.zig");
 const Pipe = @import("../Pipe.zig");
 const Bubble = @import("Bubble.zig");
+const foe = @import("../foe.zig");
 const arm_sound = @import("../arm_sound.zig");
 
 pub const State = enum { none, flies, rolls, lies };
@@ -47,6 +49,8 @@ const stands_ticks = 8;
 const roll_pitch = Mixer.pitch_of(-3);
 const join_pitches = [3]i8{ 0, Mixer.pitch_of(-3), Mixer.pitch_of(-5) };
 const skin_damage = 22;
+/// ticks one may take from beside the ball into its seat
+const comes_most = 40;
 /// the ball's middle over the ground as it flies
 pub const flies_high = 13;
 
@@ -116,13 +120,15 @@ fn flies(self: *Ball, pipe: *Pipe, scene: Scene) void {
         pipe.hot(scene, i, 12, 2, 13, "splash1");
         return pipe.lay(scene, i, 1);
     }
-    if (!Pipe.fits(scene.mobs, i)) {
+    if (!Pipe.closes(scene.mobs, i)) {
         self.state = .none;
         const damage = scene_damage(self.level);
         if (pipe.breaks(scene, i, 2, "burst")) return pipe.hot(scene, i, damage, 6, 15, "burst");
         return pipe.hot(scene, i, damage, 6, 15, "hotburst");
     }
-    if (self.level == 1) return self.bursts(pipe, scene, scene_damage(1));
+    if (self.level == 1 or !foe.takes(scene, i)) {
+        return self.bursts(pipe, scene, scene_damage(self.level));
+    }
     self.take(scene, i);
     self.tick = scene.tick;
     self.state = if (self.level == 2) .rolls else .lies;
@@ -133,8 +139,9 @@ fn scene_damage(level: u2) u16 {
 }
 
 fn take(self: *Ball, scene: Scene, i: usize) void {
-    for (&self.taken) |*held| if (held.* == null) {
+    for (&self.taken, &self.strays) |*held, *strays| if (held.* == null) {
         held.* = @intCast(i);
+        strays.* = 0;
         break;
     };
     self.count = @max(1, self.count);
@@ -153,9 +160,9 @@ pub fn seat(self: *const Ball, k: usize) [2]f32 {
 }
 
 fn carry(self: *Ball, scene: Scene) void {
-    for (&self.taken, 0..) |*held, k| if (held.*) |i| {
+    for (&self.taken, &self.strays, 0..) |*held, *strays, k| if (held.*) |i| {
         const at = .{ self.at[0] + self.seat(k)[0], self.at[1] };
-        if (scene.mobs.alive(i)) Bubble.hold_at(scene, i, at) else held.* = null;
+        if (!Bubble.hold_at(scene, i, at, strays, comes_most)) held.* = null;
     };
 }
 
@@ -182,7 +189,7 @@ fn lies(self: *Ball, pipe: *Pipe, scene: Scene) void {
         self.count = @min(3, self.count + 1);
         pipe.show(scene, .{ .kind = .clink, .at = self.at, .high = 14 });
         Pipe.sound_bent(scene, "crack", self.at, 0, join_pitches[self.count - 1]);
-        if (self.meets(scene, self.r + 28)) |i| if (Pipe.fits(scene.mobs, i)) self.take(scene, i);
+        if (self.meets(scene, self.r + 28)) |i| if (Pipe.closes(scene.mobs, i)) self.take(scene, i);
     };
     const age = scene.tick - self.tick;
     const goal = grown[self.count - 1];

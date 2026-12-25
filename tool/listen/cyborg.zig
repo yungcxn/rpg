@@ -12,11 +12,15 @@ const arms = [_]Arm{
     .{ .name = "iron" },
     .{ .name = "wheel", .light = "tap attack\nstep 50\ntap attack\nstep 90\n" },
     .{ .name = "umbrella", .heavy = shield },
+    .{ .name = "thrower", .light = "tap attack\nstep 26\n" ++ taps, .heavy = tower },
 };
 const taps = Clip.times("tap attack\nstep 28\n", 5);
 // three shots kept, then let go
 const shield = "shoot bullet 60 0\nstep 1\nshoot bullet 60 0\nstep 1\nshoot bullet 60 0\n" ++
     "hold heavy\nstep 40\nrelease heavy\nstep 100\n";
+// the one before him on the palm, felled as it leans ahead
+const tower = "spawn crab 511 589 1\nmob 1 recover 60000\nstep 2\n" ++
+    "hold heavy\nstep 90\nrelease heavy\nstep 90\n";
 const held = "hold heavy\nstep 80\nrelease heavy\nstep 60\n";
 // a foe two tiles ahead on open grass, a new one each round
 const foe = "tp 510 589\nspawn crab 512 589 0\nmob 0 recover 60000\nstep 2\n";

@@ -88,10 +88,24 @@ RISE = [
     pose(62, 0, (0, 0), (40, 70, 6, 84), -1.0, (-40, -30), 20),
     pose(36, -8, (0, 0), (10, 100, -66, 104), -4.4, (-30, -60), 10),
 ]
+# his tower came down on him: his knees give, off his feet; on his back, his legs after him; up
+FLOORED = [
+    pose(10, -10, (-176, -30), (40, 60, -66, 100), -4.6, (-160, -40), 10),
+    pose(-48, 10, (-130, -20), (-30, 30, -64, 40), 0.6, (-110, -20), -40, -20),
+]
+LIES = [
+    pose(-88, 0, (-30, -20), (4, 14, -14, 20), -3.0, (40, -20), 0, 0),
+    pose(-80, 0, (-110, -20), (-50, 20, -74, 40), -2.4, (-130, -20), 0, 0),
+]
+SITS = [
+    pose(-34, 0, (40, -10), (-60, 30, -84, 70), -4.0, (50, -10), -10, 0),
+    pose(36, -8, (0, 0), (10, 100, -66, 104), -4.4, (-30, -60), 10),
+]
 HEEL = [heel(step) for step in range(14)] + RISE
 POSES = {
     "hn_club": CLUB, "hn_drag": DRAG, "hn_sole": SOLE, "hn_hurl": HURL, "hn_heel": HEEL,
     "hn_under": UNDER, "hn_carry": CARRY, "hn_tower": TOWER, "hn_guard": GUARD,
+    "hn_floored": FLOORED, "hn_lies": LIES, "hn_sits": SITS,
 }
 
 made = B.shots(POSES, bare=POSES)

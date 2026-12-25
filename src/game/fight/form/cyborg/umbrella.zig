@@ -141,4 +141,7 @@ pub const stances: std.EnumArray(Stance, ?*const Body) = .init(.{
     .caught = null,
     .braced = &art_form_cyborg_umbrella.braced,
     .heels = &art_form_cyborg_umbrella.heels,
+    .bears = null,
+    .leans_back = null,
+    .leans_ahead = null,
 });

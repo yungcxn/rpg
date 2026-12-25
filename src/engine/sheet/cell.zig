@@ -84,6 +84,16 @@ pub fn feet_up(s: layout.Sprite, px: i6) layout.Sprite {
     return out;
 }
 
+/// drawn `px` higher, its shadow still thrown from the ground it is over
+pub fn off_ground(s: layout.Sprite, px: f32) layout.Sprite {
+    const size: layout.Size = @bitCast(s.size);
+    const up = @round(px);
+    const stands = @as(f32, @floatFromInt(size.feet_up)) - up;
+    var out = feet_up(s, @intFromFloat(std.math.clamp(stands, -32, 31)));
+    out.y -= up;
+    return out;
+}
+
 pub fn feet_x(s: layout.Sprite, px: i5) layout.Sprite {
     var out = s;
     var size: layout.Size = @bitCast(s.size);
@@ -96,7 +106,7 @@ pub fn feet_x(s: layout.Sprite, px: i5) layout.Sprite {
 pub fn buried(s: layout.Sprite) layout.Sprite {
     var out = s;
     var sheet_cell: layout.Cell = @bitCast(s.cell);
-    std.debug.assert(sheet_cell.frames_minus1 == 0);
+    std.debug.assert(sheet_cell.frames_minus1 == 0 or layout.body_of(s) != null);
     sheet_cell.axis_y = true;
     out.cell = @bitCast(sheet_cell);
     return out;
@@ -115,6 +125,20 @@ pub fn unlit(s: layout.Sprite) layout.Sprite {
     var size: layout.Size = @bitCast(s.size);
     size.unlit = true;
     out.size = @bitCast(size);
+    return out;
+}
+
+/// it stands still, in the look of a stiff one (Config.stiff)
+pub fn stiff(s: layout.Sprite) layout.Sprite {
+    var out = s;
+    var held: layout.Cell = @bitCast(s.cell);
+    // an animated cell's axis means its way through the sheet, a still one's that it is buried
+    if (held.frames_minus1 > 0) held.axis_y = false;
+    held.frames_minus1 = 0;
+    held.ticks = layout.mix_stiff;
+    held.tint = 0;
+    held.shimmer = false;
+    out.cell = @bitCast(held);
     return out;
 }
 

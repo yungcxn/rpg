@@ -1,0 +1,264 @@
+body 0 808 33 14 23
+body 1 793 33 15 23
+body 2 727 33 18 23
+body 3 411 33 21 24
+body 4 388 33 23 24
+body 5 486 59 14 21
+body 6 471 59 15 21
+body 7 437 59 17 21
+body 8 706 33 21 23
+body 9 684 33 22 23
+body 10 934 59 14 19
+body 11 918 59 16 19
+body 12 655 59 18 20
+body 13 59 59 24 22
+body 14 83 59 24 22
+body 15 900 59 18 19
+body 16 862 59 19 19
+body 17 636 59 19 20
+body 18 107 59 24 22
+body 19 131 59 24 22
+body 20 821 59 21 19
+body 21 799 59 22 19
+body 22 594 59 22 20
+body 23 155 59 24 22
+body 24 179 59 24 22
+body 25 776 59 23 19
+body 26 752 59 24 19
+body 27 570 59 24 20
+body 28 203 59 24 22
+body 29 227 59 24 22
+body 30 192 81 27 16
+body 31 881 59 19 19
+body 32 842 59 20 19
+body 33 616 59 20 20
+body 34 251 59 24 22
+body 35 275 59 24 22
+body 36 32 59 27 22
+body 37 0 33 27 26
+body 38 669 0 27 28
+body 39 329 0 28 29
+body 40 357 0 28 29
+body 41 640 0 29 28
+body 42 577 81 21 10
+body 43 907 0 33 26
+body 44 554 81 23 10
+body 45 535 0 35 28
+body 46 20 81 18 18
+body 47 437 81 20 13
+body 48 457 81 20 13
+body 49 477 81 20 13
+body 50 497 81 20 13
+body 51 499 0 36 28
+body 52 99 81 18 17
+body 53 570 0 35 28
+body 54 80 81 19 17
+body 55 605 0 35 28
+body 56 385 0 38 28
+body 57 758 81 22 8
+body 58 780 81 22 8
+body 59 802 81 22 8
+body 60 824 81 22 8
+body 61 846 81 22 8
+body 62 423 0 38 28
+body 63 461 0 38 28
+body 64 832 0 41 26
+body 65 942 81 24 7
+body 66 966 81 24 7
+body 67 990 81 24 7
+body 68 27 33 39 25
+body 69 66 33 39 25
+body 70 105 33 39 25
+body 71 144 33 36 25
+body 72 696 0 34 27
+body 73 730 0 34 27
+body 74 764 0 34 27
+body 75 180 33 34 25
+body 76 321 33 34 24
+body 77 798 0 34 27
+body 78 873 0 34 26
+body 79 214 33 34 25
+body 80 248 33 34 25
+body 81 355 33 33 24
+body 82 589 33 32 23
+body 83 906 33 32 22
+body 84 938 33 32 22
+body 85 621 33 32 23
+body 86 940 0 32 26
+body 87 264 0 33 29
+body 88 198 0 33 32
+body 89 0 0 33 33
+body 90 33 0 33 33
+body 91 66 0 33 33
+body 92 99 0 33 33
+body 93 132 0 33 33
+body 94 165 0 33 33
+body 95 231 0 33 32
+body 96 297 0 32 29
+body 97 972 0 32 26
+body 98 653 33 31 23
+body 99 970 33 32 22
+body 100 0 59 32 22
+body 101 405 59 32 21
+body 102 372 59 33 21
+body 103 338 59 34 21
+body 104 715 59 37 19
+body 105 528 59 42 20
+body 106 673 59 42 19
+body 107 948 59 43 18
+body 108 149 81 43 16
+body 109 598 81 40 8
+body 110 517 81 37 10
+body 111 408 81 15 14
+body 112 423 81 14 14
+body 113 392 81 16 14
+body 114 327 81 19 15
+body 115 307 81 20 15
+body 116 868 81 37 7
+body 117 362 81 15 15
+body 118 377 81 15 15
+body 119 346 81 16 15
+body 120 240 81 20 16
+body 121 219 81 21 16
+body 122 277 81 15 16
+body 123 292 81 15 16
+body 124 260 81 17 16
+body 125 60 81 20 17
+body 126 38 81 22 17
+body 127 134 81 15 17
+body 128 117 81 17 17
+body 129 0 81 20 18
+body 130 991 59 22 18
+body 131 500 59 14 21
+body 132 514 59 14 21
+body 133 454 59 17 21
+body 134 319 59 19 22
+body 135 299 59 20 22
+body 136 638 81 40 8
+body 137 678 81 40 8
+body 138 718 81 40 8
+body 139 905 81 37 7
+body 140 822 33 14 23
+body 141 836 33 14 23
+body 142 745 33 16 23
+body 143 509 33 18 24
+body 144 452 33 19 24
+body 145 850 33 14 23
+body 146 864 33 14 23
+body 147 761 33 16 23
+body 148 471 33 19 24
+body 149 432 33 20 24
+body 150 561 33 14 24
+body 151 575 33 14 24
+body 152 545 33 16 24
+body 153 302 33 19 25
+body 154 282 33 20 25
+body 155 878 33 14 23
+body 156 892 33 14 23
+body 157 777 33 16 23
+body 158 527 33 18 24
+body 159 490 33 19 24
+in right 0 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:0,96,102 man2:1,95,102 man3:2,92,102 man4:3,89,101 man5:4,87,101
+in right 1 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:0,97,102 man2:1,96,102 man3:2,93,102 man4:3,90,101 man5:4,88,101
+in right 2 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:0,96,102 man2:1,95,102 man3:2,92,102 man4:3,89,101 man5:4,87,101
+in right 3 ticks 6 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:5,97,103 man2:6,96,103 man3:7,94,103 man4:8,90,102 man5:9,89,102
+in right 4 ticks 6 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:10,97,104 man2:11,96,104 man3:12,94,104 man4:13,88,103 man5:14,88,103
+in right 5 ticks 4 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:15,93,104 man2:16,93,104 man3:17,93,104 man4:18,88,103 man5:19,88,103
+in right 6 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:15,94,104 man2:16,94,104 man3:17,94,104 man4:18,89,103 man5:19,89,103
+in right 7 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:15,93,104 man2:16,93,104 man3:17,93,104 man4:18,88,103 man5:19,88,103
+in right 8 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:15,94,104 man2:16,94,104 man3:17,94,104 man4:18,89,103 man5:19,89,103
+in right 9 ticks 6 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:10,97,104 man2:11,96,104 man3:12,94,104 man4:13,88,103 man5:14,88,103
+in right 10 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:15,93,104 man2:16,93,104 man3:17,93,104 man4:18,88,103 man5:19,88,103
+in right 11 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:20,90,104 man2:21,90,104 man3:22,90,104 man4:23,88,103 man5:24,88,103
+in right 12 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:20,91,104 man2:21,91,104 man3:22,91,104 man4:23,89,103 man5:24,89,103
+in right 13 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:20,90,104 man2:21,90,104 man3:22,90,104 man4:23,88,103 man5:24,88,103
+in right 14 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:20,91,104 man2:21,91,104 man3:22,91,104 man4:23,89,103 man5:24,89,103
+in right 15 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:20,90,104 man2:21,90,104 man3:22,90,104 man4:23,88,103 man5:24,88,103
+in right 16 ticks 6 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:15,93,104 man2:16,93,104 man3:17,93,104 man4:18,88,103 man5:19,88,103
+in right 17 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:20,90,104 man2:21,90,104 man3:22,90,104 man4:23,88,103 man5:24,88,103
+in right 18 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:25,88,104 man2:26,88,104 man3:27,88,104 man4:28,88,103 man5:29,88,103
+in right 19 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:25,89,104 man2:26,89,104 man3:27,89,104 man4:28,89,103 man5:29,89,103
+in right 20 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:25,88,104 man2:26,88,104 man3:27,88,104 man4:28,88,103 man5:29,88,103
+in right 21 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:25,89,104 man2:26,89,104 man3:27,89,104 man4:28,89,103 man5:29,89,103
+in right 22 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:25,88,104 man2:26,88,104 man3:27,88,104 man4:28,88,103 man5:29,88,103
+in right 23 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:25,89,104 man2:26,89,104 man3:27,89,104 man4:28,89,103 man5:29,89,103
+in right 24 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:30,89,101 man1:31,92,104 man2:32,92,104 man3:33,92,104 man4:34,88,103 man5:35,88,103
+in right 25 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:36,89,95 man1:31,93,104 man2:32,93,104 man3:33,93,104 man4:34,89,103 man5:35,89,103
+in right 26 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:37,89,91 man1:31,92,104 man2:32,92,104 man3:33,92,104 man4:34,88,103 man5:35,88,103
+in right 27 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:38,89,89 man1:31,93,104 man2:32,93,104 man3:33,93,104 man4:34,89,103 man5:35,89,103
+in right 28 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:39,88,88 man1:31,92,104 man2:32,92,104 man3:33,92,104 man4:34,88,103 man5:35,88,103
+in right 29 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:40,88,87 man1:31,93,104 man2:32,93,104 man3:33,93,104 man4:34,89,103 man5:35,89,103
+in right 30 ticks 8 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:40,88,87 man1:31,92,104 man2:32,92,104 man3:33,92,104 man4:34,88,103 man5:35,88,103
+in right 31 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:41,88,88 front:42,93,96 man1:31,92,104 man2:32,92,104 man3:33,92,104 man4:34,88,103 man5:35,88,103
+in right 32 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:43,88,89 front:44,96,98 man1:31,92,104 man2:32,92,104 man3:33,92,104 man4:34,88,103 man5:35,88,103
+in right 33 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:45,90,95 front:46,103,105 man1:31,92,104 man2:32,92,104 man3:33,92,104 man4:34,88,103 man5:35,88,103
+in right 34 ticks 4 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:45,90,96 front:46,103,106 man1:47,92,112 man2:48,92,112 man3:48,92,112 man4:49,92,112 man5:50,92,112
+in right 35 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:51,89,97 front:52,103,108 man1:47,92,112 man2:48,92,112 man3:48,92,112 man4:49,92,112 man5:50,92,112
+in right 36 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:53,90,98 front:54,103,108 man1:47,92,112 man2:48,92,112 man3:48,92,112 man4:49,92,112 man5:50,92,112
+in right 37 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:55,90,98 front:54,103,108 man1:47,92,112 man2:48,92,112 man3:48,92,112 man4:49,92,112 man5:50,92,112
+in right 38 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:56,87,98 front:54,103,108 man1:57,94,117 man2:58,94,117 man3:59,94,117 man4:60,94,117 man5:61,94,117
+in right 39 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:62,87,98 front:54,103,108 man1:57,94,117 man2:58,94,117 man3:59,94,117 man4:60,94,117 man5:61,94,117
+in right 40 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:63,87,98 front:54,103,108 man1:57,94,117 man2:58,94,117 man3:59,94,117 man4:60,94,117 man5:61,94,117
+in right 41 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:64,86,100 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 42 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:68,88,101 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 43 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:69,88,101 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 44 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:70,88,101 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 45 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:71,88,101 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 46 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:72,87,99 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 47 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:73,87,99 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 48 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:74,87,99 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 49 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:75,87,101 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 50 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:76,87,102 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 51 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:75,87,101 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 52 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:74,87,99 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 53 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:73,87,99 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 54 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:77,87,99 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 55 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:78,87,100 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 56 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:79,87,101 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 57 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at front:80,87,101 man1:65,93,119 man2:66,93,119 man3:66,93,119 man4:66,93,119 man5:67,93,119
+in right 58 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:81,88,102
+in right 59 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:82,89,103
+in right 60 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:83,89,104
+in right 61 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:84,89,104
+in right 62 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:85,89,103
+in right 63 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:86,89,100
+in right 64 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:87,90,97
+in right 65 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:88,90,94
+in right 66 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:89,90,93
+in right 67 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:90,90,93
+in right 68 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:91,90,93
+in right 69 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:92,90,93
+in right 70 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:93,90,93
+in right 71 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:94,90,93
+back right 0 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:95,90,94
+back right 1 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:96,90,97
+back right 2 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:97,90,100
+back right 3 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:98,90,103
+back right 4 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:99,90,104
+back right 5 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:100,90,104
+back right 6 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:101,90,105
+back right 7 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:102,90,105
+back right 8 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:103,90,106
+back right 9 ticks 8 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:104,90,107
+back right 10 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:105,85,108
+back right 11 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:106,85,109
+back right 12 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:107,85,110
+back right 13 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:108,85,112
+back right 14 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:109,85,113 front:110,87,118 man1:111,97,113 man2:112,98,113 man3:113,96,113 man4:114,93,112 man5:115,92,112
+back right 15 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:109,85,113 front:116,87,121 man1:117,97,112 man2:118,97,112 man3:119,96,112 man4:120,92,111 man5:121,91,111
+back right 16 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:109,85,113 front:116,87,121 man1:122,97,111 man2:123,97,111 man3:124,95,111 man4:125,92,110 man5:126,90,110
+back right 17 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:109,85,113 front:116,87,121 man1:122,97,110 man2:127,97,110 man3:128,95,110 man4:129,92,109 man5:130,90,109
+back right 18 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:109,85,113 front:116,87,121 man1:122,97,108 man2:127,97,108 man3:128,95,108 man4:129,92,107 man5:130,90,107
+back right 19 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:109,85,113 front:116,87,121 man1:122,97,107 man2:127,97,107 man3:128,95,107 man4:129,92,106 man5:130,90,106
+back right 20 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:109,85,113 front:116,87,121 man1:122,97,106 man2:127,97,106 man3:128,95,106 man4:129,92,105 man5:130,90,105
+back right 21 ticks 4 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:109,85,113 front:116,87,121 man1:122,97,105 man2:127,97,105 man3:128,95,105 man4:129,92,104 man5:130,90,104
+back right 22 ticks 8 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:109,85,113 front:116,87,121 man1:10,98,101 man2:11,97,101 man3:12,95,101 man4:13,89,100 man5:14,89,100
+back right 23 ticks 6 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:109,85,113 front:116,87,121 man1:131,100,101 man2:132,100,101 man3:133,97,101 man4:134,95,100 man5:135,94,100
+back right 24 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:136,85,113 front:116,87,121 man1:131,100,101 man2:132,100,101 man3:133,97,101 man4:134,95,100 man5:135,94,100
+back right 25 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:137,85,113 front:116,87,121 man1:131,100,101 man2:132,100,101 man3:133,97,101 man4:134,95,100 man5:135,94,100
+back right 26 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at body:138,85,113 front:139,87,121 man1:131,100,101 man2:132,100,101 man3:133,97,101 man4:134,95,100 man5:135,94,100
+back right 27 ticks 4 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:140,98,100 man2:141,98,100 man3:142,96,100 man4:143,94,99 man5:144,93,99
+back right 28 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:145,97,100 man2:146,97,100 man3:147,95,100 man4:148,92,99 man5:149,91,99
+back right 29 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:145,97,101 man2:146,97,101 man3:147,95,101 man4:148,92,100 man5:149,91,100
+back right 30 ticks 4 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:150,97,101 man2:151,97,101 man3:152,95,101 man4:153,92,100 man5:154,91,100
+back right 31 ticks 2 rh 109,125 lh 114,113 mouth 113,106 nape 105,102 tail 91,119 at man1:155,97,102 man2:156,97,102 man3:157,95,102 man4:158,93,101 man5:159,92,101

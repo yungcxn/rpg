@@ -546,8 +546,11 @@ fn sound_ground(self: *Fork, context: Context, fights: bool) void {
     }
     const move = scene.player.move;
     // cut short (a roll, a blow taken) it dies out without a throw: the waves are lost
-    const keeps = fights and (move == fight_form_cyborg_fork.stamps or
-        move == fight_form_cyborg_fork.plows or move == fight_form_cyborg_fork.lifts);
+    // though the next press already drives the fork in anew
+    const driven = move == fight_form_cyborg_fork.stamps and
+        scene.player.mode_ticks >= scene.player.spec().windup;
+    const keeps = fights and (driven or move == fight_form_cyborg_fork.plows or
+        move == fight_form_cyborg_fork.lifts);
     if (!keeps) {
         pattern.state = .none;
         return;

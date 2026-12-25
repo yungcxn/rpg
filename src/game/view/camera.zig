@@ -14,7 +14,10 @@ pub const min_view_w = draw.base_view[0];
 pub const view_h = 180;
 
 pub fn focus(the_player: *const Player, look: GameView) [2]f32 {
-    const figure = player_look.sprite_at(the_player, look.draw_t);
+    var figure = player_look.sprite_at(the_player, look.draw_t);
+    // it follows his feet, not what an arm swings him round
+    figure.x -= the_player.arms.aside[0];
+    figure.y -= the_player.arms.aside[1];
     return .{
         figure.x + layout.tile_px / 2,
         figure.y + layout.tile_px,

@@ -23,8 +23,8 @@ pub const Cells = struct {
 const Trail = struct { images: u8 = 0 };
 
 /// whose sets: the vampire's (fight/form/vampire/weapon_set.zig), the pirate's hats, changed by the
-/// bow (fight/form/pirate.zig)
-pub const Sets = enum { none, vampire, pirate };
+/// bow (fight/form/pirate.zig), the werewolf's (fight/form/wolf.zig)
+pub const Sets = enum { none, vampire, pirate, wolf };
 
 weapon: ?combat.Weapon,
 armed: bool = true,
@@ -39,6 +39,8 @@ tiles_wide: u8,
 walk: i32,
 run: i32,
 dash: i32,
+// null: as long as the human's roll
+dash_ticks: ?u16 = null,
 // whole stamina points
 dash_cost: u16,
 trail: Trail = .{},

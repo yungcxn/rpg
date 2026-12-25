@@ -7,7 +7,7 @@ CARRY = P(sink=1, lean=-.08, head=(0, 1), near=(4, -8), far=(8, -9), feet=((-4, 
 HEAVE = P(sink=.4, lean=-.04, head=(0, 0), near=(6, -12), far=(9, -13), feet=((-4, 0), (5, 0))); OVER = P(sink=2, lean=-.3, head=(-2, 0), tilt=-10, near=(-5, -14), far=(-2, -13), feet=((-5, 0), (4, 0))); FLUNG = P(sink=2.8, lean=.4, head=(2, 1), tilt=14, near=(8, -9), far=(10, -8), feet=((-7, 0), (5, 0)))
 BONES = dict(bone=('W..W', 'eWWe', 'W..e'), rib=('.WW.', 'W..e', 'W...', '.e..'), skull=('.WWWe.', 'WWWWWe', 'WkkWke', 'WWkWWe', '.WeWe.', '.e.e..'), shin=('We....', '.WWWe.', '....We'), board=('uuuuuo', 'wuwwuw', '.wwww.'))
 def grid(rows): return {(x - len(rows[0]) // 2, y - len(rows) // 2): v for y, r in enumerate(rows) for x, v in enumerate(r) if v != '.'}
-def clod(r, seed): return {(x, y): earth(x, y, seed, .14 if x + y < 0 else -.08) for x in range(-r - 1, r + 2) for y in range(-r - 1, r + 2) if math.hypot(x, y * 1.15) + 1.1 * noise2(x, y, seed) <= r + .4}
+def clod(r, seed): return {(x, y): 'g' if y <= -r + (x + seed) % 2 else earth(x, y, seed, .04 if x + y < 0 else -.16) for x in range(-r - 1, r + 2) for y in range(-r - 1, r + 2) if math.hypot(x, y * 1.15) + 1.1 * noise2(x, y, seed) <= r + .4}
 def what(n, L, i):                                    # the i-th thing of a load n high: earth, then bones in it, one skull on top; level 3 gives whole coffin boards as well
     if n >= 3 and i == 0: return 'skull', ink(grid(BONES['skull'])), 1.6
     if n >= 2 and i % 3 == 1: k = ('bone', 'rib', 'shin')[i // 3 % 3]; return k, ink(grid(BONES[k])), 1.2
@@ -25,7 +25,7 @@ class Lump:                                           # one of them on its way: 
             return
         s.t += 1; s.x += s.vx; s.y += s.vy; s.up += s.vu; s.vu -= s.g; k = s.t // 3 % 4; c = s.c; way = 1 if s.vx >= 0 else -1
         for f in list(c.foes):
-            if f.hidden or f in s.struck or abs(f.x - s.x) > f.w * .7 + 2 or abs(f.y - s.y) > 7 or not f.lift - 3 < s.up < f.lift + f.high * 2 + 2: continue
+            if f.hidden or f in s.struck or not f.big and getattr(f, 'load', 0) >= 3 or abs(f.x - s.x) > f.w * .7 + 2 or abs(f.y - s.y) > 7 or not f.lift - 3 < s.up < f.lift + f.high * 2 + 2: continue
             s.struck.append(f); f.hit((1.1 + .5 * s.power) * way, s.vy * .4, up=1 + .7 * s.power, stun=22, spin=12 * way, size=.5 + .4 * s.power); f.load = getattr(f, 'load', 0) + s.power; s.burst(); c.jolt = max(c.jolt, 2)
             if f.load >= 3 and not f.big: c.go(after(5, S_gone(f, way)))
             return
@@ -58,12 +58,12 @@ def hail(me, times):                                  # light held: he shovels o
         for j in range(3): next(g, None); sh.ang = lerp(30, -48, (j + 1) / 3); j == 1 and toss(me, 1 + L, (-8, 9, 0)[i % 3], 16 + 6 * L, 3.4 + .3 * L, 1.0, order=i * 2 + 1); yield
         next(g, None); yield
     keys.let('light'); keys.stick(); yield from ready(me, 6)
-def fling(me):                                        # heavy: over his shoulder with it, and all of it goes out in a fan; then the blade is empty
-    c, sh, L = me.c, me.sh, me.level; keys.tap('heavy'); n = max(1, round(sh.heap)); yield from to(me, OVER, 8, -150, 'both', -3); yield from to(me, OVER, 3, -156, 'line'); trail(me, 6, 5); g = me.play(Key(FLUNG, 5, 10, 'into')); done = []
+def fling(me, back=3, go=10):                                        # heavy: over his shoulder with it, and all of it goes out in a fan; then the blade is empty
+    c, sh, L = me.c, me.sh, me.level; keys.tap('heavy'); n = max(1, round(sh.heap)); yield from to(me, OVER, 8, -150, 'both', -back); yield from to(me, OVER, 3, -156, 'line'); trail(me, 6, 5); g = me.play(Key(FLUNG, 5, go, 'into')); done = []
     for i in range(5):
         next(g, None); sh.ang = lerp(-156, 14, EASE['into']((i + 1) / 5) * .6 + (i + 1) / 5 * .4)
         cutting(me, done, lambda f: f.hit((1.4 + .4 * n) * me.f, up=1.2 + .5 * n, stun=26, spin=14 * me.f, size=1 + .2 * n), 5)
-        if i == 4: toss(me, 2 + 2 * n + L, 0, 38 + 14 * L, 4.4 + .4 * n, .9); toss(me, n + L, 0, 26 + 10 * L, 3.2, 1.9, order=3); sh.heap = 0; c.jolt = 3 + n; c.stop = 1 + (n > 1)
+        if i == 4: toss(me, 3 + 2 * n + L, 0, 74 + 8 * L, 4.8 + .4 * n, 1.1); toss(me, n + L, 0, 50 + 10 * L, 3.4, 1.9, order=3); sh.heap = 0; c.jolt = 3 + n; c.stop = 1 + (n > 1)
         yield
     next(g, None); c.thud(sh.tip()[0], me.y + 1, .6); yield from to(me, FLUNG, 7, 18); yield from ready(me, 9)
 def mound(c, x, y, w, h, L, life=70):                 # what lies over them: it comes up as the load falls on it, bones out of it, and sinks back into the grass
@@ -73,7 +73,7 @@ def mound(c, x, y, w, h, L, life=70):                 # what lies over them: it 
         g_ = min(1, (k + 1) / 9) ** .7 * (1 if k < life * .7 else max(0, 1 - (k / life - .7) / .3)); px = {}
         for a in range(-w, w + 1):
             t = round(top(a, g_)); b = round((1 - (a / w) ** 2) ** .5 * w * .2)
-            for j in range(-b, t + 1): lit = .2 * (1 if top(a - 2, g_) < top(a + 2, g_) else -.7) + .12 * (j / max(1, t) - .5); px[a, -j] = earth(a, j, seed, lit)
+            for j in range(-b, t + 1): lit = -.3 * a / w + .16 * (j / max(1, t) - .7); px[a, -j] = 'g' if j > t - 1.3 and soft(a, 5, seed) > .62 else earth(a, j, seed, lit)
         for kind, a, i in stuck:
             t = top(a, g_)
             if t < 4 or k < 5 + 2 * i: continue
@@ -114,11 +114,11 @@ def bury(me, stages, away=34):                        # heavy held: round and ro
 def _gone(f): f.hidden = True; yield
 def foe(c, x, y, way, speed=1.2): return crab(c, x, y, way, speed)
 def c_(L):
-    c, me, sh = pick(L, 48, 58); foe(c, 94, 59, lambda: (me.x + 34 + 2 * L, 59), 1.4)
+    c, me, sh = pick(L, 48, 58); f = foe(c, 94, 59, lambda: (me.x + 34 + 2 * L, 59), 1.4)
     def go():
-        keys.say('light: he digs, and strikes with it'); yield from me.stand(3); yield from scoop(me); keys.say('earth, then bones, then a skull'); yield from hold(lambda: near_(me, 40 + 2 * L), 16); yield from scoop(me); yield from hold(lambda: near_(me, 40 + 2 * L), 16); yield from scoop(me); yield from wait(3)
-        keys.say('heavy: the whole load in a fan'); [foe(c, 184 + 5 * i, y, (me.x + 54 + 7 * (i % 2), y), 4.2) for i, y in enumerate((58, 44, 72)[:1 + L])]; yield from wait(7); yield from fling(me)
-        keys.say('light held: he shovels on, a hail of it'); [foe(c, 188 + 9 * i, 56 + 6 * i, (me.x + 44 + 14 * i, 56 + 6 * i), 3.4) for i in range(1 + (L > 1))]; yield from wait(3); yield from hail(me, 3); keys.say(); yield from wait(1); yield from home(me, 48, 58)
+        keys.say('light: he digs, and strikes with it'); yield from enter(c, f); yield from me.stand(2); yield from scoop(me); keys.say('earth, then bones, then a skull'); yield from hold(lambda: near_(me, 40 + 2 * L), 16); yield from scoop(me); yield from hold(lambda: near_(me, 40 + 2 * L), 16); yield from scoop(me); yield from wait(3)
+        keys.say('heavy: the whole load in a fan'); [foe(c, 134 + x, y, (me.x + x, y), 4.2) for x, y in ((50, 58), (78, 45), (74, 74))[:1 + L]]; yield from wait(7); yield from fling(me)
+        keys.say('light held: he shovels on, a hail of it'); [foe(c, 188 + 30 * i, 56 + 9 * i, (me.x + 44 + 30 * i, 56 + 9 * i), 3.4) for i in range(1 + (L > 1))]; yield from wait(3); yield from hail(me, 3); keys.say(); yield from wait(1); yield from home(me, 48, 58)
     return ended(c, go(), 240)
 def near_(me, r): return any(not f.hidden and f.lift <= 0 and f.stunned <= 0 and 0 < (f.x - me.x) * me.f < r for f in me.c.foes)
 def home(me, x, y):                                   # to where the clip began, backwards, the empty blade before him
@@ -126,13 +126,13 @@ def home(me, x, y):                                   # to where the clip began,
     for _ in me.go(x - me.x, y - me.y, speed=3.6, turn=False, hold=dict(near=(4, -8), far=(8, -9), lean=-.04)): me.sh.heap = max(0, me.sh.heap - .2); yield
     me.x, me.y = x, y; yield from ready(me, 5); yield from me.stand(3)
 def c_held(L):
-    c, me, sh = pick(L, 62, 56); [foe(c, x, y, (x1, y1), 1.5) for x, y, x1, y1 in ((128, 57, 98 + 4 * L, 57), (16, 50, 32, 53), (142, 66, 108 + 4 * L, 63), (150, 46, 112 + 4 * L, 50))[:1 + L]]
+    c, me, sh = pick(L, 62, 56); F = [foe(c, x, y, (x, y), 1.5) for x, y in ((98 + 4 * L, 57), (28, 53), (98 + 11 * L, 67), (124, 42))[:1 + L]]
     def go():
-        keys.say('heavy held: the load goes round with him'); yield from me.stand(8); yield from bury(me, L); keys.say(); yield from wait(24 + 10 * L); yield from home(me, 62, 56)
+        keys.say('heavy held: the load goes round with him'); yield from enter(c, *F); yield from me.stand(2); yield from bury(me, L); keys.say(); yield from wait(10); flee(c); yield from wait(14 + 10 * L); yield from home(me, 62, 56)
     return ended(c, go(), 210)
 def c_big(L):
     c, me, sh = pick(L, 52, 58); f = K_big(c, 100, 59, lambda: (me.x + 33, 59), 1)
     def go():
-        keys.say('a big one: not moved, but it staggers'); sh.heap = 1; yield from me.stand(1); yield from scoop(me); yield from scoop(me); keys.say('heavy: all of it in its face'); yield from fling(me); keys.say('heavy held: it stands in it to the hips'); yield from bury(me, 2, 24); f.way = None; yield from wait(2); keys.say('it can not leave: he digs on'); f.wade = True; yield from scoop(me); f.wreck(2.1, 18, 1); keys.say(); yield from home(me, 52, 58)
+        keys.say('a big one: not moved, but it staggers'); yield from enter(c, f); yield from me.stand(2); yield from scoop(me); yield from scoop(me); yield from scoop(me); keys.say('heavy: all of it in its face'); yield from fling(me, 13, 4); keys.say('heavy held: it stands in it to the hips'); yield from bury(me, 2, 24); f.way = None; yield from wait(2); keys.say('it can not leave: he digs on'); f.wade = True; yield from scoop(me); f.wreck(2.1, 18, 1); keys.say(); yield from home(me, 52, 58)
     return ended(c, go(), 240)
 SCENES = dict(c=c_, c_held=c_held, c_big=c_big); LEVELS = dict(c_big=(2,))

@@ -27,7 +27,7 @@ const pivot_gain = 90;
 const charge_step_gain = 150;
 const growl_every = 30;
 const growl_rise = 10;
-pub const growl_top = 40;
+const growl_top = 40;
 const growl_gain = 200;
 const idle_growl_odds = 6;
 const idle_growl_gain = 110;
@@ -118,7 +118,7 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: SheetStrip.
     const voice = scene.kit();
     const moving = scene.player.mode == .walk or scene.player.mode == .run;
     const now = player_look.frame(scene.player);
-    const contacts = scene.player.shape().look.steps;
+    const contacts = player_look.contacts(scene.player);
     // a striding move's frame 0 is its stance, the run's frames follow it (Reach's run)
     const striding = scene.player.mode == .attack and player_look.pose(scene.player).strides;
     const stride = if (striding) now -% 1 else now;

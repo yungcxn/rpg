@@ -30,7 +30,7 @@ const button_of = blk: {
     break :blk out;
 };
 
-pub const Context = enum { world, bag, menu, skilltree, cards };
+pub const Context = enum { world, bag, menu, skilltree, cards, map };
 
 const Binds = std.enums.EnumArray(input_control.Action, []const Control);
 
@@ -56,30 +56,29 @@ const world: Binds = .initDefault(@as([]const Control, &.{}), .{
 pub const binds = std.enums.EnumArray(Context, Binds).init(.{
     .world = world,
     .bag = in_window(back_of(.bag)),
-    .menu = with_cards(with_skilltree(in_window(back_of(.menu)))),
-    .skilltree = with_skilltree(in_window(back_of(.skilltree))),
-    .cards = with_cards(in_window(back_of(.cards))),
+    .menu = with(.map, with(.cards, with(.skilltree, in_window(back_of(.menu))))),
+    .skilltree = with(.skilltree, in_window(back_of(.skilltree))),
+    .cards = with(.cards, in_window(back_of(.cards))),
+    .map = with(.map, in_window(back_of(.map))),
 });
 
-fn with_cards(window: Binds) Binds {
-    var out = window;
-    var kept: []const Control = &.{};
-    for (window.get(.attack)) |pad_control| {
-        if (pad_control != .r1) kept = kept ++ .{pad_control};
-    }
-    out.set(.attack, kept);
-    out.set(.cards, &.{.r1});
-    return out;
-}
+const Page = enum { map, skilltree, cards };
 
-fn with_skilltree(window: Binds) Binds {
+// the menu's button for a page over it, taken from what it does in the world
+fn with(page: Page, window: Binds) Binds {
+    const button: Control, const does: input_control.Action, const opens: input_control.Action =
+        switch (page) {
+            .map => .{ .l1, .parry, .map },
+            .skilltree => .{ .triangle, .morph, .skilltree },
+            .cards => .{ .r1, .attack, .cards },
+        };
     var out = window;
     var kept: []const Control = &.{};
-    for (window.get(.morph)) |pad_control| {
-        if (pad_control != .triangle) kept = kept ++ .{pad_control};
+    for (window.get(does)) |pad_control| {
+        if (pad_control != button) kept = kept ++ .{pad_control};
     }
-    out.set(.morph, kept);
-    out.set(.skilltree, &.{.triangle});
+    out.set(does, kept);
+    out.set(opens, &.{button});
     return out;
 }
 
@@ -87,7 +86,7 @@ fn back_of(context: Context) input_control.Action {
     return switch (context) {
         .world => unreachable,
         .bag => .bag,
-        .menu, .skilltree, .cards => .menu,
+        .menu, .skilltree, .cards, .map => .menu,
     };
 }
 
@@ -318,6 +317,7 @@ test "the layout: each control's action in the world, the d-pad and circle in wi
         .{ .options, .world, .menu },        .{ .options, .bag, .menu },
         .{ .circle, .bag, .bag },            .{ .circle, .menu, .menu },
         .{ .circle, .world, null },          .{ .ps, .world, null },
+        .{ .l1, .menu, .map },               .{ .circle, .map, .menu },
     };
     for (cases) |case| {
         var reader = plugged(case[1]);
@@ -447,13 +447,15 @@ fn circle_spec(held: []const bool, context: []const Context, i: usize, hold: u16
 }
 
 const spec_len = 8;
+// a window is only ever compared with the world and the one it was pressed in: three stand for all
+const spec_contexts = [_]Context{ .world, .bag, .menu, .skilltree };
 const small_hold = 3;
 const small_pulse = 2;
 const Small = Circle(small_hold, small_pulse);
 
 fn walk(circle: Small, held: *[spec_len]bool, context: *[spec_len]Context, n: usize) !void {
     if (n == spec_len) return;
-    for ([_]bool{ false, true }) |down| for (std.enums.values(Context)) |at| {
+    for ([_]bool{ false, true }) |down| for (spec_contexts) |at| {
         held[n] = down;
         context[n] = at;
         var next = circle;

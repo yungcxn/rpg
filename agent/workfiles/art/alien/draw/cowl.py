@@ -1,4 +1,5 @@
-# cowl.py: the Colony as a white pitcher grown out of the grass, its lid hooks over a big dark face; 2: the lid is torn, long dark arms; 3: torn open down the front, a jaw, all of it awake
+# cowl.py: the Colony as a white pitcher grown out of the grass, its lid stands on a stem behind and hooks far
+# over a big dark face; 2: torn to the shoulder, half the lid hangs down behind, long dark arms; 3: burst into strips, a jaw, all of it awake
 D = '/home/can/Documents/rpg/agent/workfiles/art/alien/parts'
 BEATS = '''beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
 beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
@@ -8,6 +9,297 @@ light 2 WnWWWWWW
 light 3 WWWnWWWW
 light 4 ybbbyWWy'''
 def hand(name, at, tail, text): return f'part {name} at {at} {tail}\n' + text.strip('\n')
+# ---- 1 and 2 from the side: roots that grip, a stalk, a belly, a ribbed lip
+ROOT1_R = hand('root', '16 37', 'move still z 2', '''
+...........WWyWyyb.........
+............WyWyb..........
+...........WWyWyyb.........
+.........WWWyWWyWyyb.......
+......WWWWyyWWykyWyyyb.....
+...WWWWyykkWWykk.kyyyyybb..
+.WWWykkk..WWyk.WWy.kkkyybbb
+WWyk....WWWyk..kWWy....kkbb
+.......WWyk......kWy.......''')
+BELLY_R = {1: '''
+WWWyWWWWWy.............
+WWWyWWWWWWWyy..........
+.WWyWWWWyWWWWyyy.......
+.WWWyWWWyWWWWWyyyb.W...
+.WWWyWWWWyWWWWyWyyyWy..
+..WWyWWWWyWWWWWyWyyb...
+..WWWyWWWyWWWWWyWyybbW.
+...WWyWWWWyWWWWyWyyyWy.
+...WWWyWWWyWWWWyWyyb...
+....WWyWWWyWWWyWyybbW..
+....WWWyWWWyWWyWyyWy...
+......WWyWWyWyWyyb.....
+........WWyWyWyyb......
+..........WWyWyb.......''', 2: '''
+...WWWWWWWy........
+..WWWyWWWWnnnnn....
+..WWWyWWWnnnnnnn...
+.WWWyWWWWWnnnnnnnb.
+.WWWyWWWWynnnnnnnnb
+WWWyWWWWyWnnnnnnnnb
+WWWyWWWWWnnnnnnnnWy
+WWWWyWWWWyWnnnnnWyy
+.WWWyWWWWyWWnnnnyy.
+.WWWWyWWWWyWWnnWyb.
+..WWWWyWWWyWWWnyb..
+....WWWyWWyWWnyb...
+......WWyWyWyyb....'''}
+LIP_R = '''
+WW................
+WWWW..............
+yWyWWW............
+.kyWyWWW..........
+..kkyWyWyWW.......
+....kkyyWyWyWWWW..
+......kkkyyWyWyWWy
+.........kkkkyyyyb'''
+HOOK_R = {1: '''
+..............W.......................
+.......W.....WWWWWWWW.................
+.......WW.WWWWWWWWWWWWWy..............
+........WWWWyyWWWWWWWWWWWy............
+......WWWyyWWWWWWbyyWWWWWWWy..........
+...WWWWyWWWbyWWyyyyyyWWbyWWWWy........
+....WWyWWWWyyybbbbbbbyyyWWWWWWWy......
+...WWyWWWyybbb......nbbyyyWWWbyWWy....
+..WWWyWWWybb...........bWbyyWWWWWWy...
+.WWWyWWWyyb.............W..byyWWWWWy..
+.WWyWWWyyb.................WbbyWWWWy..
+WWWyWWyybb.................W..byWWWWy.
+WWyWWWyb......................W.byWWy.
+WWyWWyyb......................W..yWWWy
+WWyWWybb..........................yWWy
+WWyWWyb............................yWy
+WWyWWyyb...........................yWy
+WWWyWWyb............................Wy
+.WWyWWyyb...........................Wy
+.WWyWWWyb...........................W.
+.WWWyWWyyb..........................W.
+..WWyWWWyyb........................W..
+..WWWyWWWyyb..........................''', 2: '''
+..............W.................
+..............WW...WWWW.........
+..............WWWWWWWWWWWy......
+.............WWWbyWWWbyWWWWy....
+...........kWWWWyyWWWyyWbyWWWy..
+..........kWWWyWWWWyyyWWyyWWWWy.
+..........nWWyWWyyybbbyyWWWbyWWy
+.........nnWyWyybb.....bWyyyyWWy
+.........nnWyWyb........W.byWWWy
+........nnkWyWb............WbyWW
+.......nnnnkWyb.............W.yW
+......nnnnnkWyb...............yW
+.....nnnnnnnkWb................W
+.....nnnnnnnkWb................W
+.....nnnnnnnnkWb................
+.....nnnnnnnnkWb................
+.....nnnnnnnnnk.................
+.....nnnnnnnnn..................
+.....nnnnnnnnn..................
+.....nnnnnnnn...................'''}
+TORN_R = '''
+.........WWWW.........
+......WWWWWWWWW.......
+....WWWWyyWWWWWW......
+...WWWyybbbyyWWWW.....
+..WWWyb.nnnnbyWWWW....
+..WWyb...nnnnbWyWWW...
+.WWWyb....nnnnbWyWW...
+.WWyb......nnnbWyWWW..
+.WWyb.......nnbWyWWW..
+WWWyb.......nnbWyWWWW.
+WWyb.........nbWWyWWW.
+WWyWb........nbWWyWWWW
+WWybWb.......bWWWyWWWW
+Wyb.Wy.......bWWyWWWWW
+Wb...W......bWWWyWWWWW
+W...........bWWWyWWWWW
+W..........bWWWWyWWWWW
+...........bWWWyWWWWWW'''
+BIG_R = '''
+....nnnnnnn....
+..nnnnnnnnnnn..
+.bnnnnnnnnnnnn.
+bbnnnnnnnnnnnnn
+bbnnWWnnnnnnnWn
+bnnnWWWWnnnWWWn
+bnnnnWW1WnnW1Wn
+bnnnnnWWWnnWWnn
+nnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnn
+nnnnnnnnnnnnnn.
+.nnnnnnnnnnnnn.
+.nnnnnnnnnnnn..
+..nnnnnnnnnn...'''
+ARM2_R = '''
+nnn.............
+bnnnn...........
+bbnnnnn.........
+.bbnnnnnn.......
+...bbnnnnn......
+.....bbnnnn.....
+.......bnnnn....
+........bnnn....
+........bnnn....
+........bbnnn...
+.........bnnn...
+.........bnnn...
+........bnnnnn..
+........nn.nn.n.
+.......n..n.n..n
+.......n..n..n.n'''
+FAR2_R = '''
+nnnn......
+.nnnnn....
+...nnnnn..
+.....nnnn.
+......nnnn
+.......nnn
+.......nnn
+......nnnn
+......n.nn
+.....n..n.'''
+# ---- and from the front
+ROOT1_D = hand('root', '15 37', 'move still z 2', '''
+............WWyWyyb.............
+...........WWWyWyb..............
+..........WWWWyWyyb.............
+........WWWWyWWyWyyyb...........
+.....WWWWWykWWWykyWyyyb.........
+...WWWyykkkWWyWk.kyWyyyybb......
+.WWWykk..WWWyky..WWykkkyybbb....
+WWyk...WWWyk.kWy..kWWy..kkkbb...
+......WWyk....k.....kWy.........''')
+BELLY_D = {1: '''
+WWWWyWWWWWWWWWWyyy......
+.WWWyWWWWyWWWWyWWyyy....
+.WWWWyWWWWyWWWWyWWyyb.W.
+..WWWyWWWWyWWWWyWWyybWy.
+W.WWWyWWWWyWWWWWyWWyyb..
+.WWWWyWWWWWyWWWWyWWyyb..
+..WWWWyWWWWyWWWWyWWyybbW
+..WWWWyWWWWyWWWWyWyyyWy.
+.W.WWWyWWWWyWWWWyWyyb...
+WWWWWWWyWWWyWWWyWWyyb.W.
+....WWWyWWWyWWWyWyybWWy.
+.....WWWyWWyWWyWWyyb....
+.......WWWyWyWyWyyb.....
+.........WWyWyWyyb......''', 2: '''
+....WWWWWnnnnnyyy.....
+..WWWyWWnnnnnnnnnnn...
+.WWWyWWWWnnnnnnnnnny..
+.WWWyWWWnnnnnnnnnnyyb.
+WWWyWWWWWnnnnnnnnnnWb.
+WWWyWWWWynnnnnnnnnyyyb
+WWWyWWWWyWnnnnnnnWyyyb
+.WWWyWWWWyWnnnWyWyyyyb
+.WWWWyWWWyWWnnWWWyyyb.
+..WWWWyWWyWWnWWWyyyb..
+....WWWyWWyWnWWyyyb...
+......WWWyWyWWyyb.....
+........WWyWyWyb......'''}
+LIP_D = '''
+W.......................
+WWW.....................
+yWWWW................W..
+.yWyWWW.............WWb.
+.kyWyWyWWW.........WWyWb
+..kkyWyWyWWWWW..WWWWyWyb
+....kkkyyWyWyWWWWyWyWyb.
+.......kkkyyWyWyWyWyyk..
+..........kkkkyyyykkk...'''
+HOOK_D = {1: '''
+..............W.......................
+.......W.....WWWWWWWW.................
+.......WW.WWWWWWWWWWWWWy..............
+........WWWWyyWWWWWWWWWWWy............
+......WWWyyWWWWWWbyyWWWWWWWy..........
+...WWWWyWWWbyWWyyyyyyWWbyWWWWy........
+....WWyWWWWyyybbbbbbbyyyWWWWWWWy......
+...WWyWWWyybbb......nbbyyyWWWbyWWy....
+..WWWyWWWybb...........bWbyyWWWWWWy...
+.WWWyWWWyyb.............W..byyWWWWWy..
+.WWyWWWyyb.................WbbyWWWWy..
+WWWyWWyybb.................W..byWWWWy.
+WWyWWWyb......................W.byWWy.
+WWyWWyyb......................W..yWWWy
+WWyWWybb..........................yWWy
+WWyWWyb............................yWy
+WWyWWyyb...........................yWy
+WWWyWWyb............................Wy
+.WWyWWyyb...........................Wy
+.WWyWWWyb...........................W.
+.WWWyWWyyb..........................W.
+..WWyWWWyyb........................W..
+..WWWyWWWyyb..........................''', 2: '''
+................W................
+................WW...WWWW........
+................WWWWWWWWWWWy.....
+...............WWWbyWWWbyWWWWy...
+.............kWWWWyyWWWyyWbyWWWy.
+............kkWWyWWWWyyyWWyyWWWWy
+.............nWyWWyybbbyyyWWbyWWy
+..............nWyyb......bWyyyWWy
+...............nWb........W.byWWy
+...............nW..........W.yWWy
+................n............WyWy
+.............................W.yW
+...............................yW
+................................W
+................................W'''}
+BIG_D = '''
+.....nnnnnnnn.....
+...nnnnnnnnnnnn...
+..bnnnnnnnnnnnnn..
+.bbnnnnnnnnnnnnnn.
+.bnnnnnnnnnnnnnnn.
+bbnWWnnnnnnnnWWnnn
+bnnWWWWnnnnWWWWnnn
+bnnnWW1WnnW1WWnnnn
+bnnnnWWWnnWWWnnnnn
+bnnnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnnnn
+.nnnnnnnnnnnnnnnn.
+.nnnnnnnnnnnnnnnn.
+..nnnnnnnnnnnnnn..
+....nnnnnnnnnn....'''
+ARML2_D = '''
+........nnnn
+......bnnnnn
+....bbnnnnn.
+...bbnnnn...
+..bbnnn.....
+.bbnnn......
+.bbnn.......
+bbnnn.......
+bbnnn.......
+bbnnn.......
+.bnnn.......
+.bnnnn......
+.nn.nn......
+n.n.n.n.....
+n.n..n......'''
+ARMR2_D = '''
+nnnn........
+nnnnnn......
+.bbnnnnn....
+...bbnnnn...
+.....bnnnn..
+......bnnnn.
+.......bnnn.
+.......bnnnn
+.......bnnnn
+.......bnnnn
+.......bnnn.
+......bnnnn.
+......nn.nn.
+.....n.n.n.n
+......n..n.n'''
+# ---- 3: the lid has burst: its strips stand off him behind, what lived in it looks out whole; from the front one long one still hooks over
 ROOT_R = hand('root', '22 32', 'move still z 2', '''
 ...WWWWyyyb.....
 ...WWWyWyyb.....
@@ -22,7 +314,7 @@ ROOT_R = hand('root', '22 32', 'move still z 2', '''
 .WWWyk.kWWyyb...
 WWWyk...kWyykbb.
 Wyk.k....kWyykbb
-.......... .....'''.replace(' ', '.'))
+................''')
 TRUNK_R = hand('trunk', '23 21', 'move breath z 3 cover 2', '''
 WWWWWy......
 WWWWWy......
@@ -35,57 +327,7 @@ WWWWWWWyyy..
 ..WWWyWWyyb.
 ..WWWyWyyyb.
 ..WWWyWyyb..''')
-LID_R = {1: '''
-......WWWWWWW........
-....WWWWWWWWWWW......
-...WWWWWWyWWWWWWy....
-..WWWWWyyWWWWWWWWy...
-.WWWWWyWWWWyyyyWWWy..
-.WWWWyWWWyybbbbbyWWy.
-WWWWWyWWyb......bbyWy
-WWWWyWWyb..........yW
-WWWWyWWyb...........y
-WWWWyWyb.............
-WWWyWWyb.............
-WWWyWWy..............
-.WWyWWy..............''', 2: '''
-...W.................
-..WWW....WWW.........
-..WWWW..WWWWWW.......
-..WWWWkWWWyWWWWy.....
-.WWWWWkWWyWWWWWWy....
-.WWWWWWkWWWyyyWWWy...
-WWWWyWWkWyybbbbyWWy..
-WWWWyWWWkb......byWW.
-WWWyWWWyb.........yWy
-WWWyWWyb...........Wy
-WWWyWWyb...........y.
-WWWyWWy..............
-.WWyWWy..............''', 3: '''
-.W...................
-.WWW.....WWW.....W...
-..WWWk..WWWWWk..WWy..
-..WWWWkWWWyWWWkWWWy..
-.WWWWWkWWyWWWWkyWWy..
-.WWWyWWkWWWyyWWkyWWy.
-WWWWyWWkWyybbbyykWWy.
-WWWyWWWWkb......b.WWy
-WWWyWWWyb..........Wy
-WWWyWWyb...........y.
-WWWyWWyb.............
-WWWyWWy..............
-.WWyWWy..............'''}
-FACE_R = {1: '''
-.nnnnnn....
-bnnnnnnnn..
-bbnnnnnnnn.
-bnnn1WnnnW.
-bnnnW1WnWW.
-nnnnnWWnnW.
-nnnnnnnnnn.
-.nnnnnnnn..
-..nnnnnn...
-...kkkk....''', 3: '''
+FACE3_R = '''
 .nnnnnnn...
 bnnnnnnnn..
 bbnnnnnnnn.
@@ -96,14 +338,8 @@ nnnnnnnnnn.
 .nnWkWkWkW.
 .nnkkkkkkk.
 ..nnWkWkWk.
-...nnnnnn..'''}
-ARM_R = {1: '''
-nnn......
-bnnn.....
-.bnnnnn..
-..bnnnnn.
-.....knnn
-......n.n''', 2: '''
+...nnnnnn..'''
+ARM3_R = '''
 bnn.........
 bnnn........
 .bnnn.......
@@ -114,7 +350,92 @@ bnnn........
 .........bnn
 ........nn.n
 ........n..n
-........n..n'''}
+........n..n'''
+FAR3_R = '''
+kk........
+nnnn......
+.knnnnn...
+....knnn..
+......nnn.
+......n.nn
+......n..n'''
+TEAR_R = '''
+.nnn
+knnn
+kW4W
+knnn
+.knn
+.W4W
+..nn
+..kn
+..k.'''
+ROOT_D = hand('root', '22 33', 'move still z 2', '''
+.....WWWWyyb......
+.....WWWyWyb......
+.....WWWyWyb......
+.....WWWyWyb......
+.....WWWyWyb......
+....WWWWyWyyb.....
+....WWWyyWyyb.....
+...WWWykWWkyyb....
+..WWWyk.WWy.kyyb..
+.WWWyk..WWy..kyybb
+WWyk.k..WWy....kbb
+.k.......k........''')
+TRUNK_D = hand('trunk', '25 24', 'move breath z 3 cover 2', '''
+.WWWWWWyyyb.
+WWWWWWWyyybb
+WWWyWWWWyybb
+WWWyWWWyyybb
+WWWyWWWyyybb
+.WWyWWWyyyb.
+.WWyWWWyWyb.
+..WWWWWyWyb.
+..WWWWWyWyb.
+..WWWWyyyb..''')
+BIG3_D = '''
+....nnnnnnn....
+..nnnnnnnnnnn..
+.bnnnnnnnnnnnn.
+bbnnnnnnnnnnnnn
+bnnnnnnnnnnnnnn
+bnWWnnnnnnnWWnn
+bnWWWWnnnWWWWnn
+bnnWW1WnW1WWnnn
+bnnnnWWnWWnnnnn
+bnnnnnnnnnnnnnn
+nWnnWkWkWkWnnWn
+nkWkWkkWkkWkWkn
+.nkkkkkkkkkkkn.
+.nnWkkWkWkkWnn.
+..nnWnWnWnWnn..
+....nnnnnnn....'''
+ARML3_D = '''
+.....bnn
+...bnnnn
+..bnnnk.
+.bnnnk..
+.bnnk...
+bnnk....
+bnnk....
+bnn.....
+bnnn....
+n.nn....
+n.n.n...
+..n.n...'''
+ARMR3_D = '''
+nnn.....
+nnnnn...
+.knnnn..
+..knnnn.
+...knnnk
+....knnk
+....knnk
+....knnn
+....nnnn
+....nn.n
+...n.n.n
+...n.n..'''
 import math
 def petal(at, ang, n, w, curl, inside, seed):
     """a strip of the burst lid: from its root at out along ang, bent by curl degrees to its hooked end; inside: we look into it, dark with a white rim; its edges torn"""
@@ -132,184 +453,18 @@ def petal(at, ang, n, w, curl, inside, seed):
     return px
 def part(name, px, tail):
     x0, y0, x1, y1 = min(x for x, _ in px), min(y for _, y in px), max(x for x, _ in px), max(y for _, y in px); return f'part {name} at {x0} {y0} {tail}\n' + '\n'.join(''.join(px.get((x, y), '.') for x in range(x0, x1 + 1)) for y in range(y0, y1 + 1))
-# 3: the lid has burst: its strips stand off him to all sides, what lived in it looks out whole
 BURST = dict(right=[('leaf0', (29, 28), 206, 14, 3.2, 62, 0), ('leaf3', (33, 17), 126, 15, 3.4, 58, 1), ('leaf1', (29, 24), 176, 20, 3.8, 50, 0), ('leaf2', (31, 19), 150, 21, 4, 44, 0)],
-    down=[('leaf0', (27, 28), 214, 15, 3.4, 78, 1), ('leaf1', (27, 21), 146, 20, 4.2, 70, 1), ('leaf2', (32, 18), 96, 13, 3.8, -40, 1), ('leaf3', (37, 20), 48, 16, 4, -78, 1), ('leaf4', (37, 28), -20, 13, 3.4, -80, 1)])
+    down=[('leaf0', (27, 31), 214, 13, 3.2, 62, 1), ('leaf1', (28, 28), 190, 19, 4, 44, 0), ('leaf2', (28, 25), 166, 22, 4.2, 48, 0), ('leaf3', (29, 20), 134, 20, 4, 42, 0),
+        ('leaf4', (32, 18), 104, 13, 3.4, 36, 1), ('leaf5', (35, 19), 62, 24, 4.4, -104, 1), ('leaf6', (38, 29), -28, 12, 3, -56, 1)])
 def burst(f): return [part(n, petal(at, a, l, w, c, ins, i), f"move {('lag', 'breath', 'look')[i % 3]} z 4") for i, (n, at, a, l, w, c, ins) in enumerate(BURST[f])]
 def right(l):
-    P = [ROOT_R, TRUNK_R, hand('face', '30 17', 'move breath z 5', FACE_R[3 if l > 2 else 1]), *([hand('lid', '21 9', 'move breath z 6', LID_R[l])] if l < 3 else burst('right')), hand('arm', '30 29', 'on trunk move still z 8', ARM_R[min(l, 2)])]
-    if l > 1: P.append(hand('armfar', '34 30', 'on trunk move look z 1', '''
-kk........
-nnnn......
-.knnnnn...
-....knnn..
-......nnn.
-......n.nn
-......n..n'''))
-    if l > 2: P.append(hand('tear', '30 32', 'move breath z 4', '''
-.nnn
-knnn
-kW4W
-knnn
-.knn
-.W4W
-..nn
-..kn
-..k.'''))
-    return P
-# ---- from the front: the lid hooks to one side, the pitcher's wings stand round the face
-ROOT_D = hand('root', '22 33', 'move still z 2', '''
-.....WWWWyyb......
-.....WWWyWyb......
-.....WWWyWyb......
-.....WWWyWyb......
-.....WWWyWyb......
-....WWWWyWyyb.....
-....WWWyyWyyb.....
-...WWWykWWkyyb....
-..WWWyk.WWy.kyyb..
-.WWWyk..WWy..kyybb
-WWyk.k..WWy....kbb
-.k.......k........'''.replace(' ', '.'))
-TRUNK_D = hand('trunk', '25 24', 'move breath z 3 cover 2', '''
-.WWWWWWyyyb.
-WWWWWWWyyybb
-WWWyWWWWyybb
-WWWyWWWyyybb
-WWWyWWWyyybb
-.WWyWWWyyyb.
-.WWyWWWyWyb.
-..WWWWWyWyb.
-..WWWWWyWyb.
-..WWWWyyyb..''')
-LID_D = {1: '''
-........WWWWW.......
-.....WWWWWWWWWW.....
-....WWWWWyWWWWWWy...
-...WWWWWyWWWWWWWWy..
-..WWWWWyWWWWWyWWWWy.
-..WWWWyWWWWWyyyyWWy.
-.WWWWyWWWyybbbbbyWWy
-.WWWWyWWyb......byWy
-.WWWyWWyb........yWy
-.WWWyWWy..........Wy
-.WWWyWWy..........y.
-.WWWyWWy..........y.
-..WWyWWy.........yy.
-..WWyWWWy.......yyb.
-...WWyWWWy.....yyb..
-....WWyWWWyyyyyyb...''', 2: '''
-...W................
-...WW.....WWWW......
-...WWW..WWWWWWWW....
-...WWWWkWWWyWWWWWy..
-..WWWWWkWWyWWWWWWWy.
-..WWWyWWkWWWyyyyWWy.
-.WWWyWWWkyybbbbbyWWy
-.WWWyWWWkb......byWy
-.WWWyWWyb........yWy
-.WWWyWWy..........Wy
-.WWWyWWy..........y.
-.WWWyWWy..........y.
-..WWyWWy.........yy.
-..WWyWWWy.......yyb.
-...WWyWWWy.....yyb..
-....WWyWWWyyyyyyb...''', 3: '''
-.W..................
-.WW......WW......W..
-.WWWW...WWWWk...WWy.
-..WWWWkWWWyWWkkWWWy.
-..WWWWWkWyWWWWkWWyy.
-..WWWyWWkWWyyWkyWWy.
-.WWWyWWWkWybbybkyWWy
-.WWWyWWkkb.....kyWWy
-.WWWyWWyb.......yyWy
-.WWWyWWy.........yWy
-.WWWyWWy..........Wy
-.WWWyWWy..........y.
-..WWyWWy..........y.
-..WWyWWy.........yy.
-...WWyWWy.......yyb.
-....WWyWWy.....yyb..'''}
-FACE_D = {1: '''
-..nnnnnnn..
-.bnnnnnnnn.
-bbnnnnnnnnn
-bnW1nnnn1Wn
-bnWWWnnWWWn
-bnn1WnnW1nn
-nnnnnnnnnnn
-.nnnnnnnnn.
-..nnnnnnn..
-...kkkkk...''', 3: '''
-..nnnnnnn..
-.bnnnnnnnn.
-bWnnnnnnnWn
-bWWWnnnWWWn
-bnW1WnW1Wnn
-bnnWWnWWnnn
-nnnnnnnnnnn
-nWkWkWkWkWn
-nkkkkkkkkkn
-.nWkWkWkWn.
-..nnnnnnn..'''}
-ARML_D = {1: '''
-....bn
-...bnn
-..bnn.
-..bnn.
-.bnn..
-.bnn..
-.nnn..
-.n.n..''', 2: '''
-.....bnn
-...bnnnn
-..bnnnk.
-.bnnnk..
-.bnnk...
-bnnk....
-bnnk....
-bnn.....
-bnnn....
-n.nn....
-n.n.n...
-..n.n...'''}
-ARMR_D = {1: '''
-nn....
-nnk...
-.nnk..
-.nnk..
-..nnk.
-..nnk.
-..nnn.
-..n.n.''', 2: '''
-nnn.....
-nnnnn...
-.knnnn..
-..knnnn.
-...knnnk
-....knnk
-....knnk
-....knnn
-....nnnn
-....nn.n
-...n.n.n
-...n.n..'''}
+    if l > 2: return [ROOT_R, TRUNK_R, hand('face', '30 17', 'move breath z 5', FACE3_R), *burst('right'), hand('arm', '30 29', 'on trunk move still z 8', ARM3_R), hand('armfar', '34 30', 'on trunk move look z 1', FAR3_R), hand('tear', '30 32', 'move breath z 4', TEAR_R)]
+    P = [ROOT1_R, hand('trunk', f'{(16, 18)[l - 1]} {(24, 25)[l - 1]}', 'move breath z 3 cover 1', BELLY_R[l]), hand('face', '27 13', 'move breath z 5', BIG_R), hand('lidlip', '24 21', 'move breath z 6', LIP_R), hand('lid', f'{(13, 17)[l - 1]} {(2, 6)[l - 1]}', 'move breath z 4', HOOK_R[l])]
+    return P if l < 2 else P + [hand('leaf0', '6 11', 'move lag z 7', TORN_R), hand('arm', '30 28', 'on trunk move still z 8', ARM2_R), hand('armfar', '36 30', 'on trunk move look z 1', FAR2_R)]
 def down(l):
-    a = min(l, 2); P = [ROOT_D, TRUNK_D, hand('face', '27 16', 'move breath z 5', FACE_D[3 if l > 2 else 1]), *([hand('lid', '21 9', 'move breath z 6', LID_D[l])] if l < 3 else burst('down'))]
-    P += [hand('armL', '21 27' if l < 2 else '18 27', 'on trunk move still z 8', ARML_D[a]), hand('armR', '35 27' if l < 2 else '36 27', 'on trunk move still z 8', ARMR_D[a])]
-    if l > 2: P.append(hand('tear', '29 27', 'move breath z 7', '''
-nnnnn
-Wnnn4
-4WnW4
-knnnk
-Wnnn4
-.WnW.
-.nnn.
-.WnW.
-..n..
-..n..'''))
-    return P
+    if l > 2: return [ROOT_D, TRUNK_D, hand('face', '25 14', 'move breath z 5', BIG3_D), *burst('down'), hand('armL', '18 27', 'on trunk move still z 8', ARML3_D), hand('armR', '37 27', 'on trunk move still z 8', ARMR3_D)]
+    P = [ROOT1_D, hand('trunk', f'{(16, 20)[l - 1]} {(24, 25)[l - 1]}', 'move breath z 3 cover 1', BELLY_D[l]), hand('face', '23 12', 'move breath z 5', BIG_D), hand('lidlip', '19 20', 'move breath z 6', LIP_D), hand('lid', f'{(12, 16)[l - 1]} {(2, 5)[l - 1]}', f'move breath z {(4, 7)[l - 1]}', HOOK_D[l])]
+    return P if l < 2 else P + [hand('leaf0', '5 10', 'move lag z 7', TORN_R), hand('armL', '14 27', 'on trunk move still z 8', ARML2_D), hand('armR', '35 27', 'on trunk move look z 8', ARMR2_D)]
 if __name__ == '__main__':
     for l in (1, 2, 3):
         for f, fn in (('right', right), ('down', down)): open(f'{D}/cowl{l}_{f}.txt', 'w').write(BEATS + '\n' + '\n'.join(fn(l)) + '\n')
