@@ -2,6 +2,7 @@
 # ends in the breaths he has in him, 0 .. MOST. a light that lands goes on in its _in (a breath more), one that misses in its _miss. fangs of breath are the smear; wave, rags, pipes, steam: code
 from game import *
 import types
+import numpy as np
 import voice as V, base_moves as base
 from voice import FILL, BLAST, GROWL, GROWL2, LONG, SNAP_W, SNAP, SHUT, RAKE_W, RAKE_M, RAKE, LOW, TOSS_W, TOSS
 MOST = {1: 2, 2: 3, 3: 3}; TURNS = {1: (0,), 2: (-2, -1, 0, 1, 2), 3: (-2, -1, 0, 1, 2)}; SIDE = {-2: '_farleft', -1: '_left', 0: '', 1: '_right', 2: '_farright'}      # his own left and right
@@ -49,7 +50,14 @@ def whole(px):                                       # the pieces a streak drops
         if len(part) * 4 >= len(px): out.update({q: px[q] for q in part})
     return out
 def state(me): return round(me.full, 2), round(me.glow * 2) / 2
-def wear(level, st, f, pose): m = types.SimpleNamespace(level=level, full=st[0], glow=st[1]); return (lambda B, F: V.props(B, F, m)), (lambda px, F, S, dep: V.paint(px, F, S, dep, m))
+def over_hump(level, F, pose):                       # from behind a bigger back hides collar and quills: they lie round its swell. -> fn(place, 0 at his shoulders .. 1 at the nape, how steep they go out of it)
+    far = beast.outward(level, F, pose); rise = max(.15, .33 - abs(pose.tilt) / 60) if COAT == 3 else 0      # the last of three rolls stands highest: straight back it would lie under that
+    def out(p, up, steep=rise): w = F.D((0, -1, steep)); w = w / np.linalg.norm(w); return w * far(p, w) * min(1, max(0, up) / .4)
+    return out
+def wear(level, st, f, pose):
+    m = types.SimpleNamespace(level=level, full=st[0], glow=st[1])
+    if f == 'up' and COAT > level: m.out = lambda F: over_hump(level, F, pose)
+    return (lambda B, F: V.props(B, F, m)), (lambda px, F, S, dep: V.paint(px, F, S, dep, m))
 WEAR['howl'] = wear
 def film(level, f, have, *parts):                    # his picked blows one after the other by one actor who starts with have breaths: the frames of each part
     ends = []; n = [0]

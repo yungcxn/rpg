@@ -9,6 +9,10 @@ const feet_in = @extern(*addrspace(.input) f32, .{
     .name = "feet",
     .decoration = .{ .flat = 4 },
 });
+const look_in = @extern(*addrspace(.input) u32, .{
+    .name = "look",
+    .decoration = .{ .flat = 5 },
+});
 const out = @extern(*addrspace(.output) @Vector(4, f32), .{
     .name = "shadow",
     .decoration = .{ .location = 0 },
@@ -30,7 +34,8 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const up = sprite.lift(y, quad);
     const dip = layout.get(layout.Quad, "dip", quad);
     const lift = sun.cast_lift(@floatFromInt(up -% dip), flat);
-    if (index == 0 or (dip > 0 and up <= dip)) {
+    const thinned = sprite.thinned(look_in.*, quad, x, y);
+    if (index == 0 or thinned or (dip > 0 and up <= dip)) {
         out.* = @splat(0);
         return;
     }

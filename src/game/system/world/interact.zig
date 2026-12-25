@@ -7,7 +7,6 @@ const Talk = @import("../../ui/dialogue/Talk.zig");
 const Scene = @import("../Scene.zig");
 const layout = @import("engine:shader/layout.zig");
 const interactable = @import("../../entity/interactable.zig");
-const reaction = @import("../../ui/dialogue/reaction.zig");
 const Onlooker = @import("../../entity/Onlooker.zig");
 pub const talk_reach_px = 12;
 const well_reach_px = 40;
@@ -29,14 +28,9 @@ pub fn can_talk(player: *const Player) bool {
     return on_tile(reach_px(player), .{ princess[0], princess[1] + layout.tile_px });
 }
 
-// one path for every speaker: the words for the player's form, a gift handed over once
+// one path for every speaker: the words for the player's form
 pub fn talk_to(scene: Scene, talk: *?Talk, who: Onlooker.Person) void {
-    const response = reaction.of(who, scene.player.form);
     talk.* = .{ .said = .{ .reply = .{ .who = who, .form = scene.player.form } } };
-    const gift = response.gift orelse return;
-    if (scene.progress.gifts.contains(who) or !scene.inventory.add(gift, 1)) return;
-    scene.progress.gifts.insert(who);
-    scene.sounds.insert(.pickup);
 }
 
 pub fn pickup_in_reach(player: *const Player, progress: *const Progress) ?usize {

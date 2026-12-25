@@ -91,7 +91,20 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     if (x0 + w > img.w or y0 + h > img.h) return error.Region;
     var masks: [4]u16 = .{ 1, 0, 0, 0 };
     var list: usize = 0;
-    for (words[5..]) |word| {
+    var props: std.ArrayList([4]usize) = .empty;
+    var at: usize = 5;
+    while (at < words.len) : (at += 1) {
+        const word = words[at];
+        if (std.mem.eql(u8, word, "prop")) {
+            if (words.len < at + 5) return error.Usage;
+            var box: [4]usize = undefined;
+            for (&box, words[at + 1 ..][0..4]) |*side, text| {
+                side.* = try art.cli.number(usize, text);
+            }
+            try props.append(ctx.arena, box);
+            at += 4;
+            continue;
+        }
         const named = for ([_][]const u8{ "wood", "leaf", "edge" }, 1..) |name, i| {
             if (std.mem.eql(u8, word, name)) break i;
         } else 0;
@@ -132,18 +145,31 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         try sky_specks_are_other(ctx.arena, classes, w, h);
         try botany.check(ctx.arena, classes, w, h, .{ .max_stick = png_stick }, &problems);
     }
+    var faults: usize = 0;
     for (problems.items) |problem| {
+        const box = problem.box;
+        const spot = [4]usize{ x0 + box[0], y0 + box[1], x0 + box[2], y0 + box[3] };
+        const of_prop = for (props.items) |prop| {
+            if (within(spot, prop)) break true;
+        } else false;
+        if (of_prop) continue;
+        faults += 1;
         try out.print("{s} at {d},{d} to {d},{d} ({d} px)\n", .{
-            @tagName(problem.kind), x0 + problem.box[0], y0 + problem.box[1],
-            x0 + problem.box[2],    y0 + problem.box[3], problem.px,
+            @tagName(problem.kind), spot[0], spot[1], spot[2], spot[3], problem.px,
         });
     }
-    if (found.len + problems.items.len > 0) {
+    if (found.len + faults > 0) {
         try out.flush();
         return error.Structure;
     }
     const verdict = if (masks[1] != 0) "grown: no holes, poles or tips" else "whole: one body";
     try out.print("{s} in {d},{d} {d}x{d}\n", .{ verdict, x0, y0, w, h });
+}
+
+// a thing that hangs in the tree is no wood: its box is x y w h, a fault's its first and last px
+fn within(spot: [4]usize, prop: [4]usize) bool {
+    const starts = spot[0] >= prop[0] and spot[1] >= prop[1];
+    return starts and spot[2] < prop[0] + prop[2] and spot[3] < prop[1] + prop[3];
 }
 
 const png_stick = 5;
@@ -223,11 +249,22 @@ test "structure: sky specks inside a part are not sky, a hole of sky is" {
     try std.testing.expectEqual(botany.Class.sky, classes[0]);
 }
 
+test "structure: a fault is a prop's only when all of it lies in the prop's box" {
+    const prop = [4]usize{ 10, 20, 4, 5 };
+    try std.testing.expect(within(.{ 10, 20, 13, 24 }, prop));
+    try std.testing.expect(!within(.{ 9, 20, 13, 24 }, prop));
+    try std.testing.expect(!within(.{ 10, 19, 13, 24 }, prop));
+    try std.testing.expect(!within(.{ 10, 20, 14, 24 }, prop));
+    try std.testing.expect(!within(.{ 10, 20, 13, 25 }, prop));
+}
+
 pub const commands = [_]PxCommand{
     .{
         .name = "structure",
-        .args = "<png> <x y w h> <background colors> [wood c..] [leaf c..] [edge c..]",
-        .help = "islands in a final image region; with wood colors: holes, poles, blunt tips",
+        .args = "<png> <x y w h> <background colors> [wood c..] [leaf c..] [edge c..] " ++
+            "[prop x y w h]..",
+        .help = "islands in a final image region; with wood colors: holes, poles, blunt tips " ++
+            "(none in a prop's box)",
         .run = command,
     },
 };

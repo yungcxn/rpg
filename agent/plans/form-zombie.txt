@@ -32,7 +32,7 @@ rules of all
   and the shovel. No clean blue steel, no cold light as "level 3".
 - taken: the wolf's bone, night, howl, pack; the pirate's flag, gun, anchor, X and coin, ship; the
   cyborg's ram, hot core, drill, umbrella, foe as weapon, steered wheel; the vampire's wounds,
-  bats, veins, flying sword; the alien's weight, scales, larder; spider lines, turtle shell; Well
+  bats, veins, flying sword; the alien's weight, scales, larder; spider lines; Well
   Chain's hook and drag, Shears, Boulderhead's wave, Glowy's boomerang, Dreck's gunk.
 
 settled, not shown again
@@ -69,13 +69,13 @@ page 2 is answered (2026-12-25): arm, box, door settled as drawn. What page 3 sh
 page 3
 - crows: each flies curves of its own to where the least others are, 44 px off and more, glides,
   brakes, crosses; no ring, no common way round. Dives, pecks, loads and counts stay.
-- candelabra, only the light blow, three ideas; length and heat stay the count, the wax still
-  sticks: a) The Flames Leap: he rams the foot down, the flames jump off the wicks, run from foe
-  to foe over the wax and come home. b) Wax All Round: he spins it on its foot, wax is flung round
-  him and burns where it lands. c) Felled: it falls full length, a row of fire where each candle
-  strikes; then low round over the grass; then torn up again, the fire goes up with it.
-- plough: light: the furrow opens, bare earth, they stumble in it; a beat later the wheat shoots
-  up out of it in a wave: hit and stun. Held: the wave runs along the long row behind him.
+- candelabra, the light blow is Felled; length and heat stay the count, the wax sticks: it falls
+  full length, a row of fire where each candle strikes; then low round over the grass; then torn
+  up again, the fire goes up with it.
+- plough: light: the furrow opens and stays bare, a small hit, they stumble in it and climb out.
+  Light held: a long one. Heavy: he stamps, the wheat explodes out of every open furrow in a wave
+  away from him: hit and stun, it stands on, who walks in is stunned. Heavy held: the ears press
+  against the earth from below; let go: the explosion, higher, wider, harder a stage.
 - shovel, The Load: held: the load goes round him, then into the ground, and a hill bursts up
   there: it throws all off to every side, blocks foe and blow, then sinks slowly back.
 - gallows: Room on the Rope; heavy: one round, all on the rope fly. Held: the same first, then the
@@ -135,7 +135,7 @@ plough (plough.py): a, Turned Under, with wheat
 - wheat grows out of every furrow, ears of old gold, knee to hip high by level, on any ground the
   same; a field stands 4, 6, 8 s, then it withers to straw. No grass is drawn.
 - who stands in a furrow gets stun (the shared stack, its own whirl), nothing special is drawn on
-  it; stacks run out, then it walks free. Heavy: the row falls shut over who is still in it.
+  it; stacks run out, then it walks free. Heavy and held: page 3 above.
 
 shovel (spade.py): a shovel; the three old sets are out
 look: 1 a grave digger's shovel, handle black with hands, the blade rust eaten through, dirt and
@@ -197,3 +197,93 @@ crows (crows.py): a passive, no weapon
 
 later in game: gate poison air (he does not breathe); fire burns twice; the change in: stiff, on his
 face, a beat of nothing, then a hand; sounds after the picks.
+
+IN GAME (planned 2026-12-25; the reach of a form: scratch/alien/reach.txt; the count:
+scratch/zombie/count/table.txt, run.py films every settled scene again)
+- counted as filmed, nearly all facing right: he 13900 pictures, his things 52436, marks 8120.
+  Free in the store after the wolf's merge, the alien's 46059 and Shard's open shapes: about
+  42000. Aim at 900 a weapon and level with all three drawn facings, 1200 at most.
+- pictures: him in a pose with what his hands hold; what turns as one stiff thing, by angle: door
+  slab, gallows post, tube set, plough, shovel, the wall of irons 3; the hanged one by angle and
+  pose; bursts.
+- the pen (view/fight/DotPen.zig) or a small sprite many times over: rope, cable, the plough's
+  traces (3426 pictures of pure line in two of them), chains by link, the arm, the box's arms,
+  wax.
+- wheat is stalks: one tuft a sprite, by height and sway, laid in rows by the game (7543 pictures
+  as filmed; 7952 px a frame at level 3, too much for the pen, whose line is about 3000).
+- fire is one shared tongue, by size and phase, for door and candelabra (7137 as filmed); crumbs,
+  dirt spouts, petals and dust are the game's particles.
+- the exporter is done (2026-12-25): workfiles/art/zombie/game.py and tight.py run the alien's code
+  on our stage, out: scratch/zombie/game and tight. A weapon: game/<weapon>_moves.py, how: end of
+  scratch/alien/redarms/report.txt; start from game/him_moves.py (class Him: no chains, one clock
+  for breath and thorn; acted(): a move ends on the first frame of idle). The reader is the generic
+  one of the alien's merge: never a copy; until then only the export runs, outside code.
+- his body is exported (him, himsteel, himfx, crows): 259, 413, 492 pictures by body level, the
+  sword at rest in his back 87, 103, 134 by its own level, 175 marks, 74 for the crows. Walk .83 px
+  a tick, run 1.55, dash 48 ticks and 38 px, getting up 46: as picked, the game may trim it.
+  Checks: scratch/zombie/sides/frames.py (seams, idle is the pick), moves.py (look), check.py,
+  thorn.py, zombie.py.
+- front and behind: Pose.pitch, degrees he leans the way he looks (zombie.py leant, bowed, lying;
+  50 and more: on his face); him_moves.faced() turns a side pose, VIEW holds the drawn ones. In a
+  fall his arms hang (near, far None): raised they wave.
+- the crows' ways are numbers, a round of 9 s (level 1: 18 s), crows_<l>.num.txt; seeds by ways.py.
+- body level and weapon level are apart in game (as the wolf's): no weapon px in his sheets, his
+  hands' px with the body, so that 3 x 3 costs no 9 sheets. Laid low to high: uwake, uthorn,
+  usteel, him, steel, thorn. Two sheets of one move run equally long but merge equal frames each by
+  itself: look a frame up by tick, never by number.
+- the sword is exported (2026-12-25), 18 sheets in scratch/zombie/tight, every frame read back
+  right: sword_<body level> 498, 728, 839 pictures (21 moves), swordfx_<sword level> 118, 117, 206.
+  The blade is no picture but the pen's (202, 363, 712 px a frame at most): game/blade.py is the
+  rule (numbers in, px out: any level, side, length), each frame's numbers stand in him_ and
+  sword_<l>.num.txt, 2592 cases to port against in tight/blades.txt. At rest (out 0) in his base
+  moves: himsteel's pictures. From the side it is the pick: level 1 0 px off in the median, 3 26
+  (filled pinholes in the thorn).
+  - which moves a level plays, the stages' frames, how far a heavy hauls it out: PLAY in
+    sword_moves.py; hits stand on the frames (thrust, up, ground, throw, out). topple: from frame 6
+    on the goal of out is 0; let go early: it starts from the tilt reached, its first frame left
+    out.
+  - what the drawn blade touches is hit: blade() gives its point too. From the front it passes him
+    on one side, from behind on the other: else his head or the thorn hide it.
+  - the game's own: smear (sweep in sword.py), drips, flakes, smoke, sparks (breathe_, driven,
+    wound).
+  - checks, scratch/zombie/swordout: looks.py (him with the sword), pick.py, same.py, joins.py.
+- the door is exported (2026-12-25), 10 sheets, every frame read back right: door_<body level> 620,
+  922, 1074 pictures (28 moves), doorslab_<door level> 467, 554, 812, doorfx_<door level> 38, 81,
+  62, fire_1 101 (the tongue the candelabra shares). Sheets are matched by tick, not by frame.
+  - the sword at rest in his back is the pen's here (num, blade.py with out 0); under: none.
+  - doorslab's num: face (dent.py draws the dents by it, any number, both sides; 922 cases
+    in tight/dents.txt), shade (the shadow's corners), fire (level 3, tongues of fire_1).
+  - two ways to have it: between them (idle, walk) and carried by the door's level (idle1 walk1
+    run1 ..). take<l>: from carried to between, backward to put it away. In a fight it stands
+    between them: every move and the lurch end there.
+  - new, not picked: the lurch with the door lies him under it like a shell (dash from between,
+    cdash from carried, land); from the front it stands aside, he looks past its edge; from behind
+    1 leans on his shoulder, 2 and 3 are dragged toward the view; round: 16 places as he turns.
+  - the tremble while held, chips, dust, spores, drips, the drag's crumbs and the dents that jump
+    out are the game's (door.py allout, doorrot.py roll and Rot.tick say how).
+  - checks, scratch/zombie/doorout: looks.py (him with the door, DENTS=n), check.py (dents, joins),
+    pick.py (beside the pick), fist.py, fx.py.
+- the shovel is exported (2026-12-25), 9 sheets, every frame read back right: shovel_<body level>
+  588, 827, 962 pictures (17 moves), spade_<shovel level> 344, 346, 340 (the thing itself),
+  spadefx_<shovel level> 214, 253, 238. Of one level 1146, 1426, 1540: over the 1200 aimed at.
+  - what lies on it is no px of a move: spade's num heap says where and which picture of heap1 2 3.
+    The rest of num (blade, shade, hair by the pen at level 1): head of spade_moves.py. th and psi
+    turn it in space, so from the front and behind it is the same shovel, seen shorter.
+  - light 23 frames, dig on 8, up on 11; hail_in, hail (round), hail_end; heavy 32, fling on 14;
+    held: spin_in, then spin, 36 places of 10 degrees that the game runs by itself (9 degrees a
+    frame of 2 ticks, 1.5 more each, 34 at most; a round for each stage and one more), entered
+    and left where the blade is behind him (place 18, down 27, up 9), then drive, down on 10.
+  - the load in the air, going round and into the ground: rules in shovelload.py what, toss and
+    loadhill.py drive, feed; pictures clod, bone .. in spadefx, a quarter turn each.
+  - the hill, in order: mouth heave burst stand (settle planks settled) (bare) sink bones, under it
+    torn and rifts; what each is: head of spadefx_moves.py. It is a blocker: loadhill.py solid.
+  - new, not picked: all from the front and behind; run: it scrapes behind him (run_in, run_out);
+    the lurch: he keeps hold of it; tired: hung over it, the blade in the grass.
+  - crumbs, dust and sparks are the game's. The hill's shiver: shift its upper px by one.
+  - checks, scratch/zombie/shovelout: looks.py (HEAP=n), check.py (joins), pick.py, fx.py <level>.
+- most of what he does is picked from the side only: each move from the front and behind is still
+  to be drawn in the same manner, the box alone has all four.
+- order, cheapest in new rules first: shell (body, limp, lurch, change, crows), sword, door,
+  shovel, screen, arm, irons with the chains, gallows, candelabra, plough, box.
+- his own chains (body level 2 and 3) do nothing to foes (the user 2026-12-25): they drag, clink
+  and leave their trace, no more. The irons are the weapon.

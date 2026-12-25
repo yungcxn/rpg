@@ -142,9 +142,8 @@ in. - Every bead is of the weapon's pale stuff, with the one thing of its mob th
 
 IN CODE (the user: must not be lost): Shard one switch over the mob Kind, every tag named; Colony
 one too, null for a heavy one, a comptime walk refuses a light one without a trade:
-kb/design/forms.txt. The three open numbers: Lift is a new stack; stacks are shared
-(kb/design/combat.txt), so another source for it is to be found (the kite's sweep on the player is
-the first idea, the user's word). 
+kb/design/forms.txt. Lift is a new stack; the kite's
+sweep gives it to the player (kb/design/combat.txt, the user 2026-12-25).
 the page: chapter 1 the bodies (all seven side by side; three looks each for the new ones and the
 lamp fish; three sets of levels for the other three; gait, leap, change), 2 Plumb a b c, 3 Shard
 with every mob, 4 Red Arms a b c, 5 Nerve, 6 Mantis, 7 Lure with the coat a b c, 8 Colony with every
@@ -178,10 +177,29 @@ IN GAME (planned 2026-12-25 from a read of the code; places and lines: scratch/a
 - his art goes the wolf's way: pictures in the body store, clips and frames as blobs, moves named by
   the marks file (art/form/wolf/pack.zig, derive/wolf_pack.zig), no sheet tiles. Not the pirate's:
   his tables name a body by u16 and fail past 65536.
-- room: the store holds 131072 bodies, 45638 were free on 12-25; the wolf alone took 67892. Seven
-  bodies at three levels are measured with one weapon first, before the other six are exported.
-- the kit has no exporter: a game.py on alien.py's cell(), with merged, export and split shaped as
-  the wolf's; tight.py's packing is reused.
+- room: the wolf's next merge widens the store to 262144 bodies, 158710 used then, so about 100000
+  are free (his session, 12-25); the pirate's gun adds none. The number is layout.BodyId, no wider
+  after. Aim at 2100 a weapon and level, 3500 at most; at most 65535 frames a form (clip indices
+  are u16).
+- counted 12-25 after the cold checks: 46059 pictures for all seven, Shard alone 14452; about 54000
+  frames, a form's cap is 65535: Shard's 16 missing shapes need indices a weapon, or u32.
+- reader: once the wolf's merge is in, his tool/derive/wolf_pack.zig and art/form/wolf/pack.zig
+  are made generic over the Sheet enum (feet, on_bodies, moves_on_bodies are his own), never
+  copied: the first step of the alien's merge. on_bodies is false for him: his body goes with the
+  weapon.
+- the seat for code (12-25, later): mobs, the leopard's removal (session "Morphs in commit
+  history"), wolf, world, then cyborg's drill or the alien, who is ready first.
+- pictures for poses, the pen for what reaches (count of all picked scenes, scratch/alien/count/
+  table.txt, 12-25): 113257 pictures as filmed, only 13818 of them him; most are limbs with a new
+  picture for each place they reach: Nerve's cord 27646, Colony's line 10294, Red Arms' arms 9872
+  and legs 7336. Those the game draws px by px, as the pirate's flag and gun (view/fight/DotPen.zig,
+  held against the mockup by a test), so they aim anywhere. All but Red Arms have no picked view
+  from behind in motion, and next to none from the front: each move is still to be drawn so.
+- the exporter stands (12-25): workfiles/art/alien/game.py, tight.py, game/<weapon>_moves.py, sheets
+  in scratch/alien/tight. Red Arms: 4240 pictures for three levels, his limbs by pen at most 2350
+  px a frame. How to add a weapon: end of scratch/alien/redarms/report.txt.
+- speeds (the session's numbers): walk 1.1, run 2.0 px a tick as the pirate and the vampire; a dodge
+  goes 56 px to every side.
 - mob states that exist: thrown (Tosses, Lifts), drawn to a point (weapon/foe.zig hold), a foe that
   loses him (Blinds), lured to a point (fight/Annoy.zig aim), burn taken off a foe (Status.drop).
 - states to build: afloat for seconds with 1 to 3 stacks and circling a point (Plumb), a chain from

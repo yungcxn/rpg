@@ -137,7 +137,8 @@ fn plays(arm: Arm, kind: Kind, seed: u64, still: bool) !void {
 // one that goes its own way off its lawn, in its guard, on a wire, in a move of its own, up in the
 // air, under a swarm, in a heap, in stone, with a blade in it
 const kinds = [_]Kind{
-    .grazer, .crab, .kite, .imp, .vultures, .beekeeper, .skeleton, .hag, .cursed,
+    .grazer, .crab,   .kite, .imp, .vultures, .beekeeper, .skeleton, .hag, .cursed,
+    .mecha,  .cowboy,
 };
 
 test "held: any keys, any foes: whom an arm holds reels in its grip, whom it threw in the air" {

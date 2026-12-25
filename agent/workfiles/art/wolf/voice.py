@@ -102,10 +102,10 @@ def loose(c, lv, x, y, A, B, power):                 # what flies off its edge: 
     else: c.bit(x, y, 3, vx * 1.2, vy, random.uniform(.5, 1.3), .05, 16, 'iippn', shape='quill', streak=6)
 # ---- him
 def props(B, F, me):
-    l, f = me.level, me.full; T, D = F.T, F.D
+    l, f = me.level, me.full; T, D = F.T, F.D; out = me.out(F) if hasattr(me, 'out') else lambda p, up, *k: 0      # out: howl_moves.py, over a bigger back
     if f > .1: B.ell(T((0, 3.4 + f * .5, 15.6 - f * .9)), (F.w * .86 + f * 1.2, 4.8 + f * 1.25, 4.8 + f * 1.1), 'body', k=2.5)
     m = 'iron' if l != 2 else 'cold'; gap = {1: 0, 2: 1, 3: 4}[l]; P_ = []; r = F.w + 2.0 + f * .9
-    for i in range(15): a = i / 14 * math.tau + math.pi / 2; P_.append(T((math.cos(a) * r, 5.0 - math.sin(a) * 4.2 + f * .3, 18.4 + math.sin(a) * (6.2 + f * .5))) if gap <= i < 15 - gap else None)      # the choke collar lies aslant from nape to chest
+    for i in range(15): a = i / 14 * math.tau + math.pi / 2; up = math.sin(a); q = T((math.cos(a) * r, 5.0 - up * 4.2 + f * .3, 18.4 + up * (6.2 + f * .5))); P_.append(q + out(q, up) if gap <= i < 15 - gap else None)      # the choke collar lies aslant from nape to chest
     for a, b in zip(P_, P_[1:]):
         if a is not None and b is not None: B.cap(a, b, 1.25, 1.25, m, 'collar')
     if l == 1:                                       # the end of its chain
@@ -114,7 +114,7 @@ def props(B, F, me):
     if l == 2:
         for i, (x, y, n) in enumerate(((-6.4, 7.0, 4.4), (-3.4, 9, 6.6), (0, 9.8, 5), (3.4, 9, 7), (6.4, 7, 4.6))): B.tuft(T((x, y, 13.6 + abs(x) * .35)), (x * .04, .1, -1), n + f, 1.5, 'ice', f'i{i}')
         for i, q in enumerate(F.back):
-            for s in (-1, 1): B.tuft(q + V(s * 2.4, -.5, -.6), D((s * .55, (.1, -.45, -.95)[i], 1)), (11.5, 13.5, 10.5)[i] + f * 3, 2.3 + f * .2, 'ice', f'r{i}{s}')
+            for s in (-1, 1): a = q + V(s * 2.4, -.5, -.6); B.tuft(a + out(a, 1, .4), D((s * .55, (.1, -.45, -.95)[i], 1)), (11.5, 13.5, 10.5)[i] + f * 3, 2.3 + f * .2, 'ice', f'r{i}{s}')
     if l == 3:                                       # three pair of ribs stand out of his back, hollow; they spread as he fills
         for i, (y, z, d1, d2) in enumerate(((2.6, 21.4, 1.6, -.4), (-1.6, 20.2, -1.4, -2.6), (-5.6, 16.8, -3.6, -3.4))):
             for s in (-1, 1):

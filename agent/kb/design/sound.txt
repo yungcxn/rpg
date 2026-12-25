@@ -51,8 +51,15 @@ design sound: the user's decisions on sound
   bones only), suit the fish (belly knocks, gills, a hollow jaw), demon the burnt beast (leather,
   hoof, a torn throat, breath shorter with each flame). Three of the four live by the body, not by
   a device or a spirit: where the sixteen others start, still three ideas each.
+- the next four (the user 2026-12-25, page mob-sounds-2, "all b - the last c"): butcher the horn (he
+  blows the skull's two, a cut splits them), berserker the torn throat (hawked up, nothing, the roar
+  with the axe; an arm less a tear more), sack man the four (hums behind sewn lips, a wound frees
+  one), lumberjack the chain (no engine; a wound breaks teeth out, the snarl gets gaps). What lasts
+  as long as a deed (spin, gaping belly, run) is held (mob/voice.zig hold), cut by what ends it.
+  Not on the page, the session's own in the same voice: first sight, steps, the hook off a wall, a
+  crash, digging as he lies, the weight of a tree that comes down.
 - free code as a third kind of recipe (the user 2026-12-24, q and a, confirmed; against a rewrite as
   patches): a function and its length, rendered once at build, for the mobs' voices and the
   cyborg's. A sound that repeats often gets two or three takes, a rare big moment one, the mixer's
-  small pitch shift on top. Measured: the first four mobs are 58 s, 0.9 mb; twenty at that rate
-  4.6 mb.
+  small pitch shift on top. Measured: the first four mobs are 58 s, 0.9 mb, the next four 59 s,
+  0.9 mb; twenty at that rate 4.6 mb.

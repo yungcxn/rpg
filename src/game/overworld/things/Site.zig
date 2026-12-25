@@ -19,6 +19,7 @@ out: *things.Placed,
 taken: *cliff.Solid,
 /// what stands, in the order it is drawn on one foot row
 stands: std.ArrayList(Stand) = .empty,
+line: std.ArrayList(@import("mast.zig").Span) = .empty,
 
 pub const tile = layout.tile_px;
 pub const Error = error{ BadGround, NoRoom, OddWall } || std.mem.Allocator.Error;

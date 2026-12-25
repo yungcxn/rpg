@@ -179,14 +179,13 @@ pub fn step(self: *Jaw, context: Context, _: ?[4]i32) void {
     sheds(scene);
 }
 
-// px in the world, the last one over the ground
+// px in the world as it is seen, the last one over the ground
 fn neck(player: *const Player) [3]f32 {
     return marked(player, .nape);
 }
 
 fn marked(player: *const Player, which: wolf_pack.Mark) [3]f32 {
-    const frame = player_form_wolf.shown(player).frame();
-    const spot = frame.mark(which);
+    const spot = player_form_wolf.shown(player).look().mark(which);
     const feet = fixed.to_float(player.feet_middle());
     const x: f32 = @floatFromInt(spot[0]);
     const up: f32 = @floatFromInt(-@as(i32, spot[1]));

@@ -7,6 +7,8 @@ const GameView = @import("../../../View.zig");
 const Player = @import("../../../Player.zig");
 const Layer = @import("../../fight/Layer.zig");
 const blink = @import("../../blink.zig");
+const bare_ground = @import("bare_ground.zig");
+const hand = @import("hand.zig");
 const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const trig = @import("engine:trig.zig");
@@ -23,9 +25,7 @@ const flag_pole = @import("../../../art/form/pirate/flag/pole.zig");
 const flag_ground = @import("../../../art/form/pirate/flag/ground.zig");
 const crew_weapon = @import("../../../art/form/pirate/flag/crew_weapon.zig");
 const crew_weapon_skull = @import("../../../art/form/pirate/flag/crew_weapon/skull.zig");
-const body_ink = @import("../../../art/form/pirate/body_ink.zig");
 const pirate_crew_pack = @import("../../../art/form/pirate/crew_pack.zig");
-const pirate_pack = @import("../../../art/form/pirate/pack.zig");
 const player_form_pirate = @import("../../../player/form/pirate.zig");
 
 /// the most sprites a frame: the third level's sweep with its men out
@@ -43,14 +43,14 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     var layer: Layer = undefined;
     var scratch: Scratch = undefined;
 
+    const feet = Colours.feet_of(player);
     layer.begin(cam);
-    on_ground(&layer, flag);
+    on_ground(&layer, flag, feet);
     layer.put(sorted, cam[1] - under_all);
 
     // he is drawn between two ticks, what he holds goes with him
     const drawn = fixed.px_float(player.pos) - player.drawn_at(look.draw_t);
     const off: [2]f32 = .{ @round(-drawn[0]), @round(-drawn[1]) };
-    const feet = Colours.feet_of(player);
     const key: f32 = @floatCast(feet[1] + off[1]);
     const carries = flag.colours.cloth.hung and !blink.off(game);
     if (carries) if (Colours.held(player)) |held| {
@@ -58,10 +58,10 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     };
 
     layer.begin(cam);
-    flag.colours.scraps.draw(layer.pen(), .behind);
+    flag.colours.scraps.draw(bare_ground.on(layer.pen(), feet), .behind);
     layer.put(sorted, key + behind_him);
     layer.begin(cam);
-    flag.colours.scraps.draw(layer.pen(), .before);
+    flag.colours.scraps.draw(bare_ground.on(layer.pen(), feet), .before);
     bursts(&layer, flag);
     layer.put(sorted, key + over_him * 3);
 
@@ -82,22 +82,27 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     };
 }
 
-fn on_ground(layer: *Layer, flag: *const Flag) void {
+fn on_ground(layer: *Layer, flag: *const Flag, feet: [2]f64) void {
     const pen = layer.pen();
-    for (&flag.colours.marks) |*mark| if (mark.live()) switch (mark.kind) {
-        .hem => flag_ground.mark(pen, mark.at, mark.look, mark.level, mark.age, mark.seed),
-        .gust => flag_ground.gust(pen, mark.at, mark.level, mark.age, mark.seed),
-        .torn => flag_ground.torn(pen, mark.at, mark.look, mark.age, mark.seed, .{
-            .spread = mark.size,
-            .life = @floatFromInt(mark.life),
-        }),
-        .flames, .crown, .thorn => {},
-    };
+    for (&flag.colours.marks) |*mark| {
+        if (!mark.live()) continue;
+        const at = mark.at;
+        const own = bare_ground.on(pen, at);
+        switch (mark.kind) {
+            .hem => flag_ground.mark(own, at, mark.look, mark.level, mark.age, mark.seed),
+            .gust => flag_ground.gust(own, at, mark.level, mark.age, mark.seed),
+            .torn => flag_ground.torn(own, at, mark.look, mark.age, mark.seed, .{
+                .spread = mark.size,
+                .life = @floatFromInt(mark.life),
+            }),
+            .flames, .crown, .thorn => {},
+        }
+    }
     for (&flag.colours.seams, 0..) |*seam, k| if (seam.live) {
         const opened: ?u32 = if (seam.opened) |frames| frames else null;
-        flag_ground.seam(pen, seam.at, seam.age, opened, @intCast(k + 1));
+        flag_ground.seam(bare_ground.on(pen, seam.at), seam.at, seam.age, opened, @intCast(k + 1));
     };
-    flag.colours.scraps.draw(pen, .ground);
+    flag.colours.scraps.draw(bare_ground.on(pen, feet), .ground);
 }
 
 // what stands or flies before him: the fire at the hem, behind the run, off a struck body
@@ -136,7 +141,7 @@ fn carried(
     const lag = [2]f32{ @floatCast(held.fist[0] - root[0]), @floatCast(held.fist[1] - root[1]) };
     const grip = player_form_pirate.grip(player).?;
 
-    begin_off(layer, cam, .{ off[0] + @round(lag[0]), off[1] + @round(lag[1]) });
+    hand.begin_off(layer, cam, .{ off[0] + @round(lag[0]), off[1] + @round(lag[1]) });
     cloth.draw(layer.pen());
     flag_pole.draw_smear(layer.pen(), cloth);
     // facing up it hangs towards us, but where it lies over his back
@@ -144,7 +149,7 @@ fn carried(
     const depth: f32 = if (before) over_him else 2 * behind_him;
     layer.put(sorted, key + depth);
 
-    begin_off(layer, cam, off);
+    hand.begin_off(layer, cam, off);
     flag_pole.draw(layer.pen(), .{
         .level = cloth.level,
         .fist = held.fist,
@@ -153,38 +158,11 @@ fn carried(
         .look = held.look,
         .soles = held.ground - player.hop_lift(),
     });
-    if (!grip.behind) fist(layer, player, held.fist);
+    if (!grip.behind) hand.fist(layer, player, held.fist);
     if (cloth.level == 2) cloth.draw_chain(layer.pen());
     if (Colours.swelling(player, flag)) |out| bulge.draw(layer.pen(), cloth, out);
     const pole_depth: f32 = if (grip.behind) behind_him else 2 * over_him;
     layer.put(sorted, key + pole_depth);
-}
-
-fn begin_off(layer: *Layer, cam: [2]f32, off: [2]f32) void {
-    layer.begin(.{ cam[0] - off[0], cam[1] - off[1] });
-    layer.corner[0] += @intFromFloat(off[0]);
-    layer.corner[1] += @intFromFloat(off[1]);
-}
-
-// his hand closed over what it holds, taken from his own body
-fn fist(layer: *Layer, player: *const Player, at: [2]f64) void {
-    const frame = player_form_pirate.shown(player).frame();
-    const table = &pirate_pack.table;
-    var px: body_ink.Px = undefined;
-    px.read(table.body[frame], table.foot[frame]);
-    const hand = table.hand[frame];
-    const pen = layer.lit_pen();
-    var y: i32 = -2;
-    while (y <= 2) : (y += 1) {
-        var x: i32 = -2;
-        while (x <= 1) : (x += 1) {
-            const corner = (x == -2 or x == 1) and @abs(y) == 2;
-            if (corner) continue;
-            const color = px.at(hand[0] + x, hand[1] + y);
-            const across: f64 = @floatFromInt(if (player.dir == .left) -x - 1 else x);
-            pen.put(at[0] + across, at[1] + @as(f64, @floatFromInt(y)), color);
-        }
-    }
 }
 
 const stand_ticks = 96;

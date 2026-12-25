@@ -19,7 +19,7 @@ rules of all
 - taken: hook and drag (Well Chain), ground wave (Boulderhead), boomerang (Glowy), guard and parry,
   foe as weapon, hot core, yo-yo wheel, tuning, digging himself (cyborg), wounds 0 to 3, veins,
   jaws from below, orbiting blades (vampire), afterimage cuts (Hitpast), strung lines that wait
-  (spider), water round him (diver), eating foes and breathing them out (dragon).
+  (spider), eating foes and breathing them out (dragon).
 
 the picks (level 1 | 2 | 3 of each weapon as it looks)
 - the flag (tricorn.py, skull tricorn): a ragged pennant on a boarding pike | a wide torn banner,

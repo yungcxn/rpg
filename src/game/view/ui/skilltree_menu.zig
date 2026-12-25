@@ -42,6 +42,7 @@ pub fn camera(menu: *const SkilltreeMenu, view: [2]f32) [2]f32 {
 }
 
 const ring_table = blk: {
+    @setEvalBranchQuota(4000);
     var rings = std.EnumArray(node.Id, u8).initFill(0);
     var tops = std.EnumArray(node.Track, u8).initFill(0);
     for (std.enums.values(node.Id)) |node_id| switch (node.info(node_id).unlocks) {
@@ -73,6 +74,7 @@ fn owned_in(tree: *const Skilltree, branch: node.Branch) [2]u32 {
 }
 
 const branch_nodes = blk: {
+    @setEvalBranchQuota(4000);
     var out: std.EnumArray(node.Branch, Skilltree.Owned) = .initFill(.empty);
     for (std.enums.values(node.Id)) |node_id| {
         out.getPtr(node.info(node_id).branch).insert(node_id);
@@ -420,7 +422,7 @@ fn refusal(
                 menu_words.tools.get(tool),
             }) catch unreachable,
             .any_form => menu_words.find_a_ring,
-            .none => menu_words.not_yet,
+            .none, .beast => menu_words.not_yet,
         },
         .too_dear => blk: {
             const short = info.cost - @min(info.cost, tree.enhancers);
@@ -522,8 +524,8 @@ test "a chain's top level shows the full look and the lower ones spread evenly" 
     try t.expectEqual(@as(u8, 5), ring_of(.punch_5));
     try t.expectEqual(@as(u8, 3), ring_of(.saber_2));
     try t.expectEqual(@as(u8, 5), ring_of(.saber_3));
-    try t.expectEqual(@as(u8, 3), ring_of(.claws_1));
-    try t.expectEqual(@as(u8, 5), ring_of(.claws_2));
+    try t.expectEqual(@as(u8, 3), ring_of(.claws_2));
+    try t.expectEqual(@as(u8, 5), ring_of(.claws_3));
     try t.expectEqual(@as(u8, 5), ring_of(.red_eyes));
     try t.expectEqual(@as(u8, 0), ring_of(.blade_root));
     for (std.enums.values(node.Id)) |node_id| {

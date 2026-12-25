@@ -18,7 +18,7 @@ const Up = @FieldType(layout.Size, "feet_up");
 
 /// the store's `body` with its feet at `at`: one that lies further from them than the sprite can
 /// say throws its shadow from the nearest point it can
-pub fn standing(at: [2]f32, body: u17, foot: [2]i8, flip: bool) layout.Sprite {
+pub fn standing(at: [2]f32, body: layout.BodyId, foot: [2]i8, flip: bool) layout.Sprite {
     const box = base_sheet.bodies.bodies[body];
     const feet_x: i16 = if (flip) -@as(i16, foot[0]) else foot[0];
     const half_w = @as(f32, @floatFromInt(@as(u32, box.w) * layout.tile_px)) / 2;

@@ -1,4 +1,4 @@
-//! tests: the princess takes the player by form: the table's line, the leopard's apple, her stance
+//! tests: the princess takes the player by form: the table's line, her stance
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -16,11 +16,10 @@ fn beside_princess(game: *Game) void {
     game.player.dir = .right;
 }
 
-test "talk: the princess says the table's line for the form, the apple comes once" {
+test "talk: the princess says the table's line for the form" {
     const t = std.testing;
     var game = Game.init_plain();
     beside_princess(&game);
-    const apples = game.inventory.counts().get(.apple);
     for (std.enums.values(fight_form.Id)) |form| {
         game.player.form = form;
         try t.expect(interact.can_talk(&game.player));
@@ -32,16 +31,12 @@ test "talk: the princess says the table's line for the form, the apple comes onc
         game.talk = null;
         game.step(.empty);
     }
-    try t.expectEqual(apples + 1, game.inventory.counts().get(.apple));
-    game.player.form = .leopard;
-    game.step(test_util.press(.interact));
-    try t.expectEqual(apples + 1, game.inventory.counts().get(.apple));
 }
 
 test "stance: near in the form she steps back, startles and turns as the table says" {
     const t = std.testing;
     var game = Game.init_plain();
-    for ([_]fight_form.Id{ .human, .wolf, .vampire, .leopard }) |form| {
+    for ([_]fight_form.Id{ .human, .wolf, .vampire, .pirate }) |form| {
         game.player.form = form;
         const princess = game_overworld.built.princess;
         game.player.place(fixed.from_floats(.{ princess[0] + 6 * 16, princess[1] }));

@@ -194,7 +194,7 @@ test "seven round him in a fight leave a quarter of the sheet's live spots to al
         game.step(if (tick % 50 == 40) test_util.press(.attack) else .empty);
         if (tick % 9 != 0) continue;
         const cam = view_scene.frame_cam(&game.player, &game.juice, .{}, view);
-        var bodies: std.StaticBitSet(1 << 17) = .empty;
+        var bodies: std.StaticBitSet(layout.max_bodies) = .empty;
         for (view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{})) |sprite| {
             if (layout.body_of(sprite)) |id| bodies.set(id);
         }

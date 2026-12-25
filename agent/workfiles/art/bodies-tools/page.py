@@ -2,18 +2,17 @@
 # round 4: the sets a to e and f to j are drawn by two artists, <morph>_ae and <morph>_fj; merge.py lays them into <morph>/
 import sys, os
 here = os.path.dirname(os.path.abspath(__file__)); morph = sys.argv[1]; pick = dict(a.split('=') for a in sys.argv[2:]).get('pick', '')
-TODAY = {'vampire': 'abcde', 'leopard': 'abcde', 'wolf': 'abcde'}   # sets whose level 1 is the accepted body of today
+TODAY = {'vampire': 'abcde', 'wolf': 'abcde'}   # sets whose level 1 is the accepted body of today
 NAME = {'wolf': 'werewolf'}
 NOTE = {
     'wolf': 'a to e grow out of today\'s werewolf, f to j are new ones with a level 1 of their own. The face stays the same at every level.',
     'vampire': 'a to e grow out of today\'s vampire, f to j are new ones with a level 1 of their own.',
     'dragon': 'Ten new ones, all with wings. Most are 45 to 60 px wide with the wings, the player is 14: that matters for doors and for being hit.', 'fighter': 'Ten new ones, drawn on the player\'s own body.',
     'pirate': 'Drawn on the player\'s own body. He was meant to carry five pistols: at this size five are noise, so 1, 2, 3 are drawn by level. In play the count needs another sign.',
-    'zombie': 'Drawn on the player\'s own size.', 'diver': 'Drawn on the player\'s own size.', 'armour': 'Nobody is inside: is that seen at once?',
-    'scarecrow': 'It flies: it hovers over its shadow in every set.', 'gargoyle': 'Stone while he stands: in the idle only one living part moves.',
-    'horse': 'No rider here, he comes with the gallop.',
-    'leopard': 'a to e you know, f to j are new and have a level 1 of their own: picked, his walk, hits and roll are redrawn for it.', 'spider': 'a to e you know, f to j are new.',
-    'turtle': 'a to e you know, f to j are new.', 'alien': 'a to e you know, f to j are new.',
+    'zombie': 'Drawn on the player\'s own size.', 'armour': 'Nobody is inside: is that seen at once?',
+    'scarecrow': 'It flies: it hovers over its shadow in every set.',
+    'spider': 'a to e you know, f to j are new.',
+    'alien': 'a to e you know, f to j are new.',
 }
 sets = []
 for line in open(f'{here}/{morph}/page.txt'):

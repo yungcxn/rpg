@@ -67,6 +67,8 @@ fn way_of_its_own(game: *Game, now: u32) void {
         .headless, .imp, .hellhound, .gunslinger, .wolves, .vultures, .beekeeper, .hag => {},
         .skeleton => {},
         .cursed => {},
+        .mecha => {},
+        .cowboy => {},
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
     }
 }

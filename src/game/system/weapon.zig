@@ -10,6 +10,7 @@ const fight_mob_headless = @import("fight/mob/headless.zig");
 const fight_mob_imp = @import("fight/mob/imp.zig");
 const fight_mob_hellhound = @import("fight/mob/hellhound.zig");
 const fight_mob_gunslinger = @import("fight/mob/gunslinger.zig");
+const fight_mob_cowboy = @import("fight/mob/cowboy.zig");
 const Swap = @import("weapon/Swap.zig");
 const Knocks = @import("weapon/Knocks.zig");
 const Context = @import("weapon/Context.zig");
@@ -54,7 +55,6 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .bone = @import("weapon/Bone.zig"),
     .howl = @import("weapon/Howl.zig"),
     .ring = @import("weapon/Ring.zig"),
-    .strikes = none,
     .talons = @import("weapon/Talons.zig"),
     .bats = @import("weapon/Bats.zig"),
     .vein = @import("weapon/Vein.zig"),
@@ -73,7 +73,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .drill = @import("weapon/Drill.zig"),
     .fork = @import("weapon/Fork.zig"),
     .flag = @import("weapon/Flag.zig"),
-    .gun = none,
+    .gun = @import("weapon/Gun.zig"),
     .anchor = none,
     .cutlass = none,
     .captain = none,
@@ -188,6 +188,7 @@ fn strike(runs: *Runs, hooks: Context, box: [4]i32) void {
     fight_mob_imp.cut_back(scene, box);
     fight_mob_hellhound.cut(scene, box);
     fight_mob_gunslinger.cut_back(scene, box);
+    fight_mob_cowboy.cut_back(scene, box);
     const on_dummy = fixed.overlaps(box, Dummy.body(game_overworld.built.dummy));
     if (!scene.swing.landed and on_dummy) {
         scene.swing.landed = true;

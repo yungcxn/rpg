@@ -123,15 +123,16 @@ new morphs (17 ideas in chat, the user 2026-12-23 took the empty armour and the 
   flight, both mob ideas since): rye
   aunt, hermit in wrecks, coat of rats, fruit wasp, cicada, bear, bellwether, stormherd, long man,
   aerial, two hares, carrier, tallow man, calf ("wrong direction"). Second ten (the user 2026-12-23
-  took gargoyle and diver, asked for a pirate), not named: headless man (his head as bait), reaper
+  took gargoyle, a mob since 12-25, and diver, dropped 12-25, asked for a pirate), not named:
+  headless man (his head as bait), reaper
   (cuts lower a life line, one swing fells all below), gravedigger, witch with a straw doll, plague
   doctor (hands statuses on), mummy, demon paid in hearts, golem of the ground.
 the wider land (seven sketches from above, the user 2026-12-23 took river, steps, forest rooms and
   tide): the old line (a dead railway), the fall (a station piece came down), the stuck year (four
   seasons side by side).
-turtle heads (the user 2026-12-23 took The Elder): with props or toy eyes ("too much funny and
-  cute"): eggshell and crown, moss mohawk, a bird's nest, pig nose, sleeper's bubble. Dark ones not
-  picked: the weary with scars and a blind eye, the horned, the monk in a cowl of skin, salt tears.
+morphs dropped by the user 2026-12-25 ("i dont want to fully lose what we chose but i wanna rethink
+  or drop some"): leopard, half turtle, diver. Picked bodies, art sources, plans (form-<name>.txt),
+  verdicts and jobs whole in commit 817f18a2.
 mobs of the 66 not picked (the user 2026-12-23 named what he liked, kb/design/world.txt picked mobs;
   sheets in workfiles/art/mobs/roster/): every other one there, among them all plain humans
   (hitman, organ thief, miner, mobster, flamethrower, ninja, pikeman, net fighter, brothers,

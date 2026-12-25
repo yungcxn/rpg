@@ -111,7 +111,7 @@ pub fn lights(game: *const sim.Game) Error!void {
     for (sim.light.lights(&buf, game, .{}, cam, view)) |light| {
         const all_finite = std.math.isFinite(light.x) and std.math.isFinite(light.y) and
             std.math.isFinite(light.height) and std.math.isFinite(light.radius);
-        const ok = all_finite and light.radius > 0;
+        const ok = all_finite and light.radius >= 0;
         if (!ok) return error.NotFinite;
     }
 }

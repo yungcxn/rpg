@@ -1,104 +1,237 @@
-plan form-dragon: ideas for the four legged dragon (job dragon-form), 2026-12-22. All proposals,
-every mechanic a question to the user; numbers are the session's. Notes:
-scratch/research/dragon-rounds.txt. The nine forms side by side: form-fighter.txt.
+plan form-dragon: the dragon's weapons (job dragon-form), 2026-12-25. Settled before: his body,
+three ages, glowing seams, every move, the low glide (kb/design/forms.txt the dragon's levels;
+words: taste/forms.txt the dragon; pictures workfiles/art/picks/dragon-*). All below is the
+session's proposal; every mechanic and number is a question to the user, asked by the page. The
+first idea trees (eater, hoarder, ring, gale): git show 817f18a2:agent/plans/form-dragon.txt.
 
-in play: it breaks a machine, eats it (the lump slides down the neck), the belly lights up, and it
-breathes the machine out as molten iron that cools into walls: the field becomes its own. It turns
-slowly, but claw, wing and tail each guard a side. Told to a friend: "I ate the crab, watched it go
-down my own neck, and breathed it over the others."
+in play: he is slow to turn and hit most, so where he stands matters more than how fast he strikes.
+His weapons are parts of his own body and what his body makes: red dust fine as flour that burns.
+The swap key raises the part that leads.
 
-idea trees: silhouette, movement, state, moves, the moment (a recommended)
-- a the eater: on all fours, deep chest, long low neck, wings folded like a ragged coat, heavy
-  shoulders above the head. Walks, never runs; lunges. State the belly fire 0 to 5. Below.
-- b the hoarder: broad and flat, its belly crusted with stuck scrap, drags its tail like a sack.
-  State the scrap 0 to 5: every wreck it lies on sticks as a plate, each stops one blow; shaken off
-  they fly as shards, the bare patch shows. "Everything I kill ends up in my hide." The best armour
-  look, plain moves; the look may join a at old age.
-- c the ring: very long and low, short legs, no wings, a body of many joints that follows its head's
-  path. State how far the ring is closed: head to tail shut, all inside are squeezed. "I walked
-  round the whole pack and bit my own tail." The long body is a new kind of sprite; closing a shape
-  is near the spider's web.
-- d the gale: narrow body under huge wings. No fire: each beat is wind; state the air under the
-  wings 0 to 5 (they lift further open); beats throw foes, turn shots, fell smoke; full it rises and
-  drops. "One beat and the field was empty." Strong picture, pushes more than it hurts.
+rules of all
+- a set is one rule with four presses (light, light held, heavy, heavy held), never four tricks. Its
+  count is seen on the thing itself, on him or on the foe; no bar, sign or text. A miss costs.
+- the three sets of a weapon share the part, not the play: another reason to press, another place to
+  stand. The sentence at a set's end is what a player tells a friend.
+- his body is the settled one px for px; only the part that leads may change, at rest too. It never
+  gets much longer or bigger (the late tail and the first sting were too much). He never grows.
+- levels: 1 a whelp, 2 half grown, 3 a young adult. Of the weapon: size, outline, material, one
+  accent, a gimmick that lives, own smear, particles, mark on the ground; and a level opens a deed.
+- he is a beast: jaws, neck, claws, wings, tail, horns, his whole weight. No hand, no tool, no
+  upright pose, no wink. Slow, then all at once. Dark, never cute, nothing holy, no lion roar.
+- he flies in the glide only, and in wings c.
+- foes: small (crab), big (banger). A foe plays only the game's own frames (walk, wind up, blow,
+  hurt), moved, lifted over its shadow, mirrored, tinted, shaken, hidden (in him, under him); never
+  turned, squashed, bent, redrawn (the user, alien). A wreck at its death stays. Big: never lifted,
+  swallowed or shut in whole; each set has its own answer. Nothing seeks; what is drawn hits.
+- red dust, orange and sand fire, snow only at the very hottest. Never the fire scroll's balls,
+  circle or bomb. Water and rain put his dust and fire out.
+- taken by others, not to be used: hook and drag, ground wave, boomerang, parry, bear trap, a
+  planted thing that comes back, salvo, coin, X marks, weight and a stone that is down, learning a
+  mob, cords with a current, lures, larder, holes in the air, the counter that takes breath, catch
+  and shoot back, a foe swung as a weapon, steered wheel, ward and swarm, veins, nightfall, furrows
+  that explode, wax, a hill that shoves, gallows, box, guard door, blows taken that make a blade
+  longer.
+- stacks (kb/design/combat.txt): used here burn, slowness, stun, charge, lift, annoying. Holes they
+  fill: burn has nothing that sets it off or takes it back; hardly anything gives charge; lift is
+  decided and only the alien gives it; apart from agility and slowness no two stacks touch.
+  - new, shared: dusted, 3 at most, a red coat. It does nothing; the first burn on its bearer sets
+    all of it off at once, a blast by the count. Any fire does it: the scroll, the player's burning
+    roll, demon, imps, the zombie's candelabra. Mobs that throw dust or chaff can give it to you.
+  - new, one line: fire on a cold body cracks it. A burn laid on 2 or more slowness takes both off
+    for one heavy hit and breaks poise. For every weapon, not only his.
+  - new look, no new stack: baked, the stiff body (fearshock's freeze) in a clay red tint.
 
-state, a belly fire (recommended): 0 to 5, seen through the hide: a dull seam at the belly, the
-whole belly, the chest, half the neck, the jaws leak. Fed by eating: a wreck or a small foe whose
-poise is broken 2, scrap, hay, a fence 1; never by plain hits. Spent by breath, one a half second.
-At 0 it coughs smoke. A meal is a risk: 40 ticks with the head up. No healing (that is the
-vampire's). Fair: the swallowed lump and the glow say what comes next to friend and foe.
+the seven weapons, a chapter each, and himself
 
-weapons are parts of the body; the swap key raises the part that leads
-- heavy, shared: eats what lies broken before it; anything else gets the bite, held and shaken.
-- Jaws (from the start), light: left claw, right claw, a snap. Light hold: the paw stays down on a
-  small foe and pins it flat, poise running out, ready to be eaten. Heavy hold: the breath, as long
-  as the fire lasts; the feet stand, the head sweeps with the stick over a third of a circle. Iron
-  lies glowing (burns), after 1 s a dark crust that blocks foes and shots for 8 s; the dragon walks
-  through it and it bursts into shards.
-- Wings (second age), light: a wing's blow to the side the stick points, a gust that shoves. Light
-  hold: both wings open, a wall against shots. Heavy hold: a leap 3 tiles, its shadow shows where,
-  the landing presses all beneath.
-- Tail (third age), light: a low lash behind without turning. Light hold: the tail curls round a foe
-  and sets it before the jaws. Heavy hold: a whole turn of the tail that breaks crusts into shards.
-- the breath, three ideas: a molten iron that sets (recommended: nobody else, this world only); b
-  what it ate decides (oil sticks, hay smokes, a lamp blinds): richest, dearest; c plain fire in
-  pulses like a bombardier beetle: near the fire scroll and the fighter.
+1 DUST, dust.py: the mane and the throat; what he is known for
+look: 1 the mane heavy with dust, it trickles off him, umber. 2 it smoulders at the corners of his
+  jaws, the throat's seam lit, orange. 3 dust hangs round him like a slow cloak with embers in it,
+  the throat glows through, sand and snow. Three sets, three places for dust: air, foe, ground.
+- a) The Mill. Dust in the AIR. Harmless until lit; spread thin it blows up, thick it only burns.
+  Light: a puff ahead that hangs about 3 s; two or three in a row join into one bank. Light held: he
+  walks and it pours off his mane beside and behind him. Heavy: he snaps his teeth, one spark, the
+  fire runs through all dust that hangs together and it goes off at the far end. Heavy held: he
+  draws breath, the bank and the small foes in it slide to his jaws, packed smaller each stage; let
+  go, the snap. No dust: teeth, one spark, nothing. Big foe: a bank round its legs shoves it off its
+  spot. He stands black in his own blast. "I filled the field with flour and clicked my teeth."
+- b) Only One of Them. Dust on the FOE (dusted, 1 to 3 coats). Light: he spits a low torn handful,
+  all in it get a coat. Light held: he shakes himself like a wet beast, a coat for all around him.
+  Heavy: a bite with a spark: this one's coats go up, and the blast lights whoever stands dusted
+  beside it, one after another. Heavy held: he keeps the ember between his teeth and runs: who he
+  brushes is lit; a stage carries each blast further. Nobody dusted: a plain small bite. Big foe:
+  goes up three times on the spot. "I only lit the first one."
+- c) The Way I Walked. Dust on the GROUND. Light: a heap where he spits. From then on his mane
+  trickles a line from the heap to wherever he walks, over the next heap, on. Light held: he scrapes
+  one great heap together with his claws. Heavy: he strikes the spark at his own feet: the fire runs
+  back along the way he walked and bursts each heap as it gets there. Heavy held: he blows on it: it
+  runs faster and stands higher each stage. Foes cross the line without harm till it burns; it is
+  gone after 8 s. Big foe: lead the line past it twice. "The fire took the way I had walked."
 
-levels, picked (2026-12-25): Fire Dust with glowing seams, 1 a whelp, 2 half grown, 3 a young adult
-(kb/design/forms.txt; pictures workfiles/art/picks/dragon-firedust-*; code
-workfiles/art/dragon/free/: red.py, firedust.py, detail.py, the stage free.py). Refused on the
-way, not to be drawn again: his words in taste/forms.txt the dragon. Why three rounds missed: the
-briefs asked for outline and stance, one moving thing a set; no level brought a specialty,
-particles and details of its own.
+2 GULLET, gullet.py: jaws, neck and belly
+look: 1 teeth too big for the whelp, drool that steams. 2 a throat sack with iron stains, a dull
+  light in it. 3 teeth of many metals grown crooked, the belly's fire seen between its plates.
+- a) Poured. What he eats comes out as iron. Light: bite, bite, a shake of the head: breaks poise.
+  Heavy: a small foe that is broken goes down whole, a lump slides down the neck in four steps and
+  lights the belly (1 to 3 lights); from a big one he tears a plate, half a lump. Light held: shut
+  jaws, it runs out between his teeth as he walks, glowing drops. Heavy held: he pours it, the stick
+  sweeps the head over a third of a circle, a stage is a lump. The iron lies glowing (burn), after 1
+  s it is a black wall that stops foes and shots for 8 s; he walks through and it bursts to shards.
+  Belly empty: a cough. "I ate the crab and poured it over the others."
+- b) A Belly of Stones. Crocodiles swallow stones; so does he. Light: he ploughs his jaws through
+  ground and foe and takes a stone, 3, 4, 5 at most: the belly sags lower, he walks slower, his
+  steps shake and all his blows weigh more. Light held: he grinds them, sparks between the teeth,
+  hotter. Heavy: he coughs one up, a low arc, it bounces twice, rolls and lies there glowing. Heavy
+  held: all of them, one after another, two more a stage, each cough shoves him back and lifts him
+  lighter. None: a dry heave. Big foe: they rebound off it into the others. "I had eaten five stones
+  and could hardly walk. Then I coughed."
+- c) They Took Him for a Rock. The heron: the longer still, the further the strike. Light: a peck, a
+  peck, a toss upward. Light held: he creeps, and loses only half of his stillness. Heavy held: he
+  freezes, his seams go out one after another, last the eyes; a dark rock, foes lose him and walk
+  past; a seam out is reach (30, 50, 80 px). Let go: neck and all seams at once, he takes one out of
+  the middle of them and sets it down dead before him. Heavy tapped: the short strike. A blow or a
+  step lights him up again: lost. "They walked right past me, and then there was one less."
 
-levels are ages, each opens a part; the body stays the same size (rule: no body grows)
-- young: lean, smooth horns, clean hide, ink and wine; jaws; fire up to 3.
-- grown: neck spines, scarred chest, wings with holes; wings; fire up to 4.
-- old: one horn broken, wings in rags, hide cracked so the fire shows between the plates even at 1,
-  scrap grown into the belly (from b), pale eyes; tail; fire up to 5.
-The user's word is wanted: may the old one be longer in neck and tail (2 to 4 px), body the same?
+3 WINGS, wings.py
+look: 1 frayed whelp's wings, dust in every beat. 2 a hook at each wrist, holes that glimmer. 3
+  broad blades with ember veins, their beat flattens the grass far out.
+- a) The Top I Whip. A dust devil is a spinning top. Light: the first beat raises a small red one
+  ahead; every further beat that meets it whips it: a size bigger, and off it goes the way it was
+  beaten. Unwhipped it slows, staggers and falls to a heap. Light held: both wings fan it, it stays
+  and spins on the spot. Small foes it runs over ride round in it, a lift stack a round. Heavy: he
+  claps it flat, all who ride fly outward and drop. Heavy held: he turns himself, the devil stands
+  round him, wider each stage, and gathers all. At 3 it burns. No devil: wind that shoves. Big foe:
+  never rides, it is ground down and slides. "I kept it spinning with my wings."
+- b) Under the Wing. Light: hook left, hook right, both; each drags a foe half a step to him. Light
+  held: the gate: both wings shut before him, blows and shots stop, each lights a gap between the
+  blades (3 at most). Heavy: the wings close round whoever stands before him. It is dark. Light
+  comes and goes in the gaps, the leather jumps. Heavy held: longer, hotter, a stage a glow; let go,
+  he throws them open and out comes what is left, with all the heat the gate had taken. The others
+  see only a shut dragon that shakes. Nobody there: he hugs air and stands open. Big foe: only its
+  front fits, he holds its next blow shut. "I closed my wings round him and it got very quiet."
+- c) Three Beats Up. Height is the count. Light: a beat lifts him a step and presses all beneath him
+  outward; three steps at most, a level opens one more. Light held: he hangs there, slow, his shadow
+  under him is exactly what he will hit. Heavy: he drops, harder and wider by the step. Heavy held:
+  out of the view; only his shadow is left, the stick moves it, smaller and darker each stage, then
+  he comes head first with his wings shut (the climb and drop, picked for later). From the second
+  step on small foes do not reach him, the big one does; a blow costs him a step. On the ground the
+  heavy is a short stamp. "All they saw of me was my shadow."
 
-mechanics: turning takes 12 ticks, the head leads, the body follows: so the parts matter. No roll: a
-low glide, longer than the player's roll (the user 2026-12-25); the session's proposal, not
-answered: untouched only as long as in the player's roll, no water and no gaps crossed. Biggest
-body, so it is hit most. Its gate: iron doors, melted. Rain sets iron at once in a hiss of steam. By
-night throat and eyes are its light. It flies only as its dodge.
+4 TAIL, tail.py; no sting, no longer than now by more than a hand
+look: 1 a knotted stub with one bone thorn. 2 a ridge of plates that rattles. 3 split at its end,
+  the seams in it lit, it leaves sparks where it drags.
+- a) My Back to Them. The strong side is behind him. Light: the tail strikes behind, left, right,
+  then over his own back down before him. Light held: he walks backward at them, and whoever behind
+  him winds up is struck first. The more stand behind him, the higher the tail stands (1 to 3): that
+  is the weight of the next heavy. Heavy: he swaps his ends, half a turn, the tail clears that half,
+  now they have his teeth. Heavy held: the tail winds round his legs, let go: one, two, three whole
+  turns. Before him he has only a weak snap: get round me and you are wrong. "I turned my back on
+  them. That was their mistake."
+- b) The Crack. Only the last hand of the tail does harm. Light: a lash; at the tip it cracks
+  (stun), nearer it only shoves, out to where the next one cracks. Light held: it circles over him,
+  faster, the grass lies down in a ring where the tip is. Heavy: one long lash that cracks three
+  times on its way out. Heavy held: a mark on the ground walks outward, a stage further; let go, the
+  tip is there. At 3 the air splits and his dust in it burns. Big foe: on the knee, it goes down on
+  it. "Beside me nothing happens. One step back and it takes your head off."
+- c) The Tail I Left Them. Lizards do it. Heavy: he drops it, and it thrashes on alone: foes turn to
+  it (annoying), it lashes who comes near. He is short, light and quicker without it, and it grows
+  back in three steps, seen. Light: he strikes with what he has: long and slow, or the stub, quick
+  and close. Light held: the stub drips fire as he walks. Heavy held: he goes back, bites into it
+  and swings it, whole again, stronger by the stages. 1 one piece, 2 it breaks in two that both
+  thrash, 3 they burn down and burst. Big foe: it winds round a leg. "I left them my tail and went
+  round behind them."
 
-effects: the lump travelling down the neck in 4 steps, a gulp; iron as one heavy sheet that sags and
-drips, sparks where it lands, a skin of ink creeping over it, steam; claw smears three torn lines;
-the gust as flattened grass and flying leaves. Sound: slow breath with a rattle, iron groaning in
-the belly, the breath a furnace door and pouring metal, cooling ticks; no lion roar (the werewolf
-has the roar).
-change in (~80 ticks): he falls on his hands, the cape splits into two wings, the spine pushes up
-ridge by ridge, the shadow has the tail before the body does; the first breath lights the face from
-below. Back: the fire goes out, the wings hang, fold and are cloth.
+5 RED CLAY, clay.py: the forepaws; he wallows in red earth, and red earth with fire is brick
+look: 1 wet lumps to the elbow that drip. 2 baked plates with cracks, dry flakes. 3 dark glaze that
+  runs, white at its edges, embers in the cracks.
+- a) I Baked Him. Light: left, right, both paws, each slaps a layer on (a slowness stack, 3 at most,
+  the body redder with each). Light held: a paw stays on a small one and kneads all three on. Heavy:
+  a short hot breath: who wears clay is baked, stiff as long as his layers. Any heavy blow on a
+  baked one breaks him, and the shards cut whoever stands near. Heavy held: the breath as a kiln:
+  wider, whiter; at full all of them crack at once. One layer alone is thin, he breaks out by
+  himself. Big foe: a leg baked to the ground. "I made a pot of him and knocked it over."
+- b) The Crust. Light: paws; what splashes back sticks to him, a plate a landed blow (3, 4, 5), and
+  dries dark. A blow taken costs a plate, not him, and its shards fly at who struck. He is slower by
+  the plate. Light held: he rolls over in the earth, a plate a turn, and over whoever lies there.
+  Heavy: he shakes them all off at once, round him, as many as he wears. Heavy held: he bakes them
+  on himself, his seams glow under them, each stage they stand one blow more; at full they burst
+  with the fire behind them. Bare: a wet slap. "Everything they broke off me ended up in them."
+- c) The Fire Hill. Light: he slaps earth into a cone ahead, three slaps, three sizes; one hill at
+  1, two at 2, three at 3. It stands in the way of foes and shots. Heavy: he breathes into its foot,
+  it throws 2, 3, 5 hot lumps that come down where a small shadow showed them, and sinks a size.
+  Light held: he digs a gutter from its foot: there the fire will run. Heavy held: he keeps blowing,
+  it swells and shakes, stage by stage; let go, it blows its top off and is gone. No hill: he
+  scorches the ground at his feet. Big foe: build it under its nose. "I built a hill and lit it from
+  below."
 
-sources, strongest first
-- Monster Hunter: a beast read by its parts and facing (tail reach, side swipe); turned round: you
-  are the beast, slow turn included. Kirby: swallow, then spit; turned round: it leaves walls.
-- Lair and Dragon Rage: grab and drag, bite, stomp, tail.
-- Breath of Fire Dragon Quarter: a price for ever, the warning: players then never use it.
-- crocodile and monitor lizard: the high walk, the drag, the gulp with the head up (from knowledge).
-- sheets: killer-instinct Riptor.png, super-metroid Crocomire.png and Ridley.png, super-mario-rpg
-  Bahamutt.png, ogre-battle Dragon Classes.png, evo-search-for-eden Dragon.png (horns, neck line).
-cut: a round snout, short body, bright purple and gold (Spyro); free flight; smoke to hide in
-(nightfall); foes that flee it, carrying one in the jaws (the werewolf's); fire balls (scrolls,
-fighter); a counter that ends the form for good.
+6 STORM, storm.py: horns and mane; dust that rubs itself makes lightning (the storms over volcanoes)
+look: 1 the mane stands on end, a snap between the horns now and then. 2 longer horns with a fork,
+  sparks run down the mane. 3 an arc stands between the horns, a small dark cloud of dust hangs over
+  his back and flickers. The light is snow with an orange rim, never the scroll's cold blue.
+- a) Rubbed. He charges by moving through his own dust: walk, faster by run, fastest by the glide;
+  the mane stands up blade by blade, 1 to 5, that is the count. Light: horns left, right, up; each
+  gives one of its blades to the foe (charge). Light held: he paws the ground and rubs himself full
+  on the spot, slowly. Heavy: horns into the earth, all of it runs out through the ground, a fork a
+  blade. Heavy held: he runs on, sparking, a stage a stretch, and stops dead: it goes on without
+  him. A heavy blow taken or water and it is gone. "I ran till my mane stood up, and then I touched
+  one."
+- b) Between Me and My Horn. Heavy: he drives a horn into the ground or a big foe and breaks it off.
+  It stands there and calls the lightning. Light: a toss of the head, the bolt always goes to the
+  horn, through all who stand between. Without a horn out: a short stab. Light held: the bolt stays,
+  a bright wire that swings as he walks round it. The second horn out: the wire runs horn to horn,
+  or him to both. Heavy held: all horns and he answer at once, a stage a bolt, whatever stands
+  within the lines is in it; they shatter, and new ones grow in 6 s, seen. With both out his bite is
+  bare and weak. "Do not stand between me and my horn."
+- c) It Takes the Tallest. Light: he beats dust up, a cloud over the field, three sizes, its shadow
+  on the grass is the place. Light held: he walks and takes it along. Heavy tapped: he drops flat on
+  his belly: the bolt takes the tallest under the cloud, a big foe first. Heavy held: he rears up:
+  now he is the tallest, and it takes him, once, twice, three times, he glows; let go, he comes down
+  on his paws and gives it all on into the ground round him. No cloud: he only lies down. Three
+  small ones, none taller: it takes the nearest to its middle. "I ducked, and he was the tallest."
 
-asks: tree; ring (scale-ring?); three ages as three parts; growth of neck and
-tail; breath a b c; eating flesh foes later; palette (ink and wine hide, rust belly, orange and sand
-fire); does it fit doors and 3 tile paths (body about 44 x 26 px from the side).
+7 HIS FIRE, fire.py: what burns in his chest, the seams
+look: 1 one dull seam that beats. 2 the ribs stand out as bars with light behind them. 3 the bars
+  are open, a white heart, heat that makes the grass before him tremble.
+- a) He Takes the Warmth. He has none of his own: his seams are dark until he has taken it. Light: a
+  bite that does not tear: the foe pales and slows (slowness), a seam lights in him (3, 4, 5). Light
+  held: he breathes in, warmth comes as thin steam out of all before him, the grass goes stiff and
+  pale. Heavy: he gives it all to the one he strikes (burn by the count); given to a cold one it
+  cracks him. Heavy held: he lets it out of all seams at once, a wave a stage wide, frost goes up as
+  steam, every cold one cracks. Empty: a dull shove. Big foe: takes three bites to pale, cracks the
+  best. "I froze one to set the other on fire."
+- b) My Fire Went Without Me. Light: claws with flame on them. Heavy: the fire leaves him in his own
+  shape, runs on ahead through all of them and stands there burning; he stays behind black, hard,
+  slow, and takes half. Now they are two: a light press strikes with both, each where it stands,
+  turned to each other. Light held: he walks and it walks mirrored. Heavy again: it comes home
+  through everyone between. Heavy held: it swells out of him stage by stage and goes as a great one;
+  held while it is out: he goes to it, and they are one there. It lasts 6 s by itself, then he is
+  cold till it grows back. Big foe: between the two. "I stood still, and my fire went hunting."
+- c) Two Fires. How a grass fire is stopped: by another one. Light: he strikes a low front of fire
+  that creeps away from his paws and leaves black ground, where nothing burns till it is green
+  again. Alone it only drives foes before it. Go round, light the second against it: where two fires
+  meet the air goes up in a column with all who are there. Light held: he blows on the nearest, it
+  runs. Heavy: a beat of the wings turns a front round. Heavy held: he turns once with fire at his
+  jaws, a wide ring starts at its edge and closes to the middle, a stage wider. Big foe: cannot step
+  over one, stands between. "I lit both ends, and they met under him."
 
-subjobs
-- dragon-trees: dragon: the weapon round as a page, three full sets a weapon
-  four legs from the front first: the risky view
-- dragon-ages: dragon: the picked body at its three ages, still, side and front
-  far scarier, not cute; each age told by outline, not colour
-- dragon-body: dragon: model, idle, walk, slow turn; head and neck as a part of their own
-  the neck must show the swallowed lump and sweep alone
-- dragon-eat: dragon: eats what it broke, the lump, the belly fire on the body
-- dragon-breath: dragon: molten iron, its sweep, the cooling crust that blocks and bursts
-  a ground thing with a life: glows, sets, breaks; cap and overflow rule
-- dragon-parts: dragon: claws, wings and tail as the three weapons, the dodge flight
-- dragon-morph: dragon: the change in and back, voice, steps, iron door, tree nodes
-  extends plans/forms.txt morphs; ring item, hud sign
+8 HIMSELF, himself.py: the change of form and the change of weapon
+- in, about 80 ticks: a) The Seams Open: the man's coat cracks in glowing lines, dust pours out of
+  them and hides him, one spark, and the dragon stands black in the burning cloud. b) The Coat
+  Tears: he falls on his hands, the cape splits into two wings, the spine comes up ridge by ridge,
+  his shadow has the tail before he has. c) Eaten: the dust of the field rises behind him to a
+  dragon's head as big as a house and shuts on him; it falls to dust, and there he stands.
+- back, about 45 ticks: a) the fire goes out, he is a crust, it falls off the man. b) the wings
+  hang, fold and are cloth. c) he breathes out one long cloud, and the man steps out of it.
+- the change of weapon: a) The Shake: like a wet beast, the old part's dust flies off, the new part
+  rises out of it. b) The Seams Run: the light goes out in one part, runs along his seams to the
+  next and wakes it. c) He Breathes on It: turns his head to the part and blows it hot. The same
+  body, all seven parts one after another, at level 2, then the three ages with one change each.
+
+later, once picked: dragon-body (the body in game, export as wolf/game.py from free/gait.py and
+flight.py; can run beside the page once the code seat is free), the weapons in game, body level and
+tree, sounds (a slow breath with a rattle, a furnace door), his gate (iron doors, melted). My
+proposal, told him, not answered: in the glide he is untouched only as long as in the player's roll,
+and he crosses no water and no gaps.
+sources: agent/scratch/research/dragon-rounds.txt; from knowledge: dust explosions in mills,
+gastroliths, the heron's strike, the black heron's canopy, tail autotomy in lizards, the whip's
+crack, volcanic lightning, dust devils, counterfires in the steppe, brick kilns, thermal shock.

@@ -1,33 +1,48 @@
-plan form-horse: ideas for the skeleton horse (job horse-form), 2026-12-23. The user: "a skeleton
-horse". All proposals, every mechanic a question to the user; numbers are the session's.
+plan form-horse: the rider and his horse (job horse-form), begun anew 2026-12-25. The user: "i wanna
+change horse to a rider and the horse", "the reconcile should be planned ahead in creative rounds
+redrawing refinding etc. first the base graphics then rounds for weapons and levels etc". So the
+horse alone whose rider comes with the gallop is out as the base (plan and body: git show 817f18a2:
+agent/plans/form-horse.txt, picks/horse-body-*). Below is the order of the rounds and what each has
+to answer; every look and mechanic is the user's to pick, each round has three or more far apart.
 
-in play: a horse of bones that gallops; the faster it runs, the more there is somebody on its back,
-until a rider with a lance sits there and fights to both sides. When it stops, the saddle is empty.
-Told to a friend: "at full gallop I had a rider, and I never saw his face."
+rules of all rounds
+- two figures, read at one glance as two at 1x: a rider, and the horse under him. Dark, never goofy;
+  the rider is nobody: no name, no horseman of a tale, no holy sign.
+- the flayed horse he picked on 2026-12-23 goes into round 1 as it is, one set among new ones, so he
+  sees whether it still holds with somebody on it.
+- each round starts from his answer to the one before, read back point by point; a pick is frozen px
+  for px, only the open part is drawn again. No weapon is drawn before the body is settled.
+- the boardknight of the mobs (workfiles/art/mobs/roster/boardknight) is a rider too: stay apart.
 
-state, the gallop 0 to 5: 0 stands, bare bones; 1, 2 trot and canter, cold fire runs down the mane;
-3 the rider's cloak hangs in the air; 4 an arm and a blade; 5 the whole rider, lance down. Up:
-running on, a jump cleared, a foe ridden down. Down: turns, walls, stopping. Fair: the rider seen is
-the reach it has.
+round 0, research (no page): how a horse walks, trots, gallops, turns, rears, and how a rider sits
+in each; riders in three or more games, modern and retro, and agent/reference (horse, rider, knight,
+centaur); how big both may be. The test: rider and horse as flat black shapes at 1x on grass, down,
+up and side; from the front a horse is a narrow post with a man on top, that is the hard view.
+Out of it: the cell size, how many px the horse and the rider get, what of the 32 px stands.
 
-weapons (swap key); the hooves are the horse's, the rider's weapon changes
-- Blade, light: standing the front hooves, a foe behind gets the hind kick (far throw); from 3 on
-  the rider cuts to the side the stick points without slowing. Light hold: rears and comes down, the
-  ground shakes, small ones fall. Heavy: a skidding turn, dust, all bones sweep. Heavy hold: the
-  charge, a straight line, lance down: a row of small ones is run through; at a big one the lance
-  breaks, it is thrown back and the rider is gone.
-- Rope (found): the rider throws a noose, what is caught is dragged behind the gallop into others.
-- levels 3: 1 gallop 3, the cloak; 2 gallop 4, the blade; 3 gallop 5, the lance. Look: bare bones;
-  old tack and a torn cloth; bones cracked with cold fire in them.
+round 1, who they are (page 1): ten pairs, level 1 only, idle, down and right, beside the player.
+Far apart in what the two are to each other, not in colour. Ways in, none a duty: the player himself
+on a dead horse; a bone rider on a living one; both flayed; one grown out of the other's back; a
+rider far too big, or bent and small; a horse that leads and a rider who hangs on; a rider who is
+only cloth or armour; a horse of wreckage. Asked: which rider, which horse; they may be mixed.
 
-dash: the leap, over fences, small foes and shots, longer by gallop; never on to a big one. Gate: a
-wide gap or a closed level crossing, only at full gallop.
-keeps apart: the wolf runs after one that flees, the horse draws lines through the field and turns
-wide, and once it stops it is only bones. The rider is nobody: no name, no horseman of a tale.
-first tests: a bone horse at sprite size on grass (32 px long at most; ribs and legs of 1 px with an
-ink edge, from below and from the side), beside the dragon's body; gallop in four facings; turning.
-the look's risk: bones on lime grass flicker: big shapes first, skull, rib cage, spine, no lone px.
-sound: hooves by ground (built steps), bones clack in the canter's three beat, breath like bellows;
-the rider brings a second sound, cloth and iron; no whinny but one at the change.
-change in: he runs, falls to his hands, the cape is thrown back as a mane, flesh stays behind as
-smoke. Back: the rider steps off, and is him.
+round 2, the pair (page 2): what he picked or mixed, at least three versions, all four facings, with
+the first gait, so that seat, reins and legs are judged moving.
+
+round 3, levels of the body (page 3): three or more paths of levels 1 2 3. Horse and rider both
+change each level; measured with bodies-tools/levels.py (playbooks/art.txt levels that differ).
+
+round 4, moves (page 4): stand, walk, gallop, turn, stop, hit, worn out, the dash, all facings.
+Questions drawn here, never asked as text: does he ever get off; can the horse be without him; does
+he turn at once or wide; what the speed gives.
+
+round 5, weapons wide (page 5): many weapons, a few sets each, on the settled pair (form-round.txt
+step 1). What only a rider has: height, two sides, the horse's own hooves and weight, speed as the
+swing. Old ideas that may come back beside new ones: hooves by where the foe stands, the skidding
+turn, the lance charge that breaks on a big foe, the noose that drags.
+round 6, weapons whole (page 6 on): the picked ones, three full mechanics each at three levels,
+every press to its end (form-round.txt steps 2 to 7).
+round 7, the change in and back, and the dash's and gate's place in the land; sounds on a page.
+then in game: body and moves, weapon by weapon, levels and tree, the ring, words, tests, goldens.
+
+keeps apart: the wolf chases on all fours and leaps; the dragon is slow and holds room.

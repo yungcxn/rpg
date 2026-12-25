@@ -103,7 +103,7 @@ test "a level's body stands on the figure's feet, a wide or tall strip's grows a
     const at = stored.stand(player_look.sprite(&player));
     for ([_]Player.Mode{ .idle, .walk, .run, .roll, .attack }) |mode| {
         for (std.enums.values(SheetStrip.Dir)) |dir| {
-            var bodies: [levels]?u17 = undefined;
+            var bodies: [levels]?layout.BodyId = undefined;
             for (&bodies, 1..) |*body, level| {
                 player.mode = mode;
                 player.dir = dir;
@@ -370,7 +370,7 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
         player.form = id;
         player.weapon = w;
         const armed = Form.forms.get(id).weapon != null and w != .hedgecutter;
-        if (player.fighter() == .strikes or armed) continue;
+        if (armed) continue;
         var moves = reached(player.fighter()).iterator();
         while (moves.next()) |m| {
             player.move = m;

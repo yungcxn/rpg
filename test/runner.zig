@@ -61,7 +61,8 @@ const Part = struct {
     };
 
     fn is_ambient(sound: sim.recipe.Id) bool {
-        return std.mem.indexOfScalar(sim.recipe.Id, &ambient_sounds, sound) != null;
+        return std.mem.startsWith(u8, @tagName(sound), "air_") or
+            std.mem.indexOfScalar(sim.recipe.Id, &ambient_sounds, sound) != null;
     }
 
     fn hear(self: Part, game: *const sim.Game) void {

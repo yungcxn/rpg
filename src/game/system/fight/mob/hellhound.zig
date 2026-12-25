@@ -303,6 +303,9 @@ pub fn cut(scene: Scene, blade: [4]i32) void {
             .bone_flies, .bone_creeps, .bone_leaps, .bone_dust, .bone_bit => continue,
             .shard, .veil, .stub => continue,
             .gash, .gore, .relic => continue,
+            .gouge, .lump, .fallen => continue,
+            .bike_runs, .bike_comes, .bike_waits, .bike_sent, .bike_lies => continue,
+            .lasso, .rut, .ride_bit, .skull_rolls => continue,
         }
         const at = things.at[k] - fixed.from_px(.{ 0, flies_high });
         if (fixed.overlaps(blade, fixed.box_about(at, cut_box))) cuts_down(scene, k);

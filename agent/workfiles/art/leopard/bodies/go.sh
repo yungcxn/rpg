@@ -1,1 +1,0 @@
-cd /home/can/Documents/rpg/agent/scratch/bodies; python3 leopard/src/sets.py && python3 parts.py leopard >/dev/null && python3 look.py leopard "${1:-all}" "${2:-0,4}" && python3 align.py leopard -v | grep -v "_1:"

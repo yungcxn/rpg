@@ -97,6 +97,7 @@ pub fn init(
         resources.pipeline_layout,
         &shadow_vert,
         &shadow_frag,
+        .sprites,
         .max,
     );
     const scene_pipeline = try Pipeline.init(
@@ -105,6 +106,7 @@ pub fn init(
         resources.pipeline_layout,
         &scene_vert,
         &scene_frag,
+        .sprites,
         .none,
     );
     const shade_pipeline = try Pipeline.init(
@@ -113,6 +115,7 @@ pub fn init(
         resources.pipeline_layout,
         &scene_vert,
         &shade_frag,
+        .sprites,
         .bits,
     );
     const light_pipeline = try Pipeline.init(
@@ -122,6 +125,7 @@ pub fn init(
         &fill_vert,
         &light_frag,
         .none,
+        .none,
     );
     const stretch_pipeline = try Pipeline.init(
         base.device,
@@ -130,6 +134,7 @@ pub fn init(
         &fill_vert,
         &stretch_frag,
         .none,
+        .none,
     );
     const ui_pipeline = try Pipeline.init(
         base.device,
@@ -137,6 +142,7 @@ pub fn init(
         resources.pipeline_layout,
         &ui_vert,
         &ui_frag,
+        .sprites,
         .premultiplied,
     );
 
@@ -453,7 +459,10 @@ fn draw_frame(
             .ui = self.ui_pipeline.pipeline,
             .pipeline_layout = resources.pipeline_layout,
             .set = resources.set,
-            .ubo_offsets = .{ sprite_slot[0], light_slot[0] },
+            .lights_offset = light_slot[0],
+            .sprites = resources.sprites.buf.buf,
+            // the map is instance 0, the first sprite instance 1
+            .sprites_offset = sprite_slot[0] - @sizeOf(layout.Sprite),
             .instances = 1 + sprite_slot[1],
             .shades = shades_in(sprites[0..drawn.len]),
             .push = push,
@@ -653,10 +662,12 @@ pub fn render(self: *@This(), drawn: draw.Frame) vk_result.Error!void {
 // the instances from the first sprite that turns into shade to past the last (instance 0 is the
 // map). they come in one run: a sprite between them would lie over all of their shade
 fn shades_in(sprites: []const layout.Sprite) [2]u32 {
-    const bit: u32 = 1 << @bitOffsetOf(layout.Cell, "shimmer");
+    const stays: u32 = @as(u3, @bitCast(layout.Fade{ .stays = true }));
+    const shimmer: u32 = 1 << @bitOffsetOf(layout.Cell, "shimmer");
+    const keeps = stays << @bitOffsetOf(layout.Cell, "tint");
     var run: [2]u32 = .{ 0, 0 };
     for (sprites, 1..) |one, instance| {
-        if (one.cell & bit == 0) continue;
+        if (one.cell & (shimmer | keeps) != shimmer) continue;
         if (run[0] == 0) run[0] = @intCast(instance);
         run[1] = @intCast(instance + 1);
     }
@@ -669,7 +680,12 @@ test "the run of sprites in shade, none without one" {
     var fades = plain;
     fades.cell |= 1 << @bitOffsetOf(layout.Cell, "shimmer");
     try std.testing.expectEqual([2]u32{ 0, 0 }, shades_in(&.{ plain, plain }));
-    try std.testing.expectEqual([2]u32{ 2, 4 }, shades_in(&.{ plain, fades, fades, plain }));
+    var thins = still;
+    thins.shimmer = true;
+    thins.tint = @bitCast(layout.Fade{ .thins = true, .stays = true });
+    var trunk = plain;
+    trunk.cell = @bitCast(thins);
+    try std.testing.expectEqual([2]u32{ 2, 4 }, shades_in(&.{ plain, fades, fades, trunk }));
 }
 
 test "rgb word" {

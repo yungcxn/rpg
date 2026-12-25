@@ -24,9 +24,9 @@ rules of all
 - taken: hook and drag (Well Chain), ground wave (Boulderhead), boomerang (Glowy), guard and parry,
   foe as weapon, hot core, yo-yo wheel, tuning, digging himself, bite and drag (cyborg), wounds 0 to
   3, veins, jaws from below, orbiting blades (vampire), afterimage cuts (Hitpast), strung lines
-  (spider), water round him (diver), eating foes and breathing them out (dragon), dragged chains,
-  the dead who rise (zombie), stone while he stands (gargoyle), gallop in steps (horse), late cuts,
-  cloth, taunts (leopard), flag, gun, anchor, X marks, ship and kraken, a storming crew (pirate).
+  (spider), eating foes and breathing them out (dragon), dragged chains,
+  the dead who rise (zombie), gallop in steps (horse), late cuts,
+  cloth, flag, gun, anchor, X marks, ship and kraken, a storming crew (pirate).
 
 levels (picked 2026-12-24: the breaker, turned: kb/design/forms.txt). A set started at the picked
 level 1 and had one idea, a second shape at 2, something that lives at 3. Drawn: skinned (his pelt
@@ -185,16 +185,23 @@ size, measured 2026-12-25 (scratch/wolf/size: size.py, near.py, idx.py; size.txt
   one counted was a stale sheet). The pirate: 10839 and 3.0. By part, bodies and MB: tree 9645
   4.3, howl 7107 3.1, bone 9035 2.4, jaw 8753 2.0, claws 3191 1.4, night 4944 1.4, swap 2847 0.8,
   stand 0.5, ring 0.4, base 0.2, grave 0.2, morph 0.1, hound 0.1.
-- the store as it is holds neither: 32768 bodies (layout.zig max_bodies, u16 ids), 16 MB of runs
-  (body_runs.zig Body.at u24). Proposed: a body never animates, so Cell.frames_minus1 gives its id 2
-  bits more (131072); max_tiles is 5, so w and h fit u3 each and at gets u26 (64 MB). Nothing a
-  frame pays for. Other forms of this size (alien, dragon, zombie) need the same.
+- the store holds 262144 bodies and 128 MB of runs (2026-12-25), a linked object of its own; every
+  pair of unlike levels adds 73276 bodies and 27 MB. About 100000 bodies are free for other forms.
 - if the exe grows too big later: half of all neighbours differ in 80 to 255 px of 580 to 800, a
   quarter in under 57 (slow moves): a body as its change from a key body, one step deep.
 - the pngs: done, workfiles/art/wolf/tight.py [<file>_<level>] writes scratch/wolf/tight: every
   picture once, 4 bit palette, 39 sheets, 7.7 MB (51 as exported), held against the sheets px for
-  px. Its .txt: body <i> <x> <y> <w> <h>, then a line a frame ending in at <layer>:<i>,<x>,<y>.
+  px; 54 more for the pairs of unlike levels, <sheet>_<weapon>_<body>, 14.9 MB (2026-12-25).
+  Its .txt: body <i> <x> <y> <w> <h>, then a line a frame ending in at <layer>:<i>,<x>,<y>.
   Copied to assets/wolf with the code seat; tool/image/png.zig is still to be tried on it.
+
+finding his weapons, not planned now (the user 2026-12-25), offered: each by its own deed (jaw: a
+bear trap shuts on his snout; tree: a dead one torn out of the heath; bone dug up by the skeleton;
+night sticks to him in the drowned wood; howl answered from the great steps; the wolves follow
+him), torn from strong foes, one scent trail after another, plain items.
+
+older drift (2026-12-25): the art scripts draw stand 1-2 and swap 2-3 not as the picked sheets in
+assets/wolf: never redraw those into game/ unseen.
 
 in game later: sheet-room first; the body packs as the vampire's levels (assets/vampire,
 tool/derive/vampire_pack.zig). His old moves, tree words and sounds are named for removal then.

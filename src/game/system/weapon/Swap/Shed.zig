@@ -15,7 +15,6 @@ lies: u8 = 0,
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const wolf_pack = @import("../../../art/form/wolf/pack.zig");
-const player_form_wolf = @import("../../../player/form/wolf.zig");
 const Player = @import("../../../Player.zig");
 
 const Shed = @This();
@@ -48,14 +47,14 @@ pub const How = union(enum) {
     }
 };
 
-/// `strip` where it was on him who stands at `feet`, null: his level has none
+/// `strip` where it was on him who stands at `feet`, null: a weapon of that level has none
 pub fn of(
     player: *const Player,
+    level: u2,
     strip: Fx.Move,
     feet: @Vector(2, i32),
     how: How,
 ) ?Shed {
-    const level = player_form_wolf.level(player);
     const facing: wolf_pack.Facing = switch (player.dir) {
         .down => .down,
         .up => .up,

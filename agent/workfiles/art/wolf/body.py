@@ -8,7 +8,7 @@ N8 = beast.N8; N4 = beast.N4
 class Him(Wolf):
     """no weapon: while his hands move, the claws of the far one are a tone darker, so the two paws stay two"""
     def __init__(s, *a, **k): super().__init__(*a, **k); s.key = lambda me: me.cl
-    cl = property(lambda s: None if s.p.rh is None or s.dir in ('up', 'down') or max(s.p.rh[2], s.p.lh[2]) > 7 else tuple(((2, 3, 4)[s.level - 1], t, 3) for t in ('Wy' if s.dir == 'right' else 'yW')), lambda s, v: None)
+    cl = property(lambda s: None if s.p.rh is None or s.dir in ('up', 'down') or max(s.p.rh[2], s.p.lh[2]) > 7 else tuple(((2, 3, 4)[s.coat - 1], t, 3) for t in ('Wy' if s.dir == 'right' else 'yW')), lambda s, v: None)
 def rest(level):                                    # one breath of him on every side: a loop of 48 frames
     c = Stage(176, 100); W_ = [Wolf(c, x, 64, level, d) for d, x in (('right', 28), ('down', 70), ('left', 112), ('up', 152))]
     return c.film(wait(47), n=48)

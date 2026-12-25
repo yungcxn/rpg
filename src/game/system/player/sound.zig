@@ -9,7 +9,6 @@ const class = @import("../../fight/class.zig");
 const Kit = @import("../../audio/Kit.zig");
 const human = @import("../../player/form/human.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
-const Rng = @import("engine:Rng.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
 const Scene = @import("../Scene.zig");
@@ -18,7 +17,6 @@ const test_util = @import("../test_util.zig");
 const game_overworld = @import("../../overworld.zig");
 const world_ground = @import("../../world/ground.zig");
 
-const growl_salt = 0x600;
 const step_pan = 6;
 const foot_b_pitch = 6;
 const turn_gain = 170;
@@ -29,9 +27,6 @@ const growl_every = 30;
 const growl_rise = 10;
 const growl_top = 40;
 const growl_gain = 200;
-const idle_growl_odds = 6;
-const idle_growl_gain = 110;
-const idle_growl_pitch = -20;
 const pant_every = 18;
 pub const step_wander = 5;
 pub const step_quiet = 6;
@@ -70,7 +65,7 @@ pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     if (cue.layer) |layer| scene.put(layer, scale, pan, @intCast(off - low));
 }
 
-/// `growl` over and over while the charge is held, rising: a form's, or the held cat's
+/// `growl` over and over while the charge is held, rising: the held cat's
 pub fn charge_growl(scene: Scene, voice: ?recipe.Id) void {
     const player = scene.player;
     const growl = voice orelse return;
@@ -105,10 +100,6 @@ pub fn breathe(scene: Scene, ran: u16) void {
     const per = scene.player.shape().idle_ticks;
     if (ticks == 0 or ticks % per != 0) return;
     const out = ticks / per % 2 == 1;
-    const growls = !out and Rng.hash(scene.tick, growl_salt) % idle_growl_odds == 0;
-    if (growls) if (voice.growl) |growl| {
-        return scene.put(growl, idle_growl_gain, 0, idle_growl_pitch);
-    };
     if (voice.breath[@intFromBool(out)]) |breath| {
         scene.put(breath, Mixer.full, 0, 0);
     }

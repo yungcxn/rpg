@@ -6,7 +6,7 @@ const Rng = @import("engine:Rng.zig");
 
 // the game's bed count: Audio.start and set_levels take arrays of it, so a change fails the build
 // where the game hands its beds over
-pub const max = 13;
+pub const max = 21;
 const channels = 2;
 // seconds a gain change takes to settle most of the way, a driven swell
 const glide_s = 0.5;

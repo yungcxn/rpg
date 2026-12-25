@@ -33,7 +33,6 @@ const files = std.EnumArray(combat.Weapon, type).init(.{
     .bone = fight_plain,
     .howl = fight_plain,
     .ring = fight_plain,
-    .strikes = fight_plain,
     .talons = fight_plain,
     .bats = fight_plain,
     .vein = fight_plain,

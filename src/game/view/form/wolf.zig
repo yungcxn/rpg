@@ -3,12 +3,15 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const cell = @import("engine:sheet/cell.zig");
+const daylight = @import("engine:daylight.zig");
 const layout = @import("engine:shader/layout.zig");
 const Sorted = @import("engine:Sorted.zig");
 const Game = @import("../../Game.zig");
 const stored = @import("../../art/base/stored.zig");
 const wolf_pack = @import("../../art/form/wolf/pack.zig");
+const fight_form_wolf = @import("../../fight/form/wolf.zig");
 const player_form_wolf = @import("../../player/form/wolf.zig");
+const lighting = @import("../../world/lighting.zig");
 const Status = @import("../../entity/Status.zig");
 const Claws = @import("../../system/weapon/Claws.zig");
 const key_bias = @import("../key_bias.zig");
@@ -22,6 +25,13 @@ const view_form_wolf_swap = @import("wolf/swap.zig");
 const view_form_wolf_change = @import("wolf/change.zig");
 
 pub const light = view_form_wolf_change.light;
+
+/// him or what he carries, from dusk on in its own colours: he holds no lantern
+pub fn by_night(drawn: layout.Sprite, hour: f32) layout.Sprite {
+    return if (daylight.luma(lighting.ambient(hour)) < dusk_sky) cell.unlit(drawn) else drawn;
+}
+// under a darker sky the shade alone turns his dark fur to ink
+const dusk_sky = 0.46;
 
 pub fn add(
     sorted: *Sorted,
@@ -41,10 +51,11 @@ pub fn add(
         const of_tree = now.sheet == .tree;
         const dark = player.beast.dark;
         const at = if (own) |piece| under(body, piece, flip) else stored.stand(body);
-        for (wolf_pack.pieces(now.frame())) |piece| {
+        const look = now.look();
+        for (look.all()) |piece| {
             if (piece.layer == now.own_layer) continue;
             const count = player.beast.how.count;
-            if (of_jaw and !view_form_wolf_jaw.shows(now.frame(), piece.layer, count)) continue;
+            if (of_jaw and !view_form_wolf_jaw.shows(look.all(), piece.layer, count)) continue;
             if (now.sheet == .bone and !view_form_wolf_bone.shows(player, piece.layer)) continue;
             if (now.sheet == .morph) {
                 const nudge = view_form_wolf_change.layer_key(player, piece.layer) orelse continue;
@@ -71,19 +82,21 @@ pub fn add(
                 of_change;
             switch (part) {
                 .none => {},
-                .plain => sorted.add_keyed(player_form_wolf.worn_piece(player, piece, at), key),
+                .plain => sorted.add_keyed(
+                    by_night(player_form_wolf.worn_piece(player, piece, at), game.hour()),
+                    key,
+                ),
                 .burns => sorted.add_keyed(
                     cell.unlit(player_form_wolf.worn_piece(player, piece, at)),
                     key,
                 ),
                 .stars => {
-                    const level = player_form_wolf.level(player);
                     if (!dark) view_form_wolf_night.stars(
                         sorted,
                         piece,
                         at,
                         flip,
-                        level,
+                        now.level,
                         game.tick,
                         key,
                     );
@@ -95,7 +108,7 @@ pub fn add(
     if (game.runs.jaw.awake) {
         add_marks(sorted, .jawfx, &game.runs.jaw.traces);
         const key = feet_key + key_bias.sword_front;
-        const level = player_form_wolf.level(player);
+        const level = fight_form_wolf.level_of(player.beast.held.levels, .jaw);
         view_form_wolf_jaw.add_chain(sorted, &game.runs.jaw.chain, level, key);
     }
     view_form_wolf_night.add(sorted, &game.runs.night, game.tick);
@@ -224,4 +237,10 @@ test "a swipe draws its smear before him, a foe carries each claw left in it" {
         _ = game.statuses.inflict(0, .clawed, 5, 1);
         try t.expectEqual(stuck, draw(&game));
     }
+}
+
+test "he keeps his own colours from dusk on, by day the light falls on him" {
+    const lit: layout.Sprite = .{ .x = 0, .y = 0, .cell = 0, .size = 0 };
+    try std.testing.expectEqual(lit, by_night(lit, 12));
+    try std.testing.expectEqual(cell.unlit(lit), by_night(lit, 23));
 }

@@ -148,8 +148,8 @@ levers, cpu:
   of arrays when loops read few fields, a struct when they read all (up to 16x fewer lines);
   hot and cold split; the smallest int; u16 indices over 8 B pointers. Equal power of two arrays
   walked together can thrash one cache set (stride 256 vs 257: 10x): pad one when a profile
-  shows conflict misses. The hot data (16 mobs, 160 particles, 4096 sprites, ~150 KB) sits in
-  l2 today; layout decides once counts grow.
+  shows conflict misses. The hot data (16 mobs, 160 particles, the frame's sprites, ~150 KB) sits
+  in l2 today; layout decides once counts grow.
 - branches: a mispredict costs ~15-20 cycles (Fog); branchless select wins only under ~75 %
   prediction (Algorithmica: 14 -> 7 cycles a element); first split or sort data by the
   condition (a list per state over a switch per entity) so branches predict.
@@ -249,7 +249,8 @@ levers, gpu (the style is the lever: an art pixel is scale x scale identical scr
   blocks (1, 2, 4) miss scales 3, 5, 6, 7.
 - shader: fp16 runs as fp32 on Ampere, double rate on Intel Xe (vendor guides): igpu only.
 - api: per instance reads of a UBO are divergent constant reads and cap at 64 KB (16 KB
-  guaranteed); a storage buffer has neither (NVIDIA, Arm). In place already: one submit, one
+  guaranteed); a storage buffer has neither (NVIDIA, Arm). The sprites are a vertex buffer, one an
+  instance (2026-12-25: a gun's burst passed the 4096 a ubo held). In place already: one submit, one
   instanced draw, dynamic rendering, sync2, texelFetch, a fullscreen triangle.
 - present: mailbox and immediate render every frame the gpu can and drop most (Khronos): power,
   heat, and cpu taken from builds beside (laptop tests 55 W capped vs 95 W, not peer reviewed);
@@ -370,6 +371,8 @@ compile loop (zig 0.17.1, 20 cpus; numbers under load, +-10 %):
   (bytesAsSlice) took analysis 94 s -> 597 s, card plates alone 59 s; a byte per pixel index
   was ~5x slower than readInt of 4 bytes. Element-wise readInt of the Overworld blob 4.8 s, one
   @bitCast of a copied byte array per plain array 0.37 s (bool arrays: compare each byte).
+- the body store is a linked object too (2026-12-25, engine sheet/body_runs.zig): embedded, 34 MB
+  more runs cost each debug compile 5 s, linked none.
 - the map's tile grids are a linked object (2026-12-23, overworld/baked.zig Grids). At 10.6 MB:
   the object 0.2 s once a map change, an exe 0.03 s more; @embedFile read in place 1.4 s each
   compile and the bytes 4 times in a debug file.

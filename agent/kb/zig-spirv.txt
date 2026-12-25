@@ -11,6 +11,8 @@ works:
 - images: @SpirvType(.{ .image = ... .sampled = u32, .format = .unknown }) in
   addrspace(.constant) with a descriptor decoration, fetched with inline asm OpImageFetch
   (shader/fetch.zig); descriptor type SAMPLED_IMAGE, no sampler.
+- vertex inputs (a buffer, a sprite an instance, shader/sprite.zig): @extern(*addrspace(.input) T)
+  with a location; a struct can not come in, its words do.
 - flat inputs: .decoration = .{ .flat = <location> }. @sin lowers to GLSL.std.450.
 - shaders build with the project's optimize mode, so debug safety checks land in them.
 

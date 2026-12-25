@@ -160,7 +160,7 @@ pub fn cmd_weapon(call: Control.Call) ?[]const u8 {
         return "ok";
     }
     if (fight_form_wolf.set_of(weapon)) |set| {
-        call.game.player.beast.held = .{ .set = set, .levels = call.game.skilltree.beast };
+        call.game.player.beast.held = .{ .set = set, .levels = call.game.skilltree.beast_levels() };
         return "ok";
     }
     // a class the bag holds comes into the right hand, in the slot of the one in hand

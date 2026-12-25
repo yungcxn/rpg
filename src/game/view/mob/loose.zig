@@ -19,6 +19,8 @@ const view_mob_beekeeper = @import("beekeeper.zig");
 const view_mob_skeleton = @import("skeleton.zig");
 const view_mob_hag = @import("hag.zig");
 const view_mob_cursed = @import("cursed.zig");
+const view_mob_mecha = @import("mecha.zig");
+const view_mob_cowboy = @import("cowboy.zig");
 
 // a cloud is two, before and behind who stands in it
 const most_each = 2;
@@ -102,6 +104,20 @@ pub fn add(sorted: *Sorted, things: *const Loose, cam: [2]f32, view: [2]f32) voi
             .gore,
             .relic,
             => |its| view_mob_cursed.add_loose(sorted, things, k, Loose.part(its), at),
+            inline .gouge,
+            .lump,
+            .fallen,
+            => |its| view_mob_mecha.add_loose(sorted, things, k, Loose.part(its), at),
+            inline .bike_runs,
+            .bike_comes,
+            .bike_waits,
+            .bike_sent,
+            .bike_lies,
+            .lasso,
+            .rut,
+            .ride_bit,
+            .skull_rolls,
+            => |its| view_mob_cowboy.add_loose(sorted, things, k, Loose.part(its), at),
         }
     }
 }
@@ -135,5 +151,13 @@ pub fn light(things: *const Loose, k: usize, tick: u32, at: [2]f32) ?layout.Ligh
         .stub => view_mob_hag.stub_light(things, k, tick, at),
         .shard, .veil => null,
         .gash, .gore, .relic => null,
+        .gouge, .lump, .fallen => null,
+        .bike_runs, .bike_comes, .bike_waits, .bike_sent => view_mob_cowboy.lamp(things, k, at),
+        .bike_lies => if (things.age[k] < view_mob_cowboy.dies_at)
+            view_mob_cowboy.lamp(things, k, at)
+        else
+            null,
+        .skull_rolls => view_mob_cowboy.coals(things, k, at),
+        .lasso, .rut, .ride_bit => null,
     };
 }

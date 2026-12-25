@@ -40,7 +40,7 @@ next_mark: u8 = 0,
 // the ground it went over, a new spot takes the oldest's place
 spots: [spots_most]Spot = @splat(.{}),
 next_spot: u8 = 0,
-// the move's tick acted on last: a hit stop holds his tick, not the systems'
+// the move's tick acted on last: a ledge or a grip holds his tick, not the systems'
 seen: ?Seen = null,
 // which of its takes a sound plays
 turn: u8 = 0,

@@ -459,24 +459,22 @@ const Walk = struct {
 };
 
 const all_left = [_]game_item.Id{
-    .lantern, .moon_ring, .plated_ring, .blood_ring, .animal_ring, .salt_ring,
+    .lantern, .moon_ring, .plated_ring, .blood_ring, .salt_ring,
 };
-// two more than the hand holds: the walks learn nothing from the rest and grow by the factorial
-const walked_left = all_left[0..5];
 
 test "exhaustive: the bag: every lift and drop keeps each thing once, reaches every order" {
     try exhaustive.optimized_only();
     const t = std.testing;
     const scrolls = [_]game_item.Id{ .thunder_scroll, .fire_scroll };
-    for ([_]u8{ 0, 1, Inventory.bag_slots }) |stacks| for (0..walked_left.len + 1) |owned| {
-        const left = try Walk.run(Walk.owning(walked_left[0..owned], stacks), .left);
+    for ([_]u8{ 0, 1, Inventory.bag_slots }) |stacks| for (0..all_left.len + 1) |owned| {
+        const left = try Walk.run(Walk.owning(all_left[0..owned], stacks), .left);
         try t.expectEqual(Walk.legal_lefts(owned), left.lefts);
         try t.expectEqual(@as(usize, stacks), left.eaten);
     };
     // the walk owns the first 5 blades and the scrolls found (7 classes at most: 357 fillings),
     // each set down in hand or grid
     for (0..scrolls.len + 1) |owned| {
-        var start = Walk.owning(walked_left, 1);
+        var start = Walk.owning(&all_left, 1);
         start.owned = .initMany(class.all_blades[0..5]);
         for (scrolls[0..owned]) |id| _ = start.add(id, 1);
         const right = try Walk.run(start, .right);

@@ -284,7 +284,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     game.ui.talk = .{};
     _ = game.inventory.add(.lantern, 1);
     while (game.inventory.add(.apple, 9) and game.inventory.add(.soda, 9)) {}
-    for ([_]game_item.Id{ .moon_ring, .plated_ring, .blood_ring, .animal_ring }) |id| {
+    for ([_]game_item.Id{ .moon_ring, .plated_ring, .blood_ring, .salt_ring }) |id| {
         _ = game.inventory.add(id, 1);
     }
     for ([_]game_item.Id{ .thunder_scroll, .fire_scroll }) |id| _ = game.inventory.add(id, 1);

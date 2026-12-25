@@ -20,6 +20,8 @@ const fight_mob_beekeeper = @import("beekeeper.zig");
 const fight_mob_skeleton = @import("skeleton.zig");
 const fight_mob_hag = @import("hag.zig");
 const fight_mob_cursed = @import("cursed.zig");
+const fight_mob_mecha = @import("mecha.zig");
+const fight_mob_cowboy = @import("cowboy.zig");
 
 pub fn step(scene: Scene) void {
     const loose = scene.loose;
@@ -98,6 +100,20 @@ pub fn step(scene: Scene) void {
             .gore,
             .relic,
             => |its| fight_mob_cursed.loose(scene, k, Loose.part(its), lives),
+            inline .gouge,
+            .lump,
+            .fallen,
+            => |its| fight_mob_mecha.loose(scene, k, Loose.part(its), lives),
+            inline .bike_runs,
+            .bike_comes,
+            .bike_waits,
+            .bike_sent,
+            .bike_lies,
+            .lasso,
+            .rut,
+            .ride_bit,
+            .skull_rolls,
+            => |its| fight_mob_cowboy.loose(scene, k, Loose.part(its), lives),
         };
         if (stays) k += 1 else loose.drop(k);
     }

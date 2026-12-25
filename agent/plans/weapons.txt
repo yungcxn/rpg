@@ -1,0 +1,338 @@
+plan weapons: the player's twelve weapons made anew (open.json weapon-remaster; resumed by the user
+2026-12-25: "dont only scan the state of the current implemented game but look at content that is
+about to be shipped ... get creative with the weapon ideas and pages. use agents")
+
+his words that decide (2026-12-24): "i wanna keep the weapon names and themes, and if possible the
+mechanics, but often the light is a bit boring ... sounds should be on point ... particle wise its
+a bit lacking". Several level sets a weapon to pick from. Loved parts stand: taste/weapons.txt,
+ranged.txt.
+
+the ground (scratch/weapons/): atlas/ forms-a, forms-b, world-mobs .txt and their -bar.png (what is
+taken, the bar measured, what is free); critic/<weapon>.txt (today's play judged cold);
+sound/inventory.txt. The stage: workfiles/art/weapons/arms.py (him in the open coat on the game's
+own body frames, his real hands, any weapon, any mob, eight grounds), build.py, sample.py shows how
+a chapter is written.
+
+rules of all sets
+- a set is ONE idea with its light, heavy and charge; the light carries it. The heavy is more of
+  the weapon itself, never a second weapon. A level opens a deed and is of another matter, never a
+  recolour and never only bigger. The smear is made of the weapon's own stuff and hangs on it.
+- the bar: a level 3 light is one joined smear 60 to 100 px wide for 130 to 200 ms, a level 3 heavy
+  a named thing that stands in the ground, 95 to 165 px, 0.3 to 1.5 s, 2 to 16 pieces beside it.
+  Level 1 has a third to a half of that: plain, handsome, never boring. Few freezes; ink on white
+  only at 3.
+- crescents are full (saber, cutlass, Bloodslash, arm, shovel); red, purple, gold crowded; straw,
+  moss, sky, bone, stone, wet wood hardly lead anywhere. Fire is Red Arms', the candelabra's, the
+  dragon's.
+- only three cracks of a mob's own way open its shield: a weapon makes the way easier, never does
+  it. 17 of the 20 new mobs are big: every move that lifts, ties or throws has its answer for the
+  big one.
+- a weapon shows only while it swings (the user 2026-12-07); bow and cat are carried. To carry the
+  others at rest is his to decide: a question on the page, never assumed.
+- the land answers: a mark in grass, sand, wheat, heather, wet; it fades, never walls the way.
+
+what the cold critics saw (score 1 to 5 at levels 1 2 3; 4 ships; whole: critic/<weapon>.txt)
+- every weapon: the levels are one film in other clothes, particle counts often the same at 1, 2 and
+  3; nothing stays in the ground; no light chain has an end but the Shears' snap.
+- Hedgecutter light 2 2 3: the hone is never seen, the bushes come in one blow of level 3 only; at
+  1x a kitchen knife. Bridgebreaker 2 2 3: long frozen poses, no weight in ground, man or foe; the
+  red span melts into his red coat. Glowy 2 3 3: levels 1 and 2 are torn dashes; the lamp is not
+  seen.
+- Moon Sword 2 2 2, heavy 3 3 4: two blows repeated, blade 2 is blade 1. Fallow 2 2 3, heavy 2 2 2:
+  the dash is one pose slid through the foe. Boulderhead 2 2 3, charge 4 4 5: only the charge has
+  weight in the ground; the smears of light and spin lie over his face.
+- Dreck 2 2 1: three stabs, one picture, and no dirt at all; level 3 is the weakest. Shears 3 3 3:
+  scissors are told by the fourth blow first; the run leaves no trace. Reach 2 2 3, heavy 3 3 4: the
+  lights are one still pole.
+- Well Chain 2 2 2.5: no weight, the slam lands as a thin dotted ring, not the dust wave he asked
+  for; its reel and wrecking ball were never filmed. Ebur 3 2.5 3.5: level 2's first arrows are
+  level 1's to the px, the piercing shot falls short of its star. Kittygun 3 3 2.5: the cat holds
+  one pose through every burst, the pounce leaves no claw.
+- sound, measured, not heard (scratch/weapons/sound/inventory.txt, how to build one: its last
+  page, sketch/go.sh): weakest Dreck (11 swings hardly apart), Hedgecutter (one clank for 7
+  moves), Well Chain (dull hits). Loved, they stay: Shears, Kittygun, Reach's bells, Moon Sword,
+  Fallow, Ebur, Glowy's flare.
+- a swing sounds at the press, not before its blow: the Moon Sword's heavy 390 ms early, a let go
+  charge on or after its hit. Raising a parry, holding a charge (but Ebur and the cat) are silent.
+  test_mix.zig wants each level louder than the last: a new set changes that test.
+
+the sets, three a weapon (cut 2026-12-25 from the session's first thoughts and three heads that did
+not see each other; scratch/weapons/ideas/ land, play, matter .txt hold them at full length, with
+sound; none seen by him yet). * the session's own pick. L1 2 3 the weapon's level. The first four
+are written whole: they are drawn first.
+
+no two weapons share a trick: hedgecutter care and ground, bridgebreaker its length and his weight,
+moon still feet, dreck filth, fallow the walk, glowy light that hangs, reach exact distance, shears
+two blades, boulderhead stones, well chain what it carries, ebur the arrow's way, kittygun the cat.
+
+HEDGECUTTER
+a* The Whet. "You hear my blade get sharp, and when it sings it goes through all of them."
+  rule: a dull edge stops in the first body, a bright one goes on through everyone. Seen: a snow
+  edge creeps from hilt to tip by thirds; a blow he takes rusts it again.
+  light 1 a hack that jams, 2 torn out backwards by the hook, 3 the draw cut, the whole edge pulled
+  through the foe: that whets, it ends bright; the next chain is bright. held: he walks and strokes
+  the blade with a stone, a third a stroke, sparks, no foe needed. heavy: the chop; dull it sticks,
+  bright it falls through all into the turf. charge: three strokes over his knee, one flat cut.
+  L1 billhook, bright passes 2 bodies. L2 wire slasher: the bright blow throws off its burr, a steel
+  curl that springs 40 on and snags the next. L3 saw back: there and back in one blow, the hedge
+  wall (loved, as built) rises along the cut.
+  smear dull: a crumbling rust band, 30 wide, flakes lie 2 s. Bright, its opposite: ONE dead
+  straight line, snow over sky, 48 64 92, through the foe and past him; the grass under it is mown,
+  stubble with lime tips across, 5 s. miss: the stubble stays. big: the line comes out behind him.
+  sound: a hatchet in wet wood; the stone's grit sliding up into steel that starts to ring; the
+  bright cut is thin air, a nothing, then what was cut falls over.
+b The Laid Hedge. "Three blows and there is a fence, then I knock him into it."
+  rule: three blows make a panel only he can pass. Seen: the third smear stays, it IS the hedge.
+  light 1 a slanted stake left, 2 one right, 3 the rod woven through, it shoves the foe off. held:
+  weaves along his way, 2 3 4 panels. heavy: a knock; into the panel it is the wall slam all knocks
+  have. charge: he cuts the ties, the whole row falls flat away from him onto them.
+  L1 a hurdle of split ash, broken by its first slam. L2 fence wire on posts, gives and throws the
+  body back at him for the next blow. L3 blackthorn grows shut over it, white blossom, holds and
+  hurts, 96 wide.
+  smear: a plait, two strands crossing, rust over sand, lime bark, pale split wood; it drops and
+  stands 5 s, wilts, lies down. small: held off. big: walks through in a second, slowed.
+  sound: tok, tok, each deeper into earth, three quick rubs of a rod pulled through, the tie creaks.
+c The Bent Cane. "I hook a bramble out of the ground, bend it back and let it go in his face."
+  rule: what the hook catches bends, what bends whips. Seen: the bowed cane.
+  light 1 the hook rips a cane up beside the foe, 2 he drags it back past his hip, 3 a chop at its
+  foot, it whips forward low along the grass. held: he backs off, the bow grows, let go it flies.
+  heavy: hook and wrench, the root ball flails. charge: every cane in reach at once.
+  L1 a hazel rod that breaks on the foe. L2 old fence wire torn out staple by staple, its post comes
+  last. L3 live bramble, three canes that root where they land: the wall.
+  smear: the cane bowed like a D, then the ribs of an opened fan, foot fixed, green blur between, 42
+  60 90; leaves hang where it passed; the hole with its roots stays 4 s. small: swept 30 along. big:
+  it wraps his shins, he stands a beat. sound: wood under load, ticks that crowd, nothing, a crack.
+
+BRIDGEBREAKER (L3 loses the red that melts into his coat: steel or sky sides, red on top only)
+a* End Over End. "I don't swing it. I let it fall, get under the other end and let it fall again."
+  rule: it always falls its whole length and he goes with it. Seen: it stands twice his height,
+  leans, falls; the end that was up is down.
+  light 1 tipped off the shoulder, flat ahead, 44 long; 2 two steps to the far end, a hoist, over it
+  goes, the next 44; 3 the last flip, he comes down on it with both boots, it bounces and hums.
+  held: flip on flip, slow, the stick bends the way. heavy: stood up, hangs a breath, falls like a
+  tree. charge: he walks with it upright on his shoulder, let go it falls where he looks.
+  L1 girder: a trench, rust. L2 truss: earth pressed up through the lattice, a row of sod triangles
+  88 long stands 0.9 s; who is under it stands caught in a field of it. L3 painted span: the ground
+  breaks in along it, 120, slabs of the old road tip up on both sides, paint bursts off.
+  smear: a falling wall, a straight fan of the beam's own rivet rows, never a bow; dust pressed out
+  low on both sides as by a dropped book. Dents end to end show the way he came, 8 s. small: flat
+  under it, thrown by the hoist. big: the beam leans on it, he runs in and shoves the end down.
+  sound: air pressed out before the hit, a dull thump, then the ring, late and long.
+b The Bridge Holds. "I let him hit the bridge. Then I gave it back."
+  rule: while it is drawn back the girder stands between him and the foe; what strikes it bends it,
+  and it springs back into the next swing. Seen: it stands bowed, trembles, then the blow is an S.
+  light 1 heaved upright before him (this is the wall), falls into the flat sweep; 2 the back sweep,
+  dragged first, its end ploughs sparks; 3 set down across, shoulder in, shoved a tile ahead. A wall
+  only in front, only while drawn, no turning then; grabs, ground blows, fire go round. held: kept
+  up, he walks behind it a step at a time. heavy: the chop, bent it opens guards. charge: he stands
+  under the lifted span, knees bend, dust falls, every blow on it makes the fall heavier.
+  L1 girder, one bend. L2 truss, two; blows run through the lattice as sparks, light foes bounce
+  off. L3 painted span, three; it comes down with its paving, 120 px of old deck rears up like a
+  wave, railing on top, 0.9 s.
+  smear: the loved riveted band, bent twice, for the tip lags the hands; unbent thin, bent thick
+  with rivets drawn out into dashes; L2 two rails with braces and the meadow between, L3 a road with
+  its centre line. small: hurts itself on the wall. big: its own blow rings, it reels half a step.
+  sound: a low note as it holds, the bend a wobble in the ring, the swing chokes it.
+c The Lever. "I stick a bridge under them and lean on it."
+  rule: first under, then down: what lies on the far end goes up. Seen: it slants from his chest to
+  under the foe, a black gap opens there.
+  light 1 shoved in low, sparks (it hurts); 2 he hangs on the near end, knees up, the far end jumps;
+  3 it comes down flat on what fell. held: he keeps leaning, the foe stays tilted. heavy: straight
+  at a guard: shell, brace, crossed blades prised apart, its mechanic at last seen. charge: he tips
+  the land itself.
+  L1 a sod flap as big as he. L2 a root plate with stones in it, 60. L3 a slab of buried road, white
+  line on it, stands up 95 wide 60 high, 1.2 s, slams back.
+  smear: the girder fanned up from one point, four of it, dust; the slot stays. small: over his
+  head, lands behind. big: never lifted: one foot up, it hops, its blow goes wrong, guard open.
+  miss: he leans on nothing and sits. sound: scrape, a creak whose ticks crowd, the pop of earth, a
+  flat slap.
+
+MOON SWORD (three blows; loved: the stone, mist and its place, cleave, rest upright, crescent)
+a* The Moon in the Pond. "I lay a pond of night in the grass, and my own reflection hits them from
+  underneath."
+  rule: over the pond every blow lands twice, his from above, the mirrored one from below. Seen: a
+  flat dark pool with stars in it, by day too, he and the foes upside down in it.
+  light 1 the wide flat arc, its mist falls and lies down as the pool, 56; 2 the backhand, the
+  mirror swings the other way under the foe's feet a beat later; 3 over the head and down as the
+  mirror comes up: arc and mirrored arc close to one full moon, 70, 150 ms. held: the full moon
+  waits. heavy: the cleave into the pool: the moon in it breaks, water stands up in a crown. charge:
+  the pool spreads while the stone hangs, 60 to 120.
+  L1 a puddle, the mirror an outline, one slow. L2 the mirror has the stone's face and strikes too.
+  L3 the pool lies 120 wide, the crescent flies over it with a second one below, both count; shards
+  40 high stand like ice 0.8 s.
+  smear: the dark band with its snow limb, kept, its mirrored half cut by water lines; the pool
+  stays 5 s and shrinks from the rim, his mist over it. small: thrown up from below. big: to the
+  knee in it, slowed, both blows. miss: the pool is laid. Facing up and down: the mirror lies below
+  his feet. sound: swing and chime as now, then the chime lower, backwards, under water.
+b Waxing. "Do not move your feet, and the moon comes up."
+  rule: each blow struck from the same spot is a phase more; a step, and it is new moon again.
+  Turning is allowed. Seen: the snow limb grows over the stone, and the smear IS the phase.
+  light 1 a sickle, flat; 2 a half moon, its straight side sharp; 3 slow, from above, the full disc
+  stands where the blade went through and slumps into mist. held: stone on his shoulder, it waxes
+  alone. heavy: the cleave brings the moon down: it rises behind the lifted stone through the long
+  hang and sets with the slam behind the grass. charge: it rises full.
+  L1 a dust moon, bursts. L2 a cold one, 0.8 s, mist runs down off it. L3 he may step once and keep
+  it; a heavy into the standing moon drives it on, trailing mist: the loved crescent, or the disc.
+  smear: a disc with seas and craters, never a ring, 24 36 54, behind the cleave 30 60 95. small:
+  turned aside, slowed. big: two slows, its blow comes late. miss: waxes too.
+  sound: one slab of rock uncovered blow by blow, thin edge, half, the whole with a slow beat.
+c Ebb and Flood. "It breathes in, it breathes out, and then the tide comes."
+  rule: a blow back to him pulls the mist and all in it, a blow away pushes it. Seen: a white foam
+  lip on the grass that runs to his feet, then out.
+  light 1 ebb, a long low draw, grass combed towards him; 2 flood, out 50; 3 a breaker of mist, high
+  as he, curls and falls. held: ebb without end. heavy: the cleave starts the wave where it lands.
+  charge: long ebb, bare to 100, a held nothing, then it comes.
+  L1 mist to the knee. L2 it carries pots, scrap, shots in and out. L3 a wall 110 wide, the crescent
+  riding on its crest. smear: mist combed in lines with a scalloped rim, purple only in the hollow;
+  wave lines stay in the grass. small: floats in and out. big: the mist parts round it, two slows.
+  sound: shingle dragged back, a held breath, the break.
+
+DRECK (every set: dirt on the foe, on the ground and on him; brown, rust, ink with a lime or orange
+edge, never red alone; L3 is the peak, no longer the smallest; screech, stun, gunk, rip stay)
+a* Strings. "I stab him three times, walk away, and tear it all out from over there."
+  rule: every stab leaves a sticky string from wound to knife, the rip tears all at once. Seen: they
+  hang between the two.
+  light 1 a straight stab, 2 a low one across the body, 3 a high one, he steps off, the strings
+  stretch; 4 the backhand rip from wherever he stands within 28 40 52: all wounds open. held: the
+  flurry spins many thin ones into one rope. heavy: he winds the strings on the turning knife, small
+  foes are drawn in, the second press rips. charge: the plunge, one thick rope.
+  L1 old blood, they part early. L2 rust sludge, they drip, what drips lies slick under the foe. L3
+  black rot: a string sticks to a second foe who touches it, the rip takes both.
+  smear: sagging lines, 1 to 2 px on an ink line, beads of 3 px sliding to the lowest point,
+  stretched straight with a snow glint; the rip a torn rag of filth with five tongues, 28 48 76,
+  wine and rust, L3 ink with a green rim; beads fall in a row as blots, 4 s. small: tugged a step.
+  big: his next blow is yanked short: that is gunk, with a picture at last. miss: no string.
+  sound: tchk; tack that pops faster as he walks off; three wet snaps, a slap, slow drops.
+b Wiped On You. "I stab him twice and wipe my knife on his face."
+  rule: what is wiped is dirty, and into the dirt he stabs deep. Seen: a broad streak right across
+  the foe that stays, the knife left bright.
+  light 1 a short stab from the hip, 2 one over the shoulder, other foot in front, 3 the blade
+  turned flat and dragged across the body corner to corner, slow then quick; at its edge the dirt
+  flies off, a wet fan over 50 of grass. The next chain goes into the streak: clots, more hurt.
+  held: stab, stab, wipe without a pause. heavy: stab, twist, rip out through the streak. charge:
+  the plunge, wiped on the way out.
+  L1 mud. L2 rust, runs down in tears and sets. L3 rot, the wipe goes on past the foe over the
+  ground: a tar stroke 95 long, blisters burst in it 1 s, who treads there sticks a step.
+  small: turned round by the wipe, its back to him. big: the longest streak. miss: on his own
+  sleeve. The streak is clipped to the foe's own px in every frame. sound: two dull wet stabs, a
+  flat palm over wet leather, long, a slap of drops far off.
+c Hangs On. "I stab him once, and then I do not let go."
+  rule: the first stab stays in, each press turns it, he goes where the foe goes. The way out, stick
+  away or a roll, tears it out: the spray is as long as he dared to stay. Seen: only the grip shows.
+  light 1 in, shoulder against the body, 2 a turn, elbow up, 3 both hands, a foot on its leg, on:
+  shorter turns, the foe bucks; away: the backhand rip. held: he works it fast. heavy: to the grip
+  and wrenched up. charge: the plunge; after its stun a second is free.
+  L1 rust, 3 turns, a stripe of 30. L2 the holes in the blade spit at every turn, 4, splashes 45. L3
+  the stub's teeth bring something out, cable, bandage, rags by the foe's kind, 60 to 80 long, it
+  whips round with him, slaps down and lies there.
+  small: lifted off its feet, his shield while it hangs. big: he is dragged and swung, out of its
+  front; it shakes him off after a wind up one can see. miss: he stumbles a step.
+  sound: thud, gristle turned, each turn lower, breath through teeth, one long tear.
+  open: "left in it" was refused for the cyborg, but he likes it here as the heavy.
+
+FALLOW (loved: spurts, spin by level, dash, hook)
+a* The Swathe. "Hold it and he mows. Step, sweep, step, sweep, right through them." Every stroke
+  steps on and lays all that stands to his left, a row that stays 12 s; third blow: the row falls
+  all at once, foe with it. Smear a flat mat of stalks, shin high, no crescent. heavy: the dash, one
+  long stroke; the spin lays a round. L1 straw. L2 wet stalks sweat lime drops. L3 the lane lies
+  dead, 110, spurts under who runs in it. A breath, a whisper, the fall.
+b Walks Backward. "I walked backward over the field and it died of following me." Each light is a
+  step back with the blade drawn after him; poison costs the foe by the way it moves, his light
+  makes it move. The dash is the way out through it. L2 the swath stains who crosses, L3 spores
+  stand over it.
+c Carried Off. "The scythe takes them for a walk, and every step costs them." The blade does not let
+  go at the cut, the foe goes along as far as it swings; big: he swings himself round it. L2 all it
+  meets, heaped. L3 the way they went dies, 100, others wade through.
+
+GLOWY (loved: flares, glints, embers, throw, catch cut; burn arms demon and imps: L3 only)
+a* One Line. "My four blows are one stroke of light, and when I close it, it catches fire." The tip
+  writes, each blow goes on where the last ended, the fourth touches the start: the figure burns,
+  all who touch it. heavy strikes the end, fire runs along it. A ribbon 3 px, thick in curves, 40 62
+  90, flames on its upper side. L1 a cold wick. L2 licks climb. L3 drips, scorches the line, 5 s.
+  One glass tone that bends with the blade, chokes, then his flare.
+b Out of the Hand. "It never comes to rest: cut, cut, throw, catch, and it is hotter than before."
+  The fourth light tosses it 1.5 tiles, a light at the catch starts the chain one step hotter: the
+  glow climbs lamp to tip. held: it wheels before him. L2 licks, L3 a sickle of fire, sparks up his
+  sleeve.
+c The Hood. "He fights in the dark, and then he opens the lamp." Shut, each hit glows brighter
+  through the slits; the last blow opens it: a wedge of light 80, straight edged, drawn, shadows
+  jump. L1 dust in it, L2 flame to its edge, L3 two wings of flame, feathers burn in the grass.
+
+SHEPHERD'S REACH (loved: three bells, hop, rounds, back length, run)
+a* Where It Rings. "If the bell rings, you stood right." The last 8 px pierce and ring; nearer in
+  the shaft thumps and pushes the foe out to exactly the point. Three heights of thrust. Ding, ding,
+  DONG, or tock. The ring is a bell's profile laid on its side, never a circle; L2 rings who stands
+  behind, L3 a bell 70 high of dust and torn grass swings once over the foe.
+b Through the Hand. "The third one gets you where you thought you were safe." The shaft slides
+  through the fist, 26 40 54; the butt behind him shortens; the last leaves him bare. L2 the bell
+  slides and strikes its stop, L3 a fourth, off the hand, caught by the crook.
+c The Flock. "I ring the bell and the flock comes through." Who is rung is run over by black faced
+  rams with lit eyes, never woolly: L1 one past his hip, L2 five in a wedge, L3 a wave 130, 45 high.
+
+SHEARS (loved whole, sounds most: bodies, X, back hits, run stay)
+a* One Fleece. "I take his coat off in one piece, like a sheep's." Each pair peels a strip on, the
+  snap takes it off whole, it spreads, falls, lies there; bare he is cut as from behind, 2 s. L1 a
+  strip. L2 one long curl. L3 the hide in his own outline, 80 to 100, tangles the next. Plate, rag
+  or wool by the foe's kind.
+b Open, Shut. "Finger down opens them, finger up shuts them." Pressed: a blade each side of the foe;
+  let go: shut, what is between is cut. A tap is a snip, waiting a wide one. L2 cuts rope and shot
+  in two, L3 the spring opens by itself, a second snip free.
+c The Long Cut. "The cut runs on ahead of the blades." Each snip lengthens one straight slit, 16 32
+  48, the snap tears it open; held glides without snipping, as a tailor. L2 a V falls out, L3 the
+  edges roll back.
+
+BOULDERHEAD (loved: spikes, slams, roll; smear below his chin)
+a* The Field Gives Stones. "I hit the ground, a stone jumps up, and I hit that." Down at the foe's
+  feet, a stone pops up and hangs; the back swing sends it through them, 80. heavy: all round pops
+  up and falls back on them. L1 a fist stone. L2 flagstones that skip twice. L3 a boulder as big as
+  he, rolls 100, stands as a rock 1.5 s. krrsh, TOCK, thud.
+b Do Not Stop the Stone. "You do not lift it. You just never let it stop." A light as it passes his
+  boots takes its way along, higher and wider: ankle, hip, shoulder; too soon he brakes it. The
+  stone itself is the clock. L2 strikes sparks where it passes low, L3 turns on the mast, flour
+  dust.
+c The Rut. "It rolls, I steer; in its own rut it runs like a wheel." It stays on the ground, faster
+  and harder where it rolled. L1 hops, L2 a clean rut, L3 a wheel. A rumble with a limp.
+
+WELL CHAIN (loved: live chain, hook at rest, dust wave)
+a* Out Empty, Back Full. "It goes out empty and comes back with a piece of the ground in it." Blow 1
+  bites, 2 carries, 3 breaks the load on them. Empty it sags, full it is one taut line and he leans
+  back. L1 bucket: mud and well water. L2 grapnel: a sod as big as his chest, a crater. L3 magnet:
+  old iron jumps out of the soil, a lump that bursts, 110, then flies home. Rattle, tear, taut,
+  burst.
+b What Lies in the Well. "I let the hook down into the ground, count, and pull something up."
+  charge: a stone rimmed hole, 1 2 3 marks deep, over his head and down on them: L1 a barrel of
+  water, L2 the old winch with its roots, L3 all iron that ever fell in. Light: wet lashes, links O
+  I O I, the third dips and comes up with a wave.
+c Where the Hook Lies. "It is behind you. I only have to pull." The hook stays where it fell, the
+  next light pulls it home through all between it and where he stands now. L1 turf, L2 four furrows,
+  L3 drags iron after it. (not with Glowy b: both cut on the way home)
+
+EBUR (the light only, only added)
+a* Room to Fly. "Give the arrow room, and it stops trembling." It snakes, after 3 tiles it flies
+  true and goes deep; too near it slaps and makes room. L1 a chalk puff as it steadies, L2 the head
+  catches there: an ember arrow, L3 it turns into his line of light.
+b Split. "My second arrow goes into the back of the first." The shaft in the foe splits: L1 its
+  splinters fork, L2 it burns down and pops, L3 one long ray out of its back.
+c High and Low. "The second one goes up, and it comes down in the middle of my fan." Its shadow runs
+  over the grass; L1 one, L2 two with ember tails, L3 three lines of light straight down.
+
+KITTYGUN (the light only, only added)
+a* Too Close. "Come too close and it is not the gun you get, it is the paw." Within a tile claws in
+  place of a burst, the foe thrown back to where the fire is best. L1 one broad rake, L2 two quick,
+  L3 the kitten all fours on it for a blink, smallest cat, biggest scratch.
+b Hackles. "By the third burst the cat is angrier than I am." Smooth, ruffled, on end: ears, tail,
+  tufts, he slides back a step a round; then a swipe out of the arms. L3 a ball of snow bigger than
+  the tom.
+c Its Shadow. "The smaller the cat, the bigger the shadow." Each muzzle flash throws it over the
+  grass behind him: a cat, a lynx, a beast 110 long whose jaw shuts on the last round. Only a look:
+  may lie under a or b.
+
+his to decide, asked on the page: weapons carried at rest; a third light blow for Bridgebreaker and
+the Moon Sword (two today); sky or steel instead of red on Bridgebreaker 3. Later: water at the well
+("just no water" was said of the captain), shorn as a back hit, burn on Glowy's line.
+
+the way: critics and ideas are done. Now an artist a weapon, the four weakest first, brief
+scratch/weapons/artist-brief.txt; a cold critic each, a fix round by a fresh artist, then sounds
+from each chapter's cues.txt; one page, a chapter a weapon, today's play beside it. He judges the
+first four before the other eight are drawn. The kit is tried in every facing, with a second hand,
+by night, on every ground (trial.py; harbour has rock from x 100 on).

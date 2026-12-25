@@ -247,7 +247,7 @@ fn begun(scene: Scene) Run {
     return .{
         .at = at,
         .flip = player_form_wolf.mirrored(player),
-        .level = player_form_wolf.level(player),
+        .level = player_form_wolf.body_level(player),
         .coat = std.math.clamp(player.level, 1, player_pack.levels),
         .grass = surface == .grass and !water,
         .earth = surface != .wood and !water,
@@ -293,4 +293,5 @@ comptime {
 
 test {
     _ = @import("test_change.zig");
+    _ = @import("test_levels.zig");
 }

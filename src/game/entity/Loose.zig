@@ -91,6 +91,21 @@ pub const Kind = enum(u8) {
     gash,
     gore,
     relic,
+    // the mecha's: a cut in the turf, a piece of him, a blade of his come down again
+    gouge,
+    lump,
+    fallen,
+    // the cowboy's: his bike without him, on its way back, waiting, sent home, on its side for
+    // good; a loop of rope on the turf, a tyre's mark, a part of him, his skull under his hat
+    bike_runs,
+    bike_comes,
+    bike_waits,
+    bike_sent,
+    bike_lies,
+    lasso,
+    rut,
+    ride_bit,
+    skull_rolls,
 };
 
 /// each mob's own of them, so that its switch names no other's
@@ -117,6 +132,18 @@ pub const Beekeeper = enum { swarm, swarm_lost, swarm_home, swarm_gone, comb, wa
 pub const Skeleton = enum { bone_flies, bone_creeps, bone_leaps, bone_dust, bone_bit };
 pub const Hag = enum { shard, veil, stub };
 pub const Cursed = enum { gash, gore, relic };
+pub const Mecha = enum { gouge, lump, fallen };
+pub const Cowboy = enum {
+    bike_runs,
+    bike_comes,
+    bike_waits,
+    bike_sent,
+    bike_lies,
+    lasso,
+    rut,
+    ride_bit,
+    skull_rolls,
+};
 
 /// the thing as one of its mob's own
 pub fn part(comptime kind: Kind) PartOf(kind) {
@@ -126,7 +153,7 @@ pub fn part(comptime kind: Kind) PartOf(kind) {
 fn PartOf(comptime kind: Kind) type {
     const owners = .{
         Ogre,       Cobra,     Suit,     Demon, Berserker, Sackman, Headless, Imp, Hellhound,
-        Gunslinger, Beekeeper, Skeleton, Hag,   Cursed,
+        Gunslinger, Beekeeper, Skeleton, Hag,   Cursed,    Mecha,   Cowboy,
     };
     for (owners) |Own| {
         if (@hasField(Own, @tagName(kind))) return Own;
@@ -194,6 +221,18 @@ pub const life = std.EnumArray(Kind, u16).init(.{
     .gash = 420,
     .gore = 420,
     .relic = 800,
+    .gouge = 420,
+    .lump = 800,
+    .fallen = 800,
+    .bike_runs = 600,
+    .bike_comes = 300,
+    .bike_waits = 600,
+    .bike_sent = 200,
+    .bike_lies = 800,
+    .lasso = 70,
+    .rut = 72,
+    .ride_bit = 800,
+    .skull_rolls = 800,
 });
 
 /// whom a thing struck, once each: the mobs, then the player

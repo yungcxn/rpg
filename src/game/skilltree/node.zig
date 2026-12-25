@@ -11,16 +11,20 @@ pub const Tool = enum(u3) {
     vein_leash,
     abyss_shadow,
     blood_forge,
-    howl,
 };
 
-pub const Track = enum(u4) {
+pub const Track = enum(u5) {
     cannon,
     punch,
     saber,
     scariness,
-    howl,
     claws,
+    night,
+    jaw,
+    tree,
+    bone,
+    howl,
+    ring,
     swarm,
     vein,
     shadow,
@@ -30,7 +34,8 @@ pub const Track = enum(u4) {
     drain,
 };
 
-pub const Needs = union(enum) { none, any_form, tool: Tool };
+/// beast: the werewolf's weapon the node levels, found (Skilltree.zig beast)
+pub const Needs = union(enum) { none, any_form, tool: Tool, beast };
 
 const Unlock = union(enum) {
     rule,
@@ -110,10 +115,20 @@ pub const Id = enum(u8) {
     coat_3,
     scariness_2,
     scariness_3,
+    claws_2,
+    claws_3,
+    night_2,
+    night_3,
+    jaw_2,
+    jaw_3,
+    tree_2,
+    tree_3,
+    bone_2,
+    bone_3,
     howl_2,
     howl_3,
-    claws_1,
-    claws_2,
+    ring_2,
+    ring_3,
 };
 
 pub const Info = struct {
@@ -130,8 +145,13 @@ pub const base_level = std.enums.EnumArray(Track, u3).init(.{
     .punch = 1,
     .saber = 1,
     .scariness = 1,
+    .claws = 1,
+    .night = 1,
+    .jaw = 1,
+    .tree = 1,
+    .bone = 1,
     .howl = 1,
-    .claws = 0,
+    .ring = 1,
     .swarm = 1,
     .vein = 1,
     .shadow = 1,
@@ -225,13 +245,22 @@ pub const table = blk: {
         by_node.set(ids[1], level(track, 3, .vampire, ids[0], 3, needs));
     }
 
-    const howl: Needs = .{ .tool = .howl };
     by_node.set(.scariness_2, level(.scariness, 2, .wolf, null, 1, .none));
     by_node.set(.scariness_3, level(.scariness, 3, .wolf, .scariness_2, 3, .none));
-    by_node.set(.howl_2, level(.howl, 2, .wolf, null, 1, howl));
-    by_node.set(.howl_3, level(.howl, 3, .wolf, .howl_2, 3, howl));
-    by_node.set(.claws_1, level(.claws, 1, .wolf, null, 1, .none));
-    by_node.set(.claws_2, level(.claws, 2, .wolf, .claws_1, 3, .none));
+    const beast = [_]struct { Track, [2]Id }{
+        .{ .claws, .{ .claws_2, .claws_3 } },
+        .{ .night, .{ .night_2, .night_3 } },
+        .{ .jaw, .{ .jaw_2, .jaw_3 } },
+        .{ .tree, .{ .tree_2, .tree_3 } },
+        .{ .bone, .{ .bone_2, .bone_3 } },
+        .{ .howl, .{ .howl_2, .howl_3 } },
+        .{ .ring, .{ .ring_2, .ring_3 } },
+    };
+    for (beast) |weapon| {
+        const track, const ids = weapon;
+        by_node.set(ids[0], level(track, 2, .wolf, null, 1, .beast));
+        by_node.set(ids[1], level(track, 3, .wolf, ids[0], 3, .beast));
+    }
     break :blk by_node;
 };
 

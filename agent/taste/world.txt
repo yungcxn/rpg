@@ -135,3 +135,9 @@ kb/design/world.txt.
 2026-12-25 no the red bow over a new stream in the sakura wood (my pick; also black pond, great
   steps): "find places outside the woods"
 2026-12-25 yes a foe in the flood drowns for good, over back at home, never follows
+2026-12-25 yes the air of the eleven places, a b c each: sakura b (your steps), middle wood c (the
+  climber), drowned wood c (it goes silent), black pond a (the old one), heath a (the gust), coast a
+  (the wind), harbour c (what the flood brought), falls a (the damp), mast b (the wind plays it),
+  humming line b (singing wood), cable car b (the rope tells first)
+2026-12-25 no a giant's trunk that comes and goes at once: "i fear the tree vanish for those giant
+  trees does not work correctly as it vanishes in one of the reviews on the side"

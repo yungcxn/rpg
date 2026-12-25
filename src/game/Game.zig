@@ -14,6 +14,7 @@ const pad = @import("input/pad.zig");
 const item_catalog = @import("item/catalog.zig");
 const Inventory = @import("player/Inventory.zig");
 const ambience = @import("world/ambience.zig");
+const iron_ear = @import("overworld/iron_ear.zig");
 const weather = @import("world/weather.zig");
 const Counters = @import("world/Counters.zig");
 const Mobs = @import("entity/Mobs.zig");
@@ -27,6 +28,7 @@ const Skilltree = @import("Skilltree.zig");
 const health = @import("player/health.zig");
 const Swing = @import("player/Swing.zig");
 const Steps = @import("player/Steps.zig");
+const Trace = @import("player/Trace.zig");
 const Carry = @import("player/Carry.zig");
 const Lamp = @import("player/Lamp.zig");
 const Passing = @import("player/Passing.zig");
@@ -140,6 +142,7 @@ dry: usize = game_overworld.tile_index(game_overworld.built.spawn),
 // every tile lower than this is closed by the tide (system/world/tide.zig)
 tide_line: u8 = 0,
 steps: Steps = .{},
+trace: Trace = .{},
 
 blade_was_out: bool = false,
 swing: Swing = .{},
@@ -264,9 +267,8 @@ pub fn init() Game {
 // every hand thing for play and tests, no toast for them
 fn dev_items(self: *Game) void {
     const all = [_]game_item.Id{
-        .moon_ring,    .plated_ring, .lantern,     .blood_ring,
-        .animal_ring,  .salt_ring,   .fire_scroll, .thunder_scroll,
-        .hands_scroll,
+        .moon_ring, .plated_ring, .lantern,        .blood_ring,
+        .salt_ring, .fire_scroll, .thunder_scroll, .hands_scroll,
     };
     for (all) |id| _ = self.inventory.add(id, 1);
     for (class.all_blades) |weapon| self.inventory.own(weapon);
@@ -522,7 +524,13 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         input.morph = false;
         scene.cue(.tired, scene.kit().tired, 0);
     }
-    const forced = changed and self.vitals.form_time == 0 and self.player.mode != .morph;
+    const over = changed and self.vitals.form_time == 0 and self.player.mode != .morph;
+    // his time over lets go of every key: what was held goes off, then he changes
+    if (over) {
+        input.attack_held = false;
+        input.heavy_held = false;
+    }
+    const forced = over and !self.player.shot_waits();
     if (forced) input.morph = true;
     input.wade = tide.slows(scene);
     input.carry = system_world_cloud.mist_carry(scene);
@@ -558,7 +566,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     self.player.arms.levels = system_form_cyborg.levels(&self.skilltree);
     self.player.sets.levels = self.skilltree.vampire_sets();
     self.player.hats.levels = self.skilltree.hats;
-    self.player.beast.held.levels = self.skilltree.beast;
+    self.player.beast.held.levels = self.skilltree.beast_levels();
     card_worn.roll_out(scene, input.press);
     self.player.update(input, &self.solid);
     card_worn.after_update(scene);
@@ -662,7 +670,7 @@ fn step_blade(self: *Game) void {
     const scene = self.make_scene();
     const blade = system_weapon.step(scene, &self.runs);
     self.blade_was_out = blade != null;
-    const growl = scene.kit().growl orelse Kittygun.growl(scene) orelse Ebur.breath(scene);
+    const growl = Kittygun.growl(scene) orelse Ebur.breath(scene);
     sound.charge_growl(scene, growl);
     sound.charge_ready(scene, Ebur.ready(scene));
     system_form.hold(scene);
@@ -740,6 +748,17 @@ fn step_ambience(self: *Game, crowns: air.Crowns) void {
         lap.end(.ambience);
         return;
     }
+    const steps_now = self.steps.at == self.tick;
+    if (steps_now) self.trace.tread(.{
+        .tick = self.tick,
+        .at = ear,
+        .dir = self.player.dir,
+        .foot = ~self.steps.next,
+    });
+    const moved = self.player.pos - self.player.prev_pos;
+    const back = fixed.px(self.player.prev_pos) - fixed.px(self.player.pos);
+    const sets_off = @reduce(.Or, moved != @Vector(2, i32){ 0, 0 }) and
+        @reduce(.And, self.player.camera_lag.was == @Vector(2, i32){ 0, 0 });
     const heard = ambience.sounds(.{
         .tick = self.tick,
         .hour = self.hour(),
@@ -749,7 +768,13 @@ fn step_ambience(self: *Game, crowns: air.Crowns) void {
         .forest_pan = listener.forest_side(tile_x, tile_y),
         .weather = self.weather_now(),
         .at = .{ @floatFromInt(feet[0]), @floatFromInt(feet[1]) },
+        .was = .{ @floatFromInt(feet[0] + back[0]), @floatFromInt(feet[1] + back[1]) },
         .still = self.player.mode == .idle,
+        .sets_off = sets_off,
+        .stepped = steps_now,
+        .rested = self.tick -% self.steps.at,
+        .sea = Wet.level(&self.counters),
+        .iron = iron_ear.near(ear, self.tick, self.weather_now().gusts()),
         .crowns = crowns,
         .scared = listener.scared(&self.hush, self.player.feet_middle()),
         .howled = self.runs.howl.howled,
@@ -856,7 +881,6 @@ test {
     _ = @import("system/fight/test_carry.zig");
     _ = @import("system/test_menus.zig");
     _ = @import("system/form/test_vampire.zig");
-    _ = @import("system/form/test_leopard.zig");
     _ = @import("system/fight/test_swing.zig");
     _ = @import("system/fight/test_juice.zig");
     _ = @import("system/fight/test_struck.zig");
@@ -885,8 +909,11 @@ test {
     _ = @import("system/fight/mob/test_skeleton.zig");
     _ = @import("system/fight/mob/test_hag.zig");
     _ = @import("system/fight/mob/test_cursed.zig");
+    _ = @import("system/fight/mob/test_mecha.zig");
+    _ = @import("system/fight/mob/test_cowboy.zig");
     _ = @import("system/form/test_wolf.zig");
     _ = @import("system/form/test_cyborg.zig");
+    _ = @import("system/form/test_time_over.zig");
     _ = @import("system/fx/test_particle.zig");
     _ = @import("system/fx/test_particle_sound.zig");
     _ = @import("system/world/test_cloud.zig");
@@ -935,11 +962,11 @@ test "no ring in hand: the morph key huffs, the left slot blinks, a hint says wh
     game.step(test_util.press(.morph));
     try t.expect(game.player.mode != .morph and game.player.form == .human);
     try t.expect(game.sounds.contains(.tired) and game.hint_id == .no_ring and game.hint_t <= 1);
-    _ = game.inventory.add(.animal_ring, 1);
+    _ = game.inventory.add(.blood_ring, 1);
     game.step(test_util.press(.left_hand));
     game.step(.empty);
     game.step(test_util.press(.morph));
-    try t.expect(game.player.mode == .morph and game.player.morph_to == .leopard);
+    try t.expect(game.player.mode == .morph and game.player.morph_to == .vampire);
 }
 
 test "dev start: every ring, scroll and class, the moon-ring active, their branches open" {

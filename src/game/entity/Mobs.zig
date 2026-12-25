@@ -601,6 +601,12 @@ pub fn hurl(self: *Mobs, i: usize, push: @Vector(2, i32)) bool {
 }
 
 pub fn parried(self: *Mobs, i: usize, from: @Vector(2, i32)) void {
+    switch (self.kind[i]) {
+        inline else => |each| {
+            const file = entity_mob.kind_file(each);
+            if (@hasDecl(file, "met_parry")) return file.met_parry(self, i, from);
+        },
+    }
     const mid = self.middle(i);
     self.state[i] = .open;
     self.drop_count(i);
@@ -761,6 +767,10 @@ pub fn hit(
     if (damage > 0) switch (self.kind[i]) {
         inline else => |each| {
             const file = entity_mob.kind_file(each);
+            if (@hasDecl(file, "plated")) if (file.plated(self, i, behind)) {
+                self.shield[i].glint();
+                return .clink;
+            };
             if (@hasDecl(file, "covered")) if (file.covered(self, i)) {
                 self.shield[i].glint();
                 return .clink;
@@ -1034,6 +1044,8 @@ test {
     _ = @import("mob/skeleton.zig");
     _ = @import("mob/hag.zig");
     _ = @import("mob/cursed.zig");
+    _ = @import("mob/mecha.zig");
+    _ = @import("mob/cowboy.zig");
     _ = @import("Grove.zig");
     _ = @import("mob/test_collie.zig");
 }

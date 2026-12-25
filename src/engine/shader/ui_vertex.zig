@@ -13,7 +13,7 @@ const tint_out = @extern(*addrspace(.output) u32, .{
 });
 
 export fn main() callconv(.spirv_vertex) void {
-    const s = sprite.buffer.items[spv.instance_index - 1];
+    const s = sprite.given();
     const at_corner = sprite.corner(spv.vertex_index);
     const shape = sprite.shape(s);
     const origin = sprite.at(s);

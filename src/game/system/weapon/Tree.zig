@@ -510,11 +510,11 @@ fn crush(self: *Tree, scene: Scene) void {
 /// the twig crow `nth` sits on: on the planted tree, or on the one he carries; null: it lies
 fn seat(self: *const Tree, player: *const Player, nth: usize) ?[3]f32 {
     const stands = self.stood.state != .none;
-    const frame = if (stands) self.stood.frame() else player_form_wolf.shown(player).frame();
+    const look = if (stands) self.stood.frame().look() else player_form_wolf.shown(player).look();
     const names = if (stands) stood_crows else carried_crows;
     const feet = fixed.to_float(if (stands) self.stood.at else player.feet_middle());
     const flip = if (stands) self.stood.mirrored() else player_form_wolf.mirrored(player);
-    for (wolf_pack.pieces(frame)) |piece| {
+    for (look.all()) |piece| {
         if (piece.layer != names[nth]) continue;
         const x: f32 = @floatFromInt(piece.foot[0]);
         const up: f32 = @floatFromInt(piece.foot[1]);

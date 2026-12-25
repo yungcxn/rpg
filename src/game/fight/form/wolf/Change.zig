@@ -12,6 +12,7 @@ to: Set = .claws,
 
 const Change = @This();
 const Set = fight_form_wolf.Set;
+const Levels = fight_form_wolf.Levels;
 pub const Half = enum { off, on };
 const Strips = wolf_pack.Of(.swap);
 
@@ -42,7 +43,7 @@ pub fn begin(held: fight_form_wolf.Held) Change {
     return .{ .from = held.set, .to = held.next() };
 }
 
-/// the weapon the half that runs is about
+/// the weapon the half that runs is about: all that is seen and heard of it is at that one's level
 pub fn set(self: Change) Set {
     return if (self.half == .off) self.from else self.to;
 }
@@ -56,25 +57,31 @@ fn strip_of(half: Half, which: Set) Strips.Move {
 }
 
 /// ticks of the half that runs, its strips run alike to every side
-pub fn ticks_of(self: Change, level: u2) u16 {
-    return Strips.ticks(self.strip(), level, .right);
+pub fn ticks_of(self: Change, levels: Levels) u16 {
+    return Strips.ticks(self.strip(), self.level(levels), .right);
+}
+
+/// the level of the weapon the half that runs is about
+pub fn level(self: Change, levels: Levels) u2 {
+    return fight_form_wolf.level_of(levels, self.set());
 }
 
 /// the tick of a half the weapon drops off him or is his
-pub fn lands_at(half: Half, which: Set, level: u2) u16 {
+pub fn lands_at(half: Half, which: Set, levels: Levels) u16 {
     if (which == .ring) return if (half == .off) 0 else ring_there;
-    return Strips.lands(strip_of(half, which), level, .right).?;
+    const own = fight_form_wolf.level_of(levels, which);
+    return Strips.lands(strip_of(half, which), own, .right).?;
 }
 
 /// from here on the old one is gone: whatever cuts the change now leaves him the new one
-pub fn is_off(self: Change, ticks: u32, level: u2) bool {
-    return self.half == .on or ticks >= lands_at(.off, self.from, level);
+pub fn is_off(self: Change, ticks: u32, levels: Levels) bool {
+    return self.half == .on or ticks >= lands_at(.off, self.from, levels);
 }
 
 /// a tick more: the tick its half is at then, null: it is over
-pub fn next_tick(self: *Change, ticks: u32, level: u2) ?u32 {
+pub fn next_tick(self: *Change, ticks: u32, levels: Levels) ?u32 {
     const now = ticks + 1;
-    if (now < self.ticks_of(level)) return now;
+    if (now < self.ticks_of(levels)) return now;
     if (self.half == .on) return null;
     self.half = .on;
     return 0;
@@ -82,20 +89,20 @@ pub fn next_tick(self: *Change, ticks: u32, level: u2) ?u32 {
 
 /// the key once more, `after` comes instead: what had not come yet stays away, what he has on him
 /// already falls off him again; the tick its half is at then
-pub fn again(self: *Change, ticks: u32, level: u2, after: Set) u32 {
+pub fn again(self: *Change, ticks: u32, levels: Levels, after: Set) u32 {
     const coming = self.to;
     self.to = after;
     if (self.half == .off) return ticks;
-    if (ticks < seen_at(coming, level)) return 0;
+    if (ticks < seen_at(coming, levels)) return 0;
     self.half = .off;
     self.from = coming;
-    return lands_at(.off, coming, level);
+    return lands_at(.off, coming, levels);
 }
 
 /// the tick a weapon that comes is first seen on him
-pub fn seen_at(which: Set, level: u2) u32 {
+pub fn seen_at(which: Set, levels: Levels) u32 {
     return switch (which) {
-        .claws, .night, .howl, .ring => lands_at(.on, which, level),
+        .claws, .night, .howl, .ring => lands_at(.on, which, levels),
         .jaw => jaw_worn_at,
         .tree => 8,
         .bone => 24,
@@ -136,37 +143,43 @@ pub const howl_calls_at = 26;
 
 const testing = std.testing;
 
-test "a change goes off, then on, as long as its strips; the old one is gone at the hit" {
-    for (1..wolf_pack.levels + 1) |l| {
-        const level: u2 = @intCast(l);
+test "a change goes off, then on, each half as long as its own weapon's strip at its level" {
+    for (1..wolf_pack.levels + 1) |old| for (1..wolf_pack.levels + 1) |new| {
         for (std.enums.values(Set)) |from| for (std.enums.values(Set)) |to| {
             if (from == to) continue;
+            var levels: Levels = .initFill(2);
+            levels.set(from, @intCast(old));
+            levels.set(to, @intCast(new));
             var change: Change = .{ .from = from, .to = to };
-            const off = change.ticks_of(level);
+            const off = Strips.ticks(strips.get(.off).get(from), @intCast(old), .right);
+            const on = Strips.ticks(strips.get(.on).get(to), @intCast(new), .right);
+            const off_hit = lands_at(.off, from, .initFill(@intCast(old)));
             var tick: u32 = 0;
             var passed: u32 = 0;
-            while (change.next_tick(tick, level)) |now| : (passed += 1) {
+            while (change.next_tick(tick, levels)) |now| : (passed += 1) {
                 tick = now;
-                const off_hit = lands_at(.off, from, level);
-                try testing.expectEqual(passed + 1 >= off_hit, change.is_off(tick, level));
+                try testing.expectEqual(passed + 1 >= off_hit, change.is_off(tick, levels));
+                try testing.expectEqual(passed + 1 >= off, change.half == .on);
             }
-            try testing.expectEqual(Half.on, change.half);
-            try testing.expectEqual(off + change.ticks_of(level), passed + 1);
+            try testing.expectEqual(off + on, passed + 1);
         };
-    }
+    };
 }
 
 test "the key once more: before it is seen another comes from the start, then it falls off him" {
     for (std.enums.values(Set)) |coming| {
         const after: Set = if (coming == .ring) .claws else .ring;
+        var levels: Levels = .initFill(1);
+        levels.set(coming, 2);
         var change: Change = .{ .half = .on, .from = .night, .to = coming };
-        const seen = seen_at(coming, 2);
-        try testing.expectEqual(0, change.again(seen - 1, 2, after));
+        const seen = seen_at(coming, .initFill(2));
+        try testing.expectEqual(0, change.again(seen - 1, levels, after));
         try testing.expectEqual(Change{ .half = .on, .from = .night, .to = after }, change);
         change = .{ .half = .on, .from = .night, .to = coming };
-        try testing.expectEqual(lands_at(.off, coming, 2), change.again(seen, 2, after));
+        const falls_at = lands_at(.off, coming, .initFill(2));
+        try testing.expectEqual(falls_at, change.again(seen, levels, after));
         try testing.expectEqual(Change{ .half = .off, .from = coming, .to = after }, change);
-        try testing.expectEqual(5, change.again(5, 2, coming));
+        try testing.expectEqual(5, change.again(5, levels, coming));
         try testing.expectEqual(coming, change.to);
     }
 }

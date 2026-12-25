@@ -18,10 +18,10 @@ const by_notch = blk: {
 
 /// whether a layer of his frame is seen at `notches`: of the jaw's own only one, the nearest
 /// under it the frame has, or its lowest
-pub fn shows(frame: *const wolf_pack.Frame, layer: u8, notches: u2) bool {
+pub fn shows(pieces: []const wolf_pack.Piece, layer: u8, notches: u2) bool {
     const own = notch_of(layer) orelse return true;
     var best: ?u2 = null;
-    for (wolf_pack.pieces(frame)) |piece| {
+    for (pieces) |piece| {
         const notch = notch_of(piece.layer) orelse continue;
         const had = best orelse {
             best = notch;
@@ -83,7 +83,7 @@ test "every frame shows one jaw, that of the notch where the frame has it" {
                 for (wolf_pack.pieces(frame)) |piece| {
                     const notch = notch_of(piece.layer) orelse continue;
                     has = has or notch == notches;
-                    if (!shows(frame, piece.layer, @intCast(notches))) continue;
+                    if (!shows(wolf_pack.pieces(frame), piece.layer, @intCast(notches))) continue;
                     seen += 1;
                     if (has) try t.expect(notch <= notches);
                 }

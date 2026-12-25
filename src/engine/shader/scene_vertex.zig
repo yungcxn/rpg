@@ -28,7 +28,7 @@ export fn main() callconv(.spirv_vertex) void {
     var tint: u32 = 0;
 
     if (inst > 0) {
-        const s = sprite.buffer.items[inst - 1];
+        const s = sprite.given();
         const shape = sprite.shape(s);
         org = sprite.world_origin(s, shape.w, shape.h, shape.phase);
         origin = sprite.at(s);
@@ -37,15 +37,7 @@ export fn main() callconv(.spirv_vertex) void {
         quad = sprite.quad_of(s, shape.w, shape.h) |
             layout.put(layout.Quad, "unlit", layout.get(layout.Size, "unlit", s.size)) |
             layout.put(layout.Quad, "glow", layout.get(layout.Cell, "glow", s.cell));
-        tint = layout.get(
-            layout.Size,
-            "tint",
-            s.size,
-        ) | layout.get(layout.Cell, "tint", s.cell) << layout.status_shift;
-        if (layout.get(layout.Cell, "frames_minus1", s.cell) == 0) {
-            tint |= layout.get(layout.Cell, "ticks", s.cell) << layout.mix_shift |
-                layout.get(layout.Cell, "shimmer", s.cell) << layout.fades_shift;
-        }
+        tint = layout.get(layout.Size, "tint", s.size) | sprite.look_of(s.cell);
         // the land's own flat pieces lie under the water, whatever else is flat floats on it
         if (layout.get(layout.Size, "flat", s.size) != 0) {
             const on_ground = layout.get(layout.Size, "feet_up", s.size) == 0;

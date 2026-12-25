@@ -11,7 +11,6 @@ age: u16 = std.math.maxInt(u16),
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const wolf_pack = @import("../../../art/form/wolf/pack.zig");
-const player_form_wolf = @import("../../../player/form/wolf.zig");
 const Player = @import("../../../Player.zig");
 
 const Left = @This();
@@ -20,10 +19,11 @@ pub const Strip = Strips.Move;
 /// it is down and whole: so it lies open before he puts his snout in
 pub const opened_at = 6;
 
-pub fn of(player: *const Player, strip: Strip, age: u16) Left {
+/// `level`: his weapon's that lies there
+pub fn of(player: *const Player, strip: Strip, level: u2, age: u16) Left {
     return .{
         .strip = strip,
-        .level = player_form_wolf.level(player),
+        .level = level,
         .facing = switch (player.dir) {
             .down => .down,
             .up => .up,

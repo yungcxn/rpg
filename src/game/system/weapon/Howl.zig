@@ -26,6 +26,7 @@ const fresh = @import("fresh.zig");
 const fixed = @import("engine:fixed.zig");
 const Rng = @import("engine:Rng.zig");
 const combat = @import("../../fight/combat.zig");
+const fight_form_wolf = @import("../../fight/form/wolf.zig");
 const fight_form_wolf_howl = @import("../../fight/form/wolf/howl.zig");
 const wolf_pack = @import("../../art/form/wolf/pack.zig");
 const Status = @import("../../entity/Status.zig");
@@ -373,7 +374,9 @@ fn carries_off(self: *Howl, context: Context, lane: *const HowlLane, i: usize) v
     const off = lane.off;
     const breaths: usize = off.breaths;
     const small = scene.mobs.row(i).heft == .small;
-    const harm = fight_form_wolf_howl.harm_of(off, scene.player.gain);
+    // it goes on when he has another weapon already
+    const own = fight_form_wolf.level_of(scene.player.beast.held.levels, .howl);
+    const harm = fight_form_wolf_howl.harm_of(off, own - 1);
     if (harm > 0) {
         const from = fixed.from_floats(lane.at);
         const poise: u8 = @intCast(1 + breaths);
@@ -541,9 +544,9 @@ fn drifts(
     });
 }
 
-// px from his feet
+// px from his feet, as he is seen: his breath and the dusk off him hurt nobody
 fn mark_of(player: *const Player, which: wolf_pack.Mark) [2]i32 {
-    const at = player_form_wolf.shown(player).frame().mark(which);
+    const at = player_form_wolf.shown(player).look().mark(which);
     return .{ if (player.dir == .left) -@as(i32, at[0]) else at[0], at[1] };
 }
 

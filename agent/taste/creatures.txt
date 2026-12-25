@@ -96,3 +96,7 @@ What was built: kb/design/world.txt, kb/design/combat.txt; the patterns: agent/t
   beast" (ogre a: a breath, nothing, the club; cobra c: dry bones, no voice; suit b: a fish's belly
   knocks, slapping gills, a hollow jaw; demon c: leather, hoof, a torn throat, breath shorter a
   flame)
+2026-12-25 yes the next four mobs' sounds (page mob-sounds-2): "all b - the last c" (butcher the
+  horn: he blows the skull's two horns, each cut splits them; berserker the torn throat: a scream
+  hawked up, silence, the roar with the axe; sack man the four, humming behind sewn lips;
+  lumberjack the chain: the saw's chain alone, each wound breaks teeth out)

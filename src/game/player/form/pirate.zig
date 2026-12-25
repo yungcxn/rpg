@@ -51,6 +51,11 @@ pub const steps = [2]u8{ 0, 4 };
 pub const Shown = struct {
     strip: pirate_pack.Strip,
     at: u8,
+    // the way this body looks: the gun's turn and leap show him from other sides
+    dir: SheetStrip.Dir,
+    move: pirate_pack.Move,
+    // ticks into that strip
+    tick: u32,
 
     pub fn frame(self: Shown) usize {
         return @as(usize, self.strip.first) + self.at;
@@ -82,15 +87,21 @@ pub fn shown(player: *const Player) Shown {
         .walk => looped(player, gait(player, .walk, .walk_slung)),
         .run => looped(player, gait(player, .run, .run_slung)),
         .roll => dashing(player),
-        .attack => {
-            const gain = level(player) - 1;
-            const ticks = player.mode_ticks;
-            const pose = fight_form_pirate.pose(player.hats.set, player.move, gain, ticks);
-            return posed(player, pose.move, pose.tick);
-        },
+        .attack => fighting(player, player.mode_ticks),
         .morph => posed(player, .idle, 0),
         .swap => posed(player, .swap, player.mode_ticks),
     };
+}
+
+/// what he shows `ticks` into the move he is in
+pub fn fighting(player: *const Player, ticks: u32) Shown {
+    const gain = level(player) - 1;
+    const pose = fight_form_pirate.pose(player.hats.set, player.move, gain, ticks, .{
+        .dir = player.dir,
+        .was = player.niche.turned_from orelse player.dir,
+        .stage = player.niche.loads,
+    });
+    return posed_to(player, pose.move, pose.tick, pose.dir);
 }
 
 // the dash comes to rest in its own frames as long as he then stands
@@ -106,12 +117,19 @@ fn gait(player: *const Player, plain: pirate_pack.Move, slung: pirate_pack.Move)
 fn dashing(player: *const Player) Shown {
     // away from the way he looks he hops back, the flag before him
     const back = @reduce(.Add, player.roll_vel * player.dir.way()) < 0;
-    const strip = strip_of(player, if (back and player.hats.set == .tricorn) .hop else .dash);
+    const move: pirate_pack.Move = if (back and player.hats.set == .tricorn) .hop else .dash;
+    const strip = strip_of(player, move);
     // the frame whose share of the dash has begun, counted up: no divide
     const passed = player.mode_ticks * strip.count;
     var at: u8 = 0;
     while (at + 1 < strip.count and (at + 1) * @as(u32, player.rolling.ticks) <= passed) at += 1;
-    return .{ .strip = strip, .at = at };
+    return .{
+        .strip = strip,
+        .at = at,
+        .dir = player.dir,
+        .move = move,
+        .tick = player.mode_ticks,
+    };
 }
 
 fn strip_of(player: *const Player, move: pirate_pack.Move) pirate_pack.Strip {
@@ -119,13 +137,31 @@ fn strip_of(player: *const Player, move: pirate_pack.Move) pirate_pack.Strip {
 }
 
 fn posed(player: *const Player, move: pirate_pack.Move, tick: u32) Shown {
-    const strip = strip_of(player, move);
+    return posed_to(player, move, tick, player.dir);
+}
+
+fn posed_to(
+    player: *const Player,
+    move: pirate_pack.Move,
+    tick: u32,
+    dir: SheetStrip.Dir,
+) Shown {
+    const strip = pirate_pack.table.strip(player.hats.set, level(player), move, facing(dir));
+    var out: Shown = .{
+        .strip = strip,
+        .at = strip.count - 1,
+        .dir = dir,
+        .move = move,
+        .tick = tick,
+    };
     var end: u32 = 0;
     for (pirate_pack.table.ticks[strip.first..][0..strip.count], 0..) |ticks, i| {
         end += ticks;
-        if (tick < end) return .{ .strip = strip, .at = @intCast(i) };
+        if (tick >= end) continue;
+        out.at = @intCast(i);
+        break;
     }
-    return .{ .strip = strip, .at = strip.count - 1 };
+    return out;
 }
 
 fn looped(player: *const Player, move: pirate_pack.Move) Shown {
@@ -147,12 +183,17 @@ pub const Grip = struct { fist: [2]f64, degrees: f64, long: f64, behind: bool };
 
 /// null: that hand is empty or not seen
 pub fn grip(player: *const Player) ?Grip {
+    return gripped(player, shown(player));
+}
+
+/// what it holds as he shows `one`
+pub fn gripped(player: *const Player, one: Shown) ?Grip {
     const table = &pirate_pack.table;
-    const frame = shown(player).frame();
+    const frame = one.frame();
     const angle = table.angle[frame];
     const hand = table.hand[frame];
     if (angle == pirate_pack.empty or std.mem.eql(i8, &hand, &pirate_pack.gone)) return null;
-    const left = player.dir == .left;
+    const left = one.dir == .left;
     const x: f64 = @floatFromInt(hand[0]);
     const degrees: f64 = @floatFromInt(angle);
     const shown_share = @as(f64, @floatFromInt(table.long[frame])) / 100;
@@ -201,10 +242,11 @@ fn rest_of(frames: u32) f64 {
 
 /// his body with his feet where the figure `placed` stands
 pub fn sprite(player: *const Player, placed: layout.Sprite) layout.Sprite {
-    const frame = shown(player).frame();
+    const one = shown(player);
+    const frame = one.frame();
     const at = stored.stand(placed);
     const table = &pirate_pack.table;
-    return stored.standing(at, table.body[frame], table.foot[frame], player.dir == .left);
+    return stored.standing(at, table.body[frame], table.foot[frame], one.dir == .left);
 }
 
 /// the ground point his feet stand on with his body at `pos`

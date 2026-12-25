@@ -35,7 +35,7 @@ pub fn add(sorted: *Sorted, howl: *const Howl, player: *const Player, feet_key: 
     for (&howl.at_feet.all) |*mark| {
         put(sorted, mark, feet, mark.flip, feet_key - key_bias.sword_front);
     }
-    const mouth = player_form_wolf.shown(player).frame().mark(.mouth);
+    const mouth = player_form_wolf.shown(player).look().mark(.mouth);
     const x: f32 = @floatFromInt(mouth[0]);
     const y: f32 = @floatFromInt(mouth[1]);
     const lift: f32 = @floatFromInt(player_form_wolf.lift(player));

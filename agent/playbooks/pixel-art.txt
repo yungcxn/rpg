@@ -44,9 +44,10 @@ facts of this sheet:
   Cols 104-207 (widened 2026-12-06, the user: combat class bands, 16 rows each, rows from 0):
   0-15 old three (Hedgecutter, Bridgebreaker, Glowy); 16-31 spear; 32-47 daggers; 48-63 maul;
   64-79 chain; 80-143 spare (the blade overlays left it 2026-12-07: never drawn into the sheet,
-  the build packs assets/blades specs under it, kb/blade-atlas.txt); 144-159 the leopard
-  (src/game/art/form/leopard.zig; 104-169 rows 144-155 used). Tile coordinates are u8 (255 max per
-  axis); rows 160 to 255 are the build's blade pack, from 256 on the land's page, its rows counted
+  the build packs assets/blades specs under it, kb/blade-atlas.txt); 144-159 empty since
+  2026-12-25 (104-169, the leopard went; not yet in the mobs' free list). Tile coordinates are u8
+  (255 max per axis); rows 160 to 255 are the build's blade pack, from 256 on the land's page,
+  its rows counted
   from 0 again (README assets).
   The packed mobs (assets/mobs/<mob>.png) fill the blocks listed as free in
   src/game/art/mob/pack.zig: a drawn px there fails the build; a lane that needs one takes it out
@@ -93,8 +94,8 @@ facts of this sheet:
   2026-12-08: uncanny, buds unlovely placed). A new twig goes at the end of blade()'s twigs
   list (bend, spread and seeds hash the list index: an insert reshapes the approved twigs); the
   bough's radius (about 20 px mid way) swallows that much of L, so a short twig reads as a
-  stump; down twigs between s 230 and 350 land on the werewolf leaves (a hole); a one colour
-  leaf spray reads as a blob. To see a failing bake, let px/tree_bake.zig write past its
+  stump; a one colour leaf spray reads
+  as a blob. To see a failing bake, let px/tree_bake.zig write past its
   problems into a scratch atlas, then git checkout the tool. Under row 720: px treebuds;
   the card rows under menu.png's 81 drawn rows the build draws (tool/derive/card.zig).
 

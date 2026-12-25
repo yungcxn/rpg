@@ -199,12 +199,16 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     // fragments are art pixel centers, every quad stands on whole art px
     const nx: i32 = @intFromFloat(@floor(p[0]));
     const ny: i32 = @intFromFloat(@floor(p[1]));
-    const fades = tint_in.* >> layout.fades_shift != 0;
-    const mix = if (fades) 0 else tint_in.* >> layout.mix_shift;
+    const fades = tint_in.* >> layout.fades_shift & 1 != 0;
+    const mix_bits = (1 << layout.fades_shift - layout.mix_shift) - 1;
+    const mix = if (fades) 0 else tint_in.* >> layout.mix_shift & mix_bits;
     var drawn = mixed(texel(nx, ny, is_map, org, quad, base), nx, ny, mix);
+    const fade = if (fades) tint_in.* >> layout.status_shift & 7 else 0;
     if (sprite.faded(tint_in.*, quad, nx, ny)) {
-        drawn = line_of(drawn, sprite_texel(nx - 1, ny, org, quad, base));
+        const stays = layout.get(layout.Fade, "stays", fade) != 0;
+        if (!stays) drawn = line_of(drawn, sprite_texel(nx - 1, ny, org, quad, base));
     }
+    if (sprite.thinned(tint_in.*, quad, nx, ny)) drawn = 0;
     const flat = layout.get(layout.Quad, "flat", quad) != 0;
     if (layout.get(layout.Quad, "sinks", quad) != 0) {
         const wx: i32 = @intFromFloat(base[0]);
@@ -231,7 +235,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     var lift: u32 = 0;
     if (is_map) lift = elevation;
     if (!is_map and !flat) lift = sprite.lift(ny, quad);
-    const status = tint_in.* >> layout.status_shift & 7;
+    const status = if (fades) 0 else tint_in.* >> layout.status_shift & 7;
     const ground = gbuf.put("ground", @intFromBool(is_map or flat));
     const drawn_in_shade = tint_in.* >> layout.shade_drawn_shift & 1;
     const shade = gbuf.put("shade_drawn", drawn_in_shade);

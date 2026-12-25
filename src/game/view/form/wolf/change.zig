@@ -156,7 +156,7 @@ pub fn light(player: *const Player, sun: [3]f32, sprite: layout.Sprite) ?layout.
     return .{
         .x = at[0],
         .y = at[1] - 1,
-        .radius = heat_radius[player_form_wolf.level(player) - 1] * ease.smoothstep(share),
+        .radius = heat_radius[player_form_wolf.body_level(player) - 1] * ease.smoothstep(share),
         .color = daylight.by_night(heat_color, sun),
         .height = heat_up,
     };

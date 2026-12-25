@@ -1,0 +1,30 @@
+body 0 324 0 35 28
+body 1 359 0 35 28
+body 2 394 0 35 28
+body 3 164 0 32 37
+body 4 196 0 32 37
+body 5 132 0 32 38
+body 6 89 0 43 38
+body 7 45 0 44 38
+body 8 0 0 45 38
+body 9 429 0 38 27
+body 10 467 0 34 27
+body 11 501 0 34 25
+body 12 256 0 40 34
+body 13 296 0 28 33
+body 14 228 0 28 36
+flash_claws right 0 ticks 2 at body:0,88,104
+flash_claws right 1 ticks 2 at body:1,88,104
+flash_claws right 2 ticks 2 at body:2,88,104
+flash_claws down 0 ticks 2 at body:3,88,88
+flash_claws down 1 ticks 2 at body:4,88,88
+flash_claws down 2 ticks 2 at body:5,88,88
+flash_claws up 0 ticks 2 at body:6,83,88
+flash_claws up 1 ticks 2 at body:7,82,88
+flash_claws up 2 ticks 2 at body:8,82,88
+flash_jaw right 0 ticks 2 at body:9,88,99
+flash_jaw down 0 ticks 2 at body:10,87,99
+flash_jaw up 0 ticks 2 at body:11,87,100
+flash_howl right 0 ticks 2 at body:12,85,92
+flash_howl down 0 ticks 2 at body:13,90,93
+flash_howl up 0 ticks 2 at body:14,90,90

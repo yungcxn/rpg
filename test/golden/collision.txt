@@ -5,4 +5,4 @@ tick=120 hour=8.13 x=3853 y=5632 tile=241,353 dir=left mode=idle move=light1 wea
 tick=180 hour=8.20 x=8928 y=10536 tile=558,660 dir=up mode=run move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=0 cam=8776.0,10462.8 view=320.0,180.0 paused=1 held=17 talk=-1 hand=- bag=0 hp=60 stamina=25.0
 tick=240 hour=8.27 x=8893 y=10536 tile=556,660 dir=left mode=run move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=0 cam=8741.2,10462.0 view=320.0,180.0 paused=1 held=20 talk=-1 hand=- bag=0 hp=60 stamina=25.0
 tick=280 hour=8.31 x=8893 y=10536 tile=556,660 dir=left mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=0 cam=8741.0,10462.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=18.0
-sound rms_db=-23.2 peak_db=-7.0 silent=0.01 clipped=0 clicks=0
+sound rms_db=-23.7 peak_db=-7.4 silent=0.02 clipped=0 clicks=0

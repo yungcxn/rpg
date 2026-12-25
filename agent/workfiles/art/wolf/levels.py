@@ -111,14 +111,14 @@ FWD = dict(right=(1, 0), left=(-1, 0), down=(0, 1), up=(0, -1))
 def lip(me): a, b = me.at('nape'); return me.x + a + 3 * FWD[me.dir][0], me.y, -b + 7 + me.lift
 def spray(me, n, vu=.7, lv=3):                      # hooks off the lip, they fall behind him
     if me.hidden: return
-    x, y, u = lip(me); a, b = FWD[me.dir]; add(me.c, *(Bit('hook', x - a * (4 + 2 * j) + (0 if a else (-14, 14, -10)[j % 3]), y - 1, u + 1 - j, -a * random.uniform(.5, 1.1) + me.vx * .35, -b * .4, vu - .15 * j, .1, 14 + j * 2, me.level, me=me) for j in range(n)))
+    x, y, u = lip(me); a, b = FWD[me.dir]; add(me.c, *(Bit('hook', x - a * (4 + 2 * j) + (0 if a else (-14, 14, -10)[j % 3]), y - 1, u + 1 - j, -a * random.uniform(.5, 1.1) + me.vx * .35, -b * .4, vu - .15 * j, .1, 14 + j * 2, me.coat, me=me) for j in range(n)))
 def shred(c, x, y, up, n, way, power, lv=3): add(c, *(Bit('tuft', x + way * random.uniform(-8, 6), y + (j % 3 - 1) * 4, up + random.uniform(-3, 5), way * power * random.uniform(.45, 1.15), (j % 3 - 1) * .35, random.uniform(.6, 2.0), .2, lv=lv, me=c.me) for j in range(n)))
 # ---- him in play
 LAST = [k for k, n in enumerate((5, 5, 4, 4, 3, 3, 3, 3, 3, 4, 5, 6)) for _ in range(n)]
 def live(me):
     c, M = me.c, me.mind; t = c.t; snap = t - M.get('snap', -99); snap = 0 if snap > 6 else 1 if snap > 3 else 2; add(c); g = t - M.get('gait', -99); run = min(11, int(12 * g / M.get('long', 14))) if g <= M.get('long', 14) else None
-    if me.level == 2:
-        q = t % 72 - 30; me.wave = (run if run is not None else min(11, 1 + int((q / 24) ** 1.4 * 11)) if me.calm and 0 <= q < 24 else 0, snap); return
+    if me.coat == 2:                                # one roll in 72 frames, or in the round he stands with this weapon
+        q = t * 72 / M.get('round', 72) % 72 - 30; me.wave = (run if run is not None else min(11, 1 + int((q / 24) ** 1.4 * 11)) if me.calm and 0 <= q < 24 else 0, snap); return
     if run is not None: M['w'] = LAST.index(run)
     else: M['w'] = (M.get('w', 24) + (1 if me.calm and not any(abs(f.x - me.x) < 60 and not f.hidden for f in c.foes) else 1.5)) % 48
     if me.calm and int(M['w']) == 30 and t % 96 < 48: spray(me, 1, .5)
@@ -127,12 +127,12 @@ def step(me, i, run):                               # one swell a stride, from t
     if i % 3: return
     M, t = me.mind, me.c.t; a, b = FWD[me.dir]; M['snap'] = t if run else t - 1
     if i == 0: M['gait'], M['long'], M['laid'] = t, 11 if run else 14, M.get('laid', 0) + 1
-    if me.level == 3 or i == 0: add(me.c, Wash(me.x + (10 if run else 6) * a + (0 if a else 5 - 10 * (i > 0)), me.y + 6 * b + (i > 0) * abs(a) * 2, FWD[me.dir], me.level, i == 0 and (me.level == 3 or run) and M['laid'] % 3 == 1))
-    if run and i == 0: spray(me, 3 if me.level == 3 else 1)
+    if me.coat == 3 or i == 0: add(me.c, Wash(me.x + (10 if run else 6) * a + (0 if a else 5 - 10 * (i > 0)), me.y + 6 * b + (i > 0) * abs(a) * 2, FWD[me.dir], me.coat, i == 0 and (me.coat == 3 or run) and M['laid'] % 3 == 1))
+    if run and i == 0: spray(me, 3 if me.coat == 3 else 1)
 def smear(me, h, sw):                               # the claws tear the swell along: level 2 white with a tail in its colour, level 3 a body of it with a lit edge and hooks out of its back
-    top = {q for q in sw if (q[0], q[1] - 1) not in sw}; X = -me.f; lit, shade, lip_ = COAT[me.level].back
+    top = {q for q in sw if (q[0], q[1] - 1) not in sw}; X = -me.f; lit, shade, lip_ = COAT[me.coat].back
     if me.tone != 'Wyb' or type(me).ribbons is not Wolf.ribbons: return     # a weapon's own smear stays its own
-    if me.level == 2: return {q: dict(W='W', y=lit, b=shade)[c] for q, c in sw.items()}
+    if me.coat == 2: return {q: dict(W='W', y=lit, b=shade)[c] for q, c in sw.items()}
     o = {q: 'W' if c == 'W' and q in top else dict(W=lip_, y=lit, b=shade)[c] for q, c in sw.items()}
     for x, y in top:
         if (x + y * 2) % 6 == 0:
@@ -142,5 +142,5 @@ def blow(me, foe, way, size):                       # the lip snaps over; a heav
     c = me.c; M = me.mind; M['snap'] = c.t; x, y, u = lip(me); heavy = size > 1.3
     if M.get('torn') == c.t: return                 # one throw a blow, however many it hits
     M['torn'] = c.t
-    if me.level == 2 or heavy: shred(c, x + 6 * way, y, u - 4, (3 if heavy else 2) if me.level == 2 else 5, way, 1.8 if me.level == 2 else 2.6, me.level)
-    if me.level == 3: spray(me, 2)
+    if me.coat == 2 or heavy: shred(c, x + 6 * way, y, u - 4, (3 if heavy else 2) if me.coat == 2 else 5, way, 1.8 if me.coat == 2 else 2.6, me.coat)
+    if me.coat == 3: spray(me, 2)

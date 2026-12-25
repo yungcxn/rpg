@@ -4,30 +4,27 @@ fight/form/, system/form/, view/forms/ (the code wins where this differs).
 
 what keeps the forms apart (the concept round 2026-12-04; the user picked along it)
 - movement: wolf all fours, fast, a long dash; cyborg a dash that hits; vampire a dash that
-  cannot be hit; leopard a bound that dodges and zig-zags.
+  cannot be hit.
 - attack: wolf slow wide claws and a committed pounce; cyborg the saber chain with a parry (the
-  only form that parries); vampire low damage talons and the hand drain; leopard the longest
-  fast chain with a retracted claw finisher.
+  only form that parries); vampire low damage talons and the hand drain.
 - resource, one shared gauge, its own behaviour per form (proposed, not built): wolf a time;
   cyborg heat, an action budget (thruster 12 %, cannon 15 %, punch 20 %, standing 0.2 a tick,
   vents 1/3 a tick while it walks; empty locks the arm 3 s with a hiss, no forced change);
   vampire blood, sustain by hitting (0.6 a tick, each drain and rend restores a chunk, a hit taken
-  stops the refill a moment); leopard focus, sustain by not being hit (~70 s by time, a hit taken
-  costs 10 %, an attack dodged in the bound gives 5 %).
+  stops the refill a moment).
 - pace and sound: cyborg a deliberate machine rhythm (relay clacks, servo whine an octave off the
   mobs, a piston chunk on every jab; steam off the arm, exhaust puffs, no sparks as the main
   thing); vampire slippery and patient (breath and cloth, no footfall weight; low pale mist, cloth
-  wisps; no fire); leopard quick (soft pad thumps, a tail swish, a rare saw
-  rasp, no claw clicks; dust rings at each bound, fur motes); wolf brute.
+  wisps; no fire); wolf brute.
 - silhouette: the wolf hunched and big, the cyborg the player with a machine arm, the vampire a
-  coat, the leopard tall and lean with a spotted coat and a visible tail.
-- later, as tree nodes: the leopard's stalk (spot range halved, silent steps); the cyborg's hover
+  coat.
+- later, as tree nodes: the cyborg's hover
   skim over shallows and ledges.
 
 morphs (the user 2026-12-04: "much better morph effects and morphed sound effects for every least
 small detail"; 2026-12-06: every morph in and back far more detailed, frames, particles, light
 and screen effects, its own extravagant sound per case; the vampire change ~70 ticks so it is
-felt; order vampire, then wolf, cyborg, leopard)
+felt; order vampire, then wolf, cyborg)
 - settled by the wolf pass: steps stay the surface's with the form's body layered on top (a kit
   row and a few layers per form); the change is a score of cues (tick, sound, particles, light,
   shake, hud pulse); new sounds append at the end of recipes.Id (ambience one shots seed their
@@ -37,8 +34,8 @@ felt; order vampire, then wolf, cyborg, leopard)
 - not built: the gauge as a per px fill with a lag trail and a flash like stamina; the form's
   sign in the weapon sign's slot; change strips per facing (blender morph shots, px rasterize,
   judge; ends the facing snap).
-- loudness (momentary lufs against a human step on grass): wolf step +1, cyborg +1, vampire -3,
-  leopard -5; the change's loudest cue at the howl's level; gauge ticks -12; idle breath -12;
+- loudness (momentary lufs against a human step on grass): wolf step +1, cyborg +1, vampire -3;
+  the change's loudest cue at the howl's level; gauge ticks -12; idle breath -12;
   every kit layer 3-6 lu under its step.
 - cyborg in, 40 ticks: t0 the arm's plates unlock (3 relay clacks, pulse 12.5 % 1.1 khz 6 ms, 40
   ms apart), a vent puff; t10 servo spin up (pulse 12.5 % 180 -> 900 hz 0.3 s, tremolo 30 hz, an
@@ -65,14 +62,6 @@ felt; order vampire, then wolf, cyborg, leopard)
   a hiss, never a grunt; tired silent; idle no breath. No breath fog ever; by day faint smoke off
   the shoulders 1 in 20 ticks; quietest on wood; open: its sun shadow a step lighter (a shadow
   strength per sprite).
-- leopard in: t0 a crouch and a chuff (noise 600 hz soft 0.25, two puffs); t10 the spots come in
-  with a fur ripple (noise 8 khz tremolo 30 hz); t20 the tail lashes (noise 5 -> 2 khz 40 ms); t28
-  claws slide out (a soft tick pair); t34 the stance: a quiet saw rasp (pulse 12.5 % 95 hz with
-  noise, 3 strokes), eyes light (sand radius 6 at night), a small dust ring. Kit: steps -5 lu pitch
-  -1 soft 0.5, no claw clicks; a pad thump at each bound, a scrabble at the push, a tail swish;
-  a punch thump (noise 400 -> 150 hz 40 ms + triangle 110 hz 30 ms), kicks lower; hurt a cat hiss
-  (noise 4 -> 7 khz, 0.12 s) into a snarl; tired a chuff pair; idle a tail flick, a rasp 1 in 10;
-  paw prints rounder than the wolf's, no claw dots.
 
 art lessons (rounds 2026-12-03..06; study, the user's verdicts in taste/)
 - a lining needs its proxy shade center behind it (the shell() helper) or a cape's inside shades

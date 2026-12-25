@@ -61,14 +61,26 @@ pub const Shown = struct {
     strip: wolf_pack.Strip,
     at: u8,
     own_layer: u8,
+    /// the level of the weapon he shows in it
+    level: u2,
+    /// `strip` as his body wears it, null: the body it is drawn with is of his level
+    worn: ?wolf_pack.Strip,
+    tick: u32,
 
+    /// what the rules read of it: the same whatever his body's level
     pub fn frame(self: Shown) *const wolf_pack.Frame {
         return &wolf_pack.frames[self.strip.first + self.at];
     }
 
+    /// what is seen of it
+    pub fn look(self: Shown) wolf_pack.Look {
+        const worn = self.worn orelse return self.frame().look();
+        return wolf_pack.look_at(worn, self.tick).*;
+    }
+
     /// he himself, null: this frame does not show him
     pub fn body(self: Shown) ?wolf_pack.Piece {
-        for (wolf_pack.pieces(self.frame())) |piece| {
+        for (self.look().all()) |piece| {
             if (piece.layer == self.own_layer) return piece;
         }
         return null;
@@ -89,16 +101,19 @@ pub fn mirrored(player: *const Player) bool {
     return if (player.mode == .morph) player.beast.left else player.dir == .left;
 }
 
-/// his body's level, and so his weapons'
-pub fn level(player: *const Player) u2 {
+/// his body's level: how he looks, how long he stays the wolf, his change into him
+pub fn body_level(player: *const Player) u2 {
     return @intCast(std.math.clamp(player.scariness, 1, wolf_pack.levels));
+}
+
+/// the level of the weapon he holds: all it does and all that is seen and heard of it
+fn weapon_level(player: *const Player) u2 {
+    return @min(player.gain + 1, wolf_pack.levels);
 }
 
 pub fn shown(player: *const Player) Shown {
     if (player.mode == .morph) {
-        const Change = wolf_pack.Of(.morph);
-        const strip = Change.strip(change(player), level(player), .right);
-        return at_tick(.morph, strip, player.mode_ticks -| 1);
+        return at_tick(.morph, change(player), body_level(player), player, player.mode_ticks -| 1);
     }
     if (changes(player)) return flash(player) orelse shown_changing(player);
     return switch (player.beast.held.set) {
@@ -122,24 +137,27 @@ pub fn wears(player: *const Player) bool {
     const under_way = &player.beast.change;
     if (player.mode != .swap) return true;
     if (under_way.half == .off) return player.beast.held.set == under_way.from;
-    return player.mode_ticks >= FightFormWolfChange.seen_at(under_way.to, level(player));
+    const seen_at = FightFormWolfChange.seen_at(under_way.to, player.beast.held.levels);
+    return player.mode_ticks >= seen_at;
 }
 
 /// him in his change of weapon, no flash over him
 pub fn shown_changing(player: *const Player) Shown {
-    const move = player.beast.change.strip();
-    const strip = wolf_pack.Of(.swap).strip(move, level(player), facing(player));
-    return at_tick(.swap, strip, player.mode_ticks);
+    const under_way = &player.beast.change;
+    const level = under_way.level(player.beast.held.levels);
+    return at_tick(.swap, under_way.strip(), level, player, player.mode_ticks);
 }
 
 // white, he and what is on him, as it drives into him or out of him
 fn flash(player: *const Player) ?Shown {
-    const lit = player.beast.change.flash(player.mode_ticks) orelse return null;
-    const strip = wolf_pack.Of(.swapfx).strip(lit.strip, level(player), facing(player));
-    return at_tick(.swapfx, strip, lit.tick);
+    const under_way = &player.beast.change;
+    const lit = under_way.flash(player.mode_ticks) orelse return null;
+    const level = under_way.level(player.beast.held.levels);
+    return at_tick(.swapfx, lit.strip, level, player, lit.tick);
 }
 
-// where his tree stands or lies somewhere he has nothing in his mouth, his claws come out to swipe
+// where his tree stands or lies somewhere he has nothing in his mouth, his claws come out to
+// swipe: the tree's blow, its damage and its length go by the tree's level, so do they
 fn shown_treed(player: *const Player) Shown {
     const tree = fight_form_wolf.files.get(.tree);
     const strikes = player.mode == .attack and !flinches(player);
@@ -151,11 +169,7 @@ fn shown_treed(player: *const Player) Shown {
     }
     const Bare = wolf_pack.Of(.base);
     return switch (gait_of(player)) {
-        inline else => |gait| in_gait(
-            .base,
-            Bare.strip(@field(Bare.Move, @tagName(gait)), level(player), facing(player)),
-            player,
-        ),
+        inline else => |gait| in_gait(.base, @field(Bare.Move, @tagName(gait)), player),
     };
 }
 
@@ -165,7 +179,7 @@ fn change(player: *const Player) wolf_pack.Of(.morph).Move {
 
 /// ticks his change takes: into him the longer the higher his level
 pub fn change_ticks(player: *const Player) u32 {
-    return wolf_pack.Of(.morph).ticks(change(player), level(player), .right);
+    return wolf_pack.Of(.morph).ticks(change(player), body_level(player), .right);
 }
 
 /// ticks the man walks out of the hide at the end of the way back, and how far before his feet he
@@ -179,12 +193,25 @@ pub fn still_in(left: u32) @Vector(2, i32) {
     return .{ 0, -@divTrunc(out_from * share, pictures) };
 }
 
-fn at_tick(comptime sheet: wolf_pack.Sheet, strip: wolf_pack.Strip, tick: u32) Shown {
+// `level`: the weapon's, or his body's in a sheet of his own
+fn at_tick(
+    comptime sheet: wolf_pack.Sheet,
+    move: wolf_pack.Of(sheet).Move,
+    level: u2,
+    player: *const Player,
+    tick: u32,
+) Shown {
+    const Strips = wolf_pack.Of(sheet);
+    const side = facing(player);
+    const strip = Strips.strip(move, level, side);
     return .{
         .sheet = sheet,
         .strip = strip,
         .at = wolf_pack.frame_at(strip, tick),
         .own_layer = comptime wolf_pack.layer_named(sheet, wolf_pack.own_layer).?,
+        .level = level,
+        .worn = Strips.worn(move, level, body_level(player), side),
+        .tick = tick,
     };
 }
 
@@ -195,24 +222,23 @@ fn shown_with(
     move: combat.Move,
     how: WolfStand,
 ) Shown {
-    const Strips = wolf_pack.Of(File.sheet);
     if (player.mode == .attack and !flinches(player)) {
         const pose = File.pose(move, how, player.landed, player.mode_ticks, player.gain);
-        return at_tick(
-            File.sheet,
-            Strips.strip(pose.move, level(player), facing(player)),
-            pose.tick,
-        );
+        return at_tick(File.sheet, pose.move, weapon_level(player), player, pose.tick);
     }
     const rest_sheet = if (@hasDecl(File, "rest_sheet")) File.rest_sheet else File.sheet;
-    const stance = File.stance(gait_of(player), how);
-    const strip = wolf_pack.Of(rest_sheet).strip(stance, level(player), facing(player));
-    return in_gait(rest_sheet, strip, player);
+    return in_gait(rest_sheet, File.stance(gait_of(player), how), player);
 }
 
-// out of a move: `strip` of `sheet`, as far as his gait is
-fn in_gait(comptime sheet: wolf_pack.Sheet, strip: wolf_pack.Strip, player: *const Player) Shown {
-    const whole = wolf_pack.ticks_of(strip);
+// out of a move: the strip `move` of `sheet`, as far as his gait is
+fn in_gait(
+    comptime sheet: wolf_pack.Sheet,
+    move: wolf_pack.Of(sheet).Move,
+    player: *const Player,
+) Shown {
+    // bare he is his body alone
+    const level = if (sheet == .base) body_level(player) else weapon_level(player);
+    const whole = wolf_pack.Of(sheet).ticks(move, level, facing(player));
     const tick: u32 = switch (gait_of(player)) {
         .idle, .tired, .walk, .run => looped(player.mode_ticks, whole),
         .dash => dashed(player, whole),
@@ -220,7 +246,7 @@ fn in_gait(comptime sheet: wolf_pack.Sheet, strip: wolf_pack.Strip, player: *con
         .halt => player.since_run -| 1,
         .hurt => player.reeled -| 1,
     };
-    return at_tick(sheet, strip, tick);
+    return at_tick(sheet, move, level, player, tick);
 }
 
 fn flinches(player: *const Player) bool {
@@ -286,7 +312,7 @@ pub fn lift(player: *const Player) u8 {
     return shown(player).frame().lift;
 }
 
-// him in his own night, only the first level has pictures of it: later he is black there
+// him in his own night, only the first body has pictures of it: later he is black there
 const dark_layer = wolf_pack.layer_named(.night, "dark").?;
 
 // px to a side
@@ -302,7 +328,7 @@ pub fn sprite(player: *const Player, placed: layout.Sprite) layout.Sprite {
     var at = stored.stand(placed);
     at[0] += trembles(player);
     const dark = player.beast.dark and player.mode != .morph and now.sheet != .swapfx;
-    if (dark and now.sheet == .night) for (wolf_pack.pieces(now.frame())) |piece| {
+    if (dark and now.sheet == .night) for (now.look().all()) |piece| {
         if (piece.layer == dark_layer) return cell.unlit(worn_piece(player, piece, at));
     };
     const piece = now.body() orelse {
@@ -311,8 +337,8 @@ pub fn sprite(player: *const Player, placed: layout.Sprite) layout.Sprite {
         return none;
     };
     var drawn = worn_piece(player, piece, at);
-    // his eyes, teeth and claws shine in the dark; the first level's brown fur would too
-    if (level(player) > 1) drawn.cell = cell.glowing(drawn.cell);
+    // his eyes, teeth and claws shine in the dark; the first body's brown fur would too
+    if (body_level(player) > 1) drawn.cell = cell.glowing(drawn.cell);
     return if (dark) cell.unlit(cell.tinted(drawn, @backingInt(palette.Color.ink))) else drawn;
 }
 

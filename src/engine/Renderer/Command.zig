@@ -60,7 +60,10 @@ const Draw = struct {
     ui: c.VkPipeline,
     pipeline_layout: c.VkPipelineLayout,
     set: c.VkDescriptorSet,
-    ubo_offsets: [2]u32,
+    lights_offset: u32,
+    // the sprites and where in it instance 0 lies
+    sprites: c.VkBuffer,
+    sprites_offset: u64,
     instances: u32,
     // the first instance that turns into shade and the one past the last, 0 and 0 without any
     shades: [2]u32,
@@ -302,7 +305,7 @@ fn begin(
     c.vkCmdBeginRendering(cmd, &info);
 }
 
-// the pipelines share one layout: the set and the push block bound once hold for all
+// the pipelines share one layout: the set, the sprites and the push block bound once hold for all
 fn bind_shared(cmd: c.VkCommandBuffer, draw: Draw) void {
     c.vkCmdBindDescriptorSets(
         cmd,
@@ -311,9 +314,10 @@ fn bind_shared(cmd: c.VkCommandBuffer, draw: Draw) void {
         0,
         1,
         &draw.set,
-        draw.ubo_offsets.len,
-        &draw.ubo_offsets,
+        1,
+        &draw.lights_offset,
     );
+    c.vkCmdBindVertexBuffers(cmd, 0, 1, &draw.sprites, &draw.sprites_offset);
     const stages = c.VK_SHADER_STAGE_VERTEX_BIT | c.VK_SHADER_STAGE_FRAGMENT_BIT;
     c.vkCmdPushConstants(
         cmd,

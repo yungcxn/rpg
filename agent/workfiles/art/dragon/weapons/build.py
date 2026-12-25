@@ -1,0 +1,32 @@
+# build.py <chapter> ['<regex on name_level>'] [look <f1,f2,.. or a:b:step> [cols] [x,y,w,h]] : the clips of <chapter>.py to agent/scratch/dragon/weapons/<chapter>/<name>_<level>.png (a strip of its
+# frames, key strip under them); look: those frames of every clip that matches, enlarged, row by row, into <chapter>/look.png (no new build when the word is only look: build.py <chapter> '<regex>' only look ..)
+# black: arms 1 2 3 as black shapes, 1x and 2x -> <chapter>/black.png. each clip prints: frames, px that differ between its last and first frame (it loops: under 200), hits as frame:foe, captions as frame 'text'
+import importlib, os, re, sys, traceback
+from concurrent.futures import ProcessPoolExecutor
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1'); sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+from PIL import Image, ImageChops
+S = os.path.join(os.path.abspath(os.path.join(HERE, *['..'] * 5)), 'agent/scratch/dragon/weapons'); W, H = 200, 134
+def one(job):
+    name_, name, level = job
+    try:
+        import arena, strip
+        m = importlib.import_module(name_); arena.HITS.clear(); strip.LOG.clear(); bare = m.SCENES[name](level); fr = strip.under(bare, arena.RGB)
+        if fr[0].height != H: o_ = []; [o_.append(Image.new('RGB', (W, H))) or o_[-1].paste(f, (0, 0)) for f in fr]; fr = o_
+    except Exception: return f'{name}_{level} FAILED\n' + '\n'.join(traceback.format_exc().split('\n')[-7:])
+    d = f'{S}/{name_}'; os.makedirs(d, exist_ok=True); o = Image.new('RGB', (W * len(fr), H)); [o.paste(f, (i * W, 0)) for i, f in enumerate(fr)]; o.quantize(colors=32, dither=0).save(f'{d}/{name}_{level}.png')
+    off = sum(1 for p in ImageChops.difference(bare[0], bare[-1]).get_flattened_data() if p != (0, 0, 0)); return f"{name}_{level}: {len(fr)} frames, loop {off}, hits {' '.join(f'{f}:{k[0]}{i}' for f, k, i in arena.HITS)}, " + ' '.join(f"{e[0]} '{e[2]}'" for e in strip.LOG if e[1] == 'say')
+if __name__ == '__main__':
+    name_, *a = sys.argv[1:]; rx = a[0] if a and a[0] not in ('look', 'only', 'black') else '.'; only = 'only' in a; m = importlib.import_module(name_); jobs = [(name_, n, l) for n in m.SCENES for l in getattr(m, 'LEVELS', {}).get(n, (1, 2, 3)) if re.search(rx, f'{n}_{l}')]
+    if 'black' in a:
+        o = Image.new('RGB', (200 * 5, 112 * 3), (255, 255, 255))
+        for i, l in enumerate((1, 2, 3)):
+            im = Image.open(f'{S}/{name_}/arms_{l}.png').convert('RGB').crop((0, 0, 200, 112)); g = {im.getpixel((x, y)) for x in (0, 1, 2) for y in range(112)}; q = Image.new('RGB', im.size, (255, 255, 255)); [q.putpixel((x, y), (0, 0, 0)) for x in range(200) for y in range(112) if im.getpixel((x, y)) not in g]
+            o.paste(q, (0, i * 112)); o.paste(q.resize((400, 224), 0).crop((0, 78, 400, 190)), (210, i * 112)); o.paste(im.resize((400, 224), 0).crop((0, 78, 400, 190)), (610, i * 112))
+        o.save(f'{S}/{name_}/black.png'); print(f'{S}/{name_}/black.png'); sys.exit()
+    if not only:
+        with ProcessPoolExecutor(int(os.environ.get('N', 3))) as ex: [print(l) for l in ex.map(one, jobs)]
+    if 'look' in a:
+        look = a[a.index('look') + 1:]; ims = []; x, y, w, h = map(int, look[2].split(',')) if len(look) > 2 else (0, 0, W, H); q = look[0]
+        for _, n, l in jobs: im = Image.open(f'{S}/{name_}/{n}_{l}.png').convert('RGB'); ims += [im.crop((f * W + x, y, f * W + x + w, y + h)) for f in (range(*map(int, q.split(':'))) if ':' in q else map(int, q.split(','))) if f * W < im.width]
+        cols = int(look[1]) if len(look) > 1 else 5; k = max(1, 1600 // (cols * (w + 1))); o = Image.new('RGB', (cols * (w + 1), -(-len(ims) // cols) * (h + 1)), (255, 0, 255)); [o.paste(i, (j % cols * (w + 1), j // cols * (h + 1))) for j, i in enumerate(ims)]; o.resize((o.width * k, o.height * k), 0).save(f'{S}/{name_}/look.png'); print(f'{len(ims)} frames at {k}x: {S}/{name_}/look.png')

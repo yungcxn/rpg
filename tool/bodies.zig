@@ -1,10 +1,11 @@
 //! build step: the body store: every body kept as pngs, packed as colour runs, and its sets' tables
 
-// usage: bodies --out_bodies=<bin> --out_pirate=<bin> --out_crew=<bin> --out_player=<bin>, then
+// usage: bodies --out_bodies=<dir> --out_pirate=<bin> --out_crew=<bin> --out_player=<bin>, then
 // --player=<png> for every level in order, --player_marks=<txt> (derive/player_pack.zig),
 // --pirate=<png> --marks=<txt> for every hat and level, --swap_hats=<png> --marks=<txt> a level,
 // --swap_pool=<png> --marks=<txt> (derive/pirate_pack.zig), --crew=<png> --marks=<txt> a level
-// (derive/crew_pack.zig), --wolf=<png> --marks=<txt> for every sheet and level
+// (derive/crew_pack.zig), --wolf=<png> --marks=<txt> for every sheet and level,
+// and each of the werewolf's on the bodies of the other levels
 // (derive/wolf_pack.zig), written to --out_wolf_clips=<bin> and --out_wolf_frames=<bin>
 const std = @import("std");
 const png = @import("png");
@@ -70,12 +71,12 @@ pub fn main(init: std.process.Init) !void {
             try crew.append(arena, .{ .img = try picture(io, arena, path), .marks = "" });
             marks = &crew.items[crew.items.len - 1].marks;
         } else if (value(arg, "--wolf=")) |path| {
-            const sheet, const level = wolf_pack.named(path) orelse {
-                std.log.err("bodies: {s}: no <sheet>_<level> of the werewolf", .{path});
+            const of = wolf_pack.named(path) orelse {
+                std.log.err("bodies: {s}: no <sheet>_<level>[_<body>] of the werewolf", .{path});
                 return error.UnknownSet;
             };
             const img = try picture(io, arena, path);
-            try wolf.append(arena, .{ .sheet = sheet, .level = level, .img = img, .marks = "" });
+            try wolf.append(arena, .{ .of = of, .img = img, .marks = "" });
             marks = &wolf.items[wolf.items.len - 1].marks;
         } else if (value(arg, "--marks=")) |path| {
             const text = marks orelse return error.Usage;

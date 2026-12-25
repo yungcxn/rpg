@@ -3,6 +3,13 @@
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const vk_result = @import("engine:Renderer/vk_result.zig");
+const layout = @import("engine:shader/layout.zig");
+
+// what every vulkan gpu binds of a ubo at least
+const ubo_most = 16384;
+comptime {
+    std.debug.assert(@sizeOf(layout.Lights) <= ubo_most);
+}
 
 // the first type with `need` and `prefer`, else the first with `need`
 fn find_type(
@@ -150,66 +157,83 @@ pub const Image = struct {
     }
 };
 
-// host visible ubo with one slot per frame in flight, bound with a dynamic offset
-pub const FrameUbo = struct {
+/// host visible, one slot per frame in flight: the lights' ubo, bound with a dynamic offset, or the
+/// sprites, read an instance each
+pub const FrameBuffer = struct {
     buf: Buffer,
     mapped: [*]u8,
     // one frame's data, and the distance between frames: the data rounded up to the
     // device's dynamic offset alignment (a bad offset loses the device)
     size: u32,
     slot_bytes: u32,
+    // bytes before the first slot
+    lead: u32,
 
     pub fn init(
         device: c.VkDevice,
         phys: c.VkPhysicalDevice,
-        size: u32,
+        holds: enum { lights, sprites },
         frames: u32,
-    ) vk_result.Error!FrameUbo {
+    ) vk_result.Error!FrameBuffer {
+        const size: u32 = switch (holds) {
+            .lights => @sizeOf(layout.Lights),
+            .sprites => layout.max_sprites * @sizeOf(layout.Sprite),
+        };
         var props: c.VkPhysicalDeviceProperties = undefined;
         c.vkGetPhysicalDeviceProperties(phys, &props);
-        if (size > props.limits.maxUniformBufferRange) {
-            const most = props.limits.maxUniformBufferRange;
-            std.log.err("the gpu binds {d} B of a ubo, the game needs {d}", .{ most, size });
-            return error.ErrorFeatureNotPresent;
-        }
         const alignment: u32 = @intCast(props.limits.minUniformBufferOffsetAlignment);
         const slot_bytes = std.mem.alignForward(u32, size, alignment);
+        // the map is an instance before the first sprite, its place is in the buffer too
+        const lead: u32 = switch (holds) {
+            .lights => 0,
+            .sprites => std.mem.alignForward(u32, @sizeOf(layout.Sprite), alignment),
+        };
         const buf = try Buffer.init(
             device,
             phys,
-            @as(u64, slot_bytes) * frames,
-            c.VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
+            lead + @as(u64, slot_bytes) * frames,
+            switch (holds) {
+                .lights => c.VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
+                .sprites => c.VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+            },
             c.VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | c.VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
             // the bar: the passes read the instances from vram, not over pcie
             c.VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
         );
         errdefer buf.deinit(device);
         const mapped = try buf.map(device);
-        return .{ .buf = buf, .mapped = mapped, .size = size, .slot_bytes = slot_bytes };
+        return .{
+            .buf = buf,
+            .mapped = mapped,
+            .size = size,
+            .slot_bytes = slot_bytes,
+            .lead = lead,
+        };
     }
 
     // copies as many items as fit into the slot of `frame_index`, returns offset and count
-    pub fn write(self: FrameUbo, frame_index: u32, comptime T: type, items: []const T) [2]u32 {
+    pub fn write(self: FrameBuffer, frame_index: u32, comptime T: type, items: []const T) [2]u32 {
         const count = @min(items.len, self.size / @sizeOf(T));
-        const offset = frame_index * self.slot_bytes;
+        const offset = self.lead + frame_index * self.slot_bytes;
         const bytes = std.mem.sliceAsBytes(items[0..count]);
         @memcpy(self.mapped[offset..][0..bytes.len], bytes);
         return .{ offset, @intCast(count) };
     }
 
     // the items a write put at `slot`, as they lie there; only ever written: reading them is slow
-    pub fn written(self: FrameUbo, comptime T: type, slot: [2]u32) []T {
+    pub fn written(self: FrameBuffer, comptime T: type, slot: [2]u32) []T {
         const items: [*]T = @ptrCast(@alignCast(self.mapped + slot[0]));
         return items[0..slot[1]];
     }
 
     // raw bytes at an offset inside the frame's slot
-    pub fn write_at(self: FrameUbo, frame_index: u32, offset: usize, bytes: []const u8) void {
+    pub fn write_at(self: FrameBuffer, frame_index: u32, offset: usize, bytes: []const u8) void {
         std.debug.assert(offset + bytes.len <= self.size);
-        @memcpy(self.mapped[frame_index * self.slot_bytes + offset ..][0..bytes.len], bytes);
+        const from = self.lead + frame_index * self.slot_bytes + offset;
+        @memcpy(self.mapped[from..][0..bytes.len], bytes);
     }
 
-    pub fn deinit(self: FrameUbo, device: c.VkDevice) void {
+    pub fn deinit(self: FrameBuffer, device: c.VkDevice) void {
         self.buf.deinit(device);
     }
 };

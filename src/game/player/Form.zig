@@ -46,8 +46,6 @@ dash_cost: u16,
 trail: Trail = .{},
 // its dash is mist (the vampire's): nothing touches it from its first tick to its last
 misty: bool = false,
-// the roll is two bounds, the second turning toward the stick (player/bound.zig)
-bounds: bool = false,
 idle_ticks: u32,
 // form time parts a tick, refilling when below 0 (player/health.zig)
 drain: i32,
@@ -66,7 +64,6 @@ pub const files = std.EnumArray(fight_form.Id, type).init(.{
     .wolf = @import("form/wolf.zig"),
     .cyborg = @import("form/cyborg.zig"),
     .vampire = @import("form/vampire.zig"),
-    .leopard = @import("form/leopard.zig"),
     .pirate = @import("form/pirate.zig"),
 });
 

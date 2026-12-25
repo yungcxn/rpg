@@ -101,7 +101,7 @@ cut: heat lock (a wait); fuses, gears, a beat (need a hud); a seam the punch spl
 wounds); no flinch at a high wheel (his shield); saber length by speed (accepted looks); blade
 thrown, fist out and back (Glowy); plough into walls (the shared knock slam); ground wave
 (Boulderhead); magnet pull (Well Chain); torn off weapons (junk in zero 4); swallowing shots (too
-few); playing dead (the leopard's); laser (12-04).
+few); playing dead; laser (12-04).
 
 subjobs, in build order (id | title | notes)
 - cyborg-ideas-page | review page: the wheel, the heavies and the change, a b c to pick | Q1 to Q11

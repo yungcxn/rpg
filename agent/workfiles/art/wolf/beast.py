@@ -12,6 +12,7 @@ YAW = dict(down=0, right=90, up=180, left=270)
 BREATH = [.5 - .5 * math.cos(i / 8 * math.tau) for i in range(8)]
 MM = (-.7, .3, 1.3)
 RISES = 0                                            # game.py: over how many degrees of tilt his back comes up behind his crown; 0: all at 8, as in the picked clips
+COAT = 0                                             # game.py: his body's level where it is not the weapon's
 LOOK = None                                          # levels.py, his levels 2 and 3, set by scene.py; None: the first pick's blue ones
 class Form:                                          # what a level is made of: body, coat, claw: which picked level (1 2 3) they come from; m his bulk (level 1 -.7, 2 .3, 3 1.3)
     def __init__(s, body, m=None, coat=None, claw=None): s.body, s.m, s.coat, s.claw = body, MM[body - 1] if m is None else m, coat or body, claw or body
@@ -96,7 +97,7 @@ def skeleton(lv, i, P, f):
     model.tail(B, B_(0, -9.6, 14.4), (B_(.6 * t + a * .4, -13.0 - max(0, u) * .1, 11.8 + t * .4 + u * .6), B_(1.0 * t + a, -14.4 - m * .2 - max(0, u) * .15, 5.6 + t + u)), (1.2, 1.6 + m * .45, .3))
     F.tail = B_(1.0 * t + a, -14.4, 5.6 + t + u)
     hp = T((0, 5.2, 23.2 + (b > .4))); hp = V(hp[0] + P.head[0], hp[1] + P.head[1], hp[2] + P.head[2]); h = model.Head(tuple(hp), 18 + P.pitch, P.look)
-    B.cap(T((0, 3.0, 20 + up)), h.at(0, -1, -.4), 3.8 + m * .5, 3.4 + m * .3, 'mane', 'head', 1.6); F.head = h; F.nape = T((0, 1.0, 23 + up)); F.T = T; F.D = D; F.m = m; F.w = w
+    B.cap(T((0, 3.0, 20 + up)), h.at(0, -1, -.4), 3.8 + m * .5, 3.4 + m * .3, 'mane', 'head', 1.6); F.head = h; F.nape = T((0, 1.0, 23 + up)); F.T = T; F.D = D; F.m = m; F.w = w; F.i = i
     F.mouth = V(*h.at(0, 6.4, -2.0)); F.hip = hc
     if (g := hook('mass', level)): g(B, F, level, i, P)
     return B, F
@@ -109,6 +110,11 @@ def flatten(B, F):                                   # the picked body's own sho
     for n in ('rh', 'lh', 'rs', 'ls', 're', 'le', 'mouth', 'nape', 'tail'): getattr(F, n)[1] *= Q
     for q in F.back: q[1] *= Q
 CW, CH, FX, FY = 120, 96, 60, 78                     # the canvas and the feet on it
+def outward(level, F, P):                            # how much further out than his own level's body stands the one he has: fn(place, way) -> px along the way. his back at rest counts, a crest running by lifts nothing
+    def hide(lv): B, G = skeleton(lv, F.i, Pose(P, wave=(0, 0)), 'down'); flatten(B, G); g = B.g['body']; return [(*p[:6], 0, p[7]) for p in B.p if p[6] == g]
+    his, like = hide(COAT), hide(level); T = np.arange(0, 18, .25, np.float32)
+    def far(p, d): way = V(*p) + T[:, None] * (V(*d) / np.linalg.norm(d)); a, b = (max(T[sdf.dist(B, 1, way)[0][0] < 0], default=0) for B in (his, like)); return max(0., float(a - b))
+    return far
 def hands(facing, level, P, i=0):                    # only where the hands and the mouth are on the screen: cheap, for paths between frames
     yaw = round((YAW[facing] + P.spin) % 360 / 5) * 5 % 360; B, F = skeleton(level, i, P, 'right'); flatten(B, F); return {n: screen(getattr(F, n), yaw)[:2] for n in ('rh', 'lh', 'mouth')}
 def screen(p, yaw):                                  # a point -> px round his feet, and how near to us

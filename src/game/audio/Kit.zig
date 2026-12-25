@@ -22,8 +22,6 @@ hurt: Cue = .{},
 // the layer of a hit that leaves the last heart
 hurt_last: ?recipe.Id = null,
 tired: Cue = .{},
-// the charge held (rising each time), the idle's rare growl
-growl: ?recipe.Id = null,
 // at rest, on the idle's frame swaps: in, out
 breath: [2]?recipe.Id = .{ null, null },
 // after a long run it stands panting its tired sound

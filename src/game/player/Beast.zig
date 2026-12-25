@@ -51,14 +51,15 @@ pub fn changes(self: *Beast) bool {
 
 /// the tick its first half begins at: a tree that stands or lies elsewhere is not in his mouth,
 /// nothing of it is left to let go
-pub fn leaves_from(self: *const Beast, level: u2) u32 {
+pub fn leaves_from(self: *const Beast) u32 {
     const gone = self.held.set == .tree and self.how.tree != .held;
-    return if (gone) FightFormWolfChange.lands_at(.off, .tree, level) else 0;
+    return if (gone) FightFormWolfChange.lands_at(.off, .tree, self.held.levels) else 0;
 }
 
 /// from the tick the old weapon is gone the new one is his, fresh
-pub fn takes_up(self: *Beast, ticks: u32, level: u2) void {
-    if (self.held.set == self.change.to or !self.change.is_off(ticks, level)) return;
+pub fn takes_up(self: *Beast, ticks: u32) void {
+    const gone = self.change.is_off(ticks, self.held.levels);
+    if (self.held.set == self.change.to or !gone) return;
     self.held.set = self.change.to;
     self.how = .{};
 }

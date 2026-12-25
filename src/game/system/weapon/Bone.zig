@@ -684,8 +684,7 @@ fn lives(self: *Bone, scene: Scene) void {
     const player = scene.player;
     if (player.mode == .attack or player.mode == .morph) return;
     const x, const y = fixed.to_float(player.feet_middle());
-    const now = player_form_wolf.shown(player).frame();
-    const mouth = now.mark(.mouth);
+    const mouth = player_form_wolf.shown(player).look().mark(.mouth);
     const mouth_x: f32 = @floatFromInt(mouth[0]);
     const mirrored = player_form_wolf.mirrored(player);
     const side = if (mirrored) -mouth_x else mouth_x;

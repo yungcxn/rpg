@@ -13,6 +13,8 @@ const fight_hit = @import("hit.zig");
 const test_util = @import("../test_util.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const entity_mob_beekeeper = @import("../../entity/mob/beekeeper.zig");
+const entity_mob_mecha = @import("../../entity/mob/mecha.zig");
+const entity_mob_cowboy = @import("../../entity/mob/cowboy.zig");
 const t = std.testing;
 
 fn lone(kind: entity_mob.Kind) Game {
@@ -36,13 +38,15 @@ test "no blow, drain or mob's blow ends any kind before its shield is hot, then 
         // steel: a lumberjack takes them torn open alone
         if (kind == .lumberjack) game.mobs.state[0] = .open;
         // an imp's empty hands turn all aside, a hound whose necks all bear a head, a shut coat, a
-        // swarm on its hive
+        // swarm on its hive, a rider's steel
         const goes_in = kind != .imp and kind != .hellhound and kind != .gunslinger and
-            kind != .beekeeper;
+            kind != .beekeeper and kind != .cowboy;
         const whole = game.mobs.hp[0];
         for (0..3) |_| {
             // a heap takes none: he is up again
             if (kind == .skeleton) test_util.still(&game, 0);
+            // his crossed blades take the next one
+            if (kind == .mecha) game.mobs.rest(0);
             try t.expectEqual(goes_in, blow(&game, whole));
             try t.expect(!fight_hit.drain(game.make_scene(), 0, whole, .poison));
             const below = game.mobs.middle(0) + fixed.from_px(.{ 0, 20 });
@@ -58,6 +62,12 @@ test "no blow, drain or mob's blow ends any kind before its shield is hot, then 
         game.mobs.hp[0] = whole;
         test_util.still(&game, 0);
         if (kind == .beekeeper) entity_mob_beekeeper.leaves(&game.mobs, 0);
+        // his open back, the blow comes from below
+        if (kind == .mecha) {
+            entity_mob_mecha.opens(&game.mobs, 0);
+            game.mobs.face[0] = .{ 0, -fixed.one };
+        }
+        if (kind == .cowboy) entity_mob_cowboy.is_met(&game.mobs, 0);
         try t.expect(blow(&game, 1));
         try t.expect(!game.mobs.alive(0) and game.mobs.hp[0] == 0);
     }
@@ -191,6 +201,8 @@ fn fights_alone(mobs: *const Mobs, i: usize) bool {
                 break :spot mobs.row(other).senses.spot;
             },
             .cursed => mobs.row(other).senses.spot,
+            .mecha => mobs.row(other).senses.spot,
+            .cowboy => mobs.row(other).senses.spot,
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => continue,
         };
         const apart = @abs(mobs.feet(other) - mobs.feet(i));
@@ -227,6 +239,8 @@ test "where the map places them each has what its way needs: a wall, a throw, op
             },
             .wolves, .vultures, .beekeeper, .skeleton, .hag => fight_room(&game.mobs, i, null),
             .cursed => fight_room(&game.mobs, i, null),
+            .mecha => fight_room(&game.mobs, i, null),
+            .cowboy => fight_room(&game.mobs, i, null),
             .grazer, .crab, .collie, .tripod, .kite => true,
         };
         if (has_way) continue;

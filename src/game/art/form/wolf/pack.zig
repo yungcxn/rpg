@@ -2,6 +2,8 @@
 
 // assets/wolf/<sheet>_<level>.png is the source, written by agent/workfiles/art/wolf/game.py and
 // tight.py: every picture once; <sheet>_<level>.txt says where each lies, then a line a frame;
+// his body has a level of its own: <sheet>_<weapon's level>_<body's level> is the same sheet on a
+// body of another level, its frames say only how it looks (Look), all the rest is the weapon's;
 // tool/derive/wolf_pack.zig puts the pictures into the store and writes the two files read here:
 // the clips (their names are known at comptime, so a misspelled one does not compile) and the
 // frames as they lie in memory
@@ -55,6 +57,28 @@ pub const Sheet = enum {
             },
         };
     }
+
+    /// drawn once more for each other body; the rest does not show him, or is his body's alone
+    /// and goes by that level
+    pub fn on_bodies(sheet: Sheet) bool {
+        return switch (sheet) {
+            .claws, .night, .jaw, .tree, .bone, .howl, .ring, .swap, .swapfx => true,
+            .base, .stand, .grave, .hound, .morph, .clawfx, .nightfx => false,
+            .jawfx, .treefx, .bonefx, .howlfx, .ringfx, .morphfx => false,
+        };
+    }
+
+    /// `move` is on those sheets too: what falls off him or lies there is his weapon's alone
+    pub fn moves_on_bodies(sheet: Sheet, move: []const u8) bool {
+        return switch (sheet) {
+            .swap => !std.mem.startsWith(u8, move, "loose_") and
+                !std.mem.startsWith(u8, move, "left_"),
+            .swapfx => std.mem.startsWith(u8, move, "flash_"),
+            .claws, .night, .jaw, .tree, .bone, .howl, .ring => true,
+            .base, .stand, .grave, .hound, .morph, .clawfx, .nightfx => false,
+            .jawfx, .treefx, .bonefx, .howlfx, .ringfx, .morphfx => false,
+        };
+    }
 };
 pub const sheets = std.enums.values(Sheet).len;
 
@@ -87,6 +111,33 @@ pub const Frame = extern struct {
     pub fn mark(frame: *const Frame, which: Mark) [2]i8 {
         return frame.marks[@backingInt(which)];
     }
+
+    /// how it looks on the body it was drawn with
+    pub fn look(frame: *const Frame) Look {
+        return .{
+            .first_piece = frame.first_piece,
+            .pieces = frame.pieces,
+            .ticks = frame.ticks,
+            .marks = frame.marks,
+        };
+    }
+};
+
+/// a frame as another body wears it: its pictures, and the marks as they are drawn there. the
+/// rules read the frame's own marks, no body reaches further than another
+pub const Look = extern struct {
+    first_piece: u32,
+    pieces: u8,
+    ticks: u8,
+    marks: [marks][2]i8,
+
+    pub fn mark(look: *const Look, which: Mark) [2]i8 {
+        return look.marks[@backingInt(which)];
+    }
+
+    pub fn all(look: *const Look) []const Piece {
+        return all_pieces[look.first_piece..][0..look.pieces];
+    }
 };
 
 /// frames `first .. first + count` of the list; count 0: no such move at that level or facing
@@ -110,13 +161,19 @@ pub const Clips = struct {
     ticks: []const u16,
     lands: []const u16,
     leaps: []const u16,
+    /// the looks on another body: those of sheet s begin at `look_from[s]`, a strip a move,
+    /// weapon's level, body's level and facing, in that order; count 0: no other than its own
+    look_from: [sheets]u32,
+    look_first: []const u16,
+    look_count: []const u8,
     layers: [sheets][most_layers]Name,
     layer_count: [sheets]u8,
 };
 
-/// the frames' file: this, the frames, their pieces
-pub const Header = extern struct { stamp: u64, frames: u32, pieces: u32, holes: u32, _: u32 = 0 };
-pub const stamp = blob.stamp(Header) ^ blob.stamp(Frame) *% 3 ^ blob.stamp(Piece) *% 5;
+/// the frames' file: this, the frames, the looks, the pieces of both, the holes
+pub const Header = extern struct { stamp: u64, frames: u32, looks: u32, pieces: u32, holes: u32 };
+pub const stamp = blob.stamp(Header) ^ blob.stamp(Frame) *% 3 ^ blob.stamp(Piece) *% 5 ^
+    blob.stamp(Look) *% 7;
 
 /// the layer of each sheet that is he himself, the others lie over or under him
 pub const own_layer = "body";
@@ -138,13 +195,16 @@ const frames_blob align(@alignOf(Header)) = @embedFile("wolf_frames").*;
 const parts = blk: {
     const head: *const Header = @ptrCast(frames_blob[0..@sizeOf(Header)]);
     if (head.stamp != stamp) @compileError("wolf_frames.bin: written for another layout");
-    const at = @sizeOf(Header) + head.frames * @sizeOf(Frame);
-    std.debug.assert(frames_blob.len == at + head.pieces * @sizeOf(Piece) + head.holes);
-    break :blk .{ at, at + head.pieces * @sizeOf(Piece) };
+    const looks_at = @sizeOf(Header) + head.frames * @sizeOf(Frame);
+    const pieces_at = looks_at + head.looks * @sizeOf(Look);
+    const holes_at = pieces_at + head.pieces * @sizeOf(Piece);
+    std.debug.assert(frames_blob.len == holes_at + head.holes);
+    break :blk .{ looks_at, pieces_at, holes_at };
 };
 pub const frames: []const Frame = @ptrCast(@alignCast(frames_blob[@sizeOf(Header)..parts[0]]));
-const all_pieces: []const Piece = @ptrCast(@alignCast(frames_blob[parts[0]..parts[1]]));
-const holes: []const u8 = frames_blob[parts[1]..];
+pub const looks: []const Look = @ptrCast(@alignCast(frames_blob[parts[0]..parts[1]]));
+const all_pieces: []const Piece = @ptrCast(@alignCast(frames_blob[parts[1]..parts[2]]));
+const holes: []const u8 = frames_blob[parts[2]..];
 
 pub fn pieces(shown: *const Frame) []const Piece {
     return all_pieces[shown.first_piece..][0..shown.pieces];
@@ -170,6 +230,15 @@ pub fn Of(comptime sheet: Sheet) type {
         pub fn strip(move: Move, level: u2, facing: Facing) Strip {
             const clip = clip_of(move, level, facing);
             return .{ .first = clips.first[clip], .count = clips.count[clip] };
+        }
+
+        /// the looks of `strip` on a body of level `body`, null: that is the body it shows
+        pub fn worn(move: Move, level: u2, body: u2, facing: Facing) ?Strip {
+            if (comptime !sheet.on_bodies()) return null;
+            const place = (@as(usize, @backingInt(move)) * levels + level - 1) * levels + body - 1;
+            const at = clips.look_from[sheet_at] + place * facings + @backingInt(facing);
+            const count = clips.look_count[at];
+            return if (count == 0) null else .{ .first = clips.look_first[at], .count = count };
         }
 
         /// all of its frames' ticks
@@ -240,10 +309,20 @@ pub fn ticks_of(strip: Strip) u32 {
 
 /// the frame of `strip` at `tick` of it, its last one past its end
 pub fn frame_at(strip: Strip, tick: u32) u8 {
+    return shown_at(frames[strip.first..][0..strip.count], tick);
+}
+
+/// as `frame_at`, for a strip of looks
+pub fn look_at(strip: Strip, tick: u32) *const Look {
+    const all = looks[strip.first..][0..strip.count];
+    return &all[shown_at(all, tick)];
+}
+
+fn shown_at(strip: anytype, tick: u32) u8 {
     var end: u32 = 0;
-    for (frames[strip.first..][0..strip.count], 0..) |frame, i| {
-        end += frame.ticks;
+    for (strip, 0..) |*shown, i| {
+        end += shown.ticks;
         if (tick < end) return @intCast(i);
     }
-    return strip.count - 1;
+    return @intCast(strip.len - 1);
 }

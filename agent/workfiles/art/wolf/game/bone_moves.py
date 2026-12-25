@@ -26,10 +26,25 @@ def shot(me):                                        # (behind him, before him) 
     over = {**(ink(g) if g else {}), **(B.rim(near, e) if near else {}), **{p: c for p, (c, z) in q.items() if z >= cut}}
     if side and not me.hop and abs(me.p.spin) < 30: over.update(me.fangs())
     up = round(me.lift); return tuple(tuple(sorted(((x, y + up), c) for (x, y), c in q.items())) for q in (under, over))      # the game lifts him and what he carries
-def wear(level, st, f, pose): return None, None
+def wear(level, st, f, pose):                        # own: from behind on another level's body, where his own level's would be: past that the bone is seen, it lies on what the bigger back has more
+    if f != 'up' or COAT <= level: return None, None
+    return None, lambda px, F, S, dep: px.update(own=frozenset(beast.cell_(f, level, pose, F.i)[0]))
+def pieces(px):
+    left = set(px)
+    while left:
+        part = [left.pop()]
+        for x, y in part: near = {(x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1)} & left; left -= near; part += near
+        yield part
+def ends(q, px, own):                                # what of the bone shows past his own level's body q, on the bigger one px. the end of a bone that points ahead looked out over his head, so it looks out over the higher back; a tip no bigger than a claw all inside of him would be a fleck there: hidden
+    out = {}; top = lambda g: {x: min(b for a, b in g if a == x) for x in {a for a, _ in g}}; high, was = top(px), top(own); ahead = q and max(a for a, _ in q) - min(a for a, _ in q) < 17
+    for part in pieces([p for p in q if p not in own]):
+        inside = sum(p in px for p in part) / len(part); X = [a for a, _ in part]; low = max(b for _, b in part)
+        if ahead and -4 < min(X) < 4 and low < -10 and len(part) > 5: up = max(0, round(sum(was.get(x, 0) - high.get(x, 0) for x in X) / len(X))); out.update({(x, y - up): c for (x, y), c in q.items() if min(X) <= x <= max(X) and y <= low + up and (x, y - up) not in px})
+        elif inside <= .8 or len(part) > 13: out.update({p: q[p] for p in part})
+    return out
 def finish(px, k, f, level, at):
-    out = {'': px}
-    for n, (under, over) in k.kit[1]: out.update(split(f'bone{n}', {q: c for q, c in {**{q: c for q, c in under if q not in px}, **dict(over)}.items() if px.get(q) != c}))
+    own = px.get('own'); px = {q: c for q, c in px.items() if q != 'own'}; out = {'': px}
+    for n, (under, over) in k.kit[1]: out.update(split(f'bone{n}', {q: c for q, c in {**(ends(dict(under), px, own) if own else {q: c for q, c in under if q not in px}), **dict(over)}.items() if px.get(q) != c}))
     return out
 WEAR['bone'], FINISH['bone'] = wear, finish
 def film(level, f, st, *parts):                      # his picked blows run through one after the other, by one actor: the frames of each part

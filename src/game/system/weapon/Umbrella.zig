@@ -23,7 +23,7 @@ sent: u8 = 0,
 flight: UmbrellaFlight = .{},
 marks: [marks_most]Mark = @splat(.{}),
 next_mark: u8 = 0,
-// the move's tick acted on last: a hit stop holds his tick, not the systems'
+// the move's tick acted on last: a ledge or a grip holds his tick, not the systems'
 seen: ?Seen = null,
 
 const Umbrella = @This();

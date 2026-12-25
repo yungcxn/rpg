@@ -23,7 +23,7 @@ pub const Copy = struct { spot: u8, w: u8, h: u8 };
 
 kept: body_runs.Kept,
 // the first `used` spots hold a body each, and the frame that last showed it
-body_in: [spots]u17 = undefined,
+body_in: [spots]layout.BodyId = undefined,
 shown_in: [spots]u64 = undefined,
 used: usize = 0,
 frame: u64 = 0,
@@ -62,13 +62,14 @@ pub fn place(
         cell.tx = @intCast(at[0]);
         cell.ty = @intCast(first_row + at[1]);
         cell.frames_minus1 = 0;
+        cell.sway = false;
         drawn[i].cell = @bitCast(cell);
     }
     return live.copies[0..live.copy_count];
 }
 
-fn spot_for(live: *Live, id: u17, upload: Upload) ?u8 {
-    if (std.mem.findScalar(u17, live.body_in[0..live.used], id)) |held| {
+fn spot_for(live: *Live, id: layout.BodyId, upload: Upload) ?u8 {
+    if (std.mem.findScalar(layout.BodyId, live.body_in[0..live.used], id)) |held| {
         live.shown_in[held] = live.frame;
         return @intCast(held);
     }
@@ -117,7 +118,7 @@ test "a body keeps its spot while shown, the longest unused is given away, too m
     var runs: std.ArrayList(u8) = .empty;
     defer runs.deinit(t.allocator);
     for (&bodies, 0..) |*body, n| {
-        body.* = .{ .at = @intCast(runs.items.len), .w = 1, .h = 1 };
+        body.* = .{ .step = @intCast(runs.items.len / body_runs.run_step), .w = 1, .h = 1 };
         const px: [256]u8 = @splat(@intCast(n % 15 + 1));
         try body_runs.pack(t.allocator, &runs, &px);
     }
@@ -164,4 +165,48 @@ test "a body keeps its spot while shown, the longest unused is given away, too m
     try t.expectEqual(40, live.place(others, drawn[spots..count], 19, bench.upload()).len);
     try t.expectEqual(0, live.place(sprites[0..1], drawn[0..1], 19, bench.upload()).len);
     try t.expectEqual(first[0], drawn[0]);
+}
+
+test "bodies past 131072 are shown by their own texels, a mark of the view kept" {
+    const t = std.testing;
+    const count = 131072 + 3;
+    const bodies = try t.allocator.alloc(body_runs.Body, count);
+    defer t.allocator.free(bodies);
+    var runs: std.ArrayList(u8) = .empty;
+    defer runs.deinit(t.allocator);
+    // body n: one tile whole in colour n % 15 + 1
+    for (1..16) |color| {
+        const px: [256]u8 = @splat(@intCast(color));
+        try body_runs.pack(t.allocator, &runs, &px);
+    }
+    const steps = @divExact(runs.items.len, 15 * body_runs.run_step);
+    for (bodies, 0..) |*body, n| body.* = .{ .step = @intCast(n % 15 * steps), .w = 1, .h = 1 };
+
+    const bench = try t.allocator.create(Bench);
+    defer t.allocator.destroy(bench);
+    const live = try t.allocator.create(Live);
+    defer t.allocator.destroy(live);
+    live.* = .{ .kept = .{ .bodies = bodies, .runs = runs.items } };
+
+    // each beside the one 131072 before it
+    const ids = [_]layout.BodyId{ 131072 + 2, 2, 131072 - 1, 131072 + 1, 1 };
+    var sprites: [ids.len]layout.Sprite = undefined;
+    const buried: u32 = @bitCast(layout.Cell{ .tx = 0, .ty = 0, .axis_y = true });
+    for (&sprites, ids) |*sprite, id| {
+        sprite.* = layout.body_sprite(0, 0, id, 1, 1);
+        sprite.cell |= buried;
+    }
+    var drawn = sprites;
+    try t.expectEqual(ids.len, live.place(&sprites, &drawn, 19, bench.upload()).len);
+    for (ids, drawn, 0..) |id, sprite, slot| {
+        const color: u32 = id % 15 + 1;
+        try t.expectEqual(color * 0x11111111, bench.colors[slot * color_texels]);
+        const at = corner(slot);
+        const want: layout.Cell = .{
+            .tx = @intCast(at[0]),
+            .ty = @intCast(19 + at[1]),
+            .axis_y = true,
+        };
+        try t.expectEqual(want, @as(layout.Cell, @bitCast(sprite.cell)));
+    }
 }

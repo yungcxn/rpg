@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const Source = @import("Source.zig");
+const drift = @import("drift.zig");
 const world_grid = @import("../world/grid.zig");
 const land_pack = @import("../art/land/pack.zig");
 const cell = @import("engine:sheet/cell.zig");
@@ -12,7 +13,7 @@ const Ground = land_pack.grounds.Ground;
 /// from the lowest up: where two meet, the later one's edge lies over the other. water last: its
 /// line is drawn in its own edge
 const order = [_]Ground{
-    .flat, .beach, .shade, .moss, .grass, .heather, .lawn, .road, .pool,
+    .flat, .beach, .shade, .moss, .grass, .heather, .lawn, .heaps, .heaps_deep, .road, .pool,
 };
 
 const rank_of: std.EnumArray(Ground, u8) = blk: {
@@ -54,6 +55,7 @@ const beside_reach = 12;
 pub fn ground_at(source: *const Source, x: usize, y: usize) Ground {
     // the sea over the shore is the tide's (engine shader/water.zig), its bed is the flat
     if (is_tidal_sea(source, x, y)) return .flat;
+    if (source.kind[y][x] == .petals) return drift.at(source, x, y);
     if (ground_of(source.kind[y][x])) |ground| return ground;
     for (1..beside_reach) |far| {
         const beside = [_][2]usize{
@@ -61,6 +63,7 @@ pub fn ground_at(source: *const Source, x: usize, y: usize) Ground {
             .{ x, @min(y + far, world_grid.h - 1) }, .{ x, y -| far },
         };
         for (beside) |at| if (ground_of(source.kind[at[1]][at[0]])) |ground| {
+            if (source.kind[at[1]][at[0]] == .petals) return drift.at(source, x, y);
             if (ground != .shade and ground != .road) return ground;
         };
     }

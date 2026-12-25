@@ -1,12 +1,12 @@
 //! data layout shared by the cpu side and the shaders
 
 pub const tile_px = 16;
-pub const max_sprites = 4096;
+/// a frame's sprites; past it the list's tail is not drawn: a game keeps room for what comes last
+pub const max_sprites = 24576;
 pub const max_lights = 32;
 
 pub const binding_sheet = 0;
 pub const binding_map = 1;
-pub const binding_sprites = 2;
 pub const binding_lights = 3;
 pub const binding_material = 4;
 pub const binding_gbuf = 5;
@@ -52,6 +52,15 @@ pub fn shadow_origin(cam: [2]f32) @Vector(2, f32) {
     return art_origin(cam) - @Vector(2, f32){ shadow_margin[0], shadow_margin[1] };
 }
 
+/// what a cell that fades (`Cell.shimmer`) does with its px, by its share of them
+pub const Fade = packed struct(u3) {
+    /// the px past its share are not drawn
+    thins: bool = false,
+    /// the px of its share stay in their colours and lay no shade
+    stays: bool = false,
+    unused: u1 = 0,
+};
+
 // one sheet tile reference. animation runs on the gpu: frame f shows the tile f steps along
 // `axis_y` (step = sprite size in tiles), each frame lasts `ticks` ticks; a still cell (one frame)
 // has no use for its ticks: there they are its mix, the 16ths of its px drawn in `Remaps.mix`;
@@ -66,7 +75,8 @@ pub const Cell = packed struct(u32) {
     ticks: u5 = 0,
     // a sprite's colors swapped by a status tint map (`Remaps.tints`), 0 none; a map cell has no
     // status: there its lowest bit says its tile is on the sheet's second page, the two over it
-    // how many frames it runs ahead of its place (`map_phase`)
+    // how many frames it runs ahead of its place (`map_phase`); nor has one that fades
+    // (`shimmer`): there it is a `Fade`
     tint: u3 = 0,
     // a map cell: water, the shader draws its strokes. a still sprite: it turns into shade over
     // what is drawn before it, its dark lines stay; its ticks are the 16ths of its lowest row's
@@ -76,7 +86,7 @@ pub const Cell = packed struct(u32) {
     glow: bool = false,
     // upper rows of a sprite lean with the wind by whole art pixels (grass, flowers, trees); a map
     // tile's lower cell: the tide may reach it (`Floor`); its upper cell: what is drawn there stays
-    // dry, the water beside the tile comes up to it
+    // dry, the water beside the tile comes up to it; a body of the store: its number (`body_of`)
     sway: bool = false,
     present: bool = true,
 
@@ -170,11 +180,9 @@ pub const Sprite = extern struct {
     size: u32,
 };
 
-// shortcut: 64 KB, nvidia's ubo range (mem.zig FrameUbo fails init below it), a uniform texel
-// buffer lifts the cap once a target device has less (vulkan promises 16 KB)
-pub const Sprites = extern struct {
-    items: [max_sprites]Sprite,
-};
+/// where the vertex shaders get a sprite's two halves, a sprite an instance (Pipeline.zig)
+pub const location_place = 0;
+pub const location_words = 1;
 
 // a light standing on the ground at x, y (world art px) and shining from `height` px above
 // it, color 0xRRGGBB: brightness falls off smoothly to 0 at `radius` with the distance between
@@ -220,6 +228,10 @@ pub const Shape = packed struct(u32) {
 };
 pub const radius_unit = 32.0;
 pub const height_unit = 64.0;
+
+/// a light of no radius is a shaft of light: x, y its foot, `height` half its width. it has no end
+/// up there, it comes out of the crowns over any view; px it leans left for each px up
+pub const shaft_lean = 0.45;
 
 fn fixed(comptime T: type, v: f32, unit: f32) T {
     const most: f32 = @floatFromInt(@import("std").math.maxInt(T));
@@ -530,45 +542,63 @@ test "the warm and tint maps pack 4 bits per index, 16 bytes a map" {
 }
 
 /// the second page's tile rows from here on hold no tiles: a world sprite's cell there names a body
-/// of the store (sheet/body_runs.zig), row by row, the numbers past the last row by its frames: a
-/// body has one alone; the renderer turns it into the spot it lies in
+/// of the store (sheet/body_runs.zig), row by row, the numbers past the last row by its frames,
+/// then by its sway: a body has one frame and no wind moves it; the renderer turns it into the spot
+/// it lies in (sheet/Live.zig) before a shader reads either
 const body_row = 128;
 /// tiles across the sheet
 pub const page_tiles_wide = 256;
 const bodies_a_round = (256 - body_row) * page_tiles_wide;
-const rounds = 1 << @bitSizeOf(@FieldType(Cell, "frames_minus1"));
-pub const max_bodies = rounds * bodies_a_round;
-comptime {
-    if (max_bodies != 1 << @bitSizeOf(u17)) @compileError("a body's number is no u17");
-}
+const calm_rounds = 1 << @bitSizeOf(@FieldType(Cell, "frames_minus1"));
+pub const max_bodies = 2 * calm_rounds * bodies_a_round;
+/// a body's number
+pub const BodyId = @import("std").math.IntFittingRange(0, max_bodies - 1);
 
 /// the body a sprite shows, null: art of the sheet
-pub fn body_of(s: Sprite) ?u17 {
+pub fn body_of(s: Sprite) ?BodyId {
     const kinds: Size = .{ .w = 0, .h = 0, .second_page = true, .screen = true, .block = true };
     const world: Size = .{ .w = 0, .h = 0, .second_page = true };
     if (s.size & @as(u32, @bitCast(kinds)) != @as(u32, @bitCast(world))) return null;
     const cell: Cell = @bitCast(s.cell);
     if (cell.ty < body_row) return null;
-    const in_round = @as(u17, cell.ty - body_row) * page_tiles_wide + cell.tx;
-    return @as(u17, cell.frames_minus1) * bodies_a_round + in_round;
+    const in_round = @as(BodyId, cell.ty - body_row) * page_tiles_wide + cell.tx;
+    const round = @as(BodyId, @intFromBool(cell.sway)) * calm_rounds + cell.frames_minus1;
+    return round * bodies_a_round + in_round;
 }
 
-pub fn body_cell(id: u17) Cell {
+pub fn body_cell(id: BodyId) Cell {
+    const round = id / bodies_a_round;
     return .{
         .tx = @truncate(id),
         .ty = @intCast(body_row + id % bodies_a_round / page_tiles_wide),
-        .frames_minus1 = @intCast(id / bodies_a_round),
+        .frames_minus1 = @intCast(round % calm_rounds),
+        .sway = round >= calm_rounds,
     };
 }
 
-pub fn body_sprite(x: f32, y: f32, id: u17, w: u6, h: u6) Sprite {
+pub fn body_sprite(x: f32, y: f32, id: BodyId, w: u6, h: u6) Sprite {
     const size: Size = .{ .w = w, .h = h, .second_page = true };
     return .{ .x = x, .y = y, .cell = @bitCast(body_cell(id)), .size = @bitCast(size) };
 }
 
-test "a body's number comes back from its sprite, from the first to the last the cell can name" {
+test "every body's number comes back from its sprite, whatever else the view sets on it" {
     const std = @import("std");
-    for ([_]u17{ 0, 255, 256, bodies_a_round - 1, bodies_a_round, max_bodies - 1 }) |id| {
-        try std.testing.expectEqual(id, body_of(body_sprite(3, 4, id, 2, 2)).?);
+    try std.testing.expect(max_bodies >= 262144);
+    for (0..max_bodies) |n| {
+        const id: BodyId = @intCast(n);
+        var sprite = body_sprite(3, 4, id, 2, 2);
+        try std.testing.expectEqual(id, body_of(sprite).?);
+        const marks: Cell = .{
+            .tx = 0,
+            .ty = 0,
+            .axis_y = true,
+            .flip = true,
+            .ticks = mix_stiff,
+            .tint = tints_max - 1,
+            .shimmer = true,
+            .glow = true,
+        };
+        sprite.cell |= @bitCast(marks);
+        try std.testing.expectEqual(id, body_of(sprite).?);
     }
 }

@@ -761,6 +761,56 @@ G['right', 3] = '''
 .....kuwkuwukwwuuk
 ......kk.kkkkkkkk
 '''
+G['up', 2] = '''
+..........kkk
+......k.kkuuuk.k
+.....kukuuwuwwkuk
+......kwwwwuwwuuk
+.....kuuwwwuwuuwuk
+.....kwuuwuwwuwwk
+.....kwwwwwwwwwwk
+.....kwuwwwwuwwwk
+......kwwwwwwwwkk
+.......kkkkkkkk
+.......kkkkkkkk
+.....kkrkrrrrrkuwk
+....kwkuukwwwkuuwk
+....kwkkwuukkuwkuk
+....kwwkkkwuuwkkkk
+....kukwwgkwukbyWyk
+....kwekwwkukknbbyk
+....kpekwwkwukkkkk
+....kpukkkkukkkpek
+....kpwknwkknnkpek
+.....kkkwnkkwnkkk
+......kwuukkuwwk
+.......kkk..kkk
+'''
+G['up', 3] = '''
+..........kkk
+......k.kkuuuk.k
+.....kukuuwuwwkuk
+......kwwwwuwwuuk
+.....kuuwwwuwuuwuk
+.....kwuuwuwwuwwk
+.....kwwwwwwwwwuk
+.....kwuwwwwuwkuk
+......kwwwwwwkuwk
+.......kkkkkkwuk
+......kkkkkkkkuwk
+....kukrkkrrkkwuwk
+...kuwkuuwkkwwuukuk
+...kwkkwuuukuuwkwuk
+...kkuwkkwuuuwkkkkk
+...kwukwgkwuwkbyWyk
+...kukwkkuwukknbbyk
+...kwkuwkkuwkukkkk
+...kkwkukwukkwkkuwk
+...kwkbyWykuwkwukwk
+...kukknbbykwukkuwk
+...kuwwkukkuwkkuwwuk
+....kkkkkkkkkkkkkkk
+'''
 BUSH = {('down', 2): (((-6, -9), (-9, -14), (-8, -19)), ((-8, -13), (-12, -16))), ('right', 2): (((-4, -10), (-9, -15), (-9, -21)), ((-8, -14), (-12, -16))),
         ('down', 3): (((-5, -9), (-10, -15), (-9, -23)), ((-9, -14), (-14, -18), (-15, -22)), ((-10, -18), (-6, -23), (-5, -26)), ((-6, -8), (-12, -9), (-15, -12)), ((6, -8), (12, -9), (14, -13))),
         ('right', 3): (((-4, -9), (-10, -15), (-10, -24)), ((-9, -14), (-15, -17), (-17, -21)), ((-10, -18), (-6, -23), (-3, -26)), ((-5, -9), (-12, -9), (-16, -11)))}
@@ -774,7 +824,7 @@ def g_back(f, l, t, i):                               # a blackthorn has come up
             if k < N * .5 and l == 3 and n < 3: wood[X + 1, Y] = 'w'
             if k % 6 == 4: wood[X + (1 if k % 12 == 4 else -1), Y - 1] = 'u'
             if k % (8 if l == 2 else 6) == 5 and k > 5 or k == N - 1:
-                a = 1 if k % 4 < 2 else -1; m = (t / 72 + n * .23 + k * .11) % 1; leaf.update({(X, Y): 'e' if m > .3 else 'g', (X + a, Y): 'W' if m > .15 else 'g', (X, Y - 1): 'W' if m > .3 else 'g'})
+                a = 1 if k % 4 < 2 else -1; m = ((t + i) / 72 + n * .23 + k * .11) % 1; leaf.update({(X, Y): 'e' if m > .3 else 'g', (X + a, Y): 'W' if m > .15 else 'g', (X, Y - 1): 'W' if m > .3 else 'g'})
     rim = {(x + a, y + b): 'k' for x, y in wood for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (x + a, y + b) not in wood}; return {**rim, **wood, **leaf}
 def g_air(c, me, l, f, t):                            # petals let go
     if t % (18 if l == 2 else 7) == 4: k = t // 7; bit(c, me, -5 - k * 5 % 11 if k % 4 else 11, 22 - k * 3 % 9, .12, .0, 'WWWy' if k % 3 else 'WeeW', 46, g=.012, shape='flake', sway=.45, rest=22)

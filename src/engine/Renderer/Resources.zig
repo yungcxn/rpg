@@ -76,7 +76,6 @@ const bindings = blk: {
         b.* = binding(slot, sampled, stages_of(slot));
     }
     break :blk list ++ [_]c.VkDescriptorSetLayoutBinding{
-        binding(layout.binding_sprites, dynamic_ubo, c.VK_SHADER_STAGE_VERTEX_BIT),
         binding(layout.binding_lights, dynamic_ubo, fragment),
         binding(layout.binding_gbuf, sampled, fragment),
         binding(layout.binding_shadow_map, sampled, fragment),
@@ -96,8 +95,8 @@ bodies: Bodies,
 gbuf: mem.Image,
 lit: mem.Image,
 shadow_map: mem.Image,
-sprites: mem.FrameUbo,
-lights: mem.FrameUbo,
+sprites: mem.FrameBuffer,
+lights: mem.FrameBuffer,
 set_layout: c.VkDescriptorSetLayout,
 // every pass's: the set and the push constants
 pipeline_layout: c.VkPipelineLayout,
@@ -137,9 +136,9 @@ pub fn init(
         try mem.Image.init(device, phys, shadow_format, shadow_w, shadow_h, target_usage);
     errdefer shadow_map.deinit(device);
 
-    const sprites = try mem.FrameUbo.init(device, phys, @sizeOf(layout.Sprites), frames);
+    const sprites = try mem.FrameBuffer.init(device, phys, .sprites, frames);
     errdefer sprites.deinit(device);
-    const lights = try mem.FrameUbo.init(device, phys, @sizeOf(layout.Lights), frames);
+    const lights = try mem.FrameBuffer.init(device, phys, .lights, frames);
     errdefer lights.deinit(device);
 
     const layout_info = c.VkDescriptorSetLayoutCreateInfo{
@@ -294,29 +293,18 @@ fn write_set(self: @This()) void {
     };
 
     var image_infos: [images.len]c.VkDescriptorImageInfo = undefined;
-    var writes: [images.len + 2]c.VkWriteDescriptorSet = undefined;
+    var writes: [images.len + 1]c.VkWriteDescriptorSet = undefined;
     for (images, 0..) |image, i| {
         const slot, const view = image;
         image_infos[i] = .{ .imageView = view, .imageLayout = read_only };
         writes[i] = write(self.set, slot, sampled, &image_infos[i], null);
     }
 
-    const sprites_info = c.VkDescriptorBufferInfo{
-        .buffer = self.sprites.buf.buf,
-        .range = self.sprites.size,
-    };
     const lights_info = c.VkDescriptorBufferInfo{
         .buffer = self.lights.buf.buf,
         .range = self.lights.size,
     };
     writes[images.len] = write(
-        self.set,
-        layout.binding_sprites,
-        dynamic_ubo,
-        null,
-        &sprites_info,
-    );
-    writes[images.len + 1] = write(
         self.set,
         layout.binding_lights,
         dynamic_ubo,

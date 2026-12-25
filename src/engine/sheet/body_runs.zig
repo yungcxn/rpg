@@ -11,8 +11,20 @@ pub const max_tiles = 5;
 const row_texels = @divExact(@sizeOf(u64), @sizeOf(u32));
 const low_texels = @divExact(tile, layout.material_px);
 
-/// `at`: its first run in the store's bytes; its box in tiles
-pub const Body = packed struct(u32) { at: u26, w: u3, h: u3 };
+/// a body's runs start at a multiple of this in the store's bytes
+pub const run_step = 2;
+/// `step`: where its first run lies, in run steps; its box in tiles
+pub const Body = packed struct(u32) {
+    step: u26,
+    w: u3,
+    h: u3,
+
+    pub fn first_run(body: Body) usize {
+        return @as(usize, body.step) * run_step;
+    }
+};
+/// most bytes the runs may take
+pub const max_runs = run_step << @bitSizeOf(@FieldType(Body, "step"));
 comptime {
     std.debug.assert(max_tiles <= std.math.maxInt(@FieldType(Body, "w")));
 }
@@ -31,24 +43,25 @@ pub const Kept = struct {
     runs: []const u8 = &.{},
     hash: u64 = 0,
 
-    /// a baked file as it lies in memory
-    pub fn in(comptime bytes: []align(@alignOf(Header)) const u8) Kept {
-        const head: *const Header = @ptrCast(bytes[0..@sizeOf(Header)]);
-        if (head.stamp != packing) @compileError("bodies packed another way than sheet/store.zig");
-        const runs_at = @sizeOf(Header) + head.bodies * @sizeOf(Body);
-        std.debug.assert(bytes.len == runs_at + head.runs);
-        return .{
-            .bodies = @ptrCast(@alignCast(bytes[@sizeOf(Header)..runs_at])),
-            .runs = bytes[runs_at..],
-            .hash = head.hash,
+    /// the baked file linked beside the game as an object, `bytes` its head alone: embedded whole
+    /// it would pass through every compile, twice into a debug binary (kb/perf.txt compile loop)
+    pub fn linked(comptime bytes: *const [@sizeOf(Header)]u8) Kept {
+        const head = std.mem.bytesToValue(Header, bytes);
+        if (head.stamp != packing) @compileError("bodies packed another way than here");
+        const File = extern struct {
+            head: Header,
+            bodies: [head.bodies]Body,
+            runs: [head.runs]u8,
         };
+        const file = @extern(*const File, .{ .name = symbol, .visibility = .hidden });
+        return .{ .bodies = &file.bodies, .runs = &file.runs, .hash = head.hash };
     }
 
     /// body `id`'s px, its rows w tiles each
     pub fn rows(kept: Kept, id: usize, buffer: *Rows) []const u64 {
         const body = kept.bodies[id];
         const out = buffer[0 .. @as(usize, body.w) * body.h * tile];
-        unpack(kept.runs[body.at..], out);
+        unpack(kept.runs[body.first_run()..], out);
         return out;
     }
 };
@@ -78,6 +91,7 @@ pub const Header = extern struct {
 const packing = blk: {
     @setEvalBranchQuota(10_000);
     var hasher = std.hash.Fnv1a_64.init();
+    hasher.update(&.{run_step});
     for ([_]type{ Body, Run, Header }) |T| {
         const info = @typeInfo(T).@"struct";
         for (info.field_names, info.field_types) |name, Field| {
@@ -86,6 +100,9 @@ const packing = blk: {
     }
     break :blk hasher.final();
 };
+
+/// the baked file's name in its object: one packed another way does not link
+pub const symbol = std.fmt.comptimePrint("body_store_{x}", .{packing});
 
 /// room for the biggest body
 pub const Rows = [max_tiles * max_tiles * tile]u64;
@@ -171,7 +188,7 @@ test "bodies of every box come back px for px, in runs longer than one byte hold
         defer runs.deinit(t.allocator);
         try runs.appendSlice(t.allocator, &.{ 9, 9 });
         try pack(t.allocator, &runs, body);
-        const bodies = [_]Body{.{ .at = 2, .w = @intCast(w), .h = @intCast(h) }};
+        const bodies = [_]Body{.{ .step = 1, .w = @intCast(w), .h = @intCast(h) }};
         const kept: Kept = .{ .bodies = &bodies, .runs = runs.items };
         var buffer: Rows = undefined;
         const rows = kept.rows(0, &buffer);

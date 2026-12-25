@@ -64,7 +64,7 @@ HIT = dict(light1=6, light2=6, light3=6, tap=10, throw1=4, throw2=4, throw3=4)
 @functools.lru_cache(maxsize=None)
 def moves(name, f, level):
     if name[-1] in '23' and name[:-1] in ('gather', 'throw') and int(name[-1]) > level: return []      # a stage a level
-    if name == 'idle': return film(level, lambda me: (me.mind.update(w=24), me.stand({1: 48, 2: 144, 3: 48}[level]))[1], f)
+    if name == 'idle': return film(level, base.stands, f)
     if name in SCRIPT:
         fr = film(level, SCRIPT[name], f)
         if name in HIT: fr[HIT[name]].hit = name

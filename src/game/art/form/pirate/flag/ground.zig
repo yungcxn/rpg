@@ -48,15 +48,11 @@ fn on_field(look: [2]f64, along: f64, across: f64) [2]f64 {
     };
 }
 
-fn spot(pen: anytype, at: [2]f64) scraps_shape.Spot(@TypeOf(pen)) {
-    return .{ .pen = pen, .at = .{ number.half_even(at[0]), number.half_even(at[1]) } };
-}
-
 /// one breath of wind round his feet: the grass lies down in a wave that runs out from the pole
 pub fn gust(on: anytype, at: [2]f64, level: u2, age: u32, seed: u32) void {
     if (age > gust_life) return;
     const Tuft = struct { aim: f64, off: f64, long: f64 };
-    const pen = spot(on, at).in_light(&.{});
+    const pen = scraps_shape.spot(on, at).in_light(&.{});
     var rolls: number.Rolls = .init(seed);
     var tufts: [26]Tuft = undefined;
     var count: usize = 0;
@@ -93,7 +89,7 @@ pub fn gust(on: anytype, at: [2]f64, level: u2, age: u32, seed: u32) void {
 /// what a run, the pole or a man does to the turf: grass laid along `look`, soon up again
 pub fn torn(on: anytype, at: [2]f64, look: [2]f64, age: u32, seed: u32, how: Torn) void {
     if (cyborg_ink.float(age) >= how.life) return;
-    const pen = spot(on, at).in_light(&.{});
+    const pen = scraps_shape.spot(on, at).in_light(&.{});
     var rolls: number.Rolls = .init(seed);
     // up and down the blades lie crooked: a straight one would be a dash
     const steep = look[0] == 0;
@@ -149,7 +145,7 @@ pub fn flames(pen: anytype, at: [2]f64, look: [2]f64, age: u32, seed: u32, how: 
         if (now >= lick.life) continue;
         const gone = now / lick.life;
         const high = @max(1, lick.high * @min(1, 0.4 + now / 3) * (1 - gone * gone));
-        const own = spot(pen, .{ at[0] + lick.off[0], at[1] + lick.off[1] });
+        const own = scraps_shape.spot(pen, .{ at[0] + lick.off[0], at[1] + lick.off[1] });
         const apart = own.apart(&scratch, 12);
         for (0..number.count_of(high) + 1) |row| {
             const r = cyborg_ink.float(row);
@@ -227,7 +223,7 @@ pub fn crown(pen: anytype, middle: [2]f64, level: u2, size: f64, age: u32, seed:
         ray.* = grown * (0.4 + 0.95 * number.noise(@intCast(i), @bitCast(seed), 0));
     }
     var scratch: Scratch = undefined;
-    const own = spot(pen, middle);
+    const own = scraps_shape.spot(pen, middle);
     const apart = own.apart(&scratch, 28);
     const box = @min(26, @ceil(grown * 1.35 * 1.15));
     var y = -@min(22, box);
@@ -252,7 +248,7 @@ pub fn crown(pen: anytype, middle: [2]f64, level: u2, size: f64, age: u32, seed:
 pub fn seam(on: anytype, at: [2]f64, age: u32, opened: ?u32, seed: u32) void {
     const open = opened orelse 0;
     if (open > seam_open_life) return;
-    const pen = spot(on, at).in_light(&.{.sand});
+    const pen = scraps_shape.spot(on, at).in_light(&.{.sand});
     var rolls: number.Rolls = .init(seed);
     var cracks: [5][10][2]f64 = undefined;
     var lengths: [5]usize = undefined;
@@ -305,7 +301,7 @@ const small_skull = [_][]const u8{
 /// the black cloth left on a foe's head, skull and all: `head` the top of it, `look` the
 /// foe's, `time` any count of strip frames (the cloth stirs by it)
 pub fn hood(on: anytype, head: [2]f64, look: [2]f64, level: u2, time: u32) void {
-    const pen = spot(on, head).in_light(&.{});
+    const pen = scraps_shape.spot(on, head).in_light(&.{});
     const turned = @as(i32, @intFromBool(look[0] > 0)) - @intFromBool(look[0] < 0);
     const skull_x = -3 - turned;
     var x: i32 = -7;

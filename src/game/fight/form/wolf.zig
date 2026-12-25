@@ -12,6 +12,11 @@ pub const Held = held_sets.Held(Set, .claws, weapon_of);
 pub const Levels = held_sets.Levels(Set);
 pub const set_of = Held.id_of;
 
+/// a weapon's own level, whichever he holds; one he has not found counts as the first
+pub fn level_of(levels: Levels, set: Set) u2 {
+    return @max(1, levels.get(set));
+}
+
 pub fn weapon_of(set: Set) combat.Weapon {
     return switch (set) {
         .claws => .claws,

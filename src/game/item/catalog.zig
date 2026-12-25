@@ -71,10 +71,6 @@ pub const table = std.enums.EnumArray(game_item.Id, Info).init(.{
         prop.items.blood_ring,
         .{ .form = .vampire },
     ),
-    .animal_ring = ring(
-        prop.items.animal_ring,
-        .{ .form = .leopard },
-    ),
     .salt_ring = ring(prop.items.salt_ring, .{
         .form = .pirate,
     }),

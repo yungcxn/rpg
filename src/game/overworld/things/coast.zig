@@ -262,13 +262,15 @@ fn crane(site: *Site) !void {
     const x: i32 = @intCast(quay_right * px - 112);
     const y: i32 = @intCast(quay_lip * px - 112);
     const foot: i32 = @intCast(quay_lip * px - 16);
-    const tip = x + 140;
     for ([_]i32{ x + 22, x + 66 }) |leg| {
         site.block(.{ .x = leg, .y = foot - 24, .w = 16, .h = 24 }, .hides);
     }
     try site.stand(foot, Site.piece(land_pack.of(land_drawn.iron.crane), x, y));
+    const tip = x + 140;
     try wire.hang(site, .{ .from = .{ tip, y + 50 }, .to = .{ tip, y + 91 }, .key = foot });
-    try site.stand(foot, Site.piece(land_pack.of(land_drawn.iron.hook), tip - 3, y + 92));
+    // it hangs over the flat: the flood does not reach up to it, and it throws no shadow
+    const hook = Site.piece(land_pack.of(land_drawn.iron.hook), tip - 3, y + 92);
+    try site.stand(foot, Site.raised(cell.flat(hook)));
 }
 
 // a boulder on the flat, x its middle, y its lowest row

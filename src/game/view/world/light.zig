@@ -9,6 +9,7 @@ const GameView = @import("../../View.zig");
 const lantern = @import("../../system/world/lantern.zig");
 const view_form = @import("../form.zig");
 const view_player_boot_fire = @import("../player/boot_fire.zig");
+const view_form_pirate_gun = @import("../form/pirate/gun.zig");
 const arms = @import("../form/cyborg/arms.zig");
 const fight_form = @import("../../fight/form.zig");
 const system_fx_particle = @import("../../system/fx/particle.zig");
@@ -20,6 +21,7 @@ const view_mob_tripod = @import("../mob/tripod.zig");
 const view_mob = @import("../mob.zig");
 const view_mob_loose = @import("../mob/loose.zig");
 const world_night = @import("night.zig");
+const place_air = @import("place_air.zig");
 const moving = @import("moving.zig");
 const WorldStand = @import("Stand.zig");
 const Uses = @import("../../item/Uses.zig");
@@ -225,6 +227,7 @@ pub fn lights(
 
     lit.n += arms.lights(game, sun, lit.out[lit.n..]);
     lit.n += view_player_boot_fire.lights(game, sun, lit.out[lit.n..]);
+    lit.n += view_form_pirate_gun.lights(game, sun, lit.out[lit.n..]);
 
     const flying = Glowy.thrown(&game.shots);
     if (game.player.weapon == .glowy or flying != null) {
@@ -330,6 +333,7 @@ pub fn lights(
         });
     }
 
+    lit.n += place_air.shafts(lit.out[lit.n..], game, cam, view);
     return lit.out[0..lit.n];
 }
 

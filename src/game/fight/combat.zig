@@ -31,7 +31,6 @@ pub const Weapon = enum(u8) {
     bone,
     howl,
     ring,
-    strikes,
     talons,
     bats,
     vein,
@@ -59,7 +58,7 @@ pub const Weapon = enum(u8) {
 };
 pub const Arms = std.EnumSet(Weapon);
 
-/// form: the claws, the strikes, the vampire's sets, the pirate's hats
+/// form: the claws, the vampire's sets, the pirate's hats
 pub const Kind = enum { blade, scroll, form, cyborg_arm };
 
 /// as many as the left hand's
@@ -403,6 +402,10 @@ pub const Key = struct {
     // the key still held as the pressed move's wind up ends goes on into it (no tap: the press
     // starts it); it runs, `Niche.walk` free and the facing kept, until the key is let go
     hold: ?Move = null,
+    // only out of this move's wind up, null: any's
+    hold_from: ?Move = null,
+    // ticks the held move runs at least, let go sooner or not
+    hold_least: u16 = 0,
     // what the held move let go turns into, null: he stands free
     let_go: ?Move = null,
     // held it loads in any mode and goes off as it is let go: the tap, or its stage's move

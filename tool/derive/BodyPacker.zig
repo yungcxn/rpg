@@ -16,11 +16,11 @@ arena: std.mem.Allocator,
 list: std.ArrayList(body_runs.Body) = .empty,
 runs: std.ArrayList(u8) = .empty,
 // by its box and runs
-known: std.StringHashMapUnmanaged(u17) = .empty,
+known: std.StringHashMapUnmanaged(layout.BodyId) = .empty,
 
 /// a frame's body and where its feet stand in the box, as the sprite takes them
 pub const Placed = struct {
-    body: u17,
+    body: layout.BodyId,
     feet_x: i8,
     feet_up: i8,
 
@@ -69,7 +69,7 @@ fn index(img: png.Rgba, cell: art.Rect, x: i32, y: i32) !u8 {
 
 const Side = @FieldType(body_runs.Body, "w");
 
-fn once(bodies: *BodyPacker, px: []const u8, w: Side, h: Side) !u17 {
+fn once(bodies: *BodyPacker, px: []const u8, w: Side, h: Side) !layout.BodyId {
     const at = bodies.runs.items.len;
     try body_runs.pack(bodies.arena, &bodies.runs, px);
     const key = try std.mem.concat(bodies.arena, u8, &.{ &.{ w, h }, bodies.runs.items[at..] });
@@ -79,8 +79,12 @@ fn once(bodies: *BodyPacker, px: []const u8, w: Side, h: Side) !u17 {
         return entry.value_ptr.*;
     }
     if (bodies.list.items.len == layout.max_bodies) return error.TooManyBodies;
+    if (at >= body_runs.max_runs) return error.TooManyRuns;
     entry.value_ptr.* = @intCast(bodies.list.items.len);
-    try bodies.list.append(bodies.arena, .{ .at = @intCast(at), .w = w, .h = h });
+    const step = @divExact(at, body_runs.run_step);
+    try bodies.list.append(bodies.arena, .{ .step = @intCast(step), .w = w, .h = h });
+    const past = bodies.runs.items.len % body_runs.run_step;
+    if (past > 0) try bodies.runs.appendNTimes(bodies.arena, 0, body_runs.run_step - past);
     return entry.value_ptr.*;
 }
 
@@ -132,9 +136,21 @@ const Box = struct {
     }
 };
 
-/// the file the game embeds: body_runs.Header, the bodies, their runs
+const object_source = std.fmt.comptimePrint(
+    \\//! the body store as one object, written by tool/bodies.zig
+    \\const store align({d}) = @embedFile("store.bin").*;
+    \\comptime {{
+    \\    @export(&store, .{{ .name = "{s}", .visibility = .hidden }});
+    \\}}
+    \\
+, .{ std.atomic.cache_line, body_runs.symbol });
+
+/// into the folder `path` the store (body_runs.Header, the bodies, their runs), the source of the
+/// object the game links it by, and its head alone, which the game embeds
 pub fn write(bodies: *const BodyPacker, io: std.Io, path: []const u8) !void {
-    const file = try std.Io.Dir.cwd().createFile(io, path, .{});
+    var dir = try std.Io.Dir.cwd().openDir(io, path, .{});
+    defer dir.close(io);
+    const file = try dir.createFile(io, "store.bin", .{});
     defer file.close(io);
     var buf: [4096]u8 = undefined;
     var writer = file.writer(io, &buf);
@@ -144,6 +160,8 @@ pub fn write(bodies: *const BodyPacker, io: std.Io, path: []const u8) !void {
     try writer.interface.writeAll(list);
     try writer.interface.writeAll(bodies.runs.items);
     try writer.interface.flush();
+    try dir.writeFile(io, .{ .sub_path = "store.zig", .data = object_source });
+    try dir.writeFile(io, .{ .sub_path = "head.bin", .data = std.mem.asBytes(&header) });
 }
 
 test "frames of one body are one, each with its own feet; ink past the biggest box is refused" {
@@ -182,6 +200,41 @@ test "frames of one body are one, each with its own feet; ink past the biggest b
     try t.expectEqual(null, try bodies.add(img, cell_at(2), feet));
     for (0..81) |x| img.at(2 * 96 + x, 0).* = image.palette.rgba_of(1);
     try t.expectError(error.BodyTooBig, bodies.add(img, cell_at(2), feet));
+}
+
+test "the last number and the last run step are given out, one more is refused by its name" {
+    const t = std.testing;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    const alloc = arena.allocator();
+    var bodies: BodyPacker = .{ .arena = alloc };
+    // one px less of colour 1 a body: each is another one
+    const tile_of = struct {
+        fn tile_of(clear: usize) [tile * tile]u8 {
+            var px: [tile * tile]u8 = @splat(1);
+            @memset(px[0..clear], 0);
+            return px;
+        }
+    }.tile_of;
+    try t.expectEqual(0, try bodies.once(&tile_of(1), 1, 1));
+    try t.expectEqual(1, try bodies.once(&tile_of(2), 1, 1));
+    const second = bodies.list.items[1];
+    try t.expectEqual(0, second.first_run() % body_runs.run_step);
+
+    try bodies.list.appendNTimes(alloc, second, layout.max_bodies - 3);
+    const last = try bodies.once(&tile_of(3), 1, 1);
+    try t.expectEqual(layout.max_bodies - 1, last);
+    try t.expectError(error.TooManyBodies, bodies.once(&tile_of(4), 1, 1));
+    try t.expectEqual(last, try bodies.once(&tile_of(3), 1, 1));
+    const late: Placed = .{ .body = last, .feet_x = 0, .feet_up = 0 };
+    try t.expectError(error.BodyLaidTooLate, late.low());
+
+    bodies.list.shrinkRetainingCapacity(3);
+    try bodies.runs.resize(alloc, body_runs.max_runs - body_runs.run_step);
+    const end = try bodies.once(&tile_of(5), 1, 1);
+    const at_end = body_runs.max_runs - body_runs.run_step;
+    try t.expectEqual(at_end, bodies.list.items[end].first_run());
+    try t.expectError(error.TooManyRuns, bodies.once(&tile_of(6), 1, 1));
 }
 
 fn cell_at(i: usize) art.Rect {

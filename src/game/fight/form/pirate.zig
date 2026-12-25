@@ -6,6 +6,7 @@ const held_sets = @import("held_sets.zig");
 const BranchRow = @import("../BranchRow.zig");
 const Sounds = @import("../Sounds.zig");
 const fight_form_pirate_flag = @import("pirate/flag.zig");
+const fight_form_pirate_gun = @import("pirate/gun.zig");
 const Spray = @import("../../fx/Spray.zig");
 const pirate_pack = @import("../../art/form/pirate/pack.zig");
 
@@ -31,14 +32,10 @@ pub const frame_ticks = 2;
 pub const swap_ticks = (pirate_pack.loose_frames + 1) * frame_ticks;
 pub const turned_at = pirate_pack.swap_turn * frame_ticks;
 
-// shortcut: a plain blow and a heavy one a hat, until its weapon is built (pirate-gun-game on)
+// shortcut: a plain blow and a heavy one a hat, until its weapon is built (pirate-anchor-game on)
 pub const files = std.EnumArray(Hat, type).init(.{
     .tricorn = fight_form_pirate_flag,
-    .bicorn = plain(.{ .ticks = .{ 12, 6, 8 }, .reach = 24, .damage = 12 }, .{
-        .ticks = .{ 24, 4, 12 },
-        .reach = 26,
-        .damage = 20,
-    }),
+    .bicorn = fight_form_pirate_gun,
     .navy = plain(.{ .ticks = .{ 28, 12, 6 }, .reach = 52, .damage = 14 }, .{
         .ticks = .{ 29, 4, 9 },
         .reach = 34,
@@ -121,12 +118,18 @@ fn plain(comptime light: Blow, comptime heavy: Blow) type {
     };
 }
 
-/// the strip `move` shows under `hat` after `ticks`, and the tick in it
-pub fn pose(hat: Hat, move: combat.Move, gain: usize, ticks: u32) fight_form_pirate_flag.Pose {
+pub const Pose = fight_form_pirate_gun.Pose;
+pub const Look = fight_form_pirate_gun.Look;
+
+/// the strip `move` shows under `hat` after `ticks`, the tick in it and the way it looks
+pub fn pose(hat: Hat, move: combat.Move, gain: usize, ticks: u32, look: Look) Pose {
     const heavy = move == .heavy or move == .heavy2;
-    return .{ .tick = ticks, .move = switch (hat) {
-        .tricorn => return fight_form_pirate_flag.pose(move, gain, ticks),
-        .bicorn => if (heavy) .stamp else .shove,
+    return .{ .tick = ticks, .dir = look.dir, .move = switch (hat) {
+        .tricorn => {
+            const shown = fight_form_pirate_flag.pose(move, gain, ticks);
+            return .{ .move = shown.move, .tick = shown.tick, .dir = look.dir };
+        },
+        .bicorn => return fight_form_pirate_gun.pose(move, gain, ticks, look),
         .navy => if (heavy) .light3 else .light1,
         .feather => if (heavy) .light3 else .light1,
         .scarf => if (heavy) .butt else .stab,
@@ -156,9 +159,10 @@ test "a plain blow's blade is out on the frame its strip lands it" {
     const class = @import("../class.zig");
     const lands = @backingInt(pirate_pack.Flag.hit);
     for (std.enums.values(Hat)) |hat| for ([_]combat.Move{ .light1, .heavy }) |move| {
-        if (hat == .tricorn) continue;
+        if (hat == .tricorn or hat == .bicorn) continue;
         const spec = class.spec(weapon_of(hat), move);
-        const strip = pirate_pack.table.strip(hat, 1, pose(hat, move, 0, 0).move, .right);
+        const look: Look = .{ .dir = .right, .was = .right, .stage = 0 };
+        const strip = pirate_pack.table.strip(hat, 1, pose(hat, move, 0, 0, look).move, .right);
         var at: u32 = 0;
         var out = false;
         for (strip.first..strip.first + strip.count) |frame| {

@@ -1,7 +1,7 @@
 //! solid things in the open that a shot springs back from: a mast's stump, a heap of boulders
 
 const Site = @import("Site.zig");
-const mast = @import("mast.zig");
+const things_mast = @import("mast.zig");
 const land_iron = @import("../../art/land/iron.zig");
 
 // both about 5 tiles from the gunslinger's place, 925 345; 6 tiles to its sides and 3 up and down
@@ -20,7 +20,7 @@ const heap = [_]Boulder{
 };
 
 pub fn lay_all(site: *Site) Site.Error!void {
-    try mast.stump(site, stump_at);
+    try things_mast.stump(site, stump_at);
     try site.claim("a heap of boulders", Site.from(heap_at, heap_foot), .land, .low);
     for (heap) |one| {
         const foot = heap_at.y + one.y;

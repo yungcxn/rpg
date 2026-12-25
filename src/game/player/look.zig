@@ -215,7 +215,7 @@ pub fn frame(player: *const Player) u32 {
     return switch (player.drawn_id()) {
         .pirate => player_form_pirate.shown(player).at,
         .wolf => player_form_wolf.shown(player).at,
-        .human, .cyborg, .vampire, .leopard => frame_of(player, strip(player)),
+        .human, .cyborg, .vampire => frame_of(player, strip(player)),
     };
 }
 
@@ -224,7 +224,7 @@ pub fn stride_half(player: *const Player) u1 {
     const frames = switch (player.drawn_id()) {
         .pirate => player_form_pirate.shown(player).strip.count,
         .wolf => player_form_wolf.shown(player).strip.count,
-        .human, .cyborg, .vampire, .leopard => strip(player).frames,
+        .human, .cyborg, .vampire => strip(player).frames,
     };
     return @intFromBool(frame(player) * 2 >= frames);
 }

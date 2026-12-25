@@ -55,11 +55,12 @@ class Wolf(Act):
         s.over = []; s.now = s.last = None; s.tint = None; s.tremble = 0; s.vx = 0; s.lastx = x; s.breath = 0; s.F = None; s.w = 12; s.high = 22; s.thick = 1.1; s.wave = (); s.mind = {}; s.seen = 0; c.acts.append(s); c.me = s
     @property
     def f(s): return -1 if s.dir == 'left' else 1
+    coat = property(lambda s: beast.COAT or s.level)      # his body's level, s.level is the weapon's: his back, his swell and his own claws go by it
     def live(s):                                    # the pose with the tail's own swing
         if not s.vx and not s.wave: return s.p
         q = Pose(s.p); q.wave = s.wave; q.tail = (q.tail[0] + min(5, abs(s.vx) * 1.1), q.tail[1]) if s.vx else q.tail; return q
     def look(s, name, *a):                          # his level's own part in play: live, step, blow, under, over
-        g = beast.hook(name, s.level); return g(s, *a) if g else None
+        g = beast.hook(name, s.coat); return g(s, *a) if g else None
     def raw(s):
         q = s.live(); now = (s.c.t, len(s.c.sc.frames), s.dir, s.level, q.key(), s.breath, s.key(s))
         if now == s.now: return s.last

@@ -83,10 +83,17 @@ test "every sound has samples, all short but thunder and what is named here" {
             .wolf_howl_howls1_1, .wolf_howl_howls1_2, .wolf_howl_howls1_3 => true,
             .wolf_howl_howls2_1, .wolf_howl_howls2_2, .wolf_howl_howls2_3 => true,
             .wolf_howl_howls3_1, .wolf_howl_howls3_2, .wolf_howl_howls3_3 => true,
+            // the old one of the black pond comes up, goes down and strikes, all slow
+            .pond_back_1, .pond_back_2, .pond_sinks_1, .pond_sinks_2, .pond_slap => true,
+            // a slack cable rings on as the car stands
+            .rope_settle => true,
+            // what the wind does at the shore comes and goes with it
+            .air_coast_sand, .air_coast_sand_b, .air_coast_chop, .air_coast_chop_b => true,
+            .air_coast_tower, .air_harbour_roll, .air_harbour_roll_b, .air_falls_boom => true,
             else => false,
         };
         const most: usize =
-            if (long) audio_synth.rate * 3 else audio_synth.rate * 11 / 10;
+            if (long) audio_synth.rate * 9 / 2 else audio_synth.rate * 11 / 10;
         try std.testing.expect(count > 0 and count < most);
     }
 }

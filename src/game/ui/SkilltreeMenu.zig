@@ -6,6 +6,7 @@ const node = @import("../skilltree/node.zig");
 const Spot = @import("../skilltree/Spot.zig");
 const Skilltree = @import("../Skilltree.zig");
 const fight_form = @import("../fight/form.zig");
+const fight_form_wolf = @import("../fight/form/wolf.zig");
 
 const Menu = @This();
 
@@ -72,6 +73,7 @@ pub fn status(skilltree: *const Skilltree, node_id: node.Id) Status {
     }
     switch (about.needs) {
         .tool => |tool| if (!skilltree.tools.contains(tool)) return .no_tool,
+        .beast => if (!skilltree.beast_found(node_id)) return .no_tool,
         .none, .any_form => {},
     }
     return if (buy == .too_dear) .too_dear else .buyable;
@@ -298,6 +300,34 @@ test "a step goes the way pressed, and a node's parent is one step back toward t
     }
 }
 
+test "the werewolf's buds: room to be read, a step from each to its twig's other one and back" {
+    const t = std.testing;
+    // a bud's box is 26 px wide: nearer than this the two read as one flower
+    const room = 30;
+    for (std.enums.values(node.Id)) |node_id| {
+        const about = node.info(node_id);
+        if (about.branch != .wolf) continue;
+        const spot = spot_of(node_id);
+        for (std.enums.values(node.Id)) |other| {
+            if (other == node_id) continue;
+            const to = spot_of(other);
+            const far = std.math.hypot(to[0] - spot[0], to[1] - spot[1]);
+            if (far < room) {
+                std.debug.print("{s} {s} {d}\n", .{ @tagName(node_id), @tagName(other), far });
+                return error.TooClose;
+            }
+        }
+        const parent = about.parent orelse continue;
+        try t.expect(steps_to(parent, node_id));
+        try t.expect(steps_to(node_id, parent));
+    }
+}
+
+fn steps_to(from: node.Id, to: node.Id) bool {
+    for (dirs) |dir| if (neighbor(from, dir) == to) return true;
+    return false;
+}
+
 test "buying: a held confirm takes the cost on the 20th tick and starts the bloom" {
     const t = std.testing;
     var skilltree: Skilltree = .{ .enhancers = 3 };
@@ -335,12 +365,12 @@ test "a form's branch stays dark until its ring is owned; any ring opens the for
         .enhancers = 200,
         .tools = .initMany(std.enums.values(node.Tool)),
     };
-    try t.expectEqual(Status.dark, status(&skilltree, .claws_1));
+    try t.expectEqual(Status.dark, status(&skilltree, .claws_2));
     try t.expectEqual(Status.dark, status(&skilltree, .red_eyes));
     try t.expectEqual(Status.no_tool, status(&skilltree, .change_fast));
     try t.expectEqual(Status.buyable, status(&skilltree, .blade_root));
     skilltree.owned_forms.insert(.wolf);
-    try t.expectEqual(Status.buyable, status(&skilltree, .claws_1));
+    try t.expectEqual(Status.buyable, status(&skilltree, .claws_2));
     try t.expectEqual(Status.dark, status(&skilltree, .red_eyes));
     try t.expect(status(&skilltree, .change_fast) != .no_tool);
     var menu: Menu = .{ .selected = .red_eyes };
@@ -426,6 +456,27 @@ test "a vampire set's level 2 needs its tool, its level 3 its level 2, and up st
         try t.expectEqual(@as(u16, 0), skilltree.enhancers);
         try t.expectEqual(@as(?node.Id, third), neighbor(second, .{ 0, -1 }));
         try t.expectEqual(@as(?node.Id, second), neighbor(third, .{ 0, 1 }));
+    }
+}
+
+test "the werewolf: a node of a weapon he has not found stays shut, each weapon buys its own" {
+    const t = std.testing;
+    const sets = comptime std.enums.values(fight_form_wolf.Set);
+    inline for (sets) |set| {
+        const second = @field(node.Id, @tagName(set) ++ "_2");
+        const third = @field(node.Id, @tagName(set) ++ "_3");
+        var skilltree: Skilltree = .{ .enhancers = 4, .owned_forms = .initOne(.wolf) };
+        skilltree.beast.set(set, 0);
+        try t.expectEqual(Status.no_tool, status(&skilltree, second));
+        hold_to_buy(&skilltree, second);
+        try t.expectEqual(@as(u16, 4), skilltree.enhancers);
+        skilltree.beast.set(set, 1);
+        for ([_]node.Id{ third, second, third }) |node_id| hold_to_buy(&skilltree, node_id);
+        try t.expectEqual(@as(u16, 0), skilltree.enhancers);
+        for (sets) |other| {
+            const want: u2 = if (other == set) 3 else 1;
+            try t.expectEqual(want, skilltree.beast_levels().get(other));
+        }
     }
 }
 

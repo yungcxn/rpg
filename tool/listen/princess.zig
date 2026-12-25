@@ -9,7 +9,7 @@ const hers: std.EnumSet(sim.recipe.Id) = .initMany(&.{
     .princess_gasp, .princess_swish, .princess_step,
 });
 pub const clips = [_]Clip{
-    .{ .name = "leopard", .form = .leopard, .at = .princess, .script = visit },
+    .{ .name = "pirate", .form = .pirate, .at = .princess, .script = visit },
     .{ .name = "wolf_silent", .at = .princess, .script = visit, .mute = hers },
     .{ .name = "wolf", .at = .princess, .script = visit },
 };

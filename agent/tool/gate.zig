@@ -54,7 +54,9 @@ const lint_steps = [_][]const u8{
 const web_tests = "node --test agent/web/*.test.js";
 const structure = [_][]const u8{
     "zig build px -- structure assets/menu.png 0 0 960 720 13 15",
-    "zig build px -- structure assets/menu.png 0 0 960 470 13 15 wood 2 5 leaf 6 8 9 edge 1 3",
+    "zig build px -- structure assets/menu.png 0 0 960 470 13 15 wood 2 5 leaf 6 8 9 edge 1 3" ++
+        // the skull on the howl's twig
+        " prop 50 429 23 21",
 };
 // the live runs take the ./rpg the build step installed (ctl --no-build)
 const golden = "zig run agent/tool/ctl.zig -- --launch --headless --no-build " ++

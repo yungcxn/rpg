@@ -43,10 +43,10 @@ tick=2400 hour=23.67 x=8160 y=9424 tile=510,590 dir=down mode=idle move=light1 w
 tick=2460 hour=23.73 x=8160 y=9424 tile=510,590 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=1 cam=8008.0,9350.0 view=320.0,180.0 paused=0 held=0 talk=-1 hand=- bag=0 hp=60 stamina=25.0
 tick=2520 hour=23.80 x=8160 y=9424 tile=510,590 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=1 cam=8008.0,9350.0 view=320.0,180.0 paused=0 held=0 talk=-1 hand=- bag=0 hp=60 stamina=25.0
 tick=2520 hour=23.80 x=8160 y=9424 tile=510,590 dir=down mode=idle move=light1 weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=1 cam=8008.0,9350.0 view=320.0,180.0 paused=0 held=0 talk=-1 hand=- bag=0 hp=60 stamina=25.0
-sound rms_db=-27.8 peak_db=-7.5 silent=0.00 clipped=0 clicks=0
+sound rms_db=-28.1 peak_db=-7.7 silent=0.00 clipped=0 clicks=0
 loudness place=field hour=12.0 weather=clear lufs=-30.2
-loudness place=forest hour=12.4 weather=clear lufs=-25.0
-loudness place=water hour=12.8 weather=clear lufs=-23.1
+loudness place=forest hour=12.4 weather=clear lufs=-25.9
+loudness place=water hour=12.8 weather=clear lufs=-25.3
 loudness place=cliff hour=13.2 weather=clear lufs=-23.2
 loudness place=relic hour=13.6 weather=clear lufs=-22.5
 loudness place=field hour=23.0 weather=clear lufs=-23.4

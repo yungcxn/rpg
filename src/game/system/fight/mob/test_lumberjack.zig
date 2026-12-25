@@ -2,7 +2,9 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const Rng = @import("engine:Rng.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
+const world_grid = @import("../../../world/grid.zig");
 const game_overworld = @import("../../../overworld.zig");
 const Game = @import("../../../Game.zig");
 const Grove = @import("../../../entity/Grove.zig");
@@ -139,4 +141,36 @@ test "with a tree left he runs on over a stump, who stands in his way is cut onc
     try t.expect(lost >= entity_mob_lumberjack.run.harm / 2);
     try t.expect(lost < 2 * entity_mob_lumberjack.run.harm);
     try t.expect(game.statuses.stacks(.player, .poison) > 0);
+}
+
+fn in_solid(game: *const Game) bool {
+    return world_grid.Tiles.first_solid_in(&game.solid, game.mobs.base_of(0)) != null;
+}
+
+test "whoever he runs after, he winds up on open ground alone, never in a stump or a tree" {
+    var winds_up: usize = 0;
+    var in_one: usize = 0;
+    for (0..48) |seed| {
+        var game = room(&.{.lumberjack});
+        for (0..1500) |tick| {
+            const roll = Rng.mix(@intCast(tick / 45), @intCast(seed));
+            const off = [2]i32{
+                @as(i32, @intCast(roll % 180)) - 90,
+                @as(i32, @intCast(roll >> 9 & 127)) - 64,
+            };
+            if (tick % 45 == 0) test_util.feet_at(&game, game.mobs.feet(0) + fixed.from_px(off));
+            // a blow while a tree holds him, else a tree more falls by itself
+            if (roll % 3 == 0 and tick % 45 == 20)
+                _ = game.mobs.hit(0, game.mobs.middle(0), 1, 0);
+            game.vitals.health = 100;
+            const was = game.mobs.state[0];
+            game.step(.empty);
+            if (!game.mobs.alive(0)) break;
+            if (game.mobs.state[0] != .windup or was == .windup) continue;
+            winds_up += 1;
+            in_one += @intFromBool(in_solid(&game));
+        }
+    }
+    try t.expect(winds_up > 400);
+    try t.expectEqual(0, in_one);
 }

@@ -27,7 +27,6 @@ pub const items = struct {
     pub const moon_ring = cell.at(5, 47);
     pub const plated_ring = cell.at(6, 47);
     pub const blood_ring = cell.at(7, 47);
-    pub const animal_ring = cell.at(8, 47);
     pub const salt_ring = cell.at(191, 45);
     pub const thunder_scroll = cell.at(9, 47);
     pub const fire_scroll = cell.at(10, 47);
@@ -76,6 +75,8 @@ pub const things = struct {
     pub const thorns = cell.at(3, 50);
     pub const mushrooms = cell.glowing(cell.at(4, 50));
     pub const firefly = cell.glowing(cell.at(5, 50));
+    // a golden leaf as it turns: slanting, level, on edge
+    pub const gold_leaf = [3]u32{ cell.at(15, 50), cell.at(16, 50), cell.at(17, 50) };
     pub const cable = cell.glowing(cell.anim(6, 50, 2, 6, false));
     // the Hedgecutter's hedge wall around the bramble (flora.brambles[0]): it rises, then dries
     pub const hedge_rise = [2]u32{ cell.at(8, 50), cell.at(9, 50) };

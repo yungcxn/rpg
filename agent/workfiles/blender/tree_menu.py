@@ -187,7 +187,7 @@ def kink(ctrl, gnarl, seed):
 
 def tube(name, ctrl, r0, r1, mat, bark=1.0, seed=1, flare=0.0, power=1.0, bumps=(),
          flat=1.0, cap=True, step=2.0, segs=None, front_only=None, gnarl=0.0, collar=0.18,
-         sink=None, grow=None, taper=None):
+         sink=None, grow=None, taper=None, fade=None):
     ctrl = kink(ctrl, gnarl, seed)
     at = spline(ctrl, step)
     if sink is not None:
@@ -219,6 +219,9 @@ def tube(name, ctrl, r0, r1, mat, bark=1.0, seed=1, flare=0.0, power=1.0, bumps=
         if grow is not None:
             jag = 16 * (vnoise(th * 2.2, seed + 40) - 0.5) + 6 * (vnoise(th * 7, seed + 41) - 0.5)
             r *= 0.8 + 0.26 * smooth(grow[0] + jag, grow[1] + jag, s)
+        if fade is not None:
+            jag = 90 * (vnoise(th * 1.7, seed + 42) - 0.5) + 60 * (vnoise(th * 8, seed + 43) - 0.5)
+            r *= 1 - 0.3 * smooth(fade[0] + jag, fade[1] + jag, s)
         for bs, br, bw in bumps:
             r += br * math.exp(-((s - bs) / bw) ** 2) * max(0.0, math.cos(th - 4.2)) ** 0.5
         if bark > 0 and r > 2.2:
@@ -1160,60 +1163,200 @@ def cyborg():
         tube(f"cyb_main_cable{k}", ctrl, 1.9, 1.6, "cable", bark=0, segs=8)
 
 
+def nearest_s(pts, sx, sy):
+    best, acc = (1e9, 0.0), 0.0
+    for a, b in zip(pts, pts[1:]):
+        acc += math.dist(a, b)
+        x, y = screen(b)
+        best = min(best, (math.hypot(x - sx, y - sy), acc))
+    return best[1]
+
+
+WOLF_TO, WOLF_POWER = 1.6, 0.7
+# over the join, so the dark under the bough runs out into the trunk in strokes
+WOLF_KNIT = (((384, 489), (410, 496), (428, 501), (446, 504)),
+             ((384, 494), (409, 503), (425, 510), (438, 521)),
+             ((388, 499), (408, 509), (417, 520), (423, 538)))
+
+
+# a strand of bark over both woods at a join, seen as far as it stands out of them
+def knit(name, way, r0, seed):
+    trunk, bough = WOOD[0], WOOD[-1]
+    at = []
+    for k, (x, y) in enumerate(way):
+        # the bough is wider here than its host radius says: its collar
+        out_of = r0 * (-1.6, 1.1, 0.4, -0.2)[k]
+        at.append(M(x, y, min(surface_depth(h, M(x, y)) for h in (trunk, bough)) - out_of + 1))
+    kept = len(WOOD)
+    tube(name, at, r0, 0.8, "bark", seed=seed, power=0.8, collar=0.0)
+    del WOOD[kept:]
+
+
 def wolf():
-    ctrl = [M(452, 494, -12), M(392, 476, -16), M(330, 462, -20), M(272, 452, -22)]
-    out = exit_s(spline(ctrl))
-    pts = tube("bough_wolf", ctrl, 26, 11, "bark", seed=130, flare=0.3, sink=4, power=0.7,
-               gnarl=0.1)
-    tube("bough_wolf_fur", ctrl, 26, 11, "bark_fur", seed=130, flare=0.3, sink=4, power=0.7,
-         gnarl=0.1, collar=0.0, grow=(out + 26, out + 60))
+    # one leader from the trunk to its tip: no fork where all twigs start in one point
+    ctrl = [M(452, 494, -12), M(392, 476, -16), M(330, 462, -20), M(272, 452, -22),
+            M(222, 455, -22), M(170, 466, -22), M(122, 466, -22), M(86, 480, -22),
+            M(62, 502, -22), M(40, 514, -22), M(16, 509, -22)]
+    out = exit_s(spline(ctrl[:4]))
+    shape = {"seed": 130, "flare": 0.3, "sink": 4, "power": WOLF_POWER, "gnarl": 0.1}
+    pts = tube("bough_wolf", ctrl, 26, WOLF_TO, "bark", taper=(14, 0.9), **shape)
+    # the dark of the fur sinks back into the wood toward the tip, in tongues as it came out of it
+    tube("bough_wolf_fur", ctrl, 26, WOLF_TO, "bark_fur", collar=0.0, grow=(out + 26, out + 60),
+         fade=(255, 325), taper=(100, 0.5), **shape)
+    for k, way in enumerate(WOLF_KNIT):
+        knit(f"wolf_knit{k}", way, 4.6 - 0.5 * k, 170 + k)
     L0 = length(pts)
-    for k in range(int((L0 - out - 32) / 11) + 1):
+
+    def bough_r(s):
+        return 26 + (WOLF_TO - 26) * (s / L0) ** WOLF_POWER
+
+    for k in range(int((L0 - out - 110) / 11) + 1):
         s = out + 30 + k * 11
-        grown = 0.4 + 0.6 * smooth(out + 26, out + 64, s)
         q, t = at_s(pts, s)
-        r = 26 + (11 - 26) * ((s / L0) ** 0.7)
-        for j in range(3):
+        r = bough_r(s)
+        grown = (0.4 + 0.6 * smooth(out + 26, out + 64, s)) * smooth(0, 14, r)
+        for j in range(3 if s < 186 else 1):
             lift = (0.95, 0.6, 0.2)[j]
             up = (0, -r * (0.3 + 0.35 * j), r * lift)
             base = add(q, up)
-            ln = (14 + 6 * hash1(k * 3 + j, 8)) * grown
+            ln = (14 + 6 * hash1(k * 3 + j, 8)) * grown * (1 - 0.6 * smooth(140, 186, s) * (j > 0))
             tipp = add(base, add(mul(t, -ln), (0, -2, 4 - 3 * j)))
             cone(f"wolf_tuft{k}_{j}", base, tipp, (4.2 - 0.6 * j) * (0.5 + 0.5 * grown), "tuft")
     for g, s in enumerate((52, 128)):
         q, t = at_s(pts, s)
-        r = 26 + (11 - 26) * ((s / L0) ** 0.7)
+        r = bough_r(s)
         for k in range(3):
             a = add(q, (-8 + k * 6, -r - 1, r * 0.55))
             b = add(q, (4 + k * 6, -r - 1, -r * 0.55))
             rod(f"wolf_claw{g}_{k}", a, b, 1.4, "gouge")
-    tips = {
-        "scariness": [(272, 452), (240, 420), (208, 396), (182, 380)],
-        "howl": [(272, 452), (230, 450), (188, 446), (152, 446)],
-        "claws": [(272, 452), (240, 482), (212, 506), (188, 520)],
+    # his body first, then a twig a weapon in the order he changes them (fight/form/wolf.zig Set),
+    # the ring's is the leader's own end: way from the bough on, radius, its two spots
+    twigs = {
+        "scariness": ([(274, 452), (240, 420), (208, 396), (182, 380)], 8.5, 0.42, 0.97),
+        "claws": ([(388, 476), (386, 506), (375, 528), (354, 546)], 8.0, 0.52, 0.96),
+        "night": ([(300, 456), (303, 480), (318, 498), (344, 503)], 6.0, 0.45, 0.96),
+        "jaw": ([(256, 454), (236, 481), (211, 504), (179, 509)], 6.5, 0.38, 0.97),
+        "tree": ([(214, 457), (190, 438), (170, 430), (147, 428)], 5.6, 0.44, 0.96),
+        "bone": ([(166, 466), (146, 482), (139, 506), (158, 533)], 5.2, 0.38, 0.96),
+        "howl": ([(114, 466), (90, 454), (64, 450), (38, 434)], 4.6, 0.40, 0.96),
     }
-    for name, ctrl in tips.items():
-        p = tube(f"wolf_{name}", [M(x, y, -22) for x, y in ctrl], 8.5, 3, "bark",
-                 seed=140 + len(name), taper=(10, 1.0))
+    for name, (way, r0, first, last) in twigs.items():
+        q, _ = at_s(pts, nearest_s(pts, *way[0]))
+        r1 = 3.0 if name == "scariness" else 1.8
+        shape = {"seed": 140 + len(name), "power": 0.8, "flare": 0.5, "taper": (10, 1.0)}
+        way = [q] + [M(x, y, -23) for x, y in way[1:]]
+        p = tube(f"wolf_{name}", way, r0, r1, "bark", **shape)
+        if name == "night":
+            tube("wolf_night_dark", way, r0, r1, "bark_dark", collar=0.0, grow=(14, 34), **shape)
         L = length(p)
-        first, second = ((f"{name}_2", f"{name}_3") if name != "claws" else ("claws_1", "claws_2"))
-        node(first, "wolf", p, 32)
-        node(second, "wolf", p, L - 3, prev=first)
+        node(f"{name}_2", "wolf", p, L * first)
+        node(f"{name}_3", "wolf", p, L * last, prev=f"{name}_2")
+        mid = L * (first + last) / 2
+        wolf_thing(name, p, mid, r0 + (r1 - r0) * (mid / L) ** 0.8)
+    tip = nearest_s(pts, 68, 497)
+    node("ring_2", "wolf", pts, tip)
+    node("ring_3", "wolf", pts, L0 - 2, prev="ring_2")
+    mid = (tip + L0) / 2
+    wolf_thing("ring", pts, mid, bough_r(mid))
+
+
+# what tells the twigs apart, between the two buds: fur (his body), claws on a cord, night that drips
+# off dark wood, an iron jaw, the only leaves, a bone on a cord, three hollow reeds the wind howls in,
+# a wreath of grass with seven tufts
+def wolf_thing(name, p, mid, r):
+    L = length(p)
+    q, t = at_s(p, mid)
+    low = norm(cross(t, (0, 1, 0)))
+    if low[2] > 0:
+        low = mul(low, -1)
+
+    def ring_at(c, radius, a, d=0.0):
+        return add(c, (radius * math.cos(a), d, radius * math.sin(a)))
+
+    if name == "scariness":
         for k in range(int((L - 10) / 7)):
             sk = 8 + k * 7
-            q, t = at_s(p, sk)
-            r = 8.5 - 5.5 * sk / L
+            c, tt = at_s(p, sk)
+            rr = 8.5 - 5.5 * sk / L
             j = k % 2
-            base = add(q, (0, -r * (0.3 + 0.35 * j), r * (0.95 - 0.3 * j)))
-            ln = (10 + 4 * hash1(k, len(name))) * (1 - 0.45 * sk / L)
-            tip = add(base, add(mul(t, -ln), (0, -2, 5 - 2.5 * j)))
-            cone(f"wolf_{name}_tuft{k}", base, tip, 3.4 - 1.4 * sk / L, "tuft")
-        q, t = at_s(p, L * 0.5)
-        for k in range(3):
-            a = add(q, (-4 + k * 3.5, -9, 5))
-            b = add(q, (1 + k * 3.5, -9, -5))
-            rod(f"wolf_{name}_claw{k}", a, b, 0.9, "gouge")
-    mass("wolf_back", 200, 430, 50, 40, "leaf_deep", 620, clumps=4)
+            base = add(c, (0, -rr * (0.3 + 0.35 * j), rr * (0.95 - 0.3 * j)))
+            ln = (10 + 4 * hash1(k, 9)) * (1 - 0.45 * sk / L)
+            cone(f"wolf_body_tuft{k}", base, add(base, add(mul(tt, -ln), (0, -2, 5 - 2.5 * j))),
+                 3.4 - 1.4 * sk / L, "tuft")
+    elif name == "claws":
+        c, _ = at_s(p, mid - 8)
+        peg = add(c, (1.0, -r * 0.5, -r + 0.8))
+        bow = [add(peg, (dx, -0.4, dz)) for dx, dz in ((0, 0), (0.6, -3.6), (5.4, -5.0),
+                                                       (10.0, -3.0), (8.0, 2.4), (3.0, 4.0))]
+        tube("wolf_claws_cord", bow, 0.5, 0.5, "rope", bark=0, seed=143)
+        for k, (dx, dz, ln) in enumerate(((0.2, -3.4, 8.0), (5.2, -5.0, 9.5), (10.4, -3.2, 7.5))):
+            top = add(peg, (dx, -1.0, dz + 0.8))
+            tube(f"wolf_claws_claw{k}", [top, add(top, (0.8, -0.2, -ln * 0.5)),
+                                         add(top, (-1.6, -0.2, -ln))], 1.6, 0.4, "thorn",
+                 bark=0, seed=144 + k)
+    elif name == "night":
+        for k, (at, ln) in enumerate(((-8, 6.0), (-2, 11.0), (4, 7.5))):
+            c, _ = at_s(p, mid + at)
+            base = add(c, (0, -0.5, -r * 0.6))
+            cone(f"wolf_night_drip{k}", base, add(base, (0, 0, -ln - r * 0.4)), 1.7,
+                 "vampire_ink")
+        for k, (at, up) in enumerate(((-11, 0.3), (5, 0.2))):
+            c, _ = at_s(p, mid + at)
+            blob(f"wolf_night_star{k}", add(c, (0, -r - 0.8, r * up)), 1.1, "paint_snow")
+    elif name == "jaw":
+        peg = add(q, (4.0, -0.5, -r + 0.4))
+        hinge = add(peg, (1.0, -0.6, -9.5))
+        rod("wolf_jaw_chain", peg, hinge, 0.55, "iron")
+        for side, way in ((1, 154), (-1, 216)):
+            bar = [add(hinge, (d * math.cos(math.radians(way + side * b)), 0,
+                               d * math.sin(math.radians(way + side * b))))
+                   for d, b in ((0, 0), (5, -12), (10, -4), (15, 6))]
+            path = tube(f"wolf_jaw_bar{side}", bar, 1.9, 1.3, "sheet_rust", bark=0, seed=141,
+                        segs=8)
+            for k in range(3):
+                c, tt = at_s(path, 5.2 + 4.2 * k)
+                inward = mul(norm(cross(tt, (0, 1, 0))), side)
+                cone(f"wolf_jaw_tooth{side}{k}", add(c, mul(inward, 0.6)),
+                     add(c, mul(inward, 4.6)), 1.25, "paint_snow")
+        blob("wolf_jaw_hinge", hinge, 2.4, "iron", squash=(1, 1, 1))
+    elif name == "tree":
+        mass("wolf_tree_leaves", 146, 425, 31, 8, "leaf", 623, start=p[-1], clumps=5)
+    elif name == "bone":
+        peg = add(q, (-r * 0.6, -r * 0.5, 0))
+        top = add(peg, (-1.6, -0.4, -6))
+        rod("wolf_bone_cord", peg, top, 0.45, "rope")
+        foot = add(top, (-1.6, 0, -12))
+        rod("wolf_bone_shaft", top, foot, 1.3, "ivory")
+        for k, (c, way) in enumerate(((top, 1), (foot, -1))):
+            for side in (1, -1):
+                blob(f"wolf_bone_knob{k}{side}", add(c, (1.5 * side, -0.2, 0.7 * way)), 1.7,
+                     "ivory", squash=(1, 1, 1))
+    elif name == "howl":
+        howl_sign(q, r)
+    elif name == "ring":
+        c = add(q, (0, 0, -9.0))
+        loop = [ring_at(c, 7.0, math.radians(a), -r - 1.6 * math.sin(math.radians(a)))
+                for a in range(0, 361, 15)]
+        tube("wolf_ring_wreath", loop, 1.9, 1.9, "rope", bark=0, seed=142, segs=8)
+        for k in range(7):
+            a = 2 * math.pi * (k + 0.75) / 7
+            cone(f"wolf_ring_tuft{k}", ring_at(c, 6.8, a, -r - 1.2),
+                 ring_at(c, 12.0, a - 0.4, -r - 1.4), 1.9, "tuft")
+
+
+def howl_sign(q, r):
+    def on(x, z):
+        return add(q, (x, -1, r + z - 2.5))
+    for k, x in enumerate((1.5, 6.5)):
+        rod(f"wolf_howl_peg{k}", add(q, (x, -1, -1)), on(x, 3), 1.0, "wood_end")
+    blob("wolf_howl_skull", on(5.0, 4.6), 4.6, "ivory", squash=(1.1, 0.8, 0.9))
+    tube("wolf_howl_snout", [on(3.4, 6.6), on(0, 11.0), on(-2.6, 17.0)], 3.0, 1.5, "ivory",
+         bark=0, seed=1)
+    tube("wolf_howl_chin", [on(2.0, 3.0), on(-3.4, 5.6), on(-8.6, 11.0)], 1.7, 0.8, "ivory",
+         bark=0, seed=1)
+    blob("wolf_howl_eye", on(3.0, 7.4), 1.5, "vampire_ink", squash=(1, 3.0, 1))
+    blob("wolf_howl_nose", on(-2.0, 16.2), 0.9, "vampire_ink", squash=(1, 3.0, 1))
+    cone("wolf_howl_fang", on(-3.6, 14.6), on(-6.0, 13.4), 0.9, "paint_snow")
 
 
 def vampire():

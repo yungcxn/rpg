@@ -56,7 +56,7 @@ memcpy src/engine/Audio.zig Audio.sink_write 1
 memcpy src/engine/Audio.zig Audio.start 1
 memcpy src/engine/Audio.zig Audio.start_sink 2
 memcpy src/engine/Renderer/Base.zig Base.instance_extensions 1
-memcpy src/engine/Renderer/mem.zig mem.FrameUbo.write 1
+memcpy src/engine/Renderer/mem.zig mem.FrameBuffer.write 1
 memcpy src/engine/Renderer/Probe.zig Probe.finish 1
 memcpy src/engine/Renderer/Resources.zig Resources.upload 1
 memcpy src/engine/Renderer/vk_result.zig vk_result.require_success 1

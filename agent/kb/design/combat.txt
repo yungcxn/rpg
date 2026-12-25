@@ -4,7 +4,7 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   subtle ("dont exaggerate"), rich but readable juice (2026-11-29); numbers live in the
   comptime table, src/game/fight/combat.zig (stamina, ticks, mana, hit stop), and test/walk.zig.
 - moves are a comptime table, a weapon class its deltas on a shared archetype flattened at
-  comptime, a Form (human, wolf, cyborg, vampire, leopard) is data (m1 architecture B,
+  comptime, a Form (human, wolf, cyborg, vampire, pirate) is data (m1 architecture B,
   2026-12-03); all classes get full move sets from the start; classes: rusty sword,
   great sword, saber, then spear, twin daggers, maul, chain (2026-12-04, all four).
 - light chain per class (saber 4, sword 3, great 2), a heavy chains into a second heavy;
@@ -88,6 +88,9 @@ statuses (the user 2026-12-07, q and a; none built yet):
   berserker, cursed swordsman, bees, skeleton, wolves; never named rage, "thats misleading due to us
   having annoying in game". No bleed: who cuts you open gives poison, "blood is a vamp mechanic". No
   dread: fear is slow (headless, hag).
+- lift, a new shared stack (the user 2026-12-25, q and a; not built): the alien's Plumb gives it to
+  foes, up to 3, the kite's sweep gives you 1: about a second you hang a little over the ground,
+  slide on the way you moved and turn slowly; the roll still works, the way out.
 - on you, as built (the session's numbers 2026-12-23, open to the user's word): burn and poison take
   a third of what they take from a mob, so a burn stack left alone costs a half heart and poison
   spares who stands still; slow takes a quarter of walk, run and attacks a stack, never of the roll

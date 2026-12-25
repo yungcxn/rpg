@@ -13,7 +13,7 @@ idea trees: silhouette, movement, state, moves, the moment (a recommended)
 - b the spring: slim, the front legs stretched far ahead, the belly a small drop. One line, itself
   the arrow: it holds the line, walks backwards, the line goes taut; let go it shoots along it
   through everything, bites, hangs on the far end. State the pull 0 to 5, seen in the line and the
-  legs. "I am the arrow." Near the leopard's bounds.
+  legs. "I am the arrow."
 - c the stalker: short thick furry legs, a square head, two great eyes. No web. It moves only while
   nobody looks: a lamp turning its way freezes it as a tuft of grass; near enough, a leap on to the
   back, and it rides the foe, biting. State how near it came unseen, 0 to 5, its body sinking lower.

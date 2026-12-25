@@ -11,7 +11,6 @@ const player_look = @import("player/look.zig");
 pub const Mode = enum { idle, walk, run, roll, attack, morph, swap };
 const Form = @import("player/Form.zig");
 const fight_form = @import("fight/form.zig");
-const bound = @import("player/bound.zig");
 const art_player = @import("art/player.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const fixed = @import("engine:fixed.zig");
@@ -31,6 +30,7 @@ const player_pace = @import("player/pace.zig");
 const CameraLag = @import("player/CameraLag.zig");
 const Blood = @import("player/Blood.zig");
 const Beast = @import("player/Beast.zig");
+const fight_form_wolf = @import("fight/form/wolf.zig");
 const player_form_wolf = @import("player/form/wolf.zig");
 
 pub const morph_in_ticks = 40;
@@ -150,6 +150,10 @@ pub const Niche = struct {
     gone: bool = false,
     // ticks the last hold ran before it was let go
     held_ticks: u16 = 0,
+    // the way he looked before the gun's leap turned him, what it is loaded with or goes off by
+    // (system/weapon/Gun.zig)
+    turned_from: ?SheetStrip.Dir = null,
+    loads: u2 = 0,
 };
 
 /// the black water the hat goes through closes where it lay once he has straightened up, a few
@@ -264,6 +268,9 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
     const unheard = if (self.lags) self.events.pressed else null;
     self.lags = false;
     self.arms.guard.lower();
+    const lifted = self.arms.lift;
+    const aside = self.arms.aside;
+    const looked = self.arms.looks;
     self.arms.lift = 0;
     self.arms.aside = .{ 0, 0 };
     self.arms.looks = null;
@@ -308,7 +315,6 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
 
     switch (self.mode) {
         .roll => {
-            bound.step(self, input.x, input.y);
             self.move_by(self.roll_vel + @Vector(2, i32){ input.carry, 0 }, solid);
             self.remember_trail();
             self.mode_ticks += 1;
@@ -318,7 +324,13 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
         },
         .attack => {
             self.lags = !input.acts;
-            if (self.lags) return;
+            // its weapon does not step either: how it holds him stays
+            if (self.lags) {
+                self.arms.lift = lifted;
+                self.arms.aside = aside;
+                self.arms.looks = looked;
+                return;
+            }
             const goes_on = self.attack_tick(input, solid);
             // a held move is a step, no blow
             const twice = input.twice and goes_on and self.mode == .attack and
@@ -384,6 +396,12 @@ fn own_press(self: *const Player, press: combat.Press) combat.Press {
 pub fn releases(self: *const Player) bool {
     if (!self.shape().arms) return false;
     return self.keys().?.light.loads;
+}
+
+/// an arm's load not gone off yet, still held or let go
+pub fn shot_waits(self: *const Player) bool {
+    const loaded = self.arms.charge > 0 or self.arms.release_stage != null;
+    return loaded and self.releases();
 }
 
 /// what the attack keys of an arm, the pirate's or the werewolf's weapon do, null for any other
@@ -526,7 +544,9 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
     self.mode_ticks += 1;
     if (self.keys()) |own| if (self.hold and self.mode_ticks == move_spec.windup) {
         const key = if (self.hold_heavy) own.heavy else own.light;
-        if (key.hold) |held| if (self.form != .wolf or self.beast.holds(held)) {
+        const from_here = (key.hold_from == null or key.hold_from == self.move) and
+            (self.form != .wolf or self.beast.holds(key.hold orelse self.move));
+        if (key.hold) |held| if (from_here) {
             self.follow(held);
             self.hold = true;
             self.events.started = held;
@@ -598,6 +618,7 @@ fn holding(
         if (self.begin(input, null, solid)) return true;
     }
     const drained = input.tired and move_spec.niche.drain > 0;
+    if (self.mode_ticks < key.hold_least) return true;
     if (move_spec.niche.turns) {
         if (!self.beast.round_over(self.mode_ticks, self.gain)) return true;
         if (self.hold and !drained and self.beast.holds(self.move)) {
@@ -746,7 +767,7 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
     } else if (input.cycle_right and self.shape().sets == .wolf) {
         if (self.beast.changes()) {
             self.set_mode(.swap);
-            self.mode_ticks = self.beast.leaves_from(player_form_wolf.level(self));
+            self.mode_ticks = self.beast.leaves_from();
             return self.takes_up();
         }
     } else if (input.cycle_right and swaps_weapon) {
@@ -798,15 +819,15 @@ fn swap_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) 
 // too (hurt.zig), the key once more goes on to the one after; an attack key waits for its end
 fn beast_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) bool {
     const beast = &self.beast;
-    const level = player_form_wolf.level(self);
+    const levels = beast.held.levels;
     if (input.cycle_right) {
         const after = beast.held.after(beast.change.to);
-        self.mode_ticks = beast.change.again(self.mode_ticks, level, after);
+        self.mode_ticks = beast.change.again(self.mode_ticks, levels, after);
         self.takes_up();
         return true;
     }
     if (self.buffered == .roll and self.begin(input, null, solid)) return true;
-    self.mode_ticks = beast.change.next_tick(self.mode_ticks, level) orelse {
+    self.mode_ticks = beast.change.next_tick(self.mode_ticks, levels) orelse {
         self.set_mode(.idle);
         return false;
     };
@@ -815,7 +836,9 @@ fn beast_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid)
 }
 
 fn takes_up(self: *Player) void {
-    self.beast.takes_up(self.mode_ticks, player_form_wolf.level(self));
+    self.beast.takes_up(self.mode_ticks);
+    const held = self.beast.held;
+    self.gain = fight_form_wolf.level_of(held.levels, held.set) - 1;
 }
 
 fn swap_arm(self: *Player, from: arm_band.Arm) void {
@@ -1124,8 +1147,8 @@ pub fn form_drain(self: *const Player) i32 {
     const drain = self.shape().drain;
     const tenths: i32 = switch (self.form) {
         .vampire => @intCast(self.coat_index()),
-        .wolf => player_form_wolf.level(self) - 1,
-        .human, .cyborg, .leopard, .pirate => return drain,
+        .wolf => player_form_wolf.body_level(self) - 1,
+        .human, .cyborg, .pirate => return drain,
     };
     return @divExact(drain * (10 - tenths), 10);
 }
@@ -1390,7 +1413,5 @@ test {
     _ = @import("player/form/test_cyborg.zig");
     _ = @import("player/test_morph.zig");
     _ = @import("player/test_look.zig");
-    _ = @import("player/form/test_leopard.zig");
-    _ = bound;
     _ = CameraLag;
 }

@@ -13,8 +13,14 @@ const feet_out = @extern(*addrspace(.output) f32, .{
     .decoration = .{ .location = 4 },
 });
 
+// what a thinned sprite's shade leaves out with it (sprite.zig look_of)
+const look_out = @extern(*addrspace(.output) u32, .{
+    .name = "look",
+    .decoration = .{ .location = 5 },
+});
+
 export fn main() callconv(.spirv_vertex) void {
-    const s = sprite.buffer.items[spv.instance_index - 1];
+    const s = sprite.given();
     const at_corner = sprite.corner(spv.vertex_index);
     const cx = at_corner[0];
     const cy = at_corner[1];
@@ -74,6 +80,7 @@ export fn main() callconv(.spirv_vertex) void {
     sprite.uv_out.* = if (block) block_uv else uv;
     sprite.origin_out.* = origin;
     feet_out.* = feet[1];
+    look_out.* = if (block) 0 else sprite.look_of(s.cell);
     sprite.org_out.* = if (block)
         s.cell
     else

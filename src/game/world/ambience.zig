@@ -12,6 +12,7 @@ const audio_sfx = @import("../audio/sfx.zig");
 const weather = @import("weather.zig");
 
 const ambience_bed = @import("ambience/bed.zig");
+const ambience_place = @import("ambience/place.zig");
 const caller = @import("ambience/caller.zig");
 
 const Heard = @import("ambience/Heard.zig");
@@ -50,7 +51,7 @@ const woodpecker_every = 14;
 const woodpecker_near = 40;
 const woodpecker_step = 18;
 const frog_far: f32 = 190;
-const cicada_far = [2]u32{ 70, 200 };
+const cicada_far = [2]u32{ 140, 230 };
 const ping_every = 6;
 const creak_every = 14;
 
@@ -308,23 +309,16 @@ pub fn sounds(where: Where) Heard {
 
     ambience_bed.set_beds(&out, where, blow);
     out.room = ambience_bed.room_of(where.near);
+    ambience_place.sounds(&out, where, blow);
 
     const fog = where.weather.of(.fog);
-    if (fog > 0) {
-        const keep = 1 - fog_muffle * fog;
-        for (out.shots.entries[0..out.shots.len]) |*s| s.gain = muffled(s.gain, keep);
-        for (&out.levels.values) |*l| l.gain = muffled(l.gain, keep);
-        for (out.calls.items[0..out.calls.len]) |*call| call.gain = muffled(call.gain, keep);
-    }
+    if (fog > 0) out.muffle(1 - fog_muffle * fog);
     return out;
-}
-
-fn muffled(gain: u8, by: f32) u8 {
-    return @intFromFloat(@as(f32, @floatFromInt(gain)) * by);
 }
 
 test {
     _ = ambience_call;
+    _ = ambience_place;
     _ = @import("ambience/test_call.zig");
     _ = @import("ambience/test_bed.zig");
 }

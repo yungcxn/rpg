@@ -12,7 +12,7 @@ def one(job):
 if __name__ == '__main__':
     hat = sys.argv[1]; a = sys.argv[2:]; look = a[a.index('look') + 1:] if 'look' in a else None; rx = a[0] if a and a[0] != 'look' else '.'
     m = importlib.import_module(hat); jobs = [(hat, n, l) for n in m.SCENES for l in m.LEVELS.get(n, (1, 2, 3)) if re.search(rx, f'{n}_{l}')]
-    with ProcessPoolExecutor(10) as ex: print(' | '.join(ex.map(one, jobs)))
+    with ProcessPoolExecutor(int(os.environ.get("N", 10))) as ex: print(' | '.join(ex.map(one, jobs)))
     if look:
         ims = []; W0 = 176
         for _, n, l in jobs:

@@ -21,3 +21,10 @@ flatnormals 41 2 18 2
 flatnormals 41 37 27 1
 flatnormals 0 63 32 2
 flatnormals 113 0 16 1
+flatnormals 0 96 25 2
+flatnormals 56 59 22 1
+flatnormals 59 60 8 1
+flatnormals 79 60 1 1
+flatnormals 59 61 15 1
+flatnormals 58 62 10 1
+flatnormals 78 62 10 1

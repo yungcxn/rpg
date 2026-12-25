@@ -20,7 +20,7 @@ din: FlagDin = .{},
 // where the run began, the foes its point has met
 run_from: @Vector(2, i32) = .{ 0, 0 },
 run_met: Mobs.Set = .empty,
-// the move's tick acted on last: a hit stop holds his tick, not the systems'
+// the move's tick acted on last: a ledge or a grip holds his tick, not the systems'
 seen: ?Seen = null,
 
 const Flag = @This();

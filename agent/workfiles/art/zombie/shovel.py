@@ -64,12 +64,15 @@ def shovel_px(L, ang, flat=1.0, t=0, heap=0, short=1.0, bones=True):
         if s1 < 1.9 and int(u) % 5 == 1 and s1 > .9 or s2 < 1.7 and int(v + 20) % 5 == 2: return 's' if v < 0 else 'o'      # rivets
         if a == 2 and b == 1 and int(u + v) % 7 == 0: return 'k'
         return rust(u * .7, v * .7 + 60, 11 + a * 3 + b, (.16, .02, -.14)[a] - .06 * b)
+    for fn, box in ((shaft, (max(-top + 6, b0 + 8), 7)), (blade, (b1 + 2, W + 2))): px = shape(fn, ang, box); out.update(ink(px)); out.update(px)
+    return laden(out, L, ang, flat, heap, short, bones)
+def laden(out, L, ang, flat=1.0, heap=0, short=1.0, bones=True):      # what lies on the blade, laid onto its px; onto none: the heap alone
+    q = LV[L]; b0, b1 = q['blade']
     n = min(3, math.ceil(heap)); lies = abs(math.sin(math.radians(ang))) < .7
     def load(u, v):                                   # what lies on it, blade upright: earth, held by nothing but its own weight
         u /= short; v = v / flat; r = (0, 3.4, 4.8, 6.2)[n] * (.8 + .16 * L); m = math.hypot((u - (b0 + b1) / 2 - 1) * .8, v) + 1.3 * noise2(int(u), int(v), 9)
         return soil(int(u), int(v), 5) if m < r else None
-    G = [(shaft, (max(-top + 6, b0 + 8), 7)), (blade, (b1 + 2, W + 2))] + ([(load, (b1, 9))] if heap > 0 and not lies else [])
-    for fn, box in G: px = shape(fn, ang, box); out.update({q: 'k' for q in ink(px) if q not in out or fn is not load}); out.update(px)
+    if heap > 0 and not lies: px = shape(load, ang, (b1, 9)); out.update({q: 'k' for q in ink(px) if q not in out}); out.update(px)
     high = (0, 3.5, 6, 8.5)[n] * (.8 + .16 * L)
     if heap > 0 and lies:                             # blade level: a heap that stands up off it, the grass still on its top
         c, s_ = math.cos(math.radians(ang)), math.sin(math.radians(ang)); q = ((b0 + b1) / 2 + 1) * short; mx, my = c * q, s_ * q; w = (0, 4.5, 6.5, 8.5)[n] * (.8 + .16 * L); H = {}

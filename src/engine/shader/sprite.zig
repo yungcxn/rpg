@@ -12,10 +12,21 @@ pub const sheet = @extern(*addrspace(.constant) fetch.Image(u32), .{
     .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_sheet } },
 });
 
-pub const buffer = @extern(*addrspace(.uniform) layout.Sprites, .{
-    .name = "sprites",
-    .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_sprites } },
+const place_in = @extern(*addrspace(.input) @Vector(2, f32), .{
+    .name = "place",
+    .decoration = .{ .location = layout.location_place },
 });
+const words_in = @extern(*addrspace(.input) @Vector(2, u32), .{
+    .name = "words",
+    .decoration = .{ .location = layout.location_words },
+});
+
+/// the sprite of this instance; the map's, instance 0, holds nothing
+pub fn given() layout.Sprite {
+    const place = place_in.*;
+    const words = words_in.*;
+    return .{ .x = place[0], .y = place[1], .cell = words[0], .size = words[1] };
+}
 
 // what both vertex shaders hand their fragment shaders; location 4 is each pass's own
 pub const uv_out = @extern(*addrspace(.output) @Vector(2, f32), .{
@@ -124,7 +135,23 @@ pub fn sheet_index(x: u32, y: u32) u32 {
     return index_in(sheet, x, y);
 }
 
-/// has this px of a sprite turned into shade, `tint` the scene's varying
+/// the bits a cell gives the tint varying: its status or `layout.Fade`, a still one's mix and
+/// whether it fades
+pub fn look_of(cell: u32) u32 {
+    const status = layout.get(layout.Cell, "tint", cell) << layout.status_shift;
+    if (layout.get(layout.Cell, "frames_minus1", cell) != 0) return status;
+    return status | layout.get(layout.Cell, "ticks", cell) << layout.mix_shift |
+        layout.get(layout.Cell, "shimmer", cell) << layout.fades_shift;
+}
+
+/// is this px of a sprite that thins not drawn, `tint` the tint varying
+pub fn thinned(tint: u32, quad: u32, x: i32, y: i32) bool {
+    const fades = tint >> layout.fades_shift & 1 != 0;
+    const thins = layout.get(layout.Fade, "thins", tint >> layout.status_shift) != 0;
+    return fades and thins and !faded(tint, quad, x, y);
+}
+
+/// has this px of a sprite turned into shade, `tint` the tint varying
 pub fn faded(tint: u32, quad: u32, x: i32, y: i32) bool {
     if (tint >> layout.fades_shift & 1 == 0) return false;
     const lowest = tint >> layout.mix_shift & (1 << layout.fades_shift - layout.mix_shift) - 1;

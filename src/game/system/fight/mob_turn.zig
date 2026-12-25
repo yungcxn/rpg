@@ -42,6 +42,8 @@ const fight_mob_beekeeper = @import("mob/beekeeper.zig");
 const fight_mob_skeleton = @import("mob/skeleton.zig");
 const fight_mob_hag = @import("mob/hag.zig");
 const fight_mob_cursed = @import("mob/cursed.zig");
+const fight_mob_mecha = @import("mob/mecha.zig");
+const fight_mob_cowboy = @import("mob/cowboy.zig");
 const Bresenham = @import("engine:Bresenham.zig");
 const layout = @import("engine:shader/layout.zig");
 const vecmath = @import("engine:vecmath.zig");
@@ -142,6 +144,8 @@ fn turn(
         .lumberjack, .imp, .hellhound, .gunslinger, .vultures, .beekeeper => point,
         .skeleton => point,
         .cursed => point,
+        .mecha => point,
+        .cowboy => fight_mob_cowboy.after(scene, i, point),
     };
     // set in place and taken back: a copy of the walls would grow with the map
     for (closed) |tile| scene.solid.set(tile);
@@ -210,6 +214,8 @@ fn of_kind(scene: Scene, i: usize, event: ?entity_mob.Event, at: @Vector(2, i32)
         .skeleton => fight_mob_skeleton.turned(scene, i, event),
         .hag => fight_mob_hag.turned(scene, i, event),
         .cursed => fight_mob_cursed.turned(scene, i, event),
+        .mecha => fight_mob_mecha.turned(scene, i, event),
+        .cowboy => fight_mob_cowboy.turned(scene, i, event),
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
     }
 }
@@ -239,6 +245,10 @@ fn blows_answered(scene: Scene) void {
             .hag => {},
             // the fed blade is heard as it drinks
             .cursed => {},
+            // iron rings by its own clink
+            .mecha => {},
+            // steel rings by its own clink
+            .cowboy => {},
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
         }
     }
@@ -331,6 +341,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim, men: []Crewman) void {
         scene.juice.impact = fight_hit.impact_ticks;
         return;
     }
+    if (scene.mobs.kind[i] == .mecha and fight_mob_mecha.slipped(scene, i)) return;
     if (!hurt.allowed(scene)) return;
     const harm = scene.mobs.strike(i).harm;
     const middle = scene.mobs.middle(i);

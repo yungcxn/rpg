@@ -186,6 +186,28 @@ fn sun_light(p: @Vector(2, f32), n: [3]f32, lift: f32, ground: bool) f32 {
     return push.pc.sun * (facing * open);
 }
 
+// how far a shaft's round foot reaches down, and px up to where its patch on the ground begins
+const shaft_foot = 7.0;
+const shaft_ground = 42.0;
+
+// is the art pixel in a shaft of light (`layout.shaft_lean`): a slanted band of the screen over
+// the ground and what stands behind it, never over what stands before its foot
+fn in_shaft(p: @Vector(2, f32), lift: f32, ground: bool) bool {
+    var i: u32 = 0;
+    while (i < push.pc.light_count) : (i += 1) {
+        const l = lights.buffer.items[i];
+        if (layout.get(layout.Shape, "radius", l.shape) != 0) continue;
+        const half = fixed(layout.get(layout.Shape, "height", l.shape), layout.height_unit);
+        const up = l.y - p[1];
+        const aside = (p[0] - l.x + layout.shaft_lean * up) / half;
+        // the patch on the ground is round at both ends, its upper one lies behind the trunk
+        const past = @min(up, 0) + @max(if (ground) up - shaft_ground else 0, 0);
+        const round = past / shaft_foot;
+        if (aside * aside + round * round < 1 and p[1] + lift <= l.y + shaft_foot) return true;
+    }
+    return false;
+}
+
 // the light level (luma) at the art pixel, and the warm point lights' strength 0..1 (no
 // shadows: a soft bounce). a light falls off by the distance between ground points (the
 // pixel's feet, the light's base). `sunlit`: what the sun gives it
@@ -358,6 +380,9 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             const band_shift = if (ground and lit_extra) bayer2(p) * band_dither else 0.0;
             const steps = ramp_steps(level + band_shift);
             out = shaded(index, steps, ground or in_shade);
+            if (!in_shade and in_shaft(p, lift, ground) and cloud_open(p) != 0) {
+                out = push.pc.palette[index] >> layout.ramp_shift + 4 & 15;
+            }
             if (ground and light.raised > bayer4_at(p)) {
                 // out of the dark first, only a color that stands whole goes past itself
                 out = if (steps < 0) ramp(index, steps + 1) else brighter(index);

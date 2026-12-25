@@ -28,7 +28,7 @@ marks: [marks_most]Mark = @splat(.{}),
 next_mark: u8 = 0,
 // where the staff's foot broke the ground last
 planted: ?Mark = null,
-// the move's tick acted on last: a hit stop holds his tick, not the systems'
+// the move's tick acted on last: a ledge or a grip holds his tick, not the systems'
 seen: ?Seen = null,
 struck: Shots.Struck = .empty,
 // steps of the bend heard

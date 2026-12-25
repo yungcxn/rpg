@@ -13,6 +13,32 @@ const world_grid = @import("../../world/grid.zig");
 pub const Hold = struct {
     at: Site.Point,
     kind: enum { mast, pole, pylon, tower, hidden },
+    turned: bool = false,
+};
+
+/// one wire between two holds, the one the spark runs on: `begin` px of way after the mast, `foot`
+/// under its first hold. row = from + (to - from) t + 4 sag t (1 - t)
+pub const Span = struct {
+    from: [2]i32,
+    to: [2]i32,
+    sag: i32,
+    key: i32,
+    begin: i32,
+    long: i32,
+    foot: [2]i32,
+    pole: bool,
+    /// the pole is drawn the other way round: its torn wire hangs from its left arm
+    turned: bool,
+
+    pub fn at(one: Span, way: f32) [2]f32 {
+        const t = way / @as(f32, @floatFromInt(one.long));
+        const x: f32 = @floatFromInt(one.from[0]);
+        const y: f32 = @floatFromInt(one.from[1]);
+        const across: f32 = @floatFromInt(one.to[0] - one.from[0]);
+        const down: f32 = @floatFromInt(one.to[1] - one.from[1]);
+        const sag: f32 = @floatFromInt(one.sag);
+        return .{ x + across * t, y + down * t + 4 * sag * t * (1 - t) };
+    }
 };
 
 const mast_segs = 9;
@@ -199,7 +225,7 @@ fn pole(site: *Site, wanted: Site.Point, mirrored: bool) Site.Error!Hold {
         @floatFromInt(at.y - 1 - stands),
     );
     try site.stand(at.y, Site.flipped_if(drawn_pole, mirrored));
-    return .{ .at = at, .kind = .pole };
+    return .{ .at = at, .kind = .pole, .turned = mirrored };
 }
 
 fn span(site: *Site, a: Hold, b: Hold) !void {
@@ -213,7 +239,21 @@ fn span(site: *Site, a: Hold, b: Hold) !void {
     for ([_]i32{ -1, 1 }) |side| {
         const from = hook(a, side);
         const to = hook(b, side);
-        try wire.hang(site, .{ .from = from, .to = to, .sag = sag, .key = @max(a.at.y, b.at.y) });
+        const key = @max(a.at.y, b.at.y);
+        try wire.hang(site, .{ .from = from, .to = to, .sag = sag, .key = key });
+        if (side == 1) continue;
+        const begin = if (site.line.getLastOrNull()) |last| last.begin + last.long else 0;
+        try site.line.append(site.gpa, .{
+            .from = from,
+            .to = to,
+            .sag = sag,
+            .key = key,
+            .begin = begin,
+            .long = @max(1, @as(i32, @round(way))),
+            .foot = .{ a.at.x, a.at.y },
+            .pole = a.kind == .pole,
+            .turned = a.turned,
+        });
     }
 }
 

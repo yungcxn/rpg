@@ -9,7 +9,7 @@ from multiprocessing import get_context
 from PIL import Image
 import stage
 FACINGS = ('down', 'up', 'right'); CELL, X0, Y0 = 128, 64, 88; GAME = os.environ.get('GAME') or os.path.join(ROOT, 'agent/scratch/wolf/game')
-beast.RISES = 9; COAT = int(os.environ.get('COAT', 0))      # his body's level where it is not the weapon's
+beast.RISES = 9; COAT = beast.COAT = int(os.environ.get('COAT', 0))      # his body's level where it is not the weapon's
 RGB = {c: q[:3] for q, c in stage.BACK.items()}
 class Frame:
     """pose with its wave, breath (beast.cell's i), claws' colours, ticks of 1/60 s, lift px off the ground, go px he went ahead on it; hit: what lands.

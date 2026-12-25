@@ -133,7 +133,29 @@ pub fn acted(mobs: *Mobs, i: usize, event: ?entity_mob.Event) void {
         .plant, .count, .burst, .cool, .fold, .blind, .roll, .fetch, .file => unreachable,
     };
     own.phase = @backingInt(phase);
-    if (event == .lunge) own.count = 0;
+    if (event != .lunge) return;
+    own.count = 0;
+    stood(mobs, i);
+}
+
+/// he stands on open ground: here he comes back to out of a stump
+pub fn stood(mobs: *Mobs, i: usize) void {
+    mobs.own.at(i).place = mobs.pos[i];
+}
+
+const backs_out = fixed.sub(1.5);
+
+/// a tick on his way back out of what he ended up in, before he does anything else; false: he is
+/// where he stood last, there is no way back
+pub fn steps_out(mobs: *Mobs, i: usize) bool {
+    const left = mobs.own.of(i).place - mobs.pos[i];
+    const far = fixed.len(left);
+    if (far == 0) return false;
+    mobs.pos[i] += if (far > backs_out) fixed.scale(fixed.unit(left), backs_out) else left;
+    mobs.walked[i] = true;
+    mobs.state[i] = .recover;
+    mobs.timer[i] = @max(1, mobs.timer[i]);
+    return true;
 }
 
 /// the trunk takes the saw and does not give it back
@@ -150,7 +172,6 @@ fn saws(mobs: *Mobs, i: usize) void {
 /// a stump he did not see: over it he goes, along his run
 pub fn trips(mobs: *Mobs, i: usize) void {
     const own = mobs.own.at(i);
-    own.place = mobs.pos[i];
     own.count = 0;
     go(mobs, i, .trips, trips_ticks);
     // he is drawn falling from the side alone
@@ -219,7 +240,10 @@ fn in_phase(phase: Phase) Mobs {
             bites(&mobs, 0, 2);
             saws(&mobs, 0);
         },
-        .trips => trips(&mobs, 0),
+        .trips => {
+            stood(&mobs, 0);
+            trips(&mobs, 0);
+        },
         .lies => go(&mobs, 0, .lies, lies_ticks),
     }
     return mobs;

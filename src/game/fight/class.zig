@@ -4,7 +4,6 @@ const std = @import("std");
 const combat = @import("combat.zig");
 const fight_weapon_hedgecutter = @import("weapon/hedgecutter.zig");
 const fight_form_wolf = @import("form/wolf.zig");
-const fight_form_leopard = @import("form/leopard.zig");
 const fight_form_cyborg = @import("form/cyborg.zig");
 const fight_form_vampire = @import("form/vampire.zig");
 const fight_form_pirate = @import("form/pirate.zig");
@@ -76,7 +75,6 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .bone = fight_form_wolf.files.get(.bone),
     .howl = fight_form_wolf.files.get(.howl),
     .ring = fight_form_wolf.files.get(.ring),
-    .strikes = fight_form_leopard.strikes,
     .talons = fight_form_vampire.talons,
     .bats = @import("form/vampire/bats.zig"),
     .vein = @import("form/vampire/vein.zig"),
@@ -237,7 +235,7 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
     }
 
     if (base.keys) |keys| for ([_]combat.Key{ keys.light, keys.heavy }) |key| {
-        const tap = key.tap orelse continue;
+        const tap = key.hold_from orelse (key.tap orelse continue);
         if (key.hold != null and out.moves.get(tap).windup == 0)
             @compileError(@tagName(tap) ++ ": no wind up to hold through");
     };
@@ -308,13 +306,11 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         .thunder = 3,
         .fire = 2,
         .glove = 3,
-        .strikes = 3,
         .talons = 3,
         .bats = 2,
         .vein = 2,
         .shadow = 2,
         .bloodslash = 3,
-        .gun = 2,
         .anchor = 2,
         .cutlass = 2,
         .captain = 2,

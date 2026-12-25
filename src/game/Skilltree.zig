@@ -17,7 +17,7 @@ pub const Owned = std.EnumSet(node.Id);
 const base_sheet = @import("art/base/sheet.zig");
 const combat = @import("fight/combat.zig");
 const hp = @import("fight/hp.zig");
-const world_enhancers = 131;
+const world_enhancers = 151;
 pub const pieces_per = 4;
 pub const heart_cap = 8 * hp.heart;
 pub const start_health = 3 * hp.heart;
@@ -33,7 +33,7 @@ arms: fight_form_cyborg.Levels = fight_form_cyborg.base,
 arms_undrawn: bool = false,
 // the pirate's hats, no node of their own yet (pirate-morph)
 hats: fight_form_pirate.Levels = .initFill(1),
-// the werewolf's weapons, 0 not found yet, no node of their own yet (wolf-tree-nodes)
+// the werewolf's weapons, 0 not found yet: how one is found has no item, its level is its nodes'
 beast: fight_form_wolf.Levels = .initFill(1),
 tools: std.EnumSet(node.Tool) = .empty,
 // the forms whose ring is owned: their branches open, the rest stay blacked out
@@ -87,7 +87,7 @@ pub fn branch_open(self: *const Skilltree, branch: node.Branch) bool {
 pub fn needs_met(self: *const Skilltree, needs: node.Needs) bool {
     return switch (needs) {
         .any_form => self.owned_forms.count() > 0,
-        .none, .tool => true,
+        .none, .tool, .beast => true,
     };
 }
 
@@ -210,8 +210,7 @@ fn blade_level(self: *const Skilltree, class: combat.Weapon) u2 {
     if (weapon_set.id_of(class)) |set| return @max(1, self.set_level(set));
     if (fight_form_cyborg.arm_of(class)) |arm| return @max(1, self.arm_level(arm));
     if (fight_form_pirate.hat_of(class)) |hat| return @max(1, self.hats.get(hat));
-    // the werewolf's body and his weapons share one level
-    if (fight_form_wolf.set_of(class) != null) return @intCast(@max(1, self.level(.scariness)));
+    if (fight_form_wolf.set_of(class)) |set| return @max(1, self.beast_level(set));
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));
 }
@@ -244,6 +243,11 @@ fn set_level(self: *const Skilltree, set: weapon_set.Id) u2 {
 fn put_set_level(self: *Skilltree, set: weapon_set.Id, to: u2) void {
     const tool, const track = source_of(set);
     if (tool) |needed| self.tools.setPresent(needed, to > 0);
+    self.put_track(track, to);
+}
+
+// a track's nodes owned up to a level, none past it
+fn put_track(self: *Skilltree, track: node.Track, to: u3) void {
     for (std.enums.values(node.Id)) |node_id| switch (node.info(node_id).unlocks) {
         .level => |unlock| if (unlock.track == track) {
             self.owned.setPresent(node_id, unlock.at <= to);
@@ -259,6 +263,24 @@ test "the vampire's sets: level 0 without their tool, then their track's, put as
         skilltree.set_blade_level(.bats, want);
         try std.testing.expectEqual(want, skilltree.vampire_sets().get(.batcall));
         try std.testing.expectEqual(@as(u2, 1), skilltree.vampire_sets().get(.slash_drink));
+    }
+}
+
+test "the werewolf's weapons: 0 not found, then their own nodes' level, his body's is another" {
+    const t = std.testing;
+    for (std.enums.values(fight_form_wolf.Set)) |set| {
+        const class = fight_form_wolf.weapon_of(set);
+        var skilltree: Skilltree = .{};
+        for ([_]u2{ 2, 3, 1, 0 }) |want| {
+            skilltree.set_blade_level(class, want);
+            var levels: fight_form_wolf.Levels = .initFill(1);
+            levels.set(set, want);
+            try t.expectEqual(levels, skilltree.beast_levels());
+            try t.expectEqual(want -| 1, skilltree.blade_gain(class));
+            try t.expectEqual(@as(u3, 1), skilltree.level(.scariness));
+        }
+        skilltree.owned = .full;
+        try t.expectEqual(@as(u2, 0), skilltree.beast_levels().get(set));
     }
 }
 
@@ -290,12 +312,7 @@ fn put_arm_level(self: *Skilltree, arm: arm_band.Arm, to: u2) void {
     };
     if (arm == .saber) self.tools.setPresent(.beam_saber, to > 0);
     if (arm == .punch) self.tools.setPresent(.overdrive_punch, to > 0);
-    for (std.enums.values(node.Id)) |node_id| switch (node.info(node_id).unlocks) {
-        .level => |unlock| if (unlock.track == track) {
-            self.owned.setPresent(node_id, unlock.at <= top);
-        },
-        .rule, .class_rule, .class_art => {},
-    };
+    self.put_track(track, top);
 }
 
 test "an arm's level is put as a dev asks and read back, with a node of its own or without" {
@@ -307,6 +324,44 @@ test "an arm's level is put as a dev asks and read back, with a node of its own 
     };
 }
 
+/// the werewolf's weapons by level, 0 the ones not found
+pub fn beast_levels(self: *const Skilltree) fight_form_wolf.Levels {
+    var out: fight_form_wolf.Levels = undefined;
+    for (std.enums.values(fight_form_wolf.Set)) |set| out.set(set, self.beast_level(set));
+    return out;
+}
+
+fn beast_track(set: fight_form_wolf.Set) node.Track {
+    return switch (set) {
+        .claws => .claws,
+        .night => .night,
+        .jaw => .jaw,
+        .tree => .tree,
+        .bone => .bone,
+        .howl => .howl,
+        .ring => .ring,
+    };
+}
+
+fn beast_level(self: *const Skilltree, set: fight_form_wolf.Set) u2 {
+    return if (self.beast.get(set) == 0) 0 else @intCast(self.level(beast_track(set)));
+}
+
+// 0: not found
+fn put_beast_level(self: *Skilltree, set: fight_form_wolf.Set, to: u2) void {
+    self.beast.set(set, @min(to, 1));
+    self.put_track(beast_track(set), to);
+}
+
+/// the werewolf's weapon a node levels is found
+pub fn beast_found(self: *const Skilltree, node_id: node.Id) bool {
+    const track = node.info(node_id).unlocks.level.track;
+    for (std.enums.values(fight_form_wolf.Set)) |set| {
+        if (beast_track(set) == track) return self.beast.get(set) > 0;
+    }
+    unreachable;
+}
+
 /// the levels over the first: each a tenth more damage (fight_combat.leveled) and a look
 pub fn blade_gain(self: *const Skilltree, weapon: combat.Weapon) u2 {
     return self.blade_level(weapon) - 1;
@@ -316,11 +371,7 @@ pub fn set_blade_level(self: *Skilltree, class: combat.Weapon, blade: u2) void {
     if (weapon_set.id_of(class)) |set| return self.put_set_level(set, blade);
     if (fight_form_cyborg.arm_of(class)) |arm| return self.put_arm_level(arm, blade);
     if (fight_form_pirate.hat_of(class)) |hat| return self.hats.set(hat, blade);
-    if (fight_form_wolf.set_of(class) != null) {
-        self.owned.setPresent(.scariness_2, blade >= 2);
-        self.owned.setPresent(.scariness_3, blade >= 3);
-        return;
-    }
+    if (fight_form_wolf.set_of(class)) |set| return self.put_beast_level(set, blade);
     const twig = twigs.get(class) orelse return;
     self.owned.setPresent(twig[0], blade >= 2);
     self.owned.setPresent(twig[1], blade >= 3);
@@ -377,7 +428,7 @@ test "levels read the highest owned node over the base" {
     try t.expectEqual(Buy.bought, skilltree.buy(.cannon_2));
     try t.expectEqual(Buy.bought, skilltree.buy(.cannon_3));
     try t.expectEqual(@as(u3, 3), skilltree.level(.cannon));
-    try t.expectEqual(@as(u3, 0), skilltree.level(.claws));
+    try t.expectEqual(@as(u3, 1), skilltree.level(.claws));
     try t.expect(!skilltree.has_class_rule(.glowy));
     try t.expectEqual(@as(u2, 1), skilltree.blade_level(.glowy));
     _ = skilltree.buy(.blade_root);
@@ -414,6 +465,37 @@ test "a level is the highest owned of its track's nodes over the base, for every
             try std.testing.expectEqual(want, skilltree.level(track));
         }
     }
+}
+
+test "no level node of the werewolf or the vampire is dead: bought, something in the fight moves" {
+    for (std.enums.values(node.Id)) |node_id| {
+        const about = node.info(node_id);
+        if (about.branch != .wolf and about.branch != .vampire) continue;
+        var skilltree: Skilltree = .{ .tools = .full };
+        if (about.parent) |parent| skilltree.owned.insert(parent);
+        const before = moved_by(&skilltree);
+        skilltree.owned.insert(node_id);
+        const after = moved_by(&skilltree);
+        if (std.meta.eql(before, after)) {
+            std.debug.print("{s} changes nothing\n", .{@tagName(node_id)});
+            return error.DeadNode;
+        }
+    }
+}
+
+// all a fight reads of the levels: his body, his coat, his eyes (Game.zig, view/form/vampire.zig)
+// and each weapon's gain
+fn moved_by(skilltree: *const Skilltree) struct { [3]u3, std.EnumArray(combat.Weapon, u2) } {
+    var gains: std.EnumArray(combat.Weapon, u2) = undefined;
+    for (std.enums.values(combat.Weapon)) |weapon| {
+        gains.set(weapon, skilltree.blade_gain(weapon));
+    }
+    const own = [3]u3{
+        skilltree.level(.scariness),
+        skilltree.level(.coat),
+        skilltree.level(.eyes),
+    };
+    return .{ own, gains };
 }
 
 test "pieces combine: 4 a heart, 4 a vessel, with caps" {
@@ -502,8 +584,8 @@ test "the table: blade is a root plus a twig a bag blade, chains are contiguous,
         }
     }
     try t.expectEqual(@as(usize, 25), blade);
-    try t.expectEqual(@as(u32, 131), node.total_cost);
-    try t.expectEqual(@as(usize, 74), std.enums.values(node.Id).len);
+    try t.expectEqual(@as(u32, 151), node.total_cost);
+    try t.expectEqual(@as(usize, 84), std.enums.values(node.Id).len);
 }
 
 test "every node has a spot inside the atlas, on its twig's end" {

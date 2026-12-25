@@ -14,8 +14,8 @@ const cull = @import("engine:cull.zig");
 const Site = @import("things/Site.zig");
 const trees = @import("things/trees.zig");
 const links = @import("things/links.zig");
-const coast = @import("things/coast.zig");
-const mast = @import("things/mast.zig");
+const things_coast = @import("things/coast.zig");
+const things_mast = @import("things/mast.zig");
 const cable = @import("things/cable.zig");
 const cover = @import("things/cover.zig");
 const garden = @import("things/garden.zig");
@@ -32,6 +32,8 @@ pub const Moving = struct {
     koi: []const garden.Koi,
     /// the middle of the mast's crown line and the row it is sorted by
     mast: [3]i32,
+    /// the humming line's spans, from the mast to the coast
+    line: []const things_mast.Span,
     /// the stone lanterns' flames, px
     flames: []const [2]f32,
 };
@@ -62,12 +64,18 @@ pub fn build(gpa: std.mem.Allocator, land: cliff.Land, out: *Placed) Error!void 
     try links.lay_all(&site);
     try trees.cherry(&site);
     try trees.stumps(&site);
-    try coast.lay_all(&site);
-    const crown = try mast.lay_all(&site);
+    try things_coast.lay_all(&site);
+    const crown = try things_mast.lay_all(&site);
     const car = try cable.lay_all(&site);
     try cover.lay_all(&site);
     const grown = try garden.lay_all(&site);
-    out.moving = .{ .car = car, .koi = grown.koi, .mast = crown, .flames = grown.flames };
+    out.moving = .{
+        .car = car,
+        .koi = grown.koi,
+        .mast = crown,
+        .line = site.line.items,
+        .flames = grown.flames,
+    };
 
     std.mem.sort(Site.Stand, site.stands.items, {}, key_above);
     for (site.stands.items) |one| {
@@ -170,7 +178,7 @@ test "a mast's parts all sort by its foot, a giant rises past the top of any vie
     defer arena.deinit();
     const bench = try Bench.open(arena.allocator(), .grass);
     var site = bench.site(arena.allocator());
-    const foot = try mast.raise(&site);
+    const foot = try things_mast.raise(&site);
     // its near guys stand before it, wires and rocks
     const near_rocks = foot.y + 33;
     for (site.stands.items) |one| {
@@ -194,10 +202,10 @@ test "poles stand 3 to 6 tiles apart, never in a road, wires over every span" {
         bench.source.kind[y][x] = .road;
     };
     var site = bench.site(arena.allocator());
-    var held: std.ArrayList(mast.Hold) = .empty;
-    const from: mast.Hold = .{ .at = .{ .x = 888 * 16, .y = 400 * 16 }, .kind = .mast };
-    const to: mast.Hold = .{ .at = .{ .x = 888 * 16, .y = 460 * 16 }, .kind = .tower };
-    try mast.leg(&site, from, to, &held);
+    var held: std.ArrayList(things_mast.Hold) = .empty;
+    const from: things_mast.Hold = .{ .at = .{ .x = 888 * 16, .y = 400 * 16 }, .kind = .mast };
+    const to: things_mast.Hold = .{ .at = .{ .x = 888 * 16, .y = 460 * 16 }, .kind = .tower };
+    try things_mast.leg(&site, from, to, &held);
     try testing.expect(held.items.len > 10);
     const poles = held.items[1 .. held.items.len - 1];
     for (poles) |hold| {

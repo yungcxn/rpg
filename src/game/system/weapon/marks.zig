@@ -4,6 +4,7 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const wolf_pack = @import("../../art/form/wolf/pack.zig");
+const fight_form_wolf = @import("../../fight/form/wolf.zig");
 const game_overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
 
@@ -13,6 +14,22 @@ pub fn facing_of(dir: SheetStrip.Dir) wolf_pack.Facing {
         .down => .down,
         .up => .up,
         .left, .right => .right,
+    };
+}
+
+// whose mark it is, null: a change of weapon has two, each mark says its level itself
+fn set_of(sheet: wolf_pack.Sheet) ?fight_form_wolf.Set {
+    return switch (sheet) {
+        .clawfx => .claws,
+        .nightfx => .night,
+        .jawfx => .jaw,
+        .treefx => .tree,
+        .bonefx => .bone,
+        .howlfx => .howl,
+        .ringfx => .ring,
+        .swapfx => null,
+        .base, .claws, .night, .jaw, .tree, .stand, .bone, .grave => unreachable,
+        .howl, .ring, .hound, .swap, .morph, .morphfx => unreachable,
     };
 }
 
@@ -55,7 +72,10 @@ pub fn Of(comptime sheet: wolf_pack.Sheet, comptime most: usize) type {
             if (mark.up == null and scene.wetness.is_water(spot)) return;
             const slot = &self.all[self.next];
             slot.* = mark;
-            slot.level = scene.player.gain + 1;
+            // his weapon may have changed since the blow, or he is a man again
+            if (comptime set_of(sheet)) |set| {
+                slot.level = fight_form_wolf.level_of(scene.player.beast.held.levels, set);
+            }
             slot.age = 0;
             const tile = game_overworld.tile_index(spot);
             slot.grass = game_overworld.grids.surface[tile] == .grass;

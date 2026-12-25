@@ -55,7 +55,7 @@ HIT = dict(light1=7, light2=7, light3=9, last=3, fall=None, half_fall=None, up_f
 SCRIPT = {**{n: at(h, blow(*W, r)) for n, (h, W, r) in RUNGS.items()}, 'light3': at(2, top), 'last': at(0, rake), 'swat1': at(2, swat(SWAT_W, SWAT, 'r')), 'swat2': at(2, swat(mir(SWAT_W), mir(SWAT), 'l')),
     **{f'light{i + 1}_{w}': after_(RUNGS[f'light{i + 1}'][1][2], h) for i in (0, 1) for w, h in (('rise', i + 1), ('miss', i))}, 'light3_end': after_(claws.TOP, 2), 'last_rise': after_(L.LAST_E, 2), 'last_miss': after_(L.LAST_E, 0),
     **{STANDS[h] + 'held': at(h, sink) for h in range(3)}, **{STANDS[h] + 'fall': at(h, lambda me: claws.crash(me)) for h in range(3)}, 'rear': at(0, rear), 'half_rear': at(1, rear)}
-def idle(h, level, f): return capture(level, at(h, lambda me: (me.mind.update(w=24), me.stand({1: 48, 2: 144, 3: 48}[level]))[1]), f)
+def idle(h, level, f): return capture(level, at(h, base.stands), f)
 def held_up(G, h): k = aloft(h); return [{**g, **k, 'hip': tuple(a + b for a, b in zip(g['hip'], UP[h].hip)), 'chest': tuple(a + b for a, b in zip(g['chest'], UP[h].chest))} for g in G]
 @functools.lru_cache(maxsize=None)
 def moves(name, f, level):

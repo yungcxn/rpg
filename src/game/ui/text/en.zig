@@ -31,10 +31,6 @@ pub const strings: Strings = .{
             .name = "Blood-ring",
             .about = "Worn: change into the vampire.",
         },
-        .animal_ring = .{
-            .name = "Animal-ring",
-            .about = "Worn: change into the leopard.",
-        },
         .salt_ring = .{
             .name = "Salt-ring",
             .about = "Worn: change into the pirate.",
@@ -488,21 +484,61 @@ pub const strings: Strings = .{
             .name = "Scariness 3 of 3",
             .about = "Longer still. Who sees him kill freezes in fear.",
         },
+        .claws_2 = .{
+            .name = "Claws 2 of 3",
+            .about = "Claws that slow, a high fall kills small enemies.",
+        },
+        .claws_3 = .{
+            .name = "Claws 3 of 3",
+            .about = "The longest claws: slower enemies, a deeper tear.",
+        },
+        .night_2 = .{
+            .name = "Night 2 of 3",
+            .about = "A longer night on the claws, gathered twice.",
+        },
+        .night_3 = .{
+            .name = "Night 3 of 3",
+            .about = "Both arms are night, gathered three times.",
+        },
+        .jaw_2 = .{
+            .name = "Iron jaw 2 of 3",
+            .about = "Three notches, a wound leap kills a small enemy.",
+        },
+        .jaw_3 = .{
+            .name = "Iron jaw 3 of 3",
+            .about = "The widest jaw, a leap that kills small enemies.",
+        },
+        .tree_2 = .{
+            .name = "Tree 2 of 3",
+            .about = "Holds two lumps, and loaded its fall crushes.",
+        },
+        .tree_3 = .{
+            .name = "Tree 3 of 3",
+            .about = "Holds three lumps, roots grab beyond the crown.",
+        },
+        .bone_2 = .{
+            .name = "Bone 2 of 3",
+            .about = "A longer bone. Ribs rise too, the arm drags down.",
+        },
+        .bone_3 = .{
+            .name = "Bone 3 of 3",
+            .about = "The longest bone. Hand, ribs and brow, three tugs.",
+        },
         .howl_2 = .{
             .name = "Howl 2 of 3",
-            .about = "A bigger look and more range.",
+            .about = "Three breaths, a toss, and a howl you steer.",
         },
         .howl_3 = .{
             .name = "Howl 3 of 3",
-            .about = "Range up to 72 px, stamina comes back.",
+            .about = "He rides a full howl, a long one ends in a blast.",
         },
-        .claws_1 = .{
-            .name = "Claws 1 of 2",
-            .about = "Claw hits strip armor in a stagger.",
+        .ring_2 = .{
+            .name = "Pack 2 of 3",
+            .about = "Three wolves, and a ring that kills small enemies.",
         },
-        .claws_2 = .{
-            .name = "Claws 2 of 2",
-            .about = "The claw spreads to the next enemy in the swing.",
+        .ring_3 = .{
+            .name = "Pack 3 of 3",
+            .about = "Seven wolves, a tighter ring, fewer bites kill.",
         },
     }),
     .tree_menu = .{
@@ -523,7 +559,6 @@ pub const strings: Strings = .{
             .vein_leash = "Veinleash",
             .abyss_shadow = "Shadow",
             .blood_forge = "Bloodslash",
-            .howl = "Howl",
         }),
         .unknown = "Unknown",
         .count = "{s} {d} of {d}",
@@ -600,10 +635,6 @@ pub const strings: Strings = .{
             .vampire = .{ .who = "Princess", .said = &.{
                 "Whoever you are, _go away._ Honest folk don't come calling with eyes like that.",
             } },
-            .leopard = .{ .who = "Princess", .said = &.{
-                "Oh! You ran off from the fair, didn't you? I have no meat. Here, an apple. " ++
-                    "Now _shoo!_",
-            } },
             .pirate = .{ .who = "Princess", .said = &.{
                 "Nurse said the drowned captain only comes for liars. I never lied. " ++
                     "_Well._ Once.",
@@ -616,7 +647,6 @@ pub const strings: Strings = .{
                 "*Beep.* Restock unit, at last. Every column is _empty._",
             } },
             .vampire = null,
-            .leopard = null,
             .pirate = null,
         }),
     }),

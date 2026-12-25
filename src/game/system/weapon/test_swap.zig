@@ -5,8 +5,10 @@ const Game = @import("../../Game.zig");
 const fixed = @import("engine:fixed.zig");
 const FightFormWolfChange = @import("../../fight/form/wolf/Change.zig");
 const fight_form_wolf = @import("../../fight/form/wolf.zig");
+const player_form_wolf = @import("../../player/form/wolf.zig");
 const hurt = @import("../fight/hurt.zig");
 const Swap = @import("Swap.zig");
+const combat = @import("../../fight/combat.zig");
 const test_util = @import("../test_util.zig");
 
 const t = std.testing;
@@ -16,7 +18,9 @@ fn holding(set: Set, level: u2) Game {
     var game = Game.init_plain();
     game.player.form = .wolf;
     game.player.beast.held.set = set;
-    game.skilltree.set_blade_level(.claws, level);
+    for (std.enums.values(combat.Weapon)) |class| {
+        if (fight_form_wolf.set_of(class) != null) game.skilltree.set_blade_level(class, level);
+    }
     for (0..3) |_| game.step(.empty);
     return game;
 }
@@ -45,10 +49,11 @@ test "the key goes round his seven, each change as long as its strips, then all 
             const on: FightFormWolfChange = .{ .half = .on, .from = from, .to = to };
             beast.how.count = 1;
             game.step(test_util.press(.swap));
-            for (0..off.ticks_of(level) + on.ticks_of(level) - 1) |_| {
+            const levels = beast.held.levels;
+            for (0..off.ticks_of(levels) + on.ticks_of(levels) - 1) |_| {
                 try t.expectEqual(.swap, game.player.mode);
                 game.step(.empty);
-                if (beast.change.is_off(game.player.mode_ticks, level)) {
+                if (beast.change.is_off(game.player.mode_ticks, levels)) {
                     try t.expectEqual(to, beast.held.set);
                     try t.expectEqual(0, beast.how.count);
                 } else try t.expectEqual(from, beast.held.set);
@@ -70,7 +75,7 @@ test "a dash or a blow cuts it: the old one till it fell off him, the new one fr
     for (cuts) |cut| for ([_]bool{ false, true }) |late| {
         var game = holding(.jaw, 2);
         game.step(test_util.press(.swap));
-        const lands: usize = FightFormWolfChange.lands_at(.off, .jaw, 2);
+        const lands: usize = FightFormWolfChange.lands_at(.off, .jaw, .initFill(2));
         run(&game, lands + @intFromBool(late) - 1);
         switch (cut) {
             .dash => {
@@ -132,7 +137,8 @@ test "the tree he planted falls apart where it stands, he has nothing left to le
     const at = fixed.px_float(game.runs.tree.stood.at);
     game.step(test_util.press(.swap));
     try t.expectEqual(.none, game.runs.tree.stood.state);
-    try t.expectEqual(FightFormWolfChange.lands_at(.off, .tree, 2), game.player.mode_ticks);
+    const fell_at = FightFormWolfChange.lands_at(.off, .tree, .initFill(2));
+    try t.expectEqual(fell_at, game.player.mode_ticks);
     var near: usize = 0;
     for (&game.runs.swap.pieces) |*piece| {
         if (piece.live()) near += @intFromBool(@abs(piece.at[1] - at[1]) < 4);
@@ -232,4 +238,47 @@ test "his pack is there once: called up it stays where it stood, let go it runs 
         try t.expectEqual(0, ring.hounds().len);
         for (&swap.hounds) |*hound| try t.expectEqual(.none, hound.state);
     }
+}
+
+test "each half goes by its own weapon: what lies there, comes, is heard, his strips, his gain" {
+    var game = holding(.howl, 3);
+    game.skilltree.set_blade_level(.ring, 1);
+    game.skilltree.owned.setPresent(.scariness_2, true);
+    game.step(.empty);
+    game.step(test_util.press(.swap));
+    const player = &game.player;
+    const swap = &game.runs.swap;
+    while (player.beast.held.set == .howl) {
+        const shown = player_form_wolf.shown(player);
+        try t.expectEqual(3, shown.level);
+        try t.expect(shown.worn != null);
+        game.step(.empty);
+    }
+    // the tick it broke off him: the new one is his, what fell is the old one's
+    try t.expectEqual(0, player.gain);
+    for (&swap.pieces) |*piece| if (piece.live()) try t.expectEqual(3, piece.level);
+    try t.expect(lying(swap) > 0);
+    try t.expectEqual(3, swap.traces.all[0].level);
+    while (player.beast.change.half == .off) game.step(.empty);
+    try t.expectEqual(1, player_form_wolf.shown(player).level);
+    run(&game, FightFormWolfChange.ring_there);
+    try t.expectEqual(1, swap.traces.all[1].level);
+    var called: usize = 0;
+    for (&swap.hounds) |*hound| called += @intFromBool(hound.state != .none);
+    try t.expectEqual(Swap.Hound.count_of[0], called);
+    while (player.mode == .swap) game.step(.empty);
+    game.step(.empty);
+    try t.expectEqual(Swap.Hound.count_of[0], game.runs.ring.hounds().len);
+}
+
+test "a jaw of the third level, then a bone of the first: each falls and is dug up as its own" {
+    var game = holding(.jaw, 1);
+    game.skilltree.set_blade_level(.jaw, 3);
+    game.skilltree.beast.set(.tree, 0);
+    game.step(.empty);
+    game.step(test_util.press(.swap));
+    while (game.player.mode == .swap) game.step(.empty);
+    try t.expectEqual(.bone, game.player.beast.held.set);
+    try t.expectEqual(3, game.runs.swap.left[0].level);
+    try t.expectEqual(1, game.runs.swap.traces.all[0].level);
 }

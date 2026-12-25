@@ -95,6 +95,9 @@ fn head_of(scene: Scene, i: usize) ?usize {
             .bone_flies, .bone_creeps, .bone_leaps, .bone_dust, .bone_bit => {},
             .shard, .veil, .stub => {},
             .gash, .gore, .relic => {},
+            .gouge, .lump, .fallen => {},
+            .bike_runs, .bike_comes, .bike_waits, .bike_sent, .bike_lies => {},
+            .lasso, .rut, .ride_bit, .skull_rolls => {},
         }
     }
     return null;

@@ -51,6 +51,43 @@ pub fn blow(tick: u32, wx: f32, wy: f32, strength: f32) f32 {
     return calm_blow(tick, wx, wy) * strength;
 }
 
+// of the gusts one now and then comes in under the crowns of a giant wood, about every 80 s at a
+// spot: one of these peaks (of 16), none like it in so many slots before it, never stronger
+// than `sheltered_most`
+const sheltered_peak = [2]u32{ 10, 14 };
+const quiet_slots = 5;
+const sheltered_most = 0.66;
+
+/// `blow` between giant trees: the same breeze, and few of the same gusts
+pub fn sheltered_blow(tick: u32, wx: f32, wy: f32, strength: f32) f32 {
+    const steps = tick / wind_ticks;
+    const ahead = (wx + slant * wy) / roll_px_s;
+    const at = span(steps, ahead, slot_steps);
+    var most: f32 = 0;
+    inline for (0..slots_back) |b| {
+        const back: u32 = b;
+        const index = at.index -% back;
+        if (comes_in(index)) {
+            most = @max(most, Gust.of(slot_hash(index)).blow(at.into + back_s(b), wy));
+        }
+    }
+    return -@min(drift(steps, ahead) + most, sheltered_most) * strength;
+}
+
+fn comes_in(index: u32) bool {
+    if (!is_small_gust(slot_hash(index))) return false;
+    for (1..quiet_slots + 1) |back| {
+        if (is_small_gust(slot_hash(index -% @as(u32, @intCast(back))))) return false;
+    }
+    return true;
+}
+
+fn is_small_gust(h: u32) bool {
+    const peak_drawn = h >> 24 & 15;
+    return h & 63 < occupied and
+        peak_drawn >= sheltered_peak[0] and peak_drawn <= sheltered_peak[1];
+}
+
 // a slot's or knot's index from the whole steps since tick 0 and the seconds `ahead` of
 // them, and the seconds into it (integers keep long play exact)
 const Span = struct { index: u32, into: f32 };
@@ -294,6 +331,32 @@ test "a calm day stays calm with sparse gusts, a windy spell bends the grass muc
             try std.testing.expect(gusts_seen > 20 * 2 and gusts_seen < 20 * 6);
         } else try std.testing.expect(share > 0.4);
     }
+}
+
+test "between giant trees a gust comes every 60 to 90 s, never two at once, none strong" {
+    const spots = [_][2]f32{
+        .{ 13072, 7344 }, .{ 12160, 7520 }, .{ 11840, 8000 }, .{ 13600, 8240 },
+        .{ 12800, 7840 }, .{ 14080, 7584 }, .{ 12800, 7680 }, .{ 12640, 8080 },
+    };
+    const hours = 2;
+    var gusts_seen: u32 = 0;
+    for (spots) |at| {
+        var blew = false;
+        var last: ?usize = null;
+        for (0..hours * 3600 * layout.ticks_per_second / wind_ticks) |i| {
+            const now = -sheltered_blow(@intCast(i * wind_ticks), at[0], at[1], 1);
+            try std.testing.expect(now > 0 and now <= sheltered_most);
+            const blows = now > 0.45;
+            if (blows and !blew) {
+                if (last) |before| try std.testing.expect(i - before > 10 * 10);
+                last = i;
+                gusts_seen += 1;
+            }
+            blew = blows;
+        }
+    }
+    const every = spots.len * hours * 3600 / gusts_seen;
+    try std.testing.expect(every >= 60 and every <= 90);
 }
 
 test "the wind always blows west, never east of still nor past calm_most" {

@@ -77,6 +77,11 @@ pub fn Spot(comptime Pen: type) type {
     };
 }
 
+/// a pen round the px `at` is in
+pub fn spot(pen: anytype, at: [2]f64) Spot(@TypeOf(pen)) {
+    return .{ .pen = pen, .at = .{ number.half_even(at[0]), number.half_even(at[1]) } };
+}
+
 // it curls as it sinks, lies, is gone from its end
 fn thread(pen: anytype, scrap: *const Scrap) void {
     const gone = scrap.share();

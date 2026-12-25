@@ -1,11 +1,40 @@
 //! one graphics pipeline built from spirv shader modules, drawing into one attachment
 
+const std = @import("std");
 const c = @import("c_vk_glfw");
 const vk_result = @import("engine:Renderer/vk_result.zig");
+const layout = @import("engine:shader/layout.zig");
 
 pipeline: c.VkPipeline,
 device: c.VkDevice,
 
+// a sprite an instance, read as it lies
+const sprite_input = c.VkVertexInputBindingDescription{
+    .binding = 0,
+    .stride = @sizeOf(layout.Sprite),
+    .inputRate = c.VK_VERTEX_INPUT_RATE_INSTANCE,
+};
+const sprite_halves = [_]c.VkVertexInputAttributeDescription{
+    .{
+        .location = layout.location_place,
+        .format = c.VK_FORMAT_R32G32_SFLOAT,
+        .offset = @offsetOf(layout.Sprite, "x"),
+    },
+    .{
+        .location = layout.location_words,
+        .format = c.VK_FORMAT_R32G32_UINT,
+        .offset = @offsetOf(layout.Sprite, "cell"),
+    },
+};
+
+comptime {
+    // each half is two words side by side
+    std.debug.assert(@offsetOf(layout.Sprite, "y") == @offsetOf(layout.Sprite, "x") + 4);
+    std.debug.assert(@offsetOf(layout.Sprite, "size") == @offsetOf(layout.Sprite, "cell") + 4);
+}
+
+/// what the vertex shader reads: a sprite an instance, or nothing (one triangle over all)
+const Input = enum { sprites, none };
 const Blend = enum { none, premultiplied, max, bits };
 
 // `blend`: plain writes, premultiplied alpha over the attachments, the larger value, or bits set in
@@ -16,6 +45,7 @@ pub fn init(
     pipeline_layout: c.VkPipelineLayout,
     vert_spv: []const u8,
     frag_spv: []const u8,
+    input: Input,
     blend: Blend,
 ) vk_result.Error!@This() {
     const vert_module = try create_shader_mod(device, vert_spv);
@@ -46,6 +76,10 @@ pub fn init(
 
     const vertex_ii = c.VkPipelineVertexInputStateCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
+        .vertexBindingDescriptionCount = @intFromBool(input == .sprites),
+        .pVertexBindingDescriptions = &sprite_input,
+        .vertexAttributeDescriptionCount = if (input == .sprites) sprite_halves.len else 0,
+        .pVertexAttributeDescriptions = &sprite_halves,
     };
 
     const input_assembly = c.VkPipelineInputAssemblyStateCreateInfo{

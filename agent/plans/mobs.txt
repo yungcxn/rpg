@@ -172,6 +172,17 @@ the rest (cobra's and the suit's own, gunk, stun, slow on the rope) are the sess
   the pike takes the swan's young; the condenser dims the road's lamps, which lets the scuttle out
   and makes the lamp heron's own light plainer.
 
+gargoyle (the user 2026-12-25: "i want the gargoyle to be added to the mobs"; a form until then;
+  subs gargoyle-*). The picked body, flint, three levels, idle down and right: picks/mob-gargoyle-*,
+  sources workfiles/art/mobs/picked/gargoyle/. Ideas from his time as a form, turned round to a foe,
+  all proposals: he is stone whenever he stands and flesh only while he moves. A blow on stone does
+  no harm and leaves a lit crack; at 5 the stone bursts, shards all round, then 4 s of bare flesh. A
+  crack closes every 4 s of moving. Rakes out of a stride, each ends in a stone blink; a leap, stone
+  at the top, falls as a block and leaves a print. So he is struck as he moves, or cracked with
+  patience. Levels: three cracks, short leap | wings carry it further | shards stick and burst. No
+  church, no holy sign. First test: stone and flesh told apart at 1x, day and night, in 3 frames.
+  Sound: stone on stone as he sets, a knock a blow, a creak a crack; moving, leather and claws.
+
 parked bodies (drawn as morphs, wanted as mobs; job parked-mob-bodies picks after the forms)
 - scarecrow (the user 2026-12-23: "i guess its a good mob model"): ten bodies, three levels each,
   idle down and right, 64x48 cells: workfiles/art/mob-ideas/scarecrow/ (sets.txt names them, raw

@@ -33,8 +33,8 @@ comptime {
         .camera_lag = "the camera's trail, set by Game after the tick: the view only",
         .ledge_hop = "the walk's open ground has no ledge",
         .grip = "the walk has no mob to grip the player",
-        .scariness = "the wolf's body: his strips' ways (position only), the change's length " ++
-            "(one level walked)",
+        .scariness = "the wolf's body: how he looks, his time as the wolf, the length of his " ++
+            "change into him (one level walked); his weapons' levels are the beast's",
         .coat = "the vampire's body level: drawing, and the blood fed by systems outside update",
         .level = "the walk stays at the first: a tick more untouchable each (test_boot_fire.zig)",
         .pool = "the water his hat went through: drawing only",
@@ -239,8 +239,8 @@ fn free(mode: sim.Player.Mode) bool {
 const dirs = [_][2]i2{ .{ 0, 0 }, .{ 0, 1 }, .{ 0, -1 }, .{ 1, 0 } };
 const presses = std.enums.values(sim.combat.Press);
 // the ring is read only with the morph key, so it rides on it: no ring, the wolf's, the
-// cyborg's, the leopard's (a ring that cannot change yet reaches the player as no ring)
-const Extra = enum { none, swap, morph, morph_wolf, morph_cyborg, morph_leopard };
+// cyborg's (a ring that cannot change yet reaches the player as no ring)
+const Extra = enum { none, swap, morph, morph_wolf, morph_cyborg };
 // the keys held: none, the attack (a blade's or a fire scroll's charge), the heavy (the thunder
 // scroll's charge); both at once reads as the attack's for every class
 const Held = enum { none, attack, heavy };
@@ -290,7 +290,6 @@ fn input_at(i: usize) sim.Player.Input {
         .ring = switch (extra) {
             .morph_wolf => .wolf,
             .morph_cyborg => .cyborg,
-            .morph_leopard => .leopard,
             .none, .swap, .morph => null,
         },
     };
@@ -407,17 +406,15 @@ fn check_beast(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.F
         const own = was.beast.held.set == beast.held.set;
         return if (own) {} else fail("a weapon changed outside its change", was, input, now);
     }
-    const level = beast_level(&now);
-    if (now.mode_ticks >= beast.change.ticks_of(level))
+    const levels = beast.held.levels;
+    if (now.mode_ticks >= beast.change.ticks_of(levels))
         return fail("a change of weapon past its half", was, input, now);
-    const is_off = beast.change.is_off(now.mode_ticks, level);
+    const is_off = beast.change.is_off(now.mode_ticks, levels);
     const his = if (is_off) beast.change.to else beast.change.from;
     if (beast.held.set != his)
         return fail("the weapon he has is not the change's", was, input, now);
-}
-
-fn beast_level(player: *const sim.Player) u2 {
-    return @intCast(player.scariness);
+    if (now.gain != levels.get(his) - 1)
+        return fail("he strikes at another weapon's level", was, input, now);
 }
 
 // the form rules: a form changes only where a change ends; a tap starts the change into the
@@ -760,10 +757,11 @@ test "werewolf logic: each weapon at each level, however he stands with it" {
     for (std.enums.values(sim.fight_form_wolf.Set)) |set| for (0..3) |gain| {
         var beast = sim.Player.init(center);
         beast.form = .wolf;
-        beast.scariness = @intCast(gain + 1);
         beast.gain = @intCast(gain);
         beast.beast.held.set = set;
-        beast.beast.held.levels.set(set, 1);
+        for ([_]sim.fight_form_wolf.Set{ .claws, set }) |found| {
+            beast.beast.held.levels.set(found, @intCast(gain + 1));
+        }
         const own = try walk_from(beast, .{}, &cover);
         std.debug.print("werewolf {t} {d} walk: {d} states, {d} transitions\n", .{
             set, gain + 1, own.states, own.steps,
@@ -775,12 +773,14 @@ test "werewolf logic: each weapon at each level, however he stands with it" {
 test "werewolf logic: the change of weapon, from each to each, cut or turned at any tick" {
     if (walk_options.skip_heavy) return error.SkipZigTest;
     var states: usize = 0;
-    for (1..4) |level| for (std.enums.values(sim.fight_form_wolf.Set)) |set| {
+    // each weapon at each level, the next one never at the same
+    for (0..3) |turn| for (std.enums.values(sim.fight_form_wolf.Set)) |set| {
+        var levels: sim.fight_form_wolf.Levels = .initFill(1);
+        for (&levels.values, 0..) |*level, nth| level.* = @intCast(1 + (turn + nth) % 3);
         var beast = sim.Player.init(center);
         beast.form = .wolf;
-        beast.scariness = @intCast(level);
-        beast.gain = @intCast(level - 1);
-        beast.beast.held = .{ .set = set, .levels = .initFill(1) };
+        beast.gain = levels.get(set) - 1;
+        beast.beast.held = .{ .set = set, .levels = levels };
         var ways: [2]sim.Player = .{ step(beast, .{ .cycle_right = true }), undefined };
         try std.testing.expectEqual(.swap, ways[0].mode);
         // turned on again and again: each tick of each half has the key pressed once

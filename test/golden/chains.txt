@@ -25,4 +25,4 @@ tick=1320 hour=9.47 x=8160 y=9525 tile=510,596 dir=down mode=idle move=heavy wea
 tick=1380 hour=9.53 x=8160 y=9525 tile=510,596 dir=down mode=idle move=heavy weapon=glowy mana=25.0 form=human form_time=2400 frame=0 cam=8008.0,9451.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=19.6
 tick=1440 hour=9.60 x=8160 y=9525 tile=510,596 dir=down mode=idle move=heavy weapon=glowy mana=25.0 form=human form_time=2400 frame=1 cam=8008.0,9451.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=25.0
 tick=1467 hour=9.63 x=8160 y=9525 tile=510,596 dir=down mode=idle move=heavy weapon=glowy mana=25.0 form=human form_time=2400 frame=0 cam=8008.0,9451.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=25.0
-sound rms_db=-26.4 peak_db=-9.2 silent=0.00 clipped=0 clicks=0
+sound rms_db=-26.6 peak_db=-9.5 silent=0.00 clipped=0 clicks=0

@@ -8,7 +8,7 @@ const recipe_mob_banger = @import("recipe/mob/banger.zig");
 const recipe_mob_pigeonhole = @import("recipe/mob/pigeonhole.zig");
 const recipe_mob_collie = @import("recipe/mob/collie.zig");
 const recipe_mob_tripod = @import("recipe/mob/tripod.zig");
-const place = @import("recipe/world/place.zig");
+const world_place = @import("recipe/world/place.zig");
 const recipe_mob_crab = @import("recipe/mob/crab.zig");
 const recipe_form_wolf = @import("recipe/form/wolf.zig");
 const recipe_form_cyborg = @import("recipe/form/cyborg.zig");
@@ -17,7 +17,6 @@ const recipe_form_vampire_bats = @import("recipe/form/vampire/bats.zig");
 const recipe_form_vampire_vein = @import("recipe/form/vampire/vein.zig");
 const recipe_form_vampire_shadow = @import("recipe/form/vampire/shadow.zig");
 const recipe_form_vampire_bloodslash = @import("recipe/form/vampire/bloodslash.zig");
-const recipe_form_leopard = @import("recipe/form/leopard.zig");
 const recipe_weapon_moon = @import("recipe/weapon/moon.zig");
 const recipe_weapon_fallow = @import("recipe/weapon/fallow.zig");
 const recipe_weapon_dreck = @import("recipe/weapon/dreck.zig");
@@ -175,14 +174,6 @@ const Kept = enum {
     crab_clink,
     mob_clash,
     crab_ring,
-    leo_pad,
-    leo_bound,
-    leo_thump,
-    leo_jab,
-    leo_kick,
-    leo_hiss,
-    leo_chuff,
-    leo_rasp,
     wolf_paw_grass,
     wolf_paw_path,
     wolf_paw_sand,
@@ -622,6 +613,10 @@ const self_named = .{
     @import("recipe/mob/suit.zig"),
     @import("recipe/mob/demon.zig"),
     @import("recipe/player/open_coat.zig"),
+    @import("recipe/world/giant_wood.zig"),
+    @import("recipe/world/pond.zig"),
+    @import("recipe/world/air_water.zig"),
+    @import("recipe/world/iron.zig"),
 };
 
 // an arm whose sounds are lines of words: its file's `sounds`, an id a level and take
@@ -691,7 +686,6 @@ const families = .{
     recipe_form_vampire_vein,
     recipe_form_vampire_shadow,
     recipe_form_vampire_bloodslash,
-    recipe_form_leopard,
     recipe_weapon_moon,
     recipe_weapon_fallow,
     recipe_weapon_dreck,
@@ -703,7 +697,7 @@ const families = .{
     recipe_weapon_kittygun,
     recipe_weapon_ebur,
     recipe_mob_crab,
-    place,
+    world_place,
     recipe_mob_tripod,
     recipe_mob_collie,
     recipe_mob_banger,

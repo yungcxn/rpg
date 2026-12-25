@@ -54,6 +54,9 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
         .trips => falls_over(scene, i),
         .lies => digs(scene, i),
         .stalks => {
+            const after = mobs.state[i] == .chase or mobs.state[i] == .recover;
+            const stuck = after and in_solid(scene, i);
+            if (stuck and entity_mob_lumberjack.steps_out(mobs, i)) return;
             if (mobs.state[i] == .windup) return revs(scene, i);
             if (!mobs.walked[i] or scene.tick % step_ticks != 0) return;
             const left = scene.tick / step_ticks % 2 == 0;
@@ -61,6 +64,10 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
             scene.parts.burst(.dust, feet + fixed.from_px(.{ side, 0 }), 1, 4, 0.6, 0.15);
         },
     }
+}
+
+fn in_solid(scene: Scene, i: usize) bool {
+    return world_grid.Tiles.first_solid_in(scene.solid, scene.mobs.base_of(i)) != null;
 }
 
 fn plant(scene: Scene, i: usize) void {
@@ -149,6 +156,7 @@ fn runs(scene: Scene, i: usize) void {
     const feet = mobs.feet(i);
     const aim = mobs.aim[i];
     if (mobs.timer[i] < run.active and !mobs.walked[i]) return crashes(scene, i);
+    if (!in_solid(scene, i)) entity_mob_lumberjack.stood(mobs, i);
     kicks_up(scene, i);
     sweeps(scene, i);
     const ahead = fixed.px(fixed.scale(fixed.unit(aim), trip_ahead));

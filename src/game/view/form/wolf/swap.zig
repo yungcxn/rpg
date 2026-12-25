@@ -6,6 +6,7 @@ const palette = @import("palette");
 const wolf_pack = @import("../../../art/form/wolf/pack.zig");
 const player_form_wolf = @import("../../../player/form/wolf.zig");
 const Player = @import("../../../Player.zig");
+const fight_form_wolf = @import("../../../fight/form/wolf.zig");
 const FightFormWolfChange = @import("../../../fight/form/wolf/Change.zig");
 const Swap = @import("../../../system/weapon/Swap.zig");
 const key_bias = @import("../../key_bias.zig");
@@ -24,7 +25,9 @@ pub fn part_of(layer: u8) view_form_wolf_night.Part {
 }
 
 pub fn add(sorted: *Sorted, swap: *const Swap, player: *const Player, tick: u32) void {
-    view_form_wolf_night.add_blots(sorted, &swap.pools, player_form_wolf.level(player), tick);
+    const levels = player.beast.held.levels;
+    const night = fight_form_wolf.level_of(levels, .night);
+    view_form_wolf_night.add_blots(sorted, &swap.pools, night, tick);
     for (&swap.left) |*left| add_left(sorted, left);
     if (lies_open(player)) |jaw| add_left(sorted, &jaw);
     for (&swap.pieces) |*piece| {
@@ -41,7 +44,9 @@ fn lies_open(player: *const Player) ?Swap.Left {
     const change = &player.beast.change;
     const waits = change.half == .on and change.to == .jaw and
         player.mode_ticks < FightFormWolfChange.jaw_worn_at;
-    return if (waits) .of(player, .left_jaw, Swap.Left.opened_at) else null;
+    if (!waits) return null;
+    const level = fight_form_wolf.level_of(player.beast.held.levels, .jaw);
+    return .of(player, .left_jaw, level, Swap.Left.opened_at);
 }
 
 fn add_left(sorted: *Sorted, left: *const Swap.Left) void {

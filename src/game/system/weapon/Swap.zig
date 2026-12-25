@@ -19,6 +19,7 @@ const std = @import("std");
 const fresh = @import("fresh.zig");
 const fixed = @import("engine:fixed.zig");
 const wolf_pack = @import("../../art/form/wolf/pack.zig");
+const fight_form_wolf = @import("../../fight/form/wolf.zig");
 const FightFormWolfChange = @import("../../fight/form/wolf/Change.zig");
 const player_form_wolf = @import("../../player/form/wolf.zig");
 const Player = @import("../../Player.zig");
@@ -67,7 +68,7 @@ pub fn step(self: *Swap, scene: Scene, tree: *WeaponTree, ring: *WeaponRing) voi
         // begun anew before it was over: the jaw that lay ready goes back into the grass
         const other = seen.change.half != now.change.half or
             seen.change.set() != now.change.set();
-        if (other) self.breaks_off(scene, seen);
+        if (other) self.breaks_off(player, seen);
     }
     swap_din.says(scene, now.change.half, now.change.set(), now.ticks);
     switch (now.change.half) {
@@ -88,13 +89,14 @@ fn ages(self: *Swap, scene: Scene) void {
     for (&self.hounds) |*hound| hound.step();
 }
 
-fn breaks_off(self: *Swap, scene: Scene, seen: Seen) void {
-    if (seen.change.half != .on or seen.ticks >= seen.change.ticks_of(level_of(scene)) - 1) return;
+fn breaks_off(self: *Swap, player: *const Player, seen: Seen) void {
+    const ends_at = seen.change.ticks_of(player.beast.held.levels) - 1;
+    if (seen.change.half != .on or seen.ticks >= ends_at) return;
     for (&self.hounds) |*hound| if (hound.state == .hides) {
         hound.state = .none;
     };
     if (seen.change.to == .jaw and seen.ticks < FightFormWolfChange.jaw_worn_at) {
-        self.leaves(scene, .left_jaw, Left.opened_at);
+        self.leaves(player, .left_jaw, .jaw, Left.opened_at);
     }
 }
 
@@ -103,7 +105,7 @@ fn goes(self: *Swap, scene: Scene, now: Seen, tree: *WeaponTree, ring: *WeaponRi
     const player = scene.player;
     const tick = now.ticks;
     const from = now.change.from;
-    const drops = tick == FightFormWolfChange.lands_at(.off, from, level_of(scene));
+    const drops = tick == FightFormWolfChange.lands_at(.off, from, player.beast.held.levels);
     switch (from) {
         .claws => {
             const nth: usize = switch (tick) {
@@ -112,29 +114,29 @@ fn goes(self: *Swap, scene: Scene, now: Seen, tree: *WeaponTree, ring: *WeaponRi
                 8 => 2,
                 else => return,
             };
-            self.drops_claw(scene, nth);
+            self.drops_claw(player, nth);
         },
         .night => if (drops) self.spills(scene, 5, 24),
         .jaw => if (drops) {
-            self.leaves(scene, .left_jaw, 0);
+            self.leaves(player, .left_jaw, .jaw, 0);
             earth(scene, ahead(player, 14), 5);
         },
         .tree => if (drops) {
             const planted = tree.stood.state != .none;
             const at = if (planted) tree.stood.at else player.feet_middle();
             tree.breaks(player);
-            for (woods, 0..) |wood, nth| self.falls(scene, wood, at, .off(nth, 0.8));
+            for (woods, 0..) |wood, nth| self.falls(player, wood, at, .off(nth, 0.8));
             shake(scene, 3);
             scene.parts.burst(.dust, at, 2, 5, 0.9, 0.5);
         },
         .bone => if (drops) {
-            self.leaves(scene, .left_bone, 0);
+            self.leaves(player, .left_bone, .bone, 0);
             scene.parts.burst(.dust, ahead(player, 14), 1, 5, 0.8, 0.5);
         },
         .howl => if (drops) {
             const at = player.feet_middle();
-            for (rags, 0..) |rag, nth| self.falls(scene, rag, at, .off(nth, 0.9));
-            self.breathes(scene, .breath_off);
+            for (rags, 0..) |rag, nth| self.falls(player, rag, at, .off(nth, 0.9));
+            self.breathes(scene, .breath_off, level_of(player, from));
         },
         .ring => if (drops) self.leaves_pack(scene, ring),
     }
@@ -145,7 +147,7 @@ const rags = [_]Fx.Move{ .rag0, .rag1, .rag2, .rag3, .rag4 };
 // how each comes, by the ticks of its strip
 fn comes(self: *Swap, scene: Scene, now: Seen) void {
     const player = scene.player;
-    const level = level_of(scene);
+    const level = level_of(player, now.change.to);
     const more: usize = level;
     const tick = now.ticks;
     switch (now.change.to) {
@@ -160,11 +162,17 @@ fn comes(self: *Swap, scene: Scene, now: Seen) void {
             if (tick != FightFormWolfChange.claws_tried_at) return;
             const at = marked(player, .right_hand).at;
             scene.parts.burst(.spark, at, 1, 5 + 3 * more, 1.4, 0.8);
-            self.traces.lie(scene, .furrow, at - ahead_by(player, 10), player.dir);
+            self.traces.leave(scene, .{
+                .strip = .furrow,
+                .level = level,
+                .at = at - ahead_by(player, 10),
+                .facing = weapon_marks.facing_of(player.dir),
+                .flip = player.dir == .left,
+            });
         },
         .night => if (tick == 0) self.spills(scene, 8, 33),
         .jaw => switch (tick) {
-            0 => self.digs(scene, .dent_jaw, jaw_hole),
+            0 => self.digs(scene, .dent_jaw, level, jaw_hole),
             FightFormWolfChange.jaw_shuts_at => {
                 shake(scene, 3 + 2 * more);
                 scene.parts.burst(.blood, marked(player, .mouth).at, 4, 6 + 2 * more, 1.1, 0.9);
@@ -175,14 +183,14 @@ fn comes(self: *Swap, scene: Scene, now: Seen) void {
             else => {},
         },
         .tree => {
-            if (tick == 0) self.digs(scene, .dent_tree, tree_hole);
+            if (tick == 0) self.digs(scene, .dent_tree, level, tree_hole);
             const pulls = &FightFormWolfChange.tree_pulls_at;
             const nth = std.mem.indexOfScalar(u32, pulls, tick) orelse return;
             shake(scene, 2 + more + nth);
             earth(scene, place(player, tree_hole), 5 + 2 * more);
         },
         .bone => {
-            if (tick == 0) self.digs(scene, .dent_bone, bone_hole);
+            if (tick == 0) self.digs(scene, .dent_bone, level, bone_hole);
             const at = place(player, bone_hole);
             const digs_at = &FightFormWolfChange.bone_digs_at;
             if (std.mem.indexOfScalar(u32, digs_at, tick) != null) earth(scene, at, 3 + more);
@@ -192,13 +200,13 @@ fn comes(self: *Swap, scene: Scene, now: Seen) void {
         },
         .howl => if (tick == FightFormWolfChange.howl_calls_at) {
             shake(scene, 3 + 2 * more);
-            self.breathes(scene, .breath_on);
+            self.breathes(scene, .breath_on, level);
             for ([_]i32{ 14, 23, 32 }) |px| {
                 turf(scene, ahead(player, px), 3 + more);
             }
         },
         .ring => switch (tick) {
-            0 => self.breathes(scene, .breath_off),
+            0 => self.breathes(scene, .breath_off, level),
             FightFormWolfChange.ring_eyes => for (0..Hound.count_of[level - 1]) |nth| {
                 self.hounds[nth] = .hidden(player, level, nth);
             },
@@ -214,8 +222,9 @@ fn comes(self: *Swap, scene: Scene, now: Seen) void {
     }
 }
 
-fn level_of(scene: Scene) u2 {
-    return player_form_wolf.level(scene.player);
+// each half goes by the weapon it is about
+fn level_of(player: *const Player, set: fight_form_wolf.Set) u2 {
+    return fight_form_wolf.level_of(player.beast.held.levels, set);
 }
 
 fn shake(scene: Scene, amount: usize) void {
@@ -241,10 +250,10 @@ fn turf(scene: Scene, at: @Vector(2, i32), count: usize) void {
     system_fx_particle.kick_up_ground(scene.parts, scene.wetness, at, 0, std.math.pi, count);
 }
 
-/// where a hand or his mouth is in the frame shown: the ground under it, px over that
+/// where a hand or his mouth is seen: the ground under it, px over that
 const Spot = struct { at: @Vector(2, i32), up: f32 };
 fn marked(player: *const Player, which: wolf_pack.Mark) Spot {
-    const px = player_form_wolf.shown_changing(player).frame().mark(which);
+    const px = player_form_wolf.shown_changing(player).look().mark(which);
     const x: i32 = if (player_form_wolf.mirrored(player)) -@as(i32, px[0]) else px[0];
     const down = @max(0, px[1]);
     return .{
@@ -269,47 +278,56 @@ fn place(player: *const Player, hole: [3][2]i32) @Vector(2, i32) {
     return player.feet_middle() + fixed.from_px(off);
 }
 
-fn digs(self: *Swap, scene: Scene, strip: Fx.Move, hole: [3][2]i32) void {
+fn digs(self: *Swap, scene: Scene, strip: Fx.Move, level: u2, hole: [3][2]i32) void {
     const at = place(scene.player, hole);
-    self.traces.leave(scene, .{ .strip = strip, .at = at });
-    earth(scene, at, 3 + @as(usize, level_of(scene)));
+    self.traces.leave(scene, .{ .strip = strip, .level = level, .at = at });
+    earth(scene, at, 3 + @as(usize, level));
 }
 
-fn breathes(self: *Swap, scene: Scene, strip: Fx.Move) void {
+fn breathes(self: *Swap, scene: Scene, strip: Fx.Move, level: u2) void {
     const player = scene.player;
     const mouth = marked(player, .mouth);
     self.traces.leave(scene, .{
         .strip = strip,
+        .level = level,
         .at = mouth.at,
         .up = @intFromFloat(mouth.up),
-        .facing = switch (player.dir) {
-            .down => .down,
-            .up => .up,
-            .left, .right => .right,
-        },
+        .facing = weapon_marks.facing_of(player.dir),
         .flip = player.dir == .left,
     });
 }
 
-fn leaves(self: *Swap, scene: Scene, strip: Left.Strip, age: u16) void {
-    self.left[self.next_left] = .of(scene.player, strip, age);
+fn leaves(
+    self: *Swap,
+    player: *const Player,
+    strip: Left.Strip,
+    set: fight_form_wolf.Set,
+    age: u16,
+) void {
+    self.left[self.next_left] = .of(player, strip, level_of(player, set), age);
     self.next_left = (self.next_left + 1) % left_most;
 }
 
-fn drops_claw(self: *Swap, scene: Scene, nth: usize) void {
+fn drops_claw(self: *Swap, player: *const Player, nth: usize) void {
     const strip = ([_]Fx.Move{ .claw0, .claw1, .claw2 })[nth];
-    self.falls(scene, strip, scene.player.feet_middle(), .slips);
+    self.falls(player, strip, player.feet_middle(), .slips);
 }
 
-fn falls(self: *Swap, scene: Scene, strip: Fx.Move, at: @Vector(2, i32), how: Shed.How) void {
-    // a level may have fewer of them
-    self.pieces[self.next_piece] = Shed.of(scene.player, strip, at, how) orelse return;
+// off the weapon that leaves him; a level may have fewer of them
+fn falls(
+    self: *Swap,
+    player: *const Player,
+    strip: Fx.Move,
+    at: @Vector(2, i32),
+    how: Shed.How,
+) void {
+    const level = level_of(player, player.beast.change.from);
+    self.pieces[self.next_piece] = Shed.of(player, level, strip, at, how) orelse return;
     self.next_piece = (self.next_piece + 1) % pieces_most;
 }
 
 fn spills(self: *Swap, scene: Scene, round: f32, lasts: u16) void {
-    const level = level_of(scene);
-    const more: f32 = @floatFromInt(level);
+    const more: f32 = @floatFromInt(level_of(scene.player, .night));
     const full = round + (if (round > 6) @as(f32, 3) else 2) * more;
     const at = fixed.to_float(ahead(scene.player, 11));
     self.pools[self.next_pool] = .{ .at = at, .now = full * 0.45, .full = full, .lasts = lasts };
@@ -318,7 +336,7 @@ fn spills(self: *Swap, scene: Scene, round: f32, lasts: u16) void {
 
 // each from where it is: out of the pack, or called up beside him a moment ago
 fn leaves_pack(self: *Swap, scene: Scene, ring: *WeaponRing) void {
-    const level = level_of(scene);
+    const level = level_of(scene.player, .ring);
     for (self.hounds[0..Hound.count_of[level - 1]], 0..) |*hound, nth| {
         const called: ?@Vector(2, f32) = if (hound.state == .watches) hound.at else null;
         const at = ring.lets_go(nth) orelse called orelse continue;

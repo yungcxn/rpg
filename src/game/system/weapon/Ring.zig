@@ -53,6 +53,7 @@ const fresh = @import("fresh.zig");
 const fixed = @import("engine:fixed.zig");
 const trig = @import("engine:trig.zig");
 const combat = @import("../../fight/combat.zig");
+const fight_form_wolf = @import("../../fight/form/wolf.zig");
 const fight_form_wolf_ring = @import("../../fight/form/wolf/ring.zig");
 const wolf_pack = @import("../../art/form/wolf/pack.zig");
 const entity_mob = @import("../../entity/mob.zig");
@@ -994,7 +995,8 @@ fn runs_up(self: *Ring, scene: Scene, i: usize) bool {
 }
 
 fn shoulder_harm(player: *const Player) u16 {
-    return 4 + 2 * @as(u16, player.gain);
+    // let go as he changes, they fly on by its level
+    return 2 + 2 * @as(u16, fight_form_wolf.level_of(player.beast.held.levels, .ring));
 }
 
 // against a wall or in the middle of nothing it is over too
@@ -1215,9 +1217,9 @@ fn kicks(_: *const Ring, scene: Scene, most: usize) void {
     scene.parts.spray(.dust, player.feet_middle(), 1, most, back, 0.7, 1.1, 0.5);
 }
 
-// px in the world, the last one over the ground
+// px in the world as it is seen, the last one over the ground
 fn marked(player: *const Player, which: wolf_pack.Mark) [3]f32 {
-    const spot = player_form_wolf.shown(player).frame().mark(which);
+    const spot = player_form_wolf.shown(player).look().mark(which);
     const feet = fixed.to_float(player.feet_middle());
     const x: f32 = @floatFromInt(spot[0]);
     const up: f32 = @floatFromInt(-@as(i32, spot[1]));

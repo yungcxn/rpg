@@ -1,5 +1,5 @@
 forms: the user's verdicts on what every form shares, the new morphs and the werewolf, newest
-last in each part. Own files: cyborg, cyborg-weapons, vampire, vampire-sets, leopard; the
+last in each part. Own files: cyborg, cyborg-weapons, vampire, vampire-sets; the
 patterns: agent/taste.txt; what was built: kb/design/forms.txt.
 
 every form (levels, change):
@@ -100,32 +100,29 @@ werewolf:
   as many as possible and as high quality as possible. the lasst rounds of the other new morphs were
   pretty creative and high quality"
 
-bodies by morph (cyborg, vampire, leopard: own files; a picked morph's rounds are cut, its picture
+which morphs there are:
+2026-12-25 rule: "i want to drop the gargoyle, the diver, and the turtle. fully remove them and
+  their jobs now. then: i wanna change horse to a rider and the horse. ... first the base graphics
+  then rounds for weapons and levels etc. the fighter stays, the leo should be dropped aswell and
+  spider stays. dragon is unchanged i love it"; then: "i want the gargoyle to be added to the mobs"
+
+bodies by morph (cyborg, vampire: own files; a picked morph's rounds are cut, its picture
 is in workfiles/art/picks):
 2026-12-23 rule, rounds: "what i really choose now does not need a second round. what i want
   merged or new needs a new round with at least 3 suggestions"
-2026-12-23 mixed diver: "im in love with H, the reef head, but please play more with the levels and
-  the corals. corals are often also colored. i want more differences between levels there. suggest
-  different level paths"
 2026-12-23 no zombie: "should be done again, i liked the graphics of C and E, but the heads are not
   based on the players, which is what i wanted. a player head variant. and i miss differences
   between levels. suggest different bodies, not only 2, with levels ofc" (c Long Arm, e Pincushion)
 2026-12-23 mixed werewolf: "i love the dark haunches, but allow multiple different level sets wrt
   colors and little enhancements, i think levels are still a bit boring. but form and base idea of
   dark haunch is really nice. multiple suggestions here" (d)
-2026-12-23 mixed turtle: "snapper is nice. but maybe suggest different colors, distinct from those
-  paths you chose for those in the review. and on the side he is quite fat" (b)
 
 second pages (2026-12-23, bodies-2; the answers with the next round asked for in the same breath):
 2026-12-23 no wolf heads: "you just patched the same head on all changes, think about head
   adjustments aswell. for all" (the brown head was the same px on all five coats: eyes and muzzle
   stay the face, crown, ears, cheeks, nape and colour belong to the coat)
-2026-12-23 mixed turtle: "black gold, but i still dont relly love it idk" (a)
 2026-12-23 no zombie: "new rounds, i dont get why you make the player so fat, A and B are okay but
   too fat and misaligned" (trunks 20 to 24 px wide on a player of 13)
-2026-12-23 mixed diver: "lets do D, but level 2 is too wide and both level 2 and 3 could use
-  different coral types without overloading the character like in A. i like the glow in level 3, id
-  like more colors there tho. the theme down in the depths is brilliant" (e of the strips)
 2026-12-23 no pirate, the same ask twice: "wanted the red coat as is and to build your ideas arount
   that. can you do that? the form and details should be the same. but the hat must be different, and
   you can suggest different hats with different full color revamp sets" (the coat had been redrawn
@@ -134,16 +131,10 @@ second pages (2026-12-23, bodies-2; the answers with the next round asked for in
 third pages (2026-12-23, bodies-3; "what i chose and liked record them no new rounds there"):
 2026-12-23 no wolf, the third time: "again, the products are not really good" (new heads on the old
   body; new concepts next, no tweak of these)
-2026-12-23 mixed turtle: "warrior but new round he is too big in size and his turtle shell should
-  enhance aswell better. and lets do a recoloring here aswell" (d)
 2026-12-23 mixed zombie: "lets mix chained and blade. the blade is looking a bit uncanny in the body
   tho, size it a bit smaller and adjust its physics, then also put 1-2 chains behind the player but
   real physics should be applied here to have them dragged around as an entity thats nice. 1 chain
   level 2 2 level 3" (d and e)
-2026-12-23 mixed diver: "can you use whips level 3 on diver fan and antler level 2? id like to have
-  A this way. and the tips of level 3 are weird try "colors" a different way with many different
-  level 3 ideas" (read wrong once: he meant the
-  Whips' level 3 as A's level 2, and A's antlers at level 3 with other colours on their tips)
 2026-12-23 mixed pirate: "i like the way you worked, but the hats are too high up creating a huge
   forehead and the heads do not make it clear that he is a pirate, they are too extreme to be read
   as a pirate head. try different hats" (the coat as is stands)
@@ -156,52 +147,17 @@ fourth pages (2026-12-23, bodies-4):
 2026-12-23 yes pirate: "a c d f g are perfect. i want the same base and its hats per different
   weapon ... choose the best body across those and put the hats on them interchangeable. d or g
   body. you choose" (d chosen: his bare chest shows the pistols, g's beard hides them)
-2026-12-23 mixed turtle: "purple thorn shell, but the base turtle and its levels are boring and have
-  no changes sadly. look at the other morphs" (his body was the same px at all three levels)
-2026-12-23 no diver: "read again my message last round, i did not want level 3 whips behind, i
-  wanted the corals from the first rounds. but the light on him is extremely nice there. and level 2
-  is also not what i wanted read again. do diver rounds again" (h's light on helmet and collar)
 
 fifth pages (2026-12-23, bodies-5):
-2026-12-23 mixed turtle: "sheds his skin but a bit enhance the thorns more across levels. so one
-  round there with multiple horn enhancement recommendations" (d: brown skin, purple under rags,
-  dark with light in the cracks)
-2026-12-23 yes diver: "diver is done: light on him, but the level 2 is the corals and effect of the
-  first reef on level 2 sprite. show me pls the diver once before finishing and polish the side
-  sprites, show all directions" (a; e's red reef with its pale ends on the bronze man)
 
 sixth pages (2026-12-23, bodies-6):
-2026-12-23 yes diver: "diver done, perfect" (all four facings as shown)
-2026-12-23 mixed turtle: "id like sawback. redo the face tho i dont like it its a bit primitive and
-  the horns on the shell should be everywhere not only one line which looks funny on the sideways
-  sprite" (e; the head was one flat 12 px mask split down the middle in two tones, the teeth stood
-  only on the shell's outline)
-
-seventh page (2026-12-23, bodies-7, the turtle alone):
-2026-12-23 no turtle, the four grim faces: "please make the face cute. suggest many different cute
-  or funny or sympathetic looking turtle versions across levels" (body and toothed shell stand as
-  picked)
-
-eighth page (2026-12-23, bodies-8, twelve heads: egg, crown, mohawk, bird, apple, snot bubble):
-2026-12-23 no turtle: "still work here. you fully missed the theme with this one. thats too much
-  funny and cute" (dark fantasy never bends: likeable as a real old animal is, by eyes and brow,
-  never by props, gags, toy eyes of 5 px or an 18 px baby head; accepted heads are 10 to 13 px)
-
-ninth page (2026-12-23, bodies-9, five old animals' faces):
-2026-12-23 yes turtle: "elder. lets finish this" (a: a giant tortoise, narrow skull, calm eyes, the
-  folded neck lifts his head higher each level; the shell's teeth on every plate, shown twice
-  without a word, taken as accepted)
 
 after the bodies (2026-12-23):
-2026-12-23 rule the turtle's heavy: "the turtle heavy across all weapons will be a toggle into shell
-  mode"
 2026-12-23 rule the order of work: "finish the bodies jobs now, i want them saved and each morph
   step for step fully done like we did with vamp and currently do with cyborg"; "first we finish the
   vampire as we added levels so all sprites and attcks need to be looked at. then tree passive
   upgrades for that, and a check. then werewolf, then pirate - lets sort the worklog such that the
   humanoid morphs come first, then the dragon, then the alien, then the rest"
-2026-12-23 no the turtle's four idea trees (bell, walking hill, empty house, sown teeth), which one:
-  "none, will do it later"
 
 the pirate's weapons (2026-12-23):
 2026-12-23 rule his weapon round: "i want those ideas of course visualized fully, dont pre ask. work
@@ -356,6 +312,9 @@ the dragon (2026-12-24):
 2026-12-25 mixed his dodge as a flight (page dragon-flight: a one beat, b low glide, c climb and
   drop), b: "low glide. shorten them a bit its too op. only a bit. no preview next time .thats done"
   (84, 104, 124 px by level became 74, 90, 106 in less time, the pace kept)
+2026-12-25 wish his weapon round: "resume dragons. i want as high quality and thought through and
+  full-of-variants-and-ideas pages as possible. get as original and creative as possible. use agent/
+  strategy and guidelines for this. use agents of course for high quality"
 
 the werewolf's weapons (2026-12-24, page wolf-weapons: 1 himself, 2 the change of weapon, 3 claws,
 4 night, 5 iron jaw, 6 tree, 7 steel, 8 bone, 9 howl, 10 pack):
@@ -424,3 +383,5 @@ the werewolf's levels and tree (2026-12-25, asked in chat):
   from the weapons. each weapon has its own branch i hope we have that on all morphes?"
 2026-12-25 yes the passive Word Gets Round, of four: "but please either at level 2 or 3 only and no
   leveling"; the body's levels "like the vampire, with the additional passive"
+2026-12-25 yes his bough in the tree (page wolf-tree: 1 the whole tree, 2 the bough, 3 the howl's
+  sign, a moon, b horn, c wolf's skull): "i pick 3 c. review done"; the session's pick was the moon

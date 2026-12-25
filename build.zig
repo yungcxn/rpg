@@ -23,19 +23,13 @@ pub fn build(b: *std.Build) void {
     const pngs = derive(b, libs, engine.host);
     const bakers = bake(b, libs, engine.host, pngs);
     const recipes = recipes_module(b, engine.game);
-    const grids = b.addObject(.{
-        .name = "overworld_grids",
-        .root_module = b.createModule(.{
-            .root_source_file = bakers.grids,
-            .target = target,
-            .optimize = .fast,
-            .pic = true,
-        }),
-    });
     const game_roots = GameRoots{
         .libs = libs,
         .blobs = bakers.blobs,
-        .grids = grids,
+        .linked = .{
+            data_object(b, "overworld_grids", bakers.grids, target),
+            data_object(b, "body_store", bakers.body_store, target),
+        },
         .engine = engine.game,
     };
     const game = game_roots.module(b, recipes, "src/game/main.zig", target, optimize);
@@ -121,6 +115,24 @@ pub fn build(b: *std.Build) void {
         quick_step.dependOn(&run.step);
     };
     walks(b, test_step, sim, engine.game, target);
+}
+
+// big baked data as an object of its own: embedded, every compile of the game would read it anew
+fn data_object(
+    b: *std.Build,
+    object: []const u8,
+    source: std.Build.LazyPath,
+    target: std.Build.ResolvedTarget,
+) *std.Build.Step.Compile {
+    return b.addObject(.{
+        .name = object,
+        .root_module = b.createModule(.{
+            .root_source_file = source,
+            .target = target,
+            .optimize = .fast,
+            .pic = true,
+        }),
+    });
 }
 
 // the modules the bakes, the game and the tools share
@@ -364,7 +376,7 @@ fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
         run.addPrefixedFileArg("--marks=", b.path(b.fmt("assets/wolf/{s}.txt", .{set})));
     }
     return .{
-        .store = run.addPrefixedOutputFileArg("--out_bodies=", "bodies.bin"),
+        .store = run.addPrefixedOutputDirectoryArg("--out_bodies=", "bodies"),
         .pirate_pack = run.addPrefixedOutputFileArg("--out_pirate=", "pirate_pack.bin"),
         .crew_pack = run.addPrefixedOutputFileArg("--out_crew=", "crew_pack.bin"),
         .player_pack = run.addPrefixedOutputFileArg("--out_player=", "player_pack.bin"),
@@ -386,7 +398,7 @@ const Blobs = struct {
     blade_pack: std.Build.LazyPath,
     mob_pack: std.Build.LazyPath,
     vampire_pack: std.Build.LazyPath,
-    bodies: std.Build.LazyPath,
+    bodies_head: std.Build.LazyPath,
     pirate_pack: std.Build.LazyPath,
     crew_pack: std.Build.LazyPath,
     player_pack: std.Build.LazyPath,
@@ -404,6 +416,8 @@ const Bakers = struct {
     blobs: Blobs,
     // the zig root of the overworld's tile grids, linked beside the blobs
     grids: std.Build.LazyPath,
+    // the zig root of the body store (engine sheet/body_runs.zig), linked too
+    body_store: std.Build.LazyPath,
     derive: *std.Build.Module,
     bodies: *std.Build.Module,
     sheet: *std.Build.Module,
@@ -480,7 +494,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
             .blade_pack = pngs.blade_pack,
             .mob_pack = pngs.mob_pack,
             .vampire_pack = pngs.vampire_pack,
-            .bodies = bodies.store,
+            .bodies_head = bodies.store.path(b, "head.bin"),
             .pirate_pack = bodies.pirate_pack,
             .crew_pack = bodies.crew_pack,
             .player_pack = bodies.player_pack,
@@ -488,6 +502,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
             .wolf_frames = bodies.wolf_frames,
         },
         .grids = world.grids,
+        .body_store = bodies.store.path(b, "store.zig"),
         .derive = pngs.tool,
         .bodies = bodies.tool,
         .sheet = sheet_tool,
@@ -599,7 +614,8 @@ fn recipes_module(b: *std.Build, engine: tools_engine.Table) *std.Build.Module {
 const GameRoots = struct {
     libs: Libs,
     blobs: Blobs,
-    grids: *std.Build.Step.Compile,
+    // the overworld's tile grids and the body store
+    linked: [2]*std.Build.Step.Compile,
     engine: tools_engine.Table,
 
     fn module(
@@ -625,7 +641,7 @@ const GameRoots = struct {
         });
         tools_engine.import_all(roots.engine, m);
         roots.blobs.embed(m);
-        m.addObject(roots.grids);
+        for (roots.linked) |object| m.addObject(object);
         return m;
     }
 };

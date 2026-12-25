@@ -21,7 +21,7 @@ pub const sag_way = 17;
 /// px of cable that sink the weight as deep as it goes
 const weight_drop = 23;
 
-const rest_ticks = 40 * 60;
+pub const rest_ticks = 40 * 60;
 // it gathers speed over these, then a px a tick
 const ramp_ticks = 90;
 
@@ -31,7 +31,7 @@ pub const wheel_looks = 4;
 const Cabin = struct { x: i32, cable: i32, key: i32 };
 
 /// px of cable between the two stops
-fn long(car: CableCar) f32 {
+pub fn long(car: CableCar) f32 {
     return @floor(car.stops[1] - car.stops[0]);
 }
 
@@ -50,6 +50,42 @@ fn gone_after(car: CableCar, ticks: u32, travel: u32) f32 {
     if (ticks < ramp_ticks) return @floor(t * t / (2 * ramp_ticks));
     if (travel - ticks < ramp_ticks) return @ceil(car.long() - left * left / (2 * ramp_ticks));
     return t - ramp_ticks / 2;
+}
+
+/// a journey: which way along the cable, the ticks since it left and those it takes
+pub const Leg = struct { heads: f32, since: f32, travel: f32 };
+
+/// the one under way, or the one it rests from
+pub fn leg_at(car: CableCar, tick: u32) Leg {
+    const travel: u32 = @as(u32, @intFromFloat(car.long())) + ramp_ticks;
+    const now = tick % (2 * (rest_ticks + travel));
+    const into = now % (rest_ticks + travel);
+    const is_up = (now < rest_ticks + travel) == (into >= rest_ticks);
+    return .{
+        .heads = if (is_up) -1 else 1,
+        .since = @floatFromInt(if (into >= rest_ticks) into - rest_ticks else travel + into),
+        .travel = @floatFromInt(travel),
+    };
+}
+
+/// ticks after it left until so many px of cable are behind it
+pub fn ticks_to(car: CableCar, px: f32) f32 {
+    const left = car.long() - px;
+    const ramp_px = ramp_ticks / 2;
+    if (px < ramp_px) return @sqrt(2 * ramp_ticks * @max(0, px));
+    if (left < ramp_px) return car.long() + ramp_ticks - @sqrt(2 * ramp_ticks * @max(0, left));
+    return px + ramp_px;
+}
+
+/// px a tick it goes down the way to the beach, less than 0 up it
+pub fn pace(car: CableCar, tick: u32) f32 {
+    const travel: u32 = @as(u32, @intFromFloat(car.long())) + ramp_ticks;
+    const now = tick % (2 * (rest_ticks + travel));
+    const leg = now % (rest_ticks + travel);
+    if (leg < rest_ticks) return 0;
+    const ticks: f32 = @floatFromInt(@min(leg - rest_ticks, travel - (leg - rest_ticks)));
+    const fast = @min(1, ticks / ramp_ticks);
+    return if (now < rest_ticks + travel) -fast else fast;
 }
 
 pub fn cabin(car: CableCar, gone: f32) Cabin {
@@ -117,6 +153,17 @@ test "it waits at the beach, goes up, waits, comes back; never more than a px a 
         try testing.expect(@abs(at.x - was.x) <= 1 and @abs(at.cable - was.cable) <= 2);
         last = now;
     }
+}
+
+test "a journey's ticks lead back to the px it has gone" {
+    for ([_]u32{ rest_ticks + 30, rest_ticks + 400, rest_ticks + 960 }) |tick| {
+        const leg = short.leg_at(tick);
+        try testing.expectEqual(-1, leg.heads);
+        try testing.expectApproxEqAbs(leg.since, short.ticks_to(900 - short.away(tick)), 12);
+    }
+    const rests = short.leg_at(5);
+    try testing.expectEqual(1, rests.heads);
+    try testing.expectEqual(rests.travel + 5, rests.since);
 }
 
 test "the weight is down where the cabin stands and up as it leaves" {

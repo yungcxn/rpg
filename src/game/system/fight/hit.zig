@@ -124,6 +124,19 @@ pub fn hit_mob(
     from: @Vector(2, i32),
     sound: ?recipe.Id,
 ) bool {
+    return goes_in(scene, i, weight, damage, poise, from, sound) and damage > 0;
+}
+
+/// as hit_mob, true for a blow of no harm too: what kills may fall due later
+pub fn goes_in(
+    scene: Scene,
+    i: usize,
+    weight: combat.Weight,
+    damage: u16,
+    poise: u8,
+    from: @Vector(2, i32),
+    sound: ?recipe.Id,
+) bool {
     if (scene.mobs.aloft(i)) return false;
     const middle = scene.mobs.middle(i);
     const before = scene.mobs.hp[i];
@@ -165,7 +178,7 @@ pub fn hit_mob(
     if (!down) {
         if (sound) |own| scene.hit_cue(own, scene.kit().hit.get(.mob), scene.pan_at(middle[0]));
     } else wreck(scene, i);
-    return damage > 0;
+    return true;
 }
 
 /// mob j struck by another's blow, blast or beam from `from`: a full hit through its poise;
@@ -370,11 +383,24 @@ pub fn hit_object(scene: Scene, i: usize) bool {
             const at = corner + fixed.from_px(@splat(half_tile));
             system_fx_particle.spark_off(scene.parts, at, foot, scene.player.feet_middle(), 8);
             scene.hit_cue(.clink, scene.kit().hit.get(.rock), scene.pan_at(at[0]));
-            scene.juice.hit_stop = clink_stop_ticks;
+            scene.juice.hit_stop = @max(scene.juice.hit_stop, clink_stop_ticks);
             return false;
         },
     }
     return true;
+}
+
+/// every object in `box` (whole px) struck; the rocks ring once a blow, `rang` is its note of that
+pub fn hit_objects(scene: Scene, box: [4]i32, rang: *bool) void {
+    for (game_overworld.built.obj_pos, 0..) |spot, i| {
+        const missed = scene.progress.gone.isSet(i) or !fixed.overlaps(box, object_box(spot));
+        if (missed) continue;
+        if (game_overworld.built.obj_kind[i] == .rock) {
+            if (rang.*) continue;
+            rang.* = true;
+        }
+        _ = hit_object(scene, i);
+    }
 }
 
 /// the box of an object at the baked whole px `spot`

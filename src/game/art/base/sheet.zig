@@ -12,7 +12,6 @@ const land_pack = @import("../land/pack.zig");
 const sheet_blob align(@alignOf(u32)) = @embedFile("sheet").*;
 const material_blob align(@alignOf(u32)) = @embedFile("material").*;
 const menu_blob align(@alignOf(u32)) = @embedFile("menu").*;
-const bodies_blob align(@alignOf(body_runs.Header)) = @embedFile("bodies").*;
 const sheet_w_texels = w_texels(&sheet_blob);
 const menu_w_texels = w_texels(&menu_blob);
 const material_w_texels = w_texels(&material_blob);
@@ -45,7 +44,7 @@ fn image_of(
 pub const colors = image_of(&sheet_blob, layout.ColorTexel);
 pub const material = image_of(&material_blob, layout.MaterialTexel);
 pub const menu = image_of(&menu_blob, layout.ColorTexel);
-pub const bodies: body_runs.Kept = .in(&bodies_blob);
+pub const bodies: body_runs.Kept = .linked(@embedFile("bodies_head"));
 
 pub fn elevation(x: u32, y: u32) u32 {
     const per = layout.material_px;
@@ -155,6 +154,11 @@ test "sheet header and emptiness" {
         std.debug.assert(tile_empty(14, 1));
         std.debug.assert(!tile_empty(9, 45));
     }
+}
+
+test "the linked store is the one its embedded head tells of" {
+    const head: body_runs.Header = .of(bodies.bodies, bodies.runs);
+    try std.testing.expectEqual(bodies.hash, head.hash);
 }
 
 test "the blob reads match the texels views: every menu pixel, every elevation" {

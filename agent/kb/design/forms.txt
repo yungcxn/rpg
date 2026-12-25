@@ -1,28 +1,26 @@
 design forms: the user's decisions on the forms (morphs)
 
-- forms: an original martial artist (a fireball, a rising flame uppercut), an original half
-  turtle human (horns, a shell to move in, breath; not Bowser's look); form moves and scrolls
+- forms: an original martial artist (a fireball, a rising flame uppercut); form moves and scrolls
   level by tree levels, as many as fit (2 to 5). Later all morph rings become own items.
-- five more forms wanted (the user 2026-12-23): a zombie, a skeleton horse, a gargoyle, a pirate, a
-  diver. Ideas: plans/form-<name>.txt, their play is not decided yet. The scarecrow and the empty
-  armour became mob ideas (plans/mobs.txt parked bodies).
+- dropped (the user 2026-12-25): leopard, turtle, diver; the gargoyle is a mob now (plans/mobs.txt).
+  All they had: git show 817f18a2. The spider, the fighter and the dragon stay as they are.
+- the horse is a rider and his horse (the user 2026-12-25): both are there from the start, no rider
+  who comes with the gallop. Drawn and thought out anew in rounds: the base graphics first, then
+  weapons, levels and the rest (plans/form-horse.txt).
+- three more forms wanted (the user 2026-12-23): a zombie, a skeleton horse, a pirate. Ideas:
+  plans/form-<name>.txt. The scarecrow and the empty armour became mob ideas (plans/mobs.txt).
 - werewolf (2026-11-29): a key morphs into it, a timer runs down, a forced change back at 0,
   slow recharge; its own move set and 32x32 sprites; colors red/purple mainly, brown some,
   the player's inverted in weight. One shared bar for every form; empty changes back
   (2026-12-04). Forced change back costs nothing yet, torn in look and sound.
 - m2 forms (2026-12-03): vampire and cyborg beside the werewolf, each its own morph
-  animation and move set; build order cyborg, vampire, leopard. Morphs by ring items
-  (2026-12-06): moon-ring the werewolf, blood-ring the vampire, animal-ring the leopard,
+  animation and move set; build order cyborg, vampire. Morphs by ring items
+  (2026-12-06): moon-ring the werewolf, blood-ring the vampire,
   plated-ring the cyborg; worn in the active left quickslot, the morph key changes into its
   form, a tap changes back; every form is found (the moon-ring first), no hold and push;
   for tests now the rings start in the inventory, none lies in the world (2026-12-06);
   unowned tree branches blacked out. No worship, no holy symbols (no crosses or altars as
   vampire tells).
-- leopard (2026-12-04/06): upright striker, hybrid form inspiration only; gold coat with
-  black rosettes (page leopard-4), funny but not goofy, a real walk; roll two bounds on all
-  fours turning on the second. Accepted facing down (2026-12-06, round 14: "done FINALLY!"):
-  agent/workfiles/art/leopard/; right, up, strikes and roll accepted 2026-12-07 ("leo is done
-  is nice"); the accepted looks, method and checks in agent/workfiles/art/rounds/leopard.txt.
 - cyborg (2026-12-04/05): a swift armored swordsman, zero inspiration only, no copy; weapons
   cycled: beam saber, arm cannon, overdrive punch; cannon and punch charge while the
   button is held (5 levels, far longer each, growing look, range and projectile, level 5
@@ -404,19 +402,13 @@ design forms: the user's decisions on the forms (morphs)
   no roll: a low glide a hand above the grass (page dragon-flight, b), 74, 90, 106 px in 56, 58,
   62 ticks with the landing; the player's roll is 67 px in 27. Longer was too strong.
 - bodies picked (the user 2026-12-23; pictures workfiles/art/picks/<morph>-body-*, sources
-  workfiles/art/<morph>/bodies/): leopard the snow coat (gold, pale, snow and sky); skeleton horse
-  the flayed; alien all four: the skirt, the shell, the pale grey, the deep with fins; fighter the
-  red cloth; gargoyle flint; dragon the violet elder's form in red, grows by level; spider the low
+  workfiles/art/<morph>/bodies/): skeleton horse the flayed (open again
+  since 2026-12-25); alien all four: the skirt, the shell, the pale grey, the deep with fins;
+  fighter the red cloth; dragon the violet elder's form in red, grows by level; spider the low
   hunter with many eyes (thorn and cave out, best strips in workfiles/art/spider/bodies/unpicked);
   vampire the count in the black and red coat with the duelist's hair, the night coat with it too;
   werewolf on the prowl: on all fours, half risen (levels: below); zombie stabbed in the
   back, dragging one chain at level 2, two at level 3, real physics as entities of their own.
-  Diver: sunlit copper with the young coral, the bronze man under the first round's red reef and its
-  light, the iron man under antlers whose slow colours light him. The coral is on his right side in
-  every facing, so his left is drawn, no mirror. Turtle: he sheds his skin, brown, purple under
-  rags, dark with lit cracks; saw back: broad teeth that grow by level, over the whole shell, none
-  on the head; his face The Elder: a giant tortoise, small and dark, calm eyes, the folded neck
-  lifts it higher each level (picks/turtle-body-*, workfiles/art/turtle/bodies/elder.py).
 - the vampire's body levels (the user 2026-12-23, q and a): opened in the tree like the werewolf's,
   two nodes on his branch, cost 1 and 3. A level gives the coat, a higher shield maximum (3, 4, 5
   stacks at level 1, 2, 3, still 10 % a stack) and two stats: healing (every drop he drinks) and
@@ -424,20 +416,18 @@ design forms: the user's decisions on the forms (morphs)
   No new passive, no more damage, no more speed ("nothing more").
   The nodes (the user 2026-12-23): body 2 takes the place of blood shield 2, which goes (no code
   read it, the shield maximum comes with the body), and a new twig grows off it for body 3.
-  As built (2026-12-23, the session's numbers): nodes coat_2 and coat_3, the tree costs 131 now.
+  As built (2026-12-23, the session's numbers): nodes coat_2 and coat_3.
   Healing and the time as vampire a tenth a level, parts of an hp are kept, not lost. The wings are
   12 % wider a level, the shield stands 1.5 px further out. The coat is violet at night, plum by
   day, dithered over at dusk as before; the old cold body is gone. The red eyes' glows moved out
   round the wider head: the ring 4 px, the day glow a px past each cheek, none from behind by day.
-- the turtle's heavy (the user 2026-12-23): the same for all his weapons, a toggle into shell mode:
-  a press and he is in the shell, a press and he is out. What he does in there is open.
-  None of the four idea trees was taken ("none, will do it later"): the rest waits for his turn.
 - the order of the morphs (the user 2026-12-23): one morph after the other, each whole, the way the
   vampire was done and the cyborg is: body, weapon pages, then in game. The vampire is finished
   (2026-12-23); the pirate runs now, the werewolf waits for a full revamp, then the other humanoid
   morphs, the dragon, the alien, the rest.
-  The werewolf, made as a new morph, is in main with his seven weapons (2026-12-25); his tree and
-  the levels of the old skills are still open.
+  The werewolf, made as a new morph, is in main with his seven weapons (2026-12-25), his
+  body and each weapon at levels of their own, his tree too. How a weapon is found
+  or hinted at is "not planned at all" for now (the user 2026-12-25): the dev start has all.
   The back and left of a picked body are drawn as the first step of its morph's turn.
 - the pirate (the user 2026-12-23): one body, the red coat with the bare face and the long plaits,
   and a hat per weapon, on at the swap: skull tricorn, skull bicorn, navy tricorn, feather, skull
@@ -514,6 +504,8 @@ design forms: the user's decisions on the forms (morphs)
   whose scales are the metal: they swim over a foe row by row and slide off as one. The Lure's eyes
   are the Comet: torn from the crest, through the foe, a great eye tears open on whom it hits. Not
   named on two pages, so taken: Red Arms' long legs, leap and heavies as on page 3.
+  Levels (the user 2026-12-25, q and a): one level a weapon, and the body it brings goes with it: 21
+  looks as drawn, no body level apart as the werewolf has.
   Two of them live off the mobs: Shard strikes with the learnt mob's own mechanic, every kind;
   Colony takes what a felled light mob leaves on the ground, every light kind.
   A mob added without its answer must not compile (the user 2026-12-24: "compilation refuses
@@ -526,7 +518,7 @@ design forms: the user's decisions on the forms (morphs)
   not charge, the cannon always charging in stages); the right hand is sealed while morphed,
   the left hand stays, the roll stays the form's dash. A weapon may change only its light or
   only its heavy and share the other across the form's weapons, or change both: whichever
-  gives the most original distinct mechanic. Wolf, leopard and cyborg sets in their own jobs.
+  gives the most original distinct mechanic. Wolf and cyborg sets in their own jobs.
   Mechanics may overlap across sets, weapons and forms only where it is reasonable and logical
   (the user 2026-12-20); within a form no two moves share a mechanic (repetition bores).
 - werewolf levels (the user 2026-12-24, replaces 12-05's): the breaker, turned. The brown wolf goes
@@ -544,6 +536,9 @@ design forms: the user's decisions on the forms (morphs)
     light held is The Last Rake: one last hit on the spot, from the ground up, a claw in each it
     meets; he stands at full height after it, ready for the big fall (lastclaw.py). Gallop and
     dash put him back on all fours, walking keeps his height, a blow taken costs one step of it.
+  - at night (the user 2026-12-25, page 12-25-wolf-night b): he and what he carries keep their own
+    colours whatever the light, as the vampire; not black with a moon edge, not a night coat. From
+    the hour on where shade alone would turn his fur to ink, so he never goes black and back.
   - night: Nightfall; at night his blows come a quarter quicker, his steps do not: the weapon's own
     trait, not the agility stack, no sign over him.
   - iron jaw: Wound Up, worn round his head, a mouth round his mouth; its moves The Spring Throws
@@ -565,10 +560,15 @@ design forms: the user's decisions on the forms (morphs)
   Out for now, as a weapon idea at all: the Oldest (code: workfiles/art/wolf/shelved/).
 - werewolf levels and tree (the user 2026-12-25, q and a): his body has a branch of its own, apart
   from his weapons; each weapon has its own branch and level, and so it shall be for every morph
-  (vampire: yes; cyborg: buster, punch and saber only; pirate, leopard: none yet). A body level is
+  (vampire: yes; cyborg: buster, punch and saber only; pirate: none yet). A body level is
   like the vampire's: a tenth more time as wolf, no more damage, no more speed. One passive, Word
   Gets Round, at one body level (3, the session's reading of "2 or 3 only"), with no steps: who sees
   him fell a foe gets one stack of fearshock. Nodes that do nothing go out.
+  His bough (the user 2026-12-25): a twig for the body, one a weapon, two buds each, a sign beside
+  it: claws on a cord, night dripping, iron jaw, leaves, bone, a wolf's skull howling up, wreath.
+  As built (2026-12-25): a twig costs 1 and 3; the whole tree costs 151, the world holds as many
+  enhancers (131 before). His body changes no damage, reach or timing: the build refuses a pair
+  whose timing differs. Claws that swipe while the tree stands go by the tree's level.
 - zombie (the user 2026-12-25): every attack is a weapon's; his dash is the lurch, with a hitbox, an
   attack by itself. Out: bare hands, losing flesh, the risen dead, What They Left in Him, growth,
   clock, mirror, drum. Levels: the thorn. Weapons: sword Driven Through, irons It Keeps Coming, arm
@@ -578,12 +578,18 @@ design forms: the user's decisions on the forms (morphs)
   The door takes 30% off a small foe's blow from the front; a heavy blow from the front knocks it
   over and does 30% more (q and a). Crows are a passive: 1, 3, 5 about him, rare dives.
   Page 2 (the user 2026-12-25; words: taste/zombie.txt): arm, box, door as drawn. Crows fly freely,
-  spread out and further off, never on a circle. Candelabra: all but the light blow, which gets new
-  ideas. Plough: a blow leaves the furrow bare, the wheat shoots out of it a beat later, and that is
-  the hit. Shovel: The Load, nobody is dug at or buried; the held one's hill bursts up, pushes all
-  away, blocks the way and sinks slowly. Gallows: Room on the Rope; heavy throws off all who hang
-  there; held does that first, then the dead one runs out on its rope at the rest, a run a stage.
-  Screen: On its Cable; heavy is its blow; held and let go, he runs out of the glass through them.
+  spread out and further off, never on a circle. Candelabra: all but the light blow, which gets
+  new ideas. Plough: page 3 below. Shovel: The Load, nobody is dug at or buried; the held one's
+  hill bursts up, pushes all away, blocks the way and sinks slowly. Gallows: Room on the Rope;
+  heavy throws off all who hang there; held does that first, then the dead one runs out on its
+  rope at the rest, a run a stage. Screen: On its Cable; heavy is its blow; held and let go, he
+  runs out of the glass through them.
+  Page 3 (the user 2026-12-25): all six are settled. Candelabra light: Felled. Plough: light tears a
+  furrow that stays bare, a small hit and a stumble; heavy: the wheat explodes out of every open
+  furrow, that is the big hit and the stun; held: a bigger explosion a stage; no furrow falls shut.
+  Screen held: he walks slowly, blows do not stop it; dash or no stamina lets her out at the stage
+  reached. Shovel's hill: no rise on wall or water, stops every shot, theirs and his.
+  His dragged chains (level 2 and 3) do nothing to foes (the user 2026-12-25, q and a).
 - form gates (2026-12-04): the werewolf runs through fire; a mist barrier only the vampire
   passes; every ability's first level a found tool item, each form's first base attack from
   the start; weapons and special right hand items human only, the left hand every form;

@@ -46,6 +46,5 @@ test "the human's kit changes nothing" {
     for (kit.hit.values) |cue| try std.testing.expectEqual(Kit.Cue{}, cue);
     try std.testing.expect(!kit.step_on_land);
     try std.testing.expect(!kit.pants_after_run);
-    try std.testing.expect(kit.growl == null);
     try std.testing.expect(kit.torn == null);
 }

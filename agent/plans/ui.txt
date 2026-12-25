@@ -26,7 +26,7 @@ checkpoints and losses later. Ticks at 60 a second.
   owl's two hoots; rain the first drop's splash, then the hiss returns.
 - per form, what moves in the held world: the human's cape; the wolf's mane settles, its eyes lose
   their glow; the cyborg's servo runs down (pulse 300 to 60 hz over 1 s), the lens blinks twice and
-  dies; the vampire's coat tails fold in, its dash mist hangs; the leopard's tail moves last.
+  dies; the vampire's coat tails fold in, its dash mist hangs.
 - per cause: a machine frozen in its blow; a blast as its ring; a cable spark as a snow zigzag;
   several mobs all frozen, the killer's lamp hot.
 - skip: the first death since the program started plays in full; from the second any press after
@@ -61,14 +61,13 @@ finds (placed as regions land; the tree costs 102, the world holds 105 enhancers
 - enhancers (a palm sized old world cell, a capsule with a pulsing pink core, a low hum; a tool,
   nothing revered; a toast with the count, a sand dot on the tree tab while one is unspent):
   32 secrets, 14 the first fall of each mob kind (each new kind teaches and pays once), 28 chests
-  deep in ruins, 10 chores (the herd drive, a kite reel), 4 form gains, 8 spare; the leopard's
-  branch needs more.
+  deep in ruins, 10 chores (the herd drive, a kite reel), 4 form gains, 8 spare.
 - cards: found in dead card vending machines (power them or hit them), as mastery drops (a mob's
   card the first time it is beaten through its own specialty), from people (some only to the
   human form) and in secrets.
 
 tree, open, not drafted:
-ranks on a node, a two digit count past 9, the leopard's twig, the respec screen's
+ranks on a node, a two digit count past 9, the respec screen's
 motion beyond the closing buds. Node names: the user picks (ids in skilltree/node.zig are
 placeholders).
 

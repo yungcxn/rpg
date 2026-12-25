@@ -4,6 +4,8 @@ const fixed = @import("engine:fixed.zig");
 const recipe = @import("recipe");
 const Mixer = @import("engine:audio/Mixer.zig");
 const audio_sfx = @import("../../../audio/sfx.zig");
+const fight_form_wolf = @import("../../../fight/form/wolf.zig");
+const Player = @import("../../../Player.zig");
 const Scene = @import("../../Scene.zig");
 const arm_sound = @import("../arm_sound.zig");
 
@@ -11,14 +13,19 @@ const set = "wolf_ring_";
 /// ticks a light's air is heard ahead of it
 pub const swing_ahead = 6;
 
+// their level, also when he has let go of the ring and they still hold a foe
+fn gain_of(player: *const Player) u2 {
+    return fight_form_wolf.level_of(player.beast.held.levels, .ring) - 1;
+}
+
 /// the set is balanced in itself: it stands at full gain
 pub fn say(scene: Scene, comptime word: []const u8) void {
-    scene.put(arm_sound.id(set ++ word, scene.player.gain, 0), Mixer.full, 0, 0);
+    scene.put(arm_sound.id(set ++ word, gain_of(scene.player), 0), Mixer.full, 0, 0);
 }
 
 /// `word` where a wolf is
 pub fn say_from(scene: Scene, comptime word: []const u8, at: @Vector(2, f32), pitch: i8) void {
-    const id = arm_sound.id(set ++ word, scene.player.gain, 0);
+    const id = arm_sound.id(set ++ word, gain_of(scene.player), 0);
     scene.play_from(id, fixed.from_floats(at), pitch);
 }
 
@@ -38,7 +45,7 @@ pub fn strikes(nth: usize, gain: usize) recipe.Id {
 
 /// the ring is at step `near`
 pub fn closes(scene: Scene, near: usize) void {
-    scene.put(nth_id("closes", near, scene.player.gain), Mixer.full, 0, 0);
+    scene.put(nth_id("closes", near, gain_of(scene.player)), Mixer.full, 0, 0);
 }
 
 // one of four, a pack never says the same twice in a row
@@ -54,7 +61,7 @@ const far_off = 5;
 
 /// the `nth` thing said, by the wolf at `at`; the ticks until the next
 pub fn mutters(scene: Scene, nth: usize, at: @Vector(2, f32), circling: bool) u16 {
-    const gain: usize = scene.player.gain;
+    const gain: usize = gain_of(scene.player);
     const from = fixed.from_floats(at);
     const away = fixed.len(from - scene.player.feet_middle());
     const heard: u16 = audio_sfx.gain_of(fixed.float_of(away));
@@ -68,6 +75,6 @@ pub fn mutters(scene: Scene, nth: usize, at: @Vector(2, f32), circling: bool) u1
 
 /// he runs among them: close by, one after the other; the ticks until the next
 pub fn joins(scene: Scene, nth: usize) u16 {
-    scene.put(talk_id("joins", nth, scene.player.gain), Mixer.full, 0, 0);
+    scene.put(talk_id("joins", nth, gain_of(scene.player)), Mixer.full, 0, 0);
     return ([4]u16{ 29, 26, 23, 20 })[nth & 3];
 }

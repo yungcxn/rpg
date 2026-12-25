@@ -24,6 +24,8 @@ wade: world_flora.Wade,
 sprites: []const layout.Sprite,
 keys: []const i32,
 trees: []const woods.Item,
+// the row the view ends at, px
+bottom: i32,
 // the giants that hide him, and the key all of them lie at
 shades: []const layout.Sprite,
 shades_key: f32,
@@ -64,7 +66,7 @@ pub fn over(
     const seen: woods.Rect = .of_view(cam, view, .{ 0, 0 });
     const shades: woods.Rect = .of_view(cam, view, reach);
     var trees = woods.trees(&game_overworld.grids.woods, seen, shades, &room.trees);
-    const before_him = giant_shade.take(&trees, him, &room.shades);
+    const before_him = giant_shade.take(&trees, him, seen.bottom, &room.shades);
     const first = [2]usize{ tile_in(shades.left, .x), tile_in(shades.top, .y) };
     return .{
         .cam = cam,
@@ -73,6 +75,7 @@ pub fn over(
         .sprites = built.standing[placed[0]..placed[1]],
         .keys = built.standing_keys[placed[0]..placed[1]],
         .trees = trees,
+        .bottom = seen.bottom,
         .shades = before_him,
         .shades_key = @floatFromInt(him[1] - shade_behind),
         .first = first,
@@ -100,7 +103,7 @@ pub fn next(stand: *Stand) ?One {
     }
     if (key == tree) {
         defer stand.trees = stand.trees[1..];
-        return .{ .key = key, .sprite = woods.sprite(stand.trees[0]) };
+        return .{ .key = key, .sprite = giant_shade.standing(stand.trees[0], stand.bottom) };
     }
     const kind = game_overworld.grids.tall[stand.at[1] * world_grid.w + stand.at[0]];
     const drawn = world_flora.stand(kind, @intCast(stand.at[0]), @intCast(stand.at[1]));

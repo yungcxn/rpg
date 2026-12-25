@@ -132,9 +132,12 @@ pub fn unlit(s: layout.Sprite) layout.Sprite {
 pub fn stiff(s: layout.Sprite) layout.Sprite {
     var out = s;
     var held: layout.Cell = @bitCast(s.cell);
-    // an animated cell's axis means its way through the sheet, a still one's that it is buried
-    if (held.frames_minus1 > 0) held.axis_y = false;
-    held.frames_minus1 = 0;
+    // a body stands still by itself, its frames are its number's; an animated cell's axis means its
+    // way through the sheet, a still one's that it is buried
+    if (layout.body_of(s) == null) {
+        if (held.frames_minus1 > 0) held.axis_y = false;
+        held.frames_minus1 = 0;
+    }
     held.ticks = layout.mix_stiff;
     held.tint = 0;
     held.shimmer = false;
@@ -201,4 +204,10 @@ pub fn block(x: f32, y: f32, w: u12, h: u12, top: u8) layout.Sprite {
         .cell = @bitCast(b),
         .size = @bitCast(layout.Size{ .block = true }),
     };
+}
+
+test "a stiff body is the same body" {
+    const last = layout.max_bodies - 1;
+    const body = layout.body_sprite(0, 0, last, 2, 2);
+    try std.testing.expectEqual(last, layout.body_of(stiff(body)).?);
 }

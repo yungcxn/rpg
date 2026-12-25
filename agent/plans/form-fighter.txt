@@ -2,20 +2,18 @@ plan form-fighter: ideas for the martial artist (job fighter-form), 2026-12-22. 
 mechanic a question to the user; numbers are the session's. Notes:
 scratch/research/fighter-rounds.txt
 
-the nine forms, nine opposite ways to play (the vampire as built; the others as recommended in
+the forms, opposite ways to play (the vampire as built; the others as recommended in
 agent/plans/form-<name>.txt, none decided yet)
 - werewolf: hunt what runs. Goes in first, scares, chases, pays for his frenzy afterwards.
 - vampire: be patient. Cut, drink, save blood, spend it on one great move.
 - cyborg: never stand still. Motion and cuts keep a wheel turning, cannon and punch throw it out.
-- leopard: let them miss. Provokes, dodges by a hair, the longest chain into the gap.
 - fighter: never strike the same way twice. Lights his limbs one by one, throws them all as fire.
-- turtle: get hit on purpose. Turns its back, keeps the blows, gives them back as one note.
 - dragon: own the ground. Turns slowly but every side bites; eats foes, walls the field with iron.
 - alien: hardly strike at all. Takes the weight off things, lets it all fall at once.
 - spider: win before it starts. Strings the field, waits, plucks.
-Nearest pairs, what keeps them apart: fighter stands and chooses each blow, leopard runs one chain
-by reflex; dragon is slow and holds room, werewolf is fast and chases; turtle wants the blows,
-vampire only softens them; spider's lines join places, the vampire's veins join a foe to his hand.
+Nearest pairs, what keeps them apart: dragon is slow and holds room, werewolf is fast and chases,
+fighter stands and chooses each blow; spider's lines join places, the vampire's veins join a foe to
+his hand.
 
 in play: each different strike sets the limb that struck alight; a lit limb strikes on but adds
 nothing, so he looks for the next one. The fireball then carries all lit limbs across the field and
@@ -28,8 +26,8 @@ idea trees: silhouette, movement, state, moves, the moment (a recommended)
 - b the borrowed blow: a bent old man, wide sleeves, low stance, hardly walks. A blow taken does not
   hurt yet: a lump of light runs shoulder, belly, fist within 40 ticks; struck out in time it is the
   foe's, too late it is his. Fireball: the lump pushed out of the palms; uppercut: two lumps at
-  once. "I took the bull's charge in the chest and put it out through my fist." Near the turtle's
-  kept blows and the cyborg's parry.
+  once. "I took the bull's charge in the chest and put it out through my fist." Near the
+  cyborg's parry.
 - c the falling man: long loose limbs, never upright; the state is the angle of his body, 0 to 60
   degrees: the further he leans, the harder he hits, past the last step he falls (the fall strikes
   too). Spits oil through a lit fist: the fireball; the uppercut is him swinging back upright. "He
@@ -105,4 +103,4 @@ subjobs
 - fighter-morph: fighter: the change in and back, his sounds and step kit
   extends plans/forms.txt morphs; ring item, hud sign
 - fighter-tree-nodes: fighter: levels in the skill tree and the strike post gate
-  the tree menu has no free spots (leopard-tree-nodes): solved for all five at once
+  the tree menu has no free spots (55 menu spots, all taken): solved for all forms at once

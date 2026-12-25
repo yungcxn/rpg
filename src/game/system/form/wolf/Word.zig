@@ -1,4 +1,4 @@
-//! word gets round: who sees the werewolf at his last level fell a foe is stiff with fear
+//! word gets round: who sees the werewolf in his last body fell a foe is stiff with fear
 
 // who stood as the last tick ended, nobody while he is not that wolf
 stood: Mobs.Set = .empty,
@@ -25,7 +25,7 @@ pub fn step(self: *Word, scene: Scene) void {
     const mobs = scene.mobs;
     const player = scene.player;
     var stands: Mobs.Set = .empty;
-    if (player.form == .wolf and player_form_wolf.level(player) == wolf_pack.levels) {
+    if (player.form == .wolf and player_form_wolf.body_level(player) == wolf_pack.levels) {
         for (0..mobs.n) |i| if (mobs.alive(i)) stands.set(i);
     } else self.stood = .empty;
     var fell = self.stood.differenceWith(stands).iterator(.{});

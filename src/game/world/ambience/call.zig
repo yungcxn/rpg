@@ -604,9 +604,9 @@ pub const cicada: maker_call.Spec = .{
             .hz = 3300,
             .to = 3900,
             .ms = 900,
-            .attack = 160,
+            .attack = 255,
             .lfo = 45,
-            .am = 190,
+            .am = 120,
             .fm = 6,
         }} },
         .{ .notes = &.{.{
@@ -615,16 +615,16 @@ pub const cicada: maker_call.Spec = .{
             .hz = 3900,
             .to = 3000,
             .ms = 1100,
-            .attack = 40,
+            .attack = 160,
             .lfo = 35,
-            .am = 170,
+            .am = 110,
             .fm = 8,
         }} },
     },
 
     .pitch = 14,
     .tempo = 20,
-    .level = 18,
+    .level = 7,
 };
 
 // the abura cicada: a sizzle of noise high in the band, its rattle slow in and out
@@ -633,13 +633,13 @@ pub const cicada_abura: maker_call.Spec = .{
         .wave = .noise,
         .hz = 13000,
         .ms = 2000,
-        .attack = 250,
+        .attack = 255,
         .lfo = 25,
-        .am = 110,
+        .am = 70,
     }} }},
     .pitch = 10,
     .tempo = 20,
-    .level = 18,
+    .level = 6,
 };
 
 // the higurashi at dusk and dawn: ka-na-ka-na, each run lower than the last
@@ -683,7 +683,7 @@ pub const higurashi: maker_call.Spec = .{
     },
     .pitch = 14,
     .tempo = 18,
-    .level = 17,
+    .level = 6,
 };
 
 // a frog at the pond: a rasping croak or two, a throat swelling on a low note

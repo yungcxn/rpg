@@ -62,6 +62,17 @@ pub fn call_from(
     self.calls.len += 1;
 }
 
+/// all that is heard so far, `keep` as loud
+pub fn muffle(self: *Heard, keep: f32) void {
+    for (self.shots.entries[0..self.shots.len]) |*shot| shot.gain = share_of(shot.gain, keep);
+    for (&self.levels.values) |*level| level.gain = share_of(level.gain, keep);
+    for (self.calls.items[0..self.calls.len]) |*call| call.gain = share_of(call.gain, keep);
+}
+
+fn share_of(gain: u8, by: f32) u8 {
+    return @intFromFloat(@as(f32, @floatFromInt(gain)) * by);
+}
+
 pub const near_loud = 150;
 pub const far_quiet = 65;
 pub const pitch_jitter = 6;

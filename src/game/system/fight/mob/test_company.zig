@@ -17,6 +17,7 @@ const t = std.testing;
 const stuck_mobs = [_]entity_mob.Kind{
     .berserker,  .butcher, .sackman,  .lumberjack, .headless, .imp, .hellhound,
     .gunslinger, .wolves,  .vultures, .beekeeper,  .skeleton, .hag, .cursed,
+    .mecha,      .cowboy,
 };
 const fight_ticks = 1500;
 const turn_ticks = 14;

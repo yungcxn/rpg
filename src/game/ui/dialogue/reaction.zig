@@ -5,7 +5,6 @@ const dialogue = @import("../dialogue.zig");
 const speaker = @import("../speaker.zig");
 const ui_text = @import("../text.zig");
 const Strings = @import("../text/Strings.zig");
-const game_item = @import("../../item.zig");
 const fight_form = @import("../../fight/form.zig");
 const Onlooker = @import("../../entity/Onlooker.zig");
 
@@ -18,8 +17,6 @@ const has_body = std.enums.EnumArray(Onlooker.Person, bool).init(.{
 const Reaction = struct {
     says: dialogue.Speech,
     stance: Onlooker.Stance = .{},
-    // handed over once, at the first talk in the form
-    gift: ?game_item.Id = null,
 };
 
 const Mistake = struct {
@@ -88,14 +85,6 @@ fn table_of(
                     .stance = .{ .back_px = 3, .turns = true, .flinch = true },
                 },
             } },
-            .leopard = .{ .mistakes = .{
-                .as = "a big cat run off from the fair",
-                .reaction = .{
-                    .says = said(strings, .princess, .leopard),
-                    .stance = .{ .back_px = 8, .flinch = true },
-                    .gift = .apple,
-                },
-            } },
             .pirate = .{ .mistakes = .{
                 .as = "a drowned captain out of her nurse's stories",
                 .reaction = .{
@@ -112,7 +101,6 @@ fn table_of(
                 .reaction = .{ .says = said(strings, .vending, .cyborg) },
             } },
             .vampire = .same,
-            .leopard = .same,
             .pirate = .same,
         }),
     });
@@ -144,8 +132,7 @@ fn same_words(a: dialogue.Speech, b: dialogue.Speech) bool {
 }
 
 fn changes_nothing(answer: Reaction, human: Reaction) bool {
-    const same_acts = std.meta.eql(answer.stance, human.stance) and answer.gift == human.gift;
-    return same_words(answer.says, human.says) and same_acts;
+    return same_words(answer.says, human.says) and std.meta.eql(answer.stance, human.stance);
 }
 
 // the walk over every person and form: the human column knows the player, every other cell
@@ -213,8 +200,7 @@ test "the princess knows the human and the wolf, takes the others for someone el
     try std.testing.expect(row.get(.wolf) == .knows);
     try std.testing.expect(row.get(.cyborg) == .mistakes);
     try std.testing.expect(row.get(.vampire) == .mistakes);
-    try std.testing.expect(row.get(.leopard) == .mistakes);
     try std.testing.expect(row.get(.pirate) == .mistakes);
-    try std.testing.expectEqual(@as(u8, 8), most_back(.princess));
+    try std.testing.expectEqual(@as(u8, 5), most_back(.princess));
     try std.testing.expectEqual(@as(u8, 0), most_back(.vending));
 }

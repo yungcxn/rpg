@@ -19,6 +19,7 @@ const player_carry = @import("player/carry.zig");
 const rise = @import("player/rise.zig");
 const rewind = @import("fight/rewind.zig");
 const view_form = @import("form.zig");
+const view_form_wolf = @import("form/wolf.zig");
 const prop = @import("../art/prop.zig");
 const cull = @import("engine:cull.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -31,8 +32,8 @@ const Stance = struct { figure: layout.Sprite, feet_key: f32 };
 
 fn stance(player: *const Player, look: GameView) Stance {
     const on_ground = player_look.sprite_at(player, look.draw_t);
-    var figure = on_ground;
-    figure.y -= player.hop_lift();
+    // his shadow stays on the ground he is over
+    const figure = cell.off_ground(on_ground, player.hop_lift());
     const clings = player.mode == .attack and player.niche.clings;
     const over: f32 = if (clings) key_bias.clinging else 0;
     return .{ .figure = figure, .feet_key = cull.bottom(on_ground) + over };
@@ -119,6 +120,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
 // the vampire's violet night coat dithered in as the night comes, in its own colours whatever the
 // light (lit, the night turned it all ink); the change and a blow's flash stay in the light
 fn coated(player: *const Player, body: layout.Sprite, hour: f32) layout.Sprite {
+    if (player.drawn_id() == .wolf) return view_form_wolf.by_night(body, hour);
     if (player.drawn_id() != .vampire) return body;
     const day = 1 - lighting.night_share(hour);
     var coat: layout.Cell = @bitCast(body.cell);

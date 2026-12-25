@@ -35,13 +35,17 @@ def state(me):
     T = me.T
     if not T: return None
     return tuple(me.grip_()), me.az, me.el, me.gr, me.lift, T.load, round(T.fat, 3), tuple(round(b, 2) for b in T.bend), T.roll, T.t, T.fist
+def as_like(level, f, pose, F, dep):                 # from behind his back hides the tree in his teeth: on another body it lies as much further from him as that one is thicker there, so it is on his back what it was on his own level's; where that one had no px, as much as in the middle
+    like = {}; px, _ = beast.cell_(f, level, pose, F.i, draw=lambda px, F, S, d: like.update(d)); both = [dep[q] - like[q] for q in dep if q in like]; more = sum(both) / max(1, len(both))
+    return {**{q: v - more for q, v in dep.items() if q not in px}, **{q: like[q] for q in px if q in like}}
 def worn(level, states, f, pose):
     def draw(px, F, S, dep):
         steep(f); plain = dict(px); out = {}; F.S = S; F.yaw = round((beast.YAW[f] + pose.spin) % 360 / 5) * 5 % 360
+        near = as_like(level, f, pose, F, dep) if f == 'up' and COAT else dep
         for n, q in states:
             if q is None: continue
             g, az, el, gr, lift, load, fat, bend, roll, t, fist = q; T = R.Tree(level, 0, load, True); T.fat, T.bend, T.roll, T.t, T.fist = fat, list(bend), roll, t, fist; T.tw = turn(f, az)
-            m = Bite.__new__(Bite); m.__dict__.update(kept=f, level=level, T=T, az=az, el=el, gr=gr, lift=lift, x=0, y=0, F=F, p=pose, over=[], tint=None, where={}, raw=lambda: {**plain, R.DEP: dep}, grip_=lambda: g)
+            m = Bite.__new__(Bite); m.__dict__.update(kept=f, level=level, T=T, az=az, el=el, gr=gr, lift=lift, x=0, y=0, F=F, p=pose, over=[], tint=None, where={}, raw=lambda: {**plain, R.DEP: near}, grip_=lambda: g)
             out[n] = {k: c for k, c in m.cell().px.items() if plain.get(k) != c}
             if level == 3 and 'crow0' not in out: out.update(crows([(x, lift - up) for x, up in m.where.get('seats', [])], f))
         px['lay'] = out
