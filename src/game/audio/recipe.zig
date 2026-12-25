@@ -616,7 +616,6 @@ const Kept = enum {
 const self_named = .{
     @import("recipe/form/cyborg/saber.zig"),
     @import("recipe/form/cyborg/buster.zig"),
-    @import("recipe/form/cyborg/umbrella.zig"),
     @import("recipe/form/cyborg/thrower.zig"),
     @import("recipe/form/cyborg/drill.zig"),
     @import("recipe/form/cyborg/fork.zig"),
@@ -624,6 +623,7 @@ const self_named = .{
     @import("recipe/mob/cobra.zig"),
     @import("recipe/mob/suit.zig"),
     @import("recipe/mob/demon.zig"),
+    @import("recipe/player/open_coat.zig"),
 };
 
 // an arm whose sounds are lines of words: its file's `sounds`, an id a level and take
@@ -635,6 +635,7 @@ const worded = .{
     @import("recipe/form/cyborg/iron.zig"),
     @import("recipe/form/pirate/flag.zig"),
     @import("recipe/form/cyborg/wheel.zig"),
+    @import("recipe/form/cyborg/umbrella.zig"),
 };
 
 /// every sound: the kept ones, then each arm's and each flesh mob's own, the worded ones last

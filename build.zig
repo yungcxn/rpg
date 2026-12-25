@@ -140,6 +140,7 @@ const Libs = struct {
     vampire_pack: *std.Build.Module,
     pirate_pack: *std.Build.Module,
     crew_pack: *std.Build.Module,
+    player_pack: *std.Build.Module,
     // the art libs (tool/art.zig) the build's bakes and the agent's tools share
     art: *std.Build.Module,
     // -Ddev (kb/design/code.txt dev mode): the exe plus the game library it reloads, F1/F2/F3,
@@ -199,6 +200,12 @@ const Libs = struct {
             }),
             .crew_pack = b.createModule(.{
                 .root_source_file = b.path("src/game/art/form/pirate/crew_pack.zig"),
+                .imports = &.{
+                    .{ .name = "blob", .module = blob },
+                },
+            }),
+            .player_pack = b.createModule(.{
+                .root_source_file = b.path("src/game/art/player/pack.zig"),
                 .imports = &.{
                     .{ .name = "blob", .module = blob },
                 },
@@ -304,6 +311,7 @@ const Bodies = struct {
     store: std.Build.LazyPath,
     pirate_pack: std.Build.LazyPath,
     crew_pack: std.Build.LazyPath,
+    player_pack: std.Build.LazyPath,
     tool: *std.Build.Module,
 };
 
@@ -316,6 +324,7 @@ fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
         .{ .name = "art", .module = libs.art },
         .{ .name = "pirate_pack", .module = libs.pirate_pack },
         .{ .name = "crew_pack", .module = libs.crew_pack },
+        .{ .name = "player_pack", .module = libs.player_pack },
         engine.get("shader/layout.zig"),
         engine.get("sheet/body_runs.zig"),
     });
@@ -336,10 +345,15 @@ fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
         run.addPrefixedFileArg("--crew=", b.path(b.fmt("assets/pirate/crew/{s}.png", .{set})));
         run.addPrefixedFileArg("--marks=", b.path(b.fmt("assets/pirate/crew/{s}.txt", .{set})));
     }
+    for (names_in(b, "assets/player", ".png")) |level| {
+        run.addPrefixedFileArg("--player=", b.path(b.fmt("assets/player/{s}.png", .{level})));
+    }
+    run.addPrefixedFileArg("--player_marks=", b.path("assets/player/bodies.txt"));
     return .{
         .store = run.addPrefixedOutputFileArg("--out_bodies=", "bodies.bin"),
         .pirate_pack = run.addPrefixedOutputFileArg("--out_pirate=", "pirate_pack.bin"),
         .crew_pack = run.addPrefixedOutputFileArg("--out_crew=", "crew_pack.bin"),
+        .player_pack = run.addPrefixedOutputFileArg("--out_player=", "player_pack.bin"),
         .tool = tool,
     };
 }
@@ -359,6 +373,7 @@ const Blobs = struct {
     bodies: std.Build.LazyPath,
     pirate_pack: std.Build.LazyPath,
     crew_pack: std.Build.LazyPath,
+    player_pack: std.Build.LazyPath,
 
     fn embed(blobs: Blobs, m: *std.Build.Module) void {
         inline for (@typeInfo(Blobs).@"struct".field_names) |field| {
@@ -447,6 +462,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
             .bodies = bodies.store,
             .pirate_pack = bodies.pirate_pack,
             .crew_pack = bodies.crew_pack,
+            .player_pack = bodies.player_pack,
         },
         .grids = world.grids,
         .derive = pngs.tool,

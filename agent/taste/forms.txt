@@ -353,6 +353,9 @@ the dragon (2026-12-24):
 2026-12-25 mixed his moves (page dragon-moves: 1 stand, 2 walk, 3 run, 4 lunge, 5 brake, 6 hit and
   worn out): "everything nice but the dodge/leap should be a small flying action and can be longer
   than the dodge/leap of the player" (all but the lunge accepted, from behind too)
+2026-12-25 mixed his dodge as a flight (page dragon-flight: a one beat, b low glide, c climb and
+  drop), b: "low glide. shorten them a bit its too op. only a bit. no preview next time .thats done"
+  (84, 104, 124 px by level became 74, 90, 106 in less time, the pace kept)
 
 the werewolf's weapons (2026-12-24, page wolf-weapons: 1 himself, 2 the change of weapon, 3 claws,
 4 night, 5 iron jaw, 6 tree, 7 steel, 8 bone, 9 howl, 10 pack):
@@ -412,3 +415,5 @@ jaw, 4 tree, 5 bone, 6 howl, 7 pack, 8 the change):
   really scary and brutal sounds here"
 2026-12-25 yes the howl's second round: "c" (struck deaf: one slam, then deaf ears, a ring, the own
   heart, which stops at level 3; not the torn throat, not the eaten who scream out of him)
+2026-12-25 yes the sounds of the weapon change (page wolf-swap-sounds, one set, each weapon off and
+  on in its own picked matter): "sounds are perfect"

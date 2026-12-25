@@ -3,8 +3,8 @@
 from scene import *
 from rot import *
 from zombie import line
-H = {1: 33, 2: 40, 3: 46}; FOOT = {1: 7, 2: 9, 3: 10}; LEN = {1: 8, 2: 8, 3: 8}; WAXT = {1: 'sso', 2: 'Weu', 3: 'nkk'}; IRON = {1: 'ouw', 2: 'nnk', 3: 'ykn'}; STACK = {1: 1, 2: 2, 3: 3}
-COOL, HOT = {1: 'sou', 2: 'sow', 3: 'sor'}, {1: 'sor', 2: 'Wsr', 3: 'Wsr'}; LUMP = {1: 'so', 2: 'We', 3: 'bn'}
+H = {1: 33, 2: 40, 3: 46}; FOOT = {1: 7, 2: 9, 3: 10}; LEN = {1: 8, 2: 8, 3: 8}; WAXT = {1: 'sso', 2: 'Wsu', 3: 'nkk'}; IRON = {1: 'ouw', 2: 'wnk', 3: 'uwk'}; STACK = {1: 1, 2: 2, 3: 3}
+COOL, HOT = {1: 'sou', 2: 'sow', 3: 'sor'}, {1: 'sor', 2: 'Wsr', 3: 'Wsr'}; LUMP = {1: 'so', 2: 'Wu', 3: 'nk'}
 WICK = {1: ((-11, 21), (1, 31), (10, 27)), 2: ((-16, 25), (-8, 32), (0, 38), (9, 30), (15, 24)), 3: tuple((18 * math.cos(q * math.tau / 8 + .2), 34 + 6 * math.sin(q * math.tau / 8 + .2)) for q in range(8))}
 class Stand(Act):
     """x, y the middle of its claws; tilt degrees, + ahead, over the claw on that side; left 0..1 of its candles; out: no flames"""
@@ -25,7 +25,7 @@ class Stand(Act):
         if s.free: s.vt += -s.tilt * .16 - s.v * m.f * .5; s.vt *= .8; s.tilt += s.vt
         s.flare *= .85
         if abs(s.v) > .25:
-            for o in (-FOOT[s.L], FOOT[s.L]): c.floor(Cell({(q, r): 'w' if (q + r) % 3 else 'u' for q in range(2) for r in range(2) if noise2(int(s.moved) + q, r, 3) > .25}), s.x + o, s.y + 1)
+            if s.moved - getattr(s, 'cut', -9) > 1.8: s.cut = s.moved; rut(c, s.x + FOOT[s.L] * (1 if int(s.moved) % 2 else -1), s.y + 1, s.L)
             if int(s.moved) % 5 == 0: c.burst('dirt', s.x + FOOT[s.L] * (1 if s.v > 0 else -1), s.y + 1, 0, 2, .7, 0 if s.v > 0 else 180, 60, lift=.7, shape='chip', rest=20, glow=False)
         if c.t % 23 == 7 and not s.out: x, y = s.wicks()[c.t % len(WICK[s.L])]; c.burst(LUMP[s.L], s.x + x, s.y, max(1, -y - 3), 1, .2, lift=.1, shape='chip', rest=30, life=22, bounce=0, streak=0)
     def draw(s, sc):
@@ -37,7 +37,7 @@ class Stand(Act):
             ln(px, (0, 8), (v * .75, 4), 2.4, I); ln(px, (v * .75, 4), (v, d), 2.4, I); q = P(v, d); [px.__setitem__((round(q[0]) + a, round(q[1])), I[0] if a < 0 else I[1]) for a in (-2, 0, 2)]
         if L < 3: ln(px, (0, 5), (0, H[L] - 2), 2.6 if L == 1 else 3.2, I); [ln(px, (-2, u), (2, u), 1.6, I) for u in (11, hub, hub + 7)]
         else:                                        # a trunk of black wax, it runs into the grass as roots
-            for i in range(-3, 4): ln(px, (i * 1.1, 2), (i * .55, 31 + (i * 5 % 4)), 1.8, 'bnk' if i * s.f < -1 else 'nk' if i % 2 else 'k')
+            for i in range(-3, 4): ln(px, (i * 1.1, 2), (i * .55, 31 + (i * 5 % 4)), 1.8, 'wnk' if i * s.f < -1 else 'nk' if i % 2 else 'k')
             for i, v in enumerate((-13, -8, 6, 12)): r = P(0, 3); e = P(v, 0 if s.tilt < 20 else 2); [line(px, a, b, 2.2, 'nk') for a, b in zip(curve([r, ((r[0] + e[0]) / 2, (r[1] + e[1]) / 2 - 2), e], 3), curve([r, ((r[0] + e[0]) / 2, (r[1] + e[1]) / 2 - 2), e], 3)[1:])]
             for i in range(3): ln(px, (-3 + 3 * i, 8 + 7 * i), (-2.4 + 2.6 * i, 14 + 7 * i), 1, 'w')
         if L < 3:
@@ -45,16 +45,16 @@ class Stand(Act):
                 if not v: continue
                 kink = 3 * math.sin(v * 1.7) if L == 2 else 0; q = [P(0, hub - 2 + (abs(v) < 9) * 5), P(v * .55, hub - 5 + kink + (abs(v) < 9) * 5), P(v, u - 5), P(v, u)]; k = curve(q, 5); [line(px, a, b, 2, I[:2]) for a, b in zip(k, k[1:])]
         else:
-            for q in range(24): a, b = (tuple((18 * math.cos(z * math.tau / 24), 34 + 6 * math.sin(z * math.tau / 24))) for z in (q, q + 1)); ln(back if q < 12 else px, a, b, 2.4, 'bnk')
+            for q in range(24): a, b = (tuple((18 * math.cos(z * math.tau / 24), 34 + 6 * math.sin(z * math.tau / 24))) for z in (q, q + 1)); ln(back if q < 12 else px, a, b, 2.4, 'uwk')
             for v, u in ((-17, 33), (17, 33), (4, 28)):    # chains to its crown
-                a, b = P(0, H[L] + 3), P(v, u); n = round(math.dist(a, b)); [top.__setitem__((round(lerp(a[0], b[0], i / n)), round(lerp(a[1], b[1], i / n) + 2 * math.sin(i / n * math.pi))), 'y' if i // 2 % 2 else 'n') for i in range(n)]
+                a, b = P(0, H[L] + 3), P(v, u); n = round(math.dist(a, b)); [top.__setitem__((round(lerp(a[0], b[0], i / n)), round(lerp(a[1], b[1], i / n) + 2 * math.sin(i / n * math.pi))), 'u' if i // 2 % 2 else 'k') for i in range(n)]
             ln(px, (0, 30), (0, H[L] + 3), 2.4, I)
         n = LEN[L] * s.left + 1.5; w = {1: 4.4, 2: 3.2, 3: 3.4}[L]; order = sorted(WICK[L], key=lambda q: -q[1])
         for i, (v, u) in enumerate(order):
             g = back if L == 3 and u > 34 else px; ln(g, (v, u), (v, u + n), w, W); ln(g, (v - w / 2 - .6, u), (v + w / 2 + .6, u), 1.8, I)
             if L == 2:                               # curtains of wax down to the grass; they swing after it
                 for o in (-1.6, 0, 1.8):
-                    l = (u - 1) * (.18 + .78 * noise2(int(v * 3 + o * 5), 4) ** 1.3); a = P(v + o, u); sw = -s.v * 1.5 - s.vt * .25 * s.f; m = max(1, round(l)); [g.__setitem__((round(a[0] + sw * (j / m) ** 2 * 3 + .9 * math.sin(j * .35 + v + o)), round(a[1] + j)), 'W' if o < 0 and j < m * .7 else 'e' if j < m - 2 else 'u') for j in range(m) if a[1] + j < 1]
+                    l = (u - 1) * (.18 + .78 * noise2(int(v * 3 + o * 5), 4) ** 1.3); a = P(v + o, u); sw = -s.v * 1.5 - s.vt * .25 * s.f; m = max(1, round(l)); [g.__setitem__((round(a[0] + sw * (j / m) ** 2 * 3 + .9 * math.sin(j * .35 + v + o)), round(a[1] + j)), 'W' if o < 0 and j < m * .7 else 's' if j < m - 2 else 'u') for j in range(m) if a[1] + j < 1]
             elif L == 1:
                 a = P(v + 1.5, u); [g.__setitem__((round(a[0]), round(a[1] + j)), 's' if j < 4 else 'o') for j in range(2 + int(5 * noise2(int(v), 6)))]
         z = 0 if s.tilt < 40 else .5; lx, ly = round(s.x), s.y
@@ -66,7 +66,7 @@ class Stand(Act):
         for i, (x, y) in enumerate(s.wicks()):
             h = s.hot + s.flare; sc.put(Cell(ink(flame((7 if L < 3 else 6.5) * (1 + 1.1 * h), 1.9 * (1 + .55 * h), max(-.6, min(.6, -s.v * .16 - s.vt * .03 * s.f)), t + i * 4, (HOT if h > .5 else COOL)[L], i)), True), lx + round(x), ly, lift=-y + 1, shadow=False, z=z + (.1 if L < 3 or math.sin(i * math.tau / 8 + .2) < 0 else -.15))
         if t % 5 == 0 and s.hot > .4: x, y = s.wicks()[t % len(WICK[L])]; s.c.rise_('ember', s.x + x, s.y, -y + 6, 1, 1, 1, 18, shape='flake')
-def crust(c, x, y, L): c.floor(Cell(ink({(a, b): LUMP[L][1] if b else LUMP[L][0] for a in range(-2, 3) for b in range(2) if abs(a) < 2 + b})), x, y)
+def crust(c, x, y, L): q = Cell(ink({(a, b): LUMP[L][1] if b else LUMP[L][0] for a in range(-2, 3) for b in range(2) if abs(a) < 2 + b})); fx(c, 20, lambda k, sc: sc.flat(q, x, y))
 def clump(c, L, x, y, up, f=None, vx=1.5, vy=0):      # a lump of burning wax: flies, sticks to a foe or lies in the grass, eats a while, falls off as a cold crust
     st = dict(x=x, y=y, up=up, vu=1.8, t=0, on=None); seed = random.randrange(40); off = (random.uniform(-6, 6), random.uniform(3, 13)); n = 8; x0, y0, u0 = x, y, up; t0 = c.t; life = 46 + 14 * L
     def d(sc, t):
@@ -88,7 +88,7 @@ def clump(c, L, x, y, up, f=None, vx=1.5, vy=0):      # a lump of burning wax: f
         sc.put(Cell(ink(flame(9 * s, 2.3 * s ** .5, -.1, t + seed, HOT[L], seed)), True), X, Y + .2, lift=U + 1, shadow=False, z=5.4); sc.put(Cell(ink(px), True), X, Y + .2, lift=U, shadow=False, z=5.5)
     c.each.append(d)
 class Hall(Stage):
-    def puff(s, x, y, up, r, ramp='ouwk', life=26, **k): super().puff(x, y, up, r * .8, {'sybn': 'ouwk', 'ybnk': 'uwkk'}.get(ramp, ramp), round(life * .8), **k)      # soot, not steam
+    def puff(s, x, y, up, r, ramp='ouwk', life=26, **k): super().puff(x, y, up, r * .8, {'sybn': 'uwnk', 'ybnk': 'wnkk'}.get(ramp, ramp), round(life * .8), **k)      # soot, not steam
     def gob_(s, x, y, up, L): s.burst(LUMP[L], x, y, up, 4, 1.2, lift=1, shape='chip', rest=22, life=18, bounce=0, streak=0)
 PUSH = P(sink=1, lean=.3, tilt=6, near=(10, -10), far=(10, -13)); REST = lambda L: P(sink=.5, lean=.1, near=(9, -10), far=(9, -13))
 def begin(L, x=44, y=64): c = Hall(); me = Zombie(c, x, y, L); me.rest = me.p = REST(L); return c, me, Stand(c, me)
@@ -112,7 +112,7 @@ def onward(me, s, dx):                                # light held: he pushes on
     def run(o, n):
         x, y = s.x + me.f * (FOOT[L] + 8), me.y + 2 + o
         for i in range(n):
-            fireground(c, x + me.f * 11 * i, y + 1.5 * math.sin(i + o), 6, 1 + (i % 2) * (L < 3), 34 + 2 * L, HOT[L], hit=lambda f: seen.get(f) or (seen.update({f: 1}), f.hit(1.2 * me.f, stun=16), burn(c, f, STACK[L], HOT[L]))); yield from wait(3)
+            fireground(c, x + me.f * 13 * i + random.uniform(-3, 3), y + random.uniform(-3.4, 3.4), random.uniform(3.5, 6.5), 1 + (i % 3 == 1), 30 + 2 * L + 3 * (i % 3), HOT[L], hit=lambda f: seen.get(f) or (seen.update({f: 1}), f.hit(1.2 * me.f, stun=16), burn(c, f, STACK[L], HOT[L]))); yield from wait(3)
     for j in range(2):
         for o in ((0,), (-6, 6), (-10, 0, 10))[L - 1]: c.go(run(o, 6))
         yield from me.go(dx / 2, speed=1.1, hold=dict(near=(11, -10), far=(11, -13), lean=.38), turn=False); s.left = max(.12, s.left - .18); s.flare = .5
@@ -126,15 +126,17 @@ def ram(me, s):                                       # heavy: down on them whol
     for i in range(3): e = s.wicks()[i % len(WICK[L])]; c.puff(s.x + e[0], s.y, -e[1] + 3, 3.5, 'ybnk', 26, vu=.6, wait=i * 4)
 def gone(f, way): f.hidden or f.wreck(1.7, 11, way); yield
 def drawup(me, s, stages):                            # heavy held: what ran off comes back over the grass, up its legs; it is long again, and lit
-    c, L = me.c, me.level; keys.press('heavy', stages); src = [(f.x, f.y + 1, f) for f in c.foes if not f.hidden][:4]; seed = random.randrange(30); src += [(s.x + math.cos(i * 2.4 + seed) * (24 + 5 * i), me.y + math.sin(i * 2.4 + seed) * (11 + 2 * i), None) for i in range(6)]; n = 26 + 4 * stages; A, B = LUMP[L]; a0 = s.left
+    c, L = me.c, me.level; keys.press('heavy', stages); src = [(f.x, f.y + 1, f) for f in c.foes if not f.hidden][:4]; seed = random.randrange(30); src += [(s.x + math.cos(i * 2.4 + seed) * (30 + 6 * i), me.y + math.sin(i * 2.4 + seed) * (11 + 2 * i), None) for i in range(6)]; n = 26 + 4 * stages; A, B = LUMP[L]; a0 = s.left
     def run(k, sc):
         g = {}
         for m, (x, y, _) in enumerate(src):
-            e = EASE['both'](max(0, min(1, (k - m % 4 * 2) / (n - 9)))); q0 = max(0, e * 1.3 - .6 + .3 * e)
+            e = EASE['both'](max(0, min(1, (k - m % 4 * 2) / (n - 9)))); q0 = max(0, e * 1.7 - .8)
             if e >= 1: continue
             for i in range(50):
-                q = lerp(q0, e, i / 49); X, Y = lerp(x, s.x, q), lerp(y, me.y + 1, q) + math.sin(q * 5 + m * 2) * 3 * (1 - q); w = 1 + 1.7 * i / 49; b = -w
+                q = lerp(q0, e, i / 49); X, Y = lerp(x, s.x, q), lerp(y, me.y + 1, q) + math.sin(q * 5 + m * 2) * 3 * (1 - q); w = 1.4 + 1.9 * i / 49; b = -w
                 while b <= w: g[round(X), round(Y + b * .7)] = A if b < 0 else B; b += .5
+        if 9 < k < n - 2:                            # and up the shaft
+            for i in range(4): u = (k * 1.7 + i * 11) % (H[L] - 4); p, q = s.pt(3 * math.sin(u * .3 + i), u); sc.put(Cell(ink({(a, b): A if a + b < 0 else B for a in range(-2, 3) for b in range(-2, 4) if math.hypot(a, b * .8) < 2.1}), True), s.x + p, s.y, lift=-q, shadow=False, z=.3)
         if g: sc.flat(Cell({**{(a, b + 1): 'k' for a, b in g if (a, b + 1) not in g}, **g}, True), 0, 0)
     fx(c, n, run); H_ = P(sink=3, lean=.18, near=(10, -6), far=(10, -9), feet=((-5, 0), (4, 0))); c.go(me.play(Key(H_, 9, 0, 'both')))
     for i in range(n):
@@ -151,27 +153,21 @@ def arms(L):
         me.dir = 'right'; me.rest = me.p = REST(L); s.gap = (0, 14, 16, 15)[L]; yield from me.stand(6); yield from me.go(-2, hold=h, turn=False) if False else iter(()); yield from me.stand(14)
     return c.film(go(), n=126)
 def a_light(L):
-    c, me, s = begin(L); F = [crab(c, 92, 62, lambda: (me.x + 42, 62)), crab(c, 112, 70, lambda: (me.x + 60, 70))]
+    c, me, s = begin(L); F = [crab(c, 90, 60, lambda: (me.x + 40, 60)), crab(c, 114, 67, lambda: (me.x + 64, 67))]; G = [crab(c, 999, y, None, 1.8) for y in (64, 50, 78)[:max(2, L)]]
     def go():
-        yield from me.stand(8); keys.say('light: a push, it goes over on them'); yield from me.stand(8); yield from shove(me, s); yield from me.stand(6); keys.say('each blow burns it shorter, and hotter'); yield from shove(me, s); yield from me.stand(4); keys.say('wax flies off, sticks to them and burns on'); yield from me.stand(14); [f.hidden or f.wreck(1.4, way=1) for f in F]
-        G = [crab(c, 176 + 14 * i, y, (128 + 12 * (i % 2), y), 1.6) for i, y in enumerate((64, 55, 74)[:max(2, L)])]; yield from me.stand(16); keys.say(f'light held: he pushes on, {L} fire' + ('s run' if L > 1 else ' runs') + ' ahead'); yield from onward(me, s, 18); yield from me.stand(14); [f.hidden or f.wreck(1.5, way=1) for f in G]; keys.say(); yield from me.stand(8); s.left = min(1, s.left); keys.stick(-1); yield from back_(me, 44)
-    return ended(c, go(), 236)
+        keys.say('light: a push, it goes over on them'); yield from enter(c, *F); yield from me.stand(8); yield from shove(me, s); yield from me.stand(6); keys.say('each blow burns it shorter, and hotter'); yield from shove(me, s); yield from me.stand(4); keys.say('wax flies off, sticks to them and burns on'); yield from me.stand(24); [f.hidden or f.wreck(1.4, way=1) for f in F]
+        for i, f in enumerate(G): f.x = 200 + 6 * i; f.way = (124 + 14 * (i > 0), f.y)
+        yield from me.stand(34); keys.say(f'light held: he pushes on, {L} fire' + ('s run' if L > 1 else ' runs') + ' ahead'); yield from me.stand(8); yield from onward(me, s, 18); yield from me.stand(18); [f.hidden or f.wreck(1.5, way=1) for f in G]; yield from me.stand(8); keys.say(); yield from back_(me, 44, 4); keys.say('heavy held: long again'); yield from drawup(me, s, L); keys.say()
+    return film(c, go())
 def b_heavy(L):
-    c, me, s = begin(L); F = [crab(c, 96, 60, lambda: (me.x + 40, 60)), crab(c, 118, 69, lambda: (me.x + 56, 69))]; s.left = .3
+    c, me, s = begin(L); F = [crab(c, 96, 59, lambda: (me.x + 42, 59)), crab(c, 120, 66, lambda: (me.x + 66, 66))]; G = [crab(c, 999, 62, None, 2.2), crab(c, 999, 88, None, 1.6)]
     def go():
-        yield from me.stand(8); keys.say('burnt short, it is all heat'); yield from me.stand(18); keys.say('heavy: rammed down, all of it at once'); yield from ram(me, s); yield from me.stand(6); keys.say('now it is out, and he has no fire')
-        G = [crab(c, 170, 62, (108, 62), 2), crab(c, 10, 84, (30, 82), 1)]; yield from me.stand(20); keys.say('heavy held: the wax comes back to it'); yield from drawup(me, s, L); keys.say('long again, and lit'); yield from me.stand(8); yield from shove(me, s); yield from me.stand(8); [f.hidden or f.wreck(1.4) for f in F + G]; s.left = .3; yield from me.stand(6); yield from back_(me, 44)
-    return ended(c, go(), 240)
+        keys.say('two blows, and it is burnt short'); yield from enter(c, *F); yield from me.stand(4); yield from shove(me, s); yield from shove(me, s); yield from me.stand(6); keys.say('heavy: rammed down, all its heat at once'); yield from me.stand(8); yield from ram(me, s); yield from me.stand(6); keys.say('now it is out, and he has no fire'); [f.hidden or f.wreck(1.5, way=1) for f in F]
+        G[0].x, G[0].way, G[1].x, G[1].way = 200, (112, 62), -14, (16, 88); yield from me.stand(42); keys.say('heavy held: the wax comes back to it'); yield from drawup(me, s, L); keys.say('long again, and lit'); yield from me.stand(10); [f.hidden or f.wreck(1.4, way=1 if f.x > me.x else -1) for f in G]; yield from me.stand(12); yield from back_(me, 44, 2)
+    return film(c, go())
 def big(L):
     c, me, s = begin(L); b = Foe(c, 128, 64, True); b.way = lambda: (me.x + 42, 64); b.speed = .8
     def go():
-        keys.say('too heavy to throw, but it burns as well'); yield from me.stand(22); yield from shove(me, s); b.vx = 0; me.struck(-1); yield from me.stand(5); keys.say('every lump on it eats by itself'); yield from shove(me, s); yield from me.stand(4); yield from shove(me, s); yield from me.stand(6); keys.say('heavy: the last hand of candle, on its head'); yield from ram(me, s); b.wreck(1.9, way=1); yield from me.stand(8); keys.say('heavy held: long again'); yield from drawup(me, s, 2); yield from back_(me, 44)
-    return ended(c, go(), 240)
-def ended(c, g, n):
-    end = []
-    def all_():
-        yield from g
-        while c.pieces and any(p.lie <= p.rest for p in c.pieces) and len(c.sc.frames) < n - 7: yield
-        end.append(len(c.sc.frames) + 6)
-    fr = c.film(all_(), n=int(os.environ.get('DEV') or n)); os.environ.get('DEV') and print('ends', end); return fr[:max(end or [n])]
+        keys.say('too heavy to throw, but it burns as well'); yield from enter(c, b); yield from me.stand(20); yield from shove(me, s); b.vx = 0; me.struck(-1); yield from me.stand(5); keys.say('every lump on it eats by itself'); yield from shove(me, s); yield from me.stand(4); yield from shove(me, s); yield from me.stand(6); keys.say('heavy: the last hand of candle, on its head'); yield from ram(me, s); b.wreck(1.9, way=1); yield from me.stand(12); keys.say('heavy held: long again'); yield from drawup(me, s, 2); yield from back_(me, 44, 2)
+    return film(c, go())
 SCENES = dict(arms=arms, light=a_light, heavy=b_heavy, big=big); LEVELS = {'big': (2,)}

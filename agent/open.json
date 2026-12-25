@@ -519,9 +519,9 @@
         {
           "id": "cyborg-umbrella-game",
           "title": "umbrella in game: stab, taut cloth catches blows as drops, let go shoots",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "12-25: seen in play, sounds in, suite green (copy, umbrella/plan.txt); next: step 6",
+            "12-25: critic, review, lints done in the copy; next: umbrella/into_main.sh go (code seat)",
             "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt",
             "sounds picked 12-24: cyborg4/sound/r9/voice/umbrella_b energy shield"
           ]
@@ -1240,7 +1240,7 @@
       "id": "wolf-form",
       "title": "werewolf made anew: seven weapons, all picked, now into the game",
       "topic": "forms",
-      "state": "review",
+      "state": "running",
       "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
@@ -1284,20 +1284,21 @@
         {
           "id": "wolf-howl-sounds",
           "title": "werewolf: page 2: the howl's sounds anew, really scary and brutal, all levels",
-          "state": "review",
+          "state": "done",
           "notes": [
             "the user 12-25, no to a line, a gale, answers: \"really scary and brutal sounds here\"",
             "a the torn throat, b the eaten (people scream out of him), c struck deaf",
             "scratch/wolf/sound/howl, go4.sh builds; measured only, nobody has listened"
-          ],
-          "page": "2026-12-25-wolf-howl"
+          ]
         },
         {
           "id": "wolf-swap-sounds",
           "title": "werewolf: the sounds of the weapon change, out of the picked sets",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "each weapon's off and on in its own picked matter; clips kept/wolf-swap-*"
+            "each weapon's off and on in its own picked matter; one set, nothing to pick between",
+            "scratch/wolf/sound/swap_a.zig, swap/go.sh builds; film swapsnd/film.py, game sheets",
+            "measured only, nobody has listened"
           ]
         },
         {
@@ -1306,7 +1307,7 @@
           "state": "running",
           "notes": [
             "drawn: workfiles/art/wolf/game.py base -> scratch/wolf/game/base_<level>.png, .txt",
-            "next, needs the code seat: assets/wolf, packed as the pirate's (tool/bodies.zig)",
+            "in the copy scratch/wolf/in_game/tree: store, pack done; next Form.Sets .wolf, the body",
             "level 3 is up to 35 px wide at rest, 46 in the gallop (today 24): hits, doors"
           ]
         },
@@ -1636,15 +1637,16 @@
           "state": "running",
           "notes": [
             "the headless man is in main since 12-25, place 470 416",
-            "imps and hellhound done in the copy 12-25: walk, bots, looks; next the gunslinger"
+            "imps, hellhound, gunslinger done in the copy 12-25: into main with the code seat"
           ]
         },
         {
           "id": "mobs-packs",
           "title": "wolves, vultures, beekeeper, skeleton in game, one of each placed",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "wolves never attack the werewolf"
+            "wolves never attack the werewolf",
+            "wolves first, in the copy: design in scratch/mobs/heads/wolves.txt"
           ]
         },
         {
@@ -1699,171 +1701,6 @@
             "ogre, cobra, suit, demon: a, b or c each, or parts of several; no one heard them yet",
             "after the pick: free code as a new kind of recipe in tool/sfx.zig, then mob by mob",
             "sixteen other mobs later; tools, critic.txt in scratch/mobs/sound"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "dragon-form",
-      "title": "dragon form: a fearsome four legged dragon that ages with its levels",
-      "topic": "forms",
-      "state": "review",
-      "at": "2026-12-24 23:09",
-      "after": [],
-      "notes": [
-        "the user 2026-12-12: on all fours, far scarier; levels grow it old and fearsome",
-        "original design: Spyro only as the genre idea, no look, colors or shape of it",
-        "plans/form-dragon.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
-      ],
-      "est": 600,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "dragon-levels-page",
-          "title": "dragon: page: new sets of levels 2 and 3 to pick, level 1 as picked, moving",
-          "state": "done",
-          "notes": [
-            "the user 12-24: more original levels, cooler base sprites; current base and colours",
-            "kit workfiles/art/dragon (drake.py), briefs scratch/dragon/levels; then the weapon rounds",
-            "page up 12-24 (he said yes); rebuilt by scratch/dragon/page.py"
-          ]
-        },
-        {
-          "id": "dragon-levels-page-2",
-          "title": "dragon: page 2: eight new sets, the whole dragon changes, at a glance only",
-          "state": "done",
-          "notes": [
-            "liked c (shut gate), more wing and tail, the late tail was too much; all of him changes",
-            "two sets on c's concept; free of the picked build from level 2 on, but red; agents",
-            "page up 12-24, my pick c; only levels standing, the pick gets his moves next"
-          ]
-        },
-        {
-          "id": "dragon-levels-page-3",
-          "title": "dragon: page 3: the sting again, smaller, new wings, each level a thing of its own",
-          "state": "done",
-          "notes": [
-            "the user 12-24: sting liked; the sting too big, the wings boring; begun 12-24",
-            "a level adds a specialty, particles, details; words: taste/forms.txt the dragon",
-            "base levels/small.py; six sets, agents (he said so): scratch/dragon/round3/"
-          ]
-        },
-        {
-          "id": "dragon-levels-page-4",
-          "title": "dragon: page 4: new dragons from level 1 on, armoured, bare and with fire",
-          "state": "done",
-          "notes": [
-            "answered 12-25: f the red wallow, levels 1 and 3 brilliant, 2 fully out of place"
-          ]
-        },
-        {
-          "id": "dragon-wallow-sets",
-          "title": "dragon: page 5: the red wallow, new level sets, a new level 2 between 1 and 3",
-          "state": "done",
-          "notes": [
-            "heads of 1 and 3 stay, bodies mostly; 2 gets a new head, a merge of both (Q&A 12-25)",
-            "some sets change only level 2, the rest runs one idea through all three; agents",
-            "answered 12-25: e fire dust; 3 and the animations settled, 1 and 2 younger and smaller"
-          ]
-        },
-        {
-          "id": "dragon-young",
-          "title": "dragon: fire dust: 1 a whelp, 2 half grown, 3 a young adult, the moves as they are",
-          "state": "done",
-          "notes": [
-            "the user 12-25: scaling was wrong, age is build; not so small; 3 and the moves stay"
-          ]
-        },
-        {
-          "id": "dragon-details",
-          "title": "dragon: page 6: small details that grow by level, several ideas to pick or mix",
-          "state": "done",
-          "notes": [
-            "the user 12-25: a tiny bit too generic; dark paws his own idea; small but distinct",
-            "kit workfiles/art/dragon/free/detail.py on firedust.py; the plain one stands beside them",
-            "page up 12-25: 1 the ages anew, 2 the details a to j; my pick j (paws, mask, mane)"
-          ]
-        },
-        {
-          "id": "dragon-body-sides",
-          "title": "dragon: the picked body in every move, three levels, from behind too",
-          "state": "review",
-          "notes": [
-            "page up 12-25: 1 stand, 2 walk, 3 run, 4 lunge, 5 brake, 6 hit and worn out",
-            "code free/gait.py back.py crossing.py pops.py; left mirrors right, as the wolf's",
-            "then the weapon round: playbooks/form-round.txt"
-          ],
-          "page": "2026-12-25-dragon-moves"
-        },
-        {
-          "id": "dragon-bodies-page",
-          "title": "dragon: review page 3: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: a Violet Elder as is, but many colours to choose from, violet with them",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r6_dragon*/; my pick: d,f"
-          ]
-        },
-        {
-          "id": "dragon-trees",
-          "title": "dragon: the four idea trees as a page: silhouettes, state, one key move each",
-          "state": "idea",
-          "notes": [
-            "after the body is picked: state and key moves of the pick"
-          ]
-        },
-        {
-          "id": "dragon-ages",
-          "title": "dragon: the picked body at its three ages, still, side and front",
-          "state": "done",
-          "notes": [
-            "far scarier, not cute; each age told by outline, not colour"
-          ]
-        },
-        {
-          "id": "dragon-body",
-          "title": "dragon: model, idle, walk, slow turn; head and neck as a part of their own",
-          "state": "idea",
-          "notes": [
-            "the neck must show the swallowed lump and sweep alone"
-          ]
-        },
-        {
-          "id": "dragon-eat",
-          "title": "dragon: eats what it broke, the lump, the belly fire on the body",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "dragon-breath",
-          "title": "dragon: molten iron, its sweep, the cooling crust that blocks and bursts",
-          "state": "idea",
-          "notes": [
-            "a ground thing with a life: glows, sets, breaks; cap and overflow rule"
-          ]
-        },
-        {
-          "id": "dragon-parts",
-          "title": "dragon: claws, wings and tail as the three weapons, the lunge",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "dragon-morph",
-          "title": "dragon: the change in and back, voice, steps, iron door, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "dragon-levels-fit",
-          "title": "dragon: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
           ]
         }
       ]
@@ -2049,7 +1886,7 @@
       "id": "zombie-form",
       "title": "zombie form: the lurch, ten weapons that belong to the dead, his crows",
       "topic": "forms",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-23 01:40",
       "after": [],
       "notes": [
@@ -2152,7 +1989,7 @@
         {
           "id": "zombie-screen-old",
           "title": "zombie: old screen: dark tube sets, three new sets",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "done: three looks (telly.py), a on its cable (tellycable.py, 7 clips)",
             "left: b he comes out (tellyout.py), c loud (tellyloud.py)"
@@ -2161,15 +1998,16 @@
         {
           "id": "zombie-crows-passive",
           "title": "zombie: crows as a passive: 1, 3, 5 circle him far out, rare dives",
-          "state": "ready",
+          "state": "done",
           "notes": []
         },
         {
           "id": "zombie-page-2",
           "title": "zombie: page 2: only what changed or is new",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "after the critic; critic and fix round before it"
+            "after the critic; critic and fix round before it: the session's walk, a chapter at a time",
+            "walked, fixed: crows, arm, box, door, candelabra; next plough, shovel, gallows, screen"
           ]
         },
         {
@@ -2591,9 +2429,9 @@
           "title": "world: a step of the sea touches only the tiles it moves, then the frame baseline anew",
           "state": "ready",
           "notes": [
-            "tide.close walks all 985k tiles a step: 0.07 ms, debug 2.9; bake the tiles by height",
-            "then perf bless in a fresh copy: 26 lines, 13 scenes; the run of 12-25 is not taken over",
-            "that run: agent/scratch/world/baseline_tide.txt, its p99 hides a slowdown"
+            "built and tested in the copy agent/scratch/world/next, patch ready (handoff world)",
+            "53014 open tiles sorted by height, about 290 a step, no walk over the land",
+            "left: merge with the seat, then perf bless in a fresh copy: 26 lines, 13 scenes"
           ]
         },
         {
@@ -2611,151 +2449,32 @@
           "title": "world: wheel, cabin and lamps move and glow, the mast hums, bridge rails' shade fixed",
           "state": "ready",
           "notes": [
-            "the near rail of the moon bridge throws black bars on the water: gbuf.shade, not baked",
-            "dead/allow.txt keeps 2 lines for drawn.zig: pieces not laid yet, gone with this",
-            "red bow at 634 603, 394 612: waters in compose.py done; left: span.zig, map to assets/"
+            "in the copy: red bow twice, gardens, cable car, mast lamp and ring light, lanterns",
+            "arched bridges carry him up and over: he was stuck unseen behind the moon bridge's rail",
+            "left: merge, goldens, listening places; black bars under the moon bridge: gbuf.shade"
+          ]
+        },
+        {
+          "id": "world-gunslinger-cover",
+          "title": "world: one or two solid things near the gunslinger's place, his shots bounce off them",
+          "state": "ready",
+          "notes": [
+            "mobs asked 12-25: about 5 tiles from 925 345; 6 to each side, 3 up and down stay free"
+          ]
+        },
+        {
+          "id": "world-map-key",
+          "title": "world: m opens a map of the whole land the build makes, with where he stands on it",
+          "state": "ready",
+          "notes": [
+            "the user 12-25: \"like the early snes or nes map. pls as simple as possible\"",
+            "made by the build from the painted land, never a drawn png; right after the merge"
           ]
         },
         {
           "id": "world-air",
           "title": "world: particles, weather and ambient sound of each new place",
           "state": "ready"
-        }
-      ]
-    },
-    {
-      "id": "player-levels",
-      "title": "player: five levels that slowly change him, passives, a set to pick",
-      "topic": "forms",
-      "state": "running",
-      "at": "2026-12-24 14:48",
-      "after": [],
-      "notes": [
-        "the user 12-24: morphs look far more advanced than the base player and his weapons",
-        "plans/player-levels.txt: the picked open coat, its rules, the way into the game",
-        "level 1 is today's man px for px; weapon-remaster comes after his pick"
-      ],
-      "est": 600,
-      "begun": "2026-12-24 14:48",
-      "subs": [
-        {
-          "id": "player-levels-page",
-          "title": "player: page: six sets of five levels, all moving, with passives, to pick",
-          "state": "done",
-          "notes": [
-            "12-24 all six fixed; the session's pick is d, the pelt; a set or parts of several"
-          ]
-        },
-        {
-          "id": "player-levels-page-2",
-          "title": "player: page 2: twelve new sets near hood, pelt and ember, small, clear steps",
-          "state": "done",
-          "notes": [
-            "user 12-24: not huge, no fire power, no wolf, steps seen; plan round 2",
-            "12-24 page 2 stands: eleven sets a to k, my pick a (The Turned Coat)",
-            "The Long Wind (weathers) left out: its levels too alike in the fight; file kept"
-          ]
-        },
-        {
-          "id": "player-levels-page-3",
-          "title": "player: page 3: new sets round the turned coat, standing sprites only",
-          "state": "done",
-          "notes": [
-            "user 12-24: a most; b, d too; j, k least: no animals; hood small and beautiful",
-            "fights not on this page (not a rule); plan round 3",
-            "12-24 eight sets a to h, my pick a; grids in levels/drawn, page by drawn.py"
-          ]
-        },
-        {
-          "id": "player-levels-page-4",
-          "title": "player: page 4: A, C, G redrawn after his words, three new sets round them",
-          "state": "done",
-          "notes": [
-            "user 12-24: a no cross, new hood; c change more; g early levels new; six sets",
-            "12-24 a coat, b masked, c torn, d open, e thrown, f hooded (was g, my pick)"
-          ]
-        },
-        {
-          "id": "player-levels-rule",
-          "title": "player: what raises his level, the stats a level gives: asked with the pick",
-          "state": "done",
-          "notes": [
-            "the body branch of the tree is the session's pick; no souls currency"
-          ]
-        },
-        {
-          "id": "player-levels-kit",
-          "title": "player: the open coat in parts that hang on him, dressed over any pose",
-          "state": "done",
-          "notes": [
-            "picked 12-24: D, The Open Coat, \"i love D, keep that!\"; spec levels/drawn/open.txt",
-            "plans/player-levels.txt into the game; start from him.py and turned.py",
-            "check: standing frames equal the picked grids px for px"
-          ]
-        },
-        {
-          "id": "player-levels-strips",
-          "title": "player: the open coat over every move he has, four facings, rolls, casts",
-          "state": "done",
-          "notes": [
-            "73 clips dressed by levels/opencoat.py, check green; roll done, no soles like eyes",
-            "arms over the coat, hands moved out by drawn/holds.txt (the game needs that table too)",
-            "critic's 2nd look: better; left: the roll's middle (a toad's face), list in the handoff"
-          ]
-        },
-        {
-          "id": "player-levels-passives",
-          "title": "player: which body node gives which level, passives at 3 and 5, the level up",
-          "state": "done",
-          "notes": [
-            "three ideas or more each; no health, stamina, mana from a level (user 12-24)",
-            "six nodes, four steps, the last node is level 5"
-          ]
-        },
-        {
-          "id": "player-levels-page-5",
-          "title": "player: page: the open coat in every move, level up with sound, passives to pick",
-          "state": "done",
-          "notes": [
-            "1 moves, 2 fights, 3 level up a b c with sound, 4 level 3 a b c, 5 level 5 a b c",
-            "my picks 3 a, 4 c, 5 b; nodes by depth: root 2, a bough 3, both 4, tip 5 (asked in chat)"
-          ]
-        },
-        {
-          "id": "player-levels-page-6",
-          "title": "player: page: the roll up and down anew, the flame, the burning roll, iframes, armor",
-          "state": "done",
-          "notes": [
-            "1 roll a before b ball c leap, 2 flame at 3, 3 rolled through at 5, 4 numbers, 5 level up",
-            "my picks 1 b, 5 a; the numbers are mine; level 1 rolls so too unless he says no"
-          ]
-        },
-        {
-          "id": "player-levels-fire",
-          "title": "player: page: the fire of level 3 and 5 anew: ground, tongues, particles, sound",
-          "state": "done",
-          "notes": [
-            "1 level 3, 2 level 5, day and night: a two furrows, b broken ground (my pick), c grass",
-            "settled 12-25: the ball roll, the rules and numbers, level up c (the wind)"
-          ]
-        },
-        {
-          "id": "player-levels-game-look",
-          "title": "player: the open coat in game: his bodies in the body store, drawn by level",
-          "state": "running",
-          "notes": [
-            "in the copy scratch/player/game/tree, tested; merge after cyborg, handoff player.txt",
-            "weapons, hands and lamp still sit on him; roll by levels/roll.py, level 1 too"
-          ]
-        },
-        {
-          "id": "player-levels-game",
-          "title": "player: levels in game: tree nodes, passives, level up, sounds, texts, tests",
-          "state": "running",
-          "notes": [
-            "in the same copy: fire, iframes, armor, change of coat, sounds, tests; tree texts left",
-            "then the unpicked sets in art/player/levels go; next: weapon-remaster"
-          ]
         }
       ]
     },
@@ -2840,6 +2559,45 @@
       "notes": [
         "the user 2026-12-13: dev start owns all; a player start only once found (Inventory.own)",
         "where each lies in the world and its icon: a decision and a page"
+      ]
+    },
+    {
+      "id": "weapon-remaster",
+      "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
+      "topic": "weapons",
+      "state": "idea",
+      "at": "2026-12-24 14:48",
+      "after": [],
+      "notes": [
+        "the user 12-24: keep names, themes, if possible mechanics; often the light is boring",
+        "several sets of level ideas a weapon to pick from; sounds on point; more particles",
+        "user 12-24 again: comes right after the player's levels; plans/player-levels.txt end"
+      ],
+      "subs": [
+        {
+          "id": "weapon-critics",
+          "title": "weapons: critics walk all twelve in play: what is worth a change, what stays",
+          "state": "idea",
+          "notes": [
+            "once the open coat is in game; light attacks first, particles, sounds"
+          ]
+        },
+        {
+          "id": "weapon-remaster-page",
+          "title": "weapons: page: several level sets a weapon, light and heavy, moving, with sound",
+          "state": "idea",
+          "notes": [
+            "playbooks/form-round.txt; loved parts (taste/weapons.txt) stay as they are"
+          ]
+        },
+        {
+          "id": "weapon-remaster-game",
+          "title": "weapons: the picked sets in game",
+          "state": "idea",
+          "notes": [
+            "needs the code seat; one weapon after the other"
+          ]
+        }
       ]
     },
     {
@@ -3813,47 +3571,6 @@
       "est": 60
     },
     {
-      "id": "weapon-remaster",
-      "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
-      "topic": "weapons",
-      "state": "idea",
-      "at": "2026-12-24 14:48",
-      "after": [
-        "player-levels"
-      ],
-      "notes": [
-        "the user 12-24: keep names, themes, if possible mechanics; often the light is boring",
-        "several sets of level ideas a weapon to pick from; sounds on point; more particles",
-        "user 12-24 again: comes right after the player's levels; plans/player-levels.txt end"
-      ],
-      "subs": [
-        {
-          "id": "weapon-critics",
-          "title": "weapons: critics walk all twelve in play: what is worth a change, what stays",
-          "state": "idea",
-          "notes": [
-            "once the open coat is in game; light attacks first, particles, sounds"
-          ]
-        },
-        {
-          "id": "weapon-remaster-page",
-          "title": "weapons: page: several level sets a weapon, light and heavy, moving, with sound",
-          "state": "idea",
-          "notes": [
-            "playbooks/form-round.txt; loved parts (taste/weapons.txt) stay as they are"
-          ]
-        },
-        {
-          "id": "weapon-remaster-game",
-          "title": "weapons: the picked sets in game",
-          "state": "idea",
-          "notes": [
-            "needs the code seat; one weapon after the other"
-          ]
-        }
-      ]
-    },
-    {
       "id": "love-in-detail",
       "title": "love in detail: what lacks its own animation and sound, then add it",
       "topic": "detail",
@@ -4505,6 +4222,172 @@
       ],
       "est": 60,
       "begun": "2026-12-23 01:40"
+    },
+    {
+      "id": "dragon-form",
+      "title": "dragon form: a fearsome four legged dragon that ages with its levels",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-24 23:09",
+      "after": [],
+      "notes": [
+        "the user 2026-12-12: on all fours, far scarier; levels grow it old and fearsome",
+        "original design: Spyro only as the genre idea, no look, colors or shape of it",
+        "plans/form-dragon.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
+      ],
+      "postponed": "the user does the weapon round later (2026-12-25): resume dragon",
+      "est": 600,
+      "begun": "2026-12-22 20:15",
+      "subs": [
+        {
+          "id": "dragon-levels-page",
+          "title": "dragon: page: new sets of levels 2 and 3 to pick, level 1 as picked, moving",
+          "state": "done",
+          "notes": [
+            "the user 12-24: more original levels, cooler base sprites; current base and colours",
+            "kit workfiles/art/dragon (drake.py), briefs scratch/dragon/levels; then the weapon rounds",
+            "page up 12-24 (he said yes); rebuilt by scratch/dragon/page.py"
+          ]
+        },
+        {
+          "id": "dragon-levels-page-2",
+          "title": "dragon: page 2: eight new sets, the whole dragon changes, at a glance only",
+          "state": "done",
+          "notes": [
+            "liked c (shut gate), more wing and tail, the late tail was too much; all of him changes",
+            "two sets on c's concept; free of the picked build from level 2 on, but red; agents",
+            "page up 12-24, my pick c; only levels standing, the pick gets his moves next"
+          ]
+        },
+        {
+          "id": "dragon-levels-page-3",
+          "title": "dragon: page 3: the sting again, smaller, new wings, each level a thing of its own",
+          "state": "done",
+          "notes": [
+            "the user 12-24: sting liked; the sting too big, the wings boring; begun 12-24",
+            "a level adds a specialty, particles, details; words: taste/forms.txt the dragon",
+            "base levels/small.py; six sets, agents (he said so): scratch/dragon/round3/"
+          ]
+        },
+        {
+          "id": "dragon-levels-page-4",
+          "title": "dragon: page 4: new dragons from level 1 on, armoured, bare and with fire",
+          "state": "done",
+          "notes": [
+            "answered 12-25: f the red wallow, levels 1 and 3 brilliant, 2 fully out of place"
+          ]
+        },
+        {
+          "id": "dragon-wallow-sets",
+          "title": "dragon: page 5: the red wallow, new level sets, a new level 2 between 1 and 3",
+          "state": "done",
+          "notes": [
+            "heads of 1 and 3 stay, bodies mostly; 2 gets a new head, a merge of both (Q&A 12-25)",
+            "some sets change only level 2, the rest runs one idea through all three; agents",
+            "answered 12-25: e fire dust; 3 and the animations settled, 1 and 2 younger and smaller"
+          ]
+        },
+        {
+          "id": "dragon-young",
+          "title": "dragon: fire dust: 1 a whelp, 2 half grown, 3 a young adult, the moves as they are",
+          "state": "done",
+          "notes": [
+            "the user 12-25: scaling was wrong, age is build; not so small; 3 and the moves stay"
+          ]
+        },
+        {
+          "id": "dragon-details",
+          "title": "dragon: page 6: small details that grow by level, several ideas to pick or mix",
+          "state": "done",
+          "notes": [
+            "the user 12-25: a tiny bit too generic; dark paws his own idea; small but distinct",
+            "kit workfiles/art/dragon/free/detail.py on firedust.py; the plain one stands beside them",
+            "page up 12-25: 1 the ages anew, 2 the details a to j; my pick j (paws, mask, mane)"
+          ]
+        },
+        {
+          "id": "dragon-body-sides",
+          "title": "dragon: the picked body in every move, three levels, from behind too",
+          "state": "done",
+          "notes": [
+            "answered 12-25: all moves accepted; the lunge becomes a small flight, may outrun the roll",
+            "page up 12-25: the flight, a one beat, b low glide, c climb and drop; my pick a",
+            "then the weapon round: playbooks/form-round.txt"
+          ]
+        },
+        {
+          "id": "dragon-bodies-page",
+          "title": "dragon: review page 3: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: a Violet Elder as is, but many colours to choose from, violet with them",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r6_dragon*/; my pick: d,f"
+          ]
+        },
+        {
+          "id": "dragon-trees",
+          "title": "dragon: the weapon round as a page: each weapon with three full sets at three levels",
+          "state": "ready",
+          "notes": [
+            "playbooks/form-round.txt; plan first: weapons, one rule a set, what holes they fill",
+            "c climb and drop (not picked as dodge) may return as the wings' held heavy"
+          ]
+        },
+        {
+          "id": "dragon-ages",
+          "title": "dragon: the picked body at its three ages, still, side and front",
+          "state": "done",
+          "notes": [
+            "far scarier, not cute; each age told by outline, not colour"
+          ]
+        },
+        {
+          "id": "dragon-body",
+          "title": "dragon: the picked body in game: every move, three levels, all four sides",
+          "state": "ready",
+          "notes": [
+            "export like wolf/game.py from free/gait.py and flight.py; needs the code seat"
+          ]
+        },
+        {
+          "id": "dragon-eat",
+          "title": "dragon: eats what it broke, the lump, the belly fire on the body",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "dragon-breath",
+          "title": "dragon: molten iron, its sweep, the cooling crust that blocks and bursts",
+          "state": "idea",
+          "notes": [
+            "a ground thing with a life: glows, sets, breaks; cap and overflow rule"
+          ]
+        },
+        {
+          "id": "dragon-parts",
+          "title": "dragon: claws, wings and tail as the three weapons",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "dragon-morph",
+          "title": "dragon: the change in and back, voice, steps, iron door, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "dragon-levels-fit",
+          "title": "dragon: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
     },
     {
       "id": "pad-poll-cost",

@@ -29,7 +29,7 @@ def pic(X, Y, t, m, big=1.0):
 class Telly:
     """p: its middle in space (y in depth, seen at D), a the way it stands, n the way its glass looks. mode: hang (on his fist), drag (behind him), set (stands), free (a script moves it). m: the picture"""
     def __init__(s, me, mode=None):
-        s.me, s.c, s.L = me, me.c, me.level; q = LV[s.L]; s.h, s.w, s.d = q['box']; s.mode = mode or ('hang' if s.L == 1 else 'drag'); s.m = 'who'; s.t = 0; s.v = [0.0, 0.0, 0.0]; s.cable = q['cable']; s.flash = 0; s.holes = []; s.hold = True; s.rut = 0; s.shake = 0; s.dents = 0; s.cord = None; s.extra = []; s.rods = 1; s.z = None; me.tv = s; s.lit = 1.0; s.tilt = 0
+        s.me, s.c, s.L = me, me.c, me.level; q = LV[s.L]; s.h, s.w, s.d = q['box']; s.mode = mode or ('hang' if s.L == 1 else 'drag'); s.m = 'who'; s.t = 0; s.v = [0.0, 0.0, 0.0]; s.cable = q['cable']; s.flash = 0; s.holes = []; s.hold = True; s.rut = 0; s.shake = 0; s.dents = 0; s.cord = None; s.extra = []; s.rods = 1; s.z = None; me.tv = s; s.lit = 1.0; s.tilt = 0; s.stub = {}
         f = me.f; s.a, s.n = solid.stand(24 * f); s.p = [me.x + (q['at'] if s.mode != 'drag' else -q['drag']) * f, me.y / D + 1.5, s.h / 2]; s.c.each.append(s.draw)
         for _ in range(60): s.tick()
     def fist(s): m = s.me; h = m.hand(0) if m.side_ == 'right' else (5, -9); return [m.x + m.f * h[0], m.y / D + 1, m.lift - h[1]]
@@ -56,9 +56,10 @@ class Telly:
         if s.hold and me.side_ == 'right': h = me.hand(0); sc.put(Cell(ink({(round(h[0]) * me.f + a, round(h[1]) + b): 'ep'[(a + b) > 0] for a in (0, 1) for b in (0, 1)}), True), round(me.x), round(me.y), lift=me.lift, shadow=False, z=.7)
     def px(s):
         L = s.L; oz = s.p[2]; g = ink({(x, y - round(oz)): c for (x, y), c in solid.box((s.h, s.w, s.d), s.a, s.n, lambda *q: s.tex(*q)).items()}); X0, Y0 = round(s.p[0]), round(s.p[1] * D); see = lambda p: (p[0] - X0, p[1] * D - p[2] - Y0); under = {}
-        for way, tones in LIMBS[L]:                   # rods, legs, torn cables: thin things that stand off it, seen where the box does not hide them
-            if way[0] == 'rod' and not s.rods: continue
-            pts = [see(s.pt(*q)) for q in way[1:]]; one = {}
+        for i_, (way, tones) in enumerate(LIMBS[L]):  # rods, legs, torn cables: thin things that stand off it, seen where the box does not hide them; stub: how much of rod i is there
+            k_ = s.stub.get(i_, 1)
+            if way[0] == 'rod' and (not s.rods or k_ < .1): continue
+            pts = [see(s.pt(*(lerp(b, e, k_) for b, e in zip(way[1], q)))) for q in way[1:]]; one = {}
             for i, (p, q) in enumerate(zip(pts, pts[1:])): line(one, p, q, 1, tones[min(i, len(tones) - 1)])
             under.update(one if way[0] == 'rod' else ink(one))
         out = {**under, **g}

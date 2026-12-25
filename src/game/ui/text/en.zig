@@ -527,6 +527,8 @@ pub const strings: Strings = .{
         }),
         .unknown = "Unknown",
         .count = "{s} {d} of {d}",
+        .at_level = ", level {d}",
+        .raises = ", to level {d}",
         .enhancers = "{d} x",
         .needs_one = "Needs {s} first",
         .needs_two = "Needs {s} or {s} first",

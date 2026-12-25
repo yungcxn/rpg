@@ -33,7 +33,7 @@ fn armed(level: u2, dir: SheetStrip.Dir) Game {
 }
 
 // free of walls so far each way, px: every facing throws alike
-fn open_ground(game: *const Game) @Vector(2, i32) {
+pub fn open_ground(game: *const Game) @Vector(2, i32) {
     const free = 136;
     var at: [2]i32 = .{ free, free };
     while (at[1] < 4000) : (at[1] += 16) {
@@ -56,7 +56,7 @@ fn big_at(game: *Game, off: [2]i32) void {
     placed(game, .banger, 1, .{off});
 }
 
-fn placed(game: *Game, kind: Kind, comptime n: usize, off: [n][2]i32) void {
+pub fn placed(game: *Game, kind: Kind, comptime n: usize, off: [n][2]i32) void {
     const feet = fixed.px(game.player.feet_middle());
     const ahead = game.player.dir.way();
     const across = @Vector(2, i32){ @intCast(@abs(ahead[1])), @intCast(@abs(ahead[0])) };

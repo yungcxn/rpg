@@ -7,7 +7,7 @@ const palette = @import("palette");
 const trig = @import("engine:trig.zig");
 const cyborg_ink = @import("../../cyborg/ink.zig");
 const cloth_px = @import("Cloth/cloth_px.zig");
-const number = @import("number.zig");
+const number = @import("../../../base/number.zig");
 
 pub const knots = 10;
 /// by level: the pole past his fist, the cloth along the wind, its height at the pole

@@ -4,9 +4,9 @@
 from telly import *
 from gallowsround import smash, Mob, after_, ended
 from tellycable import mob, noisy, glass as slivers, _smash
-SIZES = {1: dict(U=12, F=12, w=2.7, hand=4.2, head=(3.7, 4.7), body=(6.5, 8.5), waist=16), 2: dict(U=16, F=17, w=3.1, hand=5.2, head=(4.3, 5.6), body=(8, 10), waist=20), 3: dict(U=27, F=27, w=4.2, hand=8, head=(6, 6.4), body=(10, 14), waist=30)}
-TONE = {1: 'Wlg', 2: 'Wlg', 3: 'gkk'}
-LAG = {'W': 'l', 'l': 'g', 'g': 'k', 'k': 'k'}
+SIZES = {1: dict(U=12, F=12, w=2.7, hand=4.2, head=(4.2, 5.4), body=(4.5, 7.5), waist=16), 2: dict(U=16, F=17, w=3.1, hand=5.2, head=(5, 6.4), body=(5, 9), waist=20), 3: dict(U=27, F=27, w=4.2, hand=8, head=(6.8, 6.6), body=(8, 13), waist=30)}
+TONE = {1: 'WWg', 2: 'WWg', 3: 'gkk'}
+LAG = {'W': 'g', 'l': 'g', 'g': 'k', 'k': 'k'}
 REACH = {1: (25, 33, 42), 2: (30, 42, 54), 3: (38, 56, 74)}      # from the glass, by count
 class Look:                                           # how it hangs out of the glass, all from the glass's middle, x ahead, y down. out: shoulder this far out, way: degrees it leans down, a, b the hands
     KEYS = ('out', 'way', 'a', 'b', 'oa', 'ob', 'head', 'jaw')
@@ -18,7 +18,7 @@ def limb(g, p, q, w0, w1, tones):                     # tapered, lit from the up
     n = max(1, round(math.dist(p, q) * 2)); d = math.dist(p, q) or 1; ux, uy = (q[0] - p[0]) / d, (q[1] - p[1]) / d; nx, ny = (-uy, ux) if ux >= 0 else (uy, -ux)
     for i in range(n + 1):
         t = i / n; w = lerp(w0, w1, t); k = -w / 2
-        while k <= w / 2: g[round(lerp(p[0], q[0], t) + nx * k), round(lerp(p[1], q[1], t) + ny * k)] = tones[0] if k < -w * .12 else tones[1] if k < w * .3 else tones[2]; k += .5
+        while k <= w / 2: g[round(lerp(p[0], q[0], t) + nx * k), round(lerp(p[1], q[1], t) + ny * k)] = tones[0] if k < -w * (.12 if tones[2] == 'g' else .3) else tones[1] if k < w * .3 else tones[2]; k += .5
 def fingers(g, b, h, L, o):                           # a hand: a small palm, four long fingers of two bones
     R = SIZES[L]['hand']; lit = TONE[L]; nail = 'k' if L < 3 else 'W'
     for x in range(-2, 3):
@@ -47,20 +47,22 @@ def head_(g, at, L, jaw, t, turn=1.0):                # the face out of the glas
             chin = max(0, y / ry) * (1.1 if L < 3 else -.2); k = math.hypot(x / (rx - chin), y / (ry + (jaw * 1.6 if y > 0 else 0)))
             if k > 1: continue
             u = x - turn
-            if L == 3: c = 'W' if abs(abs(u - .5) - 2.6) < 1.1 and abs(y + .6) < 1.1 and t % 70 > 3 else ('W' if (x + y) % 3 else 'k') if jaw > .5 and abs(u) < 3.2 and 2.4 < y < 2.4 + 3.5 * jaw else 'g' if k > .72 and x + y < -2 else 'k'
-            else: c = 'k' if (abs(abs(u) - 1.7) < .8 and -1.8 < y < .9) or (abs(u) < 1.2 and 2 <= y < 2.6 + 3.4 * jaw) else 'W' if x + y * .4 < 1.6 else 'l'
+            if L == 3: c = 'Z' if abs(abs(u - .5) - 2.8) < 1.1 and -1.9 < y < (.6 if jaw < .7 else 1.9) and t % 70 > 3 else 'g' if k > .74 and x + y < -2 else 'Q'
+            else: c = 'Q' if (abs(abs(u) - 2) < .8 + .3 * (L > 1) and -2 < y < 1.2) or (abs(u) < 1.2 and 2.4 <= y < 3 + 3 * jaw) else 'Z' if x + y * .4 < 2.9 else 'g'
             g[round(x0 + x), round(y0 + y)] = c
-def static(g, t, L, tear=.0):                         # it is a picture still: lines, and lines that slip; tear 0 to 1: it comes apart
+def static(g, t, L, tear=.0):                         # it is a picture still: lines, and lines that slip, only the face is whole (Z, Q); tear 0 to 1: it comes apart
     out = {}
     for (x, y), c in g.items():
-        roll = noise2(y // 2, t // 3, 9); off = round((roll - .5) * 7) if roll > .9 or roll < .06 else 0
+        whole = c in 'ZQ'; c = dict(Z='W', Q='k').get(c, c)
+        roll = noise2(y // 2, t // 3, 9); off = (roll > .5) * 2 - 1 if roll > .93 or roll < .05 else 0; off *= 1 + (L > 1)
         if tear: off += round((noise2(y, t // 2, 4) - .5) * 26 * tear * tear)
         if tear and noise2(y, t // 3, 5) < tear * .8 or tear and noise2(x // 3, y, t) < tear * .5: continue
-        if L < 3:
-            if (y - t // 2) % 4 == 0: c = LAG[c]
-            elif c != 'k' and noise2(x, y, t // 2) > .95: c = 'g'
-        elif c == 'k' and (y - t // 2) % 4 == 0 and noise2(x // 2, y, t // 2) > .35: c = 'g' if noise2(x // 2, y, t // 2) < .93 else 'W'
-        elif c == 'g' and noise2(x, y, t // 2) > .8: c = 'W'
+        if whole: pass
+        elif L < 3:
+            if (y - t // 2) % 5 == 0 and c == 'W': c = 'l'
+            elif c == 'W' and noise2(x, y, t // 2) > .97: c = 'g'
+        elif c == 'k' and (y - t // 2) % 4 == 0 and noise2(x // 2, y, t // 2) > .6: c = 'g' if noise2(x // 2, y, t // 2) < .93 else 'W'
+        elif c == 'g' and noise2(x, y, t // 2) > .9: c = 'W'
         out[x + off, y] = c
     return out
 class Guest:
@@ -72,25 +74,26 @@ class Guest:
     def world(s, p): x, y = s.at(); return x + s.me.f * p[0], y + p[1]
     def shoulder(s): a = math.radians(s.q.way); return math.cos(a) * s.q.out, math.sin(a) * s.q.out
     def shape(s, t):
-        L, q = s.L, s.q; Q = SIZES[L]; g = {}; sx, sy = s.shoulder(); b = math.sin(t * .11) * s.sway * (.4 + .1 * L); sy += b; far = lambda p: (p[0], p[1])
-        if q.b: arm_(g, (sx + 1.5, sy - 1), far(q.b), L, q.ob, slide=q.out < 5); g = {k: LAG[v] if L < 3 else v for k, v in g.items()}
+        L, q = s.L, s.q; Q = SIZES[L]; g = {}; sx, sy = s.shoulder(); b = math.sin(t * .11) * s.sway * (.4 + .1 * L); sy += b
+        if q.b: arm_(g, (sx + 1.5, sy - 1), q.b, L, q.ob, slide=q.out < 5); g = ink(g)
         if q.out > 2:                                 # the trunk: narrow in the glass, wide at the shoulders, ribs in it
-            w0, w1 = Q['body']; W = curve([(0, 0), (sx * .5, sy * .5 - q.out * .1), (sx, sy)]); n = len(W)
+            h = {}; w0, w1 = Q['body']; W = curve([(0, 0), (sx * .5, sy * .5 - q.out * .1), (sx, sy)]); n = len(W)
             for i, (x, y) in enumerate(W):
                 k = i / n; w = lerp(w0, w1, k) * (1 if k < .85 else 1 - (k - .85) * 1.6); a, z = W[max(0, i - 2)], W[min(n - 1, i + 2)]; d = math.dist(a, z) or 1; nx, ny = -(z[1] - a[1]) / d, (z[0] - a[0]) / d; e = -w / 2
                 while e <= w / 2:
-                    v = TONE[L][0] if e < -w * .1 else TONE[L][1] if e < w * .28 else TONE[L][2]
-                    if L < 3 and i // 2 % 4 == 0 and -w * .3 < e < w * .35 and i > 3: v = 'g'
+                    v = TONE[L][0] if e < -w * (.1 if L < 3 else .36) else TONE[L][1] if e < w * .28 else TONE[L][2]
+                    if L < 3 and i // 2 % 3 == 0 and -w * .2 < e < w * .4 and i > 5: v = 'k' if e > 0 else 'g'
                     if L == 3 and i // 2 % 5 == 0 and -w * .35 < e < w * .1: v = 'g'
-                    g[round(x + nx * e), round(y + ny * e)] = v; e += .5
-        if q.out > 5: h = Q['head'][1]; head_(g, (sx + h * .75, sy - h * .95 + q.head), L, q.jaw + .15 * math.sin(t * .17), t)
-        if q.a: arm_(g, (sx - .5, sy + 1.5), q.a, L, q.oa, slide=q.out < 5)
+                    h[round(x + nx * e), round(y + ny * e)] = v; e += .5
+            g.update(ink(h))
+        if q.a: h = {}; arm_(h, (sx - .5, sy + 1.5), q.a, L, q.oa, slide=q.out < 5); g.update(ink(h))
+        if q.out > 5: h = {}; e = Q['head'][1]; head_(h, (sx + e * (1, 1, 1.15)[L - 1], sy - e * (.95, .85, .8)[L - 1] + q.head), L, q.jaw + .15 * math.sin(t * .17), t); g.update(ink(h))
         return g
     def draw(s, sc, t):
         if s.job: a, b, n, i, how = s.job; i += 1; s.q = a.mix(b, EASE[how](i / n)); s.job = (a, b, n, i, how) if i < n else None
         q = s.q
         if not q.a and not q.b and q.out < 1: s.past = []; return
-        x, y = s.at(); f = s.me.f; g = static(s.shape(t), t, s.L); low = s.base(); g = {(a * f, b): v for (a, b), v in ink({k: v for k, v in g.items() if k[1] <= low}).items() if a >= -SCREEN[s.L]}
+        x, y = s.at(); f = s.me.f; g = static(s.shape(t), t, s.L); low = s.base(); g = {(a * f, b): v for (a, b), v in g.items() if a >= -SCREEN[s.L] and b <= low + 1}
         put = lambda px, z: sc.put(Cell({(a, round(b - low)): v for (a, b), v in px.items()}, True), round(x), round(y + low), shadow=False, z=z)
         trail(sc, s.past, t, 2); hand = max((h for h in (q.a, q.b) if h), key=lambda h: h[0], default=(q.out, 0)); s.past.append((t, {(a + round(x), b + round(y)): v for (a, b), v in g.items()}, hand)); del s.past[:-6]
         if q.out > 8 or q.a and q.a[1] > low - 6: r = max(q.out, (q.a or (0, 0))[0]); sc.flat(Cell({(a * f, b): 'g' for a in range(2, round(r) + 5) for b in range(-2, 3) if ((a - r * .5) / (r * .5 + 4)) ** 2 + (b / 2.4) ** 2 <= 1}), round(x), round(y + low))
@@ -109,7 +112,7 @@ def rest_(me, n):                                     # how it hangs there betwe
     if n <= 0: return Look()
     if n == 1: return Look(0, a=((6, 3), (8, 6), (13, 9))[L - 1], oa=.35)
     if n == 2: return Look(0, a=((17, B - 2), (22, B - 2), (33, B - 2))[L - 1], b=None if L == 1 else ((0, 0), (9, 6), (14, 9))[L - 1], oa=.7, ob=.3)
-    return Look((13, 17, 23)[L - 1], (-8, 0, -14)[L - 1], a=((20, B - 2), (27, B - 2), (43, B - 2))[L - 1], b=None if L == 1 else ((0, 0), (14, B - 3), (25, B - 4))[L - 1], oa=.8, ob=.7, head=1, jaw=.5)
+    return Look((13, 18, 25)[L - 1], (-4, 16, 6)[L - 1], a=((20, B - 2), (27, B - 2), (43, B - 2))[L - 1], b=None if L == 1 else ((0, 0), (14, B - 3), (25, B - 4))[L - 1], oa=.8, ob=.7, head=0, jaw=.5)
 def wind_(me, n):                                     # drawn back before it strikes
     B = me.guest.base(); L = me.level; k = (1, 1.35, 1.9)[L - 1]
     return (Look(0, a=(2 * k, 1), oa=.2), Look(0, a=(7 * k, -15 * k), b=None if L == 1 else (3 * k, 2), oa=1), Look((8, 11, 15)[L - 1], (-34, -36, -44)[L - 1], a=(6 * k, -20 * k), b=None if L == 1 else (13 * k, -17 * k), oa=1, ob=1, head=-1, jaw=1))[n - 1]
@@ -134,7 +137,7 @@ def strike(me, n, look, k=2, again=0):                # the hand goes there in k
     for i in range(k + 3):
         x0 = G.at()[0]; x1 = G.world(G.q.a or (0, 0))[0]
         for q in list(c.foes):
-            if q.hidden or q in done or not (x0 - x1) * f - q.w * .6 - SIZES[L]['hand'] < 0 or not -6 < (q.x - x0) * f < (x1 - x0) * f + q.w * .55 + SIZES[L]['hand'] or abs(q.y - me.y) > 11: continue
+            if q.hidden or q in done or not (x0 - x1) * f - q.w * .6 - SIZES[L]['hand'] < 0 or not -6 < (q.x - x0) * f < (x1 - x0) * f + q.w * (.55, .55, 1.1)[n - 1] + SIZES[L]['hand'] or abs(q.y - me.y) > 11: continue
             done.append(q); q.hits += n - 1; q.hit((1.2, 1.9, 2.6)[n - 1] * f, (q.y - me.y) * .05, up=(.8, 1.6, 2.4)[n - 1], spin=(0, 8, 18)[n - 1] * f, stun=20 + 5 * n, size=.7 + .3 * n); noisy(q, 14 + 5 * n); slivers(c, q.x, q.y, q.high, n); c.stop = 1 + (n > 2); c.jolt = max(c.jolt, n + 1)
             if q.hits >= (99 if q.big else 3): c.go(after(9, _smash(q, f)))
         yield
@@ -182,10 +185,10 @@ def runner(L, q, t, reach_=1.0):                      # the whole of it, running
     if L < 3:
         k = (1, 1.24)[L - 1]; hip = (-3 * k, -10 * k + abs(s1) * 1.4); sh = (hip[0] + 7 * k, hip[1] - 8.5 * k); hd = (sh[0] + 4.4 * k, sh[1] - 4 * k)
         def leg(a, dark):
-            fx_, up = 8.5 * k * math.cos(a), max(0, math.sin(a)) * 5.5 * k; ft = (hip[0] + 1 + fx_, -1 - up); a_, b_ = joint(hip, ft, 5.8 * k, 5.8 * k, 1), joint(hip, ft, 5.8 * k, 5.8 * k, -1); kn = a_ if a_[0] > b_[0] else b_; h = {}; limb(h, hip, kn, 3.2 * k, 2.6 * k, T); limb(h, kn, ft, 2.4 * k, 1.8 * k, T); limb(h, ft, (ft[0] + 2.5, ft[1] + .5), 1.6, 1.2, T); g.update({p: LAG[v] for p, v in h.items()} if dark else h)
-        leg(q + math.pi, True); h = {}; arm_(h, (sh[0] + 1, sh[1] + 1), (sh[0] + 13 * k + 2 * s1, sh[1] + 2 - 3 * c1), L, 1); g.update({p: LAG[v] for p, v in h.items()}); leg(q, False)
-        limb(g, hip, sh, 5.4 * k, 7.6 * k, T); [g.__setitem__(p, 'g') for i in (1, 2) for p in [(round(lerp(hip[0], sh[0], i / 3 + .1) + e), round(lerp(hip[1], sh[1], i / 3 + .1) + e * .5)) for e in (-1, 0, 1)]]
-        head_(g, hd, L, .9, t, 1.6); arm_(g, (sh[0] - 1, sh[1] + 1.5), (sh[0] + 15 * k - 2 * s1, sh[1] + 5 + 3 * c1), L, 1); return g
+            fx_, up = 8.5 * k * math.cos(a), max(0, math.sin(a)) * 5.5 * k; ft = (hip[0] + 1 + fx_, -1 - up); a_, b_ = joint(hip, ft, 5.8 * k, 5.8 * k, 1), joint(hip, ft, 5.8 * k, 5.8 * k, -1); kn = a_ if a_[0] > b_[0] else b_; h = {}; limb(h, hip, kn, 3 * k, 2.4 * k, T); limb(h, kn, ft, 2.2 * k, 1.6 * k, T); limb(h, ft, (ft[0] + 2.5, ft[1] + .5), 1.4, 1, T); g.update(ink({p: LAG[v] for p, v in h.items()} if dark else h))
+        leg(q + math.pi, True); h = {}; arm_(h, (sh[0] + 1, sh[1] + 1), (sh[0] + 13 * k + 2 * s1, sh[1] + 2 - 3 * c1), L, 1); g.update(ink({p: LAG[v] for p, v in h.items()})); leg(q, False)
+        h = {}; limb(h, hip, sh, 4 * k, 7 * k, T); [h.__setitem__(p, 'k') for i in (1, 2) for p in [(round(lerp(hip[0], sh[0], i / 3 + .1) + e), round(lerp(hip[1], sh[1], i / 3 + .1) + e * .5)) for e in (0, 1, 2)]]
+        g.update(ink(h)); h = {}; arm_(h, (sh[0] - 1, sh[1] + 1.5), (sh[0] + 15 * k - 2 * s1, sh[1] + 5 + 3 * c1), L, 1); g.update(ink(h)); h = {}; head_(h, hd, L, .9, t, 1.6); g.update(ink(h)); return g
     hip = (-17, -17 + 2 * s1); sh = (9, -20 - 2.5 * c1)      # on all fours, longer than he is, its elbows over its back
     def limb4(a, at, lead, dark, U, F):
         ft = (at[0] + lead + 13 * math.cos(a), -1.5 - max(0, math.sin(a)) * 10); a_, b_ = joint(at, ft, U, F, 1), joint(at, ft, U, F, -1); el = min((a_, b_), key=lambda p: p[1]) if lead > 0 else min((a_, b_), key=lambda p: p[0]); h = {}; limb(h, at, el, 4.4, 3.4, T); limb(h, el, ft, 3.4, 2.2, T); fingers(h, ft, .25 if lead > 0 else .1, 3, .8); g.update(h)
@@ -194,13 +197,13 @@ def runner(L, q, t, reach_=1.0):                      # the whole of it, running
     limb4(q + 2, hip, -2, 0, 13, 14); head_(g, (sh[0] + 9, sh[1] - 1 + s1), 3, 1, 5, 1.8); limb4(q, sh, 9, 0, 16, 17); return g
 def leap(me, far, back=False):                        # heavy: he throws himself on the set, it climbs out, runs through all of them and comes apart
     c, G, tv, L = me.c, me.guest, me.tv, me.level; f = me.f; keys.tap('heavy'); B = G.base()
-    G.to(Look((6, 8, 12)[L - 1], -20, a=((10, 4), (13, 7), (18, 10))[L - 1], b=None if L == 1 else ((0, 0), (12, -6), (16, -9))[L - 1], oa=.3, ob=.3, head=-1, jaw=1), 8, 'both'); yield from slap(me, 1.6); tv.m = 'white'; tv.flash = 2; c.jolt = 4 + L; x0 = G.at()[0]; x = x0; c.stop = 2; G.q = Look(); G.job = None; done = []; past = []; pos = dict(x=0.0, q=2.6, f=f, on=True, tear=0.0, k=0, grow=.55); v0 = (5.0, 5.8, 6.6)[L - 1]
+    G.to(Look((6, 8, 12)[L - 1], -20, a=((10, 4), (13, 7), (18, 10))[L - 1], b=None if L == 1 else ((0, 0), (12, -6), (16, -9))[L - 1], oa=.3, ob=.3, head=-1, jaw=1), 8, 'both'); yield from slap(me, 1.6); tv.m = 'white'; tv.flash = 2; c.jolt = 4 + L; x0 = G.at()[0]; x = x0; c.stop = 2; G.q = Look(); G.job = None; done = []; past = []; pos = dict(x=0.0, q=2.6, f=f, on=True, tear=0.0, k=0, grow=.55); v0 = (4.8, 5.6, 5.6)[L - 1]
     slivers(c, x0, me.y + 2, B, 2 + L)
     def draw(sc, t):
         if not pos['on']: return
         g = runner(L, pos['q'], t); s_ = pos['grow']
         if s_ < 1: g = {(round(a * s_), round(b * s_ - (1 - s_) * B * .9)): v for (a, b), v in g.items()}
-        g = static(g, t, L, pos['tear']); g = {(a * pos['f'], b): v for (a, b), v in (ink(g) if pos['tear'] < .5 else g).items() if b <= 1}; X, Y = round(x0 + pos['x'] * f), round(me.y + 3); r = (9, 12, 24)[L - 1] * s_
+        g = static(g, t, L, pos['tear']); g = {(a * pos['f'], b): v for (a, b), v in (ink(g) if L == 3 and pos['tear'] < .5 else g).items() if b <= 1}; X, Y = round(x0 + pos['x'] * f), round(me.y + 3); r = (9, 12, 24)[L - 1] * s_
         pos['tear'] < .4 and sc.flat(Cell({(a, b): 'g' for a in range(-26, 27) for b in range(-2, 4) if (a / r) ** 2 + ((b - .5) / 2.6) ** 2 <= 1}), X, Y)
         trail(sc, past, t, 1); past.append((t, {(a + X, b + Y): v for (a, b), v in g.items()}, (X, 0))); del past[:-6]; sc.put(Cell(g, True), X, Y, shadow=False, z=2.5)
     c.each.append(draw); me.guest.sway = 0
@@ -258,16 +261,16 @@ def swallow(me, q, slot=0):                           # it is drawn into the gla
         sc.put(Cell({(x, y - 20): v for (x, y), v in out.items()}, True), gx, gy + 20, shadow=False, z=2.4)
     fx(c, n, d)
 def inmate(me, foes):                                 # who was taken, seen in the glass, small, beating on it
-    tv, L = me.tv, me.level; _, _, H, W = GLASS[L]; k = {1: .42, 2: .55, 3: .72}[L]; gu, gv = GLASS[L][:2]; X0, Y0 = None, None; cells = [q.cell().px for q in foes]
+    tv, L = me.tv, me.level; _, _, H, W = GLASS[L]; k = {1: .42, 2: .55, 3: .72}[L]; gu, gv = GLASS[L][:2]; cells = [{p: v for p, v in Foe.cell(q).px.items()} for q in foes[-1:]]
     def d(s, see):
         out = {}; b = [round(e) for e in see(s.pt(gu, gv, s.d / 2 + .3))]
         for u in range(-round(W * .4), round(W * .4) + 1):
-            for v in range(-round(H * .42), round(H * .42) + 1): z = noise2(u, v, s.t // 2); out[b[0] + u, b[1] + v - round(u * .1)] = 'W' if z > .93 else 'g' if z > .55 else 'k'
+            for v in range(-round(H * .42), round(H * .42) + 1): z = noise2(u, v, s.t // 2); out[b[0] + u, b[1] + v - round(u * .1)] = 'g' if z > .84 and (v + s.t // 2) % 3 else 'k'
         for i, px in enumerate(cells):
             sx = round(2.5 * math.sin(s.t * (.9 + .2 * i) + i)) + (i - (len(cells) - 1) / 2) * 6; sy = round(1.4 * math.cos(s.t * 1.3 + i))
             for (x, y), v in px.items():
                 p = b[0] + round(x * k + sx), b[1] + round((y + 9) * k + sy + H * .12)
-                if p in out: out[p] = 'k' if v == 'k' else 'W' if v in 'Wsye' else 'l' if v in 'oi' else 'g'
+                if p in out: out[p] = 'k' if v == 'k' or (y + s.t) % 7 == 0 else 'l' if v in 'osruwi' else 'W'
         return out
     return d
 def eat(me, foes, stages, far=74):                    # heavy held: a stage, a foe; then the glass is dark and the set jumps; then they come back as snow, as fast as a stone out of a sling
@@ -276,7 +279,7 @@ def eat(me, foes, stages, far=74):                    # heavy held: a stage, a f
     for i in range(stages):
         q = foes[i]; gx, gy = G.at(); h = ((q.x - gx) * f, q.y - q.high * .8 - gy); two = L > 1; G.to(Look((3, 6, 10)[L - 1], 0, a=(h[0], h[1] - 2), b=(h[0] - 4, h[1] + 3) if two else None, oa=1, ob=1, jaw=1), 3, 'snap'); yield from wait(3); q.hit(0, stun=60, size=.8); q.held_ = True; q.vx = q.vy = q.vu = 0; noisy(q, 40); c.stop = 1; c.jolt = 3; x0, y0 = q.x, q.y; r0 = h[0]; near_ = 13 + 3 * L
         for j in range(8): e = EASE['into']((j + 1) / 8); r = lerp(r0, near_, e); q.x = gx + r * f; q.y = lerp(y0, me.y + 2, e); q.lift = lerp(0, max(0, B - 11), e); G.job = None; G.q = Look(lerp((3, 6, 10)[L - 1], 0, e), 0, a=(r, lerp(h[1] - 2, -1, e)), b=(r - 3, lerp(h[1] + 3, 3, e)) if two else None, oa=.4, ob=.4, jaw=1); q.stunned = 30; j % 2 == 0 and q.lift < 2 and c.burst('uwk', q.x, q.y, 0, 2, .9, lift=1, shape='chip', rest=12, glow=False); yield
-        swallow(me, q); q in c.foes and c.foes.remove(q); G.to(Look(0, a=(1, 0), b=(1, 0) if two else None, oa=.1, ob=.1), 6, 'both'); yield from wait(9); tv.flash = 1; knock(tv, -5); taken.append(q); seen and tv.extra.remove(seen); seen = inmate(me, taken); tv.extra.append(seen); keys.stage(i + 1); G.q = Look(); G.job = None; c.jolt = 2; yield from wait(7)
+        swallow(me, q); q in c.foes and c.foes.remove(q); G.to(Look(0, a=(1, 0), b=(1, 0) if two else None, oa=.1, ob=.1), 3, 'both'); yield from wait(3); G.q = Look(); G.job = None; yield from wait(6); tv.flash = 1; knock(tv, -5); taken.append(q); seen and tv.extra.remove(seen); seen = inmate(me, taken); tv.extra.append(seen); keys.stage(i + 1); G.q = Look(); G.job = None; c.jolt = 2; yield from wait(7)
     yield from wait(4); tv.extra.remove(seen); tv.m = 'line'; yield from wait(2); tv.m = 'dark'; tv.lit = 0; keys.say('the glass goes dark'); yield from wait(7)
     for i in range(1 + L):                            # something is done to them in there
         knock(tv, (6, -7, 8, -9)[i]); tv.shake = 1; c.jolt = 2 + L; c.thud(tv.p[0], me.y + 1, .3 + .1 * L); p = tv.plug(); c.burst('spark', p[0], p[1] * D, p[2], 4 + 2 * L, 1.7, lift=1.2, life=12); me.jolt = 1.5; me.jway = -f; yield from wait(3); tv.shake = 0; yield from wait(6 - (i > 1) * 2)
@@ -312,7 +315,7 @@ def b_in(L):
     def late(): [mob(c, 194 + 14 * i, 61 + (0, 8)[i], (lambda i=i: (me.guest.at()[0] + 56 + 12 * i, me.y + 2 + (0, 7)[i])), 1.6) for i in range(1 + (L > 1))]; yield
     return ended(c, go(), 280)
 def b_big(L):                                         # too big for the glass: it hangs on its neck and turns it to snow; then it goes in at the front and out at the back
-    c, me, X0 = start(L); f = mob(c, 194, 60, lambda: (me.guest.at()[0] + 34, me.y + 1), 2.2, True); G = me.guest; B = G.base()
+    c, me, X0 = start(L); f = mob(c, 194, 60, lambda: (me.guest.at()[0] + 38, me.y + 1), 3.2, True); G = me.guest; B = G.base()
     def go():
         keys.say('a big one: too big for the glass'); yield from wait(30); f.held_ = True; me.count = 1; yield from light(me); f.x = min(f.x, G.at()[0] + 40); yield from light(me); keys.say('light held: it hangs on its neck'); keys.press('light'); me.calm = False; c.jolt = 2; me.p = P(near=(9, -9), far=(8, -7), lean=.36, sink=2.6, head=(1, 1)); x0 = f.x
         for i in range(54):

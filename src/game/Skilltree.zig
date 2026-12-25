@@ -129,6 +129,37 @@ pub fn level(self: *const Skilltree, track: node.Track) u3 {
     return base;
 }
 
+/// the player's own level, 1 to 5 (kb/design/combat.txt player levels): one for the root of the
+/// body branch, for each bough done and for the tip, in whichever order they come
+pub fn player_level(self: *const Skilltree) u3 {
+    return level_with(self.owned);
+}
+
+/// his level once `node_id` is bought too
+pub fn player_level_after(self: *const Skilltree, node_id: node.Id) u3 {
+    return level_with(self.owned.unionWith(.initOne(node_id)));
+}
+
+fn level_with(owned: Owned) u3 {
+    var out: u3 = 1;
+    for (player_steps) |step| out += @intFromBool(step.subsetOf(owned));
+    return out;
+}
+
+/// the body branch bought up to a level of the player's, none past it (dev)
+pub fn set_player_level(self: *Skilltree, to: u3) void {
+    for (player_steps, 2..) |step, at| {
+        if (at <= to) self.owned.setUnion(step) else self.owned = self.owned.differenceWith(step);
+    }
+}
+
+const player_steps = [_]Owned{
+    .initOne(.body_root),
+    .initMany(&.{ .body_a1, .body_a2 }),
+    .initMany(&.{ .body_b1, .body_b2 }),
+    .initOne(.body_tip),
+};
+
 // each track's level nodes, the highest level first
 const Step = struct { node: node.Id, at: u3 };
 const track_steps = blk: {
@@ -405,6 +436,28 @@ test "the development start holds every upgrade item and node, sold out it can b
     );
     skilltree.sell_out();
     try t.expectEqual(Buy.bought, skilltree.buy(.blade_root));
+}
+
+test "the player's level: a step for the root, for each bough done, for the tip, in any order" {
+    const t = std.testing;
+    const orders = [_][6]node.Id{
+        .{ .body_root, .body_a1, .body_a2, .body_b1, .body_b2, .body_tip },
+        .{ .body_root, .body_b1, .body_tip, .body_a1, .body_b2, .body_a2 },
+    };
+    const levels = [_][6]u3{ .{ 2, 2, 3, 3, 4, 5 }, .{ 2, 2, 3, 3, 4, 5 } };
+    for (orders, levels) |order, want| {
+        var skilltree: Skilltree = .{ .enhancers = world_enhancers };
+        try t.expectEqual(1, skilltree.player_level());
+        for (order, want) |node_id, level_now| {
+            try t.expectEqual(Buy.bought, skilltree.buy(node_id));
+            try t.expectEqual(level_now, skilltree.player_level());
+        }
+    }
+    var set: Skilltree = .{};
+    for ([_]u3{ 4, 1, 5, 2, 3 }) |to| {
+        set.set_player_level(to);
+        try t.expectEqual(to, set.player_level());
+    }
 }
 
 test "the world's count buys the whole skill tree, parents first" {

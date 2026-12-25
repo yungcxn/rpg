@@ -16,7 +16,7 @@ const Mixer = @import("engine:audio/Mixer.zig");
 // the arms that are finished (own bodies, effects and sounds as accepted): only these reach a
 // player; a dev holds the others by `Skilltree.arms_undrawn` (ctl weapon <arm>)
 pub const drawn: std.EnumSet(arm_band.Arm) = .initMany(&.{
-    .punch, .staff, .fangs, .iron, .wheel, .pipe, .fork,
+    .punch, .staff, .fangs, .iron, .wheel, .umbrella, .pipe, .fork,
 });
 
 /// the arms he holds by level, 0: not owned or not finished

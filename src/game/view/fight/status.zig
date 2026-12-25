@@ -8,7 +8,6 @@ const fight_shield = @import("shield.zig");
 const view_mob = @import("../mob.zig");
 const palette = @import("palette");
 const game_fx_particle = @import("../../fx/particle.zig");
-const art_fx = @import("../../art/fx.zig");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 const Status = @import("../../entity/Status.zig");
@@ -185,33 +184,6 @@ fn hp_bar(
     }
 }
 
-// a burning body's flames: a flame a stack standing on it, spread over it, flickering out of
-// step, drawn over it
-fn flames(
-    sorted: *Sorted,
-    statuses: *const Status,
-    tick: u32,
-    carrier: Status.Carrier,
-    body: @Vector(4, f32),
-    key: f32,
-) void {
-    const stacks = statuses.stacks(carrier, .burn);
-    // an armed one's flames are its own (view/mob/demon.zig)
-    if (stacks == 0 or statuses.armed(carrier, .burn)) return;
-    for (0..stacks) |flame| {
-        const share = (@as(f32, @floatFromInt(flame)) + 0.5) / @as(f32, @floatFromInt(stacks));
-        const x = body[0] + body[2] * share - 8;
-        const sway: f32 = if ((tick / 6 + flame) % 2 == 0) 0 else 1;
-        const y = body[1] + body[3] * flame_down_share - 14 - sway;
-        const flicker = tick / flame_frame_ticks + flame * 2 + carrier.place();
-        const frame = art_fx.flame[flicker % art_fx.flame.len];
-        sorted.add_keyed(
-            cell.sprite(@round(x), @round(y), frame, 1, 1),
-            key + flame_over,
-        );
-    }
-}
-
 // the rake's wounds on the body as the mockup drew them (kb/design/forms.txt): a short slash a
 // wound, its lit end up the cut, a drop running off it to the ground; side by side from the
 // body's middle, every other one a little higher, in the mockup's px of a size 32 crab
@@ -246,11 +218,6 @@ fn wounds(
     }
 }
 
-// the flames stand this far down the body, drawn this much over it
-const flame_down_share = 0.55;
-const flame_over = 2;
-const flame_frame_ticks = 5;
-
 // a full clap stack's marks blink faster and faster as its double clap nears: the k-th blink
 // at sqrt(k * clap_chirp) ticks into the wait (on and off every 4 ticks by its end)
 const clap_chirp = 960;
@@ -276,17 +243,14 @@ pub fn add(
 ) void {
     if (!mob_table.alive(i)) return;
     hp_bar(sorted, mob_table, statuses, i, key);
-    const body = fixed.box_to_float(mob_table.body_of(i));
-    flames(sorted, statuses, tick, .mob(i), body, key);
     wounds(sorted, mob_table, statuses, tick, i, key);
     piles(sorted, mob_table, statuses, tick, i, key + key_bias.overhead);
 }
 
-// where the player burns, from his sprite's bottom middle: under the face; his piles' bottom row
-const player_body = @Vector(4, f32){ -5, -10, 10, 10 };
+// his piles' bottom row, from his sprite's
 const player_over_px = 27;
 
-/// the player's flames and piles, over `figure` as drawn
+/// the player's piles, over `figure` as drawn
 pub fn add_player(
     sorted: *Sorted,
     statuses: *const Status,
@@ -298,8 +262,6 @@ pub fn add_player(
     const size: layout.Size = @bitCast(figure.size);
     const middle = figure.x + @as(f32, @floatFromInt(size.w)) * layout.tile_px / 2;
     const bottom = figure.y + @as(f32, @floatFromInt(size.h)) * layout.tile_px;
-    const standing = @Vector(4, f32){ middle, bottom, 0, 0 };
-    flames(sorted, statuses, tick, .player, player_body + standing, key);
     const top = [2]f32{ middle, bottom - player_over_px };
     pile_row(sorted, statuses, tick, .player, top, false, key + key_bias.overhead);
 }

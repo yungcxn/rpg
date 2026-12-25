@@ -5,7 +5,7 @@ import copy, back
 from back import *
 detail.choose('seams')
 
-FACINGS = ('down', 'up', 'right'); NAMES = ('idle', 'walk', 'run', 'lunge', 'land', 'halt', 'hurt', 'sinks', 'tired', 'rises')
+FACINGS = ('down', 'up', 'right'); NAMES = ('idle', 'walk', 'run', 'skim', 'land', 'halt', 'hurt', 'sinks', 'tired', 'rises')
 PACE = {'walk': .95, 'run': 1.8}                     # px a tick
 SWEPT = {1: [(-9, -21), (-23, -19), (-22, -14), (-17, -10)], 2: [(-13, -20), (-31, -20), (-30, -14), (-24, -9)], 3: [(-14, -20), (-32, -21), (-32, -14), (-26, -9)]}
 SHUT = {1: [(10, -21), (16, -13), (15, -8), (12, -6)], 2: [(12, -22), (18, -11), (17, -6), (13, -4)], 3: [(13, -26), (19, -13), (18, -7), (14, -4)]}
@@ -82,14 +82,7 @@ def idle(lv):
         s = lambda k, at=0.: math.sin(math.tau * (i / 48 * k + at)); out.append(Frame(dict(swing=1.3 * s(1), flap=.5 * s(1, .2) * (lv == 3) + .4, tail=.0, hot=s(2), turn=0), 2)); out[-1].breath = int(s(1) > .1), int(s(1, -.09) > .1)
     return out
 COIL = dict(hip=(-1.5, 3.2), chest=(-3, 4), head=(-3, 1), wing=.35, tail=.2, mane=.1, hot=1, fn=(1, 0), ff=(1, 0), hn=(1, 0), hf=(1, 0))
-FLUNG = dict(hip=(0, -.5), chest=(4, 1), head=(5, 3.5), wing=-1, tail=.45, mane=.3, hot=2, grin=1, lift=4, fn=(10, 5), ff=(9, 4), hn=(-10, 2), hf=(-9, 1))
-STRUCK = dict(hip=(1, -1.2), chest=(2, 4.2), head=(3, 4), wing=-.35, tail=.8, mane=.35, hot=2, grin=1, fn=(5, 0), ff=(4, 0), hn=(-3, 3), hf=(-2, 2))
 SETTLE = dict(hip=(0, 1.2), chest=(0, .8), head=(1, 0), wing=.15, tail=.2, hot=1)
-def lunge(lv):
-    """low and straight ahead, jaws first; no roll: his weight does it. 1 tips over his own nose, 3 throws his wings once"""
-    low = dict(mane=(0, -.35, .2)[lv - 1]); top = {**FLUNG, **low, **(dict(wing=.7, head=(4, 1), lift=5) if lv == 1 else {})}; down = {**STRUCK, **low, **(dict(hip=(2, -3), tail=1, head=(3, 5.5)) if lv == 1 else {})}; off = {**top, 'hip': (-1, 1.5), 'chest': (3, -2.5), 'head': (4, 1), 'lift': 2.5, 'tail': .1, 'fn': (6, 7), 'ff': (4, 6), 'hn': (-8, 0), 'hf': (-9, 0)}; dive = {**top, 'hip': (1, -1.5), 'chest': (4, 2.5), 'lift': 2.5, 'tail': .75, 'fn': (9, 1), 'ff': (7, 1), 'hn': (-7, 5), 'hf': (-9, 4)}; wide = {**COIL, 'wing': (.6, .8, 1)[lv - 1], 'chest': (-1, 3)}
-    far = {1: 40, 2: 48, 3: 52}[lv]; M = keyed([(0, COIL, ease), (2, COIL, ease), (3, wide, ease), (6, off, ease), (8, top, ease), (10, dive, ease), (12, down, ease), (13, down, ease), (17, SETTLE, ease), (19, {}, ease)]); G = [0, 0, .02, .06, .11, .16, .17, .15, .12, .09, .06, .04, .02]
-    return [Frame(m, 2, far * (G[i] if i < len(G) else 0), {5: 'go', 11: 'land'}.get(i, '')) for i, m in enumerate(M)]
 def land(lv): return [Frame(m, 2, 0, 'land' if i == 0 else '') for i, m in enumerate(keyed([(0, dict(hip=(0, 3), chest=(0, 5), head=(1, 3), wing=.9, flap=-2, tail=.7, mane=(.3, -.5, .3)[lv - 1], hot=1.5), ease), (2, dict(hip=(0, 3.4), chest=(0, 4.6), head=(1, 3.5), wing=.6, flap=2, tail=.2, mane=(0, -.5, 0)[lv - 1], hot=1), snap), (8, {}, ease)]))]
 def halt(lv):
     """forefeet braced, wings thrown open against the air, the tail comes over late"""

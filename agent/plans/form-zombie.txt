@@ -171,6 +171,9 @@ crows (crows.py): a passive, no weapon
 - 1, 3, 5 crows by level circle him all the time, 30 px off and more, never before or over him,
   each with its own height and pace. On a long cooldown one dives at a foe in reach, pecks, flies
   back to its place. Never two at once at level 1 to 3 on one foe.
+- drawn so (crowring.py): it dives only at a foe that is not at him yet, tears off a piece, carries
+  it; a full beak does not dive until it lets the piece fall (the cooldown, seen on the bird). 1,
+  2, 3 pecks. Level 3: two dive together, at two foes, then a long rest. None passes another.
 
 later in game: gate poison air (he does not breathe); fire burns twice; the change in: stiff, on his
 face, a beat of nothing, then a hand; sounds after the picks.

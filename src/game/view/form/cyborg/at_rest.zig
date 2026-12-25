@@ -100,6 +100,8 @@ pub fn add(
     const arm = player.in_hand() orelse return;
     if (blink.off(game)) return;
     if (arm == .wheel and game.runs.wheel.out()) return;
+    // a blow stopped shows his own body for a tick, the cloth stays open in its hand
+    if (arm == .umbrella and player.mode == .attack) return;
     const shown: layout.Cell = @bitCast(body.cell);
     const index = cell_of(shown.tx, shown.ty) orelse return;
     const feet = feet_of(body);

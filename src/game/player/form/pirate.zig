@@ -10,7 +10,7 @@ const Kit = @import("../../audio/Kit.zig");
 const Player = @import("../../Player.zig");
 const art_player = @import("../../art/player.zig");
 const pirate_pack = @import("../../art/form/pirate/pack.zig");
-const base_sheet = @import("../../art/base/sheet.zig");
+const stored = @import("../../art/base/stored.zig");
 const fight_form_pirate = @import("../../fight/form/pirate.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -202,47 +202,15 @@ fn rest_of(frames: u32) f64 {
 /// his body with his feet where the figure `placed` stands
 pub fn sprite(player: *const Player, placed: layout.Sprite) layout.Sprite {
     const frame = shown(player).frame();
-    const at = stand(placed);
+    const at = stored.stand(placed);
     const table = &pirate_pack.table;
-    return standing(at, table.body[frame], table.foot[frame], player.dir == .left);
-}
-
-/// the ground point a figure's feet stand on
-pub fn stand(placed: layout.Sprite) [2]f32 {
-    const size: layout.Size = @bitCast(placed.size);
-    return .{
-        placed.x + @as(f32, @floatFromInt(@as(u32, size.w) * layout.tile_px)) / 2,
-        placed.y + @as(f32, @floatFromInt(@as(u32, size.h) * layout.tile_px)),
-    };
+    return stored.standing(at, table.body[frame], table.foot[frame], player.dir == .left);
 }
 
 /// the ground point his feet stand on with his body at `pos`
 pub fn ground(pos: @Vector(2, i32)) [2]f32 {
     const corner = fixed.px_float(pos);
     return .{ corner[0] + layout.tile_px / 2, corner[1] + 2 * layout.tile_px };
-}
-
-/// the store's `body` with its feet at `at`
-pub fn standing(at: [2]f32, body: u16, foot: [2]i8, flip: bool) layout.Sprite {
-    const box = base_sheet.bodies.bodies[body];
-    const feet_x: i5 = @intCast(if (flip) -foot[0] else foot[0]);
-    const half_w = @as(f32, @floatFromInt(@as(u32, box.w) * layout.tile_px)) / 2;
-    const h: f32 = @floatFromInt(@as(u32, box.h) * layout.tile_px);
-    var out = layout.body_sprite(
-        at[0] - @as(f32, @floatFromInt(feet_x)) - half_w,
-        at[1] + @as(f32, @floatFromInt(foot[1])) - h,
-        body,
-        box.w,
-        box.h,
-    );
-    var cell: layout.Cell = @bitCast(out.cell);
-    cell.flip = flip;
-    out.cell = @bitCast(cell);
-    var size: layout.Size = @bitCast(out.size);
-    size.feet_x = feet_x;
-    size.feet_up = @intCast(foot[1]);
-    out.size = @bitCast(size);
-    return out;
 }
 
 test {

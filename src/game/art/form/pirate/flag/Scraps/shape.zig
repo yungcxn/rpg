@@ -5,7 +5,7 @@ const palette = @import("palette");
 const trig = @import("engine:trig.zig");
 const cyborg_ink = @import("../../../cyborg/ink.zig");
 const Scratch = @import("../../../cyborg/Scratch.zig");
-const number = @import("../number.zig");
+const number = @import("../../../../base/number.zig");
 const Scrap = @import("Scrap.zig");
 const Color = palette.Color;
 

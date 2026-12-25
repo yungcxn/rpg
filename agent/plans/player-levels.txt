@@ -32,7 +32,7 @@ picked (the user 2026-12-24, page 4 of four rounds): D, The Open Coat: "i love D
   torn.
 - the spec is workfiles/art/player/levels/drawn/open.txt (letter grids, four sides), as he saw it:
   levels/player-levels-open.png. Px for px: no fix he did not ask for.
-- all other sets are out (words: taste/player.txt); their files in levels go once D is in game.
+- all other sets are out (words: taste/player.txt; their files: git before 2026-12-25).
 
 rules on top of the rules of all sets, since round 2 (his answer 2026-12-24)
 - he stays small: at rest at most 20 wide and 25 high (he is 14 to 16 by 22), 24 wide in motion.
@@ -51,27 +51,15 @@ rules on top of the rules of all sets, since round 2 (his answer 2026-12-24)
   One new thing a level that can be named in three words; the thing before it stays and grows.
 - from the front his cape hardly shows: each level needs something on chest, shoulders or head.
 
-into the game, in this order (open.json, job player-levels):
-- kit (built 2026-12-24): workfiles/art/player/levels/opencoat.py, wear(clip, dir, frame, level) for
-  all 73 clips the game draws (his_clips.py reads them out of src/game/art/player.zig). The hood is
-  rigid on his head; the coat swings as far as his own cape does in that frame, 24 px wide at most.
-  opencoat.py check: standing equals the picked grids, no fault in any frame.
-- moves (built 2026-12-24): blows, levels 4 and 5: the arm comes out over the coat, shoulder to
-  grip, in the coat's other colour (his_arms.py reads the grips out of assets/blades and the order
-  out of Pose.zig). Hood and coat are wider than he: drawn/holds.txt says how far hand and blade
-  move out, a clip, side, frame and level (3; 4 and 5), so as much blade shows as at level 1. The
-  game must move the blade by the same table. The roll toward and away
-  (redrawn 2026-12-25, roll.py): one ball 18 px wide that keeps its size, crown, back, seat, one
-  sole, face go over it in turn; two soles side by side are a frog's eyes, boots over hair ears.
-- level (accepted 2026-12-25): the ball roll at every level, 1 too; iframes, armor, the fire and
-  the burning roll by kb/design/combat.txt player levels; a new level comes as c, the wind takes
-  the old coat (levels/page5.py gust, kit5/rise_sound.py rise c). The fire's look, picked
-  2026-12-25: level 3 the burning grass (levels/fire.py style c), level 5 the two furrows (style a,
-  level 5) and the sickle through the foe; sound fire_sound.py, scenes page6.py.
-- game look: his bodies into the body store (kb/design/dev.txt bodies packed small: the third step
-  there, what is drawn in sheet.png), player/look.zig picks the body by level. Weapons, hands and
-  lamp still sit on him.
-- game rule: the nodes raise him, passives, level up, sounds, tree texts, dump, tests, goldens.
+in game (2026-12-25; the rules: kb/design/combat.txt player levels). To change a body: draw in
+workfiles/art/player/levels (opencoat.py, roll.py, drawn/open.txt, drawn/holds.txt), opencoat.py
+check, then game.py writes assets/player; the build packs it. What the drawing holds to:
+- the hood is rigid on his head; the coat swings as far as his own cape does in that frame, 24 px
+  wide at most.
+- hood and coat are wider than he: drawn/holds.txt says how far hand and blade move out, so as much
+  blade shows as at level 1; the game moves the blade by the same table (assets/player/bodies.txt).
+- the roll toward and away is one ball 18 px wide that keeps its size: two soles side by side are a
+  frog's eyes, boots over hair ears.
 
 then the weapon overhaul (open.json weapon-remaster), once D is in game. The user 2026-12-24:
 "i wanna keep the weapon names and themes, and if possible the mechanics, but often the light is a

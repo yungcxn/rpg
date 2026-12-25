@@ -13,6 +13,7 @@ const arm_band = @import("../../../art/form/cyborg/arm_band.zig");
 const Hands = @import("../../../art/form/cyborg/Hands.zig");
 const at_rest = @import("at_rest.zig");
 const player_look = @import("../../../player/look.zig");
+const system_form_cyborg = @import("../../../system/form/cyborg.zig");
 
 const files = std.EnumArray(arm_band.Arm, type).init(.{
     .saber = @import("saber.zig"),
@@ -126,7 +127,8 @@ test "every playable arm: struck with, its steel is in the light of the hour as 
     const t = std.testing;
     const test_util = @import("../../../system/test_util.zig");
     var buffers: Sorted.Buffers(max_sprites, 0) = .{};
-    for ([_]arm_band.Arm{ .staff, .fangs, .punch, .iron, .wheel, .pipe, .fork }) |arm| {
+    var each = system_form_cyborg.drawn.iterator();
+    while (each.next()) |arm| {
         var game = Game.init();
         game.mobs.n = 0;
         game.skilltree.arms.set(arm, 1);
@@ -157,7 +159,8 @@ test "every playable arm: struck again he blinks, and what he holds goes with hi
     const test_util = @import("../../../system/test_util.zig");
     const blink = @import("../../blink.zig");
     var buffers: Sorted.Buffers(max_sprites, 0) = .{};
-    for ([_]arm_band.Arm{ .staff, .fangs, .punch, .iron, .wheel, .pipe, .fork }) |arm| {
+    var each = system_form_cyborg.drawn.iterator();
+    while (each.next()) |arm| {
         for (std.enums.values(SheetStrip.Dir)) |dir| for ([_]bool{ false, true }) |off| {
             var game = Game.init();
             game.mobs.n = 0;

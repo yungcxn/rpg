@@ -6,7 +6,7 @@ const cyborg_ink = @import("../../../cyborg/ink.zig");
 const Cloth = @import("../Cloth.zig");
 const Weave = @import("Weave.zig");
 const skull_px = @import("skull_px.zig");
-const number = @import("../number.zig");
+const number = @import("../../../../base/number.zig");
 const Color = palette.Color;
 
 /// how far it is out: a stage each, eased inside one (0 to 3)

@@ -1,6 +1,7 @@
 //! a body of the store drawn px by px through a pen: turned, in other colours, sunk, coming apart
 
 const std = @import("std");
+const stored = @import("../../base/stored.zig");
 const body_runs = @import("engine:sheet/body_runs.zig");
 const layout = @import("engine:shader/layout.zig");
 const palette = @import("palette");
@@ -101,7 +102,6 @@ pub fn Stood(Pen: type, Mask: type) type {
 test "a body's px lie where its sprite shows them, turned too" {
     const t = std.testing;
     const pirate_crew_pack = @import("crew_pack.zig");
-    const player_form_pirate = @import("../../../player/form/pirate.zig");
     const Page = struct {
         px: [96][96]Color = @splat(@splat(.clear)),
 
@@ -114,7 +114,7 @@ test "a body's px lie where its sprite shows them, turned too" {
     for (0..table.body.len) |frame| for ([_]bool{ false, true }) |mirrored| {
         const body = table.body[frame];
         var shown: Page = .{};
-        const sprite = player_form_pirate.standing(.{ 48, 70 }, body, table.foot[frame], mirrored);
+        const sprite = stored.standing(.{ 48, 70 }, body, table.foot[frame], mirrored);
         const box = base_sheet.bodies.bodies[body];
         const across = @as(usize, box.w) * tile;
         for (base_sheet.bodies.rows(body, &buffer), 0..) |run, i| for (0..tile) |x| {

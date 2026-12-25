@@ -8,6 +8,7 @@ const Game = @import("../../Game.zig");
 const GameView = @import("../../View.zig");
 const lantern = @import("../../system/world/lantern.zig");
 const view_form = @import("../form.zig");
+const view_player_boot_fire = @import("../player/boot_fire.zig");
 const arms = @import("../form/cyborg/arms.zig");
 const fight_form = @import("../../fight/form.zig");
 const system_fx_particle = @import("../../system/fx/particle.zig");
@@ -194,6 +195,7 @@ pub fn lights(
     }
 
     lit.n += arms.lights(game, sun, lit.out[lit.n..]);
+    lit.n += view_player_boot_fire.lights(game, sun, lit.out[lit.n..]);
 
     const flying = Glowy.thrown(&game.shots);
     if (game.player.weapon == .glowy or flying != null) {

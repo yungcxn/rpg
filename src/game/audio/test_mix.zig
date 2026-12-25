@@ -575,3 +575,16 @@ test "the pirate's flag: the axe on top by the human's slam, his blows over the 
     // black iron rings only until he pulls the axe out
     try t.expect(audio_sfx.bank.decoded(.flag_axe_small_3).len < audio_synth.rate * 6 / 10);
 }
+
+// the strike comes with every roll, just over it; his new level is the loudest of its family
+test "the coat's sounds: the fire by the roll and the old ignite, a new level over the pickup" {
+    try pinned(&.{
+        .{ .sound = .boot_strike, .like = .roll, .over = 1.5 },
+        .{ .sound = .boot_catch, .like = .ignite, .over = -1.5 },
+        .{ .sound = .boot_through, .like = .ignite },
+        .{ .sound = .level_up_2, .like = .level_up, .over = 3 },
+        .{ .sound = .level_up_3, .like = .level_up, .over = 3 },
+        .{ .sound = .level_up_4, .like = .level_up, .over = 3 },
+        .{ .sound = .level_up_5, .like = .level_up, .over = 3 },
+    });
+}

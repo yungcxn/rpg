@@ -43,6 +43,8 @@ def smash(me, a, f, twice=False, r=70):
             else: f.hit(1.2 * w, up=2.2, stun=46, spin=12)
         a.hopen = None if last else .15; yield from me.play(Key(DOWN, 4 if last else 1))
     a.rest(10); yield from me.settle(9)
+def until_(test, n=70):
+    while n and not test(): n -= 1; yield
 def grab(me, a, f, k=0):                             # the heavy by itself: the arm goes out and has it, whatever hung before
     def on(o):
         if o is f and a.g is None: strike(me, o, a.level, .5, .2, 0, stun=20); latch(me, a, o, k)
@@ -52,21 +54,30 @@ def heavy(level):
     if h: h.speed = .7; h.way = (lambda: (40 + D + 44, Y + 9)) if L == 2 else (lambda: (-20, Y + 4)); fs.append(h)
     if L == 3: h.x, h.y, h.dir = -26, Y + 4, 'right'; h.way = lambda: (me.x - 42, Y + 2); h.left = 4; g.left = 9
     else: g.left = 5
-    life(c, fs)
+    life(c, fs); home_ = [(o, o.x, o.way, o.speed) for o in fs]
+    for i, (o, x, _, _) in enumerate(home_): o.x = x - 74 if x < 0 else x + max(0, 196 + 17 * i - x) if i else 190; o.speed = abs(o.x - x) / 34; o.way = lambda x=x, o=o: (x, o.y)
+    def there():                                     # they walk in from outside the view and who is left leaves it again: the clip begins where it ended
+        while abs(f.x - home_[0][1]) > 3: yield
+        for o, x, w, v in home_: o.way, o.speed = w, v
+    def leave():
+        for o in c.foes:
+            if not o.hidden: o.stunned = min(o.stunned, 6); o.held_ = False; o.speed = 2.6; o.way = lambda o=o: (240 if o.x > me.x else -60, o.y)
     def go():
         if L == 1:
-            keys.say('heavy: the hand takes a small one'); g.way = None; yield from me.stand(8); keys.tap('heavy'); yield from grab(me, a, f); keys.say('nobody near: into the ground with it'); yield from smash(me, a, f, r=40); f.way = lambda: (me.x + D, Y); f.speed = .9
+            keys.say('heavy: the hand takes a small one'); yield from there(); g.way = None; yield from me.stand(6); keys.tap('heavy'); yield from grab(me, a, f); keys.say('nobody near: into the ground with it'); yield from smash(me, a, f, r=40); f.way = lambda: (me.x + D, Y); f.speed = .9
             g.way = lambda: (me.x + D + 26, Y - 2); g.speed = 1.1; yield from me.stand(16); yield from close_(me, f, D); f.way = None; keys.say('one near: on the one with the least life'); keys.tap('heavy'); yield from grab(me, a, f); yield from smash(me, a, f)
         else:
-            keys.say('light, light: it has it by the belt'); yield from me.stand(6); keys.tap('light'); yield from grab(me, a, f); f.way = None; yield from me.settle(4); keys.tap('light'); yield from me.go(max(2, f.x - me.x - 21), speed=1.9); yield from body(me, 'shoulder', lambda: (strike(me, f, L, .6, 1.2, 0, stun=30), hurt(f, 2), c.go(climb(a, 1, 7))), 5)
+            keys.say('light, light: it has it by the belt'); yield from there(); yield from me.stand(4); keys.tap('light'); yield from grab(me, a, f); f.way = None; yield from me.settle(4); keys.tap('light'); yield from me.go(max(2, f.x - me.x - 21), speed=1.9); yield from body(me, 'shoulder', lambda: (strike(me, f, L, .6, 1.2, 0, stun=30), hurt(f, 2), c.go(climb(a, 1, 7))), 5)
             yield from me.stand(6); keys.say('heavy: the higher it hung, the harder' if L == 2 else 'heavy: the ground first, then the weakest'); keys.tap('heavy'); yield from smash(me, a, f, twice=L == 3, r=80)
-        yield from me.stand(14); keys.say(); x0 = 44 if L == 3 else 40; yield from me.go(x0 - me.x, speed=2.2) if abs(me.x - x0) > 2 else me.stand(2); me.dir = 'right'; yield from me.stand(16)
+        yield from me.stand(8); keys.say(); leave(); x0 = 44 if L == 3 else 40; yield from me.go(x0 - me.x, speed=2.2) if abs(me.x - x0) > 2 else me.stand(2); me.dir = 'right'; yield from until_(lambda: all(o.hidden or not -14 < o.x < 190 for o in c.foes)); yield from me.stand(8)
     return film(c, go())
 def big(level):
-    L = level; c, me, a = begin(level, 34, 70); D = 40; f = F(c, 34 + D, 70, dir='left'); b = F(c, 150, 70, True, dir='left'); b.speed = .5; b.way = lambda: (f.x + 32 if not f.hidden else me.x + 50, 70); b.left = 12; life(c, [f, b])
+    L = level; c, me, a = begin(level, 34, 70); D = 40; f = F(c, 190, 70, dir='left'); b = F(c, 218, 70, True, dir='left'); f.speed = b.speed = 3; f.way = lambda: (34 + D, 70); b.way = lambda: (34 + D + 26, 70); b.left = 12; life(c, [f, b])
     def go():
-        keys.say('too big to lift. so he takes a small one'); yield from me.stand(14); keys.tap('heavy'); yield from grab(me, a, f); keys.say('and beats the big one with it'); yield from smash(me, a, f, r=90); yield from me.stand(4); keys.say(); b.way = lambda: (me.x + 46, 70)
+        keys.say('too big to lift. so he takes a small one'); yield from until_(lambda: f.x < 37 + D); f.way = None; yield from me.stand(8); keys.tap('heavy'); yield from grab(me, a, f); keys.say('and beats the big one with it'); yield from smash(me, a, f, r=90); yield from me.stand(4); keys.say(); b.way = lambda: (me.x + 46, 70)
         if not f.hidden: f.stunned = 0; f.way = lambda: (me.x + D, 70); f.speed = 1; yield from me.stand(12); yield from close_(me, f, D); keys.tap('heavy'); yield from grab(me, a, f); yield from smash(me, a, f, r=90)
-        yield from me.stand(10); yield from me.go(34 - me.x, speed=2.2); me.dir = 'right'; yield from me.stand(16)
+        yield from me.stand(8)
+        for o in c.foes: o.stunned = min(o.stunned, 6); o.held_ = False; o.speed = 2.4; o.way = lambda o=o: (240, o.y)
+        yield from me.go(34 - me.x, speed=2.2); me.dir = 'right'; yield from until_(lambda: all(o.hidden or o.x > 192 for o in c.foes)); yield from me.stand(8)
     return film(c, go())
 SCENES = dict(heavy=heavy, big=big); LEVELS = {'big': (2,)}

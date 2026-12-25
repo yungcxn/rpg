@@ -1,0 +1,1427 @@
+idle down 0 cell 0,0 sheet 57,0
+idle down 1 cell 1,0 sheet 58,0
+idle up 0 cell 2,0 sheet 59,0
+idle up 1 cell 3,0 sheet 60,0
+idle right 0 cell 4,0 sheet 61,0
+idle right 1 cell 5,0 sheet 62,0
+idle left 0 cell 6,0 sheet 63,0
+idle left 1 cell 7,0 sheet 64,0
+move down 0 cell 0,1 sheet 33,0
+move down 1 cell 1,1 sheet 34,0
+move down 2 cell 2,1 sheet 35,0
+move down 3 cell 3,1 sheet 36,0
+move down 4 cell 4,1 sheet 37,0
+move down 5 cell 5,1 sheet 38,0
+move up 0 cell 6,1 sheet 39,0
+move up 1 cell 7,1 sheet 40,0
+move up 2 cell 8,1 sheet 41,0
+move up 3 cell 9,1 sheet 42,0
+move up 4 cell 10,1 sheet 43,0
+move up 5 cell 11,1 sheet 44,0
+move right 0 cell 12,1 sheet 45,0
+move right 1 cell 13,1 sheet 46,0
+move right 2 cell 14,1 sheet 47,0
+move right 3 cell 15,1 sheet 48,0
+move right 4 cell 16,1 sheet 49,0
+move right 5 cell 17,1 sheet 50,0
+move left 0 cell 18,1 sheet 51,0
+move left 1 cell 19,1 sheet 52,0
+move left 2 cell 20,1 sheet 53,0
+move left 3 cell 21,1 sheet 54,0
+move left 4 cell 22,1 sheet 55,0
+move left 5 cell 23,1 sheet 56,0
+run down 0 cell 0,2 sheet 10,11
+run down 1 cell 1,2 sheet 13,11
+run down 2 cell 2,2 sheet 16,11
+run down 3 cell 3,2 sheet 19,11
+run down 4 cell 4,2 sheet 22,11
+run down 5 cell 5,2 sheet 25,11
+run up 0 cell 6,2 sheet 28,11
+run up 1 cell 7,2 sheet 31,11
+run up 2 cell 8,2 sheet 34,11
+run up 3 cell 9,2 sheet 37,11
+run up 4 cell 10,2 sheet 40,11
+run up 5 cell 11,2 sheet 43,11
+run right 0 cell 12,2 sheet 46,11
+run right 1 cell 13,2 sheet 49,11
+run right 2 cell 14,2 sheet 52,11
+run right 3 cell 15,2 sheet 55,11
+run right 4 cell 16,2 sheet 58,11
+run right 5 cell 17,2 sheet 61,11
+run left 0 cell 18,2 sheet 64,11
+run left 1 cell 19,2 sheet 67,11
+run left 2 cell 20,2 sheet 70,11
+run left 3 cell 21,2 sheet 73,11
+run left 4 cell 22,2 sheet 76,11
+run left 5 cell 23,2 sheet 79,11
+swing down 0 cell 0,3 sheet 0,15
+swing down 1 cell 1,3 sheet 3,15
+swing down 2 cell 2,3 sheet 6,15
+swing down 3 cell 3,3 sheet 9,15
+swing up 0 cell 4,3 sheet 12,15 hand 3 3,0 hand 45 4,-1
+swing up 1 cell 5,3 sheet 15,15 hand 3 2,0 hand 45 3,-1
+swing up 2 cell 6,3 sheet 18,15 hand 3 1,-3 hand 45 -6,-5
+swing up 3 cell 7,3 sheet 21,15 hand 3 -1,2 hand 45 -1,2
+swing right 0 cell 8,3 sheet 24,15 hand 3 0,2 hand 45 -5,-5
+swing right 1 cell 9,3 sheet 27,15
+swing right 2 cell 10,3 sheet 30,15
+swing right 3 cell 11,3 sheet 33,15
+swing left 0 cell 12,3 sheet 36,15 hand 3 0,2 hand 45 5,-5
+swing left 1 cell 13,3 sheet 39,15
+swing left 2 cell 14,3 sheet 42,15
+swing left 3 cell 15,3 sheet 45,15
+hurt down 0 cell 0,4 sheet 65,0
+hurt up 0 cell 1,4 sheet 66,0
+hurt right 0 cell 2,4 sheet 67,0
+hurt left 0 cell 3,4 sheet 68,0
+hurt_flash down 0 cell 0,5 sheet 69,0
+hurt_flash up 0 cell 1,5 sheet 70,0
+hurt_flash right 0 cell 2,5 sheet 71,0
+hurt_flash left 0 cell 3,5 sheet 72,0
+roll down 0 cell 0,6 sheet 9,39
+roll down 1 cell 1,6 sheet 10,39
+roll down 2 cell 2,6 sheet 11,39
+roll down 3 cell 3,6 sheet 12,39
+roll down 4 cell 4,6 sheet 13,39
+roll down 5 cell 5,6 sheet 14,39
+roll down 6 cell 6,6 sheet 15,39
+roll down 7 cell 7,6 sheet 16,39
+roll down 8 cell 8,6 sheet 17,39
+roll up 0 cell 9,6 sheet 0,39
+roll up 1 cell 10,6 sheet 1,39
+roll up 2 cell 11,6 sheet 2,39
+roll up 3 cell 12,6 sheet 3,39
+roll up 4 cell 13,6 sheet 4,39
+roll up 5 cell 14,6 sheet 5,39
+roll up 6 cell 15,6 sheet 6,39
+roll up 7 cell 16,6 sheet 7,39
+roll up 8 cell 17,6 sheet 8,39
+roll right 0 cell 18,6 sheet 18,39
+roll right 1 cell 19,6 sheet 19,39
+roll right 2 cell 20,6 sheet 20,39
+roll right 3 cell 21,6 sheet 21,39
+roll right 4 cell 22,6 sheet 22,39
+roll right 5 cell 23,6 sheet 23,39
+roll right 6 cell 24,6 sheet 24,39
+roll right 7 cell 25,6 sheet 25,39
+roll right 8 cell 26,6 sheet 26,39
+held down 0 cell 0,7 sheet 164,11
+held down 1 cell 1,7 sheet 167,11
+held down 2 cell 2,7 sheet 170,11
+held down 3 cell 3,7 sheet 173,11
+held up 0 cell 4,7 sheet 176,11
+held up 1 cell 5,7 sheet 179,11
+held up 2 cell 6,7 sheet 182,11
+held up 3 cell 7,7 sheet 185,11
+held right 0 cell 8,7 sheet 188,11
+held right 1 cell 9,7 sheet 191,11
+held right 2 cell 10,7 sheet 194,11
+held right 3 cell 11,7 sheet 197,11
+held left 0 cell 12,7 sheet 104,13
+held left 1 cell 13,7 sheet 107,13
+held left 2 cell 14,7 sheet 110,13
+held left 3 cell 15,7 sheet 113,13
+read_glove down 0 cell 0,8 sheet 169,4
+read_glove down 1 cell 1,8 sheet 172,4
+read_glove down 2 cell 2,8 sheet 175,4
+read_glove down 3 cell 3,8 sheet 178,4
+read_glove down 4 cell 4,8 sheet 181,4
+read_glove up 0 cell 5,8 sheet 169,6
+read_glove up 1 cell 6,8 sheet 172,6
+read_glove up 2 cell 7,8 sheet 175,6
+read_glove up 3 cell 8,8 sheet 178,6
+read_glove up 4 cell 9,8 sheet 181,6
+read_glove right 0 cell 10,8 sheet 184,4
+read_glove right 1 cell 11,8 sheet 187,4
+read_glove right 2 cell 12,8 sheet 190,4
+read_glove right 3 cell 13,8 sheet 193,4
+read_glove right 4 cell 14,8 sheet 196,4
+read_glove left 0 cell 15,8 sheet 184,6
+read_glove left 1 cell 16,8 sheet 187,6
+read_glove left 2 cell 17,8 sheet 190,6
+read_glove left 3 cell 18,8 sheet 193,6
+read_glove left 4 cell 19,8 sheet 196,6
+lift down 0 cell 0,9 sheet 48,15
+lift down 1 cell 1,9 sheet 49,15
+lift up 0 cell 2,9 sheet 58,15
+lift up 1 cell 3,9 sheet 59,15
+lift right 0 cell 4,9 sheet 104,1
+lift right 1 cell 5,9 sheet 107,1
+lift left 0 cell 6,9 sheet 116,1
+lift left 1 cell 7,9 sheet 119,1
+carry down 0 cell 0,10 sheet 50,15
+carry down 1 cell 1,10 sheet 51,15
+carry down 2 cell 2,10 sheet 52,15
+carry down 3 cell 3,10 sheet 53,15
+carry down 4 cell 4,10 sheet 54,15
+carry down 5 cell 5,10 sheet 55,15
+carry up 0 cell 6,10 sheet 60,15
+carry up 1 cell 7,10 sheet 61,15
+carry up 2 cell 8,10 sheet 62,15
+carry up 3 cell 9,10 sheet 63,15
+carry up 4 cell 10,10 sheet 64,15
+carry up 5 cell 11,10 sheet 65,15
+carry right 0 cell 12,10 sheet 70,15
+carry right 1 cell 13,10 sheet 71,15
+carry right 2 cell 14,10 sheet 72,15
+carry right 3 cell 15,10 sheet 73,15
+carry right 4 cell 16,10 sheet 74,15
+carry right 5 cell 17,10 sheet 75,15
+carry left 0 cell 18,10 sheet 80,15
+carry left 1 cell 19,10 sheet 81,15
+carry left 2 cell 20,10 sheet 82,15
+carry left 3 cell 21,10 sheet 83,15
+carry left 4 cell 22,10 sheet 84,15
+carry left 5 cell 23,10 sheet 85,15
+throw down 0 cell 0,11 sheet 56,15
+throw down 1 cell 1,11 sheet 57,15
+throw up 0 cell 2,11 sheet 66,15
+throw up 1 cell 3,11 sheet 67,15
+throw right 0 cell 4,11 sheet 110,1
+throw right 1 cell 5,11 sheet 113,1
+throw left 0 cell 6,11 sheet 122,1
+throw left 1 cell 7,11 sheet 125,1
+read_fire down 0 cell 0,12 sheet 154,0
+read_fire down 1 cell 1,12 sheet 157,0
+read_fire down 2 cell 2,12 sheet 160,0
+read_fire down 3 cell 3,12 sheet 163,0
+read_fire down 4 cell 4,12 sheet 166,0
+read_fire up 0 cell 5,12 sheet 184,0
+read_fire up 1 cell 6,12 sheet 187,0
+read_fire up 2 cell 7,12 sheet 190,0
+read_fire up 3 cell 8,12 sheet 193,0
+read_fire up 4 cell 9,12 sheet 196,0
+read_fire right 0 cell 10,12 sheet 169,0
+read_fire right 1 cell 11,12 sheet 172,0
+read_fire right 2 cell 12,12 sheet 175,0
+read_fire right 3 cell 13,12 sheet 178,0
+read_fire right 4 cell 14,12 sheet 181,0
+read_fire left 0 cell 15,12 sheet 154,4
+read_fire left 1 cell 16,12 sheet 157,4
+read_fire left 2 cell 17,12 sheet 160,4
+read_fire left 3 cell 18,12 sheet 163,4
+read_fire left 4 cell 19,12 sheet 166,4
+read_thunder down 0 cell 0,13 sheet 154,2
+read_thunder down 1 cell 1,13 sheet 157,2
+read_thunder down 2 cell 2,13 sheet 160,2
+read_thunder down 3 cell 3,13 sheet 163,2
+read_thunder down 4 cell 4,13 sheet 166,2
+read_thunder up 0 cell 5,13 sheet 184,2
+read_thunder up 1 cell 6,13 sheet 187,2
+read_thunder up 2 cell 7,13 sheet 190,2
+read_thunder up 3 cell 8,13 sheet 193,2
+read_thunder up 4 cell 9,13 sheet 196,2
+read_thunder right 0 cell 10,13 sheet 169,2
+read_thunder right 1 cell 11,13 sheet 172,2
+read_thunder right 2 cell 12,13 sheet 175,2
+read_thunder right 3 cell 13,13 sheet 178,2
+read_thunder right 4 cell 14,13 sheet 181,2
+read_thunder left 0 cell 15,13 sheet 154,6
+read_thunder left 1 cell 16,13 sheet 157,6
+read_thunder left 2 cell 17,13 sheet 160,6
+read_thunder left 3 cell 18,13 sheet 163,6
+read_thunder left 4 cell 19,13 sheet 166,6
+back down 0 cell 0,14 sheet 0,17
+back down 1 cell 1,14 sheet 3,17
+back down 2 cell 2,14 sheet 6,17
+back down 3 cell 3,14 sheet 9,17
+back up 0 cell 4,14 sheet 12,17 hand 3 -3,0 hand 45 -3,2
+back up 1 cell 5,14 sheet 15,17
+back up 2 cell 6,14 sheet 18,17
+back up 3 cell 7,14 sheet 21,17 hand 3 1,0 hand 45 3,0
+back right 0 cell 8,14 sheet 41,4
+back right 1 cell 9,14 sheet 42,4
+back right 2 cell 10,14 sheet 43,4
+back right 3 cell 11,14 sheet 44,4
+back left 0 cell 12,14 sheet 45,4
+back left 1 cell 13,14 sheet 46,4
+back left 2 cell 14,14 sheet 47,4
+back left 3 cell 15,14 sheet 48,4
+chop down 0 cell 0,15 sheet 49,4
+chop down 1 cell 1,15 sheet 50,4
+chop down 2 cell 2,15 sheet 51,4
+chop down 3 cell 3,15 sheet 52,4
+chop up 0 cell 4,15 sheet 53,4
+chop up 1 cell 5,15 sheet 54,4 hand 3 -2,0 hand 45 -4,2
+chop up 2 cell 6,15 sheet 55,4 hand 3 -3,0 hand 45 -5,2
+chop up 3 cell 7,15 sheet 56,4 hand 45 0,-4
+chop right 0 cell 8,15 sheet 24,17 hand 45 -4,-1
+chop right 1 cell 9,15 sheet 27,17
+chop right 2 cell 10,15 sheet 30,17
+chop right 3 cell 11,15 sheet 33,17
+chop left 0 cell 12,15 sheet 36,17 hand 45 4,-1
+chop left 1 cell 13,15 sheet 39,17
+chop left 2 cell 14,15 sheet 42,17
+chop left 3 cell 15,15 sheet 45,17
+thrust down 0 cell 0,16 sheet 48,17
+thrust down 1 cell 1,16 sheet 51,17
+thrust down 2 cell 2,16 sheet 54,17
+thrust down 3 cell 3,16 sheet 57,17
+thrust up 0 cell 4,16 sheet 69,4 hand 45 3,-1
+thrust up 1 cell 5,16 sheet 70,4
+thrust up 2 cell 6,16 sheet 71,4 hand 45 2,-2
+thrust up 3 cell 7,16 sheet 72,4 hand 3 1,0 hand 45 4,0
+thrust right 0 cell 8,16 sheet 60,17 hand 45 3,-1
+thrust right 1 cell 9,16 sheet 63,17
+thrust right 2 cell 10,16 sheet 66,17
+thrust right 3 cell 11,16 sheet 69,17
+thrust left 0 cell 12,16 sheet 72,17 hand 45 -3,-1
+thrust left 1 cell 13,16 sheet 75,17
+thrust left 2 cell 14,16 sheet 78,17
+thrust left 3 cell 15,16 sheet 81,17
+sweep down 0 cell 0,17 sheet 8,13
+sweep down 1 cell 1,17 sheet 11,13
+sweep down 2 cell 2,17 sheet 14,13
+sweep down 3 cell 3,17 sheet 17,13
+sweep up 0 cell 4,17 sheet 20,13 hand 45 3,0
+sweep up 1 cell 5,17 sheet 23,13 hand 45 -6,-2
+sweep up 2 cell 6,17 sheet 26,13 hand 3 -3,-1 hand 45 -6,-4
+sweep up 3 cell 7,17 sheet 29,13 hand 45 -1,0
+sweep right 0 cell 8,17 sheet 32,13 hand 45 -3,-2
+sweep right 1 cell 9,17 sheet 35,13
+sweep right 2 cell 10,17 sheet 38,13
+sweep right 3 cell 11,17 sheet 41,13
+sweep left 0 cell 12,17 sheet 44,13 hand 45 3,-2
+sweep left 1 cell 13,17 sheet 47,13
+sweep left 2 cell 14,17 sheet 50,13
+sweep left 3 cell 15,17 sheet 53,13
+stab down 0 cell 0,18 sheet 56,13
+stab down 1 cell 1,18 sheet 59,13
+stab down 2 cell 2,18 sheet 62,13
+stab down 3 cell 3,18 sheet 65,13
+stab up 0 cell 4,18 sheet 68,13 hand 3 1,0 hand 45 3,0
+stab up 1 cell 5,18 sheet 71,13 hand 45 -1,0
+stab up 2 cell 6,18 sheet 74,13 hand 45 1,-2
+stab up 3 cell 7,18 sheet 77,13 hand 3 1,0 hand 45 4,0
+stab right 0 cell 8,18 sheet 80,13
+stab right 1 cell 9,18 sheet 83,13
+stab right 2 cell 10,18 sheet 86,13
+stab right 3 cell 11,18 sheet 89,13
+stab left 0 cell 12,18 sheet 92,13
+stab left 1 cell 13,18 sheet 95,13
+stab left 2 cell 14,18 sheet 98,13
+stab left 3 cell 15,18 sheet 101,13
+back_cut down 0 cell 0,19 sheet 164,9
+back_cut down 1 cell 1,19 sheet 167,9
+back_cut down 2 cell 2,19 sheet 170,9
+back_cut down 3 cell 3,19 sheet 173,9
+back_cut up 0 cell 4,19 sheet 176,9 hand 3 -3,0 hand 45 -3,2
+back_cut up 1 cell 5,19 sheet 179,9
+back_cut up 2 cell 6,19 sheet 182,9 hand 45 1,-1
+back_cut up 3 cell 7,19 sheet 185,9 hand 3 1,-1 hand 45 3,-3
+back_cut right 0 cell 8,19 sheet 188,9
+back_cut right 1 cell 9,19 sheet 191,9
+back_cut right 2 cell 10,19 sheet 194,9
+back_cut right 3 cell 11,19 sheet 197,9
+back_cut left 0 cell 12,19 sheet 104,11
+back_cut left 1 cell 13,19 sheet 107,11
+back_cut left 2 cell 14,19 sheet 110,11
+back_cut left 3 cell 15,19 sheet 113,11
+turn down 0 cell 0,20 sheet 104,9
+turn down 1 cell 1,20 sheet 107,9
+turn down 2 cell 2,20 sheet 110,9
+turn down 3 cell 3,20 sheet 113,9
+turn down 4 cell 4,20 sheet 116,9
+turn up 0 cell 5,20 sheet 119,9 hand 45 0,-1
+turn up 1 cell 6,20 sheet 122,9 hand 45 -6,-3
+turn up 2 cell 7,20 sheet 125,9 hand 3 -3,-1 hand 45 -6,-4
+turn up 3 cell 8,20 sheet 128,9 hand 3 -1,-1 hand 45 0,-4
+turn up 4 cell 9,20 sheet 131,9
+turn right 0 cell 10,20 sheet 134,9 hand 3 -1,2 hand 45 -2,2
+turn right 1 cell 11,20 sheet 137,9
+turn right 2 cell 12,20 sheet 140,9
+turn right 3 cell 13,20 sheet 143,9
+turn right 4 cell 14,20 sheet 146,9
+turn left 0 cell 15,20 sheet 149,9 hand 3 1,2 hand 45 2,2
+turn left 1 cell 16,20 sheet 152,9
+turn left 2 cell 17,20 sheet 155,9
+turn left 3 cell 18,20 sheet 158,9
+turn left 4 cell 19,20 sheet 161,9
+long_lunge down 0 cell 0,21 sheet 116,11
+long_lunge down 1 cell 1,21 sheet 119,11
+long_lunge down 2 cell 2,21 sheet 122,11
+long_lunge down 3 cell 3,21 sheet 125,11
+long_lunge up 0 cell 4,21 sheet 128,11 hand 45 1,0
+long_lunge up 1 cell 5,21 sheet 131,11
+long_lunge up 2 cell 6,21 sheet 134,11 hand 45 2,-2
+long_lunge up 3 cell 7,21 sheet 137,11 hand 45 4,0
+long_lunge right 0 cell 8,21 sheet 140,11 hand 45 4,-1
+long_lunge right 1 cell 9,21 sheet 143,11
+long_lunge right 2 cell 10,21 sheet 146,11
+long_lunge right 3 cell 11,21 sheet 149,11
+long_lunge left 0 cell 12,21 sheet 152,11 hand 45 -4,-1
+long_lunge left 1 cell 13,21 sheet 155,11
+long_lunge left 2 cell 14,21 sheet 158,11
+long_lunge left 3 cell 15,21 sheet 161,11
+cleave down 0 cell 0,22 sheet 116,13
+cleave down 1 cell 1,22 sheet 119,13
+cleave down 2 cell 2,22 sheet 122,13
+cleave down 3 cell 3,22 sheet 125,13
+cleave up 0 cell 4,22 sheet 128,13 hand 45 2,-3
+cleave up 1 cell 5,22 sheet 131,13
+cleave up 2 cell 6,22 sheet 134,13
+cleave up 3 cell 7,22 sheet 137,13 hand 45 4,0
+cleave right 0 cell 8,22 sheet 140,13 hand 45 -3,-2
+cleave right 1 cell 9,22 sheet 143,13
+cleave right 2 cell 10,22 sheet 146,13
+cleave right 3 cell 11,22 sheet 149,13
+cleave left 0 cell 12,22 sheet 152,13 hand 45 3,-2
+cleave left 1 cell 13,22 sheet 155,13
+cleave left 2 cell 14,22 sheet 158,13
+cleave left 3 cell 15,22 sheet 161,13
+broad_sweep down 0 cell 0,23 sheet 164,13
+broad_sweep down 1 cell 1,23 sheet 167,13
+broad_sweep down 2 cell 2,23 sheet 170,13
+broad_sweep down 3 cell 3,23 sheet 173,13
+broad_sweep up 0 cell 4,23 sheet 176,13 hand 45 6,-3
+broad_sweep up 1 cell 5,23 sheet 179,13
+broad_sweep up 2 cell 6,23 sheet 182,13 hand 45 -5,-3
+broad_sweep up 3 cell 7,23 sheet 185,13 hand 45 -2,2
+broad_sweep right 0 cell 8,23 sheet 188,13 hand 45 0,-1
+broad_sweep right 1 cell 9,23 sheet 191,13
+broad_sweep right 2 cell 10,23 sheet 194,13
+broad_sweep right 3 cell 11,23 sheet 197,13
+broad_sweep left 0 cell 12,23 sheet 104,15 hand 45 0,-1
+broad_sweep left 1 cell 13,23 sheet 107,15
+broad_sweep left 2 cell 14,23 sheet 110,15
+broad_sweep left 3 cell 15,23 sheet 113,15
+reap down 0 cell 0,24 sheet 104,17
+reap down 1 cell 1,24 sheet 107,17
+reap down 2 cell 2,24 sheet 110,17
+reap down 3 cell 3,24 sheet 113,17
+reap up 0 cell 4,24 sheet 116,17 hand 3 -1,0 hand 45 -3,2
+reap up 1 cell 5,24 sheet 119,17 hand 45 4,-4
+reap up 2 cell 6,24 sheet 122,17
+reap up 3 cell 7,24 sheet 125,17 hand 45 2,2
+reap right 0 cell 8,24 sheet 128,17 hand 45 -1,-2
+reap right 1 cell 9,24 sheet 131,17
+reap right 2 cell 10,24 sheet 134,17
+reap right 3 cell 11,24 sheet 137,17
+reap left 0 cell 12,24 sheet 140,17 hand 45 1,-2
+reap left 1 cell 13,24 sheet 143,17
+reap left 2 cell 14,24 sheet 146,17
+reap left 3 cell 15,24 sheet 149,17
+back_reap down 0 cell 0,25 sheet 152,17
+back_reap down 1 cell 1,25 sheet 155,17
+back_reap down 2 cell 2,25 sheet 158,17
+back_reap down 3 cell 3,25 sheet 161,17
+back_reap up 0 cell 4,25 sheet 164,17 hand 45 6,-4
+back_reap up 1 cell 5,25 sheet 167,17 hand 45 0,-3
+back_reap up 2 cell 6,25 sheet 170,17 hand 45 -2,2
+back_reap up 3 cell 7,25 sheet 173,17 hand 3 1,0 hand 45 3,0
+back_reap right 0 cell 8,25 sheet 176,17
+back_reap right 1 cell 9,25 sheet 179,17
+back_reap right 2 cell 10,25 sheet 182,17
+back_reap right 3 cell 11,25 sheet 185,17
+back_reap left 0 cell 12,25 sheet 188,17
+back_reap left 1 cell 13,25 sheet 191,17
+back_reap left 2 cell 14,25 sheet 194,17
+back_reap left 3 cell 15,25 sheet 197,17
+hook down 0 cell 0,26 sheet 104,19
+hook down 1 cell 1,26 sheet 107,19
+hook down 2 cell 2,26 sheet 110,19
+hook down 3 cell 3,26 sheet 113,19
+hook up 0 cell 4,26 sheet 116,19
+hook up 1 cell 5,26 sheet 119,19 hand 45 3,-2
+hook up 2 cell 6,26 sheet 122,19 hand 45 3,-2
+hook up 3 cell 7,26 sheet 125,19 hand 45 4,0
+hook right 0 cell 8,26 sheet 128,19 hand 45 -3,0
+hook right 1 cell 9,26 sheet 131,19
+hook right 2 cell 10,26 sheet 134,19
+hook right 3 cell 11,26 sheet 137,19
+hook left 0 cell 12,26 sheet 140,19 hand 45 3,0
+hook left 1 cell 13,26 sheet 143,19
+hook left 2 cell 14,26 sheet 146,19
+hook left 3 cell 15,26 sheet 149,19
+dash down 0 cell 0,27 sheet 152,19
+dash down 1 cell 1,27 sheet 155,19
+dash down 2 cell 2,27 sheet 158,19
+dash down 3 cell 3,27 sheet 161,19
+dash up 0 cell 4,27 sheet 164,19 hand 3 -1,0 hand 45 -3,2
+dash up 1 cell 5,27 sheet 167,19 hand 3 -1,-1 hand 45 0,-5
+dash up 2 cell 6,27 sheet 170,19 hand 3 -2,-1 hand 45 0,-5
+dash up 3 cell 7,27 sheet 173,19 hand 45 4,0
+dash right 0 cell 8,27 sheet 176,19 hand 45 0,1
+dash right 1 cell 9,27 sheet 179,19
+dash right 2 cell 10,27 sheet 182,19
+dash right 3 cell 11,27 sheet 185,19
+dash left 0 cell 12,27 sheet 188,19 hand 45 0,1
+dash left 1 cell 13,27 sheet 191,19
+dash left 2 cell 14,27 sheet 194,19
+dash left 3 cell 15,27 sheet 197,19
+spin down 0 cell 0,28 sheet 104,21
+spin down 1 cell 1,28 sheet 107,21
+spin down 2 cell 2,28 sheet 110,21
+spin down 3 cell 3,28 sheet 113,21
+spin up 0 cell 4,28 sheet 116,21 hand 45 5,0
+spin up 1 cell 5,28 sheet 119,21
+spin up 2 cell 6,28 sheet 122,21 hand 45 -4,-4
+spin up 3 cell 7,28 sheet 125,21
+spin right 0 cell 8,28 sheet 128,21
+spin right 1 cell 9,28 sheet 131,21
+spin right 2 cell 10,28 sheet 134,21
+spin right 3 cell 11,28 sheet 137,21
+spin left 0 cell 12,28 sheet 140,21
+spin left 1 cell 13,28 sheet 143,21
+spin left 2 cell 14,28 sheet 146,21
+spin left 3 cell 15,28 sheet 149,21
+shiv down 0 cell 0,29 sheet 104,23
+shiv down 1 cell 1,29 sheet 107,23
+shiv down 2 cell 2,29 sheet 110,23
+shiv down 3 cell 3,29 sheet 113,23
+shiv up 0 cell 4,29 sheet 116,23 hand 3 2,0 hand 45 3,-4
+shiv up 1 cell 5,29 sheet 119,23 hand 45 5,-3
+shiv up 2 cell 6,29 sheet 122,23 hand 45 4,-2
+shiv up 3 cell 7,29 sheet 125,23 hand 45 3,-4
+shiv right 0 cell 8,29 sheet 128,23
+shiv right 1 cell 9,29 sheet 131,23
+shiv right 2 cell 10,29 sheet 134,23
+shiv right 3 cell 11,29 sheet 137,23
+shiv left 0 cell 12,29 sheet 140,23
+shiv left 1 cell 13,29 sheet 143,23
+shiv left 2 cell 14,29 sheet 146,23
+shiv left 3 cell 15,29 sheet 149,23
+shiv_low down 0 cell 0,30 sheet 152,23
+shiv_low down 1 cell 1,30 sheet 155,23
+shiv_low down 2 cell 2,30 sheet 158,23
+shiv_low down 3 cell 3,30 sheet 161,23
+shiv_low up 0 cell 4,30 sheet 164,23 hand 3 1,0 hand 45 3,-1
+shiv_low up 1 cell 5,30 sheet 167,23 hand 45 0,2
+shiv_low up 2 cell 6,30 sheet 170,23 hand 45 0,2
+shiv_low up 3 cell 7,30 sheet 173,23 hand 45 3,-4
+shiv_low right 0 cell 8,30 sheet 176,23
+shiv_low right 1 cell 9,30 sheet 179,23
+shiv_low right 2 cell 10,30 sheet 182,23
+shiv_low right 3 cell 11,30 sheet 185,23
+shiv_low left 0 cell 12,30 sheet 188,23
+shiv_low left 1 cell 13,30 sheet 191,23
+shiv_low left 2 cell 14,30 sheet 194,23
+shiv_low left 3 cell 15,30 sheet 197,23
+rip_back down 0 cell 0,31 sheet 104,25
+rip_back down 1 cell 1,31 sheet 107,25
+rip_back down 2 cell 2,31 sheet 110,25
+rip_back down 3 cell 3,31 sheet 113,25
+rip_back up 0 cell 4,31 sheet 116,25 hand 3 0,2 hand 45 5,-3
+rip_back up 1 cell 5,31 sheet 119,25 hand 3 -2,0 hand 45 6,0
+rip_back up 2 cell 6,31 sheet 122,25 hand 3 -1,0 hand 45 -6,-5
+rip_back up 3 cell 7,31 sheet 125,25 hand 3 2,-1 hand 45 3,-3
+rip_back right 0 cell 8,31 sheet 128,25
+rip_back right 1 cell 9,31 sheet 131,25
+rip_back right 2 cell 10,31 sheet 134,25
+rip_back right 3 cell 11,31 sheet 137,25
+rip_back left 0 cell 12,31 sheet 140,25
+rip_back left 1 cell 13,31 sheet 143,25
+rip_back left 2 cell 14,31 sheet 146,25
+rip_back left 3 cell 15,31 sheet 149,25
+twist down 0 cell 0,32 sheet 152,25
+twist down 1 cell 1,32 sheet 155,25
+twist down 2 cell 2,32 sheet 158,25
+twist down 3 cell 3,32 sheet 161,25
+twist up 0 cell 4,32 sheet 164,25 hand 45 3,-4
+twist up 1 cell 5,32 sheet 167,25 hand 45 4,-5
+twist up 2 cell 6,32 sheet 170,25 hand 3 1,0 hand 45 4,-5
+twist up 3 cell 7,32 sheet 173,25 hand 45 3,-4
+twist right 0 cell 8,32 sheet 176,25
+twist right 1 cell 9,32 sheet 179,25
+twist right 2 cell 10,32 sheet 182,25
+twist right 3 cell 11,32 sheet 185,25
+twist left 0 cell 12,32 sheet 188,25
+twist left 1 cell 13,32 sheet 191,25
+twist left 2 cell 14,32 sheet 194,25
+twist left 3 cell 15,32 sheet 197,25
+drag down 0 cell 0,33 sheet 104,27
+drag down 1 cell 1,33 sheet 107,27
+drag down 2 cell 2,33 sheet 110,27
+drag down 3 cell 3,33 sheet 113,27
+drag up 0 cell 4,33 sheet 116,27 hand 3 2,-1 hand 45 4,0
+drag up 1 cell 5,33 sheet 119,27 hand 3 -2,-1 hand 45 -6,-3
+drag up 2 cell 6,33 sheet 122,27 hand 3 -3,-2 hand 45 -6,-4
+drag up 3 cell 7,33 sheet 125,27 hand 45 4,-5
+drag right 0 cell 8,33 sheet 128,27
+drag right 1 cell 9,33 sheet 131,27
+drag right 2 cell 10,33 sheet 134,27
+drag right 3 cell 11,33 sheet 137,27
+drag left 0 cell 12,33 sheet 140,27
+drag left 1 cell 13,33 sheet 143,27
+drag left 2 cell 14,33 sheet 146,27
+drag left 3 cell 15,33 sheet 149,27
+plunge down 0 cell 0,34 sheet 104,29
+plunge down 1 cell 1,34 sheet 107,29
+plunge down 2 cell 2,34 sheet 110,29
+plunge down 3 cell 3,34 sheet 113,29
+plunge up 0 cell 4,34 sheet 116,29 hand 3 3,-1 hand 45 5,0
+plunge up 1 cell 5,34 sheet 119,29 hand 45 4,-3
+plunge up 2 cell 6,34 sheet 122,29 hand 45 4,-3
+plunge up 3 cell 7,34 sheet 125,29 hand 3 2,-1 hand 45 3,-3
+plunge right 0 cell 8,34 sheet 128,29 hand 45 4,0
+plunge right 1 cell 9,34 sheet 131,29
+plunge right 2 cell 10,34 sheet 134,29
+plunge right 3 cell 11,34 sheet 137,29
+plunge left 0 cell 12,34 sheet 140,29 hand 45 -4,0
+plunge left 1 cell 13,34 sheet 143,29
+plunge left 2 cell 14,34 sheet 146,29
+plunge left 3 cell 15,34 sheet 149,29
+clinch down 0 cell 0,35 sheet 152,29
+clinch down 1 cell 1,35 sheet 155,29
+clinch down 2 cell 2,35 sheet 158,29
+clinch down 3 cell 3,35 sheet 161,29
+clinch up 0 cell 4,35 sheet 164,29 hand 3 2,-2 hand 45 5,0
+clinch up 1 cell 5,35 sheet 167,29 hand 3 1,0 hand 45 3,-3
+clinch up 2 cell 6,35 sheet 170,29 hand 45 4,-3
+clinch up 3 cell 7,35 sheet 173,29 hand 45 3,-4
+clinch right 0 cell 8,35 sheet 176,29 hand 45 1,0
+clinch right 1 cell 9,35 sheet 179,29
+clinch right 2 cell 10,35 sheet 182,29
+clinch right 3 cell 11,35 sheet 185,29
+clinch left 0 cell 12,35 sheet 188,29 hand 45 -1,0
+clinch left 1 cell 13,35 sheet 191,29
+clinch left 2 cell 14,35 sheet 194,29
+clinch left 3 cell 15,35 sheet 197,29
+hamstring down 0 cell 0,36 sheet 152,27
+hamstring down 1 cell 1,36 sheet 155,27
+hamstring down 2 cell 2,36 sheet 158,27
+hamstring down 3 cell 3,36 sheet 161,27
+hamstring up 0 cell 4,36 sheet 164,27 hand 3 -3,-2 hand 45 -5,2
+hamstring up 1 cell 5,36 sheet 167,27 hand 3 1,0 hand 45 2,0
+hamstring up 2 cell 6,36 sheet 170,27 hand 3 1,-1 hand 45 3,-3
+hamstring up 3 cell 7,36 sheet 173,27 hand 3 2,-2 hand 45 3,-4
+hamstring right 0 cell 8,36 sheet 176,27
+hamstring right 1 cell 9,36 sheet 179,27
+hamstring right 2 cell 10,36 sheet 182,27
+hamstring right 3 cell 11,36 sheet 185,27
+hamstring left 0 cell 12,36 sheet 188,27
+hamstring left 1 cell 13,36 sheet 191,27
+hamstring left 2 cell 14,36 sheet 194,27
+hamstring left 3 cell 15,36 sheet 197,27
+shiv_rise down 0 cell 0,37 sheet 152,21
+shiv_rise down 1 cell 1,37 sheet 155,21
+shiv_rise down 2 cell 2,37 sheet 158,21
+shiv_rise down 3 cell 3,37 sheet 161,21
+shiv_rise up 0 cell 4,37 sheet 164,21 hand 3 2,-2 hand 45 0,2
+shiv_rise up 1 cell 5,37 sheet 167,21 hand 45 2,-1
+shiv_rise up 2 cell 6,37 sheet 170,21 hand 45 2,-1
+shiv_rise up 3 cell 7,37 sheet 173,21 hand 45 3,-4
+shiv_rise right 0 cell 8,37 sheet 176,21
+shiv_rise right 1 cell 9,37 sheet 179,21
+shiv_rise right 2 cell 10,37 sheet 182,21
+shiv_rise right 3 cell 11,37 sheet 185,21
+shiv_rise left 0 cell 12,37 sheet 188,21
+shiv_rise left 1 cell 13,37 sheet 191,21
+shiv_rise left 2 cell 14,37 sheet 194,21
+shiv_rise left 3 cell 15,37 sheet 197,21
+shiv_run down 0 cell 0,38 sheet 152,46
+shiv_run down 1 cell 1,38 sheet 155,46
+shiv_run down 2 cell 2,38 sheet 158,46
+shiv_run down 3 cell 3,38 sheet 161,46
+shiv_run up 0 cell 4,38 sheet 164,46 hand 45 1,0
+shiv_run up 1 cell 5,38 sheet 167,46 hand 45 5,-4
+shiv_run up 2 cell 6,38 sheet 170,46 hand 45 5,-3
+shiv_run up 3 cell 7,38 sheet 173,46 hand 45 3,-4
+shiv_run right 0 cell 8,38 sheet 176,46 hand 3 -1,2 hand 45 -4,-4
+shiv_run right 1 cell 9,38 sheet 179,46
+shiv_run right 2 cell 10,38 sheet 182,46
+shiv_run right 3 cell 11,38 sheet 185,46
+shiv_run left 0 cell 12,38 sheet 188,46 hand 3 1,2 hand 45 4,-4
+shiv_run left 1 cell 13,38 sheet 191,46
+shiv_run left 2 cell 14,38 sheet 194,46
+shiv_run left 3 cell 15,38 sheet 197,46
+shove_stab down 0 cell 0,39 sheet 152,52
+shove_stab down 1 cell 1,39 sheet 155,52
+shove_stab down 2 cell 2,39 sheet 158,52
+shove_stab down 3 cell 3,39 sheet 161,52
+shove_stab up 0 cell 4,39 sheet 164,52 hand 3 2,-2 hand 45 4,0
+shove_stab up 1 cell 5,39 sheet 167,52 hand 45 5,-4
+shove_stab up 2 cell 6,39 sheet 170,52 hand 45 4,-4
+shove_stab up 3 cell 7,39 sheet 173,52 hand 45 3,-4
+shove_stab right 0 cell 8,39 sheet 176,52 hand 45 2,0
+shove_stab right 1 cell 9,39 sheet 179,52
+shove_stab right 2 cell 10,39 sheet 182,52
+shove_stab right 3 cell 11,39 sheet 185,52
+shove_stab left 0 cell 12,39 sheet 188,52 hand 45 -2,0
+shove_stab left 1 cell 13,39 sheet 191,52
+shove_stab left 2 cell 14,39 sheet 194,52
+shove_stab left 3 cell 15,39 sheet 197,52
+wellchain_lash down 0 cell 0,40 sheet 104,64
+wellchain_lash down 1 cell 1,40 sheet 107,64
+wellchain_lash down 2 cell 2,40 sheet 110,64
+wellchain_lash down 3 cell 3,40 sheet 113,64
+wellchain_lash up 0 cell 4,40 sheet 116,64
+wellchain_lash up 1 cell 5,40 sheet 119,64
+wellchain_lash up 2 cell 6,40 sheet 122,64
+wellchain_lash up 3 cell 7,40 sheet 125,64
+wellchain_lash right 0 cell 8,40 sheet 128,64
+wellchain_lash right 1 cell 9,40 sheet 131,64
+wellchain_lash right 2 cell 10,40 sheet 134,64
+wellchain_lash right 3 cell 11,40 sheet 137,64
+wellchain_lash left 0 cell 12,40 sheet 140,64
+wellchain_lash left 1 cell 13,40 sheet 143,64
+wellchain_lash left 2 cell 14,40 sheet 146,64
+wellchain_lash left 3 cell 15,40 sheet 149,64
+wellchain_back down 0 cell 0,41 sheet 152,64
+wellchain_back down 1 cell 1,41 sheet 155,64
+wellchain_back down 2 cell 2,41 sheet 158,64
+wellchain_back down 3 cell 3,41 sheet 161,64
+wellchain_back up 0 cell 4,41 sheet 164,64
+wellchain_back up 1 cell 5,41 sheet 167,64
+wellchain_back up 2 cell 6,41 sheet 170,64
+wellchain_back up 3 cell 7,41 sheet 173,64
+wellchain_back right 0 cell 8,41 sheet 176,64
+wellchain_back right 1 cell 9,41 sheet 179,64
+wellchain_back right 2 cell 10,41 sheet 182,64
+wellchain_back right 3 cell 11,41 sheet 185,64
+wellchain_back left 0 cell 12,41 sheet 188,64
+wellchain_back left 1 cell 13,41 sheet 191,64
+wellchain_back left 2 cell 14,41 sheet 194,64
+wellchain_back left 3 cell 15,41 sheet 197,64
+wellchain_whirl down 0 cell 0,42 sheet 104,66
+wellchain_whirl down 1 cell 1,42 sheet 107,66
+wellchain_whirl down 2 cell 2,42 sheet 110,66
+wellchain_whirl down 3 cell 3,42 sheet 113,66
+wellchain_whirl up 0 cell 4,42 sheet 116,66
+wellchain_whirl up 1 cell 5,42 sheet 119,66
+wellchain_whirl up 2 cell 6,42 sheet 122,66
+wellchain_whirl up 3 cell 7,42 sheet 125,66
+wellchain_whirl right 0 cell 8,42 sheet 128,66
+wellchain_whirl right 1 cell 9,42 sheet 131,66
+wellchain_whirl right 2 cell 10,42 sheet 134,66
+wellchain_whirl right 3 cell 11,42 sheet 137,66
+wellchain_whirl left 0 cell 12,42 sheet 140,66
+wellchain_whirl left 1 cell 13,42 sheet 143,66
+wellchain_whirl left 2 cell 14,42 sheet 146,66
+wellchain_whirl left 3 cell 15,42 sheet 149,66
+wellchain_cast down 0 cell 0,43 sheet 152,66
+wellchain_cast down 1 cell 1,43 sheet 155,66
+wellchain_cast down 2 cell 2,43 sheet 158,66
+wellchain_cast down 3 cell 3,43 sheet 161,66
+wellchain_cast up 0 cell 4,43 sheet 164,66
+wellchain_cast up 1 cell 5,43 sheet 167,66
+wellchain_cast up 2 cell 6,43 sheet 170,66
+wellchain_cast up 3 cell 7,43 sheet 173,66
+wellchain_cast right 0 cell 8,43 sheet 176,66
+wellchain_cast right 1 cell 9,43 sheet 179,66
+wellchain_cast right 2 cell 10,43 sheet 182,66
+wellchain_cast right 3 cell 11,43 sheet 185,66
+wellchain_cast left 0 cell 12,43 sheet 188,66
+wellchain_cast left 1 cell 13,43 sheet 191,66
+wellchain_cast left 2 cell 14,43 sheet 194,66
+wellchain_cast left 3 cell 15,43 sheet 197,66
+wellchain_slam down 0 cell 0,44 sheet 104,68
+wellchain_slam down 1 cell 1,44 sheet 107,68
+wellchain_slam down 2 cell 2,44 sheet 110,68
+wellchain_slam down 3 cell 3,44 sheet 113,68
+wellchain_slam up 0 cell 4,44 sheet 116,68
+wellchain_slam up 1 cell 5,44 sheet 119,68
+wellchain_slam up 2 cell 6,44 sheet 122,68
+wellchain_slam up 3 cell 7,44 sheet 125,68
+wellchain_slam right 0 cell 8,44 sheet 128,68
+wellchain_slam right 1 cell 9,44 sheet 131,68
+wellchain_slam right 2 cell 10,44 sheet 134,68
+wellchain_slam right 3 cell 11,44 sheet 137,68
+wellchain_slam left 0 cell 12,44 sheet 140,68
+wellchain_slam left 1 cell 13,44 sheet 143,68
+wellchain_slam left 2 cell 14,44 sheet 146,68
+wellchain_slam left 3 cell 15,44 sheet 149,68
+shears_cross down 0 cell 0,45 sheet 104,32
+shears_cross down 1 cell 1,45 sheet 107,32
+shears_cross down 2 cell 2,45 sheet 110,32
+shears_cross down 3 cell 3,45 sheet 113,32
+shears_cross up 0 cell 4,45 sheet 116,32 hand 3 2,0 hand 45 3,-2 off 45 -6,-4
+shears_cross up 1 cell 5,45 sheet 119,32 hand 45 5,-3 off 3 -2,-2 off 45 -4,-1
+shears_cross up 2 cell 6,45 sheet 122,32 hand 3 2,-2 hand 45 4,-1 off 45 -6,-3
+shears_cross up 3 cell 7,45 sheet 125,32 hand 3 2,-2 hand 45 4,-1 off 3 -2,-1 off 45 -4,-3
+shears_cross right 0 cell 8,45 sheet 128,32 hand 3 0,2 hand 45 -5,-4
+shears_cross right 1 cell 9,45 sheet 131,32 off 3 -1,-1 off 45 -2,-2
+shears_cross right 2 cell 10,45 sheet 134,32
+shears_cross right 3 cell 11,45 sheet 137,32
+shears_cross left 0 cell 12,45 sheet 140,32 hand 3 0,2 hand 45 5,-4
+shears_cross left 1 cell 13,45 sheet 143,32 off 3 1,-1 off 45 2,-2
+shears_cross left 2 cell 14,45 sheet 146,32
+shears_cross left 3 cell 15,45 sheet 149,32
+shears_back down 0 cell 0,46 sheet 152,32
+shears_back down 1 cell 1,46 sheet 155,32
+shears_back down 2 cell 2,46 sheet 158,32
+shears_back down 3 cell 3,46 sheet 161,32
+shears_back up 0 cell 4,46 sheet 164,32 hand 3 1,0 hand 45 2,-3 off 3 -1,0 off 45 -3,-3
+shears_back up 1 cell 5,46 sheet 167,32 hand 3 2,0 hand 45 4,0 off 45 -4,-3
+shears_back up 2 cell 6,46 sheet 170,32 hand 3 3,-1 hand 45 4,-3 off 3 -2,0 off 45 -5,0
+shears_back up 3 cell 7,46 sheet 173,32 hand 3 2,0 hand 45 4,-1 off 3 -2,0 off 45 -4,-3
+shears_back right 0 cell 8,46 sheet 176,32 off 45 0,2
+shears_back right 1 cell 9,46 sheet 179,32
+shears_back right 2 cell 10,46 sheet 182,32 off 45 2,0
+shears_back right 3 cell 11,46 sheet 185,32
+shears_back left 0 cell 12,46 sheet 188,32 off 45 0,2
+shears_back left 1 cell 13,46 sheet 191,32
+shears_back left 2 cell 14,46 sheet 194,32 off 45 -2,0
+shears_back left 3 cell 15,46 sheet 197,32
+shears_snap down 0 cell 0,47 sheet 104,34
+shears_snap down 1 cell 1,47 sheet 107,34
+shears_snap down 2 cell 2,47 sheet 110,34
+shears_snap down 3 cell 3,47 sheet 113,34
+shears_snap up 0 cell 4,47 sheet 116,34 hand 45 1,-1 off 45 -1,-1
+shears_snap up 1 cell 5,47 sheet 119,34 hand 3 1,0 hand 45 3,-4 off 3 -1,0 off 45 -4,-4
+shears_snap up 2 cell 6,47 sheet 122,34 hand 3 2,0 hand 45 5,0 off 3 -1,-1 off 45 -6,0
+shears_snap up 3 cell 7,47 sheet 125,34 hand 3 2,-1 hand 45 4,0 off 3 -2,-1 off 45 -4,0
+shears_snap right 0 cell 8,47 sheet 128,34 hand 3 0,-1 off 3 -2,-2 off 45 0,2
+shears_snap right 1 cell 9,47 sheet 131,34
+shears_snap right 2 cell 10,47 sheet 134,34
+shears_snap right 3 cell 11,47 sheet 137,34
+shears_snap left 0 cell 12,47 sheet 140,34 hand 3 0,-1 off 3 2,-2 off 45 0,2
+shears_snap left 1 cell 13,47 sheet 143,34
+shears_snap left 2 cell 14,47 sheet 146,34
+shears_snap left 3 cell 15,47 sheet 149,34
+shears_shear down 0 cell 0,48 sheet 152,34
+shears_shear down 1 cell 1,48 sheet 155,34
+shears_shear down 2 cell 2,48 sheet 158,34
+shears_shear down 3 cell 3,48 sheet 161,34
+shears_shear up 0 cell 4,48 sheet 164,34 hand 3 1,0 hand 45 2,0 off 3 -1,0 off 45 -2,0
+shears_shear up 1 cell 5,48 sheet 167,34 hand 3 1,0 hand 45 3,-3 off 3 -1,0 off 45 -4,-3
+shears_shear up 2 cell 6,48 sheet 170,34 hand 3 1,0 hand 45 3,-3 off 3 -1,0 off 45 -4,-3
+shears_shear up 3 cell 7,48 sheet 173,34 hand 3 2,-1 hand 45 4,0 off 3 -2,-1 off 45 -4,0
+shears_shear right 0 cell 8,48 sheet 176,34 hand 3 -6,-1 hand 45 -6,-4
+shears_shear right 1 cell 9,48 sheet 179,34
+shears_shear right 2 cell 10,48 sheet 182,34
+shears_shear right 3 cell 11,48 sheet 185,34
+shears_shear left 0 cell 12,48 sheet 188,34 hand 3 6,-1 hand 45 6,-4
+shears_shear left 1 cell 13,48 sheet 191,34
+shears_shear left 2 cell 14,48 sheet 194,34
+shears_shear left 3 cell 15,48 sheet 197,34
+shears_run down 0 cell 0,49 sheet 104,36
+shears_run down 1 cell 1,49 sheet 107,36
+shears_run down 2 cell 2,49 sheet 110,36
+shears_run down 3 cell 3,49 sheet 113,36
+shears_run up 0 cell 4,49 sheet 116,36 hand 3 1,-1 hand 45 3,-2 off 3 -1,-1 off 45 -2,-2
+shears_run up 1 cell 5,49 sheet 119,36 hand 3 1,0 hand 45 4,-4 off 3 -2,-1 off 45 -4,-3
+shears_run up 2 cell 6,49 sheet 122,36 hand 3 3,0 hand 45 4,-2 off 45 -1,-3
+shears_run up 3 cell 7,49 sheet 125,36 hand 3 2,-1 hand 45 3,-3 off 3 -2,-1 off 45 -4,-3
+shears_run right 0 cell 8,49 sheet 128,36 hand 3 -1,2 hand 45 -3,-5 off 3 -2,0 off 45 -2,-3
+shears_run right 1 cell 9,49 sheet 131,36 off 45 -2,-2
+shears_run right 2 cell 10,49 sheet 134,36 off 3 0,2 off 45 -2,-2
+shears_run right 3 cell 11,49 sheet 137,36
+shears_run left 0 cell 12,49 sheet 140,36 hand 3 1,2 hand 45 3,-5 off 3 2,0 off 45 2,-3
+shears_run left 1 cell 13,49 sheet 143,36 off 45 2,-2
+shears_run left 2 cell 14,49 sheet 146,36 off 3 0,2 off 45 2,-2
+shears_run left 3 cell 15,49 sheet 149,36
+boulderhead_swing down 0 cell 0,50 sheet 104,48
+boulderhead_swing down 1 cell 1,50 sheet 107,48
+boulderhead_swing down 2 cell 2,50 sheet 110,48
+boulderhead_swing down 3 cell 3,50 sheet 113,48
+boulderhead_swing up 0 cell 4,50 sheet 116,48 hand 45 1,2
+boulderhead_swing up 1 cell 5,50 sheet 119,48 hand 45 -2,2
+boulderhead_swing up 2 cell 6,50 sheet 122,48 hand 45 0,2
+boulderhead_swing up 3 cell 7,50 sheet 125,48 hand 45 5,-5
+boulderhead_swing right 0 cell 8,50 sheet 128,48 hand 45 -1,-2
+boulderhead_swing right 1 cell 9,50 sheet 131,48
+boulderhead_swing right 2 cell 10,50 sheet 134,48
+boulderhead_swing right 3 cell 11,50 sheet 137,48
+boulderhead_swing left 0 cell 12,50 sheet 140,48 hand 45 1,-2
+boulderhead_swing left 1 cell 13,50 sheet 143,48
+boulderhead_swing left 2 cell 14,50 sheet 146,48
+boulderhead_swing left 3 cell 15,50 sheet 149,48
+boulderhead_back down 0 cell 0,51 sheet 152,48
+boulderhead_back down 1 cell 1,51 sheet 155,48
+boulderhead_back down 2 cell 2,51 sheet 158,48
+boulderhead_back down 3 cell 3,51 sheet 161,48
+boulderhead_back up 0 cell 4,51 sheet 164,48 hand 45 -6,-4
+boulderhead_back up 1 cell 5,51 sheet 167,48 hand 45 3,0
+boulderhead_back up 2 cell 6,51 sheet 170,48 hand 45 1,2
+boulderhead_back up 3 cell 7,51 sheet 173,48
+boulderhead_back right 0 cell 8,51 sheet 176,48
+boulderhead_back right 1 cell 9,51 sheet 179,48
+boulderhead_back right 2 cell 10,51 sheet 182,48
+boulderhead_back right 3 cell 11,51 sheet 185,48
+boulderhead_back left 0 cell 12,51 sheet 188,48
+boulderhead_back left 1 cell 13,51 sheet 191,48
+boulderhead_back left 2 cell 14,51 sheet 194,48
+boulderhead_back left 3 cell 15,51 sheet 197,48
+boulderhead_slam down 0 cell 0,52 sheet 104,50
+boulderhead_slam down 1 cell 1,52 sheet 107,50
+boulderhead_slam down 2 cell 2,52 sheet 110,50
+boulderhead_slam down 3 cell 3,52 sheet 113,50
+boulderhead_slam up 0 cell 4,52 sheet 116,50
+boulderhead_slam up 1 cell 5,52 sheet 119,50
+boulderhead_slam up 2 cell 6,52 sheet 122,50
+boulderhead_slam up 3 cell 7,52 sheet 125,50 hand 45 0,2
+boulderhead_slam right 0 cell 8,52 sheet 128,50 hand 45 -3,-3
+boulderhead_slam right 1 cell 9,52 sheet 131,50
+boulderhead_slam right 2 cell 10,52 sheet 134,50
+boulderhead_slam right 3 cell 11,52 sheet 137,50
+boulderhead_slam left 0 cell 12,52 sheet 140,50 hand 45 3,-3
+boulderhead_slam left 1 cell 13,52 sheet 143,50
+boulderhead_slam left 2 cell 14,52 sheet 146,50
+boulderhead_slam left 3 cell 15,52 sheet 149,50
+boulderhead_spin down 0 cell 0,53 sheet 152,50
+boulderhead_spin down 1 cell 1,53 sheet 155,50
+boulderhead_spin down 2 cell 2,53 sheet 158,50
+boulderhead_spin down 3 cell 3,53 sheet 161,50
+boulderhead_spin up 0 cell 4,53 sheet 164,50 hand 45 1,2
+boulderhead_spin up 1 cell 5,53 sheet 167,50 hand 45 1,-1
+boulderhead_spin up 2 cell 6,53 sheet 170,50 hand 45 0,-1
+boulderhead_spin up 3 cell 7,53 sheet 173,50 hand 45 -2,2
+boulderhead_spin right 0 cell 8,53 sheet 176,50
+boulderhead_spin right 1 cell 9,53 sheet 179,50
+boulderhead_spin right 2 cell 10,53 sheet 182,50
+boulderhead_spin right 3 cell 11,53 sheet 185,50
+boulderhead_spin left 0 cell 12,53 sheet 188,50
+boulderhead_spin left 1 cell 13,53 sheet 191,50
+boulderhead_spin left 2 cell 14,53 sheet 194,50
+boulderhead_spin left 3 cell 15,53 sheet 197,50
+boulderhead_drop down 0 cell 0,54 sheet 104,52
+boulderhead_drop down 1 cell 1,54 sheet 107,52
+boulderhead_drop down 2 cell 2,54 sheet 110,52
+boulderhead_drop down 3 cell 3,54 sheet 113,52
+boulderhead_drop up 0 cell 4,54 sheet 116,52 hand 45 -6,-2
+boulderhead_drop up 1 cell 5,54 sheet 119,52 hand 45 4,-5
+boulderhead_drop up 2 cell 6,54 sheet 122,52 hand 45 6,0
+boulderhead_drop up 3 cell 7,54 sheet 125,52 hand 45 2,2
+boulderhead_drop right 0 cell 8,54 sheet 128,52 hand 45 -4,-1
+boulderhead_drop right 1 cell 9,54 sheet 131,52
+boulderhead_drop right 2 cell 10,54 sheet 134,52
+boulderhead_drop right 3 cell 11,54 sheet 137,52
+boulderhead_drop left 0 cell 12,54 sheet 140,52 hand 45 4,-1
+boulderhead_drop left 1 cell 13,54 sheet 143,52
+boulderhead_drop left 2 cell 14,54 sheet 146,52
+boulderhead_drop left 3 cell 15,54 sheet 149,52
+reach_jab down 0 cell 0,55 sheet 104,38
+reach_jab down 1 cell 1,55 sheet 107,38
+reach_jab down 2 cell 2,55 sheet 110,38
+reach_jab down 3 cell 3,55 sheet 113,38
+reach_jab up 0 cell 4,55 sheet 116,38
+reach_jab up 1 cell 5,55 sheet 119,38
+reach_jab up 2 cell 6,55 sheet 122,38
+reach_jab up 3 cell 7,55 sheet 125,38
+reach_jab right 0 cell 8,55 sheet 128,38
+reach_jab right 1 cell 9,55 sheet 131,38
+reach_jab right 2 cell 10,55 sheet 134,38
+reach_jab right 3 cell 11,55 sheet 137,38
+reach_jab left 0 cell 12,55 sheet 140,38
+reach_jab left 1 cell 13,55 sheet 143,38
+reach_jab left 2 cell 14,55 sheet 146,38
+reach_jab left 3 cell 15,55 sheet 149,38
+reach_thrust down 0 cell 0,56 sheet 152,38
+reach_thrust down 1 cell 1,56 sheet 155,38
+reach_thrust down 2 cell 2,56 sheet 158,38
+reach_thrust down 3 cell 3,56 sheet 161,38
+reach_thrust up 0 cell 4,56 sheet 164,38
+reach_thrust up 1 cell 5,56 sheet 167,38
+reach_thrust up 2 cell 6,56 sheet 170,38
+reach_thrust up 3 cell 7,56 sheet 173,38
+reach_thrust right 0 cell 8,56 sheet 176,38
+reach_thrust right 1 cell 9,56 sheet 179,38
+reach_thrust right 2 cell 10,56 sheet 182,38
+reach_thrust right 3 cell 11,56 sheet 185,38
+reach_thrust left 0 cell 12,56 sheet 188,38
+reach_thrust left 1 cell 13,56 sheet 191,38
+reach_thrust left 2 cell 14,56 sheet 194,38
+reach_thrust left 3 cell 15,56 sheet 197,38
+reach_level down 0 cell 0,57 sheet 104,40
+reach_level down 1 cell 1,57 sheet 107,40
+reach_level down 2 cell 2,57 sheet 110,40
+reach_level down 3 cell 3,57 sheet 113,40
+reach_level down 4 cell 4,57 sheet 116,40
+reach_level down 5 cell 5,57 sheet 119,40
+reach_level down 6 cell 6,57 sheet 122,40
+reach_level up 0 cell 7,57 sheet 125,40
+reach_level up 1 cell 8,57 sheet 128,40
+reach_level up 2 cell 9,57 sheet 131,40
+reach_level up 3 cell 10,57 sheet 134,40
+reach_level up 4 cell 11,57 sheet 137,40
+reach_level up 5 cell 12,57 sheet 140,40
+reach_level up 6 cell 13,57 sheet 143,40
+reach_level right 0 cell 14,57 sheet 146,40
+reach_level right 1 cell 15,57 sheet 149,40
+reach_level right 2 cell 16,57 sheet 152,40
+reach_level right 3 cell 17,57 sheet 155,40
+reach_level right 4 cell 18,57 sheet 158,40
+reach_level right 5 cell 19,57 sheet 161,40
+reach_level right 6 cell 20,57 sheet 164,40
+reach_level left 0 cell 21,57 sheet 167,40
+reach_level left 1 cell 22,57 sheet 170,40
+reach_level left 2 cell 23,57 sheet 173,40
+reach_level left 3 cell 24,57 sheet 176,40
+reach_level left 4 cell 25,57 sheet 179,40
+reach_level left 5 cell 26,57 sheet 182,40
+reach_level left 6 cell 27,57 sheet 185,40
+reach_hook down 0 cell 0,58 sheet 104,42
+reach_hook down 1 cell 1,58 sheet 107,42
+reach_hook down 2 cell 2,58 sheet 110,42
+reach_hook down 3 cell 3,58 sheet 113,42
+reach_hook down 4 cell 4,58 sheet 116,42
+reach_hook up 0 cell 5,58 sheet 119,42
+reach_hook up 1 cell 6,58 sheet 122,42
+reach_hook up 2 cell 7,58 sheet 125,42
+reach_hook up 3 cell 8,58 sheet 128,42
+reach_hook up 4 cell 9,58 sheet 131,42
+reach_hook right 0 cell 10,58 sheet 134,42 hand 45 -3,0
+reach_hook right 1 cell 11,58 sheet 137,42
+reach_hook right 2 cell 12,58 sheet 140,42
+reach_hook right 3 cell 13,58 sheet 143,42
+reach_hook right 4 cell 14,58 sheet 146,42
+reach_hook left 0 cell 15,58 sheet 149,42 hand 45 3,0
+reach_hook left 1 cell 16,58 sheet 152,42
+reach_hook left 2 cell 17,58 sheet 155,42
+reach_hook left 3 cell 18,58 sheet 158,42
+reach_hook left 4 cell 19,58 sheet 161,42
+reach_rake down 0 cell 0,59 sheet 104,46
+reach_rake down 1 cell 1,59 sheet 107,46
+reach_rake down 2 cell 2,59 sheet 110,46
+reach_rake down 3 cell 3,59 sheet 113,46
+reach_rake up 0 cell 4,59 sheet 116,46 hand 45 -5,-3
+reach_rake up 1 cell 5,59 sheet 119,46
+reach_rake up 2 cell 6,59 sheet 122,46
+reach_rake up 3 cell 7,59 sheet 125,46
+reach_rake right 0 cell 8,59 sheet 128,46 hand 45 -3,-4
+reach_rake right 1 cell 9,59 sheet 131,46
+reach_rake right 2 cell 10,59 sheet 134,46
+reach_rake right 3 cell 11,59 sheet 137,46
+reach_rake left 0 cell 12,59 sheet 140,46 hand 45 3,-4
+reach_rake left 1 cell 13,59 sheet 143,46
+reach_rake left 2 cell 14,59 sheet 146,46
+reach_rake left 3 cell 15,59 sheet 149,46
+glowy_throw down 0 cell 0,60 sheet 116,15
+glowy_throw down 1 cell 1,60 sheet 119,15
+glowy_throw down 2 cell 2,60 sheet 122,15
+glowy_throw down 3 cell 3,60 sheet 125,15
+glowy_throw up 0 cell 4,60 sheet 128,15 hand 45 4,0
+glowy_throw up 1 cell 5,60 sheet 131,15
+glowy_throw up 2 cell 6,60 sheet 134,15
+glowy_throw up 3 cell 7,60 sheet 137,15
+glowy_throw right 0 cell 8,60 sheet 140,15 hand 45 -2,-3
+glowy_throw right 1 cell 9,60 sheet 143,15
+glowy_throw right 2 cell 10,60 sheet 146,15
+glowy_throw right 3 cell 11,60 sheet 149,15
+glowy_throw left 0 cell 12,60 sheet 152,15 hand 45 2,-3
+glowy_throw left 1 cell 13,60 sheet 155,15
+glowy_throw left 2 cell 14,60 sheet 158,15
+glowy_throw left 3 cell 15,60 sheet 161,15
+glowy_catch down 0 cell 0,61 sheet 164,15
+glowy_catch down 1 cell 1,61 sheet 167,15
+glowy_catch up 0 cell 2,61 sheet 170,15
+glowy_catch up 1 cell 3,61 sheet 173,15
+glowy_catch right 0 cell 4,61 sheet 176,15
+glowy_catch right 1 cell 5,61 sheet 179,15
+glowy_catch left 0 cell 6,61 sheet 182,15
+glowy_catch left 1 cell 7,61 sheet 185,15
+cat_idle down 0 cell 0,62 sheet 0,76
+cat_idle down 1 cell 1,62 sheet 1,76
+cat_idle up 0 cell 2,62 sheet 2,76
+cat_idle up 1 cell 3,62 sheet 3,76
+cat_idle right 0 cell 4,62 sheet 4,76
+cat_idle right 1 cell 5,62 sheet 5,76
+cat_idle left 0 cell 6,62 sheet 6,76
+cat_idle left 1 cell 7,62 sheet 7,76
+cat_move down 0 cell 0,63 sheet 8,76
+cat_move down 1 cell 1,63 sheet 9,76
+cat_move down 2 cell 2,63 sheet 10,76
+cat_move down 3 cell 3,63 sheet 11,76
+cat_move down 4 cell 4,63 sheet 12,76
+cat_move down 5 cell 5,63 sheet 13,76
+cat_move up 0 cell 6,63 sheet 14,76
+cat_move up 1 cell 7,63 sheet 15,76
+cat_move up 2 cell 8,63 sheet 16,76
+cat_move up 3 cell 9,63 sheet 17,76
+cat_move up 4 cell 10,63 sheet 18,76
+cat_move up 5 cell 11,63 sheet 19,76
+cat_move right 0 cell 12,63 sheet 20,76
+cat_move right 1 cell 13,63 sheet 21,76
+cat_move right 2 cell 14,63 sheet 22,76
+cat_move right 3 cell 15,63 sheet 23,76
+cat_move right 4 cell 16,63 sheet 24,76
+cat_move right 5 cell 17,63 sheet 25,76
+cat_move left 0 cell 18,63 sheet 26,76
+cat_move left 1 cell 19,63 sheet 27,76
+cat_move left 2 cell 20,63 sheet 28,76
+cat_move left 3 cell 21,63 sheet 29,76
+cat_move left 4 cell 22,63 sheet 30,76
+cat_move left 5 cell 23,63 sheet 31,76
+cat_aim down 0 cell 0,64 sheet 32,76
+cat_aim down 1 cell 1,64 sheet 33,76
+cat_aim down 2 cell 2,64 sheet 34,76
+cat_aim down 3 cell 3,64 sheet 35,76
+cat_aim down 4 cell 4,64 sheet 36,76
+cat_aim up 0 cell 5,64 sheet 37,76
+cat_aim up 1 cell 6,64 sheet 38,76
+cat_aim up 2 cell 7,64 sheet 39,76
+cat_aim up 3 cell 8,64 sheet 40,76
+cat_aim up 4 cell 9,64 sheet 41,76
+cat_aim right 0 cell 10,64 sheet 42,76
+cat_aim right 1 cell 11,64 sheet 43,76
+cat_aim right 2 cell 12,64 sheet 44,76
+cat_aim right 3 cell 13,64 sheet 45,76
+cat_aim right 4 cell 14,64 sheet 46,76
+cat_aim left 0 cell 15,64 sheet 47,76
+cat_aim left 1 cell 16,64 sheet 48,76
+cat_aim left 2 cell 17,64 sheet 49,76
+cat_aim left 3 cell 18,64 sheet 50,76
+cat_aim left 4 cell 19,64 sheet 51,76
+cat_run down 0 cell 0,65 sheet 52,76
+cat_run down 1 cell 1,65 sheet 55,76
+cat_run down 2 cell 2,65 sheet 58,76
+cat_run down 3 cell 3,65 sheet 61,76
+cat_run down 4 cell 4,65 sheet 64,76
+cat_run down 5 cell 5,65 sheet 67,76
+cat_run up 0 cell 6,65 sheet 70,76
+cat_run up 1 cell 7,65 sheet 73,76
+cat_run up 2 cell 8,65 sheet 76,76
+cat_run up 3 cell 9,65 sheet 79,76
+cat_run up 4 cell 10,65 sheet 82,76
+cat_run up 5 cell 11,65 sheet 85,76
+cat_run right 0 cell 12,65 sheet 88,76
+cat_run right 1 cell 13,65 sheet 91,76
+cat_run right 2 cell 14,65 sheet 94,76
+cat_run right 3 cell 15,65 sheet 97,76
+cat_run right 4 cell 16,65 sheet 100,76
+cat_run right 5 cell 17,65 sheet 103,76
+cat_run left 0 cell 18,65 sheet 106,76
+cat_run left 1 cell 19,65 sheet 109,76
+cat_run left 2 cell 20,65 sheet 112,76
+cat_run left 3 cell 21,65 sheet 115,76
+cat_run left 4 cell 22,65 sheet 118,76
+cat_run left 5 cell 23,65 sheet 121,76
+bow_loose down 0 cell 0,66 sheet 169,98
+bow_loose down 1 cell 1,66 sheet 172,98
+bow_loose down 2 cell 2,66 sheet 175,98
+bow_loose down 3 cell 3,66 sheet 178,98
+bow_loose down 4 cell 4,66 sheet 181,98
+bow_loose down 5 cell 5,66 sheet 184,98
+bow_loose up 0 cell 6,66 sheet 169,100
+bow_loose up 1 cell 7,66 sheet 172,100
+bow_loose up 2 cell 8,66 sheet 175,100
+bow_loose up 3 cell 9,66 sheet 178,100
+bow_loose up 4 cell 10,66 sheet 181,100
+bow_loose up 5 cell 11,66 sheet 184,100
+bow_loose right 0 cell 12,66 sheet 169,102
+bow_loose right 1 cell 13,66 sheet 172,102
+bow_loose right 2 cell 14,66 sheet 175,102
+bow_loose right 3 cell 15,66 sheet 178,102
+bow_loose right 4 cell 16,66 sheet 181,102
+bow_loose right 5 cell 17,66 sheet 184,102
+bow_loose left 0 cell 18,66 sheet 169,104
+bow_loose left 1 cell 19,66 sheet 172,104
+bow_loose left 2 cell 20,66 sheet 175,104
+bow_loose left 3 cell 21,66 sheet 178,104
+bow_loose left 4 cell 22,66 sheet 181,104
+bow_loose left 5 cell 23,66 sheet 184,104
+bow_loose_2 down 0 cell 0,67 sheet 169,106
+bow_loose_2 down 1 cell 1,67 sheet 172,106
+bow_loose_2 down 2 cell 2,67 sheet 175,106
+bow_loose_2 down 3 cell 3,67 sheet 178,106
+bow_loose_2 down 4 cell 4,67 sheet 181,106
+bow_loose_2 down 5 cell 5,67 sheet 184,106
+bow_loose_2 up 0 cell 6,67 sheet 169,108
+bow_loose_2 up 1 cell 7,67 sheet 172,108
+bow_loose_2 up 2 cell 8,67 sheet 175,108
+bow_loose_2 up 3 cell 9,67 sheet 178,108
+bow_loose_2 up 4 cell 10,67 sheet 181,108
+bow_loose_2 up 5 cell 11,67 sheet 184,108
+bow_loose_2 right 0 cell 12,67 sheet 169,110
+bow_loose_2 right 1 cell 13,67 sheet 172,110
+bow_loose_2 right 2 cell 14,67 sheet 175,110
+bow_loose_2 right 3 cell 15,67 sheet 178,110
+bow_loose_2 right 4 cell 16,67 sheet 181,110
+bow_loose_2 right 5 cell 17,67 sheet 184,110
+bow_loose_2 left 0 cell 18,67 sheet 169,112
+bow_loose_2 left 1 cell 19,67 sheet 172,112
+bow_loose_2 left 2 cell 20,67 sheet 175,112
+bow_loose_2 left 3 cell 21,67 sheet 178,112
+bow_loose_2 left 4 cell 22,67 sheet 181,112
+bow_loose_2 left 5 cell 23,67 sheet 184,112
+bow_loose_3 down 0 cell 0,68 sheet 169,114
+bow_loose_3 down 1 cell 1,68 sheet 172,114
+bow_loose_3 down 2 cell 2,68 sheet 175,114
+bow_loose_3 down 3 cell 3,68 sheet 178,114
+bow_loose_3 down 4 cell 4,68 sheet 181,114
+bow_loose_3 down 5 cell 5,68 sheet 184,114
+bow_loose_3 up 0 cell 6,68 sheet 169,116
+bow_loose_3 up 1 cell 7,68 sheet 172,116
+bow_loose_3 up 2 cell 8,68 sheet 175,116
+bow_loose_3 up 3 cell 9,68 sheet 178,116
+bow_loose_3 up 4 cell 10,68 sheet 181,116
+bow_loose_3 up 5 cell 11,68 sheet 184,116
+bow_loose_3 right 0 cell 12,68 sheet 169,118
+bow_loose_3 right 1 cell 13,68 sheet 172,118
+bow_loose_3 right 2 cell 14,68 sheet 175,118
+bow_loose_3 right 3 cell 15,68 sheet 178,118
+bow_loose_3 right 4 cell 16,68 sheet 181,118
+bow_loose_3 right 5 cell 17,68 sheet 184,118
+bow_loose_3 left 0 cell 18,68 sheet 169,120
+bow_loose_3 left 1 cell 19,68 sheet 172,120
+bow_loose_3 left 2 cell 20,68 sheet 175,120
+bow_loose_3 left 3 cell 21,68 sheet 178,120
+bow_loose_3 left 4 cell 22,68 sheet 181,120
+bow_loose_3 left 5 cell 23,68 sheet 184,120
+bow_walk down 0 cell 0,69 sheet 187,98
+bow_walk down 1 cell 1,69 sheet 190,98
+bow_walk down 2 cell 2,69 sheet 193,98
+bow_walk down 3 cell 3,69 sheet 196,98
+bow_walk down 4 cell 4,69 sheet 199,98
+bow_walk down 5 cell 5,69 sheet 202,98
+bow_walk down 6 cell 6,69 sheet 205,98
+bow_walk up 0 cell 7,69 sheet 187,100
+bow_walk up 1 cell 8,69 sheet 190,100
+bow_walk up 2 cell 9,69 sheet 193,100
+bow_walk up 3 cell 10,69 sheet 196,100
+bow_walk up 4 cell 11,69 sheet 199,100
+bow_walk up 5 cell 12,69 sheet 202,100
+bow_walk up 6 cell 13,69 sheet 205,100
+bow_walk right 0 cell 14,69 sheet 187,102
+bow_walk right 1 cell 15,69 sheet 190,102
+bow_walk right 2 cell 16,69 sheet 193,102
+bow_walk right 3 cell 17,69 sheet 196,102
+bow_walk right 4 cell 18,69 sheet 199,102
+bow_walk right 5 cell 19,69 sheet 202,102
+bow_walk right 6 cell 20,69 sheet 205,102
+bow_walk left 0 cell 21,69 sheet 187,104
+bow_walk left 1 cell 22,69 sheet 190,104
+bow_walk left 2 cell 23,69 sheet 193,104
+bow_walk left 3 cell 24,69 sheet 196,104
+bow_walk left 4 cell 25,69 sheet 199,104
+bow_walk left 5 cell 26,69 sheet 202,104
+bow_walk left 6 cell 27,69 sheet 205,104
+bow_walk_2 down 0 cell 0,70 sheet 187,106
+bow_walk_2 down 1 cell 1,70 sheet 190,106
+bow_walk_2 down 2 cell 2,70 sheet 193,106
+bow_walk_2 down 3 cell 3,70 sheet 196,106
+bow_walk_2 down 4 cell 4,70 sheet 199,106
+bow_walk_2 down 5 cell 5,70 sheet 202,106
+bow_walk_2 down 6 cell 6,70 sheet 205,106
+bow_walk_2 up 0 cell 7,70 sheet 187,108
+bow_walk_2 up 1 cell 8,70 sheet 190,108
+bow_walk_2 up 2 cell 9,70 sheet 193,108
+bow_walk_2 up 3 cell 10,70 sheet 196,108
+bow_walk_2 up 4 cell 11,70 sheet 199,108
+bow_walk_2 up 5 cell 12,70 sheet 202,108
+bow_walk_2 up 6 cell 13,70 sheet 205,108
+bow_walk_2 right 0 cell 14,70 sheet 187,110
+bow_walk_2 right 1 cell 15,70 sheet 190,110
+bow_walk_2 right 2 cell 16,70 sheet 193,110
+bow_walk_2 right 3 cell 17,70 sheet 196,110
+bow_walk_2 right 4 cell 18,70 sheet 199,110
+bow_walk_2 right 5 cell 19,70 sheet 202,110
+bow_walk_2 right 6 cell 20,70 sheet 205,110
+bow_walk_2 left 0 cell 21,70 sheet 187,112
+bow_walk_2 left 1 cell 22,70 sheet 190,112
+bow_walk_2 left 2 cell 23,70 sheet 193,112
+bow_walk_2 left 3 cell 24,70 sheet 196,112
+bow_walk_2 left 4 cell 25,70 sheet 199,112
+bow_walk_2 left 5 cell 26,70 sheet 202,112
+bow_walk_2 left 6 cell 27,70 sheet 205,112
+bow_walk_3 down 0 cell 0,71 sheet 187,114
+bow_walk_3 down 1 cell 1,71 sheet 190,114
+bow_walk_3 down 2 cell 2,71 sheet 193,114
+bow_walk_3 down 3 cell 3,71 sheet 196,114
+bow_walk_3 down 4 cell 4,71 sheet 199,114
+bow_walk_3 down 5 cell 5,71 sheet 202,114
+bow_walk_3 down 6 cell 6,71 sheet 205,114
+bow_walk_3 up 0 cell 7,71 sheet 187,116
+bow_walk_3 up 1 cell 8,71 sheet 190,116
+bow_walk_3 up 2 cell 9,71 sheet 193,116
+bow_walk_3 up 3 cell 10,71 sheet 196,116
+bow_walk_3 up 4 cell 11,71 sheet 199,116
+bow_walk_3 up 5 cell 12,71 sheet 202,116
+bow_walk_3 up 6 cell 13,71 sheet 205,116
+bow_walk_3 right 0 cell 14,71 sheet 187,118
+bow_walk_3 right 1 cell 15,71 sheet 190,118
+bow_walk_3 right 2 cell 16,71 sheet 193,118
+bow_walk_3 right 3 cell 17,71 sheet 196,118
+bow_walk_3 right 4 cell 18,71 sheet 199,118
+bow_walk_3 right 5 cell 19,71 sheet 202,118
+bow_walk_3 right 6 cell 20,71 sheet 205,118
+bow_walk_3 left 0 cell 21,71 sheet 187,120
+bow_walk_3 left 1 cell 22,71 sheet 190,120
+bow_walk_3 left 2 cell 23,71 sheet 193,120
+bow_walk_3 left 3 cell 24,71 sheet 196,120
+bow_walk_3 left 4 cell 25,71 sheet 199,120
+bow_walk_3 left 5 cell 26,71 sheet 202,120
+bow_walk_3 left 6 cell 27,71 sheet 205,120
+bow_idle down 0 cell 0,72 sheet 104,82
+bow_idle down 1 cell 1,72 sheet 106,82
+bow_idle up 0 cell 2,72 sheet 104,84
+bow_idle up 1 cell 3,72 sheet 106,84
+bow_idle right 0 cell 4,72 sheet 104,86
+bow_idle right 1 cell 5,72 sheet 106,86
+bow_idle left 0 cell 6,72 sheet 104,88
+bow_idle left 1 cell 7,72 sheet 106,88
+bow_idle_2 down 0 cell 0,73 sheet 104,90
+bow_idle_2 down 1 cell 1,73 sheet 106,90
+bow_idle_2 up 0 cell 2,73 sheet 104,92
+bow_idle_2 up 1 cell 3,73 sheet 106,92
+bow_idle_2 right 0 cell 4,73 sheet 104,94
+bow_idle_2 right 1 cell 5,73 sheet 106,94
+bow_idle_2 left 0 cell 6,73 sheet 104,96
+bow_idle_2 left 1 cell 7,73 sheet 106,96
+bow_idle_3 down 0 cell 0,74 sheet 104,98
+bow_idle_3 down 1 cell 1,74 sheet 106,98
+bow_idle_3 up 0 cell 2,74 sheet 104,100
+bow_idle_3 up 1 cell 3,74 sheet 106,100
+bow_idle_3 right 0 cell 4,74 sheet 104,102
+bow_idle_3 right 1 cell 5,74 sheet 106,102
+bow_idle_3 left 0 cell 6,74 sheet 104,104
+bow_idle_3 left 1 cell 7,74 sheet 106,104
+bow_move down 0 cell 0,75 sheet 108,82
+bow_move down 1 cell 1,75 sheet 110,82
+bow_move down 2 cell 2,75 sheet 112,82
+bow_move down 3 cell 3,75 sheet 114,82
+bow_move down 4 cell 4,75 sheet 116,82
+bow_move down 5 cell 5,75 sheet 118,82
+bow_move up 0 cell 6,75 sheet 108,84
+bow_move up 1 cell 7,75 sheet 110,84
+bow_move up 2 cell 8,75 sheet 112,84
+bow_move up 3 cell 9,75 sheet 114,84
+bow_move up 4 cell 10,75 sheet 116,84
+bow_move up 5 cell 11,75 sheet 118,84
+bow_move right 0 cell 12,75 sheet 108,86
+bow_move right 1 cell 13,75 sheet 110,86
+bow_move right 2 cell 14,75 sheet 112,86
+bow_move right 3 cell 15,75 sheet 114,86
+bow_move right 4 cell 16,75 sheet 116,86
+bow_move right 5 cell 17,75 sheet 118,86
+bow_move left 0 cell 18,75 sheet 108,88
+bow_move left 1 cell 19,75 sheet 110,88
+bow_move left 2 cell 20,75 sheet 112,88
+bow_move left 3 cell 21,75 sheet 114,88
+bow_move left 4 cell 22,75 sheet 116,88
+bow_move left 5 cell 23,75 sheet 118,88
+bow_move_2 down 0 cell 0,76 sheet 108,90
+bow_move_2 down 1 cell 1,76 sheet 110,90
+bow_move_2 down 2 cell 2,76 sheet 112,90
+bow_move_2 down 3 cell 3,76 sheet 114,90
+bow_move_2 down 4 cell 4,76 sheet 116,90
+bow_move_2 down 5 cell 5,76 sheet 118,90
+bow_move_2 up 0 cell 6,76 sheet 108,92
+bow_move_2 up 1 cell 7,76 sheet 110,92
+bow_move_2 up 2 cell 8,76 sheet 112,92
+bow_move_2 up 3 cell 9,76 sheet 114,92
+bow_move_2 up 4 cell 10,76 sheet 116,92
+bow_move_2 up 5 cell 11,76 sheet 118,92
+bow_move_2 right 0 cell 12,76 sheet 108,94
+bow_move_2 right 1 cell 13,76 sheet 110,94
+bow_move_2 right 2 cell 14,76 sheet 112,94
+bow_move_2 right 3 cell 15,76 sheet 114,94
+bow_move_2 right 4 cell 16,76 sheet 116,94
+bow_move_2 right 5 cell 17,76 sheet 118,94
+bow_move_2 left 0 cell 18,76 sheet 108,96
+bow_move_2 left 1 cell 19,76 sheet 110,96
+bow_move_2 left 2 cell 20,76 sheet 112,96
+bow_move_2 left 3 cell 21,76 sheet 114,96
+bow_move_2 left 4 cell 22,76 sheet 116,96
+bow_move_2 left 5 cell 23,76 sheet 118,96
+bow_move_3 down 0 cell 0,77 sheet 108,98
+bow_move_3 down 1 cell 1,77 sheet 110,98
+bow_move_3 down 2 cell 2,77 sheet 112,98
+bow_move_3 down 3 cell 3,77 sheet 114,98
+bow_move_3 down 4 cell 4,77 sheet 116,98
+bow_move_3 down 5 cell 5,77 sheet 118,98
+bow_move_3 up 0 cell 6,77 sheet 108,100
+bow_move_3 up 1 cell 7,77 sheet 110,100
+bow_move_3 up 2 cell 8,77 sheet 112,100
+bow_move_3 up 3 cell 9,77 sheet 114,100
+bow_move_3 up 4 cell 10,77 sheet 116,100
+bow_move_3 up 5 cell 11,77 sheet 118,100
+bow_move_3 right 0 cell 12,77 sheet 108,102
+bow_move_3 right 1 cell 13,77 sheet 110,102
+bow_move_3 right 2 cell 14,77 sheet 112,102
+bow_move_3 right 3 cell 15,77 sheet 114,102
+bow_move_3 right 4 cell 16,77 sheet 116,102
+bow_move_3 right 5 cell 17,77 sheet 118,102
+bow_move_3 left 0 cell 18,77 sheet 108,104
+bow_move_3 left 1 cell 19,77 sheet 110,104
+bow_move_3 left 2 cell 20,77 sheet 112,104
+bow_move_3 left 3 cell 21,77 sheet 114,104
+bow_move_3 left 4 cell 22,77 sheet 116,104
+bow_move_3 left 5 cell 23,77 sheet 118,104
+bow_hurt down 0 cell 0,78 sheet 120,82
+bow_hurt up 0 cell 1,78 sheet 120,84
+bow_hurt right 0 cell 2,78 sheet 120,86
+bow_hurt left 0 cell 3,78 sheet 120,88
+bow_hurt_2 down 0 cell 0,79 sheet 120,90
+bow_hurt_2 up 0 cell 1,79 sheet 120,92
+bow_hurt_2 right 0 cell 2,79 sheet 120,94
+bow_hurt_2 left 0 cell 3,79 sheet 120,96
+bow_hurt_3 down 0 cell 0,80 sheet 120,98
+bow_hurt_3 up 0 cell 1,80 sheet 120,100
+bow_hurt_3 right 0 cell 2,80 sheet 120,102
+bow_hurt_3 left 0 cell 3,80 sheet 120,104
+bow_hurt_flash down 0 cell 0,81 sheet 122,82
+bow_hurt_flash up 0 cell 1,81 sheet 122,84
+bow_hurt_flash right 0 cell 2,81 sheet 122,86
+bow_hurt_flash left 0 cell 3,81 sheet 122,88
+bow_hurt_flash_2 down 0 cell 0,82 sheet 122,90
+bow_hurt_flash_2 up 0 cell 1,82 sheet 122,92
+bow_hurt_flash_2 right 0 cell 2,82 sheet 122,94
+bow_hurt_flash_2 left 0 cell 3,82 sheet 122,96
+bow_hurt_flash_3 down 0 cell 0,83 sheet 122,98
+bow_hurt_flash_3 up 0 cell 1,83 sheet 122,100
+bow_hurt_flash_3 right 0 cell 2,83 sheet 122,102
+bow_hurt_flash_3 left 0 cell 3,83 sheet 122,104
+bow_run down 0 cell 0,84 sheet 124,82
+bow_run down 1 cell 1,84 sheet 126,82
+bow_run down 2 cell 2,84 sheet 128,82
+bow_run down 3 cell 3,84 sheet 130,82
+bow_run down 4 cell 4,84 sheet 132,82
+bow_run down 5 cell 5,84 sheet 134,82
+bow_run up 0 cell 6,84 sheet 124,84
+bow_run up 1 cell 7,84 sheet 126,84
+bow_run up 2 cell 8,84 sheet 128,84
+bow_run up 3 cell 9,84 sheet 130,84
+bow_run up 4 cell 10,84 sheet 132,84
+bow_run up 5 cell 11,84 sheet 134,84
+bow_run right 0 cell 12,84 sheet 124,86
+bow_run right 1 cell 13,84 sheet 126,86
+bow_run right 2 cell 14,84 sheet 128,86
+bow_run right 3 cell 15,84 sheet 130,86
+bow_run right 4 cell 16,84 sheet 132,86
+bow_run right 5 cell 17,84 sheet 134,86
+bow_run left 0 cell 18,84 sheet 124,88
+bow_run left 1 cell 19,84 sheet 126,88
+bow_run left 2 cell 20,84 sheet 128,88
+bow_run left 3 cell 21,84 sheet 130,88
+bow_run left 4 cell 22,84 sheet 132,88
+bow_run left 5 cell 23,84 sheet 134,88
+bow_run_2 down 0 cell 0,85 sheet 124,90
+bow_run_2 down 1 cell 1,85 sheet 126,90
+bow_run_2 down 2 cell 2,85 sheet 128,90
+bow_run_2 down 3 cell 3,85 sheet 130,90
+bow_run_2 down 4 cell 4,85 sheet 132,90
+bow_run_2 down 5 cell 5,85 sheet 134,90
+bow_run_2 up 0 cell 6,85 sheet 124,92
+bow_run_2 up 1 cell 7,85 sheet 126,92
+bow_run_2 up 2 cell 8,85 sheet 128,92
+bow_run_2 up 3 cell 9,85 sheet 130,92
+bow_run_2 up 4 cell 10,85 sheet 132,92
+bow_run_2 up 5 cell 11,85 sheet 134,92
+bow_run_2 right 0 cell 12,85 sheet 124,94
+bow_run_2 right 1 cell 13,85 sheet 126,94
+bow_run_2 right 2 cell 14,85 sheet 128,94
+bow_run_2 right 3 cell 15,85 sheet 130,94
+bow_run_2 right 4 cell 16,85 sheet 132,94
+bow_run_2 right 5 cell 17,85 sheet 134,94
+bow_run_2 left 0 cell 18,85 sheet 124,96
+bow_run_2 left 1 cell 19,85 sheet 126,96
+bow_run_2 left 2 cell 20,85 sheet 128,96
+bow_run_2 left 3 cell 21,85 sheet 130,96
+bow_run_2 left 4 cell 22,85 sheet 132,96
+bow_run_2 left 5 cell 23,85 sheet 134,96
+bow_run_3 down 0 cell 0,86 sheet 124,98
+bow_run_3 down 1 cell 1,86 sheet 126,98
+bow_run_3 down 2 cell 2,86 sheet 128,98
+bow_run_3 down 3 cell 3,86 sheet 130,98
+bow_run_3 down 4 cell 4,86 sheet 132,98
+bow_run_3 down 5 cell 5,86 sheet 134,98
+bow_run_3 up 0 cell 6,86 sheet 124,100
+bow_run_3 up 1 cell 7,86 sheet 126,100
+bow_run_3 up 2 cell 8,86 sheet 128,100
+bow_run_3 up 3 cell 9,86 sheet 130,100
+bow_run_3 up 4 cell 10,86 sheet 132,100
+bow_run_3 up 5 cell 11,86 sheet 134,100
+bow_run_3 right 0 cell 12,86 sheet 124,102
+bow_run_3 right 1 cell 13,86 sheet 126,102
+bow_run_3 right 2 cell 14,86 sheet 128,102
+bow_run_3 right 3 cell 15,86 sheet 130,102
+bow_run_3 right 4 cell 16,86 sheet 132,102
+bow_run_3 right 5 cell 17,86 sheet 134,102
+bow_run_3 left 0 cell 18,86 sheet 124,104
+bow_run_3 left 1 cell 19,86 sheet 126,104
+bow_run_3 left 2 cell 20,86 sheet 128,104
+bow_run_3 left 3 cell 21,86 sheet 130,104
+bow_run_3 left 4 cell 22,86 sheet 132,104
+bow_run_3 left 5 cell 23,86 sheet 134,104

@@ -5,7 +5,7 @@ const kit = @import("../kit.zig");
 const cane = @import("cane.zig");
 const parts = @import("parts.zig");
 const scenery = @import("scenery.zig");
-const ease = @import("engine:ease.zig");
+const great = @import("cyborg_drawn").great;
 
 const Beat = scenery.Beat;
 const Fx = scenery.Fx;
@@ -80,7 +80,7 @@ fn opens_in(comptime tag: []const u8, comptime foe: usize) [1]Fx {
     return .{.{
         .at = .{ tag, 3 },
         .on = .{ .foe = .{ foe, 2, 0 } },
-        .what = .{ .flower = .{ .leaves = 5, .size = 0.8 } },
+        .what = .{ .flower = .{ .seed = 0 } },
         .behind = true,
     }};
 }
@@ -223,19 +223,10 @@ pub fn heavy_3(cast: kit.Cast, out: []Canvas) !void {
 
 // five drops melted: an umbrella of light, shut as it goes through the first foe, open in the last
 fn great_one(play: scenery.Play, c: Canvas, t: usize) !void {
-    var layer = play.layer;
-    layer.remap = &cane.of_light;
-    if (play.age(t, .{ "shut", -3 })) |age| if (age < 10) {
-        const end = cane.tip(play.states[t].look);
-        for (0..5) |k| {
-            const far = 13 * (1 - ease.out(.cubic, float(age) / 9)) + 1;
-            const aim = float(k) * 72 + float(age) * 26;
-            const p = kit.polar(end, aim, far);
-            const q = kit.polar(end, aim - 34, far + 2);
-            kit.bar(play.layer, q, p, 0.8, 2.2, &.{ .snow, .sky });
-        }
-        kit.lay(c, play.layer, .navy, 63);
-    };
+    var scratch = cane.whole(c);
+    if (play.age(t, .{ "shut", -3 })) |age| great.melts(c, &scratch, cane.tip(
+        play.states[t].look,
+    ), age);
     const age = play.age(t, .{ "pay", 1 }) orelse return;
     if (age > 19) return;
     const from = cane.tip(play.states[play.when(.{ "pay", 1 })].look);
@@ -243,42 +234,7 @@ fn great_one(play: scenery.Play, c: Canvas, t: usize) !void {
     const u = @min(1, float(age + 1) / 9);
     const shove = play.foe(2, t).x - goal;
     const x = from[0] - 10 + (goal - 31 - from[0]) * u + @max(0, shove);
-    const at = [2]f64{ x, from[1] };
-    if (age < 9) {
-        for ([_]f64{ -5, 5 }, 0..) |row, k| {
-            const cut = 5 + 9 * kit.noise(k + age, 4);
-            const tail = [2]f64{ x - cut, at[1] + row };
-            kit.bar(play.layer, tail, .{ x + 5, at[1] + row }, 0.6, 1.4, &.{.sky});
-        }
-        layer.remap = &cane.of_white_light;
-        cane.draw(layer, .{
-            .at = at,
-            .aim = 0,
-            .open = 0.2,
-            .turn = float(age) * 0.7,
-            .size = 1.5,
-        });
-        kit.lay(c, play.layer, .navy, 63);
-        return;
-    }
-    // it saws at him: open, wide, three bites, then it breaks into spans
-    const now = float(age - 9);
-    const seen = age < 19;
-    if (seen) {
-        const wide = ease.out(.cubic, @min(1, (now + 1) / 3));
-        cane.opened_light(play.layer, at, 19 * wide + @sin(now * 1.6), 25 - 5 * wide, now * 0.16);
-        if (age > 16) kit.tear(play.layer, float(age - 16) * 0.22, age);
-        kit.lay(c, play.layer, .navy, ground + 3);
-    }
-    if (age >= 18) {
-        const lit = ease.out(.cubic, float(age - 17) / 7);
-        for (0..7) |k| {
-            const aim = -75 + float(k) * 25;
-            const root = [2]f64{ at[0] + 8, at[1] };
-            const a = kit.polar(root, aim, 8 + 18 * lit);
-            const b = kit.polar(root, aim, 8 + 18 * lit + 11 * (1 - lit) + 2);
-            kit.bar(play.layer, a, b, 3.4 * (1.1 - lit), 0.6, &.{ .snow, .sky });
-        }
-        kit.lay(c, play.layer, .navy, 63);
-    }
+    const way: great.Way = .{ .at = .{ x, from[1] }, .along = .{ 1, 0 } };
+    if (age < 9) return great.flies(c, &scratch, way, age);
+    great.saws(c, &scratch, way, age - 9, ground + 3);
 }

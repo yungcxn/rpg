@@ -8,6 +8,9 @@ const Player = @import("../Player.zig");
 const player_pace = @import("pace.zig");
 const base_ink = @import("../art/base/ink.zig");
 const art_player = @import("../art/player.zig");
+const player_pack = @import("../art/player/pack.zig");
+const stored = @import("../art/base/stored.zig");
+const fight_blade = @import("../view/fight/blade.zig");
 const blade_room = @import("blade_room");
 const base_sheet = @import("../art/base/sheet.zig");
 const art_form_wolf = @import("../art/form/wolf.zig");
@@ -113,25 +116,35 @@ test "a swing shows wind up, then the lunge through slash and contact, then reco
     }
 }
 
-test "a wide or tall strip's body grows around the same feet and center" {
+test "a level's body stands on the figure's feet, a wide or tall strip's grows around them" {
     const testing = std.testing;
     var player = Player.init(fixed.from_px(.{ 100, 100 }));
-    player.mode = .attack;
-    player.dir = .right;
-    const sprite = player_look.sprite(&player);
-    const b = player_look.drawn(&player, sprite);
-    const w = @as(layout.Size, @bitCast(b.size)).w;
-    try testing.expectEqual(art_player.swing.get(.right).w, w);
-    try testing.expect(w > 1);
-    const wf: f32 = @floatFromInt(w);
-    const drawn_middle = b.x + wf * layout.tile_px / 2;
-    try testing.expectEqual(sprite.x + layout.tile_px / 2, drawn_middle);
-    try testing.expectEqual(sprite.y, b.y);
+    const levels = player_pack.levels;
+    const at = stored.stand(player_look.sprite(&player));
+    for ([_]Player.Mode{ .idle, .walk, .run, .roll, .attack }) |mode| {
+        for (std.enums.values(SheetStrip.Dir)) |dir| {
+            var bodies: [levels]?u16 = undefined;
+            for (&bodies, 1..) |*body, level| {
+                player.mode = mode;
+                player.dir = dir;
+                player.level = @intCast(level);
+                const drawn = player_look.drawn(&player, player_look.sprite(&player));
+                const size: layout.Size = @bitCast(drawn.size);
+                const middle = drawn.x + @as(f32, @floatFromInt(size.w)) * layout.tile_px / 2;
+                const bottom = drawn.y + @as(f32, @floatFromInt(size.h)) * layout.tile_px;
+                try testing.expectEqual(at[0], middle + @as(f32, @floatFromInt(size.feet_x)));
+                try testing.expectEqual(at[1], bottom - @as(f32, @floatFromInt(size.feet_up)));
+                body.* = layout.body_of(drawn);
+                try testing.expect(body.* != null);
+            }
+            // each level is another man to look at
+            for (bodies[1..], bodies[0 .. levels - 1]) |one, before| {
+                try testing.expect(one.? != before.?);
+            }
+        }
+    }
+    player.level = 1;
     player.mode = .idle;
-    try testing.expectEqual(
-        player_look.sprite(&player),
-        player_look.drawn(&player, player_look.sprite(&player)),
-    );
     player.form = .wolf;
     const ws = player_look.sprite(&player);
     const wb = player_look.drawn(&player, ws);
@@ -145,6 +158,54 @@ test "a wide or tall strip's body grows around the same feet and center" {
         ws.x + layout.tile_px,
         wb.x + @as(f32, @floatFromInt(size.w)) * layout.tile_px / 2,
     );
+}
+
+test "every frame of every strip of his has a body at every level, his hands reach out from 3" {
+    const testing = std.testing;
+    @setEvalBranchQuota(10_000);
+    var strips: std.ArrayList(SheetStrip.Strips) = .empty;
+    defer strips.deinit(testing.allocator);
+    inline for (.{ "idle", "move", "run", "roll", "hurt", "hurt_flash" }) |name| {
+        try strips.append(testing.allocator, @field(art_player.look, name));
+        for (art_player.ebur.in_hand) |look| {
+            try strips.append(testing.allocator, @field(look, name));
+        }
+    }
+    try strips.appendSlice(testing.allocator, &art_player.arcs.values);
+    try strips.appendSlice(testing.allocator, &.{
+        art_player.held,            art_player.lift,
+        art_player.carry,           art_player.throw,
+        art_player.read_fire,       art_player.read_thunder,
+        art_player.read_glove,      art_player.kitty.idle_body,
+        art_player.kitty.move_body, art_player.kitty.aim_body,
+        art_player.kitty.run_body,  art_player.ebur.loose,
+        art_player.ebur.walk,
+    });
+    for (std.enums.values(SheetStrip.Dir)) |dir| for (strips.items) |list| {
+        const strip = list.get(dir);
+        for (0..strip.frames) |frame| for (1..player_pack.levels + 1) |level| {
+            const tile: layout.Cell = @bitCast(strip.cell(@intCast(frame)));
+            const shown = player_pack.table.shown(@intCast(level), .{ tile.tx, tile.ty }) orelse
+                return error.NoBody;
+            if (level < 3) try testing.expectEqual(player_pack.Reach{}, shown.reach);
+        };
+    };
+}
+
+test "in a wide coat the blade goes out with the hand that holds it" {
+    const testing = std.testing;
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
+    player.mode = .attack;
+    player.dir = .up;
+    player.move = .light2;
+    const figure = player_look.sprite(&player);
+    const at_first = fight_blade.held(&player, 0, figure).?;
+    player.level = 5;
+    const hand = player_look.reach(&player).hand;
+    try testing.expectEqual([2]i8{ -3, 2 }, hand);
+    const at_last = fight_blade.held(&player, 0, figure).?;
+    try testing.expectEqual(at_first.x + @as(f32, @floatFromInt(hand[0])), at_last.x);
+    try testing.expectEqual(at_first.y + @as(f32, @floatFromInt(hand[1])), at_last.y);
 }
 
 test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its claws" {

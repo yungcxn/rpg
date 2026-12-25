@@ -6,7 +6,7 @@ const cyborg_ink = @import("../../../cyborg/ink.zig");
 const Scratch = @import("../../../cyborg/Scratch.zig");
 const body_ink = @import("../../body_ink.zig");
 const pirate_crew_pack = @import("../../crew_pack.zig");
-const number = @import("../number.zig");
+const number = @import("../../../../base/number.zig");
 
 const Color = palette.Color;
 const float = cyborg_ink.float;

@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const trig = @import("engine:trig.zig");
-const number = @import("../number.zig");
+const number = @import("../../../../base/number.zig");
 const Scrap = @This();
 
 pub const Kind = enum(u8) {

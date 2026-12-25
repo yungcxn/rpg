@@ -40,6 +40,7 @@ const roll_frames = art_player.roll.get(.down).frames;
 pub const roll_ticks: u32 = roll_frames * roll_frame_ticks;
 const roll_frame_ticks = 3;
 const invulnerable_from_tick = 3;
+// at his first level, a tick later with each
 const invulnerable_to_tick = 20;
 pub const walk_frame_ticks = 8;
 pub const run_frame_ticks = 5;
@@ -189,6 +190,7 @@ ledge_hop: ?Hop = null,
 // held by a mob (player/Grip.zig, a hook): no input acts
 grip: ?Held = null,
 form: fight_form.Id = .human,
+level: u3 = 1,
 scariness: u3 = 0,
 // the vampire's body level, 1 the first (0: no tree told yet, drawn as the first)
 coat: u3 = 0,
@@ -1205,7 +1207,7 @@ pub fn invulnerable(self: *const Player) bool {
     if (self.mode == .attack) return self.spec().invulnerable;
     if (self.mode == .roll and self.shape().misty) return true;
     const in_window = self.mode_ticks >= invulnerable_from_tick and
-        self.mode_ticks < invulnerable_to_tick;
+        self.mode_ticks < invulnerable_to_tick + @as(u32, self.level) - 1;
     return self.mode == .roll and in_window;
 }
 

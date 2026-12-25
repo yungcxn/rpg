@@ -1,6 +1,7 @@
 //! the pirate beside his body: the water, the loose hat and his fist over it while he changes hats
 
 const std = @import("std");
+const stored = @import("../../art/base/stored.zig");
 const Game = @import("../../Game.zig");
 const Sorted = @import("engine:Sorted.zig");
 const pirate_pack = @import("../../art/form/pirate/pack.zig");
@@ -42,10 +43,10 @@ pub fn add(
     if (loose == pirate_pack.no_body) return;
     const foot = table.hat_foot[hat][level][facing][frame];
     const front = feet_key + key_bias.sword_front;
-    sorted.add_keyed(player_form_pirate.standing(at, loose, foot, flip), front);
+    sorted.add_keyed(stored.standing(at, loose, foot, flip), front);
     const fist = table.fist[facing][frame];
     const fist_foot = table.fist_foot[facing][frame];
-    sorted.add_keyed(player_form_pirate.standing(at, fist, fist_foot, flip), front);
+    sorted.add_keyed(stored.standing(at, fist, fist_foot, flip), front);
 }
 
 // it lies flat on the ground, under him and whatever stands there
@@ -53,14 +54,14 @@ fn add_pool(sorted: *Sorted, dir: SheetStrip.Dir, frame: usize, at: [2]f32) void
     const facing: usize = @backingInt(player_form_pirate.facing(dir));
     const body = pirate_pack.table.pool[facing][frame];
     const foot = pirate_pack.table.pool_foot[facing][frame];
-    const pool = player_form_pirate.standing(at, body, foot, dir == .left);
+    const pool = stored.standing(at, body, foot, dir == .left);
     sorted.add_ground(cell.flat(pool));
 }
 
 // the ground his drawn body stands on
 fn feet_of(body: layout.Sprite) [2]f32 {
     const size: layout.Size = @bitCast(body.size);
-    const corner = player_form_pirate.stand(body);
+    const corner = stored.stand(body);
     return .{
         corner[0] + @as(f32, @floatFromInt(size.feet_x)),
         corner[1] - @as(f32, @floatFromInt(size.feet_up)),

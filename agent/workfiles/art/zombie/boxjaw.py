@@ -6,7 +6,7 @@ import coffin as K
 from coffin import SIZE, solid_, spin
 N = {1: 2, 2: 3, 3: 4}; BITES = {1: 2, 2: 3, 3: 4}; FEAR = {1: 1, 2: 2, 3: 3}; REACH = {1: 58, 2: 72, 3: 88}
 UPPER, FORE = {1: 38, 2: 42, 3: 48}, {1: 24, 2: 29, 3: 35}
-SKIN = {1: ('Wep', 'p', 's'), 2: ('ybn', 'n', 'W'), 3: ('bnk', 'n', 'W')}      # lit to dark, the joint, the nails
+SKIN = {1: ('euw', 'w', 's'), 2: ('uwn', 'n', 's'), 3: ('Wsu', 's', 'k')}      # lit to dark, the joint, the nails: dead flesh, rotted flesh off the bone, bare bone
 GREY = dict(r='b', o='y', s='W', u='b', w='n')       # stiff with fear: every warm colour gone out of it
 FACE = dict(right=(.42, .91, 0), down=(0, 1, 0), up=(.3, -.95, 0))
 def wide(L): return SIZE[L][1]
@@ -26,19 +26,36 @@ class Limb:
         v = min(F + U - .5, d * ((1.3, 1.2) if L == 1 else (1.22, 1.13, 1.07, 1.03))[s.n] + 1)
         if v <= F + 2: el = None
         else: p, q = joint(a, b, max(1.5, v - F), F, 1), joint(a, b, max(1.5, v - F), F, -1); el = p if p[1] < q[1] else q
-        W = {1: 3.4, 2: 3.8, 3: 4.4}[L]
-        def limb(p, q, w0, w1):
-            n = max(1, round(math.dist(p, q) * 2)); ux, uy = (q[0] - p[0]) / (n / 2 or 1), (q[1] - p[1]) / (n / 2 or 1); nx, ny = (-uy, ux) if ux >= 0 else (uy, -ux)
+        W = {1: 4.4, 2: 4.8, 3: 4.6}[L]
+        def limb(p, q, part):                        # flesh swells and thins, is torn at its edge; bone is a shaft between two knobs, two of them below the elbow
+            m = math.dist(p, q); n = max(1, round(m * 2)); ux, uy = (q[0] - p[0]) / (m or 1), (q[1] - p[1]) / (m or 1); nx, ny = (-uy, ux) if ux >= 0 else (uy, -ux); bow = min(2.2, m * .06) * (-1 if part else 1)
+            def at(t, k): o = bow * math.sin(t * math.pi) + k; return round(lerp(p[0], q[0], t) + nx * o), round(lerp(p[1], q[1], t) + ny * o)
             for i in range(n + 1):
-                t = i / n; w = lerp(w0, w1, t) * (1 + .16 * math.cos(t * math.tau)); k = -w / 2
-                while k <= w / 2: g[round(lerp(p[0], q[0], t) + nx * k), round(lerp(p[1], q[1], t) + ny * k)] = lit[0] if k < -w * .18 else lit[1] if k < w * .22 else lit[2]; k += .5
+                t = i / n; along = round(i / 2)
+                if L < 3:
+                    w = W * ((.78 + .3 * math.sin(math.pi * min(1, t * 1.15))) if not part else (1.06 * math.sin(math.pi * (.28 + .5 * t)) ** 1.2 if t < .6 else lerp(.84, .5, (t - .6) / .4))); w += (soft(along * 1.7, 0, s.n + 5 * part) - .5) * (1.0 if L == 1 else 2.0); k = -w / 2
+                    bare = L == 2 and soft(along * .7, 9, 3 + s.n + part) > .64      # here it is off the bone
+                    while k <= w / 2:
+                        c = lit[0] if k < -w * .2 else lit[1] if k < w * .24 else lit[2]
+                        if L == 1 and noise2(along, round(k), s.n) > .93: c = 'w'
+                        if bare: c = 's' if abs(k) < 1 else 'n' if k > 0 else lit[2]
+                        g[at(t, k)] = c; k += .5
+                else:
+                    knob = max(0, 1 - min(t, 1 - t) * m / 3.2); sh = (((-1.5 - knob * .3, 1.0), (1.5 + knob * .3, 1.0)) if part and .1 < t < .92 else ((0, 1.7 + 2.6 * knob),))
+                    if part and .1 < t < .92: g[at(t, 0)] = 'k'
+                    for o, w in sh:
+                        k = -w / 2
+                        while k <= w / 2: g[at(t, o + k)] = 'W' if k < 0 or w <= 1 and o < 0 else 's' if w <= 1 or k < w * .3 else 'u'; k += .5
+                    if noise2(along // 3, 4, s.n + part) > .74: g[at(t, 2.4)] = 'n'; g[at(t, 1.4)] = 'n'      # sinew that still hangs on it
         if el:
-            limb(a, el, W, W * .8)
-            if L == 1: [g.__setitem__(q, 'w' if (q[0] + q[1]) % 4 else 'u') for q in list(g) if math.dist(q, a) < 9 + 2 * noise2(q[0], 3)]      # what is left of a sleeve
-        limb(el or a, b, W * .8, W * .62)
+            limb(a, el, 0)
+            if L == 1: [g.__setitem__(q, 'n' if (q[0] + q[1]) % 4 else 'w') for q in list(g) if math.dist(q, a) < 12 + 5 * noise2(q[0], 3)]      # what is left of a sleeve, torn
+            if L == 2: [g.__setitem__(q, 'n') for q in list(g) if math.dist(q, a) < 5 + 7 * noise2(q[0], 3)]
+        limb(el or a, b, 1)
         if el:                                       # the elbow is a bone under skin
-            for x in (-1, 0, 1):
-                for y in (-1, 0, 1): g[round(el[0]) + x, round(el[1]) + y] = jn if x + y > 0 else lit[0]
+            for x in range(-2, 3):
+                for y in range(-2, 3):
+                    if math.hypot(x, y) < 2.3: g[round(el[0]) + x, round(el[1]) + y] = jn if x + y > 1 else 's' if L > 1 or x + y < -1 else lit[0]
         o = el or a; h = math.atan2(b[1] - o[1], b[0] - o[0]); R = {1: 5, 2: 6.5, 3: 8}[L]
         for x in range(-2, 3):
             for y in range(-2, 3):
@@ -63,13 +80,13 @@ class Jaw(Act):
     def tick(s):
         x, y = s.want(); dx, dy = x - s.x, y - s.y; k = .22; s.x += dx * k; s.y += dy * k; v = math.hypot(dx, dy) * k; s.moved += v; s.tilt = lerp(s.tilt, min(16, v * 11) * (1 if s.me.side_ == 'right' else .3) + (3 * math.sin(s.moved * .5) if v > .15 else 0) + s.rock, .4); s.rock *= .7; s.jump = max(0, s.jump * .6 - .2)
         if v > .25 and int(s.moved) % 4 == 0: s.c.burst('turf', s.x - 3 * s.f, s.y + 1, 0, 1, .6, 180 if s.f > 0 else 0, 60, lift=.7, shape='leaf', rest=12, glow=False)
-        if v > .2: a = dict(up='y').get(s.me.side_, ''); s.c.floor(Cell({(q, 1 + (i % 2)): 'g' if i % 3 else 'u' for i, q in enumerate((-round(wide(s.L) * .5), round(wide(s.L) * .4)))}), s.x, s.y)
+        if v > .2 and s.moved - getattr(s, 'cut', -9) > 1.6: s.cut = s.moved; rut(s.c, s.x - s.f * wide(s.L) * .3, s.y + 1, s.L)
         if s.tolid: a, b, n, i, how = s.tolid; i += 1; s.lid = lerp(a, b, EASE[how](i / n)); s.tolid = (a, b, n, i, how) if i < n else None
         elif s.lid < 2 and s.c.t % 40 in (20, 21, 22): s.lid = (5, 3, 0)[s.c.t % 40 - 20]
         [l.step() for l in s.limbs]
     def draw(s, sc):
         L = s.L; l, w, *_ = SIZE[L]; r = math.radians(s.tilt); a = (math.sin(r), 0, math.cos(r)); n0 = FACE[s.me.side_]; d = sum(p * q for p, q in zip(a, n0)); n = K.unit(tuple(p - d * q for p, q in zip(n0, a))); R3 = lambda v: tuple(round(q, 2) for q in v); up = s.me.side_ == 'up'; lid = round(min(s.lid, 24 if up else 99) / 4) * 4
-        body, low, _, dark = solid_(L, R3(a), R3(n), 60, True, 0, 0, None, True); lidpx = solid_(L, R3(a), R3(n), lid, False, 0, 0, 'lid', True)[0]; low = l / 2; lidpx = {q: ('k' if (q[0] + round(q[1] * .12)) % 5 == 0 else 'b' if noise2(q[0] // 2, q[1] // 5, 3) > .8 else v) if up and v in 'nk' else v for q, v in lidpx.items()}; flip = (lambda g: {(-x, y): c for (x, y), c in g.items()}) if s.f < 0 else (lambda g: g); put = lambda g, z: sc.put(Cell({(x, math.floor(y - low + .5)): c for (x, y), c in g.items()}, True), s.x, s.y, lift=s.jump, shadow=False, z=z)
+        body, low, _, dark = solid_(L, R3(a), R3(n), 60, True, 0, 0, None, True); lidpx = solid_(L, R3(a), R3(n), lid, False, 0, 0, 'lid', True)[0]; low = l / 2; rust = {2: {'b': 'u', 'y': 'o'}}.get(L, {}); body, lidpx = {q: rust.get(v, v) for q, v in body.items()}, {q: rust.get(v, v) for q, v in lidpx.items()}; lidpx = {q: ('k' if (q[0] + round(q[1] * .12)) % 5 == 0 else 'b' if noise2(q[0] // 2, q[1] // 5, 3) > .8 else v) if up and v in 'nk' else v for q, v in lidpx.items()}; flip = (lambda g: {(-x, y): c for (x, y), c in g.items()}) if s.f < 0 else (lambda g: g); put = lambda g, z: sc.put(Cell({(x, math.floor(y - low + .5)): c for (x, y), c in g.items()}, True), s.x, s.y, lift=s.jump, shadow=False, z=z)
         sc.flat(Cell({(x, y): 'g' for x in range(-round(w) - 5, round(w) + 6) for y in range(-3, 5) if (x / (w + 3)) ** 2 + ((y - .5) / 3.2) ** 2 <= 1}), s.x, s.y); h = s.me.hand(0); p = s.me.world(h); q = (s.x + s.f * (w - 1), s.y, l * .55); P = curve([(p[0], p[1] - p[2]), ((p[0] + q[0]) / 2, max(p[1] - p[2], q[1] - q[2]) + 4), (q[0], q[1] - q[2])]); g = {}
         for i, (x, y) in enumerate(P): g[round(x - s.x), round(y - s.y)] = 'y' if i // 3 % 2 else 'b'
         arms = [(s.y + s.near_ + (.02 * i), q) for i, q in enumerate(s.limbs) if q.out]; arms.sort(key=lambda t: -abs(t[1].tip[0] - s.x) - abs(t[1].tip[1] - s.y))
@@ -89,12 +106,12 @@ class Jaw(Act):
         a, b = q.last[0], q.tip; n = round(math.dist(a, b)); lit = SKIN[s.L][0]; g = {}
         for o in (-2, 1):
             for i in range(n): 
-                if noise2(i // 3, o, s.c.t) < .25 + .6 * i / n: g[round(lerp(a[0], b[0], i / n) - s.x), round(lerp(a[1], b[1], i / n) - s.y) + o] = lit[0] if s.L != 3 else 'b'
+                if noise2(i // 3, o, s.c.t) < .25 + .6 * i / n: g[round(lerp(a[0], b[0], i / n) - s.x), round(lerp(a[1], b[1], i / n) - s.y) + o] = lit[1]
         sc.put(Cell(g, True), s.x, s.y, shadow=False, z=z)
 def clack(b, hard=1.0):                              # the lid falls to
     c = b.c; b.shut_ = c.t; b.rock = -5 * hard; b.jump = 1.6 * hard; c.jolt = max(c.jolt, round(2 * hard)); c.dust(b.x + 7 * b.f, b.y, 4, b.f); c.burst('steel', b.x + b.f * 5, b.y, SIZE[b.L][0] * .5, round(4 * hard), 1.8, 0 if b.f > 0 else 180, 100, lift=1.4, shape='shard', rest=18, streak=0, life=16)
 def mark(c, x, y, up, L, way):                       # four nails went through it: four torn cuts, one after the other
-    t0 = c.t; T = {1: 'Wep', 2: 'Wyb', 3: 'Wbk'}[L]
+    t0 = c.t; T = {1: 'Wsu', 2: 'Wuw', 3: 'Wsk'}[L]
     def d(sc, t):
         k = t - t0
         if k > 6: return
@@ -154,19 +171,19 @@ def crab(c, x, y, way=None, speed=.5, dir='left'): f = Foe(c, x, y, dir=dir); f.
 def a_light(L):
     c, me, b = begin(L, 46, 66); F = [crab(c, 84, 58), crab(c, 91, 76), crab(c, 107, 62), crab(c, 118, 80)][:N[L] + (L < 3)]; F[-1].way = None
     def go():
-        keys.say(f'light: its arms strike, at most {N[L]} foes'); yield from me.stand(12); keys.tap('light'); yield from light(me, b); yield from me.stand(8); keys.say('only the box fights. he pulls the chain'); [setattr(f, 'way', lambda f=f, i=i: (me.x + 38 + 21 * (i // 2) + 8 * (i % 2), 58 + 17 * (i % 2))) for i, f in enumerate(F)]; keys.tap('light'); yield from light(me, b); yield from me.stand(6)
-        keys.say('it comes along wherever he goes'); keys.stick(1); [setattr(f, 'way', None) for f in F]; yield from me.go(16); keys.stick(); keys.tap('light'); yield from light(me, b, 1.3); [f.wreck(1.4, way=1) for f in F[:N[L]] if abs(f.x - me.x) < REACH[L] + 14]; keys.say(); yield from me.stand(8); keys.stick(-1); yield from me.go(-16, turn=False); keys.stick(); yield from me.stand(18)
-    return c.film(go(), n=205)
+        keys.say(f'light: its arms strike, at most {N[L]} foes'); yield from enter(c, *F); yield from me.stand(8); keys.tap('light'); yield from light(me, b); yield from me.stand(8); keys.say('only the box fights. he pulls the chain'); [setattr(f, 'way', lambda f=f, i=i: (me.x + 38 + 27 * (i // 2) + 8 * (i % 2), 58 + 17 * (i % 2))) for i, f in enumerate(F)]; keys.tap('light'); yield from light(me, b); yield from me.stand(6)
+        keys.say('it comes along wherever he goes'); keys.stick(1); yield from me.go(16); keys.stick(); keys.tap('light'); yield from light(me, b, 1.3); [f.wreck(1.4, way=1) for f in F[:N[L]] if abs(f.x - me.x) < REACH[L] + 14]; keys.say(); yield from me.stand(8); keys.stick(-1); yield from me.go(-16, turn=False); keys.stick()
+    return film(c, go())
 def a_heavy(L):
     c, me, b = begin(L, 62, 66); f = crab(c, 108, 64); g = crab(c, 156, 74)
     def go():
-        keys.say('heavy: it takes the nearest small one in'); yield from me.stand(12); keys.tap('heavy'); yield from fetch_(me, b, f); keys.say(f'the lid shuts on it, {BITES[L]} times'); yield from wait(4); yield from bite(b, f, BITES[L]); keys.say(f'thrown out, stiff with fear: {FEAR[L]} stack' + ('s' if L > 1 else '')); yield from spit(me, b, f, FEAR[L]); yield from me.stand(12)
-        keys.say('stiff, it can not guard itself'); keys.stick(1); yield from me.go(12); keys.stick(); keys.tap('light'); yield from light(me, b, 1.2); yield from me.stand(4); f.fear and None; f.wreck(1.5, way=1); g.wreck(1.4, way=1) if L > 1 else None; keys.say(); yield from me.stand(6); keys.stick(-1); yield from me.go(62 - me.x, turn=False); keys.stick(); yield from me.stand(18)
-    return c.film(go(), n=196)
+        keys.say('heavy: it takes the nearest small one in'); yield from enter(c, f, g); yield from me.stand(8); keys.tap('heavy'); yield from fetch_(me, b, f); keys.say(f'the lid shuts on it, {BITES[L]} times'); yield from wait(4); yield from bite(b, f, BITES[L]); keys.say(f'thrown out, stiff with fear: {FEAR[L]} stack' + ('s' if L > 1 else '')); yield from spit(me, b, f, FEAR[L]); yield from me.stand(12)
+        keys.say('stiff, it can not guard itself'); keys.stick(1); yield from me.go(12); keys.stick(); keys.tap('light'); yield from light(me, b, 1.2); yield from me.stand(4); f.fear and None; f.wreck(1.5, way=1); g.wreck(1.4, way=1) if L > 1 else None; keys.say(); yield from me.stand(6); keys.stick(-1); yield from me.go(62 - me.x, turn=False); keys.stick()
+    return film(c, go())
 def a_held(L):
     c, me, b = begin(L, 62, 66); breath_bar(me); f = crab(c, 108, 64); g = crab(c, 154, 68); n = {1: 4, 2: 5, 3: 6}[L]
     def go():
-        keys.say('heavy held: the jaw does not stop'); yield from me.stand(10); keys.press('heavy'); me.show = 1; yield from fetch_(me, b, f); keys.say('each bite costs him stamina')
+        keys.say('heavy held: the jaw does not stop'); yield from enter(c, f, g); yield from me.stand(8); keys.press('heavy'); me.show = 1; yield from fetch_(me, b, f); keys.say('each bite costs him stamina')
         for i in range(n):
             if i == 2: keys.stick(1); c.go(me.go(14, speed=.6))
             yield from bite(b, f, 1, 1 + .12 * i); me.stam -= 1 / n
@@ -174,8 +191,8 @@ def a_held(L):
         if L > 1: g.hit(2.6, up=2, stun=30); g.wreck(1.4, way=1)
         yield from me.stand(6); f.wreck(1.6, way=1); keys.say()
         for _ in range(12): me.stam = min(1, me.stam + 1 / 12); yield
-        me.show = 0; keys.stick(-1); yield from me.go(62 - me.x, turn=False); keys.stick(); yield from me.stand(16)
-    return c.film(go(), n=210)
+        me.show = 0; keys.stick(-1); yield from me.go(62 - me.x, turn=False); keys.stick()
+    return film(c, go())
 def sides(L):
     c, me, b = begin(L, 88, 56); S = {'right': (44, 4), 'down': (4, 32), 'left': (-44, 4), 'up': (4, -28)}
     def go():
@@ -183,14 +200,14 @@ def sides(L):
             me.dir = d; keys.stick(*dict(right=(1, 0), left=(-1, 0), up=(0, -1), down=(0, 1))[d]); keys.say(dict(right='to the right', down='toward us: they reach past him', left='to the left', up='away from us')[d]); q = [crab(c, me.x + x, me.y + y, dir='left' if x > 0 else 'right'), crab(c, me.x + x * (1.25 if y == 4 else -4.5), me.y + y * (3.5 if y == 4 else 1), dir='left' if x > 0 else 'right')]
             v = dict(right=(8, 0), left=(-8, 0), up=(0, -6), down=(0, 6))[d]; yield from me.go(*v); yield from me.stand(4); keys.tap('light'); yield from light(me, b); [f.wreck(1.3) for f in q]; yield from me.stand(4); yield from me.go(-v[0], -v[1], turn=False, speed=1.6)
         me.dir = 'right'; keys.stick(); keys.say(); yield from me.stand(16)
-    return c.film(go(), n=206)
+    return film(c, go())
 def big(L):
-    c, me, b = begin(L, 50, 66); f = Foe(c, 130, 66, True); f.way = lambda: (me.x + 34, 66); f.speed = .8
+    c, me, b = begin(L, 50, 66); f = Foe(c, 192, 66, True); f.way = lambda: (me.x + 34, 66); f.speed = 2
     def go():
-        keys.say('too big to go in'); yield from me.stand(34); keys.tap('light'); yield from light(me, b); me.struck(-1); yield from me.stand(6); keys.say('heavy: the lid bites what comes near'); keys.tap('heavy'); f.way = None; q = b.limbs[0]; b.open(66, 5); c.go(clip_(me, PULL, GIVE)); yield from wait(4); q.tip = b.mouth(0); q.to(f.x - 6, f.y - 18, 5, 'into', 1); yield from wait(5); q.open_ = .1; x = f.x
+        keys.say('too big to go in'); yield from me.stand(50); f.speed = .8; keys.tap('light'); yield from light(me, b); me.struck(-1); yield from me.stand(6); keys.say('heavy: the lid bites what comes near'); keys.tap('heavy'); f.way = None; q = b.limbs[0]; b.open(66, 5); c.go(clip_(me, PULL, GIVE)); yield from wait(4); q.tip = b.mouth(0); q.to(f.x - 6, f.y - 18, 5, 'into', 1); yield from wait(5); q.open_ = .1; x = f.x
         for i in range(10): f.x = lerp(x, b.x + 24, EASE['into']((i + 1) / 10)); q.tip = (f.x - 6, f.y - 18); me.x = lerp(50, 44, i / 9); me.y = 66 + 6 * (i + 1) / 10; f.stunned = 6; f.lean = -.2; yield
         q.back(5)
         for i in range(3): b.open(20, 2, 'into'); yield; yield; clack(b, 1.3); f.hit(0, stun=20); f.lean = -.24; yield; yield; b.open(56, 4, 'out'); yield from wait(5)
-        f.lean = 0; f.hit(9, stun=40); stiff(c, f, 1); b.open(0, 5, 'into'); keys.say('one stack of fear, no more'); yield from wait(5); clack(b); yield from me.stand(20); f.wreck(1.8, way=1); keys.say(); yield from me.go(50 - me.x, 66 - me.y); me.dir = 'right'; yield from me.stand(16)
-    return c.film(go(), n=205)
+        f.lean = 0; f.hit(9, stun=40); stiff(c, f, 1); b.open(0, 5, 'into'); keys.say('one stack of fear, no more'); yield from wait(5); clack(b); yield from me.stand(20); f.wreck(1.8, way=1); keys.say(); yield from me.go(50 - me.x, 66 - me.y); me.dir = 'right'
+    return film(c, go())
 SCENES = dict(light=a_light, heavy=a_heavy, held=a_held, sides=sides, big=big); LEVELS = {'big': (2,)}

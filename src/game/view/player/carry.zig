@@ -55,7 +55,7 @@ pub fn body(
         .throw => art_player.throw,
     };
     const sheet_cell = strips.get(player.dir).cell(carry_frame.at);
-    return cell.sprite(figure.x, figure.y, sheet_cell, 1, 2);
+    return player_look.worn(player, sheet_cell, figure);
 }
 
 pub fn add_object(

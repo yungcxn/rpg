@@ -52,6 +52,9 @@ const window = @import("ui/window.zig");
 const skilltree_menu = @import("ui/skilltree_menu.zig");
 const binder = @import("ui/binder.zig");
 const view_player = @import("player.zig");
+const view_player_boot_fire = @import("player/boot_fire.zig");
+const rise = @import("player/rise.zig");
+const burning = @import("fight/burning.zig");
 const night = @import("world/night.zig");
 const Stand = @import("world/Stand.zig");
 const spray = @import("world/spray.zig");
@@ -82,7 +85,8 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     entity_mob.max * fight_shield.sprites_most + view_mob_tripod.max_sprites +
     view_form_vampire.max_sprites + blood_shield.max_sprites + vampire_talons.max_sprites +
     vampire_bite.max_sprites + drain.max_sprites + sets.max_sprites + arms.max_sprites +
-    wisps.max_sprites + view_form_pirate_flag.max_sprites + focus.max_sprites + zap.max_sprites +
+    wisps.max_sprites + view_form_pirate_flag.max_sprites + view_player_boot_fire.max_sprites +
+    rise.max_sprites + burning.max_sprites + focus.max_sprites + zap.max_sprites +
     chain_links.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
     fight_ebur.max_sprites + view_mob_loose.max_sprites + entity_mob.max +
     view_mob_butcher.max_sprites + view_mob_sackman.max_sprites +
@@ -96,8 +100,9 @@ const most_giant_parts = 16;
 const tallest_flat = layout.max_sprite_tiles * layout.tile_px;
 
 const Buffers = Sorted.Buffers(most_sorted, most_ground);
-/// the lists and the layer each of sets, arms, flag and wisps draws through, on the stack at once
-pub const stack_most = @sizeOf(Buffers) + 4 * @sizeOf(Layer);
+/// the lists and the layer each of sets, arms, flag, wisps, the boots' fire, the change of coat and
+/// what burns draws through, on the stack at once
+pub const stack_most = @sizeOf(Buffers) + 7 * @sizeOf(Layer);
 
 comptime {
     std.debug.assert(view_mob_kite.max_wire_dots + 1 + rewind.max_sprites <= most_ground);
@@ -159,6 +164,8 @@ pub fn sprites(
     sets.add(&sorted, game, look, cam);
     arms.add(&sorted, game, look, cam);
     view_form_pirate_flag.add(&sorted, game, look, cam);
+    view_player_boot_fire.add(&sorted, game, cam);
+    burning.add(&sorted, game, cam, view);
     wisps.add(&sorted, game, cam, view);
     focus.add(&sorted, &game.juice.focus, game.tick);
     sorted.sort();

@@ -3,6 +3,7 @@
 const std = @import("std");
 const vecmath = @import("engine:vecmath.zig");
 const ease = @import("engine:ease.zig");
+const player_pack = @import("../../art/player/pack.zig");
 const skilltree_word = @import("../../ui/skilltree_word.zig");
 const Spot = @import("../../skilltree/Spot.zig");
 const node = @import("../../skilltree/node.zig");
@@ -253,7 +254,12 @@ const tag_middles = blk: {
     for (ui_text.languages) |lang| for (std.enums.values(node.Branch)) |branch| {
         const all = owned_in(&.{}, branch)[1];
         const name = lang.tree_menu.branches.get(branch);
-        const line = std.fmt.comptimePrint(lang.tree_menu.count, .{ name, all, all });
+        const words = lang.tree_menu;
+        const plain = std.fmt.comptimePrint(words.count, .{ name, all, all });
+        const line = if (branch == .body)
+            plain ++ std.fmt.comptimePrint(words.raises, .{player_pack.levels})
+        else
+            plain;
         widest = @max(widest, @as(u32, @intCast(ui_text.layout.extent(line, tag_look).width())));
     };
     const room = skilltree.tag_size[0] - 2 * skilltree.tag_text_inset;
@@ -276,7 +282,6 @@ fn tag(
     node_id: node.Id,
     dy: f32,
 ) usize {
-    const branch = node.info(node_id).branch;
     const y = tag_at[1] + dy;
     out[0] = skilltree.tag_piece(tag_at[0], y, 0, 1);
     for (0..tag_middles) |middle| {
@@ -289,22 +294,55 @@ fn tag(
     out[1 + tag_middles] = skilltree.tag_piece(end_x, y, end_look, 3);
     var n: usize = 2 + tag_middles;
 
+    const branch = node.info(node_id).branch;
     const count = owned_in(tree, branch);
     var buf: [40]u8 = undefined;
     // a dark branch's tag: no name until its ring is found
     const menu_words = ui_text.lang.tree_menu;
-    const line = if (!tree.branch_open(branch))
-        menu_words.unknown
-    else
-        std.fmt.bufPrint(&buf, menu_words.count, .{
-            menu_words.branches.get(branch),
-            count[0],
-            count[1],
-        }) catch unreachable;
+    const open_line = switch (branch) {
+        .body => body_line(ui_text.lang, tree, node_id),
+        .blade, .signal, .hands, .forms, .cyborg, .vampire, .wolf => std.fmt.bufPrint(
+            &buf,
+            menu_words.count,
+            .{ menu_words.branches.get(branch), count[0], count[1] },
+        ) catch unreachable,
+    };
+    const line = if (tree.branch_open(branch)) open_line else menu_words.unknown;
     const x = tag_at[0] + @as(f32, @floatFromInt(tag_space.x_of(line, tag_look, .center)));
     const text_y = y + skilltree.tag_text_y;
     n += lettering.text_at(out[n..], line, x, text_y, .{ .plain = .gild });
     return n;
+}
+
+// the body branch raises him: his level, or the one the node looked at would bring
+fn body_line(
+    comptime lang: *const Strings,
+    tree: *const Skilltree,
+    node_id: node.Id,
+) []const u8 {
+    const after = tree.player_level_after(node_id);
+    const raises = after > tree.player_level();
+    const lines = comptime body_lines(lang);
+    return lines[@intFromBool(raises)][owned_in(tree, .body)[0]][after - 1];
+}
+
+const body_nodes = owned_in(&.{}, .body)[1];
+
+// every line written ahead: at a level, on the way to one
+fn body_lines(
+    comptime lang: *const Strings,
+) [2][body_nodes + 1][player_pack.levels][]const u8 {
+    @setEvalBranchQuota(200_000);
+    const words = lang.tree_menu;
+    const name = words.branches.get(.body);
+    var out: [2][body_nodes + 1][player_pack.levels][]const u8 = undefined;
+    for (&out, .{ words.at_level, words.raises }) |*counts, format| {
+        for (counts, 0..) |*levels, owned| for (levels, 1..) |*line, level| {
+            line.* = std.fmt.comptimePrint(words.count, .{ name, owned, body_nodes }) ++
+                std.fmt.comptimePrint(format, .{level});
+        };
+    }
+    return out;
 }
 
 fn board(
@@ -423,12 +461,37 @@ test "every refusal names what is missing and fits the board" {
 
 test "the tag's line fits between its nails at every branch's full count" {
     var buf: [40]u8 = undefined;
-    inline for (ui_text.languages) |lang| for (std.enums.values(node.Branch)) |branch| {
-        const all = owned_in(&.{}, branch)[1];
-        const name = lang.tree_menu.branches.get(branch);
-        const line = try std.fmt.bufPrint(&buf, lang.tree_menu.count, .{ name, all, all });
-        try std.testing.expect(tag_space.fits(line, tag_look, .center));
+    inline for (ui_text.languages) |lang| {
+        for (std.enums.values(node.Branch)) |branch| {
+            const all = owned_in(&.{}, branch)[1];
+            const name = lang.tree_menu.branches.get(branch);
+            const line = try std.fmt.bufPrint(&buf, lang.tree_menu.count, .{ name, all, all });
+            try std.testing.expect(tag_space.fits(line, tag_look, .center));
+        }
+        for (comptime body_lines(lang)) |counts| for (counts) |levels| for (levels) |line| {
+            try std.testing.expect(tag_space.fits(line, tag_look, .center));
+        };
+    }
+}
+
+test "the body's tag says his level, and the one a node brings before it is bought" {
+    var tree: Skilltree = .{ .owned = .empty };
+    const Seen = struct { node: node.Id, says: []const u8 };
+    const seen = [_]Seen{
+        .{ .node = .body_root, .says = "Body 0 of 6, to level 2" },
+        .{ .node = .body_a1, .says = "Body 1 of 6, level 2" },
+        .{ .node = .body_a2, .says = "Body 2 of 6, to level 3" },
+        .{ .node = .body_b1, .says = "Body 3 of 6, level 3" },
+        .{ .node = .body_b2, .says = "Body 4 of 6, to level 4" },
+        .{ .node = .body_tip, .says = "Body 5 of 6, to level 5" },
     };
+    for (seen) |one| {
+        const line = body_line(ui_text.lang, &tree, one.node);
+        try std.testing.expectEqualStrings(one.says, line);
+        tree.owned.insert(one.node);
+    }
+    const line = body_line(ui_text.lang, &tree, .body_root);
+    try std.testing.expectEqualStrings("Body 6 of 6, level 5", line);
 }
 
 test "the board's lines stay on the planks: about inside, the name clear of the cost" {

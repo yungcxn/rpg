@@ -15,6 +15,7 @@ const Skilltree = @import("../../Skilltree.zig");
 const Control = @import("../Control.zig");
 const game_item = @import("../../item.zig");
 const Status = @import("../../entity/Status.zig");
+const player_pack = @import("../../art/player/pack.zig");
 const Blood = @import("../../player/Blood.zig");
 const fight_form = @import("../../fight/form.zig");
 const game_fight_status = @import("../../fight/status.zig");
@@ -104,7 +105,9 @@ pub fn cmd_blood(call: Control.Call) ?[]const u8 {
 }
 
 pub fn cmd_level(call: Control.Call) ?[]const u8 {
-    const named_weapon = std.meta.stringToEnum(combat.Weapon, call.args.next() orelse "") orelse
+    const named = call.args.next() orelse "";
+    if (std.mem.eql(u8, named, "player")) return player_level(call);
+    const named_weapon = std.meta.stringToEnum(combat.Weapon, named) orelse
         return "err no such class";
     const levels = Skilltree.twigs.get(named_weapon) != null or
         weapon_set.id_of(named_weapon) != null or
@@ -114,6 +117,13 @@ pub fn cmd_level(call: Control.Call) ?[]const u8 {
     const level = std.fmt.parseInt(u2, call.args.next() orelse "", 10) catch return "err bad level";
     if (level == 0) return "err levels 1 to 3";
     call.game.skilltree.set_blade_level(named_weapon, level);
+    return "ok";
+}
+
+fn player_level(call: Control.Call) []const u8 {
+    const level = std.fmt.parseInt(u3, call.args.next() orelse "", 10) catch return "err bad level";
+    if (level < 1 or level > player_pack.levels) return "err levels 1 to 5";
+    call.game.skilltree.set_player_level(level);
     return "ok";
 }
 

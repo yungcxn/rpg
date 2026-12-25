@@ -870,7 +870,7 @@ pub const commands = [_]Command{
     .{
         .name = "level",
         .usage = "level <class> <1-3> a class's blade level: owns its twig's nodes up to it, " ++
-            "none past",
+            "none past; level player <1-5> his own, by the body branch's nodes",
         .sim = true,
         .run = control_player.cmd_level,
     },

@@ -5,7 +5,7 @@ from scene import *
 import zombie
 from solid import box, spin, stand, D
 SIZE = {1: (28, 16, 2), 2: (32, 19, 3), 3: (37, 23, 5)}        # tall, wide, thick
-TONES = {1: 'Wso', 2: 'ipn', 3: 'Wyb'}; CHIP = {1: 'ssou', 2: 'orrw', 3: 'WWyb'}
+TONES = {1: 'Wso', 2: 'ipn', 3: 'Wyb'}; CHIP = {1: 'ssou', 2: 'orrw', 3: 'WWyb'}; SMOKE = {1: 'souw', 2: 'iipn', 3: 'WWyb'}; HOT = {1: 'ember', 2: 'ember', 3: 'soul'}
 def mul(a, k): return tuple(q * k for q in a)
 def add(*v): return tuple(sum(q) for q in zip(*v))
 def cross(a, b): return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
@@ -155,7 +155,7 @@ def gust(c, x, y, way, l, L, wide=16, n=10, up=3, z=.5, tones=None):     # air t
                 q += .7
         sc.put(Cell(ink(px) if k < 5 else px, L == 3), x, y, shadow=False, z=z)
     fx(c, n, d)
-def boom(c, x, y, L, size=1.0): c.thud(x, y, size); c.burst(CHIP[L], x, y, 5, round(8 * size), 2.6 * size, lift=2, shape='shard', rest=30, streak=0, life=26, glow=L == 3); c.burst('ember' if L < 3 else 'soul', x, y, 6, round(5 * size), 2.6, lift=1.6, life=14)
+def boom(c, x, y, L, size=1.0): c.thud(x, y, size); c.burst(CHIP[L], x, y, 5, round(8 * size), 2.6 * size, lift=2, shape='shard', rest=30, streak=0, life=26, glow=L == 3); c.burst(HOT[L], x, y, 6, round(5 * size), 2.6, lift=1.6, life=14)
 def broken(f, way=0):                               # few pieces, soon gone
     c = f.c
     if f.hidden: return
@@ -454,7 +454,7 @@ def shoving(me, d, dx, run=False):                  # he puts his head down and 
                 if c.t % 4 == 0: mark(c, f.x, f.y + 1, 1); c.dust(f.x + 6 * me.f, f.y, 3, -me.f)
         for f in got:
             for o in c.foes:                        # who is pushed pushes the next
-                if o not in got and not o.hidden and 0 < (o.x - f.x) * me.f < 17 and abs(o.y - f.y) < 9: o.x = f.x + 17 * me.f; o.stunned = max(o.stunned, 4)
+                if o not in got and not o.hidden and 0 < (o.x - f.x) * me.f < 25 and abs(o.y - f.y) < 9: o.x = f.x + 25 * me.f; o.stunned = max(o.stunned, 4)
         yield
     keys.let('light'); me.give = -5; gust(c, d.x + 4 * me.f, me.y, 0 if me.f > 0 else 180, 16 + 5 * d.L, d.L, 9, 9)
     for f in ahead(c, 48): f.lean = 0; f.hit(3.4 * me.f, 0, up=1.8, spin=7 * me.f); f.hp -= 2; f.hp <= 0 and not f.big and c.go(after(7, _broken(f, me.f)))
@@ -491,7 +491,7 @@ def allout(me, d, stages):                          # heavy held: he runs up aga
     yield from drop(me, d, 9); under = felled(me, d); mx = d.x + f0 * l / 2
     for f in under: f.big and (f.hit(1.2 * f0, 0, size=2.4, stun=40), 1) or f.big or c.go(flatten(f))
     yield; yield; c.stop = 2; out, d.dents = d.dents, []; R = 18 + 9 * n; ways = (0, 180, 90, -90, 35, 145, -35, -145)[:(4, 6, 8)[d.L - 1]]; d.flash = 3; c.jolt = 7
-    for q in out: x, y, z = d.x + f0 * (l / 2 + q[0]), d.y + q[1] * D, 3; c.burst('spark' if d.L < 3 else 'soul', x, y, z, 6, 2.6, lift=2.8, life=18); c.puff(x, y, 7, 4 + d.L, {1: 'souw', 2: 'iipn', 3: 'WWyb'}[d.L], 14)
+    for q in out: x, y, z = d.x + f0 * (l / 2 + q[0]), d.y + q[1] * D, 3; c.burst(HOT[d.L], x, y, z, 6, 2.6, lift=2.8, life=18); c.puff(x, y, 7, 4 + d.L, SMOKE[d.L], 14)
     for w in ways: gust(c, mx + math.cos(math.radians(w)) * l * .5, d.y + math.sin(math.radians(w)) * W * .3, w, R * (1 if abs(math.cos(math.radians(w))) > .5 else .7), d.L, 9 + n, 12, 2)
     for f in [f for f in c.foes if not f.hidden and f not in under and math.hypot(f.x - mx, (f.y - d.y) / D) < l / 2 + R + 6]: w = 1 if f.x > mx else -1; f.hit(3.2 * w, 1.2 * (1 if f.y > d.y else -1), up=2.6, spin=9 * w, size=1.4); f.hp -= 3; f.big or c.go(after(8, _broken(f, w)))
     for f in under: f.big and c.go(after(4, _broken(f, .8 * f0)))

@@ -6,7 +6,7 @@ const trig = @import("engine:trig.zig");
 const cyborg_ink = @import("../../../cyborg/ink.zig");
 const Cloth = @import("../Cloth.zig");
 const Weave = @import("Weave.zig");
-const number = @import("../number.zig");
+const number = @import("../../../../base/number.zig");
 const Color = palette.Color;
 
 /// the strips' letters of the colors

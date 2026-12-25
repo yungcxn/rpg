@@ -59,9 +59,13 @@ test "every sound has samples, all short but thunder and what is named here" {
             .thunder, .thunder_near, .tripod_wake, .lightning_strike, .glove_cut_in => true,
             .ogre_blow_3, .ogre_blow_4, .cobra_death, .demon_cold => true,
             .suit_choke_1, .suit_choke_2, .suit_choke_3 => true,
+            // his fire burns as long as it is seen, the wind blows as long as his coat changes
+            .boot_strike, .boot_catch, .boot_through => true,
+            .level_up_2, .level_up_3, .level_up_4, .level_up_5 => true,
             .cyborg_iron_burst_great_1, .cyborg_iron_burst_great_2 => true,
             .cyborg_iron_burst_great_3 => true,
             .cyborg_punch_load3_hold, .cyborg_punch_load4_hold, .cyborg_punch_load5_hold => true,
+            .cyborg_umbrella_open_hold => true,
             .flag_run_hold_1, .flag_run_hold_2, .flag_run_hold_3 => true,
             .flag_charge_stage1_hold_1, .flag_charge_stage1_hold_2 => true,
             .flag_charge_stage1_hold_3, .flag_charge_stage2_hold_2 => true,
@@ -154,6 +158,12 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .cyborg_iron_forged_3 => 25,
             .cyborg_iron_set_3 => 2,
             .cyborg_iron_line_3, .cyborg_iron_load1_3 => 1,
+            // the field driven hard as a blow bursts on it, picked by ear (2026-12-24)
+            .cyborg_umbrella_last_great_2 => 5,
+            .cyborg_umbrella_last_great_3 => 4,
+            .cyborg_umbrella_hit3_3 => 2,
+            .cyborg_umbrella_hit3_3_b => 1,
+            .cyborg_umbrella_blocked_2, .cyborg_umbrella_blocked_3 => 1,
             // hard fronts of the flag's dry things, picked by ear (2026-12-24)
             .flag_charge_stage2_3, .flag_skull_off1_2, .flag_rise_pike_2 => 1,
             .flag_crew_cut_2, .flag_go_rags_2 => 1,

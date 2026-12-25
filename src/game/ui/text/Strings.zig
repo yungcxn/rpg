@@ -91,6 +91,9 @@ const TreeMenu = struct {
     unknown: []const u8,
     // formats: a branch's name, owned and all nodes; the enhancers held
     count: []const u8,
+    // on the body's: his level, or the level the node looked at brings
+    at_level: []const u8,
+    raises: []const u8,
     enhancers: []const u8,
     needs_one: []const u8,
     needs_two: []const u8,

@@ -169,7 +169,7 @@ class Foe(Act):
         s.x += s.vx; s.y += s.vy; s.lift += s.vu; s.turn += s.spin; air = s.lift > 0
         if air: s.vu -= .42
         elif s.vu < 0:
-            hard = s.vu < -2.5; s.lift = 0; s.vu = -s.vu * .35 if hard and not s.big else 0; s.spin = 0; s.turn = 0 if abs(s.turn % 360) < 60 or abs(s.turn % 360) > 300 or not hard else s.turn; s.c.thud(s.x, s.y, .6 if hard else .3)
+            hard = s.vu < -2.5; s.lift = 0; s.vu = -s.vu * .35 if hard and not s.big else 0; s.spin = 0; s.turn = 0 if abs(s.turn % 360) < 60 or abs(s.turn % 360) > 300 or not hard else s.turn; s.hidden or s.c.thud(s.x, s.y, .6 if hard else .3)
             if s.vu <= 0: s.turn = 0
         k = .97 if air else .8; s.vx *= k; s.vy *= k
         if s.stunned <= 0 and s.way is not None and not s.held_ and not air:
@@ -182,7 +182,7 @@ class Foe(Act):
         if cut is not None: slashmark(s.c, s, cut, 9 + 3 * size)
     def wreck(s, power=1.8, n=12, way=0):
         if s.hidden: return
-        s.stunned = 0; shatter(s.c, s, n, power, None, 1.9, 60, 3, way); s.c.burst('ember', s.x, s.y, s.high, 12, 2.2, lift=1.5, life=20); s.c.burst('steel', s.x, s.y, s.high, 6, 2, lift=2.2, shape='shard', rest=60, streak=0, life=26); s.c.puff(s.x, s.y, s.high, 9, 'yybn', 24)
+        s.stunned = 0; shatter(s.c, s, n, power, None, 1.9, 26, 3, way); s.c.burst('ember', s.x, s.y, s.high, 12, 2.2, lift=1.5, life=20); s.c.burst('steel', s.x, s.y, s.high, 6, 2, lift=2.2, shape='shard', rest=60, streak=0, life=26); s.c.puff(s.x, s.y, s.high, 7, 'bnnk', 20)
     def draw(s, sc):
         if s.hidden: return
         c = s.cell(); r = (11 if s.big else 9) - min(4, s.lift * .12); sc.flat(Cell({(x, y): 'g' for x in range(-13, 14) for y in range(-2, 4) if (x / r) ** 2 + ((y - .5) / 2.6) ** 2 <= 1}), s.x, s.y)
@@ -263,7 +263,13 @@ class Stage(Show):
         s.each.append(d); s.thud(x, y, 1.1 * size); s.burst('ember', x, y, up, round(16 * size), 3.4 * size ** .5, lift=2.6, life=30); s.burst('stone', x, y, up, round(5 * size), 2.2, lift=3, shape='chip', rest=50, streak=0, life=34)
         for i in range(round(9 * size)): a = i / 9 / size * math.tau; s.puff(x + math.cos(a) * 9 * size, y + math.sin(a) * 3 * size, up + 4 + 6 * size * random.random(), 7 * size ** .7 * random.uniform(.7, 1.1), 'sybn', round(34 * random.uniform(.8, 1.2)), vx=math.cos(a) * 1.1, vu=.7, wait=4 + i % 4)
         s.scorch(x, y, 11 * size)
-    def scorch(s, x, y, r): seed = random.randrange(99); s.floor(Cell({(a, b): 'n' if math.hypot(a, b * 2.4) / r + soft(a, b, seed) * .5 < .62 else 'w' if kept(a, b, .6) else 'g' for a in range(-round(r) - 3, round(r) + 4) for b in range(-round(r / 2) - 1, round(r / 2) + 2) if math.hypot(a, b * 2.4) / r + soft(a, b, seed) * .5 < 1.05}), x, y)
+    def scorch(s, x, y, r, life=74):                 # black in the grass; the grass takes it back px by px, so a clip can begin again
+        seed = random.randrange(99); t0 = s.t; px = {}; s.until = max(getattr(s, 'until', 0), t0 + life)
+        for a in range(-round(r) - 3, round(r) + 4):
+            for b in range(-round(r / 2) - 1, round(r / 2) + 2):
+                m = math.hypot(a, b * 2.4) / r + soft(a, b, seed) * .5
+                if m < 1.05: px[a, b] = 'n' if m < .62 else 'w' if kept(a, b, .6) else 'g'
+        s.each.append(lambda sc, t: sc.flat(Cell({q: v for q, v in px.items() if t - t0 < life - 26 or noise2(*q, seed) > (t - t0 - life + 26) / 26}), x, y) if t - t0 < life else None)
     def fog(s, x, y, up=3, r=8, ramp='Wyyb', life=30, **k): s.puff(x, y, up, r, ramp, life, vu=.05, **k)
     def hold(s, n, fn=None):
         for i in range(n): fn(i) if fn else None; yield
@@ -273,6 +279,28 @@ def ahead(c, reach, dy=10, back=0): m = c.me; return [f for f in c.foes if not f
 def wait(n):
     for _ in range(n): yield
 def after(n, g): yield from wait(n); yield from g
+def enter(c, *foes, n=34):                           # each comes in from the nearer edge to where it stands, then takes up the way it had: so a clip can begin again
+    K = [(f, f.x, f.y, f.way, f.speed) for f in foes]; L, R = [q for q in K if q[1] < c.me.x], [q for q in K if q[1] >= c.me.x]
+    for S, edge, w in ((L, -14, -1), (R, 190, 1)):
+        m = max(abs(edge - q[1]) for q in S) if S else 0
+        for f, x, y, _, _ in S: f.x = x + w * m; f.speed = m / n; f.way = lambda x=x, y=y: (x, y)
+    for _ in range(n + 2):
+        if all(abs(f.x - x) < 3 for f, x, *_ in K): break
+        yield
+    for f, x, y, way, v in K: f.way, f.speed = way, v; f.x = x; f.dir = 'left' if x > c.me.x else 'right'
+def leave(c, speed=2.6):                             # who is left goes
+    for f in c.foes:
+        if not f.hidden: f.stunned = min(f.stunned, 6); f.held_ = False; f.speed = speed; f.way = lambda f=f: (250 if f.x > c.me.x else -70, f.y)
+def emptied(c, n=80):                                # nobody and nothing left in the view
+    while n and (any(not f.hidden and -15 < f.x < 191 for f in c.foes) or any(p.lie <= p.rest for p in c.pieces)): n -= 1; yield
+
+def rut(c, x, y, L):                                 # what its foot tears open: crumbs of earth, never a line, the grass closes over it
+    t0 = c.t; r = random.Random(c.t * 7 + L); px = {(round(r.uniform(-1.5, 1.5)) + a, round(r.uniform(-1.4, 1.8 + .4 * L)) + b): v for _ in range(2 + L) for a, b, v in ((0, 0, 'w'), (1, 0, 'u'), (0, 1, 'g'))[:r.randint(1, 3)]}; life = r.randint(26, 46)
+    c.each.append(lambda sc, t: sc.flat(Cell(px), x, y) if t - t0 < life else None)
+def film(c, g):                                      # till nobody and nothing is left in the view
+    end = []
+    def whole(): yield from g; leave(c); yield from emptied(c); yield from (None for _ in range(max(0, min(44, getattr(c, 'until', 0) - c.t)))); yield from c.me.stand(8); end.append(len(c.sc.frames) + 1)
+    c.run(whole(), n=360); c.sc._close(); return c.sc.frames[:end[0] if end else 360]
 
 MOSS = dict(r='w', o='u', s='o', W='y', y='b')      # a machine that got up again: its warm colours gone to rust, one lamp dead
 def risen(foe, targets, reach_=15, every=26):

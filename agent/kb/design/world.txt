@@ -102,7 +102,9 @@ design world: the user's decisions on mobs, creatures and the world
 - wood he never sees is not in the map (the user 2026-12-23): only the edge his screen reaches is
   there, measured 30 % of the drawn wood (132k of 432k tiles). Of the trees only wood or no wood a
   tile is kept, kind and place come from a hash (the session's pick, he had no preference); trees
-  that matter are placed by hand. No map shown in the game is planned.
+  that matter are placed by hand.
+- a map in the game (the user 2026-12-25): m opens it, made by the build, "to see where i am at the
+  map. id like it like the early snes or nes map. pls as simple as possible".
 - the land's source is a painted picture (the user 2026-12-23): a png with a pixel a tile, a colour
   a ground, a second one for the heights; mobs, signs and objects stay lines in map.zig.
 - the old things (the user 2026-12-23): rock is his own everywhere, higher, roots and ledges, no

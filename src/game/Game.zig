@@ -44,6 +44,8 @@ const Juice = @import("fx/Juice.zig");
 const interact = @import("system/world/interact.zig");
 const system_world_onlooker = @import("system/world/onlooker.zig");
 const sound = @import("system/player/sound.zig");
+const BootFire = @import("system/player/BootFire.zig");
+const Rise = @import("system/player/Rise.zig");
 const listener = @import("system/world/listener.zig");
 const menus = @import("system/menus.zig");
 const system_weapon = @import("system/weapon.zig");
@@ -151,6 +153,8 @@ shots: Shots = .{},
 loose: Loose = .{},
 grove: Grove = .{},
 runs: system_weapon.Runs = .{},
+boots: BootFire = .{},
+rise: Rise = .{},
 ring: Ring = .{},
 numbers: Numbers = .{},
 combo: Combo = .{},
@@ -294,6 +298,7 @@ pub fn respawn(self: *Game) void {
     self.statuses.clear(.player);
     self.loose.n = 0;
     system_weapon.reset(self.make_scene(), &self.runs);
+    self.boots.reset();
     self.sounds.insert(.respawn);
 }
 
@@ -535,6 +540,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         null;
     self.player.scariness = self.skilltree.level(.scariness);
     self.player.coat = self.skilltree.level(.coat);
+    self.player.level = self.skilltree.player_level();
     self.player.gain = self.skilltree.blade_gain(self.player.fighter());
     self.player.arms.levels = system_form_cyborg.levels(&self.skilltree);
     self.player.sets.levels = self.skilltree.vampire_sets();
@@ -626,6 +632,8 @@ fn step_player(self: *Game, given: Player.Input) Stride {
 fn step_weapons(self: *Game) void {
     if (!self.player.lags) self.step_blade();
     const scene = self.make_scene();
+    self.boots.step(scene);
+    self.rise.step(scene);
     fight_shot.step(scene);
     var drops: [Status.capacity]Status.Drop = undefined;
     for (self.statuses.tick(&drops)) |drop| {

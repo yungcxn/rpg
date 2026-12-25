@@ -7,6 +7,7 @@ const form_fx = @import("../../fx.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
 const cane = @import("cane.zig");
+const caught_drawn = @import("cyborg_drawn").caught;
 const claws = @import("claws.zig");
 const gusts = @import("gusts.zig");
 
@@ -91,8 +92,6 @@ pub const Set = struct {
     // spent drops: every blow on the cloth adds one by itself
     drops: []const Gain = &.{},
     level: usize = 1,
-    // the share of its ribs the cloth has given away
-    gone: ?*const fn (Play, usize) f64 = null,
     // drawn by the set itself: behind the foes, over all
     under: ?*const fn (Play, Canvas, usize) anyerror!void = null,
     over: ?*const fn (Play, Canvas, usize) anyerror!void = null,
@@ -105,6 +104,8 @@ pub const State = struct {
     pose: kit.Pose,
     lift: f64,
     look: cane.Look,
+    // the point is hidden below this row
+    sunk: ?f64,
     shown: bool,
     beat: usize,
 };
@@ -159,15 +160,20 @@ pub const Play = struct {
                 const look = play.states[t].look;
                 const end = cane.tip(look);
                 const way: f64 = if (end[0] < look.at[0]) -1 else 1;
-                cane.needle(c, layer, .{ look.at[0] + 3 * way, end[1] }, .{
+                cane.needle(c, .{ look.at[0] + 3 * way, end[1] }, .{
                     .long = (end[0] - look.at[0]) * way - 3,
-                    .way = way,
+                    .along = .{ way, 0 },
                     .age = now,
                     .size = size,
                     .level = level,
                 });
             },
-            .burst => |b| cane.pop(c, layer, at, now, seed, b[0], b[1], level),
+            .burst => |b| cane.pop(c, at, now, .{
+                .seed = seed,
+                .size = b[0],
+                .colors = b[1],
+                .level = level,
+            }),
             .clods => |how| kit.clods(c, at, now, seed, how),
             .sparks => |how| kit.sparks(c, at, now, seed, how),
             .dust => |far| for (0..4) |k| {
@@ -179,7 +185,8 @@ pub const Play = struct {
             .flower => |how| {
                 var grown = how;
                 grown.level = level;
-                cane.flower(c, layer, at[0], now, grown);
+                grown.seed = @intFromFloat(at[0]);
+                cane.flower(c, at[0], now, grown);
             },
             .drop => |d| {
                 if (now >= d[1]) return;
@@ -189,7 +196,12 @@ pub const Play = struct {
                 const p = arc(at, end, d[2], float(now) / float(d[1]));
                 const q = arc(at, end, d[2], float(now + 1) / float(d[1]));
                 const aim = std.math.radiansToDegrees(std.math.atan2(q[1] - p[1], q[0] - p[0]));
-                cane.bolt(c, layer, p, aim, now, d[3], level);
+                cane.bolt(c, p, .{
+                    .aim = aim,
+                    .age = now,
+                    .size = d[3],
+                    .level = level,
+                });
             },
             .rain => |r| {
                 if (now >= r[1]) return;
@@ -276,10 +288,10 @@ fn states_of(cast: kit.Cast, set: Set) ![]State {
                     .level = set.level,
                     .grown = @min(leaving, @min(1, float(shown_for) / 5)),
                     .saw = spin > 0.3 and open > 0.5,
-                    .sunk = depth: {
-                        if (beat.shell) break :depth ground - lift - 2;
-                        break :depth if (beat.sunk) ground - high - 1 else null;
-                    },
+                },
+                .sunk = depth: {
+                    if (beat.shell) break :depth ground - lift - 2;
+                    break :depth if (beat.sunk) ground - high - 1 else null;
                 },
             };
             t += 1;
@@ -348,7 +360,6 @@ fn acted(cast: kit.Cast, set: Set) !Play {
         if (taken.last) |now| if (now < jolt_for) {
             state.look.dent = 1 - float(now) / jolt_for;
         };
-        if (set.gone) |gone| state.look.gone = gone(play, t);
     }
     return play;
 }
@@ -388,66 +399,24 @@ fn caught(play: Play, c: Canvas, t: usize) void {
 fn splash(play: Play, c: Canvas, t: usize, at: When, size: f64) void {
     const born = play.when(at);
     const now = since(t, born) orelse return;
-    const look = play.states[born].look;
+    const state = play.states[born];
+    const look = state.look;
     const spot = [2]f64{ kit.polar(look.at, look.aim, 16)[0], ground - 10 };
-    if (look.mood != .taut) return thud(play, c, now, born, spot, size);
-    if (now < 9) ring(c, play.layer, spot, now, size);
-    if (now < 4) cane.pop(c, play.layer, spot, now, born, size, &cane.dew, play.set.level);
-    for ([2]f64{ -100, 112 }) |aim| kit.sparks(c, spot, now, born, .{
-        .n = 4,
-        .aim = aim,
-        .fan = 30,
-        .speed = 5,
-        .colors = &cane.dew,
-    });
-}
-
-// caught: the blow is swallowed, a crescent of light runs out over the cloth's front
-fn ring(c: Canvas, layer: Canvas, at: [2]f64, now: usize, size: f64) void {
-    const u = ease.out(.cubic, float(now + 1) / 9);
-    const r = size + 13 * u;
-    var a: f64 = -74;
-    while (a <= 74) : (a += 2) {
-        const horn = 1 - @abs(a) / 76;
-        const thick = 3.6 * horn * (1 - u) + 0.6;
-        if (now > 4 and kit.noise(@intFromFloat(a + 80), now / 2) < float(now - 4) * 0.2) continue;
-        const outer = kit.polar(.{ at[0] - 7, at[1] }, a, r);
-        const inner = kit.polar(.{ at[0] - 7, at[1] }, a, r - thick);
-        kit.bar(layer, inner, outer, 1, 1, &.{ .snow, .sky });
-    }
-    kit.lay(c, layer, .blue, 63);
-}
-
-// only stopped: no light, his heels plough and earth flies back from them
-fn thud(play: Play, c: Canvas, now: usize, born: usize, spot: [2]f64, size: f64) void {
-    const heel = play.states[born].pose.x - 3;
-    kit.clods(c, .{ heel, ground }, now, born, .{
-        .n = 6,
-        .up = 2,
-        .out = 1,
-        .lean = -1.3,
-        .grass = true,
-        .rest = 8,
-    });
-    for (0..3) |k| {
-        kit.puff(c, heel - float(k) * 4 - float(now) * 0.5, ground - 2, 3, now + k, 16, born + k);
-    }
-    if (now < 5) for ([_]f64{ -62, -20, 24, 60 }) |aim| {
-        const a = kit.polar(spot, aim, 3 + float(now) * 2);
-        const b = kit.polar(spot, aim, 3 + size * 0.5 + float(now) * 2);
-        kit.bar(play.layer, a, b, 1.6, 0.6, &.{ .peach, .rust });
+    const blow: caught_drawn.Blow = .{
+        .feet = .{ state.pose.x, ground },
+        .along = .{ 1, 0 },
+        .heading = 0,
+        .age = now,
+        .seed = born,
+        .size = size,
+        .level = play.set.level,
     };
-    kit.lay(c, play.layer, .wine, 63);
-    // what it costs him
-    const brow = [2]f64{ play.states[born].pose.x - 6, ground - 17 };
-    if (now < 12) for (0..2) |k| {
-        const age = float(now);
-        const x = @round(brow[0] - age * (0.7 + 0.5 * float(k)));
-        const y = @round(brow[1] - (1.7 - 0.6 * float(k)) * age + 0.16 * age * age);
-        c.disc(x, y, 1.6, .navy, 1);
-        c.put(x, y, .snow);
-        c.put(x, y + 1, .sky);
-    };
+    var scratch = cane.whole(c);
+    if (look.mood != .taut) {
+        caught_drawn.ploughed(c, blow);
+        return caught_drawn.stopped(c, &scratch, spot, blow);
+    }
+    caught_drawn.kept(c, &scratch, spot, blow);
 }
 
 fn frame(play: Play, c: Canvas, state: State, t: usize) !void {
@@ -486,19 +455,12 @@ fn frame(play: Play, c: Canvas, state: State, t: usize) !void {
 fn umbrella(play: Play, c: Canvas, state: State) void {
     if (!state.shown) return;
     const look = state.look;
-    const floor = look.sunk orelse ground + 2;
+    const floor = state.sunk orelse ground + 2;
     cane.draw(play.layer, look);
     if (look.mood != .taut) return kit.lay(c, play.layer, .ink, floor);
     // taut: a rim of light round the whole cloth, a spark on the upper end of its hem
     kit.lay(c, play.layer, .snow, floor);
-    const lit = 5 - @min(4, float(state.pose.age));
-    const end = cane.rib_end(look, -1);
-    for ([_][2]f64{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } }) |way| {
-        var d: f64 = 0;
-        while (d <= lit) : (d += 1) {
-            c.put(end[0] + way[0] * d, end[1] + way[1] * d, if (d < 3) .snow else .sky);
-        }
-    }
+    cane.glint(c, look, state.pose.age);
 }
 
 fn foe_frame(play: Play, c: Canvas, index: usize, t: usize) !void {

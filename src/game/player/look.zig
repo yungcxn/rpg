@@ -13,6 +13,8 @@ const Pose = @import("Pose.zig");
 const player_form_pirate = @import("form/pirate.zig");
 const art_form_vampire = @import("../art/form/vampire.zig");
 const art_player = @import("../art/player.zig");
+const player_pack = @import("../art/player/pack.zig");
+const stored = @import("../art/base/stored.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
@@ -30,14 +32,14 @@ pub fn strip(player: *const Player) SheetStrip {
         return (if (held.flash) look.hurt_flash else look.hurt).get(player.dir);
     }
     if (loading(player)) |body| return body.strips.get(player.dir);
-    if (player.flinching()) {
+    if (player.flinching() and !stands_firm(player)) {
         const flash = @reduce(.Add, @abs(player.knock)) > flash_knock;
         return (if (flash) look.hurt_flash else look.hurt).get(player.dir);
     }
     return switch (player.mode) {
         .idle => (if (holds_cat(player)) art_player.kitty.idle_body else look.idle).get(player.dir),
         .walk => (if (holds_cat(player)) art_player.kitty.move_body else look.move).get(player.dir),
-        .run => (if (holds_cat(player)) art_player.kitty.run_body else look.run).get(player.dir),
+        .run => running(player, player.dir),
         .roll => look.roll.get(player.dir),
         .attack => if (player.shape().arms)
             arm_strip(player)
@@ -46,6 +48,12 @@ pub fn strip(player: *const Player) SheetStrip {
         .swap => look.idle.get(player.dir),
         .morph => unreachable,
     };
+}
+
+/// his run toward `dir` with what he carries
+pub fn running(player: *const Player, dir: SheetStrip.Dir) SheetStrip {
+    const runs = if (holds_cat(player)) art_player.kitty.run_body else held_look(player).run;
+    return runs.get(dir);
 }
 
 // Ebur's bow carried in hand: its bodies per level stand in for the look's
@@ -96,6 +104,11 @@ pub fn loading(player: *const Player) ?*const Body {
     };
 }
 
+// a blow his arm stopped pushes him, he keeps the stance it gives him
+fn stands_firm(player: *const Player) bool {
+    return player.mode == .attack and stance_of(player) != null;
+}
+
 // the body the arm's system puts in place of his own
 fn stance_of(player: *const Player) ?*const Body {
     if (player.arms.stance == .none or !player.shape().arms) return null;
@@ -120,16 +133,16 @@ fn attack_strip(player: *const Player, move_spec: combat.Spec) SheetStrip {
     return if (move_pose.leveled) art_player.ebur.leveled(body, player.gain) else body;
 }
 
-/// the light of a body drawn per level (Ebur's bow, in a move or carried) over the `body`
-/// sprite, its shimmer around it; none at the first level
-pub fn glow(player: *const Player, body: layout.Sprite) ?layout.Sprite {
+/// the light of a body drawn per level (Ebur's bow, in a move or carried) over the figure
+/// `placed`, its shimmer around it; none at the first level
+pub fn glow(player: *const Player, placed: layout.Sprite) ?layout.Sprite {
     if (player.gain == 0 or player.grip != null or player.flinching()) return null;
     const lit_body = switch (player.mode) {
         .attack => pose(player).leveled,
         .idle, .walk, .run => player.fighter() == .ebur,
         .roll, .morph, .swap => false,
     };
-    return if (lit_body) lit(body) else null;
+    return if (lit_body) lit(on_sheet(player, placed)) else null;
 }
 
 /// the glow strip's sprite over a leveled bow sprite
@@ -369,6 +382,36 @@ pub fn drawn(
     placed: layout.Sprite,
 ) layout.Sprite {
     if (player.drawn_id() == .pirate) return player_form_pirate.sprite(player, placed);
+    if (player.drawn_id() == .human) {
+        return worn(player, shown_cell(player), placed) orelse on_sheet(player, placed);
+    }
+    return on_sheet(player, placed);
+}
+
+/// the human's body of a sheet cell in the coat of his level, standing where the figure `placed`
+/// does; null: the cell is none of his (a form's change)
+pub fn worn(player: *const Player, sheet_cell: u32, placed: layout.Sprite) ?layout.Sprite {
+    const tile: layout.Cell = @bitCast(sheet_cell);
+    const body = player_pack.table.shown(player.level, .{ tile.tx, tile.ty }) orelse return null;
+    return stored.standing(stored.stand(placed), body.body, body.foot, tile.flip);
+}
+
+/// the sheet cell of the frame shown
+pub fn shown_cell(player: *const Player) u32 {
+    const body = strip(player);
+    return body.cell(frame_of(player, body));
+}
+
+/// how far the coat moves his hands out, and the blades in them, in the frame shown
+pub fn reach(player: *const Player) player_pack.Reach {
+    if (player.drawn_id() != .human) return .{};
+    const tile: layout.Cell = @bitCast(shown_cell(player));
+    const body = player_pack.table.shown(player.level, .{ tile.tx, tile.ty }) orelse return .{};
+    return body.reach;
+}
+
+/// the body as the sheet has it, over the figure `placed`: a level's coat aside
+pub fn on_sheet(player: *const Player, placed: layout.Sprite) layout.Sprite {
     const body = body_cell(player);
     const size: layout.Size = @bitCast(placed.size);
     const dx =

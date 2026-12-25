@@ -287,5 +287,10 @@ statuses (the user 2026-12-07, q and a; none built yet):
   him (the session's call, "that tree question is decided by you" 2026-12-25): one level each for
   the root, for either bough done and for the tip, so root 2, a bough 3, both 4, the tip 5. The
   tip can be bought before both boughs: then it is one step too, no level is ever skipped.
+  In game (the session's calls 2026-12-25): the body branch's tag in the tree says his level, or the
+  one the node looked at would bring; iframes and armor count in every form, the fire only as a
+  man; no fire over water; the change of coat never takes control from him, he leans into the wind
+  only while he stands; everything that burns has the drawn tongues at its feet over the steady
+  tint, one more and all higher a stack.
 - riposte recovery (2026-12-13, q and a): a riposted mob that lives stays staggered until the
   riposte has recovered plus 10 ticks, so the player acts first after it.

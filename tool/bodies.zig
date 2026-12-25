@@ -1,14 +1,18 @@
 //! build step: the body store: every body kept as pngs, packed as colour runs, and its sets' tables
 
-// usage: bodies --out_bodies=<bin> --out_pirate=<bin> --out_crew=<bin>, then --pirate=<png>
-// --marks=<txt> for every hat and level, --swap_hats=<png> --marks=<txt> a level, --swap_pool=<png>
-// --marks=<txt> (derive/pirate_pack.zig), --crew=<png> --marks=<txt> a level (derive/crew_pack.zig)
+// usage: bodies --out_bodies=<bin> --out_pirate=<bin> --out_crew=<bin> --out_player=<bin>, then
+// --player=<png> for every level in order, --player_marks=<txt> (derive/player_pack.zig),
+// --pirate=<png> --marks=<txt> for every hat and level, --swap_hats=<png> --marks=<txt> a level,
+// --swap_pool=<png> --marks=<txt> (derive/pirate_pack.zig), --crew=<png> --marks=<txt> a level
+// (derive/crew_pack.zig)
 const std = @import("std");
 const png = @import("png");
 const BodyPacker = @import("derive/BodyPacker.zig");
 const pirate_pack = @import("derive/pirate_pack.zig");
 const derive_crew_pack = @import("derive/crew_pack.zig");
+const player_pack = @import("derive/player_pack.zig");
 const pack = @import("pirate_pack");
+const player_levels = @import("player_pack").levels;
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -17,6 +21,9 @@ pub fn main(init: std.process.Init) !void {
     var out_bodies: []const u8 = "";
     var out_pirate: []const u8 = "";
     var out_crew: []const u8 = "";
+    var out_player: []const u8 = "";
+    var player: std.ArrayList(png.Rgba) = .empty;
+    var player_marks: []const u8 = "";
     var pirate: std.ArrayList(pirate_pack.Source) = .empty;
     var hats: std.ArrayList(pirate_pack.Loose) = .empty;
     var pool: ?pirate_pack.Loose = null;
@@ -30,6 +37,12 @@ pub fn main(init: std.process.Init) !void {
             out_pirate = path;
         } else if (value(arg, "--out_crew=")) |path| {
             out_crew = path;
+        } else if (value(arg, "--out_player=")) |path| {
+            out_player = path;
+        } else if (value(arg, "--player=")) |path| {
+            try player.append(arena, try picture(io, arena, path));
+        } else if (value(arg, "--player_marks=")) |path| {
+            player_marks = try cwd.readFileAlloc(io, path, arena, .unlimited);
         } else if (value(arg, "--pirate=")) |path| {
             const hat, const level = pirate_pack.named(path) orelse {
                 std.log.err("bodies: {s}: no <hat>_<level> of the pirate", .{path});
@@ -52,9 +65,11 @@ pub fn main(init: std.process.Init) !void {
             text.* = try cwd.readFileAlloc(io, path, arena, .unlimited);
         } else return error.Usage;
     }
-    const outs = out_bodies.len > 0 and out_pirate.len > 0 and out_crew.len > 0;
+    const packs = out_pirate.len > 0 and out_crew.len > 0 and out_player.len > 0;
+    const outs = out_bodies.len > 0 and packs;
     const levels = hats.items.len == pack.levels and crew.items.len == pack.levels;
-    if (!outs or pool == null or !levels) return error.Usage;
+    const his = player.items.len == player_levels and player_marks.len > 0;
+    if (!outs or pool == null or !levels or !his) return error.Usage;
 
     var bodies: BodyPacker = .{ .arena = arena };
     const table = try pirate_pack.lay(arena, &bodies, pirate.items, .{
@@ -62,9 +77,12 @@ pub fn main(init: std.process.Init) !void {
         .pool = pool.?,
     });
     try cwd.writeFile(io, .{ .sub_path = out_pirate, .data = table });
-    // after him: his bodies keep their numbers
+    // after him: his bodies keep their numbers, and so on
     const crew_table = try derive_crew_pack.lay(arena, &bodies, crew.items[0..pack.levels].*);
     try cwd.writeFile(io, .{ .sub_path = out_crew, .data = crew_table });
+    const coats = player.items[0..player_levels].*;
+    const player_table = try player_pack.lay(arena, &bodies, coats, player_marks);
+    try cwd.writeFile(io, .{ .sub_path = out_player, .data = player_table });
     try bodies.write(io, out_bodies);
 }
 

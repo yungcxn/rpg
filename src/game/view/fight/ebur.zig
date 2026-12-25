@@ -176,7 +176,7 @@ fn add_star(sorted: *Sorted, player: *const Player, figure: layout.Sprite, key: 
 
 // the star's middle on screen: the drawn body cell's corner and the spot of its frame
 fn star_middle(player: *const Player, figure: layout.Sprite) @Vector(2, f32) {
-    const body = player_look.drawn(player, figure);
+    const body = player_look.on_sheet(player, figure);
     const spot = art_player.ebur.star_at.get(player_look.shown_dir(player));
     const frame = player_look.frame(player) % spot.y.len;
     const x: f32 = @floatFromInt(spot.x);
@@ -251,7 +251,7 @@ test "the roll's bow sits on the rolling body's middle, a frame per body frame, 
         player.dir = dir;
         player.gain = 2;
         const figure = player_look.sprite_at(&player, 1);
-        const body = player_look.drawn(&player, figure);
+        const body = player_look.on_sheet(&player, figure);
         const bow = rolled(&player, figure).?;
         const body_size: layout.Size = @bitCast(body.size);
         const bow_size: layout.Size = @bitCast(bow.size);
@@ -308,7 +308,7 @@ test "the draw's star sits a px past the arrow's head, the motes and embers in t
             add_star(&sorted, &player, figure, 0);
             try std.testing.expect(sorted.n < max_sprites);
             const frame = star_frame(player.gain, player.mode_ticks) orelse continue;
-            const body = player_look.drawn(&player, figure);
+            const body = player_look.on_sheet(&player, figure);
             const spot = art_player.ebur.star_at.get(dir);
             const y = spot.y[player_look.frame(&player)];
             const star = for (sorted.items[0..sorted.n]) |item| {

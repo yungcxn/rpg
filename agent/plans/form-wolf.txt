@@ -181,19 +181,20 @@ back beside scene.py if it returns), the claws' light held is The Last Rake. Sev
 claws, night, jaw, tree, bone, howl, the ring; clips px for px in kept/.
 
 size, measured 2026-12-25 (scratch/wolf/size: size.py, near.py, idx.py; size.txt a line a sheet)
-- all of him by the store's own rules: 48818 bodies, 16.6 MB of runs, one picture over 80 px
-  (swap_3_bone0b). The pirate: 10839 and 3.0. By part, bodies and MB: tree 9645 4.3, howl 7107 3.1,
-  bone 9035 2.4, jaw 8753 2.0, claws 3191 1.4, night 4944 1.4, swap 2847 0.8, stand 0.5, ring 0.4,
-  base 0.2, grave 0.2, morph 0.1, hound 0.1.
+- all of him by the store's own rules: 48818 bodies, 16.6 MB of runs, no picture over 80 px (the
+  one counted was a stale sheet). The pirate: 10839 and 3.0. By part, bodies and MB: tree 9645
+  4.3, howl 7107 3.1, bone 9035 2.4, jaw 8753 2.0, claws 3191 1.4, night 4944 1.4, swap 2847 0.8,
+  stand 0.5, ring 0.4, base 0.2, grave 0.2, morph 0.1, hound 0.1.
 - the store as it is holds neither: 32768 bodies (layout.zig max_bodies, u16 ids), 16 MB of runs
   (body_runs.zig Body.at u24). Proposed: a body never animates, so Cell.frames_minus1 gives its id 2
   bits more (131072); max_tiles is 5, so w and h fit u3 each and at gets u26 (64 MB). Nothing a
   frame pays for. Other forms of this size (alien, dragon, zombie) need the same.
 - if the exe grows too big later: half of all neighbours differ in 80 to 255 px of 580 to 800, a
   quarter in under 57 (slow moves): a body as its change from a key body, one step deep.
-- the pngs: 53 MB as written (rgba); as 4 bit palette pngs 24 to 38 % of that, px for px, and
-  tool/image/png.zig reads them already. The sheets are mostly empty cells (bone_3 9984 x 18096, 722
-  MB decoded): for assets/wolf write each body once in a tight grid, the .txt names it a frame.
+- the pngs: done, workfiles/art/wolf/tight.py [<file>_<level>] writes scratch/wolf/tight: every
+  picture once, 4 bit palette, 39 sheets, 7.7 MB (51 as exported), held against the sheets px for
+  px. Its .txt: body <i> <x> <y> <w> <h>, then a line a frame ending in at <layer>:<i>,<x>,<y>.
+  Copied to assets/wolf with the code seat; tool/image/png.zig is still to be tried on it.
 
 in game later: sheet-room first; the body packs as the vampire's levels (assets/vampire,
 tool/derive/vampire_pack.zig). His old moves, tree words and sounds are named for removal then.

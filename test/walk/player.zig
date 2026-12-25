@@ -35,6 +35,7 @@ comptime {
         .grip = "the walk has no mob to grip the player",
         .scariness = "the wolf's cells: drawing only",
         .coat = "the vampire's body level: drawing, and the blood fed by systems outside update",
+        .level = "the walk stays at the first: a tick more untouchable each (test_boot_fire.zig)",
         .gain = "the held weapon's body row (drawing) and the rush's length (position only)",
         .pool = "the water his hat went through: drawing only",
         .reeled = "the walk hurts nothing: no knock ever starts",

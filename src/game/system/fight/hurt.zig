@@ -2,6 +2,7 @@
 
 // health 0 is the death, Game.zig respawns at the tick's end
 
+const std = @import("std");
 const health = @import("../../player/health.zig");
 const fixed = @import("engine:fixed.zig");
 const hp = @import("../../fight/hp.zig");
@@ -78,12 +79,28 @@ const crackle_every = 12;
 // a poisoned step is heard once every so many hp
 const drip_hp = 5;
 
+/// what his level leaves of a blow: a heart's 20 is 16 at the last, a scratch stays one
+fn armored(harm: u16, level: u3) u16 {
+    const whole = 20;
+    return @intCast((@as(u32, harm) * (whole + 1 - @as(u32, level)) + whole - 1) / whole);
+}
+
+test "a level takes a twentieth off a blow, a small one still lands" {
+    const t = std.testing;
+    for ([_]u16{ 20, 19, 18, 17, 16 }, 1..) |left, level| {
+        try t.expectEqual(left, armored(hp.heart, @intCast(level)));
+        try t.expectEqual(1, armored(1, @intCast(level)));
+        try t.expectEqual(0, armored(0, @intCast(level)));
+    }
+}
+
 pub fn take(scene: Scene, harm: u16, from: @Vector(2, i32)) void {
     const vitals = scene.vitals;
     const player = scene.player;
     const middle = player.feet_middle();
     // the vampire's blood stacks soak a share and one pops (kb/design/forms.txt)
-    const taken = if (player.form == .vampire) player.blood.soak(harm) else harm;
+    const blow = armored(harm, player.level);
+    const taken = if (player.form == .vampire) player.blood.soak(blow) else blow;
     vitals.health = health.hit(vitals.health, taken).left;
     vitals.hurt_cool = health.hurt_ticks;
     scene.edge.hurt();

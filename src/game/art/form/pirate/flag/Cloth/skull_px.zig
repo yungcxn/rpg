@@ -3,7 +3,7 @@
 const palette = @import("palette");
 const cyborg_ink = @import("../../../cyborg/ink.zig");
 const cloth_px = @import("cloth_px.zig");
-const number = @import("../number.zig");
+const number = @import("../../../../base/number.zig");
 const Color = palette.Color;
 
 pub const View = enum {

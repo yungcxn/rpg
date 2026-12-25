@@ -61,7 +61,13 @@ pub fn off_hand(
     figure: layout.Sprite,
 ) ?layout.Sprite {
     const block = player_look.off_blade(player) orelse return null;
-    return framed(player, block, null, look, figure, player.swing_phase(), .{ 0, 0 });
+    // the corner moves with the main hand
+    const reach = player_look.reach(player);
+    const apart: [2]f32 = .{
+        @floatFromInt(reach.off[0] - reach.hand[0]),
+        @floatFromInt(reach.off[1] - reach.hand[1]),
+    };
+    return framed(player, block, null, look, figure, player.swing_phase(), apart);
 }
 
 // the blade's frame of `phase`, moved by `shift` px (a chain head the game holds elsewhere)
@@ -134,13 +140,16 @@ pub fn charge_glint(
     );
 }
 
-// the blade cell's top left corner, the left facing mirrored about the body's frame
+// the blade cell's top left corner, the left facing mirrored about the body's frame, where the
+// main hand holds it
 pub fn cell_corner(player: *const Player, figure: layout.Sprite) [2]f32 {
     const room = blade_room.room;
     const before = if (player_look.shown_dir(player) == .left) room.right else room.left;
     const frame_left = figure.x + player_look.overhang(player) + frame_offset[0];
+    const hand = player_look.reach(player).hand;
     const x = frame_left - @as(f32, @floatFromInt(before));
-    return .{ x, figure.y + frame_offset[1] - @as(f32, @floatFromInt(room.up)) };
+    const y = figure.y + frame_offset[1] - @as(f32, @floatFromInt(room.up));
+    return .{ x + @as(f32, @floatFromInt(hand[0])), y + @as(f32, @floatFromInt(hand[1])) };
 }
 
 // the body's feet from a right facing box: px right of its middle, px above its bottom

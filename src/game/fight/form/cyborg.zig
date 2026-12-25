@@ -72,13 +72,18 @@ const bodies = blk: {
     break :blk out;
 };
 
-/// how the wheel's man stands: leading its cable, driving it in place, backwards, along the field,
-/// having caught it
-pub const Stance = enum { none, leads, stands, backs, sidles, caught };
+/// how he stands by his arm: leading the wheel's cable, driving it in place, backwards, along the
+/// field, having caught it; behind the open umbrella, thrown back on his heels by a blow on it
+pub const Stance = enum { none, leads, stands, backs, sidles, caught, braced, heels };
 
 /// the body of a stance, null: the move's own
 pub fn stance_body(arm: arm_band.Arm, stance: Stance) ?*const Body {
-    return if (arm == .wheel) files.get(.wheel).stances.get(stance) else null;
+    return switch (arm) {
+        inline else => |each| if (@hasDecl(files.get(each), "stances"))
+            files.get(each).stances.get(stance)
+        else
+            null,
+    };
 }
 
 /// the body each arm shows under its load, where he stands, walks or runs; null: his own

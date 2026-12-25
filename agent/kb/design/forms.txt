@@ -396,6 +396,10 @@ design forms: the user's decisions on the forms (morphs)
   whelp, 2 half grown, 3 a young adult. His one small detail are glowing seams (page six): the fire
   shows through cracks in his hide and swells when he uses it, more of them each level
   (workfiles/art/dragon/free/firedust.py, the seams in detail.py).
+  His moves (page dragon-moves, 2026-12-25): stand, walk, run, brake, hit and worn out as shown
+  (free/gait.py, pictures picks/dragon-<move>-<facing>). His dodge is a small flight, no lunge and
+  no roll: a low glide a hand above the grass (page dragon-flight, b), 74, 90, 106 px in 56, 58,
+  62 ticks with the landing; the player's roll is 67 px in 27. Longer was too strong.
 - bodies picked (the user 2026-12-23; pictures workfiles/art/picks/<morph>-body-*, sources
   workfiles/art/<morph>/bodies/): leopard the snow coat (gold, pale, snow and sky); skeleton horse
   the flayed; alien all four: the skirt, the shell, the pale grey, the deep with fins; fighter the
