@@ -34,7 +34,7 @@ fn tile_of(game: *const Game) usize {
 }
 
 // an open tile about `high`, open sand all round it
-fn bank(high: u8) usize {
+pub fn bank(high: u8) usize {
     const grids = game_overworld.grids;
     for (world_grid.w..grids.high.len - world_grid.w) |i| {
         for ([_]usize{ i, i - 1, i + 1, i - world_grid.w, i + world_grid.w }) |at| {

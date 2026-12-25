@@ -196,6 +196,8 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             // the crank's ratchet and glowing crumbs that patter down, picked by ear (2026-12-24)
             .cyborg_buster_load1 => 3,
             .cyborg_buster_grit_1, .cyborg_buster_grit_3 => 1,
+            // the rumble of the ridge he digs, picked by ear (2026-12-24)
+            .cyborg_drill_below_hold => 2,
             // hard fronts of the flag's dry things, picked by ear (2026-12-24)
             .flag_charge_stage2_3, .flag_skull_off1_2, .flag_rise_pike_2 => 1,
             .flag_crew_cut_2, .flag_go_rags_2 => 1,

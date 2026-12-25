@@ -18,7 +18,7 @@ const world_grid = @import("../../world/grid.zig");
 const hurt = @import("../fight/hurt.zig");
 
 const dirs = std.enums.values(SheetStrip.Dir);
-const arms = [_]Arm{ .fangs, .pipe, .punch, .iron, .wheel };
+const arms = [_]Arm{ .fangs, .pipe, .punch, .iron, .wheel, .drill };
 
 fn armed(arm: Arm, level: u2, dir: SheetStrip.Dir) Game {
     var game: Game = Game.init();
@@ -60,7 +60,8 @@ fn held_at(game: *const Game, i: usize) ?@Vector(2, i32) {
 fn up_px(game: *const Game, i: usize) f32 {
     const runs = &game.runs;
     const thrown = @max(runs.punch.height(i, game.tick), runs.iron.height(i, game.tick));
-    return @max(thrown, runs.wheel.height(i, game.tick));
+    const drilled = runs.drill.tosses.height(i, game.tick);
+    return @max(thrown, drilled, runs.wheel.height(i, game.tick));
 }
 
 const near = 64 * fixed.one;

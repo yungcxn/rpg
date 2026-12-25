@@ -175,7 +175,7 @@ PICKED on page 4 (2026-12-25), wins over all above too
 
 IN GAME (planned 2026-12-25 from a read of the code; places and lines: scratch/alien/reach.txt)
 - his art goes the wolf's way: pictures in the body store, clips and frames as blobs, moves named by
-  the marks file (art/form/wolf/pack.zig, derive/wolf_pack.zig), no sheet tiles. Not the pirate's:
+  the marks file (art/form/form_pack.zig, derive/form_packer.zig), no sheet tiles. Not the pirate's:
   his tables name a body by u16 and fail past 65536.
 - room: the wolf's next merge widens the store to 262144 bodies, 158710 used then, so about 100000
   are free (his session, 12-25); the pirate's gun adds none. The number is layout.BodyId, no wider
@@ -183,10 +183,9 @@ IN GAME (planned 2026-12-25 from a read of the code; places and lines: scratch/a
   are u16).
 - counted 12-25 after the cold checks: 46059 pictures for all seven, Shard alone 14452; about 54000
   frames, a form's cap is 65535: Shard's 16 missing shapes need indices a weapon, or u32.
-- reader: once the wolf's merge is in, his tool/derive/wolf_pack.zig and art/form/wolf/pack.zig
-  are made generic over the Sheet enum (feet, on_bodies, moves_on_bodies are his own), never
-  copied: the first step of the alien's merge. on_bodies is false for him: his body goes with the
-  weapon.
+- reader: art/form/form_pack.zig and tool/derive/form_packer.zig, over a form's own pack file (its
+  Sheet enum: feet, on_bodies, moves_on_bodies; its marks), never copied: scratch/alien/resplit.sh
+  makes them from the wolf's. on_bodies is false for the alien: his body goes with the weapon.
 - the seat for code (12-25, later): mobs, the leopard's removal (session "Morphs in commit
   history"), wolf, world, then cyborg's drill or the alien, who is ready first.
 - pictures for poses, the pen for what reaches (count of all picked scenes, scratch/alien/count/

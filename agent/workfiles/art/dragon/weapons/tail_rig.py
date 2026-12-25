@@ -5,11 +5,11 @@ import back
 DEEP = .6
 SPEC = {1: dict(n=5, l=4.1, r=(3.0, 3.1, 1.8, 2.7, 1.5)), 2: dict(n=6, l=4.4, r=(3.3, 3.1, 2.8, 2.5, 2.2, 1.8)), 3: dict(n=7, l=4.4, r=(3.6, 3.3, 3.0, 2.7, 2.4, 2.1, 1.8))}
 HOT = {1: 'suw', 2: 'sor', 3: 'Wso'}; CORD = {1: 'u', 2: 'o', 3: 's'}
-REST = {1: (180, -42, 0, 78, 1), 2: (180, -36, 0, 74, 1), 3: (180, -46, 0, 118, 1)}
+REST = {1: (180, -42, 0, 78, 1), 2: (180, -50, 0, 96, 1.04), 3: (180, -46, 0, 118, 1)}
 class Tail:
     """me: whose it is (None: it lies free at root). to(pose, n, how, lag): every link sets out lag frames after the one before. rest(): follows him softly. pin: (x, y, h, weight) where the end has to be. lit: links that glow from the end. n_: links it has now"""
     def __init__(s, c, me=None, lv=None, root=None, n=None):
-        s.c, s.me, s.lv = c, me, lv or me.level; P = SPEC[s.lv]; s.N = P['n']; s.n_ = n or s.N; s.l = P['l']; s.root_ = root; s.P = [[*s.goal(i)] for i in range(s.N)]; s.tw = None; s.pin = None; s.lit = 0; s.high = 0; s.fork = 0.; s.rat = 0.; s.slow = 0; s.trace = []; s.smearing = False; s.old = None; s.x = s.y = 0; s.hidden = False; s.flash = 0; s.jaw = False; s.burn = 0; s.drag = False; s.wave = 0; s.arch = 0.; s.arch_to = 0.; s.over = True
+        s.c, s.me, s.lv = c, me, lv or me.level; P = SPEC[s.lv]; s.N = P['n']; s.n_ = n or s.N; s.l = P['l']; s.root_ = root; s.P = [[*s.goal(i)] for i in range(s.N)]; s.tw = None; s.pin = None; s.lit = 0; s.high = 0; s.fork = 0.; s.rat = 0.; s.slow = 0; s.trace = []; s.smearing = False; s.old = None; s.x = s.y = 0; s.hidden = False; s.flash = 0; s.jaw = False; s.burn = 0; s.drag = False; s.wave = 0; s.arch = 0.; s.arch_to = 0.; s.over = True; s.bow = 0.; s.coil = 0.
         c.acts.append(s)
         if me: me.tail = s; me.shapes.append(s._hide); me.under.append(lambda m: s.paint(0)); me.over.append(lambda m: s.paint(1))
     def _hide(s, o, m, me):
@@ -30,15 +30,15 @@ class Tail:
             while o[i][0] - s.P[i][0] > 181: o[i] = (o[i][0] - 360, *o[i][1:])
             while o[i][0] - s.P[i][0] < -181: o[i] = (o[i][0] + 360, *o[i][1:])
         s.tw = ([list(p) for p in s.P], o, s.c.t, n, how, lag)
-    def rest(s): s.tw = None; s.pin = None; s.arch_to = 0.
+    def rest(s): s.tw = None; s.pin = None; s.arch_to = 0.; s.bow = 0.
     def tick(s):
         s.old = s.now if hasattr(s, 'now') else (s.nodes(), [list(p) for p in s.P], s.base()); s.flash -= 1; s.arch = lerp(s.arch, s.arch_to, .45)
         if s.tw:
             a, b, t0, n, how, lag = s.tw
             for i in range(s.N): q = EASE[how](max(0, min(1, (s.c.t - t0 + 1 - lag * i) / n))); s.P[i] = [lerp(v, w, q) for v, w in zip(a[i], b[i])]
-        else:
+        elif not (s.pin and len(s.pin) <= 4):     # held to a place it stays as it was thrown
             for i in range(s.N):
-                g = s.goal(i); k = .34 - .16 * i / s.N; d = (g[0] - s.P[i][0] + 180) % 360 - 180; s.P[i] = [s.P[i][0] + d * k, lerp(s.P[i][1], g[1], k), lerp(s.P[i][2], g[2], k)]
+                g = s.goal(i); k = .34 - .16 * i / s.N; d = (g[0] - s.P[i][0] + 180) % 360 - 180; d = d - math.copysign(360, d) if abs(d) > 60 and math.sin(math.radians(s.P[i][0] + d / 2)) > .3 else d; s.P[i] = [s.P[i][0] + d * k, lerp(s.P[i][1], g[1], k), lerp(s.P[i][2], g[2], k)]
         if s.pin and len(s.pin) > 4: s.pin = (*s.pin[:3], s.pin[3] * s.pin[4], s.pin[4])
         s.now = (s.nodes(), [list(p) for p in s.P], s.base())
         if s.smearing: s._trace()
@@ -53,12 +53,13 @@ class Tail:
         if me.dir == 'up': return me.x + me.m['rump'], me.y + 2, 9 * K[1] + up
         return me.x + me.f * (-10 + hip[0]) * K[0], me.y, (11 - hip[1]) * K[1] + up
     def nodes(s, P=None, base=None, n=None):
-        x, y, h = base or s.base(); o = [(x, y, h)]; n = n or s.n_
+        x, y, h = base or s.base(); o = [(x, y, h)]; n = n or s.n_; front = s.me and s.me.dir == 'down' and not s.jaw      # seen from the front it is behind him, never between his legs
         for a, e, st in (P or s.P)[:n]:
-            a, e = math.radians(a), math.radians(e); l = s.l * st; h = max(1.4, h + math.sin(e) * l); x += math.cos(e) * math.cos(a) * l; y += math.cos(e) * math.sin(a) * l * DEEP; o.append((x, y, h))
+            a, e = math.radians(a), math.radians(e); l = s.l * st; v = math.sin(a); v = -abs(v) if front else v; h = max(1.4, h + math.sin(e) * l); x += math.cos(e) * math.cos(a) * l; y += math.cos(e) * v * l * DEEP; o.append((x, y, h))
         if s.pin and len(o) > 1:
             q = s.pin; d = [q[j] - o[-1][j] for j in range(3)]; o = [tuple(v + d[j] * q[3] * (i / (len(o) - 1)) ** 1.25 for j, v in enumerate(p)) for i, p in enumerate(o)]
         if abs(s.arch) > .3 and len(o) > 1: o = [(x, y, h + s.arch * math.sin(math.pi * (i / (len(o) - 1)) ** .8)) for i, (x, y, h) in enumerate(o)]
+        if s.bow and len(o) > 1: o = [(x, y + s.bow * math.sin(math.pi * (i / (len(o) - 1)) ** .8), h) for i, (x, y, h) in enumerate(o)]      # low, out to our side and round his feet
         return o
     @property
     def tip(s): return s.nodes()[-1]
@@ -76,33 +77,39 @@ class Tail:
                     if s.over: q.append((lerp(x0, x1, u), lerp(y0, y1, u), lerp(h0, h1, u) + 4 * u * (1 - u) * .3 * abs(x1 - x0)))
                     else: an, r = A[0] + d * u, lerp(A[1], B[1], u); q.append((X + math.cos(an) * r, Y + math.sin(an) * r * DEEP, lerp(h0, h1, u)))
             else: q = s.nodes([[lerp(v, w, u) for v, w in zip(p, r)] for p, r in zip(P0, s.P)], tuple(lerp(v, w, u) for v, w in zip(b0, b1)))
-            s.trace.append((s.c.t - 1 + u, q[len(q) // 2:]))
+            s.trace.append((s.c.t - 1 + u, q))
     def smear_(s, sc, t):
-        n = (4.2, 5, 6)[s.lv - 1]; s.trace = [q for q in s.trace if t - q[0] <= n]
+        """each link of the outer half drags strands of its own, 5 to 8 px thick at the link, torn at their old end; between link and link the grass is seen"""
+        n = (2.4, 2.8, 3.2)[s.lv - 1]; s.trace = [q for q in s.trace if t - q[0] <= n]
         if not s.trace: return
-        px = {}; me = s.me or s; X0, Y0 = round(me.x), round(me.y); deep = 0
-        for at, Q in s.trace:
-            a = (t - at) / n; deep += Q[-1][1] - Y0; lo = .25 + .74 * a ** 1.1; m = len(Q) - 1; L = max(4, round(sum(math.dist(u, v) for u, v in zip(Q, Q[1:])) * 1.5))
-            for j in range(L + 1):
-                w = j / L
-                if w < lo: continue
-                i = min(m - 1, int(w * m)); r = w * m - i; p = [lerp(u, v, r) for u, v in zip(Q[i], Q[i + 1])]; x, y = math.floor(p[0] + .5) - X0, math.floor(p[1] - p[2] + .5) - Y0
-                if a > .35 and soft(x + X0, (y + Y0) * 1.5, 3) < (a - .3) * 1.1: continue
-                e = (w - lo) / (1 - lo + .01); c = 0 if e > .62 and a < .5 else 1 if e > .3 and a < .8 else 2
-                if (x, y) not in px or px[x, y] > c: px[x, y] = c
+        px = {}; me = s.me or s; X0, Y0 = round(me.x), round(me.y); m = len(s.trace[-1][1]); g0 = max(1, m // 3); seed = s.lv * 7
+        for i in range(g0, m):
+            out = (i - g0 + 1) / (m - g0); way = [Q[i] for _, Q in s.trace if len(Q) == m][::-1]; way = [(x, y - h) for x, y, h in way]; L = (8 + 20 * out ** 1.6) * (.8, 1, 1.1)[s.lv - 1]; r0 = (1.2 + 1.9 * out) * (.85, 1, 1.1)[s.lv - 1]; far = 0
+            for (x0, y0), (x1, y1) in zip(way, way[1:]):
+                d = math.dist((x0, y0), (x1, y1)); far += d
+                if far > L: break
+                if d < .05: continue
+                e = far / L; ux, uy = -(y1 - y0) / d, (x1 - x0) / d; r = r0 * (1 - e) ** .55; v = -r0
+                while v <= r0:
+                    if abs(v) <= r and noise2(math.floor(v * 1.1 + 9), i, seed) > (e - .3) * 1.25 and soft(v * 4 + i * 11, far * .7, seed) > (e - .45) * 1.1:
+                        X, Y = math.floor(x0 + ux * v + .5) - X0, math.floor(y0 + uy * v + .5) - Y0; k = 0 if e < .34 and out > .7 and abs(v) < r * .6 else 1 if e < .5 + .2 * (v < 0) else 2
+                        if (X, Y) not in px or px[X, Y] > k: px[X, Y] = k
+                    v += .5
         for piece in list(red.islands(px)):
-            if len(piece) < 7: [px.pop(q) for q in piece]
-        px and sc.put(Cell(ink({q: HOT[s.lv][c] for q, c in px.items()}), True), X0, Y0, shadow=False, z=2 if deep > len(s.trace) * 2 else -1)
+            if len(piece) < 4: [px.pop(q) for q in piece]
+        if not px: return
+        o = {q: HOT[s.lv][k] for q, k in px.items()}; [o.__setitem__((x, y + 1), 'k') for (x, y), k in px.items() if k < 2 and (x, y + 1) not in px]; sc.put(Cell(o, True), X0, Y0, shadow=False, z=-1)
     # looks
     def layer(s, i, N):                             # 1: before him
         if not s.me: return 1
         d = s.me.dir; m = (N[i][1] + N[i + 1][1]) / 2 - s.me.y
         if s.jaw: return m > -1
         if d == 'up': return 1
-        if d == 'down': return m > 1.5
+        if d == 'down': return 0
         x = (N[i + 1][0] - s.me.x) * s.me.f; return m > 1.8 or (i > 0 and x > -9 and m > -3)
     def paint(s, which):
         if s.hidden: return {}
+        if s.coil: return s.coiled(which)
         N = s.nodes(); f, X0, Y0 = (s.me.f, s.me.x, s.me.y) if s.me else (1, s.x, s.y); up0 = s.me.m['lift'] if s.me else 0
         V = [((x - X0) * f, y - Y0 - h + round(up0)) for x, y, h in N]; keep = red.K[:]; red.K[:] = [1, 1, 1]; px = {}; R = SPEC[s.lv]['r']; hot = s.c.t; n = len(V) - 1; lay = red.lay
         for i in range(n):
@@ -123,25 +130,39 @@ class Tail:
             for j in range(-6, 7):
                 v = j / 6 * r; X, Y = math.floor(a[0] - uy * v + .5), math.floor(a[1] + ux * v + .5)
                 if (X, Y) in px: px[X, Y] = g if s.lv == 3 else 'o' if g != 'W' else 's'
-    def link(s, px, i, V, R, n):
-        lay, mass, lv, t = red.lay, red.mass, s.lv, s.c.t; a, b = V[i], V[i + 1]; d = math.dist(a, b) or .1; ux, uy = (b[0] - a[0]) / d, (b[1] - a[1]) / d; real = min(d, s.l); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); r = R[i]; lit = i >= n - s.lit; last = i == n - 1; whole = n == s.N or getattr(s, 'ended', False)
+    def coiled(s, which):                           # wound round his legs, coil rounds: a band lies on a band, in front of his feet; the end stands off behind him
+        K = red.AGE[s.lv]; rx, ry = 21 * K[0], 7.5; me = s.me; bx, by, bh = s.base(); V = [((bx - me.x) * me.f, -bh + round(me.m['lift']))]; Y = [-1]; full = 360 * s.coil; step = 24; n = max(2, round(full / step)); F = []
+        for j in range(n + 1):
+            a = math.radians(180 - full * j / n); r = 1 - .13 * (full * j / n / 360) + .03 * math.sin(j * 2.3); d = math.sin(a) * -1; V.append((math.cos(a) * rx * r - 1.5, d * -ry * -1 - 1.2 - 3.9 * full * j / n / 360)); Y.append(d)
+        x, y = V[-1]; o = -1 if Y[-1] <= .2 and x < 0 else 1; V += [(x + o * 4, y - 2), (x + o * 7, y - 6)]; Y += [Y[-1]] * 2; n = len(V) - 1; T_ = SPEC[s.lv]['r']; R = [max(1.8, T_[1] * (.84 - .3 * i / n) + .5 * (i % 2)) for i in range(n)]; keep = red.K[:]; red.K[:] = [1, 1, 1]; px = {}      # every link swells a little, no hoop
+        for i in sorted(range(n), key=lambda i: (V[i][1] < -6 * 9, -i if which == 0 else i)):
+            if (Y[i] + Y[i + 1] > 0 or i >= n - 2) != bool(which): continue
+            s.link(px, i, V, R, n, 0 if s.lv == 1 else 9)
+        for i in range(1, n - 2):                   # the cord shines along the upper edge of every band: so the bands are counted
+            if which and Y[i] + Y[i + 1] > 0:
+                for j in range(3, 11): x, y = [lerp(p, q, j / 12) for p, q in zip(V[i], V[i + 1])]; q = math.floor(x + .5), math.floor(y - 1.6 + .5); px[q] = {1: 'u', 2: 'o', 3: 's'}[s.lv] if (i + j // 9) % 4 else 's' if s.lv < 3 else 'W'; px[q[0], q[1] - 1] = 'k'
+        red.K[:] = keep; return px
+    def link(s, px, i, V, R, n, look=None):
+        lay, mass, lv, t = red.lay, red.mass, s.lv, s.c.t; a, b = V[i], V[i + 1]; d = math.dist(a, b) or .1; ux, uy = (b[0] - a[0]) / d, (b[1] - a[1]) / d; real = min(d * .8, s.l * 1.9) if d > s.l * 1.1 else min(d, s.l); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); r = R[i] * (1 - .16 * min(1, max(0, d / s.l - 1))); lit = i >= n - s.lit; last = i == n - 1; whole = n == s.N or getattr(s, 'ended', False) or look is not None; i = i if look is None else look
         p = lambda u, v=0.: (m[0] + ux * u * real - uy * v, m[1] + uy * u * real + ux * v); nx, ny = -uy, ux
         if ny > .02 or (abs(ny) <= .02 and nx > 0): nx, ny = -nx, -ny
-        q = lambda u, v: (m[0] + ux * u * real + nx * v, m[1] + uy * u * real + ny * v); rat = math.sin(t * 1.9 + i * 2.4) * s.rat
+        q = lambda u, v: (m[0] + ux * u * real + nx * v, m[1] + uy * u * real + ny * v); rat = math.sin(t * 1.9 + i * 2.4) * s.rat; e_ = lambda u, v: (b[0] + ux * u + nx * v, b[1] + uy * u + ny * v)
         if lv == 1:
             knot = i in (1, 3); tone = 'usw' if False else 'urw' if knot else 'rwk'
             lay(px, mass([(*p(-.5), r * .8), (*p(0), r * (1.12 if knot else 1)), (*p(.5), r * .8)], ('Wso' if lit else tone), (-.1, -.85), 5))
             if last and whole: lay(px, mass([(*p(.2), 1.7), (*q(1.0, .5), 1.4), (*q(1.7, 1.8), .8), (*q(2.1, 3.4), .3)], 'sou', (-.3, -1.2), 6)); x, y = q(2.0, 3.0); px[math.floor(x + .5), math.floor(y + .5)] = 'W'
             elif knot: lay(px, mass([(*q(.1, r), 1.1), (*q(.55, r + 2.6), .3)], 'sou', (-.6, -1.2), 4))
         elif lv == 2:
-            lay(px, mass([(*p(-.5), r * .85), (*p(0), r), (*p(.5), r * .8)], 'Wso' if lit else 'rwk', (-.05, -.85), 5)); h = r + (5, 7, 7.2, 6, 4.6, 2.4)[i] + rat * 1.2
+            lay(px, mass([(*p(-.5), r * .85), (*p(0), r), (*p(.5), r * .8)], 'Wso' if lit else 'rwk', (-.05, -.85), 5)); h = r + (5, 7, 7.2, 6, 4.6, 2.4)[min(i, 5)] + rat * 1.2
             if i < 5: A, B, T_ = q(-.62, r * .4), q(.55, r * .4), q(.5 + rat * .16, h); lay(px, red.poly([A, B, T_], 'W' if lit else 'u')); [px.__setitem__((math.floor(lerp(A[0], T_[0], j / 8) + .5), math.floor(lerp(A[1], T_[1], j / 8) + .5)), 's') for j in range(2, 9)]
-            if last and whole: [lay(px, red.poly([p(.1, v * .4), p(.35, v * 1.9), p(1.9, v * 2.3 + .4)], 's')) for v in (-1, 1)]
+            if last and whole: lay(px, red.poly([e_(-1.5, -1.5), e_(4.8, -1.6), e_(6.6, 3.6), e_(2.4, 6.6), e_(-1.2, 2.6)], 'u')); [px.__setitem__((math.floor(x + .5), math.floor(y + .5)), v) for v, x, y in [('s', *e_(lerp(5.4, 6.0, j / 4), lerp(-.4, 3.0, j / 4))) for j in range(5)] + [('s', *e_(lerp(5.8, 2.8, j / 4), lerp(4, 5.8, j / 4))) for j in range(5)] + [('w', *e_(lerp(0, 3.4, j / 4), lerp(1.2, 4, j / 4))) for j in range(5)]]   # one blunt plate, broad at its end
         else:
             lay(px, mass([(*p(-.5), r * .9), (*p(0), r), (*p(.5), r * .85)], 'Wso' if lit else 'rwk', (.3, -.75), 5)); h = r + 3.4 - i * .25
             if i % 2 == 0 and i < 6: lay(px, red.poly([q(-.4, r * .5), q(.4, r * .5), q(1.15, h + .8)], 'o' if lit else 'r'))
-            if last and whole:
-                for v in (-1, 1): o = v * (3.2 + 3 * s.fork + .5 * math.sin(t * .2 + v)); lay(px, mass([(*p(.3, v * .8), 1.3), (*p(1.3, o * .95), 1.3), (*p(2.1, o * 1.05), .9), (*p(3.0, o * .5), .3)], 'sou' if not lit else 'Wss', (-.1, -1), 5)); x, y = p(2.9, o * .55); px[math.floor(x + .5), math.floor(y + .5)] = 'W'
+            if last and whole:                      # two uneven blades of dark bone, close together, only the edge is lit
+                for l, w, c0, k in ((4.6, 1.5, -1.0, -.16 - .22 * s.fork), (8.4, 1.8, .7, .12 + .1 * s.fork)):
+                    B = [(j / 8, c0 + k * l * j / 8 + (1.6 if k > 0 else -.6) * (j / 8) ** 2) for j in range(9)]; lay(px, mass([(*e_(u * l, v), max(.35, w * (1 - u ** 1.6))) for u, v in B], 'uwk' if not lit else 'sou', (.1, -.8), 5))
+                    for u, v in B[2:]: x, y = e_(u * l, v + (w * (1 - u ** 1.6) + .1) * (1 if k > 0 else -1) * .9); px[math.floor(x + .5), math.floor(y + .5)] = 'W' if u > .8 or lit else 's' if u > .4 else 'o'
         if last and not whole: x, y = p(.5); lay(px, {(math.floor(x + .5) + a, math.floor(y + .5) + b): c for a, b, c in ((0, 0, 'W'), (-1, 0, 's'), (0, -1, 's'), (1, 0, 'o'), (0, 1, 'o'))})
     def draw(s, sc):
         s.smear_(sc, s.c.t)
@@ -196,17 +217,49 @@ def crack(c, x, y, h, ang, lv, size=1.0, dust=True):
     furrow(c, x, y + 1, ang, (9, 13, 17)[lv - 1] * size, lv); dust and c.puff_dust(x + u * 3, y + 1, (7, 8, 10)[lv - 1] * size, 1 if u > 0 else -1, lv, life=20); c.burst('turf', x, y, 1, 5, 1.8, lift=1.8, shape='leaf', rest=12, glow=False)
     if lv > 1: c.burst('ember', x, y, h, (0, 0, 6, 12)[lv], 3, ang, 80, lift=.8, life=12)
     if lv == 3: c.lit(x, y, 26 * size, 4)
+def umber(k, size, way, seed, life, long, lv):       # his dust: torn sheets of umber with holes in them, low, it blows to one side; at 3 a few embers in it while it is fresh
+    a = k / life; r = size * (.55 + .6 * (1 - (1 - a) ** 3)); px = {}; R = math.ceil(r * long * 1.3) + 2
+    for x in range(-R, R + 1):
+        for y in range(-math.ceil(r * 1.5) - 2, 3):
+            h = -y; X = x - way * k * .5 - h * way * .35; d = math.hypot(X / long, (h - r * .3) * 1.25) / r + (soft(x * .8 + seed, y * 1.2 + k * .5, seed) - .5) * .95
+            if d > .95 or soft(x * 1.1 + seed * 3, y * 1.7 - k * .4, seed + 1) < .2 + a * .95: continue
+            g = noise2(x, y, seed); px[x, y] = 'o' if lv == 3 and k < 6 and g > .93 else 's' if g > .96 and k < 9 else 'u' if X * way * .3 - y * .9 + g * 3 > r * .45 else 'w'
+    for piece in list(red.islands(px)):
+        if len(piece) < 3: [px.pop(q) for q in piece]
+    return px
+def puffs(c, x, y, size, way=1, lv=1, life=20, long=1.3, z=2, up=0):
+    t0 = c.t; seed = random.randrange(99); c.each.append(lambda sc, t: t - t0 < life and sc.put(Cell(umber(t - t0, size, way, seed, life, long, lv), True), x, y, lift=up, shadow=False, z=z if z != 2 else .4))
+def lit_(c, x, y, r, n=3, tone='s'):                 # the light on the tufts, narrow and broken
+    t0 = c.t; r *= .55; seed = random.randrange(99); c.each.append(lambda sc, t: t - t0 < n and sc.flat(Cell({(a, b): tone for a in range(-round(r), round(r) + 1) for b in range(-round(r * .4), round(r * .4) + 1) if math.hypot(a, b * 2.5) < r * (1 - (t - t0) / n * .5) and soft((a + round(x)) * .6, (b + round(y)) * 1.5, seed) > .62 and (a + b) % 2}), x, y))
+def lick(t, seed, *T):                               # flames: each (x, y, high, wide) of its own, bowed, its tip torn off, its foot ragged; no line under them
+    px = {}
+    for n, (x0, y0, h, w) in enumerate(T):
+        q = h * (.72 + .28 * math.sin(t * .7 + n * 2.1 + seed)); w = max(1., w)
+        for y in range(0, max(1, round(q))):
+            k = y / q; r = w * (.55 + .45 * min(1, k * 4)) * (1 - k) ** .75; m = x0 + k * k * h * .28 * math.sin(t * .42 + n * 1.7 + seed)
+            for x in range(math.floor(m - r + .5), math.floor(m + r + .5) + 1):
+                g = noise2(x, y - t, int(seed) + n)
+                if (y < 2 and g > .45) or (k > .62 and g > 1.5 - k): continue
+                e = k * .8 + abs(x - m) / (r + .5) * .4 + g * .15; z = 'W' if e < .3 and h > 7 else 's' if e < .58 else 'o' if e < .92 else 'r'; px[x, math.floor(y0 - y + .5)] = z
+    return px
+def split(c, x0, x1, y, lv, step=14):               # what tells how hard it was: the turf bursts open along the line and throws up earth, more toward the end
+    way = 1 if x1 > x0 else -1; l = abs(x1 - x0); n = max(2, round(l / 11))
+    for i in range(n):
+        u = (i + .5) / n; x = lerp(x0, x1, u) + 3 * noise2(i, c.t); h = (5 + 9 * u) * (.8, 1, 1.15)[lv - 1]; furrow(c, x, y + 2 * noise2(i, 3, c.t) - 1, 8 * (noise2(i, 5) - .5) * 4, 7 + 6 * u, lv, 60)
+        for w in (-1, 1): puffs(c, x + w * 2, y + w, h * (.7 + .5 * noise2(i, w + 2, c.t)), w * .8, lv, 15 + round(9 * u), .75, z=w * 2.5)
+        c.burst('turf', x, y, 1, 2 + round(3 * u), 1.8, lift=2.2 + u, shape='leaf', rest=14, glow=False)
 class Beast(Dragon):                                 # the kit's him: his pose is built anew the moment he faces another way (arena.py spot() else reads the old view)
     @property
     def dir(s): return s.dir_
     @dir.setter
     def dir(s, v): old = getattr(s, 'dir_', None); s.dir_ = v; old not in (None, v) and getattr(s, 'p', None) and s.cell()
-def scene(L, x=100, y=80, dir='right', **k): c = Stage(**k); me = Beast(c, x, y, L, dir); c.home = (x, y, dir); T = Tail(c, me); return c, me, T
-def play_(c, g, n=360, last=14):                     # the kit's film(), but he ends on the breath he began with: the clip closes
+def scene(L, x=100, y=80, dir='right', **k): c = Stage(**k); c.puff_dust = lambda *a, **q: puffs(c, *a, **q); c.lit = lambda *a, **q: lit_(c, *a, **q); me = Beast(c, x, y, L, dir); c.home = (x, y, dir); T = Tail(c, me); return c, me, T
+def play_(c, g, n=360, last=10):                     # the kit's film(), but he ends on the breath he began with: the clip closes
     end = []; me = c.me
     def whole():
-        yield from g; leave(c); yield from emptied(c); yield from (None for _ in range(max(0, min(44, getattr(c, 'until', 0) - c.t)))); x, y, d = c.home
-        if math.dist((x, y), (me.x, me.y)) > 1.5: strip.stick((x > me.x + 2) - (x < me.x - 2), (y > me.y + 2) - (y < me.y - 2)); yield from me.go(x - me.x, y - me.y); strip.stick()
+        yield from g; leave(c, 4); [setattr(p, 'rest', min(p.rest, p.lie + 4 + i % 9)) for i, p in enumerate(c.pieces)]; [c.marks.__setitem__(q, (t0, k, min(n, c.t - t0 + 22))) for q, (t0, k, n) in getattr(c, 'marks', {}).items()]; yield from emptied(c, getattr(c, 'bye', 16)); yield from (None for _ in range(max(0, min(8, getattr(c, 'until', 0) - c.t)))); x, y, d = c.home
+        if 1.5 < math.dist((x, y), (me.x, me.y)) <= 7: a, b = me.x, me.y; yield from (setattr(me, 'x', lerp(a, x, i / 6)) or setattr(me, 'y', lerp(b, y, i / 6)) for i in range(1, 7))
+        if math.dist((x, y), (me.x, me.y)) > 1.5: strip.stick((x > me.x + 2) - (x < me.x - 2), (y > me.y + 2) - (y < me.y - 2)); yield from me.go(x - me.x, y - me.y, run=math.dist((x, y), (me.x, me.y)) > 26); strip.stick()
         if me.dir != d: yield from me.turn(d)
         me.x, me.y = x, y; me.calm or (yield from me.settle(6)); me.i = -last; yield from wait(last); end.append(len(c.sc.frames) + 1)
     c.run(whole(), n=n); c.sc._close(); return c.sc.frames[:end[0] if end else n]

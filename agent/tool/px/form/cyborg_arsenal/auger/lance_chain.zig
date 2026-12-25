@@ -2,13 +2,13 @@
 
 const std = @import("std");
 const ease = @import("engine:ease.zig");
+const cyborg_drawn = @import("cyborg_drawn");
 const Canvas = @import("../../Canvas.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
-const bit = @import("bit.zig");
+const auger_bit = @import("bit.zig");
 const digger = @import("digger.zig");
 const earth = @import("earth.zig");
-const lance_skins = @import("lance_skins.zig");
 const twist = @import("twist.zig");
 const whirl = @import("whirl.zig");
 
@@ -69,20 +69,14 @@ const rows = [3][3][2]f64{
     .{ .{ 62, 0 }, .{ 114, -2 }, .{ 137, 1 } },
 };
 
-pub fn light(
-    comptime level: usize,
-    comptime skin: lance_skins.Skin,
-) fn (kit.Cast, []Canvas) anyerror!void {
+pub fn light(comptime level: usize) fn (kit.Cast, []Canvas) anyerror!void {
     return struct {
         fn draw(cast: kit.Cast, out: []Canvas) !void {
             const keys = comptime keys_of(level);
             const poses = cyborg_ideas.plan(if (level == 1) 26 else 24, &keys);
             const layer = try kit.fresh(cast);
             var hows: [frames]digger.How = undefined;
-            for (&hows, 0..) |*how, t| {
-                how.* = how_at(t, level);
-                how.drill.skin = skin;
-            }
+            for (&hows, 0..) |*how, t| how.* = how_at(t, level);
             var tips: [frames]f64 = undefined;
             for (&tips, 0..) |*x, t| x.* = digger.arm_at(cast, &poses, &hows, t).tip[0];
             const reel = story(&poses, &tips, level);
@@ -96,13 +90,14 @@ pub fn light(
 fn how_at(t: usize, level: usize) digger.How {
     const work = t >= start(2) and t < start(through) + 13;
     const back = start(through + 1) + 12;
-    const born = if (since(t, start(1))) |age| bit.grown(age) else 0;
+    const born = if (since(t, start(1))) |age| auger_bit.grown(age) else 0;
     const out = if (since(t, back)) |age| @max(0, 1 - float(age) / 6) else born;
     const flying = level > 0 and t >= start(through) and t < start(through + 1);
     const leaping = level == 0 and t >= start(through) and t < start(through) + 4;
     const hop: f64 = if (leaping) 2 else 0;
     return .{
         .drill = .{
+            .floor = 63,
             .level = level,
             .turn = float(t) * (if (work) @as(f64, 0.95) else 0.4),
             .out = out * piston(t),
@@ -117,7 +112,7 @@ fn how_at(t: usize, level: usize) digger.How {
 
 fn piston(t: usize) f64 {
     var out: f64 = 1;
-    for ([_]usize{ start(2), start(4), start(through) }) |at| out *= bit.shot(t, at);
+    for ([_]usize{ start(2), start(4), start(through) }) |at| out *= auger_bit.shot(t, at);
     return out;
 }
 
@@ -200,21 +195,15 @@ pub fn some(
 
 /// two shells that touch: a short turned star between them in the colour of the coil that is lost,
 /// and that coil flies open and breaks
-pub fn bumps(c: Canvas, layer: Canvas, list: []const whirl.Bump, t: usize, level: usize) void {
+pub fn bumps(c: Canvas, list: []const whirl.Bump, t: usize, level: usize) void {
     for (list, 0..) |bump, k| if (since(t, bump.at)) |age| {
-        const at = [2]f64{ bump.x, ground - 9 + bump.y };
-        if (bump.spent) {
-            const lost = twist.threads[@min(2, bump.left)];
-            twist.broken(c, layer, .{ at[0], at[1] + 6 }, age, lost, k);
-            twist.pinwheel(c, layer, at, age, .{
-                .size = 10,
-                .ramp = lost,
-                .blades = 5,
-                .seed = k,
-                .way = if (k % 2 == 0) 1 else -1,
-            });
-        }
-        twist.chips(c, at, age, if (bump.spent) level else 0, -90, k * 7);
+        cyborg_drawn.coil.bump(c, twist.apart(c), .{ bump.x, ground + bump.y }, age, .{
+            .left = if (bump.spent) bump.left else null,
+            .level = if (bump.spent) level else 0,
+            .seed = k,
+            .ground = ground,
+            .floor = 63,
+        });
     };
 }
 
@@ -237,14 +226,14 @@ fn frame(
     // the blows lie behind the foe they hit
     for (lunges, 0..) |key, k| if (since(t, start(key) + 1)) |age| {
         const at = [2]f64{ tips[start(key) + 1] + 1, arm_y };
-        twist.pinwheel(c, layer, at, age, .{ .size = 13 + 2 * float(k), .seed = k });
+        twist.pinwheel(c, at, age, .{ .size = 13 + 2 * float(k), .seed = k });
     };
     if (level > 0) {
-        wake(c, layer, poses, t, level, .behind);
+        wake(c, poses, t, level, .behind);
         for (0..3) |k| for (t -| 6..t + 1) |at| {
             const foe = reel.at[at][k];
             if (at < last or foe.struck != 0) continue;
-            twist.pinwheel(c, layer, .{ foe.x, ground - 9 }, t - at, .{
+            twist.pinwheel(c, .{ foe.x, ground - 9 }, t - at, .{
                 .size = 14,
                 .ramp = twist.threads[@min(level, k + level - 1)],
                 .blades = 7,
@@ -254,7 +243,7 @@ fn frame(
     } else for ([_]usize{ 0, 10 }, [_]f64{ 13, 18 }) |late, size| {
         const age = since(t, last + late) orelse continue;
         const at = [2]f64{ tips[last + late] + 3, arm_y };
-        twist.pinwheel(c, layer, at, age, .{ .size = size, .blades = 7, .seed = 9 + late });
+        twist.pinwheel(c, at, age, .{ .size = size, .blades = 7, .seed = 9 + late });
     }
     try some(c, layer, cast, t, foes, .behind);
     for (0..3) |k| for (t -| 20..t + 1) |at| {
@@ -262,12 +251,12 @@ fn frame(
         if (at < last + 1 or foe.struck != 0) continue;
         twist.chips(c, .{ foe.x, ground - 9 }, t - at, @min(level, 1), -100, k * 23);
     };
-    digger.him(c, layer, cast, poses, hows, t);
-    if (level > 0) wake(c, layer, poses, t, level, .front);
+    digger.him(c, cast, poses, hows, t);
+    if (level > 0) wake(c, poses, t, level, .front);
     try some(c, layer, cast, t, foes, .front);
 
     for (lunges, 0..) |key, k| if (since(t, start(key))) |age| {
-        if (age < 5) around(c, layer, arm, t, float(age) / 5, level);
+        if (age < 5) around(c, arm, t, float(age) / 5, level);
         if (age > 0) twist.chips(c, .{ tips[start(key) + 1], arm_y }, age - 1, level, -140, k * 13);
         kit.clods(c, .{ poses[start(key)].x - 4, ground }, age, k * 5, .{
             .n = 5,
@@ -279,7 +268,7 @@ fn frame(
     if (t >= start(bore)) for (0..steps) |k| if (since(t, start(bore + k))) |age| {
         const at = start(bore + k);
         const spot = [2]f64{ tips[at] - 1, arm_y };
-        twist.pinwheel(c, layer, .{ spot[0], spot[1] - 1 }, age, .{
+        twist.pinwheel(c, .{ spot[0], spot[1] - 1 }, age, .{
             .size = 8,
             .blades = 5,
             .seed = k,
@@ -291,7 +280,7 @@ fn frame(
             .up = 2.2,
             .lean = -1.8,
         });
-        if (t < start(gather) and age < 5) around(c, layer, arm, t, 0.2, level);
+        if (t < start(gather) and age < 5) around(c, arm, t, 0.2, level);
     };
     if (since(t, last)) |age| {
         kit.clods(c, .{ poses[last].x - 6, ground }, age, 71, .{
@@ -302,7 +291,7 @@ fn frame(
         });
         earth.dust(c, poses[last].x - 4, age, 2.6);
         if (level == 0) {
-            if (age < 8) around(c, layer, arm, t, float(age) / 9, level);
+            if (age < 8) around(c, arm, t, float(age) / 9, level);
             for (0..3) |k| if (since(age, 1 + k * 3)) |bite| {
                 twist.chips(c, .{ tips[last + 2], arm_y }, bite, level, -130, k * 19);
             };
@@ -318,33 +307,26 @@ fn frame(
         // the light he gathered on the way jumps off the tip as he brakes
         if (level == 2 and age > 2) twist.forks(c, arm.tip, age - 3, 3, 0, 5);
     };
-    bumps(c, layer, reel.bumps[0..reel.count], t, level);
+    bumps(c, reel.bumps[0..reel.count], t, level);
 }
 
 const arm_y = ground - 8;
 
 // the thread leaves the metal and runs ahead of it
-fn around(c: Canvas, layer: Canvas, arm: digger.Arm, t: usize, gone: f64, level: usize) void {
-    const from = kit.polar(arm.hand, arm.aim, 6);
-    const to = kit.polar(arm.tip, arm.aim, 7);
-    for ([_]twist.Side{ .behind, .front }) |side| twist.helix(layer, .{
-        .a = from,
-        .b = to,
-        .r0 = 8.5,
-        .r1 = 2.5,
-        .turns = 1.3,
-        .phase = -float(t) * 1.2,
-        .from = gone * 0.8,
-        .thick = 2,
-        .ramp = twist.threads[level],
-    }, side);
-    kit.lay(c, layer, .ink, 63);
+fn around(c: Canvas, arm: digger.Arm, t: usize, gone: f64, level: usize) void {
+    cyborg_drawn.thread.around(c, twist.apart(c), .{
+        .at = arm.hand,
+        .tip = arm.tip,
+        .aim = arm.aim,
+        .turn = float(t) * 1.2,
+        .gone = gone,
+        .level = level,
+    }, 63);
 }
 
 // he is the drill: one thread wound round the way he flew, behind him only, eaten from its tail
 fn wake(
     c: Canvas,
-    layer: Canvas,
     poses: []const kit.Pose,
     t: usize,
     level: usize,
@@ -352,26 +334,14 @@ fn wake(
 ) void {
     const last = start(through);
     const age = since(t, last) orelse return;
-    const life = 13;
-    if (age > life) return;
     const from = poses[last].x - 12;
     const head = poses[@min(t, last + 10)].x - 5;
-    const eaten = from + (head - from) * std.math.pow(f64, float(age) / life, 2);
-    const tail = @max(eaten, head - 44);
-    if (head < tail + 5) return;
-    twist.helix(layer, .{
-        .a = .{ from, ground - 10 },
-        .b = .{ head, ground - 9 },
-        .r0 = 9,
-        .r1 = 6,
-        .turns = (head - from) / 21,
-        .phase = -float(t) * 0.7,
-        .open = 0.55,
-        .from = (tail - from) / (head - from),
-        .thick = 3 - float(age) * 0.08,
-        .ramp = twist.threads[level],
-    }, side);
-    kit.lay(c, layer, .ink, 63);
+    cyborg_drawn.thread.wake(c, twist.apart(c), .{
+        .from = .{ from, ground - 10 },
+        .head = .{ head, ground - 9 },
+        .level = level,
+        .floor = ground + 1,
+    }, age, side);
 }
 
 // the grass he flew over: pressed, scorched, and it cools
@@ -380,13 +350,7 @@ fn furrow(c: Canvas, from: f64, to: f64, age: usize, level: usize) void {
     var x = from;
     while (x < to + 10) : (x += 1) {
         const n: usize = @intFromFloat(@max(0, x));
-        const own = kit.noise(n / 3, 6);
-        if (own * 44 < float(age) - 14) continue;
-        const cool = float(age) - (x - from) / 8;
-        const ramp = twist.threads[level];
-        const tone = ([_]kit.Color{ ramp[0], ramp[1], .wine })[twist.tier(cool, &.{ 5, 9 })];
-        c.put(x, ground + 1, if (own > 0.75 and cool > 9) .rust else tone);
-        if (own > 0.4) c.put(x, ground + 2, .wine);
-        if (own > 0.8) c.put(x, ground, .lime);
+        const at = [2]f64{ x, ground + 1 };
+        cyborg_drawn.loose_earth.furrow(c, at, x - from, n, age, .{ .level = level });
     }
 }

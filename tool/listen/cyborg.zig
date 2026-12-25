@@ -15,6 +15,7 @@ const arms = [_]Arm{
     .{ .name = "umbrella", .heavy = shield },
     .{ .name = "thrower", .light = "tap attack\nstep 26\n" ++ taps, .heavy = tower },
     .{ .name = "buster", .light = loads, .heavy = beat },
+    .{ .name = "drill", .light = thrusts, .heavy = held },
 };
 const taps = Clip.times("tap attack\nstep 28\n", 5);
 // three shots kept, then let go
@@ -29,6 +30,10 @@ const loads = Clip.times("tap attack\nstep 28\n", 2) ++
     "hold attack\nstep 146\nrelease attack\nstep 80\n";
 // both jaws of the second level struck as they touch, the sphere's rings and burst after it
 const beat = "tap heavy\nstep 48\ntap heavy\nstep 33\ntap heavy\nstep 130\n";
+// the chain, then the bit held in; each time he flew past he turns to the new foe again
+const thrusts = turned ++ Clip.times("tap attack\nstep 28\n", 3) ++ "step 40\n" ++ foe ++
+    turned ++ "hold attack\nstep 70\nrelease attack\nstep 60\n";
+const turned = "tap right\nstep 4\n";
 const held = "hold heavy\nstep 80\nrelease heavy\nstep 60\n";
 // a foe two tiles ahead on open grass, a new one each round
 const foe = "tp 510 589\nspawn crab 512 589 0\nmob 0 recover 60000\nstep 2\n";

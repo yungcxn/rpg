@@ -63,7 +63,7 @@ const steps = 512;
 const swelling = powers(0.8);
 const slowing = powers(2.6);
 
-fn powers(comptime exponent: f64) [steps + 2]f64 {
+pub fn powers(comptime exponent: f64) [steps + 2]f64 {
     @setEvalBranchQuota(1_000_000);
     var out: [steps + 2]f64 = undefined;
     for (&out, 0..) |*power, k| {
@@ -72,7 +72,8 @@ fn powers(comptime exponent: f64) [steps + 2]f64 {
     return out;
 }
 
-fn powered(table: *const [steps + 2]f64, part: f64) f64 {
+/// `part` to that power, 0 to 1
+pub fn powered(table: *const [steps + 2]f64, part: f64) f64 {
     const at = std.math.clamp(part, 0, 1) * steps;
     const low: usize = @intFromFloat(at);
     return table[low] + (table[low + 1] - table[low]) * (at - cyborg_ink.float(low));

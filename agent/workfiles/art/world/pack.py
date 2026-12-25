@@ -3,6 +3,7 @@ reads <set>.txt .png _height.png, fills in every tile a text only names, packs a
 writes assets/land.png, assets/land_elevation.png and src/game/art/land/drawn.zig, then checks the
 three files against what the sets' own readers make of the sets, px by px.
 python3 pack.py <checkout>     the root of the checkout to write into"""
+import importlib
 import os
 import re
 import sys
@@ -17,7 +18,7 @@ import land
 HERE = land.HERE
 NAMES, RGB, SHEET = land.NAMES, land.RGB, land.cell
 T, WIDE = 16, 256
-SETS = [s for s in 'land cherry iron rock bridge weight ends rim falls water'.split()
+SETS = [s for s in 'land cherry iron rock bridge weight ends rim falls water air_water'.split()
         if os.path.exists(f'{HERE}{s}.txt')]
 NONE = -1                                               # a px without a height
 KEPT_OLD = 'lime mid0 mid2 hatch'.split()               # what grounds are made of
@@ -493,9 +494,10 @@ def from_rim(_):
     return {n: (art, np.where(high, 0, NONE)) for n, (art, high) in rim.load().items()}
 
 
-def from_water(_):
-    import water
-    return {n: (art, np.full(art.shape, NONE)) for n, art in water.load().items()}
+def from_flat(name):
+    """water, air_water: they have no heights"""
+    of_set = importlib.import_module(name).load()
+    return {n: (art, np.full(art.shape, NONE)) for n, art in of_set.items()}
 
 
 def from_bridge(_):
@@ -558,7 +560,7 @@ def check(root):
     for name, entries in table.items():
         want = (from_land(name, land_set) if name in ('land', 'cherry') else
                 dict(rock=from_rock, bridge=from_bridge, rim=from_rim, falls=from_falls,
-                     water=from_water)
+                     water=from_flat, air_water=from_flat)
                 .get(name, from_iron)(name))
         old = set(re.findall(r'\n(\w+) \d+ \d+ \d+ \d+ old', text_of(name))) - set(KEPT_OLD)
         assert set(want) - old == set(entries), (name, set(want) - old ^ set(entries))

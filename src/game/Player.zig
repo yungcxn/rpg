@@ -123,6 +123,8 @@ pub const Arms = struct {
     // px off his feet he is drawn and the side he shows, as what he swings turns him with it
     aside: [2]f32 = .{ 0, 0 },
     looks: ?SheetStrip.Dir = null,
+    // px he is down in the ground: his arm draws what is still seen of him
+    deep: f32 = 0,
 };
 
 /// an attack key pressed while a move ran, and the move's tick then
@@ -263,17 +265,10 @@ const knock_control = fixed.sub(0.6);
 const flinch_knock = fixed.sub(0.2);
 
 pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.Solid) void {
-    self.niche.gone = false;
     // a press the weapon stood still for is still to come
     const unheard = if (self.lags) self.events.pressed else null;
-    self.lags = false;
-    self.arms.guard.lower();
-    const lifted = self.arms.lift;
-    const aside = self.arms.aside;
-    const looked = self.arms.looks;
-    self.arms.lift = 0;
-    self.arms.aside = .{ 0, 0 };
-    self.arms.looks = null;
+    self.lags = self.stands_still(raw_input);
+    if (!self.lags) self.lets_down();
     self.last_step = fixed.len(self.pos - self.prev_pos);
     self.prev_pos = self.pos;
 
@@ -323,14 +318,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
             self.since_roll = 0;
         },
         .attack => {
-            self.lags = !input.acts;
-            // its weapon does not step either: how it holds him stays
-            if (self.lags) {
-                self.arms.lift = lifted;
-                self.arms.aside = aside;
-                self.arms.looks = looked;
-                return;
-            }
+            if (self.lags) return;
             const goes_on = self.attack_tick(input, solid);
             // a held move is a step, no blow
             const twice = input.twice and goes_on and self.mode == .attack and
@@ -356,6 +344,23 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
         .idle, .walk, .run => {},
     }
     self.free(input, solid);
+}
+
+// slowed, this tick of his move is left out: his weapon does not step either
+fn stands_still(self: *const Player, input: Input) bool {
+    const free_of_knock = @reduce(.Add, @abs(self.knock)) <= knock_control;
+    const own = self.mode == .attack and self.grip == null and self.ledge_hop == null;
+    return own and free_of_knock and !input.acts;
+}
+
+// what his weapon says anew with each of its steps
+fn lets_down(self: *Player) void {
+    self.niche.gone = false;
+    self.arms.guard.lower();
+    self.arms.lift = 0;
+    self.arms.aside = .{ 0, 0 };
+    self.arms.looks = null;
+    self.arms.deep = 0;
 }
 
 // newest first

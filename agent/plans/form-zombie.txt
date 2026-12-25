@@ -283,6 +283,8 @@ scratch/zombie/count/table.txt, run.py films every settled scene again)
   - checks, scratch/zombie/shovelout: looks.py (HEAP=n), check.py (joins), pick.py, fx.py <level>.
 - most of what he does is picked from the side only: each move from the front and behind is still
   to be drawn in the same manner, the box alone has all four.
+- moving clips from the exported frames: scratch/zombie/sidespage/play.py (kit, facing, level, a
+  script; foes, chains, marks on the stage), clips.py the scenes: the way to show each next weapon.
 - order, cheapest in new rules first: shell (body, limp, lurch, change, crows), sword, door,
   shovel, screen, arm, irons with the chains, gallows, candelabra, plough, box.
 - his own chains (body level 2 and 3) do nothing to foes (the user 2026-12-25): they drag, clink

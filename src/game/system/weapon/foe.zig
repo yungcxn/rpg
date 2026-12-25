@@ -20,6 +20,7 @@ pub fn hold(scene: Scene, i: usize, to: @Vector(2, i32), step: i32) void {
     // one on its back slides as it lies
     if (!gripped(scene.mobs, i)) return;
     scene.mobs.in_hand.set(i);
+    scene.statuses.spin.hangs(.mob(i), held_ticks);
     const way = to - scene.mobs.middle(i);
     const length = @min(fixed.len(way), step);
     scene.mobs.aim[i] = fixed.scale(fixed.unit_or(way, .{ 0, 0 }), length);

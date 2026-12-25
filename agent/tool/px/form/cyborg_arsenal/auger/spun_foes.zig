@@ -5,7 +5,7 @@ const ease = @import("engine:ease.zig");
 const Canvas = @import("../../Canvas.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
-const bit = @import("bit.zig");
+const auger_bit = @import("bit.zig");
 const burrower = @import("burrower.zig");
 const digger = @import("digger.zig");
 const lance_chain = @import("lance_chain.zig");
@@ -46,10 +46,11 @@ pub fn hand_on(cast: kit.Cast, out: []Canvas) !void {
     const layer = try kit.fresh(cast);
     var hows: [frames]digger.How = undefined;
     for (&hows, 0..) |*how, t| how.* = .{ .drill = .{
+        .floor = 63,
         .level = level,
         .turn = if (t < 26) float(t) * 0.9 else 23.4 + float(t - 26) * 0.35,
         .heat = if (t < 26) 1 else 0,
-        .out = shown(t, 84) * bit.shot(t, lunge),
+        .out = shown(t, 84) * auger_bit.shot(t, lunge),
     } };
     const reel = whirl.run(4, .{
         .foes = &spread,
@@ -58,16 +59,16 @@ pub fn hand_on(cast: kit.Cast, out: []Canvas) !void {
     for (out, 0..) |c, t| {
         const foe = reel.at[lunge + 1][0];
         digger.scuff(c, &reel, t);
-        if (since(t, lunge + 1)) |age| twist.pinwheel(c, layer, .{ foe.x, ground - 9 }, age, .{
+        if (since(t, lunge + 1)) |age| twist.pinwheel(c, .{ foe.x, ground - 9 }, age, .{
             .size = 15,
             .ramp = twist.frost,
             .blades = 8,
         });
         try lance_chain.some(c, layer, cast, t, reel.at[t], .behind);
-        digger.him(c, layer, cast, &poses, &hows, t);
+        digger.him(c, cast, &poses, &hows, t);
         try lance_chain.some(c, layer, cast, t, reel.at[t], .front);
         if (since(t, lunge + 1)) |age| twist.chips(c, .{ foe.x, ground - 9 }, age, level, -120, 3);
-        lance_chain.bumps(c, layer, reel.bumps[0..reel.count], t, level);
+        lance_chain.bumps(c, reel.bumps[0..reel.count], t, level);
     }
 }
 
@@ -104,7 +105,7 @@ pub fn turned(cast: kit.Cast, out: []Canvas) !void {
         how.* = burrower.how_at(&.{dive}, t, level);
         if (t >= dive.from) continue;
         how.free = false;
-        how.drill.out = shown(t, 56) * bit.shot(t, 11) * bit.shot(t, 24);
+        how.drill.out = shown(t, 56) * auger_bit.shot(t, 11) * auger_bit.shot(t, 24);
     }
     const y = ground - 11;
     for (out, 0..) |c, t| {
@@ -127,7 +128,7 @@ pub fn turned(cast: kit.Cast, out: []Canvas) !void {
         }
         const bites = [_]usize{ 12, bored + 2, bored + 7, bored + 12, bored + 17 };
         for (bites, 0..) |at, k| if (since(t, at)) |age| {
-            twist.pinwheel(c, layer, .{ big_x - 6, y }, age, .{
+            twist.pinwheel(c, .{ big_x - 6, y }, age, .{
                 .size = if (k == 0) 12 else 15,
                 .ramp = twist.threads[k % 2],
                 .seed = k,
@@ -135,14 +136,14 @@ pub fn turned(cast: kit.Cast, out: []Canvas) !void {
             });
         };
         burrower.trail(c, t, dive.under, dive.out, level, below);
-        try burrower.burst(c, layer, out_x, since(t, dive.out), level, 0.8, .behind);
-        try digger.big(c, layer, cast, t, foe);
+        burrower.burst(c, out_x, since(t, dive.out), level, 0.8, .behind);
+        try digger.big(c, cast, t, foe);
         blast(c, layer, .{ big_x + 20, ground - 26 }, since(t, 62));
         burrower.dug(c, poses[dive.under - 1].x + 5, since(t, dive.under - 3), level);
         if (t >= dive.under and t < dive.out) {
-            burrower.mound(c, layer, below(t - dive.under), t, level);
+            burrower.mound(c, below(t - dive.under), t, level);
         }
-        digger.him(c, layer, cast, &poses, &hows, t);
+        digger.him(c, cast, &poses, &hows, t);
         if (t >= bored + 2 and t < pulled) {
             twist.chips(c, .{ big_x - 8, y }, (t - bored - 2) % 5, level, -140, t / 5);
         }
@@ -154,13 +155,13 @@ pub fn turned(cast: kit.Cast, out: []Canvas) !void {
                 .lean = -1.6,
             });
         }
-        try burrower.burst(c, layer, out_x, since(t, dive.out), level, 0.8, .front);
+        burrower.burst(c, out_x, since(t, dive.out), level, 0.8, .front);
     }
 }
 
 fn shown(t: usize, away: usize) f64 {
     if (since(t, away)) |age| return @max(0, 1 - float(age) / 6);
-    return if (since(t, 4)) |age| bit.grown(age) else 0;
+    return if (since(t, 4)) |age| auger_bit.grown(age) else 0;
 }
 
 fn quarter(t: usize, at: usize) f64 {

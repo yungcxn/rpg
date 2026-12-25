@@ -609,3 +609,16 @@ test "wheel: hurt in the drive those on it are free, whatever key is down" {
 }
 const Actions = @import("../../input/control.zig").Actions;
 const press_heavy = test_util.press(.heavy);
+
+test "wheel: driven at a rock it rings it now and then, never each tick" {
+    const spot = fixed.from_px(game_overworld.built.obj_pos[test_util.first_object(.rock)]);
+    var game = armed(3, .right);
+    test_util.feet_at(&game, spot + fixed.from_px(.{ -20, 14 }));
+    var still: usize = 0;
+    for (0..180) |_| {
+        const was = game.tick;
+        game.step(test_util.press(.heavy));
+        still += @intFromBool(game.tick == was);
+    }
+    try t.expect(still > 0 and still <= 2 * (180 / 30 + 1));
+}

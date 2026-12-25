@@ -68,7 +68,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
             figure,
         ) orelse coated(&game.player, player_look.drawn(&game.player, figure), game.hour());
         const rising = rise.add(sorted, game, figure, feet_key, seen.cam);
-        const gone = game.player.niche.gone or rising;
+        const gone = game.player.niche.gone or game.player.arms.deep > 0 or rising;
         const bodied = !gone and mist_step.whole(&game.player);
         const tinted = view_fight_status.tinted(&game.statuses, game.tick, .player, .none, body);
         if (bodied) sorted.add_keyed(tinted, feet_key);

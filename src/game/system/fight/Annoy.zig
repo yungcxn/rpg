@@ -14,7 +14,7 @@ const entity_mob = @import("../../entity/mob.zig");
 const Annoy = @This();
 
 /// `away`: a point away from a flare's light, or where one under a hood or in the werewolf's night
-/// stumbles to; `man`: of the pirate's crew
+/// stumbles to, or one turned by spin looks; `man`: of the pirate's crew
 pub const Aim = union(enum) { player, away: @Vector(2, i32), bait, mob: u8, man: u8 };
 
 const max_sources = entity_mob.max + 1 + Crewman.most;
@@ -71,6 +71,8 @@ pub fn aim(self: *const Annoy, scene: Scene, i: usize, player_at: @Vector(2, i32
     if (self.blinds.gropes(i)) |gropes| return .{ .away = gropes };
     if (self.bitten.gropes(i)) |biter| return .{ .away = biter };
     const mobs = scene.mobs;
+    const past = scene.statuses.spin.looks_past(.mob(i), mobs.middle(i), player_at);
+    if (past) |point_past| return .{ .away = point_past };
     const own = self.nearest(mobs.middle(i), i);
     const by_mob = own != null and self.who[own.?] < first_man;
     const lone = self.annoying(i) and !by_mob;

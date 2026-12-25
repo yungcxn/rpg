@@ -2,6 +2,9 @@
 from arena import *
 lay, mass, crv = red.lay, red.mass, red.crv
 fl = lambda v: math.floor(v + .5)
+def age(c, t0, life):
+    """how old a mark is; when the clip's last deed is done it goes in 16 frames"""
+    k = c.t - t0; d = getattr(c, 'done', None); return k if d is None else k + max(0, life - (d - t0)) * min(1, (c.t - d) / 16)
 METAL = dict(steel='Wyb', bone='Wsu', brass='sou', iron='ybn', copper='ouw')
 def tooth(px, x, y, dx, dy, wide, m):
     """a tooth from its root x y to its tip, px, light on its left edge, shut in ink"""
@@ -15,22 +18,56 @@ FANGS = {1: ([(-4, -2, -1, 7, 2, 'bone'), (0, -2, 0, 4, 2, 'bone')], [(-4, -4, -
          2: ([(-5, -1, -1, 6, 2, 'bone'), (-1, -2, 0, 4, 2, 'iron'), (-8, 3, 0, -4, 2, 'bone')], [(-5, -3, -1, 5, 2, 'bone'), (-1, -4, 0, 4, 2, 'iron'), (-8, 4, 0, -4, 2, 'bone')]),
          3: ([(-8, -1, -2, 6, 3, 'steel'), (-4, -2, 0, 5, 2, 'brass'), (0, -3, 1, 5, 2, 'bone'), (-6, 4, 1, -7, 2, 'copper'), (-2, 4, 2, -5, 2, 'steel')], [(-8, -3, -2, 6, 3, 'steel'), (-4, -4, 0, 5, 2, 'brass'), (0, -5, 1, 5, 2, 'bone'), (-7, 4, 0, -6, 2, 'copper'), (-2, 4, 2, -5, 2, 'steel')])}
 HIDE = dict(r='n', w='k', s='b', u='n', o='k', W='b', e='n', E='n', j='n', m='n')
-STONE_AT = [(-7, -6), (-2.5, -4.5), (0, -8.5), (8.5, -8), (10.5, -12.5)]
+class Foe(Foe):
+    """the kit's foe; clip: the x of his teeth, past it (toward clipway) it is in him and not seen; a wreck flies ahead of the blow, three pieces where many die at once"""
+    clip = None
+    def cell(s):
+        q = super().cell()
+        if s.clip is None: return q
+        x, w = s.clip; return Cell({k: v for k, v in q.px.items() if (s.x + k[0] - x) * w > 0}, q.glow)
+    def wreck(s, power=1.8, n=8, way=None):
+        if s.hidden: return
+        D = s.c.dying = [t for t in getattr(s.c, 'dying', []) if s.c.t - t < 9] + [s.c.t]; super().wreck(min(power, 2.2), 3 if len(D) > 2 else 5 if len(D) > 1 else min(n, 8 + 4 * s.big), s.c.me.f * 1.3 if way is None else way)
 class Ground(Stage):
-    def scorch(s, x, y, r, life=46): super().scorch(x, y, r, life)
+    def lit(s, x, y, r, n=4, tone='s'):
+        """light on the grass: single blades catch it, more on the side it comes from"""
+        t0 = s.t; seed = random.randrange(99); f = s.me.f
+        def d(sc, t):
+            k = t - t0
+            if k >= n: return
+            q = r * .75; px = {}
+            for a in range(-fl(q * .5), fl(q) + 1, 2):
+                for b in range(-fl(q * .3), fl(q * .3) + 1, 3):
+                    m = math.hypot(a / (q if a > 0 else q * .5), b / (q * .32)) + noise2(a, b, seed) * .7
+                    if m < 1.05 - k * .15: h = 1 + (noise2(b, a, seed) > .4) + (m < .5); px.update({(f * a + (b & 1), b - i): tone if i else 'o' for i in range(h)})
+            sc.flat(Cell(px, True), x, y)
+        s.each.append(d)
 class Maw(Dragon):
     """lit: throat plates that glow; lump: 0 at his jaws .. 1 in his belly, None; stones, hot 0..1; rock 0..1 how much of him is stone, tail first; reach_: px his neck is out, nup: px it goes up over that"""
     def __init__(s, c, x, y, level, dir='right', rest=None):
-        s.lit = 0; s.lump = None; s.stones = 0; s.glow = 0.; s.rock = 0.; s.out = 0.; s.nup = 0.; s.drool = True; s.flare = 0; s.full = 0.
-        super().__init__(c, x, y, level, dir, rest); s.shapes += [s._long, s._sag]; s.part('head', s._teeth); s.part('head', s._stone); s.part('arm', s._throat); s.part('body', s._belly); s.part('body', s._front); s.track('jaws')
-        c.each.append(smear(s, 'jaws', (4, 5, 6)[level - 1], (4, 5.5, 7)[level - 1], ('sou', 'sor', 'Wso')[level - 1])); c.each.append(s._drip)
+        s.lit = 0; s.lump = None; s.stones = 0; s.glow = 0.; s.rock = 0.; s.out = 0.; s.nup = 0.; s.bow = 0.; s.wide = 0; s.drool = True; s.flare = 0; s.full = 0.
+        super().__init__(c, x, y, level, dir, rest); s.shapes += [s._long, s._sag]; s.part('head', s._teeth); s.part('head', s._stone); s.part('arm', s._throat); s.part('body', s._belly); s.part('body', s._gaps); s.part('body', s._front); s.track('jaws')
+        c.each.append(jawway(s, (3, 4, 4)[level - 1], (2.6, 3.2, 4)[level - 1], ('suu', 'sor', 'Wso')[level - 1])); c.each.append(s._drip)
     def _long(s, o, m, me):
         if not s.out or 'neck' not in o: return
-        e, n = s.out, o['neck']; o['neck'] = [n[0], (n[1][0] + e * .5, n[1][1] - s.nup * .8 + 1, n[1][2] * .8), (n[2][0] + e, n[2][1] - s.nup, n[2][2])]; o['head'] = (o['head'][0] + e, o['head'][1] - s.nup); o['horn'] = [(x + e, y - s.nup, r) for x, y, r in o['horn']]
+        e, u, b = s.out, s.nup, s.bow; n = o['neck']; x0, y0, r0 = n[0]; x2, y2, r2 = n[-1]; g = min(1, e / 40)      # one arch, out of the chest over and down to the head, thin behind it
+        h = 5 * g + 6 * b * g; o['neck'] = [(x0, y0, r0), (x0 + 2 + e * .25, y0 - u * .7 - h, r0 * (1 - .22 * g)), (x0 + 4 + e * .55, lerp(y0, y2, .5) - u - h, lerp(r0, r2, .5) * (1 - .3 * g)), (x2 + e * .86, y2 - u - h * .35, r2 * (1 - .34 * g)), (x2 + e, y2 - u, r2 * (1 - .3 * g))]
+        o['head'] = (o['head'][0] + e, o['head'][1] - u); o['horn'] = [(x + e, y - u, r) for x, y, r in o['horn']]
+    def _gaps(s, px, q, p):
+        """the neck drawn out: its plates stand apart and his fire is seen between them"""
+        if s.out < 12 or not q.side: return
+        C = crv(p.neck, 12); far = 0.
+        for i in range(1, len(C) - 6):
+            a, b = C[i - 1], C[i]; far += math.dist(a[:2], b[:2])
+            if far < 6 + 6 * noise2(i // 6, 3): continue
+            far = 0; ux, uy = (b[0] - a[0]) / (math.dist(a[:2], b[:2]) or 1), (b[1] - a[1]) / (math.dist(a[:2], b[:2]) or 1)
+            for j in range(-fl(b[2]) + 1 + i % 3, fl(b[2] * (.1 + .5 * noise2(i, 5)))):
+                X, Y = fl((b[0] - uy * j - ux * abs(j) * .5) * red.K[0]), fl((b[1] + ux * j) * red.K[1])
+                if (X, Y) in px: px[X, Y] = 's' if j == 0 else 'o'; px.__setitem__((X - 1, Y), 'k') if (X - 1, Y) in px else None
     def _sag(s, o, m, me):
-        n = s.full = s.full + (s.stones - s.full) * .3
-        if n < .1: return
-        if 'trunk' in o: a, b, d = o['trunk']; o['trunk'] = [a, (b[0], b[1] + n * .45, b[2] + n * .16), (d[0], d[1] + n * .2, d[2] + n * .06)]
+        w = (1.9, 1.5, 1.15)[s.level - 1]; s.full += (s.stones * w - s.full) * .45; n = s.full
+        if n < .1 or 'trunk' not in o: return
+        a, b, d = o['trunk']; x = 1.3 * math.sin(s.i * .5) * min(1, abs(s.vx)); low = -8.6 - m['hip'][1] * 0; r = b[2] + n * .75; o['trunk'] = [a, (b[0] + 2 + x, min(b[1] + n * 1.9, -r - .5), r), (d[0], d[1] + n * .35, d[2] + n * .2)]
     def _teeth(s, px, q, p):
         if s.dir == 'up': return
         x, y = s.jaw(p); L = s.level
@@ -44,7 +81,7 @@ class Maw(Dragon):
     def jaw(s, p=None): x, y = s.spot('jaws') if p is None else s._jaws(p); return fl(x), fl(y)
     def _jaws(s, p): old = s.p; s.p = p; v = s.spot('jaws'); s.p = old; return v
     def _throat(s, px, q, p):
-        k = red.K; L = s.level; n, t = p.neck[-1], p.trunk[-1]; n = (t[0] + 7, t[1] - 3, 3.6) if s.out > 4 else n; P = [(n[0] + 1.5, n[1] + 4.5), (t[0] + 7.5 + (n[0] - 10) * .3, (n[1] + t[1]) / 2 + 6), (t[0] + 6, t[1] + 8.5)]; bulge = max(0, s.stones - 3)
+        k = red.K; L = s.level; n, t = p.neck[-1], p.trunk[-1]; n = (t[0] + 7, t[1] - 3, 3.6) if s.out > 4 else n; P = [(n[0] + 1.5, n[1] + 4.5), (t[0] + 7.5 + (n[0] - 10) * .3, (n[1] + t[1]) / 2 + 6), (t[0] + 6, t[1] + 8.5)]; bulge = 0
         if L == 1 and not s.lit and s.lump is None and not bulge: return
         R = {1: (2, 2.3, 1.8), 2: (3.4, 4.6, 3), 3: (2.7, 3.5, 2.6)}[L]; C = crv([(x, y, r + .5 * bulge) for (x, y), r in zip(P, R)], 8); N = len(C) - 1; o = mass(C, {1: 'rwk', 2: 'uuw', 3: 'bnk'}[L], (-.25, -.9), raw=True); breath = s.m['hot'] > .6
         for (X, Y), v in list(o.items()):
@@ -54,16 +91,18 @@ class Maw(Dragon):
             elif L == 2 and .3 < u < .74 and v == 'u' and (X + b) % 5 < 2: o[X, Y] = 'y' if (X + b) % 5 == 0 else 'n'
             elif L == 2 and v == 'u' and .1 < u < (.62 if breath else .3): o[X, Y] = 'o'
         lay(px, o); s.flare -= .5
-        for i in range(bulge): s._bump(px, STONE_AT[3 + i][0] + (n[0] - 10) * .5, STONE_AT[3 + i][1] + (n[1] + 20) * .5, 2.6)
+        for i in range(1, min(3, s.stones)):         # the second in his breast, the third at the root of his throat: the hide bulges over each
+            x, y, r = ((t[0] + 6.5, t[1] + 6, 5.4), (n[0] + 1, (n[1] + t[1]) / 2 + 3, 4.8))[i - 1]; lay(px, mass([(x, y, r), (x + .6, y + .6, r * .95)], 'rwk', (-.05, -.8))); X, Y = fl(x * k[0]), fl(y * k[1]); px.update({q: v for q, v in rock_(r * .74, 5 + i, s.glow, X, Y).items() if q in px})
         if s.lump is not None:
-            path = crv([(n[0] + 1, n[1] + 1), (p.neck[1][0] + 1, p.neck[1][1] + 1), (p.neck[0][0], p.neck[0][1] + 4), (t[0] - 1, t[1] + 7)], 10); x, y = path[min(len(path) - 1, int(s.lump * (len(path) - 1)))]; o = mass([(x, y, 5.2 - s.lump), (x + 1, y + 1, 4.6 - s.lump)], 'rwk', (-.1, -.9)); lay(px, o); x, y = fl(x * k[0]), fl(y * k[1]); lay(px, {(x + a, y + b): 'W' if abs(a) + abs(b) < 2 else 's' if abs(a) + abs(b) < 3 else 'o' for a in range(-2, 3) for b in range(-1, 2)}, ink='')
-    def _bump(s, px, x, y, r):
-        k = red.K; g = s.glow; tone = 'rwk' if g < .3 else 'orw' if g < .7 else 'sor'; o = mass([(x, y, r), (x + .7, y + .4, r * .9)], tone, (-.05, -.8)); lay(px, o); x, y = fl(x * k[0]), fl(y * k[1]); px[x - 1, y - 1] = 'u' if g < .3 else 'W'; px[x, y - 1] = 'u' if g < .3 else 's'
+            path = crv([(n[0] + 1, n[1] + 1), (p.neck[1][0] + 1, p.neck[1][1] + 1), (p.neck[0][0], p.neck[0][1] + 4), (t[0] - 1, t[1] + 7)], 10); x, y = path[min(len(path) - 1, int(s.lump * (len(path) - 1)))]; R = s.wide or 6 - s.lump; o = mass([(x, y, R), (x + 1, y + 1, R * .92)], 'rwk', (-.1, -.9)); s.wide and o.update({q: v for q, v in rock_(R * .62, 3, s.glow, fl(x * k[0]), fl(y * k[1])).items() if q in o}); lay(px, o); x, y = fl(x * k[0]), fl(y * k[1]); s.wide or lay(px, {(x + a, y + b): 'W' if a + b < -1 else 's' if noise2(a, b, 2) > .4 else 'o' for a in range(-2, 3) for b in range(-2, 3) if noise2(a, b, 5) > .3}, ink='')
     def _belly(s, px, q, p):
         if not q.side: return
         t = p.trunk[1]; k = red.K
-        if s.stones:
-            n = min(3, s.stones); lay(px, mass([(-8, -8, 3.4), (-3, -7.2 + .4 * n, 3 + .5 * n), (3, -8, 3.6)], 'rwk', (-.1, -.9))); [s._bump(px, *STONE_AT[i], 2.9) for i in range(n)]
+        if s.stones:                                 # the stones press flat through the hide, side by side under ribs and throat
+            for x, y, r in [(t[0] - .5, t[1] + 1.5, 5)]:
+                i = 0; x, y = fl(x * k[0]), fl(y * k[1]); R = rock_(r, 5 + i, s.glow)
+                for (a, b), v in R.items():
+                    if all((x + a + i_, y + b + j_) in px for i_, j_ in ((1, 0), (-1, 0), (0, 1), (0, -1))): px[x + a, y + b] = v
         elif s.level == 3:
             for i, x in enumerate((-4, -2, 0)):      # the fire between his belly's plates
                 for y in range(-9, -5 + i % 2): px[x, y] = ('s' if s.m['hot'] > .4 and y > -8 else 'o') if px.get((x, y)) else 'o'; px[x + 1, y] = 'n'
@@ -81,7 +120,30 @@ class Maw(Dragon):
             e = cut - 3 + 5 * soft(x, y, 3)
             if x > e: continue
             if v in 'WE' and s.rock < .97 and x > b - 16 and y < s.jaw(p)[1] - 3: continue
-            high = (y + 22) / 22 + .5 * soft(x * .6, y * .8, 2); inner = v == 'k' and all((x + i, y + j) in px for i, j in ((2, 0), (-2, 0), (0, 2), (0, -2))); px[x, y] = 'k' if v == 'k' and not (inner and soft(x, y, 5) > .42) else 'y' if v in 'rsu' and high < .42 else 'b' if v in 'rsou' and high < .95 else 'n'; x > e - 1.4 and v == 'r' and px.__setitem__((x, y), 'o')
+            high = (y + 22) / 22 + .5 * soft(x * .6, y * .8, 2); inner = v == 'k' and all((x + i, y + j) in px for i, j in ((2, 0), (-2, 0), (0, 2), (0, -2))); px[x, y] = 'k' if v == 'k' and not (inner and soft(x, y, 5) > .42) else 'b' if v in 'rsu' and high < .5 and noise2(x // 2, y, 4) > .25 else 'w' if high > .95 and soft(x, y, 8) > .55 else 'n'; x > e - 1.4 and v == 'r' and px.__setitem__((x, y), 'o')
+    def cell(s):
+        q = super().cell()
+        if s.rock < .05 or s.dir not in ('right', 'left'): return q
+        px = {(x * s.f, y): v for (x, y), v in q.px.items()}; xs = [x for x, _ in px]; a, b = min(xs), max(xs); cut = a + (b - a + 6) * s.rock - 3; tall = (16, 18.5, 20)[s.level - 1]; top = {}
+        for x in range(a, fl(min(b, cut)) + 1):      # the blades and spines break off flat, the grass has grown on it
+            u = (x - a) / (b - a); lim = -tall * (.62 + .38 * math.sin(math.pi * min(1, u * 1.15 + .12))) - 2 * soft(x, 1, 3)
+            for y in [y for X, y in px if X == x and y < lim]: del px[x, y]
+        for x, y in list(px):
+            if x <= cut: top[x] = min(top.get(x, 99), y)
+        for x, y in top.items():                     # one solid lump: no gap between belly, tail and paws, nothing of his own colours
+            low = max(Y for X, Y in px if X == x)
+            for Y in range(y, low + 1):
+                v = px.get((x, Y)); u = (Y - y) / max(1, low - y)
+                if v is None or v not in 'knwb' or v == 'w' and u < .6: px[x, Y] = 'b' if u < .45 and noise2(x // 3, Y // 2, 6) > .55 else 'n' if u < .75 or noise2(x // 2, Y, 3) > .5 else 'w'
+            px[x, y] = 'k'
+        for u, w, h in ((.3, 5, 4), (.62, 3, 3)):
+            m = fl(a + (b - a) * u)
+            if m + w > cut or m not in top: continue
+            for x in range(m - w, m + w + 1):
+                if x not in top: continue
+                g = h * (1 - ((x - m) / (w + .8)) ** 2) * (.6 + .7 * noise2(x, 7))
+                for j in range(-2 if (x + m) % 3 else -4, fl(g) + 1 if g > 1.4 else 1): px[x, top[x] - j] = 'k' if j == fl(g) else 'g'
+        return Cell({(x * s.f, y): v for (x, y), v in px.items()}, q.glow)
     def _drip(s, sc, t):
         if not s.drool or s.hidden or s.rock > .3 or s.dir == 'up': return
         u = (t + 7) % (34, 40, 26)[s.level - 1]; x, y = s.jaw(); x -= 4 if s.dir != 'down' else 3; x, _, up = s.world((x, y)); hot = s.level == 3; n = min(5, u // 2) if u < 14 else 0
@@ -109,7 +171,21 @@ class Maw(Dragon):
         super().tick()
     def step(s, x, y, size=1.0):
         super().step(x, y, size)
-        if s.stones > 1: s.c.jolt = max(s.c.jolt, 1 + (s.stones > 3)); s.c.dust(x, y, 3 + s.stones * .6, 1); s.c.burst('turf', x, y, 1, s.stones, 1.2, lift=.9, shape='leaf', rest=10, glow=False)
+        if s.stones: import gullet_stone as g; s.c.jolt = max(s.c.jolt, 1 + s.stones // 2); g.dent(s.c, x, y, 2.6 + s.stones * .7, 44); s.c.burst('turf', x, y, 1, 2 + s.stones, 1.4, lift=1.2, shape='leaf', rest=10, glow=False)
+def rock_(r, seed, glow, x=0, y=0): import gullet_stone as g; return {(a + x, b + y): v for (a, b), v in g.rock(r, seed, .4 * seed, glow).items()}
+def jawway(me, n, w, tones):
+    """the way of his teeth in a fast bite: a thin torn crescent, drawn behind him, so only what lies outside his outline is seen"""
+    def d(sc, t):
+        T = [q for q in me.tracks['jaws'][1] if t - q[3] <= n]
+        if len(T) < 2 or math.dist(T[0][:2], T[-1][:2]) < 5 or t - T[-1][3] > 1: return
+        C = crv([(a - me.x, b + 0., 1) for a, b, *_ in T], 40); N = len(C); px = {}
+        for i, (x, y, _) in enumerate(C):
+            k = i / N; h = w * math.sin(math.pi * min(1, k * .85 + .05)) * .5
+            for j in range(-3, 4):
+                X, Y = fl(x), fl(y - 2 + j)
+                if abs(j) <= h and noise2(X // 3, j, T[0][3]) < .55 + k * .6: px[X, Y] = tones[0] if k > .6 and j <= 0 else tones[1] if k > .35 else tones[2]
+        sc.put(Cell(px, True), me.x, me.y, shadow=False, z=.3)
+    return d
 def steam(c, x, y, r, life=20):
     """hissing: two thin rags that climb, sway and are torn from below"""
     t0 = c.t; seed = random.randrange(99)
@@ -129,7 +205,7 @@ def runny(c, x, y, r, life=60, seed=None):
     """iron on the ground: a torn glowing tongue that cools from its rim to a black scab, then the grass has it back"""
     t0 = c.t; seed = random.randrange(99) if seed is None else seed; px = {(a, b): math.hypot(a / r, b / (r * .5 + .4)) + (soft(a, b, seed) - .5) * .7 for a in range(-math.ceil(r) - 2, math.ceil(r) + 3) for b in range(-math.ceil(r / 2) - 1, math.ceil(r / 2) + 2)}
     def d(sc, t):
-        k = (t - t0) / life
+        k = age(c, t0, life) / life
         if k >= 1: return
         g = min(1, .4 + (t - t0) * .2); o = {q: ('W' if m + k * 2.2 < .45 else 's' if m + k * 2 < .85 else 'o' if m + k * 1.6 < 1.15 else 'r' if m + k * 1.3 < 1.3 else 'n') for q, m in px.items() if m < g and (k < .75 or noise2(*q, seed) > (k - .75) * 4)}
         sc.flat(Cell({**{(x, y + 1): 'k' for x, y in o if (x, y + 1) not in o}, **o}, True), x, y)
@@ -150,38 +226,54 @@ def aflame(c, f, n=26, high=9):
     """fire at a foe's feet that climbs, licks and is torn off; he goes on in it"""
     t0 = c.t; seed = random.randrange(50); w = f.w - 2; c.each.append(lambda sc, t: t - t0 < n and not f.hidden and sc.put(Cell(ink({(a, b + fl(3.4 * (1 - (a / (w + 1)) ** 2)) - 2): v for (a, b), v in tongues(-w, w, lambda x: high * min(1, (t - t0 + 2) / 5) * min(1, (n - t + t0) / 9) * (1.15 - .75 * (x / w) ** 2), t, seed, 'sor').items()}), True), f.x, f.y + 1, lift=f.lift, shadow=False, z=.5))
 class Iron:
-    """a piece of poured iron: splashes up, stands glowing, goes black from its top; break_() bursts it"""
+    """a piece of poured iron: a low torn pool that joins the next, with one to three uneven spikes out of it, thick on one side. white where it is fresh, then a black skin from the tips down, cracks alight in it. break_() bursts it"""
     def __init__(s, c, x, y, h=13, seed=0, ang=0):
-        s.c, s.x, s.y, s.t0, s.gone, s.ang = c, x, y, c.t, None, ang; s.px = {}; tips = [(-4 + noise2(seed, 1) * 2, .62 + .3 * noise2(seed, 2), -.16), (0, .85 + .3 * noise2(seed, 3), .1), (4 - noise2(seed, 4) * 2, .5 + .35 * noise2(seed, 5), .2)]
-        for a in range(-9, 10):
-            for up in range(-2, math.ceil(h * 1.2) + 1):
-                if up < 0:
-                    if (a / 7) ** 2 + (up / 2.6) ** 2 <= 1: s.px[a, -up] = .9
-                    continue
-                if any(abs(a - b - up * ln * math.cos(ang)) < 3.1 * (1 - (up / (h * k)) ** 1.6) + .3 for b, k, ln in tips if up <= h * k): s.px[a, -up] = (a * .5 + soft(a, up, seed) * 3) / 5
-        s.h = h; c.each.append(s.draw); c.walls = getattr(c, 'walls', []) + [s]; runny(c, x, y + 1, 7, 34, seed)
+        s.c, s.x, s.y, s.t0, s.gone, s.ang = c, x, y, c.t, None, ang; s.px = {}; s.seed = seed; big = (1.25, .5, .9, .35, 1.05, .62, .4)[seed % 7]; w0 = 2.2 + 2.4 * big; lean = (.42, -.1, .2, -.35, .1, .5, -.2)[seed % 7]; s.h = h; pool = 8 + 3 * noise2(seed, 9)
+        T = [(noise2(seed, 1) * 4 - 2, big, lean, w0)] + ([(w0 * 1.5, big * .45, lean + .5, 2.)] if seed % 3 else []) + ([(-w0 * 1.3, big * .3, -.6, 1.8)] if seed % 2 else [])
+        for a in range(-14, 19):
+            for up in range(-3, math.ceil(h * 1.4) + 1):
+                if up < 2 and (a / pool) ** 2 + ((up + .6) / 2.6) ** 2 <= .75 + .5 * soft(a, up, seed): s.px[a, -up] = soft(a * .8, up * 1.6, seed + 4)
+                elif up >= 0 and any(-ww * .7 * (1 - (up / (h * k)) ** 1.3) - .2 < a - b - up * ln < ww * (1 - (up / (h * k)) ** .9) + .2 for b, k, ln, ww in T if up < h * k): s.px[a, -up] = soft(a * .8, up * .6, seed + 4)
+        c.each.append(s.draw); c.walls = getattr(c, 'walls', []) + [s]; runny(c, x, y + 1, 7, 34, seed)
     def tone(s, q, m, k):
-        cool = k - 10 - 6 * (1 + q[1] / s.h) - m * 5; return 'W' if cool < -6 and m < .5 else 's' if cool < 2 + 3 * (m < .3) else 'o' if cool < 9 else 'r' if cool < 14 else 'w' if cool < 18 else ('y' if m < .02 else 'b' if m < .36 else 'n')
-    def cell(s): k = s.c.t - s.t0; g = EASE['out'](min(1, (k + 1) / 6)) * (1.15 if k in (4, 5, 6) else 1); return ink({(a, fl(b * g)): s.tone((a, b), m, k) for (a, b), m in s.px.items()})
+        cool = k - 5 + (-q[1] / s.h) * 6; crack = abs(m - .5) < .075
+        if cool < 1: return 'W' if m > .3 else 's'
+        if cool < 7: return 's' if crack or m < .22 else 'W' if m > .8 and cool < 4 else 'o' if cool < 4 or m < .4 else 'r'
+        if cool < 22: return ('s' if cool < 12 else 'o' if cool < 17 else 'r') if crack else 'w' if m > .74 else 'n'
+        return ('r' if cool < 32 else 'k') if crack else 'b' if m > .7 else 'n'
+    def cell(s):
+        k = s.c.t - s.t0; g = EASE['out'](min(1, (k + 1) / 6)) * (1.12 if k in (4, 5, 6) else 1); o = {(a, fl(b * g)): s.tone((a, b), m, k) for (a, b), m in s.px.items()}
+        if k > 9: top = {q for q in o if (q[0] - 1, q[1]) not in o and q[1] < -3}; o.update({q: 'y' if k > 20 else 'u' for q in top})
+        return ink(o) if k > 9 else {**{(a, b + 1): 'r' for a, b in o if (a, b + 1) not in o}, **o}
     def draw(s, sc, t):
-        if s.gone is None: sc.put(Cell(s.cell(), True), s.x, s.y, shadow=True)
-        k = t - s.t0; k == 1 and s.c.burst('ember', s.x, s.y, 3, 4, 1.8, lift=2, life=16); 16 < k < 40 and k % 9 == 0 and s.gone is None and steam(s.c, s.x, s.y - 4, 4)
+        if s.gone is None: sc.put(Cell(s.cell(), True), s.x, s.y, shadow=t - s.t0 > 9)
+        k = t - s.t0; k == 1 and s.c.burst('ember', s.x, s.y, 3, 4, 1.8, lift=2, life=16); 12 < k < 40 and (k + s.seed) % 11 == 0 and s.gone is None and steam(s.c, s.x, s.y - 4, 4)
     def break_(s, way=0, power=3.2, dy=0):
         if s.gone is not None: return
         s.gone = s.c.t
-        for px, mx, my in parts(Cell(s.cell(), True), 4, fl(s.x)): s.c.pieces.append(Piece(px, s.x + mx, s.y, -my, math.cos(way) * power * random.uniform(.6, 1.2), math.sin(way) * power * .5 + random.uniform(-.4, .4) + dy, random.uniform(1, 2.6), spin=random.choice((-.3, .3, .4)), rest=26))
-        s.c.burst('steel', s.x, s.y, 7, 6, 3.4, math.degrees(way), 80, lift=1.6, shape='shard', rest=24, streak=0, life=22); s.c.burst('spark', s.x, s.y, 7, 4, 3, math.degrees(way), 90, life=12); s.c.dust(s.x, s.y, 5, 1)
-def pour(me, tx, ty, seed=0, w=2.6):
-    """for one frame: the iron from his jaws to a place on the ground, thick, bent by its fall, frayed at its rim"""
-    c = me.c; x0, y0, u0 = me.world(me.jaw()); px = {}; t = c.t
-    for i in range(41):
-        k = i / 40; X = lerp(x0 + me.f * 1, tx, k ** .8); Y = lerp(y0, ty, k) - (u0 - 1) * (1 - k ** 2.1); r = w * (.8 + .5 * k) + .8 * math.sin(k * 14 - t * 1.7)
-        for a in range(-5, 6):
-            for b in range(-5, 6):
-                d = math.hypot(a, b) / r
-                if d <= 1: q = (fl(X + a - tx), fl(Y + b - ty)); v = 'W' if d < .42 else 's' if d < .78 else 'o'; v2 = px.get(q); px[q] = v if v2 is None or 'osW'.index(v) > 'osW'.index(v2) else v2
-    t1 = c.t; c.each.append(lambda sc, t: t == t1 and sc.put(Cell(ink(px), True), tx, max(ty, me.y) + 1, lift=max(ty, me.y) + 1 - ty, shadow=False, z=3)); c.bits and t % 2 == 0 and c.burst('ember', tx, ty, 2, 4, 2.2, lift=2.2, life=16)
-
+        for px, mx, my in parts(Cell(s.cell(), True), 3, fl(s.x)): s.c.pieces.append(Piece(px, s.x + mx, s.y, max(1, -my), math.cos(way) * power * random.uniform(.8, 1.3), math.sin(way) * power * .5 + random.uniform(-.4, .4) + dy, random.uniform(1, 2.6), spin=random.choice((-.3, .3, .4)), rest=26))
+        s.c.burst('steel', s.x, s.y, 7, 5, 3.4, math.degrees(way), 60, lift=1.6, shape='shard', rest=24, streak=0, life=22); s.c.burst('spark', s.x, s.y, 7, 4, 3, math.degrees(way), 60, life=12)
+def pour(me, P, w=2.6):
+    """for one frame: iron out of his jaws, a torn sheet: strands thrown forward to the last places P (newest first), thin at the teeth, forked where they land, the old ones breaking up"""
+    c = me.c; x0, y0, u0 = me.world(me.jaw()); px = {}; t = c.t; Y0 = y0 - u0 + 2; X0 = x0 - me.f
+    def dot(X, Y, r, hot):
+        for a in range(-2, 3):
+            for b in range(-2, 3):
+                if math.hypot(a, b) <= r: q = fl(X + a), fl(Y + b); v = 'W' if hot and math.hypot(a, b) < r * .55 else 's' if hot or b < 0 else 'o'; px[q] = v if px.get(q) != 'W' else 'W'
+    for n, (tx, ty) in enumerate(P[:5]):
+        for s in range(3 if n == 0 else 2):
+            ox, oy = (s - 1) * 5 * me.f + n * 1.5, (s - 1) * 2.2; bend_ = 1.7 + .35 * s + .2 * n
+            for i in range(64):
+                k = i / 63
+                if n + s and noise2(i // 5 - t, s + 3 * n, 7) < .16 + .3 * k + .08 * n: continue
+                r = w * (.32 + .5 * math.sin(k * 2.7)) * (1 if s == 1 else .62) * (1 - .15 * n) * (.75 + .5 * noise2(i // 4 - t, s, n)); dot(lerp(X0, tx + ox * k, k ** .8), lerp(Y0, ty + oy, k ** bend_), max(.5, r), n < 2)
+    tx, ty = P[0]
+    for i in range(7):                               # the splash: uneven tongues away from him, it hides the end
+        a = math.radians((-75, -48, -28, -8, 14, 205, 236)[i] + 14 * noise2(t, i)); ln = (5, 9, 7, 12, 7, 4, 6)[i] * (.6 + .7 * noise2(i, t))
+        for j in range(int(ln)): dot(tx + me.f * math.cos(a) * j * 1.2, ty + math.sin(a) * j * .9 + .05 * j * j, 1.5 * (1 - j / ln) + .3, j < ln * .5)
+    for X, Y in list(px):
+        if (X, Y + 1) not in px: px[X, Y + 1] = 'r'
+    z = max(ty, me.y) + 1; c.each.append(lambda sc, t1: t1 == t and sc.put(Cell({(X - fl(tx), Y - fl(z)): v for (X, Y), v in px.items()}, True), fl(tx), fl(z), shadow=False, z=3)); t % 2 == 0 and c.burst('ember', tx, ty, 2, 4, 2.2, lift=2.2, life=16)
 IRON_HOT = {c: v for v, L in (('r', 'k'), ('o', 'nwpg'), ('s', 'rbuil'), ('W', 'osWyeE')) for c in L}; IRON_COLD = {c: v for v, L in (('k', 'k'), ('n', 'nwprub'), ('b', 'oigl'), ('y', 'sWyeE')) for c in L}
 def walk(me, dx, dy=0, **k): strip.stick((dx > 3) - (dx < -3), (dy > 3) - (dy < -3)); yield from me.go(dx, dy, **k); strip.stick()
 def home(me, x, y=80, run=True, end='right'):
@@ -208,70 +300,23 @@ def tearing(me, f, big=False):
         yield
     f.grip = None; f.shake = False; f.y = y0; f.hit(2.6 * me.f, up=2.4, stun=80); snap_(c, f.x - 5 * me.f, f.y, 10, me.level, me.f, .8); yield from me.back_(3)
 def gulp(me, f, n=18):
-    """a broken small one: up in his teeth, over, gone, and the lump on its way"""
-    c = me.c; f.stunned = 90; f.grip = True; f.z = 1; me.calm = False; x0 = f.x; J = lambda: me.x + me.f * (me.jaw()[0] - 1)
-    P = [Key(dict(chest=(4, 5), head=(6, 9), grin=1, tail=.4, wing=-.3), 2, 0, 'into'), Key(dict(chest=(-2, -2), head=(-1, -8), grin=1, tail=.1, wing=.4, mane=.6, hip=(0, 2)), 5, 0, 'out')]
-    for j, k in enumerate(P):
-        for i, _ in enumerate(me.play(k)): f.x = lerp(f.x, J() + 3 * me.f, .6); f.y = me.y + 1; f.lift = 0 if j == 0 else max(f.lift, -me.jaw()[1] - 6 + (i > 2) * 5); yield
-    me.m['grin'] = 0; f.hidden = True; f.grip = None; me.jolt = 2; HITS.append((len(c.sc.frames), 'eaten', c.foes.index(f))); x, y, up = me.at('jaws'); snap_(c, x - 3 * me.f, y, up, me.level, me.f, .7); c.burst('steel', x, y, up, 7, 2.2, lift=2.4, shape='shard', rest=30, streak=0, life=26); c.jolt = 3; yield; yield; yield from me.swallow(n)
+    """a broken small one goes down whole: jaws wide, it is lifted, pushed in past the teeth in four steps, then a lump as big as they can swallow slides down"""
+    c = me.c; f.stunned = 90; f.grip = True; f.z = -.4; me.calm = False; J = lambda: me.x + me.f * (me.jaw()[0])
+    for i, _ in enumerate(me.play(Key(dict(chest=(4, 5), head=(6, 9), grin=1, tail=.4, wing=-.3), 3, 0, 'into'), Key(dict(chest=(0, -2), head=(2, -7), grin=1, tail=.1, wing=.4, mane=.6, hip=(0, 2)), 4, 0, 'out'))): f.x = lerp(f.x, J() + 9 * me.f, .5); f.y = me.y; f.lift = max(0, -me.jaw()[1] - 8) if i > 2 else 0; f.clip = (J() - 3 * me.f, me.f); yield
+    for i in range(6):                               # three tosses of the head, each lets it slide further in
+        me.m['head'] = (2 + (i % 2) * 2, -7 + (i % 2) * 2.5); me.m['chest'] = (0, -2 + i % 2); me.m['mane'] = .6 - .3 * (i % 2); f.x = J() + me.f * (8 - 3.4 * i); f.lift = max(0, -me.jaw()[1] - 8); f.clip = (J() - 3 * me.f, me.f); f.shake = True; i % 2 and c.burst('steel', *me.at('jaws')[:2], me.at('jaws')[2], 2, 2, lift=1.8, shape='shard', rest=16, streak=0, life=18); yield
+    me.m['grin'] = 0; f.hidden = True; f.grip = None; f.shake = False; me.jolt = 2; HITS.append((len(c.sc.frames), 'eaten', c.foes.index(f))); x, y, up = me.at('jaws'); snap_(c, x - 1 * me.f, y, up, me.level, me.f, .7); c.jolt = 3; yield; yield from me.swallow(n)
 def cast(c, f):
     """caught in the pour: it stands in iron, white, red, black"""
     f.held_ = True; f.way = None; f.vx = f.vy = 0; t0 = c.t; f.stunned = 0; f.casted = True
     def d(sc, t): f.tint = IRON_HOT if t - t0 < 12 else {**IRON_HOT, **{k: 'r' if v == 'o' else 'o' if v == 's' else 's' if v == 'W' else 'w' for k, v in IRON_HOT.items()}} if t - t0 < 20 else IRON_COLD
     c.each.append(d)
 
-ROCKS = ("""..kkkk.
-.kWyybk
-kWyybyk
-kyybbbk
-kybbnbk
-.kbnnk.
-..kkk..""", """.kkkkk.
-kyyWybk
-kbyyybk
-kbbynbk
-knbbnk.
-.knnk..
-..kk...""")
-ROCKS = [{(x - 3, y - 6): v for y, r in enumerate(q.split()) for x, v in enumerate(r) if v != '.'} for q in ROCKS]
-HEATED = [{}, dict(W='s', y='u', b='w', n='k'), dict(W='W', y='s', b='o', n='r')]
-class Stone:
-    """a stone out of his belly: bounces twice, rolls, lies; whoever it touches has it once, a big one throws it back. heat 0 field stone, 1 warm, 2 glows; burst: goes to pieces at its last bounce"""
-    def __init__(s, c, x, y, up, vx, vy=0, vu=2., heat=0, power=1.0, burst=False):
-        s.c, s.x, s.y, s.up, s.vx, s.vy, s.vu, s.heat, s.power, s.burst_ = c, x, y, up, vx, vy, vu, heat, power, burst; s.t = 0; s.n = 0; s.had = set(); s.lie = 0; s.way = []; c.each.append(s.draw)
-    def draw(s, sc, t):
-        c = s.c
-        if s.lie > 44 or s.lie < 0: return
-        s.t += 1; s.way = (s.way + [(s.x, s.y, s.up)])[-5:]; s.x += s.vx; s.y += s.vy; s.up += s.vu; s.vu -= .42
-        if s.up <= 0:
-            s.up = 0; s.n += 1
-            if s.vu < -1.2 and s.n < 4:
-                s.vu *= -.52; s.vx *= .82; c.jolt = max(c.jolt, 2); c.burst('dirt', s.x, s.y, 1, 6, 1.8, lift=1.8, shape='chip', rest=16, glow=False); c.dust(s.x, s.y, 5, 1); c.lies.append((Cell({(a, b): 'w' if b < 1 else 'g' for a in range(-3, 4) for b in range(-1, 2) if abs(a) + 2 * abs(b) < 5}), s.x, s.y)); s.mark = len(c.lies)
-                if s.burst_ and s.n == 2: return s.crack(c)
-            else: s.vu = 0; s.vx *= .84; s.vy *= .84
-        if abs(s.vx) > .7 or s.up > 0:
-            for f in c.foes:
-                if not f.hidden and f not in s.had and abs(f.x - s.x) < f.w + 2 and abs(f.y - s.y) < 9 and s.up < f.high + 9:
-                    s.had.add(f); w = 1 if s.vx > 0 else -1; f.hit((2 + 1.2 * s.power) * w, up=1.5 + s.power, stun=24, size=1 + .4 * s.power); c.stop = 1; s.heat > 1 and aflame(c, f, 24)
-                    if f.big: s.vx *= -.75; s.vy = random.choice((-1.2, 1.2)); s.vu = 2.4; s.had.discard(None)
-                    if s.burst_ and f.big: return s.crack(c)
-        elif not s.lie: s.lie = 1
-        if s.lie: s.lie += 1
-        q = ROCKS[(s.t // 3) % 2 if not s.lie else 0]; g = s.heat if not s.lie or s.lie < 16 else min(s.heat, 1) if s.lie < 28 else 0; px = {k: HEATED[g].get(v, v) for k, v in q.items() if s.lie < 30 or noise2(*k, 4) > (s.lie - 30) / 14}
-        if len(s.way) > 2 and not s.lie:
-            tail = {}
-            for i, (a, b, u) in enumerate(s.way[:-1]):
-                for j in range(-i // 2, i // 2 + 1): (i > 1 or noise2(fl(a), j) > .4) and tail.update({(fl(a - s.x) + m, fl(b - s.y - u) + j + fl(s.up) - 3): ('u', 'u', 's')[s.heat] if i > 2 else ('w', 'r', 'o')[s.heat] for m in range(3)})
-            sc.put(Cell(tail, True), s.x, s.y, lift=s.up, shadow=False, z=-.5)
-        sc.put(Cell(px, True), s.x, s.y, lift=s.up, z=.5); s.heat and s.t % 3 == 0 and not s.lie and c.burst('ember', s.x, s.y, s.up + 3, 1, .8, lift=.8, life=10)
-    def crack(s, c):
-        s.lie = -1; c.bang(s.x, s.y, .55); c.burst('stone', s.x, s.y, 4, 9, 3.2, lift=2.6, shape='chip', rest=20, streak=0, life=26)
-        for f in near(c, s.x, s.y, 20, 13): f not in s.had and f.hit(2.4 if f.x > s.x else -2.4, up=2.4, stun=22); aflame(c, f, 24)
 def furrow(c, x0, y, life=80):
     """a gash that grows with him: dark floor, a lit lip, clods at its rim; returns fn(x) that draws it on to x"""
     e = [x0]; seed = random.randrange(99); t0 = c.t
     def d(sc, t):
-        k = max(0, (t - t0 - life + 24) / 24)
+        k = max(0, (age(c, t0, life) - life + 24) / 24)
         if k >= 1: return
         a, b = min(x0, e[0]), max(x0, e[0]); px = {}
         for x in range(fl(a), fl(b) + 1):
@@ -280,38 +325,7 @@ def furrow(c, x0, y, life=80):
                 if abs(j) <= h + 1 and noise2(x, j, seed) >= k: px[x - fl(x0), j] = 'k' if j < -h + 1.2 and abs(j) <= h else 'w' if abs(j) <= h else 'u' if noise2(x, j, 3) > .45 else 'g'
         sc.flat(Cell(px), x0, y)
     c.each.append(d); return lambda x: e.__setitem__(0, x)
-def held_stone(me, n=6, heat=0):
-    t0 = me.c.t; me.c.each.append(lambda sc, t: t - t0 < n and sc.put(Cell({k: HEATED[heat].get(v, v) for k, v in ROCKS[0].items()}, True), me.x + me.f * (me.jaw()[0] - 1), me.y + 1, lift=-me.jaw()[1] - 4 + me.m['lift'], shadow=False, z=1.2))
 def down_(L): return (9, 17, 12)[L - 1]
-def plough(me, L, dist=16, take=1, wind=5, **h):
-    """jaws through the ground and whoever stands there, a stone in them when they come up. take: how many over dist"""
-    c = me.c; cap = L + 2; w = 1 - .05 * me.stones
-    yield from me.play(Key(dict(hip=(-1, 2), chest=(-4, 0), head=(-5, -3), wing=.3, tail=.3, hot=1, grin=1), wind, -2, 'both'), Key(dict(hip=(0, 1), chest=(3, 7), head=(4, down_(L)), grin=1, wing=-.2, tail=.7, hot=1.4, fn=(-2, 0), mane=.4), 3, 4, 'into'))
-    dig = furrow(c, me.x + me.f * (me.jaw()[0] - 4), me.y + 1); got = set(); n = max(5, round(dist / 3.6)); a = me.x
-    for i in range(n):
-        k = (i + 1) / n; me.x = a + me.f * dist * EASE['out'](k); x = me.x + me.f * me.jaw()[0]; dig(x); s = math.sin(i * 2.2); me.m.update(fn=(4 * s, 2 * max(0, s)), ff=(-4 * s, 0), hn=(-4 * s, 0), hf=(4 * s, 2 * max(0, -s)), head=(4 + s, down_(L)))
-        c.burst('turf', x, me.y, 2, 3, 2, 180 if me.f < 0 else 0, 120, lift=2, shape='leaf', rest=16, glow=False); c.burst('dirt', x, me.y, 2, 3, 1.8, lift=2.2, shape='chip', rest=20, glow=False); i % 2 or c.dust(x, me.y + 1, 5, me.f)
-        for f in ahead(c, me.jaw()[0] + 6):
-            if f not in got: got.add(f); f.hit((2 + .35 * me.stones) * me.f, up=2 + .3 * me.stones, stun=30, size=1 + .15 * me.stones); snap_(c, f.x, f.y, 6, L, me.f, .8); c.stop = 1
-        if take > 1 and i in [round(n * (q + 1) / take) - 1 for q in range(take - 1)]: me.stones = min(cap, me.stones + 1); held_stone(me, 3); me.jolt = 2
-        yield
-    held_stone(me, 5); yield from me.play(Key(dict(chest=(-1, 0), head=(-1, -5), grin=1, wing=.3, tail=.2, mane=.5), 4, 0, 'out')); me.m['grin'] = 0; me.lump = 0.
-    for i in range(6): me.lump = (i + 1) / 6; me.m['head'] = (0, -5 + i); yield
-    me.lump = None; me.stones = min(cap, me.stones + 1); c.jolt = 2; me.jolt = 1.5
-def heavy_(me, n=None): n = me.stones if n is None else n; return dict(speed=1 - .09 * n, hold=lambda m, i: {**m, 'chest': (m['chest'][0], m['chest'][1] + .5 * n), 'head': (m['head'][0], m['head'][1] + .8 * n), 'hip': (m['hip'][0], m['hip'][1] + .4 * n)})
-def cough(me, L, vx=4.4, vu=1.9, vy=0, wind=5, back=3, power=1.0):
-    """from the belly: he sinks back on his hips, it climbs, out it goes, and it shoves him"""
-    c = me.c; k = min(1.6, .7 + .3 * power); yield from me.play(Key(dict(hip=(-2, 4), chest=(-4 * k, 4), head=(-6, 3), wing=.5, tail=.3, mane=.3, hot=2), wind, -1, 'both')); me.lump = .2; yield; me.lump = None
-    me.smear_on(); yield from me.play(Key(dict(hip=(0, 0), chest=(4, -1), head=(9, 4), grin=1, wing=-.6, tail=.8, mane=1, hot=2, fn=(3, 0)), 2, 2, 'into')); x, y, u = me.world(me.jaw()); h = 2 if me.glow > .6 else 0; me.stones = max(0, me.stones - 1)
-    Stone(c, x, y, u, vx * me.f, vy, vu, h, power, L > 1 and h > 1); c.puff_dust(x - 2 * me.f, y, 3 + L, me.f, L, 10, up=u - 4); c.burst('spark', x, y, u, 6, 3, 0 if me.f > 0 else 180, 60, life=10); c.jolt = 3; me.smear_off()
-    yield from me.play(Key(dict(hip=(-1, 1), chest=(-2, -2), head=(0, -6), grin=1, wing=.6, fn=(2, 3)), 3, -back, 'out'))
-def grind(me, L, n=44):
-    """jaws shut and set against each other: sparks, the belly gets hot"""
-    c = me.c; me.calm = False
-    for i in range(n):
-        s = math.sin(i * .9); k = i / n; me.glow = EASE['both'](min(1, k * 1.2)); me.m = {**me.m, **dict(hip=(0, 2), chest=(-1 + .6 * s, 3), head=(1 + 1.6 * s, 4 + abs(s)), hot=1 + k, wing=.2 + .1 * s, tail=.1, mane=.2 * abs(s), swing=2 * s, grin=0)}; me.tremble = i % 3 == 0
-        x, y, u = me.at('jaws'); i % 3 == 0 and c.burst('spark', x - 3 * me.f, y, u - 1, 2 + L, 1.6 + k, 0 if me.f > 0 else 180, 130, lift=1.2, life=12); i % 7 == 0 and k > .4 and steam(c, x - 6 * me.f, y, 3 + L); yield
-    me.tremble = 0
 LOW = dict(hip=(1, 4), chest=(-3, 5.5), head=(-7, 6), wing=-.15, tail=-.3, mane=-.7, hot=-1, fn=(-1, 0), ff=(-1, 0), hn=(2, 0), hf=(2, 0))
 def turn_stone(me, L, stages, n=24, start=0.):
     """he sinks and the light goes out of him a third a stage, tail first, eyes last"""
@@ -321,36 +335,43 @@ def turn_stone(me, L, stages, n=24, start=0.):
         if i % n == n - 8: strip.stage(j + 1); c.burst('stone', me.x - me.f * 14 + me.f * 30 * (j + .5) / stages, me.y, 16, 4, .8, lift=.6, shape='chip', rest=12, streak=0, life=20); c.dust(me.x, me.y + 1, 5, 1)
         yield
     me.rock = 1.
+def dry(me, wind=8, hold=False):
+    """the held or tapped heavy with nothing in him: he heaves, his jaws open, a breath and spit, no more"""
+    c = me.c; yield from me.play(Key(dict(hip=(-2, 3), chest=(-4, 2), head=(-6, -3), wing=.4, tail=.3, mane=.3, hot=.4), wind, -2, 'both')); hold and strip.let('heavy')
+    yield from me.play(Key(dict(hip=(1, 1), chest=(3, 3), head=(7, 4), grin=1, wing=-.3, tail=.4, hot=0), 2, 2, 'into')); x, y, u = me.world(me.jaw()); steam(c, x + 5 * me.f, y, 4, 18); import gullet_stone as g; g.spit(c, x, y, u, me.f, 1)
+    for i in range(3): yield from me.play(Key(dict(chest=(1, 4 + i % 2), head=(4 + 3 * (i % 2), 7 - 3 * (i % 2)), grin=1, hot=-.6, wing=-.1, mane=-.3), 4, 0, 'both'))
+    me.m['grin'] = 0
 def awake(me, L):
     """all seams at once, the crust flies"""
-    c = me.c; r = me.rock; me.rock = 0; c.lit(me.x, me.y, 20 + 8 * L, 4, 'o')
+    c = me.c; r = me.rock; me.rock = 0; c.lit(me.x - 6 * me.f, me.y, 16 + 5 * L, 4, 's')
     for i in range(round((3 + 3 * L) * r)): c.pieces.append(Piece({(a, b): 'y' if b < 0 else 'b' if a < 1 else 'n' for a in range(-1, 2) for b in range(-1, 1 + i % 2)}, me.x + random.uniform(-18, 16), me.y, random.uniform(8, 26), random.uniform(-2.4, 1.6), random.uniform(-.8, .8), random.uniform(1, 2.6), spin=.25, rest=16))
-def lash(me, x0, u0, n=5):
-    """where his head went: one torn wedge over the neck, wide at the head, gone from its tail"""
+def lash(me, x0, u0, n=4):
+    """where his head went: thin torn streaks over and under the neck, open behind, gone from their tail"""
     c = me.c; t0 = c.t; f = me.f; seed = random.randrange(99); L = me.level; x1, _, u1 = me.at('jaws')
     def d(sc, t):
         k = t - t0
         if k >= n: return
         far = abs(x1 - x0); px = {}
-        for i in range(fl(far * k / n), fl(far)):
-            q = i / far; w = (1.5 + L) * q * (1 - .15 * k); mid = -lerp(u0, u1, q) - 7 - 3 * math.sin(q * math.pi)
-            for j in range(-6, 7):
-                if abs(j) <= w and noise2(i // 3, j, seed) < 1.1 - k * .18 - .3 * (1 - q): px[fl(x0 + f * i - x1), fl(mid + j)] = 'W' if abs(j) < w * .35 and L > 1 and k < 2 else 's' if abs(j) < w * .7 else 'o'
-        sc.put(Cell(ink(px), True), x1, me.y, shadow=False, z=.4)
+        for s, (o, a, w) in enumerate(((-13, .25, 1.6), (-9, .5, 1), (3, .4, 1.3))[:1 + L]):
+            for i in range(fl(far * max(a, k / n)), fl(far * (.98 - .06 * s))):
+                q = i / far; mid = -lerp(u0, u1, q) + o + 3 * math.sin(q * 5)
+                for j in range(-2, 3):
+                    if abs(j) <= w * math.sin(math.pi * min(1, (q - a) / (1 - a) * .8 + .1)) and noise2(i // 5, s, seed) < 1.05 - k * .22: px[fl(x0 + f * i - x1), fl(mid + j)] = 'W' if j < 0 and k < 2 else 's' if k < 3 else 'o'
+        sc.put(Cell(px, True), x1, me.y, shadow=False, z=.3)
     c.each.append(d)
 def lance(me, L, f, reach, up=0, extra=()):
     """the neck goes out over reach px and comes home with f in its teeth, which is set down dead before him"""
     c = me.c; awake(me, L); x0, _, u0 = me.at('jaws'); me.m.update(grin=1); need = max(4, abs(f.x - me.x) - me.jaw()[0] + me.out - 14); body = min(16, need * .3); a = me.x
     for i, k in enumerate((.45, 1.)):
-        me.m = {**me.rest, **dict(hip=(3 * k, 0), chest=(6 * k, 2), head=(8 * k, 1 + 4 * k), grin=1, wing=-.8, tail=.5, hot=2, mane=-.4, fn=(5 * k, 0), hn=(-4 * k, 0))}; me.out = max(0, need - body) * k; me.nup = up * (1.2 - .9 * k); me.x = a + me.f * body * k; yield
-    me.m['grin'] = 0; me.m['head'] = (8, 5 + up * .15); me.cell(); lash(me, x0, u0); f.hit(.2 * me.f, stun=60, size=1.6); [q.hit(2.6 * me.f, 1.4 if q.y > f.y else -1.4, up=2.2, stun=26) for q in extra]; snap_(c, f.x, f.y, 9, L, me.f, 1.2 if L < 3 else 1.5); c.stop = 3; L == 3 and not getattr(c, 'lit_once', 0) and (setattr(c, 'flash', 1), setattr(c, 'lit_once', 1)); c.jolt = 5; yield; yield; me.smear_off()
+        me.m = {**me.rest, **dict(hip=(3 * k, 0), chest=(6 * k, 2), head=(8 * k, 1 + 4 * k), grin=1, wing=-.8, tail=.5, hot=2, mane=-.4, fn=(5 * k, 0), hn=(-4 * k, 0))}; me.out = max(0, need - body) * k; me.nup = up * (1.2 - .9 * k); me.bow = (1., .55)[i] * min(1, need / 40); me.x = a + me.f * body * k; yield
+    me.m['grin'] = 0; me.m['head'] = (8, 5 + up * .15); me.cell(); lash(me, x0, u0); f.hit(.2 * me.f, stun=60, size=1.6); [q.hit(2.6 * me.f, 1.4 if q.y > f.y else -1.4, up=2.2, stun=26) for q in extra]; snap_(c, f.x, f.y, 9, L, me.f, 1.2 if L < 3 else 1.5); dig = furrow(c, f.x - 12 * me.f, f.y + 2, 44); dig(f.x + 9 * me.f); c.stop = 3; L == 3 and not getattr(c, 'lit_once', 0) and (setattr(c, 'flash', 1), setattr(c, 'lit_once', 1)); c.jolt = 5; yield; yield; me.smear_off()
     if f.big: yield from pull(me, None, 7); return
     yield from pull(me, f, 9); f.lift = 0; f.grip = None; c.thud(f.x, f.y, .9); f.wreck(1.6, 12, .5 * me.f); me.m['grin'] = 1; yield from me.play(Key(dict(chest=(1, 2), head=(3, 3), hot=1.4), 5, how='both'))
 def pull(me, f, n):
     o, u, a = me.out, me.nup, me.x; m0 = dict(me.m)
     if f: f.grip = True
     for i in range(n):
-        k = EASE['both']((i + 1) / n); me.out = o * (1 - k); me.nup = u * (1 - k) + 5 * math.sin(k * math.pi); me.m['chest'] = (6 - 6 * k, 2 - 2 * math.sin(k * 3)); me.m['head'] = (8 - 4 * k, 5 - 3 * math.sin(k * 3)); me.m['wing'] = -.8 + k; me.m['hip'] = (3 - 3 * k, 0); me.m['fn'] = (5 - 5 * k, 0); me.m['hn'] = (-4 + 4 * k, 0)
+        k = EASE['both']((i + 1) / n); me.out = o * (1 - k); me.nup = u * (1 - k) + 5 * math.sin(k * math.pi); me.bow = (.55 + .6 * math.sin(k * math.pi)) * min(1, o / 26); me.m['chest'] = (6 - 6 * k, 2 - 2 * math.sin(k * 3)); me.m['head'] = (8 - 4 * k, 5 - 3 * math.sin(k * 3)); me.m['wing'] = -.8 + k; me.m['hip'] = (3 - 3 * k, 0); me.m['fn'] = (5 - 5 * k, 0); me.m['hn'] = (-4 + 4 * k, 0)
         if f: f.x = me.x + me.f * (me.jaw()[0] + 6); f.lift = max(0, -me.jaw()[1] - 9) * (1 - max(0, k - .6) * 2.5); f.y = lerp(f.y, me.y + 2, .4)
         yield
-    me.out = me.nup = 0
+    me.out = me.nup = me.bow = 0

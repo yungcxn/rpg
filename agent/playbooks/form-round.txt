@@ -80,3 +80,10 @@ what the critics found in every chapter of the alien's round (put it into the ar
   rounds of the pirate missed it, 2026-12-24): art/pirate/game/pops.py lists hands, things and heads
   that jump from frame to frame and move to move, and things held without a fist seen, each beside
   the right side's value. Before the critic, not after.
+
+what the critics found in every chapter of the dragon's round (2026-12-25)
+- the element (dust, fire, bolt, clay, smear) is drawn alone on the grass and judged at 1x and 6x
+  before any clip: a bad shape spoils thirty clips. Closed, one fill, outlined: meat, bread.
+- the rule clip is watched for the lie: a miss that looks like a hit, "all of them" that leaves two.
+- who is covered by the drawn blow is struck; a print of hits by frame does not show who was missed.
+- a foe class with a speed of its own breaks enter(): it stands at the edge, then jumps to him.

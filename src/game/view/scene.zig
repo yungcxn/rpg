@@ -32,7 +32,9 @@ const focus = @import("fight/focus.zig");
 const Layer = @import("fight/Layer.zig");
 const sets = @import("form/vampire/sets.zig");
 const arms = @import("form/cyborg/arms.zig");
+const tumbled = @import("form/cyborg/drill/tumbled.zig");
 const wisps = @import("form/cyborg/wisps.zig");
+const spun_coils = @import("form/cyborg/spun_coils.zig");
 const chain_links = @import("chain_links.zig");
 const rewind = @import("fight/rewind.zig");
 const entity_mob = @import("../entity/mob.zig");
@@ -97,8 +99,8 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     entity_mob.max * fight_shield.sprites_most + view_mob_tripod.max_sprites +
     view_form_vampire.max_sprites + blood_shield.max_sprites + vampire_talons.max_sprites +
     vampire_bite.max_sprites + drain.max_sprites + sets.max_sprites + arms.max_sprites +
-    wisps.max_sprites + view_form_pirate_flag.max_sprites + view_form_pirate_gun.max_sprites +
-    view_player_boot_fire.max_sprites +
+    wisps.max_sprites + spun_coils.max_sprites + view_form_pirate_flag.max_sprites +
+    view_form_pirate_gun.max_sprites + view_player_boot_fire.max_sprites +
     rise.max_sprites + burning.max_sprites + focus.max_sprites + zap.max_sprites +
     chain_links.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
     fight_ebur.max_sprites + view_mob_loose.max_sprites +
@@ -121,8 +123,8 @@ const most_giant_parts = 16;
 const tallest_flat = layout.max_sprite_tiles * layout.tile_px;
 
 const Buffers = Sorted.Buffers(most_sorted, most_ground);
-/// the lists and the layer each of sets, arms, flag, gun, wisps, the boots' fire, the change of
-/// coat and what burns draws through, on the stack at once
+/// the lists and the layer each of sets, arms, flag, gun, wisps, coils, the boots' fire, the change
+/// of coat and what burns draws through, on the stack at once
 pub const stack_most = @sizeOf(Buffers) + 8 * @sizeOf(Layer);
 
 comptime {
@@ -203,6 +205,7 @@ pub fn sprites(
     view_player_boot_fire.add(&sorted, game, cam);
     burning.add(&sorted, game, cam, view);
     wisps.add(&sorted, game, cam, view);
+    spun_coils.add(&sorted, game, cam, view);
     focus.add(&sorted, &game.juice.focus, game.tick);
     sorted.sort();
 
@@ -301,7 +304,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
         view_form_pirate_gun.lift(game, i, &sprite);
         view_form_wolf.lift(game, i, &sprite);
         sprite.x += view_mob.jolt(&game.mobs, i, game.tick);
-        sorted.add_keyed(sprite, key);
+        if (!tumbled.add(sorted, game, i, sprite, key)) sorted.add_keyed(sprite, key);
         var skins: [view_mob.most_skins]layout.Sprite = undefined;
         for (skins[0..view_mob.skins(game, i, &skins)]) |skin| {
             var worn =

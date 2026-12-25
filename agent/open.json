@@ -621,7 +621,7 @@
         {
           "id": "cyborg-drill-game",
           "title": "drill in game: the lance, spin handed from foe to foe, the dive",
-          "state": "running",
+          "state": "done",
           "notes": [
             "merged and green in cyborg4/build/stage 12-25, waits for the code seat",
             "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt",
@@ -659,7 +659,7 @@
         {
           "id": "cyborg-rocks-ring-once",
           "title": "cyborg iron, punch, wheel: a rock in reach rings once a blow, not on every tick",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the wheel only: 114 of 180 ticks stood still; mended in cyborg4/build/stage 12-25",
             "after pirate's gun: its hit_objects in system/fight/hit.zig; drill and saber too"
@@ -1452,6 +1452,15 @@
           ]
         },
         {
+          "id": "alien-form-pack",
+          "title": "alien: the wolf's way to keep bodies becomes one every form can use",
+          "state": "running",
+          "notes": [
+            "ready in scratch/alien/pure: packed files byte for byte as main's, quick tests green",
+            "into main once the user has committed the drill; then the gate, then tell cyborg"
+          ]
+        },
+        {
           "id": "alien-weapons-game",
           "title": "alien: the picked weapons in game, the body changes with the weapon in hand",
           "state": "running",
@@ -2009,7 +2018,7 @@
           "notes": [
             "seven weapons and himself, 21 sets, planned 12-25: plans/form-dragon.txt; his words: taste",
             "kit workfiles/art/dragon/weapons/ (arena.py, build.py), briefs scratch/dragon/weapons/",
-            "all eight drawn once 12-25, paused by him; next: six critics, eight fixes, one page"
+            "all eight criticised 12-25; seven fix artists at work, himself last, then one page"
           ]
         },
         {
@@ -2071,7 +2080,7 @@
       "id": "zombie-form",
       "title": "zombie form: the lurch, ten weapons that belong to the dead, his crows",
       "topic": "forms",
-      "state": "ready",
+      "state": "review",
       "at": "2026-12-23 01:40",
       "after": [],
       "notes": [
@@ -2293,11 +2302,13 @@
         {
           "id": "zombie-sides-page",
           "title": "zombie: a page of sword, door, shovel from the front and behind, not picked",
-          "state": "ready",
+          "state": "review",
           "notes": [
-            "the user saw them from the side only; also the lurch under the door, thorn, walk behind",
-            "now due: the shovel is drawn; looks: scratch/zombie/swordout, doorout, shovelout looks.py"
-          ]
+            "20 steps, front | behind | side; nothing to pick: ok, or the step and what is off",
+            "new from the side too: 3.7 lurch under the door, 4.2 shovel dragged, 4.7 lurch",
+            "rebuild: scratch/zombie/sidespage clips.py, page.py, then zig build page"
+          ],
+          "page": "2026-12-25-zombie-sides"
         },
         {
           "id": "zombie-export-weapons",
@@ -2791,7 +2802,7 @@
         {
           "id": "world-air-game",
           "title": "world: the picked air of the eleven places in game, a file a place",
-          "state": "running",
+          "state": "done",
           "notes": [
             "sakura b, middle c, drowned c, pond a, heath a, coast a, harbour c, falls a",
             "mast b, line b, cable car b; all in one in scratch/world/air/join, films as picked",
@@ -2801,7 +2812,7 @@
         {
           "id": "world-giant-pop",
           "title": "world: a giant's whole trunk pops in and out at the edge of the view",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the user 12-25: the tree vanish of the giants is wrong, it vanishes at the side",
             "seen: film middle_a frames 69 and 108; drawn only while its root is in view",
@@ -2811,10 +2822,36 @@
         {
           "id": "world-cicadas-soft",
           "title": "world: the cicadas far softer in the whole land",
-          "state": "running",
+          "state": "done",
           "notes": [
             "the user 12-25: soften the cicadas by a lot",
             "built in air/join: 12 to 16 db softer, slower swell, farther off; to main with the airs"
+          ]
+        },
+        {
+          "id": "world-air-time",
+          "title": "world: the heath's gust costs too much of a frame",
+          "state": "running",
+          "notes": [
+            "scene at the heath 0.206 ms, 0.008 before the airs; now 0.031, sakura 0.03, rest less",
+            "built and tested in scratch/world/now, 1200 film frames same px; to main with the seat"
+          ]
+        },
+        {
+          "id": "world-land-set",
+          "title": "world: the airs' water cells as a set, so pack.py keeps them",
+          "state": "running",
+          "notes": [
+            "air_water.py and pack.py done, 60 cells same px; other sets stay where they were",
+            "left: land.png, drawn.zig from pack.py, captures blessed; with the code seat"
+          ]
+        },
+        {
+          "id": "world-frogs-peak",
+          "title": "world: the pond's frogs at dusk stack up at one spot, peaks too high",
+          "state": "ready",
+          "notes": [
+            "12-25 at 140 378, 19.3 h: peak -6.0 db, the limit is -8.5; four frogs in half a second"
           ]
         },
         {
@@ -2828,7 +2865,7 @@
         {
           "id": "world-pond-loud",
           "title": "world: the black pond's own water is too loud at the plank bridge",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "measured 12-25: -19.4 lufs at 140 378 today, the aim is -22.5 or lower",
             "built in air/join: its water bed at 22 % (bed.zig lapping); measure there once in main"
@@ -2840,7 +2877,7 @@
       "id": "weapon-remaster",
       "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
       "topic": "weapons",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-24 14:48",
       "after": [],
       "notes": [
@@ -2871,10 +2908,10 @@
         {
           "id": "weapon-remaster-page",
           "title": "weapons: page: several level sets a weapon, light and heavy, moving, with sound",
-          "state": "ready",
+          "state": "running",
           "notes": [
             "playbooks/form-round.txt; loved parts (taste/weapons.txt) stay as they are",
-            "first four drawn 12-25, not judged; next critics, fixes, sounds: handoff player"
+            "12-25: page stands (pages/2026-12-25-weapons-four), waits for sounds and moon set c"
           ]
         },
         {

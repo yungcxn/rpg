@@ -184,12 +184,28 @@ pub fn goes_in(
 /// mob j struck by another's blow, blast or beam from `from`: a full hit through its poise;
 /// felled it falls as a player's blow would fell it
 pub fn mob_blow(scene: Scene, j: usize, harm: u16, from: @Vector(2, i32), sparks: usize) void {
+    knocked(scene, j, harm, scene.mobs.row(j).poise, from, sparks);
+}
+
+/// as `mob_blow`, its poise holds
+pub fn mob_bump(scene: Scene, j: usize, harm: u16, from: @Vector(2, i32), sparks: usize) void {
+    knocked(scene, j, harm, 0, from, sparks);
+}
+
+fn knocked(
+    scene: Scene,
+    j: usize,
+    harm: u16,
+    poise: u8,
+    from: @Vector(2, i32),
+    sparks: usize,
+) void {
     const mobs = scene.mobs;
     if (!mobs.alive(j) or mobs.aloft(j)) return;
     const at = mobs.middle(j);
     system_fx_particle.spark_off(scene.parts, at, mobs.foot_y(j), from, sparks);
     const before = mobs.hp[j];
-    const hit = mobs.hit(j, from, harm, mobs.row(j).poise);
+    const hit = mobs.hit(j, from, harm, poise);
     const away = fixed.unit_or(at - from, .{ 0, 0 });
     fx_numbers.lost(scene, j, .blow, before - mobs.hp[j], away);
     if (hit == .down) wreck(scene, j);

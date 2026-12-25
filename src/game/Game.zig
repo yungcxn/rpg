@@ -54,6 +54,8 @@ const SystemFormWolfChange = @import("system/form/wolf/Change.zig");
 const Word = @import("system/form/wolf/Word.zig");
 const listener = @import("system/world/listener.zig");
 const menus = @import("system/menus.zig");
+const spun = @import("system/weapon/spun.zig");
+const Drill = @import("system/weapon/Drill.zig");
 const system_weapon = @import("system/weapon.zig");
 const Hedgecutter = @import("system/weapon/Hedgecutter.zig");
 const system_form = @import("system/form.zig");
@@ -454,12 +456,15 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
         self.sounds.insert(.switch_item);
         self.teach(.cycle);
     }
+    const digs_in = Drill.digs_in(&self.player);
     if (self.talk) |*talk| {
         input = .{ .blanked = true };
         if (!self.talk_tick(talk, talk.speech(), interact_pressed)) self.talk = null;
-    } else if (bag or self.windows.open(.bag)) {
+    } else if ((bag and !digs_in) or self.windows.open(.bag)) {
         input = .{ .blanked = true };
         menus.bag(self.menu_context(), bag, esc, nav, interact_pressed);
+    } else if (digs_in) {
+        // into the ground, below and out of it his hands reach nothing: no talk, no pot, no item
     } else if (interact_pressed and self.carry.held != null) {
         fight_carry.throw(self.make_scene());
         input = .{ .blanked = true };
@@ -574,8 +579,11 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     lap.end(.player);
     const kit = scene.kit();
     if (self.player.mode == .roll) fight_carry.cut_bush_ahead(scene);
-    fight_carry.collect_drops(scene);
-    heart_piece.touch(scene, &self.skilltree);
+    // below the ground he passes under what lies there
+    if (self.runs.drill.burrow.since == null) {
+        fight_carry.collect_drops(scene);
+        heart_piece.touch(scene, &self.skilltree);
+    }
     fight_carry.step(scene);
     switch (lantern.step(&self.lamp, &self.player, &self.inventory)) {
         .none => {},
@@ -686,6 +694,7 @@ fn step_mobs(self: *Game) void {
     const scene = self.make_scene();
     const runs = &self.runs;
     runs.knocks.step(scene);
+    spun.step(scene);
     var brambles: [Hedgecutter.max * Hedgecutter.tiles]u32 = undefined;
     const closed = runs.hedgecutter.brambles(scene.solid, &brambles);
     const flag = &runs.flag;

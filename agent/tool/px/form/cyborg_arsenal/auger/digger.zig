@@ -2,12 +2,13 @@
 
 const std = @import("std");
 const art = @import("art");
+const cyborg_drawn = @import("cyborg_drawn");
 const Canvas = @import("../../Canvas.zig");
 const Rig = @import("../../Rig.zig");
 const form_fx = @import("../../fx.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
-const bit = @import("bit.zig");
+const auger_bit = @import("bit.zig");
 const twist = @import("twist.zig");
 const whirl = @import("whirl.zig");
 const foe_views = @import("foe_views.zig");
@@ -29,7 +30,7 @@ fn aim_of(pose: kit.Pose) f64 {
 }
 
 pub const How = struct {
-    drill: bit.Drill = .{},
+    drill: auger_bit.Drill = .{ .floor = 63 },
     stand: kit.Stand = .{},
     aim: ?f64 = null,
     // it goes back into the sleeve and out ahead, no turn between two poses
@@ -68,12 +69,11 @@ pub fn arm_at(cast: kit.Cast, poses: []const kit.Pose, hows: []const How, t: usi
     const hand = kit.polar(fist, aim, 5);
     var drill = hows[t].drill;
     drill.aim = aim;
-    return .{ .hand = hand, .aim = aim, .tip = bit.tip(hand, drill) };
+    return .{ .hand = hand, .aim = aim, .tip = auger_bit.tip(hand, drill) };
 }
 
 pub fn him(
     c: Canvas,
-    layer: Canvas,
     cast: kit.Cast,
     poses: []const kit.Pose,
     hows: []const How,
@@ -90,104 +90,44 @@ pub fn him(
     if (has and t > 0 and !hows[t - 1].gone and hows[t - 1].drill.out > 0.5 and
         hows[t - 1].stand.flip == how.stand.flip)
     {
-        sickle(c, layer, arm, arm_at(cast, poses, hows, t - 1).aim, drill);
+        const turned = arm.aim - arm_at(cast, poses, hows, t - 1).aim;
+        cyborg_drawn.drill_bit.sickle(c, twist.apart(c), arm.hand, drill, turned, ground);
     }
-    if (has and behind) bit.draw(c, layer, arm.hand, drill);
+    if (has and behind) auger_bit.draw(c, arm.hand, drill);
     var stand = how.stand;
     stand.lift -= how.y;
     kit.figure(c, cast, poses[t], stand);
-    if (has and !behind) bit.draw(c, layer, arm.hand, drill);
+    if (has and !behind) auger_bit.draw(c, arm.hand, drill);
 }
 
-// a fast turn leaves the way of the tip: a sickle that opens toward the bit
-fn sickle(c: Canvas, layer: Canvas, arm: Arm, before: f64, held: bit.Drill) void {
-    const turned = arm.aim - before;
-    if (@abs(turned) < 18) return;
-    const long = bit.length * held.out;
-    const ramp = twist.threads[held.level];
-    var u: f64 = 0;
-    while (u <= 1) : (u += 0.015) {
-        const wide = 1 + 8 * u;
-        var r: f64 = long - wide;
-        while (r <= long) : (r += 0.7) {
-            const p = kit.polar(arm.hand, before + turned * u, r);
-            const in = (long - r) / wide;
-            const tone = twist.tier(in, &.{ 0.35, 0.7 });
-            if (p[1] < ground) layer.put(p[0], p[1], ramp[tone]);
-        }
-    }
-    kit.lay(c, layer, ramp[3], held.floor);
-}
-
-/// the coils of a stack, one flat above the other: a small foe stands on them as on a top and sinks
-/// with each that is lost; the lowest is the last
-pub fn coils(layer: Canvas, foe: whirl.Body, root: f64, side: twist.Side) void {
+/// the coils of a stack under a foe
+fn coils(c: Canvas, foe: whirl.Body, root: f64, side: twist.Side) void {
     // in the air it only tumbles
     if (foe.lift > 0) return;
-    const foot = ground + 1 + foe.y;
-    for (0..foe.stacks) |k| {
-        const born = float(foe.wound -| k * 2);
-        if (foe.wound < k * 2) continue;
-        const old = std.math.clamp((float(foe.stack_age) - 40) / 20, 0, 1);
-        const worn = if (k + 1 == foe.stacks) old else 0;
-        const r = (root + 2.6 * float(k)) * (1 + 0.5 * @max(0, 1 - born / 4));
-        const span = 5.7 * (1 - worn) * @min(1, (born + 1) / 4);
-        const way = foe.turn * 1.35 + float(k) * 2.2;
-        const x = foe.x + 0.4 * float(k) * @sin(foe.turn * 0.5);
-        var s: f64 = 0;
-        while (s < span) : (s += 0.04) {
-            const a = way - s;
-            if ((@sin(a) < 0) != (side == .behind)) continue;
-            const part = s / span;
-            const tone = twist.tier(part, &.{ 0.28, 0.7 });
-            const y = foot - 2 - whirl.step * float(k) + @sin(a) * r * 0.26;
-            const thick: f64 = if (part < 0.75 and side == .front) 2 else 1;
-            twist.blot(layer, x + @cos(a) * r, y, thick, twist.threads[k][tone], 63);
-        }
-    }
-}
-
-/// thread wound round a foe that stands: a turn a stack, each its own height and colour
-pub fn wraps(layer: Canvas, foe: whirl.Body, side: twist.Side) void {
-    const foot = ground + foe.y - foe.lift;
-    for (0..foe.stacks) |k| {
-        const born = @min(1, float(foe.struck + 2) / 6);
-        const old = std.math.clamp((float(foe.stack_age) - 44) / 16, 0, 1);
-        const worn = if (k + 1 == foe.stacks) old else 0;
-        const r = (15 - 2 * float(k)) * born;
-        const span = (4.4 - 0.4 * float(k)) * (1 - worn);
-        const way = foe.turn * 1.35 + float(k) * 2.2;
-        var s: f64 = 0;
-        while (s < span) : (s += 0.05) {
-            const a = way - s;
-            if ((@sin(a) < 0) != (side == .behind)) continue;
-            const x = foe.x + @cos(a) * r;
-            const y = foot - 3 - 6 * float(k) + @sin(a) * r * 0.3;
-            const thin = 1 - s / span;
-            const tone: usize = @intFromFloat(@min(3, (1 - thin) * 4.6));
-            twist.blot(layer, x, y, 0.8 + 1.8 * thin, twist.threads[k][tone], 63);
-        }
-    }
+    cyborg_drawn.coil.coils(c, twist.apart(c), .{
+        .at = .{ foe.x, ground + foe.y },
+        .stacks = foe.stacks,
+        .turn = foe.turn,
+        .wound = foe.wound,
+        .stack_age = foe.stack_age,
+        .root = root,
+        .floor = 63,
+    }, side);
 }
 
 /// what a whirling foe scores into the grass
 pub fn scuff(c: Canvas, reel: anytype, t: usize) void {
     for (t -| 34..t) |at| for (reel.at[at], reel.at[at + 1]) |foe, next| {
         if (foe.stacks == 0 or foe.lift > 0 or next.lift > 0) continue;
-        const age = t - at;
-        const n: usize = @intFromFloat(@max(0, foe.x));
-        if (kit.noise(n, at) * 34 < float(age) - 12) continue;
-        const tone: kit.Color = if (age < 4) twist.threads[foe.stacks - 1][1] else .wine;
-        const y = ground + 1;
-        c.line(foe.x, y + foe.y, next.x, y + next.y, &.{tone});
-        if (kit.noise(at, 3) > 0.7 and age > 5) c.put(foe.x, y - 1 + foe.y, .lime);
+        const from = [2]f64{ foe.x, ground + foe.y };
+        const to = [2]f64{ next.x, ground + next.y };
+        cyborg_drawn.coil.groove(c, from, to, t - at, at, foe.stacks);
     };
 }
 
 pub fn small(c: Canvas, layer: Canvas, cast: kit.Cast, t: usize, how: whirl.Body) !void {
     form_fx.shade(c, how.x, ground + 1 + how.y, @max(3, 7 - how.lift * 0.12));
-    coils(layer, how, 7.5, .behind);
-    kit.lay(c, layer, .ink, 63);
+    coils(c, how, 7.5, .behind);
     const flash = how.struck < 1;
     const high = how.lift + @round(how.perch);
     const dizzy: ?usize = if (how.dizzy > 0) 1 else null;
@@ -215,8 +155,7 @@ pub fn small(c: Canvas, layer: Canvas, cast: kit.Cast, t: usize, how: whirl.Body
         .flash = flash,
         .floor_shade = false,
     });
-    coils(layer, how, 7.5, .front);
-    kit.lay(c, layer, .ink, 63);
+    coils(c, how, 7.5, .front);
 }
 
 const Seen = struct { flash: bool = false, flip: bool = false, lean: f64 = 0 };
@@ -266,15 +205,14 @@ pub const Big = struct {
 };
 
 /// the big foe seen from any of its sides: left, before, right, and what lies between
-pub fn big(c: Canvas, layer: Canvas, cast: kit.Cast, t: usize, how: Big) !void {
+pub fn big(c: Canvas, cast: kit.Cast, t: usize, how: Big) !void {
     const body: whirl.Body = .{
         .x = how.x,
         .y = -2,
         .turn = how.coil,
         .stacks = how.stacks,
     };
-    coils(layer, body, 13, .behind);
-    kit.lay(c, layer, .ink, 63);
+    coils(c, body, 13, .behind);
     const eighth: usize = @intFromFloat(@round(@mod(how.quarters, 4) * 4));
     form_fx.shade(c, how.x, ground + 1, 9);
     const seen: Seen = .{ .flash = how.flash, .lean = how.lean };
@@ -292,6 +230,5 @@ pub fn big(c: Canvas, layer: Canvas, cast: kit.Cast, t: usize, how: Big) !void {
         12 => view(c, views[7], how.x, 0, seen),
         else => |k| view(c, views[18 - k + 1], how.x, 0, turned),
     }
-    coils(layer, body, 13, .front);
-    kit.lay(c, layer, .ink, 63);
+    coils(c, body, 13, .front);
 }

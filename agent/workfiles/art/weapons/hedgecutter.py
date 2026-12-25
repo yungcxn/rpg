@@ -31,13 +31,13 @@ def steel(level, ang, bright, way, beat):               # ang whole degrees, bri
         v *= way
         if inside(P, u, v):
             d, w = far(E, u, v)
-            if d < (1.3, 1.2, 1.9)[level - 1]:
+            if d < (1.3, 1.2, 1.9)[level - 1] + .5 * (w < k):
                 if w < k: return 'W'
                 return ('uwu', 'unu', 'wuw')[level - 1][int(u) % 3]
             if level == 1: return 'u' if v < -1.6 or noise2(int(u), int(v), 3) < .2 else 's' if d < 2.4 and w < k else 'o'
             if level == 2: return 'n' if v < -1 or (int(u) in (13, 18) and v > -.5) else 'y' if d < 2.3 else 'b'
-            return 'W' if v < -3.6 else 'y' if v < -2.8 else 'k' if -1.4 < v < -.2 and 11 < u < 27 and int(u) % 8 != 3 else 'w' if noise2(int(u), int(v), 8) < .12 else 'n'
-        if level == 3 and 9 < u < 31 and v < -3 and -5 - (3.4 - (u - 9) % 4 * 1.15) < v: return 'W'
+            return ('W' if v < -3.6 else 'y') if v < -2.8 and (u - 9) / 22 < k else 'w' if v < -3.4 else 'k' if -1.4 < v < -.2 and 11 < u < 27 and int(u) % 8 != 3 else 'w' if noise2(int(u), int(v), 8) < .12 else 'n'
+        if level == 3 and 9 < u < 31 and v < -3 and -5 - (3.4 - (u - 9) % 4 * 1.15) < v: return 'W' if (u - 9) / 22 < k else 'u'
         g = GRIPLEN[level - 1]
         if -g <= u < FORM[level][0][0][0] + 1 and abs(v) < (1.2, 1, 1.5)[level - 1]:
             if level == 1: return 's' if u > 4.4 or int(u) == -5 else 'w' if int(u) % 3 == 0 else 'u'
@@ -61,7 +61,7 @@ def steel(level, ang, bright, way, beat):               # ang whole degrees, bri
     return {**q, **(ink(o) if level != 1 else {**ink(o), **q})} if level != 1 else {**ink(o), **q}
 class Hedge:
     """the weapon in the hand; bright 0..1 how far the edge is whetted; way 1 the edge looks clockwise; smear None or a tone(k, w, x, y)"""
-    def __init__(s, l): s.l, s.reach, s.bright, s.way, s.smear, s.stone, s.t, s.extra = l, REACH[l - 1], 0, 1, None, None, 0, None
+    def __init__(s, l): s.l, s.reach, s.bright, s.way, s.smear, s.stone, s.t, s.extra, s.lift_, s.land = l, REACH[l - 1], 0, 1, None, None, 0, None, None, None
     def live(s, h):
         s.t += 1; c = h.c
         if not h.held: return
@@ -72,10 +72,9 @@ class Hedge:
         if s.bright >= 1 and s.t % 9 == 0: twinkle(c, *h.tip(s.reach * random.uniform(.5, 1)), 1)
     def draw(s, h, at, ang):
         q = steel(s.l, round(ang) % 360, round(s.bright * 6), s.way * h.f, s.t // 2 % 40); q = {(x + at[0], y + at[1]): v for (x, y), v in q.items()}
-        if s.stone is not None:
-            a = math.radians(ang); r = 7 + s.stone * (s.reach - 9); v = 3 * s.way * h.f; x, y = round(at[0] + math.cos(a) * r - math.sin(a) * v), round(at[1] + math.sin(a) * r + math.cos(a) * v)
-            q.update(ink({(x + i, y + j): 'Wyyb'[j + 1 + (i > 1)] for i in range(-1, 3) for j in range(-1, 2)})); q.update({(x + i, y + 2): 'e' for i in range(0, 2)})
-        return q
+        if s.stone is not None or s.lift_:                  # a grey stone as long as his hand, his free arm behind it
+            a = math.radians(ang); r = 8 + .8 * (s.stone if s.stone is not None else s.lift_) * (s.reach - 8); v = (3 if s.stone is not None else 8) + (s.l == 3); x, y = round(at[0] + math.cos(a) * r), round(at[1] + math.sin(a) * r - v); q.update(arm(h, x - h.f, y - 2)); q.update(shape(lambda p, o: None if abs(p) > 5.5 or abs(o) > 3 else 'k' if abs(p) > 4.5 or abs(o) > 2 else 's' if o < 0 and s.l > 1 else 'y' if o < 0 else 'n' if s.l == 1 else 'o', ang, (7, 5), (x, y)))
+        return {p: v for p, v in q.items() if h.dir == 'up' or not (-6 < p[0] < 7 and -22 < p[1] < -10)}       # never over his face
     def under(s, h, at, ang):
         q = ink(h.swept(s.smear, 5, 6, s.reach + (1, 2, 4)[s.l - 1])) if s.smear else {}
         if s.extra: q.update(s.extra(h))
@@ -86,9 +85,9 @@ class Hedger(Hero):
     def turned(s, ang): return ang + {'up': -90, 'down': 90}[s.dir] if s.dir in ('up', 'down') else super().turned(ang)
     def play(s, *beats):
         for b in beats:
-            s.reel = getattr(b, 'back', None); W = s.weapon; w = getattr(b, 'way', None); W.way = w or W.way; e = getattr(b, 'bright', None); e0 = W.bright; g = super().play(b)
+            s.reel = getattr(b, 'back', None); W = s.weapon; w = getattr(b, 'way', None); W.way = w or W.way; e = getattr(b, 'bright', None); e0 = W.bright; b.go, b.side = (0, fwd(s)[1] * b.go) if s.dir in ('up', 'down') and b.go else (b.go, b.side); g = super().play(b)
             for k in range(b.n):
-                next(g); W.bright = e0 if e is None else lerp(e0, e, (k + 1) / b.n); yield
+                next(g); s.reel = b.back if getattr(b, 'back', None) is not None else True if s.dir in ('left', 'right') and (s.ang % 360 > 185 and s.ang % 360 < 312 or 100 < s.ang % 360 <= 185) else None; W.bright = e0 if e is None else lerp(e0, e, (k + 1) / b.n); yield
             for _ in g: yield
     def away(s, n=2): yield from super().away(n); s.reel = None; s.ang = 60; s.weapon.way = 1; s.weapon.smear = None
     def carry(s, n, act, ang, dx=0, back=True, hand=None, bob=2):       # the weapon stays in the hand while he stands, walks, runs
@@ -98,24 +97,59 @@ class Hedger(Hero):
             if act == 'run' and k % 7 == 0: s.c.dust(s.x - 5, s.y, 4, s.f)
             yield
     def hurt(s, dx=-10):                                # a blow taken: the edge rusts
-        s.flash = 2; s.act, s.i, s.held = 'hurt', 0, True; s.own = (4, -6); s.ang = 70; W = s.weapon; s.c.stop = 2; s.c.jolt = 3; x, y, up = s.tip(12)
+        s.flash = 2; s.act, s.i, s.held = 'hurt', 0, True; s.own = (4, -6); s.ang = 24; W = s.weapon; s.c.stop = 2; s.c.jolt = 3; x, y, up = s.tip(12)
         s.c.burst('ouuw', x, y, max(3, up), 16, 1.8, lift=1.6, shape='chip', rest=30, streak=0, glow=False)
         for k in range(8): s.x += dx * (.3, .22, .16, .12, .08, .06, .04, .02)[k]; W.bright = max(0, 1 - (k + 1) / 5) * W.bright; yield
         s.own = None; s.held = False; s.act = 'idle'
 # ---- small signs
-def twinkle(c, x, y, up, size=2):
+def fwd(h): return {'up': (0, -.72), 'down': (0, .72)}.get(h.dir, (h.f, 0))     # a step ahead on the ground, as the camera sees it
+def P(h, a, s=0): dx, dy = fwd(h); return h.x + dx * a + (s if dy else 0), h.y + dy * a + (0 if dy else s)
+def front(h, reach, wide=11, back=0):                   # who stands before him the way he looks, the nearest first
+    dx, dy = fwd(h); q = [((g.y - h.y) / dy if dy else (g.x - h.x) * dx, g.x - h.x if dy else g.y - h.y, i, g) for i, g in enumerate(h.c.foes) if not g.hidden]; return [g for a, s, _, g in sorted(q, key=lambda e: e[:3]) if -back <= a <= reach + g.w * .6 and abs(s) <= wide]
+def push(h, g, v, up=0, stun=14, **k): dx, dy = fwd(h); g.hit(v * dx, v * dy, up, stun, **k)
+def away_(h): return {'up': -90, 'down': 90}.get(h.dir, 0 if h.f > 0 else 180)
+SCAB = ('uww', 'yuw', 'uww')
+def scab(level, l, w, ang, seed):                       # a plate of rust off the blade: six rough corners, lit rim, dark belly; 2 its zinc still on, 3 a broken tooth on it
+    r = random.Random(seed); C = [(math.cos(i * 1.047 + .4) * l * r.uniform(.72, 1.1), math.sin(i * 1.047 + .4) * w * r.uniform(.7, 1.1)) for i in range(6)]; T = SCAB[level - 1]
+    def f(u, v):
+        if level == 3 and l > 6 and -w - 3 < v < -w * .6 and abs(u - l * .2) < (v + w + 3) * .5: return 'W'
+        if not inside(C, u, v): return
+        return T[0] if not inside(C, u, v - 1.6) and w > 1.5 or level == 2 and v < 0 and r.random() < .2 else T[2] if v > w * .2 or noise2(int(u * .5) + 20, int(v) + 9, seed) < .24 else T[1]
+    return ink(shape(f, ang, (l + 4, w + 4)))
+def shard(level, l, ang, seed):                         # what a plate breaks into: a thin torn splinter, sharp at both ends, no outline: never a bean
+    r = random.Random(seed); T = SCAB[level - 1]; b = r.uniform(-.5, .5) * l; w = r.uniform(.9, 1.5)
+    def f(u, v): return None if abs(u) > l or v < -w * (1 - abs(u - b) / (l + abs(b))) or v > .6 else 'o' if v < -.4 and r.random() < .3 else T[0] if v < .2 else T[1]
+    return shape(f, ang, (l + 2, 4))
+def plates(h, a0, a1, big=1., hang=3):                  # the dull blow: plates of rust along the hook's way, small, then thick where it bites; they hang joined, crack, drop and lie
+    c, l = h.c, h.l; N = (4, 5, 6)[l - 1]; R = h.weapon.reach; hx, hy = h.hand(); dx, dy = fwd(h); out = []; r = random.Random(c.t)
+    for j in range(N):
+        u = (j + .5) / N; a = math.radians(h.turned(lerp(a0, a1, u ** .85))); q = R * lerp(1.16, .86, u); s = lerp(.34, 1, u ** 1.2) * big; out.append((scab(l, (6.5, 8.5, 11)[l - 1] * s + 1, (3, 3.8, 5)[l - 1] * s + .6, math.degrees(a) + 90 * h.f + r.uniform(-14, 14), c.t + j), hx + math.cos(a) * q, hy + math.sin(a) * q, u))
+    x0, y0 = h.x, h.y; gy = dy * R
     def d(sc, k):
-        r = (1, 2, 1)[k // 2] * size; px = {(0, 0): 'W'}
-        for i in range(1, r + 1): px.update({(i, 0): 'W', (-i, 0): 'W', (0, i): 'W', (0, -i): 'W'})
-        sc.put(Cell(ink(px) if size > 2 else px, True), x, y, lift=up, shadow=False, z=8)
-    fx(c, 6, d)
+        for i, (px, x, y, u) in enumerate(out):
+            if k == 0 and u > .8 or k >= hang - 1 and u < .3: continue
+            o = max(0, k - 1); sc.put(Cell(px), x0 + x, y0, lift=-y - o * (1 - u) * 2, shadow=False, z=.7 + i * .01 + max(0, gy))
+    fx(c, hang, d)
+    def drop():
+        for px, x, y, u in out:
+            for q in (-1, 1) if u > .5 else (1,): c.pieces.append(Piece(shard(l, r.uniform(1.6, 2.4 + l * .5), r.uniform(-60, 60), r.randrange(999)), x0 + x + r.uniform(-5, 5), y0 + gy + r.uniform(-3, 5), max(1, gy - y + q * 3), dx * (1.6 * u + r.uniform(-.4, 1.4)) + q * .5, dy * u + r.uniform(-.5, .5), r.uniform(-.6, .8), .42, 0, rest=r.randrange(8, 22), bounce=.2))
+        for i in range((2 + l) * (big >= 1)): px = shard(l, r.uniform(1.4, 2.6), r.uniform(0, 180), i + c.t); c.pieces.append(Piece(px, x0 + hx + dx * R, y0 + gy + r.uniform(-3, 5), 9, dx * r.uniform(1, 2.6) + r.uniform(-.5, .5), dy * r.uniform(1, 2) + r.uniform(-.6, .6), r.uniform(1.4, 2.8), .27, .3, rest=30, bounce=.4))
+    later(c, hang, drop)
+def twinkle(c, x, y, up, size=2):                       # a glint runs off the steel: one slanting sliver, no star
+    def d(sc, k): L = (2, 4, 3, 1)[k] + size; sc.put(Cell(ink({(i, -i // 2 - k): 'W' if abs(i) < L * .6 else 'y' for i in range(-L, L + 1)}), True), x, y, lift=up, shadow=False, z=8)
+    fx(c, 4, d)
 RUST = {1: 'ouuw', 2: 'ybnu', 3: 'Wuww'}
-def flakes(c, x, y, up, level, way=1, n=6, power=1.6): c.burst(RUST[level], x, y + 1, up, n, power, 0 if way > 0 else 180, 130, lift=1.7, shape='chip', rest=(44, 36, 40)[level - 1], streak=0, life=24, glow=False)
-def scrap(c, x, y, up, level, way=0, n=8, power=2):     # what flies off by level: cut grass | wire curls and sparks | leaves, thorns, petals
-    if level == 1: c.burst('lgg', x, y, up, n, power, way, 120, lift=1.6, shape='leaf', rest=26, glow=False); c.burst('souw', x, y, up, n // 2, power, way, 90, lift=1.4, shape='quill', rest=26, glow=False)
-    if level == 2: c.burst('Wyyb', x, y, up, n, power * 1.3, way, 100, lift=1.4, streak=5, life=14); curls(c, x, y, up, n // 3, way)
-    if level == 3: c.burst('llg', x, y, up, n, power * 1.1, way, 130, lift=1.8, shape='leaf', rest=30, sway=.3, glow=False); c.burst('Wuw', x, y, up, n // 2, power * 1.5, way, 80, lift=1.2, shape='quill', rest=40, glow=False); c.burst('Wi', x, y, up, n // 2, power * .7, way, 200, lift=2, g=.07, shape='flake', rest=20, sway=.6, life=36)
-def curl(r=3, turn=0, tone='yWb'): return ink({(round(math.cos(i * .55 + turn) * (r - i * .16)), round(math.sin(i * .55 + turn) * (r - i * .16))): tone[i // 4 % 3] for i in range(14)})
+def flakes(c, x, y, up, level, way=1, n=6, power=1.6):
+    for i in range(max(1, n // 3)): c.pieces.append(Piece(shard(level, random.uniform(1.4, 2.8), random.uniform(0, 180), random.randrange(999)), x, y + random.uniform(-1, 3), up, way * random.uniform(.2, 1) * power, random.uniform(-.4, .4), random.uniform(1, 2.4), .27, .3, rest=26, bounce=.4))
+    c.burst(RUST[level], x, y + 1, up, n // 2, power, 0 if way > 0 else 180, 130, lift=1.7, shape='chip', rest=2, streak=0, life=14, glow=False)
+def scrap(c, x, y, up, level, way=0, n=8, power=2):     # what flies off by level: cut grass | wire hooks and sparks | leaves, thorns, petals
+    if level == 1: c.burst('lgg', x, y, up, n, power, way, 120, lift=1.6, shape='leaf', rest=26, glow=False); c.burst('souw', x, y, up, n // 2, power, way, 90, lift=1.4, shape='quill', rest=16, glow=False)
+    if level == 2: c.burst('Wyyb', x, y, up, n, power * 1.3, way, 100, lift=1.4, streak=5, life=14); curls(c, x, y, up, max(1, n // 6), way)
+    if level == 3: c.burst('llg', x, y, up, n, power * 1.1, way, 130, lift=1.8, shape='leaf', rest=30, sway=.3, glow=False); c.burst('Wuw', x, y, up, n // 2, power * 1.5, way, 80, lift=1.2, shape='quill', rest=20, glow=False); c.burst('Wi', x, y, up, n // 2, power * .7, way, 200, lift=2, g=.07, shape='flake', rest=20, sway=.6, life=36)
+def curl(r=3, turn=0, tone='yWb'):                      # a hooked shaving: a shank and a barb, never a ring
+    a = turn * .9; px = {}
+    for i in range(16): u, v = (i * .5 - 4, 0) if i < 9 else (.5 + math.sin((i - 9) * .42) * r * .8, r * .8 * (math.cos((i - 9) * .42) - 1)); px[round(math.cos(a) * u - math.sin(a) * v), round(math.sin(a) * u + math.cos(a) * v)] = tone[0] if i < 5 else tone[1] if i < 12 else tone[2]
+    return ink(px)
 def curls(c, x, y, up, n, way=0):
     for i in range(n): a = math.radians(way + random.uniform(-50, 50)); p = random.uniform(1, 2.2); c.pieces.append(Piece(curl(random.choice((2, 3)), i), x, y, up, math.cos(a) * p, math.sin(a) * p * .4, random.uniform(1.2, 2.4), .2, .3, rest=22, bounce=.5))
 def sliced(f, up, n=7, d=4, way=1):                     # what the bright edge went through: the upper half stands off the lower a breath, then falls back
@@ -126,19 +160,17 @@ def sliced(f, up, n=7, d=4, way=1):                     # what the bright edge w
         o = round(d * way * (1, 1, 1, .8, .6, .4, .2, 0)[min(7, k * 7 // n)]); px = {p: v for p, v in q.px.items() if p[1] >= -up}; px.update({(x + o, y - (1 if k < n - 3 else 0)): 'W' if y == -up - 1 and v != 'k' and k < 5 else v for (x, y), v in q.px.items() if y < -up}); return Cell(px, q.glow)
     f.cell = cell
 LAND = dict(grass=('l', 'g', 's'), wheat=('u', 'w', 's'), heath=('g', 'n', 's'), beach=('s', 'u', 'e'), lawn=('l', 'g', 's'), sand=('s', 'u', 'e'))
-def mown(c, x0, x1, y, level, n=90, wide=None):         # the swath under a bright cut: short stubble in rows, cut stalks lying across it, closes from its ends
-    lo, hi = sorted((round(x0), round(x1))); H = wide or (4, 5, 7)[level - 1]; r = random.Random(round(x0 + y)); base, dark, pale = LAND.get(c.place, LAND['grass']); m = (hi - lo) / 2; px = {}
-    for x in range(lo, hi):
-        u = (x - lo) / (hi - lo); h = H * min(1, 5 * u, 5 * (1 - u)) ** .5 + r.uniform(-1, .6)
-        for j in range(-round(h * .7), round(h * .7) + 1):
-            top = j == -round(h * .7); q = (j + 60) % 3; px[x - lo - round(m), j] = dark if top or q == 2 and (x + j // 3) % 3 else pale if q == 1 and (x + j // 3) % 3 == 1 else dark if q == 1 and (x + j // 3) % 3 == 0 else base
-    lie = []
-    for i in range(round((hi - lo) / 6)):
-        x, j, s = r.randrange(-round(m) + 4, max(-round(m) + 5, round(m) - 6)), r.randrange(-H // 2, H // 2 + 1), r.choice((-1, 1)); lie.append({(x + a, j + (s * a) // 3): (pale if a < 4 else 'o') for a in range(5)}); lie[-1].update({(x + a, j + (s * a) // 3 + 1): dark for a in range(5)})
+def mown(c, x0, y0, x1, y1, level, n=90, wide=None):    # the swath under a bright cut, along the ground from one point to the other: stubble in rows, cut stalks across it, closes from its ends
+    H = wide or (4, 5, 7)[level - 1]; r = random.Random(round(x0 + y0)); base, dark, pale = LAND.get(c.place, LAND['grass']); up = abs(y1 - y0) > abs(x1 - x0); lo, hi = sorted((round(y0), round(y1)) if up else (round(x0), round(x1))); m = (hi - lo) / 2; X, Y = (round(x0), round((lo + hi) / 2)) if up else (round((lo + hi) / 2), round(y0)); px = {}; M = {}
+    for i in range(lo, hi):
+        u = (i - lo) / max(1, hi - lo); h = H * (1.5 if up else 1) * min(1, 5 * u, 5 * (1 - u)) ** .5 + r.uniform(-1, .6); w = round(h * (1 if up else .7))
+        for j in range(-w, w + 1): x, y = (j, i - Y) if up else (i - X, j); q = (y + 60) % 3; e = abs(j) == w if up else j == -w; px[x, y] = dark if e or q == 2 and (x + y // 3) % 3 else pale if q == 1 and (x + y // 3) % 3 == 1 else dark if q == 1 and (x + y // 3) % 3 == 0 else base; M[x, y] = abs(i - (lo + hi) / 2) / max(1, m), u
+    lie = []; K = sorted(px)
+    for i in range(round((hi - lo) / 6)): x, y = r.choice(K); s = r.choice((-1, 1)); q = {(x + a, y + (s * a) // 3 + 1): dark for a in range(5)}; q.update({(x + a, y + (s * a) // 3): pale if a < 4 else 'o' for a in range(5)}); lie.append(q)
+    back = (y1 < y0) if up else (x1 < x0)
     def d(sc, k):
-        g = max(0, k - n + 24) / 24; q = {p: v for p, v in px.items() if abs(p[0]) < m * (1 - g) and (g == 0 or kept(p[0], p[1], 1.2 - g))}
-        if k < 3: q = {p: v for p, v in q.items() if (p[0] + m) / (2 * m) < (k + 1) / 3 or x1 < x0}
-        [q.update({p: v for p, v in l.items() if g < .5}) for i, l in enumerate(lie) if k > 5 + i % 7]; sc.flat(Cell(q), (lo + hi) / 2, y + 1)
+        g = max(0, k - n + 24) / 24; q = {p: v for p, v in px.items() if M[p][0] < 1 - g and (g == 0 or kept(p[0], p[1], 1.2 - g)) and (k > 2 or (1 - M[p][1] if back else M[p][1]) < (k + 1) / 3)}
+        [q.update({p: v for p, v in l.items() if g < .5}) for i, l in enumerate(lie) if k > 5 + i % 7]; sc.flat(Cell(q), X, Y + 1)
     fx(c, n, d)
 def gash(c, x, y, level, l=12, n=48, way=0):            # the mark a dull blow leaves: a slit of dark earth with a lip of torn sod, level 2 with a sprung staple, 3 with roots in it
     r = random.Random(round(x)); px = {}; b = math.radians(way); lip = {}
@@ -148,111 +180,121 @@ def gash(c, x, y, level, l=12, n=48, way=0):            # the mark a dull blow l
     if level == 3: [px.__setitem__((r.randrange(-l // 2, l // 2), r.randrange(-3, 4)), 's') for _ in range(5)]
     q = {**lip, **px}; fx(c, n, lambda sc, k: sc.flat(Cell({p: v for p, v in q.items() if k < n - 14 or kept(p[0], p[1], (n - k) / 14)}), x, y + 1))
 # ---- set a, the whet
-def rustband(level):                                    # the dull smear: a band that crumbles as it hangs
-    T = {1: 'ouw', 2: 'ybn', 3: 'Wuw'}[level]
-    def tone(k, w, x, y):
-        if w < .72 - .34 * k or k < .15: return
-        if soft(x * 1.6, y * 1.6, level) > .55 + .4 * k: return
-        if level == 3 and w > .88: return T[0] if (x + y * 2) % 5 < 3 else None
-        return T[0] if w > .84 else 'u' if soft(x, y, 4) > (.62, .5, .66)[level - 1] and level > 1 else T[1] if w > .62 else T[2]
-    return tone
+def through(h, L, up=7, most=9, v=.6, wide=11):         # all in the line are cut, nobody is thrown
+    G = front(h, L, wide, 2)[:most]; c = h.c
+    for g in G: push(h, g, v, scrap=False); sliced(g, min(g.high, up + 1), 9 if g.big else 8, 3 if g.big else 5, h.f); scrap(c, g.x + 4 * h.f, g.y + 1, up, h.l, away_(h), 6, 1.8)
+    return G
+def hair(c, x0, y0, x1, y1, level):                     # cut grass stands up along the line and falls
+    n = round(math.hypot(x1 - x0, y1 - y0)) // 5; tone = {'wheat': 'ssou', 'heath': 'gin', 'beach': 'seu', 'sand': 'seu'}.get(c.place, 'lgg')
+    for i in range(n): u = (i + .5) / n; c.bit(lerp(x0, x1, u) + random.uniform(-1, 1), lerp(y0, y1, u) + random.uniform(-1, 2), 1, random.uniform(-.2, .7), 0, random.uniform(1, 2), .13, 22, tone, shape='leaf', rest=22, glow=False)
 LINE = (48, 64, 92)
-def cutline(c, h, slope=0, up=8, L=None, back=8, thick=None, rev=False, wait=0, y=None):        # the bright cut: one straight sliver, thin at both ends, stood on by what it cut
-    l = h.l; L = L or LINE[l - 1]; T = thick or (1.6, 2, 2.6)[l - 1]; f = h.f; x0 = h.x - back * f; y = h.y if y is None else y; cool = {1: 's', 2: 'y', 3: 'y'}[l]; deep = {1: 'o', 2: 'b', 3: 'b'}[l]
+def ray(h, L, up=None, thick=None, rev=False, wait=0, side=0, hold=4):  # the bright cut: one dead straight sliver out of the blade's heel, white over sky, sharp at its far end
+    c, l = h.c, h.l; T = (thick or (2, 3, 3)[l - 1]) - (h.dir in ('up', 'down')); hx, hy = h.hand(); up = -hy if up is None else up; dx, dy = fwd(h); cool, deep = ('s', 'o') if l == 1 else ('y', 'b'); x0, y0 = h.x + (hx if dy else 0) + side * bool(dy), h.y + (0 if dy else side); s0 = 7 if dy else hx * h.f + 4; n = round((L - s0) * (.72 if dy else 1)); sg = h.f if not dy else (1 if dy > 0 else -1)
     def d(sc, k):
         k -= wait
         if k < 0: return
-        a, b = (0, (.6, 1)[k]) if k < 2 else (max(0, (k - 5) / 4) ** 1.4, 1); px = {}
-        for i in range(L + 1):
-            u = i / L; w = 1 - u if rev else u
+        a, b = (0, (.55, 1)[k]) if k < 2 else (max(0, (k - 1 - hold) / 4) ** 1.3, 1); px = {}
+        for i in range(n + 1):
+            u = i / n; w = 1 - u if rev else u
             if not a <= w <= b: continue
-            t = T * min(1, math.sin(math.pi * (.03 + .94 * u)) * 1.5) ** .8 * (1.15 if k < 3 else 1 if k < 5 else .7); m = round(slope * i)
-            for j in range(-round(t), round(t * .9) + 2): px[i * f, m + j] = 'W' if j <= 0 else cool if j <= t * .9 else deep
-            if l == 3 and i % 6 in (1, 2) and .08 < u < .95: px[i * f, m - round(t) - 1] = 'W'; i % 6 == 1 and px.__setitem__((i * f, m - round(t) - 2), 'W')
-        if px: sc.put(Cell(ink(px), True), x0, y, lift=up, shadow=False, z=.42)
-    fx(c, 11 + wait, d); return x0 + L * f
-def through(c, h, reach, up=7, most=9, vx=.6, back=False, dy=11):        # all in the line are cut, nobody is thrown
-    G = sorted(ahead(c, reach, dy, 30 if back else 0), key=lambda g: abs(g.x - h.x))[:most]
-    for g in G: g.hit(vx * h.f, 0, 0, 14, scrap=False); sliced(g, min(g.high, up + 1), 9 if g.big else 8, 3 if g.big else 5, h.f); scrap(c, g.x + 4 * h.f, g.y + 1, up, h.l, 0 if h.f > 0 else 180, 6, 1.8)
-    return G
-def hair(c, x0, x1, y, level):                          # cut grass stands up along the line and falls
-    n = abs(round(x1 - x0)) // 5; tone = {'wheat': 'ssou', 'heath': 'gin', 'beach': 'seu', 'sand': 'seu'}.get(c.place, 'lgg')
-    for i in range(n): c.bit(lerp(x0, x1, (i + .5) / n), y + random.uniform(-1, 2), 1, random.uniform(.1, .7), 0, random.uniform(1, 2), .13, 22, tone, shape='leaf', rest=22, glow=False)
+            t = max(1, round(T * (1 if .06 < u < .7 else .6 if u < .93 else .3) * (1.4 if k < 2 else 1)))
+            for j in range(-(t - 1), 2 if t > 1 or u < .9 else 1): v = 'W' if j <= -(t > 2) or j <= 0 and t < 3 else cool if j < 1 else deep; px[(j, i * sg) if dy else (i * sg, j)] = v
+            if l == 3 and i % 7 < 2 and .06 < u < .9: q = -t - (0 if i % 7 else 1); [px.__setitem__((p, i * sg) if dy else (i * sg, p), 'W') for p in range(q, -t + 1)]
+        e = s0 * (.72 if dy else 1) * sg; px and sc.put(Cell(ink(px), True), x0 + (0 if dy else e), y0 + (e if dy else 0), lift=up, shadow=False, z=.7 if not dy else (n + 14 if dy > 0 else 2))
+    fx(c, hold + 6 + wait, d); return P(h, L)
+def plumb(h, L, thick):                                 # the bright chop: the same straight sliver, falling
+    c, l = h.c, h.l; cool = 'syy'[l - 1]; dx, dy = fwd(h); lean = .42 if not dy else 0; x0, y0 = P(h, (20, 26, 30)[l - 1])
+    def d(sc, k):
+        px = {}
+        for i in range(L):
+            u = i / L; a, b = (.35, 1) if k == 0 else (0, 1) if k < 3 else (0, 1 - (k - 2) / 4)
+            if not a <= u <= b: continue
+            t = max(1, round(thick * (1 if u < .55 else .6 if u < .9 else .3)))
+            for j in range(t + 1): px[round(-i * lean * h.f) + j, -i] = 'W' if j < t else cool
+            if l == 3 and i % 6 < 2: px[round(-i * lean * h.f) - 1, -i] = 'W'
+        px and sc.put(Cell(ink(px), True), x0, y0, shadow=False, z=.9)
+    fx(c, 6, d)
+def arm(h, x, y):                                       # his free arm out to a thing he holds there: red sleeve, a hand
+    a = (2 * h.f, -11); m = ((a[0] + x) / 2, max(a[1], y) + 2); px = {}
+    for i in range(41): t = i / 40; X = (1 - t) ** 2 * a[0] + 2 * t * (1 - t) * m[0] + t * t * x; Y = (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * m[1] + t * t * y; [px.__setitem__((round(X), round(Y) + b), ('s' if t > .8 else 'r' if b == 0 else 'w')) for b in (0, 1)]
+    return ink(px)
 def hack(h, stuck=6):                                   # 1 dull: over the shoulder, it jams in the first body
-    c, W = h.c, h.weapon; W.smear = rustband(h.l); keys.tap('light')
-    yield from h.play(B('swing', 0, 4, ang=-135, how='both', back=True, way=1), B('swing', 0, 2, ang=-145, hand=(-1, 0), back=True), B('swing', 1, 2, ang=-15, smear=True, go=5, how='line'))
-    G = sorted(ahead(c, W.reach + 8), key=lambda g: abs(g.x - h.x))[:1]
-    for g in G: g.hit(.8, 0, 0, 26); flakes(c, g.x - 5, g.y, g.high, h.l, -1, 7); c.stop = 2; c.jolt = 2
+    c, W = h.c, h.weapon; keys.tap('light')
+    yield from h.play(B('swing', 0, 4, ang=-125, how='both', way=1), B('swing', 0, 2, ang=-138, hand=(-1, 0)), B('swing', 1, 1, ang=-60, go=3, how='line')); plates(h, -70, 14); yield from h.play(B('swing', 1, 1, ang=-8, go=3, how='line'))
+    G = front(h, W.reach + 8)[:1]
+    for g in G: push(h, g, .8, 0, 26); c.stop = 2; c.jolt = 2
     if G: [setattr(g, 'shake', True) for g in G]; yield from h.play(*[B('thrust', 2 if i % 2 else 1, 2, ang=(2, -5)[i % 2], hand=(-(i % 2), 0)) for i in range(stuck // 2)]); [setattr(g, 'shake', False) for g in G]
-    else: x, y, _ = h.tip(); yield from h.play(B('swing', 2, 2, ang=70, smear=True)); gash(c, h.x + 20, h.y, h.l); yield from h.play(B('swing', 3, 4, ang=75))
+    else: yield from h.play(B('swing', 2, 2, ang=16)); gash(c, *P(h, 22), h.l); yield from h.play(B('swing', 3, 4, ang=20))
     return G
 def tear(h):                                            # 2 torn out backwards: the hook drags him along
     c, W = h.c, h.weapon; keys.tap('light'); yield from h.play(B('rip_back', 0, 2, ang=8, hand=(1, 0), way=-1))
-    G = ahead(c, W.reach + 8)[:1]
-    for g in G: g.hit(-.9, 0, 1.2, 20); flakes(c, g.x - 6, g.y, 9, h.l, -1, 9, 2.2); scrap(c, g.x - 6, g.y + 1, 8, h.l, 180, 5)
-    c.jolt = 2; yield from h.play(B('rip_back', 1, 1, ang=-35, smear=True, how='line'), B('rip_back', 2, 2, ang=-120, smear=True, go=-9, how='out', back=True), B('rip_back', 3, 4, ang=-150, back=True))
+    G = front(h, W.reach + 8)[:1]; plates(h, 24, -28, .8, 2)
+    for g in G: push(h, g, -.9, 1.2, 20); scrap(c, g.x, g.y + 1, 8, h.l, away_(h) + 180, 5)
+    c.jolt = 2; yield from h.play(B('rip_back', 1, 1, ang=-35, how='line'), B('rip_back', 2, 2, ang=-120, go=-9, how='out'), B('rip_back', 3, 4, ang=-150))
 def draw_cut(h, press=True):                            # 3 the heel laid on, the whole edge pulled through: that whets it
-    c, W = h.c, h.weapon; press and keys.tap('light'); G = ahead(c, W.reach + 14)[:1]; r = W.reach
-    yield from h.play(B('sweep', 0, 4, ang=-60, how='both', way=1, back=True), B('sweep', 1, 2, ang=-8, go=7, hand=(3, 0), how='line', smear=True))
-    for g in G: g.hit(.3, 0, 0, 26, scrap=False); g.shake = True
+    c, W = h.c, h.weapon; press and keys.tap('light'); G = front(h, W.reach + 14)[:1]
+    yield from h.play(B('sweep', 0, 4, ang=-60, how='both', way=1), B('sweep', 1, 2, ang=-8, go=7, hand=(3, 0), how='line'))
+    for g in G: push(h, g, .3, 0, 26, scrap=False); g.shake = True
     for k in range(6):                                  # the blade runs back through his hand's height, sparks where it lies on
-        yield from h.play(B('sweep', 1 if k < 2 else 2, 1, ang=-8 + 5 * k, go=-1, hand=(3 - k * 2.4, 0), bright=(k + 1) / 6, how='line'))
-        x = G[0].x - 7 * h.f if G else h.x + 14; c.burst('Wso' if h.l == 1 else 'Wyb', x, h.y + 1, 8, 4 + 2 * h.l, 1.6 + .3 * h.l, 150, 60, lift=1.6, life=12, streak=6); G and k % 2 and flakes(c, x, h.y, 8, h.l, -1, 2)
-    for g in G: g.shake = False; g.hit(1.4, 0, 0, 14, cut=8, size=1)
-    x, y, up = h.tip(); twinkle(c, x, y, up, 3); yield from h.play(B('back_reap', 1, 3, ang=35, hand=(-2, 0)), B('back_reap', 1, 4, ang=42, how='both'))
-def bright_cut(h, kind=0, key='light', kill=False, L=None):    # the whetted edge: straight through all of them; three slopes, one after the other
-    c, W, l = h.c, h.weapon, h.l; key and keys.tap(key); W.smear = None; L = L or LINE[l - 1]; slope, up = ((0, 8), (-.1, 6), (.09, 13))[kind]
-    if kind == 1: wind, hit = (B('back', 0, 4, ang=66, how='both', way=-1), B('back', 0, 2, ang=78, hand=(-1, 0))), B('back', 1, 1, ang=-14, go=5, how='line')
-    elif kind == 0: wind, hit = (B('broad_sweep', 0, 4, ang=165, how='both', way=-1, back=True), B('broad_sweep', 0, 2, ang=176, hand=(-1, 0), back=True)), B('broad_sweep', 1, 1, ang=2, go=7, how='line')
-    else: wind, hit = (B('hook', 0, 4, ang=-130, how='both', way=1, back=True), B('hook', 0, 2, ang=-142, hand=(-1, 0), back=True)), B('hook', 1, 1, ang=6, go=7, how='line')
-    yield from h.play(*wind, hit)
-    x1 = cutline(c, h, slope, up, L); mown(c, h.x + 6, x1, h.y, l); hair(c, h.x + 8, x1, h.y, l); G = through(c, h, abs(x1 - h.x), up, 2 if l == 1 else 9)
-    if l == 2 and G: burr(c, h, x1, up, G)
-    c.jolt = 1; yield from h.play(B(hit.clip, 1, 3))
-    if l == 3: cutline(c, h, -slope - .05, up - 3, L, rev=True); [(sliced(g, 6, 8, -4, h.f), g.hit(-.4, 0, 0, 12, scrap=False), scrap(c, g.x, g.y, 6, 3, 180, 5)) for g in G]; W.way = -W.way
-    if kill: later(c, 3, lambda: [fall(c, g) for g in G if not g.big and not g.hidden])
-    end = {0: -50, 1: -60, 2: 40}[kind]; yield from h.play(B(hit.clip, 2, 3, ang=lerp(0, end, .3)), B(hit.clip, 3, 5, ang=lerp(0, end, .6), how='both')); return G
-def fall(c, g): scrap(c, g.x, g.y, g.high, 1, 0, 5); halves(c, g, slope=.12, slide=1.1, n=12, hot='W', rest=26, off=-g.high)
-def burr(c, h, x, up, G):                               # level 2: the raised burr leaves the edge as a steel curl, springs on and snags the next one
-    y = h.y; more = sorted((g for g in c.foes if not g.hidden and g not in G and (g.x - x) * h.f > -12 and abs(g.y - y) < 14), key=lambda g: abs(g.x - x))[:1]; to = more[0] if more else None
+        yield from h.play(B('sweep', 1 if k < 2 else 2, 1, ang=-8 + 4 * k, go=-1, hand=(3 - k * 2.4, 0), bright=(k + 1) / 6, how='line'))
+        x, y = (G[0].x - 7 * fwd(h)[0], G[0].y + 1) if G else P(h, 14, 1); c.burst('Wso' if h.l == 1 else 'Wyb', x, y, 8, 5 + 2 * h.l, 1.6 + .3 * h.l, away_(h) + 160, 60, lift=1.6, life=12, streak=6); G and k % 2 and flakes(c, x, y, 8, h.l, -1, 3)
+    for g in G: g.shake = False; push(h, g, 1.4, 0, 14, cut=8, size=1)
+    twinkle(c, *h.tip(), 3); yield from h.play(B('back_reap', 1, 3, ang=22, hand=(-2, 0)), B('back_reap', 1, 3, ang=26, how='both'))
+def bright_cut(h, kind=0, key='light', kill=False, L=None, haul=None, end=5):   # the whetted edge: straight through all of them, at three heights; 2 its burr hauls the next one in, 3 it goes there, bites, and comes back
+    c, W, l = h.c, h.weapon, h.l; key and keys.tap(key); L = L or LINE[l - 1]
+    wind, hit = {0: ((B('broad_sweep', 0, 4, ang=165, how='both', way=-1), B('broad_sweep', 0, 2, ang=174, hand=(-1, 0))), B('broad_sweep', 1, 1, ang=0, go=6, how='line')), 1: ((B('back', 0, 4, ang=150, how='both', way=-1), B('back', 0, 2, ang=160, hand=(-1, 0))), B('back', 1, 1, ang=0, go=5, how='line')), 2: ((B('hook', 0, 4, ang=-130, how='both', way=1), B('hook', 0, 2, ang=-142, hand=(-1, 0))), B('hook', 1, 1, ang=0, go=6, how='line'))}[kind]
+    yield from h.play(*wind, hit); up = -h.hand()[1]; a = P(h, 12); b = ray(h, L, up); mown(c, *a, *b, l); hair(c, *a, *b, l); G = through(h, L, up, 2 if l == 1 else 9); c.jolt = 1
+    if l == 2: burr(h, L, up, G, haul)
+    yield from h.play(B(hit.clip, 1, 3, ang=0))
+    if l == 3:                                          # the teeth stand in them, then the way back
+        for g in G: g.shake = True; g.hit(0, 0, 0, 12, scrap=False)
+        yield from h.play(B(hit.clip, 1, 3, ang=1, hand=(1, 0))); W.way = -W.way; ray(h, L, up - 2, rev=True, side=2); c.jolt = 3
+        for g in G: g.shake = False; push(h, g, -1.6, 0, 14, scrap=False); sliced(g, 6, 8, -4, h.f); scrap(c, g.x, g.y, 6, 3, away_(h) + 180, 6); c.burst('sse', g.x, g.y + 1, 7, 6, 1.4, away_(h) + 180, 60, lift=1, shape='chip', rest=20, streak=0, glow=False)
+        yield from h.play(B(hit.clip, 1, 2, ang=-6, hand=(-3, 0)))
+    if kill: later(c, 3, lambda: [fall(h, g) for g in G if not g.big and not g.hidden])
+    e = {0: -44, 1: -52, 2: 16}[kind]; yield from h.play(B(hit.clip, 2, 2, ang=e * .4), B(hit.clip, 3, end, ang=e, how='both')); return G
+def fall(h, g): scrap(h.c, g.x, g.y, g.high, 1, 0, 5); halves(h.c, g, slope=.12 * h.f, slide=1.1 * h.f, n=12, hot='W', rest=10, off=-g.high)
+def burr(h, L, up, G, to=None):                         # level 2: the raised burr leaves the edge as a hook on a wire, catches the next one behind the line and hauls him into it
+    c = h.c; dx, dy = fwd(h); x0, y0 = P(h, L); hook = {}
+    for i in range(22): u, v = (i * .6 - 8, 0) if i < 14 else (.4 + math.sin((i - 13) * .42) * 4, 4 * (math.cos((i - 13) * .42) - 1)); [hook.__setitem__((round(u), round(v) + b), 'W' if b == 0 else 'b' if i < 14 else 'y') for b in (0, 1)]
+    X0, Y0 = P(h, L * .5); far_ = (to.x - 5 * dx, to.y + 1) if to else P(h, L + 30); q = Cell(ink({(x * h.f, y): v for (x, y), v in hook.items()}), True)
     def d(sc, k):
-        u = min(1, k / 9); X = x + 40 * u * h.f if to is None else lerp(x, to.x - 4 * h.f, u); Y = y if to is None else lerp(y, to.y + 1, u); r = 5 - (k > 24); hop = abs(math.sin(u * math.pi * 2)) * 9 * (1 - u * .6)
-        if k > 9 and to is not None and not to.hidden: X, Y = to.x - 4 * h.f, to.y + 1
-        px = {}
-        for i in range(30): a = i * .5 + k * .7 * (k < 10); q = r - i * .09; px[round(math.cos(a) * q * 1.3 + (i - 15) * .3 * (1 if k < 10 else .5)), round(math.sin(a) * q)] = 'W' if i % 7 < 3 else 'y' if i % 7 < 6 else 'b'
-        if k < 26 or k % 2: sc.put(Cell(ink(px), True), X, Y, lift=(up + hop) if to is not None or u < 1 else 4, shadow=False, z=4)
-    fx(c, 34, d)
-    if to is not None: later(c, 9, lambda: (to.hit(.5, 0, 0, 26), c.burst('Wyb', to.x, to.y, 9, 9, 2, 0, 140, streak=5, life=12)))
-def whet(h, n=3, steps=True, light=True, gap=9):        # held: the stone down the blade, a third a stroke, walking
-    c, W = h.c, h.weapon; W.smear = None; h.ang = -20; W.way = -1; first = W.bright
+        u = min(1, (k + 1) / 7); x, y = lerp(x0, far_[0], u), lerp(y0, far_[1], u); hop = math.sin(u * math.pi) * 7; lift = up + hop
+        if k > 8 and to and not to.hidden: x, y, lift = to.x - 5 * dx, to.y + 1, up
+        elif k > 8: lift = max(0, up - (k - 8) * 1.5)
+        w = {}; n = round(math.hypot(x - X0, y - Y0)); sag = 3 if k < 9 else -1 if k < 14 else 5
+        if to and k < 18 or k < 8:
+            for i in range(n): t = i / n; w[round(lerp(X0 - x, 0, t)), round(lerp(Y0 - y + lift - up, 0, t) + sag * math.sin(math.pi * t) * (1 + .4 * math.sin(k + i * .5)))] = 'W' if i % 4 == 0 else 'y'
+        w and sc.put(Cell(ink(w), True), x, y, lift=lift, shadow=False, z=3); (k < 24 or k % 2) and sc.put(q, x, y, lift=lift, shadow=False, z=4)
+    fx(c, 32, d)
+    if to:
+        def pull():
+            to.way = None; to.hit(-5.2 * dx, -5 * dy, 1.6, 30); c.jolt = 3; c.burst('Wyb', to.x, to.y, 9, 9, 2, away_(h) + 180, 90, streak=5, life=12)
+        later(c, 9, pull)
+def whet(h, n=3, steps=True, light=True, gap=9):        # held: the free arm runs a stone from hilt to tip, white is left behind it, a third a stroke
+    c, W = h.c, h.weapon; h.ang = -14; W.way = -1; first = W.bright; go = gap - 3
     for j in range(n):
         for k in range(gap):
-            h.act, h.i, h.held, h.reel = ('move' if steps else 'cleave'), ((j * gap + k) // 3 % 6 if steps else 2), True, None; h.own = (7, -8 + (0 if steps else 4)); h.ang = -34 + 3 * math.sin(k * .7) - j * 3
-            u = min(1, max(0, (k - 1) / (gap - 4))); W.stone = EASE['both'](u); W.bright = max(W.bright, lerp(first + (1 - first) * j / n, first + (1 - first) * (j + 1) / n, W.stone)); h.x += .8 * h.f if steps else 0
-            x, y, up = h.tip(7 + W.stone * (W.reach - 9))
-            if 1 < k < gap - 2: c.burst('Wso' if h.l == 1 else 'Wyyb', x, y + 1, up, 3 + h.l * 2 + j, 1.5 + .3 * j, 60, 70, lift=.8, life=12, streak=5)
+            u = EASE['into']((k + 1) / go) if k < go else 1 - (k - go + 1) / 3; pull = u if k < go else max(0, u); h.act, h.i, h.held, h.reel = ('move' if steps else 'cleave'), ((j * gap + k) // 3 % 6 if steps else 2 + (k < go)), True, False
+            h.own = (lerp(9, -3, pull), -7 + (0 if steps else 2)); h.ang = (-16 if steps else -9) - 4 * pull; W.stone = u if k < go else None; W.lift_ = k >= go and u; W.bright = max(W.bright, first + (1 - first) * (j + (u if k < go else 1)) / n); h.x += .8 * h.f if steps else 0; c.jolt = max(c.jolt, 1 if k == go - 1 else 0)
+            if 0 < k < go: x, y, up = h.tip(8 + .8 * u * (W.reach - 8)); c.burst('Wsso' if h.l == 1 else 'WWyb', x, y + 1, up + 3, 3 + 2 * h.l + 2 * j, 2 + .4 * j, 20 if h.f > 0 else 160, 50, lift=1.2, life=12, streak=6)
             yield
-        x, y, up = h.tip(); twinkle(c, x, y, up, 2 + (j == n - 1) + (h.l == 3)); keys.stage(j + 1)
-    W.stone = None
-def chop(h):                                            # the heavy: dull it sticks, bright it falls through all into the turf
-    c, W, l = h.c, h.weapon, h.l; keys.tap('heavy'); sharp = W.bright >= 1; W.smear = rustband(l) if not sharp else brightband(l)
-    yield from h.play(B('chop', 0, 5, ang=-118, how='both', back=True, way=1), B('chop', 0, 4, ang=-134, hand=(-1, -1), back=True), B('chop', 1, 1, ang=-60, smear=True, go=4, how='line'), B('chop', 1, 1, ang=4, smear=True, go=6, how='line'))
-    G = ahead(c, W.reach + 10)
+            if k == go - 1: twinkle(c, *h.tip(), 2 + (j == n - 1) * 2); keys.stage(j + 1)
+    W.stone = None; W.lift_ = None
+def chop(h, haul=None):                                 # the heavy: dull it sticks, bright it falls through all into the turf
+    c, W, l = h.c, h.weapon, h.l; keys.tap('heavy'); sharp = W.bright >= 1; yield from h.play(B('chop', 0, 5, ang=-112, how='both', way=1), B('chop', 0, 4, ang=-128, hand=(-1, -1)), B('chop', 1, 1, ang=-60, go=4, how='line'))
+    plumb(h, (34, 42, 50)[l - 1], (2, 3, 4)[l - 1]) if sharp else plates(h, -86, 22, 1.3, 4); yield from h.play(B('chop', 1, 1, ang=4, go=5, how='line'))
+    G = front(h, W.reach + 10)
     if not sharp:
-        for g in G[:1]: g.hit(.4, 0, 0, 34); g.sq = .8; flakes(c, g.x - 3, g.y, g.high + 3, l, -1, 12, 2.2); c.stop = 3; c.jolt = 5; gash(c, g.x, g.y + 2, l, 16)
-        for i in range(4): [setattr(g, 'shake', i % 2 == 0) for g in G[:1]]; yield from h.play(B('chop', 2, 2, ang=(18, 12)[i % 2], hand=(-(i % 2) * 2, -(i % 2))))
-        for g in G[:1]: g.shake = False; g.sq = 1; g.hit(-1.2, 0, .8, 12); flakes(c, g.x - 6, g.y, 8, l, -1, 6)
-        yield from h.play(B('rip_back', 2, 3, ang=-70, go=-4, back=True), B('rip_back', 3, 4, ang=-40)); return G
-    yield from h.play(B('chop', 2, 1, ang=20, smear=True, go=3, how='line')); c.stop = 2; c.jolt = 6; L = (46, 66, 96)[l - 1]; x = h.x + 10 * h.f; split(c, x, h.y, L, l, h.f); c.thud(x + 10 * h.f, h.y, 1.1)
-    for g in ahead(c, L + 8): g.hit(1.6, 0, 1.6, 22); sliced(g, 0, 1); scrap(c, g.x, g.y, 9, l, 0, 8, 2.2)
-    if l == 3: wall(c, x + 4 * h.f, h.y, L + 6, h.f)
-    if l == 2: G2 = ahead(c, L); burr(c, h, x + L * .6, 8, G2)
-    yield from h.play(B('chop', 2, 7, ang=23), B('chop', 3, 6, ang=6, how='both'))
-def brightband(level):
-    def tone(k, w, x, y):
-        if w < .8 - .4 * k or k < .1 or level == 3 and w > .9 and (x + y * 2) % 6 > 3: return
-        return 'W' if w > .74 - .1 * k else {1: 's', 2: 'y', 3: 'y'}[level] if w > .5 else {1: 'o', 2: 'b', 3: 'b'}[level]
-    return tone
+        for g in G[:1]: push(h, g, .4, 0, 34); g.sq = .8; c.stop = 3; c.jolt = 5; gash(c, g.x, g.y + 2, l, 16)
+        for i in range(4): [setattr(g, 'shake', i % 2 == 0) for g in G[:1]]; yield from h.play(B('chop', 2, 2, ang=(16, 10)[i % 2], hand=(-(i % 2) * 2, -(i % 2))))
+        for g in G[:1]: g.shake = False; g.sq = 1; push(h, g, -1, .8, 12); flakes(c, g.x - 6, g.y, 8, l, -1, 6)
+        yield from h.play(B('rip_back', 2, 3, ang=-70, go=-4), B('rip_back', 3, 4, ang=-40)); return G
+    yield from h.play(B('chop', 2, 1, ang=18, go=3, how='line')); c.stop = 2; c.jolt = 6; L = (46, 66, 96)[l - 1]; x = h.x + 14 * h.f; split(c, x, h.y, L, l, h.f); c.thud(x + 10 * h.f, h.y, 1.1); G = front(h, L + 8)
+    for g in G: push(h, g, 2, 1.6, 22); sliced(g, 0, 1); scrap(c, g.x, g.y, 9, l, away_(h), 8, 2.2)
+    if l == 3: wall(c, x + 6 * h.f, h.y - 2, L + 2, h.f)
+    if l == 2: burr(h, L, 6, G, haul)
+    yield from h.play(B('chop', 2, 7, ang=20), B('chop', 3, 6, ang=6, how='both')); return G
 def split(c, x, y, L, level, f=1, n=64):                # the turf opened along the chop: dark earth, both lips folded up, runs out from him
     r = random.Random(round(x)); jag = [r.uniform(-1.4, 1.4) for _ in range(L // 5 + 3)]
     def d(sc, k):
@@ -307,20 +349,19 @@ def wall(c, x, y, L, f=1, up=26, n=None):               # the loved hedge: bushe
             sink = max(0, (k - up - 12) * 1.2); q = {(a, b + round(sink)): v for (a, b), v in q.items() if b + sink <= 1}
             if q: sc.put(Cell(q), X, Y, shadow=k < up + 12, z=.2)
         fx(c, n + m * 2, d); later(c, round(w0) + 1, lambda X=X, Y=Y: (c.burst('dirt', X, Y, 1, 5, 1.6, lift=2.2, shape='chip', rest=24, glow=False), c.burst('Wi', X, Y, 10, 2, 1, lift=1.4, g=.06, shape='flake', life=30, sway=.5)))
-def charge_a(h):                                        # three strokes over his knee, then one flat cut
-    c, W, l = h.c, h.weapon, h.l; keys.press('heavy', 3); yield from h.play(B('cleave', 3, 3, ang=-30, how='both', way=-1)); yield from whet(h, 3, False, gap=9)
-    h.own = None; yield from h.play(B('broad_sweep', 0, 5, ang=165, how='both', way=-1, back=True)); h.tremble = 1; yield from h.play(B('broad_sweep', 0, 7, ang=176, hand=(-1, 0), back=True)); h.tremble = 0; keys.let('heavy')
-    yield from h.play(B('broad_sweep', 1, 1, ang=2, go=10, how='line')); L = (66, 90, 124)[l - 1]; x1 = cutline(c, h, 0, 9, L, 12, (2.6, 3.2, 4)[l - 1]); mown(c, h.x + 4, x1, h.y, l, 90, (7, 10, 14)[l - 1]); [hair(c, h.x + 6, x1, h.y + j, l) for j in (-3, 0, 3)]; G = through(c, h, L, 8, 9, dy=16); c.jolt = 4
-    if l == 3: c.flash = 1
-    if l == 2: burr(c, h, x1, 9, G)
-    yield from h.play(B('broad_sweep', 1, 4))
-    if l == 3: cutline(c, h, -.03, 5, L, 12, 3, rev=True); W.way = 1; wall(c, h.x + 14, h.y - 9, 108); [g.hit(0, 0, 0, 14, scrap=False) for g in G]
-    [fall(c, g) for g in G if not g.big]; c.jolt = 4; yield from h.play(B('broad_sweep', 2, 4, ang=-20), B('broad_sweep', 3, 8, ang=-35, how='both')); yield from h.away()
+def charge_a(h, haul=None, meet=None, gap=10):                  # three strokes over his knee, then one flat cut; meet: called as he winds up, so that they arrive on it
+    c, W, l = h.c, h.weapon, h.l; keys.press('heavy', 3); yield from h.play(B('cleave', 3, 3, ang=-14, how='both', way=-1)); yield from whet(h, 3, False, gap=gap); meet and meet()
+    h.own = None; yield from h.play(B('broad_sweep', 0, 4, ang=165, how='both', way=-1)); h.tremble = 1; yield from h.play(B('broad_sweep', 0, 8, ang=174, hand=(-1, 0))); h.tremble = 0; keys.let('heavy')
+    yield from h.play(B('broad_sweep', 1, 1, ang=0, go=9, how='line')); L = (66, 90, 116)[l - 1]; up = -h.hand()[1]; a = P(h, 12); b = ray(h, L, up, (3, 4, 5)[l - 1], hold=5); mown(c, *a, *b, l, 80, (7, 10, 14)[l - 1]); [hair(c, a[0], a[1] + j, b[0], b[1] + j, l) for j in (-3, 0, 3)]; G = through(h, L, up, 9, wide=17); c.jolt = 4; c.stop = 2
+    if l == 2: burr(h, L, up, G, haul)
+    yield from h.play(B('broad_sweep', 1, 5, ang=0))
+    if l == 3: [setattr(g, 'shake', True) for g in G]; yield from h.play(B('broad_sweep', 1, 3, ang=2, hand=(1, 0))); ray(h, L, up - 3, 4, rev=True, side=3); W.way = 1; [setattr(g, 'shake', False) for g in G]; wall(c, P(h, 20)[0], h.y - 9, L - 18, h.f, up=12)
+    [fall(h, g) for g in G if not g.big]; [push(h, g, 9, 0, 20) for g in G if g.big]; c.jolt = 4; yield from h.play(B('broad_sweep', 2, 4, ang=-20), B('broad_sweep', 3, 8, ang=-35, how='both')); yield from h.away()
 def come(f, h, d=18, speed=.6): f.speed = speed; f.way = lambda: (h.x + (d if f.x > h.x else -d), h.y + (f.y - h.y) * .3)
 def bitten(f, h, wait=5):                               # his blow lands: him thrown, the edge rusts
     f.show = 'wind'; f.lean = .16 * f.f
     for _ in range(wait): yield
-    f.show = 'hit'; f.lean = .3 * f.f; f.vx = 2 * f.f; f.c.burst('spark', h.x, h.y + 1, 9, 9, 2.2, 0 if f.f > 0 else 180, 120, life=12); later(f.c, 9, lambda: (setattr(f, 'show', None), setattr(f, 'lean', 0))); yield from h.hurt(10 * f.f)
+    f.show = 'hit'; f.lean = .3 * f.f; f.vx = .8 * f.f; f.c.burst('spark', h.x, h.y + 1, 9, 9, 2.2, 0 if f.f > 0 else 180, 120, life=12); later(f.c, 9, lambda: (setattr(f, 'show', None), setattr(f, 'lean', 0))); yield from h.hurt(10 * f.f)
 # ---- set b, the laid hedge
 FD = (.7, -.714); ROW = (26, 44, 72)
 def weave(level, L, g):                                 # one row of hedge as a flat pattern, along and up; g 0..1 how much of it is woven
@@ -341,6 +382,19 @@ def weave(level, L, g):                                 # one row of hedge as a 
                 if h == H - 1 and b != 1 or behind(b, h) and (a + b, h) in px: continue
                 px[a + b, h] = ('esu', 'ouw', 'suw')[level - 1][b]
     return px
+@functools.lru_cache(maxsize=60)
+def thorns(L, S, fade):                                 # the blackthorn row laid flat toward the eye: one dark mat, long stems from the hinge, leaves thin, blossom only on the crown
+    r = random.Random(L); px = {}; H = round(23 * S); T = lambda x: H * (.84 + .2 * soft(x * .8 + 9, 3, 4)) + 2 * math.sin(x * .5)
+    for x in range(-2, L + 3):
+        e = max(0, min(1, (x + 3) / 14, (L + 3 - x) / 11)) ** .6
+        for y in range(-3, round(T(x) * (.15 + .85 * e)) + 1):
+            if noise2(x, y, 5) < fade: continue
+            n = soft(x * .9 + y * .5, y * 1.2, 7); d = T(x) - y; px[x, y] = 'l' if d < 6 and n > .56 else 'g' if n > (.5 if d < 9 else .62) else 'k' if n < .3 else 'w'
+    for i in range(max(3, L // 17)):                    # the stems: thick at the hinge, all leaning one way, one shape with the mat
+        x0 = 5 + i * 17 + r.uniform(-2, 2); q = cane(((x0, -2), (x0 + 5, H * .35), (x0 + 15, H * .92)), 3.6, 'ouw', 0, i, raw=True); [px.__setitem__((x, y), v) for (x, y), v in q.items() if (x, y) in px]; [px.__setitem__((x + 2, y), 'k') for (x, y) in q if (x + 2, y) in px and (x + 2, y) not in q and (x + 1, y) not in q]
+    if fade < .2:
+        for i in range(L // 7): x = 3 + i * 7 + r.randrange(3); y = round(T(x)) - 1 - i % 3; px.update({(x + a, y + b): 'W' for a, b in ((0, 1), (1, 0), (0, -1), (-1, 0))}); px[x, y] = 's'
+    return px
 class Fence:
     """what he laid: stands on a slant line from x, y; tilt 0 up .. 90 flat away from him"""
     def __init__(s, c, x, y, level, L=None, d=FD, f=1):
@@ -357,8 +411,9 @@ class Fence:
             if fade and s.down and not kept(u, h, 1.1 - fade): continue
             if s.level == 2 and fade: v = 'u'
             for q in (0, .5) if fine < 1 else (0,):
-                for r in (0, .5) if fine < 1 else (0,): H = h + r - low; U = u + q; H >= -1 and out.__setitem__((round((U * s.d[0] + H * S * 1.45) * s.f), round(U * s.d[1] - H * C + H * S * .12)), (v, U))
-        if s.level == 3 and s.t > s.fast - 2:           # blackthorn grows shut over it
+                for r in (0, .5) if fine < 1 else (0,): H = h + r - low; U = u + q; H >= -1 and out.__setitem__((round((U * s.d[0] + H * S * (1.45 if s.d[1] else .25)) * s.f), round(U * s.d[1] - H * C + H * S * (.12 if s.d[1] else 1.15))), (v, U))
+        if s.level == 3 and not s.d[1] and th > 40: out = {(round(x * s.f), y): (v, 0) for (x, y), v in thorns(round(s.L), min(1, S), fade).items()}
+        elif s.level == 3 and s.t > s.fast - 2:         # blackthorn grows shut over it
             k = min(1, (s.t - s.fast + 2) / 7); m = round(s.L / 13)
             for i in range(m):
                 U = int((i + .5) * s.L / m); q = bush(i * 7 + 3, round(k * (.98 + .1 * (k < 1)), 2), 10, 16)
@@ -372,84 +427,130 @@ class Fence:
                 for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)): full.setdefault(q, ('k', U))
         cut_ = {}
         for (x, y), (v, U) in full.items(): cut_.setdefault(int(U // 7), {})[x, y] = v
+        if s.down and not s.d[1]: px = {q: w for w_ in cut_.values() for q, w in w_.items()}; sc.flat(Cell({(x + 2, y + 2): 'g' for x, y in px if y > 4}), s.x, s.y); sc.put(Cell({(x, y - 6): v for (x, y), v in px.items()}), s.x, s.y + 6, shadow=False); return
         if s.down: sc.flat(Cell({q: w for w_ in cut_.values() for q, w in w_.items()}), s.x, s.y); return
         for n, px in cut_.items():
             oy = round((n * 7 + 3) * s.d[1]) if s.d[1] else 0; sc.flat(Cell({(x, 1 + b): 'g' for x, y in px for b in (0, 1) if -4 < y - oy < 5}), s.x + 1, s.y + oy); sc.put(Cell({(x, y - oy): v for (x, y), v in px.items()}), s.x, s.y + oy, shadow=False, z=.1)
-def stake(c, x0, y0, up, x1, y1, level, n=5, stay=40):      # a split stake leaves the blade, turns over once and stabs the turf
-    tone = ('esu', 'ouw', 'suw')[level - 1]; born = getattr(c, 'woven', 0)
+def stake(c, x0, y0, up, x1, y1, level, n=2, stay=40):  # a split stake driven down on a slant: its smear is the falling slat, long, frayed where it came from
+    tone = ('esu', 'ouw', 'suw')[level - 1]; born = getattr(c, 'woven', 0); W = (4, 5, 7)[level - 1]; X, Y = x0 - x1, y0 - up - y1; L = math.hypot(X, Y); a = math.degrees(math.atan2(-Y, -X)); r = random.Random(round(x1 * 7 + y1)); fr = [r.uniform(0, .5) for _ in range(9)]
+    def slat(k):
+        def f(u, v):
+            q = u / L; j = round(v + W / 2)
+            if abs(v) > W / 2 or not (0 if k < 2 else .22 * (k - 1)) + fr[j] * .6 < q <= (.78 if k == 0 else 1.02): return
+            if q > .93 and abs(v) > W * .28: return
+            g = soft(u * .25 + 30, v * 1.4 + 20, level); return 'k' if g < .27 and q < .85 else tone[0] if v < -W * .16 or g > .7 else tone[1] if v < W * .24 else tone[2]
+        px = shape(f, a, (round(L) + 2, W)); px = {(x + round(X), y + round(Y)): v for (x, y), v in px.items()}
+        if level == 3: [px.update({(x + b, y - 1): 'W', (x + b, y - 2): 'W'}) for (x, y) in list(px)[::23] for b in (0,)]
+        return ink(px)
     def d(sc, k):
         if getattr(c, 'woven', 0) > born: return
-        u = min(1, (k + 1) / n); a = lerp(-200, -82 if x1 % 2 else -98, u) if u < 1 else (-86, -78, -84, -80)[min(3, k - n)] if k - n < 4 and k >= n else -82; px = shape(lambda p, q: tone[round(q) + 1] if 0 <= p < 17 and abs(q) < 1.5 and (p < 15 or abs(q) < .8) else None, a, (18, 3)); h = lerp(up, 0, u ** 2) + 9 * math.sin(math.pi * u) * (u < 1)
-        sc.put(Cell(ink(px)), lerp(x0, x1, u), lerp(y0, y1, u), lift=h, shadow=u >= 1, z=.1)
-    fx(c, stay, d); later(c, n, lambda: (c.burst('dirt', x1, y1, 1, 7, 1.5, lift=1.8, shape='chip', rest=24, glow=False), c.burst('lgg', x1, y1, 1, 4, 1.4, lift=1.4, shape='leaf', rest=20, glow=False), setattr(c, 'jolt', max(c.jolt, 2)), gash(c, x1, y1, level, 8, 60)))
-def plait(level):                                       # the smear is the hedge: two strands crossing every few px, bark on their backs
-    T = (('os', 'uw'), ('Wy', 'bn'), ('gW', 'nw'))[level - 1]; R = REACH[level - 1]
+        if k < 6: sc.put(Cell(slat(k)), x1, y1, shadow=False, z=.8)
+        if k >= n: t = -82 + (6, -5, 3, -2)[k - n] if k - n < 4 else -82; sc.put(Cell(ink(shape(lambda p, q: tone[round(q) + 1] if 0 <= p < 17 and abs(q) < 1.5 and (p < 15 or abs(q) < .8) else None, t, (18, 3)))), x1, y1, z=.1)
+    fx(c, stay, d); later(c, n - 1, lambda: (c.burst('dirt', x1, y1, 1, 9, 1.7, lift=2.2, shape='chip', rest=20, glow=False), c.burst('lgg', x1, y1, 1, 4, 1.4, lift=1.4, shape='leaf', rest=20, glow=False), setattr(c, 'jolt', max(c.jolt, 3)), gash(c, x1, y1, level, 8, 60)))
+def plait(level, h):                                    # the smear is the hedge: two strands crossing every few px, bark on their backs; it comes down before him, its loose end thin
+    T = (('os', 'uw'), ('Wy', 'bn'), ('gW', 'nw'))[level - 1]; R = REACH[level - 1]; dx, dy = fwd(h); f = h.f
     def tone(k, w, x, y):
         if k < .12: return
-        ph = math.atan2(y + 6, x - 4) * R / 5; m = .16 * min(1, k * 1.6); a, b = .78 + m * math.sin(ph), .78 - m * math.sin(ph); th = (.115, .07, .13)[level - 1]
+        g = math.degrees(math.atan2(y + 7, x * f)); g = {'up': g + 90, 'down': g - 90}.get(h.dir, g); g = (g + 180) % 360 - 180; s = max(0, min(1, (g + 104) / 44))
+        if s <= .05: return
+        ph = math.radians(g) * R / 5; m = .16 * s * min(1, k * 1.6); a, b = .78 + m * math.sin(ph), .78 - m * math.sin(ph); th = (.115, .08, .13)[level - 1] * (.35 + .65 * s)
         for q, o in ((0, a), (1, b)) if math.cos(ph) > 0 else ((1, b), (0, a)):
             if abs(w - o) < th: return T[0][q] if w > o - th * .2 else T[1][q]
-        if level == 3 and noise2(x, y) < .08 and abs(w - .78) < .3: return 'W'
+        if level == 3 and noise2(x, y) < .08 and abs(w - .78) < .3 * s: return 'W'
     return tone
+def splinter(c, F, n, f=1, up=14):                      # split ash flies
+    r = random.Random(4)
+    for i in range(n): u = r.random() * F.L; m = r.randrange(6, 13); c.pieces.append(Piece(ink({(a, b): 'esu'[b + 1] for a in range(-m // 2, m // 2) for b in (-1, 0, 1)}), F.x + u * F.d[0] * F.f, F.y + u * F.d[1], r.uniform(4, up), r.uniform(.5, 3) * f, r.uniform(-.6, .6), r.uniform(1, 3), .26, r.choice((-.2, .15, .25)), rest=22))
+def row(R):                                             # the panels he wove are one row from here
+    c = R[0].c; [setattr(q, 'gone', True) for q in R]; x = min(min(q.x, q.x + q.L * q.f) for q in R); F = Fence(c, x, R[0].y, R[0].level, round(sum(q.L for q in R)), (1, 0)); F.t = F.fast + 9; c.fence = F; return F
+def tries(g, F, l, to, n=2):                            # he runs at the hedge and is thrown off it: 1 it shakes and holds, 2 the wire flings him, 3 the thorns keep him a breath and tear
+    c = g.c; across = not F.d[1]; g.way = lambda: None; s = 1 if (g.y > F.y if across else g.x > F.at(g.y)) else -1
+    for j in range(n):
+        while True:                                     # runs in
+            d = (F.y + 7 * s - g.y) if across else (F.at(g.y) + 9 * s - g.x)
+            if abs(d) < 3: break
+            q = max(-3.4, min(3.4, d)); g.steps += 2; g.y, g.x = (g.y + q * .7, g.x) if across else (g.y, g.x + q); g.dir = g.dir if across else 'right' if q > 0 else 'left'; yield
+        F.hit(16); g.flash = 1; g.sq = .85; c.jolt = max(c.jolt, 2); scrap(c, g.x, g.y - (1 if across else 0), 9, l, (90 if s > 0 else -90) if across else (0 if s > 0 else 180), 7, 2)
+        if l == 3:
+            for k in range(8): g.shake = True; g.stunned = 3; k == 4 and setattr(g, 'flash', 2); yield
+            g.shake = False
+        if l == 2 and not across: 
+            for t in (12, 20, 8): F.tilt = -t * s; yield
+            F.tilt = 0
+        g.sq = 1; v = (2, 4, 2.6)[l - 1] * s; g.hit(0 if across else v, v * .6 if across else 0, (1.2, 2.6, 1.4)[l - 1], 12, scrap=False)
+        for _ in range((10, 14, 9)[l - 1]): yield
+    g.way = None
 def lay(h, n, fast=False):                              # b light: a stake beyond him on the near side, one on the far side, the rod through both
-    c, W, l = h.c, h.weapon, h.l; keys.tap('light'); W.smear = rustband(l) if n < 2 else plait(l); cx, cy = h.x + (36, 42, 50)[l - 1] * h.f, h.y + 1; L = ROW[l - 1]; ends = [(cx - FD[0] * L / 2 * h.f, cy - FD[1] * L / 2), (cx + FD[0] * L / 2 * h.f, cy + FD[1] * L / 2)]
-    if n == 0: yield from h.play(B('chop', 0, 4, ang=-120, how='both', back=True, way=1), B('chop', 0, 1, ang=-132, hand=(-1, -1), back=True), B('chop', 1, 2, ang=16, smear=True, go=4, how='line'))
-    if n == 1: yield from h.play(B('back', 0, 3, ang=70, how='both', way=-1), B('back', 0, 2, ang=80), B('back', 1, 2, ang=-48, smear=True, go=4, how='line'))
-    if n == 2: yield from h.play(B('broad_sweep', 0, 4, ang=-165, how='both', way=1, back=True), B('broad_sweep', 0, 2, ang=-176, hand=(-1, 0), back=True), B('broad_sweep', 1, 3, ang=8, smear=True, go=6, how='line'))
-    G = ahead(c, W.reach + 10, 12); x, y, up = h.tip()
-    for g in G: g.hit((.6, .5, 2.2)[n], 0, 0, 20, scrap=n < 2, cut=(70, -40, None)[n]); scrap(c, g.x - 4, g.y, 9, l, 0, 4 + 2 * n)
+    c, W, l = h.c, h.weapon, h.l; keys.tap('light'); W.smear = plait(l, h) if n == 2 else None; L = ROW[l - 1]; dx, dy = fwd(h)
+    if dy: cx, cy = P(h, 34); D = (1, 0); ends = [(cx - L / 2, cy), (cx + L / 2, cy)]
+    else: cx, cy = h.x + (36, 42, 50)[l - 1] * h.f, h.y + 1; D = FD; ends = [(cx - FD[0] * L / 2 * h.f, cy - FD[1] * L / 2), (cx + FD[0] * L / 2 * h.f, cy + FD[1] * L / 2)]
+    k = ('chop', 'cleave', 'broad_sweep')[n]
+    if n < 2: yield from h.play(B(k, 0, 4, ang=(-112, -100)[n], how='both', way=1), B(k, 0, 2, ang=(-126, -116)[n], hand=(-1, -1)), B(k, 1, 1, ang=-50, go=3, how='line')); x, y = P(h, 10); stake(c, x + ((0, 6) if dy <= 0 else (-17, 17))[n] * bool(dy), y, (40, 46)[n] if dy <= 0 else 22, *ends[n], l, stay=60 if n == 0 else 50); yield from h.play(B(k, 1, 1, ang=8, go=3, how='line'))
+    else: yield from h.play(B(k, 0, 4, ang=-100, how='both', way=1), B(k, 0, 2, ang=-116, hand=(-1, 0)), B(k, 1, 3, ang=4, smear=True, go=6, how='line'))
+    G = front(h, W.reach + 10, 14)
+    for g in G: push(h, g, (.6, .5, 2.2)[n], 0, 20, scrap=n < 2, cut=(70, 50, None)[n]); scrap(c, g.x, g.y, 9, l, away_(h), 4 + 2 * n)
     c.stop = 1; c.jolt = 2
-    if n < 2: stake(c, x, y, up, *ends[n], l, stay=60 if n == 0 else 50); yield from h.play(B(('chop', 'back')[n], 2, 2, ang=(38, -80)[n], smear=True), B(('chop', 'back')[n], 3, 4, ang=(42, -88)[n])); return
-    F = Fence(c, *ends[0], l, f=h.f); c.fence = F; c.woven = getattr(c, 'woven', 0) + 1; later(c, 4, lambda: scrap(c, cx, cy, 10, l, 0, 8)); yield from h.play(B('broad_sweep', 2, 3, ang=46, smear=True), B('broad_sweep', 3, 6, ang=52)); return F
-def knock(h):                                           # b heavy: the flat of the blade; into the hedge it is the wall slam
-    c, W, l = h.c, h.weapon, h.l; keys.tap('heavy'); W.smear = rustband(l); F = getattr(c, 'fence', None); F = F if F and not F.gone and not F.down else None
-    yield from h.play(B('boulderhead_slam', 0, 6, ang=-168, how='both', back=True, way=-1), B('boulderhead_slam', 0, 4, ang=-184, hand=(-2, 0), back=True), B('boulderhead_slam', 1, 2, ang=-4, smear=True, go=9, how='line'))
-    G = sorted(ahead(c, W.reach + 10, 13), key=lambda g: abs(g.x - h.x)); c.stop = 2; c.jolt = 4
-    for g in G[:2]: g.hit(5.2, 0, 1.2, 26, spin=0); scrap(c, g.x, g.y, 9, l, 0, 8, 2.6); F and c.go(slam(h, g, F))
-    yield from h.play(B('boulderhead_slam', 2, 3, ang=34, smear=True), B('boulderhead_slam', 3, 8, ang=44, how='both'))
+    if n < 2: yield from h.play(B(k, 2, 2, ang=16), B(k, 3, 3, ang=20)); return
+    F = Fence(c, *ends[0], l, L, D, f=1 if dy else h.f); c.fence = F; c.woven = getattr(c, 'woven', 0) + 1; later(c, 4, lambda: scrap(c, cx, cy, 10, l, 0, 8)); yield from h.play(B(k, 2, 3, ang=26, smear=True), B(k, 3, 5, ang=30)); return F
+def knock(h, G=None):                                   # b heavy: the flat of the blade; into the hedge it is the wall slam
+    c, W, l = h.c, h.weapon, h.l; keys.tap('heavy'); W.smear = None; F = getattr(c, 'fence', None); F = F if F and not F.gone and not F.down else None
+    yield from h.play(B('boulderhead_slam', 0, 5, ang=-152, how='both', way=-1), B('boulderhead_slam', 0, 4, ang=-168, hand=(-2, 0)), B('boulderhead_slam', 1, 1, ang=-70, go=5, how='line'))
+    x0, y0 = P(h, 10); S = l
+    def shove(sc, k):                                   # what the flat pushes before it: three torn bark slabs, one behind the other
+        for i in range(3):
+            if k > 2 + i: continue
+            q = 8 + i * (7 + S) + k * 5; sc.put(Cell({(x * h.f, y): v for (x, y), v in scab(l, 5 + 2.4 * S + i, 3 + i * .8, 88 - 10 * i, 40 + i).items()}), x0 + q * h.f, y0, lift=9 - i, shadow=False, z=.6 + i * .1)
+    fx(c, 5, shove); yield from h.play(B('boulderhead_slam', 1, 1, ang=-4, go=5, how='line')); G = G or front(h, W.reach + 10, 13); c.stop = 2; c.jolt = 4
+    for g in G[:2]: push(h, g, 5.2, 1.2, 26); scrap(c, g.x, g.y, 9, l, away_(h), 8, 2.6); F and c.go(slam(h, g, F))
+    yield from h.play(B('boulderhead_slam', 2, 3, ang=14), B('boulderhead_slam', 3, 7, ang=18, how='both'))
 def slam(h, g, F):
     c = h.c; l = F.level; k = 0
     while (g.x - F.at(g.y)) * h.f < -5 and k < 14: k += 1; yield
     x = F.at(g.y); g.x = x - 5 * h.f; g.vx = 0; g.sq = .82; g.stunned = 24; g.flash = 2; F.hit(18); c.stop = 3; c.jolt = 6; scrap(c, g.x, g.y, 11, l, 180, 14, 2.6); twinkle(c, g.x + 4, g.y, 13, 3)
     if l == 1:                                          # the hurdle breaks under him
-        F.gone = True; r = random.Random(4)
-        for i in range(13):
-            u = r.random() * F.L; m = r.randrange(6, 13); c.pieces.append(Piece(ink({(a, b): 'esu'[b + 1] for a in range(-m // 2, m // 2) for b in (-1, 0, 1)}), F.x + u * F.d[0] * h.f, F.y + u * F.d[1], r.uniform(4, 14), r.uniform(.5, 3) * h.f, r.uniform(-.6, .6), r.uniform(1, 3), .26, r.choice((-.2, .15, .25)), rest=30))
-        yield; g.sq = 1; g.hit(2.2, 0, 2.4, 26, spin=14)
-    elif l == 2:                                        # the wire gives and throws him back
+        F.gone = True; splinter(c, F, 13, h.f); yield; g.sq = 1; g.hit(2.2, 0, 2.4, 26, spin=14)
+    elif l == 2:                                        # the wire gives and throws him back, to the blade's length
         for i in range(5): F.tilt = (14, 26, 33, 30, 12)[i]; g.x += (2, 2, 1, -1, -4)[i] * h.f; yield
-        F.tilt = 0; F.hit(14); g.sq = 1; g.hit(-1.5, 0, 1.5, 30); curls(c, g.x, g.y, 9, 4, 180)
+        F.tilt = 0; F.hit(14); g.sq = 1; g.hit(0, 0, 2.2, 30); curls(c, g.x, g.y, 9, 3, 180); x0 = g.x; x1 = h.x + 23 * h.f
+        for i in range(7): g.x = lerp(x0, x1, EASE['out']((i + 1) / 7)) if (x0 - x1) * h.f > 0 else g.x; yield
     else:                                               # blackthorn holds him and hurts
         for i in range(24):
             g.x = x - 3 * h.f; g.lift = 4; g.shake = True; g.vx = g.vu = 0; g.stunned = 8
-            if i % 6 == 5: g.flash = 2; F.hit(8); c.burst('Wuw', g.x, g.y, 9, 5, 2, 180, 150, lift=1.2, shape='quill', rest=26, glow=False); c.burst('Wi', g.x, g.y, 16, 3, 1.2, lift=1.4, g=.06, shape='flake', sway=.6, life=30)
+            if i % 6 == 5: g.flash = 2; F.hit(8); c.burst('Wuw', g.x, g.y, 9, 5, 2, 180, 150, lift=1.2, shape='quill', rest=20, glow=False); c.burst('Wi', g.x, g.y, 16, 3, 1.2, lift=1.4, g=.06, shape='flake', sway=.6, life=30)
             yield
         g.shake = False; g.sq = 1; g.lift = .1
-def fell(h):                                            # b charge: hook behind the row, the ties cut, it falls flat away from him
-    c, W, l = h.c, h.weapon, h.l; F = c.fence; keys.press('heavy', 3); W.smear = None; yield from h.play(B('lift', 0, 4, ang=-40, at=(7, -9), how='both', way=1)); ties = (.2, .5, .85)
+def fell(h, F, under=()):                               # b charge: behind the row he laid, he looks down on them; three ties cut, it falls flat away from him
+    c, W, l = h.c, h.weapon, h.l; keys.press('heavy', 3); W.smear = None; h.dir = 'down'; yield from h.play(B('lift', 0, 4, ang=-150, how='both', way=1)); mid = F.x + F.L / 2
     for j in range(3):
-        for k in range(8): h.tremble = j > 0; F.tilt = -2 - 3 * j - (k % 4 < 2) * 1.5; h.ang = -44 - 6 * j + math.sin(k * 1.3) * 3; h.own = (6 - j, -9); h.act, h.i, h.held = 'boulderhead_drop', 0, True; h.reel = False; yield
-        u = F.L * ties[j]; x, y = F.x + u * F.d[0] * h.f, F.y + u * F.d[1]; keys.stage(j + 1); twinkle(c, x, y, 13, 3); scrap(c, x, y, 13, l, -90, 5, 1.4); F.hit(5)
+        for k in range(7): h.tremble = j > 0; F.tilt = -2 - 3 * j - (k % 4 < 2) * 1.5; h.ang = (-150, -170, -130)[j] + 14 * math.sin(k * .7) * (j + 1) / 2; h.act, h.i, h.held = 'boulderhead_drop', 0, True; yield
+        keys.stage(j + 1); F.hit(5); c.jolt = 1 + j
+        for x in (mid - F.L * (.12, .28, .44)[j], mid + F.L * (.12, .28, .44)[j]): scrap(c, x, F.y + 1, 13, l, -90, 4, 1.4); c.pieces.append(Piece(curl(3, j, ('sou', 'yWb', 'uow')[l - 1]), x, F.y + 1, 13, random.uniform(-1, 1), .4, 2, .26, .3, rest=16))
     for _ in range(8): F.tilt = -11 - (c.t % 2); yield
-    h.tremble = 0; h.own = None; keys.let('heavy'); W.smear = rustband(l); F.end = None
-    yield from h.play(B('boulderhead_drop', 1, 2, ang=10, smear=True, go=8, how='line'))
-    c.go(h.play(B('boulderhead_drop', 2, 8, ang=22), B('boulderhead_drop', 3, 6, ang=30, how='both')))
-    for k in range(7): F.tilt = lerp(-8, 84, ((k + 1) / 7) ** 2.4); yield
-    F.tilt = 90; F.down = True; c.stop = 3; c.jolt = 7
-    for u in (.1, .35, .6, .85): x, y = F.x + (u * F.L * F.d[0] + 12) * h.f, F.y + u * F.L * F.d[1]; c.thud(x, y, .8); scrap(c, x, y, 3, l, 0, 6, 2)
-    for g in c.foes:
-        if not g.hidden and -6 < (g.x - F.at(g.y)) * h.f < 42 and F.y + F.d[1] * F.L - 10 < g.y < F.y + 10: g.hit(.4, 0, 0, 50, cut=0); g.sq = .82 if g.big else .5; later(c, 40, lambda g=g: setattr(g, 'sq', 1))
-    F.leave(44); yield from h.c.hold(9)
-def along(h, n):                                        # b held: he walks and weaves a row beside his way
-    c, W, l = h.c, h.weapon, h.l; keys.press('light', n); w = (24, 24, 26)[l - 1]; R = []
+    h.tremble = 0; keys.let('heavy'); yield from h.play(B('boulderhead_drop', 1, 2, ang=-40, side=3, how='line')); c.go(h.play(B('boulderhead_drop', 2, 8, ang=-60), B('boulderhead_drop', 3, 6, ang=-100, how='both')))
+    def down(n, a, pow_, hit):
+        for k in range(n): F.tilt = lerp(a, 88, ((k + 1) / n) ** 2.4); yield
+        F.tilt = 90; F.down = True; c.stop = 3; c.jolt = 7; y = F.y + 20
+        for i in range(round(F.L / 9)): x = F.x + i * 9 + 4; c.burst('dirt', x, y, 1, 3, 2, 90, 150, lift=1.8, shape='chip', rest=10, glow=False); i % 2 and c.puff(x, y + 1, 3, 4, 'sssu' if l != 3 else 'Wsuu', 14, vy=.7); i % 3 == 1 and scrap(c, x, y, 3, l, 90, 4, 1.8)
+        for g in under: g.hit(0, hit, 0, 40, size=1.4); g.sq = .6; g.way = None
+    yield from down(7, -8, 2.4, .5)
+    if l == 2:                                          # the wire springs the row up once more, it falls a second time
+        for t in (76, 62, 54, 52): F.down = False; F.tilt = t; yield
+        for g in under: g.sq = .85; g.hit(0, .4, 1.6, 30)
+        yield from down(4, 52, 2, .4)
+    if l == 1: later(c, 5, lambda: splinter(c, F, 9, 1, 5))
+    if l == 3:                                          # the thorns hold them where they lie
+        for k in range(16):
+            for g in under: g.shake = True; g.stunned = 9; k % 5 == 4 and (setattr(g, 'flash', 2), c.burst('Wuw', g.x, g.y, 6, 4, 1.8, -90, 160, lift=1.4, shape='quill', rest=14, glow=False))
+            yield
+        for g in under: g.shake = False
+    for g in under: g.sq = 1; g.wreck(1.5 if not g.big else 2, 12, 1)
+    F.leave(16)
+def along(h, n, near_=-7, w=None):                      # b held: he walks and weaves a row beside his way
+    c, W, l = h.c, h.weapon, h.l; keys.press('light', n); w = w or (24, 24, 26)[l - 1]; R = c.row = []; f = h.f; x0 = h.x + 4 * f
     for j in range(n):
-        W.smear = plait(l); x = h.x + 4; yield from h.play(B('hook', 0, 4, ang=-120, how='both', back=True, go=6, way=1), B('hook', 1, 2, ang=0, smear=True, go=5, how='line')); F = Fence(c, x, h.y - 7, l, w, (1, 0)); F.fast = 6; R.append(F); c.jolt = 1; later(c, 3, lambda x=x: scrap(c, x + w / 2, h.y - 6, 9, l, -60, 5, 1.5)); keys.stage(j + 1)
-        yield from h.play(B('hook', 2, 2, ang=40, smear=True, go=4), B('hook', 3, 3, ang=44, go=w - 15, how='line'))
+        W.smear = plait(l, h); yield from h.play(B('hook', 0, 3, ang=-104, how='both', go=5, way=1), B('hook', 1, 2, ang=0, smear=True, go=4, how='line')); F = Fence(c, x0 + j * w * f, h.y + near_, l, w, (1, 0), f=f); F.fast = 6; R.append(F); c.jolt = 1; later(c, 3, lambda x=F.x + w / 2 * f: scrap(c, x, h.y + near_ + 1, 9, l, -60, 5, 1.5)); keys.stage(j + 1)
+        yield from h.play(B('hook', 2, 2, ang=16, smear=True, go=4), B('hook', 3, 3, ang=22, go=w - 13, how='line'))
     keys.let('light'); return R
-def press(f, F, n):                                     # held off: he walks into the hedge and it shakes
-    for k in range(n):
-        if not F.gone and abs(f.x - F.at(f.y)) < 14 and f.stunned <= 0 and k % 9 == 0: F.hit(7); f.vx = 1.6 * (1 if f.x > F.at(f.y) else -1); scrap(f.c, f.x - 6, f.y, 9, F.level, 90, 2, 1)
-        yield
 # ---- set c, the bent cane
 LEN = (28, 40, 56); FOOT = (15, 18, 24)
 def bow(tip, L):                                        # the middle of a stem of length L whose tip is held here: it bulges up and away
@@ -461,76 +562,82 @@ def stem(level, P, seed=1):
     return cane(P, 3.6, 'ouw', 7, seed, bloom=16)
 class Cane:
     """a stem in the ground: tip and mid in px round its foot; follow: a function that holds the tip"""
-    def __init__(s, c, x, y, level, f=1, L=None, seed=1): s.c, s.x, s.y, s.l, s.f, s.L, s.seed = c, x, y, level, f, L or LEN[level - 1], seed; s.tip = (2, -2); s.t = 0; s.want = None; s.follow = None; s.fan = None; s.gone = False; s.v = [0, 0]; s.z = .2; hole(c, x, y, level); c.each.append(s.draw)
+    def __init__(s, c, x, y, level, f=1, L=None, seed=1): s.c, s.x, s.y, s.l, s.f, s.L, s.seed = c, x, y, level, f, L or LEN[level - 1], seed; s.tip = (2, -2); s.t = 0; s.want = None; s.follow = None; s.fan = None; s.gone = False; s.v = [0, 0]; s.z = .2; s.tall = 1 if level < 3 else .86; s.lay = {'up': -1, 'down': 1}.get(c.me.dir, 0); hole(c, x, y, level); c.each.append(s.draw)
     def rise(s): s.want = (4 + s.L * .1, -min(s.L * .94, 38)); s.c.burst('dirt', s.x, s.y, 1, 6 + 3 * s.l, 1.8, lift=2.4, shape='chip', rest=30, glow=False); scrap(s.c, s.x, s.y, 6, s.l, -90, 4 + s.l, 1.4)
-    def held(s, x, up): s.want = None; dx, dy = (x - s.x) * s.f, -up; D = math.hypot(dx, dy); k = min(1, s.L * .97 / max(1, D)); s.tip = (dx * k, dy * k)
+    def held(s, x, up): s.want = None; dx, dy = (x - s.x) * s.f, -up + (s.lay and s.c.me.y - s.y); D = math.hypot(dx, dy); k = min(1, s.L * .97 / max(1, D)); s.tip = (dx * k, dy * k)
     def let(s): s.want = None; s.follow = None; s.fan = 0; s.from_ = math.degrees(math.atan2(s.tip[1], s.tip[0]))
-    def pose(s, a): r = s.L * (.8 + .18 * abs(math.cos(math.radians(a)))); return math.cos(math.radians(a)) * r, math.sin(math.radians(a)) * r
+    def pose(s, a): r = s.L * (.8 + .18 * abs(math.cos(math.radians(a)))); return math.cos(math.radians(a)) * r, math.sin(math.radians(a)) * r * s.tall
     def draw(s, sc, t):
         if s.gone: return
         s.t += 1
         if s.follow: s.held(*s.follow())
         if s.want: s.v = [(s.v[i] + (s.want[i] - s.tip[i]) * .3) * .72 for i in (0, 1)]; s.tip = (s.tip[0] + s.v[0], s.tip[1] + s.v[1])
         px = {}; air = {}
-        if s.fan is not None:
+        if s.fan is not None and s.lay: air = s.swept(); m = (s.tip[0] * .5 + 5, s.tip[1] * .5 - 6)
+        elif s.fan is not None:
             k = s.fan; s.fan += 1; a0 = s.from_ if s.from_ < 0 else s.from_ - 360; A = [lerp(a0, -6, q) for q in (.3, .62, 1)]; a = A[min(k, 2)]; now = (0, 0, 0, 0, -7, -4, -9, -6, -7)[min(8, k)] + a if k > 2 else a
             if k < 8:                                   # the ribs of an opened fan, the air between them torn green
-                old = max(-112, lerp(a0, -6, .3 * k)) if k < 2 else lerp(-104, -10, max(0, (k - 2) / 5.5) ** .8); T = ('os', 'by', 'ng')[s.l - 1]; R = s.L
+                old = max(-112, lerp(a0, -6, .3 * k)) if k < 2 else lerp(-104, -10, max(0, (k - 2) / 5.5) ** .8); T = ('wu', 'nb', 'wg')[s.l - 1]; R = s.L
                 for x in range(-R, R + 1):
                     for y in range(-R - 4, 3):
-                        r = math.hypot(x, y) / R; g = math.degrees(math.atan2(y, x)); g = g - 360 if g > 90 else g
+                        r = math.hypot(x, y / s.tall) / R; g = math.degrees(math.atan2(y / s.tall, x)); g = g - 360 if g > 90 else g
                         u = (g - old) / max(1, now - old)
-                        if .5 < r < .97 and 0 <= u <= 1 and soft(round(r * R * .5) + 50, g / 26 + 50, s.seed) > .5 - .22 * u - .2 * (r - .5) + .025 * k: air[x, y] = 'W' if r > .91 and u > .35 else T[1] if u > .4 or s.l == 3 and u > .2 else T[0]
+                        if .97 - .47 * min(1, max(0, u) * 1.7) ** .7 < r < .97 and 0 <= u <= 1 and soft(round(r * R * .5) + 50, g / 26 + 50, s.seed) > .5 - .22 * u - .2 * (r - .5) + .025 * k: air[x, y] = 'W' if r > .91 and u > .35 else T[1] if u > .4 or s.l == 3 and u > .2 else T[0]
                 air = ink(air)
                 for i in range(4 if k > 1 else 2):
                     q = lerp(old, now, (i + .4) / 4); p = s.pose(q); m = bow(p, s.L * 1.04); air.update(ink(cane(((0, 0), (m[0] - 5, m[1]), p), 1.6 + s.l * .2, ('ouw', 'ybn', 'guw')[s.l - 1], 0, 1, raw=True)))
             s.tip = s.pose(now); m = (s.tip[0] * .5 - 4, s.tip[1] * .5 - s.L * .2)
         else: m = bow(s.tip, s.L)
-        px.update(stem(s.l, ((0, 0), m, s.tip), s.seed)); air and sc.put(Cell({(x * s.f, y): v for (x, y), v in air.items() if y < 3}), s.x, s.y, shadow=False, z=-6); sc.put(Cell({(x * s.f, y): v for (x, y), v in px.items() if y < 4}), s.x, s.y, shadow=False, z=s.z if s.fan is not None or not s.follow else -3)
+        px.update(stem(s.l, ((0, 0), m, s.tip), s.seed)); air and sc.put(Cell({(x * s.f, y): v for (x, y), v in air.items() if y < 3 or s.lay}), s.x, s.y, shadow=False, z=-6); sc.put(Cell({(x * s.f, y): v for (x, y), v in px.items() if y < 4 or s.lay}), s.x, s.y, shadow=False, z=s.z if s.fan is not None or not s.follow else -3)
+    def swept(s):                                       # looking up or down: the stem comes round low over the grass, its ribs lie as the ground lies
+        k = s.fan; s.fan += 1; R = s.L; g0, g1 = -20 * s.lay, 96 * s.lay; q = min(1, (k + 1) / 3); now = lerp(g0, g1, q) - (0, 6, 3, 5)[k % 4] * (k > 2) * s.lay; old = lerp(g0, g1, max(0, (k - 2) / 5)); T = ('wu', 'nb', 'wg')[s.l - 1]; air = {}
+        s.tip = (math.cos(math.radians(now)) * R * .95, math.sin(math.radians(now)) * R * .7 - 5 * (1 - q))
+        if k > 7: return air
+        for x in range(-R // 3, R + 1):
+            for y in range(-R, R + 1):
+                r = math.hypot(x, y / .72) / R; g = math.degrees(math.atan2(y / .72, x)); u = (g - old) / ((now - old) or 1)
+                if .97 - .5 * min(1, max(0, u) * 1.7) ** .7 < r < .97 and 0 <= u <= 1 and soft(round(r * R * .5) + 50, g / 26 + 50, s.seed) > .5 - .22 * u - .2 * (r - .5) + .025 * k: air[x, y] = 'W' if r > .91 and u > .35 else T[1] if u > .4 else T[0]
+        air = ink(air)
+        for i in range(3): a = math.radians(lerp(old, now, (i + .5) / 3)); p = math.cos(a) * R * .93, math.sin(a) * R * .67; air.update(ink(cane(((0, 0), (p[0] * .5 + 4, p[1] * .5 - 5), p), 1.8, ('ouw', 'ybn', 'guw')[s.l - 1], 0, 1, raw=True)))
+        return air
 def hole(c, x, y, level, n=100):                        # torn turf round a stem, its roots showing
     R = (5, 6, 8)[level - 1]; r = random.Random(round(x)); px = {(a, b): 'w' if math.hypot(a, b * 2) / R + soft(a + 9, b, 3) * .5 < .8 else 'u' for a in range(-R - 2, R + 3) for b in range(-R // 2 - 1, R // 2 + 2) if math.hypot(a, b * 2) / R + soft(a + 9, b, 3) * .5 < 1.15}
     for i in range(4): a = r.uniform(0, 6.3); px.update({(round(math.cos(a) * q + math.sin(q)), round(math.sin(a) * q * .5)): 's' if level != 2 else 'y' for q in range(2, R + 3)})
     [px.setdefault((a, b - 1), 'g') for a, b in list(px)]; fx(c, n, lambda sc, k: sc.flat(Cell({p: v for p, v in px.items() if k < n - 16 or kept(p[0], p[1], (n - k) / 16)}), x, y))
 def whip(h, C, far_=0, power=4.6):                      # let go: the fan, then what the level does with the cane
     c, l = h.c, h.l; C.let(); yield; yield; R = C.L + 6 + far_
-    G = [g for g in c.foes if not g.hidden and -8 < (g.x - C.x) * h.f < R and abs(g.y - C.y) < 13]; c.jolt = 3 + l; c.stop = 2
-    for g in G: g.hit(power * h.f, 0, 1.5, 26, scrap=False); scrap(c, g.x, g.y, 9, l, 0, 6 + 2 * l, 2.4)
+    G = [g for g in c.foes if not g.hidden and (-8 < (g.x - C.x) * h.f < R and abs(g.y - C.y) < 13 if not C.lay else abs(g.x - C.x) < R * .8 and -6 < (g.y - C.y) * C.lay < R * .72)]; c.jolt = 3 + l; c.stop = 2
+    for g in G: push(h, g, power, 1.5, 26, scrap=False); scrap(c, g.x, g.y, 9, l, 0, 6 + 2 * l, 2.4)
     if G and G[0].big: c.go(wrapped(G[0], l))
-    for i in range(4 + 5 * l): q = random.random(); c.bit(C.x + C.L * q * h.f, C.y, 6 + 14 * random.random(), .5 * h.f, 0, random.uniform(0, .8), .035, 34, ('gl', 'yW', 'gl')[l - 1], shape='leaf' if l != 2 else 'shard', sway=.5, rest=20, glow=False)
-    x1 = C.x + C.L * h.f; gash(c, C.x + C.L * .7 * h.f, C.y + 1, l, (12, 18, 28)[l - 1], 60)
+    for i in range(4 + 5 * l): q = random.random(); c.bit(C.x + C.L * q * fwd(h)[0], C.y + C.L * q * fwd(h)[1], 6 + 14 * random.random(), .5 * h.f, 0, random.uniform(0, .8), .035, 34, ('gl', 'yW', 'gl')[l - 1], shape='leaf' if l != 2 else 'shard', sway=.5, rest=20, glow=False)
+    x1 = C.x + C.L * h.f; gash(c, C.x + C.L * .7 * fwd(h)[0], C.y + 1 + C.L * .7 * fwd(h)[1], l, (12, 18, 28)[l - 1], 60)
     def after():
         if l == 1:
             C.gone = True
             for i in range(4): c.pieces.append(Piece(ink({(a, b): 'sou'[b + 1] for a in range(-4, 4) for b in (-1, 0, 1)}), C.x + (8 + 6 * i) * h.f, C.y, 6, (1.2 + .6 * i) * h.f, random.uniform(-.4, .4), 1.6 + .5 * i, .24, .2, rest=26))
         if l == 2:
-            C.gone = True; c.pieces.append(Piece(ink({(a, b): 'ouw'[b + 1] for a in range(-9, 8) for b in (-1, 0, 1)} | {(-9, 0): 'e', (4, -1): 'W'}), C.x, C.y, 4, 3.4 * h.f, 0, 2.9, .24, .3, rest=34)); curls(c, C.x + C.L * h.f, C.y, 5, 3); later(c, 16, lambda: c.thud(C.x + 44 * h.f, C.y, .8))
+            C.gone = True; c.pieces.append(Piece(ink({(a, b): 'ouw'[b + 1] for a in range(-9, 8) for b in (-1, 0, 1)} | {(-9, 0): 'e', (4, -1): 'W'}), C.x, C.y, 4, 3.4 * fwd(h)[0], 3 * fwd(h)[1], 2.9, .24, .3, rest=34)); curls(c, C.x + C.L * fwd(h)[0], C.y + C.L * fwd(h)[1], 5, 2); later(c, 16, lambda: c.thud(C.x + 44 * fwd(h)[0], C.y + 40 * fwd(h)[1], .8))
         if l == 3: C.fan = None; C.want = None; C.tip = (C.L * .8, 0); wall(c, x1 - 18 * h.f, C.y, 28, h.f, up=30); later(c, 46, lambda: setattr(C, 'gone', True))
     later(c, 9, after); return G
 def wrapped(g, l):                                      # the big one: it winds round his shins and he stands
     t0 = g.c.t; T = ('sou', 'Wyb', 'guw')[l - 1]
-    def on(_): k = g.c.t - t0; return ink({(x, -4 - 4 * j + round(1.6 * math.sin(x * .5 + j * 2))): T[(x // 3 + j) % 3] for j in range(1 + l) for x in range(-9, min(10, -9 + k * 5 - j * 6))}) if k < 44 else {}
+    def on(_): k = g.c.t - t0; return ink({(x, b - 4 - 4 * j + round(1.6 * math.sin(x * .5 + j * 2))): T[b] for j in range(1 + l) for x in range(-11, min(12, -11 + k * 5 - j * 6)) for b in (0, 1)}) if k < 44 else {}
     g.over.append(on); way, g.way = g.way, None; g.lean = .1
     for k in range(44): g.stunned = 0; g.held_ = True; yield
     g.held_ = False; g.lean = 0; g.way = way; scrap(g.c, g.x, g.y, 6, l, 0, 6)
 def rip(h, seed=1, tapped=True):                        # c 1: low in with the hook, up with a stem beside the foe
-    c, W, l = h.c, h.weapon, h.l; tapped and keys.tap('light'); W.smear = rootband(l)
-    yield from h.play(B('back', 0, 4, ang=58, how='both', way=-1), B('back', 0, 2, ang=66, hand=(-1, 1)), B('back', 1, 1, ang=20, smear=True, go=4, how='line')); C = Cane(c, h.x + FOOT[l - 1] * h.f, h.y + 2, l, h.f, seed=seed); C.rise()
-    for g in ahead(c, W.reach + 8): g.hit(1.2, 0, 1.4, 22, cut=-60); flakes(c, g.x, g.y, 8, l, 1, 4)
+    c, W, l = h.c, h.weapon, h.l; tapped and keys.tap('light'); W.smear = None
+    yield from h.play(B('back', 0, 4, ang=58, how='both', way=-1), B('back', 0, 2, ang=66, hand=(-1, 1)), B('back', 1, 1, ang=20, smear=True, go=4, how='line')); C = Cane(c, *P(h, FOOT[l - 1], 2 if h.dir not in ('up', 'down') else -7), l, h.f, seed=seed); C.rise()
+    for g in front(h, W.reach + 8, 14): push(h, g, 1.2, 1.4, 22, cut=-60); flakes(c, g.x, g.y, 8, l, 1, 4)
     c.stop = 1; c.jolt = 2; yield from h.play(B('back', 1, 2, ang=-46, smear=True, how='line'), B('back', 2, 3, ang=-72, back=True), B('back', 3, 3, ang=-60)); return C
-def rootband(level):
-    T = ('ogw', 'ybu', 'sgw')[level - 1]
-    def tone(k, w, x, y):
-        if w < .78 - .3 * k or k < .15 or soft(x * 1.5, y * 1.5, 7) > .6 + .4 * k: return
-        return T[0] if w > .86 else T[1] if w > .66 else T[2]
-    return tone
 def drag(h, C, n=6):                                    # c 2: hooked at its head, bent back past his hip
     c, W, l = h.c, h.weapon, h.l; keys.tap('light'); W.smear = None; yield from h.play(B('drag', 0, 3, ang=-30, how='both', way=1)); x0, _, u0 = C.x + C.tip[0] * h.f, 0, -C.tip[1]; t0 = c.t
     def hold(): x, _, up = h.tip(); k = min(1, (c.t - t0) / 3); return lerp(x0, x, k), lerp(u0, up, k)
     C.follow = hold
-    for g in ahead(c, W.reach + 6): g.hit(-.5, 0, 0, 24, cut=20); flakes(c, g.x, g.y, 9, l, -1, 4)
+    for g in front(h, W.reach + 6, 14): push(h, g, -.5, 0, 24, cut=20); flakes(c, g.x, g.y, 9, l, -1, 4)
     yield from h.play(B('rip_back', 1, 3, ang=-70, how='line', go=-2), B('back_reap', 2, n, ang=-158, go=-3, how='out', back=True)); h.tremble = 1; yield from h.play(B('back_reap', 2, 3, ang=-164, back=True)); h.tremble = 0
 def free(h, C, far_=0, power=4.6):                      # c 3: the chop at its foot
-    c, W, l = h.c, h.weapon, h.l; keys.tap('light') if not far_ else keys.let('light'); C.follow = None; W.smear = rootband(l); c.go(whip(h, C, far_, power)); yield from h.play(B('cleave', 1, 2, ang=14, smear=True, go=5, how='line', way=1), B('cleave', 2, 5, ang=24), B('cleave', 3, 5, ang=30, how='both'))
+    c, W, l = h.c, h.weapon, h.l; keys.tap('light') if not far_ else keys.let('light'); C.follow = None; W.smear = None; c.go(whip(h, C, far_, power)); yield from h.play(B('cleave', 1, 2, ang=14, smear=True, go=5, how='line', way=1), B('cleave', 2, 5, ang=24), B('cleave', 3, 5, ang=30, how='both'))
 def back_off(h, C, n=3):                                # c held: he walks backwards, the bow grows
     c, l = h.c, h.l; keys.press('light', n); h.weapon.smear = None; C.L = round(C.L * 1.0)
     for j in range(n):
@@ -548,7 +655,7 @@ def loose(c, C, h, dist):                               # let go it flies: the c
     fx(c, 40, d)
 def ball(level, seed=2):                                # earth and roots
     R = (5, 6, 9)[level - 1]; px = {}
-    for i in range(9 + 2 * level): a = i * 2.4; [px.__setitem__((round(math.cos(a) * q + math.sin(q * .9)), round(math.sin(a) * q)), 's' if q > R * .8 else 'o') for q in range(R + 4)]
+    for i in range(5 + level): a = i * 2.4; [px.__setitem__((round(math.cos(a) * q + math.sin(q * .9)), round(math.sin(a) * q)), 'w' if (q + i) % 5 else 'k') for q in range(R + 3)]
     for x in range(-R, R + 1):
         for y in range(-R, R + 1):
             d = math.hypot(x, y) / R + (soft(x + 30, y + 30, seed) - .5) * .5
@@ -560,20 +667,14 @@ def wrench(h, tapped=True):                             # c heavy: hook under, h
     for i in range(8): h.ang = 32 - i * 1.5; h.tremble = 1; h.act, h.i, h.held = 'rip_back', 1, True; i % 3 == 0 and c.burst('dirt', C.x, C.y, 1, 4, 1.4, lift=1.6, shape='chip', rest=24, glow=False); yield
     h.tremble = 0; C.gone = True; c.thud(C.x, C.y, .7); R = (12, 16, 24)[l - 1]; lag = [h.ang] * 5; bl = ball(l)
     def tow(h_):
-        lag.append(h_.turned(h_.ang)); a, b = math.radians(lag[-1]), math.radians(lerp(lag[-1], lag[-3], .8)); hx, hy = h_.hand(); r = W.reach - 2; x0, y0 = hx + math.cos(a) * r, hy + math.sin(a) * r; x1, y1 = x0 + math.cos(b) * R, y0 + math.sin(b) * R; y1 = min(y1, 1 + h_.lift); st = stem(l, ((0, 0), ((x1 - x0) / 2, (y1 - y0) / 2 - 3), (x1 - x0, y1 - y0)), 5)
+        lag.append(h_.turned(h_.ang)); a, b = math.radians(lag[-1]), math.radians(lerp(lag[-1], lag[-3], .8)); hx, hy = h_.hand(); r = W.reach - 2; x0, y0 = hx + math.cos(a) * r, hy + math.sin(a) * r; x1, y1 = x0 + math.cos(b) * R, y0 + math.sin(b) * R; y1 = max(min(y1, 1 - R * .3 + h_.lift), 26 - h_.y); (x1, y1) = (W.land, -R * .35) if W.land is not None else (x1, y1); y0 = max(y0, 12 - h_.y); st = stem(l, ((0, 0), ((x1 - x0) / 2, (y1 - y0) / 2 - 3), (x1 - x0, y1 - y0)), 5)
         W.at = (x1, y1); return {**{(p + round(x0), q + round(y0)): v for (p, q), v in st.items()}, **{(p + round(x1), q + round(y1)): v for (p, q), v in bl.items()}}
-    W.extra = tow; W.smear = clodband(l); W.reach += R; yield from h.play(B('chop', 0, 6, ang=-112, how='both', back=True, way=1, smear=True), B('chop', 0, 4, ang=-138, back=True), B('chop', 1, 3, ang=8, smear=True, go=8, how='into')); W.reach -= R
-    x, y = h.x + W.at[0], h.y + 1; W.extra = None; c.stop = 3; c.jolt = 6; c.thud(x, y, 1 + .25 * l); hole(c, x, y, 3 if l > 1 else 2, 70); c.burst('uuwo', x, y, 6, 12 + 6 * l, 2.4, lift=2.8, shape='chip', rest=36, streak=0, glow=False); scrap(c, x, y, 8, l, -90, 10, 2)
-    for g in near(c, x, y, 20 + 4 * l, 14): g.hit(2.4 * (1 if g.x > h.x else -1), 0, 2.2, 32, spin=10); g.sq = .8; later(c, 4, lambda g=g: setattr(g, 'sq', 1))
-    if l == 3: wall(c, x - 20, y, 54, up=34)
+    W.land = None; W.extra = tow; W.smear = None; W.reach += R; yield from h.play(B('chop', 0, 6, ang=-112, how='both', back=True, way=1, smear=True), B('chop', 0, 4, ang=-138, back=True), B('chop', 1, 3, ang=8, smear=True, go=8, how='into')); W.reach -= R
+    G0 = front(h, W.reach + R + 26, 14)[:1]; W.land = (G0[0].x - h.x - 2 * h.f) if G0 else W.at[0]; x, y = h.x + W.land, h.y + 1; c.stop = 3; c.jolt = 6; c.thud(x, y, 1 + .25 * l); hole(c, x, y, 3 if l > 1 else 2, 70); c.burst('uuwo', x, y, 6, 12 + 6 * l, 2.4, lift=2.8, shape='chip', rest=36, streak=0, glow=False); scrap(c, x, y, 8, l, -90, 10, 2)
+    H = near(c, x, y, 20 + 4 * l, 14); [(g.hit(0, 0, 0, 32), setattr(g, 'sq', .6)) for g in H]
+    if l == 3: wall(c, x - 16, y - 4, 54, up=30)
     elif l == 2: curls(c, x, y, 6, 7, -90)
-    yield from h.play(B('chop', 2, 6, ang=20), B('chop', 3, 6, ang=4, how='both')); W.smear = None
-def clodband(level):
-    T = ('ouw', 'yuw', 'guw')[level - 1]
-    def tone(k, w, x, y):
-        if w < .84 - .22 * k or k < .1 or soft(x * 1.2, y * 1.2, 9) > .52 + .45 * k: return
-        return T[0] if w > .93 else T[1] if w > .8 else T[2]
-    return tone
+    x0 = h.x + W.land; yield from h.play(B('chop', 2, 5, ang=18)); W.extra = None; [(setattr(g, 'sq', 1), g.hit(2.4 * h.f, 0, 2.2, 26, spin=10)) for g in H]; q = Cell(bl); fx(c, 26, lambda sc, k: (k < 20 or k % 4 > 1) and sc.put(q, x0, y, lift=R * .35, z=-1)); yield from h.play(B('chop', 2, 2, ang=18), B('chop', 3, 6, ang=4, how='both'))
 def every(h, spots):                                    # c charge: one stem after the other bent back, then all let go
     c, W, l = h.c, h.weapon, h.l; n = 3; keys.press('heavy', n); W.smear = None; CS = []; per = -(-len(spots) // n)
     for j in range(n):
@@ -585,7 +686,7 @@ def every(h, spots):                                    # c charge: one stem aft
         for _ in range(4): scrap(c, CS[-1].x, CS[-1].y, 3, l, -90, 1, 1); yield
     for _ in range(9): yield
     h.tremble = 0; keys.let('heavy')
-    for i, C in enumerate(CS): C.follow = None; C.L += 6; c.go(whip(h, C, 14, 6.4))
+    for i, C in enumerate(CS): C.follow = None; C.tall = .72; c.go(whip(h, C, 14, 6.4))
     yield from h.play(B('cleave', 1, 2, ang=14, go=7, how='line', way=1), B('cleave', 2, 8, ang=22), B('cleave', 3, 6, ang=30, how='both'))
 # ---- scenes
 def film(c, go, most):                                  # as long as his own script; the last action must stand 15 frames before the loop
@@ -598,61 +699,90 @@ def arms(level):
         keys.say(('BILLHOOK: IRON, RUST, A THONG', 'WIRE SLASHER: THE LOOSE END SPRINGS', 'SAW BACK: THE BRAMBLE GROWS ON IT')[level - 1]); h.ang = A[0]; W.bright = 0
         yield from h.carry(20, 'idle', A[0], 0, A[1], A[2]); keys.stick(1); yield from h.carry(24, 'move', A[0], 1.3, A[1], A[2]); yield from h.carry(18, 'run', R[0], 3.2, R[1], R[2], 3); keys.stick(); h.x = round(h.x); yield from h.carry(24, 'idle', A[0], 0, A[1], A[2])
     return film(c, go, 90)
-def a_light(level):
-    c = Field2(); h = Hedger(c, 40, 62, level); a = Mob(c, 80, 62, 'crab'); b = Mob(c, 128, 63, 'skeleton'); d = None; come(a, h, 20, .8); come(b, h, (31, 40, 40)[level - 1], .7)
+def a_updown(level):
+    c = Field2(); h = Hedger(c, 88, 62, level, 'up'); a = Mob(c, 88, 38, 'crab'); b = Mob(c, 91, 14, 'imp'); d = Mob(c, 88, 92, 'crab')
     def go():
-        nonlocal d
-        keys.say('A DULL EDGE STOPS IN THE FIRST BODY'); yield from h.stand(9); yield from hack(h); keys.say('THE HOOK TEARS IT OUT'); yield from tear(h); keys.say('THE DRAW CUT WHETS IT, HILT TO TIP'); yield from draw_cut(h); yield from h.away(); yield from h.stand(5)
-        keys.say('BRIGHT: IT GOES THROUGH EVERYONE'); b.way = None; yield from bright_cut(h, 0); yield from bright_cut(h, 1); yield from bright_cut(h, 2, kill=True); yield from h.away(); d = Mob(c, -8, 62, 'wolf', 'right'); come(d, h, 17, 1.7); yield from h.stand(12)
-        keys.say('A BLOW HE TAKES RUSTS IT AGAIN'); yield from bitten(d, h); d.way = None; h.dir = 'left'; yield from h.stand(5)
-        keys.say('LIGHT HELD: THE STONE, A THIRD A STROKE'); keys.press('light', 3); h.dir = 'right'; d.way = lambda: (h.x - 34, h.y); d.speed = .5; yield from whet(h, 3, gap=8); keys.let('light'); h.dir = 'left'; h.own = None; h.ang = -40; d.way = None; yield from bright_cut(h, 0, None, True); yield from h.away(); yield from h.stand(18, 'right')
+        keys.say('LOOKING UP: DULL, THEN BRIGHT'); keys.stick(0, -1); yield from h.stand(4, 'up'); keys.stick(); yield from hack(h, 4); yield from tear(h); yield from draw_cut(h); yield from bright_cut(h, 0, kill=True, haul=b); yield from h.away(); keys.stick(0, 1); yield from h.go(0, -14); keys.stick(); h.weapon.bright = 0
+        keys.say('LOOKING DOWN, THE SAME'); d.y = h.y + 21; h.dir = 'down'; yield from hack(h, 4); yield from tear(h); yield from draw_cut(h); yield from bright_cut(h, 0, kill=True); yield from h.away(); yield from h.stand(15, 'down')
+    return film(c, go, 150)
+def a_light(level):
+    c = Field2(); h = Hedger(c, 34, 62, level); a = Mob(c, 80, 62, 'crab'); b = Mob(c, 128, 63, 'skeleton'); come(a, h, 19 + level, .8); come(b, h, (34, 86, 48)[level - 1], .7)
+    def go():
+        keys.say('A DULL EDGE STOPS IN THE FIRST BODY'); yield from h.stand(8); yield from hack(h); keys.say('THE HOOK TEARS IT OUT'); yield from tear(h); keys.say('THE DRAW CUT WHETS IT, HILT TO TIP'); yield from draw_cut(h); yield from h.away(); a.way = b.way = None; yield from h.stand(4)
+        keys.say(('BRIGHT: IT GOES THROUGH TWO', 'BRIGHT: ITS BURR HAULS IN THE NEXT', 'BRIGHT: THE SAW GOES THERE AND BACK')[level - 1])
+        if level == 1: yield from bright_cut(h, 0); yield from bright_cut(h, 1); yield from bright_cut(h, 2, kill=True)
+        elif level == 2: yield from bright_cut(h, 0, haul=b); yield from h.play(B('broad_sweep', 3, 6, ang=-50)); yield from bright_cut(h, 2, kill=True)
+        else: yield from bright_cut(h, 0); yield from bright_cut(h, 2, kill=True)
+        yield from h.away(); d = Mob(c, -8, 62, 'wolf', 'right'); come(d, h, 25, 2.2); yield from h.stand(10); keys.say('A BLOW HE TAKES RUSTS IT AGAIN'); h.dir = 'left'; d.x = min(d.x, h.x - 25); yield from bitten(d, h, 4); d.way = None; yield from h.stand(3)
+        keys.say('LIGHT HELD: THE STONE, A THIRD A STROKE'); keys.press('light', 3); d.vx = -3; h.dir = 'right'; d.way = lambda: (h.x - 38, h.y); d.speed = .5; yield from whet(h, 3, gap=9); keys.let('light'); h.dir = 'left'; h.own = None; h.ang = -40; d.way = None; yield from bright_cut(h, 0, None, True); yield from h.away(); yield from h.stand(17, 'right')
     return film(c, go, 210)
 def a_heavy(level):
-    c = Field2(); h = Hedger(c, 34, 62, level); a = Mob(c, 74, 62, 'crab'); b = Mob(c, 112, 63, 'wolf'); come(a, h, 19, .7); come(b, h, 44, .5)
+    c = Field2(); h = Hedger(c, 30, 62, level); a = Mob(c, 74, 62, 'crab'); b = Mob(c, 118, 63, 'wolf'); come(a, h, 19 + level, .8); come(b, h, (40, 84, 50)[level - 1], .5)
     def go():
-        keys.say('DULL, THE CHOP STICKS'); yield from h.stand(10); yield from chop(h); keys.say('LIGHT: THE DRAW CUT WHETS IT'); yield from draw_cut(h); yield from h.play(B('sweep', 0, 3, ang=-40, how='both')); keys.say('BRIGHT, IT FALLS THROUGH ALL OF THEM'); yield from chop(h); yield from h.away(); a.wreck(1.4); yield from h.stand(12)
-        e = Mob(c, 172, 58, 'crab'); g = Mob(c, 186, 66, 'imp'); [come(q, h, r, .9) for q, r in ((b, 30), (e, 46), (g, 62))]; h.weapon.bright = 0; keys.say('HEAVY HELD: THREE STROKES, ONE FLAT CUT'); yield from charge_a(h); yield from h.stand(26)
+        keys.say('DULL, THE CHOP STICKS'); yield from h.stand(8); yield from chop(h); keys.say('LIGHT: THE DRAW CUT WHETS IT'); yield from draw_cut(h); a.way = b.way = None; keys.say(('BRIGHT, IT FALLS THROUGH TO THE TURF', 'BRIGHT, AND THE BURR HAULS ONE IN', 'BRIGHT, AND A HEDGE STANDS IN THE CUT')[level - 1]); yield from chop(h, b); yield from h.away(); a.wreck(1.4); b.hidden or b.wreck(1.4); yield from h.stand(8)
+        f = [Mob(c, 184 + 20 * i, y, k) for i, (y, k) in enumerate(((62, 'wolf'), (55, 'crab'), (70, 'imp')))]; h.weapon.bright = 0; keys.say('HEAVY HELD: THREE STROKES, ONE FLAT CUT')
+        def meet(): [come(g, h, d, s) for g, d, s in zip(f, (24, 40, 58) if level != 2 else (26, 44, 100), (4.4, 4.6, 5))]
+        yield from charge_a(h, f[2], meet); yield from h.stand(24)
     return film(c, go, 210)
-def b_light(level):
-    c = Field2(); h = Hedger(c, 34, 60, level); a = Mob(c, 78, 60, 'crab'); b = Mob(c, 168, 52, 'wolf'); come(a, h, 21, .8)
+def passing(c, F, h):                                   # the hedge lets him through: it sways, twigs and leaves brush off
+    for k in range(14):
+        if abs(h.x - F.at(h.y)) < 12 and k % 3 == 0: F.hit(8); scrap(c, h.x, h.y + 1, 10, F.level, random.uniform(0, 360), 3, 1.2)
+        yield
+def hack2(h):                                           # one plain light with the flat, for him who stands there
+    c = h.c; keys.tap('light'); yield from h.play(B('swing', 0, 3, ang=-125, how='both', way=1), B('swing', 1, 1, ang=-60, go=3, how='line')); plates(h, -60, 14, .8, 2); yield from h.play(B('swing', 1, 1, ang=-4, go=3, how='line')); c.stop = 2; c.jolt = 2
+    for g in front(h, h.weapon.reach + 10)[:1]: push(h, g, 2, 1, 24, cut=60); scrap(c, g.x, g.y, 9, h.l, away_(h), 6)
+    yield from h.play(B('swing', 2, 3, ang=10), B('swing', 3, 3, ang=16))
+def held_row(c, h, n, w, x0, foes, big=False):          # the held light lays a row beside his way, he steps through it, the held heavy fells it on who comes
+    keys.say('LIGHT HELD LAYS THE ROW'); keys.stick(-1)
+    if abs(h.x - x0) > 4: yield from h.go(x0 - h.x, 0, True)
+    keys.stick(1); h.dir = 'right'; f = [Mob(c, 190 + 14 * i, h.y + 14 + 3 * (i % 2), k) for k, i in foes]; yield from along(h, n, -9, w); yield from h.away(); F = row(c.row); mid = F.x + F.L / 2
+    for i, g in enumerate(f): g.speed = 3.2; g.way = lambda i=i, g=g: (mid + (i - (len(f) - 1) / 2) * 26, F.y + 15 + (i % 2) * 2)
+    keys.say('ONLY HE CAN PASS IT'); keys.stick(-1, -1); F.hit(12); yield from h.go((mid - h.x) * .5, -10, True); yield from h.go(mid - h.x, F.y - 7 - h.y, True); keys.stick(); keys.say('HEAVY HELD: HE CUTS THE TIES'); h.dir = 'down'; c.go(push_at(f, F)); q = fell(h, F, f); yield from q; keys.say('THE WHOLE ROW FELL ON THEM'); yield from h.away()
+def push_at(f, F):                                      # they lean on it from below and it shakes
+    while not F.down:
+        if any(abs(g.y - F.y) < 18 for g in f) and F.c.t % 8 == 0 and F.tilt > -12: F.hit(6)
+        yield
+def b_updown(level):
+    c = Field2(); h = Hedger(c, 88, 60, level, 'up'); a = Mob(c, 88, 38, 'crab'); b = Mob(c, 88, 90, 'crab')
     def go():
-        keys.say('A STAKE ON THE NEAR SIDE'); yield from h.stand(12); yield from lay(h, 0); keys.say('A STAKE ON THE FAR SIDE'); yield from lay(h, 1); keys.say('THE THIRD SMEAR STAYS: IT IS THE HEDGE'); F = yield from lay(h, 2); yield from h.away(); b.speed = 1.6; b.way = lambda: (F.at(b.y) + 13, b.y); c.go(press(b, F, 60)); a.wreck(1.2); keys.say('WHO COMES FROM BEHIND IT IS HELD OFF'); yield from h.stand(38); F.leave(); b.way = None
-        keys.say('LIGHT HELD: HE WEAVES ALONG HIS WAY'); keys.stick(-1); yield from h.go(-24, 14); keys.stick(1); h.dir = 'right'; b.way = lambda: (h.x + 16, h.y - 20); b.speed = 1.2; R = yield from along(h, (2, 3, 4)[level - 1]); keys.stick(); yield from h.away(); [c.go(press(b, q, 24)) for q in R[-1:]]; R[-1].at = lambda y: b.x - 6; yield from h.stand(16); [q.leave(i * 3) for i, q in enumerate(R)]; b.way = None; yield from h.stand(22)
+        keys.say('LOOKING UP: STAKE, STAKE, ROD'); keys.stick(0, -1); yield from h.stand(5, 'up'); keys.stick(); yield from lay(h, 0); yield from lay(h, 1); F = yield from lay(h, 2); yield from h.away(); a.y = max(a.y, 24); yield from h.stand(5, 'up'); a.wreck(1.2); F.leave(4); keys.stick(0, 1); yield from h.go(0, -10); keys.stick(); keys.say('LOOKING DOWN, THE SAME'); b.y = h.y + 21; h.dir = 'down'; yield from lay(h, 0); yield from lay(h, 1); F = yield from lay(h, 2); yield from h.away(); yield from h.stand(5, 'down'); b.wreck(1.2); F.leave(6); yield from h.stand(24, 'down')
+    return film(c, go, 150)
+def b_light(level):
+    c = Field2(); h = Hedger(c, 26, 62, level); a = Mob(c, 70, 62, 'crab'); b = Mob(c, 192, 56, 'wolf'); come(a, h, 21, .9)
+    def go():
+        keys.say('A STAKE ON THE NEAR SIDE'); yield from h.stand(9); yield from lay(h, 0); keys.say('A STAKE ON THE FAR SIDE'); yield from lay(h, 1); a.way = None; b.x = 150; keys.say('THE THIRD SMEAR STAYS: IT IS THE HEDGE'); F = yield from lay(h, 2); a.x = min(a.x, F.at(62) - 8); yield from h.away(); a.wreck(1.2); c.go(tries(b, F, level, 0)); keys.say(('THE HURDLE HOLDS HIM OFF', 'THE WIRE FLINGS HIM OFF', 'THE THORNS TEAR HIM')[level - 1]); yield from h.stand((32, 38, 36)[level - 1])
+        keys.say('ONLY HE WALKS THROUGH'); keys.stick(1); F.hit(12); c.go(passing(c, F, h)); yield from h.go(F.at(62) + 14 - h.x, 0); keys.stick(); b.x = max(b.x, h.x + 19); F.leave(6); yield from hack2(h); yield from h.away(); b.wreck(1.3); keys.say('LIGHT HELD: HE WEAVES ALONG HIS WAY'); n = level + 1; h.dir = 'left'; h.x = max(h.x, 28 + n * 26); keys.stick(-1); yield from h.stand(1, 'left')
+        g = Mob(c, h.x - 40, 14, 'imp'); R = []; q = along(h, n); g.way = lambda: (g.x, 38); g.speed = 1.2; yield from q; keys.stick(); yield from h.away(); F2 = c.fence = row(c.row); c.go(tries(g, F2, level, 0, 1)); yield from h.stand(15); F2.leave(0); yield from h.stand(15)
     return film(c, go, 210)
 def b_heavy(level):
-    c = Field2(); h = Hedger(c, 30, 60, level); a = Mob(c, 70, 60, 'crab'); come(a, h, 21, .8)
+    c = Field2(); h = Hedger(c, 26, 64, level); a = Mob(c, 66, 64, 'crab'); come(a, h, 21, .9)
     def go():
-        keys.say('THREE LIGHTS LAY THE HEDGE'); yield from h.stand(5); yield from lay(h, 0); yield from lay(h, 1); F = yield from lay(h, 2); come(a, h, 20, .7); keys.say(('HEAVY: KNOCKED THROUGH, IT BREAKS', 'HEAVY: THE WIRE THROWS HIM BACK', 'HEAVY: THE BLACKTHORN HOLDS HIM')[level - 1]); yield from knock(h); yield from h.away(); a.way = None; yield from h.stand(13); a.wreck(1.4); F.leave(); yield from h.stand(3)
-        keys.stick(-1); yield from h.go(-(h.x - 26)); keys.stick(); h.dir = 'right'; F = Fence(c, h.x + 17, 86, level, (44, 66, 90)[level - 1]); c.fence = F; f = [Mob(c, 176 + 16 * i, y, k) for i, (y, k) in enumerate(((60, 'wolf'), (74, 'crab'), (46, 'imp')))]
-        for g in f: g.speed = 1.7; g.way = lambda g=g: (F.at(g.y) + 13, g.y); c.go(press(g, F, 44))
-        keys.say('HEAVY HELD: HE CUTS THE TIES'); yield from fell(h); keys.say('THE WHOLE ROW FALLS ON THEM'); [setattr(g, 'way', None) for g in f]; yield from h.c.hold(6); yield from h.away(); yield from h.stand(30)
+        keys.say('THREE LIGHTS LAY THE HEDGE'); yield from h.stand(4 if level != 2 else 2); yield from lay(h, 0); yield from lay(h, 1); F = yield from lay(h, 2); a.x = min(a.x, F.at(a.y) - 12); a.way = None; keys.say(('HEAVY: KNOCKED THROUGH, IT BREAKS', 'HEAVY: THE WIRE THROWS HIM BACK', 'HEAVY: THE BLACKTHORN HOLDS HIM')[level - 1]); yield from knock(h, [a])
+        if level == 2: a.vx = 0; keys.say('TO THE NEXT BLOW'); yield from hack2(h)
+        yield from h.away(); yield from h.stand((4, 1, 6)[level - 1]); a.wreck(1.4); F.leave(); yield from h.stand(3); yield from held_row(c, h, 2, (34, 40, 46)[level - 1], 26, (('wolf', 0), ('crab', 1), ('imp', 2))); yield from h.stand(17 if level != 2 else 16, 'down')
     return film(c, go, 210)
 def c_light(level):
     c = Field2(); h = Hedger(c, 42, 62, level); a = Mob(c, 82, 62, 'crab'); b = Mob(c, 176, 63, 'wolf'); come(a, h, (24, 26, 30)[level - 1], .8); come(b, h, 60, .8)
     def go():
         keys.say(('THE HOOK RIPS UP A HAZEL ROD', 'THE HOOK RIPS UP OLD FENCE WIRE', 'THE HOOK RIPS UP A BRAMBLE')[level - 1]); yield from h.stand(12); C = yield from rip(h); keys.say('BENT BACK PAST HIS HIP'); yield from drag(h, C); keys.say('CHOPPED AT ITS FOOT, IT WHIPS'); yield from free(h, C); yield from h.away(); a.way = None; b.way = None; yield from h.stand(24)
-        come(b, h, 40, 1); keys.say('LIGHT HELD: HE BACKS OFF, THE BOW GROWS'); C = yield from rip(h, 6, False); C.follow = None; t0 = c.t; C.want = None; tp = C.tip; C.follow = lambda: (lerp(C.x + tp[0], h.tip()[0], min(1, (c.t - t0) / 5)), lerp(-tp[1], h.tip()[2], min(1, (c.t - t0) / 5))); yield from h.play(B('back_reap', 2, 5, ang=-158, back=True)); yield from back_off(h, C); keys.say('LET GO, IT FLIES'); yield from free(h, C, 10, 5); C.gone = True; loose(c, C, h, (34, 46, 60)[level - 1]); yield from h.away(); b.way = None; yield from h.stand(34)
+        come(b, h, 40, 1); keys.say('LIGHT HELD: HE BACKS OFF, THE BOW GROWS'); C = yield from rip(h, 6, False); C.follow = None; t0 = c.t; C.want = None; tp = C.tip; C.follow = lambda: (lerp(C.x + tp[0], h.tip()[0], min(1, (c.t - t0) / 5)), lerp(-tp[1], h.tip()[2], min(1, (c.t - t0) / 5))); yield from h.play(B('back_reap', 2, 5, ang=-158, back=True)); yield from back_off(h, C); keys.say('LET GO, IT FLIES'); yield from free(h, C, 10, 5); C.gone = True; loose(c, C, h, (34, 46, 60)[level - 1]); yield from h.away(); b.way = None; yield from h.stand(26 if level < 3 else 54)
     return film(c, go, 210)
 def c_heavy(level):
     c = Field2(); h = Hedger(c, 36, 60, level); a = Mob(c, 92, 60, 'crab'); come(a, h, (32, 42, 54)[level - 1], .6)
     def go():
         keys.say('HEAVY: HOOK, WRENCH, THE ROOTS FLAIL'); yield from h.stand(12); yield from wrench(h); yield from h.away(); a.way = None; yield from h.stand(18); a.wreck(1.2); keys.stick(-1); yield from h.go(-(h.x - 40)); keys.stick(); h.dir = 'right'
-        f = [Mob(c, 170 + 14 * i, y, k) for i, (y, k) in enumerate(((58, 'wolf'), (76, 'crab'), (44, 'imp')))]; [come(g, h, 44 + 8 * i, 1.2) for i, g in enumerate(f)]; keys.say('HEAVY HELD: EVERY CANE IN REACH'); o = FOOT[level - 1]; yield from every(h, [(o, 2), (o + 6, 18), (o + 6, -14), (o + 22, 8), (o + 24, -6)][:(3, 3, 5)[level - 1]]); [setattr(g, 'way', None) for g in f]; yield from h.away(); yield from h.stand(34)
+        f = [Mob(c, 170 + 14 * i, y, k) for i, (y, k) in enumerate(((58, 'wolf'), (76, 'crab'), (44, 'imp')))]; [come(g, h, 44 + 8 * i, 1.2) for i, g in enumerate(f)]; keys.say('HEAVY HELD: EVERY CANE IN REACH'); o = FOOT[level - 1]; yield from every(h, [(o, 2), (o + 6, 18), (o + 6, -14), (o + 22, 8), (o + 24, -6)][:(3, 3, 5)[level - 1]]); [setattr(g, 'way', None) for g in f]; yield from h.away(); yield from h.stand(30 if level < 3 else 62)
     return film(c, go, 210)
 def a_big(level):
-    c = Field2(); h = Hedger(c, 40, 62, level); a = Mob(c, 92, 62, 'banger'); b = Mob(c, 164, 63, 'crab'); come(a, h, 25, .6); come(b, h, 62, .8)
+    c = Field2(); h = Hedger(c, 36, 62, level); a = Mob(c, 92, 62, 'banger'); b = Mob(c, 158, 63, 'crab'); come(a, h, 24, .7)
     def go():
-        keys.say('DULL: HIS PLATE STOPS IT'); yield from h.stand(12); yield from hack(h, 4); a.way = None; yield from bitten(a, h, 3); keys.say('THE DRAW CUT WHETS IT ON HIM'); yield from h.go(6); yield from draw_cut(h); keys.say('BRIGHT: IT COMES OUT BEHIND HIM'); yield from bright_cut(h, 0); yield from bright_cut(h, 1); yield from bright_cut(h, 2); yield from chop(h); keys.say('AND THE NEXT ONE BLEEDS TOO'); b.way = None; yield from h.away(); a.wreck(1.8, 16); b.wreck(1.2); yield from h.stand(36)
+        keys.say('DULL: HIS PLATE STOPS IT'); yield from h.stand(10); yield from hack(h, 4); a.way = None; yield from bitten(a, h, 3); a.x = max(a.x, h.x + 24); keys.say('THE DRAW CUT WHETS IT ON HIM'); yield from draw_cut(h); a.vx = 2; keys.say('BRIGHT: IT COMES OUT BEHIND HIM'); yield from bright_cut(h, 0, haul=b); b.way = None; yield from h.play(B('broad_sweep', 3, 5, ang=-50)); keys.say('AND THE NEXT ONE BLEEDS TOO'); yield from bright_cut(h, 2); keys.say('THE CHOP GOES THROUGH BOTH'); yield from chop(h); yield from h.away(); a.wreck(1.6, 16, 1); b.wreck(1.2); yield from h.stand(34)
     return film(c, go, 210)
 def b_big(level):
-    c = Field2(); h = Hedger(c, 30, 60, level); a = Mob(c, 84, 60, 'banger'); come(a, h, 25, .6)
+    c = Field2(); h = Hedger(c, 26, 64, level); a = Mob(c, 82, 64, 'banger'); come(a, h, 26, .7)
     def go():
-        keys.say('THREE LIGHTS, A HEDGE BEHIND HIM'); yield from h.stand(12); yield from lay(h, 0); yield from lay(h, 1); F = yield from lay(h, 2); keys.say('KNOCKED IN, THE WIRE THROWS HIM BACK'); yield from knock(h); a.way = None; keys.say('A BIG ONE WALKS THROUGH, SLOWED'); keys.stick(-1); yield from h.go(-(h.x - 22)); h.dir = 'right'; keys.stick()
-        F.gone = True; F = Fence(c, h.x + 24, 84, level, 66); c.fence = F; a.x = F.at(60) + 24; a.y = 60; a.way = lambda: (F.at(60) + 2, 60); a.speed = .5
-        for k in range(34):
-            if abs(a.x - F.at(60)) < 9: a.speed = .16; a.shake = k % 4 < 2; k % 8 == 0 and (F.hit(8), scrap(c, a.x - 6, a.y, 10, level, 180, 3))
-            yield
-        a.shake = False; keys.say('SO THE ROW FALLS ON HIM'); yield from fell(h); yield from h.away(); a.wreck(1.8, 16); yield from h.stand(34)
+        keys.say('THREE LIGHTS, A HEDGE BEHIND HIM'); yield from h.stand(8); yield from lay(h, 0); yield from lay(h, 1); F = yield from lay(h, 2); a.x = min(a.x, F.at(64) - 13); a.way = None; keys.say('KNOCKED IN, THE WIRE THROWS HIM BACK'); yield from knock(h, [a]); yield from h.away(); a.x = max(a.x, h.x + 22)
+        keys.say('LIGHT HELD LAYS A ROW'); F.leave(); keys.stick(-1); yield from h.go(26 - h.x, -12, True); keys.stick(1); h.dir = 'right'; a.way = lambda: (100, 74); a.speed = .6; yield from along(h, 3, 8, 30); yield from h.away(); F = row(c.row); keys.say('A BIG ONE WADES IN, SLOWED'); keys.stick(-1); yield from h.go(72 - h.x, 0, True); keys.stick(); a.way = lambda: (h.x + 6, F.y + 9); a.speed = 1; yield from h.stand(5, 'down'); keys.say('SO THE ROW FALLS ON HIM'); c.go(push_at([a], F)); yield from fell(h, F, [a]); yield from h.away(); yield from h.stand(19, 'down')
     return film(c, go, 230)
 def c_big(level):
     c = Field2(); h = Hedger(c, 38, 62, level); a = Mob(c, 96, 62, 'banger'); come(a, h, 32, .6)
@@ -660,27 +790,31 @@ def c_big(level):
         keys.say('IT WRAPS A BIG ONE ROUND THE SHINS'); yield from h.stand(12); C = yield from rip(h); yield from drag(h, C); yield from free(h, C); keys.say('HE STANDS A BEAT: TIME FOR THE ROOTS'); yield from wrench(h); yield from h.away(); yield from h.stand(8); keys.say('AGAIN, TILL HE FALLS'); C = yield from rip(h, 5); yield from drag(h, C); yield from free(h, C); yield from h.away(); a.wreck(1.8, 16); yield from h.stand(34)
     return film(c, go, 230)
 def a_fight(level):
-    c = Field2(ground='wheat'); h = Hedger(c, 20, 64, level); a = Mob(c, 92, 64, 'skeleton'); b = Mob(c, 124, 62, 'wolf'); g = Mob(c, 196, 64, 'butcher'); come(a, h, 22, .7); come(b, h, 44, .8)
+    c = Field2(ground='wheat'); h = Hedger(c, 20, 64, level); a = Mob(c, 88, 64, 'skeleton'); b = Mob(c, 124, 62, 'wolf'); g = Mob(c, 200, 64, 'butcher'); come(a, h, 22, .7); come(b, h, 44, .8)
     def go():
-        keys.say('THE WHET, IN THE WHEAT'); keys.stick(1); yield from h.go(24); keys.stick(); yield from hack(h, 2); yield from draw_cut(h); keys.say('BRIGHT: THE SWATH OPENS'); yield from bright_cut(h, 0); come(g, h, 27, 2.1); yield from bright_cut(h, 1, kill=True); yield from h.away(); keys.stick(1); yield from h.go(14, 0, True); keys.stick(); yield from h.stand(3)
-        keys.say('HIS BLOW RUSTS IT'); yield from bitten(g, h, 4); keys.stick(-1); yield from h.roll(-24, 10); keys.stick(); h.dir = 'right'; keys.say('HELD: HE WHETS IT WALKING BACK'); keys.press('light', 3); g.speed = .7; yield from whet(h, 3, gap=6); keys.let('light'); yield from h.play(B('sweep', 0, 2, ang=-60, how='both', way=1)); keys.say('THE CHOP, AND THE HEDGE STANDS'); yield from chop(h); g.way = None; keys.say('THREE STROKES, ONE CUT'); yield from charge_a(h); yield from h.stand(2); g.wreck(2, 18); yield from h.stand(17)
-    return film(c, go, 240)
+        keys.say('THE WHET, IN THE WHEAT'); keys.stick(1); yield from h.go(18); keys.stick(); yield from hack(h, 2); yield from draw_cut(h); a.way = b.way = None; keys.say('BRIGHT: THE SWATH OPENS'); yield from bright_cut(h, 0, kill=True); come(g, h, 25, 3.2); yield from h.away(); keys.say('HIS BLOW RUSTS IT'); yield from h.stand(9); g.x = max(g.x, h.x + 25); g.way = None; yield from bitten(g, h, 4)
+        keys.stick(-1); yield from h.roll(-22, 10); keys.stick(); h.dir = 'right'; keys.say('HELD: HE WHETS IT WALKING'); keys.press('light', 3); yield from h.stand(1); yield from whet(h, 3, gap=6); keys.let('light'); h.own = None; g.speed = 2; g.way = lambda: (h.x + 26, h.y); keys.say('THE CHOP, AND THE HEDGE STANDS'); yield from chop(h); g.way = None; g.vx = 5; yield from h.play(B('chop', 3, 3, ang=-10)); keys.say('THREE STROKES, ONE CUT')
+        def meet(): g.speed = 2.6; g.way = lambda: (h.x + 30, h.y)
+        yield from charge_a(h, None, meet, 8); g.way = None; g.wreck(2, 18, 1); yield from h.stand(20)
+    return film(c, go, 230)
 def b_fight(level):
-    c = Field2(ground='heath'); h = Hedger(c, 22, 60, level); a = Mob(c, 80, 60, 'wolf'); b = Mob(c, 178, 50, 'imp'); g = Mob(c, 206, 66, 'ogre'); come(a, h, 21, .9)
+    c = Field2(ground='heath'); h = Hedger(c, 20, 62, level); a = Mob(c, 78, 62, 'wolf'); b = Mob(c, 186, 56, 'imp'); g = Mob(c, 214, 84, 'ogre'); come(a, h, 23, .9)
     def go():
-        keys.say('THE LAID HEDGE, ON THE HEATH'); keys.stick(1); yield from h.go(12); keys.stick(); yield from lay(h, 0); yield from lay(h, 1); F = yield from lay(h, 2); b.speed = 1.6; b.way = lambda: (F.at(50) + 13, 50); c.go(press(b, F, 60)); keys.say('INTO THE THORNS WITH HIM'); yield from knock(h); a.way = None; yield from h.away(); a.wreck(1.4)
-        keys.say('ONLY HE CAN PASS IT'); keys.stick(1); yield from h.roll(64, 12); keys.stick(); h.dir = 'left'; b.dir = 'right'; b.way = None; yield from h.play(B('back', 0, 4, ang=70, how='both', way=-1)); h.weapon.smear = rustband(level); b.x = min(b.x, h.x - 20); keys.tap('light'); yield from h.play(B('back', 1, 2, ang=-40, smear=True, how='line')); b.hit(-2, 0, 1, 20, cut=40); scrap(c, b.x, b.y, 9, level, 180, 8); c.stop = 2; yield from h.play(B('back', 2, 6, ang=-80, smear=True)); yield from h.away(); b.wreck(1.4)
-        F.leave(); g.speed = 1.3; g.way = lambda: (h.x + 60, 66); keys.stick(-1); yield from h.go(-(h.x - 34), 0, True); keys.stick(); h.dir = 'right'; keys.say('A ROW FOR THE BIG ONE'); R = yield from along(h, 2); yield from h.away(); [q.leave(14) for q in R]; keys.stick(); F = Fence(c, h.x + 17, 90, level, 90); c.fence = F; g.speed = 1; g.way = lambda: (F.at(66) + 15, 66); c.go(press(g, F, 40)); keys.say('CUT THE TIES'); yield from fell(h); g.way = None; yield from h.away(); g.wreck(2, 18); yield from h.stand(17)
-    return film(c, go, 240)
+        keys.say('THE LAID HEDGE, ON THE HEATH'); yield from h.stand(5); yield from lay(h, 0); yield from lay(h, 1); F = yield from lay(h, 2); a.x = min(a.x, F.at(62) - 13); a.way = None; b.x = 160; c.go(tries(b, F, level, 0, 2)); keys.say('INTO THE THORNS WITH HIM'); yield from knock(h, [a]); yield from h.away(); a.wreck(1.4)
+        keys.say('ONLY HE CAN PASS IT'); keys.stick(1); F.hit(12); c.go(passing(c, F, h)); yield from h.roll(F.at(62) + 18 - h.x, 11); keys.stick(); b.x = max(b.x, h.x + 18); b.way = None; F.leave(4); yield from hack2(h); yield from h.away(); b.wreck(1.4)
+        h.x = max(h.x, 116); h.dir = 'left'; keys.stick(-1); g.way = lambda: (118, 78); g.speed = 1.1; keys.say('A ROW FOR THE BIG ONE'); yield from along(h, 3, 8, 32); yield from h.away(); F = row(c.row); keys.stick(1); yield from h.go(66 - h.x, 0, True); keys.stick(); g.way = lambda: (h.x + 8, F.y + 11); g.speed = 1.6; keys.say('CUT THE TIES'); c.go(push_at([g], F)); yield from fell(h, F, [g]); yield from h.away(); yield from h.stand(16, 'down')
+    return film(c, go, 230)
+def c_updown(level):
+    c = Field2(); h = Hedger(c, 88, 64, level, 'up'); a = Mob(c, 90, 40, 'crab'); b = Mob(c, 90, 90, 'crab')
+    def chain(f): C = yield from rip(h); yield from drag(h, C); yield from free(h, C); yield from h.away(); f.way = None; yield from h.stand(10); f.wreck(1.2)
+    def go():
+        keys.say('LOOKING UP: RIPPED UP, BENT, LET GO'); keys.stick(0, -1); yield from h.stand(5, 'up'); keys.stick(); yield from chain(a); keys.stick(0, 1); yield from h.go(0, -16); keys.stick(); keys.say('LOOKING DOWN, THE SAME'); b.y = h.y + 23; h.dir = 'down'; yield from chain(b); yield from h.stand(20, 'down')
+    return film(c, go, 150)
 def c_fight(level):
     c = Field2(ground='lawn'); h = Hedger(c, 24, 62, level); a = Mob(c, 108, 62, 'crab'); b = Mob(c, 128, 64, 'wolf'); g = Mob(c, 210, 62, 'lumberjack'); come(a, h, 30, .9); come(b, h, 48, .8)
     def go():
-        keys.say('THE BENT CANE'); keys.stick(1); yield from h.go(26); keys.stick(); C = yield from rip(h); yield from drag(h, C, 3); keys.say('HELD, THE BOW GROWS'); yield from back_off(h, C, 2); yield from free(h, C, 8, 5); C.gone = True; loose(c, C, h, 40); yield from h.away(); keys.say('HOOK AND WRENCH'); yield from wrench(h); yield from h.away(); [q.wreck(1.3) for q in (a, b)]; come(g, h, 30, 2.4); yield from h.stand(6); keys.say('A BLOW TAKEN, A ROLL BACK'); yield from bitten(g, h, 3); g.speed = .5; keys.stick(-1); yield from h.roll(-20, 10); keys.stick(); h.dir = 'right'
+        keys.say('THE BENT CANE'); keys.stick(1); yield from h.go(26); keys.stick(); C = yield from rip(h); yield from drag(h, C, 3); keys.say('HELD, THE BOW GROWS'); yield from back_off(h, C, 1); yield from free(h, C, 8, 5); C.gone = True; loose(c, C, h, 40); yield from h.away(); keys.say('HOOK AND WRENCH'); yield from wrench(h); yield from h.away(); [q.wreck(1.3) for q in (a, b)]; come(g, h, 30, 2.4); yield from h.stand(3); keys.say('A BLOW TAKEN, A ROLL BACK'); yield from bitten(g, h, 3); g.speed = .5; keys.stick(-1); yield from h.roll(-20, 10); keys.stick(); h.dir = 'right'
         f = [Mob(c, 186, 80, 'imp'), Mob(c, 200, 48, 'crab')]; [come(q, h, 52, 1.3) for q in f]; keys.say('EVERY CANE IN REACH'); o = 24; yield from every(h, [(o, 2), (o + 6, 18), (o + 6, -14), (o + 22, 8), (o + 24, -6)]); yield from h.away(); [q.wreck(1.4) for q in f]; g.wreck(2, 18); yield from h.stand(17)
     return film(c, go, 240)
-def facing(level):                                      # for the eye alone: each set's light chain up and down, not on the page
-    c = Field2(); d = ('up', 'down')[level % 2]; h = Hedger(c, 88, 56, 2, d); Mob(c, 88, 56 + (24 if d == 'down' else -24), 'imp')
-    def go(): yield from h.stand(4); yield from hack(h); yield from tear(h); yield from draw_cut(h); yield from h.away()
-    return film(c, go, 90)
-SCENES = dict(arms=arms, a_light=a_light, a_heavy=a_heavy, a_big=a_big, a_fight=a_fight, b_light=b_light, b_heavy=b_heavy, b_big=b_big, b_fight=b_fight, c_light=c_light, c_heavy=c_heavy, c_big=c_big, c_fight=c_fight)
-LEVELS = dict(a_big=(2,), b_big=(2,), c_big=(2,), a_fight=(3,), b_fight=(3,), c_fight=(3,))
+SCENES = dict(arms=arms, a_light=a_light, a_heavy=a_heavy, a_big=a_big, a_fight=a_fight, a_updown=a_updown, b_light=b_light, b_heavy=b_heavy, b_big=b_big, b_fight=b_fight, b_updown=b_updown, c_light=c_light, c_heavy=c_heavy, c_big=c_big, c_fight=c_fight, c_updown=c_updown)
+LEVELS = {**{f"{s}_{k}": (2,) for s in "abc" for k in ("big", "updown")}, **{f"{s}_fight": (3,) for s in "abc"}}

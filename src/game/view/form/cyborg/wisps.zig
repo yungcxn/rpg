@@ -6,6 +6,7 @@ const Layer = @import("../../fight/Layer.zig");
 const Status = @import("../../../entity/Status.zig");
 const Sorted = @import("engine:Sorted.zig");
 const cull = @import("engine:cull.zig");
+const fixed = @import("engine:fixed.zig");
 const arms = @import("arms.zig");
 const cyborg_breath = @import("../../../art/form/cyborg/breath.zig");
 const cyborg_ink = @import("../../../art/form/cyborg/ink.zig");
@@ -34,11 +35,13 @@ pub fn add(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
         const body = view_mob.sprite(game, i);
         var held = body;
         arms.lift(game, i, &held);
-        // none while it flies
-        if (held.y != body.y or !cull.casts_in(body, cam, view)) continue;
+        // none while it flies: on the coils of its spin it still stands
+        const perched = body.y - @round(game.statuses.spin.whirls[i + 1].perch);
+        const flies = held.y != body.y and held.y != perched;
+        if (flies or !cull.casts_in(body, cam, view)) continue;
         if (foes == most_foes) return;
         foes += 1;
-        const at = game.mobs.drawn_at(i);
+        const at = game.mobs.drawn_at(i) - @Vector(2, f32){ 0, body.y - held.y };
         const eye = view_mob.eye.get(game.mobs.kind[i]);
         layer.begin(cam);
         pants(layer.pen(), .{ at[0] + eye[0], at[1] + eye[1] - eye[2] }, left, i);
@@ -72,4 +75,29 @@ test "wisps: one a second left, in their sprites; the last pant ends as the brea
     }
     try t.expect(0 < most[1] and most[1] < most[2] and most[2] < most[3]);
     try t.expect(most[3] <= most_a_foe and most[3] * 3 > most_a_foe * 2);
+}
+
+test "wisps: one without breath pants on the coils of its spin too, up where its mouth is" {
+    const t = std.testing;
+    const test_util = @import("../../../system/test_util.zig");
+    const spun = @import("../../../system/weapon/spun.zig");
+    var buffers: Sorted.Buffers(max_sprites, 0) = .{};
+    var tops: [2]f32 = undefined;
+    for ([_]u8{ 0, 3 }, &tops) |stacks, *top| {
+        var game: Game = Game.init();
+        _ = test_util.mob_target(&game, 60);
+        spun.give(game.make_scene(), 0, .{ .stacks = stacks });
+        for (0..40) |_| game.step(.empty);
+        game.mobs.face[0] = .{ 0, 256 };
+        const at = fixed.px_float(game.mobs.feet(0));
+        game.statuses.breath.left[1] = 40;
+        var sorted = buffers.sorted();
+        add(&sorted, &game, .{ at[0] - 160, at[1] - 90 }, .{ 320, 180 });
+        try t.expect(sorted.n > 3);
+        top.* = at[1];
+        for (sorted.items[0..sorted.n]) |item| top.* = @min(top.*, item.s.y);
+        top.* -= at[1];
+    }
+    errdefer std.debug.print("M {any}\n", .{tops});
+    try t.expect(tops[1] < tops[0] - 6);
 }
