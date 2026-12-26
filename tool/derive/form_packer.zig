@@ -116,6 +116,11 @@ pub fn Packer(comptime pack: type) type {
             };
         }
 
+        // its pictures are of the ground: they are kept as they look off the grass too
+        fn on_ground(sheet: pack.Sheet) bool {
+            return @hasDecl(pack.Sheet, "on_ground") and sheet.on_ground();
+        }
+
         // what looks alike at every level has the first one's file alone
         fn only_one(sheet: pack.Sheet) bool {
             return @hasDecl(pack.Sheet, "at_one_level") and sheet.at_one_level();
@@ -386,6 +391,7 @@ pub fn Packer(comptime pack: type) type {
                         .body = placed.body,
                         .foot = .{ placed.feet_x, placed.feet_up },
                         .layer = @intCast(known.index),
+                        .turf = on_ground(source.of.sheet) and try bodies.add_bare(placed),
                     });
                 }
                 line.frame.first_piece = try once(arena, lists, first);

@@ -12,11 +12,13 @@ const player_look = @import("../../player/look.zig");
 const player_form_zombie = @import("../../player/form/zombie.zig");
 const Lurch = @import("../../system/form/zombie/Lurch.zig");
 const Crows = @import("../../system/form/zombie/Crows.zig");
+const dug = @import("zombie/dug.zig");
 const streak = @import("zombie/streak.zig");
 const sword_drawn = @import("zombie/sword_drawn.zig");
 const sword_smear = @import("zombie/sword_smear.zig");
 const driven = @import("../../fight/form/zombie/driven.zig");
 const door_drawn = @import("zombie/door_drawn.zig");
+const shovel_drawn = @import("zombie/shovel_drawn.zig");
 const key_bias = @import("../key_bias.zig");
 const blink = @import("../blink.zig");
 const cull = @import("engine:cull.zig");
@@ -28,13 +30,15 @@ const Birds = Tables.Of(.crows);
 /// two crows dive at once at most
 const streaks_most = 2 * streak.most;
 pub const max_sprites = 2 * crow_ways.most_birds + 5 + streaks_most + Lurch.marks_most +
-    sword_drawn.max_sprites + door_drawn.max_sprites;
-pub const max_ground = Lurch.marks_most + sword_drawn.max_ground + door_drawn.max_ground;
+    sword_drawn.max_sprites + door_drawn.max_sprites + shovel_drawn.max_sprites;
+pub const max_ground = Lurch.marks_most + sword_drawn.max_ground + door_drawn.max_ground +
+    shovel_drawn.max_ground;
 
 /// what lies and flies apart from him
 pub fn add_field(sorted: *Sorted, game: *const Game) void {
     if (game.runs.driven.awake) sword_drawn.add(sorted, &game.runs.driven);
     if (game.runs.door.awake) door_drawn.add_marks(sorted, &game.runs.door, game.tick);
+    if (game.runs.shovel.awake) shovel_drawn.add_run(sorted, &game.runs.shovel, game.tick);
     add_marks(sorted, &game.lurch);
     add_crows(sorted, &game.crows, game.tick);
 }
@@ -50,18 +54,21 @@ pub fn add(
     if (player.drawn_id() != .zombie) return;
     const now = player_form_zombie.shown(player);
     const at = stored.stand(player_look.sprite_at(player, draw_t));
-    const flip = player.dir == .left;
+    const flip = player_form_zombie.flips(player);
     for (Tables.pieces(now.frame())) |piece| {
         const nudge: f32 = switch (player_form_zombie.layer(now, piece)) {
             .uwake => -0.09,
             .uthorn => -0.06,
             .body => continue,
             .thorn => 0.06,
+            // over what he holds before him
+            .grip => 0.14,
         };
         const drawn = player_form_zombie.placed_piece(piece, at, flip);
         sorted.add_keyed(player_form_zombie.flashed(player, drawn), feet_key + nudge);
     }
     if (player.fighter() == .door) door_drawn.add(sorted, player, at, feet_key, game.tick);
+    if (player.fighter() == .shovel) shovel_drawn.add(sorted, player, at, feet_key, game.tick);
     // out of its rest it is no picture: the pen draws it (add_blade)
     const at_rest = now.at_rest(player_form_zombie.sword_level(player)) orelse return;
     if (player.zombie.out > 0) return;
@@ -90,7 +97,7 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
     sword_drawn.add_blade(sorted, .{
         .blade = player_form_zombie.blade(player, now, game.tick),
         .feet = stored.stand(figure),
-        .flip = player.dir == .left,
+        .flip = player_form_zombie.sword_flips(player),
         .white = player_form_zombie.flashes(player),
         .cam = cam,
         .key = cull.bottom(figure),
@@ -146,7 +153,8 @@ fn add_marks(sorted: *Sorted, lurch: *const Lurch) void {
         const x: f32 = @floatFromInt(mark.at[0]);
         const y: f32 = @floatFromInt(mark.at[1]);
         for (Tables.pieces(frame)) |piece| {
-            const drawn = player_form_zombie.placed_piece(piece, .{ x, y }, mark.flip);
+            const shown = dug.piece(piece, .{ x, y });
+            const drawn = player_form_zombie.placed_piece(shown, .{ x, y }, mark.flip);
             switch (mark.move) {
                 .furrow1, .furrow2 => sorted.add_ground(cell.flat(drawn)),
                 .blot => sorted.add_keyed(cell.unlit(drawn), y + key_bias.shot),

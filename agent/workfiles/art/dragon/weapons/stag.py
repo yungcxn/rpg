@@ -4,7 +4,7 @@ from stag_sky import *
 HIGH = 150
 PICK = 'b'
 SCENES, LEVELS = {}, {}
-PHASES = {('light', 3): 107, ('heavy', 3): 94, ('fight', 3): 14, ('big', 2): 85, ('aside', 2): 72, ('held_right', 1): 38, ('held_right', 2): 72, ('held_right', 3): 27, ('held_left', 1): 38, ('held_left', 2): 72, ('held_left', 3): 27, ('held_up', 1): 11, ('held_up', 2): 58, ('held_up', 3): 33, ('held_down', 1): 75, ('held_down', 2): 85, ('held_down', 3): 20, ('arms_b', 1): 33, ('arms_b', 2): 13, ('arms_b', 3): 27}      # where the flames begin, so that a clip's end meets its start: scratch stag/phase.py
+PHASES = {('light', 3): 92, ('heavy', 3): 99, ('fight', 3): 99, ('big', 2): 4, ('aside', 2): 35, ('held_right', 1): 37, ('held_right', 2): 35, ('held_right', 3): 27, ('held_left', 1): 37, ('held_left', 2): 35, ('held_left', 3): 27, ('held_up', 1): 2, ('held_up', 2): 118, ('held_up', 3): 15, ('held_down', 1): 39, ('held_down', 2): 79, ('held_down', 3): 1, ('arms_b', 1): 40, ('arms_b', 2): 36, ('arms_b', 3): 27}      # where the flames begin, so that a clip's end meets its start: scratch stag/phase.py
 def scene(name=None, *lv):
     def put(fn):
         n = name or fn.__name__
@@ -35,10 +35,10 @@ def held(way):
     def fn(L):
         c = Great(); me = him(c, *HOME[way], L, dir=way); me.i = -1; n = (2, 3, 3)[L - 1]; at = FOES[way](L) if way == 'up' else FOES[way]; fs = crabs(c, *(at[:L] if L > 1 else (NEAR[way],))); C = sky(c, me, L); big = Meet(c, me, L); stand_up(c, big)
         def g():
-            say('held: the clouds meet where he looks'); stick(*WAY[way]); [c.go(b.to(12, full=1.)) for b in C]; yield from wait(8); press('heavy', n); c.go(enter(c, *fs, n=(42, 56, 56)[L - 1])); gather(c, big, C); yield from me.play(pose(me, 'low', 9)); c.go(big.to(16, full=1.)); yield from me.play(pose(me, 'call', 9)); yield from wait(3); stick()
+            say(dict(down='held: the cloud stands beside him', up='held: the shadow lies past his antlers').get(way, 'held: the clouds meet where he looks')); stick(*WAY[way]); [c.go(b.to(12, full=1.)) for b in C]; yield from wait(8); press('heavy', n); c.go(enter(c, *fs, n=(42, 56, 56)[L - 1])); gather(c, big, C); yield from me.play(pose(me, 'low', 9)); c.go(big.to(16, full=1.)); yield from me.play(pose(me, 'call', 9)); yield from wait(3); stick()
             yield from charged(c, me, big, n, L)
             for f in fs: f.held_ = True
-            say('black and quite still'); yield from let_go(c, me, big, L, word='it falls into the shadow'); yield from me.play(pose(me, 'earth', 2, 0, head=(8, 5), chest=(4, 4))); over(c); me.to = 0.; yield from cools(c, me)
+            say('black and quite still'); yield from let_go(c, me, big, L, word='it comes in from the side' if way == 'down' else 'it falls into the shadow'); yield from me.play(pose(me, 'earth', 2, 0, head=(8, 5), chest=(4, 4))); over(c); me.to = 0.; yield from cools(c, me)
         return c.inked(film(c, g()))
     return fn
 for _w in ('right', 'left', 'up', 'down'): scene('held_' + _w)(held(_w))

@@ -100,6 +100,26 @@ class Tips:
     def loose(s):
         T = [q for q in (s.round_(Q[-5:]) for Q in s.T.values()) if sum(math.dist(a, b) for a, b in zip(q, q[1:])) > 12]; s.T = {}
         if T: X = sum(q[-1][0] for q in T) / len(T); wisps(s.c, T, s.me.y, s.me.level, s.c.t, 1 if X > s.me.x else -1)
+def sweep(c, me, far=False, seed=3):               # what a wing that goes across leaves for a moment: its own leather, torn into strips along its way, darker and thinner the older, one line of wind on each finger end
+    T = []; t0 = c.t
+    def d(sc, t):
+        if me.spots and t - t0 < 3: K = me.spots[-1 if len(me.spots) < 2 or not far else 0]; h = me.m['lift']; T.append([(math.hypot(x - 3, y + 24), math.degrees(math.atan2(y + 24, x - 3))) for x, y in (K[1], *K[2:])])
+        if t - t0 > 4 or len(T) < 2: return
+        px = {}; N = 0; late = max(0, t - t0 - 2); H = max(q[1] for q in T[-1][1:]); lo = min(q[1] for q in T[0][1:]); span = max(1, H - lo)
+        for a, b in zip(T, T[1:]):
+            a0, a1 = min(q[1] for q in a[1:]), max(q[1] for q in b[1:]); r0, r1 = max(q[0] for q in a[1:]), max(q[0] for q in b[1:]); i0, i1 = a[0][0], b[0][0]; ends_ = [(u[0], v[0]) for u, v in zip(a[1:], b[1:])]; n = max(1, round(abs(a1 - a0) * r1 / 45))
+            for i in range(n):
+                g = lerp(a0, a1, i / n); k = (i + .5) / n; age = (H - g) / span; R = lerp(r0, r1, k); I = lerp(i0, i1, k) + 5; ca, sa = math.cos(math.radians(g)), math.sin(math.radians(g)); keep = .16 + .8 * age ** .8 + .24 * late
+                for j in range(round(max(0, R - I) * 2)):
+                    r = I + j / 2; v = noise2(math.floor(r / 1.8), 4, seed) * .62 + .38 * noise2(math.floor(r / 1.8), math.floor(g / 9), seed)
+                    if v < keep: continue
+                    x, y = math.floor(3 + ca * r + .5), math.floor(sa * r - 24 + .5)
+                    if y < 0: px[x, y] = 'k' if v - keep < .07 or age > .7 else 'r' if r > R - 9 and age < .45 and not late else 'w'
+                for m, (u, v) in enumerate(ends_[:1 + me.level]):
+                    r = lerp(u, v, k); x, y = math.floor(3 + ca * r + .5), math.floor(sa * r - 24 + .5)
+                    if y < 0 and age < (.8, .5, .62)[m % 3] - .2 * late and noise2(round(g / 6), m, seed) > .2 + .3 * late: px[x, y] = 'W' if age < .4 else 'y'
+        sc.put(Cell(px), me.x, me.y, shadow=False, z=.3)
+    c.each.append(d)
 def blades(c, x, y, n, ang=0., spread=180., power=1.6, R=12, up=1.4, seed=1):      # grass torn off and carried away from him: it turns, drops, lies a moment
     t0 = c.t; B = [(math.radians(ang + ((i + noise2(i, 1, seed)) / n - .5) * 2 * spread), power * (.5 + .8 * noise2(i, 2, seed)), up * (.4 + noise2(i, 3, seed)), i) for i in range(n)]
     S = ({(0, 0): 'g', (1, 0): 'g', (2, -1): 'g', (3, -1): 'n'}, {(0, 0): 'n', (0, -1): 'g', (1, -2): 'g'}, {(0, 0): 'g', (1, 1): 'g', (2, 1): 'n'}, {(0, 0): 'g', (0, 1): 'g', (-1, 2): 'n'})

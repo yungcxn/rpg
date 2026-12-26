@@ -144,9 +144,5 @@ def fan(t, size, level=2, tear=0):                   # thrown off the elbow: sho
     L, w = SIZES[size]; F = Fire(t, 9); k = EASE['out'](min(1, (t + 1) / 3)); F.add(2, 0, w * .4, 1.05)
     for j in range(-2, 3): F.tongue((1, j), j * 31, (L * .95 + 6) * k * (1 - abs(j) * .13), w * .72, 1.08, .3, .08, -j * 16, j, .3)
     return F.out(level if size < 4 else 3, tear)
-def tips(t, ph, ang, L, level=3):                    # what burns on a wrap at rest: two or three short torn points
-    F = Fire(t, int(ph * 7))
-    for j, (o, l, w) in enumerate(((-1.8, .74, 3.2), (.3, 1.05, 3.8), (2, .6, 2.8))): F.tongue((o, 1), ang + o * 7 + 6 * math.sin(t * .6 + ph + j * 2), L * l * (.8 + .3 * noise2(j, t // 5, int(ph * 3))), w, .95, .2, .05, 0, j, .1)
-    return F.out(level)
 def pierced(t, level=2, size=4):                     # a blow stamped through a body: the fire comes out at its back
     F = Fire(t, 3); g = EASE['out'](min(1, (t + 1) / 3)); L, w = SIZES[size]; [F.tongue((0, j * 2.4), j * 21 - 8, (L * 1.2 - abs(j) * 5) * g, w * .85 - abs(j), 1.1, .25, .06, -j * 14 - 10, j, .25) for j in (-2, -1, 0, 1, 2)]; return F.out(3 if level == 3 else 2, max(0, t - 4) / 6)

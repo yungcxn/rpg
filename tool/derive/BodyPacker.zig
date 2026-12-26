@@ -6,6 +6,7 @@ const image = @import("image");
 const art = @import("art");
 const body_runs = @import("engine:sheet/body_runs.zig");
 const layout = @import("engine:shader/layout.zig");
+const palette = @import("palette");
 
 const BodyPacker = @This();
 
@@ -41,6 +42,27 @@ pub fn add(bodies: *BodyPacker, img: png.Rgba, cell: art.Rect, feet: [2]i32) !?P
 pub fn add_far(bodies: *BodyPacker, img: png.Rgba, cell: art.Rect, feet: [2]i32) !?Placed {
     const ink = inked(img, cell) orelse return null;
     return try bodies.boxed(img, cell, feet, .tight(ink));
+}
+
+/// `placed` again with the lawn in it as bare ground, the body after it; false: there is none in it
+pub fn add_bare(bodies: *BodyPacker, placed: Placed) !bool {
+    const body = bodies.list.items[placed.body];
+    const kept: body_runs.Kept = .{ .bodies = bodies.list.items, .runs = bodies.runs.items };
+    var buffer: body_runs.Rows = undefined;
+    const rows = kept.rows(placed.body, &buffer);
+    var px: [most_px * most_px]u8 = undefined;
+    const count = rows.len * tile;
+    var has_lawn = false;
+    for (px[0..count], 0..) |*p, i| {
+        const color: u4 = @truncate(rows[i / tile] >> @intCast(i % tile * 4));
+        p.* = @backingInt(palette.bare_ground[color]);
+        has_lawn = has_lawn or p.* != color;
+    }
+    if (!has_lawn) return false;
+    const twin = try bodies.once(px[0..count], body.w, body.h);
+    // the same picture came in before without its twin
+    if (twin != placed.body + 1) return error.BareTwinApart;
+    return true;
 }
 
 fn boxed(bodies: *BodyPacker, img: png.Rgba, cell: art.Rect, feet: [2]i32, box: Box) !Placed {
@@ -200,6 +222,29 @@ test "frames of one body are one, each with its own feet; ink past the biggest b
     try t.expectEqual(null, try bodies.add(img, cell_at(2), feet));
     for (0..81) |x| img.at(2 * 96 + x, 0).* = image.palette.rgba_of(1);
     try t.expectError(error.BodyTooBig, bodies.add(img, cell_at(2), feet));
+}
+
+test "the lawn in a body turns to bare ground in the one after it, a body without any stays alone" {
+    const t = std.testing;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    var bodies: BodyPacker = .{ .arena = arena.allocator() };
+    const lawn = [3]palette.Color{ .green, .lime, .wine };
+    var px: [tile * tile]u8 = @splat(0);
+    for (px[0..lawn.len], lawn) |*p, color| p.* = @backingInt(color);
+    const turf: Placed = .{ .body = try bodies.once(&px, 1, 1), .feet_x = 0, .feet_up = 0 };
+    try t.expect(try bodies.add_bare(turf));
+    // the same picture once more finds the same pair
+    try t.expect(try bodies.add_bare(turf));
+    try t.expectEqual(2, bodies.list.items.len);
+    const kept: body_runs.Kept = .{ .bodies = bodies.list.items, .runs = bodies.runs.items };
+    var buffer: body_runs.Rows = undefined;
+    const row = kept.rows(turf.body + 1, &buffer)[0];
+    for ([_]palette.Color{ .orange, .sand, .wine }, 0..) |color, x| {
+        try t.expectEqual(@backingInt(color), @as(u4, @truncate(row >> @intCast(4 * x))));
+    }
+    const bare: Placed = .{ .body = turf.body + 1, .feet_x = 0, .feet_up = 0 };
+    try t.expect(!try bodies.add_bare(bare));
 }
 
 test "the last number and the last run step are given out, one more is refused by its name" {

@@ -47,7 +47,7 @@ class Mane(Hair):
         if s.c.t > s.until or me.i % n != n // 2 or not wet or not s.T or me.dir == 'up' or me.full <= .3 or abs(s.throw) > .4: return
         K = [k for k in s.T if s.T[k][-1][1] < -2 and k != 2]
         if K: q = s.T[K[fl(me.i / n) % len(K)]][-1]; me.drip.add(q[0], me.y + 1, -q[1], (.9, 1., 1.15)[me.level - 1], 0, 0, -.1, 1, cb=s.hiss)
-    def hiss(s, p): c = s.c; s.spots.append((fl(p['x']), fl(p['y']), c.t)); c.puff(p['x'], p['y'] + 1, 1, 2.4, 'Wue', 11, vu=.35); c.burst('ember', p['x'], p['y'], 1, 2, .8, lift=1.1, life=9)
+    def hiss(s, p): c = s.c; s.spots.append((fl(p['x']), fl(p['y']), c.t)); c.puff(p['x'], p['y'] + 1, 1, 1.3, 'Wyy', 8, vu=.6); c.burst('ember', p['x'], p['y'], 1, 2, .8, lift=1.1, life=9)
     def burnt(s, sc, t):
         s.spots = [q for q in s.spots if t - q[2] < 34]
         for x, y, t0 in s.spots:

@@ -33,6 +33,29 @@ pub fn by_night(drawn: layout.Sprite, hour: f32) layout.Sprite {
 // under a darker sky the shade alone turns his dark fur to ink
 const dusk_sky = 0.46;
 
+/// what he tore, threw and left behind: it lies and flies apart from him
+pub fn add_field(sorted: *Sorted, game: *const Game) void {
+    const player = &game.player;
+    if (game.runs.claws.awake) add_claws(sorted, game);
+    if (game.runs.jaw.awake) add_marks(sorted, .jawfx, &game.runs.jaw.traces);
+    view_form_wolf_night.add(sorted, &game.runs.night, game.tick);
+    if (game.runs.tree.awake) add_marks(sorted, .treefx, &game.runs.tree.traces);
+    view_form_wolf_tree.add(sorted, &game.runs.tree, player);
+    if (game.runs.bone.awake) add_marks(sorted, .bonefx, &game.runs.bone.traces);
+    view_form_wolf_bone.add(sorted, &game.runs.bone);
+    view_form_wolf_howl.add_field(sorted, &game.runs.howl);
+    if (game.runs.ring.awake) {
+        add_marks(sorted, .ringfx, &game.runs.ring.ways);
+        add_marks(sorted, .ringfx, &game.runs.ring.traces);
+    }
+    view_form_wolf_ring.add(sorted, game);
+    if (game.runs.swap.awake) {
+        add_marks(sorted, .swapfx, &game.runs.swap.traces);
+        view_form_wolf_swap.add(sorted, &game.runs.swap, player, game.tick);
+    }
+    view_form_wolf_change.add(sorted, &game.change);
+}
+
 pub fn add(
     sorted: *Sorted,
     game: *const Game,
@@ -104,29 +127,12 @@ pub fn add(
             }
         }
     }
-    if (game.runs.claws.awake) add_claws(sorted, game);
     if (game.runs.jaw.awake) {
-        add_marks(sorted, .jawfx, &game.runs.jaw.traces);
         const key = feet_key + key_bias.sword_front;
         const level = fight_form_wolf.level_of(player.beast.held.levels, .jaw);
         view_form_wolf_jaw.add_chain(sorted, &game.runs.jaw.chain, level, key);
     }
-    view_form_wolf_night.add(sorted, &game.runs.night, game.tick);
-    if (game.runs.tree.awake) add_marks(sorted, .treefx, &game.runs.tree.traces);
-    view_form_wolf_tree.add(sorted, &game.runs.tree, player);
-    if (game.runs.bone.awake) add_marks(sorted, .bonefx, &game.runs.bone.traces);
-    view_form_wolf_bone.add(sorted, &game.runs.bone);
     view_form_wolf_howl.add(sorted, &game.runs.howl, player, feet_key);
-    if (game.runs.ring.awake) {
-        add_marks(sorted, .ringfx, &game.runs.ring.ways);
-        add_marks(sorted, .ringfx, &game.runs.ring.traces);
-    }
-    view_form_wolf_ring.add(sorted, game);
-    if (game.runs.swap.awake) {
-        add_marks(sorted, .swapfx, &game.runs.swap.traces);
-        view_form_wolf_swap.add(sorted, &game.runs.swap, player, game.tick);
-    }
-    view_form_wolf_change.add(sorted, &game.change);
 }
 
 /// a small foe thrown up is off the ground
@@ -219,6 +225,7 @@ test "a swipe draws its smear before him, a foe carries each claw left in it" {
             var out = room.sorted();
             const player_look = @import("../../player/look.zig");
             const figure = player_look.sprite(&of.player);
+            add_field(&out, of);
             add(&out, of, 0, player_look.drawn(&of.player, figure), 0);
             return out.n;
         }

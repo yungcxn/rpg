@@ -63,7 +63,7 @@ def leaps(c, me, w, sides=False, n=17):
     mix = lambda P, Q, q: {k: tuple(lerp(a, b, q) for a, b in zip(P[k], Q[k])) if isinstance(Q[k], tuple) else lerp(P[k], Q[k], q) for k in Q}
     for i in range(n): u = (i + 1) / n; me.x = x0 + far * f * (.85 * u + .15 * ease01(u)); me.m = mix(A, AIR, ease01(min(1, u * 2.2))) if u < .6 else mix(AIR, LAND, ease01((u - .6) / .4)); me.m['beat'] = .8 - 1.7 * math.sin(math.pi * min(1, u * 1.3)); me.m['lift'] = l0 * (1 - u ** 1.6) + high * math.sin(math.pi * u ** .85); me.shadow_ = u > .3; yield
     me.m['lift'] = 0; me.m['fly'] = 0; me.shadow_ = True; c.jolt = 4; c.thud(me.x + 8 * f, me.y, 1.1); c.lv > 2 and spikes(c, me.x + 14 * f, me.y + 1, 2, 1., HOT[2], life=6)
-    yield from me.play(Key(dict(hip=(0, 4), chest=(4, 9), head=(2, 6), wing=.9, tail=.8, fn=(8, 0), ff=(9, 0), hn=(-2, 0), hf=(-3, 0), hot=2), 2, 3, 'snap'), Key(dict(hip=(0, 5), chest=(2, 9), head=(-3, 2), wing=.7, tail=.4, fn=(6, 0), ff=(7, 0), hot=2), 4, 1))
+    yield from me.play(Key(dict(hip=(0, 4), chest=(4, 9), head=(2, 6), wing=.9, tail=.8, fn=(8, 0), ff=(9, 0), hn=(-2, 0), hf=(-3, 0), hot=2), 2, 3, 'snap'), Key(dict(hip=(0, 5), chest=(2, 9), head=(-3, 2), wing=.7, tail=.4, fn=(6, 0), ff=(7, 0), hot=2), 5, 1))
 def springs(c, me, x):
     """back on his haunches in one low hop: room for the wave he is about to ride"""
     d = (x - me.x) * me.f; yield from me.play(Key(dict(hip=(-3, 5), chest=(-4, 5), wing=.5, tail=-.2, hot=1), 2, 0, 'both'), Key(dict(hip=(-3, 0), chest=(-3, -5), head=(1, 2), wing=1, tail=.5, fn=(6, 3), ff=(8, 4), hn=(3, 2), hf=(4, 3), lift=6, hot=1), 3, d * .6, 'both'), Key(dict(hip=(-3, 5), chest=(-2, 3), wing=.6, tail=.1, fn=(2, 0), ff=(3, 0), hot=1), 3, d * .4, 'both')); c.thud(me.x - 6 * me.f, me.y, .5)
@@ -109,14 +109,14 @@ def a_light(L):
     c, me, st = start(L, 38); F, N = foes(c, L)
     def g():
         yield from opened(c, me, L, *F); comes(c, L, N); yield from springs(c, me, HOP[L]); strip.press('light'); strip.say('held: he leaps onto the wave he tore up'); w = yield from mount(c, me, L, 25 + 2 * L, wind=8); w.top = 32 + 4 * L
-        strip.say(('it eats the fires on its way, and grows', 'he leans, it bends: it eats every fire', 'he leans, it bends: it eats every fire')[L - 1]); strip.stick(1, 0 if L == 1 else 1)
-        yield from rides(c, me, w, (((44, 0),), ((18, 8), (29, -11)), ((14, -8), (19, 13), (13, -6)))[L - 1], (24, 28, 28)[L - 1]); strip.stick(); strip.let('light'); strip.say('let go: over their heads, and it falls on them' if L < 3 else 'let go: over them, it breaks to both sides'); yield from leaps(c, me, w, L == 3); yield from fast(c, me, 38, v=5.4)
+        strip.say(('it eats the fires on its way, and grows', 'he leans, it bends: it eats the fires', 'he leans, and the wave bends with him')[L - 1]); strip.stick(1, 0 if L == 1 else 1)
+        yield from rides(c, me, w, (((44, 0),), ((16, 8), (25, -11)), ((12, -8), (16, 13), (10, -6)))[L - 1], (24, 26, 26)[L - 1]); strip.stick(); strip.let('light'); strip.say('let go: over them all, it falls behind him' if L < 3 else 'let go: over them, it breaks to both sides'); yield from leaps(c, me, w, L == 3); yield from fast(c, me, 38, v=5.4)
     return film(c, g())
 def b_light(L):
     """held: he runs in it. 1 it goes on without him. 2 what streams off him burns on behind. 3 twice as high, and it breaks to both sides"""
     c, me, st = start(L, 38); F, N = foes(c, L, 1)
     def g():
-        yield from opened(c, me, L, *F); comes(c, L, N, (((150, 160, 166)[L - 1], 84),), FAR[L]); yield from springs(c, me, HOP[L]); strip.press('light'); strip.say('held: he goes into the wave he tore up'); w = yield from closes(c, me, L, 21 + 2 * L)
+        yield from opened(c, me, L, *F); comes(c, L, N, (((150, 151, 160)[L - 1], 84),), FAR[L]); yield from springs(c, me, HOP[L]); strip.press('light'); strip.say('held: he goes into the wave he tore up'); w = yield from closes(c, me, L, 21 + 2 * L)
         strip.say(('it closes round him and runs with him', 'he runs in it, his wake burns on behind', 'he runs in it, his wake burns on behind')[L - 1]); strip.stick(1, 0 if L == 1 else 1)
-        yield from runs(c, me, w, (((52, 0),), ((26, 8), (30, -9)), ((22, -8), (26, 13), (14, -5)))[L - 1], (.62, .68, .72)[L - 1], L - 1, .7 + .1 * L); strip.stick(); strip.let('light'); strip.say('let go: he digs in, it goes on and breaks' if L < 3 else 'let go: it goes on, and breaks to both sides'); yield from digs(c, me, w, 26 + 3 * L, L == 3, 3.2); yield from fast(c, me, 38, v=4.3 if L == 2 else 3.5)
+        yield from runs(c, me, w, (((52, 0),), ((26, 8), (30, -9)), ((22, -8), (26, 13), (14, -5)))[L - 1], (.62, .68, .72)[L - 1], L - 1, .7 + .1 * L); strip.stick(); strip.let('light'); strip.say('let go: he digs in, it goes on and breaks' if L < 3 else 'let go: it goes on, and breaks to both sides'); yield from digs(c, me, w, 26 + 3 * L, L == 3, 3.2); yield from fast(c, me, 38, v=5.4 if L == 2 else 3.5); yield from wait(7 if L > 2 else 1)
     return film(c, g())

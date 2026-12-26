@@ -50,6 +50,7 @@ const Bresenham = @import("engine:Bresenham.zig");
 const layout = @import("engine:shader/layout.zig");
 const vecmath = @import("engine:vecmath.zig");
 const world_grid = @import("../../world/grid.zig");
+const Mound = @import("../../entity/Mound.zig");
 const mob_kind = @import("../../entity/mob/kind.zig");
 const Status = @import("../../entity/Status.zig");
 const entity_mob = @import("../../entity/mob.zig");
@@ -116,13 +117,23 @@ pub fn step(
             turn(scene, i, &annoy, men, player_at, closed);
         }
     }
-    fight_mob_loose.step(scene);
+    step_loose(scene);
     fight_mob_lumberjack.trees(scene);
     statue.step(scene);
     poison(scene);
     burn(scene);
     blows_answered(scene);
     fight_hit.shields(scene);
+}
+
+// what they threw flies against the hill of the zombie's shovel as against a wall; closed for that
+// alone, so nobody is ever stuck in it
+fn step_loose(scene: Scene) void {
+    var held: [Mound.most_tiles]u32 = undefined;
+    const closed = if (scene.shots.mound) |*mound| mound.tiles(scene.solid, &held) else &.{};
+    for (closed) |tile| scene.solid.set(tile);
+    fight_mob_loose.step(scene);
+    for (closed) |tile| scene.solid.unset(tile);
 }
 
 // one turn of mob i: an agile one takes two on some ticks
@@ -647,24 +658,38 @@ fn tripod_hit(scene: Scene, i: usize) void {
     const feet = scene.player.feet();
     const grown = [4]i32{ feet[0] - 2, feet[1] - 2, feet[2] + 4, feet[3] + 4 };
     const player_near = hurt.allowed(scene) and fixed.overlaps(grown, line_box);
-    if (near_n == 0 and !player_near) return;
+    const mound = scene.shots.mound;
+    if (near_n == 0 and !player_near and mound == null) return;
 
     var line_px: Bresenham = .init(line[0], line[1]);
-    const Struck = struct { mob: ?usize, at: [2]i32 };
+    const Struck = struct { what: union(enum) { mob: usize, player, mound }, at: [2]i32 };
     const struck: Struck = walk: while (line_px.next()) |point| {
         const dot = [4]i32{ point[0], point[1], 1, 1 };
         for (near[0..near_n]) |j| {
             const on_mob = fixed.overlaps(mobs.body_of(j), dot);
-            if (on_mob) break :walk .{ .mob = j, .at = point };
+            if (on_mob) break :walk .{ .what = .{ .mob = j }, .at = point };
         }
         const on_player = player_near and fixed.overlaps(grown, dot);
-        if (on_player) break :walk .{ .mob = null, .at = point };
+        if (on_player) break :walk .{ .what = .player, .at = point };
+        const on_mound = if (mound) |*hill| hill.holds(fixed.from_px(point)) else false;
+        if (on_mound) break :walk .{ .what = .mound, .at = point };
     } else return;
     mobs.tripods.at(i).beam = fixed.from_px(struck.at);
     mobs.tripods.at(i).spent = true;
-    if (struck.mob) |j| {
-        fight_hit.mob_blow(scene, j, entity_mob_tripod.beam.harm, mobs.feet(i), beam_sparks);
-        return;
+    switch (struck.what) {
+        .mob => |j| {
+            const harm = entity_mob_tripod.beam.harm;
+            return fight_hit.mob_blow(scene, j, harm, mobs.feet(i), beam_sparks);
+        },
+        .mound => return scene.parts.burst(
+            .clod,
+            fixed.from_px(struck.at),
+            tripod_chest,
+            8,
+            1.4,
+            1,
+        ),
+        .player => {},
     }
     const player_at = scene.player.feet_middle();
     scene.parts.burst(.spark, player_at, tripod_chest, 8, 1.4, 1);

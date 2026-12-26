@@ -91,7 +91,7 @@ class Black:
         if out >= 1: return
         p = min(1, T / s.n); front = s.w.long * (1 - (1 - p) ** (1 / .75)); q = s.q; run = q * .13 - T * .03; late = np.clip((T - s.n * q / s.w.long - 8) / 30, 0, 1); lip = np.exp(-((front - 5 - q) / 8.) ** 2) * (1 - max(0, min(1, (T - s.n) / 16))); tip = front + 2 - 5 * s.d ** 2 - 24 * (1 - p * .4) * np.maximum(0, nz(s.Y * .42 + s.seed, q * .015 - T * .03) - .36)
         on = (q <= tip) & (s.d + 1.1 * (nz(run + s.seed, s.Y * .30 + s.side) - .36) < 1) & (nz(q * .10 - T * .02 + 9, s.Y * .40 + s.seed) > .37 + .10 * late - .22 * lip + 1.1 * out)
-        wave = nz(q * .24 - T * .11 + s.seed, s.Y * .5); H = on * (1 + s.high * (lip * 3.2 * np.maximum(0, wave - .46) + 1.5 * np.maximum(0, wave - .58) * (1 - .5 * late)) + s.up * 46 * np.maximum(0, wave - .42)) * (1 - out); fold = nz(q * .10 - T * .035, s.side * 2.4 + s.seed); o = {}; own = {}
+        wave = nz(q * .24 - T * .11 + s.seed, s.Y * .5); H = on * (1 + s.high * (lip * 3.2 * np.maximum(0, wave - .46) + 4.2 * np.maximum(0, wave - .50) * (1 - .4 * late)) + s.up * 46 * np.maximum(0, wave - .42)) * (1 - out); fold = nz(q * .10 - T * .035, s.side * 2.4 + s.seed); o = {}; own = {}
         for j in range(H.shape[0]):
             y = int(s.Y[j, 0]); band = y // 6 * 6 + 3
             for i in np.nonzero(on[j])[0].tolist():
@@ -99,7 +99,7 @@ class Black:
                 for k in range(int(h) + 1): p = x + fl((-s.up * 2.2 if s.up else .55 * s.fw) * k + 1.1 * math.sin(k * .5 - T * .2)), y - k; o[p] = c; own[p] = band
         crumbs(o, 9); B = {}; G = {}
         for (x, y), c in o.items():
-            if (x, y - 1) not in o and ((x - 1, y) in o or (x + 1, y) in o): c = 'W' if soft(x * .4 - T * .06, y * .4, 3) > .47 else 'b' if soft(x * .5, y, 5) > .5 else c
+            if (x, y - 1) not in o and ((x - 1, y) in o or (x + 1, y) in o): c = 'W' if soft(x * .4 - T * .06, y * .4, 3) > .40 else 'b' if soft(x * .5, y, 5) > .5 else c
             elif (x, y + 1) not in o: noise2(x, y, 5) > .35 and G.__setitem__((x, y + 1), 'g'); noise2(x, y, 6) > .6 and G.__setitem__((x, y + 2), 'g')
             B.setdefault(own[x, y], {})[x, y] = c
         sc.flat(Cell(G), 0, 0)

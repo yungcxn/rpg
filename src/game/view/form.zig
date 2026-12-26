@@ -55,3 +55,43 @@ pub fn light(
 test {
     inline for (comptime std.enums.values(fight_form.Id)) |form| _ = files.get(form);
 }
+
+test "what the wolf, vampire and pirate leave on the field stays while they blink" {
+    const t = std.testing;
+    const blink = @import("blink.zig");
+    const fight = @import("fight.zig");
+    const view_player = @import("player.zig");
+    const Room = Sorted.Buffers(2048, 64);
+    const count = struct {
+        fn count(game: *const Game) usize {
+            var room: Room = .{};
+            var sorted = room.sorted();
+            add_field(&sorted, game);
+            return sorted.n + sorted.n_ground;
+        }
+    }.count;
+    for ([_]fight_form.Id{ .wolf, .vampire, .pirate }) |form| {
+        var game = Game.init_plain();
+        game.player.form = form;
+        const bare = count(&game);
+        switch (form) {
+            .wolf => {
+                game.runs.claws.awake = true;
+                _ = game.statuses.inflict(0, .clawed, 5, 1);
+            },
+            .vampire => game.runs.talons.marks[0] = .{ .tick = game.tick, .live = true },
+            .pirate => game.player.pool = .{ .left = 8, .pos = game.player.pos },
+            .human, .cyborg, .alien, .zombie => unreachable,
+        }
+        const left = count(&game) - bare;
+        try t.expect(left > 0);
+
+        game.vitals.hurt_cool = 4;
+        try t.expect(blink.off(&game));
+        var room: Room = .{};
+        var sorted = room.sorted();
+        const seen = fight.seen(&game, .{ 0, 0 }, .{ 320, 180 });
+        _ = view_player.add(&sorted, &game, .{}, seen);
+        try t.expect(sorted.n + sorted.n_ground >= left);
+    }
+}

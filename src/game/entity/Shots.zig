@@ -10,6 +10,7 @@ const combat = @import("../fight/combat.zig");
 const entity_mob = @import("mob.zig");
 const game_fight_status = @import("../fight/status.zig");
 const Status = @import("Status.zig");
+const Mound = @import("Mound.zig");
 
 const Shots = @This();
 
@@ -504,6 +505,8 @@ age: [max]u16 = undefined,
 damage: [max]u16 = undefined,
 pierce: [max]u4 = undefined,
 struck: [max]Struck = undefined,
+/// a hill that stands in their way, set anew each tick
+mound: ?Mound = null,
 
 /// a new shot from `at` (its middle in the air) going `dir` (`one` long); the oldest makes room
 pub fn spawn(
@@ -611,6 +614,12 @@ pub fn kill(self: *Shots, i: usize) void {
         std.mem.copyForwards(Cell, column[i .. self.n - 1], column[i + 1 .. self.n]);
     }
     self.n -= 1;
+}
+
+/// it is in the hill that stands: that stops every one
+pub fn in_mound(self: *const Shots, i: usize) bool {
+    const mound = if (self.mound) |*mound| mound else return false;
+    return mound.holds(self.ground(i));
 }
 
 /// the ground under its middle, in subpixels

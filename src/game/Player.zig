@@ -39,6 +39,7 @@ const player_form_cyborg_change = @import("player/form/cyborg/change.zig");
 const player_form_wolf = @import("player/form/wolf.zig");
 const Zombie = @import("player/Zombie.zig");
 const ZombieDoor = @import("player/ZombieDoor.zig");
+const fight_form_zombie_shovel = @import("fight/form/zombie/shovel.zig");
 const player_form_zombie = @import("player/form/zombie.zig");
 
 pub const morph_in_ticks = 40;
@@ -650,6 +651,21 @@ fn door_sees(self: *const Player) ZombieDoor.Seen {
     };
 }
 
+// a held move that goes in rounds is at the end of one
+fn round_over(self: *const Player) bool {
+    if (self.form == .zombie) return fight_form_zombie_shovel.round_over(
+        self.move,
+        self.mode_ticks,
+    );
+    return self.beast.round_over(self.mode_ticks, self.gain);
+}
+
+// between two rounds the stick turns him
+fn turns_between(self: *const Player) bool {
+    if (self.form == .zombie) return self.move != fight_form_zombie_shovel.whirls;
+    return self.beast.turns();
+}
+
 // the swap key cutting an arm's move from `cancel` on (Keys.swap_cancels)
 fn swaps_out(self: *Player, input: Input, cancel: u32) bool {
     if (!input.cycle_right or self.mode_ticks < cancel) return false;
@@ -700,9 +716,10 @@ fn holding(
     const drained = input.tired and move_spec.niche.drain > 0;
     if (self.mode_ticks < key.hold_least) return true;
     if (move_spec.niche.turns) {
-        if (!self.beast.round_over(self.mode_ticks, self.gain)) return true;
-        if (self.hold and !drained and self.beast.holds(self.move)) {
-            if (steered and self.beast.turns()) self.dir = facing(self.dir, input.x, input.y);
+        if (!self.round_over()) return true;
+        const goes_on = self.form == .zombie or self.beast.holds(self.move);
+        if (self.hold and !drained and goes_on) {
+            if (steered and self.turns_between()) self.dir = facing(self.dir, input.x, input.y);
             return true;
         }
     } else if (self.hold and !drained) return true;

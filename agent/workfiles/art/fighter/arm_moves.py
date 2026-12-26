@@ -21,6 +21,11 @@ def doom(f, n=12, k=5):                              # struck to death: it flies
     def d(sc, t):
         if t - t0 >= n and not f.hidden: crush(f, k)
     f.c.each.append(d)
+def lane(a, y, n):                                  # he or a foe goes over to another depth of the grass, n frames
+    c = a.c; y0 = a.y; i = [0]
+    def d(sc, t):
+        if i[0] < n: i[0] += 1; a.y = lerp(y0, y, EASE['both'](i[0] / n))
+    c.each.append(d)
 def turnto(me, x): me.dir = 'right' if x > me.x else 'left'
 def blow(me, wind, hit, foe, d, smear, n=(5, 2, 5), fly=(1.6, 0, 1.4), stun=20, spin=0, size=1.0, stop=1, mark=.8, part=None, lift=None, more=None, end=None, rip=0, then=None):
     """wind back, go so far that the foe is d px ahead, strike; the frame after the smear is the contact: all named foes fly, then he holds. then() on contact"""

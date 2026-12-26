@@ -84,6 +84,20 @@ test "a shot sent home puts three pipes out and gunks a gun: the next pull is no
     try t.expectEqual(null, thing(&game, .slug));
 }
 
+test "no shot gets through the shovel's hill, and it leaves no wall behind" {
+    var game = room(110);
+    const free = game.solid;
+    _ = try until_shot(&game);
+    const at = game.mobs.feet(0) + fixed.from_px(.{ 60, 0 });
+    game.shots.mound = .{ .at = at, .wide = 25, .deep = 15 };
+    const whole = game.vitals.health;
+    for (0..80) |_| {
+        game.step(.empty);
+        try t.expectEqual(whole, game.vitals.health);
+    }
+    try t.expectEqualDeep(free, game.solid);
+}
+
 test "a shot flies off a wall twice, back into him it is as good as sent" {
     var game = room(110);
     const from = fixed.px(game.mobs.feet(0));

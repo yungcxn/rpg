@@ -1,0 +1,38 @@
+# perf scene: the zombie's shovel at body and shovel level 3: the load laid on and flung, a hail,
+# then all of it round him and the hill with its skulls, his crows on two big foes
+pause
+tree bare
+fx impact off
+weather clear
+clock 12
+form zombie
+scariness 3
+level shovel 3
+weapon shovel
+tp 528 589
+hold right
+step 2
+release right
+spawn ogre 531 589 0
+mob 0 recover 60000
+spawn crab 530 590 1
+mob 1 recover 60000
+step 30
+expect form=zombie
+perf open
+tap attack
+step 50
+tap attack
+step 50
+tap heavy
+step 70
+hold attack
+step 120
+release
+step 40
+hold heavy
+step 130
+release
+step 330
+perf close
+quit

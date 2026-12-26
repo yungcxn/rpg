@@ -29,7 +29,7 @@ class Dancer(Him):
             n = j % 2; h = m.handat[n]; e = m.elbow[n]; d = math.dist(h, e) or 1; H = s.space((h[0] - (h[0] - e[0]) / d * 3, h[1] - (h[1] - e[1]) / d * 3 + 1), n)
             if j > 1: H = s.space((m.chest[0] - 5, m.chest[1] + (0, 3)[n]), 1); S.side = -s.f if not s.led.get(j) else S.side
             s.lead(j, S, H); S.idle = 0 if j in s.led else getattr(S, 'idle', 99) + 1; S.show = 1; S.slim = s.slim_ if S.idle == 0 and s.led[j].get('slim') else None
-            if j not in s.led and s.lift < 3: s.train(j, S, m)
+            if j not in s.led and (j > 1 or s.lift < 3): s.train(j, S, m)
             elif j < 2 and j not in s.led:
                 go = abs(s.vx) > .8; S.side = (-1 if s.vx > 0 else 1) if go else (-1, 1)[n] * s.f; z = np.linspace(0, 1, N)[:, None]; S.P[:, :, 0] -= (min(3, abs(s.vx)) * .16 * z if go else 0) * (1 if s.vx > 0 else -1); S.P[:, :, 2] += (max(0, abs(s.vx) - 1.4) * .22 * z * (S.P[:, :, 2] < 11)) if go else 0
             S.step(H, None, wind=-.3); s.shed(S)
@@ -38,6 +38,7 @@ class Dancer(Him):
         h = m.handat[j % 2]; t = s.c.t; hx, hz = -h[0], max(3, -h[1]); cx, cz = -m.chest[0], -m.chest[1]; go = min(1, max(0, abs(s.vx) - .5) / 1.2); sw = math.sin(t * .09 + j * 1.7); S.side = -s.f
         still = [[(hx, 0, hz), (hx + 3, 2, 3), (hx + 8, 8, .6), (hx + 15, 7, .5), (hx + 21, 3, .8), (hx + 27, 5 + sw, 2.4 + sw)], [(hx, -3, hz), (hx + 2, -6, 3), (hx + 10, -11, .6), (hx + 20, -14, .5), (hx + 30, -12, .6), (hx + 37, -13 + sw, 1.6)],
             [(cx + 4, 0, cz + 1), (cx + 8, -2, cz + 7), (cx + 11 + sw, -2, cz + 15), (cx + 8 + 2 * sw, -2, cz + 22), (cx + 10 + 3 * sw, -2, cz + 29), (cx + 15 + 3 * sw, -2, cz + 32)], [(cx + 4, 0, cz - 1), (cx + 12, -2, cz + 1), (cx + 20, -2, cz + 5 + sw), (cx + 23 + sw, -2, cz + 12), (cx + 27 + 2 * sw, -2, cz + 17), (cx + 33 + 2 * sw, -2, cz + 17 + 2 * sw)]][j]
+        if j > 1 and s.lift > 6: still = [(cx + 4 + i * (5, 6)[j - 2], -4, cz + (2, -2)[j - 2] - i * (.6, 2.2)[j - 2] + sw * i * .5) for i in range(6)]     # high up they hang behind him, his head stays free
         if go:
             w = lambda i: math.sin(t * .5 - i * 1.3 + j * 2) * i * .7
             run = [(hx, 0, hz)] + [(max(hx, 6) + i * 6, 0, hz + (2, 3, 2, 1, 1)[i - 1] + w(i)) for i in range(1, 6)] if j == 0 else [(hx, -3, hz), (2, -4, hz + 1)] + [(2 + i * 6, -4, hz + 3 + i * 1.6 + w(i)) for i in range(1, 5)] if j == 1 else [(u + .5 * (z - cz), y, z - .3 * (z - cz) + w(i) * .5) for i, (u, y, z) in enumerate(still)]
@@ -61,22 +62,23 @@ class Dancer(Him):
         S = s.S[j]; e = (s.x + s.f * end[0], s.y + end[1], end[2]); v = via and (s.x + s.f * via[0], s.y + via[1], via[2]); S.side = 1 if end[0] * s.f > 0 else -1; way = lambda h: [h] + ([v] if v else []) + [e]
         def fn(hand, k): K = EASE[how](k) if k < 1 else 1; return unroll(way(hand), K, high * (1 - k * .5), S.width, up=up, ripple=3.2 * (1 - K), t=s.c.t * .6)
         s.led[j] = dict(t=0, n=n, hold=hold, grip=.92, snap=snap, fn=fn, hot=True, taut=1, turn=turn, far=lambda g: arclen(way(g)))
-    def bow(s, j, end, n=5, hold=4, open=.72):     # swung over from behind him: one single bow of cloth, its end goes round over his head and down on what is struck
+    def bow(s, j, end, n=5, hold=4, open=.72, flat=.72):     # swung over from behind him: one single bow of cloth, its end goes round over his head and down on what is struck
         S = s.S[j]; S.side = 1 if end[0] * s.f > 0 else -1; e = np.array((s.x + s.f * end[0], s.y + end[1], end[2]))
-        def fn(h, k): K = EASE['hang'](k) if k < 1 else 1; a = math.pi * open * (1 - K); L = max(12, np.linalg.norm(e - h)) * (.55 + .45 * K); u = math.atan2(e[2] - h[2], abs(e[0] - h[0])) + a; w = 1 if e[0] > h[0] else -1; T = np.array(h) + np.array((w * math.cos(u) * L, (e[1] - h[1]) * K, math.sin(u) * L)); m_ = (np.array(h) + T) / 2 + np.array((w * math.sin(u) * -.32, 0, math.cos(u) * .32)) * L * (1 - .72 * K); T[2] = max(.5, T[2]); return band(bez([h, m_, T], np.linspace(0, 1, N)), S.width, BROAD)
-        s.led[j] = dict(t=0, n=n, hold=hold, grip=.95, snap=.4, fn=fn, hot=False, taut=.7, far=lambda g: float(np.linalg.norm(e - g)) * 1.08)
+        def fn(h, k): K = EASE['hang'](k) if k < 1 else 1; a = math.pi * open * (1 - K); L = max(12, np.linalg.norm(e - h)) * (.45 + .55 * K); q['far'] = L * 1.12; u = math.atan2(e[2] - h[2], abs(e[0] - h[0])) + a; w = 1 if e[0] > h[0] else -1; T = np.array(h) + np.array((w * math.cos(u) * L, (e[1] - h[1]) * K, math.sin(u) * L)); m_ = (np.array(h) + T) / 2 + np.array((w * math.sin(u) * -.32, 0, math.cos(u) * .32)) * L * (1 - flat * K); T[2] = max(.5, T[2]); return band(bez([h, m_, T], np.linspace(0, 1, N)), S.width, BROAD)
+        q = s.led[j] = dict(t=0, n=n, hold=hold, grip=.95, snap=.4, fn=fn, hot=False, taut=.7, far=20)
     def drape(s, j, foe, n=5, hold=12):              # too near: no crack, it falls over the shell in folds and hangs there
         S = s.S[j]; S.side = 1 if foe.x > s.x else -1; w = S.side; z = foe.high; Q = lambda h: np.array([h, ((h[0] + foe.x) / 2 - 2 * w, s.y, 4), (foe.x - 9 * w, s.y + 2, z + 1), (foe.x - 2 * w, s.y + 4, z + 7), (foe.x + 6 * w, s.y + 5, z + 3), (foe.x + 1 * w, s.y + 8, z), (foe.x - 6 * w, s.y + 9, z - 3), (foe.x - 5 * w, s.y + 10, 1)], float)
         def fn(h, k): C = curve(Q(h), 8); m_ = len(C); a = np.linspace(0, (m_ - 1) * (.35 + .65 * k), N); return band(np.stack([np.interp(a, np.arange(m_), C[:, i]) for i in range(3)], 1), S.width, BROAD)
         s.led[j] = dict(t=0, n=n, hold=hold, grip=.7, snap=0, fn=fn, hot=False, taut=.1, keep=True, far=lambda g: float(np.linalg.norm(np.diff(Q(g), axis=0), axis=1).sum()))
     def ring(s, j, ang, R0, bow=.9, hot=True, dip=0):
         S = s.S[j]; S.side = 1 if math.cos(ang - bow * .5) > 0 else -1; s.led[j] = dict(t=0, n=1, hold=0, grip=.8, fn=lambda h, k: spun(h, ang, R0, bow, S.width, dip), hot=hot, taut=.45, far=R0 * 1.08)
-    def wrap(s, j, foe, turns, f0=0, f1=1, n=6, hold=400, fat=.42, way=1):      # round a foe: slanting bands that cross, gaps between them; f0 to f1 of the turns
-        S = s.S[j]; S.side = 1 if foe.x > s.x else -1; q = s.led[j] = dict(t=0, n=n, hold=hold, bare=1, grip=.95, hot=False, taut=1, far=None, fat=fat, keep=True); S.foe = foe; turns = min(turns, 2.3); r = 11.5 if foe.big else 8.5; mid = foe.high + (4 if foe.big else -1)
+    def wrap(s, j, foe, turns, f0=0, f1=1, n=6, hold=400, fat=.36, way=1):      # round a foe: slanting bands that cross, gaps between them; f0 to f1 of the turns
+        S = s.S[j]; S.side = 1 if foe.x > s.x else -1; q = s.led[j] = dict(t=0, n=n, hold=hold, bare=1, grip=.95, hot=False, taut=1, far=None, fat=fat, keep=True); S.foe = foe; turns = min(turns, 2.3 if foe.big else 1.7); r = 11.5 if foe.big else 8.5; mid = foe.high + (4 if foe.big else -1)
         def fn(h, k):
             f = max(.02, f0 + (f1 - f0) * k); F = np.array((foe.x, s.y + (foe.y - s.y) / TILT, foe.lift)); S.foe_y = F[1]; d = max(1.0, math.hypot(F[0] - h[0], F[1] - h[1])); a0 = math.atan2(h[1] - F[1], h[0] - F[0]) + 1.1 * way; around = turns * math.tau * r * f; q['far'] = L = d + around; q['bare'] = d / L
-            zz = lambda b: F[2] + mid + 6.5 * (1 - 2 * np.clip(b / (turns * math.tau), 0, 1)) + 1.5 * np.sin(b * 1.5 + .6); rr = lambda b: r * (.86 + .16 * np.sin(np.clip(b / (turns * math.tau), 0, 1) * math.pi))
-            ring_ = lambda b: np.stack((F[0] + np.cos(a0 + way * b) * rr(b), F[1] + np.sin(a0 + way * b) * rr(b) * .9, zz(b)), -1)
+            step_ = lambda b: np.clip((b - (5.2 if way > 0 else 2.0)) / 3.1, 0, 1)     # on a small foe the bands lie level before it, one high, one low, the foe seen between; the cloth changes its height behind
+            zz = lambda b: F[2] + mid + (4.6 * (1 - 2 * step_(b)) if turns > 1.2 else 1) + .5 * np.sin(b) if not foe.big else F[2] + mid + 6.5 * (1 - 2 * np.clip(b / (turns * math.tau), 0, 1)) + .6 * np.sin(b * 1.5 + .6); rr = lambda b: r * (.86 + .16 * np.sin(np.clip(b / (turns * math.tau), 0, 1) * math.pi))
+            ring_ = lambda b: np.stack((F[0] + np.cos(a0 + way * b) * rr(b), F[1] + np.sin(a0 + way * b) * rr(b) * (.9 if foe.big else .6), zz(b)), -1)
             def line(u): t = np.clip(u / d, 0, 1)[:, None]; C = np.array(h) * (1 - t) + ring_(np.zeros(1)) * t; C[:, 2] -= np.sin(t[:, 0] * math.pi) * d * .12 * (1 - s.pull); on = u > d; C[on] = ring_((u[on] - d) / r); return C
             S.exact = line(np.linspace(0, L, max(20, int(L * 2.2)))); return band(line(np.linspace(0, L, N)), S.width, (0, .2, -.98))
         q['fn'] = fn

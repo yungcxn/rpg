@@ -20,8 +20,8 @@ class Wraps(Gear):
     """fire: {limb: size 1..5}; hot: limbs whose wraps glow without fire; wind {limb: angle its fire is blown to}; ends: his cloth ends, a chain each"""
     REST = {2: (((-2, 3), (-4, 5), (-5, 5)), ((-1, 3), (0, 6), (1, 7)), ((-4, -1), (-7, 1), (-8, 1)), ((4, -2), (6, 0), (7, 0))), 3: (((-4, 1), (-7, -1), (-10, 1)), ((1, -4), (0, -8), (3, -11)), ((-4, -1), (-7, 0), (-11, -2)), ((3, -3), (4, -6), (7, -8)))}
     def __init__(s, level): s.level, s.t, s.fire, s.hot, s.wind, s.ends, s.grow, s.out_, s.pace, s.focus = level, 0, {}, set(), {}, None, {}, {}, {}, None
-    def lit(s, limb): return limb in s.fire or limb in s.hot
-    def blaze(s, limb, at): return move(licks(s.fire[limb] if s.focus in (None, limb) else min(1, s.fire[limb]), s.t, s.wind.get(limb, -90), 'fist elbow shin heel head'.split().index(limb), s.level, s.grow.get(limb, 1)), at[0] + s.out_.get(limb, (0, 0))[0] * 3, at[1] + s.out_.get(limb, (0, 0))[1] * 2) if limb in s.fire else {}
+    def lit(s, limb): return limb in s.fire or limb in s.hot or limb == 'shin' and 'knee' in s.fire
+    def blaze(s, limb, at): return move(licks(s.fire[limb] if s.focus in (None, limb) else min(1, s.fire[limb]), s.t, s.wind.get(limb, -90), 'fist elbow shin heel head knee'.split().index(limb), s.level, s.grow.get(limb, 1)), at[0] + s.out_.get(limb, (0, 0))[0] * 3, at[1] + s.out_.get(limb, (0, 0))[1] * 2) if limb in s.fire else {}
     def hand(s, at, ang, which, man):
         limb = 'fist' if which == 0 else ''; L = 4 if s.lit(limb) else s.level; q = {}; posed = man.p.near if which == 0 else man.p.far
         e = man.elbow[which]; d = math.dist(e, at) or 1; back = e if posed else (at[0] + (6 if which == 0 else -5), at[1] - (2 if which == 0 else 0)); far = which
@@ -42,7 +42,7 @@ class Wraps(Gear):
         return q
     def under(s, man):
         out = {}; J = (*man.handat, *man.footat); k = man.kneeat[0]; x, y = man.footat[0]     # all fire stands behind him: he is never covered
-        for l, at in dict(elbow=man.elbow[1], shin=(lerp(k[0], x, .8), lerp(k[1], y, .8) - 1), heel=(J[3][0], J[3][1] - 1), fist=J[0]).items(): out.update(ink(s.blaze(l, at)))
+        for l, at in dict(elbow=man.elbow[1], shin=(lerp(k[0], x, .8), lerp(k[1], y, .8) - 1), heel=(J[3][0], J[3][1] - 1), fist=J[0], knee=(k[0] - 1, k[1])).items(): out.update(ink(s.blaze(l, at)))
         for n in ((), (), (0, 1, 3), (0, 1, 2, 3))[s.level]:
             if s.level == 2:                         # singed ends: short, stiff, grey, black where they burnt, the hem still glows
                 c = s.ends[n] if s.ends else [(J[n][0] + a, J[n][1] + b) for a, b in s.REST[2][n]]; a, b, d = J[n], c[0], c[1]; e = (lerp(b[0], d[0], .8), lerp(b[1], d[1], .8)); g = {}; bone(g, a, b, 2.4, 2.4, 'yb'); bone(g, b, e, 2.4, 1.4, 'bn'); x, y = round(e[0]), round(e[1]); g[x, y] = 'o'; g[x + (1 if e[0] > b[0] else -1), y] = 's' if (s.t // 6 + n) % 3 else 'r'; out.update(ink(g)); continue
@@ -54,10 +54,10 @@ class Five(Him):
     """him in this style: me.light('shin', 2) sets a limb on fire, me.out('shin') puts it out in smoke; me.fx(fn, n, x, up, z) a fire of his blow"""
     def __init__(s, c, x, y, level): super().__init__(c, x, y, level, Wraps(level), tone='sor'); s.was = {}
     LIMBS = 'fist elbow shin heel head'.split()
-    def joint(s, m, limb): return dict(fist=m.handat[0], far=m.handat[1], elbow=m.elbow[1], shin=(lerp(m.kneeat[0][0], m.footat[0][0], .8), lerp(m.kneeat[0][1], m.footat[0][1], .8)), heel=m.footat[1], head=m.crown)[limb]
+    def joint(s, m, limb): return dict(fist=m.handat[0], far=m.handat[1], elbow=m.elbow[1], shin=(lerp(m.kneeat[0][0], m.footat[0][0], .8), lerp(m.kneeat[0][1], m.footat[0][1], .8)), heel=m.footat[1], head=m.crown, knee=m.kneeat[0])[limb]
     def tick(s):
         super().tick(); g = s.gear; g.t = s.c.t; g.tall = 9.5 if s.calm else 5.5; m = Man(s.look, s.live(), None); s.c.wind = -.12
-        for l in (*s.LIMBS, 'far'):                   # fire stands up and away from his body, but lags behind a quick limb
+        for l in (*s.LIMBS, 'far', 'knee'):                   # fire stands up and away from his body, but lags behind a quick limb
             q = s.joint(m, l); p = (s.x * s.f + q[0], q[1] - s.lift); o = s.was.get(l, p); s.was[l] = p; vx, vy = p[0] - o[0], p[1] - o[1]; u, v = q[0] - m.chest[0], q[1] - m.chest[1]; d = math.hypot(u, v) or 1; g.out_[l] = (u / d, min(.3, v / d)); g.pace[l] = lerp(g.pace.get(l, 0), math.hypot(vx, vy), .5)
             a = math.degrees(math.atan2(-1.6 - vy * .8, -vx * .8 - .12 + u / d * (.9 if l in g.fire else .3))); b = g.wind.get(l, -90); g.wind[l] = b + ((a - b + 180) % 360 - 180) * .6
             if l in g.grow and g.grow[l] < 1: g.grow[l] = min(1, g.grow[l] + .2)

@@ -374,6 +374,17 @@ test "a gunked tripod's beam misfires: no beam, it stalls and takes a share, a s
     try t.expect(game.mobs.hp[0] < hp);
 }
 
+test "a tripod's beam ends at the shovel's hill, whoever stands behind it" {
+    const t = std.testing;
+    var game = Game.init_plain();
+    lone_tripod(&game, .{ -96, 0 });
+    const at = game.mobs.feet(0) + fixed.from_px(.{ -48, 0 });
+    game.shots.mound = .{ .at = at, .wide = 16, .deep = 10 };
+    for (0..entity_mob_tripod.beam.active) |_| game.step(.empty);
+    try t.expect(game.sounds.contains(.tripod_crack) or game.mobs.tripods.at(0).spent);
+    try t.expectEqual(Skilltree.start_health, game.vitals.health);
+}
+
 test "a tripod's burst hurts the player on its line once; a mob on the line takes it" {
     const t = std.testing;
     var game = Game.init_plain();

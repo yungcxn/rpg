@@ -9,9 +9,10 @@ def half_wing(b, fray=0.):                          # b: 1 the stroke, spread an
     Q = [(10, 3), E, W, T[0]]
     for u, v, w in zip(T, T[1:] + [(-14, 3)], (.31, .27, .2)): m = (u[0] + v[0]) / 2, (u[1] + v[1]) / 2; w += .13 * fray; Q += edge(u, v, (lerp(m[0], W[0], 2 * w), lerp(m[1], W[1], 2 * w)), 10)[1:]
     return Q, [(W[0] - 1.5, W[1] - 2.5), (W[0] + 5, W[1] + 1), (W[0] - 1, W[1] + 2)]
-def outline(size, head=0., beat=0., fray=0., t=0):
-    """one dark shape and never a splinter: neck, head, two wings that beat, tail. fray 0 .. 1: his breath goes, the wings are torn deeper between the fingers"""
+def outline(size, head=0., beat=0., fray=0., t=0, wide=1.):
+    """one dark shape and never a splinter: neck, head, two wings that beat, tail. fray 0 .. 1: his breath goes, the wings are torn deeper between the fingers. wide 0 .. 1: neck, tail and wings come out from under the body"""
     h = math.radians(head); ca, sa = math.cos(h), math.sin(h); R = lambda Q, k=1: [((x * ca - y * k * sa) * size, (x * sa + y * k * ca) * size * FLAT) for x, y in Q]; q = set(); bend_ = lambda x: 4.5 * math.sin(t * .22) * (max(0, x - 12) / 26) ** 1.5 + 5 * math.sin(t * .22 + 2.2 + x * .09) * min(1, max(0, -8 - x) / 20); B = [(lerp(a[0], b[0], i / 4), lerp(a[1], b[1], i / 4)) for a, b in zip(BODY_, BODY_[1:]) for i in range(4)] + BODY_[-1:]; body = set(poly(R([(x, y + bend_(x)) for x, y in B] + [(x, bend_(x) - y) for x, y in B[::-1]]), 'n')); P2 = half_wing(beat, fray)
+    if wide < 1: g = wide ** .8; body = set(poly(R([(x * (.45 + .55 * g), (y + bend_(x) * g) * (.8 + .2 * g)) for x, y in B] + [(x * (.45 + .55 * g), (bend_(x) * g - y) * (.8 + .2 * g)) for x, y in B[::-1]]), 'n')); P2 = [[(x * (.3 + .7 * g), y if y < 4 else 4 + (y - 4) * g) for x, y in Q] for Q in P2]
     for k in (1, -1): [q.update(poly(R(Q, k), 'n')) for Q in P2]
     q |= body; todo = [p for p in body]; one = set(todo)
     for x, y in todo:                               # what hangs on him, no more
@@ -66,18 +67,24 @@ def later(c, n, fn):                                # the finger ends stand in t
     t0 = c.t; done = []
     def d(sc, t): t - t0 >= n and not done and (done.append(1), fn())
     c.each.append(d)
-def rift(c, x, y, l, lv, life0=30, f=1, seed=4, slope=0.):      # sky_moves.split, its sods with grass on them
-    t0 = c.t; J = random.Random(seed); Y = 0.; w0 = 1. + .35 * lv; R = []
+def crack_(l, lv, seed, slope):                     # its way: how far down, how wide, px by px
+    J = random.Random(seed); Y = 0.; w0 = 1. + .35 * lv; R = []
     for i in range(round(l)):
         if i % 3 == 0: go = J.choice((-.8, -.35, 0, .35, .8)) + slope
         Y += go; R.append((Y, w0 * (1 - i / l) ** .6 * (.45 + .9 * soft(i * .7, 3, seed))))
+    return R, J
+def rift(c, x, y, l, lv, life0=30, f=1, seed=4, slope=0., whole=False):      # sky_moves.split, its sods with grass on them. whole: a part of a fork: never thinner than a px, so nothing lies alone, and it goes from its end back to its root
+    t0 = c.t; R, J = crack_(l, lv, seed, slope)
+    if whole: R = [(v, max(w, .62)) for v, w in R]
     twigs = [(i, J.choice((-1, 1)), J.randint(3, 6)) for i in range(5, round(l) - 3) if J.random() < .1]; tufts = [(i, J.randint(2, 4)) for i in range(4, round(l * .7), J.randint(9, 13))]
     def d(sc, t):
         k = t - t0; life = ends(c, t0, life0); px = {}
         if k >= life: return
         s = min(1, (life - k) / 12); n = min(len(R), 7 * (k + 1))
+        if whole: n = min(n, math.ceil(len(R) * s ** .8)); s = .5 + .5 * s
         for i, (v, w) in enumerate(R[:n]):
             a, b = math.floor(v - w * s + .5), math.floor(v + w * s * .6 + .5)
+            if whole: b = max(a, b)
             if w * s < .3: noise2(i, 2, seed) > .5 and px.setdefault((i * f, a), 'g'); continue
             for j in range(a, b + 1): px[i * f, j] = 'k'
             px[i * f, b + 1] = 'w' if soft(i * .6, 5, seed) > .5 else 'g'
@@ -86,7 +93,7 @@ def rift(c, x, y, l, lv, life0=30, f=1, seed=4, slope=0.):      # sky_moves.spli
             if i < n and s > .5: [px.setdefault(((i + j // 2 + 1) * f, round(R[i][0] + q * (R[i][1] + j * .6))), 'k') for j in range(1, m)]
         for i, w in tufts:                          # its lip stands up here and there: grass, and one line of earth under it
             if i < n and s > .4: [px.__setitem__(((i + a) * f, math.floor(R[min(i + a, len(R) - 1)][0] - R[i][1]) - j), 'w' if j == 1 else 'g' if j > 2 or a in (0, w) else 'l') for a in range(w + 1) for j in range(1, 4 + (noise2(i, a, seed) > .5) - (a in (0, w)))]
-        sc.flat(Cell(px), x, y)
+        sc.put(Cell(px), x, y, shadow=False, z=-60) if whole else sc.flat(Cell(px), x, y)      # over the shadows of who stands there, else they cut it in two
     c.each.append(d); c.until = max(getattr(c, 'until', 0), t0 + life0)
 # a hit: snow and turf, no fire ---------------------------------------------------------------------
 FLAKE = ({(0, 0): 'W', (1, 0): 'W', (0, 1): 'y'}, {(0, 0): 'W', (1, 1): 'W', (1, 0): 'y'}, {(0, 0): 'W', (1, 0): 'W', (2, 0): 'y', (1, -1): 'W'}); CRUMB = ({(0, 0): 'g', (1, 0): 'g', (0, 1): 'w'}, {(0, 0): 'g', (1, -1): 'g', (2, -1): 'g'}, {(0, 0): 'g', (1, 0): 'n', (1, 1): 'w'})

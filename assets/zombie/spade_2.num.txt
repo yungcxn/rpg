@@ -1,0 +1,1803 @@
+idle down 0 blade 1 5.1 2.5 19.8 12.1 8.4
+idle down 0 heap 1 13 8 4
+idle down 0 shade 1.4 7.7 18.7 20.5
+idle up 0 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+idle up 0 heap 0 -6 -26 4
+idle up 0 shade -0.7 -6.7 -10.8 -22.2
+idle right 0 blade 1 19.0 -8.8 40.9 -9.9 10.9
+idle right 0 heap 1 31 -9 4
+idle right 0 shade 14.0 1.0 40.9 1.0
+walk down 0 blade 1 5.1 2.5 19.8 12.1 8.4
+walk down 0 heap 1 13 8 4
+walk down 0 shade 1.4 7.7 18.7 20.5
+walk down 1 blade 1 5.1 2.5 19.8 12.1 8.4
+walk down 1 heap 1 13 8 4
+walk down 1 shade 1.4 7.7 18.7 20.5
+walk down 2 blade 1 5.1 2.5 19.8 12.1 8.4
+walk down 2 heap 1 13 8 4
+walk down 2 shade 1.4 7.7 18.7 20.5
+walk down 3 blade 1 5.1 2.5 19.8 12.1 8.4
+walk down 3 heap 1 13 8 4
+walk down 3 shade 1.4 7.7 18.7 20.5
+walk down 4 blade 1 5.1 2.5 19.8 12.1 8.4
+walk down 4 heap 1 13 8 4
+walk down 4 shade 1.4 7.7 18.7 20.5
+walk down 5 blade 1 5.1 2.5 19.8 12.1 8.4
+walk down 5 heap 1 13 8 4
+walk down 5 shade 1.4 7.7 18.7 20.5
+walk down 6 blade 1 5.1 3.5 19.8 13.1 7.4
+walk down 6 heap 1 13 9 4
+walk down 6 shade 1.4 7.7 18.7 20.5
+walk down 7 blade 1 5.1 3.5 19.8 13.1 7.4
+walk down 7 heap 1 13 9 4
+walk down 7 shade 1.4 7.7 18.7 20.5
+walk down 8 blade 1 5.1 3.5 19.8 13.1 7.4
+walk down 8 heap 1 13 9 4
+walk down 8 shade 1.4 7.7 18.7 20.5
+walk down 9 blade 1 5.1 2.5 19.8 12.1 8.4
+walk down 9 heap 1 13 8 4
+walk down 9 shade 1.4 7.7 18.7 20.5
+walk down 10 blade 1 5.1 2.5 19.8 12.1 8.4
+walk down 10 heap 1 13 8 4
+walk down 10 shade 1.4 7.7 18.7 20.5
+walk down 11 blade 1 5.1 2.5 19.8 12.1 8.4
+walk down 11 heap 1 13 8 4
+walk down 11 shade 1.4 7.7 18.7 20.5
+walk up 0 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+walk up 0 heap 0 -6 -26 4
+walk up 0 shade -0.7 -6.7 -10.8 -22.2
+walk up 1 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+walk up 1 heap 0 -6 -26 4
+walk up 1 shade -0.7 -6.7 -10.8 -22.2
+walk up 2 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+walk up 2 heap 0 -6 -26 4
+walk up 2 shade -0.7 -6.7 -10.8 -22.2
+walk up 3 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+walk up 3 heap 0 -6 -26 4
+walk up 3 shade -0.7 -6.7 -10.8 -22.2
+walk up 4 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+walk up 4 heap 0 -6 -26 4
+walk up 4 shade -0.7 -6.7 -10.8 -22.2
+walk up 5 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+walk up 5 heap 0 -6 -26 4
+walk up 5 shade -0.7 -6.7 -10.8 -22.2
+walk up 6 blade 0 -2.2 -18.1 -9.9 -31.4 9.2
+walk up 6 heap 0 -6 -25 4
+walk up 6 shade -0.7 -6.7 -10.8 -22.2
+walk up 7 blade 0 -2.2 -18.1 -9.9 -31.4 9.2
+walk up 7 heap 0 -6 -25 4
+walk up 7 shade -0.7 -6.7 -10.8 -22.2
+walk up 8 blade 0 -2.2 -18.1 -9.9 -31.4 9.2
+walk up 8 heap 0 -6 -25 4
+walk up 8 shade -0.7 -6.7 -10.8 -22.2
+walk up 9 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+walk up 9 heap 0 -6 -26 4
+walk up 9 shade -0.7 -6.7 -10.8 -22.2
+walk up 10 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+walk up 10 heap 0 -6 -26 4
+walk up 10 shade -0.7 -6.7 -10.8 -22.2
+walk up 11 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+walk up 11 heap 0 -6 -26 4
+walk up 11 shade -0.7 -6.7 -10.8 -22.2
+walk right 0 blade 1 19.0 -8.8 40.9 -9.9 10.9
+walk right 0 heap 1 31 -9 4
+walk right 0 shade 14.0 1.0 40.9 1.0
+walk right 1 blade 1 19.0 -8.8 40.9 -9.9 10.9
+walk right 1 heap 1 31 -9 4
+walk right 1 shade 14.0 1.0 40.9 1.0
+walk right 2 blade 1 19.0 -8.8 40.9 -9.9 10.9
+walk right 2 heap 1 31 -9 4
+walk right 2 shade 14.0 1.0 40.9 1.0
+walk right 3 blade 1 19.0 -8.8 40.9 -9.9 10.9
+walk right 3 heap 1 31 -9 4
+walk right 3 shade 14.0 1.0 40.9 1.0
+walk right 4 blade 1 19.0 -8.8 40.9 -9.9 10.9
+walk right 4 heap 1 31 -9 4
+walk right 4 shade 14.0 1.0 40.9 1.0
+walk right 5 blade 1 19.0 -8.8 40.9 -9.9 10.9
+walk right 5 heap 1 31 -9 4
+walk right 5 shade 14.0 1.0 40.9 1.0
+walk right 6 blade 1 19.0 -7.8 40.9 -8.9 9.9
+walk right 6 heap 1 31 -8 4
+walk right 6 shade 14.0 1.0 40.9 1.0
+walk right 7 blade 1 19.0 -7.8 40.9 -8.9 9.9
+walk right 7 heap 1 31 -8 4
+walk right 7 shade 14.0 1.0 40.9 1.0
+walk right 8 blade 1 19.0 -7.8 40.9 -8.9 9.9
+walk right 8 heap 1 31 -8 4
+walk right 8 shade 14.0 1.0 40.9 1.0
+walk right 9 blade 1 19.0 -8.8 40.9 -9.9 10.9
+walk right 9 heap 1 31 -9 4
+walk right 9 shade 14.0 1.0 40.9 1.0
+walk right 10 blade 1 19.0 -8.8 40.9 -9.9 10.9
+walk right 10 heap 1 31 -9 4
+walk right 10 shade 14.0 1.0 40.9 1.0
+walk right 11 blade 1 19.0 -8.8 40.9 -9.9 10.9
+walk right 11 heap 1 31 -9 4
+walk right 11 shade 14.0 1.0 40.9 1.0
+run down 0 blade 0 -15.1 -12.6 -26.8 -18.6 2.1
+run down 0 heap 0 -22 -16 4
+run down 0 shade -12.5 -3.0 -27.2 -16.5
+run down 1 blade 0 -15.1 -12.6 -26.8 -18.6 2.1
+run down 1 heap 0 -22 -16 4
+run down 1 shade -12.5 -3.0 -27.2 -16.5
+run down 2 blade 0 -15.1 -12.6 -26.8 -18.6 2.1
+run down 2 heap 0 -22 -16 4
+run down 2 shade -12.5 -3.0 -27.2 -16.5
+run down 3 blade 0 -15.1 -12.6 -26.8 -18.6 2.1
+run down 3 heap 0 -22 -16 4
+run down 3 shade -12.5 -3.0 -27.2 -16.5
+run down 4 blade 0 -15.1 -12.6 -26.8 -18.6 2.1
+run down 4 heap 0 -22 -16 4
+run down 4 shade -12.5 -3.0 -27.2 -16.5
+run down 5 blade 0 -15.1 -12.6 -26.8 -18.6 2.1
+run down 5 heap 0 -22 -16 4
+run down 5 shade -12.5 -3.0 -27.2 -16.5
+run down 6 blade 0 -15.1 -12.6 -26.8 -18.6 2.1
+run down 6 heap 0 -22 -16 4
+run down 6 shade -12.5 -3.0 -27.2 -16.5
+run down 7 blade 0 -15.1 -12.6 -26.8 -18.6 2.1
+run down 7 heap 0 -22 -16 4
+run down 7 shade -12.5 -3.0 -27.2 -16.5
+run down 8 blade 0 -15.1 -12.6 -26.8 -18.6 2.1
+run down 8 heap 0 -22 -16 4
+run down 8 shade -12.5 -3.0 -27.2 -16.5
+run up 0 blade 1 15.0 10.4 26.6 26.4 0.0
+run up 0 heap 1 21 19 4
+run up 0 shade 12.5 5.0 27.2 18.5
+run up 1 blade 1 15.0 10.4 26.6 26.4 0.0
+run up 1 heap 1 21 19 4
+run up 1 shade 12.5 5.0 27.2 18.5
+run up 2 blade 1 15.0 10.4 26.6 26.4 0.0
+run up 2 heap 1 21 19 4
+run up 2 shade 12.5 5.0 27.2 18.5
+run up 3 blade 1 15.0 10.4 26.6 26.4 0.0
+run up 3 heap 1 21 19 4
+run up 3 shade 12.5 5.0 27.2 18.5
+run up 4 blade 1 15.0 10.4 26.6 26.4 0.0
+run up 4 heap 1 21 19 4
+run up 4 shade 12.5 5.0 27.2 18.5
+run up 5 blade 1 15.0 10.4 26.6 26.4 0.0
+run up 5 heap 1 21 19 4
+run up 5 shade 12.5 5.0 27.2 18.5
+run up 6 blade 1 15.0 10.4 26.6 26.4 0.0
+run up 6 heap 1 21 19 4
+run up 6 shade 12.5 5.0 27.2 18.5
+run up 7 blade 1 15.0 10.4 26.6 26.4 0.0
+run up 7 heap 1 21 19 4
+run up 7 shade 12.5 5.0 27.2 18.5
+run up 8 blade 1 15.0 10.4 26.6 26.4 0.0
+run up 8 heap 1 21 19 4
+run up 8 shade 12.5 5.0 27.2 18.5
+run right 0 blade 0 -21.6 -1.5 -43.1 3.1 0.0
+run right 0 heap 0 -33 1 3
+run right 0 shade -16.7 1.0 -43.0 1.0
+run right 1 blade 0 -20.6 -1.5 -42.1 3.1 0.0
+run right 1 heap 0 -32 1 3
+run right 1 shade -15.7 1.0 -42.0 1.0
+run right 2 blade 0 -20.6 -1.5 -42.1 3.1 0.0
+run right 2 heap 0 -32 1 3
+run right 2 shade -15.7 1.0 -42.0 1.0
+run right 3 blade 0 -20.6 -1.5 -42.1 3.1 0.0
+run right 3 heap 0 -32 1 3
+run right 3 shade -15.7 1.0 -42.0 1.0
+run right 4 blade 0 -21.6 -1.5 -43.1 3.1 0.0
+run right 4 heap 0 -33 1 3
+run right 4 shade -16.7 1.0 -43.0 1.0
+run right 5 blade 0 -21.6 -1.5 -43.1 3.1 0.0
+run right 5 heap 0 -33 1 3
+run right 5 shade -16.7 1.0 -43.0 1.0
+run right 6 blade 0 -22.6 -1.5 -44.1 3.1 0.0
+run right 6 heap 0 -34 1 3
+run right 6 shade -17.7 1.0 -44.0 1.0
+run right 7 blade 0 -22.6 -1.5 -44.1 3.1 0.0
+run right 7 heap 0 -34 1 3
+run right 7 shade -17.7 1.0 -44.0 1.0
+run right 8 blade 0 -22.6 -1.5 -44.1 3.1 0.0
+run right 8 heap 0 -34 1 3
+run right 8 shade -17.7 1.0 -44.0 1.0
+run_in down 0 blade 1 3.2 2.6 15.2 12.3 9.8
+run_in down 0 heap 1 10 8 4
+run_in down 0 shade 0.6 8.2 15.5 22.1
+run_in down 1 blade 1 -0.8 3.2 5.1 14.9 10.2
+run_in down 1 heap 1 2 10 4
+run_in down 1 shade -2.1 9.1 5.6 25.1
+run_in down 2 blade 1 -6.9 4.1 -9.7 17.0 9.0
+run_in down 2 heap 1 -8 11 4
+run_in down 2 shade -6.5 9.5 -10.4 26.0
+run_in down 3 blade 1 -14.4 2.5 -27.5 14.3 7.3
+run_in down 3 heap 1 -22 9 4
+run_in down 3 shade -11.6 8.3 -28.0 21.6
+run_in down 4 blade 1 -21.1 -0.2 -41.6 7.7 4.0
+run_in down 4 heap 1 -32 4 4
+run_in down 4 shade -16.3 5.5 -41.3 11.7
+run_in down 5 blade 0 -22.5 -6.1 -44.4 -5.0 4.8
+run_in down 5 heap 0 -34 -6 4
+run_in down 5 shade -17.2 2.0 -43.7 -0.2
+run_in down 6 blade 0 -19.2 -10.1 -36.6 -12.8 3.2
+run_in down 6 heap 0 -29 -12 4
+run_in down 6 shade -15.7 -0.8 -38.1 -9.7
+run_in down 7 blade 0 -17.1 -12.2 -31.4 -17.8 2.8
+run_in down 7 heap 0 -25 -15 4
+run_in down 7 shade -13.5 -2.5 -30.6 -15.0
+run_in down 8 blade 0 -15.1 -12.6 -26.8 -18.6 2.1
+run_in down 8 heap 0 -22 -16 4
+run_in down 8 shade -12.5 -3.0 -27.2 -16.5
+run_in up 0 blade 0 -1.3 -19.6 -7.6 -33.7 10.7
+run_in up 0 heap 0 -5 -27 4
+run_in up 0 shade 0.2 -7.0 -7.3 -23.0
+run_in up 1 blade 0 3.0 -19.7 3.0 -35.1 11.0
+run_in up 1 heap 0 3 -28 4
+run_in up 1 shade 2.9 -7.4 2.5 -24.1
+run_in up 2 blade 0 9.9 -17.1 18.3 -30.0 7.4
+run_in up 2 heap 0 14 -24 4
+run_in up 2 shade 7.9 -7.1 17.8 -22.6
+run_in up 3 blade 0 15.3 -12.8 31.0 -20.7 4.1
+run_in up 3 heap 0 24 -17 4
+run_in up 3 shade 12.0 -5.5 32.1 -16.7
+run_in up 4 blade 0 21.1 -5.8 43.1 -7.0 0.3
+run_in up 4 heap 0 33 -6 4
+run_in up 4 shade 15.8 -2.7 41.8 -6.7
+run_in up 5 blade 1 20.9 0.3 42.2 6.0 0.0
+run_in up 5 heap 1 33 3 4
+run_in up 5 shade 16.1 0.5 42.2 4.1
+run_in up 6 blade 1 20.0 6.1 38.5 18.1 0.0
+run_in up 6 heap 1 30 13 4
+run_in up 6 shade 15.5 3.1 37.2 12.5
+run_in up 7 blade 1 16.2 9.3 29.4 24.0 0.0
+run_in up 7 heap 1 23 17 4
+run_in up 7 shade 13.5 4.6 30.3 17.1
+run_in up 8 blade 1 15.0 10.4 26.6 26.4 0.0
+run_in up 8 heap 1 21 19 4
+run_in up 8 shade 12.5 5.0 27.2 18.5
+run_in right 0 blade 1 19.1 -8.0 41.1 -8.0 11.5
+run_in right 0 heap 1 31 -8 4
+run_in right 0 shade 14.0 1.7 40.8 3.5
+run_in right 1 blade 1 16.4 -5.1 35.8 -1.0 10.9
+run_in right 1 heap 1 27 -3 5
+run_in right 1 shade 12.5 3.5 37.3 9.9
+run_in right 2 blade 1 12.4 -0.2 27.2 9.3 8.6
+run_in right 2 heap 1 20 5 7
+run_in right 2 shade 9.2 5.7 27.7 17.9
+run_in right 3 blade 1 5.0 3.3 10.5 17.7 5.9
+run_in right 3 heap 1 8 11 4
+run_in right 3 shade 3.8 7.5 10.7 23.6
+run_in right 4 blade 1 -5.1 4.6 -10.6 18.9 4.8
+run_in right 4 heap 1 -8 12 4
+run_in right 4 shade -3.9 7.7 -10.8 23.7
+run_in right 5 blade 1 -14.0 3.9 -28.7 17.2 1.0
+run_in right 5 heap 1 -22 11 0
+run_in right 5 shade -10.8 6.1 -29.1 18.2
+run_in right 6 blade 1 -20.3 1.8 -40.4 10.8 0.0
+run_in right 6 heap 1 -31 7 1
+run_in right 6 shade -15.6 3.8 -40.1 10.1
+run_in right 7 blade 0 -22.4 -0.6 -43.6 5.1 0.0
+run_in right 7 heap 0 -34 2 2
+run_in right 7 shade -17.6 1.8 -43.8 3.5
+run_in right 8 blade 0 -22.6 -1.5 -44.1 3.1 0.0
+run_in right 8 heap 0 -34 1 3
+run_in right 8 shade -17.7 1.0 -44.0 1.0
+run_out down 0 blade 0 -15.3 -9.1 -27.4 -14.5 0.0
+run_out down 0 heap 0 -22 -12 4
+run_out down 0 shade -12.9 -2.9 -28.3 -16.1
+run_out down 1 blade 0 -19.3 -6.8 -36.5 -10.5 0.0
+run_out down 1 heap 0 -29 -9 4
+run_out down 1 shade -14.9 -1.7 -34.9 -12.3
+run_out down 2 blade 0 -21.1 -4.6 -40.8 -6.7 0.0
+run_out down 2 heap 0 -32 -6 4
+run_out down 2 shade -16.3 -0.4 -39.6 -8.0
+run_out down 3 blade 1 -22.1 0.4 -43.6 5.0 0.0
+run_out down 3 heap 1 -34 3 4
+run_out down 3 shade -17.3 3.5 -44.0 4.5
+run_out down 4 blade 1 -17.6 5.5 -33.7 17.1 2.4
+run_out down 4 heap 1 -26 12 4
+run_out down 4 shade -13.8 7.8 -32.9 19.5
+run_out down 5 blade 1 -6.0 6.3 -7.4 19.4 6.8
+run_out down 5 heap 1 -7 13 4
+run_out down 5 shade -5.8 9.5 -7.8 26.2
+run_out down 6 blade 1 2.1 4.9 12.4 16.3 7.1
+run_out down 6 heap 1 8 11 4
+run_out down 6 shade -0.3 8.6 12.1 23.4
+run_out down 7 blade 1 5.1 3.5 19.8 13.1 7.4
+run_out down 7 heap 1 13 9 4
+run_out down 7 shade 1.4 7.7 18.7 20.5
+run_out down 8 blade 1 5.1 2.5 19.8 12.1 8.4
+run_out down 8 heap 1 13 8 4
+run_out down 8 shade 1.4 7.7 18.7 20.5
+run_out up 0 blade 1 15.6 7.9 28.1 23.3 0.0
+run_out up 0 heap 1 22 16 4
+run_out up 0 shade 12.8 4.9 28.2 18.1
+run_out up 1 blade 1 18.6 6.4 35.0 21.1 0.0
+run_out up 1 heap 1 28 14 4
+run_out up 1 shade 14.7 3.9 34.2 14.8
+run_out up 2 blade 1 20.6 3.4 39.6 14.4 0.0
+run_out up 2 heap 1 31 9 4
+run_out up 2 shade 16.0 2.7 38.7 11.0
+run_out up 3 blade 1 22.3 -2.4 44.0 1.0 0.0
+run_out up 3 heap 1 34 -1 4
+run_out up 3 shade 17.3 -0.7 44.0 -0.1
+run_out up 4 blade 0 18.7 -11.4 37.5 -17.6 3.1
+run_out up 4 heap 0 29 -15 4
+run_out up 4 shade 14.0 -4.9 36.0 -14.5
+run_out up 5 blade 0 8.9 -18.7 15.9 -32.4 9.3
+run_out up 5 heap 0 13 -26 4
+run_out up 5 shade 7.2 -7.2 15.5 -23.1
+run_out up 6 blade 0 0.3 -20.2 -3.7 -35.1 11.5
+run_out up 6 heap 0 -2 -28 4
+run_out up 6 shade 1.1 -7.2 -3.8 -23.6
+run_out up 7 blade 0 -2.2 -20.1 -9.9 -33.4 11.2
+run_out up 7 heap 0 -6 -27 4
+run_out up 7 shade -0.7 -6.7 -10.8 -22.2
+run_out up 8 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+run_out up 8 heap 0 -6 -26 4
+run_out up 8 shade -0.7 -6.7 -10.8 -22.2
+run_out right 0 blade 0 -17.4 0.4 -38.7 6.1 0.0
+run_out right 0 heap 0 -29 4 3
+run_out right 0 shade -12.7 1.2 -39.0 1.8
+run_out right 1 blade 1 -14.9 2.1 -35.4 10.0 0.0
+run_out right 1 heap 1 -26 6 2
+run_out right 1 shade -10.3 2.9 -35.7 7.1
+run_out right 2 blade 1 -13.6 4.4 -32.6 15.4 0.0
+run_out right 2 heap 1 -24 10 1
+run_out right 2 shade -9.3 4.3 -32.8 11.8
+run_out right 3 blade 1 -8.3 7.5 -20.8 22.9 0.0
+run_out right 3 heap 1 -15 16 0
+run_out right 3 shade -5.1 7.0 -19.3 21.0
+run_out right 4 blade 1 4.3 6.0 7.5 21.0 3.3
+run_out right 4 heap 1 6 14 4
+run_out right 4 shade 3.4 7.7 6.9 24.3
+run_out right 5 blade 1 14.8 -0.8 30.0 8.0 8.8
+run_out right 5 heap 1 23 4 7
+run_out right 5 shade 11.7 5.4 31.5 16.8
+run_out right 6 blade 1 20.1 -6.4 41.9 -4.1 10.0
+run_out right 6 heap 1 32 -5 4
+run_out right 6 shade 14.9 2.3 41.3 5.9
+run_out right 7 blade 1 20.0 -8.8 41.9 -9.9 10.9
+run_out right 7 heap 1 32 -9 4
+run_out right 7 shade 15.0 1.0 41.9 1.0
+run_out right 8 blade 1 19.0 -8.8 40.9 -9.9 10.9
+run_out right 8 heap 1 31 -9 4
+run_out right 8 shade 14.0 1.0 40.9 1.0
+tired down 0 blade 1 4.4 10.7 18.3 27.8 0.0
+tired down 0 heap 1 12 20 4
+tired down 0 shade 1.1 7.5 17.7 19.8
+tired up 0 blade 0 -1.9 -12.5 -9.0 -17.7 0.0
+tired up 0 heap 0 -6 -15 4
+tired up 0 shade -0.6 -6.5 -10.3 -21.3
+tired right 0 blade 1 19.3 -1.4 40.2 5.4 0.0
+tired right 0 heap 1 31 2 6
+tired right 0 shade 14.6 1.0 40.4 1.0
+light down 0 blade 1 7.0 -7.0 24.6 -7.0 22.0
+light down 0 heap 1 17 -7 4
+light down 0 shade 2.9 6.2 24.3 15.0
+light down 1 blade 1 7.8 -13.2 26.7 -19.3 30.4
+light down 1 heap 1 18 -17 4
+light down 1 shade 3.1 5.2 25.1 11.1
+light down 2 blade 1 7.3 -15.5 25.4 -23.5 32.6
+light down 2 heap 1 17 -20 4
+light down 2 shade 3.1 4.6 24.8 9.1
+light down 3 blade 1 7.0 -16.1 24.7 -25.1 33.5
+light down 3 heap 1 17 -21 4
+light down 3 shade 3.0 4.4 24.5 8.3
+light down 4 blade 1 7.0 -16.1 24.7 -25.1 33.4
+light down 4 heap 1 17 -21 4
+light down 4 shade 3.0 4.4 24.5 8.2
+light down 5 blade 1 7.0 -16.1 24.7 -25.1 33.7
+light down 5 heap 1 17 -21 4
+light down 5 shade 3.0 4.5 24.7 8.6
+light down 6 blade 1 8.0 -12.5 27.2 -17.6 28.4
+light down 6 heap 1 18 -15 4
+light down 6 shade 3.4 5.1 26.0 10.8
+light down 7 blade 1 7.6 -2.2 26.1 4.9 11.6
+light down 7 heap 1 18 2 4
+light down 7 shade 3.0 6.7 24.7 16.5
+light down 8 blade 1 -0.4 11.3 6.4 32.2 0.0
+light down 8 shade -1.5 7.5 7.9 19.7
+light down 9 blade 1 4.4 6.7 18.3 23.8 0.0
+light down 9 shade 1.1 7.6 17.4 20.2
+light down 10 blade 1 6.2 -1.7 22.6 4.6 12.5
+light down 10 heap 1 15 2 4
+light down 10 shade 2.9 6.8 24.0 17.1
+light down 11 blade 1 6.7 -9.5 24.0 -13.2 24.9
+light down 11 heap 1 16 -11 4
+light down 11 shade 3.2 5.4 25.3 11.8
+light down 12 blade 1 5.0 -16.0 19.7 -29.3 35.6
+light down 12 heap 1 13 -23 22
+light down 12 shade 1.8 3.9 20.1 6.3
+light down 13 blade 1 5.5 -15.5 20.9 -28.0 34.8
+light down 13 heap 1 14 -22 4
+light down 13 shade 2.1 4.0 21.2 6.9
+light down 14 blade 1 5.5 -15.5 20.9 -28.0 35.0
+light down 14 heap 1 14 -22 4
+light down 14 shade 2.2 4.1 21.6 7.1
+light down 15 blade 1 5.5 -15.5 20.9 -28.0 35.1
+light down 15 heap 1 14 -22 4
+light down 15 shade 2.2 4.1 21.7 7.1
+light down 16 blade 1 6.3 -14.4 22.9 -25.1 33.2
+light down 16 heap 1 15 -20 4
+light down 16 shade 2.4 4.4 22.5 8.1
+light down 17 blade 1 6.0 -10.9 22.0 -18.0 28.7
+light down 17 heap 1 15 -15 4
+light down 17 shade 2.8 5.1 23.8 10.7
+light down 18 blade 1 6.9 -6.3 24.4 -8.1 22.3
+light down 18 heap 1 16 -7 4
+light down 18 shade 2.8 6.0 23.9 14.2
+light down 19 blade 1 6.7 -2.5 24.0 1.2 16.4
+light down 19 heap 1 16 -1 4
+light down 19 shade 2.4 6.9 22.2 17.5
+light down 20 blade 1 5.7 1.4 21.4 9.4 10.3
+light down 20 heap 1 14 6 4
+light down 20 shade 1.7 7.5 19.9 19.7
+light down 21 blade 1 5.1 2.5 19.8 12.1 8.4
+light down 21 heap 1 13 8 4
+light down 21 shade 1.4 7.7 18.7 20.5
+light up 0 blade 0 -3.1 -24.0 -12.1 -41.7 19.9
+light up 0 heap 0 -8 -34 4
+light up 0 shade -0.7 -6.6 -10.6 -21.8
+light up 1 blade 0 -2.5 -24.3 -10.5 -42.4 21.0
+light up 1 heap 0 -7 -34 4
+light up 1 shade -0.6 -6.5 -10.3 -21.4
+light up 2 blade 0 -1.8 -24.6 -8.9 -43.1 22.0
+light up 2 heap 0 -6 -35 4
+light up 2 shade -0.5 -6.4 -10.1 -21.1
+light up 3 blade 0 -1.8 -25.6 -8.9 -44.1 23.1
+light up 3 heap 0 -6 -36 4
+light up 3 shade -0.5 -6.4 -10.0 -21.0
+light up 4 blade 0 -1.8 -25.6 -8.9 -44.1 23.1
+light up 4 heap 0 -6 -36 4
+light up 4 shade -0.6 -6.4 -10.4 -21.0
+light up 5 blade 0 -3.1 -24.0 -12.1 -41.7 20.8
+light up 5 heap 0 -8 -34 4
+light up 5 shade -1.3 -6.4 -12.8 -20.8
+light up 6 blade 0 -5.5 -20.5 -17.9 -32.9 13.5
+light up 6 heap 0 -12 -27 4
+light up 6 shade -2.9 -6.0 -18.8 -19.4
+light up 7 blade 0 -9.0 -11.6 -26.6 -12.5 0.0
+light up 7 shade -5.0 -4.3 -26.5 -13.3
+light up 8 blade 0 -7.7 -19.4 -23.4 -27.4 11.0
+light up 8 shade -4.4 -5.2 -24.2 -16.5
+light up 9 blade 0 -6.5 -24.5 -20.5 -38.5 20.0
+light up 9 heap 0 -14 -32 4
+light up 9 shade -3.2 -5.7 -19.9 -18.6
+light up 10 blade 0 -3.8 -29.4 -13.8 -49.0 29.8
+light up 10 heap 0 -9 -40 4
+light up 10 shade -1.7 -5.9 -14.3 -19.2
+light up 11 blade 0 -0.9 -30.5 -6.6 -51.7 33.5
+light up 11 heap 0 -4 -42 4
+light up 11 shade -0.0 -5.7 -8.2 -18.2
+light up 12 blade 0 -1.6 -30.3 -8.4 -51.2 32.4
+light up 12 heap 0 -5 -42 4
+light up 12 shade -0.1 -5.8 -8.6 -18.8
+light up 13 blade 0 -1.6 -30.3 -8.4 -51.2 32.2
+light up 13 heap 0 -5 -42 4
+light up 13 shade -0.2 -5.9 -8.7 -19.0
+light up 14 blade 0 -1.6 -30.3 -8.4 -51.2 32.2
+light up 14 heap 0 -5 -42 4
+light up 14 shade -0.2 -5.9 -8.8 -19.0
+light up 15 blade 0 -1.6 -29.3 -8.4 -50.2 30.8
+light up 15 heap 0 -5 -41 4
+light up 15 shade -0.2 -6.0 -9.0 -19.4
+light up 16 blade 0 -2.4 -28.0 -10.3 -48.5 28.2
+light up 16 heap 0 -7 -39 4
+light up 16 shade -0.4 -6.2 -9.6 -20.3
+light up 17 blade 0 -2.5 -25.3 -10.5 -43.4 22.2
+light up 17 heap 0 -7 -35 4
+light up 17 shade -0.6 -6.5 -10.2 -21.2
+light up 18 blade 0 -2.4 -22.7 -10.4 -38.4 16.5
+light up 18 heap 0 -7 -31 4
+light up 18 shade -0.7 -6.6 -10.6 -21.9
+light up 19 blade 0 -3.0 -21.4 -11.8 -36.6 14.5
+light up 19 heap 0 -8 -30 4
+light up 19 shade -0.7 -6.7 -10.8 -22.2
+light up 20 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+light up 20 heap 0 -6 -26 4
+light up 20 shade -0.7 -6.7 -10.8 -22.2
+light right 0 blade 1 17.5 -13.9 38.7 -19.6 20.6
+light right 0 heap 1 29 -17 3
+light right 0 shade 12.7 1.0 38.8 1.0
+light right 1 blade 1 16.0 -16.4 36.5 -24.3 25.3
+light right 1 heap 1 27 -21 2
+light right 1 shade 11.3 1.0 36.5 1.0
+light right 2 blade 1 14.7 -18.1 34.8 -27.0 28.0
+light right 2 heap 1 26 -23 2
+light right 2 shade 10.1 1.0 34.6 1.0
+light right 3 blade 1 14.4 -18.8 34.0 -28.8 29.8
+light right 3 heap 1 25 -24 1
+light right 3 shade 10.0 1.0 34.3 1.0
+light right 4 blade 1 14.7 -18.1 34.8 -27.0 28.0
+light right 4 heap 1 26 -23 1
+light right 4 shade 10.1 1.0 34.5 1.0
+light right 5 blade 1 16.3 -15.6 37.2 -22.4 23.4
+light right 5 heap 1 28 -19 2
+light right 5 shade 11.5 1.0 37.1 1.0
+light right 6 blade 1 18.0 -10.0 40.0 -10.0 11.0
+light right 6 heap 1 30 -10 4
+light right 6 shade 13.0 1.0 40.0 1.0
+light right 7 blade 1 17.6 0.2 36.0 12.2 0.0
+light right 7 shade 13.3 1.0 35.7 1.0
+light right 8 blade 1 20.3 -5.4 41.2 1.4 0.0
+light right 8 shade 15.6 1.0 41.4 1.0
+light right 9 blade 1 21.0 -11.0 43.0 -11.0 12.0
+light right 9 heap 1 33 -11 4
+light right 9 shade 16.0 1.0 43.0 1.0
+light right 10 blade 1 20.3 -16.6 41.2 -23.4 24.4
+light right 10 heap 1 32 -20 2
+light right 10 shade 15.6 1.0 41.4 1.0
+light right 11 blade 1 18.6 -20.2 37.0 -32.2 33.2
+light right 11 heap 1 29 -27 1
+light right 11 shade 14.3 1.0 36.7 1.0
+light right 12 blade 1 19.0 -19.5 38.0 -30.5 31.5
+light right 12 heap 1 29 -26 1
+light right 12 shade 14.6 1.0 37.7 1.0
+light right 13 blade 1 19.0 -19.5 38.0 -30.5 31.5
+light right 13 heap 1 29 -26 1
+light right 13 shade 14.6 1.0 38.0 1.0
+light right 14 blade 1 19.0 -19.5 38.0 -30.5 31.5
+light right 14 heap 1 29 -26 1
+light right 14 shade 14.7 1.0 38.0 1.0
+light right 15 blade 1 19.4 -18.8 39.0 -28.8 29.8
+light right 15 heap 1 30 -24 1
+light right 15 shade 14.8 1.0 38.6 1.0
+light right 16 blade 1 18.7 -17.1 38.8 -26.0 27.0
+light right 16 heap 1 30 -22 2
+light right 16 shade 14.2 1.0 39.0 1.0
+light right 17 blade 1 19.3 -14.6 40.2 -21.4 22.4
+light right 17 heap 1 31 -18 2
+light right 17 shade 14.6 1.0 40.4 1.0
+light right 18 blade 1 19.7 -12.1 41.2 -16.7 17.7
+light right 18 heap 1 31 -15 3
+light right 18 shade 14.8 1.0 41.4 1.0
+light right 19 blade 1 18.9 -9.6 40.8 -11.9 12.9
+light right 19 heap 1 31 -11 3
+light right 19 shade 13.9 1.0 40.8 1.0
+light right 20 blade 1 19.0 -8.8 40.9 -9.9 10.9
+light right 20 heap 1 31 -9 4
+light right 20 shade 14.0 1.0 40.9 1.0
+hail_in down 0 blade 1 5.1 2.5 19.8 12.1 8.5
+hail_in down 0 heap 1 13 8 4
+hail_in down 0 shade 1.4 7.8 18.6 20.6
+hail_in down 1 blade 1 4.3 3.6 18.0 14.6 6.4
+hail_in down 1 heap 1 12 10 4
+hail_in down 1 shade 1.2 7.9 17.9 21.0
+hail_in down 2 blade 1 3.5 6.5 16.0 21.9 0.0
+hail_in down 2 heap 1 10 15 4
+hail_in down 2 shade 0.5 8.0 15.2 21.7
+hail_in down 3 blade 1 0.4 11.0 8.3 31.5 0.0
+hail_in down 3 shade -1.3 7.7 8.5 20.6
+hail_in down 4 blade 1 5.9 1.9 21.9 13.6 5.9
+hail_in down 4 heap 1 15 8 4
+hail_in down 4 shade 1.9 7.5 20.7 19.5
+hail_in down 5 blade 1 6.7 -9.5 24.0 -13.2 25.8
+hail_in down 5 heap 1 16 -11 4
+hail_in down 5 shade 2.9 5.6 24.2 12.6
+hail_in down 6 blade 1 2.9 -17.9 14.6 -33.9 39.2
+hail_in down 6 heap 1 9 -27 21
+hail_in down 6 shade 0.5 3.6 15.4 5.2
+hail_in up 0 blade 0 -2.2 -19.1 -9.9 -32.4 10.3
+hail_in up 0 heap 0 -6 -26 4
+hail_in up 0 shade -0.8 -6.7 -11.1 -22.1
+hail_in up 1 blade 0 -3.2 -19.5 -12.2 -32.0 10.4
+hail_in up 1 heap 0 -8 -26 4
+hail_in up 1 shade -1.4 -6.6 -13.4 -21.6
+hail_in up 2 blade 0 -5.5 -17.2 -18.0 -26.2 6.8
+hail_in up 2 heap 0 -12 -22 4
+hail_in up 2 shade -2.9 -6.0 -18.9 -19.4
+hail_in up 3 blade 0 -8.9 -12.3 -26.4 -14.1 0.6
+hail_in up 3 shade -5.0 -4.4 -26.8 -13.4
+hail_in up 4 blade 0 -7.5 -22.5 -22.9 -35.0 17.8
+hail_in up 4 heap 0 -16 -29 4
+hail_in up 4 shade -4.0 -5.4 -22.8 -17.2
+hail_in up 5 blade 0 -3.8 -29.4 -13.8 -49.0 30.9
+hail_in up 5 heap 0 -9 -40 4
+hail_in up 5 shade -1.9 -5.6 -15.1 -18.0
+hail_in up 6 blade 0 -0.1 -30.7 -4.7 -52.2 37.0
+hail_in up 6 heap 0 -3 -42 18
+hail_in up 6 shade 0.5 -4.8 -6.3 -15.2
+hail_in right 0 blade 1 19.0 -8.8 40.9 -9.9 10.9
+hail_in right 0 heap 1 31 -9 4
+hail_in right 0 shade 14.0 1.0 40.9 1.0
+hail_in right 1 blade 1 19.0 -8.0 41.0 -8.0 9.0
+hail_in right 1 heap 1 31 -8 4
+hail_in right 1 shade 14.0 1.0 41.0 1.0
+hail_in right 2 blade 1 18.8 -5.7 40.5 -2.2 3.2
+hail_in right 2 heap 1 31 -4 5
+hail_in right 2 shade 13.8 1.0 40.4 1.0
+hail_in right 3 blade 1 18.0 -0.5 37.0 10.5 0.0
+hail_in right 3 shade 13.7 1.0 37.0 1.0
+hail_in right 4 blade 1 21.0 -10.2 42.9 -9.1 10.1
+hail_in right 4 heap 1 33 -10 4
+hail_in right 4 shade 16.0 1.0 42.9 1.0
+hail_in right 5 blade 1 20.0 -17.4 40.5 -25.3 26.3
+hail_in right 5 heap 1 31 -22 2
+hail_in right 5 shade 15.3 1.0 40.3 1.0
+hail_in right 6 blade 1 16.0 -23.1 30.8 -39.5 40.5
+hail_in right 6 heap 1 24 -32 22
+hail_in right 6 shade 12.7 1.0 30.8 1.0
+hail down 0 blade 1 2.9 -17.9 14.6 -33.9 39.4
+hail down 0 heap 1 9 -27 21
+hail down 0 shade 0.7 3.7 16.0 5.5
+hail down 1 blade 1 5.0 -15.0 19.7 -28.3 36.0
+hail down 1 heap 1 13 -22 22
+hail down 1 shade 1.8 4.3 20.1 7.7
+hail down 2 blade 1 7.0 -5.0 24.6 -5.0 19.8
+hail down 2 heap 1 17 -5 4
+hail down 2 shade 3.0 6.2 24.4 14.8
+hail down 3 blade 1 0.4 11.0 8.3 31.5 0.0
+hail down 3 shade -1.3 7.7 8.5 20.6
+hail down 4 blade 1 5.9 1.9 21.9 13.6 5.9
+hail down 4 heap 1 15 8 4
+hail down 4 shade 1.9 7.5 20.7 19.5
+hail down 5 blade 1 6.7 -9.5 24.0 -13.2 25.8
+hail down 5 heap 1 16 -11 4
+hail down 5 shade 2.9 5.6 24.2 12.6
+hail down 6 blade 1 2.9 -17.9 14.6 -33.9 39.2
+hail down 6 heap 1 9 -27 21
+hail down 6 shade 0.5 3.6 15.4 5.2
+hail up 0 blade 0 -0.1 -30.7 -4.7 -52.2 36.7
+hail up 0 heap 0 -3 -42 18
+hail up 0 shade 0.4 -4.9 -6.7 -15.4
+hail up 1 blade 0 -1.6 -29.3 -8.4 -50.2 33.5
+hail up 1 heap 0 -5 -41 4
+hail up 1 shade -0.4 -5.2 -9.5 -16.7
+hail up 2 blade 0 -5.2 -26.6 -17.2 -45.0 26.9
+hail up 2 heap 0 -12 -37 4
+hail up 2 shade -2.5 -5.6 -17.4 -18.2
+hail up 3 blade 0 -8.9 -12.3 -26.4 -14.1 0.6
+hail up 3 shade -5.0 -4.4 -26.8 -13.4
+hail up 4 blade 0 -7.5 -22.5 -22.9 -35.0 17.8
+hail up 4 heap 0 -16 -29 4
+hail up 4 shade -4.0 -5.4 -22.8 -17.2
+hail up 5 blade 0 -3.8 -29.4 -13.8 -49.0 30.9
+hail up 5 heap 0 -9 -40 4
+hail up 5 shade -1.9 -5.6 -15.1 -18.0
+hail up 6 blade 0 -0.1 -30.7 -4.7 -52.2 37.0
+hail up 6 heap 0 -3 -42 18
+hail up 6 shade 0.5 -4.8 -6.3 -15.2
+hail right 0 blade 1 16.0 -23.1 30.8 -39.5 40.5
+hail right 0 heap 1 24 -32 22
+hail right 0 shade 12.8 1.0 31.3 1.0
+hail right 1 blade 1 17.7 -20.4 34.8 -34.3 35.3
+hail right 1 heap 1 27 -28 0
+hail right 1 shade 13.9 1.0 35.1 1.0
+hail right 2 blade 1 20.5 -13.9 41.7 -19.6 20.6
+hail right 2 heap 1 32 -17 2
+hail right 2 shade 15.7 1.0 41.7 1.0
+hail right 3 blade 1 18.0 -0.5 37.0 10.5 0.0
+hail right 3 shade 13.7 1.0 37.0 1.0
+hail right 4 blade 1 21.0 -10.2 42.9 -9.1 10.1
+hail right 4 heap 1 33 -10 4
+hail right 4 shade 16.0 1.0 42.9 1.0
+hail right 5 blade 1 20.0 -17.4 40.5 -25.3 26.3
+hail right 5 heap 1 31 -22 2
+hail right 5 shade 15.3 1.0 40.3 1.0
+hail right 6 blade 1 16.0 -23.1 30.8 -39.5 40.5
+hail right 6 heap 1 24 -32 22
+hail right 6 shade 12.7 1.0 30.8 1.0
+hail_end down 0 blade 1 3.5 -17.5 16.0 -32.9 39.0
+hail_end down 0 heap 1 10 -26 22
+hail_end down 0 shade 1.0 3.9 17.1 6.2
+hail_end down 1 blade 1 5.9 -13.9 21.9 -25.6 34.5
+hail_end down 1 heap 1 15 -20 4
+hail_end down 1 shade 1.9 4.6 20.6 8.9
+hail_end down 2 blade 1 6.4 -8.7 23.2 -14.1 27.1
+hail_end down 2 heap 1 16 -12 4
+hail_end down 2 shade 2.5 5.7 22.8 12.9
+hail_end down 3 blade 1 5.4 -3.9 20.8 -2.3 19.2
+hail_end down 3 heap 1 14 -3 4
+hail_end down 3 shade 2.3 6.8 22.2 17.0
+hail_end down 4 blade 1 4.6 0.3 18.7 6.5 13.1
+hail_end down 4 heap 1 12 4 4
+hail_end down 4 shade 1.8 7.5 20.0 19.6
+hail_end down 5 blade 1 5.1 2.5 19.8 12.1 8.4
+hail_end down 5 heap 1 13 8 4
+hail_end down 5 shade 1.4 7.7 18.7 20.5
+hail_end up 0 blade 0 -0.1 -29.7 -4.7 -51.2 35.1
+hail_end up 0 heap 0 -3 -41 18
+hail_end up 0 shade 0.3 -5.1 -6.8 -16.1
+hail_end up 1 blade 0 -0.9 -28.5 -6.6 -49.7 31.7
+hail_end up 1 heap 0 -4 -40 4
+hail_end up 1 shade -0.0 -5.6 -8.1 -18.1
+hail_end up 2 blade 0 -1.6 -27.3 -8.4 -48.2 28.1
+hail_end up 2 heap 0 -5 -39 4
+hail_end up 2 shade -0.4 -6.2 -9.5 -20.1
+hail_end up 3 blade 0 -2.5 -24.3 -10.5 -42.4 20.9
+hail_end up 3 heap 0 -7 -34 4
+hail_end up 3 shade -0.6 -6.5 -10.4 -21.5
+hail_end up 4 blade 0 -2.4 -21.7 -10.4 -37.4 15.3
+hail_end up 4 heap 0 -7 -30 4
+hail_end up 4 shade -0.7 -6.7 -10.7 -22.1
+hail_end up 5 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+hail_end up 5 heap 0 -6 -26 4
+hail_end up 5 shade -0.7 -6.7 -10.8 -22.2
+hail_end right 0 blade 1 16.6 -22.6 32.2 -38.2 39.2
+hail_end right 0 heap 1 25 -31 22
+hail_end right 0 shade 13.1 1.0 32.3 1.0
+hail_end right 1 blade 1 17.1 -19.8 34.9 -32.7 33.7
+hail_end right 1 heap 1 27 -27 0
+hail_end right 1 shade 13.0 1.0 34.7 1.0
+hail_end right 2 blade 1 18.4 -16.8 38.0 -26.8 27.8
+hail_end right 2 heap 1 29 -22 1
+hail_end right 2 shade 14.0 1.0 38.3 1.0
+hail_end right 3 blade 1 19.5 -12.9 40.7 -18.6 19.6
+hail_end right 3 heap 1 31 -16 2
+hail_end right 3 shade 14.6 1.0 40.7 1.0
+hail_end right 4 blade 1 18.9 -9.6 40.8 -11.9 12.9
+hail_end right 4 heap 1 31 -11 3
+hail_end right 4 shade 13.9 1.0 40.7 1.0
+hail_end right 5 blade 1 19.0 -8.8 40.9 -9.9 10.9
+hail_end right 5 heap 1 31 -9 4
+hail_end right 5 shade 14.0 1.0 40.9 1.0
+heavy down 0 blade 1 4.6 -0.7 18.7 5.5 14.8
+heavy down 0 heap 1 12 3 4
+heavy down 0 shade 1.3 7.7 18.4 20.3
+heavy down 1 blade 1 4.0 -6.5 17.2 -7.2 25.8
+heavy down 1 heap 1 11 -7 4
+heavy down 1 shade 0.7 7.2 16.2 18.7
+heavy down 2 blade 1 1.0 -14.7 9.9 -24.5 38.7
+heavy down 2 heap 1 6 -20 22
+heavy down 2 shade -0.9 6.0 10.2 14.2
+heavy down 3 blade 1 -2.9 -23.3 0.2 -42.9 49.8
+heavy down 3 heap 1 -1 -34 20
+heavy down 3 shade -3.6 4.1 0.4 7.0
+heavy down 4 blade 0 -7.3 -26.8 -10.8 -48.5 47.4
+heavy down 4 heap 0 -9 -39 18
+heavy down 4 shade -6.5 1.9 -10.7 -1.2
+heavy down 5 blade 0 -10.4 -28.0 -18.3 -48.5 40.9
+heavy down 5 heap 0 -15 -39 18
+heavy down 5 shade -8.9 0.1 -19.4 -7.6
+heavy down 6 blade 0 -11.8 -28.4 -21.8 -48.0 36.8
+heavy down 6 heap 0 -17 -39 4
+heavy down 6 shade -10.2 -0.8 -24.2 -11.2
+heavy down 7 blade 0 -12.5 -29.0 -23.5 -48.0 35.8
+heavy down 7 heap 0 -18 -39 4
+heavy down 7 shade -10.6 -1.1 -25.6 -12.2
+heavy down 8 blade 0 -13.2 -28.6 -25.2 -47.0 34.5
+heavy down 8 heap 0 -20 -39 4
+heavy down 8 shade -10.7 -1.2 -26.0 -12.5
+heavy down 9 blade 0 -13.2 -28.6 -25.2 -47.0 34.2
+heavy down 9 heap 0 -20 -39 4
+heavy down 9 shade -10.8 -1.3 -26.4 -12.8
+heavy down 10 blade 0 -13.8 -28.1 -26.7 -45.9 32.9
+heavy down 10 heap 0 -21 -38 4
+heavy down 10 shade -10.9 -1.3 -26.7 -13.1
+heavy down 11 blade 0 -11.8 -28.4 -21.8 -48.0 37.2
+heavy down 11 heap 0 -17 -39 4
+heavy down 11 shade -10.0 -0.7 -23.6 -10.8
+heavy down 12 blade 0 -9.6 -29.3 -16.4 -50.2 43.8
+heavy down 12 heap 0 -13 -41 18
+heavy down 12 shade -8.4 0.5 -17.7 -6.4
+heavy down 13 blade 1 -5.8 -28.0 -6.9 -49.9 52.0
+heavy down 13 heap 1 -6 -40 19
+heavy down 13 shade -5.4 2.7 -6.3 2.0
+heavy down 14 blade 1 1.0 -15.7 9.9 -25.5 39.9
+heavy down 14 heap 1 6 -21 22
+heavy down 14 shade -0.8 6.1 10.5 14.4
+heavy down 15 blade 1 4.0 7.0 17.3 21.7 0.0
+heavy down 15 heap 1 11 15 4
+heavy down 15 shade 1.2 7.6 18.1 20.1
+heavy down 16 blade 1 5.0 8.1 19.8 24.5 0.0
+heavy down 16 heap 1 13 17 4
+heavy down 16 shade 1.2 7.6 17.9 19.9
+heavy down 17 blade 1 4.4 8.7 18.3 25.8 0.0
+heavy down 17 heap 1 12 18 4
+heavy down 17 shade 1.2 7.6 17.8 19.8
+heavy down 18 blade 1 4.4 8.7 18.3 25.8 0.0
+heavy down 18 heap 1 12 18 4
+heavy down 18 shade 1.1 7.5 17.7 19.8
+heavy down 19 blade 1 4.4 8.7 18.3 25.8 0.0
+heavy down 19 heap 1 12 18 4
+heavy down 19 shade 1.1 7.5 17.7 19.7
+heavy down 20 blade 1 4.4 8.7 18.3 25.8 0.0
+heavy down 20 heap 1 12 18 4
+heavy down 20 shade 1.1 7.5 17.6 19.7
+heavy down 21 blade 1 4.4 8.7 18.3 25.8 0.0
+heavy down 21 heap 1 12 18 4
+heavy down 21 shade 1.1 7.5 17.7 19.8
+heavy down 22 blade 1 5.0 8.1 19.8 24.5 0.0
+heavy down 22 heap 1 13 17 4
+heavy down 22 shade 1.2 7.6 17.9 20.0
+heavy down 23 blade 1 4.0 7.0 17.3 21.7 0.0
+heavy down 23 heap 1 11 15 4
+heavy down 23 shade 1.3 7.6 18.2 20.2
+heavy down 24 blade 1 4.5 6.5 18.5 20.5 0.0
+heavy down 24 heap 1 12 14 4
+heavy down 24 shade 1.4 7.7 18.5 20.4
+heavy down 25 blade 1 5.0 6.0 19.7 19.3 1.2
+heavy down 25 heap 1 13 13 4
+heavy down 25 shade 1.4 7.7 18.7 20.5
+heavy down 26 blade 1 4.3 3.6 18.0 14.6 5.9
+heavy down 26 heap 1 12 10 4
+heavy down 26 shade 1.4 7.7 18.8 20.6
+heavy down 27 blade 1 4.7 3.1 18.9 13.4 7.2
+heavy down 27 heap 1 12 9 4
+heavy down 27 shade 1.4 7.7 18.8 20.6
+heavy down 28 blade 1 5.1 2.5 19.8 12.1 8.4
+heavy down 28 heap 1 13 8 4
+heavy down 28 shade 1.4 7.7 18.7 20.5
+heavy up 0 blade 0 -2.4 -20.7 -10.4 -36.4 14.4
+heavy up 0 heap 0 -7 -29 4
+heavy up 0 shade -0.7 -6.7 -10.7 -22.0
+heavy up 1 blade 0 -2.4 -25.0 -10.3 -45.5 24.8
+heavy up 1 heap 0 -7 -36 4
+heavy up 1 shade -0.5 -6.3 -9.9 -20.8
+heavy up 2 blade 0 -0.9 -25.5 -6.6 -46.7 29.3
+heavy up 2 heap 0 -4 -37 4
+heavy up 2 shade 0.1 -5.4 -7.7 -17.4
+heavy up 3 blade 0 0.7 -25.8 -2.8 -47.5 35.9
+heavy up 3 heap 0 -1 -38 18
+heavy up 3 shade 1.1 -3.9 -3.9 -11.6
+heavy up 4 blade 0 2.2 -26.0 1.1 -47.9 43.5
+heavy up 4 heap 0 2 -38 19
+heavy up 4 shade 2.4 -1.9 0.7 -4.5
+heavy up 5 blade 1 3.7 -24.5 4.7 -44.3 46.4
+heavy up 5 heap 1 4 -35 19
+heavy up 5 shade 3.6 -0.2 5.0 2.1
+heavy up 6 blade 1 5.2 -21.3 8.4 -36.3 43.0
+heavy up 6 heap 1 7 -29 20
+heavy up 6 shade 4.4 1.1 8.0 6.7
+heavy up 7 blade 1 5.7 -21.1 9.7 -36.0 44.3
+heavy up 7 heap 1 8 -29 20
+heavy up 7 shade 4.6 1.5 9.1 8.3
+heavy up 8 blade 1 5.3 -19.7 8.7 -32.4 41.2
+heavy up 8 heap 1 7 -27 20
+heavy up 8 shade 4.7 1.6 9.4 8.8
+heavy up 9 blade 1 5.8 -19.6 9.9 -32.1 41.3
+heavy up 9 heap 1 8 -26 20
+heavy up 9 shade 4.8 1.8 9.6 9.2
+heavy up 10 blade 1 5.8 -19.6 9.9 -32.1 41.7
+heavy up 10 heap 1 8 -26 20
+heavy up 10 shade 4.9 1.9 9.9 9.6
+heavy up 11 blade 1 4.9 -22.9 7.6 -40.2 46.2
+heavy up 11 heap 1 6 -32 20
+heavy up 11 shade 4.2 0.9 7.5 6.0
+heavy up 12 blade 1 3.8 -26.0 4.9 -47.9 48.7
+heavy up 12 heap 1 4 -38 19
+heavy up 12 shade 3.3 -0.5 4.1 0.7
+heavy up 13 blade 0 1.4 -26.9 -0.9 -48.8 41.5
+heavy up 13 heap 0 0 -39 19
+heavy up 13 shade 1.9 -2.7 -1.1 -7.3
+heavy up 14 blade 0 -0.9 -26.5 -6.6 -47.7 30.4
+heavy up 14 heap 0 -4 -38 4
+heavy up 14 shade 0.1 -5.4 -7.7 -17.4
+heavy up 15 blade 0 -3.0 -20.7 -11.9 -30.5 8.4
+heavy up 15 heap 0 -8 -26 4
+heavy up 15 shade -0.7 -6.7 -10.7 -22.1
+heavy up 16 blade 0 -3.0 -20.7 -11.9 -30.5 8.5
+heavy up 16 heap 0 -8 -26 4
+heavy up 16 shade -0.7 -6.7 -10.7 -22.0
+heavy up 17 blade 0 -2.0 -19.6 -9.4 -27.7 5.8
+heavy up 17 heap 0 -6 -24 4
+heavy up 17 shade -0.7 -6.7 -10.7 -22.0
+heavy up 18 blade 0 -2.0 -19.6 -9.4 -27.7 5.8
+heavy up 18 heap 0 -6 -24 4
+heavy up 18 shade -0.7 -6.7 -10.7 -22.0
+heavy up 19 blade 0 -2.0 -19.6 -9.4 -27.7 5.8
+heavy up 19 heap 0 -6 -24 4
+heavy up 19 shade -0.7 -6.7 -10.7 -22.0
+heavy up 20 blade 0 -2.0 -19.6 -9.4 -27.7 5.8
+heavy up 20 heap 0 -6 -24 4
+heavy up 20 shade -0.7 -6.7 -10.7 -21.9
+heavy up 21 blade 0 -2.0 -19.6 -9.4 -27.7 5.8
+heavy up 21 heap 0 -6 -24 4
+heavy up 21 shade -0.7 -6.7 -10.6 -21.9
+heavy up 22 blade 0 -2.0 -19.6 -9.4 -27.7 5.8
+heavy up 22 heap 0 -6 -24 4
+heavy up 22 shade -0.7 -6.7 -10.7 -22.0
+heavy up 23 blade 0 -3.0 -20.7 -11.9 -30.5 8.4
+heavy up 23 heap 0 -8 -26 4
+heavy up 23 shade -0.7 -6.7 -10.7 -22.1
+heavy up 24 blade 0 -2.7 -20.0 -11.0 -30.3 8.1
+heavy up 24 heap 0 -7 -26 4
+heavy up 24 shade -0.7 -6.7 -10.8 -22.1
+heavy up 25 blade 0 -2.3 -20.3 -10.0 -31.0 8.7
+heavy up 25 heap 0 -7 -26 4
+heavy up 25 shade -0.7 -6.7 -10.8 -22.2
+heavy up 26 blade 0 -3.2 -20.5 -12.2 -33.0 10.7
+heavy up 26 heap 0 -8 -27 4
+heavy up 26 shade -0.7 -6.7 -10.9 -22.3
+heavy up 27 blade 0 -2.7 -19.8 -11.1 -32.7 10.5
+heavy up 27 heap 0 -7 -27 4
+heavy up 27 shade -0.7 -6.7 -10.9 -22.3
+heavy up 28 blade 0 -2.2 -20.1 -9.9 -33.4 11.2
+heavy up 28 heap 0 -6 -27 4
+heavy up 28 shade -0.7 -6.7 -10.8 -22.3
+heavy up 29 blade 0 -2.2 -20.1 -9.9 -33.4 11.2
+heavy up 29 heap 0 -6 -27 4
+heavy up 29 shade -0.7 -6.7 -10.8 -22.2
+heavy up 30 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+heavy up 30 heap 0 -6 -26 4
+heavy up 30 shade -0.7 -6.7 -10.8 -22.2
+heavy right 0 blade 1 18.8 -10.3 40.5 -13.8 14.8
+heavy right 0 heap 1 31 -12 3
+heavy right 0 shade 13.8 1.0 40.4 1.0
+heavy right 1 blade 1 16.4 -15.8 36.0 -25.8 26.8
+heavy right 1 heap 1 27 -21 1
+heavy right 1 shade 11.9 1.0 36.0 1.0
+heavy right 2 blade 1 10.4 -21.7 24.3 -38.8 39.8
+heavy right 2 heap 1 18 -31 22
+heavy right 2 shade 7.4 1.0 24.7 1.0
+heavy right 3 blade 1 3.1 -25.7 7.7 -47.2 48.2
+heavy right 3 heap 1 6 -37 20
+heavy right 3 shade 2.2 1.0 8.3 1.0
+heavy right 4 blade 1 -5.9 -26.5 -11.6 -47.7 48.7
+heavy right 4 heap 1 -9 -38 18
+heavy right 4 shade -4.4 1.0 -10.8 1.0
+heavy right 5 blade 1 -12.8 -25.1 -25.7 -42.9 43.9
+heavy right 5 heap 1 -20 -35 17
+heavy right 5 shade -10.0 1.0 -26.4 1.0
+heavy right 6 blade 1 -17.1 -22.8 -34.9 -35.7 36.7
+heavy right 6 heap 1 -27 -30 8
+heavy right 6 shade -13.1 1.0 -34.8 1.0
+heavy right 7 blade 1 -18.0 -21.5 -37.0 -32.5 33.5
+heavy right 7 heap 1 -28 -28 7
+heavy right 7 shade -13.7 1.0 -37.0 1.0
+heavy right 8 blade 1 -18.4 -20.8 -38.0 -30.8 31.8
+heavy right 8 heap 1 -29 -26 7
+heavy right 8 shade -13.8 1.0 -37.7 1.0
+heavy right 9 blade 1 -18.4 -20.8 -38.0 -30.8 31.8
+heavy right 9 heap 1 -29 -26 7
+heavy right 9 shade -14.0 1.0 -38.3 1.0
+heavy right 10 blade 1 -18.7 -20.1 -38.8 -29.0 30.0
+heavy right 10 heap 1 -30 -25 6
+heavy right 10 shade -14.1 1.0 -38.8 1.0
+heavy right 11 blade 1 -16.7 -23.4 -33.8 -37.3 38.3
+heavy right 11 heap 1 -26 -31 8
+heavy right 11 shade -12.8 1.0 -34.0 1.0
+heavy right 12 blade 1 -12.2 -26.6 -24.2 -45.0 46.0
+heavy right 12 heap 1 -19 -37 17
+heavy right 12 shade -9.3 1.0 -23.8 1.0
+heavy right 13 blade 1 -2.8 -28.0 -3.9 -49.9 50.9
+heavy right 13 heap 1 -3 -40 19
+heavy right 13 shade -2.6 1.0 -4.0 1.0
+heavy right 14 blade 1 12.0 -22.1 26.8 -38.5 39.5
+heavy right 14 heap 1 20 -31 22
+heavy right 14 shade 8.5 1.0 26.1 1.0
+heavy right 15 blade 1 22.5 -5.1 43.7 0.6 0.4
+heavy right 15 heap 1 34 -2 5
+heavy right 15 shade 17.7 1.0 43.9 1.0
+heavy right 16 blade 1 22.5 -5.1 43.7 0.6 0.4
+heavy right 16 heap 1 34 -2 6
+heavy right 16 shade 17.6 1.0 43.7 1.0
+heavy right 17 blade 1 22.3 -4.4 43.2 2.4 0.0
+heavy right 17 heap 1 34 -1 6
+heavy right 17 shade 17.6 1.0 43.5 1.0
+heavy right 18 blade 1 22.3 -4.4 43.2 2.4 0.0
+heavy right 18 heap 1 34 -1 6
+heavy right 18 shade 17.6 1.0 43.3 1.0
+heavy right 19 blade 1 22.3 -4.4 43.2 2.4 0.0
+heavy right 19 heap 1 34 -1 6
+heavy right 19 shade 17.5 1.0 43.3 1.0
+heavy right 20 blade 1 22.3 -4.4 43.2 2.4 0.0
+heavy right 20 heap 1 34 -1 6
+heavy right 20 shade 17.5 1.0 43.2 1.0
+heavy right 21 blade 1 22.3 -4.4 43.2 2.4 0.0
+heavy right 21 heap 1 34 -1 6
+heavy right 21 shade 17.6 1.0 43.3 1.0
+heavy right 22 blade 1 21.5 -5.1 42.7 0.6 0.4
+heavy right 22 heap 1 33 -2 6
+heavy right 22 shade 16.6 1.0 42.7 1.0
+heavy right 23 blade 1 21.7 -5.9 43.2 -1.3 2.3
+heavy right 23 heap 1 33 -3 5
+heavy right 23 shade 16.8 1.0 43.2 1.0
+heavy right 24 blade 1 20.8 -6.7 42.5 -3.2 4.2
+heavy right 24 heap 1 33 -5 5
+heavy right 24 shade 15.9 1.0 42.6 1.0
+heavy right 25 blade 1 20.9 -6.4 42.8 -4.1 5.1
+heavy right 25 heap 1 33 -5 5
+heavy right 25 shade 16.0 1.0 42.8 1.0
+heavy right 26 blade 1 20.0 -7.2 41.9 -6.1 7.1
+heavy right 26 heap 1 32 -7 4
+heavy right 26 shade 15.0 1.0 42.0 1.0
+heavy right 27 blade 1 20.0 -8.0 42.0 -8.0 9.0
+heavy right 27 heap 1 32 -8 4
+heavy right 27 shade 15.0 1.0 42.0 1.0
+heavy right 28 blade 1 19.0 -8.8 40.9 -9.9 10.9
+heavy right 28 heap 1 31 -9 4
+heavy right 28 shade 14.0 1.0 40.9 1.0
+spin_in down 0 blade 1 1.7 4.2 11.4 16.2 7.9
+spin_in down 0 heap 1 7 11 4
+spin_in down 0 shade -0.9 8.8 9.9 24.1
+spin_in down 1 blade 1 -9.9 5.7 -16.9 19.4 5.8
+spin_in down 1 heap 1 -14 13 4
+spin_in down 1 shade -8.1 9.2 -16.2 25.2
+spin_in down 2 blade 1 -20.2 0.9 -41.1 7.7 3.1
+spin_in down 2 heap 1 -32 5 4
+spin_in down 2 shade -15.3 5.3 -40.7 10.8
+spin_in down 3 blade 0 -18.9 -6.7 -36.1 -10.4 0.3
+spin_in down 3 heap 0 -28 -9 4
+spin_in down 3 shade -15.4 -0.9 -37.6 -10.1
+spin_in down 4 blade 0 -11.0 -10.8 -17.4 -19.7 0.0
+spin_in down 4 heap 0 -14 -16 4
+spin_in down 4 shade -9.2 -3.9 -16.4 -19.7
+spin_in down 5 blade 0 -6.0 -10.8 -6.0 -19.6 0.0
+spin_in down 5 heap 0 -6 -16 4
+spin_in down 5 shade -6.0 -4.2 -6.0 -20.6
+spin_in up 0 blade 0 0.8 -20.4 -2.4 -35.4 11.6
+spin_in up 0 heap 0 -1 -29 4
+spin_in up 0 shade 1.7 -7.2 -1.7 -23.8
+spin_in up 1 blade 0 11.3 -18.1 21.6 -29.5 8.3
+spin_in up 1 heap 0 17 -24 4
+spin_in up 1 shade 9.2 -6.7 22.6 -21.2
+spin_in up 2 blade 0 21.0 -10.8 42.9 -12.0 6.1
+spin_in up 2 heap 0 33 -11 4
+spin_in up 2 shade 15.7 -2.4 42.0 -5.9
+spin_in up 3 blade 1 17.4 -1.9 34.0 8.9 4.0
+spin_in up 3 heap 1 26 4 4
+spin_in up 3 shade 14.2 3.1 35.8 12.8
+spin_in up 4 blade 1 10.2 2.8 15.6 19.6 2.1
+spin_in up 4 heap 1 13 12 4
+spin_in up 4 shade 9.2 5.9 16.4 21.7
+spin_in up 5 blade 1 6.0 3.6 6.0 21.2 1.4
+spin_in up 5 heap 1 6 13 4
+spin_in up 5 shade 6.0 6.2 6.0 22.6
+spin_in right 0 blade 1 19.1 -6.4 40.9 -4.1 10.4
+spin_in right 0 heap 1 31 -5 5
+spin_in right 0 shade 13.9 2.4 40.1 6.3
+spin_in right 1 blade 1 14.4 -1.2 29.2 8.3 9.6
+spin_in right 1 heap 1 22 4 7
+spin_in right 1 shade 11.2 5.7 29.7 17.9
+spin_in right 2 blade 1 5.0 4.2 5.0 19.6 4.9
+spin_in right 2 heap 1 5 13 4
+spin_in right 2 shade 5.0 7.8 5.0 24.5
+spin_in right 3 blade 1 -6.0 2.9 -20.7 16.2 2.0
+spin_in right 3 heap 1 -14 10 0
+spin_in right 3 shade -2.8 6.1 -21.1 18.2
+spin_in right 4 blade 1 -10.7 -1.0 -31.3 6.9 0.0
+spin_in right 4 heap 1 -22 3 2
+spin_in right 4 shade -6.3 2.7 -32.0 6.4
+spin_in right 5 blade 0 -11.6 -3.5 -33.1 1.1 0.0
+spin_in right 5 heap 0 -23 -1 3
+spin_in right 5 shade -6.7 1.0 -33.0 1.0
+drive down 0 blade 0 -10.4 -25.4 -16.1 -46.7 29.2
+drive down 0 heap 0 -14 -37 4
+drive down 0 shade -8.9 -3.3 -15.5 -17.5
+drive down 1 blade 0 -8.5 -28.6 -13.1 -50.1 41.2
+drive down 1 heap 0 -11 -40 18
+drive down 1 shade -8.1 -0.7 -15.2 -9.0
+drive down 2 blade 0 -7.7 -30.8 -11.1 -52.5 49.6
+drive down 2 heap 0 -10 -43 18
+drive down 2 shade -7.0 1.2 -11.6 -2.9
+drive down 3 blade 0 -6.8 -31.9 -9.1 -53.8 53.9
+drive down 3 heap 0 -8 -44 19
+drive down 3 shade -6.1 2.1 -8.6 0.2
+drive down 4 blade 0 -5.9 -33.0 -7.0 -54.9 56.2
+drive down 4 heap 0 -7 -45 19
+drive down 4 shade -5.7 2.5 -7.4 1.2
+drive down 5 blade 0 -5.9 -33.0 -7.0 -54.9 56.3
+drive down 5 heap 0 -7 -45 19
+drive down 5 shade -5.7 2.5 -7.2 1.4
+drive down 6 blade 1 -5.0 -33.0 -5.0 -55.0 57.4
+drive down 6 heap 1 -5 -45 19
+drive down 6 shade -5.3 2.8 -5.8 2.4
+drive down 7 blade 1 -2.6 -30.1 0.5 -49.7 56.1
+drive down 7 heap 1 -1 -41 20
+drive down 7 shade -3.6 4.0 -0.4 6.4
+drive down 8 blade 1 2.2 -20.2 11.5 -29.5 44.9
+drive down 8 heap 1 7 -25 22
+drive down 8 shade 0.1 6.8 11.7 15.3
+drive down 9 blade 1 6.1 -4.7 20.5 0.8 20.3
+drive down 9 heap 1 14 -2 4
+drive down 9 shade 2.5 8.6 19.4 21.0
+drive down 10 blade 1 5.0 10.8 17.9 28.6 0.0
+drive down 10 heap 1 12 20 4
+drive down 10 shade 2.2 8.3 18.2 20.2
+drive down 11 blade 1 5.0 10.8 17.9 28.6 0.0
+drive down 11 heap 1 12 20 4
+drive down 11 shade 2.2 8.3 18.2 20.2
+drive down 12 blade 1 10.0 -5.8 29.3 -1.7 17.2
+drive down 12 heap 1 21 -4 4
+drive down 12 shade 5.1 6.8 27.9 15.5
+drive down 13 blade 1 9.6 -17.7 28.4 -23.8 34.3
+drive down 13 heap 1 20 -21 4
+drive down 13 shade 5.1 5.3 27.7 10.5
+drive down 14 blade 1 8.3 -22.6 25.4 -32.5 40.4
+drive down 14 heap 1 18 -28 4
+drive down 14 shade 4.4 4.5 25.5 7.9
+drive down 15 blade 1 7.4 -24.0 23.4 -35.6 42.6
+drive down 15 heap 1 16 -30 4
+drive down 15 shade 4.0 4.2 24.4 7.0
+drive down 16 blade 1 7.4 -25.0 23.4 -36.6 43.5
+drive down 16 heap 1 16 -31 4
+drive down 16 shade 4.0 4.2 24.2 6.9
+drive down 17 blade 1 7.8 -23.3 24.4 -34.1 41.4
+drive down 17 heap 1 17 -29 4
+drive down 17 shade 4.1 4.3 24.5 7.3
+drive down 18 blade 1 8.1 -21.5 25.2 -31.4 40.1
+drive down 18 heap 1 17 -27 4
+drive down 18 shade 4.2 4.7 25.2 8.7
+drive down 19 blade 1 8.8 -18.3 27.3 -25.4 36.0
+drive down 19 heap 1 19 -22 4
+drive down 19 shade 4.2 5.3 25.7 10.6
+drive down 20 blade 1 7.7 -13.7 24.9 -17.3 30.4
+drive down 20 heap 1 17 -16 4
+drive down 20 shade 3.9 5.9 25.6 13.0
+drive down 21 blade 1 7.7 -9.0 25.3 -9.0 24.5
+drive down 21 heap 1 17 -9 4
+drive down 21 shade 3.5 6.6 24.6 15.5
+drive down 22 blade 1 7.1 -4.4 24.4 -0.8 18.4
+drive down 22 heap 1 17 -2 4
+drive down 22 shade 2.8 7.1 22.9 17.6
+drive down 23 blade 1 6.4 -0.6 22.8 5.7 13.5
+drive down 23 heap 1 15 3 4
+drive down 23 shade 2.1 7.5 21.0 19.2
+drive down 24 blade 1 5.4 2.0 20.7 10.8 9.4
+drive down 24 heap 1 14 7 4
+drive down 24 shade 1.6 7.7 19.4 20.2
+drive down 25 blade 1 5.1 2.5 19.8 12.1 8.4
+drive down 25 heap 1 13 8 4
+drive down 25 shade 1.4 7.7 18.7 20.5
+drive up 0 blade 1 9.8 -12.2 15.9 -9.8 29.8
+drive up 0 heap 1 13 -11 4
+drive up 0 shade 6.9 5.4 11.0 20.0
+drive up 1 blade 1 6.6 -24.1 10.0 -34.5 46.6
+drive up 1 heap 1 8 -30 20
+drive up 1 shade 5.8 3.0 10.0 12.0
+drive up 2 blade 1 4.4 -31.5 6.3 -49.0 54.8
+drive up 2 heap 1 5 -41 19
+drive up 2 shade 4.2 1.1 6.8 5.8
+drive up 3 blade 1 3.8 -33.3 4.8 -53.1 55.4
+drive up 3 heap 1 4 -44 19
+drive up 3 shade 3.7 0.0 5.1 2.4
+drive up 4 blade 1 3.8 -34.3 4.8 -54.1 55.2
+drive up 4 heap 1 4 -45 19
+drive up 4 shade 3.4 -0.3 4.4 1.1
+drive up 5 blade 1 3.8 -34.3 4.8 -54.1 55.0
+drive up 5 heap 1 4 -45 19
+drive up 5 shade 3.4 -0.4 4.3 1.0
+drive up 6 blade 1 3.0 -36.0 3.0 -58.0 57.8
+drive up 6 heap 1 3 -48 19
+drive up 6 shade 3.2 -0.7 3.6 -0.2
+drive up 7 blade 0 2.1 -35.0 1.0 -56.9 52.4
+drive up 7 heap 0 1 -47 19
+drive up 7 shade 2.2 -2.1 0.5 -4.5
+drive up 8 blade 0 -1.4 -34.4 -7.1 -55.7 41.7
+drive up 8 heap 0 -5 -46 18
+drive up 8 shade -0.4 -5.0 -8.0 -14.0
+drive up 9 blade 0 -5.5 -30.7 -16.5 -49.8 29.6
+drive up 9 heap 0 -11 -41 4
+drive up 9 shade -2.9 -6.9 -16.2 -20.2
+drive up 10 blade 0 -7.6 -19.4 -21.3 -26.4 6.2
+drive up 10 heap 0 -15 -23 4
+drive up 10 shade -3.9 -6.9 -19.5 -20.2
+drive up 11 blade 0 -7.6 -19.4 -21.3 -26.4 6.2
+drive up 11 heap 0 -15 -23 4
+drive up 11 shade -3.9 -6.9 -19.5 -20.2
+drive up 12 blade 0 -5.3 -24.8 -16.1 -41.4 19.9
+drive up 12 heap 0 -11 -34 4
+drive up 12 shade -2.7 -7.3 -15.5 -21.5
+drive up 13 blade 0 -3.1 -27.9 -11.0 -48.4 28.2
+drive up 13 heap 0 -7 -39 4
+drive up 13 shade -1.4 -6.9 -11.4 -20.2
+drive up 14 blade 0 -1.4 -27.4 -7.1 -48.7 29.8
+drive up 14 heap 0 -5 -39 4
+drive up 14 shade -0.7 -6.5 -9.2 -18.9
+drive up 15 blade 0 -1.4 -27.4 -7.1 -48.7 30.4
+drive up 15 heap 0 -5 -39 4
+drive up 15 shade -0.5 -6.3 -8.3 -18.3
+drive up 16 blade 0 -1.4 -27.4 -7.1 -48.7 30.5
+drive up 16 heap 0 -5 -39 4
+drive up 16 shade -0.4 -6.3 -8.2 -18.2
+drive up 17 blade 0 -1.4 -27.4 -7.1 -48.6 30.2
+drive up 17 heap 0 -4 -39 4
+drive up 17 shade -0.5 -6.3 -8.4 -18.4
+drive up 18 blade 0 -1.3 -27.2 -7.0 -48.4 29.3
+drive up 18 heap 0 -4 -39 4
+drive up 18 shade -0.6 -6.5 -8.8 -19.1
+drive up 19 blade 0 -2.1 -26.7 -8.9 -47.6 27.6
+drive up 19 heap 0 -6 -38 4
+drive up 19 shade -0.7 -6.7 -9.4 -20.0
+drive up 20 blade 0 -2.8 -26.1 -10.7 -46.6 25.7
+drive up 20 heap 0 -7 -37 4
+drive up 20 shade -0.8 -6.8 -10.0 -20.9
+drive up 21 blade 0 -2.1 -24.3 -9.2 -42.8 21.2
+drive up 21 heap 0 -6 -34 4
+drive up 21 shade -0.8 -6.9 -10.4 -21.6
+drive up 22 blade 0 -2.7 -23.8 -10.7 -41.8 19.9
+drive up 22 heap 0 -7 -34 4
+drive up 22 shade -0.8 -6.9 -10.7 -22.0
+drive up 23 blade 0 -2.5 -21.9 -10.5 -37.6 15.4
+drive up 23 heap 0 -7 -30 4
+drive up 23 shade -0.8 -6.8 -10.8 -22.2
+drive up 24 blade 0 -3.0 -20.4 -11.8 -35.7 13.5
+drive up 24 heap 0 -8 -29 4
+drive up 24 shade -0.8 -6.8 -10.8 -22.2
+drive up 25 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+drive up 25 heap 0 -6 -26 4
+drive up 25 shade -0.7 -6.7 -10.8 -22.2
+drive right 0 blade 1 -12.1 -19.7 -31.7 -29.7 30.7
+drive right 0 heap 1 -23 -25 7
+drive right 0 shade -7.6 1.0 -31.3 1.0
+drive right 1 blade 1 -7.3 -29.3 -19.2 -47.7 48.7
+drive right 1 heap 1 -14 -39 17
+drive right 1 shade -4.7 1.0 -19.8 1.0
+drive right 2 blade 1 -3.3 -33.2 -10.1 -54.1 55.1
+drive right 2 heap 1 -7 -45 18
+drive right 2 shade -1.6 1.0 -9.6 1.0
+drive right 3 blade 1 -1.7 -34.8 -5.1 -56.5 57.5
+drive right 3 heap 1 -4 -47 18
+drive right 3 shade -0.8 1.0 -4.9 1.0
+drive right 4 blade 1 -0.8 -34.9 -3.1 -56.8 57.8
+drive right 4 heap 1 -2 -47 19
+drive right 4 shade -0.1 1.0 -2.7 1.0
+drive right 5 blade 1 -0.8 -34.9 -3.1 -56.8 57.8
+drive right 5 heap 1 -2 -47 19
+drive right 5 shade -0.0 1.0 -2.4 1.0
+drive right 6 blade 1 0.1 -35.0 -1.0 -56.9 57.9
+drive right 6 heap 1 -1 -47 19
+drive right 6 shade 0.6 1.0 -0.3 1.0
+drive right 7 blade 1 4.5 -33.6 9.1 -55.1 56.1
+drive right 7 heap 1 7 -45 20
+drive right 7 shade 3.2 1.0 8.2 1.0
+drive right 8 blade 1 14.4 -28.6 29.1 -45.0 46.0
+drive right 8 heap 1 22 -38 22
+drive right 8 shade 11.0 1.0 29.0 1.0
+drive right 9 blade 1 21.6 -16.5 43.1 -21.1 22.1
+drive right 9 heap 1 33 -19 3
+drive right 9 shade 16.7 1.0 43.0 1.0
+drive right 10 blade 1 23.9 -2.9 44.4 5.0 0.0
+drive right 10 heap 1 35 1 6
+drive right 10 shade 19.1 1.0 44.2 1.0
+drive right 11 blade 1 23.9 -2.9 44.4 5.0 0.0
+drive right 11 heap 1 35 1 6
+drive right 11 shade 19.1 1.0 44.2 1.0
+drive right 12 blade 1 18.8 -13.7 40.5 -17.1 18.1
+drive right 12 heap 1 31 -16 3
+drive right 12 shade 13.9 1.0 40.6 1.0
+drive right 13 blade 1 13.1 -20.7 32.7 -30.7 31.7
+drive right 13 heap 1 24 -26 1
+drive right 13 shade 8.7 1.0 32.9 1.0
+drive right 14 blade 1 9.8 -24.0 27.6 -36.9 37.9
+drive right 14 heap 1 19 -31 0
+drive right 14 shade 5.7 1.0 27.5 1.0
+drive right 15 blade 1 8.2 -24.7 25.3 -38.5 39.5
+drive right 15 heap 1 18 -32 0
+drive right 15 shade 4.3 1.0 25.1 1.0
+drive right 16 blade 1 8.2 -24.7 25.3 -38.5 39.5
+drive right 16 heap 1 18 -32 0
+drive right 16 shade 4.2 1.0 24.9 1.0
+drive right 17 blade 1 8.2 -24.7 25.3 -38.5 39.5
+drive right 17 heap 1 17 -32 0
+drive right 17 shade 4.3 1.0 25.4 1.0
+drive right 18 blade 1 9.5 -22.8 27.3 -35.8 36.8
+drive right 18 heap 1 19 -30 0
+drive right 18 shade 5.6 1.0 27.6 1.0
+drive right 19 blade 1 11.3 -20.2 30.3 -31.2 32.2
+drive right 19 heap 1 22 -26 1
+drive right 19 shade 6.9 1.0 30.1 1.0
+drive right 20 blade 1 13.8 -17.6 33.9 -26.5 27.5
+drive right 20 heap 1 25 -22 2
+drive right 20 shade 9.1 1.0 33.6 1.0
+drive right 21 blade 1 15.1 -15.9 36.0 -22.7 23.7
+drive right 21 heap 1 26 -20 2
+drive right 21 shade 10.2 1.0 35.8 1.0
+drive right 22 blade 1 17.2 -13.2 38.7 -17.8 18.8
+drive right 22 heap 1 29 -16 3
+drive right 22 shade 12.2 1.0 38.5 1.0
+drive right 23 blade 1 18.1 -11.4 39.8 -14.8 15.8
+drive right 23 heap 1 30 -13 3
+drive right 23 shade 13.1 1.0 39.8 1.0
+drive right 24 blade 1 19.0 -9.6 40.9 -11.9 12.9
+drive right 24 heap 1 31 -11 3
+drive right 24 shade 14.0 1.0 40.9 1.0
+drive right 25 blade 1 19.0 -8.8 40.9 -9.9 10.9
+drive right 25 heap 1 31 -9 4
+drive right 25 shade 14.0 1.0 40.9 1.0
+hurt down 0 blade 1 4.3 3.6 18.0 14.6 5.9
+hurt down 0 heap 1 12 10 4
+hurt down 0 shade 1.4 7.7 18.7 20.5
+hurt down 1 blade 1 5.0 5.0 19.7 18.3 2.2
+hurt down 1 heap 1 13 12 4
+hurt down 1 shade 1.4 7.7 18.7 20.5
+hurt down 2 blade 1 3.9 4.0 17.0 15.8 4.7
+hurt down 2 heap 1 11 10 4
+hurt down 2 shade 1.4 7.7 18.7 20.5
+hurt down 3 blade 1 4.3 3.6 18.0 14.6 5.9
+hurt down 3 heap 1 12 10 4
+hurt down 3 shade 1.4 7.7 18.7 20.5
+hurt down 4 blade 1 4.3 3.6 18.0 14.6 5.9
+hurt down 4 heap 1 12 10 4
+hurt down 4 shade 1.4 7.7 18.8 20.6
+hurt down 5 blade 1 4.7 3.1 18.9 13.4 7.2
+hurt down 5 heap 1 12 9 4
+hurt down 5 shade 1.4 7.7 18.8 20.6
+hurt down 6 blade 1 5.1 2.5 19.8 12.1 8.4
+hurt down 6 heap 1 13 8 4
+hurt down 6 shade 1.4 7.7 18.8 20.6
+hurt down 7 blade 1 5.1 2.5 19.8 12.1 8.4
+hurt down 7 heap 1 13 8 4
+hurt down 7 shade 1.4 7.7 18.7 20.5
+hurt up 0 blade 0 -2.3 -17.3 -10.0 -28.0 5.7
+hurt up 0 heap 0 -7 -23 4
+hurt up 0 shade -0.7 -6.7 -10.8 -22.2
+hurt up 1 blade 0 -2.7 -17.0 -11.0 -27.3 5.1
+hurt up 1 heap 0 -7 -23 4
+hurt up 1 shade -0.7 -6.7 -10.8 -22.2
+hurt up 2 blade 0 -2.3 -17.3 -10.0 -28.0 5.8
+hurt up 2 heap 0 -7 -23 4
+hurt up 2 shade -0.7 -6.7 -10.8 -22.2
+hurt up 3 blade 0 -2.3 -17.3 -10.0 -28.0 5.7
+hurt up 3 heap 0 -7 -23 4
+hurt up 3 shade -0.7 -6.7 -10.8 -22.2
+hurt up 4 blade 0 -3.2 -18.5 -12.2 -31.0 8.7
+hurt up 4 heap 0 -8 -25 4
+hurt up 4 shade -0.7 -6.7 -10.9 -22.3
+hurt up 5 blade 0 -2.7 -18.8 -11.1 -31.7 9.5
+hurt up 5 heap 0 -7 -26 4
+hurt up 5 shade -0.7 -6.7 -10.9 -22.3
+hurt up 6 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+hurt up 6 heap 0 -6 -26 4
+hurt up 6 shade -0.7 -6.7 -10.8 -22.2
+hurt right 0 blade 1 19.0 -7.2 40.9 -6.1 7.1
+hurt right 0 heap 1 31 -7 4
+hurt right 0 shade 14.0 1.0 40.9 1.0
+hurt right 1 blade 1 18.9 -6.4 40.8 -4.1 5.1
+hurt right 1 heap 1 31 -5 4
+hurt right 1 shade 14.0 1.0 40.9 1.0
+hurt right 2 blade 1 19.0 -7.2 40.9 -6.1 7.1
+hurt right 2 heap 1 31 -7 4
+hurt right 2 shade 14.0 1.0 40.9 1.0
+hurt right 3 blade 1 19.0 -7.2 40.9 -6.1 7.1
+hurt right 3 heap 1 31 -7 4
+hurt right 3 shade 14.0 1.0 41.0 1.0
+hurt right 4 blade 1 19.0 -8.0 41.0 -8.0 9.0
+hurt right 4 heap 1 31 -8 4
+hurt right 4 shade 14.0 1.0 41.0 1.0
+hurt right 5 blade 1 19.0 -8.8 40.9 -9.9 10.9
+hurt right 5 heap 1 31 -9 4
+hurt right 5 shade 14.0 1.0 41.0 1.0
+hurt right 6 blade 1 19.0 -8.8 40.9 -9.9 10.9
+hurt right 6 heap 1 31 -9 4
+hurt right 6 shade 14.0 1.0 40.9 1.0
+spin right 0 blade 1 21.6 -3.5 43.1 1.1 0.0
+spin right 0 heap 1 33 -1 5
+spin right 0 shade 16.7 1.0 43.0 1.0
+spin right 1 blade 1 21.2 -1.7 42.1 5.1 0.0
+spin right 1 heap 1 33 2 6
+spin right 1 shade 16.5 2.3 42.4 5.1
+spin right 2 blade 1 20.5 -0.1 40.6 8.9 0.2
+spin right 2 heap 1 31 5 7
+spin right 2 shade 16.0 3.5 40.7 9.1
+spin right 3 blade 1 19.3 2.3 37.7 14.2 0.0
+spin right 3 heap 1 29 9 7
+spin right 3 shade 15.1 4.6 37.9 12.8
+spin right 4 blade 1 18.2 3.7 35.3 17.5 0.0
+spin right 4 heap 1 28 11 8
+spin right 4 shade 14.0 5.7 34.1 16.1
+spin right 5 blade 1 12.2 7.4 25.5 22.1 0.0
+spin right 5 heap 1 19 15 4
+spin right 5 shade 9.5 8.6 26.4 21.0
+spin right 6 blade 1 10.3 8.8 21.1 25.4 0.0
+spin right 6 heap 1 16 18 4
+spin right 6 shade 7.8 9.3 21.0 23.4
+spin right 7 blade 1 7.2 10.0 15.3 28.1 0.0
+spin right 7 heap 1 12 20 4
+spin right 7 shade 5.0 9.8 14.0 25.1
+spin right 8 blade 1 3.8 9.3 7.5 26.5 0.0
+spin right 8 heap 1 6 19 4
+spin right 8 shade 3.0 10.1 7.6 26.2
+spin right 9 blade 1 0.0 9.6 0.0 27.2 0.0
+spin right 9 heap 1 0 19 4
+spin right 9 shade 0.0 10.2 0.0 26.6
+spin right 10 blade 1 -3.8 9.3 -7.5 26.5 0.0
+spin right 10 heap 1 -6 19 4
+spin right 10 shade -3.0 10.1 -7.6 26.2
+spin right 11 blade 1 -7.2 10.0 -15.3 28.1 0.0
+spin right 11 heap 1 -12 20 4
+spin right 11 shade -5.0 9.8 -14.0 25.1
+spin right 12 blade 1 -9.3 8.8 -20.1 25.4 0.0
+spin right 12 heap 1 -15 18 4
+spin right 12 shade -6.8 9.3 -20.0 23.4
+spin right 13 blade 1 -12.2 7.4 -25.5 22.1 0.0
+spin right 13 heap 1 -19 15 4
+spin right 13 shade -9.5 8.6 -26.4 21.0
+spin right 14 blade 1 -18.2 3.7 -35.3 17.5 0.0
+spin right 14 heap 1 -28 11 8
+spin right 14 shade -14.0 5.7 -34.1 16.1
+spin right 15 blade 1 -19.3 2.3 -37.7 14.2 0.0
+spin right 15 heap 1 -29 9 7
+spin right 15 shade -15.1 4.6 -37.9 12.8
+spin right 16 blade 1 -20.5 -0.1 -40.6 8.9 0.2
+spin right 16 heap 1 -31 5 7
+spin right 16 shade -16.0 3.5 -40.7 9.1
+spin right 17 blade 1 -21.2 -1.7 -42.1 5.1 0.0
+spin right 17 heap 1 -33 2 6
+spin right 17 shade -16.5 2.3 -42.4 5.1
+spin right 18 blade 1 -21.6 -3.5 -43.1 1.1 0.0
+spin right 18 heap 1 -33 -1 5
+spin right 18 shade -16.7 1.0 -43.0 1.0
+spin right 19 blade 0 -21.9 -5.2 -43.8 -2.9 0.0
+spin right 19 heap 0 -34 -4 5
+spin right 19 shade -16.5 -0.3 -42.4 -3.1
+spin right 20 blade 0 -20.3 -7.0 -40.1 -7.0 0.0
+spin right 20 heap 0 -31 -7 4
+spin right 20 shade -16.0 -1.5 -40.7 -7.1
+spin right 21 blade 0 -18.5 -8.4 -36.0 -10.3 0.0
+spin right 21 heap 0 -28 -9 3
+spin right 21 shade -15.1 -2.6 -37.9 -10.8
+spin right 22 blade 0 -18.3 -9.8 -35.5 -13.5 0.0
+spin right 22 heap 0 -28 -12 3
+spin right 22 shade -14.0 -3.7 -34.1 -14.1
+spin right 23 blade 0 -13.1 -12.3 -27.5 -17.8 0.0
+spin right 23 heap 0 -21 -15 4
+spin right 23 shade -9.5 -6.6 -26.4 -19.0
+spin right 24 blade 0 -10.8 -13.1 -22.3 -19.7 0.0
+spin right 24 heap 0 -17 -17 4
+spin right 24 shade -7.8 -7.3 -21.0 -21.4
+spin right 25 blade 0 -7.0 -14.0 -14.8 -21.8 0.0
+spin right 25 heap 0 -11 -18 4
+spin right 25 shade -5.0 -7.8 -14.0 -23.1
+spin right 26 blade 0 -3.8 -14.2 -7.3 -22.3 0.0
+spin right 26 heap 0 -6 -19 4
+spin right 26 shade -3.0 -8.1 -7.6 -24.2
+spin right 27 blade 0 0.0 -14.8 0.0 -23.6 0.0
+spin right 27 heap 0 0 -20 4
+spin right 27 shade -0.0 -8.2 -0.0 -24.6
+spin right 28 blade 0 3.8 -14.2 7.3 -22.3 0.0
+spin right 28 heap 0 6 -19 4
+spin right 28 shade 3.0 -8.1 7.6 -24.2
+spin right 29 blade 0 7.0 -14.0 14.8 -21.8 0.0
+spin right 29 heap 0 11 -18 4
+spin right 29 shade 5.0 -7.8 14.0 -23.1
+spin right 30 blade 0 10.8 -13.1 22.3 -19.7 0.0
+spin right 30 heap 0 17 -17 4
+spin right 30 shade 7.8 -7.3 21.0 -21.4
+spin right 31 blade 0 13.1 -12.3 27.5 -17.8 0.0
+spin right 31 heap 0 21 -15 4
+spin right 31 shade 9.5 -6.6 26.4 -19.0
+spin right 32 blade 0 18.3 -9.8 35.5 -13.5 0.0
+spin right 32 heap 0 28 -12 3
+spin right 32 shade 14.0 -3.7 34.1 -14.1
+spin right 33 blade 0 18.5 -8.4 36.0 -10.3 0.0
+spin right 33 heap 0 28 -9 3
+spin right 33 shade 15.1 -2.6 37.9 -10.8
+spin right 34 blade 0 20.3 -7.0 40.1 -7.0 0.0
+spin right 34 heap 0 31 -7 4
+spin right 34 shade 16.0 -1.5 40.7 -7.1
+spin right 35 blade 0 21.9 -5.2 43.8 -2.9 0.0
+spin right 35 heap 0 34 -4 5
+spin right 35 shade 16.5 -0.3 42.4 -3.1
+dash down 0 blade 1 -1.0 3.7 6.2 14.7 9.8
+dash down 0 heap 1 3 10 4
+dash down 0 shade -2.4 8.9 7.1 24.6
+dash down 1 blade 1 -13.5 3.9 -22.5 16.4 7.7
+dash down 1 heap 1 -18 11 4
+dash down 1 shade -11.6 9.0 -23.2 24.1
+dash down 2 blade 1 -22.9 -1.6 -44.5 3.0 3.9
+dash down 2 heap 1 -35 1 4
+dash down 2 shade -18.1 4.1 -44.5 6.9
+dash down 3 blade 0 -21.1 -7.8 -38.4 -11.5 0.4
+dash down 3 heap 0 -31 -10 4
+dash down 3 shade -17.3 -1.3 -38.5 -11.1
+dash down 4 blade 0 -17.1 -9.6 -28.8 -15.6 0.0
+dash down 4 heap 0 -24 -13 4
+dash down 4 shade -14.5 -3.0 -29.2 -16.5
+dash down 5 blade 0 -17.1 -9.6 -28.8 -15.6 0.0
+dash down 5 heap 0 -24 -13 4
+dash down 5 shade -14.5 -3.0 -29.2 -16.5
+dash down 6 blade 0 -17.1 -9.6 -28.8 -15.6 0.0
+dash down 6 heap 0 -24 -13 4
+dash down 6 shade -14.5 -3.0 -29.2 -16.5
+dash down 7 blade 0 -16.1 -8.6 -27.8 -14.6 0.0
+dash down 7 heap 0 -23 -12 4
+dash down 7 shade -13.5 -3.0 -28.2 -16.5
+dash down 8 blade 0 -14.1 -6.6 -25.8 -12.6 0.0
+dash down 8 heap 0 -21 -10 4
+dash down 8 shade -11.5 -3.0 -26.2 -16.5
+dash down 9 blade 0 -14.1 -6.6 -25.8 -12.6 0.0
+dash down 9 heap 0 -21 -10 4
+dash down 9 shade -11.5 -3.0 -26.2 -16.5
+dash down 10 blade 0 -14.1 -6.6 -25.8 -12.6 0.0
+dash down 10 heap 0 -21 -10 4
+dash down 10 shade -11.5 -3.0 -26.2 -16.5
+dash down 11 blade 0 -14.1 -6.6 -25.8 -12.6 0.0
+dash down 11 heap 0 -21 -10 4
+dash down 11 shade -11.5 -3.0 -26.2 -16.5
+dash down 12 blade 0 -14.1 -6.6 -25.8 -12.6 0.0
+dash down 12 heap 0 -21 -10 4
+dash down 12 shade -11.6 -3.0 -26.3 -16.6
+dash down 13 blade 0 -13.8 -7.1 -25.3 -13.7 0.0
+dash down 13 heap 0 -20 -11 4
+dash down 13 shade -11.6 -3.1 -26.4 -16.7
+dash down 14 blade 0 -15.0 -8.5 -27.9 -16.9 0.0
+dash down 14 heap 0 -22 -13 4
+dash down 14 shade -11.6 -3.1 -26.6 -16.9
+dash down 15 blade 0 -14.6 -9.0 -27.1 -18.0 1.1
+dash down 15 heap 0 -21 -14 4
+dash down 15 shade -11.7 -3.1 -26.7 -17.0
+dash down 16 blade 0 -14.2 -9.5 -26.2 -19.2 2.2
+dash down 16 heap 0 -21 -15 4
+dash down 16 shade -11.7 -3.2 -26.8 -17.0
+dash down 17 blade 0 -16.2 -9.5 -28.2 -19.2 2.2
+dash down 17 heap 0 -23 -15 4
+dash down 17 shade -13.7 -3.2 -28.8 -17.0
+dash down 18 blade 0 -16.2 -8.5 -28.2 -18.2 1.2
+dash down 18 heap 0 -23 -14 4
+dash down 18 shade -13.7 -3.2 -28.8 -17.0
+dash down 19 blade 0 -17.2 -7.5 -29.2 -17.2 0.2
+dash down 19 heap 0 -24 -13 4
+dash down 19 shade -14.7 -3.2 -29.8 -17.0
+dash down 20 blade 0 -18.2 -6.5 -30.2 -16.2 0.0
+dash down 20 heap 0 -25 -12 4
+dash down 20 shade -15.7 -3.2 -30.8 -17.0
+dash up 0 blade 0 3.9 -18.6 2.3 -33.9 9.9
+dash up 0 heap 0 3 -27 4
+dash up 0 shade 4.2 -7.3 2.1 -24.0
+dash up 1 blade 0 16.2 -13.4 30.4 -23.7 4.1
+dash up 1 heap 0 24 -19 4
+dash up 1 shade 12.5 -6.3 28.7 -19.6
+dash up 2 blade 0 23.2 -3.3 45.1 -1.0 0.0
+dash up 2 heap 0 35 -2 4
+dash up 2 shade 18.2 -1.4 45.0 -2.3
+dash up 3 blade 1 21.6 4.9 39.4 17.8 0.0
+dash up 3 heap 1 31 12 4
+dash up 3 shade 17.0 3.5 37.8 13.7
+dash up 4 blade 1 17.0 8.4 28.6 24.4 0.0
+dash up 4 heap 1 23 17 4
+dash up 4 shade 14.5 5.0 29.2 18.5
+dash up 5 blade 1 17.0 8.4 28.6 24.4 0.0
+dash up 5 heap 1 23 17 4
+dash up 5 shade 14.5 5.0 29.2 18.5
+dash up 6 blade 1 17.0 8.4 28.6 24.4 0.0
+dash up 6 heap 1 23 17 4
+dash up 6 shade 14.5 5.0 29.2 18.5
+dash up 7 blade 1 18.0 7.4 29.6 23.4 0.0
+dash up 7 heap 1 24 16 4
+dash up 7 shade 15.5 5.0 30.2 18.5
+dash up 8 blade 1 19.0 7.4 30.6 23.4 0.0
+dash up 8 heap 1 25 16 4
+dash up 8 shade 16.5 5.0 31.2 18.5
+dash up 9 blade 1 19.0 7.4 30.6 23.4 0.0
+dash up 9 heap 1 25 16 4
+dash up 9 shade 16.5 5.0 31.2 18.5
+dash up 10 blade 1 19.0 8.4 30.6 24.4 0.0
+dash up 10 heap 1 25 17 4
+dash up 10 shade 16.5 5.0 31.2 18.5
+dash up 11 blade 1 19.0 8.4 30.6 24.4 0.0
+dash up 11 heap 1 25 17 4
+dash up 11 shade 16.5 5.0 31.2 18.5
+dash up 12 blade 1 19.0 8.4 30.6 24.4 0.0
+dash up 12 heap 1 25 17 4
+dash up 12 shade 16.6 5.0 31.3 18.6
+dash up 13 blade 1 19.6 7.9 32.1 23.3 0.0
+dash up 13 heap 1 26 16 4
+dash up 13 shade 16.6 5.1 31.4 18.7
+dash up 14 blade 1 20.2 7.4 33.5 22.1 0.0
+dash up 14 heap 1 27 15 4
+dash up 14 shade 16.6 5.1 31.6 18.9
+dash up 15 blade 1 19.1 5.1 30.9 18.2 0.8
+dash up 15 heap 1 26 12 4
+dash up 15 shade 16.7 5.1 31.7 19.0
+dash up 16 blade 1 19.6 4.6 32.1 17.1 1.9
+dash up 16 heap 1 26 11 4
+dash up 16 shade 16.7 5.2 31.8 19.0
+dash up 17 blade 1 19.6 2.6 32.1 15.1 4.0
+dash up 17 heap 1 26 9 4
+dash up 17 shade 16.7 5.2 31.8 19.0
+dash up 18 blade 1 20.6 0.6 33.1 13.1 6.0
+dash up 18 heap 1 27 7 4
+dash up 18 shade 17.7 5.2 32.8 19.0
+dash up 19 blade 1 20.6 -2.4 33.1 10.1 9.0
+dash up 19 heap 1 27 4 4
+dash up 19 shade 17.7 5.2 32.8 19.0
+dash up 20 blade 1 20.6 -4.4 33.1 8.1 11.0
+dash up 20 heap 1 27 2 4
+dash up 20 shade 17.7 5.2 32.8 19.0
+dash right 0 blade 1 15.0 -3.6 36.7 -0.2 8.6
+dash right 0 heap 1 27 -2 5
+dash right 0 shade 9.7 3.0 35.2 8.4
+dash right 1 blade 1 4.5 3.9 13.5 16.4 5.5
+dash right 1 heap 1 9 11 8
+dash right 1 shade 2.8 6.9 14.9 21.9
+dash right 2 blade 1 -11.1 6.9 -20.7 21.7 0.4
+dash right 2 heap 1 -16 15 0
+dash right 2 shade -9.0 7.2 -21.0 22.1
+dash right 3 blade 1 -20.3 3.8 -40.4 12.8 0.0
+dash right 3 heap 1 -31 9 2
+dash right 3 shade -16.0 3.3 -41.0 8.6
+dash right 4 blade 0 -22.6 0.5 -44.1 5.1 0.0
+dash right 4 heap 0 -34 3 3
+dash right 4 shade -17.7 1.0 -44.0 1.0
+dash right 5 blade 0 -22.6 0.5 -44.1 5.1 0.0
+dash right 5 heap 0 -34 3 3
+dash right 5 shade -17.7 1.0 -44.0 1.0
+dash right 6 blade 0 -22.6 -0.5 -44.1 4.1 0.0
+dash right 6 heap 0 -34 2 3
+dash right 6 shade -17.7 1.0 -44.0 1.0
+dash right 7 blade 0 -23.6 -2.5 -45.1 2.1 0.0
+dash right 7 heap 0 -35 0 3
+dash right 7 shade -18.7 1.0 -45.0 1.0
+dash right 8 blade 0 -24.6 -4.5 -46.1 0.1 0.9
+dash right 8 heap 0 -36 -2 3
+dash right 8 shade -19.7 1.0 -46.0 1.0
+dash right 9 blade 0 -23.6 -4.5 -45.1 0.1 0.9
+dash right 9 heap 0 -35 -2 3
+dash right 9 shade -18.7 1.0 -45.0 1.0
+dash right 10 blade 0 -23.6 -4.5 -45.1 0.1 0.9
+dash right 10 heap 0 -35 -2 3
+dash right 10 shade -18.7 1.0 -45.0 1.0
+dash right 11 blade 0 -22.6 -5.5 -44.1 -0.9 1.9
+dash right 11 heap 0 -34 -3 3
+dash right 11 shade -17.7 1.0 -44.0 1.0
+dash right 12 blade 0 -22.6 -5.5 -44.1 -0.9 1.9
+dash right 12 heap 0 -34 -3 3
+dash right 12 shade -17.7 1.0 -44.1 1.0
+dash right 13 blade 0 -22.8 -6.3 -44.5 -2.9 3.9
+dash right 13 heap 0 -35 -4 3
+dash right 13 shade -17.8 1.0 -44.4 1.0
+dash right 14 blade 0 -23.8 -5.3 -45.5 -1.9 2.9
+dash right 14 heap 0 -36 -3 3
+dash right 14 shade -18.9 1.0 -45.6 1.0
+dash right 15 blade 0 -23.9 -6.2 -45.8 -3.9 4.9
+dash right 15 heap 0 -36 -5 3
+dash right 15 shade -18.9 1.0 -45.8 1.0
+dash right 16 blade 0 -25.0 -7.1 -46.9 -6.0 7.0
+dash right 16 heap 0 -37 -6 4
+dash right 16 shade -20.0 1.0 -46.9 1.0
+dash right 17 blade 0 -21.0 -6.1 -42.9 -5.0 6.0
+dash right 17 heap 0 -33 -5 4
+dash right 17 shade -16.0 1.0 -42.9 1.0
+dash right 18 blade 0 -18.0 -5.1 -39.9 -4.0 5.0
+dash right 18 heap 0 -30 -4 4
+dash right 18 shade -13.0 1.0 -39.9 1.0
+dash right 19 blade 0 -14.0 -5.1 -35.9 -4.0 5.0
+dash right 19 heap 0 -26 -4 4
+dash right 19 shade -9.0 1.0 -35.9 1.0
+dash right 20 blade 0 -11.0 -4.1 -32.9 -3.0 4.0
+dash right 20 heap 0 -23 -3 4
+dash right 20 shade -6.0 1.0 -32.9 1.0
+land down 0 blade 0 -18.2 -6.5 -30.2 -16.2 0.0
+land down 0 heap 0 -25 -12 4
+land down 0 shade -15.7 -3.2 -30.8 -17.0
+land down 1 blade 0 -18.6 -6.0 -31.1 -15.0 0.0
+land down 1 heap 0 -25 -11 4
+land down 1 shade -16.0 -3.0 -31.9 -16.5
+land down 2 blade 0 -20.3 -6.4 -35.1 -16.0 1.0
+land down 2 heap 0 -28 -12 4
+land down 2 shade -17.0 -2.5 -35.0 -14.9
+land down 3 blade 0 -22.8 -6.2 -40.9 -14.2 2.1
+land down 3 heap 0 -33 -11 4
+land down 3 shade -18.2 -1.6 -39.2 -12.1
+land down 4 blade 0 -23.5 -3.9 -42.6 -9.0 1.2
+land down 4 heap 0 -34 -7 4
+land down 4 shade -19.4 -0.3 -43.5 -7.9
+land down 5 blade 0 -25.4 -1.7 -47.3 -4.0 1.7
+land down 5 heap 0 -37 -3 4
+land down 5 shade -20.2 1.4 -46.6 -2.3
+land down 6 blade 1 -25.3 0.9 -47.3 2.0 2.2
+land down 6 heap 1 -37 1 4
+land down 6 shade -20.4 3.4 -47.3 4.2
+land down 7 blade 1 -23.8 2.4 -45.4 6.9 4.0
+land down 7 heap 1 -36 5 4
+land down 7 shade -18.5 5.3 -44.0 11.0
+land down 8 blade 1 -20.2 4.9 -38.2 12.9 4.3
+land down 8 heap 1 -30 9 4
+land down 8 shade -15.8 7.1 -37.3 17.2
+land down 9 blade 1 -16.8 6.0 -30.5 17.0 5.0
+land down 9 heap 1 -24 12 4
+land down 9 shade -13.3 8.4 -29.0 22.0
+land down 10 blade 1 -10.7 5.1 -17.3 16.6 8.5
+land down 10 heap 1 -14 11 4
+land down 10 shade -9.4 9.2 -18.2 25.1
+land down 11 blade 1 -6.0 7.2 -7.3 20.4 5.8
+land down 11 heap 1 -7 14 4
+land down 11 shade -5.6 9.5 -7.1 26.2
+land down 12 blade 1 -3.2 5.7 0.9 18.3 7.4
+land down 12 heap 1 -1 13 4
+land down 12 shade -4.0 9.3 1.1 25.7
+land down 13 blade 1 -0.6 4.4 7.1 15.0 9.2
+land down 13 heap 1 4 10 4
+land down 13 shade -2.1 8.8 8.4 24.2
+land down 14 blade 1 2.8 3.1 14.3 13.4 9.1
+land down 14 heap 1 9 9 4
+land down 14 shade 0.3 8.3 14.6 22.5
+land down 15 blade 1 3.8 1.7 16.7 10.1 11.0
+land down 15 heap 1 11 6 4
+land down 15 shade 1.1 7.9 17.7 21.1
+land down 16 blade 1 5.1 2.5 19.8 12.1 8.4
+land down 16 heap 1 13 8 4
+land down 16 shade 1.4 7.7 18.7 20.5
+land up 0 blade 1 20.6 -4.4 33.1 8.1 11.0
+land up 0 heap 1 27 2 4
+land up 0 shade 17.7 5.2 32.8 19.0
+land up 1 blade 1 20.6 -3.4 33.1 9.1 10.0
+land up 1 heap 1 27 3 4
+land up 1 shade 17.7 5.2 32.8 19.0
+land up 2 blade 1 20.1 -2.9 33.2 8.9 9.7
+land up 2 heap 1 27 4 4
+land up 2 shade 17.0 5.0 32.8 18.6
+land up 3 blade 1 20.5 -0.5 34.2 10.6 6.5
+land up 3 heap 1 28 6 4
+land up 3 shade 17.8 4.6 35.6 17.1
+land up 4 blade 1 23.1 0.6 40.3 10.5 4.1
+land up 4 heap 1 32 6 4
+land up 4 shade 19.0 3.8 39.5 14.6
+land up 5 blade 1 23.0 -0.6 41.5 6.5 4.4
+land up 5 heap 1 33 3 4
+land up 5 shade 19.1 2.6 42.6 10.9
+land up 6 blade 1 25.2 -1.6 46.7 3.0 3.0
+land up 6 heap 1 37 1 4
+land up 6 shade 20.0 1.1 45.8 6.0
+land up 7 blade 1 25.3 -4.1 47.3 -3.0 3.2
+land up 7 heap 1 37 -4 4
+land up 7 shade 20.4 -0.7 47.3 0.2
+land up 8 blade 0 24.0 -6.5 45.7 -10.0 3.9
+land up 8 heap 0 36 -8 4
+land up 8 shade 18.9 -2.5 45.3 -6.1
+land up 9 blade 0 21.7 -8.4 40.5 -14.6 2.5
+land up 9 heap 0 32 -12 4
+land up 9 shade 17.7 -4.2 41.6 -12.1
+land up 10 blade 0 18.9 -11.8 35.5 -22.5 5.4
+land up 10 heap 0 28 -18 4
+land up 10 shade 14.8 -5.6 34.3 -17.2
+land up 11 blade 0 14.4 -12.3 26.1 -25.4 4.4
+land up 11 heap 0 21 -19 4
+land up 11 shade 11.5 -6.6 25.5 -21.0
+land up 12 blade 0 -0.6 -11.9 5.7 -26.0 2.8
+land up 12 heap 0 3 -20 4
+land up 12 shade -1.9 -7.2 5.9 -23.2
+land up 13 blade 0 7.1 -14.7 8.7 -30.0 5.9
+land up 13 heap 0 8 -23 4
+land up 13 shade 6.8 -7.4 8.8 -24.0
+land up 14 blade 0 3.3 -16.5 0.9 -31.7 7.8
+land up 14 heap 0 2 -25 4
+land up 14 shade 3.8 -7.3 0.8 -23.9
+land up 15 blade 0 0.2 -17.9 -5.3 -32.2 9.0
+land up 15 heap 0 -3 -26 4
+land up 15 shade 1.4 -7.0 -5.4 -23.2
+land up 16 blade 0 -1.8 -19.4 -8.8 -33.1 10.6
+land up 16 heap 0 -6 -27 4
+land up 16 shade -0.4 -6.8 -9.7 -22.5
+land up 17 blade 0 -2.2 -19.1 -9.9 -32.4 10.2
+land up 17 heap 0 -6 -26 4
+land up 17 shade -0.7 -6.7 -10.8 -22.2
+land right 0 blade 0 -11.0 -4.1 -32.9 -3.0 4.0
+land right 0 heap 0 -23 -3 4
+land right 0 shade -6.0 1.0 -32.9 1.0
+land right 1 blade 0 -11.0 -3.1 -32.9 -2.0 3.8
+land right 1 heap 0 -23 -2 4
+land right 1 shade -6.0 1.3 -32.9 1.9
+land right 2 blade 0 -10.7 -0.4 -32.4 3.1 1.2
+land right 2 heap 0 -23 2 3
+land right 2 shade -5.8 2.0 -32.5 4.2
+land right 3 blade 1 -11.4 1.5 -33.0 6.1 1.8
+land right 3 heap 1 -23 4 3
+land right 3 shade -6.3 3.1 -32.2 7.9
+land right 4 blade 1 -9.0 4.4 -27.5 11.5 0.8
+land right 4 heap 1 -19 8 2
+land right 4 shade -5.3 4.4 -29.1 12.3
+land right 5 blade 1 -7.9 6.4 -25.0 16.3 0.6
+land right 5 heap 1 -17 12 1
+land right 5 shade -3.6 5.8 -23.7 16.9
+land right 6 blade 1 -4.3 8.3 -16.7 20.7 0.2
+land right 6 heap 1 -11 15 0
+land right 6 shade -1.2 6.9 -15.9 20.9
+land right 7 blade 1 -1.1 9.1 -8.1 22.8 0.8
+land right 7 heap 1 -5 17 4
+land right 7 shade 0.8 7.6 -7.0 23.7
+land right 8 blade 1 3.0 8.6 3.0 21.8 2.8
+land right 8 heap 1 3 16 4
+land right 8 shade 3.0 7.8 3.0 24.6
+land right 9 blade 1 5.3 6.5 11.3 18.2 5.2
+land right 9 heap 1 9 13 4
+land right 9 shade 4.1 7.4 11.9 23.4
+land right 10 blade 1 8.1 5.3 19.6 15.6 4.9
+land right 10 heap 1 14 11 8
+land right 10 shade 5.8 6.5 20.5 20.5
+land right 11 blade 1 11.0 3.6 26.7 11.6 4.8
+land right 11 heap 1 20 8 7
+land right 11 shade 7.8 5.3 27.9 16.5
+land right 12 blade 1 13.3 0.6 32.4 5.7 6.2
+land right 12 heap 1 24 3 6
+land right 12 shade 9.1 4.0 32.9 11.9
+land right 13 blade 1 16.1 -2.4 38.0 -0.1 7.7
+land right 13 heap 1 28 -1 5
+land right 13 shade 10.7 2.8 36.6 7.6
+land right 14 blade 1 18.1 -6.0 40.1 -6.0 10.1
+land right 14 heap 1 30 -6 4
+land right 14 shade 13.0 1.8 39.7 4.1
+land right 15 blade 1 19.0 -7.8 41.0 -8.9 10.7
+land right 15 heap 1 31 -8 4
+land right 15 shade 14.0 1.2 40.9 1.8
+land right 16 blade 1 19.0 -8.8 40.9 -9.9 10.9
+land right 16 heap 1 31 -9 4
+land right 16 shade 14.0 1.0 40.9 1.0

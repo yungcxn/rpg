@@ -38,7 +38,7 @@ class Ribbon(Sleeve):
                 if a_ < end: continue
                 k = math.floor(X[i] + (nx[i] + ux[i] * lean[i]) * e + .5), math.floor(Y[i] + (ny[i] + uy[i] * lean[i]) * e + .5); z = near[i] + q[i] * .4
                 if k in zb and zb[k] > z: continue
-                p = math.cos(g[i] + v * 1.3 + .5); dark = p < -.62; c = T[2] if slim or dark else T[1] if p < -.1 else T[0]
+                p = math.cos(g[i] + v * 1.3 + .5); dark = p < -.62; c = T[2] if slim and not least or dark else T[1] if p < -.1 else T[0]
                 if lev == 3 and v < -.74 and not slim: c = 'b' if face else 'i'
                 if a_ < end + 1.1 and q[i] > .3: c = w['hem']
                 elif w.get('specks') and face and not slim and noise1(int(way[i] / 1.6), int((v + 1) * 2.2), s.seed) < .02 + .10 * q[i]: c = w['specks'][(int(way[i]) + s.t // 9) % 3]

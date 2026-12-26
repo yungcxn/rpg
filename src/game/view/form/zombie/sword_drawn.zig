@@ -11,6 +11,7 @@ const stored = @import("../../../art/base/stored.zig");
 const player_form_zombie = @import("../../../player/form/zombie.zig");
 const Driven = @import("../../../system/weapon/Driven.zig");
 const Layer = @import("../../fight/Layer.zig");
+const dug = @import("dug.zig");
 const sword_smear = @import("sword_smear.zig");
 const key_bias = @import("../../key_bias.zig");
 
@@ -33,7 +34,11 @@ pub fn add(sorted: *Sorted, run: *const Driven) void {
         for (Tables.pieces(frame)) |piece| {
             switch (mark.move) {
                 .scar1, .scar2, .scar3, .chasm1, .chasm2 => {
-                    const drawn = player_form_zombie.placed_piece(piece, at, mark.flip);
+                    const drawn = player_form_zombie.placed_piece(
+                        dug.piece(piece, at),
+                        at,
+                        mark.flip,
+                    );
                     sorted.add_ground(cell.flat(drawn));
                 },
                 .wound, .woundbig, .barb => {

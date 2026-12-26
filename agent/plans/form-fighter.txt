@@ -70,23 +70,26 @@ wave 1
   b) Folded In: the sleeve wraps a small foe as a bundle, out it comes spinning (a top) into others;
      a big one gets an eyeful of cloth (it strikes at the wrong place). Heavy: the pull on the
      cloth.
-- reed, The Bent Reed. He bends like a drawn bow and whips back; taut from heel to nape, his feet
-  stay where they stand, never a stagger. 1 split cane along shins and forearms, bound in red | 2 a
-  bow of dark horn down his back, heel to nape, its tips stand out, it bends with him | 3 three
-  leaves of old spring steel that fan over his shoulder and sing. (In for the cup, out 12-26: no
-  alcohol, kb/hard-rules.txt.)
-  a) Bent, Let Go: how far he is bent is the state. Light: whips ahead, back, ahead, each further
-     over (forearm, heel behind him, brow), the last goes all the way: hands on the ground, both
-     heels come over. A miss leaves him hanging there, open. Held: he bends back, a stage a depth,
-     blows and shots go over him; let go he snaps up as hard as he was bent. Heavy: a bridge, both
-     feet whip up under it. Held: he bends round in a ring over his planted feet and the wind goes
-     round with him; let go: up with the brow, a breaker of torn air and straw falls on the foe.
-     "It swung, I lay down under it, and then I came back up."
-  b) Shot From Himself: he sinks and is off. Light: bounds, knee, both heels, shoulder; each landing
-     bends him deeper, the next bound goes further. Held: sinks by stages, then flat ahead like an
-     arrow through all small ones. Heavy: up and down on it with both heels, off it again, a bounce
-     a level. Held: folded to the ground, shot up turning, down where the stick points, the turf
-     bursts. "I bounced off four of them and never touched the grass."
+- reed, The Drawn Bow (files reed_*). He is the bow: an archer's draw with nothing in his hands,
+  then all of him flies. Always a deep lunge, front arm out, back fist at the ear, head up, eyes
+  ahead; never bent back, hanging, swaying, curled or lying. 1 split cane along shins and
+  forearms, bound in red | 2 a bow of dark horn down his back | 3 three leaves of old spring steel
+  over his shoulder. (In for the cup, out 12-26: no alcohol. The first shapes, a man who bends
+  like a reed, read as drunken boxing to a stranger and are out too.)
+  a) Drawn, Let Go: how far he is drawn is the state: the lunge deeper, the fist further back, the
+     horn more bent. Light: elbow, heel behind him, brow, each out of a deeper draw; the last:
+     once round on the ball of his foot, the heel at head height. A miss leaves him stretched out,
+     open. Held: he draws, a stage a depth, so low in the lunge that blows and shots go over him;
+     let go, he strikes as hard as he was drawn. Heavy: one foot straight up, the foe goes up with
+     it. Held: he turns in the lunge, arms wide, the wind goes round with him; let go: up with the
+     brow, a breaker of torn air falls on it. "I was drawn all the way, it swung over me, and then
+     I let go."
+  b) Shot From Himself: coiled low over both feet, fists drawn back, head up, and he is off.
+     Light: bounds, knee, both heels, shoulder; each landing presses the turf a dent deeper, the
+     next bound goes further. Held: drawn by stages, then flat ahead like an arrow through all
+     small ones. Heavy: up and down on it with both heels, off it again, a bounce a level. Held:
+     shot up turning, down where the stick points, the turf bursts. "I bounced off four of them
+     and never touched the grass."
 wave 2
 - kindle, The Kindled Palm. The fireball as a weapon (the user 12-26: "a good copy of the cyborg
   buster. exactly as is mechanically. with charged levels up to five, but a different heavy").

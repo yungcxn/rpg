@@ -14,6 +14,7 @@ const player_form_zombie_door = @import("../../../player/form/zombie/door.zig");
 const fight_form_zombie_door = @import("../../../fight/form/zombie/door.zig");
 const Door = @import("../../../system/weapon/Door.zig");
 const Layer = @import("../../fight/Layer.zig");
+const dug = @import("dug.zig");
 
 const Tables = zombie_pack.Tables;
 const Fire = Tables.Of(.fire);
@@ -179,7 +180,7 @@ pub fn add_marks(sorted: *Sorted, run: *const Door, tick: u64) void {
         const strip = mark.strip();
         const feet = [2]f32{ @floatFromInt(mark.at[0]), @floatFromInt(mark.at[1]) };
         for (Tables.pieces(&Tables.frames[strip.first + at])) |piece| {
-            const drawn = player_form_zombie.placed_piece(piece, feet, mark.flip);
+            const drawn = player_form_zombie.placed_piece(dug.piece(piece, feet), feet, mark.flip);
             sorted.add_ground(cell.flat(drawn));
         }
         if (mark.level != zombie_pack.levels) continue;

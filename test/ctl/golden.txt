@@ -484,3 +484,18 @@ step 20
 tap heavy
 step 40
 golden zombie_door_falls
+# his shovel: a skull on the load that goes round him, the hill it ends in, on sand none of it green
+step 100
+level shovel 3
+weapon shovel
+tp 508 592
+hold right
+step 2
+release right
+step 10
+hold heavy
+step 110
+golden zombie_shovel_whirl
+release
+step 120
+golden zombie_shovel_hill

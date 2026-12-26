@@ -75,8 +75,9 @@ IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, tak
   merge.py there puts it onto main three ways, dry without --write, only with the code seat;
   tree_hedge is the Hedgecutter alone, frozen 12-26: it merges first (merge.py as it is), the
   Bridgebreaker in tree after it: COPY=tree BASE=tree_hedge merge.py)
-- a copy is green only by scratch/weapons/full.sh <tree|tree_hedge>, every quick test, 4 min: go.sh
-  runs one part's tests, and on 12-26 that hid 22 red ones behind an old compile error.
+- a copy is green only by scratch/weapons/full.sh <tree|tree_hedge> [-Dbless], every quick test,
+  4 to 9 min, in the background; part.sh <copy> <name>.. runs parts side by side; rebase.py <commit>
+  puts both copies onto a newer main, carry.py what tree_hedge gained into tree.
 - a picked clip is the spec (picks/weapon-<name>-<move>.png, 80 frames a row, 176x122, a frame is 2
   ticks; levels _1 _2 _3), its drawing is code: workfiles/art/weapons/<name>.py. Its bodies are
   the game's own frames, the weapon is a rule (hand, degrees, state in, px out). So nothing is
@@ -94,6 +95,13 @@ IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, tak
   what is drawn strikes; player/wielded.zig says body, hand, turn and edge now, look.zig and
   carried.zig read it. A clip's wind up is cut (a light out 8 ticks after the press, clip 12):
   "reduce start and end lag".
+- numbers (12-26, fight/balance.zig counts the dull and the bright chain as one cycle, its row the
+  measure of all): the draw cut's second half takes half, a bright blow +4, its line is 18 wide and
+  costs 6 6 7. Bridgebreaker's lights 20 20 30 for 7 8 8: more left nothing to take it up with.
+- the Moon Sword had its moves from the Bridgebreaker; it holds the old numbers itself until its
+  own port (fight/weapon/moon.zig), its blades still borrow the old drawn ones.
+- a held light that is also the next blow (Bridgebreaker): a press into an opened foe is the
+  riposte, the key held on is not (Player.zig fed).
 - Hedgecutter's rules (built 12-26, the session's reading of the pick, all his to change): dull
   stops in the first body, bright goes through all (2 bodies at level 1) in a line 48 64 92,
   whichever blow it is; bright lasts three landed blows (the next chain) or until he is hurt;
@@ -130,6 +138,9 @@ IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, tak
   (late_light); the heavy after the second light only has to fall (late_heavy); any light after a
   heavy is the flat sweep out of the trench (finisher, no hit needed); the held heavy walks. Heavy
   reach 52 96 128. The truss's spring back and the second slap take half. Up and down 0.8 as long.
+- Bridgebreaker's sounds (12-26, measured, nobody heard them): audio/recipe/weapon/bridgebreaker/
+  iron, swing, fall, work; their source is there now, not the sketch. din.zig says when: a word
+  before its blow by its peak. The air of a swing stands 6 lu over the sketch's: a miss was silent.
 - not taken from the clips: the big foe holding the beam up before it goes down (no such state).
 - old blades (assets/blades, tool/art/blade) go weapon by weapon as each is ported.
 

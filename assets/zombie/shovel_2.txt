@@ -1,0 +1,1534 @@
+body 0 171 230 10 14
+body 1 541 72 20 22
+body 2 201 245 8 6
+body 3 181 230 10 14
+body 4 191 230 10 14
+body 5 201 230 10 14
+body 6 211 230 10 14
+body 7 221 230 10 14
+body 8 231 230 10 14
+body 9 241 230 10 14
+body 10 42 117 20 21
+body 11 251 230 10 14
+body 12 261 230 10 14
+body 13 271 230 10 14
+body 14 281 230 10 14
+body 15 291 230 10 14
+body 16 301 230 10 14
+body 17 19 95 18 22
+body 18 311 230 10 14
+body 19 321 230 10 14
+body 20 331 230 10 14
+body 21 341 230 10 14
+body 22 351 230 10 14
+body 23 361 230 10 14
+body 24 371 230 10 14
+body 25 700 117 18 21
+body 26 381 230 10 14
+body 27 391 230 10 14
+body 28 401 230 10 14
+body 29 411 230 10 14
+body 30 421 230 10 14
+body 31 431 230 10 14
+body 32 441 230 10 14
+body 33 505 198 12 15
+body 34 718 117 18 21
+body 35 348 245 4 4
+body 36 517 198 12 15
+body 37 529 198 12 15
+body 38 541 198 12 15
+body 39 553 198 12 15
+body 40 565 198 12 15
+body 41 577 198 12 15
+body 42 589 198 12 15
+body 43 250 159 18 20
+body 44 601 198 12 15
+body 45 613 198 12 15
+body 46 625 198 12 15
+body 47 637 198 12 15
+body 48 649 198 12 15
+body 49 661 198 12 15
+body 50 694 0 20 24
+body 51 145 49 20 23
+body 52 165 49 20 23
+body 53 561 72 20 22
+body 54 714 0 20 24
+body 55 451 230 10 14
+body 56 734 0 20 24
+body 57 62 117 20 21
+body 58 82 117 20 21
+body 59 461 230 10 14
+body 60 0 159 20 20
+body 61 471 230 10 14
+body 62 581 72 20 22
+body 63 481 230 10 14
+body 64 185 49 20 23
+body 65 491 230 10 14
+body 66 754 0 20 24
+body 67 314 0 18 25
+body 68 691 49 18 23
+body 69 709 49 18 23
+body 70 57 25 18 24
+body 71 75 25 18 24
+body 72 93 25 18 24
+body 73 501 230 10 14
+body 74 37 95 18 22
+body 75 55 95 18 22
+body 76 73 95 18 22
+body 77 511 230 10 14
+body 78 91 95 18 22
+body 79 521 230 10 14
+body 80 111 25 18 24
+body 81 531 230 10 14
+body 82 129 25 18 24
+body 83 541 230 10 14
+body 84 180 215 11 15
+body 85 109 95 18 22
+body 86 191 215 11 15
+body 87 127 95 18 22
+body 88 202 215 11 15
+body 89 145 95 18 22
+body 90 213 215 11 15
+body 91 163 95 18 22
+body 92 181 95 18 22
+body 93 224 215 11 15
+body 94 199 95 18 22
+body 95 620 215 10 15
+body 96 736 117 18 21
+body 97 630 215 10 15
+body 98 754 117 18 21
+body 99 640 215 10 15
+body 100 772 117 18 21
+body 101 650 215 10 15
+body 102 631 95 17 22
+body 103 235 215 11 15
+body 104 648 95 17 22
+body 105 246 215 11 15
+body 106 665 95 17 22
+body 107 73 179 16 19
+body 108 56 179 17 19
+body 109 597 179 17 18
+body 110 36 198 17 17
+body 111 89 179 16 19
+body 112 105 179 16 19
+body 113 53 198 16 17
+body 114 631 179 16 18
+body 115 551 230 10 14
+body 116 121 179 16 19
+body 117 814 0 19 24
+body 118 143 0 19 25
+body 119 833 0 19 24
+body 120 425 49 19 23
+body 121 852 0 19 24
+body 122 162 0 19 25
+body 123 871 0 19 24
+body 124 444 49 19 23
+body 125 561 230 10 14
+body 126 660 215 10 15
+body 127 102 117 20 21
+body 128 670 215 10 15
+body 129 920 138 22 20
+body 130 680 215 10 15
+body 131 545 159 22 19
+body 132 690 215 10 15
+body 133 677 159 21 19
+body 134 700 215 10 15
+body 135 926 95 21 21
+body 136 710 215 10 15
+body 137 122 117 20 21
+body 138 155 230 8 15
+body 139 761 159 20 19
+body 140 20 230 9 15
+body 141 698 159 21 19
+body 142 720 215 10 15
+body 143 964 138 21 20
+body 144 647 179 16 18
+body 145 136 245 7 7
+body 146 679 179 15 18
+body 147 70 245 6 8
+body 148 614 179 17 18
+body 149 76 245 5 8
+body 150 997 179 18 17
+body 151 150 245 6 7
+body 152 137 179 16 19
+body 153 153 179 16 19
+body 154 69 198 16 17
+body 155 663 179 16 18
+body 156 147 25 18 24
+body 157 181 0 19 25
+body 158 165 25 18 24
+body 159 144 72 17 23
+body 160 463 49 19 23
+body 161 200 0 19 25
+body 162 890 0 19 24
+body 163 909 0 19 24
+body 164 790 117 18 21
+body 165 20 159 20 20
+body 166 567 159 22 19
+body 167 719 159 21 19
+body 168 947 95 21 21
+body 169 808 117 18 21
+body 170 781 159 20 19
+body 171 740 159 21 19
+body 172 571 230 10 14
+body 173 694 179 15 18
+body 174 581 230 10 14
+body 175 709 179 15 18
+body 176 724 179 15 18
+body 177 591 230 10 14
+body 178 169 179 15 19
+body 179 268 159 18 20
+body 180 601 230 10 14
+body 181 282 117 19 21
+body 182 881 72 19 22
+body 183 482 49 19 23
+body 184 205 49 20 23
+body 185 225 49 20 23
+body 186 120 245 8 7
+body 187 611 230 10 14
+body 188 245 49 20 23
+body 189 774 0 20 24
+body 190 265 49 20 23
+body 191 501 49 19 23
+body 192 621 230 10 14
+body 193 217 95 18 22
+body 194 631 230 10 14
+body 195 235 95 18 22
+body 196 216 138 17 21
+body 197 641 230 10 14
+body 198 733 95 16 22
+body 199 781 95 15 22
+body 200 651 230 10 14
+body 201 253 95 18 22
+body 202 826 117 18 21
+body 203 844 117 18 21
+body 204 862 117 18 21
+body 205 661 230 10 14
+body 206 727 49 18 23
+body 207 745 49 18 23
+body 208 29 230 9 15
+body 209 38 179 18 19
+body 210 730 215 10 15
+body 211 525 179 18 18
+body 212 740 215 10 15
+body 213 543 179 18 18
+body 214 38 230 9 15
+body 215 561 179 18 18
+body 216 750 215 10 15
+body 217 184 179 15 19
+body 218 257 215 11 15
+body 219 394 159 17 20
+body 220 673 198 12 15
+body 221 301 117 19 21
+body 222 685 198 12 15
+body 223 968 95 21 21
+body 224 697 198 12 15
+body 225 268 215 11 15
+body 226 989 95 21 21
+body 227 279 215 11 15
+body 228 0 117 21 21
+body 229 290 215 11 15
+body 230 142 117 20 21
+body 231 709 198 12 15
+body 232 880 117 18 21
+body 233 60 159 19 20
+body 234 40 245 8 8
+body 235 320 117 19 21
+body 236 900 72 19 22
+body 237 898 117 18 21
+body 238 271 95 18 22
+body 239 763 49 18 23
+body 240 760 215 10 15
+body 241 579 179 18 18
+body 242 770 215 10 15
+body 243 780 215 10 15
+body 244 790 215 10 15
+body 245 881 159 19 19
+body 246 79 159 19 20
+body 247 800 215 10 15
+body 248 810 215 10 15
+body 249 820 215 10 15
+body 250 830 215 10 15
+body 251 671 230 10 14
+body 252 183 25 18 24
+body 253 306 245 9 4
+body 254 815 25 14 24
+body 255 246 245 9 5
+body 256 681 230 10 14
+body 257 695 25 15 24
+body 258 183 245 9 6
+body 259 710 25 15 24
+body 260 725 25 15 24
+body 261 740 25 15 24
+body 262 377 72 14 23
+body 263 711 138 15 21
+body 264 192 245 9 6
+body 265 784 179 14 18
+body 266 986 230 6 10
+body 267 233 138 17 21
+body 268 285 49 20 23
+body 269 255 245 9 5
+body 270 928 0 19 24
+body 271 219 0 19 25
+body 272 48 245 8 8
+body 273 238 0 19 25
+body 274 128 245 8 7
+body 275 257 0 19 25
+body 276 276 0 19 25
+body 277 947 0 19 24
+body 278 520 49 19 23
+body 279 305 49 20 23
+body 280 325 49 20 23
+body 281 264 245 8 5
+body 282 345 49 20 23
+body 283 289 95 18 22
+body 284 691 230 10 14
+body 285 781 49 18 23
+body 286 799 49 18 23
+body 287 701 230 10 14
+body 288 817 49 18 23
+body 289 201 25 18 24
+body 290 219 25 18 24
+body 291 237 25 18 24
+body 292 835 49 18 23
+body 293 916 117 18 21
+body 294 853 49 18 23
+body 295 255 25 18 24
+body 296 332 0 18 25
+body 297 350 0 18 25
+body 298 368 0 18 25
+body 299 273 25 18 24
+body 300 871 49 18 23
+body 301 889 49 18 23
+body 302 907 49 18 23
+body 303 721 198 12 15
+body 304 934 117 18 21
+body 305 733 198 12 15
+body 306 307 95 18 22
+body 307 745 198 12 15
+body 308 325 95 18 22
+body 309 757 198 12 15
+body 310 343 95 18 22
+body 311 361 95 18 22
+body 312 301 215 11 15
+body 313 379 95 18 22
+body 314 840 215 10 15
+body 315 411 159 17 20
+body 316 850 215 10 15
+body 317 856 179 21 17
+body 318 860 215 10 15
+body 319 286 159 18 20
+body 320 312 215 11 15
+body 321 919 72 19 22
+body 322 323 215 11 15
+body 323 539 49 19 23
+body 324 769 198 12 15
+body 325 558 49 19 23
+body 326 781 198 12 15
+body 327 793 198 12 15
+body 328 577 49 19 23
+body 329 805 198 12 15
+body 330 938 72 19 22
+body 331 817 198 12 15
+body 332 952 117 18 21
+body 333 829 198 12 15
+body 334 970 117 18 21
+body 335 988 117 18 21
+body 336 601 72 20 22
+body 337 621 72 20 22
+body 338 98 159 19 20
+body 339 56 245 7 8
+body 340 798 179 14 18
+body 341 641 72 20 22
+body 342 925 49 18 23
+body 343 295 0 19 25
+body 344 63 245 7 8
+body 345 397 95 18 22
+body 346 415 95 18 22
+body 347 291 25 18 24
+body 348 309 25 18 24
+body 349 334 215 11 15
+body 350 1006 117 18 21
+body 351 345 215 11 15
+body 352 304 159 18 20
+body 353 870 215 10 15
+body 354 356 215 11 15
+body 355 339 117 19 21
+body 356 367 215 11 15
+body 357 957 72 19 22
+body 358 841 198 12 15
+body 359 966 0 19 24
+body 360 943 49 18 23
+body 361 471 138 16 21
+body 362 327 25 18 24
+body 363 961 49 18 23
+body 364 378 215 11 15
+body 365 880 215 10 15
+body 366 985 0 19 24
+body 367 596 49 19 23
+body 368 615 49 19 23
+body 369 365 49 20 23
+body 370 345 25 18 24
+body 371 385 49 20 23
+body 372 711 230 10 14
+body 373 1004 0 19 24
+body 374 315 245 7 4
+body 375 487 25 16 24
+body 376 224 245 6 6
+body 377 227 72 15 23
+body 378 0 245 5 9
+body 379 242 72 15 23
+body 380 257 72 15 23
+body 381 721 230 10 14
+body 382 829 25 14 24
+body 383 843 25 14 24
+body 384 857 25 14 24
+body 385 871 25 14 24
+body 386 885 25 14 24
+body 387 272 72 15 23
+body 388 287 72 15 23
+body 389 796 95 15 22
+body 390 143 245 7 7
+body 391 430 179 19 18
+body 392 992 230 8 9
+body 393 449 179 19 18
+body 394 900 159 19 19
+body 395 919 159 19 19
+body 396 938 159 19 19
+body 397 957 159 19 19
+body 398 976 159 19 19
+body 399 410 179 20 18
+body 400 162 117 20 21
+body 401 182 117 20 21
+body 402 202 117 20 21
+body 403 661 72 20 22
+body 404 681 72 20 22
+body 405 701 72 20 22
+body 406 979 49 18 23
+body 407 433 95 18 22
+body 408 731 230 10 14
+body 409 451 95 18 22
+body 410 0 138 18 21
+body 411 18 138 18 21
+body 412 322 159 18 20
+body 413 81 245 5 8
+body 414 340 159 18 20
+body 415 167 245 4 7
+body 416 741 230 10 14
+body 417 36 138 18 21
+body 418 230 245 4 6
+body 419 54 138 18 21
+body 420 162 245 5 7
+body 421 469 95 18 22
+body 422 487 95 18 22
+body 423 363 25 18 24
+body 424 997 49 18 23
+body 425 0 72 18 23
+body 426 18 72 18 23
+body 427 36 72 18 23
+body 428 381 25 18 24
+body 429 399 25 18 24
+body 430 417 25 18 24
+body 431 505 95 18 22
+body 432 523 95 18 22
+body 433 389 215 11 15
+body 434 358 117 19 21
+body 435 400 215 11 15
+body 436 250 138 17 21
+body 437 853 198 12 15
+body 438 267 138 17 21
+body 439 865 198 12 15
+body 440 284 138 17 21
+body 441 206 198 13 15
+body 442 301 138 17 21
+body 443 219 198 13 15
+body 444 377 117 19 21
+body 445 232 198 13 15
+body 446 396 117 19 21
+body 447 245 198 13 15
+body 448 415 117 19 21
+body 449 258 198 13 15
+body 450 271 198 13 15
+body 451 434 117 19 21
+body 452 877 198 12 15
+body 453 453 117 19 21
+body 454 889 198 12 15
+body 455 318 138 17 21
+body 456 890 215 10 15
+body 457 428 159 17 20
+body 458 47 230 9 15
+body 459 589 159 22 19
+body 460 56 230 9 15
+body 461 65 230 9 15
+body 462 74 230 9 15
+body 463 83 230 9 15
+body 464 611 159 22 19
+body 465 900 215 10 15
+body 466 633 159 22 19
+body 467 910 215 10 15
+body 468 985 138 21 20
+body 469 411 215 11 15
+body 470 40 159 20 20
+body 471 422 215 11 15
+body 472 117 159 19 20
+body 473 920 215 10 15
+body 474 472 117 19 21
+body 475 433 215 11 15
+body 476 72 138 18 21
+body 477 901 198 12 15
+body 478 90 138 18 21
+body 479 634 49 19 23
+body 480 156 245 6 7
+body 481 0 25 19 24
+body 482 19 25 19 24
+body 483 328 245 5 4
+body 484 38 25 19 24
+body 485 653 49 19 23
+body 486 672 49 19 23
+body 487 54 72 18 23
+body 488 976 72 19 22
+body 489 682 95 17 22
+body 490 749 95 16 22
+body 491 335 138 17 21
+body 492 10 245 4 9
+body 493 352 138 17 21
+body 494 444 215 11 15
+body 495 491 117 19 21
+body 496 455 215 11 15
+body 497 108 138 18 21
+body 498 913 198 12 15
+body 499 369 138 17 21
+body 500 925 198 12 15
+body 501 765 95 16 22
+body 502 937 198 12 15
+body 503 487 138 16 21
+body 504 284 198 13 15
+body 505 503 138 16 21
+body 506 755 25 15 24
+body 507 437 0 15 25
+body 508 452 0 15 25
+body 509 467 0 15 25
+body 510 482 0 15 25
+body 511 512 0 14 25
+body 512 217 245 7 6
+body 513 497 0 15 25
+body 514 302 72 15 23
+body 515 811 95 15 22
+body 516 995 159 19 19
+body 517 826 95 15 22
+body 518 317 72 15 23
+body 519 770 25 15 24
+body 520 111 245 9 7
+body 521 899 25 14 24
+body 522 913 25 14 24
+body 523 927 25 14 24
+body 524 332 72 15 23
+body 525 347 72 15 23
+body 526 362 72 15 23
+body 527 503 25 16 24
+body 528 435 25 18 24
+body 529 794 0 20 24
+body 530 405 49 20 23
+body 531 841 95 15 22
+body 532 285 245 5 5
+body 533 161 72 17 23
+body 534 322 245 6 4
+body 535 178 72 17 23
+body 536 279 245 6 5
+body 537 519 25 16 24
+body 538 535 25 16 24
+body 539 272 245 7 5
+body 540 551 25 16 24
+body 541 386 0 17 25
+body 542 403 0 17 25
+body 543 453 25 17 24
+body 544 420 0 17 25
+body 545 72 72 18 23
+body 546 90 72 18 23
+body 547 108 72 18 23
+body 548 126 72 18 23
+body 549 541 95 18 22
+body 550 559 95 18 22
+body 551 577 95 18 22
+body 552 126 138 18 21
+body 553 595 95 18 22
+body 554 699 95 17 22
+body 555 949 198 12 15
+body 556 856 95 15 22
+body 557 961 198 12 15
+body 558 567 25 16 24
+body 559 973 198 12 15
+body 560 583 25 16 24
+body 561 985 198 12 15
+body 562 599 25 16 24
+body 563 997 198 12 15
+body 564 615 25 16 24
+body 565 1009 198 12 15
+body 566 631 25 16 24
+body 567 0 215 12 15
+body 568 647 25 16 24
+body 569 12 215 12 15
+body 570 663 25 16 24
+body 571 24 215 12 15
+body 572 195 72 16 23
+body 573 930 215 10 15
+body 574 613 95 18 22
+body 575 92 230 9 15
+body 576 101 230 9 15
+body 577 36 215 12 15
+body 578 48 215 12 15
+body 579 297 198 13 15
+body 580 310 198 13 15
+body 581 510 117 19 21
+body 582 323 198 13 15
+body 583 529 117 19 21
+body 584 336 198 13 15
+body 585 548 117 19 21
+body 586 349 198 13 15
+body 587 386 138 17 21
+body 588 362 198 13 15
+body 589 403 138 17 21
+body 590 60 215 12 15
+body 591 519 138 16 21
+body 592 72 215 12 15
+body 593 420 138 17 21
+body 594 466 215 11 15
+body 595 144 138 18 21
+body 596 477 215 11 15
+body 597 222 117 20 21
+body 598 242 117 20 21
+body 599 721 72 20 22
+body 600 741 72 20 22
+body 601 761 72 20 22
+body 602 781 72 20 22
+body 603 801 72 20 22
+body 604 821 72 20 22
+body 605 841 72 20 22
+body 606 162 138 18 21
+body 607 84 215 12 15
+body 608 801 159 20 19
+body 609 96 215 12 15
+body 610 821 159 20 19
+body 611 108 215 12 15
+body 612 567 117 19 21
+body 613 586 117 19 21
+body 614 488 215 11 15
+body 615 605 117 19 21
+body 616 499 215 11 15
+body 617 510 215 11 15
+body 618 624 117 19 21
+body 619 521 215 11 15
+body 620 120 215 12 15
+body 621 375 198 13 15
+body 622 211 72 16 23
+body 623 785 25 15 24
+body 624 470 25 17 24
+body 625 1008 230 6 9
+body 626 679 25 16 24
+body 627 5 245 5 9
+body 628 800 25 15 24
+body 629 941 25 14 24
+body 630 955 25 14 24
+body 631 1014 230 6 9
+body 632 391 72 14 23
+body 633 405 72 14 23
+body 634 388 198 13 15
+body 635 352 245 4 4
+body 636 401 198 13 15
+body 637 414 198 13 15
+body 638 643 117 19 21
+body 639 816 138 14 21
+body 640 830 138 14 21
+body 641 726 138 15 21
+body 642 741 138 15 21
+body 643 535 138 16 21
+body 644 551 138 16 21
+body 645 437 138 17 21
+body 646 454 138 17 21
+body 647 427 198 13 15
+body 648 626 0 23 24
+body 649 497 72 23 22
+body 650 672 0 22 24
+body 651 51 0 23 25
+body 652 74 0 23 25
+body 653 97 0 23 25
+body 654 751 230 10 14
+body 655 120 0 23 25
+body 656 649 0 23 24
+body 657 102 49 22 23
+body 658 21 117 21 21
+body 659 739 179 15 18
+body 660 754 179 15 18
+body 661 378 245 1 1
+body 662 769 179 15 18
+body 663 376 245 2 2
+body 664 173 198 15 16
+body 665 356 245 5 3
+body 666 157 198 16 16
+body 667 333 245 5 4
+body 668 338 245 5 4
+body 669 361 245 5 3
+body 670 959 179 19 17
+body 671 901 95 25 21
+body 672 52 49 25 23
+body 673 419 72 26 22
+body 674 136 159 19 20
+body 675 0 179 19 19
+body 676 841 159 20 19
+body 677 861 159 20 19
+body 678 305 179 21 18
+body 679 326 179 21 18
+body 680 347 179 21 18
+body 681 368 179 21 18
+body 682 761 230 10 14
+body 683 655 159 22 19
+body 684 942 138 22 20
+body 685 602 0 24 24
+body 686 368 245 8 2
+body 687 26 0 25 25
+body 688 295 245 11 4
+body 689 552 0 25 24
+body 690 234 245 12 5
+body 691 77 49 25 23
+body 692 171 245 12 6
+body 693 0 49 26 23
+body 694 86 245 13 7
+body 695 526 0 26 24
+body 696 14 245 13 8
+body 697 27 245 13 8
+body 698 99 245 12 7
+body 699 366 245 2 3
+body 700 577 0 25 24
+body 701 0 0 26 25
+body 702 844 138 27 20
+body 703 997 25 27 23
+body 704 132 215 12 15
+body 705 756 138 15 21
+body 706 144 215 12 15
+body 707 567 138 16 21
+body 708 440 198 13 15
+body 709 583 138 16 21
+body 710 453 198 13 15
+body 711 599 138 16 21
+body 712 466 198 13 15
+body 713 615 138 16 21
+body 714 631 138 16 21
+body 715 479 198 13 15
+body 716 716 95 17 22
+body 717 492 198 13 15
+body 718 156 215 12 15
+body 719 647 138 16 21
+body 720 532 215 11 15
+body 721 771 138 15 21
+body 722 940 215 10 15
+body 723 155 159 19 20
+body 724 978 230 4 11
+body 725 950 215 10 15
+body 726 871 138 25 20
+body 727 973 230 5 12
+body 728 960 215 10 15
+body 729 896 138 24 20
+body 730 966 230 7 12
+body 731 543 215 11 15
+body 732 520 159 25 19
+body 733 958 230 8 12
+body 734 554 215 11 15
+body 735 257 179 25 18
+body 736 920 230 20 12
+body 737 970 215 10 15
+body 738 229 179 28 18
+body 739 878 230 21 12
+body 740 565 215 11 15
+body 741 856 230 22 12
+body 742 576 215 11 15
+body 743 899 230 21 12
+body 744 980 215 10 15
+body 745 940 230 18 12
+body 746 110 230 9 15
+body 747 982 230 4 11
+body 748 990 215 10 15
+body 749 494 159 26 19
+body 750 771 230 10 14
+body 751 282 179 23 18
+body 752 809 230 10 13
+body 753 812 179 22 17
+body 754 829 230 9 13
+body 755 834 179 22 17
+body 756 445 72 26 22
+body 757 471 72 26 22
+body 758 26 49 26 23
+body 759 124 49 21 23
+body 760 791 230 18 13
+body 761 188 198 18 15
+body 762 85 198 18 16
+body 763 103 198 18 16
+body 764 121 198 18 16
+body 765 0 198 18 17
+body 766 343 245 5 4
+body 767 139 198 18 16
+body 768 18 198 18 17
+body 769 290 245 5 5
+body 770 468 179 19 18
+body 771 479 159 15 20
+body 772 174 159 19 20
+body 773 19 179 19 19
+body 774 995 72 19 22
+body 775 861 72 20 22
+body 776 969 25 28 23
+body 777 389 179 21 18
+body 778 1000 230 8 9
+body 779 520 72 21 22
+body 780 262 117 20 21
+body 781 209 245 8 6
+body 782 193 159 19 20
+body 783 212 159 19 20
+body 784 231 159 19 20
+body 785 180 138 18 21
+body 786 358 159 18 20
+body 787 376 159 18 20
+body 788 662 117 19 21
+body 789 871 95 15 22
+body 790 681 117 19 21
+body 791 445 159 17 20
+body 792 886 95 15 22
+body 793 0 95 19 22
+body 794 838 230 9 13
+body 795 847 230 9 13
+body 796 819 230 10 13
+body 797 877 179 21 17
+body 798 119 230 9 15
+body 799 898 179 21 17
+body 800 781 230 10 14
+body 801 919 179 20 17
+body 802 163 230 8 15
+body 803 939 179 20 17
+body 804 128 230 9 15
+body 805 978 179 19 17
+body 806 1000 215 10 15
+body 807 487 179 19 18
+body 808 137 230 9 15
+body 809 506 179 19 18
+body 810 1010 215 10 15
+body 811 462 159 17 20
+body 812 146 230 9 15
+body 813 199 179 15 19
+body 814 587 215 11 15
+body 815 214 179 15 19
+body 816 0 230 10 15
+body 817 663 138 16 21
+body 818 598 215 11 15
+body 819 786 138 15 21
+body 820 609 215 11 15
+body 821 679 138 16 21
+body 822 10 230 10 15
+body 823 801 138 15 21
+body 824 695 138 16 21
+body 825 168 215 12 15
+body 826 198 138 18 21
+idle down 0 ticks 9 wrist 96,118 at uthorn:0,90,104 body:1,92,105 grip:2,98,119
+idle down 1 ticks 9 wrist 96,118 at uthorn:3,90,104 body:1,92,105 grip:2,98,119
+idle down 2 ticks 18 wrist 96,118 at uthorn:4,90,104 body:1,92,105 grip:2,98,119
+idle down 3 ticks 9 wrist 96,118 at uthorn:5,90,104 body:1,92,105 grip:2,98,119
+idle down 4 ticks 9 wrist 96,118 at uthorn:6,90,104 body:1,92,105 grip:2,98,119
+idle down 5 ticks 9 wrist 96,118 at uthorn:7,90,104 body:1,92,105 grip:2,98,119
+idle down 6 ticks 9 wrist 96,118 at uthorn:8,90,104 body:1,92,105 grip:2,98,119
+idle down 7 ticks 9 wrist 96,118 at uthorn:9,90,104 body:10,92,106 grip:2,98,119
+idle down 8 ticks 9 wrist 96,118 at uthorn:11,90,104 body:10,92,106 grip:2,98,119
+idle down 9 ticks 9 wrist 96,118 at uthorn:12,90,104 body:10,92,106 grip:2,98,119
+idle down 10 ticks 9 wrist 96,118 at uthorn:13,90,104 body:10,92,106 grip:2,98,119
+idle down 11 ticks 18 wrist 96,118 at uthorn:14,90,104 body:10,92,106 grip:2,98,119
+idle down 12 ticks 9 wrist 96,118 at uthorn:15,90,104 body:1,92,105 grip:2,98,119
+idle down 13 ticks 9 wrist 96,118 at uthorn:16,90,104 body:1,92,105 grip:2,98,119
+idle up 0 ticks 9 wrist 110,114 at body:17,97,105 thorn:18,108,104
+idle up 1 ticks 9 wrist 110,114 at body:17,97,105 thorn:19,108,104
+idle up 2 ticks 18 wrist 110,114 at body:17,97,105 thorn:20,108,104
+idle up 3 ticks 9 wrist 110,114 at body:17,97,105 thorn:21,108,104
+idle up 4 ticks 9 wrist 110,114 at body:17,97,105 thorn:22,108,104
+idle up 5 ticks 9 wrist 110,114 at body:17,97,105 thorn:23,108,104
+idle up 6 ticks 9 wrist 110,114 at body:17,97,105 thorn:24,108,104
+idle up 7 ticks 9 wrist 110,114 at body:25,97,106 thorn:26,108,104
+idle up 8 ticks 9 wrist 110,114 at body:25,97,106 thorn:27,108,104
+idle up 9 ticks 9 wrist 110,114 at body:25,97,106 thorn:28,108,104
+idle up 10 ticks 9 wrist 110,114 at body:25,97,106 thorn:29,108,104
+idle up 11 ticks 18 wrist 110,114 at body:25,97,106 thorn:30,108,104
+idle up 12 ticks 9 wrist 110,114 at body:17,97,105 thorn:31,108,104
+idle up 13 ticks 9 wrist 110,114 at body:17,97,105 thorn:32,108,104
+idle right 0 ticks 18 wrist 106,119 at uthorn:33,90,102 body:34,97,105 grip:35,107,115
+idle right 1 ticks 9 wrist 106,119 at uthorn:36,90,102 body:34,97,105 grip:35,107,115
+idle right 2 ticks 9 wrist 106,119 at uthorn:37,90,102 body:34,97,105 grip:35,107,115
+idle right 3 ticks 9 wrist 106,119 at uthorn:38,90,102 body:34,97,105 grip:35,107,115
+idle right 4 ticks 9 wrist 106,119 at uthorn:39,90,102 body:34,97,105 grip:35,107,115
+idle right 5 ticks 9 wrist 106,119 at uthorn:40,90,102 body:34,97,105 grip:35,107,115
+idle right 6 ticks 9 wrist 106,119 at uthorn:41,90,102 body:34,97,105 grip:35,107,115
+idle right 7 ticks 9 wrist 106,119 at uthorn:42,90,102 body:43,97,106 grip:35,107,115
+idle right 8 ticks 9 wrist 106,119 at uthorn:44,90,102 body:43,97,106 grip:35,107,115
+idle right 9 ticks 18 wrist 106,119 at uthorn:45,90,102 body:43,97,106 grip:35,107,115
+idle right 10 ticks 9 wrist 106,119 at uthorn:46,90,102 body:43,97,106 grip:35,107,115
+idle right 11 ticks 9 wrist 106,119 at uthorn:47,90,102 body:43,97,106 grip:35,107,115
+idle right 12 ticks 9 wrist 106,119 at uthorn:48,90,102 body:34,97,105 grip:35,107,115
+idle right 13 ticks 9 wrist 106,119 at uthorn:49,90,102 body:34,97,105 grip:35,107,115
+walk down 0 ticks 2 wrist 96,118 go 1.0 at uthorn:0,90,103 body:50,92,103 grip:2,98,119
+walk down 1 ticks 2 wrist 96,118 go 2.0 at uthorn:4,90,103 body:51,92,103 grip:2,98,119
+walk down 2 ticks 2 wrist 96,118 go 2.0 at uthorn:4,90,103 body:52,92,103 grip:2,98,119
+walk down 3 ticks 2 wrist 96,118 go 2.0 at uthorn:5,90,103 body:53,92,103 grip:2,98,119
+walk down 4 ticks 2 wrist 96,118 go 2.0 at uthorn:7,90,103 body:54,92,103 grip:2,98,119
+walk down 5 ticks 2 wrist 96,118 go 2.0 at uthorn:55,90,104 body:56,92,104 grip:2,98,119
+walk down 6 ticks 2 wrist 96,119 go 1.0 at uthorn:9,90,104 body:57,92,106 grip:2,98,120
+walk down 7 ticks 2 wrist 96,119 go 2.0 at uthorn:11,90,104 body:58,92,106 grip:2,98,120
+walk down 8 ticks 2 wrist 96,119 go 1.0 at uthorn:59,90,104 body:60,92,106 grip:2,98,120
+walk down 9 ticks 2 wrist 96,118 go 2.0 at uthorn:61,90,104 body:62,92,104 grip:2,98,119
+walk down 10 ticks 2 wrist 96,118 go 1.0 at uthorn:63,90,103 body:64,92,103 grip:2,98,119
+walk down 11 ticks 2 wrist 96,118 go 2.0 at uthorn:65,90,103 body:66,92,103 grip:2,98,119
+walk up 0 ticks 2 wrist 110,114 go 1.0 at body:67,97,103 thorn:18,108,103
+walk up 1 ticks 2 wrist 110,114 go 2.0 at body:68,97,103 thorn:20,108,103
+walk up 2 ticks 2 wrist 110,114 go 2.0 at body:69,97,103 thorn:20,108,103
+walk up 3 ticks 2 wrist 110,114 go 2.0 at body:70,97,103 thorn:21,108,103
+walk up 4 ticks 2 wrist 110,114 go 2.0 at body:71,97,103 thorn:23,108,103
+walk up 5 ticks 2 wrist 110,114 go 2.0 at body:72,97,104 thorn:73,108,104
+walk up 6 ticks 2 wrist 110,115 go 1.0 at body:74,97,105 thorn:26,108,104
+walk up 7 ticks 2 wrist 110,115 go 2.0 at body:75,97,105 thorn:27,108,104
+walk up 8 ticks 2 wrist 110,115 go 1.0 at body:76,97,105 thorn:77,108,104
+walk up 9 ticks 2 wrist 110,114 go 2.0 at body:78,97,104 thorn:79,108,104
+walk up 10 ticks 2 wrist 110,114 go 1.0 at body:80,97,103 thorn:81,108,103
+walk up 11 ticks 2 wrist 110,114 go 2.0 at body:82,97,103 thorn:83,108,103
+walk right 0 ticks 2 wrist 106,119 go 1.0 at uthorn:84,91,102 body:85,97,104 grip:35,107,115
+walk right 1 ticks 2 wrist 106,119 go 2.0 at uthorn:86,91,102 body:87,97,104 grip:35,107,115
+walk right 2 ticks 2 wrist 106,119 go 2.0 at uthorn:88,91,102 body:89,97,104 grip:35,107,115
+walk right 3 ticks 2 wrist 106,119 go 2.0 at uthorn:90,91,102 body:91,97,104 grip:35,107,115
+walk right 4 ticks 2 wrist 106,119 go 2.0 at uthorn:90,91,102 body:92,97,104 grip:35,107,115
+walk right 5 ticks 2 wrist 106,119 go 2.0 at uthorn:93,91,102 body:94,97,104 grip:35,107,115
+walk right 6 ticks 2 wrist 106,119 go 1.0 at uthorn:95,92,102 body:96,97,105 grip:35,107,116
+walk right 7 ticks 2 wrist 106,119 go 2.0 at uthorn:97,92,102 body:98,97,105 grip:35,107,116
+walk right 8 ticks 2 wrist 106,119 go 1.0 at uthorn:99,92,102 body:100,97,105 grip:35,107,116
+walk right 9 ticks 2 wrist 106,119 go 2.0 at uthorn:101,92,102 body:102,98,104 grip:35,107,115
+walk right 10 ticks 2 wrist 106,119 go 1.0 at uthorn:103,91,102 body:104,98,104 grip:35,107,115
+walk right 11 ticks 2 wrist 106,119 go 2.0 at uthorn:105,91,102 body:106,98,104 grip:35,107,115
+run down 0 ticks 2 wrist 101,117 go 3.0 at uthorn:0,90,107 body:107,95,109
+run down 1 ticks 2 wrist 101,117 go 3.0 at uthorn:4,90,108 body:108,95,110
+run down 2 ticks 2 wrist 101,117 go 3.0 at uthorn:5,90,107 body:109,95,110
+run down 3 ticks 2 wrist 101,117 go 3.0 at uthorn:7,90,107 body:110,95,111
+run down 4 ticks 2 wrist 101,117 go 3.0 at uthorn:8,90,107 body:111,95,109
+run down 5 ticks 2 wrist 101,117 go 4.0 at uthorn:11,90,107 body:112,95,109
+run down 6 ticks 2 wrist 101,117 go 3.0 at uthorn:59,90,107 body:113,95,111
+run down 7 ticks 2 wrist 101,117 go 3.0 at uthorn:61,90,107 body:114,95,110
+run down 8 ticks 2 wrist 101,117 go 3.0 at uthorn:115,90,108 body:116,95,110
+run up 0 ticks 2 wrist 112,119 go 3.0 at body:117,97,102 grip:35,109,121 thorn:18,108,103
+run up 1 ticks 2 wrist 112,119 go 3.0 at body:118,97,103 grip:35,109,121 thorn:20,108,104
+run up 2 ticks 2 wrist 112,119 go 3.0 at body:119,97,104 grip:35,109,121 thorn:21,108,104
+run up 3 ticks 2 wrist 112,119 go 3.0 at body:120,97,104 grip:35,109,121 thorn:23,108,104
+run up 4 ticks 2 wrist 112,119 go 3.0 at body:121,97,102 grip:35,109,121 thorn:24,108,103
+run up 5 ticks 2 wrist 112,119 go 4.0 at body:122,97,102 grip:35,109,121 thorn:27,108,103
+run up 6 ticks 2 wrist 112,119 go 3.0 at body:123,97,104 grip:35,109,121 thorn:77,108,104
+run up 7 ticks 2 wrist 112,119 go 3.0 at body:123,97,104 grip:35,109,121 thorn:79,108,104
+run up 8 ticks 2 wrist 112,119 go 3.0 at body:124,97,103 grip:35,109,121 thorn:125,108,104
+run right 0 ticks 2 wrist 100,116 go 3.0 at uthorn:126,98,102 body:127,97,105
+run right 1 ticks 2 wrist 101,116 go 3.0 at uthorn:128,98,103 body:129,96,106
+run right 2 ticks 2 wrist 101,116 go 3.0 at uthorn:130,97,103 body:131,95,107
+run right 3 ticks 2 wrist 101,116 go 3.0 at uthorn:132,98,103 body:133,96,107
+run right 4 ticks 2 wrist 101,116 go 3.0 at uthorn:134,98,102 body:135,97,105
+run right 5 ticks 2 wrist 100,116 go 4.0 at uthorn:136,98,102 body:137,97,105
+run right 6 ticks 2 wrist 100,116 go 3.0 at uthorn:138,98,103 body:139,96,107
+run right 7 ticks 2 wrist 100,116 go 3.0 at uthorn:140,97,103 body:141,95,107
+run right 8 ticks 2 wrist 100,116 go 3.0 at uthorn:142,98,103 body:143,96,106
+run_in down 0 ticks 2 wrist 98,117 go 3.0 at uthorn:0,90,107 body:144,95,109 grip:145,98,119
+run_in down 1 ticks 2 wrist 101,122 go 3.0 at uthorn:4,90,108 body:146,97,110 grip:147,98,118
+run_in down 2 ticks 2 wrist 102,118 go 3.0 at uthorn:5,90,107 body:148,95,110 grip:149,97,118
+run_in down 3 ticks 2 wrist 101,120 go 3.0 at uthorn:7,90,107 body:150,94,111 grip:151,96,117
+run_in down 4 ticks 2 wrist 102,119 go 3.0 at uthorn:8,90,107 body:152,95,109 grip:35,97,117
+run_in down 5 ticks 2 wrist 102,118 go 4.0 at uthorn:11,90,107 body:153,95,109
+run_in down 6 ticks 2 wrist 101,117 go 3.0 at uthorn:59,90,107 body:154,95,111
+run_in down 7 ticks 2 wrist 101,117 go 3.0 at uthorn:61,90,107 body:155,95,110
+run_in down 8 ticks 2 wrist 101,117 go 3.0 at uthorn:115,90,108 body:116,95,110
+run_in up 0 ticks 2 wrist 111,114 go 3.0 at body:156,97,102 thorn:18,108,103
+run_in up 1 ticks 2 wrist 111,115 go 3.0 at body:157,97,103 thorn:20,108,104
+run_in up 2 ticks 2 wrist 111,117 go 3.0 at body:158,97,104 thorn:21,108,104
+run_in up 3 ticks 2 wrist 110,114 go 3.0 at body:159,97,104 thorn:23,108,104
+run_in up 4 ticks 2 wrist 111,116 go 3.0 at body:160,97,102 thorn:24,108,103
+run_in up 5 ticks 2 wrist 112,117 go 4.0 at body:161,97,102 grip:35,108,119 thorn:27,108,103
+run_in up 6 ticks 2 wrist 112,118 go 3.0 at body:162,97,104 grip:35,109,120 thorn:77,108,104
+run_in up 7 ticks 2 wrist 112,119 go 3.0 at body:163,97,104 grip:35,109,121 thorn:79,108,104
+run_in up 8 ticks 2 wrist 112,119 go 3.0 at body:124,97,103 grip:35,109,121 thorn:125,108,104
+run_in right 0 ticks 2 wrist 105,119 go 3.0 at uthorn:126,98,102 body:164,99,105 grip:35,107,115
+run_in right 1 ticks 2 wrist 106,120 go 3.0 at uthorn:128,98,103 body:165,98,106 grip:35,106,115
+run_in right 2 ticks 2 wrist 104,120 go 3.0 at uthorn:130,97,103 body:166,95,107 grip:35,105,116
+run_in right 3 ticks 2 wrist 106,114 go 3.0 at uthorn:132,98,103 body:167,96,107 grip:35,104,116
+run_in right 4 ticks 2 wrist 103,114 go 3.0 at uthorn:134,98,102 body:168,97,105 grip:35,102,117
+run_in right 5 ticks 2 wrist 102,115 go 4.0 at uthorn:136,98,102 body:169,99,105 grip:35,100,117
+run_in right 6 ticks 2 wrist 101,116 go 3.0 at uthorn:138,98,103 body:170,96,107 grip:35,98,118
+run_in right 7 ticks 2 wrist 100,116 go 3.0 at uthorn:140,97,103 body:171,95,107
+run_in right 8 ticks 2 wrist 100,116 go 3.0 at uthorn:142,98,103 body:143,96,106
+run_out down 0 ticks 2 wrist 100,117 go 4.0 at uthorn:172,90,107 body:173,96,110
+run_out down 1 ticks 2 wrist 100,117 go 1.0 at uthorn:174,90,108 body:175,96,111
+run_out down 2 ticks 2 wrist 99,117 at uthorn:174,90,108 body:176,96,111
+run_out down 3 ticks 2 wrist 99,117 at uthorn:177,90,108 body:178,96,110 grip:35,97,120
+run_out down 4 ticks 2 wrist 96,118 at uthorn:15,90,107 body:179,93,109 grip:35,97,120
+run_out down 5 ticks 2 wrist 96,119 go 1.0 at uthorn:180,90,105 body:181,92,106 grip:35,98,120
+run_out down 6 ticks 2 wrist 96,119 at uthorn:16,90,105 body:182,92,105 grip:35,98,120
+run_out down 7 ticks 2 wrist 96,119 at uthorn:16,90,105 body:183,92,104 grip:35,98,120
+run_out down 8 ticks 2 wrist 96,119 at uthorn:16,90,105 body:184,92,104 grip:2,98,120
+run_out down 9 ticks 2 wrist 96,119 at uthorn:16,90,105 body:185,92,104 grip:186,98,119
+run_out down 10 ticks 2 wrist 96,119 at uthorn:187,90,105 body:188,92,104 grip:186,98,119
+run_out down 11 ticks 2 wrist 96,118 at uthorn:0,90,104 body:189,92,103 grip:186,98,119
+run_out down 12 ticks 2 wrist 96,118 at uthorn:0,90,104 body:190,92,104 grip:2,98,119
+run_out down 13 ticks 2 wrist 96,118 at uthorn:0,90,104 body:1,92,105 grip:2,98,119
+run_out up 0 ticks 2 wrist 112,117 go 4.0 at body:191,97,104 grip:35,109,119 thorn:192,108,104
+run_out up 1 ticks 2 wrist 111,116 go 1.0 at body:193,97,105 grip:35,109,118 thorn:194,108,105
+run_out up 2 ticks 2 wrist 111,116 at body:195,97,105 grip:35,109,118 thorn:194,108,105
+run_out up 3 ticks 2 wrist 111,115 at body:196,97,106 grip:35,109,118 thorn:197,108,105
+run_out up 4 ticks 2 wrist 106,115 at body:198,97,106 thorn:31,108,105
+run_out up 5 ticks 2 wrist 105,117 go 1.0 at body:199,97,105 thorn:200,108,105
+run_out up 6 ticks 2 wrist 111,115 at body:201,97,105 thorn:32,108,105
+run_out up 7 ticks 2 wrist 110,114 at body:202,97,106 thorn:32,108,105
+run_out up 8 ticks 2 wrist 110,114 at body:203,97,106 thorn:32,108,105
+run_out up 9 ticks 2 wrist 110,114 at body:203,97,106 thorn:32,108,105
+run_out up 10 ticks 2 wrist 110,114 at body:204,97,106 thorn:205,108,105
+run_out up 11 ticks 2 wrist 110,114 at body:206,97,104 thorn:18,108,104
+run_out up 12 ticks 2 wrist 110,114 at body:207,97,104 thorn:18,108,104
+run_out up 13 ticks 2 wrist 110,114 at body:17,97,105 thorn:18,108,104
+run_out right 0 ticks 2 wrist 102,117 go 4.0 at uthorn:208,97,103 body:209,99,107
+run_out right 1 ticks 2 wrist 102,118 go 1.0 at uthorn:210,96,104 body:211,99,108 grip:35,104,119
+run_out right 2 ticks 2 wrist 102,118 at uthorn:212,96,104 body:213,99,108 grip:35,104,119
+run_out right 3 ticks 2 wrist 102,118 at uthorn:214,96,104 body:215,98,108 grip:35,104,119
+run_out right 4 ticks 2 wrist 104,121 at uthorn:216,94,104 body:217,98,107 grip:35,105,118
+run_out right 5 ticks 2 wrist 106,120 go 1.0 at uthorn:218,92,103 body:219,97,106 grip:35,107,116
+run_out right 6 ticks 2 wrist 107,119 at uthorn:220,90,103 body:221,96,105 grip:35,108,115
+run_out right 7 ticks 2 wrist 107,119 at uthorn:222,89,103 body:223,95,105 grip:35,108,115
+run_out right 8 ticks 2 wrist 107,119 at uthorn:224,89,103 body:223,95,105 grip:35,108,115
+run_out right 9 ticks 2 wrist 107,119 at uthorn:225,90,103 body:226,95,105 grip:35,108,115
+run_out right 10 ticks 2 wrist 107,119 at uthorn:227,90,103 body:228,95,105 grip:35,108,115
+run_out right 11 ticks 2 wrist 106,119 at uthorn:229,90,102 body:230,96,105 grip:35,107,115
+run_out right 12 ticks 2 wrist 106,119 at uthorn:231,90,102 body:232,97,105 grip:35,107,115
+run_out right 13 ticks 2 wrist 106,119 at uthorn:33,90,102 body:34,97,105 grip:35,107,115
+tired down 0 ticks 6 wrist 96,121 at uthorn:0,90,107 body:233,92,110 grip:234,98,122
+tired down 1 ticks 12 wrist 96,121 at uthorn:4,90,107 body:233,92,110 grip:234,98,122
+tired down 2 ticks 6 wrist 96,121 at uthorn:5,90,106 body:235,92,109 grip:234,98,122
+tired down 3 ticks 6 wrist 96,121 at uthorn:7,90,106 body:236,92,108 grip:234,98,122
+tired down 4 ticks 6 wrist 96,121 at uthorn:55,90,106 body:236,92,108 grip:234,98,122
+tired down 5 ticks 6 wrist 96,121 at uthorn:9,90,106 body:236,92,108 grip:234,98,122
+tired down 6 ticks 6 wrist 96,121 at uthorn:11,90,106 body:236,92,108 grip:234,98,122
+tired down 7 ticks 6 wrist 96,121 at uthorn:59,90,106 body:236,92,108 grip:234,98,122
+tired down 8 ticks 6 wrist 96,121 at uthorn:61,90,106 body:235,92,109 grip:234,98,122
+tired down 9 ticks 6 wrist 96,121 at uthorn:63,90,107 body:233,92,110 grip:234,98,122
+tired down 10 ticks 6 wrist 96,121 at uthorn:65,90,107 body:233,92,110 grip:234,98,122
+tired up 0 ticks 6 wrist 110,115 at body:237,97,106 thorn:18,108,105
+tired up 1 ticks 12 wrist 110,115 at body:237,97,106 thorn:20,108,105
+tired up 2 ticks 6 wrist 110,115 at body:238,97,105 thorn:21,108,104
+tired up 3 ticks 6 wrist 110,115 at body:239,97,104 thorn:23,108,104
+tired up 4 ticks 6 wrist 110,115 at body:239,97,104 thorn:73,108,104
+tired up 5 ticks 6 wrist 110,115 at body:239,97,104 thorn:26,108,104
+tired up 6 ticks 6 wrist 110,115 at body:239,97,104 thorn:27,108,104
+tired up 7 ticks 6 wrist 110,115 at body:239,97,104 thorn:77,108,104
+tired up 8 ticks 6 wrist 110,115 at body:238,97,105 thorn:79,108,104
+tired up 9 ticks 6 wrist 110,115 at body:237,97,106 thorn:81,108,105
+tired up 10 ticks 6 wrist 110,115 at body:237,97,106 thorn:83,108,105
+tired right 0 ticks 6 wrist 107,121 at uthorn:240,95,104 body:241,98,108 grip:35,108,117
+tired right 1 ticks 6 wrist 107,121 at uthorn:242,95,104 body:241,98,108 grip:35,108,117
+tired right 2 ticks 6 wrist 107,121 at uthorn:243,95,104 body:241,98,108 grip:35,108,117
+tired right 3 ticks 6 wrist 107,120 at uthorn:244,95,103 body:245,98,107 grip:35,108,117
+tired right 4 ticks 6 wrist 107,120 at uthorn:244,95,103 body:246,98,106 grip:35,108,117
+tired right 5 ticks 12 wrist 107,120 at uthorn:240,95,103 body:246,98,106 grip:35,108,117
+tired right 6 ticks 6 wrist 107,120 at uthorn:247,95,103 body:246,98,106 grip:35,108,117
+tired right 7 ticks 6 wrist 107,120 at uthorn:248,95,103 body:246,98,106 grip:35,108,117
+tired right 8 ticks 6 wrist 107,120 at uthorn:249,95,103 body:245,98,107 grip:35,108,117
+tired right 9 ticks 6 wrist 107,121 at uthorn:249,95,104 body:241,98,108 grip:35,108,117
+tired right 10 ticks 6 wrist 107,121 at uthorn:250,95,104 body:241,98,108 grip:35,108,117
+light down 0 ticks 2 wrist 97,115 go -1.0 at uthorn:251,90,104 body:252,93,103 grip:253,98,116
+light down 1 ticks 2 wrist 101,118 at uthorn:251,90,104 body:254,97,103 grip:255,98,113
+light down 2 ticks 2 wrist 102,117 at uthorn:256,90,104 body:257,96,103 grip:258,98,111
+light down 3 ticks 2 wrist 102,116 at uthorn:14,90,104 body:259,96,103 grip:258,98,111
+light down 4 ticks 2 wrist 102,116 at uthorn:14,90,104 body:260,96,103 grip:258,98,111
+light down 5 ticks 2 wrist 102,116 at uthorn:14,90,104 body:261,96,103 grip:258,98,111
+light down 6 ticks 2 wrist 101,118 at uthorn:14,90,104 body:262,97,104 grip:255,98,113
+light down 7 ticks 2 wrist 101,120 go 2.0 at uthorn:14,90,105 body:263,97,106 grip:264,98,116
+light down 8 ticks 2 wrist 101,124 go 2.0 hit dig at uthorn:14,90,109 body:265,97,111 grip:266,98,120
+light down 9 ticks 2 wrist 101,124 at uthorn:172,90,109 body:265,97,111 grip:266,98,120
+light down 10 ticks 2 wrist 97,116 go 2.0 at uthorn:174,90,106 body:267,95,106 grip:234,98,118
+light down 11 ticks 2 wrist 96,116 hit up at uthorn:174,90,104 body:268,93,104 grip:269,98,117
+light down 12 ticks 2 wrist 96,116 go 1.0 at uthorn:177,90,103 body:270,92,103 grip:255,98,115
+light down 13 ticks 2 wrist 96,115 at uthorn:15,90,103 body:271,92,103 grip:272,98,112
+light down 14 ticks 2 wrist 96,115 at uthorn:180,90,103 body:273,92,103 grip:274,98,113
+light down 15 ticks 2 wrist 96,115 at uthorn:16,90,103 body:275,92,103 grip:274,98,113
+light down 16 ticks 2 wrist 96,115 at uthorn:16,90,103 body:276,92,103 grip:274,98,113
+light down 17 ticks 2 wrist 96,116 at uthorn:16,90,103 body:277,92,103 grip:274,98,113
+light down 18 ticks 2 wrist 96,116 at uthorn:16,90,104 body:278,92,104 grip:258,98,115
+light down 19 ticks 2 wrist 96,117 at uthorn:187,90,104 body:279,92,104 grip:255,98,117
+light down 20 ticks 2 wrist 96,118 at uthorn:0,90,104 body:280,92,104 grip:281,98,118
+light down 21 ticks 2 wrist 96,118 at uthorn:0,90,104 body:282,92,104 grip:2,98,119
+light down 22 ticks 2 wrist 96,118 at uthorn:0,90,104 body:1,92,105 grip:2,98,119
+light up 0 ticks 2 wrist 110,113 go -1.0 at body:283,97,105 thorn:284,108,104
+light up 1 ticks 2 wrist 110,113 at body:285,97,104 thorn:284,108,104
+light up 2 ticks 2 wrist 110,113 at body:286,97,104 thorn:287,108,104
+light up 3 ticks 2 wrist 110,113 at body:288,97,104 thorn:30,108,105
+light up 4 ticks 2 wrist 110,113 at body:289,97,104 thorn:30,108,105
+light up 5 ticks 2 wrist 110,113 at body:290,97,104 thorn:30,108,104
+light up 6 ticks 2 wrist 110,113 at body:291,97,104 thorn:30,108,104
+light up 7 ticks 2 wrist 110,113 go 2.0 at body:292,97,105 thorn:30,108,105
+light up 8 ticks 2 wrist 110,114 go 2.0 hit dig at body:293,97,107 thorn:30,108,106
+light up 9 ticks 2 wrist 110,114 at body:293,97,107 thorn:192,108,106
+light up 10 ticks 2 wrist 110,112 go 2.0 at body:294,97,104 thorn:194,108,105
+light up 11 ticks 2 wrist 110,111 hit up at body:295,97,103 thorn:194,108,104
+light up 12 ticks 2 wrist 110,110 go 1.0 at body:296,97,102 thorn:197,108,103
+light up 13 ticks 2 wrist 110,110 at body:297,97,102 thorn:31,108,103
+light up 14 ticks 2 wrist 110,110 at body:297,97,102 thorn:200,108,103
+light up 15 ticks 4 wrist 110,110 at body:297,97,102 thorn:32,108,103
+light up 16 ticks 2 wrist 110,110 at body:298,97,102 thorn:32,108,103
+light up 17 ticks 2 wrist 110,111 at body:299,97,103 thorn:32,108,104
+light up 18 ticks 2 wrist 110,112 at body:300,97,104 thorn:205,108,104
+light up 19 ticks 2 wrist 110,113 at body:301,97,104 thorn:18,108,104
+light up 20 ticks 2 wrist 110,114 at body:302,97,104 thorn:18,108,104
+light up 21 ticks 2 wrist 110,114 at body:17,97,105 thorn:18,108,104
+light right 0 ticks 2 wrist 106,117 go -1.0 at uthorn:303,89,102 body:304,96,105 grip:35,106,113
+light right 1 ticks 2 wrist 106,116 go -1.0 at uthorn:305,89,102 body:306,95,104 grip:35,105,112
+light right 2 ticks 2 wrist 106,115 at uthorn:307,89,102 body:308,95,104 grip:35,104,111
+light right 3 ticks 2 wrist 106,115 at uthorn:309,89,102 body:310,95,104 grip:35,104,111
+light right 4 ticks 2 wrist 106,115 at uthorn:309,89,102 body:310,95,104 grip:35,104,111
+light right 5 ticks 2 wrist 106,115 at uthorn:307,89,102 body:311,95,104 grip:35,104,111
+light right 6 ticks 2 wrist 107,116 go 1.0 at uthorn:312,90,102 body:313,95,104 grip:35,105,112
+light right 7 ticks 2 wrist 107,117 go 2.0 at uthorn:314,92,103 body:315,97,106 grip:35,106,113
+light right 8 ticks 4 wrist 109,119 go 4.0 hit dig at uthorn:316,95,105 body:317,96,109 grip:35,108,115
+light right 9 ticks 2 wrist 109,117 go 2.0 at uthorn:318,93,103 body:319,97,106 grip:35,109,113
+light right 10 ticks 2 wrist 109,116 go 1.0 hit up at uthorn:320,91,102 body:321,97,104 grip:35,109,112
+light right 11 ticks 2 wrist 109,115 go 1.0 at uthorn:322,91,101 body:323,97,103 grip:35,109,111
+light right 12 ticks 2 wrist 109,115 at uthorn:324,90,101 body:325,97,103 grip:35,109,111
+light right 13 ticks 4 wrist 109,115 at uthorn:326,90,101 body:325,97,103 grip:35,109,111
+light right 14 ticks 2 wrist 109,115 at uthorn:222,90,101 body:325,97,103 grip:35,109,111
+light right 15 ticks 2 wrist 108,115 at uthorn:327,90,101 body:328,97,103 grip:35,109,111
+light right 16 ticks 2 wrist 108,116 at uthorn:329,90,102 body:330,97,104 grip:35,108,112
+light right 17 ticks 2 wrist 108,117 at uthorn:331,90,102 body:332,97,105 grip:35,108,113
+light right 18 ticks 2 wrist 107,118 at uthorn:333,90,102 body:334,97,105 grip:35,108,114
+light right 19 ticks 2 wrist 106,119 at uthorn:231,90,102 body:335,97,105 grip:35,107,115
+light right 20 ticks 2 wrist 106,119 at uthorn:33,90,102 body:34,97,105 grip:35,107,115
+hail_in down 0 ticks 2 wrist 96,118 at uthorn:0,90,104 body:336,92,105 grip:2,98,119
+hail_in down 1 ticks 2 wrist 96,118 at uthorn:3,90,104 body:337,92,105 grip:186,98,119
+hail_in down 2 ticks 2 wrist 96,119 go 1.0 at uthorn:3,90,105 body:338,92,107 grip:339,98,119
+hail_in down 3 ticks 2 wrist 101,124 go 1.0 at uthorn:3,90,109 body:340,97,111 grip:266,98,120
+hail_in down 4 ticks 2 wrist 96,116 go 1.0 at uthorn:3,90,104 body:341,92,105 grip:186,98,117
+hail_in down 5 ticks 2 wrist 96,115 go 1.0 hit toss at uthorn:3,90,104 body:342,93,104 grip:255,98,115
+hail_in down 6 ticks 4 wrist 96,115 at uthorn:4,90,103 body:343,92,103 grip:344,98,112
+hail_in up 0 ticks 2 wrist 110,114 at body:17,97,105 thorn:18,108,104
+hail_in up 1 ticks 2 wrist 110,114 at body:345,97,105 thorn:19,108,104
+hail_in up 2 ticks 2 wrist 110,114 go 1.0 at body:346,97,105 thorn:19,108,105
+hail_in up 3 ticks 2 wrist 110,114 go 1.0 at body:293,97,107 thorn:19,108,106
+hail_in up 4 ticks 2 wrist 110,111 go 1.0 at body:347,97,103 thorn:19,108,104
+hail_in up 5 ticks 2 wrist 110,111 go 1.0 hit toss at body:348,97,103 thorn:19,108,104
+hail_in up 6 ticks 4 wrist 110,110 at body:297,97,102 thorn:20,108,103
+hail_in right 0 ticks 2 wrist 106,119 at uthorn:33,90,102 body:34,97,105 grip:35,107,115
+hail_in right 1 ticks 2 wrist 106,119 at uthorn:349,91,102 body:350,97,105 grip:35,107,115
+hail_in right 2 ticks 2 wrist 107,119 go 2.0 at uthorn:351,92,103 body:352,97,106 grip:35,107,115
+hail_in right 3 ticks 2 wrist 109,119 go 2.0 at uthorn:353,95,105 body:317,96,109 grip:35,108,115
+hail_in right 4 ticks 2 wrist 109,116 go 1.0 at uthorn:354,92,102 body:355,97,105 grip:35,109,112
+hail_in right 5 ticks 2 wrist 109,115 go 1.0 hit toss at uthorn:356,91,102 body:357,97,104 grip:35,109,111
+hail_in right 6 ticks 4 wrist 109,115 at uthorn:358,90,101 body:325,97,103 grip:35,109,111
+hail down 0 ticks 2 wrist 96,116 at uthorn:0,90,103 body:359,92,103 grip:344,98,112
+hail down 1 ticks 2 wrist 96,116 at uthorn:3,90,104 body:360,93,104 grip:272,98,113
+hail down 2 ticks 2 wrist 97,116 go 1.0 at uthorn:3,90,106 body:361,95,106 grip:253,98,118
+hail down 3 ticks 2 wrist 101,124 go 1.0 at uthorn:3,90,109 body:340,97,111 grip:266,98,120
+hail down 4 ticks 2 wrist 96,116 go 1.0 at uthorn:3,90,104 body:341,92,105 grip:186,98,117
+hail down 5 ticks 2 wrist 96,115 go 1.0 hit toss at uthorn:3,90,104 body:342,93,104 grip:255,98,115
+hail down 6 ticks 4 wrist 96,115 at uthorn:4,90,103 body:343,92,103 grip:344,98,112
+hail up 0 ticks 2 wrist 110,110 at body:296,97,102 thorn:18,108,103
+hail up 1 ticks 2 wrist 110,111 at body:362,97,103 thorn:19,108,104
+hail up 2 ticks 2 wrist 110,112 go 1.0 at body:363,97,104 thorn:19,108,105
+hail up 3 ticks 2 wrist 110,114 go 1.0 at body:293,97,107 thorn:19,108,106
+hail up 4 ticks 2 wrist 110,111 go 1.0 at body:347,97,103 thorn:19,108,104
+hail up 5 ticks 2 wrist 110,111 go 1.0 hit toss at body:348,97,103 thorn:19,108,104
+hail up 6 ticks 4 wrist 110,110 at body:297,97,102 thorn:20,108,103
+hail right 0 ticks 2 wrist 109,115 at uthorn:364,91,101 body:323,97,103 grip:35,109,111
+hail right 1 ticks 2 wrist 109,116 at uthorn:349,91,102 body:321,97,104 grip:35,109,112
+hail right 2 ticks 2 wrist 109,117 go 2.0 at uthorn:365,93,103 body:319,97,106 grip:35,109,113
+hail right 3 ticks 2 wrist 109,119 go 2.0 at uthorn:353,95,105 body:317,96,109 grip:35,108,115
+hail right 4 ticks 2 wrist 109,116 go 1.0 at uthorn:354,92,102 body:355,97,105 grip:35,109,112
+hail right 5 ticks 2 wrist 109,115 go 1.0 hit toss at uthorn:356,91,102 body:357,97,104 grip:35,109,111
+hail right 6 ticks 4 wrist 109,115 at uthorn:358,90,101 body:325,97,103 grip:35,109,111
+hail_end down 0 ticks 2 wrist 96,116 at uthorn:16,90,103 body:366,92,103 grip:272,98,112
+hail_end down 1 ticks 2 wrist 96,116 at uthorn:16,90,104 body:367,92,104 grip:274,98,114
+hail_end down 2 ticks 2 wrist 96,117 at uthorn:187,90,104 body:368,92,104 grip:258,98,116
+hail_end down 3 ticks 2 wrist 96,118 at uthorn:0,90,104 body:369,92,104 grip:281,98,118
+hail_end down 4 ticks 2 wrist 96,118 at uthorn:0,90,104 body:282,92,104 grip:2,98,119
+hail_end down 5 ticks 2 wrist 96,118 at uthorn:0,90,104 body:1,92,105 grip:2,98,119
+hail_end up 0 ticks 2 wrist 110,110 at body:298,97,102 thorn:32,108,103
+hail_end up 1 ticks 2 wrist 110,111 at body:299,97,103 thorn:32,108,104
+hail_end up 2 ticks 2 wrist 110,112 at body:370,97,103 thorn:205,108,104
+hail_end up 3 ticks 2 wrist 110,113 at body:301,97,104 thorn:18,108,104
+hail_end up 4 ticks 2 wrist 110,114 at body:302,97,104 thorn:18,108,104
+hail_end up 5 ticks 2 wrist 110,114 at body:17,97,105 thorn:18,108,104
+hail_end right 0 ticks 2 wrist 108,115 at uthorn:327,90,101 body:328,97,103 grip:35,109,111
+hail_end right 1 ticks 2 wrist 108,116 at uthorn:329,90,102 body:330,97,104 grip:35,108,112
+hail_end right 2 ticks 2 wrist 108,117 at uthorn:331,90,102 body:332,97,105 grip:35,108,113
+hail_end right 3 ticks 2 wrist 107,118 at uthorn:333,90,102 body:334,97,105 grip:35,108,114
+hail_end right 4 ticks 2 wrist 106,119 at uthorn:231,90,102 body:335,97,105 grip:35,107,115
+hail_end right 5 ticks 2 wrist 106,119 at uthorn:33,90,102 body:34,97,105 grip:35,107,115
+heavy down 0 ticks 2 wrist 96,118 at uthorn:11,90,104 body:371,92,104 grip:2,98,118
+heavy down 1 ticks 2 wrist 96,116 at uthorn:372,90,104 body:373,92,103 grip:374,98,117
+heavy down 2 ticks 2 wrist 97,113 go -1.0 at uthorn:372,90,104 body:375,95,103 grip:376,98,113
+heavy down 3 ticks 2 wrist 102,116 at uthorn:12,90,104 body:377,96,104 grip:378,98,108
+heavy down 4 ticks 2 wrist 102,114 at uthorn:12,90,104 body:379,96,104
+heavy down 5 ticks 2 wrist 102,112 go -1.0 at uthorn:12,90,104 body:380,96,104
+heavy down 6 ticks 2 wrist 101,111 at uthorn:381,90,104 body:382,97,103
+heavy down 7 ticks 2 wrist 101,111 at uthorn:381,90,104 body:383,97,103
+heavy down 8 ticks 2 wrist 101,111 at uthorn:13,90,104 body:384,97,103
+heavy down 9 ticks 4 wrist 101,111 at uthorn:251,90,104 body:385,97,103
+heavy down 10 ticks 2 wrist 101,111 at uthorn:256,90,104 body:386,97,103
+heavy down 11 ticks 2 wrist 102,111 go 1.0 at uthorn:14,90,104 body:387,96,104
+heavy down 12 ticks 2 wrist 102,113 at uthorn:14,90,105 body:388,96,104 grip:151,98,107
+heavy down 13 ticks 2 wrist 102,117 go 2.0 hit fling at uthorn:14,90,105 body:389,96,105 grip:390,98,111
+heavy down 14 ticks 2 wrist 96,119 go 3.0 at uthorn:14,90,108 body:391,93,110 grip:392,98,120
+heavy down 15 ticks 2 wrist 96,119 at uthorn:14,90,108 body:393,93,110 grip:392,98,120
+heavy down 16 ticks 2 wrist 96,119 at uthorn:14,90,108 body:394,93,110 grip:392,98,120
+heavy down 17 ticks 2 wrist 96,119 at uthorn:172,90,108 body:395,93,110 grip:392,98,120
+heavy down 18 ticks 2 wrist 96,119 at uthorn:174,90,108 body:396,93,110 grip:392,98,120
+heavy down 19 ticks 2 wrist 96,119 at uthorn:174,90,108 body:397,93,110 grip:392,98,120
+heavy down 20 ticks 2 wrist 96,119 at uthorn:177,90,108 body:397,93,110 grip:392,98,120
+heavy down 21 ticks 2 wrist 96,119 at uthorn:15,90,108 body:397,93,110 grip:392,98,120
+heavy down 22 ticks 2 wrist 96,119 at uthorn:180,90,108 body:398,93,110 grip:392,98,120
+heavy down 23 ticks 2 wrist 96,120 at uthorn:16,90,107 body:399,92,110 grip:392,98,120
+heavy down 24 ticks 2 wrist 96,119 at uthorn:16,90,106 body:400,92,107 grip:234,98,120
+heavy down 25 ticks 2 wrist 96,119 at uthorn:16,90,106 body:401,92,106 grip:234,98,120
+heavy down 26 ticks 2 wrist 96,119 at uthorn:16,90,105 body:402,92,106 grip:186,98,120
+heavy down 27 ticks 2 wrist 96,119 at uthorn:187,90,104 body:403,92,105 grip:186,98,119
+heavy down 28 ticks 2 wrist 96,118 at uthorn:0,90,104 body:404,92,105 grip:186,98,119
+heavy down 29 ticks 2 wrist 96,118 at uthorn:0,90,104 body:405,92,105 grip:186,98,119
+heavy down 30 ticks 2 wrist 96,118 at uthorn:0,90,104 body:1,92,105 grip:2,98,119
+heavy up 0 ticks 2 wrist 110,114 at body:406,97,104 thorn:27,108,104
+heavy up 1 ticks 2 wrist 110,114 at body:407,97,105 thorn:408,108,104
+heavy up 2 ticks 2 wrist 110,114 go -1.0 at body:409,97,105 thorn:408,108,105
+heavy up 3 ticks 2 wrist 110,115 at body:410,97,106 thorn:28,108,106
+heavy up 4 ticks 2 wrist 110,114 at body:411,97,106 thorn:28,108,106
+heavy up 5 ticks 2 wrist 110,114 go -1.0 at body:412,97,107 grip:413,105,108 thorn:28,108,106
+heavy up 6 ticks 2 wrist 110,114 at body:414,97,107 grip:415,106,109 thorn:416,108,106
+heavy up 7 ticks 2 wrist 110,114 at body:417,97,107 grip:415,106,109 thorn:416,108,106
+heavy up 8 ticks 2 wrist 110,114 at body:417,97,107 grip:415,106,109 thorn:29,108,106
+heavy up 9 ticks 2 wrist 110,114 at body:417,97,107 grip:415,106,109 thorn:284,108,106
+heavy up 10 ticks 2 wrist 110,114 at body:417,97,107 grip:418,106,110 thorn:284,108,106
+heavy up 11 ticks 2 wrist 110,114 at body:419,97,107 grip:420,105,109 thorn:287,108,106
+heavy up 12 ticks 2 wrist 110,114 go 1.0 at body:421,97,106 grip:413,105,108 thorn:30,108,106
+heavy up 13 ticks 2 wrist 110,114 at body:422,97,106 thorn:30,108,106
+heavy up 14 ticks 2 wrist 110,113 go 2.0 hit fling at body:423,97,104 thorn:30,108,105
+heavy up 15 ticks 2 wrist 110,112 go 3.0 at body:424,97,105 thorn:30,108,105
+heavy up 16 ticks 4 wrist 110,112 at body:425,97,105 thorn:30,108,105
+heavy up 17 ticks 2 wrist 110,112 at body:425,97,105 thorn:192,108,105
+heavy up 18 ticks 4 wrist 110,112 at body:425,97,105 thorn:194,108,105
+heavy up 19 ticks 2 wrist 110,112 at body:425,97,105 thorn:197,108,105
+heavy up 20 ticks 2 wrist 110,112 at body:425,97,105 thorn:31,108,105
+heavy up 21 ticks 2 wrist 110,112 at body:426,97,105 thorn:200,108,105
+heavy up 22 ticks 2 wrist 110,112 at body:427,97,105 thorn:32,108,105
+heavy up 23 ticks 2 wrist 110,112 at body:428,97,104 thorn:32,108,104
+heavy up 24 ticks 2 wrist 110,113 at body:429,97,104 thorn:32,108,104
+heavy up 25 ticks 2 wrist 110,113 at body:430,97,104 thorn:32,108,105
+heavy up 26 ticks 2 wrist 110,113 at body:283,97,105 thorn:205,108,104
+heavy up 27 ticks 2 wrist 110,114 at body:431,97,105 thorn:18,108,104
+heavy up 28 ticks 2 wrist 110,114 at body:432,97,105 thorn:18,108,104
+heavy up 29 ticks 2 wrist 110,114 at body:17,97,105 thorn:18,108,104
+heavy right 0 ticks 2 wrist 106,119 at uthorn:433,90,102 body:434,96,105 grip:35,107,115
+heavy right 1 ticks 2 wrist 106,118 at uthorn:435,90,102 body:436,96,105 grip:35,106,114
+heavy right 2 ticks 2 wrist 105,117 go -1.0 at uthorn:437,89,102 body:438,95,105 grip:35,104,113
+heavy right 3 ticks 2 wrist 106,116 go -1.0 at uthorn:439,89,103 body:440,95,105 grip:35,103,112
+heavy right 4 ticks 2 wrist 105,114 at uthorn:441,88,103 body:442,95,105 grip:35,101,111
+heavy right 5 ticks 2 wrist 103,112 go -1.0 at uthorn:443,87,103 body:444,93,105 grip:35,99,110
+heavy right 6 ticks 2 wrist 102,112 at uthorn:445,87,103 body:446,93,105 grip:35,98,109
+heavy right 7 ticks 4 wrist 102,111 at uthorn:447,87,103 body:448,93,105 grip:35,98,109
+heavy right 8 ticks 4 wrist 102,111 at uthorn:449,87,103 body:448,93,105 grip:35,98,109
+heavy right 9 ticks 2 wrist 102,111 at uthorn:450,87,103 body:451,93,105 grip:35,98,109
+heavy right 10 ticks 2 wrist 103,112 go 1.0 at uthorn:452,88,103 body:453,93,105 grip:35,99,109
+heavy right 11 ticks 2 wrist 105,113 go 1.0 at uthorn:454,89,103 body:455,95,105 grip:35,101,110
+heavy right 12 ticks 2 wrist 107,116 go 3.0 hit fling at uthorn:456,92,103 body:457,96,106 grip:35,105,112
+heavy right 13 ticks 2 wrist 111,118 go 5.0 at uthorn:458,96,104 body:459,95,107 grip:35,111,114
+heavy right 14 ticks 8 wrist 111,118 at uthorn:460,96,104 body:459,95,107 grip:35,111,114
+heavy right 15 ticks 4 wrist 111,118 at uthorn:461,96,104 body:459,95,107 grip:35,111,114
+heavy right 16 ticks 2 wrist 111,118 at uthorn:462,96,104 body:459,95,107 grip:35,111,114
+heavy right 17 ticks 2 wrist 111,118 at uthorn:463,96,104 body:464,95,107 grip:35,111,114
+heavy right 18 ticks 2 wrist 110,118 at uthorn:465,95,104 body:466,95,107 grip:35,110,114
+heavy right 19 ticks 2 wrist 109,118 at uthorn:467,94,103 body:468,96,106 grip:35,110,114
+heavy right 20 ticks 2 wrist 109,118 at uthorn:469,93,103 body:470,96,106 grip:35,109,114
+heavy right 21 ticks 2 wrist 108,119 at uthorn:471,92,103 body:472,97,106 grip:35,109,115
+heavy right 22 ticks 2 wrist 107,119 at uthorn:473,92,102 body:474,97,105 grip:35,108,115
+heavy right 23 ticks 2 wrist 107,119 at uthorn:475,91,102 body:476,97,105 grip:35,108,115
+heavy right 24 ticks 2 wrist 106,119 at uthorn:477,90,102 body:478,97,105 grip:35,107,115
+heavy right 25 ticks 2 wrist 106,119 at uthorn:33,90,102 body:34,97,105 grip:35,107,115
+spin_in down 0 ticks 2 wrist 96,118 at uthorn:0,90,104 body:479,92,104 grip:480,98,119
+spin_in down 1 ticks 2 wrist 96,118 at uthorn:3,90,104 body:481,92,103 grip:418,98,119
+spin_in down 2 ticks 2 wrist 96,118 at uthorn:3,90,104 body:482,92,103 grip:483,97,119
+spin_in down 3 ticks 2 wrist 96,118 at uthorn:3,90,104 body:484,92,103
+spin_in down 4 ticks 2 wrist 96,118 at uthorn:3,90,104 body:485,92,104
+spin_in down 5 ticks 2 wrist 96,118 at uthorn:3,90,104 body:486,92,104
+spin_in up 0 ticks 2 wrist 111,114 at body:487,97,104 thorn:18,108,104
+spin_in up 1 ticks 2 wrist 111,115 at body:488,97,105 thorn:19,108,104
+spin_in up 2 ticks 2 wrist 105,115 at body:489,97,105 thorn:19,108,104
+spin_in up 3 ticks 2 wrist 106,114 at body:490,98,105 grip:420,108,113 thorn:19,108,105
+spin_in up 4 ticks 2 wrist 106,114 at body:491,97,106 grip:492,109,113 thorn:19,108,106
+spin_in up 5 ticks 2 wrist 107,114 at body:493,97,106 grip:492,109,113 thorn:19,108,106
+spin_in right 0 ticks 2 wrist 106,119 at uthorn:494,90,102 body:495,96,105 grip:35,107,115
+spin_in right 1 ticks 2 wrist 106,119 at uthorn:496,90,102 body:497,96,105 grip:35,107,115
+spin_in right 2 ticks 2 wrist 106,119 at uthorn:498,89,102 body:499,96,105 grip:35,108,116
+spin_in right 3 ticks 2 wrist 106,119 at uthorn:500,89,102 body:501,96,104 grip:35,108,116
+spin_in right 4 ticks 2 wrist 107,119 at uthorn:502,89,103 body:503,96,105 grip:35,108,116
+spin_in right 5 ticks 2 wrist 107,120 at uthorn:504,88,103 body:505,96,105
+drive down 0 ticks 2 wrist 102,116 at uthorn:9,90,104 body:506,96,103
+drive down 1 ticks 2 wrist 102,113 at uthorn:9,90,103 body:507,96,102
+drive down 2 ticks 2 wrist 102,112 at uthorn:9,90,103 body:508,96,102
+drive down 3 ticks 2 wrist 102,111 at uthorn:11,90,103 body:509,96,102
+drive down 4 ticks 2 wrist 102,110 at uthorn:11,90,103 body:510,96,102
+drive down 5 ticks 2 wrist 102,110 at uthorn:372,90,103 body:511,97,102
+drive down 6 ticks 2 wrist 102,110 at uthorn:372,90,103 body:510,96,102 grip:512,98,105
+drive down 7 ticks 2 wrist 102,111 at uthorn:12,90,103 body:513,96,102 grip:390,98,105
+drive down 8 ticks 2 wrist 102,113 go 1.0 at uthorn:12,90,104 body:514,96,104 grip:390,98,107
+drive down 9 ticks 2 wrist 102,117 go 1.0 at uthorn:12,90,105 body:515,96,105 grip:281,98,114
+drive down 10 ticks 4 wrist 96,119 go 2.0 hit down at uthorn:381,90,108 body:516,93,110 grip:392,98,120
+drive down 11 ticks 2 wrist 96,119 at uthorn:13,90,108 body:516,93,110 grip:392,98,120
+drive down 12 ticks 4 wrist 96,119 at uthorn:251,90,108 body:516,93,110 grip:392,98,120
+drive down 13 ticks 2 wrist 96,119 at uthorn:256,90,108 body:516,93,110 grip:392,98,120
+drive down 14 ticks 12 wrist 96,119 at uthorn:14,90,108 body:516,93,110 grip:392,98,120
+drive down 15 ticks 2 wrist 102,117 go -2.0 at uthorn:172,90,105 body:517,96,105 grip:269,98,114
+drive down 16 ticks 2 wrist 102,113 go -1.0 at uthorn:174,90,105 body:518,96,104 grip:255,98,109
+drive down 17 ticks 2 wrist 102,111 go -1.0 at uthorn:174,90,104 body:519,96,103 grip:520,98,105
+drive down 18 ticks 2 wrist 101,111 at uthorn:177,90,104 body:521,97,103 grip:520,98,105
+drive down 19 ticks 2 wrist 101,111 at uthorn:15,90,104 body:522,97,103 grip:258,98,105
+drive down 20 ticks 2 wrist 101,111 at uthorn:180,90,104 body:523,97,103 grip:520,98,105
+drive down 21 ticks 2 wrist 102,112 at uthorn:16,90,104 body:524,96,104 grip:520,98,106
+drive down 22 ticks 2 wrist 102,113 at uthorn:16,90,104 body:525,96,104 grip:255,98,109
+drive down 23 ticks 2 wrist 102,115 at uthorn:16,90,104 body:526,96,104 grip:255,98,111
+drive down 24 ticks 2 wrist 97,112 at uthorn:16,90,103 body:527,95,103 grip:253,98,114
+drive down 25 ticks 2 wrist 97,114 at uthorn:187,90,104 body:528,94,103 grip:281,98,116
+drive down 26 ticks 2 wrist 96,117 at uthorn:0,90,104 body:529,92,103 grip:281,98,118
+drive down 27 ticks 2 wrist 96,118 at uthorn:0,90,104 body:530,92,104 grip:2,98,119
+drive down 28 ticks 2 wrist 96,118 at uthorn:0,90,104 body:1,92,105 grip:2,98,119
+drive up 0 ticks 2 wrist 106,112 at body:531,97,105 grip:532,107,109 thorn:26,108,105
+drive up 1 ticks 2 wrist 110,110 at body:533,98,104 grip:534,105,107 thorn:26,108,104
+drive up 2 ticks 2 wrist 109,109 at body:535,97,104 grip:536,104,105 thorn:26,108,104
+drive up 3 ticks 2 wrist 109,109 at body:537,97,103 grip:374,103,105 thorn:27,108,104
+drive up 4 ticks 2 wrist 109,108 at body:538,97,103 grip:539,103,104 thorn:27,108,104
+drive up 5 ticks 2 wrist 109,108 at body:540,97,103 grip:539,103,104 thorn:408,108,104
+drive up 6 ticks 2 wrist 109,108 at body:541,97,102 grip:374,103,104 thorn:408,108,103
+drive up 7 ticks 2 wrist 109,108 at body:542,97,102 thorn:28,108,103
+drive up 8 ticks 2 wrist 109,109 go 1.0 at body:543,97,103 thorn:28,108,104
+drive up 9 ticks 2 wrist 110,110 go 1.0 at body:544,97,103 thorn:28,108,104
+drive up 10 ticks 4 wrist 110,112 go 2.0 hit down at body:545,97,105 thorn:416,108,105
+drive up 11 ticks 2 wrist 110,112 at body:545,97,105 thorn:29,108,105
+drive up 12 ticks 4 wrist 110,112 at body:545,97,105 thorn:284,108,105
+drive up 13 ticks 2 wrist 110,112 at body:545,97,105 thorn:287,108,105
+drive up 14 ticks 12 wrist 110,112 at body:545,97,105 thorn:30,108,105
+drive up 15 ticks 2 wrist 110,113 go -2.0 at body:423,97,104 thorn:192,108,105
+drive up 16 ticks 2 wrist 110,114 go -1.0 at body:546,97,105 thorn:194,108,106
+drive up 17 ticks 2 wrist 110,114 go -1.0 at body:547,97,105 thorn:194,108,106
+drive up 18 ticks 2 wrist 110,114 at body:548,97,105 thorn:197,108,106
+drive up 19 ticks 2 wrist 110,114 at body:548,97,105 thorn:31,108,106
+drive up 20 ticks 2 wrist 110,114 at body:549,97,105 thorn:200,108,106
+drive up 21 ticks 2 wrist 110,114 at body:550,97,105 thorn:32,108,106
+drive up 22 ticks 2 wrist 110,114 at body:551,97,105 thorn:32,108,106
+drive up 23 ticks 2 wrist 110,114 at body:552,97,106 thorn:32,108,106
+drive up 24 ticks 2 wrist 110,114 at body:553,97,105 thorn:32,108,105
+drive up 25 ticks 2 wrist 110,114 at body:554,98,105 thorn:205,108,104
+drive up 26 ticks 2 wrist 110,114 at body:345,97,105 thorn:18,108,104
+drive up 27 ticks 2 wrist 110,114 at body:406,97,104 thorn:18,108,104
+drive up 28 ticks 2 wrist 110,114 at body:17,97,105 thorn:18,108,104
+drive right 0 ticks 2 wrist 107,116 at uthorn:555,89,102 body:556,96,104 grip:35,106,111
+drive right 1 ticks 2 wrist 107,113 at uthorn:557,89,101 body:558,96,102 grip:35,105,108
+drive right 2 ticks 2 wrist 106,111 at uthorn:559,89,101 body:560,96,102 grip:35,105,106
+drive right 3 ticks 2 wrist 106,110 at uthorn:561,89,101 body:562,96,102 grip:35,104,105
+drive right 4 ticks 2 wrist 106,109 at uthorn:563,89,101 body:564,96,102 grip:35,104,105
+drive right 5 ticks 2 wrist 106,109 at uthorn:565,89,101 body:566,96,102 grip:35,104,105
+drive right 6 ticks 2 wrist 106,109 at uthorn:567,89,101 body:568,96,102 grip:35,104,105
+drive right 7 ticks 2 wrist 106,110 at uthorn:569,89,101 body:570,96,102 grip:35,104,106
+drive right 8 ticks 2 wrist 107,111 go 1.0 at uthorn:571,90,102 body:572,97,103 grip:35,106,107
+drive right 9 ticks 2 wrist 109,114 go 2.0 at uthorn:573,93,102 body:574,96,104 grip:35,108,110
+drive right 10 ticks 6 wrist 111,118 go 3.0 hit down at uthorn:575,96,104 body:459,95,107 grip:35,111,114
+drive right 11 ticks 4 wrist 111,118 at uthorn:576,96,104 body:459,95,107 grip:35,111,114
+drive right 12 ticks 10 wrist 111,118 at uthorn:458,96,104 body:459,95,107 grip:35,111,114
+drive right 13 ticks 4 wrist 111,118 at uthorn:460,96,104 body:459,95,107 grip:35,111,114
+drive right 14 ticks 2 wrist 107,116 go -3.0 at uthorn:314,92,103 body:457,96,106 grip:35,105,112
+drive right 15 ticks 2 wrist 105,113 go -2.0 at uthorn:577,89,103 body:455,95,105 grip:35,101,110
+drive right 16 ticks 2 wrist 103,112 go -1.0 at uthorn:578,88,103 body:453,93,105 grip:35,99,109
+drive right 17 ticks 2 wrist 102,111 at uthorn:579,87,103 body:451,93,105 grip:35,98,109
+drive right 18 ticks 2 wrist 102,111 at uthorn:580,87,103 body:581,93,105 grip:35,98,109
+drive right 19 ticks 2 wrist 102,112 at uthorn:582,87,103 body:583,93,105 grip:35,98,109
+drive right 20 ticks 2 wrist 103,112 at uthorn:584,87,103 body:585,93,105 grip:35,99,110
+drive right 21 ticks 2 wrist 104,113 at uthorn:586,88,103 body:587,95,105 grip:35,100,111
+drive right 22 ticks 2 wrist 105,115 at uthorn:588,88,103 body:589,95,105 grip:35,102,112
+drive right 23 ticks 2 wrist 105,117 at uthorn:590,89,102 body:591,95,105 grip:35,103,112
+drive right 24 ticks 2 wrist 105,118 at uthorn:592,89,102 body:593,95,105 grip:35,105,113
+drive right 25 ticks 2 wrist 106,118 at uthorn:594,90,102 body:595,96,105 grip:35,106,114
+drive right 26 ticks 2 wrist 106,119 at uthorn:596,90,102 body:434,96,105 grip:35,107,115
+drive right 27 ticks 2 wrist 106,119 at uthorn:33,90,102 body:34,97,105 grip:35,107,115
+hurt down 0 ticks 2 wrist 96,118 at uthorn:174,90,105 body:597,92,106 grip:186,98,119
+hurt down 1 ticks 2 wrist 96,118 at uthorn:177,90,105 body:598,92,106 grip:186,98,119
+hurt down 2 ticks 2 wrist 96,118 at uthorn:15,90,104 body:599,92,105 grip:186,98,119
+hurt down 3 ticks 2 wrist 96,118 at uthorn:180,90,104 body:600,92,105 grip:186,98,119
+hurt down 4 ticks 2 wrist 96,118 at uthorn:16,90,104 body:601,92,105 grip:186,98,119
+hurt down 5 ticks 2 wrist 96,118 at uthorn:16,90,104 body:602,92,105 grip:186,98,119
+hurt down 6 ticks 2 wrist 96,118 at uthorn:16,90,104 body:603,92,105 grip:186,98,119
+hurt down 7 ticks 2 wrist 96,118 at uthorn:16,90,104 body:604,92,105 grip:186,98,119
+hurt down 8 ticks 2 wrist 96,118 at uthorn:187,90,104 body:336,92,105 grip:186,98,119
+hurt down 9 ticks 2 wrist 96,118 at uthorn:0,90,104 body:605,92,105 grip:186,98,119
+hurt down 10 ticks 4 wrist 96,118 at uthorn:0,90,104 body:1,92,105 grip:2,98,119
+hurt up 0 ticks 2 wrist 110,114 at body:606,97,106 thorn:194,108,105
+hurt up 1 ticks 2 wrist 110,114 at body:606,97,106 thorn:197,108,105
+hurt up 2 ticks 2 wrist 110,114 at body:17,97,105 thorn:31,108,104
+hurt up 3 ticks 2 wrist 110,114 at body:17,97,105 thorn:200,108,104
+hurt up 4 ticks 8 wrist 110,114 at body:17,97,105 thorn:32,108,104
+hurt up 5 ticks 2 wrist 110,114 at body:17,97,105 thorn:205,108,104
+hurt up 6 ticks 6 wrist 110,114 at body:17,97,105 thorn:18,108,104
+hurt right 0 ticks 2 wrist 106,119 at uthorn:607,89,103 body:608,95,107 grip:35,107,115
+hurt right 1 ticks 2 wrist 106,119 at uthorn:609,89,103 body:610,95,107 grip:35,107,115
+hurt right 2 ticks 2 wrist 106,119 at uthorn:611,89,102 body:612,96,105 grip:35,107,115
+hurt right 3 ticks 2 wrist 106,119 at uthorn:326,89,102 body:613,96,105 grip:35,107,115
+hurt right 4 ticks 2 wrist 106,119 at uthorn:614,90,102 body:615,96,105 grip:35,107,115
+hurt right 5 ticks 2 wrist 106,119 at uthorn:616,90,102 body:615,96,105 grip:35,107,115
+hurt right 6 ticks 2 wrist 106,119 at uthorn:617,90,102 body:618,96,105 grip:35,107,115
+hurt right 7 ticks 2 wrist 106,119 at uthorn:619,90,102 body:618,96,105 grip:35,107,115
+hurt right 8 ticks 4 wrist 106,119 at uthorn:620,90,102 body:34,97,105 grip:35,107,115
+hurt right 9 ticks 2 wrist 106,119 at uthorn:231,90,102 body:34,97,105 grip:35,107,115
+hurt right 10 ticks 2 wrist 106,119 at uthorn:33,90,102 body:34,97,105 grip:35,107,115
+spin right 0 ticks 10 wrist 107,120 at uthorn:621,88,103 body:505,96,105 grip:35,108,116
+spin right 1 ticks 2 wrist 105,116 at uthorn:3,90,104 body:622,97,104 grip:234,105,119
+spin right 2 ticks 2 wrist 105,116 at uthorn:4,90,104 body:623,97,104 grip:147,105,119
+spin right 3 ticks 2 wrist 104,117 at uthorn:4,90,104 body:624,97,104 grip:625,104,119
+spin right 4 ticks 2 wrist 104,117 at uthorn:4,90,104 body:626,97,104 grip:627,104,119
+spin right 5 ticks 2 wrist 104,117 at uthorn:4,90,104 body:628,97,104 grip:492,103,119
+spin right 6 ticks 2 wrist 104,117 at uthorn:4,90,104 body:629,97,104 grip:378,101,119
+spin right 7 ticks 2 wrist 103,117 at uthorn:4,90,104 body:630,97,104 grip:631,100,119
+spin right 8 ticks 2 wrist 103,116 at uthorn:4,90,104 body:632,97,104 grip:344,99,119
+spin right 9 ticks 2 wrist 103,116 at uthorn:4,90,104 body:633,97,104 grip:390,98,119
+spin right 10 ticks 2 wrist 101,120 at uthorn:634,88,103 body:505,96,105 grip:635,97,116
+spin right 11 ticks 8 wrist 101,120 at uthorn:636,88,103 body:505,96,105 grip:635,97,116
+spin right 12 ticks 4 wrist 101,120 at uthorn:636,88,103 body:505,96,105
+spin right 13 ticks 4 wrist 101,120 at uthorn:637,88,103 body:505,96,105
+spin right 14 ticks 2 wrist 105,114 at body:638,92,106 thorn:23,108,106
+spin right 15 ticks 2 wrist 105,114 at body:639,97,106 thorn:23,108,106
+spin right 16 ticks 2 wrist 106,114 at body:640,97,106 thorn:23,108,106
+spin right 17 ticks 2 wrist 106,114 at body:641,97,106 thorn:23,108,106
+spin right 18 ticks 2 wrist 107,114 at body:642,97,106 thorn:23,108,106
+spin right 19 ticks 2 wrist 107,114 at body:643,97,106 thorn:73,108,106
+spin right 20 ticks 2 wrist 108,115 at body:644,97,106 thorn:73,108,106
+spin right 21 ticks 2 wrist 109,115 at body:645,97,106 thorn:73,108,106
+spin right 22 ticks 2 wrist 109,115 at body:646,97,106 thorn:24,108,106
+spin right 23 ticks 8 wrist 107,120 at uthorn:647,88,103 body:505,96,105
+dash down 0 ticks 2 wrist 96,117 go -1.0 at uthorn:7,90,104 body:648,92,103 grip:35,97,119
+dash down 1 ticks 2 wrist 95,116 at uthorn:7,90,104 body:649,92,104 grip:35,96,118
+dash down 2 ticks 2 wrist 95,116 go -1.0 at uthorn:55,90,104 body:650,93,103 grip:35,96,118
+dash down 3 ticks 2 wrist 95,116 at uthorn:55,90,104 body:651,93,102
+dash down 4 ticks 2 wrist 95,116 at uthorn:55,90,104 body:652,93,102
+dash down 5 ticks 2 wrist 95,116 at uthorn:8,90,104 body:653,93,102
+dash down 6 ticks 2 wrist 95,116 at uthorn:8,90,104 body:653,93,102
+dash down 7 ticks 2 wrist 95,116 at uthorn:654,90,104 body:655,93,102
+dash down 8 ticks 2 wrist 95,116 go 1.0 at uthorn:654,90,104 body:656,93,103
+dash down 9 ticks 2 wrist 96,116 go 2.0 at uthorn:654,90,105 body:657,93,103
+dash down 10 ticks 2 wrist 96,117 go 4.0 at uthorn:9,90,106 body:658,94,106
+dash down 11 ticks 2 wrist 97,122 go 6.0 at uthorn:9,90,108 body:659,96,111
+dash down 12 ticks 2 wrist 97,122 go 3.0 at uthorn:9,90,108 body:660,96,111
+dash down 13 ticks 2 wrist 97,122 go 3.0 at uwake:661,104,110 uthorn:9,90,108 body:662,96,111
+dash down 14 ticks 2 wrist 97,123 go 4.0 at uwake:663,104,109 uthorn:11,90,110 body:664,96,114
+dash down 15 ticks 2 wrist 97,123 go 3.0 at uwake:665,104,108 uthorn:11,90,110 body:666,96,114
+dash down 16 ticks 2 wrist 97,123 go 3.0 at uwake:667,104,107 uthorn:372,90,110 body:664,96,114
+dash down 17 ticks 2 wrist 97,122 go 3.0 at uwake:668,104,107 uthorn:372,90,108 body:662,96,111
+dash down 18 ticks 2 wrist 97,122 go 2.0 at uwake:667,104,107 uthorn:12,90,108 body:660,96,111
+dash down 19 ticks 2 wrist 97,122 go 3.0 at uwake:669,104,108 uthorn:12,90,108 body:659,96,111
+dash down 20 ticks 2 wrist 97,119 go 1.0 at uthorn:12,90,109 body:670,95,112
+dash down 21 ticks 2 wrist 97,120 go 1.0 at body:671,90,110
+dash down 22 ticks 2 wrist 96,121 at body:672,90,111
+dash down 23 ticks 2 wrist 96,122 go 1.0 hit lands at body:673,90,112
+dash up 0 ticks 2 wrist 105,116 go -1.0 at body:674,94,106 thorn:23,108,105
+dash up 1 ticks 2 wrist 108,115 at body:675,94,107 thorn:23,108,106
+dash up 2 ticks 2 wrist 110,116 go -1.0 at body:676,94,107 thorn:73,108,106
+dash up 3 ticks 2 wrist 111,116 at body:677,94,107 grip:35,111,118 thorn:73,108,106
+dash up 4 ticks 2 wrist 112,116 at body:678,94,108 grip:35,111,119 thorn:73,108,106
+dash up 5 ticks 2 wrist 112,117 at body:679,94,108 grip:35,111,119 thorn:24,108,106
+dash up 6 ticks 2 wrist 112,117 at body:680,94,108 grip:35,111,119 thorn:24,108,106
+dash up 7 ticks 2 wrist 112,117 at body:681,94,108 grip:35,111,119 thorn:682,108,106
+dash up 8 ticks 2 wrist 112,117 go 1.0 at body:683,93,107 grip:35,111,119 thorn:682,108,106
+dash up 9 ticks 2 wrist 112,116 go 2.0 at body:684,93,106 grip:35,111,119 thorn:682,108,105
+dash up 10 ticks 2 wrist 113,116 go 4.0 at body:685,92,103 grip:35,112,118 thorn:26,108,103
+dash up 11 ticks 2 wrist 113,116 go 6.0 at uwake:686,100,126 body:687,92,102 grip:35,113,118 thorn:26,108,103
+dash up 12 ticks 2 wrist 113,116 go 3.0 at uwake:688,97,126 body:689,92,102 grip:35,113,118 thorn:26,108,103
+dash up 13 ticks 2 wrist 113,116 go 3.0 at uwake:690,97,126 body:691,92,103 grip:35,113,119 thorn:26,108,104
+dash up 14 ticks 2 wrist 113,116 go 4.0 at uwake:692,97,126 body:693,91,103 grip:35,113,119 thorn:27,108,104
+dash up 15 ticks 2 wrist 113,117 go 3.0 at uwake:694,97,126 body:695,91,103 grip:35,113,119 thorn:27,108,104
+dash up 16 ticks 2 wrist 113,116 go 3.0 at uwake:696,97,126 body:693,91,103 grip:35,113,119 thorn:408,108,104
+dash up 17 ticks 2 wrist 113,116 go 3.0 at uwake:697,97,126 body:691,92,103 grip:35,113,119 thorn:408,108,104
+dash up 18 ticks 2 wrist 113,116 go 2.0 at uwake:696,97,126 body:689,92,102 grip:35,113,118 thorn:28,108,103
+dash up 19 ticks 2 wrist 113,116 go 3.0 at uwake:698,97,126 body:687,92,102 grip:35,113,118 thorn:28,108,103
+dash up 20 ticks 2 wrist 112,114 go 1.0 at uwake:699,104,129 body:700,92,103 grip:35,113,116 thorn:28,108,104
+dash up 21 ticks 2 wrist 112,112 go 1.0 at body:701,92,103 grip:35,114,114 thorn:416,108,104
+dash up 22 ticks 2 wrist 111,112 at body:702,92,108 grip:35,114,111 thorn:416,108,105
+dash up 23 ticks 2 wrist 112,112 go 1.0 hit lands at body:703,92,106 grip:35,114,109 thorn:29,108,106
+dash right 0 ticks 2 wrist 101,119 go -1.0 at uthorn:704,89,102 body:705,96,105 grip:35,103,117
+dash right 1 ticks 2 wrist 99,117 at uthorn:706,89,103 body:707,95,105 grip:35,101,118
+dash right 2 ticks 2 wrist 98,117 go -1.0 at uthorn:708,88,103 body:709,95,105 grip:35,99,119
+dash right 3 ticks 2 wrist 98,117 at uthorn:710,88,103 body:711,95,105 grip:35,98,120
+dash right 4 ticks 2 wrist 97,118 at uthorn:712,88,103 body:713,95,105
+dash right 5 ticks 2 wrist 97,118 at uthorn:712,88,103 body:714,95,105
+dash right 6 ticks 2 wrist 97,118 at uthorn:715,88,103 body:716,94,104
+dash right 7 ticks 2 wrist 97,118 at uthorn:717,88,103 body:714,95,105
+dash right 8 ticks 2 wrist 98,117 go 1.0 at uthorn:718,89,103 body:719,95,105
+dash right 9 ticks 2 wrist 98,117 go 2.0 at uthorn:720,91,103 body:721,96,105
+dash right 10 ticks 2 wrist 99,116 go 4.0 at uthorn:722,94,103 body:723,95,106
+dash right 11 ticks 2 wrist 99,115 go 6.0 at uwake:724,98,114 uthorn:725,100,103 body:726,93,106
+dash right 12 ticks 2 wrist 100,115 go 3.0 at uwake:727,97,113 uthorn:728,100,103 body:729,94,106
+dash right 13 ticks 2 wrist 100,114 go 3.0 at uwake:730,95,113 uthorn:731,100,103 body:732,94,107
+dash right 14 ticks 2 wrist 101,114 go 4.0 at uwake:733,94,113 uthorn:734,100,104 body:735,95,108
+dash right 15 ticks 2 wrist 101,114 go 3.0 at uwake:736,82,113 uthorn:737,101,104 body:738,93,108
+dash right 16 ticks 2 wrist 101,114 go 3.0 at uwake:739,81,113 uthorn:740,100,104 body:735,95,108
+dash right 17 ticks 2 wrist 100,114 go 3.0 at uwake:741,80,113 uthorn:742,100,103 body:732,94,107
+dash right 18 ticks 2 wrist 100,115 go 2.0 at uwake:743,81,113 uthorn:744,100,103 body:729,94,106
+dash right 19 ticks 2 wrist 99,115 go 3.0 at uwake:745,84,113 uthorn:746,100,103 body:726,93,106
+dash right 20 ticks 2 wrist 102,114 go 1.0 at uwake:747,95,114 uthorn:748,100,103 body:749,94,107
+dash right 21 ticks 2 wrist 104,114 go 1.0 at uwake:661,96,123 uthorn:750,101,103 body:751,96,108
+dash right 22 ticks 2 wrist 104,121 at uthorn:752,101,104 body:753,97,109
+dash right 23 ticks 2 wrist 108,121 go 1.0 hit lands at uthorn:754,103,103 body:755,98,109
+land down 0 ticks 6 wrist 96,122 at body:756,90,112
+land down 1 ticks 6 wrist 96,122 at body:757,90,112
+land down 2 ticks 2 wrist 95,122 at body:758,90,111
+land down 3 ticks 2 wrist 96,122 at body:759,90,112
+land down 4 ticks 2 wrist 96,121 at uthorn:14,90,111 body:760,93,115
+land down 5 ticks 2 wrist 95,121 at uthorn:172,90,110 body:761,93,113
+land down 6 ticks 2 wrist 95,121 at uthorn:174,90,110 body:762,93,112
+land down 7 ticks 2 wrist 95,121 at uthorn:174,90,110 body:763,93,112
+land down 8 ticks 2 wrist 95,120 at uthorn:177,90,109 body:764,93,112 grip:536,94,122
+land down 9 ticks 2 wrist 95,120 at uthorn:15,90,108 body:765,93,110 grip:766,95,122
+land down 10 ticks 2 wrist 96,119 at uthorn:180,90,108 body:767,93,110 grip:35,96,122
+land down 11 ticks 2 wrist 96,119 at uthorn:16,90,107 body:768,93,109 grip:769,96,121
+land down 12 ticks 2 wrist 96,119 at uthorn:16,90,106 body:770,92,108 grip:418,97,120
+land down 13 ticks 2 wrist 97,122 at uthorn:16,90,106 body:771,96,107
+land down 14 ticks 2 wrist 96,118 at uthorn:16,90,106 body:772,92,107 grip:420,97,120
+land down 15 ticks 2 wrist 96,118 at uthorn:187,90,105 body:773,92,107 grip:145,97,120
+land down 16 ticks 2 wrist 96,118 at uthorn:0,90,104 body:774,92,105 grip:145,98,119
+land down 17 ticks 2 wrist 96,118 at uthorn:0,90,104 body:775,92,105 grip:186,98,119
+land down 18 ticks 2 wrist 96,118 at uthorn:0,90,104 body:1,92,105 grip:2,98,119
+land up 0 ticks 4 wrist 112,112 at body:703,92,106 grip:35,114,109 thorn:284,108,106
+land up 1 ticks 2 wrist 112,112 at body:703,92,106 grip:35,114,109 thorn:287,108,106
+land up 2 ticks 6 wrist 112,112 at body:703,92,106 grip:35,114,109 thorn:30,108,106
+land up 3 ticks 2 wrist 112,112 at body:776,91,106 grip:35,114,110 thorn:30,108,106
+land up 4 ticks 2 wrist 111,112 at body:777,97,110 grip:778,109,111 thorn:30,108,106
+land up 5 ticks 2 wrist 111,113 at body:779,97,106 grip:274,109,114 thorn:30,108,106
+land up 6 ticks 2 wrist 111,114 at body:780,97,106 grip:781,109,116 thorn:192,108,106
+land up 7 ticks 2 wrist 111,115 at body:782,97,107 grip:539,109,117 thorn:194,108,106
+land up 8 ticks 2 wrist 112,116 at body:783,97,107 grip:374,109,118 thorn:194,108,106
+land up 9 ticks 2 wrist 112,116 at body:784,97,107 grip:374,109,118 thorn:197,108,106
+land up 10 ticks 2 wrist 112,116 at body:785,97,106 thorn:31,108,105
+land up 11 ticks 2 wrist 112,117 at body:786,97,106 thorn:200,108,105
+land up 12 ticks 2 wrist 112,117 at body:787,97,106 thorn:32,108,105
+land up 13 ticks 2 wrist 112,118 at body:788,97,105 thorn:32,108,104
+land up 14 ticks 2 wrist 111,122 at body:789,97,105 thorn:32,108,104
+land up 15 ticks 2 wrist 112,117 at body:790,97,105 thorn:32,108,104
+land up 16 ticks 2 wrist 110,115 at body:791,97,106 thorn:205,108,105
+land up 17 ticks 2 wrist 109,113 at body:792,97,105 thorn:18,108,104
+land up 18 ticks 2 wrist 111,115 at body:793,97,105 thorn:18,108,104
+land up 19 ticks 2 wrist 110,114 at body:17,97,105 thorn:18,108,104
+land right 0 ticks 4 wrist 108,121 at uthorn:794,103,103 body:755,98,109
+land right 1 ticks 8 wrist 108,121 at uthorn:795,103,103 body:755,98,109
+land right 2 ticks 2 wrist 107,122 at uthorn:796,102,103 body:797,98,109
+land right 3 ticks 2 wrist 107,122 at uthorn:798,101,103 body:799,98,109
+land right 4 ticks 2 wrist 107,123 at uthorn:800,99,104 body:801,97,109
+land right 5 ticks 2 wrist 106,123 at uthorn:802,99,104 body:803,97,109 grip:35,108,121
+land right 6 ticks 2 wrist 106,123 at uthorn:804,98,104 body:805,98,109 grip:35,108,122
+land right 7 ticks 2 wrist 106,123 at uthorn:806,97,104 body:807,98,108 grip:35,108,122
+land right 8 ticks 2 wrist 105,123 at uthorn:808,97,104 body:809,98,108 grip:35,108,122
+land right 9 ticks 2 wrist 104,122 at uthorn:810,96,103 body:811,99,106 grip:35,107,122
+land right 10 ticks 2 wrist 103,122 at uthorn:812,95,104 body:813,99,107 grip:35,106,122
+land right 11 ticks 2 wrist 102,121 at uthorn:814,93,104 body:815,98,107 grip:35,104,121
+land right 12 ticks 2 wrist 101,121 at uthorn:816,93,103 body:817,97,105 grip:35,103,121
+land right 13 ticks 2 wrist 102,122 at uthorn:818,92,103 body:819,98,105
+land right 14 ticks 2 wrist 101,120 at uthorn:820,92,103 body:821,97,105 grip:35,103,120
+land right 15 ticks 2 wrist 102,120 at uthorn:822,92,103 body:823,97,105 grip:35,104,119
+land right 16 ticks 2 wrist 104,120 at uthorn:475,91,102 body:824,97,105 grip:35,106,117
+land right 17 ticks 2 wrist 105,119 at uthorn:825,90,102 body:826,97,105 grip:35,107,116
+land right 18 ticks 2 wrist 106,119 at uthorn:33,90,102 body:34,97,105 grip:35,107,115

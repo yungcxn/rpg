@@ -11,7 +11,7 @@ def reel(c, go, most=250):                           # the clip ends where its s
     end = []
     def g(): yield from go; end.append(len(c.sc.frames))
     fr = c.film(g(), n=most); return fr[:end[0] if end else most]
-KNEEL = Pose(sink=4, lean=-.02, near=(-14, -7), far=(14, -9), feet=((-10, 0), (5, 0))); WIDE = Pose(sink=2, view='down', near=(-15, -10), far=(16, -10), feet=((-8, 0), (8, 0))); HANG = Pose(sink=-2, view='down', near=(-10, -7), far=(10, -7), feet=((-4, 4), (3, 2)))
+KNEEL = Pose(sink=1, lean=-.04, near=(-13, -13), far=(14, -14), feet=((-9, 0), (4, 0))); WIDE = Pose(sink=2, view='down', near=(-15, -10), far=(16, -10), feet=((-8, 0), (8, 0))); HANG = Pose(sink=-2, view='down', near=(-10, -7), far=(10, -7), feet=((-4, 4), (3, 2)))
 def ready(me, n=6): me.rest = DANCE; yield from me.play(Key(DANCE, n, how='both', lift=0))
 def crack(c, me, kind, foe=None, R=None, push=2.2, size=.62):
     """one light: anticipation, the fold runs out, the end cracks on foe (or R px off on nothing); -> who was struck"""
@@ -26,7 +26,7 @@ def crack(c, me, kind, foe=None, R=None, push=2.2, size=.62):
         yield from me.play(Key(COIL.but(view='up', far=(-8, -22)), 6, 2)); me.bow(1, (far(0) - 4, 0, 9), 5, open=.62); yield from me.play(Key(OVER, 5, 4, 'into')); g = end(0, ang=50, lift=5.4, spin=9); c.stop = 1; yield from me.play(Key(LEANB.but(near=(-10, -22), far=(10, -6)), 6, -1)); [setattr(f, 'grip', True) for f in g]
         h = g[0].lift + 9 if g else 30; me.bow(0, (far(0), 0, h), 5, hold=6, open=.6); yield from me.play(Key(HIGH.but(view='right', near=(17, -20), far=(-10, -10), lean=.2), 5, 3, 'into', lift=5)); [setattr(f, 'grip', None) for f in g]; [f.hit(3.6 * me.f, 0, -2, 30, spin=16, size=1.7) for f in g]; rip(c, me.x + me.f * far(0), me.y, h, 30, 1.4, me.level, me.f); c.stop = 2; c.jolt = 3; yield from me.play(Key(DOWN.but(sink=4), 6, 1, 'into', lift=0))
     else:                                            # off the ground, both at once, each one bow of cloth
-        yield from me.play(Key(P['crouch'], 4), Key(HIGH, 6, 5, 'out', lift=13)); me.bow(0, (far(0), 3, 11), 5, open=.7); me.bow(1, (far(0) - 5, -3, 5), 5, open=.42); yield from me.play(Key(DOWN, 5, 5, 'into', lift=0)); g = end(0, big=1.7, ang=40, lift=3.4, spin=14); rip(c, me.x + me.f * (far(0) - 7), me.y + 1, 7, 40, size * 1.1, me.level, me.f); c.jolt = 3; c.stop = 2; c.thud(me.x, me.y, .7); yield from me.play(Key(DOWN.but(sink=4, lean=.4), 7))
+        yield from me.play(Key(P['crouch'], 4), Key(HIGH, 6, 5, 'out', lift=10)); me.bow(0, (far(0), 4, 15), 5, open=.5, flat=.25); me.bow(1, (far(0) - 7, -2, 2), 5, open=.25, flat=.9); yield from me.play(Key(DOWN, 5, 5, 'into', lift=0)); g = end(0, big=1.7, ang=40, lift=3.4, spin=14); rip(c, me.x + me.f * (far(0) - 7), me.y + 1, 7, 40, size * 1.1, me.level, me.f); c.jolt = 3; c.stop = 2; c.thud(me.x, me.y, .7); yield from me.play(Key(DOWN.but(sink=4, lean=.4), 7))
     return g
 def folds(me, n): me.gear.folds = max(0, n)
 def wheel(c, me, level, dx=0, stages=None, T=13):           # he turns, the sleeves stand out as a wheel
@@ -158,9 +158,9 @@ def rises(c, me, level, T=13):                              # heavy held: the cl
 def falls(c, me, level, dx=14):                       # let go: he comes down turning, the cloths beat the ground round him
     keys.let('heavy'); l0 = me.lift; yield from me.play(Key(HIGH.but(view='down', feet=((-5, -7), (5, -7))), 4, 0, lift=l0 + 1)); x0 = me.x; me.loose()
     for i, a in enumerate(me.spin(9, 1.25, dx=dx, arms=13, up=14, how='line', reach=24)): me.lift = l0 * (1 - ((i + 1) / 9) ** 2); yield
-    me.lift = 0; me.p = KNEEL; R = (30, 36, 40)[level - 1]; me.bow(1, (R, 0, 1), 3, 9, .4); me.bow(0, (-R, 1, 1), 3, 9, .4)
-    if level == 3: me.bow(2, (-R * .8, -17, 1), 3, 9, .5); me.bow(3, (R * .8, -17, 1), 3, 9, .5)
-    yield from me.play(Key(KNEEL.but(sink=5), 3)); c.jolt = 6; c.stop = 3; c.thud(me.x, me.y, 1.2)
+    me.lift = 0; me.p = KNEEL; R = (30, 36, 40)[level - 1]; me.bow(1, (R, 2, 1), 3, 9, .4, .1); me.bow(0, (-R, 2, 1), 3, 9, .4, .1)
+    if level == 3: me.bow(2, (-R * .62, -14, 1), 3, 9, .5, -.5); me.bow(3, (R * .62, -14, 1), 3, 9, .5, -.5)
+    yield from me.play(Key(KNEEL.but(sink=2), 3)); c.jolt = 6; c.stop = 3; c.thud(me.x, me.y, 1.2)
     for w in (1, -1) if level > 1 else (1,): lash(c, me.x + w * (R - 14), me.y + 2, w, 18, level); rip(c, me.x + w * R, me.y, 10, 14, .9 + .3 * level, level, w, 12); c.dust(me.x + w * R, me.y, 9, w)
     got = [f for f in c.foes if not f.hidden and abs(f.x - me.x) < R + 9 and abs(f.y - me.y) < 16 and (level > 1 or f.x > me.x - 14)]
     for f in got: w = 1 if f.x > me.x else -1; f.hit(3 * w, 0, 4.2, 30, spin=14 * w, size=1.6)
@@ -183,7 +183,7 @@ def b_heavy(level):
         if level > 1: keys.tap('light'); keys.say('light: one more'); yield from bind(c, me, a, 2)
         if level > 2: keys.tap('light'); keys.say('light: and the third'); yield from bind(c, me, a, 3)
         keys.tap('heavy'); keys.say(('heavy: he pulls, it spins out into the next', 'heavy: two turns, it spins twice as far', 'heavy: three turns, it spins through all')[level - 1]); yield from pull(c, me, a, level); yield from ready(me, 4); keys.stick(1); yield from me.go(68 - me.x, 2.8, run=True); keys.stick(); keys.say()
-        foes = [crab(c, 186, Y, 92, speed=2)] + ([crab(c, -14, Y + 1, 43, speed=2, dir='right'), crab(c, 208, Y - 2, 110, speed=2)] if level > 1 else [])
+        foes = [crab(c, 186, Y, 92 if level < 3 else 101, speed=2)] + ([crab(c, -14, Y + 1, 43 if level < 3 else 34, speed=2, dir='right'), crab(c, 208, Y - 2, 110, speed=2)] if level > 1 else [])
         keys.press('heavy', level); keys.say(('held: he stands up on his own sleeves', 'held: higher a stage, on bent cloth', 'held: as high as the cloth will bend')[level - 1]); yield from rises(c, me, level, (13, 13, 10)[level - 1]); keys.say(('let go: he comes down, one sleeve before him', 'let go: he comes down, a sleeve to each side', 'let go: four cloths beat the ground')[level - 1]); g = yield from falls(c, me, level, 0); [kill(f, 1 if f.x > me.x else -1) for f in g]
         yield from home(me, 42); yield from me.stand(18)
     return reel(c, go())
@@ -232,7 +232,7 @@ def b_fight(level):
         keys.tap('heavy'); keys.say('heavy: both are hauled in, and he is gone'); me.pull = 1.0; yield from me.play(Key(Pose(sink=5, view='down', near=(-12, -8), far=(12, -8), feet=((-8, 0), (8, 0))), 4)); x1, x2 = e.x, h.x; p0 = me.p
         for i in range(8): k = EASE['into']((i + 1) / 8); e.x = lerp(x1, me.x - 7, k); h.x = lerp(x2, me.x + 7, k); me.lift = 34 * EASE['out']((i + 1) / 8); me.p = p0.mix(Pose(sink=-1, view='down', near=(-9, -2), far=(9, -2), feet=((-5, -7), (5, -8))), min(1, i / 4)); yield
         [bound(f, False) for f in (e, h)]; [setattr(f, 'shake', False) for f in (e, h)]; me.loose(); me.pull = 0.0; e.hit(-2.2, 0, 3, 30, spin=-13, size=1.6); h.hit(2.2, 0, 3, 30, spin=13, size=1.6); star(c, me.x, me.y, 10, 1.3); c.stop = 3; c.jolt = 4
-        z = Foe(c, 196, 66, big=True); z.speed = 2.4; z.way = (me.x + 50, 66); q = crab(c, -16, 66, me.x - 24, speed=2.6, dir='right'); keys.press('heavy', 3); keys.stage(1); keys.say('and stands above them on his sleeves')
+        z = Foe(c, 196, 66, big=True); z.speed = 2.4; z.way = (me.x + 50, 66); q = crab(c, -16, 66, me.x - 19, speed=2.6, dir='right'); keys.press('heavy', 3); keys.stage(1); keys.say('and stands above them on his sleeves')
         for i in range(40): me.lift += (25 - me.lift) * .2; me.p = HANG.but(near=(-11 + math.sin(i * .3), -7), far=(11 + math.sin(i * .3), -7)); me.blades(min(1, .4 + i * .08), wide=25 + 2 * math.sin(i * .3)); keys.stage(1 + i // 12) if i in (12, 24) else None; (kill(e, -1), kill(h, 1)) if i == 8 else None; yield
         keys.say('four cloths come down with him'); g = yield from falls(c, me, level, 16); [kill(f, 1 if f.x > me.x else -1, 2.4) for f in g]; yield from ready(me, 4); yield from home(me, 44); yield from me.stand(17)
     return reel(c, go())

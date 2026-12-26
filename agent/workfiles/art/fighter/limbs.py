@@ -18,7 +18,7 @@ def tap(c, me, limb, foes, T=A, **k):                # his stick picks the limb,
 def look(level):
     c, me = start(34, level)
     def go():
-        keys.say(('', 'grey wraps, ash flakes off them', 'the wraps are singed, coals glow in them', 'the wraps are flame')[level]); yield from me.stand(18); keys.stick(1); yield from me.go(34); yield from me.go(44, 2.4, True); keys.stick(); yield from me.stand(6); keys.stick(-1); keys.say('he slips, his front stays ahead'); yield from me.dash(-40); keys.stick(); yield from me.settle(); yield from me.stand(30)
+        keys.say(('', 'grey wraps, ash flakes off them', 'singed wraps, coals glow in the gaps', 'the wraps are burnt off, the limbs charred')[level]); yield from me.stand(18); keys.stick(1); yield from me.go(34); yield from me.go(44, 2.4, True); keys.stick(); yield from me.stand(6); keys.stick(-1); keys.say('he slips, his front stays ahead'); yield from me.dash(-40); keys.stick(); yield from me.settle(); yield from me.stand(30)
     return roll_(c, go)
 def a_light(level):
     order = {1: ('fist', 'fist', 'shin'), 2: ('elbow', 'shin', 'fist', 'heel'), 3: ('shin', 'fist', 'elbow', 'heel', 'head')}[level]; c, me, f = start(28 if level != 3 else 24, level, (64 if level != 3 else 60, 0))
@@ -59,14 +59,14 @@ def a_heavy(level):
         yield from me.guard(4); yield from me.ready(6) if level < 3 else iter(()); yield from end(c, me, 19 - level)
     return roll_(c, go)
 def b_light(level):
-    order = {1: ('shin', 'elbow', 'fist'), 2: ('fist', 'shin', 'elbow', 'heel'), 3: ('fist', 'elbow', 'shin', 'head', 'heel')}[level]; c, me, f, g = start(26, level, (60, 0), (132 if level < 3 else 150, 0), bounce=1)
+    order = {1: ('shin', 'fist', 'elbow'), 2: ('fist', 'shin', 'elbow', 'heel'), 3: ('shin', 'fist', 'elbow', 'head', 'heel')}[level]; c, me, f, g = start(26, level, (60, 0), (132 if level < 3 else 150, 0), bounce=1)
     def go():
         yield from me.guard(4)
         if level == 1:
             keys.say('one fire. stop and it goes out'); g.hidden = True; keys.tap('light'); yield from hand(c, me, 'elbow', [f], hold=5); yield from me.ready(8); me.snuff(True); yield from me.ready(9)
         keys.say('it jumps to the next limb and grows')
         for i, l in enumerate(order): keys.stick(*STICK[l]); keys.tap('light'); last = i == len(order) - 1; yield from hand(c, me, l, [f], wind=6 if i == 0 else 4, hold=5 if i == 0 else 3, power=1.6 if last else .8, stop=1 + last)
-        keys.stick(); keys.say({1: 'held: off the fist he throws it straight', 2: 'held: off the heel it runs low, through all', 3: 'held: he throws it, runs after it'}[level])
+        keys.stick(); keys.say({1: 'held: off the elbow, a fan, short and wide', 2: 'held: off the heel it runs low, through all', 3: 'held: he throws it, runs after it'}[level])
         if level == 3:
             got = []
             def on(x): got.append(x); x.hit(.6, 0, 0, 40); alight(c, x, 3, 90, 3)
@@ -79,7 +79,7 @@ def b_light(level):
         yield from me.guard(5); yield from me.ready(10); yield from end(c, me)
     return roll_(c, go)
 def b_heavy(level):
-    first = {1: ('fist', 'shin'), 2: ('elbow', 'fist'), 3: ('shin', 'fist')}[level]; second = {1: ('shin', 'elbow'), 2: ('shin',), 3: ('elbow',)}[level]; c, me, f, g, h = start(34, level, (68, 0), (126, 0), (150, 0), bounce=1); h.hidden = level < 3
+    first = {1: ('fist', 'shin'), 2: ('elbow', 'fist'), 3: ('shin', 'fist')}[level]; second = {1: ('shin', 'fist'), 2: ('shin',), 3: ('elbow',)}[level]; c, me, f, g, h = start(34, level, (68, 0), (126, 0), (150, 0), bounce=1); h.hidden = level < 3
     def go():
         yield from me.guard(4); keys.say('the one fire grows, blow by blow')
         for l in first: keys.stick(*STICK[l]); keys.tap('light'); yield from hand(c, me, l, [f], wind=5, hold=3, power=.8)
@@ -97,8 +97,8 @@ def b_heavy(level):
         while abs(g.x - me.x) > 36 or (level == 3 and abs(h.x - me.x) > 50): yield from me.ready(1)
         g.way = h.way = None
         for l in second: keys.stick(*STICK[l]); keys.tap('light'); yield from hand(c, me, l, [g], wind=5, hold=3, power=.6, up=0)
-        h.x = min(h.x, g.x + 16); size = me.one[1] if me.one else 1; keys.stick(); keys.press('heavy', 1); keys.say(('held: the uppercut goes up in the fire', 'held: the uppercut goes up in the fire', 'held: who stands in it goes up with him')[level - 1]); hop_(c, me, 'fist', 4); c.go(pip()); T = [g, h] if level == 3 else [g]
-        yield from rise(c, me, T, (26, 32, 22)[level - 1], 11, False, sailed(c, me, 2 + level), load=8)
+        h.x = min(h.x, g.x + 16); size = me.one[1] if me.one else 1; keys.stick(); keys.press('heavy', 3); keys.say(('held: the fire climbs him: heel, knee, fist', 'held: the fire climbs him: heel, knee, fist', 'held: heel, knee, fist, and both go up')[level - 1]); T = [g, h] if level == 3 else [g]
+        yield from climb(c, me, T, (27, 32, 23)[level - 1], (9, 10, 8)[level - 1])
         if level == 3: keys.say('up there the fire goes to the heel'); yield from across(c, me, T); me.snuff(); [c.go(crash(c, q)) for q in T]
         else: alight(c, g, 2, 40, level); me.gear.fire.clear(); me.one = None; c.go(crash(c, g))
         yield from fall(c, me); yield from me.guard(4); yield from me.ready(6); yield from end(c, me)
@@ -108,7 +108,7 @@ def a_fight(level):
     def go():
         keys.say('five blows, five limbs, his own order'); yield from me.guard(4); yield from me.ready(6); A_.way = None
         yield from tap(c, me, 'fist', [A_], wind=4, hold=2, power=.6); B_.way = lambda: (me.x - 33, me.y); B_.speed = 1.6
-        yield from tap(c, me, 'elbow', [A_], wind=4, hold=1, power=.7, up=4.4, spin=5); yield from tap(c, me, 'shin', [A_], wind=5, hold=3, power=2.4, up=.6, spin=14, lift=15, stop=2); c.go(crash(c, A_)); G.way = lambda: (me.x + 42, me.y); G.speed = 2.6
+        yield from tap(c, me, 'elbow', [A_], wind=4, hold=1, power=.7, up=4.4, spin=5); yield from tap(c, me, 'shin', [A_], wind=5, hold=3, power=2.4, up=.6, spin=14, lift=15, stop=2); c.go(crash(c, A_)); G.way = lambda: (me.x + 42, me.y); G.speed = 3.6
         B_.way = None; me.dir = 'left'; yield from tap(c, me, 'heel', [B_], wind=4, hold=3, power=2.2, up=2.4, spin=-12, stop=2); c.go(crash(c, B_)); keys.stick(); me.dir = 'right'
         yield from me.guard(3); keys.say('a blow taken puts the last one out'); hurt = []
         while abs(G.x - me.x) > 46: yield from me.ready(1)
@@ -116,7 +116,7 @@ def a_fight(level):
         while not hurt: yield from me.ready(1)
         me.out('heel'); me.lit_.remove('heel'); yield from taken(c, me, 20); G.way = None; keys.stick(1); d = G.x - me.x - 46; yield from (me.dash(d, 5) if d > 6 else me.guard(4)); keys.say('back in, he lights the rest')
         yield from tap(c, me, 'heel', [G], wind=4, hold=2, stop=2); yield from tap(c, me, 'head', [G], wind=5, hold=2, stop=2); keys.stick(-1); yield from me.dash(-44, 7); keys.stick(); keys.say('all five go into the fire')
-        yield from fireball(c, me, G, lambda: finish(c, G, 1), 5, 3); keys.say('and strike again, in his order'); yield from me.guard(5); yield from me.ready(16); yield from end(c, me, 17)
+        yield from fireball(c, me, G, lambda: finish(c, G, 1), 5, 3); keys.say('and strike again, in his order'); yield from me.guard(5); yield from me.ready(8); yield from end(c, me, 16)
     return roll_(c, go)
 def b_fight(level):
     c, me, A_, B_, C_, G = start(56, level, (88, 0), (190, 0), (-14, 0), (196, 1), bounce=1); C_.dir = 'right'
@@ -132,19 +132,19 @@ def b_fight(level):
         while not hurt: yield from me.ready(1)
         me.snuff(True); yield from taken(c, me, 20); G.way = None; keys.stick(1); d = G.x - me.x - 44; yield from (me.dash(d, 5) if d > 6 else me.guard(3)); keys.say('from the start, faster')
         for l in ('fist', 'elbow'): keys.stick(*STICK[l]); keys.tap('light'); yield from hand(c, me, l, [G], wind=3, hold=1, power=.7)
-        B_.y = 86; B_.way = lambda: (me.x + 31, me.y + (5 if B_.x > me.x + 40 else 0)); keys.stick(); keys.tap('heavy'); keys.say('heavy: all of it into the big one'); G.speed = 0; yield from stamped(c, me, [G], 'head', wind=4, n=90, power=5); B_.speed = 5; keys.stick(-1); yield from me.dash(-min(52, me.x - 52), 6); keys.stick(); keys.press('heavy', 1); keys.say('held: the uppercut takes the fire back')
+        B_.y = 86; B_.way = lambda: (me.x + 31, me.y + (5 if B_.x > me.x + 40 else 0)); keys.stick(); keys.tap('heavy'); keys.say('heavy: all of it into the big one'); G.speed = 0; yield from stamped(c, me, [G], 'head', wind=4, n=90, power=5); B_.speed = 7; keys.stick(-1); yield from me.dash(-min(52, me.x - 52), 6); keys.stick(); keys.press('heavy', 1); keys.say('held: the uppercut takes the fire back')
         while B_.x - me.x > 36: yield from me.ready(1)
         B_.way = None; B_.y = me.y; def_ = lambda: (G.x, G.y, 16); G.ablaze = 0; me.one = ('head', 4); hop_(c, me, 'fist', 6, def_); c.go(pip()); yield from rise(c, me, [B_], 23, 11, False, sailed(c, me, 5), load=7); yield from across(c, me, [B_]); B_.vu = .2; B_.vx = 3.6
-        c.go(through(c, B_, G, 1)); me.snuff(); keys.say('and kicks the small one through the big'); yield from kneel(c, me, 18, 6, 14); yield from me.guard(5); yield from end(c, me, 17)
+        c.go(through(c, B_, G, 1)); me.snuff(); keys.say('and kicks the small one through the big'); yield from kneel(c, me, 18, 6, 4); yield from me.guard(3); yield from end(c, me, 15)
     return roll_(c, go)
 def a_big(level):
-    c, me, G = start(62, level, (104, 1))
+    c, me, G = start(68, level, (110, 1))
     def go():
         keys.say('one blow does not move it'); yield from me.guard(4); yield from me.ready(3); yield from tap(c, me, 'fist', [G], hold=4); keys.stick(); hurt = []; c.go(swing(c, G, me, lambda: hurt.append(1), 10)); yield from me.guard(4); yield from me.ready(3); keys.stick(-1); yield from me.dash(-26, 5); keys.say('he slips its blow and lights three more')
         while not hurt: yield from me.ready(1)
         yield from me.ready(5); keys.stick(1); yield from me.dash(max(10, G.x - me.x - 42), 6)
         for l in ('shin', 'elbow', 'heel'): yield from tap(c, me, l, [G], wind=4, hold=2, power=.6, up=0)
-        keys.stick(-1); yield from me.dash(-51, 8); keys.stick(); keys.say('held: four blows with no gap between'); yield from fireball(c, me, G, lambda: finish(c, G, 1, 30), 5, 4); keys.say('that it does not stand'); yield from me.guard(5); yield from me.ready(22); yield from end(c, me)
+        keys.stick(-1); yield from me.dash(-59, 9); keys.stick(); keys.say('held: four blows with no gap between'); yield from fireball(c, me, G, lambda: finish(c, G, 1, 30), 5, 4); keys.say('that it does not stand'); yield from me.guard(5); yield from me.ready(22); yield from end(c, me)
     return roll_(c, go)
 def b_big(level):
     c, me, G = start(46, level, (82, 1), bounce=1)

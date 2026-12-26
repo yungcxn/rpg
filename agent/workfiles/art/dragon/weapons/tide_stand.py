@@ -3,10 +3,10 @@ the tide itself is aura_feet.Tide px for px: this only draws beside it, and neve
 from aura_feet import *
 HIGH_ = (12, 18, 24); SPAN = (15, 20, 30)          # how high a thread stands, and the way its dust climbs till it begins again
 SLOTS = {                                          # a thread: how far ahead of him, in which band of the tide, its height, its place in the turn
-    1: {1: ((-26, 0, 1., .0), (-21, 1, .85, .5)), 2: ((31, 2, 1., .1), (-28, 1, .8, .6)), 3: ((41, 2, 1., .1), (-35, 1, .75, .5), (33, 3, .75, .75))},
-    2: {1: ((-26, 0, 1.25, .0), (-20, 1, 1., .5), (-31, 0, .8, .25)), 2: ((32, 2, 1.25, .1), (25, 3, .7, .6), (-27, 1, 1.1, .45), (-32, 1, .75, .9)), 3: ((42, 2, 1.15, .1), (34, 3, .95, .6), (47, 3, .5, .35), (-34, 1, .95, .45), (-40, 1, .6, .8), (-29, 4, .5, .15))}}
+    1: {1: (), 2: (), 3: ()},
+    2: {1: ((-27, 0, 1.3, .1),), 2: ((28, 2, .85, .1), (-28, 1, 1.05, .5)), 3: ((37, 2, .85, .1), (-33, 1, 1., .45), (27, 4, .45, .6))}}
 CRUMBS = {                                         # a crumb: how far ahead, how far before him, how high, which size
-    1: {1: ((-37, 4, 9, 0),), 2: ((43, 7, 11, 1),), 3: ((51, 7, 17, 1),)},
+    1: {1: ((-39, 4, 12, 1),), 2: ((43, 7, 13, 1),), 3: ((56, 7, 18, 2),)},
     2: {1: ((-39, 4, 12, 1), (31, 5, 8, 0)), 2: ((43, 7, 13, 1), (-42, 3, 10, 0)), 3: ((56, 7, 18, 2), (-52, 3, 13, 1))}}
 def art(*rows): return [{(x - len(r[0]) // 2, y - len(r)): v for y, q in enumerate(r) for x, v in enumerate(q) if v != '.'} for r in (w.split('/') for w in rows)]
 TURF = (                                           # three sides of each crumb, a wedge thick at one end: broad, and the two half turned ones. grass above, earth, roots that hang
@@ -17,28 +17,26 @@ def less(px, *cols):                                # a little turned: two colum
     return {(x - sum(x > c for c in cols), y): v for (x, y), v in px.items() if x not in cols}
 TURF = tuple([*q, less(q[0], -3, 2)] for q in TURF)
 TURN = ((0, 1), (0, 1), (3, 1), (1, 1), (1, 1), (2, 1), (2, 1), (1, -1), (3, -1), (0, -1), (0, -1), (3, -1), (1, -1), (1, -1), (2, -1), (2, -1), (1, 1), (3, 1))
-def thread(x, y, high, t, seed, lean, lv, thin=0., laps=0, wide=1):
-    """dust that climbs: at the foot a torn tuft of the tide, over it one line of short rags, two px, then one, the higher the further apart, pale at each head; every px hangs back by lean(0..1)"""
-    px = {}; top = HIGH_[lv - 1]; span = SPAN[lv - 1]; step = 5; run = t * span
-    if high < 4.5: return px
-    for u in range(min(4, fl(high))):               # the crest it is drawn out of
-        w = (2.6, 1.5, .8, .5)[u] * (.8 + .2 * wide) * min(1, high / 6); lee = -1 if seed % 2 else 1
-        for a in range(-4, 5):                      # drawn out long to one side, never a heap
-            if abs(a - lee * (1.4 - u * .5)) <= w and noise2(a, u, seed) > .22 * (u < 2): px[fl(x + a), fl(y) - u] = 's' if u and a * lee <= 0 or not u and noise2(a // 2, 1, seed) > .8 else 'u'
-    for m in range(span // step):
-        at = run + m * step; u = at % span; lap = int(at // span); z = m + 7 * (lap % laps if laps else lap); k = u / top
-        if noise2(z, 3, seed) < .55 * max(0, k - .45) + thin: continue
-        l = fl(lerp(7, 2.4, min(1, k)) * (.8 + .4 * noise2(z, 4, seed))); side = fl(1.5 * (noise2(z, 5, seed) - .5) * (.6 + k)); two = k < .5 and noise2(z, 6, seed) > .15
-        for i in range(l):
-            U = u - i
-            if U < 1 or U >= high: continue
-            X = fl(x + side + lean(U / top)); hot = lv == 3 and m == 0 and i < 2; px[X, fl(y - U)] = 'o' if hot else 's' if i < 1 + l * .45 else 'u'
-            if two and 0 < i < l - 1 + (k < .25): px.setdefault((X + 1, fl(y - U)), 'u' if i < l * .6 else 'w')
+def thread(x, y, high, climb, seed, lean, lv, age):
+    """a wisp of dust drawn up out of the crest: three px at the foot, two, then one, bent one way by lean(0..1), broken once; the loose end drifts off. brown, gold only at the very tip; a grain climbs in it and glows"""
+    px = {}; top = HIGH_[lv - 1]; n = fl(high)
+    if n < 3: return px
+    gap = fl(lerp(.5, .7, age) * n); wide = fl(1.5 + 2.6 * age ** 3) if n > 8 and age > .24 else 0; grain = (climb * 2 + noise2(seed, 1, 7)) % 1 * (n + 5); flow = fl(climb * SPAN[lv - 1]); down = 1 if lean(1) > 0 else -1
+    for u in range(n):
+        k = u / n; loose = u >= gap + wide
+        if gap <= u < gap + wide or loose and age > .7 and noise2(u - flow, 8, seed) < (age - .7) * 2.6: continue
+        X = fl(x + lean(u / top) + (loose and down * (.6 + age))); w = 3 if u < 2 + (lv > 1) else 2 if u < gap - 2 or loose and 0 < u - gap - wide < (n - gap - wide) * .55 else 1
+        for i in range(w):
+            if i and u > 3 and noise2(u - flow, i, seed) < .2: continue      # its edge is torn, and the tears climb
+            px[X - i * down + (w > 2) * down, fl(y) - u] = 'w' if i == w - 1 and u < 1 + (lv > 1) else 'u'
+        if u == n - 1 or lv == 3 and u == n - 2: px[X, fl(y) - u] = 's'
+        if u == fl(grain) and u > 1: px[X, fl(y) - u] = 'o' if k < .25 else 's'
+        elif lv > 1 and u == fl(grain) - 1 and u > 1: px[X, fl(y) - u] = 'o'
     return px
 class Stand:
     """over the tide: up while he stands, walks or turns; down from the frame a button is pressed till he is at rest again"""
     def stand(s):
-        me = s.me; Q = (START.get('stand') or {}).get(START.get('last', START.get('n', 0) - 1), {}); L = s.L; s.goes_on = bool(Q); s.up = [Q['up'][i] if Q else 1. for i in range(len(SLOTS[s.MIX][L]))]; s.root = list(Q.get('root') or [None] * len(s.up)); s.first = list(s.root); s.face = [me.f] * 9; s.sides = [me.f] * 9; s.C = [dict(q) for q in Q.get('C', ())] or [dict(x=None, h=float(c[2]), v=0., wait=0, hit=-99) for c in CRUMBS[s.MIX][L]]
+        me = s.me; Q = (START.get('stand') or {}).get(START.get('last', START.get('n', 0) - 1), {}); L = s.L; s.goes_on = bool(Q); s.up = [Q['up'][i] if Q else 1. for i in range(len(SLOTS[s.MIX][L]))]; s.root = list(Q.get('root') or [None] * len(s.up)); s.first = list(s.root); s.slip = list(Q.get('slip') or [0.] * len(s.up)); s.lost = [0] * len(s.up); s.face = [me.f] * 9; s.sides = [me.f] * 9; s.C = [dict(q) for q in Q.get('C', ())] or [dict(x=None, h=float(c[2]), v=0., wait=0, hit=-99) for c in CRUMBS[s.MIX][L]]
         s.way = [me.x] * 14; s.kick = [0.] * 14; s.foot = 1; s.roam = 0; s.read = len(strip.LOG); s.held = False; s.quiet = Q.get('quiet', 99); s.blows = me.blows; s.bands = []; s.seen = {}; s.low = {}
         for name in ('go', 'turn', 'home', 'stand'): setattr(me, name, s.roams(getattr(me, name)))
         step = me.step
@@ -63,7 +61,7 @@ class Stand:
         s.way = [me.x] + s.way[:-1]; s.kick = [s.kick[0] * .72] + s.kick[:-1]
         s.hold = s.goes_on and t == 0; free = s.quiet > 12; near = lambda x, r: any(not f.hidden and abs(f.x - x) < r + f.w * .5 for f in s.c.foes); s.now = len(s.c.sc.frames); s.seen[s.now] = set(); s.low[s.now] = s.quiet == 0
         M = max(1, round(n / 58)) if n else 0; turn = t * M / (n - 1) if n else t / 58; laps = max(1, round(n * .42 / SPAN[s.L - 1])) if n else 0; climb = t * laps / (n - 1) if n else t * .42 / SPAN[s.L - 1]
-        s.threads(sc, turn, M, climb, laps, free, fast, near); s.crumbs(sc, t, turn, free, fast, near); ENDS.setdefault('stand', {})[t] = dict(up=list(s.up), root=list(s.root), C=[dict(q) for q in s.C], quiet=s.quiet)
+        s.threads(sc, turn, M, climb, laps, free, fast, near); s.crumbs(sc, t, turn, free, fast, near); ENDS.setdefault('stand', {})[t] = dict(up=list(s.up), root=list(s.root), slip=list(s.slip), C=[dict(q) for q in s.C], quiet=s.quiet)
     def lay(s, sc, px, depth):
         if px: view(sc, px, depth); s.seen[s.now] |= set(px)
     def shade(s, sc, px): sc.flat(Cell(px), 0, 0); s.seen[s.now] |= set(px)
@@ -71,20 +69,21 @@ class Stand:
         me = s.me; f = me.f; side = me.dir in ('left', 'right'); L = s.L; delay = (3.5, 4., 4.5)[L - 1]; B = Tide.BANDS[L]
         for i, (a, band, tall, at) in enumerate(SLOTS[s.MIX][L]):
             p = turn + at; lap = int(p) % M if M else int(p); p %= 1; seed = 40 + i * 5 + lap * 3; turned = s.face[i] != me.f; f = s.face[i]; x = me.x + (a + 5 * (noise2(i, lap, 61) - .5)) * f * (1 if side else .84) + s.lead * (4 if a > 0 else (1, 1, 2.6)[L - 1])
-            here = free and not near(x, 12) and not turned and (side or tall > .8)      # from the front there is less room. he has turned round: it sinks where it was and stands up on the other side
+            crest = {X for X, Y in s.bands[band]} if len(s.bands) > band else set(); crest = [X for X in crest if X - 1 in crest and X + 1 in crest and abs(X - x) < 13]; to = min(crest, key=lambda X: (abs(X - x), X)) - x if crest else s.slip[i]
+            if not s.hold: s.lost[i] = 0 if crest else s.lost[i] + 1; s.slip[i] += max(-1.5, min(1.5, (to - s.slip[i]) * .3))      # the tide runs to and fro under him: a wisp goes with the crest it stands in
+            x += s.slip[i]
+            line = me.y + B[band][0] + s.side * 3 + 1; tops = [min(y for X, y in s.bands[band] if X == q) for q in range(fl(x) - 1, fl(x) + 2) if any(X == q for X, y in s.bands[band])] if len(s.bands) > band else []
+            here = free and s.lost[i] < 5 and not near(x, 12) and not turned and (side or tall > .8)      # from the front there is less room. he has turned round: it sinks where it was and stands up on the other side
             if not s.hold: s.up[i] = min(1., s.up[i] + .055) if here else max(0., s.up[i] - .2)
             if turned and s.up[i] <= 0: s.face[i] = me.f; s.root[i] = None
-            line = me.y + B[band][0] + s.side * 3 + 1; tops = [min(y for X, y in s.bands[band] if X == q) for q in range(fl(x) - 1, fl(x) + 2) if any(X == q for X, y in s.bands[band])] if len(s.bands) > band else []
-            y = max(line - 5, min(tops) + 1) if tops else line; s.root[i] = s.root[i] if s.hold else y if s.root[i] is None or abs(s.root[i] - y) > 9 else s.root[i] + (y - s.root[i]) * .4
+            y = max(line - 5, min(tops) + 1) if tops else line if s.root[i] is None else s.root[i]; s.root[i] = s.root[i] if s.hold else y if s.root[i] is None or abs(s.root[i] - y) > 9 else s.root[i] + (y - s.root[i]) * .4
             left = START.get('n', 9999) - 1 - s.c.t      # it ends on the crest it began on
             if left < 10 and s.first[i] is not None: s.root[i] += (s.first[i] - s.root[i]) / max(1, left)
-            grown = EASE['out'](min(1, p / .18)) if p < .18 else 1 - EASE['both'](max(0, (p - .82) / .18)); thin = .42 * max(0, min(1, (p - .62) / .3)); low = 1 - .16 * min(1, fast) - .5 * min(1, max(0, fast - 2.2)); thin += .08 * min(1, fast); e = s.up[i]; high = HIGH_[L - 1] * tall * grown * e * e * (3 - 2 * e) * low
+            grown = EASE['out'](min(1, p / .22)) if p < .22 else 1 - EASE['both'](max(0, (p - .84) / .16)); low = 1 - .16 * min(1, fast) - .5 * min(1, max(0, fast - 2.2)); e = s.up[i]; high = HIGH_[L - 1] * tall * grown * e * e * (3 - 2 * e) * low
             def lean(k):                            # where the foot was a few frames ago, and the last step still running up it
-                b = min(1.2, max(0, k)); j = b * delay * (.55 + .75 * noise2(i, lap, 62)); m = int(j); q = s.way[m] + (s.way[m + 1] - s.way[m]) * (j - m); w = b * 7; o = int(w); return max(-13, min(13, q - me.x)) + 1.5 * b * (s.kick[o] + (s.kick[o + 1] - s.kick[o]) * (w - o)) + .9 * b * math.sin(turn * 2 * math.pi * 2 - b * 2.4 + i * 2)
-            px = thread(x, s.root[i], high, climb + noise2(i, 9, 3), seed, lean, L, thin, laps, s.MIX - (i % 2))
-            if s.MIX == 2 and tall > .9 and high > 5:   # the richer one: a shorter one torn off beside it, on its lee
-                for q, v in thread(x + (3 if i % 2 else -3), s.root[i] + 1, high * (.36 + .3 * noise2(i, lap, 63)), climb + .37, seed + 9, lean, L, thin, laps, 0).items(): px.setdefault(q, v)
-            s.lay(sc, bare(px, 2), line + .1)
+                b = min(1.2, max(0, k)); j = b * delay * (.55 + .75 * noise2(i, lap, 62)); m = int(j); q = s.way[m] + (s.way[m + 1] - s.way[m]) * (j - m); w = b * 7; o = int(w); return max(-13, min(13, q - me.x)) + 1.5 * b * (s.kick[o] + (s.kick[o + 1] - s.kick[o]) * (w - o)) - f * (.36 + .14 * noise2(i, lap, 64)) * HIGH_[L - 1] * b ** 2.6 + (.8 + 1.5 * noise2(i, 3, 65)) * b * math.sin(turn * 2 * math.pi * (1 + i % 2) - b * 2 + i * 2.3)
+            px = thread(x, s.root[i], high, climb + noise2(i, 9, 3), seed, lean, L, p)
+            s.lay(sc, px, line + .1)
     def crumbs(s, sc, t, turn, free, fast, near):
         me = s.me; f = me.f; side = me.dir in ('left', 'right')
         for i, ((a, b, high, size), q) in enumerate(zip(CRUMBS[s.MIX][s.L], s.C)):

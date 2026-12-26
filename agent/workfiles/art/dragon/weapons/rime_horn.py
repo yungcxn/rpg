@@ -43,7 +43,7 @@ def tree_(P, set_, L, wood, hoar, gleam=9., thin=1., fringe=True, wild=1.):
 
 class Rime(horn.Head):
     """frost_horn's Head (look a), another side view; what the plays set (full, half, bare, tilt) is read here, and every bough grows by itself: beam, then boughs from where they stand on it, then the hoar"""
-    slow = 1
+    slow = 1; pen = mask = None; dark = frozenset()
     def __init__(s, me, set_='b'):
         s.set = set_; n = len(SIDE[set_][me.level]); s.n = n; s.W = {k: None for k in ('near', 'far')}; s.H = {}; s.was = (1., False, False); s.gleam = 9.; s.kept = 0; s.on = []; super().__init__(me, 'a')
     def goal(s, full): n = full * s.n; return [1. if n - i > .97 else 0. if n - i < .12 else max(.35, n - i) for i in range(s.n)]
@@ -76,12 +76,12 @@ class Rime(horn.Head):
         if k == 'near': return hx + (4, 5, 6)[L - 1] + a * z, hy + (6, 4, 3)[L - 1] + b
         return hx + (4, 5, 6)[L - 1] + a * z, hy + (6, 4, 3)[L - 1] + b * z
     def far(s, px, q, p):
-        if q.side and not s.bare: [lay_(px, g, {} if s.half else FAR) for i, g in enumerate(s.side_('far', Pen(*s.root('far', p, q.h), s.slant() + SET[s.set]['turn'])))]
+        if q.side and not s.bare: G = s.side_('far', Pen(*s.root('far', p, q.h), s.slant() + SET[s.set]['turn'])); s.dark = {k for g, _ in G for k in g}; [lay_(px, g, {} if s.half else FAR) for g in G]
     def near(s, px, q, p):
         """his face stays before the ice: from the eye on nothing lies over it"""
         if not q.side: return
         hx, hy = round(p.head[0]), round(p.head[1]) - q.h; a, b = EYE[q.lv]; face = {(x, y): v for (x, y), v in px.items() if x >= hx + a - 2 and y >= hy + b - 2 and y < hy + b + 14}; P = Pen(*s.root('near', p, q.h), s.slant())
         if s.bare or s.half: lay_(px, red.mass([(*P.at((0, 1)), 1.8), (*P.at((-1, -3)), 1.4)], 'Wyb', raw=True))
-        if not s.bare: [lay_(px, g) for g in (s.side_('near', P) if not s.half else ())]
+        if not s.bare: G = s.side_('near', P) if not s.half else []; [lay_(px, g) for g in G]; me = s.me; y = me.y - me.m['lift']; s.pen = (me.x + me.f * P.x, y + P.y, P.tilt, me.f, me.c.t); s.mask = (me.x, y, me.f, s.dark | {k for g, _ in G for k in g}, set(face))      # where they are, for the strokes and the white frame
         px.update(face); swept(px)
     def breathes(s, sc, t): s.grows(); super().breathes(sc, t)

@@ -77,7 +77,7 @@ def slams(me, f, n, then=None):                                 # held: it beats
     L = me.level; c = me.c; keys.press('heavy', n); h = yield from let_in(me, f.x, 2); f.way = None; yield from h.run(8 + L); h.x1 = f.x; h.long = min(h.long, 30); yield from h.up(f)
     for i in range(n):
         w = 1 if i % 2 == 0 else -1; big = i == n - 1; h.h = 23 if w * me.f < 0 else min(h.long, max(20, (h.x1 - 21) if w < 0 else 155 - h.x1)); yield from h.swing(h.th * .6 - 14 * w, 2, 'out'); keys.stage(i + 1); me.p = DIG(L, 1 if w > 0 else 0); yield from h.swing(92 * w, 3); tx = h.x1 + w * (h.h + 7); f.hit(0, 0, 0, 20, size=1.5); f.lift = 0; rend(c, tx, me.y, 4, -90, L, 1.15 if big else .7); c.thud(tx, me.y, 1.4 if big else .9); then(tx) if then else None; c.stop = 3 if big else 1; me.lift = 3; yield; me.lift = 0; c.scorch(tx, me.y, 9); yield from h.swing(92 * w, 4 if big else 1)
-    keys.let('heavy'); g = h.foe; h.foe = None; g.grip = None; g.turn = 0; g.wreck(n=9) if L > 1 else g.hit(1.6, 0, 2.6, 40, 12)
+    keys.let('heavy'); g = h.foe; h.foe = None; g.grip = None; g.turn = 0; g.wreck(n=7) if L > 1 else (g.hit(2.4, 0, 3, 40, 12), doom(g, 12))
     yield from h.swing(0, 4, 'out'); h.curl = 5; yield from h.down(5); yield from out(me)
 def crab(c, x, y=62, way=None, speed=1.0, dir='left'): f = Foe(c, x, y, dir=dir); f.way = way; f.speed = speed; return f
 def end(me, n=18): yield from me.settle(7); keys.say(''); keys.stick(); yield from me.stand(n)
@@ -88,7 +88,7 @@ def b_light(L):
         keys.say('his hand holds it down, so he kicks'); yield from me.stand(6); yield from ready(me, C(L), 5, 3); 
         for i, b in enumerate({1: (push, butt, side), 2: (butt, spin, push, side), 3: (spin, side, butt, push, drop)}[L]):
             keys.tap('light'); yield from b(me, f, **({'n': (7, 2, 7)} if not i else {})); keys.say('each kick that lands tears a strap') if not i else None; yield from ready(me, C(L), 3) if not i else ()
-        f.wreck(n=7); x_ = me.x; z = [crab(c, 186, way=lambda: (x_ + (14 if L == 3 and me.dir == 'right' and c.t > t_ + 20 else 40), Y), speed=2 + .8 * (L == 3))]; t_ = c.t + ([crab(c, -40, way=(x_ - 24, Y), speed=2.6, dir='right')] if L == 3 else []); yield from ready(me, C(L), 5, 7); me.dir = 'left' if L == 3 else 'right'; keys.stick(me.f); keys.say({1: 'held: it grabs the ground, slings him', 2: 'held: it grabs the ground, slings him', 3: 'held: it slings him out and back'}[L]); yield from slung(me, z[-1], 1 + (L == 3), z[0]); keys.stick(); keys.say('he straps it down again'); yield from strap(me); yield from end(me)
+        f.wreck(n=7); x_ = me.x; t_ = c.t; z = [crab(c, 186, way=lambda: (x_ + (14 if L == 3 and me.dir == 'right' and c.t > t_ + 20 else 40), Y), speed=2 + .8 * (L == 3))] + ([crab(c, -40, way=(x_ - 24, Y), speed=2.6, dir='right')] if L == 3 else []); yield from ready(me, C(L), 5, 7); me.dir = 'left' if L == 3 else 'right'; keys.stick(me.f); keys.say({1: 'held: it grabs the ground, slings him', 2: 'held: it grabs the ground, slings him', 3: 'held: it slings him out and back'}[L]); yield from slung(me, z[-1], 1 + (L == 3), z[0]); keys.stick(); keys.say('he straps it down again'); yield from strap(me); yield from end(me)
     return c.film(go(), n={1: 146, 2: 162, 3: 216}[L])
 def b_heavy(L):
     c = Stage(); me = Bound(c, 30 - 4 * (L == 3), Y, L); f = crab(c, 62 if L < 3 else 92)

@@ -206,6 +206,11 @@ fn put(out: []Placed, n: usize, placed: Placed) usize {
     return n + 1;
 }
 
+/// the cuts his rakes left in the foes
+pub fn add_field(sorted: *Sorted, game: *const Game) void {
+    if (game.player.form == .vampire) vampire_talons.add_field(sorted, game);
+}
+
 pub fn add(
     sorted: *Sorted,
     game: *const Game,
@@ -213,7 +218,7 @@ pub fn add(
     body: layout.Sprite,
     feet_key: f32,
 ) void {
-    // gone into bats or the ground he wears no shield or glow, only what he left flies on
+    // gone into bats or the ground he wears no shield or glow, only his swipe flies on
     if (game.player.form != .vampire) return;
     if (game.player.niche.gone) return vampire_talons.add(sorted, game, feet_key);
     blood_shield.add(sorted, &game.player, game.tick, body, feet_key);

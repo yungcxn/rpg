@@ -124,3 +124,20 @@ what the fighter's round taught (2026-12-26)
 - a stranger liked best what the session wanted to cut (the wave over his head): the naming
   test on the clips' peaks comes before the session's fix list is final. Critic, stranger and
   session go into one settled list a style with its keep frames; the fix artist gets only that.
+- a banned theme comes back through the poses (12-26): with jar and drink gone, a man who bends far
+  back, lets his arms hang or sits curled still read as drunken boxing. The stranger is asked for
+  the banned thing outright; what is named so goes as an idea, not as a detail.
+
+what the dragon's third round taught (2026-12-26, last fixes)
+- order: rebuild every clip first (eight were older than their code), then stranger and critics
+  side by side, then ONE fix round with both lists and the session's rulings (scratch
+  round3/fix.txt), then a second stranger. A small fix round before the critic is done twice.
+- a critic asked for ten to twelve following frames a blow finds what no still shows: hits 6
+  frames late, a body pulled up like a picture on a string, a wing without a way.
+- what goes out in one frame is measured (scratch/dragon/weapons/round3/pops.py, 7 s for 260
+  clips): a wall of fire vanished whole, seen by nobody before.
+- held is often the weaker press: smaller, emptier or nothing drawn while a caption claims it.
+  Look at the hold's middle, not at its end.
+- effects that cross the body from behind (bolt, breath) are checked from the front: between the
+  legs is where he must never be.
+- page: the old clip stands behind the sets, so that a is a (weapons/pad.py lettered).

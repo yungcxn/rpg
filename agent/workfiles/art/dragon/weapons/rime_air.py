@@ -87,23 +87,24 @@ def jump(c, a, b, L, seed=0, bow=.1, clear=None):
 # ---- fern frost on who was touched
 ICED = dict(r='b', o='y', s='W', u='b', w='n', e='W', i='y', p='b', l='y', g='b')
 class Fern(Cold):
-    """the skin comes from the side he was touched on, a white rim before it, and white ferns run in it over his body; stiff all through he bristles"""
-    touch = 0; seen = 0.
+    """the skin comes from the side he was touched on, a white rim before it, and white ferns run in it over his body; at the touch they run over all of him, stand, and draw back from his far edge to where the skin ends; stiff all through he bristles"""
+    touch = 0; seen = 0.; fern = -99
     def cell(s):
-        q = Foe.cell(s)
-        if s.skin <= .5: s.touch = 0; s.seen = 0.; return q
+        q = Foe.cell(s); age = s.c.t - s.fern; sign = min(1, .45 + age * .2) * (1 - ease01((age - 6) / 20)) if 0 <= age < 26 else 0
+        if s.skin <= .5 and not sign: s.touch = 0; s.seen = 0.; return q
         s.touch = s.touch or (1 if s.c.me and s.c.me.x > s.x else -1); f = s.touch; runs = s.skin > s.seen + .15; s.seen = s.skin; k = min(1.15, s.skin / (s.high * 2.6)); B = q.px; ys = [y for _, y in B]; xs = [x for x, _ in B]; top, foot, near_, far_ = min(ys), max(ys), max(x * f for x in xs), min(x * f for x in xs)
-        ax, ay = near_ - 1, lerp(foot, top, .55); R = k * (math.hypot(near_ - far_, (foot - top) * .6) + 5); dist = lambda x, y: math.hypot(x * f - ax, y - ay) + 5 * (soft(x + 30, y + 40, 7) - .5); px = {}
-        for (x, y), v in B.items(): d = dist(x, y); px[x, y] = v if d > R else 'W' if runs and d > R - 1.8 and v != 'k' else ICED.get(v, v)
+        ax, ay = near_ - 1, lerp(foot, top, .55); W = math.hypot(near_ - far_, (foot - top) * .6) + 5; R = k * W; Z = max(R, sign * W); dist = lambda x, y: math.hypot(x * f - ax, y - ay) + 5 * (soft(x + 30, y + 40, 7) - .5); px = {}
+        for (x, y), v in B.items(): d = dist(x, y); px[x, y] = v if d > R or s.skin <= .5 else 'W' if runs and d > R - 1.8 and v != 'k' else ICED.get(v, v)
+        skin = dict(px); on = lambda p: p in skin and (skin[p] in ('b', 'y', 'n') or skin[p] != 'k' and Z > R)
         for i, (lean, long) in enumerate(((.12, 1), (.8, .7), (-.75, .6))):
-            x, y = ax, ay; way = lean; n = 0; reach_ = R * long
+            x, y = ax, ay; way = lean; n = 0; reach_ = Z * long
             while n < reach_:
                 n += 1; x -= math.cos(way); y += math.sin(way); way *= .94; p = (math.floor(x * f + .5), math.floor(y + .5))
-                if px.get(p) in ('b', 'y', 'n'): px[p] = 'W'
-                if n % 4 == 3 and not i:
+                if on(p): px[p] = 'W'
+                if n % 4 == 3 and (not i or n > R and n % 8 == 3):
                     for sgn in (-1, 1):
-                        l = min(4, (reach_ - n) * .6)
-                        for j in range(1, round(l) + 1): a = (math.floor((x - math.cos(way + sgn * 1.05) * j) * f + .5), math.floor(y + math.sin(way + sgn * 1.05) * j + .5)); px.get(a) in ('b', 'n', 'y') and px.__setitem__(a, 'W' if j < l - 1 else 'y')
+                        l = min(4 if not i else 3, (reach_ - n) * .6)
+                        for j in range(1, round(l) + 1): a = (math.floor((x - math.cos(way + sgn * 1.05) * j) * f + .5), math.floor(y + math.sin(way + sgn * 1.05) * j + .5)); on(a) and px.__setitem__(a, 'W' if j < l - 1 else 'y')
         if k > .9:                                       # hoar stands off his far side and back
             for i, a in enumerate((66, 97, 124, 152)):
                 v = math.radians(a); cx, cy = (near_ + far_) / 2, lerp(foot, top, .5); m = 0
@@ -112,27 +113,57 @@ class Fern(Cold):
         return Cell(px, q.glow)
 
 # ---- the wood that stays in the ground, with depth
+STAND = [(5, -4, 72, 40, 9, 0), (-5, -3, 104, 27, 7, 2), (17, -3, 46, 32, 7, 3), (-23, -1, 150, 14, 5, 5), (32, -1, 22, 22, 5.6, 5), (24, 3, 82, 13, 5, 7)]      # level 3: few trunks, and between them grass and who stands there
+def through(me): """he runs with his head down: what stands before him goes""" ; return me.smearing and me.ant.tilt > 34 and me.level == 3
+def aside(p, me, r, s): """a piece leaves his lane: ahead of him, up and to the side s of it""" ; p.vx = me.f * r.uniform(2.6, 5.6); p.vy = s * r.uniform(1.1, 2.1); p.vu = r.uniform(1.4, 3.2) if s < 0 else r.uniform(.4, 1.6); p.g = .34; p.rest = r.randint(12, 20); p.spin = r.choice((-.3, .25, .3)); p.bounce = .25
+def hoar_(c, x, y, rx, ry, life, seed, thick):
+    """frost_ice.rime, but where he has run through it the grass is bare"""
+    t0 = c.t; r = random.Random(seed); c.until = max(getattr(c, 'until', 0), t0 + life); T = []; gone = {}
+    for _ in range(round(rx * ry * .13 * thick)):
+        a, m = r.random() * math.tau, r.random() ** .75; u, v = math.cos(a) * m, math.sin(a) * m
+        if soft(u * 9 + 40, v * 5 + 9, seed) < .2 + m * .34 or any(abs(u * rx - p[0]) < 7 and abs(v * ry - p[1]) < 3 for p in T): continue
+        T.append((u * rx, v * ry, 2 if m < .5 and r.random() < .5 else 1 if m < .85 else 0, r.uniform(-.2, .5), m * 11, r.uniform(-4, 4) - m * 24))
+    def d(sc, t):
+        k = t - t0; end = min(life, getattr(c, 'close', 1e9) - t0); me = c.me
+        if k >= end: return
+        for i, (a, b, s, lean, born, dies) in enumerate(T):
+            if through(me) and abs(y + b - me.y) < 8 and -8 < (x + a - me.x) * me.f < 30: gone.setdefault(i, t)
+            e = grown(k - born, 4) * (1 - ease01((k - end - dies * (end == life) + 12) / 10)) * (1 - ease01((t - gone.get(i, t)) / 5))
+            if e > .15: sc.put(Cell(stiff_tuft(s, e, abs(round(a * 7))), True), x + a, y + b, shadow=False, z=-1)
+    c.each.append(d)
 def wood(c, x, y, lv, f=1, stand=60, seed=2):
     """frost_ice.thicket's shards where they were; behind them a darker row further off, before them low bright ones; the antler itself stands behind, a light goes over them; they crack, slide off and glitter"""
-    t0 = c.t; near_ = [(*q, 1) for q in THICKET[lv]]; back = [(a, -8 - i % 2 * 2, ang, l, w, 3 + 2 * i, 0) for i, (a, ang, l, w) in enumerate({1: [(12, 58, 15, 5)], 2: [(-13, 112, 24, 6), (17, 62, 27, 7)], 3: [(-20, 114, 30, 7), (22, 66, 42, 9), (38, 48, 27, 7), (-33, 136, 17, 6)]}[lv])]
-    low = [(a, 7 + i % 2, ang, l, 3.6 + .3 * lv, 6 + i, 2) for i, (a, ang, l) in enumerate(((13, 40, 8), (-13, 142, 8), (30, 26, 10), (-27, 152, 7))[:lv + 1])]
-    rows = sorted(back + near_ + low, key=lambda q: q[1]); wide = (12, 21, 34)[lv - 1]; rime(c, x + 3 * f, y + 1, wide + 9, 6 + lv * 2, stand + 34, seed, thick=1.3); fell = set(); ends = {}; r = random.Random(seed); mir = lambda px: {(a * f, b): v for (a, b), v in px.items()}; C, _ = bent('b', lv); n = len(C)
+    t0 = c.t; near_ = [(*q, 1) for q in (THICKET[lv] if lv < 3 else STAND)]; back = [(a, -8 - i % 2 * 2, ang, l, w, 3 + 2 * i, 0) for i, (a, ang, l, w) in enumerate({1: [(12, 58, 15, 5)], 2: [(-13, 112, 24, 6), (17, 62, 27, 7)], 3: [(-10, 101, 41, 8), (21, 68, 50, 9), (37, 50, 32, 7)]}[lv])]
+    low = [(a, 7 + i % 2, ang, l, 3.6 + .3 * lv, 6 + i, 2) for i, (a, ang, l) in enumerate(((13, 40, 8), (-13, 142, 8), (30, 26, 10), (-27, 152, 7))[:lv + 1] if lv < 3 else ((27, 34, 10), (-20, 146, 9)))]
+    rows = sorted(back + near_ + low, key=lambda q: q[1]); wide = (12, 21, 34)[lv - 1]; (rime(c, x + 3 * f, y + 1, wide + 9, 6 + lv * 2, stand + 34, seed, thick=1.3) if lv < 3 else hoar_(c, x + 3 * f, y + 1, wide + 9, 12, stand + 34, seed, 1.)); c.woods = max(getattr(c, 'woods', 0), t0 + stand + 6) * (lv == 3); fell = set(); ends = {}; run = set(); lane = []; r = random.Random(seed); mir = lambda px: {(a * f, b): v for (a, b), v in px.items()}; C, _ = bent('b', lv); n = len(C)
     def d(sc, t):
         k = t - t0
-        if k > 20 and c.me.smearing and c.me.ant.tilt > 34 and abs(c.me.x + 30 * c.me.f - x) < 12: ends.setdefault('tree', min(k, stand + 6))
-        sink = ease01((k - ends.get('tree', stand + 6)) / 12); e = grown(k, 5)                     # the antler
+        me = c.me; go = k > 20 and through(me) and (x - me.x) * me.f > -40
+        if go and 'tree' not in ends and -8 < (x - me.x) * me.f < 58:
+            ends['tree'] = k; run.add('tree'); T_ = Pen(0, 0, 14)
+            for i, B in enumerate(C):
+                for u in (4,): p, q = T_.at(B[u]), T_.at(B[u + 7]); P_ = Piece(mir(ink(shard((0, 0), (q[0] - p[0], q[1] - p[1]), 2.6, 'ybn'))), x + p[0] * f, y - 5, up=max(1, -p[1])); aside(P_, me, r, -1 if (i + u) % 3 else 1); c.pieces.append(P_)
+        sink = ease01((k - ends.get('tree', stand + 6)) / (12 if 'tree' not in run else 4)); e = grown(k, 5)                     # the antler
         if sink < 1:
             g = {}; [red.lay(g, p[0] if isinstance(p, tuple) else p, ink=p[1] if isinstance(p, tuple) else 'k') for p in tree_(Pen(0, 1, 14), 'b', lv, [min(1, max(0, e * 1.6 - .12 * i)) for i in range(n)], [ease01((k - 7 - i) / 9) for i in range(n)], (k % 44) / 16 - .1, .95)]
-            up = round(sink * 26); g = {(p[0], p[1] + up): v for p, v in g.items() if p[1] + up <= 1 and not (sink and noise2(p[0], p[1], 4) < sink)}; g = {p: FAR.get(v, v) if v != 'k' else 'n' for p, v in g.items()} if k > 9 else g; sc.put(Cell(mir(g), True), x + 1 * f, y - 6, shadow=False, z=.4)
-        sc.flat(Cell({(a, b): 'g' for a in range(-wide - 6, wide + 13) for b in range(-9, 8) if ((a - 3) / (wide + 6)) ** 2 + ((b + 1) / 7.5) ** 2 < min(1, k / 5) * (1 - ease01((k - stand - 8) / 12)) * (.7 + .5 * soft(a + 50, b + 20, seed))}), x, y)
+            up = round(sink * (26 if 'tree' not in run else 4)); g = {(p[0], p[1] + up): v for p, v in g.items() if p[1] + up <= 1 and not (sink and noise2(p[0], p[1], 4) < sink)}; g = {p: FAR.get(v, v) if v != 'k' else 'n' for p, v in g.items()} if k > 9 else g; sc.put(Cell(mir(g), True), x + 1 * f, y - 6, shadow=False, z=.4)
+        if go: lane[:] = [me.x + 24 * me.f]
+        sc.flat(Cell({(a, b): 'g' for a in range(-wide - 6, wide + 13) for b in range(-9, 8) if ((a - 3) / (wide + 6)) ** 2 + ((b + 1) / 7.5) ** 2 < min(1, k / 5) * (1 - ease01((k - stand - 8) / 12)) * (.7 + .5 * soft(a + 50, b + 20, seed)) and not (lane and abs(y + b - me.y) < 7 and (x + a - lane[0]) * me.f < 0)}), x, y)
         for i, (a, b, ang, l, w, born, plane) in enumerate(rows):
             e = grown(k - born * 1.2, 5); over = 1 + .16 * math.sin(min(1, max(0, (k - born * 1.2) / 7)) * math.pi); end = ends.setdefault(i, stand + (len(rows) - i) * .8); me = c.me
-            if k < end and k > 20 and me.smearing and me.ant.tilt > 34 and -6 < (x + a * f - me.x) * me.f < 30 + 8 * (plane == 1): end = ends[i] = k          # he runs through: it breaks before him
+            if go and k < end and -8 < (x + a * f - me.x) * me.f < 54 + i * 5 % 9: end = ends[i] = k; run.add(i)          # he runs through: it breaks before him
+            if i in run:                                 # one frame it stands cracked and leans, then it is pieces
+                if k == end: q = math.radians(ang - 9); px = {}; g = shard((0, 1), (math.cos(q) * l, -math.sin(q) * l), w, ('nnk', 'Wyb', 'WWy')[plane]); [g.update({p: 'k' for p in stroke((math.cos(q) * l * u - 4, -math.sin(q) * l * u + 3), (math.cos(q) * l * u + 4, -math.sin(q) * l * u - 2), 'k') if p in g}) for u in (.3, .6)]; red.lay(px, g, ink='k'); sc.put(Cell(mir(px), True), x + a * f, y + b, shadow=False, z=.4)
+                if i not in fell:
+                    fell.add(i); q = math.radians(ang); m = 1 if l < 16 else 2; s = -1 if not plane else 1 if plane == 2 or i % 2 else -1
+                    for j in range(m): u = j / m; P_ = Piece(mir(ink(shard((0, 0), (math.cos(q) * l / m, -math.sin(q) * l / m), w * (.85 - .5 * u), ('bnn', 'Wyb', 'WWy')[plane], belly=.4))), x + (a + math.cos(q) * l * u) * f, y + b, up=max(1, math.sin(q) * l * u), glow=True, wait=1); aside(P_, me, r, s); c.pieces.append(P_)
+                    P_ = Piece({(0, 0): 'W', (1, 0): 'y'}, x + (a + r.uniform(-4, 4)) * f, me.y + r.uniform(-7, 7), up=3, glow=True); aside(P_, me, r, s); P_.vx *= .3; P_.vy *= .3; P_.rest = 34; c.pieces.append(P_)
+                continue
             sink = ease01((k - end - 5) / 12)
             if e <= 0 or sink >= 1: continue
-            q = math.radians(ang); l_ = l * e * over; tip = (math.cos(q) * l_, -math.sin(q) * l_); cut = .48 if k >= end else 0; tones = ('bbn', 'Wyb', 'WWy')[plane]; g = shard((0, 1), tip, w * (.6 + .4 * e), tones, blunt=cut)
+            q = math.radians(ang); l_ = l * e * over; tip = (math.cos(q) * l_, -math.sin(q) * l_); cut = .48 if k >= end else 0; tones = ('bbn' if lv < 3 else 'nnk', 'Wyb', 'WWy')[plane]; g = shard((0, 1), tip, w * (.6 + .4 * e), tones, blunt=cut)
             if w > 5 and k > born + 6:
-                h = ease01((k - born - 6) / 8); [g.update(feather((math.cos(q) * l_ * u, -math.sin(q) * l_ * u), ang + s * 38, l * .2 * h, 2.4, 'bbn' if not plane else 'WWy', i)) for u, s in ((.34, 1), (.5, -1)) if u < 1 - cut]
+                h = ease01((k - born - 6) / 8); [g.update(feather((math.cos(q) * l_ * u, -math.sin(q) * l_ * u), ang + s * 38, l * .2 * h, 2.4, ('bbn' if lv < 3 else 'bnk') if not plane else 'WWy', i)) for u, s in ((.34, 1), (.5, -1)) if u < 1 - cut]
             shine = (k * 1.6 + 20) % 90 - 30 - a * .5
             if plane == 1: g = {p: 'W' if abs(p[0] * .5 - p[1] - shine) < 1.6 and v == 'y' else v for p, v in g.items()}
             if end - 7 < k < end: g.update({p: 'k' for p in stroke((tip[0] * .5 - 3, tip[1] * .5 + 2), (tip[0] * .5 + 3, tip[1] * .5 - 1), 'k') if p in g})

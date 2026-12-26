@@ -224,20 +224,17 @@ Colony: a pack of small mobs drops one bead; heavy let go early plays the beads 
 the skeleton drops its bead once it stays dead. Plumb: walls stop the stone, the edge of the
 screen does not.
 
-SEEN THROUGH (asked 2026-12-26; read in the code, not tried): possible, one rule for every form.
-Who (q and a 12-26): "only the player himself", read as: whatever covers him, mobs too, but only he
-shows through, never a mob, a helper or a thing he threw. To be confirmed when he sees it move.
-Sprites are drawn back to front with no depth buffer. So he is drawn once more after all that
-stands, and that second time only his dark outline and eyes: where nothing covers him the same px
-land on the same place and nothing changes, where something does the line shows through it. Needs:
-a flag for "lines alone" (layout.Fade has one bit unused, on cells with shimmer: whether a body of
-the store can carry it is to be checked), a line or two in shader/scene_fragment.zig, the player's
-sprite put again at the end of view/scene.zig; limbs drawn px by px (view/fight/Layer.zig) know
-their ink already. Watch: a melee, where each mob before him shows his line (he asked for
-"whatever"); where he is meant to be gone: hollow trunks (overworld/hollows.zig), the wolf's
-night, the chameleon, mist, a blink; giants already turn to shade before him
-(view/world/giant_shade.zig): one of the two, not both; light and shadow at night; the goldens.
-Show it to him in motion before it goes in.
+SEEN THROUGH, the Lure alone (the user 2026-12-26: kb/design/forms.txt): built with his weapon.
+- the look: art/picks/alien-lure-beast-through-2.png px for px: a thin light line and his two eyes,
+  no dark hem, no glimmer; whatever is before him, not the beast alone.
+- a way that works (tried for all forms 12-26, scratch/alien/seen/through.patch against the alien's
+  copy; every golden image stayed the same): after all of him is in the list his px get a bit in the
+  gbuf, after the world another one; what is drawn over him in between clears the first, the light
+  pass draws the line where only the second stands. draw.Through names his sprites and is empty for
+  everybody else, so nobody else pays or changes. What he holds and particles cover nothing.
+- take from it only what the Lure needs: no eyes for other forms, no styles a and c.
+- first look whether his beast and few covers can do with less (a second sprite of lines over the
+  beast alone is not enough: trees and mobs cover him too).
 
 IN GAME (planned 2026-12-25 from a read of the code; places and lines: scratch/alien/reach.txt)
 - his art goes the wolf's way: pictures in the body store, clips and frames as blobs, moves named by

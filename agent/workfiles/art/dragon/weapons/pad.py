@@ -22,14 +22,25 @@ def wrap(source, target, count, high):
 
 def find(chapter, path): return path if os.path.exists(path) else f'{S}/{chapter}/{path}'
 
+def lettered(lines):
+    """the page letters its panes: where the sets of the chapter stand side by side, the clip of before goes behind them, so that a is a"""
+    sets = [line.split('|')[0].split(' ', 2)[2].replace('(my pick)', '').strip() for line in lines if line.startswith('set ')]
+    out, panes = [], []
+    for line in lines + ['']:
+        if line.startswith('pane '): panes.append(line); continue
+        names = [pane.split('|')[0][5:].strip() for pane in panes]
+        out += sorted(panes, key=lambda pane: pane.startswith('pane before')) if len(set(names) & set(sets)) > 1 else panes
+        out, panes = out + [line], []
+    return out[:-1]
+
 def ordered(lines):
-    """the whole fight first (the overview takes its pictures from there), then the levels at rest, a tab each"""
+    """the whole fight first (the overview takes its pictures from the first step), then the levels at rest, a tab each"""
     starts = [i for i, line in enumerate(lines) if line.startswith('step ')] + [len(lines)]
     steps = [lines[a:b] for a, b in zip(starts, starts[1:])]
     for step in steps:
         if any('_arms_1' in line for line in step) and not any(line.startswith('tab ') for line in step):
             step[:] = [x for line in step for x in (['tab ' + line.split('|')[0][5:].strip() + '\n', line] if line.startswith('pane ') else [line])]
-    steps.sort(key=lambda step: not any('_fight_' in line for line in step))
+    if chapter not in ('tide', 'surf', 'rime', 'comet', 'element'): steps.sort(key=lambda step: not any('_fight_' in line for line in step))      # those: the fight shows an old clip, or the same end for every set
     return [line if line.endswith('\n') else line + '\n' for line in lines[:starts[0]] + sum(steps, [])]
 
 for chapter in sys.argv[1:]:
@@ -61,5 +72,5 @@ for chapter in sys.argv[1:]:
         first = re.search(r'\| (\S+)', next(line for line in out if line.startswith('pane '))).group(1)
         rows = -(-int(re.search(r'frames (\d+)', next(line for line in out if line.startswith('pane '))).group(1)) // COLS)
         out.insert(1, f'cell {W},{Image.open(first).height // rows}\n')
-    open(f'{to}/page.txt', 'w').writelines(ordered(out))
+    open(f'{to}/page.txt', 'w').writelines(lettered(ordered(out)))
     print(f'{to}/page.txt: {step} tabs')

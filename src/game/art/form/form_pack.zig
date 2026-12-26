@@ -14,7 +14,19 @@ pub const facings = std.enums.values(Facing).len;
 
 /// one picture of a frame: the store's body, how its feet stand in its box (art/base/stored.zig),
 /// which layer of its sheet it is; in the layer `hole` no picture: `body` is where its bits start
-pub const Piece = extern struct { body: u32, foot: [2]i8, layer: u8, _: u8 = 0 };
+pub const Piece = extern struct {
+    body: u32,
+    foot: [2]i8,
+    layer: u8,
+    /// lawn shows in it: the body after it is the same picture where no grass grows
+    turf: bool = false,
+
+    pub fn on_bare_ground(piece: Piece) Piece {
+        var out = piece;
+        out.body += @intFromBool(piece.turf);
+        return out;
+    }
+};
 
 /// frames `first .. first + count` of the list; count 0: no such move at that level or facing
 pub const Strip = struct { first: u32, count: u8 };

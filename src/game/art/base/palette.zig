@@ -147,6 +147,15 @@ pub fn map_of(tint: Tint) [16]Color {
     };
 }
 
+// what is torn out of the ground where no grass grows: all is drawn as on the lawn, its greens
+// are that ground's own there. indexed by `Color`
+pub const bare_ground = blk: {
+    var map = map_of(.none);
+    map[@backingInt(Color.lime)] = .sand;
+    map[@backingInt(Color.green)] = .orange;
+    break :blk map;
+};
+
 // how each color looks in warm (lantern) light: its warm neighbour, reddish to yellowish
 // indexed by `Color`; lit pixels dither toward it by the warm light's share
 pub const warm = [16]Color{

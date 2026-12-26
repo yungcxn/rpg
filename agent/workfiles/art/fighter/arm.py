@@ -152,6 +152,11 @@ class Bound(Him):
     def __init__(s, c, x, y, level, body=None):
         super().__init__(c, x, y, level, Tie(level), body, 'Wyb'); s.rest = rest(level); s.p = s.rest; s.loose = 0; s.rope = []; s.gust = (0, 0); s.rip = 0; s.way = []; s.size = SMALL[level]; s.lash = None; s.torn = 0; s.rags = True; s.long = 1
     def man(s): s.gear.loose, s.gear.t = s.loose, s.c.t; s.gear.size = s.size * s.long; s.gear.torn = s.torn; return Beast(s.look, s.live(), s.gear, s.chains if not s.calm else None)
+    def draw(s, sc): s.white = s.flash > 0; f = s.flash; s.flash = 0; super().draw(sc); s.flash = f
+    def cell(s):                                    # struck: his body alone turns white, the animal and its cloth keep their colours
+        q = super().cell()
+        if not s.white: return q
+        m = s._m; own = set((m.sling() if m.S else m.arm_())) | set(ribbon(s.gear.tail, 5, s.c.t * .1) if s.gear.tail and len(s.gear.tail) > 1 else ()); return Cell({(x, y): v if v == 'k' or (x * s.f, y) in own else 'W' for (x, y), v in q.px.items()}, True)
     def live(s):
         p = super().live(); t = s.c.t; wild = s.loose / TURNS[s.level]
         if s.calm: k = min(1.3, s.size / SMALL[s.level]); p = p.but(curl=p.curl + 14 * math.sin(t * .21), arm=(-4 + (p.arm[0] + 4) * k, min(-2, -10 + (p.arm[1] + 10) * k) - (t % 46 in (3, 4, 7, 8)) - (wild > .4 and t % 5 < 2))) if s.level > 1 else p

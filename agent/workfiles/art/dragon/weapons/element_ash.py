@@ -32,7 +32,7 @@ class Ash(Water):
         for j, i in zip(*np.nonzero(top > .4)):
             if rough[j, i] < max(thin * 1.1, .62 * rear[j, i]): continue
             v = l[j, i]; seam = i and j + 1 < len(own) and own[j + 1, i] >= 0 and own[j + 1, i] != own[j, i]; q = int(X[j, i]), -int(Y[j, i]); D[q] = 'k' if seam else 'n' if v > -.02 else 'w' if v > -.1 and rough[j, i] > .6 else 'k'
-            if seam and thin < .5 and noise2(int(X[j, i] - x), int(turn * 2), seed) > .86: D[q] = 'r'
+            if seam and thin < .5 and noise2(int(X[j, i] - x), int(turn * 2), seed) > .62: D[q] = 'o' if noise2(int(X[j, i] - x), int(turn * 2), seed) > .84 else 'r'
         for e in range(6):                          # torn off its back and its top and blown behind it, each on its own line
             y = up + r * (1.25 - .34 * e) + math.sin(turn + e); m = fl(r * (.7 + 1.5 * noise2(e, seed, int(turn / 2)))); o = r * (.2 + .25 * e + .6 * noise2(e, seed, 7))
             for i in range(m):
@@ -41,7 +41,7 @@ class Ash(Water):
         for u, y in D: E[y] = max(E.get(y, -999), u)
         for y, u in E.items() if thin < .55 else ():   # what still glows, scattered down the whole edge that goes ahead
             g = noise2(y - fl(-up), int(turn * 1.5), seed)
-            if g > .6 and u > x + r * .3: D[u, y] = 's' if g > .9 else 'o' if g > .74 else 'r'
+            if g > .34 and u > x + r * .3: D[u, y] = 's' if g > .72 else 'o' if g > .5 else 'r'; D[u - 1, y] = 'o' if g > .8 else 'r' if g > .5 else D.get((u - 1, y), 'k')
         G.update({q: c for q, c in D.items() if -q[1] < up - r * .15})
     def throws(s, w, sc, t):                    # let go: roll after roll comes off the ruff over his head and under it, by turns, and runs out low over the grass, which is seen between them
         if not hasattr(w, 'rolls'): w.rolls = []; w.born = s.n

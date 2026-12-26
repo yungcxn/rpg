@@ -4,24 +4,16 @@ const palette = @import("palette");
 const game_overworld = @import("../../../overworld.zig");
 const Layer = @import("../../fight/Layer.zig");
 
-const bare = blk: {
-    var map: [16]palette.Color = undefined;
-    for (&map, 0..) |*shown, i| shown.* = @fromBackingInt(@as(u4, i));
-    map[@backingInt(palette.Color.lime)] = .sand;
-    map[@backingInt(palette.Color.green)] = .orange;
-    break :blk map;
-};
-
 // a fire's light in the color of the sand itself is not seen on it
 const shone_bare = blk: {
-    var map = bare;
+    var map = palette.bare_ground;
     map[@backingInt(palette.Color.sand)] = .orange;
     break :blk map;
 };
 
 /// `pen` for the ground at a place on the field, world px
 pub fn on(pen: anytype, at: [2]f64) @TypeOf(pen) {
-    return mapped(pen, at, &bare);
+    return mapped(pen, at, &palette.bare_ground);
 }
 
 /// `pen` for the light of a fire on that ground
@@ -30,13 +22,18 @@ pub fn shone(pen: anytype, at: [2]f64) @TypeOf(pen) {
 }
 
 fn mapped(pen: anytype, at: [2]f64, sandy: *const [16]palette.Color) @TypeOf(pen) {
-    const tile = game_overworld.tile_index(.{ @intFromFloat(at[0]), @intFromFloat(at[1]) });
     var out = pen;
-    out.remap = switch (game_overworld.grids.surface[tile]) {
-        .grass => null,
-        .path, .sand, .wood => sandy,
-    };
+    out.remap = if (is_bare(at)) sandy else null;
     return out;
+}
+
+/// no grass grows at that place on the field, world px
+pub fn is_bare(at: [2]f64) bool {
+    const tile = game_overworld.tile_index(.{ @intFromFloat(at[0]), @intFromFloat(at[1]) });
+    return switch (game_overworld.grids.surface[tile]) {
+        .grass => false,
+        .path, .sand, .wood => true,
+    };
 }
 
 test "earth: torn grass is green on grass alone, all other colors stay" {

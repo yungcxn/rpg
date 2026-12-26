@@ -15,6 +15,7 @@ const zombie_pack = @import("../../art/form/zombie/pack.zig");
 const fight_form_zombie = @import("../../fight/form/zombie.zig");
 const driven = @import("../../fight/form/zombie/driven.zig");
 const player_form_zombie_door = @import("zombie/door.zig");
+const player_form_zombie_shovel = @import("zombie/shovel.zig");
 const places = @import("../../art/form/zombie/places.zig");
 const sunk_sword = @import("../../art/form/zombie/sunk_sword.zig");
 
@@ -103,11 +104,12 @@ pub fn blade(player: *const Player, now: Shown, tick: u64) sunk_sword.Now {
         .him => first_of(Him, now.level),
         .sword => first_of(driven.Strips, now.level),
         .door => first_of(player_form_zombie_door.Body, now.level),
+        .shovel => first_of(player_form_zombie_shovel.Body, now.level),
     };
     const place = places.row(now.sheet, now.level, now.strip.first + now.at - first);
     return .{
         .level = sword_level(player),
-        .facing = now.facing,
+        .facing = looks(player, now),
         .place = .{
             .at = place.at,
             .lean = place.lean,
@@ -160,6 +162,7 @@ pub fn facing(player: *const Player) form_pack.Facing {
 pub fn shown(player: *const Player) Shown {
     if (player.grip != null) return posed(player, .hurt, 0);
     if (player.fighter() == .door) if (player_form_zombie_door.shown(player)) |his| return his;
+    if (player.fighter() == .shovel) return player_form_zombie_shovel.shown(player);
     return switch (player.mode) {
         .walk => looped(player, .walk),
         .run => looped(player, .run),
@@ -237,18 +240,37 @@ pub fn ahead(player: *const Player) i32 {
     return @intFromFloat(@round(go * share / tenths));
 }
 
-/// a layer of either sheet of his, by its name
-pub fn layer(now: Shown, piece: form_pack.Piece) Him.Layer {
-    if (now.move != null) return @fromBackingInt(@intCast(piece.layer));
+/// the way he looks in the picture shown
+fn looks(player: *const Player, now: Shown) form_pack.Facing {
+    return if (now.sheet == .shovel) player_form_zombie_shovel.looks(player) else now.facing;
+}
+
+/// the picture shown is turned over; the sword goes through him turned over
+pub fn flips(player: *const Player) bool {
+    if (player.fighter() == .shovel) return player_form_zombie_shovel.flips(player);
+    return player.dir == .left;
+}
+pub fn sword_flips(player: *const Player) bool {
+    if (player.fighter() == .shovel) return player_form_zombie_shovel.looks_left(player);
+    return player.dir == .left;
+}
+
+/// his sheets' layers: the last one only where his hands lie over what he holds
+pub const Layer = player_form_zombie_shovel.Body.Layer;
+
+/// a layer of any sheet of his, by its name
+pub fn layer(now: Shown, piece: form_pack.Piece) Layer {
     return switch (now.sheet) {
-        .him, .sword => named_as_his(driven.Strips.Layer, piece.layer),
+        .him => named_as_his(Him.Layer, piece.layer),
+        .shovel => @fromBackingInt(@intCast(piece.layer)),
+        .sword => named_as_his(driven.Strips.Layer, piece.layer),
         .door => named_as_his(player_form_zombie_door.Body.Layer, piece.layer),
     };
 }
 
-fn named_as_his(comptime Layer: type, own: u8) Him.Layer {
-    return switch (@as(Layer, @fromBackingInt(@intCast(own)))) {
-        inline else => |named| @field(Him.Layer, @tagName(named)),
+fn named_as_his(comptime Own: type, own: u8) Layer {
+    return switch (@as(Own, @fromBackingInt(@intCast(own)))) {
+        inline else => |named| @field(Layer, @tagName(named)),
     };
 }
 
@@ -261,7 +283,7 @@ pub fn sprite(player: *const Player, placed: layout.Sprite) layout.Sprite {
     const now = shown(player);
     for (Tables.pieces(now.frame())) |piece| {
         if (layer(now, piece) != .body) continue;
-        return flashed(player, placed_piece(piece, at, player.dir == .left));
+        return flashed(player, placed_piece(piece, at, flips(player)));
     }
     unreachable;
 }
@@ -294,4 +316,5 @@ test {
     _ = @import("test_zombie.zig");
     _ = zombie_pack;
     _ = player_form_zombie_door;
+    _ = player_form_zombie_shovel;
 }

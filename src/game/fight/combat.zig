@@ -60,6 +60,7 @@ pub const Weapon = enum(u8) {
     // the zombie's (fight/form/zombie.zig)
     driven,
     door,
+    shovel,
 };
 pub const Arms = std.EnumSet(Weapon);
 

@@ -105,6 +105,13 @@ fn shed(scene: Scene, i: usize, spec: *const Shots.Spec, at: @Vector(2, i32)) vo
 
 const Stop = enum { flying, wall, body };
 
+// a wall, or the zombie's hill, has it
+fn walled(scene: Scene, i: usize) bool {
+    const shots = scene.shots;
+    if (shots.in_mound(i)) return true;
+    return world_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null;
+}
+
 /// what a shot hits, and what stops it
 fn strike(scene: Scene, i: usize) Stop {
     const shots = scene.shots;
@@ -116,15 +123,14 @@ fn strike(scene: Scene, i: usize) Stop {
     }
     if (spec.blast) {
         if (shots.age[i] + 1 >= spec.speeds.len) return .body;
-        const solid = scene.solid;
-        if (world_grid.Tiles.first_solid_in(solid, shots.core(i)) != null) return .wall;
+        if (walled(scene, i)) return .wall;
         return if (target(scene, bounds, shots.struck[i]) != null) .body else .flying;
     }
     if (spec.home.len > 0) {
         strike_returning(scene, i, spec);
         return .flying;
     }
-    if (world_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null) return .wall;
+    if (walled(scene, i)) return .wall;
     if (shots.side[i] == .mob) return if (strike_player(scene, i, spec)) .body else .flying;
 
     // an object or the straw dummy holds the shot as a wall does, a mob is a body
@@ -169,7 +175,7 @@ fn strike(scene: Scene, i: usize) Stop {
 fn strike_returning(scene: Scene, i: usize, spec: *const Shots.Spec) void {
     const shots = scene.shots;
     const out = shots.age[i] < spec.speeds.len;
-    if (out and world_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null) {
+    if (out and walled(scene, i)) {
         shots.rest(i);
         const ground = shots.ground(i);
         scene.parts.burst(spec.shards, ground, spec.glow_z, wall_sparks, 1, 0.8);

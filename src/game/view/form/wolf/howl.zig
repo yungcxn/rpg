@@ -9,8 +9,8 @@ const Player = @import("../../../Player.zig");
 const Howl = @import("../../../system/weapon/Howl.zig");
 const key_bias = @import("../../key_bias.zig");
 
-/// what lies and flies beside his body, his feet at `feet_key` of the order
-pub fn add(sorted: *Sorted, howl: *const Howl, player: *const Player, feet_key: f32) void {
+/// the land he tore and what hangs in the air over it
+pub fn add_field(sorted: *Sorted, howl: *const Howl) void {
     if (!howl.awake) return;
     for (&howl.torn.all) |*mark| {
         const frame = mark.frame() orelse continue;
@@ -29,7 +29,11 @@ pub fn add(sorted: *Sorted, howl: *const Howl, player: *const Player, feet_key: 
         const up: f32 = @floatFromInt(mark.up orelse 0);
         put(sorted, mark, .{ at[0], at[1] - up }, mark.flip, at[1] + key_bias.shot);
     }
-    if (player.drawn_id() != .wolf) return;
+}
+
+/// what hangs at his feet and mouth, his feet at `feet_key` of the order
+pub fn add(sorted: *Sorted, howl: *const Howl, player: *const Player, feet_key: f32) void {
+    if (!howl.awake or player.drawn_id() != .wolf) return;
     const feet = fixed.px_float(player.feet_middle());
     const left = player_form_wolf.mirrored(player);
     for (&howl.at_feet.all) |*mark| {

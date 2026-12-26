@@ -87,6 +87,11 @@ pub fn add(sorted: *Sorted, game: *const Game, feet_key: f32) void {
         };
         vampire_ink.smear(pen, &points, swept);
     }
+}
+
+/// what the rakes left in the foes
+pub fn add_field(sorted: *Sorted, game: *const Game) void {
+    const talons = &game.runs.talons;
     for (talons.marks) |mark| {
         if (!mark.live or game.tick -% mark.tick >= Talons.mark_ticks) continue;
         landed(sorted, game, mark);

@@ -16,6 +16,18 @@ const form_plain = @import("plain.zig");
 
 pub const light = form_plain.light;
 
+/// the water he bows into, and what is left of it after
+pub fn add_field(sorted: *Sorted, game: *const Game) void {
+    const player = &game.player;
+    if (player.form != .pirate) return;
+    if (player.pool.frame()) |frame| {
+        add_pool(sorted, player.pool.dir, frame, player_form_pirate.ground(player.pool.pos));
+    }
+    if (player.mode != .swap) return;
+    const frame = player.mode_ticks / fight_form_pirate.frame_ticks;
+    add_pool(sorted, player.dir, frame, player_form_pirate.ground(player.pos));
+}
+
 pub fn add(
     sorted: *Sorted,
     game: *const Game,
@@ -24,14 +36,9 @@ pub fn add(
     feet_key: f32,
 ) void {
     const player = &game.player;
-    if (player.form != .pirate) return;
-    if (player.pool.frame()) |frame| {
-        add_pool(sorted, player.pool.dir, frame, player_form_pirate.ground(player.pool.pos));
-    }
-    if (player.mode != .swap) return;
+    if (player.form != .pirate or player.mode != .swap) return;
     const frame = player.mode_ticks / fight_form_pirate.frame_ticks;
     const at = feet_of(body);
-    add_pool(sorted, player.dir, frame, at);
 
     if (player.flinching() or frame >= pirate_pack.loose_frames) return;
     const facing: usize = @backingInt(player_form_pirate.facing(player.dir));
@@ -83,6 +90,7 @@ test "the bow under every hat, level and facing: the water all through, the hat 
                 const figure = player_look.sprite(&game.player);
                 var room: Sorted.Buffers(8, 8) = .{};
                 var out = room.sorted();
+                add_field(&out, &game);
                 add(&out, &game, 0, player_look.drawn(&game.player, figure), 0);
                 try t.expect(out.n_ground == 1 and (out.n == 0 or out.n == 2));
                 loose += @intFromBool(out.n == 2);

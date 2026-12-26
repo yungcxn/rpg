@@ -3,10 +3,10 @@ picks (kb/design/forms.txt cyborg) stay, these extend them. Q: the user decides,
 recommendation. The rounds behind it: agent/scratch/research/cyborg-rounds.txt.
 
 what it is: a swordsman whose machine arm holds a flywheel. Cutting winds it, moving keeps it
-turning, cannon and punch throw the whole turn out in one blow; a full blow stalls it, a dash bump
-starts it. Each weapon's heavy leaves a part of him on the field: a ghost that cuts, a ball that
-hangs, an arm that holds. The rule that changes the player: never stand still, be in several places.
-Told to a friend: "I left a cannonball hanging in the air, ran round it and punched it at the crab."
+turning, cannon and punch throw the whole turn out in one blow. Each weapon's heavy leaves a part
+of him on the field: a ghost that cuts, a ball that hangs, an arm that holds. The rule that
+changes the player: never stand still, be in several places. Told to a friend: "I left a
+cannonball hanging in the air, ran round it and punched it at the crab."
 
 state (Q1, r a)
 a) the wheel, 0 to 5: today's charge (arms.charge, charge_at), which no longer dies.
@@ -17,9 +17,6 @@ a) the wheel, 0 to 5: today's charge (arms.charge, charge_at), which no longer d
 - spent: a release of cannon or punch throws it, up to that arm's level (the better of the two caps
   the wheel). A swap keeps it (today it drops to 0): one charge, two ways out, picked at the last
   moment. A tap with a turning wheel fires at its level (settled so far: a tap is level 1), Q1 too.
-- cold: only a full blow (5) stalls it: the arm hangs, plates open, holding winds nothing, taps are
-  level 1. The next dash or lance bump starts it at level 1, else 3 s of standing do. A morph starts
-  cold, so the first dash teaches it.
 - seen: a sand hub in the shoulder plate, 5 px, one bright notch stepping round (every 8, 6, 4, 3, 2
   ticks); from level 2 a plate a level lifts 1 px, the gap lit in the level's settled ramp; from 4
   the cape stands off his back. No bar, no pips, no growth.
@@ -43,17 +40,10 @@ saber, the runner: many small cuts, always moving, winds the wheel
 
 cannon, the setter: slow and heavy, shapes the field
 - light tap and hold: 5 levels as settled.
-- the ball can be struck (Q4, r yes): a punch skips its slow part, top speed at once along his
-  facing, one mob more pierced. A saber cut splits it: 2 pieces, 3 from level 3, at 5 the moons fly
-  off too, 30 degrees apart, the damage shared. A ball just fired is for the skilled (on paper level
-  3 gives 3 ticks, 4 gives 6, 5 gives 9) and needs the swap let in from the release's cancel_from
-  (today only when free); levels 1 and 2 are gone too fast.
 - heavy (Q5, r a): a) the hung shot: the ball stays 16 px ahead, turning, lighting the ground, 4 s,
   blinking in the last; it hurts what walks into it, once; struck, it flies where he faces. One at a
   time, unstruck it bursts small. b) backblast: fired behind him, thrown ahead 20 to 90 px by level.
   c) nothing, the user's own word (12-06, "like cyborg projectiles").
-- the wind is real (Q6, r yes): from level 3 the streaks pull light kinds (grazer, collie, kite) and
-  loose scrap half a px a tick inside the drawn cone, right into the blast.
 
 punch, the breaker: one committed blow, close, spends the wheel
 - light tap and hold: the lunge, 5 levels, rock tiers at 1, 3, 5, as settled.
@@ -76,13 +66,10 @@ mechanics only he has
 
 effects, light, sound: one special thing a move, drawn and outlined shapes, no lone px
 - wheel: a hum in five low steps, a ratchet tick as a level is reached (no whine: 12-07 "quiking"),
-  slower and slower clacks as it runs down. Cold: two flat steam plumes, snow over sky, lying back
-  along his run; the start two coughs of soot and a red lens blink.
+  slower and slower clacks as it runs down.
 - ghost: only the ribbon's rim, its swish drier and lower each. Circuit: three forked arcs, one tick
   of dithered snow, the grass in it pressed outward; a relay clack a corner, one breaker thump.
-- ball struck: flat as a disc on the fist for 2 ticks, a ring of air left standing, a furrow in the
-  grass, an iron bell. Cut: a bright seam, the halves roll apart, cracking glass. Hung: grass and
-  leaves circle it, a slow beating hum.
+- ball hung: grass and leaves circle it, a slow beating hum.
 - pile driver: a sleeve in the forearm slides, each stroke a slab of dust out of the mob's far side;
   piston chunks, each deeper, the last a boom. The arm: knuckles scuttling home.
 
@@ -109,13 +96,8 @@ subjobs, in build order (id | title | notes)
 - cyborg-wheel | a wheel in the arm: cuts wind it, motion keeps it, a swap keeps the charge | before
   cyborg-cannon-game: charge_step, swap; replaces the heat gauge | hub, lifted plates and hum per
   level; tests: feed, keep, run down
-- cyborg-cold-start | a full blow stalls the arm, a dash bump starts it | after cyborg-wheel
-- cyborg-ball-struck | his own cannonball can be punched faster or cut into pieces | extends
-  cyborg-cannon-game; a player's blow on a Shots kind, swap from cancel_from
-- cyborg-ball-hung | the cannon's heavy hangs the ball in the air until he strikes it | after
-  cyborg-ball-struck; its own light, one at a time, 4 s
-- cyborg-wind-pull | the wind drawn into the charging cannon really pulls light mobs | extends
-  cyborg-cannon-game; the pull is the drawn cone
+- cyborg-ball-hung | the cannon's heavy hangs the ball in the air until he strikes it |
+  its own light, one at a time, 4 s
 - cyborg-pile-driver | the punch pumps a stroke a level into what it hits, the last one throws |
   extends cyborg-punch-game and its rock tiers; one stop a move
 - cyborg-ghost-cut | the saber's heavy: ghosts left by dashes cut along, one more a level | extends

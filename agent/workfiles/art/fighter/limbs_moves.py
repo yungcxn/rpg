@@ -19,8 +19,8 @@ B = dict(                                            # set b: never both feet st
     elbow=dict(hit=Pose(sink=1, lean=.62, near=(-10, -13), far=(9, -17), elbow=(1, -1), view='right', front=(0, 1, 1, 1), feet=((-9, -5), (2, -3))), wind=TALL.but(sink=-2, lean=-.2, near=(-11, -15), far=(5, -25), feet=((-6, -4), (5, -6))), push=(.7, 0, 0, 24, 0), ang=40, up=11, lift=5, fx=lambda F, k: F.arc((2, -11), 17, -120, -120 + 135 * k, 11, teeth=4)),
     heel=dict(hit=Pose(sink=0, lean=-.6, view='up', near=(-12, -9), far=(-2, -15), feet=((-2, -6), (19, -10)), front=(0, 0, 0, 1)), wind=TALL.but(sink=1, view='down', near=(-9, -10), far=(6, -10), feet=((-4, -3), (4, -4))), mid=Pose(view='left', near=(-8, -10), far=(5, -10), feet=((-3, -4), (5, -6))), push=(1.5, 0, 2.6, 26, -9), ang=0, up=9, lift=8, fx=lambda F, k: F.arc((1, -10), 22, 178, 178 + 178 * k, 12, teeth=5, flat=.4)),
     head=dict(hit=Pose(sink=1, lean=.75, head=(6, 2), near=(-15, -10), far=(-11, -14), feet=((-16, -5), (-9, -2))), wind=TALL.but(sink=-1, lean=-.3, near=(-13, -15), far=(9, -18), feet=((-8, -3), (3, -5))), push=(1.6, 0, 2.2, 28, -8), ang=0, up=7, lift=4, fx=lambda F, k: F.arc((6, -8), 15, -160, -160 + 150 * k, 11, teeth=4)))
-JOINT = dict(fist=lambda m: m.handat[0], elbow=lambda m: m.elbow[1], shin=lambda m: m.footat[0], heel=lambda m: m.footat[1], head=lambda m: (m.head[0] + 5, m.head[1] - 2))
-PAD = dict(fist=3, elbow=2, shin=2, heel=2, head=3)
+JOINT = dict(fist=lambda m: m.handat[0], elbow=lambda m: m.elbow[1], shin=lambda m: m.footat[0], heel=lambda m: m.footat[1], head=lambda m: (m.head[0] + 5, m.head[1] - 2), knee=lambda m: m.kneeat[0])
+PAD = dict(fist=3, elbow=2, shin=2, heel=2, head=3, knee=3)
 def gap(me, f, pose, limb, touch=2): return (f.x - me.x) * me.f - f.w * 1.15 + touch - JOINT[limb](Man(me.look, pose))[0] - PAD[limb]      # how far he has to go for that limb to touch
 class Fighter(Five):
     def __init__(s, c, x, y, level, bounce=0): super().__init__(c, x, y, level); s.lit_ = []; s.one = None; s.bounce = bounce
@@ -169,7 +169,7 @@ def rise(c, me, foes, high=30, n=10, spins=True, fire=None, load=8, crouch=None)
     for f in foes: f.hit(0, 0, 1, 40, 0); f.grip = True; f.flash = 1
     burst(c, me, f0, 19, -65, .95, 2); c.stop = 4; l0 = me.lift; x0 = me.x; me.smear = ''
     for i in range(n):
-        k = EASE['out']((i + 1) / n); v = TURN[(i // 2) % 4] if spins and i < 8 else 'right'; me.p = UP0.mix(UP, min(1, k * 1.4)).but(view=v); me.lift = lerp(l0, high, k); me.x = x0 + 5 * k * me.f; [lifted(me, f, min(1, k * 1.2), 18 + 9 * j, 21 + 9 * j) for j, f in enumerate(foes)]; me.smear = 'n' if i < 3 else ''; yield
+        k = EASE['out']((i + 1) / n); v = ('down', 'left', 'up')[i // 2] if spins and i < 6 else 'right'; me.p = UP0.mix(UP, min(1, k * 1.4)).but(view=v); me.lift = lerp(l0, high, k); me.x = x0 + 5 * k * me.f; [lifted(me, f, min(1, k * 1.2), 18 + 9 * j, 21 + 9 * j) for j, f in enumerate(foes)]; me.smear = 'n' if i < 3 else ''; yield
     for f in foes: f.grip = None; f.stunned = 40; f.vx, f.vu, f.spin = .75 * me.f, 2.2, 12 * me.f
     me.gear.focus = None
     return st
@@ -196,7 +196,7 @@ def meteor(c, me, f):                                # at the top he turns over 
     def alone():                                     # it goes down alone; what bursts opens beyond it, away from him
         for i in range(6): k = EASE['into']((i + 1) / 6); f.lift = h * (1 - k); f.turn = 180; f.x += .8 * me.f; yield
         f.grip = None; f.lift = 0; f.vu = 0; X = f.x; mark(c, crackle(1.25), X - 2 * me.f, me.y + 1, 44, me.f); c.thud(X, me.y, 1.6); c.jolt = 6; c.stop = 3; each(c, 14, lambda sc, k: lay_(sc, I(splash(k * .8 + 1, 3, 33)), X + 14 * me.f, me.y - 2, 0, me.f, -.7)); smash(c, f, 2.2, 14, .9 * me.f)
-    c.go(alone()); yield from me.play(Key(D.but(sink=0), 3, -1)); me.gear.focus = None; yield from kneel(c, me, 20, 9, 8)
+    c.go(alone()); yield from me.play(Key(D.but(sink=0), 3, -1)); me.gear.focus = None; yield from kneel(c, me, 20, 9, 5)
 # ---- set b
 def hop_(c, me, limb, n, frm=None):                   # the one fire leaves its limb (or a foe) and lands on the limb that strikes next, a size bigger
     old = me.one; size = min(5 if me.level == 3 else 4 if me.level == 2 else 3, (old[1] + 1) if old else 1); me.one = (limb, size)
@@ -227,7 +227,7 @@ def thrown(c, me, foes, pip=0, on=None, reach_=120, stay=0, sp=3.4):   # held li
     W, H = dict(fist=(WIND['fist'], A['fist']['hit']), heel=(B['shin']['wind'], Pose(sink=5, lean=-.3, near=(-13, -3), far=(3, -11), feet=((-4, 0), (18, -1)), front=(1, 0, 1, 1))), elbow=(WIND['elbow'], A['elbow']['hit']))[{'shin': 'heel', 'head': 'fist'}.get(limb, limb)]
     keys.press('light', 1); yield from me.play(Key(W, 8, 0, 'both'), Key(W.but(sink=W.sink + 1), 2)); keys.stage(1); keys.let('light'); yield from me.play(Key(H, 2, 4, 'snap', dict(fist='n', head='n', elbow='').get(limb, 'F'))); me.gear.fire.clear(); me.one = None; f0 = me.f; up = 0 if kind is runner else 11
     def go():
-        x = me.x + 24 * f0; k = 0; got = []; x1 = x + reach_ * f0
+        x = me.x + (24 if kind is not fan else 16) * f0; k = 0; got = []; x1 = x + (reach_ if kind is not fan else 44) * f0
         while (x1 - x) * f0 > 0:
             end = max(0, 1 - (x1 - x) * f0 / 24); each(c, 1, lambda sc, _, x=x, k=k, end=end: lay_(sc, I(kind(k, size, me.level) if end <= 0 else kind(k, size, me.level, end * .9)), x, me.y, up, f0, .5)); x += sp * f0; k += 1
             if kind is runner and k % 3 == 0: mark(c, burnt(-.5, k), x - 6 * f0, me.y + 1, 40)
@@ -235,6 +235,23 @@ def thrown(c, me, foes, pip=0, on=None, reach_=120, stay=0, sp=3.4):   # held li
                 if f not in got and not f.hidden and (f.x - x) * f0 < f.w * .6 + 6: got.append(f); (on or (lambda f: (f.hit(1.8 * f0, 0, 2.8, 26, 8 * f0), alight(c, f, 2, 40, me.level))))(f); f.flash = 1; star(c, f.x - 6 * f0, f.y, f.lift + 9, .8, 0, 'Wso', spikes=5); c.stop = 1; x1 = x if stay else x1
             yield
     c.go(go()); yield from me.play(Key(H, 3, 1), Key(H.but(sink=H.sink + .5), 8))
+KNEE = Pose(sink=-3, lean=-.12, near=(-13, -10), far=(7, -17), feet=((9, -6), (-5, 1)), knee=(1, -1))
+def climb(c, me, foes, high=28, n=9):                # b's held heavy: the one fire climbs him, a stage a joint: the heel drives him off the ground, the knee takes the foe along, the fist sends it up
+    C = Pose(sink=6, lean=.22, near=(-11, -6), far=(9, -9), feet=((-9, 0), (7, 0))); f0 = foes[0]; hop_(c, me, 'heel', 4); me.gear.focus = 'heel'; yield from me.play(Key(C, 6)); keys.stage(1); yield from me.play(Key(C.but(sink=7), 3)); keys.let('heavy')
+    lv = me.level; f = me.f; x0 = me.x; each(c, 13, lambda sc, k: lay_(sc, I(splash(k * .9, lv, 13 + 3 * lv)), x0 + 2 * f, me.y - 1, 0, f, -.8)); c.thud(x0, me.y, 1); mark(c, burnt(4), x0, me.y + 1, 40)
+    def left(size, dx, up, wait=0): x = me.x + dx * f; each(c, 12, lambda sc, k: lay_(sc, I(licks(size, k, -96, 2, lv, 1, max(0, k - 2) / 9)), x, me.y, up + k * .5, f, -.7), wait)        # what the fire leaves in the air where a joint was
+    hop_(c, me, 'knee', 2); g = max(-6, min(16, gap(me, f0, KNEE, 'knee', 3))); yield from me.play(Key(KNEE, 3, g, 'snap', 'N', lift=8)); keys.stage(2); me.gear.focus = 'knee'
+    for j, q in enumerate(foes): q.hit(0, 0, 1, 40, 0, size=.7); q.grip = True; q.flash = 1; q.x = me.x + f * (q.w + 10 + 13 * j)
+    kn = lambda: me.spot('knee'); each(c, 8, lambda sc, k: lay_(sc, I(licks(2 + (lv > 1), k, -112, 3, lv, min(1, .7 + k * .2), max(0, k - 4) / 5)), kn()[0] - 1 * f, me.y, kn()[2] + 1, f, .7)); burst(c, me, f0, 10, -40, .7, 2); yield; c.stop = 2; l1 = [q.lift for q in foes]
+    for i in range(4): me.p = KNEE.but(sink=-3 - i * .4); me.lift = 8 + i * 1.4; [setattr(q, 'lift', lerp(l, me.lift + 2 + 8 * j, (i + 1) / 4)) for j, (q, l) in enumerate(zip(foes, l1))]; yield
+    left(min(4, 1 + lv), 0, me.lift + 3); hop_(c, me, 'fist', 2); yield from me.play(Key(UP0.but(near=(4, -8), feet=((-7, 0), (4, -3))), 2, 0, 'both')); yield from me.play(Key(UP0, 2, 2, 'snap', 'n', lift=me.lift + 3)); keys.stage(3); me.gear.focus = 'fist'
+    [(setattr(q, 'flash', 1), setattr(q, 'hits', q.hits + 1)) for q in foes]; burst(c, me, f0, f0.lift + 7, -65, 1, 2); c.stop = 3; l0 = me.lift; X = me.x; P0 = me.p; at = [(q.x, q.lift) for q in foes]; left(min(4, 2 + lv), -2, me.lift + 12, 3); yield
+    for i in range(n):
+        k = EASE['out']((i + 1) / n); me.p = P0.mix(UP, min(1, k * 1.4)); me.lift = lerp(l0, high, k); me.x = X + 5 * k * f; me.smear = 'n' if i < 3 else ''
+        for j, q in enumerate(foes): z = min(1, k * 1.2); q.x = lerp(at[j][0], me.x + (18 + 9 * j) * f, z); q.lift = lerp(at[j][1], me.lift + 21 + 9 * j, z)
+        yield
+    for q in foes: q.grip = None; q.stunned = 40; q.vx, q.vu, q.spin = .75 * f, 2.2, 12 * f
+    me.gear.focus = None
 def sailed(c, me, size):
     def fire(st):
         def d(sc, k):

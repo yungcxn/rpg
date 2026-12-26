@@ -583,9 +583,10 @@ design forms: the user's decisions on the forms (morphs)
   first shown, no longest way between two bites (seen side by side, his wish for one is off); hag
   Nobody Is In It, the empty veil walks and nothing is drawn on a mob; imp Over His Shoulder, the
   tail the alien's own. All 25 shapes stand. Details: plans/form-alien.txt.
-  The player is seen through whatever stands before him, always, by one generic way (the user
-  2026-12-26, asked as possible or not): the look is the Lure's beast page 5 c, outline and eyes.
-  "only the player himself" (q and a 2026-12-26): no mob, helper or thrown thing shows through.
+  The Lure alone is seen through whatever stands before him, always: his own gimmick, no other
+  alien, form or the man (the user 2026-12-26, after the generic one for all was shown: "only ...
+  on the lampfish-like alien as a special gimmick"). The look exactly as in the picked preview,
+  outline and eyes (art/picks/alien-lure-beast-through-2.png). Mobs, helpers, thrown things: never.
   Imp's tail: the alien's own. Held heavy: the bird with the vulture in hand, else the row of all.
   Decided on page 7 (the user 2026-12-26): the Star-ring's picture is Night in a stone; his change
   is Reached For, for all seven bodies: a seam in the air behind him, the arms he is about to have

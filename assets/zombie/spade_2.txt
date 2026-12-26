@@ -1,0 +1,951 @@
+body 0 905 182 38 28
+body 1 774 110 24 35
+body 2 125 323 53 13
+body 3 765 266 30 20
+body 4 483 66 32 41
+body 5 553 287 52 17
+body 6 981 182 32 28
+body 7 372 182 21 30
+body 8 407 148 17 33
+body 9 499 148 34 32
+body 10 717 213 50 25
+body 11 178 323 53 13
+body 12 809 287 42 17
+body 13 591 266 36 20
+body 14 421 110 22 36
+body 15 301 110 17 37
+body 16 355 148 26 33
+body 17 812 213 40 25
+body 18 614 306 53 14
+body 19 356 266 52 20
+body 20 171 148 46 33
+body 21 853 66 35 38
+body 22 231 323 53 13
+body 23 761 287 48 17
+body 24 465 110 21 36
+body 25 486 110 21 36
+body 26 595 110 38 35
+body 27 213 213 50 26
+body 28 820 266 52 19
+body 29 733 266 32 20
+body 30 332 287 42 18
+body 31 0 323 48 14
+body 32 458 148 41 32
+body 33 424 148 17 33
+body 34 105 182 29 31
+body 35 618 66 34 40
+body 36 777 66 41 39
+body 37 762 148 47 31
+body 38 11 306 53 16
+body 39 847 241 47 21
+body 40 798 110 23 35
+body 41 0 110 19 38
+body 42 809 148 47 31
+body 43 652 66 34 40
+body 44 247 110 18 37
+body 45 597 213 38 26
+body 46 667 306 53 14
+body 47 0 66 37 44
+body 48 122 287 21 19
+body 49 543 241 51 22
+body 50 416 306 43 15
+body 51 894 241 47 21
+body 52 767 213 45 25
+body 53 553 213 44 26
+body 54 47 287 46 19
+body 55 375 241 40 23
+body 56 507 110 21 36
+body 57 709 110 33 35
+body 58 528 241 15 23
+body 59 80 266 36 21
+body 60 106 110 16 38
+body 61 893 287 40 17
+body 62 38 110 17 38
+body 63 633 110 38 35
+body 64 136 213 16 28
+body 65 957 110 40 34
+body 66 457 323 11 10
+body 67 503 323 5 4
+body 68 294 182 42 30
+body 69 334 241 41 23
+body 70 117 306 43 16
+body 71 374 287 42 18
+body 72 852 213 40 25
+body 73 37 66 27 44
+body 74 895 0 26 45
+body 75 973 0 24 45
+body 76 129 66 27 43
+body 77 567 148 32 32
+body 78 193 306 29 16
+body 79 415 241 34 23
+body 80 161 287 15 19
+body 81 37 148 34 34
+body 82 152 213 18 27
+body 83 671 0 29 47
+body 84 289 266 18 21
+body 85 276 0 21 52
+body 86 240 306 15 16
+body 87 403 0 24 51
+body 88 113 323 8 14
+body 89 475 323 5 8
+body 90 352 0 26 51
+body 91 751 66 26 40
+body 92 818 66 27 39
+body 93 872 266 52 19
+body 94 19 241 50 24
+body 95 263 213 50 26
+body 96 721 182 49 28
+body 97 594 241 51 22
+body 98 41 266 39 21
+body 99 408 266 51 20
+body 100 566 306 15 15
+body 101 188 213 16 27
+body 102 0 241 19 25
+body 103 217 148 46 33
+body 104 143 287 18 19
+body 105 200 182 47 30
+body 106 433 323 12 10
+body 107 496 323 7 5
+body 108 605 287 52 17
+body 109 720 306 53 14
+body 110 0 182 35 31
+body 111 923 66 32 38
+body 112 983 66 23 38
+body 113 336 182 36 30
+body 114 933 287 39 17
+body 115 547 66 31 41
+body 116 627 148 27 32
+body 117 958 213 31 25
+body 118 535 306 31 15
+body 119 981 148 36 31
+body 120 832 0 29 46
+body 121 297 0 19 52
+body 122 551 266 40 20
+body 123 284 323 53 13
+body 124 372 66 39 41
+body 125 0 148 37 34
+body 126 459 306 38 15
+body 127 493 0 24 50
+body 128 208 66 32 42
+body 129 335 110 43 36
+body 130 686 66 34 40
+body 131 940 148 41 31
+body 132 509 266 42 20
+body 133 497 306 38 15
+body 134 116 266 36 21
+body 135 578 66 40 40
+body 136 867 110 45 34
+body 137 160 306 33 16
+body 138 60 213 26 28
+body 139 624 0 16 48
+body 140 118 0 16 53
+body 141 378 0 25 51
+body 142 517 0 29 49
+body 143 640 0 31 47
+body 144 735 0 33 46
+body 145 700 0 35 46
+body 146 1008 287 13 17
+body 147 427 0 23 51
+body 148 268 266 21 21
+body 149 150 0 15 53
+body 150 450 66 33 41
+body 151 359 66 13 42
+body 152 100 66 29 43
+body 153 0 0 16 66
+body 154 411 66 39 41
+body 155 204 213 9 27
+body 156 468 323 7 8
+body 157 210 110 37 37
+body 158 671 110 38 35
+body 159 35 182 35 31
+body 160 530 182 37 29
+body 161 48 0 18 53
+body 162 84 0 17 53
+body 163 607 0 17 48
+body 164 265 110 18 37
+body 165 19 110 19 38
+body 166 708 148 18 32
+body 167 726 148 18 32
+body 168 174 66 17 43
+body 169 0 306 7 17
+body 170 101 0 17 53
+body 171 113 241 12 24
+body 172 66 0 18 53
+body 173 307 266 17 21
+body 174 706 182 15 29
+body 175 86 213 26 28
+body 176 435 182 9 30
+body 177 176 287 7 19
+body 178 69 241 23 24
+body 179 508 323 3 3
+body 180 112 213 24 28
+body 181 635 182 24 29
+body 182 654 148 27 32
+body 183 381 148 26 33
+body 184 310 306 53 15
+body 185 64 66 36 43
+body 186 335 0 17 52
+body 187 316 0 19 52
+body 188 861 0 34 45
+body 189 912 110 45 34
+body 190 247 182 47 30
+body 191 770 182 49 28
+body 192 313 213 50 26
+body 193 378 110 43 36
+body 194 972 287 21 17
+body 195 768 0 33 46
+body 196 627 266 36 20
+body 197 194 0 13 53
+body 198 137 241 62 23
+body 199 207 0 69 52
+body 200 924 266 52 19
+body 201 572 0 35 48
+body 202 125 241 12 24
+body 203 486 323 10 5
+body 204 657 287 52 17
+body 205 773 306 53 14
+body 206 599 148 28 32
+body 207 821 110 23 35
+body 208 645 241 51 22
+body 209 989 213 21 25
+body 210 830 241 17 22
+body 211 283 110 18 37
+body 212 134 182 29 31
+body 213 856 148 42 31
+body 214 302 66 21 42
+body 215 191 66 17 43
+body 216 318 110 17 37
+body 217 813 266 7 20
+body 218 289 306 9 16
+body 219 268 306 11 16
+body 220 134 0 16 53
+body 221 279 306 10 16
+body 222 305 306 5 16
+body 223 7 306 4 17
+body 224 33 0 15 54
+body 225 795 266 10 20
+body 226 393 182 21 30
+body 227 667 213 26 26
+body 228 693 213 18 26
+body 229 699 266 34 20
+body 230 104 323 9 14
+body 231 515 66 32 41
+body 232 287 287 45 18
+body 233 941 241 46 21
+body 234 819 182 43 28
+body 235 862 182 43 28
+body 236 199 241 45 23
+body 237 851 287 42 17
+body 238 0 266 41 21
+body 239 222 306 18 16
+body 240 711 213 6 26
+body 241 170 213 18 27
+body 242 845 66 8 39
+body 243 156 66 18 43
+body 244 190 182 10 31
+body 245 805 266 8 20
+body 246 121 323 4 14
+body 247 610 306 4 15
+body 248 16 0 17 54
+body 249 298 306 7 16
+body 250 993 287 15 17
+body 251 91 323 13 14
+body 252 801 0 31 46
+body 253 480 323 6 6
+body 254 798 241 32 22
+body 255 720 66 31 40
+body 256 546 0 26 49
+body 257 472 0 21 51
+body 258 92 241 21 24
+body 259 32 213 28 28
+body 260 450 0 22 51
+body 261 242 266 26 21
+body 262 165 0 15 53
+body 263 581 306 15 15
+body 264 180 0 14 53
+body 265 596 306 8 15
+body 266 604 306 6 15
+body 267 255 306 13 16
+body 268 449 241 33 23
+body 269 93 287 29 19
+body 270 445 323 12 10
+body 271 459 266 50 20
+body 272 533 148 34 32
+body 273 696 241 51 22
+body 274 363 213 50 26
+body 275 263 148 46 33
+body 276 122 110 44 37
+body 277 240 66 31 42
+body 278 921 0 26 45
+body 279 323 66 18 42
+body 280 341 66 18 42
+body 281 947 0 26 45
+body 282 271 66 31 42
+body 283 888 66 35 38
+body 284 166 110 44 37
+body 285 309 148 46 33
+body 286 413 213 50 26
+body 287 747 241 51 22
+body 288 709 287 52 17
+body 289 826 306 53 14
+body 290 337 323 48 13
+body 291 48 323 43 14
+body 292 416 287 42 18
+body 293 152 266 30 21
+body 294 482 241 23 23
+body 295 324 266 16 21
+body 296 340 266 16 21
+body 297 505 241 23 23
+body 298 182 266 30 21
+body 299 663 266 36 20
+body 300 458 287 42 18
+body 301 385 323 48 13
+body 302 683 182 23 29
+body 303 163 182 27 31
+body 304 212 266 30 21
+body 305 892 213 33 25
+body 306 635 213 32 26
+body 307 0 213 32 28
+body 308 55 110 17 38
+body 309 567 182 37 29
+body 310 549 110 46 35
+body 311 139 148 32 34
+body 312 71 148 34 34
+body 313 500 287 53 17
+body 314 681 148 27 32
+body 315 955 66 28 38
+body 316 363 306 53 15
+body 317 879 306 53 14
+body 318 943 182 38 28
+body 319 463 213 45 26
+body 320 976 266 47 19
+body 321 932 306 53 14
+body 322 183 287 52 18
+body 323 508 213 45 26
+body 324 70 182 35 31
+body 325 414 182 21 30
+body 326 744 148 18 32
+body 327 659 182 24 29
+body 328 604 182 31 29
+body 329 925 213 33 25
+body 330 444 182 43 29
+body 331 244 241 45 23
+body 332 235 287 52 18
+body 333 64 306 53 16
+body 334 898 148 42 31
+body 335 742 110 32 35
+body 336 443 110 22 36
+body 337 72 110 17 38
+body 338 89 110 17 38
+body 339 528 110 21 36
+body 340 844 110 23 35
+body 341 289 241 45 23
+body 342 487 182 43 29
+body 343 105 148 34 34
+body 344 441 148 17 33
+body 345 0 287 47 19
+idle down 0 ticks 144 at shovel:0,88,111
+idle up 0 ticks 144 at ushovel:1,91,90
+idle right 0 ticks 144 at shovel:2,93,109
+walk down 0 ticks 2 go 1.0 at shovel:0,88,111
+walk down 1 ticks 2 go 2.0 at shovel:0,88,111
+walk down 2 ticks 2 go 2.0 at shovel:0,88,111
+walk down 3 ticks 2 go 2.0 at shovel:0,88,111
+walk down 4 ticks 2 go 2.0 at shovel:0,88,111
+walk down 5 ticks 2 go 2.0 at shovel:0,88,111
+walk down 6 ticks 2 go 1.0 at shovel:0,88,112
+walk down 7 ticks 2 go 2.0 at shovel:0,88,112
+walk down 8 ticks 2 go 1.0 at shovel:0,88,112
+walk down 9 ticks 2 go 2.0 at shovel:0,88,111
+walk down 10 ticks 2 go 1.0 at shovel:0,88,111
+walk down 11 ticks 2 go 2.0 at shovel:0,88,111
+walk up 0 ticks 2 go 1.0 at ushovel:1,91,90
+walk up 1 ticks 2 go 2.0 at ushovel:1,91,90
+walk up 2 ticks 2 go 2.0 at ushovel:1,91,90
+walk up 3 ticks 2 go 2.0 at ushovel:1,91,90
+walk up 4 ticks 2 go 2.0 at ushovel:1,91,90
+walk up 5 ticks 2 go 2.0 at ushovel:1,91,90
+walk up 6 ticks 2 go 1.0 at ushovel:1,91,91
+walk up 7 ticks 2 go 2.0 at ushovel:1,91,91
+walk up 8 ticks 2 go 1.0 at ushovel:1,91,91
+walk up 9 ticks 2 go 2.0 at ushovel:1,91,90
+walk up 10 ticks 2 go 1.0 at ushovel:1,91,90
+walk up 11 ticks 2 go 2.0 at ushovel:1,91,90
+walk right 0 ticks 2 go 1.0 at shovel:2,93,109
+walk right 1 ticks 2 go 2.0 at shovel:2,93,109
+walk right 2 ticks 2 go 2.0 at shovel:2,93,109
+walk right 3 ticks 2 go 2.0 at shovel:2,93,109
+walk right 4 ticks 2 go 2.0 at shovel:2,93,109
+walk right 5 ticks 2 go 2.0 at shovel:2,93,109
+walk right 6 ticks 2 go 1.0 at shovel:2,93,110
+walk right 7 ticks 2 go 2.0 at shovel:2,93,110
+walk right 8 ticks 2 go 1.0 at shovel:2,93,110
+walk right 9 ticks 2 go 2.0 at shovel:2,93,109
+walk right 10 ticks 2 go 1.0 at shovel:2,93,109
+walk right 11 ticks 2 go 2.0 at shovel:2,93,109
+run down 0 ticks 2 go 3.0 at ushovel:3,76,103
+run down 1 ticks 2 go 3.0 at ushovel:3,76,103
+run down 2 ticks 2 go 3.0 at ushovel:3,76,103
+run down 3 ticks 2 go 3.0 at ushovel:3,76,103
+run down 4 ticks 2 go 3.0 at ushovel:3,76,103
+run down 5 ticks 2 go 4.0 at ushovel:3,76,103
+run down 6 ticks 2 go 3.0 at ushovel:3,76,103
+run down 7 ticks 2 go 3.0 at ushovel:3,76,103
+run down 8 ticks 2 go 3.0 at ushovel:3,76,103
+run up 0 ticks 2 go 3.0 at shovel:4,102,112
+run up 1 ticks 2 go 3.0 at shovel:4,102,112
+run up 2 ticks 2 go 3.0 at shovel:4,102,112
+run up 3 ticks 2 go 3.0 at shovel:4,102,112
+run up 4 ticks 2 go 3.0 at shovel:4,102,112
+run up 5 ticks 2 go 4.0 at shovel:4,102,112
+run up 6 ticks 2 go 3.0 at shovel:4,102,112
+run up 7 ticks 2 go 3.0 at shovel:4,102,112
+run up 8 ticks 2 go 3.0 at shovel:4,102,112
+run right 0 ticks 2 go 3.0 at ushovel:5,60,114
+run right 1 ticks 2 go 3.0 at ushovel:5,61,114
+run right 2 ticks 2 go 3.0 at ushovel:5,61,114
+run right 3 ticks 2 go 3.0 at ushovel:5,61,114
+run right 4 ticks 2 go 3.0 at ushovel:5,60,114
+run right 5 ticks 2 go 4.0 at ushovel:5,60,114
+run right 6 ticks 2 go 3.0 at ushovel:5,59,114
+run right 7 ticks 2 go 3.0 at ushovel:5,59,114
+run right 8 ticks 2 go 3.0 at ushovel:5,59,114
+run_in down 0 ticks 2 go 3.0 at shovel:6,90,111
+run_in down 1 ticks 2 go 3.0 at shovel:7,93,111
+run_in down 2 ticks 2 go 3.0 at shovel:8,89,110
+run_in down 3 ticks 2 go 3.0 at shovel:9,76,109
+run_in down 4 ticks 2 go 3.0 at shovel:10,62,110
+run_in down 5 ticks 2 go 4.0 at ushovel:11,60,112
+run_in down 6 ticks 2 go 3.0 at ushovel:12,67,105
+run_in down 7 ticks 2 go 3.0 at ushovel:13,72,103
+run_in down 8 ticks 2 go 3.0 at ushovel:3,76,103
+run_in up 0 ticks 2 go 3.0 at ushovel:14,92,89
+run_in up 1 ticks 2 go 3.0 at ushovel:15,99,89
+run_in up 2 ticks 2 go 3.0 at ushovel:16,100,93
+run_in up 3 ticks 2 go 3.0 at ushovel:17,97,101
+run_in up 4 ticks 2 go 3.0 at ushovel:18,95,112
+run_in up 5 ticks 2 go 4.0 at shovel:19,96,114
+run_in up 6 ticks 2 go 3.0 at shovel:20,98,112
+run_in up 7 ticks 2 go 3.0 at shovel:21,101,112
+run_in up 8 ticks 2 go 3.0 at shovel:4,102,112
+run_in right 0 ticks 2 go 3.0 at shovel:22,93,110
+run_in right 1 ticks 2 go 3.0 at shovel:23,94,111
+run_in right 2 ticks 2 go 3.0 at shovel:0,95,109
+run_in right 3 ticks 2 go 3.0 at shovel:24,99,108
+run_in right 4 ticks 2 go 3.0 at shovel:25,89,109
+run_in right 5 ticks 2 go 4.0 at shovel:26,74,109
+run_in right 6 ticks 2 go 3.0 at shovel:27,63,112
+run_in right 7 ticks 2 go 3.0 at ushovel:28,59,113
+run_in right 8 ticks 2 go 3.0 at ushovel:5,59,114
+run_out down 0 ticks 2 go 4.0 at ushovel:29,75,106
+run_out down 1 ticks 2 go 1.0 at ushovel:30,67,108
+run_out down 2 ticks 2 at ushovel:31,63,113
+run_out down 3 ticks 2 at shovel:5,60,116
+run_out down 4 ticks 2 at shovel:32,69,112
+run_out down 5 ticks 2 go 1.0 at shovel:33,90,112
+run_out down 6 ticks 2 at shovel:34,90,112
+run_out down 7 ticks 4 at shovel:0,88,112
+run_out down 8 ticks 10 at shovel:0,88,111
+run_out up 0 ticks 2 go 4.0 at shovel:35,101,109
+run_out up 1 ticks 2 go 1.0 at shovel:36,100,108
+run_out up 2 ticks 2 at shovel:37,98,110
+run_out up 3 ticks 2 at shovel:38,96,114
+run_out up 4 ticks 2 at ushovel:39,96,103
+run_out up 5 ticks 2 go 1.0 at ushovel:40,101,91
+run_out up 6 ticks 2 at ushovel:41,94,88
+run_out up 7 ticks 12 at ushovel:1,91,89
+run_out up 8 ticks 2 at ushovel:1,91,90
+run_out right 0 ticks 2 go 4.0 at ushovel:28,64,114
+run_out right 1 ticks 2 go 1.0 at shovel:10,68,113
+run_out right 2 ticks 2 at shovel:42,71,111
+run_out right 3 ticks 2 at shovel:43,81,109
+run_out right 4 ticks 2 at shovel:44,101,110
+run_out right 5 ticks 2 go 1.0 at shovel:45,97,109
+run_out right 6 ticks 2 at shovel:46,94,111
+run_out right 7 ticks 8 at shovel:2,94,109
+run_out right 8 ticks 6 at shovel:2,93,109
+tired down 0 ticks 72 at shovel:47,88,110
+tired up 0 ticks 72 at ushovel:48,93,102
+tired right 0 ticks 72 at shovel:49,95,111
+light down 0 ticks 2 go -1.0 at shovel:50,87,110
+light down 1 ticks 2 at shovel:51,86,101
+light down 2 ticks 2 at shovel:52,86,98
+light down 3 ticks 2 at shovel:53,86,97
+light down 4 ticks 2 at shovel:53,86,97
+light down 5 ticks 2 at shovel:53,86,97
+light down 6 ticks 2 at shovel:54,86,103
+light down 7 ticks 2 go 2.0 at shovel:55,87,110
+light down 8 ticks 4 go 2.0 hit dig at shovel:56,92,107
+light down 9 ticks 2 go 2.0 at shovel:57,88,106
+light down 10 ticks 2 hit up at air:58,115,124 shovel:59,87,112
+light down 11 ticks 2 go 1.0 at air:60,116,109 shovel:61,87,107
+light down 12 ticks 2 at air:62,115,93 shovel:63,88,93
+light down 13 ticks 2 at air:64,116,93 shovel:65,87,94
+light down 14 ticks 2 at air:66,118,93 shovel:65,87,94
+light down 15 ticks 2 at air:67,122,95 shovel:65,87,94
+light down 16 ticks 2 at shovel:68,87,98
+light down 17 ticks 2 at shovel:69,87,103
+light down 18 ticks 2 at shovel:70,87,110
+light down 19 ticks 2 at shovel:71,87,113
+light down 20 ticks 2 at shovel:72,87,112
+light down 21 ticks 2 at shovel:0,88,111
+light up 0 ticks 2 go -1.0 at ushovel:73,89,82
+light up 1 ticks 2 at ushovel:74,90,81
+light up 2 ticks 2 at ushovel:75,91,80
+light up 3 ticks 4 at ushovel:75,91,79
+light up 4 ticks 2 at ushovel:75,91,79
+light up 5 ticks 2 at ushovel:76,89,83
+light up 6 ticks 2 go 2.0 at ushovel:77,86,91
+light up 7 ticks 4 go 2.0 hit dig at ushovel:78,91,105
+light up 8 ticks 2 go 2.0 at ushovel:79,86,96
+light up 9 ticks 2 hit up at uair:80,79,84 ushovel:81,85,87
+light up 10 ticks 2 go 1.0 at uair:82,79,74 ushovel:83,88,76
+light up 11 ticks 2 at uair:84,83,68 ushovel:85,93,71
+light up 12 ticks 2 at uair:86,86,68 ushovel:87,91,72
+light up 13 ticks 2 at uair:88,92,68 ushovel:87,91,72
+light up 14 ticks 2 at uair:89,94,69 ushovel:87,91,72
+light up 15 ticks 2 at ushovel:87,91,73
+light up 16 ticks 2 at ushovel:90,90,74
+light up 17 ticks 2 at ushovel:74,90,80
+light up 18 ticks 2 at ushovel:91,90,85
+light up 19 ticks 2 at ushovel:92,89,86
+light up 20 ticks 2 at ushovel:1,91,90
+light right 0 ticks 2 go -1.0 at shovel:93,93,102
+light right 1 ticks 2 go -1.0 at shovel:94,92,98
+light right 2 ticks 2 at shovel:95,91,95
+light right 3 ticks 4 at shovel:96,91,94
+light right 4 ticks 2 at shovel:95,91,95
+light right 5 ticks 2 go 1.0 at shovel:97,92,99
+light right 6 ticks 2 go 2.0 at shovel:22,92,108
+light right 7 ticks 4 go 4.0 hit dig at shovel:98,96,106
+light right 8 ticks 2 go 2.0 at shovel:99,96,107
+light right 9 ticks 2 go 1.0 hit up at air:100,134,112 shovel:22,95,107
+light right 10 ticks 2 go 1.0 at air:101,133,100 shovel:97,96,98
+light right 11 ticks 2 at air:102,130,90 shovel:103,97,90
+light right 12 ticks 2 at air:104,130,90 shovel:105,97,93
+light right 13 ticks 2 at air:106,133,90 shovel:105,97,93
+light right 14 ticks 2 at air:107,137,92 shovel:105,97,93
+light right 15 ticks 2 at shovel:96,96,94
+light right 16 ticks 2 at shovel:95,95,96
+light right 17 ticks 2 at shovel:97,95,100
+light right 18 ticks 2 at shovel:108,95,104
+light right 19 ticks 2 at shovel:109,93,108
+light right 20 ticks 2 at shovel:2,93,109
+hail_in down 0 ticks 2 at shovel:0,88,111
+hail_in down 1 ticks 2 at shovel:110,89,111
+hail_in down 2 ticks 2 go 1.0 at shovel:111,89,108
+hail_in down 3 ticks 2 go 1.0 at shovel:112,91,107
+hail_in down 4 ticks 2 go 1.0 at shovel:113,87,109
+hail_in down 5 ticks 2 go 1.0 hit toss at shovel:114,87,107
+hail_in down 6 ticks 4 at shovel:115,90,89
+hail_in up 0 ticks 2 at ushovel:1,91,90
+hail_in up 1 ticks 2 at ushovel:116,89,91
+hail_in up 2 ticks 2 go 1.0 at ushovel:117,86,97
+hail_in up 3 ticks 2 go 1.0 at ushovel:118,89,105
+hail_in up 4 ticks 2 go 1.0 at ushovel:119,84,90
+hail_in up 5 ticks 2 go 1.0 hit toss at ushovel:120,88,77
+hail_in up 6 ticks 4 at ushovel:121,94,71
+hail_in right 0 ticks 2 at shovel:2,93,109
+hail_in right 1 ticks 2 at shovel:22,93,110
+hail_in right 2 ticks 2 go 2.0 at shovel:38,93,110
+hail_in right 3 ticks 2 go 2.0 at shovel:122,96,107
+hail_in right 4 ticks 2 go 1.0 at shovel:123,95,108
+hail_in right 5 ticks 2 go 1.0 hit toss at shovel:94,96,97
+hail_in right 6 ticks 4 at shovel:124,98,84
+hail down 0 ticks 2 at shovel:115,90,89
+hail down 1 ticks 2 at shovel:125,88,95
+hail down 2 ticks 2 go 1.0 at shovel:126,87,112
+hail down 3 ticks 2 go 1.0 at shovel:112,91,107
+hail down 4 ticks 2 go 1.0 at shovel:113,87,109
+hail down 5 ticks 2 go 1.0 hit toss at shovel:114,87,107
+hail down 6 ticks 4 at shovel:115,90,89
+hail up 0 ticks 2 at ushovel:121,94,71
+hail up 1 ticks 2 at ushovel:127,91,74
+hail up 2 ticks 2 go 1.0 at ushovel:128,86,82
+hail up 3 ticks 2 go 1.0 at ushovel:118,89,105
+hail up 4 ticks 2 go 1.0 at ushovel:119,84,90
+hail up 5 ticks 2 go 1.0 hit toss at ushovel:120,88,77
+hail up 6 ticks 4 at ushovel:121,94,71
+hail right 0 ticks 2 at shovel:124,98,84
+hail right 1 ticks 2 at shovel:129,97,89
+hail right 2 ticks 2 go 2.0 at shovel:93,96,102
+hail right 3 ticks 2 go 2.0 at shovel:122,96,107
+hail right 4 ticks 2 go 1.0 at shovel:123,95,108
+hail right 5 ticks 2 go 1.0 hit toss at shovel:94,96,97
+hail right 6 ticks 4 at shovel:124,98,84
+hail_end down 0 ticks 2 at shovel:130,89,90
+hail_end down 1 ticks 2 at shovel:131,87,97
+hail_end down 2 ticks 2 at shovel:132,87,106
+hail_end down 3 ticks 2 at shovel:133,88,113
+hail_end down 4 ticks 2 at shovel:134,89,114
+hail_end down 5 ticks 2 at shovel:0,88,111
+hail_end up 0 ticks 2 at ushovel:121,94,72
+hail_end up 1 ticks 2 at ushovel:85,93,73
+hail_end up 2 ticks 2 at ushovel:87,91,75
+hail_end up 3 ticks 2 at ushovel:74,90,81
+hail_end up 4 ticks 2 at ushovel:91,90,86
+hail_end up 5 ticks 2 at ushovel:1,91,90
+hail_end right 0 ticks 2 at shovel:135,98,85
+hail_end right 1 ticks 2 at shovel:136,95,90
+hail_end right 2 ticks 2 at shovel:96,95,96
+hail_end right 3 ticks 2 at shovel:93,95,103
+hail_end right 4 ticks 2 at shovel:109,93,108
+hail_end right 5 ticks 2 at shovel:2,93,109
+heavy down 0 ticks 2 at shovel:134,89,113
+heavy down 1 ticks 2 at shovel:137,90,110
+heavy down 2 ticks 2 go -1.0 at shovel:138,91,98
+heavy down 3 ticks 2 at shovel:139,94,80
+heavy down 4 ticks 2 at ushovel:140,89,75
+heavy down 5 ticks 2 go -1.0 at ushovel:141,83,74
+heavy down 6 ticks 2 at ushovel:142,80,75
+heavy down 7 ticks 2 at ushovel:143,79,75
+heavy down 8 ticks 2 at ushovel:144,77,76
+heavy down 9 ticks 2 at ushovel:144,77,76
+heavy down 10 ticks 2 at ushovel:145,75,77
+heavy down 11 ticks 2 at ushovel:142,80,75
+heavy down 12 ticks 2 go 1.0 at uair:146,79,67 ushovel:147,84,73
+heavy down 13 ticks 2 at air:148,79,66 shovel:149,91,74
+heavy down 14 ticks 2 go 2.0 hit fling at air:150,83,65 shovel:138,91,97
+heavy down 15 ticks 2 go 3.0 at airb:151,112,107 air:152,91,64 shovel:21,89,110
+heavy down 16 ticks 2 at air:153,109,84 shovel:154,87,109
+heavy down 17 ticks 2 at air:155,115,123 shovel:47,88,108
+heavy down 18 ticks 2 at air:156,117,142 shovel:47,88,108
+heavy down 19 ticks 2 at shovel:47,88,108
+heavy down 20 ticks 6 at shovel:47,88,108
+heavy down 21 ticks 2 at shovel:47,88,108
+heavy down 22 ticks 2 at shovel:154,87,109
+heavy down 23 ticks 2 at shovel:21,89,110
+heavy down 24 ticks 2 at shovel:157,88,110
+heavy down 25 ticks 2 at shovel:158,88,111
+heavy down 26 ticks 2 at shovel:159,89,111
+heavy down 27 ticks 2 at shovel:160,88,111
+heavy down 28 ticks 4 at shovel:0,88,111
+heavy up 0 ticks 2 at ushovel:91,90,87
+heavy up 1 ticks 2 at ushovel:90,90,77
+heavy up 2 ticks 2 go -1.0 at ushovel:85,93,76
+heavy up 3 ticks 2 at ushovel:161,96,76
+heavy up 4 ticks 2 at ushovel:162,98,76
+heavy up 5 ticks 2 go -1.0 at shovel:163,100,79
+heavy up 6 ticks 2 at shovel:164,101,87
+heavy up 7 ticks 2 at shovel:165,102,87
+heavy up 8 ticks 2 at shovel:166,101,91
+heavy up 9 ticks 2 at shovel:167,102,91
+heavy up 10 ticks 2 at shovel:167,102,91
+heavy up 11 ticks 2 at shovel:168,101,83
+heavy up 12 ticks 2 go 1.0 at air:169,107,77 shovel:170,100,76
+heavy up 13 ticks 2 at uair:171,102,69 ushovel:172,97,75
+heavy up 14 ticks 2 go 2.0 hit fling at uair:173,95,69 ushovel:85,93,75
+heavy up 15 ticks 2 go 3.0 at uair:174,92,72 ushovel:175,90,92
+heavy up 16 ticks 2 at uair:176,92,72 ushovel:175,90,92
+heavy up 17 ticks 2 at uair:177,92,81 ushovel:178,92,94
+heavy up 18 ticks 2 at uair:179,92,94 ushovel:178,92,94
+heavy up 19 ticks 2 at ushovel:178,92,94
+heavy up 20 ticks 4 at ushovel:178,92,94
+heavy up 21 ticks 2 at ushovel:178,92,94
+heavy up 22 ticks 2 at ushovel:178,92,94
+heavy up 23 ticks 2 at ushovel:175,90,92
+heavy up 24 ticks 2 at ushovel:180,91,93
+heavy up 25 ticks 2 at ushovel:181,91,92
+heavy up 26 ticks 2 at ushovel:182,89,90
+heavy up 27 ticks 2 at ushovel:183,90,90
+heavy up 28 ticks 2 at ushovel:1,91,89
+heavy up 29 ticks 2 at ushovel:1,91,89
+heavy up 30 ticks 2 at ushovel:1,91,90
+heavy right 0 ticks 2 at shovel:184,93,107
+heavy right 1 ticks 2 at shovel:96,93,97
+heavy right 2 ticks 2 go -1.0 at shovel:185,94,85
+heavy right 3 ticks 2 go -1.0 at shovel:186,99,76
+heavy right 4 ticks 2 at shovel:187,90,75
+heavy right 5 ticks 2 go -1.0 at shovel:188,77,81
+heavy right 6 ticks 2 at shovel:189,69,87
+heavy right 7 ticks 2 at shovel:190,66,91
+heavy right 8 ticks 2 at shovel:191,65,92
+heavy right 9 ticks 2 at shovel:191,65,92
+heavy right 10 ticks 2 at shovel:192,64,93
+heavy right 11 ticks 2 at shovel:193,70,86
+heavy right 12 ticks 2 go 1.0 at air:194,68,78 shovel:195,78,78
+heavy right 13 ticks 2 go 1.0 at air:196,67,73 shovel:197,95,74
+heavy right 14 ticks 2 go 3.0 hit fling at air:198,70,73 shovel:124,94,85
+heavy right 15 ticks 2 go 5.0 at air:199,81,74 shovel:200,98,109
+heavy right 16 ticks 2 at air:201,115,79 shovel:200,98,109
+heavy right 17 ticks 2 at air:202,138,103 shovel:49,98,108
+heavy right 18 ticks 2 at air:203,140,122 shovel:49,98,108
+heavy right 19 ticks 2 at shovel:49,98,108
+heavy right 20 ticks 6 at shovel:49,98,108
+heavy right 21 ticks 2 at shovel:49,98,108
+heavy right 22 ticks 2 at shovel:200,97,109
+heavy right 23 ticks 2 at shovel:204,97,110
+heavy right 24 ticks 2 at shovel:38,95,109
+heavy right 25 ticks 2 at shovel:205,95,111
+heavy right 26 ticks 2 at shovel:123,94,111
+heavy right 27 ticks 2 at shovel:22,94,110
+heavy right 28 ticks 4 at shovel:2,93,109
+spin_in down 0 ticks 2 at shovel:206,90,111
+spin_in down 1 ticks 2 at shovel:207,84,110
+spin_in down 2 ticks 2 at shovel:208,62,113
+spin_in down 3 ticks 2 at ushovel:30,67,108
+spin_in down 4 ticks 2 at ushovel:209,84,103
+spin_in down 5 ticks 2 at ushovel:210,90,104
+spin_in up 0 ticks 2 at ushovel:211,96,88
+spin_in up 1 ticks 2 at ushovel:212,100,93
+spin_in up 2 ticks 2 at ushovel:18,95,107
+spin_in up 3 ticks 2 at shovel:213,98,105
+spin_in up 4 ticks 2 at shovel:214,104,104
+spin_in up 5 ticks 2 at shovel:215,102,104
+spin_in right 0 ticks 2 at shovel:46,93,111
+spin_in right 1 ticks 2 at shovel:0,97,108
+spin_in right 2 ticks 2 at shovel:216,101,108
+spin_in right 3 ticks 2 at shovel:26,82,108
+spin_in right 4 ticks 2 at shovel:10,72,110
+spin_in right 5 ticks 2 at ushovel:5,70,112
+drive down 0 ticks 2 at ushovel:85,84,76
+drive down 1 ticks 2 at uair:217,87,67 ushovel:121,86,73
+drive down 2 ticks 2 at uair:218,87,66 ushovel:140,88,71
+drive down 3 ticks 2 at uair:219,87,66 ushovel:220,89,70
+drive down 4 ticks 2 at uair:221,89,66 ushovel:149,91,69
+drive down 5 ticks 2 at uair:222,94,66 ushovel:149,91,69
+drive down 6 ticks 2 at air:223,96,66 shovel:224,92,68
+drive down 7 ticks 2 at air:225,96,67 shovel:139,95,74
+drive down 8 ticks 2 go 1.0 at air:226,97,71 shovel:227,92,93
+drive down 9 ticks 2 go 1.0 at air:228,100,73 shovel:229,90,109
+drive down 10 ticks 2 go 2.0 hit down at air:230,109,80 shovel:231,90,109
+drive down 11 ticks 22 at shovel:231,90,109
+drive down 12 ticks 2 go -2.0 at shovel:232,87,110
+drive down 13 ticks 2 go -1.0 at shovel:233,87,97
+drive down 14 ticks 2 go -1.0 at shovel:234,88,90
+drive down 15 ticks 2 at shovel:131,89,87
+drive down 16 ticks 2 at shovel:131,89,86
+drive down 17 ticks 2 at shovel:68,89,89
+drive down 18 ticks 2 at shovel:235,88,91
+drive down 19 ticks 2 at shovel:236,88,96
+drive down 20 ticks 2 at shovel:237,88,102
+drive down 21 ticks 2 at shovel:50,88,108
+drive down 22 ticks 2 at shovel:71,88,112
+drive down 23 ticks 2 at shovel:238,87,113
+drive down 24 ticks 2 at shovel:45,88,112
+drive down 25 ticks 2 at shovel:0,88,111
+drive up 0 ticks 2 at shovel:239,104,105
+drive up 1 ticks 2 at air:240,111,88 shovel:241,103,89
+drive up 2 ticks 2 at air:242,109,75 shovel:243,100,74
+drive up 3 ticks 2 at air:244,107,70 shovel:163,100,71
+drive up 4 ticks 2 at air:245,107,67 shovel:163,100,70
+drive up 5 ticks 2 at air:246,107,67 shovel:163,100,70
+drive up 6 ticks 2 at air:247,106,66 shovel:248,99,65
+drive up 7 ticks 2 at uair:249,103,63 ushovel:162,98,67
+drive up 8 ticks 2 go 1.0 at uair:250,95,61 ushovel:85,93,67
+drive up 9 ticks 2 go 1.0 at uair:251,95,62 ushovel:252,86,75
+drive up 10 ticks 2 go 2.0 hit down at uair:253,95,63 ushovel:254,85,95
+drive up 11 ticks 22 at ushovel:254,85,95
+drive up 12 ticks 2 go -2.0 at ushovel:255,86,83
+drive up 13 ticks 2 go -1.0 at ushovel:256,89,76
+drive up 14 ticks 2 go -1.0 at ushovel:257,93,75
+drive up 15 ticks 2 at ushovel:85,93,74
+drive up 16 ticks 2 at ushovel:85,93,74
+drive up 17 ticks 2 at ushovel:85,93,74
+drive up 18 ticks 2 at ushovel:85,93,74
+drive up 19 ticks 2 at ushovel:87,91,76
+drive up 20 ticks 2 at ushovel:90,90,76
+drive up 21 ticks 2 at ushovel:75,91,81
+drive up 22 ticks 2 at ushovel:74,90,81
+drive up 23 ticks 2 at ushovel:91,90,86
+drive up 24 ticks 2 at ushovel:92,89,87
+drive up 25 ticks 2 at ushovel:1,91,90
+drive right 0 ticks 2 at shovel:191,72,93
+drive right 1 ticks 2 at air:258,72,76 shovel:195,83,76
+drive right 2 ticks 2 at air:259,72,69 shovel:260,91,69
+drive right 3 ticks 2 at air:261,77,66 shovel:262,95,67
+drive right 4 ticks 2 at air:263,89,66 shovel:264,96,67
+drive right 5 ticks 2 at air:265,97,66 shovel:264,96,67
+drive right 6 ticks 2 at air:266,100,66 shovel:197,98,67
+drive right 7 ticks 2 at air:267,101,66 shovel:186,100,68
+drive right 8 ticks 2 go 1.0 at air:268,102,67 shovel:124,96,78
+drive right 9 ticks 2 go 2.0 at air:269,104,69 shovel:108,97,100
+drive right 10 ticks 2 go 3.0 hit down at air:270,118,72 shovel:271,100,108
+drive right 11 ticks 22 at shovel:271,100,108
+drive right 12 ticks 2 go -3.0 at shovel:184,93,103
+drive right 13 ticks 2 go -2.0 at shovel:96,89,92
+drive right 14 ticks 2 go -1.0 at shovel:136,88,86
+drive right 15 ticks 2 at shovel:129,88,85
+drive right 16 ticks 2 at shovel:129,88,85
+drive right 17 ticks 2 at shovel:129,88,85
+drive right 18 ticks 2 at shovel:136,88,87
+drive right 19 ticks 2 at shovel:105,89,92
+drive right 20 ticks 2 at shovel:95,90,95
+drive right 21 ticks 2 at shovel:97,91,99
+drive right 22 ticks 2 at shovel:108,92,103
+drive right 23 ticks 2 at shovel:184,92,105
+drive right 24 ticks 2 at shovel:109,93,108
+drive right 25 ticks 2 at shovel:2,93,109
+hurt down 0 ticks 2 at shovel:159,89,111
+hurt down 1 ticks 2 at shovel:158,88,110
+hurt down 2 ticks 2 at shovel:272,89,111
+hurt down 3 ticks 4 at shovel:159,89,111
+hurt down 4 ticks 2 at shovel:159,89,111
+hurt down 5 ticks 4 at shovel:160,88,111
+hurt down 6 ticks 2 at shovel:0,88,111
+hurt down 7 ticks 6 at shovel:0,88,111
+hurt up 0 ticks 2 at ushovel:181,91,95
+hurt up 1 ticks 2 at ushovel:180,91,96
+hurt up 2 ticks 2 at ushovel:181,91,95
+hurt up 3 ticks 4 at ushovel:181,91,95
+hurt up 4 ticks 2 at ushovel:182,89,92
+hurt up 5 ticks 6 at ushovel:183,90,91
+hurt up 6 ticks 6 at ushovel:1,91,90
+hurt right 0 ticks 2 at shovel:123,93,111
+hurt right 1 ticks 4 at shovel:205,93,111
+hurt right 2 ticks 4 at shovel:123,93,111
+hurt right 3 ticks 2 at shovel:123,93,111
+hurt right 4 ticks 4 at shovel:22,93,110
+hurt right 5 ticks 2 at shovel:2,93,109
+hurt right 6 ticks 6 at shovel:2,93,109
+spin right 0 ticks 2 at shovel:204,97,112
+spin right 1 ticks 2 at shovel:273,97,111
+spin right 2 ticks 2 at shovel:274,97,110
+spin right 3 ticks 2 at shovel:275,97,108
+spin right 4 ticks 2 at shovel:276,98,107
+spin right 5 ticks 2 at shovel:21,97,110
+spin right 6 ticks 2 at shovel:277,97,110
+spin right 7 ticks 2 at shovel:278,98,109
+spin right 8 ticks 2 at shovel:279,100,110
+spin right 9 ticks 2 at shovel:215,96,110
+spin right 10 ticks 2 at shovel:280,91,110
+spin right 11 ticks 2 at shovel:281,85,109
+spin right 12 ticks 2 at shovel:282,82,110
+spin right 13 ticks 2 at shovel:283,77,110
+spin right 14 ticks 2 at shovel:284,67,107
+spin right 15 ticks 2 at shovel:285,66,108
+spin right 16 ticks 2 at shovel:286,62,110
+spin right 17 ticks 2 at shovel:287,61,111
+spin right 18 ticks 2 at shovel:288,60,112
+spin right 19 ticks 2 at ushovel:289,60,113
+spin right 20 ticks 2 at ushovel:290,63,111
+spin right 21 ticks 2 at ushovel:291,67,109
+spin right 22 ticks 2 at ushovel:292,68,105
+spin right 23 ticks 2 at ushovel:13,76,103
+spin right 24 ticks 2 at ushovel:293,80,102
+spin right 25 ticks 2 at ushovel:294,87,100
+spin right 26 ticks 2 at ushovel:295,92,101
+spin right 27 ticks 2 at ushovel:210,96,100
+spin right 28 ticks 2 at ushovel:296,101,101
+spin right 29 ticks 2 at ushovel:297,99,100
+spin right 30 ticks 2 at ushovel:298,99,102
+spin right 31 ticks 2 at ushovel:299,97,103
+spin right 32 ticks 2 at ushovel:300,99,105
+spin right 33 ticks 2 at ushovel:70,99,108
+spin right 34 ticks 2 at ushovel:301,98,111
+spin right 35 ticks 2 at ushovel:46,96,113
+dash down 0 ticks 2 go -1.0 at shovel:302,91,112
+dash down 1 ticks 2 at shovel:303,78,110
+dash down 2 ticks 2 go -1.0 at shovel:5,59,114
+dash down 3 ticks 2 at ushovel:30,65,107
+dash down 4 ticks 8 at ushovel:3,74,106
+dash down 5 ticks 2 go 1.0 at ushovel:3,74,106
+dash down 6 ticks 2 go 2.0 at ushovel:3,74,106
+dash down 7 ticks 2 go 4.0 at ushovel:3,75,107
+dash down 8 ticks 2 go 6.0 at ushovel:3,77,109
+dash down 9 ticks 2 go 3.0 at ushovel:3,77,109
+dash down 10 ticks 2 go 3.0 at ushovel:3,77,109
+dash down 11 ticks 2 go 4.0 at ushovel:3,77,109
+dash down 12 ticks 2 go 3.0 at ushovel:3,77,109
+dash down 13 ticks 2 go 3.0 at ushovel:304,77,108
+dash down 14 ticks 2 go 3.0 at ushovel:305,75,105
+dash down 15 ticks 2 go 2.0 at ushovel:306,76,104
+dash down 16 ticks 2 go 3.0 at ushovel:307,76,103
+dash down 17 ticks 2 go 1.0 at ushovel:307,74,103
+dash down 18 ticks 2 go 1.0 at ushovel:307,74,104
+dash down 19 ticks 2 at ushovel:307,73,105
+dash down 20 ticks 2 go 1.0 hit lands at ushovel:307,72,106
+dash up 0 ticks 2 go -1.0 at ushovel:308,100,90
+dash up 1 ticks 2 at ushovel:309,99,98
+dash up 2 ticks 2 go -1.0 at ushovel:205,97,114
+dash up 3 ticks 2 at shovel:310,100,110
+dash up 4 ticks 8 at shovel:4,104,110
+dash up 5 ticks 2 go 1.0 at shovel:4,104,110
+dash up 6 ticks 2 go 2.0 at shovel:4,104,110
+dash up 7 ticks 2 go 4.0 at shovel:4,105,109
+dash up 8 ticks 2 go 6.0 at shovel:4,106,109
+dash up 9 ticks 2 go 3.0 at shovel:4,106,109
+dash up 10 ticks 2 go 3.0 at shovel:4,106,110
+dash up 11 ticks 2 go 4.0 at shovel:4,106,110
+dash up 12 ticks 2 go 3.0 at shovel:4,106,110
+dash up 13 ticks 2 go 3.0 at shovel:35,105,109
+dash up 14 ticks 2 go 3.0 at shovel:21,105,110
+dash up 15 ticks 2 go 2.0 at shovel:311,106,110
+dash up 16 ticks 2 go 3.0 at shovel:312,105,110
+dash up 17 ticks 2 go 1.0 at shovel:312,105,108
+dash up 18 ticks 2 go 1.0 at shovel:312,106,106
+dash up 19 ticks 2 at shovel:312,106,103
+dash up 20 ticks 2 go 1.0 hit lands at shovel:312,106,101
+dash right 0 ticks 2 go -1.0 at shovel:313,89,113
+dash right 1 ticks 2 at shovel:314,95,110
+dash right 2 ticks 2 go -1.0 at shovel:315,81,110
+dash right 3 ticks 2 at shovel:27,63,114
+dash right 4 ticks 8 at ushovel:5,59,116
+dash right 5 ticks 2 go 1.0 at ushovel:5,59,116
+dash right 6 ticks 2 go 2.0 at ushovel:5,59,115
+dash right 7 ticks 2 go 4.0 at ushovel:5,58,113
+dash right 8 ticks 2 go 6.0 at ushovel:5,57,111
+dash right 9 ticks 2 go 3.0 at ushovel:5,58,111
+dash right 10 ticks 2 go 3.0 at ushovel:5,58,111
+dash right 11 ticks 2 go 4.0 at ushovel:5,59,110
+dash right 12 ticks 2 go 3.0 at ushovel:5,59,110
+dash right 13 ticks 2 go 3.0 at ushovel:316,59,111
+dash right 14 ticks 2 go 3.0 at ushovel:316,58,112
+dash right 15 ticks 2 go 2.0 at ushovel:317,58,112
+dash right 16 ticks 2 go 3.0 at ushovel:11,57,111
+dash right 17 ticks 2 go 1.0 at ushovel:11,61,112
+dash right 18 ticks 2 go 1.0 at ushovel:11,64,113
+dash right 19 ticks 2 at ushovel:11,68,113
+dash right 20 ticks 2 go 1.0 hit lands at ushovel:11,71,114
+land down 0 ticks 14 at ushovel:307,72,106
+land down 1 ticks 2 at ushovel:306,72,107
+land down 2 ticks 2 at ushovel:318,68,106
+land down 3 ticks 2 at ushovel:319,62,106
+land down 4 ticks 2 at ushovel:320,61,112
+land down 5 ticks 2 at ushovel:321,56,116
+land down 6 ticks 2 at shovel:11,57,119
+land down 7 ticks 2 at shovel:322,58,118
+land down 8 ticks 2 at shovel:323,65,115
+land down 9 ticks 2 at shovel:324,73,113
+land down 10 ticks 2 at shovel:325,84,113
+land down 11 ticks 2 at shovel:33,90,113
+land down 12 ticks 2 at shovel:326,93,112
+land down 13 ticks 2 at shovel:327,91,113
+land down 14 ticks 2 at shovel:328,90,111
+land down 15 ticks 2 at shovel:329,90,112
+land down 16 ticks 2 at shovel:0,88,111
+land up 0 ticks 12 at shovel:312,106,101
+land up 1 ticks 2 at shovel:312,106,102
+land up 2 ticks 2 at shovel:272,105,104
+land up 3 ticks 2 at shovel:159,105,106
+land up 4 ticks 2 at shovel:330,103,109
+land up 5 ticks 2 at shovel:331,102,112
+land up 6 ticks 2 at shovel:332,100,114
+land up 7 ticks 2 at shovel:123,99,114
+land up 8 ticks 2 at ushovel:333,98,109
+land up 9 ticks 2 at ushovel:51,99,106
+land up 10 ticks 2 at ushovel:334,100,99
+land up 11 ticks 2 at ushovel:335,101,97
+land up 12 ticks 2 at ushovel:336,93,97
+land up 13 ticks 2 at ushovel:337,103,94
+land up 14 ticks 2 at ushovel:338,99,92
+land up 15 ticks 2 at ushovel:339,94,91
+land up 16 ticks 2 at ushovel:340,92,90
+land up 17 ticks 2 at ushovel:1,91,90
+land right 0 ticks 14 at ushovel:11,71,114
+land right 1 ticks 2 at ushovel:11,71,115
+land right 2 ticks 2 at ushovel:316,71,117
+land right 3 ticks 2 at shovel:322,70,117
+land right 4 ticks 2 at shovel:341,76,117
+land right 5 ticks 2 at shovel:342,78,115
+land right 6 ticks 2 at shovel:343,86,113
+land right 7 ticks 2 at shovel:207,93,114
+land right 8 ticks 2 at shovel:344,99,114
+land right 9 ticks 2 at shovel:7,99,114
+land right 10 ticks 2 at shovel:328,95,114
+land right 11 ticks 2 at shovel:72,92,114
+land right 12 ticks 2 at shovel:345,91,115
+land right 13 ticks 2 at shovel:46,90,115
+land right 14 ticks 2 at shovel:22,92,112
+land right 15 ticks 2 at shovel:2,93,110
+land right 16 ticks 2 at shovel:2,93,109
