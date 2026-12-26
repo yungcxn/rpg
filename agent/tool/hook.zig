@@ -54,7 +54,7 @@ const usage =
     \\         the other's uncommitted work
     \\  post:  tells the agent what zig fmt --check and textlint find in the files the call
     \\         changed (an edit's file; after Bash the dirty files changed while it ran), and
-    \\         the session once past 250k and 400k tokens of context; a Bash call over its
+    \\         the session once past 400k and 600k tokens of context; a Bash call over its
     \\         budget becomes debt (debt.zig), from the hook's duration_ms, not while another
     \\         build, blender or the game runs (shared cpu)
     \\  stop:  sends the agent back while a review page has no entry

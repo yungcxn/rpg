@@ -13,6 +13,35 @@ const Scene = @import("../../Scene.zig");
 const fight_hit = @import("../hit.zig");
 const fight_mob_loose = @import("loose.zig");
 const mob_voice = @import("voice.zig");
+const recipe = @import("recipe");
+
+// by the pipes still lit, one first: with each there is one knock less, and another one bangs
+const winds = [_][2]recipe.Id{
+    @splat(.gunslinger_winds_1),
+    @splat(.gunslinger_winds_2),
+    @splat(.gunslinger_winds_4),
+    @splat(.gunslinger_winds_4),
+    .{ .gunslinger_winds_6, .gunslinger_winds_6_b },
+    .{ .gunslinger_winds_6, .gunslinger_winds_6_b },
+};
+const bangs = [entity_mob_gunslinger.rounds]recipe.Id{
+    .gunslinger_bang_1, .gunslinger_bang_2, .gunslinger_bang_3,
+    .gunslinger_bang_4, .gunslinger_bang_5, .gunslinger_bang_6,
+};
+const pipes = [entity_mob_gunslinger.rounds]recipe.Id{
+    .gunslinger_pipe_1, .gunslinger_pipe_2, .gunslinger_pipe_3,
+    .gunslinger_pipe_4, .gunslinger_pipe_5, .gunslinger_pipe_6,
+};
+const fills = [_]recipe.Id{ .gunslinger_fills_1, .gunslinger_fills_2, .gunslinger_fills_3 };
+const cracks = [_]recipe.Id{ .gunslinger_crack_1, .gunslinger_crack_2, .gunslinger_crack_3 };
+const feet_of = [_]recipe.Id{ .gunslinger_step_1, .gunslinger_step_2 };
+const off_walls = [_]recipe.Id{
+    .gunslinger_bounce_1, .gunslinger_bounce_2, .gunslinger_bounce_3,
+};
+const paces = [_]recipe.Id{ .gunslinger_paces, .gunslinger_paces_b };
+const homes = [_]recipe.Id{ .gunslinger_home, .gunslinger_home_b };
+const sends = [_]recipe.Id{ .gunslinger_sent, .gunslinger_sent_b };
+const step_ticks = 16;
 
 /// px right of and over his feet each gun's mouth is as he aims, the bare arm's first
 pub const mouths = std.EnumArray(mob_pack.Facing, [2][2]i32).init(.{
@@ -57,7 +86,12 @@ pub fn turned(
 ) void {
     const mobs = scene.mobs;
     if (!mobs.alive(i)) return ends(scene, i);
-    if (event == .windup) mob_voice.say(scene, i, .tripod_cock);
+    const lit = entity_mob_gunslinger.lit(mobs, i);
+    if (event == .alert) mob_voice.say(scene, i, .gunslinger_notice);
+    if (event == .windup) mob_voice.say_one(scene, i, &winds[lit - 1]);
+    if (entity_mob_gunslinger.starts_round(mobs, i)) mob_voice.say_one(scene, i, &paces);
+    if (mobs.walked[i] and scene.tick % step_ticks == 0)
+        mob_voice.say(scene, i, feet_of[scene.tick / step_ticks % feet_of.len]);
     if (mobs.state[i] == .gap) entity_mob_gunslinger.turns_to(mobs, i, target);
     if (event == .lunge) shoot(scene, i, target);
     if (mobs.shield[i].fresh(.cracked)) cut_open(scene, i);
@@ -76,10 +110,15 @@ fn moves(scene: Scene, i: usize) void {
         // the hammers fall on nothing, one after the other
         .dry => if (left == clicks[0] or left == clicks[1]) {
             scene.parts.emit(.huff, mobs.feet(i), chest_high + 8, .{ 0, 0, 0.4 });
-            mob_voice.say(scene, i, .tripod_cock);
+            // both are in it
+            if (left == clicks[0]) mob_voice.say(scene, i, .gunslinger_dry);
         },
         .loads => loads(scene, i),
-        .stalks, .fired, .paces, .jolted, .reels => {},
+        .reels => if (entity_mob_gunslinger.just_filled(mobs, i)) {
+            const lit = entity_mob_gunslinger.lit(mobs, i);
+            mob_voice.say(scene, i, fills[lit % fills.len]);
+        },
+        .stalks, .fired, .paces, .jolted => {},
     }
 }
 
@@ -94,12 +133,12 @@ fn loads(scene: Scene, i: usize) void {
         for ([_]@Vector(2, i32){ feet - wide, feet + wide }) |at|
             scene.parts.burst(.dust, at, 1, 5, 1.2, 0.3);
         scene.parts.burst(.huff, feet, chest_high, 5, 1, 0.6);
-        mob_voice.say(scene, i, .wolf_scrape);
+        mob_voice.say(scene, i, .gunslinger_opens);
         return;
     }
     if (lit == 0 or !entity_mob_gunslinger.just_lit(mobs, i)) return;
     scene.parts.burst(.glint, feet, chest_high, 2, 0.8, 0.6);
-    mob_voice.say(scene, i, .ping);
+    mob_voice.say(scene, i, pipes[lit - 1]);
 }
 
 fn cut_open(scene: Scene, i: usize) void {
@@ -109,7 +148,7 @@ fn cut_open(scene: Scene, i: usize) void {
     scene.parts.burst(.spark, feet, chest_high, 12, 2.6, 1.6);
     scene.juice.hit_stop = fight_hit.hit_stop_ticks;
     scene.juice.shake = 2 * fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .plate_snap);
+    mob_voice.say(scene, i, cracks[scene.mobs.shield[i].cracks - 1]);
 }
 
 const shot_speed = fixed.sub(3.6);
@@ -145,7 +184,8 @@ fn shoot(scene: Scene, i: usize, target: @Vector(2, i32)) void {
     // the shell
     scene.parts.burst(.scrap, feet, high, 1, 1.2, 1.4);
     scene.juice.shake = fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .kitty_blast);
+    // the one that went off is dark by now
+    mob_voice.say(scene, i, bangs[entity_mob_gunslinger.lit(mobs, i)]);
 }
 
 /// a gun's mouth, px right of and over his feet as he is drawn
@@ -207,6 +247,8 @@ pub fn loose(scene: Scene, k: usize, kind: Loose.Gunslinger, lives: bool) bool {
         .hat => {},
         .eye => things.step[k] = fixed.hundredths(things.step[k], 95),
         .iron => if (high_of(things, k, .iron) == 0) {
+            if (@reduce(.Or, things.step[k] != @Vector(2, i32){ 0, 0 }))
+                scene.play_from(.gunslinger_iron, things.at[k], scene.wander(5));
             things.step[k] = .{ 0, 0 };
         },
     }
@@ -251,7 +293,7 @@ fn bounces(scene: Scene, k: usize) bool {
     };
     scene.parts.burst(.spark, from, flies_high, 8, 2.4, 1.2);
     scene.parts.burst(.shard, from, flies_high, 3, 1.4, 1.2);
-    scene.play_from(.ping, from, 0);
+    scene.play_from(off_walls[shot.bounces], from, scene.wander(5));
     if (shot.bounces == most_bounces) return false;
     shot.bounces += 1;
     shot.turn = turn_of(off);
@@ -283,7 +325,7 @@ fn send(scene: Scene, k: usize) void {
     scene.parts.burst(.spark, at, flies_high, 10, 2.6, 1.4);
     scene.juice.hit_stop = fight_hit.hit_stop_ticks;
     scene.juice.shake = fight_hit.shake_ticks;
-    scene.play_from(.mob_clash, at, 0);
+    scene.play_from(mob_voice.one_of(scene, k, &sends), at, scene.wander(5));
 }
 
 fn steers(scene: Scene, k: usize) void {
@@ -323,7 +365,7 @@ fn arrives(scene: Scene, k: usize) bool {
     scene.parts.burst(.huff, feet, chest_high, 5, 0.8, 0.8);
     scene.juice.shake = 2 * fight_hit.shake_ticks;
     scene.juice.hit_stop = fight_hit.hit_stop_ticks;
-    mob_voice.say(scene, by, .plate_snap);
+    mob_voice.say_one(scene, by, &homes);
     return false;
 }
 
@@ -362,11 +404,13 @@ fn ends(scene: Scene, i: usize) void {
         parts.spray(.spark, feet, chest_high, 14, angle, 0.25, 4, 0.8);
         parts.spray(.oil, feet, chest_high, 5, angle, 0.6, 2, 1.2);
         scene.juice.shake = 2 * fight_hit.shake_ticks;
-        mob_voice.say(scene, i, .kitty_blast);
     };
     if (gone > End.off[4] and gone < End.bursts and gone % 2 == 0)
         parts.emit(.huff, feet, parts.range(8, 28), .{ 0, 0, 0.7 });
-    if (gone == End.falls) parts.burst(.dust, feet, 1, 10, 1.4, 0.2);
+    if (gone == End.falls) {
+        parts.burst(.dust, feet, 1, 10, 1.4, 0.2);
+        mob_voice.say(scene, i, .gunslinger_falls);
+    }
     if (gone != End.bursts) return;
     scene.loose.add(.{ .kind = .hat, .at = feet, .by = i });
     scene.loose.add(.{ .kind = .eye, .at = feet, .step = fixed.from_px(.{ 2, 0 }), .by = i });
@@ -382,5 +426,5 @@ fn ends(scene: Scene, i: usize) void {
     parts.burst(.dust, feet, 1, 12, 1.8, 0.3);
     scene.juice.shake = 3 * fight_hit.shake_ticks;
     scene.juice.hit_stop = fight_hit.hit_stop_ticks;
-    mob_voice.say(scene, i, .banger_bang);
+    mob_voice.say(scene, i, .gunslinger_bursts);
 }

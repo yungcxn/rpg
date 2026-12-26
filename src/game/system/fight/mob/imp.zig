@@ -109,8 +109,63 @@ fn flies(scene: Scene, first: usize) bool {
     return false;
 }
 
-const hurls = [_]recipe.Id{ .demon_hurl, .demon_hurl_b, .demon_hurl_c };
-const fires = [_]recipe.Id{ .demon_fire, .demon_fire_b, .demon_fire_c };
+// each of the three by his own head
+const pack_most = 3;
+const hops = [pack_most]recipe.Id{ .imp_hop_1, .imp_hop_2, .imp_hop_3 };
+const lights = [pack_most]recipe.Id{ .imp_lights_1, .imp_lights_2, .imp_lights_3 };
+const calls = [pack_most]recipe.Id{ .imp_calls_1, .imp_calls_2, .imp_calls_3 };
+const tosses = [pack_most]recipe.Id{ .imp_tossed_1, .imp_tossed_2, .imp_tossed_3 };
+const throws = [pack_most]recipe.Id{ .imp_throws_1, .imp_throws_2, .imp_throws_3 };
+const taunts = [pack_most]recipe.Id{ .imp_taunts_1, .imp_taunts_2, .imp_taunts_3 };
+const bursts = [pack_most]recipe.Id{ .imp_burst_1, .imp_burst_2, .imp_burst_3 };
+// by how often the fire still goes on before it is thrown
+const talks = [pack_most][3]recipe.Id{
+    .{ .imp_talk_1_last, .imp_talk_1_a, .imp_talk_1_b },
+    .{ .imp_talk_2_last, .imp_talk_2_a, .imp_talk_2_b },
+    .{ .imp_talk_3_last, .imp_talk_3_a, .imp_talk_3_b },
+};
+// by how many of them stand, one first
+const winds = [pack_most][2]recipe.Id{
+    @splat(.imp_winds_1), @splat(.imp_winds_2), .{ .imp_winds_3, .imp_winds_3_b },
+};
+const coals = [_]recipe.Id{ .imp_coal, .imp_coal_b };
+const sends = [_]recipe.Id{ .imp_sent, .imp_sent_b };
+
+fn head_of(scene: Scene, i: usize) usize {
+    return scene.mobs.rank(i) % pack_most;
+}
+
+fn standing_of(scene: Scene, i: usize) usize {
+    var n: usize = 0;
+    for (0..scene.mobs.n) |j| {
+        n += @intFromBool(scene.mobs.same_pack(i, j) and entity_mob_imp.stands(scene.mobs, j));
+    }
+    return n;
+}
+
+// only who holds the fire speaks; the word before a throw they say together, then nobody breathes
+fn whispers(scene: Scene, i: usize, event: ?entity_mob.Event) void {
+    const mobs = scene.mobs;
+    const who = head_of(scene, i);
+    if (event == .alert) mob_voice.say(scene, i, .imp_notice);
+    if (event == .windup) {
+        const stand = std.math.clamp(standing_of(scene, i), 1, winds.len);
+        mob_voice.say_one(scene, i, &winds[stand - 1]);
+    }
+    if (entity_mob_imp.landed(mobs, i)) mob_voice.say(scene, i, hops[who]);
+    if (entity_mob_imp.starts_pass(mobs, i)) mob_voice.say(scene, i, calls[who]);
+    if (entity_mob_imp.does(mobs, i, .lights)) mob_voice.hold(scene, i, lights[who], .once);
+    if (!entity_mob_imp.does(mobs, i, .holds)) return;
+    const passes = @min(mobs.own.of(i).rest, talks[who].len - 1);
+    mob_voice.hold(scene, i, talks[who][passes], .over);
+}
+
+/// a blow on empty hands: he laughs
+pub fn struck(scene: Scene, i: usize) void {
+    if (entity_mob_imp.does(scene.mobs, i, .taunts))
+        mob_voice.say(scene, i, taunts[head_of(scene, i)]);
+}
+
 const smokes_every = 9;
 const sparks_every = 4;
 
@@ -125,6 +180,7 @@ pub fn turned(
     const mobs = scene.mobs;
     if (!mobs.alive(i)) return ends(scene, i);
     const feet = mobs.feet(i);
+    whispers(scene, i, event);
     if (entity_mob_imp.lets_go(mobs, i)) toss(scene, i);
     if (event == .lunge) hurl(scene, i, target);
     keep_lit(scene, i);
@@ -135,7 +191,7 @@ pub fn turned(
     if (left == entity_mob_imp.burnt_ticks - 1) goes_off(scene, i);
     if (left == entity_mob_imp.burnt_ticks - entity_mob_imp.seat_ticks) {
         scene.parts.burst(.dust, feet, 1, 8, 1.3, 0.2);
-        mob_voice.say(scene, i, .slam);
+        mob_voice.say(scene, i, .imp_sits);
     }
     if (scene.tick % smokes_every == 0)
         scene.parts.emit(.huff, feet, scene.parts.range(8, 16), .{ 0, 0, 0.5 });
@@ -153,7 +209,6 @@ fn keep_lit(scene: Scene, i: usize) void {
     if (lit > 0) return;
     scene.statuses.add(carrier, .burn, Status.kept, 1);
     scene.parts.burst(.ember_mote, mobs.feet(i), held_high, 6, 1.2, 0.8);
-    mob_voice.say(scene, i, .demon_lit_1);
 }
 
 fn snuff(scene: Scene, i: usize) void {
@@ -165,7 +220,7 @@ fn snuff(scene: Scene, i: usize) void {
 fn toss(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
     snuff(scene, i);
-    mob_voice.say_one(scene, i, &hurls);
+    mob_voice.say(scene, i, tosses[head_of(scene, i)]);
     const to = for (0..mobs.n) |j| {
         const his = mobs.same_pack(i, j);
         if (his and entity_mob_imp.does(mobs, j, .waits)) break j;
@@ -181,7 +236,7 @@ fn drop_coal(scene: Scene, by: usize, at: @Vector(2, i32)) void {
 fn hurl(scene: Scene, i: usize, target: @Vector(2, i32)) void {
     const mobs = scene.mobs;
     snuff(scene, i);
-    mob_voice.say_one(scene, i, &hurls);
+    mob_voice.say(scene, i, throws[head_of(scene, i)]);
     const at = mobs.feet(i);
     scene.parts.burst(.flame, at, held_high, 5, 1, 0.6);
     scene.loose.add(.{
@@ -202,7 +257,7 @@ fn goes_off(scene: Scene, i: usize) void {
     scene.juice.shake = 2 * fight_hit.shake_ticks;
     scene.juice.hit_stop = fight_hit.hit_stop_ticks;
     scene.loose.add(.{ .kind = .scorch, .at = feet, .by = i });
-    mob_voice.say_one(scene, i, &fires);
+    mob_voice.say(scene, i, bursts[head_of(scene, i)]);
     var any = false;
     for (0..mobs.n) |j| {
         if (j == i or !mobs.same_pack(i, j) or !mobs.alive(j)) continue;
@@ -354,7 +409,7 @@ fn falls(scene: Scene, k: usize, lives: bool) bool {
     if (lives and walled == null and met.nobody()) return true;
     scene.parts.burst(.flame, at, lands_high, 8, 1.6, 1);
     scene.parts.burst(.ember_mote, at, lands_high, 6, 1.4, 1.2);
-    scene.play_from(mob_voice.one_of(scene, k, &fires), at, 0);
+    scene.play_from(mob_voice.one_of(scene, k, &coals), at, scene.wander(5));
     scene.loose.add(.{ .kind = .scorch, .at = at, .by = things.by[k] });
     // out of the wall it met
     if (walled != null) things.at[k] -= things.step[k];
@@ -394,7 +449,7 @@ fn send(scene: Scene, k: usize) void {
     scene.parts.burst(.ember_mote, at, cut_high, 10, 2, 1.2);
     scene.juice.hit_stop = fight_hit.hit_stop_ticks;
     scene.juice.shake = fight_hit.shake_ticks;
-    scene.play_from(.mob_clash, at, 0);
+    scene.play_from(mob_voice.one_of(scene, k, &sends), at, scene.wander(5));
 }
 
 fn quickened(bats: u8) u16 {
@@ -434,7 +489,7 @@ fn comes_back(scene: Scene, k: usize, lives: bool) bool {
     const left = Loose.life.get(.hurled) - things.age[k];
     things.step[k] = Loose.step_over(from - things.at[k], left);
     scene.parts.burst(.spark, things.at[k], caught_high, 6, 1.6, 1.2);
-    scene.play_from(.mob_clash, things.at[k], 0);
+    scene.play_from(.imp_bats, things.at[k], scene.wander(5));
     return true;
 }
 
@@ -468,13 +523,11 @@ fn ends(scene: Scene, i: usize) void {
         scene.parts.burst(.flame, feet, 10, 24, 2.8, 1.8);
         scene.parts.burst(.ember_mote, feet, 10, 20, 3, 2);
         scene.juice.shake = 3 * fight_hit.shake_ticks;
-        mob_voice.say(scene, i, .demon_fires);
     }
     if (gone > End.soot and gone < End.ash and gone % 6 == 0)
         scene.parts.emit(.huff, feet, scene.parts.range(14, 26), .{ 0, 0, 0.6 });
     if (gone != End.ash) return;
     scene.parts.burst(.dust, feet, 4, 14, 1.2, 0.8);
-    mob_voice.say(scene, i, .demon_crumble);
 }
 
 fn all_end(scene: Scene, i: usize) void {

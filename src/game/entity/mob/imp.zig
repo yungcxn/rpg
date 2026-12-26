@@ -8,6 +8,7 @@ const world_grid = @import("../../world/grid.zig");
 const Mobs = @import("../Mobs.zig");
 const act = @import("act.zig");
 const cue = @import("cue.zig");
+const recipe = @import("recipe");
 const mob_kind = @import("kind.zig");
 const entity_mob = @import("../mob.zig");
 
@@ -16,7 +17,8 @@ pub const row = mob_kind.kind_row(.{
     .sound_falls_off = true,
     .resist = game_fight_status.resist(.{ .burn = .armed }),
     .bleeds = .blood,
-    .wreck_sound = .demon_fires,
+    .wreck_sound = .imp_death,
+    .clink_sound = .imp_slips,
     .hp = 60,
     .poise = 4,
     .senses = .{ .spot = fixed.sub(140), .give_up = fixed.sub(200) },
@@ -118,6 +120,11 @@ pub fn can_catch(mobs: *const Mobs, i: usize) bool {
 /// the tick the fire leaves his hands for a mate
 pub fn lets_go(mobs: *const Mobs, i: usize) bool {
     return does(mobs, i, .passes) and mobs.timer[i] == pass_after;
+}
+
+/// he has just turned to a mate to toss it over
+pub fn starts_pass(mobs: *const Mobs, i: usize) bool {
+    return does(mobs, i, .passes) and mobs.timer[i] == pass_told + pass_after;
 }
 
 fn go(mobs: *Mobs, i: usize, phase: Phase, ticks: u16) void {
@@ -232,6 +239,15 @@ pub fn step(turn: act.Turn) ?entity_mob.Event {
     return null;
 }
 
+/// a foot of his has just come down
+pub fn landed(mobs: *const Mobs, i: usize) bool {
+    return does(mobs, i, .hops) and mobs.timer[i] == hop_round(mobs, i);
+}
+
+fn hop_round(mobs: *const Mobs, i: usize) u16 {
+    return leap_ticks + stand_ticks - quicker * @as(u16, mobs.shield[i].cracks);
+}
+
 fn hop(turn: act.Turn) void {
     const mobs = turn.mobs;
     const i = turn.i;
@@ -240,8 +256,7 @@ fn hop(turn: act.Turn) void {
             mobs.state[i] = .patrol;
             return;
         }
-        const cracks: u16 = mobs.shield[i].cracks;
-        mobs.timer[i] = leap_ticks + stand_ticks - quicker * cracks;
+        mobs.timer[i] = hop_round(mobs, i);
         return;
     }
     if (mobs.timer[i] >= leap_ticks) return;
@@ -304,6 +319,15 @@ fn sit(turn: act.Turn) void {
 }
 
 pub const sound = cue.voiced;
+
+/// they end as one: the first to go says it for all; one the flood took has said nothing
+pub fn last_word(mobs: *const Mobs, i: usize) ?recipe.Id {
+    for (0..mobs.n) |j| {
+        const burns = !mobs.alive(j) and mobs.timer[j] > 0;
+        if (j != i and mobs.same_pack(i, j) and burns) return null;
+    }
+    return row.wreck_sound;
+}
 
 const home = [2]i32{ 640, 480 };
 const open_ground: world_grid.Tiles.Solid = .empty;

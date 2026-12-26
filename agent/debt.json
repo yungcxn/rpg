@@ -108,7 +108,7 @@
     },
     {
       "at": "2026-12-24 01:10",
-      "what": "tooling: .zig-cache is 195 GB (cap 10): post-commit clears it only when no other session is open, and several always are; 132 GB of the disk are left",
+      "what": "tooling: .zig-cache is 97 GB on 12-26 (cap 10): post-commit clears it only when no other session is open, and several always are; copies in scratch bring caches of their own, and trashed ones free nothing",
       "note": "clear it at a commit when no build runs, instead of when no session is open"
     }
   ]

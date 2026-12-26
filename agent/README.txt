@@ -181,7 +181,7 @@ hooks (.claude/settings.json, agent/tool/hook.zig): SessionStart prints the othe
 the handoff (moved to scratch/handoff/), work tree --short, the debt count with the last 3 days'
 entries and the last done steps, and brings up the board; PreToolUse claims an edit's file for the
 session and refuses it where another works (rules.txt parallel sessions); PostToolUse tells zig fmt
-and textlint hits in the files a call changed and the context size past 250k and 400k, and notes
+and textlint hits in the files a call changed and the context size past 400k and 600k, and notes
 slow Bash calls as debt;
 Stop sends the agent back while a review page in agent/pages has no open.json entry (pages were
 forgotten); no gate check there (the session runs the gate itself, rules.txt every task 7).

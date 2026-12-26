@@ -36,7 +36,7 @@ is the goal, never speed: the user waits gladly for the better result.
   Ready made: .claude/agents critic (a cold look at art or sound) and scan (facts, no dumps).
 - edit agents (the user 2026-12-22, replaces the ban of 12-18): only for parts with files of their
   own, one owner a file; the session alone edits shared files, runs the gate and reviews every diff.
-- context: past 250k tokens the hook says so: finish the subjob, handoff, suggest /clear; past 400k
+- context: past 400k tokens the hook says so: finish the subjob, handoff, suggest /clear; past 600k
   at the next step. No agent starts past 250k (the user 2026-12-22: "only if context is not too
   huge. thats important to not burn"): they start from the fresh session. An agent's part is cut
   to end under about 200k: the brief names the few files to read; one that grows past it hands

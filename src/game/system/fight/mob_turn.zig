@@ -236,20 +236,16 @@ fn blows_answered(scene: Scene) void {
             // skull and steel ring by the blow's own clink; straw has no voice yet
             .butcher, .sackman, .lumberjack, .hellhound, .gunslinger => {},
             .headless => fight_mob_headless.struck(scene, i),
-            // empty hands glint and he laughs; the fire going off is his cry
-            .imp => {},
+            .imp => fight_mob_imp.struck(scene, i),
             .wolves => fight_mob_wolves.struck(scene, i),
             .vultures => fight_mob_vultures.struck(scene, i),
-            // the swarm answers for him (its hum as it swells)
-            .beekeeper => {},
+            .beekeeper => fight_mob_beekeeper.struck(scene, i),
             .skeleton => fight_mob_skeleton.struck(scene, i),
             // stone rings by its own clink
             .hag => {},
             .cursed => fight_mob_cursed.struck(scene, i),
-            // iron rings by its own clink
-            .mecha => {},
-            // steel rings by its own clink
-            .cowboy => {},
+            // boards and steel ring by their own clink
+            .mecha, .cowboy => {},
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
         }
     }
@@ -368,6 +364,8 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim, men: []Crewman) void {
         hurt.afflict(scene, kind, rule.ticks, rule.max);
     };
     if (hurts and scene.mobs.kind[i] == .suit) fight_mob_suit.bitten(scene, i);
+    if (hurts and scene.mobs.kind[i] == .wolves) fight_mob_wolves.bitten(scene, i);
+    if (hurts and scene.mobs.kind[i] == .mecha) fight_mob_mecha.hits(scene, i);
     if (hurts and scene.mobs.kind[i] == .butcher) fight_mob_butcher.tossed(scene, i);
     if (hurts and scene.mobs.kind[i] == .hag) fight_mob_hag.clawed(scene, i);
     if (hurts and scene.mobs.kind[i] == .cursed) fight_mob_cursed.feeds(scene, i);
@@ -432,7 +430,7 @@ fn misfire(scene: Scene, i: usize, fired: entity_mob.Event) bool {
     const dy = scene.mobs.row(i).feet_dy;
     const ground = @Vector(2, i32){ middle[0], middle[1] + dy * fixed.one };
     scene.parts.burst(.spark, ground, @floatFromInt(dy), 8, 1.4, 1.2);
-    scene.play_at(.gunk_misfire, middle[0]);
+    scene.play_at(scene.mobs.row(i).misfire_sound, middle[0]);
     _ = fight_hit.drain(scene, i, @intCast((blow * share + 50) / 100), .gunk);
     return true;
 }

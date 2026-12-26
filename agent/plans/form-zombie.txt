@@ -380,8 +380,81 @@ scratch/zombie/count/table.txt, run.py films every settled scene again)
     and fro as he spun, up to 12 px, it ends at the same place.
   - checks, scratch/zombie/gallowsout: looks.py (STEPS=, AT=, BOX=), check.py (joins; 65 of 621
     worse than inside a move, 1.6 times at most, not smoothed), same.py, count.py (pen px).
-- most of what he does is picked from the side only: each move from the front and behind is still
-  to be drawn in the same manner, the box alone has all four.
+- the candelabra is exported (2026-12-26), 6 sheets, every frame read back right: candle_<body
+  level> 750, 1064, 1152 pictures (23 moves), candlefx_<candelabra level> 42, 43, 42 (lumps, crust,
+  pillar, blast, burnt grass); fire_1 has three taller tongues for its hot wicks, 152 in all.
+  - what each move is, his num: head of game/candle_moves.py; one body for all three candelabras.
+  - the whole stand is the pen's, no picture: iron, wax by its length, curtains, chains, wheel,
+    bands of fire: 1695 px a frame at most (2300 for the gallows), so any angle and length is the
+    pick's. game/lamp.py is the rule and what each blow does, about 2500 ticks to port in
+    tight/lamps.txt.
+  - its flames are fire_1's tongues, the nearest height, rows laid aside as they lean: the one
+    thing not px for px (side by side at 4x: the same flames).
+  - from the front it stands beside him, on the side of his iron hand (ahead of him its wax hid
+    him); a blow shoves it ahead first. From behind it stands ahead of him, he hides its foot.
+  - level 3's wheel, rolling toward or away from the view, stays half open and draws no bands.
+  - the sweep and about end facing the other way: the game turns him there (looks.py TURN).
+  - new, never picked: run, halt, the lurch (it goes over ahead of him, he climbs up along it),
+    hurt, tired.
+  - held against the pick (scratch/zombie/candleout/same.py): Felled at three levels and on a big
+    foe, the heavy the same: 2355 frames, none unlike. Not held: light held, heavy held (looked
+    at).
+  - checks, scratch/zombie/candleout: looks.py (STEPS=, AT=, BOX=, EXACT=1 the filmed flames),
+    check.py (joins; 23 of 279 worse than inside a move, 1.9 times at most: about, hurt), same.py.
+- the plough is exported (2026-12-26), 6 sheets, all read back right: plough_<body level> 614,
+  910, 1074 pictures (17 moves, one body for all three ploughs), furrow_<plough level> 481, 553, 587
+  (bed, clods, wheat). Of one level 1095, 1463, 1661: over the 1200 aimed at, the thorn's sway
+  is 312 and 470 of them.
+  - what each move is, his num (rope, strap): head of game/plough_moves.py. the light held is rounds
+    of 15 frames, as long as he holds: the plough gains on him over FAR px, then keeps its distance.
+  - plough, rope and strap are the pen's, 1670 px a frame at most with the smear:
+    game/furrow.py is the rule and says what else is ported from where; about 1600 frames to port
+    against in tight/ploughs.txt.
+  - furrow and wheat are pieces: lay() and stalks() in furrow.py say where, which height and lean.
+    Not px for px: held at 3x beside the picks at all levels, the same field.
+  - toward and away from the view it is the same rule with along and across swapped (Turned); one
+    row of tufts a furrow, 4 px apart. The plough stops further off there (GAP): it hid him.
+  - departure from the pick: while he heaves it round, the rope stays on his shoulder; in the clips
+    it slid down off him for some frames as the plough went by before him.
+  - new, never picked: halt, the lurch (the plough trails), hurt, tired.
+  - level 3's glint along the ears is the game's; so are crumbs, dust, quills, smoke.
+  - held against the pick (scratch/zombie/ploughout/same.py): all 13 clips, his poses, plough, rope,
+    foes and stuns, 4293 frames, none unlike.
+  - checks, scratch/zombie/ploughout: looks.py (STEPS=, AT=, BOX=), four.sh, pieces.py and three.sh
+    (pieces beside the pick), check.py (joins; the haul begins at once, as picked), count.py.
+- the box is exported (2026-12-26), 6 sheets, all read back right: box_<body level> 47, 93, 121
+  pictures (one move, pull: the rest is him's own), case_<box level> 583 each (box and lid by how
+  they lean, the lid by how far it is open, the mark of a hand). Of one level 630, 676, 704.
+  - him exported again: mark hand, where the box's chain hangs from (from behind his left hand).
+  - arms, chain and the threads behind a hand are the pen's, 2426 px a frame at most: game/jaws.py
+    is the rule and says what else is ported from where; 2352 frames to port in tight/jaws.txt.
+  - the box leans in steps of 2 degrees, in the clips by any angle: up to 1 px at its top.
+  - the reach is px of the view in all four directions, as picked: an arm is as long as it is.
+  - new, never picked, judged by the session: heavy, held and the big foe from the front and behind.
+    From the front the arm brings the foe round him on the box's side, it sticks out on the right
+    and is thrown over his shoulder; a big one stands before the box, he makes 20 px of room. From
+    behind it sticks out on the side away from him. Light with nobody there: one hand feels about.
+  - squashing the foe in the lid, stamina, fearshock's sign, dust, sparks and rut are the game's.
+  - held against the pick (scratch/zombie/boxout/same.py): all 13 clips, the four sides too, 3151
+    frames, none unlike.
+  - checks, scratch/zombie/boxout: looks.py (STEPS=, AT=, BOX=), six.sh (front and behind at three
+    levels), check.py (joins; left: walk into idle, him's own), count.py.
+SHELL (built 2026-12-26 in scratch/zombie/tree; numbers: fight/form/zombie.zig, the session's own)
+- the lurch is 72 ticks he can not cut: 48 as drawn, 24 of getting up; a step or a press cuts the
+  rest of it. No tick of it is untouchable: a blow takes its hearts, moves him a little and stops
+  nothing, as in the picked clip. Harm 20, 30, 40, 4 stamina; a small foe is thrown, a big one only
+  from body level 3 on (it leaves furrow2). All forms' rule for that: Form.falls.
+- walk, run and halt go as far each tick as their frames say, so the planted foot stands still.
+- a big foe that does not give way stops him: he lies before it (levels 1 and 2 never met one in
+  the pick; he had gone right through it). The blot lies on the ground, its picture has its height.
+- struck he is white between his lines, thorn and sword too. The dive's streak is the pick's rule
+  (scene.py smear) with a grain of its own: view/form/zombie/streak.zig.
+- crows: 5 hp a peck, only at a foe that has seen him: they start no fight. Their ways:
+  crow_ways.zig, baked by tool/flights.zig from assets/zombie/ways_<level>.txt.
+- stand-ins, the user's to pick (zombie-morph, zombie-sounds): the ring's name (Thorn-ring) and
+  picture, the princess's line, all sounds, his change. The bag holds 20 stacks of food for 21.
+- his body's level is the wolf's (scariness), the sword at rest has the body's: both until the tree
+  and the sword are there. No weapon yet, so the attack keys do nothing.
 - no page and no clips for the weapons left (the user 2026-12-26: "you dont need to record and show
   the weapons if we already agreed on them and you did them exctly like the clips"): the side is
   held against the pick by a check, front and behind are the session's to judge; shown is only what

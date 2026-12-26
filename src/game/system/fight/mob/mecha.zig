@@ -16,6 +16,20 @@ const fight_hit = @import("../hit.zig");
 const mob_voice = @import("voice.zig");
 
 const blades = entity_mob_mecha.most_blades;
+// by his heat
+const lates = [_]recipe.Id{ .mecha_late_1, .mecha_late_2, .mecha_late_3, .mecha_late_3 };
+const mets = [_][3]recipe.Id{
+    .{ .mecha_met_1, .mecha_met_1_b, .mecha_met_1_c },
+    .{ .mecha_met_2, .mecha_met_2_b, .mecha_met_2_c },
+    .{ .mecha_met_3, .mecha_met_3_b, .mecha_met_3 },
+};
+const feet_of = [_]recipe.Id{ .mecha_step_1, .mecha_step_2 };
+const swings = [_]recipe.Id{ .mecha_cuts, .mecha_cuts_b };
+const turfs = [_]recipe.Id{ .mecha_turf, .mecha_turf_b };
+const strikes = [_]recipe.Id{ .mecha_hits, .mecha_hits_b };
+const coolings = [_]recipe.Id{ .mecha_cools, .mecha_cools_b };
+const stabs = [blades]recipe.Id{ .mecha_stab_1, .mecha_stab_2, .mecha_stab_3, .mecha_stab_4 };
+
 const step_ticks = 14;
 const foot_px = 11;
 /// a roll is as good as a parry in as many of its first ticks as a parry holds
@@ -60,7 +74,6 @@ pub fn slipped(scene: Scene, i: usize) bool {
     scene.parts.burst(.light_star, at, 16, 1, 0, 0);
     scene.juice.hit_stop = slip_stop;
     scene.juice.shake = fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .mob_clash);
     return true;
 }
 
@@ -77,6 +90,10 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     if (!mobs.alive(i)) return ends(scene, i);
     const phase = entity_mob_mecha.phase_of(mobs, i);
     const since = entity_mob_mecha.since(mobs, i);
+    if (event == .alert) mob_voice.say(scene, i, .mecha_notice);
+    const cools = entity_mob_mecha.just_over(mobs, i);
+    if (cools and !grew_hotter(mobs, i)) mob_voice.say_one(scene, i, &coolings);
+    if (entity_mob_mecha.just_stood(mobs, i)) mob_voice.say(scene, i, .mecha_stops);
     switch (phase) {
         .raises => if (since == 0) rises(scene, i),
         .falls, .answers => {
@@ -88,9 +105,9 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
         .dashes => dashes(scene, i, event == .lunge),
         .stalks => {
             const braced = mobs.state[i] == .windup and mobs.pick[i] == entity_mob_mecha.dash_pick;
-            if (event == .windup and braced) mob_voice.say(scene, i, .tripod_whine);
+            if (event == .windup and braced) mob_voice.say(scene, i, .mecha_braces);
             if (braced and mobs.timer[i] % 4 == 0) dust_behind(scene, i, 2);
-            if (event == .vent) mob_voice.say(scene, i, .tripod_fold);
+            if (event == .vent) mob_voice.say(scene, i, .mecha_shuts);
         },
     }
     // the end of a cut's own ticks, met by nobody or not: the turf is open
@@ -109,7 +126,7 @@ fn steps(scene: Scene, i: usize) void {
     const side: i32 = if (scene.tick / step_ticks % 2 == 0) -foot_px else foot_px;
     const at = scene.mobs.feet(i) + fixed.from_px(.{ side, 0 });
     scene.parts.burst(.dust, at, 1, 4, 0.6, 0.15);
-    mob_voice.say(scene, i, .tripod_step);
+    mob_voice.say_one(scene, i, &feet_of);
 }
 
 // particles off the tip of the blade that is highest in the order
@@ -121,20 +138,27 @@ fn at_tip(scene: Scene, i: usize, kind: particle_kind.Id, n: usize) void {
     scene.parts.burst(kind, spot, @floatFromInt(at.up), n, 1.1, 0.5);
 }
 
-// each blade clicks a step higher than the one before, a late one deep and long
+// a quick one a clap, a tone higher than the one before; a late one the drum
 fn rises(scene: Scene, i: usize) void {
     const slow = entity_mob_mecha.is_late(scene.mobs, i);
     const blade: i8 = @intCast(entity_mob_mecha.up(scene.mobs, i));
-    const sound: recipe.Id = if (slow) .tripod_cock else .shears_clink;
-    scene.play_from(sound, scene.mobs.feet(i), click_step * blade);
+    if (slow) {
+        mob_voice.say(scene, i, lates[entity_mob_mecha.heat(scene.mobs, i)]);
+    } else scene.play_from(.mecha_quick, scene.mobs.feet(i), blade_step * (blade - 1));
     if (slow) at_tip(scene, i, .ember, 5) else at_tip(scene, i, .spark, 4);
 }
 
-const click_step = 6;
+// the mixer's steps of speed, a tone
+const blade_step = 31;
 
 fn cuts(scene: Scene, i: usize) void {
     dust_behind(scene, i, 5);
-    mob_voice.say(scene, i, .vamp_blade_cut);
+    mob_voice.say_one(scene, i, &swings);
+}
+
+/// a blow of his went in
+pub fn hits(scene: Scene, i: usize) void {
+    mob_voice.say_one(scene, i, &strikes);
 }
 
 fn dust_behind(scene: Scene, i: usize, n: usize) void {
@@ -165,6 +189,7 @@ fn opens_turf(scene: Scene, i: usize) void {
     scene.parts.burst(.clod, at, 1, 6, 1.2, 1.4);
     scene.parts.burst(.blade, at, 1, 7, 1.3, 1.3);
     scene.parts.burst(.spark, at, 2, 4, 1.5, 0.9);
+    mob_voice.say_one(scene, i, &turfs);
 }
 
 const gouge_salt = 0x2e0;
@@ -173,7 +198,7 @@ fn crosses(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
     const at = mobs.feet(i) + fixed.scale(mobs.face[i], fixed.sub(12));
     scene.parts.burst(.spark, at, 32, 10, 1.4, 0.8);
-    mob_voice.say(scene, i, .shears_snap);
+    mob_voice.say(scene, i, .mecha_crosses);
 }
 
 const chest = 24;
@@ -184,10 +209,9 @@ fn hotter(scene: Scene, i: usize) void {
     const feet = scene.mobs.feet(i);
     scene.parts.burst(.ember, feet, chest, embers[heat], 1.7, 1.4);
     scene.parts.burst(.ember_flake, feet, chest, embers[heat] / 2, 1.1, 1.2);
-    scene.play_from(.charge_zap, feet, heat_step * @as(i8, heat));
+    mob_voice.say_one(scene, i, &mets[entity_mob_mecha.met_heat(scene.mobs, i) - 1]);
 }
 
-const heat_step = 8;
 const glow_every = [_]u32{ 0, 7, 4, 2 };
 
 // the hotter, the more rises off him
@@ -216,13 +240,12 @@ fn behind(scene: Scene, i: usize) @Vector(2, i32) {
 fn vents(scene: Scene, i: usize, since: u16) void {
     const back = behind(scene, i);
     const parts = scene.parts;
+    if (since == slack_after) mob_voice.say(scene, i, .mecha_opens);
     if (since == 0) {
         parts.burst(.ember, back, chest, 26, 2.4, 1.8);
         parts.burst(.dust, back, 2, 12, 1.6, 0.4);
         system_world_cloud.puff(scene.clouds, .smoke, fixed.to_float(back), vent_smoke);
         scene.juice.shake = fight_hit.shake_ticks;
-        mob_voice.say(scene, i, .banger_vent);
-        mob_voice.say(scene, i, .cyborg_charge);
         return;
     }
     const cold = since * 3 > entity_mob_mecha.vent_ticks * 2;
@@ -238,12 +261,14 @@ fn vents(scene: Scene, i: usize, since: u16) void {
 }
 
 const vent_smoke = 2;
+// ticks the last blow rings before the cords go
+const slack_after = 8;
 
 fn dashes(scene: Scene, i: usize, begins: bool) void {
     if (begins) {
         dust_behind(scene, i, 14);
         scene.juice.shake = fight_hit.shake_ticks;
-        mob_voice.say(scene, i, .cyborg_dash);
+        mob_voice.say(scene, i, .mecha_dashes);
     }
     if (!scene.mobs.lunging(i)) return;
     dust_behind(scene, i, 2);
@@ -285,7 +310,6 @@ fn ends(scene: Scene, i: usize) void {
         parts.burst(.spark, feet, chest, 30, 3.2, 1.2);
         parts.burst(.oil, feet, chest, 14, 1.8, 1.4);
         scene.juice.impact = fight_hit.impact_ticks;
-        mob_voice.say(scene, i, .cyborg_charge);
     }
     if (gone < End.bursts and gone % 3 == 0) parts.burst(.ember, feet, chest, 5, 2, 1.6);
     if (gone == End.bursts) bursts(scene, i);
@@ -295,7 +319,7 @@ fn ends(scene: Scene, i: usize) void {
         parts.burst(.clod, at, 1, 5, 1, 1.2);
         parts.burst(.dust, at, 1, 5, 0.9, 0.2);
         scene.juice.shake = fight_hit.shake_ticks;
-        mob_voice.say(scene, i, .dreck_plunge);
+        mob_voice.say(scene, i, stabs[which]);
     };
     if (gone <= End.bursts or gone % 4 != 0) return;
     const at = feet + fixed.from_floats(.{ parts.range(-14, 14), 1 });
@@ -327,7 +351,7 @@ fn bursts(scene: Scene, i: usize) void {
     system_world_cloud.puff(scene.clouds, .smoke, fixed.to_float(feet), smoke);
     scene.juice.shake = 2 * fight_hit.shake_ticks;
     scene.juice.impact = fight_hit.impact_ticks;
-    mob_voice.say(scene, i, .banger_bang);
+    mob_voice.say(scene, i, .mecha_bursts);
 }
 
 /// a tick of one of his things; false: it is gone
@@ -339,7 +363,7 @@ pub fn loose(scene: Scene, k: usize, kind: Loose.Mecha, lives: bool) bool {
             things.step[k] = .{ 0, 0 };
             scene.parts.burst(.dust, things.at[k], 1, 3, 0.7, 0.2);
             scene.parts.burst(.spark, things.at[k], 1, 2, 1, 0.8);
-            scene.play_from(.scrap, things.at[k], 0);
+            scene.play_from(.mecha_lump, things.at[k], scene.wander(20));
         },
     }
     return lives;

@@ -9,6 +9,8 @@ Kittygun:
 2026-12-16 yes "sounds are extremely nice, review done"
 2026-12-16 yes the sign's turn: "turn does make sense here it should be more 3d"; rendered from the
   cat model: "okay this is nice"; "one sign for every level"
+2026-12-26 mixed the remaster's Too Close, page weapons-rest: "A but with Cs shadow - the base
+  shadow! not the scary ones"
 
 Ebur:
 2026-12-19 yes "a vein of light, with warm glow. review done. its nice"; "arrow on ebur, and then
@@ -44,3 +46,4 @@ Ebur:
   radius smaller its too fanned out. and id like the small star bling on light trace level 3 when
   the arrow collides"
 2026-12-20 yes the arcs and fx by level: "perfect - done"
+2026-12-26 yes the remaster's High and Low, page weapons-rest: "10) c"

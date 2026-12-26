@@ -16,7 +16,8 @@ pub const row = mob_kind.kind_row(.{
     .shies_light = false,
     .sound_falls_off = true,
     .bleeds = .bone,
-    .wreck_sound = .long_collapse,
+    .wreck_sound = .cowboy_death,
+    .clink_sound = .cowboy_clinks,
     .hp = 120,
     .poise = 6,
     .senses = .{ .spot = fixed.sub(150), .give_up = fixed.sub(220) },
@@ -378,7 +379,7 @@ pub fn told(mobs: *const Mobs, i: usize) u16 {
 
 // the lane is set so many ticks before
 const locks_at = ram.windup - ram.lock;
-const told_less = 4;
+pub const told_less = 4;
 const ram_more = fixed.sub(0.3);
 
 // down in the grass he is drawn from the side alone

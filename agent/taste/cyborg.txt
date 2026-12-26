@@ -115,3 +115,5 @@ cyborg-weapons.txt, what every form shares: forms.txt; what was built: kb/design
   end, the violet metal of Two Fists)
 2026-12-23 yes the cyborg's body, violet furnace: "leave cyborg as is mark that as decided keep the
   images. i chose violet furnace there" (set b of 2026-12-22-cyborg-bodies)
+2026-12-26 yes the change into him and back, called: "i choose C" (the whole page: in, back, its
+  sounds; my pick was a, cast)

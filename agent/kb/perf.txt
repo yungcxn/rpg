@@ -380,6 +380,9 @@ compile loop (zig 0.17.1, 20 cpus; numbers under load, +-10 %):
   @bitCast of a copied byte array per plain array 0.37 s (bool arrays: compare each byte).
 - the body store is a linked object too (2026-12-25, engine sheet/body_runs.zig): embedded, 34 MB
   more runs cost each debug compile 5 s, linked none.
+- no slice as a comptime argument of a type (2026-12-26, engine audio/bank.zig): the compiler spells
+  every byte of it into the name of each thing in there. The 17 mb sound blob was 211 mb of debug
+  strings; handed over as a struct holding it: debug exe 1097 -> 575 mb, release fast 393 -> 171.
 - the map's tile grids are a linked object (2026-12-23, overworld/baked.zig Grids). At 10.6 MB:
   the object 0.2 s once a map change, an exe 0.03 s more; @embedFile read in place 1.4 s each
   compile and the bytes 4 times in a debug file.

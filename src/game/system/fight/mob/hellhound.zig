@@ -34,7 +34,34 @@ pub fn snout_of(things: *const Loose, k: usize) Snout {
     return @bitCast(things.look[k]);
 }
 
-const hurls = [_]recipe.Id{ .demon_hurl, .demon_hurl_b, .demon_hurl_c };
+// by the necks shut, then what he did last: two takes that take turns
+const barks_inside = [necks][2]recipe.Id{
+    .{ .hellhound_inside_1, .hellhound_inside_1_b },
+    .{ .hellhound_inside_2, .hellhound_inside_2_b },
+    .{ .hellhound_inside_3, .hellhound_inside_3_b },
+};
+const barks_outside = [necks][2]recipe.Id{
+    .{ .hellhound_outside_1, .hellhound_outside_1_b },
+    .{ .hellhound_outside_2, .hellhound_outside_2_b },
+    .{ .hellhound_outside_3, .hellhound_outside_3_b },
+};
+const seared = [necks]recipe.Id{ .hellhound_seared_1, .hellhound_seared_2, .hellhound_seared_3 };
+const gapes = [_]recipe.Id{ .hellhound_gapes, .hellhound_gapes_b };
+const shoots = [_]recipe.Id{ .hellhound_shoots, .hellhound_shoots_b };
+const lands = [_]recipe.Id{ .hellhound_lands, .hellhound_lands_b };
+const snaps = [_]recipe.Id{ .hellhound_snaps, .hellhound_snaps_b };
+// shut, then with a neck open
+const coils = [2][2]recipe.Id{
+    .{ .hellhound_coils, .hellhound_coils_b }, .{ .hellhound_coils_ajar, .hellhound_coils_ajar_b },
+};
+const leaps = [2][2]recipe.Id{
+    .{ .hellhound_leaps, .hellhound_leaps_b }, .{ .hellhound_leaps_ajar, .hellhound_leaps_ajar_b },
+};
+const hops = [_]recipe.Id{
+    .hellhound_hop_1, .hellhound_hop_2, .hellhound_hop_3, .hellhound_hop_4,
+};
+// ticks after the door fell shut for good until they throw themselves at it
+const stunned_ticks = 18;
 const drips_every = 3;
 const step_ticks = 9;
 const hind_px = fixed.sub(12);
@@ -49,7 +76,8 @@ pub fn turned(
 ) void {
     const mobs = scene.mobs;
     if (!mobs.alive(i)) return ends(scene, i);
-    if (event == .windup) mob_voice.say(scene, i, .demon_rips);
+    if (event == .alert) mob_voice.say(scene, i, .hellhound_notice);
+    barks(scene, i, event);
     if (event == .lunge) {
         if (mobs.strike(i).thrown) shoot(scene, i, target) else springs(scene, i);
     }
@@ -71,6 +99,22 @@ pub fn turned(
     }
     if (mobs.shield[i].fresh(.cracked)) cut_shut(scene, i);
     if (entity_mob_hellhound.does(mobs, i, .swells)) swells(scene, i);
+}
+
+// a pack in there: heard while he waits, still before he strikes
+fn barks(scene: Scene, i: usize, event: ?entity_mob.Event) void {
+    const mobs = scene.mobs;
+    const open = @intFromBool(entity_mob_hellhound.glowing(mobs, i) > 0);
+    const thrown = mobs.strike(i).thrown;
+    if (event == .windup) mob_voice.say_one(scene, i, if (thrown) &gapes else &coils[open]);
+    if (event == .lunge and !thrown) mob_voice.say_one(scene, i, &leaps[open]);
+    const stands = mobs.state[i] == .recover and mobs.timer[i] == mobs.strike(i).recover;
+    if (stands and !thrown) mob_voice.say_one(scene, i, &lands);
+    if (!entity_mob_hellhound.waits(mobs, i)) return;
+    const takes = if (open == 1) &barks_outside else &barks_inside;
+    const leapt = entity_mob_hellhound.phase_of(mobs, i) == .leapt;
+    const sound = takes[mobs.shield[i].cracks][@intFromBool(leapt)];
+    mob_voice.hold(scene, i, sound, .over);
 }
 
 fn neck_at(scene: Scene, i: usize) @Vector(2, i32) {
@@ -101,13 +145,12 @@ fn cut_shut(scene: Scene, i: usize) void {
     scene.parts.burst(.huff, at, neck_high, 6, 0.8, 1);
     scene.juice.hit_stop = fight_hit.hit_stop_ticks;
     scene.juice.shake = 2 * fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .mist_hiss);
+    mob_voice.say(scene, i, seared[scene.mobs.shield[i].cracks - 1]);
 }
 
 fn springs(scene: Scene, i: usize) void {
     scene.parts.burst(.dust, scene.mobs.feet(i), 1, 8, 1.4, 0.2);
     scene.parts.burst(.clod, scene.mobs.feet(i), 1, 5, 1.4, 1.2);
-    mob_voice.say(scene, i, .wolf_rip);
 }
 
 fn shoot(scene: Scene, i: usize, target: @Vector(2, i32)) void {
@@ -129,7 +172,7 @@ fn shoot(scene: Scene, i: usize, target: @Vector(2, i32)) void {
     scene.parts.burst(.ember_mote, at, neck_high, 12, 2, 1);
     scene.parts.burst(.blood, at, neck_high, 8, 1.6, 1);
     scene.juice.shake = fight_hit.shake_ticks;
-    mob_voice.say_one(scene, i, &hurls);
+    mob_voice.say_one(scene, i, &shoots);
 }
 
 // a head leaps so high and so far in so many ticks, then crouches till its hop is over
@@ -177,12 +220,18 @@ pub fn loose(scene: Scene, k: usize, kind: Loose.Hellhound, lives: bool) bool {
     switch (kind) {
         .snout_flies => flies(scene, k, lives),
         .snout_hops => {
-            const lands = things.age[k] == hop_air or walled(scene, k);
-            if (lands) things.step[k] = .{ 0, 0 };
+            const down = things.age[k] == hop_air;
+            if (down or walled(scene, k)) things.step[k] = .{ 0, 0 };
+            if (down) {
+                const sound = mob_voice.one_of(scene, k, &hops);
+                scene.play_from(sound, things.at[k], scene.wander(5));
+            }
             if (!lives) looks_about(scene, k);
         },
         .snout_squats => if (!lives) {
             things.become(k, .snout_snaps);
+            const sound = mob_voice.one_of(scene, k, &snaps);
+            scene.play_from(sound, things.at[k], scene.wander(5));
             heads_for(scene, k, snap_step);
         },
         .snout_snaps => {
@@ -209,7 +258,7 @@ fn ticks_down(scene: Scene, k: usize, lives: bool) bool {
         .glows => if (things.age[k] >= glows_ticks) {
             entity_mob_hellhound.becomes(mobs, by, which, .buds);
             scene.parts.burst(.blood, neck_at(scene, by), neck_high, 7, 1.2, 1.2);
-            mob_voice.say(scene, by, .wolf_rip);
+            mob_voice.say(scene, by, .hellhound_buds);
         },
         .buds => if (!lives) entity_mob_hellhound.becomes(mobs, by, which, .whole),
     }
@@ -250,6 +299,7 @@ fn looks_about(scene: Scene, k: usize) void {
     const things = scene.loose;
     if (fixed.within(things.at[k], scene.player.feet_middle(), squats_within)) {
         things.become(k, .snout_squats);
+        scene.play_from(.hellhound_squats, things.at[k], scene.wander(5));
         heads_for(scene, k, 0);
         return;
     }
@@ -268,7 +318,7 @@ fn flies(scene: Scene, k: usize, lives: bool) void {
     const stops = walled(scene, k);
     if (lives and !stops and !things.struck[k].isSet(Loose.player_bit)) return;
     scene.parts.burst(.dust, at, 1, 6, 1.1, 0.2);
-    scene.play_from(.vamp_bite_crunch, at, 0);
+    scene.play_from(.hellhound_drops, at, scene.wander(5));
     things.become(k, .snout_rests);
     // one that met nobody is after you at once
     if (!hurts) looks_about(scene, k);
@@ -283,7 +333,7 @@ fn bites(scene: Scene, k: usize, harm: u16) bool {
         return false;
     }
     if (fight_mob_loose.strike(scene, k, box, harm, .shot).player != .hurt) return false;
-    scene.play_from(.vamp_bite_crunch, things.at[k], 0);
+    scene.play_from(.hellhound_bites, things.at[k], 0);
     return true;
 }
 
@@ -315,7 +365,7 @@ pub fn cut(scene: Scene, blade: [4]i32) void {
 fn cuts_down(scene: Scene, k: usize) void {
     scene.parts.burst(.spark, scene.loose.at[k], flies_high, 6, 1.6, 1.2);
     scene.juice.hit_stop = fight_hit.hit_stop_ticks;
-    scene.play_from(.mob_clash, scene.loose.at[k], 0);
+    scene.play_from(.hellhound_split, scene.loose.at[k], scene.wander(5));
     dies(scene, k);
 }
 
@@ -333,6 +383,8 @@ fn swells(scene: Scene, i: usize) void {
         _ = fight_hit.drain(scene, i, std.math.maxInt(u16), .burn);
         return;
     }
+    if (left == entity_mob_hellhound.swells_ticks - stunned_ticks)
+        mob_voice.say(scene, i, .hellhound_swells);
     const parts = scene.parts;
     const aside = fixed.from_floats(.{ parts.range(-body_out, body_out), 0 });
     if (scene.tick % 2 == 0)
@@ -361,7 +413,6 @@ fn ends(scene: Scene, i: usize) void {
     if (gone == 1) {
         parts.burst(.dust, feet, 1, 10, 1.6, 0.2);
         scene.statuses.clear(.mob(i));
-        mob_voice.say(scene, i, .slam);
     }
     if (gone < End.bursts) parts.emit(.ember_mote, feet + aside, parts.range(4, 18), .{ 0, 0, 1 });
     if (gone == End.bursts) {
@@ -371,7 +422,7 @@ fn ends(scene: Scene, i: usize) void {
         parts.burst(.blood, feet, 12, 16, 2.4, 1.8);
         scene.juice.shake = 3 * fight_hit.shake_ticks;
         scene.juice.hit_stop = fight_hit.hit_stop_ticks;
-        mob_voice.say(scene, i, .demon_fires);
+        mob_voice.say(scene, i, .hellhound_scorch);
     }
     if (gone > End.bursts and gone < smokes_until and gone % 6 == 0)
         parts.emit(.huff, feet + aside, 4, .{ 0, 0, 0.6 });

@@ -9,8 +9,8 @@ const tail_bytes = 1 << 20;
 const Limit = struct { tokens: u64, say: []const u8 };
 // agent/rules.txt context names the same two numbers
 const limits = [_]Limit{
-    .{ .tokens = 250_000, .say = "finish the subjob, write the handoff, suggest /clear" },
-    .{ .tokens = 400_000, .say = "stop at the next step, write the handoff, suggest /clear" },
+    .{ .tokens = 400_000, .say = "finish the subjob, write the handoff, suggest /clear" },
+    .{ .tokens = 600_000, .say = "stop at the next step, write the handoff, suggest /clear" },
 };
 
 const Usage = struct {
@@ -117,14 +117,14 @@ test "passed: told once a limit, again after a compact" {
     const transcript = try std.fs.path.join(gpa, &.{ path, "t.jsonl" });
 
     const Step = struct { text: []const u8, told: ?[]const u8 };
-    const first = "context 262k: " ++ limits[0].say ++ "\n";
+    const first = "context 412k: " ++ limits[0].say ++ "\n";
     const steps = [_]Step{
-        .{ .text = answer("90000"), .told = null },
-        .{ .text = answer("261000"), .told = first },
-        .{ .text = answer("270000"), .told = null },
-        .{ .text = answer("411000"), .told = "context 412k: " ++ limits[1].say ++ "\n" },
+        .{ .text = answer("261000"), .told = null },
+        .{ .text = answer("411000"), .told = first },
+        .{ .text = answer("420000"), .told = null },
+        .{ .text = answer("611000"), .told = "context 612k: " ++ limits[1].say ++ "\n" },
         .{ .text = answer("40000"), .told = null },
-        .{ .text = answer("261000"), .told = first },
+        .{ .text = answer("411000"), .told = first },
     };
     for (steps) |step| {
         try tmp.dir.writeFile(io, .{ .sub_path = "t.jsonl", .data = step.text });

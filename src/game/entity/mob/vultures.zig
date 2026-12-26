@@ -6,6 +6,7 @@ const world_grid = @import("../../world/grid.zig");
 const Mobs = @import("../Mobs.zig");
 const act = @import("act.zig");
 const cue = @import("cue.zig");
+const recipe = @import("recipe");
 const mob_kind = @import("kind.zig");
 const entity_mob = @import("../mob.zig");
 
@@ -13,7 +14,7 @@ pub const row = mob_kind.kind_row(.{
     .shies_light = false,
     .sound_falls_off = true,
     .bleeds = .blood,
-    .wreck_sound = .wolf_torn,
+    .wreck_sound = .vultures_dies,
     .hp = 60,
     .poise = 3,
     .senses = .{ .spot = fixed.sub(136), .give_up = fixed.sub(210) },
@@ -90,6 +91,17 @@ pub fn does(mobs: *const Mobs, i: usize, phase: Phase) bool {
 pub fn stoops(mobs: *const Mobs, i: usize) bool {
     return mobs.pick[i] == @backingInt(Picked.stoop) and
         (mobs.state[i] == .windup or mobs.state[i] == .lunge);
+}
+
+/// it goes up again from the ground, this very tick; over one who did not stir it never came down
+pub fn starts_up(mobs: *const Mobs, i: usize) bool {
+    return does(mobs, i, .lifts) and mobs.timer[i] == lift_ticks;
+}
+
+/// it has come down out of its dive this very tick
+pub fn just_down(mobs: *const Mobs, i: usize) bool {
+    return mobs.state[i] == .recover and mobs.pick[i] == @backingInt(Picked.stoop) and
+        mobs.timer[i] == stoop.recover;
 }
 
 /// the shadow alone is there
@@ -183,6 +195,12 @@ pub fn step(turn: act.Turn) ?entity_mob.Event {
 }
 
 pub const sound = cue.voiced;
+
+/// one is cut off in the middle of a word, the last one says all of it
+pub fn last_word(mobs: *const Mobs, i: usize) ?recipe.Id {
+    if (!mobs.has_mate(i)) return .vultures_death;
+    return if (i % 2 == 0) .vultures_dies else .vultures_dies_b;
+}
 
 const home = [2]i32{ 640, 480 };
 const open_ground: world_grid.Tiles.Solid = .empty;

@@ -9,6 +9,7 @@ const entity_mob_vultures = @import("../../../entity/mob/vultures.zig");
 const Scene = @import("../../Scene.zig");
 const fight_hit = @import("../hit.zig");
 const mob_voice = @import("voice.zig");
+const recipe = @import("recipe");
 
 // up and down they go as much nearer as the ground is seen
 const squash = 62;
@@ -32,6 +33,37 @@ const retry_ticks = 12;
 const most_pack = 8;
 // so far from home their shadows go after him
 const follows_to = fixed.sub(300);
+
+// each of the three by its own gullet
+const gullets = 3;
+const words = [gullets][3]recipe.Id{
+    .{ .vultures_far_1, .vultures_far_1_b, .vultures_far_1_c },
+    .{ .vultures_far_2, .vultures_far_2_b, .vultures_far_2_c },
+    .{ .vultures_far_3, .vultures_far_3_b, .vultures_far_3_c },
+};
+const folds = [gullets]recipe.Id{ .vultures_folds_1, .vultures_folds_2, .vultures_folds_3 };
+const falls = [gullets]recipe.Id{ .vultures_dives_1, .vultures_dives_2, .vultures_dives_3 };
+const lands = [gullets]recipe.Id{ .vultures_lands_1, .vultures_lands_2, .vultures_lands_3 };
+const pulls = [gullets]recipe.Id{ .vultures_pulls_1, .vultures_pulls_2, .vultures_pulls_3 };
+const pulls_brief = [gullets]recipe.Id{
+    .vultures_pulls_1_brief, .vultures_pulls_2_brief, .vultures_pulls_3_brief,
+};
+const yelps = [gullets]recipe.Id{ .vultures_yelps_1, .vultures_yelps_2, .vultures_yelps_3 };
+const walks = [_]recipe.Id{ .vultures_walks_1, .vultures_walks_2, .vultures_walks_3 };
+const lifts = [_]recipe.Id{ .vultures_lifts, .vultures_lifts_b };
+const pecks = [_]recipe.Id{ .vultures_pecks, .vultures_pecks_b };
+const walk_ticks = 12;
+// they talk in turns: one word a round at most, somewhere in its first ticks, over before the next
+const word_round = 24;
+const word_late = 7;
+// the longest of their words; the next one who comes has the last
+const word_ticks = 16;
+// ticks a pull up is heard for with what comes after the choke
+const retches_ticks = 12;
+
+fn gullet_of(mobs: *const Mobs, i: usize) usize {
+    return mobs.rank(i) % gullets;
+}
 
 const Pack = struct {
     birds: [most_pack]u8 = undefined,
@@ -95,7 +127,7 @@ fn lead_pack(scene: Scene, first: usize) void {
     own.clock = if (hunts and still(scene)) own.clock +| 1 else 0;
     if (hunts and !hunted) {
         own.rest = rest_ticks;
-        mob_voice.say(scene, first, .dreck_screech);
+        mob_voice.say(scene, first, .vultures_notice);
     }
     own.rest -|= if (dead_to(mobs, first)) dead_haste else 1;
     for (pack.all()[1..]) |i| {
@@ -105,7 +137,31 @@ fn lead_pack(scene: Scene, first: usize) void {
         one.rest = own.rest;
     }
     if (hunts and own.rest == 0) comes(scene, pack.all(), at);
+    if (hunts) gossips(scene, pack.all());
     places(scene, pack.all(), if (hunts) at else mobs.home_middle(first), hunts);
+}
+
+/// ticks until the next one may come
+fn free_ticks(mobs: *const Mobs, i: usize) u16 {
+    return mobs.own.of(i).rest / @as(u16, if (dead_to(mobs, i)) dead_haste else 1);
+}
+
+// what they say about him from up there, never while one is on its way down or on the ground
+fn gossips(scene: Scene, pack: []const u8) void {
+    const mobs = scene.mobs;
+    const round = scene.tick / word_round;
+    const roll = Rng.mix(round, pack[0]);
+    if (scene.tick % word_round != roll % word_late or roll >> 8 & 3 == 0) return;
+    if (free_ticks(mobs, pack[0]) < word_ticks) return;
+    for (pack) |i| {
+        const busy = entity_mob_vultures.stoops(mobs, i) or
+            entity_mob_vultures.does(mobs, i, .lands) or entity_mob_vultures.does(mobs, i, .walks);
+        if (busy or (mobs.state[i] == .windup and !mobs.aloft(i))) return;
+    }
+    // ten bits of the roll as a share of the pack
+    const who = pack[(roll >> 10 & 0x3ff) * pack.len >> 10];
+    // in turn: rolled, one of nine words came right after itself
+    mob_voice.say(scene, who, words[gullet_of(mobs, who)][round % words[0].len]);
 }
 
 fn rested(mobs: *Mobs, pack: []const u8, ticks: u16) void {
@@ -137,7 +193,7 @@ fn comes(scene: Scene, pack: []const u8, at: @Vector(2, i32)) void {
             entity_mob_vultures.lands(mobs, i, spot);
         } else {
             entity_mob_vultures.tears(mobs, i, -off);
-            mob_voice.say(scene, i, .dreck_screech);
+            mob_voice.say(scene, i, folds[gullet_of(mobs, i)]);
         }
         const cracks: u16 = mobs.shield[i].cracks;
         return rested(mobs, pack, rest_ticks - rest_less * cracks);
@@ -200,7 +256,14 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     if (came_down) for (0..mobs.n) |j| {
         if (mobs.same_pack(i, j)) mobs.own.at(j).count = @backingInt(Takes.fallen);
     };
-    if (event == .windup and !mobs.aloft(i)) mob_voice.say(scene, i, .wolf_growl);
+    const on_foot = !mobs.aloft(i) and !entity_mob_vultures.stoops(mobs, i);
+    if (event == .windup and on_foot) mob_voice.say(scene, i, .vultures_draws);
+    if (event == .lunge and on_foot) mob_voice.say_one(scene, i, &pecks);
+    if (entity_mob_vultures.just_down(mobs, i))
+        mob_voice.say(scene, i, lands[gullet_of(mobs, i)]);
+    if (entity_mob_vultures.starts_up(mobs, i)) mob_voice.say_one(scene, i, &lifts);
+    if (entity_mob_vultures.does(mobs, i, .lands))
+        mob_voice.hold(scene, i, .vultures_comes, .once);
     if (mobs.state[i] != .own) return;
     const left = mobs.timer[i];
     switch (entity_mob_vultures.phase_of(mobs, i)) {
@@ -218,7 +281,8 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
         },
         .walks => if (!dead_to(mobs, i)) {
             entity_mob_vultures.lifts(mobs, i, -mobs.face[i]);
-        },
+            mob_voice.say_one(scene, i, &lifts);
+        } else if (left % walk_ticks == 0) mob_voice.say_one(scene, i, &walks),
     }
 }
 
@@ -232,12 +296,14 @@ fn dives(scene: Scene, i: usize, event: ?entity_mob.Event) void {
         // nowhere to come down
         if (!free_at(scene, i, end) or !free_at(scene, i, mobs.feet(i)))
             return entity_mob_vultures.calls_off(mobs, i);
-        mob_voice.say(scene, i, .vamp_ward_wing);
     }
+    mob_voice.hold(scene, i, falls[gullet_of(mobs, i)], .once);
     if (!fixed.overlaps(mobs.strike_box(i), scene.player.feet())) return;
     if (!dead_to(mobs, i)) return;
     entity_mob_vultures.passes(mobs, i);
     beats(scene, i);
+    const whole = free_ticks(mobs, i) >= retches_ticks;
+    mob_voice.say(scene, i, (if (whole) &pulls else &pulls_brief)[gullet_of(mobs, i)]);
     plumes(scene, scene.player.feet_middle(), wing_high, 5);
     scene.juice.shake = fight_hit.shake_ticks;
 }
@@ -246,7 +312,6 @@ fn beats(scene: Scene, i: usize) void {
     const feet = scene.mobs.feet(i);
     scene.parts.burst(.dust, feet, 1, 10, 1.7, 0.2);
     scene.parts.burst(.tuft, feet, 1, 4, 1.2, 0.8);
-    mob_voice.say(scene, i, .vamp_ward_wing);
 }
 
 fn plumes(scene: Scene, at: @Vector(2, i32), high: f32, n: usize) void {
@@ -255,7 +320,7 @@ fn plumes(scene: Scene, at: @Vector(2, i32), high: f32, n: usize) void {
 
 /// a blow that did not end it
 pub fn struck(scene: Scene, i: usize) void {
-    mob_voice.say(scene, i, .wolf_yelp);
+    mob_voice.say(scene, i, yelps[gullet_of(scene.mobs, i)]);
     plumes(scene, scene.mobs.feet(i), wing_high, 3);
 }
 
@@ -276,5 +341,4 @@ fn ends(scene: Scene, i: usize) void {
     if (gone != falls_ticks) return;
     scene.parts.burst(.dust, feet, 1, 12, 1.5, 0.2);
     plumes(scene, feet, 6, 8);
-    mob_voice.say(scene, i, .slam);
 }

@@ -45,12 +45,13 @@ test "pan: middle at the listener, sides grow with the offset, capped" {
 }
 
 /// clips for the mixer, decoded samples for the tests and tools
-pub const bank = @import("engine:audio/bank.zig").Of(
-    recipe.Id,
-    &recipe.offsets,
-    &recipe.widths,
-    @embedFile("sfx_adpcm"),
-);
+pub const bank = @import("engine:audio/bank.zig").Of(recipe.Id, Encoded);
+
+const Encoded = struct {
+    pub const offsets: []const usize = &recipe.offsets;
+    pub const widths: []const u8 = &recipe.widths;
+    pub const data: []const u8 = @embedFile("sfx_adpcm");
+};
 
 test "every sound has samples, all short but thunder and what is named here" {
     for (std.enums.values(recipe.Id)) |sound| {
@@ -64,6 +65,21 @@ test "every sound has samples, all short but thunder and what is named here" {
             // a last breath, a blade that has time, a neck pressed empty
             .skeleton_death, .cursed_death, .headless_death => true,
             .cursed_drinks_1, .cursed_drinks_2, .cursed_drinks_3 => true,
+            // they bark as long as he waits; a pack over the hill, soot that falls to ash
+            .hellhound_inside_1, .hellhound_inside_1_b, .hellhound_inside_2 => true,
+            .hellhound_inside_2_b, .hellhound_inside_3, .hellhound_inside_3_b => true,
+            .hellhound_outside_1, .hellhound_outside_1_b, .hellhound_outside_2 => true,
+            .hellhound_outside_2_b, .hellhound_outside_3, .hellhound_outside_3_b => true,
+            .hellhound_death, .imp_death => true,
+            // all the steam he had left, and his iron comes down in it
+            .gunslinger_bursts => true,
+            // his swarm hums as long as it sits on him or flies, and leaves him one by one
+            .beekeeper_sits_1, .beekeeper_sits_2, .beekeeper_sits_3, .beekeeper_sits_4 => true,
+            .beekeeper_hunts, .beekeeper_searches, .beekeeper_returns => true,
+            .beekeeper_death => true,
+            // his rope swings as he rides, whirls before he throws, creaks over him at the end
+            .cowboy_rides, .cowboy_rides_b, .cowboy_whirls, .cowboy_comes => true,
+            .cowboy_waits, .cowboy_death => true,
             .lumberjack_runs_1, .lumberjack_runs_2, .lumberjack_runs_3 => true,
             .lumberjack_runs_4, .lumberjack_digs, .lumberjack_digs_torn => true,
             // his fire burns as long as it is seen, the wind blows as long as his coat changes
@@ -181,6 +197,18 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .lumberjack_bites, .lumberjack_crawls_torn => 1,
             // her bodice creaks and tears thread by thread, picked by ear (2026-12-26)
             .hag_breath_3, .hag_caught => 1,
+            // hoarse throats slam shut bark by bark, dry, no hide before them: picked by ear, and
+            // teeth in meat (2026-12-26)
+            .hellhound_outside_1 => 5,
+            .hellhound_outside_1_b, .hellhound_outside_2_b => 3,
+            .hellhound_outside_2, .hellhound_outside_3 => 2,
+            .hellhound_coils_ajar_b, .hellhound_bites => 1,
+            // teeth and wet throats, the old one bites to the bone; the rope's coils fall on each
+            // other: picked by ear (2026-12-26)
+            .wolves_bites_old => 3,
+            .wolves_calls_1_b, .wolves_calls_3, .wolves_leaps_young, .wolves_death => 1,
+            .wolves_crash_1_young, .wolves_crash_2_young, .wolves_crash_3_young => 1,
+            .wolves_crash_1_old, .cowboy_coils => 1,
             .demon_bursts => 7,
             .demon_lit_5 => 4,
             .demon_lit_4, .demon_hurl_c => 3,

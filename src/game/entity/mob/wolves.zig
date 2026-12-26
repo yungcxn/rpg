@@ -8,6 +8,7 @@ const Mobs = @import("../Mobs.zig");
 const Shield = @import("Shield.zig");
 const act = @import("act.zig");
 const cue = @import("cue.zig");
+const recipe = @import("recipe");
 const mob_kind = @import("kind.zig");
 const entity_mob = @import("../mob.zig");
 const entity_mob_special = @import("special.zig");
@@ -16,7 +17,7 @@ pub const row = mob_kind.kind_row(.{
     .shies_light = false,
     .sound_falls_off = true,
     .bleeds = .blood,
-    .wreck_sound = .wolf_torn,
+    .wreck_sound = .wolves_death,
     .hp = 70,
     .poise = 3,
     .senses = .{ .spot = fixed.sub(136), .give_up = fixed.sub(210) },
@@ -69,7 +70,7 @@ pub const tumble_ticks = 44;
 pub const reel_ticks = 50;
 /// so long after he was struck by one of his own he bites it off him
 pub const bites_after = 20;
-const flee_ticks = 240;
+pub const flee_ticks = 240;
 /// the longest a wolf waits in a move of its own
 pub const longest = flee_ticks;
 
@@ -112,6 +113,17 @@ pub fn leads(mobs: *const Mobs, i: usize) bool {
 pub fn leaps(mobs: *const Mobs, i: usize) bool {
     return mobs.pick[i] == @backingInt(Picked.leap) and
         (mobs.state[i] == .windup or mobs.state[i] == .lunge);
+}
+
+/// it came down out of its leap, a bite or none, the tick before
+pub fn just_down(mobs: *const Mobs, i: usize) bool {
+    return mobs.state[i] == .recover and mobs.pick[i] == @backingInt(Picked.leap) and
+        mobs.timer[i] == leap.recover - 1;
+}
+
+/// 0 the young one, 1 the old one: every other of those under him
+pub fn age_of(mobs: *const Mobs, i: usize) usize {
+    return (mobs.rank(i) + 1) % 2;
 }
 
 /// he still walks round to another side
@@ -187,7 +199,18 @@ pub fn calms(mobs: *Mobs, i: usize) void {
 
 /// the shield is the scarred one's: the others show none
 pub fn struck(mobs: *Mobs, i: usize, _: @Vector(2, i32)) void {
-    if (!leads(mobs, i) and !mobs.shield[i].hot()) mobs.shield[i] = .{};
+    if (leads(mobs, i) or mobs.shield[i].hot()) return;
+    mobs.shield[i] = .{};
+    mobs.own.at(i).level = stung;
+}
+
+const stung = 1;
+
+/// a blow went into one that shows no shield, since it was last asked
+pub fn was_stung(mobs: *Mobs, i: usize) bool {
+    const own = mobs.own.at(i);
+    defer own.level = 0;
+    return own.level == stung;
 }
 
 /// after its turn: the plain chase is its own moves
@@ -294,6 +317,11 @@ fn flee(turn: act.Turn) void {
 }
 
 pub const sound = cue.voiced;
+
+pub fn last_word(mobs: *const Mobs, i: usize) ?recipe.Id {
+    if (leads(mobs, i)) return .wolves_death;
+    return if (age_of(mobs, i) == 0) .wolves_dies_young else .wolves_dies_old;
+}
 
 const home = [2]i32{ 640, 480 };
 const open_ground: world_grid.Tiles.Solid = .empty;

@@ -34,6 +34,18 @@ pub fn wreck_sound(kind_of_mob: entity_mob.Kind) recipe.Id {
     return mob_kind.table.get(kind_of_mob).wreck_sound;
 }
 
+/// what mob `i` ends with: one of a pack may say it for all, or say another thing when it is the
+/// last; null: it ends without a sound
+pub fn last_word(mobs: *const Mobs, i: usize) ?recipe.Id {
+    return switch (mobs.kind[i]) {
+        inline else => |kind_of_mob| {
+            const file = entity_mob.kind_file(kind_of_mob);
+            if (@hasDecl(file, "last_word")) return file.last_word(mobs, i);
+            return wreck_sound(kind_of_mob);
+        },
+    };
+}
+
 pub const Heard = struct { sound: recipe.Id, pitch: i8 = 0 };
 
 pub fn heard(sound: ?recipe.Id) ?Heard {

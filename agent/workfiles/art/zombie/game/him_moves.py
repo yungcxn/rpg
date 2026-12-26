@@ -1,6 +1,6 @@
 # him_moves.py: his body without a weapon, for game.py: idle, his limp, his fast one, the lurch and how he gets up from it, halt, a blow taken, out of breath; body levels 1 2 3, one picture a frame.
 # side: the picked poses (scene.py, himself.py lurch). down and up are drawn here: VIEW holds each pose of the lurch from the front and from behind. what the game does itself: the chains
-# (marks wrist, ankle: where they hang from; his own by body level, none while he has the irons), petals, dust, the furrow and the blot (himfx_moves.py), white at a blow. layers low to high: uwake (what the lurch
+# (marks wrist, ankle, hand: where they hang from; his own by body level, none while he has the irons), petals, dust, the furrow and the blot (himfx_moves.py), white at a blow. layers low to high: uwake (what the lurch
 # tears along), uthorn, the sword of himsteel_moves.py (usteel), him, steel, thorn. the sword is never in his px: its level may be another than his
 from game import *
 import scene, himself, zombie
@@ -45,8 +45,13 @@ class Him(Zombie):
             if px and (who in ('usteel', 'steel')) == s.steel: sc.who = who; sc.put(Cell(px, True), s.x, s.y, lift=s.lift, shadow=False, z=z)
         sc.who = s
 def make(c, x, y, level, f): return Him(c, x, y, level, f)
+def hand_at(me, p):                                  # where the hand is the box hangs from, px of his frame, on his way down too: the one with the iron, from behind the left one
+    x, y = me.hand(int(me.side_ == 'up' and p.near is not None and p.near[0] > 0))
+    if me.side_ == 'up' and x > 0: x = -x
+    if abs(p.fall) > 1: a = math.radians(p.fall); x, y = x * math.cos(a) - (y + 3) * math.sin(a), -3 + x * math.sin(a) + (y + 3) * math.cos(a); q = copy.copy(p); zombie.cell(me.level, me.side_, q); y += q.down_
+    return x, y
 def marks(me):
-    p = me.live(); return {q: (at[0] * me.f, at[1]) for q, at in (('wrist', zombie.ring_at(me.level, me.side_, p)), ('ankle', zombie.ankle_at(me.level, me.side_, p)))}      # at every level: the irons hang there too
+    p = me.live(); return {q: (at[0] * me.f, at[1]) for q, at in (('wrist', zombie.ring_at(me.level, me.side_, p)), ('ankle', zombie.ankle_at(me.level, me.side_, p)), ('hand', hand_at(me, p)))}      # at every level: the irons hang there too
 def part(r, me): return r.who if r.who in ('uwake', 'uthorn', 'thorn', 'usteel', 'steel') else None if r.who is not me or r.flat else ''
 def numbers(me, R, off):
     """for the sword as a weapon, once a blow has driven it out of him (blade.py says what they mean): x y lean turn high dug notch stood sheer"""

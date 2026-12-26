@@ -246,13 +246,13 @@ pub fn wreck(scene: Scene, i: usize) void {
         const height = fixed.float_of(foot - middle[1]);
         scene.parts.burst(.spark, .{ middle[0], foot + fixed.one }, height, 10, 1.4, 1.6);
     }
-    const sound = cue.wreck_sound(scene.mobs.kind[i]);
+    const sound = cue.last_word(scene.mobs, i);
     if (scene.mobs.row(i).beam != null) {
         const lens = entity_mob_tripod.lens_at(scene.mobs, i);
         const ground = scene.mobs.feet(i);
         scene.parts.burst(.fleck, ground, fixed.px_float(ground)[1] - lens[1], 9, 1.3, 1.2);
     }
-    scene.play_at(sound, middle[0]);
+    if (sound) |last| scene.play_at(last, middle[0]);
     const drop = middle - fixed.from_px(@splat(8));
     if (i % soda_every_mob == 0) fight_carry.spawn_drop(scene, drop, .soda);
 }

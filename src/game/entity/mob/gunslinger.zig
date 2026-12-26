@@ -15,7 +15,9 @@ pub const row = mob_kind.kind_row(.{
     .heft = .big,
     .shies_light = false,
     .sound_falls_off = true,
-    .wreck_sound = .banger_bang,
+    .wreck_sound = .gunslinger_death,
+    .clink_sound = .gunslinger_clinks,
+    .misfire_sound = .gunslinger_misfire,
     .hp = 120,
     .poise = 6,
     .senses = .{ .spot = fixed.sub(160), .give_up = fixed.sub(200) },
@@ -172,7 +174,7 @@ pub fn acted(mobs: *Mobs, i: usize, event: ?entity_mob.Event) void {
 }
 
 fn paces(mobs: *Mobs, i: usize) void {
-    go(mobs, i, .paces, pace_ticks - sooner * @as(u16, mobs.shield[i].cracks));
+    go(mobs, i, .paces, round_ticks(mobs, i));
 }
 
 fn comes_on(mobs: *Mobs, i: usize, phase: Phase) void {
@@ -219,6 +221,21 @@ pub fn step(turn: act.Turn) ?entity_mob.Event {
         },
     }
     return null;
+}
+
+/// the first tick of going round you
+pub fn starts_round(mobs: *const Mobs, i: usize) bool {
+    return does(mobs, i, .paces) and mobs.timer[i] == round_ticks(mobs, i);
+}
+
+fn round_ticks(mobs: *const Mobs, i: usize) u16 {
+    return pace_ticks - sooner * @as(u16, mobs.shield[i].cracks);
+}
+
+/// a pipe lit this very tick under the coat that falls shut
+pub fn just_filled(mobs: *const Mobs, i: usize) bool {
+    const count = mobs.own.of(i).count;
+    return does(mobs, i, .reels) and count > 0 and mobs.timer[i] == 2 * @as(u16, @intCast(count));
 }
 
 fn slides(turn: act.Turn) void {

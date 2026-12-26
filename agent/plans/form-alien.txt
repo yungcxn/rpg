@@ -275,6 +275,12 @@ IN GAME (planned 2026-12-25 from a read of the code; places and lines: scratch/a
   mechanic a mob kind, 25 kinds by then more).
 - compiles though forgotten: player/look.zig form == lines, test_look.zig's skips, the dev weapon
   command and its usage text, a ctl golden, a perf script.
+- Red Arms as built in the copy (2026-12-26, the session's rules, he has not played them): the
+  fire grows only on a blow that lands, a throw or a burst leaves a coal. Level 3 with the blaze:
+  each light goes both ways. The throw lays a stack a size, bursts once a level. Ring: a post
+  strikes who is in reach, the same foe again after 28 ticks. Heavy held calls the nearest burning
+  foe's fire every 22 ticks, from 60, 96, 132 px the longer he holds; more fires, a harder burst;
+  a blow taken puts it out. Sounds are stand-ins (the fire scroll's).
 - the Comet as measured from his scenes (first guesses; a frame is 33 ms, two ticks): out
   9 px a frame, home 7, led 2 to 3; it goes through whom it hits. Box 20x18 px, 26x18 on a big foe,
   the same out, led and home; the same foe again after 16 frames; led only while it really moves.

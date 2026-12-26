@@ -476,6 +476,20 @@ pub fn asleep(self: *const Mobs, i: usize) bool {
 /// homes of one kind nearer than this to each other are one pack
 const pack_reach = fixed.sub(120);
 
+/// which of its pack it is, the first 0, the fallen counted too
+pub fn rank(self: *const Mobs, i: usize) usize {
+    var before: usize = 0;
+    for (0..i) |j| before += @intFromBool(self.same_pack(i, j));
+    return before;
+}
+
+/// another of its pack still lives
+pub fn has_mate(self: *const Mobs, i: usize) bool {
+    return for (0..self.n) |j| {
+        if (j != i and self.same_pack(i, j) and self.alive(j)) break true;
+    } else false;
+}
+
 /// `j` is one of the pack of mob `i`, itself too
 pub fn same_pack(self: *const Mobs, i: usize, j: usize) bool {
     return self.kind[i] == self.kind[j] and

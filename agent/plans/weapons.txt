@@ -64,6 +64,55 @@ no two weapons share a trick: hedgecutter care and ground, bridgebreaker its len
 moon still feet, dreck filth, fallow the walk, glowy light that hangs, reach exact distance, shears
 two blades, boulderhead stones, well chain what it carries, ebur the arrow's way, kittygun the cat.
 
+picked (details and changes: kb/design/weapons.txt, both picks parts; they outrank the text
+below): Hedgecutter a; Bridgebreaker lights of b with a's fall, heavy a; Moon Sword c; Dreck b,
+heavy over the shoulder; Fallow light b, heavy a's light, held a's spin; Glowy b; Reach c, held
+heavy bare; Shears b, no turn round; Boulderhead a, held heavy b's spin with thrown boulders;
+Well Chain b, loads as varied as a's; Ebur c; Kittygun a with c's plain cat shadow. The * below
+was the session's own guess.
+
+PAGE THREE (weapon-page-three, 2026-12-26; what the picks left open; the session's ideas, not seen
+  yet)
+Shears, three textures (outline and sizes about as they are; today: smooth blue leaves):
+a From the Smith. The work is in the steel. L1 black hammered iron, facets, only the ground edge
+  bright. L2 blued steel, a seam of gold stitches let into it. L3 folded steel, its waves lie like
+  a fleece.
+b What They Have Cut. The work has stayed on them. L1 rust, nicks, grass and tufts of wool in the
+  root. L2 threads of many cloths wound round the blades, loose ends trail. L3 fleece and horn
+  grown over.
+c Not Steel At All. L1 old bronze gone green, worn gold at the edge. L2 black glass, chipped, one
+  white line. L3 one ram's horn, ringed and split, ground to an edge.
+Shears, the held heavy in place of the turn (the run right through stays; no turning by itself):
+a All In One Shut. "I run with them open and shut them on everybody I picked up." Who stands in
+  the lane is taken along between the halves, 1 2 3 of them; at the end they shut once. Big: it is
+  not carried, they shut in passing. L1 one. L2 the threads hold two. L3 three, and the horn's
+  second snip.
+b One Half Stays. "The scissors are as long as I ran." He leaves one half standing in the ground
+  where he began and runs through with the other; the next press shuts them: both fly to each
+  other along the line, all between are cut. He may walk first and lay the line where he wants it.
+  Unpressed it comes home after a second. L1 40, L2 60 with gold threads along it, L3 90 and they
+  spring open once more.
+c It Falls When I Shut Them. "Nobody I ran past knows it yet." He runs through, nothing happens,
+  he stands with them open behind it, a thin line on each he passed; the press shuts them and all
+  come apart at once. L1 one line, L2 threads from each to the blades pull taut, L3 the cross
+  stands in each.
+Boulderhead, three textures (the outer form stays to the px; what the blows shed is of the same
+  stuff):
+a An Old Sea In It. Warm layered rock with things in it: L1 a snail stone, its coil turns as it
+  spins. L2 a hewn block of layers, ribs and shells in its sides. L3 a millstone of shell rock, a
+  great coil.
+b The Field Still On It. L1 turf and moss on its crown, roots for a rope. L2 roots hold the block,
+  not hoops. L3 an old mill wheel, lichen, wheat grown in its furrows. It sheds what it wears.
+c Something Inside. A dull crust, cracked open: L1 a druse of pale crystal. L2 black rock, veins
+  of ore. L3 the wheel worn through to a clear core that catches the light as it turns. No fire,
+  no purple.
+Boulderhead held heavy: the spin while held, wider each stage, then the pound; boulders burst out
+  of the ground and fly to all sides. L1 fist stones, L2 slabs that skip, L3 boulders that roll
+  and stand.
+Well Chain: about six loads a level, the third light dips up a small one, the charge a big one,
+  never the same twice in a row. L1 what a village drops in a well, wet wood. L2 what a farm
+  sinks, iron bound. L3 what the old world threw away, machines. Each breaks its own way.
+
 HEDGECUTTER
 a* The Whet. "You hear my blade get sharp, and when it sings it goes through all of them."
   rule: a dull edge stops in the first body, a bright one goes on through everyone. Seen: a snow
@@ -330,9 +379,9 @@ decided 12-25 (kb/design/weapons.txt the remaster): carried always, a third ligh
 and the Moon Sword, dark road on Bridgebreaker 3. Still his to decide, later: water at the well
 ("just no water" was said of the captain), shorn as a back hit, burn on Glowy's line.
 
-the way: critics and ideas are done. Now an artist a weapon, the four weakest first, brief
-scratch/weapons/artist-brief.txt; a cold critic each, a fix round by a fresh artist, then sounds
-from each chapter's cues.txt; one page, a chapter a weapon, today's play beside it. The first four
-are picked (kb/design/weapons.txt); the next page holds the changed ones and the other eight. The
-kit is tried in every facing, with a second hand, by night, on every ground (trial.py; harbour has
-rock from x 100 on).
+the way: critics, ideas and both pages are answered. Next one small page with what is still open
+(weapon-page-three), beside it the settled weapons go into the game one after the other
+(weapon-remaster-game, code seat). A new clip: artist brief scratch/weapons/artist-brief.txt, a
+cold critic, a fix round, then sound from the chapter's cues.txt. The kit is tried in every
+facing, with a second hand, by night, on every ground (trial.py; harbour has rock from x 100
+on).

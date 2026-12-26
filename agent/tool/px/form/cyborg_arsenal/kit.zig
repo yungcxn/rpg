@@ -123,6 +123,7 @@ pub const mix = cyborg_drawn.ink.mix;
 pub const bend = cyborg_drawn.ink.bend;
 pub const polar = cyborg_drawn.ink.polar;
 pub const bar = cyborg_drawn.ink.bar;
+pub const oval = cyborg_drawn.ink.oval;
 pub const rope = cyborg_drawn.ink.rope;
 pub const Clods = cyborg_drawn.ink.Clods;
 pub const clods = cyborg_drawn.ink.clods;

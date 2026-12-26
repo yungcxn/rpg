@@ -119,6 +119,9 @@ cyborg weapons (page cyborg-weapons, the user 2026-12-22): marble; the arm let g
   of light and the line; rink and bell (but its batted ball); wheel drive, top; umbrella ribs;
   drill burrow's lights, screw, bore holes; fork echo, catch; the bank shot's ball and bat,
   mouthful.
+cyborg change in and back (page cyborg-change, the user 2026-12-26 took called): cast (the fist in
+  the earth, the arm torn out white hot, back it melts off him); turned inside out (coat, then five
+  plates from shoulder to fist).
 new morphs (17 ideas in chat, the user 2026-12-23 took the empty armour and the swift's
   flight, both mob ideas since): rye
   aunt, hermit in wrecks, coat of rats, fruit wasp, cicada, bear, bellwether, stormherd, long man,
@@ -186,3 +189,13 @@ dragon weapons, round 1 (page dragon-weapons, the user 2026-12-26; in full: git 
   iron, belly of stones, taken for a rock; under the wing; my back to them, the tail left behind;
   red clay whole (pots, crust, fire hill); between me and my horn, takes the tallest; takes the
   warmth, my fire went without me; himself b the cape, c eaten.
+weapon remaster (pages weapons-four and weapons-rest, the user 2026-12-25 and 12-26; in full: git
+  show a229d084:agent/plans/weapons.txt): Hedgecutter laid hedge, bent cane; Bridgebreaker lever,
+  the wall that blocks; Moon Sword pond, waxing, the slab and the pull as sounds; Dreck strings,
+  hangs on, nailed down, the boot; Fallow carried off, black thorns; Glowy one line, hood; Reach
+  where it rings, through the hand, a flock that turns with him; Shears one fleece, long cut, the
+  turn for a second cut; Boulderhead rut; Well Chain where the hook lies; Ebur room to fly, split;
+  Kittygun hackles, the lynx and beast shadows.
+voices of the last four mobs (page mob-sounds-5, the user 2026-12-26: "A A B B"): wolves the paws,
+  the coat; beekeeper the queen, the hollow man; cowboy one cylinder, the horse; mecha the forge,
+  the wires. Code: scratch/mobs/sound/<mob>/<a, b, c>.zig.

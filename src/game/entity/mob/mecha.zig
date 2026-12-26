@@ -15,7 +15,8 @@ pub const row = mob_kind.kind_row(.{
     .shies_light = false,
     .sound_falls_off = true,
     .bleeds = .oil,
-    .wreck_sound = .slam,
+    .wreck_sound = .mecha_death,
+    .clink_sound = .mecha_clinks,
     .hp = 160,
     .poise = 4,
     .senses = .{ .spot = fixed.sub(140), .give_up = fixed.sub(200) },
@@ -193,14 +194,24 @@ pub fn struck(mobs: *Mobs, i: usize, _: @Vector(2, i32)) void {
 
 /// a cut of his met steel: a step hotter, thrown back
 pub fn met_parry(mobs: *Mobs, i: usize, _: @Vector(2, i32)) void {
-    mobs.shield[i].crack();
+    hotter(mobs, i);
     fell(mobs, i, thrown_ticks);
 }
 
 /// it went through somebody who was not there any more: as good as a parry
 pub fn met_air(mobs: *Mobs, i: usize) void {
-    mobs.shield[i].crack();
+    hotter(mobs, i);
     fell(mobs, i, slipped_ticks);
+}
+
+fn hotter(mobs: *Mobs, i: usize) void {
+    mobs.shield[i].crack();
+    mobs.own.at(i).level = mobs.shield[i].cracks;
+}
+
+/// how hot the last met cut had him, 1 to 3: after the last of a string he is a step off it at once
+pub fn met_heat(mobs: *const Mobs, i: usize) usize {
+    return @max(1, mobs.own.of(i).level);
 }
 
 fn cools(mobs: *Mobs, i: usize) void {
@@ -228,6 +239,18 @@ fn fell(mobs: *Mobs, i: usize, more: u16) void {
 fn over(mobs: *Mobs, i: usize, string: usize) void {
     set(mobs, i, string, 0);
     mobs.own.at(i).phase = @backingInt(Phase.stalks);
+}
+
+/// his string is over since the tick before, its last cut met or not: he cools
+pub fn just_over(mobs: *const Mobs, i: usize) bool {
+    return mobs.state[i] == .recover and mobs.pick[i] != dash_pick and
+        phase_of(mobs, i) == .stalks and mobs.timer[i] == cut.recover - 1;
+}
+
+/// his foot came down out of the dash the tick before
+pub fn just_stood(mobs: *const Mobs, i: usize) bool {
+    return mobs.state[i] == .recover and mobs.pick[i] == dash_pick and
+        phase_of(mobs, i) == .stalks and mobs.timer[i] == dash.recover - 1;
 }
 
 /// after his turn: the string begins, what its cut met, the dash goes on through whom it struck
@@ -330,6 +353,7 @@ pub fn step(turn: act.Turn) ?entity_mob.Event {
 pub fn opens(mobs: *Mobs, i: usize) void {
     over(mobs, i, string_of(mobs, i));
     mobs.shield[i].heat();
+    mobs.own.at(i).level = mobs.shield[i].cracks;
     go(mobs, i, .vents, vent_ticks);
 }
 

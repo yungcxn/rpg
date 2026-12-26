@@ -170,6 +170,26 @@ pub fn grind(
     return out;
 }
 
+/// a wide burst: white, a front of a millisecond, its top falls from `from` to `to` hz; `knee` the
+/// share of it that hangs on behind the front
+pub fn blast(gpa: Gpa, seed: u32, long: f32, from: f32, to: f32, knee: f32) !Samples {
+    const out = try signal.silence(gpa, long);
+    var rng: Rng = .init(seed *% 26171 +% 11);
+    var one: signal.Filter = .{};
+    var two: signal.Filter = .{};
+    for (out, 0..) |*sample, i| {
+        const now = signal.seconds_at(i);
+        const top = to + (from - to) * @exp(-now / (long * 0.16));
+        const loud = signal.decay(now, long * 0.35) * (1 - knee) +
+            knee * signal.decay(now, long * 1.1) * @min(now / 0.004, 1);
+        const low = one.next(signal.white(&rng), top, 0.6).low;
+        sample.* = two.next(low, top * 1.3, 0.6).low * loud;
+    }
+    signal.level(out, 0.9);
+    signal.ends(out, 0.0006, long * 0.2);
+    return out;
+}
+
 /// earth or a hand over it: what is above `hz` goes
 pub fn muffle(samples: Samples, hz: Curve) void {
     var one: signal.Filter = .{};
@@ -178,6 +198,12 @@ pub fn muffle(samples: Samples, hz: Curve) void {
         const band = Throat.at(hz, signal.seconds_at(i));
         sample.* = two.next(one.next(sample.*, band, 0.7).low, band, 0.7).low;
     }
+}
+
+/// its loudness follows `vol`, in place
+pub fn shaped(samples: Samples, vol: Curve) Samples {
+    for (samples, 0..) |*sample, i| sample.* *= Throat.at(vol, signal.seconds_at(i));
+    return samples;
 }
 
 /// the hollow it happens in: `size` metres across, `back` how much of it comes back
@@ -249,6 +275,20 @@ test "a struck thing dies away, muffled it loses what lies above, a hollow answe
     const before = mean_of(high);
     muffle(high, &.{.{ 0, 400 }});
     try t.expect(mean_of(high) * 20 < before);
+}
+
+test "a blast is all front and falls dull, its knee is what hangs on behind it" {
+    const t = std.testing;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const front = try blast(gpa, 1, 0.3, 6000, 300, 0);
+    const hangs = try blast(gpa, 1, 0.3, 6000, 300, 0.8);
+    const half = front.len / 2;
+    const quarter = front.len / 4;
+    try t.expect(mean_of(front[0..quarter]) > 10 * mean_of(front[half..]));
+    try t.expect(mean_of(hangs[half..]) > 4 * mean_of(front[half..]));
+    try t.expectEqual(0, front[front.len - 1]);
 }
 
 test "a sum lasts to the end of its last part and never passes full scale" {

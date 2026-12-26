@@ -68,6 +68,28 @@ design sound: the user's decisions on sound
   session's own: first sight, a bite without the sword arm, bones slotting home, her claw and leap
   that miss, steel on stone and on the heap, the blade's last dry pulls, dust and hat, his head in
   your ribs, cut away and rammed back on him, a blow on his neck.
+- the fourth four (the user 2026-12-26, page mob-sounds-4, "1A, 2C, 3B, 4B"): gunslinger the boiler
+  (six pipes knock, one less each shot, another one bangs; dry only a wheeze), hellhound behind the
+  door (a pack barks in him while he waits, muffled, loud through an open neck, still before each
+  blow), imps the whisper (only who holds the fire speaks, the word before a throw together),
+  vultures the croak (a word now and then from up there, dealt out in play, never a loop; the last
+  word is the one that comes). What tells a blow is over a roll before it (test_voice.zig). A pack
+  ends as it fights: the imps with one voice, the vultures one by one, the last says all of it
+  (cue.zig last_word). Not on the page, the session's own: first sight, clinks, ricochets, hat and
+  iron, a head budding, bitten and split, bats, laughter, yelps, pecks. 69 s, 1.1 mb, the barking
+  the most of it.
+- the last four (the user 2026-12-26, page mob-sounds-5, "A A B B"): wolves the whimper (they cry
+  under him and leap because they must; the young one high, the old one low, each crash opens him
+  a step more), beekeeper the swarm (one hum the whole fight, from where it is: deep on him, higher
+  at your ear, up a step a hole, back down as it comes home), cowboy the rope (wet hemp slaps,
+  whirls, creaks as long as it is taut and parts with a shot; far under it the engine), mecha the
+  stage (clappers for the quick blade, a tone higher each; the hand drum for the late one; a met
+  cut is wood and skin, drier the hotter). Held, so the play cuts them: the hum on him and out
+  there, the rounds at his knee, the pass, the whirl, the coils, the creak, the bike that waits. A
+  hole in the comb, a crash and a parted rope are the reward: full gain, however far. Not on the
+  page, the session's own: first sight, winces, snaps, landings, stings, blows on him bare, the
+  bodies on a blade, ram, miss, tangle, jerk, clinks, cuts through air and turf, shut plates.
+  70 s, 1.1 mb.
 - free code as a third kind of recipe (the user 2026-12-24, q and a, confirmed; against a rewrite as
   patches): a function and its length, rendered once at build, for the mobs' voices and the
   cyborg's. A sound that repeats often gets two or three takes, a rare big moment one, the mixer's

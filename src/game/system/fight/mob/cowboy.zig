@@ -1,6 +1,7 @@
 //! the zombie cowboy in play: whom he rides down, his rope about the player, his bike sent home
 
 const std = @import("std");
+const recipe = @import("recipe");
 const fixed = @import("engine:fixed.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const world_grid = @import("../../../world/grid.zig");
@@ -16,6 +17,16 @@ const mob_voice = @import("voice.zig");
 
 const Phase = entity_mob_cowboy.Phase;
 
+const rounds = [_]recipe.Id{ .cowboy_rides, .cowboy_rides_b };
+const lanes = [_]recipe.Id{ .cowboy_passes, .cowboy_passes_b };
+const brakes = [_]recipe.Id{ .cowboy_skids, .cowboy_skids_b };
+const casts = [_]recipe.Id{ .cowboy_throws, .cowboy_throws_b };
+// by the ropes of his that are cut
+const flogs = [_]recipe.Id{ .cowboy_flogs_1, .cowboy_flogs_2, .cowboy_flogs_3 };
+const creaks = [_]recipe.Id{ .cowboy_creaks_1, .cowboy_creaks_2, .cowboy_creaks_3 };
+const partings = [_]recipe.Id{ .cowboy_parts_1, .cowboy_parts_2, .cowboy_parts_3 };
+const hands = [_]recipe.Id{ .cowboy_hand_1, .cowboy_hand_2, .cowboy_hand_3 };
+
 /// px over the player's feet the loop holds him, px over the ground it flies in at
 pub const waist = 11;
 const slow = Status.rules.get(.slow);
@@ -23,7 +34,8 @@ const throw_out = fixed.sub(5.5);
 const jerk_out = fixed.sub(4.5);
 const loop_box: @Vector(2, i32) = .{ 26, 20 };
 const rut_ticks = 4;
-const engine_ticks = 26;
+// ticks out of the saddle until the coil is heard over its tail
+const flung_after = 8;
 
 /// before his turn: with the loop about the player he minds nobody else
 pub fn after(scene: Scene, i: usize, point: @Vector(2, i32)) @Vector(2, i32) {
@@ -37,39 +49,61 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     if (!mobs.alive(i)) return ends(scene, i);
     const feet = mobs.feet(i);
     const phase = entity_mob_cowboy.phase_of(mobs, i);
-    if (event == .alert) mob_voice.say(scene, i, .boulder_mill_grind);
+    if (event == .alert) mob_voice.say(scene, i, .cowboy_notice);
     if (event == .windup) starts_up(scene, i);
-    if (event == .lunge and phase == .rams) mob_voice.say(scene, i, .cyborg_dash);
     wheels(scene, i, phase);
     if (mobs.shield[i].fresh(.cracked)) parts_with(scene, i);
     if (entity_mob_cowboy.grounded(phase)) keeps_bike(scene, i, phase);
     switch (phase) {
-        .rides => if (scene.tick % engine_ticks == 0) mob_voice.say(scene, i, .wheel_roll),
-        .revs => if (whirls(mobs, i) and mobs.timer[i] % 14 == 0) {
-            mob_voice.say(scene, i, .wellchain_whirl);
+        .rides => if (mobs.state[i] == .own)
+            mob_voice.hold(scene, i, rounds[turn_of(mobs, i)], .over),
+        .revs, .swings => if (whirls(mobs, i)) mob_voice.hold_at(scene, i, feet, .{
+            .head = .cowboy_whirls,
+            .loop = .cowboy_whirls_on,
+        }),
+        .rams => {
+            mob_voice.hold(scene, i, lanes[turn_of(mobs, i)], .once);
+            rams(scene, i);
         },
-        .rams => rams(scene, i),
-        .swings => if (mobs.timer[i] % 14 == 0) mob_voice.say(scene, i, .wellchain_whirl),
         .flies => {
             const left = mobs.timer[i];
-            if (left == entity_mob_cowboy.fly_ticks) mob_voice.say(scene, i, .wellchain_cast);
+            if (left == entity_mob_cowboy.fly_ticks) mob_voice.say_one(scene, i, &casts);
             if (left == 1) lands(scene, i);
         },
-        .slack => holds(scene, i),
+        .slack => {
+            const at = scene.player.feet_middle();
+            mob_voice.hold_at(scene, i, at, .{ .head = .cowboy_coils, .loop = null });
+            holds(scene, i);
+        },
         .taut => drags(scene, i),
         .thrown => {
-            const left = mobs.timer[i];
-            if (left == entity_mob_cowboy.thrown_ticks - 14) falls(scene, i);
+            const gone = entity_mob_cowboy.thrown_ticks - mobs.timer[i];
+            if (gone == flung_after) mob_voice.say(scene, i, .cowboy_flung);
+            if (gone == 14) falls(scene, i);
         },
         .calls => if (mobs.timer[i] == entity_mob_cowboy.call_ticks - 6)
-            mob_voice.say(scene, i, .collie_whistle),
+            mob_voice.say(scene, i, .cowboy_calls),
         .crawls => {
             const hand = mobs.timer[i] % entity_mob_cowboy.hand_ticks;
             if (hand == 0) scene.parts.burst(.clod, feet, 1, 2, 0.7, 0.4);
+            // one of the two bears
+            const bears = mobs.timer[i] % (2 * entity_mob_cowboy.hand_ticks) == 0;
+            if (bears) mob_voice.say_one(scene, i, &hands);
         },
         .reels => if (mobs.timer[i] % 3 == 0) scene.parts.burst(.dust, feet, 1, 2, 0.9, 0.2),
-        .skids, .met => {},
+        .skids => if (mobs.timer[i] == entity_mob_cowboy.ram.recover - 1)
+            mob_voice.say_one(scene, i, &brakes),
+        .met => {},
     }
+}
+
+// he takes his turns by twos: another take of the same
+fn turn_of(mobs: *const Mobs, i: usize) usize {
+    return mobs.own.of(i).rest % 2;
+}
+
+fn ropes_cut(mobs: *const Mobs, i: usize) usize {
+    return @min(mobs.shield[i].cracks, creaks.len - 1);
 }
 
 /// the rope goes round over his head
@@ -79,7 +113,7 @@ pub fn whirls(mobs: *const Mobs, i: usize) bool {
 }
 
 fn starts_up(scene: Scene, i: usize) void {
-    mob_voice.say(scene, i, .boulder_mill_grind);
+    if (!whirls(scene.mobs, i)) mob_voice.say(scene, i, flogs[ropes_cut(scene.mobs, i)]);
     scene.parts.burst(.dust, scene.mobs.feet(i), 1, 8, 1.3, 0.3);
 }
 
@@ -139,7 +173,7 @@ fn rams(scene: Scene, i: usize) void {
     const from = mobs.feet(i) - mobs.aim[i];
     if (!hurt.by_mob(scene, entity_mob_cowboy.ram.harm, from, .claw)) return;
     fling(scene, fixed.unit_or(mobs.aim[i], mobs.face[i]), throw_out);
-    mob_voice.say(scene, i, .slam);
+    mob_voice.say(scene, i, .cowboy_strikes);
 }
 
 fn fling(scene: Scene, way: @Vector(2, i32), speed: i32) void {
@@ -161,12 +195,11 @@ fn lands(scene: Scene, i: usize) void {
     if (!caught) {
         scene.loose.add(.{ .kind = .lasso, .at = at, .by = i });
         scene.parts.burst(.dust, at, 1, 4, 0.7, 0.2);
-        return scene.play_from(.leaf_land, at, 0);
+        return scene.play_from(.cowboy_misses, at, 0);
     }
     hurt.afflict(scene, .slow, slow.ticks, slow.max);
     scene.parts.burst(.straw, player.feet_middle(), waist, 6, 1.1, 0.6);
     scene.juice.shake = 2;
-    scene.play_from(.reach_catch, at, 0);
 }
 
 // a player so far off is on no rope of his (a warp, a respawn)
@@ -217,7 +250,7 @@ fn tangles(scene: Scene, i: usize) void {
     entity_mob_cowboy.tangle(mobs, i);
     mobs.shield[i].glint();
     scene.parts.burst(.straw, at, waist, 7, 0.9, 0.5);
-    scene.play_from(.thorn_snag, at, 0);
+    scene.play_from(.cowboy_tangles, at, 0);
 }
 
 fn drags(scene: Scene, i: usize) void {
@@ -232,7 +265,6 @@ fn drags(scene: Scene, i: usize) void {
         scene.juice.hit_stop = 2;
         scene.juice.shake = 3;
         scene.parts.burst(.straw, at + fixed.hundredths(to, 50), 18, 9, 1.6, 0.6);
-        mob_voice.say(scene, i, .hedge_wire_twang);
     }
     if (entity_mob_cowboy.frays(mobs, i, strikes_along(scene, to))) return;
     if (left == 1) {
@@ -242,16 +274,17 @@ fn drags(scene: Scene, i: usize) void {
         }
         fling(scene, fixed.unit_or(to, .{ 0, fixed.one }), jerk_out);
         scene.loose.add(.{ .kind = .lasso, .at = at, .by = i });
-        scene.play_from(.wellchain_slam_land, at, 0);
+        scene.play_from(.cowboy_jerks, at, 0);
         return entity_mob_cowboy.lets_go(mobs, i);
     }
+    // its strands tell him how long it still holds
+    mob_voice.hold(scene, i, creaks[ropes_cut(mobs, i)], .once);
     const over = fixed.len(to) - entity_mob_cowboy.rope_px(mobs, i) * fixed.one;
     if (over > 0) {
         const pull = fixed.scale(fixed.unit_or(to, .{ 0, 0 }), @min(over, drag_most));
         player.move_to(player.pos + pull, scene.solid);
         if (left % 3 == 0) scene.parts.burst(.clod, at, 1, 2, 1, 0.7);
     }
-    if (left % entity_mob_cowboy.jerk_ticks == 0) mob_voice.say(scene, i, .hedge_wire_whine);
 }
 
 const drag_most = fixed.sub(4);
@@ -298,7 +331,7 @@ fn cuts(scene: Scene, i: usize) void {
     const at = scene.player.feet_middle();
     if (entity_mob_cowboy.cut(mobs, i)) return;
     mobs.shield[i].glint();
-    if (scene.tick % 6 == 0) scene.play_from(.wellchain_clink, at, 0);
+    if (scene.tick % 6 == 0) scene.play_from(.cowboy_holds, at, 0);
 }
 
 /// his rope was cut this tick, by a blade or by a blow that reached him
@@ -311,7 +344,7 @@ fn parts_with(scene: Scene, i: usize) void {
     scene.juice.hit_stop = fight_hit.hit_stop_ticks;
     scene.juice.shake = fight_hit.shake_ticks;
     mobs.jolted[i] = scene.tick;
-    scene.play_from(.shears_spring_snap, at, 0);
+    scene.play_at(partings[mobs.shield[i].cracks - 1], at[0]);
 }
 
 // his bike runs on without him; none about any more: he is in the saddle again
@@ -336,7 +369,6 @@ fn keeps_bike(scene: Scene, i: usize, phase: Phase) void {
     mobs.face[i] = .{ if (way[0] < 0) -fixed.one else fixed.one, 0 };
     scene.juice.impact = fight_hit.impact_ticks;
     scene.juice.shake = 2 * fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .cyborg_dash);
 }
 
 fn falls(scene: Scene, i: usize) void {
@@ -344,7 +376,7 @@ fn falls(scene: Scene, i: usize) void {
     scene.parts.burst(.dust, feet, 1, 12, 1.5, 0.3);
     scene.parts.burst(.bone_chip, feet, 5, 6, 1.6, 1.4);
     scene.juice.shake = fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .slam);
+    mob_voice.say(scene, i, .cowboy_falls);
 }
 
 const runs_speed = fixed.sub(5.4);
@@ -394,8 +426,7 @@ fn sends(scene: Scene, k: usize) void {
     scene.parts.burst(.ember_mote, at, 8, 10, 2, 1.2);
     scene.juice.hit_stop = fight_hit.hit_stop_ticks;
     scene.juice.shake = fight_hit.shake_ticks;
-    scene.play_from(.clank_heavy, at, 0);
-    scene.play_from(.boulder_mill_grind, at, 0);
+    scene.play_from(.cowboy_clinks, at, 0);
 }
 
 /// a tick of one of his things; false: it is gone
@@ -456,17 +487,20 @@ fn rolls(scene: Scene, k: usize, kind: Loose.Cowboy, phase: Phase) void {
             if (walled != null or fixed.within(to, .{ 0, 0 }, stands_off)) {
                 things.become(k, .bike_waits);
                 scene.parts.burst(.dust, at, 1, 8, 1.2, 0.3);
-                return scene.play_from(.grazer_skid, at, 0);
+                return scene.play_from(.cowboy_stops, at, 0);
             }
             things.step[k] = fixed.scale(fixed.unit_or(to, .{ 0, 0 }), comes_speed);
             if (things.age[k] % rut_ticks == 0) marks(scene, k);
-            if (things.age[k] % engine_ticks == 1) scene.play_from(.boulder_mill_grind, at, 0);
+            mob_voice.hold_at(scene, by, at, .{ .head = .cowboy_comes, .loop = null });
         },
-        .bike_waits => if (things.age[k] % 8 == 0)
-            scene.parts.burst(.dust, at, 5, 1, 0.3, 0.4),
+        .bike_waits => {
+            if (things.age[k] % 8 == 0) scene.parts.burst(.dust, at, 5, 1, 0.3, 0.4);
+            const waiting: recipe.Id = .cowboy_waits;
+            mob_voice.hold_at(scene, by, at, .{ .head = waiting, .loop = waiting });
+        },
         .bike_sent => {
+            mob_voice.hold_at(scene, by, at, .{ .head = .cowboy_catches, .loop = null });
             if (things.age[k] < rears) return;
-            if (things.age[k] == rears) scene.play_from(.cyborg_dash, at, 0);
             things.step[k] = fixed.scale(fixed.unit_or(to, .{ 0, 0 }), sent_speed);
             if (things.age[k] % 2 == 0) scene.parts.burst(.ember_mote, at, 5, 1, 1, 0.5);
             if (fixed.within(to, .{ 0, 0 }, over_him)) return meets(scene, k);
@@ -552,5 +586,4 @@ fn ends(scene: Scene, i: usize) void {
     scene.parts.burst(.clod, feet, 2, 12, 2, 1.6);
     scene.juice.impact = fight_hit.impact_ticks;
     scene.juice.shake = 3 * fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .long_collapse);
 }

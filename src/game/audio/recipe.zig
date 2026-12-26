@@ -618,6 +618,14 @@ const self_named = .{
     @import("recipe/mob/hag.zig"),
     @import("recipe/mob/cursed.zig"),
     @import("recipe/mob/headless.zig"),
+    @import("recipe/mob/gunslinger.zig"),
+    @import("recipe/mob/hellhound.zig"),
+    @import("recipe/mob/imp.zig"),
+    @import("recipe/mob/vultures.zig"),
+    @import("recipe/mob/wolves.zig"),
+    @import("recipe/mob/beekeeper.zig"),
+    @import("recipe/mob/cowboy.zig"),
+    @import("recipe/mob/mecha.zig"),
     @import("recipe/player/open_coat.zig"),
     @import("recipe/world/giant_wood.zig"),
     @import("recipe/world/pond.zig"),
@@ -721,37 +729,29 @@ fn is_recipe(comptime T: type) bool {
 pub const sounds = blk: {
     @setEvalBranchQuota(100_000);
     var table = std.enums.EnumArray(Id, layered.Sound).initUndefined();
-    var declared = std.enums.values(Id).len;
+    var recipes: [std.enums.values(Id).len]u8 = @splat(0);
     for (worded) |family| for (family.sounds) |sound| {
-        table.set(@field(Id, sound.name), .{ .made = sound.made });
-        declared -= 1;
+        const id = @field(Id, sound.name);
+        table.set(id, .{ .made = sound.made });
+        recipes[@backingInt(id)] += 1;
     };
-    for (std.enums.values(Id)[0..declared]) |sfx| {
-        var found = 0;
-        for (families) |family| {
-            if (@hasDecl(family, @tagName(sfx))) {
-                const made = @field(family, @tagName(sfx));
-                table.set(sfx, switch (@TypeOf(made)) {
-                    layered.Patch => .{ .patch = made },
-                    layered.Made => .{ .made = made },
-                    else => .{ .line = made },
-                });
-                found += 1;
-            }
-        }
-        if (found != 1) @compileError("sfx " ++ @tagName(sfx) ++ " needs exactly one recipe");
+    for (families) |family| for (std.meta.declarations(family)) |name| {
+        const recipe = @field(family, name);
+        if (!is_recipe(@TypeOf(recipe))) continue;
+        if (!@hasField(Id, name)) @compileError(name ++ ": a recipe no Id names");
+        const id = @field(Id, name);
+        table.set(id, switch (@TypeOf(recipe)) {
+            layered.Patch => .{ .patch = recipe },
+            layered.Made => .{ .made = recipe },
+            else => .{ .line = recipe },
+        });
+        recipes[@backingInt(id)] += 1;
+    };
+    for (std.enums.values(Id), recipes) |id, count| {
+        if (count != 1) @compileError("sfx " ++ @tagName(id) ++ " needs exactly one recipe");
     }
     break :blk table;
 };
-
-// a recipe no Id names would never be built
-comptime {
-    @setEvalBranchQuota(100_000);
-    for (families) |family| for (std.meta.declarations(family)) |name| {
-        if (!is_recipe(@TypeOf(@field(family, name)))) continue;
-        if (!@hasField(Id, name)) @compileError(name ++ ": a recipe no Id names");
-    };
-}
 
 pub const offsets = blk: {
     @setEvalBranchQuota(100_000);

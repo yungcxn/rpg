@@ -162,6 +162,13 @@ pub fn scaled(samples: Samples, share: f32) Samples {
     return samples;
 }
 
+/// bent over in place: what lies behind its front comes up, its peak stays
+pub fn bent(samples: Samples, drive: f32) Samples {
+    const whole = std.math.tanh(drive);
+    for (samples) |*sample| sample.* = std.math.tanh(sample.* * drive) / whole;
+    return samples;
+}
+
 /// the same sound played `semitones` higher: shorter too, as the mixer bends it
 pub fn pitched(gpa: std.mem.Allocator, samples: []const f32, semitones: f32) !Samples {
     const speed = std.math.pow(f32, 2, semitones / 12);
@@ -176,6 +183,33 @@ pub fn pitched(gpa: std.mem.Allocator, samples: []const f32, semitones: f32) !Sa
     return out;
 }
 
+/// what follows the first `lead` seconds, to be played over and over: its end fades into the lead,
+/// so it runs on into its own start, and the lead as a clip of its own runs into it too
+pub fn looped(samples: Samples, lead: f32) Samples {
+    const head = samples_in(lead);
+    const loop = samples[head..];
+    for (samples[0..head], loop[loop.len - head ..], 0..) |before, *sample, i| {
+        const share = @as(f32, @floatFromInt(i)) / @as(f32, @floatFromInt(head));
+        const angle = share * std.math.pi / 2;
+        sample.* = sample.* * @cos(angle) + before * @sin(angle);
+    }
+    return loop;
+}
+
+/// a loop turned to begin where it is nearest to still: it starts without a click
+pub fn from_rest(loop: Samples) Samples {
+    var least: f32 = std.math.inf(f32);
+    var from: usize = 0;
+    for (loop[0 .. loop.len - 1], loop[1..], 0..) |now, after, i| {
+        const stirs = @abs(now) + @abs(after);
+        if (stirs >= least) continue;
+        least = stirs;
+        from = i;
+    }
+    std.mem.rotate(f32, loop, from);
+    return loop;
+}
+
 /// fades both ends, against clicks
 pub fn ends(samples: Samples, seconds_in: f32, seconds_out: f32) void {
     for (samples, 0..) |*sample, i| {
@@ -183,6 +217,21 @@ pub fn ends(samples: Samples, seconds_in: f32, seconds_out: f32) void {
         const out = seconds_at(samples.len - 1 - i) / @max(seconds_out, 1e-5);
         sample.* *= @min(in, out, 1);
     }
+}
+
+test "a loop's last sample runs into its first, and so does the lead's" {
+    var ramp: [samples_in(0.3)]f32 = undefined;
+    for (&ramp, 0..) |*sample, i| sample.* = sine(seconds_at(i) * 97) * 0.8;
+    const steepest = 97 * std.math.tau * 0.8 / @as(f32, rate);
+    const lead = samples_in(0.05);
+    const loop = looped(&ramp, 0.05);
+    try std.testing.expectEqual(ramp.len - lead, loop.len);
+    try std.testing.expect(@abs(loop[0] - loop[loop.len - 1]) < 2 * steepest);
+    try std.testing.expect(@abs(loop[0] - ramp[lead - 1]) < 2 * steepest);
+    const seam = @abs(loop[0] - loop[loop.len - 1]);
+    _ = from_rest(loop);
+    try std.testing.expect(@abs(loop[0]) < steepest);
+    try std.testing.expect(@abs(loop[0] - loop[loop.len - 1]) < 2 * steepest + seam);
 }
 
 test "a mode rings at its hz and is 60 db down after its ring" {
@@ -216,4 +265,15 @@ test "pitched an octave down a sound lasts twice as long, scaled it is as much q
     try t.expectEqual(2 * samples.len, low.len);
     try t.expectEqual(0.5, low[1]);
     try t.expectEqual(0.5, scaled(&samples, 0.5)[1]);
+}
+
+test "bent a sound keeps its peak and its sign, what is quiet comes up" {
+    const t = std.testing;
+    var samples = [_]f32{ 0, 1, 0.1, -0.1, -1 };
+    const over = bent(&samples, 2);
+    try t.expectEqual(0, over[0]);
+    try t.expectApproxEqAbs(1, over[1], 1e-6);
+    try t.expect(over[2] > 0.19 and over[2] < 0.25);
+    try t.expectApproxEqAbs(-over[2], over[3], 1e-6);
+    try t.expectApproxEqAbs(-1, over[4], 1e-6);
 }

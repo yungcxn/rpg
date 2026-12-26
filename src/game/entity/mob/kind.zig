@@ -158,6 +158,8 @@ pub const KindRow = struct {
     wreck_sound: recipe.Id = .scrap,
     // a blow its body turns aside rings with this
     clink_sound: recipe.Id = .clink,
+    // gunked it fails its attack with this
+    misfire_sound: recipe.Id = .gunk_misfire,
     // what its cuts bleed: every machine oil
     bleeds: particle_kind.Bleed = .oil,
     run: i32 = fixed.sub(0.7),

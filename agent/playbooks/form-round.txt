@@ -87,3 +87,20 @@ what the critics found in every chapter of the dragon's round (2026-12-25)
 - the rule clip is watched for the lie: a miss that looks like a hit, "all of them" that leaves two.
 - who is covered by the drawn blow is struck; a print of hits by frame does not show who was missed.
 - a foe class with a speed of its own breaks enter(): it stands at the edge, then jumps to him.
+
+what the dragon's second round taught (2026-12-26, shapes first, eleven chapters)
+- shapes first works: 32 looks and their elements side by side at 1x show in one picture which parts
+  are not seen at all, before one clip is drawn.
+- the naming test comes right after the shapes, on pictures under neutral names (A1, B01), by one
+  who reads no file: 65k tokens, and it found six rude shapes that artists and session had passed.
+- a step of an artist costs 125k to 235k tokens, whatever the brief asks: half is reading. A brief
+  names line ranges, not whole files; a fresh artist a step.
+
+what the weapons' third page taught (2026-12-26, textures and single moves)
+- the naming test on textures: in his hand, 1x first, 18 looks under mixed numbers, 37k tokens. It
+  came back with bun, doughnut, bare legs, clown stockings, eyeball. Causes that held for all:
+  cream and brown on a round shape is food; a pale coil or ring on a round one is an eye; skin
+  tones or even stripes on a pair of blades are legs; the grass's own green inside a thing is a
+  hole at 1x; a blade the colour of the sleeve grows out of the arm (a dark collar mends it).
+- an artist who names his own work finds none of it: the test is a stranger's, after every redraw.
+- a fault of the idea (the coil) is not mended by colour: another motif at once.

@@ -65,6 +65,9 @@ layered sounds (2026-12-23, engine/audio/layered.zig; a recipe is a line of segm
   is 18 db down at d / 2. Body and air get a knee, {0 v} {0.05 0.55v} {0.115 0}, or a 0.19 s fall;
   ticks and weight stay short. Rise from the dip into the echo: liked arms 3 to 10 db, new ones had
   10 to 39 (measure: scratch/cyborg4/sound/r5/echo.py, a hit alone for 5 frames).
+- an end of its own (2026-12-26, a cold critic, for the third time): every death was one thud with
+  a blast and a rain of bits, 6 db apart over mobs. Now what the idea is made of comes first (wax,
+  wire, hoof, hide), the weight 60 to 90 ms later; it leads its own signs by 2 db or more.
 - playful, measured (2026-12-23, four rounds; scratch/cyborg4/sound/r6/toy.py): the voices sent
   back are 20 db down after 60 to 180 ms with 0.10 to 0.24 of their energy under 200 hz, their hits
   climb a chord; the arms he likes take 380 to 550 ms, 0.22 to 0.39. Serious is mass, a dark room

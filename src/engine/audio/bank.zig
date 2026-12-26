@@ -3,14 +3,14 @@
 const std = @import("std");
 const adpcm = @import("engine:audio/adpcm.zig");
 
-/// `offsets`: each sound's first sample by its id's index, the total last; `data`: the sounds
-/// encoded one after another in id order; `widths`: how wide each stands (`Clip.width`)
-pub fn Of(
-    comptime Id: type,
-    comptime offsets: []const usize,
-    comptime widths: []const u8,
-    comptime data: []const u8,
-) type {
+/// `Encoded` holds three slices, `offsets`: each sound's first sample by its id's index, the total
+/// last; `data`: the sounds encoded one after another in id order; `widths`: how wide each stands
+/// (`Clip.width`)
+// a type, not the slices: the compiler spells every byte of a slice into each name in here
+pub fn Of(comptime Id: type, comptime Encoded: type) type {
+    const offsets: []const usize = Encoded.offsets;
+    const widths: []const u8 = Encoded.widths;
+    const data: []const u8 = Encoded.data;
     return struct {
         // where each sound's bytes start in `data`, one past the end last
         const starts = blk: {
@@ -61,9 +61,8 @@ pub fn Of(
 
 test "a bank cuts its blob at the offsets and decodes each sound to its length" {
     const Id = enum { low, high };
-    const offsets = [_]usize{ 0, 20, 60 };
     const low_bytes = comptime adpcm.bytes_of(20);
-    const data = comptime blk: {
+    const encoded_both = comptime blk: {
         @setEvalBranchQuota(100_000);
         var pcm: [60]i16 = undefined;
         for (&pcm, 0..) |*sample, i| sample.* = @intCast(i * 100);
@@ -72,11 +71,16 @@ test "a bank cuts its blob at the offsets and decodes each sound to its length" 
         adpcm.encode(pcm[20..], out[low_bytes..]);
         break :blk out;
     };
-    const Sounds = Of(Id, &offsets, &.{ 0, 90 }, &data);
+    const Sounds = Of(Id, struct {
+        const offsets: []const usize = &.{ 0, 20, 60 };
+        const widths: []const u8 = &.{ 0, 90 };
+        const data: []const u8 = &encoded_both;
+    });
+    try std.testing.expect(@typeName(Sounds).len < 200);
     try std.testing.expectEqual(@as(u32, 20), Sounds.clips[0].len);
     try std.testing.expectEqual(@as(u32, 40), Sounds.clip(.high).len);
     try std.testing.expectEqual([2]u8{ 0, 90 }, .{ Sounds.clips[0].width, Sounds.clips[1].width });
     var high: [40]i16 = undefined;
-    adpcm.decode_all(data[low_bytes..], &high);
+    adpcm.decode_all(encoded_both[low_bytes..], &high);
     try std.testing.expectEqualSlices(i16, &high, Sounds.decoded(.high));
 }

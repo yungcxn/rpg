@@ -33,6 +33,7 @@ Bridgebreaker:
   better. lets fuse lights of A and B, he swings twice, and the third is the bridge to ground and
   letting it fall onto the enemy and the npicking it up. heavy is from A. i dont like the blocking
   mechanic from B thats my issue"
+2026-12-26 yes the remaster's Swing, Swing, Fall, page weapons-rest: "1 is nice"
 
 the wren (Glowy: fire, the throw):
 2026-12-08 yes the look: "a sword that just enhances in fire"; "level 3 sprite A with way more red
@@ -50,6 +51,7 @@ the wren (Glowy: fire, the throw):
 2026-12-15 yes the level sounds: "glowy must be changed it does not fit at all. make it way more
   elegant and satisfying"; "glowy has a cannon like sound ... they dont fit the satisfying sound
   that would fit the weapon looks and lore"; then "both glint flames, but exaggerate level 3 more"
+2026-12-26 yes the remaster's Out of the Hand, page weapons-rest: "5 b is really nice"
 
 moon sword:
 2026-12-08 yes the look: "definitely B dark basalt, its perfect. effect is good but should include
@@ -70,6 +72,7 @@ moon sword:
 2026-12-25 yes the remaster's Ebb and Flood, page weapons-four: "i love C, we could also induce
   slowness with stack 1 at level 2 and 2 stacks at level 3 when hit by the flood like you showed. i
   just dont like the squeeking sound from the heavy replace that with some moon-fitting sound"
+2026-12-26 yes the sound under the flood's heavy, page weapons-rest: "2b" (The Frost)
 
 Fallow (poison scythe):
 2026-12-08 rule poison works on machines: "blood and poison is never decided against"
@@ -91,6 +94,10 @@ Fallow (poison scythe):
 2026-12-14 yes "stylize the new small spurts, they should also splash in more directions. with
   stylize i mean not just not colors but proper outline etc. it does not fit the rest"; "purple
   outline is nice"
+2026-12-26 mixed the remaster, page weapons-rest: "4 lights should be b and heavy should be the a
+  light. with the light i talked about does not spawn spikes, but some of those said elements
+  fitting aswell" (asked: the spikes are the black thorns of Walks Backward at level 3; a tap
+  reaps The Swathe, held stays the spin)
 
 Boulderhead:
 2026-12-10 yes "graphics sounds and animation are really good. but the ground cracks can be way more
@@ -99,6 +106,10 @@ Boulderhead:
   start a bit nearer to the player, some pixels. and ofc the spikes must deal damage. so each spike
   needs a hitbox"
 2026-12-13 yes the crack meeting a wall (its own thud and clods): "nice, done"
+2026-12-26 mixed the remaster, page weapons-rest: "A, but its heavy should be like B with the spin
+  while holding and the ground pound smashes boulders around and throws them in all directions.
+  needs a retexture tho, but outer form should be kept. and the detailing should be kept in the
+  attacks" (asked: the boulders replace the charge's rock spikes)
 
 Well Chain:
 2026-12-10 yes "review is really nice! but i fear the arm sprite is bugged: the "ärmel" is visible
@@ -106,11 +117,16 @@ Well Chain:
   (a live drawn weapon needs the hand where the body shows it, in every facing)
 2026-12-13 yes the hook rests on the line; the slam: "dust wave, but should be aligned to hit
   points, its a bit too much top/right"
+2026-12-26 mixed the remaster's What Lies in the Well, page weapons-rest: "b, but do more variadic
+  visuals like in a as its really nice picking up visual objects - ofc not from the environment
+  that would be too complex"
 
 Shears:
 2026-12-10 yes "it got perfect, especially the sounds"; the run through: "do the length of the shear
   dash through wrt the enemy hitbox so you dont stop inmidst of him if he is wide"; "else its just a
   dash and not a look back additional hit"
+2026-12-26 mixed the remaster's Open, Shut, page weapons-rest: "7b, but no autoturnaround, some
+  other mechanic. and the visuals are a bit boring for the weapon. could be retextured"
 
 Shepherd's Reach (spear):
 2026-12-10 yes the moves: lights "keep at bay", the heavy "a hard long hit attack that applies that
@@ -127,6 +143,9 @@ Shepherd's Reach (spear):
   from a ding to a huge DONG"; "shepherd level 3 is horrible. the others also i cant hear clearly";
   "i love the reach level 3 sounds you proposed. lets only use those 3 for the 3 levels. liked bell,
   lower is level 1, great ball is level 2 and deepest is level 3"
+2026-12-26 mixed the remaster's The Flock, page weapons-rest: "6c, but the heavy should not spin
+  with the flock, it should spin like in A and b - bare - and the hit spawns the flock at the end
+  of the heavy. i dont like the flock-in-spin"
 
 Dreck (knife):
 2026-12-17 yes the slip and shank: "slip and shank should choose closest side"; "and only a smaller
@@ -139,3 +158,6 @@ Dreck (knife):
   heavy to rip visually the "gedärme" out. machines are cable and non machines are all some därme
   lying on the floor and the vanishing as an effect. somehow add a movement where getting that out
   makes sense without adding real mob extra animation frames for that that will be too tedious"
+2026-12-26 mixed the heavy Over The Shoulder, page weapons-rest: "3b with over the shoulder attack
+  beng only used if some enemy is in range to hit via autotarget" (asked: the whole haul, not only
+  level 3's throw)

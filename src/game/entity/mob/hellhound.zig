@@ -17,7 +17,8 @@ pub const row = mob_kind.kind_row(.{
     .sound_falls_off = true,
     .resist = game_fight_status.resist(.{ .burn = .immune }),
     .bleeds = .blood,
-    .wreck_sound = .demon_fires,
+    .wreck_sound = .hellhound_death,
+    .clink_sound = .hellhound_clinks,
     .hp = 120,
     .poise = 6,
     .senses = .{ .spot = fixed.sub(150), .give_up = fixed.sub(200) },
@@ -79,6 +80,8 @@ const seared_push = fixed.sub(2.4);
 pub const swells_ticks = 60;
 /// the longest he waits in a move of his own
 pub const longest = swells_ticks;
+/// he stands from his leap so long: they are still thrown about in him
+const settles_ticks = 20;
 
 pub fn phase_of(mobs: *const Mobs, i: usize) Phase {
     return @fromBackingInt(mobs.own.of(i).phase);
@@ -125,6 +128,13 @@ pub fn shoots(mobs: *Mobs, i: usize) ?usize {
     const which = first(mobs, i, .whole) orelse return null;
     becomes(mobs, i, which, .glows);
     return which;
+}
+
+/// he waits for his next move: they bark in there; before each blow they are still
+pub fn waits(mobs: *const Mobs, i: usize) bool {
+    if (mobs.shield[i].hot()) return false;
+    const stood = mobs.strike(i).recover -| settles_ticks;
+    return mobs.state[i] == .chase or (mobs.state[i] == .recover and mobs.timer[i] < stood);
 }
 
 /// a blow from behind, or with no neck aglow, does nothing to him

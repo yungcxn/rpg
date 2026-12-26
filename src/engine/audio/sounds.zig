@@ -42,20 +42,26 @@ pub fn Of(comptime Sound: type) type {
             return null;
         }
 
-        fn entry(self: *Self, s: Sound) *Entry {
-            if (self.find(s)) |i| return &self.entries[i];
-            std.debug.assert(self.len < max);
-            self.entries[self.len] = .{ .sound = s };
-            self.len += 1;
-            return &self.entries[self.len - 1];
+        // where one of `gain` goes: over the quietest if the tick is full, nowhere if that is it
+        fn room(self: *Self, gain: u8) ?*Entry {
+            if (self.len < max) {
+                self.len += 1;
+                return &self.entries[self.len - 1];
+            }
+            var quietest = &self.entries[0];
+            for (self.entries[1..]) |*one| if (one.gain < quietest.gain) {
+                quietest = one;
+            };
+            return if (quietest.gain < gain) quietest else null;
         }
 
         pub fn insert(self: *Self, s: Sound) void {
-            _ = self.entry(s);
+            if (!self.contains(s)) self.put(s, Mixer.full, 0, 0);
         }
 
         pub fn put(self: *Self, s: Sound, gain: u8, pan: i8, pitch: i8) void {
-            self.entry(s).* = .{ .sound = s, .gain = gain, .pan = pan, .pitch = pitch };
+            const at = if (self.find(s)) |i| &self.entries[i] else self.room(gain) orelse return;
+            at.* = .{ .sound = s, .gain = gain, .pan = pan, .pitch = pitch };
         }
 
         pub fn contains(self: *const Self, s: Sound) bool {
@@ -112,4 +118,17 @@ pub fn Of(comptime Sound: type) type {
             return out;
         }
     };
+}
+
+test "a tick too full of sounds keeps the loudest" {
+    const t = std.testing;
+    const Many = @Enum(u8, .nonexhaustive, &.{}, &.{});
+    const Tick = Of(Many);
+    var tick: Tick = .empty;
+    for (0..Tick.max) |i| tick.put(@fromBackingInt(@intCast(i)), @intCast(10 + i), 0, 0);
+    tick.put(@fromBackingInt(200), 5, 0, 0);
+    try t.expect(!tick.contains(@fromBackingInt(200)));
+    tick.put(@fromBackingInt(201), 90, 0, 0);
+    try t.expect(tick.contains(@fromBackingInt(201)) and !tick.contains(@fromBackingInt(0)));
+    try t.expectEqual(Tick.max, tick.count());
 }

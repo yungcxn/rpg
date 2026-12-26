@@ -1,7 +1,10 @@
 //! the wolves in play: where each goes round the player, the call, the leap at the back, the crash
 
 const std = @import("std");
+const recipe = @import("recipe");
 const fixed = @import("engine:fixed.zig");
+const Rng = @import("engine:Rng.zig");
+const Mobs = @import("../../../entity/Mobs.zig");
 const entity_mob = @import("../../../entity/mob.zig");
 const entity_mob_wolves = @import("../../../entity/mob/wolves.zig");
 const Status = @import("../../../entity/Status.zig");
@@ -9,6 +12,42 @@ const Scene = @import("../../Scene.zig");
 const Annoy = @import("../Annoy.zig");
 const fight_hit = @import("../hit.zig");
 const mob_voice = @import("voice.zig");
+
+// by his cracks
+const calls = [_][2]recipe.Id{
+    .{ .wolves_calls_1, .wolves_calls_1_b }, .{ .wolves_calls_2, .wolves_calls_2 },
+    .{ .wolves_calls_3, .wolves_calls_3 },
+};
+// the young one's, the old one's
+const crouches = [_][2]recipe.Id{
+    .{ .wolves_crouches_young, .wolves_crouches_young_b },
+    .{ .wolves_crouches_old, .wolves_crouches_old_b },
+};
+const leaps = [_][2]recipe.Id{
+    .{ .wolves_leaps_young, .wolves_leaps_young_b }, .{ .wolves_leaps_old, .wolves_leaps_old_b },
+};
+const crashes = [_][2]recipe.Id{
+    .{ .wolves_crash_1_young, .wolves_crash_1_old },
+    .{ .wolves_crash_2_young, .wolves_crash_2_old },
+    .{ .wolves_crash_3_young, .wolves_crash_3_old },
+};
+const sobs = [_]recipe.Id{ .wolves_sobs_young, .wolves_sobs_old };
+const drops = [_]recipe.Id{ .wolves_drops_young, .wolves_drops_old };
+const bites = [_]recipe.Id{ .wolves_bites_young, .wolves_bites_old };
+const yelps = [_]recipe.Id{ .wolves_yelps_young, .wolves_yelps_old };
+const flights = [_]recipe.Id{ .wolves_flees_young, .wolves_flees_old };
+const pads = [_]recipe.Id{ .wolves_pads_1, .wolves_pads_2, .wolves_pads_3 };
+const landings = [_]recipe.Id{ .wolves_lands, .wolves_lands_b };
+
+// one of a pack is heard walking in as many ticks, so much off the beat
+const pad_ticks = 12;
+const pad_late = 5;
+const pack_heard = 3;
+// ticks before his next call one of them can not keep it in
+const sobs_before = 64;
+// ticks after his end until the first of them is heard running, the next so many later
+const cries_after = 30;
+const cries_apart = 10;
 
 // up and down they stand as much nearer as the ground is seen
 const squash = 70;
@@ -74,6 +113,7 @@ fn lead_pack(scene: Scene, leader: usize) void {
     }
     if (clock == 0) return;
     const player_at = scene.player.feet_middle();
+    if (mobs.state[leader] == .patrol) mob_voice.say(scene, leader, .wolves_notice);
     wakes(scene, leader, clock);
     for (rest) |i| wakes(scene, i, clock);
     // nobody left to call: he has to come himself
@@ -86,10 +126,11 @@ fn lead_pack(scene: Scene, leader: usize) void {
     if (entity_mob_wolves.does(mobs, leader, .calls) and mobs.timer[leader] == 1) {
         if (called) |i| {
             entity_mob_wolves.crouches(mobs, i, player_at - mobs.feet(i));
-            mob_voice.say(scene, i, .wolf_growl);
+            mob_voice.say_one(scene, i, &crouches[entity_mob_wolves.age_of(mobs, i)]);
         }
         return;
     }
+    keeps_it_in(scene, leader, rest);
     const near = fixed.within(mobs.feet(leader), player_at, stands_until);
     if (!near or !entity_mob_wolves.may_call(mobs, leader)) return;
     const quickened = called orelse return;
@@ -97,8 +138,20 @@ fn lead_pack(scene: Scene, leader: usize) void {
     // the nearer his end, the quicker they leap for him
     const stacks: usize = @as(usize, mobs.shield[leader].cracks) + 1;
     _ = scene.statuses.inflict(quickened, .agility, Status.rules.get(.agility).max, stacks);
-    mob_voice.say(scene, leader, .howl);
+    mob_voice.say_one(scene, leader, &calls[mobs.shield[leader].cracks]);
 }
+
+// while they go round him one of them whimpers under its breath
+fn keeps_it_in(scene: Scene, leader: usize, others: []const u8) void {
+    const mobs = scene.mobs;
+    const goes_round = entity_mob_wolves.does(mobs, leader, .prowls);
+    if (!goes_round or mobs.own.of(leader).rest != sobs_before or others.len == 0) return;
+    // eight bits of the roll as a share of the pack
+    const i = others[(Rng.hash(scene.tick, leader_salt) & 0xff) * others.len >> 8];
+    mob_voice.say(scene, i, sobs[entity_mob_wolves.age_of(mobs, i)]);
+}
+
+const leader_salt = 0x3f1;
 
 fn wakes(scene: Scene, i: usize, clock: u16) void {
     const mobs = scene.mobs;
@@ -187,7 +240,6 @@ fn scatters(scene: Scene, others: []const u8) void {
     for (others) |i| {
         if (entity_mob_wolves.does(scene.mobs, i, .flees)) continue;
         entity_mob_wolves.flees(scene.mobs, i);
-        mob_voice.say(scene, i, .wolf_whine);
     }
 }
 
@@ -200,31 +252,68 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     const mobs = scene.mobs;
     if (!mobs.alive(i)) return ends(scene, i);
     const feet = mobs.feet(i);
-    if (event == .windup) mob_voice.say(scene, i, .wolf_growl);
+    const leads = entity_mob_wolves.leads(mobs, i);
+    if (event == .alert and leads) mob_voice.say(scene, i, .wolves_notice);
+    // he alone winds up by himself: the others are called (lead_pack)
+    if (event == .windup)
+        mob_voice.say(scene, i, if (leaps_now(scene, i)) .wolves_gathers else .wolves_snarls);
     if (event == .lunge) {
-        mob_voice.say(scene, i, .wolf_rip);
+        if (!leads) {
+            mob_voice.say_one(scene, i, &leaps[entity_mob_wolves.age_of(mobs, i)]);
+        } else mob_voice.say(scene, i, if (leaps_now(scene, i)) .wolves_comes else .wolves_snaps);
         scene.parts.burst(.dust, feet, 1, 8, 1.4, 0.2);
         scene.parts.burst(.clod, feet, 1, 4, 1.4, 1.2);
     }
     const flies = mobs.state[i] == .lunge and entity_mob_wolves.leaps(mobs, i);
     if (flies) meets_leader(scene, i);
+    if (entity_mob_wolves.was_stung(mobs, i))
+        mob_voice.say(scene, i, yelps[entity_mob_wolves.age_of(mobs, i)]);
+    if (entity_mob_wolves.just_down(mobs, i)) mob_voice.say_one(scene, i, &landings);
     if (mobs.state[i] != .own) return;
     const left = mobs.timer[i];
     switch (entity_mob_wolves.phase_of(mobs, i)) {
         .tumbles => if (left == entity_mob_wolves.tumble_ticks - lands_after) {
             scene.parts.burst(.dust, feet, 1, 10, 1.3, 0.2);
-            scene.play_from(.slam, feet, 0);
+            mob_voice.say(scene, i, drops[entity_mob_wolves.age_of(mobs, i)]);
         },
         .reels => if (left == entity_mob_wolves.reel_ticks - entity_mob_wolves.bites_after) {
-            mob_voice.say(scene, i, .vamp_bite_crunch);
+            mob_voice.say(scene, i, bites[entity_mob_wolves.age_of(mobs, thrown_off(mobs, i))]);
             const way = fixed.scale(mobs.face[i], fixed.sub(16));
             scene.parts.burst(.blood, feet + way, bite_high, 6, 1.4, 1);
         },
-        .flees => if (scene.tick % turf_every == 0) {
-            scene.parts.emit(.clod, feet, 1, .{ 0, 0, 0.8 });
+        .flees => {
+            if (scene.tick % turf_every == 0) scene.parts.emit(.clod, feet, 1, .{ 0, 0, 0.8 });
+            const age = entity_mob_wolves.age_of(mobs, i);
+            if (left == entity_mob_wolves.flee_ticks - cries_after - cries_apart * age)
+                mob_voice.say(scene, i, flights[age]);
         },
-        .prowls, .calls, .watches => {},
+        .prowls => walks(scene, i),
+        .calls, .watches => {},
     }
+}
+
+fn leaps_now(scene: Scene, i: usize) bool {
+    return entity_mob_wolves.leaps(scene.mobs, i);
+}
+
+// one pair of feet at a time, whosever turn it is
+fn walks(scene: Scene, i: usize) void {
+    const roll = Rng.hash(scene.tick / pad_ticks, leader_salt);
+    if (scene.tick % pad_ticks != roll % pad_late or !scene.mobs.walked[i]) return;
+    if (scene.mobs.rank(i) == (roll >> 8) % pack_heard) mob_voice.say_one(scene, i, &pads);
+}
+
+// the one of his own that just flew into him
+fn thrown_off(mobs: *const Mobs, leader: usize) usize {
+    return for (0..mobs.n) |i| {
+        const his = mobs.kind[i] == .wolves and mobs.same_pack(leader, i);
+        if (his and entity_mob_wolves.does(mobs, i, .tumbles)) break i;
+    } else leader;
+}
+
+/// the leap found the player: its teeth
+pub fn bitten(scene: Scene, i: usize) void {
+    if (entity_mob_wolves.leaps(scene.mobs, i)) mob_voice.say(scene, i, .wolves_snaps);
 }
 
 // px he is drawn longer than his body to each side
@@ -246,12 +335,14 @@ fn meets_leader(scene: Scene, i: usize) void {
     scene.parts.burst(.dust, at, 1, 8, 1.6, 0.3);
     scene.juice.hit_stop = fight_hit.hit_stop_ticks;
     scene.juice.shake = 2 * fight_hit.shake_ticks;
-    mob_voice.say(scene, leader, .wolf_yelp);
+    const cracks = mobs.shield[leader].cracks;
+    const of_age = crashes[cracks - 1];
+    scene.play_at(of_age[entity_mob_wolves.age_of(mobs, i)], at[0]);
 }
 
-/// a blow that did not end it
+/// a blow that did not end him: the others show no shield to read it off (turned)
 pub fn struck(scene: Scene, i: usize) void {
-    mob_voice.say(scene, i, .wolf_yelp);
+    if (entity_mob_wolves.leads(scene.mobs, i)) mob_voice.say(scene, i, .wolves_winces);
 }
 
 /// ticks of the end: it flies a little on, then it lies
@@ -269,5 +360,6 @@ fn ends(scene: Scene, i: usize) void {
     if (gone != falls_ticks) return;
     scene.parts.burst(.dust, feet, 1, 12, 1.5, 0.2);
     scene.parts.burst(.blood, feet, 2, 6, 1.2, 0.4);
-    mob_voice.say(scene, i, .slam);
+    // his own last breath has his fall in it
+    if (!entity_mob_wolves.leads(mobs, i)) mob_voice.say(scene, i, .wolves_falls);
 }

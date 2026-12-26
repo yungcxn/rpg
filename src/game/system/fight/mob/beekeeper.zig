@@ -1,5 +1,6 @@
 //! the beekeeper in play: his swarm out after somebody, lost, home again; the comb, his end
 
+const recipe = @import("recipe");
 const fixed = @import("engine:fixed.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const Loose = @import("../../../entity/Loose.zig");
@@ -11,6 +12,22 @@ const fight_hit = @import("../hit.zig");
 const hurt = @import("../hurt.zig");
 const fight_mob_loose = @import("loose.zig");
 const mob_voice = @import("voice.zig");
+
+// by the holes in his comb: they are quicker each time
+const sits = [_]recipe.Id{
+    .beekeeper_sits_1, .beekeeper_sits_2, .beekeeper_sits_3, .beekeeper_sits_4,
+};
+const rouses = [_]recipe.Id{
+    .beekeeper_roused_1, .beekeeper_roused_2, .beekeeper_roused_3, .beekeeper_roused_4,
+};
+const swells = [_]recipe.Id{
+    .beekeeper_swells_1, .beekeeper_swells_2, .beekeeper_swells_3, .beekeeper_swells_4,
+};
+const breaks = [_]recipe.Id{ .beekeeper_gives_1, .beekeeper_gives_2, .beekeeper_gives_3 };
+const throws = [_]recipe.Id{ .beekeeper_sends, .beekeeper_sends_b };
+const homes = [_]recipe.Id{ .beekeeper_home, .beekeeper_home_b };
+const stings = [_]recipe.Id{ .beekeeper_stings, .beekeeper_stings_b };
+const blows = [_]recipe.Id{ .beekeeper_struck, .beekeeper_struck_b };
 
 const poison = Status.rules.get(.poison);
 const comb_high = 24;
@@ -27,17 +44,35 @@ pub fn turned(
     const mobs = scene.mobs;
     if (!mobs.alive(i)) return ends(scene, i);
     mobs.own.at(i).place = at;
-    if (event == .windup) mob_voice.say(scene, i, .buzz);
+    hums(scene, i, event);
     if (event == .lunge) sends(scene, i, mobs.aim[i]);
-    const roused = entity_mob_beekeeper.roused(mobs, i);
-    if (roused == entity_mob_beekeeper.roused_ticks - 1) mob_voice.say(scene, i, .buzz);
-    if (roused == 1) sends(scene, i, fixed.unit_or(at - mobs.feet(i), mobs.face[i]));
+    if (entity_mob_beekeeper.roused(mobs, i) == 1)
+        sends(scene, i, fixed.unit_or(at - mobs.feet(i), mobs.face[i]));
     leaks(scene, i);
     if (mobs.walked[i] and scene.tick % step_ticks == 0) {
         const left = scene.tick / step_ticks % 2 == 0;
         const side: i32 = if (left) -foot_px else foot_px;
         scene.parts.burst(.dust, mobs.feet(i) + fixed.from_px(.{ side, 0 }), 1, 3, 0.5, 0.15);
     }
+}
+
+// what sits on him: deep and dull, up as it is roused, still before it leaves
+fn hums(scene: Scene, i: usize, event: ?entity_mob.Event) void {
+    const mobs = scene.mobs;
+    if (event == .alert) mob_voice.say(scene, i, .beekeeper_notice);
+    if (entity_mob_beekeeper.bare(mobs, i)) return;
+    const holes_in = mobs.shield[i].cracks;
+    if (event == .windup) mob_voice.say(scene, i, rouses[holes_in]);
+    const roused = entity_mob_beekeeper.roused(mobs, i);
+    if (roused == entity_mob_beekeeper.roused_ticks - 1) mob_voice.say(scene, i, swells[holes_in]);
+    const state = mobs.state[i];
+    const stirs = state == .alert or state == .windup or state == .lunge or roused > 0;
+    if (!stirs) mob_voice.hold(scene, i, sits[holes_in], .over);
+}
+
+/// a blow that did not end him, his bees away
+pub fn struck(scene: Scene, i: usize) void {
+    if (entity_mob_beekeeper.bare(scene.mobs, i)) mob_voice.say_one(scene, i, &blows);
 }
 
 // from his feet to the hand it leaves
@@ -61,7 +96,7 @@ fn sends(scene: Scene, i: usize, way: @Vector(2, i32)) void {
     });
     entity_mob_beekeeper.leaves(mobs, i);
     scene.parts.burst(.honey, at, hand_high, 5, 1.2, 0.8);
-    mob_voice.say(scene, i, .vamp_ward_wing);
+    mob_voice.say_one(scene, i, &throws);
 }
 
 const cracked: u8 = 1;
@@ -141,17 +176,23 @@ pub fn loose(scene: Scene, k: usize, kind: Loose.Beekeeper, lives: bool) bool {
         .swarm_gone => {},
     }
     switch (kind) {
-        .swarm => hunts(scene, k, lives),
+        .swarm => {
+            in_flight(scene, k, .hunts);
+            hunts(scene, k, lives);
+        },
         .swarm_lost => {
+            in_flight(scene, k, .searches);
             const less = lost_less * @as(u16, quick(things.look[k]));
             if (!lives or things.age[k] + less >= Loose.life.get(.swarm_lost))
                 things.become(k, .swarm_home);
         },
         .swarm_home => {
             const to = mobs.feet(by) - things.at[k];
+            in_flight(scene, k, .returns);
             const speed = home_speed + home_more * @as(i32, quick(things.look[k]));
             if (!lives or fixed.within(to, .{ 0, 0 }, speed)) {
                 entity_mob_beekeeper.comes_home(mobs, by);
+                mob_voice.say_one(scene, by, &homes);
                 return false;
             }
             steer(things, k, to, speed);
@@ -159,6 +200,52 @@ pub fn loose(scene: Scene, k: usize, kind: Loose.Beekeeper, lives: bool) bool {
         .swarm_gone, .comb, .wax => return lives,
     }
     return true;
+}
+
+const Flight = enum { hunts, searches, returns };
+
+// a crack more, a tone and a half quicker; as much again at his ear, and down as they come home
+const pitch_crack = 26;
+const pitch_near = 30;
+const pitch_home = -64;
+// how loud a hunt is far off, the rest of it comes with the last px to him
+const share_far = 130;
+const share_near = 125;
+const near_px = 96;
+const home_px = 48;
+
+// the swarm out there, heard from where it is
+fn in_flight(scene: Scene, k: usize, does: Flight) void {
+    const things = scene.loose;
+    const at = things.at[k];
+    const by = things.by[k];
+    const quicker = pitch_crack * @as(i32, quick(things.look[k]));
+    const near = nearness(at - scene.player.feet_middle(), near_px);
+    const home = nearness(at - scene.mobs.feet(by), home_px);
+    mob_voice.hold_at(scene, by, at, switch (does) {
+        .hunts => .{
+            .head = .beekeeper_hunts,
+            .loop = .beekeeper_hunts,
+            .pitch = @intCast(quicker + (pitch_near * near >> 8)),
+            .share = @intCast(share_far + (share_near * near >> 8)),
+        },
+        .searches => .{
+            .head = .beekeeper_loses,
+            .loop = .beekeeper_searches,
+            .pitch = @intCast(quicker),
+        },
+        .returns => .{
+            .head = .beekeeper_returns,
+            .loop = .beekeeper_returns,
+            .pitch = @intCast(quicker + (pitch_home * home >> 8)),
+        },
+    });
+}
+
+// 0 at `far` px and past it, 256 on the spot
+fn nearness(off: @Vector(2, i32), comptime far: i32) i32 {
+    const left = far - @divTrunc(fixed.len(off), fixed.one);
+    return @divTrunc(@max(left, 0) * 256, far);
 }
 
 fn steer(things: *Loose, k: usize, to: @Vector(2, i32), speed: i32) void {
@@ -189,7 +276,7 @@ fn hunts(scene: Scene, k: usize, lives: bool) void {
         scene.parts.burst(.spark, at, 11, 12, 1.4, 1);
         scene.juice.hit_stop = fight_hit.hit_stop_ticks;
         scene.juice.shake = fight_hit.shake_ticks;
-        scene.play_from(.buzz, at, 0);
+        scene.play_from(mob_voice.one_of(scene, k, &stings), at, scene.wander(5));
         return things.become(k, .swarm_home);
     }
     const to = mobs.own.of(by).place - at;
@@ -221,7 +308,8 @@ fn gives(scene: Scene, i: usize) void {
     const way: i32 = if (aside > 0) lump_step else -lump_step;
     scene.loose.add(.{ .kind = .comb, .at = at, .step = .{ way, lump_step / 4 }, .by = i });
     scene.parts.burst(.honey, at, comb_high, 12, 1.2, 1.3);
-    mob_voice.say(scene, i, .dreck_rip);
+    // he is far off by then: it is heard all the same
+    scene.play_at(breaks[mobs.shield[i].cracks - 1], at[0]);
 }
 
 /// ticks of his end: the hive bursts, he feels for them, goes over, lies
@@ -267,7 +355,6 @@ fn ends(scene: Scene, i: usize) void {
         if (!entity_mob_beekeeper.bare(mobs, i))
             scene.loose.add(.{ .kind = .swarm_gone, .at = feet, .by = i });
         scene.juice.shake = 2 * fight_hit.shake_ticks;
-        mob_voice.say(scene, i, .dreck_rip);
     }
     if (gone > End.feels and gone < End.stands and gone % 3 == 0)
         scene.parts.burst(.honey, feet, 16, 1, 0.4, 0.2);
@@ -280,5 +367,5 @@ fn ends(scene: Scene, i: usize) void {
     scene.parts.burst(.dust, chest, 1, 12, 1.5, 0.2);
     scene.parts.burst(.honey, chest, 4, 12, 0.9, 0.9);
     scene.juice.shake = fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .slam);
+    mob_voice.say(scene, i, .beekeeper_falls);
 }

@@ -12,7 +12,7 @@ FACE = dict(right=(.42, .91, 0), down=(0, 1, 0), up=(.3, -.95, 0))
 def wide(L): return SIZE[L][1]
 class Limb:
     """one arm: tip in the view (x, y down), goes there in n frames; open_ 1 spread fingers, 0 a fist"""
-    def __init__(s, b, n): s.b, s.n = b, n; s.tip = b.mouth(n); s.open_ = .6; s.out = False; s.job = None; s.last = []
+    def __init__(s, b, n): s.b, s.n = b, n; s.tip = b.mouth(n); s.open_ = .6; s.out = False; s.job = None; s.last = []; s.bow = 0      # bow: -1 the elbow keeps to the left, 1 to the right, 0 up
     def to(s, x, y, n, how='snap', open_=None): s.job = (s.tip, (x, y), n, 0, how, s.open_, s.open_ if open_ is None else open_); s.out = True
     def back(s, n=8): s.job = (s.tip, None, n, 0, 'both', s.open_, .1)
     def step(s):
@@ -25,7 +25,7 @@ class Limb:
         if d < 3: return g
         v = min(F + U - .5, d * ((1.3, 1.2) if L == 1 else (1.22, 1.13, 1.07, 1.03))[s.n] + 1)
         if v <= F + 2: el = None
-        else: p, q = joint(a, b, max(1.5, v - F), F, 1), joint(a, b, max(1.5, v - F), F, -1); el = p if p[1] < q[1] else q
+        else: p, q = joint(a, b, max(1.5, v - F), F, 1), joint(a, b, max(1.5, v - F), F, -1); el = min(p, q, key=lambda e: e[1] if not s.bow else -e[0] * s.bow)
         W = {1: 4.4, 2: 4.8, 3: 4.6}[L]
         def limb(p, q, part):                        # flesh swells and thins, is torn at its edge; bone is a shaft between two knobs, two of them below the elbow
             m = math.dist(p, q); n = max(1, round(m * 2)); ux, uy = (q[0] - p[0]) / (m or 1), (q[1] - p[1]) / (m or 1); nx, ny = (-uy, ux) if ux >= 0 else (uy, -ux); bow = min(2.2, m * .06) * (-1 if part else 1)
