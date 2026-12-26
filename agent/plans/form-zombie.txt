@@ -334,15 +334,58 @@ scratch/zombie/count/table.txt, run.py films every settled scene again)
     climbs into his hand). From the front a blow comes down in a bow over his outer shoulder
     (SKEW), its streak as wide as the hand: straight it was a thread, then a plank.
   - dragged from the front and behind the foe goes 35 degrees aside, else he hides it.
-  - not yet looked at in motion: on_foe, the drag and the crawl (the clips are the first look); the
-    side is drawn by the pick's own code but was not held against the pick px for px.
+  - seen in motion (clips scratch/zombie/sidespage/armed.py, page by armpage.py): he takes hold on
+    frame 5 of light by that frame's joints (one frame older they fold over the foe); the streak of
+    the blow goes on after it. From the belt on the hand hangs at the foe's side seen from the front
+    and behind (on_foe): over it, it hid his face. Dragging, the arm lies over who is dragged.
+  - level 1 climbs to the belt only, 2 and 3 to the throat, as in the pick. Twice (level 3): the
+    first smash does not throw the one the second is for.
+  - the side was not held against the pick px for px.
+  - its page is answered (2026-12-26, all as shown): picks/zombie-arm-<move>-front -behind -side.
   - checks, scratch/zombie/armout: looks.py (him with the arm), body.py (him alone), check.py
     (joins; four left: he turns, a blow, the arm torn up), fx.py.
+- the irons are exported (2026-12-26), 9 sheets, every frame read back right: irons_<body level>
+  484, 673, 699 pictures (9 moves), iron_<irons level> 235, 433, 206 (iron, links: angle and heat),
+  ironfx_<irons level> 101, 113, 125 (blows and holes by heat). Of one level 820, 1219, 1030.
+  - what each move is, when it throws: head of game/irons_moves.py. idle, walk, run, lurch, hurt,
+    tired are him's own; marks wrist and ankle stand there at every body level now (him exported
+    again; the other weapons' sheets still have them only where he wears chains, no harm).
+  - where iron and chain are is the game's, real physics: irons.py Load, Rope, Irons.step, two ticks
+    a frame; game/iron.py adds front and behind, the throw of each move, which picture lies where;
+    3528 ticks to port against in tight/irons.txt. The pen's: smear, shine, the furrow (gouge).
+  - his own chains are put away while he has the irons; body 1 gets picture cuff at the marks.
+  - from the front and behind the iron keeps to the side of the hand it hangs from, comes past him
+    there and falls over that shoulder; it lands 7 px of ground further off, or it covers his feet.
+  - held against the pick: his poses 0 px off, the picked clips the same frame for frame
+    (scratch/zombie/ironout/same.py). Front and behind judged by the session, no page.
+  - checks, scratch/zombie/ironout: looks.py (STEPS=, AT=, BOX=), check.py (joins; left: the stop
+    out of the run, as in the pick), same.py.
+- the gallows are exported (2026-12-26), 9 sheets, every frame read back right: gallows_<body level>
+  882, 1226, 1332 pictures (32 moves), post_<gallows level> 246, 243, 262 (the post by where its arm
+  points and how upright), gallowsfx_<gallows level> 49, 51, 44. Of one level 1177, 1520, 1638: over
+  the 1200 aimed at, the thorn's sway is 329 and 409 of them.
+  - what each move is, in which order they go, his num: head of game/gallows_moves.py. idle, walk,
+    run, halt by the gallows' level; the blows are one for all three, drawn as level 2 holds it.
+  - the dead one, ropes, nooses, hair, the wind of a swing and the torn sods are the pen's, real
+    physics: game/hanged.py says which part is ported from where; about 2300 px a frame at most;
+    1596 lines to port against in tight/hanged.txt.
+  - from the front and behind the post stands at the side of his iron hand, its arm out past that
+    shoulder, 10 px off from the front (at 7 the beam of level 3 hid his face). Who it holds sits
+    beside it as from the side, only the way home is his.
+  - new, never picked: the lurch (the post falls with him, he climbs up along it), hurt, tired and
+    halt.
+  - held against the pick (scratch/zombie/gallowsout/same.py): heavy, held and the runs the same
+    frame for frame, his poses at level 2 0 px off in the median; levels 1 and 3 up to a px of
+    height. One departure: in the heavy a big foe is pulled toward him all the way; in the pick to
+    and fro as he spun, up to 12 px, it ends at the same place.
+  - checks, scratch/zombie/gallowsout: looks.py (STEPS=, AT=, BOX=), check.py (joins; 65 of 621
+    worse than inside a move, 1.6 times at most, not smoothed), same.py, count.py (pen px).
 - most of what he does is picked from the side only: each move from the front and behind is still
   to be drawn in the same manner, the box alone has all four.
-- moving clips from the exported frames: scratch/zombie/sidespage/play.py (kit, facing, level, a
-  script; foes, chains, marks on the stage), clips.py the scenes: the way to show each next weapon;
-  telly.py the screen's seven, strip.py cuts frames out of them.
+- no page and no clips for the weapons left (the user 2026-12-26: "you dont need to record and show
+  the weapons if we already agreed on them and you did them exctly like the clips"): the side is
+  held against the pick by a check, front and behind are the session's to judge; shown is only what
+  departs from the pick. scratch/zombie/sidespage/play.py films exported frames if it must be.
 - order, cheapest in new rules first: shell (body, limp, lurch, change, crows), sword, door,
   shovel, screen, arm, irons with the chains, gallows, candelabra, plough, box.
 - his own chains (body level 2 and 3) do nothing to foes (the user 2026-12-25): they drag, clink

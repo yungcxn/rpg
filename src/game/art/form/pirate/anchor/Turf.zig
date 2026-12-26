@@ -13,6 +13,7 @@ const Color = palette.Color;
 
 pub const columns = 256;
 pub const rows = 160;
+const word = 64;
 
 // a rank a px, 0: whole grass
 px: [rows][columns]u8,
@@ -44,7 +45,10 @@ pub fn begin(turf: *Turf, from: [2]f64, to: [2]f64) void {
         corner.* = @intFromFloat(@floor(low));
         size.* = @intFromFloat(std.math.clamp(@ceil(high) - @floor(low) + 1, 1, all));
     }
-    for (turf.px[0..turf.size[1]]) |*row| row.* = @splat(0);
+    // down the columns: along the rows it would become one long call
+    for (0..columns / word) |i| {
+        for (turf.px[0..turf.size[1]]) |*row| row[word * i ..][0..word].* = @splat(0);
+    }
 }
 
 fn put(turf: *Turf, x: i32, y: i32, color: Color, time: Time) void {

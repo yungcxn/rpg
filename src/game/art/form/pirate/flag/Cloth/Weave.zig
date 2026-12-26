@@ -37,9 +37,9 @@ pub fn begin(weave: *Weave, from: [2]f64, to: [2]f64) void {
 }
 
 fn clear(weave: *const Weave, plane: *Plane) void {
-    // whole words: a length known at comptime is a few stores, not a call
-    for (plane[0 .. weave.size[1] + 2]) |*row| {
-        for (0..weave.words()) |i| row[word * i ..][0..word].* = @splat(0);
+    // whole words down a column: along a row they would become a call each row
+    for (0..weave.words()) |i| {
+        for (plane[0 .. weave.size[1] + 2]) |*row| row[word * i ..][0..word].* = @splat(0);
     }
 }
 

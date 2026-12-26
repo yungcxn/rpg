@@ -7,6 +7,7 @@ const art = @import("art");
 const great_blade = @import("great_blade.zig");
 const wall_foe = @import("wall_foe.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
+const rim_sparks = @import("cyborg_drawn").rim_sparks;
 
 const float = great_blade.float;
 const ground = great_blade.ground;
@@ -587,7 +588,7 @@ fn rut(c: Canvas, look: Look, nodes: []const Node, t: usize) void {
 
 // sparks leave the way the rim runs: down in front, back under him
 fn spray(c: Canvas, nodes: []const Node, all: []const Prey, t: usize) void {
-    const life = 6;
+    const life = rim_sparks.spray_life;
     for (t -| (life - 1)..t + 1) |born| {
         const w = wheel_at(nodes, born) orelse continue;
         const bitten = for (all) |prey| {
@@ -595,29 +596,12 @@ fn spray(c: Canvas, nodes: []const Node, all: []const Prey, t: usize) void {
             const last = prey.bites[prey.bites.len - 1].at;
             if (born >= prey.bites[0].at and born <= last) break prey;
         } else continue;
-        const age = float(t - born);
         const middle = [2]f64{ bitten.x, ground - 6 };
         const aim = std.math.radiansToDegrees(
             std.math.atan2(middle[1] - w.y, middle[0] - w.x),
         );
         const from = kit.polar(.{ w.x, w.y }, aim, size - 1);
-        for (0..6) |k| {
-            const seed = born * 7 + k * 3;
-            const deg = aim + 90 + 46 * (great_blade.noise(seed, 5) - 0.4);
-            const quick = 3 + 5 * great_blade.noise(seed, 9);
-            const far = 2 + age * quick;
-            const long = (4 + 6 * great_blade.noise(seed, 2)) * (1 - age / life);
-            var a = kit.polar(from, deg, far);
-            var b = kit.polar(from, deg, far + long);
-            const fall = age * age * 0.25;
-            a[1] += fall;
-            b[1] += fall;
-            // what meets the ground skids off along it
-            if (a[1] > ground) continue;
-            b[1] = @min(b[1], ground);
-            const tone = kit.hot[@min(3, (t - born + k % 2) / 2 + k % 2)];
-            kit.bar(c, a, b, if (age < 2 and k == 0) 2 else 1, 1, &.{tone});
-        }
+        rim_sparks.spray(c, from, aim + 90, born, t - born, 6, ground);
     }
 }
 
@@ -702,11 +686,6 @@ fn wall(
     if (last > chop) split(c, look, x - 10, since(t, last) orelse return);
 }
 
-fn thrown_spark(from: [2]f64, aim: f64, quick: f64, age: f64) [2]f64 {
-    const at = kit.polar(from, aim, quick * age);
-    return .{ at[0], at[1] + 0.33 * age * age };
-}
-
 // level 3: the second bite goes through it into the ground, which opens under its knees
 fn split(c: Canvas, look: Look, from: f64, age: usize) void {
     const life = 16;
@@ -736,38 +715,20 @@ fn fountain(
     off: usize,
     t: usize,
 ) void {
-    const life = 13;
+    const life = rim_sparks.fountain_life;
     if (t < first or t >= off + life) return;
     for (@max(first, t -| (life - 1))..@min(off, t) + 1) |born| {
         const w = wheel_at(nodes, born) orelse continue;
-        const age = float(t - born);
-        const strong = 0.6 + 0.4 * float(born - first) / float(off - first);
-        for (0..5) |k| {
-            const seed = born * 11 + k * 5;
-            const own = great_blade.noise(seed, 3);
-            const from = kit.polar(.{ w.x, w.y }, -118 + 34 * own, size + 2);
-            const quick = (4.4 + 3.6 * great_blade.noise(seed, 8)) * strong;
-            const aim = -58 + 34 * own;
-            const a = thrown_spark(from, aim, quick, age);
-            const b = thrown_spark(from, aim, quick, age + 1.5 - age / life * 0.7);
-            if (a[1] > ground) continue;
-            const cooled = kit.hot[@min(3, 1 + (t - born) / 5 + k % 2)];
-            const wide: f64 = if (age < 9 and k % 2 == 0) 2 else 1;
-            const own_light = look.ramp[if (age < 2 or k % 3 == 0) 0 else 1];
-            const tone = if (a[0] > back) cooled else own_light;
-            kit.bar(c, a, .{ b[0], @min(b[1], ground) }, wide, 1, &.{tone});
-        }
-        // and straight down its front, where the rim bites
-        if (age > 4) continue;
-        for (0..3) |k| {
-            const from = [2]f64{ w.x + size + 1, w.y - 2 + 3 * float(k) };
-            const deg = 84 + 40 * great_blade.noise(born * 5 + k * 3, 6);
-            const a = kit.polar(from, deg, age * 3.4);
-            const b = kit.polar(from, deg, age * 3.4 + 4 - age * 0.6);
-            if (a[1] > ground) continue;
-            const tone = look.ramp[@min(2, t - born)];
-            kit.bar(c, a, .{ b[0], @min(b[1], ground) }, if (age < 2) 2 else 1, 1, &.{tone});
-        }
+        const how: rim_sparks.Fountain = .{
+            .middle = .{ w.x, w.y },
+            .size = size,
+            .level = look.level,
+            .strong = 0.6 + 0.4 * float(born - first) / float(off - first),
+            .back = back,
+            .floor = ground,
+        };
+        rim_sparks.fountain(c, born, t - born, how);
+        rim_sparks.front(c, born, t - born, how);
     }
 }
 

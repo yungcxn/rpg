@@ -16,6 +16,7 @@ const arms = [_]Arm{
     .{ .name = "thrower", .light = "tap attack\nstep 26\n" ++ taps, .heavy = tower },
     .{ .name = "buster", .light = loads, .heavy = beat },
     .{ .name = "drill", .light = thrusts, .heavy = held },
+    .{ .name = "saber", .light = cuts, .heavy = heavies },
 };
 const taps = Clip.times("tap attack\nstep 28\n", 5);
 // three shots kept, then let go
@@ -34,11 +35,19 @@ const beat = "tap heavy\nstep 48\ntap heavy\nstep 33\ntap heavy\nstep 130\n";
 const thrusts = turned ++ Clip.times("tap attack\nstep 28\n", 3) ++ "step 40\n" ++ foe ++
     turned ++ "hold attack\nstep 70\nrelease attack\nstep 60\n";
 const turned = "tap right\nstep 4\n";
+// the chain, then the saw in a new foe, torn free: his blade is short, he goes up to it
+const cuts = nearer ++ Clip.times("tap attack\nstep 34\n", 3) ++ "step 40\n" ++ foe ++ nearer ++
+    "hold attack\nstep 90\nrelease attack\nstep 60\n";
+// the cleave held full, then the rise after the light chain, held full too
+const heavies = nearer ++ "hold heavy\nstep 80\nrelease heavy\nstep 90\n" ++ foe ++ nearer ++
+    Clip.times("tap attack\nstep 34\n", 3) ++ "hold heavy\nstep 80\nrelease heavy\nstep 160\n";
+const nearer = "hold right\nstep 11\nrelease right\nstep 4\n";
 const held = "hold heavy\nstep 80\nrelease heavy\nstep 60\n";
 // a foe two tiles ahead on open grass, a new one each round
 const foe = "tp 510 589\nspawn crab 512 589 0\nmob 0 recover 60000\nstep 2\n";
 
 const clips = blk: {
+    @setEvalBranchQuota(10_000);
     var out: [arms.len * 2]Clip = undefined;
     for (arms, 0..) |arm, i| {
         const start = "form cyborg\nweapon " ++ arm.name ++ "\nlevel " ++ arm.name ++ " 2\n" ++

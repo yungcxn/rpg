@@ -338,7 +338,8 @@ pub fn ahead_of(player: *const Player, from: i32, to: i32, side: i32) [4]i32 {
     return ahead_at(player.feet_middle(), player.dir, from, to, side);
 }
 
-fn ahead_at(at: @Vector(2, i32), dir: SheetStrip.Dir, from: i32, to: i32, side: i32) [4]i32 {
+/// the box of a blow from a spot, px ahead of it and to each side
+pub fn ahead_at(at: @Vector(2, i32), dir: SheetStrip.Dir, from: i32, to: i32, side: i32) [4]i32 {
     const x = @divFloor(at[0], fixed.one);
     const y = @divFloor(at[1], fixed.one);
     const long = to - from;

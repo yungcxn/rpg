@@ -1,6 +1,6 @@
 //! take a, press: a bite is one stamp of a press: foe and spark in two hard tones
 
-const std = @import("std");
+const cyborg_drawn = @import("cyborg_drawn");
 const Canvas = @import("../../Canvas.zig");
 const form_fx = @import("../../fx.zig");
 const kit = @import("../kit.zig");
@@ -59,30 +59,13 @@ fn under(c: Canvas, reel: *const HitReel, t: usize) void {
     }
 }
 
-const slot_life = 40;
-
-// where the blade went into the earth: a torn slot, clods along its lips, light in it that cools
+// where the blade went into the earth
 fn slots(c: Canvas, reel: *const HitReel, t: usize) void {
-    const ramp = cutout.ramps[reel.level];
     for (reel.bites[0..reel.bite_count]) |bite| {
         const age = cutout.age_of(bite, t) orelse continue;
-        if (!bite.last or age >= slot_life or (bite.cut != .chop and bite.cut != .saw)) continue;
+        if (!bite.last or (bite.cut != .chop and bite.cut != .saw)) continue;
         const tip = kit.polar(reel.steps[bite.at].hand, bite.angle, reel.reach())[0] + 4;
-        const long = 12 + 3 * float(reel.level);
-        const shut = @max(0, float(age) / slot_life - 0.5) * long;
-        for (0..@intFromFloat(long)) |cell| {
-            const along = float(cell);
-            if (along < shut or along > long - shut) continue;
-            const x = tip - long + along;
-            const y = kit.ground + 1 + @as(f64, if (along > long * 0.45) 1 else 0);
-            const inner = along > shut + 2 and along < long - shut - 2;
-            const glows = inner and age < 9;
-            c.put(x, y, if (glows) ramp[if (age < 4) 1 else 2] else .ink);
-            if (inner and age >= 4) c.put(x, y + 1, .wine);
-            const lump = kit.noise(cell + bite.at, 7);
-            if (lump > 0.62) c.put(x, y - 1, .rust);
-            if (lump < 0.3) c.put(x, y + @as(f64, if (inner) 2 else 1), .rust);
-        }
+        cyborg_drawn.impact.slot(c, c, .{ tip, kit.ground }, reel.level, age, bite.at);
     }
 }
 
@@ -104,64 +87,27 @@ fn pressed(layer: Canvas, reel: *const HitReel, bite: HitReel.Bite) !void {
     };
 }
 
-fn sized(reel: *const HitReel, bite: HitReel.Bite) f64 {
-    const grown = float(reel.level);
-    const wide_foe: f64 = if (bite.foe == .heavy) 5 else 0;
-    if (!bite.last) return 11 + wide_foe + grown * 1.5 + float(bite.nth) * 1.4;
-    const end: f64 = if (bite.cut == .lance or bite.cut == .saw) 3 else 0;
-    return 19 + wide_foe + grown * 4 + end;
-}
-
-fn star(reel: *const HitReel, bite: HitReel.Bite) cutout.Spikes {
+fn blow_of(reel: *const HitReel, bite: HitReel.Bite, age: usize) cyborg_drawn.impact.Blow {
     return .{
-        .n = if (bite.last) 8 + reel.level * 2 else 6 + reel.level,
-        .long = sized(reel, bite),
+        .level = reel.level,
+        .age = age,
+        .nth = bite.nth,
+        .last = bite.last,
+        .thrust = bite.cut == .lance or bite.cut == .saw,
+        .heavy = bite.foe == .heavy,
         .aim = if (bite.foe == .heavy) bite.angle + 180 else bite.angle,
-        .wide = if (bite.last) 4.4 + float(reel.level) * 0.5 else 3,
         .seed = bite.at * 3,
-        .short = if (bite.last) 0.62 else 0.42,
+        .floor = kit.ground - 1,
     };
 }
 
 fn behind(c: Canvas, reel: *const HitReel, t: usize) void {
-    const ramp = cutout.ramps[reel.level];
     for (reel.bites[0..reel.bite_count]) |bite| {
         const age = cutout.age_of(bite, t) orelse continue;
         // it stands out from behind the big one, on his side
         const out: f64 = if (bite.foe == .heavy and !bite.last and reel.level < 2) 4 else 0;
         const at = [2]f64{ bite.point[0] - out, bite.point[1] };
-        var s = star(reel, bite);
-        if (bite.last) switch (age) {
-            0 => cutout.stamp(c, at, s, .snow, .ink),
-            1 => {
-                cutout.stamp(c, at, s, .ink, ramp[1]);
-            },
-            2 => {
-                s.from = 0.16;
-                cutout.stamp(c, at, s, ramp[1], ramp[3]);
-                s.wide *= 0.45;
-                cutout.spikes(c, at, s, .snow);
-            },
-            3...6 => {
-                s.from = 0.3 + 0.15 * float(age - 2);
-                s.long += float(age - 2) * 1.5;
-                s.wide *= 1 - 0.17 * float(age - 2);
-                cutout.stamp(c, at, s, ramp[if (age < 5) 1 else 2], ramp[3]);
-            },
-            else => {},
-        } else switch (age) {
-            0 => cutout.stamp(c, at, s, .snow, .ink),
-            1 => {
-                s.from = 0.45;
-                cutout.stamp(c, at, s, ramp[1], ramp[3]);
-            },
-            2 => {
-                s.from = 0.72;
-                s.long += 1;
-                cutout.spikes(c, at, s, ramp[2]);
-            },
-            else => {},
-        }
+        cyborg_drawn.impact.star(c, at, blow_of(reel, bite, age));
     }
 }
 

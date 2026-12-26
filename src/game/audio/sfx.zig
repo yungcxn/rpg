@@ -73,6 +73,7 @@ test "every sound has samples, all short but thunder and what is named here" {
             .cyborg_iron_burst_great_3 => true,
             .cyborg_punch_load3_hold, .cyborg_punch_load4_hold, .cyborg_punch_load5_hold => true,
             .cyborg_umbrella_open_hold => true,
+            .cyborg_saber_load2_hold, .cyborg_saber_load3_hold => true,
             // a whole tower strikes the grass and rings out
             .cyborg_thrower_fell_great_2, .cyborg_thrower_fell_great_3 => true,
             .cyborg_buster_load3_hold, .cyborg_buster_load4_hold => true,
@@ -210,6 +211,8 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .cyborg_buster_grit_1, .cyborg_buster_grit_3 => 1,
             // the rumble of the ridge he digs, picked by ear (2026-12-24)
             .cyborg_drill_below_hold => 2,
+            // a foe heaved up on the live blade, picked by ear (2026-12-24)
+            .cyborg_saber_heave_2, .cyborg_saber_heave_3 => 1,
             // hard fronts of the flag's dry things, picked by ear (2026-12-24)
             .flag_charge_stage2_3, .flag_skull_off1_2, .flag_rise_pike_2 => 1,
             .flag_crew_cut_2, .flag_go_rags_2 => 1,

@@ -162,20 +162,25 @@ fn hump(seen: *const Sighting) void {
 }
 
 /// the chain as it hangs now, from the fist that is drawn: he moves on between its steps
-pub fn rope_of(seen: *const Sighting) ?Rope {
+pub fn rope_of(seen: *const Sighting, rope: *Rope) bool {
     const state = &seen.anchor.iron;
     const with_him = Sighting.carried(state.where);
-    if (with_him and !seen.bodied) return null;
-    var rope: Rope = if (seen.anchor.rope) |own| own else held: {
-        if (state.where != .hand) return null;
-        const at = seen.fist orelse return null;
+    if (with_him and !seen.bodied) return false;
+    if (seen.anchor.rope) |*own| {
+        // where its points were a step before no drawing asks
+        rope.from = own.from;
+        rope.to = own.to;
+        rope.points = own.points;
+        rope.hum = own.hum;
+        rope.odd = own.odd;
+        for ([_]*[3]f64{ &rope.from, &rope.to }) |end| end[1] += Sighting.soles_px;
+    } else {
+        if (state.where != .hand) return false;
+        const at = seen.fist orelse return false;
         const from = [3]f64{ at.at[0], seen.feet[1], seen.feet[1] - at.at[1] };
         const to = [3]f64{ state.at[0], seen.anchor.iron.at[1] + Sighting.soles_px, state.up };
-        break :held .init(from, to, 1);
-    };
-    if (seen.anchor.rope != null) for ([_]*[3]f64{ &rope.from, &rope.to }) |end| {
-        end[1] += Sighting.soles_px;
-    };
+        rope.hang(from, to);
+    }
     const off: [2]f64 = if (with_him) .{ 0, 0 } else Sighting.wide(seen.off);
     rope.from[1] += off[1];
     if (seen.fist) |fist| {
@@ -186,12 +191,13 @@ pub fn rope_of(seen: *const Sighting) ?Rope {
             rope.points[0] = .{ x, up };
         }
     }
-    return rope;
+    return true;
 }
 
 fn links(seen: *const Sighting) void {
     const state = &seen.anchor.iron;
-    const rope = rope_of(seen) orelse return;
+    var rope: Rope = undefined;
+    if (!rope_of(seen, &rope)) return;
     var places: [Rope.most_links]Rope.Link = undefined;
     const all = rope.way(chain.gaps[seen.level - 1], &places);
     const lit = seen.anchor.lit;

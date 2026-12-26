@@ -26,12 +26,22 @@ last: [parts + 1][2]f64,
 odd: bool = false,
 
 pub fn init(from: [3]f64, to: [3]f64, long: f64) Rope {
-    var points: [parts + 1][2]f64 = undefined;
-    for (&points, 0..) |*point, i| {
-        const share = shares[i];
+    var rope: Rope = undefined;
+    rope.long = long;
+    rope.hang(from, to);
+    rope.last = rope.points;
+    return rope;
+}
+
+/// a straight line between its ends, at rest: all of it a drawing asks for
+pub fn hang(rope: *Rope, from: [3]f64, to: [3]f64) void {
+    rope.from = from;
+    rope.to = to;
+    rope.hum = 0;
+    rope.odd = false;
+    for (&rope.points, shares) |*point, share| {
         point.* = .{ number.mix(from[0], to[0], share), number.mix(from[2], to[2], share) };
     }
-    return .{ .from = from, .to = to, .long = long, .points = points, .last = points };
 }
 
 const shares = shares: {

@@ -722,7 +722,7 @@ test "anchor: nothing of it lives on after a reset" {
     game.hurt_player(5000, game.player.pos);
     const anchor = &game.runs.anchor;
     try t.expect(!anchor.awake and anchor.dive == null and anchor.rope == null);
-    try t.expect(anchor.shed == null and anchor.shaken == null);
+    try t.expect(!anchor.sheds and anchor.shaken == null);
     try t.expect(!anchor.marks.any(game.tick) and !anchor.track.any(game.tick));
     for (&anchor.tosses.list) |*toss| try t.expect(!toss.live);
     try t.expect(!Doomed.any(&anchor.doomed) and anchor.wave == null and anchor.phase == .back);
@@ -897,7 +897,7 @@ test "anchor: what comes off it goes on, a big one struck trembles, only the sin
         const anchor = &game.runs.anchor;
         ticks(&game, test_util.press(.right), 60);
         var pieces: usize = 0;
-        for (&anchor.shed.?.pieces) |*piece| pieces += @intFromBool(piece.age < 40);
+        for (&anchor.shed.pieces) |*piece| pieces += @intFromBool(piece.age < 40);
         try t.expect(pieces > 0);
 
         game = sailor(@intCast(level), .right);
@@ -913,9 +913,9 @@ test "anchor: what comes off it goes on, a big one struck trembles, only the sin
         try t.expectEqual(0, marked(&game, .hole).?);
         try t.expectEqual(null, anchor.shaken);
         // the drops go on under the grass, before the hump
-        const last = anchor.shed.?.last;
+        const last = anchor.shed.last;
         ticks(&game, with(heavy, .right), 20);
-        try t.expect(anchor.shed.?.last[0] > last[0]);
+        try t.expect(anchor.shed.last[0] > last[0]);
     }
 }
 

@@ -14,7 +14,9 @@ rope: ?Rope = null,
 lit: u2 = 0,
 lit_at: u32 = 0,
 /// what comes off it all the time, its puddle; none while it is not in his hands
-shed: ?Drips = null,
+shed: Drips = .{},
+// a flag, not an optional: to empty one of 1.4 KB is a call
+sheds: bool = false,
 /// the big one its last blow met: it trembles for `shaken_frames` strip frames
 shaken: ?Shaken = null,
 track: Furrows = .{},
@@ -254,7 +256,7 @@ fn put_away(self: *Anchor) void {
     self.iron = .{};
     self.shown = .{};
     self.rope = null;
-    self.shed = null;
+    self.sheds = false;
     self.shaken = null;
     self.lit = 0;
     self.seen = null;

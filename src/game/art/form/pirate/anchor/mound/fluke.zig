@@ -28,7 +28,10 @@ pub fn draw(pen: anytype, weave: *Weave, place: [2]f64, fluke: Fluke) void {
         .{ place[0] + side / 2 - 1, place[1] + side - over - 1 },
     );
     // the line of the field each px drawn lies at: the nearest shows
-    var nearest: [side][side]f64 = @splat(@splat(-std.math.inf(f64)));
+    var nearest: [side][side]f64 = undefined;
+    for (&nearest) |*row| for (row) |*depth| {
+        depth.* = -std.math.inf(f64);
+    };
     const way = fluke.way;
     const steps = number.count_of(fluke.long * 2);
     const per_step = 1 / (fluke.long * 2);

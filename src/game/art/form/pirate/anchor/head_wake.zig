@@ -47,7 +47,11 @@ const Step = struct { at: [2]f64, along: [2]f64, up: f64, rises: f64, torn: f64 
 pub fn draw(pen: anytype, sweep: Sweep) void {
     var kept: [ways]Way = undefined;
     const last = kept[0..@min(ways, sweep.ways.len)];
-    @memcpy(last, sweep.ways[sweep.ways.len - last.len ..]);
+    const newest = sweep.ways[sweep.ways.len - last.len ..];
+    // one by one: of a length not known here it is a call
+    inline for (0..ways) |i| if (i < last.len) {
+        kept[i] = newest[i];
+    };
     if (last.len < 2) return;
     // its angle on the screen jumps at 180: from way to way it goes the short way round
     if (sweep.seen) for (last[0 .. last.len - 1], last[1..]) |*before, *way| {
@@ -61,23 +65,28 @@ pub fn draw(pen: anytype, sweep: Sweep) void {
     if (sweep.seen) for (last[0 .. last.len - 1], last[1..]) |from, to| {
         now = @max(now, steps_of(from, to));
     };
-    const each = @min(most_steps / (last.len - 1), now);
-    const count = each * (last.len - 1);
+    const pieces = last.len - 1;
+    // no divide by a count
+    comptime std.debug.assert(ways == 3);
+    const room: usize = if (pieces == 1) most_steps else most_steps / 2;
+    const each = @min(room, now);
+    const count = each * pieces;
     const per_each = 1 / cyborg_ink.float(each);
     const per_count = 1 / cyborg_ink.float(count);
     const tears: f64 = if (sweep.level == 3) 0.16 else 0.06;
     var low: [2]f64 = @splat(std.math.inf(f64));
     var high: [2]f64 = @splat(-std.math.inf(f64));
-    for (steps[0..count], 0..) |*step, i| {
-        const from = i / each;
-        const share = cyborg_ink.float(i % each) * per_each;
+    for (0..pieces) |from| for (0..each) |part| {
+        const i = from * each + part;
+        const step = &steps[i];
+        const share = cyborg_ink.float(part) * per_each;
         step.* = step_at(sweep, last[from], last[from + 1], share, long);
         step.torn = (soft.at(cyborg_ink.float(i + 1) * 0.9, 0, 7) - 0.5) * tears;
         for ([2]f64{ 0.4, 1.4 }) |u| for (&low, &high, step.at, step.along) |*a, *b, at, along| {
             a.* = @min(a.*, at + along * u);
             b.* = @max(b.*, at + along * u);
         };
-    }
+    };
     var weave: Weave = undefined;
     weave.begin(low, high);
     for (steps[0..count], 1..) |*step, n| {

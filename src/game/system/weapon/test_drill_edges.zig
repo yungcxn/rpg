@@ -121,10 +121,14 @@ test "drill: a talk, the bag or a pot is no key let go; below nothing of it even
                 .talk => interact.talk_to(game.make_scene(), &game.talk, .princess),
                 .pot => fight_carry.lift(game.make_scene(), 0),
             }
+            const hits = game.runs.drill.bites;
             for (0..3) |_| {
                 game.step(key);
-                try t.expect(game.player.mode == .attack and game.player.move == move);
+                const goes_on = game.player.mode == .attack and game.player.move == move;
+                try t.expect(goes_on == (what != .pot or game.carry.held == null));
             }
+            // a pot in his hands ends it, no last blow goes off
+            if (what == .pot) try t.expect(game.runs.drill.bites == hits);
         }
     }
     const built = game_overworld.built;

@@ -134,7 +134,8 @@ inline fn put_run(
         sorted.add_keyed(self.sprite(x, row, @min(base_run.lengths, to + 1 - x), own), key);
 }
 
-fn sprite(self: *const Layer, x: usize, row: usize, len: usize, own: u5) layout.Sprite {
+/// a flat run of the layer as it is drawn
+pub fn sprite(self: *const Layer, x: usize, row: usize, len: usize, own: u5) layout.Sprite {
     const left: f32 = @floatFromInt(self.corner[0] + @as(i32, @intCast(x)));
     const top: f32 = @floatFromInt(self.corner[1] + @as(i32, @intCast(row)) - base_run.row);
     const flat_run = cell.at(@intCast(base_run.tx + len - 1), base_run.ty);

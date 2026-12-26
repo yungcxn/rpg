@@ -72,7 +72,10 @@ pub fn draw(pen: anytype, mound: Hump) void {
         .{ place[0] - wide - 6, place[1] - high - 18 },
         .{ place[0] + wide + 6, place[1] + high + 2 },
     );
-    var ground: Ground = .{ .mound = mound, .shape = shape, .at = at };
+    var ground: Ground = undefined;
+    ground.mound = mound;
+    ground.shape = shape;
+    ground.at = at;
     ground.lift();
     ground.lay(&weave, place);
     if (mound.stage > 1) foam(&weave, place, mound, shape);
@@ -113,10 +116,10 @@ const Ground = struct {
     mound: Hump,
     shape: Shape,
     at: [2]f64,
-    // how high it is lifted, one empty row over and under, two empty px beside
-    lifted: [rows + 2][columns + 4]f64 = @splat(@splat(0)),
+    // how high it is lifted, two empty px beside
+    lifted: [rows][columns + 4]f64,
     // how far out it is, 1 its rim; over 1: not lifted
-    out: [rows][columns]f64 = undefined,
+    out: [rows][columns]f64,
 
     // steep before it, long behind it
     fn lift(ground: *Ground) void {
@@ -126,7 +129,8 @@ const Ground = struct {
         const per_behind = 1 / shape.behind;
         const per_ahead = 1 / shape.ahead;
         const per_half = 1 / shape.half;
-        for (&ground.out, 0..) |*line, row| {
+        for (&ground.out, &ground.lifted, 0..) |*line, *lifted, row| {
+            for ([_]usize{ 0, 1, columns + 2, columns + 3 }) |edge| lifted[edge] = 0;
             const y = cyborg_ink.float(row) - high;
             const world_y = ground.at[1] + y;
             const field = y * flat;
@@ -138,6 +142,7 @@ const Ground = struct {
                 const a = x * mound.way[0] + field * mound.way[1];
                 const b = field * mound.way[0] - x * mound.way[1];
                 out.* = 2;
+                lifted[column + 2] = 0;
                 const back = std.math.clamp(-a * per_behind, 0, 1);
                 const narrow = if (mound.stage > 1) 1 / (1 - 0.4 * back) else 1;
                 const along = a * (if (a > 0) per_ahead else per_behind);
@@ -149,7 +154,7 @@ const Ground = struct {
                 out.* = d;
                 const dome = 1 - number.power(2.4, d);
                 const lump = 0.7 + 0.6 * lumps.at(world_x * 0.7);
-                ground.lifted[row + 1][column + 2] = if (mound.stage == 1)
+                lifted[column + 2] = if (mound.stage == 1)
                     shape.tall * dome * lump + clod(world_x, world_y, d)
                 else rolls: {
                     const slope = if (a < shape.ahead * 0.3) 1.25 - 1.1 * back else 1.25;
@@ -177,11 +182,13 @@ const Ground = struct {
             const y = cyborg_ink.float(row) - high;
             for (&ground.out[row], 0..) |d, column| {
                 if (d > 1) continue;
-                const near = ground.lifted[row..][0..3];
+                const lifted = &ground.lifted[row];
                 const x = column + 2;
-                const z = near[1][x];
-                const lit = (near[1][x + 2] - near[1][x - 2]) * 0.5 +
-                    (near[2][x] - near[0][x]) * 0.5 + per_tall * z;
+                const z = lifted[x];
+                const over = if (row == 0) 0 else ground.lifted[row - 1][x];
+                const under = if (row == rows - 1) 0 else ground.lifted[row + 1][x];
+                const lit = (lifted[x + 2] - lifted[x - 2]) * 0.5 + (under - over) * 0.5 +
+                    per_tall * z;
                 const across = cyborg_ink.float(column) - wide;
                 const top = number.half_even(y - z);
                 for (0..number.count_of(z) + 1) |j| {

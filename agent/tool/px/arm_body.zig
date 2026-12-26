@@ -11,6 +11,7 @@ const PxCommand = @import("Command.zig");
 const Env = @import("form/Env.zig");
 const Rig = @import("form/Rig.zig");
 const kitframe = @import("kitframe.zig");
+const tumble = @import("tumble.zig");
 
 const arm_band = cyborg_drawn.arm_band;
 const cell_px = arm_band.cell * art.Grid.tile_px;
@@ -37,9 +38,9 @@ fn command(ctx: *Ctx, out: *std.Io.Writer, args: []const []const u8) !void {
 
     const band = arm_band.bands.get(arm);
     const img: png.Rgba = .{
-        .w = arm_band.Band.w * art.Grid.tile_px,
+        .w = @intCast(band.w() * art.Grid.tile_px),
         .h = @as(u32, band.h()) * art.Grid.tile_px,
-        .px = try ctx.arena.alloc(u8, arm_band.Band.w * art.Grid.tile_px * 4 *
+        .px = try ctx.arena.alloc(u8, band.w() * art.Grid.tile_px * 4 *
             @as(usize, band.h()) * art.Grid.tile_px),
     };
     @memset(img.px, 0);
@@ -58,15 +59,15 @@ fn command(ctx: *Ctx, out: *std.Io.Writer, args: []const []const u8) !void {
     for (marks[0..if (bare) marks.len else marks.len - 1]) |mark| {
         try hands.writer.print("    .{s} = .{{\n", .{mark[0]});
         for (std.enums.values(arm_band.Facing)) |facing| {
-            try hands_row(ctx, &hands.writer, poses, facing, mark[1]);
+            try hands_row(ctx, &hands.writer, arm, poses, facing, mark[1]);
         }
         try hands.writer.writeAll("    },\n");
     }
-    try necks(ctx, &hands.writer, poses);
+    try necks(ctx, &hands.writer, arm, poses);
     try hands.writer.writeAll("};\n");
     for (std.enums.values(arm_band.Facing)) |facing| for (poses, 0..) |pose, index| {
         const rig = try rig_of(ctx, pose.name, facing);
-        const first = arm_band.spot_of(poses, index);
+        const first = arm_band.spot_of(arm, poses, index);
         for (pose.frames, first..) |frame, spot| {
             if (frame >= rig.frames.len) return error.NoSuchFrame;
             const at = band.at(facing, spot);
@@ -100,6 +101,17 @@ fn file_name(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing) ![]const u8 {
 }
 
 fn rig_of(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing) !Rig {
+    const one = std.mem.cutPrefix(u8, pose, tumble.prefix) orelse return drawn(ctx, pose, facing);
+    const other: ?arm_band.Facing = switch (facing) {
+        .right => null,
+        .down => .up,
+        .up => .down,
+    };
+    const back = if (other) |side| try drawn(ctx, one, side) else null;
+    return tumble.turned(ctx.arena, try drawn(ctx, one, facing), back);
+}
+
+fn drawn(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing) !Rig {
     const name = try file_name(ctx, pose, facing);
     const path = try std.fmt.allocPrint(ctx.arena, "{s}/r_{s}.txt", .{ kitframe.out_dir, name });
     const text = std.Io.Dir.cwd().readFileAlloc(ctx.io, path, ctx.arena, .unlimited) catch |err| {
@@ -113,6 +125,7 @@ fn rig_of(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing) !Rig {
 fn hands_row(
     ctx: *Ctx,
     out: *std.Io.Writer,
+    arm: arm_band.Arm,
     poses: []const arm_band.Pose,
     facing: arm_band.Facing,
     mark: []const u8,
@@ -120,7 +133,7 @@ fn hands_row(
     try out.writeAll("        &.{\n");
     var spot: usize = 0;
     for (poses, 0..) |pose, index| {
-        while (spot < arm_band.spot_of(poses, index)) : (spot += 1) {
+        while (spot < arm_band.spot_of(arm, poses, index)) : (spot += 1) {
             try out.writeAll("            .{ 0, 0 },\n");
         }
         const rig = try rig_of(ctx, pose.name, facing);
@@ -138,15 +151,20 @@ fn hands_row(
 
 // where the neck sits a facing, and how far he leans: from the front and behind that is not seen,
 // it is the lean of the same frame seen from the side
-fn necks(ctx: *Ctx, out: *std.Io.Writer, poses: []const arm_band.Pose) !void {
+fn necks(
+    ctx: *Ctx,
+    out: *std.Io.Writer,
+    arm: arm_band.Arm,
+    poses: []const arm_band.Pose,
+) !void {
     try out.writeAll("    .neck = .{\n");
     for (std.enums.values(arm_band.Facing)) |facing| {
-        try hands_row(ctx, out, poses, facing, "neck");
+        try hands_row(ctx, out, arm, poses, facing, "neck");
     }
     try out.writeAll("    },\n    .lean = &.{\n");
     var spot: usize = 0;
     for (poses, 0..) |pose, index| {
-        while (spot < arm_band.spot_of(poses, index)) : (spot += 1) {
+        while (spot < arm_band.spot_of(arm, poses, index)) : (spot += 1) {
             try out.writeAll("        0,\n");
         }
         const rig = try rig_of(ctx, pose.name, .right);
@@ -179,12 +197,13 @@ fn render_poses(
         try kitframe.export_shots(ctx, &env, script, tri);
         const text = try cwd.readFileAlloc(ctx.io, tri, arena, .unlimited);
         for (poses) |pose| {
-            const line = try std.fmt.allocPrint(arena, "frame {s} ", .{pose.name});
+            const own = std.mem.cutPrefix(u8, pose.name, tumble.prefix) orelse pose.name;
+            const line = try std.fmt.allocPrint(arena, "frame {s} ", .{own});
             if (std.mem.indexOf(u8, text, line) == null) continue;
             for (std.enums.values(arm_band.Facing)) |facing| {
                 const shot = switch (facing) {
-                    .right => pose.name,
-                    .down, .up => try std.fmt.allocPrint(arena, "{s}.{t}", .{ pose.name, facing }),
+                    .right => own,
+                    .down, .up => try std.fmt.allocPrint(arena, "{s}.{t}", .{ own, facing }),
                 };
                 // seen from the side one on his back looks up; else his face is as when he stands
                 const lies = facing == .right and std.mem.endsWith(u8, pose.name, "_lies");
@@ -199,7 +218,7 @@ fn render_poses(
                 );
                 try kitframe.raster(ctx, out, tri, .{
                     .shot = shot,
-                    .file = try file_name(ctx, pose.name, facing),
+                    .file = try file_name(ctx, own, facing),
                     .options = head,
                 });
             }

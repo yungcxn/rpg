@@ -38,7 +38,7 @@ pub fn arm_of(path: []const u8) ?arm_band.Arm {
 /// a png larger than its band is refused
 pub fn lay(sheet: png.Rgba, arm: arm_band.Arm, bodies: png.Rgba) !void {
     const band = arm_band.bands.get(arm);
-    if (bodies.w > arm_band.Band.w * tile or bodies.h > @as(u32, band.h()) * tile) {
+    if (bodies.w > band.w() * tile or bodies.h > @as(u32, band.h()) * tile) {
         return error.LargerThanItsBand;
     }
     for (0..bodies.h) |y| for (0..bodies.w) |x| {
@@ -69,6 +69,6 @@ test "bodies: laid at the band's corner; too large a png or a drawn band is refu
     const corner = sheet.at(@as(usize, band.tx) * tile, @as(usize, band.ty) * tile);
     try t.expectEqual([4]u8{ 1, 2, 3, 255 }, corner.*);
     try t.expectError(error.BandDrawn, lay(sheet, .staff, drawn));
-    const large: png.Rgba = .{ .w = arm_band.Band.w * tile + 1, .h = 1, .px = &.{} };
+    const large: png.Rgba = .{ .w = @intCast(band.w() * tile + 1), .h = 1, .px = &.{} };
     try t.expectError(error.LargerThanItsBand, lay(sheet, .staff, large));
 }

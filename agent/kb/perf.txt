@@ -188,6 +188,11 @@ levers, cpu:
   the reload and dump trade, not a block's. A call moved to another function (a shared helper,
   a split) shows as new: its allow key moves with it, never a count added (fp-fx: 7 atan2 into
   angle_of).
+- hot.zig, what brought 24 hits back (2026-12-26, the pirate's anchor, all gone without an allow):
+  arrays or structs past 256 B returned, a ?Big set to null (a flag beside it), .{} with a
+  defaulted array, a zero fill along rows (llvm makes it a memset: go down the columns), @splat of
+  a big non zero constant (a memcpy: a plain loop), t % (if a 5 else 2). A copy of the repo cannot
+  run it: a brief for an edit agent names these.
 - clock: std.os.linux.clock_gettime is a real syscall here (77 ns, libc 10 ns; measured
   2026-12-18): with link_libc std's vdso lookup reads elf_aux_maybe, set only by zig's own
   _start; engine/perf.zig uses libc's (vdso).
@@ -318,6 +323,8 @@ as each ctl launch rebuilt ./rpg; ctl --no-build since): field noon with mobs: t
 top). ReleaseFast (2026-12-12): field noon cpu 0.14-0.15 ms (scene 0.055, submit 0.056, audio
 0.031), the dash 0.13-0.30, the tree menu 0.08; debug costs about 2.7x on cpu. The game is
 under 1 % of a 60 hz frame on cpu in release, 2.5 % in debug, 1-2 % on gpu.
+- baseline of 2026-12-26 (d0551015, quiet machine, p50): cpu fast 0.02-0.03 ms, heath and the
+  vampire sets 0.04; debug field noon 0.25, 12x fast (0.08 on 12-23: open.json perf-creep).
 - offscreen and window draw identical frames at equal size and cost the same (0.148 ms).
 
 gpu (2026-11-28, before art-res, its numbers above supersede these; stress at 2560x1440, 8

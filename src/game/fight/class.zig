@@ -238,6 +238,8 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
         const tap = key.hold_from orelse (key.tap orelse continue);
         if (key.hold != null and out.moves.get(tap).windup == 0)
             @compileError(@tagName(tap) ++ ": no wind up to hold through");
+        for (key.holds) |hold| if (out.moves.get(hold.tap).windup == 0)
+            @compileError(@tagName(hold.tap) ++ ": no wind up to hold through");
     };
 
     const opener = out.moves.get(.light1);
@@ -356,7 +358,8 @@ test "a riposte deals three of the class's heavies, untouchable and free" {
         );
         try std.testing.expect(riposte.invulnerable);
         try std.testing.expect(riposte.stamina == 0);
-        try std.testing.expect(riposte.blade());
+        // the saber's system strikes with it, bite by bite
+        try std.testing.expect(riposte.blade() or riposte.cast == .own);
     }
     try std.testing.expectEqual(@as(u16, 60), spec(.hedgecutter, .riposte).damage);
     try std.testing.expectEqual(@as(u16, 90), spec(.bridgebreaker, .riposte).damage);

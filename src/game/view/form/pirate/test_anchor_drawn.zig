@@ -191,6 +191,21 @@ test "anchor drawn: everywhere it can be, every level and facing, it is there an
     };
 }
 
+test "anchor drawn: a chain that a jerk set swinging is seen to swing, to and fro" {
+    var buffers: Buffers = .{};
+    var game = sailor(2, .right);
+    hangs(&game, .towed);
+    var sums: [3]f64 = undefined;
+    for (&sums, [_]f64{ 0, 5, 5 }, [_]bool{ false, false, true }) |*sum, hum, odd| {
+        const rope = &game.runs.anchor.rope.?;
+        rope.hum = hum;
+        rope.odd = odd;
+        sum.* = 0;
+        for (Drawn.of(&buffers, &game).items) |item| sum.* += @as(f64, item.s.x) * item.s.y;
+    }
+    try t.expect(sums[0] != sums[1] and sums[1] != sums[2]);
+}
+
 test "anchor drawn: towed up or down the field both its arms are seen, no sword, no cross" {
     var buffers: Buffers = .{};
     for (1..4) |level| for ([_]Dir{ .down, .up }) |dir| {
@@ -576,7 +591,8 @@ test "anchor drawn: whole pictures stay as they were judged beside the strips" {
         const cam = [2]f32{ at[0] - 213, at[1] - 120 };
         var seen: Sighting = .of(&sorted, &layer, &game, .{}, cam);
         const own = seen.iron();
-        var shed: Drips = .init(forged.crown(own));
+        var shed: Drips = .{};
+        shed.begin(forged.crown(own));
         for (0..40) |k| {
             var moved = own;
             moved.at = .{ iron.at[0] - 2 * @as(f64, @floatFromInt(40 - k)), iron.at[1] };

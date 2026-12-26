@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const kit = @import("../kit.zig");
+const needle = @import("cyborg_drawn").needle;
 const Canvas = @import("../../Canvas.zig");
 const great_blade = @import("great_blade.zig");
 const turned_head = @import("../fangs/turned_head.zig");
@@ -62,15 +63,9 @@ pub fn blade(
     long: f64,
     floor: f64,
 ) void {
-    const neck = kit.polar(from, deg, long - 11);
-    kit.bar(layer, from, neck, 3, 3, &.{ look.ramp[2], look.ramp[0], look.ramp[2] });
-    kit.bar(layer, neck, kit.polar(from, deg, long + 2), 3, 0.5, &.{ look.ramp[2], look.ramp[0] });
+    needle.paint(layer, look.level, from, deg, long);
     kit.lay(c, layer, look.edge, floor);
-    const guard = kit.polar(from, deg, 2);
-    const near = kit.polar(guard, deg - 90, 5);
-    const far = kit.polar(guard, deg + 90, 5);
-    kit.bar(c, near, far, 3, 3, &.{.ink});
-    kit.bar(c, near, far, 1, 1, &.{.sky});
+    needle.guard(c, from, deg);
 }
 
 /// the air he fell through: hard lines straight up from both sides of him

@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const kit = @import("../kit.zig");
+const cyborg_drawn = @import("cyborg_drawn");
 const Canvas = @import("../../Canvas.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const great_blade = @import("great_blade.zig");
@@ -453,18 +454,13 @@ fn splinters(
 const chained = [2]f64{ 106, 138 };
 
 // a foe with the spears in it: a crown grows out of its back, held for a breath, then leaves it
+const spikes_of = cyborg_drawn.splinters.spikes_of;
 const Crown = struct { x: f64, hit: usize, leaves: usize, spikes: []const [2]f64 };
-
-const small_crown = [_][2]f64{ .{ -4, 20 }, .{ -38, 12 }, .{ -68, 16 }, .{ 12, 9 } };
-const great_crown = [_][2]f64{
-    .{ -8, 27 },   .{ -31, 17 },  .{ -54, 34 },  .{ -80, 21 },
-    .{ -104, 29 }, .{ -133, 16 }, .{ -164, 24 }, .{ 10, 14 },
-};
 
 fn crowns(last: usize) [2]Crown {
     return .{
-        .{ .x = chained[0], .hit = last + 3, .leaves = last + 8, .spikes = &small_crown },
-        .{ .x = chained[1], .hit = last + 11, .leaves = last + 17, .spikes = &great_crown },
+        .{ .x = chained[0], .hit = last + 3, .leaves = last + 8, .spikes = spikes_of(false) },
+        .{ .x = chained[1], .hit = last + 11, .leaves = last + 17, .spikes = spikes_of(true) },
     };
 }
 
@@ -510,7 +506,7 @@ fn next_in_line(
         .x = x,
         .hit = last + 3,
         .leaves = last + 8,
-        .spikes = &small_crown,
+        .spikes = spikes_of(false),
     }, null);
     const own = [_]Bite{.{ .at = last + 3, .deg = -10, .last = true }};
     const age = since(t, last + 4) orelse

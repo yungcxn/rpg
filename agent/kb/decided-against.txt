@@ -181,3 +181,8 @@ cards (the user 2026-12-23)
 - the way into a giant wood (2026-12-23): not picked: a straw rope with paper strips between two
   giants, mushrooms that light up along the road. The sea wall's ends: not picked: a boat ramp with
   rails, the wall broken with two pieces left standing. Drawn by scratch/world/ends.
+dragon weapons, round 1 (page dragon-weapons, the user 2026-12-26; in full: git show
+  d0551015:agent/plans/form-dragon.txt): dust b (one lit, all go up), c (the way I walked); poured
+  iron, belly of stones, taken for a rock; under the wing; my back to them, the tail left behind;
+  red clay whole (pots, crust, fire hill); between me and my horn, takes the tallest; takes the
+  warmth, my fire went without me; himself b the cape, c eaten.

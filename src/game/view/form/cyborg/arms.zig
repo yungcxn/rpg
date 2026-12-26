@@ -143,7 +143,7 @@ test "every arm: a hand and a drawn cell for each of its bodies, as its list sta
         var filled: std.StaticBitSet(arm_band.columns * 3) = .empty;
         var end: usize = 0;
         for (poses, 0..) |pose, index| {
-            const first = arm_band.spot_of(poses, index);
+            const first = arm_band.spot_of(arm, poses, index);
             end = first + pose.frames.len;
             filled.setRangeValue(.{ .start = first, .end = end }, true);
         }
@@ -181,6 +181,8 @@ test "every playable arm: struck with, its steel is in the light of the hour as 
     var buffers: Sorted.Buffers(max_sprites, 0) = .{};
     var each = system_form_cyborg.drawn.iterator();
     while (each.next()) |arm| {
+        // a blade of light has no steel
+        if (arm == .saber) continue;
         var game = Game.init();
         game.mobs.n = 0;
         game.skilltree.arms.set(arm, 1);

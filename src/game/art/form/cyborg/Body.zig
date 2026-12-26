@@ -26,7 +26,8 @@ pub fn of(
         const index = index_of(poses, name);
         var frames = poses[index].frames.len;
         for (index + 1..index + 1 + how.with) |next| {
-            if (arm_band.spot_of(poses, next) != arm_band.spot_of(poses, index) + frames) {
+            const first = arm_band.spot_of(arm, poses, index);
+            if (arm_band.spot_of(arm, poses, next) != first + frames) {
                 @compileError(name ++ ": the poses with it are not in its row");
             }
             frames += poses[next].frames.len;
@@ -34,7 +35,7 @@ pub fn of(
         for (how.beats) |beat| if (beat.frame >= frames) {
             @compileError(name ++ ": a beat past its frames");
         };
-        const spot = arm_band.spot_of(poses, index);
+        const spot = arm_band.spot_of(arm, poses, index);
         const strip: SheetStrip = .{
             .tx = 0,
             .ty = 0,

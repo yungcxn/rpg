@@ -9,6 +9,7 @@ const bare_ground = @import("../bare_ground.zig");
 const Sighting = @import("Sighting.zig");
 const throws = @import("throws.zig");
 const chained = @import("chained.zig");
+const Rope = @import("../../../../art/form/pirate/anchor/Rope.zig");
 const Breaks = @import("../../../../system/weapon/Anchor/Breaks.zig").Mark;
 const Furrows = @import("../../../../system/weapon/Anchor/Furrows.zig").Piece;
 const forged = @import("../../../../art/form/pirate/anchor/forged.zig");
@@ -205,14 +206,15 @@ fn lying(clean: RowPen, mark: *const Breaks, age: u32) void {
 
 fn shades(seen: *const Sighting, pen: Torn) void {
     const own = &seen.anchor.iron;
+    var rope: Rope = undefined;
+    const roped = chained.rope_of(seen, &rope);
     if (own.where == .under or (Sighting.carried(own.where) and !seen.bodied)) {
-        if (chained.rope_of(seen)) |rope| rope.shade(pen);
+        if (roped) rope.shade(pen);
         return;
     }
     const iron = seen.iron();
     const off: [2]f64 = if (Sighting.carried(own.where)) Sighting.wide(seen.off) else .{ 0, 0 };
-    if (chained.rope_of(seen)) |*held| {
-        var rope = held.*;
+    if (roped) {
         for ([_]*[3]f64{ &rope.from, &rope.to }) |end| end[1] += off[1];
         for (&rope.points) |*point| point[0] += off[0];
         rope.shade(pen);

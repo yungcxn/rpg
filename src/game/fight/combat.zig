@@ -408,11 +408,34 @@ pub const Key = struct {
     hold_least: u16 = 0,
     // what the held move let go turns into, null: he stands free
     let_go: ?Move = null,
+    // presses that each have a hold of their own (the saber's heavies)
+    holds: []const Hold = &.{},
     // held it loads in any mode and goes off as it is let go: the tap, or its stage's move
     loads: bool = false,
 
+    pub const Hold = struct { tap: Move, held: Move, let_go: Move };
+
     pub fn starts(self: Key) ?Move {
         return self.tap orelse self.hold;
+    }
+
+    /// what `press` goes on into, the key still held as its wind up ends
+    pub fn held_from(self: Key, press: Move) ?Move {
+        if (press == self.opened) return null;
+        for (self.holds) |own| if (own.tap == press) return own.held;
+        if (self.hold_from) |only| if (only != press) return null;
+        return self.hold;
+    }
+
+    pub fn is_held(self: Key, move: Move) bool {
+        for (self.holds) |own| if (own.held == move) return true;
+        return self.hold == move;
+    }
+
+    /// what the held `move` let go turns into
+    pub fn after(self: Key, move: Move) ?Move {
+        for (self.holds) |own| if (own.held == move) return own.let_go;
+        return self.let_go;
     }
 };
 

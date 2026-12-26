@@ -4,11 +4,13 @@
 #   stand(level, wrist x y, az, t, step, tall) -> P: on its fingers in the grass, the rest behind it (az: from the shoulder to the hand); crouch() the angles
 #   Fall(P): no hand holds it all: tick(level, root, hand, his, aside) one tick of the game; root, hand: a place it is pinned to, or None; his: he has the other end (else his own arm keeps its elbow up);
 #     aside: px a tick it is pushed to the right of the screen, as it trails after him seen from the front or behind (ASIDE, to the side of his hand), so that he does not hide it
-#   on_foe(level, big, k, way) -> (x, y, up) from the foe's feet, deg, side: where the hand shuts on it; k 0 foot, 1 belt, 2 throat, between: it climbs; way: from the foe to him, on the screen's ground
+#   on_foe(level, big, k, way) -> (x, y, up) from the foe's feet, deg, side: where the hand shuts on it; k 0 foot, 1 belt, 2 throat, between: it climbs; way: from the foe to him, on the screen's ground;
+#     he above or below it: from the belt on it hangs at the foe's side, where his own hand is, else it hides his face
 #   pointed(P, wrist, az) -> deg, side; eased(deg, want) one tick
 #   blend(old, P, k) -> P: k 0 to 1 over 2.3 frames, when it comes from another state (off a foe, out of the grass) into his hand or back
 #   limb(level, P, deg, side, open, t, spark, his, stand=None or (step, way), alive) -> px round (0, 0) of its places; shade(P) -> flat px. spark: frames since the cold spark left (level 3), 0 to 14
 # drawn over him, or under him where the wrist lies further up the screen than the root by more than 1.5 (num says it for his own moves)
+# while he drags one it lies over that one, else what is dragged after him from the front hides it
 # python3 limb.py: scratch/zombie/tight/limbs.txt, cases to port against
 import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -42,7 +44,7 @@ class Fall:
 def long(L): return sum(SEGS[L])
 def on_foe(L, big, k, way):
     S = SPOT[bool(big)]; i = min(1, int(k)); u, v, w = (lerp(p, q, k - i) for p, q in zip(S[i], S[i + 1])); e = (HAND[L] - 8) * (.45 if k < 1.6 else .7); hop = math.sin(k % 1 * math.pi) * 1.5; far = u + e + hop
-    x, y = way[0], way[1] / D; d = math.hypot(x, y) or 1; x, y = x / d, y / d; a = math.radians(w); deg = math.degrees(math.atan2(-y * D * math.cos(a) + math.sin(a), -x * math.cos(a))); return (x * far, y * D * far + 1, max(2, v + (e * .6 if k > 1.3 else 0))), deg, 1 if x <= 0 else -1
+    x, y = way[0], way[1] / D; d = math.hypot(x, y) or 1; x, y = x / d, y / d; t = min(1, k) * abs(y); x, y = lerp(x, -.95 if y < 0 else .95, t), lerp(y, y * .3, t); d = math.hypot(x, y); x, y = x / d, y / d; a = math.radians(w); deg = math.degrees(math.atan2(-y * D * math.cos(a) + math.sin(a), -x * math.cos(a))); return (x * far, y * D * far + 1, max(2, v + (e * .6 if k > 1.3 else 0))), deg, 1 if x <= 0 else -1
 def wrap(d): return (d + 180) % 360 - 180
 def pointed(P, wrist, az): a, b = P[-2], P[-1]; deg = math.degrees(math.atan2(b[1] - b[2] - a[1] + a[2], b[0] - a[0])) - wrist * (1 if math.cos(math.radians(az)) >= 0 else -1); return deg, 1 if math.cos(math.radians(deg)) >= -.05 else -1
 def eased(deg, want): return deg + max(-21, min(21, wrap(want - deg) * .535))

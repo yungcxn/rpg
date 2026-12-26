@@ -69,8 +69,9 @@ fn sheds(anchor: *Anchor, scene: Scene, level: u2) void {
         .left = iron.left,
         .sinks = !iron.marked,
     };
-    if (anchor.shed == null) anchor.shed = .init(forged.crown(lies));
-    const shed = &anchor.shed.?;
+    const shed = &anchor.shed;
+    if (!anchor.sheds) shed.begin(forged.crown(lies));
+    anchor.sheds = true;
     if (iron.where != .under) return shed.step(lies, .{
         .held = iron.where == .hand,
         .ploughs = iron.ploughs,

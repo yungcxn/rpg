@@ -129,7 +129,9 @@ pub fn draw(on: anytype, fleck: Bit, which: crumbs.Which, steps: u32) void {
     const pen = if (make.burns) on else cyborg_ink.in_light(on, &.{});
     const colors = make.colors;
     const last = colors[colors.len - 1];
-    const cooled = steps * colors.len / life;
+    // floats: no runtime integer divide, exact for every count of steps
+    const share = cyborg_ink.float(steps * colors.len) / cyborg_ink.float(life);
+    const cooled: usize = @intFromFloat(share);
     const color = if (down) last else colors[@min(cooled, colors.len - 1)];
     if (make.long > 0 and !down)
         return crumbs.streak(pen, .{ x, y }, .{ speed[0], -speed[1] }, make.long, .{ color, last });

@@ -101,3 +101,9 @@ the zombie's page of sword, door and shovel from the front and behind (20 steps,
 the zombie's page of the screen from the front and behind (7 steps, 3 levels):
 2026-12-26 yes all 7 steps: "review looks good. is done" (walk, run, light, light held, heavy, held,
   lurch; run and lurch from the side too)
+
+the zombie's page of his own arm from the front and behind (7 steps, 3 levels):
+2026-12-26 yes all 7 steps: "weapon is nice"
+2026-12-26 rule the weapons still to come: "you dont need to record and show the weapons if we
+  already agreed on them and you did them exctly like the clips" (no clips, no page for a picked
+  weapon; only what departs from its pick is shown)

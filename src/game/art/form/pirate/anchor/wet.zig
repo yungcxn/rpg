@@ -87,12 +87,14 @@ pub fn puddle(on: anytype, crown: [2]f64, level: u2, full: f64, t: u32) void {
     const per = 1 / (full * @as(f64, if (level == 2) 11 else 16));
     const runs: i32 = @intCast(t / 8);
     const slow: i32 = @intCast(t / 10);
-    var over = far_out(at, -11, per);
+    // the row before and this one, by turns
+    var rows: [2]Outs = undefined;
+    far_out(&rows[1], at, -11, per);
     var b: i32 = -10;
     while (b <= 10) : (b += 1) {
-        const row = far_out(at, b, per);
-        defer over = row;
-        for (row, over, 0..) |out, out_over, column| {
+        const own: usize = @intCast(b & 1);
+        far_out(&rows[own], at, b, per);
+        for (&rows[own], &rows[own ^ 1], 0..) |out, out_over, column| {
             if (out >= 1) continue;
             const a = @as(i32, @intCast(column)) - pool_half;
             const deep: Color = if (level == 3 and out < 0.6) .ink else .navy;
@@ -106,18 +108,17 @@ pub fn puddle(on: anytype, crown: [2]f64, level: u2, full: f64, t: u32) void {
 }
 
 const pool_half = 26;
+const Outs = [2 * pool_half + 1]f64;
 
 // how far out of the pool each px of a row of it is, 1 its rim
-fn far_out(at: [2]f64, b: i32, per: f64) [2 * pool_half + 1]f64 {
-    var row: [2 * pool_half + 1]f64 = undefined;
+fn far_out(row: *Outs, at: [2]f64, b: i32, per: f64) void {
     const down = cyborg_ink.float(b);
     var rim: soft.Row = .init(at[1] + down, 11);
-    for (&row, 0..) |*out, column| {
+    for (row, 0..) |*out, column| {
         const across = cyborg_ink.float(column) - pool_half;
         const torn = (rim.at(at[0] + across) - 0.5) * 0.7;
         out.* = trig.hypot(across, down * 2.5) * per + torn;
     }
-    return row;
 }
 
 test "wet: it keeps the px compared with the picked strips' own drawing, the first is dry" {

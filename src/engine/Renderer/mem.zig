@@ -202,8 +202,10 @@ pub const FrameBuffer = struct {
         );
         errdefer buf.deinit(device);
         const mapped = try buf.map(device);
-        // a page's first write faults: all of it is written once, here
-        @memset(mapped[0 .. lead + @as(usize, slot_bytes) * frames], 0);
+        // a page's first write faults: each is written once, here
+        var at: usize = 0;
+        while (at < lead + @as(usize, slot_bytes) * frames) : (at += std.heap.page_size_min)
+            mapped[at] = 0;
         return .{
             .buf = buf,
             .mapped = mapped,

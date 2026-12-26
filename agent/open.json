@@ -214,7 +214,7 @@
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-23 23:05",
       "after": [],
       "notes": [
@@ -594,7 +594,7 @@
         {
           "id": "cyborg-held-checked",
           "title": "cyborg: wheel, fangs, pipe, iron: a held foe is asked each tick if it is really held",
-          "state": "idea",
+          "state": "done",
           "notes": [
             "foe.hold returns in silence for a kite, a rolling crab, a ledge; thrower's review 12-25",
             "after cyborg-thrower-game, its foe.hold answers; scratch/cyborg4/thrower/review.txt"
@@ -603,7 +603,7 @@
         {
           "id": "cyborg-tosses-shared",
           "title": "cyborg: wheel and iron throw foes through the shared Tosses.zig too",
-          "state": "idea",
+          "state": "done",
           "notes": [
             "after cyborg-thrower-game; Wheel/blow.zig flings and tumbles, Iron.zig its own copy"
           ]
@@ -754,7 +754,7 @@
         {
           "id": "cyborg-saber-game",
           "title": "saber in game: press light, four heavies by what he is doing, 3 levels",
-          "state": "running",
+          "state": "done",
           "notes": [
             "light: cyborg_arsenal/edge; heavies: strike (cleave, hew, saw, up and down)",
             "blade and moon smear: the pick of cyborg-weapons-page-3",
@@ -974,7 +974,7 @@
       "id": "non-machine-mobs",
       "title": "flesh mobs: new foes of any time and genre, each its own mechanic",
       "topic": "mobs",
-      "state": "ready",
+      "state": "review",
       "at": "2026-12-08 22:20",
       "after": [],
       "notes": [
@@ -1227,12 +1227,13 @@
         {
           "id": "mobs-sounds-eight",
           "title": "the eight other mobs: three voices each on pages, then in game as code",
-          "state": "ready",
+          "state": "review",
           "notes": [
             "gunslinger, hellhound, imps, vultures; then wolves, beekeeper, cowboy, mecha",
-            "ideas first (scratch/mobs/sound/ideas-1.txt is the pattern), then clips, critic, page",
+            "page up 12-26: first four, a b c each, after a critic round; nobody heard one yet",
             "the whole bank is 17.3 mb (12-26), the twelve voiced mobs 2.5 of it"
-          ]
+          ],
+          "page": "2026-12-26-mob-sounds-4"
         },
         {
           "id": "mobs-sounds-rest",
@@ -1278,173 +1279,6 @@
           "state": "idea",
           "notes": [
             "after gargoyle-fight; needs the code seat"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "dragon-form",
-      "title": "dragon form: a fearsome four legged dragon that ages with its levels",
-      "topic": "forms",
-      "state": "review",
-      "at": "2026-12-24 23:09",
-      "after": [],
-      "notes": [
-        "the user 2026-12-12: on all fours, far scarier; levels grow it old and fearsome",
-        "original design: Spyro only as the genre idea, no look, colors or shape of it",
-        "plans/form-dragon.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
-      ],
-      "est": 600,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "dragon-levels-page",
-          "title": "dragon: page: new sets of levels 2 and 3 to pick, level 1 as picked, moving",
-          "state": "done",
-          "notes": [
-            "the user 12-24: more original levels, cooler base sprites; current base and colours",
-            "kit workfiles/art/dragon (drake.py), briefs scratch/dragon/levels; then the weapon rounds",
-            "page up 12-24 (he said yes); rebuilt by scratch/dragon/page.py"
-          ]
-        },
-        {
-          "id": "dragon-levels-page-2",
-          "title": "dragon: page 2: eight new sets, the whole dragon changes, at a glance only",
-          "state": "done",
-          "notes": [
-            "liked c (shut gate), more wing and tail, the late tail was too much; all of him changes",
-            "two sets on c's concept; free of the picked build from level 2 on, but red; agents",
-            "page up 12-24, my pick c; only levels standing, the pick gets his moves next"
-          ]
-        },
-        {
-          "id": "dragon-levels-page-3",
-          "title": "dragon: page 3: the sting again, smaller, new wings, each level a thing of its own",
-          "state": "done",
-          "notes": [
-            "the user 12-24: sting liked; the sting too big, the wings boring; begun 12-24",
-            "a level adds a specialty, particles, details; words: taste/forms.txt the dragon",
-            "base levels/small.py; six sets, agents (he said so): scratch/dragon/round3/"
-          ]
-        },
-        {
-          "id": "dragon-levels-page-4",
-          "title": "dragon: page 4: new dragons from level 1 on, armoured, bare and with fire",
-          "state": "done",
-          "notes": [
-            "answered 12-25: f the red wallow, levels 1 and 3 brilliant, 2 fully out of place"
-          ]
-        },
-        {
-          "id": "dragon-wallow-sets",
-          "title": "dragon: page 5: the red wallow, new level sets, a new level 2 between 1 and 3",
-          "state": "done",
-          "notes": [
-            "heads of 1 and 3 stay, bodies mostly; 2 gets a new head, a merge of both (Q&A 12-25)",
-            "some sets change only level 2, the rest runs one idea through all three; agents",
-            "answered 12-25: e fire dust; 3 and the animations settled, 1 and 2 younger and smaller"
-          ]
-        },
-        {
-          "id": "dragon-young",
-          "title": "dragon: fire dust: 1 a whelp, 2 half grown, 3 a young adult, the moves as they are",
-          "state": "done",
-          "notes": [
-            "the user 12-25: scaling was wrong, age is build; not so small; 3 and the moves stay"
-          ]
-        },
-        {
-          "id": "dragon-details",
-          "title": "dragon: page 6: small details that grow by level, several ideas to pick or mix",
-          "state": "done",
-          "notes": [
-            "the user 12-25: a tiny bit too generic; dark paws his own idea; small but distinct",
-            "kit workfiles/art/dragon/free/detail.py on firedust.py; the plain one stands beside them",
-            "page up 12-25: 1 the ages anew, 2 the details a to j; my pick j (paws, mask, mane)"
-          ]
-        },
-        {
-          "id": "dragon-body-sides",
-          "title": "dragon: the picked body in every move, three levels, from behind too",
-          "state": "done",
-          "notes": [
-            "answered 12-25: all moves accepted; the lunge becomes a small flight, may outrun the roll",
-            "page up 12-25: the flight, a one beat, b low glide, c climb and drop; my pick a",
-            "then the weapon round: playbooks/form-round.txt"
-          ]
-        },
-        {
-          "id": "dragon-bodies-page",
-          "title": "dragon: review page 3: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: a Violet Elder as is, but many colours to choose from, violet with them",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r6_dragon*/; my pick: d,f"
-          ]
-        },
-        {
-          "id": "dragon-trees",
-          "title": "dragon: the weapon round as a page: each weapon with three full sets at three levels",
-          "state": "review",
-          "notes": [
-            "seven weapons and himself, 21 sets, planned 12-25: plans/form-dragon.txt; his words: taste",
-            "kit workfiles/art/dragon/weapons/ (arena.py, build.py), briefs scratch/dragon/weapons/",
-            "12-25: page up, 8 chapters; he picks a set each and answers 11 questions on it"
-          ],
-          "page": "2026-12-25-dragon-weapons"
-        },
-        {
-          "id": "dragon-ages",
-          "title": "dragon: the picked body at its three ages, still, side and front",
-          "state": "done",
-          "notes": [
-            "far scarier, not cute; each age told by outline, not colour"
-          ]
-        },
-        {
-          "id": "dragon-body",
-          "title": "dragon: the picked body in game: every move, three levels, all four sides",
-          "state": "ready",
-          "notes": [
-            "export like wolf/game.py from free/gait.py and flight.py; needs the code seat"
-          ]
-        },
-        {
-          "id": "dragon-eat",
-          "title": "dragon: eats what it broke, the lump, the belly fire on the body",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "dragon-breath",
-          "title": "dragon: molten iron, its sweep, the cooling crust that blocks and bursts",
-          "state": "idea",
-          "notes": [
-            "a ground thing with a life: glows, sets, breaks; cap and overflow rule"
-          ]
-        },
-        {
-          "id": "dragon-parts",
-          "title": "dragon: claws, wings and tail as the three weapons",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "dragon-morph",
-          "title": "dragon: the change in and back, voice, steps, iron door, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "dragon-levels-fit",
-          "title": "dragon: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
           ]
         }
       ]
@@ -1785,7 +1619,7 @@
         {
           "id": "pirate-gun-faults",
           "title": "pirate: the bigger sprite buffer is written once at load, no page fault in play",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "two lines, FrameBuffer.init in Renderer/mem.zig: proven in scratch/pirate/gun_game/m_tree",
             "goes into main at the next free code seat, with the anchor at the latest",
@@ -1815,7 +1649,7 @@
         {
           "id": "pirate-anchor-game",
           "title": "pirate: the anchor in game: light, steered under the grass, the leap up",
-          "state": "running",
+          "state": "done",
           "notes": [
             "spec: art/pirate/navy.py, picks pirate-anchor-*; a blow makes him let go, walls stop it",
             "12-26: merges clean on main and mobs' part, waits for the seat: scratch/pirate/anchor_game"
@@ -1828,7 +1662,7 @@
           "notes": [
             "spec: art/pirate/feather.py, picks pirate-coin-*; x-mark-parts: pile and stamp",
             "volley: every full X on a mob awake, no cap; all drawn: scratch/pirate/next/pistol/",
-            "12-26: two agents build it in copies: scratch/pirate/cutlass_game/plan.txt"
+            "12-26: rules done in a copy, look unfinished: cutlass_game/look/open.txt; join, film, seat"
           ]
         },
         {
@@ -1865,6 +1699,187 @@
           "notes": [
             "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
             "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dragon-form",
+      "title": "dragon form: a fearsome four legged dragon that ages with its levels",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-24 23:09",
+      "after": [],
+      "notes": [
+        "the user 2026-12-12: on all fours, far scarier; levels grow it old and fearsome",
+        "original design: Spyro only as the genre idea, no look, colors or shape of it",
+        "plans/form-dragon.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
+      ],
+      "est": 600,
+      "begun": "2026-12-22 20:15",
+      "subs": [
+        {
+          "id": "dragon-levels-page",
+          "title": "dragon: page: new sets of levels 2 and 3 to pick, level 1 as picked, moving",
+          "state": "done",
+          "notes": [
+            "the user 12-24: more original levels, cooler base sprites; current base and colours",
+            "kit workfiles/art/dragon (drake.py), briefs scratch/dragon/levels; then the weapon rounds",
+            "page up 12-24 (he said yes); rebuilt by scratch/dragon/page.py"
+          ]
+        },
+        {
+          "id": "dragon-levels-page-2",
+          "title": "dragon: page 2: eight new sets, the whole dragon changes, at a glance only",
+          "state": "done",
+          "notes": [
+            "liked c (shut gate), more wing and tail, the late tail was too much; all of him changes",
+            "two sets on c's concept; free of the picked build from level 2 on, but red; agents",
+            "page up 12-24, my pick c; only levels standing, the pick gets his moves next"
+          ]
+        },
+        {
+          "id": "dragon-levels-page-3",
+          "title": "dragon: page 3: the sting again, smaller, new wings, each level a thing of its own",
+          "state": "done",
+          "notes": [
+            "the user 12-24: sting liked; the sting too big, the wings boring; begun 12-24",
+            "a level adds a specialty, particles, details; words: taste/forms.txt the dragon",
+            "base levels/small.py; six sets, agents (he said so): scratch/dragon/round3/"
+          ]
+        },
+        {
+          "id": "dragon-levels-page-4",
+          "title": "dragon: page 4: new dragons from level 1 on, armoured, bare and with fire",
+          "state": "done",
+          "notes": [
+            "answered 12-25: f the red wallow, levels 1 and 3 brilliant, 2 fully out of place"
+          ]
+        },
+        {
+          "id": "dragon-wallow-sets",
+          "title": "dragon: page 5: the red wallow, new level sets, a new level 2 between 1 and 3",
+          "state": "done",
+          "notes": [
+            "heads of 1 and 3 stay, bodies mostly; 2 gets a new head, a merge of both (Q&A 12-25)",
+            "some sets change only level 2, the rest runs one idea through all three; agents",
+            "answered 12-25: e fire dust; 3 and the animations settled, 1 and 2 younger and smaller"
+          ]
+        },
+        {
+          "id": "dragon-young",
+          "title": "dragon: fire dust: 1 a whelp, 2 half grown, 3 a young adult, the moves as they are",
+          "state": "done",
+          "notes": [
+            "the user 12-25: scaling was wrong, age is build; not so small; 3 and the moves stay"
+          ]
+        },
+        {
+          "id": "dragon-details",
+          "title": "dragon: page 6: small details that grow by level, several ideas to pick or mix",
+          "state": "done",
+          "notes": [
+            "the user 12-25: a tiny bit too generic; dark paws his own idea; small but distinct",
+            "kit workfiles/art/dragon/free/detail.py on firedust.py; the plain one stands beside them",
+            "page up 12-25: 1 the ages anew, 2 the details a to j; my pick j (paws, mask, mane)"
+          ]
+        },
+        {
+          "id": "dragon-body-sides",
+          "title": "dragon: the picked body in every move, three levels, from behind too",
+          "state": "done",
+          "notes": [
+            "answered 12-25: all moves accepted; the lunge becomes a small flight, may outrun the roll",
+            "page up 12-25: the flight, a one beat, b low glide, c climb and drop; my pick a",
+            "then the weapon round: playbooks/form-round.txt"
+          ]
+        },
+        {
+          "id": "dragon-bodies-page",
+          "title": "dragon: review page 3: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: a Violet Elder as is, but many colours to choose from, violet with them",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r6_dragon*/; my pick: d,f"
+          ]
+        },
+        {
+          "id": "dragon-trees",
+          "title": "dragon: the weapon round as a page: each weapon with three full sets at three levels",
+          "state": "done",
+          "notes": [
+            "seven weapons and himself, 21 sets, planned 12-25: plans/form-dragon.txt; his words: taste",
+            "kit workfiles/art/dragon/weapons/ (arena.py, build.py), briefs scratch/dragon/weapons/",
+            "12-25: page up, 8 chapters; he picks a set each and answers 11 questions on it"
+          ]
+        },
+        {
+          "id": "dragon-shapes-2",
+          "title": "dragon: round 2: eleven weapons as shapes first, each at 1 2 3, its element alone",
+          "state": "ready",
+          "notes": [
+            "plans/form-dragon.txt parts 1 to 4: every reading of the answer; agents wanted",
+            "launch list and briefs: scratch/dragon/weapons/round2/launch.txt; four at a time",
+            "the session looks at all eleven side by side before any clip is drawn"
+          ]
+        },
+        {
+          "id": "dragon-clips-2",
+          "title": "dragon: round 2: the clips: three sets a weapon, light, heavy, big foe, a fight",
+          "state": "ready",
+          "notes": [
+            "kept: dust a, storm a, the heavies of two fires, the crack, the flight",
+            "then a cold critic and a fix round a chapter"
+          ]
+        },
+        {
+          "id": "dragon-page-2",
+          "title": "dragon: round 2: the page, eleven chapters",
+          "state": "ready",
+          "notes": [
+            "old strips beside the new in 1, 6, 7; not answered: listed as taken as accepted"
+          ]
+        },
+        {
+          "id": "dragon-ages",
+          "title": "dragon: the picked body at its three ages, still, side and front",
+          "state": "done",
+          "notes": [
+            "far scarier, not cute; each age told by outline, not colour"
+          ]
+        },
+        {
+          "id": "dragon-body",
+          "title": "dragon: the picked body in game: every move, three levels, all four sides",
+          "state": "ready",
+          "notes": [
+            "export like wolf/game.py from free/gait.py and flight.py; needs the code seat"
+          ]
+        },
+        {
+          "id": "dragon-morph",
+          "title": "dragon: the change in and back, voice, steps, iron door, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "dragon-levels-fit",
+          "title": "dragon: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        },
+        {
+          "id": "dragon-weapons-game",
+          "title": "dragon: the picked weapons in game, the change of weapon with the new parts",
+          "state": "idea",
+          "notes": [
+            "needs lift built, a cloud as an entity, stamina by the tick in the air"
           ]
         }
       ]
@@ -2108,8 +2123,17 @@
           "state": "running",
           "notes": [
             "order and split in plans/form-zombie.txt IN GAME",
-            "screen: picked (picks/zombie-screen-*); arm: exported, its clips and page are next",
-            "then irons, gallows, candelabra, plough, box; a page each, front | behind | side"
+            "sword, door, shovel, screen, arm, irons, gallows: done; now candelabra, plough, box",
+            "no pages (the user 12-26): held against the pick by a check, only departures shown"
+          ]
+        },
+        {
+          "id": "zombie-arm-sides",
+          "title": "zombie: page: his own arm from the front and behind, seven moves",
+          "state": "done",
+          "notes": [
+            "left front, middle behind (both new), right the picked side; run, lurch new there too",
+            "after the ok: strips to picks/, trash the page; a change goes into the export first"
           ]
         },
         {
@@ -2210,486 +2234,10 @@
       ]
     },
     {
-      "id": "wider-world",
-      "title": "wider world: more land, ground, trees, old things and air",
-      "topic": "world",
-      "state": "ready",
-      "at": "2026-12-23 14:30",
-      "after": [],
-      "notes": [
-        "the user 12-23: lean into my style; not nature only; no houses to enter; not a full world",
-        "order: sketches from above, he picks; tilesets, he picks; then built. mobs: other job",
-        "the wide land is in main since 12-24; places: workfiles/art/world/places.txt"
-      ],
-      "est": 1500,
-      "begun": "2026-12-23 14:30",
-      "subs": [
-        {
-          "id": "world-sketches-page",
-          "title": "world: review page: the land from a bit above, distinct ideas, abstract",
-          "state": "done",
-          "notes": [
-            "scratch/world/: brief.txt, kit.py, a folder an idea (notes.txt: places, tiles, cost)",
-            "a river, b great steps, c old line, d fall, e stuck year, f forest rooms, g tide"
-          ]
-        },
-        {
-          "id": "world-one-land-page",
-          "title": "world: review page: tide, river, rooms, giant woods, steps as one land",
-          "state": "done",
-          "notes": [
-            "answered: the cape, lighthouse perfect, tide changes as a counter in a world table",
-            "round 2: ideas on the cape, tide with its table, red wood less red, whole tree effects",
-            "drawn by scratch/world/big, coast, woods; tiles and engine needs: their notes.txt"
-          ]
-        },
-        {
-          "id": "world-huge-page",
-          "title": "world: review page: distances times three, trees of his kind, the sakura wood",
-          "state": "done",
-          "notes": [
-            "his words: huge world, bigger scale | lighthouse and trees keep their size, distances grow",
-            "bubble trees out | his crown as recipe; pink giants | sakura, leaves and effect to pick",
-            "drawn by scratch/world/style, big/huge.py; unanswered: seven ideas, middle wood's colour"
-          ]
-        },
-        {
-          "id": "world-counters",
-          "title": "world: one table of counters (hour, day, tide, moon, river, wetness), tide first",
-          "state": "done",
-          "notes": [
-            "needs the code seat; day_tick, day (Game.zig), wetness (health.Vitals) move in",
-            "F3 shows the table; built in scratch/world/try, waits as scratch/world/counters.patch",
-            "the land that follows the tide is world-tide: today's map has no shore"
-          ]
-        },
-        {
-          "id": "world-tilesets-page",
-          "title": "world: review page: tilesets for the picked land: ground, trees, old things, air",
-          "state": "done",
-          "notes": [
-            "wider main roads | few tiles: 173 new for six places, the rest swaps and pairings",
-            "leaf kinds side by side, one crown a tree | strands, petals, a rare small gust",
-            "drawn by scratch/world/tiles (notes.txt); old things and cliffs are not on it"
-          ]
-        },
-        {
-          "id": "world-old-things-page",
-          "title": "world: review page: old things, cliffs of the steps, water's edge, from few tiles",
-          "state": "done",
-          "notes": [
-            "4 rocks | 3 ways up | 3 water edges | 4 cable carriers | mast, coast, bridge, cable car",
-            "319 new tiles if all is taken; drawn by scratch/world/tiles/page_old.py (notes.txt)",
-            "his answer before: by region, where it makes sense; so the picks name a region each"
-          ]
-        },
-        {
-          "id": "world-old-things-2",
-          "title": "world: review page: way up, water's edge, mast's top, coast, bridges, one camera",
-          "state": "done",
-          "notes": [
-            "his rock | road up in true view | the line breathes inside one tile | wood, rare red iron",
-            "a top that ends the mast | coast in true view, stones outlined | felled giant redone",
-            "3 japanese bridges | the cable car stays; drawn by scratch/world/tiles/page_two.py"
-          ]
-        },
-        {
-          "id": "world-old-things-3",
-          "title": "world: review page: road up in any length and sideways, wider and calmer bridges",
-          "state": "done",
-          "notes": [
-            "a into the step | lengths from one repeating set, few tiles, a sideways one too",
-            "all three with the mirror | every bridge reflects; a, c wider | 5 tiles, calm colours",
-            "water's edge not named, on the page; drawn by scratch/world/tiles/page_three.py"
-          ]
-        },
-        {
-          "id": "world-high-road",
-          "title": "world: review page: steps higher than 4 tiles: pieces one after another, structures",
-          "state": "done",
-          "notes": [
-            "his words: higher needs other structures or them appended; the 6 high one is out",
-            "a two pieces and a terrace, b a turn, c a tunnel, d a water lift; my picks a, d",
-            "no stairs, leaning giant, heap (refused); drawn by scratch/world/tiles/high4.py"
-          ]
-        },
-        {
-          "id": "world-one-ground",
-          "title": "world: review page: one ground colour at every height, clean edges of the ways up",
-          "state": "done",
-          "notes": [
-            "tunnel and turn nice, add them | picks/world-tunnel, world-turn, built with world-tiles",
-            "ground colour change bugs on edges | one ground, hatch shade, road edges meet",
-            "drawn by scratch/world/tiles/high4.py, ways3.py"
-          ]
-        },
-        {
-          "id": "world-no-houses",
-          "title": "world: today's houses out: map, locked door, lit windows, sheet cells, their tests",
-          "state": "done",
-          "notes": [
-            "seat order mobs, cyborg short, world (12-23); map.zig 110-113, prop.zig houses",
-            "Builder, bake, baked max_houses; view/world/night.zig, light.zig; test_overworld.zig"
-          ]
-        },
-        {
-          "id": "world-missing-pieces",
-          "title": "world: ideas for what no picture shows: high land's back edge, cable car stations",
-          "state": "done",
-          "notes": [
-            "concepts: scratch/world/missing/ideas.txt; drawn in missing/edge and missing/station",
-            "round 3; my picks: flat wheel at both ends, treetops with lines, shelves",
-            "open: the dark way's two ends, the sea wall's end; the cable's last stretch at the beach"
-          ]
-        },
-        {
-          "id": "world-back-edge",
-          "title": "world: closed woods behind every high land on the map, a way up every hill",
-          "state": "done",
-          "notes": [
-            "answered 12-23: no way further, treetops; built in workfiles/art/world/compose.py"
-          ]
-        },
-        {
-          "id": "world-weight-tiles",
-          "title": "world: the cable car's weight cut into tiles, for the high rock and the beach",
-          "state": "done",
-          "notes": [
-            "cut 12-23: workfiles/art/world/weight.*, 90 tiles; both picks laid again, 7 px off"
-          ]
-        },
-        {
-          "id": "world-last-ends",
-          "title": "world: ideas for the dark way's two ends and the sea wall's end, shown in place",
-          "state": "done",
-          "notes": [
-            "his 1 | hollow giant, the end going down drawn anew (wrong angle): on the page now",
-            "his 2 a, 3 a | wall buried in the dunes and at the river: accepted, picks kept",
-            "answered 12-23, round 3 (lying.py): use both, lying trunk and the turn into the ring"
-          ]
-        },
-        {
-          "id": "world-ends-tiles",
-          "title": "world: the hollow giant and the wall's two buried ends cut into tiles",
-          "state": "done",
-          "notes": [
-            "picks world-hollow-up, -lying, -turn, world-wall-dunes, -river; scratch/world/ends",
-            "map: lying inside the giant woods, the turn on the open side (compose.py roads)",
-            "map: wall band 2 tiles deep, not 10; river beach wider; woods' south rim open"
-          ]
-        },
-        {
-          "id": "world-tiles",
-          "title": "world: the picked tiles on the sheet, normals, elevation, catalog",
-          "state": "done",
-          "notes": [
-            "six sets on a land page under row 256 (the user 12-24): pieces whole, no aliases",
-            "built in scratch/world/build, green; patch scratch/world/page: review, seat, gate are left",
-            "roads 5 and 7 with islands; kinds of trees by region (kb/design/world.txt)"
-          ]
-        },
-        {
-          "id": "world-solid-bits",
-          "title": "world: the wall grids as one bit a tile, ready for a map of a million tiles",
-          "state": "done",
-          "notes": [
-            "engine data/bits.zig; a test 3 ns at 985k tiles, the std's set 2835 ns (copies itself)"
-          ]
-        },
-        {
-          "id": "world-map-grids",
-          "title": "world: the map's tile grids linked as an object of their own, step 1 of 7",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "world-map-clouds",
-          "title": "world: clouds kept only round the player, step 2 of 7",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "world-map-size",
-          "title": "world: a map past 96x64: grid, forest edge, caps of props and blocks, frame time",
-          "state": "done",
-          "notes": [
-            "steps 3 to 6 built 2026-12-24, all tests green on 1020 x 966 too; gate, then done",
-            "source: workfiles/art/world/map.png, map_height.png; the steps: plans/world.txt build",
-            "seat: world, a green step each with cyborg as soon as it needs code"
-          ]
-        },
-        {
-          "id": "world-places",
-          "title": "world: a place in the new land for the spawn, every object, mob and pickup of today",
-          "state": "done",
-          "notes": [
-            "1 the start: lighthouse (my pick), great tree, wreck; 2 today's things; 3 the new mobs",
-            "table: workfiles/art/world/places.txt, made and checked by places.py",
-            "seat order and what the others need: scratch/handoff/world.txt"
-          ]
-        },
-        {
-          "id": "world-land-ground",
-          "title": "world: the painted map read by the build: grounds, edges, water, cliffs, heights",
-          "state": "done",
-          "notes": [
-            "scratch/world/try holds main up to 2943f1cb, its clone is gated; seat after cyborg",
-            "read cold 12-24: bad outlines stop the build, 5 files of tests run now, no divides",
-            "left: merge what pirate and cyborg change; scratch/world/clone is the clean version"
-          ]
-        },
-        {
-          "id": "world-land-woods",
-          "title": "world: trees by hash over the view, giants, loose trees, flowers of each region",
-          "state": "done",
-          "notes": [
-            "rows over the view plus a crown, sorted by foot; no lists",
-            "12-24: 2200 loose trees, tall flowers by region, denser beds: open land was empty",
-            "left: giants' shade, sakura strands; the rim's lip needs no sprite (seen in game)"
-          ]
-        },
-        {
-          "id": "world-falls",
-          "title": "world: page: the river's three waterfalls, three looks, the small and the big fall",
-          "state": "done",
-          "notes": [
-            "a curtain, b veils, c bowls; mine: a small, b big; then a sub for the picked tiles",
-            "scratch/world/reports/falls.txt: tiles, engine needs, what is below the bar"
-          ]
-        },
-        {
-          "id": "world-falls-tiles",
-          "title": "world: the river's three falls in the game: the picked veils cut, laid, moving",
-          "state": "done",
-          "notes": [
-            "b veils at all three; small 11 wide 4 high at 463 127 and 429 170, big 24 x 6 at 534 79",
-            "merged into scratch/world/try 12-24 with drops, seen in game, read cold",
-            "reports/falls.txt; picks/world-falls-small, -big still to copy (pirate holds picks/)"
-          ]
-        },
-        {
-          "id": "world-land-things",
-          "title": "world: roads up, bridges, sea wall, lighthouse, wires, cable car, hollow giants",
-          "state": "done",
-          "notes": [
-            "both reviewed and merged into scratch/world/try, seen in the running game",
-            "reports/ways.txt, things.txt; bridges by region: show him in the game, then ask",
-            "left: moving parts; rail's shade: water under bridges by gbuf.shade, not baked"
-          ]
-        },
-        {
-          "id": "world-land-links",
-          "title": "world: a step through a hollow giant leads to the other side of its wood",
-          "state": "done",
-          "notes": [
-            "built in scratch/world/try 12-24, filmed at all three kinds of end: good; done with main",
-            "overworld/hollows.zig the pairs, system/world/hollow.zig the step, player/Passing.zig",
-            "walk test green: he reaches all; a sound for it: world-air"
-          ]
-        },
-        {
-          "id": "world-land",
-          "title": "world: every place, mob and pickup on the new land; scenarios and goldens moved",
-          "state": "done",
-          "notes": [
-            "start under the great tree; places.txt (places.py); test_shield.zig: wall, throwable near",
-            "map.png and map_height.png become its source: plans/world.txt, build of the wide land",
-            "dead/allow.txt: the 4 art/land lines are temporary (the user 12-24): gone with this"
-          ]
-        },
-        {
-          "id": "world-tide",
-          "title": "world: the shore follows the tide: creeks fill, banks go under, the flood drowns him",
-          "state": "done",
-          "notes": [
-            "in main's tree since 12-25 with the drowning; Scene kept to 256 bytes (Wet in 16 bits)",
-            "map_floor.png is the floor: (byte - 60) / 100 as sea_level, 255 never wet (compose.py)",
-            "left: full gate green, frame baseline, history shot; then the seat goes to cyborg"
-          ]
-        },
-        {
-          "id": "world-tide-look",
-          "title": "world: the look of the sea: open water a b c, the rise, how the flood takes him",
-          "state": "done",
-          "notes": [
-            "c, small caps, is in the copy till he answers: water.zig crests; drop the other two then"
-          ]
-        },
-        {
-          "id": "world-water-sets",
-          "title": "world: water tilesets between his style and mine on a page, for water only",
-          "state": "done",
-          "notes": [
-            "one 64x64 stroke tile, 4 frames, a rank a stroke; a rule says how many show where",
-            "scratch/world/sets: ranked.py the tile, sets.py ideas, shoot.sh; shader in ../merged",
-            "when built: the bank's distance baked into the floor, no search a px (bank_at)"
-          ]
-        },
-        {
-          "id": "world-water-deepens",
-          "title": "world: the picked water in game: strokes thicken with the depth, on every water",
-          "state": "done",
-          "notes": [
-            "workfiles/art/world/water.py draws the strokes, pack.py lays them on the land page",
-            "a full water tile's empty upper map cell holds how far its corners are from the bank",
-            "cost none by perf ab (river, 1280x720), two goldens, full gate green"
-          ]
-        },
-        {
-          "id": "world-tide-rest",
-          "title": "world: the tide's loose ends: a foe on the flat, rails at full flood, the river mouth",
-          "state": "done",
-          "notes": [
-            "a foe in the flood drowns: in main since 12-25, film in scratch/world/drown",
-            "rails, bridges' shade, cliff sides, last tree: built, tests and goldens green",
-            "left: the full gate, never run on it yet, then work done (handoff world)"
-          ]
-        },
-        {
-          "id": "world-tide-step",
-          "title": "world: a step of the sea touches only the tiles it moves, then the frame baseline anew",
-          "state": "ready",
-          "notes": [
-            "in main since 12-25, gate green",
-            "53014 open tiles sorted by height, about 290 a step, no walk over the land",
-            "left: scratch/world/quiet_bless.sh blesses in quiet gaps (its .log), then into main"
-          ]
-        },
-        {
-          "id": "world-giant-shade",
-          "title": "world: giants turn into their own shadow while he is behind; no other tree does",
-          "state": "done",
-          "notes": [
-            "built in scratch/world/try 12-24, filmed, like his pick: view/world/giant_shade.zig",
-            "two goldens (giant_shade, _half); its gate in clone; done with main",
-            "picks/world-giant-shade.png, scratch/world/woods/whole.py shade"
-          ]
-        },
-        {
-          "id": "world-moving-parts",
-          "title": "world: wheel, cabin and lamps move and glow, the mast hums, bridge rails' shade fixed",
-          "state": "done",
-          "notes": [
-            "in the copy: red bow twice, gardens, cable car, mast lamp and ring light, lanterns",
-            "arched bridges carry him up and over: he was stuck unseen behind the moon bridge's rail",
-            "left: merge, goldens, listening places; black bars under the moon bridge: gbuf.shade"
-          ]
-        },
-        {
-          "id": "world-gunslinger-cover",
-          "title": "world: one or two solid things near the gunslinger's place, his shots bounce off them",
-          "state": "done",
-          "notes": [
-            "mobs asked 12-25: about 5 tiles from 925 345; 6 to each side, 3 up and down stay free"
-          ]
-        },
-        {
-          "id": "world-map-key",
-          "title": "world: m opens a map of the whole land the build makes, with where he stands on it",
-          "state": "done",
-          "notes": [
-            "the user 12-25: \"like the early snes or nes map. pls as simple as possible\"",
-            "made by the build from the painted land, never a drawn png; the design is in handoff world"
-          ]
-        },
-        {
-          "id": "world-air",
-          "title": "world: particles, weather and ambient sound of each new place",
-          "state": "done",
-          "notes": [
-            "11 places, a b c each, mended after three critics; sounds measured, never heard",
-            "irises have no image in the water; only he is lifted over the arches, not mobs",
-            "after the pick a file a place into main: agent/handoff/world.txt, air/report"
-          ]
-        },
-        {
-          "id": "world-air-game",
-          "title": "world: the picked air of the eleven places in game, a file a place",
-          "state": "done",
-          "notes": [
-            "sakura b, middle c, drowned c, pond a, heath a, coast a, harbour c, falls a",
-            "mast b, line b, cable car b; all in one in scratch/world/air/join, films as picked",
-            "reviewed and joined 12-25; next: three way into main once the code seat is free"
-          ]
-        },
-        {
-          "id": "world-giant-pop",
-          "title": "world: a giant's whole trunk pops in and out at the edge of the view",
-          "state": "done",
-          "notes": [
-            "the user 12-25: the tree vanish of the giants is wrong, it vanishes at the side",
-            "seen: film middle_a frames 69 and 108; drawn only while its root is in view",
-            "built in air/join: the trunk thins as its foot sinks out of view; to main with the airs"
-          ]
-        },
-        {
-          "id": "world-cicadas-soft",
-          "title": "world: the cicadas far softer in the whole land",
-          "state": "done",
-          "notes": [
-            "the user 12-25: soften the cicadas by a lot",
-            "built in air/join: 12 to 16 db softer, slower swell, farther off; to main with the airs"
-          ]
-        },
-        {
-          "id": "world-air-time",
-          "title": "world: the heath's gust costs too much of a frame",
-          "state": "done",
-          "notes": [
-            "scene at the heath 0.206 ms, 0.008 before the airs; now 0.031, sakura 0.03, rest less",
-            "built and tested in scratch/world/now, 1200 film frames same px; to main with the seat"
-          ]
-        },
-        {
-          "id": "world-land-set",
-          "title": "world: the airs' water cells as a set, so pack.py keeps them",
-          "state": "done",
-          "notes": [
-            "air_water.py and pack.py done, 60 cells same px; other sets stay where they were",
-            "left: land.png, drawn.zig from pack.py, captures blessed; with the code seat"
-          ]
-        },
-        {
-          "id": "world-frogs-peak",
-          "title": "world: the pond's frogs at dusk stack up at one spot, peaks too high",
-          "state": "done",
-          "notes": [
-            "12-25 at 140 378, 19.3 h: peak -6.0 db, the limit is -8.5; four frogs in half a second",
-            "they take turns now: -9.3 db; tested in scratch/world/now, to main with the seat"
-          ]
-        },
-        {
-          "id": "world-dummy-tree",
-          "title": "the training dummy stands half behind a small tree's crown",
-          "state": "done",
-          "notes": [
-            "the dummy moves to 500 603, open grass; tested in scratch/world/now, to main with the seat"
-          ]
-        },
-        {
-          "id": "world-map-again",
-          "title": "world: compose.py no longer makes the map.png that is in the game",
-          "state": "done",
-          "notes": [
-            "12-25: 3996 tiles differ, all loose trees; one changed input shuffles the whole land's"
-          ]
-        },
-        {
-          "id": "world-pond-loud",
-          "title": "world: the black pond's own water is too loud at the plank bridge",
-          "state": "done",
-          "notes": [
-            "measured 12-25: -19.4 lufs at 140 378 today, the aim is -22.5 or lower",
-            "built in air/join: its water bed at 22 % (bed.zig lapping); measure there once in main"
-          ]
-        }
-      ]
-    },
-    {
       "id": "weapon-remaster",
       "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
       "topic": "weapons",
-      "state": "running",
+      "state": "review",
       "at": "2026-12-24 14:48",
       "after": [],
       "notes": [
@@ -2729,12 +2277,13 @@
         {
           "id": "weapon-page-two",
           "title": "weapons: page: the three changed weapons and three sets each for the other eight",
-          "state": "running",
+          "state": "review",
           "notes": [
-            "12-26: all pictures drawn, judged cold and mended; Moon Sword and Bridgebreaker with sound",
-            "12-26: nine agents make the sounds (sound/sketch/<weapon>), then page/make.py, the page",
+            "12-26: page up, 11 chapters, all with sound; nobody heard one yet. x.1 and x.2 are enough",
+            "faults left a set: sound/sketch/<weapon>/notes.txt, mended for the picked set only",
             "Dreck: the heavy rips guts or cables out, three ways to move, no new mob frames"
-          ]
+          ],
+          "page": "2026-12-26-weapons-rest"
         },
         {
           "id": "weapon-faults",
@@ -2771,8 +2320,19 @@
           "title": "perf: combat_full's last check fails since before 817f18a2: 5 particles, wants over 10",
           "state": "ready",
           "notes": [
-            "so every ab and check of that scene is red; seen 12-25 at HEAD without the gun too",
-            "find what stopped its splashes first, only then change the number"
+            "red 12-25 at HEAD without the gun too; passed all rounds of the bless at d0551015, 12-26",
+            "find what stopped its splashes first, only then change the number",
+            "then time it with the pirate's gun and anchor too: neither was, needs a quiet machine"
+          ]
+        },
+        {
+          "id": "perf-creep",
+          "title": "perf: what crept in since 12-23: a 1.1 ms frame, 16 page faults a run, debug 3 times",
+          "state": "ready",
+          "notes": [
+            "queue max 0.02 -> 1.1 ms since the wide land; minflt 0 -> 16, pirate-gun-faults left it",
+            "debug field_noon cpu 0.08 -> 0.15 -> 0.17 -> 0.25 ms; fast 0.018 -> 0.021",
+            "a guess: debug copies the grown state by value; old numbers: git show ed3b0814"
           ]
         },
         {

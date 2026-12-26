@@ -6,7 +6,7 @@ const Night = @This();
 awake: bool = false,
 blots: [blots_most]Blot = @splat(.{}),
 next_blot: u8 = 0,
-fist: Fist = .{},
+fist: NightFist = .{},
 slashes: [slashes_most]Slash = @splat(.{}),
 next_slash: u8 = 0,
 motes: [motes_most]Mote = @splat(.{}),
@@ -36,7 +36,7 @@ const Blow = @import("Blow.zig");
 const Bite = @import("Bite.zig");
 const Beat = @import("Beat.zig");
 const night_din = @import("Night/din.zig");
-const Fist = @import("Night/Fist.zig");
+const NightFist = @import("Night/Fist.zig");
 const Mote = @import("Night/Mote.zig");
 
 const Fx = wolf_pack.Of(.nightfx);

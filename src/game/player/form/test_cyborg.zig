@@ -94,17 +94,15 @@ test "the cyborg stands as one tile wide and is drawn on its own 2 by 3 tile cel
     try std.testing.expectEqual(@as(f32, 0), player_look.overhang(&player));
 }
 
-test "the cyborg's attack keys: the saber chops, then thrusts; the dash works" {
+test "the cyborg's attack keys: the saber's light goes on, the dash works" {
     var player = Player.init(fixed.from_px(game_overworld.built.spawn));
     player.form = .cyborg;
     try std.testing.expectEqual(combat.Weapon.saber, player.fighter());
     player.update(.{ .press = .light }, solid);
     try std.testing.expect(player.mode == .attack and player.events.started == .light1);
-    try std.testing.expectEqual(combat.Motion.chop, player.spec().motion);
     while (player.mode_ticks < player.spec().chain_from) player.update(.{}, solid);
     player.update(.{ .press = .light }, solid);
     try std.testing.expectEqual(@as(?combat.Move, .light2), player.events.started);
-    try std.testing.expectEqual(combat.Motion.thrust, player.spec().motion);
     while (player.mode == .attack) player.update(.{}, solid);
     const x = player.pos[0];
     player.update(.{ .press = .roll, .x = 1 }, solid);
@@ -117,10 +115,11 @@ test "the lance: the body eases ahead its distance over the blade's time, fast f
         var player = Player.init(fixed.from_px(.{ 30 * 16, 30 * 16 }));
         player.form = .cyborg;
         player.dir = .right;
-        player.arms.levels.set(.saber, @intCast(level));
+        player.arms.held = .staff;
+        player.arms.levels.set(.staff, @intCast(level));
         player.gain = @intCast(level - 1);
         player.mode = .attack;
-        player.move = .light2;
+        player.move = .light1;
         player.mode_ticks = 0;
         const move_spec = player.spec();
         const x0 = player.pos[0];

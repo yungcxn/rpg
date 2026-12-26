@@ -1,18 +1,22 @@
-plan form-dragon: the dragon's weapons, second round (job dragon-form), written 2026-12-26 from his
+plan form-dragon: the dragon's weapons, second round (job dragon-form), written 2026-12-26 from the
+  user's
 answer to the page 2026-12-25-dragon-weapons. Settled before: his body, three ages, glowing seams,
 every move, the low glide (kb/design/forms.txt the dragon's levels; words: taste/forms.txt the
 dragon; pictures workfiles/art/picks/dragon-*). The first round's seven weapons in full: git show
-d0551015:agent/plans/form-dragon.txt. All numbers and all that is not in his words is the
-session's proposal, shown on the page as such. Contents: 1 his words and every reading, 2 rules of
+d0551015:agent/plans/form-dragon.txt. All numbers and all that is not in the user's words is the
+session's proposal, shown on the page as such. Contents: 1 the user's words and every reading, 2
+  rules of
 all, 3 the eleven chapters, 4 how the round is run, 5 later.
 
-1 HIS WORDS, READ BACK (his numbers are the page's chapters: 1 dust 2 gullet 3 wings 4 tail 5 clay
-6 storm 7 his fire 8 himself; letters the sets). He said: ask nothing, plan every reading. So: the
+1 THE USER'S WORDS, READ BACK (the numbers are the page's chapters: 1 dust 2 gullet 3 wings 4 tail 5
+  clay
+6 storm 7 his fire 8 himself; letters the sets). The user: ask nothing, plan every reading. So: the
 reading taken is drawn, the other ones are covered in the same clips or as a pane, and the page
 names them in one line.
 
 8 "seams A": a in every row: in, back, change of the weapon (the shake; my pick had been b there:
-  his word wins). Settled, no more page. The change of weapon needs the new parts later (part 5).
+  the user's word wins). Settled, no more page. The change of weapon needs the new parts later (part
+  5).
 7 "C but enhance the light it looks boring": two fires stays, heavies as shown.
   - light = the light press (taken): the front that creeps looks thin. Three new ones, a b c.
   - light = the shine of it: his fire hardly lights anything. Goes into all three: grass, foes and
@@ -69,7 +73,7 @@ names them in one line.
 1 "A is really nice, its an alternative to my idea to 2)":
   - taken: dust is another way to a great fire than the breath, both stay. So no breath may be a
     blast of dust, and dust never becomes a stream from the jaws.
-  - or: one of the two is enough: the page says so in a line, he strikes one out.
+  - or: one of the two is enough: the page says so in a line, the user strikes one out.
   "should make use of stacks somehow we need to plan to keep the explodable dust once touched for
   some longer time": who was touched wears it, 10 s, up to three coats (the stack dusted, now
   decided); also the bank itself hangs 5 s, not 3; also on the grass it lies on as a film till lit
@@ -97,7 +101,8 @@ not answered on the page, taken as accepted and listed on the next one: height i
   moved, lifted over their shadow, mirrored, tinted, shaken, hidden; never turned, squashed, bent,
   redrawn. A wreck at its death stays. Big: never lifted, swallowed or shut in whole; each set has
   its own answer.
-- nothing seeks, but what he asked for: the clouds of 6, the light of 4 a and c, the heavy of 4 b.
+- nothing seeks, but what the user asked for: the clouds of 6, the light of 4 a and c, the heavy of
+  4 b.
 - what is drawn hits, and whoever stands in it is hit.
 - colour tells the weapon: 1 umber; 2 gold and snow, no smoke; 3 grey violet wind, brown or burning
   by what it took up; 4 bone and ember; 5 navy black stone, orange joints; 6 snow light with an
@@ -299,7 +304,7 @@ stone and melt, drawn alone first: basalt in six sided pillars, pale worn tops, 
 
 6 THE STORM, antlers.py: rubbed (storm.py a_*), the clouds, the antlers. View 150 px high (tall.py
   High)
-the set, by his words:
+the set, by the user's words:
 - count as before: blades of the mane stand up as he moves through his own dust, 3, 4, 5.
 - light: antlers left, antlers right, each gives a blade; third: antlers into the earth, the
   lightning runs out through the ground, a fork for every blade left: the old heavy as it was drawn.
@@ -479,7 +484,7 @@ the press, one for all: heavy held: he goes low and slow, it grows between his t
   his jaws on the last one: there the rest of it goes off. The lane burns. Count: how much of him
   burns. Big foe: is carried along three steps. "Somebody saw a light. That was me."
 
-4 HOW THE ROUND IS RUN (he wants the drawing in another session, with agents: 2026-12-26)
+4 HOW THE ROUND IS RUN (the user 2026-12-26: no agents yet, the drawing in another session)
 ready: the kit, briefs and prompts: scratch/dragon/weapons/round2/ (brief.txt, launch.txt,
   critic.txt, fix.txt). No agent has run yet. The code seat is not needed.
 - files of their own a chapter, as named above; the first round's files are the kit now: read,
@@ -495,8 +500,8 @@ ready: the kit, briefs and prompts: scratch/dragon/weapons/round2/ (brief.txt, l
 - the same artist goes on through steps 1 to 3 (SendMessage), the fix is a fresh one's. Four at a
   time: the machine is shared, N=2 each. Order: 6 8 2 9 | 3 5 4 11 | 10 1 7. A chapter: 27 to 33
   clips; 1 and 7 about 15. About 290 clips.
-- then the page: 1 to 11 in this order, his picks named beside each, "taken as accepted" in a note,
-  my pick a chapter. Old strips of 1, 6 and 7 stand beside the new ones where he kept them.
+- then the page: 1 to 11 in this order, the user's picks named beside each, "taken as accepted" in a
+  note, my pick a chapter. Old strips of 1, 6 and 7 stand beside the new ones where they were kept.
 
 5 LATER
 - the change of weapon (himself a, the shake) with the new parts, once they are picked: a small

@@ -211,7 +211,7 @@ test "held: a roll, a swap, a change back, a death: the arm holds nobody and the
         var next = heavy;
         switch (cut) {
             .roll => next.insert(.roll),
-            .swap => game.player.arms.held = .saber,
+            .swap => game.player.arms.held = .staff,
             .changes_back => game.player.form = .human,
             .his_death => game.vitals.health = 0,
             .their_death => for (0..2) |i| game.mobs.fall(i),

@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const kit = @import("../kit.zig");
+const cyborg_drawn = @import("cyborg_drawn");
 const Canvas = @import("../../Canvas.zig");
 const art = @import("art");
 const form_fx = @import("../../fx.zig");
@@ -142,9 +143,7 @@ pub fn point(level: usize, at: [2]f64, deg: f64, grown: f64) [2]f64 {
 }
 
 /// which of three tones: the first below `one`, the second below `two`
-pub fn band(deep: f64, one: f64, two: f64) usize {
-    return @as(usize, @intFromBool(deep >= one)) + @intFromBool(deep >= two);
-}
+pub const band = cyborg_drawn.splinters.band;
 
 pub const Arc = struct {
     at: [2]f64,
@@ -186,20 +185,7 @@ pub fn crescent(layer: Canvas, look: Look, arc: Arc) void {
 
 /// a splinter of light: a leaf with a white spine, its point at `far` along `deg`
 pub fn splinter(layer: Canvas, look: Look, tail: [2]f64, deg: f64, long: f64, wide: f64) void {
-    var d: f64 = 0;
-    while (d <= long) : (d += 0.4) {
-        const u = d / long;
-        const half = wide / 2 * (if (u < 0.35) u / 0.35 else (1 - u) / 0.65);
-        const mid = kit.polar(tail, deg, d);
-        var e = -half;
-        while (e <= half) : (e += 0.4) {
-            const p = kit.polar(mid, deg + 90, e);
-            if (p[1] > ground) continue;
-            const tone = band(e, half * 0.2, half * 0.75);
-            layer.put(p[0], p[1], look.ramp[tone]);
-        }
-        if (mid[1] <= ground) layer.put(mid[0], mid[1], look.ramp[0]);
-    }
+    cyborg_drawn.splinters.splinter(layer, look.ramp, tail, deg, long, wide, ground);
 }
 
 pub const Bite = struct { at: usize, deg: f64, last: bool = false };
@@ -310,39 +296,11 @@ fn turned(c: Canvas, upright: Canvas, middle: [2]f64, at: [2]f64, deg: f64) void
     }
 }
 
-const points = 12;
-
 /// the last bite: a white star, one frame later hollow, then its long points fly on and thin out
 pub fn star(c: Canvas, cast: Cast, look: Look, at: [2]f64, age: usize, how: Foe) !void {
     if (age > 6) return;
     const layer = try kit.fresh(cast);
-    const now = float(age);
-    const seed: usize = @intFromFloat(@abs(at[0]));
-    var long: [points]f64 = undefined;
-    var aims: [points]f64 = undefined;
-    for (&long, &aims, 0..) |*far, *deg, k| {
-        deg.* = how.aim + (float(k) + 0.5 * noise(k + seed, 4)) * 360 / points;
-        const ahead = @cos(std.math.degreesToRadians(deg.* - how.aim));
-        const odd: f64 = if (k % 2 == 0) 1 else 0.68;
-        far.* = how.peak * odd * (0.78 + 0.3 * ahead + 0.16 * noise(k * 3 + seed, 7));
-    }
-    if (age > 1) {
-        for (long, aims, 0..) |far, deg, k| {
-            if (k % 2 == 1 and age > 3) continue;
-            const tail = kit.polar(at, deg, far * (0.42 + 0.17 * now));
-            splinter(layer, look, tail, deg, far * (0.78 - 0.1 * now), 6 - 0.8 * now);
-        }
-        return kit.lay(c, layer, look.edge, ground);
-    }
-    const core = how.peak * 0.44;
-    for (long, aims) |far, deg| {
-        const tip = kit.polar(at, deg, far * (1 + 0.1 * now));
-        kit.bar(layer, at, tip, core * 0.95, 1, &.{if (age == 0) .snow else look.ramp[1]});
-    }
-    if (age == 1) for (long, aims) |far, deg| {
-        const root = kit.polar(at, deg, core * 0.3);
-        kit.bar(layer, root, kit.polar(at, deg, far), core * 0.45, 1, &.{look.ramp[0]});
-    };
+    cyborg_drawn.splinters.nova(layer, at, look.level, age, how.peak, how.aim, ground, false);
     kit.lay(c, layer, look.edge, ground);
 }
 

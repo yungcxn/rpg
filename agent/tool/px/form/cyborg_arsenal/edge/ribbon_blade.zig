@@ -1,6 +1,7 @@
 //! the saber in the hand and its light: the settled ribbon and lance, cut short while it is stuck
 
 const std = @import("std");
+const cyborg_drawn = @import("cyborg_drawn");
 const Canvas = @import("../../Canvas.zig");
 const form_saber = @import("../../saber.zig");
 const slash = @import("../../slash.zig");
@@ -240,11 +241,5 @@ pub fn ring(layer: Canvas, of: ?kit.Color, tone: kit.Color) void {
 
 /// while he draws the last bite a light runs from the guard to the tip
 pub fn glint(c: Canvas, reel: *const HitReel, step: HitReel.Step, load: f64) void {
-    const at = kit.polar(step.hand, step.angle, 5 + (reel.reach() - 5) * load);
-    const long = 1 + 2 * load + 0.5 * float(reel.level);
-    const tone = form_saber.levels[reel.level].bands[1];
-    c.disc(at[0], at[1], 1.6 + load, tone, 1);
-    for ([4][2]f64{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } }) |way| {
-        c.line(at[0], at[1], at[0] + way[0] * long, at[1] + way[1] * long, &.{.snow});
-    }
+    cyborg_drawn.impact.glint(c, step.hand, step.angle, reel.reach(), load, reel.level);
 }

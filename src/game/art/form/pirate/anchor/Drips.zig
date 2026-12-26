@@ -19,7 +19,7 @@ const most = 48;
 pieces: [most]Piece = @splat(.{}),
 next: u8 = 0,
 // its crown, or the middle of its hump
-last: [3]f64,
+last: [3]f64 = .{ 0, 0, 0 },
 /// for `wet.hangs`: it goes this fast, late
 lag: f64 = 0,
 /// for `wet.puddle`
@@ -99,8 +99,13 @@ const Goes = struct {
     ploughs: bool = false,
 };
 
-pub fn init(at: [3]f64) Drips {
-    return .{ .last = at };
+/// nothing of it is there yet; in place: it is 1.4 KB
+pub fn begin(shed: *Drips, at: [3]f64) void {
+    for (&shed.pieces) |*piece| piece.age = life;
+    shed.next = 0;
+    shed.last = at;
+    shed.lag = 0;
+    shed.full = 0;
 }
 
 /// a strip frame on, the anchor over the ground. `t`: strip frames, any count
@@ -119,7 +124,8 @@ pub fn step(shed: *Drips, anchor: forged.Anchor, goes: Goes, t: u32, seed: u32) 
     const stands = far < 0.6 and !goes.held and level > 1;
     shed.full = std.math.clamp(shed.full + @as(f64, if (stands) 0.06 else -0.12), 0, 1);
     const drags = goes.ploughs and end[2] < 6 and far > 0.4 and far < 40;
-    if (drags and t % @as(u32, if (far < 3) 5 else 2) == 0) shed.put(&rolls, .{
+    const throws = if (far < 3) t % 5 == 0 else t % 2 == 0;
+    if (drags and throws) shed.put(&rolls, .{
         .kind = .earth,
         .level = level,
         .at = .{ @floatCast(end[0]), @floatCast(end[1]), 1 },
@@ -136,8 +142,8 @@ pub fn step(shed: *Drips, anchor: forged.Anchor, goes: Goes, t: u32, seed: u32) 
             if (quick) shed.put(&rolls, .{ .kind = .rust, .at = narrow(end) });
         },
         else => {
-            const every: u32 = if (level == 2) 11 else 6;
-            if (if (quick) t % 2 == 1 else t % every == 0) {
+            const calm = if (level == 2) t % 11 == 0 else t % 6 == 0;
+            if (if (quick) t % 2 == 1 else calm) {
                 const along = long * rolls.between(0.5, 1);
                 const from = forged.point(anchor, along, rolls.between(-arm, arm), 0);
                 const rise: f64 = if (quick) 0.3 else 0;
@@ -166,8 +172,8 @@ pub fn swim(shed: *Drips, mound: Hump, t: u32, seed: u32) void {
         .at = narrow(.{ mound.at[0] + mound.way[0] * 9, mound.at[1] + mound.way[1] * 5, 5 }),
         .way = .{ @floatCast(mound.way[0]), @floatCast(mound.way[1]) },
     });
-    const every: u32 = if (mound.stage < 3) 9 else 5;
-    if (mound.level == 3 and t % every == 0)
+    const foams = if (mound.stage < 3) t % 9 == 0 else t % 5 == 0;
+    if (mound.level == 3 and foams)
         shed.put(&rolls, .{ .kind = .foam, .at = narrow(.{ mound.at[0], mound.at[1], 0 }) });
 }
 
@@ -224,7 +230,8 @@ test "shed: every level loses its own, all is gone a life after it, wet only whe
             .up = 30,
             .turn = .{ .yaw = 0, .pitch = -90 },
         };
-        var shed: Drips = .init(forged.crown(anchor));
+        var shed: Drips = .{};
+        shed.begin(forged.crown(anchor));
         for (0..40) |i| {
             shed.step(anchor, .{}, @intCast(i), 5);
             for (all) |which| shed.draw(pen, which);

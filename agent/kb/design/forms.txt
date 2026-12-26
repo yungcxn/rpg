@@ -401,6 +401,20 @@ design forms: the user's decisions on the forms (morphs)
   (free/gait.py, pictures picks/dragon-<move>-<facing>). His dodge is a small flight, no lunge and
   no roll: a low glide a hand above the grass (page dragon-flight, b), 74, 90, 106 px in 56, 58,
   62 ticks with the landing; the player's roll is 67 px in 27. Longer was too strong.
+  The dragon's weapons (the user 2026-12-26, page dragon-weapons; the plan with every reading and
+  the eleven weapons of round 2: plans/form-dragon.txt):
+  - himself: the seams: in, back and as the change of weapon (the shake). Settled.
+  - dust: The Mill as drawn; whoever the dust touched wears it for longer (the stack dusted) till
+    fire sets it off; the aura brown round his feet too. Two fires: as drawn, the light press anew.
+  - storm: Rubbed. The light never uses the clouds, it ends in the lightning out of the ground.
+    Clouds are a passive, as many as the level, they look for foes by themselves and strike with a
+    long cooldown; the heavy lets all strike at once; held to the end they gather before him for one
+    fat bolt with a big impact frame; they hang above the tallest mob. Real antlers, several looks.
+  - tail: The Crack, look and blows anew; light or heavy finds its foe by itself, never both.
+  - wings are two weapons: the whirlwind (wind as the element, fire storms allowed, blows anew) and
+    the flight (gone, then steered; only while held, costs stamina, letting go drops him).
+  - breath: the gullet's jaws, bigger, pure fire, no iron. Red clay is out, a volcano instead: only
+    the ground that rises stays, nothing on his paws. New: frost antlers, the paws, bite and leap.
 - bodies picked (the user 2026-12-23; pictures workfiles/art/picks/<morph>-body-*, sources
   workfiles/art/<morph>/bodies/): skeleton horse the flayed (open again
   since 2026-12-25); alien all four: the skirt, the shell, the pale grey, the deep with fins;

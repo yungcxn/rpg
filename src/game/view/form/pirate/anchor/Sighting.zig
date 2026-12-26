@@ -65,7 +65,7 @@ pub fn of(
         .layer = layer,
         .game = game,
         .anchor = &game.runs.anchor,
-        .shed = if (game.runs.anchor.shed) |*shed| shed else null,
+        .shed = if (game.runs.anchor.sheds) &game.runs.anchor.shed else null,
         .level = level_of(player),
         .bodied = worn and !blink.off(game),
         .feet = feet,
@@ -152,7 +152,7 @@ fn lying(own: *const Whereabouts) ?Turn {
     const down = trig.sin(yaw);
     if (@abs(down) < 0.6) return null;
     const across = trig.cos(yaw);
-    const angle = std.math.radiansToDegrees(std.math.atan2(down * Turn.flat, across));
+    const angle = std.math.radiansToDegrees(trig.atan2(down * Turn.flat, across));
     const tipped = trig.hypot(across, down * @as(f64, if (down > 0) 0.6 else 0.75));
     return .seen(angle, @min(0.95, tipped));
 }

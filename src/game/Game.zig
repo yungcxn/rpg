@@ -457,14 +457,17 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
         self.teach(.cycle);
     }
     const digs_in = Drill.digs_in(&self.player);
+    const aloft = self.player.arms.lift > 0;
     if (self.talk) |*talk| {
         input = .{ .blanked = true };
         if (!self.talk_tick(talk, talk.speech(), interact_pressed)) self.talk = null;
-    } else if ((bag and !digs_in) or self.windows.open(.bag)) {
+    } else if ((bag and !digs_in and !aloft) or self.windows.open(.bag)) {
         input = .{ .blanked = true };
         menus.bag(self.menu_context(), bag, esc, nav, interact_pressed);
     } else if (digs_in) {
         // into the ground, below and out of it his hands reach nothing: no talk, no pot, no item
+    } else if (aloft) {
+        // nor do they off the ground
     } else if (interact_pressed and self.carry.held != null) {
         fight_carry.throw(self.make_scene());
         input = .{ .blanked = true };
@@ -889,6 +892,7 @@ test {
     _ = @import("system/player/test_sound.zig");
     _ = @import("system/fight/test_carry.zig");
     _ = @import("system/test_menus.zig");
+    _ = @import("system/form/test_time_over.zig");
     _ = @import("system/form/test_vampire.zig");
     _ = @import("system/fight/test_swing.zig");
     _ = @import("system/fight/test_juice.zig");

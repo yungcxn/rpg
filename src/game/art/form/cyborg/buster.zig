@@ -97,6 +97,7 @@ test "buster: the heavy's poses stand in one line of the band, where its bodies 
     const spots = [_]usize{ Heavy.push, Heavy.snap, Heavy.jab, Heavy.deep };
     for (names, spots) |name, want| for (poses, 0..) |pose, i| {
         if (!std.mem.eql(u8, pose.name, name)) continue;
-        try std.testing.expectEqual(2 * arm_band.columns + want, arm_band.spot_of(poses, i));
+        const spot = arm_band.spot_of(.buster, poses, i);
+        try std.testing.expectEqual(2 * arm_band.columns + want, spot);
     };
 }

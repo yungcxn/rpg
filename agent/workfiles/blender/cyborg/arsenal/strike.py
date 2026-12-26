@@ -93,6 +93,6 @@ POSES = {
 }
 
 made = B.shots(POSES)
-made["SHOTS"] = [shot[:2] + (shot[0][12:] if shot[0].startswith("arm_") else "right",) + shot[3:]
+made["SHOTS"] = [shot[:2] + (shot[0][12:] if shot[0].startswith("arm_") else shot[2],) + shot[3:]
                  for shot in made["SHOTS"]]
 globals().update(made)

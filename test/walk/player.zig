@@ -480,7 +480,7 @@ fn arm_heavy(player: sim.Player, move: sim.combat.Move) bool {
 fn arm_holds(player: *const sim.Player) bool {
     const keys = player.keys() orelse return false;
     if (player.mode != .attack) return false;
-    return player.move == keys.heavy.hold or player.move == keys.light.hold;
+    return keys.heavy.is_held(player.move) or keys.light.is_held(player.move);
 }
 
 // the cyborg's arms: a class that releases starts only its levels' moves and its heavy, none past
@@ -522,6 +522,14 @@ fn rows_total() usize {
     return n;
 }
 
+// the key still held as the wind up ends: an arm's hold of its own, no branch (the saber's heavies)
+fn held_into(was: sim.Player, move: sim.combat.Move) bool {
+    const keys = was.keys() orelse return false;
+    const pressed = if (was.hold_heavy) keys.heavy else keys.light;
+    const winds_up = was.mode == .attack and was.mode_ticks + 1 >= was.spec().windup;
+    return was.hold and winds_up and pressed.held_from(was.move) == move;
+}
+
 // a press inside a move starts the first row that fits it (the stick, the tick, the landed
 // blow), whenever the start is not denied or a riposte; a branch move starts by no other
 // way; each row fires by its own press, which `cover` records
@@ -532,7 +540,8 @@ fn check_branch(
     cover: *Cover,
 ) walk.Fail!void {
     const branch_start = if (now.events.started) |move|
-        std.mem.indexOfScalar(sim.combat.Move, &sim.branch.targets, move) != null
+        std.mem.indexOfScalar(sim.combat.Move, &sim.branch.targets, move) != null and
+            !held_into(was, move)
     else
         false;
     const inside = was.mode == .attack and !holding(was.move);

@@ -29,7 +29,7 @@ pub const Pool = struct { at: [2]f64, wide: f64, stage: u2, age: u32, life: u32 
 /// room for 256 by 160 px from `corner`, then each pool, then `lay`
 pub fn begin(sea: *Sea, corner: [2]f64) void {
     for (&sea.corner, corner) |*to, from| to.* = @intFromFloat(@floor(from));
-    sea.spans = @splat(empty);
+    for (&sea.spans) |*span| span.* = empty;
 }
 
 pub fn pool(sea: *Sea, one: Pool) void {
@@ -55,7 +55,9 @@ pub fn pool(sea: *Sea, one: Pool) void {
             if (from < 0 or from + 8 > columns) continue;
             const column: usize = @intCast(from);
             const span = &sea.spans[row];
-            if (span[0] > span[1]) sea.near[row] = @splat(1.44);
+            if (span[0] > span[1]) for (&sea.near[row]) |*near| {
+                near.* = 1.44;
+            };
             span.* = .{ @intCast(@min(span[0], column)), @intCast(@max(span[1], column + 8)) };
             const across = @as(@Vector(8, f32), @splat(@floatFromInt(i - reach))) +
                 @Vector(8, f32){ 0, 1, 2, 3, 4, 5, 6, 7 };
@@ -76,7 +78,7 @@ pub fn pool(sea: *Sea, one: Pool) void {
 pub fn lay(sea: *const Sea, on: anytype, t: u32) void {
     const pen = cyborg_ink.in_light(on, &.{.snow});
     const now: @Vector(lanes, f64) = @splat(cyborg_ink.float(t));
-    for (sea.spans, 0..) |span, row| {
+    for (&sea.spans, 0..) |*span, row| {
         if (span[0] > span[1]) continue;
         const y = sea.corner[1] + @as(i32, @intCast(row));
         const water: Water = .init(y, now);

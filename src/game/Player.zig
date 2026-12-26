@@ -488,7 +488,13 @@ fn next_move(
     if (let_go != null and light) return let_go;
     if (!chained) return null;
     if (self.shape().sets == .wolf) return self.pick(input);
-    if (!light) return if (self.stuck_in(move_spec)) .rip else move_spec.chain_heavy;
+    if (!light) {
+        if (self.stuck_in(move_spec)) return .rip;
+        // the stick calls the heavy of an arm in its chain as it does where he stands
+        const own = self.keys() orelse return move_spec.chain_heavy;
+        const called = move_spec.chain_heavy == own.heavy.tap and self.stick(input) == .forward;
+        return if (called) own.heavy.pushed orelse move_spec.chain_heavy else move_spec.chain_heavy;
+    }
     if (move_spec.niche.held != null and self.hold) return move_spec.niche.held;
     return move_spec.chain;
 }
@@ -552,9 +558,9 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
     self.mode_ticks += 1;
     if (self.keys()) |own| if (self.hold and self.mode_ticks == move_spec.windup) {
         const key = if (self.hold_heavy) own.heavy else own.light;
-        const from_here = (key.hold_from == null or key.hold_from == self.move) and
-            (self.form != .wolf or self.beast.holds(key.hold orelse self.move));
-        if (key.hold) |held| if (from_here) {
+        const held_on = key.held_from(self.move);
+        const from_here = self.form != .wolf or self.beast.holds(held_on orelse self.move);
+        if (held_on) |held| if (from_here) {
             self.follow(held);
             self.hold = true;
             self.events.started = held;
@@ -599,7 +605,7 @@ fn swaps_out(self: *Player, input: Input, cancel: u32) bool {
 fn key_held_on(self: *const Player) ?*const combat.Key {
     const own = self.keys() orelse return null;
     const key = if (self.hold_heavy) &own.heavy else &own.light;
-    return if (key.hold == self.move) key else null;
+    return if (key.is_held(self.move)) key else null;
 }
 
 // an arm's held move: he walks at its pace, the facing kept (or runs on, steered: Niche.steers),
@@ -610,6 +616,11 @@ fn holding(
     key: *const combat.Key,
     solid: *const world_grid.Tiles.Solid,
 ) bool {
+    // his hands are full: nothing is let go
+    if (input.drops_load) {
+        self.set_mode(.idle);
+        return true;
+    }
     const move_spec = self.spec();
     self.beast_on(input, solid);
     self.mode_ticks += 1;
@@ -636,7 +647,7 @@ fn holding(
     } else if (self.hold and !drained) return true;
 
     const held = self.mode_ticks;
-    const after = key.let_go orelse {
+    const after = key.after(self.move) orelse {
         self.set_mode(.idle);
         return true;
     };
