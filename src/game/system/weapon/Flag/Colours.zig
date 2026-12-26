@@ -23,6 +23,7 @@ const bulge = @import("../../../art/form/pirate/flag/Cloth/bulge.zig");
 const trig = @import("engine:trig.zig");
 const flag_ground = @import("../../../art/form/pirate/flag/ground.zig");
 const Scene = @import("../../Scene.zig");
+const Wet = @import("../../../overworld/Wet.zig");
 const Flag = @import("../Flag.zig");
 const Skull = @import("Skull.zig");
 const Crew = @import("Crew.zig");
@@ -113,7 +114,7 @@ pub fn step(self: *Colours, scene: Scene, flag: *const Flag) void {
     if (!self.is_due(scene)) return;
     for (&self.marks) |*mark| mark.age +|= @intFromBool(mark.live());
     self.split(&flag.crew);
-    self.risen(&flag.crew);
+    self.risen(scene.wetness, &flag.crew);
     const cloth = &self.cloth;
     const now = held(player) orelse {
         cloth.hung = false;
@@ -137,7 +138,7 @@ pub fn step(self: *Colours, scene: Scene, flag: *const Flag) void {
         .time = cloth.time,
         .speed = cloth.speed,
     });
-    self.charged(player, now);
+    self.charged(scene.wetness, player, now);
     self.gnaws(scene, &flag.skull);
     if (flag.skull.phase == .ash and flag.skull.age / 2 == ash_from) {
         const at = fixed.to_float(flag.skull.at);
@@ -291,7 +292,7 @@ pub fn leave(self: *Colours, kind: Mark.Kind, life: u16, how: Mark) void {
 }
 
 // the turf his run tears, embers and flames behind him by level
-fn charged(self: *Colours, player: *const Player, now: Cloth.Held) void {
+fn charged(self: *Colours, wet: Wet, player: *const Player, now: Cloth.Held) void {
     const run = fight_form_pirate_flag.runs;
     const from = fight_form_pirate_flag.Run.from;
     if (player.mode != .attack or player.move != run or player.mode_ticks < from) return;
@@ -311,7 +312,7 @@ fn charged(self: *Colours, player: *const Player, now: Cloth.Held) void {
             .size = 10,
             .seed = frame,
         });
-        self.scraps.throw(.turf, feet, .{
+        if (!wet.is_over_water(fixed.px(player.feet_middle()))) self.scraps.throw(.turf, feet, .{
             .count = 4,
             .power = 2,
             .aim = aim,
@@ -342,16 +343,17 @@ const ground_life = 30;
 pub const flames_life = 26;
 
 // the turf off a man as he climbs, the rags he goes to
-fn risen(self: *Colours, crew: *const Crew) void {
+fn risen(self: *Colours, wet: Wet, crew: *const Crew) void {
     for (&crew.men) |*man| {
+        const has_turf = !wet.is_over_water(fixed.px(man.at));
         const px = fixed.to_float(man.at);
         const at = [2]f64{ px[0], px[1] };
         const frame = man.age / 2;
         const level = crew.level + 1;
         const sinks = Crew.sink_ticks[@intFromBool(crew.held)];
         switch (man.phase) {
-            .climbs => if (frame == 0) self.scraps.sods(at, 12, 7),
-            .fights => if (man.deed == .chop and man.deed_age / 2 == 12) {
+            .climbs => if (frame == 0 and has_turf) self.scraps.sods(at, 12, 7),
+            .fights => if (has_turf and man.deed == .chop and man.deed_age / 2 == 12) {
                 self.scraps.sods(at, 18, 6);
             },
             .leaves => if (man.age >= sinks) {

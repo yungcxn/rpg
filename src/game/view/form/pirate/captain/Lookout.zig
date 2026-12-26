@@ -7,9 +7,9 @@ const Sorted = @import("engine:Sorted.zig");
 const cell = @import("engine:sheet/cell.zig");
 const Game = @import("../../../../Game.zig");
 const GameView = @import("../../../../View.zig");
-const Wet = @import("../../../../overworld/Wet.zig");
 const Layer = @import("../../../fight/Layer.zig");
 const RowPen = @import("../RowPen.zig");
+const Ground = @import("../Ground.zig");
 const hand = @import("../hand.zig");
 const blink = @import("../../../blink.zig");
 const player_form_pirate = @import("../../../../player/form/pirate.zig");
@@ -32,8 +32,8 @@ layer: *Layer,
 covered: *nested_runs.Covered,
 game: *const Game,
 captain: *const Captain,
-/// where water is at this hour
-wet: Wet,
+/// what grows or stands where in what is seen
+ground_seen: Ground,
 level: u2,
 /// null: another hat, or he blinks away: what he holds is not seen
 held: ?PoleInHands,
@@ -63,7 +63,7 @@ pub fn read(
         .covered = &her_room.covered,
         .game = game,
         .captain = &game.runs.captain,
-        .wet = .of(&game.counters),
+        .ground_seen = .of(game, cam),
         .level = @max(1, player.hats.levels.get(.scarf)),
         .held = if (worn and !blink.off(game))
             PoleInHands.of(player, player_form_pirate.shown(player), now(game))
@@ -90,14 +90,6 @@ pub fn t(seen: *const Lookout) u32 {
 /// his own line of the field
 pub fn man(seen: *const Lookout) f64 {
     return seen.feet[1] + seen.off[1];
-}
-
-/// a place on the screen's ground
-pub fn is_wet(seen: *const Lookout, at: [2]f64) bool {
-    return seen.wet.is_over_water(.{
-        @intFromFloat(@floor(at[0])),
-        @intFromFloat(@floor(at[1])),
-    });
 }
 
 pub fn begin(seen: *const Lookout) RowPen {

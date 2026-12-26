@@ -100,8 +100,10 @@ class Puff:                                         # one ball of smoke: lit fro
                 if d > 1 or soft(x + 40 + s.seed, y - s.t // 3, 5) < (k - .35) * 1.55: continue
                 l = (x * .5 + y * .85) / r + d * .35 + k * .8 - .1; px[x, y] = s.ramp[max(0, min(n - 1, int(max(0, (l + .8) / 1.9) ** 1.45 * n)))]
         return px
+class Each(list):                                    # walked as a copy: what takes itself off the list while it draws no longer makes the next one miss a frame
+    def __iter__(s): return iter(s[:])
 class Stage(Show):
-    def __init__(s, w=200, h=112, night=False, seed=5): super().__init__(w, h, night, seed=seed); s.foes, s.puffs, s.me = [], [], None; LAST[:] = [s]; s.each.append(s._smoke); s.wind = -.1; strip.LOG.clear(); strip.NOW[0] = lambda: len(s.sc.frames)
+    def __init__(s, w=200, h=112, night=False, seed=5): super().__init__(w, h, night, seed=seed); s.each = Each(s.each); s.foes, s.puffs, s.me = [], [], None; LAST[:] = [s]; s.each.append(s._smoke); s.wind = -.1; strip.LOG.clear(); strip.NOW[0] = lambda: len(s.sc.frames)
     def puff(s, x, y, up, r, ramp='WWyyb', life=26, **k): s.puffs.append(Puff(x, y, up, r, ramp, life, **k))
     def _smoke(s, sc, t):
         for p in s.puffs:

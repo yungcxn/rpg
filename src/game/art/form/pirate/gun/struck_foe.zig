@@ -104,6 +104,7 @@ pub const Fire = struct { high: f64 = 7, life: u32 = 30 };
 pub const ash_life = 16;
 
 pub fn burning(pen: anytype, at: [2]f64, how: Fire, age: u32, seed: u32) void {
+    if (!cyborg_ink.has_earth(pen, at)) return;
     if (age < how.life) burns(pen, at, how, age, seed);
     ashes(cyborg_ink.in_light(pen, &.{}), at, how, age, seed);
 }

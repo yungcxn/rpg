@@ -149,7 +149,7 @@ fn hump(seen: *const Sighting) void {
     const dive = if (seen.anchor.dive) |*own| own else return;
     if (dive.stage == 0) return;
     const at = Sighting.ground(seen.anchor.iron.at);
-    mound.draw(seen.begin_torn(at), .{
+    mound.draw(seen.ground_seen.wells(seen.begin(), at), .{
         .level = seen.level,
         .stage = dive.stage,
         .at = at,

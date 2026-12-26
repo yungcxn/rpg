@@ -24,6 +24,12 @@ pub fn in_light(pen: anytype, burning: []const Color) @TypeOf(pen) {
     return pen.in_light(burning);
 }
 
+/// a pen that knows the ground says where nothing of it is thrown up: water
+pub fn has_earth(pen: anytype, at: [2]f64) bool {
+    if (comptime !std.meta.hasMethod(@TypeOf(pen), "has_earth")) return true;
+    return pen.has_earth(at);
+}
+
 /// a line as wide as `colors`, one color per lane across it
 pub fn line(
     pen: anytype,

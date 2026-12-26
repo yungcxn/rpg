@@ -7,6 +7,7 @@ const Game = @import("../../../Game.zig");
 const Layer = @import("../../fight/Layer.zig");
 const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
+const cell = @import("engine:sheet/cell.zig");
 const layout = @import("engine:shader/layout.zig");
 const Scratch = @import("../../../art/form/cyborg/Scratch.zig");
 const player_look = @import("../../../player/look.zig");
@@ -69,7 +70,7 @@ fn draws(purse: *Purse, game: *const Game, body: layout.Sprite, feet_key: f32) v
 pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
     const drill = &game.runs.drill;
     const thrown = if (drill.awake) drill.height_of(i, game.tick) else 0;
-    sprite.y -= @round(thrown + game.statuses.spin.whirls[i + 1].perch);
+    sprite.* = cell.off_ground(sprite.*, thrown + game.statuses.spin.whirls[i + 1].perch);
 }
 
 const threads_light = [3]u32{ 0xffb060, 0xff90b0, 0x90c0ff };

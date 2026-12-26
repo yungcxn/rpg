@@ -68,8 +68,11 @@ pub fn draw(puff: *const Puff, on: anytype, age: u32, seed: u32) void {
         while (column <= box) : (column += 1) {
             const x = cyborg_ink.float(column);
             const y = cyborg_ink.float(row);
+            const plain = trig.hypot(x, y * 1.15) * thinner;
+            // the noise takes off so much at most
+            if (plain > 1.275) continue;
             const lump = number.soft_noise(column + torn, row + torn * 3, @intCast(torn));
-            const far = trig.hypot(x, y * 1.15) * thinner + (lump - 0.5) * 0.55;
+            const far = plain + (lump - 0.5) * 0.55;
             if (far > 1) continue;
             const hole = number.soft_noise(column + 40 + torn, row - seeps, 5);
             if (hole < (gone - 0.35) * 1.55) continue;

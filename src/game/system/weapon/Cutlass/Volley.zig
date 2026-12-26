@@ -11,6 +11,8 @@ pub const Ball = struct {
     /// the last its foe takes
     last: bool,
     grave: bool = false,
+    /// under a skull it beats a plate off a banger
+    sheds: bool = false,
     nth: u16,
 
     pub const takes = 2;

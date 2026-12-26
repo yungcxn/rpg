@@ -121,7 +121,10 @@ pub fn stands(
     if (age >= stands_life) return;
     const middle = middle_of(at);
     var slabs: [8]Sod = undefined;
-    const flying = flying_slabs(&slabs, at, how, age, seed);
+    const flying: []Sod = if (cyborg_ink.has_earth(pen, at))
+        flying_slabs(&slabs, at, how, age, seed)
+    else
+        &.{};
     var things: Things = .{ .line = at[1], .side = side };
     if (age < fire_life) things.add_fire(middle, how, age);
     if (age >= crown_from) {

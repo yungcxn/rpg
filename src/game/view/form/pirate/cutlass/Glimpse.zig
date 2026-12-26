@@ -12,7 +12,7 @@ const Layer = @import("../../../fight/Layer.zig");
 const RowPen = @import("../RowPen.zig");
 const blink = @import("../../../blink.zig");
 const hand = @import("../hand.zig");
-const bare_ground = @import("../bare_ground.zig");
+const Ground = @import("../Ground.zig");
 const Cutlass = @import("../../../../system/weapon/Cutlass.zig");
 const BladeInHands = @import("../../../../system/weapon/Cutlass/BladeInHands.zig");
 const player_form_pirate = @import("../../../../player/form/pirate.zig");
@@ -32,6 +32,7 @@ held: ?BladeInHands,
 /// the ground under him, and how far from there he is drawn between two ticks
 feet: [2]f64,
 off: [2]f32,
+ground_seen: Ground,
 cam: [2]f32,
 tick: u32,
 
@@ -57,6 +58,7 @@ pub fn read(
         .held = if (is_seen) BladeInHands.of(player, cutlass, now(game)) else null,
         .feet = wide(player_form_pirate.ground(player.pos)),
         .off = .{ @round(drawn[0]), @round(drawn[1]) },
+        .ground_seen = .of(game, cam),
         .cam = cam,
         .tick = now(game),
     };
@@ -109,11 +111,6 @@ pub fn put_over(seen: *const Glimpse, key: f64) void {
         const over = @as(f64, item.s.y) + layout.tile_px - lit;
         item.s = cell.feet_up(item.s, @intFromFloat(std.math.clamp(over, -32, 31)));
     }
-}
-
-/// a pen in the colors of the ground at a place
-pub fn on_ground(pen: RowPen, at: [2]f64) RowPen {
-    return bare_ground.on(pen, at);
 }
 
 /// where on the screen's ground a place of the field is: he stands `soles_px` under it

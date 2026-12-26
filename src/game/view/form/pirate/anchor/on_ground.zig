@@ -3,8 +3,6 @@
 const std = @import("std");
 const palette = @import("palette");
 const number = @import("../../../../art/base/number.zig");
-const layout = @import("engine:shader/layout.zig");
-const RowPen = @import("../RowPen.zig");
 const bare_ground = @import("../bare_ground.zig");
 const Sighting = @import("Sighting.zig");
 const throws = @import("throws.zig");
@@ -13,7 +11,6 @@ const Rope = @import("../../../../art/form/pirate/anchor/Rope.zig");
 const Breaks = @import("../../../../system/weapon/Anchor/Breaks.zig").Mark;
 const Furrows = @import("../../../../system/weapon/Anchor/Furrows.zig").Piece;
 const forged = @import("../../../../art/form/pirate/anchor/forged.zig");
-const Weave = @import("../../../../art/form/pirate/flag/Cloth/Weave.zig");
 const Turf = @import("../../../../art/form/pirate/anchor/Turf.zig");
 const Sea = @import("../../../../art/form/pirate/anchor/Sea.zig");
 const hole = @import("../../../../art/form/pirate/anchor/hole.zig");
@@ -33,55 +30,21 @@ const hole_room = 36;
 
 pub fn add(seen: *const Sighting) void {
     const pen = seen.begin();
-    const torn: Torn = .{ .pen = pen };
-    furrows(seen, torn);
-    for (&seen.anchor.marks.list) |*mark| if (mark.age(seen.tick)) |age| lying(pen, mark, age);
-    water(seen, torn);
+    const earth = seen.ground_seen.earth(pen);
+    const shade = seen.ground_seen.shade(pen);
+    furrows(seen, earth);
+    for (&seen.anchor.marks.list) |*mark| if (mark.age(seen.tick)) |age| lying(earth, mark, age);
+    water(seen, shade);
     for (&seen.anchor.marks.list) |*mark| if (mark.age(seen.tick)) |age| {
         if (mark.kind == .wreck) wreck.draw(pen, throws.hull(mark, age, seen.t()), .foam);
     };
-    shades(seen, torn);
+    shades(seen, shade);
     seen.put(seen.cam[1] - under_all);
 
     const shed = seen.shed orelse return;
     shed.draw(bare_ground.on(seen.begin_on_field(), seen.iron().at), .lying);
     seen.put(seen.cam[1] - under_all);
 }
-
-// a track runs over grass and sand alike: each px of turf in the color of the ground it is on
-const Torn = struct {
-    pen: RowPen,
-
-    pub fn put(torn: Torn, x: f64, y: f64, color: Color) void {
-        const turf = color == .lime or color == .green;
-        const pen = if (turf) bare_ground.on(torn.pen, .{ x, y }) else torn.pen;
-        pen.put(x, y, color);
-    }
-
-    /// as Weave.put_row asks: tile by tile where some of it is turf
-    pub fn put_row(torn: Torn, at: [2]i32, mask: u64, row: *const [Weave.word]u8) void {
-        const colors: @Vector(Weave.word, u8) = row.*;
-        const lime = colors == @as(@TypeOf(colors), @splat(@backingInt(Color.lime)));
-        const green = colors == @as(@TypeOf(colors), @splat(@backingInt(Color.green)));
-        if (@as(u64, @bitCast(lime | green)) & mask == 0) return torn.pen.put_row(at, mask, row);
-        var left = mask;
-        while (left != 0) {
-            const x = at[0] + @as(i32, @ctz(left));
-            const past = @divFloor(x, layout.tile_px) * layout.tile_px + layout.tile_px - at[0];
-            const tile = if (past < Weave.word)
-                (@as(u64, 1) << @intCast(past)) - 1
-            else
-                ~@as(u64, 0);
-            const place = [2]f64{ @floatFromInt(x), @floatFromInt(at[1]) };
-            bare_ground.on(torn.pen, place).put_row(at, left & tile, row);
-            left &= ~tile;
-        }
-    }
-
-    pub fn in_light(torn: Torn, burning: []const Color) Torn {
-        return .{ .pen = torn.pen.in_light(burning) };
-    }
-};
 
 // the room a sheet has to have: what is dropped first is what lies far from the newest
 const Room = struct {
@@ -111,7 +74,7 @@ const Room = struct {
 };
 
 // 40 KB of it on the stack: gone before the water's sheet is laid out
-noinline fn furrows(seen: *const Sighting, pen: Torn) void {
+noinline fn furrows(seen: *const Sighting, pen: anytype) void {
     var room: Room = .{};
     const track = &seen.anchor.track;
     for (&track.list) |*piece| {
@@ -153,7 +116,7 @@ fn rip_of(piece: *const Furrows, level: u2) Turf.Rip {
     };
 }
 
-noinline fn water(seen: *const Sighting, pen: Torn) void {
+noinline fn water(seen: *const Sighting, pen: anytype) void {
     var room: Room = .{};
     const track = &seen.anchor.track;
     for (&track.list) |*piece| {
@@ -182,9 +145,8 @@ fn number_of(n: anytype) f64 {
     return @floatFromInt(n);
 }
 
-fn lying(clean: RowPen, mark: *const Breaks, age: u32) void {
+fn lying(pen: anytype, mark: *const Breaks, age: u32) void {
     const at = Sighting.ground(mark.at);
-    const pen = bare_ground.on(clean, at);
     const seed = mark.seed;
     switch (mark.kind) {
         .hole => hole.draw(pen, at, throws.crater(mark), .lying, age, seed),
@@ -204,7 +166,7 @@ fn lying(clean: RowPen, mark: *const Breaks, age: u32) void {
     }
 }
 
-fn shades(seen: *const Sighting, pen: Torn) void {
+fn shades(seen: *const Sighting, pen: anytype) void {
     const own = &seen.anchor.iron;
     var rope: Rope = undefined;
     const roped = chained.rope_of(seen, &rope);
@@ -232,8 +194,8 @@ fn shades(seen: *const Sighting, pen: Torn) void {
     oval(pen, .{ middle[0] + off[0], line + 1 + off[1] }, half);
 }
 
-fn oval(torn: Torn, at: [2]f64, half: f64) void {
-    const pen = torn.in_light(&.{});
+fn oval(on: anytype, at: [2]f64, half: f64) void {
+    const pen = on.in_light(&.{});
     const high = 2.8;
     const x = number.half_even(at[0]);
     const y = number.half_even(at[1]);

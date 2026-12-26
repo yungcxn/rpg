@@ -47,9 +47,6 @@ cannon, the setter: slow and heavy, shapes the field
 
 punch, the breaker: one committed blow, close, spends the wheel
 - light tap and hold: the lunge, 5 levels, rock tiers at 1, 3, 5, as settled.
-- the pile driver (Q7, r yes): the fist stays in and the arm pumps, a stroke a level, 4 ticks apart,
-  the mob jolted 3 px each, the level's damage shared out, the last stroke throws it and alone stops
-  the world. The level is counted by eye and ear; a rock cracks a step a stroke.
 - heavy (Q8, r a): a) the arm let go: it shoots 40 px and grips the first mob, a light one held
   fast, a heavy one at half pace, 0.6 s a wheel level (at least one), a stroke each. He fights on
   with the saber in the flesh hand, no cannon, no punch. Empty or called (heavy again) it drags
@@ -58,8 +55,6 @@ punch, the breaker: one committed blow, close, spends the wheel
   facings), a render pass more, no new model. b) nothing.
 
 mechanics only he has
-- parry (Q9, r yes): plans/forms.txt makes him the one form that parries, the code says no
-  (can_parry false). The arm catches the blow and its force winds the wheel two levels.
 - crank sockets (Q10, r yes): old gates and lifts with a socket. The arm let go into one turns it as
   long as the wheel lasts; he goes through one armed, the arm comes after. Beside the rock tiers.
 - night: the lens and lit gaps are his lamp; a hung ball lights a dark room or shows a night mob.
@@ -70,8 +65,6 @@ effects, light, sound: one special thing a move, drawn and outlined shapes, no l
 - ghost: only the ribbon's rim, its swish drier and lower each. Circuit: three forked arcs, one tick
   of dithered snow, the grass in it pressed outward; a relay clack a corner, one breaker thump.
 - ball hung: grass and leaves circle it, a slow beating hum.
-- pile driver: a sleeve in the forearm slides, each stroke a slab of dust out of the mob's far side;
-  piston chunks, each deeper, the last a boom. The arm: knuckles scuttling home.
 
 the change in and back (Q11, r a; the score in plans/forms.txt stays: clacks, servo, lens, chord)
 a) inside out: the sleeve splits, the arm turns outward plate by plate, shoulder to fist, each a
@@ -98,15 +91,11 @@ subjobs, in build order (id | title | notes)
   level; tests: feed, keep, run down
 - cyborg-ball-hung | the cannon's heavy hangs the ball in the air until he strikes it |
   its own light, one at a time, 4 s
-- cyborg-pile-driver | the punch pumps a stroke a level into what it hits, the last one throws |
-  extends cyborg-punch-game and its rock tiers; one stop a move
 - cyborg-ghost-cut | the saber's heavy: ghosts left by dashes cut along, one more a level | extends
   cyborg-saber-game; ready pose cells; check beside the card Slow Soul
 - cyborg-circuit | saber level 3: three ghosts close to a triangle that strikes all inside | after
   cyborg-ghost-cut; spends the wheel
 - cyborg-arm-away | the punch's heavy: the arm stays, holds a mob and turns crank sockets | dearest:
   armless bodies in 3 facings, their look on a page first
-- cyborg-parry | he catches a blow in the arm and it winds the wheel two levels | can_parry is false
-  today, plans/forms.txt says he parries
 - cyborg-change-parts | the change in and back as picked: plates open, land and rust | extends
   morph-cyborg; tree-cannon-laser-words gets the new level words

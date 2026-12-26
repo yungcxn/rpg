@@ -22,6 +22,7 @@ const flip = @import("../../../../art/form/pirate/pistol/flip.zig");
 const grave = @import("../../../../art/form/pirate/pistol/grave.zig");
 const living = @import("../../../../art/form/pirate/pistol/living.zig");
 const mark = @import("../../../../art/form/pirate/pistol/mark.zig");
+const plates = @import("../../../../art/form/pirate/pistol/plates.zig");
 const pistol_fire = @import("../../../../art/form/pirate/pistol/pistol_fire.zig");
 const quarters = @import("../../../../art/form/pirate/pistol/quarters.zig");
 const scar = @import("../../../../art/form/pirate/pistol/scar.zig");
@@ -39,11 +40,11 @@ const Part = struct {
     age: u32,
     line: f64,
 
-    fn draw(part: *const Part, clean: RowPen) void {
+    fn draw(part: *const Part, seen: *const Glimpse, clean: RowPen) void {
         switch (part.of) {
             .air => |air| shed(clean, air, .flying, part.age),
             .mark => |one| {
-                const pen = Glimpse.on_ground(clean, Glimpse.ground(one.at));
+                const pen = seen.ground_seen.stands(clean, Glimpse.ground(one.at));
                 thrown(pen, one, .flying, part.age);
                 strikes(pen, one, part);
             },
@@ -105,6 +106,7 @@ fn weight_of(one: *const Litter.Mark, age: u32) u32 {
             if (age < 30) break :share whole * 4 / 5;
             break :share if (age < 45) whole * 2 / 5 else whole / 20;
         },
+        .plates => |count| 14 * @as(u32, count),
         .thrown, .dropped, .gold, .earth, .gust => 40,
     };
 }
@@ -209,7 +211,7 @@ pub fn add(seen: *const Glimpse, out: u8) void {
         while (to < n) : (to += 1) {
             const part = &parts[order[to].part];
             if (part.line > first + shares_px or (first < man) != (part.line < man)) break;
-            part.draw(pen);
+            part.draw(seen, pen);
         }
         seen.put(first);
         from = to;
@@ -231,13 +233,14 @@ fn line_of(seen: *const Glimpse, one: *const Litter.Mark) ?f64 {
         .gold => @max(line, seen.man()) + before_him,
         .broken => |foe| line + @as(f64, if (foe.sinks) before_foe else 0),
         .thrown => line + before_him + Glimpse.nudge,
-        .scar, .spray, .pay, .grave, .dropped, .earth => line + crumbs.nearer,
+        .scar, .spray, .pay, .plates => line + crumbs.nearer,
+        .grave, .dropped, .earth => line + crumbs.nearer,
         .gust => null,
     };
 }
 
 /// what is thrown out of a mark: what of it flies, or what lies
-pub fn thrown(pen: RowPen, one: *const Litter.Mark, which: crumbs.Which, age: u32) void {
+pub fn thrown(pen: anytype, one: *const Litter.Mark, which: crumbs.Which, age: u32) void {
     const at = Glimpse.ground(one.at);
     const look = Glimpse.way_of(one.look);
     const seed = one.seed;
@@ -258,6 +261,7 @@ pub fn thrown(pen: RowPen, one: *const Litter.Mark, which: crumbs.Which, age: u3
         },
         .broken => |foe| if (!foe.sinks and age >= quarters.whole_for)
             quarters.draw(pen, &foe_of(one), which, age - quarters.whole_for, seed),
+        .plates => plates.draw(pen, &plates_of(one), which, age),
         .thrown => cloak.thrown(pen, &pistol_of(one), which, age, seed),
         .dropped => |how| coin.toss(pen, &toss_of(one, how), which, age),
         .gold => |moment| flip.gold(pen, spot_at(one), moment, which, age, seed),
@@ -267,7 +271,7 @@ pub fn thrown(pen: RowPen, one: *const Litter.Mark, which: crumbs.Which, age: u3
 }
 
 // what only stands in the air, no part of it falls
-fn strikes(pen: RowPen, one: *const Litter.Mark, part: *const Part) void {
+fn strikes(pen: anytype, one: *const Litter.Mark, part: *const Part) void {
     const at = Glimpse.ground(one.at);
     const age = part.age;
     switch (one.what) {
@@ -297,12 +301,13 @@ fn strikes(pen: RowPen, one: *const Litter.Mark, part: *const Part) void {
             if (age < dark) return quarters.stands_dark(pen, &foe_of(one), age);
             if (foe.sinks) quarters.sink(pen, &foe_of(one), age - dark);
         },
-        .scar, .part, .spray, .pay, .grave, .thrown, .dropped, .gold, .gust, .earth => {},
+        .scar, .part, .spray, .pay, .plates, .grave => {},
+        .thrown, .dropped, .gold, .gust, .earth => {},
     }
 }
 
 /// what came off by itself, him or a burning foe
-pub fn shed(pen: RowPen, air: *const Airs.Air, which: crumbs.Which, age: u32) void {
+pub fn shed(pen: anytype, air: *const Airs.Air, which: crumbs.Which, age: u32) void {
     const at = Glimpse.ground(air.at);
     switch (air.kind) {
         .ember => Blaze.ember(pen, at, air.up, which, age, air.seed),
@@ -345,6 +350,15 @@ fn lead_of(one: *const Litter.Mark) bullet_bite.Lead {
 
 pub fn dug(one: *const Litter.Mark) grave.Dug {
     return .{ .at = Glimpse.ground(one.at), .look = Glimpse.way_of(one.look) };
+}
+
+pub fn plates_of(one: *const Litter.Mark) plates.Off {
+    return .{
+        .at = Glimpse.ground(one.at),
+        .up = one.up,
+        .way = Glimpse.way_of(one.look),
+        .count = one.what.plates,
+    };
 }
 
 pub fn pistol_of(one: *const Litter.Mark) cloak.Thrown {

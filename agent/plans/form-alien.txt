@@ -283,6 +283,13 @@ IN GAME (planned 2026-12-25 from a read of the code; places and lines: scratch/a
   moves), led to the foe, feet that stand and step; a small px picture each (Shape.zig, no clearing,
   no copies). Level 3 whole: scene 0.057 ms p50, 0.144 worst (test/perf/alien_arms.txt). Lights:
   view/form/alien/glow.zig; what lies on the ground: on_ground.zig.
+- Mantis as built (2026-12-26 in scratch/alien/copy, the session's rules, the user has not played
+  them): what outlives a blow is a hole with a number, a time to shut and the next one it throws
+  into (Mantis/Holes.zig). A light goes on from where the last one ended, for 12 ticks past it;
+  later it begins anew. Held heavy takes up the open holes, also out of the held light; with none
+  open the clap leaves one. A leap ends unseen each time; the blow out of it is the light. Foes lose
+  him through entity/Blinds.zig, as in the werewolf's night. A strip that goes (go in the sheet)
+  carries him by itself: player/form/alien.zig ahead. The Lure can take Unseen.zig as it is.
 - the Comet as measured from his scenes (first guesses; a frame is 33 ms, two ticks): out
   9 px a frame, home 7, led 2 to 3; it goes through whom it hits. Box 20x18 px, 26x18 on a big foe,
   the same out, led and home; the same foe again after 16 frames; led only while it really moves.

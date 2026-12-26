@@ -225,6 +225,7 @@ const kinds = [_]Litter.What{
     .{ .broken = .{ .mob = .crab, .dir = .left } },
     .{ .broken = .{ .mob = .crab, .dir = .left, .sinks = true } },
     .{ .thrown = .{ .hand = 1, .beat = 0 } },
+    .{ .plates = 3 },
 };
 
 test "cutlass drawn: every mark, level and way is seen where it was left, not before, then gone" {
@@ -355,8 +356,19 @@ test "cutlass drawn: on sand nothing torn is green, no shade either" {
         game.runs.cutlass.marks.leave(now - 8, 0, .{ .what = what, .at = feet(&game), .up = 9 });
         errdefer std.debug.print("{any}\n", .{what});
         const drawn = Drawn.of(&buffers, &game);
-        try t.expectEqual(0, drawn.colored(&.{ .green, .lime }));
-        try t.expect(drawn.colored(&.{.orange}) > 0);
+        // the gust blows in from past the sand: a blade is green over grass alone
+        for (drawn.items) |item| {
+            const size: layout.Size = @bitCast(item.s.size);
+            const is_green = size.tint == @backingInt(palette.Color.green) or
+                size.tint == @backingInt(palette.Color.lime);
+            if (!is_green) continue;
+            const under = game_overworld.tile_index(.{
+                @intFromFloat(@floor(item.s.x)), @intFromFloat(@floor(item.s.y + base_run.row)),
+            });
+            try t.expectEqual(.grass, surfaces[under]);
+        }
+        // steel has no earth in it
+        if (what != .plates) try t.expect(drawn.colored(&.{.orange}) > 0);
     }
 }
 

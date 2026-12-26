@@ -7,7 +7,7 @@ const GameView = @import("../../../View.zig");
 const Player = @import("../../../Player.zig");
 const Layer = @import("../../fight/Layer.zig");
 const blink = @import("../../blink.zig");
-const bare_ground = @import("bare_ground.zig");
+const Ground = @import("Ground.zig");
 const hand = @import("hand.zig");
 const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
@@ -45,7 +45,9 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
 
     const feet = Colours.feet_of(player);
     layer.begin(cam);
-    on_ground(&layer, flag, feet);
+    const ground: Ground = .of(game, cam);
+    on_ground(ground.earth(layer.pen()), flag);
+    shades(ground.shade(layer.pen()), flag, game.tick);
     layer.put(sorted, cam[1] - under_all);
 
     // he is drawn between two ticks, what he holds goes with him
@@ -58,21 +60,21 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     };
 
     layer.begin(cam);
-    flag.colours.scraps.draw(bare_ground.on(layer.pen(), feet), .behind);
+    flag.colours.scraps.draw(ground.stands(layer.pen(), feet), .behind);
     layer.put(sorted, key + behind_him);
     layer.begin(cam);
-    flag.colours.scraps.draw(bare_ground.on(layer.pen(), feet), .before);
-    bursts(&layer, flag);
+    flag.colours.scraps.draw(ground.stands(layer.pen(), feet), .before);
+    bursts(ground.stands(layer.pen(), feet), flag);
     layer.put(sorted, key + over_him * 3);
 
-    for (0..Crewman.most) |k| if (flag.crew.men[k].phase != .none) {
+    for (0..Crewman.most) |k| if (shown_man(&flag.crew, k, game.tick)) |man| {
         layer.begin(cam);
-        man(&layer, &scratch, &flag.crew, k, game.tick);
+        crew_weapon.draw(layer.pen(), &scratch, man);
         layer.put(sorted, fixed.float_of(flag.crew.men[k].at[1]));
     };
-    if (flag.skull.out()) {
+    if (shown_skull(&flag.skull)) |skull| {
         layer.begin(cam);
-        skull(&layer, &scratch, &flag.skull);
+        crew_weapon_skull.draw(layer.pen(), &scratch, skull);
         layer.put(sorted, fixed.float_of(flag.skull.at[1]) + 8);
     }
     for (&flag.hoods) |*hood| if (hood.left > 0 and game.mobs.alive(hood.mob)) {
@@ -82,16 +84,14 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     };
 }
 
-fn on_ground(layer: *Layer, flag: *const Flag, feet: [2]f64) void {
-    const pen = layer.pen();
+fn on_ground(pen: anytype, flag: *const Flag) void {
     for (&flag.colours.marks) |*mark| {
         if (!mark.live()) continue;
         const at = mark.at;
-        const own = bare_ground.on(pen, at);
         switch (mark.kind) {
-            .hem => flag_ground.mark(own, at, mark.look, mark.level, mark.age, mark.seed),
-            .gust => flag_ground.gust(own, at, mark.level, mark.age, mark.seed),
-            .torn => flag_ground.torn(own, at, mark.look, mark.age, mark.seed, .{
+            .hem => flag_ground.mark(pen, at, mark.look, mark.level, mark.age, mark.seed),
+            .gust => flag_ground.gust(pen, at, mark.level, mark.age, mark.seed),
+            .torn => flag_ground.torn(pen, at, mark.look, mark.age, mark.seed, .{
                 .spread = mark.size,
                 .life = @floatFromInt(mark.life),
             }),
@@ -100,14 +100,19 @@ fn on_ground(layer: *Layer, flag: *const Flag, feet: [2]f64) void {
     }
     for (&flag.colours.seams, 0..) |*seam, k| if (seam.live) {
         const opened: ?u32 = if (seam.opened) |frames| frames else null;
-        flag_ground.seam(bare_ground.on(pen, seam.at), seam.at, seam.age, opened, @intCast(k + 1));
+        flag_ground.seam(pen, seam.at, seam.age, opened, @intCast(k + 1));
     };
-    flag.colours.scraps.draw(bare_ground.on(pen, feet), .ground);
+    flag.colours.scraps.draw(pen, .ground);
+}
+
+fn shades(pen: anytype, flag: *const Flag, tick: u32) void {
+    for (0..Crewman.most) |k| if (shown_man(&flag.crew, k, tick)) |man|
+        crew_weapon.shade(pen, man);
+    if (shown_skull(&flag.skull)) |skull| crew_weapon_skull.shade(pen, skull);
 }
 
 // what stands or flies before him: the fire at the hem, behind the run, off a struck body
-fn bursts(layer: *Layer, flag: *const Flag) void {
-    const pen = layer.pen();
+fn bursts(pen: anytype, flag: *const Flag) void {
     for (&flag.colours.marks) |*mark| if (mark.live()) switch (mark.kind) {
         .hem => if (mark.level == 3 and mark.age < flag_ground.mark_fire_life) {
             flag_ground.mark_fire(pen, mark.at, mark.look, mark.age, mark.seed);
@@ -207,9 +212,10 @@ fn stride(one: *const Crewman) f64 {
     return gone * 2 / @as(f64, @floatFromInt(std.math.clamp(one.deed_age, 1, lands)));
 }
 
-fn man(layer: *Layer, scratch: *Scratch, crew: *const Crew, k: usize, tick: u32) void {
+// null: nothing of him is seen
+fn shown_man(crew: *const Crew, k: usize, tick: u32) ?crew_weapon.Man {
     const one = &crew.men[k];
-    if (one.phase == .waits) return;
+    if (one.phase == .none or one.phase == .waits) return null;
     const who: pirate_crew_pack.Man = @fromBackingInt(@backingInt(one.kind));
     const level = @max(crew.level + 1, @backingInt(one.kind) + 1);
     const at = fixed.to_float(one.at);
@@ -223,7 +229,7 @@ fn man(layer: *Layer, scratch: *Scratch, crew: *const Crew, k: usize, tick: u32)
         .seed = @intCast(k * 7 + 1),
     };
     switch (one.phase) {
-        .none, .waits => return,
+        .none, .waits => unreachable,
         .climbs => {
             const u = @as(f64, @floatFromInt(one.age + 1)) / Crew.climb_ticks;
             out.climbed = @min(1, 0.1 + climb(u));
@@ -249,7 +255,7 @@ fn man(layer: *Layer, scratch: *Scratch, crew: *const Crew, k: usize, tick: u32)
             out.gone = share(one.age, Crew.scatter_ticks / 2);
         },
     }
-    crew_weapon.draw(layer.pen(), scratch, out);
+    return out;
 }
 
 fn share(ticks: u16, whole: u16) f64 {
@@ -275,9 +281,9 @@ fn lifted(one: *const Crewman) f64 {
     return if (u <= 0 or u >= 1) 0 else high * 4 * u * (1 - u);
 }
 
-fn skull(layer: *Layer, scratch: *Scratch, one: *const Skull) void {
+fn shown_skull(one: *const Skull) ?crew_weapon_skull.Head {
     const falls = one.phase == .ash;
-    if (falls and one.age >= Skull.ash_ticks) return;
+    if (!one.out() or (falls and one.age >= Skull.ash_ticks)) return null;
     const frame: u32 = one.age / 2;
     const sideways = one.dir == .left or one.dir == .right;
     const at = fixed.to_float(one.at);
@@ -307,7 +313,7 @@ fn skull(layer: *Layer, scratch: *Scratch, one: *const Skull) void {
         // the jaw stays as the last bite left it
         out.frame = if (out.flight == .bite) ([3]u8{ 4, 0, 2 })[one.level] else 0;
     }
-    crew_weapon_skull.draw(layer.pen(), scratch, out);
+    return out;
 }
 
 fn flight_of(one: *const Skull) pirate_crew_pack.Flight {

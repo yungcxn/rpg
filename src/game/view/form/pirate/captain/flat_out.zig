@@ -1,10 +1,7 @@
 //! what of the captain is under all that stands: shades, fire, holes, black, furrows, then his ship
 
 const std = @import("std");
-const RowPen = @import("../RowPen.zig");
-const bare_ground = @import("../bare_ground.zig");
 const Lookout = @import("Lookout.zig");
-const torn_pen = @import("torn_pen.zig");
 const her_room = @import("her_room.zig");
 const overhead = @import("overhead.zig");
 const thrown_up = @import("thrown_up.zig");
@@ -32,21 +29,21 @@ pub fn add(seen: *const Lookout) void {
     const captain = seen.captain;
     overhead.behind_all(seen);
     const clean = seen.begin();
-    const pen = torn_pen.over(clean, seen.wet, 0, .sinks);
-    const shines = torn_pen.over(clean, seen.wet, 0, .stays);
-    if (captain.ship_there()) |ship| ship.draw_shadow(shines);
-    if (captain.patch_there()) |patch|
-        patch.draw(torn_pen.over(clean, seen.wet, Lookout.soles_px, .stays));
+    const pen = seen.ground_seen.earth(clean);
+    const shades = seen.ground_seen.shade(clean);
+    if (captain.ship_there()) |ship| ship.draw_shadow(shades);
+    if (captain.patch_there()) |patch| patch.draw(shades.lower(Lookout.soles_px));
     if (captain.spot) |*spot| if (spot.age(seen.tick)) |age|
         eyeglass.spot(
-            torn_pen.over(seen.layer.pen(), seen.wet, 0, .stays),
+            seen.ground_seen.shade(seen.layer.pen()),
             Lookout.ground(spot.at),
             seen.level,
             age,
         );
     torn(seen, pen);
     for (&captain.marks.list) |*mark| if (mark.age(seen.tick)) |age| {
-        lying(pen, bare_ground.shone(clean, Lookout.ground(mark.at)), mark, age);
+        const shone = seen.ground_seen.light(clean, Lookout.ground(mark.at));
+        lying(pen, shone, mark, age);
     };
     for (&captain.guns.list) |*shot| if (shot.age(seen.tick)) |age|
         broadside.earth(pen, shot.ball, .lying, age, shot.seed);
@@ -56,11 +53,11 @@ pub fn add(seen: *const Lookout) void {
         kraken.draw_under(pen);
     };
     for (&captain.falls.list) |*fall| if (fall.age(seen.tick)) |age|
-        sky_ball.warning(shines, fall.shown(Lookout.soles_px), age);
+        sky_ball.warning(shades, fall.shown(Lookout.soles_px), age);
     seen.put(seen.cam[1] - under_all);
 }
 
-fn lying(pen: anytype, shone: RowPen, mark: *const Strikes, age: u32) void {
+fn lying(pen: anytype, shone: @TypeOf(pen), mark: *const Strikes, age: u32) void {
     const at = Lookout.ground(mark.at);
     const seed = mark.seed;
     switch (mark.kind) {

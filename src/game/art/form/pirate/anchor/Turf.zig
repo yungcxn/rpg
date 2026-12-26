@@ -218,22 +218,37 @@ pub fn lay(turf: *const Turf, on: anytype, wet: u2, t: u32) void {
     const pool: f64 = if (wet == 2) 0.78 else 0.55;
     for (turf.px[0..turf.size[1]], 0..) |*line, row| {
         const y = turf.corner[1] + @as(i32, @intCast(row));
-        const torn = @as(@Vector(columns, u8), line.*) != @as(@Vector(columns, u8), @splat(0));
-        var left: @Int(.unsigned, columns) = @bitCast(torn);
-        while (left != 0) : (left &= left - 1) {
-            const column: usize = @ctz(left);
-            const x = turf.corner[0] + @as(i32, @intCast(column));
-            var color = ranks[line[column]];
-            if (wet > 0 and (color == .navy or color == .ink)) {
+        for (0..columns / word) |i| {
+            const torn: @Vector(word, u8) = line[word * i ..][0..word].*;
+            const shown: u64 = @bitCast(torn != @as(@Vector(word, u8), @splat(0)));
+            if (shown == 0) continue;
+            const x = turf.corner[0] + @as(i32, @intCast(word * i));
+            var colors = colors_of(torn);
+            var floor = if (wet > 0) @as(u64, @bitCast(torn >= navy_and_ink)) else 0;
+            while (floor != 0) : (floor &= floor - 1) {
+                const column = @ctz(floor);
+                const own = x + column;
                 const runs: i32 = @intCast(t / 9);
                 const slow: i32 = @intCast(t / 12);
-                if (number.noise(@divFloor(x + runs, 3), y, 8) > light)
-                    color = .sky
-                else if (number.noise(@divFloor(x - slow, 4), y, 9) > pool) color = .blue;
+                if (number.noise(@divFloor(own + runs, 3), y, 8) > light)
+                    colors[column] = @backingInt(Color.sky)
+                else if (number.noise(@divFloor(own - slow, 4), y, 9) > pool)
+                    colors[column] = @backingInt(Color.blue);
             }
-            pen.put(cyborg_ink.float(x), cyborg_ink.float(y), color);
+            Weave.put_row(pen, .{ x, y }, shown, &colors);
         }
     }
+}
+
+const navy_and_ink: @Vector(word, u8) = @splat(rank_of[@backingInt(Color.navy)]);
+
+fn colors_of(torn: @Vector(word, u8)) [word]u8 {
+    var out: @Vector(word, u8) = @splat(0);
+    for (ranks[1..], 1..) |color, rank| {
+        const own = torn == @as(@Vector(word, u8), @splat(@intCast(rank)));
+        out = @select(u8, own, @as(@Vector(word, u8), @splat(@backingInt(color))), out);
+    }
+    return out;
 }
 
 test "turf: a furrow up the field is as broad as one along it, never a line" {

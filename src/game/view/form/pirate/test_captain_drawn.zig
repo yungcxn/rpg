@@ -690,8 +690,8 @@ test "captain drawn: on sand torn turf and every shade are no green" {
     }
 }
 
-// the middle of a field of water, one tile of it more on every side than any of his marks reaches
-fn middle_of(water: *const world_grid.Tiles.Solid) ![2]f32 {
+/// the middle of a field of water, one tile of it more on every side than any of his marks reaches
+pub fn middle_of(water: *const world_grid.Tiles.Solid) ![2]f32 {
     return for (0..game_overworld.grids.surface.len) |i| {
         if (!water.isSet(i)) continue;
         const corner = game_overworld.tile_corner(i);

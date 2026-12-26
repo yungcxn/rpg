@@ -12,7 +12,7 @@ const Player = @import("../../../../Player.zig");
 const Layer = @import("../../../fight/Layer.zig");
 const blink = @import("../../../blink.zig");
 const RowPen = @import("../RowPen.zig");
-const bare_ground = @import("../bare_ground.zig");
+const Ground = @import("../Ground.zig");
 const hand = @import("../hand.zig");
 const player_form_pirate = @import("../../../../player/form/pirate.zig");
 const Anchor = @import("../../../../system/weapon/Anchor.zig");
@@ -44,6 +44,7 @@ feet: [2]f64,
 off: [2]f32,
 /// his sword hand: where on the screen, whether his body hides it
 fist: ?Fist,
+ground_seen: Ground,
 cam: [2]f32,
 tick: u32,
 
@@ -71,6 +72,7 @@ pub fn of(
         .feet = feet,
         .off = .{ @round(drawn[0]), @round(drawn[1]) },
         .fist = if (worn) fist_of(player, feet) else null,
+        .ground_seen = .of(game, cam),
         .cam = cam,
         .tick = game.tick,
     };
@@ -161,11 +163,6 @@ fn lying(own: *const Whereabouts) ?Turn {
 pub fn begin_on_field(seen: *const Sighting) RowPen {
     hand.begin_off(seen.layer, seen.cam, .{ 0, InHands.soles_px });
     return .{ .layer = seen.layer };
-}
-
-/// a clean layer for what is torn out of the ground at a place on it
-pub fn begin_torn(seen: *const Sighting, at: [2]f64) RowPen {
-    return bare_ground.on(seen.begin(), at);
 }
 
 pub fn put(seen: *const Sighting, key: f64) void {

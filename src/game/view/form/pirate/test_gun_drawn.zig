@@ -139,6 +139,7 @@ test "gun: a mark that lies flat takes no layer among what stands" {
         .layer = &layer,
         .gun = &game.runs.gun,
         .player = &game.player,
+        .ground = .of(&game, .{ 0, 0 }),
         .bodied = true,
         .held = null,
         .cam = .{ 0, 0 },

@@ -1,322 +1,360 @@
-plan form-dragon: the dragon's weapons, third round (job dragon-form), written 2026-12-26 from the
-user's answer to the page 2026-12-26-dragon-weapons-2 (verbatim: taste/forms.txt). Settled before:
+plan form-dragon: the dragon's weapons, fourth round (job dragon-form), written 2026-12-26 from the
+user's answer to the page 2026-12-26-dragon-weapons-3 (verbatim: taste/forms.txt). Settled before:
 his body, three ages, glowing seams, every move, the low glide (kb/design/forms.txt; pictures
-workfiles/art/picks/dragon-*). The second round's eleven chapters in full, with every rule of the
-sets that stay: git show 9b2416f3:agent/plans/form-dragon.txt. Numbers and whatever is not in the
-user's words is the session's proposal, shown on the page as such. Contents: 1 his words read back,
-2 rules of all, 3 the chapters, 4 how the round is run, 5 later.
+workfiles/art/picks/dragon-*). The third round's plan with every rule of the sets that stay: git
+show 050c49b5:agent/plans/form-dragon.txt. Numbers and whatever is not in the user's words is the
+session's proposal, shown on the page as such. Contents: 1 his words read back, 2 rules of all, 3
+the chapters, 4 how the round is run, 5 later.
 
-1 HIS WORDS, READ BACK (page number, his word | what is drawn)
-1 "1B, but the base weapon visuals should also a bit from C. but no mechanics from C at all" | Low
-  Tide px for px in play; at rest and walking a few threads of dust stand up out of the tide and one
-  or two crumbs of turf hang. Two mixes, a little and a little more. Neither touches a foe.
-2 "a bit boring, and the weapon looks bad its goofy. retry that round" | the jutting jaw, tusks,
-  iron, the grate in the breast: out. Three new breaths of pure fire, each with a look of its own.
-3 "i like all of them mechanically ... each needs its own element in the tornado ... 2 variants for
-  each and i mix ... weapon visual and attack mechanics EXACT ... maybe extra stack differences" |
-  the same films, weapon, poses, foes, hits and frames; only the wind is another matter. Six
-  elements, no two alike, each with its stack.
-4 "C, but use a bit fire here ... not auto target but in really nice crazy slashes ... mechanically
-  like a sword" | the tail of Three Ends as drawn, a little fire on its edges; three new ways to
-  slash with it, all where he looks.
-5 "creative process redone ... one of them should let him spit magmaballs. use lava/magma more ...
-  the volcano in the dragon is horrible" | no stone, crater, pillar or plate on him. Three new
-  weapons of melt, each with a look of its own; a spits.
-6 "good, but the heavy hold is not an autotarget ... at the shadow of the cloud in some fixed
-  distance at the front from the view angle" | the shadow lies at one distance ahead, turns with
-  him, and the bolt falls there whether anyone stands in it or not. "could burn a little from the
-  lightning ... a blueish red mix ... only detailing" | the stag's antlers px for px, small burns on
-  them, three ways.
-7 "light held should let him flow better on that wave ... started by a head tilt ... should be
-  through the claws done and more immersively" | the claws tear the wave out of the ground; held he
-  is carried by it. Two ways, a b.
-8 "visuals can be enhanced ... from the front looks good but sideways is a bit weird ... the way it
-  grows does not look good sideways" | front px for px; the side built anew, both ways of growing;
-  richer frost on the blows. Two sides, a b.
-9 "9A, but the C wings are looking better. and some particles of fire should there and wind, but no
-  fire in the attacks" | a's play, c's wings; embers and wind when he stands, beats, rises, falls;
-  the blows are bone, leather, turf and wind.
-10 "screw that" | the paws are out.
-11 "11c, but the lights are a bit boring" | the light press (three blows and the hold) anew, three
-  ways; the leap, the coat of fire and the heavies as they are. Read also as the glow: it is richer
-  in all three.
-"add the pages we settled on ... as "Done: Weaponname"" | himself (the seams) and his body with its
-  moves stand at the end of the page as Done, a clip each, nothing asked. None of the eleven was
-  taken without a change: they join them on the next page.
-never answered, taken as accepted: the open questions of the last page as proposed there; the cloud
-  and the wall of 1 stay as drawn; no switch for less flashing is asked again (it is asked in the
-  game's options round).
+1 HIS WORDS, READ BACK (number on that page, his word | what is drawn). He asked not to be asked:
+  where a word has two readings both are named, and the second is shown where it costs little.
+1 dust "1A" | Clods Only. Done.
+2 breath "2A and B" | two weapons now, a chapter each.
+  A "enhance A's visuals its a bit boring but the dragon flame head is brilliant" | the head stays
+  as drawn; all behind it and round it is new: its body, how he carries it, what each blow leaves.
+  B "brilliant but i dont like its face as a weapon suggest different ones" | the burnt skull face
+  is out, his own red face stays bare; four other places for the black fire on him.
+  both "non-auto-targeted attacks" | every blow goes a fixed way ahead of him, the same with nobody
+  there; the stick aims, nothing else does.
+  B "the explosions of the black are good tho at his heavy, but the bite seems off" | the black
+  shards that burst up round them stay and get bigger; no jaws, no teeth, no snap anywhere in it.
+3 whirlwind "3B, D and E" | Two Clubs: Ground, The Ruff: Ash, The Eye: Thunder. The rest is out.
+  E "the weapon needs to be greyish and not dark" | the ribs and rags of cloud on him storm grey.
+  Second reading, the ash of D: shown once in grey too, beside the black one.
+  E "the heavy can be way more enhanced by darkening surroundings aswell and making the heavy wider
+  in range" | the view goes dark under it, the storm is nearly as wide as the view.
+  E "the light more like a attack, it looks so loose and thin" | thick, closed, thrown by the body.
+  B "too lose its attacks dont look like attacks. it could whirl up its environment" | clubs that
+  land like clubs; the whirl tears up what stands about and carries it.
+  D not touched by a word | Done, as it is.
+4 tail "4A, but the heavy from B with the fly and fall, but enhance the splash to the ground its
+  boring" | a's light, light held and count; the heavy of the set that flies and falls. That is c
+  on the page (b's heavy neither flies nor falls), so c's leap, hover and turning fall. Its blow on
+  the ground anew, three ways.
+5 magma "i like all of the weapon visuals" | mouth, mane and wings at rest px for px as they are.
+  "suggest different weapons fully distinct for them ... i dont like the A weapon its boring, and B
+  is too much like the one with the waves, and C weapon does not fit" | every play of the three is
+  out: balls and pools, lake and wave, walls that clap, the shut wings. Three new plays for each
+  look, nine that share nothing with these, with each other or with his other weapons.
+6 storm "is done" | Done; the burns as marked there, Still Burning.
+7 two fires "7 A" | On Its Back. Done.
+8 frost antlers "still not nice sideways it grows in a weird direction, i dont want it even bigger
+  tho. it should grow not so much into the front" | the side anew: nothing of it ahead of his brow,
+  not a px bigger than now. Front, back and play as they are.
+9 flight, not named | taken as accepted: Done, said on the page.
+10 leap "10 A but without the auto turn mechanic" | The Bite You See; he never turns round by
+  himself: every bite is ahead, where he looks. Heavies as they are.
+11, 12 himself, body "look still good" | Done.
+"the rest that is done keep unchanged as Done: in review" | at the end of the page, one clip or a
+  few each, nothing asked.
 
 2 RULES OF ALL
 - a set is one rule with four presses (light, light held, heavy, heavy held), never four tricks. Its
   count is seen on the thing itself, on him, on the ground or on the foe; no bar, sign or text. A
   miss costs something.
+- NO AUTO TARGET (his word in three chapters of the last page, and before): a blow has a fixed way,
+  arc or spot from where he stands and looks. It never bends, leaps, turns, snaps or is laid to
+  where a foe happens to be; the clip must not look so either: foes come into the blow, at least one
+  stands beside it and stays unhurt, once a set he strikes with nobody there and it is the same
+  blow. He turns only when the stick is lit in the key strip.
 - the sets of a weapon share the thing, not the play: another reason to press, another place to
   stand. A light chain is three different blows with an end.
-- nothing seeks but the passive clouds of 6. Every blow goes where he looks.
+- an attack looks like one: weight back, the body throws it, one thick closed shape with a way of
+  its own through them, contact held, then it tears. Loose thin threads, rags and crumbs are only
+  what is left after it, never the blow itself (his "loose and thin", twice).
 - his body is the settled one px for px; only what the weapon adds changes, at rest too, and it is
-  drawn on him, not worn: nothing round, nothing toy, nothing that juts out of his face. He is a
-  fearsome young dragon first; his face is seen. Any look that a stranger could laugh at is out.
+  drawn on him, not worn: nothing round, nothing toy, nothing that juts out of his face. His face is
+  seen. Any look that a stranger could laugh at is out.
 - levels: 1 a whelp, 2 half grown, 3 a young adult. Of the weapon: size, outline, material, one
   accent, something that lives, own smear, particles, mark on the ground; and a level opens a deed.
 - he is a beast: jaws, neck, wings, tail, his whole weight. No tool, no upright pose but a rearing.
-  Slow, then all at once. The blow is the body's: a tilt of the head alone starts nothing.
 - foes: small (crab), big (banger), tall (ogre). Only the game's own frames, moved, lifted,
   mirrored, tinted, shaken, hidden. Big: never lifted, swallowed or shut in whole; each set has its
   answer.
-- what is drawn hits, and whoever stands in it is hit.
-- colour tells the weapon: 1 umber; 2 a orange and gold, b black with a snow rim, c blue to snow; 3
-  by element; 4 dark red and bone with an orange edge; 5 gold melt under black crust, slow, wet; 6
-  navy clouds, orange and blue bolt; 7 orange and red; 8 blue, sky, snow; 9 leather and shadow; 11
-  one white point.
+- what is drawn hits, and whoever stands in it is hit. His own fire and melt never hurt him.
+- colour: 1 umber; 2 A orange, gold, white heart; B black and navy, thin snow rim; 3 ground sods and
+  umber, ash black, thunder storm grey and one white bolt; 4 dark red, bone, orange edge; 5 gold
+  melt under black crust, slow, wet; 6 navy, orange, blue bolt; 7 orange and red; 8 blue, sky, snow;
+  9 leather and shadow; 10 one white point.
 - fire and melt never look alike: fire is torn, open, goes up and is gone. Melt is heavy: it hangs
   in threads, drops, lies, spreads in toes, skins over black and keeps a hot rim.
-- taken by others, not to be used: hook and drag, boomerang, parry, bear trap, salvo, coin, X marks,
-  learning a mob, cords with a current, lures, larder, holes in the air, catch and shoot back, a foe
-  swung as a weapon, ward and swarm, nightfall, furrows that explode, wax, gallows, box, guard door,
-  claws left in a wound, spikes out of a crack, the splits and marks of the old tail.
+- grey: the 16 colours have none, and sky with blue reads as water (tried on the ash 12-26). What
+  reads grey at 1x: navy and rust as a checker in the shade, sky and peach as a checker in the
+  middle, flat snow in the light, navy rim; no blue, no black mass; the checker lies by world px.
+- a dark view: the whole ground and all on it one step down (arena.NIGHT), torn in from the rims in
+  8 to 14 frames, never a cut; he and what burns or flashes keep their light. Out again as slowly.
+- taken, not to be used: hook and drag, boomerang, parry, bear trap, salvo, coin, X marks, learning
+  a mob, cords with a current, lures, larder, holes in the air, catch and shoot back, a foe swung as
+  a weapon, ward and swarm, nightfall, furrows that explode, wax, gallows, box, claws left in a
+  wound, spikes out of a crack; of his own weapons: dust set off, the wind that carries, slashes,
+  clouds and bolts, a wave, an ice wood, the shadow on the ground, jaws of light, drawn lines that
+  go up later, black fire worn and set off.
 
-3 THE CHAPTERS (file in workfiles/art/dragon/weapons/, folder of the same name in
-  scratch/dragon/weapons/; the old files of a chapter are its base and are read only)
+3 THE CHAPTERS (page number, file in workfiles/art/dragon/weapons/, folder of the same name in
+  scratch/dragon/weapons/; the older files are the base and are read only)
 
-2 THE BREATH, exhale.py: three breaths, three looks, nothing in common but that it is fire
-- a) It Has a Head. The fire is a beast of its own that lives in his throat.
-  Look: his seams run together at the throat; between his teeth something looks out: two sparks and
-  a tongue of flame that slips out at the corner of his mouth, licks along the jaw, slips back. 1 a
-  tongue. 2 two, and a glow that travels up and down his neck. 3 it lies out of his mouth along his
-  own neck like a living mane, its head beside his, and looks where he does not.
-  Light: he throws it out on its long neck: it bites left, right, the third loops up high and comes
-  down jaws first. It hangs on his breath: long body of torn flame, a head with a black open mouth,
-  two dark eyes, horns of flame. Light held: it stays out and goes where his neck points, slowly, in
-  bends; who is inside a bend burns. Heavy: he lets go of it: it flies on ahead through all in the
-  line and bursts at its end; then his throat is black and smokes, till it has grown again. Heavy
-  held: it winds round him, a coil a stage, its head over his; let go: both strike at once, he
-  below, it from above.
-  Count: its length, a bend for every bite, 1, 2, 3 more. Big foe: it winds up along him and bites
-  from behind. 1 a snake of fire. 2 horned, it bites twice. 3 as long as the view, a mane, and what
-  it burst into bites once more.
-  "There is something in my throat, and it is hungry."
-- b) Black Fire. It makes no light and it does not go out.
-  Look: his own fire has eaten his face: 1 the muzzle charred, teeth bare to the gum. 2 burnt to the
-  eyes, bone black as coal, eyes snow. 3 head and horns a black skull, black flames with a thin snow
-  rim stand back off the brow, the seams round it have gone dark.
-  The fire: black and navy tongues, hard thin snow rim, low, slow, heavy like fog, no smoke, no
-  orange; the grass goes grey under it.
-  Light: he breathes low to one side, low to the other, then a gulp straight out: whom it touches
-  wears it, silent. Light held: it runs out of his mouth over the ground round his own feet and on
-  ahead, a hand high. Who wears it gives it to whom he touches. Heavy: he shuts his jaws, one clap
-  of teeth: every black fire out there shuts too, a bite out of whoever wears it, all in the same
-  frame. Heavy held: he breathes in, the flames on them stand up toward him and grow by the stage;
-  then the jaws. Count: the fires that burn on them. Nobody burns: teeth on teeth.
-  Big foe: it climbs him, legs, belly, head: three bites in one. 1 it stays on one. 2 it goes over
-  by touch. 3 who was bitten to death leaves his on the grass, for the next.
-  "It is quite dark, and then I close my mouth."
-- c) First the Line, Then the Fire. He draws with a thin line, and a moment later it stands up.
-  Look: a comb of blades of dark glass down neck and back, that light up one after another from the
-  tail to the head before each breath. 1 a few low ones on the neck. 2 to the shoulders, unequal. 3
-  down to the hips, tall, thin, torn at the edge, the last behind the eyes; the light runs through
-  them and out of his mouth.
-  Light: a stroke across, a stroke back, a stroke straight out, each thin as a wire, blue and snow,
-  hissing over the grass: nothing but a scratch that glows. A heartbeat later it goes up as a sheet
-  of fire, in the order it was drawn. Where two strokes cross it stands twice as high. Light held:
-  he walks and draws on, the fire follows the line behind like a fuse. Heavy: all that is drawn goes
-  up now. Heavy held: he rears by the stage, fins light by the stage; let go: he draws the head
-  round once from side to side over half the view; nothing; his mouth is shut; then all of it.
-  Count: the glowing scratches, the lit fins. Miss: they can step off the line, that is the play.
-  Big foe: he stands on the crossing. 1 one line. 2 crossings. 3 the great one goes up in two waves.
-  "I write it. Then I turn round. Then you read it."
+1 IT HAS A HEAD, beast.py: exhale_beast.py, exhale_look.py, exhale_play.py set a
+the head is the pick, px for px in its build. What was boring: at rest a pale feathery heap on his
+  neck; its body a string of loose feathers; at 1 nearly nothing; every blow leaves nothing.
+three bodies for it, at rest and in the light chain (1 2 3), then all presses with the session's
+  pick
+- a) Bones in the Fire. A spine of black burnt bones runs through the flame, ribs open and close as
+  it bends; the fire is white between them, orange outside, its tongues all blown one way. It is a
+  carcass that the fire moves.
+- b) Smoke and Ember. Its body is thick dark smoke, lit from inside, that rolls and is torn; only
+  the head, a crest along the back and the belly burn. The head comes out of the dark.
+- c) One Long Flame. A single whip of fire, white in the core, that gets thicker toward the head,
+  with a high torn crest like a horse's mane and a second, darker flame wound round it the other
+  way.
+at rest it lives: 1 it looks out between his teeth, a small whole head, slips along the jaw, back. 2
+  half out, on his shoulder, breathes, snaps at a spark. 3 lies round neck and shoulder in one clear
+  bend, his own face free, the head beside his and looking elsewhere; when he stops it stops late.
+light: three free blows ahead, each a way of its own, whoever is in it. One: low from the near side
+  across, jaws open along the ground, 60 px. Two: back, high, the other way, and the body sweeps
+  after it. Three: it coils back over his neck and goes straight out, its whole length, 95 px,
+  through all. Where it went the grass burns in its bend and lies black after. Held: the stick
+  steers it: it goes where he points, slowly, and burns who is in the bend; the turned stick is seen
+  before it turns.
+heavy: he lets go: straight ahead, always the same 90 px, it swells as it flies, and there the great
+  head opens, shuts and bursts, foe or no foe. Held: it winds round him, a coil a stage, the ground
+  dark orange with its light; let go: his own fire low, it from above, onto one spot 45 px ahead,
+  and the great head stands there twice as big as the last page's.
+count: its length and the coils. 1 one bend. 2 horns, the way it went burns on. 3 a mane, the burst
+  throws three heads on, always the same three ways.
+"It is not my fire. It lives there."
 
-3 THE WHIRLWIND, element.py: twister.py's films with another matter in the wind. Weapon, poses,
-  foes, hits, timing: compared by a script, equal. What may differ: every px of whirl, bands, drill,
-  gust, rags, foot, marks, sparks, what goes round, the tint and sign on the foe
-each element is another drawing technique, not another ramp: how thick, how torn, how fast, which
-  way it moves, what it carries, what it leaves on the grass, how it ends. By level: 1 a trace of it
-  in the wind, 2 half, 3 nothing but it. Drawn alone first, all six side by side at 1x.
-- a Two Clubs. a1 Fire Whirl: no bands at all: a thin tall braid of flame, white at the foot, that
-  sways and frays into tongues; draws the grass in glowing to its foot; burnt spiral. Stack: burn.
-  a2 The Ground: a wide dark one, squat, made of what it tore up: sods, stones, roots, a whole fence
-  post, big pieces few and slow outside, crumbs fast inside; earth veils; leaves a turned up pit.
-  Stack: stun, at the third stone.
-- b The Ruff. b1 Water: a spout: navy glass with snow foam along its edges, long smooth strands,
-  drops flung off outward, rain falls after it, a wet shine and puddles stay. Stack, new: drenched:
-  charge jumps on to him twice as far, burn goes out, cold takes a step at once. b2 Ash: black and
-  grey violet, thick, soft, rolling, a few embers go out in it, no edge light; it falls as a grey
-  film. Stack: dusted (chapter 1): any fire sets it off.
-- c The Eye. c1 Thunder: torn strips of storm cloud turning at uneven heights; thin bolts jump from
-  band to band and into who is between. Stack: charge. c2 Snow: driven flakes in long slanting
-  streaks, hail, sheets of drift; white hangs on them, the grass is white where it turned. Stack:
-  slow.
-page: a table a set: before | 1 | 2 over light, held, heavy, big, fight.
+2 BLACK FIRE, black.py: exhale_play.py set b, the fire, its spread by touch and its shards stay
+his face is his own again: red, no soot, no bared teeth, no black. Four places for the fire, at
+  rest, walking, from the front (1 2 3):
+- a) The Horns. Horns and crest burn black: long flames blown back off them, snow at the rim, the
+  red brow lit pale from above. 1 the ends. 2 the horns whole. 3 every horn down to the shoulders.
+- b) The Seams. The cracks in his hide, that glow orange else, have gone black, and black fire comes
+  out of them: out of the neck, the shoulder, the flank, more and longer with each breath he takes.
+  1 the throat. 2 neck and shoulder. 3 the whole near side, he smoulders black.
+- c) The Ridge. From the nape down the back to the end of the tail stands a comb of black fire, high
+  at the shoulders, that lies back as he runs and gets up as he stops. 1 a low one on the neck. 2 to
+  the hips. 3 to the tail, whose end burns like a torch held low.
+- d) His Shadow. What burns is his shadow: under him the ground is black and low black flames stand
+  up out of it round his legs, it is a little bigger than he is and a beat late. 1 a rim of it. 2 it
+  licks at his knees. 3 it stands up behind him as high as his back.
+light: aimed breath, low over the grass. One: from left to right in a broad sheet, 55 px deep. Two:
+  back, further out. Three: straight ahead, narrow, 90 px. It lies where he breathed it, on the
+  grass and on whoever stood there; it leans to nobody. Held: he walks and pours it out where he
+  looks.
+heavy, no jaws: a breath of nothing: all of it draws together to a white point, one beat of silence;
+  then it goes off, black shards and flames straight up, taller than the foe, snow at their edges, a
+  torn ring thrown out over the grass that leaves it grey. All that lies there goes off, foe or not.
+  Held: he breathes in by the stage, the flames grow where they are, straight up, and the view loses
+  its colour; let go: they go off one after the other from him outward, each bigger.
+  Nothing lies there: a puff of black out of his mouth and he coughs a beat: the miss.
+big foe: legs, belly, head, each its own burst. 1 it stays on one. 2 it goes over by touch. 3 a
+  burst leaves a low black fire of its own where it was, once.
+"It is quite dark, and then it is not there any more, and neither are they."
 
-4 THE TAIL, slash.py: lash_rig.py's Three Ends as drawn (1 one end, 2 two, 3 three: hook, wedge,
-  thorn), at rest a glow in the edges and now and then a flame runs along one. Struck like a sword:
-  a press is a slash ahead, reach 60 to 75 px, body and all, at once
-the slash, drawn alone first: not a white moon. As many cuts as ends, side by side, unequal, each
-  thin and long and torn from its hind end, dark body, snow at the very edge, fire that catches
-  along it a frame late and drops off as sparks; the grass is cut in the same bend and smoulders.
-  The body throws it: hips first, then the tail, the head low as the counterweight.
-- a) It Does Not Stop. The swing of one slash is the start of the next.
-  Light: flat across, he goes with it; back the other way over his head; round once whole; each
-  pressed on the beat comes quicker and wider, up to 3, 5, 7. Light held: he keeps turning, low,
-  slowly walking, a wheel of blades. Heavy: all swing into one: over his back and down, the turf
-  splits, a crescent of fire runs on a stretch. Heavy held: he winds up against it, claws dug in, by
-  the stage; let go: three turns in one breath, the last one comes down.
-  Count: the fire on the edges: ember, orange, gold, snow. Too late or hit: it goes out.
-  Big foe: it staggers on the third, the overhead goes to the ground through it.
-  "The first one is slow. You should have gone then."
-- b) Drawn. The tail lies wound round him, quite still, like a blade put away.
-  Light: out and back in, faster than one sees: he has hardly moved, and there are cuts in the air
-  ahead: one up, one across, then a star of as many as he has ends. Light held: he creeps, tail
-  wound tight, and whoever steps inside the arc before him is cut (only there, ahead). Heavy: a
-  storm of cuts in the space before him, 3, 6, 9 in half a second, each another way, the last wide;
-  then the tail clicks home and all of them fly apart. Heavy held: still, by the stage a thinner and
-  brighter glow along the coil; let go: he is on the far side, 50, 70, 90 px, one line behind him;
-  a breath; the line opens. Count: how brightly the wound tail glows: it fills while he stands wound
-  and does nothing. Big foe: the plates come off along the cuts. Missed: it drags behind him, open.
-  "I was only lying there."
-- c) Over and Under. Cuts that go up and come down, and he with them.
-  Light: under: a cut up out of the grass that throws them up; the next: he goes backward over
-  himself, the tail comes round from below as he turns in the air, three burning bows hang there;
-  he lands and it comes down over his back. Light held: the tail stands over him and hammers down
-  ahead, left, right. Heavy: a leap, tail first, the whole weight on the ends: a fan of burning cuts
-  runs out in the grass. Heavy held: higher by the stage, beats of the wings hold him, the ends
-  spread open; let go: down he comes turning, a wheel of cuts, and in. Count: how many hang up there
-  (lift). Big foe: it does not go up; he goes up instead and comes down on it. Heavy as he is it is
-  a wyvern's backflip, never an acrobat's: wings half open, slow into it, fast out.
-  "Up is quick. Down is me."
-1 one cut a press, the chain of two. 2 two cuts, the whole chain, fire on the edge. 3 three cuts,
-  the fire stays in the air a moment and in the grass longer.
+3 THE WHIRLWIND, whirl.py: element_ground.py, element_thunder.py, element_ash.py, twister*.py
+- b Two Clubs: Ground, the weapon px for px. Light: the wrists are clubs: weight back, the wing
+  comes round, and its whole way is one thick slab of torn up earth with grass on its rim, as wide
+  as his breast; where it lands the turf breaks inward and sods jump. Second from the other side,
+  third both from above: the ground kicks up a wall and the whirl stands in it. The whirl: a dense
+  body, dark in the core, broad below, all of it turning one way; it tears up what stands about:
+  grass tufts first lean to it, then come out by the root, flowers, stones, a bush, a fence with its
+  posts, a small tree; the turf peels off in strips toward its foot. Big things outside and slow,
+  seen whole, they hit whom they meet. Held: more of it, the tree. Heavy: all it carries goes off
+  ahead in one front, the tree last. After it the ground lies bare in a torn ring. Levels: 1 tufts,
+  stones; 2 bush and fence; 3 the tree.
+- e The Eye: Thunder. On him: storm grey, see rules: ribs and rags thick, soft, closed clouds that
+  roll slowly along his flank, light runs in them now and then. 1 one bank. 2 three. 3 they hang
+  down round him and rain.
+  Light: shoulder, hip, breast, each blow drives one thick bank of grey cloud round with it, a broad
+  bent wall the height of his back, and out of its front end one bolt as he lands. Closed, heavy;
+  then it tears. Held as it was, thicker.
+  Heavy: first the view darkens from the rims in, the grass lies flat outward, the rain stands
+  slanting; he stops dead and the storm does not: a wheel of grey cloud about him and ahead, 80 to
+  90 px to each side at level 3 (55, 70 below), two storeys of it, bolts between them and into the
+  ground, each lights up half the view for a frame and throws shadows. Who is in it is lifted,
+  turned, struck. Held: darker by the stage, one great bolt at the end, then the rain stops and it
+  gets light.
+- d The Ruff: Ash: Done, as it is. One more clip each of light, heavy, held at 3 with the ash in
+  grey (same shapes, another ramp): if he meant that one.
 
-5 THE MAGMA, magma.py: three weapons of melt, nothing of stone on him
-the melt, drawn alone first: gold at the heart, orange, dark red at the rim, black skin in drifting
-  scales; a thread, a drop, a splash that lands and spreads in toes, a pool that skins over and
-  breaks open again. Heavy and wet, light on the grass round it. Never pale, never a net of even
-  cells, never an outline round a yellow heap (melted cheese, egg, pizza).
-- a) Spit on Spit. He spits balls of magma, and what lies there spits back.
-  Look: his mouth is full of it: melt stands behind the teeth and runs in two or three streaks down
-  the jaw and along the neck seams; it drips, the drops hiss in the grass. 1 a glow and one drop. 2
-  streaks, black scabs at the corners of the mouth. 3 throat and neck run with it in branching
-  streaks between the scales, steam. Nothing hangs under the chin, no beard.
-  Light: a ball, low; a ball, in a bow; two at once, jerked up from the belly: a rough heavy lump,
-  it turns, trails a thread, bursts flat and lies there as a pool, 5 s, skinning over. A ball into a
-  pool makes it deeper. Light held: he walks and spits small ones, one after the other. Heavy: one
-  big one, slow: where it falls into a pool, all that is in it goes up as a fountain and comes down
-  as balls round about, each into the next pool. Heavy held: he chokes it up by the stage, the
-  throat stands wide, light through the hide; let go: a ball as big as his head goes up out of the
-  view, its light grows on the grass, it comes down 70 px ahead.
-  Count: the pools and how deep. Big foe: stuck to the knee in a pool, then the big one into it.
-  1 pools. 2 fountains. 3 fountains set off fountains.
-  "I spat once more in the same place."
-- b) The Running Mane. Brow, neck and shoulders run with melt like hair.
-  Look: 1 three strands down the neck, black at the ends. 2 a mane of them, some skinned over, some
-  running, clots that glow inside. 3 a heavy one that falls to the ground on both sides, moves a
-  beat after him, drips, steams, his eyes out of it. Strands, unequal, never a cape and never
-  ribbons.
-  Light: he throws his neck: the mane swings after, wet and heavy, and lays a stroke of melt over
-  them; back; then shakes it all round. Every stroke lies there, runs into the others and is a lake.
-  Soon it is black and still and looks like ground. Light held: he lowers the neck and lets it run
-  out of him ahead. Heavy: a forepaw on the edge: the skin breaks into plates, they tip, who stood
-  on it goes in to the belly, gold spurts out of the cracks. Heavy held: he goes into it, it climbs
-  up his mane, by the stage; let go: he rears and throws the whole lake over them, one wave.
-  Count: the lake, how far it goes. The wave spends it. Big foe: goes in with one leg, and it skins
-  over round it. 1 a puddle. 2 it skins over and holds them. 3 it creeps on ahead by itself in toes.
-  "They thought it had gone cold."
-- c) Curtains. Between the bones of his wings there is no leather, only melt that hangs.
-  Look: 1 the hind edge of the wings is wet and drips. 2 half the leather is gone, sheets hang
-  between the fingers, holes in them, threads. 3 black bones and falling sheets of gold with black
-  scales drifting down them, it lights him from both sides. Folded it is a dark crust with lit
-  cracks.
-  Light: a wing across: a sheet comes off it, flies flat, wraps round whoever is there; the other
-  wing; both forward: it claps together. Light held: he walks with wings held low and wide: a fall
-  on each side of his way, two low hot walls stay standing, a lane. Heavy: he claps the wings: the
-  walls fall toward each other, over all in the lane, a crown of splashes. Heavy held: he shuts
-  himself in them: a black closed thing with light in its cracks, takes blows, by the stage; let go:
-  he throws them open: shards of crust, then the sheet, all round. Count: the walls that stand; in
-  the shut wings, the cracks. Big foe: he has it between the walls and claps.
-  1 a lane one side. 2 both. 3 the walls run on ahead of him.
-  "It got narrow between my wings."
+4 THE TAIL, fall.py: slash_play.py a: light, light held, the fire on the edges as the count; c: the
+  leap, the hover, the turning fall (heavy tapped and held), body frames as they are
+the fall spends the fire on the edges: ember, orange, gold, white: the splash is as big as it was
+lit. a frame of dark as he lands (the view one step down, he and the fire lit), 2 frames held, then
+  the splash, then it is slow: what flew up comes down for 30 frames. Three splashes, 1 2 3 each:
+- a) The Ground Breaks. The turf gives way under him like a plate: slabs with grass on them tip up
+  all round, inner end down, light under them; fire shoots out between; they fall back out of step
+  and lie crooked. 1 four slabs. 2 a second ring further out. 3 he stands in a hollow.
+- b) The Crown. Earth and fire splash up as a drop does in water: a wall rises all round him, thin,
+  higher than he is, its rim runs out into points, they bend outward, tear off and fall as burning
+  clods; a last thin jet goes up in the middle. Broken, unequal, open toward us so that he is seen.
+- c) The Ground Rolls. The turf goes away from him as a swell: a round hill of grass that runs
+  outward, tufts, stones and foes ride up on it and are thrown off behind; its back bursts into
+  fire. 1 a half round ahead. 2 whole round. 3 a second swell after the first, and it runs out of
+  the view.
+then the light chain into it, big foe, and a whole fight with the session's pick.
 
-6 THE STORM, stag.py: antlers.py with a: moves, bolt and clouds as they are
-- held, only this changes: no foe is looked for. The clouds meet 60 px ahead of him, the way he
-  looks, whoever is where. Their shadow is the aim: it lies there from the first stage, a dark torn
-  patch that tightens, turns round with him when he turns (a slow swing, a beat behind), and the
-  bolt falls into it. Shown: right, left, up, down; one clip where a foe stands aside and nothing
-  happens to him, he turns, the shadow swings over the foe, he lets go.
-- the burns, px on the stag's px, arms at 1 2 3: a) Struck Once: a branching scar burnt into one
-  beam, red deep in it, blue at its rim, it breathes. b) Still Burning: two or three ends smoulder:
-  small low flames, blue at the root, red at the tip, shed a spark. c) It Runs: now and then a thin
-  blue flicker climbs the beam and leaves the tips red for a while. Little of each: he stays the
-  stag. After the great bolt all of it is brighter for a second.
-clips: arms a b c (1 2 3), before | after; held (1 2 3), four ways, light 3 and fight with my pick.
+5 THE MAGMA: THE MOUTH, mouth.py: magma_look.py a (melt behind his teeth), magma_melt.py for matter
+- a) The Boulder. He spits one lump, it goes black, and it is his: he drives it.
+  Light: none there: he spits it before his feet, it skins over to a rough black boulder as high as
+  his breast with light in its cracks. There: he butts it, brow, shoulder, both forepaws: it rolls
+  the way he looks, 50, 70, 90 px, flattens who is in its way, rolls out, lies. Light held: he
+  breathes on it: hotter, cracks wider, by the stage; it rolls further and leaves a burning track.
+  Heavy: he rears and breaks it with both paws: hot pieces go ahead in a fan. Heavy held: he sets
+  his breast to it and pushes, it grows by what it rolls over; let go: he stops, it does not.
+  Count: its size and its light. A miss: it lies far off, he has to go there, or spits a new one and
+  the old one is cold stone. Big foe: it stops against it, cracked; the second time the foe goes
+  down on its knee. 1 one boulder. 2 it sheds hot pieces at each knock. 3 broken it leaves a second,
+  small one that rolls on. "I only had to aim once. After that it was round."
+- b) The Kick. Every spit throws him back.
+  Light: he spits right before his feet, short, wide, a heavy slap of melt, 35 px, and it shoves him
+  back 20 px, claws dragging four lines; the second to the side of it, the third down between his
+  forepaws: it throws him up and back, he lands on all fours. Who comes close is burnt, and he is
+  not there any more. Held: a hard jet out of his throat that drives him backward as long as it
+  lasts, the stick leans him: he rides it. Heavy: he turns his tail to them (his stick, not by
+  itself), spits behind him and is shot forward through them, head low. Heavy held: his cheeks and
+  throat fill by the stage; let go: straight down: he goes up over the view's half and comes down
+  again into his own pool, all of it out to the sides.
+  Count: the melt left behind his teeth: each spit is one less, seen; empty he only coughs smoke; it
+  comes back while he does not spit. 1 two spits. 2 three. 3 the melt burns on where he stood.
+  "I did not hit them so much as leave."
+- c) Under the Grass. He bites into the turf and pours: it runs on below and lifts the ground.
+  Light: teeth in the ground, a pull of the throat: a vein of light runs ahead under the grass, 25
+  px, and there a slab of turf as wide as he tips up steep, away from him, and stays standing, gold
+  under its edge; the second further, 50 px, the third two beside each other at 75. Who stands on
+  one slides off it, who stands behind is struck by its edge. They stand 4 s, stop shots, nobody
+  passes. Held: he goes on pouring, the last slab leans further and further. Heavy: a blow with the
+  brow against the nearest: it falls on the next, that on the next, away from him, like standing
+  stones: flat, one, two, three, whoever is between. Heavy held: he pours by the stage, a slab as
+  broad as half the view rises ahead with all who stand on it; let go: it goes over.
+  Count: the slabs that stand. Big foe: held between two, then both. 1 one slab a press. 2 they lean
+  on each other. 3 where one fell the melt comes up along its edge.
+  "I pushed the first one."
 
-7 TWO FIRES, surf.py: fronts.py b, heavies as kept
-the start, both sets: claws first. Weight back, a forepaw high, down into the turf, the claws tear a
-  furrow that burns, and out of the furrow the wave gets up behind the paw as it is ripped forward;
-  the other paw; then both, the whole body behind it. Three different blows, the head stays low.
-- a) On Its Back. Held: he leaps onto the wave he tore up and it carries him: claws in its crest,
-  wings half open, he leans, the stick bends it; it grows as it eats the low fires on its way; let
-  go: he jumps off ahead and it breaks under him.
-- b) In It. Held: he runs in the wave: it closes round his flanks, only head, wings and back out of
-  it, it streams off him behind like a wake; it leans as he leans; let go: he digs in, it goes on
-  without him and breaks.
-clips a b: light (1 2 3) with the hold, big, fight; one step before | a | b.
+6 THE MAGMA: THE MANE, mane.py: magma_mane.py, magma_look.py b (strands of melt over neck and
+  shoulder)
+- a) The Ring Closes. The mane drags on the ground and he draws with his own way.
+  Light: a dash of 40 px where he looks, low, the shoulder first, the mane lays one heavy hot rope
+  of melt in the grass along his flank; the next the way the stick says; a third. Who is rammed is
+  thrown. The rope lies 5 s, hot, nobody steps over it. Light held: he runs on and lays it as long
+  as he runs. When the rope meets itself the ground inside goes: it sinks, black, red cracks, then
+  all of it glows and whoever is in there is in it. Heavy: he throws his neck round and the rope's
+  two ends run to each other, straight, the ring closed for him, smaller. Heavy held: he drags it
+  tight by the stage: the whole ring draws together with them inside.
+  Count: the rope. A miss: a ring with nobody in it. Big foe: he runs right round it. 1 a short
+  rope. 2 the ground inside breaks into plates. 3 it goes up once more in the middle.
+  "I ran round them once."
+- b) My Skin Went On. The melt runs over him, sets, and is a coat of black slag that he throws.
+  Light: rams with all of him: shoulder, hip, breast and brow; each presses hot melt on them and
+  bakes one more plate on him, out of the mane, along neck, shoulder, flank. Light held: he leans in
+  and shoves, step by step, everything before him, plates growing. A blow he takes breaks one plate
+  off instead of him. Heavy: he shakes: the plates fly ahead in a low fan, hot side first. Heavy
+  held: he paws the ground, light runs in the cracks by the stage; let go: he gallops and stops
+  dead, and the coat goes on without him: a hollow black dragon with fire in its cracks, his own
+  shape, runs on 90 px and breaks to pieces on them. He stands bare and red behind.
+  Count: the plates. A miss: he is bare. Big foe: rams push it back, the hollow one breaks its knee.
+  1 plates on the neck, the shell is head and breast. 2 to the flank, half a dragon. 3 the whole
+  beast, and it bites as it breaks. "I stopped. My skin didn't."
+- c) Hot and Black. The mane has two states, and he fights otherwise in each.
+  Hot: strands long, soft, running. Light: he throws his neck and the whole mane goes out as one
+  thick hanging weight, near, far, over the top, 55 px; each blow cools a part of it. After the
+  third it has set: a frill of long black glass points round his neck, all to the front, light at
+  their roots. Black. Light: thrusts: he goes in behind them, short, hard, straight, 30 px, and
+  shoves whom he has on them; a point breaks off with each. Held, hot: he keeps throwing and it
+  never sets. Held, black: he stands behind his points, who runs at him runs into them. Heavy, hot:
+  he sets it at once, a clap, everybody it lay on is stuck in black glass for a second. Heavy,
+  black: he strikes the neck on the ground, all of it breaks and flies ahead as splinters, and the
+  fresh melt runs down hot. Heavy held, black: he lowers the head by the stage, then a charge of 70,
+  80, 90 px behind the points.
+  Count: how much of the mane is black. No bowed cuts in the air: they belong to the tail. Big foe:
+  he breaks the points off in it. 1 five points. 2 a full frill. 3 the broken ones run hot again in
+  whoever has them. "Be quick while it is soft."
 
-8 THE FROST ANTLERS, rime.py: frost.py a, play as it is
-from the front px for px. From the side they were one fan, a leaf on his head. A real pair from the
-  side: two beams, one behind the other, the far one darker, thinner, set off; each beam goes back
-  first, then up and forward, with the tines on its front edge; hoarfrost feathers grow off the
-  weather side of beam and tines, none out of the skull. They grow as frost does: beam first, then
-  tines, then feathers, each stage from the ends of the last, in 5 to 8 frames, no scaling.
-- a) Swept: low and long over the back, tines like a comb, the weight behind.
-- b) Upright: steep and open, few long tines with air between them, tips bent ahead.
-more beauty for the blows: the cold that jumps over at the touch, feathers that race along who was
-  touched, a cloud of glitter when a side is cast, thicket with depth, snow that falls out of the
-  third blow.
-clips: arms (1 2 3) old | a | b; growing, side, slowly; then light, heavy (1 2 3), big, fight with
-  my pick.
+7 THE MAGMA: THE WINGS, drape.py: magma_look.py c, magma_hide.py (melt that hangs between the bones)
+- a) The Furnace Door. Not the melt strikes but its light. Shut wings: dark. Open: all before him
+  burns.
+  Light: he throws the wings open toward them, a flash: a wedge of hard light ahead, 55 px, every
+  tuft and foe in it white at its edge with a long black shadow behind; they smoke and stagger;
+  shut. Second wider, third both and the breast behind it, 75 px. Light held: he walks with open
+  wings, all that is ahead smoulders, then burns. Whoever stands behind another stands in his shadow
+  and is not touched: that is the rule. Heavy: he claps them shut, the light goes; the view is dark
+  for a beat; open: who was lit before burns up. Heavy held: shut, the view dark by the stage, only
+  his cracks shine; let go: day out of his wings, 110 px, the grass goes black all over but for the
+  shadows, that stay green.
+  Count: how white the sheets between the bones are. A miss: open wings are his bare side. Big foe:
+  its shadow is long: the small ones hide behind it, he has to go round. 1 a narrow wedge. 2 wider,
+  tufts burn. 3 who burns lights the next one. "They stood behind each other. It did not help the
+  first."
+- b) He Runs Out (pour.py; The Mould, a wing that casts them in black, was tried twice and dropped:
+  small, still, lumps). The melt of his wings closes over him, he falls flat into it and is a pool
+  that runs; the spines of his back cut through it like a fin; then he stands up out of it.
+  Light: down, 45 px ahead through under them, hot, and up: a wing torn up out of the pool, the
+  whole sheet flies up with it and throws them; the next comes up with the other wing; the third
+  with both and his breast, higher than he stands. Always the way he looks, always as far. Held: he
+  stays down and the stick leads him: a hot low tongue with his spines in it; whoever it runs under
+  sinks to the knee and burns. Heavy: from standing: he lets the wings fall, the pool spreads round
+  him, and he comes up in the middle of it with everything: a ring of it goes out. Heavy held: down,
+  the pool grows by the stage, only two eyes and the horns in it; let go: he rises out of it 60 px
+  ahead, twice as big for a moment, melt running off him.
+  Count: the sheets in his wings: each time up costs some, bare bones: he cannot go down; they fill
+  again. While he is down no blow reaches him; as he stands up he is open for a moment. Big foe: he
+  goes under it and stands up behind it. 1 one wing's worth, 30 px. 2 the whole of him. 3 where he
+  ran it lies hot, and what he throws up falls on them once more.
+  "He fell to pieces. Then he was behind me."
+- c) Low Over Them. He goes over their heads and what hangs from his wings falls.
+  Light: one beat, a short low flight where he looks, 45 px, a hand over their heads; the sheets
+  drag behind and below him like a wet cloth and lay a broad band of burning melt over whoever is
+  under it; back the way the stick says; the third with a turn on one wing: its end cuts through the
+  turf, a hot bent trench. Held: he banks round one fixed spot ahead of him, wing end in the ground,
+  round and round, a ring of falling melt about it. Heavy: a beat of both against the ground: he
+  goes up his own height, everything still hanging comes down at once below him, a sheet as wide as
+  his wings. Heavy held: he hangs in the air, sheets growing longer to the ground by the stage; let
+  go: he flies the whole view through, the curtain drawn behind him over everything. Count: how long
+  the sheets hang; it is spent, and grows back on the ground. Not the flight of 9: he is always
+  seen, low, and strikes by passing. Big foe: at its head's height: it goes over its face. 1 drops,
+  a thin band. 2 sheets. 3 the band sets and what is under it is under it. "I did not even touch the
+  ground."
 
-9 THE FLIGHT, shade.py: sky.py a with the wings of c
-wings of c at every level, their finger ends are what strikes: across, flat down, both into the
-  ground; no hammers, no quills shot. Embers: a few in the cracks of the wing arms, shed at each
-  beat, drawn along in the wind behind him, more as he rises and drops; wind: torn strips off the
-  wing ends, grass flattened, a ring of it torn open when he goes up. In the blows only wind, turf
-  and leather. Under his shadow embers sink now and then: so one sees him up there.
-clips: arms (1 2 3) before | now, light, heavy (1 2 3), big, fight.
+8 THE FROST ANTLERS, horn.py: rime_horn.py, only the side; front, back, play as rime.py
+what he means: the long boughs that go out ahead over brow and snout, and a crown that leans ahead.
+measured rules, printed by a script a level: no px ahead of his eye; the crown's middle lies behind
+  the root; width at most 0.8 of rime b's, height at most its height; the front view untouched.
+- a) Edge On. What is broad from the front is narrow from the side: two beams straight up out of the
+  skull, close behind each other, tips a little back, short boughs before and behind like a feather.
+- b) Along the Neck. Low: the beams go back over neck and shoulder and curl up at the ends, short
+  boughs stand up off them in a row, falling in size to the back; as an ibex carries it.
+- c) Lyre. Back first, then up, tips turned back out again: an open s, three boughs all off the back
+  edge, so that from the brow on it is one clean line.
+growing: the same order as before, but each stage climbs up and back along the beam. When he lowers
+  his head to strike they come down and point ahead by themselves: that is right, only then.
+clips: arms (1 2 3), growing (1 2 3) a b c before; then light, heavy (1 2 3), big, fight with my
+  pick.
 
-11 THE LEAP, comet.py: leap.py c; head, coat, heavies as they are; the light press anew
-- a) The Bite You See. The light in his mouth bites along: at the snap a pair of jaws of light, much
-  bigger than his, shuts round them a frame after his; from below; the third from both sides while
-  he goes through. Held: he creeps, and the big jaws open slowly round him and wait.
-- b) Small Stars. Each press is a short flight: past them on the left, back past on the right,
-  through the middle, a burning streak each, claws and teeth on the way; the three streaks meet and
-  go off. Held: he creeps, streaks of light still run over him, let go: all three in one breath.
-- c) It Falls Three Times. A hop up and down on them, teeth first; a higher one; the third turns
-  over and brings the tail of light round with it; every landing knocks sparks out of the ground
-  that hop on. Held: he crouches flat and the light goes in and out of his breast; let go: the high
-  one.
-1 snout, 2 head and breast, 3 the coat to the wings for a moment with each blow.
-clips: light a b c (1 2 3), before beside them; big, fight a b c (3) into the old heavies.
+9 THE LEAP, snap.py: comet.py a; was 10
+he bites ahead; the great jaws slanting up out of the ground ahead; the third: a short leap ahead
+  and both shut before him, he lands looking as he looked. Nothing behind him. 1 two bites, both
+  ahead. 3 both bite again, ahead. With the stick the other way the next bite goes there: one clip
+  shows it, and one where a foe stands behind him and nothing happens to it. Held, big and heavies
+  as they are.
+clips: light (1 2 3), aim (2), big, fight; before beside them.
 
-1 DUST, tide.py: aura.py b; two mixes at rest, standing, walking, running (1 2 3), before beside
-  them; light, heavy and fight 3 with my pick, to see that nothing of the play changed.
+then Done: Dust, The Ruff: Ash, The Storm, Two Fires, The Flight, Himself, The Body.
 
-4 HOW THE ROUND IS RUN (agents, the user 2026-12-26)
-- briefs: scratch/dragon/weapons/round3/brief.txt; look.txt there holds the state and the session's
+4 HOW THE ROUND IS RUN (agents: the user 2026-12-26, "use agents if needed")
+- briefs: scratch/dragon/weapons/round4/brief.txt; look.txt there holds the state and the session's
   verdicts. Files new, one owner each; every older file is read only.
-- 2, 4 and 5 in steps: shapes (look at 1 2 3, the element alone, a key pose a set) | the session's
-  look and a stranger's naming test | level 2 | the rest | critic | fix. 3: elements alone first.
-  1 6 7 8 9 11 in one go, then critic and fix.
-- four artists at a time, N=2 each. Order: 5 2 4 3 | 11 7 8 9 | 6 1, the next as one ends.
-- page: 1 to 9 as he knows them, then the leap as 10 (named "was 11"), then Done: Himself, Done: The
-  Body.
+- 1, 2, 3, 4, 5, 6, 7 in steps: shapes | the session's look and a stranger's naming test | level 2 |
+  the rest | critic | fix. 8 and 9 in one go, one artist.
+- four artists at a time, N=2 each. Order: 5 6 7 1 | 2 3 4 8+9.
 
 5 LATER
 - the change of weapon (himself a, the shake) with the new parts, once they are picked: a small
   step, built without a page if the parts are as picked.
 - dragon-body in the game (free/gait.py, flight.py; as wolf/game.py) needs only the code seat; then
   the weapons, body level and tree, sounds (a slow breath with a rattle, a furnace door), his gate.
-- questions for the game, not for the page: how many of ten weapons a form carries; keys of the
-  change; lift must be built before 3 a and 4 c; a cloud is an entity with a clock and a cap of 3;
-  stamina a tick in the air (combat.zig has moves that cost by the tick); pools and lakes of melt
-  lie over the ground, never tiles changed; drenched is a new stack and needs his yes.
+- questions for the game, not for the page: how many of thirteen weapons a form carries; keys of the
+  change; lift must be built before the whirl and the leap; a cloud is an entity with a clock and a
+  cap of 3; stamina a tick in the air (combat.zig has moves that cost by the tick); melt lies over
+  the ground, never tiles changed; slabs and boulders are things foes and shots stop at; the closed
+  ring asks who is inside a drawn shape.
 sources: scratch/research/dragon-weapons-2.txt and dragon-weapons-3.txt.

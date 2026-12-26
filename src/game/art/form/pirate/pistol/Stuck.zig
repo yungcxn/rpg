@@ -44,6 +44,7 @@ pub fn draw(stuck: *const Stuck, pen: anytype, age: u32, t: u32) void {
 
 /// the earth it threw up round itself, over the blade; its green is the ground's
 pub fn mound(stuck: *const Stuck, on: anytype) void {
+    if (!cyborg_ink.has_earth(on, stuck.at)) return;
     const pen = cyborg_ink.in_light(on, &.{});
     const mirror: f64 = if (stuck.left) -1 else 1;
     const x = number.half_even(stuck.at[0]) + stuck.foot();

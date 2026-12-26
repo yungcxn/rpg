@@ -120,7 +120,7 @@ pub fn torn(on: anytype, at: [2]f64, look: [2]f64, age: u32, seed: u32, how: Tor
 
 /// they lick and go out one by one; they stand, so they are drawn with what stands
 pub fn flames(pen: anytype, at: [2]f64, look: [2]f64, age: u32, seed: u32, how: Flames) void {
-    if (cyborg_ink.float(age) >= how.life) return;
+    if (cyborg_ink.float(age) >= how.life or !cyborg_ink.has_earth(pen, at)) return;
     const Lick = struct { off: [2]f64, life: f64, high: f64, beat: f64 };
     var rolls: number.Rolls = .init(seed);
     var licks: [8]Lick = undefined;

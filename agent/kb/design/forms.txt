@@ -139,7 +139,9 @@ design forms: the user's decisions on the forms (morphs)
     Smear: done.
   - at night (the session, 12-24): steel, brass, his body and torn earth are as dark as the hour,
     in a strike too; smears, heat, stored light and glass keep their colours. New arms draw what
-    does not burn through cyborg_ink.in_light.
+    does not burn through cyborg_ink.in_light. At body level 2 and 3 slots, pipe mouths, chest fire
+    and level 3's lens burn at any hour (the session, 12-26), the fire licks; his light on the
+    ground is plain, not warm: a warm one laid red dots on the grass and drowned the slots.
   - every sound new and serious (kb/design/sound.txt), several directions side by side, code only.
   - a foe or the dummy turns white as a blow of his goes in (the user 2026-12-26), a third of a
     second apart at least, so a saw does not flicker (entity/Whitened.zig).
@@ -431,28 +433,32 @@ design forms: the user's decisions on the forms (morphs)
   (free/gait.py, pictures picks/dragon-<move>-<facing>). His dodge is a small flight, no lunge and
   no roll: a low glide a hand above the grass (page dragon-flight, b), 74, 90, 106 px in 56, 58,
   62 ticks with the landing; the player's roll is 67 px in 27. Longer was too strong.
-  The dragon's weapons (the user 2026-12-26, pages dragon-weapons and dragon-weapons-2; what is
-  still open and how it is drawn: plans/form-dragon.txt). Ten weapons and himself:
-  - himself: the seams: in, back and as the change of weapon (the shake). Settled.
-  - dust: The Mill with Low Tide round his feet, its rules as shown; the look at rest takes a little
-    from The Ground Lets Go, none of its play. Whoever the dust touched wears it (the stack dusted).
-  - whirlwind: Two Clubs, The Ruff and The Eye all stay, weapon and play exact; each gets an element
-    of its own in its wind and a stack that goes with it.
-  - tail: the look of Three Ends with a little fire; struck like a sword, where he looks: slashes,
-    no auto target anywhere.
-  - storm: Rubbed with The Stag's antlers, burnt a little by the lightning in blue and red. The
-    light never uses the clouds, it ends in the lightning out of the ground. Clouds are a passive,
-    as many as the level, look for foes by themselves, long cooldown; the heavy lets all strike at
-    once. The held heavy has no target: the clouds meet at a fixed distance ahead of him, the way he
-    looks, and the bolt falls on that shadow. They hang above the tallest mob.
-  - two fires: The Breaker, heavies as kept; the wave is raised by his claws, never by a tilt of the
-    head, and with the light held he flows along on it.
-  - frost antlers: They Grow, He Casts Them; good from the front, new from the side.
+  The dragon's weapons (the user 2026-12-26, three pages; what is still open and how it is drawn:
+  plans/form-dragon.txt). Nothing of any of them seeks a foe or turns him by itself, but for the
+  storm's small clouds. Done, unchanged from here on (clips: picks/dragon-done-*):
+  - himself: the seams: in, back and as the change of weapon (the shake).
+  - dust: The Mill with Low Tide round his feet, its rules as shown; at rest and walking one clod of
+    turf hangs beside him, no wisps (Clods Only). Whoever the dust touched wears it (the stack
+    dusted).
+  - ash whirlwind: The Ruff, its wind black ash (stack: dusted).
+  - storm: Rubbed with The Stag's antlers, a few ends smoulder (Still Burning). The light never uses
+    the clouds, it ends in the lightning out of the ground. Clouds are a passive, as many as the
+    level, look for foes by themselves, long cooldown; the heavy lets all strike at once. Held, the
+    clouds meet at a fixed distance ahead, the way he looks, and the bolt falls on that shadow.
+  - two fires: The Breaker, the wave torn up by his claws; light held he rides on its back (On Its
+    Back), heavies as kept.
   - flight: Only My Shadow with the wings of Loose Quills; embers and wind about him, no fire in the
-    blows. Only while held, costs stamina, letting go drops him.
-  - leap: The Falling Star, its light press anew.
-  - breath (pure fire) and magma: three new ideas each, new looks. Magma: more lava, one spits balls
-    of it, no stone and no crater on him. The paws are out.
+    blows. Only while held, costs stamina, letting go drops him. (Not named in the last answer.)
+  Picked, a part of each open:
+  - It Has a Head: the beast of flame in his throat; the head stays, the rest gets richer.
+  - Black Fire: worn by whom it touched, set off by the heavy as black bursts; no bite in it, and
+    not on his face.
+  - ground whirlwind (Two Clubs) and thunder whirlwind (The Eye, storm grey, the view goes dark).
+  - tail: It Does Not Stop, with the leap and the turning fall of Over and Under as its heavy.
+  - frost antlers: They Grow, He Casts Them; from the side narrow, up and back, never ahead of him.
+  - leap: The Falling Star with The Bite You See as its light, he never turns by himself.
+  - magma: the looks of all three stay (melt behind his teeth, the running mane, melt between the
+    bones of his wings), each gets another play.
 - bodies picked (the user 2026-12-23; pictures workfiles/art/picks/<morph>-body-*, sources
   workfiles/art/<morph>/bodies/): skeleton horse the flayed (open again
   since 2026-12-25); alien all four: the skirt, the shell, the pale grey, the deep with fins;
@@ -551,6 +557,9 @@ design forms: the user's decisions on the forms (morphs)
     the third salvo fires from both ends in. On water nothing of earth is torn or thrown up, her
     shade is blue; no shade of a tree falls on her. The spyglass let go early is raised to its end
     first. A foe on foot up the field stands before her: nobody is hidden by the ship.
+    An arm struck up or down the field stands with its curl to a side and swings over for the blow.
+  - on water nothing of earth lies or flies, for all five weapons (12-26, the session, as the
+    captain's): light stays, shade is blue, what comes up out of it comes in water's colors.
 - the alien (the user 2026-12-24, replaces 12-23's four): seven weapons, the one in hand sets his
   body: Plumb the first grey one as he is, Red Arms the skirt, Mantis Arms the shell; Shard, Nerve
   and Colony a new body each; Lure the deep one made a lamp fish (q and a: same head and build, in

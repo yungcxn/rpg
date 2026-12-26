@@ -31,6 +31,14 @@ pub const Pose = enum {
     /// low round a big one's shins
     legs,
 
+    // it reaches for what is before it
+    fn reaches(pose: Pose) bool {
+        return switch (pose) {
+            .down, .grab, .legs => true,
+            .rear, .swing, .high => false,
+        };
+    }
+
     fn goal(pose: Pose) Goal {
         return switch (pose) {
             .rear => .{ .angle = -110, .bends = .{ -34, -22, 14, 60, 92, 120, 140 } },
@@ -64,6 +72,8 @@ hole: f64 = 0,
 sunk: bool = false,
 angle: f64 = -90,
 turn: f64 = 0,
+// 0 to 1: it stands with its curl turned to a side, or lies along the field it strikes up or down
+along: f64 = 0,
 bends: [knots]f64 = .{ 0, 0, 20, 60, 120, 200, 260 },
 speeds: [knots]f64 = @splat(0),
 
@@ -106,6 +116,9 @@ pub fn step(arm: *Kraken) void {
     const wanted: f64 = if (arm.stays) 1 else 0;
     arm.out += std.math.clamp((wanted - arm.out) * 0.3, -0.09, 0.085);
     const goal = if (arm.pose) |pose| pose.goal() else arm.sway();
+    const reaches = if (arm.pose) |pose| pose.reaches() else false;
+    const follows: f64 = if (reaches) 0.45 else 0.14;
+    arm.along += (@as(f64, @floatFromInt(@intFromBool(reaches))) - arm.along) * follows;
     arm.turn = arm.turn * 0.72 + (goal.angle - arm.angle) * arm.stiff;
     arm.angle += arm.turn;
     for (&arm.bends, &arm.speeds, goal.bends, 0..) |*bend, *speed, wants, knot| {
@@ -171,6 +184,9 @@ const up_field: Laid = .{ .reach = -0.85, .nearer = -0.08 };
 const pitch = 0.6;
 const upright = 0.8;
 const aside = 0.25;
+// as it stands: how much of its curl lies across the screen, and up or down it
+const curls_aside = 0.95;
+const curls_along = 0.25;
 
 fn across_field(arm: *const Kraken) bool {
     return @abs(arm.look[1]) > @abs(arm.look[0]);
@@ -196,33 +212,44 @@ fn joints(arm: *const Kraken, out: *Joints) void {
     }
     const way: f64 = if (arm.look[1] < 0) -1 else 1;
     const laid = if (way < 0) up_field else down_field;
+    const laid_down = arm.along;
+    const reach = laid.reach * number.mix(curls_along, 1, laid_down);
+    const across = number.mix(curls_aside, aside, laid_down) * arm.curl_side();
+    const tall = number.mix(1, upright, laid_down);
+    const above = pitch * laid_down;
+    const ahead = way * laid_down;
     for (out, &lines) |*joint, *own| {
-        const lies = own.forward * laid.reach;
-        const x = own.aim[0] * aside;
-        const y = own.aim[0] * laid.reach + own.aim[1];
+        const lies = own.forward * reach;
+        const x = own.aim[0] * across;
+        const y = own.aim[0] * reach + own.aim[1];
         const long = 1 / @max(0.05, trig.hypot(x, y));
         const along: [2]f64 = .{ x * long, y * long };
         // the side it bends to: before it as it stands, under it as it lies; we look down on it
         const bends: [2]f64 = .{
-            -own.aim[1] * aside,
-            own.aim[0] * upright - own.aim[1] * pitch * way,
+            -own.aim[1] * across,
+            own.aim[0] * tall - own.aim[1] * above * ahead,
         };
         const beside = bends[1] * along[0] - bends[0] * along[1];
-        const bare = -own.aim[1] * upright * way - own.aim[0] * pitch;
+        const bare = -own.aim[1] * tall * ahead - own.aim[0] * above;
         const whole = 1 / @max(0.05, trig.hypot(beside, bare));
         const turned: f64 = if (beside < 0) -1 else 1;
         joint.* = .{
-            .x = own.forward * aside,
+            .x = own.forward * across,
             .y = lies - own.up,
             .along = along,
             .side = .{ -along[1] * turned, along[0] * turned },
             .bare = bare * whole,
             .seen = @abs(beside) * whole,
-            .lies = @abs(own.aim[0]),
+            .lies = @abs(own.aim[0]) * laid_down,
             .ground = lies,
-            .near = 1 + laid.nearer * own.forward / arm.length,
+            .near = 1 + laid.nearer * laid_down * own.forward / arm.length,
         };
     }
+}
+
+// struck up or down the field some curl to the left, some to the right
+fn curl_side(arm: *const Kraken) f64 {
+    return if (arm.phase < 3) 1 else -1;
 }
 
 fn left(arm: *const Kraken) bool {
@@ -351,7 +378,7 @@ test "kraken: rising, striking, gripping, sinking it keeps the strips' px, then 
         }
         try t.expect(arm.over());
     };
-    try t.expectEqual(@as(u64, 18245457660212677576), sum);
+    try t.expectEqual(@as(u64, 17710130570216116847), sum);
 }
 
 test "kraken: its blow lies along the way it is struck, a held one hangs high" {
@@ -370,5 +397,29 @@ test "kraken: its blow lies along the way it is struck, a held one hangs high" {
         const ahead = (end.at[0] - 100) * look[0] + (end.at[1] - 100) * look[1];
         try t.expect(ahead > 20);
         try t.expect(end.up < 12);
+    }
+}
+
+test "kraken: up and down the field it stands with its curl to a side, some left, some right" {
+    const t = std.testing;
+    for ([_][2]f64{ .{ 0, 1 }, .{ 0, -1 } }) |look| {
+        var sides: std.EnumSet(enum { left, right }) = .empty;
+        for (0..8) |seed| {
+            var arm: Kraken = .init(.{ 100, 100 }, look, 3, 1, @intCast(seed));
+            for (0..30) |_| arm.step();
+            arm.take(.rear, 0.16);
+            for (0..10) |_| arm.step();
+            var all: Joints = undefined;
+            arm.joints(&all);
+            var low: f64 = 0;
+            var high: f64 = 0;
+            for (&all) |*joint| {
+                low = @min(low, joint.x);
+                high = @max(high, joint.x);
+            }
+            try t.expect(high - low > 14);
+            sides.insert(if (arm.curl_side() < 0) .left else .right);
+        }
+        try t.expect(sides.count() == 2);
     }
 }

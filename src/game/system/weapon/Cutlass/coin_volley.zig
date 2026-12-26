@@ -388,14 +388,16 @@ fn one_ball(state: *Cutlass, scene: Scene, i: u8, hand: u1) void {
             .look = falls_to(player_dir, hand),
         });
     }
-    const grave = gain == 2 and foe.light(scene.mobs, i) and is_last(state, scene);
+    const digs = gain == 2 and foe.light(scene.mobs, i) and is_last(state, scene);
+    const over_water = scene.wetness.is_over_water(fixed.px(scene.mobs.feet(i)));
     volley.passes();
     volley.flying[hand] = .{
         .foe = i,
         .due = scene.tick + Volley.Ball.takes,
         .way = aside,
         .last = last,
-        .grave = grave,
+        .sheds = !last and volley.round % 2 == 0,
+        .grave = digs and !over_water,
         .nth = volley.ball,
     };
 }
@@ -430,7 +432,9 @@ fn opens_one(state: *Cutlass, context: Context, ball: Volley.Ball) void {
         .sinks = ball.grave,
     }, .{ .way = ball.way, .px = 6, .lies = 40 });
     // it opens on whoever lives through it too, and is gone
-    if (lives) ball_hits.opens(state, scene, i, at, !foe.light(scene.mobs, i), coins);
+    if (!lives) return;
+    ball_hits.sheds(state, scene, i, at, ball.way, 3);
+    ball_hits.opens(state, scene, i, at, !foe.light(scene.mobs, i), coins);
 }
 
 fn lifts(state: *Cutlass, context: Context, ball: Volley.Ball) void {
@@ -457,6 +461,8 @@ fn lifts(state: *Cutlass, context: Context, ball: Volley.Ball) void {
         state.volley.?.dug = state.volley.?.dug or digs;
         return;
     }
+    if (ball.last or ball.sheds)
+        ball_hits.sheds(state, scene, i, at, ball.way, if (ball.last) 2 else 1);
     if (!ball.last) return ball_hits.rips(state, scene, at.at, ball.nth);
     state.brands.of[i].kept_at = scene.tick;
 }

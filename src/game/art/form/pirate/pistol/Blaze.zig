@@ -46,14 +46,38 @@ pub fn flanks_of(big: bool) [flank_rows]?i8 {
     return if (big) .{ -18, -13, -8 } else .{ -14, -8, null };
 }
 
+// px round the middle of him his fire takes, its ink with it
+fn room(blaze: *const Blaze, highest: f64) usize {
+    var most = @max(blaze.body.crown() * 0.5 + highest + 6, widest + 2);
+    for (blaze.body.flanks) |sides| for (sides orelse continue) |px| {
+        most = @max(most, @abs(cyborg_ink.float(px)) + 4);
+    };
+    return @min(Apart.widest, number.count_of(most));
+}
+
+// drawn from his feet on a sheet round his middle
+const Raised = struct {
+    pen: Apart.Pen,
+    by: f64,
+
+    fn put(raised: Raised, x: f64, y: f64, color: Color) void {
+        raised.pen.put(x, y - raised.by, color);
+    }
+};
+
 /// over him, the x lies over it. `age`: since he caught fire; `t`: any count
 pub fn draw(blaze: *const Blaze, pen: anytype, age: u32, t: u32) void {
     const grown = @min(1, cyborg_ink.float(age) * 0.2);
     const time = cyborg_ink.float(t);
     const spot = scraps_shape.spot(pen, blaze.at);
     var apart: Apart = undefined;
-    const shape = apart.begin(spot.at, 48);
     const highest: f64 = if (blaze.big) 12 else 8;
+    // even: a half goes to the same px as from his feet
+    const middle = -2 * @ceil(blaze.body.crown() * 0.25);
+    const shape: Raised = .{
+        .pen = apart.begin(.{ spot.at[0], spot.at[1] + middle }, blaze.room(highest)),
+        .by = middle,
+    };
     const per_highest = 1 / highest;
     const mirror: f64 = if (blaze.left) -1 else 1;
     // never up into the sign over his head
@@ -145,4 +169,21 @@ test "blaze: fire and embers keep the px compared with the picked strips' own dr
         ember(pen, blaze.at, 17, .flying, age, 5);
     };
     try std.testing.expectEqual(@as(u64, 7801243704703901360), sum);
+}
+
+test "blaze: on a foe 90 px tall it burns to its crown and stays under the sign over it" {
+    const Rows = struct {
+        count: *[128]u32,
+        pub fn put(rows: @This(), _: f64, y: f64, _: Color) void {
+            rows.count[@intFromFloat(-y)] += 1;
+        }
+    };
+    var body = test_body;
+    for (&body.tops) |*top| if (top.*) |*own| {
+        own.* = -90;
+    };
+    const blaze: Blaze = .{ .at = .{ 0, 0 }, .body = &body, .big = true };
+    var count: [128]u32 = @splat(0);
+    for (0..20) |t| blaze.draw(Rows{ .count = &count }, 9, @intCast(t));
+    try std.testing.expect(count[88] > 100);
 }

@@ -151,9 +151,24 @@ IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, tak
 - hot (12-26: 80 hits, all out, films px for px the same): new weapon code draws with trig.sin cos
   atan2 hypot, quick.pow_wide and split, ink.wrap, never @sin or @mod of a float; a Cutout or Layer
   starts undefined, then begin; a system resets by fresh.put. Run hot in the copy, 5 min.
-- Moon Sword (begun 12-26 in tree_moon, taken from tree): art/weapon/moonstone.zig is the stone by
-  rule, 0 of 49085 px off the pick (port/stone.sh, a second). Next: its arc, the tide (moon.py
-  wash, surf, Tide), beats of c1 c2 c3 and c_heavy, then rules, sounds.
+- Moon Sword (built 12-26 in tree_moon but for its sounds): art/weapon/moonstone.zig the stone (0 of
+  49085 px off the pick), art/weapon/moon/: Tide.zig the motion rules and view both read, wash the
+  low tide, surf the breaker, foam, comb (streaks, strokes in the grass, split), smear, beats (by
+  view: its degrees are the screen's), Water.zig their canvas. port/tide.sh: tests, px against
+  moon.py, time (wash and smear 0 px off, surf 149 of 101185: rounding holes); 10 s.
+- Water is drawn front to back: a covered px is refused before its noise (586 to 185 us a surf).
+  zig 0.17: an array row bitcast to a vector copies the whole array, load it by lanes off a pointer.
+- its rules (the session's reading, his to change): the stone strikes in its own reach; the ebb
+  pulls and does no harm; the flood slows 0 1 2 stacks; a wave (third light, heavies) gives half as
+  it meets them and half as it falls over; at 3 the third light's wave comes home; heavy2 is a
+  sweep with a wave of its own; held, light or heavy, a wash every 18 ticks, let go the wave. The
+  crescent shot and the mist left lying are gone from it.
+- only foe.light ones are carried (small, crab): skeleton, hellhound, hag, cobra, pigeonhole count
+  as big. A guard holds its ground (a crab struck tucks in); a grazer pulled off its lawn goes
+  blind, the next light is the riposte: old rules, both kept.
+- tests all begin "moon: " so one part.sh run takes them; film/moon.py 3rl 3rh 3rc 3rw .. films
+  level, facing, lights heavy charge held, 4 at once in seconds (its game: tree_moon, built).
+- scene.zig counts the weapons drawn by rule as the biggest and half the next (stack_touched).
 - old blades (assets/blades, tool/art/blade) go weapon by weapon as each is ported.
 
 HEDGECUTTER

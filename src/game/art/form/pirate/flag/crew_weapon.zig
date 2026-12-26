@@ -1,6 +1,7 @@
 //! a dead man of the flag's crew as the strips show him: his body, what burns on him, his weapon
 
 const std = @import("std");
+const layout = @import("engine:shader/layout.zig");
 const palette = @import("palette");
 const cyborg_ink = @import("../../cyborg/ink.zig");
 const Scratch = @import("../../cyborg/Scratch.zig");
@@ -134,6 +135,45 @@ pub fn draw(pen: anytype, scratch: *Scratch, man: Man) void {
     steel.draw(lit, scratch, man.who, held);
     fist(&px, lit, hand);
     if (man.blow) |age| if (man.move == .thrust) crew_weapon_smear.thorn(burning, hand, age);
+}
+
+// rows of his shade from the ground's line down, px each is shorter to both sides
+const shade_rows = [_]struct { down: f64, less: i32 }{
+    .{ .down = -1, .less = 1 }, .{ .down = 0, .less = 0 },
+    .{ .down = 1, .less = 1 },  .{ .down = 2, .less = 3 },
+};
+// px of him over the ground that say how wide it is
+const shades_px = 5;
+
+/// what he shades, flat on the ground: it stays there as he hops
+pub fn shade(pen: anytype, man: Man) void {
+    if (man.gone >= 1) return;
+    const table = &pirate_crew_pack.table;
+    const frame = @as(usize, table.strip(man.who, man.level, man.move).first) + man.frame;
+    var px: stored.Px = undefined;
+    px.read(table.body[frame], table.foot[frame]);
+    const sunk: i32 = @intFromFloat(number.half_even((1 - man.climbed) * deep));
+    const wide: i32 = @intCast(px.tiles_wide * layout.tile_px);
+    var from: i32 = std.math.maxInt(i32);
+    var to: i32 = std.math.minInt(i32);
+    for (0..shades_px) |row| for (0..@intCast(wide)) |column| {
+        const x = px.left + @as(i32, @intCast(column));
+        if (px.at(x, -1 - sunk - @as(i32, @intCast(row))) == .clear) continue;
+        from = @min(from, x);
+        to = @max(to, x);
+    };
+    const light = cyborg_ink.in_light(pen, &.{});
+    for (shade_rows) |line| {
+        var x = from +| line.less;
+        while (x <= to -| line.less) : (x += 1) {
+            const across = if (man.left) -1 - x else x;
+            light.put(
+                number.half_even(man.feet[0]) + cyborg_ink.float(across),
+                number.half_even(man.feet[1]) + line.down,
+                .green,
+            );
+        }
+    }
 }
 
 // more px than a man is high or hangs below his feet

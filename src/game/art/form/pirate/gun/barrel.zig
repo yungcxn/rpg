@@ -51,6 +51,8 @@ pub const Gun = struct {
     /// level 3's tail behind his hand: off where it would lie over his coat, the gun carried
     /// before him to a side
     tail: bool = true,
+    /// px of it seen behind his hand: up the field no more than hangs beside his coat
+    rear: f64 = std.math.inf(f64),
     /// its handles under it: the leap to a side
     hangs: bool = false,
 
@@ -169,7 +171,8 @@ fn weave_in(weave: *Weave, gun: Gun, laid: Laid, metal: anytype) void {
         .{ -room.under, -room.over };
     var low: [2]f64 = @splat(0);
     var high: [2]f64 = @splat(0);
-    for ([2]f64{ room.behind * gun.long, room.ahead * gun.long }) |u|
+    const behind = @max(room.behind, -gun.rear / gun.long);
+    for ([2]f64{ behind * gun.long, room.ahead * gun.long }) |u|
         for ([2]f64{ over, under }) |v| {
             const x = u * along[0] - v * along[1];
             const y = u * along[1] + v * along[0];
@@ -189,7 +192,7 @@ fn weave_in(weave: *Weave, gun: Gun, laid: Laid, metal: anytype) void {
             const v = -x * along[1] + y * along[0];
             if (v < over or v > under) continue;
             const u = (x * along[0] + y * along[1]) * shortened;
-            if (u < room.behind or u > room.ahead) continue;
+            if (u < behind or u > room.ahead) continue;
             const px = metal.at(u, v * laid.side) orelse continue;
             weave.put(laid.hand[0] + x * laid.mirror, laid.hand[1] + y, px.color, px.glows);
         }

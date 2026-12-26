@@ -5,6 +5,7 @@ const fixed = @import("engine:fixed.zig");
 const Game = @import("../../../Game.zig");
 const Layer = @import("../../fight/Layer.zig");
 const Sorted = @import("engine:Sorted.zig");
+const cell = @import("engine:sheet/cell.zig");
 const layout = @import("engine:shader/layout.zig");
 const load = @import("../../../fight/form/cyborg/load.zig");
 const Worlds = @import("../../../system/weapon/Buster/Worlds.zig");
@@ -24,7 +25,7 @@ pub const max_sprites = 1000;
 /// a foe the last blow threw is off the ground
 pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
     const buster = &game.runs.buster;
-    if (buster.awake) sprite.y -= @round(buster.height(i, game.tick));
+    if (buster.awake) sprite.* = cell.off_ground(sprite.*, buster.height(i, game.tick));
 }
 
 pub fn add(

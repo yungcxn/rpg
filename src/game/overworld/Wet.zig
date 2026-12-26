@@ -68,3 +68,13 @@ pub fn is_water(self: Wet, at: @Vector(2, i32)) bool {
 pub fn is_over_water(self: Wet, at: @Vector(2, i32)) bool {
     return game_overworld.grids.water.isSet(game_overworld.tile_index(at)) or self.is_water(at);
 }
+
+/// some water, the deep too, anywhere on a tile
+pub fn reaches(self: Wet, tile: usize) bool {
+    const grids = game_overworld.grids;
+    if (grids.water.isSet(tile) or grids.shallow.isSet(tile)) return true;
+    const ground: layout.Floor = @bitCast(grids.floor[tile]);
+    const north = @min(ground.north_west, ground.north_east);
+    const south = @min(ground.south_west, ground.south_east);
+    return self.sea() > @as(i32, @min(north, south)) * step;
+}

@@ -1,7 +1,8 @@
 # the boot that frees the saber's blade, drawn by hand: his own legs are too short to be seen in a
 # kick. python3 boot.py <kitframes> [level]: writes r_cy<level>_sh_boot{,.down,.up}.txt there: the hew's
 # rendered pictures (HEW), then knee up and leg straight. From the side these are the strips' own
-# (cyborg_arsenal/strike/side_kick.zig); heads and his back are the rendered hew's
+# (cyborg_arsenal/strike/side_kick.zig); heads and his back are the rendered hew's. Past level 1
+# also r_cy<level>_burning_sh_boot: what shines by itself (px bodies), of the hew's own
 import sys
 
 OUT = sys.argv[1]
@@ -17,9 +18,23 @@ LEGEND = ("# legend .=clear k=ink w=wine n=navy r=red u=rust g=green o=orange l=
           " p=purple b=blue i=pink y=sky e=peach W=snow ?=hole")
 
 
-def cells(name):
-    rows = [r.replace(" ", "").rstrip("\n") for r in open(f"{OUT}/r_{OWN}_{name}.txt")
+# the rendered px that shine carry a letter of their own through the drawing
+BURNS = {"o": "O", "s": "S", "W": "X"}
+COOL = str.maketrans({mine: own for own, mine in BURNS.items()})
+GLOW = str.maketrans({**{glyph: "." for glyph in "kwnrugolspbiyeW?"},
+                      **{mine: own for own, mine in BURNS.items()}})
+
+
+def grid(own, name):
+    return [r.replace(" ", "").rstrip("\n") for r in open(f"{OUT}/r_{own}_{name}.txt")
             if r.strip() and r[0] != "#"]
+
+
+def cells(name):
+    rows = grid(OWN, name)
+    if LEVEL != "1":
+        rows = ["".join(BURNS[b] if b != "." else a for a, b in zip(*pair))
+                for pair in zip(rows, grid(OWN + "_burning", name))]
     return [[row[x:x + CELL] for row in rows[-CELL:]] for x in range(0, len(rows[-1]), CELL)]
 
 
@@ -206,13 +221,17 @@ NECKS = {
 for name, made in (("", side()), (".down", front()), (".up", behind())):
     was = cells("sh_hew" + name)
     whole = [was[k] for k in HEW] + [cell for cell, _ in made]
-    with open(f"{OUT}/r_{OWN}_sh_boot{name}.txt", "w") as f:
-        for to, k in enumerate(HEW):
-            f.writelines(marks(name, k, to))
-        for k, (_, fist) in enumerate(made, len(HEW)):
-            for mark in ("neck", "fist", "hand", "paul", "hand_l"):
-                x, y, turn = (*fist, 0) if mark != "neck" else NECKS[name][k - len(HEW)]
-                f.write(f"# mark {mark} {k} {FEET[0] + OFF + x}.0 {FEET[1] + OFF + y}.0 {turn}\n")
-        f.write(LEGEND + "\n")
-        for y in range(CELL):
-            f.write("".join("".join(cell[y]) for cell in whole) + "\n")
+    looks = [(OWN, COOL)] + ([(OWN + "_burning", GLOW)] if LEVEL != "1" else [])
+    for own, inks in looks:
+        with open(f"{OUT}/r_{own}_sh_boot{name}.txt", "w") as f:
+            for to, k in enumerate(HEW):
+                f.writelines(marks(name, k, to))
+            for k, (_, fist) in enumerate(made, len(HEW)):
+                for mark in ("neck", "fist", "hand", "paul", "hand_l"):
+                    x, y, turn = (*fist, 0) if mark != "neck" else NECKS[name][k - len(HEW)]
+                    at = f"{FEET[0] + OFF + x}.0 {FEET[1] + OFF + y}.0 {turn}"
+                    f.write(f"# mark {mark} {k} {at}\n")
+            f.write(LEGEND + "\n")
+            for y in range(CELL):
+                row = "".join("".join(cell[y]) for cell in whole)
+                f.write(row.translate(inks) + "\n")

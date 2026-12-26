@@ -4,7 +4,6 @@ const fixed = @import("engine:fixed.zig");
 const cull = @import("engine:cull.zig");
 const RowPen = @import("../RowPen.zig");
 const view_mob = @import("../../../mob.zig");
-const bare_ground = @import("../bare_ground.zig");
 const Glimpse = @import("Glimpse.zig");
 const upright = @import("upright.zig");
 const Litter = @import("../../../../system/weapon/Cutlass/Litter.zig");
@@ -16,6 +15,7 @@ const grave = @import("../../../../art/form/pirate/pistol/grave.zig");
 const gust = @import("../../../../art/form/pirate/pistol/gust.zig");
 const mark = @import("../../../../art/form/pirate/pistol/mark.zig");
 const pistol_fire = @import("../../../../art/form/pirate/pistol/pistol_fire.zig");
+const plates = @import("../../../../art/form/pirate/pistol/plates.zig");
 const quarters = @import("../../../../art/form/pirate/pistol/quarters.zig");
 const scar = @import("../../../../art/form/pirate/pistol/scar.zig");
 const underfoot = @import("../../../../art/form/pirate/pistol/underfoot.zig");
@@ -25,6 +25,8 @@ const under_all = 10_000;
 /// all of it nearer to him than ring `out`
 pub fn add(seen: *const Glimpse, out: u8) void {
     const pen = seen.begin();
+    const earth = seen.ground_seen.earth(pen);
+    const shade = seen.ground_seen.shade(pen);
     const marks = &seen.cutlass.marks;
     var live: [marks_most]Live = undefined;
     var n: usize = 0;
@@ -34,22 +36,19 @@ pub fn add(seen: *const Glimpse, out: u8) void {
         live[n] = .{ .mark = one, .age = age };
         n += 1;
     }
-    for (live[0..n]) |*one| shines(pen, one.mark, one.age);
+    for (live[0..n]) |*one| shines(seen, pen, one.mark, one.age);
     his_light(seen, pen);
     // no part of a later one hides an earlier one's shade
-    for (live[0..n]) |*one| torn(pen, one.mark, one.age);
-    for (live[0..n]) |*one| shaded(pen, one.mark, one.age);
-    his_shades(seen, pen);
+    for (live[0..n]) |*one| torn(earth, one.mark, one.age);
+    for (live[0..n]) |*one| shaded(shade, one.mark, one.age);
+    his_shades(seen, shade);
     // no shade falls into a pit, its gold does
-    for (live[0..n]) |*one| if (one.mark.what == .grave) dug(pen, one.mark, one.age);
-    for (live[0..n]) |*one| {
-        const on = Glimpse.on_ground(pen, Glimpse.ground(one.mark.at));
-        upright.thrown(on, one.mark, .lying, one.age);
-    }
+    for (live[0..n]) |*one| if (one.mark.what == .grave) dug(seen, pen, one.mark, one.age);
+    for (live[0..n]) |*one| upright.thrown(earth, one.mark, .lying, one.age);
     const airs = &seen.cutlass.airs;
     for (&airs.list, 0..) |*air, i| {
         const age = airs.age(i, seen.tick) orelse continue;
-        if (upright.stays(seen, air.at, out)) upright.shed(pen, air, .lying, age);
+        if (upright.stays(seen, air.at, out)) upright.shed(earth, air, .lying, age);
     }
     seen.put(seen.cam[1] - under_all);
 }
@@ -57,13 +56,13 @@ pub fn add(seen: *const Glimpse, out: u8) void {
 const marks_most = @typeInfo(@FieldType(Litter, "list")).array.len;
 const Live = struct { mark: *const Litter.Mark, age: u32 };
 
-fn shines(pen: RowPen, one: *const Litter.Mark, age: u32) void {
+fn shines(seen: *const Glimpse, pen: RowPen, one: *const Litter.Mark, age: u32) void {
     const at = Glimpse.ground(one.at);
-    const shone = bare_ground.shone(pen, at);
+    const shone = seen.ground_seen.light(pen, at);
     switch (one.what) {
         .bark => pistol_fire.glow(shone, upright.bark_of(one), age),
         .bolt, .bite, .scar, .part, .spray, .split, .pay, .grave, .broken, .thrown => {},
-        .dropped, .gold, .gust, .earth => {},
+        .plates, .dropped, .gold, .gust, .earth => {},
     }
 }
 
@@ -71,7 +70,7 @@ fn shines(pen: RowPen, one: *const Litter.Mark, age: u32) void {
 fn his_light(seen: *const Glimpse, pen: RowPen) void {
     if (seen.cutlass.flip) |*thrown| if (thrown.side == .skull) {
         const palm = upright.spot_of(thrown.palm);
-        flip.glow(bare_ground.shone(pen, palm.at), palm, seen.since(thrown.known_at));
+        flip.glow(seen.ground_seen.light(pen, palm.at), palm, seen.since(thrown.known_at));
     };
     const mobs = &seen.game.mobs;
     for (seen.cutlass.brands.of[0..mobs.n], 0..) |*brand, i| {
@@ -80,13 +79,12 @@ fn his_light(seen: *const Glimpse, pen: RowPen) void {
         if (age >= mark.kept_glow_life) continue;
         const foot = cull.feet(view_mob.sprite(seen.game, i));
         const at = [2]f64{ fixed.float_of(mobs.middle(i)[0]), foot };
-        mark.kept_glow(bare_ground.shone(pen, at), at, age);
+        mark.kept_glow(seen.ground_seen.light(pen, at), at, age);
     }
 }
 
-fn torn(clean: RowPen, one: *const Litter.Mark, age: u32) void {
+fn torn(pen: anytype, one: *const Litter.Mark, age: u32) void {
     const at = Glimpse.ground(one.at);
-    const pen = Glimpse.on_ground(clean, at);
     const look = Glimpse.way_of(one.look);
     switch (one.what) {
         .scar => {
@@ -96,25 +94,25 @@ fn torn(clean: RowPen, one: *const Litter.Mark, age: u32) void {
         .gust => for ([_]gust.What{ .dust, .grass }) |what|
             gust.draw(pen, at, look, what, age, one.seed),
         .bark, .bolt, .bite, .part, .spray, .split, .pay, .grave, .broken, .thrown => {},
-        .dropped, .gold, .earth => {},
+        .plates, .dropped, .gold, .earth => {},
     }
 }
 
-fn dug(pen: RowPen, one: *const Litter.Mark, age: u32) void {
+fn dug(seen: *const Glimpse, pen: RowPen, one: *const Litter.Mark, age: u32) void {
     const at = Glimpse.ground(one.at);
-    grave.pit(Glimpse.on_ground(pen, at), at, age, one.seed);
+    grave.pit(seen.ground_seen.earth(pen), at, age, one.seed);
     if (age < grave.throws_after) return;
-    grave.glow(bare_ground.shone(pen, at), at, age - grave.throws_after);
+    grave.glow(seen.ground_seen.light(pen, at), at, age - grave.throws_after);
 }
 
-fn shaded(clean: RowPen, one: *const Litter.Mark, age: u32) void {
+fn shaded(pen: anytype, one: *const Litter.Mark, age: u32) void {
     const at = Glimpse.ground(one.at);
-    const pen = Glimpse.on_ground(clean, at);
     const look = Glimpse.way_of(one.look);
     switch (one.what) {
         .pay => |count| coin.pay_shade(pen, at, one.up, count, look, age, one.seed),
         .spray => cut_spray.shade(pen, at, one.up, look, one.level, age, one.seed),
         .dropped => |how| coin.shade(pen, &upright.toss_of(one, how), age),
+        .plates => plates.shade(pen, &upright.plates_of(one), age),
         .thrown => cloak.thrown_shade(pen, &upright.pistol_of(one), age, one.seed),
         .grave => if (age >= grave.throws_after)
             grave.loot_shade(pen, &upright.dug(one), age - grave.throws_after),
@@ -127,9 +125,8 @@ fn shaded(clean: RowPen, one: *const Litter.Mark, age: u32) void {
     }
 }
 
-fn his_shades(seen: *const Glimpse, pen: RowPen) void {
+fn his_shades(seen: *const Glimpse, on: anytype) void {
     const blade = &seen.cutlass.blade;
-    const on = Glimpse.on_ground(pen, seen.feet);
     switch (blade.where) {
         .hand => {},
         .stuck => {

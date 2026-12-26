@@ -740,6 +740,42 @@ test "cutlass: a killed small one flies whole and breaks, falls apart, the last 
     }
 }
 
+test "cutlass: in water no grave opens, the last one falls apart like the rest" {
+    for ([_]flip.Side{ .bones, .skull }) |side| {
+        var game = duelist(3, .right);
+        test_util.feet_at(&game, test_util.open_sea());
+        stands(&game, .crab, 1, .{.{ 40, 0 }});
+        marks_all(&game);
+        game.mobs.hp[0] = 5;
+        game.mobs.shield[0].heat();
+        try thrown(&game, side);
+        var broken: usize = 0;
+        for (0..Throw.known + 120) |_| {
+            ticks(&game, .empty, 1);
+            broken = @max(broken, count_of(&game, .broken));
+            try t.expectEqual(0, count_of(&game, .grave));
+        }
+        try t.expect(broken == 1 and !game.mobs.alive(0));
+    }
+}
+
+test "cutlass: balls beat the banger's plates off it, off no other foe" {
+    for ([_]flip.Side{ .bones, .skull }) |side| for ([_]Kind{ .banger, .crab }) |kind| {
+        var game = duelist(3, .right);
+        stands(&game, kind, 1, .{.{ 40, 0 }});
+        marks_all(&game);
+        game.mobs.hp[0] = whole_hp;
+        try thrown(&game, side);
+        var most: usize = 0;
+        for (0..Throw.known + 120) |_| {
+            ticks(&game, .empty, 1);
+            most = @max(most, count_of(&game, .plates));
+        }
+        try t.expectEqual(kind == .banger, most > 0);
+        if (side == .skull and kind == .banger) try t.expect(most > 1);
+    };
+}
+
 test "cutlass: under a skull the last small one goes into the one grave, a big one never" {
     for ([_]bool{ false, true }) |late| for (1..4) |level| {
         var game = duelist(@intCast(level), .right);

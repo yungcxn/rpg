@@ -183,3 +183,26 @@ test "the skull burns whole, the dark one not at all, both fall to a dark heap" 
         try t.expect(last * 2 < shown.all);
     };
 }
+
+test "a man's shade and the skull's lie on the ground under them, as high as they hop" {
+    var page: Page = .{};
+    for (std.enums.values(pirate_crew_pack.Man)) |who| for ([_]bool{ false, true }) |left| {
+        var man: crew_weapon.Man = .{ .who = who, .level = 3, .move = .stand, .feet = feet };
+        man.left = left;
+        for ([_]f64{ 0, 4 }) |up| {
+            man.up = up;
+            page.px = @splat(@splat(0));
+            crew_weapon.shade(Page.Pen{ .page = &page }, man);
+            const lies = page.count();
+            try t.expect(lies.all > 20 and lies.burning == 0);
+            try t.expect(lies.low == feet[1] + 2);
+        }
+        man.gone = 1;
+        page.px = @splat(@splat(0));
+        crew_weapon.shade(Page.Pen{ .page = &page }, man);
+        try t.expectEqual(0, page.count().all);
+    };
+    page.px = @splat(@splat(0));
+    crew_weapon_skull.shade(Page.Pen{ .page = &page }, at(3, .fly, .right, 0, null));
+    try t.expect(page.count().low == feet[1] + 1);
+}

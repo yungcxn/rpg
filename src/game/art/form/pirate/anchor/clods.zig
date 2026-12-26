@@ -15,7 +15,7 @@ pub const Slab = struct { way: f64, high: f64 = 8, life: u32 = 30 };
 
 /// grass on top, earth on its side: it stands up, then sinks. `way` 1 or -1: it leans that way
 pub fn slab(pen: anytype, at: [2]f64, how: Slab, age: u32, seed: u32) void {
-    if (age > how.life) return;
+    if (age > how.life or !cyborg_ink.has_earth(pen, at)) return;
     var rolls: number.Rolls = .init(seed);
     const wide = rolls.whole(3, 4);
     const lean = how.way * rolls.between(0.35, 0.75);
@@ -109,6 +109,7 @@ pub fn torn_out(
     age: u32,
     seed: u32,
 ) void {
+    if (!cyborg_ink.has_earth(pen, at)) return;
     for ([_]f64{ -1.3, 0.6, 1.2 }, 0..) |side, i| {
         const half: u8 = if (side > 0) 3 else 2;
         const from: [2]f64 = .{ at[0] + side * 6, at[1] + 1 };
@@ -254,7 +255,7 @@ pub const dust_life = 8;
 
 /// grass and earth swept off low, torn from its foot; `way` 1: it goes to the left of `at`
 pub fn dust(on: anytype, at: [2]f64, size: f64, way: f64, age: u32, seed: u32) void {
-    if (age >= dust_life) return;
+    if (age >= dust_life or !cyborg_ink.has_earth(on, at)) return;
     const pen = cyborg_ink.in_light(on, &.{});
     var rolls: number.Rolls = .init(seed);
     const torn = rolls.below(99);

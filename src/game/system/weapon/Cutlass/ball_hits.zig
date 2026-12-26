@@ -333,6 +333,17 @@ pub fn shoves(state: *Cutlass, context: Context) void {
     }
 }
 
+/// the banger's plates fly off it, `way` the ball's
+pub fn sheds(state: *Cutlass, scene: Scene, i: usize, at: Flip.Spot, way: [2]f32, count: u2) void {
+    if (scene.mobs.kind[i] != .banger) return;
+    state.leaves(scene, 0, .{
+        .what = .{ .plates = count },
+        .at = at.at,
+        .up = at.up,
+        .look = SheetStrip.facing(way),
+    });
+}
+
 /// the x tears open and pays
 pub fn opens(
     state: *Cutlass,

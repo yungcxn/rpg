@@ -13,6 +13,7 @@ const lighting = @import("../world/lighting.zig");
 const recipe = @import("recipe");
 const class = @import("../fight/class.zig");
 const Game = @import("../Game.zig");
+const Mobs = @import("../entity/Mobs.zig");
 const mob_kind = @import("../entity/mob/kind.zig");
 const entity_mob = @import("../entity/mob.zig");
 const game_item = @import("../item.zig");
@@ -69,6 +70,20 @@ pub fn still(game: *Game, i: usize) void {
 pub fn feet_at(game: *Game, at: @Vector(2, i32)) void {
     game.player.place(at);
     game.player.place(at + at - game.player.feet_middle());
+}
+
+/// shallow water all round, for `feet_at`
+pub fn open_sea() @Vector(2, i32) {
+    const grids = game_overworld.grids;
+    const w = world_grid.w;
+    outer: for (w * 4..grids.high.len - w * 4) |i| {
+        if (i % w < 4 or i % w > w - 10) continue;
+        for (0..9) |x| {
+            if (!grids.shallow.isSet(i + x) or grids.solid.isSet(i + x)) continue :outer;
+        }
+        return Mobs.tile_mid(.{ @intCast(i % w), @intCast(i / w) });
+    }
+    unreachable;
 }
 
 pub fn until_lunge(game: *Game) void {

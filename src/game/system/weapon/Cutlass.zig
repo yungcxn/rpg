@@ -343,7 +343,7 @@ pub fn leaves(self: *Cutlass, scene: Scene, wait: u32, one: Litter.Mark) void {
     var left = one;
     left.level = scene.player.gain + 1;
     const own = switch (one.what) {
-        .thrown => true,
+        .thrown, .plates => true,
         .dropped => |how| how == .struck,
         .bark, .bolt, .bite, .scar, .part, .spray, .split, .pay, .grave => false,
         .broken, .gold, .gust, .earth => false,

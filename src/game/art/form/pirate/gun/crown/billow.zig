@@ -16,7 +16,7 @@ const top = -20;
 /// `size` 4 to 12, about how high they stand; `way`: 1 one of them rolls back to the left of it, -1
 /// to the right, up to 9 as fast
 pub fn draw(on: anytype, at: [2]f64, size: f64, way: f64, age: u32) void {
-    if (age >= life) return;
+    if (age >= life or !cyborg_ink.has_earth(on, at)) return;
     const pen = cyborg_ink.in_light(on, &.{});
     const time: f64 = @floatFromInt(age);
     const share = time * (1.0 / 21.0);

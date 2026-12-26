@@ -10,7 +10,26 @@ const scraps_shape = @import("../../flag/Scraps/shape.zig");
 const Color = palette.Color;
 
 /// water flies as long drops, spray as specks; weed is the sea's own green, turf the ground's
-pub const Kind = enum { spark, ember, goo, steel, dirt, turf, rust, water, spray, weed, silk };
+pub const Kind = enum {
+    spark,
+    ember,
+    goo,
+    steel,
+    dirt,
+    turf,
+    rust,
+    water,
+    spray,
+    weed,
+    silk,
+
+    fn is_of_earth(kind: Kind) bool {
+        return switch (kind) {
+            .dirt, .turf => true,
+            .spark, .ember, .goo, .steel, .rust, .water, .spray, .weed, .silk => false,
+        };
+    }
+};
 
 /// `count` of them round `look`, all from `up` over the place
 pub const Throw = struct {
@@ -129,6 +148,7 @@ pub fn part_seed(seed: u32, index: u32) u32 {
 pub fn draw(on: anytype, at: [2]f64, how: Throw, which: Which, steps: u32, seed: u32) void {
     // more than its life in the air and then its rest none is there
     if (@as(f64, @floatFromInt(steps -| how.rest)) > how.life * 1.2 + 1) return;
+    if (how.kind.is_of_earth() and !cyborg_ink.has_earth(on, at)) return;
     const pen = if (makes.getPtrConst(how.kind).burns) on else cyborg_ink.in_light(on, &.{});
     var rolls: number.Rolls = .init(seed);
     const part = how.fan / @as(f64, @floatFromInt(how.count));

@@ -1,8 +1,8 @@
-"""Dust, round 3 (chapter 1): Low Tide as he picked it, px for px in play; while he stands or walks a few threads of dust stand up out of it and one or two crumbs of turf hang. m1 a little, m2 a little more, old the tide of round 2. what stands: tide_stand.py"""
+"""Dust, round 3 (chapter 1): Low Tide as he picked it, px for px in play; while he stands or walks a few threads of dust stand up out of it and one or two crumbs of turf hang. m1 clods only (his pick, page three), m2 a little more, old the tide of round 2. what stands: tide_stand.py"""
 import aura, aura_moves, aura_feet
 from aura import *
 from tide_stand import Low, More
-MIX = dict(old=aura_feet.Tide, m1=Low, m2=More); PICK = 'm2'
+MIX = dict(old=aura_feet.Tide, m1=Low, m2=More); PICK = 'm1'
 def with_(mix, fn):                                 # the same film, another thing round his feet
     def go(L):
         was = AURA['b']; AURA['b'] = MIX[mix]

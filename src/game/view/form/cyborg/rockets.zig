@@ -9,6 +9,7 @@ const GameView = @import("../../../View.zig");
 const Layer = @import("../../fight/Layer.zig");
 const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
+const cell = @import("engine:sheet/cell.zig");
 const layout = @import("engine:shader/layout.zig");
 const Scratch = @import("../../../art/form/cyborg/Scratch.zig");
 const Loom = @import("../../../art/form/cyborg/rockets/Loom.zig");
@@ -64,7 +65,7 @@ fn paint(purse: *Purse, game: *const Game, body: ?layout.Sprite, feet_key: f32) 
 
 /// a small foe thrown over by one is off the ground
 pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
-    sprite.y -= @round(game.runs.rockets.tosses.height(i, game.tick));
+    sprite.* = cell.off_ground(sprite.*, game.runs.rockets.tosses.height(i, game.tick));
 }
 
 const ground_most = 230;

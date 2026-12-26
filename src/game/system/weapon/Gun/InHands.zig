@@ -29,6 +29,8 @@ one: player_form_pirate.Shown,
 const fresh_ticks = barrel.fresh_frames * 2;
 // facing a side the turn's four bodies hold it a little towards us or away
 const turn_long = [4]f64{ 0.81, 0.96, 0.99, 0.8 };
+// his hem hangs this many px over his soles
+const hem_px = 2;
 // px of its length the field shows as it points up or down
 const pitched = 0.62;
 // degrees it turns with a slant leap, were that leap straight up or down
@@ -51,6 +53,9 @@ pub const soles_px = 4;
 
 /// where a shot begins: the place on the field, the height over it
 pub const Mouth = struct { at: [2]f32, up: f32 };
+
+// px over the ground a shot leaves at, however low its mouth hangs
+const lowest = 1;
 
 /// null: he has none, or his body as drawn holds it already
 pub fn of(player: *const Player, gun: *const Gun, tick: u32) ?InHands {
@@ -77,6 +82,8 @@ pub fn of(player: *const Player, gun: *const Gun, tick: u32) ?InHands {
     const foreshortened = grip.long != 1 and !stands_on;
     const free = behind_him or one.move == .turn or foreshortened;
     const carried = side and apart == null and !behind_him and one.move != .turn;
+    const kicks_down = one.dir == .up and foreshortened and !behind_him;
+    const over_hem = feet[1] - lift - hem_px - hand[1];
     return .{
         .gun = .{
             .level = player_form_pirate.level(player),
@@ -91,6 +98,7 @@ pub fn of(player: *const Player, gun: *const Gun, tick: u32) ?InHands {
             .t = tick / 2,
             .soles = if (free) null else feet[1] + stands_px,
             .tail = !carried,
+            .rear = if (kicks_down) @max(over_hem, 0) else std.math.inf(f64),
             .hangs = side and behind_him,
         },
         .fist = fist,
@@ -229,10 +237,11 @@ pub fn mouth(held: InHands) Mouth {
         .up => -pitched,
         .down => pitched,
     };
-    const hand = held.gun.hand;
+    const out: f32 = @floatCast(held.gun.length() * way);
+    // however a shot kicks it, its fire is on the mouth as it is drawn
     return .{
-        .at = .{ @floatCast(hand[0]), field + @as(f32, @floatCast(held.gun.length() * way)) },
-        .up = @max(1, y - @as(f32, @floatCast(hand[1]))),
+        .at = .{ @floatCast(held.gun.hand[0]), field + out },
+        .up = @max(lowest, y + out - @as(f32, @floatCast(end[1]))),
     };
 }
 
@@ -333,4 +342,28 @@ test "held: down the field a shot shows its jaws all through" {
             }
         }
     }
+}
+
+test "held: up or down the field its fire is on its mouth, no breech hangs under his hem" {
+    const t = std.testing;
+    const test_gun = @import("../test_gun.zig");
+    for ([_]SheetStrip.Dir{ .up, .down }) |dir| for (1..4) |level| {
+        var game = test_gun.gunner(@intCast(level));
+        const player = &game.player;
+        player.dir = dir;
+        player.set_mode(.attack);
+        for ([_]@TypeOf(player.move){ .light4, fight_form_pirate_gun.braced }) |move| {
+            player.move = move;
+            for (0..60) |tick| {
+                player.mode_ticks = @intCast(tick);
+                const held = InHands.of(player, &game.runs.gun, game.tick).?;
+                const end = barrel.mouth(held.gun);
+                const leaves = held.mouth();
+                const seen = leaves.at[1] + soles_px - leaves.up;
+                if (leaves.up > lowest) try t.expectApproxEqAbs(end[1], seen, 0.01);
+                const hem = held.feet[1] - held.lift;
+                if (dir == .up) try t.expect(held.gun.hand[1] + held.gun.rear < hem);
+            }
+        }
+    };
 }

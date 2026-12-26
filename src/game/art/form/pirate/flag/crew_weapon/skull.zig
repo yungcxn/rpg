@@ -39,6 +39,23 @@ pub fn draw(pen: anytype, scratch: *Scratch, skull: Head) void {
     if (dark) body(cyborg_ink.in_light(pen, &.{}), skull, frame) else body(pen, skull, frame);
 }
 
+/// what it shades, flat on the ground under it
+pub fn shade(pen: anytype, skull: Head) void {
+    const wide = ([3]f64{ 5, 6, 7 })[skull.level - 1];
+    const light = cyborg_ink.in_light(pen, &.{});
+    for ([3]f64{ -1, 0, 1 }) |down| {
+        // of an oval 1.8 px high to each side
+        const share = down / 1.8;
+        const reach = @floor(wide * @sqrt(1 - share * share));
+        var x = -reach;
+        while (x <= reach) : (x += 1) light.put(
+            number.half_even(skull.feet[0]) + x,
+            number.half_even(skull.feet[1]) + down,
+            .green,
+        );
+    }
+}
+
 fn body(pen: anytype, skull: Head, frame: usize) void {
     var px: stored.Px = undefined;
     px.read(pirate_crew_pack.table.body[frame], pirate_crew_pack.table.foot[frame]);

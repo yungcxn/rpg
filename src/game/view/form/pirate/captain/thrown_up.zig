@@ -7,7 +7,6 @@ const cull = @import("engine:cull.zig");
 const number = @import("../../../../art/base/number.zig");
 const view_mob = @import("../../../mob.zig");
 const RowPen = @import("../RowPen.zig");
-const bare_ground = @import("../bare_ground.zig");
 const Lookout = @import("Lookout.zig");
 const in_his_hands = @import("in_his_hands.zig");
 const Arms = @import("../../../../system/weapon/Captain/Arms.zig");
@@ -152,7 +151,7 @@ fn gather(seen: *const Lookout, parts: *std.ArrayList(Part)) void {
         const run: Run = .{ .shot = shot, .age = age };
         const ground = shot.ball.at(@min(age, shot.ball.life() - 1)).ground;
         const line = ground[1];
-        if (!seen.is_wet(ground)) parts.appendAssumeCapacity(.{
+        parts.appendAssumeCapacity(.{
             .line = line + crumbs.nearer,
             .what = .{ .earth = run },
         });
@@ -216,7 +215,7 @@ fn line_of(seen: *const Lookout, arm: *const Arms.Arm) f64 {
 
 fn draw(clean: RowPen, seen: *const Lookout, part: *const Part) void {
     switch (part.what) {
-        .mark => |half| stands(clean, &half),
+        .mark => |half| stands(seen, clean, &half),
         .arm => |arm| {
             var kraken = arm.kraken;
             kraken.at[1] += Lookout.soles_px;
@@ -224,7 +223,10 @@ fn draw(clean: RowPen, seen: *const Lookout, part: *const Part) void {
         },
         .bands => |hold| shackle.draw(clean, hold, seen.t()),
         .ball => |run| broadside.draw(clean, run.shot.ball, run.age),
-        .earth => |run| broadside.earth(clean, run.shot.ball, .flying, run.age, run.shot.seed),
+        .earth => |run| {
+            const pen = seen.ground_seen.stands(clean, run.shot.ball.to);
+            broadside.earth(pen, run.shot.ball, .flying, run.age, run.shot.seed);
+        },
         .flames => {
             const patch = seen.captain.patch_there() orelse return;
             patch.flames(Lower(RowPen){ .pen = clean });
@@ -233,7 +235,8 @@ fn draw(clean: RowPen, seen: *const Lookout, part: *const Part) void {
         .stamps => |stamp| for ([2]f64{ -1, 1 }, 0..) |way, side| {
             const at: [2]f64 = .{ seen.feet[0] + 6 * way, seen.feet[1] };
             const seed = crumbs.part_seed(stamp.seed, @intCast(side));
-            clods.dust(clean, at, stamp.size, way, stamp.age, seed);
+            const pen = seen.ground_seen.stands(clean, at);
+            clods.dust(pen, at, stamp.size, way, stamp.age, seed);
         },
     }
 }
@@ -249,12 +252,12 @@ fn Lower(comptime Pen: type) type {
     };
 }
 
-fn stands(clean: RowPen, half: *const Half) void {
+fn stands(seen: *const Lookout, clean: RowPen, half: *const Half) void {
     const mark = half.mark;
     const age = half.age;
     const at = Lookout.ground(mark.at);
     const seed = mark.seed;
-    const pen = bare_ground.on(clean, at);
+    const pen = seen.ground_seen.stands(clean, at);
     switch (mark.kind) {
         .spit => {
             const own = blow(mark);

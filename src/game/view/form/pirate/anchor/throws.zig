@@ -4,7 +4,6 @@ const std = @import("std");
 const trig = @import("engine:trig.zig");
 const layout = @import("engine:shader/layout.zig");
 const RowPen = @import("../RowPen.zig");
-const bare_ground = @import("../bare_ground.zig");
 const Sighting = @import("Sighting.zig");
 const Breaks = @import("../../../../system/weapon/Anchor/Breaks.zig");
 const crumbs = @import("../../../../art/form/pirate/gun/piece/crumbs.zig");
@@ -134,7 +133,12 @@ fn draw(clean: RowPen, seen: *const Sighting, part: *const Part) void {
     const age = part.age;
     const at = Sighting.ground(mark.at);
     const seed = mark.seed;
-    const pen = bare_ground.on(clean, at);
+    const ground = seen.ground_seen;
+    const pen = switch (mark.kind) {
+        .column, .splash => ground.wells(clean, at),
+        .hole, .slab, .dirt, .dust, .strike => ground.stands(clean, at),
+        .scrap, .links, .wreck, .shock => ground.stands(clean, at),
+    };
     switch (mark.kind) {
         .hole => hole.draw(pen, at, crater(mark), switch (part.half) {
             .behind => .{ .behind = at[1] },
@@ -244,7 +248,7 @@ pub fn hull(mark: *const Mark, age: u32, t: u32) wreck.Hull {
 }
 
 /// what a jerk of the chain throws up at the hump, what his heels push off
-pub fn dirt(pen: RowPen, mark: *const Mark, which: crumbs.Which, age: u32) void {
+pub fn dirt(pen: anytype, mark: *const Mark, which: crumbs.Which, age: u32) void {
     const at_hump = mark.up > 3;
     crumbs.draw(pen, Sighting.ground(mark.at), .{
         .kind = if (mark.stage < 2) .dirt else .water,

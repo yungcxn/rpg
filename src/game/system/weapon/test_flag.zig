@@ -143,6 +143,22 @@ test "light held he runs, no farther than he may, and stands" {
     }
 }
 
+test "running and climbing out he and his men throw up turf, in water none" {
+    for ([_]bool{ false, true }) |in_water| {
+        var game = pirate(3);
+        game.mobs.n = 0;
+        if (in_water) test_util.feet_at(&game, test_util.open_sea());
+        const scraps = &game.runs.flag.colours.scraps;
+        var turf: usize = 0;
+        for (0..60) |_| {
+            game.vitals.stamina = (health.Vitals{}).stamina;
+            game.step(attack);
+            for (scraps.items[0..scraps.len]) |*scrap| turf += @intFromBool(scrap.kind == .turf);
+        }
+        try t.expectEqual(!in_water, turf > 0);
+    }
+}
+
 test "a foe turns to the man beside it and one strike sends him off" {
     var game = pirate(1);
     const crew = &game.runs.flag.crew;

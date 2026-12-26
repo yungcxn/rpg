@@ -3,14 +3,13 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
-const palette = @import("palette");
 const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const Glimpse = @import("Glimpse.zig");
 const Game = @import("../../../../Game.zig");
 const Layer = @import("../../../fight/Layer.zig");
 const view_mob = @import("../../../mob.zig");
-const bare_ground = @import("../bare_ground.zig");
+const pressed_body = @import("../pressed_body.zig");
 const number = @import("../../../../art/base/number.zig");
 const BodyPx = @import("../../../../art/base/BodyPx.zig");
 const entity_mob = @import("../../../../entity/mob.zig");
@@ -19,7 +18,6 @@ const Brands = @import("../../../../system/weapon/Cutlass/Brands.zig");
 const mark = @import("../../../../art/form/pirate/pistol/mark.zig");
 const Blaze = @import("../../../../art/form/pirate/pistol/Blaze.zig");
 const quarters = @import("../../../../art/form/pirate/pistol/quarters.zig");
-const underfoot = @import("../../../../art/form/pirate/pistol/underfoot.zig");
 
 // over the foe and his wounds, under what strikes him
 const over = 1;
@@ -206,34 +204,8 @@ pub fn squashed(
     const size: layout.Size = @bitCast(sprite.size);
     if (high == 1 or size.second_page or view_mob.skins(game, i, &skins) > 0) return false;
 
-    const body: BodyPx = .of(sprite);
-    const shown: layout.Cell = @bitCast(sprite.cell);
-    const map = palette.map_of(@fromBackingInt(@intCast(shown.tint)));
-    const feet = body.h - @as(usize, @intCast(@max(0, size.feet_up)));
-    const middle = @as(f64, @floatFromInt(body.w)) / 2 + size.feet_x;
-    const wide = 2 - high;
     var layer: Layer = undefined;
-    const at = [2]f64{ body.corner[0] + middle, body.corner[1] + @as(f64, @floatFromInt(feet)) };
-    layer.begin(.{
-        @floatCast(at[0] - layout.max_art[0] / 2),
-        @floatCast(at[1] - layout.max_art[1] / 2),
-    });
-    // drawn so he throws no shadow of the sun
-    underfoot.oval(bare_ground.on(layer.pen(), .{ at[0], key }), .{ at[0], key }, 7);
-    const pen = layer.lit_pen();
-    const across = @ceil(middle * wide);
-    var up: f64 = 1;
-    while (up <= @ceil(@as(f64, @floatFromInt(feet)) * high)) : (up += 1) {
-        const row = @as(f64, @floatFromInt(feet)) - @max(1, number.half_even(up / high));
-        if (row < 0) continue;
-        var x = -across;
-        while (x < across) : (x += 1) {
-            const column = middle + number.half_even((x + 0.5) / wide - 0.5);
-            if (column < 0 or column >= @as(f64, @floatFromInt(body.w))) continue;
-            const color = body.at(@intFromFloat(column), @intFromFloat(row));
-            if (color != .clear) pen.put(at[0] + x, at[1] - up, map[@backingInt(color)]);
-        }
-    }
+    pressed_body.lay(&layer, game, sprite, size, .{ .high = high }, key);
     layer.put(sorted, key);
     return true;
 }

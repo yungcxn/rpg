@@ -113,7 +113,7 @@ fn grain_of(seed: u32) u32 {
 /// a crown of torn jets, each on its own arc, turf on their tips; it stands on the ground a px
 /// nearer to us than `at`
 pub fn jets(on: anytype, at: [2]f64, blow: Blow, age: u32, seed: u32) void {
-    if (age >= jets_life) return;
+    if (age >= jets_life or !cyborg_ink.has_earth(on, at)) return;
     const grain = grain_of(seed);
     const root = @sqrt(blow.size);
     const time = cyborg_ink.float(age + 1);

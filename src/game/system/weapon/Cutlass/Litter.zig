@@ -12,6 +12,7 @@ const split = @import("../../../art/form/pirate/pistol/split.zig");
 const coin = @import("../../../art/form/pirate/pistol/coin.zig");
 const flip = @import("../../../art/form/pirate/pistol/flip.zig");
 const grave = @import("../../../art/form/pirate/pistol/grave.zig");
+const plates = @import("../../../art/form/pirate/pistol/plates.zig");
 const quarters = @import("../../../art/form/pirate/pistol/quarters.zig");
 const cloak = @import("../../../art/form/pirate/pistol/cloak.zig");
 const gust = @import("../../../art/form/pirate/pistol/gust.zig");
@@ -60,6 +61,8 @@ pub const What = union(enum) {
     grave,
     /// a small foe its ball killed: dark for a moment, then apart along the x or into the grave
     broken: struct { mob: entity_mob.Kind, dir: SheetStrip.Dir, sinks: bool = false },
+    /// off the banger, so many; `look` the way of the shot
+    plates: u2,
     /// an empty pistol thrown away; `at` his feet, `look` the way of that arm
     thrown: struct { hand: u1, beat: u16 },
     /// the coin leaves without deciding: bones, or struck; `look` his, or that of the blow
@@ -86,6 +89,7 @@ pub const What = union(enum) {
                 quarters.sinks_after + quarters.sink_life
             else
                 quarters.whole_for + quarters.life,
+            .plates => plates.life,
             .thrown => cloak.thrown_life,
             .dropped => dropped_life,
             .gold => flip.gold_life,

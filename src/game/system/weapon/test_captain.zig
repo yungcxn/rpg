@@ -9,7 +9,6 @@ const Game = @import("../../Game.zig");
 const Action = @import("../../input/control.zig").Action;
 const Actions = @import("../../input/control.zig").Actions;
 const Kind = @import("../../entity/mob.zig").Kind;
-const Mobs = @import("../../entity/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
 const fight_form_pirate_captain = @import("../../fight/form/pirate/captain.zig");
 const health = @import("../../player/health.zig");
@@ -851,7 +850,7 @@ test "captain: no arm in a wall nor in water, the ball falls all the same" {
             const off = @Vector(2, i32){ @intCast(x), @as(i32, @intCast(y)) - 2 } * tile;
             game.solid.set(game_overworld.tile_index(him + off));
         };
-        if (!walls) test_util.feet_at(&game, open_sea());
+        if (!walls) test_util.feet_at(&game, test_util.open_sea());
         ticks(&game, attack, 1);
         try until(&game, .empty, .light1, 12);
         try t.expectEqual(3, balls(&game, .stab) + balls(&game, .small));
@@ -866,21 +865,6 @@ test "captain: no arm in a wall nor in water, the ball falls all the same" {
         if (!walls) for (&game.runs.captain.marks.list) |*mark|
             try t.expect(!mark.live or !mark.kind.is_of_earth());
     }
-}
-
-// shallow water all round, he stands in it
-fn open_sea() @Vector(2, i32) {
-    const world_grid = @import("../../world/grid.zig");
-    const shallow = &game_overworld.grids.shallow;
-    const w = world_grid.w;
-    outer: for (w * 4..game_overworld.grids.high.len - w * 4) |i| {
-        if (i % w < 4 or i % w > w - 10) continue;
-        for (0..9) |x| if (!shallow.isSet(i + x) or game_overworld.grids.solid.isSet(i + x)) {
-            continue :outer;
-        };
-        return Mobs.tile_mid(.{ @intCast(i % w), @intCast(i / w) });
-    }
-    unreachable;
 }
 
 test "captain: who is nearer than 40 px is thrown away from him, wherever the blow fell" {

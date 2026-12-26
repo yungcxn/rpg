@@ -83,7 +83,7 @@ fn stands_stuck(seen: *const Glimpse) void {
     const stuck = upright.stuck_of(seen);
     const pen = seen.begin();
     stuck.draw(pen, seen.since(blade.since), seen.t());
-    stuck.mound(Glimpse.on_ground(pen, stuck.at));
+    stuck.mound(seen.ground_seen.stands(pen, stuck.at));
     seen.put(stuck.at[1] - stuck_px);
 }
 
@@ -186,7 +186,7 @@ pub fn lights(game: *const Game, sun: [3]f32, out: []layout.Light) usize {
                 .height = 2,
             }),
             .bolt, .bite, .scar, .part, .spray, .split, .pay, .broken, .thrown => {},
-            .dropped, .gold, .gust, .earth => {},
+            .plates, .dropped, .gold, .gust, .earth => {},
         }
     }
     if (cutlass.flip) |*thrown| if (thrown.side == .skull) {

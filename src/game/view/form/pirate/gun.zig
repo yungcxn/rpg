@@ -12,7 +12,7 @@ const GameView = @import("../../../View.zig");
 const Player = @import("../../../Player.zig");
 const Layer = @import("../../fight/Layer.zig");
 const blink = @import("../../blink.zig");
-const bare_ground = @import("bare_ground.zig");
+const Ground = @import("Ground.zig");
 const hand = @import("hand.zig");
 const Gun = @import("../../../system/weapon/Gun.zig");
 const InHands = @import("../../../system/weapon/Gun/InHands.zig");
@@ -55,6 +55,7 @@ pub const Seen = struct {
     layer: *Layer,
     gun: *const Gun,
     player: *const Player,
+    ground: Ground,
     // he does not blink away
     bodied: bool,
     held: ?InHands,
@@ -82,6 +83,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
         .layer = &layer,
         .gun = gun,
         .player = player,
+        .ground = .of(game, cam),
         .bodied = bodied,
         .held = if (bodied) InHands.of(player, gun, game.tick) else null,
         .cam = cam,
@@ -95,7 +97,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     for (&gun.shots.list) |*shot| if (shot.live) flying(seen, shot);
     if (gun.stand) |*stand| for ([_]ride.Side{ .behind, .before }) |side| {
         const at = ground(stand.at);
-        const pen = bare_ground.on(seen.begin(), at);
+        const pen = seen.ground.stands(seen.begin(), at);
         ride.stands(pen, at, stand.shown(game.tick), side, stand.bit);
         seen.put(at[1] + if (side == .behind) 2 * behind else over_him);
     };
@@ -221,20 +223,20 @@ fn on_ground(seen: Seen) void {
     const pen = seen.layer.pen();
     const gun = seen.gun;
     for (&gun.marks.list) |*mark| if (mark.age(seen.tick)) |age| {
-        lying(pen, mark, age);
+        lying(seen, mark, age);
     };
     if (gun.stand) |*stand| {
         const at = ground(stand.at);
-        ride.lies(bare_ground.on(pen, at), at, stand.shown(seen.tick), stand.bit);
+        ride.lies(seen.ground.earth(pen), at, stand.shown(seen.tick), stand.bit);
     }
-    if (seen.bodied) lies_flat(pen, seen.player);
+    if (seen.bodied) lies_flat(seen.ground.shade(pen), seen.player);
     const held = seen.held orelse return;
     const hangs_out = InHands.lies_back(held.one) and held.one.dir != .down;
-    if (hangs_out) barrel.shadow(bare_ground.on(pen, held.feet), held.gun, held.feet);
+    if (hangs_out) barrel.shadow(seen.ground.shade(pen), held.gun, held.feet);
 }
 
 // up or down the field he lies on it in the air: his whole shape is his shadow
-fn lies_flat(pen: Layer.Pen, player: *const Player) void {
+fn lies_flat(pen: anytype, player: *const Player) void {
     if (player.mode != .attack or player.move != .heavy) return;
     const one = player_form_pirate.shown(player);
     if (player_form_pirate.gripped(player, one) != null) return;
@@ -244,15 +246,15 @@ fn lies_flat(pen: Layer.Pen, player: *const Player) void {
     const shade = comptime @as([16]palette.Color, @splat(.green));
     var px: stored.Px = undefined;
     px.read(pirate_pack.table.body[one.frame()], pirate_pack.table.foot[one.frame()]);
-    const over = scraps_shape.spot(bare_ground.on(pen, at), .{ at[0], at[1] + nearer });
+    const over = scraps_shape.spot(pen, .{ at[0], at[1] + nearer });
     px.draw(over.in_light(&.{}), &shade, -body_rows, body_rows);
 }
 
 // flat on the grass, under all that stands
-fn lying(clean: Layer.Pen, mark: *const Marks.Mark, age: u32) void {
+fn lying(seen: Seen, mark: *const Marks.Mark, age: u32) void {
     const at = ground(mark.at);
-    const pen = bare_ground.on(clean, at);
-    const shone = bare_ground.shone(clean, at);
+    const pen = seen.ground.earth(seen.layer.pen());
+    const shone = seen.ground.light(seen.layer.pen(), at);
     const look = wide(mark.look);
     const seed = mark.seed;
     switch (mark.kind) {
@@ -289,7 +291,7 @@ pub fn standing(seen: Seen, mark: *const Marks.Mark, age: u32) void {
     const look = wide(mark.look);
     const seed = mark.seed;
     if (!stands(mark, age)) return;
-    const pen = bare_ground.on(seen.begin(), at);
+    const pen = seen.ground.stands(seen.begin(), at);
     var key = at[1] + over_him;
     switch (mark.kind) {
         .blast => {
@@ -453,7 +455,7 @@ fn under_him(seen: Seen, lies: leap_fire.Lying) leap_fire.Lying {
 
 fn flying(seen: Seen, shot: *const Salvo.Shot) void {
     const at = ground(shot.at);
-    const pen = bare_ground.on(seen.begin(), at);
+    const pen = seen.ground.stands(seen.begin(), at);
     const look = wide(shot.way);
     const level = shot.gain + 1;
     const age = shot.age / 2;

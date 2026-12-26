@@ -138,7 +138,7 @@ pub fn add(
 /// a small foe thrown up is off the ground
 pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
     const runs = &game.runs;
-    sprite.y -= @round(@max(
+    sprite.* = cell.off_ground(sprite.*, @max(
         runs.jaw.lifts.height(i, game.tick),
         runs.tree.lifts.height(i, game.tick),
         runs.bone.height(i, game.tick),
@@ -251,4 +251,26 @@ test "he keeps his own colours from dusk on, by day the light falls on him" {
     const lit: layout.Sprite = .{ .x = 0, .y = 0, .cell = 0, .size = 0 };
     try std.testing.expectEqual(lit, by_night(lit, 12));
     try std.testing.expectEqual(cell.unlit(lit), by_night(lit, 23));
+}
+
+test "a foe thrown up by him, or by the cyborg, leaves its shadow on the ground" {
+    const t = std.testing;
+    const cull = @import("engine:cull.zig");
+    var game = Game.init_plain();
+    const size: u32 = @bitCast(layout.Size{});
+    const stood: layout.Sprite = .{ .x = 40, .y = 60, .cell = 0, .size = size };
+    game.runs.jaw.lifts.up(2, game.tick, 20, 20);
+    game.runs.rockets.tosses.list[0] = .{ .live = true, .mob = 2, .up = 20, .ticks = 20 };
+    game.statuses.spin.whirls[3].perch = 9;
+    game.tick += 10;
+    for ([_]*const fn (*const Game, usize, *layout.Sprite) void{
+        lift,
+        @import("cyborg/rockets.zig").lift,
+        @import("cyborg/drill.zig").lift,
+    }) |raise| {
+        var thrown = stood;
+        raise(&game, 2, &thrown);
+        try t.expect(thrown.y < stood.y);
+        try t.expectEqual(cull.feet(stood), cull.feet(thrown));
+    }
 }
