@@ -5,6 +5,7 @@ const Game = @import("../../../Game.zig");
 const Layer = @import("../../fight/Layer.zig");
 const Player = @import("../../../Player.zig");
 const player_look = @import("../../../player/look.zig");
+const player_form_cyborg = @import("../../../player/form/cyborg.zig");
 const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const cell = @import("engine:sheet/cell.zig");
@@ -14,7 +15,7 @@ const palette = @import("palette");
 const Punch = @import("../../../system/weapon/Punch.zig");
 const load = @import("../../../fight/form/cyborg/load.zig");
 const arm_band = @import("../../../art/form/cyborg/arm_band.zig");
-const base_sheet = @import("../../../art/base/sheet.zig");
+const WornPx = @import("../../../art/form/cyborg/WornPx.zig");
 const cyborg_ink = @import("../../../art/form/cyborg/ink.zig");
 const Scratch = @import("../../../art/form/cyborg/Scratch.zig");
 const art_form_cyborg_punch = @import("../../../art/form/cyborg/punch.zig");
@@ -57,7 +58,7 @@ pub fn add(
     // what stands behind him
     air_behind(layer.pen(), &scratch, punch, game.tick);
     scratch.begin(.{ feet[0] - window / 2, feet[1] - window / 2 }, .{ window, window });
-    const arm: ?Arm = if (move) |now| .of(now, f, feet, player.dir, player.gain) else null;
+    const arm: ?Arm = if (move) |now| .of(now, f, feet, player) else null;
     if (arm) |shown| if (shown.behind and !gone) shown.draw(layer.pen(), &scratch);
     layer.put(sorted, feet_key - over_body);
 
@@ -66,7 +67,7 @@ pub fn add(
     if (arm) |shown| {
         if (now_ram(move)) |stage| swing(layer.pen(), &scratch, feet, stage, f, player.dir);
         if (!shown.behind and !gone) shown.draw(layer.pen(), &scratch);
-        if (shown.head_over and !gone) head(layer.pen(), body, player.dir, shown.spot);
+        if (shown.head_over and !gone) head(layer.pen(), player, body, shown.spot);
     } else if (player_look.loading(player) != null and !gone) {
         raised(layer.pen(), &scratch, player, body);
     }
@@ -139,14 +140,15 @@ const Arm = struct {
     floor: f64,
     // the light on his fist, 0 none
     light: usize,
+    upper_arm: *const [2]palette.Color,
 
     fn of(
         move: stance.Move,
         f: usize,
         feet: [2]f64,
-        dir: SheetStrip.Dir,
-        gain: usize,
+        player: *const Player,
     ) Arm {
+        const dir = player.dir;
         const now = stance.moment(move, f);
         const spot = art_form_cyborg_punch.spot_of(move, now.beat);
         var joint = stance.joints(now, spot, dir);
@@ -164,9 +166,10 @@ const Arm = struct {
             .spot = spot,
             .aim = if (level) hand_grip.turned(dir, 0) else aim_of(joint),
             .behind = hides,
+            .upper_arm = upper_arm(player),
             .light = switch (move) {
                 .ram => |stage| if (f < stance.rows[stage].recoil) stage else 0,
-                .gut => if (f < stance.gut.wrench) gut_lights[@min(gain, 2)] else 0,
+                .gut => if (f < stance.gut.wrench) gut_lights[@min(player.gain, 2)] else 0,
             },
             .head_over = !hides and is_side(dir) and now.beat != .settle,
             .floor = if (is_side(dir)) feet[1] else feet[1] + window,
@@ -184,6 +187,7 @@ const Arm = struct {
         var plates: [6]sleeve.Plate = undefined;
         const wide = opened(arm.now, stage);
         sleeve.draw(pen, scratch, arm.joint, .{
+            .upper_arm = arm.upper_arm,
             .slid = slid(arm.now, stage),
             .size = if (beat == .last and stage >= 2) 1.2 else 1,
             .plates = if (arm.move == .gut)
@@ -202,6 +206,10 @@ const Arm = struct {
         });
     }
 };
+
+fn upper_arm(player: *const Player) *const [2]palette.Color {
+    return &sleeve.upper_arms[player_form_cyborg.body_level(player) - 1];
+}
 
 fn now_ram(move: ?stance.Move) ?u3 {
     return switch (move orelse return null) {
@@ -292,23 +300,22 @@ fn opened(now: stance.Moment, stage: usize) f64 {
 }
 
 // his head once more over sleeve and light: he looks at what he strikes
-fn head(on: anytype, body: layout.Sprite, dir: SheetStrip.Dir, spot: usize) void {
+fn head(on: anytype, player: *const Player, body: layout.Sprite, spot: usize) void {
     const pen = cyborg_ink.in_light(on, &.{});
     const shown: layout.Cell = @bitCast(body.cell);
     if (arm_band.bands.get(.punch).spot_at(shown.tx, shown.ty) != spot) return;
-    const facing: arm_band.Facing = switch (dir) {
+    const facing: arm_band.Facing = switch (player.dir) {
         .right, .left => .right,
         .down => .down,
         .up => .up,
     };
+    var px: WornPx = undefined;
+    px.read(player_form_cyborg.body_level(player), body);
     const side = arm_band.cell * layout.tile_px;
     const chin = punch_marks.chin[@backingInt(facing)][spot];
     const feet_row = 46;
     for (0..@intCast(@max(0, feet_row + @as(i32, chin) + 1))) |row| for (0..side) |column| {
-        const across = if (shown.flip) side - 1 - column else column;
-        const x = @as(usize, shown.tx) * layout.tile_px + across;
-        const index = base_sheet.pixel(x, @as(usize, shown.ty) * layout.tile_px + row);
-        const color: palette.Color = @fromBackingInt(@intCast(index));
+        const color = px.at(column, row);
         if (color == .clear) continue;
         pen.put(@round(body.x) + float(column), @round(body.y) + float(row), color);
     };
@@ -345,7 +352,7 @@ fn raised(
     }
     const stage: usize = player.charge_stage();
     const t = held / stance.frame_ticks;
-    sleeve.draw(pen, scratch, joint, .{ .floor = feet[1] });
+    sleeve.draw(pen, scratch, joint, .{ .upper_arm = upper_arm(player), .floor = feet[1] });
     if (stage == 0) return;
     const age = (held - load.at[stage - 1]) / stance.frame_ticks;
     const full = held >= load.top(player.gain + 1);

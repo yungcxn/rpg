@@ -235,7 +235,7 @@ fn held(pane: Pane, game: *const Game, body: layout.Sprite) ?[2]f64 {
     if (player.dir != .up) {
         var hands = own.c;
         hands.mirror = null;
-        hand_grip.close(hands, body, fist);
+        hand_grip.close(hands, player, body, fist);
     }
     for (&iron.marks) |*mark| if (frames(mark, game.tick)) |age| {
         const heat: usize = mark.heat;

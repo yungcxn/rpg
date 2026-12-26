@@ -5,8 +5,10 @@ const layout = @import("engine:shader/layout.zig");
 const palette = @import("palette");
 const Hands = @import("../../../art/form/cyborg/Hands.zig");
 const arm_band = @import("../../../art/form/cyborg/arm_band.zig");
-const base_sheet = @import("../../../art/base/sheet.zig");
+const WornPx = @import("../../../art/form/cyborg/WornPx.zig");
 const cyborg_ink = @import("../../../art/form/cyborg/ink.zig");
+const Player = @import("../../../Player.zig");
+const player_form_cyborg = @import("../../../player/form/cyborg.zig");
 
 const cell_px = arm_band.cell * layout.tile_px;
 // his feet in a body's cell (arm_band.zig)
@@ -43,9 +45,10 @@ pub fn turned(dir: SheetStrip.Dir, deg: f64) f64 {
 }
 
 /// the body's own px round the hand, over what was drawn there
-pub fn close(on: anytype, body: layout.Sprite, hand: [2]f64) void {
+pub fn close(on: anytype, player: *const Player, body: layout.Sprite, hand: [2]f64) void {
     const pen = cyborg_ink.in_light(on, &.{});
-    const shown: layout.Cell = @bitCast(body.cell);
+    var px: WornPx = undefined;
+    px.read(player_form_cyborg.body_level(player), body);
     const left = @round(body.x);
     const top = @round(body.y);
     const box = 2;
@@ -57,32 +60,31 @@ pub fn close(on: anytype, body: layout.Sprite, hand: [2]f64) void {
             const x = hand[0] + dx - left;
             const y = hand[1] + dy - top;
             if (x < 0 or y < 0 or x >= cell_px or y >= cell_px) continue;
-            const across: usize = @intFromFloat(if (shown.flip) cell_px - 1 - x else x);
-            const index = base_sheet.pixel(
-                @as(usize, shown.tx) * layout.tile_px + across,
-                @as(usize, shown.ty) * layout.tile_px + @as(usize, @intFromFloat(y)),
-            );
-            const color: palette.Color = @fromBackingInt(@intCast(index));
+            const color = px.at(@intFromFloat(x), @intFromFloat(y));
             pen.put(hand[0] + dx, hand[1] + dy, color);
         }
     }
 }
 
 /// a flat, dithered copy of the body shown, `off` px from it: where he just was
-pub fn ghost(on: anytype, body: layout.Sprite, off: [2]f64, color: palette.Color, keep: f64) void {
+pub fn ghost(
+    on: anytype,
+    player: *const Player,
+    body: layout.Sprite,
+    off: [2]f64,
+    color: palette.Color,
+    keep: f64,
+) void {
     const pen = cyborg_ink.in_light(on, &.{});
-    const shown: layout.Cell = @bitCast(body.cell);
+    var px: WornPx = undefined;
+    px.read(player_form_cyborg.body_level(player), body);
     const left = @round(body.x) + @round(off[0]);
     const top = @round(body.y) + @round(off[1]);
     for (0..cell_px) |row| for (0..cell_px) |column| {
-        const across = if (shown.flip) cell_px - 1 - column else column;
-        const index = base_sheet.pixel(
-            @as(usize, shown.tx) * layout.tile_px + across,
-            @as(usize, shown.ty) * layout.tile_px + row,
-        );
+        if (px.at(column, row) == .clear) continue;
         const x = left + @as(f64, @floatFromInt(column));
         const y = top + @as(f64, @floatFromInt(row));
-        if (index != 0 and pen.kept(x, y, keep)) pen.put(x, y, color);
+        if (pen.kept(x, y, keep)) pen.put(x, y, color);
     };
 }
 

@@ -8,6 +8,7 @@ const thrust_moon = @import("../../../../art/form/cyborg/saber/thrust_moon.zig")
 const impact = @import("../../../../art/form/cyborg/saber/impact.zig");
 const blade_smear = @import("../../../../art/form/cyborg/saber/blade_smear.zig");
 const Scratch = @import("../../../../art/form/cyborg/Scratch.zig");
+const WornPx = @import("../../../../art/form/cyborg/WornPx.zig");
 const SaberFist = @import("Fist.zig");
 const swings = @import("swings.zig");
 const round_light = @import("round_light.zig");
@@ -217,7 +218,7 @@ fn lay(fist: SaberFist, smear: *const Saber.Smear, scratch: *Scratch, floor: f64
     const pen = fist.pen_of(smear.dir, smear.at[0]);
     const edge = impact.ramps[smear.level][3];
     if (smear.dir == .down) return scratch.lay(pen, edge, floor);
-    scratch.lay(SaberFist.Under{ .to = pen, .body = fist.body }, edge, floor);
+    scratch.lay(fist.under(pen), edge, floor);
 }
 
 test "saber: his light ends where the rules say a bite reaches, a px of its edge more" {
@@ -249,12 +250,15 @@ test "saber: his light ends where the rules say a bite reaches, a px of its edge
         const feet = fixed.px_float(game.player.feet_middle());
         const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
         layer.begin(.{ feet[0] - 160, feet[1] - 90 });
+        var px: WornPx = undefined;
+        px.read(1, body);
         var scratch: Scratch = undefined;
         try t.expect(swept(.{
             .game = &game,
             .saber = saber,
             .purse = &purse,
             .body = body,
+            .px = &px,
             .feet = .{ feet[0], feet[1] },
             .feet_key = feet[1],
             .dir = .right,
@@ -297,12 +301,16 @@ test "saber: the rise's light is gone as he turns the blade down" {
         var sorted = buffers.sorted();
         var purse: Purse = .{ .sorted = &sorted, .layer = &layer, .left = 1000 };
         layer.begin(.{ feet[0] - 160, feet[1] - 90 });
+        const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
+        var px: WornPx = undefined;
+        px.read(1, body);
         var scratch: Scratch = undefined;
         add(.{
             .game = &game,
             .saber = &game.runs.saber,
             .purse = &purse,
-            .body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0)),
+            .body = body,
+            .px = &px,
             .feet = .{ feet[0], feet[1] },
             .feet_key = feet[1],
             .dir = .right,

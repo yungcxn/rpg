@@ -60,9 +60,26 @@ const away = [_]Splayed{
     .{ .x = 0, .y = 5, .deg = 0, .seen = 0.95 },
 };
 
-/// from the front (he hides most of it) or from behind; a lone one stands left or right by `turn`
-pub fn splayed(neck: [2]f64, from_behind: bool, seat: usize, count: usize, turn: usize) Place {
-    const row = if (from_behind) &away else &ahead;
+// a gap over the shoulder of his arm, where the pipes of levels 2 and 3 stand
+const away_piped = [_]Splayed{
+    .{ .x = -2, .y = 5, .deg = -36, .seen = 0.95 },
+    .{ .x = 1, .y = 5, .deg = 6, .seen = 0.95 },
+    .{ .x = -3, .y = 7, .deg = -64, .seen = 0.95 },
+    .{ .x = 3, .y = 8, .deg = 66, .seen = 0.95 },
+    .{ .x = -1, .y = 5, .deg = -14, .seen = 0.95 },
+};
+
+/// how he is seen as the row is splayed: he hides most of it from the front
+pub const Seen = enum { ahead, away, away_piped };
+
+/// a lone one stands left or right by `turn`
+pub fn splayed(neck: [2]f64, seen: Seen, seat: usize, count: usize, turn: usize) Place {
+    const from_behind = seen != .ahead;
+    const row = switch (seen) {
+        .ahead => &ahead,
+        .away => &away,
+        .away_piped => &away_piped,
+    };
     // the third of three stands upright on his spine
     const spine = from_behind and count == 3 and seat == 2;
     const lone = if (count == 1) turn % 2 else seat;

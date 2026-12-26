@@ -77,7 +77,7 @@ fn half(
 ) bool {
     const tile: layout.Cell = @bitCast(sheet_cell);
     const body = player_pack.table.shown(level, .{ tile.tx, tile.ty }) orelse return false;
-    var px: body_ink.Px = undefined;
+    var px: stored.Px = undefined;
     px.read(body.body, body.foot);
     const feet = stored.stand(figure);
     const pen: body_ink.Stood(Layer.Pen, Turned) = .{

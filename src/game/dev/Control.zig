@@ -844,6 +844,12 @@ pub const commands = [_]Command{
         .run = control_player.cmd_scariness,
     },
     .{
+        .name = "chassis",
+        .usage = "chassis <1..3> the cyborg's body level",
+        .sim = true,
+        .run = control_player.cmd_chassis,
+    },
+    .{
         .name = "coat",
         .usage = "coat <1..3> own the vampire's body levels up to that one",
         .sim = true,

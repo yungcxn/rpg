@@ -118,7 +118,7 @@ pub fn add(
     if (player.in_hand() == .staff and player.mode == .attack and !blink.off(game)) {
         if (hand_grip.at(.staff, &hands_staff.hands, .fist, body, player.dir)) |fist| {
             held(view, state, player.move, player.mode_ticks, fist);
-            if (player.dir != .up) hand_grip.close(layer.pen(), body, fist);
+            if (player.dir != .up) hand_grip.close(layer.pen(), player, body, fist);
         }
     }
     shots.loose(layer.pen(), &state.caught, game.tick);

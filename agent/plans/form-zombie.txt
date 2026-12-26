@@ -527,6 +527,27 @@ SCREEN (built 2026-12-26 in scratch/zombie/screen_tree, called telly in code; nu
 - its dead light and all shades are navy: the kit's grass is lime, the game's is the green the kit
   darkened with. For the same reason the face that flies away from us is dark, its lines green.
 - left out: the ruts it tears as it is dragged (clods only); the big foe the cable winds round.
+- frame time, optimized, 12-26 beside another gate: cpu median 0.050, p99 0.11, its picture at most
+  0.12 ms (shovel 0.030, 0.07; sword 0.042, 0.11).
 - stand-ins: all sounds; no tree node (level telly <1..3>).
 - films: live/telly.sh <level> <light|round|heavy|held|walk|lurch> <side>, live/films.sh builds and
   films several.
+ARM (begun 2026-12-26 in scratch/zombie/arm_tree, a copy of the screen's tree; the weapon is arm in
+code, its files loose_arm: limb is the alien's)
+- done: art/form/zombie/loose_arm.zig (lay, stand, Fall, on_foe, blend, Pointing) and
+  loose_arm_px.zig (the picture) are limb.py px for px, all 672 cases; test_loose_arm.txt keeps a
+  part of them. Sheets arm, limb (streaks), armfx in pack.zig; places.zig has arm, limb_places.zig
+  the joints a frame (tool/limb_places.zig).
+  The packer (tool/derive/BodyPacker.zig) lays a picture and its bare twin again side by side when
+  one of them came in before alone: the finger tracks are so small that others had them.
+- the rules to port are those of the clips: scratch/zombie/sidespage/armed.py class Armed (modes
+  held, foe, drag, loose, crawl), then grab, blow, drag, sling, hurl, smash. Numbers in there.
+  - light: it takes the foot of who it meets; each further light is shoulder, then head, and it
+    climbs a step: 1 to the belt, 2 and 3 to the throat; the foe goes slower a step. Dead or let go:
+    it crawls home by itself, till then his hands are empty.
+  - light held: he drags who it holds; let go 1 lets loose, 2 slings round half a turn, 3 hurls
+    over himself. Heavy, a tap: takes a small one, up, down on the weakest in reach, else into the
+    ground; as hard as it hung high. 2 throws who stands beside, 3 smashes twice. A big foe is
+    never lifted, he is beaten with a small one.
+- next: fight/form/zombie/arm.zig (class, moves, harm), system/weapon/Arm.zig, his picture, the
+  view, tests, films, goldens, time; hot.zig before the seat: no divide by a table's number.

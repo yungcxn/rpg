@@ -133,7 +133,7 @@ fn he(layer: *Layer, game: *const Game, body: layout.Sprite, level: usize) ?[2]f
         .floor = if (dir == .right) feet[1] + 3 else feet[1] + 24,
         .level = level,
     });
-    if (fights and dir != .up) hand_grip.close(pen, body, hold.hand);
+    if (fights and dir != .up) hand_grip.close(pen, player, body, hold.hand);
     const tip = fork_brass.tip(hold.hand, hold.degrees);
     const grounded = fork.pattern.state == .open;
     if (grounded) {

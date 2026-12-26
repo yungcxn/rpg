@@ -4,6 +4,7 @@ const fixed = @import("engine:fixed.zig");
 const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
 const Sorted = @import("engine:Sorted.zig");
+const player_form_cyborg = @import("../../player/form/cyborg.zig");
 const art_form_cyborg = @import("../../art/form/cyborg.zig");
 const view_form_cyborg_change = @import("cyborg/change.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -39,7 +40,9 @@ pub fn add(
         const age: f32 = @floatFromInt(i + 1);
         const beyond = was[1] - fixed.px_float(player.pos)[1];
         const key = feet_key + beyond - behind_fins - behind_player * age;
-        sorted.add_keyed(ghost, key);
+        // of the body he wears
+        const own = player_form_cyborg.sprite(player, sheet_cell, ghost) orelse ghost;
+        sorted.add_keyed(own, key);
     }
 }
 

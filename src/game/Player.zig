@@ -226,6 +226,8 @@ level: u3 = 1,
 scariness: u3 = 0,
 // the vampire's body level, 1 the first (0: no tree told yet, drawn as the first)
 coat: u3 = 0,
+// the cyborg's body level, 0 as the first (his branch of the tree is not built yet)
+chassis: u3 = 0,
 // the held weapon's levels over its first, set by the game: its body's look (player/look.zig)
 gain: u2 = 0,
 morph_to: fight_form.Id = .human,

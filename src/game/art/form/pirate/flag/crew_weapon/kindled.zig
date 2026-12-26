@@ -5,7 +5,7 @@ const palette = @import("palette");
 const trig = @import("engine:trig.zig");
 const cyborg_ink = @import("../../../cyborg/ink.zig");
 const Scratch = @import("../../../cyborg/Scratch.zig");
-const body_ink = @import("../../body_ink.zig");
+const stored = @import("../../../../base/stored.zig");
 const pirate_crew_pack = @import("../../crew_pack.zig");
 const number = @import("../../../../base/number.zig");
 const steel = @import("steel.zig");
@@ -21,7 +21,7 @@ const everywhere = std.math.inf(f64);
 pub fn crown(
     pen: anytype,
     scratch: *Scratch,
-    body: *const body_ink.Px,
+    body: *const stored.Px,
     head: [2]i8,
     t: usize,
 ) void {
@@ -55,7 +55,7 @@ pub fn crown(
 fn Behind(Pen: type) type {
     return struct {
         pen: Pen,
-        body: *const body_ink.Px,
+        body: *const stored.Px,
         head: [2]i8,
 
         pub fn put(self: @This(), x: f64, y: f64, color: Color) void {

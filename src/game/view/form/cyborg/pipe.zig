@@ -341,7 +341,7 @@ fn held(sorted: *Sorted, pane: Pane, game: *const Game, body: layout.Sprite) voi
     pipe_glass.pipe(pane, gob, melting);
     var hands = pane.c;
     hands.mirror = null;
-    if (player.dir != .up) hand_grip.close(hands, body, pane.own(pane.hand));
+    if (player.dir != .up) hand_grip.close(hands, player, body, pane.own(pane.hand));
     const hangs = pane.on(pane.ground + @max(0, pane.ahead[1]) * 34);
     if (player.move == fight_form_cyborg_pipe.whirls) whip.ribbon(hangs, .{
         .age = age,

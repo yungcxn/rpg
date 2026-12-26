@@ -4,7 +4,7 @@ const std = @import("std");
 const Lookout = @import("Lookout.zig");
 const RowPen = @import("../RowPen.zig");
 const PoleInHands = @import("../../../../system/weapon/Captain/PoleInHands.zig");
-const body_ink = @import("../../../../art/form/pirate/body_ink.zig");
+const stored = @import("../../../../art/base/stored.zig");
 const pirate_pack = @import("../../../../art/form/pirate/pack.zig");
 const player_form_pirate = @import("../../../../player/form/pirate.zig");
 const eyeglass = @import("../../../../art/form/pirate/captain/eyeglass.zig");
@@ -68,7 +68,7 @@ fn fist(pen: RowPen, seen: *const Lookout, at: [2]f64, which: enum { sword, othe
     const one = player_form_pirate.shown(&seen.game.player);
     const frame = one.frame();
     const own = if (which == .sword) table.hand[frame] else table.off[frame];
-    var px: body_ink.Px = undefined;
+    var px: stored.Px = undefined;
     px.read(table.body[frame], table.foot[frame]);
     const lit = pen.in_light(&.{});
     var y: i32 = -1;

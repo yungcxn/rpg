@@ -37,6 +37,7 @@ comptime {
             "change into him (one level walked); his weapons' levels are the beast's",
         .coat = "the vampire's body level: drawing, and the blood fed by systems outside update",
         .level = "the walk stays at the first: a tick more untouchable each (test_boot_fire.zig)",
+        .chassis = "the cyborg's body level: drawing only (player/form/cyborg.zig body_level)",
         .pool = "the water his hat went through: drawing only",
         .reeled = "the walk hurts nothing: no knock ever starts",
         .tired = "the last input's bar, kept for drawing only",

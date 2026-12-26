@@ -4,6 +4,8 @@ game: *const Game,
 saber: *const Saber,
 purse: *Purse,
 body: layout.Sprite,
+// the body's px at the level he wears
+px: *const WornPx,
 // his feet on the grass as drawn
 feet: [2]f64,
 feet_key: f32,
@@ -18,7 +20,7 @@ const SheetStrip = @import("engine:sheet/Strip.zig");
 pub const Dir = SheetStrip.Dir;
 const layout = @import("engine:shader/layout.zig");
 const palette = @import("palette");
-const base_sheet = @import("../../../../art/base/sheet.zig");
+const WornPx = @import("../../../../art/form/cyborg/WornPx.zig");
 const Game = @import("../../../../Game.zig");
 const Layer = @import("../../../fight/Layer.zig");
 const Saber = @import("../../../../system/weapon/Saber.zig");
@@ -137,16 +139,21 @@ pub fn frames_since(fist: Fist, tick: u32, stop: u8) usize {
 pub const Under = struct {
     to: Layer.Pen,
     body: layout.Sprite,
+    px: *const WornPx,
 
     pub fn put(self: Under, x: f64, y: f64, color: palette.Color) void {
         const across = if (self.to.mirror) |middle| 2 * middle - x else x;
-        if (!inked(self.body, across, y)) self.to.put(x, y, color);
+        if (!inked(self.px, self.body, across, y)) self.to.put(x, y, color);
     }
 
     pub fn kept(self: Under, x: f64, y: f64, share: f64) bool {
         return self.to.kept(x, y, share);
     }
 };
+
+pub fn under(fist: Fist, to: Layer.Pen) Under {
+    return .{ .to = to, .body = fist.body, .px = fist.px };
+}
 
 /// a pen for one side of a line: a round drawn whole has no edge where he stands between its halves
 pub fn Half(comptime Pen: type) type {
@@ -164,15 +171,11 @@ pub fn Half(comptime Pen: type) type {
     };
 }
 
-pub fn inked(body: layout.Sprite, x: f64, y: f64) bool {
-    const shown: layout.Cell = @bitCast(body.cell);
+/// `px` are the body's, wherever it stands
+pub fn inked(px: *const WornPx, body: layout.Sprite, x: f64, y: f64) bool {
     const box = arm_band.cell * layout.tile_px;
     const column = @floor(x - @round(body.x));
     const row = @floor(y - @round(body.y));
     if (column < 0 or row < 0 or column >= box or row >= box) return false;
-    const across: usize = @intFromFloat(if (shown.flip) box - 1 - column else column);
-    return base_sheet.pixel(
-        @as(usize, shown.tx) * layout.tile_px + across,
-        @as(usize, shown.ty) * layout.tile_px + @as(usize, @intFromFloat(row)),
-    ) != 0;
+    return px.at(@intFromFloat(column), @intFromFloat(row)) != .clear;
 }

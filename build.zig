@@ -158,6 +158,7 @@ const Libs = struct {
     pirate_pack: *std.Build.Module,
     crew_pack: *std.Build.Module,
     player_pack: *std.Build.Module,
+    cyborg_pack: *std.Build.Module,
     // how a form's bodies are kept, over the sheets it has: every form's pack imports it
     form_pack: *std.Build.Module,
     wolf_pack: *std.Build.Module,
@@ -228,6 +229,12 @@ const Libs = struct {
             }),
             .crew_pack = b.createModule(.{
                 .root_source_file = b.path("src/game/art/form/pirate/crew_pack.zig"),
+                .imports = &.{
+                    .{ .name = "blob", .module = blob },
+                },
+            }),
+            .cyborg_pack = b.createModule(.{
+                .root_source_file = b.path("src/game/art/form/cyborg/worn_pack.zig"),
                 .imports = &.{
                     .{ .name = "blob", .module = blob },
                 },
@@ -359,6 +366,7 @@ const Bodies = struct {
     pirate_pack: std.Build.LazyPath,
     crew_pack: std.Build.LazyPath,
     player_pack: std.Build.LazyPath,
+    cyborg_pack: std.Build.LazyPath,
     wolf_clips: std.Build.LazyPath,
     wolf_frames: std.Build.LazyPath,
     alien_clips: std.Build.LazyPath,
@@ -379,6 +387,10 @@ fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
         .{ .name = "pirate_pack", .module = libs.pirate_pack },
         .{ .name = "crew_pack", .module = libs.crew_pack },
         .{ .name = "player_pack", .module = libs.player_pack },
+        .{ .name = "cyborg_pack", .module = libs.cyborg_pack },
+        .{ .name = "cyborg_band", .module = file_module(b, "src/game/art/form/cyborg_band.zig") },
+        .{ .name = "palette", .module = libs.palette },
+        engine.get("shader/dither.zig"),
         .{ .name = "form_pack", .module = libs.form_pack },
         .{ .name = "wolf_pack", .module = libs.wolf_pack },
         .{ .name = "alien_pack", .module = libs.alien_pack },
@@ -407,6 +419,9 @@ fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
         run.addPrefixedFileArg("--player=", b.path(b.fmt("assets/player/{s}.png", .{level})));
     }
     run.addPrefixedFileArg("--player_marks=", b.path("assets/player/bodies.txt"));
+    for (names_in(b, "assets/cyborg/worn", ".png")) |set| {
+        run.addPrefixedFileArg("--cyborg=", b.path(b.fmt("assets/cyborg/worn/{s}.png", .{set})));
+    }
     for ([_][]const u8{ "wolf", "alien", "zombie" }) |form| {
         const folder = b.fmt("assets/{s}", .{form});
         for (names_in(b, folder, ".png")) |set| {
@@ -420,6 +435,7 @@ fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
         .pirate_pack = run.addPrefixedOutputFileArg("--out_pirate=", "pirate_pack.bin"),
         .crew_pack = run.addPrefixedOutputFileArg("--out_crew=", "crew_pack.bin"),
         .player_pack = run.addPrefixedOutputFileArg("--out_player=", "player_pack.bin"),
+        .cyborg_pack = run.addPrefixedOutputFileArg("--out_cyborg=", "cyborg_pack.bin"),
         .wolf_clips = run.addPrefixedOutputFileArg("--out_wolf_clips=", "wolf_clips.bin"),
         .wolf_frames = run.addPrefixedOutputFileArg("--out_wolf_frames=", "wolf_frames.bin"),
         .alien_clips = run.addPrefixedOutputFileArg("--out_alien_clips=", "alien_clips.bin"),
@@ -445,6 +461,7 @@ const Blobs = struct {
     bodies_head: std.Build.LazyPath,
     pirate_pack: std.Build.LazyPath,
     crew_pack: std.Build.LazyPath,
+    cyborg_pack: std.Build.LazyPath,
     player_pack: std.Build.LazyPath,
     wolf_clips: std.Build.LazyPath,
     wolf_frames: std.Build.LazyPath,
@@ -621,6 +638,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
             .pirate_pack = bodies.pirate_pack,
             .crew_pack = bodies.crew_pack,
             .player_pack = bodies.player_pack,
+            .cyborg_pack = bodies.cyborg_pack,
             .wolf_clips = bodies.wolf_clips,
             .wolf_frames = bodies.wolf_frames,
             .alien_clips = bodies.alien_clips,

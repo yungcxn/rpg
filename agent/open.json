@@ -244,7 +244,7 @@
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-23 23:05",
       "after": [],
       "notes": [
@@ -331,7 +331,7 @@
         {
           "id": "cyborg-levels-strips",
           "title": "cyborg levels: violet furnace 2 and 3 in every strip, all facings, up drawn new",
-          "state": "running",
+          "state": "done",
           "notes": [
             "in game in the copy cyborg4/worn/tree (base beside it): worn_pack.zig, look.zig, chassis",
             "seen 12-26 in the copy: twelve weapons, all sides, 2 and 3, the change; left: seat, gate",
@@ -351,7 +351,7 @@
         {
           "id": "cyborg-levels-attacks",
           "title": "cyborg levels: every attack fits the body worn: muzzle, fist, blade root, colours",
-          "state": "running",
+          "state": "done",
           "notes": [
             "done in the copy cyborg4/worn/tree 12-26: afterimages, fins clear of the pipe, punch's arm",
             "seen: every light, heavy and hold at body 2 and 3, all sides (worn/attacks/hold_*.png)",
@@ -923,6 +923,16 @@
           ]
         },
         {
+          "id": "alien-mantis-game",
+          "title": "alien: Mantis in game: holes that strike twice, a leap unseen, the blow out of it",
+          "state": "running",
+          "notes": [
+            "built in scratch/alien/copy on main of 12-26 22:05; his sheets are done since 12-25",
+            "rules: plans/form-alien.txt MANTIS; his sheets: scratch/alien/mantis2/report.txt",
+            "sounds are stand-ins until a page; the swap between bodies is a cut, nothing drawn"
+          ]
+        },
+        {
           "id": "alien-lure-through",
           "title": "alien: the Lure alone shows as outline and eyes through whatever is before him",
           "state": "ready",
@@ -1419,7 +1429,7 @@
           "notes": [
             "built in a copy, scratch/zombie/screen_tree, on top of the shovel's",
             "looks: picks/zombie-screen-*; what is exported: plans/form-zombie.txt the screen",
-            "drawn, seen from every side, tests green 12-26; next: goldens, frame time, then in"
+            "main of 22:04 is in it, tests, goldens, time (p99 0.11 ms) green; waits for the code seat"
           ]
         },
         {
@@ -1427,7 +1437,7 @@
           "title": "zombie: the last six weapons in game, one after the other, the arm next",
           "state": "ready",
           "notes": [
-            "needs the code seat; a step of its own for each as it starts",
+            "the arm in scratch/zombie/arm_tree: drawn px for px, sheets in; next its rules, plans ARM",
             "plans/form-zombie.txt IN GAME: order, what is a picture, what the pen draws",
             "looks: picks/zombie-*; rules: kb/design/forms.txt"
           ]
@@ -1829,7 +1839,7 @@
           "title": "pirate: the flag's small rest: shadows under his men, a felled man's bones, by ear",
           "state": "ready",
           "notes": [
-            "the strips have a green oval under men and skull, a felled man 8 lumps (ours rags)",
+            "ovals under men and skull: in the copy; open: a felled man in 8 lumps (tricorn.py)",
             "nobody has heard it in play yet: the small axe first, he wants no gong",
             "damage, 36 ticks between a man's blows, hood 180 ticks are the session's numbers"
           ]
@@ -1865,11 +1875,11 @@
         {
           "id": "pirate-gun-rest",
           "title": "pirate: the gun's small rest: facing down and up, burst 3, night, what lifts",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "down: no legs with it levelled, lowering it breaks up; up: breech below his coat",
-            "up: gun hidden in the burst, blast 5 px off the mouth; burst 3 muddy: strip a_hold_3 167",
-            "over 32 px up his shadow rises (Size.feet_up i6); wolf.zig lift: use cell.off_ground"
+            "in the copy too: breech up the field, flame on the mouth, shadows of wolf's and cyborg's",
+            "looked at and left as picked: gun before his chest, lowering, third burst, night",
+            "waits for the seat with pirate-wet-ground; base scratch/pirate/wet/base2"
           ]
         },
         {
@@ -1933,11 +1943,11 @@
         {
           "id": "pirate-captain-small",
           "title": "pirate: the captain's small rest: arm up the field, furrows, two doubles",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "struck up the field the arm reads as a blue post: its curl is to be drawn",
-            "furrows run 45 px below the patch: the picked strips end there, he never saw them",
-            "doubles merged in the copy (Ground.zig, pressed_body.zig); her shade green in deep shade"
+            "in the copy: up and down the field the arm curls to a side, then swings over",
+            "furrows past the patch looked at and left: the strip's picture ended there, they taper off",
+            "doubles merged (Ground.zig, pressed_body.zig); waits for the seat with pirate-wet-ground"
           ]
         },
         {
@@ -1947,6 +1957,15 @@
           "notes": [
             "in the same copy: steel plates off the banger (pistol/plates.zig), fire to a tall crown",
             "puff.patch is in too; all three wait for the seat with pirate-wet-ground"
+          ]
+        },
+        {
+          "id": "pirate-dark-meadow-shade",
+          "title": "pirate: his weapons' shade is not seen on most grass: it has the grass's own green",
+          "state": "ready",
+          "notes": [
+            "the land's grass is .green, only .lawn is lime as in the strips: all five weapons",
+            "lead: a still sprite with Cell.shimmer shades any ground (view/world/giant_shade.zig)"
           ]
         },
         {
@@ -2055,7 +2074,7 @@
           "state": "running",
           "notes": [
             "built in scratch/weapons/tree 12-26: carry of the Hedgecutter, every facing, seen in game",
-            "left: merge (seat: cyborg, pirate, then us), goldens; the other carries come",
+            "left: merge (seat: pirate, zombie, then us), goldens; the other carries come",
             "with their weapon; plans/weapons.txt IN GAME"
           ]
         },
@@ -2065,7 +2084,7 @@
           "state": "running",
           "notes": [
             "in the copy 12-26: rules, blade, marks, stone, sounds, four sides filmed; not in main",
-            "tree_hedge green on e5f63df9 (full.sh): left the merge at the seat, gate; sounds unheard",
+            "green with the Bridgebreaker in tree on cyborg's main; left: merge, gate; sounds unheard",
             "picks/weapon-hedgecutter-*; plans/weapons.txt IN GAME says what is where"
           ]
         },
@@ -2075,15 +2094,17 @@
           "state": "running",
           "notes": [
             "in the copy 12-26: beam, moves, hits, ground, every facing, filmed; not in main",
-            "sounds, balance and rule tests in 12-26; left: merge after the Hedgecutter, hot, gate",
+            "up and down he bears it like a yoke (12-26 night); left: merge at the seat, goldens, gate",
             "picks/weapon-bridgebreaker-*; no blocking; the beam bends by its own weight"
           ]
         },
         {
           "id": "weapon-moon-game",
           "title": "weapons: Moon Sword in game: Ebb and Flood, the flood slows, The Frost under the heavy",
-          "state": "ready",
+          "state": "running",
           "notes": [
+            "begun 12-26 in scratch/weapons/tree_moon: the stone by rule, px for px the pick",
+            "next its arc and the tide, then beats, rules, sounds; plans/weapons.txt IN GAME",
             "picks/weapon-moon-*; slow 0, 1, 2 stacks by level; no thin singing sound"
           ]
         },

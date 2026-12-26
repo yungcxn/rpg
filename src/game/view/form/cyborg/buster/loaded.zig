@@ -4,7 +4,7 @@ const std = @import("std");
 const layout = @import("engine:shader/layout.zig");
 const palette = @import("palette");
 const arm_band = @import("../../../../art/form/cyborg/arm_band.zig");
-const base_sheet = @import("../../../../art/base/sheet.zig");
+const WornPx = @import("../../../../art/form/cyborg/WornPx.zig");
 const cyborg_ink = @import("../../../../art/form/cyborg/ink.zig");
 const little_world = @import("../../../../art/form/cyborg/buster/little_world.zig");
 const globe = @import("../../../../art/form/cyborg/buster/globe.zig");
@@ -15,6 +15,7 @@ const Layer = @import("../../../fight/Layer.zig");
 const Player = @import("../../../../Player.zig");
 const Worlds = @import("../../../../system/weapon/Buster/Worlds.zig");
 const flown = @import("../../../../system/weapon/Buster/flown.zig");
+const player_form_cyborg = @import("../../../../player/form/cyborg.zig");
 const at_rest = @import("../at_rest.zig");
 const Air = @import("Air.zig");
 
@@ -105,7 +106,7 @@ fn shines(air: Air, now: Now, torn: ?usize) void {
     const tint = if (torn == null and now.stage > 0) tint_of(stage, now, clock, at) else null;
     if (aura != null or tint != null) {
         var body: Figure = undefined;
-        body.read(air.body);
+        body.read(&air.game.player, air.body);
         if (aura) |how| load_light.aura(pen, body.shape(), air.feet, now.t, how);
         if (tint) |own| body.tinted(pen, air.body, own);
     }
@@ -171,14 +172,15 @@ const cell_px = arm_band.cell * layout.tile_px;
 /// his body as drawn, a mask a row
 pub const Figure = struct {
     rows: [cell_px]u128,
+    px: WornPx,
 
     /// set in place: a value of it would be copied
-    pub fn read(figure: *Figure, body: layout.Sprite) void {
-        const shown: layout.Cell = @bitCast(body.cell);
+    pub fn read(figure: *Figure, player: *const Player, body: layout.Sprite) void {
+        figure.px.read(player_form_cyborg.body_level(player), body);
         for (&figure.rows, 0..) |*row, y| {
             var own: u128 = 0;
             for (0..cell_px) |x| {
-                if (pixel(shown, x, y) != .clear) own |= @as(u128, 1) << @intCast(x);
+                if (figure.px.at(x, y) != .clear) own |= @as(u128, 1) << @intCast(x);
             }
             row.* = own;
         }
@@ -195,7 +197,6 @@ pub const Figure = struct {
         body: layout.Sprite,
         tint: load_light.Tint,
     ) void {
-        const shown: layout.Cell = @bitCast(body.cell);
         const left = @round(body.x);
         const top = @round(body.y);
         for (&figure.rows, 0..) |row, j| {
@@ -207,7 +208,7 @@ pub const Figure = struct {
                 const dx = x - tint.x;
                 const dy = y - tint.y;
                 if (dx * dx + dy * dy > tint.radius * tint.radius) continue;
-                const color = pixel(shown, i, j);
+                const color = figure.px.at(i, j);
                 if (color == .ink) continue;
                 const step = @min(3, load_light.rank(color) -| 1 + tint.shift);
                 pen.put(x, y, tint.solid orelse tint.ramp[step]);
@@ -215,15 +216,6 @@ pub const Figure = struct {
         }
     }
 };
-
-fn pixel(shown: layout.Cell, x: usize, y: usize) palette.Color {
-    const across = if (shown.flip) cell_px - 1 - x else x;
-    const index = base_sheet.pixel(
-        @as(usize, shown.tx) * layout.tile_px + across,
-        @as(usize, shown.ty) * layout.tile_px + y,
-    );
-    return @fromBackingInt(@intCast(index));
-}
 
 test "loaded: a torn light keeps none of its cells at the end, all of them at first" {
     const t = std.testing;

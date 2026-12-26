@@ -51,7 +51,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     if (player.form != .cyborg or player.mode == .morph) {
         return view_form_cyborg_rockets.add(sorted, &layer, game, null, 0);
     }
-    const on_ground = player_look.drawn(player, player_look.sprite_at(player, look.draw_t));
+    const on_ground = player_look.framed(player, player_look.sprite_at(player, look.draw_t));
     var body = on_ground;
     body.y -= player.hop_lift();
     view_form_cyborg_rockets.add(sorted, &layer, game, body, cull.bottom(on_ground));
@@ -186,30 +186,35 @@ test "every playable arm: struck with, its steel is in the light of the hour as 
     while (each.next()) |arm| {
         // a blade of light has no steel
         if (arm == .saber) continue;
-        var game = Game.init();
-        game.mobs.n = 0;
-        game.skilltree.arms.set(arm, 1);
-        game.player.form = .cyborg;
-        game.player.arms.held = arm;
-        game.player.dir = .right;
-        if (arm == .buster) rings_on(&game, test_util.press(.heavy)) else {
-            for (0..4) |tick| game.step(if (tick == 0) test_util.press(.attack) else .empty);
+        for ([_]u3{ 1, 3 }) |level| {
+            var game = Game.init();
+            game.player.chassis = level;
+            game.mobs.n = 0;
+            game.skilltree.arms.set(arm, 1);
+            game.player.form = .cyborg;
+            game.player.arms.held = arm;
+            game.player.dir = .right;
+            if (arm == .buster) rings_on(&game, test_util.press(.heavy)) else {
+                for (0..4) |tick| game.step(if (tick == 0) test_util.press(.attack) else .empty);
+            }
+            try t.expectEqual(.attack, game.player.mode);
+            const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 1));
+            var layer: Layer = undefined;
+            var sorted = buffers.sorted();
+            inline for (arms) |own| if (own == arm) {
+                layer.begin(.{ body.x - 100, body.y - 60 });
+                files.get(own).add(&sorted, &layer, &game, body, cull.bottom(body));
+            };
+            var lit: usize = 0;
+            for (sorted.items[0..sorted.n]) |item| {
+                const size: layout.Size = @bitCast(item.s.size);
+                lit += @intFromBool(!size.unlit);
+            }
+            errdefer std.debug.print("{t} at level {d}: {d} of {d} lit\n", .{
+                arm, level, lit, sorted.n,
+            });
+            try t.expect(lit > 20);
         }
-        try t.expectEqual(.attack, game.player.mode);
-        const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 1));
-        var layer: Layer = undefined;
-        var sorted = buffers.sorted();
-        inline for (arms) |own| if (own == arm) {
-            layer.begin(.{ body.x - 100, body.y - 60 });
-            files.get(own).add(&sorted, &layer, &game, body, cull.bottom(body));
-        };
-        var lit: usize = 0;
-        for (sorted.items[0..sorted.n]) |item| {
-            const size: layout.Size = @bitCast(item.s.size);
-            lit += @intFromBool(!size.unlit);
-        }
-        errdefer std.debug.print("{t}: {d} of {d} lit\n", .{ arm, lit, sorted.n });
-        try t.expect(lit > 20);
     }
 }
 

@@ -14,6 +14,7 @@ const BodyPacker = @import("derive/BodyPacker.zig");
 const pirate_pack = @import("derive/pirate_pack.zig");
 const derive_crew_pack = @import("derive/crew_pack.zig");
 const player_pack = @import("derive/player_pack.zig");
+const cyborg_pack = @import("derive/cyborg_pack.zig");
 const form_packer = @import("derive/form_packer.zig");
 const pack = @import("pirate_pack");
 const player_levels = @import("player_pack").levels;
@@ -80,6 +81,8 @@ pub fn main(init: std.process.Init) !void {
     var out_pirate: []const u8 = "";
     var out_crew: []const u8 = "";
     var out_player: []const u8 = "";
+    var out_cyborg: []const u8 = "";
+    var cyborg: std.ArrayList(cyborg_pack.Source) = .empty;
     var player: std.ArrayList(png.Rgba) = .empty;
     var player_marks: []const u8 = "";
     var pirate: std.ArrayList(pirate_pack.Source) = .empty;
@@ -117,6 +120,10 @@ pub fn main(init: std.process.Init) !void {
         } else if (value(arg, "--swap_pool=")) |path| {
             pool = .{ .img = try picture(io, arena, path), .marks = "" };
             marks = &pool.?.marks;
+        } else if (value(arg, "--out_cyborg=")) |path| {
+            out_cyborg = path;
+        } else if (value(arg, "--cyborg=")) |path| {
+            try cyborg.append(arena, try .named(path, try picture(io, arena, path)));
         } else if (value(arg, "--crew=")) |path| {
             try crew.append(arena, .{ .img = try picture(io, arena, path), .marks = "" });
             marks = &crew.items[crew.items.len - 1].marks;
@@ -126,7 +133,7 @@ pub fn main(init: std.process.Init) !void {
         } else return error.Usage;
     }
     const packs = out_pirate.len > 0 and out_crew.len > 0 and out_player.len > 0;
-    const outs = out_bodies.len > 0 and packs;
+    const outs = out_bodies.len > 0 and packs and out_cyborg.len > 0;
     const levels = hats.items.len == pack.levels and crew.items.len == pack.levels;
     const his = player.items.len == player_levels and player_marks.len > 0;
     if (!outs or pool == null or !levels or !his) return error.Usage;
@@ -144,6 +151,8 @@ pub fn main(init: std.process.Init) !void {
     const player_table = try player_pack.lay(arena, &bodies, coats, player_marks);
     try cwd.writeFile(io, .{ .sub_path = out_player, .data = player_table });
     inline for (&forms) |*set| try set.lay(io, arena, &bodies);
+    const cyborg_table = try cyborg_pack.lay(arena, &bodies, cyborg.items);
+    try cwd.writeFile(io, .{ .sub_path = out_cyborg, .data = cyborg_table });
     try bodies.write(io, out_bodies);
 }
 

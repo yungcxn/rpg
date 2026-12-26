@@ -17,56 +17,6 @@ pub const as_is: [16]Color = blk: {
     break :blk out;
 };
 
-/// a body's px round its feet: x ahead, y down, the px 0, 0 right of and under that point
-pub const Px = struct {
-    buffer: body_runs.Rows,
-    left: i32,
-    top: i32,
-    tiles_wide: usize,
-    rows: usize,
-
-    /// set in place: a value of it is 3 KB to copy; `foot` as the packs' tables keep it
-    pub fn read(px: *Px, body: u16, foot: [2]i8) void {
-        const box = base_sheet.bodies.bodies[body];
-        _ = base_sheet.bodies.rows(body, &px.buffer);
-        px.tiles_wide = box.w;
-        px.rows = @as(usize, box.h) * tile;
-        px.left = -@as(i32, foot[0]) - @as(i32, box.w) * (tile / 2);
-        px.top = @as(i32, foot[1]) - @as(i32, box.h) * tile;
-    }
-
-    pub fn at(px: *const Px, x: i32, y: i32) Color {
-        const column = x - px.left;
-        const row = y - px.top;
-        if (column < 0 or row < 0 or row >= px.rows) return .clear;
-        const across: usize = @intCast(column);
-        if (across >= px.tiles_wide * tile) return .clear;
-        const run = px.buffer[@as(usize, @intCast(row)) * px.tiles_wide + across / tile];
-        const shift: u6 = @intCast(across % tile * layout.color_bits);
-        return @fromBackingInt(@as(u4, @truncate(run >> shift)));
-    }
-
-    /// its px from row `from` to before `to` in the colours of `map`
-    pub fn draw(px: *const Px, pen: anytype, map: *const [16]Color, from: i32, to: i32) void {
-        const rows: i32 = @intCast(px.rows);
-        const first: usize = @intCast(std.math.clamp(from - px.top, 0, rows));
-        const last: usize = @intCast(std.math.clamp(to - px.top, 0, rows));
-        for (first..@max(first, last)) |row| for (0..px.tiles_wide) |column| {
-            var left = px.buffer[row * px.tiles_wide + column];
-            var x = px.left + @as(i32, @intCast(column * tile));
-            while (left != 0) {
-                const skipped = @ctz(left) / layout.color_bits;
-                left >>= @intCast(@as(u32, skipped) * layout.color_bits);
-                x += skipped;
-                const color = map[@as(u4, @truncate(left))];
-                pen.put(@floatFromInt(x), @floatFromInt(px.top + @as(i32, @intCast(row))), color);
-                left >>= layout.color_bits;
-                x += 1;
-            }
-        };
-    }
-};
-
 /// a mask that keeps every px
 pub const Whole = struct {
     pub fn keeps(_: Whole, _: f64, _: f64) bool {
@@ -126,7 +76,7 @@ test "a body's px lie where its sprite shows them, turned too" {
             shown.put(sprite.x + @as(f32, @floatFromInt(seen)), sprite.y + y, own);
         };
         var drawn: Page = .{};
-        var px: Px = undefined;
+        var px: stored.Px = undefined;
         px.read(body, table.foot[frame]);
         const pen: Stood(*Page, Whole) = .{
             .pen = &drawn,

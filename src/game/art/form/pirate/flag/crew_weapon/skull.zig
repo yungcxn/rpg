@@ -5,6 +5,7 @@ const palette = @import("palette");
 const cyborg_ink = @import("../../../cyborg/ink.zig");
 const Scratch = @import("../../../cyborg/Scratch.zig");
 const body_ink = @import("../../body_ink.zig");
+const stored = @import("../../../../base/stored.zig");
 const pirate_crew_pack = @import("../../crew_pack.zig");
 const number = @import("../../../../base/number.zig");
 
@@ -39,7 +40,7 @@ pub fn draw(pen: anytype, scratch: *Scratch, skull: Head) void {
 }
 
 fn body(pen: anytype, skull: Head, frame: usize) void {
-    var px: body_ink.Px = undefined;
+    var px: stored.Px = undefined;
     px.read(pirate_crew_pack.table.body[frame], pirate_crew_pack.table.foot[frame]);
     px.draw(stood(pen, skull), &body_ink.as_is, -64, 64);
 }
@@ -64,7 +65,7 @@ fn ash(on: anytype, scratch: *Scratch, skull: Head, age: u8) void {
     const level: u2 = if (dark) 1 else skull.level;
     const first = pirate_crew_pack.table.skull(level, .bare, skull.facing).first;
     const frame = first + @backingInt(bare);
-    var px: body_ink.Px = undefined;
+    var px: stored.Px = undefined;
     px.read(pirate_crew_pack.table.body[frame], pirate_crew_pack.table.foot[frame]);
 
     const dead = float(age + 1) / ash_frames;

@@ -7,12 +7,20 @@ const Player = @import("../../Player.zig");
 const art_form_cyborg = @import("../../art/form/cyborg.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
 const Form = @import("../Form.zig");
 const fight_form = @import("../../fight/form.zig");
 const load = @import("../../fight/form/cyborg/load.zig");
 const fight_form_cyborg = @import("../../fight/form/cyborg.zig");
 const arm_band = @import("../../art/form/cyborg/arm_band.zig");
 const player_look = @import("../look.zig");
+const player_form_cyborg = @import("cyborg.zig");
+const worn_pack = @import("../../art/form/cyborg/worn_pack.zig");
+const WornPx = @import("../../art/form/cyborg/WornPx.zig");
+const BodyRows = @import("engine:sheet/body_runs.zig").Rows;
+const base_sheet = @import("../../art/base/sheet.zig");
+const cyborg_drawn = @import("../../art/form/cyborg/drawn.zig");
+const cyborg_band = @import("../../art/form/cyborg_band.zig");
 const world_grid = @import("../../world/grid.zig");
 const game_overworld = @import("../../overworld.zig");
 const solid = &game_overworld.grids.solid;
@@ -265,4 +273,99 @@ test "a foe laid open: the saber ripostes, an arm without one strikes its own li
         const want: combat.Move = if (arm == .saber) .riposte else player.keys().?.light.starts().?;
         try std.testing.expectEqual(@as(?combat.Move, want), player.events.started);
     }
+}
+
+// a frame without its body would show level 1's in the middle of a move
+test "the cyborg's levels 2 and 3 have a body of their own for every frame of the sheet's" {
+    const t = std.testing;
+    var player = Player.init(fixed.from_px(game_overworld.built.spawn));
+    player.form = .cyborg;
+    const look = art_form_cyborg.look;
+    const strips = [_]SheetStrip.Strips{
+        look.idle, look.move, look.roll, look.hurt, look.hurt_flash,
+    };
+    for (strips) |facings| for (std.enums.values(SheetStrip.Dir)) |dir| {
+        const strip = facings.get(dir);
+        for (0..strip.frames) |frame| try dressed(&player, strip.cell(@intCast(frame)));
+    };
+    for (0..cyborg_band.afterimage_ages) |age| {
+        for (std.enums.values(SheetStrip.Dir)) |dir| {
+            try dressed(&player, art_form_cyborg.afterimage(dir, age));
+        }
+    }
+    const bodies = cyborg_drawn.bodies;
+    inline for (@typeInfo(bodies).@"struct".decl_names) |name| {
+        const band = arm_band.named(name).?;
+        const poses = @field(bodies, name).poses;
+        for (poses, 0..) |pose, index| for (std.enums.values(arm_band.Facing)) |facing| {
+            for (0..pose.frames.len) |frame| {
+                const tile = band.tile_of(facing, band.spot_of(poses, index) + frame);
+                const at: layout.Cell = .{ .tx = tile[0], .ty = tile[1] };
+                try dressed(&player, @bitCast(at));
+            }
+        };
+    }
+    try t.expect(worn_pack.table.shown(2, .{ 1, 1 }) == null);
+}
+
+fn dressed(player: *Player, sheet_cell: u32) !void {
+    const t = std.testing;
+    const figure = player_look.sprite_at(player, 0);
+    player.chassis = 1;
+    try t.expectEqual(null, player_form_cyborg.sprite(player, sheet_cell, figure));
+    for (worn_pack.first..worn_pack.levels + 1) |level| {
+        player.chassis = @intCast(level);
+        if (player_form_cyborg.sprite(player, sheet_cell, figure) != null) continue;
+        std.debug.print("level {d}: no body for {any}\n", .{
+            level, @as(layout.Cell, @bitCast(sheet_cell)),
+        });
+        return error.TestUnexpectedResult;
+    }
+}
+
+// the weapons draw his hand, his head and his shadow once more from these px
+test "the cyborg's px as his weapons read them lie where his body of that level is drawn" {
+    const t = std.testing;
+    var player = Player.init(fixed.from_px(game_overworld.built.spawn));
+    player.form = .cyborg;
+    player.arms.held = .staff;
+    const spots = [_]usize{ 0, 3, 7 };
+    for ([_]SheetStrip.Dir{ .right, .left, .down, .up }) |dir| for (spots) |spot| {
+        const facing: arm_band.Facing = switch (dir) {
+            .right, .left => .right,
+            .down => .down,
+            .up => .up,
+        };
+        const tile = arm_band.bands.get(.staff).tile_of(facing, spot);
+        const at: layout.Cell = .{ .tx = tile[0], .ty = tile[1], .flip = dir == .left };
+        const side = arm_band.cell;
+        const frame = cell.sprite(200, 100, @bitCast(at), side, side);
+        for (worn_pack.first..worn_pack.levels + 1) |level| {
+            player.chassis = @intCast(level);
+            const body = player_form_cyborg.sprite(&player, frame.cell, frame).?;
+            var px: WornPx = undefined;
+            px.read(@intCast(level), frame);
+            var inked: usize = 0;
+            for (0..side * layout.tile_px) |y| for (0..side * layout.tile_px) |x| {
+                if (px.at(x, y) != .clear) inked += 1;
+            };
+            const box = base_sheet.bodies.bodies[layout.body_of(body).?];
+            var buffer: BodyRows = undefined;
+            const rows = base_sheet.bodies.rows(layout.body_of(body).?, &buffer);
+            const wide = @as(usize, box.w) * layout.tile_px;
+            var drawn: usize = 0;
+            for (rows, 0..) |row, i| for (0..layout.tile_px) |along| {
+                const color = row >> @intCast(along * layout.color_bits) & 15;
+                if (color == 0) continue;
+                drawn += 1;
+                const column = i % box.w * layout.tile_px + along;
+                const across = if (at.flip) wide - 1 - column else column;
+                const x: usize = @intFromFloat(body.x + @as(f32, @floatFromInt(across)) - 200);
+                const y: usize = @intFromFloat(body.y + @as(f32, @floatFromInt(i / box.w)) - 100);
+                try t.expectEqual(color, @backingInt(px.at(x, y)));
+            };
+            try t.expect(drawn > 200);
+            try t.expectEqual(drawn, inked);
+        }
+    };
 }

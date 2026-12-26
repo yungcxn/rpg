@@ -5,6 +5,7 @@ const palette = @import("palette");
 const cyborg_ink = @import("../../cyborg/ink.zig");
 const Scratch = @import("../../cyborg/Scratch.zig");
 const body_ink = @import("../body_ink.zig");
+const stored = @import("../../../base/stored.zig");
 const pirate_crew_pack = @import("../crew_pack.zig");
 const number = @import("../../../base/number.zig");
 const steel = @import("crew_weapon/steel.zig");
@@ -99,7 +100,7 @@ pub fn draw(pen: anytype, scratch: *Scratch, man: Man) void {
         .stride = man.stride,
     }, age);
 
-    var px: body_ink.Px = undefined;
+    var px: stored.Px = undefined;
     px.read(table.body[frame], table.foot[frame]);
     // the light sinks in the bone, never in the skull sewn on his hat nor in his fists
     const brow: i32 = if (man.who == .axe) -hidden else head[1];
@@ -159,7 +160,7 @@ const sinks = blk: {
 };
 
 // what glows in the two holes of his face, `way` -1: it is turned back over his shoulder
-fn eyes(px: *const body_ink.Px, pen: anytype, head: [2]i8, way: i32, lights: bool) void {
+fn eyes(px: *const stored.Px, pen: anytype, head: [2]i8, way: i32, lights: bool) void {
     // his face is 7 px wide, the first hole 2 px behind its edge, or 1 before it turned
     const first = @as(i32, head[0]) + 1 + way;
     for ([_][2]i32{ .{ 0, 2 }, .{ 3, 2 }, .{ 0, 3 }, .{ 3, 3 }, .{ 1, 2 }, .{ 4, 2 } }) |hole| {
@@ -172,7 +173,7 @@ fn eyes(px: *const body_ink.Px, pen: anytype, head: [2]i8, way: i32, lights: boo
 }
 
 // a fist over what it holds: 4 x 5 px of his body without the corners
-fn fist(px: *const body_ink.Px, pen: anytype, hand: [2]i8) void {
+fn fist(px: *const stored.Px, pen: anytype, hand: [2]i8) void {
     for (0..5) |row| for (0..4) |column| {
         if ((row == 0 or row == 4) and (column == 0 or column == 3)) continue;
         const x = @as(i32, hand[0]) - 2 + @as(i32, @intCast(column));

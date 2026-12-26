@@ -12,6 +12,7 @@ const Player = @import("../Player.zig");
 const Pose = @import("Pose.zig");
 const player_form_alien = @import("form/alien.zig");
 const player_form_pirate = @import("form/pirate.zig");
+const player_form_cyborg = @import("form/cyborg.zig");
 const player_form_wolf = @import("form/wolf.zig");
 const player_form_cyborg_change = @import("form/cyborg/change.zig");
 const player_form_zombie = @import("form/zombie.zig");
@@ -415,10 +416,19 @@ pub fn drawn(
         .alien => player_form_alien.sprite(player, placed),
         .zombie => player_form_zombie.sprite(player, placed),
         // out of the cyborg's arm and into it the man wears his own coat
-        .human, .cyborg => worn(player, shown_cell(player), placed) orelse
+        .human => worn(player, shown_cell(player), placed) orelse on_sheet(player, placed),
+        .cyborg => worn(player, shown_cell(player), placed) orelse
+            player_form_cyborg.sprite(player, shown_cell(player), placed) orelse
             on_sheet(player, placed),
         .vampire => on_sheet(player, placed),
     };
+}
+
+/// him as his weapons read him: the cyborg by the sheet's frame, whatever level of him is drawn
+/// there, its hands are the same (px bodies checks it)
+pub fn framed(player: *const Player, placed: layout.Sprite) layout.Sprite {
+    const worn_level = player.drawn_id() == .cyborg and player_form_cyborg.is_worn(player);
+    return if (worn_level) on_sheet(player, placed) else drawn(player, placed);
 }
 
 /// the human's body of a sheet cell in the coat of his level, standing where the figure `placed`

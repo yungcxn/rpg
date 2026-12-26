@@ -20,7 +20,7 @@ const Marks = @import("../../../system/weapon/Gun/Marks.zig");
 const Salvo = @import("../../../system/weapon/Gun/Salvo.zig");
 const fight_form_pirate_gun = @import("../../../fight/form/pirate/gun.zig");
 const player_form_pirate = @import("../../../player/form/pirate.zig");
-const body_ink = @import("../../../art/form/pirate/body_ink.zig");
+const stored = @import("../../../art/base/stored.zig");
 const pirate_pack = @import("../../../art/form/pirate/pack.zig");
 const scraps_shape = @import("../../../art/form/pirate/flag/Scraps/shape.zig");
 const barrel = @import("../../../art/form/pirate/gun/barrel.zig");
@@ -242,7 +242,7 @@ fn lies_flat(pen: Layer.Pen, player: *const Player) void {
     const body_rows = 64;
     const at = wide(player_form_pirate.ground(player.pos));
     const shade = comptime @as([16]palette.Color, @splat(.green));
-    var px: body_ink.Px = undefined;
+    var px: stored.Px = undefined;
     px.read(pirate_pack.table.body[one.frame()], pirate_pack.table.foot[one.frame()]);
     const over = scraps_shape.spot(bare_ground.on(pen, at), .{ at[0], at[1] + nearer });
     px.draw(over.in_light(&.{}), &shade, -body_rows, body_rows);

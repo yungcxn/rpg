@@ -262,6 +262,6 @@ fn dithered(fist: SaberFist, body: layout.Sprite, tone: palette.Color, share: f6
     for (0..box) |row| for (0..box) |column| {
         const x = left + @as(f64, @floatFromInt(column));
         const y = top + @as(f64, @floatFromInt(row));
-        if (pen.kept(x, y, share) and SaberFist.inked(body, x, y)) pen.put(x, y, tone);
+        if (pen.kept(x, y, share) and SaberFist.inked(fist.px, body, x, y)) pen.put(x, y, tone);
     };
 }

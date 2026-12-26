@@ -5,14 +5,16 @@ const palette = @import("palette");
 const cull = @import("engine:cull.zig");
 const daylight = @import("engine:daylight.zig");
 const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
 const Sorted = @import("engine:Sorted.zig");
 const Game = @import("../../../Game.zig");
 const Player = @import("../../../Player.zig");
 const arm_band = @import("../../../art/form/cyborg/arm_band.zig");
 const cyborg_change_called = @import("../../../art/form/cyborg/change/called.zig");
-const base_sheet = @import("../../../art/base/sheet.zig");
+const WornPx = @import("../../../art/form/cyborg/WornPx.zig");
 const stored = @import("../../../art/base/stored.zig");
 const player_look = @import("../../../player/look.zig");
+const player_form_cyborg = @import("../../../player/form/cyborg.zig");
 const player_form_cyborg_change = @import("../../../player/form/cyborg/change.zig");
 const CyborgChange = @import("../../../system/form/cyborg/Change.zig");
 const system_form_cyborg = @import("../../../system/form/cyborg.zig");
@@ -35,9 +37,10 @@ pub fn add(sorted: *Sorted, layer: *Layer, game: *const Game, draw_t: f32, cam: 
     const back = change.back.frame() < cyborg_change_called.back_gone;
     if (!into and !back) return;
     const on: On = .{ .sorted = sorted, .layer = layer, .cam = cam };
-    if (into) add_into(on, &change.into);
+    const level = player_form_cyborg.body_level(&game.player);
+    if (into) add_into(on, &change.into, level);
     if (into) add_boot(on, &game.player, &change.into, draw_t);
-    if (back) add_back(on, &change.back);
+    if (back) add_back(on, &change.back, level);
     layer.begin(cam);
 }
 
@@ -73,10 +76,12 @@ fn stage_of(run: *const Run) cyborg_change_called.Stage {
     };
 }
 
-fn add_into(on: On, run: *const Run) void {
+fn add_into(on: On, run: *const Run, level: u8) void {
     const t = run.frame();
     const stage = stage_of(run);
-    const cells: Cells = .{ .facing = stage.facing };
+    var read: Cells.Read = undefined;
+    read.spot = null;
+    const cells: Cells = .{ .facing = stage.facing, .level = level, .read = &read };
     const row: f32 = @floatFromInt(run.stood.at[1]);
 
     cyborg_change_called.into_ground(on.pen(run), stage, t);
@@ -109,7 +114,7 @@ fn add_boot(on: On, player: *const Player, run: *const Run, draw_t: f32) void {
         .down => .{ 2, -13 },
         .up => return,
     };
-    const body = player_look.drawn(player, player_look.sprite_at(player, draw_t));
+    const body = player_look.framed(player, player_look.sprite_at(player, draw_t));
     const stands = stored.stand(body);
     on.layer.begin(on.cam);
     const at = [2]f64{ stands[0] + lens[0], stands[1] - sole + lens[1] };
@@ -117,10 +122,12 @@ fn add_boot(on: On, player: *const Player, run: *const Run, draw_t: f32) void {
     on.put(cull.bottom(body) + key_bias.sword_front);
 }
 
-fn add_back(on: On, run: *const Run) void {
+fn add_back(on: On, run: *const Run, level: u8) void {
     const t = run.frame();
     const stage = stage_of(run);
-    const cells: Cells = .{ .facing = stage.facing };
+    var read: Cells.Read = undefined;
+    read.spot = null;
+    const cells: Cells = .{ .facing = stage.facing, .level = level, .read = &read };
     const row: f32 = @floatFromInt(run.stood.at[1]);
 
     const behind = cyborg_change_called.back_arm_behind(stage.facing, t);
@@ -135,15 +142,25 @@ fn add_back(on: On, run: *const Run) void {
     on.put(row + key_bias.sword_front);
 }
 
-// the arm's own cells on the sheet, px by px
+// the arm's own cells at the level he wears, px by px
 const Cells = struct {
     facing: arm_band.Facing,
+    level: u8,
+    read: *Read,
+
+    // the spot whose px are out: a figure asks for all of one after the other. no defaults: `.{}`
+    // would fill all 3 KB of px each frame
+    const Read = struct { spot: ?usize, px: WornPx };
 
     pub fn at(cells: Cells, spot: usize, column: usize, row: usize) palette.Color {
-        const tx, const ty = arm_band.change.tile_of(cells.facing, spot);
-        const x = @as(usize, tx) * layout.tile_px + column;
-        const y = @as(usize, ty) * layout.tile_px + row;
-        return @fromBackingInt(@as(u4, @intCast(base_sheet.pixel(x, y))));
+        if (cells.read.spot != spot) {
+            const tx, const ty = arm_band.change.tile_of(cells.facing, spot);
+            const side = arm_band.cell;
+            const body = cell.sprite(0, 0, cell.at(tx, ty), side, side);
+            cells.read.px.read(cells.level, body);
+            cells.read.spot = spot;
+        }
+        return cells.read.px.at(column, row);
     }
 };
 
@@ -189,26 +206,28 @@ test "cyborg change: every frame drawn within its room, left is right turned ove
     var layer: Layer = undefined;
     var buffers: Sorted.Buffers(max_sprites * 2, 0) = .{};
     const frame_ticks = player_form_cyborg_change.frame_ticks;
-    for (0..cyborg_change_called.back_gone) |frame| {
+    for ([_]u8{ 1, 2, 3 }) |level| for (0..cyborg_change_called.back_gone) |frame| {
         var wide: std.EnumArray(Dir, [2]usize) = undefined;
         for (std.enums.values(Dir)) |dir| for ([_]bool{ false, true }) |back| {
             var sorted = buffers.sorted();
             const on: On = .{ .sorted = &sorted, .layer = &layer, .cam = .{ 250, 180 } };
             const run = run_at(frame * frame_ticks, dir);
-            if (back) add_back(on, &run) else add_into(on, &run);
+            if (back) add_back(on, &run, level) else add_into(on, &run, level);
             const way = @intFromBool(back);
             wide.getPtr(dir)[way] = sorted.n;
             most[way] = @max(most[way], sorted.n);
             const lifts = cyborg_change_called.Into.lifts;
             const drawn = if (back) frame < 40 else frame > 0 and frame < lifts;
-            errdefer std.debug.print("{t} back {} frame {d}\n", .{ dir, back, frame });
+            errdefer std.debug.print("{t} back {} frame {d} level {d}\n", .{
+                dir, back, frame, level,
+            });
             if (drawn) try t.expect(sorted.n > 0);
         };
         // a run is cut anew at 16 px: turned over it may lie in one more piece
         for (wide.get(.left), wide.get(.right)) |left, right| {
             try t.expect(@max(left, right) - @min(left, right) <= 12);
         }
-    }
+    };
     errdefer std.debug.print("in {d}, back {d} of {d}\n", .{ most[0], most[1], max_sprites });
     try t.expect(most[0] + most[1] <= max_sprites);
     try t.expect((most[0] + most[1]) * 5 > max_sprites * 3);

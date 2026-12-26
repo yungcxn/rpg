@@ -4,6 +4,7 @@ const std = @import("std");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
 const Game = @import("../../../../Game.zig");
+const player_form_cyborg = @import("../../../../player/form/cyborg.zig");
 const player_look = @import("../../../../player/look.zig");
 const Rockets = @import("../../../../system/weapon/Rockets.zig");
 const fight_form_cyborg_rockets = @import("../../../../fight/form/cyborg/rockets.zig");
@@ -37,7 +38,14 @@ const frame_ticks = Rockets.frame_ticks;
 const past_all = 0.03;
 
 /// his neck in the world and how far he leans, in the body shown now
-const Bent = struct { feet: [2]f64, neck: [2]f64, lean: f64, dir: SheetStrip.Dir };
+const Bent = struct {
+    feet: [2]f64,
+    neck: [2]f64,
+    lean: f64,
+    dir: SheetStrip.Dir,
+    // the pipes of his body's level stand on the shoulder of his arm
+    piped: bool,
+};
 
 fn bent(game: *const Game, body: layout.Sprite) ?Bent {
     const player = &game.player;
@@ -60,6 +68,7 @@ fn bent(game: *const Game, body: layout.Sprite) ?Bent {
         .neck = hands.at(.neck, dir, spot),
         .lean = @floatFromInt(hands.lean[spot]),
         .dir = dir,
+        .piped = player_form_cyborg.is_worn(player),
     };
 }
 
@@ -74,7 +83,8 @@ fn place(how: Bent, seat: usize, count: usize, turn: usize) rail.Place {
                 .deg = 180 - right.deg,
             };
         },
-        .down, .up => rail.splayed(how.neck, how.dir == .up, seat, count, turn),
+        .down => rail.splayed(how.neck, .ahead, seat, count, turn),
+        .up => rail.splayed(how.neck, if (how.piped) .away_piped else .away, seat, count, turn),
     };
     own.at = .{ how.feet[0] + own.at[0], how.feet[1] + own.at[1] };
     return own;
@@ -244,25 +254,28 @@ test "on back: in every cell of every arm, in every facing, each fin grows out o
             const ty = top / layout.tile_px;
             const cell = arm_band.cell;
             if (!base_sheet.block_drawn(tx, ty, cell, cell)) continue;
-            const how: Bent = .{
-                .feet = .{ 24, 46 },
-                .neck = hands.at(.neck, dir, spot),
-                .lean = @floatFromInt(hands.lean[spot]),
-                .dir = dir,
-            };
-            for (0..5) |seat| {
-                const own = place(how, seat, 5, 0).at;
-                var nearest: f64 = cell_px;
-                for (0..cell_px) |y| for (0..cell_px) |x| {
-                    const across = if (dir == .left) cell_px - 1 - x else x;
-                    if (base_sheet.pixel(left + across, top + y) == 0) continue;
-                    const off = [2]f64{ @floatFromInt(x), @floatFromInt(y) };
-                    nearest = @min(nearest, @max(@abs(off[0] - own[0]), @abs(off[1] - own[1])));
+            for ([_]bool{ false, true }) |piped| {
+                const how: Bent = .{
+                    .feet = .{ 24, 46 },
+                    .neck = hands.at(.neck, dir, spot),
+                    .lean = @floatFromInt(hands.lean[spot]),
+                    .dir = dir,
+                    .piped = piped,
                 };
-                errdefer std.debug.print("M {t} {t} cell {d} fin {d}: {d} px\n", .{
-                    arm, dir, spot, seat, nearest,
-                });
-                try t.expect(nearest <= near);
+                for (0..5) |seat| {
+                    const own = place(how, seat, 5, 0).at;
+                    var nearest: f64 = cell_px;
+                    for (0..cell_px) |y| for (0..cell_px) |x| {
+                        const across = if (dir == .left) cell_px - 1 - x else x;
+                        if (base_sheet.pixel(left + across, top + y) == 0) continue;
+                        const off = [2]f64{ @floatFromInt(x), @floatFromInt(y) };
+                        nearest = @min(nearest, @max(@abs(off[0] - own[0]), @abs(off[1] - own[1])));
+                    };
+                    errdefer std.debug.print("M {t} {t} cell {d} fin {d}: {d} px\n", .{
+                        arm, dir, spot, seat, nearest,
+                    });
+                    try t.expect(nearest <= near);
+                }
             }
         };
     }

@@ -84,16 +84,16 @@ IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, tak
   exported: the rule is ported and drawn live, any angle, no place in the store.
 - art/weapon/Cutout.zig: the rule turned round the hand, inked, laid over another (f64 and halves to
   the even side, as the clips' canvas: with f32 2.5 % of the px differed). art/weapon/<name>.zig the
-  rule. view/fight/carried.zig: the weapon in his hand between blows, a table a weapon and level;
+  rule. view/fight/in_hand.zig: the weapon in his hand between blows, a table a weapon and level;
   the clips show it from the side only (def arms), front and back are the session's.
 - a port is checked px for px: a dump of the zig cutout against the python rule over levels, states
   and angles (scratch/weapons/port/hedge.py): Hedgecutter 0 of 35535 px differ.
-- a move as beats (built 12-26): art/weapon/Beat.zig (body frame, ticks, degrees, hand, px ahead,
-  out: it strikes, again: it strikes once more), hands.zig (his hand a body frame, by blow and
-  facing: add the rows a weapon needs, out of his_arms.py GRIPS), <name>/moves.zig (its moves, per
-  level). fight/weapon/<name>.zig takes wind up, active and recover from the beats (timed), so
-  what is drawn strikes; player/wielded.zig says body, hand, turn and edge now, look.zig and
-  carried.zig read it. A clip's wind up is cut (a light out 8 ticks after the press, clip 12):
+- a move as beats (built 12-26): art/weapon/BladeBeat.zig (body frame, ticks, degrees, hand, px
+  ahead, out: it strikes, again: it strikes once more), hands.zig (his hand a body frame, by blow
+  and facing: add the rows a weapon needs, out of his_arms.py GRIPS), <name>/beats.zig (its moves,
+  per level). fight/weapon/<name>.zig takes wind up, active and recover from the beats (timed), so
+  what is drawn strikes; player/wield.zig says body, hand, turn and edge now, look.zig and
+  in_hand.zig read it. A clip's wind up is cut (a light out 8 ticks after the press, clip 12):
   "reduce start and end lag".
 - numbers (12-26, fight/balance.zig counts the dull and the bright chain as one cycle, its row the
   measure of all): the draw cut's second half takes half, a bright blow +4, its line is 18 wide and
@@ -110,13 +110,13 @@ IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, tak
   next foe in. Bright moves are arm_light1 2 3 and arm_heavy1; Player.edge holds the edge
   (Game.edge is gone).
 - a mark is drawn by age out of the rule's state (view/fight/hedgecutter.zig over art/weapon/
-  hedgecutter/ line, rust, turf, burr, stone): one layer a mark, outlines on
+  hedgecutter/ bright_line, rust, mown, steel_burr, whetstone): one layer a mark, outlines on
   form/cyborg/Scratch.zig, flat ones key y - 20, only grass is mown (7 px off its tile's edge: the
   drawn edge lies inside). 8 to 29 us and 60 to 850 sprites a mark (12-26, machine busy). A weapon
   drawn by rule has no hit cell (system/fx/particle.zig blade_hit), its file's hit_sprays say what
   flies.
-- how he carries it: player/wielded.zig at_rest; what the blade sheds: Hedgecutter.zig sheds.
-- its sounds (12-26, nobody heard them): audio/recipe/weapon/hedgecutter/ whet (the words), brush
+- how he carries it: player/wield.zig at_rest; what the blade sheds: Hedgecutter.zig sheds.
+- its sounds (12-26, nobody heard them): audio/recipe/weapon/hedgecutter/ whet (the words), rasp
   (what they are made of), ported by scratch/weapons/sound/port_hedge.py from sketch/hedgecutter a
   on the wolf's Track, words and grist (form/wolf/: move them to a shared folder once a second
   weapon needs them); system/weapon/Hedgecutter/din.zig says when, at arm_sound.set_gain.
@@ -124,13 +124,13 @@ IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, tak
   behind the first), else it threw a second line 48 to 92 px off (seen 12-26, the pick has none).
 - raised up or down the loose wire of level 2 hangs to the lower side (it stood on his head as
   ears); from the side it is the pick's. A crack in a sound is thrown back twice within 2.4 ms
-  (brush.zig scatter): alone it is a click.
+  (rasp.zig scatter): alone it is a click.
 - a real fight filmed: scratch/weapons/film/fight.py <level> <r|u|l|d> [heavy], at 476,615 (open).
 - Hedgecutter left: sliced and halves of a foe if the game can cut a mob's sprite; listen moves.
 - Bridgebreaker (built 12-26 in tree): art/weapon/bridgebreaker.zig the beam by rule (1 of 77158 px
   off the pick), bridgebreaker/Film.zig a move frame by frame with its moments (lands, knocks ..:
-  sounds and marks hang on them), moves.zig the clip's rig at compile time, ground road smear pole
-  tail what is seen; player/wielded.zig film; system and view/fight under its name.
+  sounds and marks hang on them), beats.zig the clip's rig at compile time, ground road smear pole
+  tail what is seen; player/wield.zig film; system and view/fight under its name.
   port/art_test.sh compiles and tests the art files alone in half a second.
 - its rules (the session's reading, his to change): a fall strikes only as it lands, the whole
   length, and pins who lies there till it is taken up; the heavy after the fall goes end over end
@@ -139,9 +139,21 @@ IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, tak
   heavy is the flat sweep out of the trench (finisher, no hit needed); the held heavy walks. Heavy
   reach 52 96 128. The truss's spring back and the second slap take half. Up and down 0.8 as long.
 - Bridgebreaker's sounds (12-26, measured, nobody heard them): audio/recipe/weapon/bridgebreaker/
-  iron, swing, fall, work; their source is there now, not the sketch. din.zig says when: a word
+  clang, swipe, fall, heave; their source is there now, not the sketch. din.zig says when: a word
   before its blow by its peak. The air of a swing stands 6 lu over the sketch's: a miss was silent.
 - not taken from the clips: the big foe holding the beam up before it goes down (no such state).
+- looking up or down he bears the beam across both shoulders, behind him (12-26: beside him it stood
+  like a loose slab): the first sweep starts from there, what comes down on the shoulder turns there
+  (view/fight/bridgebreaker.zig across). film/rest.py <weapon> shoots every stand; look at it for
+  each weapon carried.
+- file names (12-26): lint.sh runs the lints on the copy as main would see them; a new file by the
+  name another has makes the lint rename theirs: pick a free one (BladeBeat, wield, clang, rasp).
+- hot (12-26: 80 hits, all out, films px for px the same): new weapon code draws with trig.sin cos
+  atan2 hypot, quick.pow_wide and split, ink.wrap, never @sin or @mod of a float; a Cutout or Layer
+  starts undefined, then begin; a system resets by fresh.put. Run hot in the copy, 5 min.
+- Moon Sword (begun 12-26 in tree_moon, taken from tree): art/weapon/moonstone.zig is the stone by
+  rule, 0 of 49085 px off the pick (port/stone.sh, a second). Next: its arc, the tide (moon.py
+  wash, surf, Tide), beats of c1 c2 c3 and c_heavy, then rules, sounds.
 - old blades (assets/blades, tool/art/blade) go weapon by weapon as each is ported.
 
 HEDGECUTTER

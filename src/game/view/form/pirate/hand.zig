@@ -2,7 +2,7 @@
 
 const Player = @import("../../../Player.zig");
 const Layer = @import("../../fight/Layer.zig");
-const body_ink = @import("../../../art/form/pirate/body_ink.zig");
+const stored = @import("../../../art/base/stored.zig");
 const pirate_pack = @import("../../../art/form/pirate/pack.zig");
 const player_form_pirate = @import("../../../player/form/pirate.zig");
 
@@ -17,7 +17,7 @@ pub fn fist(layer: *Layer, player: *const Player, at: [2]f64) void {
     const one = player_form_pirate.shown(player);
     const frame = one.frame();
     const table = &pirate_pack.table;
-    var px: body_ink.Px = undefined;
+    var px: stored.Px = undefined;
     px.read(table.body[frame], table.foot[frame]);
     const hand = table.hand[frame];
     const pen = layer.lit_pen();

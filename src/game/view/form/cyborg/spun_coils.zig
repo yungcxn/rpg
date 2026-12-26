@@ -79,7 +79,7 @@ fn draws(purse: *Purse, game: *const Game, cam: [2]f32, view: [2]f32) void {
         pays(purse, cull.feet(body) + over);
         var stands = body;
         stands.y -= @round(whirl.perch);
-        cover.add_body(layer, stands);
+        cover.add_body(layer, stands, 1);
         begin(&scratch, at);
         coil.coils(layer.pen(), &scratch, how, .behind);
         cover.hides(layer);

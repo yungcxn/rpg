@@ -120,8 +120,7 @@ fn nova(fist: SaberFist, mark: *const Mark, age: usize, scratch: *Scratch) void 
     const aim: f64 = if (upright) -90 else aim_of(mark);
     splinters.nova(scratch, at, mark.level, age, peak, aim, floor, newer > 0 or !side);
     const pen = fist.pen_of(mark.dir, mark.at[0]);
-    const under: SaberFist.Under = .{ .to = pen, .body = fist.body };
-    scratch.lay(under, splinters.edges[mark.level], floor);
+    scratch.lay(fist.under(pen), splinters.edges[mark.level], floor);
     // the rise's stands beside the lifted one, its blade and its moon
     const rises = mark.move == fight_form_cyborg_saber.rises;
     const beside: usize = if (rises and side) 400 else nova_most;
@@ -148,7 +147,7 @@ fn bite(fist: SaberFist, mark: *const Mark, age: usize, scratch: *Scratch) void 
     const lives: usize = if (whole) impact.last_life else impact.small_life;
     const small: usize = if (lets_go and !has_nova(mark.move)) small_stars else 0;
     if (!flies and age < lives and nth <= small) {
-        impact.star(SaberFist.Under{ .to = pen, .body = fist.body }, own, .{
+        impact.star(fist.under(pen), own, .{
             .level = mark.level,
             .age = age,
             .nth = @min(4, mark.nth),

@@ -12,7 +12,9 @@ const cell = @import("engine:sheet/cell.zig");
 const Scratch = @import("../../../art/form/cyborg/Scratch.zig");
 const impact = @import("../../../art/form/cyborg/saber/impact.zig");
 const beam_blade = @import("../../../art/form/cyborg/saber/beam_blade.zig");
+const WornPx = @import("../../../art/form/cyborg/WornPx.zig");
 const player_look = @import("../../../player/look.zig");
+const player_form_cyborg = @import("../../../player/form/cyborg.zig");
 const blink = @import("../../blink.zig");
 const cyborg_ink = @import("../../../art/form/cyborg/ink.zig");
 const Purse = @import("Purse.zig");
@@ -56,11 +58,14 @@ fn draw(
     const player = &game.player;
     var purse: Purse = .{ .sorted = sorted, .layer = layer, .left = cap };
     const at = fixed.px_float(player.feet_middle());
+    var px: WornPx = undefined;
+    px.read(player_form_cyborg.body_level(player), body);
     const fist: SaberFist = .{
         .game = game,
         .saber = saber,
         .purse = &purse,
         .body = body,
+        .px = &px,
         .feet = .{ at[0], at[1] },
         .feet_key = feet_key,
         .dir = player.dir,
@@ -87,7 +92,8 @@ fn blade(fist: SaberFist, scratch: *Scratch) void {
     round_light.add(fist, scratch);
     round_light.torn(fist, scratch, hand);
     if (round_light.boots_down(fist)) {
-        fist.purse.sorted.add_keyed(fist.body, fist.feet_key + SaberFist.before_him);
+        const him = player_form_cyborg.sprite(player, fist.body.cell, fist.body) orelse fist.body;
+        fist.purse.sorted.add_keyed(him, fist.feet_key + SaberFist.before_him);
         fist.purse.left -= 1;
     }
     if (round_light.tip(fist)) |tip| {

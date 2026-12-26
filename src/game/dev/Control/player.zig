@@ -41,6 +41,13 @@ pub fn cmd_scariness(call: Control.Call) ?[]const u8 {
     return "ok";
 }
 
+pub fn cmd_chassis(call: Control.Call) ?[]const u8 {
+    const level = std.fmt.parseInt(u3, call.args.next() orelse "", 10) catch return "err bad level";
+    if (level < 1 or level > 3) return "err level 1 to 3";
+    call.game.player.chassis = level;
+    return "ok";
+}
+
 pub fn cmd_coat(call: Control.Call) ?[]const u8 {
     const level = std.fmt.parseInt(u8, call.args.next() orelse "", 10) catch return "err bad level";
     if (level < 1 or level > 3) return "err level 1 to 3";

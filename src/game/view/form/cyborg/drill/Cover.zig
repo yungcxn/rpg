@@ -8,7 +8,7 @@ const Cover = @This();
 
 const layout = @import("engine:shader/layout.zig");
 const Layer = @import("../../../fight/Layer.zig");
-const base_sheet = @import("../../../../art/base/sheet.zig");
+const WornPx = @import("../../../../art/form/cyborg/WornPx.zig");
 
 const rows = @typeInfo(@FieldType(Layer, "px")).array.len;
 const columns = @typeInfo(@typeInfo(@FieldType(Layer, "px")).array.child).array.len;
@@ -38,26 +38,20 @@ fn reaches(cover: *Cover, y: usize, from: usize, to: usize) void {
     span.to = @max(span.to, @as(u16, @intCast(to)));
 }
 
-/// he stands before it, `body` his sprite as it is drawn
-pub fn add_body(cover: *Cover, layer: *const Layer, body: layout.Sprite) void {
-    const shown: layout.Cell = @bitCast(body.cell);
-    const size: layout.Size = @bitCast(body.size);
+/// a `body` of the sheet stands before it; `level` the cyborg's own, 1 for all others
+pub fn add_body(cover: *Cover, layer: *const Layer, body: layout.Sprite, level: u8) void {
+    var px: WornPx = undefined;
+    px.read(level, body);
     const left = @as(i32, @intFromFloat(@floor(body.x))) - layer.corner[0];
     const top = @as(i32, @intFromFloat(@floor(body.y))) - layer.corner[1];
-    const wide = @as(usize, size.w) * layout.tile_px;
-    for (0..@as(usize, size.h) * layout.tile_px) |down| {
+    for (0..px.tall) |down| {
         const row = top + @as(i32, @intCast(down));
         if (row < 0 or row >= rows) continue;
-        for (0..wide) |along| {
+        for (0..px.wide) |along| {
             const x = left + @as(i32, @intCast(along));
             if (x < 0 or x >= columns) continue;
             const at: usize = @intCast(x);
-            const across = if (shown.flip) wide - 1 - along else along;
-            const color = base_sheet.pixel(
-                @as(usize, shown.tx) * layout.tile_px + across,
-                @as(usize, shown.ty) * layout.tile_px + down,
-            );
-            if (color == 0) continue;
+            if (px.at(along, down) == .clear) continue;
             cover.reaches(@intCast(row), at, at);
             cover.bits[@intCast(row)][at / 64] |= @as(u64, 1) << @intCast(at % 64);
         }

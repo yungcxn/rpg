@@ -20,7 +20,11 @@ pub const Plate = struct {
     open: f64,
 };
 
+/// his own arm under the sleeve, by his body's level
+pub const upper_arms = [3][2]Color{ .{ .sand, .rust }, .{ .purple, .navy }, .{ .purple, .navy } };
+
 pub const How = struct {
+    upper_arm: *const [2]Color = &upper_arms[0],
     // 0 home at the elbow, 1 slammed up to the knuckles
     slid: f64 = 0,
     size: f64 = 1,
@@ -33,9 +37,8 @@ pub const How = struct {
 pub fn draw(on: anytype, scratch: *Scratch, joint: Joints, how: How) void {
     const pen = cyborg_ink.in_light(on, how.lit orelse &.{});
     const shell: []const Color = how.lit orelse &.{ .peach, .pink, .purple };
-    const steel: []const Color = &.{ .sand, .rust };
-    cyborg_ink.bar(scratch, joint.shoulder, joint.elbow, 3, 3, steel);
-    cyborg_ink.bar(scratch, joint.elbow, joint.fist, 3, 3, steel);
+    cyborg_ink.bar(scratch, joint.shoulder, joint.elbow, 3, 3, how.upper_arm);
+    cyborg_ink.bar(scratch, joint.elbow, joint.fist, 3, 3, how.upper_arm);
     const dx = joint.fist[0] - joint.elbow[0];
     const dy = joint.fist[1] - joint.elbow[1];
     const long = @max(1, trig.hypot(dx, dy));

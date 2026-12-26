@@ -4,6 +4,7 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const daylight = @import("engine:daylight.zig");
 const Game = @import("../../../Game.zig");
+const Player = @import("../../../Player.zig");
 const Layer = @import("../../fight/Layer.zig");
 const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
@@ -72,7 +73,7 @@ pub fn add(
         if (hand) |at| in_arm(pane, &purse, game, at, feet_key);
     } else {
         rolls(pane, &purse, 0, hand);
-        if (wheel.phase == .tows) ghosts(pane, &purse, body, feet_key);
+        if (wheel.phase == .tows) ghosts(pane, &purse, &game.player, body, feet_key);
         if (wheel.half != null) rolls(pane, &purse, 1, hand);
         if (hand) |at| tied(pane, &purse, at, dir, feet_key);
     }
@@ -96,14 +97,20 @@ fn hand_of(body: layout.Sprite, dir: SheetStrip.Dir) ?[2]f64 {
 }
 
 // where he just was, drawn along behind it: he flies as it does
-fn ghosts(pane: Pane, purse: *Purse, body: layout.Sprite, feet_key: f32) void {
+fn ghosts(
+    pane: Pane,
+    purse: *Purse,
+    player: *const Player,
+    body: layout.Sprite,
+    feet_key: f32,
+) void {
     const wheel = pane.wheel;
     const way = &wheel.trail[0];
     const old = [2]usize{ Wheel.trail_ticks - 1, Wheel.trail_ticks / 2 };
     for (old, [2]palette.Color{ .navy, .blue }) |back, tone| {
         if (wheel.trail_n <= back) continue;
         const off = [2]f64{ way[back][0] - way[0][0], way[back][1] - way[0][1] };
-        hand_grip.ghost(pane.c, body, off, tone, 0.4);
+        hand_grip.ghost(pane.c, player, body, off, tone, 0.4);
     }
     purse.pay(feet_key - 2 * over, wheel_most, .{});
 }

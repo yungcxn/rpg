@@ -132,7 +132,7 @@ fn ring(
     blade_smear.paint(scratch, fist.level, swing, floor);
     const edge = impact.ramps[fist.level][3];
     const pen = fist.pen();
-    const under: SaberFist.Under = .{ .to = pen, .body = fist.body };
+    const under = fist.under(pen);
     const side = half orelse return scratch.lay(under, edge, floor);
     const at = swing.hand[0];
     if (side == .left) {

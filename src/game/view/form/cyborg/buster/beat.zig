@@ -169,7 +169,7 @@ fn fist(air: Air) void {
         air.pay(air.feet_key - Air.over, small_most);
         if (ion.tint(hand, light)) |tint| {
             var body: loaded.Figure = undefined;
-            body.read(air.body);
+            body.read(player, air.body);
             body.tinted(air.pen(), air.body, tint);
         }
     }

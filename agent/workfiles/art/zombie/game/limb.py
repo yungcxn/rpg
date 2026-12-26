@@ -62,12 +62,12 @@ def limb(L, P, deg, side, open_, t, spark=99, his=False, stand=None, alive=0.0):
     if his: rung(g, {(round(Q[0][0]) + x, round(Q[0][1]) + y): v for (x, y), v in {(-1, 0): 'e', (0, 0): 'e', (-1, 1): 'p', (0, 1): 'e'}.items()})
     return g
 if __name__ == '__main__':
-    import random; r = random.Random(4); O = []; most = 0; say = lambda P: ' '.join(f'{x:.3f},{y:.3f},{u:.3f}' for x, y, u in P); px_ = lambda g: ' '.join(f'{x},{y},{c}' for (x, y), c in sorted(g.items()))
+    import random; r = random.Random(4); O = []; most = 0; say = lambda P: ' '.join(f'{x:.7f},{y:.7f},{u:.7f}' for x, y, u in P); px_ = lambda g: ' '.join(f'{x},{y},{c}' for (x, y), c in sorted(g.items()))
     for L in (1, 2, 3):
         for i in range(60):
-            az = r.randrange(0, 360, 5); ang = [r.randrange(-90, 170) for _ in range(3)]; root = (r.randrange(-8, 9), .5, r.randrange(2, 20)); P = lay(L, root, az, ang); deg, side = pointed(P, r.randrange(-14, 15), az); o = r.randrange(11) / 10; t = r.randrange(400); sp = r.randrange(16) if L == 3 else 99; g = limb(L, P, deg, side, o, t, sp, i % 2 == 0); most = max(most, len(g)); O.append(f"lay {L} {root[0]},{root[1]},{root[2]} {az} {ang[0]},{ang[1]},{ang[2]} : {say(P)}"); O.append(f"limb {L} {deg:.4f} {side} {o} {t} {sp} {int(i % 2 == 0)} : {say(P)} : {px_(g)}")
+            az = r.randrange(0, 360, 5); ang = [r.randrange(-90, 170) for _ in range(3)]; root = (r.randrange(-8, 9), .5, r.randrange(2, 20)); P = lay(L, root, az, ang); deg, side = pointed(P, r.randrange(-14, 15), az); o = r.randrange(11) / 10; t = r.randrange(400); sp = r.randrange(16) if L == 3 else 99; g = limb(L, P, deg, side, o, t, sp, i % 2 == 0); most = max(most, len(g)); O.append(f"lay {L} {root[0]},{root[1]},{root[2]} {az} {ang[0]},{ang[1]},{ang[2]} : {say(P)}"); O.append(f"limb {L} {deg:.8f} {side} {o} {t} {sp} {int(i % 2 == 0)} : {say(P)} : {px_(g)}")
         for i in range(12): az = r.randrange(0, 360, 5); t = r.randrange(400); st = i % 3 / 2; P = stand(L, 0, 0, az, t, st, i % 2); O.append(f"stand {L} {az} {t} {st} {i % 2} : {say(P)} : {px_(limb(L, P, 0, 1, 1, t, 99, False, (st, 1 if math.cos(math.radians(az)) >= 0 else -1)))}")
-        for i in range(12): k = r.randrange(0, 21) / 10; way = (r.randrange(-40, 41), r.randrange(-24, 25)); q, deg, side = on_foe(L, i % 2, k, way); O.append(f"on_foe {L} {i % 2} {k} {way[0]},{way[1]} : {say([q])} {deg:.3f} {side}")
+        for i in range(12): k = r.randrange(0, 21) / 10; way = (r.randrange(-40, 41), r.randrange(-24, 25)); q, deg, side = on_foe(L, i % 2, k, way); O.append(f"on_foe {L} {i % 2} {k} {way[0]},{way[1]} : {say([q])} {deg:.7f} {side}")
         for his in (0, 1):
             f = Fall(lay(L, (0, 0, 12), 30, (30, 0, -30)))
             for i in range(40): hand = None if his and i < 20 else (20 + i * .3, 4, 6); root = (i * .5, 0, 9) if his else None; f.tick(L, root, hand, bool(his), .5 * (i > 30)); O.append(f"fall {L} {his} {i} : {say(f.P)}")

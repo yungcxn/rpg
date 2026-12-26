@@ -4,6 +4,7 @@
 # marks: eye the middle of his eyes; el0 el1 where the blades begin, tip0 tip1 their points (0 near, 1 far; the plates turn by them, unseen.py); hole the place on the ground under a new hole; cut where the cut starts.
 # down and up are drawn new: the same blows, the swing's plane laid over so that a blade comes round his side and down before him, its way a crescent beside him
 from game import *
+import itertools
 import mantis as M, body_levels, scene
 from mantis import Mantis, FOLD, SNEAK, FRONT, UP, MID, LONG, WIND, REACH, LOW, HIGH, OPEN, SHUT, turnto, low, soft, ink, alien, mv, back
 TAU = math.tau; way = lambda me: dict(right=(1, 0), down=(0, 1), up=(0, -1))[me.dir]
@@ -174,7 +175,9 @@ def standing(n, amp, both_=True):                    # he holds: the blades quiv
         for i in range(n): v = math.sin(i * TAU / n) * amp; me.arm_ = me.arm_ if hasattr(me, 'arm_') else [list(q) for q in me.arm]; me.arm = [[me.arm_[0][0] + v * .5, me.arm_[0][1] + v, me.arm_[0][2]], [me.arm_[1][0] - v * .5, me.arm_[1][1] - v, me.arm_[1][2]]]; yield
         me.trem = False
     return s
-def drawn(me): W = (P(sink=4, lean=-.22, head=(-1, 0), feet=((-8, 0), (5, 0))), (-112, -132, 1) if me.level == 3 else (-150, -172, 1), (70, 150, -1) if me.level < 3 else (-84, -112, 1)); me.blow_ = (0, 1); yield from mv(me, W[0], 8, W[1], W[2])
+def wound(me): yield from itertools.islice(heavy(me), WOUND)      # the heavy as it is wound up when the held key turns it into the charge
+WOUND = 6
+def drawn(me): me.kind_ = 'gate' if me.level == 3 else 'cross'; W = (P(sink=4, lean=-.22, head=(-1, 0), feet=((-8, 0), (5, 0))), (-112, -132, 1) if me.level == 3 else (-150, -172, 1), (70, 150, -1) if me.level < 3 else (-84, -112, 1)); me.blow_ = (0, 1); yield from mv(me, W[0], 8, W[1], W[2])
 def charging(k):                                     # heave's stage k: he shakes with it
     def s(me):
         yield from drawn(me); yield from me_wait(me, 4); A = [list(q) for q in me.arm]
@@ -211,11 +214,11 @@ def slump(me):                                       # spent: the blades lie on 
     me.kind_ = 'slump'; me.blow_ = (0, 1); yield from mv(me, P(sink=4, lean=.14, head=(1, 2), tilt=8, feet=((-5, 0), (5, 0))), 8, (30, 74, 1), (20, 58, 1)); clock(me, 30, 1, 1, 1, 1)
     for i in range(30): b = math.sin(i * TAU / 30); pose(me, P(sink=4.5 + b, lean=.14, head=(1, 2 + .6 * b), tilt=8 + 2 * b, feet=((-5, 0), (5, 0)))); yield
 NAMES = ('idle', 'walk', 'run', 'dash', 'dash_end', 'lurk', 'sneak', 'seen', 'seen_run', 'hurt', 'hurt_end', 'land', 'tired', 'light1', 'light1_end', 'light2', 'light2_end', 'light3', 'light3_end', 'held1', 'held1_end', 'held2', 'held2_end', 'held3',
-    'held', 'held_end', 'heavy', 'heavy_end', 'charge_in', 'charge1', 'charge2', 'charge3', 'clap', 'clap_end', 'strike', 'strike_end')
+    'held', 'held_end', 'heavy', 'heavy_end', 'charge_in', 'charge_on', 'charge1', 'charge2', 'charge3', 'clap', 'clap_end', 'strike', 'strike_end')
 H = home(); CUT = dict(light1=(over, H, 0, 11), light1_end=(over, H, 11, None), light2=(over, rip, H, 11, 23), light2_end=(over, rip, H, 23, None), light3=(over, rip, cross, H, 23, 37), light3_end=(over, rip, cross, H, 37, None),
     held1=(held(0), home(8), 0, 11), held1_end=(held(0), home(8), 11, None), heavy=(heavy, H, 0, 23), heavy_end=(heavy, H, 23, None), hurt=(struck, 0, 14), hurt_end=(struck, 14, None))
 h0, h1, h2, e8 = held(0), held(1), held(2), home(8); CUT.update(held1=(h0, e8, 0, 11), held1_end=(h0, e8, 11, None), held2=(h0, h1, e8, 11, 22), held2_end=(h0, h1, e8, 22, None), held3=(h0, h1, h2, ready, e8, 22, 39), held_end=(h0, h1, h2, ready, e8, 39, None))
-CUT.update(charge_in=(drawn, H, 0, 8), clap=(drawn, clap, H, 8, 20), clap_end=(drawn, clap, H, 20, None), strike=(strike, home(8), 0, None))
+CUT.update(charge_in=(wound, drawn, H, WOUND, WOUND + 8), charge_on=(h0, h1, h2, ready, drawn, H, 39, 47), clap=(drawn, clap, H, 8, 20), clap_end=(drawn, clap, H, 20, None), strike=(strike, home(8), 0, None))
 LANDS = dict(light1=7, light2=8, light3=9, held1=7, held2=7, held3=7, heavy=10, clap=2, strike={1: 11, 2: 11, 3: 11})
 @functools.lru_cache(maxsize=None)
 def chain(gs, level, f):

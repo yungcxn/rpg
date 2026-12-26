@@ -185,7 +185,8 @@ fn ghosts(pen: anytype, game: *const Game, body: layout.Sprite) void {
         const off: [2]f64 = .{ (from[0] - feet[0]) * short, (from[1] - feet[1]) * short };
         const far = @max(@abs(off[0]), @abs(off[1]));
         if (far < 5 * @as(f64, @floatFromInt(back))) continue;
-        hand_grip.ghost(pen, body, off, color, 0.6 - 0.15 * @as(f64, @floatFromInt(back)));
+        const keep = 0.6 - 0.15 * @as(f64, @floatFromInt(back));
+        hand_grip.ghost(pen, player, body, off, color, keep);
     }
 }
 

@@ -5,6 +5,7 @@ const fight_form_cyborg_drill = @import("../../../../fight/form/cyborg/drill.zig
 const cyborg_ink = @import("../../../../art/form/cyborg/ink.zig");
 const loose_earth = @import("../../../../art/form/cyborg/drill/loose_earth.zig");
 const thread = @import("../../../../art/form/cyborg/drill/thread.zig");
+const player_form_cyborg = @import("../../../../player/form/cyborg.zig");
 const blink = @import("../../../blink.zig");
 const borne = @import("borne.zig");
 const Bore = @import("Bore.zig");
@@ -172,8 +173,10 @@ fn burst(bore: Bore, mark: *const Mark, at: [2]f64, age: usize) void {
     // he hangs before its far half as long as it is all there
     const arms = &bore.game.player.arms;
     const hangs = arms.lift > 0 and arms.deep == 0 and !blink.off(bore.game);
-    if (age < stands and hangs)
-        bore.cover.add_body(bore.purse.layer, bore.body);
+    if (age < stands and hangs) {
+        const worn = player_form_cyborg.body_level(&bore.game.player);
+        bore.cover.add_body(bore.purse.layer, bore.body, worn);
+    }
     loose_earth.opened(bore.pen(), scratch, at, how);
     loose_earth.burst(bore.pen(), scratch, at, how, .behind);
     // the hole alone lies under who stands on it
