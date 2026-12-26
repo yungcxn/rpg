@@ -69,6 +69,11 @@ pub fn kept(x: i32, y: i32, share: f64) bool {
     return @as(f64, @floatFromInt(rank)) < share * 16;
 }
 
+/// x past the last whole `round` under it: no call, as @mod of a float is
+pub fn past(x: f64, round: f64) f64 {
+    return x - round * @floor(x / round);
+}
+
 pub fn mix(a: f64, b: f64, share: f64) f64 {
     return a + (b - a) * share;
 }

@@ -14,6 +14,7 @@ const player_form_alien = @import("form/alien.zig");
 const player_form_pirate = @import("form/pirate.zig");
 const player_form_wolf = @import("form/wolf.zig");
 const player_form_cyborg_change = @import("form/cyborg/change.zig");
+const player_form_zombie = @import("form/zombie.zig");
 const art_form_vampire = @import("../art/form/vampire.zig");
 const art_player = @import("../art/player.zig");
 const player_pack = @import("../art/player/pack.zig");
@@ -211,6 +212,7 @@ pub fn smeared(player: *const Player) ?art_player.sword.Source {
 /// the frames of the walk or run shown that a foot comes down on
 pub fn contacts(player: *const Player) [2]u8 {
     if (player.form == .wolf) return player_form_wolf.contacts(player);
+    if (player.form == .zombie) return player_form_zombie.contacts(player);
     return player.shape().look.steps;
 }
 
@@ -219,6 +221,7 @@ pub fn frame(player: *const Player) u32 {
         .pirate => player_form_pirate.shown(player).at,
         .wolf => player_form_wolf.shown(player).at,
         .alien => player_form_alien.shown(player).at,
+        .zombie => player_form_zombie.shown(player).at,
         .human, .cyborg, .vampire => frame_of(player, strip(player)),
     };
 }
@@ -229,6 +232,7 @@ pub fn stride_half(player: *const Player) u1 {
         .pirate => player_form_pirate.shown(player).strip.count,
         .wolf => player_form_wolf.shown(player).strip.count,
         .alien => player_form_alien.shown(player).strip.count,
+        .zombie => player_form_zombie.shown(player).strip.count,
         .human, .cyborg, .vampire => strip(player).frames,
     };
     return @intFromBool(frame(player) * 2 >= frames);
@@ -384,7 +388,7 @@ const BodyCell = struct { cell: u32, w: u8, h: u8 };
 // the body's cell on the sheet: a strip's own, the vampire's where his level's png was laid
 fn body_cell(player: *const Player) BodyCell {
     switch (player.drawn_id()) {
-        .pirate, .wolf, .alien => return .{ .cell = cell.empty, .w = 1, .h = 2 },
+        .pirate, .wolf, .alien, .zombie => return .{ .cell = cell.empty, .w = 1, .h = 2 },
         .human, .cyborg, .vampire => {},
     }
     const body = strip(player);
@@ -409,6 +413,7 @@ pub fn drawn(
         .pirate => player_form_pirate.sprite(player, placed),
         .wolf => player_form_wolf.sprite(player, placed),
         .alien => player_form_alien.sprite(player, placed),
+        .zombie => player_form_zombie.sprite(player, placed),
         // out of the cyborg's arm and into it the man wears his own coat
         .human, .cyborg => worn(player, shown_cell(player), placed) orelse
             on_sheet(player, placed),

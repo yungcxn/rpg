@@ -432,3 +432,55 @@ step 90
 golden alien_ring_night
 release
 step 60
+# the zombie (view/form/zombie.zig): the shell limping with his crows, the sword drawn px by px,
+# driven out by two blows and hauled, the fall on it by night at a lamp
+form zombie
+scariness 3
+level driven 3
+clock 12
+tp 516 590
+hold right
+step 40
+golden zombie_limp
+release
+step 20
+hit 10 8 0
+step 70
+hit 10 8 0
+step 70
+tap heavy
+step 22
+golden zombie_haul
+step 80
+clock 0
+tp 521 591
+step 2
+hold heavy
+step 110
+release
+step 40
+golden zombie_falls_night
+release
+# his door: a dented one stands between him and a crab, burning it lies on it
+step 90
+clock 12
+scariness 2
+level door 2
+weapon door
+tp 524 594
+hold right
+step 2
+release right
+spawn crab 527 594 0
+mob 0 recover 60000
+step 30
+hit 10 12 0
+step 70
+golden zombie_door
+scariness 3
+level door 3
+weapon door
+step 20
+tap heavy
+step 40
+golden zombie_door_falls

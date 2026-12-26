@@ -1,8 +1,12 @@
 # slash.py: chapter 4, the tail as a blade (plan: agent/plans/form-dragon.txt part 3, 4). a: It Does Not Stop, b: Drawn, c: Over and Under. the tail and he: slash_rig.py, what the slash leaves: slash_air.py
 import types
 from slash_rig import *
-from lash_play import closes, play_ as closing
-def stage_(L, mode, x=90, y=84, dir='right'): c = Stage(); c.puff_dust = lambda *a, **q: puffs(c, *a, **q); c.lit = lambda *a, **q: lit_(c, *a, **q); me = Wyvern(c, x, y, L, dir); c.home = (x, y, dir); return c, me, Blade(c, me, mode=mode)
+from lash_play import closes, play_
+def closing(c, g, n, last):
+    def whole(): yield from g; c.over = c.t
+    return play_(c, whole(), n, last)
+LIES = dict(hip=(0, 10), chest=(1, 12), head=(3, 7), wing=-.8, fn=(4, 0), ff=(6, 0))      # b: belly and breast on the grass, neck low, the head just over the forepaws
+def stage_(L, mode, x=90, y=84, dir='right'): c = Stage(); c.puff_dust = lambda *a, **q: puffs(c, *a, **q); c.lit = lambda *a, **q: lit_(c, *a, **q); me = Wyvern(c, x, y, L, dir); mode == 'b' and (me.rest.update(LIES), setattr(me, 'm', dict(me.rest))); c.home = (x, y, dir); return c, me, Blade(c, me, mode=mode)
 def arms(mode):
     def go(L):
         """he stands, the fire runs; walks; from the front and from behind; home"""
@@ -21,25 +25,25 @@ def shape_slash(L):
     def g():
         yield from wait(4); flat_(c, 14, 82, L); yield from wait(24); Scar(c, [(118, 92), (140, 90), (158, 85)], L, 1); Cut(c, bow(142, 62, -62, (52, 60, 68)[L - 1], 13), L, 92, w=W3[L - 1], side=-1, stay=(0, 3, 9)[L - 1]); c.lit(136, 90, 34); yield from wait(60)
     return done(c, g, 64)
-CUTS = ((18, 20, 26, -26), (10, -21, 35, -14), (5, -31, 20, 22), (0, 15, 31, 5), (-3, -7, 10, -16), (-10, 19, 24, -23), (-17, -19, 5, 3), (-23, -7, 27, 15)); LAST = (-34, 5, 41, -5)
-PICK = {1: (2, 7), 2: (0, 1, 2, 5, 7), 3: range(8)}
+CUTS = ((-21, -20, -9, 7), (-30, -14, 54, 4), (6, 17, 17, -17), (22, -23, 37, -9), (-14, 19, 5, 13), (-8, -23, 9, -18), (24, 14, 39, 9), (40, -10, 50, 12)); LAST = (-36, 10, 50, -2)      # from the middle of them, at breast height: two long and nearly flat, the rest short, no two through one point
+PICK = {1: (0, 4), 2: (0, 1, 2, 3, 5), 3: range(8)}
 def storm(c, X, Y, L, ground, every=2, T=None):
     """cut after cut, nearly straight, each another way and length, each begins nearer to him; the last goes through all of them. they stand in the air; o.click() and all open"""
     o = types.SimpleNamespace(free=False, at=None, on=None); C = [CUTS[i] for i in PICK[L]]; k_ = (.86, 1, 1.06)[L - 1]
-    def click(): o.free = True; c.lit(X + 6, ground, 46); c.jolt = 3
-    def one(q, w, **k): x0, y0, x1, y1 = (v * k_ for v in q); l = math.hypot(x1 - x0, y1 - y0); return Cut(c, bow(X + (x0 + x1) / 2, Y + (y0 + y1) / 2, math.degrees(math.atan2(y1 - y0, x1 - x0)), l, l * .05 * (1 if y1 > y0 else -1)), L, ground, n=1, w=w, until=lambda: o.free, lens=True, full=.85, side=1 if y1 > y0 else -1, **k)
+    def click(): o.free = True; o.t = c.t; c.lit(X + 6, ground, 46); c.jolt = 3
+    def one(q, w, i=0, **k): x0, y0, x1, y1 = (v * k_ for v in q); l = math.hypot(x1 - x0, y1 - y0); return Cut(c, bow(X + (x0 + x1) / 2, Y + (y0 + y1) / 2, math.degrees(math.atan2(y1 - y0, x1 - x0)), l, l * .05 * (1 if y1 > y0 else -1)), L, ground, n=1, w=w, until=lambda: o.free and c.t >= o.t + i, lens=True, full=.7, side=1 if y1 > y0 else -1, **k)
     def g():
         was = None
         for i, q in enumerate(C):
             if was: a, b = (X + was[2] * k_, Y + was[3] * k_), (X + q[0] * k_, Y + q[1] * k_); torn(c, [a, ((a[0] + b[0]) / 2 - 9, (a[1] + b[1]) / 2 - 3), b], L, ground, 2.8)
-            l = math.dist(q[:2], q[2:]); one(q, 1.5 + l * .055, grow=(.7, 1), die=8, hold=1, hot=.75); c.jolt = 1; o.at = (X + q[2] * k_, Y + q[3] * k_); was = q; o.on and o.on(i, (X + (q[0] + q[2]) / 2 * k_, Y + (q[1] + q[3]) / 2 * k_)); yield from wait(every)
+            l = math.dist(q[:2], q[2:]); one(q, 1.6 + l * .036, i, grow=(.7, 1), die=8, hold=1, hot=.75); c.jolt = 1; o.at = (X + q[2] * k_, Y + q[3] * k_); was = q; o.on and o.on(i, (X + (q[0] + q[2]) / 2 * k_, Y + (q[1] + q[3]) / 2 * k_)); yield from wait(every)
         torn(c, [(X + was[2], Y + was[3]), (X - 8, Y + 14), (X + LAST[0], Y + LAST[1])], L, ground, 3.2)
-        o.at = (X + LAST[2] * k_, Y + LAST[3] * k_); one(LAST, W3[L - 1] + .6, grow=(.6, 1), hold=2, stay=(0, 3, 8)[L - 1]); Scar(c, [(X - 24, ground - 1), (X + 8, ground + 3), (X + 38, ground)], L, min(L, 2)); o.on and o.on(-1, (X, Y))
+        o.at = (X + LAST[2] * k_, Y + LAST[3] * k_); one(LAST, W3[L - 1], len(C), grow=(.6, 1), hold=2, stay=(0, 3, 8)[L - 1]); Scar(c, [(X - 24, ground - 1), (X + 8, ground + 3), (X + 38, ground)], L, min(L, 2)); o.on and o.on(-1, (X, Y))
     o.g = g; o.click = click; return o
 def shape_storm(L):
     c = bare(L)
-    def g(): yield from wait(4); o = storm(c, 92, 58, L, 84); yield from o.g(); yield from wait(7); o.click(); yield from wait(50)
-    return done(c, g, 58)
+    def g(): yield from wait(4); o = storm(c, 88, 74, L, 84); yield from o.g(); yield from wait(7); o.click(); yield from wait(18); c.over = c.t; yield from wait(30)
+    return done(c, g, (40, 48, 56)[L - 1])
 def shape_line(L):
     """one line behind him, a breath, it opens from its old end"""
     c = bare(L); far = (50, 70, 90)[L - 1]; o = [False] * 3; X = 100 - far / 2
@@ -80,23 +84,9 @@ def pose_a(L):
     return done(c, g, 70)
 def pose_b(L):
     """he lies wound; out, cut after cut faster than one sees, back in; a click: all of them open"""
-    c, me, T = stage_(L, 'b', 62, 84); n = (3, 6, 9)[L - 1]; o = storm(c, 122, 58, L, 86); G = o.g(); wound = [T.goal(i) for i in range(T.N)]; out = 14; end = out + 2 * n
-    def lead(k):                                    # wound, thrown, wound: no film table can hold a coil
-        A = [(-14, 30, 1.5), (10, -10, 1.55), (-8, 14, 1.45), (4, 52, 1.35), (-16, 0, 1.5), (12, 34, 1.5), (0, 62, 1.3), (-6, -6, 1.5), (0, 12, 1.62)]
-        for i in range(T.N):
-            u = i / (T.N - 1); w = wound[i]; q = min(n - 1, max(0, (k - out) / 2 - .5 * u)); j = int(q); a, e, st = (lerp(p, r, EASE['both'](q - j)) for p, r in zip(A[j], A[min(n - 1, j + 1)])); e = e * u + 76 * (1 - u) ** .8 - 6 * u; v = EASE['into'](max(0, min(1, (k - out + 2 - u) / 2))) if k < end else 1 - EASE['both'](max(0, min(1, (k - end - 1.2 * (1 - u)) / 5))); yield [lerp(w[0], a, v), lerp(w[1], e, v), lerp(w[2], st, v)]
-    def g():
-        yield from me.stand(4); me.calm = False; B = [(0, {}), (9, dict(hip=(-1, 3), chest=(-3, 4), head=(-4, 5), wing=-.5), 'both'), (out - 1, dict(hip=(-1, 3), chest=(-3, 5), head=(-4, 6), wing=-.6), 'both'), (out + 1, dict(hip=(4, -4), chest=(3, 4), head=(6, 5), wing=.5, x=4, mane=.5), 'into'), (end, dict(hip=(5, -3), chest=(4, 4), head=(6, 5), wing=.3, x=6), 'line'), (end + 5, dict(hip=(0, 3), chest=(-1, 3), head=(1, 4), wing=-.6, x=6), 'both'), (end + 11, dict(hip=(0, 3), chest=(-1, 3), head=(1, 4), wing=-.6, x=6), 'both'), (end + 16, dict(x=3, chest=(0, 2), fn=(-1, 2), hf=(-1, 2)), 'both'), (end + 22, {}, 'both')]
-        for k in range(end + 26):
-            m = mixed(B, k); me.x = 62 + m.get('x', 0); me.m = {**gait.REST, **{a: b for a, b in m.items() if a in gait.REST}}
-            if out <= k < end: s_ = 1 if (k - out) // 2 % 2 else -1; me.m['hip'] = (me.m['hip'][0] + 1.6 * s_, me.m['hip'][1] - 1.2 * s_); me.m['chest'] = (me.m['chest'][0] - 1 * s_, me.m['chest'][1] + .8 * s_); me.m['swing'] = s_
-            T.hand = list(lead(k)); T.heat = (.2, .8, 1.4)[L - 1] * min(1, k / 11) + .6; T.gleam = max(0, min(1, (k - 5) / 8)) if k < out else 0; T.flare = .6 if out < k < end else 0; T.smearing = out <= k <= end + 2
-            k == out and puffs(c, me.x - 12, me.y + 2, (7, 9, 11)[L - 1], -1, L, 18); k >= out + 1 and next(G, 0)
-            if k == end + 6: T.flash = 2; me.jolt = 1.5; c.burst('spark', me.x + 6, me.y + 5, 6, 4, 1.6, -40, 80, lift=1.4, life=9)
-            if k == end + 9: o.click()
-            yield
-        T.hand = None; T.heat = None; yield from me.stand(8)
-    return done(c, g, end + 38)
+    import slash_play as P; c, me, T = P.cast(L, 'b', 56, 84)
+    def g(): yield from wait(6); T.heat = 1.2; yield from P.storming(c, me, T, L, None, lambda: 0); T.heat = None; yield from wait(12)
+    return closing(c, g(), 90, 6)
 def flipped(c, me, T, L, more={}):
     """under: over himself backward, the tail comes up ahead out of the grass; he lands on all fours; over: it comes down across his back"""
     x0 = me.x; X = x0 + (50, 58, 66)[L - 1]
@@ -117,8 +107,9 @@ def pose_c(L):
     c, me, T = stage_(L, 'c', 78, 86)
     def g(): yield from me.stand(4); yield from flipped(c, me, T, L); yield from me.stand(6)
     return done(c, g, 70)
-def play(n):                                         # light and heavy: slash_play.py
-    def go(L): import slash_play; return getattr(slash_play, n)(L)
+def play(n):                                         # light and heavy: slash_play.py, big, fight and rule: slash_fights.py
+    def go(L): import slash_fights; return getattr(slash_fights, n)(L)
     return go
-SCENES = dict(arms_a=arms('a'), arms_b=arms('b'), arms_c=arms('c'), shape_slash=shape_slash, shape_storm=shape_storm, shape_line=shape_line, shape_bows=shape_bows, shape_crescent=shape_crescent, pose_a=pose_a, pose_b=pose_b, pose_c=pose_c, **{n: play(n) for n in ('light_a', 'heavy_a', 'light_b', 'heavy_b', 'light_c', 'heavy_c')})
-LEVELS = dict(pose_a=(2,), pose_b=(2,), pose_c=(2,), **{n: (2,) for n in ('light_a', 'heavy_a', 'light_b', 'heavy_b', 'light_c', 'heavy_c')})
+PLAYS = [f'{n}_{s}' for s in 'abc' for n in ('light', 'heavy')]; BIGS = [f'big_{s}' for s in 'abc']; FIGHTS = [f'fight_{s}' for s in 'abc']
+SCENES = dict(arms_a=arms('a'), arms_b=arms('b'), arms_c=arms('c'), shape_slash=shape_slash, shape_storm=shape_storm, shape_line=shape_line, shape_bows=shape_bows, shape_crescent=shape_crescent, pose_a=pose_a, pose_b=pose_b, pose_c=pose_c, **{n: play(n) for n in PLAYS + BIGS + FIGHTS})
+LEVELS = dict(pose_a=(2,), pose_b=(2,), pose_c=(2,), **{n: (2,) for n in BIGS}, **{n: (3,) for n in FIGHTS})

@@ -5,6 +5,7 @@ const fixed = @import("engine:fixed.zig");
 const node = @import("../../skilltree/node.zig");
 const Game = @import("../../Game.zig");
 const fight_form_cyborg = @import("../../fight/form/cyborg.zig");
+const fight_form_zombie = @import("../../fight/form/zombie.zig");
 const system_form_cyborg = @import("../../system/form/cyborg.zig");
 const fight_form_wolf = @import("../../fight/form/wolf.zig");
 const fight_form_alien = @import("../../fight/form/alien.zig");
@@ -116,7 +117,8 @@ pub fn cmd_level(call: Control.Call) ?[]const u8 {
         fight_form_cyborg.arm_of(named_weapon) != null or
         fight_form_pirate.hat_of(named_weapon) != null or
         fight_form_wolf.set_of(named_weapon) != null or
-        fight_form_alien.set_of(named_weapon) != null;
+        fight_form_alien.set_of(named_weapon) != null or
+        fight_form_zombie.set_of(named_weapon) != null;
     if (!levels) return "err no levels";
     const level = std.fmt.parseInt(u2, call.args.next() orelse "", 10) catch return "err bad level";
     if (level == 0) return "err levels 1 to 3";
@@ -167,6 +169,10 @@ pub fn cmd_weapon(call: Control.Call) ?[]const u8 {
     }
     if (fight_form_alien.set_of(weapon)) |set| {
         call.game.player.alien.held = .{ .set = set, .levels = call.game.skilltree.alien };
+        return "ok";
+    }
+    if (fight_form_zombie.set_of(weapon)) |set| {
+        call.game.player.zombie.held = .{ .set = set, .levels = call.game.skilltree.zombie };
         return "ok";
     }
     // a class the bag holds comes into the right hand, in the slot of the one in hand

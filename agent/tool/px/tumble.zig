@@ -24,14 +24,19 @@ const towards = [quarters]View{
 };
 
 /// `front` drawn as he faces the way of the picture, `back` its other side; null: from the side
-pub fn turned(arena: std.mem.Allocator, front: FormRig, back: ?FormRig) !FormRig {
+pub const Sides = struct { front: FormRig, back: ?FormRig };
+
+/// `sides` turned about the middle of `ball`, the first level's: his hands are where it has them
+pub fn turned(arena: std.mem.Allocator, sides: Sides, ball: Sides) !FormRig {
+    const front, const back = .{ sides.front, sides.back };
     var frames: std.ArrayList([]const []const u8) = .empty;
     var marks: std.ArrayList(Shot.MarkLine) = .empty;
     for (0..quarters) |quarter| {
         const view = towards[quarter];
         const from = if (back != null and view.back) back.? else front;
         const rows = from.frames[0];
-        const mid = middle_of(rows);
+        const round = if (back != null and view.back) ball.back.? else ball.front;
+        const mid = middle_of(round.frames[0]);
         const out = try arena.alloc([]u8, cell_px);
         for (out, 0..) |*row, y| {
             row.* = try arena.alloc(u8, cell_px);

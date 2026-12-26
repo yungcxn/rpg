@@ -81,6 +81,7 @@ const view_form_wolf_night = @import("form/wolf/night.zig");
 const view_form_wolf_swap = @import("form/wolf/swap.zig");
 const view_form_wolf_change = @import("form/wolf/change.zig");
 const view_form_wolf_ring = @import("form/wolf/ring.zig");
+const view_form_zombie = @import("form/zombie.zig");
 const thing = @import("world/thing.zig");
 const giant_shade = @import("world/giant_shade.zig");
 const view_world_onlooker = @import("world/onlooker.zig");
@@ -114,13 +115,14 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     view_mob_lumberjack.max_sprites + view_mob_lumberjack.max_trees + spray.max_sprites +
     view_mob_gargoyle.max_sprites +
     moving.max_sprites + place_air.max_sprites + view_form_wolf_change.max_sprites +
-    view_form_wolf_ring.max_sprites + view_form_alien.max_sprites;
+    view_form_wolf_ring.max_sprites + view_form_alien.max_sprites +
+    view_form_zombie.max_sprites;
 const most_ground = 192 + moving.max_ground + place_air.max_ground +
     view_mob_loose.max_sprites + entity_mob.max +
     fight_thunder.max_sprites + fight_glove.max_ground +
     view_form_wolf_night.max_ground + view_form_wolf_swap.max_ground +
     view_form_wolf_change.max_ground + view_form_wolf_ring.max_ground +
-    view_form_alien.max_ground;
+    view_form_alien.max_ground + view_form_zombie.max_ground;
 
 // one of the pirate's weapons and half another: it dies down through the swap and the next one's
 // charge
@@ -216,6 +218,7 @@ pub fn sprites(
     view_form_pirate_gun.add(&sorted, game, look, cam);
     view_form_alien.add(&sorted, game, look, cam);
     view_form_pirate_anchor.add(&sorted, game, look, cam);
+    view_form_zombie.add_blade(&sorted, game, look.draw_t, cam);
     view_player_boot_fire.add(&sorted, game, cam);
     burning.add(&sorted, game, cam, view);
     wisps.add(&sorted, game, cam, view);

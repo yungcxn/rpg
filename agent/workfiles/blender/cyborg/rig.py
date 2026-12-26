@@ -137,34 +137,66 @@ for i, (x, y, z, ln, r) in enumerate(TATTERS):
 LEVEL = int(os.environ.get("CYBORG_LEVEL", "1"))
 if LEVEL > 1:
     METAL, IRON = "plate_furnace", "furnace_iron"
+    COAT = "coat_brown" if LEVEL == 2 else "coat_black"
     GONE = ("pauldron", "pauldron_rim", "rivet", "upper_arm", "elbow", "forearm", "cuff", "fist",
             "knuckles", "cap", "cape_back", "tatter", "mantle", "hood", "strap", "satchel")
     PARTS[:] = [p for p in PARTS if not (p[0].startswith(GONE) and not p[0].endswith(".L"))]
     part("shoulder", "upperarm.R", "box", (2.9, 2.5, 1.7), off(PAUL, 0, 0, 0.3), METAL)
+    # the narrower shoulder stood off the body from the front in 12 frames: a joint between them
+    part("socket", "spine", "sphere", (2.4, 1.5, 1.3), (-4.2, 0, 8.4), IRON)
     part("upper", "upperarm.R", "box", (2.0, 1.8, 1.2), off(ELBOW, 0, 0.1, 1.2), IRON)
     part("furnace", "forearm.R", "box", (2.5, 2.2, 1.7), FORE, METAL)
-    for i, dx in enumerate((-0.85, 0.85)):
-        part(f"slot{i}", "forearm.R", "box", (0.36, 0.3, 0.9), off(FORE, dx, -2.2, 0.2),
+    # dark metal round the slots, or the two melt into one light; from the side the forearm lies
+    # level, so there they stand across it
+    part("grate", "forearm.R", "box", (1.7, 0.2, 1.15), off(FORE, 0, -2.2, 0.1), IRON)
+    part("grate_side", "forearm.R", "box", (0.2, 1.3, 1.7), off(FORE, -2.5, 0, 0), IRON)
+    for i, d in enumerate((-1.0, 1.0)):
+        part(f"slot{i}", "forearm.R", "box", (0.32, 0.2, 0.9), off(FORE, d, -2.45, 0.1),
              "furnace_slot")
-        part(f"slot_side{i}", "forearm.R", "box", (0.3, 0.36, 0.9),
-             off(FORE, -2.5, dx - 0.3, 0.2), "furnace_slot")
+        part(f"slot_side{i}", "forearm.R", "box", (0.2, 0.95, 0.32), off(FORE, -2.6, 0, d * 1.15),
+             "furnace_slot")
+    part("gap_side", "forearm.R", "box", (0.2, 1.1, 0.42), off(FORE, -2.7, 0, 0), "pupil")
     part("band", "forearm.R", "box", (2.6, 2.3, 0.35), off(FORE, 0, 0, -1.7), IRON)
     part("fist", "hand.R", "box", (2.6, 2.2, 1.4), FIST, METAL)
     for i, dx in enumerate((-1.0, 0.9)):
         part(f"gap{i}", "hand.R", "box", (0.3, 0.3, 1.0), off(FIST, dx, -2.2, -0.3), IRON)
-    PIPE = off(PAUL, -1.3, 0.6, 2.0)
+    # at level 3 it stands between the tall one and his head
+    PIPE = off(PAUL, -1.3, 3.4, 2.4) if LEVEL == 2 else off(PAUL, 1.3, 3.6, 0.8)
+    # a bracket each from the shoulder's back: a pipe on air came loose in 33 frames
+    part("mount", "upperarm.R", "box", (1.0, 1.7, 0.8), off(PIPE, 0, -1.5, 0.1), IRON)
     part("pipe", "upperarm.R", "cylinder", (0.95, 0.95, 1.6), off(PIPE, 0, 0, 1.2), IRON)
     part("lip", "upperarm.R", "cylinder", (1.6, 1.4, 0.6), off(PIPE, 0, 0, 2.8), IRON)
     part("mouth", "upperarm.R", "cylinder", (0.9, 0.8, 0.2), off(PIPE, 0, -0.2, 3.4), "furnace_slot")
     part("edge", "upperarm.R", "box", (1.5, 0.3, 0.45), off(PAUL, -1.2, -2.4, 1.5), "furnace_edge")
+    part("edge_side", "upperarm.R", "box", (0.3, 1.2, 0.45), off(PAUL, -2.8, 0.6, 1.5),
+         "furnace_edge")
     part("cap", "upperarm.L", "box", (1.3, 1.25, 0.8), (4.4, -0.1, 8.8), METAL, (0, 16, 0))
     part("bracer", "forearm.L", "box", (1.0, 1.0, 1.1), (4.05, -0.2, 5.6), IRON)
-    part("coat", "cape", "halfcone", (5.0, 2.8, 3.2), (0, 0.4, 6.4), "coat_brown", shade=P.CAPE)
+    part("coat", "cape", "halfcone", (5.0, 2.8, 3.2), (0, 0.4, 6.4), COAT, shade=P.CAPE)
     part("lining", "cape_low", "halfcone", (5.2, 3.0, 0.5), (0, 0.5, 3.0), "cape", shade=P.CAPE)
-    # the coat stands open: a dark shirt down his front, the buckle on it
-    part("shirt", "spine", "box", (1.1, 0.4, 2.6), (0, -2.1, 6.0), "coat_black")
-    part("buckle", "spine", "box", (0.8, 0.3, 0.35), (0, -2.6, 4.4), "furnace_buckle")
-    part("collar", "spine", "sphere", (3.0, 2.2, 1.2), (0, 0.2, 9.6), "cape", shade=P.CAPE)
+    if LEVEL == 2:
+        # the coat stands open: a dark shirt down his front, the buckle on it
+        part("shirt", "spine", "box", (1.1, 0.4, 2.6), (0, -2.1, 6.0), "coat_black")
+        part("buckle", "spine", "box", (0.8, 0.3, 0.35), (0, -2.6, 4.4), "furnace_buckle")
+        part("collar", "spine", "sphere", (3.0, 2.2, 1.2), (0, 0.2, 9.6), "cape", shade=P.CAPE)
+    else:
+        # the fire in his chest, a second exhaust, taller
+        PARTS[:] = [p[:6] + ("coat_black",) + p[7:] if p[0] in ("torso", "belt") else p
+                    for p in PARTS]
+        PARTS[:] = [p[:6] + (METAL,) + p[7:] if p[0].startswith("boot") else p for p in PARTS]
+        part("breastplate", "spine", "box", (3.3, 0.6, 2.4), (0, -1.9, 6.9), IRON)
+        # a bar one sample wide is one px of ink (px raster: a detail takes a px at 3 samples)
+        part("fire", "spine", "box", (2.6, 0.2, 1.3), (0, -2.5, 7.0), "furnace_fire")
+        for i, x in enumerate((-1.2, 1.2)):
+            part(f"bar{i}", "spine", "box", (0.12, 0.2, 1.4), (x, -2.8, 7.0), "pupil")
+        part("sill", "spine", "box", (3.2, 0.3, 0.4), (0, -2.6, 5.0), METAL)
+        TALL = off(PAUL, -1.9, 3.0, 2.6)
+        part("mount_tall", "upperarm.R", "box", (1.0, 1.5, 0.8), off(TALL, 0, -1.3, -0.5), IRON)
+        part("pipe_tall", "upperarm.R", "cylinder", (0.95, 0.95, 2.4), off(TALL, 0, 0, 1.2), METAL)
+        part("lip_tall", "upperarm.R", "cylinder", (1.6, 1.4, 0.6), off(TALL, 0, 0, 3.6), METAL)
+        part("mouth_tall", "upperarm.R", "cylinder", (0.9, 0.8, 0.2), off(TALL, 0, -0.2, 4.2),
+             "furnace_slot")
+        part("gorget", "spine", "sphere", (3.2, 2.3, 1.2), (0, 0.2, 9.6), IRON)
 
 NAMES = {b for b, *_ in BONES}
 

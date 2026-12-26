@@ -15,7 +15,7 @@ const alien_limbs = @import("../../art/form/alien/limbs.zig");
 const AlienRig = @import("../../art/form/alien/Rig.zig");
 const Player = @import("../../Player.zig");
 const trig = @import("engine:trig.zig");
-const Shape = @import("../../art/form/alien/Shape.zig");
+const AlienShape = @import("../../art/form/alien/Shape.zig");
 const stored = @import("../../art/base/stored.zig");
 const number = @import("../../art/base/number.zig");
 const player_form_alien = @import("../../player/form/alien.zig");
@@ -219,7 +219,7 @@ const Drawn = struct {
     }
 
     fn draw(self: *const Drawn, depth: Depth, pen: Layer.Pen, feet: [2]f32) void {
-        var shape: Shape = undefined;
+        var shape: AlienShape = undefined;
         shape.clear();
         if (depth != .far_arms) for (self.rig.legs[0..self.limbs.legs()]) |*leg| {
             if (leg.over != (depth == .near)) continue;
@@ -311,7 +311,7 @@ fn cast(px: f64) f32 {
 }
 
 // the picture onto the world round his feet, clean after; nothing over his face
-fn put(shape: *Shape, pen: Layer.Pen, feet: [2]f32, face: ?[2]f64) void {
+fn put(shape: *AlienShape, pen: Layer.Pen, feet: [2]f32, face: ?[2]f64) void {
     var each = shape.drawn();
     while (each.next()) |own| {
         const x: f64 = @floatFromInt(own.x);

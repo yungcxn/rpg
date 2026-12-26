@@ -1,0 +1,127 @@
+body 0 130 0 9 22
+body 1 139 0 9 22
+body 2 166 0 9 21
+body 3 367 0 7 17
+body 4 381 0 6 16
+body 5 411 0 6 14
+body 6 490 0 6 11
+body 7 148 0 9 22
+body 8 157 0 9 22
+body 9 175 0 9 21
+body 10 374 0 7 17
+body 11 387 0 6 16
+body 12 417 0 6 14
+body 13 496 0 6 11
+body 14 724 0 29 9
+body 15 753 0 29 9
+body 16 782 0 29 9
+body 17 811 0 28 9
+body 18 916 0 23 7
+body 19 939 0 22 6
+body 20 961 0 19 6
+body 21 980 0 15 6
+body 22 0 0 10 34
+body 23 10 0 10 34
+body 24 20 0 10 34
+body 25 30 0 10 34
+body 26 80 0 9 32
+body 27 98 0 8 31
+body 28 114 0 8 27
+body 29 40 0 10 34
+body 30 50 0 10 34
+body 31 60 0 10 34
+body 32 70 0 10 34
+body 33 89 0 9 32
+body 34 106 0 8 31
+body 35 122 0 8 27
+body 36 502 0 45 10
+body 37 547 0 45 10
+body 38 592 0 45 10
+body 39 637 0 45 10
+body 40 682 0 42 9
+body 41 839 0 41 8
+body 42 880 0 36 8
+body 43 423 0 15 13
+body 44 184 0 19 20
+body 45 273 0 19 19
+body 46 333 0 17 17
+body 47 453 0 11 12
+body 48 438 0 15 13
+body 49 203 0 19 20
+body 50 292 0 19 19
+body 51 350 0 17 17
+body 52 464 0 11 12
+body 53 393 0 18 15
+body 54 222 0 26 19
+body 55 248 0 25 19
+body 56 311 0 22 17
+body 57 475 0 15 11
+furrow1 down 0 ticks 28 hit flat at body:0,98,102
+furrow1 down 1 ticks 6 hit flat at body:0,98,102
+furrow1 down 2 ticks 6 hit flat at body:0,98,102
+furrow1 down 3 ticks 6 hit flat at body:1,98,102
+furrow1 down 4 ticks 6 hit flat at body:2,98,103
+furrow1 down 5 ticks 6 hit flat at body:3,98,107
+furrow1 down 6 ticks 6 hit flat at body:4,99,108
+furrow1 down 7 ticks 6 hit flat at body:5,99,110
+furrow1 down 8 ticks 10 hit flat at body:6,99,113
+furrow1 up 0 ticks 28 hit flat at body:7,102,125
+furrow1 up 1 ticks 6 hit flat at body:7,102,125
+furrow1 up 2 ticks 6 hit flat at body:7,102,125
+furrow1 up 3 ticks 6 hit flat at body:8,102,125
+furrow1 up 4 ticks 6 hit flat at body:9,102,125
+furrow1 up 5 ticks 6 hit flat at body:10,104,125
+furrow1 up 6 ticks 6 hit flat at body:11,104,125
+furrow1 up 7 ticks 6 hit flat at body:12,104,125
+furrow1 up 8 ticks 10 hit flat at body:13,104,125
+furrow1 right 0 ticks 28 hit flat at body:14,75,122
+furrow1 right 1 ticks 6 hit flat at body:14,75,122
+furrow1 right 2 ticks 6 hit flat at body:15,75,122
+furrow1 right 3 ticks 6 hit flat at body:16,75,122
+furrow1 right 4 ticks 6 hit flat at body:17,76,122
+furrow1 right 5 ticks 6 hit flat at body:18,81,124
+furrow1 right 6 ticks 6 hit flat at body:19,82,124
+furrow1 right 7 ticks 6 hit flat at body:20,85,124
+furrow1 right 8 ticks 10 hit flat at body:21,89,124
+furrow2 down 0 ticks 28 hit flat at body:22,98,91
+furrow2 down 1 ticks 6 hit flat at body:22,98,91
+furrow2 down 2 ticks 6 hit flat at body:22,98,91
+furrow2 down 3 ticks 6 hit flat at body:23,98,91
+furrow2 down 4 ticks 6 hit flat at body:24,98,91
+furrow2 down 5 ticks 6 hit flat at body:25,98,91
+furrow2 down 6 ticks 6 hit flat at body:26,98,93
+furrow2 down 7 ticks 6 hit flat at body:27,98,94
+furrow2 down 8 ticks 10 hit flat at body:28,98,98
+furrow2 up 0 ticks 28 hit flat at body:29,101,124
+furrow2 up 1 ticks 6 hit flat at body:29,101,124
+furrow2 up 2 ticks 6 hit flat at body:29,101,124
+furrow2 up 3 ticks 6 hit flat at body:30,101,124
+furrow2 up 4 ticks 6 hit flat at body:31,101,124
+furrow2 up 5 ticks 6 hit flat at body:32,101,124
+furrow2 up 6 ticks 6 hit flat at body:33,102,124
+furrow2 up 7 ticks 6 hit flat at body:34,103,124
+furrow2 up 8 ticks 10 hit flat at body:35,103,124
+furrow2 right 0 ticks 28 hit flat at body:36,60,121
+furrow2 right 1 ticks 6 hit flat at body:36,60,121
+furrow2 right 2 ticks 6 hit flat at body:36,60,121
+furrow2 right 3 ticks 6 hit flat at body:37,60,121
+furrow2 right 4 ticks 6 hit flat at body:38,60,121
+furrow2 right 5 ticks 6 hit flat at body:39,60,121
+furrow2 right 6 ticks 6 hit flat at body:40,63,122
+furrow2 right 7 ticks 6 hit flat at body:41,64,123
+furrow2 right 8 ticks 10 hit flat at body:42,69,123
+blot down 0 ticks 2 at body:43,97,111
+blot down 1 ticks 2 at body:44,95,108
+blot down 2 ticks 2 at body:45,95,108
+blot down 3 ticks 2 at body:46,96,109
+blot down 4 ticks 2 at body:47,99,111
+blot up 0 ticks 2 at body:48,97,107
+blot up 1 ticks 2 at body:49,95,103
+blot up 2 ticks 2 at body:50,95,104
+blot up 3 ticks 2 at body:51,96,105
+blot up 4 ticks 2 at body:52,99,108
+blot right 0 ticks 2 at body:53,98,108
+blot right 1 ticks 2 at body:54,95,106
+blot right 2 ticks 2 at body:55,95,106
+blot right 3 ticks 2 at body:56,96,107
+blot right 4 ticks 2 at body:57,99,110

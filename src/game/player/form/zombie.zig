@@ -1,0 +1,297 @@
+//! the zombie: his speeds and gauge, the body drawn out of the store, how far his strips take him
+
+const std = @import("std");
+const fixed = @import("engine:fixed.zig");
+const layout = @import("engine:shader/layout.zig");
+const palette = @import("palette");
+const form_pack = @import("form_pack");
+const Form = @import("../Form.zig");
+const health = @import("../health.zig");
+const Kit = @import("../../audio/Kit.zig");
+const Player = @import("../../Player.zig");
+const art_player = @import("../../art/player.zig");
+const stored = @import("../../art/base/stored.zig");
+const zombie_pack = @import("../../art/form/zombie/pack.zig");
+const fight_form_zombie = @import("../../fight/form/zombie.zig");
+const driven = @import("../../fight/form/zombie/driven.zig");
+const player_form_zombie_door = @import("zombie/door.zig");
+const places = @import("../../art/form/zombie/places.zig");
+const sunk_sword = @import("../../art/form/zombie/sunk_sword.zig");
+
+const Tables = zombie_pack.Tables;
+pub const Him = Tables.Of(.him);
+pub const Steel = Tables.Of(.himsteel);
+const lurch = fight_form_zombie.lurch;
+
+// the sheet holds no cell of him: what still asks for one gets the human's
+pub const row: Form = .{
+    .weapon = .driven,
+    .sets = .zombie,
+    .look = stand_in,
+    .levels = &levels,
+    .tiles_wide = 1,
+    .walk = fixed.sub(20.0 / 24.0),
+    .run = fixed.sub(28.0 / 18.0),
+    // a px: his strip says how many of them a tick of the lurch goes
+    .dash = fixed.one,
+    .dash_ticks = lurch.ticks,
+    .dash_cost = 4,
+    .falls = true,
+    .idle_ticks = 60,
+    .drain = health.part,
+    .can_parry = false,
+    .lantern = false,
+    .digs = false,
+    .kit = &kit,
+};
+
+const stand_in = blk: {
+    var look = art_player.look;
+    look.steps = steps;
+    break :blk look;
+};
+// shortcut: he changes as the human stands, until his change is drawn (zombie-morph)
+const levels = [1]Form.Cells{.{ .look = stand_in, .morph = art_player.look.idle.get(.down) }};
+
+// shortcut: the human's sounds, until his own are picked (zombie-sounds)
+const kit: Kit = .{};
+
+/// the frames his feet come down on: the good one's quick step, the other as it is pulled up
+const steps = [2]u8{ 4, 11 };
+const leaps = [2]u8{ 2, 7 };
+
+pub fn contacts(player: *const Player) [2]u8 {
+    return if (player.mode == .run) leaps else steps;
+}
+
+pub const Shown = struct {
+    /// a move of his own, null: one of the weapon he has
+    move: ?Him.Move,
+    sheet: places.Sheet = .him,
+    level: u2,
+    facing: form_pack.Facing,
+    strip: form_pack.Strip,
+    at: u8,
+    tick: u32,
+
+    pub fn frame(self: Shown) *const Tables.Frame {
+        return &Tables.frames[self.strip.first + self.at];
+    }
+
+    /// the picture of the sword in his back at that tick, as it sits in him at rest; null: a move
+    /// of the sword's, none is drawn of it
+    pub fn at_rest(self: Shown, level: u2) ?*const Tables.Frame {
+        const same: Steel.Move = switch (self.move orelse return null) {
+            inline else => |move| @field(Steel.Move, @tagName(move)),
+        };
+        const strip = Steel.strip(same, level, self.facing);
+        return &Tables.frames[strip.first + Tables.frame_at(strip, self.tick)];
+    }
+};
+
+/// the same strip at an earlier tick of it
+pub fn earlier(now: Shown, tick: u32) Shown {
+    var out = now;
+    out.tick = tick;
+    out.at = Tables.frame_at(now.strip, tick);
+    return out;
+}
+
+/// the sword as it goes through him now
+pub fn blade(player: *const Player, now: Shown, tick: u64) sunk_sword.Now {
+    const first = switch (now.sheet) {
+        .him => first_of(Him, now.level),
+        .sword => first_of(driven.Strips, now.level),
+        .door => first_of(player_form_zombie_door.Body, now.level),
+    };
+    const place = places.row(now.sheet, now.level, now.strip.first + now.at - first);
+    return .{
+        .level = sword_level(player),
+        .facing = now.facing,
+        .place = .{
+            .at = place.at,
+            .lean = place.lean,
+            .turn = place.turn,
+            .high = place.high,
+            .dug = place.dug,
+            .notch = place.notch,
+            .stood = place.stood,
+            .sheer = place.sheer,
+        },
+        .out = player.zombie.out,
+        .hot = player.zombie.gleams > 0,
+        .clock = @truncate(tick / 2),
+    };
+}
+
+// the first frame of a sheet's level: its strips lie one after the other
+pub fn first_of(comptime Strips: type, level: u2) u16 {
+    const first = comptime blk: {
+        @setEvalBranchQuota(100_000);
+        var out: [zombie_pack.levels]u16 = @splat(std.math.maxInt(u16));
+        for (&out, 1..) |*least, own| for (std.enums.values(Strips.Move)) |move| {
+            for (std.enums.values(form_pack.Facing)) |side| {
+                const strip = Strips.strip(move, own, side);
+                if (strip.count > 0) least.* = @min(least.*, strip.first);
+            }
+        };
+        break :blk out;
+    };
+    return first[level - 1];
+}
+
+pub fn sword_level(player: *const Player) u2 {
+    return player.zombie.held.levels.get(.sword);
+}
+
+// shortcut: the wolf's levels, until his tree has a twig for his body (zombie-trees)
+pub fn body_level(player: *const Player) u2 {
+    return @intCast(std.math.clamp(player.scariness, 1, zombie_pack.levels));
+}
+
+pub fn facing(player: *const Player) form_pack.Facing {
+    return switch (player.dir) {
+        .down => .down,
+        .up => .up,
+        .right, .left => .right,
+    };
+}
+
+pub fn shown(player: *const Player) Shown {
+    if (player.grip != null) return posed(player, .hurt, 0);
+    if (player.fighter() == .door) if (player_form_zombie_door.shown(player)) |his| return his;
+    return switch (player.mode) {
+        .walk => looped(player, .walk),
+        .run => looped(player, .run),
+        .roll => if (player.mode_ticks < lurch.falls)
+            posed(player, .dash, player.mode_ticks)
+        else
+            posed(player, .land, player.mode_ticks - lurch.falls),
+        .attack => fights(player),
+        .idle, .swap, .morph => stands(player),
+    };
+}
+
+fn fights(player: *const Player) Shown {
+    const pose = driven.pose(player.move, player.mode_ticks, player.gain);
+    const strip = driven.Strips.strip(pose.move, body_level(player), facing(player));
+    return .{
+        .move = null,
+        .sheet = .sword,
+        .level = body_level(player),
+        .facing = facing(player),
+        .strip = strip,
+        .at = Tables.frame_at(strip, pose.tick),
+        .tick = pose.tick,
+    };
+}
+
+// what brought him to a stand plays out as long as he then stands
+fn stands(player: *const Player) Shown {
+    const risen = @as(u32, player.since_roll) + lurch.rises;
+    if (risen < ticks_of(player, .land)) return posed(player, .land, risen);
+    const since_struck = player.zombie.since_struck;
+    if (since_struck < ticks_of(player, .hurt)) return posed(player, .hurt, since_struck);
+    const halting = player.zombie.halts and player.since_run <= ticks_of(player, .halt);
+    if (halting) return posed(player, .halt, player.since_run -| 1);
+    return looped(player, if (player.tired) .tired else .idle);
+}
+
+fn ticks_of(player: *const Player, move: Him.Move) u16 {
+    return Him.ticks(move, body_level(player), facing(player));
+}
+
+fn posed(player: *const Player, move: Him.Move, tick: u32) Shown {
+    const strip = Him.strip(move, body_level(player), facing(player));
+    return .{
+        .move = move,
+        .level = body_level(player),
+        .facing = facing(player),
+        .strip = strip,
+        .at = Tables.frame_at(strip, tick),
+        .tick = tick,
+    };
+}
+
+fn looped(player: *const Player, move: Him.Move) Shown {
+    // floats: the release lib takes no runtime integer divide, exact for every u32 of ticks
+    const round: f64 = @floatFromInt(ticks_of(player, move));
+    const ticks: f64 = @floatFromInt(player.mode_ticks);
+    return posed(player, move, @intFromFloat(ticks - @floor(ticks / round) * round));
+}
+
+/// px a tick the frame of that tick of its strip carries him
+pub fn gone(now: Shown, tick: u32) f64 {
+    const frame = earlier(now, tick).frame();
+    const tenths: f64 = @floatFromInt(10 * @as(u32, frame.ticks));
+    return @as(f64, @floatFromInt(frame.go)) / tenths;
+}
+
+/// subpixels the frame shown carries him ahead this tick
+pub fn ahead(player: *const Player) i32 {
+    const frame = shown(player).frame();
+    const go: f32 = @floatFromInt(@as(i32, frame.go) * fixed.one);
+    const tenths: f32 = @floatFromInt(10 * @as(u32, frame.ticks));
+    // who he pushes is heavy
+    const share: f32 = if (player.zombie.pushes) 0.6 else 1;
+    return @intFromFloat(@round(go * share / tenths));
+}
+
+/// a layer of either sheet of his, by its name
+pub fn layer(now: Shown, piece: form_pack.Piece) Him.Layer {
+    if (now.move != null) return @fromBackingInt(@intCast(piece.layer));
+    return switch (now.sheet) {
+        .him, .sword => named_as_his(driven.Strips.Layer, piece.layer),
+        .door => named_as_his(player_form_zombie_door.Body.Layer, piece.layer),
+    };
+}
+
+fn named_as_his(comptime Layer: type, own: u8) Him.Layer {
+    return switch (@as(Layer, @fromBackingInt(@intCast(own)))) {
+        inline else => |named| @field(Him.Layer, @tagName(named)),
+    };
+}
+
+// ticks he is white once a blow met him
+const flash_ticks = 4;
+
+/// his body with his feet where the figure `placed` stands
+pub fn sprite(player: *const Player, placed: layout.Sprite) layout.Sprite {
+    const at = stored.stand(placed);
+    const now = shown(player);
+    for (Tables.pieces(now.frame())) |piece| {
+        if (layer(now, piece) != .body) continue;
+        return flashed(player, placed_piece(piece, at, player.dir == .left));
+    }
+    unreachable;
+}
+
+/// a blow has just met him: white between his lines
+pub fn flashes(player: *const Player) bool {
+    return player.zombie.since_struck < flash_ticks;
+}
+
+/// a piece of him, white between its lines as a blow meets him
+pub fn flashed(player: *const Player, drawn: layout.Sprite) layout.Sprite {
+    return if (flashes(player)) white(drawn) else drawn;
+}
+
+/// white between its lines
+pub fn white(drawn: layout.Sprite) layout.Sprite {
+    var out = drawn;
+    var sheet_cell: layout.Cell = @bitCast(drawn.cell);
+    sheet_cell.tint = @backingInt(palette.Tint.flash);
+    out.cell = @bitCast(sheet_cell);
+    return out;
+}
+
+/// a piece of a frame with his feet at `at`
+pub fn placed_piece(piece: form_pack.Piece, at: [2]f32, flip: bool) layout.Sprite {
+    return stored.standing(at, @intCast(piece.body), piece.foot, flip);
+}
+
+test {
+    _ = @import("test_zombie.zig");
+    _ = zombie_pack;
+    _ = player_form_zombie_door;
+}

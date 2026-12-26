@@ -243,10 +243,10 @@ fn set_name(out: []layout.Sprite, game: *const Game, x: f32) usize {
 
 // a form that holds the right hand's classes shows their sign, the vampire and the pirate their
 // set's, the cyborg his arm's: the wolf wears his weapons, all of them to be seen on
-// him, the alien's body is his
+// him, the alien's body is his, the zombie's sticks in him
 fn shows_sign(player: *const Player) bool {
     const shape = player.shape();
-    if (shape.sets == .wolf or shape.sets == .alien) return false;
+    if (shape.sets == .wolf or shape.sets == .alien or shape.sets == .zombie) return false;
     if (shape.sets != .none or player.in_hand() != null) return true;
     return shape.armed and shape.weapon == null and !shape.arms;
 }

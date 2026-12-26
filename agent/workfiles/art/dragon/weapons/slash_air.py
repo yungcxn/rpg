@@ -68,7 +68,7 @@ class Cut:
         for o, w, _, off in s.ways:
             for i in range((2, 4, 5)[s.lv - 1]): x, y, nx, ny = o[int((len(o) - 1) * (.25 + .7 * (i + noise2(i, s.seed)) / 6))]; b = o[-1]; a = o[max(0, len(o) - 12)]; s.c.burst('ember', x, s.y, max(2, s.y - y), 1, 1.6, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])), 50, lift=.9, life=20, g=.16, streak=2)
 def Scar(c, P, lv, n=None, life=None):               # the turf cut in the same bend: in pieces, black, blades of grass lie off to its sides, it smoulders where the earth shows
-    life = life or (34, 46, 62)[lv - 1]; Q = even(P); m = len(Q) - 1; t0 = c.t; sd = random.randrange(99); c.until = max(getattr(c, 'until', 0), t0 + life); K = {}
+    life = life or (34, 46, 62)[lv - 1]; full = life; Q = even(P); m = len(Q) - 1; t0 = c.t; sd = random.randrange(99); c.until = max(getattr(c, 'until', 0), t0 + life); K = {}
     for j, (u0, u1, k, _, of0, of1) in enumerate(SIDES[n or lv]):
         for i in range(int(u0 * m), int(min(1, u1) * m) + 1):
             u = (i / m - u0) / (u1 - u0); off = lerp(of0, of1, min(1, max(0, u))) * .8
@@ -76,7 +76,7 @@ def Scar(c, P, lv, n=None, life=None):               # the turf cut in the same 
             x, y = Q[i][0], Q[i][1] + off * 4.5; r = (.4 + 1.2 * math.sin(math.pi * u)) * k * min(1, (soft(i * .22, j * 5, sd) - .25 - .35 * abs(u - .55)) * 4); [K.setdefault((fl(x), fl(y + v)), (u, noise2(i // 4, j, sd))) for v in (-r, -r / 2, 0, r / 2, r)]
             if i % 6 == 0 and noise2(i, 5, sd) > .3: w = 1 if noise2(i, 6, sd) > .5 else -1; [K.setdefault((fl(x + d * .8), fl(y + w * (r + d * .7))), (u, 9)) for d in range(1, 4)]
     def d(sc, t):
-        a = t - t0
+        a = t - t0; life = min(full, c.over - t0 + 14) if getattr(c, 'over', None) else full      # the grass closes as the clip ends
         if a >= life: return
         o = {}
         for q, (u, z) in K.items():
@@ -101,15 +101,15 @@ def torn(c, P, L, y, w=2.6, n=3, z=3.6):               # what is seen of the tai
 class Fin:
     """what is left of the blow runs on over the turf: a low front of fire as wide as his breast, bowed, its foot black and torn ahead, every tongue blown back; it sinks and falls apart as it slows"""
     def __init__(s, c, x, y, lv, way=1, far=None, wide=None):
-        s.c, s.x0, s.y, s.lv, s.way = c, x, y, lv, way; s.far = far or (26, 40, 54)[lv - 1]; s.wide = wide or (7, 10, 14)[lv - 1]; s.n = (11, 13, 15)[lv - 1]; s.t0 = c.t; s.seed = random.randrange(99); s.x = x; c.each.append(s.draw)
+        s.c, s.x0, s.y, s.lv, s.way = c, x, y, lv, way; s.far = far or (26, 40, 54)[lv - 1]; s.wide = wide or (9, 14, 18)[lv - 1]; s.n = (11, 13, 15)[lv - 1]; s.t0 = c.t; s.seed = random.randrange(99); s.x = x; c.each.append(s.draw)
     def draw(s, sc, t):
-        k = t - s.t0; L = s.n + 8
+        k = t - s.t0; L = s.n + 13
         if k > L: return
-        u = min(1, k / s.n); s.x = s.x0 + s.way * s.far * (1 - (1 - u) ** 1.7); fade = max(0, (k - s.n + 4) / 12); up = min(1, .45 + .3 * k) * (1 - .75 * fade); go = 1 - u
+        u = min(1, k / s.n); s.x = s.x0 + s.way * s.far * (1 - (1 - u) ** 1.7); fade = max(0, (k - s.n) / 13); up = min(1, .45 + .3 * k) * (1 - .75 * fade); go = 1 - u
         for j in range(-s.wide, s.wide + 1):
             v = j / s.wide; g = noise2(j // 3, 1, s.seed); g2 = soft(j * .45, k * .55, s.seed)
             if g2 < fade * 1.1 - .15: continue
-            x0 = -v * v * s.wide * .32 + 5 * (g - .5) + 2 * soft(j * .8, k * .3, 7); y0 = j * DEEP; c_ = ((j + 90) % 5 - 2) / 2.6; h = (6, 8.5, 11)[s.lv - 1] * (.35 + 1.1 * noise2((j + 90) // 5, k // 3, s.seed)) * (1 - abs(c_)) ** .6 * (1 - .45 * v * v) * up; back_ = (13, 21, 27)[s.lv - 1] * (.45 + .55 * go) * (.4 + .9 * g2) * up; px = {}
+            x0 = -v * v * s.wide * .32 + 5 * (g - .5) + 2 * soft(j * .8, k * .3, 7); y0 = j * DEEP; c_ = ((j + 90) % 5 - 2) / 2.6; h = (7, 11, 14)[s.lv - 1] * (.35 + 1.1 * noise2((j + 90) // 5, k // 3, s.seed)) * (1 - abs(c_)) ** .6 * (1 - .45 * v * v) * up; back_ = (13, 21, 27)[s.lv - 1] * (.45 + .55 * go) * (.4 + .9 * g2) * up; px = {}
             for q in range(0, int(back_ * 1.6) + 1):
                 e = q / (back_ * 1.6 or 1); X = x0 - back_ * e; top = h * math.sin(math.pi * min(1, .3 + e * .75)) ** .9 + 3 * e * go
                 for w in range(int(top) + 1):
@@ -118,7 +118,7 @@ class Fin:
             for q in range(3 if g > .7 else 2 if g > .2 else 1): px[fl(x0) + q, 0] = 'k'
             if h > 3 and g > .25: px[fl(x0) + 1, -1] = 'k'; px[fl(x0), -2 if h > 5 else -1] = 'w'
             if (j + 90) % 5 < 3 and g > .45 and k < s.n: px[fl(x0) + (3 if g > .7 else 2), 0] = 'W'
-            sc.put(Cell({(a * s.way, b): z for (a, b), z in px.items()}, True), fl(s.x), fl(s.y + y0), shadow=False, z=.6)
+            sc.put(Cell({(a * s.way, b): z for (a, b), z in px.items()}, True), fl(s.x), fl(s.y + y0), shadow=False, z=2)
         if k < s.n:
             if k % 2 == 0: Scar(s.c, [(s.x - s.way * (s.far * .14 + 4), s.y + 3 * noise2(k, 3) - 1), (s.x - 3 * s.way, s.y + 3 * noise2(k, 4) - 1)], s.lv, 1, 40)
             if k % 3 == 0: s.c.lit(s.x + 4 * s.way, s.y, 26)

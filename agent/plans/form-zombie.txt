@@ -439,7 +439,7 @@ scratch/zombie/count/table.txt, run.py films every settled scene again)
     frames, none unlike.
   - checks, scratch/zombie/boxout: looks.py (STEPS=, AT=, BOX=), six.sh (front and behind at three
     levels), check.py (joins; left: walk into idle, him's own), count.py.
-SHELL (built 2026-12-26 in scratch/zombie/tree; numbers: fight/form/zombie.zig, the session's own)
+SHELL (in main 2026-12-26; numbers: fight/form/zombie.zig, the session's own)
 - the lurch is 72 ticks he can not cut: 48 as drawn, 24 of getting up; a step or a press cuts the
   rest of it. No tick of it is untouchable: a blow takes its hearts, moves him a little and stops
   nothing, as in the picked clip. Harm 20, 30, 40, 4 stamina; a small foe is thrown, a big one only
@@ -463,7 +463,7 @@ SHELL (built 2026-12-26 in scratch/zombie/tree; numbers: fight/form/zombie.zig, 
   shovel, screen, arm, irons with the chains, gallows, candelabra, plough, box.
 - his own chains (body level 2 and 3) do nothing to foes (the user 2026-12-25): they drag, clink
   and leave their trace, no more. The irons are the weapon.
-SWORD (built 2026-12-26 in scratch/zombie/tree; the numbers are the session's own)
+SWORD (in main 2026-12-26; the numbers are the session's own)
 - where things are: fight/form/zombie/driven.zig (moves, which strips a move plays, reach, harm),
   system/weapon/Driven.zig (who hangs on it, cuts, barbs), player/Zombie.zig (steps, out),
   art/form/zombie/sunk_sword.zig (blade.py ported: 2591 of 2592 cases px for px, the last a px of a
@@ -478,7 +478,7 @@ SWORD (built 2026-12-26 in scratch/zombie/tree; the numbers are the session's ow
 - stand-ins: all sounds; no tree node, his weapon level is Skilltree.zombie (level driven <1..3>).
 - films: live/sword.sh <level> <light|lean|heavy|fall> <side> [blows], PX= PY= the tile;
   then sheet.py.
-DOOR (built 2026-12-26 in scratch/zombie/cand; the numbers are the session's own)
+DOOR (in main 2026-12-26; the numbers are the session's own)
 - where things are: fight/form/zombie/door.zig (moves, reach, harm), system/weapon/Door.zig (who it
   pushes, falls on, throws; the ground it leaves), player/ZombieDoor.zig (carried or between, dents,
   its way round him), player/form/zombie/door.zig (his picture and the door's, what it takes off a

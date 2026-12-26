@@ -285,7 +285,8 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     _ = game.inventory.add(.lantern, 1);
     while (game.inventory.add(.apple, 9) and game.inventory.add(.soda, 9)) {}
     const rings = [_]game_item.Id{
-        .moon_ring, .plated_ring, .blood_ring, .salt_ring, .star_ring,
+        .moon_ring,  .plated_ring, .blood_ring, .salt_ring, .star_ring,
+        .thorn_ring,
     };
     for (rings) |id| {
         _ = game.inventory.add(id, 1);

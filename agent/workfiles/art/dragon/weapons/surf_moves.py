@@ -1,30 +1,35 @@
 # surf_moves.py: chapter 7, surf.py: the claws tear the wave out of the turf (three blows), held: a he leaps on its back, b he runs in it
-from surf_ride import *
+from surf_claw import *
 def P(**k): return dict(hot=1, **k)
-CHOP = (P(hip=(-5, 6), chest=(-6, -4), head=(-3, 8), wing=.55, tail=-.3, mane=.3, fn=(1, 22), ff=(2, 0), hn=(0, 0), hf=(1, 0)), P(hip=(0, 2), chest=(5, 5), head=(3, 5), wing=.1, tail=.1, fn=(6, -1), ff=(-2, 0), hn=(-3, 0), hf=(-3, 0)),
-        dict(hip=(4, 1), chest=(10, 8), head=(5, 3), wing=-.6, tail=.5, fn=(17, -1), ff=(-6, 0), hn=(-7, 0), hf=(-9, 0), grin=1, hot=2))
-SCOOP = (P(hip=(-3, 2), chest=(-4, 9), head=(-5, 4), wing=.3, tail=-.5, fn=(5, 0), ff=(-12, 5), hn=(1, 0), hf=(0, 0)), P(hip=(0, 2), chest=(2, 9), head=(2, 3), wing=0, tail=0, fn=(1, 0), ff=(2, -2), hn=(-2, 0), hf=(-3, 0)),
-         dict(hip=(3, 4), chest=(6, -5), head=(4, 7), wing=.7, tail=.8, mane=.4, fn=(-2, 0), ff=(17, 19), hn=(-4, 0), hf=(-5, 0), grin=1, hot=2))
-REAR = (P(hip=(-7, 8), chest=(-6, -13), head=(-3, 6), wing=1, tail=.7, mane=.7, fn=(6, 26), ff=(9, 23), hn=(1, 0), hf=(-1, 0)), P(hip=(0, -1), chest=(6, 8), head=(2, 4), wing=.2, tail=.4, fn=(9, -2), ff=(8, -2), hn=(-6, 0), hf=(-7, 0)),
-        dict(hip=(5, -2), chest=(13, 10), head=(7, 1), wing=-1, tail=.8, fn=(19, -1), ff=(20, -1), hn=(-13, 1), hf=(-16, 2), grin=1, hot=2))
-BLOWS = [(CHOP, 'near', 7, 6), (SCOOP, 'far', 6, 6), (REAR, 'near', 9, 10)]
+def B3(**k): return dict(hot=2, grin=1, **k)
+# each blow: (pose, hands) high, down, in the turf, ripped. a hand is (ahead, up minus, where its claws point, how far spread)
+CHOP = ((P(hip=(-5, 5), chest=(-8, -5), head=(-5, 9), wing=.6, tail=-.3, mane=.3, fn=(1, 0), ff=(3, 0)), dict(near=(17, -38, -22, 1))), (P(hip=(-2, 3), chest=(0, 0), head=(-4, 8), wing=.2, tail=.1, ff=(1, 0)), dict(near=(30, -25, 40, 1))), (P(hip=(1, 2), chest=(4, 6), head=(-5, 3), wing=-.1, tail=.3, ff=(-2, 0), hn=(-3, 0), hf=(-3, 0)), dict(near=(27, -4, 80, .8))),
+        (B3(hip=(4, 1), chest=(9, 7), head=(-4, 1), wing=-.6, tail=.5, ff=(-6, 0), hn=(-7, 0), hf=(-9, 0)), dict(near=(38, -5, 48, 1))))
+CROSS = ((P(hip=(-3, 3), chest=(-7, 6), head=(-7, 5), wing=.3, tail=-.5, mane=.2, fn=(3, 0)), dict(far=(30, -31, -12, 1))), (P(hip=(-1, 2), chest=(-1, 6), head=(-6, 5), wing=0, tail=0, fn=(1, 0)), dict(far=(35, -20, 45, 1))), (P(hip=(1, 2), chest=(2, 7), head=(-6, 2), wing=.2, tail=.4, fn=(-2, 0), hn=(-2, 0), hf=(-3, 0)), dict(far=(32, -7, 85, .8))),
+         (B3(hip=(4, 2), chest=(7, 7), head=(-5, 0), wing=.6, tail=.8, mane=.4, fn=(-6, 0), hn=(-5, 0), hf=(-6, 0)), dict(far=(41, 0, 50, 1))))
+REAR = ((P(hip=(-7, 5), chest=(-11, -17), head=(-6, 7), wing=1, tail=.2, mane=.7, hn=(2, 0), hf=(0, 0)), dict(near=(10, -47, -35, 1), far=(26, -43, -15, 1))), (P(hip=(-3, 3), chest=(-2, -6), head=(-5, 6), wing=.5, tail=.4), dict(near=(28, -33, 25, 1), far=(36, -28, 40, 1))), (P(hip=(1, -1), chest=(5, 7), head=(-5, 2), wing=.1, tail=.5, hn=(-5, 0), hf=(-6, 0)), dict(near=(27, -3, 80, .8), far=(34, -8, 80, .8))),
+        (B3(hip=(5, -2), chest=(11, 8), head=(-4, 1), wing=-1, tail=.8, hn=(-13, 1), hf=(-16, 2)), dict(near=(38, -4, 48, 1), far=(45, -9, 45, 1))))
+BLOWS = [(CHOP, 'near', 7, 7), (CROSS, 'far', 7, 7), (REAR, 'near', 9, 11)]
 def start(L, x, y=84):
     c = Stage(); c.lv = L; c.lows = []; Shine(c); c.shine.torn = True; me = Shone(c, x, y, L); st = Stove(me, 1., 0); life_of(c, me, st)
-    for n in ('near', 'far'): me.track(n); c.each.append(smear(me, n, 5, 5, HOT[L - 1][:3], .5, 1.2, 3))
-    return c, me, st
-def paw(me, name): x, y, h = me.at(name); return x + 3 * me.f, me.y + (-4 if name == 'far' else 1)
+    clawed(c, me); return c, me, st
+def sized(me, H): k = (.84, .95, 1.)[me.level - 1]; return {n: (x * k, y * k, *r) for n, (x, y, *r) in H.items()}
 def tears(c, me, i, make, key='light', ready=None):
-    """blow i: weight back, the paw is high, down into the turf, ripped forward through it. make(x, y) sets the wave free where the furrow began, as the paw leaves it"""
-    (up, down, rip), name, n, go = BLOWS[i]; key and strip.tap(key); two = i == 2; yield from me.play(Key(up, ready or n, -3, 'both'), Key(up, 1)); me.smear_on(); yield from me.play(Key(down, 2, go * .4, 'line'))
-    x, y = paw(me, name); F = [Furrow(c, x - 4 * me.f, y + b, 3, 0, 5 * i + k) for k, b in enumerate((-5, 3) if two else (0,))]; clods(c, x, y, me.f, 7 + 5 * two, 1 + .15 * two); c.jolt = 2 + two; spikes(c, x, y + 1, 3, .5 + .3 * two, HOT[c.lv - 1], life=5); yield
-    j = [0]
-    def along():
-        while j[0] < 5: X, Y = paw(me, name); j[0] += 1; [f.to(X + (6 if two else 3) * me.f, y + b + (0, 5, 0)[i] * j[0] / 5 * -1) for f, b in zip(F, (-5, 3) if two else (0,))]; j[0] % 2 and clods(c, X, Y, me.f, 4 + 3 * two, .8); yield
-    c.go(along()); K = Key(rip, 4, go * .6, 'out'); g = me.play(K); next(g); w = make(x, me.y); yield from g; me.smear_off(); yield from me.play(Key({**rip, 'chest': (rip['chest'][0] + 1, rip['chest'][1] + 1)}, 2)); return w
+    """blow i: weight back, the paw is high, held; down in two frames, its claws stand in the turf; ripped ahead through it. make(x, y) sets the wave free out of the furrow, behind the paw"""
+    (up, over, down, rip), name, n, go = BLOWS[i]; two = i == 2; U, O, D, R = [(p, sized(me, h)) for p, h in (up, over, down, rip)]; key and strip.tap(key)
+    yield from claws(me, (Key(U[0], ready or n, -3, 'both'), U[1]), (Key({**U[0], 'hip': (U[0]['hip'][0] - 1, U[0]['hip'][1] + 1)}, 3, -1), {q: (x - 1, y - 2, w - 6, s) for q, (x, y, w, s) in U[1].items()})); me.smear_on(); yield from claws(me, (Key(O[0], 1, go * .2, 'line'), O[1]), (Key(D[0], 1, go * .2, 'line'), D[1])); me.claw_out = True
+    X0 = {q: tips(me, q)[:2] for q in D[1]}; F = {q: Furrow(c, x - 5 * me.f, y, 3, 0, 5 * i + len(q)) for q, (x, y) in X0.items()}; [clods(c, x, y, me.f, 6 + 2 * two, 1 + .15 * two) for x, y in X0.values()]; c.jolt = 2 + two; x, y = X0[name]; yield; me.smear_off()
+    yield from claws(me, (Key({**D[0], 'hip': (D[0]['hip'][0], D[0]['hip'][1] + 1)}, 2), D[1])); g = claws(me, (Key(R[0], 5, go * .6, 'out'), R[1]), (Key({**R[0], 'chest': (R[0]['chest'][0] + 1, R[0]['chest'][1] + 1)}, 2), R[1])); w = None
+    for j, _ in enumerate(g):
+        for q, f in F.items(): X, Y, _h = tips(me, q); f.to(X, Y + (4 * min(1, (j + 1) / 5) if i == 1 else 0)); j < 5 and clods(c, X, f.y2, me.f, 4 + 2 * two, .9)
+        if j == 1: w = make(x, me.y)
+        yield
+    return w
 def frees(c, me, l, h, sd, v, hard=False, back=2, **k):
     def make(x, y): w = Tear(c, x - back * me.f, y, l, h, sd, me.f, v, hard); c.go(w.life(**k)); return w
     return make
-def rest(me, n=8): yield from me.play(Key({}, n, 0, 'both')); me.calm = True
+def rest(me, n=8):
+    H = {q: (me.root_[q][0] + (3 if q == 'near' else 6), -2, 60, 0) for q in me.claw}; me.claw_out = False; yield from claws(me, (Key({}, n // 2, 0, 'both'), {q: (lerp(me.claw[q][0], v[0], .6), -7, 50, .4) for q, v in H.items()}), (Key({}, n - n // 2, 0, 'both'), H)); drops(me); me.calm = True
 def three(c, me, L, n=3, rests=(9, 8, 10)):
     """the taps: chop, scoop, both. 1 two waves. 2 the third, the crests throw embers ahead. 3 it breaks to both sides"""
     A = [frees(c, me, 8, 18 + L, 3, 2.1, up=7, hang=5, ahead=((40, -4),) if L > 1 else 0), frees(c, me, 9, 25 + 2 * L, 7, 2.8, L < 3, up=7, hang=6, ahead=((32, -6), (45, 5)) if L > 1 else 0), frees(c, me, 10 + (L > 2), 32 + 2 * L, 4, 3.4 if L == 2 else 2.8, True, up=8, hang=7, sides=L == 3)]
@@ -40,7 +45,7 @@ def mount(c, me, L, high, seed=7, wind=8):
     def up():
         for i in range(8): w.rise = ease01((i + 1) / 8); w.bend = .5 * ((i + 1) / 8) ** 2; yield
         w.v = 0
-    yield from tears(c, me, 2, make, None, wind); yield from me.play(Key(dict(hip=(-4, 6), chest=(-1, 8), head=(0, 3), wing=.4, tail=-.4, hot=2, fn=(4, 0), ff=(5, 0)), 4, 0, 'both')); x0 = me.x; me.shadow_ = False; m0 = dict(me.m); seated(me, w, 0); m1 = dict(me.m); x1 = w.x - 15 * me.f; w.v = 1.
+    yield from tears(c, me, 2, make, None, wind); drops(me); yield from me.play(Key(dict(hip=(-4, 6), chest=(-1, 8), head=(0, 3), wing=.4, tail=-.4, hot=2, fn=(4, 0), ff=(5, 0)), 4, 0, 'both')); x0 = me.x; me.shadow_ = False; m0 = dict(me.m); seated(me, w, 0); m1 = dict(me.m); x1 = w.x - 15 * me.f; w.v = 1.
     for i in range(7): u = (i + 1) / 7; x1 += 1. * me.f; me.x = lerp(x0, x1, ease01(u)); me.m = {n: tuple(lerp(a, b, u) for a, b in zip(m0[n], m1[n])) if isinstance(m1[n], tuple) else lerp(m0[n], m1[n], u) for n in m1}; me.m['lift'] = lerp(0, m1['lift'], u) + 17 * math.sin(math.pi * u); me.m['wing'] = 1 - .4 * u; me.m['hn'] = me.m['hf'] = (-8 * math.sin(math.pi * u), 0); w.x += 0; yield
     w.v = 0; w.ride = True; w.press(.17); w.gulp = .8; c.jolt = 2; [c.burst('ember', me.x, me.y + b, 16, 7, 2.2, a, 90, lift=1.7, life=18) for a, b in ((180, -4), (0, 8))]; return w
 def rides(c, me, w, path, n, v0=1.2, v1=3.4):
@@ -63,7 +68,7 @@ def closes(c, me, L, high, seed=7, wind=8):
     def make(x, y): w.x = x + 2 * me.f; w.y = me.y; w.v = 1.; c.go(up()); return w
     def up():
         for i in range(9): w.rise = ease01((i + 1) / 9); w.bend = .55 * ((i + 1) / 9) ** 2; yield
-    yield from tears(c, me, 2, make, None, wind); w.v = 0.; x0 = w.x - me.x
+    yield from tears(c, me, 2, make, None, wind); w.v = 0.; x0 = w.x - me.x; drops(me)
     m0 = dict(me.m); q = {**gait.REST, **IN}
     for i in range(6): u = ease01((i + 1) / 6); me.x += (1 + 2 * u) * me.f; w.x = me.x + lerp(x0, 22 * me.f, u); me.m = {n: tuple(lerp(a, b, u) for a, b in zip(m0[n], q[n])) if isinstance(q[n], tuple) else lerp(m0[n], q[n], u) for n in q}; yield
     w.ride = True; w.gulp = .8; c.jolt = 2; return w
@@ -91,7 +96,8 @@ def opened(c, me, L, *F):                           # the taps, both sets the sa
     yield from enter(c, *F, n=14); yield from three(c, me, L, 2 + (L > 1), (9, 8, 6))
 NEXT = {1: ((124, 85),), 2: ((112, 92), (140, 78)), 3: ((108, 79), (128, 93), (146, 82))}
 def foes(c, L, b=0): return [Foe(c, 98, 84), Foe(c, 128, 80 if L < 3 else 72)] + ([Foe(c, 152, 88 if L == 2 else 95)] if L > 1 else []), [Foe(c, 600, 84) for _ in range(L + b)]
-def comes(c, L, N, b=()): c.go(after(12 if L > 2 else 1, later(lambda: (L > 1 and swept(c), come(c, dict(zip(N, NEXT[L] + b)), 18)))))
+FAR = {1: ((122, 86),), 2: ((114, 92), (143, 78)), 3: ((116, 78), (146, 93))}
+def comes(c, L, N, b=(), at=None): c.go(after(12 if L > 2 else 1, later(lambda: (L > 1 and swept(c), come(c, dict(zip(N, (at or NEXT[L]) + b)), 18)))))
 def a_light(L):
     """held: he leaps on its back; it eats the fires on its way and grows. 1 straight on. 2 he leans, it bends from fire to fire. 3 twice as far, higher, and it breaks to both sides"""
     c, me, st = start(L, 38); F, N = foes(c, L)
@@ -104,7 +110,7 @@ def b_light(L):
     """held: he runs in it. 1 it goes on without him. 2 what streams off him burns on behind. 3 twice as high, and it breaks to both sides"""
     c, me, st = start(L, 38); F, N = foes(c, L, 1)
     def g():
-        yield from opened(c, me, L, *F); comes(c, L, N, (((160, 169, 185)[L - 1], 84),)); strip.press('light'); strip.say('held: he goes into the wave he tore up'); w = yield from closes(c, me, L, 21 + 2 * L)
+        yield from opened(c, me, L, *F); comes(c, L, N, (((160, 172, 176)[L - 1], 84),), FAR[L]); strip.press('light'); strip.say('held: he goes into the wave he tore up'); w = yield from closes(c, me, L, 21 + 2 * L)
         strip.say(('it closes round him and runs with him', 'he runs in it, his wake burns on behind', 'he runs in it, his wake burns on behind')[L - 1]); strip.stick(1, 0 if L == 1 else 1)
         yield from runs(c, me, w, (((52, 0),), ((26, 8), (30, -9)), ((22, -8), (26, 13), (14, -5)))[L - 1], (.62, .68, .72)[L - 1], L - 1, .7 + .1 * L); strip.stick(); strip.let('light'); strip.say('let go: he digs in, it goes on and breaks' if L < 3 else 'let go: it goes on, and breaks to both sides'); yield from digs(c, me, w, 26 + 3 * L, L == 3, 3.2); yield from fast(c, me, 38)
     return film(c, g())

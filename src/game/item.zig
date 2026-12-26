@@ -9,6 +9,7 @@ pub const Id = enum(u8) {
     blood_ring,
     salt_ring,
     star_ring,
+    thorn_ring,
     thunder_scroll,
     fire_scroll,
     hands_scroll,

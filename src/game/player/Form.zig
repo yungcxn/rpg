@@ -24,8 +24,8 @@ const Trail = struct { images: u8 = 0 };
 
 /// whose sets: the vampire's (fight/form/vampire/weapon_set.zig), the pirate's hats, changed by the
 /// bow (fight/form/pirate.zig), the werewolf's (fight/form/wolf.zig), the alien's
-/// (fight/form/alien.zig)
-pub const Sets = enum { none, vampire, pirate, wolf, alien };
+/// (fight/form/alien.zig), the zombie's (fight/form/zombie.zig)
+pub const Sets = enum { none, vampire, pirate, wolf, alien, zombie };
 
 weapon: ?combat.Weapon,
 armed: bool = true,
@@ -47,6 +47,9 @@ dash_cost: u16,
 trail: Trail = .{},
 // its dash is mist (the vampire's): nothing touches it from its first tick to its last
 misty: bool = false,
+// its dash is a fall (the zombie's lurch): it goes as its strip says, nothing stops it and all
+// that strikes meets it
+falls: bool = false,
 idle_ticks: u32,
 // form time parts a tick, refilling when below 0 (player/health.zig)
 drain: i32,
@@ -67,6 +70,7 @@ pub const files = std.EnumArray(fight_form.Id, type).init(.{
     .vampire = @import("form/vampire.zig"),
     .pirate = @import("form/pirate.zig"),
     .alien = @import("form/alien.zig"),
+    .zombie = @import("form/zombie.zig"),
 });
 
 pub const forms = blk: {

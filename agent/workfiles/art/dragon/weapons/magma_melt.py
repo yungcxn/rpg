@@ -278,4 +278,4 @@ class Fling:
             if m > 7.8 and not s.done and s.i > 4: s.drops.add(hx - f * far * .6, y + a * H * .5, max(3, up - .1 * far * far), 1.3 + .5 * w, f * .5, 0, -.4, .95)
         base = fl(y); sc.flat(Cell({(a, b + fl(up)): 'g' for a, b in px if (a + b) % 3 and b % 2}), 0, 0); sc.put(Cell({(a, b - base): q for (a, b), q in px.items()}, True), 0, base, shadow=False, z=2); [glow(sc, float(fr(q)), y + q * H, 9, 1 - .5 * gone, s.seed, s.c) for q in (-.6, 0, .6)]
         for q in s.c.foes:
-            if s.touch and q not in s.met and not q.hidden and abs(q.y - y) < s.half * .85 + 5 and (s.x + f * s.half * .35 - q.x) * f > -5 and s.done < 2: s.met.add(q); s.touch(q)
+            if s.touch and up < 15 and q not in s.met and not q.hidden and abs(q.y - y) < s.half * .85 + 5 and (s.x + f * s.half * .35 - q.x) * f > -5 and s.done < 2: s.met.add(q); s.touch(q)

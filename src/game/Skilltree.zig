@@ -5,6 +5,7 @@ const node = @import("skilltree/node.zig");
 const fight_form = @import("fight/form.zig");
 const weapon_set = @import("fight/form/vampire/weapon_set.zig");
 const fight_form_cyborg = @import("fight/form/cyborg.zig");
+const fight_form_zombie = @import("fight/form/zombie.zig");
 const fight_form_wolf = @import("fight/form/wolf.zig");
 const fight_form_alien = @import("fight/form/alien.zig");
 const fight_form_pirate = @import("fight/form/pirate.zig");
@@ -34,6 +35,8 @@ arms: fight_form_cyborg.Levels = fight_form_cyborg.base,
 arms_undrawn: bool = false,
 // the pirate's hats, no node of their own yet (pirate-morph)
 hats: fight_form_pirate.Levels = .initFill(1),
+// shortcut: the zombie's, no node of their own yet (zombie-trees)
+zombie: fight_form_zombie.Levels = .initFill(1),
 // the werewolf's weapons, 0 not found yet: how one is found has no item, its level is its nodes'
 beast: fight_form_wolf.Levels = .initFill(1),
 // the alien's, no node of their own yet (alien-morph)
@@ -215,6 +218,7 @@ fn blade_level(self: *const Skilltree, class: combat.Weapon) u2 {
     if (fight_form_pirate.hat_of(class)) |hat| return @max(1, self.hats.get(hat));
     if (fight_form_wolf.set_of(class)) |set| return @max(1, self.beast_level(set));
     if (fight_form_alien.set_of(class)) |set| return @max(1, self.alien.get(set));
+    if (fight_form_zombie.set_of(class)) |set| return @max(1, self.zombie.get(set));
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));
 }
@@ -377,6 +381,7 @@ pub fn set_blade_level(self: *Skilltree, class: combat.Weapon, blade: u2) void {
     if (fight_form_pirate.hat_of(class)) |hat| return self.hats.set(hat, blade);
     if (fight_form_wolf.set_of(class)) |set| return self.put_beast_level(set, blade);
     if (fight_form_alien.set_of(class)) |set| return self.alien.set(set, blade);
+    if (fight_form_zombie.set_of(class)) |set| return self.zombie.set(set, blade);
     const twig = twigs.get(class) orelse return;
     self.owned.setPresent(twig[0], blade >= 2);
     self.owned.setPresent(twig[1], blade >= 3);

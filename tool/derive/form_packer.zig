@@ -87,6 +87,7 @@ pub fn Packer(comptime pack: type) type {
             for (&by_sheet) |*names| names.* = try .begin(arena);
             var lists: Lists = .{};
             for (std.enums.values(pack.Sheet)) |sheet| for (1..pack.levels + 1) |level| {
+                if (level > 1 and only_one(sheet)) continue;
                 const of: Named = .{ .sheet = sheet, .level = level, .body = level };
                 const source = try source_of(sources, of);
                 const names = &by_sheet[@backingInt(sheet)];
@@ -113,6 +114,11 @@ pub fn Packer(comptime pack: type) type {
                 .clips = try write_clips(arena, by_sheet, lists.frames.items),
                 .frames = try write_frames(arena, lists),
             };
+        }
+
+        // what looks alike at every level has the first one's file alone
+        fn only_one(sheet: pack.Sheet) bool {
+            return @hasDecl(pack.Sheet, "at_one_level") and sheet.at_one_level();
         }
 
         fn source_of(sources: []const Source, of: Named) !Source {

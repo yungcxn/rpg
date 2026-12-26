@@ -34,7 +34,7 @@ def light(kind):
         return reel(c, g())
     return f
 SAY = dict(a=('he bites, and something bigger bites', 'from above, out of the ground, behind him', 'the great one shuts twice'), b=('past them, and back: his streaks stay', 'far side, near side, through the middle', 'and it shoots out along its lines'), c=('up and down on it, then higher', 'the third time he turns over', 'three falls, and the sparks hop on'))
-HELD = dict(a='held: they open round him and wait', b='held: he creeps, light runs over him', c='held: the light goes in and out of him')
+HELD = dict(a='held: they open ahead of him and wait', b='held: he creeps, light runs over him', c='held: the light goes in and out of him')
 def big(kind):
     def f(L):
         c, me = begin(L, 44, 88); b = Foe(c, 100, 87, big=True)

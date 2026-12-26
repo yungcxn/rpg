@@ -1,0 +1,311 @@
+body 0 546 0 10 9
+body 1 469 0 11 9
+body 2 556 0 10 9
+body 3 480 0 11 9
+body 4 638 0 13 8
+body 5 651 0 13 8
+body 6 99 0 10 10
+body 7 566 0 10 9
+body 8 911 0 10 8
+body 9 921 0 10 8
+body 10 576 0 10 9
+body 11 109 0 10 10
+body 12 119 0 10 10
+body 13 342 0 13 9
+body 14 664 0 13 8
+body 15 677 0 13 8
+body 16 129 0 10 10
+body 17 139 0 10 10
+body 18 491 0 11 9
+body 19 768 0 11 8
+body 20 931 0 10 8
+body 21 690 0 13 8
+body 22 703 0 13 8
+body 23 941 0 10 8
+body 24 779 0 11 8
+body 25 502 0 11 9
+body 26 513 0 11 9
+body 27 524 0 11 9
+body 28 790 0 11 8
+body 29 149 0 10 10
+body 30 159 0 10 10
+body 31 169 0 10 10
+body 32 33 0 9 11
+body 33 42 0 9 11
+body 34 179 0 10 10
+body 35 319 0 9 10
+body 36 189 0 10 10
+body 37 199 0 10 10
+body 38 209 0 10 10
+body 39 219 0 10 10
+body 40 229 0 10 10
+body 41 239 0 10 10
+body 42 586 0 10 9
+body 43 801 0 11 8
+body 44 812 0 11 8
+body 45 823 0 11 8
+body 46 951 0 10 8
+body 47 834 0 11 8
+body 48 845 0 11 8
+body 49 355 0 13 9
+body 50 368 0 13 9
+body 51 381 0 13 9
+body 52 394 0 13 9
+body 53 716 0 13 8
+body 54 596 0 14 8
+body 55 610 0 14 8
+body 56 624 0 14 8
+body 57 328 0 14 9
+body 58 407 0 13 9
+body 59 51 0 12 10
+body 60 21 0 12 11
+body 61 0 0 11 12
+body 62 249 0 10 10
+body 63 259 0 10 10
+body 64 856 0 11 8
+body 65 867 0 11 8
+body 66 961 0 10 8
+body 67 878 0 11 8
+body 68 11 0 10 12
+body 69 269 0 10 10
+body 70 63 0 12 10
+body 71 75 0 12 10
+body 72 87 0 12 10
+body 73 433 0 12 9
+body 74 445 0 12 9
+body 75 457 0 12 9
+body 76 420 0 13 9
+body 77 729 0 13 8
+body 78 279 0 10 10
+body 79 289 0 10 10
+body 80 299 0 10 10
+body 81 309 0 10 10
+body 82 889 0 11 8
+body 83 900 0 11 8
+body 84 535 0 11 9
+body 85 742 0 13 8
+body 86 755 0 13 8
+idle down 0 ticks 72 at usteel:0,107,106
+idle down 1 ticks 18 at usteel:0,107,107
+idle down 2 ticks 36 at usteel:1,107,107
+idle down 3 ticks 18 at usteel:1,107,106
+idle up 0 ticks 72 at steel:2,91,106
+idle up 1 ticks 18 at steel:2,91,107
+idle up 2 ticks 36 at steel:3,90,107
+idle up 3 ticks 18 at steel:3,90,106
+idle right 0 ticks 72 at usteel:4,89,110
+idle right 1 ticks 18 at usteel:4,89,111
+idle right 2 ticks 36 at usteel:5,89,112
+idle right 3 ticks 18 at usteel:5,89,111
+walk down 0 ticks 2 go 1.0 at usteel:6,107,105
+walk down 1 ticks 2 go 2.0 at usteel:0,107,106
+walk down 2 ticks 2 go 2.0 at usteel:0,107,106
+walk down 3 ticks 2 go 2.0 at usteel:7,107,106
+walk down 4 ticks 2 go 2.0 at usteel:8,107,107
+walk down 5 ticks 2 go 2.0 at usteel:9,107,109
+walk down 6 ticks 2 go 1.0 at usteel:10,107,108
+walk down 7 ticks 2 go 2.0 at usteel:0,107,108
+walk down 8 ticks 2 go 1.0 at usteel:0,107,108
+walk down 9 ticks 2 go 2.0 at usteel:11,107,107
+walk down 10 ticks 2 go 1.0 at usteel:12,107,105
+walk down 11 ticks 2 go 2.0 at usteel:12,107,105
+walk up 0 ticks 2 go 1.0 at steel:2,91,106
+walk up 1 ticks 2 go 2.0 at steel:2,91,106
+walk up 2 ticks 2 go 2.0 at steel:2,91,106
+walk up 3 ticks 2 go 2.0 at steel:2,91,106
+walk up 4 ticks 2 go 2.0 at steel:2,91,106
+walk up 5 ticks 2 go 2.0 at steel:2,91,107
+walk up 6 ticks 2 go 1.0 at steel:2,91,106
+walk up 7 ticks 2 go 2.0 at steel:2,91,106
+walk up 8 ticks 2 go 1.0 at steel:2,91,106
+walk up 9 ticks 2 go 2.0 at steel:2,91,107
+walk up 10 ticks 2 go 1.0 at steel:2,91,106
+walk up 11 ticks 2 go 2.0 at steel:2,91,106
+walk right 0 ticks 2 go 1.0 at usteel:4,89,111
+walk right 1 ticks 2 go 2.0 at usteel:4,89,111
+walk right 2 ticks 2 go 2.0 at usteel:4,89,111
+walk right 3 ticks 2 go 2.0 at usteel:4,89,111
+walk right 4 ticks 2 go 2.0 at usteel:13,89,110
+walk right 5 ticks 2 go 2.0 at usteel:13,90,110
+walk right 6 ticks 2 go 1.0 at usteel:4,90,111
+walk right 7 ticks 2 go 2.0 at usteel:4,90,111
+walk right 8 ticks 2 go 1.0 at usteel:4,90,111
+walk right 9 ticks 2 go 2.0 at usteel:4,90,111
+walk right 10 ticks 2 go 1.0 at usteel:14,89,111
+walk right 11 ticks 2 go 2.0 at usteel:15,89,111
+run down 0 ticks 2 go 3.0 at usteel:0,107,109
+run down 1 ticks 2 go 3.0 at usteel:0,107,110
+run down 2 ticks 2 go 3.0 at usteel:12,107,109
+run down 3 ticks 2 go 3.0 at usteel:16,107,108
+run down 4 ticks 2 go 3.0 at usteel:17,107,107
+run down 5 ticks 2 go 4.0 at usteel:17,107,107
+run down 6 ticks 2 go 3.0 at usteel:16,107,108
+run down 7 ticks 2 go 3.0 at usteel:12,107,109
+run down 8 ticks 2 go 3.0 at usteel:0,107,110
+run up 0 ticks 2 go 3.0 at steel:2,91,106
+run up 1 ticks 2 go 3.0 at steel:2,91,107
+run up 2 ticks 2 go 3.0 at steel:18,90,107
+run up 3 ticks 2 go 3.0 at steel:19,90,108
+run up 4 ticks 2 go 3.0 at steel:20,90,107
+run up 5 ticks 2 go 4.0 at steel:20,90,107
+run up 6 ticks 2 go 3.0 at steel:19,90,108
+run up 7 ticks 2 go 3.0 at steel:18,90,107
+run up 8 ticks 2 go 3.0 at steel:2,91,107
+run right 0 ticks 2 go 3.0 at usteel:4,91,111
+run right 1 ticks 2 go 3.0 at usteel:4,91,112
+run right 2 ticks 2 go 3.0 at usteel:14,91,112
+run right 3 ticks 2 go 3.0 at usteel:21,91,113
+run right 4 ticks 2 go 3.0 at usteel:22,91,112
+run right 5 ticks 2 go 4.0 at usteel:22,91,112
+run right 6 ticks 2 go 3.0 at usteel:21,91,113
+run right 7 ticks 2 go 3.0 at usteel:14,91,112
+run right 8 ticks 2 go 3.0 at usteel:4,91,112
+dash down 0 ticks 2 go -1.0 at usteel:0,107,107
+dash down 1 ticks 2 at usteel:23,107,108
+dash down 2 ticks 2 go -1.0 at usteel:24,107,108
+dash down 3 ticks 2 at usteel:25,107,108
+dash down 4 ticks 6 at usteel:26,107,108
+dash down 5 ticks 2 at usteel:27,107,108
+dash down 6 ticks 2 go 1.0 at usteel:28,107,108
+dash down 7 ticks 2 go 2.0 at usteel:0,107,108
+dash down 8 ticks 2 go 4.0 at usteel:6,107,108
+dash down 9 ticks 2 go 6.0 at usteel:29,107,108
+dash down 10 ticks 2 go 3.0 at usteel:30,107,109
+dash down 11 ticks 2 go 3.0 at usteel:31,107,109
+dash down 12 ticks 2 go 4.0 at usteel:32,107,109
+dash down 13 ticks 2 go 3.0 at usteel:33,107,109
+dash down 14 ticks 2 go 3.0 at usteel:32,107,109
+dash down 15 ticks 2 go 3.0 at usteel:31,107,109
+dash down 16 ticks 2 go 2.0 at usteel:30,107,109
+dash down 17 ticks 2 go 3.0 at usteel:29,107,108
+dash down 18 ticks 2 go 1.0 at usteel:34,107,109
+dash down 19 ticks 2 go 1.0 at steel:35,108,111
+dash down 20 ticks 2 at steel:36,107,112
+dash down 21 ticks 2 go 1.0 hit lands at steel:36,107,112
+dash up 0 ticks 2 go -1.0 at steel:2,91,107
+dash up 1 ticks 2 at steel:2,91,108
+dash up 2 ticks 2 go -1.0 at steel:37,91,108
+dash up 3 ticks 2 at steel:38,91,108
+dash up 4 ticks 2 at steel:39,91,108
+dash up 5 ticks 2 at steel:40,91,108
+dash up 6 ticks 2 at steel:41,91,108
+dash up 7 ticks 2 at steel:39,91,108
+dash up 8 ticks 2 go 1.0 at steel:37,91,108
+dash up 9 ticks 2 go 2.0 at steel:2,91,108
+dash up 10 ticks 2 go 4.0 at steel:2,91,107
+dash up 11 ticks 2 go 6.0 at steel:20,90,107
+dash up 12 ticks 2 go 3.0 at steel:42,90,107
+dash up 13 ticks 2 go 3.0 at steel:43,89,109
+dash up 14 ticks 2 go 4.0 at steel:44,89,109
+dash up 15 ticks 2 go 3.0 at steel:45,89,109
+dash up 16 ticks 2 go 3.0 at steel:44,89,109
+dash up 17 ticks 2 go 3.0 at steel:43,89,109
+dash up 18 ticks 2 go 2.0 at steel:42,90,107
+dash up 19 ticks 2 go 3.0 at steel:20,90,107
+dash up 20 ticks 2 go 1.0 at steel:46,90,109
+dash up 21 ticks 2 go 1.0 at steel:44,89,109
+dash up 22 ticks 2 at steel:47,89,110
+dash up 23 ticks 2 go 1.0 hit lands at steel:48,89,111
+dash right 0 ticks 2 go -1.0 at usteel:4,89,111
+dash right 1 ticks 2 at usteel:49,88,110
+dash right 2 ticks 2 go -1.0 at usteel:50,88,111
+dash right 3 ticks 2 at usteel:51,88,111
+dash right 4 ticks 8 at usteel:52,88,111
+dash right 5 ticks 2 go 1.0 at usteel:51,88,111
+dash right 6 ticks 2 go 2.0 at usteel:4,89,112
+dash right 7 ticks 2 go 4.0 at usteel:4,89,112
+dash right 8 ticks 2 go 6.0 at usteel:53,91,113
+dash right 9 ticks 2 go 3.0 at usteel:54,90,113
+dash right 10 ticks 2 go 3.0 at usteel:55,90,113
+dash right 11 ticks 2 go 4.0 at usteel:56,90,114
+dash right 12 ticks 2 go 3.0 at usteel:57,90,114
+dash right 13 ticks 2 go 3.0 at usteel:56,90,114
+dash right 14 ticks 2 go 3.0 at usteel:55,90,113
+dash right 15 ticks 2 go 2.0 at usteel:54,90,113
+dash right 16 ticks 2 go 3.0 at usteel:53,91,113
+dash right 17 ticks 2 go 1.0 at usteel:58,91,111
+dash right 18 ticks 2 go 1.0 at usteel:59,93,109
+dash right 19 ticks 2 at usteel:60,93,109
+dash right 20 ticks 2 go 1.0 hit lands at usteel:61,94,106
+land down 0 ticks 12 at steel:36,107,112
+land down 1 ticks 2 at steel:62,107,112
+land down 2 ticks 2 at steel:34,107,112
+land down 3 ticks 2 at usteel:0,107,112
+land down 4 ticks 2 at usteel:63,107,111
+land down 5 ticks 6 at usteel:0,107,112
+land down 6 ticks 2 at usteel:0,107,111
+land down 7 ticks 4 at usteel:0,107,110
+land down 8 ticks 6 at usteel:0,107,109
+land down 9 ticks 4 at usteel:0,107,107
+land down 10 ticks 4 at usteel:0,107,106
+land up 0 ticks 12 at steel:48,89,111
+land up 1 ticks 2 at steel:64,89,111
+land up 2 ticks 2 at steel:65,89,111
+land up 3 ticks 2 at steel:66,90,110
+land up 4 ticks 2 at steel:67,90,110
+land up 5 ticks 6 at steel:2,91,109
+land up 6 ticks 6 at steel:2,91,108
+land up 7 ticks 2 at steel:2,91,107
+land up 8 ticks 4 at steel:2,91,108
+land up 9 ticks 4 at steel:2,91,107
+land up 10 ticks 4 at steel:2,91,106
+land right 0 ticks 12 at usteel:61,94,106
+land right 1 ticks 2 at usteel:68,95,106
+land right 2 ticks 2 at usteel:69,94,109
+land right 3 ticks 2 at usteel:70,93,110
+land right 4 ticks 2 at usteel:71,93,110
+land right 5 ticks 2 at usteel:72,92,111
+land right 6 ticks 2 at usteel:73,92,112
+land right 7 ticks 2 at usteel:74,92,112
+land right 8 ticks 2 at usteel:75,91,111
+land right 9 ticks 2 at usteel:76,90,112
+land right 10 ticks 2 at usteel:77,90,113
+land right 11 ticks 2 at usteel:4,90,112
+land right 12 ticks 4 at usteel:4,89,112
+land right 13 ticks 4 at usteel:4,89,111
+land right 14 ticks 4 at usteel:4,89,110
+halt down 0 ticks 2 go 4.0 at usteel:0,107,110
+halt down 1 ticks 4 go 1.0 at usteel:0,107,111
+halt down 2 ticks 4 at usteel:0,107,110
+halt down 3 ticks 8 go 1.0 at usteel:0,107,108
+halt down 4 ticks 4 at usteel:0,107,107
+halt down 5 ticks 4 at usteel:0,107,106
+halt up 0 ticks 2 go 4.0 at steel:2,91,107
+halt up 1 ticks 8 go 1.0 at steel:2,91,108
+halt up 2 ticks 8 go 1.0 at steel:2,91,108
+halt up 3 ticks 4 at steel:2,91,107
+halt up 4 ticks 4 at steel:2,91,106
+halt right 0 ticks 2 go 4.0 at usteel:4,91,112
+halt right 1 ticks 6 go 1.0 at usteel:4,91,113
+halt right 2 ticks 2 at usteel:4,90,113
+halt right 3 ticks 8 go 1.0 at usteel:4,89,112
+halt right 4 ticks 4 at usteel:4,89,111
+halt right 5 ticks 4 at usteel:4,89,110
+hurt down 0 ticks 4 at usteel:1,107,108
+hurt down 1 ticks 18 at usteel:1,107,106
+hurt down 2 ticks 2 at usteel:0,107,106
+hurt up 0 ticks 4 at steel:3,90,108
+hurt up 1 ticks 18 at steel:3,90,106
+hurt up 2 ticks 2 at steel:2,91,106
+hurt right 0 ticks 4 at usteel:5,89,113
+hurt right 1 ticks 18 at usteel:5,89,111
+hurt right 2 ticks 2 at usteel:4,89,110
+tired down 0 ticks 6 at usteel:78,107,110
+tired down 1 ticks 6 at usteel:79,107,110
+tired down 2 ticks 6 at usteel:80,107,110
+tired down 3 ticks 6 at usteel:81,107,108
+tired down 4 ticks 30 at usteel:0,107,109
+tired down 5 ticks 6 at usteel:81,107,108
+tired down 6 ticks 6 at usteel:80,107,110
+tired down 7 ticks 6 at usteel:79,107,110
+tired up 0 ticks 6 at steel:82,90,109
+tired up 1 ticks 6 at steel:83,90,109
+tired up 2 ticks 6 at steel:84,90,108
+tired up 3 ticks 42 at steel:2,91,107
+tired up 4 ticks 6 at steel:84,90,108
+tired up 5 ticks 6 at steel:83,90,109
+tired right 0 ticks 12 at usteel:85,90,113
+tired right 1 ticks 6 at usteel:86,90,113
+tired right 2 ticks 42 at usteel:4,90,112
+tired right 3 ticks 6 at usteel:86,90,113
+tired right 4 ticks 6 at usteel:85,90,113

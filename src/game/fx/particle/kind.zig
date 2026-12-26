@@ -72,6 +72,10 @@ pub const Id = enum(u8) {
     light_line,
     light_star,
     arrow_puff,
+    petal,
+    // off the sword in the zombie's back: the wine in its groove, the black of him smoking off it
+    groove_drip,
+    gloom,
 };
 
 /// what a struck body bleeds (the mob row's `bleeds`): a machine oil, flesh blood, the same in
@@ -576,6 +580,36 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .wind = 0.03,
         .flutter = 3.5,
         .fall = 0.25,
+    },
+    // off the zombie's blackthorn
+    .groove_drip = .{
+        .steps = &.{ look(.pink, .tall), look(.purple, .tall), look(.purple, .dot) },
+        .life = .{ 40, 56 },
+        .gravity = 0.07,
+        .grip = 0,
+    },
+    .gloom = .{
+        .steps = &.{
+            look(.blue, .dot), look(.navy, .wide), look(.navy, .blob), look(.ink, .blob),
+            look(.ink, .wide), look(.ink, .dot),
+        },
+        .life = .{ 30, 44 },
+        .gravity = -0.012,
+        .drag = 0.95,
+        .sway = 1,
+        .wind = 0.01,
+    },
+    .petal = .{
+        .steps = &.{
+            look(.snow, .tilt), look(.snow, .wide), look(.snow, .edge), look(.snow, .wide),
+            look(.snow, .tilt), look(.sand, .wide), look(.sand, .dot),
+        },
+        .life = .{ 100, 140 },
+        .gravity = 0,
+        .grip = 0,
+        .wind = 0.02,
+        .flutter = 2.5,
+        .fall = 0.24,
     },
     .plume = .{
         .steps = &.{

@@ -138,6 +138,7 @@ pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
         runs.bone.height(i, game.tick),
         runs.howl.lifts.height(i, game.tick),
         runs.ring.height(i),
+        runs.driven.lifts.height(i, game.tick),
     ));
 }
 

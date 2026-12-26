@@ -502,6 +502,7 @@ const settled = [_]Material{
     },
     .{ .name = "furnace_iron", .ramp = tones(&.{ .ink, .navy, .navy }), .recolors = "boots" },
     .{ .name = "furnace_slot", .ramp = tones(&.{.orange}), .detail = true },
+    .{ .name = "furnace_fire", .ramp = tones(&.{ .orange, .sand }), .detail = true },
     .{ .name = "furnace_edge", .ramp = tones(&.{.pink}), .detail = true },
     .{ .name = "furnace_buckle", .ramp = tones(&.{.sand}), .detail = true },
     .{ .name = "coat_brown", .ramp = tones(&.{ .ink, .wine, .rust }), .base = 0.42 },

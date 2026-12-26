@@ -173,7 +173,8 @@ design forms: the user's decisions on the forms (morphs)
   His body by level (the user 2026-12-23): the violet furnace, one heavy arm at every level. Level 1
   today's body; 2 a square shoulder with one short exhaust, two glowing slots in the forearm, a
   brown coat lined red; 3 two exhausts, a fire behind bars in the chest, a jaw guard, the lens lit
-  yellow, a black coat lined red. Pictures: workfiles/art/picks/cyborg-body-*; all four sets and
+  yellow, a black coat lined red. The levels are a branch of their own in the tree, apart from the
+  weapons' (the user 2026-12-26). Pictures: workfiles/art/picks/cyborg-body-*; all four sets and
   their drawn parts: workfiles/art/cyborg/bodies/. Every strip, weapon, passive and tree node of
   his has to fit the level worn (job cyborg-form, cyborg-levels-*).
 - vampire (2026-12-04/05): mist step take c (wide dark river, thin red ribbon, eyes); drain

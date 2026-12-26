@@ -15,15 +15,42 @@ class Water(Kit):
             if not back:
                 for e in range(fl(cap) + 1): D[fl(x), top - e] = 'W'
                 w > 2.5 and D.setdefault((fl(x), top + c), 'n')
+    def rope(s, N, F, w, t, Lp):                # at 1 and 2: no body, only cords laid round each other, two thin ones, then three thick ones: they cross again and again, foam on each crest that breaks off into drops
+        go = w.way; n, rr, wt, turn = ((2, .5, 3.1, 8.), (3, .68, 5.6, 8.6))[s.L - 1]; m = int(Lp * (1.03 if go > 0 else .97))
+        for i in range(n):
+            run, near = [], None; wi = wt * (1., .72, .86)[i]; cut = 1. if go > 0 else (1., .84, .92)[i]
+            for j in range(3, m + 1):
+                k = j / Lp; a = i * TAU / n + k * turn + .5 * math.sin(k * 5 + i * 2) - t * .36 * go; z = math.sin(a); gone = w.thin * 1.2 > (k if go > 0 else 1 - k) or k > cut; y = -w.mid(k) - math.cos(a) * w.rad(k) * rr; side = z > -.12
+                if side != near or gone or j == m:
+                    if len(run) > 3: s.cord(N if near else F, run, wi, t, i * 3 + int(run[0][0]) // 9, near, Lp, go)
+                    run = [] if gone else run[-1:]; near = side
+                if not gone: run.append((j, y, abs(z), w.rad(k) / w.R))
+    def cord(s, D, Q, wi, t, seed, near, Lp, go):
+        n = len(Q)
+        for i, (x, y, z, big) in enumerate(Q):
+            k = x / Lp; u = i / (n - 1); h = wi * (.45 + .55 * z) * (.62 + .5 * big) * min(1, (1.05 - k) * (7 if go > 0 else 3.6), k * 9 + .3) * (1 if near else .62) + (.7 if near else .4) * (soft(i * .8 - t * .7 * go, seed) - .5); c = fl(h)
+            if c < 1: continue
+            top = fl(y - h / 2); X = fl(x); foam = near and (0 if go > 0 else .25 * k) + .35 * math.sin(u * math.pi) + soft(x * .55 - t * 1.1 * go, seed, 5)
+            for e in range(c): D[X, top + e] = ('b' if e < c * .4 else 'n') if not near else 'y' if e < c * .28 and c > 2 else 'b' if e < c * .66 or c < 2 else 'n'
+            if not near: continue
+            c > 3 and D.setdefault((X, top + c), 'k' if s.L > 1 and soft(x * .7 - t, seed, 2) > .5 else 'n')
+            if foam > .52:
+                for e in range(1 + (foam > .8) + (foam > 1.05)): D[X, top - e] = 'W'
+            elif c > 2 and foam > .4: D[X, top] = 'W'
+            if foam > .72 and noise2(X + t // 2 * go, seed) > .72: d = 3 + int(4 * noise2(X, t // 2, seed)); D[X - go * d // 2, top - d] = 'W'; D[X - go * d // 2 + 1, top - d] = 'y'; d > 4 and D.update({(X - go * d // 2, top - d + 1): 'b'})
+            for e in range(int(max(0, soft(x * .5 - t * .9 * go, seed, 11) - .3) * (8, 15)[s.L - 1] * z)):      # what hangs from it and is dragged along: thin torn glass, slanted, its lower edge in drops
+                q = soft((x + e * go) * .8 - t * .9 * go, e * .6, seed + 7)
+                if q > .3 + .035 * e: D.setdefault((X - go * (e // 2), top + c + e), 'y' if q > .86 else 'b' if q > .6 else 'n')
     def bore(s, w, sc, t):
         if not w.goal:
             if w not in s.over: s.over.append(w); s.rain(w)
             if w.thin > .9: return
         N, F = {}, {}; Lp = w.h * w.size; n = (3, 4, 5)[s.L - 1]; go = w.way; end = 1.03
+        if s.L < 3: s.rope(N, F, w, t, Lp); n = 0
         J, Kk = np.meshgrid(np.arange(0, max(2, fl(Lp * 1.02))), np.arange(-46, 47)); kj = np.arange(J.shape[1]) / Lp; Rj = np.array([w.rad(k) * (1.02 + .1 * math.sin(k * 15 - t * .5 * go)) for k in kj]); Mj = np.array([w.mid(k) for k in kj]); e = Kk / Rj[None, :]; inside = np.abs(e) <= 1; a = np.arccos(np.clip(e, -1, 1)); k_ = J / Lp      # its body: dark glass, the turn seen in it as long slanted lights
         q = a / TAU * 6 + k_ * 5.2 - t * .345 * go; v = .7 * flow(q, k_ * 4 - t * .12 * go, 6, 9) + .3 * flow(q * 2, k_ * 9 - t * .2 * go, 12, 12); rest = w.thin * 1.25 - (k_ if go > 0 else 1 - k_) * .9; cover = (.7, .47, .2)[s.L - 1] + np.maximum(0, rest) + .5 * np.maximum(0, np.abs(e) - .82) + (.8 * np.maximum(0, k_ - .9) if go > 0 else np.maximum(0, k_ - .5 - .25 * flow(Kk / 5. + t * .3, k_ * 3, 64, 21)) * 4)
-        for r, c in zip(*np.nonzero(inside & (v > cover))): d = v[r, c]; F[int(J[r, c]), fl(-Mj[c]) + int(Kk[r, c])] = 'k' if e[r, c] > .55 and d < .6 else 'b' if .55 < d < .62 else 'n'
-        for i in range((0, 12, 22)[s.L - 1]):    # the sheet between them: thin lines of flow, all one way, dark behind, sky blue before
+        for r, c in zip(*np.nonzero(inside & (v > cover))) if s.L > 2 else (): d = v[r, c]; F[int(J[r, c]), fl(-Mj[c]) + int(Kk[r, c])] = 'k' if e[r, c] > .55 and d < .6 else 'b' if .55 < d < .62 else 'n'
+        for i in range(22 if s.L > 2 else 0):    # the sheet between them: thin lines of flow, all one way, dark behind, sky blue before
             p = i * .618 + t * .03 * go; k0 = p % 1; no = i + 31 * math.floor(p); a0 = noise2(no, 2) * TAU
             for j in range(int(Lp * (.1 + .2 * noise2(no, 4)))):
                 k = k0 + j / Lp; a = a0 + k * 5.4 - t * .36 * go; z = math.sin(a)
@@ -58,10 +85,12 @@ class Water(Kit):
             s.n % 3 == 0 and s.wet(w.x + w.f * Lp * s.rnd(.2, 1.), w.y + s.rnd(-1, 4), s.rnd(4, 8), 30)
     def gust(s, P, L, wide, t, m, g):           # the points of the ruff strike, a sheet of water goes out: a cord with a foam front, glass hanging under it in shreds
         if len(L) < 4: return
-        for i, (x, y) in enumerate(L):
+        for q, off in ((1, 0), (0, math.pi)) if s.L < 3 else (): run = [(x, y + (1. + 1.3 * s.L) * math.sin(i * .17 - t * .8 + m + off) * math.sin(math.pi * i / len(L)) ** .6, .35 + .65 * math.sin(math.pi * i / len(L)), .8) for i, (x, y) in enumerate(L)]; s.cord(P, run, (2.4 + 1.3 * s.L) * (1 - .05 * g) * (1, .7)[q], t, m * 3 + q, not q, L[-1][0] * 1.12 + 1, 1)
+        for i, (x, y) in enumerate(L if s.L > 2 else ()):
             u = i / len(L); h = wide * (.55 + .4 * s.L) * math.sin(math.pi * (.12 + u * .6)) * (1 - .05 * g) + 3 * soft(i * .35 - t, m, 5)
             for e in range(1, fl(h)): soft(i * .4 - t * .8, e * 1.1 + m * 9, 4) > .3 + .34 * e / h - .06 * s.L + .3 * max(0, .3 - u) and P.__setitem__((fl(x), fl(y) + e), 'b' if soft(i * .3 - t * .9, e * 2.4 + m, 6) > .56 else 'n')
-        s.strand(P, L, lambda u: (1.1 + .7 * s.L) * math.sin(math.pi * min(1, .1 + u * .7)) * (1 - .05 * g), t, m * 3, False, .8); x, y = L[-1]
+        if s.L > 2: s.strand(P, L, lambda u: (1.1 + .7 * s.L) * math.sin(math.pi * min(1, .1 + u * .7)) * (1 - .05 * g), t, m * 3, False, .8)
+        x, y = L[-1]
         for j in range(4 + 2 * s.L): a = -1.9 + j * .42; l = 3 + 6 * noise2(j, m + int(g), 5) + 1.5 * s.L; [P.__setitem__((fl(x + math.cos(a) * q), fl(y + 1 + math.sin(a) * q * .8 + q * q * .05)), 'W' if q < l * .7 else 'y') for q in range(int(l))]
     def licks(s, D, P, t, tall, lean=0.):       # round the shut ribs: water pressed out between them, short bent jets that break into gobs
         for m, (x, y) in enumerate(P):

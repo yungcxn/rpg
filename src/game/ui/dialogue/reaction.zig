@@ -99,6 +99,13 @@ fn table_of(
                     .stance = .{ .back_px = 2 },
                 },
             } },
+            .zombie = .{ .mistakes = .{
+                .as = "somebody she was told had died",
+                .reaction = .{
+                    .says = said(strings, .princess, .zombie),
+                    .stance = .{ .back_px = 4, .flinch = true },
+                },
+            } },
         }),
         .vending = .init(.{
             .human = .{ .knows = .{ .says = said(strings, .vending, .human) } },
@@ -110,6 +117,7 @@ fn table_of(
             .vampire = .same,
             .pirate = .same,
             .alien = .same,
+            .zombie = .same,
         }),
     });
 }

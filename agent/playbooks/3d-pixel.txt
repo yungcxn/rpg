@@ -66,6 +66,9 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
    (a head cut 1 px too narrow lost its collar in every moving frame, unseen for two rounds).
    Cloth is never a still drawing slid sideways ("goofy"): art/vampire/cape.py warps it, held at the
    shoulders, the hem moving; wide side points stand still from ahead, else they read as arms.
+   A detail material (Material.zig detail) takes a px from 3 of its 16 samples on, the first in the
+   table wins: a bar or gap of one px is one sample wide, half size 0.12 (2026-12-26: 0.05 fell
+   between the samples, 0.34 closed the fire behind it).
 7. Check: px film and px grade on the strips, the gates, the live tests, the critic role
    on the films (playbooks/art.txt step 5), then the user.
 8. Kit frames for px page (the vampire kits, both looks, the wolf levels): zig build px --

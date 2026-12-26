@@ -44,6 +44,7 @@ comptime {
         .trail_len = "the dash trail: drawing only (check_forms bounds it)",
         .events = "this tick's outputs, cleared by every update",
         .lags = "the walk never slows him: false throughout (system/fight/test_ail.zig slows him)",
+        .zombie = "a blow he took, a run to halt from, sword and door: none moves him",
         .blood = "the vampire's stacks, fed and spent by systems outside Player.update",
     });
 }

@@ -1,0 +1,58 @@
+body 0 133 0 16 11
+body 1 448 0 16 7
+body 2 299 0 17 9
+body 3 419 0 16 8
+body 4 82 0 16 12
+body 5 435 0 13 8
+body 6 287 0 12 10
+body 7 253 0 17 10
+body 8 351 0 17 8
+body 9 368 0 17 8
+body 10 270 0 17 10
+body 11 385 0 17 8
+body 12 402 0 17 8
+body 13 62 0 20 12
+body 14 331 0 20 8
+body 15 112 0 21 11
+body 16 233 0 20 10
+body 17 0 0 20 13
+body 18 316 0 15 9
+body 19 98 0 14 12
+body 20 20 0 21 12
+body 21 149 0 21 10
+body 22 170 0 21 10
+body 23 41 0 21 12
+body 24 191 0 21 10
+body 25 212 0 21 10
+body 26 469 0 5 5
+body 27 464 0 5 6
+body 28 474 0 5 5
+side right 0 ticks 2 beak 111,122 hit up at body:0,96,115
+side right 1 ticks 2 beak 111,122 hit mid at body:1,96,118
+side right 2 ticks 2 beak 112,122 hit down at body:2,96,121
+side right 3 ticks 2 beak 111,122 hit low at body:3,96,121
+side right 4 ticks 2 beak 111,117 hit land at body:4,96,114
+side right 5 ticks 2 beak 110,122 hit bow at body:5,98,117
+side right 6 ticks 2 beak 108,126 hit stoop at body:6,98,118
+away right 0 ticks 2 hit up at body:7,96,118
+away right 1 ticks 2 hit mid at body:8,96,120
+away right 2 ticks 2 hit down at body:9,96,120
+come right 0 ticks 2 beak 104,123 hit up at body:10,96,118
+come right 1 ticks 2 beak 104,123 hit mid at body:11,96,120
+come right 2 ticks 2 beak 104,123 hit down at body:12,96,120
+leadside right 0 ticks 2 beak 113,121 hit up at body:13,94,114
+leadside right 1 ticks 2 beak 113,121 hit mid at body:14,94,117
+leadside right 2 ticks 2 beak 114,121 hit down at body:15,94,120
+leadside right 3 ticks 2 beak 113,121 hit low at body:16,94,120
+leadside right 4 ticks 2 beak 113,116 hit land at body:17,94,113
+leadside right 5 ticks 2 beak 111,121 hit bow at body:18,97,116
+leadside right 6 ticks 2 beak 109,127 hit stoop at body:19,97,117
+leadaway right 0 ticks 2 hit up at body:20,94,117
+leadaway right 1 ticks 2 hit mid at body:21,94,119
+leadaway right 2 ticks 2 hit down at body:22,94,119
+leadcome right 0 ticks 2 beak 104,122 hit up at body:23,94,117
+leadcome right 1 ticks 2 beak 104,122 hit mid at body:24,94,119
+leadcome right 2 ticks 2 beak 104,122 hit down at body:25,94,119
+load right 0 ticks 2 at body:26,102,124
+load right 1 ticks 2 at body:27,102,124
+load right 2 ticks 2 at body:28,102,124

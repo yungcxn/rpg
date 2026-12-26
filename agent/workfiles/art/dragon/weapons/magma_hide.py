@@ -53,7 +53,7 @@ class Hair:
     VIA = {1: ((-1, -25), (1, -20.5), (3, -17)), 2: ((-3, -31), (-.5, -25), (2.5, -20.5), (6.5, -17)), 3: ((-6, -30), (-4, -25.8), (-1.5, -21.8), (1.5, -18), (5.5, -15.2), (9.5, -13))}
     END = {1: ((-8, -17.5), (-3.5, -13.5), (1.5, -10.5)), 2: ((-14, -18), (-9, -11.5), (-3, -11), (3.5, -7.5)), 3: ((-21, -15), (-17, -8.5), (-10, -4.5), (-4.5, -7.5), (1.5, -2), (7, -4.5))}
     FRONT = {1: ((-6, 13, 1.), (6, 15, 1.), (-3, 9, 1.)), 2: ((-8, 21, 1.2), (8, 19, 1.2), (-6, 16, 1.), (6, 23, 1.), (-3.5, 10, 1.)), 3: ((-12, 23, 1.3), (12, 26, 1.3), (-9.5, 30, 1.3), (9.5, 23, 1.3), (-7, 19, 1.2), (7, 28, 1.2), (-4, 12, 1.1), (4, 11, 1.1))}
-    turn_ = 200                                      # five swells of gold in so many frames: arms (120 frames) loop
+    off = 0.; turn_ = 200                                      # five swells of gold in so many frames: arms (120 frames) loop
     def __init__(s, c, me): s.c, s.me, s.T, s.dir, s.throw, s.rise, s.lag = c, me, {}, None, 0., 0., .5; me.over.append(lambda m: s.px() if m.dir in ('right', 'left') else {}); me.part('crest', lambda px, q, p: px.update(s.px()))
     def strands(s):                                 # i, root, length of a part, width, the way of each of its six parts (0 ahead, 90 up, 180 back)
         me = s.me; L = me.level; full = .35 + .65 * me.full; n = 6; sway = lambda i, j: 3.5 * math.sin(me.i * math.tau / 60 + i * 1.3 - j * .6)
@@ -83,7 +83,7 @@ class Hair:
                 k = s.lag * (1 - .09 * j); q[2] = q[2] * .55 + (w[0] - q[0]) * k * .6; q[3] = q[3] * .55 + (w[1] - q[1]) * k * .6; q[0] += q[2]; q[1] = min(q[1] + q[3], .5)
             for j in range(1, n):
                 u, q = T[j - 1], T[j]; dx, dy = q[0] - u[0], q[1] - u[1]; d = math.hypot(dx, dy) or 1; m = max(.7, min(1.12, d / seg)) * seg / d; q[0], q[1] = u[0] + dx * m, u[1] + dy * m
-        if me.i % (40, 11, 6)[me.level - 1] == 0 and s.T and me.dir != 'up' and me.full > .3: q = s.T[(me.i * 7 // 5) % len(s.T)][-1]; q[1] < -3 and me.drip.add(q[0], me.y + 1, -q[1], (.8, 1., 1.2)[me.level - 1], 0, 0, -.1, 1)
+        if me.i % (40, 11, 6)[me.level - 1] == 0 and getattr(me, 'wet', 1) and s.T and me.dir != 'up' and me.full > .3: q = s.T[(me.i * 7 // 5) % len(s.T)][-1]; q[1] < -3 and me.drip.add(q[0], me.y + 1, -q[1], (.8, 1., 1.2)[me.level - 1], 0, 0, -.1, 1)
     def horns(s):                                   # they stand out of it
         q = {}; lay(q, bodymass([(x, y, r) for x, y, r in s.me.p.horn], 'ssu')); return q
     def tips(s): return [(q[-1][0], q[-1][1]) for q in s.T.values()]
@@ -100,7 +100,7 @@ class Hair:
                 for a in range(-2, 3):
                     for b in range(-2, 3):
                         if math.hypot(a, b) <= w: body[fl(X) + a, fl(Y) + b] = 'k'
-                beat = (far - t * 17 * 5 / s.turn_ + i * 5.3) % 17; v = 's' if beat < 9 + 6 * me.heat and (k < .9 or me.heat > .5) else 'o' if k < .86 or beat < 12 else 'r'
+                beat = (far - t * 17 * 5 / s.turn_ - s.off + i * 5.3) % 17; v = 's' if beat < 9 + 6 * me.heat and (k < .9 or me.heat > .5) else 'o' if k < .86 or beat < 12 else 'r'
                 near_ = lambda q: any(own.get((q[0] + a, q[1] + b), i) != i for a in (-1, 0, 1) for b in (-1, 0, 1)); c = (fl(x + nx * .7), fl(y + ny * .7))
                 if near_(c) and k < .6: continue             # where two still lie on each other only one shows: they part farther down
                 line[c] = v; own[c] = i

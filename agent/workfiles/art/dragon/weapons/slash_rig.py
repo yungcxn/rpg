@@ -1,6 +1,6 @@
 # slash_rig.py: him with the tail of Three Ends: Blade (lash_rig.py's tail as drawn, fire on its edges), Wyvern (turns and goes over himself, his tail one chain with him), film (a move as two tables: body, tail)
 from slash_air import *
-WOUND = {'right': ((184, -56), (142, -34), (74, 0), (16, 2), (-6, 0), (-22, 0)), 'down': ((20, -50), (50, -30), (88, -4), (120, 0), (150, 0), (172, 0)), 'up': ((40, -50), (14, -30), (-40, 0), (-70, 0), (-95, 0), (-120, 0))}      # flat on the turf round him: down behind his hip, along his near side before all four paws, the ends beside his forepaw
+WOUND = {'right': ((184, -56), (150, -20), (96, 0), (40, 0), (8, 0), (-14, 0)), 'down': ((14, -50), (50, -20), (96, 0), (136, 0), (166, 0), (186, 0)), 'up': ((30, -50), (-30, -20), (-80, 0), (-120, 0), (-150, 0), (-172, 0))}      # flat on the turf close round him: from behind his hip along his near side, the ends beside the near forepaw; from the front before his paws
 HEAT = {0: ('w', 'r'), 1: ('r', 'o'), 2: ('o', 's'), 3: ('s', 'W')}
 class Blade(Lash):
     """mode a: hangs behind him, b: wound round him, c: carried high. heat 0 to 3: how hot its edges are, hand: [az el st] of each link while a film leads it"""
@@ -9,8 +9,11 @@ class Blade(Lash):
         a, e, st = super().goal(i); d = s.me.dir if s.me else 'right'; u = i / max(1, s.N - 1)
         if s.mode == 'c': e += 34 * u
         if s.mode == 'b':
-            R = WOUND['right' if d in ('right', 'left') else d]; q = u * (len(R) - 1); j = min(int(q), len(R) - 2); a, e = (lerp(p, r, q - j) for p, r in zip(R[j], R[j + 1])); a = 180 - a if d == 'left' else a; st = (1.12, 1.08, 1.04)[s.lv - 1]
+            R = WOUND['right' if d in ('right', 'left') else d]; q = u * (len(R) - 1); j = min(int(q), len(R) - 2); a, e = (lerp(p, r, q - j) for p, r in zip(R[j], R[j + 1])); a = 180 - a if d == 'left' else a; st = (.98, .86, .8)[s.lv - 1] * ((1.3, 1.4, 1.1)[s.lv - 1] if d == 'down' else 1)
         return a, e, st
+    def nodes(s, P=None, base=None, n=None):
+        if s.mode != 'b' or s.hand or not s.me or s.me.dir != 'down': return super().nodes(P, base, n)
+        s.me.dir_ = 'right'; o = super().nodes(P, base or (s.me.x + 5, s.me.y - (3, 3, 0)[s.lv - 1], max(1.4, 7 - s.me.m['hip'][1] * .8)), n); s.me.dir_ = 'down'; return o       # the kit folds a tail behind him seen from the front: wound it lies before his paws
     def base(s):
         me = s.me
         if not me or (me.yaw is None and not me.roll): return super().base()
@@ -27,6 +30,7 @@ class Blade(Lash):
     def tip(s): N = s.nodes(); (a, b, h), (x, y, g) = N[-2:]; d = math.dist((a, b - h), (x, y - g)) or 1; k = (9, 13, 16)[s.lv - 1]; return x + (x - a) / d * k, y - g + (y - g - b + h) / d * k
     def layer(s, i, N):
         if s.me and (s.me.yaw is not None or s.me.roll): return 1 if (N[i][1] + N[i + 1][1]) / 2 > s.me.y - 1.2 and (s.me.yaw is None or math.sin(math.radians(s.me.yaw)) < .5) or (s.me.roll and i > 0) else 0
+        if s.mode == 'b' and not s.hand and s.me and s.me.dir == 'up': return 1 if N[i + 1][1] > s.me.y - 1 else 0
         return super().layer(i, N)
     def paint(s, which):
         px = super().paint(which); return s.fire(px) if px else px
@@ -98,6 +102,6 @@ def film(me, T, B, W_, n, on={}, lag=2.2, turning=False, pins=((0, (0, 0, 0)),),
         else: me.yaw = None; me.dir != home and setattr(me, 'dir', home)
         me.m = p; H = []
         for i in range(T.N):
-            u = i / (T.N - 1); a, ka, e, ke, st = mixed(W_, k - lag * u); q = mixed(B, k - lag * u); a = 180 + a + ka * u; a = 180 - a if home == 'left' else a; H.append((a + q.get('yaw', 0), e + ke * u - q.get('roll', 0), st))
+            u = i / (T.N - 1); a, ka, e, ke, st = mixed(W_, k - lag * u); q = mixed(B, k - lag * u); a = 180 + a + ka * u; a = 180 - a if home == 'left' else a; H.append((a + q.get('yaw', 0), e + ke * u - q.get('roll', 0), st * (.86 if turning and T.lv == 3 and 20 < q.get('yaw', 0) % 360 < 340 else 1)))
         T.hand = H; X, h, w, *Y = mixed(pins, k); T.held = (X, Y[0] if Y else y0, h, w) if w > .01 else None; T.open = mixed(opens, k)[0]; k in on and on[k](); yield
     T.hand = T.held = None; T.open = .3 if T.mode == 'b' else 1.; me.yaw = None; me.roll = 0

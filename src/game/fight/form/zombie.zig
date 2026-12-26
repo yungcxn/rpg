@@ -1,0 +1,62 @@
+//! the zombie's own numbers: the lurch, how a blow moves him, what his crows take
+
+const std = @import("std");
+const fixed = @import("engine:fixed.zig");
+const hp = @import("../hp.zig");
+const combat = @import("../combat.zig");
+const held_sets = @import("held_sets.zig");
+const driven = @import("zombie/driven.zig");
+const fight_form_zombie_door = @import("zombie/door.zig");
+
+pub const levels = 3;
+
+/// the weapons he changes between; sword: Driven Through, in him from the start; door: Between Us
+pub const Set = enum { sword, door };
+pub const Held = held_sets.Held(Set, .sword, weapon_of);
+pub const Levels = held_sets.Levels(Set);
+pub const set_of = Held.id_of;
+
+pub fn weapon_of(set: Set) combat.Weapon {
+    return switch (set) {
+        .sword => .driven,
+        .door => .door,
+    };
+}
+
+/// a weapon's file besides its class: pose (what he shows)
+pub const files = std.EnumArray(Set, type).init(.{
+    .sword = driven,
+    .door = fight_form_zombie_door,
+});
+
+/// the lurch: he leans back, falls ahead, lies, and is on his feet again
+pub const lurch = struct {
+    /// ticks till he lies, as drawn; it falls onto who is there from `meets_from` on
+    pub const falls = 48;
+    pub const meets_from = 20;
+    /// ticks of getting up he can do nothing in; the rest of it a step or a press cuts
+    pub const rises = 24;
+    pub const ticks = falls + rises;
+
+    pub const harm = [levels]u16{ hp.heart, hp.heart + hp.half_heart, 2 * hp.heart };
+    /// px a small foe goes, and from the last level on a big one
+    pub const throws = [levels]i32{ 30, 40, 50 };
+    pub const heaves = 42;
+    /// poise it takes off a big foe that does not give way
+    pub const poise = 4;
+};
+
+/// subpixels a tick a blow pushes him, fading: it moves him a little and stops nothing
+pub const sways = fixed.sub(0.55);
+
+pub const crows = struct {
+    /// pecks of a dive, hp each takes
+    pub const pecks = [levels]u8{ 1, 2, 3 };
+    pub const harm = hp.half_heart / 2;
+    /// frames from one dive to the next, frames a full beak keeps what it took
+    pub const rests = [levels]u16{ 90, 62, 84 };
+    pub const carries = 92;
+    /// px from him a foe is dived at: nearer it is his, further off it is nobody's yet
+    pub const near = 30;
+    pub const far = 100;
+};

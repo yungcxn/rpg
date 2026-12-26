@@ -1,0 +1,41 @@
+# perf scene: the zombie's sword at body and sword level 3 by night, driven out and drawn px by px:
+# the blows, the lean, the haul and the fall with its cut, his crows on two big foes
+pause
+tree bare
+fx impact off
+weather clear
+clock 0
+form zombie
+scariness 3
+level driven 3
+tp 528 589
+hold right
+step 2
+release right
+spawn ogre 531 589 0
+mob 0 recover 60000
+spawn crab 530 590 1
+mob 1 recover 60000
+step 30
+expect form=zombie
+hit 10 8 0
+step 70
+hit 10 8 0
+step 70
+perf open
+tap attack
+step 45
+tap attack
+step 45
+hold attack
+step 120
+release
+step 40
+tap heavy
+step 90
+hold heavy
+step 130
+release
+step 90
+perf close
+quit

@@ -1,0 +1,32 @@
+body 0 16 0 16 11
+body 1 192 0 16 7
+body 2 78 0 17 9
+body 3 163 0 16 8
+body 4 0 0 16 12
+body 5 179 0 13 8
+body 6 66 0 12 10
+body 7 32 0 17 10
+body 8 95 0 17 8
+body 9 112 0 17 8
+body 10 49 0 17 10
+body 11 129 0 17 8
+body 12 146 0 17 8
+body 13 213 0 5 5
+body 14 208 0 5 6
+body 15 218 0 5 5
+side right 0 ticks 2 beak 111,122 hit up at body:0,96,115
+side right 1 ticks 2 beak 111,122 hit mid at body:1,96,118
+side right 2 ticks 2 beak 112,122 hit down at body:2,96,121
+side right 3 ticks 2 beak 111,122 hit low at body:3,96,121
+side right 4 ticks 2 beak 111,117 hit land at body:4,96,114
+side right 5 ticks 2 beak 110,122 hit bow at body:5,98,117
+side right 6 ticks 2 beak 108,126 hit stoop at body:6,98,118
+away right 0 ticks 2 hit up at body:7,96,118
+away right 1 ticks 2 hit mid at body:8,96,120
+away right 2 ticks 2 hit down at body:9,96,120
+come right 0 ticks 2 beak 104,123 hit up at body:10,96,118
+come right 1 ticks 2 beak 104,123 hit mid at body:11,96,120
+come right 2 ticks 2 beak 104,123 hit down at body:12,96,120
+load right 0 ticks 2 at body:13,102,124
+load right 1 ticks 2 at body:14,102,124
+load right 2 ticks 2 at body:15,102,124

@@ -1,0 +1,240 @@
+//! the zombie beside his body: the blackthorn, the sword in his back, his wake, marks, crows
+
+const cell = @import("engine:sheet/cell.zig");
+const layout = @import("engine:shader/layout.zig");
+const Sorted = @import("engine:Sorted.zig");
+const Game = @import("../../Game.zig");
+const Player = @import("../../Player.zig");
+const stored = @import("../../art/base/stored.zig");
+const zombie_pack = @import("../../art/form/zombie/pack.zig");
+const crow_ways = @import("../../art/form/zombie/crow_ways.zig");
+const player_look = @import("../../player/look.zig");
+const player_form_zombie = @import("../../player/form/zombie.zig");
+const Lurch = @import("../../system/form/zombie/Lurch.zig");
+const Crows = @import("../../system/form/zombie/Crows.zig");
+const streak = @import("zombie/streak.zig");
+const sword_drawn = @import("zombie/sword_drawn.zig");
+const sword_smear = @import("zombie/sword_smear.zig");
+const driven = @import("../../fight/form/zombie/driven.zig");
+const door_drawn = @import("zombie/door_drawn.zig");
+const key_bias = @import("../key_bias.zig");
+const blink = @import("../blink.zig");
+const cull = @import("engine:cull.zig");
+
+const Tables = zombie_pack.Tables;
+const Steel = player_form_zombie.Steel;
+const Birds = Tables.Of(.crows);
+
+/// two crows dive at once at most
+const streaks_most = 2 * streak.most;
+pub const max_sprites = 2 * crow_ways.most_birds + 5 + streaks_most + Lurch.marks_most +
+    sword_drawn.max_sprites + door_drawn.max_sprites;
+pub const max_ground = Lurch.marks_most + sword_drawn.max_ground + door_drawn.max_ground;
+
+/// what lies and flies apart from him
+pub fn add_field(sorted: *Sorted, game: *const Game) void {
+    if (game.runs.driven.awake) sword_drawn.add(sorted, &game.runs.driven);
+    if (game.runs.door.awake) door_drawn.add_marks(sorted, &game.runs.door, game.tick);
+    add_marks(sorted, &game.lurch);
+    add_crows(sorted, &game.crows, game.tick);
+}
+
+pub fn add(
+    sorted: *Sorted,
+    game: *const Game,
+    draw_t: f32,
+    _: layout.Sprite,
+    feet_key: f32,
+) void {
+    const player = &game.player;
+    if (player.drawn_id() != .zombie) return;
+    const now = player_form_zombie.shown(player);
+    const at = stored.stand(player_look.sprite_at(player, draw_t));
+    const flip = player.dir == .left;
+    for (Tables.pieces(now.frame())) |piece| {
+        const nudge: f32 = switch (player_form_zombie.layer(now, piece)) {
+            .uwake => -0.09,
+            .uthorn => -0.06,
+            .body => continue,
+            .thorn => 0.06,
+        };
+        const drawn = player_form_zombie.placed_piece(piece, at, flip);
+        sorted.add_keyed(player_form_zombie.flashed(player, drawn), feet_key + nudge);
+    }
+    if (player.fighter() == .door) door_drawn.add(sorted, player, at, feet_key, game.tick);
+    // out of its rest it is no picture: the pen draws it (add_blade)
+    const at_rest = now.at_rest(player_form_zombie.sword_level(player)) orelse return;
+    if (player.zombie.out > 0) return;
+    for (Tables.pieces(at_rest)) |piece| {
+        const nudge: f32 = switch (@as(Steel.Layer, @fromBackingInt(@intCast(piece.layer)))) {
+            .usteel => -0.03,
+            .steel => 0.03,
+        };
+        const drawn = player_form_zombie.placed_piece(piece, at, flip);
+        sorted.add_keyed(player_form_zombie.flashed(player, drawn), feet_key + nudge);
+    }
+}
+
+/// the sword he fights with, or that blows drove out at his chest; the dents in his door
+pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) void {
+    const player = &game.player;
+    if (player.drawn_id() != .zombie or blink.off(game)) return;
+    const now = player_form_zombie.shown(player);
+    const figure = player_look.sprite_at(player, draw_t);
+    if (player.fighter() == .door) {
+        door_drawn.add_dents(sorted, player, stored.stand(figure), cull.bottom(figure), cam);
+    }
+    if (now.move != null and player.zombie.out == 0) return;
+    var lines: [sword_smear.frames_most]sword_smear.Line = undefined;
+    const smeared = smeared_by(player, now, game.tick, &lines);
+    sword_drawn.add_blade(sorted, .{
+        .blade = player_form_zombie.blade(player, now, game.tick),
+        .feet = stored.stand(figure),
+        .flip = player.dir == .left,
+        .white = player_form_zombie.flashes(player),
+        .cam = cam,
+        .key = cull.bottom(figure),
+        .lines = lines[0..smeared.count],
+        .since = smeared.since,
+    });
+}
+
+const Smeared = struct { count: usize = 0, since: u8 = 0 };
+
+// where the blade was in the frames of its strip in which it smears itself, oldest first
+fn smeared_by(
+    player: *const Player,
+    now: player_form_zombie.Shown,
+    tick: u64,
+    lines: *[sword_smear.frames_most]sword_smear.Line,
+) Smeared {
+    if (now.sheet != .sword) return .{};
+    const pose = driven.pose(player.move, player.mode_ticks, player.gain);
+    const from, const to = driven.smears(pose.move) orelse return .{};
+    const frame_ticks = 2;
+    const here = pose.tick / frame_ticks;
+    const last = @min(here, to / frame_ticks - 1);
+    const since = here - last;
+    if (pose.tick < from or since > sword_smear.stays) return .{};
+    const oldest = @max(from / frame_ticks, here -| (sword_smear.frames_most - 1));
+    if (oldest > last) return .{};
+    const way: @Vector(2, f64) = switch (now.facing) {
+        .right => .{ 1, 0 },
+        .down => .{ 0, 1 },
+        .up => .{ 0, -1 },
+    };
+    const count = last - oldest + 1;
+    for (lines[0..count], oldest..) |*line, frame| {
+        const then = player_form_zombie.earlier(now, @intCast(frame * frame_ticks));
+        var gone: f64 = 0;
+        for (frame + 1..here + 1) |later| {
+            gone += player_form_zombie.gone(now, @intCast(later * frame_ticks));
+        }
+        const aside = way * @as(@Vector(2, f64), @splat(gone * frame_ticks));
+        line.* = .of(player_form_zombie.blade(player, then, tick), aside);
+    }
+    return .{ .count = count, .since = @intCast(since) };
+}
+
+pub fn light(_: *const Player, _: [3]f32, _: layout.Sprite) ?layout.Light {
+    return null;
+}
+
+fn add_marks(sorted: *Sorted, lurch: *const Lurch) void {
+    for (&lurch.marks) |*mark| {
+        const frame = mark.frame() orelse continue;
+        const x: f32 = @floatFromInt(mark.at[0]);
+        const y: f32 = @floatFromInt(mark.at[1]);
+        for (Tables.pieces(frame)) |piece| {
+            const drawn = player_form_zombie.placed_piece(piece, .{ x, y }, mark.flip);
+            switch (mark.move) {
+                .furrow1, .furrow2 => sorted.add_ground(cell.flat(drawn)),
+                .blot => sorted.add_keyed(cell.unlit(drawn), y + key_bias.shot),
+            }
+        }
+    }
+}
+
+fn add_crows(sorted: *Sorted, crows: *const Crows, tick: u64) void {
+    if (crows.asleep()) return;
+    for (&crows.fallen) |*piece| add_fallen(sorted, piece);
+    if (crows.gone == 1) return;
+    // the tick a frame of theirs began on shows it half way
+    const half = tick % crow_ways.frame_ticks == 1;
+    for (crows.birds[0..crows.count()], 0..) |*bird, nth| {
+        const pos = bird.drawn(half);
+        const at = [2]f32{ @round(pos[0]), @round(pos[1]) };
+        const up = @max(0, @round(pos[2] + bird.rides()));
+        const near: f32 = switch (bird.state) {
+            .stoops, .pecks => 0.6,
+            .rounds, .looks_down, .home => 0,
+        };
+        const frame = picture(bird, nth == 0 and crows.level > 1, crows.level);
+        const raised = [2]f32{ at[0], at[1] - up };
+        const high: u8 = @intFromFloat(@min(up, 255));
+        for (Tables.pieces(frame)) |piece| {
+            const drawn = player_form_zombie.placed_piece(piece, raised, bird.left);
+            sorted.add_keyed(stored.aloft(drawn, high), at[1] + near);
+        }
+        add_streak(sorted, bird, half, crows.level, at[1] + near - 0.1);
+        const load = bird.load orelse continue;
+        if (bird.view == .away) continue;
+        const beak = frame.mark(.beak);
+        const across: f32 = @floatFromInt(if (bird.left) -@as(i16, beak[0]) else beak[0]);
+        const hangs = [2]f32{ raised[0] + across, raised[1] + @as(f32, @floatFromInt(beak[1])) };
+        add_load(sorted, load, hangs, high, at[1] + near + 0.1);
+    }
+}
+
+fn add_load(sorted: *Sorted, what: u2, at: [2]f32, high: u8, key: f32) void {
+    const strip = Birds.strip(.load, 1, .right);
+    for (Tables.pieces(&Tables.frames[strip.first + what])) |piece| {
+        const drawn = player_form_zombie.placed_piece(piece, at, false);
+        sorted.add_keyed(stored.aloft(drawn, high), key);
+    }
+}
+
+fn add_fallen(sorted: *Sorted, piece: *const Crows.Fallen) void {
+    const fades = 10;
+    if (piece.lain >= Crows.Fallen.lies) return;
+    if (piece.lain > fades and piece.lain % 4 < 2) return;
+    const at = [2]f32{ @round(piece.at[0]), @round(piece.at[1]) };
+    const up = @round(piece.at[2]);
+    // it hangs from its top px: on the ground it lies on its lowest
+    const tall = 4;
+    const raised = [2]f32{ at[0], at[1] - up - tall };
+    add_load(sorted, piece.what, raised, @intFromFloat(up), at[1] - 0.1);
+}
+
+fn picture(bird: *const Crows.Bird, leads: bool, level: u2) *const Tables.Frame {
+    const move: Birds.Move = switch (bird.view) {
+        .side => if (leads) .leadside else .side,
+        .away => if (leads) .leadaway else .away,
+        .come => if (leads) .leadcome else .come,
+    };
+    const pose: Crows.Pose = switch (bird.view) {
+        .side => bird.pose,
+        .away, .come => switch (bird.pose) {
+            .up, .land => .up,
+            .down, .low => .down,
+            .mid, .bow, .stoop => .mid,
+        },
+    };
+    return &Tables.frames[Birds.strip(move, level, .right).first + @backingInt(pose)];
+}
+
+fn add_streak(sorted: *Sorted, bird: *const Crows.Bird, half: bool, level: u2, key: f32) void {
+    const breast = 1;
+    var way: [Crows.Bird.trail_most][2]f32 = undefined;
+    const known = bird.trail[0..bird.trail_n];
+    for (known, way[0..known.len]) |at, *seen| seen.* = .{ at[0], at[1] - at[2] - breast };
+    if (known.len > 0 and bird.state == .stoops) {
+        const head = bird.drawn(half);
+        way[0] = .{ head[0], head[1] - head[2] - breast };
+    }
+    streak.draw(.{ .sorted = sorted, .key = key }, way[0..known.len], bird.pos[1], level);
+}
+
+test {
+    _ = @import("test_zombie.zig");
+}

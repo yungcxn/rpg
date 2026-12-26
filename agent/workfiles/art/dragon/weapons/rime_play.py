@@ -3,7 +3,7 @@ import contextlib, frost_ice, frost_moves, frost_levels, frost_play
 from rime_air import *
 WHERE = (frost_ice, horn, frost_moves, frost_levels, frost_play); hits_, shiver0, cut0 = frost_moves.hits, frost_moves.shiver_, frost_moves.cut
 
-class Lives(Rime):
+class Lives(Alive):
     """the head of the plays: casts in glitter, and when the antlers are torn up through a blow the snow comes out of them"""
     snowed = -99; slow = .72
     def __init__(s, me, set_): super().__init__(me, set_); s.on.append(lambda ks: glitter(s, ks))

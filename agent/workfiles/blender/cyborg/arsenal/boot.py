@@ -1,10 +1,16 @@
 # the boot that frees the saber's blade, drawn by hand: his own legs are too short to be seen in a
-# kick. python3 boot.py <kitframes>: writes r_cy_sh_boot{,.down,.up}.txt there: the hew's rendered
-# pictures (HEW), then knee up and leg straight. From the side these are the strips' own
+# kick. python3 boot.py <kitframes> [level]: writes r_cy<level>_sh_boot{,.down,.up}.txt there: the hew's
+# rendered pictures (HEW), then knee up and leg straight. From the side these are the strips' own
 # (cyborg_arsenal/strike/side_kick.zig); heads and his back are the rendered hew's
 import sys
 
 OUT = sys.argv[1]
+LEVEL = sys.argv[2] if len(sys.argv) > 2 else "1"
+OWN = "cy" if LEVEL == "1" else "cy" + LEVEL
+# what is drawn here in the clothes and the metal of the level worn (rig.py CYBORG_LEVEL): the arm
+# a tone darker, the cape a coat, at 3 the boots violet
+WORN = {"1": {}, "2": {"s": "i", "i": "p", "p": "n", "r": "w"},
+        "3": {"s": "i", "i": "p", "p": "n", "r": "k", "u": "p"}}[LEVEL]
 CELL, FEET, OFF = 48, (24, 46), 8
 HEW = (1, 3, 4, 9)
 LEGEND = ("# legend .=clear k=ink w=wine n=navy r=red u=rust g=green o=orange l=lime s=sand"
@@ -12,7 +18,7 @@ LEGEND = ("# legend .=clear k=ink w=wine n=navy r=red u=rust g=green o=orange l=
 
 
 def cells(name):
-    rows = [r.replace(" ", "").rstrip("\n") for r in open(f"{OUT}/r_cy_{name}.txt")
+    rows = [r.replace(" ", "").rstrip("\n") for r in open(f"{OUT}/r_{OWN}_{name}.txt")
             if r.strip() and r[0] != "#"]
     return [[row[x:x + CELL] for row in rows[-CELL:]] for x in range(0, len(rows[-1]), CELL)]
 
@@ -133,6 +139,14 @@ kwwuwwwk
 """.split()
 
 
+def worn(rows):
+    return [row.translate(str.maketrans(WORN)) for row in rows]
+
+
+SIDE_UP, SIDE_OUT, FRONT_UP, FRONT_OUT, HEEL, KNEE = map(
+    worn, (SIDE_UP, SIDE_OUT, FRONT_UP, FRONT_OUT, HEEL, KNEE))
+
+
 def head(cell, first, last):
     return [row if first <= y <= last else "." * CELL for y, row in enumerate(cell)]
 
@@ -176,7 +190,7 @@ def behind():
 
 
 def marks(name, k, to):
-    for line in open(f"{OUT}/r_cy_sh_hew{name}.txt"):
+    for line in open(f"{OUT}/r_{OWN}_sh_hew{name}.txt"):
         word = line.split()
         if word[1:2] == ["mark"] and word[3] == str(k):
             yield " ".join(word[:3] + [str(to)] + word[4:]) + "\n"
@@ -192,7 +206,7 @@ NECKS = {
 for name, made in (("", side()), (".down", front()), (".up", behind())):
     was = cells("sh_hew" + name)
     whole = [was[k] for k in HEW] + [cell for cell, _ in made]
-    with open(f"{OUT}/r_cy_sh_boot{name}.txt", "w") as f:
+    with open(f"{OUT}/r_{OWN}_sh_boot{name}.txt", "w") as f:
         for to, k in enumerate(HEW):
             f.writelines(marks(name, k, to))
         for k, (_, fist) in enumerate(made, len(HEW)):

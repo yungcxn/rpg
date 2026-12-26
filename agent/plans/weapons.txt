@@ -72,7 +72,9 @@ Well Chain b, loads as varied as a's; Ebur c; Kittygun a with c's plain cat shad
 was the session's own guess.
 
 IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, taken from tree_base;
-  merge.py there puts it onto main three ways, dry without --write, only with the code seat)
+  merge.py there puts it onto main three ways, dry without --write, only with the code seat;
+  tree_hedge is the Hedgecutter alone, green, frozen 12-26: it merges first (merge.py as it is), the
+  Bridgebreaker in tree after it: COPY=tree BASE=tree_hedge merge.py)
 - a picked clip is the spec (picks/weapon-<name>-<move>.png, 80 frames a row, 176x122, a frame is 2
   ticks; levels _1 _2 _3), its drawing is code: workfiles/art/weapons/<name>.py. Its bodies are
   the game's own frames, the weapon is a rule (hand, degrees, state in, px out). So nothing is
@@ -115,6 +117,18 @@ IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, tak
   (brush.zig scatter): alone it is a click.
 - a real fight filmed: scratch/weapons/film/fight.py <level> <r|u|l|d> [heavy], at 476,615 (open).
 - Hedgecutter left: sliced and halves of a foe if the game can cut a mob's sprite; listen moves.
+- Bridgebreaker (built 12-26 in tree): art/weapon/bridgebreaker.zig the beam by rule (1 of 77158 px
+  off the pick), bridgebreaker/Film.zig a move frame by frame with its moments (lands, knocks ..:
+  sounds and marks hang on them), moves.zig the clip's rig at compile time, ground road smear pole
+  tail what is seen; player/wielded.zig film; system and view/fight under its name.
+  port/art_test.sh compiles and tests the art files alone in half a second.
+- its rules (the session's reading, his to change): a fall strikes only as it lands, the whole
+  length, and pins who lies there till it is taken up; the heavy after the fall goes end over end
+  and throws them ahead; the light after the fall is the pick up and the next round in one
+  (late_light); the heavy after the second light only has to fall (late_heavy); any light after a
+  heavy is the flat sweep out of the trench (finisher, no hit needed); the held heavy walks. Heavy
+  reach 52 96 128. The truss's spring back and the second slap take half. Up and down 0.8 as long.
+- not taken from the clips: the big foe holding the beam up before it goes down (no such state).
 - old blades (assets/blades, tool/art/blade) go weapon by weapon as each is ported.
 
 HEDGECUTTER

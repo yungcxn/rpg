@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const limb = @import("limb.zig");
-const Shape = @import("Shape.zig");
+const AlienShape = @import("Shape.zig");
 
 const letters = ".kwnrugolspbiyeW";
 
@@ -46,14 +46,14 @@ const Case = struct {
 };
 
 // in the order they come: row by row
-fn place_of(px: ?Shape.Px) i32 {
+fn place_of(px: ?AlienShape.Px) i32 {
     const own = px orelse return std.math.maxInt(i32);
     return own.y * 1000 + own.x;
 }
 
 // px that differ: missing, too many or of another color
-fn differ(shape: *const Shape, case: *Case) !usize {
-    var want: Shape = undefined;
+fn differ(shape: *const AlienShape, case: *Case) !usize {
+    var want: AlienShape = undefined;
     want.clear();
     while (case.words.next()) |word| {
         var parts = std.mem.splitScalar(u8, word, ',');
@@ -92,7 +92,7 @@ test "every limb and smear is the kit's, px for px" {
         const kind = try case.word();
         try case.to("level");
         const level: u2 = @intFromFloat(try case.number());
-        var shape: Shape = undefined;
+        var shape: AlienShape = undefined;
         shape.clear();
         if (std.mem.eql(u8, kind, "arm")) {
             try case.to("t");

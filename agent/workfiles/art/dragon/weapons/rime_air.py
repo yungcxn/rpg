@@ -144,3 +144,12 @@ def wood(c, x, y, lv, f=1, stand=60, seed=2):
         if k < 7:                                       # the turf where it drives in
             for i in range(5 + 2 * lv): a = -.5 + i / (4 + 2 * lv); h = (5 + 4 * lv) * math.sin((k + 1) / 8 * math.pi) * (.45 + noise2(i, 4, seed)); sc.put(Cell(ink(shard((0, 0), (a * 7 * f, -h), 3.4, 'gnn')), False), x + a * wide * 1.3 * f, y + 2 + (i % 3), shadow=False, z=1)
     c.each.append(d)
+
+class Alive(Rime):
+    """standing still: once in 40 frames the hoar of one bough lets go and sinks, grows again, and a light climbs in them"""
+    def breathes(s, sc, t):
+        super().breathes(sc, t); q = s.now() % 40; me = s.me
+        if s.bare or me.hidden or s.W['near'] is None: return
+        if q == 30 and s.gleam > 1.3: s.gleam = -.1
+        if q == 1 and me.dir in ('left', 'right') and not me.smearing and not s.half and s.full > .9:
+            r = random.Random(s.now()); B = [p for p in boughs_(s, 'near') if p[2] > .5]; flakes(me.c, [(x, me.y + 1, h, -.3 * me.f, .1, r.choice((0, 1, 2, 4)), r.randint(0, 3), r.randint(10, 15) if s.now() // 40 % 3 == 1 else r.randint(20, 28)) for x, h, u, w in (r.choice(B) for _ in range(2 + 2 * me.level)) if B])

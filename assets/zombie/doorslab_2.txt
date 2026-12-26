@@ -1,0 +1,1405 @@
+body 0 739 128 22 38
+body 1 761 128 22 38
+body 2 783 128 22 38
+body 3 805 128 22 38
+body 4 827 128 22 38
+body 5 849 128 22 38
+body 6 391 205 22 37
+body 7 413 205 22 37
+body 8 435 205 22 37
+body 9 457 205 22 37
+body 10 479 205 22 37
+body 11 501 205 22 37
+body 12 423 0 15 42
+body 13 438 0 15 42
+body 14 453 0 15 42
+body 15 468 0 15 42
+body 16 483 0 15 42
+body 17 498 0 15 42
+body 18 751 167 23 37
+body 19 774 167 23 37
+body 20 797 167 23 37
+body 21 820 167 23 37
+body 22 843 167 23 37
+body 23 866 167 23 37
+body 24 558 315 24 32
+body 25 582 315 24 32
+body 26 606 315 24 32
+body 27 630 315 24 32
+body 28 654 315 24 32
+body 29 678 315 24 32
+body 30 765 242 36 36
+body 31 801 242 36 36
+body 32 837 242 36 36
+body 33 873 242 36 36
+body 34 909 242 36 36
+body 35 945 242 36 36
+body 36 889 167 23 37
+body 37 912 167 23 37
+body 38 935 167 23 37
+body 39 958 167 23 37
+body 40 981 167 23 37
+body 41 0 205 23 37
+body 42 702 315 24 32
+body 43 726 315 24 32
+body 44 750 315 24 32
+body 45 458 315 25 32
+body 46 278 315 25 33
+body 47 303 315 25 33
+body 48 981 242 36 36
+body 49 0 279 36 36
+body 50 36 279 36 36
+body 51 72 279 36 36
+body 52 108 279 36 36
+body 53 144 279 36 36
+body 54 23 205 23 37
+body 55 46 205 23 37
+body 56 69 205 23 37
+body 57 92 205 23 37
+body 58 115 205 23 37
+body 59 138 205 23 37
+body 60 774 315 24 32
+body 61 798 315 24 32
+body 62 822 315 24 32
+body 63 483 315 25 32
+body 64 328 315 25 33
+body 65 508 315 25 32
+body 66 180 279 36 36
+body 67 216 279 36 36
+body 68 252 279 36 36
+body 69 288 279 36 36
+body 70 324 279 36 36
+body 71 461 167 20 38
+body 72 282 128 20 39
+body 73 569 87 18 40
+body 74 796 45 16 41
+body 75 988 45 14 41
+body 76 1002 45 14 41
+body 77 0 87 14 41
+body 78 14 87 14 41
+body 79 812 45 16 41
+body 80 587 87 18 40
+body 81 481 167 20 38
+body 82 302 128 20 39
+body 83 605 87 18 40
+body 84 828 45 16 41
+body 85 28 87 14 41
+body 86 42 87 14 41
+body 87 56 87 14 41
+body 88 70 87 14 41
+body 89 844 45 16 41
+body 90 623 87 18 40
+body 91 225 0 17 42
+body 92 242 0 17 42
+body 93 531 87 19 40
+body 94 198 128 21 39
+body 95 523 205 22 37
+body 96 161 205 23 37
+body 97 184 205 23 37
+body 98 207 205 23 37
+body 99 219 128 21 39
+body 100 550 87 19 40
+body 101 871 128 22 38
+body 102 148 423 19 6
+body 103 545 205 22 37
+body 104 46 423 21 8
+body 105 0 315 23 34
+body 106 594 405 25 14
+body 107 562 349 24 27
+body 108 790 349 24 26
+body 109 750 405 23 11
+body 110 352 45 23 41
+body 111 950 349 23 25
+body 112 973 349 23 25
+body 113 335 380 23 23
+body 114 324 405 23 17
+body 115 773 405 23 11
+body 116 796 405 23 11
+body 117 676 380 25 21
+body 118 199 349 23 29
+body 119 23 315 23 34
+body 120 567 205 22 37
+body 121 282 423 18 5
+body 122 589 205 22 37
+body 123 225 423 19 5
+body 124 760 87 22 39
+body 125 489 87 22 40
+body 126 107 423 21 7
+body 127 136 45 24 41
+body 128 167 423 19 6
+body 129 433 128 24 38
+body 130 202 0 23 42
+body 131 996 349 23 25
+body 132 610 349 23 27
+body 133 986 315 23 31
+body 134 46 315 23 34
+body 135 457 128 24 38
+body 136 186 87 24 40
+body 137 160 45 24 41
+body 138 782 87 22 39
+body 139 804 87 22 39
+body 140 819 405 11 11
+body 141 513 0 15 42
+body 142 716 405 12 12
+body 143 327 0 16 42
+body 144 619 405 15 14
+body 145 641 87 18 40
+body 146 0 0 24 45
+body 147 252 380 25 24
+body 148 892 315 32 31
+body 149 745 242 20 37
+body 150 195 405 35 17
+body 151 230 405 35 17
+body 152 782 380 35 19
+body 153 623 380 34 22
+body 154 917 349 33 25
+body 155 924 315 32 31
+body 156 983 279 27 34
+body 157 601 128 23 38
+body 158 659 87 18 40
+body 159 343 0 16 42
+body 160 339 423 18 4
+body 161 893 128 22 38
+body 162 611 205 22 37
+body 163 186 423 19 6
+body 164 633 205 22 37
+body 165 128 423 20 7
+body 166 702 279 22 35
+body 167 67 423 21 8
+body 168 846 315 23 32
+body 169 922 405 22 10
+body 170 586 349 24 27
+body 171 175 405 20 18
+body 172 300 405 24 17
+body 173 702 349 20 27
+body 174 954 405 24 9
+body 175 230 315 19 34
+body 176 0 380 23 25
+body 177 655 205 22 37
+body 178 677 205 22 37
+body 179 244 423 19 5
+body 180 826 87 22 39
+body 181 320 423 19 4
+body 182 848 87 22 39
+body 183 263 423 19 5
+body 184 375 45 23 41
+body 185 205 423 20 5
+body 186 184 45 24 41
+body 187 300 423 20 4
+body 188 210 87 24 40
+body 189 88 423 19 8
+body 190 479 279 24 36
+body 191 398 45 23 41
+body 192 23 380 23 25
+body 193 46 380 23 25
+body 194 944 405 10 10
+body 195 528 0 15 42
+body 196 728 405 11 12
+body 197 543 0 15 42
+body 198 739 405 11 12
+body 199 359 0 16 42
+body 200 24 0 18 45
+body 201 634 405 13 14
+body 202 511 87 20 40
+body 203 60 0 23 43
+body 204 393 405 17 17
+body 205 249 315 29 33
+body 206 657 380 19 22
+body 207 305 349 33 27
+body 208 291 349 14 29
+body 209 265 405 35 17
+body 210 358 380 23 23
+body 211 887 380 23 19
+body 212 647 405 23 13
+body 213 830 405 23 10
+body 214 410 405 23 16
+body 215 277 380 24 24
+body 216 0 349 23 31
+body 217 724 279 22 35
+body 218 699 205 22 37
+body 219 633 349 23 27
+body 220 23 349 23 31
+body 221 69 315 23 34
+body 222 481 128 24 38
+body 223 234 87 24 40
+body 224 208 45 24 41
+body 225 232 45 24 41
+body 226 870 87 22 39
+body 227 892 87 22 39
+body 228 817 380 35 19
+body 229 724 380 35 20
+body 230 184 380 34 24
+body 231 103 349 32 29
+body 232 429 315 29 32
+body 233 654 279 25 35
+body 234 240 128 21 39
+body 235 640 45 18 41
+body 236 375 0 16 42
+body 237 556 167 25 37
+body 238 631 167 24 37
+body 239 230 205 23 37
+body 240 721 205 22 37
+body 241 743 205 22 37
+body 242 765 205 22 37
+body 243 915 128 22 38
+body 244 937 128 22 38
+body 245 959 128 22 38
+body 246 981 128 22 38
+body 247 0 167 22 38
+body 248 408 128 25 38
+body 249 655 167 24 37
+body 250 253 205 23 37
+body 251 787 205 22 37
+body 252 809 205 22 37
+body 253 831 205 22 37
+body 254 853 205 22 37
+body 255 875 205 22 37
+body 256 897 205 22 37
+body 257 919 205 22 37
+body 258 941 205 22 37
+body 259 694 45 17 41
+body 260 860 45 16 41
+body 261 876 45 16 41
+body 262 558 0 15 42
+body 263 573 0 15 42
+body 264 588 0 15 42
+body 265 603 0 15 42
+body 266 618 0 15 42
+body 267 633 0 15 42
+body 268 648 0 15 42
+body 269 663 0 15 42
+body 270 581 167 25 37
+body 271 606 167 25 37
+body 272 679 167 24 37
+body 273 276 205 23 37
+body 274 963 205 22 37
+body 275 985 205 22 37
+body 276 0 242 22 37
+body 277 22 167 22 38
+body 278 44 167 22 38
+body 279 66 167 22 38
+body 280 88 167 22 38
+body 281 110 167 22 38
+body 282 382 128 26 38
+body 283 505 128 24 38
+body 284 703 167 24 37
+body 285 22 242 22 37
+body 286 44 242 22 37
+body 287 66 242 22 37
+body 288 88 242 22 37
+body 289 110 242 22 37
+body 290 132 242 22 37
+body 291 154 242 22 37
+body 292 176 242 22 37
+body 293 711 45 17 41
+body 294 728 45 17 41
+body 295 892 45 16 41
+body 296 908 45 16 41
+body 297 678 0 15 42
+body 298 693 0 15 42
+body 299 708 0 15 42
+body 300 723 0 15 42
+body 301 738 0 15 42
+body 302 753 0 15 42
+body 303 768 0 15 42
+body 304 783 0 15 42
+body 305 132 167 22 38
+body 306 914 87 22 39
+body 307 936 87 22 39
+body 308 421 45 23 41
+body 309 256 45 24 41
+body 310 529 128 24 38
+body 311 69 380 23 25
+body 312 92 380 23 25
+body 313 115 380 23 25
+body 314 138 380 23 25
+body 315 161 380 23 25
+body 316 198 242 22 37
+body 317 220 242 22 37
+body 318 746 279 22 35
+body 319 46 349 23 31
+body 320 381 380 23 23
+body 321 853 405 23 10
+body 322 404 380 23 23
+body 323 427 380 23 23
+body 324 450 380 23 23
+body 325 473 380 23 23
+body 326 496 380 23 23
+body 327 798 0 15 42
+body 328 813 0 15 42
+body 329 123 0 17 43
+body 330 104 0 19 43
+body 331 152 0 25 42
+body 332 922 279 32 34
+body 333 0 405 35 18
+body 334 35 405 35 18
+body 335 70 405 35 18
+body 336 105 405 35 18
+body 337 140 405 35 18
+body 338 656 349 23 27
+body 339 222 349 23 29
+body 340 869 315 23 32
+body 341 92 315 23 34
+body 342 553 128 24 38
+body 343 258 87 24 40
+body 344 280 45 24 41
+body 345 304 45 24 41
+body 346 559 45 22 41
+body 347 958 87 22 39
+body 348 980 87 22 39
+body 349 519 380 23 23
+body 350 759 380 23 20
+body 351 456 405 23 15
+body 352 876 405 23 10
+body 353 899 405 23 10
+body 354 433 405 23 16
+body 355 542 380 23 23
+body 356 245 349 23 29
+body 357 353 315 23 33
+body 358 768 279 22 35
+body 359 242 242 22 37
+body 360 852 380 35 19
+body 361 588 380 35 22
+body 362 814 349 35 25
+body 363 69 349 34 30
+body 364 593 279 32 35
+body 365 732 87 28 39
+body 366 177 0 25 42
+body 367 83 0 21 43
+body 368 42 0 18 44
+body 369 259 0 17 42
+body 370 828 0 15 42
+body 371 577 128 24 38
+body 372 624 128 23 38
+body 373 154 167 22 38
+body 374 176 167 22 38
+body 375 198 167 22 38
+body 376 220 167 22 38
+body 377 242 167 22 38
+body 378 264 167 22 38
+body 379 286 167 22 38
+body 380 308 167 22 38
+body 381 330 167 22 38
+body 382 727 167 24 37
+body 383 299 205 23 37
+body 384 264 242 22 37
+body 385 286 242 22 37
+body 386 308 242 22 37
+body 387 330 242 22 37
+body 388 352 242 22 37
+body 389 374 242 22 37
+body 390 396 242 22 37
+body 391 418 242 22 37
+body 392 440 242 22 37
+body 393 276 0 17 42
+body 394 293 0 17 42
+body 395 391 0 16 42
+body 396 843 0 15 42
+body 397 858 0 15 42
+body 398 873 0 15 42
+body 399 888 0 15 42
+body 400 903 0 15 42
+body 401 918 0 15 42
+body 402 933 0 15 42
+body 403 948 0 15 42
+body 404 322 205 23 37
+body 405 345 205 23 37
+body 406 462 242 22 37
+body 407 484 242 22 37
+body 408 352 167 22 38
+body 409 374 167 22 38
+body 410 533 315 25 32
+body 411 425 279 28 36
+body 412 74 45 31 41
+body 413 160 87 26 40
+body 414 682 242 21 37
+body 415 703 242 21 37
+body 416 506 242 22 37
+body 417 360 279 36 36
+body 418 520 167 36 37
+body 419 98 87 34 40
+body 420 105 45 31 41
+body 421 581 45 21 41
+body 422 310 0 17 42
+body 423 963 0 15 42
+body 424 528 242 22 37
+body 425 550 242 22 37
+body 426 549 279 22 36
+body 427 790 279 22 35
+body 428 812 279 22 35
+body 429 834 279 22 35
+body 430 115 315 23 34
+body 431 910 380 23 19
+body 432 933 380 23 19
+body 433 347 405 23 17
+body 434 479 405 23 15
+body 435 502 405 23 15
+body 436 370 405 23 17
+body 437 956 380 23 19
+body 438 979 380 23 19
+body 439 670 405 23 13
+body 440 978 405 23 9
+body 441 1001 405 23 9
+body 442 525 405 23 15
+body 443 572 242 22 37
+body 444 1002 87 22 39
+body 445 0 128 22 39
+body 446 22 128 22 39
+body 447 44 128 22 39
+body 448 66 128 22 39
+body 449 88 128 22 39
+body 450 444 45 23 41
+body 451 282 87 23 40
+body 452 305 87 23 40
+body 453 328 87 23 40
+body 454 351 87 23 40
+body 455 374 87 23 40
+body 456 397 87 23 40
+body 457 467 45 23 41
+body 458 647 128 23 38
+body 459 503 279 23 36
+body 460 138 315 23 34
+body 461 978 0 15 42
+body 462 993 0 15 42
+body 463 924 45 16 41
+body 464 745 45 17 41
+body 465 762 45 17 41
+body 466 779 45 17 41
+body 467 261 128 21 39
+body 468 338 349 32 27
+body 469 722 349 34 26
+body 470 849 349 34 25
+body 471 218 380 34 24
+body 472 301 380 34 23
+body 473 883 349 34 25
+body 474 756 349 34 26
+body 475 370 349 32 27
+body 476 402 349 32 27
+body 477 434 349 32 27
+body 478 466 349 32 27
+body 479 498 349 32 27
+body 480 368 205 23 37
+body 481 679 279 23 35
+body 482 856 279 22 35
+body 483 878 279 22 35
+body 484 396 279 29 36
+body 485 132 87 28 40
+body 486 501 167 19 38
+body 487 322 128 20 39
+body 488 161 315 23 34
+body 489 695 87 37 39
+body 490 41 45 33 41
+body 491 328 45 24 41
+body 492 658 45 18 41
+body 493 548 405 23 15
+body 494 693 405 23 13
+body 495 0 423 23 9
+body 496 23 423 23 9
+body 497 571 405 23 15
+body 498 701 380 23 21
+body 499 565 380 23 23
+body 500 679 349 23 27
+body 501 268 349 23 29
+body 502 376 315 23 33
+body 503 900 279 22 35
+body 504 571 279 22 36
+body 505 594 242 22 37
+body 506 616 242 22 37
+body 507 396 167 22 38
+body 508 418 167 22 38
+body 509 184 315 23 34
+body 510 207 315 23 34
+body 511 526 279 23 36
+body 512 670 128 23 38
+body 513 420 87 23 40
+body 514 443 87 23 40
+body 515 466 87 23 40
+body 516 490 45 23 41
+body 517 513 45 23 41
+body 518 536 45 23 41
+body 519 110 128 22 39
+body 520 132 128 22 39
+body 521 154 128 22 39
+body 522 176 128 22 39
+body 523 638 242 22 37
+body 524 530 349 32 27
+body 525 135 349 32 29
+body 526 167 349 32 29
+body 527 956 315 30 31
+body 528 399 315 30 32
+body 529 954 279 29 34
+body 530 625 279 29 35
+body 531 453 279 26 36
+body 532 693 128 23 38
+body 533 342 128 20 39
+body 534 676 45 18 41
+body 535 940 45 16 41
+body 536 407 0 16 42
+body 537 1008 0 15 42
+body 538 0 45 15 42
+body 539 15 45 15 42
+body 540 602 45 19 41
+body 541 440 167 21 38
+body 542 660 242 22 37
+body 543 362 128 20 39
+body 544 677 87 18 40
+body 545 956 45 16 41
+body 546 84 87 14 41
+body 547 140 0 7 43
+body 548 30 45 11 42
+body 549 621 45 19 41
+body 550 716 128 23 38
+body 551 724 242 21 37
+body 552 972 45 16 41
+body 553 147 0 5 43
+idle down 0 ticks 18 at door:0,105,100
+idle down 1 ticks 18 at door:1,105,100
+idle down 2 ticks 9 at door:2,105,100
+idle down 3 ticks 18 at door:3,105,100
+idle down 4 ticks 9 at door:4,105,100
+idle down 5 ticks 9 at door:5,105,100
+idle down 6 ticks 9 at door:4,105,100
+idle down 7 ticks 18 at door:3,105,100
+idle down 8 ticks 18 at door:2,105,100
+idle down 9 ticks 9 at door:1,105,100
+idle down 10 ticks 9 at door:0,105,100
+idle up 0 ticks 18 at udoor:6,93,81
+idle up 1 ticks 18 at udoor:7,93,81
+idle up 2 ticks 9 at udoor:8,93,81
+idle up 3 ticks 18 at udoor:9,93,81
+idle up 4 ticks 9 at udoor:10,93,81
+idle up 5 ticks 9 at udoor:11,93,81
+idle up 6 ticks 9 at udoor:10,93,81
+idle up 7 ticks 18 at udoor:9,93,81
+idle up 8 ticks 18 at udoor:8,93,81
+idle up 9 ticks 9 at udoor:7,93,81
+idle up 10 ticks 9 at udoor:6,93,81
+idle right 0 ticks 18 at door:12,112,90
+idle right 1 ticks 18 at door:13,112,90
+idle right 2 ticks 9 at door:14,112,90
+idle right 3 ticks 18 at door:15,112,90
+idle right 4 ticks 9 at door:16,112,90
+idle right 5 ticks 9 at door:17,112,90
+idle right 6 ticks 9 at door:16,112,90
+idle right 7 ticks 18 at door:15,112,90
+idle right 8 ticks 18 at door:14,112,90
+idle right 9 ticks 9 at door:13,112,90
+idle right 10 ticks 9 at door:12,112,90
+walk down 0 ticks 2 go 1.0 at door:0,105,100
+walk down 1 ticks 2 go 2.0 at door:0,105,99
+walk down 2 ticks 2 go 2.0 at door:0,105,99
+walk down 3 ticks 2 go 2.0 at door:0,105,98
+walk down 4 ticks 2 go 2.0 at door:0,105,99
+walk down 5 ticks 2 go 2.0 at door:0,105,99
+walk down 6 ticks 2 go 1.0 at door:0,105,100
+walk down 7 ticks 2 go 2.0 at door:0,105,99
+walk down 8 ticks 2 go 1.0 at door:0,105,99
+walk down 9 ticks 2 go 2.0 at door:0,105,98
+walk down 10 ticks 2 go 1.0 at door:0,105,99
+walk down 11 ticks 2 go 2.0 at door:0,105,99
+walk up 0 ticks 2 go 1.0 at udoor:6,93,81
+walk up 1 ticks 2 go 2.0 at udoor:6,93,80
+walk up 2 ticks 2 go 2.0 at udoor:6,93,80
+walk up 3 ticks 2 go 2.0 at udoor:6,93,79
+walk up 4 ticks 2 go 2.0 at udoor:6,93,80
+walk up 5 ticks 2 go 2.0 at udoor:6,93,80
+walk up 6 ticks 2 go 1.0 at udoor:6,93,81
+walk up 7 ticks 2 go 2.0 at udoor:6,93,80
+walk up 8 ticks 2 go 1.0 at udoor:6,93,80
+walk up 9 ticks 2 go 2.0 at udoor:6,93,79
+walk up 10 ticks 2 go 1.0 at udoor:6,93,80
+walk up 11 ticks 2 go 2.0 at udoor:6,93,80
+walk right 0 ticks 2 go 1.0 at door:12,112,90
+walk right 1 ticks 2 go 2.0 at door:12,112,89
+walk right 2 ticks 2 go 2.0 at door:12,112,89
+walk right 3 ticks 2 go 2.0 at door:12,112,88
+walk right 4 ticks 2 go 2.0 at door:12,112,89
+walk right 5 ticks 2 go 2.0 at door:12,112,89
+walk right 6 ticks 2 go 1.0 at door:12,112,90
+walk right 7 ticks 2 go 2.0 at door:12,112,89
+walk right 8 ticks 2 go 1.0 at door:12,112,89
+walk right 9 ticks 2 go 2.0 at door:12,112,88
+walk right 10 ticks 2 go 1.0 at door:12,112,89
+walk right 11 ticks 2 go 2.0 at door:12,112,89
+push down 0 ticks 2 go 1.0 at door:0,105,100
+push down 1 ticks 2 go 2.0 at door:0,105,99
+push down 2 ticks 2 go 2.0 at door:0,105,99
+push down 3 ticks 2 go 2.0 at door:0,105,98
+push down 4 ticks 2 go 2.0 at door:0,105,99
+push down 5 ticks 2 go 2.0 at door:0,105,99
+push down 6 ticks 2 go 1.0 at door:0,105,100
+push down 7 ticks 2 go 2.0 at door:0,105,99
+push down 8 ticks 2 go 1.0 at door:0,105,99
+push down 9 ticks 2 go 2.0 at door:0,105,98
+push down 10 ticks 2 go 1.0 at door:0,105,99
+push down 11 ticks 2 go 2.0 at door:0,105,99
+push up 0 ticks 2 go 1.0 at udoor:6,93,81
+push up 1 ticks 2 go 2.0 at udoor:6,93,80
+push up 2 ticks 2 go 2.0 at udoor:6,93,80
+push up 3 ticks 2 go 2.0 at udoor:6,93,79
+push up 4 ticks 2 go 2.0 at udoor:6,93,80
+push up 5 ticks 2 go 2.0 at udoor:6,93,80
+push up 6 ticks 2 go 1.0 at udoor:6,93,81
+push up 7 ticks 2 go 2.0 at udoor:6,93,80
+push up 8 ticks 2 go 1.0 at udoor:6,93,80
+push up 9 ticks 2 go 2.0 at udoor:6,93,79
+push up 10 ticks 2 go 1.0 at udoor:6,93,80
+push up 11 ticks 2 go 2.0 at udoor:6,93,80
+push right 0 ticks 2 go 1.0 at door:12,112,90
+push right 1 ticks 2 go 2.0 at door:12,112,89
+push right 2 ticks 2 go 2.0 at door:12,112,89
+push right 3 ticks 2 go 2.0 at door:12,112,88
+push right 4 ticks 2 go 2.0 at door:12,112,89
+push right 5 ticks 2 go 2.0 at door:12,112,89
+push right 6 ticks 2 go 1.0 at door:12,112,90
+push right 7 ticks 2 go 2.0 at door:12,112,89
+push right 8 ticks 2 go 1.0 at door:12,112,89
+push right 9 ticks 2 go 2.0 at door:12,112,88
+push right 10 ticks 2 go 1.0 at door:12,112,89
+push right 11 ticks 2 go 2.0 at door:12,112,89
+idle2 down 0 ticks 18 at udoor:18,92,87
+idle2 down 1 ticks 18 at udoor:19,92,87
+idle2 down 2 ticks 9 at udoor:20,92,87
+idle2 down 3 ticks 18 at udoor:21,92,87
+idle2 down 4 ticks 9 at udoor:22,92,87
+idle2 down 5 ticks 9 at udoor:23,92,87
+idle2 down 6 ticks 9 at udoor:22,92,87
+idle2 down 7 ticks 18 at udoor:21,92,87
+idle2 down 8 ticks 18 at udoor:20,92,87
+idle2 down 9 ticks 9 at udoor:19,92,87
+idle2 down 10 ticks 9 at udoor:18,92,87
+idle2 up 0 ticks 18 at door:24,91,113
+idle2 up 1 ticks 18 at door:25,91,113
+idle2 up 2 ticks 9 at door:26,91,113
+idle2 up 3 ticks 18 at door:27,91,113
+idle2 up 4 ticks 9 at door:28,91,113
+idle2 up 5 ticks 9 at door:29,91,113
+idle2 up 6 ticks 9 at door:28,91,113
+idle2 up 7 ticks 18 at door:27,91,113
+idle2 up 8 ticks 18 at door:26,91,113
+idle2 up 9 ticks 9 at door:25,91,113
+idle2 up 10 ticks 9 at door:24,91,113
+idle2 right 0 ticks 18 at udoor:30,66,96
+idle2 right 1 ticks 18 at udoor:31,66,96
+idle2 right 2 ticks 9 at udoor:32,66,96
+idle2 right 3 ticks 18 at udoor:33,66,96
+idle2 right 4 ticks 9 at udoor:34,66,96
+idle2 right 5 ticks 9 at udoor:35,66,96
+idle2 right 6 ticks 9 at udoor:34,66,96
+idle2 right 7 ticks 18 at udoor:33,66,96
+idle2 right 8 ticks 18 at udoor:32,66,96
+idle2 right 9 ticks 9 at udoor:31,66,96
+idle2 right 10 ticks 9 at udoor:30,66,96
+walk2 down 0 ticks 2 go 1.0 at udoor:18,92,87
+walk2 down 1 ticks 2 go 2.0 at udoor:36,92,86
+walk2 down 2 ticks 2 go 2.0 at udoor:37,92,86
+walk2 down 3 ticks 2 go 2.0 at udoor:38,92,86
+walk2 down 4 ticks 2 go 2.0 at udoor:37,92,86
+walk2 down 5 ticks 2 go 2.0 at udoor:36,92,86
+walk2 down 6 ticks 2 go 1.0 at udoor:18,92,87
+walk2 down 7 ticks 2 go 2.0 at udoor:39,92,87
+walk2 down 8 ticks 2 go 1.0 at udoor:40,92,87
+walk2 down 9 ticks 2 go 2.0 at udoor:41,92,87
+walk2 down 10 ticks 2 go 1.0 at udoor:40,92,87
+walk2 down 11 ticks 2 go 2.0 at udoor:39,92,87
+walk2 up 0 ticks 2 go 1.0 at door:24,91,113
+walk2 up 1 ticks 2 go 2.0 at door:42,92,113
+walk2 up 2 ticks 2 go 2.0 at door:43,92,113
+walk2 up 3 ticks 2 go 2.0 at door:44,92,113
+walk2 up 4 ticks 2 go 2.0 at door:43,92,113
+walk2 up 5 ticks 2 go 2.0 at door:42,92,113
+walk2 up 6 ticks 2 go 1.0 at door:24,91,113
+walk2 up 7 ticks 2 go 2.0 at door:45,90,113
+walk2 up 8 ticks 2 go 1.0 at door:46,90,113
+walk2 up 9 ticks 2 go 2.0 at door:47,90,113
+walk2 up 10 ticks 2 go 1.0 at door:46,90,113
+walk2 up 11 ticks 2 go 2.0 at door:45,90,113
+walk2 right 0 ticks 2 go 1.0 at udoor:30,66,96
+walk2 right 1 ticks 2 go 2.0 at udoor:48,66,97
+walk2 right 2 ticks 2 go 2.0 at udoor:49,66,97
+walk2 right 3 ticks 2 go 2.0 at udoor:50,66,97
+walk2 right 4 ticks 2 go 2.0 at udoor:49,66,97
+walk2 right 5 ticks 2 go 2.0 at udoor:48,66,97
+walk2 right 6 ticks 2 go 1.0 at udoor:30,66,96
+walk2 right 7 ticks 2 go 2.0 at udoor:51,66,96
+walk2 right 8 ticks 2 go 1.0 at udoor:52,66,96
+walk2 right 9 ticks 2 go 2.0 at udoor:53,66,96
+walk2 right 10 ticks 2 go 1.0 at udoor:52,66,96
+walk2 right 11 ticks 2 go 2.0 at udoor:51,66,96
+run2 down 0 ticks 2 go 3.0 at udoor:18,92,87
+run2 down 1 ticks 2 go 3.0 at udoor:54,92,86
+run2 down 2 ticks 2 go 3.0 at udoor:55,92,86
+run2 down 3 ticks 2 go 3.0 at udoor:37,92,86
+run2 down 4 ticks 2 go 3.0 at udoor:56,92,87
+run2 down 5 ticks 2 go 4.0 at udoor:57,92,87
+run2 down 6 ticks 2 go 3.0 at udoor:40,92,87
+run2 down 7 ticks 2 go 3.0 at udoor:58,92,87
+run2 down 8 ticks 2 go 3.0 at udoor:59,92,87
+run2 up 0 ticks 2 go 3.0 at door:24,91,113
+run2 up 1 ticks 2 go 3.0 at door:60,92,113
+run2 up 2 ticks 2 go 3.0 at door:61,92,113
+run2 up 3 ticks 2 go 3.0 at door:43,92,113
+run2 up 4 ticks 2 go 3.0 at door:62,92,112
+run2 up 5 ticks 2 go 4.0 at door:63,90,113
+run2 up 6 ticks 2 go 3.0 at door:46,90,113
+run2 up 7 ticks 2 go 3.0 at door:64,90,113
+run2 up 8 ticks 2 go 3.0 at door:65,90,113
+run2 right 0 ticks 2 go 3.0 at udoor:30,66,96
+run2 right 1 ticks 2 go 3.0 at udoor:66,66,97
+run2 right 2 ticks 2 go 3.0 at udoor:67,66,97
+run2 right 3 ticks 2 go 3.0 at udoor:49,66,97
+run2 right 4 ticks 2 go 3.0 at udoor:68,67,96
+run2 right 5 ticks 2 go 4.0 at udoor:69,66,96
+run2 right 6 ticks 2 go 3.0 at udoor:52,66,96
+run2 right 7 ticks 2 go 3.0 at udoor:53,66,96
+run2 right 8 ticks 2 go 3.0 at udoor:70,66,96
+tired down 0 ticks 42 at door:0,105,100
+tired down 1 ticks 30 at door:1,105,100
+tired up 0 ticks 42 at udoor:6,93,81
+tired up 1 ticks 30 at udoor:7,93,81
+tired right 0 ticks 42 at door:12,112,90
+tired right 1 ticks 30 at door:13,112,90
+light down 0 ticks 2 at door:71,106,100
+light down 1 ticks 2 at door:72,106,99
+light down 2 ticks 2 at door:73,107,98
+light down 3 ticks 2 at door:74,108,98
+light down 4 ticks 2 at door:75,109,98
+light down 5 ticks 2 at door:76,109,97
+light down 6 ticks 2 go 2.0 at door:76,109,98
+light down 7 ticks 2 go 2.0 at door:76,109,98
+light down 8 ticks 8 hit fist at door:76,109,98
+light down 9 ticks 2 at door:77,109,98
+light down 10 ticks 2 go -1.0 at door:78,109,98
+light down 11 ticks 2 at door:79,108,97
+light down 12 ticks 2 go -1.0 at door:80,107,98
+light down 13 ticks 2 go -1.0 at door:0,105,100
+light down 14 ticks 2 go -1.0 at door:0,105,101
+light down 15 ticks 2 at door:0,105,100
+light up 0 ticks 2 at udoor:81,94,81
+light up 1 ticks 2 at udoor:82,94,80
+light up 2 ticks 2 at udoor:83,95,81
+light up 3 ticks 2 at udoor:84,96,81
+light up 4 ticks 2 at udoor:85,97,81
+light up 5 ticks 2 at udoor:86,97,82
+light up 6 ticks 2 go 2.0 at udoor:86,97,81
+light up 7 ticks 2 go 2.0 at udoor:86,97,81
+light up 8 ticks 8 hit fist at udoor:86,97,81
+light up 9 ticks 2 at udoor:87,97,81
+light up 10 ticks 2 go -1.0 at udoor:88,97,81
+light up 11 ticks 2 at udoor:89,96,82
+light up 12 ticks 2 go -1.0 at udoor:90,95,81
+light up 13 ticks 2 go -1.0 at udoor:6,93,81
+light up 14 ticks 2 go -1.0 at udoor:6,93,80
+light up 15 ticks 2 at udoor:6,93,81
+light right 0 ticks 2 at udoor:91,111,90
+light right 1 ticks 2 at udoor:92,110,90
+light right 2 ticks 2 at udoor:93,109,90
+light right 3 ticks 2 at udoor:94,107,90
+light right 4 ticks 2 at udoor:95,106,91
+light right 5 ticks 2 at udoor:96,105,91
+light right 6 ticks 2 go 4.0 at udoor:96,105,91
+light right 7 ticks 2 go 3.0 at udoor:96,105,91
+light right 8 ticks 8 hit fist at udoor:96,105,91
+light right 9 ticks 2 at udoor:97,105,91
+light right 10 ticks 2 go -1.0 at udoor:98,105,91
+light right 11 ticks 2 go -2.0 at udoor:99,107,90
+light right 12 ticks 2 go -1.0 at udoor:100,108,90
+light right 13 ticks 2 go -2.0 at udoor:12,112,90
+light right 14 ticks 4 go -1.0 at door:12,112,90
+heavy down 0 ticks 14 at door:4,105,100
+heavy down 1 ticks 2 at door:3,105,100
+heavy down 2 ticks 2 at door:101,105,100
+heavy down 3 ticks 2 at air:102,107,100 door:103,104,100
+heavy down 4 ticks 2 go 1.0 at udoor:104,105,100 door:105,103,103
+heavy down 5 ticks 2 at air:106,101,101 door:107,99,110
+heavy down 6 ticks 2 at air:108,98,105 door:109,97,125
+heavy down 7 ticks 2 at air:110,96,113 udoor:111,93,130
+heavy down 8 ticks 14 hit ground at udoor:112,93,130
+heavy down 9 ticks 2 at udoor:113,93,130
+heavy down 10 ticks 2 at udoor:114,94,131
+heavy down 11 ticks 2 at udoor:115,95,131
+heavy down 12 ticks 2 at door:116,96,125
+heavy down 13 ticks 2 at door:117,97,115
+heavy down 14 ticks 2 go -1.0 at door:118,101,109
+heavy down 15 ticks 2 at door:119,103,104
+heavy down 16 ticks 2 at door:120,104,100
+heavy down 17 ticks 12 at door:0,105,100
+heavy up 0 ticks 14 at udoor:10,93,81
+heavy up 1 ticks 2 at udoor:9,93,81
+heavy up 2 ticks 2 at air:121,95,80 udoor:122,93,79
+heavy up 3 ticks 2 at air:123,95,79 udoor:124,93,78
+heavy up 4 ticks 2 go 1.0 at udoor:125,94,78
+heavy up 5 ticks 2 at air:126,95,76 udoor:127,93,76
+heavy up 6 ticks 2 at air:128,97,76 udoor:129,94,78
+heavy up 7 ticks 2 at udoor:130,93,76
+heavy up 8 ticks 14 hit ground at udoor:131,93,93
+heavy up 9 ticks 2 at udoor:132,93,91
+heavy up 10 ticks 2 at udoor:133,94,87
+heavy up 11 ticks 2 at udoor:134,94,82
+heavy up 12 ticks 2 at udoor:135,94,78
+heavy up 13 ticks 2 at udoor:136,94,76
+heavy up 14 ticks 2 go -1.0 at udoor:137,93,76
+heavy up 15 ticks 2 at udoor:138,94,78
+heavy up 16 ticks 2 at udoor:139,93,78
+heavy up 17 ticks 12 at udoor:6,93,81
+heavy right 0 ticks 14 at door:16,112,90
+heavy right 1 ticks 2 at door:15,112,90
+heavy right 2 ticks 2 at air:140,115,87 door:141,113,89
+heavy right 3 ticks 2 go 1.0 at air:142,114,87 door:143,111,89
+heavy right 4 ticks 2 at air:144,115,87 door:145,112,92
+heavy right 5 ticks 2 go 1.0 at door:146,112,87
+heavy right 6 ticks 2 at air:147,121,90 door:148,114,102
+heavy right 7 ticks 2 at air:149,131,94 door:150,117,116
+heavy right 8 ticks 14 hit ground at udoor:151,117,116
+heavy right 9 ticks 2 at door:152,117,114
+heavy right 10 ticks 2 at door:153,116,112
+heavy right 11 ticks 2 go -1.0 at door:154,116,108
+heavy right 12 ticks 2 at door:155,115,102
+heavy right 13 ticks 2 at door:156,114,98
+heavy right 14 ticks 2 at door:157,112,95
+heavy right 15 ticks 2 go -1.0 at door:158,113,92
+heavy right 16 ticks 2 at door:159,112,89
+heavy right 17 ticks 12 at door:12,112,90
+held_in down 0 ticks 2 go -1.0 at door:0,105,101
+held_in down 1 ticks 4 at door:0,105,100
+held_in down 2 ticks 4 go -1.0 at door:0,105,101
+held_in down 3 ticks 4 at door:0,105,100
+held_in down 4 ticks 2 at door:1,105,100
+held_in up 0 ticks 2 go -1.0 at udoor:6,93,80
+held_in up 1 ticks 4 at udoor:6,93,81
+held_in up 2 ticks 4 go -1.0 at udoor:6,93,80
+held_in up 3 ticks 4 at udoor:6,93,81
+held_in up 4 ticks 2 at udoor:7,93,81
+held_in right 0 ticks 2 go -1.0 at door:12,112,90
+held_in right 1 ticks 4 go -1.0 at door:12,112,90
+held_in right 2 ticks 8 go -1.0 at door:12,112,90
+held_in right 3 ticks 2 at door:13,112,90
+held down 0 ticks 4 at door:0,105,100
+held up 0 ticks 4 at udoor:6,93,81
+held right 0 ticks 4 at door:12,112,90
+leap down 0 ticks 2 at udoor:160,108,100 door:161,105,99
+leap down 1 ticks 2 go 1.0 at door:162,105,99
+leap down 2 ticks 2 go 2.0 at air:163,107,97 door:164,104,97
+leap down 3 ticks 2 go 4.0 at air:165,106,94 door:166,103,96
+leap down 4 ticks 2 go 2.0 at air:167,104,94 door:168,102,97
+leap down 5 ticks 2 go 2.0 at air:169,101,95 door:170,99,100
+leap down 6 ticks 2 go 1.0 at air:171,99,95 door:172,97,108
+leap down 7 ticks 2 go 2.0 at air:173,97,99 udoor:174,95,117
+leap down 8 ticks 2 go 1.0 at air:175,96,106 udoor:176,93,116
+leap down 9 ticks 2 hit ground at udoor:176,93,116
+leap down 10 ticks 8 at udoor:176,93,116
+leap down 11 ticks 14 at udoor:112,93,116
+leap down 12 ticks 4 at udoor:111,93,116
+leap up 0 ticks 2 at udoor:177,93,80
+leap up 1 ticks 2 go 1.0 at air:121,95,81 udoor:178,93,80
+leap up 2 ticks 2 go 2.0 at air:179,95,82 udoor:180,93,81
+leap up 3 ticks 2 go 4.0 at air:181,95,85 udoor:182,94,85
+leap up 4 ticks 2 go 2.0 at air:183,96,85 udoor:184,94,85
+leap up 5 ticks 2 go 2.0 at air:185,96,86 udoor:186,93,86
+leap up 6 ticks 2 go 1.0 at air:187,97,87 udoor:188,94,87
+leap up 7 ticks 2 go 2.0 at air:189,97,90 udoor:190,93,94
+leap up 8 ticks 2 go 1.0 at udoor:191,93,91
+leap up 9 ticks 2 hit ground at udoor:192,93,107
+leap up 10 ticks 8 at udoor:192,93,107
+leap up 11 ticks 14 at udoor:131,93,107
+leap up 12 ticks 4 at udoor:193,93,107
+leap right 0 ticks 2 at air:194,115,87 door:195,112,89
+leap right 1 ticks 2 go 2.0 at air:196,113,87 door:197,110,89
+leap right 2 ticks 2 go 3.0 at air:198,111,87 door:199,107,89
+leap right 3 ticks 2 go 7.0 at door:200,100,88
+leap right 4 ticks 2 go 2.0 at air:201,105,88 door:202,99,92
+leap right 5 ticks 2 go 3.0 at door:203,97,89
+leap right 6 ticks 2 go 3.0 at air:204,107,94 door:205,95,99
+leap right 7 ticks 2 go 2.0 at udoor:206,110,97 door:207,95,106
+leap right 8 ticks 2 go 1.0 at air:208,116,102 door:209,96,116
+leap right 9 ticks 2 go 1.0 hit ground at udoor:209,95,116
+leap right 10 ticks 8 at udoor:209,95,116
+leap right 11 ticks 14 at udoor:151,95,116
+leap right 12 ticks 4 at udoor:150,95,116
+leap_end down 0 ticks 2 at udoor:111,93,116
+leap_end down 1 ticks 2 go -2.0 at udoor:111,93,118
+leap_end down 2 ticks 2 go -1.0 at udoor:112,93,119
+leap_end down 3 ticks 2 go -2.0 at udoor:112,93,121
+leap_end down 4 ticks 2 go -3.0 at udoor:112,93,124
+leap_end down 5 ticks 2 go -2.0 at udoor:112,93,126
+leap_end down 6 ticks 2 go -1.0 at udoor:112,93,127
+leap_end down 7 ticks 2 go -2.0 at udoor:112,93,129
+leap_end down 8 ticks 2 at udoor:112,93,129
+leap_end down 9 ticks 2 at udoor:210,93,129
+leap_end down 10 ticks 2 at udoor:211,94,129
+leap_end down 11 ticks 2 at udoor:212,95,130
+leap_end down 12 ticks 2 at door:213,96,126
+leap_end down 13 ticks 2 at door:214,97,121
+leap_end down 14 ticks 2 at door:215,98,114
+leap_end down 15 ticks 2 at door:216,101,106
+leap_end down 16 ticks 2 at door:217,103,103
+leap_end down 17 ticks 2 at door:218,104,100
+leap_end down 18 ticks 10 at door:0,105,100
+leap_end up 0 ticks 2 at udoor:193,93,107
+leap_end up 1 ticks 2 go -2.0 at udoor:193,93,105
+leap_end up 2 ticks 2 go -1.0 at udoor:131,93,104
+leap_end up 3 ticks 2 go -2.0 at udoor:131,93,102
+leap_end up 4 ticks 2 go -3.0 at udoor:131,93,99
+leap_end up 5 ticks 2 go -2.0 at udoor:131,93,97
+leap_end up 6 ticks 2 go -1.0 at udoor:131,93,96
+leap_end up 7 ticks 2 go -2.0 at udoor:131,93,94
+leap_end up 8 ticks 2 at udoor:131,93,94
+leap_end up 9 ticks 2 at udoor:219,93,92
+leap_end up 10 ticks 2 at udoor:220,93,88
+leap_end up 11 ticks 2 at udoor:221,94,84
+leap_end up 12 ticks 2 at udoor:222,93,80
+leap_end up 13 ticks 2 at udoor:223,94,77
+leap_end up 14 ticks 2 at udoor:224,94,76
+leap_end up 15 ticks 2 at udoor:225,93,76
+leap_end up 16 ticks 2 at udoor:226,94,78
+leap_end up 17 ticks 2 at udoor:227,93,78
+leap_end up 18 ticks 10 at udoor:6,93,81
+leap_end right 0 ticks 2 go -1.0 at door:150,95,116
+leap_end right 1 ticks 2 go -2.0 at door:150,97,116
+leap_end right 2 ticks 2 go -2.0 at door:151,99,116
+leap_end right 3 ticks 2 go -4.0 at door:151,103,116
+leap_end right 4 ticks 2 go -3.0 at door:151,106,116
+leap_end right 5 ticks 2 go -4.0 at door:151,110,116
+leap_end right 6 ticks 2 go -2.0 at door:151,112,116
+leap_end right 7 ticks 2 go -2.0 at door:151,114,116
+leap_end right 8 ticks 2 go -1.0 at door:151,115,116
+leap_end right 9 ticks 2 at door:228,116,114
+leap_end right 10 ticks 2 at door:229,116,113
+leap_end right 11 ticks 2 at door:230,115,109
+leap_end right 12 ticks 2 at door:231,114,105
+leap_end right 13 ticks 2 at door:232,114,101
+leap_end right 14 ticks 2 at door:233,113,98
+leap_end right 15 ticks 2 at door:234,112,93
+leap_end right 16 ticks 2 at door:235,112,92
+leap_end right 17 ticks 2 at door:236,112,89
+leap_end right 18 ticks 10 at door:12,112,90
+blow down 0 ticks 2 go -1.0 at door:237,102,96
+blow down 1 ticks 2 at door:238,102,97
+blow down 2 ticks 2 at door:239,104,98
+blow down 3 ticks 2 at door:240,104,99
+blow down 4 ticks 2 at door:241,104,99
+blow down 5 ticks 2 at door:242,105,100
+blow down 6 ticks 2 at door:243,105,100
+blow down 7 ticks 2 at door:244,105,100
+blow down 8 ticks 2 at door:245,105,100
+blow down 9 ticks 2 at door:246,105,100
+blow down 10 ticks 2 at door:247,105,100
+blow up 0 ticks 2 go -1.0 at udoor:248,93,85
+blow up 1 ticks 2 at udoor:249,94,84
+blow up 2 ticks 2 at udoor:250,93,83
+blow up 3 ticks 2 at udoor:251,94,82
+blow up 4 ticks 2 at udoor:252,94,82
+blow up 5 ticks 2 at udoor:253,93,81
+blow up 6 ticks 2 at udoor:254,93,81
+blow up 7 ticks 2 at udoor:255,93,81
+blow up 8 ticks 2 at udoor:256,93,81
+blow up 9 ticks 2 at udoor:257,93,81
+blow up 10 ticks 2 at udoor:258,93,81
+blow right 0 ticks 2 go -2.0 at door:259,104,92
+blow right 1 ticks 2 at door:260,107,92
+blow right 2 ticks 2 at door:261,108,92
+blow right 3 ticks 2 at door:262,110,90
+blow right 4 ticks 2 at door:263,110,90
+blow right 5 ticks 2 at door:264,111,90
+blow right 6 ticks 2 at door:265,111,90
+blow right 7 ticks 2 at door:266,111,90
+blow right 8 ticks 2 at door:267,112,90
+blow right 9 ticks 2 at door:268,112,90
+blow right 10 ticks 2 at door:269,112,90
+blow2 down 0 ticks 2 go -2.0 at door:270,101,95
+blow2 down 1 ticks 2 at door:271,102,96
+blow2 down 2 ticks 2 at door:272,102,98
+blow2 down 3 ticks 2 at door:273,104,98
+blow2 down 4 ticks 2 at door:274,104,99
+blow2 down 5 ticks 2 at door:275,104,99
+blow2 down 6 ticks 2 at door:276,105,100
+blow2 down 7 ticks 2 at door:277,105,100
+blow2 down 8 ticks 2 at door:278,105,100
+blow2 down 9 ticks 2 at door:279,105,100
+blow2 down 10 ticks 2 at door:280,105,100
+blow2 down 11 ticks 2 at door:281,105,100
+blow2 down 12 ticks 4 at door:0,105,100
+blow2 up 0 ticks 2 go -2.0 at udoor:282,94,86
+blow2 up 1 ticks 2 at udoor:283,94,85
+blow2 up 2 ticks 2 at udoor:284,94,83
+blow2 up 3 ticks 2 at udoor:285,94,83
+blow2 up 4 ticks 2 at udoor:286,94,82
+blow2 up 5 ticks 2 at udoor:287,94,82
+blow2 up 6 ticks 2 at udoor:288,93,81
+blow2 up 7 ticks 2 at udoor:289,93,81
+blow2 up 8 ticks 2 at udoor:290,93,81
+blow2 up 9 ticks 2 at udoor:291,93,81
+blow2 up 10 ticks 2 at udoor:257,93,81
+blow2 up 11 ticks 2 at udoor:292,93,81
+blow2 up 12 ticks 4 at udoor:6,93,81
+blow2 right 0 ticks 2 go -3.0 at door:293,101,93
+blow2 right 1 ticks 2 at door:294,104,92
+blow2 right 2 ticks 2 at door:295,107,92
+blow2 right 3 ticks 2 at door:296,109,92
+blow2 right 4 ticks 2 at door:297,110,90
+blow2 right 5 ticks 2 at door:298,110,90
+blow2 right 6 ticks 2 at door:299,111,90
+blow2 right 7 ticks 2 at door:300,111,90
+blow2 right 8 ticks 2 at door:301,111,90
+blow2 right 9 ticks 2 at door:302,112,90
+blow2 right 10 ticks 2 at door:303,112,90
+blow2 right 11 ticks 2 at door:304,112,90
+blow2 right 12 ticks 4 at door:12,112,90
+topple down 0 ticks 2 go -1.0 at door:305,105,100
+topple down 1 ticks 2 at door:306,105,98
+topple down 2 ticks 2 go -1.0 at door:307,105,97
+topple down 3 ticks 2 at door:308,104,95
+topple down 4 ticks 2 at door:309,101,94
+topple down 5 ticks 2 at door:310,98,96
+topple down 6 ticks 2 at door:311,93,108
+topple down 7 ticks 14 hit down at door:312,93,108
+topple down 8 ticks 2 at door:313,93,107
+topple down 9 ticks 2 at door:313,93,106
+topple down 10 ticks 2 at door:313,93,105
+topple down 11 ticks 2 at door:313,93,106
+topple down 12 ticks 2 at door:313,93,107
+topple down 13 ticks 4 at door:313,93,108
+topple down 14 ticks 14 at door:314,93,108
+topple down 15 ticks 6 at door:315,93,108
+topple up 0 ticks 2 go -1.0 at door:316,93,79
+topple up 1 ticks 2 at door:317,93,80
+topple up 2 ticks 2 go -1.0 at door:318,92,82
+topple up 3 ticks 2 at door:319,92,85
+topple up 4 ticks 2 at door:320,91,92
+topple up 5 ticks 2 at door:321,92,104
+topple up 6 ticks 2 at door:322,93,106
+topple up 7 ticks 14 hit down at door:323,93,106
+topple up 8 ticks 2 at door:324,93,105
+topple up 9 ticks 2 at door:324,93,104
+topple up 10 ticks 2 at door:324,93,103
+topple up 11 ticks 2 at door:324,93,104
+topple up 12 ticks 2 at door:324,93,105
+topple up 13 ticks 4 at door:324,93,106
+topple up 14 ticks 14 at door:325,93,106
+topple up 15 ticks 6 at door:326,93,106
+topple right 0 ticks 2 go -1.0 at door:327,112,89
+topple right 1 ticks 2 go -1.0 at door:328,112,89
+topple right 2 ticks 2 go -1.0 at door:329,110,88
+topple right 3 ticks 2 at door:330,107,88
+topple right 4 ticks 2 at door:331,101,88
+topple right 5 ticks 2 at door:332,93,95
+topple right 6 ticks 2 at door:333,89,111
+topple right 7 ticks 14 hit down at door:334,89,111
+topple right 8 ticks 2 at door:335,89,110
+topple right 9 ticks 2 at door:335,89,109
+topple right 10 ticks 2 at door:335,89,108
+topple right 11 ticks 2 at door:335,89,109
+topple right 12 ticks 2 at door:335,89,110
+topple right 13 ticks 4 at door:335,89,111
+topple right 14 ticks 14 at door:336,89,111
+topple right 15 ticks 6 at door:337,89,111
+topple_end down 0 ticks 2 at door:338,93,107
+topple_end down 1 ticks 2 at door:339,94,105
+topple_end down 2 ticks 2 at door:340,96,101
+topple_end down 3 ticks 2 at door:341,97,99
+topple_end down 4 ticks 2 at door:342,98,95
+topple_end down 5 ticks 2 at door:343,100,94
+topple_end down 6 ticks 2 at door:344,101,94
+topple_end down 7 ticks 2 at door:345,102,94
+topple_end down 8 ticks 2 at door:346,104,95
+topple_end down 9 ticks 2 at door:347,105,97
+topple_end down 10 ticks 2 at door:348,105,98
+topple_end down 11 ticks 12 at door:0,105,100
+topple_end up 0 ticks 2 at udoor:349,93,106
+topple_end up 1 ticks 2 at udoor:350,93,107
+topple_end up 2 ticks 2 at udoor:351,92,107
+topple_end up 3 ticks 2 at udoor:352,92,106
+topple_end up 4 ticks 2 at udoor:353,92,104
+topple_end up 5 ticks 2 at udoor:354,91,100
+topple_end up 6 ticks 2 at udoor:355,91,92
+topple_end up 7 ticks 2 at udoor:356,92,87
+topple_end up 8 ticks 2 at udoor:357,92,84
+topple_end up 9 ticks 2 at udoor:358,93,82
+topple_end up 10 ticks 2 at udoor:359,93,80
+topple_end up 11 ticks 12 at udoor:6,93,81
+topple_end right 0 ticks 2 at door:360,88,110
+topple_end right 1 ticks 2 at door:361,88,108
+topple_end right 2 ticks 2 at door:362,89,104
+topple_end right 3 ticks 2 at door:363,90,100
+topple_end right 4 ticks 2 at door:364,93,94
+topple_end right 5 ticks 2 at door:365,96,92
+topple_end right 6 ticks 2 at door:366,101,88
+topple_end right 7 ticks 2 at door:367,105,87
+topple_end right 8 ticks 2 at door:368,108,87
+topple_end right 9 ticks 2 at door:369,110,88
+topple_end right 10 ticks 2 at door:370,112,89
+topple_end right 11 ticks 12 at door:12,112,90
+push_in down 0 ticks 2 at door:0,105,101
+push_in down 1 ticks 2 go 1.0 at door:0,105,100
+push_in down 2 ticks 2 go 1.0 at door:0,105,100
+push_in down 3 ticks 4 go 1.0 at door:0,105,100
+push_in up 0 ticks 2 at udoor:6,93,80
+push_in up 1 ticks 2 go 1.0 at udoor:6,93,81
+push_in up 2 ticks 2 go 1.0 at udoor:6,93,81
+push_in up 3 ticks 4 go 1.0 at udoor:6,93,81
+push_in right 0 ticks 2 at door:12,112,90
+push_in right 1 ticks 2 go 1.0 at door:12,112,90
+push_in right 2 ticks 2 go 1.0 at door:12,112,90
+push_in right 3 ticks 4 go 1.0 at door:12,112,90
+push_end down 0 ticks 2 at door:371,106,104
+push_end down 1 ticks 2 hit shove at door:372,105,103
+push_end down 2 ticks 2 at door:373,106,102
+push_end down 3 ticks 2 at door:374,106,101
+push_end down 4 ticks 2 at door:375,105,101
+push_end down 5 ticks 2 at door:376,105,101
+push_end down 6 ticks 2 at door:377,105,101
+push_end down 7 ticks 2 at door:378,105,101
+push_end down 8 ticks 2 at door:379,105,100
+push_end down 9 ticks 2 at door:380,105,100
+push_end down 10 ticks 2 at door:381,105,100
+push_end down 11 ticks 2 at door:0,105,100
+push_end up 0 ticks 2 at udoor:382,90,77
+push_end up 1 ticks 2 hit shove at udoor:383,92,78
+push_end up 2 ticks 2 at udoor:384,92,79
+push_end up 3 ticks 2 at udoor:385,92,80
+push_end up 4 ticks 2 at udoor:386,93,80
+push_end up 5 ticks 2 at udoor:387,93,80
+push_end up 6 ticks 2 at udoor:388,93,80
+push_end up 7 ticks 2 at udoor:389,93,80
+push_end up 8 ticks 2 at udoor:390,93,81
+push_end up 9 ticks 2 at udoor:391,93,81
+push_end up 10 ticks 2 at udoor:392,93,81
+push_end up 11 ticks 2 at udoor:6,93,81
+push_end right 0 ticks 2 at door:393,117,89
+push_end right 1 ticks 2 hit shove at door:394,115,89
+push_end right 2 ticks 2 at door:395,114,89
+push_end right 3 ticks 2 at door:396,114,90
+push_end right 4 ticks 2 at door:397,113,90
+push_end right 5 ticks 2 at door:398,113,90
+push_end right 6 ticks 2 at door:399,113,90
+push_end right 7 ticks 2 at door:400,112,90
+push_end right 8 ticks 2 at door:401,112,90
+push_end right 9 ticks 2 at door:402,112,90
+push_end right 10 ticks 2 at door:403,112,90
+push_end right 11 ticks 2 at door:12,112,90
+take2 down 0 ticks 2 at udoor:19,92,86
+take2 down 1 ticks 2 at udoor:404,93,86
+take2 down 2 ticks 2 at udoor:405,94,84
+take2 down 3 ticks 2 at udoor:406,98,82
+take2 down 4 ticks 2 at door:407,102,92
+take2 down 5 ticks 2 at door:408,104,98
+take2 down 6 ticks 2 at door:409,105,99
+take2 down 7 ticks 2 at door:0,105,100
+take2 up 0 ticks 2 at door:410,90,113
+take2 up 1 ticks 2 at door:411,87,108
+take2 up 2 ticks 2 at door:412,82,97
+take2 up 3 ticks 2 at door:413,82,86
+take2 up 4 ticks 2 at udoor:414,90,85
+take2 up 5 ticks 2 at udoor:415,93,81
+take2 up 6 ticks 2 at udoor:416,93,80
+take2 up 7 ticks 2 at udoor:6,93,81
+take2 right 0 ticks 2 at udoor:417,66,96
+take2 right 1 ticks 2 at udoor:418,68,93
+take2 right 2 ticks 2 at udoor:419,74,86
+take2 right 3 ticks 2 at udoor:420,82,75
+take2 right 4 ticks 2 at door:421,99,81
+take2 right 5 ticks 2 at door:422,108,87
+take2 right 6 ticks 2 at door:423,112,89
+take2 right 7 ticks 2 at door:12,112,90
+dash down 0 ticks 2 go -1.0 at door:424,104,98
+dash down 1 ticks 2 at door:425,101,94
+dash down 2 ticks 2 go -1.0 at udoor:426,97,92
+dash down 3 ticks 2 at udoor:427,94,89
+dash down 4 ticks 6 at udoor:428,92,87
+dash down 5 ticks 2 at udoor:429,92,87
+dash down 6 ticks 2 go 1.0 at udoor:429,92,87
+dash down 7 ticks 2 go 2.0 at udoor:429,92,87
+dash down 8 ticks 2 go 4.0 at udoor:430,92,88
+dash down 9 ticks 2 go 6.0 at udoor:431,92,102
+dash down 10 ticks 2 go 3.0 at udoor:432,92,103
+dash down 11 ticks 2 go 3.0 at udoor:433,92,105
+dash down 12 ticks 2 go 4.0 at udoor:434,93,106
+dash down 13 ticks 2 go 3.0 at udoor:435,93,107
+dash down 14 ticks 2 go 3.0 at udoor:434,93,106
+dash down 15 ticks 2 go 3.0 at udoor:436,92,104
+dash down 16 ticks 2 go 2.0 at udoor:437,92,103
+dash down 17 ticks 2 go 3.0 at udoor:438,92,103
+dash down 18 ticks 2 go 1.0 at udoor:439,93,108
+dash down 19 ticks 2 go 1.0 at udoor:440,93,111
+dash down 20 ticks 2 at door:441,93,116
+dash down 21 ticks 2 go 1.0 at door:442,93,116
+dash up 0 ticks 2 go -1.0 at udoor:443,93,81
+dash up 1 ticks 2 at udoor:444,93,82
+dash up 2 ticks 2 go -1.0 at door:445,93,83
+dash up 3 ticks 2 at door:446,93,86
+dash up 4 ticks 6 at door:447,94,86
+dash up 5 ticks 2 at door:448,94,86
+dash up 6 ticks 2 go 1.0 at door:448,94,86
+dash up 7 ticks 2 go 2.0 at door:448,94,86
+dash up 8 ticks 2 go 4.0 at door:449,94,86
+dash up 9 ticks 2 go 6.0 at door:450,94,83
+dash up 10 ticks 2 go 3.0 at door:451,94,83
+dash up 11 ticks 2 go 3.0 at door:452,94,83
+dash up 12 ticks 2 go 4.0 at door:453,94,83
+dash up 13 ticks 2 go 3.0 at door:454,94,83
+dash up 14 ticks 2 go 3.0 at door:453,94,83
+dash up 15 ticks 2 go 3.0 at door:455,94,84
+dash up 16 ticks 2 go 2.0 at door:456,94,82
+dash up 17 ticks 2 go 3.0 at door:457,94,83
+dash up 18 ticks 2 go 1.0 at door:454,94,83
+dash up 19 ticks 2 go 1.0 at door:458,93,85
+dash up 20 ticks 2 at door:459,93,87
+dash up 21 ticks 2 go 1.0 at door:460,93,89
+dash right 0 ticks 2 go -1.0 at door:461,110,85
+dash right 1 ticks 2 at door:462,104,78
+dash right 2 ticks 2 go -1.0 at door:463,97,78
+dash right 3 ticks 2 at door:464,91,85
+dash right 4 ticks 6 at door:465,89,88
+dash right 5 ticks 2 at door:466,89,88
+dash right 6 ticks 2 go 1.0 at door:466,89,88
+dash right 7 ticks 2 go 2.0 at door:466,89,88
+dash right 8 ticks 2 go 4.0 at door:467,90,90
+dash right 9 ticks 2 go 6.0 at door:468,94,102
+dash right 10 ticks 2 go 3.0 at door:469,94,103
+dash right 11 ticks 2 go 3.0 at door:470,94,104
+dash right 12 ticks 2 go 4.0 at door:471,94,105
+dash right 13 ticks 2 go 3.0 at door:472,94,106
+dash right 14 ticks 2 go 3.0 at door:471,94,105
+dash right 15 ticks 2 go 3.0 at door:473,93,104
+dash right 16 ticks 2 go 2.0 at door:474,94,103
+dash right 17 ticks 2 go 3.0 at door:475,95,102
+dash right 18 ticks 2 go 1.0 at door:476,94,102
+dash right 19 ticks 2 go 1.0 at door:477,94,102
+dash right 20 ticks 2 at door:478,94,102
+dash right 21 ticks 2 go 1.0 at door:479,94,102
+cdash down 0 ticks 2 go -1.0 at udoor:480,92,86
+cdash down 1 ticks 2 at udoor:481,92,87
+cdash down 2 ticks 2 go -1.0 at udoor:482,92,88
+cdash down 3 ticks 2 at udoor:483,92,87
+cdash down 4 ticks 6 at udoor:428,92,87
+cdash down 5 ticks 2 at udoor:429,92,87
+cdash down 6 ticks 2 go 1.0 at udoor:429,92,87
+cdash down 7 ticks 2 go 2.0 at udoor:429,92,87
+cdash down 8 ticks 2 go 4.0 at udoor:430,92,88
+cdash down 9 ticks 2 go 6.0 at udoor:431,92,102
+cdash down 10 ticks 2 go 3.0 at udoor:432,92,103
+cdash down 11 ticks 2 go 3.0 at udoor:433,92,105
+cdash down 12 ticks 2 go 4.0 at udoor:434,93,106
+cdash down 13 ticks 2 go 3.0 at udoor:435,93,107
+cdash down 14 ticks 2 go 3.0 at udoor:434,93,106
+cdash down 15 ticks 2 go 3.0 at udoor:436,92,104
+cdash down 16 ticks 2 go 2.0 at udoor:437,92,103
+cdash down 17 ticks 2 go 3.0 at udoor:438,92,103
+cdash down 18 ticks 2 go 1.0 at udoor:439,93,108
+cdash down 19 ticks 2 go 1.0 at udoor:440,93,111
+cdash down 20 ticks 2 at door:441,93,116
+cdash down 21 ticks 2 go 1.0 at door:442,93,116
+cdash up 0 ticks 2 go -1.0 at door:484,85,109
+cdash up 1 ticks 2 at door:485,82,103
+cdash up 2 ticks 2 go -1.0 at door:486,90,98
+cdash up 3 ticks 2 at door:487,94,90
+cdash up 4 ticks 6 at door:447,94,86
+cdash up 5 ticks 2 at door:448,94,86
+cdash up 6 ticks 2 go 1.0 at door:448,94,86
+cdash up 7 ticks 2 go 2.0 at door:448,94,86
+cdash up 8 ticks 2 go 4.0 at door:449,94,86
+cdash up 9 ticks 2 go 6.0 at door:450,94,83
+cdash up 10 ticks 2 go 3.0 at door:451,94,83
+cdash up 11 ticks 2 go 3.0 at door:452,94,83
+cdash up 12 ticks 2 go 4.0 at door:453,94,83
+cdash up 13 ticks 2 go 3.0 at door:454,94,83
+cdash up 14 ticks 2 go 3.0 at door:453,94,83
+cdash up 15 ticks 2 go 3.0 at door:455,94,84
+cdash up 16 ticks 2 go 2.0 at door:456,94,82
+cdash up 17 ticks 2 go 3.0 at door:457,94,83
+cdash up 18 ticks 2 go 1.0 at door:454,94,83
+cdash up 19 ticks 2 go 1.0 at door:458,93,85
+cdash up 20 ticks 2 at door:459,93,87
+cdash up 21 ticks 2 go 1.0 at door:488,93,89
+cdash right 0 ticks 2 go -1.0 at udoor:489,66,89
+cdash right 1 ticks 2 at udoor:490,70,75
+cdash right 2 ticks 2 go -1.0 at door:491,78,72
+cdash right 3 ticks 2 at door:492,85,82
+cdash right 4 ticks 6 at door:465,89,88
+cdash right 5 ticks 2 at door:466,89,88
+cdash right 6 ticks 2 go 1.0 at door:466,89,88
+cdash right 7 ticks 2 go 2.0 at door:466,89,88
+cdash right 8 ticks 2 go 4.0 at door:467,90,90
+cdash right 9 ticks 2 go 6.0 at door:468,94,102
+cdash right 10 ticks 2 go 3.0 at door:469,94,103
+cdash right 11 ticks 2 go 3.0 at door:470,94,104
+cdash right 12 ticks 2 go 4.0 at door:471,94,105
+cdash right 13 ticks 2 go 3.0 at door:472,94,106
+cdash right 14 ticks 2 go 3.0 at door:471,94,105
+cdash right 15 ticks 2 go 3.0 at door:473,93,104
+cdash right 16 ticks 2 go 2.0 at door:474,94,103
+cdash right 17 ticks 2 go 3.0 at door:475,95,102
+cdash right 18 ticks 2 go 1.0 at door:476,94,102
+cdash right 19 ticks 2 go 1.0 at door:477,94,102
+cdash right 20 ticks 2 at door:478,94,102
+cdash right 21 ticks 2 go 1.0 at door:479,94,102
+land down 0 ticks 8 at door:442,93,116
+land down 1 ticks 4 at door:493,93,116
+land down 2 ticks 2 at door:494,93,116
+land down 3 ticks 2 at door:495,93,115
+land down 4 ticks 2 at udoor:496,93,111
+land down 5 ticks 2 at udoor:497,93,106
+land down 6 ticks 2 at udoor:498,92,100
+land down 7 ticks 2 at udoor:499,93,99
+land down 8 ticks 2 at udoor:500,94,98
+land down 9 ticks 2 at udoor:501,95,97
+land down 10 ticks 2 at udoor:502,97,95
+land down 11 ticks 2 at door:503,98,95
+land down 12 ticks 2 at door:504,100,96
+land down 13 ticks 2 at door:505,102,97
+land down 14 ticks 2 at door:506,103,98
+land down 15 ticks 2 at door:507,104,99
+land down 16 ticks 2 at door:508,105,99
+land down 17 ticks 4 at door:3,105,100
+land up 0 ticks 8 at door:460,93,89
+land up 1 ticks 4 at door:509,93,89
+land up 2 ticks 2 at door:510,93,88
+land up 3 ticks 2 at door:511,93,87
+land up 4 ticks 2 at door:512,93,85
+land up 5 ticks 2 at door:513,93,83
+land up 6 ticks 2 at door:514,94,83
+land up 7 ticks 2 at door:515,94,83
+land up 8 ticks 2 at door:516,94,82
+land up 9 ticks 2 at door:517,94,82
+land up 10 ticks 2 at door:518,94,82
+land up 11 ticks 2 at udoor:519,94,82
+land up 12 ticks 2 at udoor:520,93,81
+land up 13 ticks 2 at udoor:521,93,81
+land up 14 ticks 2 at udoor:522,93,80
+land up 15 ticks 2 at udoor:523,93,80
+land up 16 ticks 2 at udoor:10,93,80
+land up 17 ticks 4 at udoor:9,93,81
+land right 0 ticks 8 at door:479,94,102
+land right 1 ticks 4 at door:524,94,102
+land right 2 ticks 2 at door:525,94,100
+land right 3 ticks 2 at door:526,94,100
+land right 4 ticks 2 at door:527,94,98
+land right 5 ticks 2 at door:528,93,97
+land right 6 ticks 2 at door:529,94,94
+land right 7 ticks 2 at door:530,95,91
+land right 8 ticks 2 at door:531,96,88
+land right 9 ticks 2 at door:532,97,83
+land right 10 ticks 2 at door:533,99,80
+land right 11 ticks 2 at door:534,101,78
+land right 12 ticks 2 at door:535,103,78
+land right 13 ticks 2 at door:536,106,80
+land right 14 ticks 2 at door:537,109,83
+land right 15 ticks 2 at door:538,110,86
+land right 16 ticks 2 at door:539,112,89
+land right 17 ticks 4 at door:15,112,90
+round right 0 ticks 2 at door:12,112,90
+round right 1 ticks 2 at door:540,112,94
+round right 2 ticks 2 at door:541,111,98
+round right 3 ticks 2 at door:542,109,100
+round right 4 ticks 2 at door:0,105,100
+round right 5 ticks 2 at door:543,97,99
+round right 6 ticks 2 at door:544,90,97
+round right 7 ticks 2 at door:545,85,94
+round right 8 ticks 2 at door:546,82,90
+round right 9 ticks 2 at udoor:547,87,86
+round right 10 ticks 2 at udoor:548,88,83
+round right 11 ticks 2 at udoor:549,89,81
+round right 12 ticks 2 at udoor:550,93,82
+round right 13 ticks 2 at udoor:551,100,82
+round right 14 ticks 2 at udoor:552,107,83
+round right 15 ticks 2 at udoor:553,116,86

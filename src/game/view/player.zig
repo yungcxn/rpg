@@ -61,6 +61,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
 
     if (game.worn.soul.shown()) |soul| sorted.add_keyed(soul, cull.bottom(soul));
     rewind.add(sorted, &game.worn.rewind, look.draw_t);
+    view_form.add_field(sorted, game);
     if (shown) {
         const body = player_carry.body(
             &game.player,

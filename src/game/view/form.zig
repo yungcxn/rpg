@@ -7,8 +7,9 @@ const Sorted = @import("engine:Sorted.zig");
 const fight_form = @import("../fight/form.zig");
 const layout = @import("engine:shader/layout.zig");
 
-// the drawing file of each form: add (its sprites beside the drawn body, every form each frame)
-// and light (its light on the world, every form each frame; null: none)
+// the drawing file of each form: add (its sprites beside the drawn body, every form each frame),
+// add_field (what lies and flies apart from him, if it has any) and light (its light on the world,
+// every form each frame; null: none)
 const files = std.EnumArray(fight_form.Id, type).init(.{
     .human = @import("form/plain.zig"),
     .wolf = @import("form/wolf.zig"),
@@ -16,6 +17,7 @@ const files = std.EnumArray(fight_form.Id, type).init(.{
     .vampire = @import("form/vampire.zig"),
     .pirate = @import("form/pirate.zig"),
     .alien = @import("form/plain.zig"),
+    .zombie = @import("form/zombie.zig"),
 });
 
 /// every form's sprites beside the drawn `body` whose feet sort at `feet_key`, in roster order
@@ -28,6 +30,14 @@ pub fn add(
 ) void {
     inline for (comptime std.enums.values(fight_form.Id)) |form| {
         files.get(form).add(sorted, game, draw_t, body, feet_key);
+    }
+}
+
+/// what the forms leave on the field, drawn on while the player himself blinks or is under water
+pub fn add_field(sorted: *Sorted, game: *const Game) void {
+    inline for (comptime std.enums.values(fight_form.Id)) |form| {
+        const file = files.get(form);
+        if (@hasDecl(file, "add_field")) file.add_field(sorted, game);
     }
 }
 

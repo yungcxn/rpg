@@ -53,6 +53,8 @@ const Rise = @import("system/player/Rise.zig");
 const SystemFormWolfChange = @import("system/form/wolf/Change.zig");
 const CyborgChange = @import("system/form/cyborg/Change.zig");
 const Word = @import("system/form/wolf/Word.zig");
+const Lurch = @import("system/form/zombie/Lurch.zig");
+const Crows = @import("system/form/zombie/Crows.zig");
 const listener = @import("system/world/listener.zig");
 const menus = @import("system/menus.zig");
 const spun = @import("system/weapon/spun.zig");
@@ -165,6 +167,8 @@ rise: Rise = .{},
 change: SystemFormWolfChange = .{},
 cyborg_change: CyborgChange = .{},
 word: Word = .{},
+lurch: Lurch = .{},
+crows: Crows = .{},
 ring: FxRing = .{},
 numbers: Numbers = .{},
 combo: Combo = .{},
@@ -271,9 +275,9 @@ pub fn init() Game {
 // every hand thing for play and tests, no toast for them
 fn dev_items(self: *Game) void {
     const all = [_]game_item.Id{
-        .moon_ring,    .plated_ring, .lantern,     .blood_ring,
-        .salt_ring,    .star_ring,   .fire_scroll, .thunder_scroll,
-        .hands_scroll,
+        .moon_ring,      .plated_ring,  .lantern,    .blood_ring,
+        .salt_ring,      .star_ring,    .thorn_ring, .fire_scroll,
+        .thunder_scroll, .hands_scroll,
     };
     for (all) |id| _ = self.inventory.add(id, 1);
     for (class.all_blades) |weapon| self.inventory.own(weapon);
@@ -312,6 +316,8 @@ pub fn respawn(self: *Game) void {
     self.boots.reset();
     self.change.reset();
     self.cyborg_change.reset();
+    self.lurch.reset();
+    self.crows.reset();
     self.sounds.insert(.respawn);
 }
 
@@ -580,6 +586,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     self.player.hats.levels = self.skilltree.hats;
     self.player.beast.held.levels = self.skilltree.beast_levels();
     self.player.alien.held.levels = self.skilltree.alien;
+    self.player.zombie.held.levels = self.skilltree.zombie;
     card_worn.roll_out(scene, input.press);
     self.player.update(input, &self.solid);
     card_worn.after_update(scene);
@@ -613,7 +620,9 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         const feet = self.player.feet_middle();
         const behind = system_fx_particle.behind_roll(&self.player);
         system_fx_particle.kick_up_ground(&self.parts, .of(&self.counters), feet, behind, 0.7, 3);
-    } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
+    } else if (self.player.mode == .roll and !self.player.shape().falls and
+        self.player.mode_ticks % roll_kick_ticks == 0)
+    {
         const feet = self.player.feet_middle();
         const behind = system_fx_particle.behind_roll(&self.player);
         system_fx_particle.kick_up_ground(&self.parts, .of(&self.counters), feet, behind, 0.5, 1);
@@ -673,6 +682,8 @@ fn step_weapons(self: *Game) void {
     self.rise.step(scene);
     self.change.step(scene);
     self.cyborg_change.step(scene);
+    self.lurch.step(scene, &self.runs.knocks);
+    self.crows.step(scene);
     fight_shot.step(scene);
     var drops: [Status.capacity]Status.Drop = undefined;
     for (self.statuses.tick(&drops)) |drop| {

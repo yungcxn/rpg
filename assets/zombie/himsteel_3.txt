@@ -1,0 +1,397 @@
+body 0 584 0 14 17
+body 1 861 19 5 5
+body 2 434 0 15 17
+body 3 598 0 14 17
+body 4 449 0 15 17
+body 5 547 19 19 12
+body 6 831 19 6 5
+body 7 566 19 19 12
+body 8 68 0 14 18
+body 9 811 0 15 16
+body 10 826 0 15 16
+body 11 841 0 15 16
+body 12 856 0 15 16
+body 13 890 19 5 4
+body 14 82 0 14 18
+body 15 96 0 14 18
+body 16 464 0 15 17
+body 17 612 0 14 17
+body 18 110 0 14 18
+body 19 124 0 14 18
+body 20 479 0 15 17
+body 21 871 0 15 16
+body 22 886 0 15 16
+body 23 759 19 19 11
+body 24 224 19 19 13
+body 25 243 19 19 13
+body 26 262 19 19 13
+body 27 281 19 19 13
+body 28 778 19 19 11
+body 29 585 19 19 12
+body 30 604 19 19 12
+body 31 138 0 14 18
+body 32 900 19 5 3
+body 33 236 0 13 18
+body 34 908 19 3 2
+body 35 249 0 13 18
+body 36 905 19 3 3
+body 37 895 19 5 4
+body 38 901 0 15 16
+body 39 667 0 16 16
+body 40 84 19 15 15
+body 41 699 19 20 11
+body 42 467 19 20 12
+body 43 916 0 15 16
+body 44 931 0 15 16
+body 45 494 0 15 17
+body 46 509 0 15 17
+body 47 524 0 15 17
+body 48 539 0 15 17
+body 49 946 0 15 16
+body 50 262 0 13 18
+body 51 275 0 13 18
+body 52 0 0 13 19
+body 53 13 0 13 19
+body 54 26 0 12 19
+body 55 288 0 13 18
+body 56 405 0 12 18
+body 57 301 0 13 18
+body 58 314 0 13 18
+body 59 626 0 14 17
+body 60 152 0 14 18
+body 61 327 0 13 18
+body 62 340 0 13 18
+body 63 353 0 13 18
+body 64 166 0 14 18
+body 65 99 19 15 15
+body 66 683 0 16 16
+body 67 699 0 16 16
+body 68 715 0 16 16
+body 69 52 19 16 15
+body 70 731 0 16 16
+body 71 68 19 16 15
+body 72 18 19 17 15
+body 73 300 19 19 13
+body 74 319 19 19 13
+body 75 338 19 19 13
+body 76 395 19 18 13
+body 77 413 19 18 13
+body 78 431 19 18 13
+body 79 357 19 19 13
+body 80 487 19 20 12
+body 81 507 19 20 12
+body 82 527 19 20 12
+body 83 719 19 20 11
+body 84 739 19 20 11
+body 85 204 19 20 13
+body 86 837 19 6 5
+body 87 114 19 18 14
+body 88 816 19 6 6
+body 89 417 0 17 17
+body 90 886 19 4 5
+body 91 38 0 15 18
+body 92 827 19 4 6
+body 93 366 0 13 18
+body 94 379 0 13 18
+body 95 654 0 13 17
+body 96 180 0 14 18
+body 97 35 19 17 15
+body 98 747 0 16 16
+body 99 763 0 16 16
+body 100 961 0 15 16
+body 101 53 0 15 18
+body 102 822 19 5 6
+body 103 779 0 16 16
+body 104 866 19 5 5
+body 105 795 0 16 16
+body 106 871 19 5 5
+body 107 132 19 18 14
+body 108 876 19 5 5
+body 109 0 19 18 15
+body 110 881 19 5 5
+body 111 150 19 18 14
+body 112 843 19 6 5
+body 113 168 19 18 14
+body 114 186 19 18 14
+body 115 849 19 6 5
+body 116 449 19 18 13
+body 117 855 19 6 5
+body 118 376 19 19 13
+body 119 392 0 13 18
+body 120 194 0 14 18
+body 121 208 0 14 18
+body 122 222 0 14 18
+body 123 640 0 14 17
+body 124 976 0 15 16
+body 125 991 0 15 16
+body 126 1006 0 15 16
+body 127 554 0 15 17
+body 128 569 0 15 17
+body 129 623 19 19 12
+body 130 642 19 19 12
+body 131 661 19 19 12
+body 132 797 19 19 11
+body 133 680 19 19 12
+idle down 0 ticks 72 wrist 97,120 ankle 108,123 at usteel:0,106,98 steel:1,102,116
+idle down 1 ticks 18 wrist 97,120 ankle 108,123 at usteel:0,106,99 steel:1,102,117
+idle down 2 ticks 36 wrist 97,120 ankle 108,123 at usteel:2,106,99 steel:1,102,117
+idle down 3 ticks 18 wrist 97,120 ankle 108,123 at usteel:2,106,98 steel:1,102,116
+idle up 0 ticks 72 wrist 111,120 ankle 100,123 at steel:3,88,98
+idle up 1 ticks 18 wrist 111,120 ankle 100,123 at steel:3,88,99
+idle up 2 ticks 36 wrist 111,120 ankle 100,123 at steel:4,87,99
+idle up 3 ticks 18 wrist 111,120 ankle 100,123 at steel:4,87,98
+idle right 0 ticks 72 wrist 101,120 ankle 104,123 at usteel:5,83,107 steel:6,107,117
+idle right 1 ticks 18 wrist 101,120 ankle 104,123 at usteel:5,83,108 steel:6,107,118
+idle right 2 ticks 36 wrist 101,120 ankle 104,123 at usteel:7,83,109 steel:6,107,118
+idle right 3 ticks 18 wrist 101,120 ankle 104,123 at usteel:7,83,108 steel:6,107,117
+walk down 0 ticks 2 wrist 97,120 ankle 107,122 go 1.0 at usteel:8,106,97 steel:1,102,116
+walk down 1 ticks 2 wrist 97,120 ankle 107,121 go 2.0 at usteel:0,106,98 steel:1,102,116
+walk down 2 ticks 2 wrist 97,120 ankle 107,121 go 2.0 at usteel:0,106,98 steel:1,102,116
+walk down 3 ticks 2 wrist 97,120 ankle 107,123 go 2.0 at usteel:9,106,99 steel:1,102,116
+walk down 4 ticks 2 wrist 97,120 ankle 107,124 go 2.0 at usteel:10,106,99 steel:1,102,116
+walk down 5 ticks 2 wrist 97,121 ankle 107,125 go 2.0 at usteel:11,106,101 steel:1,102,118
+walk down 6 ticks 2 wrist 97,121 ankle 107,125 go 1.0 at usteel:12,106,101 steel:1,102,118
+walk down 7 ticks 2 wrist 97,121 ankle 107,124 go 2.0 at usteel:0,106,100 steel:13,102,119
+walk down 8 ticks 2 wrist 97,121 ankle 107,124 go 1.0 at usteel:0,106,100 steel:13,102,119
+walk down 9 ticks 2 wrist 97,121 ankle 107,123 go 2.0 at usteel:14,106,99 steel:1,102,118
+walk down 10 ticks 2 wrist 97,120 ankle 107,123 go 1.0 at usteel:15,106,97 steel:1,102,116
+walk down 11 ticks 2 wrist 97,120 ankle 107,122 go 2.0 at usteel:15,106,97 steel:1,102,116
+walk up 0 ticks 2 wrist 111,120 ankle 107,122 go 1.0 at steel:16,87,98
+walk up 1 ticks 2 wrist 111,120 ankle 107,123 go 2.0 at steel:3,88,98
+walk up 2 ticks 2 wrist 111,120 ankle 107,124 go 2.0 at steel:3,88,98
+walk up 3 ticks 2 wrist 111,120 ankle 107,124 go 2.0 at steel:17,88,98
+walk up 4 ticks 2 wrist 111,120 ankle 107,125 go 2.0 at steel:18,88,97
+walk up 5 ticks 2 wrist 111,121 ankle 107,125 go 2.0 at steel:19,88,98
+walk up 6 ticks 2 wrist 111,121 ankle 107,125 go 1.0 at steel:17,88,98
+walk up 7 ticks 2 wrist 111,121 ankle 107,124 go 2.0 at steel:3,88,98
+walk up 8 ticks 2 wrist 111,121 ankle 107,124 go 1.0 at steel:3,88,98
+walk up 9 ticks 2 wrist 111,121 ankle 107,124 go 2.0 at steel:20,87,99
+walk up 10 ticks 2 wrist 111,120 ankle 107,123 go 1.0 at steel:21,87,99
+walk up 11 ticks 2 wrist 111,120 ankle 107,123 go 2.0 at steel:22,87,99
+walk right 0 ticks 2 wrist 100,120 ankle 99,123 go 1.0 at usteel:23,84,109 steel:6,108,118
+walk right 1 ticks 2 wrist 100,120 ankle 100,122 go 2.0 at usteel:5,84,108 steel:6,108,118
+walk right 2 ticks 2 wrist 100,120 ankle 103,122 go 2.0 at usteel:5,84,108 steel:6,108,118
+walk right 3 ticks 2 wrist 101,121 ankle 107,122 go 2.0 at usteel:24,84,107 steel:6,108,118
+walk right 4 ticks 2 wrist 101,121 ankle 110,123 go 2.0 at usteel:25,84,107 steel:6,108,118
+walk right 5 ticks 2 wrist 102,121 ankle 109,123 go 2.0 at usteel:26,84,107 steel:6,108,118
+walk right 6 ticks 2 wrist 102,121 ankle 108,123 go 1.0 at usteel:27,84,107 steel:6,108,118
+walk right 7 ticks 2 wrist 102,121 ankle 106,123 go 2.0 at usteel:5,84,108 steel:6,108,118
+walk right 8 ticks 2 wrist 102,121 ankle 105,123 go 1.0 at usteel:5,84,108 steel:6,108,118
+walk right 9 ticks 2 wrist 101,120 ankle 103,123 go 2.0 at usteel:28,84,109 steel:6,108,118
+walk right 10 ticks 2 wrist 100,120 ankle 102,123 go 1.0 at usteel:29,84,109 steel:6,108,118
+walk right 11 ticks 2 wrist 100,120 ankle 100,123 go 2.0 at usteel:30,84,109 steel:6,108,118
+run down 0 ticks 2 wrist 97,121 ankle 107,123 go 3.0 at usteel:0,106,101
+run down 1 ticks 2 wrist 97,122 ankle 107,122 go 3.0 at usteel:0,106,102
+run down 2 ticks 2 wrist 97,122 ankle 107,121 go 3.0 at usteel:31,106,101 steel:32,102,122
+run down 3 ticks 2 wrist 97,122 ankle 107,120 go 3.0 at usteel:33,106,100 steel:34,103,123
+run down 4 ticks 2 wrist 97,121 ankle 107,121 go 3.0 at usteel:35,106,99
+run down 5 ticks 2 wrist 97,121 ankle 107,123 go 4.0 at usteel:35,106,99
+run down 6 ticks 2 wrist 97,122 ankle 107,125 go 3.0 at usteel:33,106,100 steel:36,103,122
+run down 7 ticks 2 wrist 97,122 ankle 107,126 go 3.0 at usteel:31,106,101 steel:37,102,121
+run down 8 ticks 2 wrist 97,122 ankle 107,125 go 3.0 at usteel:0,106,102
+run up 0 ticks 2 wrist 112,115 ankle 107,122 go 3.0 at steel:3,88,98
+run up 1 ticks 2 wrist 112,115 ankle 107,120 go 3.0 at steel:3,88,99
+run up 2 ticks 2 wrist 112,116 ankle 107,121 go 3.0 at steel:38,87,100
+run up 3 ticks 2 wrist 112,115 ankle 107,121 go 3.0 at steel:39,86,100
+run up 4 ticks 2 wrist 112,115 ankle 107,123 go 3.0 at steel:40,86,100
+run up 5 ticks 2 wrist 112,114 ankle 107,124 go 4.0 at steel:40,86,100
+run up 6 ticks 2 wrist 111,114 ankle 107,125 go 3.0 at steel:39,86,100
+run up 7 ticks 2 wrist 111,114 ankle 107,125 go 3.0 at steel:38,87,100
+run up 8 ticks 2 wrist 111,114 ankle 107,124 go 3.0 at steel:3,88,99
+run right 0 ticks 2 wrist 100,117 ankle 104,123 go 3.0 at usteel:5,85,108 steel:6,109,118
+run right 1 ticks 2 wrist 100,117 ankle 100,123 go 3.0 at usteel:5,85,109 steel:6,109,119
+run right 2 ticks 2 wrist 101,116 ankle 97,123 go 3.0 at usteel:29,85,110 steel:6,109,119
+run right 3 ticks 2 wrist 101,115 ankle 98,123 go 3.0 at usteel:41,84,111 steel:6,109,119
+run right 4 ticks 2 wrist 100,115 ankle 102,122 go 3.0 at usteel:42,84,110 steel:6,109,118
+run right 5 ticks 2 wrist 100,115 ankle 106,122 go 4.0 at usteel:42,84,110 steel:6,109,118
+run right 6 ticks 2 wrist 99,116 ankle 110,123 go 3.0 at usteel:41,84,111 steel:6,109,119
+run right 7 ticks 2 wrist 99,117 ankle 111,123 go 3.0 at usteel:29,85,110 steel:6,109,119
+run right 8 ticks 2 wrist 99,117 ankle 108,123 go 3.0 at usteel:5,85,109 steel:6,109,119
+dash down 0 ticks 2 wrist 95,117 ankle 106,123 go -1.0 at usteel:0,106,99 steel:1,102,117
+dash down 1 ticks 2 wrist 95,117 ankle 107,123 at usteel:43,106,100 steel:1,102,117
+dash down 2 ticks 2 wrist 95,116 ankle 107,123 go -1.0 at usteel:44,106,100 steel:1,102,117
+dash down 3 ticks 2 wrist 95,116 ankle 107,123 at usteel:45,106,100 steel:1,102,117
+dash down 4 ticks 2 wrist 95,116 ankle 107,123 at usteel:46,106,100 steel:1,102,117
+dash down 5 ticks 4 wrist 95,116 ankle 107,123 at usteel:47,106,100 steel:1,102,117
+dash down 6 ticks 2 wrist 95,116 ankle 107,123 at usteel:48,106,100 steel:1,102,117
+dash down 7 ticks 2 wrist 95,116 ankle 107,124 go 1.0 at usteel:49,106,100 steel:1,102,117
+dash down 8 ticks 2 wrist 96,116 ankle 107,124 go 2.0 at usteel:0,106,100 steel:1,102,118
+dash down 9 ticks 2 wrist 96,117 ankle 107,124 go 4.0 at usteel:8,106,100 steel:1,102,119
+dash down 10 ticks 2 wrist 97,122 ankle 107,125 go 6.0 at usteel:50,106,100
+dash down 11 ticks 2 wrist 97,122 ankle 107,124 go 3.0 at usteel:51,106,101
+dash down 12 ticks 2 wrist 97,122 ankle 107,123 go 3.0 at usteel:52,106,100
+dash down 13 ticks 2 wrist 97,123 ankle 107,122 go 4.0 at usteel:53,106,101
+dash down 14 ticks 2 wrist 97,123 ankle 107,120 go 3.0 at usteel:54,106,101
+dash down 15 ticks 2 wrist 97,123 ankle 107,122 go 3.0 at usteel:53,106,101
+dash down 16 ticks 2 wrist 97,122 ankle 107,123 go 3.0 at usteel:52,106,100
+dash down 17 ticks 2 wrist 97,122 ankle 107,124 go 2.0 at usteel:51,106,101
+dash down 18 ticks 2 wrist 97,122 ankle 107,125 go 3.0 at usteel:50,106,100
+dash down 19 ticks 2 wrist 97,119 ankle 107,123 go 1.0 at usteel:55,106,101
+dash down 20 ticks 2 wrist 97,120 ankle 107,120 go 1.0 at steel:56,107,103
+dash down 21 ticks 2 wrist 96,121 ankle 107,118 at steel:57,106,104
+dash down 22 ticks 2 wrist 96,122 ankle 107,115 go 1.0 hit lands at steel:58,106,104
+dash up 0 ticks 2 wrist 112,118 ankle 106,123 go -1.0 at steel:3,88,99
+dash up 1 ticks 2 wrist 112,117 ankle 107,123 at steel:59,88,100
+dash up 2 ticks 2 wrist 112,117 ankle 107,123 go -1.0 at steel:60,88,100
+dash up 3 ticks 2 wrist 112,117 ankle 107,123 at steel:61,89,100
+dash up 4 ticks 2 wrist 112,117 ankle 107,123 at steel:62,89,100
+dash up 5 ticks 4 wrist 112,117 ankle 107,123 at steel:63,89,100
+dash up 6 ticks 2 wrist 112,117 ankle 107,123 at steel:62,89,100
+dash up 7 ticks 2 wrist 112,117 ankle 107,123 go 1.0 at steel:64,88,100
+dash up 8 ticks 2 wrist 112,116 ankle 107,124 go 2.0 at steel:3,88,100
+dash up 9 ticks 2 wrist 113,116 ankle 107,124 go 4.0 at steel:16,87,99
+dash up 10 ticks 2 wrist 113,116 ankle 107,124 go 6.0 at steel:65,86,100
+dash up 11 ticks 2 wrist 113,116 ankle 107,124 go 3.0 at steel:66,85,100
+dash up 12 ticks 2 wrist 113,116 ankle 107,123 go 3.0 at steel:67,85,101
+dash up 13 ticks 2 wrist 113,116 ankle 107,122 go 4.0 at steel:68,85,101
+dash up 14 ticks 2 wrist 113,117 ankle 107,121 go 3.0 at steel:69,85,102
+dash up 15 ticks 2 wrist 113,116 ankle 107,122 go 3.0 at steel:68,85,101
+dash up 16 ticks 2 wrist 113,116 ankle 107,123 go 3.0 at steel:67,85,101
+dash up 17 ticks 2 wrist 113,116 ankle 107,124 go 2.0 at steel:66,85,100
+dash up 18 ticks 2 wrist 113,116 ankle 107,124 go 3.0 at steel:65,86,100
+dash up 19 ticks 2 wrist 112,114 ankle 107,125 go 1.0 at steel:70,85,101
+dash up 20 ticks 2 wrist 112,112 ankle 108,125 go 1.0 at steel:68,85,101
+dash up 21 ticks 2 wrist 111,112 ankle 108,125 at steel:71,85,103
+dash up 22 ticks 2 wrist 112,112 ankle 108,125 go 1.0 hit lands at steel:72,84,104
+dash right 0 ticks 2 wrist 99,119 ankle 106,123 go -1.0 at usteel:73,83,107 steel:6,107,118
+dash right 1 ticks 2 wrist 98,119 ankle 107,123 at usteel:74,82,107 steel:6,106,118
+dash right 2 ticks 2 wrist 98,118 ankle 107,123 go -1.0 at usteel:75,82,108 steel:6,106,119
+dash right 3 ticks 2 wrist 98,118 ankle 107,123 at usteel:76,83,108 steel:6,106,119
+dash right 4 ticks 4 wrist 97,118 ankle 107,123 at usteel:77,83,108 steel:6,106,119
+dash right 5 ticks 2 wrist 97,118 ankle 107,123 at usteel:78,83,108 steel:6,106,119
+dash right 6 ticks 2 wrist 97,118 ankle 107,123 at usteel:77,83,108 steel:6,106,119
+dash right 7 ticks 2 wrist 98,117 ankle 107,123 go 1.0 at usteel:75,82,108 steel:6,106,119
+dash right 8 ticks 2 wrist 98,117 ankle 107,123 go 2.0 at usteel:79,83,108 steel:6,107,119
+dash right 9 ticks 2 wrist 99,116 ankle 106,123 go 4.0 at usteel:28,83,110 steel:6,108,119
+dash right 10 ticks 2 wrist 99,115 ankle 106,122 go 6.0 at usteel:80,84,111 steel:6,110,119
+dash right 11 ticks 2 wrist 100,115 ankle 103,123 go 3.0 at usteel:81,84,111 steel:6,110,119
+dash right 12 ticks 2 wrist 100,114 ankle 100,123 go 3.0 at usteel:82,84,111 steel:6,110,119
+dash right 13 ticks 2 wrist 101,114 ankle 98,123 go 4.0 at usteel:83,84,113 steel:6,110,120
+dash right 14 ticks 2 wrist 101,114 ankle 95,123 go 3.0 at usteel:84,84,113 steel:6,110,120
+dash right 15 ticks 2 wrist 101,114 ankle 98,123 go 3.0 at usteel:83,84,113 steel:6,110,120
+dash right 16 ticks 2 wrist 100,114 ankle 100,123 go 3.0 at usteel:82,84,111 steel:6,110,119
+dash right 17 ticks 2 wrist 100,115 ankle 103,123 go 2.0 at usteel:81,84,111 steel:6,110,119
+dash right 18 ticks 2 wrist 99,115 ankle 106,122 go 3.0 at usteel:80,84,111 steel:6,110,119
+dash right 19 ticks 2 wrist 102,114 ankle 106,123 go 1.0 at usteel:85,84,108 steel:86,109,120
+dash right 20 ticks 2 wrist 104,114 ankle 106,123 go 1.0 at usteel:87,87,105 steel:88,109,120
+dash right 21 ticks 2 wrist 104,121 ankle 106,123 at usteel:89,88,103 steel:90,109,121
+dash right 22 ticks 2 wrist 108,121 ankle 106,123 go 1.0 hit lands at usteel:91,90,100 steel:92,107,120
+land down 0 ticks 12 wrist 96,122 ankle 107,115 at steel:58,106,104
+land down 1 ticks 2 wrist 95,122 ankle 107,116 at steel:93,106,104
+land down 2 ticks 2 wrist 96,122 ankle 107,117 at steel:94,106,104
+land down 3 ticks 2 wrist 96,121 ankle 108,119 at usteel:95,106,104
+land down 4 ticks 2 wrist 95,121 ankle 108,121 at usteel:96,106,103
+land down 5 ticks 2 wrist 95,121 ankle 108,122 at usteel:0,106,104
+land down 6 ticks 2 wrist 95,121 ankle 108,122 at usteel:0,106,104 steel:32,102,124
+land down 7 ticks 2 wrist 95,120 ankle 108,122 at usteel:0,106,104 steel:32,102,124
+land down 8 ticks 2 wrist 95,120 ankle 108,123 at usteel:0,106,103 steel:13,102,122
+land down 9 ticks 2 wrist 96,119 ankle 108,123 at usteel:0,106,102 steel:32,102,122
+land down 10 ticks 2 wrist 96,119 ankle 107,123 at usteel:0,106,102 steel:13,102,121
+land down 11 ticks 2 wrist 96,119 ankle 107,123 at usteel:0,106,101 steel:13,102,120
+land down 12 ticks 4 wrist 97,122 ankle 107,123 at usteel:0,106,101 steel:1,102,119
+land down 13 ticks 2 wrist 97,121 ankle 107,123 at usteel:0,106,99 steel:13,102,118
+land down 14 ticks 2 wrist 97,121 ankle 106,123 at usteel:0,106,99 steel:1,102,117
+land down 15 ticks 2 wrist 97,120 ankle 106,123 at usteel:0,106,98 steel:1,102,116
+land down 16 ticks 2 wrist 97,120 ankle 108,123 at usteel:0,106,98 steel:1,102,116
+land up 0 ticks 12 wrist 112,112 ankle 108,125 at steel:72,84,104
+land up 1 ticks 2 wrist 112,112 ankle 108,125 at steel:97,84,104
+land up 2 ticks 2 wrist 111,112 ankle 108,125 at steel:98,85,103
+land up 3 ticks 2 wrist 111,113 ankle 108,125 at steel:99,86,102
+land up 4 ticks 2 wrist 111,114 ankle 108,125 at steel:100,87,102
+land up 5 ticks 2 wrist 111,115 ankle 108,124 at steel:3,88,101
+land up 6 ticks 4 wrist 112,116 ankle 108,124 at steel:3,88,101
+land up 7 ticks 2 wrist 112,116 ankle 108,124 at steel:3,88,100
+land up 8 ticks 2 wrist 112,117 ankle 108,124 at steel:3,88,100
+land up 9 ticks 2 wrist 112,117 ankle 107,124 at steel:3,88,100
+land up 10 ticks 2 wrist 112,118 ankle 107,123 at steel:3,88,99
+land up 11 ticks 4 wrist 111,122 ankle 107,123 at steel:3,88,100
+land up 12 ticks 2 wrist 111,121 ankle 107,123 at steel:3,88,99
+land up 13 ticks 2 wrist 111,121 ankle 106,123 at steel:3,88,99
+land up 14 ticks 2 wrist 111,120 ankle 106,123 at steel:3,88,98
+land up 15 ticks 2 wrist 111,120 ankle 100,123 at steel:3,88,98
+land right 0 ticks 12 wrist 108,121 ankle 106,123 at usteel:91,90,100 steel:92,107,120
+land right 1 ticks 2 wrist 107,122 ankle 106,123 at usteel:101,90,100 steel:102,107,120
+land right 2 ticks 2 wrist 107,122 ankle 106,123 at usteel:103,88,103 steel:104,107,121
+land right 3 ticks 2 wrist 107,123 ankle 106,123 at usteel:105,89,103 steel:106,108,121
+land right 4 ticks 2 wrist 106,123 ankle 107,123 at usteel:107,87,106 steel:108,109,121
+land right 5 ticks 2 wrist 106,123 ankle 107,123 at usteel:109,86,107 steel:110,109,121
+land right 6 ticks 2 wrist 106,123 ankle 107,123 at usteel:111,86,108 steel:112,109,121
+land right 7 ticks 2 wrist 105,123 ankle 107,123 at usteel:113,86,108 steel:112,109,121
+land right 8 ticks 2 wrist 104,122 ankle 107,123 at usteel:114,85,107 steel:115,108,120
+land right 9 ticks 2 wrist 103,122 ankle 106,123 at usteel:116,85,109 steel:117,108,120
+land right 10 ticks 2 wrist 102,121 ankle 106,123 at usteel:118,84,109 steel:6,108,120
+land right 11 ticks 2 wrist 101,121 ankle 106,123 at usteel:5,84,109 steel:6,108,119
+land right 12 ticks 4 wrist 102,122 ankle 104,123 at usteel:5,83,109 steel:6,107,119
+land right 13 ticks 4 wrist 101,121 ankle 104,123 at usteel:5,83,108 steel:6,107,118
+land right 14 ticks 4 wrist 101,120 ankle 104,123 at usteel:5,83,107 steel:6,107,117
+halt down 0 ticks 2 wrist 97,117 ankle 107,125 go 4.0 at usteel:0,106,102 steel:32,102,122
+halt down 1 ticks 4 wrist 97,118 ankle 107,125 go 1.0 at usteel:0,106,103 steel:32,102,123
+halt down 2 ticks 2 wrist 97,118 ankle 107,125 at usteel:0,106,102 steel:32,102,122
+halt down 3 ticks 2 wrist 96,118 ankle 107,125 at usteel:0,106,102 steel:13,102,121
+halt down 4 ticks 2 wrist 95,118 ankle 107,125 go 1.0 at usteel:0,106,100 steel:1,102,118
+halt down 5 ticks 6 wrist 95,118 ankle 107,124 at usteel:0,106,100 steel:1,102,118
+halt down 6 ticks 2 wrist 95,118 ankle 107,124 at usteel:0,106,99 steel:1,102,117
+halt down 7 ticks 2 wrist 95,118 ankle 106,124 at usteel:0,106,99 steel:1,102,117
+halt down 8 ticks 2 wrist 96,118 ankle 106,123 at usteel:0,106,98 steel:1,102,116
+halt down 9 ticks 2 wrist 97,120 ankle 108,123 at usteel:0,106,98 steel:1,102,116
+halt up 0 ticks 2 wrist 112,118 ankle 107,122 go 4.0 at steel:3,88,99
+halt up 1 ticks 4 wrist 112,117 ankle 107,122 go 1.0 at steel:3,88,100
+halt up 2 ticks 4 wrist 112,118 ankle 107,122 at steel:3,88,100
+halt up 3 ticks 4 wrist 112,119 ankle 107,122 go 1.0 at steel:3,88,100
+halt up 4 ticks 2 wrist 112,120 ankle 107,122 at steel:3,88,100
+halt up 5 ticks 2 wrist 112,119 ankle 107,123 at steel:3,88,100
+halt up 6 ticks 2 wrist 112,119 ankle 107,123 at steel:3,88,99
+halt up 7 ticks 2 wrist 112,119 ankle 106,123 at steel:3,88,99
+halt up 8 ticks 2 wrist 112,118 ankle 106,123 at steel:3,88,98
+halt up 9 ticks 2 wrist 111,120 ankle 100,123 at steel:3,88,98
+halt right 0 ticks 2 wrist 102,117 ankle 110,123 go 4.0 at usteel:5,85,109 steel:6,109,119
+halt right 1 ticks 6 wrist 102,119 ankle 110,123 go 1.0 at usteel:5,85,110 steel:6,109,120
+halt right 2 ticks 2 wrist 101,119 ankle 109,123 at usteel:5,84,110 steel:6,108,120
+halt right 3 ticks 2 wrist 100,119 ankle 108,123 go 1.0 at usteel:5,83,109 steel:6,107,119
+halt right 4 ticks 2 wrist 100,120 ankle 107,123 at usteel:5,83,109 steel:6,107,119
+halt right 5 ticks 2 wrist 99,120 ankle 107,123 at usteel:5,83,109 steel:6,107,119
+halt right 6 ticks 2 wrist 100,120 ankle 107,123 at usteel:5,83,109 steel:6,107,119
+halt right 7 ticks 2 wrist 100,120 ankle 107,123 at usteel:5,83,108 steel:6,107,118
+halt right 8 ticks 2 wrist 100,120 ankle 106,123 at usteel:5,83,108 steel:6,107,118
+halt right 9 ticks 2 wrist 101,120 ankle 106,123 at usteel:5,83,107 steel:6,107,117
+halt right 10 ticks 2 wrist 101,120 ankle 104,123 at usteel:5,83,107 steel:6,107,117
+hurt down 0 ticks 4 wrist 97,121 ankle 108,123 at usteel:2,106,100 steel:1,102,118
+hurt down 1 ticks 18 wrist 97,120 ankle 108,123 at usteel:2,106,98 steel:1,102,116
+hurt down 2 ticks 2 wrist 97,120 ankle 108,123 at usteel:0,106,98 steel:1,102,116
+hurt up 0 ticks 4 wrist 111,121 ankle 100,123 at steel:4,87,100
+hurt up 1 ticks 18 wrist 111,120 ankle 100,123 at steel:4,87,98
+hurt up 2 ticks 2 wrist 111,120 ankle 100,123 at steel:3,88,98
+hurt right 0 ticks 2 wrist 100,121 ankle 104,123 at usteel:7,83,110 steel:6,107,119
+hurt right 1 ticks 2 wrist 101,121 ankle 104,123 at usteel:7,83,110 steel:6,107,119
+hurt right 2 ticks 18 wrist 101,120 ankle 104,123 at usteel:7,83,108 steel:6,107,117
+hurt right 3 ticks 2 wrist 101,120 ankle 104,123 at usteel:5,83,107 steel:6,107,117
+tired down 0 ticks 6 wrist 95,120 ankle 108,123 at usteel:119,106,102 steel:32,102,123
+tired down 1 ticks 6 wrist 95,120 ankle 108,123 at usteel:120,106,102 steel:32,102,123
+tired down 2 ticks 6 wrist 95,120 ankle 108,123 at usteel:121,106,102 steel:32,102,123
+tired down 3 ticks 6 wrist 95,120 ankle 108,123 at usteel:122,106,100 steel:13,102,120
+tired down 4 ticks 6 wrist 95,120 ankle 108,123 at usteel:123,106,101 steel:13,102,120
+tired down 5 ticks 18 wrist 95,120 ankle 108,123 at usteel:0,106,101 steel:13,102,120
+tired down 6 ticks 6 wrist 95,120 ankle 108,123 at usteel:123,106,101 steel:13,102,120
+tired down 7 ticks 6 wrist 95,120 ankle 108,123 at usteel:122,106,100 steel:13,102,120
+tired down 8 ticks 6 wrist 95,120 ankle 108,123 at usteel:121,106,102 steel:32,102,123
+tired down 9 ticks 6 wrist 95,120 ankle 108,123 at usteel:120,106,102 steel:32,102,123
+tired up 0 ticks 6 wrist 113,120 ankle 100,123 at steel:124,87,101
+tired up 1 ticks 6 wrist 113,120 ankle 100,123 at steel:125,87,101
+tired up 2 ticks 6 wrist 113,120 ankle 100,123 at steel:126,87,101
+tired up 3 ticks 6 wrist 113,120 ankle 100,123 at steel:127,87,99
+tired up 4 ticks 6 wrist 113,120 ankle 100,123 at steel:128,87,99
+tired up 5 ticks 18 wrist 113,120 ankle 100,123 at steel:3,88,99
+tired up 6 ticks 6 wrist 113,120 ankle 100,123 at steel:128,87,99
+tired up 7 ticks 6 wrist 113,120 ankle 100,123 at steel:127,87,99
+tired up 8 ticks 6 wrist 113,120 ankle 100,123 at steel:126,87,101
+tired up 9 ticks 6 wrist 113,120 ankle 100,123 at steel:125,87,101
+tired right 0 ticks 6 wrist 106,123 ankle 107,123 at usteel:129,84,111 steel:6,108,120
+tired right 1 ticks 6 wrist 106,124 ankle 107,123 at usteel:130,84,111 steel:6,108,120
+tired right 2 ticks 6 wrist 106,124 ankle 107,123 at usteel:131,84,111 steel:6,108,120
+tired right 3 ticks 6 wrist 106,123 ankle 107,123 at usteel:132,84,110 steel:6,108,119
+tired right 4 ticks 6 wrist 106,123 ankle 107,123 at usteel:133,84,109 steel:6,108,119
+tired right 5 ticks 18 wrist 106,123 ankle 107,123 at usteel:5,84,109 steel:6,108,119
+tired right 6 ticks 6 wrist 106,123 ankle 107,123 at usteel:133,84,109 steel:6,108,119
+tired right 7 ticks 6 wrist 106,123 ankle 107,123 at usteel:132,84,110 steel:6,108,119
+tired right 8 ticks 6 wrist 106,124 ankle 107,123 at usteel:131,84,111 steel:6,108,120
+tired right 9 ticks 6 wrist 106,124 ankle 107,123 at usteel:130,84,111 steel:6,108,120

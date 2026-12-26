@@ -1,5 +1,6 @@
 # comet_moves.py: the blows of comet.py. a chain is a generator of its own (a_chain, b_chain, c_chain and the held ones), so the fights and the big foe use the same blows; the heavies are lunge() and shove() of leap_moves.py as they are
 from comet_light import *
+PULL = R(hip=(-4, 1), chest=(-3, 4), head=(-1, 4), wing=.6, tail=.4, fn=(6, 0), ff=(9, 0), hn=(1, 0), hf=(-2, 0))
 REAR = R(hip=(-3, 3), chest=(-7, -8), head=(-8, -9), wing=.8, tail=.5, fn=(4, 9), ff=(8, 13), hn=(1, 0), hf=(-2, 0))
 DOWN_ = R(hip=(4, -2), chest=(10, 6), head=(10, 9), wing=-.7, tail=.2, fn=(9, 0), ff=(12, 0), hn=(-4, 0), hf=(-7, 0))
 DIG = R(hip=(-3, -3), chest=(1, 9), head=(3, 12), wing=-.5, tail=.9, fn=(3, 0), ff=(7, 0), hn=(-3, 0), hf=(1, 0))
@@ -14,36 +15,37 @@ live = lambda F: [f for f in F if not f.hidden]
 mid = lambda F: sum(f.x for f in live(F)) / max(1, len(live(F)))
 def fell(c, f, way, side, fast=1.): c.scripts.append(after(1, once(lambda: thrown(c, f, way, side, 5, fast))))
 def bitten(c, J, F, vx=0, up=0, kill=False, vy=0):   # all who stand between the great jaws, when they shut
-    J.shut(); c.jolt = 1 + J.L; J.open = .36 if any(f.big for f in live(F)) else J.open        # a big one is too thick: they stay stuck in it
+    J.shut(); c.jolt = 1 + J.L; J.open = .42 if any(f.big for f in live(F)) else J.open        # a big one is too thick: they stay stuck in it
     for i, f in enumerate(live(F)):
-        if abs(f.x - J.x) <= J.R * .62 + 5 and abs(f.y - J.y) < 13: f.hit(vx, vy, up, 26, size=1.1); slashmark(c, f, 84, 9); kill and fell(c, f, 1 if f.x >= J.x else -1, -1 if i % 2 else 1, .8)
+        if abs(f.x - J.x) <= J.R * .52 + 5 and abs(f.y - J.y) < 13: f.hit(vx, vy, up, 26, size=1.1); kill and fell(c, f, 1 if f.x >= J.x else -1, -1 if i % 2 else 1, .8)
 def a_first(c, me, e, F, L, kill=False):             # from above: he rears, throws his neck down on it; a frame later the great ones shut on the same spot
-    strip.tap('light'); f = me.f; J = Jaws(c, me.x + 22 * f, e.y + 1, 22, L, 0, f); J.back = True; x, _ = aim(me, DOWN_, e); x0 = J.x
-    def g(i): u = (i + 1) / 7; J.grow(u); J.x = lerp(x0, e.x + 5 * f, u ** 2); J.up = lerp(22, e.high + 3, u)
-    yield from to(me, REAR, 7, 1, x=me.x - 3 * f, how='both', hold=.8, fn=g); alight(me); yield from to(me, DOWN_, 2, 1, x=x, how='into'); torn_turf(c, me.x + 10 * f, me.y + 1, f, .5, L); yield from close(c, me, e, .5, vx=.2, n=1); J.x = e.x + 5 * f
-    bitten(c, J, F, .5 * f, kill=kill); yield; yield; yield from to(me, {**DOWN_, 'chest': (7, 3), 'head': (6, 2)}, 3, .3, how='both'); J.end(); alight(me, False)
+    strip.tap('light'); f = me.f; J = Jaws(c, me.x + 34 * f, e.y + 1, 20, L, 0, f); x, _ = aim(me, DOWN_, e); x0 = J.x
+    def g(i): u = (i + 1) / 7; J.grow(u); J.x = lerp(x0, e.x + 7 * f, u ** 2); J.up = lerp(20, e.high * .5 + 4, u); J.open = u * .8
+    yield from to(me, REAR, 7, 1, x=me.x - 3 * f, how='both', hold=.8, fn=g); alight(me); yield from to(me, DOWN_, 2, 1, x=x, how='into'); torn_turf(c, me.x + 10 * f, me.y + 1, f, .5, L); yield from close(c, me, e, .5, vx=.2, n=1); J.x = e.x + 7 * f; J.back = True
+    yield from to(me, PULL, 3, .5, x=min(x * f, (e.x - (36 + J.R * .4) * f) * f) * f, how='out', fn=lambda i: J.grow((.9, 1, 1)[i]))
+    bitten(c, J, F, .5 * f, kill=kill); yield; yield; yield; yield from to(me, {**PULL, 'head': (2, 1)}, 2, .3, how='both'); J.end(); alight(me, False)
 def a_second(c, me, e, F, L):                        # out of the ground under them: he digs his jaws in and rips up, they are bitten upward
-    strip.tap('light'); f = me.f; X = mid(F); J = Jaws(c, X, e.y + 3, 9, L, 78, f, 1.05); x, _ = aim(me, DIG, e, -3)
-    yield from to(me, DIG, 6, .5, x=x, how='both', hold=.8, fn=lambda i: J.grow((i + 1) / 6)); alight(me); torn_turf(c, me.x + 16 * f, me.y + 2, f, .9, L); yield from to(me, RIP, 2, .2, x=x + 2 * f, how='into'); e.hit(.4 * f, 0, 1, 24, size=.6); yield
-    bitten(c, J, F, .3 * f, 2.6); yield; yield; yield from to(me, {**RIP, 'head': (3, -4)}, 3, .4); J.end(); alight(me, False)
+    strip.tap('light'); f = me.f; X = mid(F); J = Jaws(c, X + 3 * f, e.y + 3, 4, L, 82, f, 1.); J.floor = 4; x, _ = aim(me, DIG, e, 25)
+    yield from to(me, DIG, 6, .5, x=x, how='both', hold=.8, fn=lambda i: (J.grow((i + 1) / 6), setattr(J, 'up', 1 + i))); alight(me); torn_turf(c, J.x - 8 * f, J.y + 2, -f, .9, L); torn_turf(c, J.x + 8 * f, J.y + 2, f, .9, L); J.up = 11; yield from to(me, RIP, 3, .2, x=x + 2 * f, how='into', fn=lambda i: setattr(J, 'up', 13 + 2 * i))
+    J.up = 20; bitten(c, J, F, .3 * f, 2.6); yield; J.up = 23; yield; J.up = 24; yield; yield from to(me, {**RIP, 'head': (3, -4)}, 3, .4); J.end(); alight(me, False)
 def a_third(c, me, F, L, gather=6, kill=True):       # he goes through them, out of the open mouth between its fangs, and it shuts behind him
-    strip.tap('light'); f = me.f; X = mid(F); y = me.y; J = Jaws(c, X - 4 * f, y + 1, 13, L, 0, f, 1.32); yield from to(me, LOW, gather, .6, how='both', hold=1, fn=lambda i: J.grow((i + 1) / gather)); alight(me); takeoff(c, me)
-    yield from lunge(c, me, max(24, min(176, X + (38 + J.R * .45) * f)), 7, F, me.coated, me.tail_ + 14, 4, wreck=False, last=SKID)
+    strip.tap('light'); f = me.f; X = mid(F); y = me.y; J = Jaws(c, X + 2 * f, y + 1, 9, L, 0, f, 1.06); yield from to(me, LOW, gather, .6, how='both', hold=1, fn=lambda i: J.grow((i + 1) / gather)); alight(me); takeoff(c, me)
+    yield from lunge(c, me, max(24, min(176, X + (47 + J.R * .55) * f)), 7, F, me.coated, me.tail_ + 14, 4, wreck=False, last=SKID)
     for q in live(F): q.vx *= .1; q.vy *= .2; q.lift = q.vu = 0
-    torn_turf(c, me.x + 8 * f, me.y + 1, f, 1, L, 1.4); alight(me, False); J.x = mid(F) if live(F) else J.x; bitten(c, J, F, kill=kill and L < 3); yield from to(me, SKID, 5, .4, lift=0, x=me.x + 4 * f)
+    torn_turf(c, me.x + 8 * f, me.y + 1, f, 1, L, 1.4); alight(me, False); J.x = mid(F) + 2 * f if live(F) else J.x; bitten(c, J, F, kill=kill and L < 3); yield from to(me, SKID, 5, .4, lift=0, x=me.x + 4 * f)
     if L == 3: yield from again(c, J, F, kill)
     J.end()
 def again(c, J, F, kill=True):                       # 3: it opens once more by itself, and shuts
     for v in (.35, .7, .9, .95): J.open = v; yield
     bitten(c, J, F, kill=kill); yield; yield; yield
 def a_wait(c, me, F, L, dx, close_=None):            # held: he creeps, they open round him and wait
-    strip.press('light'); J = Jaws(c, me.x + 14 * me.f, me.y + 1, 13, L, 0, me.f, 1.25); J.dim = 1.; J.back = True; n = c.t
-    def at(sc, t): J.gone is None and J.shut_ is None and (J.grow(min(1, (t - n) / 26)), setattr(J, 'open', (.25 + .75 * min(1, (t - n) / 26)) * (.93 + .07 * math.sin(t * .4))), setattr(J, 'x', me.x + (16 + 4 * L) * me.f), setattr(J, 'dim', max(.2, 1 - (t - n) / 34)))
+    strip.press('light'); J = Jaws(c, me.x + 40 * me.f, me.y + 1, 9, L, 0, me.f, 1.04); J.dim = 1.; far = 31 + .45 * J.R; n = c.t
+    def at(sc, t): J.gone is None and J.shut_ is None and (J.grow(min(1, (t - n) / 26)), setattr(J, 'open', (.25 + .75 * min(1, (t - n) / 26)) * (.93 + .07 * math.sin(t * .4))), setattr(J, 'x', me.x + far * me.f), setattr(J, 'dim', max(.2, 1 - (t - n) / 34)))
     c.each.append(at); strip.stick(me.f); yield from me.go(dx, hold=CREEP, speed=.6, turn=False); strip.stick(); me.m = CREEP(dict(gait.REST), 0); me.calm = False
     for i in range(36):
-        if live(F) and max(abs(q.x - me.x) for q in live(F)) < 20 + 4 * L + J.R * .6: break
+        if live(F) and max(abs(q.x - J.x) for q in live(F)) < J.R * .36: break
         me.m = CREEP(dict(gait.REST), i); me.p = None; yield
-    strip.let('light'); alight(me); J.dim = 0.; J.x = mid(F); q = min(live(F), key=lambda q: abs(q.x - me.x)); [setattr(z, 'way', None) for z in F]; x, _ = aim(me, DOWN_, q); yield from to(me, DOWN_, 2, 1, x=x, how='into'); yield from close(c, me, q, .5, vx=0, n=1); bitten(c, J, F, kill=L < 3); yield; yield; yield
+    strip.let('light'); alight(me); J.dim = 0.; J.x = mid(F); q = min(live(F), key=lambda q: abs(q.x - me.x)); [setattr(z, 'way', None) for z in F]; J.x = mid(F) + 2 * me.f; yield from to(me, DOWN_, 2, .1, x=me.x - 3 * me.f, how='into'); bitten(c, J, F, kill=L < 3); yield; yield; yield
     if L == 3: yield from again(c, J, F)
     alight(me, False); J.end()
 def a_chain(c, me, F, L, kill=True):
@@ -74,8 +76,8 @@ def lines(c, X, Y, L, F):                            # 3: it shoots back out alo
         def d(sc, t, w=w, t0=c.t, end=end):
             k = t - t0
             if k > 9: return
-            a, b = max(0, k - 3) / 7 * end, min(1, (k + 1) / 4) * end; P = [(w * lerp(a, b, i / 6), 1.6 * math.sin(i * 2 + t), .7 + 2.8 * (i / 6) * (1 - k / 11), .5 + .1 * i, w * lerp(a, b, (i + 1) / 6), 1.6 * math.sin(i * 2 + 2 + t), .7 + 2.8 * (i + 1) / 6 * (1 - k / 11), .6 + .1 * i) for i in range(6)]
-            sc.put(Cell(under_(flame(P, t, 4, 'WWsor', .8, (-w * 2, .5), 2.4), 'w'), True), X, Y, lift=9, shadow=False, z=.5)
+            a, b = max(0, k - 3) / 7 * end, min(1, (k + 1) / 4) * end; P = [(w * lerp(a, b, i / 6), 1.2 * math.sin(i * 1.3 + t)) for i in range(7)]
+            sc.put(Cell(brush(P, 3.4, t, 4, LINE[3], .8, 1.1, 0, .8), True), X, Y, lift=9, shadow=False, z=.5)
         c.each.append(d)
         for q in hit: c.scripts.append(after(4, burning(c, q, 9))); c.scripts.append(after(15, once(lambda q=q, w=w: thrown(c, q, w, -1))))
     yield from wait(4)
@@ -88,7 +90,7 @@ def fall(c, me, x, y, high, n, F, L, k, times, kill=False, roll=False, near_=17)
     f = me.f; torn_turf(c, me.x - 6 * f, me.y + 1, -f, .5 + .3 * k, L); alight(me); me.hold = 0
     def g(i):
         u = (i + 1) / n
-        if roll: v = ease01(max(0, min(1, (u - .28) / .72))); me.roll = 360 * v; me.arc = (200 + 192 * v, 30 + 150 * v, 26 + 2 * L, 2.6 + 1.1 * L, 0) if u > .3 else None
+        if roll: v = ease01(max(0, min(1, (u - .28) / .72))); me.roll = 360 * v; me.arc = (200 + 192 * v, 30 + 150 * v, 26 + 2 * L, L, 0) if u > .3 else None
     K = [(.3, OFF, .5), (.55, TURN, .8), (1, PLOUGH, .5)] if roll else [(.22, OFF, .5), (.5, TUCK, .8), (.8, DIVE, 1), (1, BITE, .3)]
     yield from leap(me, x, y, high, n, K, 0, g); me.roll = 0; X = me.x + (21 if roll else 17) * f; c.jolt = 2
     for i, q in enumerate(live(F)):

@@ -1,0 +1,161 @@
+fist down 0 fire -7 12 9
+fist down 0 fire -3 11 13
+fist down 0 fire 1 12 7
+fist down 1 fire -7 18 9
+fist down 1 fire -3 17 13
+fist down 1 fire 1 18 7
+fist down 2 fire -7 18 9
+fist down 2 fire -3 17 13
+fist down 2 fire 1 18 7
+fist down 3 fire -7 18 9
+fist down 3 fire -3 17 13
+fist down 3 fire 1 18 7
+fist down 4 fire -7 18 9
+fist down 4 fire -3 17 13
+fist down 4 fire 1 18 7
+fist down 5 fire -7 17 9
+fist down 5 fire -3 16 13
+fist down 5 fire 1 17 7
+fist down 6 fire -6 15 9
+fist down 6 fire -2 14 13
+fist down 6 fire 2 15 7
+fist down 7 fire -7 12 9
+fist down 7 fire -3 11 13
+fist down 7 fire 1 12 7
+fist down 8 fire -7 8 9
+fist down 8 fire -3 7 13
+fist down 8 fire 1 8 7
+fist up 0 fire 5 -27 9
+fist up 0 fire 9 -28 13
+fist up 0 fire 13 -27 7
+fist up 1 fire 5 -33 9
+fist up 1 fire 9 -34 13
+fist up 1 fire 13 -33 7
+fist up 2 fire 5 -33 9
+fist up 2 fire 9 -34 13
+fist up 2 fire 13 -33 7
+fist up 3 fire 5 -33 9
+fist up 3 fire 9 -34 13
+fist up 3 fire 13 -33 7
+fist up 4 fire 5 -33 9
+fist up 4 fire 9 -34 13
+fist up 4 fire 13 -33 7
+fist up 5 fire 5 -32 9
+fist up 5 fire 9 -33 13
+fist up 5 fire 13 -32 7
+fist up 6 fire 6 -30 9
+fist up 6 fire 10 -31 13
+fist up 6 fire 14 -30 7
+fist up 7 fire 5 -27 9
+fist up 7 fire 9 -28 13
+fist up 7 fire 13 -27 7
+fist up 8 fire 5 -23 9
+fist up 8 fire 9 -24 13
+fist up 8 fire 13 -23 7
+fist right 0 fire 26 -9 9
+fist right 0 fire 30 -10 13
+fist right 0 fire 34 -9 7
+fist right 1 fire 35 -9 9
+fist right 1 fire 39 -10 13
+fist right 1 fire 43 -9 7
+fist right 2 fire 35 -9 9
+fist right 2 fire 39 -10 13
+fist right 2 fire 43 -9 7
+fist right 3 fire 35 -9 9
+fist right 3 fire 39 -10 13
+fist right 3 fire 43 -9 7
+fist right 4 fire 35 -9 9
+fist right 4 fire 39 -10 13
+fist right 4 fire 43 -9 7
+fist right 5 fire 33 -9 9
+fist right 5 fire 37 -10 13
+fist right 5 fire 41 -9 7
+fist right 6 fire 31 -9 9
+fist right 6 fire 35 -10 13
+fist right 6 fire 39 -9 7
+fist right 7 fire 26 -9 9
+fist right 7 fire 30 -10 13
+fist right 7 fire 34 -9 7
+fist right 8 fire 21 -9 9
+fist right 8 fire 25 -10 13
+fist right 8 fire 29 -9 7
+burnt0 right 0 fire 1 -1 12 0 70
+burnt0 right 0 fire 2 2 9 1 55
+burnt1 down 0 fire 3 -1 12 0 70
+burnt1 down 0 fire -3 4 11 1 68
+burnt1 down 0 fire -1 -6 8 2 66
+burnt1 down 0 fire 7 4 10 3 64
+burnt1 down 0 fire -10 1 8 0 59
+burnt1 down 0 fire 7 -7 10 1 57
+burnt1 down 0 fire 0 9 9 2 55
+burnt1 down 0 fire -9 -7 9 3 53
+burnt1 down 0 fire 13 1 9 0 47
+burnt1 down 0 fire -11 7 11 1 45
+burnt1 down 0 fire 2 -12 11 2 43
+burnt1 up 0 fire 3 -1 12 0 70
+burnt1 up 0 fire -3 4 11 1 68
+burnt1 up 0 fire -1 -6 8 2 66
+burnt1 up 0 fire 7 4 10 3 64
+burnt1 up 0 fire -10 1 8 0 59
+burnt1 up 0 fire 7 -7 10 1 57
+burnt1 up 0 fire 0 9 9 2 55
+burnt1 up 0 fire -9 -7 9 3 53
+burnt1 up 0 fire 13 1 9 0 47
+burnt1 up 0 fire -11 7 11 1 45
+burnt1 up 0 fire 2 -12 11 2 43
+burnt1 right 0 fire 5 -1 12 0 70
+burnt1 right 0 fire -4 3 11 1 68
+burnt1 right 0 fire -2 -4 8 2 66
+burnt1 right 0 fire 10 3 10 3 64
+burnt1 right 0 fire -14 1 8 0 59
+burnt1 right 0 fire 10 -5 10 1 57
+burnt1 right 0 fire 0 7 9 2 55
+burnt1 right 0 fire -13 -6 9 3 53
+burnt1 right 0 fire 19 1 9 0 47
+burnt1 right 0 fire -16 6 11 1 45
+burnt1 right 0 fire 3 -9 11 2 43
+burnt2 down 0 fire 3 2 9 0 70
+burnt2 down 0 fire -7 0 9 1 69
+burnt2 down 0 fire 6 -5 9 2 68
+burnt2 down 0 fire -1 9 11 3 67
+burnt2 down 0 fire -7 -8 11 0 62
+burnt2 down 0 fire 13 2 8 1 61
+burnt2 down 0 fire -12 7 11 2 59
+burnt2 down 0 fire 4 -12 11 3 58
+burnt2 down 0 fire 8 12 10 0 53
+burnt2 down 0 fire -16 -5 10 1 52
+burnt2 down 0 fire 17 -6 9 2 51
+burnt2 down 0 fire -8 14 11 3 50
+burnt2 down 0 fire -6 -15 7 0 45
+burnt2 down 0 fire 18 8 10 1 44
+burnt2 down 0 fire -21 4 8 2 43
+burnt2 up 0 fire 3 2 9 0 70
+burnt2 up 0 fire -7 0 9 1 69
+burnt2 up 0 fire 6 -5 9 2 68
+burnt2 up 0 fire -1 9 11 3 67
+burnt2 up 0 fire -7 -8 11 0 62
+burnt2 up 0 fire 13 2 8 1 61
+burnt2 up 0 fire -12 7 11 2 59
+burnt2 up 0 fire 4 -12 11 3 58
+burnt2 up 0 fire 8 12 10 0 53
+burnt2 up 0 fire -16 -5 10 1 52
+burnt2 up 0 fire 17 -6 9 2 51
+burnt2 up 0 fire -8 14 11 3 50
+burnt2 up 0 fire -6 -15 7 0 45
+burnt2 up 0 fire 18 8 10 1 44
+burnt2 up 0 fire -21 4 8 2 43
+burnt2 right 0 fire 4 2 9 0 70
+burnt2 right 0 fire -10 0 9 1 69
+burnt2 right 0 fire 9 -4 9 2 68
+burnt2 right 0 fire -1 7 11 3 67
+burnt2 right 0 fire -11 -6 11 0 62
+burnt2 right 0 fire 19 1 8 1 61
+burnt2 right 0 fire -17 5 11 2 59
+burnt2 right 0 fire 5 -10 11 3 58
+burnt2 right 0 fire 12 9 10 0 53
+burnt2 right 0 fire -24 -4 10 1 52
+burnt2 right 0 fire 24 -5 9 2 51
+burnt2 right 0 fire -11 11 11 3 50
+burnt2 right 0 fire -9 -12 7 0 45
+burnt2 right 0 fire 27 6 10 1 44
+burnt2 right 0 fire -31 3 8 2 43

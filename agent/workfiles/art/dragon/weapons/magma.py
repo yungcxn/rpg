@@ -10,7 +10,7 @@ def shape_ball(L):                                  # flight, landing, toes, ski
         for i in range((0, 12, 24)[L - 1]): s.add(b.x + s.rnd.uniform(-1.5, 1.5), b.y, 2, r * s.rnd.uniform(.22, .42), (-1.3, .3, 1.6, -.5)[i % 4] * s.rnd.uniform(.7, 1.1), 0, (4.2, 4.6, 5.4)[L - 1] * (.76, 1, .64, .88)[i % 4] * (1 - i * .018), 1, i // 5)
     def g(): Ball(c, 22, 78, 24, 118, 76, 15, 8, r, land, seed=2); yield from wait(66); Ball(c, 22, 78, 24, 118, 76, 17, 20, r * 1.25, again, seed=5); yield from wait(150)
     c.run(g(), n=204); c.sc._close(); return c.sc.frames[:204]
-SCENES = dict(shape_ball=shape_ball); LEVELS = dict(**{k + '_' + s: (2,) for k in ('light', 'heavy') for s in 'abc'}, pose_a=(2,), pose_b=(2,), pose_c=(2,))
+SCENES = dict(shape_ball=shape_ball); LEVELS = dict(**{k + '_' + s: (l,) for k, l in (('big', 2), ('fight', 3)) for s in 'abc'}, pose_a=(2,), pose_b=(2,), pose_c=(2,))
 from magma_look import *
 from magma_play import meet
 def him(L, set_, x=70, y=88): c = Stage(); c.me = Melted(c, x, y, L, set_); return c, c.me
@@ -22,7 +22,7 @@ def arms(set_):
             a = me.falls.open
             for i in range(n): me.falls.open = lerp(a, v, EASE['both']((i + 1) / n)); yield
         def g():
-            if me.falls: me.falls.open = .75
+            if me.falls: me.falls.open = .75; me.falls.turn = 105
             strip.say('he stands'); yield from me.stand(24); strip.say('he walks'); strip.stick(1); set_ == 'c' and c.go(spread(.1, 9)); yield from me.go(26); strip.stick(); set_ == 'c' and c.go(spread(.75, 12)); yield from me.settle(8); strip.say('seen from the front'); yield from me.turn('down', 3); yield from me.stand(18); yield from me.turn('left', 3); strip.stick(-1); set_ == 'c' and c.go(spread(.1, 6)); yield from me.go(-26); strip.stick(); set_ == 'c' and c.go(spread(.75, 8)); yield from me.turn('right', 2); yield from me.stand(20 if set_ == 'b' else 6)
         return film(c, g(), 130)
     return f
@@ -95,5 +95,5 @@ def pose_c(L):                                      # it got narrow: he stands b
     c.run(g(), n=90); c.sc._close(); return c.sc.frames[:90]
 SCENES = {**SCENES, 'shape_lake': shape_lake, 'shape_ridge': shape_ridge, 'shape_clap': shape_clap, 'shape_sheet': shape_sheet, 'shape_lump': shape_lump, 'pose_a': pose_a, 'pose_b': pose_b, 'pose_c': pose_c, **{'arms_' + s: arms(s) for s in 'abc'}}
 
-import magma_play
-SCENES.update(magma_play.SCENES)
+import magma_play, magma_fights
+SCENES.update(magma_play.SCENES); SCENES.update(magma_fights.SCENES)

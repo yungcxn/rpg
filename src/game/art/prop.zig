@@ -30,6 +30,8 @@ pub const items = struct {
     pub const salt_ring = cell.at(191, 45);
     // shortcut: the moon ring's picture, until his own is picked (alien-morph)
     pub const star_ring = moon_ring;
+    // shortcut: the moon ring's picture, until his own is picked (zombie-morph)
+    pub const thorn_ring = moon_ring;
     pub const thunder_scroll = cell.at(9, 47);
     pub const fire_scroll = cell.at(10, 47);
     pub const hands_scroll = cell.at(11, 47);

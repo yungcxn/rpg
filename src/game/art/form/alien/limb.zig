@@ -4,7 +4,7 @@ const std = @import("std");
 const palette = @import("palette");
 const trig = @import("engine:trig.zig");
 const number = @import("../../base/number.zig");
-const Shape = @import("Shape.zig");
+const AlienShape = @import("Shape.zig");
 
 const mix = number.mix;
 
@@ -220,7 +220,7 @@ const Curve = struct {
 
 // `root` px thick where it begins, `end` where it ends, its tones across it
 fn tentacle(
-    shape: *Shape,
+    shape: *AlienShape,
     curve: *const Curve,
     root: f64,
     end: f64,
@@ -247,7 +247,7 @@ fn tentacle(
 }
 
 /// arm `j` along `way` at `frame` of his clock
-pub fn draw_arm(shape: *Shape, way: *const Arm.Way, level: u2, frame: u32, j: u8) void {
+pub fn draw_arm(shape: *AlienShape, way: *const Arm.Way, level: u2, frame: u32, j: u8) void {
     const look = &looks[level - 1];
     var down: Arm.Way = undefined;
     var long: f64 = 0;
@@ -271,7 +271,7 @@ pub fn draw_arm(shape: *Shape, way: *const Arm.Way, level: u2, frame: u32, j: u8
     shape.outline(.ink);
 }
 
-fn hooks(shape: *Shape, curve: *const Curve, look: *const Look) void {
+fn hooks(shape: *AlienShape, curve: *const Curve, look: *const Look) void {
     const count = float(curve.n);
     var i = number.count_of(count * 0.3);
     while (i + 3 < curve.n) : (i += look.hooks_apart) {
@@ -286,7 +286,7 @@ fn hooks(shape: *Shape, curve: *const Curve, look: *const Look) void {
 }
 
 // the end is split, two claws of bone
-fn claws(shape: *Shape, curve: *const Curve) void {
+fn claws(shape: *AlienShape, curve: *const Curve) void {
     const end = curve.at[curve.n - 1];
     const before = curve.at[curve.n -| 6];
     const ahead = trig.atan2(end[1] - before[1], end[0] - before[0]);
@@ -299,7 +299,7 @@ fn claws(shape: *Shape, curve: *const Curve) void {
 }
 
 // a coal sits in the end
-fn coal(shape: *Shape, curve: *const Curve, level: u2, frame: u32, j: u8) void {
+fn coal(shape: *AlienShape, curve: *const Curve, level: u2, frame: u32, j: u8) void {
     if (curve.n <= 6) return;
     const under = curve.at[curve.n - 4];
     shape.put_at(under[0], under[1], .red);
@@ -311,7 +311,7 @@ fn coal(shape: *Shape, curve: *const Curve, level: u2, frame: u32, j: u8) void {
 }
 
 // it glows from inside: beads run out to the end, the end is a coal
-fn glow(shape: *Shape, curve: *const Curve, frame: u32, j: u8) void {
+fn glow(shape: *AlienShape, curve: *const Curve, frame: u32, j: u8) void {
     const count = float(curve.n);
     for (0..2) |bead| {
         const turns = float(frame) / 38 + float(bead) / 2 + float(j) * 0.29;
@@ -337,7 +337,7 @@ fn glow(shape: *Shape, curve: *const Curve, frame: u32, j: u8) void {
     }
 }
 
-pub fn draw_leg(shape: *Shape, of: *const Leg, level: u2, ground: Ground) void {
+pub fn draw_leg(shape: *AlienShape, of: *const Leg, level: u2, ground: Ground) void {
     const look = &looks[level - 1];
     const ring = ground.ring;
     const in_ring = ring > 0;
@@ -375,14 +375,14 @@ pub fn draw_leg(shape: *Shape, of: *const Leg, level: u2, ground: Ground) void {
 }
 
 // bone at the knee, as his arms have
-fn thorn(shape: *Shape, curve: *const Curve, out: i32) void {
+fn thorn(shape: *AlienShape, curve: *const Curve, out: i32) void {
     const at = curve.at[whole(usize, float(curve.n) * 0.42)];
     for ([_][2]i32{ .{ 2, 1 }, .{ 3, 1 }, .{ 4, 2 } }) |bone| {
         shape.put(px(at[0]) + out * bone[0], px(at[1]) - bone[1], .snow);
     }
 }
 
-fn heat(shape: *Shape, curve: *const Curve, from: f64) void {
+fn heat(shape: *AlienShape, curve: *const Curve, from: f64) void {
     const count = float(curve.n);
     for (curve.places(), 0..) |at, i| {
         const k = float(i);
@@ -403,7 +403,7 @@ pub const seen_frames = smear_frames + 2;
 
 /// the arm smears itself: seen again where it was, thinner and darker each time, and its end
 /// leaves a tail; `seen` its last frames, the newest last
-pub fn draw_smear(shape: *Shape, seen: []const Seen, level: u2) void {
+pub fn draw_smear(shape: *AlienShape, seen: []const Seen, level: u2) void {
     const look = &looks[level - 1];
     const last = seen.len - 1;
     // the steps on its way out, by the frame they end on
@@ -420,7 +420,7 @@ pub fn draw_smear(shape: *Shape, seen: []const Seen, level: u2) void {
         ghost(shape, &seen[last - 1].way, look, 1);
         ghost(shape, &halfway(seen, last), look, 0);
     }
-    var tail: Shape = undefined;
+    var tail: AlienShape = undefined;
     tail.clear();
     var curve: Curve = undefined;
     var ends: [smear_frames + 2][2]f64 = undefined;
@@ -447,7 +447,7 @@ fn halfway(seen: []const Seen, at: usize) Arm.Way {
 }
 
 // torn from the root on it would be loose px under his body: it begins a third of its way out
-fn ghost(shape: *Shape, way: *const Arm.Way, look: *const Look, comptime k: u2) void {
+fn ghost(shape: *AlienShape, way: *const Arm.Way, look: *const Look, comptime k: u2) void {
     const root = 3 + @as(usize, k);
     var down: [Arm.joints - root][2]f64 = undefined;
     for (&down, way[root..]) |*to, from| to.* = .{ from[0], -from[1] };
@@ -467,7 +467,7 @@ fn ghost(shape: *Shape, way: *const Arm.Way, look: *const Look, comptime k: u2) 
     }
 }
 
-fn streak(shape: *Shape, curve: *const Curve, look: *const Look, level: u2, long: f64) void {
+fn streak(shape: *AlienShape, curve: *const Curve, look: *const Look, level: u2, long: f64) void {
     const all = curve.places();
     const tail = all[all.len -| number.count_of(long)..];
     const count = float(tail.len);
@@ -488,7 +488,7 @@ fn streak(shape: *Shape, curve: *const Curve, look: *const Look, level: u2, long
 }
 
 /// the end of a leg on a hard way, `past` its places, the newest last: white ahead, torn behind
-pub fn draw_lash(shape: *Shape, past: []const [2]f64, level: u2) void {
+pub fn draw_lash(shape: *AlienShape, past: []const [2]f64, level: u2) void {
     if (between(past[0], past[past.len - 1]) < 6) return;
     var curve: Curve = undefined;
     curve.through(past);

@@ -13,6 +13,8 @@ const game_overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
 const Guard = @import("../../fight/Guard.zig");
 const card_worn = @import("../card/worn.zig");
+const fight_form_zombie = @import("../../fight/form/zombie.zig");
+const player_form_zombie_door = @import("../../player/form/zombie/door.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
 
 const knock_speed = fixed.sub(3);
@@ -43,7 +45,9 @@ pub fn stopped(scene: Scene, harm: u16, from: @Vector(2, i32), kind: Guard.Kind)
 pub fn by_mob(scene: Scene, harm: u16, from: @Vector(2, i32), kind: Guard.Kind) bool {
     if (stopped(scene, harm, from, kind)) return false;
     if (card_worn.soaks(scene, from)) return false;
-    take(scene, harm, from);
+    const met = player_form_zombie_door.meets(scene.player, harm, from);
+    take(scene, met.harm, from);
+    if (met.topples) player_form_zombie_door.topple(scene.player);
     return true;
 }
 
@@ -114,7 +118,11 @@ pub fn take(scene: Scene, harm: u16, from: @Vector(2, i32)) void {
 
     player.knock = fixed.scale(fixed.unit_or(middle - from, .{ 0, 0 }), knock_speed);
     card_worn.knocked(scene);
-    if (player.armored()) {
+    if (player.form == .zombie) {
+        const away = fixed.unit_or(middle - from, .{ 0, 0 });
+        player.knock = fixed.scale(away, fight_form_zombie.sways);
+        player.zombie.struck();
+    } else if (player.armored()) {
         player.knock = .{ 0, 0 };
     } else if (player.mode == .attack or player.mode == .swap) {
         player.set_mode(.idle);
