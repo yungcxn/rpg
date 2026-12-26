@@ -3,7 +3,7 @@ from element_kit import *
 from element_water import Water
 class Ash(Water):
     SAYS = {'his rims are hot: what turns in it burns': 'what turns in it is ash now', 'let go: a gust of fire, and they in it': 'let go: a breath of ash, and they in it', 'open again: the fire goes on to the next': 'open again: the ash goes on to the next',
-        'the heavy takes them off their feet, and his fire': 'the heavy takes them off their feet, into ash', 'and the last one, burning': 'and the last one, black with it', 'and it takes fire off his rims': 'and it turns thick and black', 'let go: a drill of flame, and they in it': 'let go: a drill of ash, and they in it'}
+        'the heavy takes them off their feet, and his fire': 'the heavy takes them off their feet, into ash', 'and the last one, burning': 'and the last one, black with it', 'and it takes fire off his rims': 'and it turns thick and black', 'let go: a drill of flame, and they in it': 'let go: roll on roll of ash, and they in it', 'tapped: a short drill along the ground': 'tapped: a short breath of ash along the ground', 'let go: it all goes out as a drill': 'let go: it all goes out, roll on roll', 'and bores it back the whole way': 'and rolls over it the whole way'}
     def roll(s, D, x, y, r, turn, seed, thin=0., C='knw'): heap(D, [(x, y, r, turn), (x + r * .6 * math.cos(seed), y + r * .4 * math.sin(seed), r * .7, turn + 2)], turn * 6, seed, C, .3, 1, thin * .7)
     def mass(s, w, t, thin=0., sag=0.):         # one low roll of ash the whole way: it lies on the grass, swells and sinks, turns over on itself; its upper rim is torn off and blown back, both ends in rags, embers deep inside. the far half whole, of the near half what turns past
         go = w.way; Lp = max(4, w.h * w.size); x0, x1 = -4 if go > 0 else 0, fl(Lp * 1.12) + 4; X, Y = np.meshgrid(np.arange(x0, x1), np.arange(-58, 3)); K_ = [max(0, min(1.1, x / Lp)) for x in range(x0, x1)]; v = X - t * 2.1 * go
@@ -24,11 +24,43 @@ class Ash(Water):
             F[q] = c
             if near[j, i] > .5: N[q] = c
         return N, F
+    def billow(s, D, G, x, up, r, turn, thin, seed):   # one roll of ash: unlike heads turn round its middle and fold in on each other, grey violet where the light falls, black below; behind it torn shreds at four heights, no tail; embers down its front edge and deep in its folds
+        n = 6; L = [(x, up, r * .6, 0), (x - r * 1.35, up - r * (.1 + .3 * noise2(seed, 1)), r * .46, 8), (x - r * 2., up + r * (.5 * noise2(seed, 2) - .2), r * .3, 9)] + [(x + math.cos(turn + i * TAU / n) * r * (.95 + .3 * noise2(i, seed, 4)), up + math.sin(turn + i * TAU / n) * r * (.5 + .12 * noise2(i, seed, 5)), r * (.38 + .28 * noise2(i, seed)), i + 1) for i in range(n)]
+        x0, x1 = fl(x - r * 2.6), fl(x + r * 2.) + 1; X, Y = np.meshgrid(np.arange(x0, x1 + 1), np.arange(max(-1, fl(up - r * 1.5)), fl(up + r * 1.6) + 1)); top = np.zeros(X.shape); l = np.zeros(X.shape); own = np.zeros(X.shape, int) - 1; rough = .6 * flow((X - x) / 3. + seed * 7, (Y - up) / 1.6 + seed + turn, 64, 45) + .4 * flow((X - x) / 1.6 + turn, (Y - up) / 1.2 + seed, 64, 46); rear = np.clip((x - X) / (r * 2.2), 0, 1)
+        for a, b, q, i in L: dx, dy = X - a, (Y - b) * 1.05; h = q * q - dx * dx - dy * dy; h += np.where(h > 0, (rough - .5) * q * q * .6, 0); m = h > top; top = np.where(m, h, top); own = np.where(m, i, own); l = np.where(m, (.3 * dx + .9 * dy) / max(1, q), l)
+        l += .4 * (Y - up) / max(1, r) + .25 * (rough - .5)
+        for j, i in zip(*np.nonzero(top > .4)):
+            if rough[j, i] < max(thin * 1.1, .62 * rear[j, i]): continue
+            v = l[j, i]; seam = i and j + 1 < len(own) and own[j + 1, i] >= 0 and own[j + 1, i] != own[j, i]; q = int(X[j, i]), -int(Y[j, i]); D[q] = 'k' if seam else 'n' if v > -.02 else 'w' if v > -.1 and rough[j, i] > .6 else 'k'
+            if seam and thin < .5 and noise2(int(X[j, i] - x), int(turn * 2), seed) > .86: D[q] = 'r'
+        for e in range(6):                          # torn off its back and its top and blown behind it, each on its own line
+            y = up + r * (1.25 - .34 * e) + math.sin(turn + e); m = fl(r * (.7 + 1.5 * noise2(e, seed, int(turn / 2)))); o = r * (.2 + .25 * e + .6 * noise2(e, seed, 7))
+            for i in range(m):
+                if y > 0 and soft(i * .6 + turn, e * 5, seed) > .3 + .4 * i / m + thin: D.setdefault((fl(x - o - i), -fl(y + i * .16)), 'n' if e < 2 else 'k'); i < m // 2 and D.setdefault((fl(x - o - i), 1 - fl(y + i * .16)), 'k')
+        E = {}
+        for u, y in D: E[y] = max(E.get(y, -999), u)
+        for y, u in E.items() if thin < .55 else ():   # what still glows, scattered down the whole edge that goes ahead
+            g = noise2(y - fl(-up), int(turn * 1.5), seed)
+            if g > .6 and u > x + r * .3: D[u, y] = 's' if g > .9 else 'o' if g > .74 else 'r'
+        G.update({q: c for q, c in D.items() if -q[1] < up - r * .15})
+    def throws(s, w, sc, t):                    # let go: roll after roll comes off the ruff over his head and under it, by turns, and runs out low over the grass, which is seen between them
+        if not hasattr(w, 'rolls'): w.rolls = []; w.born = s.n
+        n = s.n - w.born; every = (6, 5, 4)[s.L - 1]; first = 1 + s.L // 2 + s.L // 3
+        if w.goal and (n < first * 2 and n % 2 == 0 or n >= first * 2 and n % every == 0): i = len(w.rolls); w.rolls.append([s.n, i, 8. if i < first else 13. if i < first + 2 else (17., 18., 19.)[s.L - 1], s.r.random(), w.x, w.y])
+        q = w.me.collar; F, N = {}, {}
+        for b, i, T, z, x0, y0 in w.rolls:
+            u = (s.n - b) / T
+            if u > 1.5: continue
+            v = min(1.12, 1 - (1 - min(1, u)) ** 1.35 + max(0, u - 1) * .25); v = max(v, min(1, w.size) * (.55, .85, 1.)[min(2, s.n - b)]) if i == 0 else v; u = max(u, min(.8, v)) if i == 0 else u; over = i % 2 == 0; hi = w.me.collar[3]; up0 = w.hi + hi * .8 if over else max(5, w.hi - hi * .75); r = (6.6, 8.8, 11.4)[s.L - 1] * (.72 + .5 * z) * (.35 + .65 * min(1, u * 3.2)) * (1 if over else .85); up = lerp(up0, r * .6 + (6 if over else 0), min(1, v * 1.15) ** (1.1 if over else .8)); up = max(r * .5, up) - 3 * max(0, u - 1); thin = max(0, u - .82) * 1.45
+            D, G = {}, {}; s.billow(D, G, w.f * (x0 - w.x) + 3 + v * w.h * (.9 + .14 * z), up, r, -(s.n - b) * .33 + i, thin, i); F.update(D); N.update({k: c for k, c in G.items() if not over})
+        hx, hy = w.me.brow; hx -= q[0]; N = {k: v for k, v in N.items() if not (k[0] < hx + 13 and abs(k[1] - hy) < 9)}
+        for D, z in ((F, -3), (N, 3)): D and sc.put(Cell({(w.f * a, min(1, b)): v for (a, b), v in D.items()}, True), w.x, w.y + (1 if z > 0 else -1), lift=1 if z > 0 else -1, shadow=False, z=z)
     def bore(s, w, sc, t):
+        if w.way > 0: s.throws(w, sc, t)
         if not w.goal:
             if w not in s.over: s.over.append(w); s.sinks(w)
             if w.thin > .9: return
-        N, F = s.mass(w, t, w.thin * .8); Lp = w.h * w.size; go = w.way
+        N, F = s.mass(w, t, w.thin * .8) if w.way < 0 else ({}, {}); Lp = w.h * w.size; go = w.way
         hx, hy = w.me.brow; hx -= w.me.collar[0]; N = {q: v for q, v in N.items() if q[1] <= 1 and not (q[0] < hx + 13 and abs(q[1] - hy) < 9)}; F = {q: v for q, v in F.items() if q[1] <= 1}
         for D, z in ((F, -3), (N, 3)): D and sc.put(Cell({(w.f * a, b): v for (a, b), v in D.items()}, True), w.x, w.y + (1 if z > 0 else -1), lift=1 if z > 0 else -1, shadow=False, z=z)
         if w.size > .5 and w.goal:
@@ -44,7 +76,7 @@ class Ash(Water):
         f = s.rnd(0, 6); c = s.r.choice('nnkw'); p = s.add(x, y, up, vx * .6, 0, min(vu, .8) * .5, .05, 40, lambda p: {(fl(1.6 * math.sin(p.t * .3 + f)), 0): c, (fl(1.6 * math.sin(p.t * .3 + f)) + 1, (p.t // 5) % 2): c}); p.drag = .94
     def sinks(s, w):                            # it lets go: the rolls sag, flatten and run out along the ground, the rest comes down as flakes
         def look(p): q = min(1, p.t / 26); N, F = s.mass(w, s.c.t, .1 + 1.0 * q ** 1.5, q ** .8); return {(w.f * a, b): c for (a, b), c in {**F, **N}.items()}
-        s.add(w.x, w.y, 1, 0, 0, 0, 0, 27, look)
+        w.way < 0 and s.add(w.x, w.y, 1, 0, 0, 0, 0, 27, look)
         for i in range(10 + 8 * s.L): s.drop(w.x + w.f * w.h * s.rnd(.05, 1.1), w.y + s.rnd(-4, 6), s.rnd(5, 40), 0, 0)
         for i in range(2 + s.L): s.wet(w.x + w.f * w.h * (.2 + .8 * i / (s.L + 1)), w.y + s.rnd(0, 3), s.rnd(10, 16), 40, True)
     def wet(s, x, y, r, life, pool=False):      # the film: grey violet flecks lying close, thinner to its edge

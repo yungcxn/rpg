@@ -1,5 +1,5 @@
 # limbs_shapes.py: the shapes sheet of the style: looks, shadows, key poses, elements. rows at 1x, below each at 5x
-from limbs import *
+from limbs_man import *
 from PIL import Image
 OUT = f'{ROOT}/agent/scratch/fighter/limbs'; INV = {c: q[:3] for q, c in stage.BACK.items()}
 def cell(w, h, *what, at=None):                     # px dicts (or (px, x, y)) on the game's grass, root at at
@@ -54,7 +54,7 @@ def b_stamp(c, me, f):
     def through(sc, t): k = t - t0; F = Fire(k, 3); g = EASE['out'](min(1, (k + 1) / 3)); [F.tongue((0, j * 2.4), j * 23, (27 - abs(j) * 5) * g, 9 - abs(j), 1.1, .25, .06, -j * 14, j, .25) for j in (-2, -1, 0, 1, 2)]; sc.put(Cell(I(F.out(3 if me.level == 3 else 2, max(0, k - 4) / 6)), True), f.x + 5, f.y, lift=13, shadow=False, z=-.5)
     t0 = c.t; c.each.append(through); f.hit(2, 0, 0, 24); f.flash = 0; burst(c, f, 12, 0, .75); yield from me.play(Key(C, 9))
 def b_upper(c, me, f):
-    me.light('fist', 3); yield from me.play(Key(P['crouch'], 6)); t0 = c.t; x = me.x + 5; U = P['upper']; c.each.append(lambda sc, t: sc.put(Cell(I(torch(t, 4, me.lift + 9, min(1, .5 + (t - t0) * .16), me.level, max(0, t - t0 - 8) / 6)), True), me.x + 1, me.y, shadow=False, z=-.8)); yield from me.play(Key(U, 4, 6, 'snap', lift=14)); f.hit(1, 0, 4.4, 30, spin=16); f.flash = 0; burst(c, f, 27, -60, .9); yield from me.play(Key(U, 9, lift=23))
+    me.light('fist', 3); yield from me.play(Key(P['crouch'], 6)); t0 = c.t; x = me.x + 5; U = P['upper']; c.each.append(lambda sc, t: sc.put(Cell(I(sail(t, 4, me.lift + 27, min(1, .5 + (t - t0) * .16), me.level, max(0, t - t0 - 8) / 6)), True), me.x + 1, me.y, shadow=False, z=-.8)); yield from me.play(Key(U, 4, 6, 'snap', lift=14)); f.hit(1, 0, 4.4, 30, spin=16); f.flash = 0; burst(c, f, 27, -60, .9); yield from me.play(Key(U, 9, lift=23))
 def poses(level=2):
     B, S = (22, True), (22, False)
     A = [film(a_shin, 78, 74, 26, 64, level, 9, (27, False)), film(a_ball, 92, 74, 24, 64, level, 13), film(a_axe, 86, 74, 26, 64, level, 11, (29, True)), film(a_upper, 74, 74, 28, 68, level, 13, (20, False))]
@@ -68,7 +68,7 @@ def elements():
     D = [cell(44, 72, *coil(n, 44, 5, k, tear=q), (I(crest(5, k)), 5, -44) if q == 0 else {}, at=(22, 66)) for n, k, q in ((1, 1, 0), (2, 1, 0), (3, .5, 0), (3, 1, 0), (4, 1, 0), (3, 1, .5))]
     E = [cell(56, 46, cracks(t), I(splash(t)), (I(chop(t)), -14, -18) if t < 9 else {}, at=(28, 38)) for t in (0, 2, 4, 9, 26)]
     G = [cell(44, 40, I(leap((-14, -4), (13, -12), k, 3, 4)), at=(22, 34)) for k in (.25, .5, .8)] + [cell(48, 34, I(runner(4, s)), at=(34, 26)) for s in (2, 4)] + [cell(54, 26, I(dart(4, s)), at=(42, 13)) for s in (2, 4)] + [cell(40, 44, I(fan(4, 3)), at=(10, 22))]
-    H = [cell(44, 72, I(torch(4 + i, z, h, k, tear=q)), at=(22, 66)) for i, (z, h, k, q) in enumerate(((2, 34, 1, 0), (3, 34, 1, 0), (4, 14, .6, 0), (4, 36, 1, 0), (5, 36, 1, 0), (4, 38, 1, .6)))]
+    H = [cell(44, 72, I(sail(4 + i, z, h + 10, k, tear=q)), at=(30, 66)) for i, (z, h, k, q) in enumerate(((2, 34, 1, 0), (3, 34, 1, 0), (4, 14, .6, 0), (4, 36, 1, 0), (5, 36, 1, 0), (4, 38, 1, .6)))]
     return [row(q) for q in (A, B, C, D, E, G, H)]
 if __name__ == '__main__':
     what = sys.argv[1:] or ['all']

@@ -52,17 +52,13 @@ def big_b(L):
     def g():
         yield from enter(c, D, n=22); walks(D, 100, 87, .22)
         for k, say_ in enumerate(('a big one: first his legs', 'his belly', 'his head')):
-            strip.tap('light'); strip.say(say_); yield from me.play(Key(dict(hip=(-3, 2), chest=(-6, -3), head=(-9, -6), wing=.7, tail=.5, mane=.5), 7, -2, 'both')); Q.append(spill(me, L, [(me.x + 34, 88), (me.x + 50, 90), (D.x + 8, 87)], 11, [], 10, W0=W0)); yield from me.play(Key(dict(hip=(2, 0), chest=(6, 3), head=(10, 5), grin=1, wing=-.4, tail=-.3, mane=.7), 5, 4, 'into')); g0 = W['grow']; D.hit(0, 0, 0, 6, scrap=False)
+            strip.tap('light'); strip.say(say_); yield from me.play(Key(dict(hip=(-3, 2), chest=(-6, -3), head=(-9, -6), wing=.7, tail=.5, mane=.5), 7, -2, 'both')); Q.append(spill(me, L, [(me.x + 34, 88), (me.x + 50, 90), (D.x + 8, 87)], 11, [], 7, W0=W0)); yield from me.play(Key(dict(hip=(2, 0), chest=(6, 3), head=(10, 5), grin=1, wing=-.4, tail=-.3, mane=.7), 5, 4, 'into')); g0 = W['grow']; D.hit(0, 0, 0, 6, scrap=False)
             for i in range(12): W['grow'] = lerp(g0, (.55, 1.1, 1.75)[k], EASE['both']((i + 1) / 12)); yield
             yield from me.settle(6); yield from wait(4)
         D.way = None; strip.tap('heavy'); strip.say('three bites in one')
         for i, _ in enumerate(me.play(Key(SHUTS, 9, -3, 'both'))): W['stiff'] = (i + 1) / 9; yield
         W['on'] = False; [b.end() for b in Q]
-        def three():
-            for i, (up, w) in enumerate(((0, 1.2), (12, 1.05), (25, 1.2))): shut_(c, D.x, D.y - up, 7, L, D.w * w, (1, -1, 1)[i], D.y + 5 + i); yield from wait(3)
-        c.go(three()); yield from me.play(Key(dict(hip=(2, 1), chest=(6, 4), head=(9, 6), grin=1, wing=-.6, tail=-.3), 3, 5, 'into')); me.m['grin'] = 0; c.jolt = 5; c.thud(me.x + 22, me.y, .8)
-        for i in range(3): D.hit(0, 0, 0, 24, scrap=False); D.shake = True; yield from wait(3)
-        yield from wait(4); D.shake = False; D.wreck(1.9, 11); yield from me.play(Key(dict(hip=(1, 1), chest=(3, 3), head=(5, 5), wing=-.3, mane=.5), 6)); yield from me.settle(8); yield from home(me, 50)
+        W['on'] = True; W0[D] = W; yield from clap(me, L, W0, Q, held=True); yield from me.play(Key(dict(hip=(1, 1), chest=(3, 3), head=(5, 5), wing=-.3, mane=.5), 6)); yield from me.settle(8); yield from home(me, 50)
     return film(c, g(), 280)
 def big_c(L):
     """he stands on the crossing: it goes up twice as high, he walks on burning; then half the world round him"""
@@ -102,20 +98,20 @@ def fight_a(L):
     return film(c, g(), 300, 'fight_a')
 def fight_b(L):
     """black to both sides, round his feet for who came from behind; higher and higher; the jaws; and what the dead left bites the next"""
-    c = Ground(); me = Exhale(c, 78, 88, L, 'b'); A, B = Foe(c, 128, 72, hp=3), Foe(c, 122, 104, hp=3); C = Foe(c, 20, 92, hp=3); D = Foe(c, 164, 88, big=True, hp=6); V = Foe(c, 150, 80, hp=3); W0 = {}; Q = []; F = [A, B, C, D, V]; [setattr(f, 'hidden', True) for f in (C, D, V)]; left = lambda f: f is not D and Q.append(spill(me, L, [(f.x - 13, f.y), (f.x, f.y + 2), (f.x + 13, f.y)], 13, [V], 5, W0=W0))
+    c = Ground(); me = Exhale(c, 78, 88, L, 'b'); A, B = Foe(c, 128, 72, hp=3), Foe(c, 122, 104, hp=3); C = Foe(c, 20, 92, hp=3); D = Foe(c, 164, 88, big=True, hp=6); V = Foe(c, 150, 80, hp=3); W0 = {}; Q = []; F = [A, B, C, D, V]; H = Foe(c, 220, 88, hp=3); F.append(H); [setattr(f, 'hidden', True) for f in (C, D, V, H)]; left = lambda f: f is not D and Q.append(spill(me, L, [(f.x - 13, f.y), (f.x, f.y + 2), (f.x + 13, f.y)], 13, [V], 5, W0=W0))
     def g():
-        strip.say('they come from both sides'); yield from enter(c, A, B, n=22); c.go(touches(c, F, L, W0)); comes(c, (C, -14, 48, 91, 1.4), (D, 214, 141, 86, 1.2))
-        strip.tap('light'); yield from me.play(Key(dict(hip=(-2, 0), chest=(-3, 3), head=(-5, 8), wing=.4, tail=-.5), 6, -2, 'both')); Q.append(spill(me, L, [(me.x + 30, 84), (me.x + 42, 78), (me.x + 66, 74)], 10, F, 7, W0=W0)); yield from me.play(Key(dict(hip=(1, -1), chest=(4, 0), head=(7, -2), grin=1, wing=.1, tail=.3), 6, 2, 'out'))
-        strip.tap('light'); yield from me.play(Key(dict(hip=(-1, 1), chest=(-2, -3), head=(-3, -8), wing=.5, tail=.5), 6, -1, 'both')); Q.append(spill(me, L, [(me.x + 30, 90), (me.x + 42, 98), (me.x + 64, 102)], 10, F, 7, W0=W0)); yield from me.play(Key(dict(hip=(1, 1), chest=(4, 5), head=(7, 12), grin=1, wing=.1, tail=-.4), 6, 2, 'out'))
+        strip.say('they come from both sides'); yield from enter(c, A, B, n=22); c.go(touches(c, F, L, W0)); comes(c, (C, -14, 48, 91, 1.4), (D, 214, 137, 85, 1.5))
+        strip.tap('light'); yield from me.play(Key(dict(hip=(-2, 0), chest=(-3, 3), head=(-5, 8), wing=.4, tail=-.5), 6, -2, 'both')); Q.append(spill(me, L, [(me.x + 30, 84), (me.x + 42, 78), (me.x + 66, 74)], 12, F, 5.5, W0=W0)); yield from me.play(Key(dict(hip=(1, -1), chest=(4, 0), head=(7, -2), grin=1, wing=.1, tail=.3), 6, 2, 'out'))
+        strip.tap('light'); yield from me.play(Key(dict(hip=(-1, 1), chest=(-2, -3), head=(-3, -8), wing=.5, tail=.5), 6, -1, 'both')); Q.append(spill(me, L, [(me.x + 30, 90), (me.x + 42, 98), (me.x + 64, 102)], 12, F, 5.5, W0=W0)); yield from me.play(Key(dict(hip=(1, 1), chest=(4, 5), head=(7, 12), grin=1, wing=.1, tail=-.4), 6, 2, 'out'))
         yield from strikes(c, me, C, 1); strip.press('light'); strip.say('held: round his feet, for who came from behind'); Q.append(spill(me, L, [(me.x + 32, 90), (me.x + 16, 97), (me.x - 14, 99), (me.x - 34, 92), (me.x - 30, 83)], 13, F, 5, W0=W0)); yield from me.play(Key(dict(hip=(-1, 2), chest=(1, 5), head=(2, 12), grin=1, wing=.5, tail=.6), 14, 0, 'both'), Key(dict(hip=(-2, 1), chest=(-1, 5), head=(-3, 13), grin=1, wing=.6, tail=-.5), 16, 0, 'both')); strip.let('light')
         yield from me.settle(6); strip.press('heavy', 3); strip.say('held: it stands up on all of them')
         for st in (1, 2, 3):
             for i, _ in enumerate(me.play(Key(dict(hip=(-2 * min(2, st), min(2, st)), chest=(-4 * min(2, st), -2 * st), head=(-4 * min(2, st), -3 * st), grin=1, wing=.45 * min(2, st), tail=.4 * min(2, st), mane=.5 * min(2, st), fn=(st, 2 * st)), 13, -1, 'both'))):
                 u = st - 1 + EASE['both']((i + 1) / 13); [w.update(grow=1.1 + .3 * u, stiff=min(1, .5 * u)) for w in W0.values()]; [b.__setattr__('up', .1 * u) for b in Q]; yield
             strip.stage(st)
-        yield from wait(3); strip.let('heavy'); strip.say('then the jaws'); yield from clap(me, L, W0, Q, big=1.4, gone=left); strip.say('who died of it leaves his'); D.hp = 3; comes(c, (V, 214, 122, 75, 3.2)); yield from me.settle(8); yield from wait(12)
-        if D not in W0: Q.append(None) or Q.pop(); strip.tap('light'); yield from me.play(Key(dict(hip=(-4, 2), chest=(-7, -4), head=(-11, -7), wing=.8, tail=.6, mane=.6), 7, -3, 'both')); Q.append(spill(me, L, [(me.x + 36, 88), (me.x + 58, 90), (me.x + 96, 88)], 11, F, 11, W0=W0)); yield from me.play(Key(dict(hip=(3, 0), chest=(7, 3), head=(12, 5), grin=1, wing=-.5, tail=-.3, mane=.8), 5, 5, 'into')); yield from wait(8)
-        V.way = D.way = None; strip.tap('heavy'); strip.say('and once more'); 
+        yield from wait(3); strip.let('heavy'); strip.say('then the jaws'); yield from clap(me, L, W0, Q, big=1.25, gone=left, held=True); strip.say('who died of it leaves his'); [setattr(p, 'rest', min(p.rest, 8)) for p in c.pieces]; comes(c, (V, 214, 122, 75, 3.6), (H, 214, 146, 88, 2.4)); yield from me.settle(8); yield from wait(4)
+        if H not in W0: strip.tap('light'); yield from me.play(Key(dict(hip=(-4, 2), chest=(-7, -4), head=(-11, -7), wing=.8, tail=.6, mane=.6), 7, -3, 'both')); Q.append(spill(me, L, [(me.x + 36, 88), (me.x + 58, 90), (me.x + 96, 88)], 11, F, 7, W0=W0)); yield from me.play(Key(dict(hip=(3, 0), chest=(7, 3), head=(12, 5), grin=1, wing=-.5, tail=-.3, mane=.8), 5, 5, 'into')); yield from wait(8)
+        V.way = H.way = None; strip.tap('heavy'); strip.say('and once more'); 
         for i, _ in enumerate(me.play(Key(SHUTS, 7, -3, 'both'))): [w.__setitem__('stiff', (i + 1) / 7) for w in W0.values()]; yield
         yield from clap(me, L, W0, Q, big=1.3); yield from wait(3); yield from me.settle(6); yield from me.go(78 - me.x, 0, turn=False) if abs(me.x - 78) > 1 else wait(1); yield from home(me, 78)
     return film(c, g(), 300, 'fight_b')
@@ -123,6 +119,7 @@ def fight_c(L):
     """a line to one side, a line to the other, his back to both; then the whole half round, and all of it twice"""
     c = Ground(); me = Exhale(c, 84, 88, L, 'c'); A = Foe(c, 142, 82, hp=5); B = Foe(c, 22, 92, hp=5); D = Foe(c, 150, 88, big=True, hp=5); E, G = Foe(c, 140, 74, hp=3), Foe(c, 138, 102, hp=3); H = Foe(c, 30, 90, hp=3); [setattr(f, 'hidden', True) for f in (D, E, G, H)]
     l, m = Line(c, wave_(114, 186, 78, 2, up=8), L), Line(c, wave_(54, -4, 86, 2, up=8), L); half = Line(c, smooth([(84 + 64 * math.cos(a), 87 + 18 * math.sin(a)) for a in np.linspace(-1.75, 1.75, 14)], 5), L, high=38, speed=17)
+    half.low = 120
     def g():
         strip.say('they come from both sides'); yield from enter(c, A, B, n=22); walks(A, 126, 83, .3); walks(B, 34, 91, .3)
         strip.tap('light'); strip.say('a line to one side'); c.go(climbs(me, 6)); yield from me.play(Key(dict(hip=(-2, 0), chest=(-3, -5), head=(-4, -11), wing=.5, tail=.4), 6, -2, 'both')); yield from stroke(me, l, (Key(LOW_, 8, 2, 'both'),)); c.go(after(24, goes_up(l, [A]))); strip.stick(-1); yield from me.turn('left'); strip.stick()

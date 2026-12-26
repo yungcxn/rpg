@@ -808,6 +808,21 @@ test "saber: held on he stays drawn back, no picture of the swing; the blade gro
     }
 }
 
+test "saber: another form's heavy goes by the same moves: no notch, no light of his" {
+    for ([_]combat.Move{
+        fight_form_cyborg_saber.sinks, fight_form_cyborg_saber.crouches,
+        fight_form_cyborg_saber.coils, fight_form_cyborg_saber.twists,
+    }) |move| {
+        var game = armed(3, .right);
+        game.player.mode = .attack;
+        game.player.move = move;
+        game.player.mode_ticks = long_hold;
+        try t.expect(Saber.held_for(&game.player) != null);
+        game.player.form = .pirate;
+        try t.expectEqual(null, Saber.held_for(&game.player));
+    }
+}
+
 test "saber: laid open, a foe is run through and stays down" {
     var game = armed(1, .right);
     test_wheel.placed(&game, .crab, 1, .{.{ 20, 0 }});

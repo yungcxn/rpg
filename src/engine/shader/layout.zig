@@ -109,8 +109,8 @@ pub const Size = packed struct(u32) {
     // flat piece of the land it says that it lies on something built, over any water
     feet_up: i6 = 0,
     // its feet stand this many px right of the quad's middle (an overlay reaching further to
-    // one side, or packed off it): its shadow turns about them; a flat piece of the land with
-    // `shade_drawn` here is drawn as it looks in shade (`gbuf.Bits.shade_drawn`)
+    // one side, or packed off it): its shadow turns about them; with `shade_drawn` here no shade
+    // falls on it: the land drawn as it looks in shade, what flies high (`gbuf.Bits.shade_drawn`)
     feet_x: i5 = 0,
     // its art is not on the sheet's first page: a world sprite's is on the second, a screen
     // sprite's in the menu atlas (own image, no material)
@@ -125,6 +125,17 @@ pub const Size = packed struct(u32) {
 
 /// as `Size.feet_x`: further off than any feet stand
 pub const shade_drawn: i5 = -16;
+
+/// `Size.feet_x` of feet `px` off the middle, the nearest it can say, never `shade_drawn`
+pub fn feet_across(px: i32) i5 {
+    return @intCast(@min(@max(px, shade_drawn + 1), 15));
+}
+
+test "feet far off the middle are never taken for the sign that no shade falls there" {
+    const std = @import("std");
+    const cases = [_][2]i32{ .{ -40, -15 }, .{ -16, -15 }, .{ -15, -15 }, .{ 3, 3 }, .{ 16, 15 } };
+    for (cases) |case| try std.testing.expectEqual(case[1], feet_across(case[0]));
+}
 
 // a terrain block's footprint size in art px and its top `top` px above the ground
 pub const Block = packed struct(u32) {

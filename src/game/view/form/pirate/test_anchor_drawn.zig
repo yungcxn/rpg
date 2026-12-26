@@ -604,9 +604,9 @@ test "anchor drawn: whole pictures stay as they were judged beside the strips" {
         sum.* = drawn.hash(&game);
     }
     try t.expectEqual([4]u64{
-        2902184951232861780,
-        16522327227398693191,
-        10379168134080499732,
-        17759066536479737239,
+        3265025383583244654,
+        9427723689821244915,
+        11017819139951098299,
+        13121999933800123266,
     }, sums);
 }

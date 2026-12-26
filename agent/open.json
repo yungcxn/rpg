@@ -254,482 +254,11 @@
       "begun": "2026-12-06 14:00",
       "subs": [
         {
-          "id": "cyborg-strips-kits",
-          "title": "px page cyborg strips index past today's cyborg kits (ram wants 10 frames, the kit has 6)",
-          "state": "done",
-          "notes": [
-            "kits changed since the strips (2026-12-04 mockups): refit or drop the strips",
-            "byte check harness pads kits x4: agent/scratch/pxcanvas.sh (scratch)"
-          ]
-        },
-        {
-          "id": "cyborg-ideas-page",
-          "title": "review page: what fills the arm, one heavy for each weapon, a b c to pick",
-          "state": "done",
-          "notes": [
-            "1 wheel, heat, magnet; 2 ghosts, lance, drag; 3 hung, backblast, none; 4 arm off, none",
-            "Q1 Q2 Q5 Q8 of plans/form-cyborg.txt; my picks: 1a 2a 3a 4 left",
-            "scenes: agent/tool/px/form/cyborg_ideas/, spec in scratch/cyborg-ideas"
-          ]
-        },
-        {
-          "id": "cyborg-arsenal-page",
-          "title": "big ideas page: rockets, saber heavies and sets, cannon, punch, new weapons",
-          "state": "done",
-          "notes": [
-            "8 steps: rockets, saber heavy, sets, hung ball, cannon, punch, machines, strange ones",
-            "my picks: 1a 2a 3a 5b 6b 7a 8a; reports, spec, strips in scratch/arsenal/",
-            "scenes: px/form/cyborg_arsenal/, poses cyborg/arsenal/; picked strips go to picks/"
-          ]
-        },
-        {
-          "id": "cyborg-bodies-page",
-          "title": "cyborg: review page: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: b, the violet furnace; one heavy arm at every level",
-            "all images kept: workfiles/art/cyborg/bodies/, picks/cyborg-body-*"
-          ]
-        },
-        {
-          "id": "cyborg-weapons-page",
-          "title": "the weapons page: 13 weapons, sets a b c by level, rules, light and heavy",
-          "state": "done",
-          "notes": [
-            "answered 12-22: taste/cyborg-weapons.txt, his words by chapter; q and a runs",
-            "strips, reports, state.txt in scratch/cyborg2/; scenes px/form/cyborg_arsenal/",
-            "next: one page, all weapons, levels and sounds, choices in it; agents asked for"
-          ]
-        },
-        {
-          "id": "cyborg-weapons-page-2",
-          "title": "cyborg: review page: all his weapons, levels and sounds, the open ones to pick",
-          "state": "done",
-          "notes": [
-            "to pick: hit sounds, punch heavy, fangs heavy, heat, umbrella, thrower, drill light",
-            "sounds are measured only; state: scratch/cyborg3/state.txt"
-          ]
-        },
-        {
-          "id": "cyborg-weapons-page-3",
-          "title": "cyborg: review page 3: only the open ones, short: saber, hot iron, thrower, drill",
-          "state": "done",
-          "notes": [
-            "to pick: 1, 2 saber look, sound, 3 rockets, 4 iron, 5 thrower, 6 drill; 7: changed",
-            "my picks: a, a, a, gun a with heavy b, b, a; spec scratch/cyborg4/page/make.py",
-            "told in chat: no white air press on the buster's shot; breathless tint is blue"
-          ]
-        },
-        {
-          "id": "cyborg-synth",
-          "title": "sound: the synth extended for the cyborg: new voices past pulse, triangle and noise",
-          "state": "done",
-          "notes": [
-            "the user 12-23: \"break out of the sound system by extending it within the design bounds\"",
-            "synthesis in code stays, no recordings; scratch/cyborg4/round5.txt",
-            "built 12-23: engine/audio/layered.zig, the old bank byte equal; left: full gate"
-          ]
-        },
-        {
-          "id": "cyborg-voices",
-          "title": "cyborg: two or three new voices for each of the twelve arms, today's beside them",
-          "state": "done",
-          "notes": [
-            "36 voices made: scratch/cyborg4/sound/r5/report_v1.txt, report_v2.txt, report_v3.txt",
-            "critic 12-23: echo ticks in all nine; saber z, rockets y not fit: r5/critic.txt",
-            "next: its faults fixed in its order, then page 4"
-          ]
-        },
-        {
-          "id": "cyborg-voices-serious",
-          "title": "cyborg: every arm's sounds anew and serious, five directions beside today's, code only",
-          "state": "done",
-          "notes": [
-            "machine, voltage, deep, wound, hull: scratch/cyborg4/sound/r6 (kit, directions, arms)",
-            "cause 12-23: ticks of 60-180 ms on a major chord; liked arms ring 380-550 ms: r6/toy.py",
-            "all 65 built 12-23 (all.sh, table.py, far.py, land.py), as sharp as liked; critic next"
-          ]
-        },
-        {
-          "id": "cyborg-weapons-page-6",
-          "title": "cyborg: page 6: six ideas of sound a weapon, eleven arms at rest, twelve hud signs",
-          "state": "done",
-          "notes": [
-            "page 5 answered 12-23: all sounds no, one set of ideas over all arms; words in taste",
-            "1 to 13 a sound chapter an arm: a to f its own ideas, g today; made in cyborg4/sound/r7",
-            "14 at rest: mine a buster umbrella thrower drill fork, else b; 15 signs: mine a"
-          ]
-        },
-        {
-          "id": "cyborg-sound-research",
-          "title": "sound: how retro games make theirs, studied deeply: charge stages, shots, hits, levels",
-          "state": "done",
-          "notes": [
-            "begun 12-24 on \"resume cyborg\"; notes: scratch/research/retro-sound.txt",
-            "consoles, chips, arcades: how a stage, a shot in flight and a hit each get a sound",
-            "before any sound is made; findings to kb/sound.txt, beside its chip references"
-          ]
-        },
-        {
-          "id": "cyborg-sound-base",
-          "title": "sound: the game's own sound code and liked sounds read whole against that research",
-          "state": "done",
-          "notes": [
-            "read and measured 12-24: kb/sound.txt our base against this",
-            "answered 12-24: a held voice; the page: \"all done at once\", twelve arms and rockets",
-            "no function that takes a stage's number: each stage and projectile a list of its own"
-          ]
-        },
-        {
-          "id": "cyborg-held-voice",
-          "title": "sound: a held voice in the mixer: a sound loops while held, bends, is cut by the shot",
-          "state": "done",
-          "notes": [
-            "decided 12-24, kb/design/sound.txt; state per tick as the beds, head once, then loop",
-            "reaches Mixer, Audio (atomics), Game.hear, the listen tool, dump; pirate needs it too"
-          ]
-        },
-        {
-          "id": "cyborg-sounds-anew",
-          "title": "cyborg: every sound of all twelve arms and the rockets made again from nothing",
-          "state": "done",
-          "notes": [
-            "tool and lists: scratch/cyborg4/sound/r8 (README.txt); three ideas an arm, a text each",
-            "sketched: buster saber rockets iron thrower umbrella staff fangs punch; four arms left",
-            "nothing of page 6 comes back; all twelve and the rockets on page 7 at once (12-24)"
-          ]
-        },
-        {
-          "id": "cyborg-weapons-page-8",
-          "title": "cyborg: page 8: three whole sets of sounds a weapon, each sound alone, levels",
-          "state": "done",
-          "notes": [
-            "page 7 refused (12-24): boring, sad, not cyborg, hits alike, no full sets shown",
-            "39 sets on a new base (kb/sound.txt machine base), measured, nobody heard them",
-            "sets: scratch/cyborg4/sound/r9/voice, page: scratch/cyborg4/page8/make.py"
-          ]
-        },
-        {
-          "id": "cyborg-machine-base",
-          "title": "cyborg: the machine sound base in the engine: its language, its synth, stereo width",
-          "state": "done",
-          "notes": [
-            "in main, not committed; 361 sounds equal page 8; gate still to run",
-            "closes with cyborg-sounds-game: old and new sounds stand side by side till then"
-          ]
-        },
-        {
-          "id": "cyborg-sounds-game",
-          "title": "cyborg: picked sounds in game for the arms playable today: staff, fangs, punch, pipe",
-          "state": "done",
-          "notes": [
-            "staff_b, fangs_b, punch_c in and read 12-24; pipe_a runs; then gain into arm_sound.play",
-            "then goldens (sound lines only), gate --gpu --full, docs as the handoff says"
-          ]
-        },
-        {
-          "id": "cyborg-old-releases",
-          "title": "cyborg: the old charge, cannon and punch releases out once the buster has its own set",
-          "state": "done",
-          "notes": [
-            "out in the copy scratch/cyborg4/tree 12-26 (base tree_base), test-quick green",
-            "seat after zombie, all agreed: change/merge.py go, full gate, message pirate and player"
-          ]
-        },
-        {
-          "id": "cyborg-weapons-page-5",
-          "title": "cyborg: page 5: thirteen sound chapters, six directions each; eleven arms at rest",
-          "state": "done",
-          "notes": [
-            "1 to 13 a sound chapter an arm: a today, b to g one direction each, my pick g (answer)",
-            "14 at rest: a hand, b back, c drawn in; mine a buster umbrella thrower drill fork, else b",
-            "spec: scratch/cyborg4/page5/make.py; answered: next the voices into the game, arm by arm"
-          ]
-        },
-        {
-          "id": "cyborg-weapons-page-4",
-          "title": "cyborg: page 4: every arm's sound now beside several new ones; saber smear, buster orbits",
-          "state": "done",
-          "notes": [
-            "pick a sound per arm (4 to 16) and a carrying way (1); 2 and 3 are right or not",
-            "answer read against scratch/cyborg4/page4/texts.txt; voices: sound/r5/all_again.sh",
-            "wheel and drill as they sound today are liked; saber, rockets, buster are horrible"
-          ]
-        },
-        {
-          "id": "cyborg-saber-smear",
-          "title": "saber: the blade itself smears into the moon, no stutter at hits, clipped at the ground",
-          "state": "done",
-          "notes": [
-            "drawn 12-23, light and heavies: strips sb_a_light_*, sh_*; shown on page 4"
-          ]
-        },
-        {
-          "id": "cyborg-buster-orbits",
-          "title": "buster: each small body on an orbit of its own, no ring; the heavy the same, nothing hops",
-          "state": "done",
-          "notes": [
-            "light and heavy; the closing claws stay; range.zig girdle, hung_sphere.zig jabs"
-          ]
-        },
-        {
-          "id": "cyborg-arms-idle",
-          "title": "cyborg: the picked way at rest for each arm in game, no long weapon cut off at the ground",
-          "state": "done",
-          "notes": [
-            "picked 12-23, no new round: hand saber buster umbrella thrower drill fork, else back",
-            "at_rest.zig place_of: one way an arm, const way and folded go; needs the code seat",
-            "cut flat at .floor: drill umbrella staff iron: tilt or lift; test all poses, levels"
-          ]
-        },
-        {
-          "id": "cyborg-arms-night",
-          "title": "cyborg: the arm at rest is lit like his body, only what burns on it glows at night",
-          "state": "done",
-          "notes": [
-            "at midnight steel shines at noon colours: Layer.zig runs are unlit; needs the code seat",
-            "seen in scratch/cyborg4/page4/look/night.png; saber blade, embers, core may glow"
-          ]
-        },
-        {
-          "id": "cyborg-strikes-night",
-          "title": "cyborg: an arm that strikes at night stays as dark as he is, only its light glows",
-          "state": "done",
-          "notes": [
-            "steel jumps to noon colours in a strike: scratch/cyborg4/night/hit.png",
-            "fight/Layer.zig lit_pen is there (at rest uses it); goes with each arm's rework"
-          ]
-        },
-        {
-          "id": "cyborg-arms-cost",
-          "title": "cyborg: the arm at rest drawn cheaper: it doubles to triples the scene's cpu time",
-          "state": "done",
-          "notes": [
-            "ab 12-23: dash +4.9 us, walk with staff 3 +11.2 us a frame (cpu 17 to 29 us), gpu +1 us",
-            "cheaper.patch (scratch/cyborg4/rest): staff walk 15.5 to 8.8 us, 2397 frames equal",
-            "scene: scratch/cyborg4/ab/rest/test/perf/cyborg_arm.txt, move it into test/perf"
-          ]
-        },
-        {
-          "id": "cyborg-game-base",
-          "title": "cyborg: base for twelve weapons in game: swap cycle, one load table, art bands, hand slot",
-          "state": "ready",
-          "notes": [
-            "reviewed whole 12-23, full gate green 52 of 52; wisps seen in game",
-            "perf ab 12-23, 6 rounds: at most 0.5 us a frame more (cyborg_dash cpu +3 %), gpu same",
-            "page faults gone 12-23 (stack touched 2 MB, asserted); left: walk time, 12 arms"
-          ]
-        },
-        {
-          "id": "cyborg-crab-size",
-          "title": "cyborg: crabs count as big foes in game, the strips throw them: one rule for all arms",
-          "state": "done",
-          "notes": [
-            "entity/mob/crab.zig says heft big; Punch, Staff, Fork, Fangs each have a rule"
-          ]
-        },
-        {
-          "id": "cyborg-staff-game",
-          "title": "staff in game: the vaulter, leaps summed by presses, one slam ahead",
-          "state": "done",
-          "notes": [
-            "reviewed and played 12-23, good; not in drawn until the wheel throws shots back",
-            "left: shots back (2) and carried (3), bolt seeks a second foe: arms/staff/report.txt",
-            "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt"
-          ]
-        },
-        {
-          "id": "cyborg-fangs-game",
-          "title": "fangs in game: bite into spinner, held throw, the drag",
-          "state": "done",
-          "notes": [
-            "reviewed and played 12-23, good; not in drawn until it is whole: arms/fangs/report.txt",
-            "left: ice sickle and lit scar (2), clap of jaws, ring picks foes up (3), dust, ghosts",
-            "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt"
-          ]
-        },
-        {
-          "id": "cyborg-iron-game",
-          "title": "hot iron in game: core back over him, hotter each time, one great heavy",
-          "state": "done",
-          "notes": [
-            "the breech (a) with the tongs' fuse heavy (b); front on the foe till he has the core",
-            "pictures: px/form/cyborg_arsenal/heat ht_a_light, ht_b_heavy (its arm redrawn as a's)",
-            "12-24: judged, green in its copy (cyborg4/iron); merge waits on the code seat: plan.txt"
-          ]
-        },
-        {
-          "id": "cyborg-arm-flash",
-          "title": "cyborg: the arm flashes white and vanishes with his body, every weapon",
-          "state": "done",
-          "notes": [
-            "12-25: built, tested, seen for all seven arms in the copy; into main with the wheel"
-          ]
-        },
-        {
-          "id": "cyborg-loose-wheel-game",
-          "title": "wheel in game: the sleeper, the held drive that drags foes",
-          "state": "done",
-          "notes": [
-            "12-25: reviewed, four more faults fixed; next into main (cyborg4/wheel/into_main.sh)",
-            "plan, steps and rules: scratch/cyborg4/wheel/plan.txt; built in the copy (iron/tree)",
-            "sounds picked 12-24: cyborg4/sound/r9/voice/wheel_a saw wheel"
-          ]
-        },
-        {
-          "id": "cyborg-held-foes",
-          "title": "cyborg: an arm holds and throws only foes it really has, all older arms alike",
-          "state": "done",
-          "notes": [
-            "in main 12-25 13:20, full gate runs; test_held.zig, foe.takes and keeps, Tosses for all"
-          ]
-        },
-        {
-          "id": "cyborg-fangs-drag-cost",
-          "title": "cyborg fangs: the held drag costs next to no stamina, 2 parts a tick",
-          "state": "done",
-          "notes": [
-            "fight/form/cyborg/fangs.zig drag(): 50 s on the first bar; the wheel's drive takes 24"
-          ]
-        },
-        {
-          "id": "cyborg-held-light-charge",
-          "title": "cyborg: a light held on (iron in game now) no longer falls into the sword's charge",
-          "state": "done",
-          "notes": [
-            "12-25: fixed, tested in the copy (cyborg4/pre): fight/class.zig, form/test_cyborg.zig",
-            "goes into main with the wheel; by hand, into_main.sh does not know it"
-          ]
-        },
-        {
-          "id": "cyborg-umbrella-game",
-          "title": "umbrella in game: stab, taut cloth catches blows as drops, let go shoots",
-          "state": "done",
-          "notes": [
-            "12-25: critic, review, lints done in the copy; next: umbrella/into_main.sh go (code seat)",
-            "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt",
-            "sounds picked 12-24: cyborg4/sound/r9/voice/umbrella_b energy shield"
-          ]
-        },
-        {
-          "id": "cyborg-thrower-game",
-          "title": "thrower in game: the foe as weapon, a new heavy",
-          "state": "done",
-          "notes": [
-            "12-25: done in the copy, in his hands, suite green; next a cold review, then main",
-            "the user picked b, the tower; rules: cyborg4/design.txt, grasp/report.txt",
-            "sounds: r9/voice/thrower_c; how far it is: scratch/cyborg4/thrower/plan.txt"
-          ]
-        },
-        {
-          "id": "cyborg-held-checked",
-          "title": "cyborg: wheel, fangs, pipe, iron: a held foe is asked each tick if it is really held",
-          "state": "done",
-          "notes": [
-            "foe.hold returns in silence for a kite, a rolling crab, a ledge; thrower's review 12-25",
-            "after cyborg-thrower-game, its foe.hold answers; scratch/cyborg4/thrower/review.txt"
-          ]
-        },
-        {
-          "id": "cyborg-tosses-shared",
-          "title": "cyborg: wheel and iron throw foes through the shared Tosses.zig too",
-          "state": "done",
-          "notes": [
-            "after cyborg-thrower-game; Wheel/blow.zig flings and tumbles, Iron.zig its own copy"
-          ]
-        },
-        {
-          "id": "cyborg-pipe-game",
-          "title": "glass pipe in game: hot and cold, bubble near or batted far",
-          "state": "done",
-          "notes": [
-            "first playable version 12-23, left: arms/pipe/report.txt lines 4 to 7, 11",
-            "needs a fresh edit agent: foes, beside.py, ribbon down, budget test",
-            "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt"
-          ]
-        },
-        {
-          "id": "cyborg-drill-game",
-          "title": "drill in game: the lance, spin handed from foe to foe, the dive",
-          "state": "done",
-          "notes": [
-            "merged and green in cyborg4/build/stage 12-25, waits for the code seat",
-            "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt",
-            "sounds picked 12-24: cyborg4/sound/r9/voice/drill_a rock drill"
-          ]
-        },
-        {
-          "id": "cyborg-fork-game",
-          "title": "tuning fork in game: the pitch climbs, is carried and spent",
-          "state": "done",
-          "notes": [
-            "built by its agent 12-23, not reviewed: scratch/cyborg4/arms/fork/report.txt",
-            "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt"
-          ]
-        },
-        {
-          "id": "cyborg-arm-signs",
-          "title": "cyborg: a sign for each of the twelve arms in the hud, full, half and edge",
-          "state": "done",
-          "notes": [
-            "all 36 cells drawn and looked at 12-24: workfiles/art/ui/signs/cyborg_<arm>.txt",
-            "next, code seat: px put row 45 from column 140, 3 an arm, order as arm_band; set_sign",
-            "then hud.zig shows_sign for arms and its test; the row 45 line in pixel-art.txt"
-          ]
-        },
-        {
-          "id": "cyborg-ideas-page-2",
-          "title": "second ideas page: the rest of the questions, on what page one picked",
-          "state": "idea",
-          "notes": [
-            "Q3 Q4 Q6 Q7 Q9 Q10 of plans/form-cyborg.txt, after cyborg-ideas-page is answered",
-            "after cyborg-arsenal-page is answered; -Darsenal=<group> builds one group"
-          ]
-        },
-        {
-          "id": "cyborg-rocks-ring-once",
-          "title": "cyborg iron, punch, wheel: a rock in reach rings once a blow, not on every tick",
-          "state": "done",
-          "notes": [
-            "the wheel only: 114 of 180 ticks stood still; mended in cyborg4/build/stage 12-25",
-            "after pirate's gun: its hit_objects in system/fight/hit.zig; drill and saber too"
-          ]
-        },
-        {
-          "id": "cyborg-iron-lies",
-          "title": "cyborg iron: a thrown foe stays down 14 ticks longer than its arc asks",
-          "state": "done",
-          "notes": [
-            "Tosses.zig lies = 0: grabbed again as it wakes (found by the rockets' builder 12-25)",
-            "lies null frees it as it lands: comes with the rockets' merge, then iron, wheel, punch"
-          ]
-        },
-        {
-          "id": "cyborg-wheel",
-          "title": "rockets as a passive in game: a hit adds a fin, full (1, 3, 5) they fly by themselves",
-          "state": "done",
-          "notes": [
-            "round robin, lowest hp first, braided smoke 1, 2, 3; kb/design/forms.txt 12-22",
-            "rules mended 12-25, pictures run: cyborg4/build/rockets/plan.txt",
-            "sounds: cyborg4/sound/r9/voice/rockets_a jet missiles"
-          ]
-        },
-        {
           "id": "cyborg-cold-start",
           "title": "a full blow stalls the arm, a dash bump starts it",
           "state": "idea",
           "notes": [
             "after cyborg-wheel"
-          ]
-        },
-        {
-          "id": "cyborg-cannon-game",
-          "title": "buster in game: load of 5 s on the move, small worlds, the heavy pressed in a beat",
-          "state": "done",
-          "notes": [
-            "mechanics: kb/design/forms.txt cyborg-weapons-2; scratch/cyborg4/design.txt buster",
-            "pictures: px/form/cyborg_arsenal/buster, strips scratch/cyborg4/buster",
-            "rules mended 12-25, pictures run: cyborg4/build/buster/plan.txt"
           ]
         },
         {
@@ -741,28 +270,11 @@
           ]
         },
         {
-          "id": "cyborg-ball-hung",
-          "title": "the cannon's heavy: sphere hung and struck, 1, 2, 3 rings by level",
-          "state": "done",
-          "notes": [
-            "merged into cyborg-cannon-game: its heavy"
-          ]
-        },
-        {
           "id": "cyborg-wind-pull",
           "title": "the wind drawn into the charging cannon really pulls light mobs",
           "state": "idea",
           "notes": [
             "extends cyborg-cannon-game; the pull is the drawn cone"
-          ]
-        },
-        {
-          "id": "cyborg-punch-game",
-          "title": "punch in game: the ram in 5 stages, the counter that takes the breath, rock gates",
-          "state": "done",
-          "notes": [
-            "reviewed and played 12-23, in drawn; its load voice comes with page 4",
-            "breathless: a timer on Status, stops a wind up; after cyborg-game-base"
           ]
         },
         {
@@ -782,70 +294,11 @@
           ]
         },
         {
-          "id": "cyborg-saber-game",
-          "title": "saber in game: press light, four heavies by what he is doing, 3 levels",
-          "state": "done",
-          "notes": [
-            "light: cyborg_arsenal/edge; heavies: strike (cleave, hew, saw, up and down)",
-            "blade and moon smear: the pick of cyborg-weapons-page-3",
-            "rules mended 12-25, pictures run: cyborg4/build/saber/plan.txt"
-          ]
-        },
-        {
-          "id": "cyborg-ghost-cut",
-          "title": "the saber's heavy: ghosts left by dashes cut along, one more a level",
-          "state": "done",
-          "notes": [
-            "extends cyborg-saber-game; ready pose cells; check beside the card Slow Soul"
-          ]
-        },
-        {
-          "id": "cyborg-circuit",
-          "title": "saber level 3: three ghosts close to a triangle that strikes all inside",
-          "state": "done",
-          "notes": [
-            "after cyborg-ghost-cut; spends the wheel"
-          ]
-        },
-        {
-          "id": "cyborg-arm-away",
-          "title": "the punch's heavy: the arm stays, holds a mob and turns crank sockets",
-          "state": "done",
-          "notes": [
-            "dearest: armless bodies in 3 facings, their look on a page first"
-          ]
-        },
-        {
           "id": "cyborg-parry",
           "title": "he catches a blow in the arm and it winds the wheel two levels",
           "state": "idea",
           "notes": [
             "can_parry is false today, plans/forms.txt says he parries"
-          ]
-        },
-        {
-          "id": "cyborg-arms-verdict",
-          "title": "cyborg: the twelve arms and the rockets as they play in game, the user's word",
-          "state": "done",
-          "notes": [
-            "asked 12-26: not played yet; the white flash is answered and in",
-            "what was decided without them: scratch/cyborg4/build/tell.txt; kept: kb forms.txt",
-            "unheard in play: buster, rockets, drill, saber; saber heavies 1, 2 by night unseen"
-          ]
-        },
-        {
-          "id": "cyborg-white-hits",
-          "title": "foes and the dummy flash white as a blow of the cyborg's arms or rockets goes in",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "cyborg-decided-kb",
-          "title": "cyborg: what the session decided on the arms stands, the lasting part goes to the kb",
-          "state": "done",
-          "notes": [
-            "from cyborg4/build/tell.txt into kb/design/forms.txt, only what the code can not say",
-            "the session listens to buster, rockets, drill, saber in play, saber by night too"
           ]
         },
         {
@@ -857,31 +310,11 @@
           ]
         },
         {
-          "id": "morph-cyborg",
-          "title": "cyborg change in and back: a page, three ideas or more, moving, with sounds",
-          "state": "done",
-          "notes": [
-            "Q11 of plans/form-cyborg.txt: a cast (my pick), b turned inside out, c called; own sounds",
-            "drawn: tool/px/form/cyborg_arsenal/change/; rebuild: scratch/cyborg4/change/plan.txt",
-            "in game the wolf's Change.zig is the way; today four cells, one facing, no own cues"
-          ]
-        },
-        {
-          "id": "cyborg-change-parts",
-          "title": "cyborg: the picked change in game, every facing, his cues, light and sounds",
-          "state": "done",
-          "notes": [
-            "c called, in and back and sounds (12-26); picture workfiles/art/picks/cyborg-change.png",
-            "done in a copy, tests and lints green; the merge: scratch/cyborg4/change/plan.txt",
-            "waits for the code seat (mobs has it), then pirate or zombie are next"
-          ]
-        },
-        {
           "id": "tree-cannon-laser-words",
           "title": "tree words: cannon 5 says a beam crosses the view, against no laser",
           "state": "idea",
           "notes": [
-            "src/game/skilltree/words.zig cannon_5; verdict 2026-12-04 round 2 no laser",
+            "src/game/ui/text/en.zig cannon_5; verdict 2026-12-04 round 2 no laser",
             "seen by lane cyborg-3"
           ]
         },
@@ -901,7 +334,7 @@
           "state": "running",
           "notes": [
             "in game in the copy cyborg4/worn/tree (base beside it): worn_pack.zig, look.zig, chassis",
-            "left: tests green, seen in game (ctl chassis 2), the change's loose arm (view change.zig)",
+            "seen 12-26 in the copy: twelve weapons, all sides, 2 and 3, the change; left: seat, gate",
             "redraw: cyborg4/change/arms_lv.sh, then workfiles/art/cyborg/levels.py into assets worn"
           ]
         },
@@ -910,17 +343,19 @@
           "title": "cyborg levels: pipes, arm slots, chest fire and lens as light, smoke and night glow",
           "state": "idea",
           "notes": [
-            "smoke must not read as the rockets' braids; hit box and normals checked per level"
+            "night, clock 23: slots, chest fire, lens go dark with him (cyborg4/change/night.py)",
+            "a lit body a frame over him: px raster keeps only furnace_slot, _fire, lens (Material.zig)",
+            "smoke of the pipes: ideas a b c on the passives page; never like the rockets' braids"
           ]
         },
         {
           "id": "cyborg-levels-attacks",
           "title": "cyborg levels: every attack fits the body worn: muzzle, fist, blade root, colours",
-          "state": "idea",
+          "state": "running",
           "notes": [
-            "first: ten base_sheet.pixel in view/form/cyborg read level 1's body: one reader by level",
-            "all weapons, light, heavy, holds at body 1, 2, 3; muzzle, fist, blade root, punch's sleeve",
-            "the rockets' fins and the two pipes share his back: place both"
+            "done in the copy cyborg4/worn/tree 12-26: afterimages, fins clear of the pipe, punch's arm",
+            "seen: every light, heavy and hold at body 2 and 3, all sides (worn/attacks/hold_*.png)",
+            "goes into main with cyborg-levels-strips, one merge"
           ]
         },
         {
@@ -938,16 +373,6 @@
           "state": "idea",
           "notes": [
             "after cyborg-levels-passives-page"
-          ]
-        },
-        {
-          "id": "riposte-light-day",
-          "title": "a robot's wind up lights the grass by day as a mesh of red dots, in every form",
-          "state": "done",
-          "notes": [
-            "no riposte: view/mob.zig eye_light, red = can be parried, never dims by day (12-26)",
-            "answered 12-26: the grass a step brighter; built in main, golden pictures renewed",
-            "picture: scratch/cyborg4/change/eye_was.png (noon, dusk, night)"
           ]
         },
         {
@@ -981,7 +406,7 @@
           "title": "arms, bats, shadow, slash, glove: their blows pass pots and bushes unbroken",
           "state": "idea",
           "notes": [
-            "found 12-26 by mobs; the list: spares_things in system/fight/mob/gargoyle.zig"
+            "found 12-26 by mobs; the list: spares_things in system/fight/statue.zig"
           ]
         }
       ]
@@ -1500,7 +925,7 @@
           "state": "running",
           "notes": [
             "2 4 5 three sets each; 3 two elements a weapon, films equal by script; 11 three lights",
-            "all ten drawn whole; left: small fixes in 7, naming test, one critic, motion"
+            "named and judged; last fix round runs: scratch/dragon/weapons/round3/fix.txt"
           ]
         },
         {
@@ -1570,11 +995,12 @@
       "subs": [
         {
           "id": "fighter-styles-1",
-          "title": "fighter: wave 1: limbs, tied arm, sleeves, cup: two sets each, levels 1 2 3",
+          "title": "fighter: wave 1: limbs, tied arm, sleeves, reed: two sets each, levels 1 2 3",
           "state": "running",
           "notes": [
-            "shapes done and looked at: scratch/fighter/shapes-notes.txt; next: naming test",
-            "then clips by fresh artists (scratch/fighter/brief.txt), critic, fix"
+            "naming test done, its finds are orders in scratch/fighter/shapes-notes.txt",
+            "57 clips drawn and judged; fix round by scratch/fighter/fix.txt",
+            "no alcohol (hard rule 12-26): the cup is out, the reed takes its place, shapes first"
           ]
         },
         {
@@ -1964,7 +1390,7 @@
           "state": "running",
           "notes": [
             "in a copy, scratch/zombie/shovel_tree; perf bless zombie_sword, _shovel: quiet machine",
-            "suite and goldens green there 12-26 19:42; open: the seat, after pirate; then the gate"
+            "green there with cutlass and captain in it 12-26 21:00; we have the seat, waits: a commit"
           ]
         },
         {
@@ -1982,7 +1408,7 @@
           "notes": [
             "built in a copy, scratch/zombie/screen_tree, on top of the shovel's",
             "looks: picks/zombie-screen-*; what is exported: plans/form-zombie.txt the screen",
-            "rules and run are in, 93 of 95 tests; next: who stands close, then the view (handoff)"
+            "drawn, seen from every side, tests green 12-26; next: goldens, frame time, then in"
           ]
         },
         {
@@ -2077,7 +1503,7 @@
       "id": "pirate-form",
       "title": "pirate form: five hats, a weapon each, three sets a hat to pick from",
       "topic": "forms",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-23 01:55",
       "after": [],
       "notes": [
@@ -2448,7 +1874,7 @@
         {
           "id": "pirate-cutlass-game",
           "title": "pirate: cutlass and pistol in game: x-mark-parts, the coin, all X shot at once",
-          "state": "running",
+          "state": "done",
           "notes": [
             "spec: art/pirate/feather.py, picks pirate-coin-*; x-mark-parts: pile and stamp",
             "volley: every full X on a mob awake, no cap; all drawn: scratch/pirate/next/pistol/",
@@ -2458,7 +1884,7 @@
         {
           "id": "pirate-captain-game",
           "title": "pirate: captain of the seas in game: ball and arm, the ship while he holds",
-          "state": "running",
+          "state": "done",
           "notes": [
             "spec: art/pirate/captain.py, picks pirate-captain-*",
             "all drawn: scratch/pirate/next/captain/; the arm up and down the field needs its curl",
@@ -2491,7 +1917,7 @@
           "notes": [
             "struck up the field the arm reads as a blue post: its curl is to be drawn",
             "furrows run 45 px below the patch: the picked strips end there, he never saw them",
-            "two doubles to merge: bent_foe and on_foe.squashed, torn_pen and the anchor's Torn"
+            "bent_foe + on_foe.squashed, torn_pen + anchor's Torn: merge; her shade green in deep shade"
           ]
         },
         {

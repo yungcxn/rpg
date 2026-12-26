@@ -23,6 +23,8 @@ const weapon_set = @import("fight/form/vampire/weapon_set.zig");
 const fight_form_vampire_bloodslash = @import("fight/form/vampire/bloodslash.zig");
 const fight_form_pirate = @import("fight/form/pirate.zig");
 const fight_form_pirate_anchor = @import("fight/form/pirate/anchor.zig");
+const fight_form_pirate_cutlass = @import("fight/form/pirate/cutlass.zig");
+const fight_form_pirate_captain = @import("fight/form/pirate/captain.zig");
 const pirate_pack = @import("art/form/pirate/pack.zig");
 const world_grid = @import("world/grid.zig");
 const Slow = @import("entity/Status/Slow.zig");
@@ -164,6 +166,10 @@ pub const Niche = struct {
     loads: u2 = 0,
     // what his body shows of the anchor (system/weapon/Anchor.zig)
     anchor: fight_form_pirate_anchor.Shows = .{},
+    // what it shows of cutlass and pistols (system/weapon/Cutlass.zig)
+    cutlass: fight_form_pirate_cutlass.Shows = .{},
+    // how he leans while his ship is there (system/weapon/Captain.zig)
+    captain: fight_form_pirate_captain.Shows = .{},
 };
 
 /// the black water the hat goes through closes where it lay once he has straightened up, a few
@@ -422,8 +428,9 @@ pub fn releases(self: *const Player) bool {
     return self.keys().?.light.loads;
 }
 
-/// an arm's load not gone off yet, still held or let go
+/// an arm's load not gone off yet, still held or let go; the pirate's blade not in his hand yet
 pub fn shot_waits(self: *const Player) bool {
+    if (self.niche.cutlass.away) return true;
     const loaded = self.arms.charge > 0 or self.arms.release_stage != null;
     return loaded and self.releases();
 }
@@ -836,7 +843,8 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
         self.buffered = .none;
     } else if ((input.cycle_right or self.swap_again) and self.shape().sets == .pirate) {
         self.swap_again = false;
-        if (self.hats.next() != self.hats.set) return self.set_mode(.swap);
+        const free_hand = !self.niche.cutlass.away;
+        if (free_hand and self.hats.next() != self.hats.set) return self.set_mode(.swap);
     } else if (input.cycle_right and self.shape().sets == .zombie) {
         const next = self.zombie.held.next();
         self.events.swapped = self.zombie.held.set != next;

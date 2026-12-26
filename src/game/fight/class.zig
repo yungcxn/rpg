@@ -318,8 +318,6 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         .vein = 2,
         .shadow = 2,
         .bloodslash = 3,
-        .cutlass = 2,
-        .captain = 2,
         .reach = 3,
         .shears = 4,
         .boulderhead = 2,

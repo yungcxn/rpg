@@ -37,6 +37,9 @@ pub const Kind = enum(u4) {
     // the howl's and whatever else frightens: the carrier stands frozen as long as a stack is
     // left, one runs out after the other (entity/Status/Fearshock.zig)
     fearshock,
+    // the pirate's cutlass: no clock, a part a light, two are the whole x, the heavy's coin
+    // shoots it (system/weapon/Cutlass.zig)
+    x_mark,
 };
 
 /// the kind whose landing stack takes one off instead of adding: slow and agility never stand
@@ -46,14 +49,18 @@ pub fn reverse(kind: Kind) ?Kind {
         .slow => .agility,
         .agility => .slow,
         .mend, .annoying, .poison, .gunk, .burn, .charge, .clap => null,
-        .stun, .hamstrung, .wound, .clawed, .fearshock => null,
+        .stun, .hamstrung, .wound, .clawed, .fearshock, .x_mark => null,
     };
 }
 
 /// the kinds with no clock: the carrier's own attacks spend them (`Status.spend`), clawed the
 /// claws themselves
 pub fn clockless(kind: Kind) bool {
-    return kind == .gunk or kind == .hamstrung or kind == .clawed;
+    return switch (kind) {
+        .gunk, .hamstrung, .clawed, .x_mark => true,
+        .slow, .mend, .annoying, .poison, .burn, .charge, .clap, .stun => false,
+        .wound, .agility, .fearshock => false,
+    };
 }
 
 /// a mob's standing against a status, from what it is

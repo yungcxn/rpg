@@ -223,9 +223,9 @@ pub fn drain(scene: Scene, i: usize, drained: u16, source: Numbers.Source) bool 
     return fell;
 }
 
-// every arm of the cyborg and his rockets (the user 2026-12-26)
+// every arm of the cyborg and his rockets (the user 2026-12-26), the cutlass as its strips do
 fn whitens(scene: Scene) bool {
-    return scene.player.form == .cyborg;
+    return scene.player.form == .cyborg or scene.player.fighter() == .cutlass;
 }
 
 fn draws_own_hits(scene: Scene) bool {
@@ -259,7 +259,7 @@ pub fn wreck(scene: Scene, i: usize) void {
 }
 
 /// the drops mob i's body throws when it is cut
-fn bled(scene: Scene, i: usize) particle_kind.Id {
+pub fn bled(scene: Scene, i: usize) particle_kind.Id {
     return switch (scene.mobs.row(i).bleeds) {
         .oil => .oil,
         .blood => .blood,

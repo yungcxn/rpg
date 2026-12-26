@@ -6,11 +6,10 @@ const body_ink = @import("../../../art/form/pirate/body_ink.zig");
 const pirate_pack = @import("../../../art/form/pirate/pack.zig");
 const player_form_pirate = @import("../../../player/form/pirate.zig");
 
-/// a clean layer, all drawn on it `off` px from where it is
+/// a clean layer, all drawn on it is shown `off` px from there
 pub fn begin_off(layer: *Layer, cam: [2]f32, off: [2]f32) void {
     layer.begin(.{ cam[0] - off[0], cam[1] - off[1] });
-    layer.corner[0] += @intFromFloat(off[0]);
-    layer.corner[1] += @intFromFloat(off[1]);
+    layer.off = .{ @intFromFloat(off[0]), @intFromFloat(off[1]) };
 }
 
 /// taken from his own body, its middle at `at`
@@ -33,4 +32,30 @@ pub fn fist(layer: *Layer, player: *const Player, at: [2]f64) void {
             pen.put(at[0] + across, at[1] + @as(f64, @floatFromInt(y)), color);
         }
     }
+}
+
+test "pirate hand: drawn in its place, shown off it, at the view's edge too" {
+    const t = @import("std").testing;
+    const Sorted = @import("engine:Sorted.zig");
+    var layer: Layer = .{};
+    var buffers: Sorted.Buffers(8, 0) = .{};
+    var sorted = buffers.sorted();
+    var still: [2]f32 = undefined;
+    for ([_][2]f32{ .{ 0, 0 }, .{ -3, 2 } }, 0..) |off, which| {
+        sorted.n = 0;
+        begin_off(&layer, .{ 100.6, 50.2 }, off);
+        layer.pen().put(110, 60, .red);
+        layer.put(&sorted, 0);
+        const shown = sorted.items[0].s;
+        if (which == 0) still = .{ shown.x, shown.y };
+        try t.expectEqual([2]f32{ still[0] + off[0], still[1] + off[1] }, .{ shown.x, shown.y });
+    }
+    // drawn left of the view, shown at its edge
+    begin_off(&layer, .{ 100, 50 }, .{ 3, 0 });
+    layer.pen().put(98, 60, .red);
+    sorted.n = 0;
+    layer.put(&sorted, 0);
+    try t.expectEqual(1, sorted.n);
+    layer.begin(.{ 100, 50 });
+    try t.expectEqual([2]i32{ 0, 0 }, layer.off);
 }

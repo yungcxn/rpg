@@ -28,8 +28,8 @@ def scar(s, q, B, i):
         for p, side in (((x + 1, y), 1), ((x, y + 1), 1), ((x - 1, y), 0)):
             if p in q and p not in core and noise2(p[0] // 2, p[1], 4) < (.62 if side else .34): q[p] = ('y' if lit_ else 'b') if side else 'w'
         d = abs(u - go); q[x, y] = 'W' if h > .75 else 's' if h > .35 or d < .09 else 'o' if d < .24 or h > 0 else 'r'
-# the ends that smoulder: (antler, place in the list, from where on the end to its point, the height of the tongues). never the upright point of a beam: that is a candle
-ENDS = {1: ((0, 0, .5, 7),), 2: ((0, 1, .15, 9), (1, 1, .3, 7)), 3: ((0, 3, .15, 11), (1, 3, .25, 8), (0, 1, .2, 7))}
+# the ends that smoulder: (antler, place in the list, from where on the end to its point, the length of the fire). unlike in size: one leads, the others are small
+ENDS = {1: ((0, 0, .3, 9),), 2: ((0, 1, .15, 12), (1, 1, .3, 7)), 3: ((0, 3, .15, 14), (1, 3, .25, 9), (0, 1, .2, 6))}
 def coals(s, q, B, i):
     me, L, t = s.me, s.me.level, s.me.c.t + s.me.phase; own = i if me.dir != 'up' else 1 - i; h = heat(me); me.coal = [c for c in me.coal if c[0] != i]
     for a, j, u0, high in ENDS[L]:
@@ -40,19 +40,23 @@ def coals(s, q, B, i):
             if u < u0 or math.dist((x, y), p) > r + 1.2: continue
             k = (u - u0) / (1 - u0); g = noise2(p[0], p[1] + t // 7, 5); q[p] = 'w' if k < .2 + .3 * g else 's' if h > .5 and g > .6 else 'o' if g > .86 - .2 * h else 'r' if g > .6 else 'w' if g > .3 else 'k'
         me.coal.append((i, j, [spot(A, lerp(u0 + .1, 1, v))[:2] for v in (1., .68, .36, .05)], high * (1 + .7 * h)))
+FIRE = (((.08, .5, 1.), (.42, 1., 1.7), (.8, .62, 1.1)), ((.05, .62, 1.2), (.5, 1., 1.4), (.86, .4, .8)), ((.1, .9, 1.4), (.6, .7, 1.1), (.88, .45, .7)))       # its tongues: from where on the end, how long, how thick at the foot
 def flames(me):
-    """low fire that lies along a burning end and licks up off it in one torn sheet: three tongues, no two alike, blue where it leaves the horn, red where it ends, bent back by the air he walks through"""
-    px = {}; t = me.c.t + me.phase
-    for i, j, Q, high in getattr(me, 'coal', ()):
-        A = along([(x, y) for x, y in Q[::-1]]); F = {}; lean = max(-.62, min(.35, -.3 - me.f * me.vx * .2 + .12 * math.sin(t * .21 + j)))
-        for m, (c, k, w0) in enumerate(((.12, .62, .8), (.58, 1., 1.35), (1., .66, .8))):
-            x, y = spot(A, c); n = high * k * (.78 + .26 * math.sin(t * (.37 + .08 * m) + 2.3 * m + j)); w0 *= min(1.15, high / 7)
-            for h in range(1, R(n) + 1):
-                u = max(0, h) / n; mid = x + lean * h * (.4 + .8 * u) + .7 * u * math.sin(h * .8 - t * .6 + m); w = w0 * max(0, 1 - u) ** .75 
-                for a in range(-2, 3):
-                    if abs(a) <= w + .15: F[R(mid + a), R(y - h)] = 'y' if h == 1 and a == 0 and m == 1 else 'b' if u < .3 else 'p' if u < .42 and high > 5 else 'o' if .42 <= u < .75 and abs(a) < w - .7 else 'r'
-        px.update(F); k = (t + 7 * j) % 22             # a rag tears off the highest tongue
-        if k < 4: x, y = spot(A, .66); a, b = x + lean * (high + 1 + k) , y - high - 2 - k; px.update({(R(a), R(b)): 'r', (R(a) - 1, R(b) - 1): 'r', (R(a), R(b) - 1): 'r'} if k < 2 else {(R(a), R(b)): 'r', (R(a) - 1, R(b) - 1): 'p'})
+    """fire that sits along a burning end and is blown back from it: it leaves the horn blue, is bent over by the air, and lies out behind in torn red tips. never on the point: the point is bare and eaten away"""
+    px = {}; t = me.c.t + me.phase; wind = min(1.35, .9 + .18 * abs(me.vx))
+    for m_, (i, j, Q, high) in enumerate(getattr(me, 'coal', ())):
+        A = along([(x, y) for x, y in Q[::-1]]); F = {}
+        for m, (c, k, w0) in enumerate(FIRE[(m_ + i) % 3]):
+            x, y = spot(A, c); beat = math.sin(t * (.29 + .07 * m) + 2.3 * m + 1.7 * j); n = high * k * (.86 + .22 * beat); w0 *= min(1.15, high / 11); x -= 1.2; y -= .8; P = []
+            for h in range(R(n) + 1): u = h / n; P.append((x - wind * h * (.25 + .75 * min(1, u * 1.6)), y - h * (.8 - .52 * u) + 1.1 * u * math.sin(h * .75 - t * .55 + m)))
+            for (a, b), u in taper(P, lambda u: (0 if u * n < 1.6 else .55 if u < .55 else .1) + (.45 if u * n < 1.6 else .75) * w0 * math.sin(min(1, .35 + 1.3 * u) * math.pi * .5) * max(0, 1 - u) ** .8).items() if len(P) > 1 else ():
+                v = 'b' if u * n < 1.2 else 'o' if u < .62 and noise2(a // 2, b + t // 3, 3) > .4 else 'r'
+                if F.get((a, b)) != 'b' or v == 'b': F[a, b] = v
+        for (a, b), v in F.items():
+            if v == 'b' and F.get((a, b - 1)) in ('o', 'r') and F.get((a - 1, b)) in ('o', 'r'): v = 'y' if (a + t // 4) % 3 else 'b'
+            px[a, b] = v
+        k = (t + 9 * j) % 26                        # a rag tears off the longest tongue and is carried off behind him
+        if k < 6 and high > 8: x, y = spot(A, .5); a, b = x - wind * (high * .95 + 1.6 * k), y - high * .5 - .7 * k; px.update({(R(a) - u, R(b) - (u > 1)): 'or'[k > 1] if k < 4 else 'p' for u in range(3 - k // 2)})
     return px
 def shedding(me):
     """a spark falls off a burning end, a fall of its own, two px long, and lies a moment"""
@@ -68,30 +72,32 @@ def shedding(me):
             v = 'o' if k < 7 else 'r' if k < 17 else 'p'; s = 1 if p[3] > 0 else -1; sc.put(Cell({(0, 0): v, (-s, 0 if p[4] == 0 else -1 if p[4] < 0 else 1): 'r' if k < 12 else 'p'}, True), p[0], p[1] + 1, lift=p[2], shadow=False, z=1)
     return d
 # it runs: (frames between two runs, the ways it can take: into which ends of the list; another one each time)
-PER, CLIMB, COOL = {1: 58, 2: 44, 3: 36}, 8, 30
+PER, CLIMB, COOL = {1: 42, 2: 32, 3: 25}, 6, 30
 TAKES = {1: ((0,),), 2: ((1, 2), (0, 2)), 3: ((3, 4, 5), (1, 2, 6), (0, 5, 6))}
 def runs(s, q, B, i):
-    """a thin blue flicker climbs the beam, throws a thread into the ends it takes and leaves them red; they cool from below. at rest nothing of it is seen but soot on the points"""
+    """a blue thread with a white head climbs the beam in six frames and is thrown out into the ends it takes; the way it took is red hot after it and goes out from the skull up, the points last"""
     me, L, t = s.me, s.me.level, s.me.c.t; own = i if me.dir != 'up' else 1 - i; h = heat(me); per = 12 if h else PER[L]; T0 = t + (0 if h else PER[L] - 10); n = T0 // per; u = T0 % per
-    if not h and (own if L == 1 else n % 2 != own): 
-        if L == 1 or (n - 1) % 2 != own: return
-        n -= 1; u += per                            # the other one still cools
-    take = [j for j in TAKES[L][(n // 2) % len(TAKES[L])] if j < len(B)] if L > 1 or not own else [0]; beam = along(middle(B[-1])); top = u / CLIMB; T = 1. if h > .3 else 0. if u < CLIMB + 1 else max(0, 1 - (u - CLIMB - 1) / COOL)
-    if T > 0:
+    if L == 1:
+        if own: return
+    elif n % 2 != own: n -= 1; u += per             # the other one still cools
+    take = [j for j in TAKES[L][(n // 2) % len(TAKES[L])] if j < len(B)] if L > 1 else [0]; main = len(B) - 1; beam = along(middle(B[-1])); out = (u - CLIMB) / COOL
+    if out > 1: return
+    head = 1.45 * min(1, (u + 1) / CLIMB) ** 1.3; gone = 1.5 * max(0, out) ** .8 - .02 if u >= CLIMB else -1; last = max([min(beam, key=lambda a: math.dist(a[1:3], B[j][0][:2]))[0] for j in take if j != main], default=1) if main not in take else 1.
+    core = {p: v for p, v in taper(kinked(B[-1], (0, .16, .3, .46, .6, .74, .88, 1), .5, n), lambda v: .8 if L < 3 else .5).items() if v <= last + .03}
+    for j in take:
+        if j == main: continue
+        at = min(beam, key=lambda a: math.dist(a[1:3], B[j][0][:2]))[0]; core.update({p: at + .45 * v for p, v in taper(middle(B[j]), lambda v: .8).items() if p not in core})
+    far = max(core.values())
+    for p, v in core.items():
+        if p not in q or v > head: continue
+        k = v * 1.45 / far if far > 1 else v
+        if u < CLIMB: q[p] = 'W' if v > head - .16 else 'y' if v > head - .5 else 'b'
+        elif k > gone: age = u - CLIMB; q[p] = 'y' if age < 2 and v < .5 else 'W' if age < 2 else 'o' if age < 7 or k < gone + .08 else 'r'
+        elif k > gone - .16: q[p] = 'w'
+    if u in (CLIMB - 1, CLIMB):                     # it leaves by the points
         for j in take:
-            b = B[j]; A = along(middle(b)); u0 = 1 - (.7 if j < len(B) - 1 else .3) * (.4 + .6 * T)
-            for p in q:
-                v, x, y, r = min(A, key=lambda c: math.dist(c[1:3], p)); g = noise2(p[0], p[1], 3)
-                if math.dist((x, y), p) < r + 1.1 and v > u0 + .1 * g: k = (v - u0) / (1 - u0); q[p] = 's' if T > .9 and k > .3 else 'o' if T * (.5 + k) > .8 else 'r' if T > .22 or k > .6 else 'w'
-    if u < CLIMB + 3:
-        Q = [spot(beam, v) for v in (max(0, top - .5), max(0, top - .3), max(0, top - .14), min(1, top))]; Q = [(x + (.8 * r + .6) * (1 if (k + u) % 2 else -1), y) for k, (x, y, r) in enumerate(Q)]
-        if top < 1.4: [q.__setitem__(p, 'W' if v > .7 else 'y' if v > .36 else 'b') for p, v in taper(Q, lambda v: .5 * (v > .8)).items()]
-        for j in take:
-            if j == len(B) - 1: continue
-            b = B[j]; at = min(beam, key=lambda a: math.dist(a[1:3], b[0][:2]))[0]; k = (top - at) / .4
-            if 0 < k < 1.6:
-                A = along(middle(b)); C = [spot(A, min(1, max(0, v))) for v in (k - .8, k - .4, k)]
-                for p, v in taper([(x + .9 * (1 if (m + u) % 2 else -1), y) for m, (x, y, r) in enumerate(C)], lambda v: 0).items(): q[p] = 'W' if v > .7 else 'y' if v > .35 else 'b'
+            x, y, r = B[j][-1]; dx, dy = (1 if x > 0 else -1), -1
+            for m in (1, 2): q[R(x + dx * m * .6), R(y + dy * m)] = 'W' if u < CLIMB else 'y'
 WAYS = dict(a=scar, b=coals, c=runs)
 class Burnt(Rig):
     def simple(s, *A, over=None, front=None, **k): super().simple(*A, over=(lambda q, B, i: WAYS[s.me.burn](s, q, B, i)) if s.me.burn else over, front=front, **k)

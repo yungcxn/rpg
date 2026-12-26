@@ -72,7 +72,7 @@ pub fn sprite(
         frame.w,
         h,
     );
-    const standing = cell.feet_x(cell.feet_up(drawn, held(i6, feet_up)), held(i5, feet_x));
+    const standing = cell.feet_x(cell.feet_up(drawn, held(feet_up)), layout.feet_across(feet_x));
     return if (stance.deep > 0) cell.buried(standing) else standing;
 }
 
@@ -109,7 +109,7 @@ pub fn loose(
         frame.w,
         frame.h,
     );
-    return cell.feet_x(cell.feet_up(drawn, held(i6, lifted)), held(i5, frame.feet_x));
+    return cell.feet_x(cell.feet_up(drawn, held(lifted)), layout.feet_across(frame.feet_x));
 }
 
 /// a standing sprite `deep` px down in the ground, less than its height
@@ -118,7 +118,7 @@ pub fn sunk(s: layout.Sprite, deep: u8) layout.Sprite {
     var out = s;
     var size: layout.Size = @bitCast(s.size);
     size.h -= @intCast(deep / tile_px);
-    size.feet_up = held(i6, @as(i32, size.feet_up) + deep % tile_px);
+    size.feet_up = held(@as(i32, size.feet_up) + deep % tile_px);
     out.size = @bitCast(size);
     out.y += @floatFromInt(deep);
     return cell.buried(out);
@@ -181,8 +181,8 @@ fn feet_in(row: *const mob_kind.KindRow) [2]i32 {
 
 // the sprite's own field holds no more: a frame hanging lower keeps its place, its shadow turns
 // about the nearest it can say
-fn held(comptime Field: type, px: i32) Field {
-    return std.math.lossyCast(Field, px);
+fn held(px: i32) i6 {
+    return std.math.lossyCast(i6, px);
 }
 
 test "a packed mob stands on its feet in every pose and way, left mirroring right, buried or not" {

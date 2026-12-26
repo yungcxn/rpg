@@ -28,6 +28,20 @@ def shape(fn, ang, box, at=(0, 0)):                 # fn(along, across) -> lette
             c = fn(x * u + y * v, -x * v + y * u)
             if c and c != '.': px[x + at[0], y + at[1]] = c
     return px
+FACTS = {}                                           # what build.py tells of a scene: where he was each frame, how far each hit was from his limbs
+def facts():
+    way, hits = FACTS.get('way', []), FACTS.get('hits', []); out = []
+    if not way: return ''
+    xs = [w[0] for w in way]; lo, hi = min(xs), max(xs); out += [f'he leaves the view: x {lo:.0f} to {hi:.0f}'] if lo < 14 or hi > 162 else []
+    top = [i for i, w in enumerate(way) if w[2] - w[1] < 27]; out += [f'his head over the top edge: frames {top[0]} to {top[-1]}'] if top else []
+    jump = [(i, d) for i, (a, b) in enumerate(zip(way, way[1:]), 1) if (d := math.dist((a[0], a[1]), (b[0], b[1]))) > 7 and not b[3]]; out += ['jumps with no smear: ' + ', '.join(f'{i} ({d:.0f} px)' for i, d in jump[:8])] if jump else []
+    far = [(f, d) for f, d in hits if d > 5]; out += ['struck with none of his limbs near, is a drawn thing there: ' + ', '.join(f'{f} ({d:.0f} px)' for f, d in far[:14])] if far else []
+    def runs(q):                                     # frames in a row as from to, short ones left out
+        r = []; [r.append([f, f]) if not r or f > r[-1][1] + 1 else r[-1].__setitem__(1, f) for f in sorted(set(q))]; return [f'{a} to {b}' for a, b in r if b - a > 4]
+    if q := runs(FACTS.get('inside', [])): out += ['a foe stands in him: ' + ', '.join(q)]
+    if q := FACTS.get('off', []): out += ['struck outside the view: ' + ', '.join(map(str, q[:12]))]
+    calm = next((i for i, w in enumerate(reversed(way)) if not w[4]), len(way)); out += [f'only {calm} calm frames at the end'] if calm < 15 else []
+    return ''.join(f'\n    {q}' for q in out)
 class Him(Act):
     """me = Him(c, x, y, level, gear); yield from me.play(Key(..), ..), me.settle(), me.go(dx), me.dash(dx), me.stand(n). me.man() the
     joints of this frame (handat, footat, elbow, kneeat, chest, head, crown, belt), me.at(q) one of them as (x, y, height) on the stage"""
@@ -49,7 +63,7 @@ class Him(Act):
         if s.tint: px = {k: s.tint.get(v, v) for k, v in px.items()}
         q = Cell(px, True); return q.flip() if s.f < 0 else q
     def tick(s):
-        super().tick(); s.vx = s.x - s.lastx; vy = s.lift - s.lastlift; s.lastx, s.lastlift = s.x, s.lift
+        super().tick(); FACTS.setdefault('way', []).append((s.x, s.lift, s.y, bool(s.smear), s.calm)); s.vx = s.x - s.lastx; vy = s.lift - s.lastlift; s.lastx, s.lastlift = s.x, s.lift
         m = Man(s.look, s.live(), None); hold = s.look > 1; kx, ky = s.x * s.f + m.knot[0], -s.lift + m.knot[1]
         if hold:                                     # his cloth: points that lag behind the knot, drawn toward the picked shape
             want = {2: (((-1, 4), (-1, 8), (0, 12)),), 3: (((-4, -1), (-8, -1), (-12, -2), (-16, -1)), ((-4, 3), (-8, 5), (-12, 5)))}[s.look]; a = math.radians(m.p.roll)
@@ -153,12 +167,15 @@ class Foe(Act):
             if d and abs(d[0] - s.x) + abs(d[1] - s.y) > 3: g = math.hypot(d[0] - s.x, d[1] - s.y); s.x += (d[0] - s.x) / g * s.speed; s.y += (d[1] - s.y) / g * s.speed; s.dir = 'right' if d[0] > s.x else 'left'; s.steps += 1
     def hit(s, vx=1.5, vy=0, up=0, stun=14, spin=0, cut=None, size=1, scrap=True):
         if s.hidden: return
+        if s.c.me:
+            FACTS.setdefault('off', []).append(len(s.c.sc.frames)) if not 10 < s.x < 166 else None
+            m = s.c.me; q = m.man(); FACTS.setdefault('hits', []).append((len(s.c.sc.frames), max(0, min(math.dist((x, u), (s.x, s.lift + s.high)) for x, _, u in (m.at(j) for j in (*q.handat, *q.footat, *q.elbow, *q.kneeat, q.head, q.chest))) - s.w - 3)))
         m = .28 if s.big else 1; s.vx, s.vy = vx * m, vy * m; s.vu = 0 if s.big else up; s.lift += .1 if s.vu else 0; s.stunned = max(s.stunned, stun); s.flash = 2; s.spin = 0 if s.big else spin; s.hits += 1; way = 1 if vx >= 0 else -1
         if scrap: s.c.burst('spark', s.x, s.y + 1, s.high + s.lift, round(6 * size), 2.6 * size ** .5, 0 if way > 0 else 180, 100, lift=1.4, life=14); s.c.burst('steel', s.x, s.y + 1, s.high + s.lift, round(2 * size), 1.6, 0 if way > 0 else 180, 140, lift=2, shape='shard', rest=40, streak=0, life=24)
         if cut is not None: slashmark(s.c, s, cut, 9 + 3 * size)
     def wreck(s, power=1.8, n=12, way=0):
         if s.hidden: return
-        s.stunned = 0; shatter(s.c, s, n, power, None, 1.9, 60, 3, way); s.c.burst('ember', s.x, s.y, s.high, 12, 2.2, lift=1.5, life=20); s.c.burst('steel', s.x, s.y, s.high, 6, 2, lift=2.2, shape='shard', rest=60, streak=0, life=26); s.c.puff(s.x, s.y, s.high, 9, 'yybn', 24)
+        s.stunned = 0; shatter(s.c, s, n, power, None, 1.9, 30, 3, way); s.c.burst('ember', s.x, s.y, s.high, 12, 2.2, lift=1.5, life=20); s.c.burst('steel', s.x, s.y, s.high, 6, 2, lift=2.2, shape='shard', rest=26, streak=0, life=26); s.c.rags(s.x, s.y, s.high)
     def draw(s, sc):
         if s.hidden: return
         c = s.cell(); r = (11 if s.big else 9) - min(4, s.lift * .12); sc.flat(Cell({(x, y): 'g' for x in range(-13, 14) for y in range(-2, 4) if (x / r) ** 2 + ((y - .5) / 2.6) ** 2 <= 1}), s.x, s.y)
@@ -191,9 +208,19 @@ class Puff:                                         # one ball of smoke: lit fro
                 l = (x * .5 + y * .85) / r + d * .35 + k * .8 - .1; px[x, y] = s.ramp[max(0, min(n - 1, int(max(0, (l + .8) / 1.9) ** 1.45 * n)))]
         return px
 class Stage(Show):
-    def __init__(s, w=176, h=100, night=False, seed=5): super().__init__(w, h, night, seed=seed); s.foes, s.puffs, s.me = [], [], None; s.each.append(s._smoke); s.wind = -.1; keys.LOG.clear(); keys.NOW[0] = lambda: len(s.sc.frames)
+    def __init__(s, w=176, h=100, night=False, seed=5): super().__init__(w, h, night, seed=seed); s.foes, s.puffs, s.me = [], [], None; s.each.append(s._smoke); s.wind = -.1; keys.LOG.clear(); FACTS.clear(); keys.NOW[0] = lambda: len(s.sc.frames)
     def puff(s, x, y, up, r, ramp='WWyyb', life=26, **k): s.puffs.append(Puff(x, y, up, r, ramp, life, **k))
+    def _clear(s):                                   # scrap never flies through him or lies on him; who stands in him or is struck outside the view is told
+        m = s.me; t = len(s.sc.frames)
+        for p in s.pieces:
+            d = p.x - m.x
+            if abs(d) < 15 and abs(p.y - m.y) < 9 and p.up < m.lift + 26:
+                if p.down: p.lie = max(p.lie, p.rest - 6)
+                elif p.vx * d < .6: p.vx = (1 if d > 0 else -1) * max(.8, abs(p.vx))
+        for f in s.foes:
+            if not (f.hidden or m.hidden or f.grip) and abs(f.x - m.x) < 14 and abs(f.y - m.y) < 6 and abs(f.lift - m.lift) < 8: FACTS.setdefault('inside', []).append(t)
     def _smoke(s, sc, t):
+        if s.me: s._clear()
         for p in s.puffs:
             if p.wait <= 0: sc.put(Cell(p.cell(), True), p.x, p.y, lift=p.up, shadow=False, z=p.z)
             p.step()
@@ -240,6 +267,7 @@ class Stage(Show):
         for i in range(round(9 * size)): a = i / 9 / size * math.tau; s.puff(x + math.cos(a) * 9 * size, y + math.sin(a) * 3 * size, up + 4 + 6 * size * random.random(), 7 * size ** .7 * random.uniform(.7, 1.1), 'sybn', round(34 * random.uniform(.8, 1.2)), vx=math.cos(a) * 1.1, vu=.7, wait=4 + i % 4)
         s.scorch(x, y, 11 * size)
     def scorch(s, x, y, r): seed = random.randrange(99); s.floor(Cell({(a, b): 'n' if math.hypot(a, b * 2.4) / r + soft(a, b, seed) * .5 < .62 else 'w' if kept(a, b, .6) else 'g' for a in range(-round(r) - 3, round(r) + 4) for b in range(-round(r / 2) - 1, round(r / 2) + 2) if math.hypot(a, b * 2.4) / r + soft(a, b, seed) * .5 < 1.05}), x, y)
+    def rags(s, x, y, up): [s.puff(x + d * 7, y, up + abs(d) * 3, 4.5 - abs(d), 'ybn', 13, vx=d * .8, vu=.35) for d in (-1, 0, 1)]     # smoke of a foe that bursts: three small torn ones
     def fog(s, x, y, up=3, r=8, ramp='Wyyb', life=30, **k): s.puff(x, y, up, r, ramp, life, vu=.05, **k)
     def hold(s, n, fn=None):
         for i in range(n): fn(i) if fn else None; yield

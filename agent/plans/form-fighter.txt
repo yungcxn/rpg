@@ -70,15 +70,23 @@ wave 1
   b) Folded In: the sleeve wraps a small foe as a bundle, out it comes spinning (a top) into others;
      a big one gets an eyeful of cloth (it strikes at the wrong place). Heavy: the pull on the
      cloth.
-- cup, The Last Cup. Drunk fist; dangerous, never a clown. 1 a gourd at the belt | 2 a clay jar on a
-  cord | 3 a small barrel on his back, it burns blue at the bung.
-  a) Falling Over: the lean is the state: further with each blow, harder with each step; past the
-     last he falls and the fall strikes too, he rolls up out of it. Light: what tips first strikes
-     (shoulder, hip, elbow, back). Held: he drinks, leans. Heavy: he lets himself fall on it. Held:
-     he swings on the point of falling, round and round, and comes up with the head.
-  b) Mouthful: a gulp is held in his cheeks (seen), light blows splash foes wet; held: gulp. Heavy:
-     spat over his fist as a fan of fire, the wet ones catch. Held: the vessel smashed ahead, a
-     burning puddle he slides through on his back.
+- reed, The Bent Reed. He bends like a drawn bow and whips back; taut from heel to nape, his feet
+  stay where they stand, never a stagger. 1 split cane along shins and forearms, bound in red | 2 a
+  bow of dark horn down his back, heel to nape, its tips stand out, it bends with him | 3 three
+  leaves of old spring steel that fan over his shoulder and sing. (In for the cup, out 12-26: no
+  alcohol, kb/hard-rules.txt.)
+  a) Bent, Let Go: how far he is bent is the state. Light: whips ahead, back, ahead, each further
+     over (forearm, heel behind him, brow), the last goes all the way: hands on the ground, both
+     heels come over. A miss leaves him hanging there, open. Held: he bends back, a stage a depth,
+     blows and shots go over him; let go he snaps up as hard as he was bent. Heavy: a bridge, both
+     feet whip up under it. Held: he bends round in a ring over his planted feet and the wind goes
+     round with him; let go: up with the brow, a breaker of torn air and straw falls on the foe.
+     "It swung, I lay down under it, and then I came back up."
+  b) Shot From Himself: he sinks and is off. Light: bounds, knee, both heels, shoulder; each landing
+     bends him deeper, the next bound goes further. Held: sinks by stages, then flat ahead like an
+     arrow through all small ones. Heavy: up and down on it with both heels, off it again, a bounce
+     a level. Held: folded to the ground, shot up turning, down where the stick points, the turf
+     bursts. "I bounced off four of them and never touched the grass."
 wave 2
 - kindle, The Kindled Palm. The fireball as a weapon (the user 12-26: "a good copy of the cyborg
   buster. exactly as is mechanically. with charged levels up to five, but a different heavy").
@@ -181,13 +189,13 @@ wave 3 (was and weights are drawn with it)
      row, the last one bursts. A big foe alone: against a wall of his own stamp behind it.
 
 page: fourteen chapters, a and b each: light, heavy at levels 1 2 3, big foe, a whole fight at 3;
-the look at 1 2 3 first. Waves: 4 limbs arm sleeves cup, 4 kindle
+the look at 1 2 3 first. Waves: 4 limbs arm sleeves reed, 4 kindle
 rise shout stairs, 4 weights was ropes round, 2 beasts blow; a wave: shapes first (the looks,
 elements alone), the session and a stranger's naming test, then the clips, one cold critic, one fix
 round, then a save.
 
 later (the job's open subs): his body from the left and behind, the change in and back (~70 ticks:
 the cape tears into strips that wind round his limbs, one stamp), tree nodes, the strike post gate.
-sources: Devil May Cry (variety is fuel), Sifu (whole body poses), brewmaster stagger, Guilty Gear
+sources: Devil May Cry (variety is fuel), Sifu (whole body poses), Guilty Gear
 (going forward pays), slynyrd pixelblog 53 (smear, then the hit frame a px further without it); from
-knowledge: 36 chambers, drunken master, water sleeves, eight limbs, capoeira, weighted training.
+knowledge: 36 chambers, water sleeves, eight limbs, capoeira, weighted training.

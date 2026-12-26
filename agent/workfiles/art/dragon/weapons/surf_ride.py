@@ -15,8 +15,34 @@ class Low:
         (t - s.t0) % 3 == 0 and c.shine.ash(s.x, s.y, 8 * s.size, 3.4 * s.size, 0, 60); q = 26 * e; h = 1 + .6 * e
         S = [((0, 0, 3.6 * z), (3 * w * z + q * w * .4, -5 * z, 3.4 * z), ((-3 * w * z + q * w), (-12 - 7 * m(1) - 3 * n) * z * h, .5), 1.3), ((-5 * w * z, 0, 2.8 * z), (-8 * w * z, -2 * z, 2.2 * z), (-12 * w * z + q * w * 1.6, (-5 - 4 * m(3)) * z * h, .4), 1.05)] + (m(2) > .45) * [((5 * w * z, 1, 2.6 * z), (9 * w * z, -2 * z, 2 * z), ((9 + 3 * m(5)) * w * z + q * w, (-7 - 3 * m(4)) * z * h, .4), 1.1)]
         px = fire(S, t, s.seed, HOT[c.lv - 1], max(0, k * 2.4 - 1.4)); px and sc.put(Cell(px, True), s.x, s.y, shadow=False, z=1); k < .8 and c.shine.lamp(s.x, s.y, 13 * s.size * (1 - k * .5))
+def rent(px, t, seed, H, young=0.):
+    """fire is torn: dark streaks run up its back, no patch of one colour is wider than 7 px. young 1 .. 0: only rags of it stand yet"""
+    if not px: return px
+    Q = list(px); X = np.array([q[0] for q in Q]); Y = np.array([q[1] for q in Q]); a, b = X * .5 + Y * .87, X * .87 - Y * .5; f = vn(a / 1.7 + 50 + seed, b / 8. - t * .13); h = vn(X / 2.4 + 90 + seed, (Y + 1.6 * t) / 4.6); o = {}
+    for i, q in enumerate(Q):
+        v = px[q]
+        if young and h[i] > 1.02 - .62 * young: continue
+        o[q] = {'o': 'w' if f[i] > .74 else 'r', 's': 'o', 'r': 'w'}.get(v, v) if f[i] > .66 else v
+    for v, to in (('o', 'w'), ('s', 'o'), ('r', 'w')):
+        for x, y in sorted(o):
+            if all(o.get((x + i, y + j)) == v for i in range(7) for j in (0, 1)):
+                c = 2 + int(3 * noise2(x // 2, y, seed))
+                for i, j in ((c, 0), (c - 1, 1), (c, 1), (c + 1, 0)): o[x + i, y + j] = to
+    return o
+class Through:                                      # a scene that rends what a base class puts into it
+    def __init__(s, sc, f): s.sc, s.f = sc, f
+    def __getattr__(s, n): return getattr(s.sc, n)
+    def put(s, cell, *a, **k): s.sc.put(Cell(s.f(cell.px), True), *a, **k)
 class Tear(Wave):
-    """the wave as it was; the fires it leaves are Low, so the next can eat them"""
+    """the wave of the base, torn; it gets up on the claws' lines as rags, small and already bent, not as a slab. the fires it leaves are Low, so the next can eat them"""
+    def draw(s, sc, t):
+        if s.gone or s.rise <= .02: return
+        r_, b_, h_, v_, L_, m_ = s.rise, s.bend, s.high, s.v, s.L, s.met; y = 1 - min(1, r_)
+        if y: s.rise, s.bend, s.high, s.v, s.L = 1., max(b_, .4), h_ * (.2 + .8 * r_), v_ * (.15 + .85 * r_), max(4, int(L_ * (.5 + .5 * r_)))
+        if r_ < .4: s.met = set(s.c.foes)
+        super().draw(Through(sc, lambda px: rent(px, t, s.seed, s.high, y)), t); s.rise, s.bend, s.high, s.v, s.L, s.met = r_, b_, h_, v_, L_, m_
+        for f in s.c.foes if r_ >= .4 else ():       # struck as soon as it reaches them, nobody stands in it unhurt
+            d = (f.x - s.x) * s.way; not f.hidden and not s.push and f not in s.met and abs(f.y - s.y) <= s.L + 5 and -10 < d < .5 * s.high * min(1, r_) + 9 and (s.met.add(f), scald(s.c, f, s.way, s.hard, 2.6))
     def breaks(s, down=5, left=90, ahead=0, sides=False):
         c, w = s.c, s.way
         for i in range(down): s.bend = 1; s.fall = ((i + 1) / down) ** 1.5; s.v = 1.2 + 1.6 * s.fall; yield
@@ -59,16 +85,26 @@ def clods(c, x, y, way, n=8, hard=1.):              # what the claws throw up: e
 class On(Wave):
     """the wave he tore up and stays with. on: he lies on its back, claws in its crest. inside: it is long and low, closes round his flanks and streams off behind. he is drawn between its far and its near half"""
     def __init__(s, c, me, x, L, high, seed, inside=False):
-        super().__init__(c, x, me.y, L, high, seed, me.f, 0); s.me, s.inside, s.dip, s.vd, s.slope, s.long, s.ate, s.gulp, s.held, s.want = me, inside, 0., 0., 0., 2.3 if inside else 1.45, 0, 0., [], high; s.push = True; s.ride = False
+        super().__init__(c, x, me.y, L, high, seed, me.f, 0); s.me, s.inside, s.dip, s.vd, s.slope, s.long, s.ate, s.gulp, s.held, s.want = me, inside, 0., 0., 0., 2.3 if inside else 1.45, 0, 0., [], high; s.push = True; s.ride = False; s.rags = []; s.last = x; s.off = 0
     def press(s, v): s.vd += v
+    def tatters(s, sc, t, h):
+        """tongues that tear off its back, bend with the way and are gone in 8 frames"""
+        c, w = s.c, s.way; run = abs(s.x - s.last); s.last = s.x
+        if (s.ride or s.v > 1.5) and run > .8 and t % 3 == 0: n = noise2(t, 1, s.seed); s.rags.append((s.x - w * (.55 + .5 * n) * s.high * (1.2 if s.inside else 1), s.y + (noise2(t, 2, s.seed) - .5) * s.L * 1.3, h * (.35 + .5 * noise2(t, 3, s.seed)), t, t % 17, .7 + .6 * n))
+        s.rags = [q for q in s.rags if t - q[3] < 8]
+        for x, y, u, t0, sd, z in s.rags:
+            k = (t - t0) / 8; l = z * (9 + 5 * k); g = 1 - k ** 1.5; q = fire([((0, 0, 2.7 * z * g), (-l * .6 * w, 1 - 2 * math.sin(math.pi * k), 2.2 * z * g), (-l * 1.25 * w, -(5 - 6 * k) * z, .4), 1.25 - .4 * k)], t, sd, HOT[c.lv - 1], .6 * k, 1.1, False)
+            q and sc.put(Cell(q, True), x + w * 3.5 * k * (2 - k), y, lift=max(0, u * (1 - .5 * k)), shadow=False, z=1)
     def draw(s, sc, t):
         if s.gone or s.rise <= .02: return
         c, w = s.c, s.way; s.vd += -.22 * (s.dip - (.12 if s.ride and not s.inside else 0)) - .3 * s.vd; s.dip = max(-.12, min(.45, s.dip + s.vd)); s.high += (s.want - s.high) * .18; s.gulp *= .84; H, L = s.high * (1 + .1 * s.gulp), s.L
-        px, dep = tide(H, L, t, s.seed, s.rise, min(1, s.bend + .32) if s.rise > .6 else s.bend, s.fall, c.lv, s.slope, .5, s.long, s.dip, -.35); far, near = {}, {}
+        y_ = 1 - min(1, s.rise); H *= .25 + .75 * min(1, s.rise); s.tatters(sc, t, H * .7)
+        if s.inside: return s.bow(sc, t, H, y_)
+        px, dep = tide(H, L, t, s.seed, 1., min(1, s.bend + .32), s.fall, c.lv, s.slope, .5, s.long, s.dip, -.35); px = rent(px, t, s.seed, H, y_); far, near = {}, {}
         m = lambda i, k=3: noise2(i, t // k, s.seed); g = lambda a: stands(H, min(.6, s.bend), a * H, s.long, s.dip, -.35) * (1 - .45 * s.fall); up = max(0., min(1, s.rise) * (1 - 1.4 * s.fall))
-        Q = list(px); U = np.array([dep.get(q, 0.) for q in Q]); X = np.array([q[0] for q in Q]) - s.slope * L * U; Y = -np.array([q[1] for q in Q]) - L * .5 * U; A, B = X / H, Y / H; ripe = min(1, s.rise * 1.2)
+        Q = list(px); U = np.array([dep.get(q, 0.) for q in Q]); X = np.array([q[0] for q in Q]) - s.slope * L * U; Y = -np.array([q[1] for q in Q]) - L * .5 * U; A, B = X / H, Y / H; ripe = 1
         run = vn((X + 1.7 * t) / 7. + 3 * U + s.seed, (Y + .42 * X - .2 * t) / 2.1 + 40); lick = vn((X - .4 * Y + .5 * t) / 2.6 + 70, (Y - 1.3 * t) / 6.5 + s.seed)      # tears along its run behind him, tears that climb in its foot and its face
-        tail = np.clip((-A - (.75 if s.inside else .5)) / 1.3, 0, 1); foot = np.clip((.34 - B) / .34, 0, 1) * (A > -1.6); gone = (run > 1.02 - .62 * tail - .16 * (A < -.4)) | (lick > 1.08 - .46 * foot) | ((B < .05) & (lick > .6))
+        tail = np.clip((-A - (.75 if s.inside else .5)) / 1.3, 0, 1); foot = np.clip((.34 - B) / .34, 0, 1) * (A > -1.6); gone = (run > 1.02 - .62 * tail - .16 * (A < -.4)) | (lick > 1.08 - .3 * foot)
         gone = gone if ripe > .5 else (run > .66) | (lick > .74)
         for i, q in enumerate(Q):
             if gone[i]: continue
@@ -81,13 +117,14 @@ class On(Wave):
             (near if u < (.1 if s.inside else -.45) else far)[q[0] * w, q[1]] = v
         for G in (far, near): [G.pop(q) for q in [q for q in G if sum((q[0] + a, q[1] + b) in G for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) < 2]]
         def tongues_(T, e): return {(fl(x) * w, fl(y)): v for (x, y), v in fire([((a * H, -g(a) * .8 + 3 + e, r * H), ((a - .16) * H, -g(a) * .8 - .3 * h * H + e, r * .9 * H), ((a - .46 - .3 * m(i)) * H, -g(a) * .8 - (.5 + .6 * m(i + 9)) * h * H + e, .4), z) for i, (a, h, r, z) in enumerate(T)], t, s.seed, HOT[c.lv - 1], 0, 1.3, False).items()} if up > .3 else {}
-        if s.inside: T1, T2 = ((-3.2, .5, .1, 1.05), (-2.3, .85, .13, 1.15), (-1.5, .6, .1, 1.1), (-.5, .7, .12, 1.2)), ((-2.9, .7, .12, 1.1), (-2.1, .5, .09, 1.05), (-1.45, .8, .11, 1.2), (-.75, .45, .09, 1.1))
-        else: T1, T2 = ((-1.95, .4, .08, 1.05), (-1.45, .75, .12, 1.15), (-.85, 1., .12, 1.2)), ((-1.7, .5, .09, 1.1), (-1.15, .7, .1, 1.1), (-.62, .4, .08, 1.15))
+        T1, T2 = ((-.85, .8, .12, 1.2),), ((-1.05, .5, .1, 1.1), (-.6, .4, .08, 1.15))
         e = L * .5; far = {**tongues_(T1, -e * .7), **far}; near = {**tongues_(T2, e * .8), **near}
         for f in c.foes: f.big and not f.hidden and abs(f.x - s.x) < 60 and [parts(p, f, s, t) for p in (far, near)]
         sc.put(Cell(far, True), s.x, s.y, shadow=False, z=-1.5); sc.put(Cell(near, True), s.x, s.y, shadow=False, z=L - 1)
         if abs(s.x - s.mark) > 3: s.mark = s.x; [c.shine.ash(s.x + w * (-14 - 1.8 * b - 9 * noise2(b, int(s.x), 3)), s.y + b, 9, 3.2, 1) for b in range(-L + 2, L, 5)]
-        [c.shine.lamp(s.x + w * 10, s.y + b, 16 + .6 * H) for b in (-L * .6, L * .6)]; s.inside and c.shine.lamp(s.x - 34 * w, s.y, 24)
+        [c.shine.lamp(s.x + w * 10, s.y + b, 16 + .6 * H) for b in (-L * .6, L * .6)]; s.lives(t, H, ripe)
+    def lives(s, t, H, ripe):
+        c, w, L = s.c, s.way, s.L
         if ripe > .8 and s.fall < .3: c.burst('ember', s.x + (.35 * H + 4 * random.random()) * w, s.y + random.choice((-L, 0, L)), .95 * H, 1 + (t % 2), 1.1, 90 if t % 3 else 0, 360, lift=2.6, life=20)      # sparks go up off its lip
         if t % 2 == 0: c.burst('ember', s.x - 8 * w, s.y + random.choice((-L, L)), 6 + H * .4 * random.random(), 2, 2.4, 180 if w > 0 else 0, 50, lift=1.4, life=16); c.burst('turf', s.x + 6 * w, s.y + random.choice((-L, L)), 2, 2, 1.9, 180 if w > 0 else 0, 120, lift=1.7, shape='leaf', rest=10, glow=False)
         for q in getattr(c, 'lows', ()):
@@ -96,16 +133,44 @@ class On(Wave):
             d = (f.x - s.x) * w
             if f.hidden or abs(f.y - s.y) > L + 6 or s.rise < .6: continue
             if s.inside and not f.big:
-                if -30 < d < H * .8 and f not in s.met: s.met.add(f); e = 1 if f.y >= s.y else -1; scald(c, f, w, False, 4.4); f.vx, f.vy = -.2 * w, (3.4 if e > 0 else 2.7) * e; s.me.level > 2 and c.go(after(15, later(lambda f=f: f.wreck(1.6, 6, e))))      # up and aside out of it; at 3 it goes to pieces where it comes down
-            elif s.push and 0 < d < .62 * H + 6: f.x += w * (.62 * H + 6 - d) * .55; f.dir = 'left' if w > 0 else 'right'; f.steps += 1; f.stunned = 0; f.y += 0 if f.big else (s.y + 7 * ((s.held.index(f) if f in s.held else 0) % 3 - 1) - f.y) * .1; f in s.held or (s.held.append(f), spikes(c, f.x - 4 * w, f.y + 1, 7, .9, HOT[c.lv - 1], life=6), aflame(c, f, 50))
+                if -30 < d < H * .75 + 4 and f not in s.met: s.met.add(f); e = 1 if f.y >= s.y else -1; scald(c, f, w, False, 3. if e > 0 else 4.4); f.vx, f.vy = .8 * w, (3.6 if e > 0 else 2.7) * e; s.me.level > 2 and c.go(after(15, later(lambda f=f: f.wreck(1.6, 6, e))))      # up and aside out of it; at 3 it goes to pieces where it comes down
+            elif s.push and 0 < d < .62 * H + 6: f.x += w * (.62 * H + 6 - d) * .55; f.dir = 'left' if w > 0 else 'right'; f.steps += 1; f.stunned = 0; f.y += 0 if f.big else (s.y + 10 * ((s.held.index(f) if f in s.held else 0) % 3 - 1) - f.y) * .16; f in s.held or (s.held.append(f), spikes(c, f.x - 4 * w, f.y + 1, 7, .9, HOT[c.lv - 1], life=6), aflame(c, f, 50))
+    def bow(s, sc, t, H, young):
+        """the wave he runs in, as a ship has it: one lip curls ahead of his breast, its two arms run back along his flanks, low, dark red beside him, gold only at the outer edge. a dark seam all round him, nothing over his head"""
+        c, w, me, L = s.c, s.way, s.me, s.L; near, far = {}, {}; px, dep = tide(H, L, t, s.seed, 1., min(1, s.bend + .3), s.fall, c.lv, s.slope, .5, 1.1, s.dip, -.35); px = rent(px, t, s.seed, H, young); s.off = 0 if s.ride or s.fall == 0 and s.v == 0 or s.rise < 1 else s.off + 1; dx = (me.x - s.x) * w
+        for (x, y), v in px.items(): u = dep.get((x, y), 0.); (near if u < -.1 else far)[x * w, y] = v
+        arms = max(0, 1 - s.off / 6) * min(1, s.rise)
+        if arms > 0:
+            for e, G in ((-1, far), (1, near)):
+                for x in range(-52, 13):
+                    k = (12 - x) / 64; X = x + dx + 1.9 * t; top = (13 if e > 0 else 19) * (1 - .55 * k) * (.55 + .75 * float(vn(np.array(X / 6. + 9 * e + s.seed), np.array(t * .08)))) * arms; base = e * (L * .55 + 5 * k) + 1
+                    for j in range(int(max(0, top)) + 1):
+                        z = j / max(1, top); n = noise2(int(X + j * .8) // 3, (j * 2 + t) // 4, e + 3); m = noise2(int(X + j) // 5, j // 3, e + 7)
+                        if n > 1.08 - .5 * k - .2 * z or m > .93 - .35 * k: continue
+                        q = 1 - z if e > 0 else z       # 1 at the outer edge
+                        G[fl((x + dx) * w), fl(base - j + s.slope * 8 * e)] = 'W' if q > .9 and n > .55 and k < .6 and c.lv > 1 else 's' if q > .82 and n > .25 else 'o' if q > .58 + .2 * m else 'r' if q > .3 or n < .4 else 'w'
+        if s.off < 4:                                # his shape: nothing over it above the knee, a dark seam round it
+            hx, hy, lift = fl(me.x - s.x), fl(me.y - s.y), round(me.m['lift']); B = {(a + hx, b + hy - lift) for a, b in me.cell().px}; low = max(b for a, b in B); R = {(a + i, b + j) for a, b in B for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, -2), (1, 1), (-1, 1), (1, -1), (-1, -1))} - B
+            for G in (far, near):
+                for q in list(G):
+                    if q in B and G is near and q[1] < low - 8: del G[q]
+                    elif q in R: G[q] = 'k'
+                    elif q in B and G is near and (q[0], q[1] - 1) not in G: G[q] = 'k'
+        for G in (far, near): [G.pop(q) for q in [q for q in G if sum((q[0] + a, q[1] + b) in G for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) < 2]]
+        for f in c.foes: f.big and not f.hidden and abs(f.x - s.x) < 60 and [parts(p, f, s, t) for p in (far, near)]
+        sc.put(Cell(far, True), s.x, s.y, shadow=False, z=-1.5); sc.put(Cell(near, True), s.x, s.y, shadow=False, z=L - 1)
+        if abs(s.x - s.mark) > 3: s.mark = s.x; [c.shine.ash(s.x + w * (-14 - 9 * noise2(b, int(s.x), 3)), s.y + b, 9, 3.2, 1) for b in range(-L + 2, L, 5)]
+        [c.shine.lamp(s.x + w * 10, s.y + b, 16 + .6 * H) for b in (-L * .6, L * .6)]; s.ride and c.shine.lamp(s.x - 40 * w, s.y, 20); s.lives(t, H, 1 - young)
     top = 40.
     def seat(s):                                    # him on it: hind paws on its back, forepaws in its crest; the numbers of his pose follow its height
         me, H = s.me, s.high; b = min(.6, s.bend); g = lambda x: stands(H, b, x, s.long, s.dip, -.35); a = (me.x - s.x) * s.way; h, f = g(a - 11), g(a + 15); return h - 3, max(0, f - h)
-    def lets(s, v0=.8, v1=2.4, down=6, left=26, sides=False):
+    def lets(s, v0=.8, v1=2.4, down=6, left=26, sides=False, wide=False):
         """nobody holds it any more: it falls forward on all it bore along, what is left are low fires"""
         c, w = s.c, s.way; s.ride = s.push = False; b0 = s.bend
         for i in range(down):
             k = (i + 1) / down; s.fall = k ** 1.6; s.bend = b0 + (.8 - b0) * k; s.v = lerp(v0, v1, k)
             if s.fall > .72: [(s.met.add(f), scald(c, f, w, True, 2.6)) for f in c.foes if not f.hidden and f not in s.met and (f in s.held or -14 < (f.x - s.x) * w < .95 * s.high) and abs(f.x - s.x) < 52 and abs(f.y - s.y) < s.L + 9]
             yield
-        s.gone = True; g = Tear(c, s.x, s.y, s.L, s.high, s.seed, w, v1, True); g.rise = g.bend = 1.; g.met = set(s.met); yield from g.breaks(0, left, sides=sides)
+        s.gone = True; g = Tear(c, s.x, s.y, s.L, s.high, s.seed, w, v1, True); g.rise = g.bend = 1.; g.met = set(s.met); yield from g.breaks(0, left, sides=sides and not wide)
+        if sides and wide:                          # its halves roll off up and down the field, not on after him
+            for e in (-1, 1): q = Tear(c, s.x + 2 * w, s.y + 9 * e, max(6, int(s.L * .6)), s.high * .66, s.seed + 5 + e, w, .5, True); q.vy = 1.5 * e; q.met = set(s.met); c.go(q.life(5, 5, 5, 16))

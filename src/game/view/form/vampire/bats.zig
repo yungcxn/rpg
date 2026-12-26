@@ -10,7 +10,7 @@ const Flick = @import("../../../system/weapon/Bats/Flick.zig");
 const Rush = @import("../../../system/weapon/Bats/Rush.zig");
 const Ward = @import("../../../system/weapon/Bats/Ward.zig");
 const game_overworld = @import("../../../overworld.zig");
-const base_sheet = @import("../../../art/base/sheet.zig");
+const BodyPx = @import("../../../art/base/BodyPx.zig");
 const swarm = @import("../../../art/form/vampire/swarm.zig");
 const vampire_ink = @import("../../../art/form/vampire/ink.zig");
 const trig = @import("engine:trig.zig");
@@ -584,53 +584,6 @@ const Seen = struct {
         const ink = seen.layer.bleeding(dead.bleeds);
         vampire_ink.gout(ink, dead.x, ground - 9, ground, age, 5, 1.5);
         seen.put(ground + over_mob);
-    }
-};
-
-// the px of a drawn body in world px, holes and clear ones passed by
-const BodyPx = struct {
-    left: usize,
-    top: usize,
-    w: usize,
-    h: usize,
-    flip: bool,
-    corner: [2]f64,
-    x: usize = 0,
-    y: usize = 0,
-
-    const Px = struct { x: f64, y: f64, color: palette.Color };
-
-    fn of(body: layout.Sprite) BodyPx {
-        const cells: layout.Cell = @bitCast(body.cell);
-        const size: layout.Size = @bitCast(body.size);
-        return .{
-            .left = @as(usize, cells.tx) * layout.tile_px,
-            .top = @as(usize, cells.ty) * layout.tile_px,
-            .w = @as(usize, size.w) * layout.tile_px,
-            .h = @as(usize, size.h) * layout.tile_px,
-            .flip = cells.flip,
-            .corner = .{ @floor(body.x), @floor(body.y) },
-        };
-    }
-
-    fn next(self: *BodyPx) ?Px {
-        while (self.y < self.h) {
-            const x = self.x;
-            const y = self.y;
-            self.x += 1;
-            if (self.x == self.w) {
-                self.x = 0;
-                self.y += 1;
-            }
-            const index = base_sheet.pixel(self.left + x, self.top + y);
-            if (index == 0) continue;
-            return .{
-                .x = self.corner[0] + float(if (self.flip) self.w - 1 - x else x),
-                .y = self.corner[1] + float(y),
-                .color = @fromBackingInt(@intCast(index)),
-            };
-        }
-        return null;
     }
 };
 

@@ -34,27 +34,42 @@ def line_at(L_, x):
     for a, b in zip(L_, L_[1:]):
         if min(a[0], b[0]) <= x <= max(a[0], b[0]): u = (x - a[0]) / ((b[0] - a[0]) or 1); return x, lerp(a[1], b[1], u)
 RIM = {1: 3.3, 2: 2.7, 3: 2.3}                      # px of gold round the snow
-def jaw(poly, line, o, R, L, t, seed, k, shut):                  # light: snow within, a gold rim all round; gold alone and torn towards the hinge o; k 0..1: let go, the hinge first, the edge of the mouth last; shut: gold along the mouth, so that the fangs stand out
+def jaw(poly, line, o, R, L, t, seed, k):    # light: snow within, a gold rim all round; gold alone and torn towards the hinge o; k 0..1: let go, the hinge first, the edge of the mouth last
     x0, y0 = math.floor(min(p[0] for p in poly)) - 2, math.floor(min(p[1] for p in poly)) - 2; w, h = math.ceil(max(p[0] for p in poly)) + 3 - x0, math.ceil(max(p[1] for p in poly)) + 3 - y0; X, Y = np.meshgrid(np.arange(x0, x0 + w), np.arange(y0, y0 + h))
     g = grain(X + t * 1.5, Y, seed, 3.4) - .5; g2 = grain(X + t * 1.5, Y, seed + 9, 2.2) - .5; d = far_from(list(poly) + [poly[0]], X, Y); u = np.hypot(X - o[0], Y - o[1]) / R          # u: 0 hinge, 1.6 the snout's tip
     m = far_from(line, X, Y) / R
-    on = (filled(poly, (x0, y0, w, h)) > .42) & (u + g2 * .5 > .1) & ((.3 * u + .75 * np.clip(1 - m * 4, 0, 1) + g * .8 > k * 1.5) | (k < .02)); heat = d + g * 2.6 - RIM[L] * (1 + 2.6 * np.clip(.62 - u, 0, 1)) - 5 * k - 9 * shut * (m + g * .05 < .115); cold = (u + g * .5 < .3) | (k > .3) & (g < 0)
+    on = (filled(poly, (x0, y0, w, h)) > .42) & (u + g2 * .5 > .1) & ((.3 * u + .75 * np.clip(1 - m * 4, 0, 1) + g * .8 > k * 1.5) | (k < .02)); heat = d + g * 2.6 - RIM[L] * (1 + 2.6 * np.clip(.62 - u, 0, 1)) - 5 * k; cold = (u + g * .5 < .3) | (k > .3) & (g < 0)
     return {(int(x), int(y)): 'W' if q > 0 else 'o' if c else 's' for x, y, q, c in zip(X[on], Y[on], heat[on], cold[on])}
-def head(R, L, op, t, seed, k=0., born=1.):          # op 0..1; the mouth's middle at 0, 0. the lower jaw first, the upper over it
+def head(R, L, op, t, seed, k=0., born=1., rag=1.):  # op 0..1; the mouth's middle at 0, 0. the lower jaw first, the upper over it; rag: how long the rags off the hinge
+    if op < .12: return shut_(R, L, t, seed, k)
     au, al = -math.radians(42 * op - 3), math.radians(36 * op); o = (-.58 * R, 0); sc = lambda p: (p[0] * R, p[1] * R); out = {}; low = {}
     for prof, line, a, T, s in ((LU, LO_, al, LT, -1), (UP_, UL, au, UT, 1)):
         G, F = [], []; ln = [turned(sc(p), a, o) for p in line]; poly = [turned(sc(p), a, o) for p in (prof + line[1:] if s > 0 else prof + line[:-1])]
         for x, l, w in T[L]: x, y = line_at(line, x); F.append((tooth(turned(sc((x, y + .05 * s)), a, o), a + s * math.pi / 2, l * R * (.3 + .7 * born) * (1 - .75 * k), w * R * (1 - .5 * k), .16 * s), [turned(sc((x, y)), a, o)] * 2, l * R * 1.7, .1))
-        for i, (x, y, d, l, w, b) in enumerate((RAGS if s > 0 else LOWR)[:2 + L if s > 0 else L]): G += bow(*turned(sc((x, y)), a, o), d - s * math.degrees(a) * .5 * s, l * R * (.8 + .25 * math.sin(t * .8 + i * 2)) * born * (1 + .5 * k), w * R, .8, .1, b, 5, .4)
-        px = {**flame(G, t, seed, 'soor', .7 + k, (-1.6, 0), 2.6, None, .12 + .35 * k), **jaw(poly, ln, o, R, L, t, seed, k, op < .12)}; fang = dict.fromkeys(fire(F, [], t, seed, 'WWWs', min(1, 1.6 * k)), 'W'); edge = {}
+        for i, (x, y, d, l, w, b) in enumerate((RAGS if s > 0 else LOWR)[:2 + L if s > 0 else L]): G += bow(*turned(sc((x, y)), a, o), d - s * math.degrees(a) * .5 * s, l * R * rag * (.8 + .25 * math.sin(t * .8 + i * 2)) * born * (1 + .5 * k), w * R, .8, .1, b, 5, .4)
+        px = {**flame(G, t, seed, 'soor', .7 + k, (-1.6, 0), 2.6, None, .12 + .35 * k), **jaw(poly, ln, o, R, L, t, seed, k)}; fang = dict.fromkeys(fire(F, [], t, seed, 'WWWs', min(1, 1.6 * k)), 'W'); edge = {}
         for x, y in fang:
             for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
                 if q not in fang and (q in px or s > 0 and q in low): edge[q] = 'o'
-        if s > 0 and op < .12 and k < .5:                                   # shut: a thin seam from tooth to tooth, bent
-            for i in range(round(1.0 * R)): x = -.05 + i / R; q = turned(sc((x, line_at(UL, min(.97, x))[1] - .02)), a, o); q = fl(q[0]), fl(q[1]); q not in fang and noise2(i // 2, 0, seed) > k and edge.setdefault(q, SEAM)
         lay = out if s > 0 else low; lay.update(px); lay.update(edge if k < .6 else {}); lay.update(fang if k < .6 else {})
     return low, out
-SEAM = 'r'
+# shut: long and low, the snout hooked down over the chin, the mouth one dark bent line and the fangs across it, up and down by turns
+MOUTH = ((-.5, -.06), (-.3, .04), (-.05, .08), (.2, .02), (.45, -.07), (.7, -.02), (.88, .02), (1.0, -.05))
+BROW_ = ((1.0, -.12), (1.0, -.36), (1.13, -.12), (1.17, .08), (1.06, .25), (.92, .17), (.78, .15), (.52, .09), (.3, .15), (.02, .36), (.06, .2), (-.12, .22), (-.42, .4), (-.3, .19), (-.68, .22), (-.54, .03)); CHIN = ((-.54, -.1), (-.7, -.24), (-.36, -.22), (-.32, -.38), (-.02, -.23), (.3, -.18), (.5, -.2), (.52, -.33), (.74, -.19), (.85, -.12))
+OVER = {1: ((.8, .4, .06), (.36, .27, .055)), 2: ((.81, .42, .06), (.55, .24, .05), (.14, .3, .055)), 3: ((.81, .44, .06), (.62, .24, .045), (.32, .34, .055), (.02, .2, .045))}
+BELOW_ = {1: ((.64, .33, .055),), 2: ((.67, .34, .055), (.35, .27, .05)), 3: ((.69, .38, .055), (.46, .28, .05), (.17, .32, .05))}
+def shut_(R, L, t, seed, k):                         # k 0..1: it goes to sparks from the snout back
+    sc = lambda P: [(x * R, -y * R) for x, y in P]; ln = red.crv([(x, y, 1) for x, y in sc(MOUTH)], 24); ln = [(x, y) for x, y, _ in ln]; P = sc(BROW_) + ln[::-1]; Q = sc(CHIN) + [q for q in ln[::-1] if q[0] < .85 * R]; x0, y0 = math.floor(-.6 * R) - 2, math.floor(-.3 * R) - 2; w, h = math.ceil(1.8 * R) + 6, math.ceil(.6 * R) + 6
+    X, Y = np.meshgrid(np.arange(x0, x0 + w), np.arange(y0, y0 + h)); g = grain(X + t * 1.5, Y, seed, 3.4) - .5; g2 = grain(X + t * 1.5, Y, seed + 9, 2.2) - .5; u = (X / R + .54) / 1.67; there = (u + g2 * .3 < 1.12 - 1.25 * k) & (u + g2 * .35 > .06); px = {}
+    put = lambda on, tone: px.update({(int(a), int(b)): tone for a, b in zip(X[on & there], Y[on & there])}); up, low = filled(P, (x0, y0, w, h)) > .42, filled(Q, (x0, y0, w, h)) > .42; m = far_from(ln, X, Y); e = far_from(sc(BROW_[3:]), X, Y); c = far_from(sc(CHIN), X, Y); hind = np.clip(.42 - u, 0, 1) * 9
+    lay_ = lambda on, v: [put(on & (v <= b) & (v > a), z) for z, a, b in (('W', .86 - .08 * L, 9), ('s', .36, .86 - .08 * L), ('o', -.12, .36), ('r', -9, -.12))]; g3 = grain((X + t * 2) / 2.6, Y * 1.3 + 40, seed + 3, 2.2) - .5
+    lay_(up, 1.05 - e / R / .2 + g3 * .9 - hind * .16); lay_(low, .98 - m / R / .19 + g3 * .9 - hind * .06); put((up | low) & (m < 2) & (m > 1), 'o'); put((up | low) & (m + g * .4 < 1.05), 'k')
+    fang = {}
+    for T, s in ((BELOW_[L], -1), (OVER[L], 1)):
+        for x, l, wd in T: a = line_at(ln, x * R); fang.update(fire([(tooth((a[0], a[1] - 1.5 * s), s * math.pi / 2, l * R, wd * R, .12 * s), [a] * 2, l * R * 1.7, .0)], [], t, seed, 'WWWW'))
+    fang = {q: 'W' for q in fang if (q[0] / R + .54) / 1.67 < 1.1 - 1.25 * k}; rim = {n: 'r' for x, y in fang for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if n in px and px[n] != 'k'}
+    G = []; [G.extend(bow(x * R, -y * R, d, l * R * (.8 + .25 * math.sin(t * .8 + i * 2)), wd * R, .8, .1, b, 5, .4)) for i, (x, y, d, l, wd, b) in enumerate(((-.42, .06, 172, .3, .08, 10), (-.44, -.1, 188, .24, .07, -12), (-.3, .14, 164, .22, .06, 12), (-.34, -.2, 197, .2, .05, 8))[:1 + L])]
+    return {}, {**flame(G, t, seed, 'soor', .7 + k, (-1.6, 0), 2.6, None, .12 + .4 * k), **px, **rim, **fang}
 # rows: the mouth from its front, an arch above and one below, fangs of unlike length
 def rows(R, L, op, t, seed, k=0., born=1.):
     M, G = [], []; W_ = .62 * R; gap = op * .5 * R

@@ -214,6 +214,7 @@ def glass(px, x, y, way, long, wide, lit, seed, L):
             px[X, Y] = c
 class Exhale(Dragon):
     """kind a b c. a: lick 0..1 how far the licks are out, out: the beast is off him (level 3); b: shut, flames; c: run -1..2 where the light is on the comb (0 tail, 1 head), lit_: all lit"""
+    grown = 1.                                      # 3: how much of the beast has come back out of his throat
     leap = None                                     # (frame, back): from that frame on the fire that lives on him runs so many frames earlier, so that a clip closes; film() in exhale_play.py sets it
     @property
     def now(s): return s.c.t if s.leap is None or s.c.t < s.leap[0] else s.c.t - s.leap[1]
@@ -313,7 +314,7 @@ class Exhale(Dragon):
             x, y = s.spot('corner'); nx, ny = s.spot('nape'); hx, hy = s.m['chest'][0] + s.m['head'][0] * .4, s.m['chest'][1] + s.m['head'][1] * .4; P = [(-15 + 1.6 * w + hx, -44 + 1.4 * v + hy), (-10 + w + hx, -42 + v + hy), (-6 + .5 * w + hx, -36 + hy), (-9 + hx, -28.5 + hy), (nx - 9, ny + 4), (nx - 1, ny + 7.5), (nx + 5, ny + 6), (x, y + 1)]; a, up = 184 + 9 * v, -1
         else:
             x, y = s.spot('corner'); f = 1 if s.dir == 'down' else -1; P = [(23 * f + w, -43 + v), (17.5 * f + w, -41 + v), (14 * f, -34), (18 * f, -27), (17 * f, y - 5), (10 * f, y + 1), (x if f > 0 else -5, y)]; a, up = (-6 + 8 * v, 1) if f > 0 else (186 + 8 * v, -1)
-        P = smooth(P); b, h = beast(Way(P), t, 3, jaw=.22 + .2 * max(0, math.sin(t * .0491)), look=a, r=4.692, up=up, seed=4, small=.76, cool=.1); b.update(h); return b
+        P = smooth(P); P = P[int((1 - s.grown) * (len(P) - 8)):]; b, h = beast(Way(P), t, 3, jaw=.22 + .2 * max(0, math.sin(t * .0491)), look=a, r=4.692, up=up, seed=4, small=.76, cool=.1); b.update(h); return b
     def _licks(s, me):
         if s.out: return {}
         t = s.now; L = s.level; g = Sheet().over((.86, .52, .26), 'Wsor'); x, y = s.spot('corner'); cyc = lambda n, o: max(0, math.sin(t * n + o)) ** .6

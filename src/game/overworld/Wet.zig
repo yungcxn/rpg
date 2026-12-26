@@ -63,3 +63,8 @@ pub fn depth(self: Wet, at: @Vector(2, i32)) i32 {
 pub fn is_water(self: Wet, at: @Vector(2, i32)) bool {
     return game_overworld.grids.shallow.isSet(game_overworld.tile_index(at)) or self.depth(at) > 0;
 }
+
+/// water at all, the deep nobody walks in too
+pub fn is_over_water(self: Wet, at: @Vector(2, i32)) bool {
+    return game_overworld.grids.water.isSet(game_overworld.tile_index(at)) or self.is_water(at);
+}

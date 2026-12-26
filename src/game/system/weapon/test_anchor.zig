@@ -836,7 +836,8 @@ test "anchor: any keys, any foes: on its chain, in no wall; restored it runs on 
             const pressed = mashed(random.random(), &held);
             // back to this hat after a while in another
             if (tick % 150 == 0) for ([_]*Game{ &game, &restored }) |one| {
-                if (one.player.mode != .swap) one.player.hats.set = .navy;
+                const free = one.player.mode != .swap and one.player.mode != .attack;
+                if (free) one.player.hats.set = .navy;
             };
             ticks(&game, pressed, 1);
             errdefer std.debug.print("{t} seed {d} tick {d}\n", .{ kind, seed, tick });

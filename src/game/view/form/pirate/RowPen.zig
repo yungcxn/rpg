@@ -3,8 +3,8 @@
 const std = @import("std");
 const palette = @import("palette");
 const layout = @import("engine:shader/layout.zig");
-const Layer = @import("../../../fight/Layer.zig");
-const Weave = @import("../../../../art/form/pirate/flag/Cloth/Weave.zig");
+const Layer = @import("../../fight/Layer.zig");
+const Weave = @import("../../../art/form/pirate/flag/Cloth/Weave.zig");
 const Color = palette.Color;
 
 layer: *Layer,
@@ -93,9 +93,9 @@ fn reached(pen: RowPen, line: usize, from: usize, to: usize) *[columns]u8 {
 
 test "pen: a sheet laid by rows is the one laid px by px, over every edge, on grass and sand" {
     const t = std.testing;
-    const number = @import("../../../../art/base/number.zig");
-    const bare_ground = @import("../bare_ground.zig");
-    const game_overworld = @import("../../../../overworld.zig");
+    const number = @import("../../../art/base/number.zig");
+    const bare_ground = @import("bare_ground.zig");
+    const game_overworld = @import("../../../overworld.zig");
     const surfaces = &game_overworld.grids.surface;
     const sand = game_overworld.tile_corner(std.mem.indexOfScalar(
         @TypeOf(surfaces[0]),

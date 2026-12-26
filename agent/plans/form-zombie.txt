@@ -510,3 +510,23 @@ SHOVEL (built 2026-12-26 in scratch/zombie/shovel_tree; the numbers are the sess
   furrow, the sword's cuts, the door's traces and the hill alike: view/form/zombie/dug.zig. Weapons
   still to come (plough): name their sheet in pack.zig on_ground, draw through dug.piece.
 - films: live/shovel.sh, one after the other: two at once in one tree mix their shots.
+SCREEN (built 2026-12-26 in scratch/zombie/screen_tree, called telly in code; numbers the session's)
+- where things are: fight/form/zombie/telly.zig (moves, reach, harm, which strips),
+  system/weapon/Telly.zig with Telly/Cord.zig (the cable, a rope) and Telly/Runner.zig (who came
+  out), player/form/zombie/telly.zig (his picture and the set's), art/form/zombie/ tube_places
+  (baked by tool/tube_places.zig), tube_glass, guest, static, runner (glass.py, guest.py, noise.py
+  ported, px for px); view/form/zombie/ telly_drawn (what he holds), telly_out (what goes on without
+  him), telly_band (its picture stays behind in the air), TellySeen, laid (a pen's shape on his
+  pictures).
+- light: there, back, there, more cable each; the whirl is let go only at a swing's ends. The set
+  strikes whole; who stands inside its ring is struck by the cable, half as hard.
+- a stage a level; it takes hold of who comes near and hurts nobody. Set down on a small foe it
+  shoves it on ahead, unhurt. Let go: 1 the pale one, 2 her there and back, 3 the black one and both
+  after it; from 40 ticks on he may walk off, they come home as noise.
+- every jump between two strips glides (Telly.glides); what the glass touched is snow for a moment.
+- its dead light and all shades are navy: the kit's grass is lime, the game's is the green the kit
+  darkened with. For the same reason the face that flies away from us is dark, its lines green.
+- left out: the ruts it tears as it is dragged (clods only); the big foe the cable winds round.
+- stand-ins: all sounds; no tree node (level telly <1..3>).
+- films: live/telly.sh <level> <light|round|heavy|held|walk|lurch> <side>, live/films.sh builds and
+  films several.

@@ -38,14 +38,13 @@ export fn main() callconv(.spirv_vertex) void {
             layout.put(layout.Quad, "unlit", layout.get(layout.Size, "unlit", s.size)) |
             layout.put(layout.Quad, "glow", layout.get(layout.Cell, "glow", s.cell));
         tint = layout.get(layout.Size, "tint", s.size) | sprite.look_of(s.cell);
+        const in_shade = layout.get_int(layout.Size, "feet_x", s.size) == layout.shade_drawn;
+        tint |= @as(u32, @intFromBool(in_shade)) << layout.shade_drawn_shift;
         // the land's own flat pieces lie under the water, whatever else is flat floats on it
         if (layout.get(layout.Size, "flat", s.size) != 0) {
             const on_ground = layout.get(layout.Size, "feet_up", s.size) == 0;
             const is_land = layout.get(layout.Size, "second_page", s.size) != 0;
             quad |= layout.put(layout.Quad, "sinks", @intFromBool(is_land and on_ground));
-            const feet_x = layout.get_int(layout.Size, "feet_x", s.size);
-            const in_shade = is_land and feet_x == layout.shade_drawn;
-            tint |= @as(u32, @intFromBool(in_shade)) << layout.shade_drawn_shift;
         } else quad |= layout.put(layout.Quad, "dip", water.dip_of(s, shape));
         // screen sprites are the ui pass's (ui_vertex.zig)
         const skipped = layout.get(layout.Size, "block", s.size) != 0 or

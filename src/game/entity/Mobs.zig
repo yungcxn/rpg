@@ -112,7 +112,7 @@ shield: [entity_mob.max]Shield = @splat(.{}),
 walked: [entity_mob.max]bool = @splat(false),
 // the tick each was last struck by a blow that flew (combat.Weight.flown), 0 never: the view's
 jolted: [entity_mob.max]u32 = @splat(0),
-// struck by the cyborg: the view's
+// struck by a blow that whitens: the view's
 whitened: [entity_mob.max]Whitened = @splat(.{}),
 bump: [entity_mob.max]u8 = @splat(no_bump),
 // gripped (grab): held through its stagger, it can't tuck into a guard; a fresh stagger lets go
@@ -751,6 +751,11 @@ pub fn fall(self: *Mobs, i: usize) void {
 /// the flood takes it: beaten, nothing of it is seen again
 pub fn drown(self: *Mobs, i: usize) void {
     self.fall(i);
+    self.loses_body(i);
+}
+
+/// fallen already: what felled it took its body along, none lies there
+pub fn loses_body(self: *Mobs, i: usize) void {
     self.timer[i] = 0;
     self.flood[i] = under;
 }

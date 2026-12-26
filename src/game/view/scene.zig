@@ -75,7 +75,9 @@ const fight = @import("fight.zig");
 const view_form_pirate_flag = @import("form/pirate/flag.zig");
 const view_form_pirate_gun = @import("form/pirate/gun.zig");
 const view_form_pirate_anchor = @import("form/pirate/anchor.zig");
+const view_form_pirate_cutlass = @import("form/pirate/cutlass.zig");
 const view_form_alien = @import("form/alien.zig");
+const view_form_pirate_captain = @import("form/pirate/captain.zig");
 const view_form_wolf = @import("form/wolf.zig");
 const view_form_wolf_night = @import("form/wolf/night.zig");
 const view_form_wolf_swap = @import("form/wolf/swap.zig");
@@ -126,11 +128,17 @@ const most_ground = 192 + moving.max_ground + place_air.max_ground +
 
 // one of the pirate's weapons and half another: it dies down through the swap and the next one's
 // charge
-const pirate_most = std.mem.max(usize, &.{
-    view_form_pirate_flag.max_sprites,
-    view_form_pirate_gun.max_sprites,
-    view_form_pirate_anchor.max_sprites,
-}) * 3 / 2;
+const pirate_most = most: {
+    var weapons = [_]usize{
+        view_form_pirate_flag.max_sprites,
+        view_form_pirate_gun.max_sprites,
+        view_form_pirate_anchor.max_sprites,
+        view_form_pirate_cutlass.max_sprites,
+        view_form_pirate_captain.max_sprites,
+    };
+    std.mem.sort(usize, &weapons, {}, std.sort.desc(usize));
+    break :most weapons[0] + weapons[1] / 2;
+};
 
 // a giant from under the tallest view up
 const most_giant_parts = 16;
@@ -138,9 +146,10 @@ const most_giant_parts = 16;
 const tallest_flat = layout.max_sprite_tiles * layout.tile_px;
 
 const Buffers = Sorted.Buffers(most_sorted, most_ground);
-/// the lists and the layer each of sets, arms, flag, gun, anchor, wisps, coils, the boots' fire,
-/// the change of coat and what burns draws through, on the stack at once
-pub const stack_most = @sizeOf(Buffers) + 9 * @sizeOf(Layer);
+/// the lists and the layer each of sets, arms, flag, gun, anchor, cutlass, wisps, coils, the boots'
+/// fire, the change of coat and what burns draws through, on the stack at once; the captain's is
+/// kept off it (form/pirate/captain/her_room.zig)
+pub const stack_most = @sizeOf(Buffers) + 10 * @sizeOf(Layer);
 
 comptime {
     std.debug.assert(view_mob_kite.max_wire_dots + 1 + rewind.max_sprites <= most_ground);
@@ -151,6 +160,9 @@ comptime {
     const dearest = pirate_most + view_player_boot_fire.max_sprites + burning.max_sprites;
     std.debug.assert(dearest + world_most + max_ui + fight_glove.cut_in_most <= layout.max_sprites);
 }
+
+/// what the drawing keeps from frame to frame written once at load: its pages do not fault later
+pub const load = view_form_pirate_captain.load;
 
 pub fn shake(juice: *const Juice) [2]f32 {
     if (juice.shake == 0) return .{ 0, 0 };
@@ -218,7 +230,9 @@ pub fn sprites(
     view_form_pirate_gun.add(&sorted, game, look, cam);
     view_form_alien.add(&sorted, game, look, cam);
     view_form_pirate_anchor.add(&sorted, game, look, cam);
+    view_form_pirate_cutlass.add(&sorted, game, look, cam);
     view_form_zombie.add_blade(&sorted, game, look.draw_t, cam);
+    view_form_pirate_captain.add(&sorted, game, look, cam);
     view_player_boot_fire.add(&sorted, game, cam);
     burning.add(&sorted, game, cam, view);
     wisps.add(&sorted, game, cam, view);
@@ -259,7 +273,7 @@ pub fn sprites(
     return out[0..n];
 }
 
-// a Dreck fill gunked it full or the cyborg struck it: snow; in the werewolf's night it is dark
+// a Dreck fill gunked it full or a blow whitens it: snow; in the werewolf's night it is dark
 fn tint_over(game: *const Game, i: usize) palette.Tint {
     const white = game.runs.dreck.flashes(i) or game.mobs.whitened[i].shows(game.tick);
     if (white) return .flash;
@@ -308,6 +322,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
             view_mob.poise_bar(sorted, &game.mobs, i, key);
             fight_shield.add(sorted, &game.mobs, i, key, game.tick);
             view_fight_status.add(sorted, &game.mobs, &game.statuses, game.tick, i, key);
+            view_form_pirate_cutlass.add_worn(sorted, game, i, key);
             continue;
         }
         const plain = view_mob.sprite(game, i);
@@ -321,9 +336,14 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
         cyborg_arms.lift(game, i, &sprite);
         view_form_pirate_gun.lift(game, i, &sprite);
         view_form_pirate_anchor.lift(game, i, &sprite);
+        view_form_pirate_cutlass.lift(game, i, &sprite);
+        view_form_pirate_captain.lift(game, i, &sprite);
         view_form_wolf.lift(game, i, &sprite);
         sprite.x += view_mob.jolt(&game.mobs, i, game.tick);
-        if (!tumbled.add(sorted, game, i, sprite, key)) sorted.add_keyed(sprite, key);
+        const by_px = tumbled.add(sorted, game, i, sprite, key) or
+            view_form_pirate_cutlass.squashed(sorted, game, i, sprite, key) or
+            view_form_pirate_captain.bent(sorted, game, i, sprite, key);
+        if (!by_px) sorted.add_keyed(sprite, key);
         var skins: [view_mob.most_skins]layout.Sprite = undefined;
         for (skins[0..view_mob.skins(game, i, &skins)]) |skin| {
             var worn =
@@ -336,6 +356,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
         view_mob.poise_bar(sorted, &game.mobs, i, key);
         fight_shield.add(sorted, &game.mobs, i, key, game.tick);
         view_fight_status.add(sorted, &game.mobs, &game.statuses, game.tick, i, key);
+        view_form_pirate_cutlass.add_worn(sorted, game, i, key);
         // its bar, signs and wounds go up and down with it
         const lifted = standing - sprite.y - view_mob.deep(game, i);
         if (lifted != 0) for (sorted.items[marks_from..sorted.n]) |*mark| {
@@ -534,6 +555,48 @@ test "sprites: nothing is cut as the anchor springs out of the black among foes,
     }
     errdefer std.debug.print("{d}\n", .{world_part});
     try t.expect(world_part > view_form_pirate_anchor.max_sprites / 2 and world_part < room);
+    try t.expect(@as(layout.Size, @bitCast(drawn[drawn.len - 1].size)).screen);
+}
+
+test "sprites: nothing is cut as twelve foes are shot under the skull, in a storm" {
+    const t = std.testing;
+    const test_cutlass_drawn = @import("form/pirate/test_cutlass_drawn.zig");
+    const list = try t.allocator.alloc(layout.Sprite, layout.max_sprites);
+    defer t.allocator.free(list);
+    var game = test_cutlass_drawn.thief(3, .right);
+    game.weather_forced = .{ .kind = .storm, .strength = 1 };
+    test_cutlass_drawn.bursts(&game, 12);
+    const view = [2]f32{ 427, 240 };
+    const room = list.len - max_ui - fight_glove.cut_in_most;
+    const cam = camera.corner(&game.player, .{}, view);
+    var world_part: usize = 0;
+    const drawn = sprites(list, &game, .{}, cam, view, &.{}, &.{});
+    for (drawn) |sprite| {
+        world_part += @intFromBool(!@as(layout.Size, @bitCast(sprite.size)).screen);
+    }
+    errdefer std.debug.print("{d}\n", .{world_part});
+    try t.expect(world_part > view_form_pirate_cutlass.max_sprites / 2 and world_part < room);
+    try t.expect(@as(layout.Size, @bitCast(drawn[drawn.len - 1].size)).screen);
+}
+
+test "sprites: nothing is cut in his ship's last salvo among ten foes, in a storm" {
+    const t = std.testing;
+    const test_captain_drawn = @import("form/pirate/test_captain_drawn.zig");
+    const list = try t.allocator.alloc(layout.Sprite, layout.max_sprites);
+    defer t.allocator.free(list);
+    var game = test_captain_drawn.captain_of(3, .right);
+    game.weather_forced = .{ .kind = .storm, .strength = 1 };
+    test_captain_drawn.last_salvo(&game, 32);
+    const view = [2]f32{ 427, 240 };
+    const room = list.len - max_ui - fight_glove.cut_in_most;
+    const cam = camera.corner(&game.player, .{}, view);
+    var world_part: usize = 0;
+    const drawn = sprites(list, &game, .{}, cam, view, &.{}, &.{});
+    for (drawn) |sprite| {
+        world_part += @intFromBool(!@as(layout.Size, @bitCast(sprite.size)).screen);
+    }
+    errdefer std.debug.print("{d}\n", .{world_part});
+    try t.expect(world_part > view_form_pirate_captain.max_sprites / 2 and world_part < room);
     try t.expect(@as(layout.Size, @bitCast(drawn[drawn.len - 1].size)).screen);
 }
 

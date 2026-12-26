@@ -95,6 +95,39 @@ pub const tops = tops: {
     break :tops out;
 };
 
+/// every kind as it walks, by the way it looks, the middle of its feet on 0, 0: for one who is gone
+pub const standing = standing: {
+    @setEvalBranchQuota(2_000_000);
+    var out: std.EnumArray(entity_mob.Kind, std.EnumArray(SheetStrip.Dir, layout.Sprite)) =
+        .initUndefined();
+    var mobs: Mobs = .{};
+    mobs.n = 1;
+    for (std.enums.values(entity_mob.Kind)) |kind| {
+        var ways: std.EnumArray(SheetStrip.Dir, layout.Sprite) = .initUndefined();
+        for (std.enums.values(SheetStrip.Dir)) |dir| {
+            mobs.kind[0] = kind;
+            mobs.face[0] = dir.way() * @as(@Vector(2, i32), @splat(fixed.one));
+            const seen: MobSeen = .{
+                .mobs = &mobs,
+                .statuses = &.{},
+                .tick = 0,
+                .player = &.{ .pos = @splat(0), .prev_pos = @splat(0) },
+                .grip = null,
+            };
+            const file = kind_files.get(kind);
+            var one = if (is_packed(kind))
+                posed.sprite(kind, &mobs, 0, file.stance(seen, 0))
+            else
+                file.sprite(seen, 0);
+            one.x -= fixed.float_of(mobs.middle(0)[0]);
+            one.y -= cull.feet(one);
+            ways.set(dir, one);
+        }
+        out.set(kind, ways);
+    }
+    break :standing out;
+};
+
 fn is_packed(comptime kind: entity_mob.Kind) bool {
     return @hasDecl(kind_files.get(kind), "stance");
 }

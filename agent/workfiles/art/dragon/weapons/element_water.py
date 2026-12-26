@@ -48,20 +48,21 @@ class Water(Kit):
         N, F = {}, {}; Lp = w.h * w.size; n = (3, 4, 5)[s.L - 1]; go = w.way; end = 1.03
         if s.L < 3: s.rope(N, F, w, t, Lp); n = 0
         J, Kk = np.meshgrid(np.arange(0, max(2, fl(Lp * 1.02))), np.arange(-46, 47)); kj = np.arange(J.shape[1]) / Lp; Rj = np.array([w.rad(k) * (1.02 + .1 * math.sin(k * 15 - t * .5 * go)) for k in kj]); Mj = np.array([w.mid(k) for k in kj]); e = Kk / Rj[None, :]; inside = np.abs(e) <= 1; a = np.arccos(np.clip(e, -1, 1)); k_ = J / Lp      # its body: dark glass, the turn seen in it as long slanted lights
-        q = a / TAU * 6 + k_ * 5.2 - t * .345 * go; v = .7 * flow(q, k_ * 4 - t * .12 * go, 6, 9) + .3 * flow(q * 2, k_ * 9 - t * .2 * go, 12, 12); rest = w.thin * 1.25 - (k_ if go > 0 else 1 - k_) * .9; cover = (.7, .47, .2)[s.L - 1] + np.maximum(0, rest) + .5 * np.maximum(0, np.abs(e) - .82) + (.8 * np.maximum(0, k_ - .9) if go > 0 else np.maximum(0, k_ - .5 - .25 * flow(Kk / 5. + t * .3, k_ * 3, 64, 21)) * 4)
-        for r, c in zip(*np.nonzero(inside & (v > cover))) if s.L > 2 else (): d = v[r, c]; F[int(J[r, c]), fl(-Mj[c]) + int(Kk[r, c])] = 'k' if e[r, c] > .55 and d < .6 else 'b' if .55 < d < .62 else 'n'
+        q = a / TAU * 6 + k_ * 5.2 - t * .345 * go; v = .7 * flow(q, k_ * 4 - t * .12 * go, 6, 9) + .3 * flow(q * 2, k_ * 9 - t * .2 * go, 12, 12); broke = not w.goal and go > 0; rest = .42 * w.thin + .9 * w.thin * flow(k_ * 11 + 3, Kk / 6. + 9, 64, 23) if broke else w.thin * 1.25 - (k_ if go > 0 else 1 - k_) * .9; cover = (.7, .47, .2)[s.L - 1] + np.maximum(0, rest) + .5 * np.maximum(0, np.abs(e) - .82) + (.8 * np.maximum(0, k_ - .9) if go > 0 else np.maximum(0, k_ - .5 - .25 * flow(Kk / 5. + t * .3, k_ * 3, 64, 21)) * 4)
+        for r, c in zip(*np.nonzero(inside & (v > cover))) if s.L > 2 and (go > 0 or w.thin < .6) else (): d = v[r, c]; F[int(J[r, c]), fl(-Mj[c] + broke * w.thin ** 2 * 11) + int(Kk[r, c])] = 'k' if e[r, c] > .55 and d < .6 else 'b' if .55 < d < .62 else 'n'
         for i in range(22 if s.L > 2 else 0):    # the sheet between them: thin lines of flow, all one way, dark behind, sky blue before
             p = i * .618 + t * .03 * go; k0 = p % 1; no = i + 31 * math.floor(p); a0 = noise2(no, 2) * TAU
             for j in range(int(Lp * (.1 + .2 * noise2(no, 4)))):
                 k = k0 + j / Lp; a = a0 + k * 5.4 - t * .36 * go; z = math.sin(a)
-                if k > (1 if go > 0 else .86) or (k if go > 0 else 1 - k) < w.thin * 1.2: continue
+                if broke and noise2(no, j // 5, 7) < w.thin * 1.3: continue
+                if k > (1 if go > 0 else .86) or not broke and (k if go > 0 else 1 - k) < w.thin * 1.2: continue
                 if z < .1: continue
                 y = fl(-w.mid(k) - math.cos(a) * w.rad(k) * .9); (N if z > .1 else F)[j + fl(k0 * Lp), y] = 'b' if z > .1 else 'n'; z < 0 and F.update({(j + fl(k0 * Lp), y + 1): 'n'})
         for i in range(n):
             off = i * TAU / n; run = {0: [], 1: []}; last = None; m = int(Lp * (end if go > 0 else (.92, .78, .97, .84, .72)[i])); wt = (1.7, 3.6, 5.6)[s.L - 1] * (1.3, .6, 1., .45, .8)[i]
             near = None
             for j in range(4, m + 1):
-                k = j / Lp; a = off + k * 5.4 - t * .36 * go; z = math.sin(a); R = w.rad(k); gone = w.thin * 1.2 > (k if go > 0 else 1 - k); y = -w.mid(k) - math.cos(a) * R * .94
+                k = j / Lp; a = off + k * 5.4 - t * .36 * go; z = math.sin(a); R = w.rad(k); gone = soft(j * .16 + i * 5, i * 3, 17) < w.thin * 1.05 if broke else w.thin * 1.2 > (k if go > 0 else 1 - k); y = -w.mid(k) - math.cos(a) * R * .94 + (broke and w.thin ** 2 * (9 + 7 * (i % 3)) + 4 * w.thin * math.sin(j * .3 + i * 2))
                 if (z > 0) != near or gone or j == m:
                     if near is not None and len(run_) > 2: run[near].append(run_)
                     run_ = run_[-1:] if near is not None and run_ and not gone else []; near = z > 0
@@ -77,6 +78,10 @@ class Water(Kit):
             for m in range(2 + 3 * s.L):
                 p = t * .07 + m * .41; u = p % 1; b = math.floor(p); l = 3 + 6 * noise2(m, b, 2) * (.5 + .25 * s.L); f0 = m % 3 != 2; k = (1.03 - .3 * u if f0 else .75 * noise2(b, m, 4) + .1) if go > 0 else noise2(b, m, 4) * .8 + .15; R = w.rad(k); x, y = Lp * k + (4 * (1 - u) if f0 and go > 0 else 0), -w.mid(k) - R * (.4 + .9 * noise2(m, b, 6)) - 5 * u + 9 * u * u
                 for j in range(int(l * (1 - .6 * u))): [N.__setitem__((fl(x - go * j), fl(y - 1.5 * math.sin(j * .5) + e)), 'W' if not e else 'y') for e in range(1 + (j < l * .45 and j > 0))]
+        if s.L > 2 and not w.goal and go > 0:   # it breaks along its whole length: gobs and foam out of every cord, down to the puddles
+            own = s.r; s.r = random.Random(s.n)      # its own dice: what comes later stays as it was
+            for _ in range(9): k = s.rnd(.03, 1.); s.drop(w.x + w.f * Lp * k, w.y + s.rnd(-3, 5), max(2, w.mid(k) + s.rnd(-.8, 1.) * w.rad(k)), w.f * s.rnd(.1, 1.1), s.rnd(-.4, 1.2)); s.P[-1].land = None
+            s.r = own
         hx, hy = w.me.brow; hx -= w.me.collar[0]; N = {q: v for q, v in N.items() if q[1] <= 1 and not (q[0] < hx + 13 and abs(q[1] - hy) < 9)}; F = {q: v for q, v in F.items() if q[1] <= 0}
         for D, z in ((F, -3), (N, 3)): D and sc.put(Cell({(w.f * a, b): v for (a, b), v in D.items()}, True), w.x, w.y + (1 if z > 0 else -1), lift=1 if z > 0 else -1, shadow=False, z=z)
         if w.size > .5 and w.goal:

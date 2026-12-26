@@ -62,15 +62,23 @@ class Fire(Kit):
             for x, y, z, j, u in T: l = (9, 4, 12, 6)[(j // 5 + i) % 4] * (.4 + .3 * s.L) * (.5 + .8 * soft(t * .8, j, 6)) * (1 - .5 * u); leaf_(F if z >= 0 else B, x, -y, l, 1.7, -sg * .5 * (-1 if z >= 0 else 1), t + j, HOT[1:] + ('rww',))
         F and s.n % 3 == 0 and s.L > 1 and s.spray('ember', w.x + s.rnd(-1, 1) * w.r, w.y + 3, 6, 1, 1.4, s.rnd(0, 360))
         for D, dy in ((B, -3), (F, 4)): D and sc.put(Cell(D, True), w.x, w.y + dy, lift=dy, shadow=False, z=dy * 1.5)
-    def swath(s, me, name):                     # the way of a wrist: a thin flame, torn from its old end, tongues off its back
+    def swath(s, me, name):                     # the way of a wrist, bent round his shoulder as the wing swings: thick and white at the wing, torn toward its old end; it runs after the wing and is eaten from behind within four frames
         def d(sc, t):
-            P = s.way(me, name, sc, t); D = {}; n = len(P)
-            for i, (x, y) in enumerate(P):
-                k = (i + 1) / n; w = (.6 + .75 * s.L) * k ** .6
-                if soft(i * .5, t * .8, 4) < .8 * (1 - k): continue
-                r = math.hypot(x - me.f * 6, y + 16) or 1; ux, uy = (x - me.f * 6) / r, (y + 16) / r
-                for e in range(math.ceil(w * 2) + 1): D[fl(x + ux * (5 - e)), fl(y + uy * (5 - e))] = ('Wsor' if s.L > 1 or k > .7 else 'Wybn')[min(3, int(e / (w * 2 + .1) * 4))]
-                if s.L > 1 and i % 9 == 4: leaf_(D, x + ux * 5, y + uy * 5, 5 + 3 * s.L * soft(i, t, 2), 1.6, -.3 * me.f, t + i, HOT[1:] + ('rww',))
+            T = [(a - me.x, b + 0., n) for a, b, _, n in me.tracks[name][1] if t - n <= 6]; T = [q for i, q in enumerate(T) if not i or math.dist(q[:2], T[i - 1][:2]) > 2.5]
+            if len(T) < 2 or math.dist(T[0][:2], T[-1][:2]) < 8: return
+            age = t - T[-1][2]; cx, cy = me.f * 4, -15; O = [(math.atan2(y - cy, x - cx), math.hypot(x - cx, y - cy)) for x, y, _ in T]; P = []
+            if age > 3: return
+            for (a0, r0), (a1, r1) in zip(O, O[1:]):
+                turn = (a1 - a0 + math.pi) % TAU - math.pi; m = max(2, int(abs(turn) * max(r0, r1) * 1.3 + abs(r1 - r0))); P += [(a0 + turn * i / m, lerp(r0, r1, i / m)) for i in range(m)]
+            n = len(P); thin = .62 if name == 'off' else 1.; D = {}; sg = 1 if P[-1][0] > P[0][0] else -1
+            for i, (a, r) in enumerate(P):
+                k = (i + 1) / n; q = (k - .2 * age) / (1 - .2 * age)
+                if q <= 0 or soft(i * .42 - t * 1.7, t * .9, 4) < .95 * (1 - q) ** 1.2 - .1 + .13 * age: continue
+                w = (1.2 + 1.5 * s.L) * thin * q ** 1.3 * (.55 + .8 * soft(i * .3 - t, 3, 6)) * (1 - .2 * age); r += 2.5 + age * 1.4 + 3 * (1 - k) * soft(i * .2, t * .7, 8)
+                for e in range(math.ceil(w * 2) + 1): D[fl(cx + math.cos(a) * (r - e * .8)), fl(cy + math.sin(a) * (r - e * .8))] = ('Wsor' if s.L > 1 or k > .7 else 'Wybn')[min(3, int(e / (w * 2 + .1) * 4) + (q < .45) + (age > 1))]
+                if s.L > 1 and noise2(i // 5, t, 3) > .55 and i % 5 == 2:      # tongues that lag behind it, unlike in length, blown back along its way
+                    l = (3 + 9 * noise2(i, t, 5)) * (.5 + .25 * s.L) * (1 - .25 * age) * thin
+                    for j in range(int(l)): u = j / l; b = a - sg * j * 1.15 / max(8, r); R = r + 4.5 * u ** 1.6; D[fl(cx + math.cos(b) * R), fl(cy + math.sin(b) * R)] = 'sorw'[min(3, int(u * 4))]; u < .4 and D.update({(fl(cx + math.cos(b) * (R + 1)), fl(cy + math.sin(b) * (R + 1))): 'o'})
             D and sc.put(Cell({q: v for q, v in D.items() if q[1] <= 3}, True), me.x, me.y, shadow=False, z=.3)
         return d
     def mark(s, c, x, y, rx, ry=None, life=40):  # a burnt spiral, its arm broken, embers in it for a while

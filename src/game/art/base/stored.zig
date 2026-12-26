@@ -13,7 +13,6 @@ pub fn stand(placed: layout.Sprite) [2]f32 {
     };
 }
 
-const Across = @FieldType(layout.Size, "feet_x");
 const Up = @FieldType(layout.Size, "feet_up");
 
 /// the store's `body` with its feet at `at`: one that lies further from them than the sprite can
@@ -34,7 +33,7 @@ pub fn standing(at: [2]f32, body: layout.BodyId, foot: [2]i8, flip: bool) layout
     cell.flip = flip;
     out.cell = @bitCast(cell);
     var size: layout.Size = @bitCast(out.size);
-    size.feet_x = std.math.lossyCast(Across, feet_x);
+    size.feet_x = layout.feet_across(feet_x);
     size.feet_up = std.math.lossyCast(Up, foot[1]);
     out.size = @bitCast(size);
     return out;

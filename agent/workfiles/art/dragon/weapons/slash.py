@@ -25,7 +25,7 @@ def shape_slash(L):
     def g():
         yield from wait(4); flat_(c, 14, 82, L); yield from wait(24); Scar(c, [(118, 92), (140, 90), (158, 85)], L, 1); Cut(c, bow(142, 62, -62, (52, 60, 68)[L - 1], 13), L, 92, w=W3[L - 1], side=-1, stay=(0, 3, 9)[L - 1]); c.lit(136, 90, 34); yield from wait(60)
     return done(c, g, 64)
-CUTS = ((-34, -22, 14, 12, 13), (36, 15, 4, -25, 12), (-30, 17, 22, -17, -13), (38, -3, -20, 12, 9), (-14, -31, 10, 20, -12), (34, -27, -8, 2, -11), (-38, 0, 20, -20, -9), (12, 20, 38, -24, 10)); LAST = (-33, 8, 58, 0, 5)      # from the middle of the foes: where it comes from, where to, how bowed. each begins where the one before is not
+CUTS = ((-17, -27, 24, 17, -10), (33, 15, -14, -23, 11), (-16, 19, 26, -20, 8), (37, -5, -17, 11, -9), (-5, -35, 10, 21, -11), (31, -29, -10, 9, 4), (-18, -11, 33, -17, -8), (9, 22, 36, -25, 10)); LAST = (-13, 8, 64, -1, 5)      # from the middle of the foes: where it comes from, where to, how bowed. each begins where the one before is not
 PICK = {1: (0, 1), 2: (0, 1, 2, 3, 4), 3: range(8)}; EVERY = (4, 3, 2)
 def bent(X, Y, q, k=1.):                             # the way of one swing: u 0 to 1 is the cut, past 1 the tail goes on
     x0, y0, x1, y1 = (v * k for v in q[:4]); l = math.dist((x0, y0), (x1, y1)); nx, ny = (y1 - y0) / l, -(x1 - x0) / l
@@ -42,7 +42,7 @@ def storm(c, X, Y, L, ground, C=None, every=None):
         for i, f in enumerate(F):
             last = i == n - 1; P = [f(j / 40) for j in range(41)]
             Cut(c, P, L, ground, n=1, w=(4.2 if last and big else 3. if last else 2.6), side=1 if C[i][2] < C[i][0] else -1, until=lambda: True, lens=True, full=.7, grow=(1,), hold=3 if last else 0, die=12 if last else 4, hot=(1.6 if big else 1.1) if last else .8, stay=(0, 4, 8)[L - 1] if last else 0, burn=None if last else 5)
-            if last: c.jolt = 4; c.lit(X + 6, ground, 50); big and Scar(c, [(X - 30, ground + 1), (X + 8, ground + 3), (X + 44, ground)], L, min(L, 2)); yield; yield; all_ and all_()
+            if last: c.jolt = 4; c.lit(X + 6, ground, 50); big and Scar(c, [(X - 11, ground + 1), (X + 20, ground + 3), (X + 52, ground)], L, min(L, 2)); yield; yield; all_ and all_()
             else: c.jolt = 1; each and each(i, f(.5), math.degrees(math.atan2(C[i][3] - C[i][1], C[i][2] - C[i][0]))); yield from wait(every)
     o.g = g; o.opens = opens; return o
 def jerk(c, f, a, i, vx=.9, n=0):                       # struck by one of many: it is thrown the way the cut goes; white only at every third

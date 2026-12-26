@@ -10,6 +10,9 @@ cost more than they give (the user 2026-11-28); unpicked ideas go to kb/decided-
   pantheons, idols, worship, shrines, rites or offerings, also not for machines or
   nature; check every story, name, dialogue line, enemy and place against it.
 - no angels either (the user, 2026-11-30); demons are allowed.
+- no alcohol (the user, 2026-12-26: "hard rule no alcohol"): no drink, drunkenness, drunken fist,
+  reeling, jars, casks or bottles that read as drink, no tavern, in any form, weapon, item, name,
+  text or place.
 - no external cloud upload tools (the user, 2026-12-02): nothing of the game (art,
   sound, code) goes to an outside generator or service; tools run on this machine.
 - ai not used regularly is removed right away (the user, 2026-12-02): models, programs and

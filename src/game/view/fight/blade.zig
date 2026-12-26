@@ -103,7 +103,7 @@ pub fn framed(
     const y = corner[1] + @as(f32, @floatFromInt(shown.at[1])) + @round(shift[1]);
     const sprite = cell.sprite(x, y, @bitCast(sheet_cell), shown.w, shown.h);
     const feet = box_feet(shown);
-    const feet_x: i5 = @intCast(if (sheet_cell.flip) -feet[0] else feet[0]);
+    const feet_x = layout.feet_across(if (sheet_cell.flip) -feet[0] else feet[0]);
     return cell.feet_x(cell.feet_up(sprite, @intCast(feet[1])), feet_x);
 }
 

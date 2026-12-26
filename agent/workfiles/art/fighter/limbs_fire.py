@@ -63,6 +63,7 @@ def life(t, birth, hold, end): return (t / birth, 0) if t < birth else (1, 0) if
 SIZES = {1: (8, 5), 2: (12, 6.5), 3: (17, 8), 4: (22, 10), 5: (28, 12)}
 def licks(size, t, ang=-90, ph=0, level=2, grow=1, tear=0):       # the fire on a limb, five sizes
     L, w = SIZES[size]; F = Fire(t, int(ph * 5)); k = EASE['out'](min(1, grow)); m = math.sin(t * .7 + ph)
+    if size == 1: F.tongue((0, 1), ang - 14 + 4 * m, L * 1.25 * k, w * .9, 1.05, .3, .05, 95 + 14 * m, ph, .2); F.tongue((-1, 1), ang - 30, L * .6 * k, w * .5, .9, .3, .1, 20, ph, .2); return F.out(level, tear)
     F.tongue((0, 1), ang + 5 * m, L * k, w * .95, 1.05, .3, .13, 16 * m, ph, .22)
     for j in range(1 + size):                        # each a spike of its own, born at the root, climbing, thin at last
         q = (t / 12 + j * .618 + ph * .3) % 1; g = 1 if j % 2 else -1; a = math.radians(ang); o = g * w * (.2 + .16 * (j // 2) * .6); d = L * .42 * q
@@ -84,18 +85,24 @@ def strikes(kind, t, level=2):                      # what each limb of the fire
     elif kind == 3: F.arc((-10, 2), 19, -140, -140 + 170 * k, 11, teeth=4, tail=gone)
     else: [F.arc((0, 10), 15, -90 + g * 88, -90 + g * (88 - 86 * k), 12, teeth=3, tail=gone) for g in (-1, 1)]
     return F.out(3 if level == 3 else 2, tear)
-def coil(turns, H, t, k=1, level=2, tear=0, R=13, spin=0, clear=99):     # clear: from this height up nothing passes before him. the rising fire: a burning band that winds up round him, a turn a limb, its flames lick up; (behind him, before him)
+def coil(turns, H, t, k=1, level=2, tear=0, R=13, spin=0, clear=99):     # the rising fire, a turn a limb: a burning band that winds up behind him; at most two and a half turns stand, each older one wider, tilted and torn. clear: from this height up nothing passes before him. (behind him, before him)
     out = [Fire(t, 4), Fire(t, 4)]; N = round(60 * turns + 20)
     for i in range(N + 1):
         q = i / N
         if q > k: break
-        a = math.tau * turns * (q - 1) + .9 + spin; z = math.sin(a)
-        if z > 0 and abs(math.cos(a)) < .86 and q * H > clear: continue
-        r = R * (1.2 - .45 * q); x, y = math.cos(a) * r, -q * H + z * 3.4; F = out[z > 0]
-        m = q * turns * 5.5 - t * .2; g = m % 1; w = (3.4 + 8 * q) * (.75 + .5 * noise2(int(m), 3)) * min(1, q * 5 + .15) * min(1, (k - q) * 9 + .35) * (.22 + .78 * g ** 1.7) * (.38 if z > .3 else 1)
-        for j in range(round(w * 2) + 1): o = j / 2; e = o / max(1, w); X, Y = round(x + math.sin(a) * o * (.5 + .5 * e)), round(y - o); v = (.62 + .5 * q) * (1 - .8 * e ** .9); F.f[X, Y] = max(F.f.get((X, Y), 0), v)
-        F.add(x, y - .6, 1.3 + q * .5, .8 + .3 * q)
-    B, A = (F.out(3 if level == 3 else 2, tear) for F in out); return ink(B), {p: c for p, c in ink(A).items() if c != 'k' or p not in B}
+        age = (k - q) * turns; a = math.tau * turns * (q - 1) + .9 + spin; z = math.sin(a); m = q * turns * 5.5 - t * .2; g = m % 1; cut = noise2(int(q * turns * 7), 11)
+        if age > 2.5 or (z > 0 and abs(math.cos(a)) < .9 and q * H > clear) or cut < (age - .9) * .26 + tear * .55: continue
+        n = q * turns; r = R * (.62 + .2 * age); x, y = math.cos(a) * r, -q * H + z * (2.6 + age) + math.cos(a) * r * .36 * math.sin(n * 2.4 + 1); F = out[z > 0]; hot = max(0, 1 - age * .42)
+        w = (4 + 7 * q) * (.7 + .6 * noise2(int(m), 3)) * min(1, q * 5 + .15) * min(1, (k - q) * 9 + .35) * (.12 + .88 * g ** 1.8) * (.45 if z > .3 else 1) * (1 - .16 * age)
+        for j in range(round(w * 2) + 1): o = j / 2; e = o / max(1, w); X, Y = round(x + math.cos(a) * o * .55 + math.sin(a) * o * .4), round(y - o); v = (.42 + .55 * hot) * (1 - .8 * e ** .9); F.f[X, Y] = max(F.f.get((X, Y), 0), v)
+        F.add(x, y - .4, .9 + .7 * hot, .42 + .62 * hot)
+    B, A = (F.out(3 if level == 3 else 2, tear * .8) for F in out); return ink(B), {p: c for p, c in ink(A).items() if c != 'k' or p not in B}
+def sail(t, size, H, k=1, level=2, tear=0):          # b's rise: the one fire drawn up behind his back by the fist, a torn sail, its clean edge toward him, all its ends on the far side; H: how high the fist is
+    L, w = SIZES[size]; F = Fire(t, 12); W = w * 1.5 + 2; at = lambda q: tuple((1 - q) ** 3 * a + 3 * q * (1 - q) ** 2 * b + 3 * q * q * (1 - q) * c + q ** 3 * d for a, b, c, d in ((13, -15 - size, -13 - size, 5), (-1, 3, -H * .82, -H)))
+    F.band(lambda q: at(q * k), W * .72, -1, 3 + size, 1.2, tail=min(.8, tear * .9), nose=.22, slant=-26, h1=.45)
+    for j, (q, l) in enumerate(((.3, .7), (.44, 1.1), (.58, .8), (.72, 1.2), (.86, .7))[5 - size if size < 5 else 0:]):     # the ends that go up on their own once it tears
+        if q * k > tear * .8: x, y = at(q * k); F.tongue((x - W * .22, y), -132 - 10 * (1 - q) + 7 * math.sin(t * .8 + j * 2), (L * .5 + 7) * l * k, w * .56, .84, .2, .06, 44, j, .14)
+    return {p: c for p, c in F.out(3 if size > 3 else level, tear * .8).items() if p[1] < 2}
 def crest(t, k=1, level=2, tear=0, L=20):           # the flame off the risen fist: up, then breaking over ahead like a wave
     F = Fire(t, 6); F.add(0, 0, 3.6 * k, 1.05); F.tongue((-1, 1), -112, L * 1.25 * k, 9, 1.1, .25, .03, 128, 0, .3)
     for j, (a, l, c) in enumerate(((-150, .55, 60), (-128, .7, 50), (-40, .4, 40))): F.tongue((-1, 0), a + 5 * math.sin(t * .8 + j), L * l * k, 5.5, .9, .2, .06, c, j, .15)
@@ -107,7 +114,7 @@ def splash(t, level=2, W=24):                        # where it lands: fire pres
     for g in (-1, 1):
         for j, (x, a, l, z) in enumerate(((.08, 12, .62, 6), (.3, 30, .78, 6.5), (.55, 50, .74, 6), (.78, 68, .6, 5))): F.tongue((g * W * x * k, 0), -90 + g * (a + 5 * math.sin(t * .8 + j)), W * l * k * (1 - .5 * d), z * (1 - .4 * d), 1.1 - .12 * j, .22, .06, -g * 34, j * 2 + g, .16)
     return {p: c for p, c in F.out(3 if level == 3 else 2, max(0, (t - 5) / 7)).items() if p[1] < 3}
-CRACK = ((0, 0, 14, 1), (0, 0, 13, -4), (0, 0, -13, 2), (0, 0, -10, -4), (0, 0, 4, 5), (14, 1, 22, -1), (14, 1, 19, 4), (-13, 2, -20, 0), (13, -4, 17, -7))
+CRACK = ((0, 0, 13, -1), (13, -1, 25, 2), (4, 0, 12, 5), (15, 0, 21, -5), (0, 0, -6, 1), (25, 2, 34, 0), (12, 5, 17, 5), (21, -5, 28, -6), (25, 2, 29, 5))
 def cracks(t, size=1.0):                             # the turf broken open: a jagged dark crack, fire in it that dies from the ends in
     px = {}; k = min(1, (t + 1) / 3); hot = max(0, 1 - max(0, t - 8) / 26)
     for j, (a, b, c, d) in enumerate(CRACK):
@@ -117,12 +124,12 @@ def cracks(t, size=1.0):                             # the turf broken open: a j
             if (q * .6 if first else .6 + q * .4) > k: break
             w = (1.6 - q * .8) if first else .7; o = (noise2(i // 3, j, 5) - .5) * 3; x, y = round((a + (c - a) * q) * size), round((b + (d - b) * q) * size + o * (0 < i < n) * .8)
             for v in range(-1, 2 if w > 1 else 1): px.setdefault((x, y + v), 'k' if w > 1 or v == 0 else 'w'); 
-            far = math.hypot(x, y * 2) / 22 / size
+            far = math.hypot(x, y * 2) / 34 / size
             if w > .9 and far < hot: px[x, y] = 'W' if far < hot - .75 else 's' if far < hot - .45 else 'o' if far < hot - .2 else 'r'
     for (x, y) in {(x, y + 1) for x, y in px} - set(px): px[x, y] = 'g'
     return px
-def leap(a, b, k, size, t, level=2):                 # the fire jumps from the limb at a to the limb at b, k 0..1 on its way
-    F = Fire(t, 5); L, w = SIZES[size]; h = 9 + size * 1.5; q0, q1 = max(0, k * 1.5 - .62), min(1, k * 1.5 + .05); at = lambda q: (lerp(a[0], b[0], q), lerp(a[1], b[1], q) - math.sin(q * math.pi) * h)
+def leap(a, b, k, size, t, level=2, h=9):                 # the fire jumps from the limb at a to the limb at b, k 0..1 on its way
+    F = Fire(t, 5); L, w = SIZES[size]; h += size * 1.5; q0, q1 = max(0, k * 1.5 - .62), min(1, k * 1.5 + .05); at = lambda q: (lerp(a[0], b[0], q), lerp(a[1], b[1], q) - math.sin(q * math.pi) * h)
     F.band(lambda z: at(lerp(q0, q1, z)), w * 1.5, 1 if b[0] > a[0] else -1, 3, -1.5, nose=.3, slant=60); return F.out(level if size < 4 else 3)
 def runner(t, size, level=2, tear=0, grow=1):        # thrown off the heel: a fin of fire that runs along the ground, its teeth blown back
     L, w = SIZES[size]; F = Fire(t, 7); H = (7 + L * .72) * grow; n = 4 + size; F.add(0, -2, 3 * grow, 1.15)
@@ -137,11 +144,9 @@ def fan(t, size, level=2, tear=0):                   # thrown off the elbow: sho
     L, w = SIZES[size]; F = Fire(t, 9); k = EASE['out'](min(1, (t + 1) / 3)); F.add(2, 0, w * .4, 1.05)
     for j in range(-2, 3): F.tongue((1, j), j * 31, (L * .95 + 6) * k * (1 - abs(j) * .13), w * .72, 1.08, .3, .08, -j * 16, j, .3)
     return F.out(level if size < 4 else 3, tear)
-def torch(t, size, h, k=1, level=2, tear=0):          # he goes up as the head of the one fire: broad round him, its tail torn off toward the ground. h: how high his belt is
-    L, w = SIZES[size]; R = (6.5 + w * .66) * k; F = Fire(t, 10); y = -h - 2; F.add(0, y, R * .7 * max(0, 1 - 1.8 * tear), .92)
-    for o, a, l in ((.1, 3, 1), (-.42, -12, .5), (.5, 16, .6)): F.tongue((o * R, y + 2), -90 + a + 5 * math.sin(t * .8), (R * 1.1 + 11) * l * k * (1 - tear), R * (.95 if l == 1 else .6), .98, .25, .05, 14 - a, o, .22)     # one peak that closes over him toward the fist
-    for j in range(5):                               # the tail: five ends, each to its own length
-        o = (j - 2) / 2; F.tongue((o * R * .72, y + 1), 90 - o * 2 + 5 * math.sin(t * .8 + j * 2), (h + 4) * (.78, .6, 1, .7, .88)[j] * (.92 + .12 * math.sin(t * .7 + j * 1.7)), R * .52, 1.02 - .1 * abs(o), .15, .12, -o * 10, j * 1.3, .1)
-    for j, (q, a, l) in enumerate(((-.75, 52, .8), (-.3, 44, 1.15), (.2, 34, 1), (.7, 24, 1.2))):     # its flanks: tongues swept down and out by the way up, never the same left and right
-        for g in (-1, 1): F.tongue((g * R * (.5 + .1 * j), y + q * R), 90 - g * (a + 7 * math.sin(t * .9 + j * 2 + g)), (6 + size * 2.4) * l * k * (.8 + .5 * noise2(j, g + 3, t // 4)) * (1 - .8 * tear), R * .44, .95 - .07 * j, .22, .05, -g * 24, j * 2 + g, .14)
-    return {p: c for p, c in F.out(3 if size > 3 else level, tear).items() if p[1] < 3}
+def tips(t, ph, ang, L, level=3):                    # what burns on a wrap at rest: two or three short torn points
+    F = Fire(t, int(ph * 7))
+    for j, (o, l, w) in enumerate(((-1.8, .74, 3.2), (.3, 1.05, 3.8), (2, .6, 2.8))): F.tongue((o, 1), ang + o * 7 + 6 * math.sin(t * .6 + ph + j * 2), L * l * (.8 + .3 * noise2(j, t // 5, int(ph * 3))), w, .95, .2, .05, 0, j, .1)
+    return F.out(level)
+def pierced(t, level=2, size=4):                     # a blow stamped through a body: the fire comes out at its back
+    F = Fire(t, 3); g = EASE['out'](min(1, (t + 1) / 3)); L, w = SIZES[size]; [F.tongue((0, j * 2.4), j * 21 - 8, (L * 1.2 - abs(j) * 5) * g, w * .85 - abs(j), 1.1, .25, .06, -j * 14 - 10, j, .25) for j in (-2, -1, 0, 1, 2)]; return F.out(3 if level == 3 else 2, max(0, t - 4) / 6)

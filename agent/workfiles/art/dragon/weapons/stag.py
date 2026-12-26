@@ -27,13 +27,13 @@ def base(name, burn, words=None):
     return fn
 for _b in 'abc': scene('arms_' + _b)(base('arms_a', _b, WORDS_[_b]))
 scene('light', 3)(base('a_light', PICK)); scene('heavy', 3)(base('a_heavy', PICK))
-HOME = dict(right=(46, 126), left=(154, 126), up=(100, 139), down=(100, 75))
-FOES = dict(right=((99, 121), (111, 129), (125, 120)), left=((101, 121), (89, 129), (75, 120)), up=((82, 79), (121, 83), (66, 82)), down=((91, 131), (110, 137), (73, 135)))
-NEAR = dict(right=(108, 125), left=(92, 125), up=(97, 79), down=(103, 135))
+HOME = dict(right=(46, 126), left=(154, 126), up=(100, 142), down=(138, 75))      # looking up the shadow lies farther off; looking down the cloud stands to the left of him
+FOES = dict(right=((99, 121), (111, 129), (125, 120)), left=((101, 121), (89, 129), (75, 120)), up=lambda L: tuple((x, y - REACH[L]) for x, y in ((84, 142), (118, 145), (66, 145))), down=((129, 131), (148, 137), (111, 135)))
+NEAR = dict(right=(108, 125), left=(92, 125), up=(98, 75), down=(141, 135))
 WAY = dict(right=(1, 0), left=(-1, 0), up=(0, -1), down=(0, 1))
 def held(way):
     def fn(L):
-        c = Great(); me = him(c, *HOME[way], L, dir=way); me.i = -1; n = (2, 3, 3)[L - 1]; fs = crabs(c, *(FOES[way][:L] if L > 1 else (NEAR[way],))); C = sky(c, me, L); big = Meet(c, me, L); stand_up(c, big)
+        c = Great(); me = him(c, *HOME[way], L, dir=way); me.i = -1; n = (2, 3, 3)[L - 1]; at = FOES[way](L) if way == 'up' else FOES[way]; fs = crabs(c, *(at[:L] if L > 1 else (NEAR[way],))); C = sky(c, me, L); big = Meet(c, me, L); stand_up(c, big)
         def g():
             say('held: the clouds meet where he looks'); stick(*WAY[way]); [c.go(b.to(12, full=1.)) for b in C]; yield from wait(8); press('heavy', n); c.go(enter(c, *fs, n=(42, 56, 56)[L - 1])); gather(c, big, C); yield from me.play(pose(me, 'low', 9)); c.go(big.to(16, full=1.)); yield from me.play(pose(me, 'call', 9)); yield from wait(3); stick()
             yield from charged(c, me, big, n, L)
@@ -50,7 +50,7 @@ def aside(L):
         yield from charged(c, me, big, 3, L, word='the crab is not in it: nothing happens to it'); f.held_ = True; big.dark = 2; yield from wait(14)
         stick(-1); say('he turns: the shadow swings round after him'); yield from look_to(me, 'down', L, 2); yield from look_to(me, 'left', L, 2); f.dir = 'right'
         while abs(big.v) > .012 or abs(big.a - LOOKS['left']) > .06: yield
-        stick(); say('now the crab stands in it'); yield from wait(12); yield from let_go(c, me, big, L); yield from me.play(pose(me, 'earth', 2, 0, head=(8, 5), chest=(4, 4))); over(c); me.to = 0.; yield from cools(c, me, 'right')
+        stick(); say('now the crab stands in it'); yield from wait(12); yield from let_go(c, me, big, L); yield from me.play(pose(me, 'earth', 2, 0, head=(8, 5), chest=(4, 4))); over(c); me.to = 0.; yield from cools(c, me, 'right', look=15)
     return c.inked(film(c, g()))
 @scene('big', 2)
 def big_(L):                                        # antlers.a_big; the passive clouds go after the ogre as they did, but the held one falls 60 px ahead: he steps back till its club is there

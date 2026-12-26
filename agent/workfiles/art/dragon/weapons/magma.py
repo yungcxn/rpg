@@ -23,6 +23,7 @@ def arms(set_):
             for i in range(n): me.falls.open = lerp(a, v, EASE['both']((i + 1) / n)); yield
         def g():
             if me.falls: me.falls.open = .75; me.falls.turn = 105
+            if me.hair: me.hair.until = 80
             strip.say('he stands'); yield from me.stand(24); strip.say('he walks'); strip.stick(1); set_ == 'c' and c.go(spread(.1, 9)); yield from me.go(26); strip.stick(); set_ == 'c' and c.go(spread(.75, 12)); yield from me.settle(8); strip.say('seen from the front'); yield from me.turn('down', 3); yield from me.stand(18); yield from me.turn('left', 3); strip.stick(-1); set_ == 'c' and c.go(spread(.1, 6)); yield from me.go(-26); strip.stick(); set_ == 'c' and c.go(spread(.75, 8)); yield from me.turn('right', 2); yield from me.stand(20 if set_ == 'b' else 6)
         return film(c, g(), 130)
     return f

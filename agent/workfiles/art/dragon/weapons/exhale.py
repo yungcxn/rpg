@@ -35,7 +35,7 @@ def pose_b(L):
     """three of them wear it, it lies on the grass between; he shuts his jaws, and every fire out there shuts with them"""
     c = Ground(); me = Exhale(c, 48, 88, L, 'b'); F = [Foe(c, 104, 74, dir='left', hp=99), Foe(c, 132, 94, dir='left', hp=99), Foe(c, 164, 80, dir='left', hp=99)]; W0 = [wear(c, e, L) for e in F]
     def sh(x, y): u = (x - 76) / 100; e = abs(y - 86 - 5 * math.sin(x * .06)) / (10 * (.4 + .5 * math.sin(math.pi * min(1, max(0, u) + .1)))); return None if not 0 <= u <= 1 or e > 1 or soft(x * .22 + 3, y * .45, 12) > .6 else u * 16
-    b = Black(c, sh, (76, 176, 78, 97), L, high=10)
+    b = Black(c, Way(smooth([(76, 87), (126, 90), (176, 86)], 8)), 16, L, 9)
     def g():
         for i in range(16): [w.__setitem__('grow', 1.2 * EASE['both']((i + 1) / 16)) for w in W0]; yield
         strip.tap('heavy'); q = me.play(Key(dict(hip=(-3, 1), chest=(-5, -3), head=(-6, -7), grin=1, wing=.7, tail=.6, mane=.5, fn=(2, 5)), 9, -3, 'both'))

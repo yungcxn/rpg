@@ -42,7 +42,7 @@ def b2(c, L=2):                                     # heavy, no man's blow: let 
     def under_(sc, t):
         k = t - t0; n = min(34, k * 6); sc.flat(Cell(hole(7, 2)), x0, 51)
         if k < 7: sc.put(Cell(ink(furrow(n, L, 3))), x0 + 6, 51, shadow=False, z=-1)
-        else: sc.flat(Cell({q_: v for q_, v in furrow(34, 1, 3).items() if abs(q_[1]) < 2}), x0 + 6, 51); sc.flat(Cell(hole(10, 5)), f.x0, 51); up = (12, 24, 27, 27)[min(3, k - 7)] * {1: .8, 2: 1, 3: 1.2}[L]; sc.put(Cell(Risen(L, up, 3, 1.2 if k < 10 else .9, 10 if k < 10 else 60).px, True), f.x0, 52, shadow=False, z=1)
+        else: sc.flat(Cell({q_: v for q_, v in furrow(34, 1, 3, True).items()}), x0 + 6, 51); sc.flat(Cell(hole(10, 5)), f.x0, 51); up = (12, 24, 27, 27)[min(3, k - 7)] * {1: .8, 2: 1, 3: 1.2}[L]; sc.put(Cell(Risen(L, up, 3, 1.2 if k < 10 else .9, 10 if k < 10 else 60).px, True), f.x0, 52, shadow=False, z=1)
     f.x0 = f.x; c.each.append(under_); yield from me.play(Key(D, 7)); f.hit(.4, 0, 4.2, 30, spin=9); f.lift = 16; c.thud(f.x0, 51, 1.1); yield from me.play(Key(D.but(sink=4), 8))
 def b3(c, L=2):                                     # held: it has got one by the head and beats the ground with it, he hangs on
     me = Bound(c, 34, 50, L); f = Foe(c, 52, 50); free(me, TURNS[L]); f.grip = True; f.z = -1; G = A2(P['leap'], (12, -22), far=(4, -18), sink=-6, lean=.2, feet=((-13, -10), (-8, -4)), spread=.9, curl=55)
@@ -79,7 +79,7 @@ def e_furrow(L):                                    # it runs under the turf, it
         def d(sc, t):
             sc.flat(Cell(hole(7, 2)), 10, 48)
             if t < 9: sc.put(Cell(ink(furrow(min(34, t * 6), L, 3))), 16, 48, shadow=False)
-            else: sc.flat(Cell({q_: v for q_, v in furrow(34, 1, 3).items() if abs(q_[1]) < 2}), 16, 48); sc.flat(Cell(hole(10, 5)), 56, 48)
+            else: sc.flat(Cell({q_: v for q_, v in furrow(34, 1, 3, True).items()}), 16, 48); sc.flat(Cell(hole(10, 5)), 56, 48)
             if 9 <= t < 20: sc.put(Cell(Risen(L, 27 * {1: .8, 2: 1, 3: 1.2}[L], 3).px, True), 56, 49, shadow=False)
         c.each.append(d); yield from c.hold(30)
     return shot(76, 58, make, (5, 12, 25))
@@ -92,6 +92,8 @@ ROWS = {f'rend{L}': (lambda L=L: row(e_rend(L))) for L in (1, 2, 3)} | dict(rake
 def pair(*q_): return [i for n, L, k in q_ for i in key(n, L)[k:k + 1]]
 ROWS |= dict(a_1=lambda: row(pair(('a1', 2, 0), ('a1', 2, 2), ('a2', 2, 0), ('a2', 2, 1))), a_2=lambda: row(pair(('a4', 2, 0), ('a4', 2, 1), ('a3', 2, 0), ('a3', 2, 2))), b_1=lambda: row(pair(('b1', 2, 0), ('b1', 2, 2), ('b2', 2, 1), ('b2', 2, 2))), b_2=lambda: row(pair(('b4', 2, 1), ('b4', 2, 2), ('b3', 2, 0), ('b3', 2, 2))),
     lv_a=lambda: row(pair(('a4', 1, 1), ('a4', 3, 1), ('a3', 1, 0), ('a3', 3, 0))), lv_b=lambda: row(pair(('b2', 1, 2), ('b2', 3, 2), ('b3', 1, 1), ('b3', 3, 0))), rends=lambda: row(e_rend(1)[:4] + e_rend(2)[:5]), rends3=lambda: row(e_rend(3)[:5] + [e_rake(L)[1] for L in (1, 2, 3)]))
+HOLD = lambda: [stands(l, pose=Q(sink=2, lean=.12, arm={1: (3, -10), 2: (-13, -4), 3: (-17, -3)}[l], far=(6, -9), feet=((-7, 0), (6, 0)), hold=True, spread=.7, curl=62)) for l in (1, 2, 3)]
+ROWS |= dict(hold=lambda: row(HOLD()), counts=lambda: row([stands(l, loose=n, w=70) for l, n in ((2, 1), (2, 3), (2, 4), (3, 5))]), new=lambda: row(looks()))
 FINAL = ('looks', 'black', 'count', 'a_1', 'a_2', 'lv_a', 'b_1', 'b_2', 'lv_b', 'cloth', 'rends', 'rends3', 'shed', 'furrow')
 def sheet(names):
     R = [ROWS[n]() for n in names]; W = max(r.width for r in R); H = sum(r.height for r in R); o = Image.new('RGB', (W, H), kit_rgb('l')); y = 0

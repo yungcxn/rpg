@@ -157,7 +157,7 @@ pub fn reset(self: *Saber, context: Context) void {
 
 /// ticks his heavy has been held so far, null: he holds none
 pub fn held_for(player: *const Player) ?u32 {
-    if (player.mode != .attack) return null;
+    if (player.mode != .attack or player.in_hand() != .saber) return null;
     for ([_]combat.Move{
         fight_form_cyborg_saber.sinks, fight_form_cyborg_saber.crouches,
         fight_form_cyborg_saber.coils, fight_form_cyborg_saber.twists,

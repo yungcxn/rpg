@@ -59,7 +59,7 @@ pub fn afflict(scene: Scene, kind: game_fight_status.Kind, ticks: u16, max: u3) 
         .poison => .sap_drip,
         .slow => .mist_hiss,
         .mend, .annoying, .gunk, .charge, .clap, .stun, .hamstrung => return,
-        .wound, .agility, .clawed, .fearshock => return,
+        .wound, .agility, .clawed, .fearshock, .x_mark => return,
     };
     scene.sounds.insert(caught);
 }

@@ -27,13 +27,13 @@ class Ground(Kit):
         F, B = {}, {}; H = w.h * w.size * .8; R = w.r * 1.32 * w.size ** .7; L = s.L
         if not w.goal and w not in s.down: s.down.append(w); s.drops(w, H, R, t)
         for i in range(3 - L): thread(w, F, B, t, i + 1, lambda k: .5 + .5 * k, 1.1, .26)
-        if s.film == 'heavy_a' and w.vx > 1: s.off(w, F, B, H, R, t)
-        eye = getattr(w, 'eye', 0); RR = lambda k: R * (.66 + .34 * math.sin(k * 2.4 + .2))
-        for near in () if s.goes(w) else (False, True):              # the earth itself: thin torn veils laid round a squat barrel, one sees through
+        if s.goes(w): w.since = getattr(w, 'since', t); H *= (1 - .34 * min(1, (t - w.since + 1) / 9)) * (1 - .45 * w.thin); s.off(w, F, B, H, R, t)
+        eye = getattr(w, 'eye', 0); off = s.goes(w); RR = (lambda k: s.girth(w, R, k, t)) if off else lambda k: R * (.66 + .34 * math.sin(k * 2.4 + .2))
+        for near in (False, True):              # the earth itself: thin torn veils laid round a squat barrel, one sees through; let go they are wide and low
             X, U, K, A, Z = skin(w, t, RR, .42, .27, .3, near)
             if not len(X): continue
-            q = A * 7; V = .62 * flow(q, K * 9 - t * .05, 7, 3) + .38 * flow(q * 3, K * 19, 21, 6); need = (.63, .575, .53)[L - 1] + (0 if near else .06) + .05 * K + .25 * np.clip((K - .74) / .26, 0, 1) + .5 * w.thin - .12 * np.clip(1 - K / .15, 0, 1)
-            for x, u, z, v, n0 in zip(X, U * .8, Z, V, need):
+            q = A * 7; V = .62 * flow(q, K * 9 - t * .05, 7, 3) + .38 * flow(q * 3, K * 19, 21, 6); need = (.63, .575, .53)[L - 1] + (0 if near else .06) + .05 * K + .25 * np.clip((K - .74) / .26, 0, 1) + (.24 if off else .5) * w.thin - .12 * np.clip(1 - K / .15, 0, 1)
+            for x, u, z, v, n0 in zip(X, U * .8 * (H / (w.h * w.size * .8)), Z, V, need + .015 * off):
                 if v > n0: w.put(F, B, x, u, 1 if near else -1, 'w' if not near else 'u' if v > n0 + .13 and z > .3 else 'k' if v < n0 + .025 else 'w')
         for i in range(12 + 14 * L):            # crumbs, fast, close in: short dashes that climb
             v = .3 + .16 * noise2(i, 1); a = i * 1.9 - t * v; k = (i * .137 + t * .012 * (1 + noise2(i, 4))) % 1
@@ -45,18 +45,18 @@ class Ground(Kit):
         if w.goal: s.pit(w, sc, t, R)
     storm = whirl
     def goes(s, w): return s.film == 'heavy_a' and (w.vx > 1 or hasattr(w, 'since'))
-    def off(s, w, F, B, H, R, t):               # let go it is torn apart: no wall of earth, every sod for itself with air round it, and behind each what crumbles off it on its way round
+    def girth(s, w, R, k, t): return R * (.8 + .34 * math.sin(k * 2.9 + .3)) * (.86 + .34 * min(1, (t - w.since) / 14))
+    def off(s, w, F, B, H, R, t):               # let go every sod hangs on the edge of a veil: behind each what crumbles off it on its way round
         for i, (x, y, z, n, g, a, r, x0, k) in enumerate(s.parts(w, H, R, t)):
-            if n in ('post', 'stone', 'slab', 'root'): continue
-            long = (20 if n == 'turf' else 12) + 5 * s.L
+            long = (22 if n == 'turf' else 15) + 7 * s.L
             for j in range(3, long):
                 b = a + j * 1.15 / max(9, r); u = j / long; h = (4.4 if n == 'turf' else 2.8) * (1 - u) * (.5 + .9 * soft(j * .7, i * 5 + t * .2, 3))
                 for e in range(-fl(h * .5), fl(h * .6) + 1):
                     if soft(j * .9 - t * .3, e * 1.3 + i * 7, 9) > .27 + .42 * u: w.put(F, B, x0 + math.cos(b) * r, k * H * 1.05 + 3 - math.sin(b) * r * .3 - 3 - e - 3 * u, math.sin(b), 'g' if e > h * .3 and u < .6 else 'k' if e < -h * .3 else 'u' if e > 0 and z > 0 else 'w')
     def parts(s, w, H, R, t):
-        w.since = getattr(w, 'since', t); W_ = OFF[s.L - 1]; wide = .8 + .4 * min(1, (t - w.since) / 26)
+        w.since = getattr(w, 'since', t); W_ = OFF[s.L - 1]; 
         for i, n in enumerate(W_):
-            a = i * TAU * .382 + .4 * noise2(i, 6) - t * (.13 + .06 * noise2(i, 3)); k = (.1 + .86 * (i + .4) / len(W_)) * min(1, w.size * 1.1) + .04 * math.sin(t * .13 + i * 2); x, _ = w.axis(k); r = R * (.62 + .5 * k) * wide * (.8 + .5 * noise2(i, 8))
+            a = i * TAU * .382 + .4 * noise2(i, 6) - t * (.13 + .06 * noise2(i, 3)); k = (.1 + .86 * (i + .4) / len(W_)) * min(1, w.size * 1.1) + .04 * math.sin(t * .13 + i * 2); x, _ = w.axis(k); r = s.girth(w, R, k, t) * (1. + .1 * noise2(i, 8))
             yield x + math.cos(a) * r, k * H * 1.05 + 4 - math.sin(a) * r * .3, math.sin(a), n, THINGS[n][int(t * (.16 + .1 * noise2(i, 5)) * (1 if i % 3 else -1) + i * 5) % 12], a, r, x, k
     def big(s, w, H, R, t):
         if s.goes(w): yield from (q[:5] for q in s.parts(w, H, R, t)); return
@@ -65,9 +65,10 @@ class Ground(Kit):
             v = .062 + .05 * noise2(i, 3); a = i * TAU / len(W_) * 1.02 + .5 * noise2(i, 6) - t * v * 1.5; k = (.2 + .68 * ((i * .618 + .5) % 1)) * min(1, w.size * 1.1) + .05 * math.sin(t * .11 + i * 2); x, _ = w.axis(k); r = R * s.reach(k) * (.86 + .24 * noise2(i, 8))
             yield x + math.cos(a) * r, k * H * 1.05 + 4 - math.sin(a) * r * .3, math.sin(a), n, THINGS[n][int(t * (.09 + .07 * noise2(i, 5)) * (1 if i % 3 else -1) + i * 5) % 12]
     def drops(s, w, H, R, t):                   # it lets go: each thing goes the way it was going, falls, lies and is taken by the grass
+        go = s.goes(w)
         for x, y, z, n, g in s.big(w, H, R, t):
             def land(p, n=n, g=g): low = max(b for _, b in g); s.print_(p.x, p.y, {(a, b - low + 1): c for (a, b), c in g.items()}, 22 if n != 'post' else 26, 10); s.spray('dirt', p.x, p.y, 1, 3, 1.3, s.rnd(0, 360))
-            s.add(w.x + x, w.y + z * 5, max(1, y), z * 1.1 + w.vx * .6, 0, s.rnd(.6, 1.8), .3, 60, lambda p, g=g: g, land, 2)
+            s.add(w.x + x, w.y + z * 5, max(1, y), z * (2. if go else 1.1) + w.vx * .6, 0, s.rnd(-1.6, -.2) if go else s.rnd(.6, 1.8), .5 if go else .3, 60, lambda p, g=g: g, land, 2)
     def pit(s, w, sc, t, R):                    # its foot: a torn hole, dark, its near lip heaped with earth and turned grass; more on one side
         if s.n % 6 == 1: s.mark(s.c, w.x, w.y, R * .62, None, 38)
         D = {}; r = R * .72

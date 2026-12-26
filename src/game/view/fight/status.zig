@@ -28,6 +28,7 @@ pub const cells = struct {
     pub const clap = cell.at(34, 48);
     pub const hamstrung = cell.at(20, 49);
     pub const clawed = cell.at(19, 49);
+    pub const x_mark = cell.at(17, 49);
     pub const fearshock = cell.at(18, 49);
     // the stun's whirl turning a quarter a frame
     pub const stun = [_]u32{
@@ -75,6 +76,7 @@ fn cell_of(kind: game_fight_status.Kind, tick: u32) ?u32 {
         .clap => cells.clap,
         .hamstrung => cells.hamstrung,
         .clawed => cells.clawed,
+        .x_mark => cells.x_mark,
         .fearshock => cells.fearshock,
         .agility => turning(&cells.agility, leap_ticks, tick),
         // the player's own: the balm shimmer shows it; the wounds' marks on the body show them
@@ -96,7 +98,7 @@ fn tint_of(kind: game_fight_status.Kind) palette.Tint {
         // the rake's wounds blacken it one step (kb/design/forms.txt)
         .wound => .dark,
         // dark only while it stands stunned (`tint`), not for the stacks held after
-        .annoying, .mend, .stun, .clap, .hamstrung, .agility, .clawed => .none,
+        .annoying, .mend, .stun, .clap, .hamstrung, .agility, .clawed, .x_mark => .none,
         // stiff it has a look of its own (`tinted`)
         .fearshock => .none,
     };

@@ -113,3 +113,14 @@ what the fighter's round taught (2026-12-26)
   code, shapes.png and the session's notes on it, never the first one sent on.
 - styles drawn side by side find the same picture (three spirals round a rising man): the session
   lays the sheets of a wave side by side before any clip and gives each such picture to one style.
+- the naming test on the first wave (83 cutouts, 56k tokens) found one cause a family of jokes: a
+  smooth closed tube is a sock, a carpet, a sex toy (cloth is a flat ribbon that turns over and
+  shows its lining); streaks out of an open end are gas (the smear lies along the way, behind it);
+  a jar on a raised arm is a bucket on a head; a red arm from the lap with a fist at its end is what
+  it looks like; stripes across a round thing are bacon. It goes into the brief before the shapes.
+- each style its own stance in a fight: with one guard for all, eight looks were one gnome at 1x.
+- the kit measures what critics always found (scene.py facts, printed by build.py): hits with no
+  limb near, jumps without a smear, the view left, no calm end.
+- a stranger liked best what the session wanted to cut (the wave over his head): the naming
+  test on the clips' peaks comes before the session's fix list is final. Critic, stranger and
+  session go into one settled list a style with its keep frames; the fix artist gets only that.

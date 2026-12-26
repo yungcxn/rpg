@@ -13,6 +13,8 @@ const pirate_pack = @import("../../art/form/pirate/pack.zig");
 const stored = @import("../../art/base/stored.zig");
 const fight_form_pirate = @import("../../fight/form/pirate.zig");
 const fight_form_pirate_anchor = @import("../../fight/form/pirate/anchor.zig");
+const fight_form_pirate_cutlass = @import("../../fight/form/pirate/cutlass.zig");
+const fight_form_pirate_captain = @import("../../fight/form/pirate/captain.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
 
@@ -104,6 +106,16 @@ pub fn fighting(player: *const Player, ticks: u32) Shown {
     const drives = player.move == fight_form_pirate_anchor.drives and player.hats.set == .navy;
     // at the first level it has to be home before it goes down again
     if (drives and ticks == 0) if (homing(player)) |gone| return posed(player, .home, gone);
+    if (player.hats.set == .feather) {
+        const shows = player.niche.cutlass;
+        const pose = fight_form_pirate_cutlass.pose(player.move, ticks, player.dir, shows);
+        return posed_to(player, pose.move, pose.tick, pose.dir);
+    }
+    if (player.hats.set == .scarf) {
+        const shows = player.niche.captain;
+        const pose = fight_form_pirate_captain.pose(player.move, ticks, player.dir, shows);
+        return posed_to(player, pose.move, pose.tick, pose.dir);
+    }
     const gain = level(player) - 1;
     const pose = fight_form_pirate.pose(player.hats.set, player.move, gain, ticks, .{
         .dir = player.dir,
