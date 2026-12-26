@@ -15,7 +15,7 @@ pub const row = mob_kind.kind_row(.{
     .shies_light = false,
     .sound_falls_off = true,
     .bleeds = .blood,
-    .wreck_sound = .slam,
+    .wreck_sound = .cursed_death,
     .hp = 120,
     .poise = 6,
     .senses = .{ .spot = fixed.sub(128), .give_up = fixed.sub(200) },
@@ -82,7 +82,7 @@ pub const knees_ticks = 120;
 /// the longest he waits in a move of his own
 pub const longest = knees_ticks;
 /// ticks a third of the red takes to run out of the fed blade
-pub const drain_ticks = 5;
+const drain_ticks = 5;
 
 pub fn phase_of(mobs: *const Mobs, i: usize) Phase {
     return @fromBackingInt(mobs.own.of(i).phase);

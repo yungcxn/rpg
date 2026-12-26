@@ -7,6 +7,7 @@ const BranchRow = @import("../BranchRow.zig");
 const Sounds = @import("../Sounds.zig");
 const fight_form_pirate_flag = @import("pirate/flag.zig");
 const fight_form_pirate_gun = @import("pirate/gun.zig");
+const fight_form_pirate_anchor = @import("pirate/anchor.zig");
 const Spray = @import("../../fx/Spray.zig");
 const pirate_pack = @import("../../art/form/pirate/pack.zig");
 
@@ -36,11 +37,7 @@ pub const turned_at = pirate_pack.swap_turn * frame_ticks;
 pub const files = std.EnumArray(Hat, type).init(.{
     .tricorn = fight_form_pirate_flag,
     .bicorn = fight_form_pirate_gun,
-    .navy = plain(.{ .ticks = .{ 28, 12, 6 }, .reach = 52, .damage = 14 }, .{
-        .ticks = .{ 29, 4, 9 },
-        .reach = 34,
-        .damage = 24,
-    }),
+    .navy = fight_form_pirate_anchor,
     .feather = plain(.{ .ticks = .{ 12, 6, 6 }, .reach = 26, .damage = 10 }, .{
         .ticks = .{ 18, 6, 14 },
         .reach = 26,
@@ -130,7 +127,7 @@ pub fn pose(hat: Hat, move: combat.Move, gain: usize, ticks: u32, look: Look) Po
             return .{ .move = shown.move, .tick = shown.tick, .dir = look.dir };
         },
         .bicorn => return fight_form_pirate_gun.pose(move, gain, ticks, look),
-        .navy => if (heavy) .light3 else .light1,
+        .navy => return fight_form_pirate_anchor.pose(move, gain, ticks, look.dir),
         .feather => if (heavy) .light3 else .light1,
         .scarf => if (heavy) .butt else .stab,
     } };
@@ -159,7 +156,10 @@ test "a plain blow's blade is out on the frame its strip lands it" {
     const class = @import("../class.zig");
     const lands = @backingInt(pirate_pack.Flag.hit);
     for (std.enums.values(Hat)) |hat| for ([_]combat.Move{ .light1, .heavy }) |move| {
-        if (hat == .tricorn or hat == .bicorn) continue;
+        switch (hat) {
+            .tricorn, .bicorn, .navy => continue,
+            .feather, .scarf => {},
+        }
         const spec = class.spec(weapon_of(hat), move);
         const look: Look = .{ .dir = .right, .was = .right, .stage = 0 };
         const strip = pirate_pack.table.strip(hat, 1, pose(hat, move, 0, 0, look).move, .right);

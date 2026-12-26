@@ -20,16 +20,16 @@ const shone_bare = blk: {
 };
 
 /// `pen` for the ground at a place on the field, world px
-pub fn on(pen: Layer.Pen, at: [2]f64) Layer.Pen {
+pub fn on(pen: anytype, at: [2]f64) @TypeOf(pen) {
     return mapped(pen, at, &bare);
 }
 
 /// `pen` for the light of a fire on that ground
-pub fn shone(pen: Layer.Pen, at: [2]f64) Layer.Pen {
+pub fn shone(pen: anytype, at: [2]f64) @TypeOf(pen) {
     return mapped(pen, at, &shone_bare);
 }
 
-fn mapped(pen: Layer.Pen, at: [2]f64, sandy: *const [16]palette.Color) Layer.Pen {
+fn mapped(pen: anytype, at: [2]f64, sandy: *const [16]palette.Color) @TypeOf(pen) {
     const tile = game_overworld.tile_index(.{ @intFromFloat(at[0]), @intFromFloat(at[1]) });
     var out = pen;
     out.remap = switch (game_overworld.grids.surface[tile]) {

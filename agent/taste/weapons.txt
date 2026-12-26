@@ -24,6 +24,16 @@ every weapon:
 2026-12-15 yes a sound layer a blade level under the swing and the hit: "well done"; then "the rest?
   like glowy"
 
+Hedgecutter:
+2026-12-25 yes the remaster's The Whet, page weapons-four: "1) A" (dull it sticks, bright it goes
+  through all)
+
+Bridgebreaker:
+2026-12-25 mixed the remaster, page weapons-four: "2) B, but i like the swinging light from B
+  better. lets fuse lights of A and B, he swings twice, and the third is the bridge to ground and
+  letting it fall onto the enemy and the npicking it up. heavy is from A. i dont like the blocking
+  mechanic from B thats my issue"
+
 the wren (Glowy: fire, the throw):
 2026-12-08 yes the look: "a sword that just enhances in fire"; "level 3 sprite A with way more red
   and fireish design than B"; "the shading of the wren can be improved, it does not look detailed
@@ -57,6 +67,9 @@ moon sword:
   vanish too quickly"
 2026-12-13 yes the cleave: the stone planted ahead kept ("i dont get what changed"); its rest
   upright: "resting 1b nice"
+2026-12-25 yes the remaster's Ebb and Flood, page weapons-four: "i love C, we could also induce
+  slowness with stack 1 at level 2 and 2 stacks at level 3 when hit by the flood like you showed. i
+  just dont like the squeeking sound from the heavy replace that with some moon-fitting sound"
 
 Fallow (poison scythe):
 2026-12-08 rule poison works on machines: "blood and poison is never decided against"
@@ -122,3 +135,7 @@ Dreck (knife):
 2026-12-17 yes the plunge: "the plunge sound is horrible lets use a sound similar to scratching a
   chalkboard" (the chatter picked); "the effects should also differ on level, e.g. the impact frame
   duration, but do not prolong it too much"; then "its okay"
+2026-12-25 mixed the remaster's Wiped On You, page weapons-four: "B, but with all staying i want the
+  heavy to rip visually the "gedärme" out. machines are cable and non machines are all some därme
+  lying on the floor and the vanishing as an effect. somehow add a movement where getting that out
+  makes sense without adding real mob extra animation frames for that that will be too tedious"

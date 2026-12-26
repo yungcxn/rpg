@@ -15,8 +15,8 @@ pub const row = mob_kind.kind_row(.{
     .shies_light = false,
     .sound_falls_off = true,
     .bleeds = .blood,
-    .wreck_sound = .shatter,
-    .clink_sound = .boulderhead_clink,
+    .wreck_sound = .hag_death,
+    .clink_sound = .hag_rings,
     .hp = 120,
     .poise = 6,
     .senses = .{ .spot = fixed.sub(150), .give_up = fixed.sub(200) },
@@ -60,7 +60,7 @@ pub const leap: mob_kind.Attack = .{
     .spends = true,
     .leaves = .slow,
 };
-const leap_pick = 1;
+pub const leap_pick = 1;
 
 /// what she does in her own state: a statue at home, the candle burns, it is out and she comes,
 /// her claw up in stone, caught in her leap

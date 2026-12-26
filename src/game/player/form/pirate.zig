@@ -12,6 +12,7 @@ const art_player = @import("../../art/player.zig");
 const pirate_pack = @import("../../art/form/pirate/pack.zig");
 const stored = @import("../../art/base/stored.zig");
 const fight_form_pirate = @import("../../fight/form/pirate.zig");
+const fight_form_pirate_anchor = @import("../../fight/form/pirate/anchor.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
 
@@ -78,12 +79,11 @@ pub fn level(player: *const Player) u2 {
 /// what he shows now; a change of form shows him standing
 pub fn shown(player: *const Player) Shown {
     if (player.grip != null) return posed(player, .hurt, 0);
-    if (player.flinching()) return posed(player, .hurt, player.reeled -| 1);
+    // torn off the hold he shows how
+    const tears = player.mode == .attack and player.move == fight_form_pirate_anchor.torn;
+    if (player.flinching() and !tears) return posed(player, .hurt, player.reeled -| 1);
     return switch (player.mode) {
-        .idle => if (landing(player))
-            posed(player, .land, player.since_roll)
-        else
-            looped(player, if (player.tired) .tired else .idle),
+        .idle => standing(player),
         .walk => looped(player, gait(player, .walk, .walk_slung)),
         .run => looped(player, gait(player, .run, .run_slung)),
         .roll => dashing(player),
@@ -93,15 +93,30 @@ pub fn shown(player: *const Player) Shown {
     };
 }
 
+fn standing(player: *const Player) Shown {
+    if (landing(player)) return posed(player, .land, player.since_roll);
+    if (homing(player)) |ticks| return posed(player, .home, ticks);
+    return looped(player, if (player.tired) .tired else .idle);
+}
+
 /// what he shows `ticks` into the move he is in
 pub fn fighting(player: *const Player, ticks: u32) Shown {
+    const drives = player.move == fight_form_pirate_anchor.drives and player.hats.set == .navy;
+    // at the first level it has to be home before it goes down again
+    if (drives and ticks == 0) if (homing(player)) |gone| return posed(player, .home, gone);
     const gain = level(player) - 1;
     const pose = fight_form_pirate.pose(player.hats.set, player.move, gain, ticks, .{
         .dir = player.dir,
         .was = player.niche.turned_from orelse player.dir,
         .stage = player.niche.loads,
     });
-    return posed_to(player, pose.move, pose.tick, pose.dir);
+    const tick = if (pose.move == .steer) player.niche.anchor.steer else pose.tick;
+    return posed_to(player, pose.move, tick, pose.dir);
+}
+
+// ticks the anchor is on its way back to him
+fn homing(player: *const Player) ?u8 {
+    return if (player.hats.set == .navy) player.niche.anchor.home else null;
 }
 
 // the dash comes to rest in its own frames as long as he then stands
@@ -140,7 +155,8 @@ fn posed(player: *const Player, move: pirate_pack.Move, tick: u32) Shown {
     return posed_to(player, move, tick, player.dir);
 }
 
-fn posed_to(
+/// `tick` ticks into a strip of his that looks `dir`
+pub fn posed_to(
     player: *const Player,
     move: pirate_pack.Move,
     tick: u32,
@@ -175,6 +191,15 @@ fn ticks_of(strip: pirate_pack.Strip) u32 {
     var sum: u32 = 0;
     for (pirate_pack.table.ticks[strip.first..][0..strip.count]) |ticks| sum += ticks;
     return sum;
+}
+
+/// px on the screen from his feet to his sword hand, holding something or not
+pub fn fist(one: Shown) [2]f32 {
+    const hand = pirate_pack.table.hand[one.frame()];
+    // no body of the anchor hides it
+    if (std.mem.eql(i8, &hand, &pirate_pack.gone)) return .{ 0, -8 };
+    const x: f32 = @floatFromInt(hand[0]);
+    return .{ if (one.dir == .left) -x else x, @floatFromInt(hand[1]) };
 }
 
 /// what his sword hand holds: where the fist is from his feet, px, the angle on the screen (0

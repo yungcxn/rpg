@@ -449,3 +449,12 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   (standing, walking, running, every facing); Bridgebreaker and the Moon Sword get a third light
   blow that ends the chain; Bridgebreaker 3 is a torn piece of dark road, a worn line and a few
   flakes of red paint, no longer red (it melted into the coat).
+- the remaster's picks (the user 2026-12-25, page weapons-four; the sets: plans/weapons.txt).
+  Hedgecutter: The Whet whole. Bridgebreaker: light 1 and 2 are The Bridge Holds' two sweeps, light
+  3 End Over End's fall: stood up, dropped on the foe, picked up again; heavy and charge are End
+  Over End's; no blocking anywhere, so the beam bends by its own weight in the swing, never by a
+  blow it takes. Moon Sword: Ebb and Flood whole, and who the flood hits is slowed, 1 stack at level
+  2, 2 at level 3, none at 1; the heavy's thin singing crescent sound goes. Dreck: Wiped On You
+  whole, its heavy rips the insides out: cables from a machine, guts from everything else; they lie
+  on the ground and vanish as an effect. No new mob frames: a foe only takes its hurt frame and is
+  moved.

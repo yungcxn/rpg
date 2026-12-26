@@ -5,11 +5,12 @@ and pad/<chapter>/page.txt, which the page's spec includes"""
 import os, re, sys
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
-S, W, H, COLS = 'agent/scratch/dragon/weapons', 200, 134, 40
+S, W, COLS = 'agent/scratch/dragon/weapons', 200, 40
 
 def wrap(source, target, count):
     strip = Image.open(source)
-    if strip.height != H or strip.width % W: sys.exit(f'{source}: {strip.size}, not {W}x{H} frames')
+    H = strip.height                                       # 134, or more in a chapter with a taller view
+    if H < 134 or strip.width % W: sys.exit(f'{source}: {strip.size}, not frames {W} wide')
     have = strip.width // W
     sheet = Image.new(strip.mode, (COLS * W, -(-count // COLS) * H))
     if strip.mode == 'P': sheet.putpalette(strip.getpalette())

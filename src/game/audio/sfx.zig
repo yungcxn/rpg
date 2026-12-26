@@ -61,6 +61,9 @@ test "every sound has samples, all short but thunder and what is named here" {
             .suit_choke_1, .suit_choke_2, .suit_choke_3 => true,
             // his last scream; the chain runs as long as he does, and on in the ground
             .berserker_death => true,
+            // a last breath, a blade that has time, a neck pressed empty
+            .skeleton_death, .cursed_death, .headless_death => true,
+            .cursed_drinks_1, .cursed_drinks_2, .cursed_drinks_3 => true,
             .lumberjack_runs_1, .lumberjack_runs_2, .lumberjack_runs_3 => true,
             .lumberjack_runs_4, .lumberjack_digs, .lumberjack_digs_torn => true,
             // his fire burns as long as it is seen, the wind blows as long as his coat changes
@@ -175,6 +178,8 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             // his folds tear, teeth meet the trunk: picked by ear (2026-12-25)
             .berserker_roar_3_b, .berserker_hacks_1, .berserker_hacks_2 => 1,
             .lumberjack_bites, .lumberjack_crawls_torn => 1,
+            // her bodice creaks and tears thread by thread, picked by ear (2026-12-26)
+            .hag_breath_3, .hag_caught => 1,
             .demon_bursts => 7,
             .demon_lit_5 => 4,
             .demon_lit_4, .demon_hurl_c => 3,

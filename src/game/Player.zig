@@ -22,6 +22,7 @@ const fight_form_vampire = @import("fight/form/vampire.zig");
 const weapon_set = @import("fight/form/vampire/weapon_set.zig");
 const fight_form_vampire_bloodslash = @import("fight/form/vampire/bloodslash.zig");
 const fight_form_pirate = @import("fight/form/pirate.zig");
+const fight_form_pirate_anchor = @import("fight/form/pirate/anchor.zig");
 const pirate_pack = @import("art/form/pirate/pack.zig");
 const world_grid = @import("world/grid.zig");
 const Slow = @import("entity/Status/Slow.zig");
@@ -156,6 +157,8 @@ pub const Niche = struct {
     // (system/weapon/Gun.zig)
     turned_from: ?SheetStrip.Dir = null,
     loads: u2 = 0,
+    // what his body shows of the anchor (system/weapon/Anchor.zig)
+    anchor: fight_form_pirate_anchor.Shows = .{},
 };
 
 /// the black water the hat goes through closes where it lay once he has straightened up, a few

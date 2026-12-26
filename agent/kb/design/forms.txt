@@ -484,6 +484,10 @@ design forms: the user's decisions on the forms (morphs)
     those in view: every full X on a mob awake (Mobs.asleep); the beat halving from the seventh
     ball is the session's. The form's time runs out in a hold: it lets go as if the key was
     released, the blow lands with what was charged, then the change back; for every form.
+    A blow on him once the coin shows its face hurts him, the volley goes on. The captain's gold and
+    pale blue stay lit 300 ticks after the last strike, the last 60 flicker. His arms rise on land
+    alone, as in the picked strips ("only what i saw nothing extra"): over water ball or blow come
+    without their arm.
 - the alien (the user 2026-12-24, replaces 12-23's four): seven weapons, the one in hand sets his
   body: Plumb the first grey one as he is, Red Arms the skirt, Mantis Arms the shell; Shard, Nerve
   and Colony a new body each; Lure the deep one made a lamp fish (q and a: same head and build, in
@@ -504,6 +508,18 @@ design forms: the user's decisions on the forms (morphs)
   whose scales are the metal: they swim over a foe row by row and slide off as one. The Lure's eyes
   are the Comet: torn from the crest, through the foe, a great eye tears open on whom it hits. Not
   named on two pages, so taken: Red Arms' long legs, leap and heavies as on page 3.
+  Decided on page 5 (the user 2026-12-26), what the Shard learns from sixteen more mobs: butcher
+  Hauled In, sack man Runaway Spin, lumberjack Timber, cowboy Burnout, gunslinger Strike It On,
+  beekeeper The Swarm, headless one The Thrown Head, skeleton The Skull, cursed swordsman They Fall
+  As He Sheathes It, berserker The Axe With Two Heads, wolf From Both Sides, all as shown; with a
+  change: hellhound The Neck That Forks (each fork only to a foe near enough to the one bitten),
+  vulture Its Shadow Passes (heavy held it hunts by itself, for stamina), mecha The Row of Swords
+  (hot, as White Heat). Open: the hag keeps her veil but gets another mechanic that draws nothing on
+  a mob; the imp is out, his tail as the alien's own. Details: plans/form-alien.txt.
+  The player is seen through whatever stands before him, always, by one generic way (the user
+  2026-12-26, asked as possible or not): the look is the Lure's beast page 5 c, outline and eyes.
+  "only the player himself" (q and a 2026-12-26): no mob, helper or thrown thing shows through.
+  Imp's tail: the alien's own. Held heavy: the bird with the vulture in hand, else the row of all.
   Levels (the user 2026-12-25, q and a): one level a weapon, and the body it brings goes with it: 21
   looks as drawn, no body level apart as the werewolf has.
   Two of them live off the mobs: Shard strikes with the learnt mob's own mechanic, every kind;

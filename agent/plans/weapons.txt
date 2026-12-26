@@ -27,8 +27,7 @@ rules of all sets
 - only three cracks of a mob's own way open its shield: a weapon makes the way easier, never does
   it. 17 of the 20 new mobs are big: every move that lifts, ties or throws has its answer for the
   big one.
-- a weapon shows only while it swings (the user 2026-12-07); bow and cat are carried. To carry the
-  others at rest: yes, always (he, 12-25).
+- every weapon is carried in the hand, always (he, 12-25).
 - the land answers: a mark in grass, sand, wheat, heather, wet; it fades, never walls the way.
 
 what the cold critics saw (score 1 to 5 at levels 1 2 3; 4 ships; whole: critic/<weapon>.txt)
@@ -333,6 +332,7 @@ and the Moon Sword, dark road on Bridgebreaker 3. Still his to decide, later: wa
 
 the way: critics and ideas are done. Now an artist a weapon, the four weakest first, brief
 scratch/weapons/artist-brief.txt; a cold critic each, a fix round by a fresh artist, then sounds
-from each chapter's cues.txt; one page, a chapter a weapon, today's play beside it. He judges the
-first four before the other eight are drawn. The kit is tried in every facing, with a second hand,
-by night, on every ground (trial.py; harbour has rock from x 100 on).
+from each chapter's cues.txt; one page, a chapter a weapon, today's play beside it. The first four
+are picked (kb/design/weapons.txt); the next page holds the changed ones and the other eight. The
+kit is tried in every facing, with a second hand, by night, on every ground (trial.py; harbour has
+rock from x 100 on).

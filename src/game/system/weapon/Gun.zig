@@ -23,7 +23,7 @@ marks: Marks = .{},
 breaths: Breaths = .{},
 stand: ?Stand = null,
 tosses: Tosses = .{},
-doomed: [doomed_most]Doomed = @splat(.{}),
+doomed: Doomed.List = @splat(.{}),
 // px his boots are over the ground: thrown out of a move he comes down by himself
 high: f32 = 0,
 // the move and tick acted on last: tells one begun anew and one a blow, a ledge or a grip broke off
@@ -51,6 +51,7 @@ const game_overworld = @import("../../overworld.zig");
 const fight_hit = @import("../fight/hit.zig");
 const foe = @import("foe.zig");
 const Tosses = @import("Tosses.zig");
+const Doomed = @import("Doomed.zig");
 const Scene = @import("../Scene.zig");
 const Context = @import("Context.zig");
 const Zone = @import("Gun/Zone.zig");
@@ -95,12 +96,6 @@ const Seen = struct { move: combat.Move, ticks: u32 };
 /// what the running blow has struck that no list of foes knows: each is struck once
 pub const Struck = struct { rock: bool = false, dummy: bool = false };
 
-// a small foe thrown by its last blow: it breaks where it lands, on tick `due`
-const Doomed = struct { live: bool = false, mob: u8 = 0, due: u32 = 0, harm: u16 = 0 };
-// one more breaks as it is struck
-const doomed_most = 8;
-const break_sparks = 8;
-
 /// px a tick he comes down when he is torn off the gun
 const falls_px = 3;
 /// px before his feet the stamp hits, the leap's furrow begins
@@ -122,7 +117,7 @@ pub fn reset(self: *Gun, _: Context) void {
     self.breaths.clear();
     self.stand = null;
     self.tosses.clear();
-    for (&self.doomed) |*one| one.live = false;
+    Doomed.clear(&self.doomed);
 }
 
 fn puts_away(self: *Gun) void {
@@ -140,7 +135,7 @@ pub fn step(self: *Gun, context: Context, _: ?[4]i32) void {
     self.awake = carries or self.lives(scene.tick);
     self.shots.step(self, context);
     _ = self.tosses.step(scene);
-    self.break_landed(scene);
+    Doomed.step(&self.doomed, scene);
     if (carries) {
         // a level lost takes the loads it has no room for
         self.loads = @min(self.loads, level_of(scene));
@@ -160,10 +155,9 @@ pub fn step(self: *Gun, context: Context, _: ?[4]i32) void {
 
 // something of it is still seen or flies, whatever he holds by now
 fn lives(self: *const Gun, tick: u32) bool {
-    if (self.stand != null) return true;
+    if (self.stand != null or Doomed.any(&self.doomed)) return true;
     for (&self.shots.list) |*shot| if (shot.live) return true;
     for (&self.tosses.list) |*toss| if (toss.live) return true;
-    for (&self.doomed) |*one| if (one.live) return true;
     for (&self.breaths.list) |*breath| if (breath.live) return true;
     for (&self.marks.list) |*mark| {
         if (mark.live and (tick < mark.tick or mark.age(tick) != null)) return true;
@@ -171,23 +165,9 @@ fn lives(self: *const Gun, tick: u32) bool {
     return false;
 }
 
-fn break_landed(self: *Gun, scene: Scene) void {
-    for (&self.doomed) |*one| {
-        if (!one.live or scene.tick < one.due) continue;
-        one.live = false;
-        const middle = scene.mobs.middle(one.mob);
-        fight_hit.mob_blow(scene, one.mob, one.harm, middle, break_sparks);
-    }
-}
-
 // null: as many as it holds are in the air
 pub fn doom_for(self: *Gun, mob: u8) ?*Doomed {
-    var free: ?*Doomed = null;
-    for (&self.doomed) |*one| {
-        if (one.live and one.mob == mob) return one;
-        if (!one.live) free = one;
-    }
-    return free;
+    return Doomed.room(&self.doomed, mob);
 }
 
 // off the gun the ground under it closes, whether it went off or not
@@ -389,7 +369,6 @@ const Blow = struct {
 /// foe i struck out of `from`: the hit, the flight, the fire, its mark
 pub fn hits(self: *Gun, context: Context, i: usize, blow: Blow, from: [2]f32) void {
     const scene = context.scene;
-    const mob: u8 = @intCast(i);
     const feet = fixed.px_float(scene.mobs.feet(i));
     const source = fixed.from_floats(from);
     const ahead = fixed.from_floats(look_of(scene.player));
@@ -403,34 +382,21 @@ pub fn hits(self: *Gun, context: Context, i: usize, blow: Blow, from: [2]f32) vo
         .level = blow.looks orelse level_of(scene),
         .size = blow.size,
     });
-    const fells = blow.breaks and foe.light(scene.mobs, i) and scene.mobs.shield[i].hot();
-    const doom = if (fells) self.doom_for(mob) else null;
-    const went_in = fight_hit.goes_in(
-        scene,
-        i,
-        blow.weight,
-        if (doom == null) blow.harm else 0,
-        blow.poise,
-        source,
-        fight_form_pirate_gun.sounds.hit,
-    );
-    scene.player.landed = true;
-    if (!went_in or !scene.mobs.alive(i)) return;
-    self.tosses.fling(context, mob, .{
+    const thrown = Doomed.throws(&self.doomed, &self.tosses, context, i, .{
+        .weight = blow.weight,
+        .harm = blow.harm,
+        .poise = blow.poise,
+        .from = source,
+        .sound = fight_form_pirate_gun.sounds.hit,
+        .breaks = if (blow.breaks) blow.ticks else null,
+    }, .{
         .way = way,
         .px = blow.px,
         .up = blow.up,
         .ticks = blow.ticks,
         .lies = blow.lies,
-        .harm = blow.harm / 2,
     });
-    if (doom) |one| one.* = .{
-        .live = true,
-        .mob = mob,
-        .due = scene.tick + blow.ticks,
-        .harm = blow.harm,
-    };
-    if (blow.burns) sets_alight(scene, i);
+    if (thrown and blow.burns) sets_alight(scene, i);
 }
 
 fn sets_alight(scene: Scene, i: usize) void {

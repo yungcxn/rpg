@@ -97,3 +97,7 @@ the zombie's page 3 again, the plough alone (heavy, heavy held, light, light hel
 the zombie's page of sword, door and shovel from the front and behind (20 steps, 3 levels):
 2026-12-25 yes all 20 steps: "review is done looks fine" (the lurch under the door, the dragged
   shovel and its lurch from the side too)
+
+the zombie's page of the screen from the front and behind (7 steps, 3 levels):
+2026-12-26 yes all 7 steps: "review looks good. is done" (walk, run, light, light held, heavy, held,
+  lurch; run and lurch from the side too)

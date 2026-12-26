@@ -41,6 +41,7 @@ class Him(Zombie):
         s.flash = 0
         if s.hidden: return
         for who, px, z in zip(('uthorn', 'usteel', s, 'steel', 'thorn'), zombie.parts(s.level, s.side_, s.live()), (-2, -1, .5, 1, 2)):
+            px = px if s.f > 0 else {(-x, y): c for (x, y), c in px.items()}
             if px and (who in ('usteel', 'steel')) == s.steel: sc.who = who; sc.put(Cell(px, True), s.x, s.y, lift=s.lift, shadow=False, z=z)
         sc.who = s
 def make(c, x, y, level, f): return Him(c, x, y, level, f)
@@ -66,28 +67,28 @@ def limp_pose(me, w):                                # w 0..1 of a round: a quic
     late = math.sin((w - .12) * math.tau)
     if me.side_ == 'right': return P(sink=.6 + .7 * drop, lean=.1 + .1 * drop + .02 * L, head=(.6 * (late < -.3), .8 * drop), tilt=5 + 7 * late, near=(-1 - 2 * math.cos(w * math.tau), -1.4 + (.5 if L > 1 else 0)), feet=((bad, 0), (good, rise)), sword=(0, -.5 * drop, 3 * late))
     p = P(sink=.4 + .9 * drop, pitch=7 + 7 * drop, head=(-d * (late > .35) + d * (late < -.6), .7 * drop), feet=((-3, d * bad * .3), (3, d * good * .3 + rise)) if d > 0 else ((-3, d * good * .3 + rise), (3, d * bad * .3)), sword=(0, -.5 * drop, 3 * late)); p.seen = me.dir; return p
-def limp(f, level, who=make, hold=lambda me: None, **how):
-    """a round is WALK px, the planted foot stays where it stands. hold(me): what a weapon changes in the pose"""
+def limp(f, level, who=make, hold=lambda me: None, rounds=1, **how):
+    """a round is WALK px, the planted foot stays where it stands. hold(me): what a weapon changes in the pose; rounds: how many go by before the one that is kept"""
     d = 1 if f == 'down' else -1; A = 9                       # px he goes while the good foot steps
     def g(me):
         me.calm = False; me.still = STEP; x0, y0 = me.x, me.y
-        for i in range(STEP * 3 + 1):
+        for i in range(STEP * (rounds + 2) + 1):
             w = i / STEP % 1; go = i // STEP * WALK + (A * w / .38 if w < .38 else A + (WALK - A) * (w - .38) / .62); me.p = limp_pose(me, w)
             if f == 'right': me.x = x0 + go
             else: me.y = y0 + d * go
             hold(me); yield
-    return film(who, g, level, f, **{**dict(part=part, marks=marks, num=numbers), **how}, warm=STEP)[:STEP]
-def falls(f, level, who=make, hold=lambda me: None, **how):
+    return film(who, g, level, f, **{**dict(part=part, marks=marks, num=numbers), **how}, warm=STEP * rounds)[:STEP]
+def falls(f, level, who=make, hold=lambda me: None, rounds=1, **how):
     """his fast one: always falling, always caught"""
     d = 1 if f == 'down' else -1
     def g(me):
         me.calm = False; me.still = LEAP; x0, y0 = me.x, me.y
-        for i in range(LEAP * 3 + 1):
+        for i in range(LEAP * (rounds + 2) + 1):
             w = i / LEAP % 1; a = math.sin(w * math.tau); b = math.cos(w * math.tau); go = i / LEAP * RUN
             if f == 'right': me.x = x0 + go; me.p = P(sink=1 + abs(a), lean=.5 + .12 * abs(b), head=(1, 1 + .6 * abs(a)), tilt=14 + 6 * a, near=(-6 + 1.5 * a, -5 + b), far=(-4 - 1.5 * a, -6 - b), feet=((7 * a, -1.8 * max(0, b)), (-7 * a, -1.8 * max(0, -b))), sword=(0, 0, -4 + 5 * b))
             else: me.y = y0 + d * go; me.p = F(27 + 5 * abs(b), *(((8, -6 + a), (-8, -6 - a)) if d < 0 else (None, None)), (round(a), .6 * abs(a)), 1 + abs(a), ((-3, 2.4 * a - 1.8 * max(0, b * d)), (3, -2.4 * a - 1.8 * max(0, -b * d))), (0, 0, -4 + 5 * b), f)
             hold(me); yield
-    return film(who, g, level, f, **{**dict(part=part, marks=marks, num=numbers), **how}, warm=LEAP)[:LEAP]
+    return film(who, g, level, f, **{**dict(part=part, marks=marks, num=numbers), **how}, warm=LEAP * rounds)[:LEAP]
 def wake(me, sc):                                    # himself.wake, from the front and behind too: the rows of it become columns
     t = me.c.t; me.trail = [q for q in me.trail if t - q[1] < 9]; right = me.side_ == 'right'; at = me.x if right else me.y
     if me.wk: me.trail.append((at, t))

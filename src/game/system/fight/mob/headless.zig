@@ -13,6 +13,36 @@ const fight_hit = @import("../hit.zig");
 const hurt = @import("../hurt.zig");
 const fight_mob_loose = @import("loose.zig");
 const mob_voice = @import("voice.zig");
+const recipe = @import("recipe");
+
+// by how often he struck where nobody was: with each more blood stands in his neck
+const hears = [_]recipe.Id{
+    .headless_hears_1, .headless_hears_2, .headless_hears_3, .headless_hears_4,
+};
+const steps = [_][2]recipe.Id{
+    .{ .headless_step_1, .headless_step_1_b }, .{ .headless_step_2, .headless_step_2_b },
+    .{ .headless_step_3, .headless_step_3_b }, .{ .headless_step_4, .headless_step_4_b },
+};
+const winds = [_]recipe.Id{
+    .headless_winds_1, .headless_winds_2, .headless_winds_3, .headless_winds_4,
+};
+const aims = [_]recipe.Id{
+    .headless_aims_1, .headless_aims_2, .headless_aims_3, .headless_aims_4,
+};
+const strikes = [_]recipe.Id{
+    .headless_strikes_1, .headless_strikes_2, .headless_strikes_3, .headless_strikes_4,
+};
+const throws = [_]recipe.Id{
+    .headless_throws_1, .headless_throws_2, .headless_throws_3, .headless_throws_4,
+};
+const wells = [_]recipe.Id{ .headless_wells_1, .headless_wells_2, .headless_wells_3 };
+const listens = [_]recipe.Id{
+    .headless_listens_1, .headless_listens_2, .headless_listens_3, .headless_listens_4,
+};
+const jolts = [_]recipe.Id{ .headless_jolts_1, .headless_jolts_2, .headless_jolts_3 };
+const sods = [_]recipe.Id{ .headless_sod, .headless_sod_b };
+const thuds = [_]recipe.Id{ .headless_thud, .headless_thud_b };
+const leaps = [_]recipe.Id{ .headless_hops, .headless_hops_b };
 
 const slow = Status.rules.get(.slow);
 const step_ticks = 14;
@@ -46,7 +76,13 @@ pub fn listen(scene: Scene) void {
         if (mobs.kind[i] != .headless or !mobs.alive(i) or mobs.asleep(i)) continue;
         if (!fixed.within(mobs.feet(i), at, entity_mob_headless.hears_within(mobs, i))) continue;
         const feels = mobs.shield[i].hot() and mobs.state[i] != .patrol;
-        if (heard or feels) entity_mob_headless.hear(mobs, i, at);
+        const deaf = entity_mob_headless.phase_of(mobs, i) == .deaf;
+        // his own blow is louder to him than you are
+        const caught = deaf and mobs.state[i] != .lunge and mobs.state[i] != .windup;
+        if (heard or feels) {
+            entity_mob_headless.hear(mobs, i, at);
+            if (caught) mob_voice.say(scene, i, hears[mobs.shield[i].cracks]);
+        }
         if (!noise or rang) continue;
         rang = true;
         scene.loose.add(.{ .kind = .noise, .at = at, .by = i });
@@ -64,6 +100,17 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     const mobs = scene.mobs;
     if (!mobs.alive(i)) return ends(scene, i);
     const feet = mobs.feet(i);
+    const cracks = mobs.shield[i].cracks;
+    if (event == .windup)
+        mob_voice.say(scene, i, (if (mobs.strike(i).thrown) &aims else &winds)[cracks]);
+    // his axe fell and met nobody: iron in the turf, and what that cost him
+    const fell = mobs.state[i] == .recover and mobs.timer[i] == entity_mob_headless.chop.recover;
+    if (fell and !mobs.strike(i).thrown) {
+        mob_voice.say_one(scene, i, &sods);
+        if (mobs.shield[i].fresh(.cracked)) mob_voice.say(scene, i, wells[cracks - 1]);
+    }
+    // not a breath as long as he listens
+    if (mobs.state[i] == .own) mob_voice.hold(scene, i, listens[cracks], .once);
     if (event == .lunge) {
         if (mobs.strike(i).thrown) throw(scene, i) else bites_ground(scene, i);
     }
@@ -74,7 +121,13 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
         const left = scene.tick / step_ticks % 2 == 0;
         const side: i32 = if (left) -foot_px else foot_px;
         scene.parts.burst(.dust, feet + fixed.from_px(.{ side, 0 }), 1, 3, 0.5, 0.15);
+        mob_voice.say(scene, i, steps[cracks][@intFromBool(left)]);
     }
+}
+
+/// a blow presses a mouthful out of his neck
+pub fn struck(scene: Scene, i: usize) void {
+    mob_voice.say(scene, i, jolts[@min(scene.mobs.shield[i].cracks, jolts.len - 1)]);
 }
 
 // his head among the things, null: he has it
@@ -108,7 +161,7 @@ fn bites_ground(scene: Scene, i: usize) void {
     scene.parts.burst(.clod, at, 1, 10, 1.6, 1.4);
     scene.parts.burst(.dust, at, 1, 5, 1.2, 0.2);
     scene.juice.shake = fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .slam);
+    mob_voice.say(scene, i, strikes[scene.mobs.shield[i].cracks]);
 }
 
 /// px over the ground the head leaves his hand at and flies on at
@@ -153,7 +206,7 @@ fn throw(scene: Scene, i: usize) void {
     const at = mobs.feet(i) + fixed.scale(mobs.aim[i], hand_out);
     entity_mob_headless.throws(mobs, i);
     scene.parts.burst(.blood, at, hand_high, 6, 1.3, 1);
-    mob_voice.say(scene, i, .wolf_rip);
+    mob_voice.say(scene, i, throws[mobs.shield[i].cracks]);
     scene.loose.add(.{
         .kind = .head,
         .at = at,
@@ -168,7 +221,11 @@ pub fn loose(scene: Scene, k: usize, kind: Loose.Headless, lives: bool) bool {
     return switch (kind) {
         .head => flies(scene, k, lives),
         .head_lies => {
-            if (!lives) things.become(k, .head_hops);
+            if (!lives) {
+                things.become(k, .head_hops);
+                const sound = mob_voice.one_of(scene, k, &leaps);
+                scene.play_from(sound, things.at[k], scene.wander(5));
+            }
             return true;
         },
         .head_hops => hops(scene, k, lives),
@@ -214,7 +271,7 @@ fn flies(scene: Scene, k: usize, lives: bool) bool {
         scene.parts.burst(.blood, at, 11, 12, 2, 1.4);
         scene.juice.hit_stop = fight_hit.hit_stop_ticks;
         scene.juice.shake = fight_hit.shake_ticks;
-        scene.play_from(.vamp_bite_crunch, at, 0);
+        scene.play_from(.headless_butts, at, 0);
     }
     if (!met.nobody()) {
         things.become(k, .head_lies);
@@ -230,8 +287,10 @@ fn flies(scene: Scene, k: usize, lives: bool) bool {
     }
     scene.parts.burst(.clod, at, 1, 7, 1.4, 1.3);
     scene.parts.burst(.dust, at, 1, 5, 1, 0.2);
-    scene.play_from(.vamp_bite_crunch, at, 0);
-    if (mobs.alive(by)) _ = entity_mob_headless.missed(mobs, by);
+    scene.play_from(mob_voice.one_of(scene, k, &sods), at, scene.wander(5));
+    scene.play_from(mob_voice.one_of(scene, k, &thuds), at, scene.wander(5));
+    if (mobs.alive(by) and entity_mob_headless.missed(mobs, by))
+        mob_voice.say(scene, by, wells[mobs.shield[by].cracks - 1]);
     things.become(k, .head_lies);
     return true;
 }
@@ -271,7 +330,7 @@ fn send(scene: Scene, k: usize) void {
     scene.juice.hit_stop = 2 * fight_hit.hit_stop_ticks;
     scene.juice.shake = fight_hit.shake_ticks;
     scene.juice.impact = fight_hit.impact_ticks;
-    scene.play_from(.mob_clash, at, 0);
+    scene.play_from(.headless_sent, at, 0);
 }
 
 fn comes_back(scene: Scene, k: usize, lives: bool) bool {
@@ -294,7 +353,7 @@ fn comes_back(scene: Scene, k: usize, lives: bool) bool {
         }
         scene.parts.burst(.blood, at, hand_high, 14, 2.2, 1.6);
         scene.juice.shake = 2 * fight_hit.shake_ticks;
-        mob_voice.say(scene, by, .slam);
+        mob_voice.say(scene, by, .headless_rams);
     }
     // dead of it: his end throws it off him
     if (!mobs.alive(by)) return lives;
@@ -328,7 +387,6 @@ fn ends(scene: Scene, i: usize) void {
     scene.parts.burst(.dust, feet, 1, 12, 1.6, 0.2);
     scene.parts.burst(.blood, feet + fixed.from_px(.{ back, 0 }), 4, 18, 1.8, 1.2);
     scene.juice.shake = fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .slam);
 }
 
 // his head falls where it is, out of his hand if he had it

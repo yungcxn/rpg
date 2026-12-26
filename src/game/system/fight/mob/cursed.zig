@@ -12,11 +12,29 @@ const Scene = @import("../../Scene.zig");
 const particle_kind = @import("../../../fx/particle/kind.zig");
 const fight_hit = @import("../hit.zig");
 const mob_voice = @import("voice.zig");
+const recipe = @import("recipe");
 
 const agility = Status.rules.get(.agility);
 const step_ticks = 14;
 const foot_px = 8;
 const thirst = entity_mob_cursed.thirst;
+
+// by the misses in the blade, the fuller the narrower; then by his level, a quicker one tells less
+pub const winds = [thirst][entity_mob_cursed.levels]recipe.Id{
+    .{ .cursed_winds_1, .cursed_winds_1_second, .cursed_winds_1_third },
+    .{ .cursed_winds_2, .cursed_winds_2_second, .cursed_winds_2_third },
+    .{ .cursed_winds_3, .cursed_winds_3_second, .cursed_winds_3_third },
+};
+const goes = [thirst][2]recipe.Id{
+    .{ .cursed_cuts_1, .cursed_cuts_1_b },
+    .{ .cursed_cuts_2, .cursed_cuts_2_b },
+    .{ .cursed_cuts_3, .cursed_cuts_3_b },
+};
+const hungry = [thirst]recipe.Id{ .cursed_hungry_1, .cursed_hungry_2, .cursed_hungry_3 };
+// by how often it has had him
+const drinks = [_]recipe.Id{ .cursed_drinks_1, .cursed_drinks_2, .cursed_drinks_3 };
+const fills = [_]recipe.Id{ .cursed_fed, .cursed_fed_b };
+const steps = [_]recipe.Id{ .cursed_step, .cursed_step_b };
 
 /// after his turn: what the cut met, and what the blade does about it
 pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
@@ -26,22 +44,39 @@ pub fn turned(scene: Scene, i: usize, event: ?entity_mob.Event) void {
         entity_mob_cursed.comes_as(mobs, i, Rng.hash(scene.tick, place[0] ^ place[1]));
     }
     if (!mobs.alive(i)) return ends(scene, i);
-    if (event == .windup) mob_voice.say(scene, i, .vamp_blade_over);
+    if (event == .alert) mob_voice.say(scene, i, .cursed_notice);
+    if (event == .windup) {
+        const level = entity_mob_cursed.level_of(mobs, i);
+        mob_voice.say(scene, i, winds[entity_mob_cursed.hunger(mobs, i)][level - 1]);
+    }
     if (event == .lunge) cuts(scene, i);
     if (entity_mob_cursed.missed_now(mobs, i)) goes_hungry(scene, i);
     if (event == .slam) goes_in(scene, i);
+    // it drinks as long as he kneels
+    if (entity_mob_cursed.phase_of(mobs, i) == .knees and mobs.state[i] == .own)
+        mob_voice.hold(scene, i, drinks[mobs.shield[i].cracks - 1], .once);
     const fed = mobs.own.of(i).clock;
     if (fed > 0) {
         scene.statuses.pin(.mob(i), .agility, 1);
         if (fed % drip_every == 0) at_blade(scene, i, .blood, 0, 3, 0.7);
-        if (fed == entity_mob_cursed.drain_ticks - 1) mob_voice.say(scene, i, .vamp_sip);
     }
     smokes(scene, i);
     if (mobs.walked[i] and scene.tick % step_ticks == 0) {
         const left = scene.tick / step_ticks % 2 == 0;
         const side: i32 = if (left) -foot_px else foot_px;
         scene.parts.burst(.dust, mobs.feet(i) + fixed.from_px(.{ side, 0 }), 1, 3, 0.5, 0.15);
+        mob_voice.say(scene, i, steps[@intFromBool(left)]);
     }
+}
+
+/// it is in the player: blood at last
+pub fn feeds(scene: Scene, i: usize) void {
+    mob_voice.say_one(scene, i, &fills);
+}
+
+/// a blow on him is steel, as good as blood to it, if it wanted any
+pub fn struck(scene: Scene, i: usize) void {
+    if (scene.mobs.own.of(i).clock > 0) mob_voice.say(scene, i, .cursed_sips);
 }
 
 const drip_every = 3;
@@ -143,7 +178,7 @@ fn cuts(scene: Scene, i: usize) void {
     const far = is_far(mobs.pick[i]);
     const back = mobs.feet(i) - fixed.scale(mobs.aim[i], fixed.sub(12));
     scene.parts.burst(.dust, back, 1, if (far) 9 else 5, 1.1, 0.25);
-    mob_voice.say(scene, i, if (far) .vamp_blade_thrust else .vamp_blade_cut);
+    mob_voice.say_one(scene, i, &goes[mobs.pick[i] % thirst]);
 }
 
 // from where a cut ends to the turf it opens: out of his body's box, down it, up it
@@ -170,15 +205,15 @@ fn goes_hungry(scene: Scene, i: usize) void {
     scene.loose.add(.{ .kind = .gash, .at = at, .by = i, .look = Gash.look(count, facing) });
     scene.parts.burst(.clod, at, 1, clods[count - 1], 1.2, 1.3);
     scene.parts.burst(.blade, at, 1, clods[count - 1], 1.1, 1.2);
+    mob_voice.say(scene, i, hungry[count - 1]);
     if (count == thirst) {
         scene.statuses.pin(.mob(i), .agility, 1);
         scene.juice.shake = fight_hit.shake_ticks;
-        mob_voice.say(scene, i, .vamp_in_creak);
+        mob_voice.say(scene, i, .cursed_turns);
         return;
     }
     at_blade(scene, i, .ember_flake, 33 * @as(i32, count), 5 + 4 * @as(usize, count), 1.1);
     scene.statuses.add(.mob(i), .agility, agility.ticks, agility.max);
-    mob_voice.say(scene, i, if (count == 1) .vamp_forge_grow else .vamp_forge_full);
 }
 
 /// a mark in the turf: the how many-eth cut of its count, the way he faced
@@ -205,8 +240,6 @@ fn goes_in(scene: Scene, i: usize) void {
     scene.parts.burst(.blood, feet, belly, 22, 1.9, 1.6);
     scene.parts.burst(.dust, feet, 1, 12, 1.5, 0.2);
     scene.juice.shake = 2 * fight_hit.shake_ticks;
-    mob_voice.say(scene, i, .vamp_shadow_bite);
-    mob_voice.say(scene, i, .slam);
 }
 
 /// ticks of his end: the blade out of his hands and up, over him, down through him; it drinks, he
@@ -215,6 +248,8 @@ pub const End = struct {
     pub const hangs = 33;
     pub const drops = 57;
     pub const pierces = 66;
+    // it pulls at him, each time slower
+    const draws = [_]u16{ 72, 84, 99 };
     pub const pales = 98;
     pub const dries = 116;
     pub const breaks = 134;
@@ -229,7 +264,6 @@ pub const End = struct {
 };
 
 const drinks_every = 3;
-const gulps = 14;
 const relics = 3;
 const relic_ways = [relics]@Vector(2, i32){
     .{ fixed.sub(0.9), fixed.sub(-0.25) },
@@ -247,26 +281,29 @@ fn ends(scene: Scene, i: usize) void {
             // how it has him is drawn from the side alone
             mobs.face[i] = .{ if (mobs.face[i][0] < 0) -fixed.one else fixed.one, 0 };
             scene.parts.burst(.ember_flake, feet, 26, 12, 1.4, 1);
-            mob_voice.say(scene, i, .vamp_blade_over);
         },
-        End.hangs => mob_voice.say(scene, i, .vamp_forge_full),
         End.pierces => {
             goes_in(scene, i);
             scene.juice.impact = fight_hit.impact_ticks;
         },
-        End.dries => mob_voice.say(scene, i, .vamp_out_sigh),
+        End.dries => mob_voice.say(scene, i, .cursed_dry),
         End.breaks => {
             scene.parts.burst(.dust, feet, 8, 20, 1.3, 0.9);
             scene.parts.burst(.grain, feet, 10, 16, 1.2, 1);
-            mob_voice.say(scene, i, .dreck_rust_crumble);
+            mob_voice.say(scene, i, .cursed_crumbles);
             leaves(scene, i);
         },
-        End.hat => scene.parts.burst(.dust, feet, 1, 3, 0.6, 0.15),
+        End.hat => {
+            scene.parts.burst(.dust, feet, 1, 3, 0.6, 0.15);
+            mob_voice.say(scene, i, .cursed_hat);
+        },
+        End.draws[0] => mob_voice.say(scene, i, .cursed_draws_1),
+        End.draws[1] => mob_voice.say(scene, i, .cursed_draws_2),
+        End.draws[2] => mob_voice.say(scene, i, .cursed_draws_3),
         else => {},
     }
     if (gone <= End.pierces or gone >= End.dries) return;
     // all he has goes up the blade
-    if (gone % gulps == 0) mob_voice.say(scene, i, .vamp_bite_gulp);
     if (gone % drinks_every != 0) return;
     const off: i32 = @as(i32, @intCast(Rng.hash(scene.tick, blade_salt) % 21)) - 10;
     const pull = -@as(f32, @floatFromInt(off)) / 16;

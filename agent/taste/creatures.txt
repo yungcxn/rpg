@@ -100,3 +100,8 @@ What was built: kb/design/world.txt, kb/design/combat.txt; the patterns: agent/t
   horn: he blows the skull's two horns, each cut splits them; berserker the torn throat: a scream
   hawked up, silence, the roar with the axe; sack man the four, humming behind sewn lips;
   lumberjack the chain: the saw's chain alone, each wound breaks teeth out)
+2026-12-26 yes the third four mobs' sounds (page mob-sounds-3): "1B, 2B, 3A, 4A" (skeleton hollow
+  marrow: the draught blows across his open bones, a trodden bone is a gap in it; hag the gown:
+  stiff silk and long nails, dead the moment you look; cursed the thirst: his blade is a throat, a
+  long draught before each cut, at last it drinks him; headless the open neck: air in a cut
+  windpipe with blood in the way, held while he listens)

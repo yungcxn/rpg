@@ -73,6 +73,7 @@ const effect = @import("fight/effect.zig");
 const fight = @import("fight.zig");
 const view_form_pirate_flag = @import("form/pirate/flag.zig");
 const view_form_pirate_gun = @import("form/pirate/gun.zig");
+const view_form_pirate_anchor = @import("form/pirate/anchor.zig");
 const view_form_wolf = @import("form/wolf.zig");
 const view_form_wolf_night = @import("form/wolf/night.zig");
 const view_form_wolf_swap = @import("form/wolf/swap.zig");
@@ -99,8 +100,8 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     entity_mob.max * fight_shield.sprites_most + view_mob_tripod.max_sprites +
     view_form_vampire.max_sprites + blood_shield.max_sprites + vampire_talons.max_sprites +
     vampire_bite.max_sprites + drain.max_sprites + sets.max_sprites + arms.max_sprites +
-    wisps.max_sprites + spun_coils.max_sprites + view_form_pirate_flag.max_sprites +
-    view_form_pirate_gun.max_sprites + view_player_boot_fire.max_sprites +
+    wisps.max_sprites + spun_coils.max_sprites + pirate_most +
+    view_player_boot_fire.max_sprites +
     rise.max_sprites + burning.max_sprites + focus.max_sprites + zap.max_sprites +
     chain_links.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
     fight_ebur.max_sprites + view_mob_loose.max_sprites +
@@ -117,25 +118,31 @@ const most_ground = 192 + moving.max_ground + place_air.max_ground +
     view_form_wolf_night.max_ground + view_form_wolf_swap.max_ground +
     view_form_wolf_change.max_ground + view_form_wolf_ring.max_ground;
 
+// one of the pirate's weapons and half another: it dies down through the swap and the next one's
+// charge
+const pirate_most = std.mem.max(usize, &.{
+    view_form_pirate_flag.max_sprites,
+    view_form_pirate_gun.max_sprites,
+    view_form_pirate_anchor.max_sprites,
+}) * 3 / 2;
+
 // a giant from under the tallest view up
 const most_giant_parts = 16;
 /// px the tallest flat piece of the land lies down the screen
 const tallest_flat = layout.max_sprite_tiles * layout.tile_px;
 
 const Buffers = Sorted.Buffers(most_sorted, most_ground);
-/// the lists and the layer each of sets, arms, flag, gun, wisps, coils, the boots' fire, the change
-/// of coat and what burns draws through, on the stack at once
-pub const stack_most = @sizeOf(Buffers) + 8 * @sizeOf(Layer);
+/// the lists and the layer each of sets, arms, flag, gun, anchor, wisps, coils, the boots' fire,
+/// the change of coat and what burns draws through, on the stack at once
+pub const stack_most = @sizeOf(Buffers) + 9 * @sizeOf(Layer);
 
 comptime {
     std.debug.assert(view_mob_kite.max_wire_dots + 1 + rewind.max_sprites <= most_ground);
-    // past the frame's room he and all else that is drawn last are gone: both the pirate's weapons
-    // (one dies down after a swap), what burns and the boots' fire at once leave place for the
-    // world (trees, plants, two kinds of cloud over the whole view, the cliffs' shadows), the cut
-    // in and the hud
+    // past the frame's room he and all else that is drawn last are gone: the pirate's weapons, what
+    // burns and the boots' fire at once leave place for the world (trees, plants, two kinds of
+    // cloud over the whole view, the cliffs' shadows), the cut in and the hud
     const world_most = 6000;
-    const dearest = view_form_pirate_flag.max_sprites + view_form_pirate_gun.max_sprites +
-        view_player_boot_fire.max_sprites + burning.max_sprites;
+    const dearest = pirate_most + view_player_boot_fire.max_sprites + burning.max_sprites;
     std.debug.assert(dearest + world_most + max_ui + fight_glove.cut_in_most <= layout.max_sprites);
 }
 
@@ -202,6 +209,7 @@ pub fn sprites(
     arms.add(&sorted, game, look, cam);
     view_form_pirate_flag.add(&sorted, game, look, cam);
     view_form_pirate_gun.add(&sorted, game, look, cam);
+    view_form_pirate_anchor.add(&sorted, game, look, cam);
     view_player_boot_fire.add(&sorted, game, cam);
     burning.add(&sorted, game, cam, view);
     wisps.add(&sorted, game, cam, view);
@@ -302,6 +310,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
         sets.lift(game, i, &sprite);
         arms.lift(game, i, &sprite);
         view_form_pirate_gun.lift(game, i, &sprite);
+        view_form_pirate_anchor.lift(game, i, &sprite);
         view_form_wolf.lift(game, i, &sprite);
         sprite.x += view_mob.jolt(&game.mobs, i, game.tick);
         if (!tumbled.add(sorted, game, i, sprite, key)) sorted.add_keyed(sprite, key);
@@ -495,6 +504,27 @@ test "sprites: nothing is cut in the gun's biggest burst, in a storm, over what 
     errdefer std.debug.print("most {d}\n", .{most});
     // the room it had as a ubo, 4096, cut him out of this very frame
     try t.expect(most > 4096 and most < room);
+}
+
+test "sprites: nothing is cut as the anchor springs out of the black among foes, in a storm" {
+    const t = std.testing;
+    const test_anchor_drawn = @import("form/pirate/test_anchor_drawn.zig");
+    const list = try t.allocator.alloc(layout.Sprite, layout.max_sprites);
+    defer t.allocator.free(list);
+    var game = test_anchor_drawn.sailor(3, .right);
+    game.weather_forced = .{ .kind = .storm, .strength = 1 };
+    test_anchor_drawn.springs(&game, 5);
+    const view = [2]f32{ 427, 240 };
+    const room = list.len - max_ui - fight_glove.cut_in_most;
+    const cam = camera.corner(&game.player, .{}, view);
+    var world_part: usize = 0;
+    const drawn = sprites(list, &game, .{}, cam, view, &.{}, &.{});
+    for (drawn) |sprite| {
+        world_part += @intFromBool(!@as(layout.Size, @bitCast(sprite.size)).screen);
+    }
+    errdefer std.debug.print("{d}\n", .{world_part});
+    try t.expect(world_part > view_form_pirate_anchor.max_sprites / 2 and world_part < room);
+    try t.expect(@as(layout.Size, @bitCast(drawn[drawn.len - 1].size)).screen);
 }
 
 test "camera clamps and centers" {

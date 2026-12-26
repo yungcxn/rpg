@@ -39,6 +39,7 @@ class Cabler(H.Him):
         super().draw(sc); p = s.live(); g = {}
         for h, far in ((p.near, False), (p.far if s.two else None, True)):
             if h and not (s.side_ == 'up' and abs(h[0]) < 5): at = zombie.arm(s.side_, h, int(far), p)[1]; g.update({at: 'e', (at[0] + 1, at[1]): 'p', (at[0], at[1] + 1): 'p', (at[0] + 1, at[1] + 1): 'p'})
+        g = g if s.f > 0 else {(-x, y): c for (x, y), c in g.items()}
         if g: sc.who = 'grip'; sc.put(Cell(ink(g), True), s.x, s.y, lift=s.lift, shadow=False, z=1.6); sc.who = s
     # the set's ways: generators that change S
     def go_(s, n, how='both', arc=None, **to):       # to another place; arc: (px aside, px up, degrees tipped) on its way
@@ -143,7 +144,7 @@ def before(me, name):                                # what the move ahead of it
     if name == 'put': me.p = me.posed(P(near=(3, -9), far=(1, -8), lean=.26, sink=2.6, feet=((-5, 0), (4, 0))))
     if name in ('lean1', 'lean2', 'lean3', 'pull12', 'pull23', 'leanwalk', 'letgo', 'take', 'stand'): al, la, yaw = (LAND if me.came == 'h' else SET)[f][me.L]; S.update(al=al, la=la, z=0, yaw=yaw, tip=0, roll=0, w=0); me.p = me.posed(HOLD[dict(pull23=1, lean2=1, lean3=2, letgo=1).get(name, 0)] if name not in ('take', 'stand') else STAND)
     if name not in BY and name != 'tired' or name == 'home': me.calm = False
-def round_(me):                                      # 36 places of 10 degrees about him, clockwise from his right as we see it; he looks after it
+def round_(me):                                      # 36 places of 10 degrees about him, clockwise from his right as we see it; he looks after it; 14 to 22 he looks left, mirrored in the px: there the sword's num mirrors too
     for i in range(37):
         W = i * 10 % 360; me._dir = 'right' if W < 50 or W > 310 else 'down' if W <= 130 else 'left' if W < 230 else 'up'; me.base = {'right': 0, 'left': 180, 'down': 90, 'up': -90}[me._dir]; th = turnto_(0, W - me.base) if me._dir != 'left' else 180 - W
         me.calm = False; me.p = me.reach(th); me.base = 0; a = math.radians(W); R = OUT[me.L][2]; me.S.update(al=math.cos(a) * R, la=math.sin(a) * R, z=9 + me.L, yaw=90 - W, tip=0, roll=0, w=1); yield
@@ -155,7 +156,7 @@ def moves(name, f, level, tube=0, part=part, num=numbers, marks=marks, count=1, 
         steps[0] = steps[0] if steps[0] and steps[0][0] is me else (me, simmed(me)); next(steps[0][1])
     if base in ('walk', 'run', 'leanwalk'):
         def hold(me):
-            if base == 'leanwalk': w = me.c.t / H.STEP % 1; r = HOLD[1]; q = copy.copy(me.p); h = me.posed(r); q.near, q.far, q.head, q.sink = h.near, h.far, h.head, 1.6 + q.sink * .6; q.lean = r.lean + .3 * (q.lean - .1); q.pitch = h.pitch + .3 * q.pitch; me.p = q; return
+            if base == 'leanwalk': al, la, yaw = SET[me.side_][me.L]; me.S.update(al=al, la=la, z=0, yaw=yaw, tip=0, roll=0, w=0); w = me.c.t / H.STEP % 1; r = HOLD[1]; q = copy.copy(me.p); h = me.posed(r); q.near, q.far, q.head, q.sink = h.near, h.far, h.head, 1.6 + q.sink * .6; q.lean = r.lean + .3 * (q.lean - .1); q.pitch = h.pitch + .3 * q.pitch; me.p = q; return
             q = copy.copy(me.p); r = me.rest; bob = round(q.sink * .8); q.near = (r.near[0], r.near[1] + bob); q.far = r.far and (r.far[0], r.far[1] + bob)
             if me.side_ == 'right': q.lean = (r.lean + .3 * (q.lean - .1)) if base == 'walk' else max(q.lean, r.lean) * .92
             else: q.pitch = q.pitch * (.5 if base == 'walk' else .8) + r.pitch * .5

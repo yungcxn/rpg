@@ -1,7 +1,8 @@
 # tube_moves.py: the old screen itself, by its own level, on the frames of telly_moves.py, looked up by tick, for game.py. layers: utube is laid before him, tube over him. its glass is a hole: the pen
 # (glass.py) draws what is in it, before this. there1 2 3, back1 2 3 and their _end: by the cable let out. home1 home2: after there_end; b: after back_end, t: after take. take, takeh: after heavy.
 # turn: it stands, 36 ways of 10 degrees (0 at us, 9 to the right), for what the game moves by itself; round: 36 places about him at the full cable. num, px from his feet, for the pen and the rope:
-#   over <1: before him>; glass <ox oy> <ux uy> <vx vy> (glass.py; no line: it looks away); plug <x y> <high>: where the cable goes in; shade <x y> <rx ry>; looks <x y>: the way on the ground its light falls
+#   over <1: before him>; glass <ox oy> <ux uy> <vx vy> (glass.py; no line: it looks away); mid <x> <y> <low>: the middle of its glass, seen or not, and how far under it the ground is (guest.py);
+#   plug <x y> <high>: where the cable goes in; shade <x y> <rx ry>; looks <x y>: the way on the ground its light falls
 from game import *
 import solid, telly as T, telly_moves as M
 D = M.D; STEP = dict(yaw=10, tip=6, roll=20); COUNTS = ('there', 'back', 'there_end', 'back_end')
@@ -35,6 +36,7 @@ def part(r, me): return r.who if r.who in ('tube', 'utube') else None
 def num(me, R, off):
     q = me.N; L = me.tube; h, w, d = T.LV[L]['box']; pt = q['pt']; see = lambda p: (p[0] + q['x'] + off[0], p[1] * D - p[2] + q['y'] - q['up'] + off[1]); axis = lambda v: (v[0], v[1] * D - v[2]); out = [f"over {int(q['over'])}"]; gu, gv = T.GLASS[L][:2]
     if solid.dot(q['n'], solid.CAM) > .02: o = see(pt(gu, gv, d / 2)); u, v = axis(pt(1, 0, 0)), axis(pt(0, 1, 0)); out.append('glass ' + ' '.join(f'{e:.2f}' for e in (*o, *u, *v)))
+    x, y = see(pt(gu, gv, d / 2)); high = pt(gu, gv, d / 2)[2] + q['up']; out.append(f"mid {x:.2f} {y:.2f} {3 - y if me.side_ == 'right' else high:.2f}")
     p = pt(-h * .2, 0, -d / 2); x, y = see(p); r = w * .6 + 2 - min(4, q['z'] * .1); out.append(f"plug {x:.1f} {y:.1f} {max(0, p[2] + q['up']):.1f}"); out.append(f"shade {q['x'] + off[0]} {q['y'] + off[1]} {r:.1f} {2.6 + L * .5:.1f}"); out.append(f"looks {q['n'][0]:.2f} {q['n'][1]:.2f}"); return out
 def moves(name, f, level, count=1):
     if name == 'turn': return [Frame({'': pictured(level, *map(tuple, facing(i * 10, 0, 0, 0)))[0]}) for i in range(36)]

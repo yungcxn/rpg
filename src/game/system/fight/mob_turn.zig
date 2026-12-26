@@ -234,7 +234,8 @@ fn blows_answered(scene: Scene) void {
             .demon => {},
             .berserker => fight_mob_berserker.struck(scene, i),
             // skull and steel ring by the blow's own clink; straw has no voice yet
-            .butcher, .sackman, .lumberjack, .headless, .hellhound, .gunslinger => {},
+            .butcher, .sackman, .lumberjack, .hellhound, .gunslinger => {},
+            .headless => fight_mob_headless.struck(scene, i),
             // empty hands glint and he laughs; the fire going off is his cry
             .imp => {},
             .wolves => fight_mob_wolves.struck(scene, i),
@@ -244,8 +245,7 @@ fn blows_answered(scene: Scene) void {
             .skeleton => fight_mob_skeleton.struck(scene, i),
             // stone rings by its own clink
             .hag => {},
-            // the fed blade is heard as it drinks
-            .cursed => {},
+            .cursed => fight_mob_cursed.struck(scene, i),
             // iron rings by its own clink
             .mecha => {},
             // steel rings by its own clink
@@ -370,6 +370,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim, men: []Crewman) void {
     if (hurts and scene.mobs.kind[i] == .suit) fight_mob_suit.bitten(scene, i);
     if (hurts and scene.mobs.kind[i] == .butcher) fight_mob_butcher.tossed(scene, i);
     if (hurts and scene.mobs.kind[i] == .hag) fight_mob_hag.clawed(scene, i);
+    if (hurts and scene.mobs.kind[i] == .cursed) fight_mob_cursed.feeds(scene, i);
     scene.mobs.landed(i);
 }
 

@@ -58,6 +58,16 @@ design sound: the user's decisions on sound
   as long as a deed (spin, gaping belly, run) is held (mob/voice.zig hold), cut by what ends it.
   Not on the page, the session's own in the same voice: first sight, steps, the hook off a wall, a
   crash, digging as he lies, the weight of a tree that comes down.
+- the third four (the user 2026-12-26, page mob-sounds-3, "1B, 2B, 3A, 4A"): skeleton hollow
+  marrow (a draught over his open bones, still in the heap, a gap for each bone trodden), hag the
+  gown (silk and nails, less cloth and more nail each time, cut dead by the look), cursed the
+  thirst (the blade drinks before each cut and slams shut on nothing, at the third it drinks him),
+  headless the open neck (a cut windpipe filling with blood, breath held while he listens). Held,
+  so the look cuts them: the hag's breath, claw and leap; the blade as he kneels; the neck as he
+  listens. Each bone creeps from its own place in its own pitch, in turn. Not on the page, the
+  session's own: first sight, a bite without the sword arm, bones slotting home, her claw and leap
+  that miss, steel on stone and on the heap, the blade's last dry pulls, dust and hat, his head in
+  your ribs, cut away and rammed back on him, a blow on his neck.
 - free code as a third kind of recipe (the user 2026-12-24, q and a, confirmed; against a rewrite as
   patches): a function and its length, rendered once at build, for the mobs' voices and the
   cyborg's. A sound that repeats often gets two or three takes, a rare big moment one, the mixer's

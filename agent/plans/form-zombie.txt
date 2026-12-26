@@ -281,7 +281,7 @@ scratch/zombie/count/table.txt, run.py films every settled scene again)
     the lurch: he keeps hold of it; tired: hung over it, the blade in the grass.
   - crumbs, dust and sparks are the game's. The hill's shiver: shift its upper px by one.
   - checks, scratch/zombie/shovelout: looks.py (HEAP=n), check.py (joins), pick.py, fx.py <level>.
-- the screen, first half exported (2026-12-25), 6 sheets, every frame read back right:
+- the screen is exported (2026-12-25), the set and him 6 sheets, every frame read back right:
   telly_<body level> 983, 1285, 1371 pictures (34 moves; over the 1200 aimed at, the thorn's sway is
   311 and 385 of them), tube_<set level> 185, 150, 149 (the set itself).
   - the set is a box in space: every picture is an angle (yaw by 10, tip by 6 degrees), so every
@@ -296,21 +296,53 @@ scratch/zombie/count/table.txt, run.py films every settled scene again)
     held: round, 36 places; heavy: heavy_in only when it hangs, lands on 15, then take (tube
     takeh); held: set_in, put (down on 10), lean1 2 3 a stage with pull12 23, leanwalk as he walks,
     letgo, stand while it is out, take, home. A blow while he does it: jolt only; hurt is him's.
-  - new, not picked: all from the front and behind: at rest and before him the set keeps to one side
-    (REST, SET, LAND), from behind it looks away to the right so that who comes out is seen; the
-    lurch: it hops after him; run.
+  - picked 2026-12-26, all from the front and behind: at rest and before him the set keeps to one
+    side (REST, SET, LAND), from behind it looks away to the right so that who comes out is seen;
+    the lurch: it hops after him; run.
   - the game's own: level 1's swing on his fist and the drag (hanging, drawn in telly_moves.py say
     how), the lines it leaves in the air (tellycable.py Orbit.band), ruts, sparks, drips, the dark
     grass before the glass (telly.py dead).
-  - open, second half: tellyfx (the picture that jumps out: tellycable.py picture; crater, scrape,
-    paw_), who comes out while held (tellyout.py Guest, tellymix.py outs: rule for the pen, so that
-    a hand reaches the foe that is there), the runners as pictures (tellymix.py man, beast: out,
-    run, undone, turn, in, grip, through), side as picked, front and back drawn new; homeward: pen.
-  - checks, scratch/zombie/screenout: looks.py (N= cable, GLASS=), check.py (joins), holes.py.
+  - second half exported (2026-12-25), every frame read back right: tellyfx_<set level> 76, 95, 150
+    pictures (the face that jumps out, crater, scrape, prints), runner_<who> 156, 189, 87 (1 the
+    pale one, 2 her, 3 the black one: a sheet by who, not by level; what a level sends: its head).
+  - who hangs out while he holds is the pen's: game/guest.py, places in space, so that a hand
+    reaches the foe that is there; from the side 0 px off the pick; 1035 px at most, 240 cases in
+    tight/guests.txt. tube's num mid is the middle of the glass, seen or not. From the front and
+    behind the elbows swing out to the side (OUTWARD): straight up they stood there like horns.
+  - from behind a runner and its trail are drawn under the set, there and back. leanwalk is entered
+    and left at frame 6, from behind 11: the least jump from lean1 (screenout/near.py).
+  - depth is .6 on screen: what reaches 30 px to the side reaches 20 ahead of the front view.
+  - its page is answered (2026-12-26, all as shown): picks/zombie-screen-<move>-front -behind -side.
+  - the runners are plain pictures; game/noise.py is laid on each (lines, tear), and draws the
+    trail and the way home; 1041 px at most, 174 cases in tight/noises.txt.
+  - the three from the front and behind are picked too; the face from behind is dark.
+  - round, places 14 to 22: he looks left, his px are mirrored there; the game mirrors the sword
+    at rest too (after the ok, 2026-12-26: he had looked right there; picks/zombie-screen-round-*).
+  - checks, scratch/zombie/screenout: looks.py (N= cable, GLASS=), check.py (joins), holes.py,
+    guests.py (GRAB=1), same.py (guest beside the pick), sheet.py (a runner's frames).
+- the arm is exported (2026-12-26), 9 sheets, every frame read back right: arm_<body level> 1130,
+  1376, 1413 pictures (39 moves), limb_<arm level> 74, 109, 150 (only the streaks of a blow),
+  armfx_<arm level> 59, 78, 141. Of one level 1263, 1563, 1704: over the 1200 aimed at.
+  - what each move is and in which order they go: heads of game/arm_moves.py, limb_moves.py,
+    armfx_moves.py. A move's last figure is what his hand has (0 nothing, 1, 2 an arm).
+  - the arm itself is the pen's: game/limb.py, 420 px at most, 672 cases in tight/limbs.txt.
+    limb's num gives the joints from mark hand while he holds it; hanging on a foe, dragging,
+    lying, crawling home are the game's (on_foe, Fall, stand, blend). Its spark: arm.py tick.
+  - no heavy held, no bare hand: under, shut, spread of arm.py are out.
+  - drawn new: all from the front and behind; run and lurch (the arm trails loose, seen from the
+    front to the side of his hand, half shut: open and upright it waved); take (he bends, it
+    climbs into his hand). From the front a blow comes down in a bow over his outer shoulder
+    (SKEW), its streak as wide as the hand: straight it was a thread, then a plank.
+  - dragged from the front and behind the foe goes 35 degrees aside, else he hides it.
+  - not yet looked at in motion: on_foe, the drag and the crawl (the clips are the first look); the
+    side is drawn by the pick's own code but was not held against the pick px for px.
+  - checks, scratch/zombie/armout: looks.py (him with the arm), body.py (him alone), check.py
+    (joins; four left: he turns, a blow, the arm torn up), fx.py.
 - most of what he does is picked from the side only: each move from the front and behind is still
   to be drawn in the same manner, the box alone has all four.
 - moving clips from the exported frames: scratch/zombie/sidespage/play.py (kit, facing, level, a
-  script; foes, chains, marks on the stage), clips.py the scenes: the way to show each next weapon.
+  script; foes, chains, marks on the stage), clips.py the scenes: the way to show each next weapon;
+  telly.py the screen's seven, strip.py cuts frames out of them.
 - order, cheapest in new rules first: shell (body, limp, lurch, change, crows), sword, door,
   shovel, screen, arm, irons with the chains, gallows, candelabra, plough, box.
 - his own chains (body level 2 and 3) do nothing to foes (the user 2026-12-25): they drag, clink

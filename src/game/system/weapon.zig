@@ -74,7 +74,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .fork = @import("weapon/Fork.zig"),
     .flag = @import("weapon/Flag.zig"),
     .gun = @import("weapon/Gun.zig"),
-    .anchor = none,
+    .anchor = @import("weapon/Anchor.zig"),
     .cutlass = none,
     .captain = none,
 });

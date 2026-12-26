@@ -626,4 +626,386 @@ def updown(s):                                          # the light chain on one
             keys.say('LOOKING UP'); yield from h.stand(3); yield from chain('up'); gone(m, 1.2, .5); m = Mob(c, 100, 104, 'imp', 'left'); m.speed = 2; m.way = lambda: (88, 88); keys.say('AND DOWN'); yield from h.play(Beat('move', 0, 8, side=60 - h.y, show=False)); m.way = None; m.x, m.y = 88, 60 + 26; m.stunned = 90; yield from chain('down'); yield from h.stand(13)
         return c.film(go(), n=dict(a=150, b=122, c=150)[s])
     film.__name__ = f'{s}_updown'; return film
-SCENES = {f.__name__: f for f in (arms, a_light, a_heavy, a_big, a_fight, updown('a'), b_light, b_heavy, b_big, b_fight, updown('b'), c_light, c_heavy, c_big, c_fight, updown('c'))}; LEVELS = {f'{s}_{k}': v for s in 'abc' for k, v in (('big', (2,)), ('fight', (3,)), ('updown', (2,)))}
+# the change (2026-12-25, mended 2026-12-26): b stays, its heavy rips out what is inside: guts from flesh, cables from a machine. three ways to get them out:
+# d nailed: the end is pinned to the ground and the foe backs away from it; e shoulder: he hauls it like a boat; f boot: he kicks the foe off his knife
+CUE = []                                                # (frame, word) of the clip being filmed, for cues2.py
+def cue(c, w): CUE.append((len(c.sc.frames), w))
+MACHINE = ('crab', 'banger', 'grazer', 'collie', 'kite', 'tripod', 'pigeonhole', 'mecha')
+def inside(foe): return 'wire' if foe.kind in MACHINE else 'gut'
+GUT = {1: ((-13, 4), (-9, 4), (-6, 1), (0, -1), (7, -4), (9, -2), (4, 1), (-2, 3), (-2, 6), (4, 5), (8, 4), (12, 5), (15, 3)),          # how one slack band lies: hairpin folds, uneven, never a ring
+       2: ((-21, 1), (-17, 3), (-13, 1), (-6, -3), (1, -5), (2, -2), (-5, 0), (-12, 4), (-10, 6), (-3, 4), (4, 1), (6, -3), (9, -4), (10, 0), (5, 4), (6, 7), (12, 6), (15, 2), (18, 1), (22, 3)),
+       3: ((-26, 6), (-22, 6), (-20, 2), (-14, 0), (-6, -3), (0, -6), (3, -4), (-3, 0), (-13, 3), (-17, 6), (-13, 8), (-5, 5), (2, 2), (6, -3), (9, -5), (11, -1), (7, 3), (0, 6), (1, 9), (8, 8), (13, 5), (15, 0), (19, -2), (20, 2), (17, 6), (21, 8), (25, 5), (28, 6))}
+WIRES = {1: (('b', 'y'), ('o', 's')), 2: (('n', 'b'), ('b', 'y'), ('o', 's')), 3: (('n', 'b'), ('r', 'o'), ('b', 'y'), ('o', 's'))}
+HALF = dict(gut=(15, 22, 28), wire=(18, 23, 25))        # px it takes on the ground to each side
+def rest_paths(kind, L, x, y, f, seed=1):
+    if kind == 'gut': return [[(x + f * a, y + b) for a, b in GUT[L]]]
+    out = []; g = random.Random(seed + L); w = (17, 22, 24)[L - 1]; m = len(WIRES[L])
+    for i in range(m): ph = .4 + i * 1.9; a = g.uniform(3.2, 4.4); d = g.uniform(-3, 3); out.append([(x + f * (lerp(-w, w, u) + d), y + 1 + (i - m / 2 + .5) * lerp(.8, 4.4, abs(u - .4) * 1.6) + a * math.sin(ph + u * (4.2 + .9 * i))) for u in (j / 13 for j in range(14))])
+    return out
+def smooth(P, n=3):                                     # through the points, round
+    out = []
+    for i in range(len(P) - 1):
+        a, b, c, d = P[max(0, i - 1)], P[i], P[i + 1], P[min(len(P) - 1, i + 2)]
+        for q in range(n): t = q / n; out.append(tuple(.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3) for k in (0, 1)))
+    return out + [tuple(P[-1][:2])]
+def arc(P):                                             # x, y, px of rope up to here
+    out = [(*P[0][:2], 0)]
+    for a, b in zip(P, P[1:]): out.append((*b[:2], out[-1][2] + math.dist(a[:2], b[:2])))
+    return out
+def spread(P, m):                                       # m points at even steps along it
+    X = arc(smooth(P, 6)); long = X[-1][2]; out = []; j = 0
+    for i in range(m):
+        s = long * i / (m - 1)
+        while j < len(X) - 2 and X[j + 1][2] < s: j += 1
+        a, b = X[j], X[j + 1]; t = min(1, (s - a[2]) / max(.01, b[2] - a[2])); out.append((lerp(a[0], b[0], t), lerp(a[1], b[1], t)))
+    return out
+def paint(out, own, X, kind, L, seed, st=None, sand=False, off=0, fate=lambda s: 0, wave=lambda s: 0):     # one band of gut or one strand of cable along X; fate(s) 0..1 dried or charred, wave(s) the last gulp that runs through it
+    long = X[-1][2] or 1; W = (1.3, 1.4, 1.55)[L - 1] if kind == 'gut' else .8
+    for (x0, y0, s0), (x1, y1, s1) in zip(X, X[1:]):
+        m = max(1, math.ceil(math.hypot(x1 - x0, y1 - y0) * 1.7))
+        for i in range(m):
+            t = i / m; x, y, s = lerp(x0, x1, t), lerp(y0, y1, t), lerp(s0, s1, t); f = fate(s)
+            if f >= 1: continue
+            if kind == 'gut':
+                c = s / 8.5 + .35 * math.sin(s * .21 + seed); g = c % 1; j = int(c); wet_ = .16 < g < .74 and f < .2; vein = noise2(j, 8, seed) > .62; r = W * (.72 + .46 * math.sin(g * math.pi) ** .7 + (noise2(j, 3, seed) - .5) * .3) * min(1, .35 + s / 5, .5 + (long - s) / 4) * (1 + .5 * wave(s)) * (1 - .6 * f)
+                def tone(u, v):
+                    li = -(u * .3 + v)
+                    if f > .2: return 'k' if f > .55 else 'w'
+                    if li > .3 and wet_: return ('W' if .26 < g < .56 else 'u') if sand else 'W' if L > 1 and .3 < g < .5 else 'e'
+                    return 'w' if li < -.42 else ('w', 'r', 'p')[L - 1] if vein and li < .1 and g > .55 else 'u'
+            else:
+                r = W; bare = min(s, long - s) < 3.2
+                def tone(u, v): return 'k' if f > 0 else 'W' if bare and min(s, long - s) < 1.2 else 'o' if bare else st[1] if v < .2 and int(s) % 9 < 6 else st[0]
+            q = math.ceil(r + 1.3); XX, YY = round(x), round(y)
+            for a in range(XX - q, XX + q + 1):
+                for b in range(YY - q, YY + q + 1):
+                    u, v = a - x, b - y; e = math.hypot(u, v); at = (a, b)
+                    if e <= max(.75, r): out[at] = tone(u / max(.8, r), v / max(.8, r)); own[at] = s + off
+                    elif e <= max(.75, r) + 1.02 and (at not in own or abs(own[at] - s - off) > 5 + 2 * r): out[at] = 'k'; own[at] = s + off
+def zap(sc, x, y, k, size=1.0, z=0):                    # a spark at a bare end: a torn little star, white at its heart, two frames a shape
+    px = {}; r = random.Random(k // 2 + int(x))
+    for i in range(5):
+        a = i * 1.257 + r.uniform(-.5, .5); l = r.choice((3, 4, 6)) * size
+        for q in range(round(l)): b = a + (.5 if q > 2 else 0); px[round(x + math.cos(b) * q), round(y + math.sin(b) * q)] = 'W' if q < l * .5 else 's' if q < l * .8 else 'o'
+    [px.update({(round(x) + i, round(y) + j): 'W'}) for i in (-1, 0, 1) for j in (-1, 0, 1) if abs(i) + abs(j) < 2]; lay(sc, px, z or y, 6, True)
+WOUND = dict(wolf=(6, 8), imp=(4, 8), crab=(5, 6), collie=(6, 8), ogre=(9, 15))      # px from its middle towards him, px up: its chest or belly
+class Innards:
+    """what the hook pulls out: a band of gut or strands of cable, nodes (x, y, up) with weight, held at the hook and in the wound. out: px paid out;
+    lead: fixed points from the knife on, over his shoulder; give() lets the wound go, drop(x, y) the hook: it lies round x, y; it gulps or sparks once,
+    lies life frames, then END frames: guts dry from their ends and the ground drinks them, a spark runs down every cable and it crumbles"""
+    END = 23
+    def __init__(s, h, foe, size=1.0):
+        L = s.L = h.L; s.h, s.foe, s.c, s.kind, s.size = h, foe, h.c, inside(foe), size; s.long = (40, 54, 78)[L - 1] * size; s.out, s.k, s.fall, s.loose, s.slapped, s.y, s.life, s.lead, s.whip, s.pool = 8, 0, None, False, False, foe.y, 22, None, None, None
+        s.seed = 1 + (foe.kind == 'wolf') + 2 * L; s.sand = h.c.place in ('sand', 'beach'); s.ropes = [[st, None, None] for st in ((None,) if s.kind == 'gut' else WIRES[L])]; m = (26, 40, 56)[L - 1] if s.kind == 'gut' else 20; A, B = s.hook(), s.wound()
+        for r in s.ropes: r[1] = [[lerp(A[q], B[q], j / (m - 1)) for q in range(3)] for j in range(m)]; r[2] = [list(p) for p in r[1]]
+        s.T = None; s.c.each.append(s.draw)
+    def hook(s):
+        if s.lead: return list(s.lead()[-1])
+        t = s.h.tip(s.h.weapon.reach * .82); return [t[0], s.h.y, max(0, t[2])]
+    def wound(s):
+        f = s.foe; a, b = WOUND.get(f.kind, (4, 8)); side = s.h.dir in ('up', 'down') and abs(f.y - s.h.y) > 8; return [f.x + (0 if side else (-1 if f.x > s.h.x else 1) * (a + 10 * abs(f.lean))), f.y + .5, b + f.lift]
+    def far(s): return math.dist(s.hook(), s.wound())
+    def give(s, kick=2.6):                              # it comes free: the torn end whips after him
+        s.loose = True; cue(s.c, f'{s.kind}-gives'); A = s.hook()
+        for _, P, Q in s.ropes:
+            for j, (p, q) in enumerate(zip(P, Q)): u = (j / (len(P) - 1)) ** 1.3; d = math.hypot(A[0] - p[0], A[1] - p[1]) or 1; q[0] = p[0] - (A[0] - p[0]) / d * kick * u; q[1] = p[1] - (A[1] - p[1]) / d * kick * u; q[2] = p[2] - kick * .3 * u
+    def drop(s, x, y, f=1):                             # where it is to lie; the torn end keeps its side
+        s.loose = True; s.fall = 0; s.lead = None; s.whip = None; s.y = y; cue(s.c, f'{s.kind}-let-go'); P0 = s.ropes[0][1]; f = 1 if P0[-1][0] > P0[0][0] else -1; h = HALF[s.kind][s.L - 1] + 2; x = s.x = max(h + 2, min(174 - h, x)); s.T = [spread(p, len(r[1])) for p, r in zip(rest_paths(s.kind, s.L, x, y, f, s.seed), s.ropes)]
+    def left(s): return 999 if s.fall is None else s.life + s.END - s.fall
+    def step(s):
+        A, B = None if s.fall is not None else s.hook(), None if s.loose else s.wound()
+        for i, (_, P, Q) in enumerate(s.ropes):
+            m = len(P); seg = max(.4, s.out / (m - 1)); C = B and [B[0], B[1], B[2] + (0, 2, -2, 1)[i]]
+            if s.whip and A:                            # he throws it over his head: its end comes last
+                for j, p in enumerate(P): p[:] = s.whip(j / (m - 1), i, A)
+                Q[:] = [list(p) for p in P]; continue
+            if A and B and math.dist(A, B) > s.out * .96:    # taut: a line, a little heavy in the middle
+                for j, p in enumerate(P): u = j / (m - 1); low = (1.4 + 1.7 * i + max(0, math.dist(A, B) - 26) * .07) * 4 * u * (1 - u); p[:] = [lerp(p[a], lerp(A[a], C[a], u) - low * (a == 2), .7) for a in range(3)]
+                Q[:] = [list(p) for p in P]; continue
+            for _ in range(2):
+                for j, (p, q) in enumerate(zip(P, Q)):
+                    k = .35 if p[2] <= 0 else .95; v = [(p[a] - q[a]) * k for a in range(3)]; q[:] = p; p[0] += v[0]; p[1] += v[1]; p[2] = max(0, p[2] + v[2] - .14)
+                    if s.fall is not None: w = min(.34, .05 + .02 * s.fall) if p[2] > 1 else .3; p[0] += (s.T[i][j][0] - p[0]) * w; p[1] += (s.T[i][j][1] - p[1]) * w
+                if s.fall is None:
+                    for _ in range(16):
+                        if A: P[0][:] = A
+                        if B: P[-1][:] = C
+                        for p, q in zip(P, P[1:]):
+                            d = math.dist(p, q)
+                            if d > seg: e = (d - seg) / d * .5; [(p.__setitem__(a, p[a] + (q[a] - p[a]) * e), q.__setitem__(a, q[a] - (q[a] - p[a]) * e)) for a in range(3)]
+                    if A: P[0][:] = A
+                    if B: P[-1][:] = C
+    def draw(s, sc, t):
+        s.k += 1; F = s.fall = None if s.fall is None else s.fall + 1; F = F or 0
+        if F > s.life + s.END: return
+        if F < 26: s.step()
+        P = s.ropes[0][1]
+        if F and not s.slapped and sum(p[2] < 1 for p in P) > .6 * len(P): s.slap()
+        q = max(0, F - s.life) / s.END; beat = F - 14; out, own = {}, {}; done = []; taut = s.fall is None and not s.loose and s.far() > s.out * .93; slack = 0 if taut or s.whip or F else max(0, min(2.6, (s.out / max(1, s.far()) - 1) * 9)) if not s.loose else 1.5; mid = sum(p[0] for p in P) / len(P)
+        if F == s.life + 1: cue(s.c, 'guts-dry-up' if s.kind == 'gut' else 'spark-runs-along')
+        for i, (st, P, _) in enumerate(s.ropes):
+            X = [((lerp(p[0], mid, .16 * q) if s.kind == 'gut' else p[0]) + (.5 * math.sin(s.k * 2.3 + j) if taut and s.h.tremble else 0), p[1] - p[2] + slack * math.sin(j * .9 + i * 2 + s.seed) * min(1, j / 4, (len(P) - 1 - j) / 4)) for j, p in enumerate(P)]
+            if s.lead and s.fall is None: X = [(a[0], a[1] - a[2] + i * .8 - .6) for a in s.lead()[:-1]] + X
+            X = arc(smooth(X, 2)); long = X[-1][2]; half = long / 2; wave = (lambda e, b=beat / 9 * long: max(0, 1 - abs(e - b) / 6)) if s.kind == 'gut' and 0 <= beat <= 9 else lambda e: 0; go = q * 1.5 - i * .08
+            fate = (lambda e, h=half: 0 if q <= 0 else max(0, min(1, q * 1.7 - (1 - abs(e - h) / h) * .75))) if s.kind == 'gut' else (lambda e, l=long, g=go: float(q > 0 and e < g * l) * .5)
+            paint(out, own, X, s.kind, s.L, s.seed, st, s.sand, i * 1000, fate, wave); done.append((X, long, go))
+        if s.kind == 'gut' and s.fall is None and s.L > 1 and not s.whip: hang(out, done[0][0][::2], s.L, s.k, s.seed, s.y)
+        if s.fall is None and not s.loose: x, y, u = s.wound(); [out.__setitem__((round(x) + a, round(y - u) + b), v) for a, b, v in ((-1, -2, 'k'), (0, -2, 'k'), (-2, -1, 'k'), (1, -1, 'k'), (-2, 0, 'k'), (1, 0, 'k'), (-1, 1, 'k'), (0, 1, 'k'), (-1, -1, 'r'), (0, -1, 'e' if s.kind == 'gut' else 'W'))]
+        if s.kind == 'wire' and q > 0:                   # behind the running spark it is char, and the char falls to crumbs
+            for p in list(out): i, e = divmod(own[p] + 5, 1000); X, long, go = done[min(len(done) - 1, int(i))]; b = go - (e - 5) / max(1, long); 0 < b < .12 and noise2(*p, s.k // 2) > .5 and out.__setitem__(p, 'o'); b > .16 and soft(*p, 11) < (b - .1) * 2.4 and out.pop(p)
+        if F > 5 and s.slapped: s.wetness(sc, out, q); sc.flat(Cell(out), 0, 0)
+        else: lay(sc, out, max(s.h.y, s.foe.y if not s.loose else 0), .7 if s.h.dir != 'up' else -.5)
+        if s.kind == 'gut' and F and 0 < q < .7 and s.k % 4 == 0: X = done[0][0]; p = X[R.randrange(len(X))]; s.c.puff(p[0], s.y, max(1, s.y - p[1] + 2), 1.6 + .3 * s.L, 'euw' if not s.sand else 'Wuw', 15, vu=.55, vx=.1, grow=1.5)
+        if s.kind == 'wire':
+            for i, (X, long, go) in enumerate(done):
+                if s.loose and F < 8 and s.k % 3 == i % 3: zap(sc, X[-1][0], X[-1][1], s.k, .7, s.y + 4)
+                if 14 <= F < 20 and i < 2: zap(sc, X[-1 if i else 0][0], X[-1 if i else 0][1], s.k, .8 + .1 * s.L, s.y + 4)
+                if 0 < go < 1: x, y, _ = min(X, key=lambda p: abs(p[2] - go * long)); zap(sc, x, y, s.k + i, .75, s.y + 4); (s.k + i) % 3 == 0 and s.c.puff(x, s.y, max(1, s.y - y + 2), 2.6, 'nnk', 14, vu=.4)
+        if F == 14: cue(s.c, 'one-gulp' if s.kind == 'gut' else 'sparks-at-the-ends')
+    def wetness(s, sc, out, q):                         # the ground under it: a shade for cables, for guts a wet stain that is wider than they are and stays a moment longer
+        if s.kind == 'wire': sc.flat(Cell(shade(out, s.c)), 0, 0) if q <= 0 else None; return
+        if s.pool is None or q <= 0: s.pool = {(x + a, y + b) for x, y in out for a, b in ((0, 1), (0, 2), (2, 1), (-2, 1), (1, 2), (-1, 0), (1, 0)) if soft(x + a, y + b, 21) > (.42 if b < 2 else .55)}
+        g = max(0, q - .55) * 2.2; dry = ('u', 'o') if s.sand else ('w', 'g'); sc.flat(Cell({p: dry[0] if soft(*p, 17) > g + .18 or g <= 0 else dry[1] for p in s.pool if soft(*p, 17) > g}), 0, 0)
+    def slap(s):                                        # it hits the ground, heavy and wet, or rattling
+        s.slapped = True; P = s.ropes[0][1]; m = len(P); s.c.jolt = max(s.c.jolt, s.L); cue(s.c, f'{s.kind}-slaps-down')
+        if s.kind == 'gut': [Clot(s.c, P[j][0], P[j][1], 1, R.uniform(-1, 1), R.uniform(-.2, .2), R.uniform(1, 1.9), .8 + .2 * s.L, min(2, s.L), 20) for j in range(2, m, m // (1 + s.L))]
+        else: [s.c.burst('steel', P[j][0], P[j][1], 1, 1, 1.2, lift=1.5, shape='shard', rest=16, streak=0, life=16) for j in range(2, m, m // (1 + s.L))]
+def spray(c, x, y, up, L, way, n=0, power=1.0):          # what flies with it: a few drops, the big one first, back to where he pulls
+    for i in range(n or 2 + L): a = math.radians(way + R.uniform(-24, 24)); p = power * R.uniform(1.1, 2.1); Clot(c, x, y + R.uniform(-1, 1), up, math.cos(a) * p, 0, -math.sin(a) * p, (.8 + .2 * L) * (1.3 if not i else .8), L, 26)
+def shade(out, c): return {(x, y + 1): 'g' if c.place not in ('sand', 'beach') else 'u' for (x, y) in out if (x, y + 1) not in out}
+def hang(out, X, L, t, seed, ground):                   # what clings to it while it is in the air: threads below it
+    S = set(); n = len(X)
+    for i in range(3, n - 2, 5):
+        x, y, s = X[i]
+        if noise2(i, 2, seed) > .6: drip(S, x, y + 1, min(ground + 2 - y, (3 + 2 * L) * noise2(i, 4, seed) * (.8 + .2 * math.sin(t * .3 + i))), .7 + .2 * L, 0)
+    for p, v in wet(S, 1, seed, False).items(): out.setdefault(p, v)
+class Reeler(Knife):                                    # nothing drips off it down his own back
+    def live(s, h):
+        if h.dir == 'up' or s.sunk: s.t += 1; s.shine -= 1
+        else: super().live(h)
+class Him3(Him2):                                       # he carries it always, lowered before him; tilt: px his head is ahead of his feet when he throws his weight into it
+    def __init__(s, c, x, y, l, dir='right'): super().__init__(c, x, y, l, dir); s.weapon = Reeler(l); s.held = True; s.ang = s.rest(); s.tilt = 0
+    def px(s): q = super().px(); return q if not s.tilt else {(x + round(s.f * s.tilt * max(0, -y) / 20), y + (1 if y < -12 and abs(s.tilt) > 3 else 0)): v for (x, y), v in q.items()}
+    def rest(s): return dict(up=-60, down=62).get(s.dir, 46)
+    def low(s): return (6, -8) if s.dir in ('left', 'right') else None
+    def stand(s, n, dir=None):
+        if dir and dir != s.dir: s.dir = dir; s.ang = s.rest()
+        for k in range(n): s.act, s.held, s.own, s.shift = 'idle', True, s.low(), (0, 0); s.tilt *= .6; s.ang = lerp(s.ang, s.rest() + 2.5 * math.sin(s.t * .15), .35); yield
+    def away(s, n=2): yield from s.stand(n)
+    def go(s, dx=0, dy=0, run=False):
+        s.toward(s.x + dx, s.y + dy); d = math.hypot(dx, dy); n = max(1, round(d / (3.5 if run else 2)))
+        for k in range(n): s.act, s.held, s.own, s.shift = 'run' if run else 'move', True, s.low(), (0, 0); s.x += dx / n; s.y += dy / n; s.i = k * (5 if run else 4) // 12 % 6; s.ang = lerp(s.ang, s.rest() - 14 * run, .3); yield
+        s.act = 'idle'
+def pose(h, act, i, own=None, ang=None, k=.45): h.act, h.i, h.held, h.own, h.shift = act, i, True, own, (0, 0); h.ang = h.ang if ang is None else lerp(h.ang, ang, k)
+def faces(foe, h): foe.dir = 'left' if foe.x > h.x else 'right'
+def pain(foe, h, step=0):                               # the frame it has that shows its chest, its head to him; step: it walks, back or forth
+    foe.grip = True; faces(foe, h); foe.steps += step; foe.stunned = 0 if step or foe.kind in ('imp', 'ogre') else 60; foe.show = 'wind' if foe.kind == 'imp' and not step else None; foe.way = foe.way or (lambda: None); foe.held_ = False
+def hooked(h, foe, size=1.0, sunk=False):               # in to the grip, half a turn, the hook bites; then a first small loop comes out on its point
+    c, L, f, w = h.c, h.L, h.f, h.weapon; faces(foe, h); far = foe.w * .5 + 19; foe.way = None
+    if not sunk: cue(c, 'stab'); yield from h.stab(foe, 'stab', 4, wind=(5, 30), hold=1, back=1, up=foe.high, vx=0)
+    w.sunk = True; x = h.x; pain(foe, h); cue(c, 'hook-bites')
+    for k in range(3 if sunk else 5): h.x = lerp(x, foe.x - f * far, min(1, (k + 1) / 3)); h.ang = 4 + 26 * math.sin((k + 1) * 1.2); pose(h, 'twist', 1 + k // 3, (10, -10)); w.roll += .8; foe.sq = 1 - .08 * (k % 4 < 2); foe.lean = .12 * math.sin((k + 1) * 1.2); k == 1 and spray(c, foe.x - 6 * f, foe.y, foe.high, L, -90 - 50 * f, 2); yield
+    w.sunk = False; w.roll = 0; foe.sq = 1; w.dirt = .3; I = Innards(h, foe, size); cue(c, f'first-{I.kind}'); foe.flash = 1
+    for k in range(5): h.x -= f * (3.4, 3.2, 2.4, 1.6, 1)[k]; pose(h, 'back', 1, (8, -11), -4, .8); foe.lean = -.2 * f * math.sin((k + 1) / 5 * math.pi * .8); I.out = max(9, I.far() * 1.15); yield
+    foe.lean = -.08 * f; return I
+def over(foe, way=0, rest=14):                          # what is left of it breaks up and is off the ground in a second, no smoke of its own
+    if foe.hidden: return
+    wire = inside(foe) == 'wire'; cue(foe.c, 'foe-breaks'); foe.way = None; shatter(foe.c, foe, 7, 1.0, None, 1.5, rest, 3, way); foe.c.dust(foe.x - 4, foe.y, 3, -1); foe.c.dust(foe.x + 4, foe.y, 3, 1); wire and foe.c.burst('steel', foe.x, foe.y, 4, 3, 1.4, lift=1.6, shape='shard', rest=rest, streak=0, life=20)
+def emptied(foe, how, way=1, lie=13):                   # what is left of a small one: 1 it sinks down, 2 it goes over, 3 it folds up, there is nothing in it any more
+    foe.stunned = 0 if foe.kind == 'imp' else 200; foe.show = None; foe.grip = True; foe.shake = 0; foe.lean = 0; foe.sq = 1; c = foe.c; cue(c, 'foe-goes-down')
+    if how < 3:
+        for k in range(8): q = EASE['into']((k + 1) / 8); foe.turn = way * (20 if how == 1 else 84 if foe.kind == 'imp' else 26) * q; foe.sq = 1 - (.42 if how == 1 or foe.kind != 'imp' else 0) * q; foe.lift = (0, 7)[how - 1] * math.sin(q * math.pi); yield
+        c.thud(foe.x, foe.y, .3 + .15 * how)
+        for _ in range(lie): yield
+        foe.turn = 0; over(foe, .4 * way, lie)
+    else:
+        was, low = foe.cell, .5 if foe.big else .4; foe.fold = 1; foe.cell = lambda: squash(was(), 1.2 - .2 * foe.fold, foe.fold)      # its own last frame sinks together, no wider than it was
+        for k in range(11): q = EASE['both']((k + 1) / 11); foe.fold = 1 - (1 - low) * q; foe.lean = way * .3 * math.sin(q * math.pi) + .1 * math.sin(k * 1.4); yield
+        foe.lean = 0
+        for k in range(lie): foe.fold -= .008; yield
+        over(foe, 0, lie)
+def torn(h, foe, I, kick=2.6, power=1.0): I.out = max(I.out, I.far()); I.give(kick); h.c.jolt = h.L + 1; h.c.stop = 1; foe.flash = 2; a, b = WOUND.get(foe.kind, (4, 8)); s = -1 if foe.x > h.x else 1; spray(h.c, foe.x + s * a, foe.y, b + 2, h.L, -90 + 50 * s, 0, 1.2 * power)
+def between(h, foe, I):                                 # it falls between the two and touches neither; how far he has to step off for that
+    F = 1 if foe.x > h.x else -1; w = HALF[I.kind][h.L - 1]; x = foe.x - F * (w + 13); I.drop(x, h.y + 3); return max(0, w + 15 - abs(I.x - h.x))
+def pay(I, slack=1.0): I.out = min(I.long, max(I.out, I.far() * slack)); return I.far() >= I.long * .97
+# d: nailed down. the end goes into the ground with the knife, he kneels on it; the foe backs away from him and empties itself
+def nailed(h, foe, I, held=False, trip=None):
+    c, L, f, w = h.c, h.L, h.f, h.weapon; keys.stick()
+    for k in range(3): pose(h, 'chop', 0, (6, -19), -40, .7); h.x -= f * 1.2; pay(I, 1.15); yield
+    for k in range(2): pose(h, 'plunge', 1 + k, (9, -12 + 5 * k), 76, .85); h.tilt = 2 * (k + 1); pay(I, 1.2); yield
+    if trip: c.go(trip())
+    x, y, _ = h.tip(); mark(c, x, h.y + 1, 2.6, 1, 0, 60); c.thud(x, h.y, .4 + .15 * L); c.jolt = 1 + L; c.burst('stone', x, h.y, 1, 3 + L, 1.5, lift=1.8, shape='chip', rest=24, streak=0, life=22); cue(c, 'nailed-to-the-ground'); kneel = lambda: pose(h, 'plunge', 2, (9, -6), 74 + 3 * math.sin(h.t * .9), .9)
+    for k in range(3): kneel(); foe.shake = 1; pain(foe, h); yield
+    foe.shake = 0; keys.say(('IT BACKS AWAY AND EMPTIES ITSELF', 'IT BACKS AWAY AND EMPTIES ITSELF', 'IT BACKS AWAY, THE NEXT ONE TRIPS')[L - 1] if not held else 'HELD: IT RUNS FROM THE KNIFE'); cue(c, 'foe-backs-away'); k = 0; v = (2.2, 2.8, 3.7)[L - 1] * (1.5 if held else 1)
+    while I.far() < I.long * .97 and 8 < foe.x < 168:
+        kneel(); foe.x += f * v * min(1, .3 + k * .12) * (.55 + .45 * (k % 6 < 4)); pain(foe, h, -1 if k % 2 else -2); foe.lean = .1 * f; I.out = min(I.long, max(I.out, I.far() * 1.22)); k % 5 == 2 and Clot(c, foe.x - f * 6, foe.y, 6, -f * .4, 0, .6, .8 + .2 * L, L, 26); k += 1
+        yield
+    I.out = I.long; cue(c, 'rope-at-its-end')
+    for k in range(7 if trip else 5): kneel(); h.tremble = 1; pain(foe, h, -1 if k % 2 else 1); foe.x += f * (.5 if k % 2 else -.5); foe.lean = .22 * f; h.tilt = 3; I.out = I.far() * .99; yield
+    h.tremble = 0
+    if L > 1 or held:                                   # level 2 on: he wrenches the knife round and it is jerked off its feet towards him
+        for k in range(4): pose(h, 'plunge', 2, (6 - k, -7 - k), 74 + 14 * k, .9); h.tilt = -k; foe.x -= f * (1, 4, 5, 3)[k]; pain(foe, h); foe.lean = -.3 * f; I.out = I.far(); yield
+    torn(h, foe, I); c.go(emptied(foe, min(3, L + held), -f if L > 1 or held else f))
+    for k in range(3): kneel(); yield
+    go = between(h, foe, I); x0 = h.x
+    for k in range(8): pose(h, 'plunge' if k < 3 else 'swing', 3, (8, -8 - min(k, 3)), 40, .4); h.tilt *= .7; h.x = x0 - f * go * EASE['both']((k + 1) / 8); yield
+# e: over the shoulder. he turns his back on it, the rope over his near shoulder, both fists before his chest, and leans into it like a man who hauls a boat
+def strap(h):                                           # from his fists over the shoulder down his back: x, y, up
+    t = lambda a, b: (h.x + h.f * (a + h.tilt * b / 20), h.y, b + h.lift); return [t(8, 8), t(5, 9), t(1, 10.5), t(-4, 10.5), t(-8, 9)]
+def fists(h, i=1, act='drag'): pose(h, act, i, (8 + round(h.tilt * .45), -8), 62, .8)
+def shoulder(h, foe, I, held=False, war=0, lash=None):
+    c, L = h.c, h.L; f = h.f; g = 1.2 if held else 1; w = h.weapon; d = 'left' if f > 0 else 'right'; keys.stick(-f); cue(c, 'turns-his-back')
+    for k in range(2): h.dir = 'down'; pose(h, 'twist', 1, (9 * f, -11), 0 if f > 0 else 180, 1); h.x -= f * 1.5; pay(I, 1.2); yield
+    h.dir = d; h.ang = 40; I.lead = lambda: strap(h)
+    def strain(n, to):
+        cue(c, 'boots-dig-in')
+        for k in range(n): h.tilt = lerp(h.tilt, to, .5); fists(h); h.tremble = int(k > 0); h.x -= f * .5; pain(foe, h); foe.lean = -.1 * f; foe.shake = int(k > 1); I.out = I.far(); k % 3 == 1 and c.dust(h.x + 4 * f, h.y, 2 + L, f); yield
+        h.tremble = 0; foe.shake = 0
+    def heave(n, go, drag, at=None, ease='out'):        # he goes go px, the foe comes drag px behind; at: the frame it tears
+        x0, y0 = h.x, foe.x; cue(c, 'heave')
+        for k in range(n):
+            q = EASE[ease]((k + 1) / n); h.x = x0 - f * go * q; h.tilt = lerp(h.tilt, 5 if at is None or k < at else 1.5, .4); fists(h, (k // 2) % 6, 'run')
+            if not I.loose: foe.x = y0 - f * drag * q; pain(foe, h, 1); foe.lean = -.24 * f * math.sin((k + 1) / n * math.pi); I.out = I.far() if not at else max(I.far(), I.out); drag and k % 3 == 0 and c.dust(foe.x, foe.y, 3, f)
+            else: I.out = min(I.long, I.out + 4)
+            if at is not None and k == at: torn(h, foe, I, 3.4); foe.big and not getattr(foe, 'empties', False) or c.go(emptied(foe, min(3, L + held), -f, 5 if foe.big else 13))
+            yield
+    if L == 1: yield from strain(5, 6); yield from heave(11, 46 * g, 3, 4)
+    elif war:                                           # a big one is not dragged: it heaves back and he slides with his heels in, then he wins it again and a jerk more comes out
+        yield from strain(4, 6); yield from heave(7, 16, 0)
+        for r in range(war):
+            for k in range(11): q = EASE['both']((k + 1) / 11) - EASE['both'](k / 11); h.tilt = lerp(h.tilt, 2, .3); fists(h, 0); h.tremble = 1; h.x += f * (15 + 3 * r) * q; foe.x += f * 5 * q; pain(foe, h, 1); foe.lean = .11 * f * math.sin((k + 1) / 11 * math.pi); I.out = I.far(); k == 0 and cue(c, 'it-pulls-back'); k % 3 == 1 and (c.dust(h.x - 5 * f, h.y, 3, -f), mark(c, h.x - 4 * f, h.y + 1, 2.2, 1, 0, 40)); yield
+            yield from strain(4, 6); foe.flash = 1; c.jolt = 2; gush(c, foe.x - f * 9, foe.y, 16, L, -90 - 50 * f, .8); yield from heave(6, 21 + 3 * r, 0)
+        yield from strain(4, 7); yield from heave(10, 30, 0, 3)
+    elif L == 2: yield from strain(4, 6); yield from heave(12, 27 * g, 20 * g, None, 'both'); yield from strain(3, 7); yield from heave(8, 24 * g, 4, 2)      # it is dragged along behind him and goes down at his heels
+    else:
+        yield from strain(4, 6); yield from heave(6, 15 * g, 7); yield from strain(4, 7); yield from heave(5, 10, 3, 2)
+        if lash:                                        # level 3: he does not let go, it goes on over his head and comes down on the next one
+            w.dirt = 1; I.lead = None; cue(c, 'swung-over-his-head'); n = 7; F = -f; long = 60; T = [172]
+            def whip(u, i, A): a = math.radians(T[0] + 62 * u * math.sin(min(1, (T[0] + 40) / 200) * math.pi) + 5 * i * u); r = long * u; return [A[0] + F * math.cos(a) * r, A[1], max(0, A[2] + math.sin(a) * r * .55)]
+            I.whip = whip; I.out = I.long
+            for k in range(n): T[0] = lerp(172, -14, EASE['into']((k + 1) / n)); pose(h, 'lift' if k < 5 else 'swing', 1 if k < 5 else 2, (lerp(2, 9, k / 6), -23 if k < 5 else -14), lerp(-140, 10, k / 6), .9); h.tilt = lerp(h.tilt, -2 if k < 4 else 5, .5); yield
+            lash(); c.jolt = 5; c.stop = 2; keys.stick(); I.drop(h.x + F * 37, h.y + 4)
+            for k in range(8): pose(h, 'swing', 3, (9, -9), 34, .4); h.tilt *= .75; h.x -= F * .3; yield
+            return
+    keys.stick(); x0 = h.x; go = between(h, foe, I); n = max(4, round(go / 3))
+    for k in range(n): h.x = x0 - f * go * EASE['out']((k + 1) / n); h.tilt *= .75; pose(h, 'run' if k < n - 2 else 'idle', (k // 2) % 6 if k < n - 2 else 0, (7, -9), 46); yield
+def shoulder_v(h, foe, I, dx=0):                        # the same with it above or below him: he turns away and walks, the rope over the shoulder on its side, never down his back
+    c, L = h.c, h.L; dy = DIRS[h.dir][1]; d = 'down' if dy < 0 else 'up'; keys.stick(0, -dy); on = (-9, -11) if dy < 0 else (10, -13); back = -97 if dy < 0 else 60; cue(c, 'turns-his-back')
+    h.dir = 'left' if dy < 0 else 'right'; pose(h, 'twist', 1, (6, -11), 200 if dy < 0 else 40, 1); yield; yield
+    h.dir = d; h.ang = back
+    for p in range(2):
+        go = ((6, 14), (8, 27 if dy < 0 else 20), (10, 22))[L - 1][p]; n = (3, 5)[p]; cue(c, 'boots-dig-in')
+        for k in range(n): pose(h, 'drag', 1, on, back); h.tremble = int(k > 0); I.out = I.far(); foe.shake = p; yield
+        h.tremble = 0; foe.shake = 0; n = (5, 9)[p]; cue(c, 'heave')
+        for k in range(n):
+            q = EASE['out']((k + 1) / n) - EASE['out'](k / n); pose(h, 'run', (k // 2) % 6, on, back); h.y -= dy * go * q; h.x += dx * q; I.out = min(I.long, I.out + 4) if I.loose else I.far()
+            if not I.loose: foe.steps += 1; foe.y -= dy * (2 if k == 1 else .8 if k == 2 else 0)
+            if p and k == 3: torn(h, foe, I, 3); c.go(emptied(foe, 1, 0))
+            yield
+    keys.stick(); I.drop(h.x + (6 if dy < 0 else -8), foe.y + (15 if dy < 0 else -19))
+    for k in range(6): pose(h, 'swing', 3, None, h.rest(), .5); yield
+# f: the boot. his foot against it and it flies off the knife; what stays on the hook is drawn out between the two
+def shoe(h, foe, reach):                                # his leg out against it: thigh up, knee, shin, the boot's sole flat on its body; reach() px from his middle
+    def d(sc, t):
+        r = reach()
+        if r is None: return
+        f = h.f; X, Y = round(h.x), round(h.y - h.lift); r = round(r); px = {}; K = (max(4, min(9, r * .45)), -12 if r > 12 else -10); S = set(); coat = ('r', 'u', 'r')[h.L - 1]
+        cord(S, [(1, -6), K], lambda u: 2.7 - .9 * u); px.update({(X + f * x, Y + y): (coat if x < K[0] - 2 and y < -7 else 'u' if (x, y - 1) not in S else 'w') for x, y in S}); S.clear()      # the thigh, broad, the knee up
+        cord(S, [(K[0], K[1] + 1), (r - 4, -7)], lambda u: 1.5 - .6 * u); px.update({(X + f * x, Y + y): 'n' if (x, y - 1) in S else 'b' for x, y in S})
+        for i in range(-5, 0):                          # the boot: heel down, toe up, its sole flat on the foe
+            for j in range(-12 if i > -4 else -8, -3): px[X + f * (r + i), Y + j] = 'k' if i == -1 else 's' if i == -3 and j < -8 else 'u' if i < -1 else 'w'
+        lay(sc, ink(px), h.y, 1.6)
+    h.c.each.append(d)
+def boot(h, foe, I, held=False, bowl=None):
+    c, L, f = h.c, h.L, h.f; hold = (7, -16); on = [None]; gap = lambda: abs(foe.x - h.x) - WOUND.get(foe.kind, (4, 8))[0] - 1; cue(c, 'leans-back')
+    shoe(h, foe, lambda: on[0])
+    for k in range(3): pose(h, 'back', 0, hold, -10); h.x += f * (0, 1, 2)[k]; h.tilt = -k; pain(foe, h); I.out = max(8, I.far() * 1.04); yield
+    cue(c, 'boot-goes-up'); x = h.x; to = foe.x - f * 21
+    for k in range(6): h.x = lerp(x, to, min(1, (k + 1) / 3)); on[0] = lerp(6, gap(), min(1, (k + 1) / 3)); pose(h, 'back', 2, hold, -12); h.tilt = lerp(h.tilt, -3.5, .4); foe.sq = 1 - .03 * k; foe.lean = -.03 * f * k; h.tremble = int(k > 2); I.out = max(8, I.far() * 1.03); yield
+    h.tremble = 0; foe.sq, foe.lean = 1, 0; cue(c, 'kick'); foe.flash = 2; c.stop = 2; c.jolt = 2 + L; c.dust(foe.x - 6 * f, foe.y, 5, -f); spray(c, foe.x - f * 5, foe.y, foe.high, L, -90 - 30 * f, 0, 1.2); x0, y0 = h.x, foe.x; far = I.long - (abs(foe.x - h.x) - 12); n = (9, 11, 13)[L - 1]
+    for k in range(n):
+        q = EASE['out']((k + 1) / n); pain(foe, h); foe.x = y0 + f * far * q; foe.lift = (7, 10, 13)[L - 1] * math.sin(q * math.pi); foe.lean = .25 * f; on[0] = (gap() if k < 1 else (20, 19, 16, 11)[k - 1]) if k < 5 else None; pose(h, 'back', 2 if k < 5 else 0, hold, -14); h.tilt = lerp(h.tilt, 0, .2); h.x = x0 - f * 12 * q; I.out = min(I.long, max(I.out, I.far() * (1.02 + .012 * k)))
+        if bowl and k == n - 5: bowl()
+        yield
+    foe.lift = 0; I.out = I.long; cue(c, 'rope-at-its-end')
+    if L == 2:                                          # level 2: it hangs on its own rope like a dog on a chain and is snatched back
+        for k in range(3): pose(h, 'back', 0, hold, -10); h.tremble = 1; h.tilt = -3; foe.lean = .3 * f; I.out = I.far() * .99; yield
+        h.tremble = 0
+        for k in range(4): pose(h, 'back', 2, (3, -17), -20); foe.x -= f * (5, 5, 3, 2)[k]; foe.lift = (3, 5, 3, 0)[k]; foe.lean = -.35 * f; h.x -= f; I.out = I.far(); yield
+    else:
+        for k in range(3): pose(h, 'back', 0, hold, -10); h.x -= f * .6; foe.lean = .15 * f; yield
+    torn(h, foe, I, 1.6); c.go(emptied(foe, min(3, L + held), -f if L == 2 else f))
+    for k in range(4): pose(h, 'back', 2, (6, -14), -30); I.out = I.long; yield
+    go = between(h, foe, I); x0 = h.x
+    for k in range(6): pose(h, 'swing', 2 if k < 2 else 3, (9, -9), 30, .4); h.x = x0 - f * go * EASE['both']((k + 1) / 6); h.tilt *= .6; yield
+def torn_out(h, foe, size): foe.vx = 0; h.weapon.sunk = False; cue(h.c, 'wrenched'); I = yield from hooked(h, foe, size, True); return I
+WAYS = dict(d=nailed, e=shoulder, f=boot)
+def last(h, n):                                         # he stands until the clip ends
+    while len(h.c.sc.frames) < n - 2: yield from h.stand(1)
+def dirty(foe, L, f): smeared(foe, L, f); foe.streak.update(reveal=1.1, life=999)       # set b's streak, already wiped on it
+def fresh(): CUE.clear(); R.seed(7); random.seed(7)      # the same film every time, so the cues stay true
+def tripped(foe, f, n=30, dy=0):                              # it goes over what lies or hangs in its way, on its face, and gets up again
+    c = foe.c; foe.way = None; foe.grip = True; foe.stunned = 0; cue(c, 'next-one-trips'); flat = 80 if foe.kind == 'imp' else 30
+    for k in range(8): q = (k + 1) / 8; foe.x += f * 2.4 * (1 - q * .6); foe.y -= dy / 8; foe.turn = f * flat * EASE['into'](q); foe.lift = 6 * math.sin(q * math.pi); yield
+    c.thud(foe.x, foe.y, .5)
+    for k in range(n): foe.shake = int(k > n - 6); yield
+    foe.shake = 0
+    for k in range(5): foe.turn = f * flat * (1 - (k + 1) / 5); yield
+    foe.turn = 0; foe.grip = None
+CAST = {1: ('crab', 'wolf'), 2: ('imp', 'collie'), 3: ('crab', 'imp')}      # tapped, held: every pair of level and matter is seen once a set
+TELL = dict(d='HEAVY: ITS END IS NAILED TO THE GROUND', e='HEAVY: HIS BACK TO IT, OVER THE SHOULDER', f='HEAVY: A BOOT, AND IT FLIES OFF THE KNIFE')
+MORE = dict(d=('HELD: DEEPER, FASTER',) * 3, e=('HELD: A LONGER ONE',) * 3, f=('HELD: DEEPER, AND KICKED FARTHER',) * 3)
+def heavy(s):                                           # tapped on one foe, held on the next
+    def film(level):
+        fresh(); L = level; c = Field2(ground=('lawn', 'beach', 'grass')[L - 1]); X = dict(d=(56, 48, 36), e=(122, 130, 128), f=(60, 50, 38))[s][L - 1]; h = Him3(c, X, 60, L); h.weapon.dirt = .6; way = WAYS[s]; k1, k2 = CAST[L]; f2 = -1 if s == 'e' else 1
+        a = Mob(c, X + 34, 60, k1); b = Mob(c, 178 if f2 > 0 else -6, 60, k2, 'left' if f2 > 0 else 'right'); dirty(a, L, 1); dirty(b, L, f2); more = {}; out = lambda x: setattr(b, 'way', lambda: (x, 60))
+        if L == 3 and s == 'e': b.x = 6; more['lash'] = lambda: (setattr(b, 'flash', 2), c.go(tripped(b, -1, 26)))
+        if L == 3 and s == 'd':
+            b.x, b.y = 100, 118; b.speed = 2.6
+            def trip():                                 # it runs for him and does not see what is stretched there
+                b.way = lambda: (h.x + 46, 52)
+                while b.y > 65: yield
+                yield from tripped(b, -1, 18, 22)
+            more['trip'] = trip
+        if L == 3 and s == 'f': b.x = 134; b.w = 9; more['bowl'] = lambda: (setattr(b, 'flash', 2), setattr(b, 'x', b.x + 4), c.go(tripped(b, 1, 26)))
+        def go():
+            keys.say(TELL[s]); yield from h.stand(4); keys.tap('heavy'); I = yield from hooked(h, a); 
+            if L == 3 and s == 'e': b.speed = 1.6; out(37)
+            yield from way(h, a, I, **more)
+            keys.say('MACHINES HAVE CABLES' if I.kind == 'wire' else 'FLESH HAS GUTS'); faces_ = 'right' if f2 > 0 else 'left'; I.life = 12 if L == 3 and s == 'd' else 17
+            while I.left() > (20 if s == 'd' else 16): yield from h.stand(1, faces_ if I.left() < 26 else 'right' if I.x > h.x else 'left')
+            yield from load(h, MORE[s][L - 1], b, per=4); b.way = None; faces(b, h); cue(c, 'chalkboard'); yield from plunge(h, b); J = yield from torn_out(h, b, 1.3 if L < 3 else 1.12); J.life = 14 if s == 'd' and L > 1 else 20; yield from way(h, b, J, True); keys.say('IT LIES THERE UNTIL THE GROUND HAS IT' if J.kind == 'gut' else 'IT LIES THERE AND BURNS DOWN'); yield from last(h, 210)
+        return c.film(go(), n=210)
+    film.__name__ = f'{s}_heavy'; return film
+def e_big(level):
+    fresh(); c = Field2(ground='sand'); h = Him3(c, 66, 66, level); h.weapon.dirt = .6; o = Mob(c, 132, 66, 'ogre'); dirty(o, level, 1)
+    def go():
+        keys.say('THE BIG ONE IS NOT DRAGGED'); yield from h.stand(5); keys.stick(1); yield from h.go(18); keys.stick(); keys.tap('heavy'); I = yield from hooked(h, o, 1.35); keys.say('IT PULLS HIM BACK, HE PULLS IT OUT IN JERKS')
+        yield from shoulder(h, o, I, war=2); o.lean = 0; o.x += 2; o.stunned = 40
+        for k in range(10): o.sq = 1 - .12 * EASE['out']((k + 1) / 10); o.shake = k < 6; yield from h.stand(1)
+        keys.say('IT LIES THERE UNTIL THE GROUND HAS IT'); yield from last(h, 168)
+    return c.film(go(), n=168)
+def e_fight(level):
+    fresh(); c = Field2(ground='lawn'); h = Him3(c, 56, 62, level); h.weapon.dirt = .2; a = Mob(c, 132, 62, 'crab'); b = Mob(c, -10, 62, 'imp', 'right'); o = Mob(c, -24, 62, 'ogre', 'right')
+    def go():
+        keys.say('TWO STABS, WIPED OFF ON IT'); yield from h.stand(2); keys.stick(1); yield from h.go(34, run=True); keys.stick(); keys.press('light', 1); yield from two(h, a, True); keys.stage(1); yield from wipe(h, a, .9, vx=.4); keys.let('light')
+        a.vx = 0; keys.tap('heavy'); keys.say('HEAVY, IN THROUGH THE DIRT: ALL ITS CABLES'); I = yield from hooked(h, a); I.life = 8; b.speed = 2.4; b.way = lambda: (h.x - 62, 62)
+        def struck(): b.flash = 2; yield from tripped(b, -1, 6); b.turn = 0; over(b, -.8)
+        yield from shoulder(h, a, I, lash=lambda: c.go(struck())); keys.say('AND THEY LASH ON INTO THE NEXT')
+        dirty(o, level, -1); o.empties = True; yield from load(h, 'HELD: THE PLUNGE', o, per=5); o.way = None; faces(o, h); cue(c, 'chalkboard'); yield from plunge(h, o, 1.1); J = yield from torn_out(h, o, 1.12); J.life = 17; keys.say('AND HAULED OUT OVER HIS SHOULDER'); yield from shoulder(h, o, J, True); yield from last(h, 230)
+    return c.film(go(), n=230)
+def e_updown(level):
+    fresh(); c = Field2(ground='grass'); h = Him3(c, 88, 52, level, 'up'); h.weapon.dirt = .6; a = Mob(c, 88, 29, 'crab'); b = Mob(c, 178, 94, 'wolf'); dirty(a, level, 1); dirty(b, level, 1)
+    def bite(foe):
+        L, f, w = h.L, h.f, h.weapon; dy = DIRS[h.dir][1]; foe.stunned = 90; foe.way = None; cue(c, 'stab'); yield from h.stab(foe, 'stab', 0 if dy < 0 else -22, wind=(5, 30), hold=1, back=1, up=foe.high, vx=0); w.sunk = dy < 0; foe.grip = True; x, y = h.x, h.y; cue(c, 'hook-bites')
+        for k in range(4): h.x, h.y = lerp(x, foe.x - (9 if dy < 0 else 15), (k + 1) / 4), lerp(y, foe.y + (17 if dy < 0 else -17), (k + 1) / 4); pose(h, 'twist', 1 + k // 3, (4, -14) if dy < 0 else (7, -9)); h.ang = BASE[h.dir] - 26 * (dy > 0) + 16 * math.sin((k + 1) * 1.2); w.roll += .8; foe.sq = 1 - .1 * (k % 4 < 2); yield
+        w.sunk = False; w.roll = 0; foe.sq = 1; w.dirt = .3; I = Innards(h, foe); cue(c, f'first-{I.kind}'); foe.flash = 1
+        for k in range(3): h.y -= dy * 2; I.out = max(6, I.far() * (1.25 if dy < 0 else 1.02)); yield
+        return I
+    def go():
+        keys.say('IT STANDS ABOVE HIM: HE HAULS IT DOWN'); yield from h.stand(3); keys.tap('heavy'); I = yield from bite(a); I.life = 20; b.speed = 1.8; b.way = lambda: (106, 95); yield from shoulder_v(h, a, I)
+        keys.say('BELOW HIM: HE HAULS IT UP'); yield from h.stand(3, 'down')
+        yield from until(lambda: abs(b.x - 106) < 5, 20, h); b.way = None; keys.stick(0, 1); yield from h.go(b.x - 13 - h.x, 0); keys.stick(); h.dir = 'down'; keys.tap('heavy'); J = yield from bite(b); J.life = 12; yield from shoulder_v(h, b, J, -8); yield from h.stand(5); yield from h.stand(1, 'down'); yield from last(h, 150)
+    return c.film(go(), n=150)
+NEW = [heavy(s) for s in 'def'] + [e_big, e_fight, e_updown]
+SCENES = {f.__name__: f for f in (arms, a_light, a_heavy, a_big, a_fight, updown('a'), b_light, b_heavy, b_big, b_fight, updown('b'), c_light, c_heavy, c_big, c_fight, updown('c'))}; LEVELS = {f'{s}_{k}': v for s in 'abc' for k, v in (('big', (2,)), ('fight', (3,)), ('updown', (2,)))}; SCENES.update({f.__name__: f for f in NEW}); LEVELS.update({f'{s}_{k}': v for s in 'def' for k, v in (('big', (2,)), ('fight', (3,)), ('updown', (2,)))})

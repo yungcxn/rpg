@@ -97,16 +97,41 @@ fn set(self: *Layer, x: f32, y: f32, color: palette.Color, lit: bool) void {
 pub fn put(self: *const Layer, sorted: *Sorted, key: f32) void {
     for (&self.px, &self.spans, 0..) |*line, span, row| {
         if (span.from > span.to) continue;
-        var x: usize = span.from;
-        while (x <= span.to) {
-            const own = line[x];
-            const most = @min(base_run.lengths, span.to + 1 - x);
-            var len: usize = 1;
-            while (len < most and line[x + len] == own) len += 1;
-            if (own != 0) sorted.add_keyed(self.sprite(x, row, len, own), key);
-            x += len;
+        // where runs end is read off 64 px at a time: how long each is no branch can foresee
+        const bytes: *const [columns]u8 = @ptrCast(line);
+        var from: usize = span.from;
+        var at: usize = span.from;
+        while (at < span.to) {
+            const here = @min(at, columns - word - 1);
+            const own: @Vector(word, u8) = bytes[here..][0..word].*;
+            const next: @Vector(word, u8) = bytes[here + 1 ..][0..word].*;
+            var ends = @as(u64, @bitCast(own != next)) & ~@as(u64, 0) << @intCast(at - here);
+            if (span.to - here < word) ends &= (@as(u64, 1) << @intCast(span.to - here)) - 1;
+            while (ends != 0) : (ends &= ends - 1) {
+                const end = here + @ctz(ends);
+                self.put_run(sorted, key, row, from, end);
+                from = end + 1;
+            }
+            at = here + word;
         }
+        self.put_run(sorted, key, row, from, span.to);
     }
+}
+const word = 64;
+
+inline fn put_run(
+    self: *const Layer,
+    sorted: *Sorted,
+    key: f32,
+    row: usize,
+    from: usize,
+    to: usize,
+) void {
+    const own = self.px[row][from];
+    if (own == 0) return;
+    var x = from;
+    while (x <= to) : (x += base_run.lengths)
+        sorted.add_keyed(self.sprite(x, row, @min(base_run.lengths, to + 1 - x), own), key);
 }
 
 fn sprite(self: *const Layer, x: usize, row: usize, len: usize, own: u5) layout.Sprite {

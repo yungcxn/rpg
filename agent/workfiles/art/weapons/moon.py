@@ -187,6 +187,19 @@ def chill(f, n=46, slow=.35):                       # moonlit and slowed: the co
         f.tint = COLD if k > 12 or k % 4 < 2 else None
         if k % 8 == 0: c.wisp(f.x + rnd.uniform(-7, 7), f.y + 2, f.lift, rnd.uniform(3, 4), 22, vu=.05)
     c.low.append(d)
+COOL = {'o': 'y', 'e': 'W', 'i': 'y'}
+def flooded(f, l, n=84):                            # the flood slows whom it hits: level 2 one stack, a quarter off, a cold rim and little mist; level 3 two, half off, cold all over, mist runs down off it
+    k0 = l - 1; c = f.c
+    if not k0 or f.hidden: return
+    f.cold = c.t + n; f.speed0 = getattr(f, 'speed0', f.speed); f.speed = f.speed0 * (1 - .25 * k0); f.stacks = k0
+    if getattr(f, 'cold_', False): return
+    f.cold_ = True
+    def d(sc):
+        k = f.cold - c.t
+        if k <= 0 or f.hidden: f.tint = None; f.speed = f.speed0; f.cold_ = False; return False
+        f.tint = (COOL if f.stacks == 1 else COLD) if k > 12 or k % 4 < 2 else None
+        if k % (9 if f.stacks == 1 else 4) == 0: c.wisp(f.x + rnd.uniform(-8, 8), f.y + 2, f.lift + rnd.uniform(0, 5) * (f.stacks - 1), rnd.uniform(2.5, 3.5) + f.stacks - 1, 22, vu=.05)
+    c.low.append(d)
 def slit(c, f, ang, L, l, n=5):                     # the cut on the body: a bowed sliver of snow that cools
     st = [0]; a = math.radians(ang)
     def d(sc):
@@ -721,7 +734,8 @@ class Tide:
             if q not in s.on:
                 if (u - s.head(w)) * s.way > 5 + abs(v) or (s.head(w) - u) * s.way > (20 if s.fall else 12): continue
                 s.on[q] = 0
-                if s.fall and foe: lands(s.c, q, s.l, 80, vx=0, stun=30, size=1, cold=s.l > 1); k > T + s.fall // 2 and s.hit and s.hit(q)
+                if foe and s.way > 0: flooded(q, s.l)
+                if s.fall and foe: lands(s.c, q, s.l, 80, vx=0, stun=30, size=1); k > T + s.fall // 2 and s.hit and s.hit(q)
             g = v * (.22 if big else 1)
             if s.way < 0 and foe and u + g < (s.stop.get(q, 21) if not big else 30): g = min(0, (s.stop.get(q, 21) if not big else 30) - u) if u > (s.stop.get(q, 21) if not big else 30) else 0
             if s.way > 0 and not s.fall and u + g > s.u1 + 1 + (s.stop.get(q, 21) - 21) * .4: g = 0
@@ -754,7 +768,7 @@ def c1(h, l):                                       # ebb: a long low draw back 
     def hit(): Tide(h, c_far(h, l), 13, 13, c_d(l), c_h(l), l, -1, long=pick(l, 26, 40, 52))
     yield from blow(h, 'reap', 6, -24, 168, pick(l, 21, 30, 40), pick(l, 6, 9, 13), .5, strike=3, hold=3, rec=8 if dirv(h)[0] else 5, go=-2, creep=4, hit=hit, rest=150, end=2)
 def c2(h, l, end=None):                             # flood: out, and all goes with it
-    def hit(): Tide(h, 14, c_far(h, l) - 4, 12, c_d(l), c_h(l) + 1, l, 1, rise=2, long=pick(l, 26, 40, 52), end=end); [lands(h.c, f, l, -10, vx=.5 * h.f, size=1, cold=l > 1) for f in reachable(h, pick(l, 26, 34, 44))]
+    def hit(): Tide(h, 14, c_far(h, l) - 4, 12, c_d(l), c_h(l) + 1, l, 1, rise=2, long=pick(l, 26, 40, 52), end=end); [(lands(h.c, f, l, -10, vx=.5 * h.f, size=1), flooded(f, l)) for f in reachable(h, pick(l, 26, 34, 44))]
     yield from blow(h, 'back', 6, 172, -40, pick(l, 21, 30, 40), pick(l, 6, 9, 13), .55, strike=2, hold=3, rec=7 if dirv(h)[0] else 5, go=5, side=-1, hit=hit, end=2)
 def breaker(h, u, run, D, H, l, n=22, fall=9, rise=4, hit=None, rider=False, home=False):       # the third blow and the heavy: the bank stands up, runs, falls over. home: level 3, it comes back
     k = 1 if dirv(h)[0] else .58; u = u if k == 1 else u * .9
@@ -798,6 +812,14 @@ def c_heavy(level):
         keys.say('EBB BRINGS IT IN'); yield from h.stand(10); keys.tap('light'); yield from c1(h, l); keys.say('THE CLEAVE STARTS THE WAVE'); keys.tap('heavy'); yield from c_heavy_(h, l, hit=gone); yield from h.away(); b.speed = e.speed = 2.6; b.way = lambda: (116, 50); e.way = lambda: (142, 67); yield from h.stand(12)
         keys.press('heavy', 2); yield from c_heavy_(h, l, 38, hit=gone); yield from h.away(); keys.say(); yield from h.stand(20)
     return reel(c, go())
+def c_slow(level):                                  # one foe, in and out, then he only walks backwards: how fast it comes after him
+    l = level; c = Sky(); h = Hero(c, 74, 58, l); h.weapon = Moon(l); a = Mob(c, 122, 57, 'wolf'); a.speed = .5; a.way = lambda: (h.x + 24, 57)
+    def go():
+        keys.say('OUT WITH THE FLOOD'); yield from h.stand(6); keys.tap('light'); yield from c1(h, l); keys.tap('light'); yield from c2(h, l); yield from h.away()
+        full = getattr(a, 'speed0', a.speed); a.speed0 = 1.7; a.speed = 1.7 * (1 - .25 * (l - 1)); a.way = lambda: (h.x + 23, 57)
+        keys.say(pick(l, 'NOT SLOWED: IT HAS HIM', 'SLOWED ONCE', 'SLOWED TWICE')); keys.stick(-1); yield from h.go(-34); keys.stick(); h.dir = 'right'; yield from h.stand(50)
+        keys.say(); a.way = None; yield from h.stand(16)
+    return reel(c, go(), 150)
 def c_big(level):
     l = level; c = Sky(ground='sand'); h = Hero(c, 46, 58, l); h.weapon = Moon(l); a = Mob(c, 112, 58, 'banger'); seek(h, a, gap=30, speed=.5); Pot(c, 92, 72); Pot(c, 104, 46)
     def go():
@@ -822,4 +844,4 @@ def updown(S, foe='crab', words=('LOOKING UP', 'LOOKING DOWN'), y=60):         #
             d.wreck(1.4, 10, 0); yield from h.away(); keys.say(); yield from h.stand(14)
         return reel(c, go(), 150)
     return film
-SCENES = dict(arms=arms, a_light=a_light, a_heavy=a_heavy, a_big=a_big, a_fight=a_fight, b_light=b_light, b_heavy=b_heavy, b_big=b_big, b_fight=b_fight, c_light=c_light, c_heavy=c_heavy, c_big=c_big, c_fight=c_fight, a_updown=updown((a1, a2, a3)), b_updown=updown((b1, b2, b3)), c_updown=updown((c1, c2, lambda h, l: c3(h, l, hit=lambda f: gone(f, 0))))); LEVELS = dict(a_updown=(2,), b_updown=(2,), c_updown=(2,), a_big=(2,), a_fight=(3,), b_big=(2,), b_fight=(3,), c_big=(2,), c_fight=(3,))
+SCENES = dict(arms=arms, a_light=a_light, a_heavy=a_heavy, a_big=a_big, a_fight=a_fight, b_light=b_light, b_heavy=b_heavy, b_big=b_big, b_fight=b_fight, c_light=c_light, c_heavy=c_heavy, c_slow=c_slow, c_big=c_big, c_fight=c_fight, a_updown=updown((a1, a2, a3)), b_updown=updown((b1, b2, b3)), c_updown=updown((c1, c2, lambda h, l: c3(h, l, hit=lambda f: gone(f, 0))))); LEVELS = dict(a_updown=(2,), b_updown=(2,), c_updown=(2,), a_big=(2,), a_fight=(3,), b_big=(2,), b_fight=(3,), c_big=(2,), c_fight=(3,))

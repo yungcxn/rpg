@@ -173,6 +173,80 @@ PICKED on page 4 (2026-12-25), wins over all above too
 - Lure: the small eyes the Comet (eyes.py, set a): 1 water, 2 gold and fire, 3 black with a gold
   edge, three arms of dark. The beast, the coat and The Last One stay px for px.
 
+PICKED on page 5 (2026-12-26): the Shard's sixteen other shapes; his words: taste/alien.txt;
+strips as he saw them: art/picks/alien-shard-learn-<mob>-2.png (level 2, right); code:
+art/alien/shape_a.py to shape_e.py, a key an idea (butcher_a), scenes in SCENES there. Light, then
+heavy tapped:
+- butcher a Hauled In: the hook rips one aside | it flies straight, the first on its line is
+  hauled onto two horns and thrown into who stood behind; missed, his hand is bare for a moment.
+- sack man a Runaway Spin: a chop | he spins where the stick points, small ones fly off, the first
+  big one stops him dead and he stands open.
+- lumberjack a Timber: a long cut | the saw runs out, cuts whom it meets, fells the tree on them;
+  no tree: it runs out. Bare hands till it is home.
+- cowboy b Burnout: the front wheel rolls over one | the wheel spins on the spot, throws earth
+  behind him; heavy again and he shoots ahead.
+- gunslinger b Strike It On: up from below | a hot ball comes back off the stone, a press as it
+  comes strikes it out again, bigger each time; too late, it hits him.
+- beekeeper a The Swarm: the nest, swung | the bees fly where he points and stay, heavy again
+  sends them on; a sting costs bees, the nest is empty till they are home.
+- headless one a The Thrown Head: swung by its hair, it bites | bites its way out along the stick,
+  turns, bites its way home; an empty hand till then.
+- skeleton b The Skull: it bites | thrown, he falls to bones and gets up where it lies, striking
+  all round; a kicked skull: he gets up late and hurt.
+- cursed swordsman b They Fall As He Sheathes It: the hilt in the belly | one step through all of
+  them, they fall when the blade is home; who stood beside the line is spared.
+- berserker b The Axe With Two Heads: one head, up from below | the other goes into himself, his
+  hide flies into all around; red, he strikes twice as fast till it has grown back. (Red he takes
+  double: the page's idea, no word from him on it.)
+- wolf a From Both Sides: he rakes, a second wolf bites the same one from behind | that wolf comes
+  home through all between them, then the paw; it is gone until the next light.
+Picked with a change, each still to be drawn so:
+- hellhound b The Neck That Forks: it bites and shakes him | the neck shoots out, of each bite two
+  go on. Changed: every way in that tree has a longest length, from the foe bitten to the next
+  one; past it no fork goes there. Lengths by level are the session's, shown on page 6 (as Nerve's
+  chain).
+- vulture a Its Shadow Passes: it hacks from his fist | changed: heavy held, the bird is in the
+  sky and hunts by itself: it falls on one foe after the other in turn, at a set beat, in a far
+  circle; held, it takes stamina all the time; let go, or stamina gone, it comes home to him.
+- mecha a The Row of Swords: a long low sweep | a press a sword, up to four, they rise behind him
+  and come down in a row. Changed: with b's heat (picks/alien-shard-learn-mecha-heat-2.png): fins
+  spring open, dark to red to white. The session's idea: a sword more, a step hotter; its half
+  moon stays b.
+Still open, new ideas a b c on page 6:
+- hag, the veil (c: picks/alien-shard-learn-hag-veil-2.png): shape and light stay; the heavy that
+  blinds goes. The new one lays, hangs or draws nothing on a mob: no veiled heads.
+- imp: a b c all out. Wished: b's tail (picks/alien-shard-learn-imp-tail-2.png), read as: not a
+  tail held in his hand but the alien's own long one, grown into it. Three imps with one fire is
+  out too; what heavy does is new. Confirmed 12-26 (q and a): the alien's own tail, hands free.
+Drawn for page 6 (12-26, workfiles/art/alien/shape_f.py), not judged yet:
+- hag a Nobody Is In It: the veil stands up empty and walks where he points, whoever it goes past
+  stops in his step; heavy again: it whirls open among them | b From Under Them: laid on the
+  grass, they walk onto it, heavy again tears it home from under them | c Only Cloth: over
+  himself; who strikes it strikes cloth, he stands behind that one. No strike, no blow.
+- imp a The Line That Shuts: his tail draws fire where he runs, what it goes round burns | b Left
+  Behind: he leaves the tail, it beats at who comes near, bursts, a new one grows | c Over His
+  Shoulder: his hands hold one, a press a sting, three, then it is thrown burning into the rest.
+Held heavy (q and a 12-26): the bird while the vulture is in hand, with any other shape the row of
+all (scale.py, picked on page 2), the vulture in it as one fall. Not named, so taken unless he
+says no (listed once more on page 6): the angler's case the same from every side; the small Lure,
+Colony and Plumb rules of the page's last chapter (scratch/alien/pad/shapepage/page.txt, the two
+notes).
+
+SEEN THROUGH (asked 2026-12-26; read in the code, not tried): possible, one rule for every form.
+Who (q and a 12-26): "only the player himself", read as: whatever covers him, mobs too, but only he
+shows through, never a mob, a helper or a thing he threw. To be confirmed when he sees it move.
+Sprites are drawn back to front with no depth buffer. So he is drawn once more after all that
+stands, and that second time only his dark outline and eyes: where nothing covers him the same px
+land on the same place and nothing changes, where something does the line shows through it. Needs:
+a flag for "lines alone" (layout.Fade has one bit unused, on cells with shimmer: whether a body of
+the store can carry it is to be checked), a line or two in shader/scene_fragment.zig, the player's
+sprite put again at the end of view/scene.zig; limbs drawn px by px (view/fight/Layer.zig) know
+their ink already. Watch: a melee, where each mob before him shows his line (he asked for
+"whatever"); where he is meant to be gone: hollow trunks (overworld/hollows.zig), the wolf's
+night, the chameleon, mist, a blink; giants already turn to shade before him
+(view/world/giant_shade.zig): one of the two, not both; light and shadow at night; the goldens.
+Show it to him in motion before it goes in.
+
 IN GAME (planned 2026-12-25 from a read of the code; places and lines: scratch/alien/reach.txt)
 - his art goes the wolf's way: pictures in the body store, clips and frames as blobs, moves named by
   the marks file (art/form/form_pack.zig, derive/form_packer.zig), no sheet tiles. Not the pirate's:
