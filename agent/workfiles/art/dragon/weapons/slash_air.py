@@ -15,8 +15,8 @@ def even(P, step=.7):
 SIDES = {1: ((0, 1, 1, 0, 0, 0),), 2: ((0, 1, 1, 0, 0, 0), (.36, 1, .52, 2, 2.1, -.95)), 3: ((.04, 1, 1, 0, 0, 0), (.3, .98, .56, 2, 2.5, -1.), (0, .52, .36, 3, -.9, 1.7))}      # from, to, width, frames late, how far in it begins and ends: no two alike, one crosses another
 class Cut:
     """P: view px from where the blow comes to where it goes. gap: px between two, on the hollow side. until: it hangs as a hair till that says so. y: the ground under it"""
-    def __init__(s, c, P, lv, y, n=None, w=5., gap=7, side=1, grow=(.42, .8, 1), hold=2, die=11, z=3.4, until=None, stay=0, hot=1., late=0, lens=False, full=.34, tip=None):
-        s.lens, s.full, s.tip, s.led = lens, full, tip, 0.
+    def __init__(s, c, P, lv, y, n=None, w=5., gap=7, side=1, grow=(.42, .8, 1), hold=2, die=11, z=3.4, until=None, stay=0, hot=1., late=0, lens=False, full=.34, tip=None, burn=None):
+        s.burn = burn; s.lens, s.full, s.tip, s.led = lens, full, tip, 0.
         s.c, s.lv, s.y, s.w, s.grow, s.hold, s.die, s.z, s.until, s.t0, s.seed, s.hot, s.free = c, lv, y, w, grow, hold, die, z, until, c.t + late, random.randrange(99), hot, None if until else 0; s.stay = stay; s.ways = []
         Q = even(P); m = len(Q) - 1; s.flip = side
         for u0, u1, k, wait_, of0, of1 in SIDES[n or lv]:
@@ -52,8 +52,11 @@ class Cut:
                         elif a > s.hold + 2 and z == 'W': z = 's'
                         if z == 'W' or px.get((X, Y)) != 'W': px[X, Y] = z
                         v += .5
-                if hung or b < 1: continue
-                on = min(1, (b - .5) / 3.2); hi = b / 3 if b < 3 else max(0, 1 - max(0, b - 5 - s.stay * .7) / (10 + s.stay * .5))      # the fire: runs along the inner edge, stands up, is torn off
+                if hung or b < 1 or not s.hot: continue
+                on = min(1, (b - .5) / (1.4 if s.burn else 3.2)); hi = b / 3 if b < 3 else max(0, 1 - max(0, b - 5 - s.stay * .7) / (10 + s.stay * .5))
+                if s.burn: hi = (0, .75, 1.)[b] if b < 3 else 1 - (b - 2) / s.burn
+                if s.burn and hi <= 0: continue
+                    # the fire: runs along the inner edge, stands up, is torn off
                 if u > on * g or u < e * .75 - .12: continue
                 n_ = int(i / 7.5); c_ = (i / 7.5 - n_) * 2 - 1; hh = (5.5, 10.5, 13.5)[s.lv - 1] * s.hot * (.3 + 1. * noise2(n_, j, sd)) * hi * (1 - abs(c_)) ** .8 * min(1, r * .55 + .3); bx, by = x + nx * r * .62, y + ny * r * .62; A, B = o[max(0, i - 3)], o[min(m, i + 3)]; gg = math.dist(A[:2], B[:2]) or 1; dx, dy = -(B[0] - A[0]) / gg * .75, -(B[1] - A[1]) / gg * .45 - .95
                     # it streams back along the cut and up
@@ -85,6 +88,20 @@ def Scar(c, P, lv, n=None, life=None):               # the turf cut in the same 
         o and sc.flat(Cell(o, True), 0, 0)
     c.each.append(d)
     for i in range(3 + 3 * lv): x, y = Q[int(m * (i + .5) / (3 + 3 * lv))]; c.burst('turf', x, y, 1, 1, 1.5, noise2(i, 1, sd) * 360, 90, lift=1.8, shape='leaf', rest=16, glow=False)
+def whip(c, F, L, y, z=3.8):                          # the tail's end as it runs on before its cut: two frames, in rags of its umber plates, the last rag its blade. F: u to a place, u may pass 1
+    t0 = c.t; sd = random.randrange(99)
+    def d(sc, t):
+        k = t - t0
+        if k > 1: return
+        u0, u1 = ((.22, .98), (.96, 1.3))[k]; Q = even([F(lerp(u0, u1, i / 24)) for i in range(25)], .6); m = len(Q) - 1; px = {}; f = 1 if Q[-1][0] > Q[0][0] else -1
+        for j, (h, w, v0, v1) in enumerate(((0, (1.9, 2.3, 2.6)[L - 1], .3, 1.), (-3.2, 1.3, .05, .62), (3., 1., .16, .74), (-5.6, .7, .34, .8))[:(2 + (L > 1) + (L > 2), 2)[k]]):      # each rag its own length and place, no two end together
+            for i in range(int(v0 * m), int(v1 * m) + 1):
+                v = min(1, max(0, (i / m - v0) / (v1 - v0))); a, b = Q[max(0, i - 2)], Q[min(m, i + 2)]; g = math.dist(a, b) or 1; nx, ny = -(b[1] - a[1]) / g * f, (b[0] - a[0]) / g * f; r = w * v ** .6 * min(1, (1 - v) * 4) ** .7 * (1, .7)[k]
+                if soft(i * .35, j * 7 + 5 * k, sd) < .5 - .8 * v: continue
+                e = -r
+                while e <= r + .3: X, Y = fl(Q[i][0] + nx * (e + h)), fl(Q[i][1] + ny * (e + h)); q = ('s' if v > .55 and j == 0 else 'o' if v > .3 else 'u') if e < -r + 1 else 'w' if e < r * .45 else 'k'; px.get((X, Y)) in (None, 'k') and px.__setitem__((X, Y), q); e += .5
+        px and sc.put(Cell({(a, b - fl(y)): q for (a, b), q in px.items()}, True), 0, fl(y), shadow=False, z=z)
+    c.each.append(d)
 def torn(c, P, L, y, w=2.6, n=3, z=3.6):               # what is seen of the tail between two cuts: a rag of it on its way, gone in n frames
     Q = even(P); m = len(Q) - 1; t0 = c.t; sd = random.randrange(99)
     def d(sc, t):

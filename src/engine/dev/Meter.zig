@@ -328,7 +328,7 @@ fn fft(re: []f32, im: []f32) void {
 
 /// the cracks a sound strikes: 5 ms frames whose step energy passes half the loudest, apart by
 /// a fall under a fifth of it; `first` when the first lands, in seconds
-pub const Strikes = struct { n: usize, first: f32 };
+const Strikes = struct { n: usize, first: f32 };
 
 pub fn strikes(samples: []const i16, rate: u32) Strikes {
     const frame = rate / 200;

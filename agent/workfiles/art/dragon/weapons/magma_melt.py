@@ -225,15 +225,18 @@ class Ridge:
         s.c, s.x0, s.x1, s.y, s.high, s.seed, s.t0, s.way, s.end, s.up, s.run, s.pool, s.zip = c, x0, x1, y, high, seed, c.t + wait, way, None, None, run, pool, 0; s.arms = [fl(x0 + (x1 - x0) * k) for k in (.24, .47, .71)]; s.gave = None; s.spit = Spray(c, .4, seed=seed); c.each.append(s.draw); rnd = random.Random(seed); n = max(2, fl((x1 - x0) / 11)); m0 = len(pool.P) if pool else 0; pool and [pool.pour(x0 + 5 + (x1 - x0 - 10) * (i + rnd.uniform(-.3, .3)) / n, y + rnd.uniform(-1, 1), rnd.uniform(1.6, 2.8), 2, way=90 if rnd.random() < .7 else -90, wide=100, spread=2.4, wait=wait + 6 + fl(run * i / n), life=pool.life) for i in range(n + 1)]; s.toes = pool.P[m0:] if pool else []
     def line(s, x): return s.y + 2.2 * math.sin(x * .07 + s.seed * 1.7) + 1.1 * math.sin(x * .19 + s.seed)
     def tall(s, x, t):
-        a = t - s.t0 - s.run * (x - s.x0) / max(1, s.x1 - s.x0); k = max(0, min(1, a / 7)); e = min(1, (x - s.x0) / 13, (s.x1 - x) / 16) ; sink = 1 if s.end is None else max(0, 1 - (t - s.end) / 14); sink *= 1 if s.gave is None else 1 - .45 * min(1, max(0, t - s.gave) / 7); return s.high * max(0, e) ** .7 * (.5 + .55 * float(nz(np.array(x * .13 + s.seed * 5), np.array(2.))) + .6 * float(nz(np.array(x * .37 + s.seed * 3), np.array(5.)))) * (k * (2 - k)) * sink + (2.4 * math.sin(k * math.pi)), a
+        a = t - s.t0 - s.run * (x - s.x0) / max(1, s.x1 - s.x0); k = max(0, min(1, a / 7)); e = min(1, (x - s.x0) / 13, (s.x1 - x) / 16) ; sink = 1 if s.end is None else max(0, 1 - (t - s.end) / 7); sink *= 1 if s.gave is None else 1 - .45 * min(1, max(0, t - s.gave) / 7); return s.high * max(0, e) ** .7 * (.5 + .55 * float(nz(np.array(x * .13 + s.seed * 5), np.array(2.))) + .6 * float(nz(np.array(x * .37 + s.seed * 3), np.array(5.)))) * (k * (2 - k)) * sink + (2.4 * math.sin(k * math.pi)), a
     def rise(s, reach, high, n=5, hold=4): s.up = (s.c.t, reach, high, n, hold); s.gave = s.c.t
     def hot(s): return s.end is None and s.c.t > s.t0 + 6
     def draw(s, sc, t):
         if t < s.t0 or s.end is not None and t - s.end > 20: return
         if s.end is not None:
-            for q in s.toes: q['t'] = min(q['t'], s.end - s.pool.life + 14)
-            if t - s.end > 9:                       # sunk: one thin torn line of it, that draws in from both ends
-                k = (t - s.end - 9) / 11; m = lerp(s.x0, s.x1, .45); a, b = lerp(s.x0 + 10, m, k), lerp(s.x1 - 14, m, k); g = {}; [g.update({(x, fl(s.line(x)) + i): 'kw'[i] for i in range(2 if noise2(x // 5, 3, s.seed) > .5 else 1)}) for x in range(fl(a), fl(b))]; sc.flat(Cell(g), 0, 0); return
+            for q in s.toes: q['t'] = min(q['t'], s.end - s.pool.life + 5)
+            if t - s.end > 5:                       # sunk: flat torn shreds of it along the line, unlike, each draws in on itself
+                k = (t - s.end - 5) / 15; g = {}; x = s.x0 + 6
+                while x < s.x1 - 8:
+                    q = noise2(fl(x), 3, s.seed); l = 5 + 15 * q; m = x + l * .5; Y = fl(s.line(x) + 7 * noise2(fl(x), 5, s.seed) - 2); a, b = lerp(x, m, k), lerp(x + l, m, k); g.update({(i, Y + j - (i > m) * (q > .5)): 'kw'[j] for i in range(fl(a), fl(b)) for j in range(1 + (l > 14 and i < m - 1))}); x += l + 4 + 12 * noise2(fl(x), 8, s.seed)
+                sc.flat(Cell(g), 0, 0); return
         yb = fl(s.y); X, Y = np.meshgrid(np.arange(fl(s.x0) - 2, fl(s.x1) + 3) * 1., np.arange(yb - s.high * 2 - 4, yb + 8) * 1.); xs = X[0]; T = [s.tall(x, t) for x in xs]; h = np.array([q[0] for q in T]); a = np.array([q[1] for q in T]); y0 = np.array([s.line(x) for x in xs]); foot = 1.2 + 4.2 * np.clip(nz(xs * .19 + s.seed, xs * 0 + 3) - .42, 0, 1) * np.minimum(1, h / 5) * 1.6
         on = (h > 1.1) & (Y > y0 - h) & (Y <= y0 + foot); H = np.broadcast_to(1.04 * np.exp(-np.maximum(0, a - 5) / 15) + .22, X.shape); H = H if s.gave is None else np.minimum(H, max(.2, .6 - (t - s.gave) / 20)); H = np.clip(H, 0, 1) if s.end is None else np.minimum(H, max(.05, .4 - (t - s.end) / 60))
         zig = np.abs(((xs * .062 + s.seed * .37 + .3 * nz(xs * .11, xs * 0 + 2)) % 1) - .5) * 4 - 1; mid = y0 - h * .36 + zig * np.minimum(2.2, h * .22); shut = nz(xs * .13 + s.seed * 3, xs * 0 + 7) > .62; C = np.abs(Y - mid) * (1.2 + .35 * np.sin(xs * .3 - t * .11)) + shut * 2.
@@ -252,30 +255,31 @@ class Ridge:
         L = nz(X * .3 + s.seed, (Y - mid) * .13 + 3 + a * .12); f = 1.15 * q + .8 * (L - .5) - .5 * gone; g = np.where(f > .52, 's', np.where(f > .24, 'o', 'r')); hole = on & (q < .5) & (L < .4) & (q > .06); g = np.where(on & ~hole, g, ' '); edge = on & ~shift(on, 0, -1); g = np.where(edge & (g != ' '), 'r', g); g = np.where(on & ~shift(on, 0, 1) & (g != ' '), 'r' if s.way > 0 else 'w', g)
         base = fl(s.y + 6 + reach * .7) if s.way > 0 else fl(s.y - reach * .35); sc.put(Cell({(x, y - base): v for (x, y), v in cells(g, X, Y).items()}, True), 0, base, shadow=False, z=0); [glow(sc, x, float(np.interp(x, xs, mid)), 12, 1, s.seed, s.c) for x in range(fl(s.x0) + 6, fl(s.x1), 14)]
 class Fling:
-    """a sheet of melt in the air: a thick round front edge of gold, dark under it, behind it a film that hangs through in the middle; holes open in it, from its hind edge threads sag and let go of drops. it only ever falls.
-    from x0 to x1 in n frames, half as wide as it is across the way, up at the start; touch(foe) when the edge is at him; where it comes down it lies (pool)"""
+    """a wave of melt: three tongues side by side, unlike. each comes up off the ground on threads, thickens into a roll and bends over ahead; from the roll runs hang, no two as long, clots of black skin are carried in it. it only ever falls: where it is down it lies flat and torn, gone in 20 frames
+    from x0 to x1 in n frames, half as wide as it is across the way, up at the start; touch(foe) when the front is at him; pool: it stays there"""
     def __init__(s, c, x0, y, x1, n, half, r, up=12, seed=1, tilt=0., touch=None, land=None, y1=None, long=1., pool=None):
-        s.c, s.x0, s.y0, s.y1, s.x1, s.n, s.half, s.r, s.up, s.seed, s.tilt, s.touch, s.land, s.long, s.pool = c, x0, y, y if y1 is None else y1, x1, n, half, r, up, seed, tilt, touch, land, long, pool; s.drops = Spray(c, 2, seed=seed, long=1.4); s.i, s.done, s.met = 0, 0, set(); s.x = x0; c.each.append(s.draw); k = random.Random(seed)
-        s.holes = [(k.uniform(.34, .75), u + k.uniform(-.12, .12), k.uniform(1.2, 2.4), k.uniform(.0, .35)) for u in (-.55, -.15, .2, .58)]; s.lobes = [(u + k.uniform(-.08, .08), k.uniform(.55, 1.), k.uniform(5, 11)) for u in (-.72, -.36, .02, .38, .74)]
+        s.c, s.x0, s.y0, s.y1, s.x1, s.n, s.half, s.r, s.up, s.seed, s.tilt, s.touch, s.land, s.long, s.pool = c, x0, y, y if y1 is None else y1, x1, n, half, r, up, seed, tilt, touch, land, long, pool; s.drops = Spray(c, 2, seed=seed, long=1.4); s.i, s.done, s.met = 0, 0, set(); s.x = x0; c.each.append(s.draw); s.k = k = random.Random(seed)
+        s.tongues = [(dy * half * .62, q * k.uniform(.92, 1.08), lag, [(u + k.uniform(-.05, .05), k.choice((.25, .45, .7, 1.15)), k.uniform(.7, 1.3)) for u in (.1, .22, .36, .45, .58, .66, .78, .86)], [(k.uniform(.5, 1.5), k.uniform(-.5, .5), k.uniform(.6, 1.1)) for _ in range(4)]) for dy, q, lag in ((-.6, .88, .08), (.05, 1.06, 0.), (.6, .72, .16))[half < 16:]]
+        s.lie = [(k.uniform(-1.5, .25), k.uniform(-.6, .6), k.uniform(2.2, 4.6), k.uniform(4, 11)) for _ in range(7)]
     def draw(s, sc, t):
-        if s.done > 6: return
-        s.i += 1; k = min(1, s.i / s.n); f = 1 if s.x1 > s.x0 else -1; e = 1 - (1 - k) ** 1.4; s.x = lerp(s.x0, s.x1, e); y = lerp(s.y0, s.y1, e); up = s.up * (1 - k ** 1.8) + 2; grow = min(1, .4 + s.i / 5); H = s.half * .85 * grow
+        if s.done > 21: return
+        s.i += 1; k = min(1, s.i / s.n); f = 1 if s.x1 > s.x0 else -1; e = 1 - (1 - k) ** 1.4; s.x = lerp(s.x0, s.x1, e); y = lerp(s.y0, s.y1, e); up = s.up * (1 - k ** 1.8) + 2
         if k >= 1:
             s.done += 1
             if s.done == 1: s.land and s.land(s); s.pool and [s.pool.pour(s.x - f * (4 + 9 * i), y + (3, -4, 2)[i], s.r * (1.7, 1.5, 1.2)[i], 2, life=50, way=0 if f > 0 else 180, wide=80) for i in range(3)]
-        gone = max(0, s.done - 1) / 6; flat = 1 - .55 * gone; L0 = (s.half * 1.5 + 8) * s.long * min(1, .3 + s.i / 6) * (1 - .4 * gone); yc = y - up
-        X, Y = np.meshgrid(np.arange(fl(min(s.x - 1.8 * L0, s.x - 12)) - 14, fl(max(s.x + 1.8 * L0, s.x + 12)) + 14) * 1., np.arange(fl(yc - H) - 5, fl(yc + H) + 16) * 1.); u = (Y - yc) / (H * flat)
-        fr = lambda u: s.x + f * (s.half * .95 * np.sqrt(np.clip(1 - u * u, 0, 1)) - s.half * .6 + s.tilt * u * 7 + 1.3 * np.sin(u * 6 + s.seed)) * grow
-        hind = lambda u: L0 * (.45 + .55 * sum(w * np.exp(-((u - a) / .17) ** 2) for a, w, _ in s.lobes)) * np.sqrt(np.clip(1.02 - u * u, 0, 1))
-        sag = 2.2 + 4.5 * min(1, s.i / 7); back = (fr(np.clip(u, -1, 1)) - X) * f; v = np.clip(back / np.maximum(3, hind(np.clip(u, -1, 1))), 0, 1.2); u = (Y - yc - sag * np.sin(math.pi * np.clip(v, 0, 1)) * (1 - gone)) / (H * flat); back = (fr(np.clip(u, -1, 1)) - X) * f; l = np.maximum(3, hind(np.clip(u, -1, 1))); v = back / l
-        lip = (s.r * 1.2 + .9 * np.sin(u * 7 + s.seed * 2)) * (.45 + .55 * np.sqrt(np.clip(1 - u * u, 0, 1))); on = (np.abs(u) < 1) & (back > -.4) & (v < 1)
-        for a, b, w, at in s.holes: g_ = min(1.5, max(0, k - at) * 2.6) + gone * 2; on &= ~((((v - a) * l) / (w * 1.7 * g_ + .01)) ** 2 + (((u - b) * H) / (w * g_ + .01)) ** 2 < 1)
-        n = nz(X * .06 + s.seed * 3 + s.i * f * .1, u * 2.6 + 9 + back * .02); g = np.where(n > .5, 'o', 'r'); g = np.where((back > lip) & (back < lip + 1.3), 'w', g); g = np.where(back <= lip, 's', g); g = np.where((back <= lip) & ((back > lip - 1.2) | (u > .62)), 'o', g); g = np.where(on, g, ' ')
-        low = on & ~shift(on, 0, -1); top = on & ~shift(on, 0, 1); g = np.where(low, np.where(back <= lip * .8, 'r', 'w'), g); g = np.where(shift(low, 0, -1) & on & (back > lip), 'r', g); g = np.where(top & (back > lip), 'o', g); px = cells(g, X, Y)
-        for i, (a, w, far) in enumerate(s.lobes):           # threads: they leave the hind edge, sag, a drop at the end; it lets go
-            m = (s.i * 1.1 + i * 3) % 9; m = m if s.i > 4 else s.i; hx, hy = float(fr(a)) - f * float(hind(np.array(a))), yc + a * H * flat
-            for j in range(fl(min(far, m * 1.5) * (1 - gone))): c_ = (fl(hx - f * j * .7), fl(hy + .11 * j * j + j * .2)); px.setdefault(c_, 'o' if j < 3 else 'r')
-            if m > 7.8 and not s.done and s.i > 4: s.drops.add(hx - f * far * .6, y + a * H * .5, max(3, up - .1 * far * far), 1.3 + .5 * w, f * .5, 0, -.4, .95)
-        base = fl(y); sc.flat(Cell({(a, b + fl(up)): 'g' for a, b in px if (a + b) % 3 and b % 2}), 0, 0); sc.put(Cell({(a, b - base): q for (a, b), q in px.items()}, True), 0, base, shadow=False, z=2); [glow(sc, float(fr(q)), y + q * H, 9, 1 - .5 * gone, s.seed, s.c) for q in (-.6, 0, .6)]
+        wide = (s.half * 1.25 + 7) * s.long; Q = []; fall = max(0, s.done - 1) / 5
+        if s.done:                                  # spent: flat, drawn out along the way it came, torn, it goes black from its rim in and is gone
+            g = min(1, s.done / 4); a = s.done / 21; F = [B(s.x + f * wide * .75 * u - f * l / 2, y + v * s.half * .7, r_ * g * (1 - .75 * a), 1, s.x + f * wide * .75 * u + f * l / 2, y + v * s.half * .7 + v, r_ * .4 * g * (1 - a)) for u, v, r_, l in s.lie]; G = grid(F, 4, .45); D, _ = union(F, *G, .9, .45); D = D - 3.2 * a * nz(G[0] * .3 + s.seed, G[1] * .5); sc.flat(Cell(cells(melt(F, *G, D, max(.12, 1 - 1.15 * a) + 0 * D, t, s.seed, (f, 0), .45, 0, 9), *G)), 0, 0)
+        if fall < 1:
+            for dy, q, lag, hang, tips in s.tongues:
+                j = max(0., min(1, (s.i / s.n - lag * .5) / (1 - lag * .5))) if s.done == 0 else 1.; tall = q * (min(s.up, 30) * .62 + s.half * .42) * min(1, .45 + s.i / 5) * (1 - .62 * j ** 2.6) * (1 - fall) ** 1.3; w = wide * q * min(1, .35 + s.i / 6); x = s.x - f * lag * wide * .8; Y = y + dy * min(1, .3 + s.i / 5) + dy * s.tilt * .1; r = s.r * q * (.7 + .5 * min(1, s.i / 5)) * (1 - .5 * fall); lean = .3 + .7 * j
+                Z = [(-1.3, .0, .5), (-1.08, .3, .55), (-.8, .74, .7), (-.42, 1., 1.), (-.05, .94, 1.35), (.22, .92 - .4 * lean, 1.45), (.24, .7 - .5 * lean, 1.2)]; C = [(x + f * a * w, Y - b * tall, r * m) for a, b, m in Z]; Q += [B(*a, (.2, .34, .55, .82, 1., 1.)[i], *b) for i, (a, b) in enumerate(zip(C, C[1:]))]; tx, ty, _ = C[-1]; Q += [B(C[-2][0], C[-2][1] + v * r * 1.6, r * .7, 1, tx + f * r * (.2 + 1.1 * v), min(Y + 1, ty + l * r * (.5 + 1.1 * lean)), r * .42 * m) for l, v, m in tips]
+                for u, l, m in hang:                # what runs down from it: some to the ground, those hold it there, a drop at the end
+                    i = min(5, int(u * 6)); a = u * 6 - i; hx, hy = lerp(C[i][0], C[i + 1][0], a), lerp(C[i][1], C[i + 1][1], a); hy2 = min(Y, hy + (Y - hy) * l * min(1, s.i / 5)); back = f * (hy2 - hy) * .3; h_ = .3 + .7 * u; Q += [B(hx, hy, 2. * m, h_, hx - back, hy2, .5), B(hx - back, hy2, 1. * m, h_)] if hy2 - hy > 2 else []
+            X, Y_ = grid(Q, 4); D, H = union(Q, X, Y_, 1.7); D = D - 2.6 * (nz((X - s.x) * .3 + s.seed * 5, (Y_ - y) * .3 + s.i * .1) - .42) * (D < 2.5); on = D > 0; U, V = ways(Q, X, Y_, 1., (f, 0)); d, q = depth(on, 1, 8); L = streaks(X, Y_, U, V, t, s.seed, 6, .5, (.3, .36)); z = .55 * np.minimum(q, d / 2.4) + np.where(H > .8, .95, 1.05) * (L - .5) + 1.25 * H - .72 - .25 * fall      # hot where it leans ahead, behind it skins over in long streaks
+            g = np.where(z > .72, 's', np.where(z > .3, 'o', np.where(z > .12, 'r', np.where(z > .0, 'w', 'k')))); low = on & (~shift(on, 0, -1) | ~shift(on, 0, 1)); g = np.where(low, np.where(z > .75, 'o', np.where(z > .2, 'r', 'k')), g); g = np.where(on, g, ' ')
+            base = fl(y); px = cells(g, X, Y_); sc.flat(Cell({(a, base + dy): 'g' for a in {q[0] for q in px} for dy in range(-3, 4) if noise2((a + 2 * dy) // 5, dy // 2, s.seed) > .45 + .1 * abs(dy)}), 0, 0); sc.put(Cell({(a, b - base): v for (a, b), v in px.items()}, True), 0, base, shadow=False, z=2)
+            if s.i % 3 == 0 and not s.done: s.drops.add(s.x - f * wide * s.k.uniform(.2, 1.1), y + s.k.uniform(-.5, .5) * s.half, s.k.uniform(4, max(5, up)), s.k.uniform(.8, 1.6), f * .7, 0, -.3, .95)
+        s.done < 8 and [glow(sc, s.x + f * 3, y + q * s.half * .8, 9, 1 - .1 * s.done, s.seed, s.c) for q in (-.6, 0, .6)]
         for q in s.c.foes:
             if s.touch and up < 15 and q not in s.met and not q.hidden and abs(q.y - y) < s.half * .85 + 5 and (s.x + f * s.half * .35 - q.x) * f > -5 and s.done < 2: s.met.add(q); s.touch(q)

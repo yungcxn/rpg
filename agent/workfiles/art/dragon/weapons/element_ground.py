@@ -9,6 +9,10 @@ THINGS = {n: (tilts if n[:3] == 'sod' else turns)(sprite(p)) for n, p in dict(
     root='u......../wu....uu./.wu..uw../..wuuw.../...wu..../..wuuw.../.wu..wuu./.w.....wu/w........',
     post='..kk../.ksuk./ksuuwk/ksuuwk/ksuuwk/ksuuwkkkkkk/ksuuwkssuuuk/ksuuwkuuuww/ksuuwkkkkk/ksuuwk/ksuuwk/ksuuwk/ksuuwkkkk/ksuuwkssuk/ksuuwkuuwwk/ksuuwkkkk/ksuuwk/ksuuwk/.kuuwk/.kuwk./..kuk./..kwk./...k..',
     clod='..kkk./.kuuwk/kuuwwk/kuwwk./.kkk..').items()}
+THINGS.update({n: [turns(sprite(q), 40)[i % 40] for i in (0, 1, 2, 3, 3, 2, 1, 0, -1, -2, -2, -1)] for n, q in dict(      # turf as it is torn out: a thick head of grass, little earth under it
+    turf='...g...g..g....g../.g.gg.ggg.gg..gg.g/.ggggggglggggggggg/ggglgggggggglgggggg/kggggkggggkgggkggk/kukgkuukgkuukkukwk/.kuuukuuuwukuuwwk./..kuukuuwwukwwkk../...kkuwwkuwwkk..../....k.wk..kw.k..../......w...k.......',
+    tuft='..g..g.g../.gggggg.g/ggglggggg/kgggkgggk/kukgkuukk/.kuuwuwk./..kkwwk../...w.k...').items()})
+OFF = (('turf', 'tuft', 'tuft', 'stone', 'tuft'), ('turf', 'stone', 'tuft', 'turf', 'root', 'tuft', 'stone', 'turf'), ('post', 'turf', 'tuft', 'slab', 'turf', 'tuft', 'root', 'turf', 'stone', 'tuft', 'turf', 'tuft'))
 WHAT = (('sodlet', 'clod', 'sodlet'), ('sod', 'stone', 'root', 'sodlet', 'stone'), ('post', 'sod', 'slab', 'sod', 'root', 'stone', 'sodlet'))
 class Ground(Kit):
     SAYS = {'let go: a storm of fire goes off ahead': 'let go: the ground itself goes off ahead', 'at three it takes fire off his veins': 'at three it tears the ground up', 'fire from his rims: it stands as high as the view': 'it tears up more: it stands as high as the view',
@@ -23,8 +27,9 @@ class Ground(Kit):
         F, B = {}, {}; H = w.h * w.size * .8; R = w.r * 1.32 * w.size ** .7; L = s.L
         if not w.goal and w not in s.down: s.down.append(w); s.drops(w, H, R, t)
         for i in range(3 - L): thread(w, F, B, t, i + 1, lambda k: .5 + .5 * k, 1.1, .26)
+        if s.film == 'heavy_a' and w.vx > 1: s.off(w, F, B, H, R, t)
         eye = getattr(w, 'eye', 0); RR = lambda k: R * (.66 + .34 * math.sin(k * 2.4 + .2))
-        for near in (False, True):              # the earth itself: thin torn veils laid round a squat barrel, one sees through
+        for near in () if s.goes(w) else (False, True):              # the earth itself: thin torn veils laid round a squat barrel, one sees through
             X, U, K, A, Z = skin(w, t, RR, .42, .27, .3, near)
             if not len(X): continue
             q = A * 7; V = .62 * flow(q, K * 9 - t * .05, 7, 3) + .38 * flow(q * 3, K * 19, 21, 6); need = (.63, .575, .53)[L - 1] + (0 if near else .06) + .05 * K + .25 * np.clip((K - .74) / .26, 0, 1) + .5 * w.thin - .12 * np.clip(1 - K / .15, 0, 1)
@@ -39,7 +44,22 @@ class Ground(Kit):
         put2(sc, w, F, B)
         if w.goal: s.pit(w, sc, t, R)
     storm = whirl
+    def goes(s, w): return s.film == 'heavy_a' and (w.vx > 1 or hasattr(w, 'since'))
+    def off(s, w, F, B, H, R, t):               # let go it is torn apart: no wall of earth, every sod for itself with air round it, and behind each what crumbles off it on its way round
+        for i, (x, y, z, n, g, a, r, x0, k) in enumerate(s.parts(w, H, R, t)):
+            if n in ('post', 'stone', 'slab', 'root'): continue
+            long = (20 if n == 'turf' else 12) + 5 * s.L
+            for j in range(3, long):
+                b = a + j * 1.15 / max(9, r); u = j / long; h = (4.4 if n == 'turf' else 2.8) * (1 - u) * (.5 + .9 * soft(j * .7, i * 5 + t * .2, 3))
+                for e in range(-fl(h * .5), fl(h * .6) + 1):
+                    if soft(j * .9 - t * .3, e * 1.3 + i * 7, 9) > .27 + .42 * u: w.put(F, B, x0 + math.cos(b) * r, k * H * 1.05 + 3 - math.sin(b) * r * .3 - 3 - e - 3 * u, math.sin(b), 'g' if e > h * .3 and u < .6 else 'k' if e < -h * .3 else 'u' if e > 0 and z > 0 else 'w')
+    def parts(s, w, H, R, t):
+        w.since = getattr(w, 'since', t); W_ = OFF[s.L - 1]; wide = .8 + .4 * min(1, (t - w.since) / 26)
+        for i, n in enumerate(W_):
+            a = i * TAU * .382 + .4 * noise2(i, 6) - t * (.13 + .06 * noise2(i, 3)); k = (.1 + .86 * (i + .4) / len(W_)) * min(1, w.size * 1.1) + .04 * math.sin(t * .13 + i * 2); x, _ = w.axis(k); r = R * (.62 + .5 * k) * wide * (.8 + .5 * noise2(i, 8))
+            yield x + math.cos(a) * r, k * H * 1.05 + 4 - math.sin(a) * r * .3, math.sin(a), n, THINGS[n][int(t * (.16 + .1 * noise2(i, 5)) * (1 if i % 3 else -1) + i * 5) % 12], a, r, x, k
     def big(s, w, H, R, t):
+        if s.goes(w): yield from (q[:5] for q in s.parts(w, H, R, t)); return
         W_ = WHAT[s.L - 1]
         for i, n in enumerate(W_):
             v = .062 + .05 * noise2(i, 3); a = i * TAU / len(W_) * 1.02 + .5 * noise2(i, 6) - t * v * 1.5; k = (.2 + .68 * ((i * .618 + .5) % 1)) * min(1, w.size * 1.1) + .05 * math.sin(t * .11 + i * 2); x, _ = w.axis(k); r = R * s.reach(k) * (.86 + .24 * noise2(i, 8))

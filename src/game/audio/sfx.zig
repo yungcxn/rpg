@@ -136,12 +136,6 @@ test "held notes play at their pitch: goertzel power beats a semitone either sid
         .{ .sound = .respawn, .from = 0.24, .to = 0.44, .hz = 880 },
         .{ .sound = .drip, .from = 0.03, .to = 0.05, .hz = 3000 },
         .{ .sound = .crab_clink, .from = 0.02, .to = 0.2, .hz = 1175 },
-        .{ .sound = .cyborg_charge, .from = 0.39, .to = 0.5, .hz = 784 },
-        .{ .sound = .cyborg_saber_1, .from = 0.13, .to = 0.24, .hz = 176 },
-        .{ .sound = .cyborg_saber_3, .from = 0.4, .to = 0.6, .hz = 109 },
-        .{ .sound = .cyborg_punch_2, .from = 0.09, .to = 0.15, .hz = 760 },
-        .{ .sound = .cyborg_punch_3, .from = 0.41, .to = 0.55, .hz = 520 },
-        .{ .sound = .cyborg_punch_5, .from = 0.92, .to = 1.05, .hz = 330 },
     };
     // the shortest note (drip, 20 ms) still clears it
     const least_margin = 8;

@@ -68,7 +68,7 @@ class On(Wave):
         m = lambda i, k=3: noise2(i, t // k, s.seed); g = lambda a: stands(H, min(.6, s.bend), a * H, s.long, s.dip, -.35) * (1 - .45 * s.fall); up = max(0., min(1, s.rise) * (1 - 1.4 * s.fall))
         Q = list(px); U = np.array([dep.get(q, 0.) for q in Q]); X = np.array([q[0] for q in Q]) - s.slope * L * U; Y = -np.array([q[1] for q in Q]) - L * .5 * U; A, B = X / H, Y / H; ripe = min(1, s.rise * 1.2)
         run = vn((X + 1.7 * t) / 7. + 3 * U + s.seed, (Y + .42 * X - .2 * t) / 2.1 + 40); lick = vn((X - .4 * Y + .5 * t) / 2.6 + 70, (Y - 1.3 * t) / 6.5 + s.seed)      # tears along its run behind him, tears that climb in its foot and its face
-        tail = np.clip((-A - (.75 if s.inside else .5)) / 1.3, 0, 1); foot = np.clip((.34 - B) / .34, 0, 1) * (A > -1.6); gone = (run > 1.02 - .62 * tail - .16 * (A < -.4)) | (lick > 1.08 - .66 * foot) | ((B < .07) & (lick > .3))
+        tail = np.clip((-A - (.75 if s.inside else .5)) / 1.3, 0, 1); foot = np.clip((.34 - B) / .34, 0, 1) * (A > -1.6); gone = (run > 1.02 - .62 * tail - .16 * (A < -.4)) | (lick > 1.08 - .46 * foot) | ((B < .05) & (lick > .6))
         gone = gone if ripe > .5 else (run > .66) | (lick > .74)
         for i, q in enumerate(Q):
             if gone[i]: continue

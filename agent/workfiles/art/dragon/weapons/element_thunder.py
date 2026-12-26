@@ -2,7 +2,7 @@
 from element_kit import *
 class Thunder(Kit):
     SAYS = {'his breast: the third, and they burn': 'his breast: the third, and they strike', 'his breast on the third: now they burn': 'his breast on the third: now they strike', 'three blows gave him three, they burn': 'three blows gave him three, they strike'}
-    def __init__(s, L): super().__init__(L); s.B = []; s.last = 0; s.hot = ()
+    def __init__(s, L): super().__init__(L); s.B = []; s.last = -9; s.hot = ()
     def bank(s, D, Q, tall, seed, lit, tear=0., wet=1., hide=None):   # one heavy bank of storm cloud along Q (x, up, z), its front end first: many heads grown into each other, thick in the middle, run out thin, cut off flat below, rags of rain under it
         n = len(Q); L = []
         if n < 4: return
@@ -41,12 +41,12 @@ class Thunder(Kit):
             if z > 0 and (hide(x, y, z) < .5 or i % 2): continue
             for e in range(n if y > n else int(y)): (F if z > 0 else B)[fl(x - e * .45), fl(-y + e)] = 'b' if z > 0 or i % 7 == 0 else 'k' if i % 3 == 0 else 'n'
     def core(s, w, F, B, t):                    # what the banks turn round: one dark funnel, narrow at the ground and wide into the cloud, folds wound up it, its sides in rags
-        H = w.h * w.size; full = (.5, .36, .2)[s.L - 1] + .6 * w.thin
+        H = w.h * w.size; full = (.32, .27, .2)[s.L - 1] + .6 * w.thin
         for u in range(int(H * .97)):
-            k = u / H; x, y = w.axis(k); r = w.r * w.size ** .7 * (.16 + .62 * k ** 1.3 + .16 * max(0, 1 - k * 9)); x += 1.6 * math.sin(k * 9 - t * .4)
+            k = u / H; x, y = w.axis(k); r = w.r * w.size ** .7 * (.16 + .62 * k ** 1.3 + .16 * max(0, 1 - k * 9)) * min(1, (1 - k) * 4 + .2); x += 1.6 * math.sin(k * 9 - t * .4)
             for d in range(-fl(r + 2), fl(r + 2) + 1):
                 e = d / (r + .5); a = math.asin(max(-1, min(1, e))); g = soft((a - t * .42) * 3.2 + u * .42, u * .34, 5); h = soft(d * 1.2 - t * .8, u * .8 + t * .3, 8)
-                if h > full * .8 + .5 * max(0, abs(e) - .55) * 2 - .12: (F if g > .72 else B)[fl(x + d), -fl(y)] = 'b' if g > .72 and e < .3 else 'n' if g > .44 else 'k'
+                if h > full * .8 + 1.5 * max(0, abs(e) - .5) * (.5 + noise2(u // 2, t // 2, d > 0)) - .12: (F if g > .72 else B)[fl(x + d), -fl(y)] = 'b' if g > .7 and e < .4 and h > .62 and soft(u * 1.5 + d * .7, t * .6, 4) > .55 else 'n' if g > .5 and h > .3 + .3 * soft(u * 1.1, d * .5 - t * .5, 6) else 'k'
     def arc(s, p, q, life=2, fork=1): s.B.append([p, q, life, s.r.randrange(9999), fork])
     def whirl(s, w, sc, t):
         if w.size < .12 and not w.goal or w.thin > .93: return

@@ -7,7 +7,7 @@ RESTARM = {1: (4, -5), 2: (-14, -5), 3: (-18, -2)}  # bound: 1 across the belly,
 FAT = {1: (3.4, 2.8, .5), 2: (3.8, 3.6, 1.5), 3: (3.8, 3.8, 1.8)}         # upper arm, wrist, how the forearm swells
 PALM = {1: 2.4, 2: 3.5, 3: 4}; FINGER = {1: (2.6, 2.4, 0), 2: (4.4, 3.2, 1.8), 3: (5, 4, 4)}       # two joints and the claw
 SMALL = {1: 1, 2: .7, 3: .8}                        # how far it is drawn in while all turns are on
-HIDE = {1: 'uwwk', 2: 'nkkk', 3: 'ippn'}; CLAW = {1: 'o', 2: 'oo', 3: 'Ws'}; TONE = {1: 'Wsu', 2: 'sor', 3: 'Wip'}
+HIDE = {1: 'ouwk', 2: 'nkkk', 3: 'ippn'}; CLAW = {1: 'o', 2: 'oo', 3: 'Ws'}; TONE = {1: 'Wsu', 2: 'sor', 3: 'Wip'}
 class Q(Pose):
     """a pose with the animal in it. arm: where its palm is (as the fists: he stands, before the roll); spread 0 to 1.4 how far the
     fingers stand apart, curl degrees they bend in, wrist degrees the hand is bent, bow the side of the elbow, hold: his other
@@ -44,7 +44,7 @@ def wrap(d, v, tw, bare):                           # the cloth d px down the ar
     e = (d + v * 1.4) % tw
     if e < 1 and d > 1: return bare
     return 'w' if v < -.62 else 'e' if v > .4 and 1.2 < e < 2.6 else 'r'
-def ribbon(chain, w=4, phase=0, fork=8, tones='rwe'):        # cloth along points: it turns over (narrow where it does), light side, dark side, torn end
+def ribbon(chain, w=4, phase=0, fork=11, tones='rwe'):        # cloth along points: it turns over (narrow where it does), light side, dark side, torn end
     P_ = [chain[0]]
     for i, (a, b) in enumerate(zip(chain, chain[1:])):
         p0, p3 = chain[max(0, i - 1)], chain[min(len(chain) - 1, i + 2)]; n = max(1, round(math.dist(a, b) * 2))
@@ -52,16 +52,25 @@ def ribbon(chain, w=4, phase=0, fork=8, tones='rwe'):        # cloth along point
     px = {}; N = len(P_)
     if N < 3: return px
     fork = min(fork, N / 5)
-    for i, (x, y) in enumerate(P_):                 # flat bands: face, back, face, each cut slanting; the end in two rags of unlike length
+    for i, (x, y) in enumerate(P_):                 # a flat band, lit above, dark below, a slanting crease now and then, where it turns over it is thin; the end in two rags
         a, b = P_[max(0, i - 2)], P_[min(N - 1, i + 2)]; d = math.dist(a, b) or 1; nx, ny = (b[1] - a[1]) / d, -(b[0] - a[0]) / d
         if ny > 0: nx, ny = -nx, -ny
-        left = (N - 1 - i) / 2
+        left = (N - 1 - i) / 2; z = (i / 2 + phase * 3) % 17; h = w / 2 * min(1, .35 + abs(z - 13) * .28)
         for j in range(-round(w), round(w) + 1):
-            v = j / 2; z = (i / 2 + v * 1.1 + phase * 3) % 15 / 15; back = z > .62; pinch = min(abs(z - .62), z + .02, abs(1.02 - z)) * 15; h = w / 2 * min(1, .3 + pinch * .3)
-            if left < fork: e = (fork - left) / fork; v += (.9 if v > 0 else -.9) * e; ok = abs(v) > e * w * .3 and abs(v) < w / 2 + 1.4 * e and not (j < 0 and left < fork * .4)
-            else: ok = abs(v) <= h
-            if ok: px[math.floor(x + nx * v + .5), math.floor(y + ny * v + .5)] = tones[1] if back or v < -h * .5 else tones[2] if v > h * .4 and .08 < z < .26 and left > fork + 2 else tones[0]
-    return px
+            v = j / 2
+            if left < fork:
+                e = (fork - left) / fork
+                if j > 0 and left < fork * .25: continue
+                if abs(v) < .3 + e * .5 or abs(v) > h - e * w * .22: continue
+                v += (1.9 if v > 0 else -1.5) * e
+            elif abs(v) > h: continue
+            px[math.floor(x + nx * v + .5), math.floor(y + ny * v + .5)] = tones[1] if j / 2 < -h * .35 or abs((i / 2 + v * 1.2) % 8.5 - 4) < .5 else tones[0]
+    left = set(px); best = set()                    # no crumb beside it: the biggest piece alone
+    while left:
+        heap_ = [left.pop()]; one = set(heap_)
+        while heap_: x, y = heap_.pop(); near_ = {(x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1)} & left; left -= near_; one |= near_; heap_ += near_
+        best = max(best, one, key=len)
+    return {q_: px[q_] for q_ in best}
 class Tie(Gear):
     """its state this frame: loose turns, tail the loose end's points (in his px), awake 0 to 1, torn straps (b)"""
     def __init__(s, level): s.level = level; s.loose = 0; s.tail = None; s.t = 0; s.torn = 0; s.size = SMALL[level]
@@ -101,9 +110,9 @@ class Beast(Man):
         def cord(p, q_, k, w): c = (lerp(p[0], q_[0], k), lerp(p[1], q_[1], k)); d = math.dist(p, q_) or 1; nx, ny = -(q_[1] - p[1]) / d * w, (q_[0] - p[0]) / d * w; lay(flesh({}, (c[0] - nx, c[1] - ny), (c[0] + nx, c[1] + ny), 1.6, 1.6, 0, lambda u, v: 's' if u < w * 1.2 else 'u', cap=0))
         if cut > whole * .94: cord(e, h, .84, (w1 + 1) / 2)
         if L > 1 and cut > U: cord(sh, e, .72, (w0 + 1) / 2)
-        if p.dig: out = {q_: c for q_, c in out.items() if q_[1] <= h[1] - (abs(q_[0] - h[0]) > 4)}; lay = lambda x: None
+        if s.p.dig: out = {q_: c for q_, c in out.items() if q_[1] <= h[1] - (abs(q_[0] - h[0]) > 4)}
         else: s.paw(out, h, ang, L, bool(m))
-         s.cutat = (lerp(sh[0], e[0], cut / U), lerp(sh[1], e[1], cut / U)) if cut < U else (lerp(e[0], h[0], min(1, (cut - U) / F)), lerp(e[1], h[1], min(1, (cut - U) / F)))
+        s.cutat = (lerp(sh[0], e[0], cut / U), lerp(sh[1], e[1], cut / U)) if cut < U else (lerp(e[0], h[0], min(1, (cut - U) / F)), lerp(e[1], h[1], min(1, (cut - U) / F)))
         cap = {}; flesh(cap, (sh[0], sh[1]), (lerp(sh[0], e[0], .25), lerp(sh[1], e[1], .25)), w0 + 1.4, w0 + 1.2, 0, lambda u, v: 'y' if v > .5 else 'b' if v > -.4 else 'n', cap=1); lay(cap)
         return out
     def paw(s, out, h, ang, L, bare):
@@ -123,7 +132,7 @@ class Beast(Man):
         for x in range(-6, 7):
             for y in range(-6, 7):
                 if math.hypot(x, y) <= r: v = (-x * .5 - y) / r; k[math.floor(mid[0] + x + .5), math.floor(mid[1] + y + .5)] = skin(x + 3, v)
-        if L == 1: p = p.but(spread=p.spread * .3, curl=max(p.curl, 110))
+        if L == 1 and p.curl > 35: p = p.but(spread=p.spread * .3, curl=max(p.curl, 110))
         F = [(-46, 1), (0, 1.15), (44, 1)] if L == 2 else [(-60, .9), (-21, 1.1), (17, 1.15), (54, 1)] if L == 3 else [(-50, .9), (-15, 1.1), (18, 1), (48, .8)]
         th = (118 * flip, .75); order = [(th[0], th[1])] + [(o * flip, l) for o, l in F]
         if L == 2: T = 'kkkk'; lay = out.update; skin = lambda u, v: 'n' if v > .45 else 'k'
@@ -147,7 +156,7 @@ class Bound(Him):
         while len(s.rope) < n: q_ = s.rope[-1] if s.rope else [*a, *a]; s.rope.append([q_[0] - s.f * 1.5, q_[1], q_[0] - s.f * 1.5, q_[1]])
         del s.rope[n:]
         for i, r in enumerate(s.rope):               # it falls, drags in the air, whips behind what it hangs on
-            vx, vu = (r[0] - r[2]) * .86, (r[1] - r[3]) * .86; r[2], r[3] = r[0], r[1]; r[0] += vx + s.f * s.gust[0] - s.f * .34 + .2 * math.sin(s.c.t * .23 - i * .9); r[1] += vu - .03 + .2 * math.sin(s.c.t * .19 - i * .7) + s.gust[1]
+            vx, vu = (r[0] - r[2]) * .86, (r[1] - r[3]) * .86; r[2], r[3] = r[0], r[1]; r[0] += vx + s.f * s.gust[0] - s.f * .42 + .2 * math.sin(s.c.t * .23 - i * .9); r[1] += vu - .03 + .2 * math.sin(s.c.t * .19 - i * .7) + s.gust[1]
         for _ in range(6):
             px_ = a
             for r in s.rope: d = math.dist(px_, r[:2]) or .1; k = seg / d if d > seg else 1; r[0], r[1] = px_[0] + (r[0] - px_[0]) * k, max(px_[1] + (r[1] - px_[1]) * k, 0); px_ = r[:2]
@@ -170,7 +179,7 @@ def rake(W, L, t):                                  # the smear of the animal: t
             px[round(S[i][0] + nx * j / 2), round(-(S[i][1] + nu * j / 2))] = T[0] if k > .62 and c < .55 else T[1] if k > .34 else T[2]
     return px
 def rend(c, x, y, up, ang, L, size=1.0, n=7):       # where it lands. 1 soot knocked out of it | 2 cracks run out, hot | 3 a crest of thorns stands up along the blow
-    t0 = c.t; r = random.Random(c.t + round(x)); S = [(o + r.uniform(-7, 7), r.uniform(.75, 1.2), r.uniform(-1, 1)) for o in {1: (-88, -40, 6, 48, 100), 2: (-84, -36, 4, 42, 96, 172), 3: (-62, -40, -20, -1, 17, 37, 60)}[L]]
+    t0 = c.t; r = random.Random(c.t + round(x)); S = [(o + r.uniform(-7, 7), r.uniform(.75, 1.2), r.uniform(-1, 1)) for o in {1: (-88, -40, 6, 48, 100), 2: (-88, -40, 2, 42, 92), 3: (-62, -40, -20, -1, 17, 37, 60)}[L]]
     def d(sc, t):
         k = t - t0
         if k >= n: return
@@ -202,11 +211,10 @@ def breath(c, me, L):                               # what comes off it while it
     if L == 1: c.bit(x, me.y, u, random.uniform(-.3, .3), 0, -.1, .02, 24, 'ybn', shape='flake', glow=False)
     elif L == 2: c.rise_('Wsoorw', x, me.y, u, 1, 1, .8, 20, shape='dot')
     else: c.puff(x, me.y, u + 1, 3.2, 'ippn', 13, vu=.55, vx=-me.f * .5, z=.4)
-def shred(seed=0, l=17, w=5):                       # a piece of the cloth on the ground: two tones, torn at both ends, a fold across it
-    r = random.Random(seed); px = {}
-    for i in range(l):
-        y = round(1.6 * math.sin(i * .42 + seed)); a, b = (r.randint(0, 2), r.randint(0, 2)) if i in (0, 1, l - 1, l - 2) else (0, 0)
-        for j in range(a, w - 1 - b): px[i - l // 2, y + j - 2] = 'w' if j >= 3 - (i % 7 > 4) or i % 8 == 5 else 'e' if j == 0 and i % 5 < 2 else 'r'
+def shred(seed=0, w=3.4):                           # a length of the cloth on the ground, folded over itself twice, its end torn
+    px = {}
+    for a, b in (((-11, -2), (7, -3)), ((7, -3), (-4, 1)), ((-4, 1), (12, 2))): g = {}; bone(g, a, b, w, w, 'rrw'); px.update(ink(g))
+    for q_ in ((12, 2), (13, 3), (12, 3), (13, 1), (-12, -1), (-11, -2), (-12, -3)): px.pop(q_, 0)
     return px
 class Risen(Beast):
     """the animal without him: it stands out of the ground at (0, 0), up px high, bent toward lean"""
@@ -223,26 +231,23 @@ def hole(w=9, seed=0):                              # torn open turf seen from a
             elif k < 1.12: px[x, y] = 'u' if (x * 7 + y * 3 + seed) % 5 < 3 else 'w'
             elif k < 1.3 and (x + y * 2 + seed) % 3: px[x, y] = 'g'
     return px
-def furrow(n, L, seed=0):                           # the turf it lifts on its way: slabs that stand up in pairs, higher at its head; 2 glows between them, 3 thorns through it
-    r = random.Random(seed); px = {}
-    for x in range(-2, n + 1): [px.__setitem__((x, j), 'k' if abs(j) < 1 else 'w') for j in (-1, 0, 1)]
-    if L == 2: px.update({(x, (x // 3) % 2): 'o' if x % 5 else 's' for x in range(-1, n)})
-    for i, x in enumerate(range(0, n, 5)):
-        k = (i + 1) / (n / 5); h = round(2 + 4 * k * r.uniform(.7, 1.1))
-        for side in (-1, 1):
-            for j in range(h):
-                for q_ in range(4 - (j > h - 2)): px[x + q_ + side * 0 + j // 2, side * 1 + (1 if side > 0 else 0) - j] = ('l' if j >= h - 1 else 'u' if q_ < 2 else 'w') if side < 0 else ('g' if j >= h - 1 else 'u' if q_ < 3 else 'w')
-        if L == 3 and i % 2: px.update(ink(spike({}, (x + 2, -1), -70, 6 + 4 * k, 3, 'pn')))
+def furrow(n, L, seed=0):                           # the turf it lifts on its way: torn slabs lean on one another, higher at its head; 2 glows under them, 3 thorns through them
+    r = random.Random(seed); px = {(x, j): 'k' if abs(j) < 1 else 'w' for x in range(-2, n + 1) for j in (-1, 0, 1) if j < 1 or x % 7 > 1}
+    if L == 2: px.update({(x, 1): 's' if x % 6 < 2 else 'o' for x in range(-1, n) if x % 9 < 6})
+    x = 0
+    while x < n - 2:
+        k = x / max(20, n); w = r.randint(4, 7); h = round(2 + 5 * k + r.uniform(0, 1.6)); s_ = r.choice((-1, 1, 1)); g = {}
+        for j in range(h):
+            for i in range(w - (j > h - 2) - (j > h - 1)): g[x + i + j * s_ // 2, -j] = 'l' if j == h - 1 else 'g' if j == h - 2 and i % 3 else 'u' if i < w * .6 else 'w'
+        px.update(ink(g)); x += w - 1
+        if L == 3: px.update(ink(spike({}, (x, -1), -62 - r.random() * 25, 8 + 6 * k, 3.2, 'pn')))
     return px
-def shedding(L, k, seed=0):                         # what the arm throws off when it is stopped: its hide flies on, three hooks behind one another, torn open from the tail
-    px = {}; S = {1: .7, 2: 1, 3: 1.25}[L]; T = {1: 'Wyn', 2: 'sok', 3: 'Wip'}[L]; gone = max(0, k - .55) / .45
-    for n, (dx, dy, l) in enumerate(((-9, 5, 13), (-4, -6, 15), (3, 0, 18))):
-        g = {}; l *= S
-        for i in range(round(l * 2) + 1):
-            e = i / (l * 2)
-            if e < gone * 1.05: continue
-            x = dx * S - l + i / 2 + l * .5; y = dy * S + (dy or 1) / abs(dy or 1) * (-4.5 * S * e * e) ; h = 2.7 * S * math.sin(math.pi * min(1, e * .75 + .1)) * (1 if e < .8 else (1 - e) * 5)
-            for j in range(-round(h * 2), round(h * 2) + 1):
-                v = j / 2 / max(.4, h); g[round(x), round(y + j / 2)] = T[0] if e > .62 and abs(v) < .5 else T[1] if e > .3 and v < .7 else T[2]
-        px.update(ink(g))
+def shedding(L, k, n):                              # what the arm throws off when it is stopped: thorns of its hide, one a loose turn, the outer ones fall first
+    px = {}; S = {1: .8, 2: 1, 3: 1.25}[L]; T = {1: ('y', 'n', 'W'), 2: ('o', 'k', 's'), 3: ('i', 'p', 'W')}[L]
+    for m in sorted(range(n), key=lambda m: -abs(m - (n - 1) / 2)):
+        j = m - (n - 1) / 2; f = 1 - abs(j) / n * .5; gone = max(0, k - f * .75) / .22
+        if gone >= 1: continue
+        x, y = -abs(j) * 5.5 * S + (m % 2) * 2, j * (4.6 + k * 1.6) * S + gone * 4; a = math.radians(j * 7 + (m % 2) * 3); u, v = math.cos(a), math.sin(a); l = (9 + 2 * (m % 2)) * S; g = {}
+        bk = (x - u * l * .8 * (1 - gone), y - v * l * .8 * (1 - gone)); tip = (x + u * l, y + v * l)
+        flesh(g, bk, (x, y), .8, 3.3 * S, 0, lambda q_, c: T[1], cap=0); flesh(g, (x, y), tip, 3.3 * S, .6, 0, lambda q_, c: T[2] if q_ > l * .6 else T[0] if c > -.2 else T[1], cap=0); px.update(ink(g))
     return px

@@ -3,9 +3,10 @@ from magma_melt import *
 from red import crv, lay, leaf, mass as bodymass
 import red
 from magma_hide import *
+from magma_mane import Mane
 class Melted(Dragon):
     """him with the melt of a set. full 1 .. 0: how much of it is on him; hot 0 .. 1: brighter (before a blow)"""
-    def __init__(s, c, x, y, level, set_, dir='right', rest=None): s.lamps = []; s.set, s.full, s.heat, s.falls, s.hair = set_, 1., 0., Falls(c, s) if set_ == 'c' else None, None; super().__init__(c, x, y, level, dir, rest); s.part('head', mouth) if set_ == 'a' else None; set_ == 'a' and [s.part(n, lambda px, q, p, w=w: q.side == w and throat(px, q, p)) for n, w in (('arm', True), ('body', False))]; s.hair = Hair(c, s) if set_ == 'b' else None; s.drip = Spray(c, 2.6); s.wet = True
+    def __init__(s, c, x, y, level, set_, dir='right', rest=None): s.lamps = []; s.set, s.full, s.heat, s.falls, s.hair = set_, 1., 0., Falls(c, s) if set_ == 'c' else None, None; super().__init__(c, x, y, level, dir, rest); s.part('head', mouth) if set_ == 'a' else None; set_ == 'a' and [s.part(n, lambda px, q, p, w=w: q.side == w and throat(px, q, p)) for n, w in (('arm', True), ('body', False))]; s.hair = Mane(c, s) if set_ == 'b' else None; s.drip = Spray(c, 2.6); s.wet = True
     def cell(s):
         old = red.wing, red.mane_side; L = s.level; me = s
         if s.set == 'c': red.wing = lambda *k, s=1, **w: me.falls.wing(*k, s_=s, **w)

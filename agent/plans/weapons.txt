@@ -73,8 +73,10 @@ was the session's own guess.
 
 IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, taken from tree_base;
   merge.py there puts it onto main three ways, dry without --write, only with the code seat;
-  tree_hedge is the Hedgecutter alone, green, frozen 12-26: it merges first (merge.py as it is), the
+  tree_hedge is the Hedgecutter alone, frozen 12-26: it merges first (merge.py as it is), the
   Bridgebreaker in tree after it: COPY=tree BASE=tree_hedge merge.py)
+- a copy is green only by scratch/weapons/full.sh <tree|tree_hedge>, every quick test, 4 min: go.sh
+  runs one part's tests, and on 12-26 that hid 22 red ones behind an old compile error.
 - a picked clip is the spec (picks/weapon-<name>-<move>.png, 80 frames a row, 176x122, a frame is 2
   ticks; levels _1 _2 _3), its drawing is code: workfiles/art/weapons/<name>.py. Its bodies are
   the game's own frames, the weapon is a rule (hand, degrees, state in, px out). So nothing is

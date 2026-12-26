@@ -88,7 +88,7 @@ pub const Burst = struct {
 pub const burst_ticks = 92;
 
 /// the lash in the air: where its end lands
-pub const Whip = struct {
+const Whip = struct {
     live: bool = false,
     move: combat.Move = .light1,
     level: u2 = 1,

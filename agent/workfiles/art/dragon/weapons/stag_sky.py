@@ -78,9 +78,10 @@ def falls(c, me, big, L, host=None):
         if t - t0 < 3 and F in c.ink: kind, T, *q = c.ink[F]; c.ink[F] = (kind, set(T) - set(body(me)), *q)
         if t - t0 < 24 and me.dir == 'down': sc.put(me.cell(), me.x, me.y, lift=R(me.m['lift']), shadow=False, z=y - me.y + 22)
     c.each.append(fix); return U
-def cools(c, me):                                   # till the grass has it back
+def cools(c, me, home=None, late=0):                   # till the grass has it back
     yield from me.settle(9)
-    while c.t - c.fell < 25: yield
+    if home: yield from me.turn(home)
+    while c.t - c.fell < 31 + late: yield
 def let_go(c, me, big, L, host=None, word='the great bolt', hit=lambda U: None):
     big.dark = 2; big.hold = True; yield from wait(8); big.hold = False; let('heavy'); me.smear_on(); yield from me.play(pose(me, 'earth', 3, 0, 'into', head=(8, 5), chest=(4, 4))); me.smear_off(); say(word); U = falls(c, me, big, L, host); big.st = 0; hit(U)
     for f in U:

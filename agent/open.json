@@ -430,7 +430,7 @@
         {
           "id": "cyborg-old-releases",
           "title": "cyborg: the old charge, cannon and punch releases out once the buster has its own set",
-          "state": "running",
+          "state": "done",
           "notes": [
             "out in the copy scratch/cyborg4/tree 12-26 (base tree_base), test-quick green",
             "seat after zombie, all agreed: change/merge.py go, full gate, message pirate and player"
@@ -900,9 +900,9 @@
           "title": "cyborg levels: violet furnace 2 and 3 in every strip, all facings, up drawn new",
           "state": "running",
           "notes": [
-            "2 and 3 drawn: workfiles/art/cyborg/levels, 26 pngs; again: cyborg4/change/arms_lv.sh",
-            "next in a copy: cyborg_pack as the wolf's in tool/bodies.zig Forms, idle to hurt with it",
-            "hands, necks are level 1's at every level (px bodies checks); punch's sleeve: attacks"
+            "in game in the copy cyborg4/worn/tree (base beside it): worn_pack.zig, look.zig, chassis",
+            "left: tests green, seen in game (ctl chassis 2), the change's loose arm (view change.zig)",
+            "redraw: cyborg4/change/arms_lv.sh, then workfiles/art/cyborg/levels.py into assets worn"
           ]
         },
         {
@@ -918,7 +918,8 @@
           "title": "cyborg levels: every attack fits the body worn: muzzle, fist, blade root, colours",
           "state": "idea",
           "notes": [
-            "all weapons of cyborg-weapons-page-2, light, heavy, holds, each at body level 1, 2, 3",
+            "first: ten base_sheet.pixel in view/form/cyborg read level 1's body: one reader by level",
+            "all weapons, light, heavy, holds at body 1, 2, 3; muzzle, fist, blade root, punch's sleeve",
             "the rockets' fins and the two pipes share his back: place both"
           ]
         },
@@ -1499,7 +1500,7 @@
           "state": "running",
           "notes": [
             "2 4 5 three sets each; 3 two elements a weapon, films equal by script; 11 three lights",
-            "1 6 7 8 9: his named change on the pick, before beside it; critic, then a fix"
+            "all ten drawn whole; left: small fixes in 7, naming test, one critic, motion"
           ]
         },
         {
@@ -1572,7 +1573,8 @@
           "title": "fighter: wave 1: limbs, tied arm, sleeves, cup: two sets each, levels 1 2 3",
           "state": "running",
           "notes": [
-            "brief: scratch/fighter/brief.txt; shapes, naming test, clips, critic, fix"
+            "shapes done and looked at: scratch/fighter/shapes-notes.txt; next: naming test",
+            "then clips by fresh artists (scratch/fighter/brief.txt), critic, fix"
           ]
         },
         {
@@ -1962,21 +1964,30 @@
           "state": "running",
           "notes": [
             "in a copy, scratch/zombie/shovel_tree; perf bless zombie_sword, _shovel: quiet machine",
-            "main of 12-26 19:00 is in it (shovel_sync.py); open: suite, seat, gate, goldens"
+            "suite and goldens green there 12-26 19:42; open: the seat, after pirate; then the gate"
           ]
         },
         {
           "id": "forms-field-blink",
           "title": "forms: what werewolf and vampire leave on the field blinks away with them when hurt",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "seen 12-26 on the zombie, mended there: view/form.zig add_field, drawn while he blinks",
-            "wolf marks, hounds, graves, vampire talons, pirate's pool still sit in add: move them over"
+            "built in scratch/zombie/shovel_tree with its test, goes into main with the shovel"
+          ]
+        },
+        {
+          "id": "zombie-screen-game",
+          "title": "zombie: the old screen in game: swung on its cable, someone comes out of its glass",
+          "state": "running",
+          "notes": [
+            "built in a copy, scratch/zombie/screen_tree, on top of the shovel's",
+            "looks: picks/zombie-screen-*; what is exported: plans/form-zombie.txt the screen",
+            "rules and run are in, 93 of 95 tests; next: who stands close, then the view (handoff)"
           ]
         },
         {
           "id": "zombie-weapons-game",
-          "title": "zombie: the other seven weapons in game, one after the other, the screen next",
+          "title": "zombie: the last six weapons in game, one after the other, the arm next",
           "state": "ready",
           "notes": [
             "needs the code seat; a step of its own for each as it starts",
@@ -2441,7 +2452,7 @@
           "notes": [
             "spec: art/pirate/feather.py, picks pirate-coin-*; x-mark-parts: pile and stamp",
             "volley: every full X on a mob awake, no cap; all drawn: scratch/pirate/next/pistol/",
-            "12-26: whole in cutlass_game/join/tree, the saber's light mended there; left: merge, gate"
+            "12-26: whole with the captain on main in scratch/pirate/both/tree; left: into main, gate"
           ]
         },
         {
@@ -2451,7 +2462,7 @@
           "notes": [
             "spec: art/pirate/captain.py, picks pirate-captain-*",
             "all drawn: scratch/pirate/next/captain/; the arm up and down the field needs its curl",
-            "12-26: whole, looked at (night, sand, water) in captain_game/join/tree; left: time, merge"
+            "12-26: whole with the cutlass on main in scratch/pirate/both/tree; left: into main, gate"
           ]
         },
         {
@@ -2461,6 +2472,16 @@
           "notes": [
             "seen 12-26: the gun's cracks lie on the lake; look at each at tp 425 177, facing right",
             "the captain has the way: captain/torn_pen.zig and Wet.is_over_water"
+          ]
+        },
+        {
+          "id": "pirate-captain-time",
+          "title": "pirate: the captain's third salvo drawn within 200 us, 265 now, worst 345",
+          "state": "ready",
+          "notes": [
+            "played: median 80 to 100, worst 300; how measured: captain_game/fast/report.txt",
+            "levers: arms, flames, marks kept from tick to tick; torn turf by rows (Turf.zig)",
+            "no water in view: no px asked for it (torn_pen), about 10 us"
           ]
         },
         {
@@ -2599,7 +2620,7 @@
           "state": "running",
           "notes": [
             "in the copy 12-26: rules, blade, marks, stone, sounds, four sides filmed; not in main",
-            "copy green; left: merge (seat: zombie, cyborg, pirate, we), gate; sounds unheard",
+            "not green: 22 game tests red in tree_hedge (full.sh), then merge, gate; sounds unheard",
             "picks/weapon-hedgecutter-*; plans/weapons.txt IN GAME says what is where"
           ]
         },
@@ -2609,7 +2630,7 @@
           "state": "running",
           "notes": [
             "in the copy 12-26: beam, moves, hits, ground, every facing, filmed; not in main",
-            "left: its sounds, tests, goldens; plans/weapons.txt IN GAME Bridgebreaker",
+            "left: its sounds, red tests (full.sh tree), goldens; plans/weapons.txt IN GAME",
             "picks/weapon-bridgebreaker-*; no blocking; the beam bends by its own weight"
           ]
         },

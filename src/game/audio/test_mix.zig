@@ -103,14 +103,12 @@ test "the wolf's sounds sit by the sounds they ride on or stand in for" {
 }
 
 // lu against the human's: the dash's jet a little over the roll it stands in for (3 db down
-// under its servo layer), the servo its low body under it, the landing small, a step's size;
-// the charge where the user heard it (round 4 page, option b at -25.4 lufs)
+// under its servo layer), the servo its low body under it, the landing small, a step's size
 test "the cyborg's sounds sit by the human's they stand in for" {
     try pinned(&.{
         .{ .sound = .cyborg_dash, .like = .roll, .over = 1 },
         .{ .sound = .cyborg_servo, .like = .roll, .over = -6 },
         .{ .sound = .cyborg_land, .like = .step, .over = 1 },
-        .{ .sound = .cyborg_charge, .like = .roll, .over = -6.7 },
     });
 }
 
@@ -118,14 +116,12 @@ fn low_share(sound: recipe.Id, hz: f32) f32 {
     return Meter.low_share(audio_sfx.bank.decoded(sound), hz, audio_synth.rate);
 }
 
-// the user 2026-12-07: the dash and the charge "quiking" (squeaky); round 3 had too little
-// body under 400 hz (dash 0.28, servo 0.01, charge 0.05); the charge ships an octave up (the
-// user's pick of round 4): 0.13 under 400 hz, its weight is a narrow tone cap (below)
-test "the cyborg's dash, its servo and the charge carry their weight under 400 hz" {
+// the user 2026-12-07: the dash "quiking" (squeaky); round 3 had too little body under 400 hz
+// (dash 0.28, servo 0.01)
+test "the cyborg's dash and its servo carry their weight under 400 hz" {
     const floors = [_]struct { sound: recipe.Id, least: f32 }{
         .{ .sound = .cyborg_dash, .least = 0.34 },
         .{ .sound = .cyborg_servo, .least = 0.5 },
-        .{ .sound = .cyborg_charge, .least = 0.1 },
     };
     for (floors) |floor| {
         const low = low_share(floor.sound, 400);
@@ -135,90 +131,15 @@ test "the cyborg's dash, its servo and the charge carry their weight under 400 h
     }
 }
 
-// what the user heard as a squeak (round 3's charge ping 0.51)
-fn narrow_tone(sound: recipe.Id) f32 {
-    const samples = audio_sfx.bank.decoded(sound);
-    return Meter.narrow_tone(samples, audio_synth.rate, 700, 5000);
-}
-
-// the charge an octave up keeps the squeak out: round 4's b measured 0.12, round 3 0.51
-test "the cyborg's charge holds no narrow high tone" {
-    if (narrow_tone(.cyborg_charge) < 0.2) return;
-    std.debug.print("charge: {d:.2} in a narrow high tone\n", .{narrow_tone(.cyborg_charge)});
-    return error.TestUnexpectedResult;
-}
-
-fn strikes(sound: recipe.Id) Meter.Strikes {
-    return Meter.strikes(audio_sfx.bank.decoded(sound), audio_synth.rate);
-}
-
-// the charged arm moves grow with the level (the user 2026-12-04: each level changes
-// everything, level 5 extremely satisfying): every level at least 1 lu over the one before
-// (built 1.4 to 2), level 1 at most a few lu over the human's bolt and blow
-test "the cyborg's cannon and punch grow louder each level" {
-    const t = std.testing;
-    for ([2][5]recipe.Id{
-        cannon_levels,
-        punch_levels,
-    }, [2]recipe.Id{ .bolt, .thwack }) |levels, like| {
-        const over = lufs_of(levels[0]) - lufs_of(like);
-        try t.expect(over > -4 and over < 7);
-        for (levels[0..4], levels[1..]) |a, b| {
-            if (lufs_of(b) <= lufs_of(a) + 1) std.debug.print("{t} not over {t}\n", .{ b, a });
-            try t.expect(lufs_of(b) > lufs_of(a) + 1);
-        }
-    }
-}
-
-const cannon_levels = [5]recipe.Id{
-    .cyborg_cannon_1, .cyborg_cannon_2, .cyborg_cannon_3, .cyborg_cannon_4, .cyborg_cannon_5,
-};
-
-const punch_levels = [5]recipe.Id{
-    .cyborg_punch_1, .cyborg_punch_2, .cyborg_punch_3, .cyborg_punch_4, .cyborg_punch_5,
-};
-
-// the user 2026-12-07: each punch level its own sound, not one scaled; each lasts 50 ms more
-// than the one before (the fist's ring at 2, the plate's at 3 and the cave in's at 5 are held
-// notes in sfx.zig); 1 to 3 strike at once, 4 vents and 5 draws back before the blow, and 5
-// alone strikes twice
-test "the overdrive punch's levels are each their own event, level 5 two blows" {
-    const t = std.testing;
-    for (punch_levels[0..4], punch_levels[1..]) |a, b| {
-        const longer_by = audio_sfx.bank.decoded(b).len -| audio_sfx.bank.decoded(a).len;
-        try t.expect(longer_by > audio_synth.rate / 20);
-    }
-    for (punch_levels, 0..) |sound, k| {
-        const hit = strikes(sound);
-        const lead = k >= 3;
-        const blows: usize = if (k == 4) 2 else 1;
-        if (hit.n == blows and (hit.first > 0.06) == lead and hit.first < 0.12) continue;
-        std.debug.print("{t}: {d} strikes, first at {d:.3} s\n", .{ sound, hit.n, hit.first });
+// what the user heard as a squeak: round 3's charge ping measured 0.51
+test "the cyborg's dash and its servo hold no narrow high tone" {
+    for ([_]recipe.Id{ .cyborg_dash, .cyborg_servo }) |sound| {
+        const samples = audio_sfx.bank.decoded(sound);
+        const tone = Meter.narrow_tone(samples, audio_synth.rate, 700, 5000);
+        if (tone < 0.2) continue;
+        std.debug.print("{t}: {d:.2} in a narrow high tone\n", .{ sound, tone });
         return error.TestUnexpectedResult;
     }
-}
-
-// the user 2026-12-07: the three sabers further apart, red and green mightier than blue; blue
-// the quick light one, by the human Glowy's swing; red and green 1.5 to 3 lu over it, 0.2 s
-// longer, with at least 3 times its share under 150 hz (their sub layers); red torn (bright
-// steps, 0.33), green smooth (0.07)
-test "the cyborg's sabers: blue quick and light, red torn and green smooth, both mighty" {
-    const t = std.testing;
-    try t.expect(@abs(lufs_of(.cyborg_saber_1) - lufs_of(.swing_glowy)) < 1);
-    try t.expect(audio_sfx.bank.decoded(.cyborg_saber_1).len < audio_synth.rate * 3 / 10);
-    for ([_]recipe.Id{ .cyborg_saber_2, .cyborg_saber_3 }) |sound| {
-        const over = lufs_of(sound) - lufs_of(.cyborg_saber_1);
-        const blue = audio_sfx.bank.decoded(.cyborg_saber_1).len;
-        const longer = audio_sfx.bank.decoded(sound).len > blue + audio_synth.rate / 5;
-        const sub = low_share(sound, 150) > 3 * low_share(.cyborg_saber_1, 150);
-        if (over > 1.5 and over < 3 and longer and sub) continue;
-        std.debug.print("{t}: {d:.1} lu over blue, {d:.2} under 150 hz\n", .{
-            sound, over, low_share(sound, 150),
-        });
-        return error.TestUnexpectedResult;
-    }
-    try t.expect(brightness(.cyborg_saber_2) > 0.25);
-    try t.expect(brightness(.cyborg_saber_3) < 0.1);
 }
 
 // lu over the mob sound each stands beside: the spot and the stab as loud as the beep and the

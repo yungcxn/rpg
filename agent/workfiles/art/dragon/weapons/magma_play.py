@@ -22,12 +22,12 @@ def fixed(f, x, y, v=.9): f.speed = v; f.way = lambda: (x, y)
 def shut(px, q, p):                                 # the wings closed round him like a cloak: arm and claw before the breast, the fingers run from there down to the grass on the outside, black skin hangs between them; horns and snout stand over it
     me = q.me; k = getattr(me, 'closed', 0.)
     if k <= .02 or not q.side: return
-    sx, sy = p.trunk[-1][0] - 6, p.trunk[-1][1] - 5; crk = getattr(me, 'cracks', 0.); W = (lerp(sx - 9, sx + 12, k), lerp(sy - 10, sy - 2, k)); g = {}; T = [(lerp(-25, a, k), b) for a, b in ((-25, -4), (-15, .5), (-3, 1), (8, .5), (18, -3))]; way = lambda T_, u, i: (W[0] + (T_[0] - W[0]) * u ** (1.25 - .12 * i), W[1] + (T_[1] - W[1]) * u ** (.62 + .16 * i) - (3.5 - i) * math.sin(u * math.pi) * (i < 3))
+    sx, sy = p.trunk[-1][0] - 6, p.trunk[-1][1] - 5; crk = 1.25 + .6 * getattr(me, 'cracks', 0.); W = (lerp(sx - 9, sx + 12, k), lerp(sy - 10, sy - 2, k)); g = {}; T = [(lerp(-25, a, k), b) for a, b in ((-25, -4), (-15, .5), (-3, 1), (8, .5), (18, -3))]; way = lambda T_, u, i: (W[0] + (T_[0] - W[0]) * u ** (1.25 - .12 * i), W[1] + (T_[1] - W[1]) * u ** (.62 + .16 * i) - (3.5 - i) * math.sin(u * math.pi) * (i < 3))
     F = [[way(t_, j / 9, i) for j in range(10)] for i, t_ in enumerate(T)]
     for i, (A, C) in enumerate(zip(F, F[1:])):      # skin from finger to finger, its hem hangs in a bow
         m = ((A[-1][0] + C[-1][0]) / 2, (A[-1][1] + C[-1][1]) / 2 - 3.2)
         for c in red.poly([*A, m, *C[::-1]], 'x'):
-            n = float(nz(np.array(c[0] * .24 + 3), np.array(c[1] * .17))); m_ = float(nz(np.array(c[0] * .13 + 40), np.array(c[1] * .3))); d = abs(n - .5); live = m_ > .6 - .32 * crk
+            n = float(nz(np.array(c[0] * .24 + 3), np.array(c[1] * .17))); m_ = float(nz(np.array(c[0] * .13 + 40), np.array(c[1] * .3))); d = abs(n - .5); live = m_ > .66 - .3 * crk
             g[c] = 's' if d < .05 * crk and live else 'o' if d < .085 * crk and live else 'r' if d < .13 * crk and live else 'w' if noise2(c[0] // 2, c[1] // 3, i) > .86 else 'k'
     for c in [c for c in g if any((c[0] + a, c[1] + b) not in g for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]: g[c] = 'k'
     for i, A in list(enumerate(F))[::-1]: lay(g, bodymass([(x, y, 1.5 - .9 * j / 9) for j, (x, y) in enumerate(A)], 'rwk', (.0, -.8), 8))
@@ -62,13 +62,13 @@ def creep(c, p, x0, x1, y, foes=(), step=3):        # level 3: the lake goes on 
 def lane(c, p, x0, x1, y, L, run, up=17, dn=16): return Ridge(c, x0, x1, y - up, 10, 2 + c.t % 5, 0, p, 1, run), None if L == 1 else Ridge(c, x0 + 3, x1 + 2, y + dn, 10, 7, 3, p, -1, run)
 
 def meet(c, s, p, A, D_, x0, x1, y, L, foes=()):    # both ridges give their melt: a low wave out of each, one comes to lie behind the foes and one before them, they stand in it to the breast; one crown goes up behind them
-    far = 0 if L < 3 else 8; A.zip = far / (A.x1 - A.x0); A.rise(fl(y - A.y - 3), 5, 6, 1 + far)
-    if D_: D_.zip = A.zip; D_.rise(fl(D_.y - y - 2), 4, 6, 1 + far)
+    far = 0 if L < 3 else 8; A.zip = far / (A.x1 - A.x0); A.rise(fl(y - A.y - (3 if L < 3 else 9)), 5, 6, 1 + far)
+    if D_: D_.zip = A.zip; D_.rise(fl(D_.y - y - (2 if L < 3 else 8)), 4 if L < 3 else 2, 6, 1 + far)
     yield from wait(6)
-    def got(f): yield from wait(fl(A.zip * max(0, f.x - A.x0))); f.vx = f.vy = 0; f.hit(0, 0, 0, 40); f.sink = 5; f.coat = .6
+    def got(f): yield from wait(fl(A.zip * max(0, f.x - A.x0))); f.vx = f.vy = 0; f.hit(0, 0, 0, 40); f.sink = 5 if L < 3 else 4; f.coat = .6
     for f in foes: c.go(got(f))
     m = (x0 + x1) / 2; n = max(3, fl((x1 - x0) / 13))
-    for i in range(n + 1): u = i / n; p.pour(lerp(x0 + 5, x1 - 5, u) + s.rnd.uniform(-2, 2), y - 3 + (-1) ** i * 4 * (i not in (0, n)), s.rnd.uniform(14, 16) * (1 - .6 * abs(u - .5)), 3 * (i in (0, n)), grow=2, wait=fl(far * u), life=84, way=180 * (i == 0), wide=120)
+    for i in range(n + 1): u = i / n; p.pour(lerp(x0 + 5, x1 - 5, u) + s.rnd.uniform(-2, 2), y - 3 + (-1) ** i * 4 * (i not in (0, n)), s.rnd.uniform(14, 16) * (1 - .6 * abs(u - .5)) * (1 if L < 3 else .8), 3 * (i in (0, n)), grow=2, wait=fl(far * u), life=84, way=180 * (i == 0), wide=120)
     z = Spray(c, -9, p, seed=fl(x0))
     for i in range(11 + 2 * L): u = (i + z.rnd.random()) / (11 + 2 * L) * 2 - 1; z.add(m + u * (x1 - x0) * .42, y - 7, 1, z.rnd.choice((1.6, 2.2, 3.2)), u * 1.7 + z.rnd.uniform(-.3, .3), 0, (5.3 + .3 * L) * (1 - .5 * u * u) * z.rnd.choice((.55, .8, 1.)), 1, i % 3 + fl(far * (u + 1) / 2), 0)
 def light_c(L):
@@ -102,7 +102,7 @@ def heavy_c(L):
         for f, y, x in zip(F, (80, 86, 83), (104, 122, 142)): fixed(f, x, y, 2.5)
         yield from me.go(-34, turn=False, speed=1.3, hold=P(chest=(-1, 3), head=(1, 2))); strip.let('light'); strip.stick(); strip.say('they follow him between the walls' if L > 1 else 'they follow him along the wall'); yield from wait(max(0, 56 - c.t)); [fixed(f, f.x - 6, f.y, .4) for f in F]
         strip.say('heavy: he claps' if L < 3 else 'heavy: it shuts from him outward'); strip.tap('heavy'); c.go(opened(me, 1.2, 8)); yield from me.play(Key(P(chest=(-5, -5), head=(-6, -7), hip=(-3, 3), fn=(3, 7), ff=(2, 6)), 10, how='both')); c.go(opened(me, .3, 6)); c.go(thrown(me, 'far', 'near')); c.go(meet(c, s, p, A, D_, 88, 152, 85, L, F))
-        yield from me.play(Key(P(chest=(8, 4), head=(10, 5), hip=(3, 0), fn=(5, 0), ff=(6, 0)), 3, how='snap')); G[0].x, G[0].y = 108, -6; fixed(G[0], me.x + 27, 84, 2.7); yield from me.play(Key(P(chest=(7, 4), head=(9, 5), fn=(5, 0), ff=(6, 0)), 12)); yield from wait(4 * (L == 3)); ends(c, A, D_); [dead(f) for f in F]; yield from me.settle(6)
+        yield from me.play(Key(P(chest=(8, 4), head=(10, 5), hip=(3, 0), fn=(5, 0), ff=(6, 0)), 3, how='snap')); G[0].x, G[0].y = 108, -6; fixed(G[0], me.x + 27, 84, 2.7); yield from me.play(Key(P(chest=(7, 4), head=(9, 5), fn=(5, 0), ff=(6, 0)), 12)); yield from wait(4 * (L == 3)); ends(c, A, D_); [dead(f) for f in F]; fade(p, 18); yield from me.settle(6)
         strip.say('held: he shuts himself in'); strip.press('heavy', (1, 2, 2)[L - 1]); G[1].x = -14; fixed(G[1], me.x - 25, 89, 1.5)
         for i in range(10): me.closed = EASE['both']((i + 1) / 10); me.falls.open = (1 - me.closed) * .3; i == 0 and c.go(me.play(Key(P(chest=(-2, 3), head=(-3, 0), hip=(1, 3)), 10, how='both'))); yield
         def stage_(n, a): strip.stage(n); [setattr(me, 'cracks', a), c.burst('ember', me.x, me.y + 1, 14, 6, 1.4, lift=1.2, life=14)]

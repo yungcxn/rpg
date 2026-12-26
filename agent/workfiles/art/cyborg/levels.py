@@ -12,7 +12,7 @@ from PIL import Image
 px, out = sys.argv[1:]
 HERE = "agent/workfiles/art/cyborg"
 BLENDER = "agent/workfiles/blender"
-TILE, ROW, WIDE = 16, 26, 104
+TILE, ROW, WIDE = 16, 26, 96
 os.makedirs(out, exist_ok=True)
 
 for level in ("2", "3"):
@@ -27,6 +27,9 @@ for level in ("2", "3"):
             continue
         shot, tx, ty, options = words[0], int(words[1]), int(words[2]), words[3:]
         assert ty == ROW, line
+        # the first change's frames, the sheet has them no more
+        if tx >= WIDE:
+            continue
         if level == "3":
             options = [w.replace(".txt", "_3.txt") for w in options]
         grid = subprocess.run([px, "raster", tri, shot, *options], capture_output=True).stdout

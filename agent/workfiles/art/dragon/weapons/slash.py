@@ -1,7 +1,7 @@
 # slash.py: chapter 4, the tail as a blade (plan: agent/plans/form-dragon.txt part 3, 4). a: It Does Not Stop, b: Drawn, c: Over and Under. the tail and he: slash_rig.py, what the slash leaves: slash_air.py
 import types
 from slash_rig import *
-from lash_play import closes, play_
+from lash_play import closes, play_, foe
 def closing(c, g, n, last):
     def whole(): yield from g; c.over = c.t
     return play_(c, whole(), n, last)
@@ -25,25 +25,33 @@ def shape_slash(L):
     def g():
         yield from wait(4); flat_(c, 14, 82, L); yield from wait(24); Scar(c, [(118, 92), (140, 90), (158, 85)], L, 1); Cut(c, bow(142, 62, -62, (52, 60, 68)[L - 1], 13), L, 92, w=W3[L - 1], side=-1, stay=(0, 3, 9)[L - 1]); c.lit(136, 90, 34); yield from wait(60)
     return done(c, g, 64)
-CUTS = ((-21, -20, -9, 7), (-30, -14, 54, 4), (6, 17, 17, -17), (22, -23, 37, -9), (-14, 19, 5, 13), (-8, -23, 9, -18), (24, 14, 39, 9), (40, -10, 50, 12)); LAST = (-36, 10, 50, -2)      # from the middle of them, at breast height: two long and nearly flat, the rest short, no two through one point
-PICK = {1: (0, 4), 2: (0, 1, 2, 3, 5), 3: range(8)}
-def storm(c, X, Y, L, ground, every=2, T=None):
-    """cut after cut, nearly straight, each another way and length, each begins nearer to him; the last goes through all of them. they stand in the air; o.click() and all open"""
-    o = types.SimpleNamespace(free=False, at=None, on=None); C = [CUTS[i] for i in PICK[L]]; k_ = (.86, 1, 1.06)[L - 1]
-    def click(): o.free = True; o.t = c.t; c.lit(X + 6, ground, 46); c.jolt = 3
-    def one(q, w, i=0, **k): x0, y0, x1, y1 = (v * k_ for v in q); l = math.hypot(x1 - x0, y1 - y0); return Cut(c, bow(X + (x0 + x1) / 2, Y + (y0 + y1) / 2, math.degrees(math.atan2(y1 - y0, x1 - x0)), l, l * .05 * (1 if y1 > y0 else -1)), L, ground, n=1, w=w, until=lambda: o.free and c.t >= o.t + i, lens=True, full=.7, side=1 if y1 > y0 else -1, **k)
+CUTS = ((-34, -22, 14, 12, 13), (36, 15, 4, -25, 12), (-30, 17, 22, -17, -13), (38, -3, -20, 12, 9), (-14, -31, 10, 20, -12), (34, -27, -8, 2, -11), (-38, 0, 20, -20, -9), (12, 20, 38, -24, 10)); LAST = (-33, 8, 58, 0, 5)      # from the middle of the foes: where it comes from, where to, how bowed. each begins where the one before is not
+PICK = {1: (0, 1), 2: (0, 1, 2, 3, 4), 3: range(8)}; EVERY = (4, 3, 2)
+def bent(X, Y, q, k=1.):                             # the way of one swing: u 0 to 1 is the cut, past 1 the tail goes on
+    x0, y0, x1, y1 = (v * k for v in q[:4]); l = math.dist((x0, y0), (x1, y1)); nx, ny = (y1 - y0) / l, -(x1 - x0) / l
+    return lambda u: (X + lerp(x0, x1, u) + nx * q[4] * 4 * u * (1 - u), Y + lerp(y0, y1, u) + ny * q[4] * 4 * u * (1 - u))
+def swung_(c, F, L, ground, w, side, last=False): whip(c, F, L, ground); return Cut(c, [F(i / 40) for i in range(41)], L, ground, n=1, w=w, side=side, grow=(.5, 1), hold=0, die=3 if last else 2, hot=0)
+def storm(c, X, Y, L, ground, C=None, every=None):
+    """in time, not as a figure: a cut runs through them in 2 frames, thins as the next starts elsewhere, never three at once. then nothing. o.opens(): they open one after the other as they were cut, the last is the long one"""
+    o = types.SimpleNamespace(on=None, at=None, i=0); big = not C; C = C or [*(CUTS[i] for i in PICK[L]), LAST]; k_ = (.9, 1, 1.04)[L - 1]; every = every or EVERY[L - 1]; n = len(C); F = [bent(X, Y, q, k_) for q in C]; side = [1 if q[4] < 0 else -1 for q in C]; o.n = n
     def g():
-        was = None
-        for i, q in enumerate(C):
-            if was: a, b = (X + was[2] * k_, Y + was[3] * k_), (X + q[0] * k_, Y + q[1] * k_); torn(c, [a, ((a[0] + b[0]) / 2 - 9, (a[1] + b[1]) / 2 - 3), b], L, ground, 2.8)
-            l = math.dist(q[:2], q[2:]); one(q, 1.6 + l * .036, i, grow=(.7, 1), die=8, hold=1, hot=.75); c.jolt = 1; o.at = (X + q[2] * k_, Y + q[3] * k_); was = q; o.on and o.on(i, (X + (q[0] + q[2]) / 2 * k_, Y + (q[1] + q[3]) / 2 * k_)); yield from wait(every)
-        torn(c, [(X + was[2], Y + was[3]), (X - 8, Y + 14), (X + LAST[0], Y + LAST[1])], L, ground, 3.2)
-        o.at = (X + LAST[2] * k_, Y + LAST[3] * k_); one(LAST, W3[L - 1], len(C), grow=(.6, 1), hold=2, stay=(0, 3, 8)[L - 1]); Scar(c, [(X - 24, ground - 1), (X + 8, ground + 3), (X + 38, ground)], L, min(L, 2)); o.on and o.on(-1, (X, Y))
-    o.g = g; o.click = click; return o
+        for i, f in enumerate(F):
+            o.i = i; o.at = f(1); l = math.dist(C[i][:2], C[i][2:4]); swung_(c, f, L, ground, W3[L - 1] * (.72 + l * .003) if i < n - 1 else W3[L - 1] * 1.1, side[i], i == n - 1); c.jolt = 1
+            for j in range(every): j == 1 and o.on and o.on(i if i < n - 1 else -1, f(.5), math.degrees(math.atan2(C[i][3] - C[i][1], C[i][2] - C[i][0]))); yield
+    def opens(each=None, all_=None):
+        for i, f in enumerate(F):
+            last = i == n - 1; P = [f(j / 40) for j in range(41)]
+            Cut(c, P, L, ground, n=1, w=(4.2 if last and big else 3. if last else 2.6), side=1 if C[i][2] < C[i][0] else -1, until=lambda: True, lens=True, full=.7, grow=(1,), hold=3 if last else 0, die=12 if last else 4, hot=(1.6 if big else 1.1) if last else .8, stay=(0, 4, 8)[L - 1] if last else 0, burn=None if last else 5)
+            if last: c.jolt = 4; c.lit(X + 6, ground, 50); big and Scar(c, [(X - 30, ground + 1), (X + 8, ground + 3), (X + 44, ground)], L, min(L, 2)); yield; yield; all_ and all_()
+            else: c.jolt = 1; each and each(i, f(.5), math.degrees(math.atan2(C[i][3] - C[i][1], C[i][2] - C[i][0]))); yield from wait(every)
+    o.g = g; o.opens = opens; return o
+def jerk(c, f, a, i, vx=.9, n=0):                       # struck by one of many: it is thrown the way the cut goes; white only at every third
+    f.hit(vx * math.cos(math.radians(a)), 0, 0, 40, cut=a if i < 0 or c.foes.index(f) % 3 == i % 3 or len(c.foes) == 1 and i % 2 == 0 else None, size=.45, scrap=i % 3 == 0); f.flash = 1 if i % 3 == 0 else 0; f.hp -= n
 def shape_storm(L):
-    c = bare(L)
-    def g(): yield from wait(4); o = storm(c, 88, 74, L, 84); yield from o.g(); yield from wait(7); o.click(); yield from wait(18); c.over = c.t; yield from wait(30)
-    return done(c, g, (40, 48, 56)[L - 1])
+    c = bare(L); A, B, G = foe(c, 78, 77), foe(c, 86, 94), foe(c, 100, 85, True); c.foes = [A, B, G]; [setattr(f, 'held_', True) for f in c.foes]
+    def g():
+        yield from wait(4); o = storm(c, 88, 74, L, 86); o.on = lambda i, p, a: [jerk(c, f, a, i) for f in c.foes]; yield from o.g(); yield from wait(10); yield from o.opens(lambda i, p, a: [jerk(c, f, a, i) for f in c.foes], lambda: [f.wreck() for f in c.foes]); yield from wait(18); c.over = c.t; yield from wait(20)
+    return done(c, g, (60, 74, 78)[L - 1])
 def shape_line(L):
     """one line behind him, a breath, it opens from its old end"""
     c = bare(L); far = (50, 70, 90)[L - 1]; o = [False] * 3; X = 100 - far / 2
@@ -85,8 +93,8 @@ def pose_a(L):
 def pose_b(L):
     """he lies wound; out, cut after cut faster than one sees, back in; a click: all of them open"""
     import slash_play as P; c, me, T = P.cast(L, 'b', 56, 84)
-    def g(): yield from wait(6); T.heat = 1.2; yield from P.storming(c, me, T, L, None, lambda: 0); T.heat = None; yield from wait(12)
-    return closing(c, g(), 90, 6)
+    def g(): yield from wait(6); T.heat = 1.2; yield from P.storming(c, me, T, L); T.heat = None; yield from wait(12)
+    return closing(c, g(), 110, 6)
 def flipped(c, me, T, L, more={}):
     """under: over himself backward, the tail comes up ahead out of the grass; he lands on all fours; over: it comes down across his back"""
     x0 = me.x; X = x0 + (50, 58, 66)[L - 1]

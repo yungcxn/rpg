@@ -35,7 +35,7 @@ class Taken(TM.Ride):
 SWAP = dict(Stage=Field, Ride=Taken, Whirl=own(TM.Whirl, 'whirl'), Storm=own(TM.Storm, 'storm'), Ring=own(TM.Ring, 'ring'), Bore=own(TR.Bore, 'bore'), Load=own(TR.Load, 'wheel'),
     burnt=instead(TM.burnt, 'mark'), scuffed=instead(TM.scuffed, 'scuff'), waft=instead(TM.waft, 'waft'), puffs=instead(TR.puffs, 'puffs'), licks=lambda *a, **k: KIT[0].licks(*a, **k), swath=lambda me, name, *a, **k: KIT[0].swath(me, name))
 def run(fn, L, kit):
-    was = [(m, n, getattr(m, n)) for m in OLD for n in SWAP if hasattr(m, n)]; say = strip.say; KIT[0] = kit
+    was = [(m, n, getattr(m, n)) for m in OLD for n in SWAP if hasattr(m, n)]; say = strip.say; KIT[0] = kit; kit.film = fn.__name__
     for m, n, _ in was: setattr(m, n, SWAP[n])
     strip.say = lambda text='': say(kit.SAYS.get(text, text))
     try: return fn(L)

@@ -18,10 +18,10 @@ def bitten(c, J, F, vx=0, up=0, kill=False, vy=0):   # all who stand between the
     J.shut(); c.jolt = 1 + J.L; J.open = .42 if any(f.big for f in live(F)) else J.open        # a big one is too thick: they stay stuck in it
     for i, f in enumerate(live(F)):
         if abs(f.x - J.x) <= J.R * .52 + 5 and abs(f.y - J.y) < 13: f.hit(vx, vy, up, 26, size=1.1); kill and fell(c, f, 1 if f.x >= J.x else -1, -1 if i % 2 else 1, .8)
-def a_first(c, me, e, F, L, kill=False):             # from above: he rears, throws his neck down on it; a frame later the great ones shut on the same spot
+def a_first(c, me, e, F, L, kill=False, miss=False):             # from above: he rears, throws his neck down on it; a frame later the great ones shut on the same spot
     strip.tap('light'); f = me.f; J = Jaws(c, me.x + 34 * f, e.y + 1, 20, L, 0, f); x, _ = aim(me, DOWN_, e); x0 = J.x
     def g(i): u = (i + 1) / 7; J.grow(u); J.x = lerp(x0, e.x + 7 * f, u ** 2); J.up = lerp(20, e.high * .5 + 4, u); J.open = u * .8
-    yield from to(me, REAR, 7, 1, x=me.x - 3 * f, how='both', hold=.8, fn=g); alight(me); yield from to(me, DOWN_, 2, 1, x=x, how='into'); torn_turf(c, me.x + 10 * f, me.y + 1, f, .5, L); yield from close(c, me, e, .5, vx=.2, n=1); J.x = e.x + 7 * f; J.back = True
+    yield from to(me, REAR, 7, 1, x=me.x - 3 * f, how='both', hold=.8, fn=g); alight(me); yield from to(me, DOWN_, 2, 1, x=x, how='into'); torn_turf(c, me.x + 10 * f, me.y + 1, f, .5, L); yield from close(c, me, e, .5, vx=.2, n=1) if not miss else wait(1); J.x = e.x + 7 * f; J.back = True
     yield from to(me, PULL, 3, .5, x=min(x * f, (e.x - (36 + J.R * .4) * f) * f) * f, how='out', fn=lambda i: J.grow((.9, 1, 1)[i]))
     bitten(c, J, F, .5 * f, kill=kill); yield; yield; yield; yield from to(me, {**PULL, 'head': (2, 1)}, 2, .3, how='both'); J.end(); alight(me, False)
 def a_second(c, me, e, F, L):                        # out of the ground under them: he digs his jaws in and rips up, they are bitten upward
@@ -76,8 +76,7 @@ def lines(c, X, Y, L, F):                            # 3: it shoots back out alo
         def d(sc, t, w=w, t0=c.t, end=end):
             k = t - t0
             if k > 9: return
-            a, b = max(0, k - 3) / 7 * end, min(1, (k + 1) / 4) * end; P = [(w * lerp(a, b, i / 6), 1.2 * math.sin(i * 1.3 + t)) for i in range(7)]
-            sc.put(Cell(brush(P, 3.4, t, 4, LINE[3], .8, 1.1, 0, .8), True), X, Y, lift=9, shadow=False, z=.5)
+            a, b = max(0, k - 2) / 8 * end, min(1, (k + 1) / 3) * end; px = beam(0 if w > 0 else 180, a, b, 3.6 - .25 * k, 'WWWsso' if k < 5 else 'Wsso'); sc.put(Cell({(x, y + (x // 9 % 2 if k > 4 else 0)): v for (x, y), v in px.items() if k < 5 or noise2(x // 5, 2, 8) > .1 * (k - 4)}, True), X, Y + 2, lift=5, shadow=False, z=.5); lit_grass(sc, X + w * b, Y + 2, 10, t, 'so', .3)
         c.each.append(d)
         for q in hit: c.scripts.append(after(4, burning(c, q, 9))); c.scripts.append(after(15, once(lambda q=q, w=w: thrown(c, q, w, -1))))
     yield from wait(4)
@@ -101,6 +100,12 @@ def fall(c, me, x, y, high, n, F, L, k, times, kill=False, roll=False, near_=17)
         me.arc = None; me.tremble = 0
     else: yield; yield
     return X
+def fall_v(c, me, q, F, L, high=20, n=10, k=.8, kill=True):       # the same down the view, his face to us: it lies under his jaws, the light runs out to both sides before him
+    me.dir = 'down'; me.p = None; torn_turf(c, me.x, me.y - 4, 1, .7, L); alight(me); me.hold = 0; yield from leap(me, q.x, q.y - 14, high, n, [(.22, OFF, .5), (.5, TUCK, .8), (.8, DIVE, 1), (1, BITE, .3)]); c.jolt = 2
+    q.z = 1.
+    for i, z in enumerate(live(F)):
+        if abs(z.x - me.x) < 17 and abs(z.y - q.y) < 12: z.hit(.6, .5, 0 if z.big else 1.2, 24, size=1.1); slashmark(c, z, 70, 10); kill and fell(c, z, 1, 1)
+    crash(c, me.x, q.y + 3, L, k); me.gape = .1; yield; yield
 def c_chain(c, me, F, L, kill=True, X=None):
     f = me.f; X = F[0].x if X is None else X; y = F[0].y + 1; times = L
     strip.tap('light'); yield from to(me, LOW, 5, .5, how='both', hold=.8); x = yield from fall(c, me, X - 17 * f, y, 12, 8, F, L, 0, times); sparks(c, x, y, L, (), 2, 1, False, 2.6)

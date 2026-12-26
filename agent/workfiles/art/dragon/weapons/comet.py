@@ -55,12 +55,19 @@ def fight(kind):
     def f(L):
         c, me = begin(L, 44, 88); A = [Foe(c, 94, 87), Foe(c, 111, 90)]; B = [Foe(c, -30, 87, dir='right'), Foe(c, -48, 91, dir='right')]; C = [Foe(c, -26 - 20 * i, y, dir='right') for i, y in enumerate((84, 91))]; b = Foe(c, -90, 88, big=True, dir='right')
         def g():
-            yield from enter(c, *A, n=20); strip.say(SAY[kind][1]); yield from {'a': a_chain, 'b': b_chain, 'c': c_chain}[kind](c, me, A, L)
+            yield from enter(c, *A, n=20); kind == 'a' or strip.say(SAY[kind][1])
+            if kind == 'a':                              # the first press misses: they are gone from where he aimed, nothing seeks
+                strip.say('they run off: it shuts on nothing'); comes(c, A, (140, 154), 12); yield from a_first(c, me, types_(x=94, y=87, high=9, lift=0, big=False), A, L, miss=True)
+                comes(c, A, (107, 122), 16); yield from me.go(26, run=True, speed=1.7); strip.say('out of the ground, behind him'); [setattr(q, 'way', None) for q in A]; yield from a_second(c, me, A[0], A, L); yield from a_third(c, me, A, L)
+            else: yield from {'b': b_chain, 'c': c_chain}[kind](c, me, A, L)
             comes(c, B, (74, 57), 24); yield from face(me, 'left'); strip.say('and straight into the heavy'); yield from wait(4); yield from tap_heavy(c, me, B, 36, L); yield from rest_(me, 4)
-            yield from face(me, 'right'); strip.stick(1); yield from me.go(150 - me.x, 88 - me.y, run=True, speed=1.7); strip.stick(); comes(c, C, (96, 78), 34); comes(c, [b], (52,), 62); yield from face(me, 'left'); strip.say(HELD[kind])
+            yield from face(me, 'right'); strip.stick(1)
+            if kind == 'c':                              # one that comes in from below: he falls on it down the view
+                q = Foe(c, 104, 124); comes(c, [q], (104,), 30); q.way = 104, 94; q.speed = 1.; strip.say('one from below: down the view'); yield from me.go(104 - me.x, 66 - me.y, run=True, speed=1.7); strip.stick(0, 1); strip.tap('light'); yield from fall_v(c, me, q, [q], L); alight(me, False); yield from to(me, me.rest, 3, .2, how='both'); me.dir = 'right'; me.p = None; strip.stick(1); comes(c, C, (96, 78), 33)
+            yield from me.go(150 - me.x, 88 - me.y, run=True, speed=1.7); strip.stick(); kind == 'c' or comes(c, C, (96, 78), 34); comes(c, [b], (52,), 62); yield from face(me, 'left'); strip.say(HELD[kind])
             if kind == 'a': yield from a_wait(c, me, C, L, -10)
             if kind == 'b': yield from creeping(c, me, -10, L); yield from wait(8); strip.let('light'); yield from b_chain(c, me, C, L, True)
-            if kind == 'c': yield from breathes(c, me, 26, L); strip.let('light'); x = yield from fall(c, me, C[0].x + 14, 88, 34, 13, C, L, 1.2, L, True, True, 22); sparks(c, x, 88, L, (), None, L); alight(me, False)
+            if kind == 'c': yield from breathes(c, me, 16, L); strip.let('light'); x = yield from fall(c, me, 110, 88, 34, 13, C, L, 1.2, L, True, True, 22); sparks(c, x, 88, L, (), None, L); alight(me, False)
             for q in live(C): thrown(c, q, -1, 1)
             if me.x < 110: yield from leap(me, 138, 88, 9, 10, AW); yield from landed(c, me)
             if me.f > 0: yield from face(me, 'left')

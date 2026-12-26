@@ -42,27 +42,61 @@ def star(c, streaks, X, Y, up, L, run=5):            # all flare where they hang
     for s in streaks: s.to = X, Y - up; s.glow = 1.2
     for i in range(run): [setattr(s, 'k', ((i + 1) / run) ** 2 * .92) for s in streaks]; yield
     for s in streaks: s.dead = c.t
-    G = [(a + (0, 180)[j] + (13, -16, 9)[i % 3] * (1 if j else -.6), (50, 38, 44, 58, 34, 48)[(2 * i + j) % 6] * (.7 + .13 * L), (3.4, 2.6, 3)[(i + j) % 3] + .5 * L, j, (10, -12, 6)[i % 3]) for i, a in enumerate(A) for j in (0, 1)] + [(98, 42 + 5 * L, 3.8 + .4 * L, 0, 12), (58, 32, 3.4, 0, 16), (131, 36, 3.4, 1, -14), (78, 20, 2.6, 2, -10)][:L + 1]
-    flare(c, X, Y, up, G, L, 10 + 2 * L, 1, 4, 3 + L); laid(c, X, Y, 8 + 3 * L, 30); c.jolt = 1 + L
-    for i in range(5 + 3 * L): c.D.let(X, Y + 1, up, L, random.uniform(-2.8, 2.8), random.uniform(.8, 3.2))
+    w = 1 if streaks[-1].P[-1][0] > X else -1; G = [(a if w > 0 else 180 - a, l * (.72 + .1 * L)) for a, l in RAYS[L]]; burst(c, X, Y, up, G, L); laid(c, X, Y, 8 + 3 * L, 30); c.jolt = 1 + L
+RAYS = {1: ((104, 50), (196, 38), (41, 30), (-24, 22)), 2: ((106, 56), (192, 47), (48, 38), (-30, 26), (148, 24)), 3: ((108, 60), (190, 56), (52, 44), (-27, 32), (147, 34), (228, 25))}      # he stands at 0 degrees, that side stays short
+RAYC = {1: 'Wsso', 2: 'WWsso', 3: 'WWWsso'}
+def burst(c, X, Y, up, G, L):                        # all from one white point: 3 frames of straight rays, then each breaks into sparks that fly on along its own line
+    t0 = c.t; S = [[(random.uniform(.3, .5) + .24 * j, random.uniform(5, 9) - 1.2 * j, random.uniform(.8, 1.3)) for j in range(2 + (l > 34) + (l > 48))] for a, l in G]; n = 7 + L
+    def d(sc, t):
+        k = t - t0; px = {}
+        if k > n + 2: return
+        for (a, l), P in zip(G, S):
+            if k < 3: px = {**beam(a, 0 if k < 2 else l * .22, l * (.62, 1, 1.12)[k], (3.4, 3, 2)[k] + .4 * L, RAYC[L]), **px}
+            else:
+                q = k - 2
+                for r, z, v in P:
+                    r0 = l * r + (1 - .82 ** q) * 34 * v; z *= 1 - q / (n + 1); z > .8 and px.update(beam(a, r0, r0 + z, 3.2 if q < 5 else 2, 'Wss' if q < 3 else 'sso' if q < 6 else 'oor'))
+        if k < 4:
+            r = (2.6 + L * .7, 3.4 + L * .8, 2.4 + .5 * L, 1.4)[k]
+            for x in range(-9, 10):
+                for y in range(-9, 10):
+                    e = math.hypot(x, y * 1.1) - r; e < 0 and px.__setitem__((x, y), 'W' if e < -.9 else 's')
+        px and sc.put(Cell({q: v for q, v in px.items() if q[1] <= up + 6}, True), X, Y, lift=up, shadow=False, z=4); k < 4 and lit_grass(sc, X, Y, 22 + 5 * L - k * 4, t, 'so', .3)
+    c.each.append(d)
 # the hopping sparks ---------------------------------------------------------------------------------------------------------------------------------------
 class Hop:
     """a spark knocked out of the ground: a torn drop of fire, long along its way; at each touch a burnt tuft and a splash, then a lower hop. burns whom it comes down on"""
     def __init__(s, c, x, y, vx, L, times, foes=(), kill=True, high=3.4, vy=0.): s.c, s.x, s.y, s.vx, s.vy, s.L, s.n, s.foes, s.kill = c, x, y, vx, vy, L, times, foes, kill; s.up, s.vu = 1., high; s.T = []; s.high = high; c.each.append(s._draw)
     def _draw(s, sc, t):
         if s.n < 0: return
-        s.T.append((s.x, s.y - s.up)); del s.T[:-5]; s.x += s.vx; s.y += s.vy; s.up += s.vu; s.vu -= .55; g = s.L * .4
+        s.T.append((s.x, s.y - s.up)); del s.T[:-7]; s.x += s.vx; s.y += s.vy; s.up += s.vu; s.vu -= .55; g = s.L * .4
         for f in s.foes:
             if not f.hidden and f.x is not None and abs(f.x - s.x) < 9 and abs(f.y - s.y) < 11 and s.up < f.high + 5 and id(f) not in getattr(s, 'done', ()): s.done = {*getattr(s, 'done', ()), id(f)}; f.hit(.8 * (1 if s.vx > 0 else -1), 0, 1, 14, size=.7); s.up = max(s.up, 3); s.splash(1.1); s.kill and s.c.scripts.append(after(2, once(lambda f=f: thrown(s.c, f, 1 if s.vx > 0 else -1, -1, 5, .8)))); s.n = -1; return
         if s.up <= 0:
             s.up = 0; s.n -= 1; s.high *= .8; s.vu = s.high; s.splash(1 if s.L == 3 or s.n < 0 else .6)
             if s.n < 0: return
-        sc.put(Cell(brush([(q[0] - s.x, q[1] - s.y + s.up) for q in s.T] + [(0, 0)], 1.7 + .5 * s.L, t, 5, LINE[s.L], .8, 1.2, 0, .75), True), s.x, s.y, lift=s.up, shadow=False, z=2)
-    def splash(s, k): w = 1 if s.vx > 0 else -1; flare(s.c, s.x, s.y, s.up, ((90 - 20 * w, 13 * k, 2.2, 0, 14 * w), (90 + 44 * w, 9 * k, 1.8, 1, -20), (90 - 62 * w, 11 * k, 1.8, 1, 16)), s.L, 6, core=1.4 * k); laid(s.c, s.x, s.y, 4 * k, 16)
+        sc.put(Cell(brush([(q[0] - s.x, q[1] - s.y + s.up) for q in s.T] + [(0, 0)], 1. + .4 * s.L, t, 5, LINE[s.L], .7, 1.15, 0, .8), True), s.x, s.y, lift=s.up, shadow=False, z=2)
+    def splash(s, k): w = 1 if s.vx > 0 else -1; runs(s.c, s.x, s.y, ((w, 15 * k, 1, 1.7, 5.5 * k, 0), (-w, 8 * k, 2, 1.4, 3.5 * k, 1)), s.L, 1, 6); laid(s.c, s.x, s.y, 4 * k, 16)
 def sparks(c, X, Y, L, foes=(), n=None, times=None, kill=True, high=3.4):
     for i, (v, dy) in enumerate(((2.3, .1), (-2., -.1), (3.1, -.3), (-2.9, .25), (1.3, .35))[:n or 2 + (L > 1) + (L > 2)]): Hop(c, X + 5 * (1 if v > 0 else -1), Y + 1 + 2 * dy, v, L, (times or L) - 1, foes, kill, high * (1 - .1 * i), dy)
-SPLASH = {1: ((22, 23, 4, 0, 26), (64, 14, 3.2, 0, 26), (166, 11, 2.8, 1, -20)), 2: ((17, 33, 4.6, 0, 30), (48, 21, 3.8, 0, 30), (98, 12, 3, 1, 24), (170, 17, 3, 1, -24)), 3: ((14, 45, 5, 0, 30), (40, 29, 4.4, 0, 34), (74, 20, 3.6, 1, 26), (-6, 27, 3, 1, 6), (164, 22, 3.6, 1, -30), (118, 11, 2.6, 2, -20))}
-def crash(c, x, y, L, k=1., f=1): flare(c, x, y, 2, tuple((a, l * k * 1.15, w * k ** .5, q, b) for a, l, w, q, b in SPLASH[L]), L, 9 + L, f, 4, (1.6 + .6 * L) * k, .8); laid(c, x, y, (6 + 3 * L) * k, 30); c.jolt = max(c.jolt, fl(1 + L * k * .8))
+# what a landing knocks loose: low light that runs out over the ground. (way ahead or back, px it runs, px it drifts towards us, thick, high its crest, frames late)
+SPLASH = {1: ((1, 30, 3, 2.2, 6, 0), (-1, 17, 4, 1.8, 4.5, 1)), 2: ((1, 43, 2, 2.6, 8, 0), (1, 25, 8, 2, 5, 1), (-1, 24, 5, 2.2, 6, 0)), 3: ((1, 60, 1, 3, 10, 0), (1, 36, 10, 2.4, 6, 1), (-1, 34, 6, 2.6, 8, 0), (1, 27, -8, 2, 6, 1), (-1, 19, -6, 1.8, 5, 2))}
+def runs(c, x, y, G, L, f=1, n=9):
+    for i, (w, l, dy, wide, high, late) in enumerate(G):
+        def d(sc, t, t0=c.t + late, w=w * f, l=l, dy=dy, wide=wide, high=high, seed=random.randrange(60)):
+            k = t - t0
+            if k < 0 or k > n: return
+            e = 1 - (1 - min(1, (k + 2) / 7)) ** 2.2; r1 = l * e; r0 = l * .95 * max(0, (k - 1) / n) ** .9; hi = high * (1 - .7 * k / n); px = {}; C = ('sssoor', 'Wsssoo', 'WWssso')[L - 1]
+            put = lambda r, m, v: px.__setitem__(z := (fl(w * r), fl(dy * (r / l - e) - m)), min(px.get(z, C[-1]), C[max(0, min(len(C) - 1, int(v * len(C))))], key=C.index))
+            for a in range(round((r1 - r0) * 2)):                                # a thin sheet of light on the ground, whole at its front, in shreds behind
+                r = r1 - a / 2; u = 1 - a / 2 / max(6, r1 - r0); q = noise2(int((r - k * 1.5) / 3), 3, seed)
+                if q > .75 * (1 - u) ** .8 + .3 * k / n: [put(r, m, .15 + (1 - u) * .6 + .5 * k / n) for m in ((0, 1) if u > .55 and wide > 2.1 else (0,))]
+            for j, b in enumerate((1.5, 6, 9.5, 16, 24)):                        # licks torn off its front, thrown up and ahead: unlike in height, the second the highest
+                h = hi * (.7, 1.15, .5, .7, .4)[j] * (.75 + .5 * noise2(j, k // 2, seed)); g = r1 - b
+                if g > r0 and h > 1.5: [put(g + m * .85 + o, m, .05 + .62 * m / h + .4 * k / n + .1 * (o < 0)) for m in np.arange(0, h, .5) for o in np.arange(-1.7 * (1 - m / h), 1.5 * (1 - m / h) + .1, .5)]
+            sc.put(Cell(px, True), x, y + dy * e, shadow=False, z=.5); k < 5 and lit_grass(sc, x + w * r1, y + dy * e, 9, t, 'so', .25)
+        c.each.append(d)
+def crash(c, x, y, L, k=1., f=1): runs(c, x, y, tuple((w, l * k, dy, h * k ** .5, z * k ** .5, q) for w, l, dy, h, z, q in SPLASH[L]), L, f, 8 + L); laid(c, x, y, (6 + 3 * L) * k, 30); c.jolt = max(c.jolt, fl(1 + L * k * .8))
 # he turns over -------------------------------------------------------------------------------------------------------------------------------------------------
 class Comet(Leaper):
     """roll: degrees he has turned over ahead, round the middle of his body; bow_: the light off his tail, a torn bow round him, its head the freshest"""

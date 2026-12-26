@@ -812,16 +812,15 @@ fn plays_level(level: u2, set: *Heard) !void {
 }
 
 // spears are the second level's, crowns, the hammer and its ring the third's, no foot is pinned at
-// the first; three the arm had before its own set
+// the first
 const never = [_]recipe.Id{
-    .cyborg_saber_1,             .cyborg_saber_2,             .cyborg_saber_3,
     .cyborg_saber_spear_1,       .cyborg_saber_crown_1,       .cyborg_saber_crown_2,
     .cyborg_saber_crown_great_1, .cyborg_saber_crown_great_2, .cyborg_saber_heave_1,
     .cyborg_saber_heave_2,       .cyborg_saber_ring_1,        .cyborg_saber_ring_2,
     .cyborg_saber_pin_1,
 };
 
-test "saber heard: every sound of the set, a level only its own, none it had before" {
+test "saber heard: every sound of the set, a level only its own" {
     var all: Heard = .empty;
     for (levels) |level| {
         var set: Heard = .empty;

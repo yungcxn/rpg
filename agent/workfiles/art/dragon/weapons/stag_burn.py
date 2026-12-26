@@ -1,6 +1,7 @@
 """stag_burn: small burns of the lightning on the stag's antlers (antlers_look.py), three ways: a Struck Once, b Still Burning, c It Runs. nothing here draws from random: the films under it stay the base's frame for frame"""
 from antlers_look import *
 import antlers_look as look_
+PHASE = [0]                                         # where in their flicker the flames begin: set by a clip so that its end meets its start
 WARM = 32                                           # frames all of it is brighter after the great bolt
 def heat(me): k = me.c.t - me.struck_at; return 0 if k < 0 or k > WARM else 1. if k < 12 else 1 - (k - 12) / (WARM - 12)
 def middle(b, n=26): return [*gait.crv(b, n), b[-1]]
@@ -30,7 +31,7 @@ def scar(s, q, B, i):
 # the ends that smoulder: (antler, place in the list, from where on the end to its point, the height of the tongues). never the upright point of a beam: that is a candle
 ENDS = {1: ((0, 0, .5, 7),), 2: ((0, 1, .15, 9), (1, 1, .3, 7)), 3: ((0, 3, .15, 11), (1, 3, .25, 8), (0, 1, .2, 7))}
 def coals(s, q, B, i):
-    me, L, t = s.me, s.me.level, s.me.c.t; own = i if me.dir != 'up' else 1 - i; h = heat(me); me.coal = [c for c in me.coal if c[0] != i]
+    me, L, t = s.me, s.me.level, s.me.c.t + s.me.phase; own = i if me.dir != 'up' else 1 - i; h = heat(me); me.coal = [c for c in me.coal if c[0] != i]
     for a, j, u0, high in ENDS[L]:
         if a != own: continue
         b = B[min(j, len(B) - 1)]; A = along(middle(b))
@@ -41,9 +42,9 @@ def coals(s, q, B, i):
         me.coal.append((i, j, [spot(A, lerp(u0 + .1, 1, v))[:2] for v in (1., .68, .36, .05)], high * (1 + .7 * h)))
 def flames(me):
     """low fire that lies along a burning end and licks up off it in one torn sheet: three tongues, no two alike, blue where it leaves the horn, red where it ends, bent back by the air he walks through"""
-    px = {}; t = me.c.t
+    px = {}; t = me.c.t + me.phase
     for i, j, Q, high in getattr(me, 'coal', ()):
-        A = along([(x, y) for x, y in Q[::-1]]); F = {}; lean = -.3 - me.f * me.vx * .3 + .12 * math.sin(t * .21 + j)
+        A = along([(x, y) for x, y in Q[::-1]]); F = {}; lean = max(-.62, min(.35, -.3 - me.f * me.vx * .2 + .12 * math.sin(t * .21 + j)))
         for m, (c, k, w0) in enumerate(((.12, .62, .8), (.58, 1., 1.35), (1., .66, .8))):
             x, y = spot(A, c); n = high * k * (.78 + .26 * math.sin(t * (.37 + .08 * m) + 2.3 * m + j)); w0 *= min(1.15, high / 7)
             for h in range(1, R(n) + 1):
@@ -95,6 +96,6 @@ WAYS = dict(a=scar, b=coals, c=runs)
 class Burnt(Rig):
     def simple(s, *A, over=None, front=None, **k): super().simple(*A, over=(lambda q, B, i: WAYS[s.me.burn](s, q, B, i)) if s.me.burn else over, front=front, **k)
 def Him(c, x, y, L, look='a', n=None, dir='right', burn=None):
-    me = look_.Him(c, x, y, L, look, n, dir); me.burn = burn; me.struck_at = 9999; me.coal = []; me.rig = Burnt(me, look)
+    me = look_.Him(c, x, y, L, look, n, dir); me.burn = burn; me.struck_at = 9999; me.coal = []; me.phase = PHASE[0]; me.rig = Burnt(me, look)
     if burn == 'b': me.over.append(flames); c.each.append(shedding(me))
     return me

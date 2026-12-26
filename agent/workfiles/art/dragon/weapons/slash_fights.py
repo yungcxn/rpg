@@ -20,8 +20,8 @@ def big_b(L):
     def hit(ang): return lambda: cutat(c, G, ang, 0, .1, 0, 20, .7)
     def g():
         yield from enter(c, G, n=20); off(G); T.heat = .4; strip.say('a big one: every cut takes something off it')
-        strip.tap('light'); yield from drawn(c, me, T, L, [UP], hit(-68), plates(-68, 0), way='below'); yield from wait(3); T.heat = 1.; strip.tap('light'); yield from drawn(c, me, T, L, [ACROSS], hit(-6), plates(-6, 0), way='flat'); yield from wait(3); T.heat = 1.6; strip.tap('light'); yield from drawn(c, me, T, L, STAR[:L], hit(40), plates(30, 1)); yield from wait(8)
-        strip.tap('heavy'); strip.say('a storm: it hangs in it, and it opens'); yield from storming(c, me, T, L, lambda i, p: G.hit(.1, 0, 0, 30, cut=None if i % 2 else -50 + 40 * i, size=.5), lambda: plates(20, 3)()); T.heat = .5; yield from wait(8); send(G, G.x, 96, 85, 1.6)
+        strip.tap('light'); yield from drawn(c, me, T, L, [UP], hit(-68), plates(-68, 0), way='below'); yield from wait(3); T.heat = 1.; strip.tap('light'); yield from drawn(c, me, T, L, [ACROSS], hit(-6), plates(-6, 0), way='flat'); yield from wait(3); T.heat = 1.6; strip.tap('light'); yield from starred(c, me, T, L, plates(6, 1)); yield from wait(8)
+        strip.tap('heavy'); strip.say('a storm of cuts, then he lies there'); yield from storming(c, me, T, L, jerks(c, me), jerks(c, me, lambda i: i or strip.say('and one after the other they open')), plates(0, 3)); T.heat = .5; yield from wait(8); send(G, G.x, 96, 85, 1.6)
         strip.press('heavy', 2); strip.say('held: quite still. then right through it'); yield from through(c, me, T, L, [G]); yield from wait(4); T.heat = None; yield from homeward(me, T, 50)
     return closing(c, g(), 280, 3)
 def big_c(L):
@@ -47,10 +47,10 @@ def fight_b(L):
         yield from enter(c, A, B, D, n=16); [off(f) for f in (A, B, D)]; T.heat = .6
         hit = lambda ang: lambda: [cutat(c, f, ang, 0, .1, 0, 20, .7) for f in inspace(c, me)]; great = lambda ang, n: lambda: ([cutat(c, f, ang, n, 1.2, 0, 20, 1.5, way=me.f) for f in inspace(c, me)], setattr(c, 'jolt', 2))
         strip.tap('light'); strip.say('he only lies there'); yield from drawn(c, me, T, L, [UP], hit(-68), great(-68, 1), way='below'); T.heat = 1.; strip.stick(-1); yield from me.turn('left', 1); strip.stick(); strip.tap('light'); strip.say('one behind him'); yield from drawn(c, me, T, L, [ACROSS], hit(-6), great(-6, 9), way='flat')
-        strip.stick(1); yield from me.turn('right', 1); strip.stick(); T.heat = 1.6; strip.tap('light'); strip.say('as many as he has ends'); yield from drawn(c, me, T, L, STAR[:L], hit(40), great(30, 9))
+        strip.stick(1); yield from me.turn('right', 1); strip.stick(); T.heat = 1.6; strip.tap('light'); strip.say('as many as he has ends'); yield from starred(c, me, T, L, great(6, 9))
         for f, x, wx in zip([G, *N], (212, 222, 232), (138, 126, 131)): send(f, x, wx, f.y, 4.)
-        yield from wait(20); [off(f) for f in (G, *N)]; strip.tap('heavy'); strip.say('a storm, a click, and all of it opens'); yield from storming(c, me, T, L, lambda i, p: [f.hit(.1, 0, 0, 30, cut=None if i % 2 else -50 + 40 * i, size=.5) for f in inspace(c, me, 84)], lambda: [cutat(c, f, 20, 9, 1.6, 0, 20, 2.2) for f in inspace(c, me, 96)]); T.heat = .5
-        yield from homeward(me, T, 148, 2.); strip.stick(-1); yield from me.turn('left', 1); strip.stick()
+        yield from wait(20); [off(f) for f in (G, *N)]; strip.tap('heavy'); strip.say('a storm of cuts, each another way'); yield from storming(c, me, T, L, jerks(c, me, r=96), jerks(c, me, lambda i: i or strip.say('he lies again, and one after the other they open'), r=96), lambda: [cutat(c, f, 0, 9, 1.6, 0, 20, 2.2) for f in inspace(c, me, 96)]); T.heat = .5
+        yield from homeward(me, T, 156, 2.2); strip.stick(-1); yield from me.turn('left', 1); strip.stick()
         for f, x, wx in zip(M, (-14, -28, -44), (120, 110, 99)): send(f, x, wx, f.y, 4.2)
         strip.press('heavy', 2); strip.say('held: let them come'); yield from through(c, me, T, L, M); T.heat = .6; yield from wait(4); T.heat = None; yield from me.turn('right', 1); yield from homeward(me, T, 84, 2.)
     return closing(c, g(), 300, 3)
@@ -60,7 +60,7 @@ def fight_c(L):
         yield from enter(c, A, B, n=14); [off(f) for f in (A, B)]; up = lambda vz, n: lambda: [cutat(c, f, -70, n, .1, vz + .4 * i, 60, 1.4) for i, f in enumerate(f for f in live(c) if 20 < f.x - me.x < 80)]
         strip.tap('light'); strip.say('up is quick'); yield from under(c, me, T, L, up(5.8, 1), -4); strip.tap('light'); strip.say('up again, and he with them')
         yield from flip(c, me, T, L, up(4.6, 1), lambda: [cutat(c, f, 80, 9, 1., 0, size=2.) for f in live(c) if 26 < f.x - me.x < 92], lambda: (strip.tap('light'), strip.say('down is me')))
-        for f, x, wx in zip([*N, G], (-14, 214, 236, -34, 224), (62, 124, 132, 74, 128)): send(f, x, wx, f.y, 2.6)
+        for f, x, wx in zip([*N, G], (-14, 214, 236, -34, 224), (41, 141, 143, 47, 150)): send(f, x, wx, f.y, 2.6)
         strip.press('heavy', 2); strip.say('held: up, and they come under him'); yield from drop(c, me, T, L); T.flare = 0
         for f, x, wx in zip(R, (212, 226), (me.x + 50, me.x + 40)): send(f, x, wx, f.y, 4.)
         strip.press('light'); strip.say('held: the last two, one hammer each'); at = lambda x, dx, dy: lambda: [cutat(c, f, 80, 9, .8, 0, size=1.5) for f in live(c) if abs(f.x - x - dx) < 17 and abs(f.y - 86 - dy) < 9]; x = me.x

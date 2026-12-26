@@ -90,8 +90,8 @@ def digs(c, me, w, high=34, sides=False, v=3.2):
     c.go(off()); g = me.play(Key(BR, 3, 7, 'out'), Key(BR, 6, 7, 'out'))
     for _ in g: [q.to(me.x + a, me.y + b) for q, (a, b) in zip(f, ((22, 1), (8, 1)))]; me.i % 2 and clods(c, me.x + 14 * me.f, me.y + 1, me.f, 5, .9); yield
     yield from me.play(Key({**BR, 'wing': .6, 'tail': .8, 'chest': (0, 3)}, 2, 0, 'both'))
-def fast(c, me, x, y=84):                          # to his place at a run, facing right again
-    clear(c); way = 1 if x > me.x else -1; strip.stick(way); yield from me.go(x - me.x, y - me.y, run=True, speed=3.); me.x, me.y = x, y; strip.stick(); yield from face(me, 'right'); yield from me.settle(4)
+def fast(c, me, x, y=84, v=3.5):                          # to his place at a run, facing right again
+    clear(c); way = 1 if x > me.x else -1; strip.stick(way); yield from me.go(x - me.x, y - me.y, run=True, speed=v); me.x, me.y = x, y; strip.stick(); yield from face(me, 'right'); yield from me.settle(4)
 def opened(c, me, L, *F):                           # the taps, both sets the same
     yield from enter(c, *F, n=14); yield from three(c, me, L, 2 + (L > 1), (9, 8, 6))
 NEXT = {1: ((124, 85),), 2: ((112, 92), (140, 78)), 3: ((108, 79), (128, 93), (146, 82))}
@@ -112,5 +112,5 @@ def b_light(L):
     def g():
         yield from opened(c, me, L, *F); comes(c, L, N, (((160, 172, 176)[L - 1], 84),), FAR[L]); strip.press('light'); strip.say('held: he goes into the wave he tore up'); w = yield from closes(c, me, L, 21 + 2 * L)
         strip.say(('it closes round him and runs with him', 'he runs in it, his wake burns on behind', 'he runs in it, his wake burns on behind')[L - 1]); strip.stick(1, 0 if L == 1 else 1)
-        yield from runs(c, me, w, (((52, 0),), ((26, 8), (30, -9)), ((22, -8), (26, 13), (14, -5)))[L - 1], (.62, .68, .72)[L - 1], L - 1, .7 + .1 * L); strip.stick(); strip.let('light'); strip.say('let go: he digs in, it goes on and breaks' if L < 3 else 'let go: it goes on, and breaks to both sides'); yield from digs(c, me, w, 26 + 3 * L, L == 3, 3.2); yield from fast(c, me, 38)
+        yield from runs(c, me, w, (((52, 0),), ((26, 8), (30, -9)), ((22, -8), (26, 13), (14, -5)))[L - 1], (.62, .68, .72)[L - 1], L - 1, .7 + .1 * L); strip.stick(); strip.let('light'); strip.say('let go: he digs in, it goes on and breaks' if L < 3 else 'let go: it goes on, and breaks to both sides'); yield from digs(c, me, w, 26 + 3 * L, L == 3, 3.2); yield from fast(c, me, 38, v=4.3 if L == 2 else 3.5)
     return film(c, g())

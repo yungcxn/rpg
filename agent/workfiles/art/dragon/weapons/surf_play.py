@@ -26,8 +26,8 @@ def fight(L, inside):
     def g():
         yield from enter(c, A, B, n=12); strip.say('a claw, a wave'); yield from tears(c, me, 0, frees(c, me, 9, 20, 3, 2.2, up=7, hang=5, ahead=((42, -4),)), ready=5); yield from rest(me, 6); strip.say('the other paw: it rides up on it'); yield from tears(c, me, 1, frees(c, me, 10, 30, 7, 2.8, True, up=7, hang=6, ahead=((30, 7),)), ready=5); yield from rest(me, 5)
         swept(c); come(c, dict(zip((C, D, E), ((106, 78), (128, 92), (146, 82)))), 18); strip.say('held: he runs in the wave' if inside else 'held: he leaps onto the wave'); yield from held(1, ((20, -8), (26, 14), (18, -6)), 24, 'it goes on without him, to both sides' if inside else 'over them, it breaks to both sides'); 
-        come(c, {F: (70, 78), G: (52, 91)}, 20); yield from face(me, 'left'); strip.say('behind him: and back the same way'); yield from held(-1, ((22, 6), (20, -8)), 15, 'let go: he digs in, it goes on' if inside else 'let go: over their heads', 52); swept(c)
-        come(c, dict(zip(K, ((146, 74), (150, 94), (20, 82)))), 18); yield from face(me, 'right'); strip.stick(1); yield from me.go(90 - me.x, 84 - me.y, run=True, speed=1.3); strip.stick(); strip.say('heavy held: both sides on him'); P = []
+        come(c, {F: (70, 78), G: (52, 91)}, 20); yield from face(me, 'left'); strip.say('behind him: and back the same way'); yield from held(-1, ((22, 6), (20, -8)), 13, 'let go: he digs in, it goes on' if inside else 'let go: over their heads', 52); swept(c)
+        come(c, dict(zip(K, ((146, 74), (150, 94), (20, 82)))), 18); yield from face(me, 'right'); strip.stick(1); yield from me.go(90 - me.x, 84 - me.y, run=True, speed=1.8); strip.stick(); strip.say('heavy held: both sides on him'); P = []
         def sends(k): q = Wave(c, (184, 12)[k], 84, 11, 32 + 2 * k, 11 + k, (-1, 1)[k], (2.5, 3.)[k]); q.push = True; P.append(q); c.go(q.rides(8, 10))
         yield from shut(c, me, 2, sends); n = 0
         while n < 30 and P[0].x - P[1].x > 62: n += 1; yield

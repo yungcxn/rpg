@@ -75,13 +75,16 @@ def overhead(c, me, T, L, X, hit, pre=None, fin=True, on={}):  # over his back a
     B = b + [(s + 4, t(x=1, hip=(2, -4), chest=(4, 5), head=(6, 8), wing=.7, lift=2, hn=(1, 2), hf=(2, 2)), 'both'), (s + 7, t(x=4, hip=(5, -5), chest=(5, 7), head=(8, 9), wing=-.5, mane=.7, hn=(3, 1), hf=(4, 1)), 'into'), (s + 14, t(x=4, hip=(4, -3), chest=(4, 7), head=(7, 9), wing=-.4), 'out'), (s + 21, t(x=1, hip=(0, 1), chest=(1, 3), head=(1, 3), fn=(-1, 2), hf=(-1, 2)), 'both'), (s + 28, t(), 'both')]
     W_ = w + [(s + 4.5, (0, 0, 74, 54, 1.05), 'both'), (s + 7.6, (0, 0, 132, 46, 1.52), 'into'), (s + 13, (0, 0, 132, 46, 1.5), 'both'), (s + 19, (0, 0, 96, 40, 1.05), 'both'), (s + 28, RESTW, 'both')]
     return film(me, T, B, W_, s + 29, {**on, s + 7: fall, s + 9: land, s + 17: lambda: setattr(T, 'flare', .2), s + 22: lambda: setattr(T, 'flare', 0)}, lag=2., turning=True, pins=((s + 6, (X - 14, 13, 0)), (s + 9, (X - 14, 13, 1), 'into'), (s + 13, (X - 14, 13, 1)), (s + 18, (X - 14, 13, 0), 'both')), opens=((0, (1,)), (s + 3, (.45,)), (s + 15, (.45,)), (s + 27, (1,))))
+def aside(c, y, do):                                 # what breaks here flies up and down the view, off the way of the front
+    n = len(c.pieces); do()
+    for i, p in enumerate(c.pieces[n:]): p.vx *= .3; p.vy = (1.5 + .7 * abs(p.vy) + .5 * (i % 3)) * (1 if (p.y > y + 1 if abs(p.y - y) > 3 else i % 2) else -1)
 def ran(c, x0, y, far, vx=2.2, n=2):                # whom the front of fire reaches as it runs
     seen = set(); t0 = c.t
     def d(sc, t):
         u = min(1, (t - t0) / 13); x = x0 + far * (1 - (1 - u) ** 1.7)
         if t - t0 < 15:
             for f in live(c):
-                if f not in seen and x0 - 4 < f.x <= x + 6 and abs(f.y - y) < 11: seen.add(f); cutat(c, f, 0, n, .5, 2., p=1.2)
+                if f not in seen and x0 - 4 < f.x <= x + 6 and abs(f.y - y) < 11: seen.add(f); aside(c, y, lambda: cutat(c, f, 0, n, .5, 2., p=1.2))
     c.each.append(d)
 def wound_up(c, me, T, L, X, hit):                  # by the stage against the swing; three turns in one breath, the last comes over and down
     W1, W2 = (18, 38)[:2]; D = 52; per = 11; e = D + 3 + 3 * per
@@ -98,7 +101,7 @@ def heavy_a(L):
     c, me, T = cast(L, 'a', 58, 84); X = 58 + (54, 62, 68)[L - 1]; G = foe(c, X + 4, 84, True); G.hp = 8; A, B = foe(c, X + 17, 78), foe(c, X + 25, 91); N = [off(foe(c, 300, y)) for y in (76, 92, 84)]; H = off(foe(c, 300, 84, True)); H.hp = 9; A.hp = B.hp = 2
     def g():
         yield from enter(c, G, A, B, n=15); [off(f) for f in (G, A, B)]; T.heat = 1.6
-        def hit(n): return lambda: ([cutat(c, f, 80, n, 1., 0, size=2.) for f in near(c, X, 84, 13)], ran(c, X + 7, 84, (26, 40, 54)[L - 1]))
+        def hit(n): return lambda: (aside(c, 84, lambda: [cutat(c, f, 80, n, .3, 0, size=2.) for f in near(c, X, 84, 13)]), ran(c, X + 7, 84, (26, 40, 54)[L - 1]))
         strip.tap('heavy'); strip.say('all of the swing into one: over and down'); yield from overhead(c, me, T, L, X, hit(9)); T.heat = .6
         for f, x, wx, wy in zip([*N, H], (214, 222, 240, 262), (96, 102, 116, X + 2), (77, 93, 84, 84)): send(f, x, wx, wy, 2.6)
         strip.press('heavy', 2); strip.say('held: he winds up against it, claws dug in'); yield from wound_up(c, me, T, L, X + 2, hit(9)); T.heat = None; yield from me.stand(2)
@@ -122,9 +125,11 @@ def drawn(c, me, T, L, qs, hit=None, great=None, wind=5, way='over'):     # the 
         torn(c, [b, ((b[0] + me.x) / 2, min(a[1], b[1]) - 4), (me.x - 6, me.y - 24)] if way == 'over' else [b, ((b[0] + me.x) / 2 + 6, me.y + 2), (me.x + 2, me.y + 6)], L, me.y, 2.6) if i == len(qs) - 1 else None
     yield from me.play(Key(OUTB, 1)); sheath(T); T.flare = 0; yield from me.play(Key({**LIE, 'head': (2, 7)}, 6, go=-2, how='both')); T.smearing = False; T.flash = 2; me.calm = True
 def inspace(c, me, r=78, dy=17): return [f for f in live(c) if 14 < (f.x - me.x) * me.f < r + f.w * .5 and abs(f.y - me.y) < dy]
-UP = (-6, 24, 14, -30); ACROSS = (-30, 13, 38, 9); STAR = ((-22, -20, 30, 13), (-9, 20, 8, -30), (-32, 11, 24, 17))
+UP = (-6, 24, 14, -30); ACROSS = (-30, 13, 38, 9); STAR = ((-30, -26, 14, 14, 12), (34, 13, -14, -20, -11), (-27, 4, 40, -6, 7))
 def homeward(me, T, x, speed=3.5):                    # the coil comes loose as he runs, and closes again
     T.mode = 'a'; w = 1 if x > me.x else -1; strip.stick(w); yield from me.go(x - me.x, 0, run=True, speed=speed); strip.stick(); T.mode = 'b'; me.dir != 'right' and (yield from me.turn('right'))
+def jerks(c, me, also=lambda i: 0, r=84): return lambda i, p, a: (also(i), [jerk(c, f, a, i, .9 if i % 2 else 1.1) for f in inspace(c, me, r)])
+def starred(c, me, T, L, great): C = STAR[-L:] if L == 2 else STAR; yield from storming(c, me, T, L, jerks(c, me), jerks(c, me), great, C=C, every=3, wind=5, still=(3, 3, 3))
 def light_b(L):
     c, me, T = cast(L, 'b', 60, 84); A, B, G = foe(c, 98, 78), foe(c, 108, 92), foe(c, 122, 83, True); A.hp = B.hp = 3; G.hp = 5; N = [off(foe(c, 300, y)) for y in (82, 94, 74, 86)]; [setattr(f, 'hp', 1) for f in N]
     def g():
@@ -133,7 +138,7 @@ def light_b(L):
         def great(ang, n, vx=1.): return lambda: ([cutat(c, f, ang, n, vx, 0, 20, 1.5) for f in inspace(c, me)], setattr(c, 'jolt', 2))
         T.heat = .4; strip.tap('light'); strip.say('he has hardly moved, and there is a cut'); yield from drawn(c, me, T, L, [UP], hit(-68), great(-68, 1, .4), way='below'); yield from wait(4)
         T.heat = 1.; strip.tap('light'); strip.say('one across: it hangs, then it opens'); yield from drawn(c, me, T, L, [ACROSS], hit(-6), great(-6, 1, .4), way='flat'); yield from wait(4)
-        if L > 1: T.heat = 1.6; strip.tap('light'); strip.say(('', 'then as many as he has ends', 'then as many as he has ends')[L - 1]); yield from drawn(c, me, T, L, STAR[:L], hit(40), great(30, 3, 2.)); yield from wait(8)
+        if L > 1: T.heat = 1.6; strip.tap('light'); strip.say(('', 'then as many as he has ends', 'then as many as he has ends')[L - 1]); yield from starred(c, me, T, L, great(6, 3, 2.)); yield from wait(8)
         T.heat = 1.; strip.press('light'); strip.stick(1); strip.say('held: he creeps. who comes too near is cut'); W_ = me.go(34, 0, speed=.34, hold=dict(chest=(0, 8), head=(2, 6), wing=-.6, hip=(0, 6)))
         for f, x, wy in zip(N, (212, 246, 278, 312), (83, 93, 75, 86)): send(f, x, 40, wy, 1.7)
         left_ = 0; i = 0; Q = ((-14, 18, 20, -20), (-26, -4, 30, 12), (-2, -28, 12, 24), (-30, 12, 26, -12)); k = 0; END = 96
@@ -149,12 +154,11 @@ def light_b(L):
             left_ -= 1; k += 1; yield
         sheath(T); strip.let('light'); strip.stick(); strip.say('and he lies as if nothing had been'); T.heat = .6; yield from me.settle(8); yield from wait(6); T.heat = None
     return closing(c, g(), 230, 6)
-def storming(c, me, T, L, hit, great):               # the space before him cut to pieces; the tail clicks home; all fly apart
-    o = storm(c, me.x + 56, me.y - 11, L, me.y + 2); o.on = hit; yield from me.play(Key({**LIE, 'chest': (-3, 12)}, 7, how='both')); T.smearing = True; T.flare = .7; puffs(c, me.x - 12, me.y + 2, 9, -1, L, 18); i = 0; at = None
-    for _ in o.g():
-        s_ = 1 if i // 2 % 2 else -1; at = o.at if at is None else (lerp(at[0], o.at[0], .75), lerp(at[1], o.at[1], .75)); aim(T, me, *at); me.m = {**gait.REST, **OUTB, 'hip': (3 + 1.6 * s_, 5 - 1.2 * s_), 'chest': (4 - s_, 9 + .8 * s_), 'swing': s_}; i += 1; yield
-    for _ in range(3): aim(T, me, *o.at); yield
-    sheath(T); T.flare = 0; yield from me.play(Key(LIES, 7, how='both')); T.smearing = False; T.flash = 2; me.jolt = 1.5; c.burst('spark', me.x + 16, me.y + 5, 3, 4, 1.6, -40, 80, lift=1.4, life=9); yield from wait(3); o.click(); great(); yield from wait(6)
+def storming(c, me, T, L, hit=None, each=None, great=lambda: 0, C=None, every=None, wind=7, still=(10, 9, 8)):      # the space before him cut to pieces, one cut at a time; he lies again and nothing moves; they open in their order
+    o = storm(c, me.x + 56 * me.f, me.y - 11, L, me.y + 2, C and [(x0 * me.f, y0, x1 * me.f, y1, b * me.f) for x0, y0, x1, y1, b in C], every); o.on = hit; yield from me.play(Key({**LIE, 'chest': (-3, 12)}, wind, how='both')); T.flare = 0; T.gone = True; puffs(c, me.x - 12 * me.f, me.y + 2, 9, -me.f, L, 18)
+    h = (me.x - 13 * me.f, me.y - 9); torn(c, [h, (me.x - 6 * me.f, me.y - 32), (me.x + 24 * me.f, me.y - 34)], L, me.y, 3.)
+    for _ in o.g(): s_ = 1 if o.i % 2 else -1; me.m = {**gait.REST, **OUTB, 'hip': (3 + 1.6 * s_, 5 - 1.2 * s_), 'chest': (4 - s_, 9 + .8 * s_), 'swing': s_}; yield
+    torn(c, [(me.x + 26 * me.f, me.y + 5), (me.x + 6 * me.f, me.y + 7), (me.x - 12 * me.f, me.y + 1)], L, me.y + 9, 3.); T.gone = False; sheath(T); T.P = [list(T.goal(i)) for i in range(T.N)]; T.lain = 0; yield from me.play(Key(LIES, 6, how='both')); T.flash = 2; me.jolt = 1.5; c.burst('spark', me.x + 16 * me.f, me.y + 5, 3, 4, 1.6, -40, 80, lift=1.4, life=9); yield from wait(still[L - 1]); yield from o.opens(each, great); yield from wait(4)
 def through(c, me, T, L, N):                       # still, the glow fills; he is on the far side, a line behind him; a breath; it opens from its old end
     far = (94, 100, 112)[L - 1]; yield from me.play(Key({**LIE, 'head': (-1, 9)}, 10, how='both'))
     for s in (1, 2):
@@ -171,8 +175,7 @@ def heavy_b(L):
     c, me, T = cast(L, 'b', 50, 84); G = foe(c, 108, 84, True); A, B = foe(c, 88, 75), foe(c, 94, 95); G.hp = 9; A.hp = B.hp = 2; N = [off(foe(c, 300, y, i == 2)) for i, y in enumerate((82, 87, 84))]
     def g():
         yield from enter(c, G, A, B, n=15); [off(f) for f in (G, A, B)]; T.heat = 1.2
-        def hit(i, p): [f.hit(.1, 0, 0, 30, cut=None if i % 2 else -50 + 40 * i, size=.5) for f in inspace(c, me) if abs(f.x - p[0]) < 26 or i < 0]
-        strip.tap('heavy'); strip.say('a storm of cuts, each another way'); yield from storming(c, me, T, L, hit, lambda: (strip.say('it clicks home, and all of them open'), [cutat(c, f, 20, 9, 1.6, 0, 20, 2.) for f in inspace(c, me)])); T.heat = .5; yield from wait(14)
+        strip.tap('heavy'); strip.say('a storm of cuts, each another way'); yield from storming(c, me, T, L, jerks(c, me), jerks(c, me, lambda i: i or strip.say('he lies again, and one after the other they open')), lambda: [cutat(c, f, 0, 9, 1.6, 0, 20, 2.) for f in inspace(c, me)]); T.heat = .5; yield from wait(14)
         for f, x, wx in zip(N, (212, 230, 246), (78, 88, 99)): send(f, x, wx, f.y, 3.4); f.hp = 2
         strip.press('heavy', 2); strip.say('held: quite still, the glow gets brighter'); yield from through(c, me, T, L, N)
         T.heat = .6; yield from wait(10 - 2 * L); T.heat = None; yield from homeward(me, T, 50)
@@ -216,8 +219,8 @@ def light_c(L):
     return closing(c, g(), 230, 6)
 def fan(c, X, Y, L, A, hit=None):                   # from where the ends stand in the turf cuts run out over the grass, no two alike
     for i, (a, r0, r1) in enumerate(A):
-        q = math.radians(a); P = [(X + math.cos(q) * r + math.sin(q) * 2.5 * math.sin(r * .09), Y + math.sin(q) * r * DEEP - 1) for r in range(r0, r1, 2)]; Cut(c, P, L, Y + math.sin(q) * r1 * DEEP, n=1, w=(3.4, 4.2, 4.8)[L - 1] * (.7 + .5 * noise2(i, 3)), side=-1 if math.cos(q) > 0 else 1, grow=(.25, .5, .75, .92, 1), hold=2, die=10, stay=(0, 3, 8)[L - 1], late=i % 2, lens=True, z=.6); Scar(c, P, L, 1)
-FANS = {1: ((-14, 4, 34), (24, 3, 26)), 2: ((-52, 4, 30), (-17, 3, 46), (12, 5, 38), (47, 3, 34)), 3: ((-62, 4, 34), (-30, 3, 52), (-4, 5, 40), (22, 3, 54), (58, 4, 36))}
+        q = math.radians(a); P = [(X + math.cos(q) * r + math.sin(q) * 5 * math.sin((r - r0) / (r1 - r0) * 2.4 + i), Y + math.sin(q) * r * DEEP - 1) for r in range(r0, r1, 2)]; Cut(c, P, L, Y + math.sin(q) * r1 * DEEP, n=1, w=(3.4, 4., 4.4)[L - 1] * (.4 + .6 * min(1, (r1 - r0) / 46)), side=-1 if math.cos(q) > 0 else 1, grow=(.25, .5, .75, .92, 1), hold=2, die=10, stay=(0, 3, 8)[L - 1], late=(0, 2, 1, 0, 3, 1, 2)[i], hot=.5 + .6 * min(1, (r1 - r0) / 46), z=.6); Scar(c, P, L, 1)
+FANS = {1: ((-14, 4, 34), (24, 3, 26)), 2: ((-40, 6, 24), (-22, 3, 54), (13, 8, 30), (30, 3, 44)), 3: ((-64, 6, 24), (-38, 3, 48), (-24, 10, 32), (9, 3, 62), (47, 5, 34))}
 def fanned(c, X, Y, n, r=48, back=False): [cutat(c, f, 0, n, 2., 2.4, size=1.6, way=1 if f.x > X - 4 else -1) for f in live(c) if math.hypot(f.x - X, (f.y - Y) / DEEP) < r + 6 and (back or f.x > X - 10)]
 AIRC = dict(fly=1, hn=(2, 3), hf=(4, 4), fn=(-1, 4), ff=(0, 5), mane=.4)
 def leap_(c, me, T, L, hit):                       # up, the tail bent ahead under him, all of him onto the ends
@@ -234,11 +237,11 @@ def drop(c, me, T, L):                             # beats of the wings hold him
     B2 = [(0, {}), (8, dict(x=-2, hip=(-3, 6), chest=(-3, 4), head=(-4, 5), wing=-.4), 'both'), (10, dict(x=0, hip=(-2, 3), chest=(-2, -2), head=(-3, -4), wing=.4), 'line')]
     for i in range(9): k = 14 + i * b / 2; s_ = min(2, (0, 0, 1, 1, 1, 2, 2, 2, 2)[i]); B2.append((k, dict(x=6 + 2.6 * i, lift=H[s_] * (.8 if i == 0 else 1) + (2 if i % 2 else -2), beat=.95 if i % 2 == 0 else -.8, chest=(1, 1), head=(3, 5 + s_), roll=-20, **AIRC), 'both'))
     XX = lambda: me.x + 4
-    B2 += [(D, dict(x=27, lift=30, roll=-14, beat=1, chest=(1, 0), head=(2, 3), **AIRC), 'both'), (D + 3, dict(x=28, lift=31, yaw=-30, beat=1, chest=(1, 1), head=(3, 6), **AIRC), 'both'), (D + 14, dict(x=32, lift=0, yaw=690, beat=.4, chest=(1, 2), head=(3, 7), **AIRC), 'into'), (D + 16, dict(x=32, yaw=720, hip=(0, 6), chest=(1, 7), head=(3, 9), wing=.6, hang=.7), 'out'), (D + 21, dict(x=32, yaw=720, hip=(0, 4), chest=(0, 5), head=(1, 6), wing=.2, hang=.3), 'both'), (D + 25, dict(x=32, yaw=720), 'both')]
-    W2 = [(0, RESTW), (8, (0, 0, -30, 34, .95), 'both'), (15, (-180, 0, -86, 84, .95), 'both'), (D - 4, (-180, 0, -80, 92, 1.05), 'both'), (D + 3, (-336, 40, -40, 20, 1), 'both'), (D + 7, (-372, -40, -26, 0, 1.2), 'into'), (D + 15, (-368, -26, -6, 0, 1.3), 'line'), (D + 19, (-360, 0, -4, 20, 1.15), 'out'), (D + 25, (-360, 0, -28, 54, 1), 'both')]
+    B2 += [(D, dict(x=27, lift=30, roll=-14, beat=1, chest=(1, 0), head=(2, 3), **AIRC), 'both'), (D + 3, dict(x=28, lift=31, yaw=-30, beat=1, chest=(1, 1), head=(3, 6), **AIRC), 'both'), (D + 14, dict(x=32, lift=0, yaw=716, beat=.4, chest=(1, 2), head=(3, 7), **AIRC), 'into'), (D + 16, dict(x=32, yaw=720, hip=(0, 6), chest=(1, 7), head=(3, 9), wing=.6, hang=.7), 'out'), (D + 21, dict(x=32, yaw=720, hip=(0, 4), chest=(0, 5), head=(1, 6), wing=.2, hang=.3), 'both'), (D + 25, dict(x=32, yaw=720), 'both')]
+    W2 = [(0, RESTW), (8, (0, 0, -30, 34, .95), 'both'), (15, (-180, 0, -86, 84, .95), 'both'), (D - 4, (-180, 0, -80, 92, 1.05), 'both'), (D + 3, (-336, 40, -40, 20, 1), 'both'), (D + 7, (-372, -40, -26, 0, 1.2), 'into'), (D + 13, (-360, -10, -4, 0, 1.3), 'line'), (D + 15, (-360, 0, -4, 4, 1.3), 'line'), (D + 19, (-360, 0, -4, 20, 1.15), 'out'), (D + 25, (-360, 0, -28, 54, 1), 'both')]
     def wings(): puffs(c, me.x - 12, 88, 6, -1, L, 14); puffs(c, me.x + 12, 88, 6, 1, L, 14)
-    def spin(j): return lambda: (Cut(c, ringp(me.x, 86, (42, 53)[j], (-150, -100)[j], (60, 120)[j], min(12, me.m['lift'] * .5), 3), L, 85, n=1, w=W3[L - 1], tip=T.tip, hold=1, die=8, stay=0, hot=.6, z=-1), setattr(T, 'flare', 1.2))
-    def down(): x = me.x; cleft(c, x + 22, 87, L); fan(c, x, 88, L, [(-20, 24, 58), (12, 24, 64), (44, 20, 52), (136, 20, 48), (172, 24, 56), (206, 26, 54), (82, 16, 38)][:(5, 7, 7)[L - 1]]); [puffs(c, x + w * 27, 82, 8, w, L, 18) for w in (-1, 1)]; c.thud(x, 86, 1.4); c.stop = 3; me.jolt = 3; fanned(c, x, 86, 9, 56, True); T.flare = .6      # who stands farther out is struck as the cuts get there
+    def spin(j): return lambda: (Cut(c, ringp(me.x, 86, (36, 44)[j], (-150, -100)[j], (60, 120)[j], min(12, me.m['lift'] * .5), 3), L, 85, n=1, w=W3[L - 1], tip=T.tip, hold=1, die=8, stay=0, hot=.6, z=-1), setattr(T, 'flare', 1.2))
+    def down(): x = me.x; fan(c, x, 88, L, [(14, 26, 72), (160, 28, 66), (38, 26, 44), (-24, 30, 58), (204, 30, 48), (118, 22, 40)][:(4, 5, 6)[L - 1]]); [puffs(c, x + w * 27, 82, 8, w, L, 18) for w in (-1, 1)]; c.thud(x, 86, 1.4); c.stop = 3; me.jolt = 3; fanned(c, x, 86, 9, 56, True); T.flare = .6      # who stands farther out is struck as the cuts get there
     def up(n): return lambda: (strip.stage(n), setattr(T, 'flash', 2), wings())
     yield from film(me, T, B2, W2, D + 26, {10: leap, 14: wings, 26: up(1), 38: wings, 44: up(2), 56: wings, D: lambda: (strip.let('heavy'), strip.say('let go: down he comes, turning')), D + 7: spin(0), D + 11: spin(1), D + 15: down, D + 22: lambda: setattr(T, 'flare', 0)}, lag=2., turning=True, opens=((10, (1,)), (26, (1.3,)), (44, (1.7,)), (D, (1.7,)), (D + 8, (.6,)), (D + 24, (1,))))
 def heavy_c(L):
@@ -246,6 +249,6 @@ def heavy_c(L):
     def g():
         yield from enter(c, G, A, B, n=15); [off(f) for f in (G, A, B)]; x0 = me.x; X = x0 + 50
         strip.tap('heavy'); strip.say('a leap, tail first, his whole weight on it'); yield from leap_(c, me, T, L, lambda: fanned(c, X, 86, 9))
-        for f, x, wx in zip(N, (212, 224, 246, 262), (54, 112, 120, 106)): send(f, x, wx, f.y, 2.4); f.hp = 2
+        for f, x, wx in zip(N, (-14, 224, 246, 262), (31, 129, 137, 125)): send(f, x, wx, f.y, 2.4); f.hp = 2
         strip.press('heavy', 2); strip.say('held: up, his wings hold him there'); yield from drop(c, me, T, L); T.flare = 0; strip.stick(-1); yield from me.go(50 - me.x, 0, run=True, speed=2.2); strip.stick(); yield from me.turn('right')
     return closing(c, g(), 230, 3)

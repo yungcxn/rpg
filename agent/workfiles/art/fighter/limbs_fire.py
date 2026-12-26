@@ -138,9 +138,10 @@ def fan(t, size, level=2, tear=0):                   # thrown off the elbow: sho
     for j in range(-2, 3): F.tongue((1, j), j * 31, (L * .95 + 6) * k * (1 - abs(j) * .13), w * .72, 1.08, .3, .08, -j * 16, j, .3)
     return F.out(level if size < 4 else 3, tear)
 def torch(t, size, h, k=1, level=2, tear=0):          # he goes up as the head of the one fire: broad round him, its tail torn off toward the ground. h: how high his belt is
-    L, w = SIZES[size]; R = (6.5 + w * .7) * k; F = Fire(t, 10); y = -h - 2; F.add(0, y + 3, R * .72 * (1 - tear), 1.0)
+    L, w = SIZES[size]; R = (6.5 + w * .66) * k; F = Fire(t, 10); y = -h - 2; F.add(0, y, R * .7 * max(0, 1 - 1.8 * tear), .92)
+    for o, a, l in ((.1, 3, 1), (-.42, -12, .5), (.5, 16, .6)): F.tongue((o * R, y + 2), -90 + a + 5 * math.sin(t * .8), (R * 1.1 + 11) * l * k * (1 - tear), R * (.95 if l == 1 else .6), .98, .25, .05, 14 - a, o, .22)     # one peak that closes over him toward the fist
     for j in range(5):                               # the tail: five ends, each to its own length
-        o = (j - 2) / 2; F.tongue((o * R * .6, y + 2), 90 + o * 5 + 4 * math.sin(t * .8 + j * 2), (h + 4) * ((1, .62, .82)[abs(j - 2)]) * (.92 + .12 * math.sin(t * .7 + j * 1.7)), R * .5, 1.05 - .12 * abs(o), .15, .1, -o * 14, j * 1.3, .1)
-    for j, (q, a, l) in enumerate(((-.5, 8, .85), (-.2, 24, 1.15), (.15, 44, 1.2), (.55, 66, .95), (1, 100, .7))):     # its rim: tongues that stand off up and out, bent back by the way up
-        for g in (-1, 1): F.tongue((g * R * (.45 + .1 * j * (j < 4)), y + q * R), -90 + g * (a + 6 * math.sin(t * .9 + j * 2 + g)), (8 + size * 2.3) * l * k * (1 - .6 * tear), R * .42, .98 - .06 * j, .22, .05, g * (58 + 8 * j), j * 2 + g, .14)
+        o = (j - 2) / 2; F.tongue((o * R * .72, y + 1), 90 - o * 2 + 5 * math.sin(t * .8 + j * 2), (h + 4) * (.78, .6, 1, .7, .88)[j] * (.92 + .12 * math.sin(t * .7 + j * 1.7)), R * .52, 1.02 - .1 * abs(o), .15, .12, -o * 10, j * 1.3, .1)
+    for j, (q, a, l) in enumerate(((-.75, 52, .8), (-.3, 44, 1.15), (.2, 34, 1), (.7, 24, 1.2))):     # its flanks: tongues swept down and out by the way up, never the same left and right
+        for g in (-1, 1): F.tongue((g * R * (.5 + .1 * j), y + q * R), 90 - g * (a + 7 * math.sin(t * .9 + j * 2 + g)), (6 + size * 2.4) * l * k * (.8 + .5 * noise2(j, g + 3, t // 4)) * (1 - .8 * tear), R * .44, .95 - .07 * j, .22, .05, -g * 24, j * 2 + g, .14)
     return {p: c for p, c in F.out(3 if size > 3 else level, tear).items() if p[1] < 3}

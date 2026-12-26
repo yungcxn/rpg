@@ -1,4 +1,4 @@
-//! Kittygun's sounds for zig build listen: shots, pounce, purr a level, the old ones, each alone
+//! Kittygun's sounds for zig build listen: shots, pounce, purr a level, each alone
 
 const std = @import("std");
 const Clip = @import("Clip.zig");
@@ -16,18 +16,6 @@ const shots = "tap attack\nstep 24\n" ++ still ++ "tap attack\nstep 24\n" ++ sti
 const pounce = "hold heavy\nstep 100\nrelease\nstep 140\n";
 // idle with the cat in the arms long enough for a few purrs
 const purr = "step 420\n";
-
-// what was heard before: the cannon's swing, the clank, no reports and no cat
-const old_swaps = [_][2]sim.recipe.Id{
-    .{ .kitty_raise, .cyborg_cannon_1 },
-    .{ .kitty_rake, .clank },
-    .{ .kitty_round_hit, .clank },
-    .{ .kitty_pellet_hit, .clank },
-    .{ .kitty_slug_hit, .clank },
-};
-const old_mute: std.EnumSet(sim.recipe.Id) = .initMany(&(.{
-    .kitty_bullet, .kitty_blast, .kitty_slug,
-} ++ calls));
 
 const calls = blk: {
     var out: [15]sim.recipe.Id = undefined;
@@ -50,16 +38,8 @@ fn clip(comptime name: []const u8, comptime level: u8, comptime script: []const 
     };
 }
 
-fn old(comptime of: Clip) Clip {
-    var out = of;
-    out.name = of.name ++ "_old";
-    out.swap = &old_swaps;
-    out.mute = old_mute.unionWith(of.mute);
-    return out;
-}
-
 const all = blk: {
-    var out: []const Clip = &.{ old(clip("shots", 1, shots)), old(clip("pounce", 1, pounce)) };
+    var out: []const Clip = &.{};
     for (1..4) |level| out = out ++ [_]Clip{
         clip("shots", level, shots),
         clip("pounce", level, pounce),

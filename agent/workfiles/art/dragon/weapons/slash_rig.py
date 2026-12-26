@@ -1,10 +1,11 @@
 # slash_rig.py: him with the tail of Three Ends: Blade (lash_rig.py's tail as drawn, fire on its edges), Wyvern (turns and goes over himself, his tail one chain with him), film (a move as two tables: body, tail)
 from slash_air import *
+from slash_ring import ring
 WOUND = {'right': ((184, -56), (150, -20), (96, 0), (40, 0), (8, 0), (-14, 0)), 'down': ((14, -50), (50, -20), (96, 0), (136, 0), (166, 0), (186, 0)), 'up': ((30, -50), (-30, -20), (-80, 0), (-120, 0), (-150, 0), (-172, 0))}      # flat on the turf close round him: from behind his hip along his near side, the ends beside the near forepaw; from the front before his paws
 HEAT = {0: ('w', 'r'), 1: ('r', 'o'), 2: ('o', 's'), 3: ('s', 'W')}
 class Blade(Lash):
     """mode a: hangs behind him, b: wound round him, c: carried high. heat 0 to 3: how hot its edges are, hand: [az el st] of each link while a film leads it"""
-    def __init__(s, c, me=None, lv=None, root=None, mode='a'): s.mode = mode; s.hand = s.held = None; s.heat = None; s.flare = 0.; s.gleam = 0.; super().__init__(c, me, lv, root, 'c'); s.open = .35 if mode == 'b' else 1.
+    def __init__(s, c, me=None, lv=None, root=None, mode='a'): s.mode = mode; s.hand = s.held = None; s.heat = None; s.flare = 0.; s.gleam = 0.; s.gone = False; s.lain = 9; super().__init__(c, me, lv, root, 'c'); s.open = .35 if mode == 'b' else 1.
     def goal(s, i):
         a, e, st = super().goal(i); d = s.me.dir if s.me else 'right'; u = i / max(1, s.N - 1)
         if s.mode == 'c': e += 34 * u
@@ -21,6 +22,7 @@ class Blade(Lash):
         if me.yaw is not None: a = math.radians(me.yaw); r = 10 - hip[0] * .6; return me.x - math.cos(a) * r, me.y - math.sin(a) * 6 - 1, 10 - hip[1] + up
         x, y = me.rolled(-10 + hip[0], -(11 - hip[1])); return me.x + me.f * x, me.y, -y + up
     def tick(s):
+        s.lain = 0 if s.hand or s.mode != 'b' or s.gone else s.lain + 1
         if not s.hand and s.mode != 'b': return super().tick()
         if not s.hand:                              # wound: each link the short way round to where it lies
             s.old = s.now if hasattr(s, 'now') else (s.nodes(), [list(p) for p in s.P], s.base()); s.flash -= 1; s.pin = s.tw = None
@@ -33,6 +35,10 @@ class Blade(Lash):
         if s.mode == 'b' and not s.hand and s.me and s.me.dir == 'up': return 1 if N[i + 1][1] > s.me.y - 1 else 0
         return super().layer(i, N)
     def paint(s, which):
+        if s.gone: return {}                    # faster than one sees: only its rags are drawn (slash_air.py whip)
+        if s.lain > 0 and s.me and s.me.yaw is None and not s.me.roll:      # it lies: one ring round him
+            if which: return {}
+            heat = s.heat if s.heat is not None else (0, .6, 1.)[s.lv - 1]; lull = (s.now_ % 84) / 40; return ring(s, s.me.dir, heat, s.gleam if s.gleam > 0 else lull if lull < 1.05 else None, (s.lain + 1) / 5)
         px = super().paint(which); return s.fire(px) if px else px
     def fire(s, px):                                # the upper edge of the outer half glows; now and then a flame runs along it to the end and leaves it
         N = s.nodes(); f, X0, Y0 = (s.me.f, s.me.x, s.me.y) if s.me else (1, s.x, s.y); up0 = round(s.me.m['lift']) if s.me else 0; V = [((x - X0) * f, y - Y0 - h + up0) for x, y, h in N]; L = s.lv; t = s.now_; n = len(V) - 1; heat = s.heat if s.heat is not None else (0, .6, 1.)[L - 1]; o = dict(px); gl = {}

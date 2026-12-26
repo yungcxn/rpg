@@ -2,13 +2,13 @@
 # gear: 1 gourd, 2 jar, 3 cask, all high on the back; what slops out of them is the smear, what burns is the burst. shapes sheet: cup_shapes.py
 from scene import *
 VESSEL = {
-1: ('....ss...', '....sk...', '...rrw...', '..errww..', '..rrrww..', '...rrw...', '..sssoo..', '.rrrrwww.', '.errrrww.', 'eerrrrwww', 'errrrrwww', 'rrrrrrwww', '.rrrrwww.', '..rwwww..'),
+1: ('....ss...', '....sw...', '...rrw...', '..errww..', '.errrrww.', '.rrrrwww.', '..rrwww..', '...sso...', '..rrrwos.', '..rrrwwos', '.errrwwws', 'eerrrrwww', 'errrrrwww', 'rrrrrwwww', '.rrrrwww.', '..rwwww..'),
 2: ('...rrrrr...', '..rrrrrrw..', '...srsrs...', '...Wyyb....', '.WWWWyyybb.', 'WWWWWyyybbb', 'WWWWyyyybbb', '.ssssssooo.', '.WWyyyybbb.', '.WWyyyybbn.', '..Wyyybbn..', '..WWyybbb..', '..nnnnnnn..'),
 3: ('..uuuuwww..', '.sssssooou.', '.uuwuuwwkw.', 'uuuwuuwwkww', 'uuuwuuwwkww', 'ssssssoooou', 'uuuwuuwwkww', 'uuuwuuwwkww', 'ssssssoooou', 'uuuwuuwwkww', '.uuwuuwwkw.', '.sssssooou.', '..uuuwwww..')}
 LIMP = ('.oo.\nosoo\noosu\n.oou\n.ou.\n.o..', '.uu.\nuouu\nuuow\n.uuw\n.uw.\n.u..')     # the hand hangs off a high wrist: always straight down, whatever he leans
 OPEN = ('...WyyWb...', '...y...b...', '...Wyyb....') + VESSEL[2][3:]      # the cloth is off: he drinks
 FIRE = {1: 'Wsor', 2: 'Wsor', 3: 'Wybp'}
-PLACE = {1: (-11, -16), 2: (-15, -14), 3: (-15, -13)}
+PLACE = {1: (-12, -15), 2: (-15, -14), 3: (-15, -13)}
 def lick(px, at, ang, l, w, tones, curl=0, seed=0):     # one tongue of flame: fat a third up, thin at the end, its tip bent; tones hot to cold
     a = math.radians(ang); n = max(2, round(l * 2)); ca, sa = math.cos(a), math.sin(a)
     for i in range(n + 1):
@@ -66,64 +66,69 @@ Q = dict(
     gulp=tip(-24, (13, -22), (-15, -6), ((-3, 7), (6, 3)), head=(-1, 0), hands=('fist', 'limp')),
     spit=tip(24, (15, -14), (-14, -4), ((-9, 8), (6, 2)), head=(1, 0)),
     slide=tip(-70, (-9, 0), (10, -22), ((-2, 12), (8, 4))))
-def wash(d0, d1, r, k, level=2, seed=1):                # the way of the lean round his feet, d0 to d1 degrees: 1 one torn sliver of air, 2 liquor in three strands that part from one another, 3 the strands burn, and burn upward
-    px = {}; T = (None, 'Wso', 'Wyb', 'Wybp')[level]; D = d1 - d0
-    for z, (o, a, b, w) in enumerate((((0, 0, 1, 4.6),), ((-9, .3, .96, 3), (5, .18, .9, 3.2), (-2, 0, 1, 5)), ((-10, .3, .94, 3), (-2, 0, 1, 5.4)))[level - 1]):
-        a, b = ((a + b) / 2, b) if k == 0 else (a + (b - a) * .42, b) if k == 2 else (a, b); n = round((b - a) * abs(D) * r / 28)
-        for i in range(n + 1):
-            q = i / n; h = w * (.75 if k != 1 else 1) * max(0, math.sin(math.pi * q ** 1.7)) ** .8 / 2; g = math.radians(d0 + D * (a + (b - a) * q)); R = r + o + math.sin(q * 7 + z * 2) * 1.1 + (1 - q) ** 2 * o * .8
-            for j in range(-8, 9):
-                v = j / 8
-                if h < .35 and j: continue
-                p = (round(math.sin(g) * (R + v * h)), round(-math.cos(g) * (R + v * h))); c = T[0] if v > .1 and .2 < q < .95 else T[1] if v > -.55 else T[2]
-                if p[1] <= 2 and (p not in px or v > -.6): px[p] = c
-        if level == 3:
-            for q, l in ((.22, 6), (.42, 10), (.58, 7), (.76, 12)):
-                g = math.radians(d0 + D * (a + (b - a) * q)); lick(px, (math.sin(g) * (r + o), -math.cos(g) * (r + o)), -90 - 24, l * (.6, 1, .8)[k] * (1 if z else .6), 1.9, T if k < 2 else T[1:], .5)
-        if level == 2 and k and z < 2:
-            g = math.radians(d0 + D * (a - .1)); x, y = round(math.sin(g) * (r + o * 1.8)), round(-math.cos(g) * (r + o * 1.8)); px.update({(x, y): 'W', (x + 1, y): 'y', (x, y + 1): 'y', (x + 1, y + 1): 'b', (x - 1, y + 1): 'b'})
-    return px
-def coil(k, level=2, turns=2.2, h=44, t=0):             # held heavy: he comes up out of the fall and the drink goes up wound round him, burning from its head back. (behind him, before him), feet of the coil at 0,0
-    back, front = {}, {}; F = FIRE[level]; n = 260; lo, hi = ((0, .45), (0, 1), (.45, 1))[k]
+def whole(px, least=5):                                 # no lone crumbs: islands of fewer px go
+    left = set(px); out = {}
+    while left:
+        q = [left.pop()]; isle = []
+        while q: p = q.pop(); isle.append(p); near_ = [(p[0] + a, p[1] + b) for a in (-1, 0, 1) for b in (-1, 0, 1) if (p[0] + a, p[1] + b) in left]; left.difference_update(near_); q += near_
+        if len(isle) >= least: out.update({p: px[p] for p in isle})
+    return out
+def wash(d0, d1, r, k, level=2, seed=1):                # the way of the lean round his feet, d0 to d1 degrees: 1 a torn sliver of air, 2 a sheet of liquor that rips into strands behind, 3 the sheet burns along its whole back
+    px = {}; T = (None, 'WWy', 'Wyb', 'Wybp')[level]; w0 = (0, 3.6, 12, 8)[level]; D = d1 - d0; lo = (.5, 0, .4)[k]; R = math.ceil(r + 10)
+    for x in range(-R, R + 1):
+        for y in range(-R, 3):
+            d = math.hypot(x, y); q = (math.degrees(math.atan2(x, -y)) - d0) / D
+            if not lo <= q <= 1: continue
+            u = (q - lo) / (1 - lo); w = w0 * (1, 1, .85)[k] * (.25 + .75 * u ** .7) * min(1, (1 - q) * 9 + .35); v = (d - (r + (2 if level == 2 else 0) - w)) / w       # v 0 inside, 1 the outer rim
+            if not 0 <= v <= 1: continue
+            along = q * D * r / 57; slit = soft(along * .22 + seed, v * w * .95 + seed * 3, seed)
+            if level > 1 and slit < (.62 - u * .62 + (.12 if k == 2 else 0)): continue
+            if level == 1 and u < .3 and slit < .4: continue
+            px[x, y] = T[0] if v > .74 and u > .25 or (level == 2 and .4 < v < .52 and u > .5) else T[1] if v > .3 else T[2]
+    if level == 3:
+        n = max(3, round((1 - lo) * abs(D) * r / 57 / 6.5))
+        for i in range(n):
+            q = lo + (1 - lo) * (i + .6) / n; g = math.radians(d0 + D * q); lick(px, (math.sin(g) * (r - 2), -math.cos(g) * (r - 2)), -90 - 34, (7, 17, 10)[k] * (.35 + .85 * noise2(i, 4, seed)) * (.6 + .5 * q), 2.5, T if k < 2 else T[1:], .6)
+    return whole(px)
+def coil(k, level=2, h=39, t=0, seed=2):                # held heavy: he comes up out of the fall and the drink goes up wound round him, burning from its head back. (behind him, before him), its foot at 0,0; no pass crosses his face
+    back, front = {}, {}; F = FIRE[level]; n = 420; lo, hi = ((0, .5), (0, 1), (.4, 1))[k]
     for i in range(n + 1):
-        q = i / n
-        if not lo <= q <= hi: continue
-        a = q * turns * math.tau + 2.6 + t * .5; R = (7 + 11 * math.sin(math.pi * min(1, q * .8 + .12)) ** 1.0) ; z = math.sin(a); x = math.cos(a) * R; y = -q * h + z * R * .26; w = (1 + 2.6 * math.sin(math.pi * min(1, q * .85 + .1))) * (.8 + .35 * z) * (1 if k < 2 else .8); burn_ = q > ((.7, .42, .3)[k] if level > 1 else 9); px = front if z > .1 else back
-        for j in range(-8, 9):
-            v = j / 8
-            if abs(v) * w / 2 > w / 2: continue
-            p = (round(x), round(y + v * w / 2)); c = ('Wyb' if not burn_ else F[:3])[0 if v < -.15 else 1 if v < .5 else 2]
-            if z < .1: c = dict(W='y', y='b', b='n', s='o', o='r', r='w').get(c, c)
-            px[p] = c
-        if burn_ and i % 17 == 0 and k: lick(px, (x, y), -90 - math.sin(a + 1.5) * 34, 5 + 5 * q, 1.7, F if z > .1 else F[1:], .4)
-    return back, front
+        q = lo + (hi - lo) * i / n; e = i / n; a = q * 2.15 * math.tau + 2.6 + t * .5; R = 6 + 11 * math.sin(math.pi * min(1, q * .8 + .14)); z = math.sin(a); x = math.cos(a) * R; y = -q * h - 13 * q ** 5 + z * R * .5
+        w = 6.2 * (.35 + .65 * min(1, e * 1.4)) * math.sin(math.pi * min(1, e * .86 + .07)) ** .7 * (.75 + .3 * z) * (.4 + .6 * min(1, abs(z) * 1.7)) * (1 if level > 1 else .8); hot = level > 1 and q + (soft(i * .2, 4, seed) - .5) * .16 > (.5, .4, .3)[k]; C = F[:3] if hot else 'Wyb'
+        for j in range(-10, 11):
+            v = j / 10; p = (round(x), round(y + v * w / 2))
+            if abs(v) > .55 and soft(i * .16, v * 2 + 5, seed) < .5 or (.0 < v < .35 and w > 4.5 and soft(i * .09 + 30, 2, seed) < .3): continue
+            c = C[0 if v < -.35 else 1 if v < .4 else 2]
+            if z < .3: back[p] = dict(W='y', y='b', b='n', s='o', o='r', r='w').get(c, c) if z < -.2 else c
+            if z > -.3: front[p] = c
+        if hot and i % 22 == 0 and k: lick(front if z > 0 else back, (x, y), -90 - math.cos(a + 1.57) * 40, (5 + 9 * q) * (.6 + .7 * noise2(i, 1, seed)) * (.5 if z > 0 and q > .6 else 1), 2, F if z > 0 else F[1:], .5)
+    return whole(back), whole(front)
 def splash(k, ang, level=2, size=1.0, seed=2):          # where he lands on the foe. 1 knocked out dust, 2 liquor that parts over and under him, 3 blue fire that wraps upward
     rnd = random.Random(seed); px = {}; T = (None, 'Wso', 'Wyb', 'Wybp')[level]; far = lambda a: .55 + .45 * abs(math.cos(math.radians(a - ang) / 2)) ** 2
     if level == 2:                                   # (angle off the blow, how long, how fat, bend)
-        J = ((-150, 9, 2, .9), (-112, 15, 2.6, .9), (-70, 22, 3.4, .8), (-32, 24, 3.6, .5), (4, 17, 3.2, -.1), (38, 22, 3.2, -.6), (82, 13, 2.4, -.9), (150, 8, 2, -.9))
-        for a, l, w, c in J:
-            a += ang; l *= size * (.5, 1, 1.2)[k]; u, v = math.cos(math.radians(a)), math.sin(math.radians(a))
-            if k < 2: lick(px, (0, 0), a, l, w * size * (.8, 1)[k], T, -c)
-            elif l > 14: lick(px, (u * l * .62, v * l * .62), a - c * 28, l * .42, w * .55, T, -c); x, y = round(u * l * 1.05 - v * c * 5), round(v * l * 1.05 + u * c * 5); px.update({(x, y): 'W', (x + 1, y): 'y', (x, y + 1): 'y', (x + 1, y + 1): 'b'})
+        J = ((-138, 7, 1.8, .6), (128, 7, 1.8, -.6), (-86, 13, 2.2, .9), (-60, 21, 2.8, .7), (-41, 14, 2.2, .4), (-24, 26, 3, .35), (-7, 17, 2.4, 0), (9, 24, 3, -.2), (27, 15, 2.2, -.4), (46, 21, 2.8, -.7), (76, 12, 2.2, -.9))
+        for i, (a, l, w, c) in enumerate(J):
+            a += ang; l *= size * (.5, 1, 1.15)[k]; q = {}; lick(q, (0, 0), a, l, w * size * (.9, 1.15, 1)[k], 'yyb' if k and i % 3 == 0 else T, -c)
+            px.update({p: o for p, o in q.items() if (k < 2 or math.hypot(*p) > l * .5) and (math.hypot(*p) < 8 or soft(p[0] * .9 + 3, p[1] * .9, seed) > (0, .3, .4)[k]) and not (px.get(p) == 'W' and o != 'W')})
     else:
         A = (-165, -120, -88, -60, -35, -12, 14, 45, 110) if level == 3 else (-150, -95, -40, -8, 24, 75, 140)
         for a in A:
             l = (8, 17, 21)[k] * size * far(a) * rnd.uniform(.65, 1.2); u, v = math.cos(math.radians(a)), math.sin(math.radians(a)); c = (-.8 if u > 0 else .8) if level == 3 else 0
             if k < 2: lick(px, (0, 0), a, l, (2.4, 3.6 if level == 3 else 2.8)[k] * size, T, c)
             elif rnd.random() < .75: lick(px, (u * l * .7, v * l * .7), a - 25 * (1 if u > 0 else -1) * (level == 3), (7, 0, 9)[level - 1] * size, (.8, 0, 1.5)[level - 1], T[1:], c)
-    return px
+    return whole(px)
 def breaker(k, level=2, size=1.0):                      # b's showpiece: the mouthful goes over the fist as liquor and rises as a wave of fire that breaks over the foe. root at the knuckle
     px = {}; F = FIRE[level]; z = size
     if k == 0:
         for a, l, w, c in ((-30, 15, 2.6, .5), (-10, 21, 3, .1)): lick(px, (0, 0), a, l * z, w, F, c)
         lick(px, (0, 1), 4, 17 * z, 1.8, 'Wyb', -.2)
     elif k == 1:
-        for at, a, l, w, c in (((2, -1), -80, 20, 3, .8), ((4, -2), -66, 31, 4.4, 1), ((6, -1), -52, 42, 5.6, 1.15), ((8, 0), -38, 44, 5.4, 1), ((10, 0), -22, 38, 4.6, .55)): lick(px, (at[0] * z, at[1] * z), a, l * z, w * z, F, c)
+        for at, a, l, w, c in (((2, 0), -92, 21, 2.8, 1.3), ((4, 0), -78, 35, 4, 1.55), ((6, 0), -63, 46, 5, 1.6), ((9, 0), -46, 44, 5, 1.35), ((11, 0), -26, 33, 4.4, .6)): lick(px, (at[0] * z, at[1] * z), a, l * z, w * z, F, c)
         for at, a, l, w, c in (((0, 0), 3, 36, 2.4, -.25), ((0, 2), 11, 27, 1.8, -.4)): q = {}; lick(q, at, a, l * z, w, 'Wyb', c); px.update(q)
     else:
-        for at, a, l, w, c in (((14, -22), -40, 15, 2.6, 1), ((26, -27), -14, 16, 2.8, 1.1), ((36, -16), 40, 12, 2.4, .9), ((8, -12), -80, 10, 2, .7), ((22, -9), -60, 11, 2.2, .9), ((40, -4), -100, 8, 2, .5)): lick(px, (at[0] * z, at[1] * z), a, l * z, w * z, F[1:], c)
+        for at, a, l, w, c in (((12, -26), -52, 16, 2.6, 1.3), ((27, -34), -8, 17, 2.8, 1.3), ((43, -23), 52, 12, 2.4, .9), ((8, -12), -84, 11, 2, .9), ((24, -14), -50, 13, 2.4, 1.3), ((42, -5), -96, 9, 2, .7)): lick(px, (at[0] * z, at[1] * z), a, l * z, w * z, F[1:], c)
         lick(px, (22, 3), 5, 13 * z, 1.4, 'yb', -.4)
-    return px
+    return whole(px)
 def blaze(w, h, tones, k=1, t=0, seed=3):               # fire that stands on a line of w px: tongues grown together at the foot, no two as high, tips torn off
     px = {}
     for x in range(-w - 3, w + 4):
@@ -140,10 +145,10 @@ def puddle(k, level=2, t=0, seed=3):                    # (floor px, [(x, y, ink
         for y in range(-H - 3, H + 4):
             d = math.hypot(x / L, y / H) + (soft(x * .5 + seed, y * 1.1, seed) - .5) * .75
             if d < 1 and not (k == 2 and soft(x, y, 8) < .42): fl[x, y] = 'y' if .4 < d < .62 and y < 1 and x < 8 else 'b' if d < .8 else 'n'
-    for i, (x, y, w, h) in enumerate((((-1, 0, 5, 10),), ((-12, -3, 6, 14), (6, -4, 8, 21), (-3, 2, 5, 9), (16, 2, 4, 8)), ((-9, -2, 3, 6), (7, -3, 4, 10), (15, 2, 3, 5)))[k]):
+    for i, (x, y, w, h) in enumerate((((-1, 0, 5, 10),), ((-16, -2, 6, 16), (-5, -4, 5, 11), (10, -4, 7, 22), (2, 3, 5, 8), (18, 2, 4, 9)), ((-9, -2, 3, 6), (7, -3, 4, 10), (15, 2, 3, 5)))[k]):
         q = blaze(w, h, FIRE[level] if k < 2 else FIRE[level][1:] + 'w', 1, t + i * 7, seed + i * 3); foot = lambda a: round(-1.6 * (a / w) ** 2); q = {(a, b + foot(a)): c for (a, b), c in q.items()}; fire.append((x, y, {p: c for p, c in ink(q).items() if c != 'k' or p[1] < foot(p[0]) - 1}))
     return fl, fire
-SHARD = {1: ('..ss.\n.rrw.\n.rrww\n..ss.', 'errw\nerrrw\n.rrww\n..ww.', 'err.\n.rrw', 'rw\nrw'), 2: ('.rrrrr.\nrrrrrrw\n.srsrs.\n.Wy..b.\n.W.....', 'WWW....\nWWWyy..\nWWWyyyb\n.sssooo\n..Wyybb\n....bb.', '.WWy\nWWyb\nyyb.', 'yybb\n.bbn'), 3: ('sssssooo\nuuuwuuww\nuuuwuuww', 'suuuuusuu\nowwwwwoww', 'uuuuuusu\nwwwwwwow', '..yyyy..\n.yy..yb.\nyy....bb\ny......b')}
+SHARD = {1: ('..ss..\n.errw.\n.errww\n..rrw.\n.sssso', 'err...\nerrrww.\nerrrrww\n.rrrrww\n..rwww.', 'err.\n.rrw', 'rw\nrw'), 2: ('.rrrrr.\nrrrrrrw\n.srsrs.\n.Wy..b.\n.W.....', 'WWW....\nWWWyy..\nWWWyyyb\n.sssooo\n..Wyybb\n....bb.', '.WWy\nWWyb\nyyb.', 'yybb\n.bbn'), 3: ('sssssooo\nuuuwuuww\nuuuwuuww', 'suuuuusuu\nowwwwwoww', 'uuuuuusu\nwwwwwwow', '..yyyy..\n.yy..yb.\nyy....bb\ny......b')}
 def shards(k, level=2, seed=6):                         # the vessel breaks: together, flying, lying
     px = {}; S = SHARD[level]; at = (((-4, -4), (4, -5), (0, -10), (5, 0), (-6, 0)), ((-13, -12), (12, -14), (0, -22), (19, -5), (-20, -3)), ((-14, 0), (3, 2), (-5, -3), (14, -1), (-22, 2)))[k]
     for i, (q, turn_) in enumerate(zip(at, (0, 90, 180, 0, 90) if k < 2 else (0, 0, 0, 0, 0))): px.update(ink(stamp(S[(0, 1, 2, 3, 2)[i]], q, turn_)))

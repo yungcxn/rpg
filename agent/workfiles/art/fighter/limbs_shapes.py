@@ -32,7 +32,7 @@ def a_shin(c, me, f):
     me.light('fist', 2); me.light('elbow', 2); yield from me.play(Key(P['wind'], 5)); me.light('shin', 2); K = P['front'].but(view='down', feet=((18, -11), (-2, 0)), lean=-.4); me.fx(lambda k: (lambda F: F.arc((0, -10), 24, 160, 160 - 152 * min(1, (k + 1) / 3), 14, teeth=5, flat=.5, tail=max(0, k - 2) * .16) or F.out(2, max(0, k - 3) / 5))(Fire(k, 2)), 7); yield from me.play(Key(K.but(near=(-13, -10), far=(-8, -13)), 3, 4, 'snap')); K = K.but(near=(-13, -10), far=(-8, -13)); f.hit(2, 0, 2.4, 16, spin=-9); f.flash = 0; burst(c, f, 14, -20, .8); yield from me.play(Key(K, 9))
 def a_ball(c, me, f):
     [me.light(l, 2) for l in 'fist elbow shin'.split()]; me.gear.fire.update({'head': 2} if me.level > 2 else {}); yield from me.play(Key(P['hip'], 7)); [me.out(l) for l in 'fist elbow shin'.split()]; c.puffs.clear(); t0 = c.t; X = me.x + 31
-    c.each.append(lambda sc, t: sc.put(Cell(I(ball(LIT[me.level], t, me.level, min(1, .55 + (t - t0) * .15))), True), X + (t - t0) * 3.4, me.y, lift=11, shadow=False, z=.8) if t >= t0 + 2 else None); yield from me.play(Key(P['palms'].but(lean=.42, feet=((-11, 0), (8, 0))), 3, 6, 'snap')); c.dust(me.x - 10, me.y, 8, 1); yield from me.play(Key(P['palms'].but(lean=.42, feet=((-11, 0), (8, 0))), 12))
+    c.each.append(lambda sc, t: sc.put(Cell(I(ball(LIT[me.level], t, me.level, min(1, .55 + (t - t0) * .15))), True), X + (t - t0) * 3.4, me.y, lift=11, shadow=False, z=.8) if t >= t0 + 2 else None); yield from me.play(Key(P['palms'].but(lean=.42, feet=((-11, 0), (8, 0))), 3, 6, 'snap')); c.burst('turf', me.x - 12, me.y, 1, 7, 2, 180, 70, lift=1.4, shape='leaf', rest=20, glow=False); yield from me.play(Key(P['palms'].but(lean=.42, feet=((-11, 0), (8, 0))), 12))
 def a_axe(c, me, f):
     [me.light(l, 2) for l in 'fist shin'.split()]; yield from me.play(Key(P['axe'].but(feet=((-3, 0), (9, -25)), near=(-9, -8)), 6)); me.light('heel', 3); D = P['stamp'].but(feet=((-7, 0), (16, -3)), lean=.05, sink=2, near=(-13, -12), far=(3, -12), front=(1, 0, 1, 1), knee=(-1, -1)); me.fx(lambda k: chop(k, me.level, 26, -140, 22), 9, -3, 11, z=.8); yield from me.play(Key(D, 3, 4, 'into')); t0 = c.t; x = me.x + 19
     c.lies.append((Cell(cracks(5)), x, me.y + 1)); me.fx(lambda k: splash(k + 2, me.level, 21), 12, 21, 1, z=-.7); f.hit(1, 0, 0, 20); f.flash = 0; c.thud(x, me.y, 1); c.jolt = 0; yield from me.play(Key(D, 12))
@@ -58,12 +58,12 @@ def b_upper(c, me, f):
 def poses(level=2):
     B, S = (22, True), (22, False)
     A = [film(a_shin, 78, 74, 26, 64, level, 9, (27, False)), film(a_ball, 92, 74, 24, 64, level, 13), film(a_axe, 86, 74, 26, 64, level, 11, (29, True)), film(a_upper, 74, 74, 28, 68, level, 13, (20, False))]
-    C = [film(b_elbow, 78, 74, 24, 64, level, 10, (31, False)), film(b_runner, 100, 74, 26, 64, level, 13), film(b_stamp, 92, 74, 22, 64, level, 11, (35, True)), film(b_upper, 74, 74, 26, 68, level, 13, (22, False))]
+    C = [film(b_elbow, 78, 74, 24, 64, level, 9, (31, False)), film(b_runner, 100, 74, 26, 64, level, 13), film(b_stamp, 92, 74, 22, 64, level, 10, (35, True)), film(b_upper, 74, 74, 26, 68, level, 13, (22, False))]
     D = [film(fn, w, 78, x, 70, l, 13, foe) for l in (1, 3) for fn, w, x, foe in ((a_ball, 92, 24, None), (a_upper, 76, 28, (20, False)))]
     return row(A), row(C), row(D)
 def elements():
     A = [cell(30, 44, I(licks(s, 5, ph=s)), at=(15, 36)) for s in (1, 2, 3, 4, 5)] + [cell(26, 34, I(licks(2, t, ph=1, grow=(t + 1) / 6, tear=max(0, (t - 14) / 7))), at=(13, 26)) for t in (0, 2, 5, 10, 16, 19)]
-    B = [cell(52, 32, I(ball(n, 6, l)), at=(40, 16)) for n, l in ((1, 1), (2, 2), (3, 2), (4, 2), (5, 3))] + [cell(52, 32, I(ball(4, 9, 2)), at=(40, 16))]
+    B = [cell(52, 32, I(ball(n, 6, l)), at=(40, 16)) for n, l in ((1, 1), (2, 2), (3, 2), (4, 2), (5, 3))] + [cell(52, 32, I(ball(4, 3, 2, .3)), at=(40, 16)), cell(52, 32, I(ball(4, 5, 2, .65)), at=(40, 16)), cell(52, 32, I(ball(4, 20, 2, 1, .55)), at=(40, 16))]
     C = [cell(50, 44, I(strikes(j, 3)), at=(34 if j == 0 else 25, 24)) for j in range(5)] + [cell(50, 44, I(strikes(3, t)), at=(25, 24)) for t in (0, 6)]
     D = [cell(44, 72, *coil(n, 44, 5, k, tear=q), (I(crest(5, k)), 5, -44) if q == 0 else {}, at=(22, 66)) for n, k, q in ((1, 1, 0), (2, 1, 0), (3, .5, 0), (3, 1, 0), (4, 1, 0), (3, 1, .5))]
     E = [cell(56, 46, cracks(t), I(splash(t)), (I(chop(t)), -14, -18) if t < 9 else {}, at=(28, 38)) for t in (0, 2, 4, 9, 26)]

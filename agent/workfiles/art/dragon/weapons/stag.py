@@ -2,10 +2,17 @@
 import contextlib
 from stag_sky import *
 HIGH = 150
-PICK = 'c'
+PICK = 'b'
 SCENES, LEVELS = {}, {}
+PHASES = {('light', 3): 107, ('heavy', 3): 94, ('fight', 3): 14, ('big', 2): 85, ('aside', 2): 72, ('held_right', 1): 38, ('held_right', 2): 72, ('held_right', 3): 27, ('held_left', 1): 38, ('held_left', 2): 72, ('held_left', 3): 27, ('held_up', 1): 11, ('held_up', 2): 58, ('held_up', 3): 33, ('held_down', 1): 75, ('held_down', 2): 85, ('held_down', 3): 20, ('arms_b', 1): 33, ('arms_b', 2): 13, ('arms_b', 3): 27}      # where the flames begin, so that a clip's end meets its start: scratch stag/phase.py
 def scene(name=None, *lv):
-    def put(fn): SCENES[name or fn.__name__] = fn; lv and LEVELS.update({name or fn.__name__: lv}); return fn
+    def put(fn):
+        n = name or fn.__name__
+        def begun(L):
+            stag_burn.PHASE[0] = PHASES.get((n, L), 0)
+            try: return fn(L)
+            finally: stag_burn.PHASE[0] = 0
+        SCENES[n] = begun; lv and LEVELS.update({n: lv}); return fn
     return put
 def him(*a, **k): return stag_burn.Him(*a, burn=PICK, **k)
 @contextlib.contextmanager
@@ -22,12 +29,13 @@ for _b in 'abc': scene('arms_' + _b)(base('arms_a', _b, WORDS_[_b]))
 scene('light', 3)(base('a_light', PICK)); scene('heavy', 3)(base('a_heavy', PICK))
 HOME = dict(right=(46, 126), left=(154, 126), up=(100, 139), down=(100, 75))
 FOES = dict(right=((99, 121), (111, 129), (125, 120)), left=((101, 121), (89, 129), (75, 120)), up=((82, 79), (121, 83), (66, 82)), down=((91, 131), (110, 137), (73, 135)))
+NEAR = dict(right=(108, 125), left=(92, 125), up=(97, 79), down=(103, 135))
 WAY = dict(right=(1, 0), left=(-1, 0), up=(0, -1), down=(0, 1))
 def held(way):
     def fn(L):
-        c = Great(); me = him(c, *HOME[way], L, dir=way); n = (2, 3, 3)[L - 1]; fs = crabs(c, *FOES[way][:L]); C = sky(c, me, L); big = Meet(c, me, L); stand_up(c, big)
+        c = Great(); me = him(c, *HOME[way], L, dir=way); me.i = -1; n = (2, 3, 3)[L - 1]; fs = crabs(c, *(FOES[way][:L] if L > 1 else (NEAR[way],))); C = sky(c, me, L); big = Meet(c, me, L); stand_up(c, big)
         def g():
-            say('held: the clouds meet where he looks'); stick(*WAY[way]); [c.go(b.to(12, full=1.)) for b in C]; yield from wait(8); press('heavy', n); c.go(enter(c, *fs, n=62)); gather(c, big, C); yield from me.play(pose(me, 'low', 9)); c.go(big.to(16, full=1.)); yield from me.play(pose(me, 'call', 9)); yield from wait(3); stick()
+            say('held: the clouds meet where he looks'); stick(*WAY[way]); [c.go(b.to(12, full=1.)) for b in C]; yield from wait(8); press('heavy', n); c.go(enter(c, *fs, n=(42, 56, 56)[L - 1])); gather(c, big, C); yield from me.play(pose(me, 'low', 9)); c.go(big.to(16, full=1.)); yield from me.play(pose(me, 'call', 9)); yield from wait(3); stick()
             yield from charged(c, me, big, n, L)
             for f in fs: f.held_ = True
             say('black and quite still'); yield from let_go(c, me, big, L, word='it falls into the shadow'); yield from me.play(pose(me, 'earth', 2, 0, head=(8, 5), chest=(4, 4))); over(c); me.to = 0.; yield from cools(c, me)
@@ -42,7 +50,7 @@ def aside(L):
         yield from charged(c, me, big, 3, L, word='the crab is not in it: nothing happens to it'); f.held_ = True; big.dark = 2; yield from wait(14)
         stick(-1); say('he turns: the shadow swings round after him'); yield from look_to(me, 'down', L, 2); yield from look_to(me, 'left', L, 2); f.dir = 'right'
         while abs(big.v) > .012 or abs(big.a - LOOKS['left']) > .06: yield
-        stick(); say('now the crab stands in it'); yield from wait(12); yield from let_go(c, me, big, L); yield from me.play(pose(me, 'earth', 2, 0, head=(8, 5), chest=(4, 4))); over(c); me.to = 0.; yield from cools(c, me)
+        stick(); say('now the crab stands in it'); yield from wait(12); yield from let_go(c, me, big, L); yield from me.play(pose(me, 'earth', 2, 0, head=(8, 5), chest=(4, 4))); over(c); me.to = 0.; yield from cools(c, me, 'right')
     return c.inked(film(c, g()))
 @scene('big', 2)
 def big_(L):                                        # antlers.a_big; the passive clouds go after the ogre as they did, but the held one falls 60 px ahead: he steps back till its club is there
@@ -80,13 +88,12 @@ def fight(L):                                       # antlers.a_fight, but the l
         press('light'); say('struck, he paws on until he is full'); c.go(enter(c, e, f, n=18)); c.go(after(19, e.strikes(-1, me))); c.go(after(6, enter(c, og, n=34))); yield from paws(c, me, 4); e.held_ = f.held_ = True; yield from me.play(pose(me, 'call', 4)); yield from me.play(pose(me, 'low', 3, 0, 'into')); me.to = 0; let('light'); pawed(c, me); c.stop = 2; yield from me.settle(6)
         stick(0, -1); say('the ogre lifts its club: he is gone before it falls'); og.dir = 'left'; c.go(og.club()); yield from me.go(0, -9); stick(-1); G_ = me.glide('left')
         for _ in G_: me.x += 1.15; me.y += .45; yield
-        stick(); X, Y = me.x + FAR, me.y; print('fight: he stands at', R(me.x), R(me.y)); og.way = lambda: (X - 9, Y); og.speed = .7; g.way = lambda: (X + 22, Y - 9); h.way = lambda: (X + 27, Y + 6); c.go(enter(c, g, h, n=44)); big.a = 0.; big.v = 0.; yield from me.turn('right')
-        big.a = 0.; press('heavy', 3); say('held: the shadow lies ahead, they walk into it'); gather(c, big, C[1:], 16); yield from me.play(pose(me, 'low', 6)); c.go(big.to(14, full=1.)); yield from me.play(pose(me, 'call', 9))
+        X, Y = me.x + 16 + FAR, me.y; og.way = lambda: (X - 9, Y); og.speed = .85; g.speed = h.speed = .8; g.way = lambda: (X + 16, Y - 5); h.way = lambda: (X + 27, Y + 6); c.go(enter(c, g, h, n=44)); stick(1); yield from me.turn('right'); yield from me.go(16); stick(); big.a = big.v = 0.; press('heavy', 3); say('held: the shadow lies ahead, they walk into it'); gather(c, big, C[1:], 16); yield from me.play(pose(me, 'low', 6)); c.go(big.to(14, full=1.)); yield from me.play(pose(me, 'call', 9))
         def each(i, k):
             if i == 2 and k == 0: og.held_ = True; og.dir = 'left'; og.pose = 'wind'; say('its club goes up')
         yield from charged(c, me, big, 3, L, -4, each, None)
         for q in (g, h): q.held_ = True
         def hit(U):
             if og in U: og.hit(0, scrap=False, stun=30); og.flash = 0; og.shock = 30; c.go(after(12, one(lambda: broken(c, og, 2.6, 5))))
-        yield from let_go(c, me, big, L, og, hit=hit); yield from me.play(pose(me, 'earth', 2, 0, head=(8, 5), chest=(4, 4))); over(c); me.to = 0.; yield from me.settle(12)
+        yield from let_go(c, me, big, L, og, hit=hit); yield from me.play(pose(me, 'earth', 2, 0, head=(8, 5), chest=(4, 4))); over(c); me.to = 0.; me.n = 0; yield from cools(c, me, late=3)
     return c.inked(film(c, g_()))
