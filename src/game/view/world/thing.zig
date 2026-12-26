@@ -9,6 +9,7 @@ const dummy = @import("../../art/dummy.zig");
 const game_fx_particle = @import("../../fx/particle.zig");
 const art_hud = @import("../../art/hud.zig");
 const prop = @import("../../art/prop.zig");
+const palette = @import("palette");
 const cull = @import("engine:cull.zig");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
@@ -159,6 +160,7 @@ pub fn add_heart_pieces(
 pub fn add_dummy(
     sorted: *Sorted,
     training_dummy: *const Dummy,
+    tick: u32,
     cam: [2]f32,
     view: [2]f32,
 ) void {
@@ -172,6 +174,9 @@ pub fn add_dummy(
     } else if (training_dummy.wobble >= dummy_still_from) {
         sheet_cell = @bitCast(dummy.lean_back);
         sheet_cell.flip = training_dummy.side < 0;
+    }
+    if (training_dummy.whitened.shows(tick)) {
+        sheet_cell.tint = @backingInt(palette.Tint.flash);
     }
     const sprite = cell.sprite(dummy_at[0], dummy_at[1], @bitCast(sheet_cell), 1, 2);
     if (cull.casts_in(sprite, cam, view)) sorted.add(sprite);

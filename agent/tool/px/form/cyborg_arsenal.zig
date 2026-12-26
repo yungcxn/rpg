@@ -35,6 +35,7 @@ pub const groups = [_]Group{
     group("canopy", if (on("canopy")) @import("cyborg_arsenal/canopy.zig") else none),
     group("auger", if (on("auger")) @import("cyborg_arsenal/auger.zig") else none),
     group("pitch", if (on("pitch")) @import("cyborg_arsenal/pitch.zig") else none),
+    group("change", if (on("change")) @import("cyborg_arsenal/change.zig") else none),
 };
 
 pub const strips = blk: {

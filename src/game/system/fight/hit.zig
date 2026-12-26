@@ -103,6 +103,7 @@ pub fn layer_of(scene: Scene, weapon: combat.Weapon) Sounds.Layer {
 pub fn hit_dummy(scene: Scene, side: i8, damage: u16, weight: combat.Weight) void {
     const dummy = game_overworld.built.dummy;
     scene.dummy.hit(side);
+    if (whitens(scene)) scene.dummy.whitened.strike(scene.tick);
     impact_by(scene, weight, false);
     const at = Dummy.hit_point(dummy);
     const foot = Dummy.ground(dummy);
@@ -165,6 +166,7 @@ pub fn goes_in(
         return false;
     }
     fx_combo.landed(scene, middle[0]);
+    if (whitens(scene)) scene.mobs.whitened[i].strike(scene.tick);
     const down = hit == .down;
     impact_by(scene, weight, down or hit == .broke);
     if (weight == .flown) scene.mobs.jolted[i] = scene.tick;
@@ -218,6 +220,11 @@ pub fn drain(scene: Scene, i: usize, drained: u16, source: Numbers.Source) bool 
     fx_numbers.lost(scene, i, source, before - scene.mobs.hp[i], .{ 0, 0 });
     if (fell) wreck(scene, i);
     return fell;
+}
+
+// every arm of the cyborg and his rockets (the user 2026-12-26)
+fn whitens(scene: Scene) bool {
+    return scene.player.form == .cyborg;
 }
 
 fn draws_own_hits(scene: Scene) bool {

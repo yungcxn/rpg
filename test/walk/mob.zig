@@ -369,6 +369,7 @@ comptime {
         .face = "not proven: the facing a blow's side reads",
         .bend = "not proven: the collie drive's curve",
         .jolted = "only the view reads it",
+        .whitened = "only the view reads it",
         .flood = "not proven: no tide here; system/world/test_tide holds it",
         .walked = "not proven: a tripod's step this tick",
         .bump = "not proven: the mob a roll last bumped",

@@ -192,7 +192,7 @@ def moves_(f):
     if 'cell' in f.__dict__: del f.cell
     f.held_ = False
 def hag_a(c, me, m, F, X):                           # thrown ahead it stands up, nobody in it, and walks the way he points; whoever it goes past stops in his step; heavy again: it whirls open among them
-    foes = F[1:]; goes(foes[0], X + 60, 82, 1.3); goes(foes[1], X + 74, 57, 1.0); goes(foes[2], X + 98, 80, .8); keys.say('heavy: it stands up, and nobody is in it'); keys.tap('heavy'); yield from VCRACK(me); c.go(me.play(Key(out_((20, -17)), 3, 5, 'snap', ang=-30, smear=True), Key(P(sink=1, near=(16, -14), lean=.05), 7, -2, 'both'))); yield from wait(3); m.hide = True; g = dict(x=me.x + 32, y=me.y, up=.3, lean=0, sl=0, on=True, R=0); flung(c, me, g['x'], g['y'], 22, 7); yield from wait(7)
+    foes = F[1:]; goes(foes[0], X + 6, 83, .85); goes(foes[1], X + 6, 56, .72); goes(foes[2], X + 6, 80, .6); goes(foes[3], X + 30, 92, 1.15); keys.say('heavy: it stands up, and nobody is in it'); keys.tap('heavy'); yield from VCRACK(me); c.go(me.play(Key(out_((20, -17)), 3, 5, 'snap', ang=-30, smear=True), Key(P(sink=1, near=(16, -14), lean=.05), 7, -2, 'both'))); yield from wait(3); m.hide = True; g = dict(x=me.x + 32, y=me.y, up=.3, lean=0, sl=0, on=True, R=0); flung(c, me, g['x'], g['y'], 22, 7); yield from wait(7)
     def d(sc, t):
         if not g['on']: return
         sc.flat(Cell({(a, b): 'g' for a in range(-11, 12) for b in range(-3, 4) if (a / 11) ** 2 + (b / 3) ** 2 <= 1}), g['x'], g['y']); g['R'] and sc.put(Cell(whirl(t, g['R'], 20), True), g['x'], g['y'] + 1, lift=6, shadow=False, z=3); g['R'] or sc.put(Cell(nobody(t, 1, g['up'], g['lean'], g['sl']), True), g['x'], g['y'], shadow=False, z=1)
@@ -200,12 +200,12 @@ def hag_a(c, me, m, F, X):                           # thrown ahead it stands up
     for i in range(7): g['up'] = lerp(.3, 1, EASE['out']((i + 1) / 7)); yield
     keys.stick(1); keys.say('who it goes past stops in his step'); held = []
     for i in range(32):
-        g['x'] += 2.35 * min(1, (i + 1) / 5) * min(1, (33 - i) / 5); g['lean'] = lerp(g['lean'], .5, .2); near = [f for f in foes if f not in held and abs(f.x - g['x']) < 15 and abs(f.y - g['y']) < 19]; g['sl'] = lerp(g['sl'], 1 if any(abs(f.x - g['x']) < 22 for f in foes) else .2, .25)
+        g['x'] += 1.8 * min(1, (i + 1) / 5) * min(1, (33 - i) / 5); g['lean'] = lerp(g['lean'], .5, .2); near = [f for f in foes[:3] if f not in held and abs(f.x - g['x']) < 15 and abs(f.y - g['y']) < 24]; g['sl'] = lerp(g['sl'], 1 if any(abs(f.x - g['x']) < 22 for f in foes) else .2, .25)
         for f in near: held.append(f); still(f); c.metal.shed(g['x'], g['y'], 20, 0, 0, .6)
         i % 5 == 2 and cold(c, g['x'], g['y'] + 1, i); pose_(me, P(sink=2, lean=.12, near=(18, -15), head=(1, 0), feet=((-6, 0), (6, 0)), hang=G(12)), .2); yield
     keys.stick()
     for i in range(6): g['lean'] = lerp(g['lean'], 0, .4); g['sl'] = lerp(g['sl'], .1, .4); yield
-    keys.say('heavy again: it whirls open among them'); keys.tap('heavy'); c.go(me.play(Key(P(sink=4, lean=-.2, near=(7, -20), hang=G(-24)), 4, -2, 'both', ang=-90), Key(out_((21, -9), .4), 3, 4, 'snap'), Key(P(sink=1, near=(14, -13)), 12, -2, 'both')))
+    keys.say('out of its way: he walks on'); yield from wait(12); keys.say('heavy again: it whirls open among them'); keys.tap('heavy'); c.go(me.play(Key(P(sink=4, lean=-.2, near=(7, -20), hang=G(-24)), 4, -2, 'both', ang=-90), Key(out_((21, -9), .4), 3, 4, 'snap'), Key(P(sink=1, near=(14, -13)), 12, -2, 'both')))
     for i in range(4): g['up'] = lerp(1, .8, (i + 1) / 4); g['sl'] = .6; yield
     for i in range(15):
         g['R'] = (15, 27, 34, 36, 36, 36, 35, 35, 34, 33, 30, 26, 21, 16, 11)[i]
@@ -239,7 +239,7 @@ def hag_b(c, me, m, F, X):                           # laid out over the grass; 
     for i in range(8):
         u = (i + 1) / 8; e = u ** 1.5; g['l'] = max(5, LEN * (1 - e)); g['x'] = lerp(x0, me.x + 16, min(1, u * 1.3)); g['wave'] = min(.98, .1 + u); w_ = x0 + LEN * u
         for f in on:
-            if f not in done and f.x < w_ + 8: done.append(f); f.flash = 2; f.stunned = 66; f.vx = -1.5 if f.big else -3.1; f.vu = 0 if f.big else 3.9; f.lift += .1; f.big and setattr(f, 'shake', 1); f.steps += 1; c.dust(f.x, f.y, 7, 1); c.jolt = 3
+            if f not in done and f.x < w_ + 8: done.append(f); f.flash = 2; f.stunned = 66; f.vx = 0 if f.big else -.9; f.vu = 0 if f.big else 3.9; f.lift += .1; f.big and setattr(f, 'shake', 1); f.steps += 1; c.dust(f.x, f.y, 7, 1); c.jolt = 3
         yield
     g['on'] = False; c.each.remove(d); m.hide = False; m.big = .4; m.to(m.name, 5, 1.0); sod(c, x0 + 40, y0, 40, 12); down = []
     for i in range(16):
@@ -247,7 +247,7 @@ def hag_b(c, me, m, F, X):                           # laid out over the grass; 
             if f not in down and f.lift <= 0 and not f.big and i > 2: down.append(f); f.vx = 0; bite(c, f, 0, 0, .5, dmg=2, stun=54, jolt=4, star=False); c.thud(f.x, f.y, .7)
         yield
     for f in on: f.shake = 0
-    keys.say('they lie before him'); g_ = next((f for f in on if not f.big), None); g_ and setattr(g_, 'life_', 3); yield from me.play(Key(P(sink=1, near=(13, -12)), 5, 4, 'both', ang=-40)); yield from lite('hag')(c, me, m)
+    keys.say('off their feet, before him'); g_ = next((f for f in on if not f.big), None); g_ and setattr(g_, 'life_', 3); yield from me.play(Key(P(sink=1, near=(13, -12)), 5, 4, 'both', ang=-40)); yield from lite('hag')(c, me, m)
 LEFT = ((0, 3), (5, -1), (11, -8), (18, -12), (38, -16)); RIGHT = ((0, 9), (4, 13), (9, 16), (14, 13), (24, 14), (38, 18))      # him under it: his brow ahead, his bent back behind
 def at_y(T, p): return next((lerp(a[1], b[1], (p - a[0]) / (b[0] - a[0])) for a, b in zip(T, T[1:]) if p <= b[0]), T[-1][1])
 def draped(t, k=1.0, breath=0.0):                    # the veil over himself, down to the grass
@@ -267,16 +267,16 @@ def fallen(t, u):                                    # and the same cloth fallen
             z = math.sin(x * .42 + .5 * y) + .5 * math.sin(y * 1.1 - x * .15); o[x, y] = 'nbyW'[max(0, min(3, 1 + (z > -.5) + (z > .6) - (y > 2)))]
     return ink(o)
 def hag_c(c, me, m, F, X):                           # over himself. who strikes the veil strikes cloth: it falls empty, and he stands behind him
-    foes = F[1:]; S = foes[1]; quiet(foes); goes(S, X + 60, 70, 2.4); keys.say('heavy: he draws it over himself'); keys.tap('heavy'); yield from me.play(Key(P(sink=3, lean=-.1, near=(4, -34), head=(-1, 1), hang=G(-20)), 7, -2, 'both', ang=-90)); m.hide = True; g = dict(k=0.0, on=True, fall=0.0)
+    foes = F[1:]; S = foes[1]; quiet(foes); goes(foes[0], X + 112, 92, 3); goes(S, X + 60, 70, 2.4); keys.say('heavy: he draws it over himself'); keys.tap('heavy'); yield from me.play(Key(P(sink=3, lean=-.1, near=(4, -34), head=(-1, 1), hang=G(-20)), 7, -2, 'both', ang=-90)); m.hide = True; g = dict(k=0.0, on=True, fall=0.0)
     def d(sc, t):
         if not g['on']: return
         u = g['fall']; px = draped(t, g['k'], math.sin(t * .25)) if u < .5 else fallen(t, 2.6 - 1.6 * min(1, (u - .5) * 2)); px = {(x, round(y * (1 - u))): v for (x, y), v in px.items()} if 0 < u < .5 else px
         sc.put(Cell(px, True), hx0, hy0, shadow=False, z=2 if u < .5 else -2)
     hx0, hy0 = me.x, me.y; c.each.append(d)
     for i in range(6): g['k'] = (i + 1) / 6; me.p = me.p.mix(P(sink=2), .4); yield
-    c.go(me.play(Key(P(sink=3, near=(9, -10)), 5, 0, 'both'))); keys.say('he waits for one to strike it'); goes(S, hx0 + 34, 70, 2.0); yield from wait(8); S.way = None; S.dir = 'left'; hit = [0]
+    c.go(me.play(Key(P(sink=3, near=(9, -10)), 5, 0, 'both'))); keys.say('he waits for one to strike it'); goes(S, hx0 + 25, 71, 2.4); yield from wait(17); S.way = None; S.dir = 'left'; hit = [0]
     def struck(): hit[0] = 1; me.hidden = True; me.solid = False; c.jolt = 4; splash_(c, hx0 + 4, hy0, 18)
-    c.go(shape_e.swings(S, struck, 9, 8, 12))
+    c.go(shape_e.swings(S, struck, 9, 12, 12))
     while not hit[0]: yield
     keys.say('struck: it was only cloth'); x1 = S.x + 30; t0 = c.t
     def swim(sc, t):                                 # he runs out under its hem as a school of scales, low through the grass, round the striker
@@ -310,6 +310,8 @@ def barbed(W, m, t, w0=3.4, w1=1.7, hot=False):
 def tailto(m, to, n, how='both'):
     a = m.tp
     for i in range(n): u = EASE[how]((i + 1) / n); m.tp = tuple((lerp(x, X, u), lerp(y, Y, u)) for (x, y), (X, Y) in zip(a, to)); yield
+OVERBACK = ((-5, -13), (-17, -22), (-22, -42), (-10, -57), (8, -54))
+def homeward(m, n=9): yield from tailto(m, OVERBACK, 3, 'line'); yield from tailto(m, CARRY, n - 3, 'out')
 def iset(c, me, m, F):                               # it runs through him, out of his hand into his tail
     grown_tail(me, m); m.hide = True; m.gone_hand = True; h = palm(me); embers(c, *h, 7)
     def g():
@@ -328,9 +330,9 @@ def lash(c, me, m, on_, key='light', at=STING, hold=3):      # over his head, fr
                 if z < 1: px[round(6 + math.cos(a) * (r + j) * 1.02), round(-20 + math.sin(a) * (r + j) * .9)] = 'W' if z < .3 and k < 2 else 's' if z < .55 else 'o' if z < .8 else 'r'
         sc.put(Cell(body_scale.clear_at(ink(px) if k < 5 else px, me, 0, 0), True), me.x, me.y, shadow=False, z=-1)
     c.each.append(trail); c.go(me.play(Key(P(sink=5, lean=.24, near=(10, -6), head=(2, 3), feet=((-8, 0), (8, 0)), hang=G(28)), 3, 4, 'snap'))); yield from tailto(m, at, 2, 'line'); on_(); yield from wait(hold)
-def imp_light(c, me, m): yield from lash(c, me, m, lambda: [(bite(c, f, .8, 0, .8, way=60, dmg=1), burnt(f), embers(c, f.x, f.y, f.high, 8)) for f in by(c, me.x + 42, me.y, 16, 12)[:1]]); c.go(tailto(m, CARRY, 9)); yield from me.play(Key(me.rest, 9, -2, 'both'))
+def imp_light(c, me, m): yield from lash(c, me, m, lambda: [(bite(c, f, .8, 0, .8, way=60, dmg=1), burnt(f), embers(c, f.x, f.y, f.high, 8)) for f in by(c, me.x + 42, me.y, 16, 12)[:1]]); c.go(homeward(m)); yield from me.play(Key(me.rest, 9, -2, 'both'))
 def imp_a(c, me, m, F, X):                           # its fire draws a line in the grass wherever he runs; the line meets its own beginning, and all it encloses goes up
-    foes = F[1:]; keys.say('heavy: it draws a line of fire'); goes(foes[0], 100, 72, 3); goes(foes[1], 118, 64, 2); goes(foes[2], 126, 78, 2); Y = me.y; keys.tap('heavy'); cx, cy, rx, ry = X + 71, 70, 46, 22; yield from me.play(Key(P(sink=6, lean=.1, near=(12, -5), head=(1, 3), hang=G(-20)), 6, 0, 'both')); quiet(foes); L = []; g = dict(shut=None); N = 46
+    foes = F[1:]; keys.say('heavy: it draws a line of fire'); goes(foes[0], 100, 72, 3); goes(foes[1], 118, 64, 2); goes(foes[2], 126, 78, 2); Y = me.y; keys.tap('heavy'); cx, cy, rx, ry = X + 71, 70, 46, 22; yield from me.play(Key(P(sink=6, lean=.1, near=(12, -5), head=(1, 3), hang=G(-20)), 6, 0, 'both')); quiet(foes); R = foes[2]; L = []; g = dict(shut=None); N = 46
     at = lambda u: (cx - rx * math.cos(u * math.tau), cy + ry * math.sin(u * math.tau)); x0, y0 = me.x, me.y; yield from tailto(m, LOW, 3); m.tend = (me.x - 26, me.y)
     def d(sc, t):
         k = 0 if g['shut'] is None else t - g['shut']; px = {}
@@ -356,15 +358,16 @@ def imp_a(c, me, m, F, X):                           # its fire draws a line in 
     for i in range(N + 5):
         u = min(1.02, (i - 4) / N); x, y = (lerp(x0, a0[0], (i + 1) / 5), lerp(y0, a0[1], (i + 1) / 5)) if i < 5 else at(u); dx, dy = x - me.x, y - me.y; me.dir = ('right' if dx > 0 else 'left') if abs(dx) > abs(dy) * 1.1 else ('down' if dy > 0 else 'up'); keys.stick((dx > 1) - (dx < -1), (dy > 1) - (dy < -1)); me.x, me.y = x, y; me.calm = False; me.p = P(**scene.GAIT['scale'](me, i, i * 4.6, 1, True)); q = at(max(0, u - .07)) if i > 7 else (me.x - 20, me.y); m.tend = q
         if i > 7: L.append((*q, c.t)); i % 3 == 0 and embers(c, *q, 3, 2)
-        i == 24 and keys.say('heavy: once round them, then shut it')
-        for f in foes: f.dir = 'left' if me.x < f.x else 'right'
+        i == 22 and keys.say('who runs into the line is burnt'); i == 24 and goes(R, cx + rx + 14, 73, 2.6); i == 40 and keys.say('once round them, then shut it')
+        if i > 24 and not g.get('burnt') and R.x > cx + rx - 15: g['burnt'] = 1; R.way = None; burnt(R, 2); bite(c, R, -3.2, 2.2, .8, dmg=1, stun=22, jolt=3); embers(c, R.x + 7, R.y, 6, 9)
+        for f in foes: f.way or setattr(f, 'dir', 'left' if me.x < f.x else 'right')
         yield
     for v in (.96, .98, 1.0): L.append((*at(v), c.t))
     keys.stick(); me.dir = 'right'; m.tend = None; m.tp = LOW; g['shut'] = c.t; c.jolt = 3; keys.say('shut: all it goes round burns'); c.go(tailto(m, BACK_, 5)); c.go(me.play(Key(P(sink=5, lean=-.2, near=(8, -12), head=(-2, 1), hang=G(-24)), 5, -3, 'both'))); yield from wait(8); c.jolt = 6; c.stop = 2
-    for f in foes: f.burn = 3; bite(c, f, .4, 0 if f.big else 3.2, 1.0, dmg=5, stun=44, jolt=6)
+    for f in foes: f.burn = 3; bite(c, f, .4, 0 if f.big else 3.2, 1.0, dmg=9, stun=44, jolt=6)
     embers(c, cx - 14, cy, 12, 14); embers(c, cx + 14, cy, 12, 14); yield from wait(16); c.go(tailto(m, CARRY, 9)); yield from me.play(Key(me.rest, 10, 0, 'both')); yield from wait(8)
 def imp_b(c, me, m, F, X):                           # as a lizard does: he leaves it, it thrashes and burns where it lies, then it bursts; a new one grows
-    foes = F[1:]; keys.say('heavy: he leaves his tail behind'); goes(foes[0], X + 44, 74, 2.4); goes(foes[1], X + 66, 58, 1.8); goes(foes[2], X + 84, 80, 1.8); yield from wait(8); keys.tap('heavy'); SW = ((-5, -12), (-14, -3), (-4, 4), (14, 5), (30, 1)); c.go(tailto(m, LOW, 4)); yield from me.play(Key(P(sink=5, lean=-.05, near=(8, -8), head=(-1, 2), hang=G(-10)), 5, 2, 'both')); yield from tailto(m, SW, 4, 'line'); c.dust(me.x + 14, me.y + 4, 6, 1)
+    foes = F[1:]; keys.say('heavy: he leaves his tail behind'); goes(foes[0], X + 74, 74, 3); goes(foes[1], X + 62, 46, 3); goes(foes[2], X + 70, 97, 3); yield from wait(8); keys.tap('heavy'); SW = ((-5, -12), (-14, -3), (-4, 4), (14, 5), (30, 1)); c.go(tailto(m, LOW, 4)); yield from me.play(Key(P(sink=5, lean=-.05, near=(8, -8), head=(-1, 2), hang=G(-10)), 5, 2, 'both')); yield from tailto(m, SW, 4, 'line'); c.dust(me.x + 14, me.y + 4, 6, 1)
     g = dict(x=me.x + 26, y=me.y + 3, t0=c.t, on=True, a=0.0, r=1.0, fat=1.0); fake = type('T', (), dict(tk=1.0, fire=1.0, barb=1.0))(); m.tk = .16; m.barb = m.fire = 0; c.burst('ember', me.x + 4, me.y, 6, 5, 1.6, lift=1.4, life=12)
     def shape(t):                                    # root in the grass, it stands up in one arch and beats down to all sides
         a = g['a']; r = 33 * g['r']; h = g['h']; ex, ey = r * math.cos(a), r * .5 * math.sin(a); return [(-6 * math.cos(a), 1), (0, -4 - 6 * h), (ex * .35, -10 - 20 * h + ey * .3), (ex * .75, -8 - 18 * h + ey * .7), (ex, ey - 12 * h)]
@@ -373,26 +376,26 @@ def imp_b(c, me, m, F, X):                           # as a lizard does: he leav
         if not g['on']: return
         sc.flat(Cell({(a, b): 'n' for a in range(-7, 8) for b in range(-2, 3) if (a / 7) ** 2 + (b / 2.4) ** 2 <= 1 and noise2(a, b, 3) > .3}, True), g['x'], g['y']); sc.put(Cell(barbed(shape(t), fake, t, 3.4 * g['fat'], 1.9 * g['fat'], g['fat'] > 1.2), True), g['x'], g['y'], shadow=False, z=1)
     c.each.append(d); c.go(me.play(Key(P(sink=1, lean=-.4, near=(10, -18), far=(6, -8), head=(-3, 0), feet=((4, -3), (9, -4)), hang=G(-30)), 4, -14, 'out', lift=7), Key(P(sink=4, lean=-.1, near=(13, -9), feet=((-7, 0), (6, 0)), hang=G(-8)), 4, -8, 'both', lift=0), Key(P(sink=1, near=(13, -12)), 8, 0, 'both'))); keys.stick(-1); keys.say('it beats at whoever comes near')
-    goes(foes[0], g['x'] + 22, 76, 1.4); goes(foes[1], g['x'] + 16, 57, 1.5); goes(foes[2], g['x'] + 36, 82, 1.4)
+    SEAT = ((34, 1), (3, -22), (10, 22)); [goes(f, g['x'] + a, g['y'] + b, 1.5) for f, (a, b) in zip(foes, SEAT)]
     for j in range(5):
         near = sorted((f for f in foes if not f.hidden), key=lambda f: (f.hits, far_(f.x, f.y, g['x'], g['y']))); f = near[0] if near else None; a1 = math.atan2((f.y - g['y']) * 2, f.x - g['x']) if f else j * 2.1; a0 = g['a']; h0 = g['h']; j == 1 and keys.stick()
         for i in range(8): u = EASE['both']((i + 1) / 8); g['a'] = lerp(a0, a1, u); g['h'] = lerp(h0, 1, u); g['r'] = lerp(1, .8, u); yield
         for i in range(2): g['h'] = (.45, 0)[i]; g['r'] = min(1.15, max(.5, far_(f.x, f.y, g['x'], g['y']) / 33)) if f else 1; yield
-        ex, ey = g['x'] + 33 * g['r'] * math.cos(g['a']), g['y'] + 16.5 * g['r'] * math.sin(g['a']); got = by(c, ex, ey, 13, 11); sod(c, ex, ey, 9, 6); embers(c, ex, ey, 6, 6); burning(c, ex, ey, 4, 14); [(bite(c, f_, 2.2 if f_.x > g['x'] else -2.2, 0, .7, dmg=1, stun=16), burnt(f_)) for f_ in got]; yield; yield
-        if j == 2: [goes(o, g['x'] + (16, 20, -14)[q], (80, 60, 76)[q], 1.6) for q, o in enumerate(foes)]
+        ex, ey = g['x'] + 33 * g['r'] * math.cos(g['a']), g['y'] + 16.5 * g['r'] * math.sin(g['a']); got = by(c, ex, ey, 13, 11); sod(c, ex, ey, 9, 6); embers(c, ex, ey, 6, 6); burning(c, ex, ey, 4, 14); [(bite(c, f_, 2.2 * math.cos(g['a']), 0, .7, dmg=1, stun=16, vy=1.1 * math.sin(g['a'])), burnt(f_)) for f_ in got[:1]]; yield; yield
+        [goes(o, g['x'] + a, g['y'] + b, 1.5) for o, (a, b) in zip(foes, SEAT)]
     keys.say('then it bursts'); a0, h0 = g['a'], g['h']
     for i in range(9): u = (i + 1) / 9; g['a'] = a0 + 4 * u * u; g['h'] = lerp(h0, .6, u); g['r'] = lerp(g['r'], .28, .3); g['fat'] = 1 + .7 * u; fake.fire = 1 + .8 * u; yield
-    g['on'] = False; c.each.remove(d); c.bang(g['x'], g['y'], 1.05); c.stop = 2; [(burnt(f, 3), bite(c, f, 3.4 if f.x > g['x'] else -3.4, 3.0, 1.0, dmg=4, stun=40, jolt=6)) for f in foes if not f.hidden and far_(f.x, f.y, g['x'], g['y']) < 42]; keys.say('and a new one grows'); c.go(me.play(Key(P(sink=4, lean=-.18, near=(7, -14), head=(-2, 1), hang=G(-24)), 4, -3, 'snap'), Key(me.rest, 14, 0, 'both'))); m.tp = CARRY; yield from wait(8)
+    g['on'] = False; c.each.remove(d); c.bang(g['x'], g['y'], 1.05); c.stop = 2; [(burnt(f, 3), bite(c, f, 3.4 * (f.x - g['x']) / 34, 3.0, 1.0, dmg=9, stun=40, jolt=6)) for f in foes if not f.hidden and far_(f.x, f.y, g['x'], g['y']) < 48]; c.go(me.play(Key(P(sink=4, lean=-.18, near=(7, -14), head=(-2, 1), hang=G(-24)), 4, -3, 'snap'), Key(me.rest, 14, 0, 'both'))); m.tp = CARRY; yield from wait(14); keys.say('and a new one grows')
     for i in range(16): u = (i + 1) / 16; m.tk = lerp(.16, 1, EASE['both'](u)); m.barb = max(0, (u - .6) / .4); m.fire = max(0, (u - .8) / .2); yield
     embers(c, me.x - 17, me.y, 42, 8); yield from wait(4)
 def imp_c(c, me, m, F, X):                           # his hands are free: they hold one fast, the tail stings it over his shoulder, a press a sting; then it is thrown, burning, into the rest
     foes = F[1:]; S = foes[0]; goes(S, X + 36, 72, 3); goes(foes[1], X + 84, 60, 2); goes(foes[2], X + 92, 78, 2); keys.say('heavy: his hands hold one fast'); yield from wait(7); quiet(foes); keys.tap('heavy'); HOLD_ = P(sink=3, lean=-.04, near=(17, -9), far=(19, -15), head=(-1, 0), feet=((-7, 0), (6, 0)), hang=G(-8)); yield from me.play(Key(P(sink=4, lean=-.16, near=(4, -13), far=(6, -16), head=(-2, 1), hang=G(-18)), 5, -3, 'both')); d = max(4, S.x - me.x - 27); yield from me.play(Key(P(sink=4, lean=.24, near=(21, -9), far=(23, -14), head=(2, 1), feet=((-8, 0), (9, 0)), hang=G(24)), 3, d, 'snap')); S.grip = True; S.stunned = 99; S.flash = 2; c.jolt = 3; c.dust(S.x, S.y, 6, 1); st = dict(on=True)
     def held():
-        while st['on']: S.x += (me.x + 27 - S.x) * .6; S.y += (me.y + 1 - S.y) * .5; S.lift = lerp(S.lift, 5, .3); S.stunned = 60; S.shake = c.t % 6 < 3; S.flash -= 1; yield
+        while st['on']: S.x += (me.x + 27 - S.x) * .6; S.y += (me.y + 1 - S.y) * .5; S.lift = lerp(S.lift, 5, .3); S.stunned = 60; S.x += 1.6 * math.sin(c.t * 1.9); S.flash -= 1; yield
     c.go(held()); yield from me.play(Key(HOLD_, 5, -4, 'both')); OVER = ((-5, -13), (-14, -28), (-2, -50), (18, -44), (27, -24)); keys.say('a press a sting: hotter each time')
     for j in range(3):
-        keys.tap('heavy'); c.go(me.play(Key(P(sink=4 + j, lean=-.02, near=(17, -9), far=(19, -15), head=(-2, 1), feet=((-7, 0), (6, 0)), hang=G(-10)), 4, 0, 'both'))); m.fire = 1 + .25 * j; yield from tailto(m, BACK_, 5); yield from tailto(m, OVER, 2, 'line'); burnt(S); S.flash = 3; bite(c, S, 0, 0, .5 + .2 * j, dmg=1, stun=60, jolt=3 + j, way=-90); S.grip = True; embers(c, S.x, S.y, 16, 7 + 4 * j); j == 2 and setattr(c, 'stop', 2); yield from wait(3)
-    c.go(tailto(m, CARRY, 8)); keys.say('then thrown, burning, into the rest'); keys.stick(1); yield from me.play(Key(P(sink=4, lean=-.34, near=(2, -20), far=(4, -24), head=(-3, 0), feet=((-9, 0), (4, 0)), hang=G(-30)), 6, -4, 'both')); st['on'] = False; S.shake = 0; m.fire = 1; c.go(me.play(Key(out_((21, -15), .2, 36), 3, 8, 'snap'), Key(P(sink=1, near=(14, -13)), 12, -4, 'both'))); x0, y0 = S.x, S.y; tgt = (foes[1].x + foes[2].x) / 2 - 4, (foes[1].y + foes[2].y) / 2
+        keys.tap('heavy'); c.go(me.play(Key(P(sink=4 + j, lean=-.02, near=(17, -9), far=(19, -15), head=(-2, 1), feet=((-7, 0), (6, 0)), hang=G(-10)), 4, 0, 'both'))); m.fire = 1 + .25 * j; j and (yield from tailto(m, OVERBACK, 2, 'line')); yield from tailto(m, BACK_, 4); yield from tailto(m, OVER, 2, 'line'); burnt(S); S.flash = 3; bite(c, S, 0, 0, .5 + .2 * j, dmg=1, stun=60, jolt=3 + j, way=-90); S.grip = True; embers(c, S.x, S.y, 16, 7 + 4 * j); j == 2 and setattr(c, 'stop', 2); yield from wait(3)
+    c.go(homeward(m, 8)); keys.say('then thrown, burning, into the rest'); keys.stick(1); yield from me.play(Key(P(sink=4, lean=-.34, near=(2, -20), far=(4, -24), head=(-3, 0), feet=((-9, 0), (4, 0)), hang=G(-30)), 6, -4, 'both')); st['on'] = False; m.fire = 1; c.go(me.play(Key(out_((21, -15), .2, 36), 3, 8, 'snap'), Key(P(sink=1, near=(14, -13)), 12, -4, 'both'))); x0, y0 = S.x, S.y; tgt = (foes[1].x + foes[2].x) / 2 - 4, (foes[1].y + foes[2].y) / 2
     for i in range(9):
         u = (i + 1) / 9; S.x, S.y, S.lift = lerp(x0, tgt[0], u), lerp(y0, tgt[1], u), 7 + 15 * math.sin(math.pi * min(1, u * .95)); S.flash = -1; c.burst('ember', S.x - 5, S.y, S.lift + 8, 3, 1.4, 180, 60, lift=.8, life=14); c.puff(S.x - 6, S.y, S.lift + 8, 4, 'Wsor', 9); yield
     S.grip = None; S.lift = 0; keys.stick(); c.bang(S.x, S.y, .9); c.stop = 3; S.hits = 99; S.scrap(1); [(burnt(f, 2), bite(c, f, 3 if f.x > tgt[0] else -3, 2.6, .9, dmg=4, stun=40, jolt=6)) for f in foes[1:] if far_(f.x, f.y, *tgt) < 40]; yield from wait(16)
@@ -404,7 +407,7 @@ SCENES = dict(
     mecha=course('mecha', 'mecha_a', mecha, [(128, 86, 'crab'), (140, 60, 'crab')], ((100, 72), (110, 68)), ('hold light on a mecha: four swords', 'light: a long low sweep'), x=42, y=77, setup=mset))
 HAG = (((92, 66), (102, 64)), ('hold light on a hag: her veil', 'light: the veil cracks'))
 SCENES.update(
-    hag_a=course('hag', 'hag_c', hag_a, [(126, 84, 'crab'), (142, 56, 'imp'), (160, 80, 'skeleton')], *HAG, life=6),
+    hag_a=course('hag', 'hag_c', hag_a, [(130, 84, 'crab'), (146, 56, 'imp'), (166, 80, 'skeleton'), (206, 98, 'crab')], *HAG, life=6),
     hag_b=course('hag', 'hag_c', hag_b, [(126, 84, 'crab'), (150, 58, 'imp'), (162, 84, 'crab')], *HAG, life=6),
     hag_c=course('hag', 'hag_c', hag_c, [(126, 86, 'crab'), (150, 60, 'skeleton')], *HAG, life=6))
 IMP = (((82, 66), (94, 62)), ('hold light on an imp: his own tail burns', 'light: over his head it stings'))

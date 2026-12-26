@@ -1,6 +1,7 @@
 //! the training dummy: its hit box, wobble after a hit and the side it leans to
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
+const Whitened = @import("Whitened.zig");
 
 const Dummy = @This();
 
@@ -18,6 +19,7 @@ const foot_up = 4;
 wobble: u8 = 0,
 side: i8 = 1,
 hits: u32 = 0,
+whitened: Whitened = .{},
 
 /// its body in whole px standing at `at`, the baked whole px it stands on
 pub fn body(at: @Vector(2, i32)) [4]i32 {

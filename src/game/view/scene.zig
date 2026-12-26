@@ -181,7 +181,7 @@ pub fn sprites(
     view_player.add_ripple(&sorted, &game.player, .of(&game.counters), look);
     thing.add_objects(&sorted, &game.progress, &game.carry, cam, view);
     fight.add(&sorted, fight_seen);
-    thing.add_dummy(&sorted, &game.dummy, cam, view);
+    thing.add_dummy(&sorted, &game.dummy, game.tick, cam, view);
     add_mobs(&sorted, game, cam, view);
     view_mob_loose.add(&sorted, &game.loose, cam, view);
     view_mob_lumberjack.add_trees(&sorted, &game.grove, game.tick, cam, view);
@@ -250,9 +250,10 @@ pub fn sprites(
     return out[0..n];
 }
 
-// a Dreck fill gunked it full: snow; in the werewolf's night it is dark
+// a Dreck fill gunked it full or the cyborg struck it: snow; in the werewolf's night it is dark
 fn tint_over(game: *const Game, i: usize) palette.Tint {
-    if (game.runs.dreck.flashes(i)) return .flash;
+    const white = game.runs.dreck.flashes(i) or game.mobs.whitened[i].shows(game.tick);
+    if (white) return .flash;
     return if (game.runs.night.dims(&game.mobs, i)) .dark else .none;
 }
 

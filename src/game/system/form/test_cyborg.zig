@@ -10,6 +10,7 @@ const game_item = @import("../../item.zig");
 const fight_form = @import("../../fight/form.zig");
 const load = @import("../../fight/form/cyborg/load.zig");
 const Held = @import("engine:audio/Held.zig");
+const fight_hit = @import("../fight/hit.zig");
 
 // no line on the ground, the circle only on landing (the user 2026-12-04)
 test "the cyborg dash leaves no line while it runs and rings the ground where it lands" {
@@ -138,5 +139,23 @@ test "every arm: a light held on goes where its keys say, never into the sword's
             game.step(test_util.press(.attack));
             try t.expect(game.player.move != .charge and game.player.move != .charged);
         }
+    }
+}
+
+test "a blow of the cyborg turns the foe and the dummy white, a man's blow does not" {
+    const t = std.testing;
+    for ([_]fight_form.Id{ .cyborg, .human }) |form| {
+        var game = Game.init_plain();
+        const from = test_util.mob_target(&game, 20);
+        game.player.form = form;
+        game.tick = 100;
+        const scene = game.make_scene();
+        const his = form == .cyborg;
+        try t.expect(fight_hit.hit_mob(scene, 0, .light, 1, 0, from, null));
+        try t.expectEqual(his, game.mobs.whitened[0].shows(game.tick));
+        fight_hit.hit_dummy(scene, 1, 1, .light);
+        try t.expectEqual(his, game.dummy.whitened.shows(game.tick));
+        game.tick += 10;
+        try t.expect(!game.mobs.whitened[0].shows(game.tick));
     }
 }

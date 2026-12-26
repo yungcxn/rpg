@@ -105,3 +105,7 @@ What was built: kb/design/world.txt, kb/design/combat.txt; the patterns: agent/t
   stiff silk and long nails, dead the moment you look; cursed the thirst: his blade is a throat, a
   long draught before each cut, at last it drinks him; headless the open neck: air in a cut
   windpipe with blood in the way, held while he listens)
+2026-12-26 yes the fourth four mobs' sounds (page mob-sounds-4): "1A, 2C, 3B, 4B" (gunslinger the
+  boiler: steam and water in six pipes, a pipe less each shot, dry only a wheeze; hellhound behind
+  the door: a pack barks inside him, an open neck lets it out; imps the whisper: only who holds the
+  fire speaks; vultures the croak: they talk about you, the last word is the one that comes)

@@ -141,6 +141,9 @@ design forms: the user's decisions on the forms (morphs)
     in a strike too; smears, heat, stored light and glass keep their colours. New arms draw what
     does not burn through cyborg_ink.in_light.
   - every sound new and serious (kb/design/sound.txt), several directions side by side, code only.
+  - a foe or the dummy turns white as a blow of his goes in (the user 2026-12-26), a third of a
+    second apart at least, so a saw does not flicker (entity/Whitened.zig).
+  - the change into him takes about 1.2 s, as the vampire's, back is shorter (the user 2026-12-26).
   His body by level (the user 2026-12-23): the violet furnace, one heavy arm at every level. Level 1
   today's body; 2 a square shoulder with one short exhaust, two glowing slots in the forearm, a
   brown coat lined red; 3 two exhausts, a fire behind bars in the chest, a jaw guard, the lens lit
@@ -526,10 +529,12 @@ design forms: the user's decisions on the forms (morphs)
   Hauled In, sack man Runaway Spin, lumberjack Timber, cowboy Burnout, gunslinger Strike It On,
   beekeeper The Swarm, headless one The Thrown Head, skeleton The Skull, cursed swordsman They Fall
   As He Sheathes It, berserker The Axe With Two Heads, wolf From Both Sides, all as shown; with a
-  change: hellhound The Neck That Forks (each fork only to a foe near enough to the one bitten),
-  vulture Its Shadow Passes (heavy held it hunts by itself, for stamina), mecha The Row of Swords
-  (hot, as White Heat). Open: the hag keeps her veil but gets another mechanic that draws nothing on
-  a mob; the imp is out, his tail as the alien's own. Details: plans/form-alien.txt.
+  change: vulture Its Shadow Passes (heavy held it hunts by itself, for stamina), mecha The Row of
+  Swords (hot, as White Heat).
+  Decided on page 6 (the user 2026-12-26): those two as redrawn; hellhound The Neck That Forks as
+  first shown, no longest way between two bites (seen side by side, his wish for one is off); hag
+  Nobody Is In It, the empty veil walks and nothing is drawn on a mob; imp Over His Shoulder, the
+  tail the alien's own. All 25 shapes stand. Details: plans/form-alien.txt.
   The player is seen through whatever stands before him, always, by one generic way (the user
   2026-12-26, asked as possible or not): the look is the Lure's beast page 5 c, outline and eyes.
   "only the player himself" (q and a 2026-12-26): no mob, helper or thrown thing shows through.

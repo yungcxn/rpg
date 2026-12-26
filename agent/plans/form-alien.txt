@@ -200,37 +200,29 @@ heavy tapped:
   double: the page's idea, no word from him on it.)
 - wolf a From Both Sides: he rakes, a second wolf bites the same one from behind | that wolf comes
   home through all between them, then the paw; it is gone until the next light.
-Picked with a change, each still to be drawn so:
+PICKED on page 6 (2026-12-26), code: art/alien/shape_f.py, strips as above, all level 2, right:
 - hellhound b The Neck That Forks: it bites and shakes him | the neck shoots out, of each bite two
-  go on. Changed: every way in that tree has a longest length, from the foe bitten to the next
-  one; past it no fork goes there. Lengths by level are the session's, shown on page 6 (as Nerve's
-  chain).
-- vulture a Its Shadow Passes: it hacks from his fist | changed: heavy held, the bird is in the
-  sky and hunts by itself: it falls on one foe after the other in turn, at a set beat, in a far
-  circle; held, it takes stamina all the time; let go, or stamina gone, it comes home to him.
-- mecha a The Row of Swords: a long low sweep | a press a sword, up to four, they rise behind him
-  and come down in a row. Changed: with b's heat (picks/alien-shard-learn-mecha-heat-2.png): fins
-  spring open, dark to red to white. The session's idea: a sword more, a step hotter; its half
-  moon stays b.
-Still open, new ideas a b c on page 6:
-- hag, the veil (c: picks/alien-shard-learn-hag-veil-2.png): shape and light stay; the heavy that
-  blinds goes. The new one lays, hangs or draws nothing on a mob: no veiled heads.
-- imp: a b c all out. Wished: b's tail (picks/alien-shard-learn-imp-tail-2.png), read as: not a
-  tail held in his hand but the alien's own long one, grown into it. Three imps with one fire is
-  out too; what heavy does is new. Confirmed 12-26 (q and a): the alien's own tail, hands free.
-Drawn for page 6 (12-26, workfiles/art/alien/shape_f.py), not judged yet:
-- hag a Nobody Is In It: the veil stands up empty and walks where he points, whoever it goes past
-  stops in his step; heavy again: it whirls open among them | b From Under Them: laid on the
-  grass, they walk onto it, heavy again tears it home from under them | c Only Cloth: over
-  himself; who strikes it strikes cloth, he stands behind that one. No strike, no blow.
-- imp a The Line That Shuts: his tail draws fire where he runs, what it goes round burns | b Left
-  Behind: he leaves the tail, it beats at who comes near, bursts, a new one grows | c Over His
-  Shoulder: his hands hold one, a press a sting, three, then it is thrown burning into the rest.
+  go on, however far apart they stand (page 6 a: no longest way; the scene is shape_b.py's).
+- vulture Its Shadow Passes: it hacks from his fist | heavy held, the bird is in the sky and hunts
+  by itself: one foe after the other in a fixed round, every 22 frames of 33 ms, however far on the
+  screen. A full bar holds it about 140 frames; let go, or stamina gone, it comes home. Only his
+  claws while it is out, he walks freely.
+- mecha Both in one: a long low sweep | a press a sword, up to four, they rise behind him and come
+  down in a row; with each press all that stand get hotter: two are red, four are white, fins open,
+  the grass burns. Back and hand are bare till they are home. Its half moon stays the row's.
+- hag a Nobody Is In It: the veil cracks | the veil stands up empty and walks where he points,
+  whoever it goes past stops in his step; heavy again: it whirls open among them. Only his claws
+  while it walks. Nothing is laid, hung or drawn on a mob.
+- imp c Over His Shoulder: the alien's own tail, grown into him, carries the fire, over his head it
+  stings | his hands hold one fast, a press a sting, three, then it is thrown burning into the rest.
+  He cannot walk while he holds one; big ones are too heavy.
 Held heavy (q and a 12-26): the bird while the vulture is in hand, with any other shape the row of
-all (scale.py, picked on page 2), the vulture in it as one fall. Not named, so taken unless he
-says no (listed once more on page 6): the angler's case the same from every side; the small Lure,
-Colony and Plumb rules of the page's last chapter (scratch/alien/pad/shapepage/page.txt, the two
-notes).
+all (scale.py, picked on page 2), the vulture in it as one fall. Accepted with page 6: the
+angler's case the same from every side. Lure: light with every lamp out calls one home; he stands
+while heavy is held; the beast bites under the lamp led last, at level 1 it swallows one foe.
+Colony: a pack of small mobs drops one bead; heavy let go early plays the beads that are awake;
+the skeleton drops its bead once it stays dead. Plumb: walls stop the stone, the edge of the
+screen does not.
 
 SEEN THROUGH (asked 2026-12-26; read in the code, not tried): possible, one rule for every form.
 Who (q and a 12-26): "only the player himself", read as: whatever covers him, mobs too, but only he

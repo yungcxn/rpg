@@ -372,8 +372,8 @@ scratch/zombie/count/table.txt, run.py films every settled scene again)
   - from the front and behind the post stands at the side of his iron hand, its arm out past that
     shoulder, 10 px off from the front (at 7 the beam of level 3 hid his face). Who it holds sits
     beside it as from the side, only the way home is his.
-  - new, never picked: the lurch (the post falls with him, he climbs up along it), hurt, tired and
-    halt.
+  - new, never picked, the user lets them stand unseen (q and a 12-26), as the departure below: the
+    lurch (the post falls with him, he climbs up along it), hurt, tired and halt.
   - held against the pick (scratch/zombie/gallowsout/same.py): heavy, held and the runs the same
     frame for frame, his poses at level 2 0 px off in the median; levels 1 and 3 up to a px of
     height. One departure: in the heavy a big foe is pulled toward him all the way; in the pick to

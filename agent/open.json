@@ -34,6 +34,11 @@
       "begun": "2026-12-05 00:00",
       "subs": [
         {
+          "id": "stray-root-png",
+          "title": "repo: _b.png lies in the root since 0e041d54 (the mob voices): out",
+          "state": "ready"
+        },
+        {
           "id": "board-overview-sort",
           "title": "board overview: percent in the square, 0 grey, a sort by percent",
           "state": "done",
@@ -652,7 +657,7 @@
           "title": "second ideas page: the rest of the questions, on what page one picked",
           "state": "idea",
           "notes": [
-            "Q3 Q4 Q6 Q7 Q9 Q10 Q11 of plans/form-cyborg.txt, after cyborg-ideas-page is answered",
+            "Q3 Q4 Q6 Q7 Q9 Q10 of plans/form-cyborg.txt, after cyborg-ideas-page is answered",
             "after cyborg-arsenal-page is answered; -Darsenal=<group> builds one group"
           ]
         },
@@ -794,19 +799,54 @@
           ]
         },
         {
-          "id": "morph-cyborg",
-          "title": "cyborg morph in detail, in and back, effects and sounds",
+          "id": "cyborg-arms-verdict",
+          "title": "cyborg: the twelve arms and the rockets as they play in game, the user's word",
+          "state": "done",
+          "notes": [
+            "asked 12-26: not played yet; the white flash is answered and in",
+            "what was decided without them: scratch/cyborg4/build/tell.txt; kept: kb forms.txt",
+            "unheard in play: buster, rockets, drill, saber; saber heavies 1, 2 by night unseen"
+          ]
+        },
+        {
+          "id": "cyborg-white-hits",
+          "title": "foes and the dummy flash white as a blow of the cyborg's arms or rockets goes in",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "cyborg-decided-kb",
+          "title": "cyborg: what the session decided on the arms stands, the lasting part goes to the kb",
           "state": "ready",
           "notes": [
-            "plans/forms.txt morph decisions"
+            "from cyborg4/build/tell.txt into kb/design/forms.txt, only what the code can not say",
+            "the session listens to buster, rockets, drill, saber in play, saber by night too"
+          ]
+        },
+        {
+          "id": "cyborg-raises-cost",
+          "title": "what a light with layout.raises costs on the real gpu, perf ab",
+          "state": "ready",
+          "notes": [
+            "needs a quiet machine; buster, drill, saber have it, riposte-light-day will"
+          ]
+        },
+        {
+          "id": "morph-cyborg",
+          "title": "cyborg change in and back: a page, three ideas or more, moving, with sounds",
+          "state": "ready",
+          "notes": [
+            "Q11 of plans/form-cyborg.txt was never answered; in about 1.2 s, back shorter (12-26)",
+            "three ideas (cast, inside out, called), poses drawn: scratch/cyborg4/change/plan.txt",
+            "in game the wolf's Change.zig is the way; today four cells, one facing, no own cues"
           ]
         },
         {
           "id": "cyborg-change-parts",
-          "title": "the change in and back as picked: plates open, land and rust",
+          "title": "cyborg: the picked change in game, every facing, his cues, light and sounds",
           "state": "idea",
           "notes": [
-            "extends morph-cyborg; tree-cannon-laser-words gets the new level words"
+            "after morph-cyborg is answered; tree-cannon-laser-words gets the new level words"
           ]
         },
         {
@@ -1225,12 +1265,28 @@
           ]
         },
         {
+          "id": "mobs-sounds-eight-game",
+          "title": "gunslinger, hellhound, imps, vultures: the picked voices in game as code",
+          "state": "running",
+          "notes": [
+            "picked 12-26: gunslinger a, hellhound c, imps b, vultures b (taste/creatures.txt)",
+            "recipe/mob/<name>.zig as skeleton.zig (Deed.made); needs the code seat"
+          ]
+        },
+        {
+          "id": "mobs-sounds-last-four",
+          "title": "wolves, beekeeper, cowboy, mecha: three voices each on a page, then in game",
+          "state": "ready",
+          "notes": [
+            "the last four with stand in sounds; page 5 of the voices"
+          ]
+        },
+        {
           "id": "mobs-sounds-eight",
-          "title": "the eight other mobs: three voices each on pages, then in game as code",
+          "title": "gunslinger, hellhound, imps, vultures: three voices each on a page",
           "state": "review",
           "notes": [
-            "gunslinger, hellhound, imps, vultures; then wolves, beekeeper, cowboy, mecha",
-            "page up 12-26: first four, a b c each, after a critic round; nobody heard one yet",
+            "page up 12-26, a b c each, after a critic round; answered 12-26",
             "the whole bank is 17.3 mb (12-26), the twelve voiced mobs 2.5 of it"
           ],
           "page": "2026-12-26-mob-sounds-4"
@@ -1279,6 +1335,272 @@
           "state": "idea",
           "notes": [
             "after gargoyle-fight; needs the code seat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alien-form",
+      "title": "alien form: seven bodies, a weapon each, all shown on one page",
+      "topic": "forms",
+      "state": "review",
+      "at": "2026-12-24 03:30",
+      "after": [],
+      "notes": [
+        "the user 2026-12-19: a grey alien morph; the tentacle leap is its roll (the dodge)",
+        "answered 12-24: seven weapons, a body each, four new; words: taste/alien.txt",
+        "the user 12-24: his weapon round now, with artists and critics"
+      ],
+      "est": 600,
+      "begun": "2026-12-22 20:15",
+      "subs": [
+        {
+          "id": "alien-body-sides",
+          "title": "alien: the picked bodies from behind, three levels; the body chapter",
+          "state": "done",
+          "notes": [
+            "an artist with the weapons: parts/<kind><level>_up.txt, left mirrors right",
+            "12 backs, body.py 33 strips: critic and fix round done, walked, accepted (12-24)",
+            "moves.py lays body.py under every chapter; build.py imports it once colony is done"
+          ]
+        },
+        {
+          "id": "alien-bodies-page",
+          "title": "alien: review page 3: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: skirt, shell, pale grey taken; only the Deep is open",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r6_alien*/; my pick: e"
+          ]
+        },
+        {
+          "id": "alien-kit",
+          "title": "alien: his four picked bodies as puppets, the stage, four gaits and leaps",
+          "state": "done",
+          "notes": [
+            "workfiles/art/alien: alien.py 0 px off the picks, scene.py, try_.py; brief scratch/alien"
+          ]
+        },
+        {
+          "id": "alien-weapons-art",
+          "title": "alien: eight weapons, three full mechanics each: artists, critics, a fix round",
+          "state": "done",
+          "notes": [
+            "plumb shard arms cord mantis husk lure colony; one artist a file, brief scratch/alien",
+            "12-24: seven fixed, walked, accepted; the new leaps in all; colony at its fix artist",
+            "page spec scratch/alien/2026-12-24-alien-weapons.txt, pad.py first; trial was clean"
+          ]
+        },
+        {
+          "id": "alien-weapons-page",
+          "title": "alien: review page: his four bodies, eight weapons, 24 sets, all levels, moving",
+          "state": "done",
+          "notes": [
+            "9 chapters: 1 the bodies, 2 to 9 weapons, two rivals a body; one stays, with a set",
+            "picks: 1.4 c, plumb a, shard c, arms c, nerve c, mantis a, husk a, lure a, colony a",
+            "after the answer: read back, freeze the picks; then alien-weapons-game"
+          ]
+        },
+        {
+          "id": "alien-bodies-new",
+          "title": "alien: three new bodies, the lamp fish, new levels for the three that stay",
+          "state": "done",
+          "notes": [
+            "Shard, Nerve, Colony (pale grey, very light) new; the deep one is made the lamp fish",
+            "grey, skirt, shell: levels near today's, clearer steps, growing a little is fine",
+            "falls, leaps fixed and drawn 12-24; left: a cold look at them, the page (handoff)"
+          ]
+        },
+        {
+          "id": "alien-weapons-two",
+          "title": "alien: the seven weapons drawn again after the answer, all levels, all presses",
+          "state": "done",
+          "notes": [
+            "three hybrids for Plumb, three for Red Arms; the rest one set each, as answered",
+            "six done by their artists; left: mantis a_hidden_3, a cold look at the fixes",
+            "Shard and Nerve in new colours; no mob needs new sprites"
+          ]
+        },
+        {
+          "id": "alien-page-two",
+          "title": "alien: review page 2: all seven aliens and weapons, complete, moving",
+          "state": "done",
+          "notes": [
+            "the user: next preview complete like this, with all weapons and aliens",
+            "1 bodies, 2 plumb a b c, 3 shard, 4 arms a b c, 5 nerve, 6 mantis, 7 lure a b c, 8 colony",
+            "picks: 1.2a 1.3a 1.4 right 1.5b 1.6c 1.7b 1.8a, plumb a, arms b, mantis line c, lure a"
+          ]
+        },
+        {
+          "id": "alien-plumb-body",
+          "title": "alien: Plumb: body levels 2 and 3 anew; the splinters live, with rings, particles",
+          "state": "done",
+          "notes": [
+            "answered 12-25: splinters stay leveled, richer; the alien itself changes; level 1 stays",
+            "three bodies play: plumb3 apart, aloft, moon; arms, fight looked at, light, heavy not yet",
+            "left: apart level 2 a bigger step, the brown patch as he turns down (also in the old one)"
+          ]
+        },
+        {
+          "id": "alien-shard-new",
+          "title": "alien: Shard: three new concepts, body and metal together, still It Learns",
+          "state": "done",
+          "notes": [
+            "answered 12-25: serpent, visuals, weapon graphics fully off; the weapon's rule is fine",
+            "all 66 clips built: shard3.py (scenes), metal.py (effects), body_metal.py (poses)",
+            "left: walk the clips frame by frame as critic, only samples were looked at"
+          ]
+        },
+        {
+          "id": "alien-colony-face",
+          "title": "alien: Colony: three ideas with a face seen at once and more change by level",
+          "state": "done",
+          "notes": [
+            "cowl, masks, drift drawn (parts/, draw/), right and down; up and gaits after his pick",
+            "drift drawn anew: the face looks out of the float; left: its front, poses, scenes"
+          ]
+        },
+        {
+          "id": "alien-arms-legs",
+          "title": "alien: Red Arms: long legs, only a bit up, new attacks for the light held",
+          "state": "done",
+          "notes": [
+            "answered 12-25: The Coal; never over a foe: hitboxes can not be judged from up there",
+            "three ideas for light held; every strip of the set walked for the old high walk"
+          ]
+        },
+        {
+          "id": "alien-lure-out",
+          "title": "alien: Lure: eyes go out with the light run and its hit; new release of the coat",
+          "state": "done",
+          "notes": [
+            "answered 12-25: He Calls Them Home; the burst off the shining coat is boring: 3 ideas",
+            "light runs out, burns: lure3.py done; releases tide.py lastone.py walks.py by artists"
+          ]
+        },
+        {
+          "id": "alien-page-three",
+          "title": "alien: review page 3: only what did not fit on page 2",
+          "state": "done",
+          "notes": [
+            "all else on page 2 is accepted; Nerve and Mantis go to the game as shown",
+            "my picks: 1 a Comes Apart, 2 a Caster, 3 b Masks, 4 a Rake, 5 b The Last One",
+            "rebuild: scratch/alien/page3.py, pad.py <5 chapters>, zig build page on its spec"
+          ]
+        },
+        {
+          "id": "alien-shard-faces",
+          "title": "alien: Shard: three new slender aliens with a clear face, a new metal each",
+          "state": "done",
+          "notes": [
+            "answered 12-25: \"i want a face\", not \"such a fat ugly alien\"; q and a: a new metal each",
+            "fold, lace, scale: bodies and 22 clips each stand in scratch/alien/<name>/",
+            "critics done, none ready (<name>/critic.txt); fix round 5: one open shape at a time"
+          ]
+        },
+        {
+          "id": "alien-lure-eyes",
+          "title": "alien: Lure: the small eyes read as shots: smear, trail, a hit that shows",
+          "state": "done",
+          "notes": [
+            "answered 12-25: The Last One stays as is; only the small eyes get smear and effects",
+            "comet, dart, breach: 21 clips, fix round done, The Last One 0 px changed (same.py)",
+            "critic: eye too big at birth, at rest; fix round 5. In game a real hit on the way home"
+          ]
+        },
+        {
+          "id": "alien-page-four",
+          "title": "alien: review page 4: Shard a b c, the Lure's eyes before | after",
+          "state": "done",
+          "notes": [
+            "1 Shard: a Draper (my pick), b Wirewright, c Shoal; 2 eyes: a Comet (my pick), b, c",
+            "all else on page 3 is picked: plumb a, colony drifter, arms hedge, lure b"
+          ]
+        },
+        {
+          "id": "alien-picks-four",
+          "title": "alien: the Shoal and the Comet kept, missing backs drawn, unpicked files gone",
+          "state": "done",
+          "notes": [
+            "answered 12-25: \"1) the shoal, 2) the comet\"; steps and traps: the alien handoff",
+            "strips are in art/picks (alien-shard-*, alien-lure-light, coat, fight); page trashed",
+            "no back yet: Shoal, Drifter (parts have down, right only); the Shoal's lunges jump"
+          ]
+        },
+        {
+          "id": "alien-form-pack",
+          "title": "alien: the wolf's way to keep bodies becomes one every form can use",
+          "state": "done",
+          "notes": [
+            "ready in scratch/alien/pure: packed files byte for byte as main's, quick tests green",
+            "into main once the user has committed the drill; then the gate, then tell cyborg"
+          ]
+        },
+        {
+          "id": "alien-weapons-game",
+          "title": "alien: the picked weapons in game, the body changes with the weapon in hand",
+          "state": "ready",
+          "notes": [
+            "in scratch/alien/copy he walks with limbs and fire; next his blows: handoff alien",
+            "Shard, Colony: a switch names every mob, no else: a new mob must fail to compile",
+            "kb/design/forms.txt the alien: how; Colony also walks all kinds, light needs a trade"
+          ]
+        },
+        {
+          "id": "alien-shard-mobs",
+          "title": "alien: Shard: a shape for the 16 mobs that have none, a b c each, on a page",
+          "state": "done",
+          "notes": [
+            "a chapter a mob; picks a: butcher sackman lumberjack cowboy hag mecha",
+            "b: gunslinger beekeeper skeleton cursed berserker hellhound; c: headless wolf vulture imp",
+            "17: the Lure's beast seen through (c), the angler's case new; after it: handoff alien"
+          ]
+        },
+        {
+          "id": "alien-shard-six",
+          "title": "alien: page six: hag and imp anew a b c, vulture, hellhound, mecha with his changes",
+          "state": "review",
+          "notes": [
+            "page six is up: 1 to 3 his changes, 4 hag, 5 imp a b c (picks a, a); art/alien/shape_f.py",
+            "what each must be: plans/form-alien.txt PICKED on page 5; words: taste/alien.txt",
+            "lists the angler's case and the small rules once more as taken"
+          ],
+          "page": "2026-12-26-alien-six"
+        },
+        {
+          "id": "alien-shard-shapes-game",
+          "title": "alien: Shard: the eleven new shapes picked as shown, as sheets and numbers",
+          "state": "ready",
+          "notes": [
+            "strips: art/picks/alien-shard-learn-<mob>-2.png; code: art/alien/shape_a.py to shape_e.py",
+            "levels 1, 3, front and back still to be drawn; into the game with Shard, the last weapon"
+          ]
+        },
+        {
+          "id": "player-seen-through",
+          "title": "the player shows as outline and eyes through whatever stands before him, any form",
+          "state": "ready",
+          "notes": [
+            "the user 12-26: always, generic, no deep engine work; plans/form-alien.txt SEEN THROUGH",
+            "try it in a copy, then a page in motion (melee, trees, night) before main"
+          ]
+        },
+        {
+          "id": "alien-morph",
+          "title": "alien: the change in and back, its hum, wreck gate, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "alien-levels-fit",
+          "title": "alien: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
           ]
         }
       ]
@@ -1662,7 +1984,7 @@
           "notes": [
             "spec: art/pirate/feather.py, picks pirate-coin-*; x-mark-parts: pile and stamp",
             "volley: every full X on a mob awake, no cap; all drawn: scratch/pirate/next/pistol/",
-            "12-26: rules done in a copy, look unfinished: cutlass_game/look/open.txt; join, film, seat"
+            "12-26: joined on 9b2416f3: scratch/pirate/cutlass_game/join/tree; left: film, critic, seat"
           ]
         },
         {
@@ -3087,6 +3409,15 @@
           ]
         },
         {
+          "id": "test-quick-flake",
+          "title": "test-quick went red once and green on the same content right after, cause unknown",
+          "state": "idea",
+          "notes": [
+            "12-26, seed 0xbf1b66a6, first run after a build; that seed later: 2317 passed, 0 failed",
+            "its output was cut by a grep: next time keep the failing step's whole output"
+          ]
+        },
+        {
           "id": "bag-walk-shelf-key",
           "title": "bag state walk: its dedupe key leaves out Inventory.shelf and rack",
           "state": "idea",
@@ -3693,272 +4024,6 @@
       ],
       "est": 60,
       "begun": "2026-12-23 01:40"
-    },
-    {
-      "id": "alien-form",
-      "title": "alien form: seven bodies, a weapon each, all shown on one page",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-24 03:30",
-      "after": [],
-      "notes": [
-        "the user 2026-12-19: a grey alien morph; the tentacle leap is its roll (the dodge)",
-        "answered 12-24: seven weapons, a body each, four new; words: taste/alien.txt",
-        "the user 12-24: his weapon round now, with artists and critics"
-      ],
-      "postponed": "parked by the user 2026-12-26, resumed when he says: resume alien",
-      "est": 600,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "alien-body-sides",
-          "title": "alien: the picked bodies from behind, three levels; the body chapter",
-          "state": "done",
-          "notes": [
-            "an artist with the weapons: parts/<kind><level>_up.txt, left mirrors right",
-            "12 backs, body.py 33 strips: critic and fix round done, walked, accepted (12-24)",
-            "moves.py lays body.py under every chapter; build.py imports it once colony is done"
-          ]
-        },
-        {
-          "id": "alien-bodies-page",
-          "title": "alien: review page 3: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: skirt, shell, pale grey taken; only the Deep is open",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r6_alien*/; my pick: e"
-          ]
-        },
-        {
-          "id": "alien-kit",
-          "title": "alien: his four picked bodies as puppets, the stage, four gaits and leaps",
-          "state": "done",
-          "notes": [
-            "workfiles/art/alien: alien.py 0 px off the picks, scene.py, try_.py; brief scratch/alien"
-          ]
-        },
-        {
-          "id": "alien-weapons-art",
-          "title": "alien: eight weapons, three full mechanics each: artists, critics, a fix round",
-          "state": "done",
-          "notes": [
-            "plumb shard arms cord mantis husk lure colony; one artist a file, brief scratch/alien",
-            "12-24: seven fixed, walked, accepted; the new leaps in all; colony at its fix artist",
-            "page spec scratch/alien/2026-12-24-alien-weapons.txt, pad.py first; trial was clean"
-          ]
-        },
-        {
-          "id": "alien-weapons-page",
-          "title": "alien: review page: his four bodies, eight weapons, 24 sets, all levels, moving",
-          "state": "done",
-          "notes": [
-            "9 chapters: 1 the bodies, 2 to 9 weapons, two rivals a body; one stays, with a set",
-            "picks: 1.4 c, plumb a, shard c, arms c, nerve c, mantis a, husk a, lure a, colony a",
-            "after the answer: read back, freeze the picks; then alien-weapons-game"
-          ]
-        },
-        {
-          "id": "alien-bodies-new",
-          "title": "alien: three new bodies, the lamp fish, new levels for the three that stay",
-          "state": "done",
-          "notes": [
-            "Shard, Nerve, Colony (pale grey, very light) new; the deep one is made the lamp fish",
-            "grey, skirt, shell: levels near today's, clearer steps, growing a little is fine",
-            "falls, leaps fixed and drawn 12-24; left: a cold look at them, the page (handoff)"
-          ]
-        },
-        {
-          "id": "alien-weapons-two",
-          "title": "alien: the seven weapons drawn again after the answer, all levels, all presses",
-          "state": "done",
-          "notes": [
-            "three hybrids for Plumb, three for Red Arms; the rest one set each, as answered",
-            "six done by their artists; left: mantis a_hidden_3, a cold look at the fixes",
-            "Shard and Nerve in new colours; no mob needs new sprites"
-          ]
-        },
-        {
-          "id": "alien-page-two",
-          "title": "alien: review page 2: all seven aliens and weapons, complete, moving",
-          "state": "done",
-          "notes": [
-            "the user: next preview complete like this, with all weapons and aliens",
-            "1 bodies, 2 plumb a b c, 3 shard, 4 arms a b c, 5 nerve, 6 mantis, 7 lure a b c, 8 colony",
-            "picks: 1.2a 1.3a 1.4 right 1.5b 1.6c 1.7b 1.8a, plumb a, arms b, mantis line c, lure a"
-          ]
-        },
-        {
-          "id": "alien-plumb-body",
-          "title": "alien: Plumb: body levels 2 and 3 anew; the splinters live, with rings, particles",
-          "state": "done",
-          "notes": [
-            "answered 12-25: splinters stay leveled, richer; the alien itself changes; level 1 stays",
-            "three bodies play: plumb3 apart, aloft, moon; arms, fight looked at, light, heavy not yet",
-            "left: apart level 2 a bigger step, the brown patch as he turns down (also in the old one)"
-          ]
-        },
-        {
-          "id": "alien-shard-new",
-          "title": "alien: Shard: three new concepts, body and metal together, still It Learns",
-          "state": "done",
-          "notes": [
-            "answered 12-25: serpent, visuals, weapon graphics fully off; the weapon's rule is fine",
-            "all 66 clips built: shard3.py (scenes), metal.py (effects), body_metal.py (poses)",
-            "left: walk the clips frame by frame as critic, only samples were looked at"
-          ]
-        },
-        {
-          "id": "alien-colony-face",
-          "title": "alien: Colony: three ideas with a face seen at once and more change by level",
-          "state": "done",
-          "notes": [
-            "cowl, masks, drift drawn (parts/, draw/), right and down; up and gaits after his pick",
-            "drift drawn anew: the face looks out of the float; left: its front, poses, scenes"
-          ]
-        },
-        {
-          "id": "alien-arms-legs",
-          "title": "alien: Red Arms: long legs, only a bit up, new attacks for the light held",
-          "state": "done",
-          "notes": [
-            "answered 12-25: The Coal; never over a foe: hitboxes can not be judged from up there",
-            "three ideas for light held; every strip of the set walked for the old high walk"
-          ]
-        },
-        {
-          "id": "alien-lure-out",
-          "title": "alien: Lure: eyes go out with the light run and its hit; new release of the coat",
-          "state": "done",
-          "notes": [
-            "answered 12-25: He Calls Them Home; the burst off the shining coat is boring: 3 ideas",
-            "light runs out, burns: lure3.py done; releases tide.py lastone.py walks.py by artists"
-          ]
-        },
-        {
-          "id": "alien-page-three",
-          "title": "alien: review page 3: only what did not fit on page 2",
-          "state": "done",
-          "notes": [
-            "all else on page 2 is accepted; Nerve and Mantis go to the game as shown",
-            "my picks: 1 a Comes Apart, 2 a Caster, 3 b Masks, 4 a Rake, 5 b The Last One",
-            "rebuild: scratch/alien/page3.py, pad.py <5 chapters>, zig build page on its spec"
-          ]
-        },
-        {
-          "id": "alien-shard-faces",
-          "title": "alien: Shard: three new slender aliens with a clear face, a new metal each",
-          "state": "done",
-          "notes": [
-            "answered 12-25: \"i want a face\", not \"such a fat ugly alien\"; q and a: a new metal each",
-            "fold, lace, scale: bodies and 22 clips each stand in scratch/alien/<name>/",
-            "critics done, none ready (<name>/critic.txt); fix round 5: one open shape at a time"
-          ]
-        },
-        {
-          "id": "alien-lure-eyes",
-          "title": "alien: Lure: the small eyes read as shots: smear, trail, a hit that shows",
-          "state": "done",
-          "notes": [
-            "answered 12-25: The Last One stays as is; only the small eyes get smear and effects",
-            "comet, dart, breach: 21 clips, fix round done, The Last One 0 px changed (same.py)",
-            "critic: eye too big at birth, at rest; fix round 5. In game a real hit on the way home"
-          ]
-        },
-        {
-          "id": "alien-page-four",
-          "title": "alien: review page 4: Shard a b c, the Lure's eyes before | after",
-          "state": "done",
-          "notes": [
-            "1 Shard: a Draper (my pick), b Wirewright, c Shoal; 2 eyes: a Comet (my pick), b, c",
-            "all else on page 3 is picked: plumb a, colony drifter, arms hedge, lure b"
-          ]
-        },
-        {
-          "id": "alien-picks-four",
-          "title": "alien: the Shoal and the Comet kept, missing backs drawn, unpicked files gone",
-          "state": "done",
-          "notes": [
-            "answered 12-25: \"1) the shoal, 2) the comet\"; steps and traps: the alien handoff",
-            "strips are in art/picks (alien-shard-*, alien-lure-light, coat, fight); page trashed",
-            "no back yet: Shoal, Drifter (parts have down, right only); the Shoal's lunges jump"
-          ]
-        },
-        {
-          "id": "alien-form-pack",
-          "title": "alien: the wolf's way to keep bodies becomes one every form can use",
-          "state": "done",
-          "notes": [
-            "ready in scratch/alien/pure: packed files byte for byte as main's, quick tests green",
-            "into main once the user has committed the drill; then the gate, then tell cyborg"
-          ]
-        },
-        {
-          "id": "alien-weapons-game",
-          "title": "alien: the picked weapons in game, the body changes with the weapon in hand",
-          "state": "ready",
-          "notes": [
-            "in scratch/alien/copy he walks with limbs and fire; next his blows: handoff alien",
-            "Shard, Colony: a switch names every mob, no else: a new mob must fail to compile",
-            "kb/design/forms.txt the alien: how; Colony also walks all kinds, light needs a trade"
-          ]
-        },
-        {
-          "id": "alien-shard-mobs",
-          "title": "alien: Shard: a shape for the 16 mobs that have none, a b c each, on a page",
-          "state": "done",
-          "notes": [
-            "a chapter a mob; picks a: butcher sackman lumberjack cowboy hag mecha",
-            "b: gunslinger beekeeper skeleton cursed berserker hellhound; c: headless wolf vulture imp",
-            "17: the Lure's beast seen through (c), the angler's case new; after it: handoff alien"
-          ]
-        },
-        {
-          "id": "alien-shard-six",
-          "title": "alien: page six: hag and imp anew a b c, vulture, hellhound, mecha with his changes",
-          "state": "ready",
-          "notes": [
-            "nine strips drawn, art/alien/shape_f.py: next a fix round (handoff alien), then page",
-            "what each must be: plans/form-alien.txt PICKED on page 5; words: taste/alien.txt",
-            "lists the angler's case and the small rules once more as taken"
-          ]
-        },
-        {
-          "id": "alien-shard-shapes-game",
-          "title": "alien: Shard: the eleven new shapes picked as shown, as sheets and numbers",
-          "state": "ready",
-          "notes": [
-            "strips: art/picks/alien-shard-learn-<mob>-2.png; code: art/alien/shape_a.py to shape_e.py",
-            "levels 1, 3, front and back still to be drawn; into the game with Shard, the last weapon"
-          ]
-        },
-        {
-          "id": "player-seen-through",
-          "title": "the player shows as outline and eyes through whatever stands before him, any form",
-          "state": "ready",
-          "notes": [
-            "the user 12-26: always, generic, no deep engine work; plans/form-alien.txt SEEN THROUGH",
-            "try it in a copy, then a page in motion (melee, trees, night) before main"
-          ]
-        },
-        {
-          "id": "alien-morph",
-          "title": "alien: the change in and back, its hum, wreck gate, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "alien-levels-fit",
-          "title": "alien: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
     },
     {
       "id": "pad-poll-cost",
