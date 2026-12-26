@@ -1,24 +1,34 @@
-"""the Paws (chapter 10): claws and pads, his own flesh. a It Stays Under Me: a broad paw set on a small foe. b It Strikes Again: burning prints, a paw of dust and fire comes down on each.
-c The Carpet: digging claws pull the turf in, then rip it off. his feet: paws_feet.py, the prints and the paw of dust: paws_print.py, the turf: paws_sod.py"""
+"""the Paws (chapter 10): claws and pads, his own flesh. a It Stays Under Me: a broad paw set on a small foe. b It Strikes Again: burning prints, a burning sole comes down on each.
+c The Carpet: digging claws pull the turf in, then rip it off. his feet: paws_feet.py, the prints: paws_print.py, the burning sole: paws_sole.py, the turf: paws_sod.py"""
 from paws_print import *
 from paws_sod import *
-import paws_moves, paws_play
+import paws_moves, paws_play, paws_under
 def arms(kind):
     def go(L):
         """he stands, a paw lives; walks; from the front, from behind; home"""
-        c = Stage(); me = Dragon(c, 74, 84, L, rest=stand(kind, L)); F = Feet(me, kind); live(c, me, F)
-        def g(): yield from me.stand(36); yield from me.go(26, 0); yield from me.turn('down'); yield from me.stand(12); yield from me.turn('up'); yield from me.stand(6); yield from me.turn('left'); yield from me.go(-26, 0); yield from me.turn('right'); yield from me.stand(8)
-        return film(c, g(), 130)
+        c = Stage(); me = Dragon(c, 74, 84, L, rest=stand(kind, L)); F = paws_under.FeetA(me) if kind == 'a' else Feet(me, kind); c.until = 118 * (kind != 'c'); live(c, me, F)
+        def g(): yield from me.stand(36); yield from me.go(26, 0); yield from me.turn('down'); me.calm = kind == 'a'; yield from me.stand(12); yield from me.turn('up'); me.calm = kind == 'a'; yield from me.stand(6); yield from me.turn('left'); yield from me.go(-26, 0); yield from me.turn('right'); me.calm = kind == 'a'; yield from me.stand(8)
+        return (paws_moves.film if kind == 'a' else film)(c, g(), 130)
     return go
 def live(c, me, F):
     """what a paw does while he waits: a kneads, b turns the glowing sole and smokes, c taps the claws"""
     R = dict(me.rest)
     def d(sc, t):
+        if F.kind == 'b': burns(c, me, F, sc, t)
         if not me.calm or me.dir not in ('left', 'right'): return
         u = 0 if getattr(c, 'over', 0) else t % 36
         if F.kind == 'a': k = math.sin(max(0, min(1, (u - 8) / 16)) * math.pi); me.rest['ff'] = (R['ff'][0] + k, 4.5 * k)
         if F.kind == 'b': F.heat = .5 + .4 * math.sin(u / 36 * math.tau); t % (22 - 5 * me.level) == 0 and c.rise_('ash', me.at('near')[0] + 2 * me.f, me.y, me.at('near')[2] + 3, 1, 3, .5, 20)
     c.each.append(d)
+def burns(c, me, F, sc, t):
+    """b: a lifted sole lights the grass at 2, at 3 smoke stands up where one comes down"""
+    if me.level < 2 or me.hidden: return
+    was = F.up or {}; F.up = {}
+    for n in ('near', 'far', 'hnear', 'hfar'):
+        x, y, u = me.at(n); u = F.up[n] = max(0, u - me.m['lift']) if me.dir in ('left', 'right') else me.m[dict(near='fn', far='ff', hnear='hn', hfar='hf')[n]][1]; big = n[0] != 'h'
+        if u > 1.2: r = (6.5 + me.level) * (1 if big else .7); sc.flat(Cell({(a, b): 's' if math.hypot(a / r, b / r / .4) < .5 else 'o' for a in range(-round(r), round(r) + 1) for b in range(-round(r * .4), round(r * .4) + 1) if math.hypot(a / r, b / r / .4) + .9 * (soft(a * 1.3, b * 2, 3) - .5) < .85 + .12 * math.sin(t * .9 + 9 * big) and noise2((a + px_(x)) // 2, b, 4) > .3}, True), x + 1.5 * me.f, y)
+        if me.level == 3 and u <= .7 < was.get(n, 0) and me.dir in ('left', 'right'):
+            big and c.each.append(lambda sc, q, x=x + 16 * me.f, y=y, t0=t: q - t0 < 20 and sc.put(Cell(smoke(.8, 0, 0, q - t0, t0 % 7, (q - t0) / 24), True), x - (q - t0) * .15 * me.f, y, lift=2 + (q - t0) * .3, shadow=False, z=2))
 # ---- step 1: each thing alone on the grass
 def alone(rows, n=120):
     c = Stage(); me = Dragon(c, -90, 80, 1); me.hidden = True; me.shadow_ = False; S = []; c.go = S.append; rows(c); return c.film(*S, n=n)
@@ -37,7 +47,7 @@ def shape_print(L):
         c.go(g())
     return alone(rows, 116)
 def shape_fall(L):
-    """b: prints of three depths, on each the paw of dust and fire"""
+    """b: prints of three depths, on each the burning sole"""
     R = (9, 11.5, 14)[L - 1]
     def rows(c):
         def g(x, y, k, w, s): p = Print(c, x, y, (1, 2, 3)[(k > .9) + (k > 1.1)], life=56); yield from wait(w); p.hot = .5; yield from fall(c, x, y, R * k, L, s)
@@ -75,3 +85,4 @@ def pose(kind):
 SCENES = {**SHAPES, **{'arms_' + k: arms(k) for k in 'abc'}, **{'pose_' + k: pose(k) for k in 'abc'}}; LEVELS = {'pose_' + k: (2,) for k in 'abc'}
 MOVES = {n: f(live) for n, f in paws_moves.MOVES.items()}; SCENES.update(MOVES); LEVELS.update({n: (1, 2, 3) for n in MOVES})
 PLAY = {n: f(live) for n, f in paws_play.PLAY.items()}; SCENES.update(PLAY); LEVELS.update({n: (2,) if 'big' in n else (3,) if 'fight' in n else (1,) for n in PLAY})
+SCENES.update({n: f(live) for n, f in paws_under.MOVES.items()})      # set a is all in paws_under.py

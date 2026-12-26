@@ -5,7 +5,7 @@ const palette = @import("palette");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
 const FormStrip = @import("Strip.zig");
-const Rig = @import("Rig.zig");
+const FormRig = @import("Rig.zig");
 const form_fx = @import("fx.zig");
 const slash = @import("slash.zig");
 const art = @import("art");
@@ -150,8 +150,8 @@ fn timeline(level: Level, move: Move) [frames]Pose {
 
 pub const Phase = struct { hand: [2]f64, deg: f64 };
 
-pub fn phases(rig: Rig, cx: f64) [5]Phase {
-    var hands: [4]Rig.Mark = undefined;
+pub fn phases(rig: FormRig, cx: f64) [5]Phase {
+    var hands: [4]FormRig.Mark = undefined;
     for (&hands, 0..) |*h, i| h.* = rig.mark("hand", i, cx, form_fx.ground);
     const drive = (hands[1].x - hands[0].x) * @cos(hands[1].angle * rad) +
         (hands[1].y - hands[0].y) * @sin(hands[1].angle * rad);

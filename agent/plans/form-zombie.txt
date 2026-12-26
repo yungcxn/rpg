@@ -463,3 +463,50 @@ SHELL (built 2026-12-26 in scratch/zombie/tree; numbers: fight/form/zombie.zig, 
   shovel, screen, arm, irons with the chains, gallows, candelabra, plough, box.
 - his own chains (body level 2 and 3) do nothing to foes (the user 2026-12-25): they drag, clink
   and leave their trace, no more. The irons are the weapon.
+SWORD (built 2026-12-26 in scratch/zombie/tree; the numbers are the session's own)
+- where things are: fight/form/zombie/driven.zig (moves, which strips a move plays, reach, harm),
+  system/weapon/Driven.zig (who hangs on it, cuts, barbs), player/Zombie.zig (steps, out),
+  art/form/zombie/sunk_sword.zig (blade.py ported: 2591 of 2592 cases px for px, the last a px of a
+  rounding tie; 144 of them are its test) and places.zig (each frame's numbers, baked by
+  tool/sword_places.zig), view/form/zombie/sword_drawn.zig, sword_smear.zig.
+- blade.py cut the tip off where the front view lengthens it: mended in sword.py, cases new.
+- a blow taken drives it a step out (3, 4, 5 at most), a haul one too; after 8 s without a blow it
+  sinks back a step, then one every 1.5 s. At 0 only his chest strikes (15 px).
+- light held begins as the first thrust would land; small foes hang on the point (1, 2, 3), a big
+  one is pushed back slower, and each blow it gives him then drives the sword two steps.
+- the fall: harm grows by the stage and by every barb it breaks; level 3's cut runs on 34 px.
+- stand-ins: all sounds; no tree node, his weapon level is Skilltree.zombie (level driven <1..3>).
+- films: live/sword.sh <level> <light|lean|heavy|fall> <side> [blows], PX= PY= the tile;
+  then sheet.py.
+DOOR (built 2026-12-26 in scratch/zombie/cand; the numbers are the session's own)
+- where things are: fight/form/zombie/door.zig (moves, reach, harm), system/weapon/Door.zig (who it
+  pushes, falls on, throws; the ground it leaves), player/ZombieDoor.zig (carried or between, dents,
+  its way round him), player/form/zombie/door.zig (his picture and the door's, what it takes off a
+  blow), art/form/zombie/door_dents.zig (dent.py ported, 922 cases there, 71 its test) and
+  door_places.zig (baked by tool/door_places.zig), view/form/zombie/door_drawn.zig.
+- it hangs over his shoulder until a foe that has seen him is within 110 px or he strikes; calm for
+  2.5 s it goes back. Running he always carries it: then it takes nothing off a blow.
+- a blow from the front of more than a heart is the heavy one that knocks it over; 1.6 s he lies
+  under it, meanwhile it takes its third off every blow.
+- what is left on the ground works each .75 s: level 2 slows, 3 burns. The burst of the held heavy
+  grows by the dents it throws out; none kept: the smallest.
+- its shadow is the renderer's, crumb of doorfx is not used (the game's clods).
+- stand-ins: all sounds; no tree node (level door <1..3>), the swap key changes sword and door.
+- films: live/door.sh <level> <move> <side> [dents], then sheet.py.
+SHOVEL (built 2026-12-26 in scratch/zombie/shovel_tree; the numbers are the session's own)
+- where things are: fight/form/zombie/shovel.zig (moves, the whirl's places, harm), system/weapon/
+  Shovel.zig with Shovel/Load.zig (what flies) and Shovel/Hill.zig (its clock, its pictures),
+  entity/Mound.zig (what nobody gets through), player/form/zombie/shovel.zig (his picture and the
+  shovel's), art/form/zombie/spade_places.zig (baked by tool/spade_places.zig), view/form/zombie/
+  shovel_drawn.zig. The heap is Zombie.heap, 0 to 3, it stays till it is thrown.
+- both held moves go in rounds (Niche.turns): let go, the round is ended first, so the whirl always
+  ends behind him. A round is a stage; they cost stamina.
+- the hill: Shots.mound stops every shot of entity/Shots; a new whirl sends the old hill back into
+  the ground; by a wall, water or planks it rises nearer to him, with no room at all not.
+- what foes throw by systems of their own (entity/Loose) meets the hill too: mob_turn.zig closes its
+  tiles for the ticks of those things alone, so nobody is stuck in it; the tripod's beam ends there.
+- off the grass: every picture of his that lies on the ground is drawn on the lawn; the packer keeps
+  a twin of it in the colors of bare ground (palette.bare_ground, the pirate's rule), for the
+  furrow, the sword's cuts, the door's traces and the hill alike: view/form/zombie/dug.zig. Weapons
+  still to come (plough): name their sheet in pack.zig on_ground, draw through dug.piece.
+- films: live/shovel.sh, one after the other: two at once in one tree mix their shots.

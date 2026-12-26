@@ -131,6 +131,41 @@ for i, (x, y, z, ln, r) in enumerate(TATTERS):
     part(f"tatter{i}", "cape_low", "cone", (r, 0.5, ln / 2), (x, y, z - ln / 2), "cape",
          (180, 0, 0))
 
+# the body by level (kb/design/forms.txt the violet furnace; pictures art/picks/cyborg-body-*):
+# CYBORG_LEVEL=1 the one above; 2 a square shoulder with one exhaust, two slots glowing in the
+# forearm, a coat for the cape. bones stay, so every pose of his fits every level
+LEVEL = int(os.environ.get("CYBORG_LEVEL", "1"))
+if LEVEL > 1:
+    METAL, IRON = "plate_furnace", "furnace_iron"
+    GONE = ("pauldron", "pauldron_rim", "rivet", "upper_arm", "elbow", "forearm", "cuff", "fist",
+            "knuckles", "cap", "cape_back", "tatter", "mantle", "hood", "strap", "satchel")
+    PARTS[:] = [p for p in PARTS if not (p[0].startswith(GONE) and not p[0].endswith(".L"))]
+    part("shoulder", "upperarm.R", "box", (2.9, 2.5, 1.7), off(PAUL, 0, 0, 0.3), METAL)
+    part("upper", "upperarm.R", "box", (2.0, 1.8, 1.2), off(ELBOW, 0, 0.1, 1.2), IRON)
+    part("furnace", "forearm.R", "box", (2.5, 2.2, 1.7), FORE, METAL)
+    for i, dx in enumerate((-0.85, 0.85)):
+        part(f"slot{i}", "forearm.R", "box", (0.36, 0.3, 0.9), off(FORE, dx, -2.2, 0.2),
+             "furnace_slot")
+        part(f"slot_side{i}", "forearm.R", "box", (0.3, 0.36, 0.9),
+             off(FORE, -2.5, dx - 0.3, 0.2), "furnace_slot")
+    part("band", "forearm.R", "box", (2.6, 2.3, 0.35), off(FORE, 0, 0, -1.7), IRON)
+    part("fist", "hand.R", "box", (2.6, 2.2, 1.4), FIST, METAL)
+    for i, dx in enumerate((-1.0, 0.9)):
+        part(f"gap{i}", "hand.R", "box", (0.3, 0.3, 1.0), off(FIST, dx, -2.2, -0.3), IRON)
+    PIPE = off(PAUL, -1.3, 0.6, 2.0)
+    part("pipe", "upperarm.R", "cylinder", (0.95, 0.95, 1.6), off(PIPE, 0, 0, 1.2), IRON)
+    part("lip", "upperarm.R", "cylinder", (1.6, 1.4, 0.6), off(PIPE, 0, 0, 2.8), IRON)
+    part("mouth", "upperarm.R", "cylinder", (0.9, 0.8, 0.2), off(PIPE, 0, -0.2, 3.4), "furnace_slot")
+    part("edge", "upperarm.R", "box", (1.5, 0.3, 0.45), off(PAUL, -1.2, -2.4, 1.5), "furnace_edge")
+    part("cap", "upperarm.L", "box", (1.3, 1.25, 0.8), (4.4, -0.1, 8.8), METAL, (0, 16, 0))
+    part("bracer", "forearm.L", "box", (1.0, 1.0, 1.1), (4.05, -0.2, 5.6), IRON)
+    part("coat", "cape", "halfcone", (5.0, 2.8, 3.2), (0, 0.4, 6.4), "coat_brown", shade=P.CAPE)
+    part("lining", "cape_low", "halfcone", (5.2, 3.0, 0.5), (0, 0.5, 3.0), "cape", shade=P.CAPE)
+    # the coat stands open: a dark shirt down his front, the buckle on it
+    part("shirt", "spine", "box", (1.1, 0.4, 2.6), (0, -2.1, 6.0), "coat_black")
+    part("buckle", "spine", "box", (0.8, 0.3, 0.35), (0, -2.6, 4.4), "furnace_buckle")
+    part("collar", "spine", "sphere", (3.0, 2.2, 1.2), (0, 0.2, 9.6), "cape", shade=P.CAPE)
+
 NAMES = {b for b, *_ in BONES}
 
 

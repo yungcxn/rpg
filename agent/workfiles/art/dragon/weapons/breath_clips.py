@@ -103,7 +103,7 @@ def light_c(L):
         strip.say('held: he rides backward on the flat blast'); yield from ride(me, fu, S, 24, 20, lambda i: [e.hit(1.5, stun=10) if i < 22 else fell(e, 3.4, 2.6) for e in ahead(c, 96, 12) if not dead(e) and i in (3, 12, 22)], 30); strip.say('four furrows tell how far')
     def rest():
         big.way = lambda: (me.x + 50 * me.f, 83); strip.say('the breath shoves him as hard as them'); come(c, big, n=22); yield from me.stand(18); fires = None if L == 2 else c.lane
-        if L == 3: off(F_[1], lambda: (me.x + 30 * me.f, 89), 250, 2.); off(F_[2], lambda: (me.x + 34 * me.f, 78), 268, 2.)
+        if L == 3: off(F_[1], lambda: (me.x + 30 * me.f, 89), 252, 2.3); off(F_[2], lambda: (me.x + 30 * me.f, 79), 270, 2.7)
         for v, back in ((5, 17), (6, 20)):
             yield from kick(me, fu, S, v, back, fires); big.way = lambda: (me.x + 48, 83); big.speed = 2.2; yield from me.play(P(5, chest=(0, 1)))
             if L == 3: strip.say('at 3 he leaves fire where he stood')
@@ -170,13 +170,13 @@ def big_b(L):
     """he is set alight and drunk from: every fire leaves him through his front; then all of it at once, then from above"""
     c, me, (big,) = start(44, L, [(122, 84, 1)], gold=True); F = []
     def g():
-        big.way = lambda: (me.x + 66, 84); big.speed = .8; strip.say('he sets him alight'); come(c, big, n=24); yield from me.stand(18); drunk = lambda q: q.hit(-1.8, stun=16)
-        for ang, r in ((0, 96), (-20, 84), (21, 84)): yield from lay(me, F, ang, r, L)
-        yield from wait(10); strip.say('and drinks the fire out of him'); yield from drink(me, F, drunk); strip.tap('heavy'); strip.say('all of it back, at once'); yield from me.play(P(6, **{**BACK, 'chest': (-7, -4), 'head': (-9, -9), 'wing': .8, 'fn': (3, 4), 'ff': (3, 3)}))
-        go, R = wide(me, 5, 34, L, lambda q: q.hit(8, stun=30, size=2), mark=44); yield from me.play(P(2, 3, 'into', chest=(4, 3), head=(7, 5), hip=(2, 1), grin=1, wing=-.5)); me.fire = True; yield from blow_out(me, type('O', (), dict(on=False))(), 12, go)
+        big.way = lambda: (me.x + 36, 84); big.speed = .5; strip.say('he sets him alight'); come(c, big, n=14); yield from me.stand(6); drunk = lambda q: q.hit(-1.2, stun=7)
+        yield from lay(me, F, 0, 96, L)
+        yield from wait(5); strip.say('and drinks the fire out of him'); yield from drink(me, F, drunk); strip.tap('heavy'); strip.say('all of it back, at once'); yield from me.play(P(6, **{**BACK, 'chest': (-7, -4), 'head': (-9, -9), 'wing': .8, 'fn': (3, 4), 'ff': (3, 3)}))
+        go, R = wide(me, 5, 34, L, lambda q: q.hit(17, stun=20, size=2), mark=44); yield from me.play(P(2, 3, 'into', chest=(4, 3), head=(7, 5), hip=(2, 1), grin=1, wing=-.5)); me.fire = True; yield from blow_out(me, type('O', (), dict(on=False))(), 12, go)
         for _ in R: pass
-        F.append(Little(c, 0, 0, L, 0, 1, 150, big)); [F.append(Little(c, x, y, L, 0, 1, 150)) for x, y in ((150, 72), (128, 98))]; strip.say('he burns again: drink again'); big.speed = 1.1; yield from me.settle(5); yield from wait(6); yield from drink(me, F, drunk, 6); strip.say('held: he keeps it down, throws it up'); big.way = lambda: (me.x + 58, 84)
-        yield from pillar(me, L, ((big, 0, .8), (84, 98, -.4), (big, 0, 1), (20, 74, -.8), (big, 0, .6), (120, 72, 1)), lambda q: q.hit(1.5, stun=20, size=1.6)); strip.say('it comes down on him'); yield from wait(1); kill(big, 2); yield from me.settle(8)
+        F.append(Little(c, 0, 0, L, 0, 1, 150, big)); [F.append(Little(c, x, y, L, 0, 1, 150)) for x, y in ((112, 98),)]; strip.say('he burns again: drink again'); big.speed = .8; yield from me.settle(3); yield from drink(me, F, drunk, 5); strip.say('held: he keeps it down, throws it up'); T0 = c.t; big.way = lambda: (me.x + (66 if c.t < T0 + 18 else 34), 84); big.speed = 1.9
+        yield from pillar(me, L, ((big, 0, .8), (84, 98, -.4), (big, 0, 1), (20, 74, -.8), (big, 0, .6), (120, 72, 1)), lambda q: q.hit(1.5, stun=20, size=1.6)); strip.say('it comes down on him'); kill(big, 2); yield from me.settle(5)
     return looped(c, g(), 330)
 def big_c(L):
     """two of a weight: each blast throws both apart; round him; back through him; all of it"""

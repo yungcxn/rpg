@@ -23,8 +23,9 @@ pub const Cells = struct {
 const Trail = struct { images: u8 = 0 };
 
 /// whose sets: the vampire's (fight/form/vampire/weapon_set.zig), the pirate's hats, changed by the
-/// bow (fight/form/pirate.zig), the werewolf's (fight/form/wolf.zig)
-pub const Sets = enum { none, vampire, pirate, wolf };
+/// bow (fight/form/pirate.zig), the werewolf's (fight/form/wolf.zig), the alien's
+/// (fight/form/alien.zig)
+pub const Sets = enum { none, vampire, pirate, wolf, alien };
 
 weapon: ?combat.Weapon,
 armed: bool = true,
@@ -65,6 +66,7 @@ pub const files = std.EnumArray(fight_form.Id, type).init(.{
     .cyborg = @import("form/cyborg.zig"),
     .vampire = @import("form/vampire.zig"),
     .pirate = @import("form/pirate.zig"),
+    .alien = @import("form/alien.zig"),
 });
 
 pub const forms = blk: {
@@ -77,7 +79,8 @@ comptime {
     for (std.enums.values(fight_form.Id)) |id| {
         const f = forms.get(id);
         if (f.levels.len == 0) @compileError(@tagName(id) ++ " has no level");
-        if (id != .human) for (f.levels) |level| {
+        // the cyborg's is drawn pose by pose (form/cyborg/change.zig)
+        if (id != .human and id != .cyborg) for (f.levels) |level| {
             if (level.morph == null) @compileError(@tagName(id) ++ " has no morph strip");
         };
     }

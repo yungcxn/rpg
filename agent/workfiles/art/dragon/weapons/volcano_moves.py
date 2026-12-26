@@ -16,10 +16,22 @@ UNDER = R_(hip=(0, 6), chest=(0, 9), head=(-2, 15), tail=.2, wing=-.5)
 OUT = R_(hip=(-2, 2), chest=(-3, -7), head=(-1, -8), fn=(6, 10), ff=(9, 12), hn=(-6, 4), hf=(-8, 3), tail=-.4, wing=1, grin=1)
 MOVES = {}
 def scene(f): MOVES[f.__name__] = f; return f
+def in_fire(me, q, n):
+    """he stands dark before his own fire, and is read in it: his head keeps its red, eye, teeth, horns and claws their light, every edge of him that looks up or ahead burns"""
+    g = q.px; f = me.f; x, y = me.spot('brow'); x, y = x * f + 1, y + n; out = {}; full = lambda a, b: (a, b) in g
+    for (a, b), v in g.items():
+        near = math.hypot((a - x) / 1.25, b - y - 2) < 9 + me.level
+        if v == 'k': out[a, b] = v; continue
+        rim = 3 if not (full(a, b - 2) and full(a, b - 1)) else 2 if not (full(a + 2 * f, b) and full(a + f, b)) else 1 if not (full(a - 2 * f, b) and full(a, b + 2)) else 0
+        if near: out[a, b] = 'o' if rim == 3 and v == 'r' else v
+        elif v in 'soW': out[a, b] = v
+        elif v in 'rw' and rim < 2: out[a, b] = 'r' if v == 'r' and (rim or g.get((a, b - 1)) == 'k') else 'w'
+        else: out[a, b] = ('w', 'r', 'o', 's')[rim] if v in 'ry' else ('k', 'w', 'r', 'o')[rim] if v in 'wub' else ('k', 'k', 'w', 'r')[rim] if v == 'n' else v
+    return Cell(out, True)
 def start(L, set_, x, y):
     """him with what he wears; me.sunk: px he has gone into the ground, cut at the grass"""
-    c = Stage(); me = Dragon(c, x, y, L); wear(me, set_); me.home = x, y; me.sunk = 0.; whole = me.cell
-    def cell(): q = whole(); n = round(me.sunk); return q if n <= 0 else Cell({(a, b + n): v for (a, b), v in q.px.items() if b + n <= 1}, True)
+    c = Stage(); me = Dragon(c, x, y, L); wear(me, set_); me.home = x, y; me.sunk = 0.; me.fired = False; whole = me.cell
+    def cell(): q = whole(); n = round(me.sunk); q = q if n <= 0 else Cell({(a, b + n): v for (a, b), v in q.px.items() if b + n <= 1}, True); return in_fire(me, q, n) if me.fired else q
     me.cell = cell
     def sweep(sc, t): c.pieces[:] = [p for p in c.pieces if p.lie < 7 and p.t < 23]; c.bits[:] = [b for b in c.bits if not b.down or b.t > 40 or b.t % 3]
     c.each.append(sweep)
@@ -135,14 +147,14 @@ def a_heavy(L):
     return reel(c, g())
 
 # ---- b: pressed here, up there
-def there(c, me, x, y, R, H, foes=(), seed=5, up=4.6, stand=8, wait_=1, dead=True, z=None):        # what he pressed down comes up at x y, and throws who stands on it
+def there(c, me, x, y, R, H, foes=(), seed=5, up=4.6, stand=8, wait_=1, dead=True, z=None, open_=64, n=None):        # what he pressed down comes up at x y, and throws who stands on it
     def g():
-        yield from wait(wait_); h = heave(c, x, y, R, H, me.level, stand, seed, 4, z=z); yield; yield
+        yield from wait(wait_); h = heave(c, x, y, R, H, me.level, stand, seed, 4, z=z, n=n); yield; yield
         for f in foes:
             way = 1 if f.x >= x - 2 else -1; f.hit((9. if f.big else 1.1) * way, 0, up, 34, size=1.1); f.z = R * .2 + 3; go(c, after(13, once(lambda f=f: setattr(f, 'z', 0))))
             if not f.big and dead: falls(c, f, way)
         yield from wait(stand + 6)
-        if me.level > 2: pool(c, x + 1, y, R * 1.25, R * .55, 64, seed, 6, 2.2)                     # 3: it stays open, plates adrift on the melt
+        if me.level > 2: pool(c, x + 1, y, R * 1.25, R * .55, open_, seed, 6, 2.2)                     # 3: it stays open, plates adrift on the melt
         else: yield from wait(5); patch(c, x, y, R * .8, 30, me.level)
     R, H = R * (.84, 1., 1.08)[me.level - 1], H * (.78, 1., 1.08)[me.level - 1]; go(c, g())
 def scalds(c, f, x0, x1, way=1, kill=True):          # 3: who walks into an open pool: it boils up round him
@@ -222,7 +234,7 @@ def goes_under(c, me):
     yield from to(me, CROUCH, 5, how='both'); cracks(c, me.x, me.y + 2, 26, 7, 3, 40, .4, 3); c.jolt = 2; sods(c, me.x, me.y + 1, 20, 7, 5, 22, size=4); me.shadow_ = False
     yield from to(me, UNDER, 12, sunk=19, how='into', fn=lambda i: i % 4 == 1 and soil(c, me.x + (14 if i % 8 == 1 else -14), me.y + 3, 5.5, 1 if i % 8 == 1 else -1)); me.hidden = True; return Hill(c, me)
 def comes_up(c, me, h, foes, size=1.):                # out of it: slabs of turf break up and tilt, who stands on them is thrown
-    h.on = False; me.hidden = False; me.shadow_ = True; me.sunk = 14; c.jolt = 5; slabs(c, me.x, me.y + 1, 21 * size, me.level, 5, 4, 4.5)
+    h.on = False; me.hidden = False; me.shadow_ = True; me.sunk = 14; c.jolt = 5; slabs(c, me.x, me.y + 1, 21 * size, me.level, 5, 4, 4.5, clear=24)
     for f in foes: f.hit((1.8 if not f.big else 3.6) * (1 if f.x >= me.x else -1), 0, 3.8, 36, size=1.3)
 @scene
 def c_light(L):
@@ -251,13 +263,13 @@ def c_heavy(L):
             h.grow = .45 * ease01((i - 4) / 10) + .55 * ease01((i - 26) / 10); h.glow = 2 * h.grow; i == 14 and strip.stage(1); i == 37 and strip.stage(2)
             big.x < 112 and setattr(big, 'way', None); k4.x > 57 and setattr(k4, 'way', None); i > 30 and i % 4 == 0 and setattr(c, 'jolt', 2); yield
         strip.let('heavy'); strip.say('let go: the grass breaks up, and he is there' if L < 2 else 'let go: he comes up in his own fire'); 
-        if L > 1: Column(c, me.x - 2, me.y - 3, L, 34, 2, (1, 1.4, 1.3)[L - 1], z=-4, fire=.5, wide=1.6 + .3 * (L > 2)).halo = lambda: me.at('brow')
+        if L > 1: Column(c, me.x - 2, me.y - 3, L, 34, 2, (1, 1.4, 1.3)[L - 1], z=-4, fire=.5, wide=1.6 + .3 * (L > 2)).halo = lambda: me.at('brow'); me.vol.ash.D.clear()
         else: go(c, coughs(me, 14)); me.vol.ash.breathe(me.x, me.y - 1, 6, 10, -.4, 2.2, 22, 2.2)
-        h.grow = 1.25; yield from wait(5); comes_up(c, me, h, [k4], .95); falls(c, k4, -1); big.hit(0, 0, 0, 40, size=1.4); big.grip = big; big.z = 3; c.stop = 2; me.tint = dict(r='k', w='k', u='w', b='w', n='k', y='o', W='s') if L > 1 else None; me.vol.glow = 2
+        h.grow = 1.25; yield from wait(5); comes_up(c, me, h, [k4], .95); falls(c, k4, -1); big.hit(0, 0, 0, 40, size=1.4); big.grip = big; big.z = 3; c.stop = 2; me.fired = L > 1; me.vol.glow = 2
         def on_back(k): big.x = me.x + 14 + 1.1 * k + max(0, k - 4) * 1.5; big.lift = min(8 + 10 * k, 38) - max(0, k - 5) ** 2 * .55
         k = [0]
         for x, y, hi, n, w, sd in ((44, 98, 40, 13, 10, 1), (156, 99, 40, 14, 12, 2)) + (((22, 72, 44, 15, 8, 3), (178, 80, 48, 16, 9, 4), (74, 105, 40, 15, 11, 5), (128, 106, 36, 14, 13, 6)) if L > 2 else ()): spits(c, me, x, y, high=hi, n=n, r=4.4, seed=sd, wait_=w).life = 20
         def tick_(i): on_back(k[0]); k[0] += 1
-        yield from to(me, OUT, 4, sunk=0, lift=14, y=me.y + 2, fn=tick_); me.tint = None; yield from to(me, OUT, 8, lift=17, fn=tick_); yield from to(me, DOWN, 3, how='into', y=me.home[1]); press(c, me, 1.2); me.tint = None; big.grip = None; big.z = 0; big.vx, big.vu = 2.4, .5; go(c, cools(me, 22)); comes(big, 244, 86, 1.8)
+        yield from to(me, OUT, 4, sunk=0, lift=14, y=me.y + 2, fn=tick_); me.fired = False; yield from to(me, OUT, 8, lift=17, fn=tick_); yield from to(me, DOWN, 3, how='into', y=me.home[1]); press(c, me, 1.2); me.fired = False; big.grip = None; big.z = 0; big.vx, big.vu = 2.4, .5; go(c, cools(me, 22)); comes(big, 244, 86, 1.8)
         yield from wait(3); yield from rest_(me, 9); big.stunned = 0
     return reel(c, g(), tail=36)

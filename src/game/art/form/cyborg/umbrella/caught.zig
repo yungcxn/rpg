@@ -5,7 +5,7 @@ const ease = @import("engine:ease.zig");
 const cyborg_ink = @import("../ink.zig");
 const Scratch = @import("../Scratch.zig");
 const cloth = @import("cloth.zig");
-const glow = @import("glow.zig");
+const umbrella_glow = @import("glow.zig");
 
 const float = cyborg_ink.float;
 const bar = cyborg_ink.bar;
@@ -30,7 +30,7 @@ const ring_frames = 9;
 /// taut: the blow is swallowed at `spot`, a crescent runs out, its light stays on the cloth
 pub fn kept(pen: anytype, scratch: *Scratch, spot: [2]f64, how: Blow) void {
     if (how.age < ring_frames) ring(pen, scratch, spot, how);
-    if (how.age < 4) glow.pop(pen, scratch, spot, how.age, .{
+    if (how.age < 4) umbrella_glow.pop(pen, scratch, spot, how.age, .{
         .ground = how.feet[1],
         .seed = how.seed,
         .size = how.size,

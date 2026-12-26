@@ -4,7 +4,7 @@ const std = @import("std");
 const art = @import("art");
 const ease = @import("engine:ease.zig");
 const Canvas = @import("../../Canvas.zig");
-const Rig = @import("../../Rig.zig");
+const FormRig = @import("../../Rig.zig");
 const form_fx = @import("../../fx.zig");
 const cannon = @import("../../cannon.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
@@ -573,7 +573,7 @@ fn warp(c: Canvas, layer: Canvas, how: Warp) void {
 /// a crab turning over in the air, a quarter a step
 fn tumble(c: Canvas, cast: kit.Cast, at: [2]f64, turns: usize) void {
     form_fx.shade(c, at[0], ground + 1, @max(3, 7 - at[1] * 0.1));
-    const rig: Rig = cast.crab_hurt;
+    const rig: FormRig = cast.crab_hurt;
     const rows = rig.frames[1 % rig.frames.len];
     for (rows, 0..) |row, j| for (row, 0..) |index, i| {
         if (index == 0 or index == art.Grid.hole) continue;

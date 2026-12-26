@@ -5,7 +5,7 @@ const palette = @import("palette");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
 const FormStrip = @import("Strip.zig");
-const Rig = @import("Rig.zig");
+const FormRig = @import("Rig.zig");
 const form_fx = @import("fx.zig");
 const cannon = @import("cannon.zig");
 const charge = @import("cannon/charge.zig");
@@ -404,7 +404,7 @@ fn steam(canvas: Canvas, c: usize, stage: usize, bx: f64, gy: f64) void {
 }
 
 // the lunge's after images in the level's ramp, fading as the punch lands
-fn after_images(canvas: Canvas, rig: Rig, level: usize, a: usize, bx: f64, cx: f64) void {
+fn after_images(canvas: Canvas, rig: FormRig, level: usize, a: usize, bx: f64, cx: f64) void {
     const level_index = level - 1;
     const n = lunge_len[level_index];
     const ramp = cannon.ramps[level_index];

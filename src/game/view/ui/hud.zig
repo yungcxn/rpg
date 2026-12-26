@@ -97,6 +97,8 @@ const toast_min_w = 40;
 const toast_pad = 4;
 const toast_icon_gap = 1;
 const toast_h = 22;
+// under the bag, clear of it
+const toast_low = 1;
 const toast_icon_dy = (toast_h - layout.tile_px) / 2;
 const toast_text_dy = (toast_h - art_font.line) / 2;
 const toast_y = row_y + layout.tile_px + 6;
@@ -240,10 +242,11 @@ fn set_name(out: []layout.Sprite, game: *const Game, x: f32) usize {
 }
 
 // a form that holds the right hand's classes shows their sign, the vampire and the pirate their
-// set's, the cyborg his arm's: the wolf wears his weapons, all of them to be seen on him
+// set's, the cyborg his arm's: the wolf wears his weapons, all of them to be seen on
+// him, the alien's body is his
 fn shows_sign(player: *const Player) bool {
     const shape = player.shape();
-    if (shape.sets == .wolf) return false;
+    if (shape.sets == .wolf or shape.sets == .alien) return false;
     if (shape.sets != .none or player.in_hand() != null) return true;
     return shape.armed and shape.weapon == null and !shape.arms;
 }
@@ -464,7 +467,7 @@ pub fn stack(
     x: f32,
     y: f32,
     id: game_item.Id,
-    count: u8,
+    count: u16,
     lift: f32,
 ) usize {
     out[0] = cell.hud(x, y - lift, item_catalog.table.getPtrConst(id).icon);
@@ -549,7 +552,7 @@ pub fn toast(
     ));
     const out_px = hud.toast_out_px(width + hud_margin) orelse return 0;
     const x = @as(f32, hud_margin) - @as(f32, @floatFromInt(out_px));
-    const y = if (ui.bag.shown()) view_h - hud_margin - toast_h else toast_y;
+    const y = if (ui.bag.shown()) view_h - toast_low - toast_h else toast_y;
     var n = plate.draw(out, x, y, .{ .w = width, .h = toast_h }, false);
     out[n] = cell.hud(
         x + toast_pad,

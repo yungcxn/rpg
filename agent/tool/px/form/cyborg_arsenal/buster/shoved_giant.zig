@@ -4,7 +4,7 @@ const std = @import("std");
 const palette = @import("palette");
 const art = @import("art");
 const Canvas = @import("../../Canvas.zig");
-const Rig = @import("../../Rig.zig");
+const FormRig = @import("../../Rig.zig");
 const form_fx = @import("../../fx.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
@@ -13,7 +13,13 @@ const thrown_crab = @import("thrown_crab.zig");
 const float = form_fx.float;
 const ground = form_fx.ground;
 
-const sheet: Rig.Spec = .{ .frame_w = 64, .center = 32, .ground = 30, .mark_dx = 0, .mark_dy = 0 };
+const sheet: FormRig.Spec = .{
+    .frame_w = 64,
+    .center = 32,
+    .ground = 30,
+    .mark_dx = 0,
+    .mark_dy = 0,
+};
 /// the drawing's row and column it bends round
 const hip = [2]f64{ 29, 20 };
 

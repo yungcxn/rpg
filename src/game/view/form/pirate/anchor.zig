@@ -7,7 +7,7 @@ const Game = @import("../../../Game.zig");
 const GameView = @import("../../../View.zig");
 const Layer = @import("../../fight/Layer.zig");
 const Sighting = @import("anchor/Sighting.zig");
-const on_ground = @import("anchor/on_ground.zig");
+const anchor_on_ground = @import("anchor/on_ground.zig");
 const throws = @import("anchor/throws.zig");
 const chained = @import("anchor/chained.zig");
 
@@ -23,7 +23,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
 
 pub fn draw(seen: *const Sighting) void {
     const most = seen.sorted.n + max_sprites;
-    on_ground.add(seen);
+    anchor_on_ground.add(seen);
     const from = seen.sorted.n;
     throws.add(seen);
     const to = seen.sorted.n;

@@ -1063,6 +1063,7 @@ test {
     _ = @import("mob/cursed.zig");
     _ = @import("mob/mecha.zig");
     _ = @import("mob/cowboy.zig");
+    _ = @import("mob/gargoyle.zig");
     _ = @import("Grove.zig");
     _ = @import("mob/test_collie.zig");
 }

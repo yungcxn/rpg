@@ -1,0 +1,33 @@
+# perf scene: the alien's Red Arms at level 3 by night, six arms and six legs drawn px by px, all
+# his fires and their lights: two lights, the ring, the fed fire and its burst
+pause
+tree bare
+fx impact off
+weather clear
+clock 0
+form alien
+level redarms 3
+tp 516 590
+hold right
+step 2
+release right
+spawn crab 519 590 0
+spawn crab 513 590 1
+spawn grazer 517 587 2
+step 30
+expect form=alien
+perf open
+tap attack
+step 45
+tap attack
+step 45
+hold attack
+step 140
+release
+step 40
+hold heavy
+step 130
+release
+step 90
+perf close
+quit

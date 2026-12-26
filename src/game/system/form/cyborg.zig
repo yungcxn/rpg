@@ -9,6 +9,7 @@ const arm_band = @import("../../art/form/cyborg/arm_band.zig");
 const load = @import("../../fight/form/cyborg/load.zig");
 const fight_form_cyborg_punch = @import("../../fight/form/cyborg/punch.zig");
 const player_look = @import("../../player/look.zig");
+const Player = @import("../../Player.zig");
 const Held = @import("engine:audio/Held.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
 
@@ -26,6 +27,11 @@ pub fn levels(tree: *const Skilltree) fight_form_cyborg.Levels {
         if (drawn.contains(arm) or tree.arms_undrawn) out.set(arm, tree.arm_level(arm));
     }
     return out;
+}
+
+/// in and back he has cues and pictures of his own (cyborg/Change.zig)
+pub fn own_change(player: *const Player) bool {
+    return player.mode == .morph and player.drawn_id() == .cyborg;
 }
 
 // the held voice his load sounds on

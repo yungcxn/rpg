@@ -162,4 +162,25 @@ fn further_out(builder: *Builder) void {
     builder.mob(.cowboy, 700, 716);
     builder.mob(.cursed, 764, 515);
     builder.mob(.mecha, 808, 474);
+    // the coast: the river's mouth, behind the sea wall, the open dune, the dune by the pines
+    builder.gargoyle(322, 833, &.{
+        .{ .off = .{ -5, 2 }, .look = .{ .way = .right } },
+        .{ .off = .{ 0, -2 }, .look = .{ .raised = true } },
+        .{ .off = .{ 6, 0 } },
+    });
+    builder.gargoyle(575, 802, &.{
+        .{ .off = .{ -5, 1 }, .look = .{ .way = .right } },
+        .{ .off = .{ 6, 1 }, .look = .{ .way = .left } },
+    });
+    builder.gargoyle(785, 828, &.{
+        .{ .off = .{ -6, -2 } },
+        .{ .off = .{ 2, -4 }, .look = .{ .raised = true } },
+        .{ .off = .{ 8, 0 }, .look = .{ .way = .left, .raised = true } },
+        .{ .off = .{ -2, 4 }, .look = .{ .way = .right } },
+    });
+    builder.gargoyle(1004, 798, &.{
+        .{ .off = .{ -6, -1 } },
+        .{ .off = .{ 2, 3 }, .look = .{ .way = .right, .raised = true } },
+        .{ .off = .{ 5, -3 }, .look = .{ .way = .left } },
+    });
 }

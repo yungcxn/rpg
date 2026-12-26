@@ -68,6 +68,7 @@ mob_kinds: [max_mobs]entity_mob.Kind = undefined,
 n_mobs: usize = 0,
 obj_pos: [max_objects][2]i32 = undefined,
 obj_kind: [max_objects]entity_object.Id = undefined,
+obj_look: [max_objects]entity_object.Statue = @splat(.{}),
 n_objs: usize = 0,
 ledge: Marks = @splat(@splat(false)),
 shallow: Marks = @splat(@splat(false)),
@@ -336,6 +337,23 @@ pub fn dummy(self: *Builder, x: i32, y: i32) void {
     self.set_low(x, y + 1);
     self.dummy_at = .{ x, y };
 }
+
+/// a gargoyle and the statues he hides in, tiles off the one between them all
+pub fn gargoyle(self: *Builder, x: i32, y: i32, set: []const Stands) void {
+    self.mob(.gargoyle, x, y);
+    for (set) |one| {
+        const at = [2]i32{ x + one.off[0], y + one.off[1] };
+        // he runs round it, his wings reach over the tiles beside it
+        for ([_]i32{ -1, 1 }) |side| {
+            self.require_free(at[0] + side, at[1]);
+            self.require_free(at[0], at[1] + side);
+        }
+        self.obj_look[self.n_objs] = one.look;
+        self.object(at[0], at[1], .statue);
+    }
+}
+
+const Stands = struct { off: [2]i32, look: entity_object.Statue = .{} };
 
 pub fn object(self: *Builder, x: i32, y: i32, kind: entity_object.Id) void {
     if (self.n_objs == max_objects) fail("too many entities_objects", .{});

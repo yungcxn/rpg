@@ -151,6 +151,7 @@ fn head_of(scene: Scene, i: usize) ?usize {
             .gouge, .lump, .fallen => {},
             .bike_runs, .bike_comes, .bike_waits, .bike_sent, .bike_lies => {},
             .lasso, .rut, .ride_bit, .skull_rolls => {},
+            .husk_bit => {},
         }
     }
     return null;

@@ -427,8 +427,11 @@ test "a parry holds the overlay's wind up; a cast reads, flares" {
 
 test "every mode of every form shows a frame its strip has, the whole dash through" {
     for (std.enums.values(fight_form.Id)) |id| {
-        // their frames are the store's (player/form/test_pirate.zig, test_wolf.zig)
-        if (id == .pirate or id == .wolf) continue;
+        switch (id) {
+            .human, .cyborg, .vampire => {},
+            // their frames are the store's, tested with each (player/form/)
+            .pirate, .wolf, .alien => continue,
+        }
         var player = Player.init(fixed.from_px(game_overworld.built.spawn));
         player.form = id;
         player.update(.{ .press = .roll, .x = 1 }, solid);

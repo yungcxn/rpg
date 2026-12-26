@@ -10,7 +10,9 @@ const lantern = @import("../../system/world/lantern.zig");
 const view_form = @import("../form.zig");
 const view_player_boot_fire = @import("../player/boot_fire.zig");
 const view_form_pirate_gun = @import("../form/pirate/gun.zig");
-const arms = @import("../form/cyborg/arms.zig");
+const cyborg_arms = @import("../form/cyborg/arms.zig");
+const alien_glow = @import("../form/alien/glow.zig");
+const stored = @import("../../art/base/stored.zig");
 const fight_form = @import("../../fight/form.zig");
 const system_fx_particle = @import("../../system/fx/particle.zig");
 const zap = @import("../fight/zap.zig");
@@ -225,9 +227,10 @@ pub fn lights(
         if (view_form.light(form_id, &game.player, sun, figure)) |light| lit.add(light);
     }
 
-    lit.n += arms.lights(game, sun, lit.out[lit.n..]);
+    lit.n += cyborg_arms.lights(game, sun, lit.out[lit.n..]);
     lit.n += view_player_boot_fire.lights(game, sun, lit.out[lit.n..]);
     lit.n += view_form_pirate_gun.lights(game, sun, lit.out[lit.n..]);
+    lit.n += alien_glow.lights(game, stored.stand(figure), sun, lit.out[lit.n..]);
 
     const flying = Glowy.thrown(&game.shots);
     if (game.player.weapon == .glowy or flying != null) {

@@ -4,7 +4,7 @@ const cyborg_drawn = @import("cyborg_drawn");
 const Canvas = @import("../../Canvas.zig");
 const kit = @import("../kit.zig");
 const cloth = cyborg_drawn.cloth;
-const light = cyborg_drawn.glow;
+const light = cyborg_drawn.umbrella_glow;
 
 const Color = kit.Color;
 const Scratch = cyborg_drawn.Scratch;

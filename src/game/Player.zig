@@ -32,6 +32,8 @@ const CameraLag = @import("player/CameraLag.zig");
 const Blood = @import("player/Blood.zig");
 const Beast = @import("player/Beast.zig");
 const fight_form_wolf = @import("fight/form/wolf.zig");
+const Alien = @import("player/Alien.zig");
+const player_form_cyborg_change = @import("player/form/cyborg/change.zig");
 const player_form_wolf = @import("player/form/wolf.zig");
 
 pub const morph_in_ticks = 40;
@@ -224,6 +226,7 @@ arms: Arms = .{},
 sets: weapon_set.Held = .{},
 hats: fight_form_pirate.Held = .{},
 beast: Beast = .{},
+alien: Alien = .{},
 // the swap key once more during a swap: the next begins as it ends
 swap_again: bool = false,
 pool: Pool = .{},
@@ -417,7 +420,7 @@ pub fn keys(self: *const Player) ?*const combat.Keys {
     const by_keys = switch (self.shape().sets) {
         .none => self.shape().arms,
         .vampire => false,
-        .pirate, .wolf => true,
+        .pirate, .wolf, .alien => true,
     };
     if (!by_keys) return null;
     return if (class.by_weapon.getPtrConst(self.fighter()).keys) |*own| own else null;
@@ -487,7 +490,8 @@ fn next_move(
     if (light and self.releases()) return null;
     if (let_go != null and light) return let_go;
     if (!chained) return null;
-    if (self.shape().sets == .wolf) return self.pick(input);
+    // which of its moves it is their weapons say as they stand
+    if (self.shape().sets == .wolf or self.shape().sets == .alien) return self.pick(input);
     if (!light) {
         if (self.stuck_in(move_spec)) return .rip;
         // the stick calls the heavy of an arm in its chain as it does where he stands
@@ -505,6 +509,7 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
     if (self.key_held_on()) |key| return self.holding(input, key, solid);
     const move_spec = self.spec();
     self.beast_on(input, solid);
+    self.alien_on();
 
     if (carries(self.move) and self.mode_ticks < move_spec.windup) {
         self.carry_on(move_spec, self.mode_ticks + 1, solid);
@@ -591,6 +596,12 @@ fn beast_on(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) v
     self.move_by(along(self.dir.way(), player_form_wolf.ahead(self)), solid);
 }
 
+// what a tick of his move does to what the alien carries
+fn alien_on(self: *Player) void {
+    if (self.form != .alien) return;
+    self.alien.moves_on(self.move, self.landed, self.mode_ticks, self.gain);
+}
+
 // the swap key cutting an arm's move from `cancel` on (Keys.swap_cancels)
 fn swaps_out(self: *Player, input: Input, cancel: u32) bool {
     if (!input.cycle_right or self.mode_ticks < cancel) return false;
@@ -623,6 +634,7 @@ fn holding(
     }
     const move_spec = self.spec();
     self.beast_on(input, solid);
+    self.alien_on();
     self.mode_ticks += 1;
     const steered = input.x != 0 or input.y != 0;
     const walking = (steered or move_spec.niche.steers) and move_spec.niche.walk > 0;
@@ -878,7 +890,11 @@ fn keyed(self: *const Player, key: *const combat.Key, input: Input) ?combat.Move
     if (key.ran != null and ran) return key.ran;
     if (key.pushed != null and (input.x != 0 or input.y != 0)) return key.pushed;
     const plain = key.starts() orelse return null;
-    return if (self.form == .wolf) self.beast.pressed(plain) else plain;
+    return switch (self.form) {
+        .wolf => self.beast.pressed(plain),
+        .alien => self.alien.pressed(plain, self.gain),
+        .human, .cyborg, .vampire, .pirate => plain,
+    };
 }
 
 fn pick(self: *const Player, input: Input) ?combat.Move {
@@ -1081,6 +1097,7 @@ pub fn fighter(self: *const Player) combat.Weapon {
         .vampire => self.sets.weapon(),
         .pirate => self.hats.weapon(),
         .wolf => self.beast.held.weapon(),
+        .alien => self.alien.held.weapon(),
         .none => own_form.weapon orelse self.weapon,
     };
 }
@@ -1167,13 +1184,14 @@ pub fn form_drain(self: *const Player) i32 {
     const tenths: i32 = switch (self.form) {
         .vampire => @intCast(self.coat_index()),
         .wolf => player_form_wolf.body_level(self) - 1,
-        .human, .cyborg, .pirate => return drain,
+        .human, .cyborg, .pirate, .alien => return drain,
     };
     return @divExact(drain * (10 - tenths), 10);
 }
 
 pub fn morph_len(self: *const Player) u32 {
     if (self.drawn_id() == .wolf) return player_form_wolf.change_ticks(self);
+    if (self.drawn_id() == .cyborg) return player_form_cyborg_change.ticks(self);
     if (self.change_beats()) |beats| return SheetStrip.ticks_of(beats);
     return if (self.morph_to == .human) morph_out_ticks else morph_in_ticks;
 }

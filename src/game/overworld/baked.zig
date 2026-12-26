@@ -81,6 +81,8 @@ pub const Overworld = struct {
     interactable_arg: []const u8,
     obj_pos: []const [2]i32,
     obj_kind: []const entity_object.Id,
+    // how each stands that is a statue
+    obj_look: []const entity_object.Statue,
     lamps: []const [2]f32,
     buzz: []const [2]f32,
     // whole px

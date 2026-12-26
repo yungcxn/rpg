@@ -3,7 +3,7 @@
 const std = @import("std");
 const art = @import("art");
 const cyborg_drawn = @import("cyborg_drawn");
-const Rig = @import("form/Rig.zig");
+const FormRig = @import("form/Rig.zig");
 const Shot = @import("raster/Shot.zig");
 
 const cell_px = cyborg_drawn.arm_band.cell * art.Grid.tile_px;
@@ -24,7 +24,7 @@ const towards = [quarters]View{
 };
 
 /// `front` drawn as he faces the way of the picture, `back` its other side; null: from the side
-pub fn turned(arena: std.mem.Allocator, front: Rig, back: ?Rig) !Rig {
+pub fn turned(arena: std.mem.Allocator, front: FormRig, back: ?FormRig) !FormRig {
     var frames: std.ArrayList([]const []const u8) = .empty;
     var marks: std.ArrayList(Shot.MarkLine) = .empty;
     for (0..quarters) |quarter| {

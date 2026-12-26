@@ -14,7 +14,7 @@ def wave(H, L, t, seed=0, rise=1., bend=1., fall=0., lv=2, slope=.0, deep=.5):
     """px of a wave that rolls to the right, foot at 0, 0. H its crest, L half as deep as it is wide"""
     s = rise if rise < 1 else 1 + bend if fall <= 0 else 2 + fall; s = min(2.999, max(0, s)) if rise >= 1 else rise
     s = min(2.999, rise + (bend if rise > .6 else 0) * (1 if rise >= 1 else .5) + fall); i, f = int(s), s - int(s); B = BACK[i] * (1 - f) + BACK[i + 1] * f; F = FACE[i] * (1 - f) + FACE[i + 1] * f
-    grow = min(1, .45 + .55 * rise) * H; px = {}; n = int(3.2 * H); k = np.linspace(0, 1, n); U = np.arange(L, -L - .1, -.7); tongue = 2.2 + .1 * L
+    grow = min(1, .45 + .55 * rise) * H; px = {}; young = min(1, max(0, (1.3 - s) / .4)); n = int((3.2 + 3 * (young > 0)) * H); k = np.linspace(0, 1, n); U = np.arange(L, -L - .1, -.7); tongue = 2.2 + .1 * L
     curl = max(0, s - 1)
     for u in U:
         q = u / L; own = noise2(int((u + 40) // tongue / 1), 3, seed); size = (1 - .38 * max(0, q) ** 1.6 - .16 * max(0, -q) ** 3) * (.9 + .2 * vn(np.array(u / 4. + seed), t * .05)); h = grow * float(size)
@@ -27,11 +27,14 @@ def wave(H, L, t, seed=0, rise=1., bend=1., fall=0., lv=2, slope=.0, deep=.5):
         c = np.full(X.shape, 'r', dtype='U1'); lit = (.36 + .1 * lv + .22 * np.clip(K * 1.4 - .3, 0, 1)) * (1 - .35 * V); c[run < lit] = 'o'; c[(run < lit * .66) & (run > lit * .1) & (K > .22 + .2 * own)] = 's'; c[(run < lit * (.18 + .13 * lv)) & (run > lit * .2) & (K > .5) & (lv > 1)] = 'W'
         c[(run > .8 + .1 * own) & (K > .1) & (A > 0)] = 'w'; c[(V > .74 - .2 * own) & (K > .2)] = 'w';         rim = (A + 2 * L * deep * .9 < 1.6 + .5 * lv * (K > .55)); 
         c[rim & (K > .2)] = 'o'; c[rim & (K > .42)] = 's'; c[rim & (K > .62) & (lv > 1)] = 'W'
+        if young > .1: c[(c == 'w') & (vn(A / 2.1 + 9, K * 9 + t * .1) > .18)] = 'r'
+        if young:                                   # before it bends: a wide ragged lip along the ground, its crest are three tongues (Wave.draw)
+            Y = Y * (1 - young * (.62 - .2 * vn(X / 5. + 30 + u * .1, Y * 0 + t * .08))); X = X * (1 + .7 * young * (1 - min(1, rise) * .6))
         sx, sy = fl(u * slope), fl(-u * deep)
         for x, y, z in zip(X[~(tail | tip)], Y[~(tail | tip)], c[~(tail | tip)]): px[fl(x) + sx, sy - fl(y)] = z
     size = grow * (1 - .3 * fall); w_ = min(1, .35 + .65 * rise)
     for i in range(6):                              # claws of the lip: each hooks forward and down, none as long as the next
-        k0 = (.72, .8, .86, .92, .97, .995)[i]; u = L * (.7, .2, -.35, .45, -.75, -.1)[i]; p, q = spline(B, np.array([k0 - .04, k0])) * grow * (1 - .3 * max(0, u / L)); d = (q - p) / (math.hypot(*(q - p)) or 1); own = noise2(i, 7, seed); l = size * (.16 + .13 * own) * (1 + .3 * math.sin(t * .5 + i * 2.3)) * w_ * (.5 + .5 * min(1, curl))
+        k0 = (.72, .8, .86, .92, .97, .995)[i]; u = L * (.7, .2, -.35, .45, -.75, -.1)[i]; p, q = spline(B, np.array([k0 - .04, k0])) * grow * (1 - .3 * max(0, u / L)); d = (q - p) / (math.hypot(*(q - p)) or 1); own = noise2(i, 7, seed); l = size * (.16 + .13 * own) * (1 + .3 * math.sin(t * .5 + i * 2.3)) * w_ * (.5 + .5 * min(1, curl)) * (1 - young)
         for j in range(15):
             z = j / 14; x, y = q + d * l * z * 1.05 + np.array([-.1 * z * z, -.85 * z * z]) * l * (.4 + .6 * min(1, curl)); r = (.05 * H) * (1 - z) ** .6
             for a in np.arange(-r, r + .5, .8): px[fl(x + a * d[1]) + fl(u * slope), fl(-u * deep) - fl(y - a * d[0])] = 'o' if z > .7 or a < -.2 * r else 's'

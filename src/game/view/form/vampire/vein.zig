@@ -188,6 +188,7 @@ const heart_up = std.EnumArray(entity_mob.Kind, f64).init(.{
     .cursed = 20,
     .mecha = 22,
     .cowboy = 20,
+    .gargoyle = 24,
     .hellhound = 17,
     .gunslinger = 20,
 });

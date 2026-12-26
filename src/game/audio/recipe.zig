@@ -626,6 +626,7 @@ const self_named = .{
     @import("recipe/mob/beekeeper.zig"),
     @import("recipe/mob/cowboy.zig"),
     @import("recipe/mob/mecha.zig"),
+    @import("recipe/mob/gargoyle.zig"),
     @import("recipe/player/open_coat.zig"),
     @import("recipe/world/giant_wood.zig"),
     @import("recipe/world/pond.zig"),
@@ -657,6 +658,7 @@ const worded = .{
     @import("recipe/form/cyborg/rockets.zig"),
     @import("recipe/form/cyborg/drill.zig"),
     @import("recipe/form/cyborg/saber.zig"),
+    @import("recipe/form/cyborg/change.zig"),
 };
 
 /// every sound: the kept ones, then each arm's and each flesh mob's own, the worded ones last

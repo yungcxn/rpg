@@ -4,7 +4,7 @@ const cyborg_ink = @import("../../../../art/form/cyborg/ink.zig");
 const caught = @import("../../../../art/form/cyborg/umbrella/caught.zig");
 const cloth = @import("../../../../art/form/cyborg/umbrella/cloth.zig");
 const flower = @import("../../../../art/form/cyborg/umbrella/flower.zig");
-const glow = @import("../../../../art/form/cyborg/umbrella/glow.zig");
+const umbrella_glow = @import("../../../../art/form/cyborg/umbrella/glow.zig");
 const Scratch = @import("../../../../art/form/cyborg/Scratch.zig");
 const Umbrella = @import("../../../../system/weapon/Umbrella.zig");
 const hand_grip = @import("../hand_grip.zig");
@@ -46,7 +46,7 @@ pub fn draw(pen: anytype, scratch: *Scratch, mark: *const Mark, age: usize) void
     const seed: usize = mark.seed;
     scratch.begin(.{ at[0] - window[0] / 2, at[1] - window[1] / 2 }, window);
     const blow = blow_of(mark, age);
-    const star: glow.Pop = .{
+    const star: umbrella_glow.Pop = .{
         .ground = ground,
         .seed = seed,
         .size = 9,
@@ -57,10 +57,15 @@ pub fn draw(pen: anytype, scratch: *Scratch, mark: *const Mark, age: usize) void
         .kept => caught.kept(pen, scratch, at, blow),
         .full => {
             caught.kept(pen, scratch, at, blow);
-            glow.motes(pen, at, age, .{ .ground = ground, .seed = seed, .level = 1, .n = 6 });
+            umbrella_glow.motes(pen, at, age, .{
+                .ground = ground,
+                .seed = seed,
+                .level = 1,
+                .n = 6,
+            });
         },
         .blocked => caught.stopped(pen, scratch, at, blow),
-        .washed => glow.motes(pen, at, age, .{
+        .washed => umbrella_glow.motes(pen, at, age, .{
             .ground = ground,
             .seed = seed,
             .level = 1,
@@ -74,8 +79,8 @@ pub fn draw(pen: anytype, scratch: *Scratch, mark: *const Mark, age: usize) void
             .level = level,
         }),
         .splash => bursts(pen, scratch, at, age, dewy(star), 9, heading),
-        .spent => glow.pop(pen, scratch, at, age, sized(dewy(star), 5)),
-        .saw => glow.pop(pen, scratch, at, age, sized(dewy(star), 7)),
+        .spent => umbrella_glow.pop(pen, scratch, at, age, sized(dewy(star), 5)),
+        .saw => umbrella_glow.pop(pen, scratch, at, age, sized(dewy(star), 7)),
         .burst => bursts(pen, scratch, at, age, dewy(star), 11, heading),
     }
 }
@@ -117,13 +122,13 @@ pub fn flash(mark: *const Mark, age: usize) f32 {
     return wide * @as(f32, @floatCast(1 - float(age) / frames));
 }
 
-fn sized(star: glow.Pop, size: f64) glow.Pop {
+fn sized(star: umbrella_glow.Pop, size: f64) umbrella_glow.Pop {
     var out = star;
     out.size = size;
     return out;
 }
 
-fn dewy(star: glow.Pop) glow.Pop {
+fn dewy(star: umbrella_glow.Pop) umbrella_glow.Pop {
     var out = star;
     out.colors = &cloth.dew;
     return out;
@@ -134,11 +139,11 @@ fn bursts(
     scratch: *Scratch,
     at: [2]f64,
     age: usize,
-    star: glow.Pop,
+    star: umbrella_glow.Pop,
     size: f64,
     heading: f64,
 ) void {
-    glow.pop(pen, scratch, at, age, sized(star, size));
+    umbrella_glow.pop(pen, scratch, at, age, sized(star, size));
     cyborg_ink.sparks(pen, at, age, star.seed, .{
         .ground = star.ground,
         .n = 5,

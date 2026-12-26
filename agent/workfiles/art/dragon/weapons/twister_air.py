@@ -140,15 +140,23 @@ class Ring(Whirl):
             if s.on[i] <= 0: continue
             up, rr, v, tilt, a0 = s.WAYS[i]; C = AIR[s.kinds[i]]; g = s.on[i]
             for j, (dh, dr, long, wide, off) in enumerate(((0, 1., 4.1, 4.4, 0), (4.2, .95, 2.3, 2.2, .9), (-3.4, 1.07, 2.9, 1.7, -.5), (1.5, 1.13, 1.2, 1.3, 2.6))):
-                L = long * g; m = int(L * s.r * rr * 1.5) + 2; sg = 1 if v > 0 else -1
+                L = long * g; m = int(L * s.r * rr * 1.5) + 2; sg = 1 if v > 0 else -1; wide *= (1.45, 1.1, 1.)[min(2, max(0, s.goal - 1))]
                 for q in range(m):
-                    u = q / m; a = a0 + off + v * t * (1 + .12 * j) - sg * u * L; z = math.sin(a); R = s.r * rr * dr * (1 + .16 * u + .04 * math.sin(a * 3 + t * .1)); w = 1.6 * wide * math.sin(math.pi * u ** .42) * (.7 + .6 * soft(a * 8 + 60, j * 5, i + 3))
-                    if w < .5 or soft(u * L * 7 - t * .3, j * 4 + i * 9, 6) < .12 + .26 * u: continue
-                    x = math.cos(a) * R; y = up + dh + 1.6 * math.sin(a * 2 + t * .07 + i) - z * R * .34 + tilt * x; n = max(1, round(w))
+                    u = q / m; a = a0 + off + v * t * (1 + .12 * j) - sg * u * L; z = math.sin(a); R = s.r * rr * dr * (1 + .16 * u + .04 * math.sin(a * 3 + t * .1)); w = 1.6 * wide * math.sin(math.pi * u ** .42) * (.25 + 1.25 * soft(u * L * 2.6 + 9, j * 5, i + 3)); R *= 1 + .1 * (soft(u * L * 1.7, j * 6 + 2, i + 8) - .5)
+                    if w < .5 or soft(u * L * 7 - t * .3, j * 4 + i * 9, 6) < .12 + .26 * u or soft(u * L * 2.1, j * 4 + i * 9, 12) < .3: continue
+                    x = math.cos(a) * R; y = up + dh + 1.6 * math.sin(a * 2 + t * .07 + i) + 3.4 * math.sin(u * L * 1.9 + j * 2) - z * R * .34 + tilt * x; n = max(1, round(w))
                     for e in range(n):
                         k = (e + .5) / n; c = C[3] if z < 0 and k > .3 else C[2] if z < 0 else C[0] if k < .36 and u < .6 else C[2] if k > .7 or u > .8 else C[1]
                         if n > 2 and soft(u * L * 5, e * 2 + t * .2, j + 20) < .25: continue
                         s.put(F, B, x, max(-9, y + w / 2 - e), z, c)
+        for i in range(3):                          # what each band took up: grass, crumbs, a clod, in clumps, and a rag of dust low behind them
+            if s.on[i] < .5: continue
+            up, rr, v, tilt, a0 = s.WAYS[i]
+            for q in range(7):
+                h = noise2(q, i, 31); a = a0 + v * t * (.9 + .25 * h) - q * .37 - (2.1 if q > 3 else 0) * (1 if v > 0 else -1); R = s.r * rr * (.9 + .3 * h); z = math.sin(a); X, Y = math.floor(math.cos(a) * R + .5), math.floor(-(up + 7 * h - 3 - z * R * .34 + 2 * math.sin(t * .2 + q)) + .5); (F if z >= 0 else B).update({(X + p, Y + o): c for p, o, c in CHIPS[('tuft', 'blade', 'crumb', 'tuft', 'clod', 'tuft', 'crumb')[q]]})
+            for q in range(26):
+                a = a0 + v * t - (.4 + q * .045) * (1 if v > 0 else -1); R = s.r * rr * (1.04 + .1 * soft(q * .5, i, 3)); z = math.sin(a); hi = 5 * math.sin(math.pi * q / 26) * soft(q * .8 + t * .2, i * 5, 9)
+                for o in range(int(hi * 1.2)): soft(q * .35, o * 1.1 - t * .3, 17 + i) > .45 and (F if z >= 0 else B).setdefault((math.floor(math.cos(a) * R + .5), math.floor(z * R * .34 - o + .5)), 'l' if o > hi * .7 else 'u' if soft(q * .3, o, 40 + i) > .62 else 'g')
         for e in s.riders:
             e[1] += .19 * e[3]; a = e[1]; z = math.sin(a); X, Y = math.floor(math.cos(a) * s.r * e[2] + .5), math.floor(-(e[0] - z * s.r * e[2] * .34) + .5); (F if z >= 0 else B).update({(X + p, Y + q): c for p, q, c in CHIPS[e[5]]})
         if B: sc.put(Cell(B, True), s.x, s.y - 3, lift=-3, shadow=False, z=-6)

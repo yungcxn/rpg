@@ -92,6 +92,13 @@ fn table_of(
                     .stance = .{ .back_px = 4, .turns = true },
                 },
             } },
+            .alien = .{ .mistakes = .{
+                .as = "whoever the big dish was listening for",
+                .reaction = .{
+                    .says = said(strings, .princess, .alien),
+                    .stance = .{ .back_px = 2 },
+                },
+            } },
         }),
         .vending = .init(.{
             .human = .{ .knows = .{ .says = said(strings, .vending, .human) } },
@@ -102,6 +109,7 @@ fn table_of(
             } },
             .vampire = .same,
             .pirate = .same,
+            .alien = .same,
         }),
     });
 }

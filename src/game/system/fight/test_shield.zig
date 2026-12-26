@@ -202,7 +202,7 @@ fn fights_alone(mobs: *const Mobs, i: usize) bool {
             },
             .cursed => mobs.row(other).senses.spot,
             .mecha => mobs.row(other).senses.spot,
-            .cowboy => mobs.row(other).senses.spot,
+            .cowboy, .gargoyle => mobs.row(other).senses.spot,
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => continue,
         };
         const apart = @abs(mobs.feet(other) - mobs.feet(i));
@@ -241,6 +241,8 @@ test "where the map places them each has what its way needs: a wall, a throw, op
             .cursed => fight_room(&game.mobs, i, null),
             .mecha => fight_room(&game.mobs, i, null),
             .cowboy => fight_room(&game.mobs, i, null),
+            // his statues are the room (mob/gargoyle.zig)
+            .gargoyle => fights_alone(&game.mobs, i),
             .grazer, .crab, .collie, .tripod, .kite => true,
         };
         if (has_way) continue;

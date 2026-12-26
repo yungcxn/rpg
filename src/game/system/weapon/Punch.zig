@@ -261,7 +261,7 @@ fn leave(self: *Punch, scene: Scene, move: stance.Move, f: usize, how: Mark) *Ma
     return out;
 }
 
-const Said = struct { nth: usize = 0, semitones: f32 = 0, share: f32 = 1, pan: i8 = 0 };
+const Said = struct { nth: usize = 0, bend: i8 = 0, share: f32 = 1, pan: i8 = 0 };
 
 fn say(scene: Scene, comptime label: []const u8, how: Said) void {
     put(scene, one_of(scene, label, how.nth), how);
@@ -279,7 +279,7 @@ fn one_of(scene: Scene, comptime label: []const u8, nth: usize) Sounds.Entry {
 // the set stands
 fn put(scene: Scene, heard: Sounds.Entry, how: Said) void {
     const gain = Mixer.gain_of(how.share * fight_form_cyborg_punch.sound_share);
-    scene.put(heard.sound, gain, how.pan, heard.pitch + Mixer.pitch_of(how.semitones));
+    scene.put(heard.sound, gain, how.pan, heard.pitch + how.bend);
 }
 
 // how a foe's own sound comes to him
@@ -329,16 +329,20 @@ fn stroke(self: *const Punch, scene: Scene, stage: u3, nth: usize, came_to: Met)
             say(scene, "burst", how),
         // a shut shell and a pot ring themselves, its waves go off all the same
         .air, .turned => if (lets_go)
-            say(scene, "gust", .{ .nth = self.turn, .semitones = gust_bend(stage) })
+            say(scene, "gust", .{ .nth = self.turn, .bend = gust_bends[stage] })
         else if (came_to == .air)
             say(scene, "jab", how),
     }
 }
 
 // a bigger stage's air is heavier
-fn gust_bend(stage: u3) f32 {
-    return 1 - @as(f32, @floatFromInt(stage));
-}
+const gust_bends = blk: {
+    var out: [load.stages + 1]i8 = undefined;
+    for (&out, 0..) |*bend, stage| {
+        bend.* = Mixer.pitch_of(1 - @as(f32, @floatFromInt(stage)));
+    }
+    break :blk out;
+};
 
 fn is_full(scene: Scene, stage: u3) bool {
     return stage == load.cap(scene.skilltree.blade_gain(.punch) + 1);

@@ -410,3 +410,25 @@ tide 0 0.5
 tp 546 838
 step 66
 golden stairs_flood
+# the alien's Red Arms (view/form/alien.zig): his arms and legs px by px, the fire flown out on an
+# arm, the ring of burning posts by night with its light
+tide 0.25 0
+form alien
+level redarms 2
+clock 12
+tp 516 590
+hold right
+step 2
+release
+step 60
+tap attack
+step 18
+golden alien_light
+step 60
+level redarms 3
+clock 0
+hold attack
+step 90
+golden alien_ring_night
+release
+step 60

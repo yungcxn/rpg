@@ -7,7 +7,7 @@ const Status = @import("../../../entity/Status.zig");
 const Sorted = @import("engine:Sorted.zig");
 const cull = @import("engine:cull.zig");
 const fixed = @import("engine:fixed.zig");
-const arms = @import("arms.zig");
+const cyborg_arms = @import("arms.zig");
 const cyborg_breath = @import("../../../art/form/cyborg/breath.zig");
 const cyborg_ink = @import("../../../art/form/cyborg/ink.zig");
 const key_bias = @import("../../key_bias.zig");
@@ -34,7 +34,7 @@ pub fn add(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
         if (left == 0 or !game.mobs.alive(i)) continue;
         const body = view_mob.sprite(game, i);
         var held = body;
-        arms.lift(game, i, &held);
+        cyborg_arms.lift(game, i, &held);
         // none while it flies: on the coils of its spin it still stands
         const perched = body.y - @round(game.statuses.spin.whirls[i + 1].perch);
         const flies = held.y != body.y and held.y != perched;

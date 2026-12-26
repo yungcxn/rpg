@@ -43,13 +43,15 @@ pub const Band = struct {
     ty: u8,
     lines: u8 = 2,
     wide: u8 = columns,
+    // rows from one facing to the next: more than its lines where another band lies between them
+    apart: u8 = 2,
 
     pub fn w(band: Band) usize {
         return @as(usize, band.wide) * cell;
     }
 
     pub fn h(band: Band) u8 {
-        return band.lines * facings * cell;
+        return ((facings - 1) * band.apart + band.lines) * cell;
     }
 
     /// cells a facing
@@ -59,8 +61,17 @@ pub const Band = struct {
 
     /// a spot's cell in the band, in cells
     pub fn at(band: Band, facing: Facing, spot: usize) [2]usize {
-        const line = @as(usize, @backingInt(facing)) * band.lines + spot / band.wide;
+        const line = @as(usize, @backingInt(facing)) * band.apart + spot / band.wide;
         return .{ spot % band.wide, line };
+    }
+
+    /// the tile a spot's cell starts at on the sheet
+    pub fn tile_of(band: Band, facing: Facing, spot: usize) [2]u8 {
+        const across, const line = band.at(facing, spot);
+        return .{
+            band.tx + @as(u8, @intCast(across)) * cell,
+            band.ty + @as(u8, @intCast(line)) * cell,
+        };
     }
 
     /// the spot in its facing of the body whose cell starts at these tiles, null: another's cell
@@ -68,11 +79,31 @@ pub const Band = struct {
         if (tx < band.tx or ty < band.ty) return null;
         const column = (tx - band.tx) / cell;
         const row = (ty - band.ty) / cell;
-        if (column >= band.wide or row >= band.lines * facings) return null;
+        if (column >= band.wide or row >= band.apart * facings) return null;
         // a facing's few lines taken off by turns: an arm not known before would be a divide
         var line = row;
-        while (line >= band.lines) line -= band.lines;
-        return @as(usize, line) * band.wide + column;
+        while (line >= band.apart) line -= band.apart;
+        return if (line < band.lines) @as(usize, line) * band.wide + column else null;
+    }
+
+    /// the spot in a facing where pose `index` starts; past `room`: no room
+    pub fn spot_of(band: Band, poses: []const Pose, index: usize) usize {
+        var spot: usize = 0;
+        for (poses[0 .. index + 1], 0..) |pose, i| {
+            const across = spot % band.wide;
+            if (across + pose.frames.len > band.wide) spot += band.wide - across;
+            if (i < index) spot += pose.frames.len;
+        }
+        return spot;
+    }
+
+    /// every pose has its place in the band
+    pub fn fits(band: Band, poses: []const Pose) bool {
+        for (poses, 0..) |pose, i| {
+            if (pose.frames.len > band.wide) return false;
+            if (band.spot_of(poses, i) + pose.frames.len > band.room()) return false;
+        }
+        return true;
     }
 };
 
@@ -87,13 +118,23 @@ pub const bands: std.EnumArray(Arm, Band) = .init(.{
     .staff = under(1),
     .wheel = under(2),
     .umbrella = under(3),
-    .drill = under(0),
+    // the change lies between its facings
+    .drill = .{ .tx = 0, .ty = drawn_h, .lines = 1 },
     // to the sheet's end: the light, four heavies and their holds
     .saber = .{ .tx = 4 * columns * cell, .ty = drawn_h, .wide = 21 },
 });
 
+/// the change into him and back: no arm's (change.zig)
+pub const change: Band = .{ .tx = 0, .ty = drawn_h + cell, .lines = 1 };
+
+/// the band of assets/cyborg/<name>.png: an arm's, the change's
+pub fn named(name: []const u8) ?Band {
+    if (std.mem.eql(u8, name, "change")) return change;
+    return bands.get(std.meta.stringToEnum(Arm, name) orelse return null);
+}
+
 fn beside(ty: u8, lines: u8) Band {
-    return .{ .tx = drawn_w, .ty = ty, .lines = lines };
+    return .{ .tx = drawn_w, .ty = ty, .lines = lines, .apart = lines };
 }
 
 fn under(place: u8) Band {
@@ -104,43 +145,29 @@ fn under(place: u8) Band {
 /// of its frames the game shows
 pub const Pose = struct { name: []const u8, frames: []const u8 };
 
-/// the spot in a facing where pose `index` starts; past `room`: no room
-pub fn spot_of(arm: Arm, poses: []const Pose, index: usize) usize {
-    const wide = bands.get(arm).wide;
-    var spot: usize = 0;
-    for (poses[0 .. index + 1], 0..) |pose, i| {
-        if (spot % wide + pose.frames.len > wide) spot += wide - spot % wide;
-        if (i < index) spot += pose.frames.len;
-    }
-    return spot;
-}
-
-/// every pose has its place in the arm's band
-pub fn fits(arm: Arm, poses: []const Pose) bool {
-    for (poses, 0..) |pose, i| {
-        if (pose.frames.len > bands.get(arm).wide) return false;
-        if (spot_of(arm, poses, i) + pose.frames.len > bands.get(arm).room()) return false;
-    }
-    return true;
-}
-
-test "bands: on the sheet, none over another, none over the drawn art or the blade pack" {
+test "bands: on the sheet, no cell in two of them, none over the drawn art or the blade pack" {
     const t = std.testing;
-    for (std.enums.values(Arm)) |arm| {
-        const band = bands.get(arm);
+    const all = bands.values ++ [_]Band{change};
+    var taken: std.StaticBitSet(@as(usize, sheet_w) * (@as(usize, drawn_h) + rows_under)) = .empty;
+    for (all) |band| {
         try t.expect(@as(usize, band.tx) + band.w() <= sheet_w);
-        if (band.tx < drawn_w) {
-            try t.expect(band.ty >= drawn_h);
-            try t.expect(band.ty + band.h() <= drawn_h + rows_under);
-        } else try t.expect(band.ty + band.h() <= drawn_h);
-        for (std.enums.values(Arm)) |other| {
-            if (other == arm) continue;
-            const o = bands.get(other);
-            const across = band.tx < o.tx + o.w() and o.tx < band.tx + band.w();
-            const down = band.ty < o.ty + o.h() and o.ty < band.ty + band.h();
-            try t.expect(!(across and down));
-        }
+        try t.expect(band.apart >= band.lines);
+        if (band.tx < drawn_w) try t.expect(band.ty >= drawn_h);
+        const end: usize = if (band.ty < drawn_h) drawn_h else drawn_h + rows_under;
+        try t.expect(@as(usize, band.ty) + band.h() <= end);
+        for (std.enums.values(Facing)) |facing| for (0..band.room()) |spot| {
+            const at = band.at(facing, spot);
+            const tx = band.tx + at[0] * cell;
+            const ty = band.ty + at[1] * cell;
+            try t.expectEqual(spot, band.spot_at(@intCast(tx), @intCast(ty)));
+            for (ty..ty + cell) |row| for (tx..tx + cell) |column| {
+                try t.expect(!taken.isSet(row * sheet_w + column));
+                taken.set(row * sheet_w + column);
+            };
+        };
     }
+    try t.expectEqual(null, change.spot_at(bands.get(.drill).tx, bands.get(.drill).ty));
+    try t.expectEqual(null, bands.get(.drill).spot_at(change.tx, change.ty));
 }
 
 test "spots: poses run on, one that would break starts the next line, too many do not fit" {
@@ -148,17 +175,16 @@ test "spots: poses run on, one that would break starts the next line, too many d
     const ten: Pose = .{ .name = "ten", .frames = &.{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 } };
     const six: Pose = .{ .name = "six", .frames = &.{ 0, 1, 2, 3, 4, 5 } };
     const poses = [_]Pose{ ten, six, six, ten };
-    try t.expectEqual(@as(usize, 0), spot_of(.staff, &poses, 0));
-    try t.expectEqual(@as(usize, 10), spot_of(.staff, &poses, 1));
-    try t.expectEqual(@as(usize, 16), spot_of(.staff, &poses, 2));
-    try t.expectEqual(@as(usize, 22), spot_of(.staff, &poses, 3));
-    try t.expect(fits(.staff, &poses));
-    try t.expect(!fits(.staff, &(poses ++ .{six})));
     const staff = bands.get(.staff);
+    for ([_]usize{ 0, 10, 16, 22 }, 0..) |spot, i| {
+        try t.expectEqual(spot, staff.spot_of(&poses, i));
+    }
+    try t.expect(staff.fits(&poses));
+    try t.expect(!staff.fits(&(poses ++ .{six})));
     try t.expectEqual([2]usize{ 6, 3 }, staff.at(.down, 22));
     try t.expectEqual(22, staff.spot_at(staff.tx + 6 * cell, staff.ty + 3 * cell));
     try t.expectEqual(null, staff.spot_at(staff.tx - 1, staff.ty));
     const saber = bands.get(.saber);
-    try t.expectEqual(20, spot_of(.saber, &.{ ten, ten, .{ .name = "one", .frames = &.{0} } }, 2));
+    try t.expectEqual(20, saber.spot_of(&.{ ten, ten, .{ .name = "one", .frames = &.{0} } }, 2));
     try t.expectEqual(23, saber.spot_at(saber.tx + 2 * cell, saber.ty + cell));
 }

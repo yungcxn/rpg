@@ -1,6 +1,7 @@
 # lash_rig.py: the nine tails of chapter 4: the chain of tail_rig.py, drawn along one curve. sets a: a hook that is awake, b: a spine laid bare, c: a braid that opens
 from tail_rig import *
 SETS = {'a': ((8, 6), (8, 7), (8, 7)), 'b': ((8, 5.4), (8, 6.7), (9, 6.9)), 'c': ((5, 5.6), (6, 6.2), (6, 6.9))}
+STING = (4, 38, 68, 84, 86, 82, 84, 100, 126)
 POSE = {'a': (-28, -22, -6, 14, 52, 88, 92, 46, 10), 'b': (8, 32, 22, -6, -30, -44, -30, 4, 30), 'c': (-28, -14, 2, 14, 22, 26)}
 HOTTER = {'r': 'o', 'w': 'r', 'u': 's', 'o': 's', 's': 'W', 'n': 'o', 'k': 'k'}
 def fl(v): return math.floor(v + .5)
@@ -19,6 +20,12 @@ class Curve:
         return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, ux, uy) if d <= D[-1] else (b[0] + ux * (d - D[-1]), b[1] + uy * (d - D[-1]), ux, uy)
     def p(s, d, v=0.): x, y, ux, uy = s.at(d); v *= s.up; return x - uy * v, y + ux * v
     def link(s, d, n): return min(n - 1, int(max(0, d) / s.L * n))
+def arc(W, long):                                   # the places the end was in, a frame each, the last long px of them as one bend: no knee at any of them
+    D = [0.]; [D.append(D[-1] + math.dist((a[0], a[1] - a[2]), (b[0], b[1] - b[2]))) for a, b in zip(W, W[1:])]; L = min(long, D[-1]); o = []
+    for j in range(17):
+        d = L * j / 16; i = next((i for i in range(1, len(D)) if D[i] >= d - .01), len(D) - 1); u = (d - D[i - 1]) / (D[i] - D[i - 1] or 1); o.append(tuple(lerp(p, q, u) for p, q in zip(W[i - 1], W[i])))
+    for _ in range(24): o = o[:1] + [tuple((p + 2 * q + r) / 4 for p, q, r in zip(*t)) for t in zip(o, o[1:], o[2:])] + o[-1:]
+    return [tuple(lerp(p, q, u / 5) for p, q in zip(a, b)) for a, b in zip(o, o[1:]) for u in range(5)] + o[-1:]
 def bone(P, tone='sus', at=(-.35, -1.1)): return red.mass(P, tone, at, 6)
 OLD = {'s': 'w', 'u': 'w', 'w': 'k', 'W': 'u'}; AGED = {'s': 'u', 'u': 'w', 'w': 'k'}
 def grown(P, dark=.34, tone='suw'):                 # horn that comes out of the flesh dark and gets pale toward its point, the border torn along its grain
@@ -36,8 +43,9 @@ class Lash(Tail):
         a = {'right': 180, 'left': 0, 'down': 12, 'up': 168}[d] if s.me else s.free
         if s.kind == 'a':
             e += (math.sin(t * math.tau / 60 - u * 2.6) * 13 + math.sin(t * math.tau / 30 - u * 4) * 4) * u * live
-            if s.aim and u > .5:                    # the last links lean to where it looks
-                bx, by, _ = s.base(); w = (u - .5) * 2; to = math.degrees(math.atan2((s.aim[1] - by) / DEEP, s.aim[0] - bx)); ahead = math.cos(math.radians(to - a)); e = lerp(e, e if ahead > -.2 else 180 - e * .5, w)
+            if s.aim:                               # the last links lean to where it looks; who stands ahead of him: it stands up over his hind end like a sting, the hook high and open
+                bx, by, _ = s.base(); to = math.degrees(math.atan2((s.aim[1] - by) / DEEP, s.aim[0] - bx))
+                if math.cos(math.radians(to - a)) < -.2: q = u * (len(STING) - 1); j = min(int(q), len(STING) - 2); e = lerp(STING[j], STING[j + 1], q - j) + (e - lerp(E[j], E[j + 1], q - j)) * .5
         elif s.kind == 'b': e += math.sin(t * math.tau / 54 - u * 3) * 9 * u * live
         else: e += (math.sin(t * math.tau / 44 - u * 2) * 10) * u * live
         return a, e, 1.
@@ -56,8 +64,8 @@ class Lash(Tail):
         n = (3.0, 3.4, 3.8)[s.lv - 1] if s.smearing else 1.4; s.trace = [q for q in s.trace if t - q[0] <= n]
         if len(s.trace) < 3: return
         me = s.me or s; X0, Y0 = round(me.x), round(me.y); px = {}; m = len(s.trace[-1][1])
-        for i, r0, long, tone in ((m - 1, (1.2, 1.5, 1.8)[s.lv - 1], (50, 70, 92)[s.lv - 1], 'Wsso'), (m - 2, .5, (18, 26, 36)[s.lv - 1], 'soor')):
-            way = [Q[i] for _, Q in s.trace if len(Q) == m][::-1]; far = 0
+        for i, r0, long, tone in ((m - 1, (.8, 1., 1.2)[s.lv - 1], (32, 38, 46)[s.lv - 1], 'Wsso'), (m - 2, .5, (18, 26, 36)[s.lv - 1], 'soor')):
+            way = [Q[i] for _, Q in s.trace if len(Q) == m][::-1]; far = 0; way = arc(way, long) if len(way) > 1 else way
             for (x0, y0, h0), (x1, y1, h1) in zip(way, way[1:]):
                 d = math.dist((x0, y0 - h0), (x1, y1 - h1)); far += d; e = far / long
                 if e > 1: break
@@ -155,6 +163,15 @@ class Lash(Tail):
             yield L, red.poly([C.p(L - 2, .6), C.p(L + 1.6, 4), C.p(L + 16, 8), C.p(L + 10, 3), C.p(L + 4, 1)], 'u'); yield L, red.poly([C.p(L - 2, -.6), C.p(L + 2.4, -3.8), C.p(L + 11, -6.6), C.p(L + 7.4, -2.4), C.p(L + 3, -.8)], 'w')
             yield -L - 1, {tuple(map(fl, (lerp(p[0], q[0], i / 12), lerp(p[1], q[1], i / 12)))): c for p, q, c in ((C.p(L + 2, 3.6), C.p(L + 15, 7.4), 's'), (C.p(L + 4, 1.4), C.p(L + 10, 3.4), 'o'), (C.p(L + 3, -3.4), C.p(L + 10.4, -6), 'u'), (C.p(L + 13, 6.2), C.p(L + 15.6, 7.6), 'W')) for i in range(13)}
     # ---- c: a braid of strands that lie over each other; its ends are free
+    def joints(s, P, L, tone='wwk', k=1.):                            # the one long end: seven dark plates, each straight, thick where it begins and half as thick where the next one sits in it, a thorn on every joint, no two alike
+        D = [0.]; [D.append(D[-1] + math.dist(a[:2], b[:2])) for a, b in zip(P, P[1:])]; n = 7; J = []; z = min(1, .55 + D[-1] / 70)
+        for j in range(n + 1):
+            d = D[-1] * (j / n) ** .88; i = next((i for i in range(1, len(D)) if D[i] >= d - .01), len(D) - 1); u = (d - D[i - 1]) / (D[i] - D[i - 1] or 1); (x0, y0, *_), (x1, y1, *_) = P[i - 1], P[i]; g = math.dist((x0, y0), (x1, y1)) or 1; ux, uy = (x1 - x0) / g, (y1 - y0) / g; w = (0, 1.6, -1.2, 1.5, -1, .8, -.4, 0)[j] * z; J.append((lerp(x0, x1, u) - uy * w, lerp(y0, y1, u) + ux * w))
+        for j in range(n)[::-1]:
+            (x0, y0), (x1, y1) = J[j], J[j + 1]; g = math.dist(J[j], J[j + 1]) or 1; ux, uy = (x1 - x0) / g, (y1 - y0) / g; r = (3.1, 2.8, 2.5, 2.2, 1.9, 1.5, 1.1)[j] * z * k; way = 1 if ux > 0 else -1
+            for w, l in ((-way, (4.4, 8, 5, 8.4, 4.6, 6, 3.4)[j]), (way, (3.6, 0, 4.6, 3, 0, 3, 0)[j])):
+                if l: yield L, red.poly([(x0 + ux * 1.4 * r - uy * w * r * .5, y0 + uy * 1.4 * r + ux * w * r * .5), (x0 - ux * l * .5 - uy * w * (r + l * z), y0 - uy * l * .5 + ux * w * (r + l * z)), (x0 - ux * .6 * r - uy * w * r * .4, y0 - uy * .6 * r + ux * w * r * .4)], 's' if w == -way else 'u')
+            yield L, red.mass([(x0, y0, r), (x0 + ux * g * .3, y0 + uy * g * .3, r * .95), (x1 - ux * .5, y1 - uy * .5, r * .45)], tone, (-.1, -1), 4); yield -L - 1, {(fl(x0 + ux * g * q + uy * way * r * .55 * (1 - q * .5)), fl(y0 + uy * g * q - ux * way * r * .55 * (1 - q * .5))): 'u' if q > .25 else 's' for q in (.1, .25, .4, .55)}
     def look_c(s, C):
         lv, L, t = s.lv, C.L, s.now_; m = (2, 2, 3)[lv - 1]; A = (2.1, 2.7, 3.2)[lv - 1] / (1 + .28 * s.wind); R = (2.2, 2.3, 2.3)[lv - 1]; w = (1.5, 1.7, 1.9)[lv - 1] + s.wind; Z = {}; stop = L; tight = min(1, s.wind)
         for i in range(m):
@@ -188,11 +205,11 @@ class Lash(Tail):
             s.ends.append((X, Y, q)); return P, q
         def tip(P, q, *S): x, y, _ = P[-1]; c_, s_ = math.cos(q), math.sin(q); return [(x + c_ * a - s_ * b, y + s_ * a + c_ * b, *r) for a, b, *r in S]
         if lv == 1:                                 # torn into strips
-            for off, l, r, sd, bow in ((.95, 8, 1.3, 1, .5), (-.75, 9, 1.4, 2.5, -.4), (.5, 13, 1.5, 4, .6), (-.12, 24, 2.9, 0, 1.5)): P, q = free_(off, l, r, sd, bow, 0); yield L, red.mass(P, 'rww' if r > 2 else 'uwk', (0, -.9), 4); r > 2 and (yield L, bone(tip(P, q, (-2, 0, 1.0), (2, 1, .8), (5, 3.8, .3)), 'suw'))
+            for off, l, r, sd, bow in ((.95, 8, 1.3, 1, .5), (-.75, 9, 1.4, 2.5, -.4), (.5, 13, 1.5, 4, .6), (-.12, 24, 2.9, 0, 1.5)): P, q = free_(off, l, r, sd, bow, 0); yield from (s.joints(P, L) if r > 2 else [(L, red.mass(P, 'uwk', (0, -.9), 4))]); r > 2 and (yield L, bone(tip(P, q, (-2, 0, 1.0), (2, 1, .8), (6, 4.4, .3)), 'suw'))
         elif lv == 2:                               # one bent like a claw, one like a blade
             P, q = free_(.95, 18, 2.2, 2, -.85, 0); yield L, red.mass(P, 'uwk', (-.1, -.9), 4); yield L, bone(tip(P, q, (-1, 0, 1.4), (4, -.6, 1.4), (8, -3.4, 1), (10, -7.4, .4)), 'suw')
-            P, q = free_(-.3, 21, 2.3, 0, 1.0, 0); yield L, red.mass(P, 'rwk', (.1, -.8), 4); yield L, red.poly(tip(P, q, (-3, -1.6), (3, -3.2), (9, -1.4), (14, 5.6), (7.4, 2.4), (1, 1.6)), 'u'); yield -L - 1, {(fl(x), fl(y)): 's' for a, b in (((3, -2.6), (8.6, -.8)), ((8.6, -.8), (13.6, 5))) for x, y in tip(P, q, *[(lerp(a[0], b[0], i / 8), lerp(a[1], b[1], i / 8)) for i in range(9)])}
+            P, q = free_(-.3, 21, 2.3, 0, 1.0, 0); yield from (s.joints(P, L, 'rwk', .85) if s.aims else [(L, red.mass(P, 'rwk', (.1, -.8), 4))]); yield L, red.poly(tip(P, q, (-3, -1.6), (3, -3.2), (9, -1.4), (14, 5.6), (7.4, 2.4), (1, 1.6)), 'u'); yield -L - 1, {(fl(x), fl(y)): 's' for a, b in (((3, -2.6), (8.6, -.8)), ((8.6, -.8), (13.6, 5))) for x, y in tip(P, q, *[(lerp(a[0], b[0], i / 8), lerp(a[1], b[1], i / 8)) for i in range(9)])}
         else:
             P, q = free_(1.0, 17, 2.2, 2, .8, 0); yield L, red.mass(P, 'wwk', (-.1, -.9), 4); yield L, bone(tip(P, q, (-1, 0, 1.6), (4, -1, 1.5), (8, 1, 1.3), (9.4, 5, 1), (7, 8, .4)), 'suw')     # hook
-            P, q = free_(-.62, 15, 2.1, 4, .6, 0); yield L, red.mass(P, 'suw', (.1, -.8), 4); yield L, bone(tip(P, q, (-1, 0, 1.5), (6, -.6, 1.2), (13, .4, .7), (15, .8, .5)), 'suw'); yield L, bone(tip(P, q, (1, 0, 1.2), (4, 3, .8), (5.4, 5, .5)), 'suw')      # thorn
-            P, q = free_(.3, 21, 2.4, 0, .5, 0); yield L, red.mass(P, 'rwk', (.1, -.8), 4); yield L, red.poly(tip(P, q, (-4, 1.4), (-.5, 2), (-4.6, 6.4), (5, 5.2), (18, -.4), (7, -2.6), (3.4, -4.6), (2.6, -2), (-3, -1.6)), 'w'); yield -L - 1, {**{(fl(x), fl(y)): 's' for a, b in (((-3.6, 6), (5, 4.8)), ((5, 4.8), (17, 0))) for x, y in tip(P, q, *[(lerp(a[0], b[0], i / 12), lerp(a[1], b[1], i / 12)) for i in range(13)])}, **{(fl(x), fl(y)): 'o' for x, y in tip(P, q, *[(1 + 8 * i / 9, .8 - .1 * i) for i in range(10)])}}     # wedge
+            P, q = free_(-.62, 15, 2.1, 4, .6, 0); yield from (s.joints(P, L, 'uwk', .75) if s.aims else [(L, red.mass(P, 'suw', (.1, -.8), 4))]); yield L, bone(tip(P, q, (-1, 0, 1.5), (6, -.6, 1.2), (13, .4, .7), (15, .8, .5)), 'suw'); yield L, bone(tip(P, q, (1, 0, 1.2), (4, 3, .8), (5.4, 5, .5)), 'suw')      # thorn
+            P, q = free_(.3, 21, 2.4, 0, .5, 0); yield from (s.joints(P, L, 'rwk', .85) if s.aims else [(L, red.mass(P, 'rwk', (.1, -.8), 4))]); yield L, red.poly(tip(P, q, (-4, 1.4), (-.5, 2), (-4.6, 6.4), (5, 5.2), (18, -.4), (7, -2.6), (3.4, -4.6), (2.6, -2), (-3, -1.6)), 'w'); yield -L - 1, {**{(fl(x), fl(y)): 's' for a, b in (((-3.6, 6), (5, 4.8)), ((5, 4.8), (17, 0))) for x, y in tip(P, q, *[(lerp(a[0], b[0], i / 12), lerp(a[1], b[1], i / 12)) for i in range(13)])}, **{(fl(x), fl(y)): 'o' for x, y in tip(P, q, *[(1 + 8 * i / 9, .8 - .1 * i) for i in range(10)])}}     # wedge

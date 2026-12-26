@@ -139,11 +139,11 @@ pub fn main(init: std.process.Init) !void {
     );
     for (paths.bodies) |path| {
         const bodies = try png.decode(arena, try cwd.readFileAlloc(io, path, arena, .unlimited));
-        const arm = arm_bodies.arm_of(path) orelse {
+        const band = arm_bodies.band_of(path) orelse {
             std.log.err("derive: {s}: no arm of that name (arm_band.zig)", .{path});
             return error.UnknownArm;
         };
-        arm_bodies.lay(above, arm, bodies) catch |err| {
+        arm_bodies.lay(above, band, bodies) catch |err| {
             std.log.err("derive: {s}: {t} ({d}x{d} px)", .{ path, err, bodies.w, bodies.h });
             return err;
         };

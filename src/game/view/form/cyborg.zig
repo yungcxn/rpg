@@ -5,6 +5,7 @@ const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
 const Sorted = @import("engine:Sorted.zig");
 const art_form_cyborg = @import("../../art/form/cyborg.zig");
+const view_form_cyborg_change = @import("cyborg/change.zig");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 
@@ -42,10 +43,4 @@ pub fn add(
     }
 }
 
-pub fn light(
-    _: *const Player,
-    _: [3]f32,
-    _: layout.Sprite,
-) ?layout.Light {
-    return null;
-}
+pub const light = view_form_cyborg_change.light;

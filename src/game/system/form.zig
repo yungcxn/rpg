@@ -14,6 +14,7 @@ pub const files = std.EnumArray(fight_form.Id, type).init(.{
     .cyborg = @import("form/cyborg.zig"),
     .vampire = @import("form/vampire.zig"),
     .pirate = @import("form/pirate.zig"),
+    .alien = struct {},
 });
 
 const forms = std.enums.values(fight_form.Id);

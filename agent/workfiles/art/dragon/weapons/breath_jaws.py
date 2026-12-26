@@ -73,25 +73,24 @@ kwwmmrrkppppppp......kkWWk.k..
 ....kkwwbnnnbbnnbnnbbbybbbbbk.
 ......kkwnnnnnnnnnnnnnbbnnbk..
 ........kkkknnnnnnnnnnnnnkk...
-............kkkkkkkkkkkkk.....'''), 3: ('''
-......kkkkkk.....................
+............kkkkkkkkkkkkk.....'''), 3: ('''......kkkkkk.....................
 ....kkrrrrrrkk......kkk..........
 ..kkrrrrrrrrrrkk..kkrrrkkk.......
-.krrrrrkkkrrrrrrkkrrrrrkWk..kk...
-.krrrrkkeEkrrrrrrrrrrrkkWWkkWWk..
-krrrrrrkkkrrrrrrrrrkkkk.kWkkWWk..
-krrrrrrrrrrrrkkkkkkWykk.kWWkWWsk.
-kmrrkkkkkkkkkkkkkkkWykskkWskWWsk.
-kmrkssksskookyykWkkWykWkrssrWssk.
-kmkkskkskkokkykkkkkWykWkrrrrrssrk
-kmmkkokkskkykkWkkskWykkjjjrrrrrjk
-kwmmjjjjkkkkkkkkkkkWykjjjjjjjjjjk
-.kwwmjjjjjjjjjjjjjkWyjjjjjjbjjjbk
-..kwwmmbjjjjbjjjjbkWykbbbjbbbbbk.
-...kknbbbnbbbbnbbbkWykbbnbbbnnk..
-.....knnnnnnnnnnnnkykknnnnnnkk...
-......kkkkkkkkkkkkkykkkkkkkk.....
-...................kk............''', '''
+.krrrrrkkkrrrrrrkkrrrrrrrk..kk...
+.krrrrkkeEkrrrrrrrrrrrrrkk.kWWk..
+krrrrrrkkkrrrrrrrrrrrrrkk..kWWk..
+krrrrrrrrrrrrrrrrkkkkkkk...kWWsk.
+kmrrkkkkkkrrrrkkkkWWkWk.k.kkWWsk.
+kmrkkWykWkkkkkkWkkWWykk.kWkkWWsk.
+kmkkkWykkkkkkkkWykWWykkkWWskWssrk
+kmmkkkykkkkWkkkkkkkWykjkrssrrrrrk
+kwmmjkkkkkWykjkkkkkWykjjrrrrrrrjk
+.kwwmjjjkkWykjjkkWkkykjjjjjjjjjjk
+..kwwmmbjjkkkjjjjkjjkjjbbbjjbbbk.
+...kknbbbnbbbbnbbbbbbbbbnbbbnnk..
+.....knnnnnnnnnnnnnnnnnnnnnnkk...
+......kkkkkkkkkkkkkkkkkkkkkk.....
+.................................''', '''
 ........kkkkk....kkkk............
 .....kkkrrrrrkkkkrrrrk...........
 ...kkrrrrrrrrrrrrrrrrrk..........
@@ -140,7 +139,7 @@ class Breath(Dragon):
                 for i, v in enumerate(r):
                     X, Y = x0 + i, y0 + j
                     if s.fire and v == '.' and 'p' in r[max(0, i - 4):i] and (X, Y) not in px: px[X, Y] = 's' if soft(X - t * 2, Y, 3) > .4 else 'o'
-                    if v == 'p': px[X, Y] = ('W' if soft(X * 1.4 - t * 2, Y, 3) > .3 else 's') if s.fire else 'w' if (i + j) % 5 or s.glow < 1 else 'r'
+                    if v == 'p': px[X, Y] = ('Ws', 'so')[getattr(s.c, 'gold', False)][soft(X * 1.4 - t * 2, Y, 3) <= .3] if s.fire else 'w' if (i + j) % 5 or s.glow < 1 else 'r'
                     elif s.fire and v in 'Wsyo' and i > len(r) * .33 and px.get((X, Y)) == v: px[X, Y] = 'k'      # his teeth stand black against it
                     elif s.fire and v == 'k' and 'p' in r[max(0, i - 1):i + 2]: px[X, Y] = 'w'
             return

@@ -16,7 +16,7 @@ const cyborg_ink = @import("../../../art/form/cyborg/ink.zig");
 const cloth = @import("../../../art/form/cyborg/umbrella/cloth.zig");
 const face = @import("../../../art/form/cyborg/umbrella/face.zig");
 const great = @import("../../../art/form/cyborg/umbrella/great.zig");
-const glow = @import("../../../art/form/cyborg/umbrella/glow.zig");
+const umbrella_glow = @import("../../../art/form/cyborg/umbrella/glow.zig");
 const hands_umbrella = @import("../../../art/form/cyborg/hands/umbrella.zig");
 const blink = @import("../../blink.zig");
 const at_rest = @import("at_rest.zig");
@@ -145,7 +145,7 @@ fn shines(
     const pen = round(layer, scratch, end);
     if (held.melts) |age| great.melts(pen, scratch, end, age);
     const needle = held.needle orelse return;
-    glow.needle(pen, scratch, .{ fist[0] + 3 * along[0], fist[1] + 3 * along[1] }, .{
+    umbrella_glow.needle(pen, scratch, .{ fist[0] + 3 * along[0], fist[1] + 3 * along[1] }, .{
         .long = @abs(end[0] - fist[0]) + @abs(end[1] - fist[1]) - 3,
         .along = along,
         .age = needle.age,
@@ -159,7 +159,7 @@ fn flies(layer: *Layer, scratch: *Scratch, flight: *const UmbrellaFlight, purse:
         if (!drop.live) continue;
         const over_ground = UmbrellaFlight.seen(drop.at, drop.dir);
         const at: [2]f64 = .{ over_ground[0], over_ground[1] };
-        glow.bolt(round(layer, scratch, at), scratch, at, .{
+        umbrella_glow.bolt(round(layer, scratch, at), scratch, at, .{
             .aim = hand_grip.turned(drop.dir, 0),
             .age = drop.age / frame_ticks,
             .level = @as(usize, drop.level) + 1,

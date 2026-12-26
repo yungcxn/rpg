@@ -1,4 +1,4 @@
-//! the cyborg at one still foe for zig build listen: each arm alone, light and heavy, his rockets
+//! the cyborg at one still foe for zig build listen: each arm alone, his rockets, his change
 
 const std = @import("std");
 const sim = @import("sim");
@@ -94,6 +94,12 @@ const volleys = blk: {
     break :blk out;
 };
 
+const changes = [_]Clip{
+    .{ .name = "change_in", .human = true, .script = "fresh\ngive plated_ring 1\nstep 30\n" ++
+        "tap morph\nstep 110" },
+    .{ .name = "change_back", .form = .cyborg, .script = "step 30\ntap morph\nstep 90" },
+};
+
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    try Clip.write_clips(gpa, io, out, lines, "cyborg", &clips ++ volleys);
+    try Clip.write_clips(gpa, io, out, lines, "cyborg", &clips ++ volleys ++ changes);
 }

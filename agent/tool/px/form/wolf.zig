@@ -6,13 +6,19 @@ const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
 const FormStrip = @import("Strip.zig");
 const form_fx = @import("fx.zig");
-const Rig = @import("Rig.zig");
+const FormRig = @import("Rig.zig");
 
 pub const width = 80;
 pub const height = 56;
 pub const frames = 8;
 
-const spec: Rig.Spec = .{ .frame_w = 32, .center = 16, .ground = 47, .mark_dx = 16, .mark_dy = 8 };
+const spec: FormRig.Spec = .{
+    .frame_w = 32,
+    .center = 16,
+    .ground = 47,
+    .mark_dx = 16,
+    .mark_dy = 8,
+};
 const ground: f64 = 52;
 const body_x: f64 = 24;
 const dummy_x: f64 = 41;
@@ -46,12 +52,12 @@ const beats = [frames]Beat{
     .{ .claw = true, .frame = 3 },  .{ .claw = false, .frame = 0 },
 };
 
-fn eye_of(rig: Rig, frame: usize) [2]f64 {
+fn eye_of(rig: FormRig, frame: usize) [2]f64 {
     const m = rig.mark("face", frame, body_x, ground);
     return .{ m.x - cut + 2, m.y - 3 };
 }
 
-fn shoulder_of(rig: Rig, frame: usize) Rig.Mark {
+fn shoulder_of(rig: FormRig, frame: usize) FormRig.Mark {
     var m = rig.mark("shoulder", frame, body_x, ground);
     m.x -= cut;
     return m;
@@ -88,7 +94,7 @@ pub fn level_frames(env: Env, level: usize) ![]Canvas {
     return out;
 }
 
-fn wisps(c: Canvas, at: Rig.Mark, i: usize, colors: []const palette.Color) void {
+fn wisps(c: Canvas, at: FormRig.Mark, i: usize, colors: []const palette.Color) void {
     for (0..5) |w| {
         const phase = form_fx.float((i + w * 3) % 8) / 8.0;
         const x = at.x + 1 - form_fx.float(w) * 1.4 - phase * 3;

@@ -28,7 +28,7 @@ fn change_into(player: *Player, target: fight_form.Id) void {
     while (player.mode == .morph) player.update(.{}, solid);
 }
 
-test "the cyborg draws its own cells in every mode and keeps the morph strip of its change" {
+test "the cyborg draws its own cells in every mode" {
     var player = Player.init(fixed.from_px(game_overworld.built.spawn));
     player.form = .cyborg;
     for (std.enums.values(SheetStrip.Dir)) |d| {
@@ -42,12 +42,10 @@ test "the cyborg draws its own cells in every mode and keeps the morph strip of 
         player.mode = .roll;
         try std.testing.expectEqual(art_form_cyborg.look.roll.get(d), player_look.strip(&player));
     }
-    player.mode = .morph;
-    player.morph_to = .human;
-    try std.testing.expectEqual(art_form_cyborg.morph, player_look.strip(&player));
-    player.form = .human;
-    player.morph_to = .cyborg;
-    try std.testing.expectEqual(art_form_cyborg.morph, player_look.strip(&player));
+}
+
+test {
+    _ = @import("cyborg/test_change.zig");
 }
 
 test "afterimages: three behind the cyborg's dash a stride apart, none for the others or at rest" {

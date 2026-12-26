@@ -6,7 +6,7 @@ const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
 const FormStrip = @import("Strip.zig");
 const form_fx = @import("fx.zig");
-const Rig = @import("Rig.zig");
+const FormRig = @import("Rig.zig");
 const art = @import("art");
 const mist_fx = @import("vampire_drawn").mist;
 
@@ -36,7 +36,7 @@ pub fn dusk_shows(x: f64, y: f64, night: f64) bool {
     return Canvas.keep_at(x, y, dusk_keep(night));
 }
 
-fn eye_at(rig: Rig, frame: usize, cx: f64) [2]f64 {
+fn eye_at(rig: FormRig, frame: usize, cx: f64) [2]f64 {
     const ox: f64 = @floatFromInt(art.Grid.half_even(cx - rig.spec.center));
     const oy: f64 = @floatFromInt(art.Grid.half_even(ground - rig.spec.ground));
     for (rig.frames[frame], 0..) |row, y| for (row, 0..) |index, x| {
@@ -57,7 +57,7 @@ fn red_eye_top(c: Canvas, at: [2]f64) void {
     c.put(at[0] + 1, at[1] - 1, .red);
 }
 
-fn rig_of(env: Env, look: Look, part: []const u8) !Rig {
+fn rig_of(env: Env, look: Look, part: []const u8) !FormRig {
     const name = try std.fmt.allocPrint(env.arena, "vampire_{t}_{s}", .{ look, part });
     return env.rig(name, Env.vampire_spec);
 }

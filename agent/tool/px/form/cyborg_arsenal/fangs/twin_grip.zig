@@ -5,7 +5,7 @@ const palette = @import("palette");
 const art = @import("art");
 const ease = @import("engine:ease.zig");
 const Canvas = @import("../../Canvas.zig");
-const Rig = @import("../../Rig.zig");
+const FormRig = @import("../../Rig.zig");
 const form_fx = @import("../../fx.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const turned_head = @import("turned_head.zig");
@@ -112,7 +112,7 @@ pub const Put = struct {
 };
 
 /// a rig frame turned by quarters round `hub` px over its feet
-pub fn put(c: Canvas, rig: Rig, frame: usize, x: f64, gy: f64, how: Put) void {
+pub fn put(c: Canvas, rig: FormRig, frame: usize, x: f64, gy: f64, how: Put) void {
     for (rig.frames[frame], 0..) |row, j| for (row, 0..) |index, i| {
         if (index == 0 or index == art.Grid.hole) continue;
         const over = (float(j) - rig.spec.ground) * how.tall;

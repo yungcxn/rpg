@@ -1,5 +1,6 @@
 # fronts.py: chapter 7, two fires: fire.py c_* with its heavies as they were, the light press anew. a the pack, b the breaker, c the sickle. fires and shine: fronts_fire.py
 from fronts_fire import *
+from fronts_pack import *
 import fronts_moves as moves
 import fronts_play as play
 NS = gait.types.SimpleNamespace
@@ -18,10 +19,15 @@ def arms(L):
         strip.say('it falls on the one before him'); yield from c.hold(26, lambda i: setattr(me, 'glow', .5 + .8 * math.sin(math.pi * i / 26))); strip.stick(-1); yield from me.turn('down'); yield from me.stand(10); yield from me.turn('left'); yield from me.go(-34); strip.stick(); yield from me.stand(60)
     return done(c, g(), 126)
 def shape_pack(L):
-    """1 three, 2 four, two become one, 3 five, twice"""
-    c = bare(L); Y = [[(66, 74, 0), (84, 84, 5), (101, 92, 2)], [(64, 77, 3), (78, 80, 9), (92, 93, 0), (105, 103, 6)], [(60, 70, 5), (71, 74, 0), (84, 86, 10), (95, 90, 3), (107, 104, 7)]][L - 1]
-    def g(): yield from wait(3); pack(c, 32, Y, 1. + .08 * L, 118, ((1, 2),) if L == 1 else ((0, 1),) if L == 2 else ((0, 1), (2, 3))); yield from wait(150)
-    return done(c, g(), 106)
+    """it runs from tuft to tuft, lies down flat, and stands up tall. 2 two become one. 3 the great one lets small ones go to both sides"""
+    c = bare(L); Glow(c); Y = [(58, 0, 74), (76, 5, 96), (96, 2, 60), (88, 9, 108), (68, 7, 118)][:L + 2]; z = 1.05 + .08 * L
+    def g():
+        yield from wait(3); R = [Hound(c, 24, y, 11 + 7 * i, z, w, y, f, 1, True) for i, (y, w, f) in enumerate(Y)]; yield from wait(56)
+        for i, q in enumerate(R):
+            if L > 1 and i == 3: continue
+            L > 2 and i == 1 and setattr(q, 'landed', lambda q: q.hard and splits(q)); c.go(after(7 * i, later(lambda q=q, i=i: q.call(56, with_=R[3] if L > 1 and i == 1 else None))))
+        yield from wait(80)
+    return done(c, g(), 126)
 def shape_breaker(L):
     """it rises, bends, breaks; the second rides up on it, higher"""
     c = bare(L); a = Wave(c, 52, 88, 7 + L, 16 + 2 * L, 3); b = Wave(c, 40, 88, 8 + L, 23 + 3 * L, 7, hard=True)

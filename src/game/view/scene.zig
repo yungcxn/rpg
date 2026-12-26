@@ -31,7 +31,7 @@ const drain = @import("form/vampire/drain.zig");
 const focus = @import("fight/focus.zig");
 const Layer = @import("fight/Layer.zig");
 const sets = @import("form/vampire/sets.zig");
-const arms = @import("form/cyborg/arms.zig");
+const cyborg_arms = @import("form/cyborg/arms.zig");
 const tumbled = @import("form/cyborg/drill/tumbled.zig");
 const wisps = @import("form/cyborg/wisps.zig");
 const spun_coils = @import("form/cyborg/spun_coils.zig");
@@ -48,6 +48,7 @@ const view_mob_cowboy = @import("mob/cowboy.zig");
 const view_mob_butcher = @import("mob/butcher.zig");
 const view_mob_sackman = @import("mob/sackman.zig");
 const view_mob_lumberjack = @import("mob/lumberjack.zig");
+const view_mob_gargoyle = @import("mob/gargoyle.zig");
 const fight_shield = @import("fight/shield.zig");
 const fight_numbers = @import("fight/numbers.zig");
 const view_fight_status = @import("fight/status.zig");
@@ -74,6 +75,7 @@ const fight = @import("fight.zig");
 const view_form_pirate_flag = @import("form/pirate/flag.zig");
 const view_form_pirate_gun = @import("form/pirate/gun.zig");
 const view_form_pirate_anchor = @import("form/pirate/anchor.zig");
+const view_form_alien = @import("form/alien.zig");
 const view_form_wolf = @import("form/wolf.zig");
 const view_form_wolf_night = @import("form/wolf/night.zig");
 const view_form_wolf_swap = @import("form/wolf/swap.zig");
@@ -99,7 +101,7 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     entity_mob.max * (2 * view_mob.bar_w + 2) +
     entity_mob.max * fight_shield.sprites_most + view_mob_tripod.max_sprites +
     view_form_vampire.max_sprites + blood_shield.max_sprites + vampire_talons.max_sprites +
-    vampire_bite.max_sprites + drain.max_sprites + sets.max_sprites + arms.max_sprites +
+    vampire_bite.max_sprites + drain.max_sprites + sets.max_sprites + cyborg_arms.max_sprites +
     wisps.max_sprites + spun_coils.max_sprites + pirate_most +
     view_player_boot_fire.max_sprites +
     rise.max_sprites + burning.max_sprites + focus.max_sprites + zap.max_sprites +
@@ -110,13 +112,15 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     view_mob_beekeeper.max_sprites +
     view_mob_cowboy.max_sprites +
     view_mob_lumberjack.max_sprites + view_mob_lumberjack.max_trees + spray.max_sprites +
+    view_mob_gargoyle.max_sprites +
     moving.max_sprites + place_air.max_sprites + view_form_wolf_change.max_sprites +
-    view_form_wolf_ring.max_sprites;
+    view_form_wolf_ring.max_sprites + view_form_alien.max_sprites;
 const most_ground = 192 + moving.max_ground + place_air.max_ground +
     view_mob_loose.max_sprites + entity_mob.max +
     fight_thunder.max_sprites + fight_glove.max_ground +
     view_form_wolf_night.max_ground + view_form_wolf_swap.max_ground +
-    view_form_wolf_change.max_ground + view_form_wolf_ring.max_ground;
+    view_form_wolf_change.max_ground + view_form_wolf_ring.max_ground +
+    view_form_alien.max_ground;
 
 // one of the pirate's weapons and half another: it dies down through the swap and the next one's
 // charge
@@ -185,6 +189,7 @@ pub fn sprites(
     add_mobs(&sorted, game, cam, view);
     view_mob_loose.add(&sorted, &game.loose, cam, view);
     view_mob_lumberjack.add_trees(&sorted, &game.grove, game.tick, cam, view);
+    view_mob_gargoyle.add_statues(&sorted, &game.mobs, &game.progress, game.tick, cam, view);
     fight_numbers.add(&sorted, &game.mobs, &game.numbers, game.tick);
     thing.add_loose(&sorted, &game.parts, &game.carry, cam, view);
     thing.add_interactables(&sorted, &game.progress, cam, view);
@@ -206,9 +211,10 @@ pub fn sprites(
     );
     // last: hundreds at about one key, whatever came after them would be sorted past them all
     sets.add(&sorted, game, look, cam);
-    arms.add(&sorted, game, look, cam);
+    cyborg_arms.add(&sorted, game, look, cam);
     view_form_pirate_flag.add(&sorted, game, look, cam);
     view_form_pirate_gun.add(&sorted, game, look, cam);
+    view_form_alien.add(&sorted, game, look, cam);
     view_form_pirate_anchor.add(&sorted, game, look, cam);
     view_player_boot_fire.add(&sorted, game, cam);
     burning.add(&sorted, game, cam, view);
@@ -309,7 +315,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
         sprite.y += sag;
         const standing = sprite.y;
         sets.lift(game, i, &sprite);
-        arms.lift(game, i, &sprite);
+        cyborg_arms.lift(game, i, &sprite);
         view_form_pirate_gun.lift(game, i, &sprite);
         view_form_pirate_anchor.lift(game, i, &sprite);
         view_form_wolf.lift(game, i, &sprite);

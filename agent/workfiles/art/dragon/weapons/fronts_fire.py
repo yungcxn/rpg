@@ -26,6 +26,7 @@ def fire(S, t, seed=0, tones='Wsor', die=0., tear=1., gaps=True):
 # the shine -----------------------------------------------------------------------------------------------------------------------------------------------
 class Shine:
     """c.shine.lamp(x, y, r) each frame by whatever burns. tufts in its reach turn gold, the lone blade beside it too; ash(): the ground it stood on"""
+    torn = False                                        # the black it leaves: thin torn lines along the way of the fire, no blots
     def __init__(s, c):
         s.c, s.now, s.was, s.at, s.old = c, [], [], -1, {}; c.shine = s; g = c.sc.ground.load(); s.hard = np.zeros((c.sc.w, c.sc.h), bool); s.tufts = {}; c.each.insert(0, s.lay)
         for x in range(c.sc.w):
@@ -44,7 +45,7 @@ class Shine:
     def lay(s, sc, t):
         G = {}; B = {}
         for (x, y), (t0, long) in list(s.old.items()):
-            k = max(t - t0, (t - getattr(s.c, 'heal', 9999)) * 4) + 5 * (soft(x * .7, y * 1.4, 31) - .5); p = soft(x * .16, y * .36, 77) + .12 * (soft(x * .9, y * 1.3, 5) - .5)      # it cools at once; only a few flat patches stay black
+            k = max(t - t0, (t - getattr(s.c, 'heal', 9999)) * 4) + 5 * (soft(x * .7, y * 1.4, 31) - .5); p = soft(x * .16, y * .36, 77) + .12 * (soft(x * .9, y * 1.3, 5) - .5) if not s.torn else soft(x * .07, y * .8, 77) + .3 * (soft(x * .5, y * 1.6, 5) - .5)      # it cools at once; only a few flat patches stay black
             if k > (17 if p < .59 else long * .75 + 40 * (p - .59)): del s.old[x, y]; continue
             G[x, y] = 'W' if k < 1.5 else 's' if k < 4 else 'o' if k < 7 else 'r' if k < 11 or k < 28 and .59 <= p < .61 else 'w' if k < 22 or p < .64 else 'k'
         sc.flat(Cell(G, True), 0, 0); L = s.lamps
@@ -197,6 +198,15 @@ def pack(c, x, Y, size=1., far=90, meet=(), way=1):   # Y: (y, end y, frames lat
             if (i, j) not in done and a.dead is None and b.dead is None and a.born > 14 and b.born > 14 and abs(a.y - b.y) < 6 and abs(a.x - b.x) < 14: done.add((i, j)); a.hard = True; a.x = (a.x + b.x) / 2; a.tall = 1.; a.k = 0; a.rest = 17; b.gone = True; a.air = 0; a.size *= 1.12; c.burst('ember', a.x, a.y + 1, 12, 9, 2, 270, 160, lift=1.8, life=20); c.shine.ash(a.x, a.y, 14, 5)
     c.each.append(d); return R
 # b: the breaker ------------------------------------------------------------------------------------------------------------------------------------------
+def parts(px, f, s, t):                             # a wave tears open at a big one: it burns at its legs, head and gun stand out in the gap, the lips of the gap are bright
+    X = [a for a, b in f.cell().px]; m = fl(f.x) - fl(s.x); y = fl(f.y) - fl(s.y); l, r = min(X) + m - 3, max(X) + m + 3
+    def gap(a, b): h = y - b - 8 - 4 * noise2(a // 3, t // 3, 5); w = .22 * h + 2.5 * math.sin(b * .45 + t * .3); return h > 0 and l - w < a < r + w
+    cut = {q for q in px if gap(*q)}
+    for q in cut: del px[q]
+    for a, b in list(px):
+        if px[a, b] == 'w' and l - 14 < a < r + 8 and noise2((a - b) // 3, (a + 2 * b) // 5, 4) > .25: px[a, b] = 'ro'[noise2((a - b) // 2, b // 4, 6) > .7]
+        for d, z in ((1, 's'), (2, 'o')):
+            if (a + d, b) in cut or (a - d, b) in cut or (a, b - d) in cut: px[a, b] = z; break
 class Wave:
     """a sea wave of fire (fronts_wave.py). L half deep, high its crest. rise bend fall 0 .. 1"""
     def __init__(s, c, x, y, L=10, high=20, seed=0, way=1, v=1., hard=False): s.c, s.x, s.y, s.L, s.high, s.seed, s.way, s.v, s.hard = c, x, y, L, high, seed, way, v, hard; s.rise = s.bend = s.fall = 0.; s.gone = False; s.mark = x; s.met = set(); s.push = False; s.vy = 0.; c.each.append(s.draw)
@@ -205,6 +215,11 @@ class Wave:
         c, w = s.c, s.way; s.x += s.v * w; s.y += s.vy; L, F, H = s.L, s.fall, s.high * (.25 + .75 * s.rise) * (1 - .5 * s.fall)
         if abs(s.x - s.mark) > 4: s.mark = s.x; [c.shine.ash(s.x + w * (-12 - 1.8 * b - 7 * noise2(b, int(s.x), 3)), s.y + b, 9, 3.2, 1) for b in range(-L + 2, L, 5)]
         px = {(x * w, y): v for (x, y), v in sea(s.high, L, t, s.seed, s.rise, s.bend, F, c.lv).items()}
+        young = min(1, max(0, (1.12 - (s.rise + s.bend * (s.rise > .6)) - F) / .3))
+        if young:                                   # born: three tongues stand out of the lip, uneven, the tallest leads; they melt into the crest as it bends
+            g = s.high * (.3 + .55 * s.rise) * (.35 + .65 * young); m = lambda i: noise2(i, t // 3, s.seed); S = [((a * g, -2 - .12 * g, r * g), ((a + .02 * h) * g, -(.12 + .55 * h) * g, r * .8 * g), ((a + .38 * h + .1 * m(i)) * g, -(.12 + h + .12 * m(i + 5)) * g, .5), z) for i, (a, h, r, z) in enumerate(((-1.25, .62, .13, 1.1), (-.5, .92, .17, 1.2), (.3, 1.25, .2, 1.35), (-.9, .3, .1, 1.), (.85, .42, .12, 1.15)))]
+            px.update({(x * w, y): v for (x, y), v in fire(S, t, s.seed, HOT[c.lv - 1], 0, 1.1, False).items()})
+        for f in c.foes: f.big and not f.hidden and abs(f.x - s.x) < 60 and abs(f.y - s.y) < L + 9 and parts(px, f, s, t)
         o = {(a, b + 1): 'w' for a, b in px if (a, b + 1) not in px and b > -H * .3 and noise2(a, b, s.seed) > .3}; sc.put(Cell({**o, **px}, True), s.x, s.y, shadow=False, z=L - 1)
         for b in (-L * .6, L * .6): c.shine.lamp(s.x + w * (8 + 12 * F), s.y + b, 14 + .6 * H + 8 * F)
         t % 3 == 0 and c.rise_('ember', s.x, s.y + random.uniform(-L, L), H, 1, 6, .9, 16)

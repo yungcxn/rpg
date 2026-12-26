@@ -20,13 +20,55 @@ def poses(L):
     return dict(back=keyed(-.15, hip=(-2, 2.5), chest=(-4, -1), head=(-6, -5), wing=.4, tail=.7, fn=(-2, 0), hot=1), hook=keyed(.95, hip=(2, .5), chest=(5, 3.5), head=(10, 7), wing=-.4, tail=-.2, fn=(7, 0), hot=2, grin=1),
                 low=keyed(.75, hip=(1, 0), chest=(1, 4.5), head=(2, d * .75), wing=-.3, tail=-.1, hot=1), up=keyed(-.42, hip=(-2, 4), chest=(-3, -7), head=(-5, -11), fn=(3, 8), ff=(4, 3), wing=1, tail=.9, hot=2, grin=1),
                 rake=keyed(-.1, hip=(0, 2.5), chest=(3, -4), head=(7, -7), fn=(4, 6), ff=(4, 2), wing=.8, tail=-.3, hot=2, grin=1), call=keyed(-.2, hip=(-2, 2), chest=(-3, -2), head=(-4, -5), fn=(2, 0), wing=.5, tail=.5, hot=1.3),
-                earth=keyed(1.4, hip=(1, -.5), chest=(3, 6), head=(6, d), fn=(5, 0), ff=(5, 0), wing=-.2, tail=1, hot=2))
+                earth=keyed((1.4, 1.05, .85)[L - 1], hip=(1, -.5), chest=(3, 6), head=(6, d), fn=(5, 0), ff=(5, 0), wing=-.2, tail=1, hot=2))
 def pose(me, name, n, go=0, how='both', **k): t, p = poses(me.level)[name]; me.to = t; return Key({**p, **k}, n, go, how)
 def blow(me, first, then, on, wind=6, go=7, at=2, fall=3):      # weight away, three frames of it, the touch on frame at, held
     yield from me.play(pose(me, first, wind)); me.smear_on()
     for i, _ in enumerate(me.play(pose(me, then, 3, go, 'into'))): i == at and (on(), setattr(me.c, 'stop', 2)); yield
     me.smear_off(); yield from me.play(pose(me, then, fall)); me.to = 0.
 def foremost(me): E = [q for v in me.ends.values() for q in v]; return me.world(max(E, key=lambda q: q[0])) if E else me.at('brow')
+def broken(c, f, power=2., n=3, way=0):              # where three or more fall in one stroke: three large pieces each, few sparks, one breath of smoke
+    if f.hidden: return
+    f.stunned = 0; shatter(c, f, n, power, None, 1.9, 26, 3, way); c.burst('ember', f.x, f.y, f.high, 4, 2.2, lift=1.5, life=16); c.puff(f.x, f.y, f.high, 6, 'bnnk', 16)
+def root(c, x, y, E, lv, onhit=None):
+    """one lightning in the turf: a bent trunk to the farthest of E [(x, y, foe or None)], thick at its root, a point at its end; the others leave it as arms, twigs stand off all of them, no two alike. white, then gold and orange as it thins, then a torn black crack, grass in it"""
+    seed = random.randrange(99); t0 = c.t; E = sorted(E, key=lambda e: -math.hypot(e[0] - x, e[1] - y)); s = 1 if E[0][0] > x else -1; W0 = (2., 2.6, 3.2)[lv - 1]; ways = []; done = set()
+    def bent(a, b, k, amp, m=3):                    # few long legs, each thrown to the other side, never the same length
+        U = ((0, .2, .34, .62, .74, 1), (0, .3, .46, .8, 1), (0, .42, .6, 1))[3 - m]; dx, dy = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dy) or 1; return [(a[0] + dx * u - dy / l * o_, a[1] + dy * u + dx / l * o_ * .6) for i, u in enumerate(U) for o_ in [0 if i in (0, len(U) - 1) else amp * (1 if (i + k) % 2 else -1) * (.6 + .8 * noise2(i, k, seed))]]
+    trunk_ = bent((x, y), E[0][:2], seed % 2, 7 + lv); ways.append((trunk_, 0., W0, .25))
+    for i, e in enumerate(E[1:]): q = min(trunk_[1:-1], key=lambda p: abs(math.hypot(p[0] - x, p[1] - y) - math.hypot(e[0] - x, e[1] - y) * (.3 + .2 * i))); ways.append((bent(q, e[:2], i, 4 + lv, 2), math.hypot(q[0] - x, q[1] - y), W0 * .62, .2))
+    for w, (P, at, r, _) in enumerate(list(ways)):  # twigs: out of the bends, forward and off to the side the bend throws them
+        for j in range(1, len(P) - 1):
+            if (j + w) % (3 if w else 4) == 3: continue
+            p, q, n_ = P[j - 1], P[j], P[j + 1]; a = math.atan2((q[1] - p[1]) / .6, q[0] - p[0]) + (.25 if j % 2 else -.2); l = (9 + 4 * lv) * (.55 + .9 * noise2(j, w, seed)); e = (q[0] + math.cos(a) * l, q[1] + math.sin(a) * l * .6); ways.append(([q, (lerp(q[0], e[0], .55) - (e[1] - q[1]) * .25, lerp(q[1], e[1], .55) + (e[0] - q[0]) * .12), e], at + math.hypot(q[0] - x, q[1] - y) * (not at), r * .45, 0.))
+    speed = 17; c.until = max(getattr(c, 'until', 0), t0 + 33); D = []
+    for P, at, r0, r1 in ways:
+        l = sum(math.dist(a, b) for a, b in zip(P, P[1:]))
+        D.append((P, at, r0, r1, l))
+    def d(sc, t):
+        k = t - t0; o = {}
+        if k > 26: return
+        thin = 1 if k < 5 else max(0, 1 - (k - 4) / 4); W, F_, K = set(), set(), {}
+        for P, at, r0, r1, l in D:
+            grown = ((k + 1) * speed - at) / l
+            if grown <= 0: continue
+            for q, u in taper(P, lambda u: (r0 * (1 - u) ** .7 + r1) * (thin if k > 4 else 1) if u <= grown else -1).items():
+                if u > grown: continue
+                if k < 10 and (k < 6 or u < 1.05 - .13 * (k - 5)): W.add(q); r1 and u < .72 and F_.add(q)
+                elif k >= 7 and noise2(q[0] // 3, q[1], seed) > .2 + .035 * (k - 7) + .3 * u: K[q] = 'k'
+        for r, v, S in ((2, 'o', F_), (1, 'o', W), (1, 's', F_)) if k < 6 else ((1, 'o', F_),):      # full only at the root and along the trunk; arms and twigs end in points
+            for a, b in S:
+                for q in ((a + r, b), (a - r, b), (a, b + 1), (a, b - 1)): q not in W and o.__setitem__(q, v)
+        o = {**K, **o, **{q: 'W' if k < 6 else 's' for q in W}}; sc.flat(Cell(o, True), 0, 0)
+    c.each.append(d)
+    def g():
+        for k in range(9):
+            for f in [f for f in c.foes if f not in done and not f.hidden]:
+                for P, at, r0, r1, l in D:
+                    if any(at + math.hypot(q[0] - P[0][0], q[1] - P[0][1]) <= (k + 1) * speed and abs(q[0] - f.x) < f.w and abs(q[1] - f.y) < 9 for a, b in zip(P, P[1:]) for q in ((lerp(a[0], b[0], v), lerp(a[1], b[1], v)) for v in (0, .33, .66, 1))):
+                        done.add(f); leaps(c, f.x, f.y + 2, (28, 34, 42)[lv - 1], lv, 1., 9); zap(c, f, lv, 1., 1.2 * s, 2.2); fern(c, f.x, f.y + 2, 9 + 2 * lv, lv); onhit and onhit(f); c.go(after(6, one(lambda f=f: broken(c, f, 2.)))); break
+            yield
+    c.go(g())
 def hop(c, f, g, L, late=2):
     """from one foe on to the next: one kinked line over the gap between their two backs, three frames whole, two torn; the next one gets it on its first frame"""
     t0 = c.t; seed = random.randrange(99); side = lambda f, s: (f.x + s * 3, f.y - f.high - f.lift - 1)

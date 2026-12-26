@@ -41,14 +41,6 @@ pub const look: SheetStrip.Look = .{
     .steps = .{ 1, 4 },
 };
 
-pub const morph: SheetStrip = .{
-    .tx = 96,
-    .ty = cyborg_band.band_row,
-    .frames = 4,
-    .w = cell_w,
-    .h = cyborg_band.cell_h,
-};
-
 // the dash's afterimages: the lean as a sky to blue to purple dither ramp along the trail, ink
 // kept, thinner with age; baked below the band by tool/derive/afterimage.zig
 pub const afterimage_w = cyborg_band.dash_w;
@@ -101,17 +93,15 @@ test "the cyborg's band stays inside the sheet's free rows and no strip overlaps
         look.hurt,
         look.hurt_flash,
     };
-    var rects: [strips.len * 3 + 1][4]usize = undefined;
+    var rects: [strips.len * 3][4]usize = undefined;
     var n: usize = 0;
     for (strips) |group| for ([_]SheetStrip.Dir{ .down, .up, .right }) |d| {
         const s = group.get(d);
         rects[n] = .{ s.tx, s.ty, s.frames * s.w, s.h };
         n += 1;
     };
-    rects[n] = .{ morph.tx, morph.ty, morph.frames * morph.w, morph.h };
-    n += 1;
     for (rects[0..n], 0..) |a, i| {
-        try std.testing.expect(a[0] + a[2] <= 104);
+        try std.testing.expect(a[0] + a[2] <= 96);
         try std.testing.expect(a[1] == cyborg_band.band_row and a[3] == cyborg_band.cell_h);
         for (rects[i + 1 .. n]) |b| {
             try std.testing.expect(a[0] + a[2] <= b[0] or b[0] + b[2] <= a[0]);

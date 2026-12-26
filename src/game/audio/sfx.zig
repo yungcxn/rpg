@@ -353,6 +353,8 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .wolf_change_tears1_2,
             .wolf_change_tears1_3,
             => 1,
+            // the lens ticks awake, picked by ear (2026-12-26)
+            .cyborg_change_lens => 3,
             // teeth on dry bone, knuckles crack: the picked set stands just under the meter's line,
             // dry, without its room, just over it (2026-12-25)
             .wolf_bone_gnaws_3 => 8,

@@ -31,6 +31,7 @@ const fx_numbers = @import("../fx/numbers.zig");
 const fx_combo = @import("../fx/combo.zig");
 const Numbers = @import("../../fx/Numbers.zig");
 const fight_carry = @import("carry.zig");
+const statue = @import("statue.zig");
 const Scene = @import("../Scene.zig");
 const Dummy = @import("../../entity/Dummy.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
@@ -409,6 +410,7 @@ pub fn hit_object(scene: Scene, i: usize) bool {
             scene.juice.hit_stop = @max(scene.juice.hit_stop, clink_stop_ticks);
             return false;
         },
+        .statue => return statue.struck(scene, i),
     }
     return true;
 }

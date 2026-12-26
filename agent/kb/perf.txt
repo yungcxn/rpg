@@ -191,8 +191,9 @@ levers, cpu:
 - hot.zig, what brought 24 hits back (2026-12-26, the pirate's anchor, all gone without an allow):
   arrays or structs past 256 B returned, a ?Big set to null (a flag beside it), .{} with a
   defaulted array, a zero fill along rows (llvm makes it a memset: go down the columns), @splat of
-  a big non zero constant (a memcpy: a plain loop), t % (if a 5 else 2). A copy of the repo cannot
-  run it: a brief for an edit agent names these.
+  a big non zero constant (a memcpy: a plain loop), t % (if a 5 else 2). Down the columns too when
+  the grid is small (841 B in words of 8: llvm unrolls it whole and joins it; words of 2 hold). A
+  copy runs it when it has a .git and a .zig-cache of its own (2 min): before the merge, not after.
 - clock: std.os.linux.clock_gettime is a real syscall here (77 ns, libc 10 ns; measured
   2026-12-18): with link_libc std's vdso lookup reads elf_aux_maybe, set only by zig's own
   _start; engine/perf.zig uses libc's (vdso).

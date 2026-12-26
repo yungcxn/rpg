@@ -12,12 +12,10 @@ const recipe = @import("recipe");
 const Mixer = @import("engine:audio/Mixer.zig");
 const wolf_pack = @import("../../../art/form/wolf/pack.zig");
 const player_pack = @import("../../../art/player/pack.zig");
-const stored = @import("../../../art/base/stored.zig");
-const player_look = @import("../../../player/look.zig");
 const player_form_wolf = @import("../../../player/form/wolf.zig");
 const Scene = @import("../../Scene.zig");
 const system_form_wolf = @import("../wolf.zig");
-const game_overworld = @import("../../../overworld.zig");
+const FormStood = @import("../Stood.zig");
 const fight_hit = @import("../../fight/hit.zig");
 
 const Fx = wolf_pack.Of(.morphfx);
@@ -239,19 +237,15 @@ pub fn step(self: *Change, scene: Scene) void {
 
 fn begun(scene: Scene) Run {
     const player = scene.player;
-    const stands = stored.stand(player_look.sprite(player));
-    const at = [2]i16{ @intFromFloat(stands[0]), @intFromFloat(stands[1]) };
-    const spot = fixed.px(player.feet_middle());
-    const surface = game_overworld.grids.surface[game_overworld.tile_index(spot)];
-    const water = scene.wetness.is_water(spot);
+    const stood: FormStood = .here(scene);
     return .{
-        .at = at,
+        .at = stood.at,
         .flip = player_form_wolf.mirrored(player),
         .level = player_form_wolf.body_level(player),
         .coat = std.math.clamp(player.level, 1, player_pack.levels),
-        .grass = surface == .grass and !water,
-        .earth = surface != .wood and !water,
-        .water = water,
+        .grass = stood.grass,
+        .earth = stood.earth,
+        .water = stood.water,
     };
 }
 

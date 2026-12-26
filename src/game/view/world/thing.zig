@@ -30,7 +30,7 @@ pub fn add_objects(
     view: [2]f32,
 ) void {
     for (game_overworld.built.obj_pos, game_overworld.built.obj_kind, 0..) |pos, kind, i| {
-        if (progress.gone.isSet(i)) continue;
+        if (progress.gone.isSet(i) or kind == .statue) continue;
         const at: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), pos));
         const sprite = cell.sprite(at[0], at[1], timing.object_cell(kind), 1, 1);
         if (cull.casts_in(sprite, cam, view)) sorted.add(sprite);

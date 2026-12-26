@@ -15,6 +15,7 @@ const files = std.EnumArray(fight_form.Id, type).init(.{
     .cyborg = @import("form/cyborg.zig"),
     .vampire = @import("form/vampire.zig"),
     .pirate = @import("form/pirate.zig"),
+    .alien = @import("form/plain.zig"),
 });
 
 /// every form's sprites beside the drawn `body` whose feet sort at `feet_key`, in roster order

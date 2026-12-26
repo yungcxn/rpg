@@ -170,19 +170,19 @@ def light_b(live):
         return film(c, g(), 230)
     return go
 class Waits:
-    """a paw of dust that hangs over its print, higher by the stage; drop: it comes down"""
-    def __init__(s, c, x, y, R, L, seed, turn=0., up=26.): s.c, s.x, s.y, s.R, s.L, s.seed, s.turn, s.up, s.to, s.on, s.age, s.tear = c, x, y, R, L, seed, turn, up, up, True, 0, .9; c.each.append(s.draw)
+    """a burning sole that hangs over its print, higher and larger by the stage; drop: it comes down"""
+    def __init__(s, c, x, y, R, L, seed, turn=0., up=26.): s.c, s.x, s.y, s.R, s.L, s.seed, s.turn, s.up, s.to, s.on, s.age, s.tear, s.up0 = c, x, y, R, L, seed, turn, up, up, True, 0, .9, up; c.each.append(s.draw)
     def draw(s, sc, t):
         if not s.on: return
-        s.age += 1; s.tear = max(.12, s.tear - .09); s.up += (s.to - s.up) * .25; f = s.on if isinstance(s.on, Foe) else s; sc.put(Cell(dustpaw(s.R, s.age * .5, 0, s.tear, s.seed, s.L, s.turn), True), f.x + getattr(s, 'off', 0) + .8 * math.sin(t * .2 + s.seed), f.y + 3, lift=round(s.up + 1.4 * math.sin(t * .17 + s.seed)), shadow=False, z=3)
-        t % 3 == s.seed % 3 and s.c.bit(f.x + random.uniform(-.8, .8) * s.R, f.y, s.up - 2, 0, 0, -.2, .05, 14, 'ash')
-        sc.flat(Cell({(a, b): 'g' for a in range(-12, 13) for b in range(-4, 5) if (a / 11) ** 2 + (b / 4) ** 2 + (noise2(a, b, 2) - .5) * .5 < 1}), f.x, f.y)
+        s.age += 1; s.tear = max(0, s.tear - .09); s.up += (s.to - s.up) * .25; f = s.on if isinstance(s.on, Foe) else s; k = min(1., .5 + s.age * .05)
+        hangs(sc, s.c, f.x + getattr(s, 'off', 0) + .8 * math.sin(t * .2 + s.seed), f.y + 1, s.up + 1.4 * math.sin(t * .17 + s.seed), s.R * .74 * k, s.L, s.age * .6, way_(s.turn, s.c, f.x, getattr(s, 'flip', False)), .86, s.tear, s.seed, .6 + .4 * k, .1 * math.sin(t * .4 + s.seed), flip=getattr(s, 'flip', False))
+        t % 4 == s.seed % 4 and s.c.bit(f.x + getattr(s, 'off', 0) + random.uniform(-.8, .8) * s.R, f.y, s.up - 4, 0, 0, -.3, .05, 14, 'ember')
     def drop(s, on=None): f = s.on if isinstance(s.on, Foe) else s; s.on = False; yield from fall(s.c, f.x, f.y, s.R, s.L, s.seed, s.up, 5, on, fast=True, turn=s.turn)
 def then(n, fn, *a): yield from wait(n); fn(*a)
 def again(c, x, y, R, G):
     """level 3: what came down left a print of its own, that one strikes once more by itself"""
-    yield from wait(17); p = marks(c, x + 14, y + 2, 3, 34); p.hot = .7; say('Its Own Print Strikes Once More'); G.way = lambda: (x + 22, y + 2); G.speed = 2.6; G.stunned = 0
-    yield from wait(9); yield from fall(c, x + 14, y + 2, R * 1.25, 3, 9, 60, on=lambda: (setattr(G, 'way', None), G.hit(.6, 0, 0, 40, size=2), c.scripts.append(then(3, broke, G, 1.5, 11, 1.)), c.thud(x + 14, y, 1.4)))
+    yield from wait(11); p = marks(c, x + 14, y + 2, 3, 34); p.hot = .7; say('Its Own Print Strikes Once More'); G.way = lambda: (x + 22, y + 2); G.speed = 2.6; G.stunned = 0
+    yield from wait(7); yield from fall(c, x + 14, y + 2, R * 1.25, 3, 9, 60, on=lambda: (setattr(G, 'way', None), G.hit(.6, 0, 0, 40, size=2), c.scripts.append(then(3, broke, G, 1.5, 11, 1.)), c.thud(x + 14, y, 1.4)))
 def crushed(c, x, y, R, foes):
     def on():
         for f in foes:
@@ -193,20 +193,20 @@ def crushed(c, x, y, R, foes):
     return on
 def heavy_b(live):
     def go(L):
-        c, me = begin('b', L, 34, 84, live); A, G, B = Foe(c, 74, 83), Foe(c, 128, 88, True), Foe(c, 230, 80); C = Foe(c, 250, 90); T = Foe(c, 226, 84); T.hidden = True; R = (9, 11.5, 14)[L - 1]
+        c, me = begin('b', L, 34, 84, live); A, G, B = Foe(c, 74, 83), Foe(c, 152, 88, True), Foe(c, 230, 80); C = Foe(c, 250, 90); T = Foe(c, 226, 84); T.hidden = True; R = (9, 11.5, 14)[L - 1]
         def g():
-            say('It Wears His Print'); yield from enter(c, A, G, n=20); tap('light'); yield from me.play(Key(B0, 7, -2)); cut(me, 'near'); yield from me.play(Key(B1, 2, 6, 'hang')); me.smear_off(); p = brand(c, A, 3.8, 60); yield from me.play(Key({**B1, 'head': (3, 2)}, 5)); A.stunned = 60
-            tap('heavy'); say('Heavy: He Stamps. It Strikes Again'); p.hot = .5; yield from me.play(Key(REAR, 10, -4, 'both')); c.scripts.append(after(1, fall(c, A.x, A.y + 1, R, L, 3, on=crushed(c, lambda: A.x, lambda: A.y, R, [A])))); cut(me, 'both'); yield from me.play(Key(DOWN, 3, 2, 'hang')); me.smear_off(); c.jolt = 4; x, y, _ = me.at('near'); c.thud(x + 6, y + 2, 1.1)
-            c.stop = 1; yield from me.play(Key({**DOWN, 'chest': (4, 2)}, 12), Key(me.rest, 7)); G.way = lambda: (160, 88)
+            say('It Wears His Print'); yield from enter(c, A, G, n=20); tap('light'); yield from me.play(Key(B0, 7, -2)); cut(me, 'near'); yield from me.play(Key(B1, 2, 6, 'hang')); me.smear_off(); p = brand(c, A, 3.8 + .9 * (L > 2), 60); yield from me.play(Key({**B1, 'head': (3, 2)}, 5)); A.stunned = 60
+            tap('heavy'); say('Heavy: He Stamps. It Strikes Again'); p.hot = .5; yield from me.play(Key(REAR, 10, -4, 'both')); c.scripts.append(after(1, fall(c, A.x + 1, A.y + 1, R, L, 3, on=crushed(c, lambda: A.x, lambda: A.y, R, [A])))); cut(me, 'both'); yield from me.play(Key(DOWN, 3, 2, 'hang')); me.smear_off(); c.jolt = 4; x, y, _ = me.at('near'); c.thud(x + 6, y + 2, 1.1)
+            c.stop = 1; yield from me.play(Key({**DOWN, 'chest': (4, 2)}, 12), Key(me.rest, 7)); G.way = lambda: (164, 88)
             say(('One More In The Grass', 'Two More In The Grass', 'Three More In The Grass')[L - 1]); P, Q = [], []; T.hidden = L < 3
-            if L == 3: G.way = lambda: (178, 88)
-            for k, (x, n) in enumerate(((78, 'fn'), (113, 'ff'), (144, 'fn'))[:L]): tap('light'); q = yield from treads(c, me, x, n, 200); P.append((x, me.y)); Q.append(q)
-            B.way = lambda: (P[1][0], 84) if L > 1 else (300, 80); T.way = lambda: (P[-1][0], 83); T.speed = 2.4; C.way = lambda: (P[0][0] + 2, 87); B.speed = 3. + .8 * (L > 2); C.speed = 3.2 + 1.2 * (L > 2); yield from me.go(34 - me.x, 0, turn=False, speed=1.5 if L < 3 else 2.6)
+            if L == 3: G.way = lambda: (182, 88)
+            for k, (x, n) in enumerate((((78, 'fn'),), ((82, 'fn'), (116, 'ff')), ((88, 'fn'), (120, 'ff'), (151, 'fn')))[L - 1]): tap('light'); q = yield from treads(c, me, x, n, 200); P.append((x, me.y)); Q.append(q)
+            B.way = lambda: (P[1][0], 84) if L > 1 else (300, 80); T.way = lambda: (P[-1][0], 83); T.speed = 2.4; C.way = lambda: (P[0][0] + 2, 87); B.speed = 3. + .8 * (L > 2); C.speed = 3.2 + 1.2 * (L > 2); yield from me.go(31 - me.x, 0, turn=False, speed=1.5 if L < 3 else 2.6)
             press('heavy', 2); say('Held: Over Every Print Its Paw Waits'); yield from me.play(Key({**REAR, 'ff': (1, 0), 'chest': (-4, -7)}, 9, 0, 'both')); W_ = [Waits(c, x, y, R * (.92, 1.22, 1)[i % 3] * (.86 if L > 2 else 1), L, 5 + 3 * i, (.3, -.22, .1)[i % 3], (32, 20, 27)[i % 3]) for i, (x, y) in enumerate(P)]; stage(1); yield from wait(9)
             for w in W_: w.to += 13
             yield from me.play(Key(REAR, 6)); stage(2)
             while C.x > P[0][0] + 5 or L > 1 and B.x > P[1][0] + 5: yield
-            B.way = C.way = T.way = None; say('Let Go: All At Once' if L > 1 else 'Let Go: It Comes Down'); let('heavy'); [setattr(q, 'life', c.t - q.t0 + 30) for q in Q]; [c.scripts.append(after(4 * i, w.drop(crushed(c, lambda w=w: w.x, lambda w=w: w.y, R, [B, C, G, T])))) for i, w in enumerate(W_)]; L > 2 and c.scripts.append(again(c, *P[-1], R, G)); cut(me, 'both'); yield from me.play(Key(DOWN, 3, 2, 'hang')); me.smear_off(); c.thud(me.at('near')[0] + 6, me.y, 1.1); L < 3 and (setattr(G, 'way', lambda: (270, 88)), setattr(G, 'speed', 4)); yield from me.play(Key({**DOWN, 'chest': (4, 2)}, 12)); yield from home(me, 34, 9)
+            B.way = C.way = T.way = None; say('Let Go: All At Once' if L > 1 else 'Let Go: It Comes Down'); let('heavy'); [setattr(q, 'life', c.t - q.t0 + 30) for q in Q]; [c.scripts.append(after((0, 3, 6)[i], w.drop(crushed(c, lambda w=w: w.x, lambda w=w: w.y, R, [B, C, G, T])))) for i, w in enumerate(W_)]; L > 2 and c.scripts.append(again(c, *P[-1], R, G)); cut(me, 'both'); yield from me.play(Key(DOWN, 3, 2, 'hang')); me.smear_off(); c.thud(me.at('near')[0] + 6, me.y, 1.1); L < 3 and (setattr(G, 'way', lambda: (270, 88)), setattr(G, 'speed', 4)); yield from me.play(Key({**DOWN, 'chest': (4, 2)}, 12)); L > 2 and (yield from me.play(Key({**me.rest, 'head': (2, -2)}, 14))); yield from home(me, 34, 9)
         return film(c, g(), 230)
     return go
 MOVES_B = dict(light_b=light_b, heavy_b=heavy_b)
@@ -252,7 +252,7 @@ def buried(c, f, way):
     c.stop = 2; broke(f, 1.3, 11, way); c.thud(f.x, f.y, 1.4)
 def thrown(c, me, small=0):
     def hit(f):
-        if me.level == 1 and f is not c.foes[0]: f.hit(1.6 * me.f, 0, 3, 24, size=1); f.way = lambda: (f.x + 90 * me.f, f.y); f.speed = 2.8; return
+        if me.level == 1 and f is not c.foes[0]: f.hit(1.6 * me.f, 0, 3, 16, size=1); way = me.f; f.way = lambda: (f.x + 90 * way, f.y); f.speed = 3.6; return
         if me.level == 3 and f.big: c.scripts.append(buried(c, f, me.f)); return
         f.hit(.9 * me.f, 0, 4.4 + .5 * (me.level > 2), 40, size=1.4); turf(c, f.x, f.y, 9, 8, 3, 1.8, 2.4); f.big or c.scripts.append(then(13, broke, f, 1.3, 7, me.f))
     return hit
@@ -260,10 +260,11 @@ def heavy_c(live):
     def go(L):
         c, me = begin('c', L, 107, 84, live); A, B = Foe(c, 152, 77), Foe(c, 178, 91); D, E, G = Foe(c, 52, 90, dir='right'), Foe(c, 30, 74, dir='right'), Foe(c, 6, 86, True, dir='right'); [setattr(f, 'x', -60) for f in (D, E, G)]
         S = Sheet(c, 137, 60, (60, 74, 80)[L - 1], (24, 34, 38)[L - 1], L, life=60); T = Sheet(c, 77, 58, (56, 88, 96)[L - 1], (28, 38, 42)[L - 1], L, way=-1, seed=8, life=27)
+        if L == 1: A.x, A.y, B.y = 149, 72, 83       # both on the small sheet: whom the ground tears up under goes up with it
         def g():
             say('They Stand On His Ground'); yield from enter(c, A, B, n=18); tap('light'); yield from hauls(c, me, S, 9, 8, 8, 9, [A, B])
             tap('heavy'); say('Heavy: He Rips It Up Under Them'); yield from me.play(Key({**HOOK, 'chest': (4, 6)}, 6, 1, 'both')); c.scripts.append(S.rip(6, thrown(c, me), slabs=L > 1)); c.jolt = 4; cut(me, 'both'); yield from me.play(Key(RIP, 3, -3, 'snap')); me.smear_off(); yield from me.play(Key({**RIP, 'chest': (-5, -9)}, 9), Key(me.rest, 8, 0, 'both'))
-            for f, x, y in ((D, 64, 91), (E, 47, 71), (G, 29, 85)): f.way = lambda x=x, y=y: (x, y); f.speed = 2.6; f.x = x - 72
+            for f, x, y in ((D, 64, 91), (E, 47, 71), (G, 29, 85)) if L > 1 else ((D, 60, 83), (E, 42, 68), (G, 13, 87)): f.way = lambda x=x, y=y: (x, y); f.speed = 2.6; f.x = x - 72
             yield from me.turn('left'); me.calm = True; yield from wait(6); press('heavy', min(L, 2)); say('Held: The Tear Runs Further Out')
             yield from me.play(Key(OUT, 7, 0, 'both'), Key(HOOK, 2, 0, 'hang')); yield from T.tear(38 if L > 1 else T.n, 9); stage(1); c.jolt = 1; me.tremble = 1; yield from me.play(Key({**HOOK, 'hip': (-3, 2), 'chest': (3, 5)}, 5)); 
             if L > 1: yield from T.tear(T.n, 9); stage(2)

@@ -310,7 +310,7 @@ fn kind_view(
         .skeleton => own_view(canvas, mobs, mob, more),
         .cursed => own_view(canvas, mobs, mob, more),
         .mecha => own_view(canvas, mobs, mob, more),
-        .cowboy => own_view(canvas, mobs, mob, more),
+        .cowboy, .gargoyle => own_view(canvas, mobs, mob, more),
         .banger => {},
     }
 }

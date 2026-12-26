@@ -31,17 +31,17 @@ def strike(c, F, hard=1., way=None, up=0, wreck=0):  # wreck: how many pieces he
         w = way if way is not None else 1 if f.x > c.me.x else -1; f.hit(3.4 * hard * w, 0, up, 26, size=hard); c.hit_t = c.t
         if wreck: f.wreck(2.1, wreck, w)
     return F
-def over(c, me, x, y=None, left=32):                # after the last hit: he goes the few steps home while the grass, the wrecks and who still lives go; left frames after it the clip begins again
+def over(c, me, x, y=None, left=32, ease=3):                # after the last hit: he goes the few steps home while the grass, the wrecks and who still lives go; left frames after it the clip begins again
     c.END = getattr(c, 'hit_t', c.t) + left; y = me.y if y is None else y; c.until = 0; leave(c); strip.stick()
     def clear(sc, t):
         for p in c.pieces: p.rest = min(p.rest, p.lie + c.END - 2 - t) if p.down else -1 if t > c.END - 3 else p.rest
         for f in c.foes:
             if not f.hidden and -15 < f.x < 215: f.stunned = min(f.stunned, 4); f.speed = max(2.6, min(8, (min(abs(215 - f.x), abs(f.x + 15)) + 6) / max(1, c.END - 4 - t))); f.way = (240 if f.x > 100 else -40, f.y)
-    c.each.append(clear); yield from me.play(Key({}, 3))
+    c.each.append(clear); yield from me.play(Key({}, ease, how='both')); far = math.dist((x, y), (me.x, me.y)) > 5
     if math.dist((x, y), (me.x, me.y)) > 5: yield from me.go(x - me.x, y - me.y, run=math.dist((x, y), (me.x, me.y)) > 24)
     strip.say(); me.short = [0, 0]
     if me.dir != 'right': yield from me.turn('right', 1)
-    yield from me.settle(8); me.stand = me.last
+    yield from me.settle(8 if far else 1); me.stand = me.last
     while c.t < c.END - 6: yield
 def hold_(me, n):                                   # contact: a frame of nothing, then a tremble
     for i in range(n): me.tremble = i % 2; yield
@@ -69,23 +69,36 @@ class Up:
         strip.stick()
     def fall(s, land, high=122, n=6, dir=None):     # let go: head first out of the upper edge, wings shut, he opens and pulls round over the last two frames; land: how he hits the ground
         me, c = s.me, s.c; strip.let('heavy'); me.dir = dir or me.dir; me.x, me.y = s.x, s.y; z = s.size; s.fray = 0; s.beat = 0; me.calm = False; me.black = False; h0 = me.m['lift'] if not me.hidden else high; me.shadow_ = False
-        a = {**me.rest, **DIVE_}; b = {**me.rest, **land, 'fly': 1, 'tilt': 24., 'hn': (-5, 3), 'hf': (-5, 3)}; t0 = me.m.get('tilt', 0) if not me.hidden else 78.
+        a = {**me.rest, **stoop()}; b = {**me.rest, **land, 'fly': 1, 'tilt': 24., 'hn': (-5, 3), 'hf': (-5, 3)}; t0 = me.m.get('tilt', 0) if not me.hidden else 78.
         for i in range(n):
-            u = (i + 1) / n; q = dict(a) if i < n - 2 else b if i == n - 2 else {**me.rest, **land}; q['lift'] = h0 * (1 - u ** 1.7) if i < n - 1 else 0
+            u = (i + 1) / n; q = {**a, **stoop(i)} if i < n - 2 else b if i == n - 2 else {**me.rest, **land}; q['lift'] = h0 * (1 - u ** 1.7) if i < n - 1 else 0
             if i < 2: q['tilt'] = lerp(t0, 78., (i + 1) / 2)
-            me.m = q; me.hidden = False; s.size = lerp(z, .95, u); s.head = lerp(s.head, 0, .4); i == 1 and rent(c, s.x, s.y, me.level, h0); yield
+            me.m = q; me.hidden = False; s.size = lerp(z, .95, u); s.head = lerp(s.head, 0, .4); yield
         s.on = False; me.shadow_ = True
     def gone(s, n=12, dx=0, dy=0): yield from s.steer(s.x + dx, s.y + dy, n, size=.58)
-DIVE_ = W_((-160, 13, -178, 17), (-172, 36, -184, 26), (-154, 13, -172, 17), (-166, 36, -178, 26), fly=1, chest=(1, 1), head=(4, -2), hn=(-6, 2), hf=(-6, 2), fn=(-5, 3), ff=(-5, 3), tail=.1, tilt=78.)
-def split(c, x, y, l, lv, life0=70, f=1, seed=4, slope=0.):    # the turf tears open away from a blow: one crooked gap, wide where it began, its sods lifted along the far side, side cracks
-    t0 = c.t; J = random.Random(seed); px = {}; Y = 0.; w0 = 2.2 + .7 * lv; lip = {}
+def stoop(k=0.):                                        # a falcon's stoop: elbows bent, wrists out to both sides ahead of the shoulders, the fingers trail apart behind him, his tail between them; k: the air shakes the skin
+    q, v = 7 * math.sin(k * 2.4), 7 * math.sin(k * 2.4 + 2)
+    return W_((128, 11, 66, 15), (152 + q, 34, 176 - q, 26), (-118, 11, -44, 17), (-140 + v, 36, -168 - v, 27), fly=1, chest=(1, 1), head=(4, -2), hn=(-6, 2), hf=(-6, 2), fn=(-5, 3), ff=(-5, 3), tail=.1, tilt=78.)
+def split(c, x, y, l, lv, life0=30, f=1, seed=4, slope=0.):    # the turf tears open away from a blow: one thin crooked gap, brown on its near lip, a sod or two stood up beside it; it shuts again
+    t0 = c.t; J = random.Random(seed); Y = 0.; w0 = 1. + .35 * lv; R = []
     for i in range(round(l)):
-        Y += J.choice((-.7, -.3, 0, .3, .7)) + slope; w = w0 * (1 - i / l) ** .7 * (.7 + .6 * soft(i, 3, seed)); a, b = math.floor(Y - w), math.floor(Y + w * .6)
-        for j in range(a, b + 1): px[i * f, j] = 'k' if j < b or w < 1 else 'w'
-        if w > 1: h = round(2.6 * soft(i * .8, 9, seed) * w / w0 * 1.4); [lip.__setitem__((i * f, a - 1 - j), 'g' if j == h else 'u' if j else 'w') for j in range(h + 1)]
-        if J.random() < .16: u, v, q = i, float(b), J.choice((-1, 1)); [px.setdefault((round((u + j * .8) * f), round((a if q < 0 else b) + q * j * .5)), 'k') for j in range(1, J.randint(3, 8))]
-    px = {**lip, **px}
-    def d(sc, t): k = t - t0; life = ends(c, t0, life0); k < life and sc.flat(Cell({p: v for p, v in px.items() if abs(p[0]) < l * (k + 1) / 4 and noise2(p[0] // 3, p[1], seed) > (k - life + 22) / 22}), x, y)
+        if i % 3 == 0: go = J.choice((-.8, -.35, 0, .35, .8)) + slope
+        Y += go; R.append((Y, w0 * (1 - i / l) ** .6 * (.45 + .9 * soft(i * .7, 3, seed))))
+    twigs = [(i, J.choice((-1, 1)), J.randint(3, 6)) for i in range(5, round(l) - 3) if J.random() < .1]; sods = [(i, J.randint(2, 4), J.randint(2, 3)) for i in range(3, round(l * .7), J.randint(8, 11))]
+    def d(sc, t):
+        k = t - t0; life = ends(c, t0, life0); px = {}
+        if k >= life: return
+        s = min(1, (life - k) / 12); n = min(len(R), 7 * (k + 1))
+        for i, (v, w) in enumerate(R[:n]):
+            a, b = math.floor(v - w * s + .5), math.floor(v + w * s * .6 + .5)
+            if w * s < .3: noise2(i, 2, seed) > .5 and px.setdefault((i * f, a), 'g'); continue
+            for j in range(a, b + 1): px[i * f, j] = 'k'
+            if soft(i * .6, 5, seed) > .35: px[i * f, b + 1] = 'u'
+        for i, q, m in twigs:
+            if i < n and s > .5: [px.setdefault(((i + j // 2 + 1) * f, round(R[i][0] + q * (R[i][1] + j * .6))), 'k') for j in range(1, m)]
+        for i, w, h in sods:
+            if i < n and s > .4: [px.__setitem__(((i + a) * f, math.floor(R[min(i + a, len(R) - 1)][0] - R[i][1]) - j), 'g' if j == h else 'u') for a in range(w) for j in range(1, h + 1 - (a == w - 1))]
+        sc.flat(Cell(px), x, y)
     c.each.append(d); c.until = max(getattr(c, 'until', 0), t0 + life0)
 def paddle(c, x, y, f, lv): clods(c, x + 14 * f, y + 1, 15, 4, .7, 5); brush(c, x + 14 * f, y, 20, lv, 4); c.thud(x + 14 * f, y, 1.); c.jolt = 2
 # a ---------------------------------------------------------------------------------------------------
@@ -99,43 +112,52 @@ def a_paddle(c, me, L, hard=.8, wreck=0):           # the far one comes down fla
     yield from me.play(Key(W_((-30, 12, 66, 22), (-120, 32, -146, 25), (-96, 15, -84, 24), (-120, 38, -150, 28), chest=(-2, -4), head=(-2, -5), hip=(-1, 1), tail=.3, ff=(2, 6)), 8))
     yield from swing(me, Key(W_((-30, 12, 66, 22), (-130, 32, -156, 25), (-50, 16, -24, 27), (-64, 38, -92, 28), chest=(3, -1), head=(2, 0), tail=.8, grin=1), 1), Key(W_((-30, 12, 66, 22), (-134, 32, -160, 25), (-8, 16, 28, 30), (14, 32, -14, 26), chest=(6, 3), head=(4, 3), hip=(3, -1), tail=1, grin=1, ff=(4, 0)), 2, go=4, how='into'))
     strike(c, ahead(c, 74), hard, up=2.2, wreck=wreck); paddle(c, me.x + 34 * me.f, me.y, me.f, L); yield from hold_(me, 4); yield from me.play(Key(W_((-30, 12, 66, 22), (-116, 31, -146, 25), chest=(2, 0), tail=.4), 6, how='both'))
-def a_slabs(c, me, L, n=9, wreck=0, reach=84):      # both fists: the turf splits, 1 it only bursts under them, 2 one long gap, 3 three
+def a_slabs(c, me, L, n=9, wreck=0):                # both fists: the turf splits, 1 it only bursts under them, 2 one gap, 3 it forks
     f = me.f; yield from me.play(Key(sky.POSES['a'][1], n), Key({}, 2)); yield from swing(me, Key(sky.POSES['a'][2], 2, go=5, how='into'), Key(SLAM, 2, go=5, how='into'))
-    F = ahead(c, (58, reach, reach + 8)[L - 1]); strike(c, F, 1.5, f, 3.4); splits(c, me.x + 34 * f, me.y + 2, L, f); clods(c, me.x + 40 * f, me.y + 2, 14 + 4 * L, 3 + 2 * L, 1. + .1 * L); c.thud(me.x + 36 * f, me.y, 1.2 + .2 * L); c.jolt = 3 + L; c.stop = 1 + (L > 1)
-    [g.wreck(1.8, wreck, f) for g in F if g.big or wreck < 8 and wreck] if wreck else None; yield from hold_(me, 6)
-def splits(c, x, y, L, f=1, l=62):
-    split(c, x, y, 20 if L < 2 else l, L, f=f)
-    if L > 2: split(c, x + 6 * f, y - 3, l * .62, 2, f=f, seed=8, slope=-.34); split(c, x + 4 * f, y + 3, l * .5, 2, f=f, seed=11, slope=.36)
+    F = ahead(c, 50 if L > 1 else 58); strike(c, F, 1.5, f, 3.4); splits(c, me.x + 34 * f, me.y + 2, L, f, wreck, F); clods(c, me.x + 38 * f, me.y + 2, 18 + 4 * L, 3 + L, 1. + .1 * L); c.thud(me.x + 36 * f, me.y, 1.2 + .2 * L); c.jolt = 3 + L; c.stop = 1 + (L > 1)
+    [g.wreck(1.8, wreck, f) for g in F] if wreck else None; yield from hold_(me, 6)
+RUN = ([(0, 0, 0, 16, 0.)], [(0, 0, 0, 44, 0.)], [(0, 0, 0, 32, 0.), (4, 30, -4, 28, -.24), (9, 27, 4, 30, .26)])      # when, where it begins, how long, whither: at 3 it forks, one after the other
+def splits(c, x, y, L, f=1, wreck=0, hit=()):       # the gap runs, and whom it reaches is thrown off it to the side it is not on
+    hit = set(hit)
+    def one(n, a, b, l, sl, i):
+        yield from wait(n); x0, y0 = x + a * f, y + b; split(c, x0, y0, l, L, f=f, seed=(4, 8, 11)[i], slope=sl)
+        for k in range(round(l / 7) + 1):
+            for g in c.foes:
+                u = (g.x - x0) * f
+                if not g.hidden and g not in hit and -6 < u < min(l + 6, 7 * k + 9) and abs(g.y - y0 - sl * u) < 9: hit.add(g); strike(c, [g], 1.3, f, 3.4, wreck if g.hits and not g.big else 0); g.vx = .5 * f; g.vy = (-.25, -.3, .3)[i]
+            yield
+    [c.each.append(run_(one(*q, i))) for i, q in enumerate(RUN[L - 1])]
 def a_walk(c, me, L, n=3, go=12, wreck=0):          # held: he goes on his fists, each step a blow
     f = me.f; up_ = W_((-86, 15, -14, 24), (-126, 38, -152, 27), (-14, 16, 58, 25), (-96, 37, -120, 27), chest=(1, -1), head=(1, -2), hip=(0, 1), tail=.4, fn=(3, 4)); dn = W_((-18, 16, 50, 27), (-100, 38, -126, 27), (-30, 15, 70, 23), (-104, 37, -126, 27), chest=(4, 3), head=(3, 2), hip=(2, -1), tail=.8, grin=1)
     flip = lambda q: {**q, 'wa': q['va'], 'wf': q['vf'], 'va': q['wa'], 'vf': q['wf'], 'fn': q.get('ff', (0, 0)), 'ff': q.get('fn', (0, 0))}
     for i in range(n):
         g = flip if i % 2 else dict; yield from me.play(Key(g(up_), 6, go=go * .4, how='both')); yield from swing(me, Key(g(dn), 2, go=go * .6, how='into'))
-        x = me.x + 38 * f; last = i == n - 1; strike(c, ahead(c, 58), 1.2 + .3 * last, f, 2.6, wreck if last else 0); clods(c, x, me.y + (1 if i % 2 == 0 else -3), 16, 4, .8, i + 2); split(c, x - 4 * f, me.y + (2 if i % 2 == 0 else -4), 20 + 6 * i, 2, f=f, seed=5 + i, slope=.2 if i % 2 == 0 else -.2)
-        c.thud(x, me.y, 1.2); c.jolt = 3 + i; yield from hold_(me, 3 + 3 * last)
+        x = me.x + 38 * f; last = i == n - 1; F = ahead(c, 47); [strike(c, [g], 1.5, f, 2.6, 0 if g.big and not last else wreck) for g in F]; clods(c, x, me.y + (1 if i % 2 == 0 else -3), 17, 3, .9, i + 2); split(c, x + 2 * f, me.y + (3 if i % 2 == 0 else -4), 13, 1, 20, f, 5 + i, .2 if i % 2 == 0 else -.2)
+        c.thud(x, me.y, 1.2); c.jolt = 3 + i; yield from hold_(me, 3 + last)
 def a_wing(c, me, s, f, wreck=0, reach=24):         # up there: one wing comes down out of the sky where the shadow is, for a few frames he is in the view
     strip.tap('light'); me.dir = 'right' if f > 0 else 'left'; me.calm = False; me.hidden = False; K = sky.POSES['a_sky']; me.shadow_ = False; me.x, me.y = s.x, s.y; me.m = {**me.rest, **K[0], 'lift': 120., 'tilt': 40.}
     yield from me.play(Key({**K[1], 'lift': 50, 'tilt': 22.}, 3, how='into')); yield from swing(me, Key({**K[2], 'lift': 26, 'tilt': 0.}, 2, how='into'))
     x = s.x + 26 * f; strike(c, near(c, x, s.y, reach, 12), 1.3, f, 1.6, wreck); clods(c, x, s.y + 2, 16, 5, .9); c.thud(x, s.y, 1.2); split(c, x - 2 * f, s.y + 3, 24, 1, f=f); c.jolt = 3; yield from hold_(me, 3)
     yield from me.play(Key({**K[3], 'tilt': -14.}, 4), Key({**K[4], 'lift': 100, 'tilt': -30.}, 4, how='into'), Key({**K[4], 'lift': 165, 'tilt': -30.}, 2)); me.hidden = True
 def a_drop(c, me, s, L, dir='right', wreck=4, long=0):     # he lands beside them, both fists ahead
-    yield from s.fall(LAND_A, dir=dir); f = me.f; F = ahead(c, 56 + long, 18, 14); strike(c, F, 1.7, None, 3.6, wreck); sky.fall(c, s.x, s.y, 'a', L, 0 if f > 0 else 180); c.stop = 2 + (L > 1)
-    if L > 2: splits(c, s.x + 40 * f, s.y + 3, L, f, 50); split(c, s.x - 24 * f, s.y + 2, 26, 2, f=-f, seed=9)
+    yield from s.fall(LAND_A, dir=dir); f = me.f; F = ahead(c, 56 + long, 18, 14); [strike(c, [g], 1.7, None, 3.6, 0 if g.big and L > 2 else wreck) for g in F]; sky.fall(c, s.x, s.y, 'a', L, 0 if f > 0 else 180); c.stop = 2 + (L > 1)
+    if L > 2: splits(c, s.x + 40 * f, s.y + 3, L, f, 0, F)
     yield from hold_(me, 6)
+def bitten(c, me, foe): me.struck(1 if foe.x < me.x else -1, 1.2); foe.vx = -2.4 if foe.x < me.x else 2.4; foe.stunned = 5      # one gets through: he takes it
 def gather(F, at): [setattr(f, 'way', q) for f, q in zip(F, at)]
 @scene(1, 2, 3)
 def a_light(L):
-    c, me = start(L, 'a', (62, 58, 46)[L - 1]); A, B, C = Foe(c, 104, 126), Foe(c, 122, 131), Foe(c, 138, 124, big=True); D = [Foe(c, 158, 121), Foe(c, 172, 129)] if L > 2 else []
+    c, me = start(L, 'a', (62, 58, 46)[L - 1]); A, B, C = Foe(c, 104, 126), Foe(c, 122, 131), Foe(c, 138, 124, big=True); D = [Foe(c, 184, 128)] if L > 2 else []
     def g():
-        strip.say('they come'); yield from enter(c, A, B, C, *D, n=24); strip.tap('light'); strip.say('light: the near wing strikes across'); gather((A, B, C), ((me.x + 44, 126), (me.x + 60, 131), (me.x + 74, 124))); yield from a_fist(c, me)
+        strip.say('they come'); yield from enter(c, A, B, C, *D, n=24); strip.tap('light'); strip.say('light: the near wing strikes across'); gather((A, B, C), ((me.x + 44, 126), (me.x + 60, 131), (me.x + (74 if L < 3 else 88), 124))); yield from a_fist(c, me, 1.1, 3 if L > 2 else 0)
         if L > 1: strip.tap('light'); strip.say('the far one comes down flat like a paddle'); yield from a_paddle(c, me, L)
         if L < 3: strip.tap('light'); strip.say('then both fists' + (': the turf splits' if L > 1 else ' at once')); yield from a_slabs(c, me, L, wreck=4); yield from over(c, me, 62 if L < 2 else 58); return
-        strip.press('light'); strip.say('then both fists, and he keeps it held'); yield from a_slabs(c, me, L, 8); strip.say('he goes on his fists: each step a blow'); gather((A, B, C, *D), ((120, 126), (138, 130), (146, 124), (158, 121), (166, 129))); yield from a_walk(c, me, L, 3, 12, 4); strip.let('light'); yield from over(c, me, 46)
+        strip.press('light'); strip.say('then both fists, and he keeps it held'); D[0].way = (152, 129); D[0].speed = 1.1; yield from a_slabs(c, me, L, 8, 3); strip.say('he goes on his fists: each step a blow'); D[0].way = (114, 128); D[0].speed = 2.2; C.way = (142, 123); C.speed = 1.; yield from a_walk(c, me, L, 3, 14, 3); strip.let('light'); yield from over(c, me, 46, left=30)
     return film(c, g(), 230)
 @scene(1, 2, 3)
 def a_heavy(L):
     x0 = (66, 104, 88)[L - 1]; c, me = start(L, 'a', x0, 124); s = Up(c, me)
-    F = [lambda: [Foe(c, 118, 121), Foe(c, 138, 127)], lambda: [Foe(c, 52, 121), Foe(c, 36, 127), Foe(c, 150, 125, big=True)], lambda: [Foe(c, 40, 120), Foe(c, 24, 126), Foe(c, 132, 119), Foe(c, 150, 129), Foe(c, 166, 124, big=True)]][L - 1]()
+    F = [lambda: [Foe(c, 118, 121), Foe(c, 138, 127)], lambda: [Foe(c, 52, 121), Foe(c, 36, 127), Foe(c, 150, 125, big=True)], lambda: [Foe(c, 48, 120), Foe(c, 34, 126), Foe(c, 132, 119), Foe(c, 150, 129), Foe(c, 166, 124, big=True)]][L - 1]()
     def g():
         yield from enter(c, *F, n=24); yield from s.rise(); look_about(F, c); strip.say('nobody there. only his shadow')
         if L < 2:
@@ -144,9 +166,22 @@ def a_heavy(L):
         yield from s.gone(12, -4); strip.say('it goes where he is steered'); yield from s.steer(76, 122, 18, fray=.12); strip.say('light up there: a wing comes down'); yield from a_wing(c, me, s, -1, 4)
         strip.say('it cost him breath: the shadow frays'); L > 2 and gather(F[2:], ((122, 119), (138, 129), (154, 124))); yield from s.steer(*((106, 125) if L < 3 else (74, 124)), 22 if L < 3 else 14, fray=.46)
         strip.say('let go: he drops where it lies'); yield from a_drop(c, me, s, L, wreck=4 if L < 3 else 0)
-        if L > 2: strip.press('light'); strip.say('and on, on his fists'); yield from a_walk(c, me, L, 3, 14, 4); strip.let('light')
+        if L > 2: strip.press('light'); strip.say('and on, on his fists'); gather(F[2:], ((126, 121), (140, 128), (154, 124))); yield from a_walk(c, me, L, 3, 14, 3); strip.let('light')
         yield from over(c, me, x0, 124)
     return film(c, g(), 230)
+FLOP = [W_((-152, 14, -112, 17), (-124, 36, -160, 26), (-34, 14, -64, 17), (-50, 36, -14, 26), fly=1, chest=(-1, 2), head=(-3, 8), hn=(3, 4), hf=(4, 2), fn=(2, 5), ff=(4, 3), tail=-.6),       # nothing carries him: belly first, a wing blown up on either side
+        W_((-146, 15, 172, 17), (-184, 38, -200, 30), (-112, 14, -52, 17), (-22, 34, 14, 26), chest=(3, 8), head=(9, 8), hip=(0, 6), tail=-.7)]                                               # and he lies: neck out along the grass, one wing flat behind him, the other fell open over his back
+@scene(1)
+def a_rule(L):                                      # the breath is out: the shadow is eaten from its tips, he falls though the key is still down
+    c, me = start(L, 'a', 84, 124); s = Up(c, me); F = [Foe(c, 132, 121), Foe(c, 150, 128)]
+    def g():
+        yield from enter(c, *F, n=16); yield from s.rise('heavy held: up'); look_about(F, c); yield from s.gone(6, -4); strip.say('up there he has no bar: watch his shadow'); yield from s.steer(44, 114, 16, fray=.3); yield from s.steer(66, 128, 14, fray=.62)
+        strip.say('its wings go first. then nothing is left'); gather(F, ((126, 120), (142, 128))); yield from s.steer(84, 124, 14, fray=1.); h = 122
+        s.on = False; strip.say('out of breath: he falls, let go or not'); me.x, me.y = 84, 124; me.dir = 'right'; me.calm = False; me.shadow_ = False; me.hidden = False; n = 6
+        for i in range(n): u = (i + 1) / n; q = 9 * math.sin(i * 2.2); me.m = {**me.rest, **FLOP[0], 'wf': (-124 - q, 36, -160 + q, 26), 'vf': (-50 + q, 36, -14 - q, 26), 'lift': h * (1 - u ** 1.6), 'tilt': (-26, -16, -4, 8, 14, 8)[i]}; yield
+        me.m = {**me.rest, **FLOP[1]}; me.shadow_ = True; clods(c, 84, 124, 22, 5, .8); brush(c, 84, 124, 30, 1); c.thud(84, 124, 1.6); c.jolt = 4; c.stop = 2; F[0].way = (112, 122); F[0].speed = 1.6; yield from wait(3); strip.let('heavy'); yield from wait(8)
+        strip.say('and lies open for half a second'); bitten(c, me, F[0]); c.hit_t = c.t; yield from wait(8); yield from me.play(Key(W_((-140, 14, 60, 22), (-119, 38, -142, 25), chest=(1, 4), head=(4, 8), hip=(0, 2), tail=-.3), 6, how='both'), Key({}, 6, how='both')); yield from over(c, me, 84, 124, left=36, ease=1)
+    return film(c, g(), 150)
 # b ---------------------------------------------------------------------------------------------------
 FAR = lambda q, k: {**q, 'wa': k['wa'], 'wf': k['wf'], 'va': q['wa'], 'vf': q['wf']}
 def b_near(c, me, L, hard=1.3, wreck=0):
@@ -265,9 +300,18 @@ def rain(c, me, s, Q, F, at, far):                  # two at a time out of the c
     for i, (dx, dy) in enumerate(at):
         foe = min((f for f in F if not f.hidden), key=lambda f: abs(f.x - s.x - dx) + abs(f.y - s.y - dy), default=None); on = foe and i % 2 == 0 and abs(foe.x - s.x - dx) < 14
         loose(c, me, Q, i // 2 * 3, round(s.x + dx), round(s.y + dy), foe=foe if on else None, up=far.h - 6, frm=(s.x + dx * .3, s.y + dy))
-def c_drop(c, me, s, L, far, dir='right'):          # he lands beside them; what stands on him stands up
-    yield from far.come(); me.short = [4, 4]; land = W_((-60, 13, -40, 14), (-120, 34, -92, 32, -60, 24), (-140, 12, -160, 12), (-176, 30, -200, 26, -226, 20), stand=1., chest=(2, 6), head=(2, 4), hip=(1, 5), tail=1, grin=1)
-    yield from s.fall(land, high=78, n=5, dir=dir); G = near(c, s.x, s.y, 22, 14); strike(c, G, 1.4, up=3); print_(c, s.x, s.y, 'c', L, 66, head=0 if me.f > 0 else 180); clods(c, s.x, s.y, 26, 5, 1.1); c.thud(s.x, s.y, 1.8); c.jolt = 5; c.stop = 3; yield from hold_(me, 5)
+UP_C = W_((-122, 12, -104, 13), (-126, 34, -146, 32, -166, 24), (-104, 13, -80, 14), (-96, 33, -72, 30, -50, 22), stand=1., chest=(1, 4), head=(1, 1), hip=(0, 4), tail=.3, grin=1)
+DOWN_C = W_((-128, 16, -192, 17), (-220, 34, -244, 30, -268, 22), (-50, 16, 8, 17), (38, 36, 60, 31, 82, 23), stand=1., chest=(3, 5), head=(3, 2), hip=(1, 5), tail=1, grin=1)
+RISE_C = [Key({**DOWN_C, 'wa': (-122, 16, -178, 17), 'wf': (-214, 34, -240, 30, -264, 22), 'va': (-58, 16, -4, 17), 'vf': (32, 36, 56, 31, 80, 23), 'chest': (0, 1), 'head': (-1, -2), 'hip': (0, 2), 'tail': .4}, 9, how='both'),
+          Key(W_((-120, 14, -140, 15), (-166, 36, -190, 32, -214, 24), (-72, 14, -40, 15), (-20, 35, 6, 31, 34, 23), stand=1., chest=(-3, -5), head=(-2, -7), hip=(-1, 0), tail=.7, grin=1), 8, how='both')]      # he stands up over them, breast and head first, the wings come out of the turf
+def c_drop(c, me, s, L, far, dir='right'):          # he lands beside them, both wings go down flat to both sides
+    yield from far.come(); me.short = [4, 4]; yield from s.fall(UP_C, high=78, n=5, dir=dir); f = me.f; clods(c, s.x, s.y, 14, 3, .7, 5); c.thud(s.x, s.y, .9); c.jolt = 2; yield
+    yield from swing(me, Key(DOWN_C, 2, how='into')); G = near(c, s.x, s.y, 46, 14); strike(c, G, .5, up=1.6); print_(c, s.x, s.y, 'c', L, 60, head=0 if f > 0 else 180); brush(c, s.x, s.y, 46, L)
+    for q in (-1, 1): clods(c, s.x + 36 * q, s.y + 2, 12, 2 + L // 2, .9, 4 + q)
+    c.thud(s.x, s.y, 1.8); c.jolt = 5; c.stop = 3; yield from hold_(me, 5)
+def c_rise(c, me, Q, *a, **k):                      # they burst while he gets up
+    b, r_ = c_burst(c, me, Q, *a, **k), me.play(*RISE_C); go = [b, r_]
+    while go: go = [g for g in go if next(g, go) is not go]; yield
 def c_coat(c, me, n=20):                            # held: wings shut before him, the whole coat up: who touches it is stuck
     yield from me.play(Key(W_((-150, 12, -26, 12), (-172, 27, -188, 24, -206, 18), (-118, 12, -48, 13), (-128, 25, -150, 24, -172, 19), stand=1., chest=(-1, 4), head=(-2, 4), hip=(0, 3), tail=.2, grin=1), 6, how='both')); me.short = [0, 0]
     for i in range(n):
@@ -297,13 +341,13 @@ def c_heavy(L):
         if L < 2: strip.tap('light'); strip.say('first a light: two quills stick'); [setattr(f, 'speed', .5) for f in F]; gather(F, ((108, 119), (124, 127))); yield from c_snap(c, me, Q, (F[0], (104, 128)))
         yield from s.rise('heavy held: off the ground'); look_about(F, c); strip.say('gone. then a black cross, far up'); yield from s.gone(8); far.on = True
         if L < 2:
-            yield from s.steer(48, 114, 14); yield from s.steer(76, 122, 14, fray=.12); strip.say('let go: beside them, and both burst'); yield from c_drop(c, me, s, L, far); yield from c_burst(c, me, Q, gap=3)
+            gather(F[1:], ((108, 129),)); yield from s.steer(48, 114, 14); yield from s.steer(68, 122, 14, fray=.12); strip.say('let go: beside them, and both burst'); yield from c_drop(c, me, s, L, far); yield from c_rise(c, me, Q, gap=3)
         elif L < 3:
             gather(F, ((128, 118), (142, 126), (156, 119))); yield from s.steer(136, 121, 20, fray=.1); strip.say('light up there: quills rain about his shadow'); rain(c, me, s, Q, F, ((-10, -4), (8, 6), (6, 5), (-24, 8)), far); yield from s.steer(140, 121, 13, fray=.2)
-            rain(c, me, s, Q, F, ((16, -3), (-8, -7), (-10, 1), (24, 9)), far); yield from s.steer(140, 121, 13, fray=.3); yield from s.steer(100, 122, 12, fray=.4); strip.say('let go: he lands beside them, one by one they burst'); yield from c_drop(c, me, s, L, far); yield from c_burst(c, me, Q)
+            rain(c, me, s, Q, F, ((16, -3), (-8, -7), (-10, 1), (24, 9)), far); yield from s.steer(140, 121, 13, fray=.3); yield from s.steer(100, 122, 12, fray=.4); strip.say('let go: he lands beside them, one by one they burst'); yield from c_drop(c, me, s, L, far); yield from c_rise(c, me, Q)
         else:
             gather(F, ((60, 118), (44, 126), (136, 118), (150, 127), (164, 120))); yield from s.steer(54, 121, 14, fray=.1); strip.say('light up there: quills rain, here and there'); rain(c, me, s, Q, F, ((6, -3), (-14, 8), (-10, 5), (14, 6)), far); yield from s.steer(58, 121, 10, fray=.16)
             yield from s.steer(146, 121, 18, fray=.24); rain(c, me, s, Q, F, ((-10, -3), (12, 8), (4, 6), (-20, 7), (18, -1), (-4, -8)), far); yield from s.steer(146, 121, 14, fray=.34); yield from s.steer(100, 122, 12, fray=.42)
-            strip.say('let go: he lands between, both sides burst'); yield from c_drop(c, me, s, L, far); yield from c_burst(c, me, Q, 90, gap=1)
-        yield from hold_(me, 3); c_under(Q, c); yield from over(c, me, x0, 122)
+            strip.say('let go: he lands between, both sides burst'); yield from c_drop(c, me, s, L, far); yield from c_rise(c, me, Q, 90, gap=1)
+        c_under(Q, c); yield from over(c, me, x0, 122, left=30, ease=9)
     return film(c, g(), 230)

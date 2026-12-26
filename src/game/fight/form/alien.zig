@@ -1,0 +1,23 @@
+//! the alien's weapons: the class each fights as and their files, the one in hand sets his body
+
+const std = @import("std");
+const combat = @import("../combat.zig");
+const held_sets = @import("held_sets.zig");
+const alien_arms = @import("alien/arms.zig");
+
+/// the weapons he changes between; arms: Red Arms
+pub const Set = enum { arms };
+pub const Held = held_sets.Held(Set, .arms, weapon_of);
+pub const Levels = held_sets.Levels(Set);
+pub const set_of = Held.id_of;
+
+pub fn weapon_of(set: Set) combat.Weapon {
+    return switch (set) {
+        .arms => .redarms,
+    };
+}
+
+/// a weapon's file besides its class: pressed, moves_on, pose (what he shows and starts)
+pub const files = std.EnumArray(Set, type).init(.{
+    .arms = alien_arms,
+});

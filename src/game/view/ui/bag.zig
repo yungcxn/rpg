@@ -22,9 +22,9 @@ const cell = @import("engine:sheet/cell.zig");
 const lift_px = 4;
 const shadow_dy = 14;
 const cursor_gap = 2;
-const bag_mark_dy = 18;
+const bag_mark_dy = 17;
 const bag_mark_dx = 6;
-const bag_rule_dy = 6;
+const bag_rule_dy = 4;
 
 pub fn draw(out: []layout.Sprite, game: *const Game, view: [2]f32) usize {
     const bag_window = &game.ui.bag;
@@ -61,7 +61,8 @@ pub fn draw(out: []layout.Sprite, game: *const Game, view: [2]f32) usize {
     const bag_state = &game.windows.bag;
     const cursor = &game.ui.cursor;
     const skilltree = &game.skilltree;
-    const laid = Bag.lay_out(inventory);
+    var laid: [Bag.places]Bag.Laid = undefined;
+    Bag.lay_out(inventory, &laid);
     for (0..Bag.places) |i| {
         const place: u8 = @intCast(i);
         const row = Bag.row_of(place);

@@ -74,6 +74,7 @@ const kind_files = std.EnumArray(entity_mob.Kind, type).init(.{
     .cursed = @import("mob/cursed.zig"),
     .mecha = @import("mob/mecha.zig"),
     .cowboy = @import("mob/cowboy.zig"),
+    .gargoyle = @import("mob/gargoyle.zig"),
 });
 
 pub const eye = eye: {
@@ -480,7 +481,9 @@ pub fn eye_light(
         if (snow or flash) break :color daylight.by_night(lamp_color, sun);
         if (watching) break :color daylight.by_night(eye_color, sun);
         if (winding and !mobs.strike(i).parry) break :color snow_color;
-        break :color eye_color;
+        // by day a warm light is a mesh of red dots: the grass goes a step brighter instead
+        const warm = daylight.by_night(eye_color, sun);
+        break :color if (warm == 0) layout.raises else warm;
     };
     if (color == 0) return null;
 
@@ -491,6 +494,17 @@ pub fn eye_light(
         .color = color,
         .height = at[2],
     };
+}
+
+test "a wind up he can parry: by day it lifts the grass, by night its red eye lights it" {
+    const t = std.testing;
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, 40);
+    game.mobs.state[0] = .windup;
+    try t.expect(game.mobs.strike(0).parry);
+    for ([_][3]f32{ .{ 1, 1, 1 }, .{ 0, 0, 0 } }, [_]u32{ layout.raises, eye_color }) |sun, color| {
+        try t.expectEqual(color, eye_light(&game.mobs, &game.statuses, sun, 0).?.color);
+    }
 }
 
 test "the mob tops from the ink blob match a scan of every frame's pixels" {

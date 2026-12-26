@@ -6,7 +6,7 @@ const Env = @import("Env.zig");
 const load_light = @import("cyborg_drawn").load_light;
 const Canvas = @import("Canvas.zig");
 const FormStrip = @import("Strip.zig");
-const Rig = @import("Rig.zig");
+const FormRig = @import("Rig.zig");
 const form_fx = @import("fx.zig");
 const top_shot = @import("cannon/top_shot.zig");
 const charge = @import("cannon/charge.zig");
@@ -23,7 +23,7 @@ pub const prism = load_light.prism;
 
 pub fn aura_of(
     canvas: Canvas,
-    rig: Rig,
+    rig: FormRig,
     frame: usize,
     cx: f64,
     gy: f64,

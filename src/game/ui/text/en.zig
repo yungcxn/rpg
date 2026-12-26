@@ -35,6 +35,10 @@ pub const strings: Strings = .{
             .name = "Salt-ring",
             .about = "Worn: change into the pirate.",
         },
+        .star_ring = .{
+            .name = "Star-ring",
+            .about = "Worn: change into the alien.",
+        },
         .thunder_scroll = .{
             .name = "A Billion Volt",
             .about = "In hand: forked bolts; hold heavy, a strike.",
@@ -639,6 +643,10 @@ pub const strings: Strings = .{
                 "Nurse said the drowned captain only comes for liars. I never lied. " ++
                     "_Well._ Once.",
             } },
+            .alien = .{ .who = "Princess", .said = &.{
+                "You came about the dish, didn't you? It listened for you _so_ long. " ++
+                    "Nobody stayed to say hello.",
+            } },
         }),
         .vending = .init(.{
             .human = .{ .who = "Machine", .said = &.{"*Clunk...* sold out."} },
@@ -648,6 +656,7 @@ pub const strings: Strings = .{
             } },
             .vampire = null,
             .pirate = null,
+            .alien = null,
         }),
     }),
     .controls = .{

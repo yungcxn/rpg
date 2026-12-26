@@ -135,7 +135,7 @@ pub fn flip_pose(ticks: u8) Pose {
 }
 
 pub const Hud = struct {
-    counts: std.enums.EnumArray(game_item.Id, u8) = .initFill(0),
+    counts: std.enums.EnumArray(game_item.Id, u16) = .initFill(0),
     fill: u8 = unseen,
     trail: u8 = 0,
     bar_max: u16 = 0,
@@ -147,7 +147,7 @@ pub const Hud = struct {
     heart: u8 = 0,
     heart_t: u8 = long_ago,
     toast_item: game_item.Id = .lantern,
-    toast_n: u8 = 0,
+    toast_n: u16 = 0,
     toast_t: u8 = long_ago,
     weapon: ?combat.Weapon = null,
     old_weapon: combat.Weapon = .hedgecutter,
@@ -191,13 +191,13 @@ pub const Hud = struct {
         self.health = health;
     }
 
-    pub fn stock(self: *Hud, id: game_item.Id, count: u8) void {
+    pub fn stock(self: *Hud, id: game_item.Id, count: u16) void {
         const was = self.counts.get(id);
         if (count > was) self.got(id, count - was);
         self.counts.set(id, count);
     }
 
-    pub fn got(self: *Hud, id: game_item.Id, count: u8) void {
+    pub fn got(self: *Hud, id: game_item.Id, count: u16) void {
         if (self.toast_t < toast_ticks and self.toast_item == id) {
             self.toast_n +|= count;
             self.toast_t = @min(self.toast_t, toast_in);
@@ -413,7 +413,7 @@ test "hearts: a lost half marks its heart; the toast slides in, holds, slides ou
     for (0..toast_in) |_| hud.step_toast();
     try t.expectEqual(@as(?u32, 0), hud.toast_out_px(40));
     hud.got(.apple, 2);
-    try t.expectEqual(@as(u8, 3), hud.toast_n);
+    try t.expectEqual(3, hud.toast_n);
     for (0..toast_ticks) |_| hud.step_toast();
     try t.expectEqual(@as(?u32, null), hud.toast_out_px(40));
 }

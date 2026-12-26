@@ -238,7 +238,7 @@ fn take_hold(self: *Wellchain, scene: Scene) void {
             };
         },
         .dummy => if (scene.swing.landed) .leap else return,
-        .object => |i| if (game_overworld.built.obj_kind[i] == .rock) .leap else into: {
+        .object => |i| if (!is_pot(i)) .leap else into: {
             if (!fling_pot(scene, i)) return;
             break :into .reel;
         },
@@ -249,6 +249,11 @@ fn take_hold(self: *Wellchain, scene: Scene) void {
     scene.play_at(.wellchain_hook, hold.middle(scene.mobs)[0]);
     const feet_x = scene.player.feet_middle()[0];
     scene.play_at(if (into == .reel) .wellchain_reel else .wellchain_leap, feet_x);
+}
+
+// a rock and a statue hold, he goes to them
+fn is_pot(i: u16) bool {
+    return game_overworld.built.obj_kind[i] == .pot;
 }
 
 // the hooked pot flies off its tile to break at the feet over the reel: a timed arc's move

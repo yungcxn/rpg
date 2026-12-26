@@ -4,7 +4,7 @@ const FormStrip = @import("../Strip.zig");
 const cyborg_ideas = @import("../cyborg_ideas.zig");
 const cast = @import("change/cast.zig");
 const turned = @import("change/turned.zig");
-const called = @import("change/called.zig");
+const cyborg_arsenal_change_called = @import("change/called.zig");
 
 pub const poses: []const []const u8 = &.{
     "ch_cast", "bare_ch_cast", "arm_ch_cast",
@@ -16,5 +16,5 @@ pub const poses: []const []const u8 = &.{
 pub const strips: []const FormStrip = &.{
     cyborg_ideas.strip("ch_strip_cast", cast.draw),
     cyborg_ideas.strip("ch_strip_turned", turned.draw),
-    cyborg_ideas.strip("ch_strip_called", called.draw),
+    cyborg_ideas.strip("ch_strip_called", cyborg_arsenal_change_called.draw),
 };

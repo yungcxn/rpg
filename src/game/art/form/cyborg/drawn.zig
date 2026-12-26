@@ -41,7 +41,7 @@ pub const hull = @import("rockets/hull.zig");
 pub const Loom = @import("rockets/Loom.zig");
 pub const cloth = @import("umbrella/cloth.zig");
 pub const face = @import("umbrella/face.zig");
-pub const glow = @import("umbrella/glow.zig");
+pub const umbrella_glow = @import("umbrella/glow.zig");
 pub const flower = @import("umbrella/flower.zig");
 pub const great = @import("umbrella/great.zig");
 pub const caught = @import("umbrella/caught.zig");
@@ -73,7 +73,13 @@ pub const impact = @import("saber/impact.zig");
 pub const splinters = @import("saber/splinters.zig");
 pub const needle = @import("saber/needle.zig");
 pub const rim_sparks = @import("saber/rim_sparks.zig");
-pub const arms = struct {
+pub const change = struct {
+    pub const called = @import("change/called.zig");
+    pub const poses = @import("change.zig").poses;
+};
+/// a file each png of assets/cyborg
+pub const bodies = struct {
+    pub const change = @import("change.zig");
     pub const saber = @import("saber.zig");
     pub const buster = @import("buster.zig");
     pub const punch = @import("punch.zig");

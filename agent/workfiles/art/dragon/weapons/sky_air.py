@@ -24,6 +24,7 @@ def shade(set_, size, head=0., beat=0., fray=0., t=0, dark=True, seed=0):
     for (x, y), d in rim.items():
         aside = abs(-x * sa + y / FLAT * ca) / size; n = soft(x * .8 + seed + 40, y * 1.3 - t * .3 * (fray > 0), 3); k = max(0, (aside - 15) / 38)
         if fray and k and n < fray * (.12 + .95 * k) - d * .05 and (x * ca + y / FLAT * sa) / size < 13 - aside * .5: continue      # the bone at the fore edge holds longest
+        if fray > .7 and n < (fray - .7) / .3 * 1.02 - d * .05: continue                                                                                          # and at the very end the body goes too
         o[x + (round(w * math.sin(t * 1.9 + y * .9)) if k else 0), y] = 'n' if dark and (d > 0 or fray < .2 or not k) else 'g'
     if fray > .15:                                  # rags torn off its tips, left behind
         for i in range(round(3 + 6 * fray)):
@@ -60,59 +61,55 @@ def flat_grass(c, x, y, R, life=60, seed=3, lean=0.):
     c.each.append(d); c.until = max(getattr(c, 'until', 0), t0 + life)
 def brush(c, x, y, R, lv, n=None):                  # umber dust before the front of a beat, to both sides, more behind
     for i in range(n or 4 + 2 * lv): s = -1 if i % 3 else 1; k = noise2(i, 4, lv); c.air.add(x + s * R * (.35 + .3 * k), y + (i % 4 - 1.5) * R * .1, 2 + 3 * k, 4 + R * .11 * (1 + k), 2 + R * .06, vx=s * R * (.035 + .03 * k), vup=.12, life=18 + 3 * (i % 5))
-def clods(c, x, y, R, n, power=1.0, seed=1):        # pieces of turf, green on top, wine beneath, no two alike; they fall and lie, then sink into the grass
+def clods(c, x, y, R, n, power=1.0, seed=1):        # pieces of turf, green on top, brown beneath, no two alike; they fall and lie, then sink into the grass
     t0 = c.t; C = []
     for i in range(n): a = math.tau * (i + .6 * noise2(i, 1, seed)) / n; C.append((math.cos(a), math.sin(a), R * (.5 + .5 * noise2(i, 2, seed)), (1 + 2.1 * noise2(i, 3, seed)) * power, (5, 1, 3, 1, 2, 4, 1)[(i + seed) % 7], noise2(i, 5, seed)))
     def d(sc, t):
         k = t - t0
         for ca, sa, r, v, z, w in C:
             air = 2 * v / .3; u = min(1, k / air); h = max(0, v * k - .15 * k * k) if k < air else 0
-            if k > min(46 + 20 * w, ends(c, t0, 99) - 6 * w): continue
+            if k > min(28 + 16 * w, ends(c, t0, 99) - 6 * w): continue
             X, Y = x + ca * r * (.55 + .75 * u), y + sa * r * ELL * (.55 + .75 * u); px = {}
             for i in range(-z, z + 1):
                 for j in range(-2, 3):
                     tip = i * (w - .5) * .9; e = j - tip * .5; top = -1 - (z > 3); low = 1 + (z > 2) * (noise2(i // 2, 1, round(w * 90)) > .4)
-                    if top <= e <= low and abs(i) + .8 * abs(e) <= z + .6: px[i, j] = 'g' if e < top + 1 else 'u' if e < top + 2 and i < 0 else 'w'
+                    if top <= e <= low and abs(i) + .8 * abs(e) <= z + .6: px[i, j] = 'g' if e < top + 1 else 'u' if e < low else 'w'
             h or sc.flat(Cell({(i, 1): 'g' for i in range(-z, z + 1)}), X, Y + 1); sc.put(Cell(ink(px) if z > 1 else px), X, Y, lift=h, shadow=h > 3, z=1 if sa > 0 else -1)
     c.each.append(d)
 # the drop --------------------------------------------------------------------------------------------
-def print_(c, x, y, set_, lv, life0=70, size=None, head=0., seed=2):
-    """what he leaves where he comes down: his own shape pressed into the turf, breast deepest, wing bones as gashes, the sod torn up along the far side; earth, no fire"""
-    t0 = c.t; z = size or (.56, .68, .8)[lv - 1]; big = shade(set_, z, head); D = {}
-    q = set(big); todo = [p for p in q if any((p[0] + i, p[1] + j) not in q for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))]; D = dict.fromkeys(todo, 0)
+def print_(c, x, y, set_, lv, life0=60, size=None, head=0., seed=2):
+    """what he leaves where he comes down: his own shape pressed into the turf, torn into rags with grass left between them: brown earth, dark only under its far lip and where his breast went in; it closes from its rim"""
+    t0 = c.t; z = size or (.56, .68, .8)[lv - 1]; q = {(a, math.floor(b * .62 + .5)) for a, b in shade(set_, z, head)}; D = {}; L = math.floor
+    todo = [p for p in q if any((p[0] + i, p[1] + j) not in q for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))]; D = dict.fromkeys(todo, 0)
     for p in todo:
         for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             n = p[0] + i, p[1] + j
             if n in q and n not in D: D[n] = D[p] + 1; todo.append(n)
-    px = {}; h = math.radians(head)
-    for (a, b), d in D.items():
-        r = math.hypot(a, b / FLAT) / (42 * z); n = soft(a + 20, b * 1.6, seed)
-        if n > 1.32 - r * .5 - (d < 1) * .12: continue
-        top = (a, b - 1) not in q or (a, b - 2) not in q; px[a, b] = 'k' if top or math.hypot((a + 3 * z) / 13, b / 5.5) < z * (.75 + .5 * n) else 'u' if (a, b + 1) not in q and n > .3 else 'w'
-    for (a, b) in list(px):                         # the far lip: sod turned up, its grass on top
-        if (a, b - 1) not in px and soft(a * .7, b, seed + 4) > .42: px[a, b - 1] = 'u'; px[a, b - 2] = 'g'
-    for i in range(2 + 2 * lv):                     # cracks out of it, forked, uneven
-        a = math.tau * (i + .75 * noise2(i, 1, seed)) / (2 + 2 * lv); r = 16 * z; l = (7 + 13 * noise2(i, 2, seed)) * (.4 + .3 * lv); X, Y = math.cos(a) * r, math.sin(a) * r * ELL
-        for j in range(round(l)):
-            a += (noise2(i, j, seed) - .5) * .9; X += math.cos(a); Y += math.sin(a) * ELL; p = round(X), round(Y); px.setdefault(p, 'k'); j < l * .5 and px.setdefault((p[0], p[1] + 1), 'w')
+    keep = {(a, b) for a, b in D if soft(a * .55 + 20, b * 1.5, seed) < 1.12 - math.hypot(a, b / ELL) / (42 * z) * .62 and soft(a * .9, b * 1.3, seed + 7) < .84 + .1 * D[a, b]}; px = {}
+    for a, b in keep:
+        deep = math.hypot((a + 3 * z + 3 * soft(b, 1, seed)) / 11, (b + .5) / 2.6) < z * (.7 + .5 * soft(a, b, seed)); px[a, b] = 'k' if deep and soft(a * .6, b, seed + 2) > .3 else 'w' if (a, b - 1) not in keep or deep or noise2(a // 3, b, seed) > .88 else 'g' if noise2(a // 2, b, seed + 1) > .62 else 'u'
+    for i in range(3 + 2 * lv):                     # dry earth: it is cracked across, and clods with their grass stand in it
+        a = noise2(i, 3, seed) * 60 * z - 30 * z; b = (noise2(i, 4, seed) - .5) * 24 * z; go = (noise2(i, 5, seed) - .5) * 1.4; w = 1 + round(2 * noise2(i, 6, seed))
+        for j in range(4 + round(5 * noise2(i, 7, seed))): p = math.floor(a + j), math.floor(b + j * go + 1.4 * noise2(j // 2, i, seed)); p in keep and px.__setitem__(p, 'k')
+        a, b = math.floor(noise2(i, 8, seed) * 64 * z - 34 * z), math.floor((noise2(i, 9, seed) - .5) * 26 * z)
+        if (a, b) in keep: [px.__setitem__((a + j, b + e), 'g' if e < 0 else 'l' if e < 1 and j < w else 'k') for j in range(w + 1) for e in (-1, 0, 1)]
+    for a, b in keep:                               # the near lip: sod pushed up, its grass on top
+        if (a, b + 1) not in keep and soft(a * .7, b, seed + 4) > .5: px[a, b + 1] = 'g'
+    for i in range(1 + 2 * lv):                     # cracks out of it, uneven
+        a = math.tau * (i + .75 * noise2(i, 1, seed)) / (1 + 2 * lv); r = 15 * z; l = (6 + 11 * noise2(i, 2, seed)) * (.4 + .3 * lv); X, Y = math.cos(a) * r, math.sin(a) * r * ELL
+        for j in range(round(l)): a += (noise2(i, j, seed) - .5) * .9; X += math.cos(a); Y += math.sin(a) * ELL; px.setdefault((round(X), round(Y)), 'k' if j < l * .6 else 'w')
+    deepest = max(D.values()) + 1
     def d(sc, t):
         k = t - t0; life = ends(c, t0, life0)
-        if k < life: sc.flat(Cell({p: v for p, v in px.items() if k > 2 or math.hypot(p[0], p[1] / ELL) < 14 * z * (k + 1)} if k < life - 24 else {p: v for p, v in px.items() if noise2(p[0] // 2, p[1], seed) > (k - life + 24) / 24}), x, y)
+        if k >= life: return
+        shut = max(0, (k - life + 30) / 30) * (deepest + 2); o = {}
+        for p, v in px.items():
+            if k <= 2 and math.hypot(p[0], p[1] / ELL) > 14 * z * (k + 1): continue
+            u = D.get(p, 0) + 2 * noise2(p[0] // 2, p[1], seed) - shut
+            if not shut or u > 1: o[p] = v
+            elif u > -.2 and noise2(p[0], p[1], 5) > .4: o[p] = 'g'
+        sc.flat(Cell(o), x, y)
     c.each.append(d); c.until = max(getattr(c, 'until', 0), t0 + life0)
-def rent(c, x, y, lv, high=120, n=5):               # the fall as the air shows it: rags of torn air left hanging where he went through, unlike in size, bent round him, each opens and goes from its upper end
-    t0 = c.t; J = random.Random(round(x) * 3 + lv); R_ = [(s * J.uniform(4, 13 + 2 * lv), high * h + J.uniform(-6, 6), J.uniform(10, 22) * z, J.uniform(3., 5.4), s, J.random()) for s, h, z in ((-1, .82, 1.2), (1, .7, .8), (-1, .5, .7), (1, .4, 1.3), (-1, .24, .9), (1, .14, .6))[:4 + lv]]
-    def d(sc, t):
-        k = t - t0; px = {}; at = high * (1 - EASE['into'](min(1, (k + 1) / n)))
-        if k > n + 8: return
-        for X, h, l, w, s, m in R_:
-            if h < at: continue
-            age = k - n * (1 - h / high) ** .6
-            for i in range(round(l)):
-                u = i / l; wd = w * math.sin(math.pi * min(1, u * 1.15 + .12)) * (1 - max(0, age) / 11); xx = X + s * 3.5 * math.sin(u * 2.6) + s * age * .3
-                for j in range(math.floor(-wd / 2 + .5), math.floor(wd / 2 + .5) + 1):
-                    if wd > .5 and soft(xx + j + 70, i * .7 + 9 * m, 5) > .1 + .06 * age + .42 * u: px[math.floor(xx + .5) + j, -round(h + i)] = 'W' if j == 0 and u < .45 and age < 4 else 'y' if u < .7 else 'g'
-        sc.put(Cell({p: v for p, v in px.items() if p[1] < 0}, True), x, y, shadow=False, z=-1)
-    c.each.append(d)
 def above(set_, size, head, beat, lv):              # himself far up, seen from under: a black body, his long tail, wine leather between black fingers
     q = shade(set_, size, head, beat); h = math.radians(head); ca, sa = math.cos(h), math.sin(h); o = {}; F = [p for p in OUT[set_] if p[1] > 28]
     lines = {r for x, y in F for s in (1, -1) for r in line_(*[((a * ca - b * sa) * size, (a * sa + b * ca) * size * FLAT) for a, b in ((12, 13 * s), (x, y * s * (1 - .3 * abs(beat))))])}

@@ -11,8 +11,10 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   heavy by holding the light key, decided at the end of the light wind up; parry (timed, no
   guard) with a riposte; a hit cancels a swing; light 5 phase poses with crescent smears.
 - poise bars on robots and creatures (light chips, heavy and charged break, a broken bar
-  opens a riposte); riposte ~3x the class's heavy, not all hp; stamina stays: any
-  stamina above 0 starts a move; a charge let go on an empty bar comes out as the light.
+  opens a riposte); a wind up he can parry lights the ground: by night the eye's red, by day the
+  grass a step brighter (the user 2026-12-26; it was a mesh of red dots); riposte ~3x the class's
+  heavy, not all hp; stamina stays: any stamina above 0 starts a move; a charge let go on an empty
+  bar comes out as the light.
 - every weapon unique: a creative name, a small story, own specialties, never generic;
   the user picks names and stories (no polytheistic content). Named 2026-12-04: Hedgecutter
   (rusty sword), Bridgebreaker (great sword), Glowy (saber), Shepherd's Reach (spear),

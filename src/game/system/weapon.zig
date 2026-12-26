@@ -77,6 +77,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .anchor = @import("weapon/Anchor.zig"),
     .cutlass = none,
     .captain = none,
+    .redarms = @import("weapon/RedArms.zig"),
 });
 
 const weapons = std.enums.values(combat.Weapon);

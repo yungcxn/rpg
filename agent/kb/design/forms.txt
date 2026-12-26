@@ -430,20 +430,28 @@ design forms: the user's decisions on the forms (morphs)
   (free/gait.py, pictures picks/dragon-<move>-<facing>). His dodge is a small flight, no lunge and
   no roll: a low glide a hand above the grass (page dragon-flight, b), 74, 90, 106 px in 56, 58,
   62 ticks with the landing; the player's roll is 67 px in 27. Longer was too strong.
-  The dragon's weapons (the user 2026-12-26, page dragon-weapons; the plan with every reading and
-  the eleven weapons of round 2: plans/form-dragon.txt):
+  The dragon's weapons (the user 2026-12-26, pages dragon-weapons and dragon-weapons-2; what is
+  still open and how it is drawn: plans/form-dragon.txt). Ten weapons and himself:
   - himself: the seams: in, back and as the change of weapon (the shake). Settled.
-  - dust: The Mill as drawn; whoever the dust touched wears it for longer (the stack dusted) till
-    fire sets it off; the aura brown round his feet too. Two fires: as drawn, the light press anew.
-  - storm: Rubbed. The light never uses the clouds, it ends in the lightning out of the ground.
-    Clouds are a passive, as many as the level, they look for foes by themselves and strike with a
-    long cooldown; the heavy lets all strike at once; held to the end they gather before him for one
-    fat bolt with a big impact frame; they hang above the tallest mob. Real antlers, several looks.
-  - tail: The Crack, look and blows anew; light or heavy finds its foe by itself, never both.
-  - wings are two weapons: the whirlwind (wind as the element, fire storms allowed, blows anew) and
-    the flight (gone, then steered; only while held, costs stamina, letting go drops him).
-  - breath: the gullet's jaws, bigger, pure fire, no iron. Red clay is out, a volcano instead: only
-    the ground that rises stays, nothing on his paws. New: frost antlers, the paws, bite and leap.
+  - dust: The Mill with Low Tide round his feet, its rules as shown; the look at rest takes a little
+    from The Ground Lets Go, none of its play. Whoever the dust touched wears it (the stack dusted).
+  - whirlwind: Two Clubs, The Ruff and The Eye all stay, weapon and play exact; each gets an element
+    of its own in its wind and a stack that goes with it.
+  - tail: the look of Three Ends with a little fire; struck like a sword, where he looks: slashes,
+    no auto target anywhere.
+  - storm: Rubbed with The Stag's antlers, burnt a little by the lightning in blue and red. The
+    light never uses the clouds, it ends in the lightning out of the ground. Clouds are a passive,
+    as many as the level, look for foes by themselves, long cooldown; the heavy lets all strike at
+    once. The held heavy has no target: the clouds meet at a fixed distance ahead of him, the way he
+    looks, and the bolt falls on that shadow. They hang above the tallest mob.
+  - two fires: The Breaker, heavies as kept; the wave is raised by his claws, never by a tilt of the
+    head, and with the light held he flows along on it.
+  - frost antlers: They Grow, He Casts Them; good from the front, new from the side.
+  - flight: Only My Shadow with the wings of Loose Quills; embers and wind about him, no fire in the
+    blows. Only while held, costs stamina, letting go drops him.
+  - leap: The Falling Star, its light press anew.
+  - breath (pure fire) and magma: three new ideas each, new looks. Magma: more lava, one spits balls
+    of it, no stone and no crater on him. The paws are out.
 - bodies picked (the user 2026-12-23; pictures workfiles/art/picks/<morph>-body-*, sources
   workfiles/art/<morph>/bodies/): skeleton horse the flayed (open again
   since 2026-12-25); alien all four: the skirt, the shell, the pale grey, the deep with fins;
@@ -536,6 +544,8 @@ design forms: the user's decisions on the forms (morphs)
   and Colony a new body each; Lure the deep one made a lamp fish (q and a: same head and build, in
   yellow and dark blue, the lamps grown from his crest). The Husk is out. Their words:
   taste/alien.txt; the rules a weapon: plans/form-alien.txt.
+  His ring is the Star-ring; Red Arms goes into the game with stand-ins, his sounds, the ring's
+  picture and his change come as pages after it (the user 2026-12-26, q and a).
   The shell one's chameleon (q and a): his leap ends unseen, only outline and eyes drawn, foes run
   to where he leapt from; it holds as long as he walks slowly, no clock; running, a blow taken or
   his own blow ends it, and that one blow is the big one (a hole twice as large, from behind).
@@ -565,6 +575,11 @@ design forms: the user's decisions on the forms (morphs)
   2026-12-26, asked as possible or not): the look is the Lure's beast page 5 c, outline and eyes.
   "only the player himself" (q and a 2026-12-26): no mob, helper or thrown thing shows through.
   Imp's tail: the alien's own. Held heavy: the bird with the vulture in hand, else the row of all.
+  Decided on page 7 (the user 2026-12-26): the Star-ring's picture is Night in a stone; his change
+  is Reached For, for all seven bodies: a seam in the air behind him, the arms he is about to have
+  fetch him in, the ring hangs there alone, an arm takes it, he steps out; back: swallowed, the man
+  set down on his knee. Red Arms sounds as the singing flame: each limb a pipe, none in tune with
+  another, a deeper one for each size of the fire.
   Levels (the user 2026-12-25, q and a): one level a weapon, and the body it brings goes with it: 21
   looks as drawn, no body level apart as the werewolf has.
   Two of them live off the mobs: Shard strikes with the learnt mob's own mechanic, every kind;

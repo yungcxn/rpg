@@ -5,7 +5,7 @@ const palette = @import("palette");
 const art = @import("art");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
-const Rig = @import("Rig.zig");
+const FormRig = @import("Rig.zig");
 const FormStrip = @import("Strip.zig");
 const form_fx = @import("fx.zig");
 const vampire_drawn = @import("vampire_drawn");
@@ -28,7 +28,7 @@ pub const front_ground: f64 = 46;
 
 const float = form_fx.float;
 
-pub const crab_spec: Rig.Spec = .{
+pub const crab_spec: FormRig.Spec = .{
     .frame_w = 64,
     .center = 33,
     .ground = 27,
@@ -38,11 +38,11 @@ pub const crab_spec: Rig.Spec = .{
 
 /// the rigs a strip draws: the vampire's move and the crab's idle and hurt
 pub const Cast = struct {
-    vampire: Rig,
-    crab: Rig,
-    hurt: Rig,
-    walk: Rig,
-    jab: Rig,
+    vampire: FormRig,
+    crab: FormRig,
+    hurt: FormRig,
+    walk: FormRig,
+    jab: FormRig,
 
     pub fn load(env: Env, move: []const u8) !Cast {
         const name = try std.fmt.allocPrint(env.arena, "set_{s}", .{move});
@@ -249,7 +249,7 @@ pub fn fx_shadow(c: Canvas, cx: f64, gy: f64, half: f64) void {
 /// as a flat silhouette with an ink rim and red eyes (its shadow standing up)
 pub fn body_above(
     c: Canvas,
-    rig: Rig,
+    rig: FormRig,
     frame: usize,
     cx: f64,
     gy: f64,
@@ -384,7 +384,7 @@ const eye_reach_up: f64 = 3;
 /// (round 8: the glow drawn at the face mark stuck out of the head as a red bar: "the eyes
 /// look weird"): their pink turns a peach core, steady (round 4: "the eyes flicker weird"),
 /// no spark off them (round 9); none while a wing or the ground hides them
-pub fn eyes_flare(c: Canvas, rig: Rig, frame: usize, cx: f64, gy: f64) void {
+pub fn eyes_flare(c: Canvas, rig: FormRig, frame: usize, cx: f64, gy: f64) void {
     const face = rig.mark("face", frame, cx, gy);
     const rows = rig.frames[frame];
     const origin_x: f64 = @floatFromInt(art.Grid.half_even(cx - rig.spec.center));

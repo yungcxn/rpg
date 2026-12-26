@@ -69,7 +69,7 @@ def shape_coat(L):
     """the coat has no shape without him: he is laid black under it. 1 his head, 2 to the wings, 3 all of him; the lane it leaves"""
     c = Stage(); me = Leaper(c, -34, 84, L); me.calm = False; me.steps_ = False; me.m = {**gait.REST, **FLY}; me.coated = L; me.tail_ = (34, 70, 170)[L - 1]; lane = Lane(c, 86, L)
     def g():
-        for i in range(34): me.x += 7.4; me.m['lift'] = 9 + math.sin(i * .5); 0 < me.x < 214 and lane.to(me.x - 8); yield
+        for i in range(34): me.x += 7.4; me.m['lift'] = 9 + math.sin(i * .5); 0 < me.x < 214 and lane.to(me.x - 34); yield
         me.hidden = True; yield from wait(62)
     return done(c, g(), 96)
 POSES = dict(

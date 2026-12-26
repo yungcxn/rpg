@@ -8,6 +8,11 @@ def nz(x, y):                                       # smooth noise over arrays, 
 fl = lambda v: math.floor(v + .5)
 RAMP = {0: 'soorrw', 1: 'ssoorr', 2: 'WWssoo'}      # lumps: hottest .. coolest, by heat 0 orange 1 gold 2 snow
 CORE = {0: 'Wsoo', 1: 'Wsso', 2: 'WWWs'}
+def flames(H, C, t, tall=7):                         # heat over 0 and how far out (0 root, 1 tip) to colours: licks climb off every upper edge, white in gold, thin orange, red at the torn tips alone
+    x = np.arange(H.shape[1]) + .5; cost = .035 + .5 * np.abs(nz(x * .21 + 40, x * 0 + t * .42) - .5) + .16 * nz(x * .5, x * 0 + t * .8 + 9); O, K = H.copy(), C.copy()
+    for d in range(1, tall + 1): U = np.full(H.shape, -9.); U[:-d] = np.minimum(H[d:], .34) - d * cost; c = U > O; O[c] = U[c]; Kd = np.zeros(C.shape); Kd[:-d] = C[d:] + d * .07; K[c] = Kd[c]
+    X, Y = np.meshgrid(x, np.arange(H.shape[0]) + .5); red = (K > .66) & (O < .3 * (K - .5) * (nz(X * .13 - t * .5, Y * .16 + 7) * 2.6 - .8))
+    return np.where(O <= 0, ' ', np.where(O > .4 + .3 * K, 'W', np.where(O > .11 + .09 * K, 's', np.where(red, 'r', 'o'))))
 def ramp(T, heat, seed): a = int(heat); return T[min(2, a + (heat - a > .5))]
 class Lump:
     """a rolling clot of flame: round while it rides the stream, then a hooked tongue, then torn"""
@@ -15,14 +20,16 @@ class Lump:
     def step(s):
         s.t += 1; s.x += s.vx; s.y += s.vy; s.up = max(0, s.up + s.vu)
         if s.t > s.ride: s.vx *= s.drag; s.vy *= s.drag; s.vu = min(s.climb, s.vu + s.climb * .18)
-    def lay(s, g, box):
+    def lay(s, g, box, C=None):
         X0, Y0, w, h = box; k = s.t / s.life; r = s.r * min(1, .42 + .6 * s.t / max(1, s.ride * .8)) * (1 - max(0, k - .6) * 1.1); st = s.st * max(0, min(1, (s.t - s.ride) / 7)); R = math.ceil(r * 1.3) + 1; cx, cy = s.x - X0, s.y - s.up - Y0
         x0, x1, y0, y1 = max(0, fl(cx - R - r)), min(w, fl(cx + R + r) + 1), max(0, fl(cy - R * (1 + st))), min(h, fl(cy + R) + 1)
         if x1 <= x0 or y1 <= y0: return
         x, y = np.meshgrid(np.arange(x0, x1) + .5 - cx, np.arange(y0, y1) + .5 - cy); v = -y / r; tall = 1 + st; u = np.where(v > 0, v / tall, v)
         bow = np.where(v > 0, s.lean * v * v * .28, 0); a = (x / r - bow) * (1 + np.where(v > 0, u * st * .9, 0)); d = np.hypot(a, u) + (nz(x * .33 + s.seed, y * .33 + s.t * .35 + s.seed) - .5) * (.45 + k * .5)
         roll = .2 * np.sin(np.arctan2(u, a) * 1 + d * 4.2 - s.ph - s.t * s.spin); q = d * .62 + u * .4 + roll * (d < .85) + max(0, k - .45) * .8; T = ramp(RAMP, s.heat, 0); i = np.clip((q + .12) * len(T) / 1.38, 0, len(T) - 1).astype(int)
-        on = (d < 1) & (nz(x * .3 + 20 + s.seed, y * .28 + s.t * .5) > (k - .42) * 1.5); L = np.array(list(T))[i]; g[y0:y1, x0:x1] = np.where(on, L, g[y0:y1, x0:x1])
+        hole = nz(x * .3 + 20 + s.seed, y * .28 + s.t * .5) - (k - .42) * 1.5
+        if C is not None: d = d + (np.abs(a) + np.abs(u) - np.hypot(a, u)) * .7 + (nz(x * .5 + s.seed, y * .16 + s.t * .6) - .5) * .7; h = np.minimum(1 - d - .1 * k, hole * 1.2) * (1 - .4 * k) * min(1, .2 + r / 13); h = np.minimum(h, .4); G = g[y0:y1, x0:x1]; c = h > G; G[c] = h[c]; C[y0:y1, x0:x1][c] = .55 + .5 * k; return
+        on = (d < 1) & (hole > 0); L = np.array(list(T))[i]; g[y0:y1, x0:x1] = np.where(on, L, g[y0:y1, x0:x1])
 class Stream:
     """mouth(): x y height, way in degrees over the ground (0 right, 90 down the view), pitch (height a frame). on: he breathes. heat 0..2. reach px, body: how thick, wall: [Foe] it breaks on"""
     def __init__(s, c, mouth, level=1, reach=None, speed=7.5, body=None, heat=0., z=2): s.c, s.mouth, s.L, s.speed, s.heat, s.z = c, mouth, level, speed, heat, z; s.reach = reach or (70, 88, 108)[level - 1]; s.body = body or (1, 1.15, 1.35)[level - 1]; s.pierce = False; s.stops = (); s.on = False; s.slugs = []; s.lumps = []; s.next = 0; s.age = 0; s.touch = {}; s.rnd = random.Random(7); s.burn = {}; s.lumpy = 1.; s.gold = getattr(c, 'gold', False); s.sink = True; s.air = .8, 1.7; s.back = 1.; c.each.append(s.draw)
@@ -94,9 +101,12 @@ class Stream:
         B = s.body * (1.45 if abs(P[0]['vy']) > abs(P[0]['vx']) * 1.4 else 1); px = u * s.reach; low = (1.1 + 2.6 * np.minimum(1, px / 34) ** .8) * B * (1 + .35 * (nz(px * .17 - t * 1.15, px * 0 + 3) - .5)); upw = (1.2 + 3.4 * np.minimum(1, px / 40)) * B
         if s.L == 3: low = low * (1 + .16 * np.sin(px * .42 - 1) * (px < 60)); upw = upw * (1 + .22 * np.sin(px * .42 - 1) * (px < 60))
         q = np.where(v >= 0, v / low, -v / upw); f = nz(px * .13 - t * .95, v * .4 + 9); fine = nz(px * .22 - t * 1.6, v * .7 + 30); end = np.clip((u - .62) / .38, 0, 1)
+        hot = min(1, max(0, float(np.mean([z['heat'] for z in P[:4]])) - .5)); tooth = np.abs(nz(px * .17 - np.abs(v) * .22 - t * 1.25, px * 0 + 21) - .5) * 2; tooth = (1 - tooth) ** 2.2 * np.clip((px - 1) / 6, 0, 1); q = np.where(v >= 0, v / np.maximum(.1, low * (1 - .3 * hot) + hot * tooth * (3.2 + 1.2 * low)), -v / (upw + hot * 4.5 * tooth * np.clip(1 - px / 60, 0, 1)))
         if out: tail = np.clip((u - far[0]) * s.reach / 16, 0, 1); q = q / np.maximum(.05, tail ** .7); low = low * tail
         k = q + (f - .5) * np.where(v < 0, 1.5, .12) * np.minimum(1, px / 14) + end * (.1 + fine * 1.3); heat = float(np.mean([z['heat'] for z in P[:4]])); T = ramp(CORE, heat, 0); tone = q * .62 + u * .62 + (fine - .5) * .5 * np.minimum(1, px / 20) + np.where(v > 0, .12, 0) - .1; tone = np.where(px < 9 + 10 * heat, np.minimum(tone, .2), tone)
-        L = np.array(list(T))[np.clip(tone * len(T), 0, len(T) - 1).astype(int)]; L = np.where(L == 'W', 's', L) if s.gold else L; on = k < 1; rim = on & (v > 0) & (v > low - 1.25) & (u < .86); L = np.where(rim, {0: 'r', 1: 'o', 2: 'o'}[min(2, fl(heat))], L); G = g[y0:y1, x0:x1]; near_ = np.where(v >= 0, v <= low + 1.05, False) & ~on & (px > 5) & (low > 1.2) & (end < .3 + (fine - .5)) & (best < 12); wipe = (v > low + .2) & (best < low + 7) & (u < .8) & (u > .02)
+        L = np.array(list(T))[np.clip(tone * len(T), 0, len(T) - 1).astype(int)]; on = k < 1
+        if hot > 0 and not s.gold: Z = np.where(v >= 0, v / np.maximum(.1, low), k) + .3 * end + (fine - .5) * .45; L = np.where(Z < 1 - .44 * hot, 'W', np.where(Z < 1.35 - .1 * hot, 's', np.where((end > .35) & (k > .8), 'r', 'o')))
+        L = np.where(L == 'W', 's', L) if s.gold else L; rim = on & (hot < .3) & (v > 0) & (v > low - 1.25) & (u < .86); L = np.where(rim, {0: 'r', 1: 'o', 2: 'o'}[min(2, fl(heat))], L); G = g[y0:y1, x0:x1]; near_ = (hot < .3) & np.where(v >= 0, v <= low + 1.05, False) & ~on & (px > 5) & (low > 1.2) & (end < .3 + (fine - .5)) & (best < 12); wipe = (v > low + hot * tooth * (3.2 + low) + .2) & (best < low + 7) & (u < .8) & (u > .02)
         G[wipe] = ' '; G[near_] = 'w'; G[on] = L[on]
     def pad(s, g, e, q, X0, Y0, w, h, t):           # where it is stopped: pressed flat and white against him, thrown up and down him
         if abs(q['vy']) > abs(q['vx']) * 1.4:
@@ -194,11 +204,14 @@ class Little:
 class Wide:
     """all of it at once: n great tongues out of one root, open like a hand over the grass, dark between them, each its own length, torn at its end. half: degrees to each side. mark: how long the burnt patches lie"""
     def __init__(s, c, mouth, level, n=5, half=38, reach=None, heat=0., body=None, mark=60):
-        s.c, s.L, s.n, s.half, s.mouth, s.mark = c, level, n, half, mouth, mark; s.reach = reach or (74, 92, 112)[level - 1]; s.t = -1; s.off = None; r = s.r = random.Random(n * 3 + level); s.F = []; s.lumps = []; s.root = None; c.each.append(s.draw)
+        s.c, s.L, s.n, s.half, s.mouth, s.mark = c, level, n, half, mouth, mark; s.reach = reach or (74, 92, 112)[level - 1]; s.t = -1; s.off = None; c.wides = getattr(c, 'wides', 0) + 1; r = s.r = random.Random(n * 3 + level * 7 + c.wides * 31); s.F = []; s.lumps = []; s.root = None; c.each.append(s.draw); long = {r.randrange(0, n // 2), r.randrange(n // 2, n)} | ({n // 2} if n > 5 else set())
         for i in range(n):
-            a = ((i / (n - 1) * 2 - 1) * half + r.uniform(-.3, .3) * half / n) if n > 1 else 0; e = abs(a / half)
-            s.F.append(dict(a=a, R=s.reach * (1 - .3 * e * e) * (.82, 1.14, .8, 1.2, .74, 1.1, .92)[i % 7], w=(1.2, .8, 1.35, .9, 1.15, .75, 1.1)[i % 7] * (body or 1.15) * (5.5 / max(4, n)) ** .5, d=r.uniform(0, 2.2), ph=r.uniform(0, 6), seed=r.uniform(0, 50)))
+            a = ((i / (n - 1) * 2 - 1) * half + r.uniform(-.75, .75) * half / n) if n > 1 else 0; e = abs(a / half); far = i in long
+            s.F.append(dict(a=a, R=s.reach * (1 - .22 * e * e) * (r.uniform(1.14, 1.3) if far else r.uniform(.56, .8)), w=(r.uniform(.8, .95) if far else r.uniform(.62, 1.02)) * (body or 1.15) * (5.5 / max(4, n)) ** .5, d=r.uniform(0, 2.2), ph=r.uniform(0, 6), seed=r.uniform(0, 50)))
         s.F.sort(key=lambda q: q['a'] if math.cos(math.radians(mouth()[3])) >= 0 else -q['a'])
+        r = random.Random(n * 5 + level * 11 + c.wides * 17); s.B = []; m = 8 + fl(n * 1.6)             # its birth: clots, the late ones faster, so they run over the first
+        for i in range(m):
+            q = s.F[(i * 2 + r.randrange(2)) % n]; z = r.choice((.68, .8, 1, 1.25)); s.B.append(dict(q=q, b=10.5 * (i / m) ** 1.2, v=r.uniform(8, 11) + 6 * i / m, da=r.uniform(-.35, .35) * half / n * 2, r=z, st=r.uniform(.7, 1.9), seed=r.uniform(0, 50), ph=r.uniform(0, 6), spin=r.choice((-.6, .6))))
     def run(s, n=12):
         s.t = 0
         for i in range(n):
@@ -209,31 +222,47 @@ class Wide:
             yield
         s.off = s.t
         for q in s.F:                                # the ends let go as tongues of their own
-            for u in (.55, .82): P = s.line(q, [u])[0]; s.lumps.append(Lump(P[0], s.root[1] + 1, s.root[1] + 1 - P[1], 8.5 * q['w'] * (1.25 - .4 * u), math.cos(math.radians(s.root[3] + q['a'])) * 2.4, 0, .8, s.r.randint(13, 19), 0, 2, s.r.uniform(-1, 1), 1.9, .3))
+            for u in (.55, .82): P = s.line(q, [u])[0]; s.lumps.append(Lump(P[0], s.root[1] + 1, s.root[1] + 1 - P[1], 6.4 * q['w'] * (1.25 - .4 * u), math.cos(math.radians(s.root[3] + q['a'])) * 2.4, 0, .8, s.r.randint(13, 19), 0, 0, s.r.uniform(-1, 1), 2.6, .3))
     def line(s, q, U):
-        x, y, up, w, _ = s.root; a = math.radians(w + q['a']); X, Y = math.cos(a), math.sin(a) * .75; sw = lambda u: 9 * u ** 2.5 * math.sin(q['ph'] + s.t * .3 - u * 2)
+        x, y, up, w, _ = s.root; a = math.radians(w + q['a']); X, Y = math.cos(a), math.sin(a) * .75; sw = lambda u: 10 * u ** 2.2 * math.sin(q['ph'] + s.t * .3 - u * 2) + 5 * u * math.sin(q['ph'] * 3 + s.t * .75 - u * 7.5)
         return [(x + X * q['R'] * u - Y * sw(u), y + Y * q['R'] * u + X * sw(u) - (up * (1 - min(1, u * 1.6)) + 4 + 15 * u ** 3)) for u in U]
     def draw(s, sc, t):
         if s.t < 0: return
-        s.root = s.mouth() if s.off is None else s.root; s.t += 1; x, y = s.root[:2]; W0, H0 = 300, 230; X0, Y0 = fl(x) - 150, fl(y) - 130; g = np.full((H0, W0), ' '); live = False
-        for l in s.lumps: l.step(); l.lay(g, (X0, Y0, W0, H0))
+        s.root = s.mouth() if s.off is None else s.root; s.t += 1; x, y = s.root[:2]; W0, H0 = 300, 230; X0, Y0 = fl(x) - 150, fl(y) - 130; g = np.full((H0, W0), -9.); C = np.zeros((H0, W0)); live = False
+        for l in s.lumps: l.step(); l.lay(g, (X0, Y0, W0, H0), C)
         s.lumps = [l for l in s.lumps if l.t < l.life]
+        if s.off is None and s.t > 6:                # rags fly out of the ends while it stands
+            for q in s.F[s.t % 2::2]:
+                if s.t - q['d'] > q['R'] / 10.5: P = s.line(q, [s.r.uniform(.8, 1)])[0]; w_ = math.radians(s.root[3] + q['a']); s.lumps.append(Lump(P[0], y + 1, y + 1 - P[1], s.r.uniform(3.2, 6.4) * q['w'], math.cos(w_) * s.r.uniform(3.5, 6), math.sin(w_) * 2.2, s.r.uniform(-.3, .9), s.r.randint(7, 12), 0, 3, s.r.uniform(-1.4, 1.4), 1.2, .4))
         J = []
         for q in s.F:
             u1 = min(1, max(0, (s.t - q['d']) * 10.5 / q['R'])); u0 = 0 if s.off is None else ((s.t - s.off) * 9 - 3 * q['d']) / q['R']; u0 = max(0, u0)
             if u1 - u0 < .06: continue
             live = True; J.append((q, u0, u1, *s.field(q, u0, u1, X0, Y0, W0, H0)))
-        for sheet in (0, 1):                         # first the dark all of them stand in, then each tongue, the far ones first
-            for q, u0, u1, box, u, v, hw, px in J:
-                k = s.t; f = nz(px * .055 - k * .55 + q['seed'], v * .11 + q['seed']); fine = nz(px * .13 - k * 1.1 + 9, v * .3 + q['seed']); saw = lambda n, o: ((px / n - k * .55 + o + q['seed']) % 1) ** 1.6; lick = np.where(v < 0, .62 + .95 * saw(19, nz(px * .05, px * 0 + q['seed']) * .7), .72 + .55 * saw(15, .4)); Q = np.abs(v) / np.maximum(.1, hw * (1 + (lick - 1) * np.clip(px / 24, 0, 1))) + (f - .5) * .8 * np.minimum(1, px / 26); G = g[box]; far = u / max(.01, u1); torn = nz(px * .1 - k * .9 + 5, v * .22 + q['seed']) > (far - .58) * 1.75
-                if not sheet: Q = Q + np.maximum(0, far - .45) * .9 + (fine - .5) * .7; on = (Q < 1.42) & (far < .8) & torn; G[on] = np.where(Q[on] < 1.12, 'r', 'w')
-                else:
-                    cool = 0 if s.off is None else .05 * (s.t - s.off); on = (Q < 1) & torn & (far < 1); tone = Q * .62 + far * .34 + (fine - .5) * .5 * np.minimum(1, px / 30) + cool; L = np.where(tone < .44, 's', np.where(tone < .8, 'o', 'r')); L = np.where((v > 0) & (Q > .8) & (far < .9), 'w', np.where((v < 0) & (Q > .82), 'r', L)); G[on] = L[on]
+        for q, u0, u1, box, u, v, hw, px in J:       # one body of heat: where two tongues meet there is gold between their white, never a line
+            k = s.t; f = nz(px * .055 - k * .55 + q['seed'], v * .11 + q['seed']); fine = nz(px * .1 - k * 1.1 + 9, v * .3 + q['seed']); roll = lambda n, o: nz(px / n - k * .6 + o + q['seed'], px * 0 + o); lick = np.where(v < 0, .45 + 1.35 * roll(13, 3) ** 1.5 + .35 * roll(5, 8), .5 + .9 * roll(9, 20)); lick = np.minimum(lick, 1.1 + max(0, k - 9) * .16); far = u / max(.01, u1)
+            Q = np.abs(v) / np.maximum(.1, hw * (1 + (lick - 1) * np.clip(px / 24, 0, 1))) + (f - .5) * .8 * np.minimum(1, px / 26) + (fine - .5) * 1.3 * np.clip(px / 60, 0, .8); hole = nz(px * .085 - k * .62 + 5, v * .2 + q['seed']) * .72 + fine * .28 - np.maximum(0, far - .34) * 1.0 - max(0, 8 - k) * .16
+            h = np.minimum(1 - Q, np.where(px > 24 + 26 * f, hole * 2.2 - .04, 9)) - (0 if s.off is None else .035 * (s.t - s.off)) - 1.1 * np.clip(1 - (px - 10 - 26 * f) / 26, 0, 1); h = np.where(far < 1, h, -9); G = g[box]; c = h > G; G[c] = h[c]; C[box][c] = far[c]
+        if s.off is None or s.t - s.off < 3: live = True; s.birth(g, C, X0, Y0)
         if not live and not s.lumps: return
+        g = flames(g, C, s.t)
         gy = fl(y) + 1; sc.put(Cell({(a + X0, b + Y0 - gy): str(g[b, a]) for b, a in zip(*(q.tolist() for q in np.nonzero(g != ' ')))}, True), 0, gy, shadow=False, z=2)
+    def birth(s, g, C, X0, Y0):                      # a thick torn jet, then clots that overtake each other, gold where one runs over the next
+        H0, W0 = g.shape
+        for i, l in enumerate(s.B):
+            age = s.t - l['b']; q = l['q']
+            if age <= 0: continue
+            far = min(q['R'] * .86, 5 + l['v'] * age * (1 - .03 * min(12, age))); k = max(0, age - 4) / 5 + max(0, s.t - 10) * .14 if far > 40 else max(0, age - 6.5) / 5
+            if k >= 1: continue
+            way = lambda D: s.line(dict(q, a=(q['a'] + l['da']) * min(1, .25 + D / 62)), [D / q['R']])[0]; (x, y), (bx, by) = way(far), way(max(0, far - 7)); mx, my = s.root[0], s.root[1] - s.root[2]; o = max(1, math.hypot(x - mx, y - my)); dx, dy = (x - bx) / 7 + (x - mx) / o * 1.6, (y - by) / 7 + (y - my) / o * 1.6; n = max(1e-6, math.hypot(dx, dy)); dx, dy = dx / n, dy / n; f = 1 if math.cos(math.radians(s.root[3])) >= 0 else -1
+            r = l['r'] * (5.2 + 5.6 * min(1, far / 55)) * min(1, .55 + age * .25) * (1 - .3 * k); R = fl(r * (2.4 + l['st'])) + 2; cx, cy = x - X0, y - Y0; x0, x1, y0, y1 = max(0, fl(cx - R)), min(W0, fl(cx + R)), max(0, fl(cy - R)), min(H0, fl(cy + R))
+            if x1 <= x0 or y1 <= y0: continue
+            X, Y = np.meshgrid(np.arange(x0, x1) + .5 - cx, np.arange(y0, y1) + .5 - cy); a = (X * dx + Y * dy) / r; b = (Y * dx - X * dy) / r; back = np.maximum(0, -a) / (1 + min(l['st'], far / r * .7)); d = (np.where(a > 0, a * .8, back) ** 1.25 + np.abs(b * (1 + back * .7)) ** 1.25) ** .8
+            A_, B_ = a * r, b * r; e = nz(A_ * .13 + l['seed'] - s.t * .25, B_ * .22 + l['seed']); fine = nz(A_ * .13 + 9 + l['seed'] - s.t * .5, B_ * .36 + 4 + .7 * np.sin(A_ * .3 + l['ph'])); th = np.arctan2(b, a); peak = 1 - 2 * np.abs(nz(np.cos(th) * 2.3 + l['seed'] + 9, np.sin(th) * 2.3 + s.t * .22 + l['ph']) - .5); D = d * (1.14 - .4 * peak ** 3) + (e - .5) * .65 + (fine - .5) * (.7 + back * .9); h = np.minimum(1 - D, (fine * .5 + e * .5 - k * .8) * 2) * (1 - .3 * k); h = np.where((X + x) * f > mx * f - 1, h, -9)
+            G = g[y0:y1, x0:x1]; G[D < 1.12] -= .3 * min(1, far / 20); G[D < 1.12] = np.maximum(G[D < 1.12], np.where(G[D < 1.12] > -.3, .05, -9)); c = h > G; G[c] = h[c]; C[y0:y1, x0:x1][c] = (np.clip(D, 0, 1) * .4 + .5 * min(1, far / 75) + .2 * k)[c]
     def field(s, q, u0, u1, X0, Y0, W0, H0):
         U = np.linspace(u0, u1, 11); A = np.array(s.line(q, U)) - (X0, Y0); m = 22; x0, y0 = np.clip(np.floor(A.min(0) - m), 0, (W0 - 2, H0 - 2)).astype(int); x1, y1 = np.clip(np.ceil(A.max(0) + m), 2, (W0, H0)).astype(int); x, y = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5)
         best = np.full(x.shape, 1e9); u = np.zeros(x.shape); v = np.zeros(x.shape)
         for i in range(10):
             a, e = A[i], A[i + 1] - A[i]; L2 = max(1e-6, e @ e); k = np.clip(((x - a[0]) * e[0] + (y - a[1]) * e[1]) / L2, 0, 1); dx, dy = x - a[0] - k * e[0], y - a[1] - k * e[1]; dd = np.hypot(dx, dy); c = dd < best; best[c] = dd[c]; u[c] = (U[i] + (U[i + 1] - U[i]) * k)[c]; v[c] = np.where(dy >= 0, dd, -dd)[c]
-        px = u * q['R']; hw = (1.6 + 9.4 * np.sin(np.minimum(1, u / .6) * math.pi / 2) ** 1.3) * q['w'] * np.clip((u1 - u) * q['R'] / 36, 0, 1) ** .6 * (np.clip((u - u0) * q['R'] / 14, 0, 1) ** .6 if u0 else 1); return np.s_[y0:y1, x0:x1], u, v, hw * np.where(v < 0, 1.25, .85), px
+        px = u * q['R']; hw = (1.6 + 8.2 * np.sin(np.minimum(1, u / .6) * math.pi / 2) ** 1.3) * (1 - .55 * np.clip((u - .5) * 2, 0, 1)) * q['w'] * np.clip((u1 - u) * q['R'] / 46, 0, 1) ** .95 * (np.clip((u - u0) * q['R'] / 30, 0, 1) if u0 else 1); return np.s_[y0:y1, x0:x1], u, v, hw * np.where(v < 0, 1.25, .85), px

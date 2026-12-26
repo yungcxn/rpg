@@ -106,6 +106,8 @@ pub const Kind = enum(u8) {
     rut,
     ride_bit,
     skull_rolls,
+    // the gargoyle's: a piece of an empty statue
+    husk_bit,
 };
 
 /// each mob's own of them, so that its switch names no other's
@@ -145,6 +147,8 @@ pub const Cowboy = enum {
     skull_rolls,
 };
 
+pub const Gargoyle = enum { husk_bit };
+
 /// the thing as one of its mob's own
 pub fn part(comptime kind: Kind) PartOf(kind) {
     return @field(PartOf(kind), @tagName(kind));
@@ -152,8 +156,8 @@ pub fn part(comptime kind: Kind) PartOf(kind) {
 
 fn PartOf(comptime kind: Kind) type {
     const owners = .{
-        Ogre,       Cobra,     Suit,     Demon, Berserker, Sackman, Headless, Imp, Hellhound,
-        Gunslinger, Beekeeper, Skeleton, Hag,   Cursed,    Mecha,   Cowboy,
+        Ogre,       Cobra,     Suit,     Demon, Berserker, Sackman, Headless, Imp,      Hellhound,
+        Gunslinger, Beekeeper, Skeleton, Hag,   Cursed,    Mecha,   Cowboy,   Gargoyle,
     };
     for (owners) |Own| {
         if (@hasField(Own, @tagName(kind))) return Own;
@@ -233,6 +237,7 @@ pub const life = std.EnumArray(Kind, u16).init(.{
     .rut = 72,
     .ride_bit = 800,
     .skull_rolls = 800,
+    .husk_bit = 420,
 });
 
 /// whom a thing struck, once each: the mobs, then the player

@@ -45,5 +45,7 @@ pub fn object_cell(object: entity_object.Id) u32 {
         .pot => prop.objects.pot,
         .rock => prop.objects.rock,
         .bush => prop.objects.bush,
+        // never carried, drawn by its mob's file (view/mob/gargoyle.zig)
+        .statue => unreachable,
     };
 }

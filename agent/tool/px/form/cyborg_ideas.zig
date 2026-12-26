@@ -5,7 +5,7 @@ const palette = @import("palette");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
 const FormStrip = @import("Strip.zig");
-const Rig = @import("Rig.zig");
+const FormRig = @import("Rig.zig");
 const form_fx = @import("fx.zig");
 const form_saber = @import("saber.zig");
 const ease = @import("engine:ease.zig");
@@ -21,7 +21,7 @@ const ground = form_fx.ground;
 pub const width = 176;
 pub const frames = 132;
 
-const crab_spec: Rig.Spec = .{
+const crab_spec: FormRig.Spec = .{
     .frame_w = 64,
     .center = 33,
     .ground = 27,
@@ -32,15 +32,15 @@ const crab_spec: Rig.Spec = .{
 pub const Cast = struct {
     env: Env,
     // a pose strip by its name: agent/workfiles/blender/cyborg/ideas.py and arsenal/<group>.py
-    poses: *std.StringHashMap(Rig),
-    crab_walk: Rig,
-    crab_idle: Rig,
-    crab_hurt: Rig,
+    poses: *std.StringHashMap(FormRig),
+    crab_walk: FormRig,
+    crab_idle: FormRig,
+    crab_hurt: FormRig,
 
     pub fn load(env: Env) !Cast {
         const cast: Cast = .{
             .env = env,
-            .poses = try env.arena.create(std.StringHashMap(Rig)),
+            .poses = try env.arena.create(std.StringHashMap(FormRig)),
             .crab_walk = try env.rig("crab_walk", crab_spec),
             .crab_idle = try env.rig("crab_idle", crab_spec),
             .crab_hurt = try env.rig("crab_hurt", crab_spec),
@@ -49,7 +49,7 @@ pub const Cast = struct {
         return cast;
     }
 
-    pub fn rig(cast: Cast, move: []const u8) Rig {
+    pub fn rig(cast: Cast, move: []const u8) FormRig {
         const slot = cast.poses.getOrPut(move) catch @panic("oom");
         if (!slot.found_existing) {
             const name = std.fmt.allocPrint(cast.env.arena, "cy_{s}", .{move}) catch @panic("oom");

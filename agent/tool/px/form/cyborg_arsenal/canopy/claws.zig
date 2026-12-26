@@ -4,7 +4,7 @@ const std = @import("std");
 const ease = @import("engine:ease.zig");
 const Canvas = @import("../../Canvas.zig");
 const form_fx = @import("../../fx.zig");
-const Rig = @import("../../Rig.zig");
+const FormRig = @import("../../Rig.zig");
 const kit = @import("../kit.zig");
 
 const float = kit.float;
@@ -210,7 +210,7 @@ pub fn draw(c: Canvas, cast: kit.Cast, t: usize, foe: Foe, now: Mob) !void {
     });
     const at = ground + now.down;
     form_fx.shade(c, now.x, at + 1, @max(3, 7 - now.lift * 0.12));
-    const rig: Rig = switch (now.act) {
+    const rig: FormRig = switch (now.act) {
         .stands => cast.crab_idle,
         .walks => cast.crab_walk,
         .jabs => try cast.env.rig("crab_jab", cast.crab_idle.spec),

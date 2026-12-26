@@ -350,6 +350,31 @@ the dragon (2026-12-24):
 2026-12-26 rule the same round: "dont ask me anything, if something is ambiguous in this message
   plan all possible interpretations ahead. first write down in big detail then you may start"; "dont
   start directly with agents, plan for them. the real work i want them done in some other session"
+2026-12-26 mixed his weapons, second page (page dragon-weapons-2: 1 dust, 2 breath, 3 whirlwind, 4
+  tail, 5 volcano, 6 storm, 7 two fires, 8 frost antlers, 9 flight, 10 paws, 11 leap, three sets
+  each), the answer whole: "11c, but the lights are a bit boring. 10 screw that. 9A, but the C wings
+  are looking better. and some particles of fire should there and wind, but no fire in the attacks
+  themselves. 8A, but visuals can be enhanced. and the antler from the front looks good but sideways
+  is a bit weird of A. the base visuals are nice for A but the way it grows does not look good
+  sideways. 7B, but the light held should let him flow better on that wave, and the wave is just
+  started by a head tilt of the dragon when attacking, it should be through the claws done and more
+  immersively. 6 is good, but the heavy hold is no t an autotarget dont forget that its set at the
+  shadow of the cloud in some fixed distance at the front from the view angle. the antler from A is
+  also good but could burn a little from the lighting, not plain red but a blueish red mix. dont too
+  much only detailing for the stag antler. 5) i want the creative process redone all 3 are bad. 3
+  new ideas. one of them should let him spit magmaballs. use lava/magma more for those ideas. and i
+  dont like the weapon visuals especially the volcano in the dragon is horrible. 4) C, but use a bit
+  fire here and i dont like the attack mechanics its horrible. make its attack not auto target but
+  in really nice crazy slashes with effects etc. it should be mechanically like a sword if possible.
+  sword-like not really a sword. get creative here. 3 i like all of them mechanically, i wanna keep
+  all and their weapons, but each needs its own element in the tornado somehow. all of them share
+  the same tornado and air visuals. suggest 2 variants for each and i mix. but ofc keep weapon
+  visual and attack mechanics EXACT! i just need visual differences for the effects and maybe extra
+  stack differences you could think about. 2 its a bit boring, and the weapon looks bad its goofy.
+  retry that round. 1B, but thhe base weapon visuals should also a bit from C. but no mechanics from
+  C at all i like how B is."
+2026-12-26 rule the same page: "add the pages we settled on and need no changes aswell in the review
+  as "Done: Weaponname" in the overview of the review. you may use agents"
 
 the werewolf's weapons (2026-12-24, page wolf-weapons: 1 himself, 2 the change of weapon, 3 claws,
 4 night, 5 iron jaw, 6 tree, 7 steel, 8 bone, 9 howl, 10 pack):

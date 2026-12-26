@@ -202,19 +202,19 @@ class Melt:
         for d in s.D:
             x, y, up, vx, vy, vu, r, k, life, g, on = d; r = r * (1 - .55 * k / life); X, Y = x, y - up; m = 1.6; a, b = X - vx * m, Y + (vu - vy) * m; age = k / life; n = 4
             if on: a, b, n = (on[0], on[1] - on[2], 9) if on[7] < on[8] and age < .62 else (a, b, 4)
-            for lay_, q in ((0, r), (1, r * .68), (2, r * .4)):
+            for lay_, q in ((0, r), (1, r * .66), (2, r * .3)):
                 if lay_ == 2 and age > .5 or lay_ == 1 and age > .8: continue
                 for i in range(n):
                     u, v = lerp(X, a, i / (n - 1)), lerp(Y, b, i / (n - 1)); w = q * (1 - (.66 * i / 3 if n == 4 else 0))
                     for e in range(math.floor(u - w), math.ceil(u + w) + 1):
                         for f in range(math.floor(v - w), math.ceil(v + w) + 1):
-                            if (e - u) ** 2 + (f - v) ** 2 <= w * w + .1: L[lay_][e, f] = (('o' if age < .55 else 'r' if age < .8 else 'w'), 'o' if age > .4 else 's', 's')[lay_]
+                            if (e - u) ** 2 + (f - v) ** 2 <= w * w + .1: L[lay_][e, f] = (('r' if age < .7 else 'w'), 'o' if age < .6 else 'r', 's' if age < .4 else 'o')[lay_]
             d[0] += vx; d[1] += vy; d[2] += vu; d[5] -= g; d[7] += 1
             if d[2] <= 0 and d[5] < 0:
                 d[7] = 999
                 if s.floor and r > 1: X, Y, R, t0, sd = round(d[0]), round(d[1]), r * 1.25, t, random.randrange(99); s.c.each.append(lambda sc, t, X=X, Y=Y, R=R, t0=t0, sd=sd: (t - t0) < 40 * gone(s.c) and sc.flat(Cell({(a, b): 'o' if t - t0 < 5 and m < .6 else 'w' if t - t0 > 26 else 'k' for a in range(-5, 6) for b in range(-3, 4) for m in [math.hypot(a, b * 2) / R + .4 * soft(a, b, sd)] if m < 1.15 - max(0, t - t0 - 24) / 18}, True), X, Y))
         s.D = [d for d in s.D if d[7] < d[8]]; px = {**L[0], **L[1], **L[2]}
-        if px: y = max((d[1] for d in s.D), default=0); sc.put(Cell(ink(px), True), 0, y + s.z, lift=y + s.z and round(y + s.z), shadow=False)
+        if px: y = max((d[1] for d in s.D), default=0); sc.put(Cell(px, True), 0, y + s.z, lift=y + s.z and round(y + s.z), shadow=False)
 def crust(on, S, t, gap, seed=0, heat='so', drift=.5, flat=1.7):
     """black plates on melt: on, the px it covers; S the middles of the plates. on(x, y) weight 1: the plates are one, 0 adrift"""
     M = [(x + drift * math.sin(t * .09 + i * 2.1), y + drift * .5 * math.sin(t * .07 + i * 1.3), .8 + .5 * noise2(i, 3, seed)) for i, (x, y) in enumerate(S)]; px = {}; own = {}
@@ -225,19 +225,33 @@ def crust(on, S, t, gap, seed=0, heat='so', drift=.5, flat=1.7):
         a, b = own.get((x, y - 1), -2), own.get((x - 1, y), -2); px[x, y] = 'b' if a == -1 and noise2(x // 2, i) > .3 else 'k' if own.get((x, y + 1), -2) != i or own.get((x + 1, y), -2) != i else 'n' if own.get((x, y - 2), -2) != i or noise2(i, 5, seed) > .6 else 'k'
     return px
 def pool(c, x, y, rx, ry, life, seed=0, grow=8, gap=1.8, sites=9):
-    """the ground stays open: melt in a torn hole, plates drift on it, the gaps close and go dark, the grass takes it back"""
-    r = random.Random(seed); S = []
-    while len(S) < sites:
-        p = (r.uniform(-1, 1) * rx, r.uniform(-1, 1) * ry)
-        if math.hypot(p[0] / rx, p[1] / ry) < 1 and all(math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.7) > rx * (.3 + .3 * r.random()) for q in S) or r.random() < .02: S.append(p)
+    """the ground cut open: a hole with a broken rim, its far wall of earth under the grass, black below, the melt deep down; sods lie round the rim, splits run off into the grass. then it goes dark and closes"""
+    r = random.Random(seed); n = max(13, round(rx * .9)); big = rx > 16; flat = ry / rx
+    rim = [(i / n * math.tau + r.uniform(-.09, .09), rx * (1.1, .84, 1.02, .9, 1.14, .8)[(i * 5 + seed) % 6] * r.uniform(.94, 1.06)) for i in range(n)]; deep = max(3, round(ry * .75))
+    lumps = [(a + r.uniform(-.1, .1), q + r.uniform(.2, 1.8), r.choice((1.6, 2.2, 3.) if big else (1.3, 1.8, 2.2)), i) for i, (a, q) in enumerate(rim) if i % 5 in (0, 1, 3)]
+    splits = [(rim[i % n][0], rim[i % n][1], r.uniform(.3, .5) * rx, r.uniform(-.5, .5)) for i in (1, n // 3 + 1, n // 2 + 1, n - 3)]
     def fn(k):
-        e = EASE['out'](min(1, (k + 2) / grow)); shut = ease01((k - life + 24) / 23); cool = ease01((k - life * .4) / (life * .3)); on = {}; rim = {}
-        for a in range(-round(rx) - 5, round(rx) + 6):
-            for b in range(-round(ry) - 4, round(ry) + 5):
-                m = math.hypot(a / rx, b / ry) + (soft(a, b * 1.6, seed) - .5) * .5 + shut * .9
-                if m < e: on[a, b] = 1
-                elif m < e + .16 and e: rim[a, b] = 'k' if m < e + .07 or b < 0 else 'w'
-        px = {**rim, **crust(on, S, k, gap * (1 - cool * .55), seed, 'so' if cool < .3 else 'or' if cool < .7 else 'rw', 1.4)}; return {(a + round(x), b + round(y)): v for (a, b), v in px.items()}
+        e = EASE['out'](min(1, (k + 2) / grow)) * (1 - ease01((k - life + 18) / 18)); cool = ease01((k - life * .45) / (life * .4)); px = {}
+        if e < .1: return px
+        P = [(math.cos(a) * q * e, math.sin(a) * q * e * flat) for a, q in rim]; hole = fill(P, 'k'); D = max(2, round(deep * e))
+        for a, q, l, w in splits:
+            u, v = math.cos(a) * q * e, math.sin(a) * q * e * flat; w = a + w
+            for j in (0, 1): d, f = math.cos(w) * l * e * .5, math.sin(w) * l * e * .5 * .6; px.update(stroke((u, v), (u + d, v + f), 'k' if j == 0 else 'w')); u, v, w = u + d, v + f, w + (.9 if j == 0 else 0) * (1 if w > a else -1)
+        px.update(hole)
+        for a, b in hole:
+            up = next((i for i in range(1, D + 3) if (a, b - i) not in hole), 99); wall = D + 1.6 * (soft(a * .5, 3, seed) - .5)
+            if up <= wall:                                                          # the far wall: earth under the sod, darker as it goes down, the melt lights its foot
+                px[a, b] = 'g' if up == 1 else 'u' if up <= 1 + .45 * D and noise2(a // 2, b, seed) > .25 else 'w' if up < wall - 1 else ('r' if cool < .5 and noise2(a // 3, 5, seed) > .3 else 'k')
+                continue
+            near = min(min(next((i for i in range(1, 7) if (a + f * i, b) not in hole), 7) for f in (-1, 1)) * .6, next((i for i in range(1, 5) if (a, b + i) not in hole), 5))          # black toward the walls: it is deep
+            v = min(abs(soft(a * .3 + 9, b * .75, seed) - .5), 1.15 * abs(soft(a * .26 + 40, b * .8 + 7, seed + 9) - .5)); h = .82 - 5.6 * v - .34 * max(0, 2.6 - near) - .9 * cool + (.2 if k < grow * 1.5 else 0) + .25 * (soft(a * .2, 2, seed) - .5)
+            px[a, b] = 's' if h > .84 else 'o' if h > .62 else 'r' if h > .36 else 'w' if h > .22 else 'k'
+        for a, q, z, i in lumps:                                                    # broken sods round the rim: grass above, earth below, corners
+            u, v = math.cos(a) * q * e, math.sin(a) * q * e * flat; z *= .4 + .6 * e; t = ((-1, .1), (-.35, -.8), (.7, -.65), (1.05, .15), (.3, .6)) if i % 2 else ((-1.1, -.3), (.2, -.85), (1, -.1), (.5, .6), (-.7, .5))
+            g = fill([(u + m * z, v + o * z) for m, o in t], 'u'); T = {}
+            for m, o in g: T[m, o] = 'l' if i % 3 and ((m, o - 1) not in g or z > 2.4 and (m, o - 2) not in g) else 'u'
+            px.update({(m, o + 1): 'w' for m, o in g}); px.update(T)
+        return {(a + round(x), b + round(y)): v for (a, b), v in px.items()}
     c.each.append(mark(c, fn, life))
 
 # ---- ash: one torn dark mass out of many breaths, lit on its upper left
@@ -269,12 +283,16 @@ def bomb(r, spin, seed=0, lv=1):                    # torn crust round melt, tum
     return ink(g)
 # ---- b: the ground swells, tears, gives way. c: slabs break up
 def types_(**k): return gait.types.SimpleNamespace(**k)
-def slabs(c, x, y, R, lv, stand=30, seed=1, thick=5):
-    """great slabs of turf break up and stand on edge round a black hole, each its own way; then they lean, sink and close"""
-    t0 = c.t; r = random.Random(seed); A = []; cracks(c, x, y, R * 1.2, 4, seed, stand + 20, .4 * lv, 4); n = 4 + lv; hole = hexa(R * .62, seed, .3)
+def slabs(c, x, y, R, lv, stand=30, seed=1, thick=5, clear=0):
+    """great slabs of turf break up and stand on edge round a black hole, each its own way; then they lean, sink and close. clear: px to each side of the middle where none stands in front"""
+    t0 = c.t; r = random.Random(seed); A = []; sides = []; cracks(c, x, y, R * 1.2, 4, seed, stand + 20, .4 * lv, 4); n = 4 + lv; hole = hexa(R * .62, seed, .3)
     for i in range(n):
         way = i / n * 360 + r.uniform(-20, 20); big = (1.25, .72, 1., .6, 1.12, .8, .66)[i]; m = R * r.uniform(.62, .92); th = (74, 34, 52, 66, 28, 58, 40)[i] * (1 - .62 * abs(math.cos(math.radians(way)))); w = R * .46 * big; P = [(a * r.uniform(.75, 1.05), b * r.uniform(1.1, 1.5)) for a, b in hexa(w, seed + i, .3)]; q = math.radians(way); P = [(a * math.cos(q) - b * math.sin(q), a * math.sin(q) + b * math.cos(q)) for a, b in P]
-        A.append((math.cos(q) * m, math.sin(q) * m, P, way + r.uniform(-24, 24), th, r.uniform(5, 11) + 3 * lv, r.uniform(0, 3), w, i))
+        X, Y = math.cos(q) * m, math.sin(q) * m
+        if clear:
+            if (X > 0) in sides: continue
+            sides.append(X > 0); X, Y, th = (clear if X > 0 else -clear) * r.uniform(1, 1.15), 2, min(th, 30)
+        A.append((X, Y, P, way + r.uniform(-24, 24), th, r.uniform(5, 11) + 3 * lv, r.uniform(0, 3), w, i))
     def d(sc, t):
         k = t - t0
         if k >= stand + 22: return

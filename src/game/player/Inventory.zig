@@ -173,8 +173,8 @@ fn take_one(self: *Inventory, id: game_item.Id) bool {
 }
 
 /// how many of each item: a key item 1 when owned, a consumable over all its stacks
-pub fn counts(self: *const Inventory) std.EnumArray(game_item.Id, u8) {
-    var out: std.EnumArray(game_item.Id, u8) = .initFill(0);
+pub fn counts(self: *const Inventory) std.EnumArray(game_item.Id, u16) {
+    var out: std.EnumArray(game_item.Id, u16) = .initFill(0);
     for (self.bag_item[0..self.len], self.count[0..self.len]) |slot_item, slot_count| {
         out.getPtr(slot_item).* += slot_count;
     }
@@ -281,7 +281,6 @@ pub fn ring(self: *const Inventory) ?item_catalog.Ring {
 
 pub const quickslots = 3;
 
-pub const bag_slots = 21;
 // the left key items
 pub const kept_n = blk: {
     var n: comptime_int = 0;
@@ -291,10 +290,11 @@ pub const kept_n = blk: {
     }
     break :blk n;
 };
-// one grid place per left key item, per class the right hand can leave (it keeps one) and per
-// food stack (a left hand consumable is a food stack too), so taking anything out of a hand
-// always finds room; the kept things come first, the food stacks after them
-pub const grid_n = kept_n + class.in_hand - 1 + bag_slots;
+// five rows of ten (Bag.zig): one place per left key item, one per class the right hand can leave
+// (it keeps one), the rest for food stacks (a left hand consumable is a food stack too), so taking
+// anything out of a hand always finds room; the kept things come first, the food stacks after them
+pub const grid_n = 50;
+pub const bag_slots = grid_n - kept_n - (class.in_hand - 1);
 
 pub const no_place = 255;
 
@@ -387,7 +387,7 @@ test "left hand consumables: a new kind takes a free quickslot, the last one tak
     inv.cycle_held();
     inv.cycle_held();
     try t.expectEqual(@as(?game_item.Id, .scare_em), inv.held());
-    try t.expectEqual(@as(u8, 2), inv.counts().get(.scare_em));
+    try t.expectEqual(2, inv.counts().get(.scare_em));
     try t.expect(inv.take(.scare_em) and inv.slotted(.scare_em));
     try t.expect(inv.take(.scare_em) and !inv.slotted(.scare_em));
     try t.expectEqual(@as(?game_item.Id, null), inv.held());
@@ -415,14 +415,18 @@ test "the bag stacks consumables and refuses when full" {
     try t.expectEqual(@as(u8, 2), inv.len);
     try t.expectEqual([2]u8{ 9, 2 }, inv.count[0..2].*);
     try t.expect(inv.has(.apple) and inv.held() == null);
-    try t.expectEqual(@as(u8, 11), inv.counts().get(.apple));
-    try t.expectEqual(@as(u8, 0), inv.counts().get(.lantern));
-    try t.expect(inv.add(.apple, 9 * (bag_slots - 2) + 7));
+    try t.expectEqual(11, inv.counts().get(.apple));
+    try t.expectEqual(0, inv.counts().get(.lantern));
+    // in two goes: the whole bag is more than one add can say
+    try t.expect(inv.add(.apple, 9 * (bag_slots - 2)));
+    try t.expect(inv.add(.apple, 7));
     try t.expectEqual(@as(u8, bag_slots), inv.len);
     try t.expect(!inv.add(.apple, 1));
+    try t.expectEqual(9 * bag_slots, inv.counts().get(.apple));
     // too much for the room left: nothing goes in
     var some: Inventory = .{};
-    try t.expect(some.add(.apple, 9 * bag_slots - 2));
+    try t.expect(some.add(.apple, 9 * (bag_slots - 2)));
+    try t.expect(some.add(.apple, 9 + 7));
     try t.expect(!some.add(.apple, 3));
     try t.expectEqual(@as(u8, 7), some.count[bag_slots - 1]);
 }

@@ -87,6 +87,8 @@ pub const marks = std.enums.values(Mark).len;
 
 /// the words the marks files have for them
 pub const mark_words = [marks][]const u8{ "rh", "lh", "mouth", "nape", "tail" };
+/// what only lies about has no marks, nobody asks for them
+pub const no_mark = [2]i8{ 0, 0 };
 
 /// the layer of each sheet that is he himself, the others lie over or under him
 pub const own_layer = "body";

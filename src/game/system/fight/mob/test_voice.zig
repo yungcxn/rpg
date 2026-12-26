@@ -19,6 +19,7 @@ const entity_mob = @import("../../../entity/mob.zig");
 const Loose = @import("../../../entity/Loose.zig");
 const Mobs = @import("../../../entity/Mobs.zig");
 const fight_hit = @import("../hit.zig");
+const statue = @import("../statue.zig");
 const test_util = @import("../../test_util.zig");
 const t = std.testing;
 
@@ -45,6 +46,15 @@ fn places(game: *Game, kind: entity_mob.Kind) void {
     const kinds: [pack_apart.len]entity_mob.Kind = @splat(kind);
     test_util.arena(game, homes[0..n], kinds[0..n]);
     game.solid = .empty;
+    if (kind == .gargoyle) test_util.arena(game, &.{his_set()}, &.{kind});
+}
+
+// his statues stand in the land: he lives where they are
+fn his_set() [2]i32 {
+    const built = &game_overworld.built;
+    return for (built.mob_homes, built.mob_kinds) |home, kind| {
+        if (kind == .gargoyle) break home;
+    } else unreachable;
 }
 
 // one fight from first sight to his end and after; `life` changes how the player fights
@@ -120,6 +130,7 @@ fn led_by(kind: entity_mob.Kind) ?Lead {
         .cowboy => leads_cowboy,
         .mecha => leads_mecha,
         .ogre, .cobra, .suit, .demon => null,
+        .gargoyle => leads_gargoyle,
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => null,
     };
 }
@@ -557,6 +568,27 @@ fn leads_mecha(game: *Game, now: u32, life: u32) input_control.Actions {
     return none;
 }
 
+// before his set by turns: he comes by himself, or a blow finds him or an empty one
+fn leads_gargoyle(game: *Game, now: u32, life: u32) input_control.Actions {
+    const gargoyle = entity_mob.kind_file(.gargoyle);
+    const mobs = &game.mobs;
+    if (!mobs.alive(0)) return none;
+    const sits = gargoyle.in_stone(mobs, 0);
+    const away = now / 200 % 2 == life % 2;
+    test_util.feet_at(game, off_him(game, if (away) .{ 90, 40 } else .{ 24, 0 }));
+    if (now % 170 == 169 and sits and life % 2 == 0)
+        _ = statue.struck(game.make_scene(), gargoyle.statue_of(mobs, 0));
+    if (now % 600 == 599 and (life % 3 != 0 or now > 2 * stretch)) for (statue.statues) |k| {
+        const his = sits and gargoyle.statue_of(mobs, 0) == k;
+        if (his or game.progress.gone.isSet(k) or statue.owner_of(mobs, k) == null) continue;
+        _ = statue.struck(game.make_scene(), k);
+        break;
+    };
+    // he may try to be stone as often as he likes, then it is over
+    if (now >= life_ticks - 60 and !sits) blow(game);
+    return none;
+}
+
 // what cracks the cobra and the demon needs the player's feet work: a pool under her, a fire
 // that found only turf
 fn way_of_its_own(game: *Game, now: u32) void {
@@ -570,7 +602,7 @@ fn way_of_its_own(game: *Game, now: u32) void {
         .skeleton => {},
         .cursed => {},
         .mecha => {},
-        .cowboy => {},
+        .cowboy, .gargoyle => {},
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
     }
 }
@@ -611,8 +643,8 @@ test "each of their sounds is heard: wolves, beekeeper" {
     try all_heard(&.{ .wolves, .beekeeper });
 }
 
-test "each of their sounds is heard: cowboy, mecha" {
-    try all_heard(&.{ .cowboy, .mecha });
+test "each of their sounds is heard: cowboy, mecha, gargoyle" {
+    try all_heard(&.{ .cowboy, .mecha, .gargoyle });
 }
 
 // ticks until `kind`, led as in his first life, is in `phase`; what is held on the tick before
@@ -699,6 +731,7 @@ test "what tells their blows is all but over a roll before the blow" {
     const hellhound = entity_mob.kind_file(.hellhound);
     const wolves = entity_mob.kind_file(.wolves);
     const cowboy = entity_mob.kind_file(.cowboy);
+    const gargoyle = entity_mob.kind_file(.gargoyle);
     for ([_]Case{
         .{ .sounds = &.{
             .gunslinger_winds_1, .gunslinger_winds_2,   .gunslinger_winds_4,
@@ -724,6 +757,15 @@ test "what tells their blows is all but over a roll before the blow" {
             .sounds = &.{ .wolves_calls_1, .wolves_calls_1_b, .wolves_calls_2, .wolves_calls_3 },
             .windup = wolves.call_ticks + wolves.leap.windup,
         },
+        .{ .sounds = &.{
+            .gargoyle_raises_1, .gargoyle_raises_1_b,
+        }, .windup = gargoyle.row.attacks[0].windup },
+        .{ .sounds = &.{
+            .gargoyle_raises_2, .gargoyle_raises_2_b,
+        }, .windup = gargoyle.row.attacks[1].windup },
+        .{ .sounds = &.{
+            .gargoyle_raises_3, .gargoyle_raises_3_b,
+        }, .windup = gargoyle.row.attacks[2].windup },
         .{ .sounds = &.{.cowboy_flogs_1}, .windup = cowboy.ram.windup },
         .{ .sounds = &.{.cowboy_flogs_2}, .windup = cowboy.ram.windup - cowboy.told_less },
         .{ .sounds = &.{.cowboy_flogs_3}, .windup = cowboy.ram.windup - 2 * cowboy.told_less },

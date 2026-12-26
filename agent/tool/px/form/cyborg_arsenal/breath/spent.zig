@@ -4,7 +4,7 @@ const std = @import("std");
 const art = @import("art");
 const ease = @import("engine:ease.zig");
 const Canvas = @import("../../Canvas.zig");
-const Rig = @import("../../Rig.zig");
+const FormRig = @import("../../Rig.zig");
 const form_fx = @import("../../fx.zig");
 const kit = @import("../kit.zig");
 const breath_gale = @import("gale.zig");
@@ -281,7 +281,7 @@ const Stand = struct {
 fn crab(c: Canvas, cast: kit.Cast, x: f64, how: Stand) !void {
     const spec = cast.crab_idle.spec;
     const jab = try cast.env.rig("crab_jab", spec);
-    const rig: Rig = switch (how.look) {
+    const rig: FormRig = switch (how.look) {
         .stand => cast.crab_idle,
         .walk => cast.crab_walk,
         .rear, .low => jab,
@@ -296,7 +296,7 @@ fn crab(c: Canvas, cast: kit.Cast, x: f64, how: Stand) !void {
     if (how.glint) |age| glint(c, .{ @round(x) - 7, ground - 17 }, age);
 }
 
-const big_spec: Rig.Spec = .{
+const big_spec: FormRig.Spec = .{
     .frame_w = 64,
     .center = 32,
     .ground = 30,
@@ -473,7 +473,7 @@ fn wreck(c: Canvas, age: usize, x: f64) void {
 /// a crab turning over in the air, a quarter a step
 fn tumble(c: Canvas, cast: kit.Cast, at: [2]f64, turns: usize, spent: bool) void {
     form_fx.shade(c, at[0], ground + 1, @max(3, 7 - at[1] * 0.1));
-    const rig: Rig = cast.crab_hurt;
+    const rig: FormRig = cast.crab_hurt;
     for (rig.frames[1 % rig.frames.len], 0..) |row, j| for (row, 0..) |index, i| {
         if (index == 0 or index == art.Grid.hole) continue;
         const dx = rig.spec.center - float(i);

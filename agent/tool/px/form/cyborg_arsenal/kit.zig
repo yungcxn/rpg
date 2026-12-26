@@ -7,7 +7,7 @@ const art = @import("art");
 const ease = @import("engine:ease.zig");
 const Canvas = @import("../Canvas.zig");
 const form_fx = @import("../fx.zig");
-const Rig = @import("../Rig.zig");
+const FormRig = @import("../Rig.zig");
 const cyborg_ideas = @import("../cyborg_ideas.zig");
 
 pub const Color = palette.Color;
@@ -149,7 +149,7 @@ pub fn glow(c: Canvas, x: f64, r: f64, near: Color) void {
 }
 
 pub const click = cyborg_drawn.ink.click;
-const banger_spec: Rig.Spec = .{
+const banger_spec: FormRig.Spec = .{
     .frame_w = 64,
     .center = 32,
     .ground = 30,

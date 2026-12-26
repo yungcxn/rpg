@@ -30,14 +30,13 @@ fn clear(arena: std.mem.Allocator, h: u32) !png.Rgba {
     return .{ .w = sheet_px, .h = h, .px = px };
 }
 
-/// the arm a png is named after
-pub fn arm_of(path: []const u8) ?arm_band.Arm {
-    return std.meta.stringToEnum(arm_band.Arm, std.fs.path.stem(path));
+/// the band a png is named after
+pub fn band_of(path: []const u8) ?arm_band.Band {
+    return arm_band.named(std.fs.path.stem(path));
 }
 
 /// a png larger than its band is refused
-pub fn lay(sheet: png.Rgba, arm: arm_band.Arm, bodies: png.Rgba) !void {
-    const band = arm_band.bands.get(arm);
+pub fn lay(sheet: png.Rgba, band: arm_band.Band, bodies: png.Rgba) !void {
     if (bodies.w > band.w() * tile or bodies.h > @as(u32, band.h()) * tile) {
         return error.LargerThanItsBand;
     }
@@ -55,8 +54,10 @@ test "bodies: laid at the band's corner; too large a png or a drawn band is refu
     var arena_state = std.heap.ArenaAllocator.init(t.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    try t.expectEqual(arm_band.Arm.staff, arm_of("assets/cyborg/staff.png").?);
-    try t.expectEqual(null, arm_of("assets/cyborg/spoon.png"));
+    const band = arm_band.bands.get(.staff);
+    try t.expectEqual(band, band_of("assets/cyborg/staff.png").?);
+    try t.expectEqual(arm_band.change, band_of("assets/cyborg/change.png").?);
+    try t.expectEqual(null, band_of("assets/cyborg/spoon.png"));
     var drawn_px = [_]u8{ 1, 2, 3, 255 };
     const drawn: png.Rgba = .{ .w = 1, .h = 1, .px = &drawn_px };
     const wide = try widened(arena, drawn);
@@ -64,11 +65,10 @@ test "bodies: laid at the band's corner; too large a png or a drawn band is refu
     try t.expectEqual([4]u8{ 1, 2, 3, 255 }, wide.at(0, 0).*);
     try t.expectEqual([4]u8{ 0, 0, 0, 0 }, wide.at(1, 0).*);
     const sheet = try clear(arena, 256 * tile);
-    try lay(sheet, .staff, drawn);
-    const band = arm_band.bands.get(.staff);
+    try lay(sheet, band, drawn);
     const corner = sheet.at(@as(usize, band.tx) * tile, @as(usize, band.ty) * tile);
     try t.expectEqual([4]u8{ 1, 2, 3, 255 }, corner.*);
-    try t.expectError(error.BandDrawn, lay(sheet, .staff, drawn));
+    try t.expectError(error.BandDrawn, lay(sheet, band, drawn));
     const large: png.Rgba = .{ .w = @intCast(band.w() * tile + 1), .h = 1, .px = &.{} };
-    try t.expectError(error.LargerThanItsBand, lay(sheet, .staff, large));
+    try t.expectError(error.LargerThanItsBand, lay(sheet, band, large));
 }

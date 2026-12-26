@@ -11,6 +11,7 @@ const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
 const arm_band = @import("../../../art/form/cyborg/arm_band.zig");
 const at_rest = @import("at_rest.zig");
+const view_form_cyborg_change = @import("change.zig");
 const input_control = @import("../../../input/control.zig");
 const view_form_cyborg_rockets = @import("rockets.zig");
 const on_back = @import("rockets/on_back.zig");
@@ -35,7 +36,8 @@ const arms = std.enums.values(arm_band.Arm);
 
 // a swap keeps the last arm's effects flying beside the next one's
 pub const max_sprites = blk: {
-    var sum: usize = at_rest.max_sprites + view_form_cyborg_rockets.max_sprites;
+    var sum: usize = at_rest.max_sprites + view_form_cyborg_rockets.max_sprites +
+        view_form_cyborg_change.max_sprites;
     for (arms) |arm| sum += files.get(arm).max_sprites;
     break :blk sum;
 };
@@ -44,6 +46,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     const player = &game.player;
     // begin sets what it reads: a default would copy its whole 100 KB
     var layer: Layer = undefined;
+    view_form_cyborg_change.add(sorted, &layer, game, look.draw_t, cam);
     layer.begin(cam);
     if (player.form != .cyborg or player.mode == .morph) {
         return view_form_cyborg_rockets.add(sorted, &layer, game, null, 0);
@@ -135,7 +138,7 @@ test "a foe an arm throws or holds up is drawn higher, its shadow stays where it
 
 test "every arm: a hand and a drawn cell for each of its bodies, as its list stands now" {
     const t = std.testing;
-    const drawn = @import("../../../art/form/cyborg/drawn.zig").arms;
+    const drawn = @import("../../../art/form/cyborg/drawn.zig").bodies;
     const base_sheet = @import("../../../art/base/sheet.zig");
     inline for (arms) |arm| {
         const poses = @field(drawn, @tagName(arm)).poses;
@@ -143,7 +146,7 @@ test "every arm: a hand and a drawn cell for each of its bodies, as its list sta
         var filled: std.StaticBitSet(arm_band.columns * 3) = .empty;
         var end: usize = 0;
         for (poses, 0..) |pose, index| {
-            const first = arm_band.spot_of(arm, poses, index);
+            const first = band.spot_of(poses, index);
             end = first + pose.frames.len;
             filled.setRangeValue(.{ .start = first, .end = end }, true);
         }

@@ -43,7 +43,7 @@ test "give: items by count, cards owned, rings open their branch; bad names and 
     const t = std.testing;
     var game = Game.init_plain();
     try named(&game, "apple=9,moon_ring,haki");
-    try t.expectEqual(@as(u8, 9), game.inventory.counts().get(.apple));
+    try t.expectEqual(9, game.inventory.counts().get(.apple));
     try t.expect(game.cards.owned.contains(.haki) and game.skilltree.branch_open(.wolf));
     try t.expectError(error.UnknownName, named(&game, "sword"));
     try t.expectError(error.BadCount, named(&game, "apple=lots"));

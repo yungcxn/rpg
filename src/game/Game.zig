@@ -51,6 +51,7 @@ const sound = @import("system/player/sound.zig");
 const BootFire = @import("system/player/BootFire.zig");
 const Rise = @import("system/player/Rise.zig");
 const SystemFormWolfChange = @import("system/form/wolf/Change.zig");
+const CyborgChange = @import("system/form/cyborg/Change.zig");
 const Word = @import("system/form/wolf/Word.zig");
 const listener = @import("system/world/listener.zig");
 const menus = @import("system/menus.zig");
@@ -162,6 +163,7 @@ runs: system_weapon.Runs = .{},
 boots: BootFire = .{},
 rise: Rise = .{},
 change: SystemFormWolfChange = .{},
+cyborg_change: CyborgChange = .{},
 word: Word = .{},
 ring: FxRing = .{},
 numbers: Numbers = .{},
@@ -269,8 +271,9 @@ pub fn init() Game {
 // every hand thing for play and tests, no toast for them
 fn dev_items(self: *Game) void {
     const all = [_]game_item.Id{
-        .moon_ring, .plated_ring, .lantern,        .blood_ring,
-        .salt_ring, .fire_scroll, .thunder_scroll, .hands_scroll,
+        .moon_ring,    .plated_ring, .lantern,     .blood_ring,
+        .salt_ring,    .star_ring,   .fire_scroll, .thunder_scroll,
+        .hands_scroll,
     };
     for (all) |id| _ = self.inventory.add(id, 1);
     for (class.all_blades) |weapon| self.inventory.own(weapon);
@@ -308,6 +311,7 @@ pub fn respawn(self: *Game) void {
     system_weapon.reset(self.make_scene(), &self.runs);
     self.boots.reset();
     self.change.reset();
+    self.cyborg_change.reset();
     self.sounds.insert(.respawn);
 }
 
@@ -575,6 +579,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     self.player.sets.levels = self.skilltree.vampire_sets();
     self.player.hats.levels = self.skilltree.hats;
     self.player.beast.held.levels = self.skilltree.beast_levels();
+    self.player.alien.held.levels = self.skilltree.alien;
     card_worn.roll_out(scene, input.press);
     self.player.update(input, &self.solid);
     card_worn.after_update(scene);
@@ -667,6 +672,7 @@ fn step_weapons(self: *Game) void {
     self.boots.step(scene);
     self.rise.step(scene);
     self.change.step(scene);
+    self.cyborg_change.step(scene);
     fight_shot.step(scene);
     var drops: [Status.capacity]Status.Drop = undefined;
     for (self.statuses.tick(&drops)) |drop| {
@@ -924,6 +930,8 @@ test {
     _ = @import("system/fight/mob/test_cursed.zig");
     _ = @import("system/fight/mob/test_mecha.zig");
     _ = @import("system/fight/mob/test_cowboy.zig");
+    _ = @import("system/fight/mob/test_gargoyle.zig");
+    _ = @import("system/fight/statue.zig");
     _ = @import("system/form/test_wolf.zig");
     _ = @import("system/form/test_cyborg.zig");
     _ = @import("system/form/test_time_over.zig");

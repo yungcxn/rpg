@@ -40,6 +40,7 @@ const mob_states = std.EnumArray(sim.entity_mob.Kind, usize).init(.{
     .cursed = 28403,
     .mecha = 25090,
     .cowboy = 15878,
+    .gargoyle = 30441,
 });
 const grazer_exact_states = 131551;
 const hitter = fixed.sub(30);
@@ -207,6 +208,16 @@ const skeleton_scenes = [_]Scene{
 };
 const cursed_scenes = [_]Scene{ .{}, .{ .low = true } };
 const mecha_scenes = [_]Scene{ .{}, .{ .low = true } };
+// near him, an empty one of his broken, his way home cut off, one far off, none about at all
+const gargoyle_scenes = [_]Scene{
+    .{},
+    .{ .in_way = .seen },
+    .{ .in_way = .lies },
+    .{ .in_way = .lies, .low = true },
+    .{ .in_way = .crash },
+    .{ .in_way = .called },
+    .{ .in_way = .alone },
+};
 const cowboy_scenes = [_]Scene{
     .{},
     .{ .in_way = .looped },
@@ -253,6 +264,7 @@ fn scenes_of(k: sim.entity_mob.Kind) []const Scene {
         .cursed => comptime aired(&cursed_scenes, .cursed),
         .mecha => comptime aired(&mecha_scenes, .mecha),
         .cowboy => comptime aired(&cowboy_scenes, .cowboy),
+        .gargoyle => comptime aired(&gargoyle_scenes, .gargoyle),
         inline .banger,
         .tripod,
         .kite,
@@ -305,7 +317,7 @@ fn start_of(k: sim.entity_mob.Kind) sim.Mobs {
         .wolves, .vultures, .beekeeper, .skeleton, .hag => sim.Mobs.init(&.{mob_home}, &.{k}),
         .cursed => sim.Mobs.init(&.{mob_home}, &.{k}),
         .mecha => sim.Mobs.init(&.{mob_home}, &.{k}),
-        .cowboy => sim.Mobs.init(&.{mob_home}, &.{k}),
+        .cowboy, .gargoyle => sim.Mobs.init(&.{mob_home}, &.{k}),
         .imp => sim.Mobs.init(&.{ mob_home, herded }, &.{ .imp, .imp }),
     };
 }
@@ -422,10 +434,7 @@ fn mob_key(mobs: *const sim.Mobs) MobKey {
         .spun = mobs.row(0).blast != null and mobs.blasters.spun[mobs.blasters.slot[0]],
         .reel = mobs.reels[0],
         .phase = mobs.own.of(0).phase,
-        .own_count = if (mobs.kind[0] == .hellhound)
-            alike(mobs.own.of(0).count)
-        else
-            mobs.own.of(0).count,
+        .own_count = own_count_of(mobs),
         .resting = mobs.own.of(0).rest > 0,
         .clock = clock_of(mobs),
     };
@@ -475,7 +484,7 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
         .berserker, .butcher, .sackman, .lumberjack, .headless, .imp, .hellhound => false,
         .gunslinger, .wolves, .vultures, .beekeeper, .skeleton, .hag, .cursed => false,
         .mecha => false,
-        .cowboy => false,
+        .cowboy, .gargoyle => false,
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole, .ogre, .suit => travels,
     };
     if (scene.low and cracks) next.shield[0].heat();
@@ -489,7 +498,7 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
         .skeleton => @intCast(skeleton.dust(&next, 0).count()),
         .cursed => if (scene.low) Shield.hot_at - 1 else 0,
         .mecha => if (scene.low) Shield.hot_at - 1 else 0,
-        .cowboy => if (scene.low) Shield.hot_at - 1 else 0,
+        .cowboy, .gargoyle => if (scene.low) Shield.hot_at - 1 else 0,
         // as many as his necks are shut
         .hellhound => cracks: {
             var shut: u2 = 0;
@@ -566,6 +575,7 @@ fn meets(
         .ogre, .cobra, .suit, .demon, .cursed => {},
         .mecha => {},
         .cowboy => rope_meets(mobs, at, in_way),
+        .gargoyle => statues_meet(mobs, in_way),
         .berserker => if (event == .lunge) {
             const way: i32 = if (in_way == .player) -behind_him else behind_him;
             _ = berserker.hacks(mobs, 0, mobs.feet(0) + fixed.scale(mobs.aim[0], way));
@@ -696,6 +706,49 @@ fn rope_meets(mobs: *sim.Mobs, at: @Vector(2, i32), in_way: InWay) void {
     _ = mobs.hit(0, at, cowboy.row.hp, 1);
 }
 
+fn own_count_of(mobs: *const sim.Mobs) i8 {
+    const own = mobs.own.of(0);
+    if (mobs.kind[0] == .hellhound) return alike(own.count);
+    // which statue is the play's, his level tells his rake
+    if (mobs.kind[0] == .gargoyle) return @intCast(own.level);
+    return own.count;
+}
+
+// what the play does with his statues: he is in one, called out of it, on his way to one
+fn statues_meet(mobs: *sim.Mobs, in_way: InWay) void {
+    if (!mobs.alive(0)) return;
+    const down = @Vector(2, i32){ 0, fixed.one };
+    if (mobs.own.of(0).level == 0) {
+        var level: u32 = 0;
+        if (in_way == .called) level = 1;
+        if (in_way == .crash) level = 2;
+        gargoyle.comes_as(mobs, 0, level);
+        if (in_way != .alone) gargoyle.sits(mobs, 0, 0, mobs.feet(0), down);
+        return;
+    }
+    if (in_way == .lies and !mobs.shield[0].hot()) {
+        mobs.shield[0].crack();
+        gargoyle.wakes(mobs, 0);
+    }
+    const hot = mobs.shield[0].hot();
+    if (mobs.state[0] == .own) return switch (gargoyle.phase_of(mobs, 0)) {
+        .stone => if (hot) gargoyle.turns_back(mobs, 0) else if (in_way == .seen)
+            gargoyle.bides(mobs, 0, 1),
+        .homes, .enters => if (hot or in_way == .crash) gargoyle.turns_back(mobs, 0),
+        .stalks, .wakes, .slips, .fails => {},
+    };
+    if (!gargoyle.wants_home(mobs, 0)) return;
+    if (hot) {
+        if (mobs.state[0] == .chase) gargoyle.fails(mobs, 0);
+        return;
+    }
+    const off: @Vector(2, i32) = if (in_way == .called)
+        fixed.from_px(.{ 100, 0 })
+    else
+        gargoyle.front_of(.{ 0, 0 }, -down);
+    gargoyle.homes(mobs, 0, 0, mobs.feet(0) + off, down);
+}
+
 // what the play does with his swarm: off his hand or him, led far, home
 fn swarm_meets(mobs: *sim.Mobs, event: ?sim.entity_mob.Event, in_way: InWay) void {
     if (!mobs.alive(0)) return;
@@ -764,6 +817,7 @@ const hag = sim.entity_mob.kind_file(.hag);
 const cursed = sim.entity_mob.kind_file(.cursed);
 const mecha = sim.entity_mob.kind_file(.mecha);
 const cowboy = sim.entity_mob.kind_file(.cowboy);
+const gargoyle = sim.entity_mob.kind_file(.gargoyle);
 const cobra = sim.entity_mob.kind_file(.cobra);
 const suit = sim.entity_mob.kind_file(.suit);
 const demon = sim.entity_mob.kind_file(.demon);
@@ -1133,6 +1187,7 @@ fn check_own_step(st: Step, b: MobKey) walk.Fail!void {
         .cursed => try check_cursed_step(st, b),
         .mecha => try check_mecha_step(st, b),
         .cowboy => try check_cowboy_step(st, b),
+        .gargoyle => try check_gargoyle_step(st, b),
     }
 }
 
@@ -1189,6 +1244,29 @@ fn check_cowboy_step(st: Step, b: MobKey) walk.Fail!void {
         return own_fail("taut with nobody in the loop", st, b);
     if (now == .rams and was != .rams and was != .revs)
         return own_fail("a ride with no word before", st, b);
+}
+
+// stone in a statue and nowhere else, undone by a broken one and nothing else
+fn check_gargoyle_step(st: Step, b: MobKey) walk.Fail!void {
+    const a = st.a;
+    const was: gargoyle.Phase = if (a.state == .own) @fromBackingInt(a.phase) else .stalks;
+    const now: gargoyle.Phase = if (b.state == .own) @fromBackingInt(b.phase) else .stalks;
+    const stone = now == .stone or now == .wakes;
+    if (stone and b.hp < a.hp) return own_fail("a blow through stone", st, b);
+    if (b.hot and !a.hot and st.ex.in_way != .lies)
+        return own_fail("undone by no statue", st, b);
+    if (now == .stone and was == .stone and b.hot)
+        return own_fail("stone that holds one undone", st, b);
+    if (now == .fails and !b.hot) return own_fail("cold and the stone fails him", st, b);
+    const comes = a.own_count == 0;
+    if (now == .stone and was != .stone and was != .enters and !comes)
+        return own_fail("in it by no way in", st, b);
+    if (now == .slips and was != .slips and was != .wakes)
+        return own_fail("out of it with no word before", st, b);
+    if (b.state == .windup and b.pick + 1 != b.own_count)
+        return own_fail("a rake of another level", st, b);
+    if (b.own_count < 0 or b.own_count > gargoyle.levels)
+        return own_fail("a level there is not", st, b);
 }
 
 fn check_cursed_step(st: Step, b: MobKey) walk.Fail!void {
@@ -1657,7 +1735,8 @@ fn check_mob_calms(
         // a bird's shadow goes round home
         const circles = next.kind[0] == .vultures and vultures.does(&next, 0, .rounds);
         const statue = next.kind[0] == .hag and hag.does(&next, 0, .sleeps);
-        const calm = next.state[0] == rest or next.state[0] == .down or circles or statue;
+        const sits = next.kind[0] == .gargoyle and gargoyle.in_stone(&next, 0);
+        const calm = next.state[0] == rest or next.state[0] == .down or circles or statue or sits;
         if (calm and next.poise[0] == kind_row.poise) return;
         next = mob_step(next, away, .none, .{}, .{});
     }

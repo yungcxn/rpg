@@ -113,13 +113,16 @@ def onto_v(c, me, f, high=14, n=9, clods=1.):        # the same up or down the v
     up = f.y < me.y; me.dir = 'up' if up else 'down'; me.p = None; clods and torn_turf(c, me.x, me.y + (3 if up else -4), 1, clods, me.level); yield from leap(me, f.x, f.y + (21 if up else -7), high, n, LP, 0)
 def goes_up(c, q, L, size=1., pieces=12):            # what he left in it goes off
     X, Y = q.x, q.y; q.light = 0; q.hit(0, size=1.3); q.wreck(1.7 + .2 * L, pieces); blast(c, X, Y, 8, tuple((a, l * size, w * size ** .5, d, b) for a, l, w, d, b in BURST[L]), 'WWsor', 15 + L // 2, core=(5.5 + L) * size); laid(c, X, Y, 12 * size + 2 * L, 46); c.jolt = 2 + L
-def ripe(c, q, n=14, a=.4):                          # it runs through all his gaps, then a breath of nothing
-    q.shake = True; yield from c.hold(n, lambda i: setattr(q, 'light', lerp(a, 1, (i + 1) / n))); q.shake = False; q.light = .2; yield from wait(3); q.light = 1.3; yield
+def ripe(c, q, n=14, a=.4):                          # three beats, each brighter than the last, it sinks between them; then a breath of nothing
+    def beat(i): k = i * 3 // n; r = i - math.ceil(k * n / 3); q.light = (a, .75, 1.05)[k] * (.8, 1.12, 1.06, .96, .84, .74, .66)[min(6, r)]; q.shake = 0 < r < 3
+    yield from c.hold(n, beat); q.shake = False; q.light = .2; yield from wait(3); q.light = 1.3; yield
 def shard(c, X, Y, q, late, L=1, then=8):            # a piece of it on its way into the next, a torn sliver; it lodges, and he goes up too
     yield from wait(late); s = types_(k=0.)
     def d(sc, t):
         if 0 < s.k < 1: p = lambda k: (lerp(X, q.x, k), -10 - 24 * math.sin(math.pi * k)); a, b, m = p(max(0, s.k - .26)), p(s.k), p(max(0, s.k - .1)); sc.put(Cell(flame([(*b, 3, 1.3, *m, 2.4, .9), (*m, 2.4, .9, *a, .6, .3)], t, 5, 'WWsor', .6, (0, 0), 2), True), 0, lerp(Y, q.y, s.k), shadow=False, z=5)
-    c.each.append(d); yield from c.hold(9, lambda i: setattr(s, 'k', (i + 1) / 9)); q.flash = 2; q.vx = q.vy = 0; q.stunned = 30; q.shake = True; yield from c.hold(then, lambda i: setattr(q, 'light', min(1, .35 + i / then))); q.shake = False; goes_up(c, q, L, .7, 6)
+    c.each.append(d); yield from c.hold(9, lambda i: setattr(s, 'k', (i + 1) / 9))
+    if hasattr(q, 'bare'): laid(c, q.x, q.y, 7, 40); blast(c, q.x, q.y, 1, tuple((g, l * .4, w * .6, d_, b) for g, l, w, d_, b in BURST[1]), 'WWsor', 11, core=3, smoke=False); return       # nobody there: it goes out in the grass
+    q.flash = 2; q.vx = q.vy = 0; q.stunned = 30; q.shake = True; yield from c.hold(then, lambda i: setattr(q, 'light', min(1, .35 + i / then))); q.shake = False; goes_up(c, q, L, .7, 6)
 def look_at(e, O):
     for f in O: f.stunned = 0; f.way = None; f.held_ = False; f.dir = 'right' if e.x > f.x else 'left'
 def ride(c, me, big, n, run=0., fn=None):            # it bucks under him, his jaws in its neck; run: it goes where he pulls it
@@ -183,12 +186,13 @@ def a_heavy(L):
         strip.say('held: it grows between his teeth'); yield from grow(me, L); strip.let('heavy'); T = [k1, *O]; look = 0; yield from onto(c, me, e, 15 + L, 10 + L // 3, clods=1.4)
         me.hold = 0; e.light = .3; strip.say('he shuts his jaws on it, and it is in him'); yield from close(c, me, e, 1.5, vx=0, n=3, stun=4); yield from leap(me, 60, 86, 13, 11, [(.3, AWAY, .8), (1, LAND, .3)], fn=lambda i: setattr(e, 'light', .3 + .02 * i)); yield from landed(c, me)
         look_at(e, T); strip.say(('they look at him', 'they look at him', 'they look at him')[L - 1]); yield from both_(ripe(c, e, 16, .5), lambda: me.m.__setitem__('head', (lerp(me.m['head'][0], 2, .2), lerp(me.m['head'][1], -3, .2))))
-        X, Y = e.x, e.y; strip.say(('and he goes up, he alone', 'and he goes up, and all round him', 'up, and pieces of it lodge in the next')[L - 1]); goes_up(c, e, L, 1.1, 14 if L < 3 else 8); me.m = {**me.m, 'wing': -.6}
+        X, Y = e.x, e.y; strip.say(('and he goes up, he alone', 'and he goes up, and all round him', 'five pieces, five ways: who stands there takes one')[L - 1]); goes_up(c, e, L, 1.1, 14 if L < 3 else 8); me.m = {**me.m, 'wing': -.6}
         if L == 1: k1.hit(-1.5, 0, 1, 10); k1.speed = 3.4; k1.way = (270, k1.y)
         if L == 2:
             for f in T:
                 if abs(f.x - X) < 46: f.hit(3 if f.x > X else -3, (f.y - Y) * .08, 1.6, 20)
         if L == 3: [c.scripts.append(shard(c, X, Y, f, 1 + 5 * i)) for i, f in enumerate((O[0], O[1], k1, O[2]))]
+        if L == 3: c.scripts.append(shard(c, X, Y, types_(x=X - 54, y=Y - 30, light=0, shake=False, flash=0, bare=True), 3))
         yield from wait(4)
         if L == 2: [thrown(c, f, 1 if f.x > X else -1, 1 if f.y > Y else -1, 5, .7) for f in T if f.hits > (f is k1)]
         yield from to(me, R(chest=(-3, 2), head=(-3, 3), wing=-.3), 6, .1); yield from wait(8 + 10 * (L == 3)); yield from rest_(me, 8, *me.home)
@@ -230,6 +234,10 @@ def chain(c, me, K, lit, step, clods=True):          # each he bites throws him 
         strip.stick(me.f, (f.y > me.y + 5) - (f.y < me.y - 5)); (i or not clods) and strip.tap('heavy'); x, h = aim(me, BITE, f, 6 if f.big else 3); n = max(8, math.ceil(abs(x - me.x) / 5.6)); first = clods and not i; first and takeoff(c, me)
         yield from leap(me, x, f.y + 1, 13 if first else 9, n, [(.15, OFF if first else TUCK, .5), (.55, AIR, 1), (1, BITE, .55)], h); lit += step; me.hold = min(3, lit); q = me.at('maw')
         blast(c, *q, ((50 + 60 * (me.f < 0), 11 + 2 * i, 2.6, 0, 20), (150 - 90 * (me.f < 0), 9 + i, 2.2, 0, -20), (-20, 8, 2, 1, 0)), n=6, smoke=False, core=2.4 + .3 * i); yield from close(c, me, f, .8 + .1 * i, vx=.5, stun=130); me.gape = .55
+def swept(c, f, way, side, late):                    # the blow runs out: who stands near goes first, three pieces, thrown on ahead of it
+    f.doomed = True; f.stunned = 99; f.way = None; yield from wait(late); f.stunned = 0; f.hit(3 * way, side, 1.8, 20, size=1.2); yield; yield
+    import show; k = len(c.pieces); show.shatter(c, f, 3, 1.2, None, 1.9, 18, 3, 0); c.burst('ember', f.x, f.y, f.high, 4, 2.2, lift=1.5, life=14)
+    for i, p in enumerate(c.pieces[k:]): p.vx = way * (2 + 2.6 * noise2(i, late, 5)) * (1.5 if way < 0 else 1); p.vy = side * (.7 + .8 * noise2(i, 3, 5)); p.vu = 1.8 + 1.6 * noise2(i, 4, 5)
 def blow(c, me, X, Y, L, K, reach):                  # up, and all of it down: he hangs over the place, the slant of light, the blow runs out over the grass
     strip.stick(); far = abs(X - 20 - me.x); yield from leap(me, X - 20, Y - 5, 16, max(6, math.ceil(far / 6)), [(.4, TUCK, .4), (1, AWAY, .3)], 34); me.dir = 'right'; me.p = None; yield from to(me, {**DIVE, 'head': (1, -2)}, 4, .3, x=X - 30, lift=40, how='both', hold=L); yield from to(me, DIVE, 2, 1, x=X - 32, lift=36, how='into')
     q = me.at('maw'); spear(c, X, Y, q[2] + (Y - q[1]), L, back=X - q[0]); me.hold = .8; yield; me.hold = 0; me.x -= 1; yield; yield; blast(c, X, Y, 2, DOWN[L], 'WWsor', 15 + L, core=5 + 1.5 * L, squat=.8); laid(c, X, Y, 14 + 6 * L, 40); c.jolt = 2 + L
@@ -238,8 +246,10 @@ def blow(c, me, X, Y, L, K, reach):                  # up, and all of it down: h
     if L == 3:                                       # it runs on along the turf, both ways to the edge, in torn steps of unequal length
         for i, (x, y, h) in enumerate(((36, 2, 19), (-34, -3, 16), (58, -4, 22), (-60, 3, 17), (86, 3, 15), (-82, -2, 12))): c.scripts.append(after(2 + 2 * (i // 2), once(lambda x=x, y=y, h=h: (blast(c, X + x, Y + y, 0, ((90 - 30 * (x > 0) + 30 * (x < 0), h, 4.6, 0, 20 if x < 0 else -20), (4 if x > 0 else 176, h, 3.6, 0, 6)), 'WWsor', 13, core=3.4, smoke=False), laid(c, X + x, Y + y, 7, 34)))))
     H_ = [f for f in K if not f.hidden and abs(f.x - X) < reach and abs(f.y - Y) < 32]
-    for f in H_: w = 1 if f.x > X else -1; f.hit(3 * w, 0, 1.8, 20, size=1.2)
-    yield from to(me, AWAY, 3, .7, x=X - 36, lift=30); [thrown(c, f, 1 if f.x > X else -1, 1 if f.y > Y else -1, 8 if f.big else 4 if len(H_) > 3 else 5, .8) for f in H_]
+    H_.sort(key=lambda f: math.hypot(f.x - X, 1.6 * (f.y - Y))); late = -1
+    for f in H_:                                     # one after another, as far as it has run; who stands where he comes down flies off behind him
+        late = max(late + 1 + (L > 2), fl(math.hypot(f.x - X, 1.6 * (f.y - Y)) / 9)); w = 1 if f.x > X else -1; c.scripts.append(swept(c, f, w, -1 if w < 0 and f.x > X - 75 or f.y <= Y else 1, late))
+    yield from to(me, AWAY, 3, .7, x=X - 36, lift=30); yield from to(me, me.m, max(0, late - 6), .6)
 
 @scene
 def b_heavy(L):
@@ -249,7 +259,7 @@ def b_heavy(L):
         yield from enter(c, *K, n=26); strip.say('held: he starts with a light already'); yield from grow(me, 1, 8); strip.let('heavy'); strip.say(('three', 'five', 'seven')[L - 1] + ' of them, and he never lands'); yield from chain(c, me, K, 1., 2 / N)
         strip.say('no one left: up, and all of it down'); yield from blow(c, me, (74, 70, 98)[L - 1], (88, 92, 86)[L - 1], L, K, (44, 58, 120)[L - 1])
         for f in K:
-            if not f.hidden: f.stunned = 4; f.speed = 3.2; f.way = (270, f.y)
+            if not f.hidden and not hasattr(f, 'doomed'): f.stunned = 4; f.speed = 3.2; f.way = (270, f.y)
         yield from leap(me, me.x - 5, 92, 0, 6, [(1, LAND, .3)]); yield from landed(c, me); yield from wait(3)
         if abs(me.x - me.home[0]) > 20: yield from me.go(me.home[0] - me.x, me.home[1] - me.y, turn=False, speed=1.6)
         yield from rest_(me, 8, *me.home)
@@ -264,11 +274,12 @@ def torn(c, me):                                     # the plate: a broken shell
         if k < 40: sc.put(Cell({(a - 4, b - 5 if k < 9 or s.up > 0 else b - 8): v for (a, b), v in px.items()}, True), s.x, s.y, lift=s.up, shadow=False, z=3 if k < 9 else 0)
     c.each.append(d)
 
+BEHIND = 34                                          # the lane begins and ends this far behind him: a gap of whole grass to his tail
 def lunge(c, me, x, n, foes, stage, tail, high=3, end=0., y=None, bend=0, pieces=5, lane=None, last=PLOUGH, wreck=True, fast=1.):       # through all in the line: whoever his jaws pass is thrown to a side there and then
     me.coated = stage; me.tail_ = tail; done = []; y0 = me.y; y1 = me.y if y is None else y; x0 = me.x
     def fn(i):
         u = (i + 1) / n; me.y = lerp(y0, y1, u) + bend * math.sin(math.pi * u); X = me.at('maw')[0]
-        if lane: lane.to(me.x - 14 * me.f, me.y + 1)
+        lane and (me.x - x0) * me.f > BEHIND - 14 and lane.to(me.x - BEHIND * me.f, me.y + 1)
         for f in foes:
             if f not in done and not f.hidden and (X - f.x) * me.f > -6: done.append(f); w = -1 if len(done) % 2 else 1; f.hit(2.6 * me.f, w * 1.4, 1.5, 24, size=1.2); slashmark(c, f, 0, 9); wreck and c.scripts.append(after(1, once(lambda f=f, w=w: thrown(c, f, me.f, w, pieces, fast))))
     yield from leap(me, x, me.y, high, n, [(.2, FLAT, .6), (.85, FLAT, .7), (1, last, .4)], end, fn)
@@ -306,7 +317,7 @@ def shove(c, me, e, n, L, far, lane=None):           # his jaws in it, all four 
     for i in range(n):
         me.x += me.f * far * 2 * (1 - (i + .5) / n) / n; e.x = me.x + d0; me.p = None
         if i % 3 == 0: torn_turf(c, me.x + 12 * me.f, me.y + 1, me.f, .55, L, 1.2)
-        lane and lane.to(me.x - 14 * me.f, me.y + 1); yield
+        lane and lane.to(me.x - BEHIND * me.f, me.y + 1); yield
     e.grip = None
 @scene
 def c_heavy(L):

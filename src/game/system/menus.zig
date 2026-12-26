@@ -230,7 +230,7 @@ pub fn eat(context: Context, slot: u8) void {
 }
 
 // the skill tree opens a form's branch once its ring is owned
-pub fn sync_forms(skilltree: *Skilltree, counts: *const std.EnumArray(game_item.Id, u8)) void {
+pub fn sync_forms(skilltree: *Skilltree, counts: *const std.EnumArray(game_item.Id, u16)) void {
     for (fight_form.non_human) |form| {
         const owned = counts.getPtrConst(item_catalog.ring_of(form).?).* > 0;
         skilltree.owned_forms.setPresent(form, owned);

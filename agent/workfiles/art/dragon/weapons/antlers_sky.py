@@ -70,28 +70,28 @@ def glare(P, w, lv, tear=0., seed=0):               # white, a band of gold, an 
             for a, b in ((r, 0), (-r, 0), (0, r), (0, -r), *(((1, 1), (-1, 1)) if r == 2 else ())): px[x + a, y + b] = v
     px.update({q: 'W' for q in T}); return {q: v for q, v in px.items() if noise2(q[0] // 2, q[1] // 5, seed) >= tear}
 def straight(c, x, y, up, L):
-    """the bolt of a cloud: down on its own spot, hardly thrown aside: two kinks, one fork, thin above, thick at the ground: a dark wire, two frames full, one thin on another way, then pieces that cool and fall"""
-    t0 = c.t; seed = random.randrange(999); w = (1, 1.6, 2.3)[L - 1]; side = 1 if seed % 2 else -1
+    """the bolt of a cloud: down on its own spot, two hard kinks, a fork out of the lower one, thick where it strikes; whole for four frames (it jumps once), then one gold wire, then its foot glows out. it never hangs in pieces"""
+    t0 = c.t; seed = random.randrange(999); side = 1 if seed % 2 else -1; a0, a1 = ((1., 1.6), (1.3, 2.2), (1.6, 2.9))[L - 1]
     def way(k):
         s = side if k < 3 else -side; h = up * (.03 * (k > 2)); return [(x + 3 * s, -up), (x - 1 * s, -up * .8), (x + 9 * s, -up * .58 - h), (x + 2 * s, -up * .52), (x - 7 * s, -up * .27 + h), (x - 1 * s, -up * .24), (x, 0)]
-    def side_(k, P): e = P[4 if k < 3 else 2]; s = side if k < 3 else -side; return crack((e[0] - s * (15 + 3 * L), e[1] + 13 + 2 * L), e, seed + k, 2.6)
+    def side_(k, P): e = P[4 if k < 3 else 2]; s = side if k < 3 else -side; return crack(e, (e[0] - s * (17 + 4 * L), e[1] + 14 + 3 * L), seed + k, 2.6)
+    def body_(px, P, w0, w1, tip=1.):               # white, a gold rim, an orange one outside where it is thick
+        T = taper(P, lambda u: lerp(w0, w1, u) * tip)
+        for (r, v) in ((2, 'o'), (1, 's')) if w1 > 1.2 else ((1, 'o'),):
+            for a, b in T: [px.__setitem__(q, v) for q in ((a + r, b), (a - r, b), (a, b + 1)) if q not in T and not (v == 'o' and px.get(q) in ('s', 'W'))]
+        px.update({q: 'W' for q in T})
     def d(sc, t):
         k = t - t0
-        if k > 9: return
-        P = way(0 if k < 3 else 3); F = [side_(k, P)]; px = {}
+        if k > 10: return
+        P = way(k); px = {}
         if k == 0: px = {q: 'k' for q in taper(P, lambda u: .5)}; px.update({q: 'W' for q in taper(P, lambda u: 0)})
-        elif k < 3:
-            for f in F: hot(px, f[::-1], .3 + .15 * L)
-            T = {}                                  # two px wide above, three at the ground, a rim on both sides
-            for (a, b), u in taper(P, lambda u: 0).items(): T.update({(a + i, b): u for i in ((0, 1) if u < .62 else (-1, 0, 1))})
-            for a, b in T: px.update({(a + i, b): 'o' for i in ((-1, 1) if L > 1 else (1,)) if (a + i, b) not in T})
-            px.update({q: 'W' for q in T})
-        elif k < 5: hot(px, P, .3)
-        else: px = {(a + i, b + (k - 5)): 'sor'[min(2, (k - 5) // 2)] for (a, b), u in taper(P, lambda u: 0).items() for i in (0, 1) if noise2(int(u * 9), 1, seed) > .42 + .1 * (k - 5)}
-        if 0 < k < 4:                               # where it lands: long tongues along the ground, no ring
-            for j in range(4 + L): a = (.1, 3.0, .55, 2.6, 5.9, 3.5, 1.2)[j]; l = (9 + 3 * L) * (.6 + .6 * noise2(j, 4, seed)) * (1, 1, .7)[k - 1]; hot(px, crack((x + math.cos(a) * l, math.sin(a) * l * .42), (x, 0), seed + j + k, 1.6), .55)
+        elif k < 5: S = side_(k, P); body_(px, S, .7 + .15 * L, 0); body_(px, P, a0, a1 * (1 if k < 4 else .7))
+        elif k < 7: hot(px, P, .3) if k == 5 else px.update({q: 's' for q in taper(P, lambda u: 0)})
+        else: px = {q: 'so'[k > 8] for q, u in taper(P, lambda u: 0).items() if u > .7 + .07 * (k - 7)}      # it goes out from above, its foot last
+        if 0 < k < 5:                               # where it lands: long tongues along the ground, no ring
+            for j in range(4 + L): a = (.1, 3.0, .55, 2.6, 5.9, 3.5, 1.2)[j]; l = (10 + 3 * L) * (.6 + .6 * noise2(j, 4, seed)) * (1, 1, .8, .6)[k - 1]; hot(px, crack((x + math.cos(a) * l, math.sin(a) * l * .42), (x, 0), seed + j + k, 1.6), .55)
         show(sc, {(a, b + y): v for (a, b), v in px.items()}, y + 1, 21)
-    c.each.append(d); c.lit(x, y, 22 + 5 * L, 4); c.go(after(1, one(lambda: fern(c, x, y + 1, 9 + 3 * L, L)))); c.burst('spark', x, y + 1, 2, 5 + 3 * L, 2.6, lift=2, life=14); c.burst('dirt', x, y, 1, 4 + 2 * L, 1.7, lift=2.4, shape='chip', rest=16, glow=False); c.jolt = 1 + L
+    c.each.append(d); c.lit(x, y, 24 + 6 * L, 5); c.go(after(1, one(lambda: fern(c, x, y + 1, 10 + 3 * L, L)))); c.burst('spark', x, y + 1, 2, 5 + 3 * L, 2.6, lift=2, life=14); c.burst('dirt', x, y, 1, 4 + 2 * L, 1.7, lift=2.4, shape='chip', rest=16, glow=False); c.jolt = 1 + L
 class Great(Stage):
     """a stage whose frames may be turned to ink: ink[frame] = (kind, px of the bolt)"""
     def __init__(s, *a, **k): super().__init__(*a, **k); s.ink = {}; s.reach = 34

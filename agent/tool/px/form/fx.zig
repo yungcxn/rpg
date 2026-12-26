@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Canvas = @import("Canvas.zig");
-const Rig = @import("Rig.zig");
+const FormRig = @import("Rig.zig");
 const art = @import("art");
 const palette = @import("palette");
 const cyborg_drawn = @import("cyborg_drawn");
@@ -26,7 +26,7 @@ const load_light = cyborg_drawn.load_light;
 pub const rank = load_light.rank;
 pub const Tint = load_light.Tint;
 
-pub fn body(c: Canvas, rig: Rig, frame: usize, cx: f64, gy: f64, tint: ?Tint) void {
+pub fn body(c: Canvas, rig: FormRig, frame: usize, cx: f64, gy: f64, tint: ?Tint) void {
     const rows = rig.frames[frame];
     const ox = @round(cx - rig.spec.center);
     const oy = @round(gy - rig.spec.ground);
@@ -52,7 +52,7 @@ fn solid_px(index: u8) bool {
 
 pub fn ghost(
     c: Canvas,
-    rig: Rig,
+    rig: FormRig,
     frame: usize,
     cx: f64,
     gy: f64,
@@ -105,7 +105,7 @@ pub fn shade(c: Canvas, cx: f64, gy: f64, half: f64) void {
 pub const stamp_solid = cyborg_drawn.ink.stamp_solid;
 pub fn aura(
     c: Canvas,
-    rig: Rig,
+    rig: FormRig,
     frame: usize,
     cx: f64,
     gy: f64,

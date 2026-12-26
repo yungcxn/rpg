@@ -2,7 +2,7 @@
 from arena import *
 from twister_air import *
 from twister_arms import *
-import twister_moves, twister_play
+import twister_moves, twister_play, twister_ruff
 class Bare(Dragon):
     def __init__(s, c): super().__init__(c, 20, 82, 1); s.hidden = True; s.steps_ = False
 def done(c, g, n): c.run(g, n=n); c.sc._close(); return c.sc.frames[:n]
@@ -46,7 +46,7 @@ def shape_gust(L):
         for i in range(3): yield from wait(3); gust(c, 50, 84, 1, L, 12, ('wind', 'wind', 'fire')[L - 1] if i == 2 else 'wind'); yield from wait(17)
     return done(c, g(), 62)
 def arms(set_):
-    say = dict(a=('a knob of horn on each wrist', 'two knuckles, plates down the arm', 'a black axe on each wrist, its edge hot'), b=('ragged flaps stand off his neck', 'a whole ring of ribs, with holes', 'two rings that turn against each other'), c=('slits gape behind the foreleg', 'hard lips, one opens after the other', 'plates that stand off him, light inside'))[set_]
+    say = dict(a=('bone through the wrist, a broken spur', 'more knuckles, plates down the arm', 'black horn, embers in the cracks'), b=('ragged flaps stand off his neck', 'a whole ring of ribs, with holes', 'two rings that turn against each other'), c=('slits gape behind the foreleg', 'hard lips, one opens after the other', 'plates that stand off him, light inside'))[set_]
     def fn(L):
         c = Stage(); me = Beast(c, 66, 86, L, set_)
         def ends(sc, t):                                            # he ends as he began: breath, sway, wind
@@ -57,7 +57,7 @@ def arms(set_):
             for i in range(n): me.m['spin'] = me.rest['spin'] = (me.m.get('spin', 0) + .11) if L == 3 else 0; yield
         def g():
             strip.say(say[L - 1]); yield from me.stand(26); strip.stick(1); yield from me.go(26); strip.stick()
-            show = dict(a=dict(chest=(-2, -1), ca=100, cr=21, fa=10, fr=26, fold=.5), b=dict(chest=(1, 0), head=(2, 0), ruff=1., grin=1), c=dict(chest=(0, 1), gill=1., mane=.6))[set_]
+            show = dict(a=dict(chest=(-2, -1), ca=100, cr=21, fa=-10, fr=29, fold=.5), b=dict(chest=(1, 0), head=(2, 0), ruff=1., grin=1), c=dict(chest=(0, 1), gill=1., mane=.6))[set_]
             yield from me.play(K({**me.rest, **show}, 6, how='both')); yield from spin(22); me.m['spin'] = me.rest['spin'] = 0; yield from me.play(K(me.rest, 7, how='both')); me.m = dict(me.rest); me.calm = True; yield from me.turn('left'); strip.stick(-1); yield from me.go(-26); strip.stick(); yield from me.turn('right'); yield from me.stand(4)
         return done(c, g(), 126)
     return fn
@@ -75,3 +75,4 @@ pose_c = blow('c', (dict(), 0), (dict(hip=(0, 2), chest=(-3, 2), head=(-6, 3), t
 SCENES = dict(arms_a=arms('a'), arms_b=arms('b'), arms_c=arms('c'), pose_a=pose_a, pose_b=pose_b, pose_c=pose_c, shape_whirl=shape_whirl, shape_load=shape_load, shape_drill=shape_drill, shape_ring=shape_ring, shape_gust=shape_gust); LEVELS = dict(pose_a=(2,), pose_b=(2,), pose_c=(2,))
 SCENES.update(twister_moves.MOVES)
 SCENES.update(twister_play.PLAY); LEVELS.update(big_a=(2,), big_b=(2,), big_c=(2,), fight_a=(3,), fight_b=(3,), fight_c=(3,))
+SCENES.update(twister_ruff.RUFF)

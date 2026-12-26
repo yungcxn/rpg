@@ -554,7 +554,6 @@ art.cyborg.look.hurt_flash.down 100
 art.cyborg.look.hurt_flash.up 100
 art.cyborg.look.hurt_flash.right 100
 art.cyborg.look.hurt_flash.left 100
-art.cyborg.morph 100
 art.glove.fly 16
 art.glove.open 100
 art.glove.back 90

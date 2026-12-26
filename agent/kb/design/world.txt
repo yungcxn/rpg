@@ -24,6 +24,11 @@ design world: the user's decisions on mobs, creatures and the world
 - the cursed swordsman has three levels, each its own look, which one stands there is random (the
   user 2026-12-23): 1 killed often and never allowed to fall, 2 the blade has eaten his arm, 3
   nobody left, paper seals hold the clothes (picks/mob-cursed-1 to 3).
+- the gargoyle (the user 2026-12-26, "lets use c, but different sets of statues, not always three.
+  solid places in the map"): stone and safe only inside a statue. The statues stand fixed and solid
+  in the land, 2 to 4 a set, each set laid out its own way, poses may differ. Three broken, in a
+  set of two both, and stone holds him no more: one last blow. Three or four sets in all, along the
+  coast, far from each other ("dont exaggerated").
 - creatures (2026-12-03, plans/mobs.txt): wreck crab, mower bull with its grazer herd,
   pond pike; as data, one struct of arrays with a kind tag, kinds a comptime EnumArray built
   by creature(archetype, deltas) (pick A); a 1 px poise bar over a chipped creature fading

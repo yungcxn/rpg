@@ -84,7 +84,7 @@ pub fn hand(fist: Fist) ?[2]f64 {
 
 /// his fist in a frame of a pose, from feet at 0, 0; as he faces right for left
 pub fn fist_of(pose: usize, frame: usize, dir: SheetStrip.Dir) [2]f64 {
-    const spot = arm_band.spot_of(.saber, art_form_cyborg_saber.poses, pose) + frame;
+    const spot = arm_band.bands.get(.saber).spot_of(art_form_cyborg_saber.poses, pose) + frame;
     const at = hands_saber.hands.at(Hands.Which.fist, if (dir == .left) .right else dir, spot);
     return .{ at[0], at[1] };
 }

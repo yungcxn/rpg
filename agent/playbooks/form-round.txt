@@ -93,6 +93,9 @@ what the dragon's second round taught (2026-12-26, shapes first, eleven chapters
   are not seen at all, before one clip is drawn.
 - the naming test comes right after the shapes, on pictures under neutral names (A1, B01), by one
   who reads no file: 65k tokens, and it found six rude shapes that artists and session had passed.
+- once more on the clips' peaks before the page (113 frames, 65k tokens): 12 rude ones in
+  chapters the session had called ready; after the redraw again: 11 new, 10 worth it. Then stop,
+  say the rest. Warm brown and round is dung, salmon in layers bacon, a smooth red tube the worst.
 - a step of an artist costs 125k to 235k tokens, whatever the brief asks: half is reading. A brief
   names line ranges, not whole files; a fresh artist a step.
 

@@ -7,6 +7,7 @@ const fight_form_wolf = @import("form/wolf.zig");
 const fight_form_cyborg = @import("form/cyborg.zig");
 const fight_form_vampire = @import("form/vampire.zig");
 const fight_form_pirate = @import("form/pirate.zig");
+const fight_form_alien = @import("form/alien.zig");
 
 // null: any, in enum order
 fn listed(comptime kind: ?combat.Kind, comptime in_bag: ?bool) []const combat.Weapon {
@@ -97,6 +98,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .anchor = fight_form_pirate.files.get(.navy),
     .cutlass = fight_form_pirate.files.get(.feather),
     .captain = fight_form_pirate.files.get(.scarf),
+    .redarms = fight_form_alien.files.get(.arms),
 });
 
 pub const by_weapon = by_weapon: {

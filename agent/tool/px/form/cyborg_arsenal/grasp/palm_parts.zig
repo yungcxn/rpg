@@ -7,7 +7,7 @@ const Canvas = @import("../../Canvas.zig");
 const form_fx = @import("../../fx.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const art = @import("art");
-const Rig = @import("../../Rig.zig");
+const FormRig = @import("../../Rig.zig");
 const foe_views = @import("../auger/foe_views.zig");
 const ease = @import("engine:ease.zig");
 
@@ -92,7 +92,7 @@ pub fn mob(c: Canvas, cast: Cast, t: usize, how: Mob) void {
         if (how.walk) |step| break :pick .{ cast.crab_walk, step % cast.crab_walk.frames.len };
         break :pick .{ cast.crab_idle, (t / 6) % 2 };
     };
-    const put: Rig.Put = .{ .flip = quarter == 0, .recolor = how.solid };
+    const put: FormRig.Put = .{ .flip = quarter == 0, .recolor = how.solid };
     const rows = @min(frame, rig.frames.len - 1);
     if (how.rim) |rim| for (rig.frames[rows], 0..) |row, j| for (row, 0..) |index, i| {
         if (index == 0 or index == art.Grid.hole) continue;

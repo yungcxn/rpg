@@ -53,7 +53,7 @@ test "the bag: opens on the first grid thing, E lifts it onto a slot, food is ea
     game.step(test_util.press(.interact));
     try t.expect(game.sounds.contains(.eat) and game.ui.cursor.used == 1);
     try t.expectEqual(1 + hp.heart, game.vitals.health);
-    try t.expectEqual(@as(u8, 1), game.inventory.counts().get(.apple));
+    try t.expectEqual(1, game.inventory.counts().get(.apple));
     game.step(test_util.press(.right));
     game.step(.empty);
     game.step(test_util.press(.interact));

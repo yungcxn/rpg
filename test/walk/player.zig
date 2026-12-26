@@ -21,7 +21,7 @@ comptime {
         "buffer_waits", "hold",       "hold_heavy", "landed",   "charge_from",
         "since_roll",   "niche",      "form",       "morph_to", "weapon",
         "arms",         "since_run",  "rolling",    "sets",     "hats",
-        "swap_again",   "beast",      "gain",
+        "swap_again",   "beast",      "gain",       "alien",
     }, .{
         .pos = "every step starts at walks.center (step_held): the logic is position free",
         .prev_pos = "every step starts at walks.center (step_held)",
@@ -74,6 +74,7 @@ const Key = struct {
     momentum: u2,
     stuck: u16,
     beast: BeastKey,
+    alien: @FieldType(sim.Player, "alien"),
 };
 
 // read only in the werewolf's form: his weapon, how he stands with it, whose ticks go by its level
@@ -158,6 +159,8 @@ fn key(player: *const sim.Player) Key {
         // a sticking blade's ticks in its mob (stuck_in), reset by every new move
         .stuck = if (attack) player.niche.stuck else 0,
         .beast = .of(player),
+        // read only in the alien's form: his weapon, the fire he carries from move to move
+        .alien = if (player.form == .alien) player.alien else .{},
     };
 }
 
@@ -755,6 +758,16 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
         const own = try walk_from(hatted, .{}, &cover);
         std.debug.print("pirate {d} walk: {d} states, {d} transitions\n", .{
             level, own.states, own.steps,
+        });
+    }
+    // the alien at each level, each arm's turn and size of his fire reached by his blows
+    for (0..3) |gain| {
+        var alien = start;
+        alien.form = .alien;
+        alien.gain = @intCast(gain);
+        const own = try walk_from(alien, .{}, &cover);
+        std.debug.print("alien {d} walk: {d} states, {d} transitions\n", .{
+            gain + 1, own.states, own.steps,
         });
     }
     try std.testing.expectEqual(rows_total(), cover.count());

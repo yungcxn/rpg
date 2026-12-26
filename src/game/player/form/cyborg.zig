@@ -26,7 +26,7 @@ pub const row: Form = .{
     .kit = &kit,
 };
 
-const levels = [1]Form.Cells{.{ .look = art_form_cyborg.look, .morph = art_form_cyborg.morph }};
+const levels = [1]Form.Cells{.{ .look = art_form_cyborg.look }};
 
 // the cyborg (plans/forms.txt sound signature): the dash a relay clack and a thruster jet
 // with the servo spinning up on it, the boots coming down small; the rest the human's for now

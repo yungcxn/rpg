@@ -60,6 +60,15 @@ pub fn Packer(comptime pack: type) type {
         const Names = struct {
             moves: std.StringArrayHashMapUnmanaged(Move) = .empty,
             layers: std.StringArrayHashMapUnmanaged(void) = .empty,
+            marks: std.StringArrayHashMapUnmanaged(void) = .empty,
+            hits: std.StringArrayHashMapUnmanaged(void) = .empty,
+
+            // the marks every sheet has stand first, in their order
+            fn begin(arena: std.mem.Allocator) !Names {
+                var names: Names = .{};
+                for (pack.mark_words) |word| try names.marks.put(arena, word, {});
+                return names;
+            }
         };
 
         const Lists = struct {
@@ -74,7 +83,8 @@ pub fn Packer(comptime pack: type) type {
 
         /// every source's pictures into `bodies`; the two files of his tables
         pub fn lay(arena: std.mem.Allocator, bodies: *BodyPacker, sources: []const Source) !Files {
-            var by_sheet: [pack.sheets]Names = @splat(.{});
+            var by_sheet: [pack.sheets]Names = undefined;
+            for (&by_sheet) |*names| names.* = try .begin(arena);
             var lists: Lists = .{};
             for (std.enums.values(pack.Sheet)) |sheet| for (1..pack.levels + 1) |level| {
                 const of: Named = .{ .sheet = sheet, .level = level, .body = level };
@@ -205,8 +215,8 @@ pub fn Packer(comptime pack: type) type {
                 return self.frames[self.at].lift;
             }
 
-            fn hits(self: *const Walk) bool {
-                return self.into == 0 and self.frames[self.at].hit;
+            fn hits(self: *const Walk) u8 {
+                return if (self.into == 0) self.frames[self.at].hit else 0;
             }
 
             fn step(self: *Walk) void {
@@ -225,22 +235,23 @@ pub fn Packer(comptime pack: type) type {
         ) ![]const u8 {
             var clips: Tables.Clips = undefined;
             var moves: std.ArrayList(form_pack.Name) = .empty;
-            var first: std.ArrayList(u16) = .empty;
+            var first: std.ArrayList(u32) = .empty;
             var count: std.ArrayList(u8) = .empty;
             var ticks: std.ArrayList(u16) = .empty;
             var lands: std.ArrayList(u16) = .empty;
             var leaps: std.ArrayList(u16) = .empty;
-            var look_first: std.ArrayList(u16) = .empty;
+            var look_first: std.ArrayList(u32) = .empty;
             var look_count: std.ArrayList(u8) = .empty;
             clips.layers = std.mem.zeroes(@TypeOf(clips.layers));
+            clips.marks = std.mem.zeroes(@TypeOf(clips.marks));
+            clips.hits = std.mem.zeroes(@TypeOf(clips.hits));
             for (by_sheet, 0..) |names, sheet| {
                 clips.move_from[sheet] = @intCast(moves.items.len);
                 clips.look_from[sheet] = @intCast(look_first.items.len);
                 for (names.moves.keys(), names.moves.values()) |name, *move| {
                     try moves.append(arena, try fitted(name));
                     for (move.clips) |by_facing| for (by_facing) |clip| {
-                        try first.append(arena, std.math.cast(u16, clip.first) orelse
-                            return error.FormTooManyFrames);
+                        try first.append(arena, @intCast(clip.first));
                         try count.append(arena, @intCast(clip.count));
                         const timing: Timing = .of(frames[clip.first..][0..clip.count]);
                         try ticks.append(arena, timing.ticks);
@@ -249,13 +260,16 @@ pub fn Packer(comptime pack: type) type {
                     };
                     if (!@as(pack.Sheet, @fromBackingInt(@intCast(sheet))).on_bodies()) continue;
                     for (move.looks) |by_body| for (by_body) |by_facing| for (by_facing) |clip| {
-                        try look_first.append(arena, std.math.cast(u16, clip.first) orelse
-                            return error.FormTooManyLooks);
+                        try look_first.append(arena, @intCast(clip.first));
                         try look_count.append(arena, @intCast(clip.count));
                     };
                 }
                 for (names.layers.keys(), 0..) |name, i| clips.layers[sheet][i] = try fitted(name);
                 clips.layer_count[sheet] = @intCast(names.layers.count());
+                for (names.marks.keys(), 0..) |name, i| clips.marks[sheet][i] = try fitted(name);
+                clips.mark_count[sheet] = @intCast(names.marks.count());
+                for (names.hits.keys(), 0..) |name, i| clips.hits[sheet][i] = try fitted(name);
+                clips.hit_count[sheet] = @intCast(names.hits.count());
             }
             clips.move_from[pack.sheets] = @intCast(moves.items.len);
             clips.moves = moves.items;
@@ -277,7 +291,7 @@ pub fn Packer(comptime pack: type) type {
             fn of(frames: []const Tables.Frame) Timing {
                 var out: Timing = .{};
                 for (frames) |frame| {
-                    if (frame.hit and out.lands == form_pack.never) out.lands = out.ticks;
+                    if (frame.hit > 0 and out.lands == form_pack.never) out.lands = out.ticks;
                     if (frame.lift > 0 and out.leaps == form_pack.never) out.leaps = out.ticks;
                     out.ticks += frame.ticks;
                 }
@@ -341,7 +355,7 @@ pub fn Packer(comptime pack: type) type {
                 const facing = std.meta.stringToEnum(form_pack.Facing, side) orelse
                     return error.FormFacing;
                 const index = try std.fmt.parseInt(usize, words.next() orelse "", 10);
-                var line: Line = try .parse(&words, feet);
+                var line: Line = try .parse(arena, names, &words, feet);
                 const first = lists.pieces.items.len;
                 while (words.next()) |word| {
                     const layer, const picture, const at = try piece_of(word);
@@ -415,8 +429,14 @@ pub fn Packer(comptime pack: type) type {
 
             const Words = std.mem.TokenIterator(u8, .scalar);
 
-            fn parse(words: *Words, feet: [2]i32) !Line {
+            fn parse(
+                arena: std.mem.Allocator,
+                names: *Names,
+                words: *Words,
+                feet: [2]i32,
+            ) !Line {
                 var frame = std.mem.zeroes(Tables.Frame);
+                frame.marks = @splat(pack.no_mark);
                 while (words.next()) |word| {
                     if (std.mem.eql(u8, word, "at")) break;
                     const value = words.next() orelse return error.FormMark;
@@ -427,20 +447,27 @@ pub fn Packer(comptime pack: type) type {
                     } else if (std.mem.eql(u8, word, "go")) {
                         frame.go = @intFromFloat(@round(10 * try std.fmt.parseFloat(f64, value)));
                     } else if (std.mem.eql(u8, word, "hit")) {
-                        frame.hit = true;
-                    } else for (pack.mark_words, &frame.marks) |mark, *at| {
-                        if (!std.mem.eql(u8, word, mark)) continue;
+                        const known = try names.hits.getOrPut(arena, value);
+                        if (known.index >= form_pack.most_hits) return error.FormTooManyHits;
+                        frame.hit = @intCast(known.index + 1);
+                    } else {
+                        const known = try names.marks.getOrPut(arena, word);
+                        if (known.index >= pack.marks) return error.FormMark;
                         const comma = std.mem.indexOfScalar(u8, value, ',') orelse
                             return error.FormMark;
-                        at.* = .{
-                            @intCast(try std.fmt.parseInt(i32, value[0..comma], 10) - feet[0]),
-                            @intCast(try std.fmt.parseInt(i32, value[comma + 1 ..], 10) - feet[1]),
+                        frame.marks[known.index] = .{
+                            try off(value[0..comma], feet[0]),
+                            try off(value[comma + 1 ..], feet[1]),
                         };
-                        break;
-                    } else return error.FormMark;
+                    }
                 }
                 if (frame.ticks == 0) return error.FormMark;
                 return .{ .frame = frame };
+            }
+
+            fn off(px: []const u8, foot: i32) !i8 {
+                const at = try std.fmt.parseInt(i32, px, 10) - foot;
+                return std.math.cast(i8, at) orelse error.FormMarkTooFar;
             }
         };
     };
@@ -454,9 +481,13 @@ test "a line of marks: ticks, his marks round his feet, the way ahead, a hit, an
     const text = "ticks 3 rh 58,89 lh 73,86 mouth 65,82 nape 64,75 tail 64,84 lift 4 go -0.3 " ++
         "hit light1 at smear:355,43,68";
     var words = std.mem.tokenizeScalar(u8, text, ' ');
-    const frame = (try wolf.Line.parse(&words, .{ 64, 88 })).frame;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    var names: wolf.Names = try .begin(arena.allocator());
+    const frame = (try wolf.Line.parse(arena.allocator(), &names, &words, .{ 64, 88 })).frame;
     try t.expectEqual([2]u8{ 3, 4 }, [2]u8{ frame.ticks, frame.lift });
-    try t.expect(frame.hit and frame.go == -3);
+    try t.expectEqualStrings("light1", names.hits.keys()[frame.hit - 1]);
+    try t.expectEqual(-3, frame.go);
     try t.expectEqual([2]i8{ -6, 1 }, frame.mark(.right_hand));
     try t.expectEqual([2]i8{ 0, -4 }, frame.mark(.tail));
     const layer, const picture, const at = try piece_of(words.next().?);
@@ -466,8 +497,33 @@ test "a line of marks: ticks, his marks round his feet, the way ahead, a hit, an
 
     for ([_][]const u8{ "ticks 3 paw 1,2 at", "rh 1,2 at", "ticks 3 rh 12 at" }) |wrong| {
         var bad = std.mem.tokenizeScalar(u8, wrong, ' ');
-        try t.expectError(error.FormMark, wolf.Line.parse(&bad, .{ 64, 88 }));
+        const line = wolf.Line.parse(arena.allocator(), &names, &bad, .{ 64, 88 });
+        try t.expectError(error.FormMark, line);
     }
+}
+
+test "a form without words of its own: each sheet's marks are named by its files, none is none" {
+    const t = std.testing;
+    const alien_pack = @import("alien_pack");
+    const alien = Packer(alien_pack);
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    var names: alien.Names = try .begin(arena.allocator());
+    const lines = [_][]const u8{ "ticks 2 fire1 89,112 back2 93,102 at", "ticks 2 fire2 90,112" };
+    var frames: [lines.len]alien_pack.Tables.Frame = undefined;
+    for (lines, &frames) |text, *frame| {
+        var words = std.mem.tokenizeScalar(u8, text, ' ');
+        const line = try alien.Line.parse(arena.allocator(), &names, &words, .{ 104, 124 });
+        frame.* = line.frame;
+    }
+    try t.expectEqualStrings("back2", names.marks.keys()[1]);
+    try t.expectEqual([2]i8{ -11, -22 }, frames[0].marks[1]);
+    try t.expectEqual(alien_pack.no_mark, frames[1].marks[0]);
+    try t.expectEqual([2]i8{ -14, -12 }, frames[1].marks[2]);
+
+    var far = std.mem.tokenizeScalar(u8, "ticks 2 fire1 300,112", ' ');
+    const wrong = alien.Line.parse(arena.allocator(), &names, &far, .{ 104, 124 });
+    try t.expectError(error.FormMarkTooFar, wrong);
 }
 
 test "a source is named by its sheet, its level, another body's level" {
@@ -497,7 +553,7 @@ test "another body's frames may be cut otherwise, they say the same at every tic
         frame.ticks = ticks;
         frame.go = go;
     }
-    own[1].hit = true;
+    own[1].hit = 1;
     var cut = [3]wolf_pack.Frame{ own[0], own[0], own[1] };
     cut[0].ticks = 2;
     cut[0].go = 5;
@@ -526,8 +582,8 @@ test "a clip's length, the tick its first blow lands, the tick he leaves the gro
     var frames: [3]wolf_pack.Frame = @splat(std.mem.zeroes(wolf_pack.Frame));
     for (&frames, [_]u8{ 4, 2, 6 }) |*frame, ticks| frame.ticks = ticks;
     try t.expectEqual(wolf.Timing{ .ticks = 12 }, wolf.Timing.of(&frames));
-    frames[1].hit = true;
+    frames[1].hit = 1;
     frames[2].lift = 3;
-    frames[2].hit = true;
+    frames[2].hit = 2;
     try t.expectEqual(wolf.Timing{ .ticks = 12, .lands = 4, .leaps = 6 }, wolf.Timing.of(&frames));
 }

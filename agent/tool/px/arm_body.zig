@@ -9,7 +9,7 @@ const cyborg_drawn = @import("cyborg_drawn");
 const Ctx = @import("Ctx.zig");
 const PxCommand = @import("Command.zig");
 const Env = @import("form/Env.zig");
-const Rig = @import("form/Rig.zig");
+const FormRig = @import("form/Rig.zig");
 const kitframe = @import("kitframe.zig");
 const tumble = @import("tumble.zig");
 
@@ -23,20 +23,19 @@ comptime {
 
 fn command(ctx: *Ctx, out: *std.Io.Writer, args: []const []const u8) !void {
     if (args.len == 0 or args.len > 2) return error.Usage;
-    const arm = std.meta.stringToEnum(arm_band.Arm, args[0]) orelse return error.UnknownArm;
+    const name = args[0];
     const render = args.len == 2;
     if (render and !std.mem.eql(u8, args[1], "render")) return error.Usage;
-    const groups, const poses = switch (arm) {
-        inline else => |each| .{
-            @field(cyborg_drawn.arms, @tagName(each)).groups,
-            @field(cyborg_drawn.arms, @tagName(each)).poses,
-        },
-    };
+    const band = arm_band.named(name) orelse return error.UnknownArm;
+    const names = @typeInfo(cyborg_drawn.bodies).@"struct".decl_names;
+    const groups, const poses = inline for (names) |own| {
+        const file = @field(cyborg_drawn.bodies, own);
+        if (std.mem.eql(u8, own, name)) break .{ file.groups, file.poses };
+    } else return error.UnknownArm;
     if (poses.len == 0) return error.NoPoses;
-    if (!arm_band.fits(arm, poses)) return error.PosesPastTheBand;
+    if (!band.fits(poses)) return error.PosesPastTheBand;
     if (render) try render_poses(ctx, out, groups, poses);
 
-    const band = arm_band.bands.get(arm);
     const img: png.Rgba = .{
         .w = @intCast(band.w() * art.Grid.tile_px),
         .h = @as(u32, band.h()) * art.Grid.tile_px,
@@ -45,9 +44,9 @@ fn command(ctx: *Ctx, out: *std.Io.Writer, args: []const []const u8) !void {
     };
     @memset(img.px, 0);
     var hands: std.Io.Writer.Allocating = .init(ctx.arena);
-    try hands.writer.print("//! the {t}'s hands in its bodies' cells: written by zig " ++
-        "build px -- bodies {t}\n\nconst Hands = @import(\"../Hands.zig\");\n\n" ++
-        "pub const hands: Hands = .{{\n", .{ arm, arm });
+    try hands.writer.print("//! the {s}'s hands in its bodies' cells: written by zig " ++
+        "build px -- bodies {s}\n\nconst Hands = @import(\"../Hands.zig\");\n\n" ++
+        "pub const hands: Hands = .{{\n", .{ name, name });
     const marks = [_][2][]const u8{
         .{ "fist", "fist" },
         .{ "wrist", "hand" },
@@ -59,15 +58,15 @@ fn command(ctx: *Ctx, out: *std.Io.Writer, args: []const []const u8) !void {
     for (marks[0..if (bare) marks.len else marks.len - 1]) |mark| {
         try hands.writer.print("    .{s} = .{{\n", .{mark[0]});
         for (std.enums.values(arm_band.Facing)) |facing| {
-            try hands_row(ctx, &hands.writer, arm, poses, facing, mark[1]);
+            try hands_row(ctx, &hands.writer, band, poses, facing, mark[1]);
         }
         try hands.writer.writeAll("    },\n");
     }
-    try necks(ctx, &hands.writer, arm, poses);
+    try necks(ctx, &hands.writer, band, poses);
     try hands.writer.writeAll("};\n");
     for (std.enums.values(arm_band.Facing)) |facing| for (poses, 0..) |pose, index| {
         const rig = try rig_of(ctx, pose.name, facing);
-        const first = arm_band.spot_of(arm, poses, index);
+        const first = band.spot_of(poses, index);
         for (pose.frames, first..) |frame, spot| {
             if (frame >= rig.frames.len) return error.NoSuchFrame;
             const at = band.at(facing, spot);
@@ -81,13 +80,13 @@ fn command(ctx: *Ctx, out: *std.Io.Writer, args: []const []const u8) !void {
             };
         }
     };
-    const path = try std.fmt.allocPrint(ctx.arena, "assets/cyborg/{t}.png", .{arm});
+    const path = try std.fmt.allocPrint(ctx.arena, "assets/cyborg/{s}.png", .{name});
     try std.Io.Dir.cwd().createDirPath(ctx.io, "assets/cyborg");
     try image.file.write_png(ctx.io, ctx.arena, path, img);
     const table = try std.fmt.allocPrint(
         ctx.arena,
-        "src/game/art/form/cyborg/hands/{t}.zig",
-        .{arm},
+        "src/game/art/form/cyborg/hands/{s}.zig",
+        .{name},
     );
     try std.Io.Dir.cwd().writeFile(ctx.io, .{ .sub_path = table, .data = hands.written() });
     try out.print("wrote {s} and {s}\n", .{ path, table });
@@ -100,7 +99,7 @@ fn file_name(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing) ![]const u8 {
     };
 }
 
-fn rig_of(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing) !Rig {
+fn rig_of(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing) !FormRig {
     const one = std.mem.cutPrefix(u8, pose, tumble.prefix) orelse return drawn(ctx, pose, facing);
     const other: ?arm_band.Facing = switch (facing) {
         .right => null,
@@ -111,7 +110,7 @@ fn rig_of(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing) !Rig {
     return tumble.turned(ctx.arena, try drawn(ctx, one, facing), back);
 }
 
-fn drawn(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing) !Rig {
+fn drawn(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing) !FormRig {
     const name = try file_name(ctx, pose, facing);
     const path = try std.fmt.allocPrint(ctx.arena, "{s}/r_{s}.txt", .{ kitframe.out_dir, name });
     const text = std.Io.Dir.cwd().readFileAlloc(ctx.io, path, ctx.arena, .unlimited) catch |err| {
@@ -125,7 +124,7 @@ fn drawn(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing) !Rig {
 fn hands_row(
     ctx: *Ctx,
     out: *std.Io.Writer,
-    arm: arm_band.Arm,
+    band: arm_band.Band,
     poses: []const arm_band.Pose,
     facing: arm_band.Facing,
     mark: []const u8,
@@ -133,7 +132,7 @@ fn hands_row(
     try out.writeAll("        &.{\n");
     var spot: usize = 0;
     for (poses, 0..) |pose, index| {
-        while (spot < arm_band.spot_of(arm, poses, index)) : (spot += 1) {
+        while (spot < band.spot_of(poses, index)) : (spot += 1) {
             try out.writeAll("            .{ 0, 0 },\n");
         }
         const rig = try rig_of(ctx, pose.name, facing);
@@ -154,17 +153,17 @@ fn hands_row(
 fn necks(
     ctx: *Ctx,
     out: *std.Io.Writer,
-    arm: arm_band.Arm,
+    band: arm_band.Band,
     poses: []const arm_band.Pose,
 ) !void {
     try out.writeAll("    .neck = .{\n");
     for (std.enums.values(arm_band.Facing)) |facing| {
-        try hands_row(ctx, out, arm, poses, facing, "neck");
+        try hands_row(ctx, out, band, poses, facing, "neck");
     }
     try out.writeAll("    },\n    .lean = &.{\n");
     var spot: usize = 0;
     for (poses, 0..) |pose, index| {
-        while (spot < arm_band.spot_of(arm, poses, index)) : (spot += 1) {
+        while (spot < band.spot_of(poses, index)) : (spot += 1) {
             try out.writeAll("        0,\n");
         }
         const rig = try rig_of(ctx, pose.name, .right);
@@ -216,10 +215,12 @@ fn render_poses(
                         if (lies) "_lies.txt 11 6" else ".txt 8 11",
                     },
                 );
+                // the machine arm alone has none
+                const alone = std.mem.startsWith(u8, own, "arm_");
                 try kitframe.raster(ctx, out, tri, .{
                     .shot = shot,
                     .file = try file_name(ctx, own, facing),
-                    .options = head,
+                    .options = if (alone) kitframe.cyborg_wide else head,
                 });
             }
         }
@@ -231,8 +232,9 @@ pub const commands = [_]PxCommand{
         .name = "bodies",
         .args = "<arm> [render]",
         .help =
-        \\an arm of the cyborg: the poses its art file lists (src/game/art/form/cyborg/<arm>.zig)
-        \\laid into assets/cyborg/<arm>.png in three facings, its hands into art/form/cyborg/hands;
+        \\an arm of the cyborg, or his change: the poses its art file lists
+        \\(src/game/art/form/cyborg/<arm>.zig) laid into assets/cyborg/<arm>.png in three
+        \\facings, its hands into art/form/cyborg/hands;
         \\render: the poses rendered first by blender, after a change of the poses (one at a time:
         \\agent/scratch/cyborg4/make.sh <arm> bodies)
         ,

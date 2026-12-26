@@ -83,22 +83,31 @@ def lit_grass(sc, x, y, r, t, tone='so', thick=.5, seed=2, wide=.42):       # fe
     sc.flat(Cell(px), x, y)
 
 # going off --------------------------------------------------------------------------------------------------------------------------------------------------
-def blast(c, x, y, up, rays, hot='WWsor', n=16, z=4, seed=None, smoke=True, core=6., floor_=0, f=1, squat=1.):
+def wisps(W_, t, seed, floor_):                     # smoke: two or three thin threads wind up out of it, all leaning the way the air goes, each let go below first and torn once or twice; dark
+    px = {}
+    for x, y, long, g, i in W_[::1 + (len(W_) > 3)]:
+        r = lambda m: noise2(i * 5, m, seed); x0 = x + 7 * (r(1) - .5); y0 = y + 5 * r(2); tall = (14 + .5 * long) * (.6 + .6 * r(3)); a, b = tall * max(0, g * 1.4 - .35), tall * min(1, g * 2.2) + 5 * g; tear = .35 + .4 * r(8)
+        for h in range(fl(a), fl(b)):
+            u = (h - a) / (b - a); v = x0 + (1.2 + .05 * h) * math.sin(h * .28 + 6 * r(5) - t * .13) + .16 * h; w = (1 + long * .045) * (1 - .6 * g) * min(1, 4 * u + .3, 3 * (1 - u) + .25) * (.7 + .6 * r(20 + h // 5))
+            if abs(u - tear) < .22 * g or g > .5 and r(40 + h // 3) < g - .4: continue
+            for q in range(max(1, fl(w))): fl(y0 - h) <= floor_ and px.__setitem__((fl(v) + q, fl(y0 - h)), 'k' if q == 0 and g < .4 else 'w')
+    return px
+def blast(c, x, y, up, rays, hot='WWsor', n=16, z=4, seed=None, smoke=True, core=6., floor_=0, f=1, squat=1., rag=.55):
     """rays (angle, px, thickness, frames late, bend), each unlike the next: they shoot, their roots let go, rags fly on, dark smoke lifts out of them"""
     t0 = c.t; seed = random.randrange(99) if seed is None else seed
     def d(sc, t):
         k = t - t0
         if k > n + 12: return
-        P = []; S = []
+        P = []; W_ = []
         for i, (a, long, w, late, bend) in enumerate(rays):
             q = k - late
             if q < 0: continue
             e = 1 - (1 - min(1, (q + 1.6) / 6)) ** 3; go = max(0, q - 3) / (n - 3); heat = 1.15 - .85 * min(1, go * 1.1); u = math.radians(a)
             if go < 1: o = long * go * .75; P += bow(math.cos(u) * o, -math.sin(u) * o * squat, a, long * (e - go * .6), w * (1 - .55 * go), heat, .3 * (1 - go), bend)
-            if smoke and q > 5 and i % 2 == 0 and 25 < a < 165: g = (q - 5) / (n + 6); o = long * (.38 + .3 * g); S += [] if g >= 1 else bow(math.cos(u) * o, -math.sin(u) * o * squat - 10 * g, a + 34 * (1 if a > 90 else -1), long * .42, w * (1.5 + .7 * g), 1 - .35 * g, .45 - .3 * g, bend * 2, 4, w * 1.1)
+            if smoke and q > 4 and 25 < a < 165: g = (q - 4) / (n + 6); W_ += [] if g >= 1 else [(math.cos(u) * long * .62, -math.sin(u) * long * .62 * squat, long, g, i)]
         if k < 5: P.append((0, 0, core * (1, 1.5, 1.2, .8, .4)[k], 1.6, .1, 0, core * .8, 1.5))
         lay_ = lambda px, zz: sc.put(Cell({(p[0] * f, p[1]): v for p, v in px.items()}, True), x, y, lift=up, shadow=False, z=zz)
-        S and lay_(flame(S, t // 2 * 2, seed + 7, 'uwwn', 2.1, (.2, .5), 3.8, up + floor_, .2 + .5 * max(0, k - 8) / (n + 4)), z - 1); P and lay_(under_(flame(P, t, seed, hot, .55 + .5 * k / n, (0, .9), 2.8, up + floor_, .12 + .012 * k), 'w' if k > 3 else 'k'), z)
+        W_ and lay_(wisps(W_, t, seed, up + floor_), z - 1); P and lay_(under_(flame(P, t, seed, hot, max(rag, (1.1, 1.1, 1, .8)[k] if k < 4 else 0) + .5 * k / n, (0, .9), 2.8, up + floor_, .12 + .012 * k), 'w' if k > 3 else 'k'), z)
         k < 7 and lit_grass(sc, x, y, core * (8 - k), t, 'Ws' if k < 3 else 'so', .3)
     c.each.append(d)
 FACE_ = {1: ((-8, 9, 3.4, 0, 30), (164, 25, 4.8, 0, -34), (112, 14, 3, 1, 30), (-60, 9, 3, 1, 0)),
@@ -111,27 +120,31 @@ BURST = {1: ((82, 38, 5.5, 0, 16), (128, 22, 4, 1, -20), (36, 25, 4.4, 0, 24), (
          3: ((70, 46, 8, 0, 14), (102, 38, 6, 1, -14), (134, 36, 6.4, 0, -16), (22, 40, 6, 0, 18), (162, 36, 5, 1, -12), (46, 30, 4, 2, 24), (-5, 30, 4, 1, 6), (186, 26, 4, 2, -6))}
 class Holds(Foe):
     """a foe with it in him: every dark line inside his own drawing turns to light, from the middle outward; his rim stays. light 0..1. a rule by colour, so it runs on any mob"""
-    def __init__(s, *a, **k): super().__init__(*a, **k); s.light = 0.; s.seat = (0, 0)
+    def __init__(s, *a, **k): super().__init__(*a, **k); s.light = 0.; s.seat = (0, 0); s.seam = 1
     def cell(s):
         c = super().cell()
         if s.light <= 0 or s.flash > 0: return c
-        px = dict(c.px); I = {p for p in px if all((p[0] + a, p[1] + b) in px for a in (-1, 0, 1) for b in (-1, 0, 1))}; cy = -s.high + s.seat[1]; r = (20 if s.big else 15) * s.light; t = s.c.t; G = set()
+        px = dict(c.px); I = {p for p in px if all((p[0] + a, p[1] + b) in px for a in (-1, 0, 1) for b in (-1, 0, 1))}; cy = -s.high + s.seat[1]; dark = lambda x, y: px.get((x, y)) in ('k', 'n', 'w', 'b', 'g')
+        thin = lambda x, y: any(sum(dark(x + a * i, y + b * i) for i in (-2, -1, 1, 2)) < 2 for a, b in ((1, 0), (0, 1)))                 # a gap is a dark line, not a dark part; and the seam where two of his plates meet
+        G = {p for p in I if dark(*p) and thin(*p) or s.big and px[p] == 'u' and px.get((p[0] + s.seam, p[1])) == 'o'}; glow = {}; reach = (26 if s.big else 17) * min(1.1, s.light + .15)
+        for p in G:
+            h = s.light * 1.25 - .55 * math.hypot(p[0] - s.seat[0] * s.f, p[1] - cy) / reach
+            for a in range(-2, 3):
+                for b in range(-2, 3): q = p[0] + a, p[1] + b; glow[q] = max(glow.get(q, 0), h - .42 * math.hypot(a, b))
         for p in I:
-            d = math.hypot(p[0] - s.seat[0] * s.f, (p[1] - cy) * 1.15) / max(1, r) + (soft(p[0] + t * .5, p[1], 4) - .5) * .5
-            if d < 1 and c.px[p] in 'knwbg': px[p] = 'W' if d < .45 * s.light + .1 else 's' if d < .75 else 'o'; G.add(p)
-        for p in I - G:
-            if c.px[p] in 'Wyb': continue
-            if any((p[0] + a, p[1] + b) in G for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))): px[p] = 'r' if px[p] in 'Wsyeori' else 'w'
-            elif s.light > .5: px[p] = {'W': 's', 's': 'o', 'o': 'r', 'r': 'w', 'u': 'w', 'y': 'b', 'e': 'u'}.get(px[p], px[p])
+            h = glow.get(p, 0); v = c.px[p]
+            if p in G or h > .3: px[p] = 'W' if h > .85 else 's' if h > .6 else 'o' if h > .35 else 'u' if h > .2 else v
+            elif s.light > .5 and (not s.big or p[1] > -s.high - 8): px[p] = {'o': 'u', 'u': 'w', 'y': 'b', 'e': 'u'}.get(v, v)          # what does not glow stands dark before it
         return Cell(px, True)
 LEAKS = ((62, 1, -4), (148, -3, -2), (8, 5, 2), (196, -6, 3), (104, -1, -6), (-30, 4, 5))
+WIDE = ((172, -7, 0), (9, 8, 5), (58, 7, -8), (195, -6, 6), (104, 0, -10), (-10, 8, -1))     # out of a big one: at the ends of its gaps
 def leaks(c, e, L):                                  # and through the gaps it gets out: thin blades of it, no two alike
     def d(sc, t):
         if e.hidden or e.light < .45: return
         P = []
-        for i, (a, x, y) in enumerate(LEAKS[:2 + L]):
+        for i, (a, x, y) in enumerate((WIDE if e.big else LEAKS)[:2 + L]):
             k = .5 + .5 * math.sin(t * (.7 + .13 * i) + i * 2)
-            if k > .3: P += bow(x * 1.3, y * 1.2, a, (10 + 7 * noise2(i, 1, 4)) * k * e.light * (1.2 if e.big else .9), 2, 1.1, .2, 14, 3)
+            if k > .3: P += bow(x * (1 if e.big else 1.3), y * (1 if e.big else 1.2), a, (10 + 7 * noise2(i, 1, 4)) * k * e.light * (1.2 if e.big else .9), 2, 1.1, .2, 14, 3)
         sc.put(Cell(flame(P, t, 3, 'WWsor', .5, (0, 1), 2), True), e.x, e.y, lift=e.high + e.lift, shadow=False, z=e.z + 1); lit_grass(sc, e.x, e.y, 24 * e.light, t, 'so', .5)
     c.each.append(d)
 DOWN = {1: ((4, 34, 4.6, 0, 16), (177, 25, 4, 0, -20), (30, 18, 3.4, 1, 20), (112, 21, 3.4, 1, 0)),
@@ -147,20 +160,21 @@ def spear(c, x, y, up, L, back=16):                  # out of his jaws to the gr
         P += bow(*at(.8), 142, 9 + 4 * L, w * .8, h * .8, .1, -30, 4) + bow(*at(.9), 62, 7 + 3 * L, w * .7, h * .8, .1, 46, 4) + bow(*at(.45), 150, 5 + 2 * L, w * .4, h * .6, .1, -20, 3)
         sc.put(Cell(under_(flame(P, t, 9, 'WWsor', 1.15, (-.8, -2.4), 2.4, 0), 'w'), True), x, y, shadow=False, z=4)
     c.each.append(d)
-def laid(c, x, y, r, life=70, seed=4):               # the grass under it: burnt to a torn star, sods at its rim, blades flat and pointing away; the last coals in it die one by one
-    t0 = c.t; px = {}; ember = {}; c.until = max(getattr(c, 'until', 0), t0 + life)
-    for a in range(-fl(r * 1.5), fl(r * 1.5) + 1):
-        for b in range(-fl(r * .6), fl(r * .6) + 1):
-            an = math.atan2(b * 2.5, a); d = math.hypot(a, b * 2.5) / r; u = (an / math.tau + .5) * 17; i = math.floor(u); ray = lerp(noise2(i % 17, 5, seed), noise2((i + 1) % 17, 5, seed), abs((u - i) * 2 - 1)); edge = .4 + 1.15 * ray ** 1.6 + .25 * (soft(a, b, seed) - .5)
-            if soft(a * 1.2, b * 1.7, 21) > .5 + .5 * (1 - d / max(.1, edge)) + .1: continue
-            if d < edge * .4: px[a, b] = 'k' if soft(a, b, 3) > .4 else 'w'
-            elif d < edge * .85: px[a, b] = 'w'
-            elif d < edge * 1.3 and noise2(fl(an * 9), fl(d * 5), seed) > .55: px[a, b] = 'g'
-            if edge * .2 < d < edge * .75 and soft(a * 1.1, b * 1.3, 11) > .72: ember[a, b] = noise2(a // 2, b, 5)
+GAPS = ((58, 44, 6.4, 0, 30), (96, 20, 4, 2, -30), (139, 25, 5, 0, -50), (172, 47, 4.6, 1, -26), (24, 19, 4, 3, 40), (-14, 38, 4.4, 2, 14), (206, 17, 3.4, 0, 0))      # out of the gaps of a big one: no two alike, each when its gap tears
+def laid(c, x, y, r, life=70, seed=4):               # the grass under it: burnt stalks, close in the middle, single and flung outward at the rim, whole grass between them; the last coals in it die one by one
+    t0 = c.t; c.until = max(getattr(c, 'until', 0), t0 + life); T = []; n = 4 + fl(r * .5)
+    for i in range(n):
+        an = 2.4 * i + noise2(i, 1, seed); d = r * 1.25 * ((i + .4) / n) ** .7 * (.75 + .5 * noise2(i, 2, seed)); T.append((fl(math.cos(an) * d), fl(math.sin(an) * d * .4), i * 5 + seed, 1 + fl(3 * noise2(i, 3, seed)), 3 + fl(4 * noise2(i, 4, seed)), d / r, noise2(i, 5, seed)))
     def d(sc, t):
-        k = (t - t0) / life
+        k = (t - t0) / life * 1.12; px = {}
         if k >= 1: return
-        sc.flat(Cell({**{q: v for q, v in px.items() if k < .65 or noise2(*q, seed) > (k - .65) / .35}, **{q: 's' if k < .12 else 'o' if k < v * .4 else 'r' for q, v in ember.items() if k < .2 + v * .45}}), x, y)
+        for a, b, sd, h, w, far, v in T:
+            q = k * (.75 + .5 * v)
+            if q >= 1: continue
+            charred(px, a, b, sd, h, w, max(0, q - .45) / .55); way = 1 if a > 0 else -1
+            if far > .45: [px.setdefault((a + way * (3 + j), b + 1 + (j > 2) * (1 if b > 0 else -1)), 'w' if j < 3 else 'g') for j in range(fl((3 + 4 * v) * (1 - q)))]
+            if v > .45 and k < .2 + v * .45: px[a, b - 1] = 's' if k < .12 else 'o' if k < v * .4 else 'r'
+        sc.flat(Cell(px), x, y)
     c.each.append(d)
 
 # the coat ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -181,32 +195,40 @@ def coat(sil, t, stage, long, v=6., seed=6, head=None):
     fire = under_(flame(P, t, seed, ('Wsorr', 'WWsor', 'WWsor')[stage - 1], .75, (-v * .8, .4), 2.6, None, .14), 'w')
     glow = {p: ('W' if (p[0] + 1, p[1]) not in sil or (p[0], p[1] - 1) not in sil else 's') for p in rim if ((p[0], p[1] - 1) not in sil or (p[0] + 1, p[1]) not in sil) and noise2(p[0], p[1] + t, 3) > .22}
     return fire, glow
+def charred(px, x, y, seed, high=5, wide=7, k=0.):  # one burnt tuft: stiff black stalks of uneven height, two px thick at the foot, grass seen between them, a torn line of ash they stand in; k 0..1 it falls to ash
+    at = -wide // 2; i = 0
+    while at < wide / 2:
+        N = lambda m: noise2(seed, i * 13 + m, 5); h = fl(high * (.3 + .9 * N(7)) * (1 - .8 * k)); way = 1 if at > 0 else -1; low = fl(1.6 * (N(3) - .5)); lean = .15 + .5 * N(4)
+        if N(5) >= (k - .5) * 2:
+            for j in range(h + 1): px[x + at + way * fl(j * lean), y + low - j] = 'k'
+            if h > 2: px[x + at + 1, y + low] = 'k'
+            for q in range(1, 2 + fl(3 * N(6))): N(8 + q) > .3 and px.setdefault((x + at - way * q, y + low + 1), 'w' if q > 1 else 'k')
+        at += 2 + fl(1.7 * N(1)); i += 1
 class Lane:
-    """what he flew over: scorched patches of unequal length, whole grass between them, burnt deepest where each begins; only some still burn. they die from where he came from"""
-    def __init__(s, c, y, L, life=52): s.c, s.y, s.L, s.life, s.X, s.F, s.Y = c, y, L, life, {}, [], {}; c.each.append(s._draw)
-    def patch(s, a):                                 # which patch a px of the way is in: its number, how far along it, its length; None between them
-        n = a // 46; x0 = n * 46
-        for i, (at, l) in enumerate(((0, 40),) if s.L == 3 else ((2, 26), (31, 11)) if n % 2 else ((0, 32),)):
-            at += fl(4 * noise2(n, i, 3)); l += fl(5 * noise2(n, i, 6)) - 2
-            if at <= a - x0 < at + l: return n * 2 + i, (a - x0 - at) / l, l
+    """what he flew over: single burnt tufts with whole grass between them, no body of its own; a few of them still burn, one high, the next hardly. they die from where he came from"""
+    def __init__(s, c, y, L, life=52): s.c, s.y, s.L, s.life, s.T, s.F, s.at = c, y, L, life, [], [], None; c.each.append(s._draw)
     def to(s, x, y=None):
-        for a in range(fl(min(max(s.X, default=x), x)), fl(x) + 1):
-            if a in s.X: continue
-            s.X[a] = s.c.t; s.Y[a] = (s.y if y is None else y) - s.y; p = s.patch(a)
-            if p and p[2] > 14 and (a % (5 - (s.L > 2)) == 0) and .06 < p[1] < (.75, .75, .75, .94)[s.L]: s.F.append((a, s.Y[a] - 1 + (noise2(a, 4, 1) - .5) * (4 + 2 * s.L), 3 + (4 + 3.2 * s.L) * (1.7 if s.L > 2 else 1) * (1 - p[1]) * (.5 + .6 * noise2(a, 1, 7)), s.c.t, noise2(a, 2, 6)))
+        x = fl(x); L = s.L; dy = (s.y if y is None else y) - s.y
+        if s.at is None: s.at = s.from_ = x
+        while s.at < x:
+            a = s.at; n = a - s.from_; s.at += (4 if L < 3 else 3) + fl((7 if L < 3 else 4) * noise2(n, 1, 3))
+            if noise2(n // 11, 2, 5) > .84: continue           # nothing burnt here
+            for j in range(1 + (L > 1)): b = dy + fl((4 + 2.4 * L) * (noise2(n, 3 + 9 * j, 8) - .5)); s.T.append((a + 3 * j, b, n * 7 + L + 50 * j, 2 + fl((2 + L) * noise2(n, 4 + 9 * j, 2)), 5 + fl(4 * noise2(n, 5 + 9 * j, 2)), s.c.t))
+            q = noise2(n, 6, 4)
+            if q > (.7, .7, .72, .5)[L]: s.F.append((a, b, 4 + (6, 6, 11, 21)[L] * noise2(n, 8, 6) ** 1.5, s.c.t, noise2(n, 7, 6)))
         s.c.until = max(getattr(s.c, 'until', 0), s.c.t + s.life + 6)
     def _draw(s, sc, t):
         px = {}
-        for a, t0 in s.X.items():
-            k = (t - t0) / s.life; p = s.patch(a)
-            if k >= 1 or not p: continue
-            n, u, l = p; fat = (2.2 + .5 * s.L) * (.6 + l / 50) * min(1, u * l / 5 + .35) * min(1, (1 - u) * l / 5 + .3) * (.45 + 1.1 * soft(a * .3, n, 8)); up, low = fat * (.6 + .9 * soft(a * .5, n, 3)), fat * (.6 + .9 * soft(a * .5, n + 30, 3)); off = fl(3 * (noise2(n, 5, 2) - .5))
-            for b in range(-fl(up), fl(low) + 1):
-                if k > .6 and noise2(a, b, 4) < (k - .6) / .4 or min(u, 1 - u) * l < 5 and noise2(a // 2, b, 6) > .62: continue
-                e = soft(a * .8, b * 1.4, 12); px[a, b + off + fl(s.Y[a])] = 'g' if b in (-fl(up), fl(low)) and (u > .6 or e < .5) else ('s' if k < .1 else 'o' if k < .3 else 'r') if e > (.7 if s.L < 3 else .8) and k < (.5 if s.L < 3 else .3) * e + .1 else 'k' if abs(b) < fat * .5 and u < .6 else 'w'
+        for a, b, seed, h, w, t0 in s.T:
+            k = (t - t0) / s.life * (.8 + .4 * noise2(seed, 0, 1))
+            if k >= 1: continue
+            charred(px, a, b, seed, h, w, max(0, k - .45) / .55)
+            if k < .4 and noise2(seed, 2, 3) > .6: px[a, b - 1] = 'o' if k < .25 else 'r'
         sc.flat(Cell(px), 0, s.y)
         for x, b, h, t0, n in s.F:
-            k = (t - t0) / (s.life * (.55 + .4 * n))
+            k = (t - t0) / (s.life * (.5 + .45 * n))
             if k >= 1: continue
-            H_ = h * min(1, (t - t0 + 1) / 4) * (1 - k ** 3) * (.8 + .3 * math.sin(t * .8 + x)); w = 1.4 + h * .16
-            sc.put(Cell(flame(bow(0, 0, 96 + 14 * math.sin(t * .4 + x), H_, w * (1 - k * .4), 1.1 - .4 * k, .25, 24 * math.sin(t * .3 + x * 2), 3), t, fl(x), 'Wsorr' if s.L < 3 else 'WWsor', .6, (0, 1.4), 2, 0), True), x, s.y + b, shadow=False, z=.2 + b * .01)
+            H_ = h * min(1, (t - t0 + 1) / 4) * (1 - k ** 3) * (.75 + .35 * math.sin(t * (.6 + .4 * n) + x)); w = 1.2 + h * .15
+            ang = 90 + 40 * (n - .5) + 12 * math.sin(t * .4 + x); way = 1 if n > .5 else -1; P = bow(0, 0, ang, H_, w * (1 - k * .4), 1.1 - .4 * k, .25, 30 * math.sin(t * .3 + x * 2), 3)
+            for j, (o, q) in enumerate(((3.5, .55), (-4, .34), (7.5, .3))[:(1 + s.L) * (H_ > 6)]): P += bow(o * way, .6 * (j - 1), ang - way * (14 + 8 * j), H_ * q * (.8 + .4 * math.sin(t * .7 + j * 2 + x)) + 1, 1.5 + H_ * q * .1, .85 - .4 * k, .2, 20, 2)
+            sc.put(Cell(flame(P, t, fl(x), 'Wssor' if s.L < 3 else 'WWsor', .75, (0, 1.4), 2, 1), True), x, s.y + b, shadow=False, z=.2 + b * .01)

@@ -10,8 +10,10 @@ const class = @import("../fight/class.zig");
 const fight_form_vampire = @import("../fight/form/vampire.zig");
 const Player = @import("../Player.zig");
 const Pose = @import("Pose.zig");
+const player_form_alien = @import("form/alien.zig");
 const player_form_pirate = @import("form/pirate.zig");
 const player_form_wolf = @import("form/wolf.zig");
+const player_form_cyborg_change = @import("form/cyborg/change.zig");
 const art_form_vampire = @import("../art/form/vampire.zig");
 const art_player = @import("../art/player.zig");
 const player_pack = @import("../art/player/pack.zig");
@@ -25,6 +27,7 @@ const flash_knock = fixed.sub(2.0);
 
 pub fn strip(player: *const Player) SheetStrip {
     if (player.mode == .morph) {
+        if (player.drawn_id() == .cyborg) return player_form_cyborg_change.shown(player).strip;
         const cells = player.cells();
         return cells.morph orelse cells.look.idle.get(.down);
     }
@@ -215,6 +218,7 @@ pub fn frame(player: *const Player) u32 {
     return switch (player.drawn_id()) {
         .pirate => player_form_pirate.shown(player).at,
         .wolf => player_form_wolf.shown(player).at,
+        .alien => player_form_alien.shown(player).at,
         .human, .cyborg, .vampire => frame_of(player, strip(player)),
     };
 }
@@ -224,6 +228,7 @@ pub fn stride_half(player: *const Player) u1 {
     const frames = switch (player.drawn_id()) {
         .pirate => player_form_pirate.shown(player).strip.count,
         .wolf => player_form_wolf.shown(player).strip.count,
+        .alien => player_form_alien.shown(player).strip.count,
         .human, .cyborg, .vampire => strip(player).frames,
     };
     return @intFromBool(frame(player) * 2 >= frames);
@@ -270,6 +275,7 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
             return 1 + player.niche.run_ticks / Player.run_frame_ticks % stride_frames;
         },
         .morph => {
+            if (player.drawn_id() == .cyborg) return player_form_cyborg_change.shown(player).at;
             if (player.change_beats()) |beats| {
                 return beats[SheetStrip.beat_at(beats, player.mode_ticks -| 1)].frame;
             }
@@ -361,9 +367,10 @@ pub fn sprite(player: *const Player) layout.Sprite {
 pub fn sprite_at(player: *const Player, alpha: f32) layout.Sprite {
     const at = player.drawn_at(alpha);
     const aside = player.arms.aside;
+    const shaken = player_form_cyborg_change.aside(player);
 
     return cell.sprite(
-        at[0] + aside[0] - overhang(player),
+        at[0] + aside[0] + shaken - overhang(player),
         at[1] + aside[1],
         body_cell(player).cell,
         player.drawn_form().tiles_wide,
@@ -376,8 +383,9 @@ const BodyCell = struct { cell: u32, w: u8, h: u8 };
 
 // the body's cell on the sheet: a strip's own, the vampire's where his level's png was laid
 fn body_cell(player: *const Player) BodyCell {
-    if (player.drawn_id() == .pirate or player.drawn_id() == .wolf) {
-        return .{ .cell = cell.empty, .w = 1, .h = 2 };
+    switch (player.drawn_id()) {
+        .pirate, .wolf, .alien => return .{ .cell = cell.empty, .w = 1, .h = 2 },
+        .human, .cyborg, .vampire => {},
     }
     const body = strip(player);
     const source = body.cell(frame_of(player, body));
@@ -397,12 +405,15 @@ pub fn drawn(
     player: *const Player,
     placed: layout.Sprite,
 ) layout.Sprite {
-    if (player.drawn_id() == .pirate) return player_form_pirate.sprite(player, placed);
-    if (player.drawn_id() == .wolf) return player_form_wolf.sprite(player, placed);
-    if (player.drawn_id() == .human) {
-        return worn(player, shown_cell(player), placed) orelse on_sheet(player, placed);
-    }
-    return on_sheet(player, placed);
+    return switch (player.drawn_id()) {
+        .pirate => player_form_pirate.sprite(player, placed),
+        .wolf => player_form_wolf.sprite(player, placed),
+        .alien => player_form_alien.sprite(player, placed),
+        // out of the cyborg's arm and into it the man wears his own coat
+        .human, .cyborg => worn(player, shown_cell(player), placed) orelse
+            on_sheet(player, placed),
+        .vampire => on_sheet(player, placed),
+    };
 }
 
 /// the human's body of a sheet cell in the coat of his level, standing where the figure `placed`

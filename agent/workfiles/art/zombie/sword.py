@@ -20,7 +20,7 @@ def crack(u, v, L):                                 # the breaks in the slab: on
     m = 1.7 * (abs((u + 2) % 9 - 4.5) / 2.25 - 1); d = abs(v - m); b = min(abs(v - m - (u - 8) * .8) if 8 < u < 13 else 9, abs(v - m + (u - 17) * .75) if 17 < u < 23 else 9); return min(d, b)
 @functools.lru_cache(maxsize=30000)
 def _sword(level, ang, L, wet, t, u0, u1, fore, hilt):
-    a = math.radians(ang); c, s = math.cos(a), math.sin(a); lit = 1 if s * .55 - c * .84 > 0 else -1; bl, hi = {}, {}; G, H, B = GRIP[level]; R = math.ceil((L + 3) * 1) + 1; lo = math.ceil(G + 4)
+    a = math.radians(ang); c, s = math.cos(a), math.sin(a); lit = 1 if s * .55 - c * .84 > 0 else -1; bl, hi = {}, {}; G, H, B = GRIP[level]; R = math.ceil((L + 3) * max(1, fore)) + 1; lo = math.ceil(G + 4)
     pts = {(round(c * u / 2 - s * v / 2), round(s * u / 2 + c * v / 2)) for u in range(-lo * 2, R * 2) for v in range(-19, 20)}
     for x, y in pts:
         u, v = (x * c + y * s), (-x * s + y * c); q = v * lit

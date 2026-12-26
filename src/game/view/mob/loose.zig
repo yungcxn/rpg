@@ -21,6 +21,7 @@ const view_mob_hag = @import("hag.zig");
 const view_mob_cursed = @import("cursed.zig");
 const view_mob_mecha = @import("mecha.zig");
 const view_mob_cowboy = @import("cowboy.zig");
+const view_mob_gargoyle = @import("gargoyle.zig");
 
 // a cloud is two, before and behind who stands in it
 const most_each = 2;
@@ -118,6 +119,9 @@ pub fn add(sorted: *Sorted, things: *const Loose, cam: [2]f32, view: [2]f32) voi
             .ride_bit,
             .skull_rolls,
             => |its| view_mob_cowboy.add_loose(sorted, things, k, Loose.part(its), at),
+            inline .husk_bit => |its| {
+                view_mob_gargoyle.add_loose(sorted, things, k, Loose.part(its), at);
+            },
         }
     }
 }
@@ -159,5 +163,6 @@ pub fn light(things: *const Loose, k: usize, tick: u32, at: [2]f32) ?layout.Ligh
             null,
         .skull_rolls => view_mob_cowboy.coals(things, k, at),
         .lasso, .rut, .ride_bit => null,
+        .husk_bit => null,
     };
 }

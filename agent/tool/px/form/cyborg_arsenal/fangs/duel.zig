@@ -3,7 +3,7 @@
 const std = @import("std");
 const art = @import("art");
 const Canvas = @import("../../Canvas.zig");
-const Rig = @import("../../Rig.zig");
+const FormRig = @import("../../Rig.zig");
 const form_fx = @import("../../fx.zig");
 const twin_grip = @import("twin_grip.zig");
 
@@ -346,7 +346,13 @@ pub fn middle(foe: Foe, t: usize) [2]f64 {
     return .{ @round(s.x), s.y - s.lift - 8 };
 }
 
-const banger: Rig.Spec = .{ .frame_w = 64, .center = 32, .ground = 30, .mark_dx = 0, .mark_dy = 0 };
+const banger: FormRig.Spec = .{
+    .frame_w = 64,
+    .center = 32,
+    .ground = 30,
+    .mark_dx = 0,
+    .mark_dy = 0,
+};
 
 fn draw_foe(v: View, foe: Foe) void {
     const c = v.c;
@@ -429,7 +435,7 @@ fn rotated(at: [2]f64, deg: f64) [2]f64 {
 }
 
 /// the px `dx`, `dy` from the middle of a crab that looks left, turned by `deg`; 0 beside it
-fn tumbled(rig: Rig, frame: usize, deg: f64, dx: f64, dy: f64) u8 {
+fn tumbled(rig: FormRig, frame: usize, deg: f64, dx: f64, dy: f64) u8 {
     const at = rotated(.{ dx, dy }, -deg);
     const rows = rig.frames[frame];
     const x = rig.spec.center - at[0];
@@ -490,7 +496,7 @@ const Box = struct {
 };
 
 /// the box round a half's px from `mid`, turned round it by `deg`
-fn boxed(rig: Rig, foe: Foe, side: usize, turn: f64, mid: [2]f64, deg: f64) Box {
+fn boxed(rig: FormRig, foe: Foe, side: usize, turn: f64, mid: [2]f64, deg: f64) Box {
     var out: Box = .{};
     var filled: [4 * reach]usize = @splat(0);
     var row: f64 = -reach;
@@ -516,7 +522,7 @@ fn boxed(rig: Rig, foe: Foe, side: usize, turn: f64, mid: [2]f64, deg: f64) Box 
 }
 
 /// a half that lies as flat as it can near the turn `spin`, or as it was cut without one
-fn piece(rig: Rig, foe: Foe, side: usize, turn: f64, spin: ?f64) Piece {
+fn piece(rig: FormRig, foe: Foe, side: usize, turn: f64, spin: ?f64) Piece {
     const whole = boxed(rig, foe, side, turn, .{ 0, 0 }, 0);
     var mid: [2]f64 = undefined;
     for (&mid, whole.least, whole.most) |*v, least, most| v.* = @round((least + most) / 2);

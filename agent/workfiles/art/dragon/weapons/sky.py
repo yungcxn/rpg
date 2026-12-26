@@ -26,11 +26,11 @@ def shape_shadow(set_):                                 # one flight without him
                 if i == round(last * .55): strip.say('no breath left: it trembles and frays')
                 yield
             strip.say('he comes down')
-            for i in range(5): s.size = .42 + .4 * EASE['into']((i + 1) / 5); s.fray = max(0, s.fray - .25); s.beat = 0; i == 1 and rent(c, s.x, s.y, L); yield
+            for i in range(5): s.size = .42 + .4 * EASE['into']((i + 1) / 5); s.fray = max(0, s.fray - .25); s.beat = 0; yield
             s.on = False; fall(c, s.x, s.y, set_, L, s.head); c.stop = 0; yield from wait(62)
         return film(c, g(), 230)
     return f
-def fall(c, x, y, set_, L, head=0.): flat_grass(c, x, y, 26 + 9 * L, 40, 5); print_(c, x, y, set_, L, 40 + 4 * L, head=head); clods(c, x, y, 20 + 8 * L, 4 + 3 * L, .8 + .3 * L); brush(c, x, y, 22 + 8 * L, L); c.thud(x, y, .4 + .2 * L); c.jolt = 2 + L
+def fall(c, x, y, set_, L, head=0.): flat_grass(c, x, y, 26 + 9 * L, 40, 5); print_(c, x, y, set_, L, 40 + 4 * L, head=head); clods(c, x, y, 22 + 8 * L, 4 + 2 * L, .8 + .3 * L); brush(c, x, y, 22 + 8 * L, L); c.thud(x, y, .4 + .2 * L); c.jolt = 2 + L
 def shape_beat(L):
     c = bare(L)
     def g():
@@ -41,7 +41,7 @@ def shape_drop(L):
     c.each.append(lambda sc, t: s.k < 13 and sc.flat(Cell(shade('a', (.84, .93, 1)[L - 1] * (.42 if s.k < 8 else .42 + .08 * (s.k - 7)), -26, 0, 0, t)), 100, 108))
     def g():
         strip.say('the drop and its mark in the turf')
-        for i in range(13): s.k = i; i == 8 and rent(c, 100, 108, L); yield
+        for i in range(13): s.k = i; yield
         s.k = 13; fall(c, 100, 108, 'a', L, -26); yield from wait(56)
     return film(c, g(), 100)
 def shape_swathe(L):

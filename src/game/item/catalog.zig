@@ -74,6 +74,9 @@ pub const table = std.enums.EnumArray(game_item.Id, Info).init(.{
     .salt_ring = ring(prop.items.salt_ring, .{
         .form = .pirate,
     }),
+    .star_ring = ring(prop.items.star_ring, .{
+        .form = .alien,
+    }),
     .thunder_scroll = scroll(.thunder, prop.items.thunder_scroll),
     .fire_scroll = scroll(.fire, prop.items.fire_scroll),
     .hands_scroll = scroll(.glove, prop.items.hands_scroll),

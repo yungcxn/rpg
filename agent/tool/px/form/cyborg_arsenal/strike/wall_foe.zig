@@ -3,7 +3,7 @@
 const std = @import("std");
 const art = @import("art");
 const kit = @import("../kit.zig");
-const Rig = @import("../../Rig.zig");
+const FormRig = @import("../../Rig.zig");
 const Canvas = @import("../../Canvas.zig");
 const form_fx = @import("../../fx.zig");
 
@@ -28,7 +28,13 @@ pub const Stance = struct {
     walks: ?usize = null,
 };
 
-const sheet: Rig.Spec = .{ .frame_w = 64, .center = 32, .ground = 30, .mark_dx = 0, .mark_dy = 0 };
+const sheet: FormRig.Spec = .{
+    .frame_w = 64,
+    .center = 32,
+    .ground = 30,
+    .mark_dx = 0,
+    .mark_dy = 0,
+};
 const ink = @backingInt(kit.Color.ink);
 
 // the drawing's own rows and columns, turned to face him

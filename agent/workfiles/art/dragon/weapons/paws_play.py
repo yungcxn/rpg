@@ -38,16 +38,16 @@ def big_b(live):
             say('Print On Print, All On One'); yield from enter(c, G, n=22); G.way = lambda: (me.x + 47, 84); G.speed = 1.1
             for wind, blow, name, dx, dz in ((B0, B1, 'near', -3, -5), (B2, B3, 'far', 3, 5)):
                 tap('light'); yield from me.play(Key(wind, 7, -2)); cut(me, name); yield from me.play(Key(blow, 2, reach_to(me, G.x - 9, blow, name), 'hang')); me.smear_off(); p = brand(c, G, 3, 220, 1); p.dx, p.dz = dx, dz; yield from me.play(Key({**blow, 'head': (3, 2)}, 5)); yield from wait(3)
-            tap('light'); say('Third: Both. It Wears Three And Comes On'); yield from me.play(Key(REAR, 10, 0, 'both')); cut(me, 'both'); yield from me.play(Key(DOWN, 3, reach_to(me, G.x - 14, DOWN), 'hang')); me.smear_off(); p = brand(c, G, 6, 220, 2); p.dx, p.dz = -4, 12; c.jolt = 4; yield from me.play(Key({**DOWN, 'chest': (4, 2)}, 6)); yield from me.go(46 - me.x, 0, turn=False, speed=1.8)
+            tap('light'); say('Third: Both. It Wears Three And Comes On'); yield from me.play(Key(REAR, 10, 0, 'both')); cut(me, 'both'); yield from me.play(Key(DOWN, 3, reach_to(me, G.x - 14, DOWN), 'hang')); me.smear_off(); p = brand(c, G, 6, 220, 2); p.dx, p.dz = -4, 12; c.jolt = 4; yield from me.play(Key({**DOWN, 'chest': (4, 2)}, 6)); G.way = lambda: (92, 84); yield from me.go(40 - me.x, 0, turn=False, speed=1.8)
             G.speed = .9; press('heavy', 3); say('Held: Three Prints, Three Paws'); yield from me.play(Key({**REAR, 'ff': (1, 0), 'chest': (-4, -7)}, 8, 0, 'both')); W_ = []
-            for i, (r, t, u) in enumerate(((.95, .3, 34), (1.25, -.25, 40), (1.05, .1, 50))): w = Waits(c, 0, 0, R * r, L, 5 + 3 * i, t, u); w.on = G; w.off = (-19, 1, 21)[i]; W_.append(w); stage(i + 1); i == 1 and (yield from me.play(Key(REAR, 6))); yield from wait(8)
-            say('Let Go: One After The Other'); let('heavy'); cut(me, 'both'); G.way = None; yield from me.play(Key(DOWN, 3, 2, 'hang')); me.smear_off(); c.jolt = 4; c.thud(me.at('near')[0] + 6, me.y, 1.1); x = G.x
+            for i, (r, t, u) in enumerate(((.95, .3, 34), (1.25, -.25, 40), (1.05, .1, 50))): w = Waits(c, 0, 0, R * r, L, 5 + 3 * i, t, u); w.on = G; w.off = (-19, 3, 31)[i]; w.flip = i == 2; W_.append(w); stage(i + 1); i == 1 and (yield from me.play(Key(REAR, 6))); yield from wait(8)
+            say('Let Go: Two, And The Third On Top'); let('heavy'); cut(me, 'both'); G.way = None; yield from me.play(Key(DOWN, 3, 2, 'hang')); me.smear_off(); c.jolt = 4; c.thud(me.at('near')[0] + 6, me.y, 1.1); x = G.x
             def one(i):
                 def on():
-                    G.hit((1.5, -1.5, 0)[i], 0, 0, 40, size=1.2 + .4 * i); c.stop = 1 + i
+                    G.hit((.8, -.8, 0)[i], 0, 0, 40, size=1.2 + .4 * i); c.stop = 1 + i
                     if i == 2: c.scripts.append(then(2, broke, G, 1.2, 10, 1.)); c.scripts.append(then(27, lambda: [setattr(q, 'lie', 99) for q in c.pieces])); c.thud(x, 84, 1.5)
                 return on
-            for i, k in enumerate((0, 2, 1)): w = W_[k]; w.on = False; c.scripts.append(fall(c, x + w.off * .5, 84 + (1, 0, 2)[i], w.R, L, w.seed, w.up, 4, one(i), fast=True, turn=w.turn)); yield from me.play(Key({**DOWN, 'chest': (4, 2)}, 9 if i < 2 else 2))
+            for i, k in enumerate((0, 2, 1)): w = W_[k]; w.on = False; c.scripts.append(fall(c, x + (-6, 15, 3)[i], 84 + (1, 0, 2)[i], w.R, L, w.seed, w.up, (1, 1, 4)[i], one(i), fast=True, turn=w.turn, flip=w.flip)); yield from me.play(Key({**DOWN, 'chest': (4, 2)}, (3, 9, 2)[i]))
             yield from home(me, 52, 6)
         return film(c, g(), 280)
     return go
@@ -98,18 +98,18 @@ def fight_b(live):
         def g():
             say('Everybody Gets One'); yield from enter(c, A, n=16); tap('light'); yield from blow(A, B0, B1, 'near'); A.way = lambda: (178, 67); A.speed = 1.6; B.way = lambda: (46, 80); B.speed = 3.6; yield from me.turn('left'); me.calm = True
             while B.x < 43: yield
-            tap('light'); yield from blow(B, B2, B3, 'far'); B.way = lambda: (30, 78); G.way = lambda: (150, 92); G.speed = 2.6; yield from me.turn('right')
-            tap('light'); say('A Miss Is A Print Too'); yield from me.play(Key(REAR, 9, 0, 'both')); cut(me, 'both'); yield from me.play(Key(DOWN, 3, 2, 'hang')); me.smear_off(); x = me.at('far')[0] + 4; Q.append(marks(c, x, me.y + 2, L, 400)); c.jolt = 4; yield from me.play(Key({**DOWN, 'chest': (4, 2)}, 5)); E.way = lambda: (62, 95); E.speed = 3.
-            yield from me.go(0, 8); yield from me.turn('right'); G.way = None; tap('light'); yield from blow(G, B0, B1, 'near'); G.way = lambda: (152, 92); G.speed = .4; me.struck(-1, 1.6); say('It Strikes Back. It Is Marked Already'); yield from wait(5); yield from me.go(92 - me.x, 0, turn=False, speed=2); yield from me.turn('left'); tap('light'); yield from blow(E, B2, B3, 'far'); yield from me.turn('down')
+            tap('light'); yield from blow(B, B2, B3, 'far'); B.way = lambda: (27, 77); G.way = lambda: (150, 92); G.speed = 2.6; yield from me.turn('right')
+            tap('light'); say('A Miss Is A Print Too'); yield from me.play(Key(REAR, 9, 0, 'both')); cut(me, 'both'); yield from me.play(Key(DOWN, 3, 2, 'hang')); me.smear_off(); x = me.at('far')[0] + 13; Q.append(marks(c, x, me.y + 2, L, 400)); c.jolt = 4; yield from me.play(Key({**DOWN, 'chest': (4, 2)}, 5)); E.way = lambda: (41, 95); E.speed = 3.
+            yield from me.go(0, 8); yield from me.turn('right'); G.way = None; tap('light'); yield from blow(G, B0, B1, 'near'); G.way = lambda: (152, 92); G.speed = .4; me.struck(-1, 1.6); say('It Strikes Back. It Is Marked Already'); yield from wait(5); yield from me.go(70 - me.x, 0, turn=False, speed=2.6); yield from me.turn('left'); tap('light'); yield from blow(E, B2, B3, 'far'); yield from me.turn('down')
             press('heavy', 3); say('Held: Over Every Print Its Paw'); yield from me.stand(4); yield from me.turn('right'); yield from me.play(Key({**REAR, 'ff': (1, 0), 'chest': (-4, -7)}, 7, 0, 'both')); far_ = [A, B, None, G, E]
             for i, (f, r, t, u) in enumerate(zip(far_, (.95, .9, .8, 1.3, 1.), (.25, -.2, .1, -.25, .3), (33, 28, 24, 42, 30))):
                 w = Waits(c, x, 84, R * r, L, 5 + 3 * i, t, u); w.on = f or True; W_.append(w); i % 2 == 0 and stage(i // 2 + 1); yield from wait(4)
                 if f: f.way = None; f.stunned = 60
-            yield from me.play(Key(REAR, 6)); yield from wait(3); say('Let Go'); let('heavy'); cut(me, 'both')
+            yield from me.play(Key(REAR, 6)); yield from wait(3); say('Let Go'); let('heavy'); cut(me, 'both'); reach = [abs((far_[i].x if far_[i] else x) - me.x) for i in range(5)]; turn_ = [sorted(reach).index(r) + (sorted(reach).index(r) > 2) for r in reach]      # outward from him, all within 6 frames
             for i, w in enumerate(W_):
-                f = far_[i]; fx, fy = (f.x, f.y) if f else (x, 84); f and setattr(f, 'hits', 3); w.on = False; c.scripts.append(after(5 * i, fall(c, fx, fy + 1, w.R, L, w.seed, w.up, 5, crushed(c, lambda fx=fx: fx, lambda fy=fy: fy, w.R, [f] if f else []), fast=True, turn=w.turn)))
+                f = far_[i]; fx, fy = (f.x, f.y) if f else (x, 84); f and setattr(f, 'hits', 3); w.on = False; c.scripts.append(after(turn_[i], fall(c, fx, fy + 1, w.R, L, w.seed, w.up, 5, crushed(c, lambda fx=fx: fx, lambda fy=fy: fy, w.R, [f] if f else []), fast=True, turn=w.turn)))
             for q in Q: q.life = c.t - q.t0 + 34
-            yield from me.play(Key(DOWN, 3, 2, 'hang')); me.smear_off(); c.flash = 1; c.stop = 2; c.jolt = 5; c.thud(me.at('near')[0] + 6, me.y, 1.3); yield from me.play(Key({**DOWN, 'chest': (4, 2)}, 22), Key(me.rest, 8)); yield from me.go(0, 82 - me.y); yield from me.turn('right'); yield from back_to(me, 82); yield from home(me, 92, 6)
+            yield from me.play(Key(DOWN, 3, 2, 'hang')); me.smear_off(); c.flash = 1; c.stop = 2; c.jolt = 5; c.thud(me.at('near')[0] + 6, me.y, 1.3); yield from me.play(Key({**DOWN, 'chest': (4, 2)}, 11), Key(me.rest, 8)); yield from me.go(0, 82 - me.y); yield from me.go(92 - me.x, 0, speed=1.8); yield from me.turn('right'); yield from back_to(me, 82); yield from home(me, 92, 6)
         return film(c, g(), 300)
     return go
 def fight_c(live):

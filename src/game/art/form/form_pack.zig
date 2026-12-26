@@ -17,11 +17,12 @@ pub const facings = std.enums.values(Facing).len;
 pub const Piece = extern struct { body: u32, foot: [2]i8, layer: u8, _: u8 = 0 };
 
 /// frames `first .. first + count` of the list; count 0: no such move at that level or facing
-pub const Strip = struct { first: u16, count: u8 };
+pub const Strip = struct { first: u32, count: u8 };
 
 pub const name_bytes = 20;
 pub const Name = [name_bytes]u8;
 pub const most_layers = 16;
+pub const most_hits = 32;
 pub const never = std.math.maxInt(u16);
 
 /// the frames' file: this, the frames, the looks, the pieces of both, the holes
@@ -40,7 +41,8 @@ fn Named(comptime names: []const Name) type {
 }
 
 /// `Form` says what is its own: name, levels, Sheet (feet, on_bodies, moves_on_bodies), sheets,
-/// Mark, marks (how many), mark_words (what a marks file calls them), clips_file and frames_file
+/// marks (how many a frame has room for), mark_words (those that stand first in every sheet, as
+/// Mark names them; the rest by the files), no_mark, clips_file and frames_file
 pub fn Tables(comptime Form: type) type {
     return struct {
         pub const Frame = extern struct {
@@ -49,8 +51,8 @@ pub fn Tables(comptime Form: type) type {
             ticks: u8,
             /// px he is off the ground
             lift: u8,
-            /// a blow lands
-            hit: bool,
+            /// the blow that lands, `Of(sheet).blow` names it; 0: none
+            hit: u8,
             /// tenths of a px he goes ahead in it
             go: i16,
             marks: [Form.marks][2]i8,
@@ -93,7 +95,7 @@ pub fn Tables(comptime Form: type) type {
             move_from: [Form.sheets + 1]u16,
             moves: []const Name,
             /// a clip a move, level and facing, in that order
-            first: []const u16,
+            first: []const u32,
             count: []const u8,
             /// the clip's whole length, the tick its first blow lands and the one he leaves the
             /// ground (`never`: he does not)
@@ -103,10 +105,14 @@ pub fn Tables(comptime Form: type) type {
             /// the looks on another body: those of sheet s begin at `look_from[s]`, a strip a move,
             /// weapon's level, body's level and facing, in that order; count 0: only its own
             look_from: [Form.sheets]u32,
-            look_first: []const u16,
+            look_first: []const u32,
             look_count: []const u8,
             layers: [Form.sheets][most_layers]Name,
             layer_count: [Form.sheets]u8,
+            marks: [Form.sheets][Form.marks]Name,
+            mark_count: [Form.sheets]u8,
+            hits: [Form.sheets][most_hits]Name,
+            hit_count: [Form.sheets]u8,
         };
 
         pub const stamp = blob.stamp(Header) ^ blob.stamp(Frame) *% 3 ^ blob.stamp(Piece) *% 5 ^
@@ -151,6 +157,19 @@ pub fn Tables(comptime Form: type) type {
             return struct {
                 pub const Move = Named(clips.moves[from..clips.move_from[sheet_at + 1]]);
                 pub const Layer = Named(clips.layers[sheet_at][0..clips.layer_count[sheet_at]]);
+                pub const Mark = Named(clips.marks[sheet_at][0..clips.mark_count[sheet_at]]);
+                pub const Hit = Named(clips.hits[sheet_at][0..clips.hit_count[sheet_at]]);
+
+                /// px round the feet, y down; null: the frame has none
+                pub fn mark(frame: *const Frame, which: Mark) ?[2]i8 {
+                    const at = frame.marks[@backingInt(which)];
+                    return if (std.meta.eql(at, Form.no_mark)) null else at;
+                }
+
+                /// the blow that lands on that frame, null: none does
+                pub fn blow(frame: *const Frame) ?Hit {
+                    return if (frame.hit == 0) null else @fromBackingInt(@intCast(frame.hit - 1));
+                }
 
                 pub fn strip(move: Move, level: u2, facing: Facing) Strip {
                     const clip = clip_of(move, level, facing);

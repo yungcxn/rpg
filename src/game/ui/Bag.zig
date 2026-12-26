@@ -22,14 +22,14 @@ comptime {
 
 // px from the window's inner corner; up and down between the hands row and the grid go to
 // the nearest slot by x
-pub const slot_pitch = 18;
+pub const slot_pitch = 16;
 pub const slot_px = 16;
 const grid_w = (cols - 1) * slot_pitch + slot_px;
 pub const line_x = grid_w + 10;
-pub const line_w = 98;
+pub const line_w = 116;
 pub const inner_w = line_x + line_w;
 const hands_y = 11;
-pub const grid_y = 40;
+pub const grid_y = 36;
 pub const right_x = inner_w - (combat.right_slots - 1) * slot_pitch - slot_px;
 
 pub const Row = enum { left, right, grid };
@@ -89,14 +89,13 @@ pub fn thing_at(inventory: *const Inventory, place: u8) ?Inventory.Thing {
 }
 
 /// a place's thing and, for food, its inventory index
-const Laid = struct { thing: ?Inventory.Thing = null, food: ?u8 = null };
+pub const Laid = struct { thing: ?Inventory.Thing = null, food: ?u8 = null };
 
 /// thing_at and food_index of every place from one grid(): a bag frame's whole layout
-pub fn lay_out(inventory: *const Inventory) [places]Laid {
+pub fn lay_out(inventory: *const Inventory, out: *[places]Laid) void {
     const kept = inventory.grid();
-    var out: [places]Laid = undefined;
     var free: u8 = 0;
-    for (&out, 0..) |*laid, place| {
+    for (out, 0..) |*laid, place| {
         const index = index_in_row(@intCast(place));
         laid.* = switch (row_of(@intCast(place))) {
             .left => .{ .thing = if (inventory.left[index]) |id| .{ .item = id } else null },
@@ -112,7 +111,6 @@ pub fn lay_out(inventory: *const Inventory) [places]Laid {
             },
         };
     }
-    return out;
 }
 
 // the cursor on opening: the first grid place holding something, else the first one
@@ -459,7 +457,7 @@ const Walk = struct {
 };
 
 const all_left = [_]game_item.Id{
-    .lantern, .moon_ring, .plated_ring, .blood_ring, .salt_ring,
+    .lantern, .moon_ring, .plated_ring, .blood_ring, .salt_ring, .star_ring,
 };
 
 test "exhaustive: the bag: every lift and drop keeps each thing once, reaches every order" {
@@ -565,7 +563,8 @@ test "the bag: lay_out is thing_at and food_index at every place" {
     }
     const inventories = [_]Inventory{ lifted, Walk.owning(&.{.lantern}, 3), .{} };
     for (&inventories) |*inventory| {
-        const laid = lay_out(inventory);
+        var laid: [places]Laid = undefined;
+        lay_out(inventory, &laid);
         for (0..places) |place| {
             try t.expectEqual(thing_at(inventory, @intCast(place)), laid[place].thing);
             try t.expectEqual(food_index(inventory, @intCast(place)), laid[place].food);

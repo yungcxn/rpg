@@ -3,28 +3,44 @@ from lash_rig import *
 from tail import Mob
 def turned(ang, sq=.8):                             # view px -> along and across the way of the blow
     a = math.radians(ang); u, v = math.cos(a), math.sin(a); return lambda x, y: (x * u + y / sq * v, -x * v + y / sq * u)
-def cone(c, x, y, h, ang, lv, size=1.0, spread=1.0):
-    """the air is torn off the end: two unlike sheets of it stand back from the point, sharp and white on the side of the blow, in rags on the inner side and at the far end; whole for three frames, then holes eat them from the far end and they drift off"""
-    t0 = c.t; seed = random.randrange(99); Z = size * (.78, 1.12, 1.4)[lv - 1]; up = 1 if math.cos(math.radians(ang)) >= 0 else -1
-    S = ((up, 64 * spread, 37 * Z, 8.2 * Z, 1), (-up, 27 * spread, 28 * Z, 6 * Z, 2))      # side, how far it stands off, long, thick
-    R = math.ceil(46 * Z); base = {}
-    for side, half, L, W, n in S:
-        a = math.radians(ang + 180 + side * half); u, v = math.cos(a), math.sin(a)
-        for X in range(-R, R + 1):
-            for Y in range(-R, R + 1):
-                r, o = X * u + Y / .86 * v, (-X * v + Y / .86 * u) * side; e = r / L
-                if not -.06 <= e <= 1: continue
-                o += 7 * Z * e * e - 1; rag = noise2(int((r + o * .9) / (3.4 + 2 * (n == 1)) + 40), n, seed); w = W * min(1, .25 + e * 3.2) * (1 - .8 * e) ** .5 * (.36 + 1.25 * rag * rag); far = noise2(int(o / 1.8 + 40), n + 5, seed)
-                if -w <= o <= .9 + .5 * (e < .5) and e < .62 + .4 * far: q = -o / max(w, 1); slit = e > .3 and noise2(int((o - e * 9) / 1.5 + 60), n + 9, seed) < .3 and noise2(int(r / 7), n + 3, seed) > .3; slit or base.__setitem__((X, Y), (e, 'W' if q < .52 - .55 * e else 'y' if q < .95 - .45 * e else 'b', side * a, u, v))
+FRONT = ((-.5, -1.2), (.24, -1.0), (.8, -.46), (.98, .2), (.7, .76), (.34, 1.02))      # the bent front, in units of its size: the blow goes along x, the long arm lies back at y < 0
+def cone(c, x, y, h, ang, lv, size=1.0, spread=1.0, flip=1, quick=False, ahead=0, flat=.8):
+    """the end was faster than the air: one bent front of it stands ahead of the blow, hard and white on its outer side, broken once in its long arm; two or three torn rags hang back from it, none like the other; whole for three frames, then holes eat it from the ends"""
+    t0 = c.t; seed = random.randrange(99); Z = size * (.88, 1.12, 1.32)[lv - 1]; a_ = math.radians(ang); u, v = math.cos(a_), math.sin(a_); up = flip * (1 if u >= -.01 else -1); R = 16 * Z; made = {}
+    P = [(.98 - (.98 - p) * flat + .13 * (noise2(i, 1, seed) - .5), q * spread + .13 * (noise2(i, 2, seed) - .5)) for i, (p, q) in enumerate(FRONT)]; D = [0]; [D.append(D[-1] + math.dist(a, b)) for a, b in zip(P, P[1:])]; N = D[-1]
+    RAGS = ((.44, .04, .22, .62, .2), (.6, .98, .2, .5, .13), (.68, .3, .62, .98, .15))[:2 + (lv > 1)]       # a torn rag: where along the front it begins and ends, how far behind it there and there, thick
+    def near(p, q):                                 # how far along the front, how far behind it
+        o = (9, 0, 0)
+        for i, ((a, b), (e, f)) in enumerate(zip(P, P[1:])):
+            l = D[i + 1] - D[i]; g, h_ = (e - a) / l, (f - b) / l; s = (p - a) * g + (q - b) * h_; k = min(l, max(0, s)); r = math.hypot(p - a - g * k, q - b - h_ * k); o = min(o, (r, (D[i] + s) / N, r if (p - a) * -h_ + (q - b) * g > 0 else -r))
+        return o[1], o[2]
+    def made_(k):
+        grow = R * (.72, 1, 1.03, 1.07, 1.13, 1.19, 1.24, 1.28, 1.3)[k]; W = 6.6 * Z ** .6 * (1.15, 1, .95, .85, .72, .6, .5, .4, .35)[k]; px = {}; B = math.ceil(R * 2)
+        for X in range(-B, B + 1):
+            for Y in range(-B, B + 1):
+                p, q = (X * u + Y / .9 * v - 6 - ahead) / grow + .42, (-X * v + Y / .9 * u) * up / grow
+                if not (-1 < p < 1.2 and -1.5 < q < 1.4): continue
+                s, d = near(p, q); d *= grow
+                if s < .235: d -= 1.5 + 1.5 * Z      # the arm is broken there: its end lags behind
+                if .225 < s < .25 or not 0 <= s <= 1 or d < -.4: continue
+                if k > 3 and soft(X * .36, Y * .36, seed) * .8 + min(s, 1 - s) * .9 < (k - 3) * .19: continue
+                w = W * min(1, .22 + s * 2.3, .2 + (1 - s) * 2.6); tear = noise2(int(s * N * R / 3.4 + 60 + d * .25), 3, seed)
+                if d <= w * (.3 + 1.0 * tear): px[X, Y] = 'W' if d < max(1.3, w * .66) else 'y'; continue
+                if not k: continue
+                for i, (a0, a1, o0, o1, t) in enumerate(RAGS):
+                    m = (s - a0) / (a1 - a0)
+                    if not 0 <= m <= 1: continue
+                    g = d - W * .5 - R * (o0 + (o1 - o0) * m + .04 * k); b = t * R * min(1, .35 + m * 3) * (1 - m) ** .6 * (.4 + .9 * noise2(int(m * 5), i, seed)) * (1 - .08 * k)
+                    if -b <= g <= b * .8 and noise2(int(s * 17), int(d / 2 + 9), seed + i) > .14: px[X, Y] = 'y' if g < 0 else 'b'
+        return px
     def d(sc, t):
-        k = t - t0
-        if k > 9: return
-        px = {}; go = (0, 0, 0, 1, 3, 6, 9, 11, 13, 14)[k] * Z ** .5
-        for (X, Y), (e, v, _, ux, uy) in base.items():
-            if k == 0 and e > .6 or k > 3 and (soft(X * .34, Y * .34, seed) * .75 + (1 - e) * .5 < (k - 3) * .155): continue
-            px[fl(X + ux * go), fl(Y + uy * go * .86)] = v if k < 5 else {'W': 'y', 'y': 'b', 'b': 'b'}[v] if k > 6 else v
-        lo = {(X, Y + 1): 'n' for (X, Y) in px if (X, Y + 1) not in px and k < 7}; px and sc.put(Cell({**lo, **px}, True), x, y, lift=h, shadow=False, z=5)
-        px and k < 7 and sc.flat(Cell({(X, fl(Y * .5) + 4): 'g' for X, Y in px}), x, y)
+        k = t - t0; k = 3 + (k - 3) * 2 if quick and k > 3 else k
+        if k > 8: return
+        if k not in made: made[k] = made_(k)
+        px = made[k]
+        if k > 5: px = {q: {'W': 'y', 'y': 'b', 'b': 'b'}[c_] for q, c_ in px.items()}
+        lo = {(X, Y + 1): 'n' for (X, Y) in px if (X, Y + 1) not in px and k < 6}; px and sc.put(Cell({**lo, **px}, True), x, y, lift=h, shadow=False, z=5)
+        px and k < 6 and sc.flat(Cell({(X, fl(Y * .5) + 4): 'g' for X, Y in px}), x, y)
     c.each.append(d)
 def lobes(c, x, y, ang, lv, size=1.0, life=42):
     """the grass lies flat, away from it, in two unlike lobes: dark at the root, combed one way, its rim torn; it gets up again from the rim in"""
@@ -55,13 +71,13 @@ def jag(P, seed, amp=2.4, step=3.2):                # a torn way through the poi
 class Rip:
     """the turf splits along a way: black within, the near lip lit earth, the far lip stands up uneven, short side tears; at 2 and 3 embers lie in it and go out. to: how many px of it are open"""
     def __init__(s, c, P, lv, wide=1.0, life=48):
-        s.c, s.lv, s.to, s.t0, s.life = c, lv, 0., c.t, life; seed = s.seed = random.randrange(99); s.J = jag(P, seed, 2.0 + .5 * lv, 3 + .6 * lv); s.W = wide * (1.3, 1.8, 2.3)[lv - 1]; s.px = {}; s.lip = {}; d = 0; s.L = sum(math.dist(a, b) for a, b in zip(s.J, s.J[1:]))
+        s.c, s.lv, s.to, s.t0, s.life = c, lv, 0., c.t, life; seed = s.seed = random.randrange(99); s.J = jag(P, seed, 2.0 + .5 * lv, 3 + .6 * lv); s.W = wide * (1.1, 1.3, 1.45)[lv - 1]; s.px = {}; s.lip = {}; s.far = {}; d = 0; s.L = sum(math.dist(a, b) for a, b in zip(s.J, s.J[1:]))
         for n, (a, b) in enumerate(zip(s.J, s.J[1:])):
             l = math.dist(a, b)
             for i in range(int(l * 2) + 1):
                 u = i / 2 / max(l, .1); D = d + i / 2; x, y = lerp(a[0], b[0], min(1, u)), lerp(a[1], b[1], min(1, u)); hi = max(0, 5.5 * soft(D * .5, 30, seed) - 1.6) * (.7, 1, 1.3)[lv - 1]
                 for j in range(fl(hi)): s.lip[fl(x + j * .5), fl(y - s.W * .8 - j)] = (D, 'w' if j < hi - 1.6 else 'g')      # the far lip stands up, uneven
-                s.cut(lerp(a[0], b[0], min(1, u)), lerp(a[1], b[1], min(1, u)), s.W * (.3 + 1.1 * soft(D * .4, 1, seed)) * min(1, (D + 2) / 7, (s.L - D + 1.5) / 6), D)
+                s.cut(lerp(a[0], b[0], min(1, u)), lerp(a[1], b[1], min(1, u)), s.W * (.5 + .45 * soft(D * .3, 1, seed)) * min(1, (D + 2) / 7, (s.L - D + 1.5) / 6), D)
             d += l; w = 1 if noise2(n, 5, seed) > .5 else -1
             if noise2(n, 6, seed) > .45:            # a side tear
                 m = 3 + (3 + 2 * lv) * noise2(n, 7, seed); g = math.atan2(b[1] - a[1], b[0] - a[0]) + w * (.6 + .6 * noise2(n, 8, seed)); [s.cut(b[0] + math.cos(g) * i / 2, b[1] + math.sin(g) * i / 2 * .7, .5 * (1 - i / 2 / m), d + i / 2) for i in range(int(m * 2))]
@@ -69,11 +85,11 @@ class Rip:
     def cut(s, x, y, w, D):
         for b in range(-4, 5):
             for a in (-1, 0, 1):
-                if abs(b) <= w + .3 and abs(a) <= max(.4, w * .5): q = fl(x + a), fl(y + b * .8); v = 'u' if b > w - .6 and w > .8 else 'w' if b < -w * .8 and w > 1.2 else 'k'; o = s.px.get(q); s.px[q] = (min(D, o[0]), 'k' if 'k' in (v, o[1]) else v) if o else (D, v)
+                if abs(b) <= w + .3 and abs(a) <= max(.4, w * .5): q = fl(x + a), fl(y + b * .8); s.far[q] = min(s.far.get(q, 9), abs(b) / (w + .5)); v = 'w' if b > w - .5 and w > 1.6 else 'k'; o = s.px.get(q); s.px[q] = (min(D, o[0]), 'k' if 'k' in (v, o[1]) else v) if o else (D, v)
     def draw(s, sc, t):
         k = t - s.t0; a = k - s.life
         if a > 0: return
-        shut = max(0., (24 + a) / 24); hot = lambda q, D, v: v if v != 'k' or s.lv == 1 else ('W' if a_ < 2 else 's' if a_ < 6 else 'o' if a_ < 12 else 'r' if a_ < 20 and s.lv == 3 else 'k') if (a_ := k - D / 14) >= 0 and noise2(*q, 5) < (.0, .35, .8)[s.lv - 1] * (1.15 - a_ / 26) else 'k'; o = {q: hot(q, D, v) for q, (D, v) in {**s.lip, **s.px}.items() if D <= s.to and noise2(*q, 8) >= shut * 1.05}; o and sc.flat(Cell(o), 0, 0)
+        shut = max(0., (24 + a) / 24); hot = lambda q, D, v: v if v != 'k' or s.lv == 1 else ('W' if a_ < 2 else 's' if a_ < 6 else 'o' if a_ < 12 else 'r' if a_ < 20 and s.lv == 3 else 'k') if (a_ := k - D / 14) >= 0 and noise2(*q, 5) < (.0, .35, .8)[s.lv - 1] * (1.15 - a_ / 26) else 'k'; o = {q: hot(q, D, v) for q, (D, v) in {**s.lip, **s.px}.items() if D <= s.to and .3 * noise2(*q, 8) + .7 * s.far.get(q, 1) * .9 <= 1.02 - shut * 1.02}; o and sc.flat(Cell(o), 0, 0)
 def crease(c, way, life=(lambda: True)):             # where it will strike: sod after sod is torn up along the way, pale roots up, black under it; the foremost one stands
     def d(sc, t):
         if not life(): return
@@ -89,8 +105,8 @@ def crease(c, way, life=(lambda: True)):             # where it will strike: sod
         x, y = P[-1]; [o.__setitem__((fl(x) + a, fl(y) + b), v) for a in range(-3, 4) for b in range(-5, 3) for v in ('W' if abs(a) + abs(b + 1) < 2 else 's' if abs(a) <= (b + 5) * .55 and b < 1 else 'k' if b >= 1 or abs(a) <= (b + 6) * .6 else None,) if v]
         sc.flat(Cell(o), 0, 0)
     c.each.append(d)
-def crackle(c, x, y, h, ang, lv, size=1.0, rip=True, stop=2):       # all of it at one place: the cone, the split under it, two frames of stop, then the grass
-    cone(c, x, y, h, ang, lv, size); a = math.radians(ang); L = (13, 20, 28)[lv - 1] * size; u, v = math.cos(a), math.sin(a) * .7
+def crackle(c, x, y, h, ang, lv, size=1.0, rip=True, stop=2, quick=False, ahead=0):       # all of it at one place: the cone, the split under it, two frames of stop, then the grass
+    cone(c, x, y, h, ang, lv, size, quick=quick, ahead=ahead); a = math.radians(ang); L = (13, 20, 28)[lv - 1] * size; u, v = math.cos(a), math.sin(a) * .7
     if rip: r = Rip(c, [(x - u * L * .35, y + 1 - v * L * .35), (x + u * L * .65, y + 1 + v * L * .65)], lv); r.to = r.L; c.burst('turf', x, y, 1, 3 + 2 * lv, 1.6 + .3 * lv, ang, 150, lift=1.8, shape='leaf', rest=12, glow=False)
     lobes(c, x + u * 3, y + 1 + v * 3, ang, lv, size); held(c, stop); c.jolt = max(c.jolt, 1 + lv)
 def held(c, n, late=1): t0 = c.t; c.each.append(lambda sc, t: t == t0 + late and setattr(c, 'stop', n))      # the stop comes when the picture is whole, not on its birth
@@ -141,28 +157,31 @@ def gash(c, x, y, h, ang, lv, size=1.0, n=1):        # it goes off: out of the s
         px = {q: 'W' if z < .5 else 's' if z < .85 else 'o' if z < 1.15 else 'r' for q, z in px.items()}; lo = {(X, Y + 1): 'w' for (X, Y) in px if (X, Y + 1) not in px and k < 5}; px and sc.put(Cell({**lo, **px}, True), x, y + 2, lift=h + 2, shadow=False, z=6)
     c.each.append(d); c.jolt = max(c.jolt, 2 + lv); c.burst('steel', x, y, h, 3 + lv, 2, lift=2, shape='shard', rest=34, streak=0, life=22); c.burst('ember', x, y, h, 4 + 2 * lv, 2.6, ang, 200, lift=1, life=14); lit_(c, x, y, 20 * Z, 4)
 class Zig:
-    """one lash from split to split: the spine flies apart along it, each bone on the cord of light; sharp knees where it has struck; from its root on it goes out and the bones drop"""
-    def __init__(s, c, P, lv, legs=3): s.c, s.lv, s.t0, s.legs, s.seed = c, lv, c.t, legs, random.randrange(99); s.P = P; s.D = [0]; [s.D.append(s.D[-1] + math.dist(a, b)) for a, b in zip(P, P[1:])]; c.each.append(s.draw)
+    """one lash from split to split: the spine flies apart along it, each bone on the cord of light; sharp knees where it has struck; it goes out from its far end, the bones there drop, the root stays in him to the last"""
+    def __init__(s, c, P, lv, legs=3, root=False): s.root, s.c = root, c; s.c, s.lv, s.t0, s.legs, s.seed = c, lv, c.t, legs, random.randrange(99); s.P = P; s.D = [0]; [s.D.append(s.D[-1] + math.dist(a, b)) for a, b in zip(P, P[1:])]; c.each.append(s.draw)
     def head(s, k): u = k / s.legs; i = min(int(u), len(s.P) - 2); return lerp(s.D[i], s.D[i + 1], min(1, u - i))
     def at(s, d): i = next((i for i in range(1, len(s.D)) if s.D[i] >= d), len(s.D) - 1); a, b = s.P[i - 1], s.P[i]; l = s.D[i] - s.D[i - 1]; u = (d - s.D[i - 1]) / l; return lerp(a[0], b[0], u), lerp(a[1], b[1], u), (b[0] - a[0]) / l, (b[1] - a[1]) / l
     def draw(s, sc, t):
-        k = t - s.t0 + 1; end = s.legs * (len(s.P) - 1); L = s.D[-1]; H = s.head(k) if k < end else L; tail = 0 if k <= end + 2 else L * ((k - end - 2) / 9) ** 1.3
-        if tail >= L: return
-        px = {}; R = (1.7, 2.2, 2.8)[s.lv - 1]
-        for i in range(int(tail * 2), int(H * 2) + 1):
-            d = i / 2; x, y, ux, uy = s.at(d); near = min(abs(d - q) for q in s.D[1:]); old = (H - d) / L; r = R * (1 - .55 * old) * (1 - max(0, k - end) / 11) + (1.2 if near < 5 else 0) * (1 - near / 5) + .3; j = 1.4 * (soft(d * .45, 3, s.seed) - .5)
+        k = t - s.t0 + 1; end = s.legs * (len(s.P) - 1); L = s.D[-1]; H = s.head(k) if k < end else L; H = H if k <= end + 2 else L * (1 - ((k - end - 2) / 9) ** 1.3)
+        if H <= 1: return
+        px = {}; R = (1., 1.4, 2)[s.lv - 1]
+        for i in range(int(H * 2) + 1):
+            d = i / 2; x, y, ux, uy = s.at(d); near = min(abs(d - q) for q in s.D[1:]); old = (H - d) / L; r = R * (1 - .4 * old) * (1 - max(0, k - end) / 11) + (1.2 if near < 5 else 0) * (1 - near / 5) + .3; j = 1.4 * (soft(d * .45, 3, s.seed) - .5)
             if k > end + 2 and soft(d * .4, 6, s.seed + 1) < (k - end - 2) * .11: continue
             for a in range(-4, 5):
                 for b in range(-4, 5):
                     q = math.hypot(a, b) / r
                     if q <= 1: Q = fl(x - uy * j + a), fl(y + ux * j + b); z = q + old * .55 + max(0, k - end) * .08; px[Q] = min(px.get(Q, 9), z)
         px = {q: 'W' if z < .36 else 's' if z < .92 else 'o' if z < 1.35 else 'r' for q, z in px.items()}
-        keep = red.K[:]; red.K[:] = [1, 1, 1]; lo = {(x, y + 1): 'w' for (x, y) in px if (x, y + 1) not in px and noise2(x, y) > .3}; G = {**lo, **px}; step = (15, 15, 16)[s.lv - 1]
-        for n in range(1, int(L / step)):
-            d = n * step + 3 * noise2(n, s.seed)
-            if d > H - 4: continue
-            x, y, ux, uy = s.at(d); fall = max(0, k - end - 2 - 5 * noise2(n, 2)) if d < tail + L * .3 else 0; y += fall * fall * .3; f = 1 if n % 2 else -1; z = (.8, 1, 1.15)[s.lv - 1]
+        keep = red.K[:]; red.K[:] = [1, 1, 1]; lo = {(x, y + 1): 'w' for (x, y) in px if (x, y + 1) not in px and noise2(x, y) > .3}; G = {**lo, **px}; step = (6.4, 7.4, 9)[s.lv - 1]; N_ = int(L / step)
+        if s.root:                                  # his own flesh, out of the rump, the first bones sit in its torn end
+            Q = [s.at(min(d, H)) for d in (0, 3, 6, 9, 12)]; red.lay(G, red.mass([(q[0], q[1], r) for q, r in zip(Q, (4.6, 3.8, 3, 2.2, 1.4))], 'rwk', (-.1, -.85), 5))
+            for v, l in ((2, 19), (-2, 15)): a, b = s.at(min(9, H)), s.at(min(l, H)); red.lay(G, red.mass([(a[0] - a[3] * v * .6, a[1] + a[2] * v * .6, 1.6), (b[0] - b[3] * v * 1.2, b[1] + b[2] * v * 1.2, .4)], 'wwk', (-.1, -.9), 4))
+        for n in range(1, N_)[::-1]:           # a spine: vertebra by vertebra, smaller to the end, on each a long thorn on its back that leans to the root and a stub below
+            d = n * step + 1.2 * noise2(n, s.seed)
+            if d > (H if k <= end + 2 else H + L * .25) - 3: continue
+            x, y, ux, uy = s.at(d); fall = max(0, k - end - 2 - 5 * noise2(n, 2)) if k > end + 2 and d > H else 0; y += fall * fall * .3; f = 1 if ux > 0 else -1; z = (.85, 1, 1.15)[s.lv - 1] * (1.2 - .55 * n / N_); h = (5.4, 3.4, 6.6, 4.2)[n % 4] * z
             if fall > 6: continue
-            red.lay(G, red.mass([(x - ux * 2 * z, y - uy * 2 * z, 1.7 * z), (x + ux * 2 * z, y + uy * 2 * z, 1.4 * z)], 'suw', (-.1, -.9), 4)); red.lay(G, red.poly([(x - ux * 1.6, y - uy * 1.6), (x - ux * 4 - uy * 6 * f * z, y - uy * 4 + ux * 6 * f * z), (x + ux * 1.4, y + uy * 1.4)], 'u'))
+            V = lambda a, b: (x + ux * a - uy * -f * b, y + uy * a + ux * -f * b); red.lay(G, red.poly([V(-1.6 * z, 1.4 * z), V(-3.4 * z, 1.4 * z + h), V(1.4 * z, 1.4 * z)], 'u')); red.lay(G, red.mass([(*V(0, -2.4 * z), .7 * z), (*V(0, 0), 1.3 * z), (*V(0, 2 * z), 1.5 * z)], 'suw', (-.1, -.9), 4))
         red.K[:] = keep; sc.put(Cell(G, True), 0, 112, lift=112, shadow=False, z=4)
         sc.flat(Cell({(x, y + 10): 'g' for x, y in px if y > 62 and soft(x * .3, y * .3, 4) > .42}), 0, 0)      # not under what goes over his back

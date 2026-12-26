@@ -44,6 +44,8 @@ const fight_mob_hag = @import("mob/hag.zig");
 const fight_mob_cursed = @import("mob/cursed.zig");
 const fight_mob_mecha = @import("mob/mecha.zig");
 const fight_mob_cowboy = @import("mob/cowboy.zig");
+const fight_mob_gargoyle = @import("mob/gargoyle.zig");
+const statue = @import("statue.zig");
 const Bresenham = @import("engine:Bresenham.zig");
 const layout = @import("engine:shader/layout.zig");
 const vecmath = @import("engine:vecmath.zig");
@@ -116,6 +118,7 @@ pub fn step(
     }
     fight_mob_loose.step(scene);
     fight_mob_lumberjack.trees(scene);
+    statue.step(scene);
     poison(scene);
     burn(scene);
     blows_answered(scene);
@@ -144,7 +147,7 @@ fn turn(
         .lumberjack, .imp, .hellhound, .gunslinger, .vultures, .beekeeper => point,
         .skeleton => point,
         .cursed => point,
-        .mecha => point,
+        .mecha, .gargoyle => point,
         .cowboy => fight_mob_cowboy.after(scene, i, point),
     };
     // set in place and taken back: a copy of the walls would grow with the map
@@ -216,6 +219,7 @@ fn of_kind(scene: Scene, i: usize, event: ?entity_mob.Event, at: @Vector(2, i32)
         .cursed => fight_mob_cursed.turned(scene, i, event),
         .mecha => fight_mob_mecha.turned(scene, i, event),
         .cowboy => fight_mob_cowboy.turned(scene, i, event),
+        .gargoyle => fight_mob_gargoyle.turned(scene, i, event),
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
     }
 }
@@ -246,6 +250,7 @@ fn blows_answered(scene: Scene) void {
             .cursed => fight_mob_cursed.struck(scene, i),
             // boards and steel ring by their own clink
             .mecha, .cowboy => {},
+            .gargoyle => statue.rings(scene, i),
             .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
         }
     }
@@ -258,7 +263,7 @@ fn cracked(scene: Scene, i: usize) void {
         .lumberjack => fight_mob_lumberjack.teeth_out(scene, i),
         .ogre, .cobra, .suit, .demon, .berserker, .sackman => {},
         .headless, .imp, .hellhound, .gunslinger, .wolves, .vultures, .beekeeper => {},
-        .skeleton, .hag, .cursed, .mecha, .cowboy => {},
+        .skeleton, .hag, .cursed, .mecha, .cowboy, .gargoyle => {},
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
     }
 }
@@ -366,6 +371,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim, men: []Crewman) void {
     if (hurts and scene.mobs.kind[i] == .suit) fight_mob_suit.bitten(scene, i);
     if (hurts and scene.mobs.kind[i] == .wolves) fight_mob_wolves.bitten(scene, i);
     if (hurts and scene.mobs.kind[i] == .mecha) fight_mob_mecha.hits(scene, i);
+    if (hurts and scene.mobs.kind[i] == .gargoyle) fight_mob_gargoyle.hits(scene, i);
     if (hurts and scene.mobs.kind[i] == .butcher) fight_mob_butcher.tossed(scene, i);
     if (hurts and scene.mobs.kind[i] == .hag) fight_mob_hag.clawed(scene, i);
     if (hurts and scene.mobs.kind[i] == .cursed) fight_mob_cursed.feeds(scene, i);

@@ -22,12 +22,13 @@ pub fn of(
     comptime how: How,
 ) Body {
     return comptime blk: {
-        if (!arm_band.fits(arm, poses)) @compileError(@tagName(arm) ++ ": poses past its band");
+        const band = arm_band.bands.get(arm);
+        if (!band.fits(poses)) @compileError(@tagName(arm) ++ ": poses past its band");
         const index = index_of(poses, name);
         var frames = poses[index].frames.len;
         for (index + 1..index + 1 + how.with) |next| {
-            const first = arm_band.spot_of(arm, poses, index);
-            if (arm_band.spot_of(arm, poses, next) != first + frames) {
+            const first = band.spot_of(poses, index);
+            if (band.spot_of(poses, next) != first + frames) {
                 @compileError(name ++ ": the poses with it are not in its row");
             }
             frames += poses[next].frames.len;
@@ -35,7 +36,7 @@ pub fn of(
         for (how.beats) |beat| if (beat.frame >= frames) {
             @compileError(name ++ ": a beat past its frames");
         };
-        const spot = arm_band.spot_of(arm, poses, index);
+        const spot = band.spot_of(poses, index);
         const strip: SheetStrip = .{
             .tx = 0,
             .ty = 0,
@@ -44,9 +45,9 @@ pub fn of(
             .h = arm_band.cell,
         };
         const strips = SheetStrip.facings(strip, .{
-            tile_of(arm, .down, spot),
-            tile_of(arm, .up, spot),
-            tile_of(arm, .right, spot),
+            band.tile_of(.down, spot),
+            band.tile_of(.up, spot),
+            band.tile_of(.right, spot),
         });
         break :blk .{ .strips = strips, .beats = how.beats, .loops = how.loops };
     };
@@ -55,13 +56,4 @@ pub fn of(
 fn index_of(comptime poses: []const arm_band.Pose, comptime name: []const u8) usize {
     for (poses, 0..) |pose, i| if (std.mem.eql(u8, pose.name, name)) return i;
     @compileError("no pose " ++ name);
-}
-
-fn tile_of(arm: arm_band.Arm, facing: arm_band.Facing, spot_at: usize) [2]u8 {
-    const band = arm_band.bands.get(arm);
-    const at = band.at(facing, spot_at);
-    return .{
-        band.tx + @as(u8, @intCast(at[0])) * arm_band.cell,
-        band.ty + @as(u8, @intCast(at[1])) * arm_band.cell,
-    };
 }

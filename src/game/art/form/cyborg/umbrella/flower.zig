@@ -6,7 +6,7 @@ const cyborg_ink = @import("../ink.zig");
 const Scratch = @import("../Scratch.zig");
 const pipe_glass = @import("../pipe/glass.zig");
 const cloth = @import("cloth.zig");
-const glow = @import("glow.zig");
+const umbrella_glow = @import("glow.zig");
 
 const Color = palette.Color;
 const float = cyborg_ink.float;
@@ -30,7 +30,7 @@ const fan = 180;
 /// leaves under it
 pub fn blooms(pen: anytype, scratch: *Scratch, at: [2]f64, age: usize, how: Bloom) void {
     const x, const ground = at;
-    glow.motes(pen, .{ x, ground - 12 * how.size }, age, .{
+    umbrella_glow.motes(pen, .{ x, ground - 12 * how.size }, age, .{
         .ground = ground,
         .seed = how.seed,
         .level = how.level,

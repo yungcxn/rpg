@@ -65,11 +65,11 @@ def a_light(L):
         tap('light'); say('third: into the earth, a fork for every blade left' if L < 3 else 'third: out of the earth it finds all who carry it'); yield from blow(me, 'up', 'earth', lambda: spill(c, me, L), 9, 5, 2, 12); yield from me.settle(9); yield from me.stand(5)
         b, = crabs(c, (me.x + 30, 126)); c.go(enter(c, b, n=(22, 28, 34)[L - 1])); press('light'); say('held: he paws the ground, his mane stands up'); yield from paws(c, me, me.cap - me.n); b.held_ = True; say('full: it bursts out round his paws'); yield from me.play(pose(me, 'call', 5)); yield from me.play(pose(me, 'low', 3, 0, 'into')); me.to = 0; let('light'); pawed(c, me); c.stop = 2; yield from me.settle(9); over(c)
     return film(c, g())
-def spill(c, me, L):                                # the old heavy as it was drawn, now the end of the light chain
-    x, y = me.x + me.f * 30, me.y + 1; hits = set(); n = me.n; c.jolt = 5; c.lit(x, y, 34, 4); fern(c, x, y, 10 + L, L)
-    T = [f for f in c.foes if getattr(f, 'load', 0) and not f.hidden] if L == 3 else []      # at 3 the forks run to those who carry a charge
-    for f in T: q = math.atan2((f.y - y) / .55, f.x - x); c.go(one(lambda f=f, q=q: earth(c, x, y, math.degrees(q), math.hypot(f.x - x, (f.y - y) / .55) + 9, L, 6, 'all', 1., hits=hits, onhit=lambda f: setattr(f, 'load', 0))))
-    for j in range(len(T), n): a, dx = WAYS_[L][j % len(WAYS_[L])]; c.go(after(2 * j, one(lambda a=a, dx=dx: earth(c, x if not dx else me.x + me.f * dx, y, a, 62, L, 6, 'all', 1., hits=hits))))
+def spill(c, me, L):                                # the end of the light chain: his antlers go in, one fork leaves them, thick at its root; the blades that are left are its side arms
+    x, y = me.x + me.f * 30, me.y + 1; n = me.n; c.jolt = 5; c.lit(x, y, 34, 4); fern(c, x, y, 8 + L, L); near_ = sorted([f for f in c.foes if not f.hidden and (f.x - x) * me.f > -4], key=lambda f: abs(f.x - x))
+    T = [f for f in near_ if getattr(f, 'load', 0)] if L == 3 else []      # at 3 its arms run to those who carry a charge
+    E = [(f.x + 5 * me.f, f.y + 1, f) for f in T] or [(x + me.f * (80, 84)[L - 1], y - 2, None)] + [(x + me.f * (52, 30)[i], y + (20, -17)[i], None) for i in range(min(2, n - 1))]
+    root(c, x - 5 * me.f, y, E, L, onhit=lambda f: setattr(f, 'load', 0))
     def fall():
         while me.n: me.n -= 1; yield from wait(2)
     c.go(fall())
@@ -106,7 +106,7 @@ def a_held(L):
         yield from charge(c, me, big, st, n, L)
         for f in fs: f.held_ = True
         say('black and quite still'); big.dark = 2; big.hold = True; yield from wait(8); st[0] = 0; big.hold = False; let('heavy'); me.smear_on(); yield from me.play(pose(me, 'earth', 3, 0, 'into', head=(8, 5), chest=(4, 4))); me.smear_off(); say('the great bolt'); great(c, X, Y, L, big)
-        for f in fs: f.hit(0, up=2.4, scrap=False, stun=20); c.go(after(3, one(lambda f=f: f.wreck(2.6, 10))))
+        for f in fs: f.hit(0, up=2.4, scrap=False, stun=20); c.go(after(3, one(lambda f=f: broken(c, f, 2.6))))
         yield from me.play(pose(me, 'earth', 2, 0, head=(8, 5), chest=(4, 4))); over(c); me.to = 0.; yield from me.settle(12)
     return c.inked(film(c, g()))
 
@@ -161,8 +161,8 @@ def a_fight(L):
         yield from charge(c, me, big, st, 3, L, -4, each)
         for q in (g, h): q.held_ = True
         big.dark = 2; big.hold = True; yield from wait(8); st[0] = 0; big.hold = False; let('heavy'); me.smear_on(); yield from me.play(pose(me, 'earth', 3, 0, 'into', head=(8, 5), chest=(4, 4))); me.smear_off(); say('the great bolt')
-        great(c, R(og.x + 9), R(og.y), L, big, og); og.hit(0, scrap=False, stun=30); og.flash = 0; og.shock = 30; c.go(after(12, one(lambda: og.wreck(3, 14))))
-        for q in (g, h): q.hit(0, up=2.4, scrap=False, stun=20); c.go(after(3, one(lambda q=q: q.wreck(2.6, 10))))
+        great(c, R(og.x + 9), R(og.y), L, big, og); og.hit(0, scrap=False, stun=30); og.flash = 0; og.shock = 30; c.go(after(12, one(lambda: broken(c, og, 2.6, 5))))
+        for q in (g, h): q.hit(0, up=2.4, scrap=False, stun=20); c.go(after(3, one(lambda q=q: broken(c, q, 2.6))))
         yield from me.play(pose(me, 'earth', 2, 0, head=(8, 5), chest=(4, 4))); over(c); me.to = 0.; yield from me.settle(12)
     return c.inked(film(c, g_()))
 @scene(None, 1)

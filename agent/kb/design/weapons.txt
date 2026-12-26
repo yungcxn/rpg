@@ -459,48 +459,51 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   on the ground and vanish as an effect. No new mob frames: a foe only takes its hurt frame and is
   moved.
 - the remaster's picks, second page (the user 2026-12-26, page weapons-rest, four points asked back;
-  the sets: plans/weapons.txt). Nothing of it is built. Two marks: [game] is settled, [page] needs
-  one more round of pictures first. What was loved in play before stays unless named here.
-  Bridgebreaker [game]: Swing, Swing, Fall as shown: two sweeps, the fall on the foe, the pick
+  the sets: plans/weapons.txt; the third page, weapons-open, 2026-12-26, closed the rest). All
+  twelve are settled, nothing of it is built. What was loved in play before stays unless named
+  here. What each picked clip shows, blow by blow: scratch/weapons/<folder>/page.txt.
+  Bridgebreaker: Swing, Swing, Fall as shown: two sweeps, the fall on the foe, the pick
     up; End Over End's heavy and charge.
-  Moon Sword [game]: Ebb and Flood; under the level 3 heavy The Frost: ticks of ice that crowd,
+  Moon Sword: Ebb and Flood; under the level 3 heavy The Frost: ticks of ice that crowd,
     a low chime played backwards, then the fall. The flood slows 0, 1, 2 stacks by level.
-  Dreck [game]: Wiped On You; its heavy is Over The Shoulder: stab, he turns his back, hauls
+  Dreck: Wiped On You; its heavy is Over The Shoulder: stab, he turns his back, hauls
     guts or cables out over the shoulder; at 3 the torn end goes on over his head into the next
     foe. The heavy seeks the nearest foe in short range by itself and turns to it; the haul
     plays only then. Nobody in range: a plain short stab, no turn, no haul. An exception to "no
     auto target", for this heavy alone (the slip and shank already takes the closest side).
-  Fallow [page]: the lights, tapped and held, are Walks Backward: a step back a blow, the blade
+  Fallow: the lights, tapped and held, are Walks Backward: a step back a blow, the blade
     raked in, stalks left lying across the way, the foe pays by following. At level 3 no black
     thorns rear up, neither under its tread nor at the hook; teasel heads, hemlock drops and
     blight on the ground take their place. The heavy is The Swathe's light: one tap plays sweep,
     sweep back, long reap, the stalks stand up and all fall at once with the foe. Held stays the
     spin (2, 3, 4 turns by level) with The Swathe's round of stalks that falls outward. The dash
     leaves the tapped heavy.
-  Glowy [game]: Out of the Hand whole: each catch a third hotter, white hot the seams burst. The
+  Glowy: Out of the Hand whole: each catch a third hotter, white hot the seams burst. The
     rule of 12-13 stays, against the film: out the throw stops at the first foe, home it strikes
     each.
-  Shepherd's Reach [page, the held heavy only]: The Flock. The held heavy turns bare, four
-    rounds as in the other two sets, no ram in sight; its last blow hits, and that hit brings
-    the flock. The tapped heavy (the bell strikes the ground, then they come) and the light stay
+  Shepherd's Reach: The Flock. The held heavy turns bare, four rounds as in the other two sets,
+    no ram in sight; its last blow hits, and that hit brings the flock; nobody hit, nobody comes.
+    The tapped heavy (the bell strikes the ground, then they come) and the light stay
     as shown.
-  Shears [page]: Open, Shut: finger down opens them round the foe, finger up shuts them. The
-    held heavy no longer turns him round by itself for a second cut in the back; another
-    mechanic takes that place, not chosen yet. The halves get a new texture, at all three
-    levels: they look boring.
-  Boulderhead [page]: The Field Gives Stones, its lights as shown. The held heavy spins while it
-    is held, as in Do Not Stop the Stone (round and round, wider each time), then the ground
-    pound smashes boulders out of the ground and throws them in all directions. They replace the
-    charge's rock spikes; the cracks stay. The tapped heavy stays the crush. The three
-    heads get a new texture inside the same outer form, and the attacks keep the detail they
-    have.
-  Well Chain [page]: What Lies in the Well. What comes up varies, as the loads of Out Empty,
+  Shears: Open, Shut: finger down opens them round the foe, finger up shuts them. The look is What
+    They Have Cut, all three levels: rust, nicks and wool; linen and one red thread; fleece grown
+    on dark steel, a horn grip. The held heavy is It Falls When I Shut Them: finger down opens,
+    each push of the stick is a run right through (1, 2, 3 runs by level), whoever he passed keeps
+    standing with the cut in him; finger up, and all fall in the same moment. No turning by itself.
+    The heavy opens with steel sliding on steel (over the rising tone). No rule of its own for
+    an ogre's arm or club (the user: "no specialty for ogres club thats complex in code for that
+    weapon"): the shut hits it like any foe, its poise decides if its blow stops.
+  Boulderhead: The Field Gives Stones, its lights as shown. The look is The Field Still On It: a
+    stone in root straps; a block gripped by roots with straw; a mill wheel with wheat grown over
+    it; the outer form stays. The held heavy is The Field Flies as shown: rounds while held, wider
+    each time (1, 2, 3 and the widest), then the pound throws fist stones, slabs that skip,
+    boulders that roll and stand, to all sides. They replace the charge's rock spikes; the cracks
+    stay. The tapped heavy stays the crush.
+  Well Chain: What Lies in the Well. What comes up varies, as the loads of Out Empty,
     Back Full did: many different drawn things, not one a level. They are the game's own
-    drawings, never taken from the ground or things around him.
-  Ebur [game]: High and Low: the second light goes up, its shadow shows where, it falls into the
+    drawings, never taken from the ground or things around him. All loads of the third page stay:
+    six big a level for the charge, four small for the third light, never the same twice in a row.
+  Ebur: High and Low: the second light goes up, its shadow shows where, it falls into the
     middle of the fan; 1, 2, 3 arrows. Bow, draw, fan, heavy and charge stay.
-  Kittygun [game]: Too Close, and with it the muzzle flash throws the cat's shadow behind him:
+  Kittygun: Too Close, and with it the muzzle flash throws the cat's shadow behind him:
     only the plain cat, at every level, never the lynx or the beast. A look, it hurts nobody.
-  not answered, asked again on the next page: the Shears' heavy opens with today's rising tone
-    or with steel sliding (the session's pick); an ogre that loses its club to the Shears is a
-    new mob drawing (without it the shut only stops the blow).

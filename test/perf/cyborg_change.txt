@@ -1,0 +1,24 @@
+# perf scene: the change into the cyborg and back, twice: its layers drawn px by px
+pause
+fresh
+fx impact off
+weather clear
+clock 12
+give plated_ring 1
+tp 510 589
+step 6
+perf open
+tap morph
+step 74
+expect form=cyborg
+tap morph
+step 50
+expect form=human
+tap morph
+step 74
+expect form=cyborg
+tap morph
+step 50
+expect form=human
+perf close
+quit

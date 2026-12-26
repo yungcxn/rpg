@@ -98,6 +98,7 @@ Fallow (poison scythe):
   light. with the light i talked about does not spawn spikes, but some of those said elements
   fitting aswell" (asked: the spikes are the black thorns of Walks Backward at level 3; a tap
   reaps The Swathe, held stays the spin)
+2026-12-26 yes all joined, page weapons-open: "7 perfect"
 
 Boulderhead:
 2026-12-10 yes "graphics sounds and animation are really good. but the ground cracks can be way more
@@ -110,6 +111,8 @@ Boulderhead:
   while holding and the ground pound smashes boulders around and throws them in all directions.
   needs a retexture tho, but outer form should be kept. and the detailing should be kept in the
   attacks" (asked: the boulders replace the charge's rock spikes)
+2026-12-26 yes the look The Field Still On It and the held heavy The Field Flies, page
+  weapons-open: "4B", "i liked 5"
 
 Well Chain:
 2026-12-10 yes "review is really nice! but i fear the arm sprite is bugged: the "ärmel" is visible
@@ -120,6 +123,7 @@ Well Chain:
 2026-12-26 mixed the remaster's What Lies in the Well, page weapons-rest: "b, but do more variadic
   visuals like in a as its really nice picking up visual objects - ofc not from the environment
   that would be too complex"
+2026-12-26 yes all the things that come up, page weapons-open: "8 is perfect"
 
 Shears:
 2026-12-10 yes "it got perfect, especially the sounds"; the run through: "do the length of the shear
@@ -127,6 +131,10 @@ Shears:
   dash and not a look back additional hit"
 2026-12-26 mixed the remaster's Open, Shut, page weapons-rest: "7b, but no autoturnaround, some
   other mechanic. and the visuals are a bit boring for the weapon. could be retextured"
+2026-12-26 yes the look What They Have Cut, the held heavy It Falls When I Shut Them, steel sliding
+  as it opens, page weapons-open: "1B 2C 3lef"
+2026-12-26 no a rule for one foe in one weapon: "no specialty for ogres club thats complex in code
+  for that weapon"
 
 Shepherd's Reach (spear):
 2026-12-10 yes the moves: lights "keep at bay", the heavy "a hard long hit attack that applies that
@@ -146,6 +154,7 @@ Shepherd's Reach (spear):
 2026-12-26 mixed the remaster's The Flock, page weapons-rest: "6c, but the heavy should not spin
   with the flock, it should spin like in A and b - bare - and the hit spawns the flock at the end
   of the heavy. i dont like the flock-in-spin"
+2026-12-26 yes the bare rounds, then the flock, page weapons-open: "6 perfect"
 
 Dreck (knife):
 2026-12-17 yes the slip and shank: "slip and shank should choose closest side"; "and only a smaller

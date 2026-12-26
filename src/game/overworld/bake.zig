@@ -59,6 +59,7 @@ pub fn finish(
         .rims_east = builder.rims.east,
         .obj_pos = undefined,
         .obj_kind = undefined,
+        .obj_look = undefined,
     };
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
         const at = y * world_grid.w + x;
@@ -87,6 +88,7 @@ pub fn finish(
     out.mob_kinds = try gpa.dupe(entity_mob.Kind, builder.mob_kinds[0..builder.n_mobs]);
     out.obj_pos = try gpa.dupe([2]i32, builder.obj_pos[0..builder.n_objs]);
     out.obj_kind = try gpa.dupe(entity_object.Id, builder.obj_kind[0..builder.n_objs]);
+    out.obj_look = try gpa.dupe(entity_object.Statue, builder.obj_look[0..builder.n_objs]);
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
         grids.ledge.setValue(y * world_grid.w + x, builder.ledge[y][x]);
         grids.shallow.setValue(y * world_grid.w + x, builder.shallow[y][x] or

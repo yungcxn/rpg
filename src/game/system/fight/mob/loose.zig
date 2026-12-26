@@ -22,6 +22,7 @@ const fight_mob_hag = @import("hag.zig");
 const fight_mob_cursed = @import("cursed.zig");
 const fight_mob_mecha = @import("mecha.zig");
 const fight_mob_cowboy = @import("cowboy.zig");
+const statue = @import("../statue.zig");
 
 pub fn step(scene: Scene) void {
     const loose = scene.loose;
@@ -114,6 +115,7 @@ pub fn step(scene: Scene) void {
             .ride_bit,
             .skull_rolls,
             => |its| fight_mob_cowboy.loose(scene, k, Loose.part(its), lives),
+            inline .husk_bit => |its| statue.loose(scene, k, Loose.part(its), lives),
         };
         if (stays) k += 1 else loose.drop(k);
     }

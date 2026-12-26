@@ -55,6 +55,8 @@ pub const Weapon = enum(u8) {
     anchor,
     cutlass,
     captain,
+    // the alien's, his body goes with each (fight/form/alien.zig)
+    redarms,
 };
 pub const Arms = std.EnumSet(Weapon);
 

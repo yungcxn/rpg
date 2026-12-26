@@ -115,3 +115,10 @@ What was built: kb/design/world.txt, kb/design/combat.txt; the patterns: agent/t
   you; cowboy the rope: wet hemp, two slaps for the ride, slow rounds for the throw, taut it creaks
   and its strands go; mecha the stage: wooden clappers for the quick blade, a hand drum for the
   late, the skin dries over his heat and rings tighter with each parry)
+2026-12-26 yes the gargoyle's fight, c the husks, changed (page gargoyle-fights): "lets use c, but
+  different sets of statues, not always three. solid places in the map" (he is stone only inside a
+  statue; the statues stand fixed and solid in the land, a set differs from place to place; his body
+  was not named: taken as accepted)
+2026-12-26 yes the gargoyle's sounds (page gargoyle-sounds): "B i chose" (the spout: he is full of
+  rain, as gargoyles spit it off roofs; his statue drips, he sucks it up before he rakes and spits
+  it with the blow, empty statues are dry, at the end it all runs out)

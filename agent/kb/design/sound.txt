@@ -90,6 +90,11 @@ design sound: the user's decisions on sound
   page, the session's own: first sight, winces, snaps, landings, stings, blows on him bare, the
   bodies on a blade, ram, miss, tangle, jerk, clinks, cuts through air and turf, shut plates.
   70 s, 1.1 mb.
+- the gargoyle (the user 2026-12-26, page gargoyle-sounds, "B i chose"): the spout, he is full of
+  rain. A drop falls in him the tick his eyes open, so ear and eye tell which statue has him; empty
+  ones are dry crusts. He sucks it up as he raises his claw, over a roll before the rake at each
+  level, and spits it with the blow; undone he gargles with less each time; at the end it runs out.
+  Not on the page, the session's own: a drop a look, second takes. 30 s, 0.5 mb.
 - free code as a third kind of recipe (the user 2026-12-24, q and a, confirmed; against a rewrite as
   patches): a function and its length, rendered once at build, for the mobs' voices and the
   cyborg's. A sound that repeats often gets two or three takes, a rare big moment one, the mixer's

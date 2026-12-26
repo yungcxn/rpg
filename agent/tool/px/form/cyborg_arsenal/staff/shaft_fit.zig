@@ -6,7 +6,7 @@ const cyborg_drawn = @import("cyborg_drawn");
 const art = @import("art");
 const ease = @import("engine:ease.zig");
 const Canvas = @import("../../Canvas.zig");
-const Rig = @import("../../Rig.zig");
+const FormRig = @import("../../Rig.zig");
 const form_fx = @import("../../fx.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 
@@ -114,7 +114,7 @@ pub const Put = struct {
 };
 
 /// a rig frame turned by quarters round `hub` px over its feet
-pub fn put(c: Canvas, rig: Rig, frame: usize, x: f64, gy: f64, how: Put) void {
+pub fn put(c: Canvas, rig: FormRig, frame: usize, x: f64, gy: f64, how: Put) void {
     for (rig.frames[frame], 0..) |row, j| for (row, 0..) |index, i| {
         if (index == 0 or index == art.Grid.hole) continue;
         const over = (float(j) - rig.spec.ground) * how.tall;
@@ -312,7 +312,7 @@ pub fn glow(c: Canvas, x: f64, y: f64, reach: f64) void {
 }
 
 /// the body's own px at a place on the field
-pub fn index_of(rig: Rig, pose: Pose, x: f64, y: f64) ?u8 {
+pub fn index_of(rig: FormRig, pose: Pose, x: f64, y: f64) ?u8 {
     const hub = 10;
     const back = turned(.{ x - pose.x, y - (pose.y - pose.lift - hub) }, 4 - pose.quarter);
     const px = (if (pose.flip) -back[0] else back[0]) + rig.spec.center;

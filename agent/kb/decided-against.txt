@@ -189,6 +189,14 @@ dragon weapons, round 1 (page dragon-weapons, the user 2026-12-26; in full: git 
   iron, belly of stones, taken for a rock; under the wing; my back to them, the tail left behind;
   red clay whole (pots, crust, fire hill); between me and my horn, takes the tallest; takes the
   warmth, my fire went without me; himself b the cape, c eaten.
+dragon weapons, round 2 (page dragon-weapons-2, the user 2026-12-26; in full: git show
+  9b2416f3:agent/plans/form-dragon.txt): the paws whole (it stays under me, it strikes again, the
+  carpet: "screw that"); boots, the ground lets go; the jutting jaw with white heat, I ate it back,
+  the kick ("boring", the look "goofy"); pillars, pressed here, the hill was me ("all 3 are bad", a
+  crater on him "horrible"); its own mind, who is marked and every blow of a tail that finds its foe
+  ("horrible"); shovels, velvet, struck wood, runner, rival; the pack, the sickle; the ice is mine,
+  it grows on in them, frozen fall, hair ice; the mower, loose quills but for its wings; left
+  inside, from one to the next. Code: workfiles/art/dragon/weapons/.
 weapon remaster (pages weapons-four and weapons-rest, the user 2026-12-25 and 12-26; in full: git
   show a229d084:agent/plans/weapons.txt): Hedgecutter laid hedge, bent cane; Bridgebreaker lever,
   the wall that blocks; Moon Sword pond, waxing, the slab and the pull as sounds; Dreck strings,
@@ -199,3 +207,9 @@ weapon remaster (pages weapons-four and weapons-rest, the user 2026-12-25 and 12
 voices of the last four mobs (page mob-sounds-5, the user 2026-12-26: "A A B B"): wolves the paws,
   the coat; beekeeper the queen, the hollow man; cowboy one cylinder, the horse; mecha the forge,
   the wires. Code: scratch/mobs/sound/<mob>/<a, b, c>.zig.
+gargoyle's fights (page gargoyle-fights, the user 2026-12-26: "lets use c"): a the throat, a rooted
+  water spout, his head screwed off by running round him; b the flinch, any blade drawn near makes
+  him stone, in the air he drops. Films: workfiles/art/mobs/fights/gargoyle/fight_a.py, fight_b.py.
+alien's ring, change and Red Arms' voice (page alien-star-ring, the user 2026-12-26: "1A, 2B, 3C"):
+  ring b held star, c the gap; change a the night in him, c star glass; voice a sinew and ember, b
+  kiln and clinker. Code: workfiles/art/alien/morph.py, scratch/alien/sound/voice.

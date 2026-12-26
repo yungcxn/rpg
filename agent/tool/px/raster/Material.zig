@@ -494,6 +494,18 @@ const settled = [_]Material{
     .{ .name = "vampire_count_skin", .ramp = tones(&.{ .sky, .snow, .snow }), .base = 0.55 },
     .{ .name = "vampire_count_hair", .ramp = tones(&.{ .navy, .sky, .snow }), .base = 0.45 },
     .{ .name = "vampire_count_ink", .ramp = tones(&.{ .ink, .ink, .wine }), .base = 0.45 },
+    // the cyborg's levels 2 and 3 (kb/design/forms.txt the violet furnace)
+    .{
+        .name = "plate_furnace",
+        .ramp = tones(&.{ .navy, .purple, .purple, .pink }),
+        .recolors = "plate",
+    },
+    .{ .name = "furnace_iron", .ramp = tones(&.{ .ink, .navy, .navy }), .recolors = "boots" },
+    .{ .name = "furnace_slot", .ramp = tones(&.{.orange}), .detail = true },
+    .{ .name = "furnace_edge", .ramp = tones(&.{.pink}), .detail = true },
+    .{ .name = "furnace_buckle", .ramp = tones(&.{.sand}), .detail = true },
+    .{ .name = "coat_brown", .ramp = tones(&.{ .ink, .wine, .rust }), .base = 0.42 },
+    .{ .name = "coat_black", .ramp = tones(&.{ .ink, .ink, .wine }), .base = 0.35 },
 };
 
 const by_name = blk: {

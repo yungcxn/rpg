@@ -1,6 +1,6 @@
 # lash_moves.py: the presses of chapter 4 (rules and frame plan: scratch/dragon/weapons/lash/plan.txt)
 from lash_air import *
-from tail import foe, coil, SNAPT, both, die, flame, burnon
+from tail import lick, foe, coil, SNAPT, both, die, flame, burnon
 import strip
 play_kit = play_
 def play_(c, g, *a):                                 # when the presses are over the tail finds back to how it hung on the first frame: the clip closes
@@ -41,13 +41,20 @@ def thrown(T, me, X, Y, h=6, wind=8, out=3, over=None, low=False):
         az = math.degrees(math.atan2((Y - by) / DEEP, X - bx)); az += 360 * round((T.P[0][0] - az) / 360); T.to((az, 12, 0, -16, far), out, 'into', .1, world=True)
     yield from wait(out); T.pin = (X, Y, h, 1); T.tw = (T.tw[0], T.tw[1], -99, *T.tw[3:])
 def back_(T, keep=3, n=8): yield from wait(keep); T.smear_off(); T.arch_to = 0; T.pin = T.pin and (*T.pin[:4], .62); T.to((180, 20, 0, 60, 1.), n, 'out', .2); yield from wait(n); T.rest(); T.still = 0.
+def tongue(c, x, y, high, wide, late, life, n):      # one low flame out of the split, no line round it: born small, it leans, is torn off at its tip, and dies where it stood
+    t0 = c.t + late; z = n * 7
+    def d(sc, t):
+        k = min(1, (t - t0 + 1) / 4, (life - t + t0) / 12)
+        if t >= t0 and k > 0: sc.put(Cell(lick(t, z, (0, 0, high * k, wide * (.5 + .5 * k)), *([(3 if n % 2 else -3, 1, high * .45 * k, wide * .6)] if high > 6 else [])), True), x, y, shadow=False, z=-1)
+    c.each.append(d)
 def burns(c, W_, life=52):
     """at 3: the drop off the hook burns on in the split, tongues of unlike height; a small one that walks into it burns"""
-    D = [math.dist(a, b) for a, b in zip(W_, W_[1:])]; n = 0; d = 5.
+    D = [math.dist(a, b) for a, b in zip(W_, W_[1:])]; d = 3.; n = 0
     while d < sum(D):
         i, r = 0, d
-        while r > D[i]: r -= D[i]; i += 1
-        x, y = lerp(W_[i][0], W_[i + 1][0], r / D[i]), lerp(W_[i][1], W_[i + 1][1], r / D[i]); hi = 6 + 13 * noise2(n, 4, 2); later(c, n // 2, lambda x=x, y=y, hi=hi, n=n: flame(c, x, y + 1, hi, life - fl(12 * noise2(n, 6)))); d += 7 + 8 * noise2(n, 5, 1); n += 1
+        while i < len(D) - 1 and r > D[i]: r -= D[i]; i += 1
+        high, wide, gap = ((9, 2.3, 5), (15, 3., 5), (4, 1.6, 12), (5, 1.7, 5), (10, 2.4, 13), (16, 3.1, 5), (6, 1.9, 13))[n % 7]
+        tongue(c, lerp(W_[i][0], W_[i + 1][0], r / D[i]), lerp(W_[i][1], W_[i + 1][1], r / D[i]) + 1, high, wide, fl(d / 9), life - fl(26 * noise2(n, 6, 3)), n); d += gap + 2 * noise2(n, 5, 1); n += 1
     t0 = c.t
     def d_(sc, t):
         if 6 < t - t0 < life - 6:
@@ -66,7 +73,7 @@ def finds(c, T, me, f, L, key=True, wind=7): yield from both(finds_(c, T, me, f,
 def finds_(c, T, me, f, L, key=True, wind=7):
     """it strikes f, wherever that is; at 2 the barb goes in a second time as it comes home"""
     key and strip.tap('light'); X, Y = f.x, f.y; f.held_ = True; ang = math.degrees(math.atan2((Y - me.y), X - me.x)); yield from thrown(T, me, X, Y, 6, wind, over=(X - me.x) * me.f > 20 and abs(Y - me.y) < 12)
-    f.x, f.y = X, Y; strike(c, X, Y, ang, L, kill=L == 1 and not f.big, push=1.1, only=[f]); crackle(c, X, Y, 6, ang, L, .85); T.count = min(3, T.count + 1); u, v = math.cos(math.radians(ang)), math.sin(math.radians(ang)); L > 2 and burns(c, [(X - 12 * u, Y + 1 - 9 * v), (X + 14 * u, Y + 1 + 10 * v)]); yield from wait(5)
+    f.x, f.y = X, Y; strike(c, X, Y, ang, L, kill=L == 1 and not f.big, push=1.1, only=[f]); crackle(c, X, Y, 6, ang, L, .85, ahead=4); T.count = min(3, T.count + 1); u, v = math.cos(math.radians(ang)), math.sin(math.radians(ang)); L > 2 and burns(c, [(X - 12 * u, Y + 1 - 9 * v), (X + 14 * u, Y + 1 + 10 * v)]); yield from wait(5)
     if L > 1 and not f.hidden:
         a, b = f.x, f.y; f.held_ = True; T.pin = (X - 9 * math.cos(math.radians(ang)), Y - 6 * math.sin(math.radians(ang)), 17, 1); yield from wait(4); T.smear_on(); T.pin = (f.x, f.y, 7, 1); strike(c, f.x, f.y, ang, L, push=2.8, only=[f]); f.big or c.burst('ember', f.x, f.y, 8, 8, 2.4, ang, 120, lift=1.4, life=14); c.thud(f.x, f.y, .8); yield
     yield from back_(T, 2, 7)
@@ -93,7 +100,7 @@ def a_light(L):
     def late(sc, t):                                # they come from below and above once the first is gone
         for f, t0 in ((B, 22), (D, 50)):
             if t < t0: f.held_ = True; f.x = -40
-            elif t == t0 and (L > 1 or f is B): f.held_ = False; f.x, f.y = (54, 128) if f is B else (22, 32); f.way = (66, 106) if f is B else (40, 60); f.speed = 1.5
+            elif t == t0 and (L > 1 or f is B): f.held_ = False; f.x, f.y = (54, 128) if f is B else (22, 32); f.way = (62, 98) if f is B else (40, 60); f.speed = 1.5
     c.each.append(late); return play_(c, g(), 240, 6)
 def line_(c, T, me, W_, L, life=60):
     """thrown out along the way: the turf splits behind the end, a crack at each knee; who stands there is hit as it comes"""
@@ -122,7 +129,7 @@ def a_heavy(L):
     def g():
         yield from come(c, R, *P); [setattr(f, 'held_', True) for f in P]; strip.say('each hit lights a link'); yield from finds(c, T, me, R, L, wind=6)
         strip.tap('heavy'); strip.say('two lit: two cracks' if L == 1 else 'three lit: three cracks, all the way out'); T.to((180, 60, 0, 40, 1.), 9, 'both', .3); T.still = 1.; yield from me.play(Key(UPRIGHT, 9, how='both')); T.smear_on(); T.to((180, 128, 0, 54, 2.), 2, 'into', 0); T.arch_to = 14; yield from me.play(Key(SNAPT, 2, how='line')); T.tw = (T.tw[0], T.tw[1], -99, *T.tw[3:])
-        V_ = [(84, 84), (104, 80), (130, 90), (156, 81)][:2 + min(L, 2)]; yield from line_(c, T, me, V_, L); L > 2 and burns(c, V_, 70); yield from wait(3); yield from both(back_(T, 0, 9), me.play(Key({}, 10, how='both'))); me.calm = True
+        V_ = [(84, 84), (104, 80), (130, 90), (156, 81)][:2 + min(L, 2)]; yield from line_(c, T, me, V_, L, 86 if L > 2 else 60); L > 2 and burns(c, V_, 70); yield from wait(3); yield from both(back_(T, 0, 9), me.play(Key({}, 10, how='both'))); me.calm = True
         for q, (x, y) in zip(Q, ((112, 62), (150, 102))): q.held_ = False; q.x = 214; q.way = (x, y); q.speed = 3.4
         if L > 2: Z = foe(c, 212, 84); Z.way = (120, 86); Z.speed = 3.; strip.say('the split burns on: who walks in burns')
         while L > 2 and not Z.hidden: yield
@@ -133,7 +140,7 @@ from tail import lash
 def cutting(c, T, me, f, L, side, key='light', wind=7):
     """where he looks: low across (side 1), back across (-1), over his back (0); the clean crack leaves a split"""
     f.held_ = True; X, Y = f.x, f.y; yield from lash(T, me, X, Y, L, side=side, wind=wind, name=key, out=1); T.bow = 15 * side if side else 0; T.out = 17 * (side == 1); f.x, f.y = X, Y
-    ang = {1: -40, -1: 40, 0: 8}[side]; strike(c, X, Y, ang, L, push=.9, stun=16, split=True, only=[f]); cone(c, X, Y, 8, ang, L, .8); lobes(c, X, Y + 2, ang, L, .7); held(c, 2); c.jolt = 2; yield from wait(4)
+    ang = {1: -40, -1: 40, 0: 8}[side]; strike(c, X, Y, ang, L, push=.9, stun=16, split=True, only=[f]); cone(c, X, Y, 8, ang, L, .8, ahead=4); lobes(c, X, Y + 2, ang, L, .7); held(c, 2); c.jolt = 2; yield from wait(4)
     T.smear_off(); T.bow = 0; T.arch_to = 0; T.pin = (*T.pin[:4], .6); T.to((180, 34, 0, 62, 1.05), 7, 'out', .2); yield from me.play(Key(dict(chest=(0, 1), head=(1, 1), wing=.1), 7, how='both')); T.out = 0; T.rest(); me.calm = True
 def ring(c, T, me, F, L, n, cx=109, cy=84):
     T.to((180, 60, 0, 60, 1.1), 6, 'both', .2); yield from me.play(Key(coil(), 6, how='both')); T.smear_on(); T.to((180, 122, 0, 56, 1.5), 2, 'into', 0); T.arch_to = 20; yield from me.play(Key(SNAPT, 2, how='line')); T.tw = (T.tw[0], T.tw[1], -99, *T.tw[3:])
@@ -166,9 +173,9 @@ def crossed(c, f, q):                               # one long spike of the burs
     c.each.append(d)
 def runs(c, T, me, F, L, rounds=1):
     """by itself from split to split, nearest first, in one lash; who has none is passed by"""
-    bx, by, bh = T.base(); W_ = [f for _ in range(rounds) for f in F]; P = [(bx - 4 * me.f, me.y - 20), (bx - 3 * me.f, me.y - 35), (bx + 10 * me.f, me.y - 48), (bx + 30 * me.f, me.y - 46)]; K = len(P) - 1
+    bx, by, bh = T.base(); W_ = [f for _ in range(rounds) for f in F]; P = [(bx + 2 * me.f, by - bh), (bx - 6 * me.f, me.y - 32), (bx + 10 * me.f, me.y - 48), (bx + 30 * me.f, me.y - 46)]; K = len(P) - 1
     for i, f in enumerate(W_): r = i // len(F); P.append((f.x + ((0, 8, -9)[r % 3] if f.big else 0), f.y - f.high * ((1, .55, .18)[r % 3] if f.big else 1 if r == 0 else .5)))
-    T.hidden = True; z = Zig(c, P, L, 2); at = [0, 1, 2, 3] + [5 + 2 * i for i in range(len(W_))]; z.legs = at[-1] / (len(P) - 1)
+    T.hidden = True; z = Zig(c, P, L, 2, root=True); at = [0, 1, 2, 3] + [5 + 2 * i for i in range(len(W_))]; z.legs = at[-1] / (len(P) - 1)
     def head(k): i = min(next((i for i, v in enumerate(at) if v >= k), len(at) - 1), len(at) - 1); i = max(1, i); return lerp(z.D[i - 1], z.D[i], (k - at[i - 1]) / (at[i] - at[i - 1]))
     z.head = head; yield from wait(4)
     for i, f in enumerate(W_):
@@ -202,7 +209,7 @@ def fork(c, T, me, F, L, key='light', wind=7, mid=36, two=None):
     at = [(f.x, f.y, 6) for f in F]; air = [(M[0] + 14, M[1] - 6, 34), (M[0] + 16, M[1] + 8, 18)]
     if len(at) == 1 and L > 1: x, y, _ = at[0]; at = [(x - 3, y, 4), (x, y, 16), (x + 2, y + 1, 26)][:L]; F = F * L
     for i, (f, (x, y, h)) in enumerate(zip(F, at)):
-        T.aims = [at[j] if j <= i and j < len(at) else air[j % 2] for j in range(L)]; ang = math.degrees(math.atan2(y - M[1], x - M[0])); strike(c, f.x, f.y, ang, L, only=[f], push=1.6); cone(c, x, y, h, ang, L, 1.2 if L == 1 else .85); lobes(c, x, y + 1, ang, L, .7); held(c, 2 if L < 3 else 1); c.jolt = 2; yield from wait(6 if len(at) == 1 else 5 if at[0][0] != at[1][0] and len({id(q) for q in F}) == 1 else 3)
+        T.aims = [at[j] if j <= i and j < len(at) else air[j % 2] for j in range(L)]; ang = math.degrees(math.atan2(y - M[1], x - M[0])); strike(c, f.x, f.y, ang, L, only=[f], push=1.6); cone(c, x, y, h, ang, L, 1.1 if L == 1 else .85, ahead=(8, 4, 3)[L - 1]); lobes(c, x, y + 1, ang, L, .7); held(c, 2 if L < 3 else 1); c.jolt = 2; yield from wait(6 if len(at) == 1 else 5 if at[0][0] != at[1][0] and len({id(q) for q in F}) == 1 else 3)
     yield from wait(2); T.aims = None; T.smear_off(); T.arch_to = 0; T.pin = (*T.pin[:4], .62); T.to((180, 24, 0, 50, 1.), 7, 'out', .2); T.turns = min(3, getattr(T, 'turns', 0) + 1); T.wind = .35 * T.turns; yield from me.play(Key({}, 7, how='both')); me.calm = True; T.rest(); T.still = 0.
 def beat_(c, T, me, N, L):
     T.to((180, 122, 0, 56, 1.), 4, 'into', 0); T.arch_to = 16; T.smear_on(); yield from wait(4); T.tw = (T.tw[0], T.tw[1], -99, *T.tw[3:])
@@ -242,10 +249,10 @@ def bore(c, T, me, Q, L):
 def c_heavy(L):
     c, me, T = scene_(L, 'c', 58, 84); c.bye = 11 if L > 1 else 6; A = foe(c, 112, 84, True); Q = [foe(c, 300, y) for y in (82, 86, 60, 107, 84)[:(2, 4, 5)[L - 1]]]; X_ = (100, 126, 154, 150, 172); [setattr(f, 'held_', True) for f in Q]
     def g():
-        yield from come(c, A, n=20); A.held_ = True; strip.tap('heavy'); strip.say(('wound tight, one crack on one spot', 'wound into one, both cracks on one spot', 'wound into one, three cracks on one spot')[L - 1]); T.turns = 2
+        yield from come(c, A, n=20); A.held_ = True; strip.tap('heavy'); strip.say(('wound tight, one crack on one spot', 'wound into one, both cracks on one foe', 'wound into one, three cracks on one foe')[L - 1]); T.turns = 2
         def wound():
             for i in range(9): T.wind = 1.6 * (i + 1) / 9; T.open = 1 - .9 * (i + 1) / 9; yield
-        yield from both(wound(), thrown(T, me, A.x, A.y, 6, 11, 2, over=True), me.play(Key(UPRIGHT, 11, how='both'), Key(SNAPT, 2, how='line'))); x, y = A.x, A.y; strike(c, x, y, 0, L, push=1.); crackle(c, x + 2, y, 6, 0, L, 1.15); c.thud(x, y, 1.5); yield from wait(3); L > 1 and (A.hit(3., 0, 0, 30, size=1.4), cone(c, x + 2, y, 10, -50, L, 1.)); L > 2 and (yield from wait(3)); L > 2 and (A.hit(3., 0, 0, 30, size=1.4), cone(c, x + 4, y + 2, 5, 48, L, 1.), lobes(c, x + 4, y + 3, 48, L)); T.turns = 0; later(c, 2, lambda: die(A, 1, 2.2)); yield from wait(4)
+        yield from both(wound(), thrown(T, me, A.x, A.y, 6, 11, 2, over=True), me.play(Key(UPRIGHT, 11, how='both'), Key(SNAPT, 2, how='line'))); x, y = A.x, A.y; strike(c, x, y, 0, L, push=1.); c.thud(x, y, 1.5); yield from onespot(c, A, x, y, L);  T.turns = 0; later(c, 2, lambda: die(A, 1, 2.2)); yield from wait(4)
         T.wind = 0; T.open = 1.; yield from both(back_(T, 1, 8), me.play(Key({}, 9, how='both')))
         for f, x in zip(Q, X_): f.x = 214 + (x - 100); f.held_ = False; f.way = (x, f.y); f.speed = 4.
         strip.press('heavy', 2); strip.say('held: he turns his back, the braid winds'); yield from me.turn('left'); T.still = 1.; T.to((180, 3, 0, 8, .72), 10, 'both', .2); me.calm = False
@@ -258,4 +265,8 @@ def c_heavy(L):
         yield from bore(c, T, me, Q, L)
         yield from wait(4); T.aims = None; T.smear_off(); T.wind = 0; T.pin = (*T.pin[:4], .6); T.to((180, 14, 0, 30, 1.), 8, 'out', .2); yield from me.play(Key({}, 8, how='both')); T.rest(); T.still = 0.; strip.say(); yield from me.turn('right'); me.calm = True
     return play_(c, g(), 230, 6)
+def onespot(c, A, x, y, L):                         # all ends on one body, two frames apart: into its side, over its shoulder, down at its feet; each way is its own
+    crackle(c, x + 6, y, 12, 0, L, .95 if L > 1 else 1.1, quick=L > 1)
+    for px, py, h, an, fl_ in ((0, 0, 26, -74, -1), (-3, 3, 2, 122, 1))[:L - 1]: yield from wait(2); A.hit(1.5, 0, 0, 30, size=1.4); cone(c, x + px, y + py, h, an, L, .72 if an < 0 else .9, flip=fl_, quick=an < 0, ahead=3, flat=.5); an > 0 and lobes(c, x + px, y + py + 2, an, L, .8)
+    yield from wait(2)
 MOVES = dict(b_light=b_light, b_heavy=b_heavy, c_light=c_light, c_heavy=c_heavy, a_light=a_light, a_heavy=a_heavy)

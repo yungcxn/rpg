@@ -11,32 +11,31 @@ def bow(c, me, l, r, sd, hard=False, n=14, R=36, off=60):
     c.go(s.sweep(l, r, n)); return s
 def a_big(L):
     """every fire that lies at its feet is one more that gets up"""
-    c, me, st = start(L, 42); b = Foe(c, 112, 83, big=True); b.stands = 7
+    c, me, st = start(L, 42, shine=True); b = Foe(c, 112, 83, big=True); b.stands = 6
     def g():
         yield from enter(c, b, n=22); strip.say('light: it burns and walks on through the fire'); R = []; at_him(b, me, 52, .5)
-        for i, (m, d) in enumerate(((RAKE, -6), (RAKE2, 6))): yield from blow(c, me, *m, lambda: R.extend(off(c, me, [(d // 2, d, 0)], 34, 1.3))); yield from wait(3)
-        yield from old.slam(c, b, me); strip.say('both paws: four fires lie at its feet'); yield from blow(c, me, *PAWS, lambda: R.extend(off(c, me, [(-2, -3, 16), (4, 4, 0)], 30, 1.3)), 9); joins(c, R, 2, 3); yield from wait(6)
+        for i, (m, d) in enumerate(((RAKE, -6), (RAKE2, 6))): yield from blow(c, me, *m, lambda: R.extend(off(c, me, [(d // 2, d, 0)], 34, 1.18))); yield from wait(3)
+        yield from old.slam(c, b, me); strip.say('both paws: four fires lie at its feet'); yield from blow(c, me, *PAWS, lambda: R.extend(off(c, me, [(-2, -12, 16), (4, 13, 0)], 30, 1.18)), 9); yield from wait(6)
         strip.press('light'); strip.say('held: all of them climb up on it'); yield from me.play(Key(dict(hip=(-3, 2), chest=(-4, -2), head=(-5, -4), wing=.6, mane=.6, tail=.4), 6, how='both'), Key(GROWL, 3)); c.jolt = 2
-        for i, q in enumerate(R): q.x = min(q.x, b.x - 12); c.go(after(7 * i, later(lambda q=q: q.gone or q.run(34, y1=b.y + 1))))
-        yield from c.hold(23, lambda i: me.m.update(head=(8 + i % 2, 10), chest=(2, 7 + i % 2))); strip.let('light'); yield from me.settle(5); yield from back(c, me, 42)
+        b.speed = .2
+        for i, q in enumerate(R): q.most = .55; q.holds = i; w = 1 if b.x > q.x else -1; c.go(after(7 * i, later(lambda q=q, w=w: q.call(60, w, b.y + 1, 7, 3, False))))
+        yield from c.hold(34, lambda i: me.m.update(head=(8 + i % 2, 10), chest=(2, 7 + i % 2))); strip.let('light'); yield from me.settle(5); yield from back(c, me, 42)
     return film(c, g())
 def b_big(L):
     """a wave breaks on it as on a rock; the held one shoves even it, and falls on it from above"""
-    c, me, st = start(L, 40, 84); b = Foe(c, 108, 84, big=True); b.stands = 5; wave = waves(c, me)
+    c, me, st = start(L, 40, 84, shine=True, torn=True); b = Foe(c, 108, 84, big=True); b.stands = 6; wave = waves(c, me)
     def g():
         yield from enter(c, b, n=22); strip.say('light: the wave breaks on it, it stands'); at_him(b, me, 50, .45); yield from blow(c, me, *SHOVE, lambda: wave(28, 9, 19, 3, 1., up=7, hang=5, out=40)); yield from wait(6); yield from old.slam(c, b, me)
         strip.say('the second rides up, higher than it is'); yield from blow(c, me, *LUNGE, lambda: wave(30, 11, 33, 7, 1.2, True, up=8, hang=8, out=34, ahead=((30, -8), (42, 5))), 9, go=5); yield from wait(12)
-        strip.press('light'); strip.say('held: the wave shoves even the big one'); yield from me.play(Key(SHOVE[0], 6, how='both')); strip.stick(1); w = yield from pushes(c, me, 84 - me.x, 0, 11, 34, 9, 36, 1.); strip.stick(); strip.let('light'); strip.say('let go: it falls on it from above'); w.v = .6; c.go(w.breaks(6, 34)); yield from me.play(Key(LUNGE[1], 2, 5, 'line'), Key(LUNGE[1], 9)); yield from me.settle(3); yield from back(c, me, 40, 84)
+        strip.press('light'); strip.say('held: the wave shoves even the big one'); c.go(after(20, later(lambda: bite(c, b, 1)))); yield from me.play(Key(SHOVE[0], 6, how='both')); strip.stick(1); w = yield from pushes(c, me, 84 - me.x, 0, 11, 34, 9, 36, 1.); strip.stick(); strip.let('light'); strip.say('let go: it falls on it from above'); w.v = .6; c.go(w.breaks(6, 34)); yield from me.play(Key(LUNGE[1], 2, 5, 'line'), Key(LUNGE[1], 9)); yield from me.settle(3); yield from back(c, me, 40, 84)
     return film(c, g())
 def c_big(L):
     """it has to come through the blade, whichever side it takes"""
-    c, me, st = start(L, 40); b = Foe(c, 122, 70, big=True); b.stands = 6
+    c, me, st = start(L, 40, shine=True, torn=True); b = Foe(c, 122, 70, big=True); b.stands = 6
     def g():
-        yield from enter(c, b, n=22); strip.say('light: the bow is there where it walks'); yield from blow(c, me, *FAR, lambda: bow(c, me, 150, 34, 2)); b.speed = .9; b.way = lambda: (118, 97); yield from wait(20); strip.say('it goes round: the other side burns too'); yield from blow(c, me, *NEAR, lambda: bow(c, me, 34, 150, 5)); yield from wait(8)
-        at_him(b, me, 44, .9); yield from wait(8); strip.say('the third: both ends cross behind its back'); yield from blow(c, me, *CLOSE, lambda: bow(c, me, 190, 190, 9, True, 15, 28, 46), 9); yield from wait(6); yield from old.slam(c, b, me)
-        strip.press('light'); strip.say('held: the bow turns through its legs'); yield from me.play(Key({**NEAR[1], 'head': (6, 13)}, 7, how='both')); s = Sickle(c, me.x + 16, 82, 32, 18, 4, hard=True); s.spin = 100; s.long = 14; s.left, s.right = 4., 44.; s.belly = 2
-        def swings(i): k = i / 15; s.right = 44 + 112 * EASE['both'](k); me.m.update(head=(lerp(6, 9, k), lerp(13, -11, k)), chest=(lerp(3, 5, k), lerp(5, -4, k)))
-        yield from c.hold(14, swings); strip.let('light'); yield from me.settle(2); yield from back(c, me, 40)
+        yield from enter(c, b, n=22); strip.say('light: the bow is there where it walks'); yield from blow(c, me, *FAR, lambda: side(c, me, -1)); b.speed = .9; b.way = lambda: (118, 97); yield from wait(20); strip.say('it goes round: the other side burns too'); yield from blow(c, me, *NEAR, lambda: side(c, me, 1)); yield from wait(8)
+        at_him(b, me, 44, .9); yield from wait(8); strip.say('the third: both ends cross, it stands in the X'); yield from blow(c, me, *CLOSE, lambda: c.go(cross(c, b.x, 84, 32, 48, 20, 1., lambda: bursts(c, b.x, 87, .8))), 9); yield from wait(6); yield from old.slam(c, b, me)
+        strip.press('light'); strip.say('held: the bow turns through its legs'); T = yield from turned(c, me, L, (b,), 18); c.go(T.out()); strip.let('light'); yield from me.settle(2); yield from back(c, me, 40)
     return film(c, g())
 def drive(c, me, H, P, n, done):                   # what he draws in drives them before it
     i = 0
@@ -46,21 +45,21 @@ def drive(c, me, H, P, n, done):                   # what he draws in drives the
     for q in P: q.gone = True
 def a_fight(L):
     """he lays fires out on both sides, calls them back through them, and lets them run round him"""
-    c, me, st = start(L, 44); A, B = Foe(c, 108, 72), Foe(c, 122, 93); C, D, E, F = (Foe(c, 600, 80) for _ in range(4)); G = Foe(c, 600, 80, big=True); G.stands = 5
+    c, me, st = start(L, 44, shine=True); A, B = Foe(c, 108, 72), Foe(c, 122, 93); C, D, E, F = (Foe(c, 600, 80) for _ in range(4)); G = Foe(c, 600, 80, big=True); G.stands = 6
     def g():
-        yield from enter(c, A, B, n=18); strip.say('one fire for each of them'); R = []; yield from blow(c, me, *RAKE, lambda: R.extend(off(c, me, [(-3, -10, 0)], 50, 1.4))); yield from blow(c, me, *RAKE2, lambda: R.extend(off(c, me, [(3, 10, 0)], 58, 1.4)), 8)
-        come(c, {C: (150, 82), D: (166, 70)}, 24); strip.stick(1); yield from me.go(34, 0, run=True); strip.stick(); strip.say('both paws, close up: three more'); yield from blow(c, me, *PAWS, lambda: R.extend(off(c, me, [(-2, -8, 8), (4, 9, 0), (0, 0, 24)], 24, 1.4)), 8)
-        come(c, {E: (30, 72), F: (22, 95)}, 26); strip.say('heavy: his wings bring all of them back'); yield from old.wings_turn(c, me, None, -1, lambda _: [c.go(after(5 * i, later(lambda q=q, i=i: q.gone or q.run(190, -1, 72 + 23 * (i % 2)))) ) for i, q in enumerate(R)]); yield from me.stand(7); yield from face(me, 'left'); yield from me.stand(5)
+        yield from enter(c, A, B, n=18); strip.say('one fire for each of them'); R = []; yield from blow(c, me, *RAKE, lambda: R.extend(off(c, me, [(-3, -10, 0)], 50, 1.2))); yield from blow(c, me, *RAKE2, lambda: R.extend(off(c, me, [(3, 10, 0)], 58, 1.2)), 8)
+        come(c, {C: (150, 82), D: (166, 70)}, 24); strip.stick(1); yield from me.go(34, 0, run=True); strip.stick(); strip.say('both paws, close up: three more'); yield from blow(c, me, *PAWS, lambda: R.extend(off(c, me, [(-2, -8, 8), (4, 9, 0), (0, 0, 24)], 24, 1.2)), 8)
+        come(c, {E: (30, 72), F: (22, 95)}, 26); strip.say('heavy: his wings bring all of them back'); yield from old.wings_turn(c, me, None, -1, lambda _: [c.go(after(5 * i, later(lambda q=q, i=i: q.gone or q.run(190, -1, 72 + 23 * (i % 2)))) ) for i, q in enumerate(R)]); yield from me.stand(2); yield from face(me, 'left')
         for q in R: q.x < 12 and setattr(q, 'gone', True)
-        come(c, {G: (150, 84)}, 26); strip.say('the next ones get theirs'); yield from blow(c, me, *RAKE, lambda: off(c, me, [(-3, -8, 0), (4, 10, 5)], 60, 1.4, False), 6); strip.stick(0, -1); yield from me.go(0, -9, turn=False); strip.stick(); yield from face(me, 'right'); at_him(G, me, 40, 1.4); yield from wait(3); yield from old.slam(c, G, me)
+        come(c, {G: (150, 84)}, 26); strip.say('the next ones get theirs'); yield from blow(c, me, *RAKE, lambda: off(c, me, [(-3, -8, 0), (4, 10, 5)], 60, 1.2, False), 6); strip.stick(0, -1); yield from me.go(0, -9, turn=False); strip.stick(); yield from face(me, 'right'); at_him(G, me, 40, 1.4); yield from wait(3); yield from old.slam(c, G, me)
         K = [Foe(c, 600, 80) for _ in range(2)]; come(c, dict(zip(K, ((30, 88), (156, 95)))), 22); strip.say('held: they run round him, nobody gets out'); P = []
-        def rounds(k): P.extend(Circler(c, me.x, me.y + 4, a, 60 + 5 * k, 60 + 9 * k + i, 1.2 + .25 * noise2(i, k, 5), 1) for i, a in enumerate(((.3, 2.5), (1.5, 3.9, 5.3))[k])); [q.met.update(K) for q in P]
+        def rounds(k): P.extend(Circling(c, me.x, me.y + 4, a, 60 + 5 * k, 60 + 9 * k + i, 1.2 + .25 * noise2(i, k, 5), 1) for i, a in enumerate(((.3, 2.5), (1.5, 3.9, 5.3))[k])); [q.met.update(K) for q in P]
         yield from shut(c, me, 2, rounds); swept(c); [setattr(q, 'shrink', 1.7) for q in P]; yield from drive(c, me, K, P, 18, lambda: False); c.flash = 2
-        yield from burst_(c, me, 50, 92); [G.hidden or scald(c, G, 1, True) for _ in (0, 1)]; yield from back(c, me, 44)
+        i = c.foes.index(G); c.foes.pop(i); B_ = burst_(c, me, 50, 92); next(B_); c.foes.insert(i, G); c.go(burns_down(c, G)); yield; yield from B_; yield from back(c, me, 44)
     return film(c, g())
 def b_fight(L):
     """wave on wave to the right, one to the left, the one that comes back, and both sides on him"""
-    c, me, st = start(L, 40, 84); A, B = Foe(c, 100, 84), Foe(c, 134, 76); C, D, E, F = (Foe(c, 600, 84) for _ in range(4)); K = [Foe(c, 600, 80) for _ in range(5)]; wave = waves(c, me); P = []; W2 = []
+    c, me, st = start(L, 40, 84, shine=True, torn=True); A, B = Foe(c, 100, 84), Foe(c, 134, 76); C, D, E, F = (Foe(c, 600, 84) for _ in range(4)); K = [Foe(c, 600, 80) for _ in range(5)]; wave = waves(c, me); P = []; W2 = []
     def g():
         yield from enter(c, A, B, n=18); strip.say('the first wave'); yield from blow(c, me, *SHOVE, lambda: wave(28, 9, 20, 3, 1.4, up=7, hang=5, out=40, ahead=((42, -4),))); yield from wait(4); strip.say('the second rides up on it'); yield from blow(c, me, *SHOVE2, lambda: wave(34, 10, 31, 7, 2.4, True, up=8, hang=6, out=34, ahead=((34, 6),)))
         come(c, {C: (30, 74), D: (14, 95)}, 24); yield from wait(9); strip.stick(1); yield from me.go(46, -2, run=True); strip.stick(); yield from face(me, 'left'); strip.say('behind him: it breaks to both sides'); yield from blow(c, me, *LUNGE, lambda: wave(26, 10, 34, 4, 1.9, True, up=7, hang=6, out=24, sides=True), 7, go=6); yield from wait(10)
@@ -75,11 +74,11 @@ def b_fight(L):
     return film(c, g())
 def c_fight(L):
     """a side for each of them, then no side is left"""
-    c, me, st = start(L, 42); A, B = Foe(c, 110, 66), Foe(c, 118, 98); C, D, E = (Foe(c, 600, 84) for _ in range(3)); G = Foe(c, 600, 80, big=True); G.stands = 5; K = [Foe(c, 600, 80) for _ in range(4)]; P = []
-    def ends(x, y, *E): [c.go(small_bow(c, x, y + 8 * e, me.f, 20 + e, 3.2, 1.2 * e, 17)) for e in E]
+    c, me, st = start(L, 42, shine=True, torn=True); A, B = Foe(c, 110, 66), Foe(c, 118, 98); C, D, E = (Foe(c, 600, 84) for _ in range(3)); G = Foe(c, 600, 80, big=True); G.stands = 6; K = [Foe(c, 600, 80) for _ in range(4)]; P = []
+    def ends(x, y, *E): [c.go(fly(c, x, y, 3.4 * me.f, .6 * e, seed=20 + e)) for e in E]
     def g():
-        yield from enter(c, A, B, n=18); strip.say('the far side'); yield from blow(c, me, *FAR, lambda: (bow(c, me, 150, 34, 2), c.go(after(11, later(lambda: ends(me.x + 82, 72, -1)))))); strip.say('the near side'); yield from blow(c, me, *NEAR, lambda: (bow(c, me, 34, 150, 5), c.go(after(11, later(lambda: ends(me.x + 82, 92, 1))))))
-        come(c, {C: (34, 70), D: (22, 94), G: (164, 82)}, 26); strip.stick(1); yield from me.go(44, 0, run=True); strip.stick(); yield from face(me, 'left'); strip.say('behind him: both ends cross'); yield from blow(c, me, *CLOSE, lambda: (bow(c, me, 190, 190, 9, True, 14, 32, 56), c.go(after(14, later(lambda: ends(me.x - 80, 82, -1, 1))))), 8); at_him(G, me, 42, 1.4); yield from wait(2)
+        yield from enter(c, A, B, n=18); strip.say('the far side'); yield from blow(c, me, *FAR, lambda: side(c, me, -1, tip=lambda x, y: ends(x, y, -1))); strip.say('the near side'); yield from blow(c, me, *NEAR, lambda: side(c, me, 1, tip=lambda x, y: ends(x, y, 1)))
+        come(c, {C: (34, 70), D: (22, 94), G: (164, 82)}, 26); strip.stick(1); yield from me.go(44, 0, run=True); strip.stick(); yield from face(me, 'left'); strip.say('behind him: both ends cross'); yield from blow(c, me, *CLOSE, lambda: c.go(cross(c, me.x - 54, 83, 30, 48, 20, 1.05, lambda: (bursts(c, me.x - 54, 83, 1.), takes(c, me.x - 54, 83)), lambda Q: [ends(*q.at([1.])[0], e) for q, e in zip(Q, (-1, 1))], me.f)), 8); at_him(G, me, 42, 1.4); yield from wait(2)
         yield from face(me, 'right'); yield from old.slam(c, G, me); strip.stick(-1, -1); yield from me.go(-20, -6, turn=False, speed=2.2); strip.stick(); strip.say('a bow round the big one'); S = []; G.way = None
         def round_(): s = Sickle(c, G.x, G.y, 40, 17, 2); s.long = 40; S.append(s); c.go(s.sweep(96, 96, 13)); scald(c, G, 1)
         yield from blow(c, me, *CLOSE, round_, 6); strip.say('heavy: his wings fold it shut')
