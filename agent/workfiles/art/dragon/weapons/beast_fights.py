@@ -19,8 +19,8 @@ def big(kind):
                 yield
                 if D.x < me.x + 34: break
             yield from strikes(c, me, D, -1); walks_(D, 101, 81, 1.9); strip.stick(-1); yield from me.go(46 - me.x, turn=False); strip.stick(); yield from me.settle(4); yield from wait(4); D.way = None; D.dir = 'left'
-            strip.say('held and steered: along him, up behind him'); yield from hold(me, w, [D], ROUND, n=46, stay=5); D.dir = 'right'; strip.say('let go: tight. he looks for it behind him'); yield from me.settle(5); yield from back(me, 46)
-            strip.say('the other way round, into his back again'); yield from hold(me, w, [D], [(a, x, -y) for a, x, y in ROUND], n=46, fells=True, stay=5); strip.say('that was too much'); yield from last(c, me, x0, 18)
+            strip.say('held and steered: along him, up behind him'); yield from hold(me, w, [D], ROUND, n=46, stay=5, says='let go: tight, and home'); D.dir = 'right'; yield from me.settle(5); yield from back(me, 46)
+            strip.say('the other way round, into his back again'); yield from hold(me, w, [D], [(a, x, -y) for a, x, y in ROUND], n=46, fells=True, stay=5, says='that was too much'); yield from last(c, me, x0, 18)
         return cut_(c, g, 280)
     return fn
 def back(me, x):
@@ -36,11 +36,11 @@ def fight(kind):
         A.x, A.y, B.x, B.y, D.x, D.y = 104, 90, 128, 78, 158, 85; come = enter(c, A, B, D, n=24); next(come)
         def g():
             c.go(come); strip.say('they come from both sides'); yield from me.stand(19); yield from one(me, w, [A, B, D]); yield from two(me, w, [A, B, D]); A.wreck(2., 8); strip.say('light, light, and it goes on into the heavy'); w.y0 = None; comes(c, C, -14, 55, 86, 2.5)
-            B.stunned = 40; yield from flight(me, w, [B, D]); [f.wreck(2.1, 9) for f in (B,) if not f.hidden]; strip.say('one gets to him from behind'); c.go(me.settle(8)); D.hidden or walks_(D, 214, 60, 1.6); anew(me, w); yield from strikes(c, me, C, 1); comes(c, E, -14, 34, 78, 2.); strip.stick(1); C.way = None; C.stunned = 0; walks_(C, 50, 86, .6); yield from me.go(98 - me.x, run=True); strip.stick()
-            strip.say('the stick turns him. held, and steered'); yield from turned_(me, 'left')
-            yield from hold(me, w, [C, E], [(0, -1, 0), (9, 0, -1), (18, 1, 0)], n=32); yield from me.settle(3); c.go(runs(me, 62)); comes(c, G, 214, 122, 80, 2.3); comes(c, M, 226, 138, 88, 2.3); comes(c, H, 232, 128, 97, 2.3); comes(c, I, 236, 183, 84, 1.6); yield from wait(12)
+            B.stunned = 40; yield from flight(me, w, [B, D]); [f.wreck(2.1, 9) for f in (B,) if not f.hidden]; strip.say('one gets to him from behind'); c.go(me.settle(8)); D.hidden or walks_(D, 214, 60, 1.6); c.go(born(me, w)); yield from strikes(c, me, C, 1); comes(c, E, -14, 34, 78, 2.); strip.stick(1); C.way = None; C.stunned = 0; walks_(C, 50, 86, .6); yield from me.go(98 - me.x, run=True); strip.stick()
+            strip.say('the stick turns him. held, and steered'); yield from turned_(me, 'left'); yield from ready(w)
+            yield from hold(me, w, [C, E], [(0, -1, 0), (9, 0, -1), (18, 1, 0)], n=32, says='let go: it draws tight, then runs home'); yield from me.settle(3); c.go(runs(me, 59)); comes(c, G, 214, 126, 80, 2.3); comes(c, M, 226, 143, 88, 2.3); comes(c, H, 232, 132, 97, 2.3); comes(c, I, 236, 190, 84, 1.6); yield from wait(8)
             yield from turned_(me, 'right'); strip.press('heavy', L); strip.say('three coils, a stage each'); c.go(dark.to(1, 16)); c.go(me.play(Key(dict(hip=(-4, 3), chest=(-6, 5), head=(-6, 7), wing=.4, tail=.7, mane=.6, hot=2), 14 * L + 10, -2, 'both')))
-            yield from coils(me, w, dark); strip.say('let go: he low, it from above'); yield from falls(me, w, [G, M, H, I], dark); c.go(dark.to(0, 18)); yield from me.settle(8); anew(me, w); yield from last(c, me, x0, 18)
+            yield from coils(me, w, dark); strip.say('let go: he low, it from above'); yield from falls(me, w, [G, M, H, I], dark); yield from wait(3); c.go(dark.to(0, 18)); c.go(me.settle(8)); c.go(born(me, w)); yield from wait(max(0, w.gone - c.t)); yield from last(c, me, x0, 13)
         return cut_(c, g, 300)
     return fn
 def rule(kind):

@@ -1,5 +1,25 @@
 # fall_swell.py: c, The Ground Rolls: the turf itself goes away from him as a swell. nothing is laid over the grass: its own px ride up and down; fire breaks out of its back
 from fall_kit import *
+def blaze(px, x0, y0, h, w, lean, t, seed, k):      # one tongue of the back: a gold heart as long as the hill runs, white in it at first; when it sinks it tears into red ends
+    warm = 1 - max(0, min(1, (k - 17) / 8)); white = max(0., .3 * (1 - k / 9)); tear = max(0., (k - 18) / 12)
+    for y in range(max(0, round(h))):
+        u = y / h; r = w * (.5 + .5 * min(1, u * 5)) * (1 - u) ** .7; m = x0 + lean * u ** 1.5 + u * h * .1 * math.sin(t * .8 + seed + u * 3)
+        for x in range(math.floor(m - r + .5), math.floor(m + r + .5) + 1):
+            g = noise2(x, y - t * 2, seed)
+            if (y < 2 and g > .5) or (u > .55 and g > 1.45 - u) or (tear and soft(x * .7, y * .5 - t * .5, seed % 7) < tear * (.45 + .5 * u)): continue
+            e = u * .75 + abs(x - m) / (r + .5) * .45 + g * .18; v = 'W' if e < white else 's' if e < .14 + .5 * warm else 'o' if e < .5 + .4 * warm else 'r'; q = x, math.floor(y0 - y + .5)
+            if 'rosW'.index(v) >= 'rosW'.find(px.get(q, 'r')): px[q] = v
+def scorched(c, X, Y, r, life, seed):               # what the blow leaves in the middle: four torn patches of black grass, no two alike, the green between them; the grass takes them back from their rims
+    t0 = c.t; S = {}
+    for x in range(-r - 6, r + 7):
+        for y in range(-r // 2 - 3, r // 2 + 4):
+            d = math.hypot(x, y / .5) / r; n = soft(x * .33, y * .6, seed) * .75 + soft(x * .9, y * 1.2, seed + 1) * .25
+            if n > .46 + .3 * d * d: S[x, y] = n - .46 - .3 * d * d
+    def d(sc, t):
+        k = t - t0
+        if k > life: return
+        u = max(0, (k - life * .45) / (life * .55)) * .42; sc.flat(Cell({q: ('w' if v - u < .1 else 'r' if k < 12 and noise2(*q, k // 3) > .8 else 'k') for q, v in S.items() if v > u}), X, Y)
+    c.each.append(d)
 class Roll:
     """one swell. half: only ahead of him; far: px out where it is flat again; late: frames after the blow"""
     def __init__(s, c, turf, X, Y, L, high, far, half=False, late=0, seed=0, f=1):
@@ -26,14 +46,14 @@ class Roll:
     def lift(s, x, y, t): k = s.k(t); return float(s.high_(np.float64(x), np.float64(y), k)) if 0 <= k < s.n else 0.
     def fire(s, sc, t):
         k = s.k(t)
-        if not 2 <= k < s.n + 6: return
-        P = {}; r = s.rho(min(k, s.n)) - 7; m = max(8, int(r * 1.5)); fade = 1 - max(0, k - s.n * .5) / (s.n * .5 + 6)
+        if not 2 <= k < s.n + 8: return
+        P = {}; r = s.rho(min(k, s.n)) - 7; m = max(8, int(r * 1.5)); fade = 1 - max(0, k - s.n * .5) / (s.n * .5 + 9)
         for i in range(m):                          # one torn wall of fire out of its back: low all along, high tongues where it bursts, gaps where it does not; it leans after it
             a = (i + .5 * noise2(i, s.seed, 1)) / m * math.tau; q = float(bump(np.float64(a), s.seed + 8, 7)) + .42 + .5 * (noise2(int(a * 4), 5, s.seed) - .5)
             if q < .02 or s.half and math.cos(a) * s.f < -.2: continue
             h = (19, 19, 22)[s.L - 1] * s.high / 22 * min(1.25, .25 + q) * min(1, (k - 1) / 3) * fade * (.6 if math.sin(a) > .5 else 1) * (.35 + 1.1 * noise2(i, (t + i) // 3, 3))
             if h < 2: continue
-            R = r * float(s.wide(np.float64(a))) - 5 * noise2(i, 4, s.seed); x, y = math.cos(a) * R, math.sin(a) * R * D; flame(P.setdefault(round(y / 9), {}), x, y - s.lift(s.X + x, s.Y + y, t) * .7, h, 2. + h * .09, math.cos(a) * h * .7, t, i, 'Wsoor' if k < 9 else 'soorr')
+            R = r * float(s.wide(np.float64(a))) - 5 * noise2(i, 4, s.seed); x, y = math.cos(a) * R, math.sin(a) * R * D; blaze(P.setdefault(round(y / 9), {}), x, y - s.lift(s.X + x, s.Y + y, t) * .7, h, 2. + h * .09, math.cos(a) * h * .7, t, i, k)
         for b, F in P.items(): sc.put(Cell({(x, y - b * 9): v for (x, y), v in F.items()}, True), s.X, s.Y + b * 9, shadow=False)
         if k < s.n - 5:
             for _ in range(1 + s.L):
@@ -52,4 +72,4 @@ class Swell:
         if k in (0, 9)[:1 + (s.L == 3)]:
             s.c.jolt = 5; crumbs(s.c, s.X, s.Y, 14 + 6 * s.L, 14, 2.2, 3.)
             if k == 0: three(s.c, s.X, s.Y, s.L, 16, s.size)
-        if k == 1: burnt(s.c, s.X, s.Y + 1, 17 + 3 * s.L, 9 + s.L, s.life - 2)
+        if k == 1: scorched(s.c, s.X, s.Y + 1, round((19 + 3 * s.L) * (.4 + .6 * s.size)), 40, 3 + s.L)

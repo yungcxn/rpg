@@ -1,7 +1,7 @@
 """the leap, round 4 (chapter 9, was 10): comet.py's bite you see without anything that looks for a foe or turns him. every bite is a spot ahead of where he stands and looks, in px from his feet: FIRST, SECOND, HOP and THIRD. heavies, coat and the great jaws are comet's as they are"""
 from comet import *
 import comet_moves
-FIRST, SECOND, HOP, THIRD = 46, 50, 24, 41
+FIRST, SECOND, AHEAD, HOP, THIRD = 46, 50, 15, 24, 41
 TEXT4 = ('he bites, and a bigger one with him', 'again, slanting up out of the ground', 'a leap ahead, and both shut', 'and once more')
 spot = lambda me, d, y=0: types_(x=me.x + d * me.f, y=me.y + y, high=9, lift=0, big=False)
 def teeth(c, me, e):                                 # his own jaws: whoever is between them, if anybody
@@ -16,7 +16,7 @@ def first(c, me, L, T=TEXT4):
     yield from to(me, PULL, 3, .5, x=min(x * f, (e.x - (36 + J.R * .4) * f) * f) * f, how='out', fn=lambda i: J.grow((.9, 1, 1)[i]))
     bitten(c, J, inside(c, J), 1.1 * f); yield; yield; yield; big_ = J.open > .12; big_ or J.end(); yield from to(me, {**PULL, 'head': (2, 1)}, 2, .3, how='both'); big_ and J.end(); alight(me, False)
 def second(c, me, L, T=TEXT4):
-    key('light', T, 1); f, e = me.f, spot(me, SECOND, -1); J = Jaws(c, e.x + 3 * f, e.y + 3, 1, L, 8, f, 1.); J.floor = 3; x, _ = aim(me, DIG, e, 25); hx = J.x - .52 * J.R * f
+    key('light', T, 1); f, e = me.f, spot(me, SECOND, -1); x, _ = aim(me, DIG, e, 25); e.x += AHEAD * f; J = Jaws(c, e.x + 3 * f, e.y + 3, 1, L, 8, f, 1.); J.floor = 3; hx = J.x - .52 * J.R * f
     def swing(a): r = math.radians(a); J.ang = a; J.x = hx + .56 * J.R * math.cos(r) * f; J.up = 1 + .56 * J.R * math.sin(r)
     yield from to(me, DIG, 6, .5, x=x, how='both', hold=.8, fn=lambda i: (J.grow((i + 1) / 6), swing(4 + 2 * i))); alight(me); torn_turf(c, hx - 4 * f, J.y + 2, -f, .9, L); torn_turf(c, hx + 14 * f, J.y + 2, f, .9, L); yield from to(me, RIP, 3, .2, x=x + 2 * f, how='into', fn=lambda i: swing((18, 25, 34)[i]))
     swing(38); q = J.x; J.x = e.x; bitten(c, J, inside(c, J), .9 * f, 2.6); J.x = q; yield; swing(41); yield; swing(42); yield; big_ = J.open > .12; big_ or J.end(); yield from to(me, {**RIP, 'head': (3, -4)}, 3, .4); big_ and J.end(); alight(me, False)
@@ -45,10 +45,10 @@ def back(me, x, dir='right', speed=1.5):             # the stick takes him there
     strip.stick()
 def field(c, F): keep_ = {id(q) for q in F}; c.acts[:] = [q for q in c.acts if not isinstance(q, Foe) or id(q) in keep_]; c.foes[:] = F
 def light(L):
-    c, me = begin(L, 46, 88); A = [Foe(c, 96, 88), Foe(c, 111, 91), Foe(c, 120, 84)][:1 + (L > 1) + (L > 2)]; side = Foe(c, 108, 50); B = [Foe(c, 224, 88), Foe(c, 244, 84), Foe(c, 262, 90)][:L]; field(c, A + [side] + B)
+    c, me = begin(L, 46, 88); A = [Foe(c, 96, 88), Foe(c, 111, 91), Foe(c, 120, 84)][:1 + (L > 1) + (L > 2)]; side = Foe(c, 108, 32); B = [Foe(c, 224, 88), Foe(c, 244, 84), Foe(c, 262, 90)][:L]; field(c, A + [side] + B)
     for q in B: q.way = None
     def g():
-        yield from enter(c, *A, side, n=20); yield from chain(c, me, L); yield from rest_(me, 5); strip.say('who stood beside it is not touched'); yield from wait(8); side.way = (270, 50); side.speed = 2.6
+        yield from enter(c, *A, side, n=20); yield from chain(c, me, L); yield from rest_(me, 5); strip.say('who stood beside it is not touched'); yield from wait(8); side.way = (270, 32); side.speed = 2.6
         yield from back(me, 40); comes(c, B, (106, 114, 124)[:L] if L < 3 else (102, 113, 124), 34); strip.say('held: they open ahead of him and wait'); yield from waits(c, me, L, 10, 20)
         yield from to(me, SKID, 4, .2, how='both'); yield from rest_(me, 4); me.steps_ = False; yield from home(me); c.D.D.clear(); yield from wait(2)
     return reel(c, g())
@@ -74,7 +74,7 @@ def fight(L):
     c, me = begin(L, 42, 88); A = [Foe(c, 90, 87), Foe(c, 106, 91), Foe(c, 118, 85)]; B = [Foe(c, -30, 87, dir='right'), Foe(c, -48, 91, dir='right')]; C = [Foe(c, 230, 86), Foe(c, 250, 91)]; b = Foe(c, 290, 88, big=True); field(c, A + B + C + [b])
     for q in B + C + [b]: q.way = None
     def g():
-        yield from enter(c, *A, n=20); comes(c, A, (150, 166, 180), 12); yield from first(c, me, L, ('they jump back: it shuts on nothing',)); comes(c, A, (98, 112, 122), 16); yield from rest_(me, 4); yield from me.go(8)
+        yield from enter(c, *A, n=20); comes(c, A, (150, 166, 180), 12); yield from first(c, me, L, ('they jump back: it shuts on nothing',)); comes(c, A, (92, 106, 120), 16); yield from rest_(me, 4); yield from me.go(8)
         for q in A: q.way = None
         yield from second(c, me, L); yield from third(c, me, L); yield from rest_(me, 5); comes(c, B, (max(26, me.x - 46), max(10, me.x - 62)), 22); strip.say('two behind him: the stick turns him'); yield from wait(4); strip.stick(-1); yield from face(me, 'left'); strip.stick()
         yield from tap_heavy(c, me, B, 26, L); yield from rest_(me, 4); yield from back(me, 40); comes(c, C, (104, 116), 24); strip.say('held: they open and wait'); yield from waits(c, me, L, 6, 12); yield from rest_(me, 4)

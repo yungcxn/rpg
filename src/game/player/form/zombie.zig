@@ -16,6 +16,7 @@ const fight_form_zombie = @import("../../fight/form/zombie.zig");
 const driven = @import("../../fight/form/zombie/driven.zig");
 const player_form_zombie_door = @import("zombie/door.zig");
 const player_form_zombie_shovel = @import("zombie/shovel.zig");
+const player_form_zombie_telly = @import("zombie/telly.zig");
 const places = @import("../../art/form/zombie/places.zig");
 const sunk_sword = @import("../../art/form/zombie/sunk_sword.zig");
 
@@ -105,6 +106,7 @@ pub fn blade(player: *const Player, now: Shown, tick: u64) sunk_sword.Now {
         .sword => first_of(driven.Strips, now.level),
         .door => first_of(player_form_zombie_door.Body, now.level),
         .shovel => first_of(player_form_zombie_shovel.Body, now.level),
+        .telly => first_of(player_form_zombie_telly.Body, now.level),
     };
     const place = places.row(now.sheet, now.level, now.strip.first + now.at - first);
     return .{
@@ -163,6 +165,7 @@ pub fn shown(player: *const Player) Shown {
     if (player.grip != null) return posed(player, .hurt, 0);
     if (player.fighter() == .door) if (player_form_zombie_door.shown(player)) |his| return his;
     if (player.fighter() == .shovel) return player_form_zombie_shovel.shown(player);
+    if (player.fighter() == .telly) if (player_form_zombie_telly.shown(player)) |his| return his;
     return switch (player.mode) {
         .walk => looped(player, .walk),
         .run => looped(player, .run),
@@ -198,6 +201,11 @@ fn stands(player: *const Player) Shown {
     const halting = player.zombie.halts and player.since_run <= ticks_of(player, .halt);
     if (halting) return posed(player, .halt, player.since_run -| 1);
     return looped(player, if (player.tired) .tired else .idle);
+}
+
+/// ticks a blow shows on him as he stands
+pub fn hurt_ticks(player: *const Player) u16 {
+    return ticks_of(player, .hurt);
 }
 
 fn ticks_of(player: *const Player, move: Him.Move) u16 {
@@ -242,16 +250,22 @@ pub fn ahead(player: *const Player) i32 {
 
 /// the way he looks in the picture shown
 fn looks(player: *const Player, now: Shown) form_pack.Facing {
-    return if (now.sheet == .shovel) player_form_zombie_shovel.looks(player) else now.facing;
+    return switch (now.sheet) {
+        .shovel => player_form_zombie_shovel.looks(player),
+        .telly => player_form_zombie_telly.looks(player),
+        .him, .sword, .door => now.facing,
+    };
 }
 
 /// the picture shown is turned over; the sword goes through him turned over
 pub fn flips(player: *const Player) bool {
     if (player.fighter() == .shovel) return player_form_zombie_shovel.flips(player);
+    if (player.fighter() == .telly) return player_form_zombie_telly.flips(player);
     return player.dir == .left;
 }
 pub fn sword_flips(player: *const Player) bool {
     if (player.fighter() == .shovel) return player_form_zombie_shovel.looks_left(player);
+    if (player.fighter() == .telly) return player_form_zombie_telly.looks_left(player);
     return player.dir == .left;
 }
 
@@ -265,6 +279,7 @@ pub fn layer(now: Shown, piece: form_pack.Piece) Layer {
         .shovel => @fromBackingInt(@intCast(piece.layer)),
         .sword => named_as_his(driven.Strips.Layer, piece.layer),
         .door => named_as_his(player_form_zombie_door.Body.Layer, piece.layer),
+        .telly => named_as_his(player_form_zombie_telly.Body.Layer, piece.layer),
     };
 }
 
@@ -317,4 +332,8 @@ test {
     _ = zombie_pack;
     _ = player_form_zombie_door;
     _ = player_form_zombie_shovel;
+    _ = player_form_zombie_telly;
+    _ = @import("../../art/form/zombie/tube_glass.zig");
+    _ = @import("../../art/form/zombie/guest.zig");
+    _ = @import("../../art/form/zombie/static.zig");
 }

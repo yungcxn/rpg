@@ -151,7 +151,7 @@ IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, tak
 - hot (12-26: 80 hits, all out, films px for px the same): new weapon code draws with trig.sin cos
   atan2 hypot, quick.pow_wide and split, ink.wrap, never @sin or @mod of a float; a Cutout or Layer
   starts undefined, then begin; a system resets by fresh.put. Run hot in the copy, 5 min.
-- Moon Sword (built 12-26 in tree_moon but for its sounds): art/weapon/moonstone.zig the stone (0 of
+- Moon Sword (built 12-26 and 27 in tree_moon): art/weapon/moonstone.zig the stone (0 of
   49085 px off the pick), art/weapon/moon/: Tide.zig the motion rules and view both read, wash the
   low tide, surf the breaker, foam, comb (streaks, strokes in the grass, split), smear, beats (by
   view: its degrees are the screen's), Water.zig their canvas. port/tide.sh: tests, px against
@@ -163,9 +163,21 @@ IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, tak
   it meets them and half as it falls over; at 3 the third light's wave comes home; heavy2 is a
   sweep with a wave of its own; held, light or heavy, a wash every 18 ticks, let go the wave. The
   crescent shot and the mist left lying are gone from it.
-- only foe.light ones are carried (small, crab): skeleton, hellhound, hag, cobra, pigeonhole count
-  as big. A guard holds its ground (a crab struck tucks in); a grazer pulled off its lawn goes
-  blind, the next light is the riposte: old rules, both kept.
+- its sounds (12-27, measured, nobody heard them): audio/recipe/weapon/moon/ swash (in, out, blows),
+  comber (the wave, its frost), shingle (loose stones), basalt; ported by sound/port_moon.py, the
+  source is there now. system/weapon/Moon/din.zig says when: the air before its tide, all else by
+  the tide's own age, so a roll ends 0.15 s before the fall and the frost runs up to it.
+- basalt.weigh gives a word its loudness (lu over its loudest 0.4 s), whichever stones a take got,
+  and throws its cracks back above 900 hz: no clicks, and no mud (thrown back whole it was 0.8 under
+  200 hz at level 3). sound/moon_bank.sh and moment.py measure them.
+- only foe.light ones are carried: two sizes of foe, no third (kb/design/combat.txt 12-27); who is
+  big is weapon-two-sizes. A guard holds its ground (a crab struck tucks in); a grazer pulled off
+  its lawn goes blind, the next light is the riposte: old rules, both kept.
+- the ship copy (scratch/weapons/ship over ship_base, 12-27) holds all three weapons on zombie's
+  main, goldens blessed and looked at (32 images); COPY=ship BASE=ship_base merge.py puts it in.
+  tree, tree_moon, tree_hedge, tree_base are old now. Water clears a row as it is first drawn in:
+  ask empty(row) before reading one. A wave costs 180 us to draw (56 the low tide), two at once are
+  over 200: to be made faster.
 - tests all begin "moon: " so one part.sh run takes them; film/moon.py 3rl 3rh 3rc 3rw .. films
   level, facing, lights heavy charge held, 4 at once in seconds (its game: tree_moon, built).
 - scene.zig counts the weapons drawn by rule as the biggest and half the next (stack_touched).

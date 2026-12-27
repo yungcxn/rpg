@@ -16,6 +16,10 @@ SIDE['lyre'] = {
 SET['edge'] = dict(near=(-5, 1), far=(2, -3), turn=-7, coat=.42, thin=.72)
 SET['neck'] = dict(near=(-5, 1), far=(0, -4), turn=7, coat=.6, thin=.72)
 SET['lyre'] = dict(near=(-5, 1), far=(2, -3), turn=-8, coat=.42, thin=.72)
+NOD = 8.
+def lean(s):                                         # a low head alone lays them no further ahead than a nod: they come down with the blow (smearing), stay down till he lifts his head, never in the crouch before it
+    full = s.tilt + 4.5 * max(-2, s.me.live()['head'][1]); s.down = getattr(s.me, 'smearing', False) or getattr(s, 'down', False) and full > NOD; return full if s.down else min(full, NOD)
+rime_horn.Rime.lean = lean
 import rime, frost_levels, frost_play
 from rime_play import played
 PICK = 'lyre'; SETS = ('edge', 'neck', 'lyre')

@@ -499,3 +499,37 @@ golden zombie_shovel_whirl
 release
 step 120
 golden zombie_shovel_hill
+# his old screen: it goes round at the full cable, its picture stays behind in lines
+step 120
+clock 12
+scariness 2
+level telly 2
+weapon telly
+tp 519 590
+hold right
+step 2
+release right
+step 10
+hold attack
+step 118
+golden zombie_screen_whirl
+release
+step 120
+# the third one's: who is in it hangs out to the waist toward us, a foe in its hands, then runs
+scariness 3
+level telly 3
+weapon telly
+tp 519 588
+hold down
+step 2
+release down
+spawn crab 519 593 0
+mob 0 recover 60000
+step 10
+hold heavy
+step 236
+golden zombie_screen_out
+release
+step 20
+golden zombie_screen_runs
+step 160

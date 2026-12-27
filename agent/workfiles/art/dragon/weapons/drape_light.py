@@ -4,7 +4,7 @@ from breath_fire import _R
 X, Y = np.meshgrid(np.arange(200) * 1., np.arange(112) * 1.)
 class Door:
     """k 0..1 how far it is open, reach px ahead of his breast, half: degrees to each side. lit(foe) true: it stands in the light, not behind another. burn(): where the light lies now goes black, from him outward, the shadows stay green"""
-    def __init__(s, c, me, dusk=None): s.c, s.me, s.k, s.reach, s.half, s.hot, s.IN, s.SH, s.chars, s.dusk, s.seed = c, me, 0., 55., 20., 0., None, None, [], dusk, 3; c.acts.insert(0, s); c.door = s; s.T = None; s.near = 25; s.prof = {}
+    def __init__(s, c, me, dusk=None): s.c, s.me, s.k, s.reach, s.half, s.hot, s.IN, s.SH, s.chars, s.dusk, s.seed = c, me, 0., 55., 20., 0., None, None, [], dusk, 3; c.acts.insert(0, s); c.door = s; s.T = None; s.near = 25; s.back = 34; s.prof = {}
     def tick(s): pass
     def profile(s, f):                              # half widths of the foe by its height: its own outline laid out on the grass
         if f.big not in s.prof: px = (BANG if f.big else CRAB)('walk')[0].px; h = -min(b for _, b in px); s.prof[f.big] = [max([abs(a) for a, b in px if -b in (i, i + 1)], default=1) for i in range(h + 1)]
@@ -21,6 +21,10 @@ class Door:
         for u, w in ((-.62, .9), (-.16, .7), (.3, .8), (.72, .9)): rib |= abs(a - s.half * u) < w * (.6 + .5 * d / 90)
         s.IN, s.SH, s.rib, s.d, s.own = IN, SH & IN, rib & IN & (d > 40), d, own; s.ux, s.uy = dx * f / d, dy / d; return s
     def lit(s, q): x, y = min(199, max(0, fl(q.x))), min(111, max(0, fl(q.y))); return s.IN is not None and s.k > .5 and s.IN[y, x] and not any(m[y, x] for f, m in s.own.items() if f is not q)
+    def wedges(s):                                  # clean grass behind each one that stood in the light, to the end of the wedge
+        W = np.zeros(X.shape, bool); ox, oy = s.me.x - 16 * s.me.f, s.me.y - 3
+        for q in s.own: x, y = q.x - ox, q.y - oy; d = math.hypot(x, y); a = (X - ox) * x / d + (Y - oy) * y / d - d; p = abs(-(X - ox) * y / d + (Y - oy) * x / d); W |= (a > -3) & (p < q.w * .55 + 1.2 + .055 * a + 1.4 * (nz(a * .12 + q.x, a * 0 + 4.) - .5))
+        s.SH = s.SH | W & s.IN
     def burn(s, speed=9., only=None, life=90): M = s.IN & ~s.SH if only is None else s.IN & ~s.SH & only; s.chars.append((s.c.t, M.copy(), s.d.copy(), speed, life, only is not None))
     def tufts(s, sc):
         if s.T is None: s.T = np.zeros(X.shape, bool); [s.T.__setitem__((y, x), True) for x, y in tufts(sc) if 0 <= x < 200 and 0 <= y < 112]
@@ -32,8 +36,8 @@ class Door:
             if not thin: G = np.where(on & T, 'w', G)
             hot = on & (D_ > far - 13); G = np.where(hot, np.where(D_ > far - 4, 'W', np.where(D_ > far - 8, 's', 'o')), G); rim = on & ~(shift(M, 1, 0) & shift(M, -1, 0) & shift(M, 0, 1) & shift(M, 0, -1)); e = nz(X * .35 + 3, Y * .35 + t * .05)
             glows = max(0., 1 - a / (life * .7)); G = np.where(rim & ~hot & (e > .75 - .35 * glows), 'r', G); G = np.where(rim & ~hot & (e > .95 - .4 * glows), 'o', G); G = np.where(on & ~hot & ~rim & (nz(X * .5 + 9, Y * .6 - t * .04) > .985 - .2 * glows), 'r', G)
-            if a > life - 34:                       # it comes back from the rims in, tuft by tuft of a hand's width, never as single px
-                k = (a - life + 34) / 34; E, r_ = M.copy(), np.zeros(X.shape)
+            if a > life - s.back:                       # it comes back from the rims in, tuft by tuft of a hand's width, never as single px
+                k = (a - life + s.back) / s.back; E, r_ = M.copy(), np.zeros(X.shape)
                 for i in range(12): E = E & shift(E, 1, 0) & shift(E, -1, 0) & (shift(E, 0, 1) & shift(E, 0, -1) if i % 2 else E); r_ += E
                 left = r_ / 12 * .5 + nz(X * .1 + 31, Y * .17 + 3) * .65 + .24 * nz(X * .45, Y * .7); G = np.where(M & (left < k * 1.3), ' ', G)
         s.chars = [q for q in s.chars if t - q[0] < q[4]]
@@ -48,10 +52,22 @@ class Door:
         for q in s.c.foes: q.lit = 1. if s.k > .5 and s.lit(q) else max(0., q.lit - .34); q.beam = s.me.f
 def flash(c, me, door, reach, half, hold=3, hot=.5, hit=None):      # open in 2, stands, shuts in 5; the view beside it a step darker as long
     door.reach, door.half, door.hot, door.seed = reach, half, hot, door.seed + 5
-    for k in (.55, 1.): door.k = k; me.falls.white = k; door.dusk.k = k * .9; yield
+    for k in (.55, 1.): door.k = k; me.falls.white = k; door.dusk.k = max(door.dusk.k, k * .9); yield
     if hit: [hit(f) for f in c.foes if not f.hidden and door.lit(f)]
     for i in range(hold): door.hot = hot * (1 - .3 * i / max(1, hold)); yield
-    for i in range(5): k = 1 - (i + 1) / 5; door.k = k and .55 + .45 * k; me.falls.white = k; door.dusk.k = .9 * k; yield
+    c.go(goes_light(c, door.dusk, 9))
+    for i in range(5): k = 1 - (i + 1) / 5; door.k = k and .55 + .45 * k; me.falls.white = k; yield
+def goes_light(c, d, n):                            # the dark goes back over n frames, unless a new one comes
+    a = b = d.k
+    for i in range(n):
+        if d.k != b: return
+        d.k = b = a * (1 - (i + 1) / n); yield
+def torn_dark(c, me, door, reach, half, k=.45, n=5, wide=30):        # a tap darkens only a torn patch about its wedge: it gathers there before the light is out
+    d = door.dusk; s = SimpleNamespace(P=None)
+    def lay():
+        ox, oy = me.x - 16 * me.f, me.y - 3; dx, dy = (X - ox) * me.f, Y - oy; r = np.hypot(dx, dy) + .01; a = abs(np.degrees(np.arctan2(dy, dx))); off = np.maximum(np.maximum(np.radians(np.maximum(0, a - half)) * r, r - reach - 22), 26 - r); s.P = np.clip(off / wide, 0, 2) * .75 + .5 * nz(X * .13 + 3, Y * .2) + .16 * nz(X * .4, Y * .5) - .12
+    lay(); d.far = lambda x, y, w, h: s.P[y, x]; d.lay = lay; a = d.k
+    for i in range(n): d.k = max(d.k, lerp(a, k, (i + 1) / n)); yield
 def shape_light(L):
     """1 a narrow wedge, 2 wider and the tufts burn, 3 the great one: the grass goes black but for the shadows"""
     c, me = him(L, 40, 84); d = Dusk(c); door = Door(c, me, d); [Foe(c, x, y, b) for x, y, b in (((92, 78, False), (114, 77, False)), ((88, 92, False), (100, 74, True), (122, 71, False)), ((86, 92, False), (100, 72, False), (122, 84, True), (150, 100, False)))[L - 1]]; [setattr(f, 'dir', 'left') for f in c.foes]

@@ -21,7 +21,8 @@ class Rope(Pool):
             k = min(1, (age + 2) / 6); h = cooling(age * s.slow, s.life) + (1.1 * float(nz(np.array(b[4] * .075 + s.seed), np.array(7.))) - .7) * min(1, age / 3); m = (.7 + .3 * k + .22 * math.sin(min(1, age / 7) * math.pi)) * (1 - end); out.append(B(a[0], a[1], a[2] * m, h, b[0], b[1], b[2] * m))
         return out
     def draw(s, sc, t):                             # as Pool.draw, but what it goes round stays open
-        s.gone is not None and t > s.gone and s.P.clear(); P = s.body(t); s.P = [p for p in s.P if t - p['t'] < s.life]
+        if s.gone is not None: s.c.until = max(getattr(s.c, 'until', 0), s.gone + 35); t > s.gone and s.P.clear()
+        P = s.body(t); s.P = [p for p in s.P if t - p['t'] < s.life]
         if not P: return
         X, Y = grid(P, 6, .5); D, H = union(P, X, Y, .7, .5); D = D - .3 + (nz(X * .17 + s.seed, Y * .34) - .5) * 4.2; g = melt(P, X, Y, D, H, t, s.seed, s.flow, lip=2, near=9)
         burnt = (D <= 0) & (D > -2.8) & (nz(X * .45 + 3, Y * .8) + D * .12 > .34); sc.flat(Cell(cells(np.where(burnt, np.where((D > -1.6) & (nz(X * .7, Y * .9 + 8) > .55), 'w', 'g'), ' '), X, Y)), 0, 0); sc.put(Cell(cells(g, X, Y), True), 0, 0, shadow=False, z=s.z - 300)
@@ -59,7 +60,7 @@ class Ground:
         if hot: [glow(sc, s.cx + q * (X.max() - X.min()) * .42, s.cy + b, 16, .8, s.seed, s.c) for q, b in ((-1, 0), (0, -14), (1, 0), (0, 14))]
 class Fountain:                                     # once more, in the middle: one thick torn body of melt goes up in lobes, hangs, comes apart in lumps that fall back
     LOBES = ((1, 1., 7.5, 0), (-5, .66, 7., 1), (6, .78, 6.5, 1), (-11, .36, 5.5, 2), (12, .44, 5., 3), (3, .5, 8., 2))
-    def __init__(s, c, spray, x, y, high=48): s.c, s.s, s.x, s.y, s.high, s.t0 = c, spray, x, y, high, c.t; c.each.append(s.draw)
+    def __init__(s, c, spray, x, y, high=48, big=1.): s.LOBES = [(d * big, q, r * big, l) for d, q, r, l in s.LOBES]; s.c, s.s, s.x, s.y, s.high, s.t0 = c, spray, x, y, high, c.t; c.each.append(s.draw)
     def draw(s, sc, t):
         a = t - s.t0; P = []
         if a > 20: return
@@ -68,6 +69,6 @@ class Fountain:                                     # once more, in the middle: 
             if not 0 < k < 1: continue
             up = s.high * q * (1 - (1 - min(1, k * 1.9)) ** 2.4) * (1 - max(0, k - .55) * .5); thin = 1 - max(0, k - .5) * 1.7; foot = up * max(0, k - .55) * 1.6; x1 = s.x + dx * (1 + .55 * k); w = 1.3 * math.sin(a * .7 + i * 2)
             mx, my = lerp(s.x + dx * .6, x1, .5) + w, s.y - lerp(foot, up, .55); P += [B(s.x + dx * .6, s.y - foot, r * 1.25 * thin, .86, mx, my, r * .7 * thin), B(mx, my, r * .7 * thin, .95, x1, s.y - up, r * .16)]
-            if a - late == 10: s.s.spout(x1, s.y, dx * .1, 0, 1.2, r * .55, 4); s.s.P[-1]['up'] = s.s.P[-4]['up'] = up; s.s.P[-2]['up'] = up * .8; s.s.P[-3]['up'] = up * .9
+            if a - late == 10 and i in (0, 2, 3): s.s.spout(x1, s.y, dx * .1, 0, 1.2, r * .55, 4); s.s.P[-1]['up'] = s.s.P[-4]['up'] = up; s.s.P[-2]['up'] = up * .8; s.s.P[-3]['up'] = up * .9
         if not P: return
         X, Y = grid(P, 4); D, H = union(P, X, Y, 1.4); D = D - 1.7 * nz(X * .33, (Y + a * 2.2) * .26); b = fl(s.y); g = air(P, X, Y, D, H, t, 3, (0, -1), 9, .5); o = most((D > 0) * 1, 3) > 0; g = np.where(o & (D <= 0) & (Y < s.y - 1), 'k', g); sc.put(Cell({(x, y - b): v for (x, y), v in cells(g, X, Y).items()}, True), 0, b, shadow=False, z=1); glow(sc, s.x, s.y, 40, 1, 2, s.c)

@@ -1,0 +1,174 @@
+body 0 526 53 30 38
+body 1 402 53 31 39
+body 2 651 0 31 46
+body 3 0 0 31 53
+body 4 310 0 31 50
+body 5 62 0 31 52
+body 6 372 0 31 49
+body 7 558 0 31 47
+body 8 403 0 31 49
+body 9 93 0 31 52
+body 10 682 0 31 46
+body 11 991 0 31 43
+body 12 0 53 31 43
+body 13 775 0 31 45
+body 14 843 53 54 34
+body 15 677 53 56 34
+body 16 355 96 58 32
+body 17 503 96 64 31
+body 18 856 96 64 30
+body 19 293 130 62 29
+body 20 920 96 64 30
+body 21 647 53 30 35
+body 22 586 53 30 37
+body 23 556 53 30 38
+body 24 433 53 31 39
+body 25 464 53 31 39
+body 26 371 53 31 41
+body 27 806 0 31 45
+body 28 589 0 31 47
+body 29 186 0 31 51
+body 30 124 0 31 52
+body 31 434 0 31 49
+body 32 31 0 31 53
+body 33 155 0 31 52
+body 34 217 0 31 51
+body 35 465 0 31 49
+body 36 713 0 31 46
+body 37 216 53 31 42
+body 38 495 53 31 38
+body 39 616 53 31 36
+body 40 232 96 31 33
+body 41 263 96 31 33
+body 42 43 96 30 34
+body 43 186 53 30 43
+body 44 961 0 30 44
+body 45 744 0 31 46
+body 46 527 0 31 48
+body 47 341 0 31 50
+body 48 496 0 31 49
+body 49 248 0 31 51
+body 50 279 0 31 51
+body 51 620 0 31 47
+body 52 868 0 31 44
+body 53 31 53 31 43
+body 54 247 53 31 42
+body 55 278 53 31 42
+body 56 309 53 31 42
+body 57 837 0 31 45
+body 58 340 53 31 42
+body 59 899 0 31 44
+body 60 62 53 31 43
+body 61 930 0 31 44
+body 62 93 53 31 43
+body 63 124 53 31 43
+body 64 155 53 31 43
+body 65 0 96 43 34
+body 66 951 53 52 34
+body 67 897 53 54 34
+body 68 733 53 55 34
+body 69 788 53 55 34
+body 70 131 96 57 33
+body 71 73 96 58 33
+body 72 294 96 61 32
+body 73 567 96 64 31
+body 74 631 96 63 31
+body 75 0 130 64 30
+body 76 790 96 66 30
+body 77 355 130 62 29
+body 78 128 130 63 30
+body 79 64 130 64 30
+body 80 191 130 52 30
+body 81 243 130 50 30
+body 82 694 96 49 31
+body 83 743 96 47 31
+body 84 413 96 46 32
+body 85 459 96 44 32
+body 86 188 96 44 33
+out down 0 ticks 2 go 4.0 at body:0,89,92
+out down 1 ticks 2 go 4.0 at body:1,89,92
+out down 2 ticks 2 go 4.0 at body:2,89,91
+out down 3 ticks 2 go 3.0 at body:3,89,90
+out down 4 ticks 2 go 4.0 at body:4,89,91
+out down 5 ticks 2 go 3.0 at body:5,89,90
+out down 6 ticks 2 go 3.0 hit lands at body:6,89,89
+out up 0 ticks 2 go 4.0 at body:7,89,88
+out up 1 ticks 2 go 4.0 at body:8,89,88
+out up 2 ticks 2 go 4.0 at body:9,89,87
+out up 3 ticks 2 go 3.0 at body:10,89,88
+out up 4 ticks 2 go 4.0 at body:11,89,87
+out up 5 ticks 2 go 3.0 at body:12,89,84
+out up 6 ticks 2 go 3.0 hit lands at body:13,89,83
+out right 0 ticks 2 go 7.0 at body:14,77,91
+out right 1 ticks 2 go 6.0 at body:15,75,91
+out right 2 ticks 2 go 6.0 at body:16,74,93
+out right 3 ticks 2 go 6.0 at body:17,72,94
+out right 4 ticks 2 go 6.0 at body:18,72,95
+out right 5 ticks 2 go 6.0 at body:19,73,96
+out right 6 ticks 2 go 5.0 hit lands at body:20,71,95
+run down 0 ticks 2 go 2.0 at body:21,90,93
+run down 1 ticks 2 go 2.0 at body:22,89,92
+run down 2 ticks 2 go 1.0 at body:23,89,92
+run down 3 ticks 2 go 2.0 at body:24,89,92
+run down 4 ticks 2 go 2.0 at body:25,89,92
+run down 5 ticks 2 go 2.0 at body:26,89,92
+run down 6 ticks 2 go 2.0 at body:27,89,91
+run down 7 ticks 2 go 1.0 at body:28,89,92
+run down 8 ticks 2 go 2.0 at body:29,89,91
+run down 9 ticks 2 go 2.0 at body:30,89,90
+run down 10 ticks 2 go 2.0 at body:31,89,92
+run down 11 ticks 2 go 2.0 at body:32,89,90
+run down 12 ticks 2 go 1.0 at body:33,89,90
+run down 13 ticks 2 go 2.0 at body:34,89,89
+run down 14 ticks 2 go 2.0 at body:35,89,89
+run down 15 ticks 2 go 2.0 at body:36,89,90
+run down 16 ticks 2 go 2.0 at body:37,89,92
+run down 17 ticks 2 go 1.0 at body:38,89,94
+run down 18 ticks 2 go 2.0 at body:39,89,94
+run down 19 ticks 2 go 2.0 at body:40,89,94
+run down 20 ticks 2 go 2.0 at body:41,89,94
+run down 21 ticks 2 go 2.0 at body:42,90,93
+run up 0 ticks 2 go 2.0 at body:43,89,88
+run up 1 ticks 2 go 2.0 at body:44,89,89
+run up 2 ticks 2 go 1.0 at body:45,89,88
+run up 3 ticks 2 go 2.0 at body:46,89,88
+run up 4 ticks 2 go 2.0 at body:47,89,88
+run up 5 ticks 2 go 2.0 at body:48,89,87
+run up 6 ticks 2 go 2.0 at body:49,89,87
+run up 7 ticks 2 go 1.0 at body:50,89,87
+run up 8 ticks 2 go 2.0 at body:51,89,88
+run up 9 ticks 2 go 2.0 at body:52,89,88
+run up 10 ticks 2 go 2.0 at body:53,89,87
+run up 11 ticks 2 go 2.0 at body:54,89,86
+run up 12 ticks 2 go 1.0 at body:55,89,85
+run up 13 ticks 2 go 2.0 at body:56,89,84
+run up 14 ticks 2 go 2.0 at body:57,89,83
+run up 15 ticks 2 go 2.0 at body:58,89,83
+run up 16 ticks 2 go 2.0 at body:59,89,82
+run up 17 ticks 2 go 1.0 at body:60,89,83
+run up 18 ticks 2 go 2.0 at body:61,89,83
+run up 19 ticks 2 go 2.0 at body:62,89,84
+run up 20 ticks 2 go 2.0 at body:63,89,85
+run up 21 ticks 2 go 2.0 at body:64,89,87
+run right 0 ticks 2 go 3.0 at body:65,88,91
+run right 1 ticks 2 go 3.0 at body:66,79,91
+run right 2 ticks 2 go 3.0 at body:67,77,91
+run right 3 ticks 2 go 3.0 at body:68,76,91
+run right 4 ticks 2 go 3.0 at body:69,76,91
+run right 5 ticks 2 go 3.0 at body:70,75,92
+run right 6 ticks 2 go 3.0 at body:71,74,92
+run right 7 ticks 2 go 3.0 at body:72,73,93
+run right 8 ticks 2 go 3.0 at body:73,72,94
+run right 9 ticks 2 go 3.0 at body:74,72,94
+run right 10 ticks 2 go 3.0 at body:75,72,95
+run right 11 ticks 2 go 3.0 at body:76,71,95
+run right 12 ticks 2 go 3.0 at body:77,73,96
+run right 13 ticks 2 go 3.0 at body:78,72,95
+run right 14 ticks 2 go 3.0 at body:79,71,95
+run right 15 ticks 2 go 3.0 at body:80,83,95
+run right 16 ticks 2 go 3.0 at body:81,84,95
+run right 17 ticks 2 go 3.0 at body:82,85,94
+run right 18 ticks 2 go 3.0 at body:83,86,94
+run right 19 ticks 2 go 3.0 at body:84,87,93
+run right 20 ticks 2 go 3.0 at body:85,88,93
+run right 21 ticks 2 go 3.0 at body:86,88,92

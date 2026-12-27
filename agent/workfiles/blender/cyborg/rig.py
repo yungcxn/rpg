@@ -141,7 +141,9 @@ if LEVEL > 1:
     GONE = ("pauldron", "pauldron_rim", "rivet", "upper_arm", "elbow", "forearm", "cuff", "fist",
             "knuckles", "cap", "cape_back", "tatter", "mantle", "hood", "strap", "satchel")
     PARTS[:] = [p for p in PARTS if not (p[0].startswith(GONE) and not p[0].endswith(".L"))]
-    part("shoulder", "upperarm.R", "box", (2.9, 2.5, 1.7), off(PAUL, 0, 0, 0.3), METAL)
+    # as wide from the side as on the picked picture
+    DEPTH = 2.5 if os.environ.get("ARSENAL_FACINGS") else 3.3
+    part("shoulder", "upperarm.R", "box", (2.9, DEPTH, 1.7), off(PAUL, 0, 0, 0.3), METAL)
     # the narrower shoulder stood off the body from the front in 12 frames: a joint between them
     part("socket", "spine", "sphere", (2.4, 1.5, 1.3), (-4.2, 0, 8.4), IRON)
     part("upper", "upperarm.R", "box", (2.0, 1.8, 1.2), off(ELBOW, 0, 0.1, 1.2), IRON)
@@ -160,13 +162,36 @@ if LEVEL > 1:
     part("fist", "hand.R", "box", (2.6, 2.2, 1.4), FIST, METAL)
     for i, dx in enumerate((-1.0, 0.9)):
         part(f"gap{i}", "hand.R", "box", (0.3, 0.3, 1.0), off(FIST, dx, -2.2, -0.3), IRON)
+    # hung on the arm the pipes slid behind his head as soon as the arm was up or the trunk turned:
+    # they stand on a bone that leans with him and never turns. in the change they come and go
+    # with the arm (arsenal/change.py)
+    PIPED, BRACKET = "upperarm.R", IRON
+    BACK, BACK_TALL, LOW, WIDE, DEEP = 0, 0, 0, 0, 0
+    if os.environ.get("CYBORG_PIPES") != "arm":
+        # the bracket in iron read as an arm held up behind him
+        PIPED, BRACKET = "pipes", COAT
+        spine = next(b for b in BONES if b[0] == "spine")
+        BONES.append((PIPED, spine[1], spine[2], spine[3]))
+        # clear of the drawn head from the side, as in the picked picture
+        BACK, BACK_TALL, LOW, WIDE, DEEP = (3.9, 0, 0.8, 0.2, 0.7) if LEVEL == 2 else \
+            (6.4, 3.4, 0.5, 0.2, 0.7)
+        if not os.environ.get("ARSENAL_FACINGS"):
+            # he stands upright with no weapon up: as close to his head as on the picked picture
+            BACK, BACK_TALL, LOW = (1.8, 0, 0.4) if LEVEL == 2 else (4.8, 2.6, -0.4)
     # at level 3 it stands between the tall one and his head
-    PIPE = off(PAUL, -1.3, 3.4, 2.4) if LEVEL == 2 else off(PAUL, 1.3, 3.6, 0.8)
+    PIPE = off(PAUL, -1.3, 3.4 + BACK, 2.4 - LOW) if LEVEL == 2 else \
+        off(PAUL, 1.3, 3.6 + BACK, 0.8 - LOW)
     # a bracket each from the shoulder's back: a pipe on air came loose in 33 frames
-    part("mount", "upperarm.R", "box", (1.0, 1.7, 0.8), off(PIPE, 0, -1.5, 0.1), IRON)
-    part("pipe", "upperarm.R", "cylinder", (0.95, 0.95, 1.6), off(PIPE, 0, 0, 1.2), IRON)
-    part("lip", "upperarm.R", "cylinder", (1.6, 1.4, 0.6), off(PIPE, 0, 0, 2.8), IRON)
-    part("mouth", "upperarm.R", "cylinder", (0.9, 0.8, 0.2), off(PIPE, 0, -0.2, 3.4), "furnace_slot")
+    part("mount", PIPED, "box", (1.0, 1.7 + BACK / 2, 0.8 - LOW / 3),
+         off(PIPE, 0, -1.5 - BACK / 2, (-0.3 if BACK else 0.1) - LOW), BRACKET)
+    part("pipe", PIPED, "cylinder", (0.95, 0.95, 1.6 + DEEP), off(PIPE, 0, 0, 1.2 - DEEP), IRON)
+    part("lip", PIPED, "cylinder", (1.6, 1.4, 0.6), off(PIPE, 0, 0, 2.8), IRON)
+    part("mouth", PIPED, "cylinder", (0.9 + WIDE, 0.8 + WIDE, 0.2), off(PIPE, 0, -0.2, 3.4),
+         "furnace_slot")
+    if BACK:
+        # a yoke from his back to the outer pipe: beside him they stood on air
+        FAR = PIPE[0] if LEVEL == 2 else PAUL[0] - 1.9
+        part("yoke", PIPED, "box", (-FAR / 2, 0.8, 0.6), (FAR / 2, 2.6, PAUL[2] - 0.6), BRACKET)
     part("edge", "upperarm.R", "box", (1.5, 0.3, 0.45), off(PAUL, -1.2, -2.4, 1.5), "furnace_edge")
     part("edge_side", "upperarm.R", "box", (0.3, 1.2, 0.45), off(PAUL, -2.8, 0.6, 1.5),
          "furnace_edge")
@@ -190,12 +215,14 @@ if LEVEL > 1:
         for i, x in enumerate((-1.2, 1.2)):
             part(f"bar{i}", "spine", "box", (0.12, 0.2, 1.4), (x, -2.8, 7.0), "pupil")
         part("sill", "spine", "box", (3.2, 0.3, 0.4), (0, -2.6, 5.0), METAL)
-        TALL = off(PAUL, -1.9, 3.0, 2.6)
-        part("mount_tall", "upperarm.R", "box", (1.0, 1.5, 0.8), off(TALL, 0, -1.3, -0.5), IRON)
-        part("pipe_tall", "upperarm.R", "cylinder", (0.95, 0.95, 2.4), off(TALL, 0, 0, 1.2), METAL)
-        part("lip_tall", "upperarm.R", "cylinder", (1.6, 1.4, 0.6), off(TALL, 0, 0, 3.6), METAL)
-        part("mouth_tall", "upperarm.R", "cylinder", (0.9, 0.8, 0.2), off(TALL, 0, -0.2, 4.2),
-             "furnace_slot")
+        TALL = off(PAUL, -1.9, 3.0 + BACK_TALL, 2.6 - LOW)
+        part("mount_tall", PIPED, "box", (1.0, 1.5 + BACK_TALL / 2, 0.8),
+             off(TALL, 0, -1.3 - BACK_TALL / 2, -0.8 if BACK_TALL else -0.5), BRACKET)
+        part("pipe_tall", PIPED, "cylinder", (0.95, 0.95, 2.4 + DEEP),
+             off(TALL, 0, 0, 1.2 - DEEP), METAL)
+        part("lip_tall", PIPED, "cylinder", (1.6, 1.4, 0.6), off(TALL, 0, 0, 3.6), METAL)
+        part("mouth_tall", PIPED, "cylinder", (0.9 + WIDE, 0.8 + WIDE, 0.2),
+             off(TALL, 0, -0.2, 4.2), "furnace_slot")
         part("gorget", "spine", "sphere", (3.2, 2.3, 1.2), (0, 0.2, 9.6), IRON)
 
 NAMES = {b for b, *_ in BONES}

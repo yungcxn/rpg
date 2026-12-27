@@ -1,10 +1,12 @@
 # beast_ink.py: three bodies for the beast of fire, behind the head of exhale_beast.py (its drawing stays). bones: a burnt carcass that the fire moves; smoke: thick dark smoke lit from inside; flame: one whip, a horse's mane, a dark flame wound round it
 from exhale_beast import *
+FOLD = [False]                                      # True on the way home and while the coils climb: then its way may fold back on itself
 def along(way, pad, up=1):
     """the picture as the body sees it: q px behind the head, v px off its middle, + is the side of its crown"""
-    n = max(2, int(way.long) + 1); S = np.array([way.at(way.long * i / (n - 1)) for i in range(n)]); x0, x1 = fl(S[:, 0].min() - pad), fl(S[:, 0].max() + pad); y0, y1 = fl(S[:, 1].min() - pad), fl(S[:, 1].max() + pad); X, Y = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5)
+    n = max(2, int(way.long) + 1); S = np.array([way.at(way.long * i / (n - 1)) for i in range(n)]); z = [i for i in range(n) if math.hypot(S[i, 2], S[i, 3]) > .5]; S[:, 2:] = S[[min(z or [0], key=lambda a: abs(a - i)) for i in range(n)], 2:]; x0, x1 = fl(S[:, 0].min() - pad), fl(S[:, 0].max() + pad); y0, y1 = fl(S[:, 1].min() - pad), fl(S[:, 1].max() + pad); X, Y = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5)
     D = (X[..., None] - S[:, 0]) ** 2 + (Y[..., None] - S[:, 1]) ** 2; i = D.argmin(-1); dx, dy = S[i, 2], S[i, 3]; a, b = X - S[i, 0], Y - S[i, 1]
-    return x0, y0, i * way.long / (n - 1) + np.where((i == 0) | (i == n - 1), a * dx + b * dy, 0), (-a * dy + b * dx) * up
+    g = a * dx + b * dy; v = -a * dy + b * dx; cusp = FOLD[0] & (i > 0) & (i < n - 1) & (np.abs(g) > 1.5)      # where it folds back on itself: round the tip, not straight on out of the picture
+    return x0, y0, i * way.long / (n - 1) + np.where((i == 0) | (i == n - 1), g, 0), np.where(cusp, np.copysign(np.hypot(g, v), v), v) * up
 def px_of(g, x0, y0): ys, xs = np.nonzero(g != ' '); return {(x + x0, y + y0): v for x, y, v in zip(xs.tolist(), ys.tolist(), g[ys, xs].tolist())}
 COMB = [1.]                                         # how far back its mane goes, of its length: short while it shoots out, so that his back stays free
 ROOT = [0.]                                         # how thick it still is at his mouth, of its girth: while it strikes it comes out of him thick
@@ -29,8 +31,8 @@ def bones(way, t, r, long, up=1, seed=0, hot=1., gape=0.):
         b = float(girth(a, r, long)); st = S * (.55 + .45 * b / r); u = a / long
         if b < 1.: break
         z = q - a; back = b * .30; body = (np.abs(z) < st * .34 - .12 * np.abs(v - back)) & (np.abs(v - back) < max(.8, b * .36)); f = np.clip((v - back) / (b * 1.5), 0, 1); th = (v > back) & (v < back + b * (1.5 - .5 * (j % 2))) & (np.abs(z - f * st * 1.1) < st * .27 * (1 - f) + .35); K |= body | th; lit |= body & (np.abs(z + st * .1) < .6) & (np.abs(v - back - .4) < .6)
-        if u < .68 and rnd(j, seed + 8) > .16:      # some are broken off; stretched out they are fewer, bigger, no two alike
-            h = b * (1.3 + 1.75 * max(0, math.sin(math.pi * min(1, (u + .06) / .72)))) * (.62 + .55 * rnd(j, seed + 3) if S < r * 1.5 else .35 + .85 * rnd(j, seed + 6)); f = np.clip((back - v) / h, 0, 1); bow = st * (.8 + .28 * math.sin(t * .13 - j * .35) + gape); K |= (v < back) & (back - v < h) & (np.abs(z - bow * np.sin(f * 2.7)) < (1.35 if S < r * 1.5 else 2.1) - .62 * f)
+        if u < .68 and rnd(j, seed + 8) > .16 and RIBS[0] > .05:      # some are broken off; stretched out they are fewer, bigger, no two alike
+            h = b * (1.3 + 1.75 * max(0, math.sin(math.pi * min(1, (u + .06) / .72)))) * (.62 + .55 * rnd(j, seed + 3) if S < r * 1.5 else .35 + .85 * rnd(j, seed + 6)) * RIBS[0]; f = np.clip((back - v) / h, 0, 1); bow = st * (.8 + .28 * math.sin(t * .13 - j * .35) + gape); K |= (v < back) & (back - v < h) & (np.abs(z - bow * np.sin(f * 2.7)) < (1.35 if S < r * 1.5 else 2.1) - .62 * f)
         a += st; j += 1
     g[K & m] = 'k'; g[lit & m] = 'u'; o.update(px_of(g, x0, y0)); return o
 def smoke(way, t, r, long, up=1, seed=0, hot=1., gape=0.):
@@ -49,6 +51,17 @@ def smoke(way, t, r, long, up=1, seed=0, hot=1., gape=0.):
         k = fl(t * .35 / (r * 2.1)) - i; a = i * r * 2.1 + (t * .35) % (r * 2.1); x, y, dx, dy = way.at(a); b = float(girth(a, r, long, .5)); age = min(1, a / long + .15); sd = b * (1.35 + 1.1 * age * rnd(k, 9)) * up; x, y = x - dy * sd + dx * b, y + dx * sd + dy * b; A, B = X - x, Y - y; U, V = A * dx + B * dy, -A * dy + B * dx; d = np.hypot(U / (b * 1.9), V / (b * .62)) + 1.5 * (nz(X * .22 + k * 3, Y * .22 + t * .06) - .42)
         z = (d < .9) & (g == ' ') & (rnd(k, 12) > .25); g[z] = np.where(d[z] > .62, 'k', 'n')
     belly = m & (v < -.62 * w) & (ember != ' ') & (nz(q * .22 - t * .5, v * .2 + 4) > .40); g[belly] = ember[belly]; o.update(px_of(g, x0, y0)); return o
+RIBS = [1.]                                         # how far its ribs stand out: drawn in while it folds on the way home
+RIBBON = [False]                                    # b at rest: not a bank of smoke but one low torn ribbon with fire in its core
+def ribbon(way, t, r, long, up=1, seed=0, hot=1., gape=0.):
+    """fire at the head, farther back a hot core in a torn dark sheet; its rags all trail back, its end is in shreds"""
+    o = blown(way, t, r, long * .55, up, seed, r * 1.15, 3.1, .55, 30, cuts=(.95, .62, .34), bow=-.24, gust=.2); x0, y0, q, v = along(way, r * 3 + 3, up); w = girth(q, r, long, .45); k = np.clip(q / long, 0, 1); w = w * (1 - .8 * np.clip((k - .55) / .45, 0, 1) ** 1.3); m = (q > -r * .5) & (q < long + 2); s = Sheet().over((.62, .3), 'wnk'); n = int(long / (r * 1.5))
+    for i in range(n, 1, -1):
+        a = (i + .4 * rnd(i, seed)) * r * 1.5; x, y, dx, dy = way.at(a); an = math.degrees(math.atan2(dy, dx)); b = float(girth(a, r, long, .45)); sd = up * (1 if i % 3 else -1); s.tongue(x - dy * b * .5 * sd, y + dx * b * .5 * sd, an + sd * (17 + 13 * rnd(i, seed + 2) + 6 * math.sin(t * .22 - i)), b * (3.2 + 2.6 * rnd(i, seed + 4)) * (1 + .15 * math.sin(t * .3 - i * 1.3)), b * .75, -.2 * sd, 1, .7, .9, i + seed)
+    o.update(crumbs(s.got(), 6)); g = np.full(q.shape, ' '); f = nz(q * .10 - t * .30 + seed, v * .42 + 3); e = np.abs(v) / np.maximum(w, .3) + .9 * (f - .5) + 1.2 * np.maximum(0, nz(q * .16 - t * .3, v * .1 + 40.) - .5) * k + np.clip((k - .72) / .28, 0, 1) * (.3 + 1.1 * f)
+    g[m & (e < 1.12)] = 'k'; g[m & (e < 1.0)] = 'n'; g[m & (e < .82) & (v > 0)] = 'w'; z = e + 1.05 * np.clip((q - 2.4 * r) / (long * 1.05), 0, 1)
+    for c_, h in (('r', 1.08), ('o', .86), ('s', .58), ('W', .24)): g[m & (z < h)] = c_
+    o.update(px_of(g, x0, y0)); return o
 def flame(way, t, r, long, up=1, seed=0, hot=1., gape=0.):
     """one whip of fire, thicker toward the head, white in the core; a high torn mane, and a darker flame wound round it the other way"""
     x0, y0, q, v = along(way, r * 2.6 + 3, up); w = girth(q, r, long, .1); m = (q > -r * .5) & (q < long + 2); P = max(26, r * 7); ph = 2 * math.pi * q / P + t * .24 + seed
@@ -72,6 +85,8 @@ def horns(kind, x, y, a, z, f, t, L):
     return o
 def whole(kind, way, t, L, jaw=.2, look=None, r=5., up=1, body=1, seed=0, thin=0., size=1., headless=False, gape=0.):
     """body and head. -> (body px, head px)"""
-    long = way.long * (1 - thin); b = BODY[kind](way, t, r, max(4, long), up * body, seed, 1., gape) if long > 3 else {}
+    long = way.long * (1 - thin); b = (ribbon if kind == 'b' and RIBBON[0] else BODY[kind])(way, t, r, max(4, long), up * body, seed, 1., gape) if long > 3 else {}
+    if kind == 'a' and RIBS[0] < 1 and b:            # folded short on the way home: nothing of it stands farther off than its flames
+        K = np.array(list(b), float); D = np.hypot(*(K[:, None] - way.P[None]).transpose(2, 0, 1)).min(1); b = {p: v for (p, v), d in zip(b.items(), D.tolist()) if d < r * (1.3 + 2.2 * RIBS[0])}
     if headless: return b, {}
     x, y, dx, dy = way.at(0); a = look if look is not None else math.degrees(math.atan2(-dy, -dx)); o = horns(kind, x, y, a, size, up, t, L); o.update(head(x, y, a, jaw, size, up)); return b, o

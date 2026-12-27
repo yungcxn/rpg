@@ -35,7 +35,7 @@ class Canes(Gear):
         px = {}; side = -1 if m.p.view == 'left' else 1; b = m.p.bent
         x0, y0 = s.back(m, .1, 4); base = m.p.a[0]; more = (m.p.a[1] - m.p.a[0])
         for l, g0, g1 in ((18, -44, -84), (24, -26, -52), (29, -8, -20)):
-            L = [(x0, y0)]; g = lerp(g0, g1, b) * side if not m.p.air else {18: 4, 24: 14, 29: 24}[l] + m.p.tail - base
+            L = [(x0, y0)]; g2 = {18: 4, 24: 14, 29: 24}[l] + m.p.tail - base; g = lerp(lerp(g0, g1, b) * side, g2, max(0, min(1, (-4 - m.p.tilt) / 50))) if not m.p.air else g2      # tilt -54: he ducks, they lie flat along his back
             for i in range(l * 2): t = i / (l * 2); u = UP(base + g + more * t * .8 - side * 14 * t * t); L.append((L[-1][0] + u[0] / 2, L[-1][1] + u[1] / 2))
             n = len(L) - 1; q = {}
             for i, (x, y) in enumerate(L):

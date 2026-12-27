@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const cell = @import("engine:sheet/cell.zig");
-const palette = @import("palette");
 const Sorted = @import("engine:Sorted.zig");
 const ZombieShape = @import("../../../art/form/zombie/Shape.zig");
 const sunk_sword = @import("../../../art/form/zombie/sunk_sword.zig");
@@ -12,6 +11,7 @@ const player_form_zombie = @import("../../../player/form/zombie.zig");
 const Driven = @import("../../../system/weapon/Driven.zig");
 const Layer = @import("../../fight/Layer.zig");
 const dug = @import("dug.zig");
+const laid = @import("laid.zig");
 const sword_smear = @import("sword_smear.zig");
 const key_bias = @import("../../key_bias.zig");
 
@@ -102,15 +102,9 @@ const nudge = 0.03;
 
 fn lay(shape: *const ZombieShape, layer: *Layer, held: Held) void {
     layer.begin(held.cam);
-    const pen = layer.lit_pen();
-    var each = shape.drawn();
-    while (each.next()) |own| {
-        const x: f64 = @floatFromInt(if (held.flip) -own.x else own.x);
-        const y: f64 = @floatFromInt(own.y);
-        const white = held.white and own.color != .ink;
-        const color: palette.Color = if (white) .snow else own.color;
-        pen.put(@as(f64, held.feet[0]) + x, @as(f64, held.feet[1]) + y, color);
-    }
+    var pen = layer.lit_pen();
+    if (held.white) pen.remap = &laid.struck;
+    laid.lay(shape, pen, held.feet, held.flip);
 }
 
 test "sword drawn: the blade keeps to its sprites at every level, side and length" {

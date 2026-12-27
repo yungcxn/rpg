@@ -12,8 +12,12 @@ class Black_(Dragon):
     leap = 0; rate = 1.
     def __init__(s, c, x, y, level, kind, dir='right', rest=None):
         s.kind = kind; s.air = 0.; s.pushed = 0.; s.fire = 1.; s.way_ = []
-        s.parts = {}; super().__init__(c, x, y, level, dir, rest); s.part('head', s._scaled); s.cell()
+        s.parts = {}; super().__init__(c, x, y, level, dir, rest); s.part('head', s._scaled); s.shapes.append(s._throat); s.cell()
         s.shadow_ = kind != 'd'
+    swell = 0.                                      # 0..1.5 the breath he holds: throat and breast fill
+    def _throat(s, o, m, me):
+        g = s.swell
+        if g > .02 and s.side: (a, b, r), (a1, b1, r1), (a2, b2, r2) = o['neck']; o['neck'] = [(a + .8 * g, b + .3 * g, r + .7 * g), (a1 + 1.1 * g, b1 + .8 * g, r1 + 2.3 * g), (a2 + .4 * g, b2 + .9 * g, r2 + 1. * g)]; x, y, r = o['trunk'][-1]; o['trunk'][-1] = (x + .5 * g, y, r + .6 * g)
     def _scaled(s, px, q, p):                       # where his parts are once his age has shrunk him: z.horn z.neck .. in px
         K = red.K; k = lambda P: [(x * K[0], y * K[1], r * K[2]) for x, y, r in P]; z = gait.types.SimpleNamespace(horn=k(p.horn), tail=k(p.tail), h=q.h, b=q.b)
         if q.side: z.neck, z.trunk, z.head = k(p.neck), k(p.trunk), (round(p.head[0] * K[0]), round((p.head[1] - q.h) * K[1]))
@@ -60,7 +64,7 @@ class Black_(Dragon):
         else:
             H = tail_of(z.horn, .25, .9, 3)
             for i, f in enumerate((-1, 1)):
-                for j, ln, wd in {1: ((2, 11, 2.2), (1, 7, 2.)), 2: ((2, 24, 2.5), (1, 16, 2.5), (0, 9, 2.2)), 3: ((2, 30, 2.9), (1, 22, 3.), (0, 13, 2.6))}[L]: x, y, _ = H[j]; s.lick(q, j + i, x * f, up + y + 1, ln * (1 if i else .72), wd, 30 + 7 * j)
+                for j, ln, wd in {1: ((2, 11, 2.2), (1, 7, 2.)), 2: ((2, 24, 2.5), (1, 16, 2.5), (0, 9, 2.2)), 3: ((2, 30, 2.9), (1, 22, 3.), (0, 13, 2.6))}[L]: x, y, _ = H[j]; s.lick(q, j + i, x * f, up + y + 1, ln * (1 if i else .82), wd, 30 + 7 * j if i else 4 + 5 * j)
             if L == 3: [s.lick(q, 6 + i, x, z.sh[1] - 5, 12, 3., 14) for i, x in enumerate((-13, 13))]
         d = dark(q, s.now); return ({}, d) if s.dir == 'up' else (d, {})
     # b: the cracks
@@ -84,7 +88,7 @@ class Black_(Dragon):
         if s.side:                                  # each lick is laid over the one behind it: neck, shoulder, flank, haunch, longer as he breathes out, one after the other
             g = {}
             for i, (n, w, ln, wd, lean) in enumerate({1: ((0, .45, 17, 3.2, -28),), 2: ((1, .45, 22, 3.7, -40), (0, .3, 21, 3.6, -22)), 3: ((4, .5, 15, 2.6, -66), (3, .35, 24, 3.1, -46), (1, .3, 27, 3.4, -26), (0, .3, 19, 2.9, -6))}[L]):
-                q = Sheet(); x, y = at_(S[n], w); s.lick(q, i, x, y, ln * (.78 + .34 * math.sin(math.tau * t / 64 - .8 * i)) * (1 - .25 * max(0, s.air) * (L > 2)), wd, lean, flat=(-172, -196, -160, -184)[i] + (0 if L > 2 else 0) if L > 2 else -172); g.update({p_: 'k' if v == 'W' and p_[1] > y - wd * .6 and math.hypot(p_[0] - x, p_[1] - y) < wd * 1.8 else v for p_, v in dark(q, t, .28).items()})
+                q = Sheet(); x, y = at_(S[n], w); s.lick(q, i, x, y, ln * (.78 + .34 * math.sin(math.tau * t / 64 - .8 * i)) * (1 + (.45, .35, .3)[L - 1] * max(0, s.air)), wd * (1 - .12 * max(0, s.air) * (L > 2)), lean, flat=(-186, -164, -148, -128)[i] if L > 2 else (-164, -148)[i]); g.update({p_: 'k' if v == 'W' and p_[1] > y - wd * .6 and math.hypot(p_[0] - x, p_[1] - y) < wd * 1.8 else v for p_, v in dark(q, t, .28).items()})
             return {}, g
         q = rows_()                                 # from the front and behind they stand up off his shoulders, past his head
         for i, (x, y, ln, wd, lean) in enumerate({1: ((-6, 1, 19, 3., -8), (7, 1, 18, 3., 16)), 2: ((-9, 1, 29, 4., -10), (10, 1, 27, 4., 18)), 3: ((-10, 0, 33, 4.4, -6), (11, 0, 31, 4.4, 14), (-17, 0, 25, 3.8, -14), (18, 0, 25, 3.8, 24))}[L]): s.lick(q, i, x, z.sh[1] + y - 4, ln * (.78 + .34 * math.sin(math.tau * t / 64 - .8 * i)), wd, lean)
@@ -114,7 +118,7 @@ class Black_(Dragon):
         t = s.now; L = s.level; g = s.fire; x0, y0, f = s.way_[0] if s.way_ else (s.x, s.y, s.f); side = s.side; rx, ry = ((21, 7), (25, 8.5), (29, 10))[L - 1] if side else ((17, 7), (20, 8.5), (24, 10))[L - 1]; cx = x0 - (3 * f if side else 0); o = {}
         for a in range(-fl(rx) - 5, fl(rx) + 6):
             for b in range(-fl(ry) - 3, fl(ry) + 4):
-                m = math.hypot(a / rx, b / ry); e = m + (.55 * max(0, a / rx - .25) if L == 3 and side else 0) + (nz(np.array(a * .22 + 9 + math.cos(math.tau * t / 128)), np.array(b * .4 + 2 * math.sin(math.tau * t / 64))) - .5) * .30
+                m = math.hypot(a / rx, b / ry); e = m + (1.0 * max(0, a / rx - .2) if L == 3 and side else 0) + (nz(np.array(a * .22 + 9 + math.cos(math.tau * t / 128)), np.array(b * .4 + 2 * math.sin(math.tau * t / 64))) - .5) * .30
                 if e < .92 * min(1, g): o[a, b] = 'n' if e > .74 and soft(a, b, 5) > .5 else 'k'
                 elif e < 1.05 * min(1, g): o[a, b] = 'g'
         sc.flat(Cell(o, True), cx, y0); lean = max(0, s.air)
@@ -125,7 +129,7 @@ class Black_(Dragon):
                 v = math.pi * (i + .5) / n; a, b = -math.cos(v) * rx * .92, math.sin(v) * ry * .8 * (-1 if back else 1); mid = math.sin(v)
                 h = (7, 12, 13)[L - 1] * (.7 + .5 * rnd(i, 4 + back)) if back or L == 1 else (4, 5, 6)[L - 1] * (.6 + .6 * rnd(i, 9))
                 if back and L == 3: h = (16 + 25 * mid ** 1.5) * (1 - .35 * lean) * (.86 + .28 * rnd(i, 6)) if side else 14 + 26 * mid ** 1.5
-                if L == 3 and side: h *= (.8, 1.25, .62, 1.3, .8, 1.12, .5, .3, 0)[i] if back else (1.5, .9, .6, 1.1, 1., .7, 0, 0, 0)[i]
+                if L == 3 and side: h *= (.75, 1.4, .5, 1.35, .45, .95, 0, 0, 0)[i] if back else (1.9, 0, .8, 0, 0, 0, 0, 0, 0)[i]
                 elif L == 3 and back: h *= (.7, 1.1, .6, 1.25, .8, 1.15, .55, 1, .6)[i]
                 if not back and i % 3 != 1: continue
                 if h < 3: continue

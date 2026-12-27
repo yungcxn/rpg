@@ -15,6 +15,7 @@ const fight_form_zombie_door = @import("../../../fight/form/zombie/door.zig");
 const Door = @import("../../../system/weapon/Door.zig");
 const Layer = @import("../../fight/Layer.zig");
 const dug = @import("dug.zig");
+const laid = @import("laid.zig");
 
 const Tables = zombie_pack.Tables;
 const Fire = Tables.Of(.fire);
@@ -164,13 +165,7 @@ pub fn add_dents(
     });
     var layer: Layer = undefined;
     layer.begin(cam);
-    const pen = layer.lit_pen();
-    var each = shape.drawn();
-    while (each.next()) |own| {
-        const x: f64 = @floatFromInt(if (leaf.flip) -own.x else own.x);
-        const y: f64 = @floatFromInt(own.y);
-        pen.put(@as(f64, feet[0]) + x, @as(f64, feet[1]) + y, own.color);
-    }
+    laid.lay(&shape, layer.lit_pen(), feet, leaf.flip);
     layer.put(sorted, key + @as(f32, if (slab.over_him) beside else -beside) + a_little);
 }
 

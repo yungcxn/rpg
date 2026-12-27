@@ -510,7 +510,7 @@ SHOVEL (built 2026-12-26 in scratch/zombie/shovel_tree; the numbers are the sess
   furrow, the sword's cuts, the door's traces and the hill alike: view/form/zombie/dug.zig. Weapons
   still to come (plough): name their sheet in pack.zig on_ground, draw through dug.piece.
 - films: live/shovel.sh, one after the other: two at once in one tree mix their shots.
-SCREEN (built 2026-12-26 in scratch/zombie/screen_tree, called telly in code; numbers the session's)
+SCREEN (in main 2026-12-27, called telly in code; the numbers are the session's own)
 - where things are: fight/form/zombie/telly.zig (moves, reach, harm, which strips),
   system/weapon/Telly.zig with Telly/Cord.zig (the cable, a rope) and Telly/Runner.zig (who came
   out), player/form/zombie/telly.zig (his picture and the set's), art/form/zombie/ tube_places

@@ -16,7 +16,7 @@ const palette = @import("palette");
 const number = @import("../../base/number.zig");
 
 const columns = 192;
-const rows = 160;
+const rows = 176;
 /// the cell his feet stand on
 const feet = [2]i32{ 96, 120 };
 // a px of the edge being drawn: no edge grows from it
@@ -38,6 +38,34 @@ pub fn put(shape: *Shape, x: i32, y: i32, color: palette.Color) void {
     const row = y + feet[1];
     if (column < 0 or column >= columns or row < 0 or row >= rows) return;
     shape.set(@intCast(column), @intCast(row), @backingInt(color));
+}
+
+/// only where nothing is drawn yet
+pub fn put_under(shape: *Shape, x: i32, y: i32, color: palette.Color) void {
+    if (shape.at(x, y) == .clear) shape.put(x, y, color);
+}
+
+pub fn at(shape: *const Shape, x: i32, y: i32) palette.Color {
+    const column = x + feet[0];
+    const row = y + feet[1];
+    if (column < 0 or column >= columns or row < 0 or row >= rows) return .clear;
+    const span = shape.spans[@intCast(row)];
+    if (column < span.from or column > span.to) return .clear;
+    return @fromBackingInt(@intCast(shape.cells[@intCast(row)][@intCast(column)]));
+}
+
+/// the row its first px are in
+pub fn top(shape: *const Shape) i32 {
+    return @as(i32, shape.from) - feet[1];
+}
+
+/// the first and the last px of a row, null: none
+pub fn row_span(shape: *const Shape, y: i32) ?[2]i32 {
+    const row = y + feet[1];
+    if (row < 0 or row >= rows) return null;
+    const span = shape.spans[@intCast(row)];
+    if (span.from > span.to) return null;
+    return .{ @as(i32, span.from) - feet[0], @as(i32, span.to) - feet[0] };
 }
 
 pub fn put_at(shape: *Shape, x: f64, y: f64, color: palette.Color) void {

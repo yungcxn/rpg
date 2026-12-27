@@ -19,7 +19,7 @@ LEGEND = ("# legend .=clear k=ink w=wine n=navy r=red u=rust g=green o=orange l=
 
 
 # the rendered px that shine carry a letter of their own through the drawing
-BURNS = {"o": "O", "s": "S", "W": "X"}
+BURNS = {"o": "O", "s": "S", "W": "X", "e": "E"}
 COOL = str.maketrans({mine: own for own, mine in BURNS.items()})
 GLOW = str.maketrans({**{glyph: "." for glyph in "kwnrugolspbiyeW?"},
                       **{mine: own for own, mine in BURNS.items()}})

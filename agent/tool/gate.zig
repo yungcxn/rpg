@@ -502,6 +502,7 @@ fn counts(path: []const u8) bool {
     if (starts(path, &.{"docs/"}) or std.mem.endsWith(u8, path, ".md")) return false;
     if (std.mem.startsWith(u8, path, "agent/web/")) return false;
     if (std.mem.startsWith(u8, path, "agent/workfiles/blender/")) return false;
+    if (starts(path, &.{"agent/workfiles/"}) and std.mem.endsWith(u8, path, ".py")) return false;
     if (std.mem.startsWith(u8, path, "agent/") and std.mem.endsWith(u8, path, ".txt")) return false;
     const agent_top = std.mem.startsWith(u8, path, "agent/") and
         std.mem.indexOfScalar(u8, path["agent/".len..], '/') == null;
@@ -514,6 +515,8 @@ test "only code counts for the gate" {
     try std.testing.expect(!counts("agent/open.json"));
     try std.testing.expect(!counts("agent/kb/design/combat.txt"));
     try std.testing.expect(!counts("agent/workfiles/blender/wolf/kits.py"));
+    try std.testing.expect(!counts("agent/workfiles/art/zombie/arm.py"));
+    try std.testing.expect(counts("agent/workfiles/art/cyborg/head_right.png"));
     try std.testing.expect(!counts("agent/web/review.js"));
     try std.testing.expect(!counts("docs/screenshot.png"));
 }

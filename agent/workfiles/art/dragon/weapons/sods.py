@@ -4,7 +4,7 @@ def bare(L): c, me, k = set_up(L, 20); me.hidden = True; me.steps_ = False; retu
 def done(c, g, n): c.run(g, n=n); c.sc._close(); return c.sc.frames[:n]
 def shape_sheet(L):
     c, me, k = bare(L)
-    def g(): strip.say('one blow of a club'); yield from wait(3); Sheet(c, k, 60, 84, 124, 10, L); yield from wait(22); Dent(c, k, 150, 84); yield from wait(30)
+    def g(): strip.say("one blow of a club"); yield from wait(3); Slab(c, k, 60, 84, 118, 14, L, rx=48, ry=13); yield from wait(4); Slab(c, k, 90, 84, -58, 6, L, rx=84, ry=13); yield from wait(18); Dent(c, k, 150, 104); yield from wait(30)
     return done(c, g(), 60)
 def shape_funnel(L):
     c, me, k = bare(L); T = [Prop(c, k, n, x, y) for n, x, y in (('bush', 136, 76), ('fence', 48, 92), ('tree', 160, 80), ('rock', 70, 96))[:1 + L]]
@@ -21,4 +21,4 @@ def shape_surge(L):
         Surge(c, k, 52, 88, L, load=T); yield from wait(56)
     return done(c, g(), 60)
 SCENES = dict(light=light, held=held, heavy=heavy, big=big, fight=fight, rule=rule, shape_surge=shape_surge, shape_sheet=shape_sheet, shape_funnel=shape_funnel)
-LEVELS = dict(big=(2,), fight=(3,), rule=(1,), shape_surge=(2,), shape_sheet=(2,), shape_funnel=(2,))
+LEVELS = dict(big=(2,), fight=(3,), rule=(1,), shape_surge=(2,), shape_sheet=(1, 2, 3), shape_funnel=(2,))

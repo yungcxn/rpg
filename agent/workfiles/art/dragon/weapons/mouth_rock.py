@@ -11,7 +11,7 @@ CUTS = {1: ((.62, .2, .75, .05),), 2: ((.62, .2, .75, .05), (-.8, .35, .45, -.12
 _LUMP = {}
 def lump(seed, n=0):
     if (seed, n) not in _LUMP:
-        q = np.random.RandomState(seed); j = 0 if seed == 4 else .16; A = [(math.cos(math.radians(a)), 0, math.sin(math.radians(a)), d) for a, d in FACES] + list(SIDES); A = np.array(A) + q.normal(0, 1, (len(A), 4)) * j
+        q = np.random.RandomState(seed); j = 0 if seed == 4 else .16; A = [(math.cos(math.radians(a)), 0, math.sin(math.radians(a)), d) for a, d in FACES] + list(SIDES); A = np.array(A) + q.normal(0, 1, (len(A), 4)) * j; A = A if seed < 20 else np.vstack([A * [1, 1, 1, .8] + q.normal(0, 1, (len(A), 4)) * [.3, .3, .3, .1], [[.55, 0, .8, .42], [-.7, .3, -.6, .5]]]); A[:, 3] = np.clip(A[:, 3], .36, 1.5)      # a splinter: cut slantwise by two more faces
         N = A[:, :3] / np.linalg.norm(A[:, :3], axis=1)[:, None]; D = A[:, 3]; V = HalfspaceIntersection(np.hstack([N, -D[:, None]]), np.zeros(3)).intersections; _LUMP[seed, n] = N, D, V
     return _LUMP[seed, n]
 def solid(R, r, seed, heat=.6, skin=1., level=2, t=0, small=False):
@@ -23,6 +23,7 @@ def solid(R, r, seed, heat=.6, skin=1., level=2, t=0, small=False):
     C = np.full(X.shape, 99.)
     for i, (u, v, w, d) in enumerate(CUTS[1 if small else level]):
         bend = .3 * (np.floor(noise3(Q, 2.3, 7 * i) * 7) / 7 - .5) * 2 + .1 * (noise3(Q, 6, i) - .5); s_ = np.abs(Q @ np.array([u, v, w]) - d + bend) * r / 1.0; side = Q @ np.array([-w, .3, u]); s_ = s_ + np.clip((side * (1 if i else -1) - .35) * 5, 0, 9) * (i > 0); C = np.minimum(C, s_ * (1, 1.25, 1.5)[i] + (.5 if small else 0))
+    if seed >= 20: C = np.full(X.shape, 99.); hot = max(0, heat - .55); g = np.where((edge < 1.2) & (lit <= .34) & (hot > .05), 'w' if hot < .12 else 'r', g)      # no fire in a splinter: only its broken edges glow a while
     h = heat * (.7 if small else 1); g = np.where(C < 1.5 + 1.4 * h, 'k', g); g = np.where(C < .9 + 1.3 * h, 'r', g); g = np.where(C < .45 + 1.2 * h, 'o', g); g = np.where(C < .1 + 1.05 * h, 's', g); g = np.where(C < (h - .95) * 2.4, 'W', g)
     if skin < 1:                                    # still open: gold on the lit faces, orange, red below; it shuts face by face, from below up
         f = .5 * lit + .8 * (nz(a * 3.2 + 9, b * 1.5 - t * .16) - .5) + .34; hot = np.where(f > .55, 's', np.where(f > .2, 'o', 'r')); shut = .55 * noise3(Q, 1.9, 41) + .45 * (.5 - .5 * Q[..., 2] / 1.1) + .1 * (F % 3); g = np.where(shut > 1.12 - skin * 1.15, g, hot)
@@ -39,9 +40,22 @@ def burning(c, x, y, n, w=17, wait=6):              # the third: the melt burns 
                 for u in range(math.ceil(m - q - .5), fl(m + q + .5) + 1): v = abs(u - m) / (q + .5) + .55 * k; px[u, -j] = 's' if v < .42 else 'o' if v < .8 else 'r'
             sc.put(Cell(px, True), x + dx, y + dy, shadow=False)
         0 <= t - t0 < n * .8 and glow(sc, x, y, w + 4, .8, 3, c)
+        for f in c.foes if 4 <= t - t0 < n * .85 else ():
+            if not (f.hidden or f.big or f.stunned > 0 or hasattr(f, 'burnt')) and f.lift < 3 and abs(f.x - x) < w and abs(f.y - y) < 8: f.burnt = t; c.go(burns(c, f))
     c.each.append(d); yield
+def burns(c, f, n=17):                              # who walks into what burns: it takes him from the feet up, two steps on he falls to pieces in it
+    rnd = random.Random(fl(f.x)); K = [(d, h, rnd.random() * 6) for d, h in ((-6, 7), (-2, 11), (2, 8), (6, 12))]; t0 = c.t
+    def flames(s):
+        px = {}; a = c.t - t0
+        for i, (d, h, p) in enumerate(K):
+            m = h * min(1, (a + 1 - i) / 7) * (.85 + .25 * math.sin(a * .9 + p)); foot = -3 - min(4, a // 3)
+            for j in range(fl(m) + 1):
+                k = j / max(1, m); q = 2.3 * max(0, 1 - k) ** .7; u0 = d + 1.8 * k * math.sin(a * .6 + p)
+                for u in range(math.ceil(u0 - q - .3), fl(u0 + q + .3) + 1): v = abs(u - u0) / (q + .5) + .55 * k; px[u, foot - j] = 's' if v < .4 else 'o' if v < .8 else 'r'
+        return px
+    f.hit(0, 0, 1.4, 60, scrap=False); f.over.append(flames); f.coat = .5; f.shake = True; yield from wait(n); f.shake = False; f.over.remove(flames); f.wreck(1.5)
 def dent(c, x, y, r, L, heat, seed=0, life=84):     # where a face came down: the turf broken in a star, unequal splits run off from under it, the melt it left shines in them; they cool, the grass takes them
-    t0 = c.t; px = {}; n = 5 + L
+    t0 = c.t; px = {}; n = 5 + L; life = 34 if hasattr(c, 'quick') else life
     for i in range(n):
         a = math.tau * (i + .7 * noise2(i, seed, 1)) / n; l = r * (.55 + .75 * noise2(i, seed, 2)); u = 0.; ax, ay = 0., 0.
         while u < l:
@@ -107,6 +121,6 @@ def burst(c, rock, way=1, n=None, power=1., small=False):
         if a > 9: return
         tail = max(0, (a - .4) / 7) ** .6 if a < 7 else 1.; Q = []
         for j, q in enumerate(out):
-            hx, hy = q.x, q.y - q.up - q.r * .5; sx, sy = x + way * r * .2, y - r * .5; w = q.r * (1.1 - .1 * a) * (1, .8, .95)[j % 3]; Q.append(B(lerp(sx, hx, tail), lerp(sy, hy, tail), max(.5, (r * .5 if a < 3 else q.r * .6) * (1 - tail)), .9, hx, hy, max(.8, w)))
+            hx, hy = q.x - q.vx * 1.6 - way * q.r * .9, q.y - q.up - q.r * .4 - q.vy * 1.4; sx, sy = x + way * r * .2, y - r * .5; w = q.r * (.8 - .08 * a) * (1, .5, .8)[j % 3]; Q.append(B(lerp(sx, hx, tail), lerp(sy, hy, tail), max(.5, (r * .5 if a < 3 else q.r * .6) * (1 - tail)), .9, hx, hy, max(.8, w)))
         X, Y = grid(Q, 4); D, H = union(Q, X, Y, 1.5); D = D + (nz(X * .5 + a, Y * .6) - .5) * (2.6 + .4 * a) - 1.1 * tail; sc.put(Cell(cells(air(Q, X, Y, D, H - .25 * tail, t, 3, (way, 0), 7), X, Y), True), 0, 0, shadow=False, z=y - 3); glow(sc, x + way * (r + 5 * a), y + 1, r * 1.8 + 2 * a, 1, 2, c); a < 2 and glow(sc, x, y, 44, 1, 5, c)
     c.each.append(wedge); return out

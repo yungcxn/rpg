@@ -23,13 +23,13 @@ def wrap(source, target, count, high):
 def find(chapter, path): return path if os.path.exists(path) else f'{S}/{chapter}/{path}'
 
 def lettered(lines):
-    """the page letters its panes: where the sets of the chapter stand side by side, the clip of before goes behind them, so that a is a"""
+    """the page letters its panes: the clip of before goes behind the sets, so that a is a and the overview never shows the old one"""
     sets = [line.split('|')[0].split(' ', 2)[2].replace('(my pick)', '').strip() for line in lines if line.startswith('set ')]
     out, panes = [], []
     for line in lines + ['']:
         if line.startswith('pane '): panes.append(line); continue
         names = [pane.split('|')[0][5:].strip() for pane in panes]
-        out += sorted(panes, key=lambda pane: pane.startswith('pane before')) if len(set(names) & set(sets)) > 1 else panes
+        out += sorted(panes, key=lambda pane: pane.startswith('pane before')) if set(names) & set(sets) else panes
         out, panes = out + [line], []
     return out[:-1]
 

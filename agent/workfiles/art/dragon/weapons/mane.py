@@ -45,6 +45,14 @@ def shape_frill(L):                                 # the mane hot and long, dra
         for i in range(len(P.SET[L])): P.snap(c, i, 1. + .3 * (i % 3), 1.2 + .5 * (i % 4))
         me.full = .4; yield from me.play(Key(dict(chest=(4, 4), head=(6, 6)), 5)); c.go(full(me, 1, 20)); P.grow = 0.; yield from me.settle(12); yield from me.stand(24)
     return film(c, g(), 170)
+def shape_hot(L):                                   # the hot mane thrown, near, far, from above, nobody there: a weight that hangs
+    from mane_play import throw
+    c, me = him(L, 50, 86); s = Spray(c, 3); p = Pool(c, 60, 3)
+    def g():
+        for i in range(3): yield from throw(c, me, s, p, i); me.full = 1; yield from me.stand(6)
+        yield from me.stand(30)
+    c.run(g(), n=120); c.sc._close(); return c.sc.frames[:120]
+SCENES['shape_hot'] = shape_hot
 def rise(me, a, b, n):
     for i in range(n): me.hair.rise = lerp(a, b, (i + 1) / n); yield
 def full(me, b, n):
@@ -138,4 +146,5 @@ SCENES.update(pose_a=pose_a, pose_b=pose_b, pose_c=pose_c)
 import magma
 SCENES['arms_b'] = magma.arms('b')                  # his look at rest: the picked one, only to be laid beside it (scratch mane/equal.py)
 from mane_play import PLAY
-SCENES.update(PLAY); LEVELS.update({n: (2,) for n in PLAY})      # levels 1 and 3: the next artist's, the code goes by L
+from mane_more import MORE, SHOWN
+SCENES.update(PLAY); SCENES.update(MORE); LEVELS.update(SHOWN)

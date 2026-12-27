@@ -1,0 +1,38 @@
+# perf scene: the zombie's old screen at body and screen level 3, all of it by the pen: swings, the
+# whirl, the slam with its faces, who hangs out of it and the three who run, two big foes
+pause
+tree bare
+fx impact off
+weather clear
+clock 12
+form zombie
+scariness 3
+level telly 3
+weapon telly
+tp 528 589
+hold right
+step 2
+release right
+spawn ogre 532 589 0
+mob 0 recover 60000
+spawn crab 531 590 1
+mob 1 recover 60000
+step 30
+expect form=zombie
+perf open
+tap attack
+step 50
+tap attack
+step 50
+hold attack
+step 130
+release
+step 60
+tap heavy
+step 130
+hold heavy
+step 240
+release
+step 200
+perf close
+quit

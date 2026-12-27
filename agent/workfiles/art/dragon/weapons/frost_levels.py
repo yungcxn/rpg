@@ -77,9 +77,9 @@ def a_heavy3(L):
         c.go(wood()); yield; yield from wait(5); yield from key(me, TORN, 6, -10, -8); fast(C, 12, v=3.); yield from home(me, 6); strip.say('now he is bare: only his skull is left')
         yield from turned(me, 'left', 6); yield from wait(3); yield from blow(me, SHOVE, lambda: hits(me, reach(me, 44), 2.2, 0, 26, .6), 6, 3, 1, None); C.way = None; yield from turned(me, 'right', 7)
         q.bare = False; q.full = .35; strip.say('till they have grown again'); yield from regrow(q, 1., 14); strip.tap('light')
-        yield from key(me, SHOVE[0][0], 7, -6, 30); strip.say('and then through all of it'); me.smear_on(); got = []
-        for i in range(17):
-            yield from key(me, {**SHOVE[1][0], **STRIDE[i // 2 % 4]}, 1, 5.4 if i < 14 else 2, 40, 'line')
+        yield from key(me, SHOVE[0][0], 7, -6, 30); strip.say('and then through all of it'); me.smear_on(); got = []; yield from key(me, SHOVE[1][0], 2, 8, 40, 'line')
+        for i in range(16):
+            yield from key(me, {**SHOVE[1][0], **STRIDE[i // 2 % 4]}, 1, 5.4 if i < 13 else 2, 40, 'line')
             for f in reach(me, 46):
                 if f in got: continue
                 got.append(f); c.stop = 1 + f.big; f.big or breaks(c, f)

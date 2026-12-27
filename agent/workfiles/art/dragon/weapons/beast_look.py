@@ -1,13 +1,13 @@
 # beast_look.py: how the beast is carried. Worm: its body as points on springs, the head last to stop; REST: where they are in his own frame (he looks right, feet at 0), head first, his mouth last
 from exhale_shapes import *
-from beast_ink import whole, along, px_of, ROOT, COMB
+from beast_ink import whole, along, px_of, ROOT, COMB, RIBBON, RIBS, FOLD
 KIND = dict(a='Bones in the Fire', b='Smoke and Ember', c='One Long Flame')
 # (where he looks, level) -> points, look of the head, crown side, girth, size of the head
 REST = {
  'a': {('side', 3): ([(12, -50), (4, -54), (-5, -50), (-8, -41), (-4, -32), (4, -23), (17, -17)], -4, 1, 5.2, .86), ('side', 2): ([(10, -42), (3, -46), (-5, -43), (-7, -35), (-3, -27), (4, -19), (13, -18)], -4, 1, 3.9, .68),
        ('down', 3): ([(10, -50), (1, -54), (-9, -50), (-11, -40), (-3, -31), (5, -22), (3, -11)], 4, 1, 5.2, .86), ('down', 2): ([(8, -46), (0, -50), (-8, -46), (-10, -38), (-3, -30), (4, -22), (3, -15)], 4, 1, 3.9, .68)},
- 'b': {('side', 3): ([(11, -48), (3, -47), (-4, -40), (-8, -31), (-17, -25), (-29, -26), (-41, -22), (-52, -25)], -2, 1, 5.6, .86), ('side', 2): ([(9, -42), (2, -42), (-4, -36), (-7, -28), (-14, -22), (-24, -22), (-34, -18), (-42, -20)], -2, 1, 4.3, .68),
-       ('down', 3): ([(12, -47), (4, -46), (-4, -41), (-9, -33), (-17, -26), (-28, -26), (-39, -21), (-48, -24)], 4, 1, 5.6, .86), ('down', 2): ([(10, -43), (3, -42), (-4, -37), (-8, -30), (-14, -24), (-23, -23), (-32, -19), (-39, -21)], 4, 1, 4.4, .68)},
+ 'b': {('side', 3): ([(21, -39), (12, -40), (4, -34), (-4, -28), (-13, -24), (-24, -22), (-36, -17), (-49, -20)], -2, 1, 4., .86), ('side', 2): ([(17, -35), (10, -36), (3, -30), (-3, -25), (-11, -21), (-20, -19), (-29, -14), (-39, -17)], -2, 1, 3.2, .7),
+       ('down', 3): ([(18, -39), (10, -41), (1, -36), (-7, -29), (-15, -24), (-25, -22), (-35, -17), (-46, -19)], 4, 1, 4., .86), ('down', 2): ([(15, -36), (8, -37), (1, -32), (-6, -26), (-13, -21), (-21, -19), (-29, -14), (-38, -16)], 4, 1, 3.2, .7)},
  'c': {('side', 3): ([(15, -45), (7, -47), (1, -41), (5, -31), (13, -23), (11, -13), (1, -13), (-10, -25), (-21, -34), (-32, -36), (-42, -29)], -8, 1, 4.2, .86), ('side', 2): ([(12, -42), (5, -44), (0, -38), (3, -30), (10, -22), (8, -13), (0, -14), (-9, -24), (-18, -31), (-27, -32), (-35, -26)], -8, 1, 3.4, .68),
        ('down', 3): ([(15, -45), (6, -48), (-1, -41), (5, -32), (14, -24), (8, -9), (-6, -8), (-16, -20), (-25, -32), (-35, -35), (-44, -28)], -8, 1, 4.2, .86), ('down', 2): ([(12, -44), (4, -46), (-1, -39), (4, -31), (11, -20), (6, -9), (-5, -9), (-13, -20), (-21, -31), (-29, -33), (-36, -27)], -8, 1, 3.8, .68)}}
 NEAR = dict(a=(9, 9), b=(9, 9), c=(.38, .74))        # which stretch of the body lies before him, of its length from the head
@@ -28,8 +28,9 @@ class Worm:
         if q == 63 and s.P is not None: x, y = s.P[0]; s.c.burst('ember', x, me.y, me.y - y + 3, 3, 1.1, lift=1, life=14)
     @property
     def now(s): return s.pre + s.c.t if s.leap is None or s.c.t < s.leap[0] else s.c.t - s.leap[1]
-    pre = 0; rows = None; first = None; comb = 1.; root = .5
+    pre = 0; rows = None; first = None; comb = 1.; root = .5; back = None; tied = False; ribbon = False; ribs = 1.; fold = False
     def aim(s):
+        if s.back: s.back(s); return
         if s.P is None and s.rest and s.L > 1:                 # as if it had hung there for a while: so the last frame meets the first
             s.settle(); s.P = np.array(s.T, float) * (s.me.f, 1) + (s.me.x, s.me.y); s.V = s.P * 0
             for s.pre in range(-24, 0): s.aim()
@@ -40,6 +41,7 @@ class Worm:
         if s.P is None or len(s.P) != len(T): s.P = T.copy(); s.V = T * 0; return
         n = len(T); k = np.linspace(.42, .85, n)[:, None] if s.rest or not s.stiff else np.full((n, 1), s.stiff); d = T - s.P
         if s.rest: s.V = s.V * .52 + d * k * .42; s.P = s.P + s.V; s.P[-1] = T[-1]
+        if s.tied: s.P[-1] = T[-1] = s.tied()
         if s.rest and s.first is None and not s.pre: s.first = s.P - (s.me.x, s.me.y)
         if s.rest and s.leap and s.first is not None and s.c.t >= s.leap[0] and len(s.first) == n: u = min(1, (s.c.t - s.leap[0]) / max(1, s.leap[1] - s.leap[0])); s.P = lerp(s.P, s.first * (f, 1) + (s.me.x, s.me.y), u ** 3)
         else: s.P = s.P + d * k; s.V = d * 0
@@ -49,7 +51,7 @@ class Worm:
         if not s.on: return
         s.aim(); s.i += 1
         if getattr(s, 'off', False) and s.rest: return
-        COMB[0] = 1. if s.rest else s.comb; ROOT[0] = (.75 if s.L == 1 else 0.) if s.rest else s.root; w = s.way(); up = s.up if s.world or s.me.f > 0 else -s.up; b, h = whole(s.kind, w, s.now, s.L, s.jaw, s.ang(), s.r, up, s.body, s.seed, s.thin, s.size, s.headless, s.gape); gy = s.y0 or s.me.y; s.px = (b, h)
+        FOLD[0] = s.fold or bool(s.back); RIBS[0] = s.ribs; RIBBON[0] = s.L > 1 and (s.rest or s.ribbon); COMB[0] = 1. if s.rest else s.comb; ROOT[0] = (.75 if s.L == 1 else 0.) if s.rest else s.root; w = s.way(); up = s.up if s.world or s.me.f > 0 else -s.up; b, h = whole(s.kind, w, s.now, s.L, s.jaw, s.ang(), s.r, up, s.body, s.seed, s.thin, s.size, s.headless, s.gape); gy = s.y0 or s.me.y; s.px = (b, h); FOLD[0] = False
         if s.rows is not None:                       # it lies about on the grass: every stretch of it has its own ground row
             K = np.array(list(b), float).reshape(-1, 2); j = ((K[:, None] - w.P[None]) ** 2).sum(-1).argmin(1) / len(w.P); R = np.interp(j, np.linspace(0, 1, len(s.rows)), s.rows); G = {}
             for (p, v), g in zip(b.items(), R.tolist()): G.setdefault(fl(g / 7) * 7 + 3, {})[p] = v

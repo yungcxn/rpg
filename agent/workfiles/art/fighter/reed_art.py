@@ -1,7 +1,7 @@
 # reed_art.py: The Drawn Bow's drawn things. one matter for all: a sheet of wind, torn, with holes in it, loose straws flying apart from it
 # (blow, breaker, whirl, flat); burst: where he lands; turf: what he kicks up; dent, combed: what stays on the ground
 from scene import *
-AIR = {1: ('W', 'y', 'y'), 2: ('W', 'y', 'y'), 3: ('W', 'y', 'p')}; STRAW = {1: 'so', 2: 'su', 3: 'Wy'}
+AIR = {1: ('W', 'y', 'y'), 2: ('W', 'y', 'y'), 3: ('W', 'y', 'p')}; STRAW = {1: 'lg', 2: 'ug', 3: 'Wy'}
 def line(P, n=80):                                      # a smooth way through points
     out = []; m = len(P) - 1
     for i in range(n + 1):
@@ -53,10 +53,51 @@ LIP = ((0, .4, 1, 0), (.44, .72, .86, .5), (.76, 1, .7, .7))
 def breaker(k, level=2, seed=4):                        # the wind he wound up stands behind him as one sheet and falls over his head on the foe. k 0 1 2 up, 3 breaks, 4 torn, 5 last
     top = (.3, .58, .86, 1, 1, 1)[k]; torn = (0, 0, 0, 0, .4, .75)[k]
     return wind(WAY, {1: 11, 2: 17, 3: 22}[level] * (.6, .85, 1, 1, 1, .9)[k], level, 0, top, torn, seed, 1, LIP, 6 if level == 2 else 0, .6)
-def whirl(level=2, k=1, side=1, seed=3):                # what his two fists drag round while he turns, laid behind him: from over his head down to the fist ahead (side 1: right) a long torn sheet, to the one behind him a short one; never lower than his fists
-    px = {}; lo, torn = ((.5, 0), (0, .08), (.1, .4), (.3, .7))[k]
-    for s, a, r, w in ((side, 8, 23, 1), (-side, 38, 25, .7)): px.update(wind(ring(s * a, s * 94, r, (0, -14), .95), {1: 3, 2: 8, 3: 12}[level] * w, level, lo, 1, torn, seed + s, s, CLAWS[:2], 1 if level == 2 else 0, .6))
+def crest(k, X, level=2, high=15, seed=4, torn=.12):               # then he pulls it down: the whole crest tips over ahead of him, its lip on the foe X px ahead; what is left runs out over the grass. k 0 tips, 1 its lip is on it, 2 to 7 runs out
+    w = {1: 11, 2: 17, 3: 22}[level]
+    if k == 0: d = X - 40; return wind([(-27 + d * .2, -27), (-25 + d * .3, -42), (-12 + d * .5, -56), (9 + d * .7, -60), (29 + d * .9, -53), (42 + d, -38), (46 + d, -24)], w, level, 0, 1, 0, seed, 1, LIP, 0, .6)
+    if k == 1: return wind([(X - 48, -36), (X - 42, -50), (X - 26, -59), (X - 8, -55), (X + 5, -41), (X + 8, -26), (X + 1, -high + 3)], w * .95, level, 0, 1, torn, seed, 1, LIP, 0, .6)
+    q = (k - 2) / 5; a = 8 * (k - 2); return wind([(X - 14 + a, -lerp(19, 7, q)), (X - 2 + a, -lerp(17, 8, q)), (X + 10 + a, -lerp(9, 5, q)), (X + 24 + a, -2), (X + 40 + a, -1)], w * lerp(.55, .3, q), level, 0, 1, lerp(.1, .85, q), seed + k, 1, CLAWS[:level], 0, .6)
+RUN = lambda k: 26 + 8 * (k - 2)                        # how far beyond that foe the run out has come at k
+def whirl(ph, level=2, span=None, torn=0.0, r=30, seed=3, high=15):      # the wind his turn drags round him: an open sheet, its tail low on the turf, its head up at the fist behind him (ph 0 ahead, 90 to us, 180 behind, 270 away). gives (away half, near half)
+    span = span or {1: 130, 2: 175, 3: 215}[level]; g = [ph + 180 - span + span * i / 20 for i in range(21)]; P = [(math.cos(math.radians(a)) * lerp(r, 21, i / 20), lerp(2, -high, (i / 20) ** 1.25) + math.sin(math.radians(a)) * lerp(r, 21, i / 20) * .3) for i, a in enumerate(g)]
+    px = wind(P, {1: 4, 2: 6.5, 3: 8.5}[level], level, 0, 1, torn, seed, 1, CLAWS[:2], 0, .75); far, near_ = {}, {}
+    for p, v in px.items(): i = min(range(21), key=lambda i: (P[i][0] - p[0]) ** 2 + (P[i][1] - p[1]) ** 2); (near_ if math.sin(math.radians(g[i])) > .12 else far)[p] = v
+    return far, near_
+def airbow(stage, level=2, seed=1, shut=0.0, grown=1.0):           # (grown below 1: it is born)  what he draws: the air ahead of him bends to a bow, taller by the stage; its middle at the fist ahead. shut 1: loosed, it springs flat
+    r = (0, 20, 25, 30)[stage]; h = (0, 30, 47, 62)[stage] * grown; return wind(ring(90 - h, 90 + h, r, (22 - r + shut * 5, -18), 1, r), (0, 2.6, 4, 5.5)[stage] * (.4 + .6 * grown) * (.8 + .1 * level), level, .1 * shut, 1 - .1 * shut, .5 * shut, seed, 1, CLAWS[:1], 0, .8)
+def shaft(k, level=2, l=30, w=8, seed=1):               # torn air as a head: its tip at 0, both edges bend back, hollow behind, its tail in rags. k its age
+    def fn(u, v):
+        q = -u / l
+        if q < 0 or q > 1: return
+        h = w * (q + .01) ** .62 + .6; d = abs(v) / h; n = soft(u * .5 + k * 4, v * 1.3 + 20, seed)
+        if d > 1 or d < min(.86, (q - .1) * 1.9) or n < (q - .35) * 1.15: return
+        return AIR[level][0] if d > .72 or q < .22 else AIR[level][1] if d > .4 or level < 3 else AIR[level][2]
+    return whole(shape(fn, 0, (l, w)), 6)
+def clods(k, level=2, seed=3):                          # where he left the ground: clods hop up and fall straight down again. k 0 to 7
+    rnd = random.Random(seed); px = {}
+    for i in range((0, 3, 4, 5)[level]):
+        x = (-9, 6, -2, 11, -15)[i]; top = rnd.uniform(6, 11) * (.8 + .15 * level); t = (k + 1) / 8; y = -4 * top * t * (1 - t)
+        for a, b, c in ((-1, 0, 'u'), (0, 0, 'w'), (1, 0, 'w'), (0, -1, 'g'), (-1, -1, 'g'), (1, -1, 'l' if i % 2 else 'g')) + (((2, 0, 'w'), (0, 1, 'w')) if i % 2 == 0 else ()): px[round(x) + a, round(y) + b - 1] = c
     return px
+SLABS = ((-23, 0, 11, 9, -26), (25, 1, 12, 8, 34), (36, -3, 8, 9, -12), (-34, 3, 9, 5, -58), (-43, -2, 8, 7, 14), (47, 3, 9, 4, 40))
+def slab(x, y, w, h, lean, sink, seed):                 # one torn slab of sod tipped up out of the turf, with its ink: grass on its top edge, its broken face lit, the side away from the light dark
+    px = {}; u, v = UPV(lean); R = w + h
+    for a in range(-R, R + 1):
+        for b in range(-R, 1):
+            up = a * u + b * v; al = -a * v + b * u; e = soft(up * .9 + seed * 9, 4, seed) * 2.6 - 1.3; t = h + soft(al * .8 + 30, seed * 7, seed) * 3.6 - 1.8
+            if not (-w / 2 + e <= al <= w / 2 + e and -4 <= up <= t) or b + sink > 0: continue
+            px[x + a, y + b + round(sink)] = 'g' if up > t - 1.3 else 'l' if up > t - 2.3 else 'w' if al > w * .22 + e or soft(al * 1.2, up * .7 + 60, seed) > .74 else 'u'
+    return ink(px)
+def rift(k, level=3, seed=2, n=None):                   # the turf bursts where he comes down: a few torn slabs of sod tip up to both sides of him, one leaning on another, never before him; clods fly; they sink again. k 0 to 5. with its ink
+    px = {}; n = n or {1: 3, 2: 4, 3: 6}[level]; s = (.4, 0, 0, .25, .5, .75)[k]
+    for i in sorted(range(n), key=lambda i: (SLABS[i][1], -abs(SLABS[i][0]))): x, y, w, h, a = SLABS[i]; px.update(slab(round(x * (.88 + .04 * level)), y - 1, w, h, a * (.5 if k == 0 else 1), s * (h + 5), i + seed))
+    for i in range(n - 1 if k < 4 else 0):
+        x = (-29, 30, -41, 42, 18)[i] * (.7 + .16 * k); y = -(6, 14, 14, 5)[k] - (i * 5 % 7); q = {}
+        for a, b, c in ((0, 0, 'u'), (1, 0, 'w'), (0, 1, 'w'), (1, 1, 'w'), (0, -1, 'g'), (1, -1, 'g')) + (((-1, 0, 'u'), (2, 0, 'w'), (2, -1, 'g')) if i % 2 else ()): q[round(x) + a, round(y) + b] = c
+        px.update(ink(q))
+    return px
+def furrow(l, k, seed=1): return {(-x, y + dy): 'w' if y == 0 else 'u' for dy in (-1, 2) for x in range(round(l)) for y in (0, 1) if soft(x, dy * 3 + y, seed) > .28 + .2 * k}      # his soles were shoved over the grass
 def flat(l, k, level=2, seed=2):                        # over the back of him who flies flat: one sheet from ahead of his head back past his heels, bowed; never out of his end
     return wind([(-l, 2), (-l * .66, -4), (-l * .3, -9), (4, -11), (17, -6)], {1: 3, 2: 7, 3: 10}[level], level, (.6, 0, .1, .3)[k], 1, (0, 0, .4, .75)[k], seed, 1, CLAWS[:1] if level == 1 else CLAWS, 3 if level == 2 else 0)
 def lick(px, at, ang, l, w, tones, curl=0, seed=0):     # one torn tongue: fat a third up, thin at the end, its tip bent; tones light to dark
@@ -70,7 +111,7 @@ def lick(px, at, ang, l, w, tones, curl=0, seed=0):     # one torn tongue: fat a
             if p not in px or tones.find(px[p]) > c: px[p] = tones[c]
     return px
 def burst(k, ang, level=2, size=1.0, seed=2):           # where he lands: it parts to both sides of the blow, long splinters ahead, little behind. k 0 white, 1 peak, 2 hollow, only its ends
-    px = {}; J = {1: ((-60, 11, 2), (-18, 15, 2.4), (22, 14, 2.4), (66, 10, 2), (180, 7, 1.6)), 2: ((-96, 12, 1.9), (-58, 18, 2.4), (-29, 23, 2.6), (-3, 15, 2.2), (24, 24, 2.6), (52, 17, 2.4), (94, 12, 1.9), (170, 9, 1.7), (-150, 8, 1.6)), 3: ((-112, 15, 2.2), (-74, 21, 2.7), (-44, 29, 3), (-16, 19, 2.5), (10, 28, 3), (38, 22, 2.8), (72, 18, 2.4), (118, 13, 2), (165, 11, 2), (-155, 10, 1.8))}[level]; T = {1: 'WWy', 2: 'WWso', 3: 'WWyp'}[level]
+    px = {}; J = {1: ((-60, 11, 2), (-18, 15, 2.4), (22, 14, 2.4), (66, 10, 2), (180, 7, 1.6)), 2: ((-96, 12, 1.9), (-58, 18, 2.4), (-29, 23, 2.6), (-3, 15, 2.2), (24, 24, 2.6), (52, 17, 2.4), (94, 12, 1.9), (170, 9, 1.7), (-150, 8, 1.6)), 3: ((-112, 15, 2.2), (-74, 21, 2.7), (-44, 29, 3), (-16, 19, 2.5), (10, 28, 3), (38, 22, 2.8), (72, 18, 2.4), (118, 13, 2), (165, 11, 2), (-155, 10, 1.8))}[level]; T = {1: 'WWy', 2: 'WWyb', 3: 'WWyp'}[level]
     for i, (a, l, w) in enumerate(J):
         g = a + ang; L = l * size * (.55, 1, 1.12)[k]
         if k < 2: lick(px, (0, 0), g, L, w * size * (1.3, 1, 1)[k], T if k else 'WWW', (-.3 if a < 0 else .3))
@@ -86,22 +127,22 @@ def turf(k, level=2, way=-1, seed=3):                   # his heels leave the gr
         if i % 3 == 1: px.update({(round(x) + p, round(y) + q): 'w' if q > 0 else 'u' if p < 1 else 'g' for p in (-1, 0, 1, 2) for q in (-1, 0, 1) if not (abs(p - .5) > 1 and q)})
         else: stick(px, x, y, way * (90 - math.degrees(a)) + rnd.uniform(-30, 30) + k * 25, 6 if k < 3 else 4, 'lg' if i % 2 and level == 1 else 'gg' if i % 2 else STRAW[level])
     return px
-def dent(k=1, l=17, seed=5):                            # where he fell: the turf is pressed open along him, torn to its ends
+def dent(k=1, l=17, seed=5):                            # where he fell: the turf is trodden open, flat: torn patches of brown and of dark grass, a ragged edge, never a hole
     px = {}; L = l * (.6, 1, 1)[k]
-    for x in range(-round(L) - 4, round(L) + 5):
-        for y in range(-7, 8):
-            d = math.hypot(x / L, y / 4.2) + (soft(x * .8 + seed, y * 1.4, seed) - .5) * .7
-            if d < 1 and not (k == 2 and soft(x + 5, y, 4) < .5): px[x, y] = 'k' if d < .4 and k < 2 else 'w' if d < .72 else 'u' if y > 0 else 'g'
+    for x in range(-round(L) - 5, round(L) + 6):
+        for y in range(-6, 7):
+            d = math.hypot(x / L, y / 3.4) + (soft(x * .7 + seed, y * 1.5, seed) - .5) * 1.15; m = soft(x * .55 + 40, y * 1.3 + 9, seed + 1)
+            if d < 1 and m > (.2, .2, .45)[k]: px[x, y] = 'g' if d > .66 or m > .74 else 'w' if m > .52 else 'u'
     return px
 def combed(ph0, ph1, r=25, level=2, seed=6):            # the grass his wind has laid down: short strokes along the way he turned, two tones, with gaps
     px = {}; rnd = random.Random(seed)
     for i in range(int(abs(ph1 - ph0) / 7)):
-        a = math.radians(ph0 + (ph1 - ph0) * rnd.random()); q = r * rnd.uniform(.62, 1.1); x, y = math.cos(a) * q, math.sin(a) * q * .42; g = math.degrees(math.atan2(-math.sin(a), -math.cos(a) * .42)); stick(px, x, y, g, 5, 'gg' if i % 3 else ('sg', 'sg', 'yg')[level - 1])
+        a = math.radians(ph0 + (ph1 - ph0) * rnd.random()); q = r * rnd.uniform(.62, 1.1); x, y = math.cos(a) * q, math.sin(a) * q * .42; g = math.degrees(math.atan2(-math.sin(a), -math.cos(a) * .42)); stick(px, x, y, g, 5, 'gg' if i % 3 else ('ug', 'ug', 'yg')[level - 1])
     return px
 def motes(level, t=0, seed=4):                          # what is in the air round him while he only stands: 1 a few short bits of chaff low at his feet, 2 long straws that turn, 3 no straw: scraps of torn wind behind him
     px = {}; rnd = random.Random(seed)
     if level == 1: [stick(px, x, y - (t * .3 + i * 3) % 9, 60 + i * 50 + t * 6, 3, 'so') for i, (x, y) in enumerate(((-14, -1), (13, -2), (4, -1)))]
     if level == 2: [stick(px, x + 2 * math.sin(t * .15 + i), y - (t * .4 + i * 5) % 9, 20 + i * 65 + t * 8, 7, 'su') for i, (x, y) in enumerate(((-21, -3), (20, -1), (-25, -14), (27, -8)))]
     if level == 3:
-        for i, (x, y) in enumerate(((-28, -30), (-30, -8), (19, -2))): x -= (t * .5 + i * 4) % 8; px.update(wind([(x, y + 1), (x + 5, y - 1), (x + 10, y + 1), (x + 15, y - 1)], 3.4, 3, seed=i + 2, claws=CLAWS[:1]))
+        k = t % 40; px.update(wind([(-34 - k * .4, -9), (-26 - k * .4, -13), (-17 - k * .4, -12), (-9 - k * .4, -16)], 5, 3, .0 if k > 5 else .5, 1, max(0, k - 8) / 26, 5, 1, CLAWS[:2]))
     return px

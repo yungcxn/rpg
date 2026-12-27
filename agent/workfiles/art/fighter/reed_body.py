@@ -38,7 +38,7 @@ class Body(Man):
             j = max(0, min(n, round(t * n))); u = UP(A[j]); e = (t - j / n) * p.long; return S[j][0] + u[0] * e - u[1] * o, S[j][1] + u[1] * e + u[0] * o
         s.on_spine = on; s.shoulder = [on(.62, -3 * side), on(.62, 3 * side)]; s.hip = [on(0, -2.5 * side), on(0, 2.5 * side)]
         s.handat = [reach(s.shoulder[i], q, ARM) for i, q in enumerate((p.near, p.far))]; s.footat = [reach(s.hip[i], p.feet[i], LEG) for i in (0, 1)]
-        s.elbow = [p.elbow[i] if isinstance(p.elbow[i], tuple) else joint(s.shoulder[i], s.handat[i], *((6.6, 7.6) if math.dist(s.shoulder[i], s.handat[i]) < 13.5 else (7.6, 8.8)), p.elbow[i]) for i in (0, 1)]
+        s.elbow = [p.elbow[i] if isinstance(p.elbow[i], tuple) and math.dist(p.elbow[i], s.shoulder[i]) < 13 and math.dist(p.elbow[i], s.handat[i]) < 13.5 else joint(s.shoulder[i], s.handat[i], *((6.6, 7.6) if math.dist(s.shoulder[i], s.handat[i]) < 13.5 else (7.6, 8.8)), 1 if isinstance(p.elbow[i], tuple) else p.elbow[i]) for i in (0, 1)]
         s.kneeat = [p.knee[i] if isinstance(p.knee[i], tuple) else joint(s.hip[i], (s.footat[i][0], s.footat[i][1] - (1.5 if s.footat[i][1] > -2.5 else 0)), *(lambda d: (3.6, 3.9) if d <= 7.4 else (d * .52, d * .55) if d > 11 else (5.5, 6))(math.dist(s.hip[i], s.footat[i])), p.knee[i]) for i in (0, 1)]
         N = s.neck = on(1, 0); N = (N[0] + p.head[0], N[1] + p.head[1]); hd = lambda q: (lambda a: (a[0] + N[0], a[1] + N[1]))(rot2((q[0], q[1] + 12), p.look))
         s.head, s.crown, s.knot = hd((1, -16)), hd((0, -25)), hd((KNOT[0] * side, KNOT[1])); s.chest, s.belt = on(.6, 0), on(0, 0); s.tf = hd

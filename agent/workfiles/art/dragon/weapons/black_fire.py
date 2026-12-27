@@ -19,29 +19,39 @@ def row(q, R, t, off=0):                            # R: (x, y, way, long, wide,
     for i, (x, y, way, long, wide, bend) in enumerate(R): i += off; long > 2 and flame(q, x, y, way, long, wide, t * (4, 6, 5)[i % 3] / 128 + i * .381 + .13 * (i // 3), bend, 24, i)
 def cut(px, small=5): return crumbs(px, small)
 def pulled(px, X, Y, k, seed=0):
-    """all of it is drawn to X Y, in strands: some go first; k 0..1"""
-    if k <= 0: return px
-    o = {}
-    for (x, y), v in px.items():
-        a = math.atan2((y - Y) * 1.6, x - X); far = math.hypot(x - X, y - Y); m = min(1, max(0, k * 1.75 - .75 * noise2(int(a * 5), 3, seed) * (.4 + min(1, far / 30) * .6))); m = m * m * (3 - 2 * m)
-        if m < .97: o[fl(lerp(x, X, m)), fl(lerp(y, Y, m))] = v
-    return cut(o, 3)
+    """all of it runs into X Y: what is near goes first, the rest is drawn out behind it into a few bent tongues, thin end at the point; k 0..1"""
+    if k <= 0 or not px: return px
+    if k > .97: return {}
+    P = np.array(list(px)); V = np.array(list(px.values())); x0, y0 = P.min(0) - 1; x1, y1 = P.max(0) + 2; x0, y0, x1, y1 = min(x0, fl(X) - 3), min(y0, fl(Y) - 3), max(x1, fl(X) + 4), max(y1, fl(Y) + 4); src = np.full((y1 - y0, x1 - x0), '', '<U1'); src[P[:, 1] - y0, P[:, 0] - x0] = V
+    R = float(np.hypot(P[:, 0] - X, P[:, 1] - Y).max()) + 1; r = np.linspace(0, R, 200); k = k ** 1.35; m = np.clip(k * 1.45 - .45 * r / R, 0, 1); m = m * m * (3 - 2 * m); g = np.maximum.accumulate(r * (1 - m)) + r * 1e-6
+    gx, gy = np.meshgrid(np.arange(x0, x1), np.arange(y0, y1)); d = np.hypot(gx - X, gy - Y); a = np.arctan2(gy - Y, gx - X) - 1.7 * k * (1 - np.clip(d / R, 0, 1)) * (1 if seed % 2 else -1)
+    C = np.array([math.tau * (i + .5 * rnd(i, seed + 3)) / 5 for i in range(5)]); off_ = (a[..., None] - C + math.pi) % math.tau - math.pi; n = np.abs(off_).argmin(-1); w = np.take_along_axis(off_, n[..., None], -1)[..., 0]; a = C[n] + w * (1 + .9 * k); s = np.interp(d, g, r)
+    sx, sy = np.floor(X + s * np.cos(a) + .5).astype(int) - x0, np.floor(Y + s * np.sin(a) + .5).astype(int) - y0; ok = (sx >= 0) & (sy >= 0) & (sx < x1 - x0) & (sy < y1 - y0) & (d <= g[-1]) & (np.abs(w) * (1 + .9 * k) < .8); o = {(int(gx[j, i]), int(gy[j, i])): str(src[sy[j, i], sx[j, i]]) for j, i in zip(*np.nonzero(ok)) if src[sy[j, i], sx[j, i]]}
+    return cut({(x, y): 'W' if ((x, y - 1) not in o or (x - 1, y) not in o) and noise2(x // 2, y // 2, 3) > .25 else 'k' if v == 'W' else v for (x, y), v in o.items()}, 4)
 class Worn:
     """it on a foe: behind him tall licks off his back that lean one way, before him two low ones at the feet; grow, pull 0..1 to point, way 1: leans to the right"""
     def __init__(s, c, e, L, size=1., way=1): s.c, s.e, s.L, s.size, s.way, s.grow, s.pull, s.on, s.seed, s.t0 = c, e, L, size, way, 0., 0., True, int(e.x) % 7, c.t; c.each.append(s.draw)
+    more = 0                                        # on a big one: how many of his parts beside the first it has climbed to (the heavy held)
     @property
-    def point(s): return s.e.x, s.e.y - s.e.high * 1.35 - 11
+    def point(s): return s.points()[0]
+    def points(s): e = s.e; return [(e.x, e.y - e.high * 1.35 - 11)] if not e.big else [(e.x + s.way * (3, 1, 2)[p], e.y - (8, 17, 34)[p]) for p in s.parts()]
+    def parts(s): b = getattr(s.e, 'burnt', 0); return range(min(b, 2), min(2, b + math.ceil(s.more - .01)) + 1)
     def draw(s, sc, t):
         e = s.e
         if not s.on or e.hidden or s.grow <= .05: return
-        w = e.w * .9; h = e.high ** .7 * 2.05; g = s.grow * s.size; T = t - s.t0; Z = 1 + .2 * (s.L - 2); f = s.way; X, Y = s.point
-        A = ((.10, .55, 3.2, .50, 12), (-.55, .4, 2.2, .44, 16), (.70, .35, 1.9, .42, 10), (-1.1, 0, 1.2, .34, 20), (1.15, 0, 1.0, .32, 8)); B = ((-1.05, 0, .8, .26, 12), (.95, 0, .9, .28, 10))
-        for n, (R, z) in enumerate(((A, -.6), (B, 1.2))):
-            q = Sheet()
-            for i, (a, up, ln, wd, bow) in enumerate(R):
-                beat = 1 + .16 * math.sin(T * (.13, .17, .11, .19, .15)[i] + i * 2.1 + s.seed); x, y = e.x + a * w * f, e.y + 1 - up * h * min(1, g) - e.lift; plume(q, x, y, wd * h * min(1.1, .4 + .7 * g), ln * h * g * Z * beat, T * .8, i * 1.3 + s.seed, bend=f * bow, wave=24)
-                if n == 0 and i < 3: u = (T * .031 + i * .37) % 1; v = math.radians(-90 + f * (bow * 1.6 + 14)); d = ln * h * g * Z * (.86 + .62 * u); flame(q, x + math.cos(v) * d, y + math.sin(v) * d, math.degrees(v), 7 * g * (1 - u) ** .5, 1.9 * (1 - u) ** .6, .3, 20 * f, 20, i)
-            o = folds(q.black(T, 'W', .34), T); o = {p: 'n' if v == 'W' and n else v for p, v in o.items()}; lay(sc, cut(pulled(o, X, Y, s.pull, i)), e.y + n, z, True)
+        w = e.w * .9; h = e.high ** .7 * 2.05; T = t - s.t0; Z = 1 + .2 * (s.L - 2); f = s.way
+        A = ((.10, .55, 3.2, .50, 12), (-.55, .4, 2.2, .44, 16), (.70, .35, 1.9, .42, 10), (-1.1, 0, 1.2, .34, 20), (1.15, 0, 1.0, .32, 8)); B = ((-1.05, 0, .52, .20, 14), (.95, 0, .62, .21, 12)); S_ = [(A, B, *s.point, s.grow * s.size)]
+        if e.big:                                   # legs: low, round his shins. belly: out of both his sides. head: a torch, high
+            G = s.size * min(s.grow, 1.35); S_ = [((((-.95, 0, 1.25, .34, 6), (1.0, 0, 1.05, .32, 14), (-.35, 0, 1.5, .36, 8), (.45, 0, 1.35, .34, 10)), ((-.72, 0, .62, .24, 10), (.62, 0, .80, .26, 12), (-.02, -.06, .50, .20, 12))), (((-.75, .75, 1.55, .36, -10), (.75, .7, 1.75, .38, 22), (-.3, .9, 1.9, .36, 4), (.35, .9, 2.1, .38, 12)), ((-.90, .72, .66, .24, -14), (.80, .66, .78, .25, 26))), (((.05, 1.55, 3.0, .50, 10), (-.5, 1.5, 1.9, .40, 4), (.55, 1.45, 2.1, .42, 18), (-.85, 1.3, 1.1, .3, -8), (.95, 1.25, 1.2, .3, 26)), ()))[p] + (*q, G * (1 if not i else min(1, max(0, s.more - i + 1)))) for i, (p, q) in enumerate(zip(s.parts(), s.points()))]
+        for A, B, X, Y, g in S_:
+            if g <= .05: continue
+            for n, (R, z) in enumerate(((A, -.6), (B, 1.2))):
+                if not R: continue
+                q = Sheet()
+                for i, (a, up, ln, wd, bow) in enumerate(R):
+                    beat = 1 + .16 * math.sin(T * (.13, .17, .11, .19, .15)[i] + i * 2.1 + s.seed); x, y = e.x + a * w * f, e.y + 1 - up * h * min(1, g) - e.lift; plume(q, x, y, wd * h * min(1.1, .4 + .7 * g), ln * h * g * Z * beat, T * .8, i * 1.3 + s.seed, bend=f * bow, wave=24)
+                    if n == 0 and i < 3: u = (T * .031 + i * .37) % 1; v = math.radians(-90 + f * (bow * 1.6 + 14)); d = ln * h * g * Z * (.86 + .62 * u); flame(q, x + math.cos(v) * d, y + math.sin(v) * d, math.degrees(v), 7 * g * (1 - u) ** .5, 1.9 * (1 - u) ** .6, .3, 20 * f, 20, i)
+                o = folds(q.black(T, 'W', .34), T); o = {p: 'n' if v == 'W' and n and not e.big else v for p, v in o.items()}; lay(sc, cut(pulled(o, X, Y, s.pull, i), 5), e.y + n, z, True)
 class Pool(Black):
     """it on the grass; pull 0..1: drawn to point"""
     pull = 0.
@@ -61,7 +71,7 @@ class Catch:                                        # what would be laid, in vie
     def __init__(s, got): s.got = got
     def flat(s, *a): pass
     def put(s, cell, x, y, lift=0, shadow=False, z=0): s.got.update({(a + fl(x), b + fl(y)): v for (a, b), v in cell.px.items()})
-def ash(c, x, y, rx, L, life=42, n=9):
+def ash(c, x, y, rx, L, life=37, n=9):
     """the grass the ring went over: it lies flat, away from the middle, grey, torn at its rim; it comes back from the rim in"""
     t0 = c.t; seed = int(x * 3 + y) % 97; c.until = max(getattr(c, 'until', 0), t0 + life); px = {}; ry = rx * .42
     for a in range(-fl(rx) - 2, fl(rx) + 3):
@@ -109,43 +119,46 @@ def plume(q, x, y, w, h, k, seed, lo=0., tear=0., bend=8., heart=None, core=0., 
         if s < lo or tear > .15 and nz(np.array(px * .24 + seed * 4), np.array(py * .15 + k * .25)) < tear * .66: continue
         v = (s - lo) / (1.001 - lo); r = w * (1 - .35 * tear) * (1 - v) ** .62 * (.80 + 1.25 * v * (1 - v)) * (1 if not lo else min(1, .12 + v * 1.7)); q.ball(px, py, max(.9, r), 1 - .45 * s, .5)
         if heart is not None and s < core: heart.ball(px, py - 1, max(.8, r * .52 * (1 - s / core) ** .5), 1, .4)
-def burst(c, x, y, high, L, wide=11, low=None, seed=0):
-    """at the point on the ground x y: white, then black straight up to high px, held 3 frames, then it tears off its feet and goes up; ring and grey grass; low: at 3 a small fire stays"""
+def burst(c, x, y, high, L, wide=11, low=None, seed=0, up=0, clean=False):
+    """at the point on the ground x y: white, then black straight up to high px, held 3 frames, then it tears off its feet and goes up; ring and grey grass; low: at 3 a small fire stays; clean: in a crowd, one mass, a rim, one heart, no lines in it"""
     t0 = c.t; sd = seed + int(x) % 13; H = high * (1.45, 1.75, 2.05)[L - 1]; rx = wide * (2.0, 2.5, 2.9)[L - 1]; END = 19 + 3 * L
     BACK = ((0, 1, .60), (-.62, .60, .44), (.60, .74, .46), (1.02, .38, .34))[:2 + L if L < 3 else 4]; FRONT = ((-.80, .46, .27), (.70, .38, .25), (-.15, .26, .24))[:1 + (L > 1) + (L > 2)]
     def d(sc, t):
         k = t - t0
-        if k == 0: ring(c, x, y, rx, L, 11, sd); ash(c, x, y, rx, L)
+        if k == 0: up or ring(c, x, y, rx, L, 11, sd); ash(c, x, y, rx * (1 if not up else .75), L)
         if k >= END: return
         grow = (.70, 1.12, 1.10, 1.05, 1)[min(4, k)]; out = max(0, (k - 5) / (END - 5)); lift = H * .55 * out ** 1.5
         for n, (R, z) in enumerate(((BACK, -.7), (FRONT, 1.4))):
             q = Sheet(); hot = Sheet()
             for i, (a, h, w) in enumerate(R):
                 if k == 0 and i and not n: continue
-                late = max(0, out - .08 * i); plume(q, x + a * wide * (.75 + .25 * min(1, k / 2)), y + 1 - lift * (1 - .35 * n) * (.7 + .5 * rnd(i, sd)), wide * w * (.75 if k == 0 else 1), H * h * grow, k, sd + i * .9 + n * 2, min(.9, late * 1.15), late ** 1.3, 6 + (10 + 14 * n) * a, hot if not n and k < 5 else None, (1, .64, .46, .28, .15)[min(4, k)] * (1 if not i else .6))
+                late = max(0, out - .08 * i); plume(q, x + a * wide * (.75 + .25 * min(1, k / 2)), y + 1 - up - lift * (1 - .35 * n) * (.7 + .5 * rnd(i, sd)), wide * w * (.75 if k == 0 else 1), H * h * grow, k, sd + i * .9 + n * 2, min(.9, late * 1.15), late ** 1.3, 6 + (10 + 14 * n) * a, hot if not n and k < 5 and not (clean and i) else None, (1, .64, .46, .28, .15)[min(4, k)] * (1 if not i else .6))
             o = folds(cut(q.black(k, 'W', .30 if k < 7 else .46), 7), k)
-            if n: o = {(a, b): v if v != 'W' or y - b > H * .13 or out > .3 else 'k' if b % 3 else 'n' for (a, b), v in o.items()}
+            if n: o = {(a, b): v if v != 'W' or y - up - b > H * .13 or out > .3 else 'k' if b % 3 else 'n' for (a, b), v in o.items()}
+            if clean: o = {(a, b): v if v != 'W' or (a - 1, b) not in o or (a + 1, b) not in o or (a, b - 1) not in o else 'k' for (a, b), v in o.items()}
             if k < 5: G = hot.H; o.update({(a, b): 'W' if G[b + hot.B, a + hot.B] > (.62 if k else .3) else 'y' for a, b in o if G[b + hot.B, a + hot.B] > 0})
             elif out > .5: o = {p: 'n' if v == 'k' and noise2(p[0] // 2, p[1] // 3, k // 3) < out * .7 else 'y' if v == 'W' and out > .65 else v for p, v in o.items()}
             lay(sc, o, y + n, z, True)
         if k == 1:
             c.jolt = max(c.jolt, 2 + L)
-            for i in range(3 + 2 * L): Fly(c, x + (rnd(i, sd) - .5) * wide * 1.4, y + (rnd(i, 4) - .4) * 7, high * .8, (rnd(i, sd + 7) - .5) * 3.8, (rnd(i, sd + 8) - .4) * .9, 2.8 + 2.4 * rnd(i, sd + 9) + .3 * L, i + sd)
+            for i in range(3 + 2 * L): Fly(c, x + (rnd(i, sd) - .5) * wide * 1.4, y + (rnd(i, 4) - .4) * 7, high * .8 + up, (rnd(i, sd + 7) - .5) * 3.8, (rnd(i, sd + 8) - .4) * .9, 2.8 + 2.4 * rnd(i, sd + 9) + .3 * L, i + sd, 3 + i * 5 % 7)
         if k == 7 and L == 3 and low: Low(c, x, y, L, low)
     c.each.append(d)
 class Low:                                          # 3: what stays: a low fire of its own, once
     def __init__(s, c, x, y, L, life=46): s.x, s.y, s.t0, s.c, s.life, s.pull, s.on, s.point = x, y, c.t, c, life, 0., True, (x, y - 8); c.each.append(s.draw)
     def draw(s, sc, t):
         k = t - s.t0; g = min(1, k / 9) * min(1, max(0, (s.life - k) / 14)); grow = lambda a: min(1, max(0, k - abs(a) * .8) / 8) * g
+        if k >= s.life: s.on = False                # burnt down: no heavy finds it any more
         if g <= 0 or not s.on: return
         q = Sheet(); row(q, [(s.x + a, s.y + b, -84, ln * grow(a), wd * min(1, .4 + grow(a)), 32) for a, b, ln, wd in ((-10, 0, 14, 3.2), (-5, -1, 23, 4.2), (1, 0, 18, 4), (6, -1, 21, 3.8), (11, 0, 11, 2.8))], k * 1.6); lay(sc, cut(pulled(q.black(k, 'W', .34), *s.point, s.pull)), s.y, -.8, True)
-def point(c, x, y, L, n, gy=None, before=5, high=30):
-    """the white point: a crooked splinter of snow, no skin round it; it trembles, gets smaller; on its last 2 frames a hair of light stands over it. the grass lies toward it. n frames"""
-    t0 = c.t; rx = 9 + 4 * L; gy = gy or y + 14; N = 9 + 3 * L; B = [(math.tau * i / N + rnd(i, 3), .5 + .5 * rnd(i, 4)) for i in range(N)]; BIG = {(0, -2), (0, -1), (1, -1), (-1, 0), (0, 0), (1, 0), (0, 1), (-1, 1), (0, 2)}; MID = {(0, -1), (0, 0), (1, 0), (0, 1)}; END = {(0, 0), (1, 0), (0, 1), (1, 1)}
+def point(c, x, y, L, n, gy=None, before=10, high=30):
+    """the white point: a crooked splinter of snow, no skin round it; it grows as the fire runs into it, then trembles, gets smaller; on its last 2 frames a hair of light stands over it. the grass lies toward it. n frames"""
+    t0 = c.t; rx = 9 + 4 * L; gy = gy or y + 14; N = 9 + 3 * L; B = [(math.tau * i / N + rnd(i, 3), .5 + .5 * rnd(i, 4)) for i in range(N)]
+    SIZE = [{(a, b - len(R) // 2) for b, (p, q) in enumerate(R) for a in range(p, q + 1)} for R in (((0, 0), (0, 1), (0, 1), (0, 0)), ((0, 0), (0, 1), (-1, 1), (0, 1), (-1, 0), (0, 0)), ((1, 1), (0, 1), (0, 2), (-1, 1), (-2, 1), (-1, 0), (-1, 0), (0, 0)), ((1, 1), (1, 1), (0, 1), (0, 3), (-1, 2), (-1, 1), (-2, 1), (-3, 1), (-2, 0), (-1, 0), (-1, 0), (-1, -1), (-1, -1)))]
     def d(sc, t):
         k = t - t0
         if k >= n: return
-        g = min(1, (k + 1) / before); left = n - 1 - k; o = {q: 'W' for q in (BIG if left > 3 and g > .5 else MID)} if left > 1 else {(0, -j): 'W' for j in range(-2, fl(high * (.35 if left else .8)))}
+        g = min(1, (k + 1) / before); left = n - 1 - k; o = {q: 'W' for q in SIZE[(0 if g < .35 else 1 if g < .6 else 2 if g < .8 else 3) if k <= before else 2 if left > 5 else 1]} if left > 1 else {(0, -j): 'W' for j in range(-2, fl(high * (.35 if left else .8)))}
         if k % 2 and left > 1: o = {(-a, b): v for (a, b), v in o.items()}
         sc.put(Cell(ink(o), True), x, gy, lift=gy - y, shadow=False, z=3); f = {}
         for v, u in B:                              # the grass leans in
@@ -153,18 +166,25 @@ def point(c, x, y, L, n, gy=None, before=5, high=30):
             for j in range(fl(3 * g) + 1): f[fl(a - math.cos(v) * j), fl(b - math.sin(v) * j * .5)] = 'g' if j < 3 else 'W'
         sc.flat(Cell(f), x, gy)
     c.each.append(d)
-def gather(c, W, L, n=7, beat=5):
+def gather(c, W, L, n=10, beat=5):
     """W: Worn, Pool, Low .. all of them at once: drawn in n frames to their white points, a beat of nothing, then they go off. a script; the burst is on its last frame"""
     for w in W: X, Y = w.point; point(c, X, Y, L, n + beat, getattr(getattr(w, 'e', None), 'y', None), n)
     for i in range(n):
-        for w in W: w.pull = EASE['into']((i + 1) / n) ** .7
+        for w in W: w.pull = (i + 1) / n
         yield
     for w in W: w.on = False
     yield from wait(beat)
-def off(c, w, L, low=None, size=1.):                # one of them goes off
+def sooty(e):                                       # what has gone off on a big one stays black on him: legs, then belly
+    e.burnt = 0; own = e.cell
+    def cell(): q = own(); top = (1, -9, -20, -99)[e.burnt]; return Cell({(x, y): {'o': 'w', 'w': 'n', 's': 'w', 'e': 'w', 'y': 'b', 'b': 'n', 'u': 'n'}.get(v, v) if y > top + 2 * noise2(x, 3, 5) else v for (x, y), v in q.px.items()}, q.glow)
+    e.cell = cell
+def off(c, w, L, low=None, size=1., clean=False):     # one of them goes off. a big one: his legs, his belly, his head, each its own
     e = getattr(w, 'e', None)
-    if e: burst(c, e.x, e.y, (26 if not e.big else 38) * size, L, e.w * 1.15 * size ** .5, low); e.hit(0, 0, (2.2, 2.9, 3.6)[L - 1], 20, scrap=False)
-    else: x, y = w.point; burst(c, x, y + 9, 24 * size, L, (11, 13, 15)[L - 1] * size ** .5, low)
+    if e and e.big:
+        if not hasattr(e, 'burnt'): sooty(e)
+        p = min(2, e.burnt); burst(c, e.x, e.y, (23, 27, 38)[p] * size, L, (15, 13, 14)[p] * size ** .5, low, up=(0, 8, 17)[p], clean=clean); e.burnt += 1; e.hit((e.f * -1.6), 0, 0, 26, scrap=False)
+    elif e: burst(c, e.x, e.y, 26 * size, L, e.w * 1.15 * size ** .5, low, clean=clean); e.hit(0, 0, (2.2, 2.9, 3.6)[L - 1], 20, scrap=False)
+    else: x, y = w.point; burst(c, x, y + 9, 24 * size, L, (11, 13, 15)[L - 1] * size ** .5, low, clean=clean)
 class Breath:
     """what comes out of his jaws: one thick black shape from his mouth to a spot on the ground; swept, it is a sheet with a front and a torn hind end. to(x, y) every frame, off() ends it"""
     def __init__(s, me, L, thick=8., spread=1.): s.spread = spread; s.me, s.L, s.thick, s.T, s.end, s.t0 = me, L, thick, [], None, me.c.t; me.c.each.append(s.draw)

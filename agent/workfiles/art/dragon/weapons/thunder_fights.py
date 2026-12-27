@@ -1,7 +1,7 @@
 # thunder_fights.py: count (three lights, then the heavy begins at its third stage), big, fight, rule: clips of thunder.py
 from thunder_play import *
 def count(L):
-    c, me, k = set_up(L, 90, 80); A, B, D, S = foe(c, 132, 82), foe(c, 46, 78), foe(c, 152, 77), foe(c, 184, 104); d = Dusk(c); n = min(3, L + 1)
+    c, me, k = set_up(L, 90, 80); A, B, D, S = foe(c, 132, 82), foe(c, 46, 78), foe(c, 152, 77), foe(c, 188, 111); d = Dusk(c); n = min(3, L + 1)
     def g():
         yield from enter(c, A, B, D, S, n=26); A.way = B.way = D.way = S.way = None
         strip.stick(1); strip.tap('light'); strip.say('a blow that meets one lights a rib'); yield from shoulder(c, me); strip.tap('light'); strip.say('two are lit'); yield from hip(c, me)
@@ -34,8 +34,8 @@ def fight(L):
         for f in (A, B, C_, E, F): f.way = None
         strip.stick(1); strip.say('from both sides'); strip.tap('light'); yield from shoulder(c, me); strip.tap('light'); yield from hip(c, me)
         for f in (E, F): f.way = lambda: (me.x, 81); f.speed = 1.
-        strip.press('light', 3); strip.say('the ring keeps them off'); yield from ring(c, me, (A, B, C_, E), 3, (4, 12, 8), False); strip.stick()
-        yield from back_(me, 6); N = foe(c, -14, 82); N.way = lambda: (me.x - 30, 82); N.speed = 3.4; strip.say('one gets to him from behind')
+        strip.press('light', 3); strip.say('the ring keeps them off'); yield from ring(c, me, (A, B, C_, E), 3, (4, 8, 5), False); strip.stick()
+        yield from back_(me, 5); N = foe(c, -14, 82); N.way = lambda: (me.x - 30, 82); N.speed = 3.4; strip.say('one gets to him from behind')
         for _ in range(40):
             if me.x - N.x < 36: break
             yield
@@ -44,12 +44,12 @@ def fight(L):
         for f in P: f.way = lambda f=f: (me.x + (34 if f.x > me.x else -34), f.y); f.speed = 1.9
         strip.stick(-1); me.dir = 'left'; strip.say('he turns on it'); strip.tap('light'); yield from breast(c, me); yield from back_(me, 6, -4)
         strip.press('heavy', 3); strip.say('all ribs lit: the whole storm at once'); G = foe(c, -26, 82, True); G.way = lambda: (me.x - 46, 83); G.speed = 2.; w = yield from begins(c, me, d, 1.); yield from stages(c, me, d, w, 3, (0, 0, 30)); yield from great(c, me, d, w, False)
-        strip.stick(); strip.say('nobody is left'); clears(c, d, w); G.hidden or (setattr(G, 'grip', None), G.wreck(2.6, 20, 1)); yield from wait(3); yield from back_(me, 8); strip.stick(1); me.dir = 'right'; yield from me.stand(4); strip.stick()
+        strip.stick(); strip.say('nobody is left'); clears(c, d, w); G.hidden or (setattr(G, 'grip', None), G.wreck(2.6, 20, 1)); yield from wait(3); yield from back_(me, 8); strip.stick(1); me.dir = 'right'; yield from me.stand(3); strip.stick()
     return film(c, g(), 330)
 def rule(L):
     c, me, k = set_up(L, 92, 80); A = foe(c, 136, 82); d = Dusk(c)
     def g():
         yield from enter(c, A, n=16); A.way = None; strip.tap('light'); strip.say('it meets one: a rib is lit'); yield from shoulder(c, me); yield from back_(me, 9, -6); A.way = lambda: (134, 82); A.speed = 1.6; yield from me.stand(6)
-        strip.press('heavy', 3); strip.say('that is one step of the storm'); w = yield from begins(c, me, d, .8); yield from stages(c, me, d, w, 2, (0, 9, 9)); yield from great(c, me, d, w, False); clears(c, d, w, 9); yield from wait(3); yield from back_(me, 10, -4)
+        strip.press('heavy', 3); strip.say('that is one step of the storm'); w = yield from begins(c, me, d, .8); yield from stages(c, me, d, w, 2, (0, 9, 9)); yield from great(c, me, d, w, False); clears(c, d, w, 14); yield from wait(3); yield from back_(me, 10, -4)
         strip.tap('light'); strip.say('nobody there: no rib'); yield from shoulder(c, me); yield from back_(me, 8, -7)
     return film(c, g(), 170)

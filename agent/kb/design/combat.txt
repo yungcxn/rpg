@@ -113,6 +113,9 @@ statuses (the user 2026-12-07, q and a; none built yet):
   foe and nothing on the ground. Clawed (the same day): 5 stacks, at the fifth one hit by itself,
   back to 0 (forms.txt werewolf weapons). Fear adds up with no cap in time: a big foe hit again in
   time stays frozen for good.
+- two sizes of foe, big and heavy or not (the user 2026-12-27, asked if a middle one rides the Moon
+  Sword's tide half as far: "no need to be so complex"): what lifts, drags, carries or throws asks
+  only that, never a third class or a share in between.
 - weaknesses per mob (the collie, the grazer...), not only per type, each with a reason from
   what the mob is (a sealed shell: no poison; conductive: weak to charge); immune, normal or weak.
 - slowness first (moon sword, max 2, mist look); poison (scythe, max 3): health drains steadily

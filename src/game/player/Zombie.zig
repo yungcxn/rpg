@@ -4,6 +4,7 @@ const std = @import("std");
 const combat = @import("../fight/combat.zig");
 const fight_form_zombie = @import("../fight/form/zombie.zig");
 const driven = @import("../fight/form/zombie/driven.zig");
+const fight_form_zombie_telly = @import("../fight/form/zombie/telly.zig");
 const ZombieDoor = @import("ZombieDoor.zig");
 
 held: fight_form_zombie.Held = .{},
@@ -28,6 +29,12 @@ door: ZombieDoor = .{},
 heap: u2 = 0,
 /// it was dug where no grass grows
 heap_bare: bool = false,
+/// how much of the screen's cable he let out, a swing more each
+cable: u2 = 1,
+/// its last swing ended behind him
+swung_back: bool = false,
+/// where a blow left the screen as he stands again
+left: fight_form_zombie_telly.Left = .carried,
 
 const Zombie = @This();
 

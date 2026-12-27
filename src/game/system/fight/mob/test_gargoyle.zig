@@ -230,7 +230,8 @@ test "led about a set by a player who runs round it he never sticks in a statue 
 fn wields(game: *Game, fighter: combat.Weapon) void {
     const player = &game.player;
     const of_forms = .{
-        .{ .vampire, "sets" }, .{ .pirate, "hats" }, .{ .wolf, "beast" }, .{ .alien, "alien" },
+        .{ .vampire, "sets" },  .{ .pirate, "hats" }, .{ .wolf, "beast" }, .{ .alien, "alien" },
+        .{ .zombie, "zombie" },
     };
     inline for (of_forms) |of| {
         const held = if (@hasField(@FieldType(Player, of[1]), "held"))

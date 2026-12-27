@@ -15,4 +15,4 @@ def shape_up(c, me): yield from down(c, me, 5, 6); yield from swim(c, me, 26, 6)
 SCENES = {k: one(v) for k, v in dict(shape_down=shape_down, shape_run=shape_run, shape_up=shape_up).items()}
 LEVELS = {k: (1, 2, 3) for k in SCENES}
 from pour_play import *
-SCENES.update(light_b=light_b, heavy_b=heavy_b, big_b=big_b); LEVELS.update(big_b=(2,), light_b=(1, 2, 3), heavy_b=(1, 2, 3))
+SCENES.update(light_b=light_b, heavy_b=heavy_b, big_b=big_b, fight_b=fight_b, rule_b=rule_b); LEVELS.update(big_b=(2,), fight_b=(3,), rule_b=(1,), light_b=(1, 2, 3), heavy_b=(1, 2, 3))

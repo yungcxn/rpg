@@ -5,12 +5,12 @@ from magma_look import Foe as Foe_
 from magma_play import film, opened, burn, dead, fixed, toward, P, scraps, fade, come, only, home
 from dusk import Dusk
 from types import SimpleNamespace
-import arena
+import arena, back
 SIZE = {1: .74, 2: 1., 3: 1.1}
 DOOR = dict(near=(-128, 13, -78, 14, -150, 31, -180, 30, -208, 25), far=(-58, 14, -66, 16, -52, 31, -18, 30, 16, 25))       # both leaves open: one stands up behind his breast, one before his brow
 AJAR = dict(near=(-150, 11, -84, 12, -196, 25, -214, 23, -232, 19), far=(-120, 11, -76, 12, -176, 24, -200, 22, -226, 18))
 class Drapes(Falls):
-    def __init__(s, c, me): super().__init__(c, me); s.white = 0.; s.roof = 0.; s.now_ = {}; s.edge = {}; s.bare = 0.; s.REACH = dict(Falls.REACH)
+    def __init__(s, c, me): super().__init__(c, me); s.white = 0.; s.roof = 0.; s.now_ = {}; s.edge = {}; s.bare = 0.; s.REACH = dict(Falls.REACH); s.face = {}; s.sgn = 1      # face: seen from behind or from the front, by the side of the view 1 or -1: the four numbers of the arm, the six of the fingers; outer: the side whose melt hangs, hangs: which sheet that is
     def lead(s, which, pose): v = tuple(q * (SIZE[s.me.level] if i % 2 else 1) for i, q in enumerate(pose)); s.now_[which] = v; s.REACH[which == 'far'] = (v[:4], v[4:]); setattr(s, which, 1.)
     def rest_(s, which):                            # where the wing is when it is not led: the numbers of magma_look
         L = s.me.level; u = clampu(s.open); A, F = [tuple(lerp(x, y, u) for x, y in zip(m, n)) for m, n in zip(s.SHUTS[L], s.ARMS[L])]; d = 9 * (which == 'far'); return (A[0] + d, A[1], A[2] + d, A[3], *[q + d * (i % 2 == 0) for i, q in enumerate(F)])
@@ -23,7 +23,10 @@ class Drapes(Falls):
         if back: [(setattr(s, w, 0.), s.now_.pop(w, None)) for w in ways]
     def home(s, n=8, how='both'): return s.to(n, how, True, **{w: None for w in list(s.now_)})
     def wing(s, px, q, root, wrist, tips, wide, bow, far=False, s_=1, turned=False):
-        g = {}; s.skin = set(); super().wing(g, q, root, wrist, tips, wide, bow, far, s_, turned)
+        g = {}; s.skin = set(); L = s.me.level; s.sgn = s_; v = s.me.dir in ('up', 'down') and s.face.get(s_)
+        if v: v = [p * (SIZE[L] if i % 2 else 1) for i, p in enumerate(v)]; s.FRONT = s.FSHUT = {L: (v[:4], v[4:])}
+        super().wing(g, q, root, wrist, tips, wide, bow, far, s_, turned)
+        if v: del s.FRONT, s.FSHUT
         if s.white > .02:
             k = s.white
             for c, v in g.items():
@@ -37,10 +40,18 @@ class Drapes(Falls):
         e = s.edge.get(far); W = e[1]; q = min(1.3, math.dist(c, W) / 30); n = float(nz(np.array(c[0] * .17 + 9), np.array(c[1] * .15 + 4))); z = q * .75 + n * .6 + k * .25
         return 's' if z > 1.12 else 'o' if z > .92 else 'r' if z > .56 else 'w'
     def sheet(s, g, E, W, T, hem, u, far, t, L, side):
-        b = set(g); s.edge[far] = (E, W, [*T, hem]); super().sheet(g, E, W, T, hem, u, far, t, L, side); s.skin = set(g) - b
+        b = set(g); P = (E, W, [*T, hem])
+        if side or not s.face: s.edge[far] = P
+        else: m = lambda p: (p[0] * s.sgn, p[1]); s.edge[s.face['hangs'] if s.sgn == s.face['outer'] else 'in'] = (m(E), m(W), [m(p) for p in P[2]])
+        super().sheet(g, E, W, T, hem, u, far, t, L, side); s.skin = set(g) - b
 clampu = lambda v: max(0., min(1.15, v))
 class Winged(Melted):
     def __init__(s, c, x, y, level, dir='right', rest=None): super().__init__(c, x, y, level, 'c', dir, rest); s.falls = Drapes(c, s)
+    def cell(s):
+        if s.dir != 'up' or not s.falls.face: return super().cell()
+        old = back.wing; back.wing = lambda px, q, root, wrist, tips, wide, bow, far=False, s=1, turned=False: me.falls.wing(px, q, root, wrist, tips, wide, bow, far, s, turned); me = s
+        try: return super().cell()
+        finally: back.wing = old
 class Foe(Foe_):
     """lit: 1 the hard light strikes it from the side beam (+1 from the left): white edge there, black behind; burnt_ 0..1: it goes black, glowing cracks; cast: it stands still, a black cast with light in its cracks"""
     def __init__(s, *k, **w): s.lit = 0.; s.beam = 1; s.char = 0.; s.cast = None; s.heat = 1.; s.black = False; super().__init__(*k, **w)

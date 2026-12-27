@@ -1,0 +1,1360 @@
+body 0 723 159 29 40
+body 1 919 112 29 45
+body 2 119 159 31 44
+body 3 922 159 29 37
+body 4 752 159 29 40
+body 5 319 61 29 49
+body 6 782 0 29 52
+body 7 470 112 35 46
+body 8 191 61 35 49
+body 9 567 159 29 42
+body 10 0 204 29 36
+body 11 811 0 29 52
+body 12 570 61 29 48
+body 13 505 112 33 46
+body 14 444 61 33 48
+body 15 862 159 29 38
+body 16 0 112 29 47
+body 17 762 112 33 45
+body 18 137 112 23 47
+body 19 112 112 25 47
+body 20 716 112 25 46
+body 21 689 112 27 46
+body 22 0 159 27 45
+body 23 948 112 29 45
+body 24 613 159 29 41
+body 25 185 0 27 58
+body 26 258 0 27 57
+body 27 395 0 29 55
+body 28 898 0 31 51
+body 29 46 61 31 50
+body 30 957 61 31 47
+body 31 741 112 21 46
+body 32 206 112 17 47
+body 33 680 61 21 48
+body 34 160 112 23 47
+body 35 29 112 29 47
+body 36 477 61 31 48
+body 37 795 112 31 45
+body 38 837 159 25 40
+body 39 596 159 17 42
+body 40 270 159 27 44
+body 41 960 0 29 51
+body 42 666 0 27 53
+body 43 508 61 31 48
+body 44 599 61 29 48
+body 45 58 112 27 47
+body 46 77 61 31 50
+body 47 511 0 31 53
+body 48 0 0 23 61
+body 49 23 0 21 61
+body 50 811 61 15 48
+body 51 743 61 17 48
+body 52 701 61 21 48
+body 53 85 112 27 47
+body 54 226 61 31 49
+body 55 720 0 31 52
+body 56 482 0 29 54
+body 57 368 0 27 56
+body 58 91 0 25 60
+body 59 44 0 17 61
+body 60 61 0 15 61
+body 61 116 0 17 60
+body 62 133 0 21 59
+body 63 212 0 23 58
+body 64 312 0 25 57
+body 65 424 0 27 55
+body 66 257 61 31 49
+body 67 538 112 31 46
+body 68 826 112 31 45
+body 69 977 112 29 45
+body 70 297 159 27 44
+body 71 459 159 27 43
+body 72 486 159 25 43
+body 73 324 159 23 44
+body 74 857 112 31 45
+body 75 137 61 27 50
+body 76 27 159 27 45
+body 77 511 159 25 43
+body 78 150 159 31 44
+body 79 542 0 31 53
+body 80 573 0 31 53
+body 81 604 0 31 53
+body 82 635 0 31 53
+body 83 929 0 31 51
+body 84 751 0 31 52
+body 85 370 159 31 43
+body 86 89 204 31 32
+body 87 29 204 31 34
+body 88 891 159 31 37
+body 89 692 159 31 40
+body 90 536 159 31 42
+body 91 181 159 31 44
+body 92 108 61 29 50
+body 93 760 61 17 48
+body 94 102 159 17 45
+body 95 669 159 23 41
+body 96 980 159 27 37
+body 97 120 204 29 29
+body 98 60 204 29 33
+body 99 951 159 29 37
+body 100 781 159 29 40
+body 101 628 61 29 48
+body 102 840 0 29 52
+body 103 869 0 29 52
+body 104 348 61 29 49
+body 105 631 112 29 46
+body 106 212 159 29 44
+body 107 401 159 29 43
+body 108 539 61 31 48
+body 109 924 61 33 47
+body 110 317 112 40 46
+body 111 274 112 43 46
+body 112 876 61 48 47
+body 113 826 61 50 47
+body 114 223 112 51 46
+body 115 433 112 37 46
+body 116 357 112 38 46
+body 117 395 112 38 46
+body 118 430 159 29 43
+body 119 241 159 29 44
+body 120 164 61 27 50
+body 121 989 0 27 51
+body 122 0 61 25 51
+body 123 25 61 21 51
+body 124 429 61 15 49
+body 125 777 61 17 48
+body 126 79 159 23 45
+body 127 54 159 25 45
+body 128 642 159 27 41
+body 129 810 159 27 40
+body 130 347 159 23 44
+body 131 657 61 23 48
+body 132 404 61 25 49
+body 133 377 61 27 49
+body 134 660 112 29 46
+body 135 693 0 27 53
+body 136 235 0 23 58
+body 137 76 0 15 61
+body 138 569 112 31 46
+body 139 794 61 17 48
+body 140 183 112 23 47
+body 141 154 0 31 58
+body 142 337 0 31 56
+body 143 451 0 31 54
+body 144 288 61 31 49
+body 145 988 61 31 47
+body 146 888 112 31 45
+body 147 600 112 31 46
+body 148 722 61 21 48
+body 149 285 0 27 57
+idle1 down 0 ticks 144 at utube:0,99,72
+idle1 up 0 ticks 144 at tube:1,78,113
+idle1 right 0 ticks 144 at tube:2,67,85
+idle2 down 0 ticks 144 at utube:0,99,72
+idle2 up 0 ticks 144 at tube:1,78,113
+idle2 right 0 ticks 144 at tube:2,67,85
+walk1 down 0 ticks 2 go 1.0 at utube:3,99,75
+walk1 down 1 ticks 2 go 2.0 at utube:4,99,74
+walk1 down 2 ticks 2 go 2.0 at utube:4,99,74
+walk1 down 3 ticks 2 go 2.0 at utube:4,99,74
+walk1 down 4 ticks 2 go 2.0 at utube:4,99,74
+walk1 down 5 ticks 2 go 2.0 at utube:4,99,74
+walk1 down 6 ticks 2 go 1.0 at utube:3,99,75
+walk1 down 7 ticks 2 go 2.0 at utube:3,99,75
+walk1 down 8 ticks 2 go 1.0 at utube:3,99,75
+walk1 down 9 ticks 2 go 2.0 at utube:3,99,75
+walk1 down 10 ticks 2 go 1.0 at utube:3,99,75
+walk1 down 11 ticks 2 go 2.0 at utube:3,99,75
+walk1 up 0 ticks 2 go 1.0 at tube:5,78,109
+walk1 up 1 ticks 2 go 2.0 at tube:6,78,108
+walk1 up 2 ticks 2 go 2.0 at tube:6,78,108
+walk1 up 3 ticks 2 go 2.0 at tube:6,78,108
+walk1 up 4 ticks 2 go 2.0 at tube:6,78,108
+walk1 up 5 ticks 2 go 2.0 at tube:6,78,108
+walk1 up 6 ticks 2 go 1.0 at tube:5,78,109
+walk1 up 7 ticks 2 go 2.0 at tube:5,78,109
+walk1 up 8 ticks 2 go 1.0 at tube:5,78,109
+walk1 up 9 ticks 2 go 2.0 at tube:5,78,109
+walk1 up 10 ticks 2 go 1.0 at tube:5,78,109
+walk1 up 11 ticks 2 go 2.0 at tube:5,78,109
+walk1 right 0 ticks 2 go 1.0 at tube:7,65,83
+walk1 right 1 ticks 2 go 2.0 at tube:7,65,83
+walk1 right 2 ticks 2 go 2.0 at tube:7,65,83
+walk1 right 3 ticks 2 go 2.0 at tube:7,65,83
+walk1 right 4 ticks 2 go 2.0 at tube:7,65,83
+walk1 right 5 ticks 2 go 2.0 at tube:7,65,83
+walk1 right 6 ticks 2 go 1.0 at tube:7,65,83
+walk1 right 7 ticks 2 go 2.0 at tube:7,65,83
+walk1 right 8 ticks 2 go 1.0 at tube:7,65,83
+walk1 right 9 ticks 2 go 2.0 at tube:7,65,83
+walk1 right 10 ticks 2 go 1.0 at tube:7,65,83
+walk1 right 11 ticks 2 go 2.0 at tube:7,65,83
+walk2 down 0 ticks 2 go 1.0 at utube:3,99,75
+walk2 down 1 ticks 2 go 2.0 at utube:4,99,74
+walk2 down 2 ticks 2 go 2.0 at utube:4,99,74
+walk2 down 3 ticks 2 go 2.0 at utube:4,99,74
+walk2 down 4 ticks 2 go 2.0 at utube:4,99,74
+walk2 down 5 ticks 2 go 2.0 at utube:4,99,74
+walk2 down 6 ticks 2 go 1.0 at utube:3,99,75
+walk2 down 7 ticks 2 go 2.0 at utube:3,99,75
+walk2 down 8 ticks 2 go 1.0 at utube:3,99,75
+walk2 down 9 ticks 2 go 2.0 at utube:3,99,75
+walk2 down 10 ticks 2 go 1.0 at utube:3,99,75
+walk2 down 11 ticks 2 go 2.0 at utube:3,99,75
+walk2 up 0 ticks 2 go 1.0 at tube:5,78,109
+walk2 up 1 ticks 2 go 2.0 at tube:6,78,108
+walk2 up 2 ticks 2 go 2.0 at tube:6,78,108
+walk2 up 3 ticks 2 go 2.0 at tube:6,78,108
+walk2 up 4 ticks 2 go 2.0 at tube:6,78,108
+walk2 up 5 ticks 2 go 2.0 at tube:6,78,108
+walk2 up 6 ticks 2 go 1.0 at tube:5,78,109
+walk2 up 7 ticks 2 go 2.0 at tube:5,78,109
+walk2 up 8 ticks 2 go 1.0 at tube:5,78,109
+walk2 up 9 ticks 2 go 2.0 at tube:5,78,109
+walk2 up 10 ticks 2 go 1.0 at tube:5,78,109
+walk2 up 11 ticks 2 go 2.0 at tube:5,78,109
+walk2 right 0 ticks 2 go 1.0 at tube:7,65,83
+walk2 right 1 ticks 2 go 2.0 at tube:7,65,83
+walk2 right 2 ticks 2 go 2.0 at tube:7,65,83
+walk2 right 3 ticks 2 go 2.0 at tube:7,65,83
+walk2 right 4 ticks 2 go 2.0 at tube:7,65,83
+walk2 right 5 ticks 2 go 2.0 at tube:7,65,83
+walk2 right 6 ticks 2 go 1.0 at tube:7,65,83
+walk2 right 7 ticks 2 go 2.0 at tube:7,65,83
+walk2 right 8 ticks 2 go 1.0 at tube:7,65,83
+walk2 right 9 ticks 2 go 2.0 at tube:7,65,83
+walk2 right 10 ticks 2 go 1.0 at tube:7,65,83
+walk2 right 11 ticks 2 go 2.0 at tube:7,65,83
+run1 down 0 ticks 2 go 3.0 at utube:4,99,72
+run1 down 1 ticks 2 go 3.0 at utube:4,99,72
+run1 down 2 ticks 2 go 3.0 at utube:4,99,72
+run1 down 3 ticks 2 go 3.0 at utube:4,99,72
+run1 down 4 ticks 2 go 3.0 at utube:4,99,72
+run1 down 5 ticks 2 go 4.0 at utube:4,99,72
+run1 down 6 ticks 2 go 3.0 at utube:4,99,72
+run1 down 7 ticks 2 go 3.0 at utube:4,99,72
+run1 down 8 ticks 2 go 3.0 at utube:4,99,72
+run1 up 0 ticks 2 go 3.0 at tube:6,78,106
+run1 up 1 ticks 2 go 3.0 at tube:6,78,106
+run1 up 2 ticks 2 go 3.0 at tube:6,78,106
+run1 up 3 ticks 2 go 3.0 at tube:6,78,106
+run1 up 4 ticks 2 go 3.0 at tube:6,78,106
+run1 up 5 ticks 2 go 4.0 at tube:6,78,106
+run1 up 6 ticks 2 go 3.0 at tube:6,78,106
+run1 up 7 ticks 2 go 3.0 at tube:6,78,106
+run1 up 8 ticks 2 go 3.0 at tube:6,78,106
+run1 right 0 ticks 2 go 3.0 at tube:8,65,81
+run1 right 1 ticks 2 go 3.0 at tube:8,65,81
+run1 right 2 ticks 2 go 3.0 at tube:8,65,81
+run1 right 3 ticks 2 go 3.0 at tube:8,65,81
+run1 right 4 ticks 2 go 3.0 at tube:8,65,81
+run1 right 5 ticks 2 go 4.0 at tube:8,65,81
+run1 right 6 ticks 2 go 3.0 at tube:8,65,81
+run1 right 7 ticks 2 go 3.0 at tube:8,65,81
+run1 right 8 ticks 2 go 3.0 at tube:8,65,81
+run2 down 0 ticks 2 go 3.0 at utube:4,99,72
+run2 down 1 ticks 2 go 3.0 at utube:4,99,72
+run2 down 2 ticks 2 go 3.0 at utube:4,99,72
+run2 down 3 ticks 2 go 3.0 at utube:4,99,72
+run2 down 4 ticks 2 go 3.0 at utube:4,99,72
+run2 down 5 ticks 2 go 4.0 at utube:4,99,72
+run2 down 6 ticks 2 go 3.0 at utube:4,99,72
+run2 down 7 ticks 2 go 3.0 at utube:4,99,72
+run2 down 8 ticks 2 go 3.0 at utube:4,99,72
+run2 up 0 ticks 2 go 3.0 at tube:6,78,106
+run2 up 1 ticks 2 go 3.0 at tube:6,78,106
+run2 up 2 ticks 2 go 3.0 at tube:6,78,106
+run2 up 3 ticks 2 go 3.0 at tube:6,78,106
+run2 up 4 ticks 2 go 3.0 at tube:6,78,106
+run2 up 5 ticks 2 go 4.0 at tube:6,78,106
+run2 up 6 ticks 2 go 3.0 at tube:6,78,106
+run2 up 7 ticks 2 go 3.0 at tube:6,78,106
+run2 up 8 ticks 2 go 3.0 at tube:6,78,106
+run2 right 0 ticks 2 go 3.0 at tube:8,65,81
+run2 right 1 ticks 2 go 3.0 at tube:8,65,81
+run2 right 2 ticks 2 go 3.0 at tube:8,65,81
+run2 right 3 ticks 2 go 3.0 at tube:8,65,81
+run2 right 4 ticks 2 go 3.0 at tube:8,65,81
+run2 right 5 ticks 2 go 4.0 at tube:8,65,81
+run2 right 6 ticks 2 go 3.0 at tube:8,65,81
+run2 right 7 ticks 2 go 3.0 at tube:8,65,81
+run2 right 8 ticks 2 go 3.0 at tube:8,65,81
+dash1 down 0 ticks 2 go -1.0 at utube:0,99,72
+dash1 down 1 ticks 2 at utube:0,99,73
+dash1 down 2 ticks 12 go -1.0 at utube:0,99,73
+dash1 down 3 ticks 2 go 1.0 at utube:0,99,72
+dash1 down 4 ticks 2 go 2.0 at utube:0,99,70
+dash1 down 5 ticks 2 go 4.0 at utube:0,99,67
+dash1 down 6 ticks 2 go 6.0 at utube:9,99,63
+dash1 down 7 ticks 2 go 3.0 at utube:9,99,64
+dash1 down 8 ticks 2 go 3.0 at utube:9,99,64
+dash1 down 9 ticks 2 go 4.0 at utube:4,99,66
+dash1 down 10 ticks 2 go 3.0 at utube:4,99,66
+dash1 down 11 ticks 2 go 3.0 at utube:4,99,67
+dash1 down 12 ticks 2 go 3.0 at utube:4,99,67
+dash1 down 13 ticks 2 go 2.0 at utube:4,99,67
+dash1 down 14 ticks 2 go 3.0 at utube:4,99,67
+dash1 down 15 ticks 2 go 1.0 at utube:4,99,69
+dash1 down 16 ticks 4 go 1.0 at utube:10,99,71
+dash1 down 17 ticks 2 go 1.0 hit lands at utube:10,99,71
+dash1 up 0 ticks 2 go -1.0 at tube:1,78,113
+dash1 up 1 ticks 2 at tube:1,78,112
+dash1 up 2 ticks 2 go -1.0 at tube:1,78,112
+dash1 up 3 ticks 10 at tube:1,78,111
+dash1 up 4 ticks 2 go 1.0 at tube:1,78,112
+dash1 up 5 ticks 2 go 2.0 at tube:1,78,114
+dash1 up 6 ticks 2 go 4.0 at tube:1,78,118
+dash1 up 7 ticks 2 go 6.0 at tube:11,78,110
+dash1 up 8 ticks 2 go 3.0 at tube:11,78,111
+dash1 up 9 ticks 2 go 3.0 at tube:11,78,111
+dash1 up 10 ticks 2 go 4.0 at tube:6,78,110
+dash1 up 11 ticks 2 go 3.0 at tube:6,78,110
+dash1 up 12 ticks 2 go 3.0 at tube:6,78,111
+dash1 up 13 ticks 2 go 3.0 at tube:6,78,111
+dash1 up 14 ticks 2 go 2.0 at tube:6,78,111
+dash1 up 15 ticks 2 go 3.0 at tube:6,78,111
+dash1 up 16 ticks 2 go 1.0 at tube:6,78,113
+dash1 up 17 ticks 4 go 1.0 at tube:12,78,115
+dash1 up 18 ticks 2 go 1.0 hit lands at tube:12,78,115
+dash1 right 0 ticks 2 go -1.0 at tube:2,67,85
+dash1 right 1 ticks 2 at tube:2,68,85
+dash1 right 2 ticks 12 go -1.0 at tube:2,68,85
+dash1 right 3 ticks 2 go 1.0 at tube:2,67,85
+dash1 right 4 ticks 2 go 2.0 at tube:2,65,85
+dash1 right 5 ticks 2 go 4.0 at tube:2,62,85
+dash1 right 6 ticks 2 go 6.0 at tube:13,57,83
+dash1 right 7 ticks 2 go 3.0 at tube:14,57,82
+dash1 right 8 ticks 2 go 3.0 at tube:14,57,82
+dash1 right 9 ticks 2 go 4.0 at tube:8,56,81
+dash1 right 10 ticks 2 go 3.0 at tube:8,56,81
+dash1 right 11 ticks 2 go 3.0 at tube:8,56,81
+dash1 right 12 ticks 2 go 3.0 at tube:8,56,81
+dash1 right 13 ticks 2 go 2.0 at tube:8,56,81
+dash1 right 14 ticks 2 go 3.0 at tube:8,56,81
+dash1 right 15 ticks 2 go 1.0 at tube:7,56,83
+dash1 right 16 ticks 4 go 1.0 at tube:7,56,83
+dash1 right 17 ticks 2 go 1.0 hit lands at tube:7,56,83
+dash2 down 0 ticks 2 go -1.0 at utube:0,99,72
+dash2 down 1 ticks 2 at utube:0,99,73
+dash2 down 2 ticks 12 go -1.0 at utube:0,99,73
+dash2 down 3 ticks 2 go 1.0 at utube:0,99,72
+dash2 down 4 ticks 2 go 2.0 at utube:0,99,70
+dash2 down 5 ticks 2 go 4.0 at utube:0,99,67
+dash2 down 6 ticks 2 go 6.0 at utube:9,99,63
+dash2 down 7 ticks 2 go 3.0 at utube:9,99,64
+dash2 down 8 ticks 2 go 3.0 at utube:9,99,64
+dash2 down 9 ticks 2 go 4.0 at utube:4,99,66
+dash2 down 10 ticks 2 go 3.0 at utube:4,99,66
+dash2 down 11 ticks 2 go 3.0 at utube:4,99,67
+dash2 down 12 ticks 2 go 3.0 at utube:4,99,67
+dash2 down 13 ticks 2 go 2.0 at utube:4,99,67
+dash2 down 14 ticks 2 go 3.0 at utube:4,99,67
+dash2 down 15 ticks 2 go 1.0 at utube:4,99,69
+dash2 down 16 ticks 4 go 1.0 at utube:10,99,71
+dash2 down 17 ticks 2 go 1.0 hit lands at utube:10,99,71
+dash2 up 0 ticks 2 go -1.0 at tube:1,78,113
+dash2 up 1 ticks 2 at tube:1,78,112
+dash2 up 2 ticks 2 go -1.0 at tube:1,78,112
+dash2 up 3 ticks 10 at tube:1,78,111
+dash2 up 4 ticks 2 go 1.0 at tube:1,78,112
+dash2 up 5 ticks 2 go 2.0 at tube:1,78,114
+dash2 up 6 ticks 2 go 4.0 at tube:1,78,118
+dash2 up 7 ticks 2 go 6.0 at tube:11,78,110
+dash2 up 8 ticks 2 go 3.0 at tube:11,78,111
+dash2 up 9 ticks 2 go 3.0 at tube:11,78,111
+dash2 up 10 ticks 2 go 4.0 at tube:6,78,110
+dash2 up 11 ticks 2 go 3.0 at tube:6,78,110
+dash2 up 12 ticks 2 go 3.0 at tube:6,78,111
+dash2 up 13 ticks 2 go 3.0 at tube:6,78,111
+dash2 up 14 ticks 2 go 2.0 at tube:6,78,111
+dash2 up 15 ticks 2 go 3.0 at tube:6,78,111
+dash2 up 16 ticks 2 go 1.0 at tube:6,78,113
+dash2 up 17 ticks 4 go 1.0 at tube:12,78,115
+dash2 up 18 ticks 2 go 1.0 hit lands at tube:12,78,115
+dash2 right 0 ticks 2 go -1.0 at tube:2,67,85
+dash2 right 1 ticks 2 at tube:2,68,85
+dash2 right 2 ticks 12 go -1.0 at tube:2,68,85
+dash2 right 3 ticks 2 go 1.0 at tube:2,67,85
+dash2 right 4 ticks 2 go 2.0 at tube:2,65,85
+dash2 right 5 ticks 2 go 4.0 at tube:2,62,85
+dash2 right 6 ticks 2 go 6.0 at tube:13,57,83
+dash2 right 7 ticks 2 go 3.0 at tube:14,57,82
+dash2 right 8 ticks 2 go 3.0 at tube:14,57,82
+dash2 right 9 ticks 2 go 4.0 at tube:8,56,81
+dash2 right 10 ticks 2 go 3.0 at tube:8,56,81
+dash2 right 11 ticks 2 go 3.0 at tube:8,56,81
+dash2 right 12 ticks 2 go 3.0 at tube:8,56,81
+dash2 right 13 ticks 2 go 2.0 at tube:8,56,81
+dash2 right 14 ticks 2 go 3.0 at tube:8,56,81
+dash2 right 15 ticks 2 go 1.0 at tube:7,56,83
+dash2 right 16 ticks 4 go 1.0 at tube:7,56,83
+dash2 right 17 ticks 2 go 1.0 hit lands at tube:7,56,83
+land1 down 0 ticks 6 at utube:15,99,69
+land1 down 1 ticks 24 at utube:0,99,67
+land1 down 2 ticks 2 at utube:0,99,68
+land1 down 3 ticks 2 at utube:0,99,69
+land1 down 4 ticks 2 at utube:0,99,70
+land1 down 5 ticks 4 at utube:0,99,71
+land1 down 6 ticks 6 at utube:0,99,72
+land1 up 0 ticks 6 at tube:16,78,116
+land1 up 1 ticks 22 at tube:1,78,118
+land1 up 2 ticks 4 at tube:1,78,117
+land1 up 3 ticks 2 at tube:1,78,116
+land1 up 4 ticks 2 at tube:1,78,115
+land1 up 5 ticks 2 at tube:1,78,114
+land1 up 6 ticks 8 at tube:1,78,113
+land1 right 0 ticks 6 at tube:17,57,84
+land1 right 1 ticks 22 at tube:2,58,85
+land1 right 2 ticks 2 at tube:2,59,85
+land1 right 3 ticks 2 at tube:2,60,85
+land1 right 4 ticks 2 at tube:2,62,85
+land1 right 5 ticks 2 at tube:2,63,85
+land1 right 6 ticks 2 at tube:2,65,85
+land1 right 7 ticks 2 at tube:2,66,85
+land1 right 8 ticks 6 at tube:2,67,85
+land2 down 0 ticks 6 at utube:15,99,69
+land2 down 1 ticks 24 at utube:0,99,67
+land2 down 2 ticks 2 at utube:0,99,68
+land2 down 3 ticks 2 at utube:0,99,69
+land2 down 4 ticks 2 at utube:0,99,70
+land2 down 5 ticks 4 at utube:0,99,71
+land2 down 6 ticks 6 at utube:0,99,72
+land2 up 0 ticks 6 at tube:16,78,116
+land2 up 1 ticks 22 at tube:1,78,118
+land2 up 2 ticks 4 at tube:1,78,117
+land2 up 3 ticks 2 at tube:1,78,116
+land2 up 4 ticks 2 at tube:1,78,115
+land2 up 5 ticks 2 at tube:1,78,114
+land2 up 6 ticks 8 at tube:1,78,113
+land2 right 0 ticks 6 at tube:17,57,84
+land2 right 1 ticks 22 at tube:2,58,85
+land2 right 2 ticks 2 at tube:2,59,85
+land2 right 3 ticks 2 at tube:2,60,85
+land2 right 4 ticks 2 at tube:2,62,85
+land2 right 5 ticks 2 at tube:2,63,85
+land2 right 6 ticks 2 at tube:2,65,85
+land2 right 7 ticks 2 at tube:2,66,85
+land2 right 8 ticks 6 at tube:2,67,85
+home1 down 0 ticks 2 at utube:18,122,73
+home1 down 1 ticks 2 at utube:19,119,73
+home1 down 2 ticks 2 at utube:20,115,74
+home1 down 3 ticks 2 at utube:21,110,73
+home1 down 4 ticks 2 at utube:22,107,73
+home1 down 5 ticks 2 at utube:23,102,72
+home1 down 6 ticks 2 at utube:24,100,71
+home1 down 7 ticks 2 at utube:0,99,72
+home1 up 0 ticks 2 at tube:25,61,81
+home1 up 1 ticks 2 at tube:25,63,84
+home1 up 2 ticks 2 at tube:26,66,90
+home1 up 3 ticks 2 at tube:27,68,95
+home1 up 4 ticks 2 at tube:28,71,102
+home1 up 5 ticks 2 at tube:29,74,107
+home1 up 6 ticks 2 at tube:30,76,110
+home1 up 7 ticks 2 at tube:1,78,113
+home1 right 0 ticks 2 at utube:31,88,64
+home1 right 1 ticks 2 at utube:32,88,66
+home1 right 2 ticks 2 at utube:33,83,71
+home1 right 3 ticks 2 at utube:34,79,76
+home1 right 4 ticks 2 at utube:35,73,81
+home1 right 5 ticks 2 at utube:36,70,82
+home1 right 6 ticks 2 at tube:37,68,84
+home1 right 7 ticks 2 at tube:2,67,85
+home2 down 0 ticks 2 at utube:18,122,73
+home2 down 1 ticks 2 at utube:19,119,73
+home2 down 2 ticks 2 at utube:20,115,74
+home2 down 3 ticks 2 at utube:21,111,73
+home2 down 4 ticks 2 at utube:22,107,73
+home2 down 5 ticks 2 at utube:23,102,72
+home2 down 6 ticks 2 at utube:24,100,71
+home2 down 7 ticks 2 at utube:0,99,72
+home2 up 0 ticks 2 at tube:25,61,81
+home2 up 1 ticks 2 at tube:25,63,84
+home2 up 2 ticks 2 at tube:26,66,90
+home2 up 3 ticks 2 at tube:27,68,95
+home2 up 4 ticks 2 at tube:28,71,102
+home2 up 5 ticks 2 at tube:29,74,107
+home2 up 6 ticks 2 at tube:30,76,110
+home2 up 7 ticks 2 at tube:1,78,113
+home2 right 0 ticks 2 at utube:31,88,64
+home2 right 1 ticks 2 at utube:32,87,66
+home2 right 2 ticks 2 at utube:33,82,71
+home2 right 3 ticks 2 at utube:34,78,76
+home2 right 4 ticks 2 at utube:35,72,81
+home2 right 5 ticks 2 at utube:36,69,82
+home2 right 6 ticks 2 at tube:37,67,84
+home2 right 7 ticks 2 at tube:2,67,85
+wind1 down 0 ticks 2 at utube:38,96,73
+wind1 down 1 ticks 2 at utube:39,98,71
+wind1 down 2 ticks 2 at utube:31,92,70
+wind1 down 3 ticks 2 at utube:40,85,70
+wind1 down 4 ticks 2 at utube:41,79,62
+wind1 down 5 ticks 2 at utube:41,76,63
+wind1 down 6 ticks 2 at utube:42,76,63
+wind1 down 7 ticks 2 at utube:42,74,62
+wind1 up 0 ticks 2 at tube:30,83,111
+wind1 up 1 ticks 2 at tube:30,86,110
+wind1 up 2 ticks 2 at tube:43,92,109
+wind1 up 3 ticks 2 at tube:43,97,105
+wind1 up 4 ticks 2 at tube:44,103,102
+wind1 up 5 ticks 2 at tube:44,105,98
+wind1 up 6 ticks 2 at tube:45,107,98
+wind1 up 7 ticks 2 at tube:45,108,96
+wind1 right 0 ticks 2 at tube:46,67,80
+wind1 right 1 ticks 2 at tube:47,66,78
+wind1 right 2 ticks 2 at tube:25,68,79
+wind1 right 3 ticks 2 at tube:48,69,77
+wind1 right 4 ticks 2 at tube:49,71,78
+wind1 right 5 ticks 2 at tube:48,71,78
+wind1 right 6 ticks 2 at tube:48,73,79
+wind1 right 7 ticks 2 at tube:48,73,78
+wind2 down 0 ticks 2 at utube:38,97,73
+wind2 down 1 ticks 2 at utube:39,98,71
+wind2 down 2 ticks 2 at utube:31,92,70
+wind2 down 3 ticks 2 at utube:40,85,70
+wind2 down 4 ticks 2 at utube:41,79,62
+wind2 down 5 ticks 2 at utube:41,76,63
+wind2 down 6 ticks 2 at utube:42,76,63
+wind2 down 7 ticks 2 at utube:42,74,62
+wind2 up 0 ticks 2 at tube:30,82,111
+wind2 up 1 ticks 2 at tube:30,86,110
+wind2 up 2 ticks 2 at tube:43,92,109
+wind2 up 3 ticks 2 at tube:43,97,105
+wind2 up 4 ticks 2 at tube:44,103,102
+wind2 up 5 ticks 2 at tube:44,105,98
+wind2 up 6 ticks 2 at tube:45,107,98
+wind2 up 7 ticks 2 at tube:45,108,96
+wind2 right 0 ticks 2 at tube:46,68,80
+wind2 right 1 ticks 2 at tube:47,67,78
+wind2 right 2 ticks 2 at tube:25,69,78
+wind2 right 3 ticks 2 at tube:48,71,77
+wind2 right 4 ticks 2 at tube:49,73,77
+wind2 right 5 ticks 2 at tube:49,73,77
+wind2 right 6 ticks 2 at tube:48,73,78
+wind2 right 7 ticks 2 at tube:48,73,78
+set_in1 down 0 ticks 12 at utube:0,99,72
+set_in1 up 0 ticks 12 at tube:1,78,113
+set_in1 right 0 ticks 12 at tube:2,67,85
+set_in2 down 0 ticks 12 at utube:0,99,72
+set_in2 up 0 ticks 12 at tube:1,78,113
+set_in2 right 0 ticks 12 at tube:2,67,85
+tired down 0 ticks 72 at utube:0,99,72
+tired up 0 ticks 72 at tube:1,78,113
+tired right 0 ticks 72 at tube:2,67,85
+round right 0 ticks 2 at tube:50,157,78
+round right 1 ticks 2 at tube:51,155,83
+round right 2 ticks 2 at tube:52,152,88
+round right 3 ticks 2 at tube:18,147,94
+round right 4 ticks 2 at tube:19,141,99
+round right 5 ticks 2 at tube:53,125,103
+round right 6 ticks 2 at tube:45,118,105
+round right 7 ticks 2 at tube:44,108,105
+round right 8 ticks 2 at tube:43,97,105
+round right 9 ticks 2 at tube:54,87,104
+round right 10 ticks 2 at tube:55,77,101
+round right 11 ticks 2 at tube:56,68,99
+round right 12 ticks 2 at tube:57,61,96
+round right 13 ticks 2 at tube:25,53,91
+round right 14 ticks 2 at tube:58,61,86
+round right 15 ticks 2 at tube:48,57,80
+round right 16 ticks 2 at tube:49,54,75
+round right 17 ticks 2 at tube:59,53,69
+round right 18 ticks 2 at tube:60,53,64
+round right 19 ticks 2 at utube:61,53,58
+round right 20 ticks 2 at utube:62,53,54
+round right 21 ticks 2 at utube:63,56,49
+round right 22 ticks 2 at utube:64,60,46
+round right 23 ticks 2 at utube:65,57,43
+round right 24 ticks 2 at utube:42,65,42
+round right 25 ticks 2 at utube:41,72,40
+round right 26 ticks 2 at utube:66,81,40
+round right 27 ticks 2 at utube:67,91,41
+round right 28 ticks 2 at utube:68,101,44
+round right 29 ticks 2 at utube:69,112,46
+round right 30 ticks 2 at utube:70,122,51
+round right 31 ticks 2 at utube:71,129,55
+round right 32 ticks 2 at utube:72,140,59
+round right 33 ticks 2 at utube:73,146,63
+round right 34 ticks 2 at utube:31,151,67
+round right 35 ticks 2 at utube:32,155,72
+heavy_in down 0 ticks 2 at tube:74,56,90
+heavy_in down 1 ticks 2 at tube:75,57,80
+heavy_in down 2 ticks 2 at utube:48,62,68
+heavy_in down 3 ticks 2 at utube:62,69,61
+heavy_in down 4 ticks 2 at utube:41,75,63
+heavy_in down 5 ticks 2 at utube:66,83,63
+heavy_in down 6 ticks 2 at utube:67,86,64
+heavy_in up 0 ticks 2 at utube:76,139,79
+heavy_in up 1 ticks 2 at tube:77,139,88
+heavy_in up 2 ticks 2 at tube:19,132,97
+heavy_in up 3 ticks 2 at tube:53,120,101
+heavy_in up 4 ticks 2 at tube:44,106,98
+heavy_in up 5 ticks 2 at tube:43,96,97
+heavy_in up 6 ticks 2 at tube:54,92,93
+heavy_in right 0 ticks 2 at tube:78,109,89
+heavy_in right 1 ticks 2 at tube:78,108,94
+heavy_in right 2 ticks 2 at tube:44,99,98
+heavy_in right 3 ticks 2 at tube:55,84,91
+heavy_in right 4 ticks 2 at tube:58,74,81
+heavy_in right 5 ticks 2 at tube:59,73,74
+heavy_in right 6 ticks 2 at tube:60,73,70
+heavy down 0 ticks 2 at utube:23,99,67
+heavy down 1 ticks 2 at utube:44,98,63
+heavy down 2 ticks 2 at utube:29,96,57
+heavy down 3 ticks 2 go -1.0 at utube:79,95,52
+heavy down 4 ticks 2 at utube:80,93,50
+heavy down 5 ticks 2 at utube:81,92,48
+heavy down 6 ticks 2 go -1.0 at utube:82,91,48
+heavy down 7 ticks 2 at utube:83,90,50
+heavy down 8 ticks 2 at utube:83,90,51
+heavy down 9 ticks 2 at utube:83,90,51
+heavy down 10 ticks 2 at utube:81,89,52
+heavy down 11 ticks 2 go 1.0 at tube:80,88,58
+heavy down 12 ticks 2 at tube:84,86,72
+heavy down 13 ticks 2 go 1.0 at tube:85,84,98
+heavy down 14 ticks 2 go 2.0 at tube:86,82,128
+heavy down 15 ticks 24 hit lands at tube:86,82,128
+heavy down 16 ticks 4 at tube:87,82,127
+heavy down 17 ticks 2 at tube:88,82,124
+heavy down 18 ticks 2 at tube:89,82,120
+heavy down 19 ticks 2 at tube:90,82,118
+heavy down 20 ticks 10 at tube:91,82,116
+heavy up 0 ticks 2 at tube:92,78,107
+heavy up 1 ticks 2 at tube:45,80,108
+heavy up 2 ticks 2 at tube:20,82,104
+heavy up 3 ticks 2 go -1.0 at tube:93,87,96
+heavy up 4 ticks 2 at tube:94,89,89
+heavy up 5 ticks 2 at tube:95,87,87
+heavy up 6 ticks 2 go -1.0 at tube:96,86,85
+heavy up 7 ticks 2 at tube:97,86,87
+heavy up 8 ticks 2 at tube:97,86,86
+heavy up 9 ticks 2 at tube:97,86,84
+heavy up 10 ticks 2 at tube:98,87,78
+heavy up 11 ticks 2 go 1.0 at utube:99,88,68
+heavy up 12 ticks 2 at utube:100,90,59
+heavy up 13 ticks 2 go 1.0 at utube:101,92,47
+heavy up 14 ticks 2 go 2.0 at utube:102,94,52
+heavy up 15 ticks 24 hit lands at utube:102,94,52
+heavy up 16 ticks 4 at utube:103,94,52
+heavy up 17 ticks 2 at utube:104,94,55
+heavy up 18 ticks 2 at utube:101,94,56
+heavy up 19 ticks 2 at utube:105,94,59
+heavy up 20 ticks 2 at utube:106,94,61
+heavy up 21 ticks 8 at utube:107,94,62
+heavy right 0 ticks 2 at tube:108,67,80
+heavy right 1 ticks 2 at tube:44,68,80
+heavy right 2 ticks 2 go -1.0 at tube:109,65,80
+heavy right 3 ticks 2 at tube:110,61,79
+heavy right 4 ticks 2 go -1.0 at tube:111,61,76
+heavy right 5 ticks 2 at tube:112,59,73
+heavy right 6 ticks 2 go -1.0 at tube:113,61,71
+heavy right 7 ticks 2 at tube:114,62,69
+heavy right 8 ticks 2 at tube:114,63,69
+heavy right 9 ticks 2 at tube:114,65,68
+heavy right 10 ticks 2 at tube:112,72,66
+heavy right 11 ticks 2 go 1.0 at tube:111,85,65
+heavy right 12 ticks 2 go 1.0 at tube:115,102,68
+heavy right 13 ticks 2 go 1.0 at tube:14,121,70
+heavy right 14 ticks 2 go 3.0 at tube:116,127,85
+heavy right 15 ticks 24 hit lands at tube:116,127,85
+heavy right 16 ticks 2 at tube:117,127,85
+heavy right 17 ticks 2 at tube:117,126,85
+heavy right 18 ticks 2 at tube:7,127,85
+heavy right 19 ticks 2 at tube:17,128,86
+heavy right 20 ticks 2 at tube:2,128,87
+heavy right 21 ticks 10 at tube:118,129,88
+put down 0 ticks 2 at utube:23,98,71
+put down 1 ticks 2 at utube:23,94,70
+put down 2 ticks 2 at utube:9,89,71
+put down 3 ticks 2 at utube:9,83,73
+put down 4 ticks 2 at tube:4,78,79
+put down 5 ticks 2 at tube:9,74,82
+put down 6 ticks 2 at tube:9,73,90
+put down 7 ticks 2 at tube:23,72,95
+put down 8 ticks 2 at tube:23,73,103
+put down 9 ticks 2 at tube:44,73,107
+put down 10 ticks 22 hit down at tube:119,73,109
+put up 0 ticks 2 at tube:92,77,110
+put up 1 ticks 2 at tube:120,75,104
+put up 2 ticks 2 at tube:121,71,94
+put up 3 ticks 2 at tube:122,68,86
+put up 4 ticks 2 at tube:123,67,77
+put up 5 ticks 2 at tube:124,70,74
+put up 6 ticks 2 at utube:125,71,70
+put up 7 ticks 2 at utube:126,71,69
+put up 8 ticks 2 at utube:127,73,68
+put up 9 ticks 2 at utube:71,75,71
+put up 10 ticks 22 hit down at utube:128,76,71
+put right 0 ticks 2 at tube:108,68,83
+put right 1 ticks 2 at utube:108,72,77
+put right 2 ticks 2 at utube:14,76,69
+put right 3 ticks 2 at utube:14,83,64
+put right 4 ticks 2 at utube:8,89,60
+put right 5 ticks 2 at utube:14,97,61
+put right 6 ticks 2 at utube:14,104,65
+put right 7 ticks 2 at utube:108,112,71
+put right 8 ticks 2 at utube:108,117,78
+put right 9 ticks 2 at tube:44,122,85
+put right 10 ticks 22 hit down at tube:119,123,87
+lean1 down 0 ticks 42 at tube:118,73,110
+lean1 up 0 ticks 42 at utube:129,76,72
+lean1 right 0 ticks 42 at tube:118,123,88
+lean2 down 0 ticks 42 at tube:118,73,110
+lean2 up 0 ticks 42 at utube:129,76,72
+lean2 right 0 ticks 42 at tube:118,123,88
+lean3 down 0 ticks 42 at tube:118,73,110
+lean3 up 0 ticks 42 at utube:129,76,72
+lean3 right 0 ticks 42 at tube:118,123,88
+pull12 down 0 ticks 12 at tube:118,73,110
+pull12 up 0 ticks 12 at utube:129,76,72
+pull12 right 0 ticks 10 at tube:118,123,88
+pull12 right 1 ticks 2 at tube:118,122,88
+pull23 down 0 ticks 12 at tube:118,73,110
+pull23 up 0 ticks 12 at utube:129,76,72
+pull23 right 0 ticks 10 at tube:118,123,88
+pull23 right 1 ticks 2 at tube:118,122,88
+leanwalk down 0 ticks 2 go 1.0 at tube:118,73,110
+leanwalk down 1 ticks 2 go 2.0 at tube:118,73,110
+leanwalk down 2 ticks 2 go 2.0 at tube:118,73,110
+leanwalk down 3 ticks 2 go 2.0 at tube:118,73,110
+leanwalk down 4 ticks 2 go 2.0 at tube:118,73,110
+leanwalk down 5 ticks 2 go 2.0 at tube:118,73,110
+leanwalk down 6 ticks 2 go 1.0 at tube:118,73,110
+leanwalk down 7 ticks 2 go 2.0 at tube:118,73,110
+leanwalk down 8 ticks 2 go 1.0 at tube:118,73,110
+leanwalk down 9 ticks 2 go 2.0 at tube:118,73,110
+leanwalk down 10 ticks 2 go 1.0 at tube:118,73,110
+leanwalk down 11 ticks 2 go 2.0 at tube:118,73,110
+leanwalk up 0 ticks 2 go 1.0 at utube:129,76,72
+leanwalk up 1 ticks 2 go 2.0 at utube:129,76,72
+leanwalk up 2 ticks 2 go 2.0 at utube:129,76,72
+leanwalk up 3 ticks 2 go 2.0 at utube:129,76,72
+leanwalk up 4 ticks 2 go 2.0 at utube:129,76,72
+leanwalk up 5 ticks 2 go 2.0 at utube:129,76,72
+leanwalk up 6 ticks 2 go 1.0 at utube:129,76,72
+leanwalk up 7 ticks 2 go 2.0 at utube:129,76,72
+leanwalk up 8 ticks 2 go 1.0 at utube:129,76,72
+leanwalk up 9 ticks 2 go 2.0 at utube:129,76,72
+leanwalk up 10 ticks 2 go 1.0 at utube:129,76,72
+leanwalk up 11 ticks 2 go 2.0 at utube:129,76,72
+leanwalk right 0 ticks 2 go 1.0 at tube:118,123,88
+leanwalk right 1 ticks 2 go 2.0 at tube:118,123,88
+leanwalk right 2 ticks 2 go 2.0 at tube:118,123,88
+leanwalk right 3 ticks 2 go 2.0 at tube:118,123,88
+leanwalk right 4 ticks 2 go 2.0 at tube:118,123,88
+leanwalk right 5 ticks 2 go 2.0 at tube:118,123,88
+leanwalk right 6 ticks 2 go 1.0 at tube:118,123,88
+leanwalk right 7 ticks 2 go 2.0 at tube:118,123,88
+leanwalk right 8 ticks 2 go 1.0 at tube:118,123,88
+leanwalk right 9 ticks 2 go 2.0 at tube:118,123,88
+leanwalk right 10 ticks 2 go 1.0 at tube:118,123,88
+leanwalk right 11 ticks 2 go 2.0 at tube:118,123,88
+letgo down 0 ticks 2 go -1.0 hit out at tube:118,73,110
+letgo down 1 ticks 30 go -1.0 at tube:118,73,110
+letgo up 0 ticks 2 go -1.0 hit out at utube:129,76,72
+letgo up 1 ticks 30 go -1.0 at utube:129,76,72
+letgo right 0 ticks 2 go -2.0 hit out at tube:118,123,88
+letgo right 1 ticks 30 go -1.0 at tube:118,123,88
+stand down 0 ticks 144 at tube:118,73,110
+stand up 0 ticks 144 at utube:129,76,72
+stand right 0 ticks 144 at tube:118,123,88
+take down 0 ticks 12 at tube:118,73,110
+take down 1 ticks 2 at tube:119,73,108
+take down 2 ticks 2 at tube:44,73,104
+take down 3 ticks 2 at tube:44,72,99
+take down 4 ticks 2 at tube:44,72,93
+take down 5 ticks 2 at tube:44,74,87
+take down 6 ticks 2 at tube:44,76,81
+take down 7 ticks 2 at utube:23,80,80
+take down 8 ticks 2 at utube:23,85,77
+take down 9 ticks 2 at utube:23,90,74
+take down 10 ticks 2 at utube:23,95,72
+take down 11 ticks 2 at utube:24,98,72
+take down 12 ticks 2 at utube:24,99,71
+take up 0 ticks 12 at utube:129,76,72
+take up 1 ticks 2 at utube:128,75,72
+take up 2 ticks 2 at utube:72,74,72
+take up 3 ticks 2 at utube:130,72,75
+take up 4 ticks 2 at utube:31,70,77
+take up 5 ticks 2 at tube:50,70,81
+take up 6 ticks 2 at tube:51,68,86
+take up 7 ticks 2 at tube:131,67,92
+take up 8 ticks 2 at tube:132,69,98
+take up 9 ticks 2 at tube:133,72,103
+take up 10 ticks 2 at tube:120,76,107
+take up 11 ticks 2 at tube:134,77,111
+take up 12 ticks 2 at tube:134,78,112
+take right 0 ticks 12 at tube:118,123,88
+take right 1 ticks 2 at tube:119,122,86
+take right 2 ticks 2 at tube:44,119,83
+take right 3 ticks 2 at utube:44,114,80
+take right 4 ticks 2 at utube:44,109,75
+take right 5 ticks 2 at utube:44,102,73
+take right 6 ticks 2 at utube:44,96,71
+take right 7 ticks 2 at utube:108,88,71
+take right 8 ticks 2 at utube:108,81,74
+take right 9 ticks 2 at utube:108,76,78
+take right 10 ticks 2 at utube:108,71,81
+take right 11 ticks 2 at tube:37,68,84
+take right 12 ticks 2 at tube:37,67,84
+there1 down 0 ticks 2 at utube:42,73,62
+there1 down 1 ticks 2 at utube:42,71,63
+there1 down 2 ticks 2 at utube:65,67,63
+there1 down 3 ticks 2 at utube:63,64,64
+there1 down 4 ticks 2 at utube:61,63,67
+there1 down 5 ticks 2 at tube:59,63,73
+there1 down 6 ticks 2 at tube:48,64,79
+there1 down 7 ticks 2 at tube:25,69,86
+there1 down 8 ticks 2 at tube:56,79,91
+there1 down 9 ticks 2 at tube:43,91,97
+there1 down 10 ticks 2 at tube:45,105,99
+there1 down 11 ticks 2 at tube:19,116,96
+there1 down 12 ticks 2 at tube:18,123,92
+there1 down 13 ticks 2 at tube:51,130,86
+there1 down 14 ticks 2 at tube:51,131,81
+there1 down 15 ticks 2 at tube:51,131,79
+there1 down 16 ticks 2 at tube:50,132,78
+there1 down 17 ticks 2 at tube:50,132,77
+there1 up 0 ticks 2 at tube:45,109,96
+there1 up 1 ticks 2 at tube:45,111,95
+there1 up 2 ticks 2 at tube:53,115,94
+there1 up 3 ticks 2 at tube:18,122,91
+there1 up 4 ticks 2 at tube:51,129,86
+there1 up 5 ticks 2 at utube:32,129,81
+there1 up 6 ticks 2 at utube:130,122,76
+there1 up 7 ticks 2 at utube:71,113,71
+there1 up 8 ticks 2 at utube:69,101,64
+there1 up 9 ticks 2 at utube:66,87,58
+there1 up 10 ticks 2 at utube:135,77,57
+there1 up 11 ticks 2 at utube:64,68,58
+there1 up 12 ticks 2 at utube:136,63,61
+there1 up 13 ticks 2 at utube:61,62,64
+there1 up 14 ticks 2 at tube:61,61,64
+there1 up 15 ticks 2 at tube:61,61,65
+there1 up 16 ticks 2 at tube:137,62,65
+there1 up 17 ticks 2 at tube:137,62,64
+there1 right 0 ticks 2 at tube:48,74,78
+there1 right 1 ticks 2 at tube:48,75,80
+there1 right 2 ticks 2 at tube:58,77,83
+there1 right 3 ticks 2 at tube:57,82,88
+there1 right 4 ticks 2 at tube:55,89,92
+there1 right 5 ticks 2 at tube:43,100,96
+there1 right 6 ticks 2 at tube:45,113,98
+there1 right 7 ticks 2 at tube:19,123,95
+there1 right 8 ticks 2 at tube:52,131,87
+there1 right 9 ticks 2 at tube:32,133,81
+there1 right 10 ticks 2 at utube:130,128,75
+there1 right 11 ticks 2 at utube:71,120,70
+there1 right 12 ticks 2 at utube:40,112,66
+there1 right 13 ticks 2 at utube:68,102,60
+there1 right 14 ticks 2 at utube:68,97,57
+there1 right 15 ticks 2 at utube:68,95,56
+there1 right 16 ticks 2 at utube:138,93,54
+there1 right 17 ticks 2 at utube:138,93,53
+there2 down 0 ticks 2 at utube:42,63,46
+there2 down 1 ticks 2 at utube:42,59,48
+there2 down 2 ticks 2 at utube:65,54,50
+there2 down 3 ticks 2 at utube:63,49,53
+there2 down 4 ticks 2 at utube:61,47,59
+there2 down 5 ticks 2 at tube:59,48,68
+there2 down 6 ticks 2 at tube:48,51,78
+there2 down 7 ticks 2 at tube:25,61,87
+there2 down 8 ticks 2 at tube:56,76,95
+there2 down 9 ticks 2 at tube:43,93,101
+there2 down 10 ticks 2 at tube:45,110,102
+there2 down 11 ticks 2 at tube:19,124,98
+there2 down 12 ticks 2 at tube:18,133,92
+there2 down 13 ticks 2 at tube:51,140,85
+there2 down 14 ticks 2 at tube:51,141,79
+there2 down 15 ticks 2 at tube:51,141,76
+there2 down 16 ticks 2 at tube:50,142,76
+there2 down 17 ticks 2 at tube:50,142,75
+there2 up 0 ticks 2 at tube:45,119,98
+there2 up 1 ticks 2 at tube:45,123,96
+there2 up 2 ticks 2 at tube:53,128,94
+there2 up 3 ticks 2 at tube:18,137,88
+there2 up 4 ticks 2 at tube:51,145,80
+there2 up 5 ticks 2 at utube:32,144,73
+there2 up 6 ticks 2 at utube:130,135,66
+there2 up 7 ticks 2 at utube:71,121,59
+there2 up 8 ticks 2 at utube:69,104,52
+there2 up 9 ticks 2 at utube:66,85,47
+there2 up 10 ticks 2 at utube:135,72,48
+there2 up 11 ticks 2 at utube:64,60,50
+there2 up 12 ticks 2 at utube:136,53,55
+there2 up 13 ticks 2 at utube:61,52,60
+there2 up 14 ticks 2 at tube:61,51,62
+there2 up 15 ticks 2 at tube:61,51,63
+there2 up 16 ticks 2 at tube:137,52,63
+there2 up 17 ticks 2 at tube:137,52,62
+there2 right 0 ticks 2 at tube:48,59,77
+there2 right 1 ticks 2 at tube:48,62,80
+there2 right 2 ticks 2 at tube:58,66,84
+there2 right 3 ticks 2 at tube:57,75,90
+there2 right 4 ticks 2 at tube:55,87,95
+there2 right 5 ticks 2 at tube:43,103,99
+there2 right 6 ticks 2 at tube:45,121,99
+there2 right 7 ticks 2 at tube:19,134,94
+there2 right 8 ticks 2 at tube:52,143,85
+there2 right 9 ticks 2 at utube:32,146,76
+there2 right 10 ticks 2 at utube:130,138,69
+there2 right 11 ticks 2 at utube:71,128,62
+there2 right 12 ticks 2 at utube:40,117,57
+there2 right 13 ticks 2 at utube:68,104,52
+there2 right 14 ticks 2 at utube:68,98,49
+there2 right 15 ticks 2 at utube:68,95,48
+there2 right 16 ticks 2 at utube:138,93,46
+there2 right 17 ticks 2 at utube:138,93,45
+there3 down 0 ticks 2 at utube:42,58,39
+there3 down 1 ticks 2 at utube:42,53,42
+there3 down 2 ticks 2 at utube:65,46,44
+there3 down 3 ticks 2 at utube:63,40,48
+there3 down 4 ticks 2 at utube:61,38,56
+there3 down 5 ticks 2 at tube:59,38,67
+there3 down 6 ticks 2 at tube:48,43,79
+there3 down 7 ticks 2 at tube:25,55,89
+there3 down 8 ticks 2 at tube:56,73,99
+there3 down 9 ticks 2 at tube:43,94,105
+there3 down 10 ticks 2 at tube:45,115,105
+there3 down 11 ticks 2 at tube:19,132,100
+there3 down 12 ticks 2 at tube:18,142,93
+there3 down 13 ticks 2 at tube:51,150,84
+there3 down 14 ticks 2 at tube:51,151,78
+there3 down 15 ticks 2 at tube:51,151,74
+there3 down 16 ticks 2 at tube:50,152,74
+there3 down 17 ticks 2 at tube:50,152,73
+there3 up 0 ticks 2 at tube:45,124,101
+there3 up 1 ticks 2 at tube:45,129,99
+there3 up 2 ticks 2 at tube:53,136,96
+there3 up 3 ticks 2 at tube:18,146,89
+there3 up 4 ticks 2 at tube:51,154,79
+there3 up 5 ticks 2 at utube:32,154,70
+there3 up 6 ticks 2 at utube:130,143,60
+there3 up 7 ticks 2 at utube:71,127,52
+there3 up 8 ticks 2 at utube:69,107,45
+there3 up 9 ticks 2 at utube:66,84,39
+there3 up 10 ticks 2 at utube:135,67,41
+there3 up 11 ticks 2 at utube:64,52,44
+there3 up 12 ticks 2 at utube:136,44,51
+there3 up 13 ticks 2 at utube:61,42,57
+there3 up 14 ticks 2 at utube:61,41,59
+there3 up 15 ticks 2 at tube:61,41,61
+there3 up 16 ticks 2 at tube:137,42,62
+there3 up 17 ticks 2 at tube:137,42,61
+there3 right 0 ticks 2 at tube:48,50,78
+there3 right 1 ticks 2 at tube:48,54,81
+there3 right 2 ticks 2 at tube:58,60,87
+there3 right 3 ticks 2 at tube:57,71,94
+there3 right 4 ticks 2 at tube:55,85,98
+there3 right 5 ticks 2 at tube:43,105,103
+there3 right 6 ticks 2 at tube:45,126,102
+there3 right 7 ticks 2 at tube:19,142,95
+there3 right 8 ticks 2 at tube:52,153,85
+there3 right 9 ticks 2 at utube:32,156,73
+there3 right 10 ticks 2 at utube:130,147,64
+there3 right 11 ticks 2 at utube:71,135,56
+there3 right 12 ticks 2 at utube:40,121,50
+there3 right 13 ticks 2 at utube:68,106,44
+there3 right 14 ticks 2 at utube:68,99,41
+there3 right 15 ticks 2 at utube:68,95,40
+there3 right 16 ticks 2 at utube:138,92,38
+there3 right 17 ticks 2 at utube:138,92,37
+back1 down 0 ticks 2 at tube:50,132,79
+back1 down 1 ticks 2 at tube:50,132,82
+back1 down 2 ticks 2 at tube:51,129,86
+back1 down 3 ticks 2 at tube:18,120,91
+back1 down 4 ticks 2 at tube:45,109,95
+back1 down 5 ticks 2 at tube:43,94,95
+back1 down 6 ticks 2 at tube:55,79,91
+back1 down 7 ticks 2 at tube:25,66,84
+back1 down 8 ticks 2 at tube:48,59,76
+back1 down 9 ticks 2 at tube:60,58,67
+back1 down 10 ticks 2 at utube:62,57,62
+back1 down 11 ticks 2 at utube:64,63,56
+back1 down 12 ticks 2 at utube:42,73,55
+back1 down 13 ticks 2 at utube:66,80,56
+back1 down 14 ticks 2 at utube:66,85,53
+back1 down 15 ticks 2 at utube:66,87,52
+back1 down 16 ticks 2 at utube:67,89,54
+back1 down 17 ticks 2 at utube:67,89,53
+back1 up 0 ticks 2 at tube:137,62,64
+back1 up 1 ticks 2 at utube:137,62,62
+back1 up 2 ticks 2 at utube:61,63,58
+back1 up 3 ticks 2 at utube:136,66,54
+back1 up 4 ticks 2 at utube:135,73,53
+back1 up 5 ticks 2 at utube:66,84,54
+back1 up 6 ticks 2 at utube:68,99,58
+back1 up 7 ticks 2 at utube:71,116,65
+back1 up 8 ticks 2 at utube:130,127,73
+back1 up 9 ticks 2 at tube:50,136,80
+back1 up 10 ticks 2 at tube:52,131,89
+back1 up 11 ticks 2 at tube:19,121,96
+back1 up 12 ticks 2 at tube:45,109,99
+back1 up 13 ticks 2 at tube:43,98,98
+back1 up 14 ticks 2 at tube:43,93,96
+back1 up 15 ticks 2 at tube:43,91,95
+back1 up 16 ticks 2 at tube:54,89,93
+back1 up 17 ticks 2 at tube:54,89,92
+back1 right 0 ticks 2 at utube:138,94,54
+back1 right 1 ticks 2 at utube:138,99,55
+back1 right 2 ticks 2 at utube:68,107,58
+back1 right 3 ticks 2 at utube:40,118,63
+back1 right 4 ticks 2 at utube:130,128,69
+back1 right 5 ticks 2 at utube:32,135,76
+back1 right 6 ticks 2 at tube:51,136,84
+back1 right 7 ticks 2 at tube:19,126,92
+back1 right 8 ticks 2 at tube:45,113,98
+back1 right 9 ticks 2 at tube:54,95,95
+back1 right 10 ticks 2 at tube:56,81,91
+back1 right 11 ticks 2 at tube:25,71,85
+back1 right 12 ticks 2 at tube:48,65,77
+back1 right 13 ticks 2 at tube:59,64,71
+back1 right 14 ticks 2 at tube:59,64,66
+back1 right 15 ticks 2 at tube:59,64,64
+back1 right 16 ticks 2 at tube:60,65,63
+back1 right 17 ticks 2 at tube:60,65,62
+back2 down 0 ticks 2 at tube:50,142,77
+back2 down 1 ticks 2 at tube:50,142,80
+back2 down 2 ticks 2 at tube:51,138,86
+back2 down 3 ticks 2 at tube:18,128,93
+back2 down 4 ticks 2 at tube:45,115,98
+back2 down 5 ticks 2 at tube:43,96,99
+back2 down 6 ticks 2 at tube:55,77,95
+back2 down 7 ticks 2 at tube:25,60,87
+back2 down 8 ticks 2 at tube:48,50,77
+back2 down 9 ticks 2 at tube:60,48,66
+back2 down 10 ticks 2 at utube:62,48,57
+back2 down 11 ticks 2 at utube:64,56,50
+back2 down 12 ticks 2 at utube:42,68,48
+back2 down 13 ticks 2 at utube:66,79,48
+back2 down 14 ticks 2 at utube:66,85,45
+back2 down 15 ticks 2 at utube:66,88,44
+back2 down 16 ticks 2 at utube:67,90,46
+back2 down 17 ticks 2 at utube:67,90,45
+back2 up 0 ticks 2 at tube:137,52,62
+back2 up 1 ticks 2 at utube:137,52,59
+back2 up 2 ticks 2 at utube:61,54,53
+back2 up 3 ticks 2 at utube:136,58,48
+back2 up 4 ticks 2 at utube:135,67,46
+back2 up 5 ticks 2 at utube:66,82,46
+back2 up 6 ticks 2 at utube:68,101,50
+back2 up 7 ticks 2 at utube:71,122,59
+back2 up 8 ticks 2 at utube:130,136,68
+back2 up 9 ticks 2 at tube:50,146,78
+back2 up 10 ticks 2 at tube:52,140,89
+back2 up 11 ticks 2 at tube:19,128,98
+back2 up 12 ticks 2 at tube:45,114,102
+back2 up 13 ticks 2 at tube:43,99,101
+back2 up 14 ticks 2 at tube:43,93,100
+back2 up 15 ticks 2 at tube:43,90,99
+back2 up 16 ticks 2 at tube:54,88,97
+back2 up 17 ticks 2 at tube:54,88,96
+back2 right 0 ticks 2 at utube:138,95,46
+back2 right 1 ticks 2 at utube:138,100,47
+back2 right 2 ticks 2 at utube:68,110,50
+back2 right 3 ticks 2 at utube:40,124,57
+back2 right 4 ticks 2 at utube:130,136,64
+back2 right 5 ticks 2 at utube:32,145,73
+back2 right 6 ticks 2 at tube:51,146,83
+back2 right 7 ticks 2 at tube:19,134,94
+back2 right 8 ticks 2 at tube:45,117,101
+back2 right 9 ticks 2 at tube:54,96,99
+back2 right 10 ticks 2 at tube:56,78,95
+back2 right 11 ticks 2 at tube:25,64,87
+back2 right 12 ticks 2 at tube:48,56,78
+back2 right 13 ticks 2 at tube:59,55,70
+back2 right 14 ticks 2 at tube:59,54,64
+back2 right 15 ticks 2 at tube:59,54,62
+back2 right 16 ticks 2 at tube:60,55,61
+back2 right 17 ticks 2 at tube:60,55,60
+back3 down 0 ticks 2 at tube:50,152,75
+back3 down 1 ticks 2 at tube:50,151,79
+back3 down 2 ticks 2 at tube:51,147,86
+back3 down 3 ticks 2 at tube:18,136,95
+back3 down 4 ticks 2 at tube:45,120,101
+back3 down 5 ticks 2 at tube:43,98,103
+back3 down 6 ticks 2 at tube:55,74,99
+back3 down 7 ticks 2 at tube:25,54,89
+back3 down 8 ticks 2 at tube:48,41,78
+back3 down 9 ticks 2 at tube:60,38,64
+back3 down 10 ticks 2 at utube:62,39,53
+back3 down 11 ticks 2 at utube:64,48,44
+back3 down 12 ticks 2 at utube:42,64,41
+back3 down 13 ticks 2 at utube:66,77,40
+back3 down 14 ticks 2 at utube:66,84,37
+back3 down 15 ticks 2 at utube:66,88,36
+back3 down 16 ticks 2 at utube:67,90,38
+back3 down 17 ticks 2 at utube:67,91,37
+back3 up 0 ticks 2 at tube:137,42,60
+back3 up 1 ticks 2 at utube:137,43,56
+back3 up 2 ticks 2 at utube:61,45,49
+back3 up 3 ticks 2 at utube:136,50,43
+back3 up 4 ticks 2 at utube:135,62,39
+back3 up 5 ticks 2 at utube:66,80,38
+back3 up 6 ticks 2 at utube:68,104,42
+back3 up 7 ticks 2 at utube:71,128,52
+back3 up 8 ticks 2 at utube:130,145,63
+back3 up 9 ticks 2 at tube:50,156,75
+back3 up 10 ticks 2 at tube:52,149,89
+back3 up 11 ticks 2 at tube:19,136,100
+back3 up 12 ticks 2 at tube:45,118,105
+back3 up 13 ticks 2 at tube:43,101,105
+back3 up 14 ticks 2 at tube:43,94,104
+back3 up 15 ticks 2 at tube:43,90,103
+back3 up 16 ticks 2 at tube:54,88,101
+back3 up 17 ticks 2 at tube:54,87,100
+back3 right 0 ticks 2 at utube:138,95,38
+back3 right 1 ticks 2 at utube:138,102,39
+back3 right 2 ticks 2 at utube:68,114,43
+back3 right 3 ticks 2 at utube:40,130,50
+back3 right 4 ticks 2 at utube:130,145,59
+back3 right 5 ticks 2 at utube:32,155,70
+back3 right 6 ticks 2 at tube:51,156,83
+back3 right 7 ticks 2 at tube:19,142,96
+back3 right 8 ticks 2 at tube:45,122,104
+back3 right 9 ticks 2 at tube:54,96,103
+back3 right 10 ticks 2 at tube:56,74,99
+back3 right 11 ticks 2 at tube:25,57,89
+back3 right 12 ticks 2 at tube:48,48,79
+back3 right 13 ticks 2 at tube:59,45,69
+back3 right 14 ticks 2 at tube:59,44,63
+back3 right 15 ticks 2 at tube:59,44,59
+back3 right 16 ticks 2 at tube:60,45,59
+back3 right 17 ticks 2 at utube:60,45,57
+there_end1 down 0 ticks 2 at tube:50,131,77
+there_end1 down 1 ticks 2 at tube:50,130,77
+there_end1 down 2 ticks 2 at utube:51,129,76
+there_end1 down 3 ticks 2 at utube:51,128,74
+there_end1 down 4 ticks 2 at utube:52,125,74
+there_end1 down 5 ticks 2 at utube:18,123,74
+there_end1 up 0 ticks 2 at tube:137,63,65
+there_end1 up 1 ticks 2 at tube:59,62,67
+there_end1 up 2 ticks 2 at tube:59,63,68
+there_end1 up 3 ticks 2 at tube:49,62,71
+there_end1 up 4 ticks 2 at tube:48,61,75
+there_end1 up 5 ticks 2 at tube:58,61,80
+there_end1 right 0 ticks 2 at utube:138,93,53
+there_end1 right 1 ticks 2 at utube:68,91,56
+there_end1 right 2 ticks 2 at utube:69,91,57
+there_end1 right 3 ticks 2 at utube:40,91,59
+there_end1 right 4 ticks 2 at utube:72,89,62
+there_end1 right 5 ticks 2 at utube:130,87,64
+there_end2 down 0 ticks 2 at tube:50,141,75
+there_end2 down 1 ticks 2 at tube:50,140,75
+there_end2 down 2 ticks 2 at utube:51,138,74
+there_end2 down 3 ticks 2 at utube:51,136,73
+there_end2 down 4 ticks 2 at utube:52,132,73
+there_end2 down 5 ticks 2 at utube:18,129,73
+there_end2 up 0 ticks 2 at tube:137,53,64
+there_end2 up 1 ticks 2 at tube:59,53,65
+there_end2 up 2 ticks 2 at tube:59,54,67
+there_end2 up 3 ticks 2 at tube:49,54,71
+there_end2 up 4 ticks 2 at tube:48,54,74
+there_end2 up 5 ticks 2 at tube:58,55,79
+there_end2 right 0 ticks 2 at utube:138,92,46
+there_end2 right 1 ticks 2 at utube:68,91,49
+there_end2 right 2 ticks 2 at utube:69,91,50
+there_end2 right 3 ticks 2 at utube:40,90,54
+there_end2 right 4 ticks 2 at utube:72,89,57
+there_end2 right 5 ticks 2 at utube:130,87,59
+there_end3 down 0 ticks 2 at tube:50,151,73
+there_end3 down 1 ticks 2 at tube:50,149,73
+there_end3 down 2 ticks 2 at utube:51,147,71
+there_end3 down 3 ticks 2 at utube:51,144,71
+there_end3 down 4 ticks 2 at utube:52,139,70
+there_end3 down 5 ticks 2 at utube:18,135,71
+there_end3 up 0 ticks 2 at tube:137,43,62
+there_end3 up 1 ticks 2 at tube:59,44,63
+there_end3 up 2 ticks 2 at tube:59,45,65
+there_end3 up 3 ticks 2 at tube:49,46,69
+there_end3 up 4 ticks 2 at tube:48,47,72
+there_end3 up 5 ticks 2 at tube:58,49,77
+there_end3 right 0 ticks 2 at utube:138,92,39
+there_end3 right 1 ticks 2 at utube:68,91,41
+there_end3 right 2 ticks 2 at utube:69,90,43
+there_end3 right 3 ticks 2 at utube:40,90,47
+there_end3 right 4 ticks 2 at utube:72,89,50
+there_end3 right 5 ticks 2 at utube:130,87,54
+back_end1 down 0 ticks 2 at utube:68,90,55
+back_end1 down 1 ticks 2 at utube:68,91,56
+back_end1 down 2 ticks 2 at utube:69,94,58
+back_end1 down 3 ticks 2 at utube:71,98,61
+back_end1 down 4 ticks 2 at utube:72,101,62
+back_end1 down 5 ticks 2 at utube:31,106,62
+back_end1 up 0 ticks 2 at tube:54,88,92
+back_end1 up 1 ticks 2 at tube:54,86,93
+back_end1 up 2 ticks 2 at tube:54,85,94
+back_end1 up 3 ticks 2 at tube:54,81,94
+back_end1 up 4 ticks 2 at tube:54,79,96
+back_end1 up 5 ticks 2 at tube:54,76,98
+back_end1 right 0 ticks 2 at tube:60,65,62
+back_end1 right 1 ticks 2 at utube:60,68,62
+back_end1 right 2 ticks 2 at utube:59,68,61
+back_end1 right 3 ticks 2 at utube:49,67,61
+back_end1 right 4 ticks 2 at utube:48,68,61
+back_end1 right 5 ticks 2 at utube:58,68,62
+back_end2 down 0 ticks 2 at utube:68,91,49
+back_end2 down 1 ticks 2 at utube:68,92,49
+back_end2 down 2 ticks 2 at utube:69,95,50
+back_end2 down 3 ticks 2 at utube:71,99,55
+back_end2 down 4 ticks 2 at utube:72,102,56
+back_end2 down 5 ticks 2 at utube:31,106,57
+back_end2 up 0 ticks 2 at tube:54,87,97
+back_end2 up 1 ticks 2 at tube:54,86,97
+back_end2 up 2 ticks 2 at tube:54,84,97
+back_end2 up 3 ticks 2 at tube:54,81,98
+back_end2 up 4 ticks 2 at tube:54,78,99
+back_end2 up 5 ticks 2 at tube:54,75,100
+back_end2 right 0 ticks 2 at tube:60,55,61
+back_end2 right 1 ticks 2 at utube:60,58,60
+back_end2 right 2 ticks 2 at utube:59,59,59
+back_end2 right 3 ticks 2 at utube:49,59,59
+back_end2 right 4 ticks 2 at utube:48,61,59
+back_end2 right 5 ticks 2 at utube:58,62,60
+back_end3 down 0 ticks 2 at utube:68,91,41
+back_end3 down 1 ticks 2 at utube:68,93,41
+back_end3 down 2 ticks 2 at utube:69,95,43
+back_end3 down 3 ticks 2 at utube:71,99,48
+back_end3 down 4 ticks 2 at utube:72,102,50
+back_end3 down 5 ticks 2 at utube:31,107,51
+back_end3 up 0 ticks 2 at tube:54,87,101
+back_end3 up 1 ticks 2 at tube:54,85,100
+back_end3 up 2 ticks 2 at tube:54,83,100
+back_end3 up 3 ticks 2 at tube:54,80,101
+back_end3 up 4 ticks 2 at tube:54,78,102
+back_end3 up 5 ticks 2 at tube:54,75,102
+back_end3 right 0 ticks 2 at utube:60,46,58
+back_end3 right 1 ticks 2 at utube:60,49,57
+back_end3 right 2 ticks 2 at utube:59,50,56
+back_end3 right 3 ticks 2 at utube:49,51,57
+back_end3 right 4 ticks 2 at utube:48,54,57
+back_end3 right 5 ticks 2 at utube:58,56,58
+home1b down 0 ticks 2 at utube:31,106,62
+home1b down 1 ticks 2 at utube:32,107,63
+home1b down 2 ticks 2 at utube:139,107,65
+home1b down 3 ticks 2 at utube:140,103,67
+home1b down 4 ticks 2 at utube:20,102,70
+home1b down 5 ticks 2 at utube:22,100,71
+home1b down 6 ticks 2 at utube:24,99,71
+home1b down 7 ticks 2 at utube:0,99,72
+home1b up 0 ticks 2 at tube:54,76,98
+home1b up 1 ticks 2 at tube:43,76,102
+home1b up 2 ticks 2 at tube:29,76,102
+home1b up 3 ticks 2 at tube:29,76,104
+home1b up 4 ticks 2 at tube:29,77,107
+home1b up 5 ticks 2 at tube:29,77,109
+home1b up 6 ticks 2 at tube:134,78,111
+home1b up 7 ticks 2 at tube:1,78,113
+home1b right 0 ticks 2 at utube:58,68,62
+home1b right 1 ticks 2 at utube:25,67,65
+home1b right 2 ticks 2 at utube:141,65,67
+home1b right 3 ticks 2 at utube:142,66,72
+home1b right 4 ticks 2 at utube:143,67,76
+home1b right 5 ticks 2 at tube:144,68,81
+home1b right 6 ticks 2 at tube:145,68,82
+home1b right 7 ticks 2 at tube:2,67,85
+home2b down 0 ticks 2 at utube:31,106,62
+home2b down 1 ticks 2 at utube:32,107,63
+home2b down 2 ticks 2 at utube:139,107,65
+home2b down 3 ticks 2 at utube:140,104,67
+home2b down 4 ticks 2 at utube:20,102,70
+home2b down 5 ticks 2 at utube:22,101,71
+home2b down 6 ticks 2 at utube:24,99,71
+home2b down 7 ticks 2 at utube:0,99,72
+home2b up 0 ticks 2 at tube:54,76,98
+home2b up 1 ticks 2 at tube:43,76,102
+home2b up 2 ticks 2 at tube:29,76,102
+home2b up 3 ticks 2 at tube:29,76,104
+home2b up 4 ticks 2 at tube:29,76,107
+home2b up 5 ticks 2 at tube:29,77,109
+home2b up 6 ticks 2 at tube:134,78,111
+home2b up 7 ticks 2 at tube:1,78,113
+home2b right 0 ticks 2 at utube:58,68,62
+home2b right 1 ticks 2 at utube:25,66,65
+home2b right 2 ticks 2 at utube:141,64,67
+home2b right 3 ticks 2 at utube:142,65,72
+home2b right 4 ticks 2 at utube:143,66,76
+home2b right 5 ticks 2 at tube:144,67,81
+home2b right 6 ticks 2 at tube:145,68,82
+home2b right 7 ticks 2 at tube:2,67,85
+home1t down 0 ticks 16 at utube:0,99,72
+home1t up 0 ticks 16 at tube:1,78,113
+home1t right 0 ticks 16 at tube:2,67,85
+home2t down 0 ticks 16 at utube:0,99,72
+home2t up 0 ticks 16 at tube:1,78,113
+home2t right 0 ticks 16 at tube:2,67,85
+takeh down 0 ticks 12 at tube:91,82,117
+takeh down 1 ticks 2 at tube:146,82,115
+takeh down 2 ticks 2 at tube:43,81,111
+takeh down 3 ticks 2 at tube:43,80,106
+takeh down 4 ticks 2 at tube:43,79,98
+takeh down 5 ticks 2 at tube:43,79,92
+takeh down 6 ticks 2 at tube:43,80,85
+takeh down 7 ticks 2 at tube:147,83,82
+takeh down 8 ticks 2 at utube:147,87,77
+takeh down 9 ticks 2 at utube:23,92,76
+takeh down 10 ticks 2 at utube:23,96,73
+takeh down 11 ticks 2 at utube:24,98,72
+takeh down 12 ticks 2 at utube:24,99,71
+takeh up 0 ticks 12 at utube:107,94,61
+takeh up 1 ticks 2 at utube:106,93,61
+takeh up 2 ticks 2 at utube:40,91,64
+takeh up 3 ticks 2 at utube:71,86,68
+takeh up 4 ticks 2 at utube:130,83,72
+takeh up 5 ticks 2 at utube:31,79,76
+takeh up 6 ticks 2 at tube:50,79,82
+takeh up 7 ticks 2 at tube:148,75,89
+takeh up 8 ticks 2 at tube:132,74,96
+takeh up 9 ticks 2 at tube:133,75,102
+takeh up 10 ticks 2 at tube:120,77,107
+takeh up 11 ticks 2 at tube:134,77,111
+takeh up 12 ticks 2 at tube:134,78,112
+takeh right 0 ticks 12 at tube:118,131,88
+takeh right 1 ticks 2 at tube:119,130,86
+takeh right 2 ticks 2 at tube:44,126,83
+takeh right 3 ticks 2 at utube:44,121,80
+takeh right 4 ticks 2 at utube:44,115,75
+takeh right 5 ticks 2 at utube:44,107,73
+takeh right 6 ticks 2 at utube:44,100,71
+takeh right 7 ticks 2 at utube:108,91,71
+takeh right 8 ticks 2 at utube:108,83,74
+takeh right 9 ticks 2 at utube:108,77,78
+takeh right 10 ticks 2 at utube:108,72,81
+takeh right 11 ticks 2 at tube:37,68,84
+takeh right 12 ticks 2 at tube:37,67,84
+turn right 0 ticks 2 at body:54,89,96
+turn right 1 ticks 2 at body:43,89,98
+turn right 2 ticks 2 at body:44,90,99
+turn right 3 ticks 2 at body:45,91,101
+turn right 4 ticks 2 at body:53,91,102
+turn right 5 ticks 2 at body:19,92,102
+turn right 6 ticks 2 at body:18,93,102
+turn right 7 ticks 2 at body:52,94,101
+turn right 8 ticks 2 at body:51,96,101
+turn right 9 ticks 2 at body:50,97,101
+turn right 10 ticks 2 at body:32,96,101
+turn right 11 ticks 2 at body:31,94,101
+turn right 12 ticks 2 at body:130,93,102
+turn right 13 ticks 2 at body:72,92,102
+turn right 14 ticks 2 at body:71,91,102
+turn right 15 ticks 2 at body:40,91,101
+turn right 16 ticks 2 at body:69,90,99
+turn right 17 ticks 2 at body:68,89,98
+turn right 18 ticks 2 at body:138,89,96
+turn right 19 ticks 2 at body:66,89,94
+turn right 20 ticks 2 at body:41,90,93
+turn right 21 ticks 2 at body:135,91,92
+turn right 22 ticks 2 at body:65,91,90
+turn right 23 ticks 2 at body:64,92,89
+turn right 24 ticks 2 at body:136,93,88
+turn right 25 ticks 2 at body:62,94,88
+turn right 26 ticks 2 at body:61,96,87
+turn right 27 ticks 2 at body:137,97,87
+turn right 28 ticks 2 at body:59,96,87
+turn right 29 ticks 2 at body:49,94,88
+turn right 30 ticks 2 at body:48,93,88
+turn right 31 ticks 2 at body:58,92,89
+turn right 32 ticks 2 at body:25,91,90
+turn right 33 ticks 2 at body:149,91,91
+turn right 34 ticks 2 at body:56,90,93
+turn right 35 ticks 2 at body:55,89,94

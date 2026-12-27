@@ -32,6 +32,14 @@ pub const Sheet = enum {
     spade,
     /// what lies on it, flies off it and comes out of the ground: the load, the hill
     spadefx,
+    /// him with the old screen, by his body's level, no px of it but his hands on its cable
+    telly,
+    /// the screen itself by its own level, on the same ticks; its glass is a hole
+    tube,
+    /// what it throws out and leaves: the face that jumps out, crater, scrapes, prints
+    tellyfx,
+    /// who comes out of its glass, a file for each: the pale one, her with the hair, the black one
+    runner,
     /// a tongue of fire by its height, for all of his that burns
     fire,
     /// the crows from three sides, the one that leads, what they tear off
@@ -50,8 +58,9 @@ pub const Sheet = enum {
     /// drawn on the lawn, whose green shows in it
     pub fn on_ground(sheet: Sheet) bool {
         return switch (sheet) {
-            .himfx, .swordfx, .doorfx, .spadefx => true,
+            .himfx, .swordfx, .doorfx, .spadefx, .tellyfx => true,
             .him, .himsteel, .sword, .door, .doorslab, .shovel, .spade, .fire, .crows => false,
+            .telly, .tube, .runner => false,
         };
     }
 

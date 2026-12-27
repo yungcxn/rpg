@@ -4,6 +4,8 @@
 import importlib.util
 import os
 
+# the exhausts come and go with the arm (rig.py)
+os.environ["CYBORG_PIPES"] = "arm"
 _here = os.path.dirname(os.path.abspath(__file__))
 
 

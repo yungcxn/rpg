@@ -7,18 +7,20 @@ DOWN = dict(near=(-186, 12, -206, 12, -190, 30, -212, 28, -232, 22), far=(-174, 
 class Wet:
     """the cloth: strands from the hind edge of each wing, every one with its own length and weight; long px at grow 1; loose: it has let go of him and falls as one"""
     N, M = 13, 9
-    def __init__(s, c, me, long=30, seed=3): s.c, s.me, s.long, s.grow, s.seed, s.loose, s.S, s.fell, s.z = c, me, long, 0., seed, False, {}, None, None; c.acts.append(s); c.each.append(s.lay)
+    def __init__(s, c, me, long=30, seed=3): s.c, s.me, s.long, s.grow, s.seed, s.loose, s.S, s.fell, s.z = c, me, long, 0., seed, False, {}, None, None; s.cut, s.only, s.hold, s.trail = .93, None, False, 0; c.acts.append(s); c.each.append(s.lay)
     def draw(s, sc): pass
     def edge(s, far):
         me = s.me; e = me.falls.edge.get(far)
         if not e: return None
         P = e[2]; o = []
-        for i in range(s.N): u = i / (s.N - 1) * (len(P) - 1) * .93; k = min(len(P) - 2, int(u)); q = u - k; o.append((me.x + me.f * lerp(P[k][0], P[k + 1][0], q), -lerp(P[k][1], P[k + 1][1], q) + me.m['lift']))
+        for i in range(s.N): u = i / (s.N - 1) * (len(P) - 1) * s.cut; k = min(len(P) - 2, int(u)); q = u - k; o.append((me.x + me.f * lerp(P[k][0], P[k + 1][0], q), -lerp(P[k][1], P[k + 1][1], q) + me.m['lift']))
         return o
     def tick(s):
+        if s.hold: return                           # a script leads it
         if s.grow <= .01 and not s.loose: s.S.clear(); return
         for far in (False, True):
             E = s.edge(far) if not s.loose else True
+            if s.only is not None and far != s.only: s.S.pop(far, None); continue
             if not E or s.loose and far not in s.S: continue
             if far not in s.S: s.S[far] = [[[x, h - j * .3, x, h - j * .3] for j in range(s.M)] for x, h in E]
             for i, T in enumerate(s.S[far]):
@@ -36,10 +38,12 @@ class Wet:
         me = s.me; s.fell, s.loose, s.z = fell, True, 2; seg = s.long * s.grow * .8 / (s.M - 1); s.S = {False: [[[x, h - j * seg, x, h - j * seg + .4] for j in range(s.M)] for x, h in ((me.x + 4 + half * (2 * i / (s.N - 1) - 1), me.m['lift'] + 9 - 8 * abs(2 * i / (s.N - 1) - 1) ** 2 + 5 * noise2(i, 4)) for i in range(s.N))]}
     def feet(s): return [T[-1][0] for S in s.S.values() for T in S if T[-1][1] < 2.5]       # where it touches the grass now
     def lay(s, sc, t):
+        warp = s.cut < .9 and s.S and not s.hold and not s.loose; warp and s.me.cell()
         for far in (True, False):
             S = s.S.get(far)
             if not S: continue
-            px = {}; y0 = s.me.y - (3 if far else 0)
+            if warp and s.edge(far): S = [[[p[0] + (e[0] - T[0][0]) * (1 - j / (s.M - 1)), max(0, p[1] + (e[1] - T[0][1]) * (1 - j / (s.M - 1)))] for j, p in enumerate(T)] for T, e in zip(S, s.edge(far))]      # where the wing is now, not a frame ago
+            px = {}; y0 = s.me.y - (3 if far else 0) if s.z is None else s.me.y + 2
             for i, (A, B_) in enumerate(zip(S, S[1:])):
                 for j in range(s.M - 1):
                     a, b, c_, d = A[j], B_[j], A[j + 1], B_[j + 1]; w = max(math.dist(a[:2], b[:2]), math.dist(c_[:2], d[:2])); h = max(math.dist(a[:2], c_[:2]), math.dist(b[:2], d[:2])); n, m = min(16, fl(w * 1.4) + 1), min(12, fl(h * 1.4) + 1) if s.z is None else fl(h * 1.5) + 5

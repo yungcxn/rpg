@@ -4,7 +4,7 @@ class Pit:
     """way: points of the rope. L: 1 few plates, shallow; 2 deep; 3 deeper, and a Fountain is called beside it. frames after the call: 0 cracks, 6 the first plates go, BOIL the surge, BOIL + 7 full, + hold it sets, + 46 gone. low(x, y): how deep the ground is there, hot(x, y): the surge has reached it"""
     BOIL = 28
     def __init__(s, c, way, L, seed=1, hold=12, spray=None):
-        s.c, s.L, s.t0, s.hold, s.seed, s.spray = c, L, c.t, hold, seed, spray or Spray(c, 2.4, seed=seed); s.E = (6, 10, 12)[L - 1]; w = [(q[0], q[1]) for q in way]; X = [p[0] for p in w]; Y = [p[1] for p in w]; s.x0, s.y0 = fl(min(X)) - 3, fl(min(Y)) - 3; x1, y1 = fl(max(X)) + 4, fl(max(Y)) + 4
+        s.c, s.L, s.t0, s.hold, s.seed, s.spray = c, L, c.t, hold, seed, spray or Spray(c, 2.4, seed=seed); s.fade = 46; s.E = (6, 10, 12)[L - 1]; w = [(q[0], q[1]) for q in way]; X = [p[0] for p in w]; Y = [p[1] for p in w]; s.x0, s.y0 = fl(min(X)) - 3, fl(min(Y)) - 3; x1, y1 = fl(max(X)) + 4, fl(max(Y)) + 4
         im = Image.new('1', (x1 - s.x0, y1 - s.y0)); ImageDraw.Draw(im).polygon([(x - s.x0, y - s.y0) for x, y in w], fill=1); s.on = np.array(im); s.X, s.Y = np.meshgrid(np.arange(s.x0, x1) * 1., np.arange(s.y0, y1) * 1.); s.D = edt(np.pad(s.on, 1), sampling=(1.7, 1))[1:-1, 1:-1]
         I = np.argwhere(s.on); s.cy, s.cx = I.mean(0) + (s.y0, s.x0); r = random.Random(seed); n = (6, 10, 14)[L - 1]; gap = math.sqrt(len(I) * 1.8 / n) * .84; K = []
         for _ in range(1500):
@@ -22,9 +22,9 @@ class Pit:
     def front(s): b = s.a() - s.BOIL; return -1 if b < 0 else s.most * min(1.1, ((b + 1) / 8) ** .8)
     def hot(s, x, y): return s.front() > s.R[s._at(x, y)]
     def draw(s, sc, t):
-        a = s.a(); X, Y, on, L = s.X, s.Y, s.on, s.L; b = a - s.BOIL; over = b - 7 - s.hold
-        if over > 46: return
-        if over > 12: on = on & (s.D * .6 + (s.D.max() * .4 + 3) * nz(X * .35, Y * .6) > (over - 12) / 34 * (s.D.max() + 3))
+        s.c.until = max(getattr(s.c, 'until', 0), s.t0 + s.BOIL + 9 + s.hold + s.fade); a = s.a(); X, Y, on, L = s.X, s.Y, s.on, s.L; b = a - s.BOIL; over = b - 7 - s.hold
+        if over > s.fade: return
+        if over > s.fade * .26: on = on & (s.D * .6 + (s.D.max() * .4 + 3) * nz(X * .35, Y * .6) > (over / s.fade - .26) / .74 * (s.D.max() + 3))
         g = np.full(X.shape, ' '); e = s.E * min(1, max(0, a - 4) / 14) * (1 if b < 0 else max(.35, 1 - b * .09)) * (1 if over < 0 else max(0, 1 - over / 14)); F = s.front(); flow = nz(X * .16 + s.seed, Y * .34 - t * .03); hotc = np.where(flow > .56, 's', np.where(flow > .4, 'o', 'r'))
         if a < 6: g = np.where(on & (s.gap < .9) & (s.D < 2 + a * 4), np.where(s.D < a * 2.4, 'r', 'k'), g)
         elif b < 7:
@@ -43,7 +43,7 @@ class Pit:
             for i in s.float if over < 6 else ():       # what is left of the plates rides on it
                 x, y, k, tx, *_ = s.K[i]; m = (s.near == i) & on & wet & (s.gap > 3 + .12 * max(0, b)); m = shift(m, fl((b * .22) * (1 if x > s.cx else -1)), fl(1.3 * math.sin(b * .35 + i))) & on; g = np.where(shift(m, 0, 1) & ~m & on, 'w', g); g = np.where(m, np.where(~shift(m, 0, 1), 'b', 'k' if i % 2 else 'n'), g)
             for d in range(1, fl(e) + 1): g = np.where(on & ~shift(on, 0, d) & (g != ' ') & (over < 6), 'k' if d < fl(e) else 'w', g)
-            if b in (3, 5, 7): [s.spray.crown(s.cx + math.cos(q) * F * .8, s.cy + math.sin(q) * F * .45, 2, 1.3, 1.5, up=1.6) for q in (b, b + 2.1, b + 4.2) if s.inside(s.cx + math.cos(q) * F * .8, s.cy + math.sin(q) * F * .45)]
-            b == 0 and (s.spray.crown(s.cx, s.cy, 7 + 3 * L, 1.7, 2.2, up=2.1), s.c.thud(s.cx, s.cy, 1.))
+            if b in (3, 6): [s.spray.crown(s.cx + math.cos(q) * F * .8, s.cy + math.sin(q) * F * .45, 1, 1.2, 2.4, up=1.5) for q in (b, b + 2.6) if s.inside(s.cx + math.cos(q) * F * .8, s.cy + math.sin(q) * F * .45)]
+            b == 0 and (s.spray.crown(s.cx, s.cy, 3 + L, 1.5, 3.2, up=1.9), s.c.thud(s.cx, s.cy, 1.))
         sc.put(Cell(cells(g, X, Y), True), 0, 0, shadow=False, z=-302)
         if a > 12 and over < 8: w_ = X.max() - X.min(); [glow(sc, s.cx + u * w_ * .45, s.cy + v, 16 if b > 0 else 9, .9 if b > 0 else .4, s.seed, s.c) for u, v in ((-1, 0), (0, -15), (1, 0), (0, 15))]

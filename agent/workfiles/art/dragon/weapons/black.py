@@ -22,3 +22,5 @@ for k_ in 'abcd': SCENES['arms_' + k_] = arms(k_)
 from black_play import *
 SCENES.update(shape_breath=shape_breath); LEVELS.update(shape_breath=(2,))
 SCENES.update(light=light_, heavy=heavy_); LEVELS.update(shape_burst=(1, 2, 3), light=(1, 2, 3), heavy=(1, 2, 3))
+from black_fights import *
+SCENES.update(big=big_, fight=fight_, rule=rule_); LEVELS.update(big=(2,), fight=(3,), rule=(1,))

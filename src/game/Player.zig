@@ -40,6 +40,7 @@ const player_form_wolf = @import("player/form/wolf.zig");
 const Zombie = @import("player/Zombie.zig");
 const ZombieDoor = @import("player/ZombieDoor.zig");
 const fight_form_zombie_shovel = @import("fight/form/zombie/shovel.zig");
+const fight_form_zombie_telly = @import("fight/form/zombie/telly.zig");
 const player_form_zombie = @import("player/form/zombie.zig");
 
 pub const morph_in_ticks = 40;
@@ -655,6 +656,9 @@ fn door_sees(self: *const Player) ZombieDoor.Seen {
 
 // a held move that goes in rounds is at the end of one
 fn round_over(self: *const Player) bool {
+    if (self.fighter() == .telly) {
+        return fight_form_zombie_telly.round_over(self.move, self.mode_ticks, self.gain);
+    }
     if (self.form == .zombie) return fight_form_zombie_shovel.round_over(
         self.move,
         self.mode_ticks,
@@ -664,6 +668,7 @@ fn round_over(self: *const Player) bool {
 
 // between two rounds the stick turns him
 fn turns_between(self: *const Player) bool {
+    if (self.fighter() == .telly) return false;
     if (self.form == .zombie) return self.move != fight_form_zombie_shovel.whirls;
     return self.beast.turns();
 }
