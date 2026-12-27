@@ -1,6 +1,6 @@
 """shroud_l5: The Long Rags. a short torn mantle is all that is left on his shoulders; from it hang a few broad rags, longer than he is. each is a chain with weight: its root sits on the mantle, the rest comes later, the end last. they stream behind him
 and over the grass, a gust or a knuckle set down lifts them, a fold runs down them in which the red side shows; thrown open the skin is slit up to the wrist, light falls through, every bone carries a rag. 1 a tear, one rag too long that he drags
-2 three rags and a far one, a scrap tears off, sails and lies down  3 five and a far one, slits between all bones, his shadow on the grass in strips
+2 three rags and a far one, a scrap tears off, sails and lies down  3 five and a far one, slits between the long bones, his shadow on the grass in strips
 RAGS: R below; chains(q) runs two loops of the show once for each view and keeps the last, so the loop closes (about 2 s a view the first time); rag() paints one; TAPE is filled while the roots are measured"""
 from night import *
 import shroud

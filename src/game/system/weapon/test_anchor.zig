@@ -275,7 +275,14 @@ test "anchor: it costs him no speed, trails behind him and stands up when he doe
         } else {
             try t.expectEqual(.towed, anchor.iron.where);
             try t.expect(anchor.iron.ploughs and anchor.track.any(game.tick));
-            try t.expect(frame_of(&game).own(anchor.ground)[0] < -8);
+            const frame = frame_of(&game);
+            const ring = frame.own(anchor.ground)[0];
+            try t.expect(ring < -8);
+            // its arms come last
+            const crown = frame.own(leads.on_shank(anchor, level - 1, 1))[0];
+            try t.expect(crown < ring - 0.8 * fight_form_pirate_anchor.long[level - 1]);
+            const upright: f64 = if (frame.upright()) 90 else 0;
+            try t.expectApproxEqAbs(upright, anchor.iron.turn.roll, 15);
         }
         // it follows him round a corner, always near
         const aside: Action = if (dir == .left or dir == .right) .down else .right;
@@ -780,6 +787,7 @@ test "anchor: on the screen it never jumps, at any level and side, whatever it g
             var game = sailor(@intCast(level), dir);
             var last = screen(&game);
             for (script, 0..) |part, p| for (0..part.ticks) |tick| {
+                const was = game.runs.anchor.iron;
                 ticks(&game, part.actions, 1);
                 const now = screen(&game);
                 const far = @sqrt((now[0] - last[0]) * (now[0] - last[0]) +
@@ -791,6 +799,12 @@ test "anchor: on the screen it never jumps, at any level and side, whatever it g
                 const strikes = game.runs.anchor.iron.smears or game.player.move == .light3;
                 try t.expect(far < @as(f32, if (strikes) 30 else 14));
                 last = now;
+                // nor does it snap round its shank as it comes to rest at his back
+                const iron = game.runs.anchor.iron;
+                const rests = iron.where == .back and was.marked;
+                if (rests) try t.expect(@abs(iron.turn.spread().out[1]) < 0.2);
+                const rises = game.runs.anchor.phase == .stands and was.where == .towed;
+                if (rises) try t.expectApproxEqAbs(was.turn.roll, iron.turn.roll, 8);
             };
         }
     };

@@ -213,17 +213,17 @@ light1 up 8 ticks 2 hand 48,55 78 long 65 off 36,52 -
 light1 up 9 ticks 2 hand 49,56 78 long 65 off 37,53 -
 light1 up 10 ticks 2 hand 49,56 78 long 65 off 37,53 -
 light1 up 11 ticks 2 hand 49,56 78 long 65 off 37,53 -
-light1 up 12 ticks 2 hand 49,51 28 long 90 off 32,53 -
-light1 up 13 ticks 2 hand 49,47 1 behind off 27,52 -
-light1 up 14 ticks 2 hand 48,42 -31 behind long 75 off 22,52 - hit the crown, first touch
-light1 up 15 ticks 2 hand 48,37 -58 behind long 75 off 17,52 - hit the crown, full reach
-light1 up 16 ticks 2 hand 48,37 -66 behind long 75 off 17,52 -
-light1 up 17 ticks 2 hand 48,38 -66 behind long 75 off 17,51 -
-light1 up 18 ticks 2 hand 48,38 -66 behind long 75 off 17,51 -
-light1 up 19 ticks 2 hand 48,38 -66 behind long 75 off 17,52 -
-light1 up 20 ticks 2 hand 48,38 -66 behind long 75 off 17,53 -
-light1 up 21 ticks 2 hand 48,38 -66 behind long 75 off 17,52 -
-light1 up 22 ticks 2 hand 48,38 -66 behind long 75 off 17,52 -
+light1 up 12 ticks 2 hand 50,53 28 long 90 off 32,54 -
+light1 up 13 ticks 2 hand 51,49 1 behind off 28,54 -
+light1 up 14 ticks 2 hand 51,46 -31 behind long 75 off 23,55 - hit the crown, first touch
+light1 up 15 ticks 2 hand 52,42 -58 behind long 75 off 18,56 - hit the crown, full reach
+light1 up 16 ticks 2 hand 52,42 -66 behind long 75 off 18,55 -
+light1 up 17 ticks 2 hand 52,42 -66 behind long 75 off 18,54 -
+light1 up 18 ticks 2 hand 52,42 -66 behind long 75 off 18,54 -
+light1 up 19 ticks 2 hand 52,42 -66 behind long 75 off 18,55 -
+light1 up 20 ticks 2 hand 52,42 -66 behind long 75 off 18,56 -
+light1 up 21 ticks 2 hand 52,42 -66 behind long 75 off 18,55 -
+light1 up 22 ticks 2 hand 52,42 -66 behind long 75 off 18,55 -
 light1 right 0 ticks 2 hand 26,52 105 off 37,52 -
 light1 right 1 ticks 2 hand 26,52 111 off 36,52 -
 light1 right 2 ticks 2 hand 25,51 119 off 35,51 -
@@ -260,9 +260,9 @@ light2 down 11 ticks 2 hand 21,52 90 long 60 off 28,54 -
 light2 down 12 ticks 2 hand 21,52 90 long 60 off 28,55 -
 light2 down 13 ticks 2 hand 21,53 90 long 60 off 28,56 -
 light2 down 14 ticks 2 hand 21,53 90 long 60 off 28,56 -
-light2 up 0 ticks 2 hand 48,38 -66 behind long 75 off 17,51 -
-light2 up 1 ticks 2 hand 48,39 -66 behind long 75 off 18,50 -
-light2 up 2 ticks 2 hand 48,40 -66 behind long 75 off 18,50 -
+light2 up 0 ticks 2 hand 50,41 -66 behind long 75 off 18,53 -
+light2 up 1 ticks 2 hand 49,41 -66 behind long 75 off 18,51 -
+light2 up 2 ticks 2 hand 49,40 -66 behind long 75 off 18,51 -
 light2 up 3 ticks 2 hand 48,40 -66 behind long 75 off 18,50 -
 light2 up 4 ticks 2 hand 48,40 -66 behind long 75 off 18,50 -
 light2 up 5 ticks 2 hand 48,40 -66 behind long 75 off 18,50 -
@@ -320,15 +320,15 @@ light3 up 8 ticks 2 hand 35,32 -90 long 80 off 30,35 -
 light3 up 9 ticks 2 hand 34,30 -90 long 90 off 29,33 -
 light3 up 10 ticks 2 hand 34,29 -90 long 90 off 29,32 -
 light3 up 11 ticks 2 hand 34,29 -90 long 90 off 29,32 -
-light3 up 12 ticks 2 hand 35,29 -90 off 29,32 -
-light3 up 13 ticks 2 hand 38,33 -90 behind off 27,35 -
-light3 up 14 ticks 2 hand 48,42 -66 behind long 75 off 22,41 - hit the fall
-light3 up 15 ticks 2 hand 48,42 -66 behind long 75 off 22,42 -
-light3 up 16 ticks 2 hand 48,42 -66 behind long 75 off 22,41 -
-light3 up 17 ticks 2 hand 48,42 -66 behind long 75 off 22,40 -
-light3 up 18 ticks 2 hand 48,42 -66 behind long 75 off 22,42 -
-light3 up 19 ticks 2 hand 48,43 -66 behind long 75 off 22,46 -
-light3 up 20 ticks 2 hand 48,43 -66 behind long 75 off 22,49 -
+light3 up 12 ticks 2 hand 35,30 -90 off 29,33 -
+light3 up 13 ticks 2 hand 38,35 -90 behind off 28,37 -
+light3 up 14 ticks 2 hand 49,49 -66 behind long 75 off 24,49 - hit the fall
+light3 up 15 ticks 2 hand 49,49 -66 behind long 75 off 24,50 -
+light3 up 16 ticks 2 hand 49,49 -66 behind long 75 off 24,49 -
+light3 up 17 ticks 2 hand 49,49 -66 behind long 75 off 24,48 -
+light3 up 18 ticks 2 hand 49,47 -66 behind long 75 off 24,48 -
+light3 up 19 ticks 2 hand 49,44 -66 behind long 75 off 23,48 -
+light3 up 20 ticks 2 hand 49,43 -66 behind long 75 off 23,49 -
 light3 right 0 ticks 2 hand 39,47 17 off 40,45 -
 light3 right 1 ticks 2 hand 36,48 51 off 39,46 -
 light3 right 2 ticks 2 hand 33,48 94 off 38,47 -
@@ -417,16 +417,16 @@ fling down 8 ticks 2 hand 29,53 90 long 70 off 35,55 -
 fling down 9 ticks 2 hand 29,52 90 long 70 off 35,54 -
 fling down 10 ticks 2 hand 29,52 90 long 70 off 35,53 -
 fling down 11 ticks 2 hand 29,52 90 long 70 off 35,53 -
-fling up 0 ticks 2 hand 47,41 -66 behind long 75 off 21,49 - hit the crown, it flies out
-fling up 1 ticks 2 hand 47,40 -66 behind long 75 off 20,50 -
-fling up 2 ticks 2 hand 48,38 -66 behind long 75 off 18,50 -
-fling up 3 ticks 2 hand 48,38 -66 behind long 75 off 18,51 -
-fling up 4 ticks 2 hand 48,37 -66 behind long 75 off 17,51 -
-fling up 5 ticks 2 hand 48,37 -66 behind long 75 off 17,51 -
-fling up 6 ticks 2 hand 48,37 -66 behind long 75 off 17,51 -
-fling up 7 ticks 2 hand 48,37 -66 behind long 75 off 17,51 -
-fling up 8 ticks 2 hand 48,39 -66 behind long 75 off 18,51 -
-fling up 9 ticks 2 hand 48,40 -66 behind long 75 off 18,50 -
+fling up 0 ticks 2 hand 47,41 -66 behind long 75 off 20,46 - hit the crown, it flies out
+fling up 1 ticks 2 hand 47,39 -66 behind long 75 off 18,44 -
+fling up 2 ticks 2 hand 48,38 -66 behind long 75 off 16,43 -
+fling up 3 ticks 2 hand 48,37 -66 behind long 75 off 15,42 -
+fling up 4 ticks 2 hand 48,36 -66 behind long 75 off 14,41 -
+fling up 5 ticks 2 hand 48,36 -66 behind long 75 off 14,41 -
+fling up 6 ticks 2 hand 48,36 -66 behind long 75 off 14,41 -
+fling up 7 ticks 2 hand 48,36 -66 behind long 75 off 14,41 -
+fling up 8 ticks 2 hand 48,38 -66 behind long 75 off 16,47 -
+fling up 9 ticks 2 hand 48,40 -66 behind long 75 off 18,49 -
 fling up 10 ticks 2 hand 48,40 -66 behind long 75 off 18,49 -
 fling up 11 ticks 2 hand 48,40 -66 behind long 75 off 18,49 -
 fling right 0 ticks 2 hand 42,47 1 off 41,45 - hit the crown, it flies out
@@ -478,11 +478,11 @@ sink up 1 ticks 2 hand 47,38 90 behind long 50 off 22,39 -
 sink up 2 ticks 2 hand 48,35 90 behind long 60 off 23,37 -
 sink up 3 ticks 2 hand 48,34 90 behind long 60 off 23,36 -
 sink up 4 ticks 2 hand 48,34 90 behind long 60 off 23,36 -
-sink up 5 ticks 2 hand 48,35 90 behind long 60 off 23,37 -
-sink up 6 ticks 2 hand 48,38 90 behind long 35 off 23,39 -
-sink up 7 ticks 2 hand 48,41 -80 behind long 30 off 22,41 -
-sink up 8 ticks 2 hand 48,42 -72 behind long 50 off 22,41 - hit none: it goes under
-sink up 9 ticks 2 hand 48,44 -66 behind long 65 off 22,48 -
+sink up 5 ticks 2 hand 48,36 90 behind long 60 off 23,38 -
+sink up 6 ticks 2 hand 49,41 90 behind long 35 off 24,42 -
+sink up 7 ticks 2 hand 49,46 -80 behind long 30 off 24,48 -
+sink up 8 ticks 2 hand 49,49 -72 behind long 50 off 24,49 - hit none: it goes under
+sink up 9 ticks 2 hand 49,44 -66 behind long 65 off 23,48 -
 sink right 0 ticks 2 hand 31,45 98 off 39,46 -
 sink right 1 ticks 2 hand 35,41 94 off 40,41 -
 sink right 2 ticks 2 hand 37,38 92 off 41,39 -

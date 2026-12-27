@@ -148,8 +148,7 @@ pub fn begin_on_him(seen: *const Sighting) RowPen {
 // up and down the field it is seen from its end, a sword or a cross: tipped so far to the view that
 // both its arms are seen it is an anchor there too, as the bodies' marks have it
 fn lying(own: *const Whereabouts) ?Turn {
-    const dragged = own.where == .towed or own.where == .out;
-    if (own.marked or !dragged or @abs(own.turn.pitch) > 45) return null;
+    if (own.marked or own.where != .out or @abs(own.turn.pitch) > 45) return null;
     const yaw = std.math.degreesToRadians(own.turn.yaw);
     const down = trig.sin(yaw);
     if (@abs(down) < 0.6) return null;

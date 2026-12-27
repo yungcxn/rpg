@@ -193,8 +193,12 @@ IN GAME (weapon-game-base, begun 2026-12-26; three are in main since 12-27)
   plunge, longer): the heavy turns to the nearest foe in short range as it starts, the stab that
   landed goes on by player.follow; system/weapon/foe.zig keeps drags it; the rope is dreck.py
   Innards, stepped a film frame in the system; gunk full as it tears.
-- a foe's own px are read by base_sheet.pixel (view/form/cyborg/drill/tumbled.zig takes): so the
-  streak is cut to its body; view/form/pirate/pressed_body.zig Bend leans a foe.
+- the streak (12-27): art/weapon/dreck/wiped.zig (0 of 7630 px off, port/dreck_px.sh streak), cut
+  to the foe's own px by view/fight/dreck.zig add_worn; over wine or navy the mud is rust, else it
+  is not seen on an ogre's coat. The wipe leaves it on a shell or a shield too (no harm, no gunk),
+  never on who rolls or flies. His arm to the knife: in_hand.zig knife_arm.
+- a foe's own px are read by base_sheet.pixel (view/form/cyborg/drill/tumbled.zig takes);
+  view/form/pirate/pressed_body.zig Bend leans a foe.
 - the moves of levels 2 and 3 (raised) never pass a class's finish: a heavy that charges says so
   itself (Dreck lost its charge there, 12-27).
 - old blades (assets/blades, tool/art/blade) go weapon by weapon as each is ported.

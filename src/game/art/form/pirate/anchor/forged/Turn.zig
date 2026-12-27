@@ -10,6 +10,8 @@ yaw: f64,
 pitch: f64,
 /// under 1: tipped towards the view or away, that much of its length shows; `yaw` counts no more
 long: f64 = 1,
+/// about its shank: 0 its arms stand upright, 90 it lies on its back, an arm to each side
+roll: f64 = 0,
 
 const Turn = @This();
 
@@ -27,6 +29,7 @@ pub fn between(from: Turn, to: Turn, share: f64) Turn {
         .yaw = number.mix(from.yaw, to.yaw, share),
         .pitch = number.mix(from.pitch, to.pitch, share),
         .long = number.mix(from.long, to.long, share),
+        .roll = number.mix(from.roll, to.roll, share),
     };
 }
 
@@ -36,6 +39,7 @@ pub fn stepped(turn: Turn) Turn {
     out.yaw = number.half_even(turn.yaw * (1.0 / 6.0)) * 6;
     // seen shorter its slant is free
     if (turn.long >= 1) out.pitch = five(turn.pitch);
+    out.roll = five(turn.roll);
     return out;
 }
 
@@ -54,6 +58,20 @@ pub const Axes = struct {
         var place: [3]f64 = undefined;
         for (&place, axes.along, axes.out, axes.across) |*p, d, e, q| p.* = d * u + e * v + q * w;
         return place;
+    }
+
+    // about its shank, the face with the skull always up: which way round is by where it points
+    fn rolled(axes: Axes, degrees: f64, nearer: bool) Axes {
+        const roll = std.math.degreesToRadians(degrees);
+        const cr = trig.cos(roll);
+        const sr = trig.sin(roll) * @as(f64, if (nearer) 1 else -1);
+        const face: f64 = if (nearer) -1 else 1;
+        var out = axes;
+        for (&out.out, &out.across, axes.out, axes.across) |*arm, *side, upright, level| {
+            arm.* = cr * upright + sr * level;
+            side.* = (cr * level - sr * upright) * face;
+        }
+        return out;
     }
 };
 
@@ -76,10 +94,25 @@ pub fn spread(turn: Turn) Axes {
     const yaw = std.math.degreesToRadians(turn.yaw);
     const ca = trig.cos(yaw);
     const sa = trig.sin(yaw);
-    return .{
+    const axes: Axes = .{
         .along = .{ ca * cb, sa * cb, sb },
         .out = .{ -ca * sb, -sa * sb, cb },
         .across = .{ -sa, ca, 0 },
         .steep = @abs(sb),
     };
+    return if (turn.roll == 0) axes else axes.rolled(turn.roll, sa * cb > 0);
+}
+
+test "turn: rolled on its back its arms lie to the sides, its face up, it points as it did" {
+    const t = std.testing;
+    for ([_]f64{ 90, -90, 60, -120 }) |yaw| {
+        const upright = spread(.{ .yaw = yaw, .pitch = -9 });
+        const lies = spread(.{ .yaw = yaw, .pitch = -9, .roll = 90 });
+        try t.expectEqual(upright.along, lies.along);
+        try t.expectApproxEqAbs(0, lies.out[2], 0.01);
+        try t.expect(lies.across[2] > 0.95);
+        var off: f64 = 0;
+        for (lies.along, lies.out) |along, out| off += along * out;
+        try t.expectApproxEqAbs(0, off, 0.001);
+    }
 }

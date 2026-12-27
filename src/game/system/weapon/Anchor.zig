@@ -139,6 +139,9 @@ pub const Shown = struct {
     marked: bool = false,
     screen: [2]f32 = .{ 0, 0 },
     slip: [2]f32 = .{ 0, 0 },
+    /// degrees about its shank it has yet to turn, hanging and lying
+    spin: f32 = 0,
+    roll: f64 = 0,
     since: u8 = 0,
 };
 /// `tick`: when it was struck

@@ -154,7 +154,11 @@ fn hangs(game: *Game, where: Whereabouts.Where) void {
         .turn = switch (where) {
             .back, .risen, .under => .{ .yaw = yaw - 24, .pitch = -96 },
             .hand, .out => .{ .yaw = yaw, .pitch = -9 },
-            .towed => .{ .yaw = yaw + 180, .pitch = -9 },
+            .towed => .{
+                .yaw = yaw + 180,
+                .pitch = -9,
+                .roll = if (game.player.dir == .up or game.player.dir == .down) 90 else 0,
+            },
         },
         .left = game.player.dir == .left,
     };
@@ -604,7 +608,7 @@ test "anchor drawn: whole pictures stay as they were judged beside the strips" {
         try t.expectEqual(where != .risen, sorted.n_ground > 0);
     }
     try t.expectEqual([4]u64{
-        1937275046660050668,
+        16952195675466568488,
         12724340467400547688,
         4201306847905970309,
         7943405644870529672,

@@ -119,6 +119,7 @@ fn lays(anchor: *Anchor, player: *const Player, frame: Frame) void {
     iron.left = frame.dir == .left;
     iron.turn = .{ .yaw = if (iron.left) 180 - anchor.yaw else anchor.yaw, .pitch = anchor.pitch };
     iron.behind = behind(anchor, player, frame);
+    if (anchor.phase == .towed) iron.turn.roll = 90 * leads.on_its_back(anchor);
     if (marked) {
         const mark = marks(anchor, player, frame);
         at = mark.at;
@@ -136,9 +137,12 @@ fn lays(anchor: *Anchor, player: *const Player, frame: Frame) void {
             last.screen[0] - screen[0],
             last.screen[1] - screen[1],
         };
+        last.spin = if (last.marked and iron.where == .back) broadside(iron.turn.yaw) else 0;
         last.since = 0;
     }
     const left = 1 - ease.smoothstep(done(last.since, 0, slips_ticks));
+    iron.turn.yaw += last.spin * left;
+    if (anchor.phase == .stands) iron.turn.roll = last.roll * left else last.roll = iron.turn.roll;
     last.since +|= 1;
     iron.at = .{ at[0] + last.slip[0] * left, at[1] + last.slip[1] * left };
     iron.up = up;
@@ -146,6 +150,12 @@ fn lays(anchor: *Anchor, player: *const Player, frame: Frame) void {
     last.screen = .{ iron.at[0], iron.at[1] - iron.up };
     last.phase = anchor.phase;
     last.marked = marked;
+}
+
+// the bodies' marks show both its arms: so many degrees it hangs turned from there
+fn broadside(yaw: f64) f32 {
+    const turned: f32 = @floatCast(yaw);
+    return 180 * @round(turned * (1.0 / 180.0)) - turned;
 }
 
 const Mark = struct { at: [2]f32, turn: Turn, behind: bool };

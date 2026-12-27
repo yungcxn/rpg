@@ -34,6 +34,8 @@ const slung: Held = .{ .yaw = 0, .pitch = -216, .chain = -2 };
 const drags_ease = 0.163;
 const settles_ease = 0.194;
 const lies_pitch = -9;
+// px its shank is over the ground there
+const on_back_px = 4;
 
 /// where a yaw and a pitch point, `one` long: ahead, to the side, up
 pub fn along(yaw: f32, pitch: f32) [3]f32 {
@@ -345,7 +347,24 @@ fn drags(anchor: *Anchor, scene: Scene, frame: Frame) void {
         anchor.yaw += round(behind - anchor.yaw) * drags_ease;
     }
     pulled_after(anchor, scene, frame);
+    comes_ring_first(anchor);
     settles_down(anchor, gain);
+    // flat on its back no arm holds its shank up
+    const low = ease.lerp(anchor.high, @min(anchor.high, on_back_px), on_its_back(anchor));
+    anchor.high += (low - anchor.high) * settles_ease;
+}
+
+/// the more it is pulled up or down the field the more it lies on its back, both arms to be seen
+pub fn on_its_back(anchor: *const Anchor) f32 {
+    return ease.smoothstep(@abs(along(anchor.yaw, anchor.pitch)[1]));
+}
+
+// at his back its crown leans past upright, towards him: told from the other side it lies the same,
+// and is laid down with its arms last
+fn comes_ring_first(anchor: *Anchor) void {
+    if (@abs(round(anchor.pitch)) <= 90) return;
+    anchor.pitch = -180 - anchor.pitch;
+    anchor.yaw += 180;
 }
 
 /// where it goes into the grass: ahead of him, or where it lies
