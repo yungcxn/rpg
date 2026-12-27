@@ -129,7 +129,7 @@ const sod_gravity = 0.3;
 
 // the grass under a sod while it is in the air
 fn shade(on: anytype, at: [2]f64, half: u8, how: Flight, steps: u32) void {
-    const pen = cyborg_ink.in_light(on, &.{});
+    const pen = cyborg_ink.in_shade(on);
     const flown: Flown = .after(at, how, .{ .gravity = sod_gravity, .spin = 0 }, steps);
     if (flown.down or flown.up >= 40) return;
     const x = number.half_even(flown.at[0]);

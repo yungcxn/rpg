@@ -239,7 +239,7 @@ test "buster: a load waiting as he changes back is gone" {
 test "buster: a big foe felled between two hammers: the rings left slam in their pace" {
     for (2..4) |level| for (0..46) |at| {
         var game = armed(@intCast(level), .right);
-        test_wheel.placed(&game, .banger, 1, .{.{ 70, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 70, 0 }});
         const sphere = try beats(&game, @intCast(level));
         while (sphere.phase != .sticks) game.step(.empty);
         while (sphere.age < at) game.step(.empty);

@@ -574,6 +574,8 @@ pub const Class = struct {
     momentum: bool = false,
     // a heavy class's own roll; null rolls as the form does
     roll: ?Roll = null,
+    // with a roll of its own its charge walks all the same
+    strides: bool = false,
     // its hold's times (the glove's count runs longer)
     charge: Charge = .{},
     // its hits draw their own look (the talons as their mockup drew it): no sparks or oil

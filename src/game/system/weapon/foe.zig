@@ -7,10 +7,9 @@ const Scene = @import("../Scene.zig");
 /// ticks a hold lasts past the tick that renewed it
 const held_ticks = 3;
 
-/// a body he can grab, lift or drag: every small one and the crab, broad but all legs; a big one
-/// stops the move, each move has its own case there
+/// a body he can grab, lift or drag; a big one stops the move, each move has its own case there
 pub fn light(mobs: *const Mobs, i: usize) bool {
-    return mobs.row(i).heft == .small or mobs.kind[i] == .crab;
+    return mobs.row(i).heft == .small;
 }
 
 /// mob i reeling and drawn to `to` (subpixels) by `step` at most this tick, walls stop it; asked
@@ -57,12 +56,9 @@ pub fn keeps(
     return strays.* < most;
 }
 
-/// a small one no grab takes: it hangs on a wire, keeps its post, bursts or is up in the air
-/// (Mobs.stagger)
+/// a small one no grab takes: it hangs on a wire, keeps its post or is up in the air (Mobs.stagger)
 pub fn slips(mobs: *const Mobs, i: usize) bool {
-    if (mobs.aloft(i)) return true;
-    const kind = mobs.row(i);
-    return kind.blast != null or kind.beam != null or kind.decoy != null or kind.winding;
+    return mobs.aloft(i) or mobs.rooted(i);
 }
 
 /// no attack of mob i starts for `ticks`, a lifted one is dropped (entity/Status/Breath.zig)
@@ -98,4 +94,20 @@ test "a held crab comes to the point, a foe without breath starts no blow and dr
         game.step(.empty);
     }
     try t.expect(fixed.len(to - game.mobs.middle(i)) < @divTrunc(before, 2));
+}
+
+test "a grip takes the braced banger and throws it, never the hissing one" {
+    const t = @import("std").testing;
+    const Game = @import("../../Game.zig");
+    const test_util = @import("../test_util.zig");
+    const game_overworld = @import("../../overworld.zig");
+    for ([_]bool{ false, true }) |hisses| {
+        var game: Game = Game.init();
+        test_util.arena(&game, game_overworld.built.mob_homes[0..1], &.{.banger});
+        game.mobs.state[0] = if (hisses) .hiss else .brace;
+        game.mobs.timer[0] = 60;
+        try t.expect(light(&game.mobs, 0) and !slips(&game.mobs, 0));
+        try t.expectEqual(!hisses, takes(game.make_scene(), 0));
+        try t.expectEqual(!hisses, game.mobs.hurl(0, .{ fixed.one, 0 }));
+    }
 }

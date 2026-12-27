@@ -165,7 +165,7 @@ test "anchor: the lights strike on their ticks, as far as they reach, at every l
 }
 
 test "anchor: the second light brings the small one before its flukes, a big one stays" {
-    for (1..4) |level| for (dirs) |dir| for ([_]Kind{ .crab, .banger, .ogre }) |kind| {
+    for (1..4) |level| for (dirs) |dir| for ([_]Kind{ .crab, test_util.big, .ogre }) |kind| {
         var game = sailor(@intCast(level), dir);
         ticks(&game, attack, 2);
         try chained_to(&game, .light2);
@@ -230,7 +230,7 @@ test "anchor: the last pose is kept till a press, the stick or its ticks end it,
 
 test "anchor: he may walk as it comes home, it strikes who stood behind him" {
     for (1..4) |level| for (dirs) |dir| {
-        for ([_]Kind{ .crab, .banger }) |kind| {
+        for ([_]Kind{ .crab, test_util.big }) |kind| {
             var game = sailor(@intCast(level), dir);
             ticks(&game, attack, 2);
             try until_phase(&game, .empty, .home);
@@ -505,7 +505,7 @@ test "anchor: a small one the spring fells flies first, then it breaks" {
 test "anchor: the first big one stops it and is held 90 ticks, let go under it is thrown open" {
     for (1..4) |level| for (dirs) |dir| {
         var game = try dives(@intCast(level), dir);
-        stands(&game, .banger, 2, .{ .{ 52, 0 }, .{ 100, 60 } });
+        stands(&game, test_util.big, 2, .{ .{ 52, 0 }, .{ 100, 60 } });
         const anchor = &game.runs.anchor;
         const drives = with(heavy, key(dir));
         for (0..60) |_| {
@@ -813,7 +813,7 @@ fn mashed(random: std.Random, held: *Actions) Actions {
 
 test "anchor: any keys, any foes: on its chain, in no wall; restored it runs on the same" {
     var buf: [dump.size(Root)]u8 = undefined;
-    for ([_]Kind{ .crab, .banger, .grazer }) |kind| for (0..8) |seed| {
+    for ([_]Kind{ .crab, test_util.big, .grazer }) |kind| for (0..8) |seed| {
         var random = std.Random.DefaultPrng.init(seed);
         var held: Actions = .empty;
         const level: u2 = @intCast(1 + seed % 3);
@@ -904,7 +904,7 @@ test "anchor: what comes off it goes on, a big one struck trembles, only the sin
         game = sailor(@intCast(level), .right);
         ticks(&game, attack, 2);
         try chained_to(&game, .light3);
-        stands(&game, .banger, 1, .{.{ 32, 0 }});
+        stands(&game, test_util.big, 1, .{.{ 32, 0 }});
         try until(&game, .empty, .light3, Over.lands);
         try t.expectEqual(0, anchor.shaken.?.mob);
         try t.expect(game.tick - anchor.shaken.?.tick <= 1);
@@ -968,7 +968,7 @@ test "anchor: a big one at the chain's end pulls it no farther, one gone elsewhe
         const reach = Drive.reach[level - 1];
         const drives = with(heavy, .right);
         ticks(&game, drives, 70);
-        stands(&game, .banger, 1, .{.{ plane_far(&game) + 9, 0 }});
+        stands(&game, test_util.big, 1, .{.{ plane_far(&game) + 9, 0 }});
         ticks(&game, drives, 2);
         const anchor = &game.runs.anchor;
         try t.expectEqual(@as(?u8, 0), anchor.dive.?.tips);

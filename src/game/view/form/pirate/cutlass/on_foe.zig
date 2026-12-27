@@ -25,9 +25,9 @@ const over = 1;
 const burns_after = 7;
 const kept_after = 2;
 
-/// as broad as the banger: his x is bigger, no blow squashes him as deep
+/// a heavy one: his x is bigger, no blow squashes him as deep
 pub fn is_big(kind: entity_mob.Kind) bool {
-    return mob_kind.table.get(kind).heft != .small and kind != .crab;
+    return mob_kind.table.get(kind).heft == .big;
 }
 
 const Outline = std.EnumArray(SheetStrip.Dir, Blaze.Body);

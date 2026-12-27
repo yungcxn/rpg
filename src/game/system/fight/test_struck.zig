@@ -3,6 +3,7 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const game_overworld = @import("../../overworld.zig");
+const class = @import("../../fight/class.zig");
 const Game = @import("../../Game.zig");
 const fight_hit = @import("hit.zig");
 const test_util = @import("../test_util.zig");
@@ -50,18 +51,19 @@ test "the sword cuts bushes and breaks pots in its sweep" {
     }
 }
 
-test "the sword rings off a rock: sparks, a clink and the look's hit, once a swing" {
+test "a blade rings off a rock: sparks, a clink and the look's hit, once a swing" {
     const t = std.testing;
     var game = Game.init_plain();
     const i = test_util.first_object(.rock);
     const spot = game_overworld.built.obj_pos[i];
     game.player.place(fixed.from_px(.{ spot[0] - 16, spot[1] - 24 + 4 }));
     game.player.dir = .right;
+    game.player.weapon = .glowy;
     game.step(test_util.press(.attack));
     var sparks: usize = 0;
     var clinks: u32 = 0;
     var looks: u32 = 0;
-    for (0..test_util.light1.total() + 4) |_| {
+    for (0..class.spec(.glowy, .light1).total() + 4) |_| {
         game.step(.empty);
         clinks += @intFromBool(game.sounds.contains(.clink));
         looks += @intFromBool(game.parts.count(.blade_hit) > 0 and looks == 0);

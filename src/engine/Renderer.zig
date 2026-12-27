@@ -659,33 +659,41 @@ pub fn render(self: *@This(), drawn: draw.Frame) vk_result.Error!void {
     }
 }
 
-// the instances from the first sprite that turns into shade to past the last (instance 0 is the
-// map). they come in one run: a sprite between them would lie over all of their shade
-fn shades_in(sprites: []const layout.Sprite) [2]u32 {
+// the instances from the first sprite that shades to past the last (instance 0 is the map), of the
+// flat ones on the ground and of those that stand. each comes in one run: what stands between two
+// of them would lie over all of their shade
+fn shades_in(sprites: []const layout.Sprite) [2][2]u32 {
     const stays: u32 = @as(u3, @bitCast(layout.Fade{ .stays = true }));
     const shimmer: u32 = 1 << @bitOffsetOf(layout.Cell, "shimmer");
     const keeps = stays << @bitOffsetOf(layout.Cell, "tint");
-    var run: [2]u32 = .{ 0, 0 };
+    var runs: [2][2]u32 = @splat(.{ 0, 0 });
     for (sprites, 1..) |one, instance| {
         if (one.cell & (shimmer | keeps) != shimmer) continue;
+        const run = &runs[1 - layout.get(layout.Size, "flat", one.size)];
         if (run[0] == 0) run[0] = @intCast(instance);
         run[1] = @intCast(instance + 1);
     }
-    return run;
+    return runs;
 }
 
-test "the run of sprites in shade, none without one" {
+test "the runs of sprites that shade, on the ground and standing, none without one" {
+    const t = std.testing;
     const still: layout.Cell = .{ .tx = 0, .ty = 0 };
     const plain: layout.Sprite = .{ .x = 0, .y = 0, .cell = @bitCast(still), .size = 0 };
     var fades = plain;
     fades.cell |= 1 << @bitOffsetOf(layout.Cell, "shimmer");
-    try std.testing.expectEqual([2]u32{ 0, 0 }, shades_in(&.{ plain, plain }));
+    const none = [2]u32{ 0, 0 };
+    try t.expectEqual([2][2]u32{ none, none }, shades_in(&.{ plain, plain }));
     var thins = still;
     thins.shimmer = true;
     thins.tint = @bitCast(layout.Fade{ .thins = true, .stays = true });
     var trunk = plain;
     trunk.cell = @bitCast(thins);
-    try std.testing.expectEqual([2]u32{ 2, 4 }, shades_in(&.{ plain, fades, fades, trunk }));
+    try t.expectEqual([2][2]u32{ none, .{ 2, 4 } }, shades_in(&.{ plain, fades, fades, trunk }));
+    var lies = fades;
+    lies.size = @bitCast(layout.Size{ .flat = true });
+    const both = shades_in(&.{ lies, lies, plain, fades, trunk });
+    try t.expectEqual([2][2]u32{ .{ 1, 3 }, .{ 4, 5 } }, both);
 }
 
 test "rgb word" {

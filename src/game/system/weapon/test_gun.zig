@@ -279,7 +279,7 @@ test "gun: a wall and a big foe end the leap, a small one is flown through" {
     try t.expect(walled.player.pos[0] - from < 40 * fixed.one);
     try t.expect(walled.player.mode != .attack);
 
-    for ([_]Kind{ .banger, .crab }) |kind| {
+    for ([_]Kind{ test_util.big, .crab }) |kind| {
         var game = gunner(3);
         const start = game.player.pos[0];
         test_wheel.placed(&game, kind, 1, .{.{ 64, 0 }});
@@ -288,7 +288,7 @@ test "gun: a wall and a big foe end the leap, a small one is flown through" {
         ticks(&game, .empty, 90);
         const gone = fixed.float_of(game.player.pos[0] - start);
         try t.expect(game.mobs.hp[0] < 4000);
-        if (kind == .banger) try t.expect(gone < 50) else try t.expect(gone > 80);
+        if (kind == test_util.big) try t.expect(gone < 50) else try t.expect(gone > 80);
     }
 }
 
@@ -331,7 +331,7 @@ test "gun: a higher stage reaches farther and throws them out, a big one breaks"
     try t.expectEqual(4000, near[0]);
     try t.expect(near[1] < 4000);
     var game = gunner(3);
-    stands(&game, .banger, .{ 30, 0 });
+    stands(&game, test_util.big, .{ 30, 0 });
     ticks(&game, heavy, 120);
     ticks(&game, .empty, 4);
     try t.expect(game.mobs.open(0));
@@ -646,7 +646,7 @@ test "gun: a level lost takes the loads it has no room for" {
 test "gun: a big foe stops a ball and a shard, the chain goes on" {
     for (1..4) |loads| {
         var game = gunner(3);
-        test_wheel.placed(&game, .banger, 1, .{.{ 60, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 60, 0 }});
         const gun = &game.runs.gun;
         gun.loads = @intCast(loads);
         starts(&game, .light4);
@@ -746,7 +746,7 @@ fn mashed(random: std.Random, held: *Actions) Actions {
 
 test "gun: any keys, any foes: his loads fit, he comes down; restored halfway it runs on the same" {
     var buf: [dump.size(Root)]u8 = undefined;
-    for ([_]Kind{ .crab, .banger, .grazer }) |kind| for (0..6) |seed| {
+    for ([_]Kind{ .crab, test_util.big, .grazer }) |kind| for (0..6) |seed| {
         var random = std.Random.DefaultPrng.init(seed);
         var held: Actions = .empty;
         var game = gunner(@intCast(1 + seed % 3));

@@ -258,6 +258,8 @@ the pirate's fifth page (2026-12-24, 1 the men by level, 2 six flag skins, 3 the
   implementation" (2 a, at all three levels; the men and the coin as shown)
 2026-12-25 rule asked whether the captain's arms may rise out of water too: "only what i saw nothing
   extra": in game a picked weapon does what its strips show, no addition is even proposed
+2026-12-27 yes the anchor as he walks (page pirate-anchor-tow: a today, b on the chain, c upright, d
+  shouldered): "on the chain", levels 2 and 3
 
 the dragon (2026-12-24):
 2026-12-24 wish his levels, before his weapons: "include a more original level scaling which means
@@ -395,6 +397,60 @@ the dragon (2026-12-24):
   those 3. the rest that is done keep unchanged as Done: in review. record, dont ask anything, work
   on the next previews."
 2026-12-26 rule the same round: "use agents if needed"
+2026-12-27 mixed his weapons, fourth page (page dragon-weapons-4: 1 flame with a head, 2 black fire,
+  3 thunder, 4 ground, 5 tail, 6 mouth, 7 mane, 8 wings, 9 antlers, 10 leap, 11 to 17 done), the
+  answer whole: "1 done one long flame is good but fix it it should not clip through his head but
+  only through his mouth, 2 done, 2c but with the shadow of d mixed somehow i like that, 3 A, 4 is
+  done is nice, 5 but the last wave of those waves in the heavy is too much, and small waves should
+  also appear on the lights, this needs to be exhaustively checked in code for compile time error
+  when new ground textures are added. 6B, cut 7, 8B is brilliant but it should cost to be
+  underground or hitbox is still exposed etc idk. 9 A antlers are good 10 is done, and the rest is
+  done."
+2026-12-27 no his body, the red wallow: another base, and blue fire for red: "i want you to rwork
+  the base graphic graphics as i want a new one. when we found it, you readjust it to all weapons,
+  all weapons and mechanics must stay as they are, they maybe need to be adjusted to the new body,
+  but in general their unchanged. -- the only thing i want to change for them is the theme: theme
+  wise i want the fire from the dragon -- by any means -- to be not red but blue. blue flames, fire,
+  magma, particles etc... this will fit the new dragon that is not only fire-based and the right
+  weapons for this more-variety-approach is already given through non-fire weapons we planned. this
+  weapon redfire->bluefire step will be in the weapon adjust stage right after we found the dragon."
+2026-12-27 wish the round for it: "make it easy wrt preparations my clips etc, i only want to see
+  sprites. i want the dragon either black, black with a purple teint, or white, or white with some
+  pink teint. the dragon should visually look like the dragon-class toothless from how to train your
+  dragon. i really love that dragon type. suggest different variants of them with different colors
+  and detailing ideas. keep in mind the leveling of the dragon thats important aswell. the dragon
+  should be creative and not just a naked dragon, the detailing and original thought is whats
+  important here. get creative, suggest many different ones - more variety allows a better decision
+  finding for me. also play with the wings, and the face, etc. one variant should use wings like a
+  wyvern where the arms are wings on the ground and from there looking into the sky, and he leeches
+  from the ground and moves on all fours like this - which is in this example a dragon without 4
+  horse-like feet. get creative here! and that toothless dragon class is really what i look forward.
+  use agents for this next phase where you find the perfect base dragon for me. you could also
+  include some variants where you pick something from the player up like some color to make it
+  visually clear that he is belonging to the player but that not for all, only a small portion where
+  it could make sense"
+2026-12-27 mixed his new body, first page (page dragon-night: a night cat, b manta, c banked fire, d
+  the wyvern, e night sky, f raven, g lantern, h out of his skin, i snow leopard, j gills, k petals,
+  l his cloak), the answer whole: "i love the c head. #1 make it from the front way un-wider. its
+  extremely wide from the front somehow. but the side should be exactly the same if possible G to K
+  is conceptwise not what i liked. A also, i did not like. do a new round where you use that said
+  head, and somehow bring that into the rest of the ideas i did not mention (meaning: outside of A,G
+  to K). for D, adjust it wrt that its forarm is really a bit too long , and its in general a bit
+  boring. you cut cut D as is, and put to each of our now agreed-upon variants a wyvern-version. so
+  youd have B,C,E,F and L with the head form i told you. ofc you can play with the head to adjust it
+  to fit to the said variants. record detailed and i'll start next round. try to keep the actual
+  work short in an intelligent way, but never compromise quality because of this" 
+2026-12-27 mixed the same page, an adjustment that wins over the answer above: "another micro
+  adjustment to my feedback. B should also not be retried, and E as is also not, id like to use the
+  effects of the blings somehow in some variants where it fit worked in. and F i also dont like. and
+  L should have many different cloak variants, one of them being in the colors of the player a bit
+  more. try for each base dragon idea multiple effect/particle- and/or cloak-version and/or coloring
+  versions. the coloring requirement of black, black and purple teinted, white, white and a bit
+  pink/red teinted is what i wanted which means i always want 2,3, or 4 full coloring alternatives.
+  having a base idea with many different smaller-differences makes choosing simpler. record that.
+  and record that you ofc not need to be fully constrained here to what i want, you can ofc get
+  creative yourself and think about stuff i could like where it could fit surrounding my
+  description"
 the werewolf's weapons (2026-12-24, page wolf-weapons: 1 himself, 2 the change of weapon, 3 claws,
 4 night, 5 iron jaw, 6 tree, 7 steel, 8 bone, 9 howl, 10 pack):
 2026-12-24 yes the change in and back (1): "out of his back" (b)

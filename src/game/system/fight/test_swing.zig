@@ -22,7 +22,7 @@ test "a sword swing: wind up, the blade out for its middle ticks, then back to i
     var game = Game.init_plain();
     game.step(test_util.press(.attack));
     try t.expectEqual(Player.Mode.attack, game.player.mode);
-    try t.expect(game.sounds.contains(.swing));
+    try t.expect(game.sounds.contains(.hedge_air_dull_1));
     var out: u32 = 0;
     for (0..test_util.light1.total()) |_| {
         if (game.player.sword_box() != null) out += 1;
@@ -78,7 +78,6 @@ test "the light chain spends stamina per hit; the heavy key swings heavy" {
     game.step(test_util.press(.attack));
     game.step(.empty);
     try t.expectEqual(combat.Move.light2, game.player.move);
-    try t.expect(game.sounds.contains(.swing));
     const light2_cost = class.spec(.hedgecutter, .light2).stamina;
     const spent = health.in_parts(test_util.light1.stamina + light2_cost);
     const left = start_parts - spent;

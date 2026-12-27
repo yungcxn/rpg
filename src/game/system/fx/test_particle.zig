@@ -145,12 +145,10 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
 
 test "a blade hit shows its level's look at the contact, three frames, mirrored facing left" {
     const t = std.testing;
-    const twigs = [3][2]@import("../../skilltree/node.zig").Id{
-        .{ .hedgecutter_rule, .hedgecutter_art },
-        .{ .bridgebreaker_rule, .bridgebreaker_art },
+    const twigs = [1][2]@import("../../skilltree/node.zig").Id{
         .{ .glowy_rule, .glowy_art },
     };
-    const blades = [_]combat.Weapon{ .hedgecutter, .bridgebreaker, .glowy };
+    const blades = [_]combat.Weapon{.glowy};
     for (blades, twigs) |w, twig| for (0..3) |level| {
         var game = Game.init_plain();
         game.player.weapon = w;
@@ -158,7 +156,6 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         for (twig[0..level]) |node| game.skilltree.owned.insert(node);
         system_fx_particle.blade_hit(game.make_scene(), hit_at, hit_foot, hit_from);
         try t.expectEqual(@as(usize, 1), game.parts.count(.blade_hit));
-        try t.expectEqual(w == .bridgebreaker and level == 2, game.parts.count(.paint) > 0);
         var i: usize = 0;
         while (game.parts.kind[i] != .blade_hit) i += 1;
         // 6 px from the body toward the blow, on the ground 3 px under the feet
@@ -177,10 +174,15 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         }
         try t.expect(cells[0] != cells[1] and cells[1] != cells[2]);
     };
-    var game = Game.init_plain();
-    game.player.weapon = .fire;
-    system_fx_particle.blade_hit(game.make_scene(), hit_at, hit_foot, hit_from);
-    try t.expectEqual(@as(usize, 0), game.parts.count(.blade_hit));
+    // a weapon drawn by rule leaves its bits alone, a scroll nothing
+    for ([_]combat.Weapon{ .hedgecutter, .moon, .fire }) |w| {
+        var game = Game.init_plain();
+        game.player.weapon = w;
+        system_fx_particle.blade_hit(game.make_scene(), hit_at, hit_foot, hit_from);
+        try t.expectEqual(@as(usize, 0), game.parts.count(.blade_hit));
+        const bits = game.parts.count(.spark) + game.parts.count(.grain);
+        try t.expectEqual(w != .fire, bits > 0);
+    }
 }
 
 const hit_at = fixed.from_px(.{ 200, 200 });

@@ -28,7 +28,6 @@ const Crack = struct {
     way: @Vector(2, i32),
     run: i32 = 0,
     damage: u16,
-    gain: u16,
     poise: u8,
     struck: Mobs.Set,
     dummy: bool = false,
@@ -140,7 +139,6 @@ pub fn step(self: *Boulderhead, context: Context, box: ?[4]i32) void {
         .way = way,
         .level = scene.skilltree.blade_gain(.boulderhead),
         .damage = combat.leveled(spec.damage, scene.skilltree.blade_gain(.boulderhead)),
-        .gain = scene.edge.bonus(.boulderhead),
         .poise = spec.poise,
         .struck = scene.swing.mobs,
         .dummy = scene.swing.landed,
@@ -243,16 +241,15 @@ fn spike_strike(scene: Scene, crack: *Crack, spike: Spike) void {
     const box = spike.foot();
     const mobs = scene.mobs;
     const sound = fight_hit.sounds_of(.boulderhead).hit;
-    const honed = crack.damage + crack.gain;
     var met = mobs.meet(box, .base, &crack.struck);
     while (met.next()) |i| {
         const holds = if (mobs.row(i).guard) |guard| guard.holds else 0;
         const topple = @max(crack.poise, mobs.poise[i], holds);
-        _ = fight_hit.hit_mob(scene, i, .heavy, honed, topple, spike.at, sound);
+        _ = fight_hit.hit_mob(scene, i, .heavy, crack.damage, topple, spike.at, sound);
     }
     if (!crack.dummy and fixed.overlaps(box, Dummy.body(game_overworld.built.dummy))) {
         crack.dummy = true;
-        fight_hit.hit_dummy(scene, if (crack.way[0] < 0) -1 else 1, honed, .heavy);
+        fight_hit.hit_dummy(scene, if (crack.way[0] < 0) -1 else 1, crack.damage, .heavy);
     }
     for (game_overworld.built.obj_pos, 0..) |spot, i| {
         const missed = scene.progress.gone.isSet(i) or

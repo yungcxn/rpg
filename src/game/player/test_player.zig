@@ -223,11 +223,16 @@ test "each class chains its own number of lights, then starts over; heavy into h
             try testing.expectEqual(combat.lights[n], chain_press(&player, .light));
         }
         try testing.expectEqual(class.by_weapon.get(w).lights, n);
-        try testing.expectEqual(combat.Move.light1, chain_press(&player, .light));
+        // the Bridgebreaker is taken up into the next round, goes on end over end, is swept out
+        const over = w == .bridgebreaker;
+        const again: combat.Move = if (over) .late_light else .light1;
+        try testing.expectEqual(again, chain_press(&player, .light));
         try testing.expectEqual(combat.Move.heavy, chain_press(&player, .heavy));
         try testing.expectEqual(combat.Move.heavy2, chain_press(&player, .heavy));
-        try testing.expectEqual(combat.Move.heavy, chain_press(&player, .heavy));
-        try testing.expectEqual(combat.Move.light1, chain_press(&player, .light));
+        const heavy: combat.Move = if (over) .heavy2 else .heavy;
+        try testing.expectEqual(heavy, chain_press(&player, .heavy));
+        const light: combat.Move = if (over) .finisher else .light1;
+        try testing.expectEqual(light, chain_press(&player, .light));
     }
 }
 
@@ -280,7 +285,7 @@ test "holding heavy: held past the wind up still the heavy, long a charged swing
     const testing = std.testing;
     const cases = [_]struct { hold: u32, want: combat.Move }{
         .{ .hold = class.spec(.hedgecutter, .heavy).windup + 4, .want = .heavy },
-        .{ .hold = combat.charge_full + 4, .want = .charged },
+        .{ .hold = class.by_weapon.getPtrConst(.hedgecutter).charge.full + 4, .want = .charged },
     };
     for (cases) |c| {
         var player = Player.init(spawn_at);
@@ -300,8 +305,8 @@ test "holding heavy: held past the wind up still the heavy, long a charged swing
 
 test "a charge walks slowly with its facing kept and steps up; a heavy class stays rooted" {
     const testing = std.testing;
-    const walk = combat.charge_full;
-    for ([_]combat.Weapon{ .hedgecutter, .bridgebreaker }) |w| {
+    for ([_]combat.Weapon{ .hedgecutter, .boulderhead }) |w| {
+        const walk = class.by_weapon.getPtrConst(w).charge.full;
         var player = Player.init(spawn_at);
         player.weapon = w;
         player.dir = .up;
@@ -326,7 +331,7 @@ test "a charge walks slowly with its facing kept and steps up; a heavy class sta
                 player_pace.run_speed * Player.charge_walk_tenths,
                 10,
             ) else 0;
-        try testing.expectEqual(from[0] + walk * charge_pace, player.pos[0]);
+        try testing.expectEqual(from[0] + @as(i32, @intCast(walk)) * charge_pace, player.pos[0]);
         try testing.expectEqual(w == .hedgecutter, lifted);
         player.update(.{ .x = 1 }, solid);
         try testing.expectEqual(combat.Move.charged, player.move);
@@ -354,6 +359,23 @@ test "a charge let go on an empty bar comes out as the heavy it started from, fo
     try std.testing.expectEqual(combat.Move.heavy, player.move);
     try std.testing.expectEqual(0, player.events.spend);
     try std.testing.expectEqual(@as(?combat.Move, null), player.events.started);
+}
+
+test "a light whetted while it was held comes out bright on an empty bar, for free" {
+    const testing = std.testing;
+    var player = Player.init(spawn_at);
+    player.weapon = .hedgecutter;
+    player.update(.{ .press = .light, .attack_held = true }, solid);
+    for (0..combat.charge_full) |_| {
+        if (player.move == .channel) break;
+        player.update(.{ .attack_held = true }, solid);
+    }
+    try testing.expectEqual(combat.Move.channel, player.move);
+    player.edge.whet();
+    player.update(.{ .tired = true }, solid);
+    try testing.expectEqual(combat.Move.arm_light1, player.move);
+    try testing.expectEqual(@as(?combat.Move, .arm_light1), player.events.started);
+    try testing.expectEqual(0, player.events.spend);
 }
 
 test "the heavy key swings at once, the charged swing goes off by itself" {

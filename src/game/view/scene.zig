@@ -18,6 +18,10 @@ const world_flora = @import("../world/flora.zig");
 const view_mob_tripod = @import("mob/tripod.zig");
 const fight_ebur = @import("fight/ebur.zig");
 const fight_glove = @import("fight/glove.zig");
+const fight_bridgebreaker = @import("fight/bridgebreaker.zig");
+const fight_moon = @import("fight/moon.zig");
+const in_hand = @import("fight/in_hand.zig");
+const fight_hedgecutter = @import("fight/hedgecutter.zig");
 const zap = @import("fight/zap.zig");
 const fight_thunder = @import("fight/thunder.zig");
 const Sorted = @import("engine:Sorted.zig");
@@ -74,6 +78,7 @@ const effect = @import("fight/effect.zig");
 const fight = @import("fight.zig");
 const view_form_pirate_flag = @import("form/pirate/flag.zig");
 const view_form_pirate_gun = @import("form/pirate/gun.zig");
+const Ground = @import("form/pirate/Ground.zig");
 const view_form_pirate_anchor = @import("form/pirate/anchor.zig");
 const view_form_pirate_cutlass = @import("form/pirate/cutlass.zig");
 const view_form_alien = @import("form/alien.zig");
@@ -109,7 +114,8 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     view_player_boot_fire.max_sprites +
     rise.max_sprites + burning.max_sprites + focus.max_sprites + zap.max_sprites +
     chain_links.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
-    fight_ebur.max_sprites + view_mob_loose.max_sprites +
+    fight_ebur.max_sprites + in_hand.max_sprites + by_rule_most +
+    view_mob_loose.max_sprites +
     entity_mob.max * view_mob.most_skins +
     view_mob_butcher.max_sprites + view_mob_sackman.max_sprites +
     view_mob_beekeeper.max_sprites +
@@ -124,21 +130,27 @@ const most_ground = 192 + moving.max_ground + place_air.max_ground +
     fight_thunder.max_sprites + fight_glove.max_ground +
     view_form_wolf_night.max_ground + view_form_wolf_swap.max_ground +
     view_form_wolf_change.max_ground + view_form_wolf_ring.max_ground +
-    view_form_alien.max_ground + view_form_zombie.max_ground;
+    view_form_alien.max_ground + view_form_zombie.max_ground + Ground.max_shades;
 
 // one of the pirate's weapons and half another: it dies down through the swap and the next one's
 // charge
-const pirate_most = most: {
-    var weapons = [_]usize{
-        view_form_pirate_flag.max_sprites,
-        view_form_pirate_gun.max_sprites,
-        view_form_pirate_anchor.max_sprites,
-        view_form_pirate_cutlass.max_sprites,
-        view_form_pirate_captain.max_sprites,
-    };
+const pirate_most = one_and_a_half(&.{
+    view_form_pirate_flag.max_sprites,
+    view_form_pirate_gun.max_sprites,
+    view_form_pirate_anchor.max_sprites,
+    view_form_pirate_cutlass.max_sprites,
+    view_form_pirate_captain.max_sprites,
+});
+// so do the marks of the weapons drawn by rule
+const by_rule_most = one_and_a_half(&.{
+    fight_hedgecutter.max_sprites, fight_bridgebreaker.max_sprites, fight_moon.max_sprites,
+});
+
+fn one_and_a_half(comptime each: []const usize) usize {
+    var weapons = each[0..each.len].*;
     std.mem.sort(usize, &weapons, {}, std.sort.desc(usize));
-    break :most weapons[0] + weapons[1] / 2;
-};
+    return weapons[0] + weapons[1] / 2;
+}
 
 // a giant from under the tallest view up
 const most_giant_parts = 16;
@@ -147,9 +159,10 @@ const tallest_flat = layout.max_sprite_tiles * layout.tile_px;
 
 const Buffers = Sorted.Buffers(most_sorted, most_ground);
 /// the lists and the layer each of sets, arms, flag, gun, anchor, cutlass, wisps, coils, the boots'
-/// fire, the change of coat and what burns draws through, on the stack at once; the captain's is
-/// kept off it (form/pirate/captain/her_room.zig)
-pub const stack_most = @sizeOf(Buffers) + 10 * @sizeOf(Layer);
+/// fire, the change of coat, what burns, the carried weapon and the Hedgecutter's marks (with their
+/// scratch, no bigger) draws through, on the stack at once; the captain's is kept off it
+/// (form/pirate/captain/her_room.zig)
+pub const stack_most = @sizeOf(Buffers) + 13 * @sizeOf(Layer);
 
 comptime {
     std.debug.assert(view_mob_kite.max_wire_dots + 1 + rewind.max_sprites <= most_ground);
@@ -638,6 +651,8 @@ test "sprites: flat ground first, standing back to front, the hud last" {
     var game = Game.init();
     const test_util = @import("../system/test_util.zig");
     test_util.feet_at(&game, test_util.by_well());
+    // a weapon drawn by rule goes under his own key, not its runs' feet
+    game.player.weapon = .glowy;
     game.weather_forced = .{};
     var buf: [2048]layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };

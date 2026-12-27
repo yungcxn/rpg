@@ -19,6 +19,11 @@ pub const Row = struct {
 };
 
 pub fn sounds(comptime weapon: []const u8, comptime rows: []const Row) []const machine.Sound {
+    return comptime named("wolf_" ++ weapon ++ "_", rows);
+}
+
+/// the same under a set's own name
+pub fn named(comptime set: []const u8, comptime rows: []const Row) []const machine.Sound {
     comptime {
         @setEvalBranchQuota(100_000);
         var out: []const machine.Sound = &.{};
@@ -26,7 +31,7 @@ pub fn sounds(comptime weapon: []const u8, comptime rows: []const Row) []const m
             if (seconds == 0) continue;
             const cue = cue_of(row, i);
             const digit: [1]u8 = .{'0' + cue.level};
-            const name = "wolf_" ++ weapon ++ "_" ++ row.label ++ "_" ++ digit ++
+            const name = set ++ row.label ++ "_" ++ digit ++
                 ([_][]const u8{ "", "_b" })[cue.before];
             out = out ++ .{machine.Sound{
                 .name = name,

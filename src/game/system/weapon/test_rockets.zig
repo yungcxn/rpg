@@ -112,7 +112,7 @@ test "rockets: every arm feeds them, a blow a fin" {
     var each = system_form_cyborg.drawn.iterator();
     while (each.next()) |arm| for (levels) |level| {
         var game = armed(arm, level, .right);
-        test_wheel.placed(&game, .banger, 1, .{.{ 24, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 24, 0 }});
         const full = game.mobs.hp[0];
         var swings: usize = 0;
         for (0..240) |tick| {
@@ -129,7 +129,7 @@ test "rockets: every arm feeds them, a blow a fin" {
 
 test "rockets: a held move that goes on hitting is a swing each beat" {
     var game = armed(.wheel, 3, .right);
-    test_wheel.placed(&game, .banger, 1, .{.{ 30, 0 }});
+    test_wheel.placed(&game, test_util.big, 1, .{.{ 30, 0 }});
     const heavy = test_util.press(.heavy);
     var ticks: usize = 0;
     while (game.runs.rockets.fins == 0) : (ticks += 1) {
@@ -167,7 +167,7 @@ test "rockets: a blow a guard turns aside brings none" {
 test "rockets: full at 1, 3, 5 the row stands a moment, leaves one by one, takes none till then" {
     for (levels) |level| {
         var game = armed(.staff, level, .right);
-        test_wheel.placed(&game, .banger, 1, .{.{ 60, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 60, 0 }});
         const own = &game.runs.rockets;
         const most = fight_form_cyborg_rockets.rows[level - 1];
         for (0..most) |n| {
@@ -239,7 +239,7 @@ test "rockets: dealt round the foes in range, the weakest first, each takes what
 test "rockets: bangs come one after another, none too near the one before" {
     for (levels[1..]) |level| {
         var game = armed(.staff, level, .right);
-        test_wheel.placed(&game, .banger, 3, .{ .{ 146, 70 }, .{ 40, 10 }, .{ 40, -10 } });
+        test_wheel.placed(&game, test_util.big, 3, .{ .{ 146, 70 }, .{ 40, 10 }, .{ 40, -10 } });
         // the weakest is the farthest: its rocket comes late
         game.mobs.hp[0] = 400;
         fill(&game, level);
@@ -337,7 +337,7 @@ test "rockets: one volley of an umbrella is one swing, however long its drops fa
     for (0..20) |_| game.step(heavy);
     // four blows kept on the cloth, let go they fly one by one
     game.runs.umbrella.drops = 4;
-    test_wheel.placed(&game, .banger, 1, .{.{ 100, 0 }});
+    test_wheel.placed(&game, test_util.big, 1, .{.{ 100, 0 }});
     var landed: usize = 0;
     var first: ?u32 = null;
     var last: u32 = 0;
@@ -377,7 +377,7 @@ test "rockets: a blow that comes late still brings its swing's fin" {
 
 test "rockets: a hurt, a roll and a swap leave the fins on his back" {
     var game = armed(.staff, 3, .right);
-    test_wheel.placed(&game, .banger, 1, .{.{ 60, 0 }});
+    test_wheel.placed(&game, test_util.big, 1, .{.{ 60, 0 }});
     for (0..4) |_| hit(&game);
     game.hurt_player(1, game.player.feet_middle() + fixed.from_px(.{ 10, 0 }));
     wait(&game, 40);
@@ -402,7 +402,7 @@ test "rockets: a hurt, a roll and a swap leave the fins on his back" {
 test "rockets: he changes back: the fins are gone, what flies strikes; a respawn clears all" {
     for ([_]bool{ true, false }) |back| {
         var game = armed(.staff, 3, .right);
-        test_wheel.placed(&game, .banger, 1, .{.{ 60, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 60, 0 }});
         fill(&game, 3);
         wait(&game, 10);
         try t.expectEqual(2, in_air(&game));
@@ -420,7 +420,7 @@ test "rockets: he changes back: the fins are gone, what flies strikes; a respawn
 test "rockets: a small foe is thrown over, a big one not, gripped or on guard it stays" {
     for ([_]enum { small, big, gripped, guards }{ .small, .big, .gripped, .guards }) |case| {
         var game = armed(.staff, 2, .right);
-        test_wheel.placed(&game, if (case == .big) .banger else .crab, 1, .{.{ 60, 0 }});
+        test_wheel.placed(&game, if (case == .big) test_util.big else .crab, 1, .{.{ 60, 0 }});
         fill(&game, 2);
         const full = game.mobs.hp[0];
         const rocket = &game.runs.rockets.list[0];
@@ -447,7 +447,7 @@ test "rockets: row after row never waits for room, and twice the same is the sam
     var ends: [2][3][4]u32 = undefined;
     for (&ends) |*both| for (levels, both) |level, *end| {
         var game = armed(.staff, level, .right);
-        test_wheel.placed(&game, .banger, 2, .{ .{ 60, 0 }, .{ 130, 60 } });
+        test_wheel.placed(&game, test_util.big, 2, .{ .{ 60, 0 }, .{ 130, 60 } });
         var most: usize = 0;
         var sum: f32 = 0;
         for (0..600) |tick| {
@@ -471,7 +471,7 @@ test "rockets: mashed at one foe they never deal two thirds of what the arm in h
     var each = system_form_cyborg.drawn.iterator();
     while (each.next()) |arm| for (levels) |level| {
         var game = armed(arm, level, .right);
-        test_wheel.placed(&game, .banger, 1, .{.{ 24, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 24, 0 }});
         const ahead = game.mobs.pos[0] - game.player.pos;
         const stamina = game.vitals.stamina;
         var lost: u32 = 0;
@@ -504,7 +504,7 @@ test "rockets: the dummy is struck only where no foe is" {
         var game = armed(.staff, 2, .right);
         const dummy = Dummy.feet(game_overworld.built.dummy);
         test_util.feet_at(&game, dummy - fixed.from_px(.{ 50, 0 }));
-        test_wheel.placed(&game, .banger, 1, .{.{ 20, 50 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 20, 50 }});
         if (!another) game.mobs.n = 0;
         const hits = game.dummy.hits;
         fill(&game, 2);
@@ -616,7 +616,7 @@ fn plays_all(level: u2, set: *test_heard.Heard) !void {
     }
     for ([_]bool{ true, false }) |big| {
         var game = armed(.staff, level, .right);
-        test_wheel.placed(&game, if (big) .banger else .crab, 1, .{.{ 60, 0 }});
+        test_wheel.placed(&game, if (big) test_util.big else .crab, 1, .{.{ 60, 0 }});
         game.mobs.hp[0] = 10_000;
         try feeds_on(&game, set);
         try feeds_on(&game, set);
@@ -697,7 +697,7 @@ test "rockets: each moment sounds on the tick it is seen, and on no other" {
 test "rockets: one who stands fast, the last of a row, who falls by it: each its own bang" {
     for (levels) |level| for ([_]bool{ false, true }) |big| for ([_]bool{ false, true }) |dies| {
         var game = armed(.staff, level, .right);
-        test_wheel.placed(&game, if (big) .banger else .crab, 1, .{.{ 60, 0 }});
+        test_wheel.placed(&game, if (big) test_util.big else .crab, 1, .{.{ 60, 0 }});
         fill(&game, level);
         const rows = fight_form_cyborg_rockets.rows[level - 1];
         var bangs: usize = 0;
@@ -880,7 +880,7 @@ test "rockets: a bang is softer than any blow of the arm in his hand, the greate
     var each = system_form_cyborg.drawn.iterator();
     while (each.next()) |arm| for (levels) |level| {
         var game = armed(arm, level, .right);
-        test_wheel.placed(&game, .banger, 1, .{.{ 24, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 24, 0 }});
         const ahead = game.mobs.pos[0] - game.player.pos;
         const stamina = game.vitals.stamina;
         var ends = [2]f32{ 0, -99 };

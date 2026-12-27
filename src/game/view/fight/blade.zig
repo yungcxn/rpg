@@ -16,6 +16,7 @@ const cull = @import("engine:cull.zig");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 const player_look = @import("../../player/look.zig");
+const wield = @import("../../player/wield.zig");
 
 // the body's 48 px frame in the overlay: its corner from the body cell
 const frame_offset = [2]f32{ -layout.tile_px, -layout.tile_px / 2 };
@@ -84,7 +85,7 @@ pub fn framed(
     // of the vampire and the pirate draw their own (view/form/)
     const bare = player.shape().sets != .none;
     const bladeless = player.mode != .attack or bare or player.shape().arms or player.casts();
-    if (bladeless) return null;
+    if (bladeless or wield.is_drawn(player)) return null;
     const shown = art_player.sword.frame(
         block,
         own_smear,
@@ -222,10 +223,7 @@ test "a charge come full glints on its blade's tip in every facing, then stops" 
     player.move = .charge;
     player.charge_from = .light1;
     for ([_]combat.Weapon{
-        .hedgecutter,
-        .bridgebreaker,
         .glowy,
-        .moon,
         .wellchain,
     }) |weapon| {
         player.weapon = weapon;

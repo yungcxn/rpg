@@ -23,7 +23,7 @@ const hands_buster = @import("../../../../art/form/cyborg/hands/buster.zig");
 const both_ways = @import("../../../../art/form/cyborg/buster/both_ways.zig");
 const hand_grip = @import("../hand_grip.zig");
 const at_rest = @import("../at_rest.zig");
-const turned_pen = @import("../turned_pen.zig");
+const turned_pen = @import("../../../fight/turned_pen.zig");
 const Purse = @import("../Purse.zig");
 
 /// ticks a frame of the drawings lasts

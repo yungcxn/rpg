@@ -24,6 +24,14 @@ pub fn in_light(pen: anytype, burning: []const Color) @TypeOf(pen) {
     return pen.in_light(burning);
 }
 
+/// `pen` for what a thing shades, green as grass in shade: a pen that knows the ground shades what
+/// is there
+pub fn in_shade(pen: anytype) @TypeOf(pen) {
+    const lit = in_light(pen, &.{});
+    if (comptime !std.meta.hasMethod(@TypeOf(pen), "shades")) return lit;
+    return lit.shades();
+}
+
 /// a pen that knows the ground says where nothing of it is thrown up: water
 pub fn has_earth(pen: anytype, at: [2]f64) bool {
     if (comptime !std.meta.hasMethod(@TypeOf(pen), "has_earth")) return true;

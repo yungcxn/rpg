@@ -11,7 +11,7 @@ const Purse = @import("../Purse.zig");
 const runs_most = 2048;
 const nothing = 0;
 
-const Run = struct { row: u16, from: u16, long: u16, color: u5 };
+const Run = struct { row: u16, from: u16, long: u16, color: u6 };
 
 /// as Purse.pay for what `edge` is laid round: a tone too short for a sprite of its own takes the
 /// longer one's beside it, so where a horn thins out it is fill to the end
@@ -32,7 +32,7 @@ const Out = struct {
     key: f32,
 
     // the edges of a row are one line under its fill: a sprite, not one on either side of a horn
-    fn laid(out: *Out, all: []const Run, edge: u5) void {
+    fn laid(out: *Out, all: []const Run, edge: u6) void {
         var at: usize = 0;
         while (at < all.len) {
             const end = at + section(all[at..]);
@@ -76,7 +76,7 @@ fn length(whole: []const Run) u16 {
 }
 
 // the sprites one line under a section takes less than its edges by themselves
-fn saved(whole: []const Run, edge: u5) usize {
+fn saved(whole: []const Run, edge: u6) usize {
     if (whole.len < 2) return 0;
     var edges: usize = 0;
     for (whole) |run| if (run.color == edge) {
@@ -85,7 +85,7 @@ fn saved(whole: []const Run, edge: u5) usize {
     return edges -| cost(length(whole));
 }
 
-fn total_of(all: []const Run, edge: u5) usize {
+fn total_of(all: []const Run, edge: u6) usize {
     var total: usize = 0;
     var at: usize = 0;
     while (at < all.len) {
@@ -174,7 +174,7 @@ const Widths = struct {
 };
 
 // the runs that are left
-fn joined(all: []Run, room: usize, edge: u5) usize {
+fn joined(all: []Run, room: usize, edge: u6) usize {
     var total = total_of(all, edge);
     var n = all.len;
     if (total <= room) return n;
@@ -216,7 +216,7 @@ fn joined(all: []Run, room: usize, edge: u5) usize {
 }
 
 // px of the fill `beside` is, 0: another row's, the edge or nothing
-fn fill_of(beside: Run, run: Run, edge: u5) usize {
+fn fill_of(beside: Run, run: Run, edge: u6) usize {
     if (beside.row != run.row or beside.color == nothing or beside.color == edge) return 0;
     return beside.long;
 }

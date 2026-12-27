@@ -115,7 +115,9 @@ statuses (the user 2026-12-07, q and a; none built yet):
   time stays frozen for good.
 - two sizes of foe, big and heavy or not (the user 2026-12-27, asked if a middle one rides the Moon
   Sword's tide half as far: "no need to be so complex"): what lifts, drags, carries or throws asks
-  only that, never a third class or a share in between.
+  only that, never a third class or a share in between. Not big (the user 2026-12-27, of all 28 seen
+  beside him): grazer, collie, crab, imp, kite, vultures, wolves, skeleton, cobra, banger. All
+  others are big, cursed and headless by his word. The crab is light for every weapon.
 - weaknesses per mob (the collie, the grazer...), not only per type, each with a reason from
   what the mob is (a sealed shell: no poison; conductive: weak to charge); immune, normal or weak.
 - slowness first (moon sword, max 2, mist look); poison (scythe, max 3): health drains steadily

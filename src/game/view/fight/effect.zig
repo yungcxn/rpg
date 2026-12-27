@@ -5,7 +5,6 @@ const Game = @import("../../Game.zig");
 const Sorted = @import("engine:Sorted.zig");
 const art_fx = @import("../../art/fx.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
-const shader_hash = @import("engine:shader/hash.zig");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 const palette = @import("palette");
@@ -19,24 +18,10 @@ const fixed = @import("engine:fixed.zig");
 
 const nova_lift = 10;
 const shot_frame_ticks = 4;
-const mist_puffs = 7;
-// the crescent's wake: a few specks, the small and middle puffs only, on the crescent's curve
-// (its horns trail this many px a step out from the middle squared), scattered per wake
-const wake_specks = 4;
-const wake_curve = 2;
-const mist_sink = 4;
 
 pub fn add_shots(sorted: *Sorted, game: *const Game) void {
     const shots = &game.shots;
     for (0..shots.n) |i| {
-        if (Shots.specs.getPtrConst(shots.kind[i]).cloud) {
-            add_cloud(sorted, shots, i);
-            continue;
-        }
-        if (shots.kind[i] == .moon) {
-            add_crescent(sorted, shots, i);
-            continue;
-        }
         if (shots.kind[i] == .glowy) {
             add_thrown(sorted, shots, i, &game.runs.glowy, &game.skilltree);
             continue;
@@ -104,10 +89,6 @@ fn quiver(shots: *const Shots, i: usize, dir: @Vector(2, f32)) @Vector(2, f32) {
 const heading_degrees = 22.5;
 // the shots drawn turned to their heading (add_headed)
 const headed = std.EnumArray(Shots.Kind, ?SheetStrip).init(.{
-    .moon = null,
-    .mist_thin = null,
-    .mist = null,
-    .wake = null,
     .inferno = null,
     .fire_ball = null,
     .glowy = null,
@@ -123,37 +104,6 @@ const headed = std.EnumArray(Shots.Kind, ?SheetStrip).init(.{
     .piercing_slow = art_fx.piercing_ember,
     .light_piercing = art_fx.piercing_light,
 });
-
-// the moon slash: its crescent leading with the convex side, a cell turned per heading
-fn add_crescent(sorted: *Sorted, shots: *const Shots, i: usize) void {
-    const dir = shots.dir[i];
-    const at = fixed.px_float(shots.pos[i]);
-    const level = @abs(dir[0]) >= @abs(dir[1]);
-    const crescent = art_fx.moon_crescent;
-    const sprite = if (level) level: {
-        var sheet_cell: layout.Cell = @bitCast(crescent.right);
-        sheet_cell.flip = dir[0] < 0;
-        const x = at[0] - layout.tile_px / 2;
-        break :level cell.sprite(
-            x,
-            at[1] - layout.tile_px,
-            @bitCast(sheet_cell),
-            1,
-            2,
-        );
-    } else upright: {
-        const sheet_cell = if (dir[1] > 0) crescent.down else crescent.up;
-        const x = at[0] - layout.tile_px;
-        break :upright cell.sprite(
-            x,
-            at[1] - layout.tile_px / 2,
-            sheet_cell,
-            2,
-            1,
-        );
-    };
-    sorted.add_keyed(sprite, ground_key(shots, i));
-}
 
 // Glowy thrown: its turns about the middle drawn by the subpixels it has flown
 // (Glowy.flown), so it spins with its speed, slowly at rest and not at all stuck
@@ -192,39 +142,6 @@ const thrown_fast = fixed.sub(4);
 // the blade's middle in its spec frames (assets/blades/glowy/thrown_<facing>.txt)
 const thrown_middle = 24;
 
-// the moon sword's mist: puffs spread across the cloud, sinking a little; they go from snow to
-// sky to a dithered blue with a purple underside, the outer ones fading out first
-fn add_cloud(sorted: *Sorted, shots: *const Shots, i: usize) void {
-    const spec = Shots.specs.getPtrConst(shots.kind[i]);
-    const age = @as(f32, @floatFromInt(shots.age[i])) / @as(f32, @floatFromInt(spec.speeds.len));
-    const box = fixed.box_to_float(shots.box(i));
-    const wide = box[2] >= box[3];
-    const wake = shots.kind[i] == .wake;
-    const puffs: usize = if (wake) wake_specks else mist_puffs;
-    const sizes: usize = if (wake) 2 else 3;
-    const spot: u32 = @bitCast(shots.pos[i][0] +% shots.pos[i][1]);
-    const seed: u32 = if (wake) shader_hash.lowbias32(spot) else 0;
-    const dir = fixed.to_float(shots.dir[i]);
-    const up: f32 = @floatFromInt(spec.up);
-    const count: f32 = @floatFromInt(puffs);
-    for (0..puffs) |puff| {
-        const place: f32 = @floatFromInt(puff);
-        const from_middle = @abs(place - (count - 1) / 2);
-        if (age > 1 - from_middle * 0.08) continue;
-        const share = (place + 0.5) / count;
-        const scatter = @as(f32, @floatFromInt((puff * 5 + seed) % 7)) - 3;
-        const trail: f32 = if (wake) wake_curve * from_middle * from_middle else 0;
-        const x_on_box = if (wide) box[0] + share * box[2] else box[0] + box[2] / 2 + scatter;
-        const y_on_box = if (wide) box[1] + box[3] / 2 + scatter else box[1] + share * box[3];
-        const x = x_on_box - dir[0] * trail;
-        const y = y_on_box - dir[1] * trail + age * mist_sink;
-        const stage: usize = @intFromFloat(@min(2, age * 3 + from_middle * 0.1));
-        const sheet_cell = art_fx.moon_mist[stage][(puff + seed) % sizes];
-        const half = layout.tile_px / 2;
-        sorted.add_keyed(cell.sprite(x - half, y - half, sheet_cell, 1, 1), y + up);
-    }
-}
-
 pub fn add_nova(sorted: *Sorted, ring: *const FxRing) void {
     if (ring.age >= FxRing.ticks) return;
 
@@ -240,13 +157,8 @@ pub fn add_nova(sorted: *Sorted, ring: *const FxRing) void {
     sorted.add_keyed(cell.flat(sprite), center[1] + layout.tile_px);
 }
 
-// a cloud shows as its puffs, the moon slash as its crescent (add_crescent), Glowy thrown and
-// the headed rounds their own way: no frames
+// Glowy thrown and the headed rounds are drawn their own way: no frames
 const shot_frames = std.EnumArray(Shots.Kind, []const u32).init(.{
-    .moon = &.{},
-    .mist_thin = &.{},
-    .mist = &.{},
-    .wake = &.{},
     .inferno = &art_fx.inferno,
     .fire_ball = &art_fx.fire_ball,
     .glowy = &.{},
@@ -263,10 +175,10 @@ const shot_frames = std.EnumArray(Shots.Kind, []const u32).init(.{
     .light_piercing = &.{},
 });
 
-test "effects: a flying shot is drawn on its box, every heading (the crescent sat 8 px over it)" {
+test "effects: a flying shot is drawn on its box, every heading" {
     var game = Game.init_plain();
     const headings = [_]@Vector(2, i32){ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
-    for ([_]Shots.Kind{ .moon, .fire_ball, .inferno }) |kind| for (headings) |dir| {
+    for ([_]Shots.Kind{ .fire_ball, .inferno }) |kind| for (headings) |dir| {
         game.shots.n = 0;
         const at = fixed.from_px(.{ 200, 200 });
         game.shots.spawn(kind, .player, at, fixed.from_px(dir), 10);

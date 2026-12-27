@@ -1,31 +1,36 @@
-# rise_fire.py: the matter of The Way Up. 1 torn turf, sods in a draught | 2 a blue flame of straight blades, its barbs climb | 3 white fire kinked like
-# a bolt, sods hang beside it. every element is px {(x, y): letter} by its age t, round its root; x ahead, y down. all of it goes up, nothing curls
+# rise_fire.py: the matter of The Way Up. 1 torn turf, sods in a draught | 2 a blue flame, another drawing every 3 frames, tongues tear off its top | 3 a white
+# bolt in three drawings (BENDS), sods hang beside it. every element is px {(x, y): letter} by its age t, round its root; x ahead, y down. all of it goes up
 from scene import *
 def inkc(px, c='k'): q = ink(px); return {p: v if p in px else c for p, v in q.items()}   # an edge in another letter
 def frac(u): return u - math.floor(u)
-def blade(px, x, y, h, w, t=0, ph=0, lean=0, sway=.8, tones='WWyy', fat=.25, foot=.55, heat=1.05, along=.75, cold=.62, side=-1, seam='b', barb=.5, cut=0):
-    """one blade of fire from its root (x, y) straight up h px, w wide. its edge is a saw whose teeth point up and climb with t. cut 0..1: eaten from below; seam: the line it leaves on what it lies over"""
-    q = {}; h = max(1, h)
-    for v in range(round(h) + 1):
-        k = v / h
-        if k < cut: continue
-        c = x + lean * v + sway * math.sin(t * .55 - v * .28 + ph) * k
-        b = w / 2 * ((foot + (1 - foot) * k / fat) if k < fat else max(0, 1 - (k - fat) / (1 - fat)) ** .85)
-        if cut: b *= min(1, (k - cut) * 5)
-        l, r = b * (1 - barb / 2 + barb * frac(v / 8.3 - t * .3 + ph)), b * (1 - barb / 2 + barb * frac(v / 6.7 - t * .37 + ph * 1.7 + .5))
-        for a in range(math.floor(c - l + .5), math.floor(c + r + .5) + 1):
-            o = (a - c) / max(1.2, b); z = heat - k * along - abs(o - side * .25) * cold; q[a, round(y) - v] = tones[0] if z > .56 else tones[1] if z > .3 else tones[2] if z > .02 else tones[3]
-    if seam:
-        for a, b in list(q):
-            for i, j in N4:
-                p = (a + i, b + j)
-                if p not in q and p in px: px[p] = seam
-    px.update(q); return q
-def shred(px, x, y, t, ph=0, tones='WWyb', way=11):    # a bit torn off a tip, on its way up: a new one every 6 frames
-    k = frac(t / 6 + ph); g = ('.b\nyb\nb.', 'b\ny\nb', 'b\nb')[int(k * 3)]
-    for j, r in enumerate(g.split()):
-        for i, c in enumerate(r):
-            if c != '.': px[round(x) + i, round(y - k * way) + j] = tones['Wybn'.index(c)]
+def clean(px, n=5):                                    # no lone px: what hangs together with less than n goes
+    seen = set()
+    for p in list(px):
+        if p in seen: continue
+        st, grp = [p], {p}
+        while st:
+            x, y = st.pop()
+            for a, b in N4:
+                r = (x + a, y + b)
+                if r in px and r not in grp: grp.add(r); st.append(r)
+        seen |= grp
+        if len(grp) < n: [px.pop(r) for r in grp]
+    return px
+def flame(T, h, w, seed=0, cut=0, core=1.0):        # fire that burns upward: T the drawing, h high, w wide. a body and two torn tongues beside it, unlike each time; cut 0..1: eaten from below; core: how hot
+    px = {}; r = lambda i: noise2(i, T, seed + 3); Q = [(-w * .26, .52 + .28 * r(1), .5, -1.5 - r(3)), (w * .26, .4 + .3 * r(2), .5, 1.5 + r(4)), (0, 1, 1, 0)]; Q = Q if r(6) > .5 else [Q[1], Q[0], Q[2]]
+    for i, (x0, a0, w0, curl) in enumerate(Q):
+        q = {}; H = h * a0; m = i == 2; s2 = seed * 7 + i * 3
+        for v in range(-1, round(H * 1.12)):
+            k = v / H; W = w / 2 * w0 * (.22 + 3.9 * max(0, k) if k < .2 else max(0, 1.06 - (k - .2) * .95)); c = x0 + curl * k * k * 3.4 + math.sin(k * 4.6 - T * 1.9 + s2) * (2.7 if m else 1.2) * k
+            for a in range(math.floor(x0 - w), math.ceil(x0 + w) + 1):
+                if cut and v < h * cut * 1.2 + noise2(a // 2, 7, seed) * 7: continue
+                z = 1.04 - abs(a - c) / max(.8, W) - (soft(a * .9 + 40 * seed + 9 * i, (v - T * 5) * .62, s2) - .32) * (.45 + (.6 if m and w > 12 else 1.4) * k) - max(0, k - .75) * 1.6
+                if z > 0: p = z * .95 - k * .9 - (0 if m else .22) + (core - 1) * .4; q[a, -v] = 'W' if p > .4 and abs(a - c) < max(1.2, w * .17) else 'y' if p > -.02 else 'b'
+        for (a, b), c in list(q.items()):
+            if c == 'b' or i == 0: continue
+            if any((a + m, b + n) not in q and px.get((a + m, b + n)) in ('y', 'W') for m, n in N4) and -b > h * .16: q[a, b] = 'b'
+        px.update(q)
+    return inkc(clean(px), 'n')
 def jag(px, P, w, tones='WWyp', root=.7, cut=0, seam='k'):       # fire kinked like a bolt: straight legs along P, hard corners, a point at its end, one edge in shade
     L = [0]; [L.append(L[-1] + math.dist(a, b)) for a, b in zip(P, P[1:])]; q = {}; R = math.ceil(w / 2) + 1; xs = [x for x, _ in P]; ys = [y for _, y in P]
     for x in range(math.floor(min(xs)) - R, math.ceil(max(xs)) + R + 1):
@@ -78,20 +83,52 @@ def spike(px, x, y, h, w, lean=0, seed=0):             # earth forced up: a spli
     px.update(ink(q)); return px
 BOLTS = ('..W.\n.W..\n.WWp\n..Wp', '.W..\n..W.\n.WW.\n.WWp', '....W..\n...W...\n...WW..\nW...Wp.\n.W.WWp.\n.WWWp..\n..WWp..\n...WWp.', '...W...\n....W..\n...WW.W\n..WWp.W\n..WWpW.\n...WWp.\n..WWp..\n...WWp.',
     '.....W...\n....W....\n....WW...\n.....WW..\n.....WWp.\n.W..WWp..\n.W.WWp...\n..WWWp...\n...WWWp..\n....WWWp.\n....WWp..\n...WWp...\n...WWp...', '....W....\n.....W...\n....WW...\n...WW....\n...WWp..W\n....WWp.W\n.....WWW.\n....WWWp.\n...WWWp..\n..WWWp...\n...WWp...\n...WWWp..\n....WWp..')
-TONGUES = ('....W.\n...WW.\nW..Wy.\n.WWWy.\n.yWWyb\n..Wyb.\n..yb..', '..W...\n..WW..\n..WWy.\n.WWWyW\n.yWWWb\n..WWy.\n..yb..', '......W.\n.....W..\n....WW..\n....WWy.\n...WWWy.\n...WWy..\nW..WWWy.\nyWWWWWyb\n.yWWWWWy\n.yWWWWyb\n..yWWWy.\n..yWWyb.\n...Wyb..', '...W....\n....W...\n....WW..\n...WWy..\n...WWy..\n..WWWy..\n..WWWyb.\n.yWWWWyW\n.yWWWWWy\n.yWWWWyb\n..WWWWy.\n..yWWyb.\n...yWb..')
+# the flame behind his fist: open at the top, two torn tongues of unlike length, its foot hidden by the fist
+TONGUES = ('...b...\n..yb...\n..yy...\n.byyb..\n.yyWy.b\n.yWWyyy\n.yWWWyy\n..WWW..', '....b..\n....y..\n...yy..\n...yyb.\nb.yyWy.\nyyyWWy.\n.yWWWy.\n..WWW..', '..b....\n..yy...\n...yb..\n..yyy..\n.yyWyb.\n.yWWyyb\n.yWWWy.\n..WWW..', '.......\n....b..\n...yy..\nb.yyy..\nyyyWyb.\n.yWWWy.\n.yWWWy.\n..WWW..')
+# at rest: low, blown back over the knuckles, one torn end behind
+LOW = ('...b...\nb.yy...\n.byWy..\n..yWWy.\n...bWW.\n....yWy\n....yWb\n.....y.', '.b.....\n..yb...\n.byWy..\n...yWy.\n...bWWy\n....yW.\n....yWy\n.....b.', '.......\n.b.b...\n..yWy..\n..byWy.\n....WW.\n....yWy\n.....Wy\n....yb.', '..b....\n...y...\n.bWWy..\n...yWy.\n....yWb\n....WWy\n....yW.\n.....yb')      # at rest it smoulders: a torn rim round the knuckles, never a body of flame on the fist (a mug, a hatchet)
 # off the fist: 1 only the iron glints | 2 three blades that burn straight up off the knuckles | 3 white, kinked, a bolt beside it
 def torch(t, level, h=14, w=6):
     px = {}
     if level == 1: return px
+    if level == 2 and h == 9: R = LOW[t // 3 % 4].split(); return {(x - 1, y - 6): c for y, r in enumerate(R) for x, c in enumerate(r) if c != '.'}
     if level == 2:
-        R = TONGUES[t // 2 % 2 + (0 if h < 12 else 2)].split(); px = {(x - len(R[0]) // 2, y - len(R) + 2): c for y, r in enumerate(R) for x, c in enumerate(r) if c != '.'}; u = t % 12
-        if h > 9 and u < 8: px.update({((-3, 4)[t // 12 % 2] + a, -h - 1 - u + b): 'Wy'[b > 0] for a, b in ((0, 0), (0, 1), (1, -1))})
+        R = TONGUES[t // 2 % 4].split(); R = R[2:] if h < 9 else R; px = {(x - 3, y - len(R) + 2): c for y, r in enumerate(R) for x, c in enumerate(r) if c != '.'}; u = t % 8
+        if h > 9 and u < 5: d = (-2, 3)[t // 8 % 2]; px.update({(d, -8 - u): 'y', (d, -9 - u): 'y'})
         return px
     R = BOLTS[t // 2 % 2 + (0 if h < 6 else 2 if h < 12 else 4)].split(); return {(x - len(R[0]) // 2, y - len(R) + 2): c for y, r in enumerate(R) for x, c in enumerate(r) if c != '.'}
-# a: what stays standing in the air behind him, in storeys, never touching the grass. y 0 is its foot; h what hits. end 0..1 it goes, from below
-def tier(px, x, y, h, w, t, ph):                     # one storey of blue fire: three blades out of one point, their tips stand free
-    K = dict(foot=.05, along=.72, sway=.7); blade(px, x - 1.5, y, h * .84, w * .46, t, ph, -.42, fat=.4, heat=1, **K); blade(px, x + 1.5, y, h * .7, w * .46, t, ph + 2, .46, fat=.4, heat=.82, side=1, **K); blade(px, x, y + 1, h, w * .56, t, ph + 4, 0, fat=.35, heat=1.3, **K)
-def pillar(t, level, h=None, end=0):
+# a: what stays standing in the air behind him, never touching the grass. y 0 is its foot; h what hits. end 0..1 it goes, from below; seed: no two side by side are twins
+def zig(px, P, w, ang=-90, tones='WWWyp', foot=.7, cut=0, seed=0):       # a bolt along ang from 0, 0: P (px along, px aside), along only grows. each leg a slanting sliver with hard corners, a point at its end; torn from its root
+    a = math.radians(ang); u, v = math.cos(a), math.sin(a); p0, p1 = P[0][0], P[-1][0]; R = math.ceil(max(math.hypot(*q) for q in P) + w); q = {}
+    def mid(p):
+        for (a0, b0), (a1, b1) in zip(P, P[1:]):
+            if p <= a1: return b0 + (b1 - b0) * (p - a0) / max(.1, a1 - a0)
+        return P[-1][1]
+    for x in range(-R, R + 1):
+        for y in range(-R, R + 1):
+            p, b = x * u + y * v, -x * v + y * u; k = (p - p0) / (p1 - p0)
+            if not 0 <= k <= 1 or cut and k < cut + noise2(round(b) // 2, 4, seed) * .14 - .04: continue
+            c0, c1 = sorted((mid(max(p0, p - .5)), mid(min(p1, p + .5)))); h = w / 2 * min(1, foot + k * 1.6) * min(1, (1 - k) * 2.2 + .12)
+            if c0 - h <= b <= c1 + h: q[x, y] = tones[max(0, min(len(tones) - 1, int((b - c0 + h) / max(1, c1 - c0 + 2 * h) * len(tones))))]
+    for a, b in list(q):
+        for i, j in N4:
+            if (a + i, b + j) not in q and (a + i, b + j) in px: px[a + i, b + j] = 'p'
+    px.update(q); return px
+# level 3's bolt in three drawings, no two bends alike, one branch each: (the way up, the branch), a share of its height up, px aside
+BENDS = (([(0, -2), (.27, 5), (.32, -4), (.66, 3), (.7, -3), (1, 2)], [(.5, 0), (.66, 8), (.69, 5), (.9, 11)]), ([(0, 2), (.4, -5), (.46, 4), (.6, 1), (.65, 6), (1, -1)], [(.3, -3), (.44, -9), (.48, -7), (.72, -13)]), ([(0, 0), (.15, 4), (.2, -3), (.52, 5), (.58, -4), (.86, 2), (.89, -2), (1, 0)], [(.56, 2), (.68, 10), (.72, 7), (.8, 12)]))
+def strike(T, h, w=7, seed=0, cut=0):                # a bolt that stands: T the drawing; it goes torn from below
+    A, B = BENDS[(T + seed) % 3]; f = 1 if (seed + T // 3) % 2 else -1; at = lambda P: [(k * h, b * f) for k, b in P]; px = {}
+    if cut < .75: zig(px, at(B), w * .55, cut=max(0, cut * 1.4 - .4), foot=1)
+    return clean(zig(px, at(A), w, cut=cut, seed=T))
+def trail(t, level, l, ang=90):                      # what the fist drags behind it on a blow: 2 a torn tongue of flame, 3 a thin bolt; its root at the fist, its end at his hip
+    if level == 3: k = (t // 2) % 3; return ink(zig({}, ([(0, 0), (l * .4, 3), (l * .46, -3), (l, 0)], [(0, 0), (l * .25, -3), (l * .32, 3), (l * .7, -1), (l * .76, 3), (l, 1)], [(0, 1), (l * .55, -3), (l * .62, 2), (l, -1)])[k], 4, ang, foot=.8))
+    a = math.radians(ang + 90); q = flame(t // 2, l, 6.5, 5, core=1.3); R = math.ceil(l + 6); px = {}
+    for x in range(-R, R + 1):
+        for y in range(-R, R + 1):
+            c = q.get((math.floor(x * math.cos(a) + y * math.sin(a) + .5), math.floor(-x * math.sin(a) + y * math.cos(a) + .5)))
+            if c and c != 'n': px[x, y] = c
+    return inkc(clean(px), 'n')
+def pillar(t, level, h=None, end=0, seed=0):
     h = h or (30, 38, 46)[level - 1]; px = {}
     if level == 1:                                   # three storeys of turf that hang apart, torn grass goes up between them
         for i, (k, x, m) in enumerate(((.98, 3, 2), (.55, -5, 1), (.12, 1, 0))):
@@ -102,17 +139,9 @@ def pillar(t, level, h=None, end=0):
             k = frac(t / 13 + ph); l = 5 - i % 2 * 2
             if end < .6: [a.__setitem__((round(x + math.sin(v * .5 + t * .4 + i) * 1.3), round(-h * k * 1.1 - v)), 'g') for v in range(l)]
         a = ink(a); a.update(px); return a
-    if level == 3:                                   # a bolt that stays: at every corner a barb goes up and out
-        f = 1 if t // 5 % 2 else -1; C = [(0, 0), (4.4, -h * .17), (-4, -h * .32), (4.4, -h * .52), (-3.6, -h * .68), (.6, -h * 1.02)]; C = [(x + f * .5 * (i % 2), y) for i, (x, y) in enumerate(C)]
-        for (x, y), z in zip(C[1:5], (13, 14, 12, 9)):
-            if y < -h * end: d = 1 if x > 0 else -1; jag(px, [(x - d * 2, y + 3), (x + d * 3.4, y - z * .4), (x + d * 2.6, y - z * .55), (x + d * 5, y - z)], 4.6)
-        return ink(jag(px, C, 7.5, root=.3, cut=end))
-    n = 3; z = h / (n + .35)
-    for i in reversed(range(n)):
-        g = max(0, min(1, end * 1.6 - i * .22))
-        if g < 1: tier(px, (0, 1.6, -1.4)[i], -i * z - g * 5, z * 1.55 * (1 - g * .7), (13, 11.5, 10)[i] * (1 - g * .6), t, i * 1.9)
-    if end < .8: shred(px, 0, -h - 2, t, .3)
-    return inkc(px, 'n')
+    if level == 3:
+        return ink(strike(t // 3, h, 7, seed, end))
+    return flame(t // 3, h * (1 - .25 * end), 14, seed, end)
 def hung(t, h=46, n=3, k=1):                         # level 3: turf that hangs beside it, a storey each
     px = {}; [sod(px, x, -h * u + math.sin(t * .2 + i * 2) * 1.4 + (1 - k) * (1 - k) * h * u, m, t + i * 4, i == 1, k) for i, (u, x, m) in enumerate(((.16, 15, 0), (.5, -16, 1), (.88, 14, 2))[:n])]; return px
 # b: what comes up out of the ground: rooted, a mouth of turf thrown open, broad at the foot. k 0..1 how far it is up, end 0..1 it goes
@@ -123,35 +152,79 @@ def lips(px, w, level, k=1):                          # the turf stands open lik
             x = s * (w * .42 + i * .75); y = 1 - i * (.95 if s < 0 else .75)
             for j in range(max(1, round((n - i) * .6))): px[round(x), round(y) + j] = 'g' if j == 0 else 'w'
         if n > 2: px[round(x), round(y) - 1] = 'g'; px[round(x) + s, round(y) - 2] = 'g'
-def spout(t, level, h=None, k=1, end=0):
-    h = (h or (26, 34, 44)[level - 1]) * k; w = (10, 11, 13)[level - 1]; px = {}
-    if level == 1:                                   # the ground itself: slabs of turf stood on edge, stones thrown off the top
-        z = h * (1 - end * end)
-        for i, (x, a, b, l, sd) in enumerate(((-7, .5, 6, -.42, -1), (8, .42, 6, .5, 1), (4, .72, 8, .2, 1), (-2, 1, 10, -.08, -1))): z * a > 3 and slab(px, x, 1, z * a, b, l * (1 + end), sd, i + 2)
-        for i, (x, y) in enumerate(((-9, .8), (8, 1), (-2, 1.2), (12, .6))): rock(px, x * (.6 + t * .06), -h * y - 1 - t * .7 + t * t * .11, i) if t < 17 and k > .6 else 0
-    elif level == 2:
-        for i, (x, a, b, l) in enumerate(((-4, .46, 5, -.36), (4, .5, 5, .34), (-2.6, .74, 6, -.12), (3, .66, 6, .13), (0, 1, 7.5, 0))): blade(px, x, 1, h * a, b, t, i * 1.3, l, .9, fat=.14, foot=.9, heat=(.95, .8, 1, .88, 1.3)[i], along=.75, cut=end * .9)
-        shred(px, -7, -h * .6, t, .3); shred(px, 7, -h * .66, t, .7)
+def turf(px, x, y, l, th, ang, side=-1, seed=0):      # a slab of the meadow on edge: its foot at x, y, l long, th thick, ang degrees off upright; grass on the face at side, earth in two tones, both ends broken
+    a = math.radians(ang); u, v = math.sin(a), -math.cos(a); q = {}; R = math.ceil(l + th)
+    for X in range(-R, R + 1):
+        for Y in range(-R, R + 1):
+            p = X * u + Y * v; b = (X * -v + Y * u) * side + th / 2       # p along it, b from the grass face (th) to the earth's underside (0)
+            if not -.5 - 2 * noise2(round(b) // 2, 2, seed) <= p <= l - abs(b - th * .7) * .5 - 2.6 * noise2(round(b) // 2, 1, seed) or not (-1 if noise2(round(p) // 2, 6, seed) > .6 else 0) <= b <= th + (1.3 if noise2(round(p) // 2, 8, seed) > .5 else 0): continue
+            q[X, Y] = 'g' if b > th - 2 else 'k' if (round(p) + round(b) // 2) % 8 == 5 and b < th - 3 else 'u' if b > th - 3.2 and noise2(round(p) // 3, 9, seed) > .45 else 'n' if b < 1.2 else 'w'
+    px.update(move(ink(q), round(x), round(y))); return px
+def floe(px, x, y, l, ang, th=7, deep=11, side=1, seed=0):      # a broad slab of the meadow tilted on its edge like a trap door: its low edge at x, y, rising ang degrees to side; the lawn on its top, seen deep px far back, cut earth th thick in front, blades hang over the cut, its high edge broken
+    a = math.radians(ang); u, v = math.cos(a), math.sin(a); q = {}; H = lambda k, i: noise2(round(k) // 3, i, seed)
+    for X in range(-th - 6, math.ceil(l + th + 4)):
+        for Y in range(-math.ceil(l + deep + 6), 4):
+            p, b = X * u - Y * v, X * v + Y * u         # along it; below its front edge
+            if 0 <= b <= th + 1.6 * H(p, 1) - .8 - max(0, p - l + 5) * .55 and -1 <= p <= l - 2.4 * noise2(round(b) // 2, 2, seed):
+                hang = 1.2 + (3.4 if noise2(round(p) // 2, 3, seed) > .66 else 1.3 if H(p, 4) > .4 else 0)
+                q[X, Y] = 'g' if b < hang else 'k' if (round(p) + round(b) // 2) % 11 == 6 and b > 3 else 'n' if b > th - 1.4 else 'u' if b < 3.6 and H(p, 5) > .45 else 'w'; continue
+            z = min(deep, (0 - b) / max(.2, u)); p2 = (X * u - (Y + z) * v) if b < 0 else 0      # straight above the front edge: the lawn
+            if b < 0 and -b <= deep * u + .3 and 0 <= p2 <= l - 1.2 - 2.6 * noise2(round(z) // 2, 6, seed) - max(0, z - deep * .5) * .9 and p2 >= 2.4 * noise2(round(z), 9, seed): q[X, Y] = 'l' if (round(p2) // 5 + round(z) // 4) % 2 == 0 and round(p2) % 2 == 0 and noise2(round(p2), round(z), seed) > .25 and 1 < z < deep - 1 else 'g'
+    for i in range(3, round(l) - 1, 4):                  # tufts along its far edge, unlike
+        n = round(noise2(i, 8, seed) * 3.4)
+        for j in range(n): q[round(i * u - .3 * j), round(-i * v - deep - j)] = 'g'
+    px.update({(round(x) + side * X, round(y) + Y): c for (X, Y), c in ink(q).items() if Y < 3 and (X > 1 or (X, Y) in q)}); return px
+def under_(px, x0, x1, x2, h, seed=0):                 # the dark under a raised slab: from its low edge at x0 up to h under x1, torn down again to x2
+    for X in range(round(x0), round(x2) + 1):
+        t = h * (X - x0) / max(1, x1 - x0) if X < x1 else h * (1 - ((X - x1) / max(1, x2 - x1)) ** 1.6) - 2.4 * noise2(X // 2, 3, seed)
+        for j in range(-1, round(t) + 1): px[X, -j] = 'k' if j < t - 2 or noise2(X // 2, j, seed) > .4 else 'n'
+    return px
+def heave(k, h, great=False, seed=0, end=0, D=None):            # level 1: the ground buckles. low: one broad slab lifts its far edge, a small one leans back against it, the dark between them. great: the big one steeper, the small one falls open the other way behind it. k how far it is up; end: it drops back and sinks
+    px = {}; k = k * (1 - end) ** .7; sink = round(end * 6); D = D or (54 if great else 40); A = D * k; l = h / math.sin(math.radians(D)); a = math.radians(A); X, Y = l * math.cos(a), l * math.sin(a); x = -l * (.42 if great else .62)
+    if great:
+        if k > .3: under_(px, -l * .66, -l * .5, x + 4, 7 * k, 5); floe(px, -l * .5, sink, l * .5, (44 if D > 45 else 30) * k, 8, 7, -1, seed + 4)
+        under_(px, x, x + X * .45, x + X * .95, Y * .3, seed); floe(px, x, sink, l, A, 12, 9, 1, seed + 1)
     else:
-        f = 1 if t // 4 % 2 else -1
-        for x, a, b, o in ((-4, .5, 5, -7), (4, .58, 5, 7.5), (-2.4, .78, 5.4, -4), (2.6, .68, 5.4, 4.4)): jag(px, [(x, 1), (x + o * .75, -h * a * .42), (x + o * .5, -h * a * .62), (x + o, -h * a)], b, cut=end * .9)
-        jag(px, [(0, 1), (f * 2, -h * .32), (-f * 2.4, -h * .5), (f * 1.8, -h * .7), (0, -h)], 8.5, root=1, cut=end * .9)
-    out = inkc(px, 'n') if level == 2 else ink(px) if level == 3 else px; m = {}; lips(m, w, level, min(1, k * 2)); out.update(ink(m)); return {p: c for p, c in out.items() if p[1] < 4}
-def crown(t, level, ang=-90, size=1.0, seed=0):       # where a blow lands, on the FAR side of the foe: 1 stones and dust | 2 three blue splinters, three lengths | 3 a bolt that forks once. torn off from its root
-    px = {}; a0 = math.radians(ang); g = (.55, 1, 1.12, 1.2, 1.25, 1.3)[min(5, t)]; torn = max(0, t - 1) * .2; f = -1 if seed % 2 else 1
-    if level == 3:
-        L = 25 * size * g; at = lambda r, o: (math.cos(a0) * r - math.sin(a0) * o * f, math.sin(a0) * r + math.cos(a0) * o * f); r0 = 9 + torn * L * .6
-        if torn < .95: jag(px, [at(9, 0), at(9 + L * .3, 3), at(9 + L * .5, -3), at(9 + L, 1)], 5.5 * (1 - torn * .5), root=.5, cut=torn); jag(px, [at(9 + L * .3, 3), at(9 + L * .55, 9), at(9 + L * .8, 9)], 3.6, root=.8, cut=torn)
-        return ink(px)
-    for i, (d, l, w) in enumerate(((-34, 12, 4), (3, 21, 5.5), (31, 8, 4))):
-        a = a0 + math.radians(d * f); u, v = math.cos(a), math.sin(a); l *= size * g * (1 if level > 1 else .75); r0 = 9 + torn * l; q = {}; Q = math.ceil(l + 12)
+        z = l * .66; under_(px, x, x + X * .72, z, Y * .5, seed)
+        floe(px, x, sink, l, A, 9, 8, 1, seed + 1)
+        if k > .3: floe(px, z, 1 + sink, l * .46, 52 * k, 7, 5, -1, seed + 3)
+    return {p: c for p, c in px.items() if p[1] < 3}
+def heave_at(k, h, d, great=False, D=None):              # how high its lawn is d px aside, and the px aside of its high edge
+    D = D or (54 if great else 40); l = h / math.sin(math.radians(D)); a = math.radians(D * k); x0 = -l * (.42 if great else .62); return max(0, d - x0) * math.tan(a), x0 + l * math.cos(a)
+def spout(t, level, h=None, k=1, end=0, seed=0):
+    h = (h or (26, 34, 44)[level - 1]) * k; w = (10, 11, 13)[level - 1]; px = {}; f = -1 if seed % 2 else 1; fly = lambda x, u, vx, vu: (x + vx * t, -u - vu * t + .13 * t * t)
+    if level == 1:                                   # the ground itself buckles, clods jump off its edge
+        px = heave(k, h / max(.01, k), False, seed, end)
+        for i, (x, y) in enumerate(((12, .8), (17, .5))): rock(px, x + t * (.7 + i * .5), -h * y - 1 - t * 1.3 + t * t * .11, i) if t < 16 and k > .9 else 0
+        return px
+    if level == 2:
+        px.update(flame(t // 3, h, 18, 4 + seed, end))
+    else:                                            # the bolt out of the ground, another drawing every 3 frames; slabs of the floor fly off its foot
+        px.update(ink(strike(t // 3, h, 9, seed, end)))
+        if k > .3: [turf(px, x * f, y, l, 6, (g + t * r) * f, -1 if g < 0 else 1, i) for i, (x0, u, vx, vu, l, g, r) in enumerate(((-7, 3, -.75, 1.9, 11, -40, -9), (8, 2, .9, 1.45, 8, 50, 13), (4, 9, .4, 2.3, 6, 10, 17))) for x, y in (fly(x0, u, vx, vu),) if y < 1 and t < 30]
+    out = px; m = {}; lips(m, w, level, min(1, k * 2)); out.update(ink(m)); return {p: c for p, c in out.items() if p[1] < 4}
+# where a blow lands, on the FAR side of the foe, one per blow: spikes as (degrees off its way, length, width, px aside at the root)
+RAYS = dict(short=((-9, 17, 4, -3), (7, 25, 5, 2), (22, 12, 3.6, 5)), long=((-2, 30, 4.6, 0), (4, 20, 3.8, -7), (-3, 15, 3.6, 7)), leap=((-72, 11, 3.6, 0), (-40, 19, 4.4, 0), (-8, 13, 4, 0), (24, 22, 4.6, 0), (62, 14, 4, 0)),
+    knee=((-84, 23, 4.6, 0), (-62, 12, 3.6, 0), (66, 14, 3.6, 0), (86, 20, 4.6, 0)), great=((2, 37, 6.4, 0), (-20, 20, 4.4, -2), (24, 25, 4.6, 2)))
+def crown(t, level, ang=-90, size=1.0, seed=0, kind='short'):      # 1 splits of dust, clods off them | 2 tongues of flame | 3 a bolt that branches. born small, torn off from its root
+    size *= .66 if level == 3 else 1; g = (.6, 1, 1.1, 1.16, 1.2, 1.22)[min(5, t)]; torn = max(0, t - 1) * .19; out = {}; f = -1 if seed % 2 else 1
+    if torn > .9 or level == 3 and kind == 'leap' and t == 0: return out       # at 3 the pale foe stands alone for its frame: two white points on it are ears
+    for i, (d, l, w, o) in enumerate(((-60, 11, 3.6, 0), (6, 24, 5, 0), (50, 14, 3.6, 0)) if level == 3 and kind == 'leap' else RAYS[kind]):       # at 3 one way up, no pair of horns
+        a = math.radians(ang + d * f); u, v = math.cos(a), math.sin(a); L = l * size * g; q = {}; o *= f
+        if level == 3:
+            s = 1 if (i + seed) % 2 else -1; k = (.34, .5, .28, .42)[(i + seed) % 4]; big = l == max(r[1] for r in RAYS[kind]) or l == 24; L *= 1.12; w = w * .7 if big else 2.4; r0 = 8; o *= .5
+            if big and torn < .7: zig(q, [(r0 + L * k, o + s * 2), (r0 + L * (k + .2), o + s * 6), (r0 + L * (k + .24), o + s * 4), (r0 + L * (k + .52), o + s * 9)], 2.6, ang + d * f, foot=1, cut=torn)
+            zig(q, [(r0, o - s * 1.5), (r0 + L * k, o + s * L * .13), (r0 + L * (k + .07), o - s * L * .13), (r0 + L, o + s)], w, ang + d * f, foot=.6, cut=torn, seed=i); out.update(q); continue
+        Q = math.ceil(L + 14); w *= .72 if level == 1 else 1
         for x in range(-Q, Q + 1):
             for y in range(-Q, Q + 1):
-                p, o = x * u + y * v, -x * v + y * u; z = (p - r0) / max(1, 9 + l - r0)
-                if 0 <= z <= 1 and abs(o + math.sin(p * .8) * .7) <= w / 2 * min(1, .3 + z * 2) * (1 - z) * 1.5 + .2 and (z > .3 or soft(x + seed, y, seed) > .35): q[x, y] = ('s' if z > .5 else 'W') if level == 1 else 'W' if o * f < .3 else 'y'
-        px.update(inkc(q, 'n' if level == 2 else 'k'))
-        if level == 1: rock(px, u * (12 + (6 + i * 3) * g + t * 2), v * (12 + (6 + i * 3) * g + t * 2), i) if t < 6 else 0
-    return px
+                p, b = x * u + y * v, -x * v + y * u - o; z = (p - 8) / L
+                if not 0 <= z <= 1 or z < torn + noise2(round(b), 3, seed + i) * .3 * (t > 0): continue
+                if level == 1: h = w / 2 * min(1, .1 + z * 3.2) * min(1, (1 - z) * 1.5); e = b / max(.8, h) * f; bow = 0
+                else: bow = math.sin(z * 4 + i * 2 + t * .9) * 1.7 * z; h = w / 2 * min(1, .45 + z * 2) * (1 - z) ** .8 * 1.25 * (1 - torn * .4); e = abs(b - bow) / max(.8, h) * .5 + z
+                if abs(b - bow) <= h + .15: q[x, y] = ('W' if e < .35 else 's') if level == 1 else 'W' if e < .5 else 'y' if e < .85 else 'b'
+        out.update(inkc(clean(q, 4), 'n' if level == 2 else 'k'))
+    return ink(out) if level == 3 else out
 def crack(level, t=0, ahead=1):                      # in the grass, seen flat: a gash toward where it goes, broad at the fist, its branches all ahead; what glows in it goes out by t 10
     px = {}; n = (14, 20, 27)[level - 1]; glow = {1: 'w', 2: 'y', 3: 'W'}[level]
     def gash(x, y, l, dy, w, seed):
@@ -167,15 +240,18 @@ def print_(level):                                   # where he left the ground:
     if level > 1: px.update({(x, y): 'n' if noise2(x, y, 4) > .35 else 'g' for x in range(-4, 5) for y in range(-1, 3) if x * x / 20 + y * y / 3 < 1})
     if level == 3: px.update({(x, y): 'k' for x in range(-6, 7) for y in range(-1, 3) if x * x / 40 + (y - .5) ** 2 / 2.4 < 1}); px.update({p: 'W' for p in ((-7, 0), (7, 1), (-5, 2), (5, -1), (8, 0))})
     return px
-def plate(level, w=26, t=0):                          # a floor torn up whole, its top at y 0: grass, dark earth broken into blocks, long roots
-    q = {}
+def plate(w=22, t=0, seed=0, tilt=0):                # one piece of the floor torn up, the meadow's own top at y 0: its earth hangs under it ragged and deepest off the middle, roots swing; tilt: px down a px to the right
+    q = {}; deep = w * (.36 + .3 * noise2(seed, 4))
     for a in range(w):
-        d = 3 + round(3.4 * noise2(a // 4, 1, 7)) - (a < 2 or a > w - 3) * 2; x = a - w // 2; q[x, 0] = q[x, -1] = 'g'
-        if noise2(a, 3, 4) > .55: q[x, -2] = 'g'
-        if noise2(a, 5, 4) > .8: q[x, -3] = 'g'
-        for j in range(1, d + 1): q[x, j] = 'k' if (a + j // 3 * 2) % 6 == 0 and j > 1 else 's' if j == d and a % 7 == 3 else 'w'
-        if a % 6 == 2:
-            for j in range(3 + a % 4): q[round(x + math.sin(j * .7 + t * .3 + a)), d + 1 + j] = 'w'
-    return q
+        x = a - w // 2; y0 = tilt * x; e = min(a, w - 1 - a); d = min(2 + e * 1.1, 5.4 - abs(a - deep) * .16 + 3.4 * noise2(a // 3, 1, seed)); top = 3 if e > 1 else 1 + e
+        for j in range(-top, round(d) + 1): q[x, round(y0) + j] = ('g' if j == 0 or noise2(a // 2, j, seed + 2) > .74 else 'l') if j <= 0 else 'k' if (a * 2 + j * 3 + seed) % 13 < 2 and 1 < j < d - 1 else 'n' if j > d - 1.6 else 'u' if j == 1 and noise2(a // 3, 5, seed) > .5 else 'w'
+        if e > 1 and noise2(a, 7, seed) > .8: q[x, round(y0) - 4] = q[x, round(y0) - 5] = 'g'
+        if a % 7 == 3 + seed % 3 and e > 1:
+            for j in range(4 + (a * 5 + seed) % 5): q[round(x + math.sin(j * .6 + t * .3 + a) * (.4 + j * .18)), round(y0 + d) + 1 + j] = 'w' if j % 4 else 'n'
+    return ink(q)
+def prop(t, level, h, seed=0, end=0):                 # what pushes a torn floor up from below: 1 turf on edge | 2 a tongue of flame | 3 a bolt; by seed another height, width and bend
+    if level == 1: return turf({}, 0, 2, h * (1 - end) + 3, 8 - seed % 3, (-15, 24, 8)[seed % 3], -1 if seed % 2 else 1, seed)
+    if level == 2: return flame(t // 3 + seed, h * 1.12, (17, 11, 14)[seed % 3], seed * 3 + 1, end)
+    return ink(strike(t // 3 + seed, h, (8, 5, 6.4)[seed % 3], seed, end))
 MOTE = {1: ('..g\n.g.\n.g.\ng..', 'g..\n.g.\n.gg', 'g.g\n.gg\n.g.'), 2: ('.y\nyW\nWy\nyb\nb.', 'y.\nWy\nyb\n.b', '.y\nyW\nb.'), 3: ('..W\n.W.\nWW.\n.W.\ny..', 'W..\nWW.\n.y.', '.gg.\nwggg\n.wkg\n..w.')}
 def mote(level, i): return ink({(a, b): c for b, r in enumerate(MOTE[level][i % 3].split()) for a, c in enumerate(r) if c != '.'})

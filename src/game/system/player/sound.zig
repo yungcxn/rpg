@@ -185,13 +185,14 @@ test "a blade's charge rings once, on the tick it comes full; a scroll's hold ne
     const t = std.testing;
     var game = Game.init();
     var rang_at: ?u32 = null;
-    for (0..combat.charge_full + 20) |_| {
+    const full = class.by_weapon.getPtrConst(.hedgecutter).charge.full;
+    for (0..full + 20) |_| {
         game.step(test_util.press(.heavy));
         if (!game.sounds.contains(.blade_ready)) continue;
         try t.expectEqual(@as(?u32, null), rang_at);
         rang_at = game.player.mode_ticks;
     }
-    try t.expectEqual(@as(?u32, combat.charge_full), rang_at);
+    try t.expectEqual(@as(?u32, full), rang_at);
 
     var scroll = Game.init();
     scroll.player.weapon = .fire;

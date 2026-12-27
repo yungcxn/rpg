@@ -18,7 +18,7 @@ const t = std.testing;
 
 fn reach_at(kind: entity_mob.Kind, dx: i32, level: u2) Game {
     var game = Game.init_plain();
-    game.mobs.kind[0] = kind;
+    test_util.become(&game, 0, kind);
     _ = test_util.mob_target(&game, dx);
     game.mobs.hp[0] = 2000;
     game.mobs.poise[0] = 200;
@@ -49,7 +49,7 @@ test "reach: a jab holds a light mob off at the point, a heavy one stays" {
     try t.expect(game.mobs.hp[0] < 2000);
     const gap = Wellchain.out_to(game.make_scene(), game.mobs.body_of(0));
     try t.expect(@abs(gap - (jab_reach - fight_weapon_reach.bay_short)) <= 3);
-    var big = reach_at(.banger, 22, 1);
+    var big = reach_at(test_util.big, 22, 1);
     const home = fixed.to_float(big.mobs.middle(0));
     hold(&big, .attack, 1, 30);
     try t.expect(big.mobs.hp[0] < 2000);
@@ -79,7 +79,7 @@ test "reach: a tap jabs, light held levels and runs while stamina lasts, let go 
 }
 
 test "reach: the run throws a light mob aside and passes, a heavy one is only struck" {
-    for ([_]entity_mob.Kind{ .grazer, .banger }, [_]bool{ true, false }) |kind, thrown| {
+    for ([_]entity_mob.Kind{ .grazer, test_util.big }, [_]bool{ true, false }) |kind, thrown| {
         for ([_]u2{ 1, 3 }) |level| {
             var game = reach_at(kind, 40, level);
             const home = fixed.to_float(game.mobs.middle(0));
@@ -96,7 +96,7 @@ test "reach: the run throws a light mob aside and passes, a heavy one is only st
 
 test "reach: the heavy makes its target annoying by blade level and hops back out" {
     for ([_]u2{ 1, 2, 3 }) |level| {
-        var game = reach_at(.banger, 30, level);
+        var game = reach_at(test_util.big, 30, level);
         const from = fixed.to_float(game.player.feet_middle())[0];
         hold(&game, .heavy, 1, 45);
         try t.expectEqual(@as(u3, level), annoying(&game, 0));
@@ -105,7 +105,7 @@ test "reach: the heavy makes its target annoying by blade level and hops back ou
 }
 
 test "reach: the second heavy springs in only over the ground a hop back gave" {
-    for ([_]entity_mob.Kind{ .banger, .grazer }) |kind| {
+    for ([_]entity_mob.Kind{ test_util.big, .grazer }) |kind| {
         var game = reach_at(kind, 30, 1);
         game.step(test_util.press(.heavy));
         const chain_from = class.spec(.reach, .heavy).chain_from;
@@ -116,7 +116,7 @@ test "reach: the second heavy springs in only over the ground a hop back gave" {
         const spec = class.spec(.reach, .heavy2);
         while (game.player.mode_ticks < spec.windup + spec.active) game.step(.empty);
         const went = fixed.to_float(game.player.feet_middle())[0] - from;
-        try t.expect(if (kind == .banger) went > 15 else went < 6);
+        try t.expect(if (kind == test_util.big) went > 15 else went < 6);
     }
 }
 
@@ -125,7 +125,7 @@ fn ring(level: u2) Game {
     var game = reach_at(.grazer, 0, level);
     const at = fixed.to_float(game.mobs.middle(0));
     const places = [_]@Vector(2, f32){ .{ -28, 0 }, .{ 0, -26 }, .{ 4, 28 }, .{ -20, -20 } };
-    const kinds = [_]entity_mob.Kind{ .grazer, .collie, .grazer, .banger };
+    const kinds = [_]entity_mob.Kind{ .grazer, .collie, .grazer, test_util.big };
     var homes: [places.len][2]i32 = undefined;
     for (places, &homes) |offset, *home| {
         const whole: @Vector(2, i32) = @intFromFloat(@floor(at + offset));
@@ -276,7 +276,7 @@ test "reach: a jab stabs, the thrust pierces, the heavy rings the bell of its bl
     try t.expect(heard(&jab, .empty, 30, .reach_stab) == 1);
     const bells_of = [_]recipe.Id{ .reach_bell_1, .reach_bell_2, .reach_bell_3 };
     for ([_]u2{ 1, 2, 3 }) |level| {
-        var game = reach_at(.banger, 30, level);
+        var game = reach_at(test_util.big, 30, level);
         game.step(test_util.press(.heavy));
         for (0..45) |_| {
             game.step(.empty);
@@ -294,7 +294,7 @@ test "reach: under a jab the level's bell taps, under the heavy only its own bel
         jab.step(test_util.press(.attack));
         try t.expectEqual(@as(u32, 1), heard(&jab, .empty, 30, tap));
 
-        var heavy = reach_at(.banger, 30, level);
+        var heavy = reach_at(test_util.big, 30, level);
         heavy.step(test_util.press(.heavy));
         for (0..45) |_| {
             heavy.step(.empty);
@@ -322,7 +322,7 @@ test "reach: the run is heard once as it levels, then only its strides' footfall
 }
 
 test "reach: the heavy hops back off a heavy body with a scuff and lands on both feet" {
-    var game = reach_at(.banger, 22, 1);
+    var game = reach_at(test_util.big, 22, 1);
     game.step(test_util.press(.heavy));
     const spec = class.spec(.reach, .heavy);
     const hop_at = spec.windup + spec.active + combat.hop_wait;
@@ -337,7 +337,7 @@ test "reach: the heavy hops back off a heavy body with a scuff and lands on both
 
 test "reach: the heavy stands its ground on a miss and off a light body: no hop" {
     const Case = struct { entity_mob.Kind, i32 };
-    const cases = [_]Case{ .{ .banger, 200 }, .{ .grazer, 22 } };
+    const cases = [_]Case{ .{ test_util.big, 200 }, .{ .grazer, 22 } };
     for (cases) |case| {
         var game = reach_at(case[0], case[1], 1);
         const at = game.player.pos;
@@ -350,7 +350,7 @@ test "reach: the heavy stands its ground on a miss and off a light body: no hop"
 }
 
 test "reach: the run stops short of a heavy body and hops back, unhurt" {
-    var game = reach_at(.banger, 70, 1);
+    var game = reach_at(test_util.big, 70, 1);
     const hp = game.vitals.health;
     var hopped = false;
     for (0..120) |_| {

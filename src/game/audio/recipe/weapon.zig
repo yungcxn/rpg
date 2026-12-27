@@ -42,19 +42,6 @@ pub const clink: []const audio_synth.Segment = &.{
     },
 };
 
-pub const swing_bridgebreaker: []const audio_synth.Segment = &.{
-    .{
-        .wave = .noise,
-        .dur = 0.08,
-        .freq = 1500,
-        .freq_end = 5000,
-        .vol = 0.06,
-        .vol_end = 0.2,
-        .soft = 0.45,
-    },
-    .{ .wave = .noise, .dur = 0.14, .freq = 5000, .freq_end = 1200, .vol = 0.2, .soft = 0.4 },
-    .{ .wave = .triangle, .dur = 0.1, .freq = 400, .freq_end = 300, .vol = 0.06 },
-};
 // the back cut: a short high flick as the blade whips up and away
 pub const swing_flick: []const audio_synth.Segment = &.{
     .{
@@ -123,30 +110,6 @@ pub const swing_late: []const audio_synth.Segment = &.{
     },
     .{ .wave = .noise, .dur = 0.1, .freq = 9000, .freq_end = 1800, .vol = 0.17, .soft = 0.45 },
     .{ .wave = .triangle, .dur = 0.12, .freq = 1700, .freq_end = 1550, .vol = 0.035, .soft = 0.8 },
-};
-// Bridgebreaker's long lunge: the back foot plants, the coil, the drive
-pub const lunge_bridgebreaker: []const audio_synth.Segment = &.{
-    .{ .wave = .triangle, .dur = 0.06, .freq = 140, .freq_end = 90, .vol = 0.2, .detune = 20 },
-    .{
-        .wave = .noise,
-        .dur = 0.14,
-        .freq = 600,
-        .freq_end = 1500,
-        .vol = 0.04,
-        .vol_end = 0.08,
-        .soft = 0.3,
-    },
-    .{
-        .wave = .noise,
-        .dur = 0.08,
-        .freq = 1500,
-        .freq_end = 5500,
-        .vol = 0.08,
-        .vol_end = 0.22,
-        .soft = 0.4,
-    },
-    .{ .wave = .noise, .dur = 0.13, .freq = 5500, .freq_end = 1000, .vol = 0.22, .soft = 0.4 },
-    .{ .wave = .triangle, .dur = 0.08, .freq = 380, .freq_end = 280, .vol = 0.06 },
 };
 pub const bolt: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 10000, .vol = 0.08, .soft = 0.6 },

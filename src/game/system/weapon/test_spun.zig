@@ -145,7 +145,7 @@ test "spin: a blow on a whirling foe sends it off its way" {
 
 test "spin: a big foe is turned a quarter a stack, two at most, and back as they go" {
     var game = field();
-    test_wheel.placed(&game, .banger, 1, .{.{ 60, 0 }});
+    test_wheel.placed(&game, test_util.big, 1, .{.{ 60, 0 }});
     spun.give(game.make_scene(), 0, .{ .stacks = 3 });
     const at = game.mobs.pos[0];
     const spin = &game.statuses.spin;

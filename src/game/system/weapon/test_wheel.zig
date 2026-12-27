@@ -54,7 +54,7 @@ fn foes_at(game: *Game, comptime n: usize, off: [n][2]i32) void {
 }
 
 fn big_at(game: *Game, off: [2]i32) void {
-    placed(game, .banger, 1, .{off});
+    placed(game, test_util.big, 1, .{off});
 }
 
 pub fn placed(game: *Game, kind: Kind, comptime n: usize, off: [n][2]i32) void {
@@ -524,7 +524,7 @@ test "wheel: a foe that dies on the way to it is left out, the half sent to the 
 test "wheel: launched off a big one those on its teeth fall off" {
     var game = armed(3, .right);
     placed(&game, .crab, 2, .{ .{ 30, 0 }, .{ 60, 0 } });
-    game.mobs.kind[1] = .banger;
+    test_util.become(&game, 1, test_util.big);
     for (0..60) |_| game.step(.initMany(&.{ .heavy, .right }));
     const wheel = &game.runs.wheel;
     try t.expect(wheel.against != null and wheel.hooked[0] != null);

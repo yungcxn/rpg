@@ -217,16 +217,16 @@ pub const strings: Strings = .{
             .about = "A charge is full at 32 ticks, not 45.",
         },
         .hedgecutter_rule = .{
-            .name = "Hedgecutter hone",
-            .about = "Wire slasher, +1 damage. The hone stacks to +2.",
+            .name = "Hedgecutter burr",
+            .about = "Wire slasher, +1 damage. Its burr hooks a foe.",
         },
         .hedgecutter_art = .{
             .name = "Hedge wall",
-            .about = "Saw back, +1 damage. A finisher raises brambles.",
+            .about = "Saw back, +1 damage. Bright chops raise brambles.",
         },
         .bridgebreaker_rule = .{
             .name = "Bridge slam",
-            .about = "Truss, +1 damage. The heavy after a roll slams.",
+            .about = "Truss, +1 damage. Its swing springs back again.",
         },
         .bridgebreaker_art = .{
             .name = "Long collapse",
@@ -274,11 +274,11 @@ pub const strings: Strings = .{
         },
         .moon_rule = .{
             .name = "Full mist",
-            .about = "Broad stone, +1 damage. The mist slows twice.",
+            .about = "Broad stone, +1 damage. The flood slows.",
         },
         .moon_art = .{
             .name = "Moonshot",
-            .about = "Pale limb, +1 damage. Heavies shoot a crescent.",
+            .about = "Pale limb, +1 damage. Slows twice, waves come home.",
         },
         .fallow_rule = .{
             .name = "Creeping blight",

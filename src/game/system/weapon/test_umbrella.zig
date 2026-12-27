@@ -185,7 +185,7 @@ test "umbrella: let go it stays taut to its end, then the drops go one by one" {
     for (levels, [_]usize{ 1, 3, 4 }) |level, n| for (dirs) |dir| {
         var game = filled(level, dir, n);
         test_rockets.held_back(&game);
-        test_wheel.placed(&game, .banger, 1, .{.{ 70, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 70, 0 }});
         game.step(.empty);
         try t.expectEqual(shoots, game.player.move);
         try t.expectEqual(.catches, game.player.arms.guard.answer);
@@ -206,7 +206,7 @@ test "umbrella: let go it stays taut to its end, then the drops go one by one" {
 
 test "umbrella: the stick turns him as it claps shut, he shoots the one behind him" {
     var game = filled(1, .right, 1);
-    test_wheel.placed(&game, .banger, 1, .{.{ -60, 0 }});
+    test_wheel.placed(&game, test_util.big, 1, .{.{ -60, 0 }});
     wait(&game, test_util.press(.left), 40);
     try t.expectEqual(.left, game.player.dir);
     wait(&game, .empty, 40);
@@ -224,7 +224,7 @@ test "umbrella: five drops melt into the great one: through the small, open in t
         try t.expect(game.mobs.hp[0] <= 10_000 - 16);
         try t.expectEqual(.none, game.runs.umbrella.flight.great.phase);
         var big = filled(3, dir, 5);
-        test_wheel.placed(&big, .banger, 1, .{.{ 80, 0 }});
+        test_wheel.placed(&big, test_util.big, 1, .{.{ 80, 0 }});
         wait(&big, .empty, 120);
         try t.expectEqual(@as(u16, 10_000 - 46), big.mobs.hp[0]);
     }
@@ -233,7 +233,7 @@ test "umbrella: five drops melt into the great one: through the small, open in t
 test "umbrella: a foe closer than its tip is struck too, by a drop and by the great one" {
     for ([_]usize{ 1, 5 }) |n| {
         var game = filled(3, .right, n);
-        test_wheel.placed(&game, .banger, 1, .{.{ 14, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 14, 0 }});
         wait(&game, .empty, 100);
         try t.expect(game.mobs.hp[0] < 10_000);
     }
@@ -291,7 +291,7 @@ const plays = [_]Play{
 };
 
 fn placed(game: *Game, play: Play) void {
-    const kind: @TypeOf(game.mobs.kind[0]) = if (play.big) .banger else .crab;
+    const kind: @TypeOf(game.mobs.kind[0]) = if (play.big) test_util.big else .crab;
     const at = play.foes;
     switch (at.len) {
         1 => test_wheel.placed(game, kind, 1, .{.{ at[0], 0 }}),

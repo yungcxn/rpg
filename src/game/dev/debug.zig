@@ -908,8 +908,8 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
     const x, const y = beside_grazer(&drawn);
     var hedge: Hedgecutter.Wall = .{
         .age = 0,
-        .at = .{ .{ x + 2, y - 1 }, .{ x + 2, y }, .{ x + 2, y + 1 } },
     };
+    for (hedge.at[0..3], 0..) |*at, k| at.* = .{ x + 2, y - 1 + @as(u16, @intCast(k)) };
     hedge.up.set(0);
     hedge.waiting.set(2);
     drawn.runs.hedgecutter.walls.items[0] = hedge;

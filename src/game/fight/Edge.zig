@@ -1,95 +1,78 @@
-//! what a class's blade carries between moves: the hone of a whole chain
+//! the Hedgecutter's edge between moves: whetted by thirds, bright for a chain, rusted by a hurt
 
 const std = @import("std");
-const combat = @import("combat.zig");
-const class = @import("class.zig");
 
 const Edge = @This();
 
-// lights of the chain landed in order so far
-streak: u8 = 0,
-honed: bool = false,
+// strokes of the stone it has had, `whole` of them make it bright
+thirds: u2 = 0,
+// the bright blows left in it
+blows: u2 = 0,
 
-pub fn started(self: *Edge, weapon: combat.Weapon, move: combat.Move) void {
-    if (move != next_light(self.*, class.by_weapon.getPtrConst(weapon))) self.streak = 0;
+pub const whole = 3;
+/// a chain's worth
+pub const lasts = 3;
+
+pub fn bright(self: Edge) bool {
+    return self.blows > 0;
 }
 
-// `move` landed its first blow: a hone spends on it, the chain counts it
-pub fn landed(self: *Edge, weapon: combat.Weapon, move: combat.Move) void {
-    const about = class.by_weapon.getPtrConst(weapon);
-    self.honed = false;
-    if (move != next_light(self.*, about)) return;
-    self.streak += 1;
-    if (self.streak < about.lights) return;
-    self.streak = 0;
-    self.honed = about.hone > 0;
+/// how far from hilt to tip it is whetted, 0 to 1
+pub fn share(self: Edge) f64 {
+    return @as(f64, @floatFromInt(self.thirds)) / whole;
+}
+
+/// the draw cut went through a foe
+pub fn whet(self: *Edge) void {
+    self.* = .{ .thirds = whole, .blows = lasts };
+}
+
+/// one stroke of the stone; true when it is bright now and was not
+pub fn stroke(self: *Edge) bool {
+    if (self.bright()) return false;
+    self.thirds += 1;
+    if (self.thirds < whole) return false;
+    self.whet();
+    return true;
+}
+
+/// a bright blow went through: the last one leaves it dull
+pub fn spend(self: *Edge) void {
+    self.blows -|= 1;
+    if (self.blows == 0) self.thirds = 0;
 }
 
 pub fn hurt(self: *Edge) void {
     self.* = .{};
 }
 
-// mob hp the next landed swing adds
-pub fn bonus(self: Edge, weapon: combat.Weapon) u16 {
-    return if (self.honed) class.by_weapon.getPtrConst(weapon).hone else 0;
-}
-
-fn next_light(self: Edge, about: *const combat.Class) ?combat.Move {
-    return if (self.streak < about.lights) combat.lights[self.streak] else null;
-}
-
-// every state the edge reaches per class by every event: the hone only by the class's whole
-// chain landed in order and spent by the next landed swing, a hurt undoes all
-test "edge walk: every reachable state per class keeps the hone rules" {
-    const Event = union(enum) { start: combat.Move, land: combat.Move, hurt };
-    var events: [2 * std.enums.values(combat.Move).len + 1]Event = undefined;
-    var count: usize = 0;
-    for (std.enums.values(combat.Move)) |m| {
-        events[count] = .{ .start = m };
-        events[count + 1] = .{ .land = m };
-        count += 2;
-    }
-    events[count] = .hurt;
-    for (std.enums.values(combat.Weapon)) |weapon| {
-        const about = class.by_weapon.getPtrConst(weapon);
-        var seen: [32]Edge = undefined;
-        seen[0] = .{};
-        var len: usize = 1;
-        var at: usize = 0;
-        var honed = false;
-        while (at < len) : (at += 1) {
-            const edge = seen[at];
-            for (events) |event| {
-                var after = edge;
-                switch (event) {
-                    .start => |m| after.started(weapon, m),
-                    .land => |m| after.landed(weapon, m),
-                    .hurt => after.hurt(),
-                }
-                try check(about, edge, event, after);
-                honed = honed or after.honed;
-                const known = for (seen[0..len], 0..) |s, i| {
-                    if (std.meta.eql(s, after)) break i;
-                } else null;
-                if (known == null) {
-                    seen[len] = after;
-                    len += 1;
-                }
-            }
+// every state it reaches by every event
+test "edge walk: bright only by three strokes or the draw cut, for a chain, a hurt undoes all" {
+    const t = std.testing;
+    const Event = enum { whet, stroke, spend, hurt };
+    var seen: [(whole + 1) * (lasts + 1)]Edge = undefined;
+    seen[0] = .{};
+    var len: usize = 1;
+    var at: usize = 0;
+    while (at < len) : (at += 1) for (std.enums.values(Event)) |event| {
+        const edge = seen[at];
+        var after = edge;
+        switch (event) {
+            .whet => after.whet(),
+            .stroke => try t.expectEqual(after.stroke(), !edge.bright() and after.bright()),
+            .spend => after.spend(),
+            .hurt => after.hurt(),
         }
-        try std.testing.expectEqual(about.hone > 0, honed);
-    }
-}
-
-fn check(about: *const combat.Class, before: Edge, event: anytype, after: Edge) !void {
-    if (after.streak >= about.lights) return error.StreakPastTheChain;
-    const finished = switch (event) {
-        .land => |m| m == combat.lights[about.lights - 1] and before.streak + 1 == about.lights,
-        .start, .hurt => false,
+        try t.expectEqual(after.bright(), after.thirds == whole);
+        if (event == .hurt) try t.expectEqual(Edge{}, after);
+        if (event == .stroke and !edge.bright()) try t.expectEqual(edge.thirds + 1, after.thirds);
+        const known = for (seen[0..len]) |one| {
+            if (std.meta.eql(one, after)) break true;
+        } else false;
+        if (known) continue;
+        seen[len] = after;
+        len += 1;
     };
-    const newly_honed = after.honed and !before.honed;
-    if (newly_honed and !(finished and about.hone > 0)) return error.HonedWithoutChain;
-    const kept_hone = before.honed and after.honed;
-    if (event == .land and kept_hone and !finished) return error.HoneNotSpent;
-    if (event == .hurt and !std.meta.eql(after, Edge{})) return error.HurtKeptSomething;
+    // dull at no, one or two thirds; bright with one, two or three blows left
+    try t.expectEqual(6, len);
 }

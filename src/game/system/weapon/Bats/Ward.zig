@@ -283,8 +283,7 @@ fn meet_shot(self: *Ward, scene: Scene, feet: @Vector(2, i32)) void {
 }
 
 fn threatens(scene: Scene, i: usize) bool {
-    const spec = Shots.specs.getPtrConst(scene.shots.kind[i]);
-    return scene.shots.side[i] == .mob and !spec.cloud and !scene.shots.lodged(i);
+    return scene.shots.side[i] == .mob and !scene.shots.lodged(i);
 }
 
 fn shot_point(shots: *const Shots, i: usize) Bats.Point {

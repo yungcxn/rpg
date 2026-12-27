@@ -3,6 +3,7 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../fight/combat.zig");
+const fight_weapon_hedgecutter = @import("../fight/weapon/hedgecutter.zig");
 const class = @import("../fight/class.zig");
 const Player = @import("../Player.zig");
 const player_pace = @import("pace.zig");
@@ -160,6 +161,7 @@ test "every frame of every strip of his has a body at every level, his hands rea
 test "in a wide coat the blade goes out with the hand that holds it" {
     const testing = std.testing;
     var player = Player.init(fixed.from_px(.{ 100, 100 }));
+    player.weapon = .glowy;
     player.mode = .attack;
     player.dir = .up;
     player.move = .light2;
@@ -173,12 +175,13 @@ test "in a wide coat the blade goes out with the hand that holds it" {
     try testing.expectEqual(at_first.y + @as(f32, @floatFromInt(hand[1])), at_last.y);
 }
 
-test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its claws" {
+test "the chain shows its own arcs: swing, backhand, swing, the run's thrust" {
     const testing = std.testing;
     var player = Player.init(fixed.from_px(.{ 100, 100 }));
+    player.weapon = .glowy;
     player.mode = .attack;
     player.dir = .right;
-    const shown = [_]SheetStrip.Arc{ .swing, .back, .chop, .thrust };
+    const shown = [_]SheetStrip.Arc{ .swing, .back, .swing, .thrust };
     for ([_]combat.Move{ .light1, .light2, .light3, .sprint_attack }, shown) |m, a| {
         player.move = m;
         try testing.expectEqual(art_player.arcs.get(a).get(.right), player_look.strip(&player));
@@ -189,7 +192,7 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
     }
 }
 
-test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
+test "own frames: Glowy's stab lunges, its thrust its own" {
     const testing = std.testing;
     var player = Player.init(fixed.from_px(.{ 100, 100 }));
     player.mode = .attack;
@@ -199,12 +202,10 @@ test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
         m: combat.Move,
         a: SheetStrip.Arc,
     }{
-        .{ .w = .hedgecutter, .m = .heavy2, .a = .sweep },
-        .{ .w = .bridgebreaker, .m = .heavy2, .a = .sweep },
         .{ .w = .glowy, .m = .light4, .a = .stab },
         .{ .w = .glowy, .m = .heavy2, .a = .stab },
         .{ .w = .glowy, .m = .sprint_attack, .a = .thrust },
-        .{ .w = .hedgecutter, .m = .light1, .a = .swing },
+        .{ .w = .glowy, .m = .light1, .a = .swing },
     };
     for (cases) |c| {
         player.weapon = c.w;
@@ -215,12 +216,7 @@ test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
             player_look.blade_block(&player),
         );
     }
-    const sweep = art_player.sword.block(@backingInt(combat.Weapon.hedgecutter), .sweep);
-    const wide = art_player.sword.block(@backingInt(combat.Weapon.bridgebreaker), .sweep);
-    try testing.expect(!std.meta.eql(sweep, wide));
     for ([_]SheetStrip.Arc{ .swing, .back, .chop, .thrust }) |a| {
-        const plain = art_player.sword.block(@backingInt(combat.Weapon.hedgecutter), a);
-        try testing.expect(!std.meta.eql(sweep, plain));
         const stab = art_player.sword.block(@backingInt(combat.Weapon.glowy), .stab);
         try testing.expect(
             !std.meta.eql(stab, art_player.sword.block(@backingInt(combat.Weapon.glowy), a)),
@@ -228,7 +224,7 @@ test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
     }
 }
 
-test "the old blades' branch moves: their own bodies, blades and crescents" {
+test "Glowy's branch moves: their own bodies, blades and crescents" {
     const testing = std.testing;
     var player = Player.init(fixed.from_px(.{ 100, 100 }));
     player.mode = .attack;
@@ -238,22 +234,8 @@ test "the old blades' branch moves: their own bodies, blades and crescents" {
         body: SheetStrip.Strips,
         a: SheetStrip.Arc,
     }{
-        .{
-            .w = .hedgecutter,
-            .m = .back_cut,
-            .body = art_player.arcs.get(.back_cut),
-            .a = .back_cut,
-        },
         .{ .w = .glowy, .m = .back_cut, .body = art_player.arcs.get(.back_cut), .a = .back_cut },
-        .{ .w = .hedgecutter, .m = .side_cut, .body = art_player.arcs.get(.turn), .a = .turn },
         .{ .w = .glowy, .m = .side_cut, .body = art_player.arcs.get(.turn), .a = .turn },
-        .{
-            .w = .bridgebreaker,
-            .m = .lunge,
-            .body = art_player.arcs.get(.long_lunge),
-            .a = .long_lunge,
-        },
-        .{ .w = .hedgecutter, .m = .late_light, .body = art_player.held, .a = .chop },
         .{ .w = .glowy, .m = .late_light, .body = art_player.held, .a = .chop },
     };
     for (cases) |c| for (std.enums.values(SheetStrip.Dir)) |d| {
@@ -267,12 +249,9 @@ test "the old blades' branch moves: their own bodies, blades and crescents" {
         );
     };
     for ([_]SheetStrip.Arc{ .back_cut, .turn }) |a| {
-        try testing.expect(
-            !std.meta.eql(art_player.sword.block(0, a), art_player.sword.block(2, a)),
-        );
-        try testing.expect(
-            !std.meta.eql(art_player.sword.block(0, a), art_player.sword.block(0, .back)),
-        );
+        const glowy = @backingInt(combat.Weapon.glowy);
+        const own = art_player.sword.block(glowy, a);
+        try testing.expect(!std.meta.eql(own, art_player.sword.block(glowy, .back)));
     }
 }
 
@@ -289,7 +268,7 @@ fn reached(w: combat.Weapon) std.EnumSet(combat.Move) {
 
 test "every own crescent a reachable blade move shows is drawn, on the slash and contact only" {
     const testing = std.testing;
-    for ([_]combat.Weapon{ .hedgecutter, .bridgebreaker, .glowy }) |w| {
+    for ([_]combat.Weapon{ .moon, .glowy }) |w| {
         var moves = reached(w).iterator();
         while (moves.next()) |m| {
             const move_spec = class.spec(w, m);
@@ -552,9 +531,9 @@ test "every move of every set of the vampire draws a frame of his own at every b
         for (1..4) |coat| for (std.enums.values(combat.Move)) |move| {
             player.coat = @intCast(coat);
             player.move = move;
-            // a move the set does not have is the hedgecutter's, never pressed
+            // a move the set does not have is the base's, never pressed
             const motion = player.spec().motion;
-            if (motion == class.spec(.hedgecutter, move).motion) continue;
+            if (motion == fight_weapon_hedgecutter.base_moves.get(move).motion) continue;
             const body = player_look.drawn(&player, player_look.sprite(&player));
             const size: layout.Size = @bitCast(body.size);
             try std.testing.expect(size.h == 2 and size.w >= 1 and size.w <= 3);

@@ -90,6 +90,10 @@ test "every sound has samples, all short but thunder and what is named here" {
             .cyborg_punch_load3_hold, .cyborg_punch_load4_hold, .cyborg_punch_load5_hold => true,
             .cyborg_umbrella_open_hold => true,
             .cyborg_saber_load2_hold, .cyborg_saber_load3_hold => true,
+            // a bridge let fall from upright rings out
+            .bridge_fells_2, .bridge_crashes_1, .bridge_crashes_2, .bridge_crashes_3 => true,
+            // all the stones a high wave took up roll out
+            .moon_breaks2_3, .moon_breaks3_3, .moon_breaks4_3 => true,
             // a whole tower strikes the grass and rings out
             .cyborg_thrower_fell_great_2, .cyborg_thrower_fell_great_3 => true,
             .cyborg_buster_load3_hold, .cyborg_buster_load4_hold => true,

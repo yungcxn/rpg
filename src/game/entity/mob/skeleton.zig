@@ -11,7 +11,6 @@ const mob_kind = @import("kind.zig");
 const entity_mob = @import("../mob.zig");
 
 pub const row = mob_kind.kind_row(.{
-    .heft = .big,
     .shies_light = false,
     .sound_falls_off = true,
     .bleeds = .bone,

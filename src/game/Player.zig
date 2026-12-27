@@ -6,6 +6,7 @@ const class = @import("fight/class.zig");
 
 const Player = @This();
 const player_look = @import("player/look.zig");
+const wield = @import("player/wield.zig");
 
 /// swap: the pirate changes his hat, the werewolf his weapon (every other form in a tick)
 pub const Mode = enum { idle, walk, run, roll, attack, morph, swap };
@@ -18,6 +19,8 @@ const fight_form_cyborg = @import("fight/form/cyborg.zig");
 const arm_band = @import("art/form/cyborg/arm_band.zig");
 const load = @import("fight/form/cyborg/load.zig");
 const Guard = @import("fight/Guard.zig");
+const Edge = @import("fight/Edge.zig");
+const fight_weapon_hedgecutter = @import("fight/weapon/hedgecutter.zig");
 const fight_form_vampire = @import("fight/form/vampire.zig");
 const weapon_set = @import("fight/form/vampire/weapon_set.zig");
 const fight_form_vampire_bloodslash = @import("fight/form/vampire/bloodslash.zig");
@@ -265,6 +268,8 @@ rolling: combat.Roll = .{
     .stamina = 0,
 },
 niche: Niche = .{},
+// the Hedgecutter's, how far it is whetted
+edge: Edge = .{},
 // ticks a knock has held the body reeling (its hurt strip's clock)
 reeled: u8 = 0,
 // no stamina left, as the last input told
@@ -543,6 +548,11 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
         const step = move_spec.step + move_spec.lance_step(self.mode_ticks);
         self.move_by(along(self.dir.way(), step), solid);
     }
+    const carried = wield.step(self);
+    if (carried != 0) {
+        const step = fixed.from_float(@floatCast(carried));
+        self.move_by(along(self.dir.way(), step), solid);
+    }
 
     // a steered run goes on along the facing with no stick held (Reach's levelled run)
     const steered = input.x != 0 or input.y != 0;
@@ -573,7 +583,10 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
     const next = self.next_move(input, move_spec, link, let_go, cancel);
     const rolls_out = self.buffered == .roll and ticks >= cancel;
     if (next != null or rolls_out) {
-        if (self.begin(input, next, solid)) {
+        // nor does it turn into the riposte
+        var asks = input;
+        if (fed) asks.riposte_ok = false;
+        if (self.begin(asks, next, solid)) {
             if (link) |b| if (b.turn and next == b.to) {
                 self.dir = facing(self.dir, input.x, input.y);
             };
@@ -820,21 +833,28 @@ fn charging(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) b
         if (self.niche.taut) break :into .finisher;
         break :into if (channels) .channeled else .charged;
     };
-    self.move = into;
+    // whetted in the hold, what was pressed dull goes off bright
+    self.move = self.whetted(into);
     self.mode_ticks = self.spec().windup;
 
-    if (into != self.charge_from) {
-        self.events.started = into;
+    if (self.move != self.charge_from) {
+        self.events.started = self.move;
         const weapon = self.fighter();
         const paid = class.spec(weapon, self.charge_from).stamina;
-        self.events.spend = class.spec(weapon, into).stamina -| paid;
+        // the pressed blow is paid, whetted or not
+        self.events.spend = if (into == self.charge_from)
+            0
+        else
+            class.spec(weapon, self.move).stamina -| paid;
     }
     return true;
 }
 
-// the heavy classes (their own heavy roll) stand rooted while a charge builds
+// the heavy classes (their own heavy roll) stand rooted while a charge builds, but for the one
+// that is carried to its foe
 fn rooted(self: *const Player) bool {
-    return class.by_weapon.getPtrConst(self.fighter()).roll != null;
+    const about = class.by_weapon.getPtrConst(self.fighter());
+    return about.roll != null and !about.strides;
 }
 
 fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void {
@@ -1038,12 +1058,14 @@ fn begin(
     // a held key going on into its held move (Dreck's flurry) is no press: an opened mob in
     // reach doesn't turn it into the riposte
     const running = self.spec();
+    const own_hold = running.niche.held != running.chain;
     const held_on = forced_move != null and
-        (forced_move == running.niche.held or forced_move == running.niche.let_go);
+        (own_hold and forced_move == running.niche.held or forced_move == running.niche.let_go);
     const plain: ?combat.Move = if (self.casts()) null else .riposte;
     const opened = if (self.keys()) |own| own.light.opened else plain;
     const ripostes = light and input.riposte_ok and !held_on;
-    const chosen_move = if (ripostes) opened orelse forced_move else forced_move;
+    const asked = if (ripostes) opened orelse forced_move else forced_move;
+    const chosen_move = if (asked) |move| self.whetted(move) else null;
     const chosen_spec = if (chosen_move) |move|
         class.spec_at(self.fighter(), move, self.gain)
     else
@@ -1109,6 +1131,11 @@ fn begin(
         if (@reduce(.And, self.pos == self.prev_pos)) self.carry_on(self.spec(), 0, solid);
     }
     return true;
+}
+
+fn whetted(self: *const Player, move: combat.Move) combat.Move {
+    const bright = self.edge.bright() and self.fighter() == .hedgecutter;
+    return if (bright) fight_weapon_hedgecutter.whetted(move) else move;
 }
 
 fn charged_price(self: *const Player, input: Input) f32 {
@@ -1508,6 +1535,8 @@ pub fn hop_lift(self: *const Player) f32 {
         const share = @as(f32, @floatFromInt(n + 1)) / combat.back_hop_ticks;
         return 4 * share * (1 - share) * back_hop_height;
     };
+    const lift = wield.lift(self);
+    if (lift != 0) return @floatCast(lift);
     if (self.ledge_hop) |hop| {
         const progress = 1 - @as(f32, @floatFromInt(hop.ticks)) / ledge_hop_ticks;
         return @sin(progress * std.math.pi) * hop_height;

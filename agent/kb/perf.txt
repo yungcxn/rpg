@@ -494,3 +494,7 @@ vampire sets (2026-12-22, test/perf/vampire_sets.txt, release): scene p50 0.15 -
 0.43 -> 0.27: Sorted.sort shifted each of an fx layer's hundreds at one key past every standing
 sprite alone, now a run moves as a block, and the layers are added last. view/fight/Layer.zig: an
 undefined layer (its default is a 100 KB copy), rows cleared as they are touched, flat runs tinted.
+the alien unseen (2026-12-27, Mantis, test/perf/mantis.txt, release): scene worst 0.29 -> 0.07 ms. A
+figure's px as rows of 256 bits: its edge is five shifts and ands a row, open ground flooded a row
+at once by a carry (free +% seeds), 5x5 windows read from a table; walks px by px 144 us, now 19,
+every px the same. & and | have one rank in zig: a | b & c is (a | b) & c.

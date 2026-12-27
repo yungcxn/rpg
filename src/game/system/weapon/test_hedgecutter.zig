@@ -1,4 +1,4 @@
-//! tests: Hedge wall, the brambles a honing finisher raises
+//! tests: The Whet, whom an edge goes through, the hedge the bright chop raises
 
 const Game = @import("../../Game.zig");
 const Hedgecutter = @import("Hedgecutter.zig");
@@ -9,34 +9,126 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const test_util = @import("../test_util.zig");
 const mob_turn = @import("../fight/mob_turn.zig");
+const hurt = @import("../fight/hurt.zig");
+const wield = @import("../../player/wield.zig");
 const game_overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
-// Hedgecutter's light chain swung at the dummy, pressed every other tick
-fn chain_at_dummy(blade: u2) Game {
+// lights pressed every other tick at the dummy until the draw cut has whetted the edge
+fn whetted_at_dummy(blade: u2) !Game {
     var game = Game.init_plain();
     game.mobs.n = 0;
     game.skilltree.set_blade_level(.hedgecutter, blade);
     const dummy = game_overworld.built.dummy;
     game.player.place(fixed.from_floats(.{ dummy[0] - 18, dummy[1] }));
     game.player.dir = .right;
-    for (0..240) |k| {
+    for (0..200) |k| {
         game.step(if (k % 2 == 0) test_util.press(.attack) else .empty);
-        if (game.runs.hedgecutter.holding()) break;
+        if (!game.player.edge.bright()) continue;
+        try t.expectEqual(.light3, game.player.move);
+        // a press still waiting would swing on
+        game.player.buffered = .none;
+        return game;
     }
-    return game;
+    return error.NeverWhetted;
 }
 
-test "hedge wall: a whole Hedgecutter chain lays brambles across the swing, only with the node" {
-    const game = chain_at_dummy(3);
-    try t.expect(game.runs.hedgecutter.holding());
-    const wall = game.runs.hedgecutter.walls.items[oldest_standing(&game.runs.hedgecutter)];
-    try t.expectEqual(wall.at[0][0], wall.at[2][0]);
-    try t.expectEqual(wall.at[0][1] + 2, wall.at[2][1]);
-    const laid = wall.up.count() + wall.waiting.count();
-    try t.expect(laid >= 1 and laid <= Hedgecutter.tiles);
-    try t.expect(!chain_at_dummy(2).runs.hedgecutter.holding());
+fn rests(game: *Game) void {
+    for (0..120) |_| game.step(.empty);
+}
+
+test "whet: the draw cut whets the edge, a chain of bright blows leaves it dull" {
+    var game = try whetted_at_dummy(1);
+    rests(&game);
+    var bright: usize = 0;
+    for (0..400) |k| {
+        game.step(if (k % 2 == 0) test_util.press(.attack) else .empty);
+        const move = game.player.events.started orelse continue;
+        if (!wield.is_bright(move)) break;
+        bright += 1;
+    }
+    try t.expectEqual(3, bright);
+    try t.expect(!game.player.edge.bright());
+}
+
+test "whet: the draw cut throws no line of its own, the bright chain after it does" {
+    for (1..4) |blade| {
+        var game = try whetted_at_dummy(@intCast(blade));
+        for (0..10) |_| game.step(.empty);
+        try t.expectEqual(0, rays(&game));
+        rests(&game);
+        game.step(test_util.press(.attack));
+        for (0..10) |_| game.step(.empty);
+        try t.expectEqual(1, rays(&game));
+    }
+}
+
+fn rays(game: *const Game) usize {
+    var seen: usize = 0;
+    for (game.runs.hedgecutter.marks.items) |mark| {
+        seen += @intFromBool(mark.kind == .ray and mark.live());
+    }
+    return seen;
+}
+
+test "whet: a blow taken rusts the edge" {
+    var game = try whetted_at_dummy(1);
+    hurt.take(game.make_scene(), 10, game.player.feet_middle() + fixed.from_px(.{ 9, 0 }));
+    try t.expect(!game.player.edge.bright());
+}
+
+// three grazers in a row before him, one light struck: how many were hurt
+fn row_struck(blade: u2, bright: bool) usize {
+    var game = Game.init_plain();
+    game.skilltree.set_blade_level(.hedgecutter, blade);
+    const homes = game_overworld.built.mob_homes[0..3];
+    test_util.arena(&game, homes, &.{ .grazer, .grazer, .grazer });
+    const feet = game.mobs.feet(0);
+    for (0..3) |i| {
+        const off = feet + fixed.from_px(.{ @as(i32, @intCast(i)) * 14, 0 });
+        game.mobs.pos[i] += off - game.mobs.feet(i);
+        game.mobs.hp[i] = 1000;
+    }
+    test_util.feet_at(&game, feet - fixed.from_px(.{ 20, 0 }));
+    game.player.dir = .right;
+    if (bright) game.player.edge.whet();
+    game.step(test_util.press(.attack));
+    for (0..14) |_| game.step(.empty);
+    var struck: usize = 0;
+    for (0..3) |i| struck += @intFromBool(game.mobs.hp[i] < 1000);
+    return struck;
+}
+
+test "whet: a dull edge stops in the first body, a bright one goes through two, later all" {
+    for (1..4) |blade| try t.expectEqual(1, row_struck(@intCast(blade), false));
+    try t.expectEqual(2, row_struck(1, true));
+    try t.expectEqual(3, row_struck(3, true));
+}
+
+test "whet: the light held is three strokes of the stone, let go it cuts bright" {
+    var game = Game.init_plain();
+    game.mobs.n = 0;
+    for (0..64) |_| game.step(test_util.press(.attack));
+    try t.expectEqual(.channel, game.player.move);
+    try t.expect(game.player.edge.bright());
+    game.step(.empty);
+    try t.expectEqual(.channeled, game.player.move);
+}
+
+test "hedge wall: the bright chop lays brambles along the cut, only at the third level" {
+    for ([_]u2{ 2, 3 }) |blade| {
+        var game = try whetted_at_dummy(blade);
+        rests(&game);
+        game.step(test_util.press(.heavy));
+        for (0..40) |_| game.step(.empty);
+        const hedge = &game.runs.hedgecutter;
+        try t.expectEqual(blade == 3, hedge.holding());
+        if (blade < 3) continue;
+        const wall = hedge.walls.items[oldest_standing(hedge)];
+        try t.expectEqual(wall.at[0][1], wall.at[2][1]);
+        try t.expectEqual(wall.at[0][0] + 2, wall.at[2][0]);
+    }
 }
 
 fn oldest_standing(hedge: *const Hedgecutter) usize {

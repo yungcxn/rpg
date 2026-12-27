@@ -25,7 +25,7 @@ const middle_of = @import("test_captain_drawn.zig").middle_of;
 
 const t = std.testing;
 const now = 200;
-const Buffers = Sorted.Buffers(view_form_pirate_cutlass.max_sprites, 0);
+const Buffers = Sorted.Buffers(view_form_pirate_cutlass.max_sprites, Ground.max_shades);
 const of_earth = [_]palette.Color{ .lime, .green, .rust, .wine };
 
 // he has another hat on, a little beside `at`, where his things lie
@@ -192,7 +192,31 @@ test "ground: a sheet by rows is the one px by px over a bank, none of its earth
         try t.expect(wet > 100);
         try t.expectEqualDeep(by_px.spans, by_row.spans);
         for (&by_px.px, &by_row.px, by_px.spans) |*want, *got, span| {
-            if (span.from <= span.to) try t.expectEqualSlices(u5, want, got);
+            if (span.from <= span.to) try t.expectEqualSlices(u6, want, got);
         }
+    }
+}
+
+test "ground: a shade falls on grass, sand and water alike, and on what lies there" {
+    const grids = game_overworld.grids;
+    const game = Game.init();
+    var layer: Layer = .{};
+    const sand = game_overworld.tile_corner(std.mem.indexOfScalar(
+        @TypeOf(grids.surface[0]),
+        &grids.surface,
+        .sand,
+    ).?);
+    for ([_][2]f32{ try grass(), sand, try middle_of(&grids.water) }) |place| {
+        const cam = [2]f32{ place[0] - 60, place[1] - 60 };
+        layer.begin(cam);
+        const ground: Ground = .of(&game, cam);
+        const pen = ground.stands(layer.lit_pen(), .{ place[0], place[1] });
+        pen.put(place[0] + 1, place[1], .sand);
+        const shade = ground.shade(layer.pen());
+        for ([2]f32{ 0, 1 }) |x| shade.put(place[0] + x, place[1], .green);
+        const row = layer.px[60][60..62];
+        try t.expectEqual(Layer.shade_bit, row[0]);
+        const lit = 16 | @as(u6, @backingInt(palette.Color.sand));
+        try t.expectEqual(Layer.shade_bit | lit, row[1]);
     }
 }

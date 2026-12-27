@@ -4,6 +4,7 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
 const palette = @import("palette");
+const Ground = @import("Ground.zig");
 const Sorted = @import("engine:Sorted.zig");
 const Dir = @import("engine:sheet/Strip.zig").Dir;
 const Game = @import("../../../Game.zig");
@@ -24,7 +25,7 @@ const test_util = @import("../../../system/test_util.zig");
 const test_wheel = @import("../../../system/weapon/test_wheel.zig");
 
 const t = std.testing;
-const Buffers = Sorted.Buffers(view_form_pirate_cutlass.max_sprites * 3, 0);
+const Buffers = Sorted.Buffers(view_form_pirate_cutlass.max_sprites * 3, Ground.max_shades);
 pub const now = 1000;
 
 /// he stands with the cutlass's hat on, nothing of it awake yet, `mobs` foes ahead of him
@@ -473,7 +474,7 @@ test "cutlass drawn: whole pictures stay as they were judged beside the strips" 
         13141037874361953467,
         13368889195247636106,
         11878881087885748826,
-        687041139547495196,
+        13229304951349020455,
         10751735818718688573,
     }, sums);
 }

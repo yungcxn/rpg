@@ -1,7 +1,7 @@
 # golden for test/sim/poise.txt: the state every 60 ticks and at the end, then the sound (headless mix)
 # intended? rewrite the golden files: zig build test -Dbless
-tick=60 hour=12.07 x=7495 y=9920 tile=468,621 dir=left mode=attack move=riposte weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=3 cam=7343.3,9846.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=15.0
-tick=120 hour=12.13 x=7593 y=10096 tile=475,632 dir=left mode=attack move=riposte weapon=bridgebreaker mana=25.0 form=human form_time=2400 frame=0 cam=7441.8,10022.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=7.0
-tick=180 hour=12.20 x=7591 y=10096 tile=474,632 dir=left mode=idle move=riposte weapon=bridgebreaker mana=25.0 form=human form_time=2400 frame=0 cam=7439.0,10022.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=7.0
-tick=185 hour=12.21 x=7591 y=10096 tile=474,632 dir=left mode=idle move=riposte weapon=bridgebreaker mana=25.0 form=human form_time=2400 frame=0 cam=7439.0,10022.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=7.0
-sound rms_db=-20.2 peak_db=-4.7 silent=0.00 clipped=0 clicks=0
+tick=60 hour=12.07 x=7504 y=9920 tile=469,621 dir=left mode=attack move=riposte weapon=hedgecutter mana=25.0 form=human form_time=2400 frame=2 cam=7352.4,9846.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=15.0
+tick=120 hour=12.13 x=7593 y=10096 tile=475,632 dir=left mode=attack move=riposte weapon=bridgebreaker mana=25.0 form=human form_time=2400 frame=0 cam=7443.2,10022.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=8.0
+tick=180 hour=12.20 x=7582 y=10096 tile=474,632 dir=left mode=idle move=riposte weapon=bridgebreaker mana=25.0 form=human form_time=2400 frame=0 cam=7431.8,10022.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=8.0
+tick=192 hour=12.21 x=7582 y=10096 tile=474,632 dir=left mode=idle move=riposte weapon=bridgebreaker mana=25.0 form=human form_time=2400 frame=0 cam=7430.5,10022.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=60 stamina=8.0
+sound rms_db=-20.4 peak_db=-2.0 silent=0.00 clipped=0 clicks=0

@@ -106,7 +106,6 @@ const layout = @import("engine:shader/layout.zig");
 const recipe = @import("recipe");
 const game_item = @import("item.zig");
 const world_grid = @import("world/grid.zig");
-const Edge = @import("fight/Edge.zig");
 const Heard = @import("world/ambience/Heard.zig");
 const ambience_bed = @import("world/ambience/bed.zig");
 const player_look = @import("player/look.zig");
@@ -151,7 +150,6 @@ trace: Trace = .{},
 
 blade_was_out: bool = false,
 swing: Swing = .{},
-edge: Edge = .{},
 juice: Juice = .{},
 // a combat press tapped while the hit stop froze the hands: it goes in as the stop ends
 stop_press: combat.Press = .none,
@@ -234,7 +232,6 @@ pub fn make_scene(self: *Game) Scene {
         .grip = &self.grip,
         .uses = &self.uses,
         .swing = &self.swing,
-        .edge = &self.edge,
         .steps = &self.steps,
         .parts = &self.parts,
         .juice = &self.juice,
@@ -668,7 +665,6 @@ fn step_player(self: *Game, given: Player.Input) Stride {
             const layer = fight_hit.layer_of(scene, weapon).swing;
             if (layer) |level_swing| scene.cue(level_swing, burn, 0);
         }
-        self.edge.started(weapon, move);
         if (self.player.events.spend > 0) self.vitals.spend(self.player.events.spend);
         self.swing = .{};
     }

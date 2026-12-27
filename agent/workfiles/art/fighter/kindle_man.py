@@ -31,15 +31,18 @@ class Palms(Gear):
             out.update(ink(q))
         return out
     def under(s, man): q = s.cloths(man); q.update(ink(move(s.load(s.t), *s.ball))) if s.load and s.ball and man.p.view == 'up' else None; return q
+    def cheek(s, man):                               # from behind he looks over his shoulder at what he holds: one cheek, the brow's shade over it, the ear
+        x, y = map(round, man.head); return grid('uuo. oooo oooo .oou .uo.', x + 4, y - 2)
     def on(s, man):
-        if s.load is None or not s.ball or man.p.view == 'up': return {}
+        if man.p.view == 'up': return s.cheek(man)
+        if s.load is None or not s.ball: return {}
         return ink(move(s.load(s.t), *s.ball))
 # where the ball is and where his hands are, a stage (0 the tap or the pilot, 1 to 5): ball middle, near palm (under), far palm (over)
-HOLD = {0: ((15, -14), (14, -7), (14, -21)), 1: ((16, -16), (15, -8), (11, -24)), 2: ((17, -16), (15, -7), (12, -25)), 3: ((20, -15), (13, -6), (15, -25)), 4: ((22, -16), (15, -5), (16, -26)), 5: ((26, -16), (15, -6), (16, -24))}
+HOLD = {0: ((18, -15), (15, -6), (19, -11)), 1: ((18, -15), (15, -6), (20, -12)), 2: ((17, -16), (15, -7), (12, -25)), 3: ((20, -15), (13, -6), (15, -25)), 4: ((31, -14), (16, -5), (16, -17)), 5: ((26, -16), (15, -6), (16, -24))}
 STAND = ((-1, .02, (-5, 5)), (-1, .04, (-5, 5)), (-1, .02, (-6, 5)), (0, -.03, (-8, 5)), (1, -.1, (-9, 9)), (2, -.22, (-8, 13)))      # sink, lean, feet: tall as long as he masters it, braced at 4, thrown back by the heat at 5
 # facing us he holds it out to one side at the height of his shoulder, from behind over that shoulder: never before his lap, never behind his hip
-SIDE = {0: ((14, -15), (9, -11), (13, -22)), 1: ((15, -17), (11, -11), (13, -25)), 2: ((16, -17), (12, -10), (14, -25)), 3: ((18, -17), (12, -10), (14, -25)), 4: ((20, -18), (13, -9), (15, -26)), 5: ((23, -18), (13, -9), (16, -25))}
-OVER = {0: ((13, -22), (8, -16), (16, -15)), 1: ((14, -23), (7, -18), (17, -15)), 2: ((15, -23), (7, -18), (18, -15)), 3: ((17, -23), (7, -18), (18, -13)), 4: ((19, -24), (7, -19), (18, -12)), 5: ((22, -25), (8, -20), (18, -12))}
+SIDE = {0: ((17, -16), (13, -8), (18, -12)), 1: ((17, -16), (13, -8), (19, -13)), 2: ((16, -17), (12, -10), (14, -25)), 3: ((18, -17), (12, -10), (14, -25)), 4: ((27, -17), (13, -8), (16, -18)), 5: ((23, -18), (13, -9), (16, -25))}
+OVER = {0: ((17, -19), (13, -11), (18, -13)), 1: ((19, -19), (14, -11), (20, -14)), 2: ((15, -23), (7, -18), (18, -15)), 3: ((17, -23), (7, -18), (18, -13)), 4: ((27, -21), (9, -17), (18, -12)), 5: ((22, -25), (8, -20), (18, -12))}
 def place(stage, view='right'): return (HOLD if view == 'right' else SIDE if view == 'down' else OVER)[stage]
 def held(stage, view='right', **k):
     b, n, f = place(stage, view); sink, lean, (r, l) = STAND[stage]; turned = view != 'right'
@@ -66,11 +69,11 @@ class Kindler(Him):
     me.drop() lets go of it; arms() is what his arms do this frame, me.wait, me.walk, me.slip move him with it. me.view: right, down, up"""
     AT = (0, 6, 14, 24, 36, 50)                      # the button's frames to a stage: a third of the buster's
     QUICK = (0, 5, 11, 20, 30, 42)                   # at 3 a little over a quarter, or five loads do not fit a clip
-    def __init__(s, c, x, y, level): super().__init__(c, x, y, level, Palms(level), tone='sor'); s.stage = 0; s.view = 'right'; s.t0 = None; s.birth = -9; s.top = 0; s.take(0)
+    def __init__(s, c, x, y, level): super().__init__(c, x, y, level, Palms(level), tone='sor'); s.stage = 0; s.view = 'right'; s.t0 = None; s.birth = -9; s.top = 0; s.f0 = s.f; s.turning = 0; s.over_ = False; s.take(0)
     def rest_(s): return held(0, near=(15, -8), far=(-12, -8), sink=-1, elbow=(1, 1)) if s.level == 3 else held(0)
     def take(s, stage, body=None):
         s.stage = stage; s.gear.load = body or ((lambda t: pilot(t, s.level)) if stage == 0 else s.burning); s.gear.ball = place(stage, s.view)[0] if stage or s.level < 3 or s.view != 'right' else (15, -14); s.rest = held(stage, s.view) if stage or s.view != 'right' else s.rest_(); s.p = s.rest
-    def burning(s, t): k = s.c.t - s.birth; return born(s.stage, k, t, s.gear.wind) if k < 4 else load(s.stage, t, s.gear.wind)
+    def burning(s, t): k = s.c.t - s.birth; return scaled(load(s.stage, t), (.85, .7, .85)[s.turning]) if s.stage > 2 and s.over_ else born(s.stage, k, t, s.gear.wind) if k < 4 else load(s.stage, t, s.gear.wind)
     def press(s, top): s.t0 = s.c.t; s.top = top; keys.press('light', top)
     def drop(s): s.gear.load = None; s.gear.ball = None; s.t0 = None
     def arrive(s, n):
@@ -83,8 +86,13 @@ class Kindler(Him):
         a, l, z, up = KICK[k] if k < 4 and n else (0, 0, 0, 0); g = n / 4; br = math.sin(t * (.25 + .09 * n)) * (.3 + .2 * n)
         if n == 5: br += (t % 2) * 1.2 - .6
         return h.but(near=(h.near[0] + a * g * .5, h.near[1] + a * g + br), far=(h.far[0] + a * g * .3, h.far[1] - a * g + br * .7), lean=h.lean + l * g + (math.sin(t * .35) * .03 if n > 3 else 0), sink=h.sink + z + (up if n > 2 else 0) + (.5 if math.sin(t * .3) > .3 else 0))
-    def shape_(s, want, k=.5):                       # he goes over into it, the ball with his hands
-        s.p = s.p.mix(want, k); g = s.gear
+    def shape_(s, want, k=.5):                       # he goes over into it, the ball with his hands; turning round he takes it over his chest, three frames
+        g = s.gear
+        if s.f != s.f0: s.f0 = s.f; s.turning = 3 if g.ball and s.view == 'right' else 0
+        if s.turning:
+            s.turning -= 1; s.over_ = True; q = 1 - (s.turning + 1) / 4; b = place(s.stage)[0]; x = lerp(-b[0], b[0], q); y = b[1] + (1 - abs(2 * q - 1)) * 8; g.ball = (x, y)
+            s.p = want.but(view='down', lean=0, near=(x * .55 - 6, y + 5), far=(x * .55 + 8, y + 4), front=(1, 1, 1, 1), elbow=(1, -1), hands='open'); return
+        s.over_ = False; s.p = s.p.mix(want, k)
         if g.ball: b = place(s.stage, s.view)[0] if s.stage or s.view != 'right' or s.level < 3 else (15, -14); w = (math.sin(s.c.t * .5) * .3 * s.stage, math.cos(s.c.t * .37) * .2 * s.stage) if s.stage > 2 else (0, 0); g.ball = (lerp(g.ball[0], b[0] + w[0], k), lerp(g.ball[1], b[1] + w[1], k))
     def wait(s, n):
         s.calm = False
@@ -102,6 +110,10 @@ class Kindler(Him):
             if run and int(k * 2) != int((k - v / 28 * math.tau) * 2): s.c.dust(s.x - 5 * s.f, s.y, 4, -s.f)
             yield
         s.x = x1
+    def pace(s, dy, speed=1.4):                      # down or up the field, seen from before or behind, the load beside him
+        s.calm = False; s.view = 'down' if dy > 0 else 'up'; y1 = s.y + dy; k = 0
+        while abs(y1 - s.y) > speed: s.y += speed if dy > 0 else -speed; k += .55; h = s.arms(); s.shape_(h.but(sink=min(1, h.sink) + (abs(math.sin(k)) > .8), feet=((-5, min(0, math.sin(k) * 4)), (5, min(0, -math.sin(k) * 4))))); yield
+        s.y = y1
     def coast(s, out, n, v):                         # let go in the run: his legs run on under the pose of the shot
         for i in range(n): s.x += v * (1 - i / n * .6) * s.f; k = i * .6 + 1; s.p = s.p.mix(out, .7 if i < 4 else .3).but(feet=((math.cos(k) * 10 - 1, min(0, math.sin(k) * 6)), (-math.cos(k) * 10 - 1, min(0, -math.sin(k) * 6)))); yield
     def slip(s, dx, n=8):                            # low and flat over the grass, the load held out before him
@@ -122,7 +134,7 @@ class Kindler(Him):
         if s.t0 is not None:
             for n in range(1, s.top + 1):
                 if s.c.t - s.t0 == (s.AT if s.level < 3 else s.QUICK)[n]: s.arrive(n)
-        super().tick(); g = s.gear; g.t = t = s.c.t; c = s.c; w = min(1, abs(s.vx) / 5); g.wind = lerp(g.wind, min(w, .25) if s.stage == 5 else w, .5)
+        super().tick(); g = s.gear; g.t = t = s.c.t; c = s.c; w = min(1, abs(s.vx) / 5); g.wind = lerp(g.wind, min(w, .25) if s.stage in (1, 3, 4, 5) else w, .5)
         if g.load is None: return
         x, y, u = s.at(g.ball); n = s.stage          # what comes off: soot flakes (1), coals off the cloth ends (2), white crumbs that rise and black ash that falls (3); the fuller the more
         if s.level == 1 and t % 6 == 0: c.bit(x + random.uniform(-3, 3), y, u + 8, -.15, 0, .55, 0, 26, 'nnyy', shape='chip', sway=.3)

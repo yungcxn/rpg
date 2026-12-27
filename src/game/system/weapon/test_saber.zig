@@ -218,7 +218,7 @@ test "saber: a foe that dies on the blade frees it, the cut goes on to its end" 
 }
 
 test "saber: chop, back chop, lance; he runs through under a small foe, never past a big one" {
-    for ([_]@TypeOf(@as(Game, undefined).mobs.kind[0]){ .crab, .banger }) |kind| for (dirs) |dir| {
+    for ([_]@TypeOf(test_util.big){ .crab, test_util.big }) |kind| for (dirs) |dir| {
         var game = armed(2, dir);
         test_wheel.placed(&game, kind, 1, .{.{ 24, 0 }});
         errdefer std.debug.print("{t} {t}\n", .{ kind, dir });
@@ -240,7 +240,7 @@ test "saber: chop, back chop, lance; he runs through under a small foe, never pa
 test "saber: held it saws a beat at a time for stamina, let go it tears free, he slides once" {
     for (levels, 0..) |level, gain| {
         var game = armed(level, .right);
-        test_wheel.placed(&game, .banger, 1, .{.{ 22, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 22, 0 }});
         wait(&game, light, 12);
         try until(&game, light, fight_form_cyborg_saber.saws);
         const from = game.mobs.hp[0];
@@ -304,7 +304,7 @@ test "saber: in the light chain the stick ahead calls the hew, the lance alone t
 
 test "saber: each heavy strikes small and big in every facing, held to the full harder" {
     for (heavies) |move| for (dirs) |dir| {
-        for ([_]@TypeOf(@as(Game, undefined).mobs.kind[0]){ .crab, .banger }) |kind| {
+        for ([_]@TypeOf(test_util.big){ .crab, test_util.big }) |kind| {
             var before: [2]u16 = .{ 15, 15 };
             for (levels) |level| {
                 errdefer std.debug.print("{t} {t} level {d} {t}\n", .{ move, dir, level, kind });
@@ -329,7 +329,7 @@ test "saber: each heavy strikes small and big in every facing, held to the full 
 test "saber: a big foe is never lifted, never passed, never stood on" {
     for (heavies) |move| for (levels) |level| for (dirs) |dir| for ([_]bool{ false, true }) |full| {
         const held: usize = if (full) long_hold else 1;
-        var game = faced(level, dir, move, .banger, 24);
+        var game = faced(level, dir, move, test_util.big, 24);
         errdefer std.debug.print("{t} {t} level {d} held {d}\n", .{ move, dir, level, held });
         try calls(&game, move, held);
         while (game.player.mode == .attack) {
@@ -405,7 +405,7 @@ test "saber: a riposte ends the light chain as the lance does: the heavy after i
     for (levels) |level| for ([_]usize{ 1, long_hold }) |held| for ([_]bool{ false, true }) |big| {
         var game = armed(level, .right);
         if (big)
-            test_wheel.placed(&game, .banger, 1, .{.{ 22, 0 }})
+            test_wheel.placed(&game, test_util.big, 1, .{.{ 22, 0 }})
         else
             test_wheel.placed(&game, .crab, 1, .{.{ 22, 0 }});
         errdefer std.debug.print("level {d} held {d} big {}\n", .{ level, held, big });
@@ -430,7 +430,7 @@ test "saber: a riposte ends the light chain as the lance does: the heavy after i
 
 test "saber: up and down on a big foe: he goes back, its foot stays where it was nailed" {
     for ([_]usize{ 1, long_hold }) |held| {
-        var game = faced(2, .right, heavies[1], .banger, 24);
+        var game = faced(2, .right, heavies[1], test_util.big, 24);
         try calls(&game, heavies[1], held);
         try until(&game, none, fight_form_cyborg_saber.falls);
         const from = game.player.pos[0];
@@ -445,7 +445,9 @@ test "saber: up and down on a big foe: he goes back, its foot stays where it was
             game.step(none);
             if (game.runs.saber.pins.feet.count() == 0) break;
             try t.expectEqual(at, game.mobs.pos[0]);
-            try t.expect(game.mobs.state[0] != .windup and game.mobs.state[0] != .lunge);
+            // it may lift its weapon in the splinter's last tick
+            const lifts = game.mobs.state[0] == .windup and game.runs.saber.pins.left[0] > 1;
+            try t.expect(!lifts and game.mobs.state[0] != .lunge);
         }
         try t.expect(game.tick >= freed);
         try t.expectEqual(1, count(&game, .freed));
@@ -453,7 +455,7 @@ test "saber: up and down on a big foe: he goes back, its foot stays where it was
 }
 
 test "saber: a nailed foe that dies frees the splinter" {
-    var game = faced(2, .right, heavies[1], .banger, 24);
+    var game = faced(2, .right, heavies[1], test_util.big, 24);
     try calls(&game, heavies[1], 1);
     try reaches(&game, .pin, 1);
     game.mobs.state[0] = .down;
@@ -478,7 +480,7 @@ test "saber: the wheel: on the first small one, then through the row, those behi
 
 test "saber: a big foe throws the wheel off, held at the last level into a chop that bites twice" {
     for (levels) |level| for ([_]usize{ 1, long_hold }) |held| {
-        var game = faced(level, .right, heavies[2], .banger, 24);
+        var game = faced(level, .right, heavies[2], test_util.big, 24);
         errdefer std.debug.print("level {d} held {d}\n", .{ level, held });
         try calls(&game, heavies[2], held);
         var highest: f32 = 0;
@@ -547,7 +549,7 @@ test "saber: a big foe stands the boot, he takes it into the turn, who is behind
     for (levels) |level| {
         var game = armed(level, .right);
         test_wheel.placed(&game, .crab, 2, .{ .{ 24, 0 }, .{ 52, 0 } });
-        game.mobs.kind[0] = .banger;
+        test_util.become(&game, 0, test_util.big);
         errdefer std.debug.print("level {d}\n", .{level});
         const before = game.mobs.feet(1)[0];
         try calls(&game, heavies[3], 1);
@@ -627,7 +629,7 @@ test "saber: a hurt, one with a press waiting, a change back, a roll, its death:
 
 test "saber: a wall before him or behind him: every heavy ends, he is never in it" {
     for (heavies) |move| for ([_]i32{ 1, -1 }) |way| for ([_]bool{ false, true }) |foes| {
-        var game = faced(3, .right, move, .banger, 22);
+        var game = faced(3, .right, move, test_util.big, 22);
         if (!foes) game.mobs.n = 0;
         errdefer std.debug.print("{t} wall {d} foes {}\n", .{ move, way, foes });
         walls(&game, way * 40);
@@ -681,7 +683,7 @@ test "saber: a respawn leaves nothing over" {
         const level: u2 = if (what == .toss) 1 else 2;
         var game = armed(level, .right);
         const two = .{ .{ 22, 0 }, .{ 90, 0 } };
-        test_wheel.placed(&game, if (what == .pin) .banger else .crab, 2, two);
+        test_wheel.placed(&game, if (what == .pin) test_util.big else .crab, 2, two);
         errdefer std.debug.print("{t}\n", .{what});
         try calls(&game, move, 1);
         const saber = &game.runs.saber;
@@ -898,7 +900,7 @@ test "saber: the bag open while a key is held is no key let go" {
 
 test "saber: a light leaves a big one at its own, one thrown into it costs it no poise" {
     var game = armed(3, .right);
-    test_wheel.placed(&game, .banger, 1, .{.{ 20, 0 }});
+    test_wheel.placed(&game, test_util.big, 1, .{.{ 20, 0 }});
     game.mobs.state[0] = .windup;
     game.mobs.timer[0] = 90;
     game.mobs.poise[0] = 200;
@@ -915,7 +917,7 @@ test "saber: a light leaves a big one at its own, one thrown into it costs it no
     test_util.arena(
         &game,
         &.{ .{ feet[0] + 20, feet[1] }, .{ feet[0] + 66, feet[1] } },
-        &.{ .crab, .banger },
+        &.{ .crab, test_util.big },
     );
     for (0..2) |i| {
         game.mobs.hp[i] = 10_000;

@@ -13,6 +13,7 @@ const key_bias = @import("key_bias.zig");
 const fight = @import("fight.zig");
 const FightSeen = @import("fight/Seen.zig");
 const fight_blade = @import("fight/blade.zig");
+const in_hand = @import("fight/in_hand.zig");
 const view_fight_status = @import("fight/status.zig");
 const lantern = @import("../system/world/lantern.zig");
 const player_carry = @import("player/carry.zig");
@@ -94,6 +95,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
             const glint = fight_blade.charge_glint(&game.player, seen.blade_look, figure);
             if (glint) |lit| sorted.add_keyed(lit, blade_key);
         };
+        in_hand.add(sorted, seen, figure, feet_key);
         if (fight_blade.off_hand(&game.player, seen.blade_look, figure)) |blade| {
             const far = game.player.dir != .down;
             const bias = if (far) key_bias.sword_behind else key_bias.sword_front;

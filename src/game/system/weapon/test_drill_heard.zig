@@ -415,7 +415,7 @@ test "drill heard: a big foe: the last blow that tears nobody loose, its quarter
     for (levels) |level| {
         var game = armed(level, .right);
         lasts(&game);
-        test_wheel.placed(&game, .banger, 1, .{.{ 34, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 34, 0 }});
         var log: Log = .{};
         var pitches: [8]i8 = undefined;
         var turns: usize = 0;
@@ -605,7 +605,7 @@ fn plays_level(level: u2, log: *Log) !void {
     try log.run(&flies, .empty, 100);
     var stopped = armed(level, .right);
     lasts(&stopped);
-    test_wheel.placed(&stopped, .banger, 1, .{.{ 34, 0 }});
+    test_wheel.placed(&stopped, test_util.big, 1, .{.{ 34, 0 }});
     try log.run(&stopped, .empty, 100);
 }
 

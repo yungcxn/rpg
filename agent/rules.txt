@@ -49,13 +49,15 @@ each says what it holds, the hook refuses the rest.
 - before the first edit of a job: zig run agent/tool/session.zig -- take <job> <path>.. with every
   place the planner role found (code is one seat: any path of src, assets, test, tool, proofs).
   Refused: the two jobs are horrible side by side: never start it anyway, never wait in silence.
+  It is a call of its own: behind a pipe (take | tail && merge) its refusal is lost (12-27).
 - the code seat passes between the sessions by message, never over the user (the user 2026-12-23:
   "so nobody waits on my go"): who wants it messages the others at work (ListAgents, SendMessage)
   with the job, what it touches and how long; they agree on the order (what others wait on first,
   then the short job, then the topic order). Who is done with a green gate drops the claim and
   messages the next in line, and the rest who has it. Until then the waiting session does its
-  work apart from code. The user gets a question (Q&A tool, one session asks) only when the
-  sessions cannot settle it.
+  work apart from code. A session of another account is not in ListAgents (session.zig -- list
+  shows it): write the order into agent/scratch/seat.txt, a note on its job points there. The
+  user gets a question (Q&A tool, one session asks) only when the sessions cannot settle it.
 - runs well together: one session on code, the others on pages, bodies, models, sounds to judge,
   plans, research. Two on code never.
 - a denied edit is not worked around (no sed, no python). Needed after all: ask the holder.

@@ -111,47 +111,6 @@ pub const finisher: combat.Spec = .{
     .cancel_from = 28,
 };
 
-pub const bridgebreaker = .{
-    .late_heavy = tuned(late_heavy, .{
-        .smear = .late_heavy,
-        .windup = 18,
-        .recover = 28,
-        .damage = 30,
-        .poise = 6,
-        .reach = 30,
-        .sweep = 44,
-        .stamina = 10,
-        .chain_from = 28,
-        .cancel_from = 36,
-    }),
-    .lunge = tuned(lunge, .{
-        .motion = .long_lunge,
-        .smear = .baked,
-        .windup = 18,
-        .active = 7,
-        .recover = 26,
-        .damage = 30,
-        .poise = 6,
-        .reach = 34,
-        .step = fixed.sub(2.6),
-        .stamina = 10,
-        .chain_from = 27,
-        .cancel_from = 36,
-    }),
-    .finisher = tuned(finisher, .{
-        .windup = 16,
-        .active = 8,
-        .recover = 28,
-        .damage = 40,
-        .poise = 8,
-        .reach = 30,
-        .sweep = 44,
-        .stamina = 10,
-        .chain_from = 28,
-        .cancel_from = 38,
-    }),
-};
-
 pub const glowy = .{
     .late_light = tuned(late_light, .{
         .windup = 3,

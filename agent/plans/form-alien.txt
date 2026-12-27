@@ -290,6 +290,19 @@ IN GAME (planned 2026-12-25 from a read of the code; places and lines: scratch/a
   open the clap leaves one. A leap ends unseen each time; the blow out of it is the light. Foes lose
   him through entity/Blinds.zig, as in the werewolf's night. A strip that goes (go in the sheet)
   carries him by itself: player/form/alien.zig ahead. The Lure can take Unseen.zig as it is.
+  Weighed 12-27 by a bot against groups, beside Red Arms, wolf, zombie: least hurt of all, at level
+  1 slow with the light, so the hole takes 13 14 15 (was 9 11 13). A foe keeps a sliver till its
+  shield is hot, grazers flee: any such count stops there and leaves grazers out.
+- the Lure as built (2026-12-27 in scratch/alien/lure_copy, the session's rules, the user has not
+  played them). Heavy with no lamp out throws one a short way and bites there. Held heavy: a lamp
+  that is home shuts round him all the same, 12 ticks apart. A foe at the coat is thrown even off
+  its shell, a skin goes with it; no skin left: nothing to throw. While he heaves a blow hurts but
+  does not stop him; broken off all the same, the great lamp goes out, his own are home. Once it is
+  in the air the great one comes whatever he does. Level 1 swallows one, throws the rest off; a big
+  one hangs in the teeth, bitten twice, spat out. Who lives comes out of the hole again. Lured foes
+  go through his own Blinds (as Mantis' lost ones), not through fight/Annoy.zig.
+  Still to do: seen through (above), his light by night (view/form/alien/glow.zig), the dark of the
+  land at levels 2 and 3 (gloom in lastone.py), the lamps left in the grass at level 3 (own_*).
 - the Comet as measured from his scenes (first guesses; a frame is 33 ms, two ticks): out
   9 px a frame, home 7, led 2 to 3; it goes through whom it hits. Box 20x18 px, 26x18 on a big foe,
   the same out, led and home; the same foe again after 16 frames; led only while it really moves.

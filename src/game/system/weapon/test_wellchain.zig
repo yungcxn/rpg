@@ -17,7 +17,7 @@ const t = std.testing;
 
 fn wellchain_game(kind: entity_mob.Kind, dx: i32) Game {
     var game = Game.init_plain();
-    game.mobs.kind[0] = kind;
+    test_util.become(&game, 0, kind);
     _ = test_util.mob_target(&game, dx);
     game.player.weapon = .wellchain;
     return game;
@@ -46,7 +46,7 @@ test "wellchain: the cast reels a small mob in to the feet, staggered" {
 }
 
 test "wellchain: the cast draws the player to a big mob, which stays put" {
-    var game = wellchain_game(.banger, 44);
+    var game = wellchain_game(test_util.big, 44);
     const home = fixed.to_float(game.mobs.middle(0));
     const from = fixed.to_float(game.player.feet_middle())[0];
     hold_heavy(&game);

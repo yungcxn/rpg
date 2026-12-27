@@ -30,7 +30,7 @@ const sleeve = @import("../../../art/form/cyborg/punch/sleeve.zig");
 const stance = @import("../../../art/form/cyborg/punch/stance.zig");
 const blink = @import("../../blink.zig");
 const hand_grip = @import("hand_grip.zig");
-const turned_pen = @import("turned_pen.zig");
+const turned_pen = @import("../../fight/turned_pen.zig");
 const float = cyborg_ink.float;
 
 /// the most sprites a frame, the test below finds the worst

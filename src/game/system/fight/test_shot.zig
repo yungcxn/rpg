@@ -25,32 +25,18 @@ fn two_grazers(game: *Game) @Vector(2, i32) {
     return game.mobs.middle(0);
 }
 
-test "shots: the moon slash passes two mobs, hits each once and slows them" {
+test "shots: a piercing arrow passes two mobs, hits each once and slows them" {
     var game = Game.init_plain();
     const mob_at = two_grazers(&game);
     const hp = game.mobs.hp[0];
-    game.shots.spawn(.moon, .player, mob_at - fixed.from_px(.{ 40, 0 }), rightward, 10);
-    for (0..Shots.specs.get(.moon).speeds.len) |_| fight_shot.step(game.make_scene());
+    const from = mob_at - fixed.from_px(.{ 40, 0 });
+    game.shots.spawn(.piercing_slow, .player, from, rightward, 10);
+    for (0..Shots.specs.get(.piercing_slow).speeds.len) |_| fight_shot.step(game.make_scene());
     for (0..2) |mob| {
         try t.expectEqual(hp - 10, game.mobs.hp[mob]);
         const most = Status.max_for(game.mobs.kind[mob], .slow);
         try t.expectEqual(@min(most, 1), game.statuses.stacks(.mob(mob), .slow));
     }
-}
-
-test "shots: the mist hisses as it slows a mob, never over one immune to it" {
-    var game = Game.init_plain();
-    const mob_at = two_grazers(&game);
-    game.mobs.kind[1] = .kite;
-    try t.expectEqual(0, Status.max_for(.kite, .slow));
-    game.shots.spawn(.mist, .player, game.mobs.middle(1), rightward, 0);
-    fight_shot.step(game.make_scene());
-    try t.expect(!game.sounds.contains(.mist_hiss));
-
-    game.shots.spawn(.mist, .player, mob_at, rightward, 0);
-    fight_shot.step(game.make_scene());
-    try t.expect(game.sounds.contains(.mist_hiss));
-    try t.expectEqual(1, game.statuses.stacks(.mob(0), .slow));
 }
 
 test "shots: a fireball stops at the first mob" {
@@ -108,14 +94,14 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
         fight_shot.step(game.make_scene());
         for (0..game.shots.n) |i| {
             const spec = Shots.specs.get(game.shots.kind[i]);
-            if (spec.cloud or spec.home.len > 0) continue;
+            if (spec.home.len > 0) continue;
             const bodies = game.shots.struck[i].count();
             try t.expectEqual(spec.pierce, bodies + game.shots.pierce[i]);
         }
     }
 }
 
-test "shots: a wall beside the crescent's line lets it pass, a wall on the line stops it" {
+test "shots: a wall beside a fireball's line lets it pass, a wall on the line stops it" {
     var game = Game.init_plain();
     game.solid = .empty;
     game.progress.gone = .full;
@@ -123,17 +109,17 @@ test "shots: a wall beside the crescent's line lets it pass, a wall on the line 
     const tile = layout.tile_px;
     const row = 20;
     const ground_y = row * tile + tile / 2;
-    const up = Shots.specs.get(.moon).up;
+    const up = Shots.specs.get(.fire_ball).up;
     const above = game_overworld.tile_index(.{ 10 * tile, (row - 1) * tile });
     const start = fixed.from_px(.{ 7 * tile, ground_y - up });
     game.solid.set(above);
-    game.shots.spawn(.moon, .player, start, rightward, 10);
-    for (0..40) |_| fight_shot.step(game.make_scene());
+    game.shots.spawn(.fire_ball, .player, start, rightward, 10);
+    for (0..26) |_| fight_shot.step(game.make_scene());
     try t.expectEqual(@as(usize, 1), game.shots.n);
 
     game.solid.set(game_overworld.tile_index(.{ 10 * tile, row * tile }));
     game.shots.n = 0;
-    game.shots.spawn(.moon, .player, start, rightward, 10);
-    for (0..40) |_| fight_shot.step(game.make_scene());
+    game.shots.spawn(.fire_ball, .player, start, rightward, 10);
+    for (0..26) |_| fight_shot.step(game.make_scene());
     try t.expectEqual(@as(usize, 0), game.shots.n);
 }

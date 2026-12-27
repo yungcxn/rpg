@@ -71,13 +71,16 @@ heavy bare; Shears b, look and held heavy new; Boulderhead a, look and held heav
 Well Chain b, loads as varied as a's; Ebur c; Kittygun a with c's plain cat shadow. The * below
 was the session's own guess.
 
-IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, taken from tree_base;
-  merge.py there puts it onto main three ways, dry without --write, only with the code seat;
-  tree_hedge is the Hedgecutter alone, frozen 12-26: it merges first (merge.py as it is), the
-  Bridgebreaker in tree after it: COPY=tree BASE=tree_hedge merge.py)
-- a copy is green only by scratch/weapons/full.sh <tree|tree_hedge> [-Dbless], every quick test,
-  4 to 9 min, in the background; part.sh <copy> <name>.. runs parts side by side; rebase.py <commit>
-  puts both copies onto a newer main, carry.py what tree_hedge gained into tree.
+IN GAME (weapon-game-base, begun 2026-12-26; three are in main since 12-27)
+- a weapon is built in a copy: cp src test tool assets build.zig of main twice, into <copy> and
+  <copy>_base (scratch/weapons/; proofs, cdeps and agent beside them); COPY= BASE= merge.py puts it
+  onto main three ways, dry without --write, only with the code seat.
+- a copy is green only by scratch/weapons/full.sh <copy> [-Dbless], every quick test, 4 to 9 min, in
+  the background; lines.sh <copy> <name>.. runs parts side by side and names the failing line.
+- the full gate alone walks every state of the player (test/walk/player.zig) and stops at its first
+  find: run walk_player.sh (13 min, over two) before the merge, not a gate a find (12-27: three
+  gates went that way). A new move that is another weapon's branch, a held key that goes on into a
+  blow, a price asked at the end of a hold: these it meets.
 - a picked clip is the spec (picks/weapon-<name>-<move>.png, 80 frames a row, 176x122, a frame is 2
   ticks; levels _1 _2 _3), its drawing is code: workfiles/art/weapons/<name>.py. Its bodies are
   the game's own frames, the weapon is a rule (hand, degrees, state in, px out). So nothing is
@@ -171,15 +174,12 @@ IN GAME (weapon-game-base, begun 2026-12-26; the copy: scratch/weapons/tree, tak
   and throws its cracks back above 900 hz: no clicks, and no mud (thrown back whole it was 0.8 under
   200 hz at level 3). sound/moon_bank.sh and moment.py measure them.
 - only foe.light ones are carried: two sizes of foe, no third (kb/design/combat.txt 12-27); who is
-  big is weapon-two-sizes. A guard holds its ground (a crab struck tucks in); a grazer pulled off
-  its lawn goes blind, the next light is the riposte: old rules, both kept.
-- the ship copy (scratch/weapons/ship over ship_base, 12-27) holds all three weapons on zombie's
-  main, goldens blessed and looked at (32 images); COPY=ship BASE=ship_base merge.py puts it in.
-  tree, tree_moon, tree_hedge, tree_base are old now. Water clears a row as it is first drawn in:
-  ask empty(row) before reading one. A wave costs 180 us to draw (56 the low tide), two at once are
-  over 200: to be made faster.
+  big says each mob's row (heft). A guard holds its ground (a crab struck tucks in); a grazer pulled
+  off its lawn goes blind, the next light is the riposte: old rules, both kept.
+- Water clears a row as it is first drawn in: ask empty(row) before reading one. A wave costs 180 us
+  to draw (56 the low tide), two at once are over 200: to be made faster.
 - tests all begin "moon: " so one part.sh run takes them; film/moon.py 3rl 3rh 3rc 3rw .. films
-  level, facing, lights heavy charge held, 4 at once in seconds (its game: tree_moon, built).
+  level, facing, lights heavy charge held, 4 at once in seconds (COPY= a built copy).
 - scene.zig counts the weapons drawn by rule as the biggest and half the next (stack_touched).
 - old blades (assets/blades, tool/art/blade) go weapon by weapon as each is ported.
 

@@ -77,7 +77,7 @@ test "every blow is a wave more, at three the next takes a hot crab apart and on
 }
 
 test "a big one is never taken apart: a plate costs two waves, it stands" {
-    var game = start(1, &.{.{ .ahead = 24, .kind = .banger }});
+    var game = start(1, &.{.{ .ahead = 24, .kind = test_util.big }});
     for (0..4) |_| swing(&game);
     try t.expect(game.mobs.alive(0));
     try t.expectEqual(@as(u2, 1), waves(&game));
@@ -133,7 +133,7 @@ test "level 2: the next blow bats the hanging parts into the foe behind" {
 test "the heavy spends all waves; more waves and levels throw harder and wider, none only pushes" {
     var least: u16 = 0;
     for ([_]u2{ 0, 1, 2, 3 }) |n| {
-        var game = start(1, &.{.{ .ahead = 24, .kind = .banger }});
+        var game = start(1, &.{.{ .ahead = 24, .kind = test_util.big }});
         const whole = game.mobs.hp[0];
         game.runs.fork.awake = true;
         game.runs.fork.tone.waves = n;

@@ -45,18 +45,6 @@ pub const clank: []const audio_synth.Segment = &.{
         .detune = 35,
     },
 };
-pub const clank_heavy: []const audio_synth.Segment = &.{
-    .{ .wave = .noise, .dur = 0.04, .freq = 4000, .vol = 0.26, .soft = 0.5 },
-    .{
-        .wave = .pulse,
-        .duty = 0.25,
-        .dur = 0.24,
-        .freq = 520,
-        .freq_end = 480,
-        .vol = 0.16,
-        .detune = 40,
-    },
-};
 // a mob's blow lands on another: the crack of two shells, a dull body thud, two plates
 // ringing against each other a little out of tune
 pub const mob_clash: []const audio_synth.Segment = &.{

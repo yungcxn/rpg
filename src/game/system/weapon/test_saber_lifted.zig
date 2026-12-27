@@ -156,11 +156,11 @@ fn stop_in(game: *Game, move: combat.Move) u8 {
 test "saber: a big one that throws the wheel off holds the world no longer than a cleave does" {
     const cleaves = test_saber.heavies[0];
     for ([_]usize{ 1, test_saber.long_hold }) |held| {
-        var cleave = test_saber.faced(3, .right, cleaves, .banger, 24);
+        var cleave = test_saber.faced(3, .right, cleaves, test_util.big, 24);
         try test_saber.calls(&cleave, cleaves, held);
         try test_saber.until(&cleave, none, cleaves);
         const longest = stop_in(&cleave, cleaves);
-        var wheel = test_saber.faced(3, .right, test_saber.heavies[2], .banger, 24);
+        var wheel = test_saber.faced(3, .right, test_saber.heavies[2], test_util.big, 24);
         try test_saber.calls(&wheel, test_saber.heavies[2], held);
         try test_saber.until(&wheel, none, fight_form_cyborg_saber.rolls);
         errdefer std.debug.print("held {d}: {d}\n", .{ held, longest });

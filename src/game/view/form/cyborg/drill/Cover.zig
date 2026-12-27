@@ -62,7 +62,7 @@ pub fn add_body(cover: *Cover, layer: *const Layer, body: layout.Sprite, level: 
 pub fn hides(cover: *const Cover, layer: *Layer) void {
     for (&layer.px, &layer.spans, &cover.bits, &cover.spans) |*line, span, *row, covered| {
         if (span.from > covered.to or span.to < covered.from) continue;
-        var last: u5 = 0;
+        var last: u6 = 0;
         for (line[span.from .. span.to + 1], span.from..) |*own, x| {
             if (row[x / 64] >> @intCast(x % 64) & 1 != 0) own.* = last;
             last = own.*;

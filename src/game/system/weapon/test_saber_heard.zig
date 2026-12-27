@@ -206,7 +206,7 @@ test "saber heard: chop, back chop, lance, riposte: each bite on its tick, the l
             const move: combat.Move = own[0];
             errdefer std.debug.print("M {t} level {d}\n", .{ move, level });
             var game = armed(level, .right);
-            test_wheel.placed(&game, .banger, 1, .{.{ 21, 0 }});
+            test_wheel.placed(&game, test_util.big, 1, .{.{ 21, 0 }});
             game.player.set_mode(.attack);
             game.player.follow(move);
             var log: Log = .{};
@@ -272,7 +272,7 @@ test "saber heard: a foe that dies on the blade: no last bite, it flies apart" {
 test "saber heard: held it saws, a bite a beat over the live blade; let go it is cut and tears" {
     for (levels, 0..) |level, gain| {
         var game = armed(level, .right);
-        test_wheel.placed(&game, .banger, 1, .{.{ 21, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 21, 0 }});
         var log: Log = .{};
         try log.run(&game, light, 60);
         try t.expect(plays(&game, .cyborg_saber_load1_hold));
@@ -296,7 +296,7 @@ test "saber heard: held it saws, a bite a beat over the live blade; let go it is
         try t.expectEqual(0, log.n);
         try t.expectEqual(0, hum(&game).pitch);
         try t.expect(plays(&game, .cyborg_saber_load1_hold));
-        test_wheel.placed(&game, .banger, 1, .{.{ 21, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 21, 0 }});
         for (0..long) |_| {
             if (hum(&game).pitch < 0) break;
             game.step(light);
@@ -467,7 +467,7 @@ test "saber heard: the cleave: its spears, the crown, the great one it is handed
 
 test "saber heard: nobody behind it the held cleave is the great one, a big foe kneels to it" {
     inline for (levels, 0..) |level, gain| {
-        const log = try heard_of(level, cleaves, long_hold, .banger, .{.{ 22, 0 }});
+        const log = try heard_of(level, cleaves, long_hold, test_util.big, .{.{ 22, 0 }});
         const own = comptime cut(bite_ticks.cleave.full[gain], swing, "last_great");
         try log.is(level, then(own, &.{.{ .at = 6, .word = "knees" }}));
     }
@@ -553,7 +553,7 @@ test "saber heard: a big foe: its guard ripped, its foot pinned, the splinter br
         .{ 3, long_hold, then(cut(full, swing, "hit4"), &deep) },
     }) |own| {
         errdefer std.debug.print("M level {d} held {d}\n", .{ own[0], own[1] });
-        const log = try heard_of(own[0], rises, own[1], .banger, .{.{ 22, 0 }});
+        const log = try heard_of(own[0], rises, own[1], test_util.big, .{.{ 22, 0 }});
         try log.is(own[0], own[2]);
     }
     // hammered down beside one: the ring rips and pins it
@@ -566,7 +566,7 @@ test "saber heard: a big foe: its guard ripped, its foot pinned, the splinter br
     try log.run(&game, heavy, long_hold);
     try hears(&game, .cyborg_saber_heave_3);
     const stands = game.player.feet_middle() + fixed.from_px(.{ 66, 0 });
-    game.mobs.kind[0] = .banger;
+    test_util.become(&game, 0, test_util.big);
     test_util.still(&game, 0);
     game.mobs.pos[0] += stands - game.mobs.feet(0);
     game.mobs.aim[0] = .{ 0, 0 };
@@ -613,8 +613,8 @@ test "saber heard: the wheel hums on the way, lower in a foe; a big one strains 
     const tap_off = bite_ticks.off[0];
     inline for (levels, 0..) |level, gain| {
         errdefer std.debug.print("M level {d}\n", .{level});
-        const near = .{.{ 24, 0 }};
-        const pressed = try heard_of(level, winds, 1, .banger, near);
+        const near = .{.{ 28, 0 }};
+        const pressed = try heard_of(level, winds, 1, test_util.big, near);
         const front = [_]Said{
             .{ .at = 0, .word = "spin" },            .{ .at = 4, .word = "hit1" },
             .{ .at = 12, .word = "hit2", .nth = 1 }, .{ .at = 18, .word = "hit3" },
@@ -625,7 +625,7 @@ test "saber heard: the wheel hums on the way, lower in a foe; a big one strains 
             .{ .at = lands - 6, .word = "fall" }, .{ .at = lands, .word = "stop" },
             .{ .at = lands, .word = "soil" },     .{ .at = lands, .word = "last" },
         }));
-        const held = try heard_of(level, winds, long_hold, .banger, near);
+        const held = try heard_of(level, winds, long_hold, test_util.big, near);
         const off = held.at[held.n - 1];
         try t.expectEqual(1, held.count("last_great"));
         try t.expectEqual(1, held.count("off"));
@@ -639,7 +639,7 @@ test "saber heard: the wheel hums on the way, lower in a foe; a big one strains 
             if (says(sound, "soil")) try t.expectEqual(off, at);
         }
     }
-    for ([_]Mob{ .crab, .banger }) |kind| {
+    for ([_]Mob{ .crab, test_util.big }) |kind| {
         var game = armed(1, .right);
         test_saber.dashes(&game);
         test_wheel.placed(&game, kind, 1, .{.{ 40, 0 }});
@@ -660,9 +660,9 @@ test "saber heard: the wheel hums on the way, lower in a foe; a big one strains 
             low = hum(&game).pitch;
             game.step(.empty);
         }
-        try t.expectEqual(kind == .banger, low > 0);
+        try t.expectEqual(kind == test_util.big, low > 0);
         // thrown off nothing drives it
-        if (kind == .banger) try t.expectEqual(0, hum(&game).gain);
+        if (kind == test_util.big) try t.expectEqual(0, hum(&game).gain);
         while (game.player.move == rolls) game.step(.empty);
         try t.expectEqual(0, hum(&game).gain);
     }
@@ -703,7 +703,7 @@ test "saber heard: the hew: stuck in, leaned through, the boot, a ball's stops, 
     }
     // a big one stands the boot, the turn rips its guard, at every level
     inline for (levels) |level| {
-        const wall = try heard_of(level, hews, 1, .banger, .{.{ 24, 0 }});
+        const wall = try heard_of(level, hews, 1, test_util.big, .{.{ 24, 0 }});
         try wall.is(level, then(cut(tap, swing, "tear"), &.{
             boot,                         turn,
             .{ .at = 9, .word = "last" }, .{ .at = 9, .word = "rip" },
@@ -805,7 +805,7 @@ fn plays_level(level: u2, set: *Heard) !void {
     }
     const all = [_]combat.Move{ cleaves, rises, winds, hews };
     for (all) |move| for ([_]usize{ 1, long_hold }) |held| {
-        for ([_]Mob{ .crab, .banger }) |kind| {
+        for ([_]Mob{ .crab, test_util.big }) |kind| {
             set.setUnion((try heard_of(level, move, held, kind, row)).set);
         }
     };

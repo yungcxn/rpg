@@ -4,6 +4,7 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
 const palette = @import("palette");
+const Ground = @import("Ground.zig");
 const Sorted = @import("engine:Sorted.zig");
 const Dir = @import("engine:sheet/Strip.zig").Dir;
 const Game = @import("../../../Game.zig");
@@ -24,7 +25,7 @@ const wreck = @import("../../../art/form/pirate/anchor/wreck.zig");
 
 const t = std.testing;
 const max_sprites = view_form_pirate_anchor.max_sprites;
-const Buffers = Sorted.Buffers(max_sprites * 2, 0);
+const Buffers = Sorted.Buffers(max_sprites * 2, Ground.max_shades);
 
 /// he stands with the anchor's hat on, nothing of it awake yet
 pub fn sailor(level: u2, dir: Dir) Game {
@@ -215,9 +216,6 @@ test "anchor drawn: towed up or down the field both its arms are seen, no sword,
         var low: f32 = std.math.inf(f32);
         var high: f32 = -std.math.inf(f32);
         for (Drawn.of(&buffers, &game).items) |item| {
-            const size: layout.Size = @bitCast(item.s.size);
-            // its shade is as wide whatever is seen of it
-            if (size.tint == @backingInt(palette.Color.green)) continue;
             low = @min(low, item.s.x);
             const cells: layout.Cell = @bitCast(item.s.cell);
             const run: f32 = @floatFromInt(cells.tx - base_run.tx + 1);
@@ -602,11 +600,13 @@ test "anchor drawn: whole pictures stay as they were judged beside the strips" {
         view_form_pirate_anchor.draw(&seen);
         const drawn: Drawn = .{ .items = buffers.items[0..sorted.n] };
         sum.* = drawn.hash(&game);
+        // risen it stands in its own water
+        try t.expectEqual(where != .risen, sorted.n_ground > 0);
     }
     try t.expectEqual([4]u64{
-        3265025383583244654,
-        9427723689821244915,
-        11017819139951098299,
-        13121999933800123266,
+        1937275046660050668,
+        12724340467400547688,
+        4201306847905970309,
+        7943405644870529672,
     }, sums);
 }

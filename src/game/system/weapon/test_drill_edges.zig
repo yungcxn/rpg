@@ -304,7 +304,7 @@ test "drill: a big one at the edge of boards neither puts him on them nor locks 
     for ([_]i32{ 9, 12, 20 }) |off| for ([_]i32{ -2, -8, -16 }) |big| {
         var now = armed(1, .right);
         test_util.feet_at(&now, fixed.from_px(there.at - @Vector(2, i32){ off, 0 }));
-        test_wheel.placed(&now, .banger, 1, .{.{ big, 0 }});
+        test_wheel.placed(&now, test_util.big, 1, .{.{ big, 0 }});
         now.step(.empty);
         if (!Burrow.earth(now.make_scene())) continue;
         does(&now, burrows);

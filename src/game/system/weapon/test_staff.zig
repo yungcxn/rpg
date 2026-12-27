@@ -68,7 +68,7 @@ test "staff: held it bends, let go he leaps once and the slam pays the level's f
 test "staff: before a big foe mashing gives no leap more than the level has" {
     for ([_]u2{ 1, 2, 3 }, [_]u8{ 3, 4, 5 }) |level, most| {
         for (4..14) |every| {
-            var game = facing(level, .banger, 34);
+            var game = facing(level, stays, 34);
             var seen: u8 = 0;
             for (0..400) |tick| {
                 for (game.mobs.hp[0..game.mobs.n]) |*left| left.* = @max(left.*, 300);
@@ -96,6 +96,9 @@ test "staff: heavy pressed late after a slam is the staff's own heavy again" {
 }
 
 // a foe that far ahead of him on open ground, it stands
+// a big one no blow pushes off its post
+const stays: entity_mob.Kind = .tripod;
+
 fn facing(level: u2, kind: entity_mob.Kind, ahead: i32) Game {
     var game = armed(level);
     const at = test_util.ground_run(&game, .{ .surface = .grass }, 12);
@@ -114,7 +117,7 @@ test "staff: over a small foe he lands behind it, a big one he never passes and 
     try t.expect(game.mobs.hp[0] < full);
     var taken: [3]u16 = undefined;
     for (&taken, 1..) |*one, presses| {
-        var big = facing(2, .banger, 60);
+        var big = facing(2, test_util.big, 60);
         big.mobs.hp[0] = 500;
         for (0..260) |tick| {
             const down = tick % 24 < 3 and tick / 24 < presses;
@@ -156,7 +159,7 @@ fn shoot_at_him(game: *Game, from: i32) void {
 test "staff: the wheel knocks a shot down, throws it back at who shot, or keeps all to the end" {
     var taken: [3]u16 = undefined;
     for (&taken, [_]u2{ 1, 2, 3 }) |*one, level| {
-        var game = facing(level, .banger, 130);
+        var game = facing(level, test_util.big, 130);
         game.mobs.hp[0] = 500;
         const health = game.vitals.health;
         wheel(&game);
@@ -297,7 +300,7 @@ test "staff: each sound of its set is heard in a fight of its own level, no othe
         }) |how| for ([_]i32{ 30, 60, 110 }) |ahead| {
             // a big one stays before him to the last stab
             const stands = how.press == .attack and ahead > 60;
-            var game = facing(@intCast(level), if (stands) .banger else .crab, ahead);
+            var game = facing(@intCast(level), if (stands) stays else .crab, ahead);
             // what the wheel sends back dies on it
             if (how.press == .attack) test_util.wall_by(&game, .{ 1, 0 }, 7);
             play(&game, how, 300, &heard);

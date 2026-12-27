@@ -24,6 +24,7 @@ const bulge = @import("../../../art/form/pirate/flag/Cloth/bulge.zig");
 const flag_pole = @import("../../../art/form/pirate/flag/pole.zig");
 const flag_ground = @import("../../../art/form/pirate/flag/ground.zig");
 const crew_weapon = @import("../../../art/form/pirate/flag/crew_weapon.zig");
+const FelledMan = @import("../../../art/form/pirate/FelledMan.zig");
 const crew_weapon_skull = @import("../../../art/form/pirate/flag/crew_weapon/skull.zig");
 const pirate_crew_pack = @import("../../../art/form/pirate/crew_pack.zig");
 const player_form_pirate = @import("../../../player/form/pirate.zig");
@@ -68,9 +69,12 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     layer.put(sorted, key + over_him * 3);
 
     for (0..Crewman.most) |k| if (shown_man(&flag.crew, k, game.tick)) |man| {
+        const one = &flag.crew.men[k];
         layer.begin(cam);
-        crew_weapon.draw(layer.pen(), &scratch, man);
-        layer.put(sorted, fixed.float_of(flag.crew.men[k].at[1]));
+        if (one.phase == .scatters) {
+            falls_apart(&layer, &scratch, ground, man, one.age / 2);
+        } else crew_weapon.draw(layer.pen(), &scratch, man);
+        layer.put(sorted, fixed.float_of(one.at[1]));
     };
     if (shown_skull(&flag.skull)) |skull| {
         layer.begin(cam);
@@ -82,6 +86,20 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
         hooded(&layer, game, hood);
         layer.put(sorted, fixed.float_of(game.mobs.foot_y(hood.mob)) + 1);
     };
+}
+
+// 30 KB of him on the stack: gone before the next is drawn
+noinline fn falls_apart(
+    layer: *Layer,
+    scratch: *Scratch,
+    ground: Ground,
+    man: crew_weapon.Man,
+    age: u32,
+) void {
+    var felled: FelledMan = undefined;
+    felled.break_up(scratch, man);
+    felled.shade(ground.shade(layer.pen()), age);
+    felled.draw(layer.pen(), age);
 }
 
 fn on_ground(pen: anytype, flag: *const Flag) void {
@@ -106,8 +124,10 @@ fn on_ground(pen: anytype, flag: *const Flag) void {
 }
 
 fn shades(pen: anytype, flag: *const Flag, tick: u32) void {
-    for (0..Crewman.most) |k| if (shown_man(&flag.crew, k, tick)) |man|
-        crew_weapon.shade(pen, man);
+    for (0..Crewman.most) |k| {
+        if (flag.crew.men[k].phase == .scatters) continue;
+        if (shown_man(&flag.crew, k, tick)) |man| crew_weapon.shade(pen, man);
+    }
     if (shown_skull(&flag.skull)) |skull| crew_weapon_skull.shade(pen, skull);
 }
 
@@ -249,11 +269,8 @@ fn shown_man(crew: *const Crew, k: usize, tick: u32) ?crew_weapon.Man {
             out.tone = 1 + @as(u3, sunk);
             out.gone = share(one.age -| sinks, Crew.rags_ticks);
         },
-        .scatters => {
-            out.move = .hands;
-            out.tone = 4;
-            out.gone = share(one.age, Crew.scatter_ticks / 2);
-        },
+        // no light in him any more: bones and cloth
+        .scatters => out.tone = 2,
     }
     return out;
 }
@@ -335,7 +352,7 @@ fn hooded(layer: *Layer, game: *const Game, hood: *const Hood) void {
 
 test "flag: he blinks after a hit and what he holds with him" {
     const t = std.testing;
-    var buffers: Sorted.Buffers(max_sprites * 3, 0) = .{};
+    var buffers: Sorted.Buffers(max_sprites * 3, Ground.max_shades) = .{};
     var game = Game.init();
     game.player.form = .pirate;
     game.skilltree.hats.set(.tricorn, 3);
@@ -372,7 +389,7 @@ test "flag: every move and level up with its men out, within its sprites" {
 fn expect_room(comptime test_util: type, dir: SheetStrip.Dir) !void {
     const t = std.testing;
     const health = @import("../../../player/health.zig");
-    var buffers: Sorted.Buffers(max_sprites * 3, 0) = .{};
+    var buffers: Sorted.Buffers(max_sprites * 3, Ground.max_shades) = .{};
     var most: usize = 0;
     for (1..4) |level| {
         var game = Game.init();

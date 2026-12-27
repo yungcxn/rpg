@@ -2,11 +2,14 @@
 
 // a wing or a swarm drawn dot by dot is thousands of sprites (view/fight/DotPen.zig); a layer is a
 // run a color a row, filled one at a time: begin, draw through a Pen, put;
-// a px: its palette index, 0 nothing, and lit_bit where the light of the hour falls on it
-px: [rows][columns]u5 = undefined,
+// a px: its palette index, 0 nothing, lit_bit where the light of the hour falls on it, shade_bit
+// where something shades it; that alone shades what lies there on the ground, whatever it is
+px: [rows][columns]u6 = undefined,
 // the columns drawn in each row, empty: untouched (its px are stale)
 spans: [rows]Span = @splat(.{}),
 corner: [2]i32 = .{ 0, 0 },
+/// something in it shades the ground
+shades: bool = false,
 /// px it is shown away from where it was drawn; `begin` takes it back to none
 off: [2]i32 = .{ 0, 0 },
 
@@ -24,7 +27,11 @@ const DotPen = @import("DotPen.zig");
 
 const columns = layout.max_art[0];
 const rows = layout.max_art[1];
-const lit_bit: u5 = 16;
+const lit_bit: u6 = 16;
+/// no color with it: a shade on the ground itself
+pub const shade_bit: u6 = 32;
+/// how many a px can say
+pub const px_count = 2 * @as(usize, shade_bit);
 const Span = struct { from: u16 = columns, to: u16 = 0 };
 
 /// a clean layer over the view whose top left world px is `cam`
@@ -32,6 +39,7 @@ pub fn begin(self: *Layer, cam: [2]f32) void {
     for (&self.spans) |*span| span.* = .{};
     self.corner = .{ @intFromFloat(@floor(cam[0])), @intFromFloat(@floor(cam[1])) };
     self.off = .{ 0, 0 };
+    self.shades = false;
 }
 
 /// draws as art/form/vampire/ink.zig asks of a pen
@@ -50,6 +58,14 @@ pub const Pen = struct {
         const across = if (self.mirror) |middle| 2 * middle - x else x;
         self.layer.set(DotPen.half_even(across), DotPen.half_even(y), shown, self.lit and
             !self.burning.contains(shown));
+    }
+
+    /// what is there already, else the ground, a step darker
+    pub fn shade(self: Pen, x: f64, y: f64) void {
+        const across = if (self.mirror) |middle| 2 * middle - x else x;
+        const px = self.layer.reach(DotPen.half_even(across), DotPen.half_even(y)) orelse return;
+        px.* |= shade_bit;
+        self.layer.shades = true;
     }
 
     /// this pen for what the light of the hour falls on, all but `burning` of it
@@ -84,19 +100,25 @@ pub fn bleeding(self: *Layer, bleeds: particle_kind.Bleed) Pen {
 
 fn set(self: *Layer, x: f32, y: f32, color: palette.Color, lit: bool) void {
     if (color == .clear) return;
+    const px = self.reach(x, y) orelse return;
+    px.* = @backingInt(color) | if (lit) lit_bit else 0;
+}
+
+// a px of the view to draw on, its row clean as it is first drawn on
+fn reach(self: *Layer, x: f32, y: f32) ?*u6 {
     const column = @as(i32, @intFromFloat(x)) - self.corner[0];
     const row = @as(i32, @intFromFloat(y)) - self.corner[1];
-    if (column < 0 or column >= columns or row < 0 or row >= rows) return;
+    if (column < 0 or column >= columns or row < 0 or row >= rows) return null;
     const at: usize = @intCast(column);
     const line = &self.px[@intCast(row)];
     const span = &self.spans[@intCast(row)];
     if (span.from > span.to) line.* = @splat(0);
     span.from = @min(span.from, @as(u16, @intCast(at)));
     span.to = @max(span.to, @as(u16, @intCast(at)));
-    line[at] = @backingInt(color) | if (lit) lit_bit else 0;
+    return &line[at];
 }
 
-/// the layer's runs on the sorted list at `key`
+/// the layer's runs on the sorted list at `key`, its shades on the ground under all that stands
 pub fn put(self: *const Layer, sorted: *Sorted, key: f32) void {
     for (&self.px, &self.spans, 0..) |*line, span, row| {
         if (span.from > span.to) continue;
@@ -133,17 +155,23 @@ inline fn put_run(
     const own = self.px[row][from];
     if (own == 0) return;
     var x = from;
-    while (x <= to) : (x += base_run.lengths)
-        sorted.add_keyed(self.sprite(x, row, @min(base_run.lengths, to + 1 - x), own), key);
+    while (x <= to) : (x += base_run.lengths) {
+        const run = self.sprite(x, row, @min(base_run.lengths, to + 1 - x), own);
+        if (own == shade_bit) sorted.add_ground(run) else sorted.add_keyed(run, key);
+    }
 }
 
 /// a flat run of the layer as it is drawn
-pub fn sprite(self: *const Layer, x: usize, row: usize, len: usize, own: u5) layout.Sprite {
+pub fn sprite(self: *const Layer, x: usize, row: usize, len: usize, own: u6) layout.Sprite {
     const left: f32 = @floatFromInt(self.corner[0] + self.off[0] + @as(i32, @intCast(x)));
     const line = self.corner[1] + self.off[1] + @as(i32, @intCast(row));
     const top: f32 = @floatFromInt(line - base_run.row);
     const flat_run = cell.at(@intCast(base_run.tx + len - 1), base_run.ty);
-    const run = cell.tinted(cell.sprite(left, top, flat_run, 1, 1), @truncate(own));
+    const plain = cell.sprite(left, top, flat_run, 1, 1);
+    if (own == shade_bit) return cell.flat(cell.shading(plain));
+    const color: u4 = @truncate(own);
+    const darker = @backingInt(palette.ramps[color].down);
+    const run = cell.tinted(plain, if (own & shade_bit != 0) darker else color);
     if (own & lit_bit != 0) return run;
     // in its own color whatever the light, as his dusk body (view/player.zig): a river of night or
     // blood lit by the night is all ink, and the dark focus leaves it be
@@ -208,5 +236,30 @@ test "layer: a pen in the light keeps what burns of its colors unlit, turned ove
         const size: layout.Size = @bitCast(item.s.size);
         try t.expectEqual(x, item.s.x);
         try t.expectEqual(burns, size.unlit);
+    }
+}
+
+test "layer: a shade is on the ground for itself, on a color that color darker, a color hides it" {
+    const t = std.testing;
+    var layer: Layer = .{};
+    var buffers: Sorted.Buffers(64, 8) = .{};
+    var sorted = buffers.sorted();
+    layer.begin(.{ 0, 0 });
+    const ink = layer.lit_pen();
+    for (10..14) |x| ink.put(@floatFromInt(x), 20, .sand);
+    // twice as dark is as dark
+    for (0..2) |_| for (4..20) |x| ink.shade(@floatFromInt(x), 20);
+    ink.put(18, 20, .snow);
+    layer.put(&sorted, 1);
+    try t.expectEqual(@as(usize, 2), sorted.n);
+    const dark_sand = palette.ramps[@backingInt(palette.Color.sand)].down;
+    for (sorted.items[0..2], [2]palette.Color{ dark_sand, .snow }) |item, color| {
+        try t.expectEqual(@backingInt(color), @as(layout.Size, @bitCast(item.s.size)).tint);
+    }
+    // left of the sand, between it and the snow, past the snow
+    try t.expectEqual(@as(usize, 3), sorted.n_ground);
+    for (sorted.ground[0..3], [3]f32{ 4, 14, 19 }) |mark, x| {
+        try t.expectEqual(x, mark.x);
+        try t.expect(@as(layout.Cell, @bitCast(mark.cell)).shimmer);
     }
 }

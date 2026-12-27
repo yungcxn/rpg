@@ -673,7 +673,7 @@ fn coated(
     const level: usize = @max(1, @min(3, game.player.gain + 1));
     const key = cull.bottom(sprite) + 2 * key_bias.lit;
     const room = room_of[@min(worn, room_of.len - 1)];
-    if (!Pipe.fits(&game.mobs, i) and pane.ahead[1] == 0) {
+    if (game.mobs.row(i).heft == .big and pane.ahead[1] == 0) {
         var front: coat.Front = @splat(null);
         for (&front, 0..) |*edge, row| {
             const y = stand.ground - coat.plate_top + float(row);

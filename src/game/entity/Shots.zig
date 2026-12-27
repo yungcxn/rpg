@@ -20,14 +20,6 @@ pub const max = 32;
 pub const Side = enum(u1) { player, mob };
 
 pub const Kind = enum(u8) {
-    // the moon sword's level 3 heavy: a slow wide slash slowing every body it passes
-    moon,
-    // the mist a moon sword swing leaves (kb/design/weapons.txt moon sword): level 1 thin, then
-    // full
-    mist_thin,
-    mist,
-    // the mist the moon's crescent sheds behind it as it flies, specks off its rim
-    wake,
     // Back To Ashes' inferno bomb: lobbed a short way, it bursts where it comes down
     inferno,
     // Back To Ashes' small fireballs, thrown two at a time: each sets what it hits burning
@@ -66,9 +58,6 @@ pub const Spec = struct {
     pierce: u4 = 0,
     poise: u8 = 0,
     status: ?Inflict = null,
-    // a cloud harms nothing: it leaves its status on each body once, passes bodies, objects
-    // and walls and fades out with its curve (drawn as puffs, view/scene.zig)
-    cloud: bool = false,
     // a bomb: it stops at a wall, the first body or the end of its flight and bursts there
     // (system/fight/burn.zig blast) instead of hitting
     blast: bool = false,
@@ -102,34 +91,6 @@ pub const Spec = struct {
 };
 
 pub const specs = std.EnumArray(Kind, Spec).init(.{
-    .moon = .{
-        .speeds = &ramp(2.4, 0.8, 70),
-        .along = 6,
-        .across = 28,
-        .up = 16,
-        .pierce = 3,
-        .poise = 2,
-        .status = full_mist,
-        .launch = .moon_shot,
-        .hit = .moon_shot_hit,
-        .trail = .slow_mist,
-        .shards = .slow_mist,
-        .glow_z = 16,
-    },
-    .mist_thin = mist_of(.{ .kind = .slow, .ticks = 2 * 60, .max = 1 }),
-    .mist = mist_of(full_mist),
-    .wake = .{
-        .speeds = &steady(0, wake_ticks),
-        .along = 8,
-        .across = 24,
-        .up = 16,
-        .status = full_mist,
-        .cloud = true,
-        .hit = .mist_hiss,
-        .trail = .slow_mist,
-        .shards = .slow_mist,
-        .glow_z = 16,
-    },
     .inferno = .{
         .speeds = &eased(34, 28),
         .along = 8,
@@ -430,33 +391,6 @@ fn subpixels(comptime ticks: usize, comptime px: [ticks]f32) [ticks]i32 {
     return out;
 }
 
-// a swing's mist and a crescent's wake hang longer (the user 2026-12-13: they vanished too
-// quickly at 2 s and 1.25 s)
-const mist_ticks = 3.5 * 60;
-const wake_ticks = 2.5 * 60;
-const full_mist: Inflict = .{
-    .kind = .slow,
-    .ticks = Status.rules.get(.slow).ticks,
-    .max = 2,
-};
-
-// the moon sword's mist drifts a little forward, slowing to a stop as it fades (the user
-// 2026-12-08: "a bit projectily"), about 32 px over 3.5 s
-fn mist_of(status: Inflict) Spec {
-    return .{
-        .speeds = &ramp(0.3, 0.01, mist_ticks),
-        .along = 14,
-        .across = 30,
-        .up = 6,
-        .status = status,
-        .cloud = true,
-        .hit = .mist_hiss,
-        .trail = .slow_mist,
-        .shards = .slow_mist,
-        .glow_z = 6,
-    };
-}
-
 // `ticks` speeds covering `px` after the unused first, fastest at once and slowing to a stop
 // (ease out cubic)
 fn launched(comptime px: f32, comptime ticks: usize) [ticks + 1]i32 {
@@ -480,14 +414,6 @@ fn rising(comptime top: f32, comptime ticks: usize) [ticks]i32 {
 
 fn steady(comptime px: f32, comptime ticks: usize) [ticks]i32 {
     return @splat(fixed.sub(px));
-}
-
-fn ramp(comptime from: f32, comptime to: f32, comptime ticks: usize) [ticks]i32 {
-    @setEvalBranchQuota(20 * ticks);
-    var shape: [ticks]f32 = undefined;
-    const last: f32 = ticks - 1;
-    for (&shape, 0..) |*speed, k| speed.* = from + (to - from) * @as(f32, @floatFromInt(k)) / last;
-    return subpixels(ticks, shape);
 }
 
 /// the bodies a shot already hit: mob i at bit i, the dummy at `dummy_bit`
@@ -676,19 +602,15 @@ test "shots: a steady one flies straight and runs out, the oldest makes room" {
     try t.expectEqual(4, shots.pos[2][0]);
 }
 
-test "shots: the moon slash slows down over its curve and lies across its flight" {
+test "shots: one's box lies along its flight" {
     var shots: Shots = .{};
-    shots.spawn(.moon, .player, .{ 0, 0 }, .{ 0, fixed.one }, 1);
-    shots.fly();
-    const early = shots.pos[0][1];
-    for (0..10) |_| shots.fly();
-    const before = shots.pos[0][1];
-    shots.fly();
-    try t.expect(shots.pos[0][1] - before < early);
-
-    const bounds = shots.box(0);
-    try t.expectEqual(specs.get(.moon).across, bounds[2]);
-    try t.expectEqual(specs.get(.moon).along, bounds[3]);
+    const spec = specs.get(.piercing);
+    for ([_]@Vector(2, i32){ .{ 0, fixed.one }, .{ fixed.one, 0 } }, 0..) |way, i| {
+        shots.spawn(.piercing, .player, .{ 0, 0 }, way, 1);
+        const bounds = shots.box(i);
+        try t.expectEqual(if (way[0] == 0) spec.across else spec.along, bounds[2]);
+        try t.expectEqual(if (way[0] == 0) spec.along else spec.across, bounds[3]);
+    }
 }
 
 test "shots: no kind moves further than its own box in a tick: none skips a thin wall" {

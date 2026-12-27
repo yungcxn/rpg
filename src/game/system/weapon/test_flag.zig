@@ -5,6 +5,7 @@ const fixed = @import("engine:fixed.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
 const Flag = @import("Flag.zig");
+const Crew = @import("Flag/Crew.zig");
 const Skull = @import("Flag/Skull.zig");
 const recipe = @import("recipe");
 const fight_form_pirate_flag = @import("../../fight/form/pirate/flag.zig");
@@ -221,13 +222,13 @@ test "a new call sends the last one's men off, change of weapon too" {
     try t.expect(state.crew.men[0].stands() and state.crew.men[2].phase != .none);
     state.crew.dismiss(game.make_scene());
     for (&state.crew.men) |*man| try t.expect(man.phase == .scatters or man.phase == .none);
-    for (0..60) |_| game.step(.empty);
+    for (0..Crew.scatter_ticks + 2) |_| game.step(.empty);
     try t.expect(!state.crew.any());
 
     state.crew.call(game.make_scene(), 3, true);
     for (0..60) |_| game.step(.empty);
     game.player.hats.set = .bicorn;
-    for (0..60) |_| game.step(.empty);
+    for (0..Crew.scatter_ticks + 2) |_| game.step(.empty);
     try t.expect(!state.crew.any());
 }
 

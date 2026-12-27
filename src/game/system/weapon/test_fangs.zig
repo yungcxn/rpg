@@ -12,7 +12,7 @@ const entity_mob = @import("../../entity/mob.zig");
 const test_util = @import("../test_util.zig");
 
 const small: entity_mob.Kind = .crab;
-const big: entity_mob.Kind = .banger;
+const big: entity_mob.Kind = test_util.big;
 
 fn armed(level: u2, kind: entity_mob.Kind, px: i32) Game {
     var game: Game = .init();

@@ -33,6 +33,8 @@ comptime {
         .camera_lag = "the camera's trail, set by Game after the tick: the view only",
         .ledge_hop = "the walk's open ground has no ledge",
         .grip = "the walk has no mob to grip the player",
+        .edge = "whetted, spent and rusted by systems outside update: every step of its weapon " ++
+            "is taken dull and bright (`edges`)",
         .scariness = "the wolf's body: how he looks, his time as the wolf, the length of his " ++
             "change into him (one level walked); his weapons' levels are the beast's",
         .coat = "the vampire's body level: drawing, and the blood fed by systems outside update",
@@ -176,6 +178,13 @@ fn stances(player: *const sim.Player) []const sim.WolfStand.Tree {
 fn paces(player: *const sim.Player) []const bool {
     const hastened = player.form == .wolf and player.beast.held.set == .night;
     return if (hastened) &.{ false, true } else &.{false};
+}
+
+// the Hedgecutter's edge turns bright or dull between any two ticks, no other weapon asks it
+fn edges(player: *const sim.Player) []const sim.Edge {
+    const dull: sim.Edge = .{};
+    const bright: sim.Edge = .{ .thirds = sim.Edge.whole, .blows = sim.Edge.lasts };
+    return if (player.fighter() == .hedgecutter) &.{ dull, bright } else &.{dull};
 }
 
 // a hold's ticks are read only against its full charge and its most (`Player.charging`): past the
@@ -535,9 +544,28 @@ fn held_into(was: sim.Player, move: sim.combat.Move) bool {
     return was.hold and winds_up and pressed.held_from(was.move) == move;
 }
 
+// the running move's own next blow, by its own key in its window or by the light still held as that
+// opens: a weapon may chain plainly into what another one only branches to (the Bridgebreaker's
+// heavies into the sweep, its third light into the pick up)
+fn chained_into(
+    was: sim.Player,
+    input: sim.Player.Input,
+    press: sim.combat.Press,
+    move: sim.combat.Move,
+) bool {
+    const spec = was.spec();
+    const held_on = was.hold and input.attack_held and was.mode_ticks == spec.chain_from;
+    return switch (press) {
+        .none => held_on and spec.niche.held == move,
+        .light => was.mode_ticks >= spec.chain_from and spec.chain == move,
+        .heavy => was.mode_ticks >= spec.chain_from and spec.chain_heavy == move,
+        .roll, .parry, .spell => false,
+    };
+}
+
 // a press inside a move starts the first row that fits it (the stick, the tick, the landed
 // blow), whenever the start is not denied or a riposte; a branch move starts by no other
-// way; each row fires by its own press, which `cover` records
+// way but its move's plain chain; each row fires by its own press, which `cover` records
 fn check_branch(
     was: sim.Player,
     input: sim.Player.Input,
@@ -573,7 +601,8 @@ fn check_branch(
     } else null;
     const started = now.events.started;
     if (row == null) {
-        if (branch_start) return fail("a branch move with no row that fits", was, input, now);
+        if (branch_start and !chained_into(was, input, press, started.?))
+            return fail("a branch move with no row that fits", was, input, now);
         return;
     }
     const branch = sim.branch.of(weapon, was.move)[row.?];
@@ -673,8 +702,9 @@ const Worker = struct {
                 const aged = ages_at(&queued, &ages);
                 for (aged) |age| for (releases_at(player, input, &holds)) |held| for (
                     stances(&player),
-                ) |tree| for (paces(&player)) |twice| {
+                ) |tree| for (paces(&player)) |twice| for (edges(&player)) |edge| {
                     var from = player;
+                    from.edge = edge;
                     from.mode_ticks = age;
                     from.beast.how.tree = tree;
                     input.twice = twice;

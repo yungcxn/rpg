@@ -14,7 +14,7 @@ pub fn Of(comptime Id: type, comptime Encoded: type) type {
     return struct {
         // where each sound's bytes start in `data`, one past the end last
         const starts = blk: {
-            @setEvalBranchQuota(10_000);
+            @setEvalBranchQuota(1000 + 10 * offsets.len);
             var out: [offsets.len]usize = undefined;
             out[0] = 0;
             for (out[1..], offsets[0 .. out.len - 1], offsets[1..], 0..) |*next, start, end, i| {

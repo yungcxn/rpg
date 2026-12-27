@@ -27,21 +27,6 @@ pub const flame = [3]u32{
     cell.glowing(cell.at(31, 48)),
     cell.glowing(cell.at(32, 48)),
 };
-// the moon sword's level 3 shot: a crescent of mist, convex side leading; left mirrors right
-pub const moon_crescent = struct {
-    pub const right = cell.glowing(cell.at(24, 41));
-    pub const down = cell.glowing(cell.at(25, 41));
-    pub const up = cell.glowing(cell.at(25, 42));
-};
-// the moon sword's mist puffs: per fade stage (fresh, sky, a dithered blue with a purple
-// underside) three sizes
-pub const moon_mist = blk: {
-    var out: [3][3]u32 = undefined;
-    for (&out, 0..) |*stage, s| for (stage, 0..) |*puff, k| {
-        puff.* = cell.glowing(cell.at(17 + s * 3 + k, 43));
-    };
-    break :blk out;
-};
 pub const nova = [3]u32{
     cell.glowing(cell.at(11, 45)),
     cell.glowing(cell.at(14, 45)),

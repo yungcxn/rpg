@@ -2,7 +2,7 @@
 
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const palette = @import("palette");
-const cyborg_ink = @import("../../../art/form/cyborg/ink.zig");
+const cyborg_ink = @import("../../art/form/cyborg/ink.zig");
 
 pub fn Turned(comptime Pen: type) type {
     return struct {

@@ -75,7 +75,7 @@ fn tap(game: *Game, action: input_control.Action, ticks: usize) void {
 }
 
 const small: Spot = .{ .kind = .grazer, .at = .{ 48, 0 } };
-const big: Spot = .{ .kind = .banger, .at = .{ 48, 0 } };
+const big: Spot = .{ .kind = test_util.big, .at = .{ 48, 0 } };
 
 test "vein: the first lash roots a dead vein, the second cuts: it wakes and pumps blood home" {
     var game = leashed(1, &.{small});
@@ -232,7 +232,7 @@ test "vein: the heavy tears the vein out of a heavy mob, a stack home a wound, u
 }
 
 test "vein: one press answers light and heavy mobs at once" {
-    var game = leashed(1, &.{ small, .{ .kind = .banger, .at = .{ 54, 4 } } });
+    var game = leashed(1, &.{ small, .{ .kind = test_util.big, .at = .{ 54, 4 } } });
     tap(&game, .attack, 30);
     try t.expectEqual(@as(usize, 2), veins(&game));
     game.step(test_util.press(.heavy));
@@ -415,7 +415,7 @@ test "vein: its look draws every move at every level within its sprites, some of
     for (&spots, 0..) |*spot, k| {
         const near: i32 = @intCast(k);
         spot.* = .{
-            .kind = if (k % 5 == 4) .banger else .grazer,
+            .kind = if (k % 5 == 4) test_util.big else .grazer,
             .at = .{ if (k % 2 == 0) 30 + 3 * near else -30 - 3 * near, 5 * near - 38 },
         };
     }

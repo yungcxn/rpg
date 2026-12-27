@@ -200,14 +200,9 @@ pub fn subpixels(at: [2]f32) @Vector(2, i32) {
     return fixed.from_px(.{ @intFromFloat(at[0]), @intFromFloat(at[1]) });
 }
 
-/// whom the glass can close round: the strips put crabs in it, the game's hefts call them big
-pub fn fits(mobs: anytype, i: usize) bool {
-    return foe.light(mobs, i) or mobs.kind[i] == .crab;
-}
-
 /// whom it stays round: hot glass bursts on what no hand holds
 pub fn closes(mobs: anytype, i: usize) bool {
-    return fits(mobs, i) and !foe.slips(mobs, i);
+    return foe.light(mobs, i) and !foe.slips(mobs, i);
 }
 
 /// how far beside his line a foe is still met, px: foes are wider than deep
@@ -397,7 +392,7 @@ pub fn breaks(self: *Pipe, scene: Scene, i: usize, seed: u8, comptime name: []co
     if (!coat.set(scene.tick)) return false;
     coat.live = false;
     const layers: u16 = coat.layers;
-    const big = !fits(scene.mobs, i);
+    const big = !foe.light(scene.mobs, i);
     self.show(scene, .{
         .kind = .coat,
         .at = ground_of(scene, i),
@@ -424,7 +419,7 @@ pub fn hot(
     size: f32,
     comptime name: []const u8,
 ) void {
-    const big = !fits(scene.mobs, i);
+    const big = !foe.light(scene.mobs, i);
     self.show(scene, .{ .kind = .hot, .at = ground_of(scene, i), .high = 12, .size = size });
     strike(scene, i, damage, if (big) poise * 3 else poise, name, 0);
     if (big and scene.mobs.alive(i)) {

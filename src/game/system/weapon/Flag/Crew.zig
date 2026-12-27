@@ -25,6 +25,7 @@ const fight_hit = @import("../../fight/hit.zig");
 const Scene = @import("../../Scene.zig");
 const foe = @import("../foe.zig");
 const FlagDin = @import("Din.zig");
+const FelledMan = @import("../../../art/form/pirate/FelledMan.zig");
 
 const most = Crewman.most;
 
@@ -35,7 +36,7 @@ const apart_ticks = 12;
 pub const climb_ticks = 24;
 pub const sink_ticks = [2]u16{ 20, 28 };
 pub const rags_ticks = 20;
-pub const scatter_ticks = 28;
+pub const scatter_ticks = 2 * FelledMan.life;
 const tapped_life = 104;
 const held_life = [most]u16{ 132, 196, 214 };
 const leaves_apart = 16;

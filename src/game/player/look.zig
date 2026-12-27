@@ -8,8 +8,10 @@ const fixed = @import("engine:fixed.zig");
 const combat = @import("../fight/combat.zig");
 const class = @import("../fight/class.zig");
 const fight_form_vampire = @import("../fight/form/vampire.zig");
+const quick = @import("engine:quick.zig");
 const Player = @import("../Player.zig");
 const Pose = @import("Pose.zig");
+const wield = @import("wield.zig");
 const player_form_alien = @import("form/alien.zig");
 const player_form_pirate = @import("form/pirate.zig");
 const player_form_cyborg = @import("form/cyborg.zig");
@@ -133,6 +135,11 @@ fn arm_body(player: *const Player) ?*const Body {
 }
 
 fn attack_strip(player: *const Player, move_spec: combat.Spec) SheetStrip {
+    if (wield.shown(player)) |shown| return switch (shown.body) {
+        .blow => |blow| art_player.arcs.getPtrConst(blow.arc).get(player.dir),
+        .walks => held_look(player).move.get(player.dir),
+        .carries => art_player.carry.get(player.dir),
+    };
     const move_pose = Pose.poses.getPtrConst(move_spec.motion);
     const own = player.cells().bodies.getPtrConst(move_spec.motion).*;
     if (is_taut(player)) if (move_pose.taut) |wide| return wide.get(player.dir);
@@ -255,6 +262,14 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
                 const shown = arm_body(player) orelse return 0;
                 return timed(shown.beats, shown.loops, player.mode_ticks);
             }
+            if (wield.shown(player)) |shown| return switch (shown.body) {
+                .blow => |blow| blow.frame,
+                .walks => stride: {
+                    const paces = player.niche.run_ticks / Player.walk_frame_ticks;
+                    break :stride quick.split(paces, body.frames).rest;
+                },
+                .carries => |at| quick.split(at, body.frames).rest,
+            };
             const move_spec = player.spec();
             const move_pose = Pose.poses.getPtrConst(move_spec.motion);
             if (move_pose.beats.len > 0) {

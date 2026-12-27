@@ -4,6 +4,7 @@ const std = @import("std");
 const combat = @import("combat.zig");
 const class = @import("class.zig");
 const BranchRow = @import("BranchRow.zig");
+const fight_weapon_hedgecutter = @import("weapon/hedgecutter.zig");
 
 // the stick against the player's facing; a diagonal counts by its part along the facing
 pub const Stick = enum(u8) { none, forward, back, side };
@@ -36,7 +37,9 @@ pub const targets = [_]combat.Move{
     .late_light, .late_heavy, .lunge, .back_cut, .side_cut, .finisher,
 };
 
-fn in_group(comptime weapon: combat.Weapon, group: BranchRow.Group, move: combat.Move) bool {
+fn in_group(comptime weapon: combat.Weapon, group: BranchRow.Group, own: combat.Move) bool {
+    // a bright blow of the Hedgecutter branches as the dull one it stands for
+    const move = if (weapon == .hedgecutter) fight_weapon_hedgecutter.plain(own) else own;
     const light_count = class.by_weapon.getPtrConst(weapon).lights;
     const light_index = std.mem.indexOfScalar(combat.Move, &combat.lights, move);
     return switch (group) {
@@ -172,10 +175,10 @@ test "a finisher needs a landed blow" {
         combat.Move.finisher,
         pick(.hedgecutter, .heavy, .light, .none, at, true).?.to,
     );
-    const last = class.last_light(.bridgebreaker);
+    const last = class.last_light(.moon);
     try t.expectEqual(
         combat.Move.finisher,
-        pick(.bridgebreaker, last, .heavy, .none, 99, true).?.to,
+        pick(.moon, last, .heavy, .none, 99, true).?.to,
     );
 }
 

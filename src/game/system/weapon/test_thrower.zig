@@ -111,7 +111,7 @@ test "thrower: held he drags it behind him, let go it is thrown and he is empty 
 test "thrower: a big foe is never in his hand nor on his palm" {
     for ([_]input_control.Actions{ light, heavy }) |key| {
         var game = armed(3, .right);
-        test_wheel.placed(&game, .banger, 1, .{.{ 24, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 24, 0 }});
         for (0..200) |tick| {
             game.step(if (tick % 50 < 30) key else .empty);
             try t.expectEqual(null, game.runs.thrower.weapon);
@@ -308,7 +308,7 @@ test "thrower: a big foe under the falling tower takes a blow a body, then a sho
         var row = armed(level, .right);
         const near: [5][2]i32 = .{ .{ 18, 0 }, .{ 21, 0 }, .{ 24, 0 }, .{ 27, 0 }, .{ 50, 0 } };
         test_wheel.placed(&row, .crab, 5, near);
-        row.mobs.kind[big] = .banger;
+        test_util.become(&row, big, test_util.big);
         row.mobs.join_tables(big);
         var game = try onto_palm(row, level, .right);
         const tower = &game.runs.thrower.tower;
@@ -691,7 +691,7 @@ fn plays_all(level: u2, set: *test_heard.Heard) !void {
     var row = armed(level, .right);
     const small: [5][2]i32 = .{ .{ 18, 0 }, .{ 21, 0 }, .{ 24, 0 }, .{ 27, 0 }, .{ 50, 0 } };
     test_wheel.placed(&row, .crab, 5, small);
-    row.mobs.kind[4] = .banger;
+    test_util.become(&row, 4, test_util.big);
     row.mobs.join_tables(4);
     try taps(&row, heavy, 3, 36, 36 * @as(usize, Tower.holds[level - 1]), set);
     for (0..400) |_| {

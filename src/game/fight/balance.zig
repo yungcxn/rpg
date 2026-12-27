@@ -6,10 +6,11 @@ const std = @import("std");
 const combat = @import("combat.zig");
 const class = @import("class.zig");
 const layout = @import("engine:shader/layout.zig");
+const fight_weapon_hedgecutter = @import("weapon/hedgecutter.zig");
 
 pub const Row = struct {
     weapon: combat.Weapon,
-    // the light chain played whole and started again: hp, ticks and stamina a cycle
+    // the light chains played whole and started again: hp, ticks and stamina a cycle
     chain_damage: f32 = 0,
     chain_ticks: f32 = 0,
     chain_stamina: f32 = 0,
@@ -32,14 +33,18 @@ fn float(x: anytype) f32 {
 pub fn row(comptime weapon: combat.Weapon) Row {
     const class_row = class.by_weapon.getPtrConst(weapon);
     var out: Row = .{ .weapon = weapon };
-    for (combat.lights[0..class_row.lights], 0..) |move, index| {
+    const chains: []const combat.Move = if (weapon == .hedgecutter)
+        &fight_weapon_hedgecutter.cycle
+    else
+        combat.lights[0..class_row.lights];
+    for (chains, 1..) |move, count| {
         const spec = class_row.moves.get(move);
-        const last = index == class_row.lights - 1;
+        const last = count % class_row.lights == 0;
         // a light goes on at its chain point; the finisher plays out whole
         out.chain_damage += float(cut_damage(weapon, move, spec.damage + class_row.mob_bonus));
         out.chain_ticks += if (last) float(spec.total()) else float(spec.chain_from);
         out.chain_stamina += float(spec.stamina);
-        out.chain_area += spec.reach * spec.sweep / float(class_row.lights);
+        out.chain_area += spec.reach * spec.sweep / float(chains.len);
     }
     return out;
 }
@@ -89,11 +94,12 @@ test "balance: the classes off the band and off the reach rule are the known one
 }
 
 // what a move lands on each thing in its reach: Shears' snips cut twice, the second weaker;
-// Kittygun's every round
+// the Hedgecutter's edge; Kittygun's every round
 fn cut_damage(weapon: combat.Weapon, move: combat.Move, damage: u16) u16 {
     const fight_weapon_shears = @import("weapon/shears.zig");
     if (weapon == .shears and fight_weapon_shears.snips(move))
         return damage + fight_weapon_shears.second(damage);
+    if (weapon == .hedgecutter) return fight_weapon_hedgecutter.cut(move, damage);
     const rounds = class.spec(weapon, move).niche.rounds;
     return if (weapon == .kittygun) damage * rounds else damage;
 }

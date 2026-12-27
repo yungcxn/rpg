@@ -136,6 +136,25 @@ what the fighter's round taught (2026-12-26)
   side.
 - foes that break untouched, or late, are the fault critics found most in clips that look good.
 
+what the fighter's second wave taught (2026-12-27, clips and fix rounds)
+- levels drift into one film in new paint: the brief for the clips says what each level opens with.
+- an effect born right before his face is vomit or a horn at his mouth: 14 px clear, limb between.
+- a session's own word on the stance ("low and wide") came back as a spider lying on the ground:
+  a stance is ordered by its black shape (a tall X), and looked at in one clip before the rest.
+- upside down he is headless, fallen, sick, from the front and from behind: two strangers, two
+  redraws. The second time it goes as an idea; the new one starts from the pose people read best.
+- a kick at 28 px is an arm with a red glove when the standing leg is a stump: 13 px of straight leg
+  under the belt first, then the raised one. A raised flame or foot is a lolly, a torch, a toast.
+- key poses to a stranger before the clips (14 s, 26k tokens) found it while it cost nothing.
+- a banned theme sits in the poses between the blows, where nobody looks: the fist at rest (a mug,
+  three times), hanging arms (sick), a folded knee that puts the shoe to his mouth in seven clips of
+  eight. A script that crops every frame with a foot or hand near the head finds them all
+  (scratch/fighter/stairs/near.py), a walk at every 6th frame does not.
+- a fix list of 20 points and more is two artists one after the other, shared pieces first, the
+  session's look between them; what the first left goes on top of the second's list.
+- the lift itself (foe on the ground, fist under it, two frames of riding up) was missing in every
+  uppercut and only following frames show it: asked of the critic by name.
+
 what the dragon's third round taught (2026-12-26, last fixes)
 - order: rebuild every clip first (eight were older than their code), then stranger and critics
   side by side, then ONE fix round with both lists and the session's rulings (scratch

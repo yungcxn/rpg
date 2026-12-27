@@ -43,7 +43,7 @@ fn wide_at(layer: *const Layer, row: usize, x: usize) usize {
 }
 
 // the same run and no px more of its color in `row`
-fn repeats(layer: *const Layer, row: usize, x: usize, wide: usize, own: u5) bool {
+fn repeats(layer: *const Layer, row: usize, x: usize, wide: usize, own: u6) bool {
     if (row >= layer.px.len) return false;
     const span = layer.spans[row];
     if (span.from > x or span.to + 1 < x + wide) return false;

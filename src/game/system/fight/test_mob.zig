@@ -60,13 +60,13 @@ test "a mob's lunge costs a full heart; a roll through it costs nothing" {
     try t.expectEqual(@as(u16, Skilltree.start_health), roll_game.vitals.health);
 }
 
-test "sword hits clank each, the one on a hot shield puts the mob down with a power down" {
+test "a dull edge jams at each hit, the one on a hot shield puts the mob down with a power down" {
     const t = std.testing;
     var game = Game.init_plain();
     game.mobs.n = 1;
     test_util.still(&game, 0);
     const middle = fixed.to_float(game.mobs.middle(0));
-    var clanks: u32 = 0;
+    var jams: u32 = 0;
     var downs: u32 = 0;
     const blows = test_util.grazer.hp / test_util.light1.damage;
     for (0..blows) |k| {
@@ -82,11 +82,13 @@ test "sword hits clank each, the one on a hot shield puts the mob down with a po
         game.step(test_util.press(.attack));
         for (0..test_util.light1.total() + fight_hit.hit_stop_ticks) |_| {
             game.step(.empty);
-            clanks += @intFromBool(game.sounds.contains(.clank));
+            const jams_now = game.sounds.contains(.hedge_jams_1) or
+                game.sounds.contains(.hedge_jams_1_b);
+            jams += @intFromBool(jams_now);
             downs += @intFromBool(game.sounds.contains(.mob_down));
         }
     }
-    try t.expectEqual(@as(u32, blows - 1), clanks);
+    try t.expectEqual(@as(u32, blows - 1), jams);
     try t.expectEqual(@as(u32, 1), downs);
     try t.expect(!game.mobs.alive(0));
 }

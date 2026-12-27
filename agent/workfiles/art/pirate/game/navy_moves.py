@@ -70,14 +70,15 @@ D_LOW = F(sink=3, x=1, head=(-1, 1), arms=to(-14, -6, -8, -5, (-13, -10), (6, -4
 D_FLUNG = F(sink=1, head=(0, 3), hat=(0, -1), arms=to(-3, -3, 4, -4, (-13, -6), (13, -7)), legs=STEP, tail=(8, 8), lift=8, wave=2, plait=(-3, 3), short=2, open=2, curl=2)
 def one(x, y, ex, ey, left=None): return (left or ('to', -9, -10, -14, -6, 'back'), ('to', x, y, ex, ey, ''))      # from behind: the chain in his right fist, clear of the hat, the red sleeve seen to the shoulder; left: what the other arm does
 LOW = ('to', -17, -6, -14, -9, ''); BENT = ('to', -13, -8, -15, -5, '')
-U_FLUNG = F(sink=1, x=-1, head=(0, -1), tilt=-.04, arms=one(17, -20, 13, -14, ('to', -14, -6, -14, -11, '')), legs=PUSH, tail=(7, 7), lift=4, wave=2, plait=(-2, 2), open=1, curl=1)
+U_FLUNG = F(sink=1, x=-1, head=(0, -2), tilt=-.05, arms=one(17, -21, 13, -14, ('to', -17, -16, -15, -9, '')), legs=PUSH, tail=(8, 8), lift=5, wave=2, plait=(-3, 3), open=1, curl=1)      # let go after it: up on his toes, the free arm thrown up
+U_SWEPT = F(sink=3, x=2, head=(2, 1), hat=(1, 0), tilt=.06, arms=one(18, -17, 17, -9, ('to', -16, -4, -13, -8, '')), legs=((-3, 1, 'sole'), (2, 0, '')), tail=(9, 2), lift=3, wave=2, plait=(-4, -2), open=1, swing=-4)      # the sweep takes him round: on his right foot, coat and plaits behind it
 D_HAULED = F(sink=3, head=(0, -1), hat=(0, -1), tilt=.04, arms=to(-3, -7, 3, -5, (-13, -7), (13, -6)), legs=OPEN, tail=(4, 4), lift=2, plait=(1, -1), open=2, short=1)
 U_REACH = F(sink=2, x=-1, head=(0, 1), arms=one(17, -18, 15, -11, BENT), legs=((-2, 1, ''), (2, 0, '')), tail=(2, 2), lift=1, open=1)
 U_HAULED = F(sink=3, x=-3, head=(-2, 2), tilt=-.07, arms=one(19, -13, 17, -7, LOW), legs=((-2, 1, ''), (3, 0, '')), tail=(1, 5), lift=1.4, wave=1, plait=(2, 3), open=1, swing=3)
 D_HIGH = F(sink=-1, head=(0, -1), arms=to(-2, -26, 3, -23, (-13, -17), (13, -16)), legs=((0, -1, ''), (0, 0, '')), tail=(2, 2), lift=1, open=1)
 U_HIGH = F(sink=-1, head=(0, 0), arms=to(-3, -23, 2, -26, (-13, -16), (13, -17)), legs=((0, 0, ''), (0, -1, 'sole')), tail=(2, 2), lift=1, open=1)
 D_FELL = F(sink=4, head=(0, 4), hat=(0, 1), arms=to(-3, -2, 4, -3, (-13, -6), (13, -6)), legs=((-1, 0, 'far'), (1, 2, 'knee')), tail=(9, 9), lift=10, wave=3, plait=(-3, 3), short=3, open=3, curl=2)
-U_FELL = F(sink=3, x=-1, head=(0, -1), hat=(0, 0), tilt=-.04, arms=one(17, -17, 14, -11, ('to', -9, -18, -13, -12, '')), legs=PUSH, tail=(9, 9), lift=6, wave=3, plait=(-3, 3), open=2, curl=2)
+U_FELL = F(sink=5.5, x=0, head=(0, 2), hat=(0, 1), arms=one(17, -13, 16, -6, ('to', -8, -13, -14, -9, 'back')), legs=((-3, 1, ''), (3, 1, '')), tail=(9, 9), lift=7, wave=3, plait=(-3, 3), open=3, curl=2)      # down with it, on both bent knees
 def less(q, **k): q = copy.copy(q); q.__dict__.update(k); return q
 D_FELT, U_FELT = less(D_FELL, tail=(3, 3), lift=3, plait=(-1, 1), short=1, curl=0), less(U_FELL, tail=(3, 3), lift=1.4, plait=(-1, 1), curl=0)
 D_RISE, U_RISE = less(D_FELT, sink=2, head=(0, 1), hat=(0, 0), legs=WIDE, tail=(2, 2), lift=1, open=1), less(U_FELT, sink=2, head=(0, 0), arms=one(17, -15, 16, -9), legs=WIDE)
@@ -95,7 +96,7 @@ D_SAG = less(D_SLUNG, sink=5, head=(2, -2), hat=(0, 0), arms=to(-13, -8, -6, -5,
 U_SAT = less(U_HAULED, sink=4, x=-4, head=(-2, 3), arms=one(19, -13, 18, -7, LOW))
 U_WOUND = F(sink=3, x=1, head=(2, 1), hat=(1, 0), tilt=.06, arms=to(3, -7, 15, -4, (-12, -9), (15, -9), '', ''), legs=((-1, 0, ''), (3, 1, '')), tail=(1, 3), plait=(-3, -3), swing=-3)
 KEYS = dict(
-    light1=((9, D_LOW, U_WOUND, 'both'), (3, less(D_LOW, sink=4, head=(-1, 2)), less(U_WOUND, sink=4, x=2, head=(2, 2), swing=-4), 'out'), (4, D_FLUNG, U_FLUNG, 'line'), (7, less(D_FLUNG, sink=2, tail=(5, 5), lift=5, plait=(-1, 1), hat=(0, 0)), less(U_FLUNG, sink=2, tail=(4, 4), lift=2.4, plait=(-1, 1), curl=0), 'out')),
+    light1=((9, D_LOW, U_WOUND, 'both'), (3, less(D_LOW, sink=4, head=(-1, 2)), less(U_WOUND, sink=4, x=2, head=(2, 2), swing=-4), 'out'), (4, D_FLUNG, U_SWEPT, 'line'), (7, less(D_FLUNG, sink=2, tail=(5, 5), lift=5, plait=(-1, 1), hat=(0, 0)), less(U_SWEPT, tail=(6, 2), lift=2, plait=(-2, -1), swing=-2), 'out')),
     light2=((6, D_DUG, U_REACH, 'out'), (3, D_SLUNG, U_HAULED, 'out'), (6, D_SAG, U_SAT, 'both')),
     light3=((6, F(sink=3, head=(0, 1), arms=to(-10, -6, -2, -6, (-14, -9), (10, -4)), legs=OPEN, tail=(1, 1), open=1), F(sink=3, head=(0, 1), arms=to(2, -6, 11, -6, (-10, -4), (14, -9), 'back', ''), legs=WIDE, tail=(1, 1)), 'both'), (6, D_HIGH, U_HIGH, 'out'), (3, D_FELL, U_FELL, 'into'), (3, D_FELT, U_FELT, 'out'), (3, D_RISE, U_RISE, 'both')),
     home=((3, less(D_HAULED, head=(0, 0)), U_REACH, 'out'), (6, less(D_HANG, sink=0, arms=to(-5, -19, 5, -18, (-13, -13), (13, -13))), less(U_HANG, sink=0, head=(0, 0), arms=to(-8, -19, 8, -18, (-14, -13), (14, -13), 'back')), 'out'), (4, REST, REST, 'both')),
@@ -105,7 +106,7 @@ KEYS = dict(
     spring=((4, less(D_SQUAT, sink=6, head=(0, 3)), less(U_SQUAT, sink=5.4, head=(-1, 3), arms=one(17, -13, 17, -7, BENT)), 'out'), (3, D_BACK, U_RIP, 'out'), (5, D_HANG, U_HANG, 'both')),
     torn=((4, F(sink=0, head=(0, 5), hat=(0, 0), tilt=.12, arms=to(-15, -14, 15, -16, (-14, -10), (14, -11)), legs=((0, -2, 'far'), (0, 1, 'knee')), tail=(5, 5), lift=3, plait=(3, -3), open=2), F(sink=0, head=(0, 0), hat=(0, -1), tilt=-.1, arms=to(-15, -15, 15, -17, (-14, -10), (14, -11)), legs=((0, 0, ''), (0, -2, 'sole')), tail=(3, 3), lift=3, plait=(-3, 3), open=2), 'out'), (4, D_SQUAT, U_SQUAT, 'out')))
 SWUNG = F(sink=2, head=(0, 1), tilt=-.02, arms=one(14, -15, 14, -9), legs=WIDE, tail=(6, 6), lift=3, wave=2, open=1)      # out of the whirl the fist comes out from behind the hat at once
-FROM = dict(fling=(None, SWUNG), digin=(None, SWUNG), light1=(REST, REST), light2=(D_FLUNG, U_FLUNG), light3=(D_SAG, U_SAT), home=(D_RISE, U_RISE), sink=(REST, REST), spring=(less(D_SQUAT, sink=3, head=(0, 0), tail=(4, 4), lift=2), less(U_SQUAT, sink=3, head=(-1, 1), tail=(4, 4), lift=1.4)), torn=(D_SQUAT, F(sink=5, head=(0, 2), hat=(0, 1), arms=to(-9, -10, 9, -10, (-15, -5), (15, -5), 'back'), legs=WIDE, tail=(2, 2), open=1)))
+FROM = dict(fling=(None, SWUNG), digin=(None, SWUNG), light1=(REST, REST), light2=(D_FLUNG, less(U_SWEPT, tail=(6, 2), lift=2, plait=(-2, -1), swing=-2)), light3=(D_SAG, U_SAT), home=(D_RISE, U_RISE), sink=(REST, REST), spring=(less(D_SQUAT, sink=3, head=(0, 0), tail=(4, 4), lift=2), less(U_SQUAT, sink=3, head=(-1, 1), tail=(4, 4), lift=1.4)), torn=(D_SQUAT, F(sink=5, head=(0, 2), hat=(0, 1), arms=to(-9, -10, 9, -10, (-15, -5), (15, -5), 'back'), legs=WIDE, tail=(2, 2), open=1)))
 def spun(f, u):                                     # held: he hangs against it. u -1 .. 1: from his right hand's side round before him to the left's
     s = u if f == 'down' else -u; a = abs(u)
     if f == 'down': return F(sink=2 + a, x=-2 * s, head=(-s, 1 - a), hat=(0, -1), tilt=-.05 * s, arms=to(-3 + 9 * s, -5 - 2 * a, 3 + 9 * s, -4 - 2 * a, (-13 + 5 * max(0, s), -6), (13 + 5 * min(0, s), -6)), legs=((-2 - max(0, s), 0, ''), (2 - min(0, s), 1, '')), tail=(7 + 2 * s, 7 - 4 * s), lift=5, wave=2 + 2 * u, plait=(-3 * s, -3 * s), short=1, open=2, swing=-2 - s)
@@ -204,11 +205,7 @@ def dress(px, f, level, p):
     in the dash the arm on the chain lies over the flying coat"""
     if not isinstance(p, Front): return px
     out_ = dict(px); x = round(p.x)
-    if f == 'down':                                 # base.py shades all skin beside a lifted hat: the fist behind him is no forehead
-        for a in p.arms:
-            if a[0] != 'to' or a[-1] != 'back' or abs(a[1]) < 11: continue
-            h = (math.floor(a[1] + .5) + x, math.floor(a[2] + p.sink + .5)); out_.update({q: 'u' if i > 0 and j > -1 else 'o' for i in (-1, 0, 1) for j in (-1, 0, 1) for q in [(h[0] + i, h[1] + j)] if out_.get(q) == 'n'})
-        return shut(out_)
+    if f == 'down': return shut(out_)
     if getattr(p, 'over', False): lay(out_, move(flung(level, 1, p.arms[1], p.sink), x, 0)); return out_
     if p.bow: return px
     for s, a in zip((-1, 1), p.arms):

@@ -298,5 +298,4 @@ fn start(scene: Scene, move: combat.Move) void {
     player.landed = false;
     player.buffered = .none;
     scene.swing.* = .{};
-    scene.edge.started(.glowy, move);
 }

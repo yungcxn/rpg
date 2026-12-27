@@ -3,6 +3,7 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
+const Ground = @import("Ground.zig");
 const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const Game = @import("../../../Game.zig");
@@ -18,7 +19,7 @@ const test_wheel = @import("../../../system/weapon/test_wheel.zig");
 
 test "gun: he blinks after a hit and what he holds with him" {
     const t = std.testing;
-    var buffers: Sorted.Buffers(view_form_pirate_gun.max_sprites * 2, 0) = .{};
+    var buffers: Sorted.Buffers(view_form_pirate_gun.max_sprites * 2, Ground.max_shades) = .{};
     var game = test_gun.gunner(2);
     test_gun.ticks(&game, .empty, 3);
     var drawn: [2]usize = undefined;
@@ -55,7 +56,7 @@ test "gun: every move and level up among foes, within its sprites" {
 
 fn expect_room(dir: SheetStrip.Dir) !void {
     const t = std.testing;
-    var buffers: Sorted.Buffers(view_form_pirate_gun.max_sprites * 3, 0) = .{};
+    var buffers: Sorted.Buffers(view_form_pirate_gun.max_sprites * 3, Ground.max_shades) = .{};
     var most: usize = 0;
     for (1..4) |level| {
         var game = test_gun.gunner(@intCast(level));
@@ -128,7 +129,7 @@ test "gun: his fires light the night about him, nothing by day" {
 
 test "gun: a mark that lies flat takes no layer among what stands" {
     const t = std.testing;
-    var buffers: Sorted.Buffers(view_form_pirate_gun.max_sprites, 0) = .{};
+    var buffers: Sorted.Buffers(view_form_pirate_gun.max_sprites, Ground.max_shades) = .{};
     var layer: Layer = undefined;
     var sorted = buffers.sorted();
     const game = test_gun.gunner(3);
@@ -158,7 +159,7 @@ test "gun: a mark that lies flat takes no layer among what stands" {
 
 test "gun: what he holds is lit where he stands" {
     const t = std.testing;
-    var buffers: Sorted.Buffers(view_form_pirate_gun.max_sprites, 0) = .{};
+    var buffers: Sorted.Buffers(view_form_pirate_gun.max_sprites, Ground.max_shades) = .{};
     var game = test_gun.gunner(3);
     const feet = player_form_pirate.ground(game.player.pos);
     const n = seen_now(&buffers, &game);

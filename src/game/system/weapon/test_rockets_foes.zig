@@ -38,7 +38,7 @@ fn high(game: *const Game) f32 {
 }
 
 test "rockets: a big one goes on with its blow through a whole row, its last poise is left" {
-    const kinds = [_]entity_mob.Kind{ .ogre, .headless, .suit, .sackman, .banger };
+    const kinds = [_]entity_mob.Kind{ .ogre, .headless, .suit, .sackman, test_util.big };
     for (kinds) |kind| for (levels) |level| for ([_]entity_mob.State{ .windup, .recover }) |state| {
         var game = armed(.staff, level, .right);
         test_wheel.placed(&game, kind, 1, .{.{ 60, 0 }});
@@ -63,11 +63,11 @@ test "rockets: a big one goes on with its blow through a whole row, its last poi
 }
 
 test "rockets: one thrown over is thrown into nobody and against no wall" {
-    for ([_]entity_mob.Kind{ .crab, .banger, .ogre }) |kind| {
+    for ([_]entity_mob.Kind{ .crab, test_util.big, .ogre }) |kind| {
         for ([_]i32{ 14, 16, 18, 20, 22, 24 }) |gap| for ([_]bool{ true, false }) |wall| {
             var game = armed(.staff, 1, .right);
             test_wheel.placed(&game, .crab, 2, .{ .{ 60, 0 }, .{ 60 + gap, 0 } });
-            game.mobs.kind[1] = kind;
+            test_util.become(&game, 1, kind);
             game.mobs.join_tables(1);
             game.mobs.poise[1] = game.mobs.row(1).poise;
             if (wall) {
@@ -275,7 +275,7 @@ test "rockets: one who comes while they climb to nobody is struck after all" {
     while (game.runs.rockets.full != null) game.step(.empty);
     game.mobs.fall(0);
     wait(&game, 8);
-    test_wheel.placed(&game, .banger, 1, .{.{ 90, 20 }});
+    test_wheel.placed(&game, test_util.big, 1, .{.{ 90, 20 }});
     wait(&game, 160);
     const harm = 5 * fight_form_cyborg_rockets.harm[2];
     try t.expectEqual(harm, 10_000 - game.mobs.hp[0]);
@@ -283,7 +283,7 @@ test "rockets: one who comes while they climb to nobody is struck after all" {
 
 test "rockets: the flood has him: no more leave his back, dry again the row is gone" {
     var game = armed(.staff, 3, .right);
-    test_wheel.placed(&game, .banger, 1, .{.{ 60, 0 }});
+    test_wheel.placed(&game, test_util.big, 1, .{.{ 60, 0 }});
     fill(&game, 3);
     wait(&game, 4);
     try t.expectEqual(1, game.runs.rockets.gone);
@@ -300,7 +300,7 @@ test "rockets: five in a row of one's level hang at five places" {
     for ([_]u8{ 0, 1 }) |volley| for (std.enums.values(SheetStrip.Dir)) |dir| {
         var game = armed(.staff, 1, dir);
         const off = [_][2]i32{ .{ 60, 0 }, .{ 70, 30 }, .{ 70, -30 }, .{ 100, 20 }, .{ 100, -20 } };
-        test_wheel.placed(&game, .banger, 5, off);
+        test_wheel.placed(&game, test_util.big, 5, off);
         fill(&game, 1);
         const own = &game.runs.rockets;
         own.fins = 5;
@@ -333,7 +333,7 @@ test "rockets: a swing that met nobody is forgotten, not before all that an arm 
         for ([_]input_control.Action{ .attack, .heavy }) |key| for ([_]i32{ 26, 60, 100 }) |far| {
             for ([_]usize{ 1, 40 }) |held| {
                 var game = armed(arm, level, .right);
-                test_wheel.placed(&game, .banger, 1, .{.{ far, 0 }});
+                test_wheel.placed(&game, test_util.big, 1, .{.{ far, 0 }});
                 test_rockets.held_back(&game);
                 var began: u32 = game.tick;
                 for (0..300) |tick| {

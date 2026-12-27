@@ -31,7 +31,6 @@ div src/game/system/fx/particle_sound.zig system.fx.particle_sound.hear 1
 div src/game/system/fx/particle.zig system.fx.particle.spawn_status_parts 1
 div src/game/system/player/sound.zig system.player.sound.breathe 1
 div src/game/system/weapon/Glowy.zig system.weapon.Glowy.shed 1
-div src/game/view/fight/effect.zig view.fight.effect.add_cloud 1
 div src/game/view/fight/effect.zig view.fight.effect.add_shots 1
 div src/game/view/fight/kittygun.zig view.fight.kittygun.add_flash 1
 div src/game/view/fight/status.zig view.fight.status.tint 1

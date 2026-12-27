@@ -299,7 +299,7 @@ pub fn draw_under(arm: *const Kraken, pen: anytype) void {
     if (arm.over()) return;
     pit.draw(pen, arm.at, (arm.thick + 6.5) * opened(arm.hole), arm.t);
     if (arm.out <= 0.04) return;
-    const shade = scraps_shape.spot(pen, .{ arm.at[0] + 2, arm.at[1] + 2 }).in_light(&.{});
+    const shade = scraps_shape.spot(cyborg_ink.in_shade(pen), .{ arm.at[0] + 2, arm.at[1] + 2 });
     const turn: f64 = if (arm.left()) -1 else 1;
     var i: usize = 4;
     var all: Joints = undefined;

@@ -63,14 +63,14 @@ pub fn runs(layer: *const Layer) usize {
 }
 
 // a run of one color is a sprite each so many px
-fn pieces(color: u5, px: usize) usize {
+fn pieces(color: u6, px: usize) usize {
     return if (color == 0) 0 else (px + base_run.lengths - 1) / base_run.lengths;
 }
 
 fn blocks(layer: *Layer, wide: usize) void {
     for (&layer.px, &layer.spans) |*line, span| {
         if (span.from > span.to) continue;
-        var last: u5 = 0;
+        var last: u6 = 0;
         for (line[span.from .. span.to + 1], span.from..) |*own, x| {
             if (x % wide == 0 or own.* == 0 or last == 0) last = own.*;
             own.* = last;
@@ -136,8 +136,8 @@ fn restless(layer: *const Layer, changed: *const Changed, row: usize, at: usize,
     return @bitCast((own != nothing) & (same < few) & (latest >= since));
 }
 
-fn most_round(layer: *const Layer, x: usize, row: usize, own: u5) u5 {
-    var counts: [32]u8 = @splat(0);
+fn most_round(layer: *const Layer, x: usize, row: usize, own: u6) u6 {
+    var counts: [Layer.px_count]u8 = @splat(0);
     // a tie stays as it is
     counts[own] = 1;
     var most = own;
@@ -254,7 +254,7 @@ test "thin: swept many px at once, only by what changed, it is as looked at one 
             for (&swept.px, &plain.px, &swept.spans) |*a, *b, span| {
                 if (span.from > span.to) continue;
                 const end = span.to + 1;
-                try t.expectEqualSlices(u5, b[span.from..end], a[span.from..end]);
+                try t.expectEqualSlices(u6, b[span.from..end], a[span.from..end]);
                 for (span.from..span.to + 1) |x| {
                     const starts = x == span.from or a[x] != a[x - 1];
                     n += @intFromBool(starts and a[x] != 0);

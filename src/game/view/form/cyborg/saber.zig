@@ -254,8 +254,9 @@ test "saber: by day no light but one that raises the grass, by night the blade's
 test "saber: thrown high off a big one by night his own light goes up with him" {
     const t = std.testing;
     const test_saber = @import("../../../system/weapon/test_saber.zig");
+    const test_util = @import("../../../system/test_util.zig");
     const move = test_saber.heavies[2];
-    var game = test_saber.faced(3, .down, move, .banger, 24);
+    var game = test_saber.faced(3, .down, move, test_util.big, 24);
     try test_saber.calls(&game, move, test_saber.long_hold);
     var out: [16]layout.Light = undefined;
     var high: usize = 0;
@@ -304,7 +305,7 @@ test "saber: every key, level and facing within its sprites, one foe, a row, a b
             .{ 20, 0 }, .{ 24, 0 }, .{ 40, 0 }, .{ 56, 0 }, .{ 72, 0 }, .{ 88, 0 },
         };
         const big = keys_of == 4 or keys_of == 7 or keys_of == 9;
-        test_wheel.placed(&game, if (big) .banger else .crab, 6, near);
+        test_wheel.placed(&game, if (big) test_util.big else .crab, 6, near);
         for (0..420) |tick| {
             for (0..6) |i| game.mobs.hp[i] = 10_000;
             // alone his foe gets every star and splinter whole
@@ -320,7 +321,7 @@ test "saber: every key, level and facing within its sprites, one foe, a row, a b
                 game.player.mode = .idle;
                 game.player.dir = dir;
                 test_util.feet_at(&game, test_wheel.open_ground(&game));
-                test_wheel.placed(&game, if (big) .banger else .crab, 6, spots);
+                test_wheel.placed(&game, if (big) test_util.big else .crab, 6, spots);
             }
             var keys: input_control.Actions = .empty;
             switch (keys_of) {

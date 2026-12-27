@@ -117,3 +117,8 @@ cyborg-weapons.txt, what every form shares: forms.txt; what was built: kb/design
   images. i chose violet furnace there" (set b of 2026-12-22-cyborg-bodies)
 2026-12-26 yes the change into him and back, called: "i choose C" (the whole page: in, back, its
   sounds; my pick was a, cast)
+2026-12-27 yes his exhausts breathe (page cyborg-passives, 1 c, my pick): motes drawn in, the mouths
+  light up, one long breath of soot
+2026-12-27 no a new passive for body 2 and 3 (Full Steam, Fuel, Backfire, The Valve): "no such
+  passive, and for the others aswell i wanted only the rockets. 1, 3 and 5 for levels 1 2 3. thats
+  it."

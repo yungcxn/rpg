@@ -20,6 +20,7 @@ pub const card = @import("card.zig");
 pub const Binder = @import("card/Binder.zig");
 
 pub const combat = @import("fight/combat.zig");
+pub const Edge = @import("fight/Edge.zig");
 pub const class = @import("fight/class.zig");
 pub const hp = @import("fight/hp.zig");
 

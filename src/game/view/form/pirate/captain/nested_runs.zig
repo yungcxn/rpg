@@ -15,7 +15,7 @@ const word = 64;
 /// the light of the hour on nothing: no px is that
 const hidden = 16;
 
-const Run = struct { from: u16, own: u5 };
+const Run = struct { from: u16, own: u6 };
 
 /// the px of the view a nearer layer has drawn on: all of them begin at its corner
 pub const Covered = struct {
@@ -119,8 +119,21 @@ const Row = struct {
         return out;
     }
 
+    // the ground's own shade is seen through no color: laid first, from then on nothing is there
+    fn lay_shades(row: *Row) void {
+        for (row.runs[0..row.count], row.runs[1 .. row.count + 1]) |*run, next| {
+            if (run.own != Layer.shade_bit) continue;
+            run.own = 0;
+            var from: usize = run.from;
+            while (from < next.from) : (from += base_run.lengths) {
+                const long = @min(base_run.lengths, next.from - from);
+                row.sorted.add_ground(row.layer.sprite(from, row.row, long, Layer.shade_bit));
+            }
+        }
+    }
+
     // the runs `low` to before `high`, all of `under` among them drawn already
-    fn lay(row: *Row, low: usize, high: usize, under: u5) void {
+    fn lay(row: *Row, low: usize, high: usize, under: u6) void {
         var i = low;
         while (i < high) {
             const own = row.runs[i].own;
@@ -148,7 +161,7 @@ const Row = struct {
         }
     }
 
-    fn put(row: *const Row, from: usize, long: usize, own: u5) void {
+    fn put(row: *const Row, from: usize, long: usize, own: u6) void {
         const look = &looks[own];
         const sprite: layout.Sprite = .{
             .x = @floatFromInt(row.left + @as(i32, @intCast(from))),
@@ -161,11 +174,11 @@ const Row = struct {
     }
 };
 
-// a run of one px in each color and light, at 0, 0
+// a run of one px in each color, light and shade, at 0, 0
 const looks = blk: {
     @setEvalBranchQuota(10_000);
     const layer: Layer = .{};
-    var out: [32]layout.Sprite = undefined;
+    var out: [Layer.px_count]layout.Sprite = undefined;
     for (&out, 0..) |*look, own| look.* = layer.sprite(0, 0, 1, @intCast(own));
     break :blk out;
 };
@@ -184,6 +197,7 @@ pub fn put(layer: *const Layer, covered: ?*Covered, sorted: *Sorted, key: f32) v
         row.row = line;
         row.top = looks[0].y + @as(f32, @floatFromInt(first + @as(i32, @intCast(line))));
         row.read(span.from, span.to);
+        if (layer.shades) row.lay_shades();
         row.lay(0, row.count, 0);
     }
 }
@@ -244,4 +258,21 @@ test "nested runs: two layers drawn one after the other are the same px on px, i
         }
         for (&pictures[0], &pictures[1]) |*want, *got| try t.expectEqualSlices(u5, want, got);
     }
+}
+
+test "nested runs: a color ends at the ground's own shade" {
+    const t = std.testing;
+    var layer: Layer = .{};
+    var buffers: Sorted.Buffers(16, 16) = .{};
+    var sorted = buffers.sorted();
+    layer.begin(.{ 0, 0 });
+    const pen = layer.lit_pen();
+    for (2..5) |x| pen.put(@floatFromInt(x), 3, .sand);
+    for (5..12) |x| pen.shade(@floatFromInt(x), 3);
+    pen.put(8, 3, .red);
+    for (12..14) |x| pen.put(@floatFromInt(x), 3, .sand);
+    put(&layer, null, &sorted, 0);
+    try t.expectEqual(@as(usize, 3), sorted.n);
+    try t.expectEqual(@as(usize, 2), sorted.n_ground);
+    for (sorted.ground[0..2], [2]f32{ 5, 9 }) |mark, x| try t.expectEqual(x, mark.x);
 }

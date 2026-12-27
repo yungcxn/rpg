@@ -21,7 +21,6 @@ pub const row = mob_kind.kind_row(.{
         // one whole metal shell: the charge runs all over it
         .charge = .weak,
     }),
-    .heft = .big,
     .hp = 100,
     .poise = 6,
     .back = 2,

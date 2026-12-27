@@ -273,8 +273,8 @@ test "saber: a spear's star is in the foe it struck, wherever he rolled meanwhil
 }
 
 test "saber: a nailed big one stands on the foot the blade is in, it neither falls nor slides" {
-    // one that flips, one that only opens
-    const kinds = [_]entity_mob.Kind{ .banger, .pigeonhole };
+    // one that is pushed, one that keeps its post
+    const kinds = [_]entity_mob.Kind{ test_util.big, .pigeonhole };
     for (kinds) |kind| for ([_]u2{ 2, 3 }) |level| for (0..8) |k| {
         const dir = dirs[k / 2];
         const held = holds[k % 2];
@@ -289,7 +289,7 @@ test "saber: a nailed big one stands on the foot the blade is in, it neither fal
             const nailed = game.runs.saber.pins.feet.isSet(0);
             if (pinned and !nailed) break;
             pinned = pinned or nailed;
-            if (kind == .banger) try t.expectEqual(.stagger, game.mobs.state[0]);
+            try t.expect(game.mobs.state[0] != .flipped and game.mobs.alive(0));
             try t.expectEqual(at, game.mobs.pos[0]);
         } else return error.NeverFreed;
     };
@@ -309,7 +309,7 @@ test "saber: what its light touches is struck, a px past its end nothing is" {
     };
     // two tiles off a big one stands in the light of the cleave and the hew
     for (levels) |level| for ([_]combat.Move{ .heavy, fight_form_cyborg_saber.hews }) |move| {
-        var game = test_saber.faced(level, .right, move, .banger, 32);
+        var game = test_saber.faced(level, .right, move, test_util.big, 32);
         const full = game.mobs.hp[0];
         try test_saber.calls(&game, move, 1);
         try test_saber.done(&game);
@@ -373,7 +373,7 @@ test "saber: with nobody on the blade the saw lets go by itself after a second, 
 
     // somebody on it: it goes on, counted anew once that one is gone
     game = test_saber.armed(2, .right);
-    test_wheel.placed(&game, .banger, 1, .{.{ 22, 0 }});
+    test_wheel.placed(&game, test_util.big, 1, .{.{ 22, 0 }});
     try saws(&game);
     for (0..3 * Saber.idle_most) |_| {
         test_util.still(&game, 0);
@@ -391,7 +391,7 @@ test "saber: with nobody on the blade the saw lets go by itself after a second, 
 test "saber: his form's time up or his stamina gone the saw ends, a notch only as it is let go" {
     for ([_]bool{ true, false }) |timed| {
         var game = test_saber.armed(2, .right);
-        test_wheel.placed(&game, .banger, 1, .{.{ 22, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 22, 0 }});
         try saws(&game);
         test_saber.wait(&game, light, 30);
         if (timed) game.vitals.form_time = 0 else game.vitals.stamina = 0;

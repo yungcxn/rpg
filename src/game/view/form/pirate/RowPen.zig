@@ -20,6 +20,7 @@ const columns = layout.max_art[0];
 const rows = layout.max_art[1];
 // a px of the layer: its color, and this
 const lit_bit = 16;
+const shade_bit: u8 = Layer.shade_bit;
 const word = Weave.word;
 
 pub fn in_light(pen: RowPen, burning: []const Color) RowPen {
@@ -39,6 +40,29 @@ pub fn put(pen: RowPen, x: f64, y: f64, color: Color) void {
     const shown = if (pen.remap) |map| map[@backingInt(color)] else color;
     const row = pen.reached(@intCast(line), at, at);
     row[at] = @backingInt(shown) | if (shown == pen.burns) 0 else pen.light();
+}
+
+/// as Layer.Pen
+pub fn shade(pen: RowPen, x: f64, y: f64) void {
+    pen.shade_row(.{ Weave.px_of(x), Weave.px_of(y) }, 1);
+}
+
+/// `shade` on the px of `mask`, the lowest at `at`
+pub fn shade_row(pen: RowPen, at: [2]i32, mask: u64) void {
+    const line = at[1] - pen.layer.corner[1];
+    const from = at[0] - pen.layer.corner[0];
+    if (line < 0 or line >= rows or from <= -word or from >= columns) return;
+    const start = std.math.clamp(from, 0, columns - word);
+    const past = @abs(start - from);
+    const shown = if (start > from) mask >> @intCast(past) else mask << @intCast(past);
+    if (shown == 0) return;
+    const first: usize = @intCast(start);
+    const row = pen.reached(@intCast(line), first + @ctz(shown), first + word - 1 - @clz(shown));
+    const px = row[first..][0..word];
+    const is_shown: @Vector(word, bool) = @bitCast(shown);
+    const own: @Vector(word, u8) = px.*;
+    pen.layer.shades = true;
+    px.* = @select(u8, is_shown, own | @as(@Vector(word, u8), @splat(shade_bit)), own);
 }
 
 /// as Weave.put_row asks
@@ -126,7 +150,7 @@ test "pen: a sheet laid by rows is the one laid px by px, over every edge, on gr
             for (&by_px.px, &by_row.px, by_px.spans) |*want, *got, span| {
                 if (span.from > span.to) continue;
                 drawn += 1;
-                try t.expectEqualSlices(u5, want, got);
+                try t.expectEqualSlices(u6, want, got);
             }
             try t.expect(drawn > 15);
         }

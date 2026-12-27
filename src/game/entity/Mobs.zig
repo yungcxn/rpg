@@ -564,15 +564,18 @@ pub fn stall(self: *Mobs, i: usize) void {
     self.aim[i] = .{ 0, 0 };
 }
 
-// knocked off balance away from `from` (Ring True's clang): only a kind with the plain
-// chase and lunge, only out of a free or attacking stance; it chases again after
-pub fn stagger(self: *Mobs, i: usize, from: @Vector(2, i32)) bool {
-    if (!self.alive(i) or self.aloft(i)) return false;
+/// it hangs on a wire, stands on its legs or keeps its post: no grip and no throw moves it
+pub fn rooted(self: *const Mobs, i: usize) bool {
     const kind = self.row(i);
-    const own = kind.blast != null or kind.beam != null or kind.decoy != null or kind.winding;
-    if (own) return false;
+    return kind.beam != null or kind.decoy != null or kind.winding;
+}
+
+// knocked off balance away from `from` (Ring True's clang): none that is rooted, only out of a
+// free, braced or attacking stance; it chases again after
+pub fn stagger(self: *Mobs, i: usize, from: @Vector(2, i32)) bool {
+    if (!self.alive(i) or self.aloft(i) or self.rooted(i)) return false;
     switch (self.state[i]) {
-        .patrol, .alert, .chase, .windup, .lunge, .recover => {},
+        .patrol, .alert, .chase, .brace, .windup, .lunge, .recover => {},
         else => return false,
     }
     const mid = self.middle(i);
@@ -599,13 +602,11 @@ pub fn flung(self: *const Mobs, i: usize) bool {
 /// keeps its state; a guard, a roll or a kind's own stance holds its ground
 pub fn hurl(self: *Mobs, i: usize, push: @Vector(2, i32)) bool {
     if (!self.alive(i) or self.aloft(i)) return false;
-    const kind = self.row(i);
-    const own = kind.blast != null or kind.beam != null or kind.decoy != null or kind.winding;
     switch (self.state[i]) {
         .open, .flipped => {},
         .stagger, .blind => self.timer[i] = @max(self.timer[i], stagger_ticks),
-        .patrol, .alert, .chase, .windup, .lunge, .recover => {
-            if (own) return false;
+        .patrol, .alert, .chase, .brace, .windup, .lunge, .recover => {
+            if (self.rooted(i)) return false;
             self.state[i] = .stagger;
             self.held.unset(i);
             self.drop_count(i);

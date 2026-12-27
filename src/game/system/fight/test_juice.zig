@@ -86,10 +86,10 @@ test "juice: a felling or breaking blow holds longer, capped; a mob going down b
 test "juice: each weapon swings and hits mobs with its own sound" {
     const t = std.testing;
     const want = [_][3]recipe.Id{
-        .{ .swing, .clank, .clank },
-        .{ .swing_bridgebreaker, .clank_heavy, .clank_heavy },
+        .{ .hedge_air_dull_1, .hedge_jams_1, .hedge_jams_1_b },
+        .{ .bridge_winds_1, .bridge_hits1_1, .bridge_hits1_1_b },
         .{ .swing_glowy, .sizzle_hit, .sizzle_hit },
-        .{ .moon_swing, .moon_hit, .moon_hit },
+        .{ .moon_reaps_1, .moon_struck_1, .moon_struck_1_b },
         .{ .fallow_reap, .fallow_hit, .fallow_hit },
         .{ .dreck_shiv, .dreck_hit, .dreck_hit },
         .{ .reach_jab, .reach_stab, .reach_stab },
@@ -105,13 +105,14 @@ test "juice: each weapon swings and hits mobs with its own sound" {
         game.mobs.hp[0] = 1000;
         game.player.weapon = w;
         game.step(test_util.press(.attack));
-        try t.expect(game.sounds.contains(snd[0]));
+        var swung = game.sounds.contains(snd[0]);
         var heard = false;
         for (0..40) |_| {
             game.step(.empty);
-            heard = heard or game.sounds.contains(snd[1]);
+            swung = swung or game.sounds.contains(snd[0]);
+            heard = heard or game.sounds.contains(snd[1]) or game.sounds.contains(snd[2]);
         }
-        try t.expect(heard);
+        try t.expect(swung and heard);
     }
 }
 
@@ -150,14 +151,9 @@ test "juice: the old blades' branch moves start with their own swings" {
         want: recipe.Id,
     };
     const cases = [_]Case{
-        .{ .w = .hedgecutter, .stick = .up, .want = .swing_flick },
-        .{ .w = .hedgecutter, .stick = .right, .want = .swing_whirl },
-        .{ .w = .hedgecutter, .late = 4, .want = .swing_late },
         .{ .w = .glowy, .stick = .up, .want = .glowy_flick },
         .{ .w = .glowy, .stick = .left, .want = .glowy_whirl },
         .{ .w = .glowy, .late = 4, .want = .glowy_late },
-        .{ .w = .bridgebreaker, .key = .heavy, .stick = .down, .want = .lunge_bridgebreaker },
-        .{ .w = .moon, .key = .heavy, .stick = .down, .want = .moon_lunge },
     };
     for (cases) |case| {
         var game = Game.init_plain();

@@ -30,7 +30,6 @@ const Clouds = @import("../world/Clouds.zig");
 const Wet = @import("../overworld/Wet.zig");
 const weather = @import("../world/weather.zig");
 const world_grid = @import("../world/grid.zig");
-const Edge = @import("../fight/Edge.zig");
 const Binder = @import("../card/Binder.zig");
 const input_control = @import("../input/control.zig");
 const Grip = @import("../player/Grip.zig");
@@ -67,7 +66,6 @@ lamp: *Lamp,
 grip: *?Grip,
 uses: *Uses,
 swing: *Swing,
-edge: *Edge,
 steps: *Steps,
 parts: *game_fx_particle.Pool,
 juice: *Juice,

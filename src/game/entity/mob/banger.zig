@@ -10,7 +10,6 @@ const entity_mob = @import("../mob.zig");
 pub const row = mob_kind.kind_row(.{
     // a boiler built to hold fire inside it
     .resist = game_fight_status.resist(.{ .burn = .immune }),
-    .heft = .big,
     .shies_light = false,
     .sound_falls_off = true,
     .hp = 100,

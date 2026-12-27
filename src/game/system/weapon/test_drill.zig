@@ -107,7 +107,7 @@ test "drill: a thrust strikes one more foe a level, none past a big one" {
         try t.expectEqual(level, struck);
     };
     var game = armed(3, .right);
-    test_wheel.placed(&game, .banger, 2, .{ .{ 26, 0 }, .{ 40, 4 } });
+    test_wheel.placed(&game, test_util.big, 2, .{ .{ 26, 0 }, .{ 40, 4 } });
     game.step(light);
     wait(&game, .empty, fight_form_cyborg_drill.thrust_blow[0] + 8);
     try t.expect(game.mobs.hp[0] < 10_000 and game.mobs.hp[1] == 10_000);
@@ -180,7 +180,7 @@ test "drill: he never flies, steps or thrusts past a big foe, it is turned by qu
     for (levels) |level| for (dirs) |dir| {
         for ([_]combat.Move{ .light1, .light2, .light3 }) |move| {
             var game = armed(level, dir);
-            test_wheel.placed(&game, .banger, 1, .{.{ 34, 0 }});
+            test_wheel.placed(&game, test_util.big, 1, .{.{ 34, 0 }});
             try tapped(&game, light, .light1);
             game.player.follow(move);
             for (0..70) |_| {
@@ -200,7 +200,7 @@ test "drill: he never flies, steps or thrusts past a big foe, it is turned by qu
 
 test "drill: the last blow throws him back off a big foe, out of its ring, off no small one" {
     for (levels) |level| for (dirs) |dir| {
-        for ([_]Mob{ .banger, .crab }) |kind| {
+        for ([_]Mob{ test_util.big, .crab }) |kind| {
             var game = armed(level, dir);
             const way = game.player.dir.way();
             test_wheel.placed(&game, kind, 1, .{.{ 34, 0 }});
@@ -217,7 +217,7 @@ test "drill: the last blow throws him back off a big foe, out of its ring, off n
             errdefer std.debug.print("{t} level {d} {t}: {d} px, {d} off\n", .{
                 dir, level, kind, @divTrunc(back, fixed.one), ahead(&game, 0),
             });
-            const big = kind == .banger;
+            const big = kind == test_util.big;
             try t.expect(if (big) back > 16 * fixed.one else back < fixed.one);
             if (big) try t.expect(ahead(&game, 0) >= 28);
             // the bang is on the near side of it, not behind it
@@ -262,7 +262,7 @@ test "drill: held the bit stays in the foe, bites in a beat, he shoves it on; le
 test "drill: the held bit turns a big foe bite by bite, a dead one is let go of" {
     for (levels) |level| {
         var game = armed(level, .right);
-        test_wheel.placed(&game, .banger, 1, .{.{ 30, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 30, 0 }});
         try until(&game, light, fight_form_cyborg_drill.bores);
         const at = game.mobs.feet(0);
         wait(&game, with(light, toward(.right)), 70);
@@ -400,7 +400,7 @@ test "drill: below a wall, water and boards stop him, a big foe is gone round, n
     for (dirs) |dir| {
         var game = armed(1, dir);
         try until(&game, heavy, burrows);
-        test_wheel.placed(&game, .banger, 1, .{.{ 40, 2 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 40, 2 }});
         for (0..60) |_| {
             game.vitals.stamina = health.in_parts(20);
             game.step(with(heavy, toward(dir)));
@@ -412,7 +412,7 @@ test "drill: below a wall, water and boards stop him, a big foe is gone round, n
 test "drill: up beside a big foe it is struck and turned, not lifted; not even the lowest level" {
     for (levels) |level| for ([_]bool{ false, true }) |held| {
         var game = armed(level, .right);
-        test_wheel.placed(&game, .banger, 1, .{.{ 46, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 46, 0 }});
         if (held) {
             try until(&game, heavy, burrows);
             wait(&game, with(heavy, toward(.right)), 16);

@@ -12,9 +12,9 @@ const layout = @import("engine:shader/layout.zig");
 // of the held class only: true when it drew the hand itself or left it bare)
 const files = std.EnumArray(combat.Weapon, type).init(.{
     .hedgecutter = @import("fight/hedgecutter.zig"),
-    .bridgebreaker = fight_plain,
+    .bridgebreaker = @import("fight/bridgebreaker.zig"),
     .glowy = @import("fight/glowy.zig"),
-    .moon = fight_plain,
+    .moon = @import("fight/moon.zig"),
     .fallow = fight_plain,
     .dreck = fight_plain,
     .reach = fight_plain,

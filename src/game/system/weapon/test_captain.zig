@@ -235,7 +235,7 @@ test "captain: a small ball falls 24 and 46 px on, to one side and the other, fo
             );
             try t.expectEqual(game.tick + 19 + 10 * @as(u32, @intCast(nth)), one.lands_at());
         }
-        test_wheel.placed(&game, .banger, 2, @splat(.{ 0, 0 }));
+        test_wheel.placed(&game, test_util.big, 2, @splat(.{ 0, 0 }));
         ticks(&game, .empty, 21);
         puts_at(&game, 0, state(&game).falls.list[1].at);
         puts(&game, 1, .{ -80, 0 });
@@ -370,7 +370,7 @@ test "captain: the comet falls between the two held, 24 px round it and no farth
 
 test "captain: a big one nearest is tied and no comet comes" {
     var game = captain(3, .right);
-    stands(&game, .banger, 1, .{.{ 60, 0 }});
+    stands(&game, test_util.big, 1, .{.{ 60, 0 }});
     try chained_to(&game, .light3);
     puts(&game, 0, .{ 60, 0 });
     try until(&game, .empty, .light3, 22);
@@ -382,7 +382,7 @@ test "captain: a big one nearest is tied and no comet comes" {
 // a big one before him, tied on this very tick
 fn tied(level: u2) !Game {
     var game = captain(level, .right);
-    stands(&game, .banger, 1, .{.{ 60, 0 }});
+    stands(&game, test_util.big, 1, .{.{ 60, 0 }});
     try chained_to(&game, .light3);
     puts(&game, 0, .{ 60, 0 });
     try until(&game, .empty, .light3, 22);
@@ -707,7 +707,7 @@ test "captain: her bow points the way he last looked along x, 76 px up as he loo
 }
 
 test "captain: gold lit the salvo burns and stays lit, blue is used up by the last one" {
-    for (1..4) |level| for ([_]Kind{ .crab, .banger }) |kind| {
+    for (1..4) |level| for ([_]Kind{ .crab, test_util.big }) |kind| {
         var game = captain(@intCast(level), .right);
         const own = state(&game);
         stands(&game, kind, 1, .{.{ 66, 0 }});
@@ -730,8 +730,7 @@ test "captain: gold lit the salvo burns and stays lit, blue is used up by the la
         const took = lost(&game, 0) - before;
         try t.expect(took >= harm.salvo[level - 1] and took < harm.salvo[level - 1] + 12);
         try t.expect(!own.arms.holds(0));
-        const burns = level > 1 and kind != .banger;
-        try t.expectEqual(burns, game.statuses.stacks(.mob(0), .burn) > 0);
+        try t.expectEqual(level > 1, game.statuses.stacks(.mob(0), .burn) > 0);
         try t.expect(own.lit_until[0] > game.tick);
         try t.expectEqual(level > 1, own.lit_until[2] == 0);
     };
@@ -914,7 +913,7 @@ const Root = struct { game: *Game };
 test "captain: any keys, any foes: what must hold holds; restored it runs on the same" {
     const buf = try t.allocator.alloc(u8, dump.size(Root));
     defer t.allocator.free(buf);
-    for ([_]Kind{ .crab, .banger, .grazer }) |kind| for (0..8) |seed| {
+    for ([_]Kind{ .crab, test_util.big, .grazer }) |kind| for (0..8) |seed| {
         var random = std.Random.DefaultPrng.init(seed);
         var held: Actions = .empty;
         var game = captain(@intCast(1 + seed % 3), dirs[seed % 4]);

@@ -1,0 +1,197 @@
+//! the weapon in his hand: carried in every facing between two blows, turned by its beats in one
+
+const std = @import("std");
+const trig = @import("engine:trig.zig");
+const Player = @import("../../Player.zig");
+const player_look = @import("../../player/look.zig");
+const wield = @import("../../player/wield.zig");
+const Cutout = @import("../../art/weapon/Cutout.zig");
+const art_weapon_hedgecutter = @import("../../art/weapon/hedgecutter.zig");
+const moonstone = @import("../../art/weapon/moonstone.zig");
+const whetstone = @import("../../art/weapon/hedgecutter/whetstone.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+const Sorted = @import("engine:Sorted.zig");
+const layout = @import("engine:shader/layout.zig");
+const key_bias = @import("../key_bias.zig");
+const Layer = @import("Layer.zig");
+const FightSeen = @import("Seen.zig");
+const fight_bridgebreaker = @import("bridgebreaker.zig");
+
+pub const max_sprites = 900;
+
+// the clips' step: a film frame is 2 ticks
+const film_ticks = 2;
+// his face stays free, px round his feet
+const face = [2]i32{ -6, 7 };
+const hair = -22;
+const feet = [2]f32{ 8, 30 };
+
+/// does he carry the weapon of his class drawn by rule now
+pub fn shown(seen: FightSeen) bool {
+    const player = seen.player;
+    if (!wield.is_drawn(player)) return false;
+    if (player.grip != null or player.flinching()) return false;
+    const hands_full = seen.carry.held != null or seen.carry.hold.lift > 0 or
+        seen.carry.hold.throw > 0;
+    if (hands_full) return false;
+    return switch (player.mode) {
+        .idle, .walk, .run => true,
+        .attack => wield.shown(player) != null,
+        .roll, .swap, .morph => false,
+    };
+}
+
+// where the weapon is now: degrees on the screen as he faces right or up and down, the hand
+const Placed = struct {
+    degrees: f64,
+    hand: [2]f64,
+    behind: bool,
+    turned: bool = false,
+    bright: f64,
+    stone: @FieldType(wield.Shown, "stone") = null,
+};
+
+fn placed(seen: FightSeen) Placed {
+    const player = seen.player;
+    if (wield.shown(player)) |blow| {
+        const coat = player_look.reach(player).hand;
+        const shakes: f64 = if (blow.trembles) @floatFromInt(seen.tick / film_ticks % 2) else 0;
+        return .{
+            .degrees = blow.degrees,
+            .hand = .{
+                blow.hand[0] + shakes + @as(f64, @floatFromInt(coat[0])),
+                blow.hand[1] + @as(f64, @floatFromInt(coat[1])),
+            },
+            .behind = blow.behind,
+            .turned = blow.turned,
+            .bright = blow.bright,
+            .stone = blow.stone,
+        };
+    }
+    const rest = wield.at_rest(player);
+    return .{
+        .degrees = rest.degrees,
+        .hand = rest.hand,
+        .behind = rest.behind,
+        .bright = player.edge.share(),
+    };
+}
+
+pub noinline fn add(sorted: *Sorted, seen: FightSeen, figure: layout.Sprite, feet_key: f32) void {
+    if (!shown(seen)) return;
+    const player = seen.player;
+    if (player.fighter() == .bridgebreaker) return beam(sorted, seen, figure, feet_key);
+    const now = placed(seen);
+    const upright = player.dir == .down or player.dir == .up;
+    const raised = trig.sin(std.math.degreesToRadians(now.degrees)) < 0;
+    var cutout: Cutout = undefined;
+    cutout.begin();
+    const level: u2 = @intCast(seen.blade_look);
+    if (player.fighter() == .moon) moonstone.draw(&cutout, .{
+        .level = level,
+        .degrees = now.degrees,
+        .turned = now.turned,
+        .share = if (upright) moonstone.foreshortened(now.degrees) else 1,
+        .beat = @floatFromInt(seen.tick / film_ticks % moonstone.turns),
+    }) else art_weapon_hedgecutter.draw(&cutout, .{
+        .level = level,
+        .degrees = @round(now.degrees),
+        .turned = now.turned,
+        .bright = now.bright,
+        .hangs = upright and raised,
+        .beat = @floatFromInt(seen.tick / (2 * film_ticks) % 40),
+    });
+    if (now.stone) |stone| whetstone.draw(&cutout, .{
+        .level = level,
+        .degrees = now.degrees,
+        .along = stone.along,
+        .on = stone.on,
+        .hand = now.hand,
+        .dir = player.dir,
+    });
+
+    var layer: Layer = undefined;
+    layer.begin(seen.cam);
+    var pen = layer.lit_pen();
+    const foot = [2]f32{ @round(figure.x) + feet[0], @round(figure.y) + feet[1] };
+    if (player.dir == .left) pen.mirror = foot[0] - 0.5;
+    const hand = [2]i32{
+        @intFromFloat(@round(now.hand[0])), @intFromFloat(@round(now.hand[1])),
+    };
+    const chin: i32 = if (player.dir == .down and player.mode == .attack) -5 else -10;
+    // the blade under the stone points at the eye: the grip's end lies behind his head
+    const top: i32 = if (player.dir == .down and now.stone != null) -12 else -2 * Cutout.middle;
+    put(&cutout, pen, foot, hand, if (player.dir == .up) null else chin, top);
+    layer.put(sorted, feet_key + if (now.behind) key_bias.sword_behind else key_bias.sword_front);
+}
+
+fn beam(sorted: *Sorted, seen: FightSeen, figure: layout.Sprite, feet_key: f32) void {
+    const player = seen.player;
+    const foot = [2]f64{ @round(figure.x) + feet[0], @round(figure.y) + feet[1] };
+    if (wield.shown(player)) |blow| {
+        const shakes: f64 = if (blow.trembles) @floatFromInt(seen.tick / film_ticks % 2) else 0;
+        fight_bridgebreaker.held(sorted, seen, blow.beam.?, blow.behind, foot, feet_key, shakes);
+        return;
+    }
+    const rest = wield.at_rest(player);
+    fight_bridgebreaker.held(sorted, seen, rest.beam.?, rest.behind, foot, feet_key, 0);
+}
+
+fn put(
+    cutout: *const Cutout,
+    pen: Layer.Pen,
+    foot: [2]f32,
+    hand: [2]i32,
+    chin: ?i32,
+    top: i32,
+) void {
+    for (cutout.from[0]..cutout.to[0]) |row| for (cutout.from[1]..cutout.to[1]) |column| {
+        const color = cutout.px[row][column];
+        if (color == .clear) continue;
+        const x = @as(i32, @intCast(column)) - Cutout.middle + hand[0];
+        const y = @as(i32, @intCast(row)) - Cutout.middle + hand[1];
+        if (y < top) continue;
+        if (chin) |under| if (x > face[0] and x < face[1] and y > hair and y < under) continue;
+        pen.put(foot[0] + @as(f64, @floatFromInt(x)), foot[1] + @as(f64, @floatFromInt(y)), color);
+    };
+}
+
+test "he carries his blade standing, walking and running, on his other side as he looks left" {
+    const Game = @import("../../Game.zig");
+    const fight = @import("../fight.zig");
+    const t = std.testing;
+    var game = Game.init();
+    var aside: [2]f32 = @splat(0);
+    for ([_]Player.Mode{ .idle, .walk, .run }) |mode| for ([_]SheetStrip.Dir{
+        .right, .left, .down, .up,
+    }) |dir| {
+        game.player.mode = mode;
+        game.player.dir = dir;
+        const figure = player_look.sprite_at(&game.player, 0);
+        const seen = fight.seen(&game, .{ figure.x - 100, figure.y - 80 }, .{ 320, 180 });
+        var buffers: Sorted.Buffers(max_sprites, 0) = .{};
+        var sorted = buffers.sorted();
+        add(&sorted, seen, figure, 100);
+        try t.expect(sorted.n > 20 and sorted.n <= max_sprites / 2);
+        var middle: f32 = 0;
+        for (sorted.items[0..sorted.n]) |item| middle += item.s.x - figure.x - 8;
+        if (dir == .right) aside[0] = middle;
+        if (dir == .left) aside[1] = middle;
+    };
+    try t.expect(aside[0] * aside[1] < 0);
+    // in a blow too, on the body its beats name
+    game.player.mode = .attack;
+    game.player.move = .light1;
+    for (0..game.player.spec().total()) |tick| {
+        game.player.mode_ticks = @intCast(tick);
+        const figure = player_look.sprite_at(&game.player, 0);
+        const seen = fight.seen(&game, .{ figure.x - 100, figure.y - 80 }, .{ 320, 180 });
+        var buffers: Sorted.Buffers(max_sprites, 0) = .{};
+        var sorted = buffers.sorted();
+        add(&sorted, seen, figure, 100);
+        try t.expect(sorted.n > 20);
+    }
+    game.player.mode = .roll;
+    const figure = player_look.sprite_at(&game.player, 0);
+    try t.expect(!shown(fight.seen(&game, .{ figure.x - 100, figure.y - 80 }, .{ 320, 180 })));
+}

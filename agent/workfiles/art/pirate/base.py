@@ -133,7 +133,7 @@ def front(f, level, hatname, q):                    # the whole man, facing us o
         late_ = [limb(i) for i in (0, 1) if loose_(q.arms[i])]
         out_ = {**out_, **move(ink(torso), x, 0)}
         [lay(out_, move(ink(a), x, 0)) for a in late_] if q.dive else None
-        head = {}; [lay(head, move(piece(P[n]), hx, hy)) for n in ('face', 'hair', 'tail')]; lay(out_, move(head, x, 0)); crown(out_, f, level, hatname, q, hx + x, hy, breath)
+        head = {}; [lay(head, move(piece(P[n]), hx, hy)) for n in ('face', 'hair', 'tail')]; head = move(head, x, 0); lay(out_, head); crown(out_, f, level, hatname, q, hx + x, hy, breath, bare=head)
         [lay(out_, move(ink(a), x, 0)) for a in late_] if not q.dive else None
         return sound(tidy(clean(ink(out_))))
     if q.bow:
@@ -170,13 +170,13 @@ def whole(px):                                      # what hangs on nothing goes
             x, y = todo.pop(); new = {(x + a, y + b) for a, b in N4} & left; left -= new; got |= new; todo += new
         best = max(best, got, key=len)
     return {p: c for p, c in px.items() if p in best}
-def crown(out_, f, level, hatname, q, hx, hy, breath, hair=True):      # plaits and hat, each late in its own way; the hat may tilt
+def crown(out_, f, level, hatname, q, hx, hy, breath, hair=True, bare=()):      # plaits and hat, each late in its own way; the hat may tilt
     top, tails, hair_ = hat(hatname, level, f); hair_ = move(hair_, hx, hy); own = {}
     def hang(px, d):                                # a plait never reaches into the ground: it folds under its top, the bead stays
         a = min(y for _, y in px); n = max(round(q.curl), max(y for _, y in px) + hy + 2); return swing(px if n < 1 else {(x, y if y < a + 2 else y - n): c for (x, y), c in px.items() if y < a + 2 or y >= a + 2 + n}, d)
     pl = [move(hang(p, d), hx, hy) for p, d in zip(plaits(level, f) if hair else [], q.plait)]; pl = [{p: 'w' if c == 'u' else c for p, c in t.items()} for t in pl] if q.skirt else pl; tl = [move(swing(t, q.plait[1] * 1.4), hx, hy) for t in tails]; top = {(x + hx + round(q.hat[0]), y + hy + round(q.hat[1] + x * q.tilt)): c for (x, y), c in top.items()}
-    for (x, y), c in list(out_.items()):            # a hat that floats bares no skin: hair in its shade
-        if hatname and c in 'ou' and f == 'down' and y <= hy - 14: out_[x, y] = 'n'
+    for x, y in bare:                               # a hat that floats bares no skin: hair in its shade
+        if hatname and out_[x, y] in 'ou' and y <= hy - 14: out_[x, y] = 'n'
     for px in (pl + tl + [hair_, top] if f == 'down' else pl + [hair_, top] + tl): lay(out_, px); own.update(px)
     for (x, y) in own:
         if out_.get((x, y), 'k') != 'k': [out_.setdefault((x + a, y + b), 'k') for a, b in N4]

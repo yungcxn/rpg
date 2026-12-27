@@ -1,5 +1,6 @@
 //! the ground a frame of his is drawn on, each px by what is there: grass, bare earth, water
 
+const std = @import("std");
 const palette = @import("palette");
 const layout = @import("engine:shader/layout.zig");
 const Game = @import("../../../Game.zig");
@@ -10,6 +11,9 @@ const Weave = @import("../../../art/form/pirate/flag/Cloth/Weave.zig");
 const Color = palette.Color;
 
 const Ground = @This();
+
+/// the most runs his things shade of it a frame
+pub const max_shades = 900;
 
 wet: Wet,
 /// some of what is seen is water, is bare earth: else no px asks
@@ -44,7 +48,7 @@ pub fn is_wet(ground: Ground, at: [2]f64) bool {
 const Part = enum {
     /// torn out of the ground, lying on it: water has none of it
     earth,
-    /// it lies on water too, blue there
+    /// its green is the shade of whatever is there, water too
     shade,
     /// in the colors of its own place; no earth is thrown up out of water
     stands,
@@ -108,13 +112,16 @@ fn Pen(comptime Inner: type) type {
             const is_turf = !on.is_weed and (color == .lime or color == .green);
             const keeps_color = switch (on.part) {
                 .earth => !is_turf and !on.ground.has_water,
-                .shade => !is_turf,
+                .shade => keeps: {
+                    if (color == .green) return on.pen.shade(x, y);
+                    break :keeps !is_turf;
+                },
                 .stands => true,
             };
             const is_lawn = !on.ground.has_water and !on.ground.has_bare;
             if (keeps_color or is_lawn) return on.pen.put(x, y, color);
             if (on.ground.is_wet(.{ x, y })) {
-                // the grass in its shade is green, water in its own is blue
+                // lit blades: on water its own shade
                 if (on.part == .shade) on.pen.put(x, y, .blue);
                 return;
             }
@@ -125,6 +132,22 @@ fn Pen(comptime Inner: type) type {
         /// as Weave.put_row asks: tile by tile where some of it is turf
         pub fn put_row(on: Self, given: [2]i32, mask: u64, row: *const [Weave.word]u8) void {
             const at = [2]i32{ given[0], given[1] + Weave.px_of(on.down) };
+            if (on.part == .shade) {
+                const dark = bits(row, .green) & mask;
+                on.shade_row(at, dark);
+                const rest = mask & ~dark;
+                if (rest != 0) on.put_seen(at, rest, row);
+            } else on.put_seen(at, mask, row);
+        }
+
+        fn shade_row(on: Self, at: [2]i32, mask: u64) void {
+            if (comptime std.meta.hasMethod(Inner, "shade_row")) return on.pen.shade_row(at, mask);
+            var left = mask;
+            while (left != 0) : (left &= left - 1)
+                on.pen.shade(@floatFromInt(at[0] + @as(i32, @ctz(left))), @floatFromInt(at[1]));
+        }
+
+        fn put_seen(on: Self, at: [2]i32, mask: u64, row: *const [Weave.word]u8) void {
             const is_lawn = !on.ground.has_water and !on.ground.has_bare;
             if (on.part == .stands or is_lawn) return Weave.put_row(on.pen, at, mask, row);
             const green = (bits(row, .lime) | bits(row, .green)) & mask;
@@ -163,6 +186,13 @@ fn Pen(comptime Inner: type) type {
         pub fn in_light(on: Self, burning: []const Color) Self {
             var out = on;
             out.pen = on.pen.in_light(burning);
+            return out;
+        }
+
+        /// cyborg_ink.in_shade asks: what it draws green is a shade from now on
+        pub fn shades(on: Self) Self {
+            var out = on;
+            out.part = .shade;
             return out;
         }
 

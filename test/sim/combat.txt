@@ -5,7 +5,7 @@ step 1
 expect mode=attack move=light1 stamina=20.0
 step 9
 tap attack
-step 3
+step 8
 expect mode=attack move=light2 stamina=15.0
 step 200
 # holding the heavy key past its wind up charges; let go: the heavy, held long: charged
@@ -17,15 +17,15 @@ step 1
 expect move=heavy
 step 200
 hold heavy
-step 60
+step 66
 release
 step 1
 expect move=charged
 step 200
-# the heavy key swings heavy at once
+# the heavy key swings heavy at once, the bright one: three strokes of the stone whetted it
 tap heavy
 step 1
-expect mode=attack move=heavy
+expect mode=attack move=arm_heavy1
 step 200
 # a light attack at the end of a roll is a roll attack
 tap roll

@@ -255,11 +255,9 @@ test "Ring True's stagger: plain kinds out of a free or attacking stance, chasin
         game.player.place(fixed.from_px(.{ home[0] - 200, home[1] - 140 }));
         game.mobs.state[0] = state;
         game.mobs.timer[0] = 5;
-        const row = game.mobs.row(0);
-        const plain = row.blast == null and row.beam == null and row.decoy == null and
-            !row.winding;
+        const plain = !game.mobs.rooted(0);
         const free = switch (state) {
-            .patrol, .alert, .chase, .windup, .lunge, .recover => true,
+            .patrol, .alert, .chase, .brace, .windup, .lunge, .recover => true,
             else => false,
         };
         const middle = game.mobs.middle(0);

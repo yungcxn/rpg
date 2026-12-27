@@ -102,7 +102,7 @@ test "who only stands at the rim is let be" {
 }
 
 test "a big one struck is bitten in the leg and turns to the wolf, it never leaves the ground" {
-    var game = facing(2, 34, .banger, 150);
+    var game = facing(2, 34, test_util.big, 150);
     const ring = &game.runs.ring;
     game.step(test_util.press(.attack));
     var turned = false;
@@ -192,7 +192,7 @@ test "he runs on the ring by stages, herds who is in it and breaks out through i
 }
 
 test "from the second stage on his way out breaks a small one, not a big one" {
-    for ([_]entity_mob.Kind{ .grazer, .banger }) |kind| {
+    for ([_]entity_mob.Kind{ .grazer, test_util.big }) |kind| {
         var game = facing(3, 60, kind, 100);
         for (0..90) |_| game.step(test_util.press(.heavy));
         const scene = game.make_scene();

@@ -107,6 +107,9 @@ cyborg arm and heavies (page cyborg-ideas, the user 2026-12-22 took the wheel an
 - the magnet (scrap clings to the arm): flesh mobs give none.
 - the charged lance half again as long: today's move, only longer. the dragged blade: near Reach's
   held run. the ghosts that cut along: became the card Hitpast.
+cyborg body passives (page cyborg-passives, the user 2026-12-27: "i wanted only the rockets"): Full
+  Steam (runs small foes over), Fuel (a kill gives time back), Backfire (a dash throws back who
+  follows), The Valve (dry stamina blows the space clear); exhausts as puffs a step, as flames.
 cyborg arsenal (page cyborg-arsenal, the user 2026-12-22): rockets as firework wheel, stuck fuses,
   out of the arm; saber heavies match, one breath, stored cuts, loose smear, wrist saw, behind you,
   key, left in it ("dont really fit"); not named, so not picked: war fan, bolt runner, runaway
@@ -197,6 +200,17 @@ dragon weapons, round 2 (page dragon-weapons-2, the user 2026-12-26; in full: gi
   ("horrible"); shovels, velvet, struck wood, runner, rival; the pack, the sickle; the ice is mine,
   it grows on in them, frozen fall, hair ice; the mower, loose quills but for its wings; left
   inside, from one to the next. Code: workfiles/art/dragon/weapons/.
+dragon weapons, rounds 3 and 4 (page dragon-weapons-4, the user 2026-12-27; in full: git show
+  24f13fc7:agent/plans/form-dragon.txt): bones in the fire, smoke and ember; the black fire on horns
+  or in the seams; the ground breaks, the crown; the crag, under the grass; the mane whole (the ring
+  closes, my skin went on, hot and black); the furnace door, low over them; antlers along the neck,
+  lyre. Code: git show 24f13fc7, workfiles/art/dragon/weapons/.
+dragon bodies, the night round (page dragon-night, the user 2026-12-27): night cat (a panther with
+  rosettes and plates), lantern (light through a thin skin), out of his skin (black shed from
+  white), snow leopard, gills (an axolotl), petals (a mantis in a flower): "conceptwise not what i
+  liked"; manta (his flank is the wing), raven (feathers); night sky as a body (four wings), its
+  glitter stays; the violet wyvern as it was: forearm too long, "a bit boring". Code: git log on
+  workfiles/art/dragon/night/.
 weapon remaster (pages weapons-four and weapons-rest, the user 2026-12-25 and 12-26; in full: git
   show a229d084:agent/plans/weapons.txt): Hedgecutter laid hedge, bent cane; Bridgebreaker lever,
   the wall that blocks; Moon Sword pond, waxing, the slab and the pull as sounds; Dreck strings,
@@ -213,3 +227,8 @@ gargoyle's fights (page gargoyle-fights, the user 2026-12-26: "lets use c"): a t
 alien's ring, change and Red Arms' voice (page alien-star-ring, the user 2026-12-26: "1A, 2B, 3C"):
   ring b held star, c the gap; change a the night in him, c star glass; voice a sinew and ember, b
   kiln and clinker. Code: workfiles/art/alien/morph.py, scratch/alien/sound/voice.
+where the forms' skills grow (page forms-tree, the user 2026-12-27: "for now A", longer boughs),
+  both kept for the tree's redo (open.json tree-redo): b each form a tree of its own beside the
+  great one, the cyborg's half wood, half iron; c under the ground, each root in the grip of
+  something buried, his a giant iron arm. Pictures: picks/tree-forms-*; models:
+  workfiles/blender/cyborg/tree_ideas.

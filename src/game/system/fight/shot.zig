@@ -43,7 +43,7 @@ pub fn step(scene: Scene) void {
 
     if (scene.tick % 2 == 0) for (0..shots.n) |i| {
         const spec = Shots.specs.getPtrConst(shots.kind[i]);
-        if (spec.cloud or shots.lodged(i)) continue;
+        if (shots.lodged(i)) continue;
         const parts = scene.parts;
         const speed = Shots.speed_at(spec, shots.age[i]);
         const along = fixed.px_float(fixed.scale(shots.dir[i], speed)) *
@@ -117,10 +117,6 @@ fn strike(scene: Scene, i: usize) Stop {
     const shots = scene.shots;
     const spec = Shots.specs.getPtrConst(shots.kind[i]);
     const bounds = shots.box(i);
-    if (spec.cloud) {
-        settle(scene, i, spec);
-        return .flying;
-    }
     if (spec.blast) {
         if (shots.age[i] + 1 >= spec.speeds.len) return .body;
         if (walled(scene, i)) return .wall;
@@ -159,7 +155,7 @@ fn strike(scene: Scene, i: usize) Stop {
                     spec.hit.?,
                 );
                 if (spec.shove > 0) scene.mobs.pull(mob, from, -spec.shove);
-                _ = inflict(scene, mob, spec);
+                inflict(scene, mob, spec);
                 shots.struck[i].set(mob);
                 break :blk .body;
             },
@@ -228,28 +224,12 @@ fn strike_player(scene: Scene, i: usize, spec: *const Shots.Spec) bool {
     return true;
 }
 
-/// whether the mob took the status (an immune one does not)
-fn inflict(scene: Scene, mob: usize, spec: *const Shots.Spec) bool {
-    const status = spec.status orelse return false;
-    if (!scene.mobs.alive(mob)) return false;
+fn inflict(scene: Scene, mob: usize, spec: *const Shots.Spec) void {
+    const status = spec.status orelse return;
+    if (!scene.mobs.alive(mob)) return;
     const most = Status.max_of(scene.mobs.kind[mob], status.kind, status.max);
     const ticks = Status.lasts(scene.mobs.kind[mob], status.kind, status.ticks);
     scene.statuses.add(.mob(mob), status.kind, ticks, most);
-    return most > 0;
-}
-
-// a cloud over mobs: each takes its status once, heard as it settles; the dummy and
-// objects are passed by
-fn settle(scene: Scene, i: usize, spec: *const Shots.Spec) void {
-    const shots = scene.shots;
-    const area = shots.box(i);
-    for (0..scene.mobs.n) |mob| {
-        if (shots.struck[i].isSet(mob) or !scene.mobs.alive(mob)) continue;
-        if (!fixed.overlaps(area, scene.mobs.body_of(mob))) continue;
-        shots.struck[i].set(mob);
-        if (!inflict(scene, mob, spec)) continue;
-        if (spec.hit) |sound| scene.play_at(sound, scene.mobs.middle(mob)[0]);
-    }
 }
 
 /// the first body in `area` the shot has not hit yet: the dummy, a mob, a standing object

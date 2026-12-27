@@ -108,7 +108,7 @@ pub fn take(scene: Scene, harm: u16, from: @Vector(2, i32)) void {
     const taken = if (player.form == .vampire) player.blood.soak(blow) else blow;
     vitals.health = health.hit(vitals.health, taken).left;
     vitals.hurt_cool = health.hurt_ticks;
-    scene.edge.hurt();
+    player.edge.hurt();
     player.arms.charge = 0;
     player.beast.struck();
     const kit = scene.kit();

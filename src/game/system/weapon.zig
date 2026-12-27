@@ -34,9 +34,9 @@ const half_tile = layout.tile_px / 2;
 // misspelled hook is a pub fn nothing names, the dead gate fails it)
 pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .hedgecutter = @import("weapon/Hedgecutter.zig"),
-    .bridgebreaker = @import("weapon/bridgebreaker.zig"),
+    .bridgebreaker = @import("weapon/Bridgebreaker.zig"),
     .glowy = @import("weapon/Glowy.zig"),
-    .moon = @import("weapon/moon.zig"),
+    .moon = @import("weapon/Moon.zig"),
     .fallow = @import("weapon/fallow.zig"),
     .dreck = @import("weapon/Dreck.zig"),
     .reach = @import("weapon/Reach.zig"),
@@ -183,7 +183,7 @@ fn strike(runs: *Runs, hooks: Context, box: [4]i32) void {
     // an arm's own table holds its levels' damage
     const by_table = class.by_weapon.getPtrConst(weapon).keys != null;
     const gain = if (by_table) 0 else scene.skilltree.blade_gain(weapon);
-    const honed = combat.leveled(spec.damage, gain) + scene.edge.bonus(weapon);
+    const dealt = combat.leveled(spec.damage, gain);
     if (!scene.swing.kicked) {
         scene.swing.kicked = true;
         system_fx_particle.graze(scene, box);
@@ -203,7 +203,7 @@ fn strike(runs: *Runs, hooks: Context, box: [4]i32) void {
             .down, .up => if (scene.dummy.hits % 2 == 0) -1 else 1,
         };
         const from = scene.player.feet_middle();
-        const damage = bite(runs, hooks, weapon, honed, null, from).damage;
+        const damage = bite(runs, hooks, weapon, dealt, null, from).damage;
         fight_hit.hit_dummy(scene, side, damage, combat.weight(scene.player.move));
         const dummy = game_overworld.built.dummy;
         system_fx_particle.blade_hit(scene, Dummy.hit_point(dummy), Dummy.ground(dummy), from);
@@ -212,7 +212,7 @@ fn strike(runs: *Runs, hooks: Context, box: [4]i32) void {
     var met = scene.mobs.meet(box, .body, &scene.swing.mobs);
     while (met.next()) |i| {
         const from = scene.player.feet_middle();
-        const base = honed + class.by_weapon.getPtrConst(weapon).mob_bonus;
+        const base = dealt + class.by_weapon.getPtrConst(weapon).mob_bonus;
         const bitten = bite(runs, hooks, weapon, base, i, from);
         const breaks = fight_hit.breaks_guard(weapon, scene.player.move, scene.mobs.state[i]);
         const poise = fight_hit.guard_break(scene, i, breaks, spec.poise);
@@ -246,7 +246,6 @@ fn strike(runs: *Runs, hooks: Context, box: [4]i32) void {
     }
     const first_landed = !had and (scene.swing.landed or scene.swing.mobs.count() != 0);
     if (first_landed) {
-        scene.edge.landed(weapon, scene.player.move);
         switch (weapon) {
             inline else => |held| if (comptime has(held, "landed"))
                 @field(runs, @tagName(held)).landed(hooks, box),

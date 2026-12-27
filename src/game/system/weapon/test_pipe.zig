@@ -14,7 +14,7 @@ const t = std.testing;
 fn facing_foe(level: u2, px: i32, big: bool) Game {
     var game: Game = Game.init();
     _ = test_util.mob_target(&game, 40);
-    game.mobs.kind[0] = kind_of(&game, big);
+    test_util.become(&game, 0, kind_of(&game, big));
     game.skilltree.arms_undrawn = true;
     game.skilltree.arms.set(.pipe, level);
     game.player.form = .cyborg;
@@ -27,7 +27,7 @@ fn facing_foe(level: u2, px: i32, big: bool) Game {
 }
 
 fn kind_of(game: *const Game, big: bool) @TypeOf(game.mobs.kind[0]) {
-    return if (big) .banger else .grazer;
+    return if (big) test_util.big else .grazer;
 }
 
 fn run(game: *Game, keys: input_control.Actions, ticks: usize) void {
@@ -121,7 +121,7 @@ fn facing_row(level: u2, far: []const i32, big: bool) Game {
     var game = facing_foe(level, far[0], big);
     game.mobs.n = @intCast(far.len);
     for (far, 0..) |px, i| {
-        game.mobs.kind[i] = game.mobs.kind[0];
+        test_util.become(&game, i, game.mobs.kind[0]);
         game.mobs.pos[i] = game.mobs.pos[0] + fixed.from_px(.{ px - far[0], 0 });
         game.mobs.hp[i] = 10_000;
     }

@@ -25,3 +25,6 @@ kb/design/ui.txt.
 2026-12-08 mixed "the tree is better - review done"; later a full redo asked: "we only turn in
   circles with my issues on this"
 2026-12-19 yes Ebur's twig: "arrow head hung down"
+2026-12-27 yes for now the forms' boughs grow longer in the one tree (page forms-tree: a longer
+  boughs, b his own tree, c roots under the ground, my pick c): "for now A as a tree revamp is
+  planned for the future in another full job"

@@ -41,10 +41,6 @@ const player_look = @import("../../player/look.zig");
 
 const ShotLight = struct { radius: f32, color: u32 };
 const shot_lights = std.EnumArray(Shots.Kind, ShotLight).init(.{
-    .moon = .{ .radius = 18, .color = 0xc8e0ff },
-    .mist_thin = .{ .radius = 0, .color = 0 },
-    .mist = .{ .radius = 0, .color = 0 },
-    .wake = .{ .radius = 0, .color = 0 },
     .inferno = .{ .radius = 30, .color = 0xffa040 },
     .fire_ball = .{ .radius = 16, .color = 0xff9038 },
     // its lamp flies with it (the lamp's light, below)

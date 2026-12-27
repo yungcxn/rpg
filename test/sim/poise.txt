@@ -13,7 +13,7 @@ expect move=light1
 # light1 lands (a chip: the world holds, the mob goes on), light2 breaks the bar
 step 11
 tap attack
-step 5
+step 12
 expect move=light2
 step 20
 # a light press into the open mob is the riposte: untouchable, free

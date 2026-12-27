@@ -19,9 +19,9 @@ golden field_noon
 tap right
 step 1
 tap attack
-step 7
+step 11
 golden arc_swing_right
-step 5
+step 1
 tap attack
 step 7
 golden arc_back_right
@@ -58,9 +58,9 @@ clock 12
 tap down
 step 1
 tap attack
-step 7
+step 11
 golden arc_swing_down
-step 5
+step 1
 tap attack
 step 7
 golden arc_back_down
@@ -68,9 +68,9 @@ step 60
 tap up
 step 1
 tap attack
-step 7
+step 11
 golden arc_swing_up
-step 5
+step 1
 tap attack
 step 7
 golden arc_back_up

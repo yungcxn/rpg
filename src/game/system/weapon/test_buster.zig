@@ -173,7 +173,7 @@ test "buster: each shot leaves the muzzle, flies slow then fast, and is spent at
 test "buster: a stage's blows take its harm in all, a small and a big foe, the core first" {
     const harms = [_]u16{ 5, 10, 20, 30, 40, 60 };
     const many = [_]u8{ 1, 2, 2, 2, 3, 4 };
-    const kinds = [_]Kind{ .crab, .banger };
+    const kinds = [_]Kind{ .crab, test_util.big };
     for (kinds) |kind| for (dirs) |dir| for (harms, many, 0..) |harm, n, stage| {
         var game = armed(3, dir);
         test_wheel.placed(&game, kind, 1, .{.{ 60, 0 }});
@@ -224,7 +224,7 @@ test "buster: the full load goes through a small foe only if another stands behi
 
         // a big one stops it
         game = armed(3, dir);
-        test_wheel.placed(&game, .banger, 2, .{ .{ 50, 0 }, .{ 110, 0 } });
+        test_wheel.placed(&game, test_util.big, 2, .{ .{ 50, 0 }, .{ 110, 0 } });
         _ = shoots(&game, 5);
         wait(&game, .empty, 90);
         try t.expectEqual(@as(u16, 60), lost(&game, 0));
@@ -343,7 +343,7 @@ fn whole_harm(rings: usize) u16 {
 }
 
 test "buster: in the foe a hammer a ring, then the burst; left to itself as strong as its rings" {
-    for ([_]Kind{ .crab, .banger }) |kind| for (dirs) |dir| for (0..4) |rings| {
+    for ([_]Kind{ .crab, test_util.big }) |kind| for (dirs) |dir| for (0..4) |rings| {
         for ([_]bool{ false, true }) |struck| {
             if (struck and rings == 0 or !struck and rings == 3) continue;
             var game = armed(if (struck) @intCast(rings) else 3, dir);
@@ -363,7 +363,7 @@ test "buster: in the foe a hammer a ring, then the burst; left to itself as stro
 test "buster: a big foe is driven back a step by each hammer and never leaves the ground" {
     for (dirs) |dir| {
         var game = armed(3, dir);
-        test_wheel.placed(&game, .banger, 1, .{.{ 70, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 70, 0 }});
         const sphere = try beats(&game, 3);
         while (sphere.phase != .sticks) game.step(.empty);
         var was = game.mobs.pos[0];
@@ -706,7 +706,7 @@ test "buster: he walks on under a small shot, not under the full one; the shot k
 test "buster: a new heavy while the rings still slam: both spheres run to their burst" {
     for (levels) |level| {
         var game = armed(level, .right);
-        test_wheel.placed(&game, .banger, 1, .{.{ 60, 0 }});
+        test_wheel.placed(&game, test_util.big, 1, .{.{ 60, 0 }});
         const first = try beats(&game, level);
         while (first.phase != .sticks) game.step(.empty);
         const buster = &game.runs.buster;

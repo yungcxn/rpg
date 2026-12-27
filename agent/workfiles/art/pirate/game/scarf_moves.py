@@ -96,28 +96,30 @@ SCRIPT = dict(
     call=(REST, PASS, Key(3, 'both', 's', (7, 11, 4), 14, 8, -5, 4, 0, (0, 0, 2), (1, 0, 0), -1, 0), UP),
     order=(UP, Key(3, 'out', 's', (10, 14, 1), -16, 10, (-11, 11, 3), 3.5, 0, (0, 0, 1), (1, 0, 0), 0, 0, '', 1), Key(2, 'both', 's', (9, 23, 3), 12, -2, (-14, 20, 1), -2, 0, (0, -1, 0), (8, 6, 0), 3, 0, '', 1), key(UP, 5, 'both')),
     let=(UP, Key(2, 'out', 's', (9, 13, 2), 14, 4, (-9, 10, 3), 3, 0, (0, 0, 2), (3, 2, 0), 0, 0), Key(3, 'both', 's', (-4, 11, 4), 18, -10, -5, 2.5, 0, (0, 0, 1), (1, 0, 0), 0, 0), key(REST, 5)))
-# from behind the pole goes from hand to hand over his head: tipped across, the other hand takes it beside the hat. a blow goes past the hat, never out of it
-OVER = Key(2, 'both', 'o', (-13, 16, 1), 4, 44, (13, 14, 2), 1, 0, (-1, 0, 0), (2, 1, 0), 1, 1)
-BACK = Key(2, 'both', 'o', (-14, 15, 1), 4, -16, (12, 9, 2), 1.5, 0, (1, 0, 0), (3, 1, 0), 1, -1)
+# from behind too the pole goes from hand to hand before him: a moment it stands behind his hat, both hands on it. a blow goes past the hat, never out of it
+OVER = Key(2, 'both', 'o', (-5, 13, 7), 3, -3, -6, 1.5, 0, (0, 0, 1), (2, 1, 0), 1, 0)
+BACK = Key(2, 'both', 'o', (-9, 12, 5), 3, -3, -4, 1.5, 0, (0, 0, 1), (3, 1, 0), 1, 0)
+FORE = Key(3, 'both', 's', (6, 13, 7), 6, -6, -5, 1.5, 0, (0, 0, 1), (3, 1, 0), 1, 0)
 SPY = key(SEEK, 4, grip=(14, 13, 0), other=(-8, 15, 3))
 OWN = dict(down=dict(
     swing=(*SCRIPT['swing'][:6], Key(3, 'both', 's', (-5, 10, 6), 63, -10, -5, 1.5, -1, (-1, 0, 2), (2.5, 2, 2), 1, -1, '', 1), Key(1, 'both', 's', (-6, 10, 5), 31, -9, -5, 1.5, 0, (0, 0, 1), (2, 1, 1), 0, 0, '', 1), key(REST, 4)),
     tap=(*SCRIPT['tap'][:4], *(key(k, k.n, k.how, other=o) for k, o in zip(SCRIPT['tap'][4:6], ((-14, 8, -4), (-15, 9, -6)))), *SCRIPT['tap'][6:])), up=dict(
     stab=(REST, OVER, Key(3, 'both', 's', (15, 8, -5), 82, 14, (-13, 9, 2), 3, 1, (-2, 0, -3), (1, 0, 0), -1, 1, tilt=-.04), Key(1, 'both', 's', (15, 7, -7), 84, 14, (-13, 10, 3), 3.5, 1, (-2, 0, -4), (0, 0, 0), -1, 1, tilt=-.04),
         Key(3, 'line', 's', (13, 14, 12), 72, 3, (-15, 8, -9), 1, 0, (-3, 0, 5), (7, 6, 0), 3, -1, 's', 2, 1, -.08), Key(2, 'out', 's', (13, 15, 14), 72, 2, (-16, 9, -10), 1, 0, (-3, 0, 6), (8, 6, 0), 3, -1, 's', 2, 1, -.08),
-        Key(3, 'both', 's', (13, 17, 4), 20, -34, (-13, 15, 1), 1.5, 0, (-1, 0, 2), (4, 2, 0), 1, 0, '', 1), key(BACK, 2), key(REST, 3)),
+        key(FORE, 3, open=1), key(BACK, 2), key(REST, 3)),
     swing=(REST, OVER, Key(3, 'both', 's', (12, 17, -1), -20, 24, (-12, 10, 2), 2.5, 1, (0, 0, -2), (1, 0, 0), 0, 1), COCK,
         Key(4, 'line', 's', (13, 17, 7), 62, -14, (-14, 11, -4), 1, -1, (-2, 0, 4), (6, 5, 1.5), 3, -2, 'o', 2, 1), Key(2, 'out', 's', (11, 19, 9), 58, -46, (-14, 14, -2), 1.5, -2, (-2, 0, 5), (5, 4, 2), 2, -3, 'o', 2, 1, -.04),
-        Key(2, 'both', 's', (11, 19, 5), 20, -50, (-14, 15, 1), 1.5, -1, (-1, 0, 2), (3, 2, 2), 1, -2, '', 1), key(BACK, 2), key(REST, 4)),
+        key(FORE, 2, open=1), key(BACK, 2), key(REST, 4)),
     glass=(REST, OVER, SPY),
     tap=(REST, OVER, Key(3, 'both', 's', (15, 14, -2), -28, 12, (-12, 9, 4), 3.5, 1, (1, 0, -2), (0, 0, 0), -1, 1), Key(5, 'out', 's', (12, 22, 1), 2, 2, (-14, 11, 1), -1, 0, (0, 0, 0), (4, 3, 0), 2, 0, '', 1),
-        Key(3, 'line', 's', (13, 11, 9), 84, 8, (-15, 9, -5), .5, 1, (-1, 0, 2), (5, 4, -2), 2, 1, 's', 1), Key(5, 'out', 's', (13, 11, 11), 86, 6, (-15, 10, -6), 0, 1, (-1, 0, 3), (4, 2, -2), 1, 1, 's', 1), Key(2, 'both', 's', (12, 17, 4), 16, -36, (-13, 15, 1), 1.5, 0, (0, 0, 1), (2, 1, 0), 0, 0), key(BACK, 1), key(REST, 3)),
+        Key(3, 'line', 's', (13, 11, 9), 84, 8, (-15, 9, -5), .5, 1, (-1, 0, 2), (5, 4, -2), 2, 1, 's', 1), Key(5, 'out', 's', (13, 11, 11), 86, 6, (-15, 10, -6), 0, 1, (-1, 0, 3), (4, 2, -2), 1, 1, 's', 1), key(FORE, 2), key(BACK, 1), key(REST, 3)),
     glass_let=(SPY, key(SCRIPT['glass_let'][1], 3, grip=(13, 15, -1)), key(COCK, 4, 'both')), order=(UP, Key(3, 'out', 's', (13, 16, 1), -16, 8, (-12, 11, 3), 2.2, 0, (0, 0, 1), (1, 0, 0), 0, 0, '', 1), Key(2, 'both', 's', (11, 23, 3), 12, -2, (-14, 20, 1), -2, 0, (0, 0, 0), (8, 6, 0), 3, 0, '', 1), key(UP, 5, 'both')),
     call=(REST, OVER, Key(3, 'both', 's', (12, 13, 3), 14, 10, (-13, 9, 3), 4, 0, (0, 0, 2), (1, 0, 0), -1, 0), UP),
-    let=(UP, Key(2, 'out', 's', (12, 17, 2), 14, -34, (-13, 15, 1), 3, 0, (0, 0, 2), (3, 2, 0), 0, 0), key(BACK, 3, sink=2.5), key(REST, 5))))
+    let=(UP, key(FORE, 2, 'both', sink=3), key(BACK, 3, sink=2.5), key(REST, 5))))
 STEER = dict(steer=UP, steer_ahead=key(UP, 4, grip=(8, 18, 7), tip=24, side=0, other=(-14, 16, 5), sink=1.5, head=(0, 1, 7), coat=(6, 5, 0), step='s', short=1), steer_back=key(UP, 4, grip=(11, 20, -3), tip=-18, side=4, other=(-13, 9, 4), sink=1.5, head=(0, 0, -5), coat=(2, 0, 0), fling=-1, open=0),
     steer_left=key(UP, 4, grip=(6, 20, 1), tip=0, side=-28, other=(-16, 12, 0), sink=.5, x=-2, head=(-2, 0, 0), coat=(4, 2, 3), sway=-2, fling=0, tilt=-.05), steer_right=key(UP, 4, grip=(12, 18, 1), tip=0, side=28, other=(-12, 18, 1), sink=.5, x=2, head=(2, 0, 0), coat=(4, 2, -3), sway=2, fling=0, tilt=.05))
-STEER_UP = dict(steer_left=key(STEER['steer_left'], 4, grip=(12, 20, 1)))      # from behind his fist stays beside the hat
+STEER_UP = dict(steer_left=key(STEER['steer_left'], 4, grip=(12, 20, 1)),      # from behind his fist stays beside the hat; ahead he lies into it: low, pole and free hand out before him, the coat off his legs
+    steer_ahead=key(STEER['steer_ahead'], 4, grip=(12, 15, 9), tip=70, side=4, other=(-13, 14, 9), sink=3, head=(0, 1, 8), coat=(9, 9, 0), fling=3))
 def mix(a, b, t): return tuple(mix(p, q, t) for p, q in zip(a, b)) if isinstance(a, tuple) else a + (b - a) * t
 def second(k):                                      # where the second hand is: a spot, or on the pole
     if isinstance(k.other, tuple): return k.other

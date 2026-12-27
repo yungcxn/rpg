@@ -65,8 +65,9 @@ const Draw = struct {
     sprites: c.VkBuffer,
     sprites_offset: u64,
     instances: u32,
-    // the first instance that turns into shade and the one past the last, 0 and 0 without any
-    shades: [2]u32,
+    // the runs of what shades: on the ground, before what stands. of each the first instance and
+    // the one past the last, the same twice without any
+    shades: [2][2]u32,
     push: *const layout.Push,
     // the sheet and its material, and the bodies new in them this frame
     sheet: c.VkImage,
@@ -164,14 +165,17 @@ pub fn record_command_buffer(
     const scene_attachments = [_]c.VkRenderingAttachmentInfo{attachment(draw.gbuf.view, none)};
     begin(cmd, draw.art, &scene_attachments);
     bind(cmd, draw.scene, art_area);
-    const first = draw.shades[0];
-    if (first > 0) {
-        c.vkCmdDraw(cmd, 6, first, 0, 0);
+    var drawn: u32 = 0;
+    for (draw.shades) |run| {
+        const first, const past = run;
+        if (first == past) continue;
+        c.vkCmdDraw(cmd, 6, first - drawn, 0, drawn);
         c.vkCmdBindPipeline(cmd, c.VK_PIPELINE_BIND_POINT_GRAPHICS, draw.shade);
-        c.vkCmdDraw(cmd, 6, draw.shades[1] - first, 0, first);
+        c.vkCmdDraw(cmd, 6, past - first, 0, first);
         c.vkCmdBindPipeline(cmd, c.VK_PIPELINE_BIND_POINT_GRAPHICS, draw.scene);
+        drawn = first;
     }
-    c.vkCmdDraw(cmd, 6, draw.instances - first, 0, first);
+    c.vkCmdDraw(cmd, 6, draw.instances - drawn, 0, drawn);
     c.vkCmdEndRendering(cmd);
     stamp(cmd, draw, .scene);
 

@@ -60,6 +60,12 @@ pub fn arena(game: *Game, homes: []const [2]i32, kinds: []const entity_mob.Kind)
     game.mobs = .init(homes, kinds);
 }
 
+// mob `i` is a `kind` now, with the row of its own such a one keeps
+pub fn become(game: *Game, i: usize, kind: entity_mob.Kind) void {
+    game.mobs.kind[i] = kind;
+    game.mobs.join_tables(i);
+}
+
 // mob `i` stands still: a recover that never runs out
 pub fn still(game: *Game, i: usize) void {
     game.mobs.state[i] = .recover;
@@ -96,6 +102,8 @@ pub fn until_lunge(game: *Game) void {
     }
 }
 
+/// the big foe the weapons are tested on: what lifts, drags or throws stops at it
+pub const big: entity_mob.Kind = .ogre;
 pub const grazer = mob_kind.table.get(.grazer);
 
 pub const light1 = class.spec(.hedgecutter, .light1);

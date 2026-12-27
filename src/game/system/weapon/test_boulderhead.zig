@@ -146,7 +146,6 @@ test "boulderhead: the crack runs up to a wall's foot a step short of it, heaves
         .at = at,
         .way = .{ fixed.one, 0 },
         .damage = 10,
-        .gain = 0,
         .poise = 0,
         .struck = .empty,
         .level = 0,

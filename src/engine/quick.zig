@@ -62,9 +62,14 @@ pub fn log(x: f32) f32 {
 
 /// x from 0 on, to a power over 0
 pub fn pow(x: f32, power: f32) f32 {
+    return @floatCast(pow_wide(x, power));
+}
+
+/// the same of an f64: what it gives fits an f32's range
+pub fn pow_wide(x: f64, power: f64) f64 {
     std.debug.assert(x >= 0 and power > 0);
     if (x == 0) return 0;
-    return @floatCast(exp_wide(power * log_wide(x)));
+    return exp_wide(power * log_wide(x));
 }
 
 pub const Split = struct { times: u32, rest: u32 };

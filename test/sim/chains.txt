@@ -1,20 +1,20 @@
-# move sets (src/game/fight/combat.zig): each class's full light chain (sword 3, greatsword 2,
+# move sets (src/game/fight/combat.zig): each class's full light chain (sword 3, greatsword 3,
 # saber 4), back to the opener, then heavy, the second heavy, heavy again. each press lands
 # as its chain window opens
 pause
-# the rusty sword: swing, backhand, chop
+# the hedgecutter dull: hack, torn out, the draw cut
 tap attack
 step 1
 expect move=light1 weapon=hedgecutter
-step 11
+step 15
 tap attack
 step 1
 expect move=light2
-step 10
+step 9
 tap attack
 step 1
 expect move=light3
-step 15
+step 25
 tap attack
 step 1
 expect move=light1 stamina=4.0
@@ -22,41 +22,45 @@ step 200
 tap heavy
 step 1
 expect move=heavy
-step 24
+step 23
 tap heavy
 step 1
 expect move=heavy2
-step 23
+step 22
 tap heavy
 step 1
 expect move=heavy stamina=1.0
 step 200
-# the greatsword: sweep, backhand finisher
+# the greatsword: round, back, down on them; taken up it goes round again
 weapon bridgebreaker
 step 1
 tap attack
 step 1
 expect move=light1 weapon=bridgebreaker
-step 17
+step 22
 tap attack
 step 1
 expect move=light2
-step 20
+step 30
 tap attack
 step 1
-expect move=light1 stamina=0.0
+expect move=light3
+step 14
+tap attack
+step 1
+expect move=late_light stamina=0.0
 step 200
 tap heavy
 step 1
 expect move=heavy
-step 30
+step 38
 tap heavy
 step 1
 expect move=heavy2
-step 28
+step 46
 tap heavy
 step 1
-expect move=heavy
+expect move=heavy2
 step 200
 # the saber: swing, backhand, swing, stab
 weapon glowy

@@ -4,6 +4,7 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
 const palette = @import("palette");
+const Ground = @import("Ground.zig");
 const Sorted = @import("engine:Sorted.zig");
 const Dir = @import("engine:sheet/Strip.zig").Dir;
 const Game = @import("../../../Game.zig");
@@ -32,7 +33,7 @@ const test_util = @import("../../../system/test_util.zig");
 const test_wheel = @import("../../../system/weapon/test_wheel.zig");
 
 const t = std.testing;
-const Buffers = Sorted.Buffers(view_form_pirate_captain.max_sprites * 3, 0);
+const Buffers = Sorted.Buffers(view_form_pirate_captain.max_sprites * 3, Ground.max_shades);
 pub const now = 1000;
 const dirs = [_]Dir{ .right, .down, .left, .up };
 
@@ -72,7 +73,7 @@ pub fn before(game: *const Game, ahead: f32, right: f32) [2]f32 {
 pub fn stands(game: *Game, i: usize, kind: entity_mob.Kind, off: [2]f32) void {
     const at = beside(game, off);
     game.mobs.n = @intCast(@max(game.mobs.n, i + 1));
-    game.mobs.kind[i] = kind;
+    test_util.become(game, i, kind);
     game.mobs.hp[i] = 10_000;
     game.mobs.shield[i] = .{ .cracks = 3 };
     test_util.still(game, i);
@@ -240,6 +241,8 @@ const Drawn = struct {
     items: @FieldType(Sorted, "items"),
     // his own feet
     at: [2]f32,
+    // runs of the ground in shade
+    shades: usize,
 
     fn of(buffers: *Buffers, game: *const Game) Drawn {
         return seen_at(buffers, game, .{});
@@ -250,7 +253,7 @@ const Drawn = struct {
         var sorted = buffers.sorted();
         const cam = [2]f32{ at[0] - 213, at[1] - 120 };
         view_form_pirate_captain.add(&sorted, game, look, cam);
-        return .{ .items = buffers.items[0..sorted.n], .at = at };
+        return .{ .items = buffers.items[0..sorted.n], .at = at, .shades = sorted.n_ground };
     }
 
     // sprites within `px` of a place `off` his feet
@@ -459,7 +462,7 @@ test "captain drawn: an arm beats one down before him, holds one up behind him, 
     for ([_]Arms.Deed{ .lifts, .holds_up, .ties }) |deed| {
         var game = captain_of(3, .right);
         game.player.hats.set = .navy;
-        const kind: entity_mob.Kind = if (deed == .ties) .banger else .crab;
+        const kind: entity_mob.Kind = if (deed == .ties) test_util.big else .crab;
         stands(&game, 0, kind, .{ 60, 10 });
         holds(&game, 0, deed, beside(&game, .{ if (deed == .ties) 40 else 46, 12 }), 0);
         const own = &game.runs.captain.arms.list[0];
@@ -498,7 +501,7 @@ test "captain drawn: a ball's shade is there before it is seen, it falls over al
         try t.expectEqual(0, Drawn.of(&buffers, &game).items.len);
         game.tick = now + 11;
         const warns = Drawn.of(&buffers, &game);
-        try t.expect(warns.near(.{ 0, 12 }, 14) > 2);
+        try t.expect(warns.shades > 2);
         try t.expectEqual(0, warns.near(.{ 0, -20 }, 20));
         game.tick = ball.lands_at() - 5;
         // he stands under it: before him all the same
@@ -687,6 +690,7 @@ test "captain drawn: on sand torn turf and every shade are no green" {
         errdefer std.debug.print("P {t}\n", .{what});
         try t.expect(drawn.items.len > 3);
         try t.expectEqual(0, drawn.colored(&.{ .green, .lime }));
+        if (what == .arm) try t.expect(drawn.shades > 3);
     }
 }
 
@@ -708,7 +712,7 @@ pub fn middle_of(water: *const world_grid.Tiles.Solid) ![2]f32 {
     } else error.NoSuchWater;
 }
 
-test "captain drawn: on water no torn ground, no furrow, no earth; shade is blue, fire stays" {
+test "captain drawn: on water no torn ground, no furrow, no earth; shade and fire stay" {
     const grids = game_overworld.grids;
     for ([_]*const world_grid.Tiles.Solid{ &grids.shallow, &grids.water }) |water|
         try nothing_of_earth(try middle_of(water));
@@ -734,8 +738,9 @@ fn nothing_of_earth(at: [2]f32) !void {
     try t.expect(Drawn.of(&buffers, &game).items.len > 3);
     captain.* = .{ .awake = true };
     called(&game, 40);
-    const shade = Drawn.of(&buffers, &game);
-    try t.expectEqual(0, shade.colored(&.{ .green, .lime }));
+    const ship = Drawn.of(&buffers, &game);
+    try t.expectEqual(0, ship.colored(&.{ .green, .lime }));
+    try t.expect(ship.shades > 3);
     captain.* = .{ .awake = true };
     captain.guns.fire(now - 2 * 20, .{
         .from = .{ at[0], at[1] - 60 },
@@ -849,6 +854,6 @@ test "captain drawn: whole pictures stay as they were judged beside the strips" 
     }
     errdefer std.debug.print("P {any}\n", .{sums});
     try t.expectEqualSlices(u64, &.{
-        18042687176053441309, 3650710780527093342, 15695802957526684082, 9710688850339109895,
+        15436336364089846591, 8960728729934025798, 17895534622049520777, 2500298900735990382,
     }, &sums);
 }

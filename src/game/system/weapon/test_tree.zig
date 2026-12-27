@@ -124,8 +124,8 @@ test "far from it he fights with his claws, heavy tears another out; reset it is
 fn felled(game: *Game, load: u2, px: i32) void {
     game.player.beast.how.count = load;
     run(game, .heavy, 60);
-    const middle = game.mobs.middle(0) - game.mobs.pos[0];
-    game.mobs.pos[0] = game.runs.tree.stood.at + fixed.from_px(.{ px, 0 }) - middle;
+    const feet = game.mobs.feet(0) - game.mobs.pos[0];
+    game.mobs.pos[0] = game.runs.tree.stood.at + fixed.from_px(.{ px, 0 }) - feet;
     test_util.still(game, 0);
     game.step(test_util.press(.heavy));
     for (0..60) |_| {
@@ -160,7 +160,7 @@ test "a loaded tree crushes a small foe, a big one only lies stunned under it" {
     try t.expect(game.mobs.hp[0] <= 1);
 
     var tough = facing(3, 300);
-    tough.mobs.kind[0] = .banger;
+    test_util.become(&tough, 0, test_util.big);
     felled(&tough, 2, 30);
     try t.expect(tough.mobs.hp[0] > 800);
     try t.expect(tough.statuses.is_stunned(.mob(0)));

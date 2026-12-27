@@ -70,7 +70,7 @@ fn lift(game: *Game, i: usize, ticks: u16) void {
 }
 
 test "punch: a stage hits once more than its number and sends as many waves, more harm each" {
-    inline for (.{ .crab, .banger }) |kind| {
+    inline for (.{ .crab, test_util.big }) |kind| {
         var before: u32 = 0;
         for (0..load.stages + 1) |stage| {
             var game = start(3, &.{.{ .ahead = 24, .kind = kind }});
@@ -106,7 +106,7 @@ test "punch: a wave runs on and hits a crab the fist can not reach; a small foe 
 }
 
 test "punch: into a lifted weapon it takes a second a level and the blow never comes, else one" {
-    inline for (.{ .crab, .banger }) |kind| for (1..4) |level| {
+    inline for (.{ .crab, test_util.big }) |kind| for (1..4) |level| {
         var game = start(@intCast(level), &.{.{ .ahead = 24, .kind = kind }});
         game.mobs.hp[0] = 60000;
         const whole = game.vitals.health;
@@ -197,7 +197,7 @@ const Fight = enum { stands, falls, air, counter, early };
 
 fn fight(level: u2, stage: u3, how: Fight, heard: *Heard) void {
     var game = switch (how) {
-        .stands => start(level, &.{ .{ .ahead = 24, .kind = .banger }, .{ .ahead = 84 } }),
+        .stands => start(level, &.{ .{ .ahead = 24, .kind = test_util.big }, .{ .ahead = 84 } }),
         .falls, .counter, .early => start(level, &.{ .{ .ahead = 24 }, .{ .ahead = 56 } }),
         .air => start(level, &.{}),
     };
@@ -323,9 +323,8 @@ test "punch: the breath goes out after the counter, then it pants, its own blow 
         .cyborg_punch_gasp_3,  .cyborg_punch_hit2_3_b,    .cyborg_punch_pant_3,
         .cyborg_punch_flop_3,
     };
-    // the banger holds its hammer up through the blow: no flop then, nor does it lift it again
-    inline for (.{ .crab, .banger }) |kind| {
-        const behind: Foe = .{ .ahead = 56, .kind = .banger };
+    inline for (.{ .crab, .banger, test_util.big }) |kind| {
+        const behind: Foe = .{ .ahead = 56, .kind = test_util.big };
         var game = start(3, &.{ .{ .ahead = 24, .kind = kind }, behind });
         for (0..2) |i| game.mobs.hp[i] = 60000;
         lift(&game, 0, 18);
@@ -344,7 +343,7 @@ test "punch: the breath goes out after the counter, then it pants, its own blow 
         try t.expectEqual(stance.gut.dive * stance.frame_ticks, first[0]);
         try t.expectEqual(stance.gut.hit * stance.frame_ticks, first[1]);
         for (first[0..5], first[1..6]) |a, b| try t.expect(a < b);
-        try t.expect(if (kind == .crab) first[6] > first[4] else first[6] == 0);
+        try t.expect(first[6] > first[4]);
     }
 }
 

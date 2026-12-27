@@ -19,7 +19,7 @@ pub fn put(shade: *Shade, x: f64, y: f64, _: palette.Color) void {
 }
 
 pub fn lay(shade: *const Shade, on: anytype, at: [2]f64) void {
-    const pen = cyborg_ink.in_light(on, &.{});
+    const pen = cyborg_ink.in_shade(on);
     const x = number.half_even(at[0]);
     const y = number.half_even(at[1]);
     for ([4]f64{ 1, 0, 1, 3 }, 0..) |inset, row| {

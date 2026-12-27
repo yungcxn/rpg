@@ -302,14 +302,14 @@ test "heavier moves wind up and recover longer, hit harder and chip more poise" 
     }
 }
 
-test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one starts over" {
+test "light chains per class: Glowy 4, sword 3, Bridgebreaker 3, the last one starts over" {
     const t = std.testing;
     // 0: a cyborg arm, its chain is its own file's
     const want = std.enums.EnumArray(combat.Weapon, u8).initDefault(0, .{
         .hedgecutter = 3,
-        .bridgebreaker = 2,
+        .bridgebreaker = 3,
         .glowy = 4,
-        .moon = 2,
+        .moon = 3,
         .fallow = 3,
         .dreck = 4,
         .thunder = 3,
@@ -333,7 +333,9 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         if (count == 0) continue;
         try t.expectEqual(combat.lights[count - 1], last_light(weapon));
         for (combat.lights[0..count], 0..) |m, k| {
-            const next = if (k + 1 == count) combat.Move.light1 else combat.lights[k + 1];
+            // the Bridgebreaker lies there: taken up and round again is a blow of its own
+            const first: combat.Move = if (weapon == .bridgebreaker) .late_light else .light1;
+            const next = if (k + 1 == count) first else combat.lights[k + 1];
             try t.expectEqual(@as(?combat.Move, next), spec(weapon, m).chain);
             const about = by_weapon.get(weapon);
             const finale: ?combat.Move = if (k + 1 == count) about.finale else about.spell;
@@ -349,8 +351,12 @@ test "a heavy chains into the second heavy and back; the light key goes to the o
     for (std.enums.values(combat.Weapon)) |w| {
         if (is_scroll(w) or by_weapon.get(w).keys != null) continue;
         try std.testing.expectEqual(combat.Move.heavy2, spec(w, .heavy).chain_heavy);
-        try std.testing.expectEqual(combat.Move.heavy, spec(w, .heavy2).chain_heavy);
-        try std.testing.expectEqual(@as(?combat.Move, .light1), spec(w, .heavy2).chain);
+        // the Bridgebreaker goes on end over end, a light sweeps it out of its trench
+        const over = w == .bridgebreaker;
+        const heavy: combat.Move = if (over) .heavy2 else .heavy;
+        const light: combat.Move = if (over) .finisher else .light1;
+        try std.testing.expectEqual(heavy, spec(w, .heavy2).chain_heavy);
+        try std.testing.expectEqual(light, spec(w, .heavy2).chain);
     }
 }
 

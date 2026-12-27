@@ -20,7 +20,6 @@ else src/game/system/fight/mob_turn.zig 2
 else src/game/system/fx/particle_sound.zig 1
 else src/game/system/weapon/Dreck.zig 1
 else src/game/system/weapon/Glowy.zig 1
-else src/game/system/weapon/moon.zig 1
 else src/game/system/weapon/Reach.zig 3
 else src/game/system/weapon/Wellchain.zig 2
 else src/game/ui/controls_menu.zig 1

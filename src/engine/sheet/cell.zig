@@ -163,6 +163,18 @@ pub fn tinted(s: layout.Sprite, tint: u4) layout.Sprite {
     return out;
 }
 
+/// a still sprite of a light color: nothing of it is seen, all it covers of what is drawn before it
+/// lies in shade; it throws no shadow of its own
+pub fn shading(s: layout.Sprite) layout.Sprite {
+    var out = tinted(s, 1);
+    var whole: layout.Cell = @bitCast(s.cell);
+    std.debug.assert(whole.frames_minus1 == 0);
+    whole.shimmer = true;
+    whole.ticks = layout.mix_whole;
+    out.cell = @bitCast(whole);
+    return out;
+}
+
 pub fn hud(x: f32, y: f32, c: u32) layout.Sprite {
     return .{ .x = x, .y = y, .cell = c, .size = @bitCast(layout.Size{ .screen = true }) };
 }

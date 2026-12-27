@@ -412,7 +412,7 @@ test "cutlass: struck while the coin is up nothing is shot, every x stays, he pu
 
 test "cutlass: bones spend the x of who lives, a skull leaves it and he burns" {
     for (dirs) |dir| for (1..4) |level| for ([_]flip.Side{ .bones, .skull }) |side| {
-        for ([_]Kind{ .crab, .banger }) |kind| for ([_]f32{ 50, -50 }) |far| {
+        for ([_]Kind{ .crab, test_util.big }) |kind| for ([_]f32{ 50, -50 }) |far| {
             var game = duelist(@intCast(level), dir);
             stands(&game, kind, 1, .{.{ far, 0 }});
             marks_all(&game);
@@ -449,7 +449,7 @@ test "cutlass: nearest first from the hip, ahead and behind in turn out of the c
         var game = duelist(@intCast(level), dir);
         var off: [5][2]f32 = undefined;
         for (&off, one.off) |*at, far| at.* = .{ far, 0 };
-        stands(&game, .banger, 5, off);
+        stands(&game, test_util.big, 5, off);
         marks_all(&game);
         try thrown(&game, side);
         while (volley_of(&game).* == null) ticks(&game, .empty, 1);
@@ -509,14 +509,14 @@ test "cutlass: the empty pistols of the whirl fall to the side of the hand that 
 
 test "cutlass: a pair out of the coat has a hand for each side, a lone one that of its side" {
     var game = duelist(3, .right);
-    stands(&game, .banger, 2, .{ .{ 60, 0 }, .{ -60, 0 } });
+    stands(&game, test_util.big, 2, .{ .{ 60, 0 }, .{ -60, 0 } });
     marks_all(&game);
     try thrown(&game, .bones);
     while (game.runs.cutlass.fired_at[1] == null) ticks(&game, .empty, 1);
     const aims = game.runs.cutlass.aims;
     try t.expect(@abs(aims[1].?) < 45 and @abs(aims[0].?) > 135);
     game = duelist(1, .right);
-    stands(&game, .banger, 1, .{.{ -60, 0 }});
+    stands(&game, test_util.big, 1, .{.{ -60, 0 }});
     marks_all(&game);
     try thrown(&game, .bones);
     ticks(&game, .empty, 60);
@@ -573,7 +573,7 @@ test "cutlass: nobody marked: one honest ball, two on a skull, a part each, a wa
     for (dirs) |dir| for ([_]flip.Side{ .bones, .skull }) |side| for (0..2) |wall_| {
         const wall = wall_ == 1;
         var game = duelist(2, dir);
-        stands(&game, .banger, 1, .{.{ 80, 0 }});
+        stands(&game, test_util.big, 1, .{.{ 80, 0 }});
         if (wall) walled(&game, dir, 40);
         try thrown(&game, side);
         ticks(&game, .empty, 120);
@@ -603,7 +603,7 @@ test "cutlass: the dummy takes a light and the honest ball" {
 test "cutlass: from the thrown coin to the last ball no dash, before and after it one" {
     for ([_]u32{ 6, 12, 17, 30 }) |at| {
         var game = duelist(2, .right);
-        stands(&game, .banger, 2, .{ .{ 60, 0 }, .{ 80, 0 } });
+        stands(&game, test_util.big, 2, .{ .{ 60, 0 }, .{ 80, 0 } });
         marks_all(&game);
         try thrown(&game, .bones);
         try until(&game, .empty, .heavy, at);
@@ -634,7 +634,7 @@ test "cutlass: a blow in the volley hurts him and stops nothing, a grip only hol
     for (1..4) |level| for ([_]flip.Side{ .bones, .skull }) |side| for (0..2) |grips_| {
         const grips = grips_ == 1;
         var game = duelist(@intCast(level), .right);
-        stands(&game, .banger, 3, .{ .{ 60, 0 }, .{ 80, 0 }, .{ -60, 0 } });
+        stands(&game, test_util.big, 3, .{ .{ 60, 0 }, .{ 80, 0 }, .{ -60, 0 } });
         marks_all(&game);
         try thrown(&game, side);
         while (volley_of(&game).* == null) ticks(&game, .empty, 1);
@@ -671,7 +671,7 @@ test "cutlass: his time over and the change of hats wait for the blade, in every
         for ([_]flip.Side{ .bones, .skull }) |side| {
             var game = duelist(3, .right);
             game.skilltree.hats.set(.navy, 1);
-            stands(&game, .banger, 2, .{ .{ 60, 0 }, .{ -80, 0 } });
+            stands(&game, test_util.big, 2, .{ .{ 60, 0 }, .{ -80, 0 } });
             marks_all(&game);
             try thrown(&game, side);
             const from = game.tick;
@@ -779,7 +779,7 @@ test "cutlass: balls beat the banger's plates off it, off no other foe" {
 test "cutlass: under a skull the last small one goes into the one grave, a big one never" {
     for ([_]bool{ false, true }) |late| for (1..4) |level| {
         var game = duelist(@intCast(level), .right);
-        const foes = [_]Kind{ .crab, .crab, .banger };
+        const foes = [_]Kind{ .crab, .crab, test_util.big };
         const big = foes.len - 1;
         test_util.arena(&game, &@as([foes.len][2]i32, @splat(.{ 0, 0 })), &foes);
         for (0..foes.len, [_]f32{ 40, 70, 100 }) |i, off| {
@@ -813,11 +813,11 @@ test "cutlass: a big one that falls digs no grave and leaves it to the small one
     const Case = struct { side: flip.Side, near: Kind, late: bool, graves: usize };
     for ([_]Case{
         .{ .side = .bones, .near = .crab, .late = false, .graves = 0 },
-        .{ .side = .skull, .near = .banger, .late = false, .graves = 0 },
+        .{ .side = .skull, .near = test_util.big, .late = false, .graves = 0 },
         .{ .side = .skull, .near = .crab, .late = true, .graves = 1 },
     }) |case| {
         var game = duelist(3, .right);
-        test_util.arena(&game, &.{ .{ 0, 0 }, .{ 0, 0 } }, &.{ case.near, .banger });
+        test_util.arena(&game, &.{ .{ 0, 0 }, .{ 0, 0 } }, &.{ case.near, test_util.big });
         for (0..2, [_]f32{ 40, 70 }) |i, off| {
             test_util.still(&game, i);
             game.mobs.hp[i] = whole_hp;
@@ -855,7 +855,7 @@ test "cutlass: the grave shoves off who stands on its rim, a big one falls as it
     try t.expectEqual(before, [2]u32{ lost(&game, 1), lost(&game, 2) });
 
     game = duelist(3, .right);
-    stands(&game, .banger, 1, .{.{ 70, 0 }});
+    stands(&game, test_util.big, 1, .{.{ 70, 0 }});
     marks_all(&game);
     game.mobs.hp[0] = 5;
     game.mobs.shield[0].heat();
@@ -918,7 +918,7 @@ fn shot_down(side: flip.Side) !void {
         const out: f32 = @floatFromInt(30 + 8 * i);
         at.* = .{ if (i % 2 == 0) out else -out, 0 };
     }
-    stands(&game, .banger, 12, off);
+    stands(&game, test_util.big, 12, off);
     marks_all(&game);
     for (0..12) |i| game.runs.cutlass.brands.of[i].kept_at = game.tick;
     try thrown(&game, side);
@@ -996,7 +996,7 @@ fn mashed(random: std.Random, held: *Actions) Actions {
 
 test "cutlass: any keys, any foes: what must hold holds; restored it runs on the same" {
     var buf: [dump.size(Root)]u8 = undefined;
-    for ([_]Kind{ .crab, .banger, .grazer }) |kind| for (0..6) |seed| {
+    for ([_]Kind{ .crab, test_util.big, .grazer }) |kind| for (0..6) |seed| {
         var random = std.Random.DefaultPrng.init(seed);
         var held: Actions = .empty;
         var game = duelist(@intCast(1 + seed % 3), dirs[seed % 4]);

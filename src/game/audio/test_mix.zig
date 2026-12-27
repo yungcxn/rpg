@@ -49,7 +49,7 @@ test "the crab's sounds sit as loud as the mob sounds they stand in for" {
 // the bait under its drop
 test "the annoying sounds sit by the hits and the drop they echo" {
     try pinned(&.{
-        .{ .sound = .mob_clash, .like = .clank_heavy },
+        .{ .sound = .mob_clash, .like = .bridge_hits1_1, .over = -4 },
         .{ .sound = .bait_swat, .like = .bait_drop, .over = -3 },
     });
 }
@@ -288,12 +288,6 @@ test "Reach's smaller bells: a tap under the ring under the heavies' bell, by le
 // most: lu level 3 may ring over its base (Reach's dong: the user 2026-12-15, "a huge DONG")
 const LevelRow = struct { base: recipe.Id, layers: [3]?recipe.Id, most: f32 = 2 };
 const level_rows = [_]LevelRow{
-    .{ .base = .swing, .layers = .{ null, .hedge_wire_whine, .hedge_saw_rasp } },
-    .{ .base = .clank, .layers = .{ .hedge_hook_tear, .hedge_wire_twang, .hedge_saw_tear } },
-    .{ .base = .swing_bridgebreaker, .layers = .{ null, .bridge_truss_hoot, .bridge_span_groan } },
-    .{ .base = .clank_heavy, .layers = .{ .bridge_rivet, .bridge_truss_ring, .bridge_span_boom } },
-    .{ .base = .moon_swing, .layers = .{ null, .moon_mist_breath, .moon_shimmer } },
-    .{ .base = .moon_hit, .layers = .{ null, .moon_chime_2, .moon_chime_3 } },
     .{ .base = .fallow_reap, .layers = .{ null, .fallow_sap_fling, .fallow_glass_sing } },
     .{ .base = .fallow_hit, .layers = .{ null, .fallow_squirt, .fallow_glass_crack } },
     .{ .base = .dreck_shiv, .layers = .{ null, .dreck_hole_whistle, .dreck_rot_whistle } },
@@ -508,4 +502,64 @@ test "the coat's sounds: the fire by the roll and the old ignite, a new level ov
         .{ .sound = .level_up_4, .like = .level_up, .over = 3 },
         .{ .sound = .level_up_5, .like = .level_up, .over = 3 },
     });
+}
+
+// Swing, Swing, Fall: iron on a body over the air it came through, the fall no less, a heavy's no
+// less than that, and what he carried upright the greatest of all
+test "the bridge: its air, its blow, its fall, each greater, the carried one far over them" {
+    var bad = false;
+    for ([3][5]recipe.Id{
+        .{
+            .bridge_gives1_1, .bridge_hits1_1, .bridge_lands_1, .bridge_fells_1, .bridge_crashes_1,
+        },
+        .{
+            .bridge_gives1_2, .bridge_hits1_2, .bridge_lands_2, .bridge_fells_2, .bridge_crashes_2,
+        },
+        .{
+            .bridge_gives1_3, .bridge_hits1_3, .bridge_lands_3, .bridge_fells_3, .bridge_crashes_3,
+        },
+    }) |row| for (row[0..4], row[1..], [4]f32{ 2, -1.5, 0, 3 }) |less, more, by| {
+        const over = lufs_of(more) - lufs_of(less);
+        if (over > by) continue;
+        std.debug.print("{t}: {d:.1} lu over {t}\n", .{ more, over, less });
+        bad = true;
+    };
+    try std.testing.expect(!bad);
+}
+
+// a blow is as loud as it comes in: what rolls out after it would only thin it
+fn front_of(sound: recipe.Id) f32 {
+    const block = audio_synth.rate * 2 / 5;
+    const samples = audio_sfx.bank.decoded(sound);
+    const silence: [block]i16 = @splat(0);
+    var loudness: Meter.Loudness = .init(audio_synth.rate, 1);
+    loudness.add(samples[0..@min(samples.len, block)]);
+    loudness.add(silence[0..block -| samples.len]);
+    return loudness.integrated().?;
+}
+
+// Ebb and Flood: the air is the least, the stones it sends out carry the blow that meets nobody,
+// the wave's fall is the greatest; which stones a take got makes it no louder
+test "the moon: its air, its flood, its wave's fall, each greater, two takes alike" {
+    var bad = false;
+    for ([3][4]recipe.Id{
+        .{ .moon_turns_1, .moon_flood_1, .moon_breaks1_1, .moon_breaks4_1 },
+        .{ .moon_turns_2, .moon_flood_2, .moon_breaks1_2, .moon_breaks4_2 },
+        .{ .moon_turns_3, .moon_flood_3, .moon_breaks1_3, .moon_breaks4_3 },
+    }) |row| for (row[0..3], row[1..]) |less, more| {
+        const over = front_of(more) - front_of(less);
+        if (over > 1.5) continue;
+        std.debug.print("{t}: {d:.1} lu over {t}\n", .{ more, over, less });
+        bad = true;
+    };
+    for ([_][2]recipe.Id{
+        .{ .moon_struck_1, .moon_struck_1_b }, .{ .moon_struck_2, .moon_struck_2_b },
+        .{ .moon_struck_3, .moon_struck_3_b }, .{ .moon_flood_3, .moon_flood_3_b },
+    }) |takes| {
+        const apart = @abs(front_of(takes[0]) - front_of(takes[1]));
+        if (apart < 1) continue;
+        std.debug.print("{t}: {d:.1} lu off its other take\n", .{ takes[0], apart });
+        bad = true;
+    }
+    try std.testing.expect(!bad);
 }

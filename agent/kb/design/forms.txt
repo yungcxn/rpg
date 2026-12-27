@@ -152,9 +152,10 @@ design forms: the user's decisions on the forms (morphs)
     charges too); off the ground none of them begins. A pot in his hands ends a held move without
     a cut and drops a load.
   - rockets: a fin a press that hits, held one each half second; they fly at whoever is on the
-    screen, walls do not stop them. The level is the arm's in his hand, they have no node. They
-    wear a big foe's guard down but leave the last point to his own blow, never break its attack,
-    never pin a small one. A change back drops the fins.
+    screen, walls do not stop them. They are his one passive and go by his body's level: 1, 3, 5 at
+    body 1, 2, 3 (the user 2026-12-27; until the body's branch of the tree is in, by the arm's in
+    his hand). They wear a big foe's guard down but leave the last point to his own blow, never
+    break its attack, never pin a small one. A change back drops the fins.
   - buster: a load let go is never lost to a press, a dash or a hurt, it waits and goes off; a swap,
     a pot, a change back drop it. A missed beat sends the sphere creeping off with its rings; where
     it meets nothing it stands and bursts. His shots break no pots or bushes. By day his light
@@ -176,9 +177,16 @@ design forms: the user's decisions on the forms (morphs)
   today's body; 2 a square shoulder with one short exhaust, two glowing slots in the forearm, a
   brown coat lined red; 3 two exhausts, a fire behind bars in the chest, a jaw guard, the lens lit
   yellow, a black coat lined red. The levels are a branch of their own in the tree, apart from the
-  weapons' (the user 2026-12-26). Pictures: workfiles/art/picks/cyborg-body-*; all four sets and
+  weapons' (the user 2026-12-26). In the tree for now one long bough in the great tree, a twig for
+  the body and one an arm, 2 and 3 on each; so for every new form until the tree's redo (the user
+  2026-12-27). Pictures: workfiles/art/picks/cyborg-body-*; all four sets and
   their drawn parts: workfiles/art/cyborg/bodies/. Every strip, weapon, passive and tree node of
   his has to fit the level worn (job cyborg-form, cyborg-levels-*).
+  His exhausts breathe (the user 2026-12-27; picks/cyborg-breath-*): glowing motes drawn in, the
+  mouths light up, one long breath of soot, faster as he walks, at once as he dashes; one pipe at
+  body 2, two at 3. While he strikes he holds it, the mouths lit, and lets it out after (the
+  session: the pipes jump in a blow, the soot tore into blocks over the foes). Only a look. No
+  other passive comes with a body level.
 - vampire (2026-12-04/05): mist step take c (wide dark river, thin red ribbon, eyes); drain
   by hand, the latch drains nothing, costs mana; bat swarm; blood shield an ellipse around
   the body, green heart to red rim, airy and transparent; red eyes always, the far glow at
@@ -419,50 +427,60 @@ design forms: the user's decisions on the forms (morphs)
 - bodies by level (the user 2026-12-23): a face stays the same face through all three levels; every
   dragon has wings (wyverns too); a picked level look reaches the whole form: every strip, attacks,
   passives (new ones for the levels) and tree branches.
-- the dragon's levels (the user 2026-12-24, three pages): the current body goes, the sting with it;
-  new dragons from level 1 on, some armoured, some bare, some that play with fire. What stays: each
-  level adds a specialty, particles and details of its own. The dragon is the red wallow (the user
-  2026-12-25, page four), his levels are Fire Dust (page five): his red dust is as fine as flour
-  and burns. 1: the dust off his mane catches fire; 2: he breathes out a bank of dust, snaps his
-  teeth and the fire runs through it; 3: the whole storm burns, he stands black before it. Level 3
-  and all animations are settled. He grows up by level, told by build and not by size alone: 1 a
-  whelp, 2 half grown, 3 a young adult. His one small detail are glowing seams (page six): the fire
-  shows through cracks in his hide and swells when he uses it, more of them each level
-  (workfiles/art/dragon/free/firedust.py, the seams in detail.py).
-  His moves (page dragon-moves, 2026-12-25): stand, walk, run, brake, hit and worn out as shown
-  (free/gait.py, pictures picks/dragon-<move>-<facing>). His dodge is a small flight, no lunge and
-  no roll: a low glide a hand above the grass (page dragon-flight, b), 74, 90, 106 px in 56, 58,
-  62 ticks with the landing; the player's roll is 67 px in 27. Longer was too strong.
-  The dragon's weapons (the user 2026-12-26, three pages; what is still open and how it is drawn:
+- the dragon's body is open again (the user 2026-12-27: "i want a new one"): the red wallow with its
+  Fire Dust and glowing seams is out (free/firedust.py, detail.py; pictures picks/dragon-*). The new
+  one: black, black with a purple tint, white, or white with a pink tint; the sleek night dragon
+  class he loves (broad flat head, ear plates, big wings, a finned tail), but detailed and our own,
+  never a naked one. Rounds and rules: plans/form-dragon.txt.
+  His head is Banked Fire's (the user 2026-12-27, first page: "i love the c head"): from the side px
+  for px, from the front narrower. Two bases are left, Banked Fire and His Cloak (red inside his
+  wings, the player's), each on four legs and as a wyvern who goes on his wings, with a shorter
+  forearm; each in several versions of effect, particles or cloak, one cloak nearer to the player's
+  colours; the glitter of Night Sky worked in where it fits. Always 2 to 4 whole coats to choose
+  from: black, black with purple, white, white with a little pink or red. Pictures
+  picks/dragon-night-*.
+  What stays of the old one: he grows up by level, told by build and not by size alone (1 a whelp, 2
+  half grown, 3 a young adult); each level adds a specialty, particles and details of its own; level
+  3 at most about 52 x 36 px; stand, walk, run, brake, hit and worn out; his dodge a low glide a
+  hand above the grass, 74, 90, 106 px in 56, 58, 62 ticks with the landing (longer: too strong).
+- his fire is blue (the user 2026-12-27, "by any means"): flames, magma, embers, particles, light:
+  whatever burned red or orange on him or his weapons burns blue. Recoloured as the weapons are
+  fitted to the new body, right after it is picked; plays, timing, reach and rules stay as they are.
+- the dragon's weapons (the user, four pages to 2026-12-27; what is still to be mended:
   plans/form-dragon.txt). Nothing of any of them seeks a foe or turns him by itself, but for the
-  storm's small clouds. Done, unchanged from here on (clips: picks/dragon-done-*):
+  storm's small clouds. Clips: picks/dragon-<name>-*, the older ones picks/dragon-done-*:
   - himself: the seams: in, back and as the change of weapon (the shake).
   - dust: The Mill with Low Tide round his feet, its rules as shown; at rest and walking one clod of
     turf hangs beside him, no wisps (Clods Only). Whoever the dust touched wears it (the stack
     dusted).
+  - flame with a head (head): One Long Flame; it comes out of his mouth, never through his head.
+  - black fire (black): worn by whom it touched, set off by the heavy as black bursts; on him The
+    Ridge, mixed with His Shadow (ridge, shadow).
   - ash whirlwind: The Ruff, its wind black ash (stack: dusted).
+  - thunder whirlwind (thunder): The Ribs, storm grey, the view goes dark.
+  - ground whirlwind (ground): Two Clubs, The Whole Lawn.
+  - tail (tail): It Does Not Stop; its heavy the leap and the turning fall with The Ground Rolls
+    (rolls), one swell only at every level, no second one; the light blows roll the ground too, in
+    small swells. Every ground of the game says how it rolls, checked at compile time: a new ground
+    texture without its roll does not build.
+  - melt behind his teeth (kick): The Kick.
+  - melt wings (runs-out): He Runs Out; being under the ground costs him ("should cost ... or hitbox
+    is still exposed etc idk"; how: open, asked with the body's page).
   - storm: Rubbed with The Stag's antlers, a few ends smoulder (Still Burning). The light never uses
     the clouds, it ends in the lightning out of the ground. Clouds are a passive, as many as the
     level, look for foes by themselves, long cooldown; the heavy lets all strike at once. Held, the
     clouds meet at a fixed distance ahead, the way he looks, and the bolt falls on that shadow.
   - two fires: The Breaker, the wave torn up by his claws; light held he rides on its back (On Its
     Back), heavies as kept.
+  - frost antlers (antlers): They Grow, He Casts Them; from the side Edge On.
+  - leap (leap, star): The Falling Star with The Bite You See as its light.
   - flight: Only My Shadow with the wings of Loose Quills; embers and wind about him, no fire in the
-    blows. Only while held, costs stamina, letting go drops him. (Not named in the last answer.)
-  Picked, a part of each open:
-  - It Has a Head: the beast of flame in his throat; the head stays, the rest gets richer.
-  - Black Fire: worn by whom it touched, set off by the heavy as black bursts; no bite in it, and
-    not on his face.
-  - ground whirlwind (Two Clubs) and thunder whirlwind (The Eye, storm grey, the view goes dark).
-  - tail: It Does Not Stop, with the leap and the turning fall of Over and Under as its heavy.
-  - frost antlers: They Grow, He Casts Them; from the side narrow, up and back, never ahead of him.
-  - leap: The Falling Star with The Bite You See as its light, he never turns by himself.
-  - magma: the looks of all three stay (melt behind his teeth, the running mane, melt between the
-    bones of his wings), each gets another play.
+    blows. Only while held, costs stamina, letting go drops him.
+  - cut whole (2026-12-27): the mane.
 - bodies picked (the user 2026-12-23; pictures workfiles/art/picks/<morph>-body-*, sources
   workfiles/art/<morph>/bodies/): skeleton horse the flayed (open again
   since 2026-12-25); alien all four: the skirt, the shell, the pale grey, the deep with fins;
-  fighter the red cloth; dragon the violet elder's form in red, grows by level; spider the low
+  fighter the red cloth; the dragon open again (above); spider the low
   hunter with many eyes (thorn and cave out, best strips in workfiles/art/spider/bodies/unpicked);
   vampire the count in the black and red coat with the duelist's hair, the night coat with it too;
   werewolf on the prowl: on all fours, half risen (levels: below); zombie stabbed in the
@@ -510,6 +528,8 @@ design forms: the user's decisions on the forms (morphs)
     is held the stick drives it under the grass; let go it leaps up and throws them up. A blow he
     takes makes him let go; from level 2 the next heavy can be pressed while it hangs in the air; a
     wall stops it ("perfect", 2026-12-24, with the gun).
+    As he walks (the user 2026-12-27) it comes on its chain, ring to him and arms last; up and down
+    the field it lies on its back, both arms and the skull seen (picks/pirate-anchor-tow-*).
   - feather, cutlass and pistol at once: Paid in Gold; Crossed is out. Lights cut and shoot in one
     and load a status, x-mark-parts: one part a stroke, two the full X, the same at every level,
     one X a foe; stamped on the foe and piled over its head as the other stacks. No light spends it
@@ -560,6 +580,9 @@ design forms: the user's decisions on the forms (morphs)
     An arm struck up or down the field stands with its curl to a side and swings over for the blow.
   - on water nothing of earth lies or flies, for all five weapons (12-26, the session, as the
     captain's): light stays, shade is blue, what comes up out of it comes in water's colors.
+  - shade of weapons and wonders (12-27, the session): never a fixed green, each px of the ground
+    goes to its own darker tone, as under a real shadow (Layer.zig shade), so it is seen on any
+    ground; none in a cloud's shade or by night. Cyborg, alien, zombie still draw a fixed green one.
 - the alien (the user 2026-12-24, replaces 12-23's four): seven weapons, the one in hand sets his
   body: Plumb the first grey one as he is, Red Arms the skirt, Mantis Arms the shell; Shard, Nerve
   and Colony a new body each; Lure the deep one made a lamp fish (q and a: same head and build, in
