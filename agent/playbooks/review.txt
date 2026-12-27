@@ -79,7 +79,9 @@ sound
   heard at a time, f or a click on a side swaps, space stops.
 - a strip with its sound: sound <a.wav> behind the pane's source. Silent until a click on the pane,
   then heard from the first frame of each loop at game speed; the strip's loop (frames by ms, plus
-  hold) cuts a longer clip, a warning says so.
+  hold) cuts a longer clip, a warning says so. The first frame of a cut step is shot and held
+  against its strip (--check <step>.<tab>.1): until 2026-12-27 the page tool passed over "from" on
+  a .png strip, so the pirate's page of 12-24 played most sounds over the wrong pictures.
 - a louder clip wins an a/b by itself: match a pair within 1 lu or say the gap. The look line says
   what to listen for. Tabs swap a step's clips (fight | swing alone | hit alone): judge alone first.
 - checked without a speaker: a scratch copy of the page whose AudioContext is an

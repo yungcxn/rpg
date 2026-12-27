@@ -158,6 +158,6 @@ input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px;
 .board button { padding: 4px 9px; border: 1px solid var(--line); border-radius: 7px;
   background: var(--raise); color: inherit; font: inherit; cursor: pointer; }
 .board .event button { border: 0; background: none; color: var(--muted); }
-.board .cell { min-width: 52px; }
+.board .cell { min-width: 42px; }
 .board .cell.heard { color: var(--muted); }
 .board .cell.on, .board button:hover { border-color: var(--accent); color: var(--accent); }

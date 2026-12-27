@@ -108,12 +108,27 @@ pub const Reader = struct {
         const cols = pane.set.cols orelse img.w / cell[0];
         if (cell[0] * cols == img.w and img.h % cell[1] == 0 and cols != 0) {
             const there = cols * (img.h / cell[1]);
-            const frames = pane.set.frames orelse there;
-            if (frames <= there)
+            const from = pane.set.from orelse 0;
+            const every = pane.set.every orelse 1;
+            const left = if (from >= there) 0 else (there - from - 1) / every + 1;
+            const frames = pane.set.frames orelse left;
+            if (frames > left or frames == 0) {
+                const say = "{s}: {d} frames of {d}x{d}, from {d} every {d} gives {d}, not {d}";
+                try report.fail(pane.line, say, .{
+                    path, there, cell[0], cell[1], from, every, left, frames,
+                });
+                return null;
+            }
+            if (from == 0 and every == 1)
                 return .{ .img = img, .cell = cell, .frames = frames, .cols = cols };
-            const say = "{s}: {d} frames of {d}x{d}, not {d}";
-            try report.fail(pane.line, say, .{ path, there, cell[0], cell[1], frames });
-            return null;
+            const taken = try self.gpa.alloc(image.Rgba, frames);
+            for (taken, 0..) |*frame, i| {
+                const n: u32 = @intCast(from + i * every);
+                const rect = .{ n % cols * cell[0], n / cols * cell[1], cell[0], cell[1] };
+                frame.* = (try tool_shot.cut(self.gpa, img, rect)).?;
+            }
+            const part = (try tool_shot.join(self.gpa, taken, frames)).?;
+            return .{ .img = part, .cell = cell, .frames = frames, .cols = frames };
         }
         const picture = (pane.set.frames orelse 1) == 1 and
             try tool_shot.oversize(self.gpa, whole) == null;
@@ -368,6 +383,13 @@ test "a png is a strip by its cell, or one picture" {
     try testing.expectEqual(.{ 10, 10 }, .{ strip.frames, strip.cols });
     const rows = (try dir.read("strip.png", .{ .cell = .{ 40, 10 }, .frames = 15 })).?;
     try testing.expectEqual(.{ 15, 10 }, .{ rows.frames, rows.cols });
+    const part_set: Spec.Settings = .{ .cell = .{ 40, 10 }, .from = 9, .every = 2, .frames = 4 };
+    const part = (try dir.read("strip.png", part_set)).?;
+    try testing.expectEqual(.{ 4, 4, 160 }, .{ part.frames, part.cols, part.img.w });
+    try testing.expectEqual(strip.img.at(360, 0).*, part.img.at(0, 0).*);
+    try testing.expectEqual(strip.img.at(40, 10).*, part.img.at(40, 0).*);
+    const past: Spec.Settings = .{ .cell = .{ 40, 10 }, .from = 9, .frames = 12 };
+    try dir.refuses("strip.png", past, "from 9 every 1 gives 11, not 12");
     try dir.refuses("strip.png", .{}, "past the native");
     const drawing = (try dir.read("strip.png", .{ .drawn = 1 })).?;
     try testing.expectEqual([2]u32{ 400, 20 }, drawing.cell);

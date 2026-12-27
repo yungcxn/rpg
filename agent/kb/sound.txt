@@ -170,6 +170,9 @@ character sounds (lessons from the crab, wolf and cyborg passes)
   close (a bouncing ball, three times), a salvo as one burst. No picture of a single option shows
   it: count over the whole weapon before handing in (kick.py, tone.py, near.py, hits.py in
   scratch/pirate/sound/critic2/): a landing or a line in more than one event of a set is changed.
+  Again 12-27, twenty sets by one hand: noise low passed over a falling triangle stood under every
+  blow, ram, shot and catch 1 to 3 db apart between "different" ideas. Each set gets a skeleton of
+  its own (struck, comb, formant, fm, discharge); near.py and crit.py in scratch/pirate/sound/r5.
 - a roar: short (a quarter second), explosive (a bright blast first), a fast pitch drop; a slow
   wobble or long slide reads goofy. A voice needs a mouth: formants (two band passes) and breath
   (noise share) make vowels, else a throat is a buzz; filter the breath (an unfiltered breath mix

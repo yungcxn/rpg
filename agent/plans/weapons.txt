@@ -197,6 +197,12 @@ IN GAME (weapon-game-base, begun 2026-12-26; three are in main since 12-27)
   to the foe's own px by view/fight/dreck.zig add_worn; over wine or navy the mud is rust, else it
   is not seen on an ogre's coat. The wipe leaves it on a shell or a shield too (no harm, no gunk),
   never on who rolls or flies. His arm to the knife: in_hand.zig knife_arm.
+- its filth (12-27): art/weapon/dreck/Splash.zig what flies and lies (drops, gush, blot, smear,
+  blister; a film frame a step), stain.zig and flying.zig their px, system/weapon/Dreck.zig when
+  (bleeds, wipes_off), in_hand.zig wet the stab's tongue and the flies of level 3. A worst frame
+  is 110 us and 617 sprites (one foe); a stain looks only inside its lobes' box (else 400 us).
+- level 3's tar is 95 long; who treads in it is slowed one stack, once (the session's reading).
+  The curtain is set a's, not picked. heavy2 is the heavy stab again until the haul is built.
 - a foe's own px are read by base_sheet.pixel (view/form/cyborg/drill/tumbled.zig takes);
   view/form/pirate/pressed_body.zig Bend leans a foe.
 - the moves of levels 2 and 3 (raised) never pass a class's finish: a heavy that charges says so
