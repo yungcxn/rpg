@@ -11,7 +11,7 @@ role letters: A lit edge, B lit plane, C base, D shade; M N wing skin light, dar
 shapes: as free.py (crv tube poly rim lay plates grid; pass tone='BC'); not mirror and scutes, they know red only: half(px, rows, x, y) mirrors the left half of a front head, the right half one step darker
 run: python3 night.py <name> film | look <frames 0,40,56 or 0:96:8> [cols] [lv,side or lv,front or x,y,w,h] | sheet, and python3 night.py black <name>[@t] <name>.. ; COAT=white before it: in that coat. files go to agent/scratch/dragon/night/<name>/"""
 import os, sys, types, importlib
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]; sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE), os.path.join(HERE, 'parked')]; sys.dont_write_bytecode = True
 if __name__ == '__main__': sys.modules['night'] = sys.modules['__main__']
 import free
 from free import *

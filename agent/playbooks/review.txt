@@ -36,7 +36,9 @@ what makes a page judgeable
   The overview's pictures (each strip's fullest frame) come from a chapter's first step with a pane
   for every set, so a lesson may stand before it. The user answers "4.2 b".
 - four panes and more wrap into rows at 3x or bigger (agent/web/review.js fit); --check a step with
-  many panes: small ones were 1x and unreadable (2026-12-22).
+  many panes: small ones were 1x and unreadable (2026-12-22). Bodies and looks go huge, 5x or more
+  at 1920 px ("its hard to look at", 2026-12-27, 2x): zoom 6 wraps four panes and more until they
+  are that big; a wide picture stands alone in its tab, never beside a second one.
 - a clip of a move shows its presses: the key strip under it (art/pirate/keys.py: light, heavy, held
   with its stages, the stick, a caption line), and a rule that is not plain at once gets a first
   step of its own: one foe, one press, what it does, what it does without (2026-12-23, "i dont get

@@ -260,6 +260,14 @@ the pirate's fifth page (2026-12-24, 1 the men by level, 2 six flag skins, 3 the
   extra": in game a picked weapon does what its strips show, no addition is even proposed
 2026-12-27 yes the anchor as he walks (page pirate-anchor-tow: a today, b on the chain, c upright, d
   shouldered): "on the chain", levels 2 and 3
+2026-12-27 mixed his sounds (page pirate-sounds, 1 gun, 2 anchor, 3 cutlass and coin, 4 captain,
+  five sets each): "1C, 2D" (the gun as a beast, the anchor as bowed iron), "the other 2 are settled
+  though"; "3 can be way cooler with real coin sounds its boring. suggest a new round there. 4
+  aswell we can have sounds per attack type, the same for all is weird. the arms from the water
+  could make animal sounds, the ship could have shouting pirate sounds and canon balls, etc..."
+2026-12-27 yes his sounds, second round (page pirate-sounds-2, 1 coin, 2 trident, 3 balls, 4 arms, 5
+  spyglass, 6 bow gun, 7 ship, 8 broadside): "1 cursed silver, 2D, 3D, 3B, 5C, 6D, 7D, 8C done
+  review" ("3B" was 4B, asked back: the elephant seal). None of the eight was the session's pick
 
 the dragon (2026-12-24):
 2026-12-24 wish his levels, before his weapons: "include a more original level scaling which means
@@ -414,6 +422,8 @@ the dragon (2026-12-24):
   magma, particles etc... this will fit the new dragon that is not only fire-based and the right
   weapons for this more-variety-approach is already given through non-fire weapons we planned. this
   weapon redfire->bluefire step will be in the weapon adjust stage right after we found the dragon."
+2026-12-27 rule He Runs Out (Q&A): being under the ground drains his stamina (not picked: his
+  spines can be hit; both, softer)
 2026-12-27 wish the round for it: "make it easy wrt preparations my clips etc, i only want to see
   sprites. i want the dragon either black, black with a purple teint, or white, or white with some
   pink teint. the dragon should visually look like the dragon-class toothless from how to train your
@@ -451,6 +461,30 @@ the dragon (2026-12-24):
   and record that you ofc not need to be fully constrained here to what i want, you can ofc get
   creative yourself and think about stuff i could like where it could fit surrounding my
   description"
+2026-12-27 mixed his versions (page dragon-versions: Banked Fire and His Cloak, twelve versions, on
+  four legs and as a wyvern): "i love the wyvern body do all only as wyvern body, and cut the one
+  shoulder fullly. then put all sideways looking right at one overview page" (the version: open)
+2026-12-27 mixed the same page, his face from the front: "readjust the front face aswell for all,
+  dont at all touch the side view its really nice but the front face looks like a donkey a bit, this
+  traditional dragon front face does not really look like toothless. suggest faces, then your liked
+  face use at the current previews. all in one review website" (it was narrow with a long snout)
+2026-12-27 mixed six faces (page dragon-versions: a salamander, b panther, c viper, d moon eyes, e
+  ray, f hollow eyes): "i like A and D. reduce the ear size and what not by 1-2 pixels for both and
+  add similar versions at page 1 replacing those i did not like. dont yet at all touch the other
+  pages, i will then choose, you remove page 1 and patch the head onto all others" (step 2, faces by
+  level, goes with step 1)
+2026-12-27 yes the faces, before their ears were made smaller: "i choose the old A and moon eyes.
+  before shortening their ears and such.can you remove the face pages and patch both of them each on
+  ALL dragons to let me decide? also with the colors variants both each"
+2026-12-27 mixed the eleven versions: "you may remove every dragon besides f to i, and add a version
+  of H where its stars and blinking but one version of the cloak of f and one of g" (f red lining, g
+  the man's cloak, h night lining, i burning hem stay), "BUT keep visuals for weapons if needed ...
+  keep them somewhere parked but write into the worklist that those will be deleted those unused
+  ones once all weapons are done"
+2026-12-27 yes his body, the pick: "lets use #3 the red lining ... lets not use the moon eyes but
+  the others they fit the sideways better"; coat: "black with purple, and at night he is the white
+  one with base blue shade"
+2026-12-27 wish The Burning Hem: "note somewhere that H could be the base for a cool weapon"
 the werewolf's weapons (2026-12-24, page wolf-weapons: 1 himself, 2 the change of weapon, 3 claws,
 4 night, 5 iron jaw, 6 tree, 7 steel, 8 bone, 9 howl, 10 pack):
 2026-12-24 yes the change in and back (1): "out of his back" (b)

@@ -32,12 +32,13 @@ const slot_w = 104, words_min_w = 240, about_w = 380, sets_a_line = 3, max_overv
 
 // panes a row and their zoom in device px an art px: the biggest whole zoom at which all stand
 // side by side; two wrap only when even 1x is too wide, three once they are under
-// three_clear_zoom, more under clear_zoom. width, height: css px free for them
+// three_clear_zoom, more under clear_zoom or the zoom asked for. width, height: css px free
 const clear_zoom = 3, three_clear_zoom = 2;
 function fit({ count, cell, width, height, dpr, zoom }) {
   const wanted = zoom ? Math.max(1, Math.round(zoom * dpr)) :
     Math.max(1, Math.min(Math.floor(max_zoom * dpr), Math.floor(height * dpr / cell[1])));
   const clear = count < 3 ? 1 :
+    count > 2 && zoom ? wanted :
     Math.min(wanted, Math.ceil((count > 3 ? clear_zoom : three_clear_zoom) * dpr));
   for (let row = count; ; row--) {
     // three or more and one below reads as a leftover
@@ -316,7 +317,8 @@ const letter_of = (i) => String.fromCharCode(97 + i);
 function name_tag(i, called, label, picked) {
   const { name, pick } = pick_of(label);
   const tag = el('div', 'tag' + (i % 2 ? ' b' : ''));
-  tag.append(el('b', null, called), el('span', null, name));
+  if (called) tag.append(el('b', null, called));
+  tag.append(el('span', null, name));
   if (pick || picked) tag.append(el('i', 'pick', 'my pick'));
   return tag;
 }
@@ -481,7 +483,9 @@ function show(si, first_tab, stopped_at) {
       const side = sides[i];
       const set = chapter?.sets[side] && pick_of(chapter.sets[side].name);
       const picked = set?.pick && set.name === pick_of(p.label).name;
-      const tag = name_tag(side, side_name(side, t.panes.length), p.label, picked);
+      // a picture alone is no choice: no letter
+      const called = t.panes.length > 1 || chapter ? side_name(side, t.panes.length) : '';
+      const tag = name_tag(side, called, p.label, picked);
       const canvas = pane_canvas(cell, zoom, dpr);
       const ear = p.audio && !st.flip ? el('span', 'ear') : null;
       if (ear) {

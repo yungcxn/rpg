@@ -21,7 +21,7 @@ from arms import sol, knee
 from kit import blade
 COAT = 'black'
 class Coats(dict):
-    def get(s, v, other=None): m = look(v); return getattr(m, 'COATS', ('black', 'violet', 'white', 'pink', 'red')) if v else other
+    def get(s, v, other=None): m = look(v); return getattr(m, 'COATS', ('violet', 'white', 'black', 'pink', 'red')) if v else other
 COATS_OF = Coats()
 LOOKS = {}
 def look(v):
@@ -176,6 +176,19 @@ TUFT = {1: '''
 ....uw....
 ....uw....
 ....w.....'''}
+CREST = {1: '''
+..u.uu..
+.uuuuuu.
+...ww...''', 2: '''
+..u..u...
+.uuu.uuu.
+..uuuuuw.
+...wuww..''', 3: '''
+...u...u....
+..uuu.uuu.u.
+.uuuuuuuuuuw
+..wuuuuuuww.
+....wuuw....'''}         # over a broad face: only what stands up behind the crown is seen, his brow stays bare as from the side
 def eye(q): f = ask(q, 'eye'); return f(q) if f else EYES[os.environ.get('EYES', 'gold')]
 EYES = dict(gold=dict(E='s', S='W', V='k'), pale=head_.EYE)
 def tilt(o, x, y, q, n):
@@ -191,12 +204,12 @@ def his_head(px, q, x, y, up, jaw, P, sky=0):
         S = head_.SEAT[q.lv]; P.eye = (x + {1: 8, 2: 8, 3: 9}[q.lv], y + 6); P.mouth = (x + S['mouth'][0], y + S['mouth'][1]); P.nape = (x + S['nape'][0], y + S['nape'][1]); P.skull = (x + S['crown'][0], y); P.nose = (x + S['nose'][0], y + S['nose'][1])
     else:
         [lay(px, e) for s in (1, -1) for e in own(s)]; o = {}; head_.head(o, q, x, y, False, **kw); px.update(hide(q, 'head', o)); f = ask(q, 'hair'); T = f(q) if f else 'uuw'
-        if T: g = {}; grid(g, TUFT[q.lv], x - {1: 3, 2: 4, 3: 5}[q.lv], y - {1: 1, 2: 1, 3: 1}[q.lv]); g = {k: {'u': T[1], 'w': T[2]}[c] for k, c in g.items()}; [px.setdefault(e, 'k') for a, b in g for e in ((a + 1, b), (a - 1, b), (a, b - 1)) if e not in g]; px.update(g)
-        low = max(b for a, b in o); P.eye = (x - {1: 5, 2: 6, 3: 6}[q.lv], y + 7); P.mouth = (x, low - 3); P.nape = P.skull = (x, y); P.nose = (x, low - 6)
-LID = {1: (3, 7), 2: (4, 7), 3: (5, 8)}          # rows of the front head: the brow's shade lies over the first, the snout's ridge begins under the second
+        if T: g = {}; grid(g, *((CREST[q.lv], x - {1: 4, 2: 5, 3: 6}[q.lv], y + head_.CROWN - {1: 1, 2: 2, 3: 3}[q.lv]) if head_.MOUTH else (TUFT[q.lv], x - {1: 3, 2: 4, 3: 5}[q.lv], y - 1))); g = {k: {'u': T[1], 'w': T[2]}[c] for k, c in g.items()}; [px.setdefault(e, 'k') for a, b in g for e in ((a + 1, b), (a - 1, b), (a, b - 1)) if e not in g]; px.update(g)
+        low = max(b for a, b in o); P.eye = (x - {1: 5, 2: 6, 3: 6}[q.lv], y + 7); P.mouth = (x, y + head_.MOUTH[q.lv] if head_.MOUTH else low - 3); P.nape = P.skull = (x, y + head_.CROWN); P.nose = (x, low - 6)
+LID = head_.LID
 def pale(x, y, c, q):
     """the light coats from the front: the snout is a lit ridge with falling sides, a shade lies over the lid, no blaze: a white face without planes is a cow's"""
-    if c not in 'ABC': return c
+    if c not in 'ABC' or head_.MOUTH: return c
     m = -x - 1 if x < 0 else x + head_.ODD[q.lv]; a, b = LID[q.lv]
     if y <= a: return 'C' if y == a - 1 and m > 1 and c != 'A' else c
     return 'C' if y > b + 1 and (m > 1 or x > 0) else c

@@ -196,18 +196,18 @@ def wing(px, q, root, arms_, hands, fingers, hem, g, d, s=1, far=False):
     if L > 1: turn = mix(70, 95, g.arm) if not q.side else mix(165, 95, g.arm); lay(px, shard(q, w, turn if s > 0 else 180 - turn, (0, 4, 6)[L - 1], (0, 2.4, 3)[L - 1], dw, far=far, name='claw'))
     return B(elbow=e, wrist=w, tips=tips)
 CHIN = {1: (11, 4, 13), 2: (12, 4, 15), 3: (13, 5, 16, 2)}                # the columns of the side head that step up one px each as he looks into the sky; never through the eye
-LID = {1: (3, 7), 2: (4, 7), 3: (5, 8)}                                   # the front head: the row of ink over the eye, the last row of the eye
+LID = head_.LID
 def socket(lv, side):
     """the skin under and behind the eye, from the front not the bridge of the snout -> px of the head"""
-    if (lv, side) not in SOCKETS:
+    if (lv, side, head_.NOW) not in SOCKETS:
         rows = (head_.SIDE if side else head_.FACE)[lv][0].strip('\n').split('\n'); g = {(i if side else i - len(r), j): c for j, r in enumerate(rows) for i, c in enumerate(r)}; eye = [p for p, c in g.items() if c in 'ESV']; low = min(b for _, b in eye)
-        o = {(a, b) for (a, b), c in g.items() if c in 'ABC' and b >= low and any(abs(a - u) + abs(b - v) <= 2 for u, v in eye) and (side or a < -3)}; SOCKETS[lv, side] = o if side else o | {(-1 - a - head_.ODD[lv], b) for a, b in o}
-    return SOCKETS[lv, side]
+        o = {(a, b) for (a, b), c in g.items() if c in 'ABC' and b >= low and any(abs(a - u) + abs(b - v) <= 2 for u, v in eye) and (side or a < -3)}; SOCKETS[lv, side, head_.NOW] = o if side else o | {(-1 - a - head_.ODD[lv], b) for a, b in o}
+    return SOCKETS[lv, side, head_.NOW]
 SOCKETS = {}; SHADOW = dict(white='n', pink='p', red='w')
 def pale(q, x, y, c, side):
     """the light coats: a white face without planes is a cow's. from the front the snout is a lit ridge with falling sides, the brow has a shade over the lid and no blaze; from the side the skin round the eye is dark, so that the pale eye stands in it"""
     if (x, y) in socket(q.lv, side): return SHADOW[q.coat]
-    if side: return c
+    if side or head_.MOUTH: return c
     m = -x - 1 if x < 0 else x + head_.ODD[q.lv]; a, b = LID[q.lv]
     if y <= a: return 'B' if c == 'C' and x < 0 else 'C' if y == a - 1 and m > 1 and c != 'A' else c
     return 'C' if y > b + 1 and (m > 1 or x > 0) else c
@@ -298,9 +298,7 @@ F = {
       root=(5, -20), arm=((-6, 7), (38, 11)), hand=((24, 5), (46, 9)), fingers=(((-98, 19), (-106, 16), (-115, 13), (-126, 9)), ((74, 21), (40, 25), (12, 22.4), (-16, 23))), hem=(6, -13))}
 F[2] = young(F[2]); F[2].fore = [(x + .9, y, r) for x, y, r in F[2].fore]; F[2].root = F[2].root[0] + 1.6, F[2].root[1] + 1.6; F[2].top -= 1; F[2].top2 -= 1
 # his ears from the front are plates of their own (plate): seat from the middle, then (turn, long, wide, bend, blunt) laid back and risen. they grow behind the skull, their ends stand past it one over the other: a row of splinters, no two triangles (a cat), no lobes (a cow)
-EARS = {1: [((-4, 5), (152, 8, 3.2, -12, 0), (134, 10, 3.4, -12, 0)), ((-5, 8), (180, 5.5, 2.6, -12, 0), (164, 7, 2.8, -12, 0)), ((-2, 2), (124, 4.5, 2.6, 8, 0), (108, 6, 2.8, 8, 0))],
-        2: [((-4, 6), (152, 11, 3.8, -12, 0), (136, 13, 4, -12, 0)), ((-6, 9), (178, 6.8, 3, -12, 0), (160, 9.5, 3.2, -12, 0)), ((-2, 2), (126, 4.5, 2.6, 8, 0), (110, 7, 2.8, 8, 0))],
-        3: [((-5, 5), (156, 12, 4, -14, 0), (138, 15, 4.2, -14, 0)), ((-6, 9), (177, 8.5, 3.2, -14, 0), (162, 11, 3.4, -14, 0)), ((-6, 12), (201, 6, 2.8, -10, 0), (188, 8, 3, -10, 0)), ((-3, 2), (128, 5, 3, 10, 0), (112, 9, 3.2, 8, 0))]}
+EARS = head_.EARS[False]
 FSLABS = {1: [], 2: [], 3: []}
 def front(px, q):
     p = F[q.lv]; g = go(q); L = q.lv; b = q.b; k = g.up; sink = g.sink * (1, 1, 2)[L - 1]; T = [(x, y - b * (i == 0) + sink * (i == 0), r) for i, (x, y, r) in enumerate(p.trunk)]; breast = (0, p.trunk[-2][1] + 5); way = lambda x, y: math.hypot(x - breast[0], y - breast[1]); heat = lambda x, y: lum(q, way(x, y)); top = round(mix(p.top, p.top2, k) - q.h + sink)
@@ -459,7 +457,7 @@ def fist(a): return B(shoulder=a.sh, elbow=a.el, knuckle=a.kn, tips=a.tips)
 def named(q, hx, hy, up, breast, back, end, plates_, ear_, near, far, foot, hip, aim=0):
     L = q.lv; at = lambda p: (hx + p[0], hy + p[1] + up(hx + p[0])); f = lambda n: at(head_.SEAT[L][n])
     if q.side: eye, mouth, jaw = (at(((8, 6), (9, 6), (10, 6))[L - 1]),), at(((14, 10), (16, 11), (18, 11))[L - 1]), f('jaw')
-    else: mouth = (hx - .5, hy + (16, 17, 19)[L - 1]); eye, jaw, aim = ((-5, hy + 6), (4, hy + 6)), mouth, -90
+    else: mouth = (hx - .5, hy + (head_.MOUTH[L] if head_.MOUTH else (16, 17, 19)[L - 1])); eye, jaw, aim = ((-5, hy + 6), (4, hy + 6)), mouth, -90
     return B(skull=(hx, hy), brow=f('crown') if q.side else (0, hy), eye=eye, mouth=mouth, jaw=jaw, nape=f('nape') if q.side else (0, hy + 4), breast=breast, back=back, plates=plates_, tail=end, ears=ear_, near=near, far=far, shoulder=near.shoulder, elbow=near.elbow, knuckle=near.knuckle, foot=foot, hip=hip, aim=aim)
 def tone(q, px): t = ask(q, 'TONES', {}).get(q.coat); return {p: t.get(c, c) for p, c in px.items()} if t else px
 def body(px, q):

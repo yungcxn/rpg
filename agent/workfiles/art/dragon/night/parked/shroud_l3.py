@@ -73,7 +73,9 @@ def cloth(p, q):
     if p.inside: q.__dict__.setdefault('night', set()).add((p.x, p.y)); return sky(q)(p.sx, p.sy)
     return p.c
 def hide(x, y, c, part, q): return 'k' if part == 'finger' and q.coat in ('black', 'violet') and c != 'A' else c
-def eye(q): return dict(E='p', S='W', V='k') if q.coat in PALE else head_.EYE
+def eye(q):
+    if q.coat not in PALE: return head_.EYE
+    return dict(E='y' if head_.NOW == 'd' and not q.side else 'p', S='W', V='k')      # purple moons on white are two dark holes
 def after(px, q, P):
     """a star that flares throws its light over the edge of its fold"""
     up = lift_(q); q.mass = set(px)

@@ -105,6 +105,11 @@ test "every sound has samples, all short but thunder and what is named here" {
             .flag_charge_stage1_hold_1, .flag_charge_stage1_hold_2 => true,
             .flag_charge_stage1_hold_3, .flag_charge_stage2_hold_2 => true,
             .flag_charge_stage2_hold_3, .flag_charge_stage3_hold_3 => true,
+            // the beast draws breath once a loop
+            .gun_stage1_hold, .gun_stage2_hold, .gun_stage3_hold => true,
+            // iron groans under the grass as long as he holds it; its greatest blows ring out
+            .anchor_run_hold, .anchor_stage1_hold, .anchor_stage2_hold => true,
+            .anchor_stage3_hold, .anchor_deed3, .anchor_burst3 => true,
             // heard as long as he drags the night
             .wolf_night_drags_1, .wolf_night_drags_2, .wolf_night_drags_3 => true,
             // the ears ring on after his howl
@@ -366,6 +371,12 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .wolf_bone_arm_2,
             .wolf_bone_arm_3,
             => 1,
+            // rust lets go in jerks under the bow, as picked on the page; a hum begins in the midst
+            // of its wave (2026-12-27)
+            .anchor_stage2_3 => 6,
+            .anchor_bite_2, .anchor_bite_3, .anchor_land_3 => 2,
+            .anchor_run_hold, .anchor_stage2_hold => 2,
+            .anchor_lift_3, .anchor_stage3 => 1,
             // his throat slaps shut, picked by ear (2026-12-25)
             .wolf_howl_growls1_3,
             .wolf_howl_growls2_2,

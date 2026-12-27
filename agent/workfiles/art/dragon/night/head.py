@@ -249,5 +249,13 @@ def head(px, q, x, y, side, jaw=0, eye=EYE, crack=lambda a, b: 'C', mark=None, h
         elif c in 'ABC' and mark: c = mark(a, b, c)
         o[x + a, y + b] = c
     px.update(o); return o
+LID = {1: (3, 7), 2: (4, 7), 3: (5, 8)}          # the front head of old: the row of ink over the eye, the last row of the eye
+MOUTH = None; CROWN = 0; NOW = None; OLD = dict(FACE), dict(EARS[False])
+def wear(name):
+    """the face he wears from the front, for every version: one of faces.py, or 'old', the narrow one with the long snout"""
+    global MOUTH, CROWN, NOW
+    import faces
+    f = faces.FACES.get(name); FACE.update(f['rows'] if f else OLD[0]); EARS[False].update(f['ears'] if f else OLD[1]); MOUTH, CROWN, NOW = f and f['mouth'], faces.TOP if f else 0, name
+wear(os.environ.get('FACE', 'a'))
 if __name__ == '__main__':
     import banked; print('side px off the old head:', sum(a != b for l in SIDE for u, v in zip(SIDE[l], banked.SIDE[l]) for a, b in zip(u, v)))

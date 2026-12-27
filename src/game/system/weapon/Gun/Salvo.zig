@@ -206,7 +206,7 @@ pub fn meets(shot: *Shot, gun: *Gun, context: Context, zone: Zone) void {
         if (!zone.meets(off, Zone.stout(mobs, i))) continue;
         shot.met.set(i);
         const small = foe.light(mobs, i);
-        gun.hits(context, i, .{
+        const went_in = gun.hits(context, i, .{
             .harm = hurts,
             .poise = flight.poise,
             .weight = .flown,
@@ -219,6 +219,7 @@ pub fn meets(shot: *Shot, gun: *Gun, context: Context, zone: Zone) void {
             // the chain's iron is the same at each level
             .looks = if (shot.load == .chain) 1 else null,
         }, shot.at);
+        if (went_in) gun.din.strikes(context.scene, shot.load, shot.gain, shot.at);
         if (small or shot.load == .chain) continue;
         shot.live = false;
         return;

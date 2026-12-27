@@ -36,6 +36,11 @@ test('two wrap only when even 1x is too wide, four and more to stay clear', () =
   const eight = { count: 8, cell: [176, 64], width: 1791, height: 620, dpr: 1 };
   assert.deepStrictEqual(fit(eight), { row: 3, zoom: 3 });
   assert.deepStrictEqual(fit({ ...eight, count: 3 }), { row: 3, zoom: 3 });
+  // three and more asked for bigger wrap until they are
+  assert.deepStrictEqual(fit({ count: 3, cell: [340, 96], width: 1806, height: 620, dpr: 1,
+    zoom: 5 }), { row: 1, zoom: 5 });
+  assert.deepStrictEqual(fit({ count: 7, cell: [136, 118], width: 1806, height: 620, dpr: 1,
+    zoom: 6 }), { row: 2, zoom: 6 });
   assert.deepStrictEqual(fit({ ...eight, count: 5, width: 2430 }), { row: 3, zoom: 4 });
 });
 

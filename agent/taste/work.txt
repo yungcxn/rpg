@@ -37,3 +37,5 @@ agent/taste.txt.
 2026-12-20 rule a big review shows all: "show all in a big review so i know what we said"
 2026-12-22 rule the next page after a big one "can be reduced - with only what i wanted from you
   now"
+2026-12-27 rule pictures on a review page are huge: "can you edit the review page to have such huge
+  images this time not so small? its hard to look at" (the dragon's versions, 2x became 5x and 6x)

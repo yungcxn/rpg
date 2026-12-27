@@ -16,6 +16,7 @@ const swim = @import("swim.zig");
 const leads = @import("leads.zig");
 const showing = @import("showing.zig");
 const Breaks = @import("Breaks.zig");
+const AnchorDin = @import("Din.zig");
 
 const Swing = fight_form_pirate_anchor.Swing;
 const Haul = fight_form_pirate_anchor.Haul;
@@ -43,7 +44,7 @@ pub fn strikes(anchor: *Anchor, context: Context, frame: Frame) void {
         .home => return lands_home(anchor, context, frame),
         .spring => return if (anchor.age == Spring.at) goes_off(anchor, context, frame),
         .stands => {
-            if (anchor.age + 1 == Home.stands) thuds(scene, anchor.ground, 1);
+            if (anchor.age + 1 == Home.stands) impacts.shakes(scene, 1);
             return;
         },
         .swings, .hauled, .flung, .lies, .sinks => {},
@@ -54,8 +55,7 @@ pub fn strikes(anchor: *Anchor, context: Context, frame: Frame) void {
     switch (fight_form_pirate_anchor.deeds.get(player.move)) {
         .swing => swings(anchor, context, frame, ticks),
         .haul => hauls(anchor, context, frame, ticks),
-        .over => if (ticks == Over.lands) lands(anchor, context, frame) else if (ticks ==
-            Over.falls) swishes(scene, anchor.ground),
+        .over => if (ticks == Over.lands) lands(anchor, context, frame),
         .whirl => whirls(anchor, context, frame, ticks),
         .end => ends(anchor, context, frame, ticks),
         .drive => if (ticks == Sink.breaks) breaks_in(anchor, scene),
@@ -118,7 +118,6 @@ fn swings(anchor: *Anchor, context: Context, frame: Frame, ticks: u32) void {
     const scene = context.scene;
     const gain = scene.player.gain;
     if (ticks == Swing.flies) {
-        swishes(scene, anchor.ground);
         anchor.leaves(scene, 0, .{
             .kind = .dust,
             .at = frame.field(-6, 0),
@@ -159,7 +158,6 @@ fn hauls(anchor: *Anchor, context: Context, frame: Frame, ticks: u32) void {
             .count = 6,
             .power = 1.6,
         });
-        scene.play_at(.thud, fixed.from_float(anchor.ground[0]));
     }
     if (ticks < Haul.from) return;
     const crown = shank(anchor, frame, gain, 1);
@@ -228,14 +226,12 @@ fn lands(anchor: *Anchor, context: Context, frame: Frame) void {
     });
     if (met > 0) impacts.stops(scene, 6);
     impacts.shakes(scene, 6 + @as(u8, gain));
-    scene.play_at(.slam, fixed.from_float(anchor.ground[0]));
 }
 
 fn whirls(anchor: *Anchor, context: Context, frame: Frame, ticks: u32) void {
     const scene = context.scene;
     const gain = scene.player.gain;
     const yaw = leads.holds(anchor, scene.player).yaw;
-    if (ticks % 12 == 0) swishes(scene, anchor.ground);
     if (ticks % 6 == 0) anchor.leaves(scene, 0, .{
         .kind = .dust,
         .at = frame.feet,
@@ -268,7 +264,7 @@ fn ends(anchor: *Anchor, context: Context, frame: Frame, ticks: u32) void {
     const scene = context.scene;
     const gain = scene.player.gain;
     const crown = shank(anchor, frame, gain, 1);
-    if (ticks == @as(u32, if (gain == 0) 0 else 4)) thuds(scene, anchor.ground, 4);
+    if (ticks == AnchorDin.deed_at(gain)) impacts.shakes(scene, 4);
     if (gain == 0) return;
     if (ticks == End.wave_from and gain == 2) {
         const broken = frame.own(showing.breaks_at(anchor, frame, gain));
@@ -301,7 +297,7 @@ fn lands_home(anchor: *Anchor, context: Context, frame: Frame) void {
     const scene = context.scene;
     if (anchor.age != Home.lands) return;
     const gain = scene.player.gain;
-    thuds(scene, anchor.ground, 3);
+    impacts.shakes(scene, 3);
     anchor.leaves(scene, 0, .{ .kind = .dust, .at = anchor.ground, .size = 5 });
     anchor.press.anew();
     _ = impacts.strikes(anchor, context, frame, &anchor.press, .{
@@ -335,7 +331,7 @@ fn breaks_in(anchor: *Anchor, scene: Scene) void {
         .count = 3,
         .power = 1.6,
     });
-    thuds(scene, anchor.sinks_to, 3 + @as(u8, scene.player.gain + 1));
+    impacts.shakes(scene, 3 + @as(u8, scene.player.gain + 1));
 }
 
 // out of the ground through all that stands there, the deeper it was the wider
@@ -388,7 +384,7 @@ fn goes_off(anchor: *Anchor, context: Context, frame: Frame) void {
     if (anchor.press.met.count() > 0) impacts.stops(scene, Spring.stops[tier]);
     if (stage == 3) scene.juice.impact = @max(scene.juice.impact, fight_hit.impact_ticks);
     impacts.shakes(scene, 4 + 2 * @as(u8, stage));
-    scene.play_at(.slam, fixed.from_float(at[0]));
+    anchor.din.bursts(scene, stage, at);
 }
 
 // the big one it stood under: its guard is gone, it reels long
@@ -457,13 +453,4 @@ fn throws_up(anchor: *Anchor, scene: Scene, at: [2]f32, stage: u2, level: f32) v
         .tall = 1.2,
     });
     anchor.leaves(scene, 0, .{ .kind = .wreck, .at = at, .stage = 3 });
-}
-
-fn swishes(scene: Scene, at: [2]f32) void {
-    scene.play_at(.swing, fixed.from_float(at[0]));
-}
-
-fn thuds(scene: Scene, at: [2]f32, shake: u8) void {
-    impacts.shakes(scene, shake);
-    scene.play_at(.thud, fixed.from_float(at[0]));
 }

@@ -19,6 +19,7 @@ const Anchor = @import("../Anchor.zig");
 const Dive = @import("Dive.zig");
 const Frame = @import("Frame.zig");
 const impacts = @import("impacts.zig");
+const AnchorDin = @import("Din.zig");
 const leads = @import("leads.zig");
 
 const Drive = fight_form_pirate_anchor.Drive;
@@ -208,6 +209,7 @@ fn goes(anchor: *Anchor, scene: Scene, to: [2]f32) void {
 fn strains(anchor: *Anchor, scene: Scene, frame: Frame) void {
     anchor.dive.?.strain += 0.5;
     anchor.hums(5);
+    AnchorDin.strains(anchor, scene);
     impacts.shakes(scene, 3);
     anchor.leaves(scene, 0, .{
         .kind = .dirt,
@@ -261,7 +263,6 @@ fn deeper(anchor: *Anchor, scene: Scene, stage: u2) void {
         .stage = stage,
         .life = 20,
     });
-    scene.play_at(.thud, fixed.from_float(at[0]));
 }
 
 // over a new stage, over a jerk, and as it gathers itself to spring
@@ -341,7 +342,7 @@ fn meets_big(anchor: *Anchor, scene: Scene) void {
             .count = 4,
         });
         impacts.shakes(scene, 5);
-        scene.play_at(.thud, scene.mobs.feet(i)[0]);
+        AnchorDin.knocks(anchor, scene);
         return;
     }
 }
@@ -460,6 +461,7 @@ pub fn faces(anchor: *const Anchor, player: *Player) void {
 fn jerks(anchor: *Anchor, scene: Scene) void {
     anchor.dive.?.jerked_at = scene.tick;
     anchor.hums(5);
+    anchor.din.jerks_at(anchor, scene);
     impacts.shakes(scene, 2);
     anchor.leaves(scene, 0, .{
         .kind = .dirt,

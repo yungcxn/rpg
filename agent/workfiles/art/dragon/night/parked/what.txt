@@ -1,0 +1,19 @@
+parked (the user 2026-12-27: "keep visuals for weapons if needed ... parked"): dragons not picked,
+they still draw by name (night.py finds this folder). Deleted once all his weapons are done:
+job dragon-form, sub dragon-parked-out.
+what a weapon can take from here:
+- coal.py: cracks in the hide that glow with the breath, blue fire from both sides
+- coal_c2.py: stars in the body, a comet as breath
+- coal_c3.py: blue flames along the back, burning pieces on the grass
+- coal_c4.py: heavy smoke that creeps and lies in a ring
+- coal_c5.py: lightning out of the ground, stones that lift and hang
+- shroud_l4.py, The Burning Hem: blue fire that eats along a hem, ash behind it, tall flames at the
+  ends (the user: could be the base for a cool weapon; picks/dragon-burning-hem-weapon.png)
+- shroud_l2.py: a red cloak with collar and wine folds, dry leaves thrown out of it
+- shroud_l3.py: a window on the night inside the cloth, stars, a shooting star that lands
+- shroud_l8.py, shroud_l9.py: blinking stars in red cloth (l1's and l2's cloak)
+- shroud_l5.py: long rags, each with its own swing
+- shroud_l6.py: plates and thorns on one arm
+- shroud_l7.py: light that runs along the wing bones
+- faces_round1.py, faces_round2.py: front faces (panther, viper, ray, hollow eyes; six with
+  smaller ears)

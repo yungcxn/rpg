@@ -1,7 +1,6 @@
 //! whom the iron strikes and what that does: the hit, the flight, the links that light up
 
 const fixed = @import("engine:fixed.zig");
-const fight_form_pirate_anchor = @import("../../../fight/form/pirate/anchor.zig");
 const foe = @import("../foe.zig");
 const Gun = @import("../Gun.zig");
 const Zone = @import("../Gun/Zone.zig");
@@ -143,12 +142,13 @@ pub fn hits(
         .power = 2.6,
     });
 
+    const was_open = scene.mobs.open(i);
     if (!foe.light(scene.mobs, i)) anchor.shaken = .{ .mob = @intCast(i), .tick = scene.tick };
     _ = Doomed.throws(&anchor.doomed, &anchor.tosses, context, i, .{
         .harm = blow.harm,
         .poise = blow.poise,
         .from = source,
-        .sound = fight_form_pirate_anchor.sounds.hit,
+        .sound = null,
         .breaks = blow.breaks,
     }, .{
         .way = way,
@@ -158,6 +158,8 @@ pub fn hits(
         .lies = blow.lies,
         .turns = blow.turns,
     });
+    // turned by a guard or rolled off it: that has its own sound
+    if (scene.mobs.jolted[i] == scene.tick) anchor.din.hits(scene, i, was_open);
 }
 
 /// only the iron's own heavy blows hold the world, each its ticks

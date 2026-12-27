@@ -5,6 +5,7 @@ const fight_form_pirate_anchor = @import("../../../fight/form/pirate/anchor.zig"
 const Anchor = @import("../Anchor.zig");
 const Frame = @import("Frame.zig");
 const impacts = @import("impacts.zig");
+const AnchorDin = @import("Din.zig");
 
 const Wave = @This();
 
@@ -35,6 +36,7 @@ pub fn step(wave: *Wave, anchor: *Anchor, context: Context) bool {
             .count = 6,
         });
         impacts.shakes(context.scene, 2);
+        AnchorDin.waves(context.scene, nth, at);
     }
     wave.age += 1;
     _ = impacts.strikes(anchor, context, wave.frame, &wave.press, .{

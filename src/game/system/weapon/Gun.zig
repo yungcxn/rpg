@@ -21,6 +21,7 @@ struck: Struck = .{},
 shots: Salvo = .{},
 marks: Marks = .{},
 breaths: Breaths = .{},
+din: GunDin = .{},
 stand: ?Stand = null,
 tosses: Tosses = .{},
 doomed: Doomed.List = @splat(.{}),
@@ -59,6 +60,7 @@ const Salvo = @import("Gun/Salvo.zig");
 const Marks = @import("Gun/Marks.zig");
 const InHands = @import("Gun/InHands.zig");
 const Breaths = @import("Gun/Breaths.zig");
+const GunDin = @import("Gun/Din.zig");
 const ride = @import("../../art/form/pirate/gun/ride.zig");
 
 const Leap = fight_form_pirate_gun.Leap;
@@ -115,6 +117,7 @@ pub fn reset(self: *Gun, _: Context) void {
     self.shots.clear();
     self.marks.clear();
     self.breaths.clear();
+    self.din = .{};
     self.stand = null;
     self.tosses.clear();
     Doomed.clear(&self.doomed);
@@ -134,13 +137,16 @@ pub fn step(self: *Gun, context: Context, _: ?[4]i32) void {
     if (!self.awake and !carries) return;
     self.awake = carries or self.lives(scene.tick);
     self.shots.step(self, context);
-    _ = self.tosses.step(scene);
+    self.falls_down(scene);
     Doomed.step(&self.doomed, scene);
     if (carries) {
         // a level lost takes the loads it has no room for
         self.loads = @min(self.loads, level_of(scene));
         self.comes_off(scene);
         if (player.mode == .attack) self.acts(context) else self.seen = null;
+        if (player.mode == .attack and player.move == fight_form_pirate_gun.mounts) {
+            GunDin.growls(scene, self.stage, scene.tick -% self.loaded_at);
+        }
         self.lifts(player);
     } else self.puts_away();
     self.cools(scene);
@@ -163,6 +169,16 @@ fn lives(self: *const Gun, tick: u32) bool {
         if (mark.live and (tick < mark.tick or mark.age(tick) != null)) return true;
     }
     return false;
+}
+
+// who was thrown on its back comes down, two in one tick with one thud
+fn falls_down(self: *Gun, scene: Scene) void {
+    const landed = self.tosses.step(scene);
+    for (&self.tosses.list) |*toss| {
+        if (!toss.live or toss.lies == null or !landed.isSet(toss.mob)) continue;
+        const at = fixed.px_float(scene.mobs.feet(toss.mob));
+        return self.din.met(scene, "fall", scene.player.gain, at);
+    }
 }
 
 // null: as many as it holds are in the air
@@ -233,6 +249,7 @@ fn acts(self: *Gun, context: Context) void {
     if (fresh) self.begins(context.scene);
     self.strides(context.scene);
     self.ploughs(context.scene, player.mode_ticks);
+    GunDin.moves(context.scene);
     self.act(context);
     self.seen = .{ .move = player.move, .ticks = player.mode_ticks };
 }
@@ -366,8 +383,8 @@ const Blow = struct {
     breaks: bool = false,
 };
 
-/// foe i struck out of `from`: the hit, the flight, the fire, its mark
-pub fn hits(self: *Gun, context: Context, i: usize, blow: Blow, from: [2]f32) void {
+/// foe i struck out of `from`: the hit, the flight, the fire, its mark; false: not hurt by it
+pub fn hits(self: *Gun, context: Context, i: usize, blow: Blow, from: [2]f32) bool {
     const scene = context.scene;
     const feet = fixed.px_float(scene.mobs.feet(i));
     const source = fixed.from_floats(from);
@@ -387,7 +404,7 @@ pub fn hits(self: *Gun, context: Context, i: usize, blow: Blow, from: [2]f32) vo
         .harm = blow.harm,
         .poise = blow.poise,
         .from = source,
-        .sound = fight_form_pirate_gun.sounds.hit,
+        .sound = null,
         .breaks = if (blow.breaks) blow.ticks else null,
     }, .{
         .way = way,
@@ -397,6 +414,7 @@ pub fn hits(self: *Gun, context: Context, i: usize, blow: Blow, from: [2]f32) vo
         .lies = blow.lies,
     });
     if (thrown and blow.burns) sets_alight(scene, i);
+    return thrown or !scene.mobs.alive(i);
 }
 
 fn sets_alight(scene: Scene, i: usize) void {
@@ -409,15 +427,18 @@ pub fn level_of(scene: Scene) u2 {
     return scene.player.gain + 1;
 }
 
-// every foe in `zone` the blow has not met yet, only its first one holds the world
-fn strikes(self: *Gun, context: Context, zone: Zone, blow: Blow) void {
+// every foe in `zone` the blow has not met yet, only its first one holds the world; true: it went
+// in somewhere
+fn strikes(self: *Gun, context: Context, zone: Zone, blow: Blow) bool {
     const scene = context.scene;
     const feet = feet_of(scene.player);
+    var struck = false;
     for (0..scene.mobs.n) |i| {
         if (!self.finds(scene, i, feet, zone)) continue;
-        self.takes(context, i, blow, feet);
+        struck = self.takes(context, i, blow, feet) or struck;
     }
     cuts(scene, zone.box(feet), blow.harm, &self.struck);
+    return struck;
 }
 
 fn finds(self: *const Gun, scene: Scene, i: usize, feet: [2]f32, zone: Zone) bool {
@@ -426,11 +447,11 @@ fn finds(self: *const Gun, scene: Scene, i: usize, feet: [2]f32, zone: Zone) boo
     return zone.meets(.{ at[0] - feet[0], at[1] - feet[1] }, Zone.stout(scene.mobs, i));
 }
 
-fn takes(self: *Gun, context: Context, i: usize, blow: Blow, from: [2]f32) void {
+fn takes(self: *Gun, context: Context, i: usize, blow: Blow, from: [2]f32) bool {
     var felt = blow;
     if (self.met.count() > 0) felt.weight = .flown;
     self.met.set(i);
-    self.hits(context, i, felt, from);
+    return self.hits(context, i, felt, from);
 }
 
 /// pots, bushes, rocks and the dummy in `box`
@@ -456,7 +477,7 @@ fn shoves(self: *Gun, context: Context) void {
         .look = look,
         .level = level_of(scene),
     });
-    self.strikes(context, .lane(look, 0, reach, 10), .{
+    const struck = self.strikes(context, .lane(look, 0, reach, 10), .{
         .harm = harm.shove[player.gain],
         .poise = 2,
         .weight = .light,
@@ -466,6 +487,7 @@ fn shoves(self: *Gun, context: Context) void {
         .ticks = 24,
         .lies = null,
     });
+    if (struck) self.din.met(scene, "hit", player.gain, mouth.at);
     self.dust(scene, off(feet_of(player), look, -9), 6);
 }
 
@@ -480,6 +502,7 @@ fn turns(self: *Gun, context: Context, ticks: u32) void {
     // looking left it goes the other way round
     const hand: f32 = if (player.dir == .left) -1 else 1;
     const swept = Turn.degrees(ticks);
+    var struck: ?[2]f32 = null;
     for (0..scene.mobs.n) |i| {
         if (!self.finds(scene, i, feet, ring)) continue;
         const at = fixed.px_float(scene.mobs.feet(i));
@@ -487,7 +510,7 @@ fn turns(self: *Gun, context: Context, ticks: u32) void {
         const place = Zone.along(look, lies);
         const bearing = degrees_of(place[0], place[1] * hand);
         if (swept < bearing) continue;
-        self.takes(context, i, .{
+        const went_in = self.takes(context, i, .{
             .harm = harm.turn[player.gain],
             .poise = 2,
             .weight = .light,
@@ -495,7 +518,9 @@ fn turns(self: *Gun, context: Context, ticks: u32) void {
             .up = 13,
             .ticks = 28,
         }, feet);
+        if (went_in) struck = at;
     }
+    if (struck) |at| self.din.met(scene, "turnhit", player.gain, at);
     cuts(scene, ring.box(feet), harm.turn[player.gain], &self.struck);
 }
 
@@ -516,7 +541,8 @@ fn stamps(self: *Gun, context: Context, ticks: u32) void {
     if (ticks == Stamp.lands) {
         const wide: f32 = 26 + 6 * @as(f32, @floatFromInt(gain + 1));
         self.tears_up(scene, breech, crown.stamp[gain]);
-        self.strikes(context, .round(.{ look[0] * breech_px, look[1] * breech_px }, wide, 14), .{
+        const before_him = [2]f32{ look[0] * breech_px, look[1] * breech_px };
+        _ = self.strikes(context, .round(before_him, wide, 14), .{
             .harm = harm.stamp[gain],
             .poise = 3,
             .weight = .light,
@@ -530,6 +556,7 @@ fn stamps(self: *Gun, context: Context, ticks: u32) void {
     const load = fight_form_pirate_gun.load_at(gain, ticks) orelse return;
     self.loads = @max(self.loads, count_of(load));
     self.loaded_at = scene.tick;
+    GunDin.loads(scene, load);
     // the band it lights, on the barrel that stands with its breech in the turf
     const band: f32 = @floatCast(barrel.spots[gain][@backingInt(load)]);
     self.leaves(scene, .{
@@ -562,6 +589,7 @@ fn volleys(self: *Gun, scene: Scene, ticks: u32, braced: bool) void {
         .ball => @floatCast(muzzle.size.ball[gain]),
     };
     self.blasts(scene, end, look, size * firm, load == .ball);
+    self.din.fires(scene, load);
     const begins_at = Salvo.open_to(scene.solid, feet_of(player), mouth);
     const seed = if (load != .chain) scene.tick else self.marks.leave(scene.tick, 0, .{
         .kind = .turf,
@@ -627,12 +655,12 @@ fn blasts(
         .size = size,
         .smokes = smokes,
     });
-    scene.play_at(.slam, scene.player.feet_middle()[0]);
 }
 
 /// a shot at a wall: the ball breaks out a little earth, the rest just ends
 pub fn breaks(self: *Gun, scene: Scene, shot: *Salvo.Shot) void {
     shot.live = false;
+    self.din.ends(scene, shot.load, shot.gain, shot.at);
     switch (shot.load) {
         .ball => self.leaves(scene, .{ .kind = .crown, .at = shot.at, .size = 0.45 }),
         .chain => self.marks.mown(shot.seed, scene.tick),
@@ -642,6 +670,7 @@ pub fn breaks(self: *Gun, scene: Scene, shot: *Salvo.Shot) void {
 
 /// a shot at the end of its way: a shard throws up earth, at the third level it may burn there
 pub fn falls(self: *Gun, scene: Scene, shot: *const Salvo.Shot) void {
+    self.din.ends(scene, shot.load, shot.gain, shot.at);
     if (shot.load != .grape) return;
     self.leaves(scene, .{ .kind = .dirt, .at = shot.at });
     if (shot.gain != 2 or shot.seed & 8 == 0) return;
@@ -714,7 +743,6 @@ fn shoots_back(self: *Gun, context: Context) void {
             .look = self.way,
             .level = level,
         });
-        scene.play_at(.slam, player.feet_middle()[0]);
     } else self.blasts(
         scene,
         self.mouth_of(scene),
@@ -722,7 +750,8 @@ fn shoots_back(self: *Gun, context: Context) void {
         muzzle.size.leap,
         level == 1,
     );
-    self.strikes(context, .lane(back, 14, whole + 26, 12), .{
+    GunDin.shoots_back(scene);
+    _ = self.strikes(context, .lane(back, 14, whole + 26, 12), .{
         .harm = harm.leap_shot[gain],
         .poise = 5,
         .weight = .light,
@@ -754,12 +783,13 @@ fn butts(self: *Gun, context: Context, upright: bool) void {
     const before_big: Zone = .lane(self.way, -6, @max(ahead, stop), 12);
     const met = self.met.count();
     var stopped = false;
+    var struck: ?[2]f32 = null;
     for (0..scene.mobs.n) |i| {
         const small = foe.light(scene.mobs, i);
         if (!self.finds(scene, i, feet, if (small) zone else before_big)) continue;
         const over = small and self.met.count() % 2 == 0;
         const goes: f32 = if (over) -1 else 1;
-        self.takes(context, i, .{
+        const went_in = self.takes(context, i, .{
             .harm = harm.leap[gain],
             .poise = 8,
             .weight = .light,
@@ -770,14 +800,30 @@ fn butts(self: *Gun, context: Context, upright: bool) void {
             .burns = gain == 2,
             .breaks = true,
         }, feet);
+        if (went_in) struck = fixed.px_float(scene.mobs.feet(i));
         stopped = stopped or !small;
     }
     if (self.met.count() > met) {
         scene.juice.hit_stop = @min(scene.juice.hit_stop, butt_stop);
         shakes(scene, 2 * butt_stop);
     }
+    if (struck) |at| {
+        if (stopped or !self.more_ahead(scene, feet, ahead)) {
+            self.din.met(scene, "ram_great", gain, at);
+        } else self.din.met(scene, "ram", gain, at);
+    }
     cuts(scene, zone.box(feet), harm.leap[gain], &self.struck);
     if (stopped) self.comes_down(scene);
+}
+
+// somebody it has not met stands in what is left of the leap
+fn more_ahead(self: *const Gun, scene: Scene, feet: [2]f32, reach: f32) bool {
+    const player = scene.player;
+    const left = Leap.far[player.gain] - Leap.way(player.gain, player.mode_ticks);
+    const zone: Zone = .lane(self.way, 0, reach + left, 12);
+    return for (0..scene.mobs.n) |i| {
+        if (self.finds(scene, i, feet, zone)) break true;
+    } else false;
 }
 
 fn lands(self: *Gun, scene: Scene) void {
@@ -786,6 +832,7 @@ fn lands(self: *Gun, scene: Scene) void {
     self.dust(scene, feet, 6);
     shakes(scene, 3);
     self.marks.halts(scene.tick);
+    GunDin.lands(scene);
 }
 
 // torn all along the way he sets out on, it opens as he flies over it
@@ -832,6 +879,7 @@ fn rides(self: *Gun, scene: Scene, ticks: u32) void {
     self.stage = stage;
     self.loads = stage;
     self.loaded_at = scene.tick;
+    GunDin.opens(scene, stage);
     shakes(scene, 2 + @as(u8, stage));
 }
 
@@ -847,7 +895,7 @@ fn goes_off(self: *Gun, context: Context) void {
     self.stage = stage;
     self.loads = 0;
     self.leaves(scene, .{ .kind = .burst, .at = feet, .level = how.level, .stage = stage });
-    self.strikes(context, .round(.{ 0, 0 }, reach, reach / 1.8), .{
+    _ = self.strikes(context, .round(.{ 0, 0 }, reach, reach / 1.8), .{
         .harm = harm.burst[stage - 1],
         // down on his knees, the heavier the longer
         .poise = 4 * @as(u8, stage),
@@ -865,7 +913,7 @@ fn goes_off(self: *Gun, context: Context) void {
         self.lights(scene, &outburst.fires(.{ feet[0], feet[1] }));
         scene.juice.impact = @max(scene.juice.impact, fight_hit.impact_ticks);
     }
-    scene.play_at(.slam, player.feet_middle()[0]);
+    GunDin.goes_off(scene, stage);
     shakes(scene, 5 + 3 * @as(u8, stage));
 }
 
@@ -903,6 +951,7 @@ fn shakes(scene: Scene, ticks: u8) void {
 
 test {
     _ = @import("test_gun.zig");
+    _ = @import("test_gun_heard.zig");
     _ = Zone;
     _ = Marks;
     _ = InHands;

@@ -1,136 +1,34 @@
-plan form-dragon: another dragon, second round (job dragon-form), written 2026-12-27 from the user's
-answer to the page 2026-12-27-dragon-night and his adjustment right after it (both verbatim:
-taste/forms.txt). Steps 1 to 3 of part 4 are drawn, the fix round is next (handoff). What is not in
-his words is the session's proposal and marked so. Contents: 1 his words read back, 2 the head, 3
-bases, versions, coats, 4 how the round is run, short and good, 5 faults known, 6 after the pick:
-the weapons fitted. The first round's twelve dragons in words: git log on this file.
+plan form-dragon: the picked dragon, his moves, then the weapons fitted (job dragon-form), written
+2026-12-27 after the pick. His words: taste/forms.txt. How the body was found: git log on this file.
 
-1 HIS WORDS, READ BACK (his word | what is drawn). The adjustment wins over the answer before it.
-- "i love the c head ... from the front way un-wider ... the side should be exactly the same" | the
-  head of Banked Fire (banked.py) on everything; side px for px, front narrower (part 2).
-- A, G to K out; then "B should also not be retried", "F i also dont like" | Manta and Raven are out
-  as well. Two bases are left: C Banked Fire and L His Cloak.
-- "E as is also not, id like to use the effects of the blings somehow in some variants where it fit
-  worked in" | no Night Sky body, no four wings. Its glitter goes into versions of C and L where it
-  fits: the stars, the band of them, the window on the night inside a wing, the star that falls, the
-  small stars his fire throws. In some versions, not in all.
-- "for D ... its forarm is really a bit too long ... a bit boring ... cut D as is, and put to each
-  of our now agreed-upon variants a wyvern-version" | C and L stand each on four legs and as a
-  wyvern whose arms are his wings, forearm shorter, richer than D was. Four base bodies.
-- "L should have many different cloak variants, one of them being in the colors of the player a bit
-  more" | six cloaks, one of them the man's own colours outside too.
-- "try for each base dragon idea multiple effect/particle- and/or cloak-version and/or coloring
-  versions" | part 3: versions are layers over one body, not new bodies.
-- "black, black and purple teinted, white, white and a bit pink/red teinted ... i always want 2,3,
-  or 4 full coloring alternatives" | every version is shown in at least two whole coats, the bases
-  in all four. New: the fourth coat may be tinted pink or red. A coat is thought through as a whole
-  (hide, wing, light, eye), never a swapped ramp that happens to work.
-- "having a base idea with many different smaller-differences makes choosing simpler" | the way of
-  this page and of later ones (playbooks/ideas.txt).
-- "you not need to be fully constrained here to what i want, you can get creative yourself and think
-  about stuff i could like where it could fit surrounding my description" | part 3 holds the
-  session's own additions, marked own; the artist may add one more where it is better.
-- "you can play with the head to adjust it to fit" | skull, lid, eye place and snout are C's; ears,
-  skin, marks, eye colour and what grows on it belong to the version.
-- "keep the actual work short in an intelligent way, but never compromise quality" | part 4.
-- still open, asked three times: what being under the ground costs him (the weapon runs-out).
+1 THE PICK (the user 2026-12-27)
+- The Red Lining as a wyvern who goes on his wings: night/shroud.py, played as shroud.l1w; face a
+  from the front (night/faces.py), the side head is Banked Fire's, px for px, never touched.
+- by day black with purple (coat violet), at night the white one with the blue shade (coat white).
+  Pictures: picks/dragon-red-lining-day.png and -night.png, 96 frames in rows of 24, 340x196, his
+  three levels, front above, right below.
+- stage: night/night.py (its head comment), arms.py the wyvern's bones, head.py, kit.py.
+- all else is parked for the weapons: night/parked/what.txt; deleted last (sub dragon-parked-out).
 
-2 THE HEAD (measured in banked.py, SIDE from line 9, FACE from line 95; px, wide x high)
-- side: 15x12, 17x13, 19x13 at 1 2 3, mouth open 15x13, 18x15, 20x16. Stays.
-- front: the skull 16x16, 20x16, 22x17, open 16x18, 20x20, 22x22; with the ears 28, 39, 44 wide. So
-  at 3 it is wider than it is long, that is what he sees.
-- proposal: skull 14, 15, 16 wide, same height; with the ears at rest 20, 24, 27 at most; the eyes
-  stay at the rim, the snout keeps its front plane and gets narrower with it.
-  Folded body 28, 36, 40 wide at most (now 33, 46, 49): wings lie closer, paws as they are.
-- what makes it the head he loves, never lost: flat brow, heavy slanted lid, pale blue slit eye at
-  the rim, long blunt snout with two nostrils, short mouth, no brow mark.
-- the ears stick straight out to the sides at rest and read as a calf's or a bull's in all twelve of
-  the last page: they lie back along the skull, from the front only their ends are seen, below the
-  top; they rise as he opens.
+2 THE MOVES (sub dragon-wyvern-moves; no code seat needed)
+- so far he only stands, opens his wings and breathes, from the front and the right. To draw:
+  stand, walk, run, brake, hit, worn out, low glide, from four sides, at three levels, both coats.
+  The back view is new. The moves of the old body were accepted (picks/dragon-<move>-<side>.png):
+  their timing and reach stay, the gait is a new one, on knuckles and hind legs.
+- ask first, with three ideas shown: how he turns from purple black to white at dusk (with the
+  light, from one end to the other, or at once as he opens the cloak), and back at dawn.
+- mend on the way: level 1 is crowded from the side; the second hem of level 3 is thin in black; the
+  big ears in white look a little like ram horns.
 
-3 BASES, VERSIONS, COATS (all below is the session's proposal unless his words are named)
-the four base bodies
-- C on four legs: banked.py, from the side unchanged, only the front view new.
-- C as a wyvern: arms of broken coal, thorns at the elbow. Each knuckle he sets down sends light up
-  through the cracks of that arm, and the grass keeps a small blue crack that goes out.
-- L on four legs: cloak.py with C's head, the crest of the man's brown hair from brow to nape grown
-  in; low, on all fours, a beast. Eyes gold as he has them or pale blue as C: both tried once.
-- L as a wyvern: his arms carry the cloak. Black outside, the lining is seen under each arm as it
-  lifts, the hem trails on both sides.
-all wyverns: no forelegs; breast low between the arms, head up to the sky, tail as counterweight;
-  the push off the ground (wyvern.py, frames 36 to 47), the best motion of the last page, stays the
-  way they open.
-the forearm (wyvern.py SIDE, U upper arm, F forearm): 10 and 21, 10 and 27.5, 17 and 32. At 3 it is
-  nearly twice the upper arm and one plain bar across the whole body: the fault he named. Proposal:
-  U 11 F 15, U 14 F 19, U 19 F 22: the elbow lies further back and lower, the breast sinks a little,
-  the fingers fold above the hip and not above the head. In the front view (F 10, 17, 18) the
-  knuckles closer to the breast. Never one bare plane: coal, thorn, seam or cloth on it.
-versions of C, the light in the cracks (each on both bodies)
-- c1 The Coal: as he is, the light runs through the cracks. The measure for the rest.
-- c2 Star Coal (the glitter of E): in the cracks lies the night, purple and navy, with a few stars
-  that flare one after another; open, a pale band of them runs through the wing; what falls off him
-  is a star that goes out in the grass.
-- c3 The Forge: the coal lives: pieces break off, fall, burn blue on the grass, low flames stand on
-  back and tail; heat, sparks upward.
-- c4 Smoke: hardly any flame: dark smoke comes out of the cracks, lit blue from below, lies along
-  his back as he walks and hangs under his jaw.
-- c5 Sparks (own): no fire but a storm in him: small white and blue bolts jump from plate to plate
-  and from ear to ear. His weapons are not only fire.
-versions of L, the cloak (his own skin in all, nothing worn; each on both bodies)
-- l1 The Red Lining: as he is, black outside, red inside, torn hem.
-- l2 The Man's Cloak (his word: in the colours of the player a bit more): red outside too with wine
-  folds, as the cloak on the man; brown crest, brown along throat and wrists; he and the man beside
-  each other are one picture.
-- l3 The Night Lining (the glitter of E): the inside is the night, the stars stand still while the
-  cloak moves over them; a thin red hem keeps him the player's.
-- l4 The Burning Hem: blue fire eats along the hem and never gets further; ash and sparks behind
-  him.
-- l5 The Long Rags: the cloak in strips, long, each with a swing of its own, they trail and lift
-  with every step; open, light falls through the gaps.
-- l6 One Shoulder (own): laid over one side only, thrown back on the other so that arm and flank are
-  bare; another outline, and it swings as he turns.
-- c and l in one (own): the hide of the coal under the cloak, its lining lit blue from his cracks.
-  Shown once, for both bases, as the last version.
-coats (his): black | black, purple tint | white | white, pink or red tint. The bases c1 and l1 in
-  all four; every other version in the two to three that suit it, its best one first. White is
-  worth the most care: C in white is pale stone with blue in the cracks, L in white with a red
-  lining is the white and red one. The blue light and the red cloth stay what they are in every
-  coat.
-levels: 1 a whelp, 2 half grown, 3 a young adult in every version, and the version itself grows: one
-  crack, half, all; a cloak too long, a short one, the great one. Never only bigger.
-size: level 3 folded at most 54 x 40 px, open 96 wide, from the front 40 wide as in part 2.
+3 A WEAPON IDEA (the user: The Burning Hem "could be the base for a cool weapon")
+- blue fire that eats along the hem of the cloak, ash behind it, tall flames at the wing ends:
+  parked/shroud_l4.py, picks/dragon-burning-hem-weapon.png. Sub dragon-hem-weapon.
 
-4 HOW THE ROUND IS RUN, short and good
-the thought: four bodies are drawn once and well; a version is a layer over them (hide, wing skin,
-  hem, particles), a coat is a table. So many small differences cost little, and none is a sketch.
-step 1, the session alone, no agent: night/head.py: C's side grids copied by a script, the new
-  narrow front grids at 1 2 3, rest and open, by hand; head(px, q, ..) with ears, marks and eye
-  handed in. Seen at 1x and 8x beside the old one before anything else is drawn. A check in the
-  file: side equals banked.py's old grids, 0 px off.
-step 2, the session alone: night/arms.py: the wyvern's skeleton out of wyvern.py (crawl, vault,
-  tail, hind legs, knuckles) with the short forearm; night/kit.py: paws and shapes that cloak.py
-  borrows from raven.py; night/night.py learns name@version (a layer handed to the body) and a red
-  coat. Seen as black shapes, side and front, 1 2 3, folded and open. Not beautiful in black:
-  nothing is painted on it.
-step 3, two artists, one a base (agents: he allowed them for finding the base): each finishes his
-  two bodies in c1 or l1 first, the session looks, then he draws the versions. Too much for one
-  context: the versions go to a fresh artist, split between c2 to c5, l2 to l4, l5 to the last.
-  Each reads only this plan's parts 2, 3 (its own) and 5, its base file, head.py, arms.py, kit.py,
-  night.py; for the glitter also sky.py's wing and star functions.
-step 4: all side by side at 1x, by the session; then one fresh eye does both, names them blind
-  first, then lists the faults; one fix round, only where something is wrong.
-step 5, the page: a chapter a base. First the two bodies beside each other (1 2 3, side and front);
-  then all versions side by side at level 3, a tab four legs, a tab wyvern; then a step a version
-  with 1 2 3; then its coats side by side. Answered as "c2 wyvern in white". Sprites only.
-not in this round: the back view, moves, weapons, blue fire on weapons.
-stage as before: night/night.py (film, look, sheet, black; 96 frames, all in one rhythm). Page
-  strips: scratch/dragon/night/page.py, split so that no run takes over a minute.
-cut once a commit holds them (git log names the file): cat gills lantern moult leopard frill manta
-  .py; raven.py once kit.py stands, wyvern.py once arms.py stands, sky.py once its glitter is taken.
-pictures he judged: workfiles/art/picks/dragon-night-<banked cloak sky wyvern>.png, 96 frames in
-  rows of 24, 340x196; sky for its glitter only, wyvern for its motion only.
-
-5 FAULTS KNOWN, not to be made again (from the stranger, the critic and the fix round)
+4 FAULTS KNOWN, not to be made again (from the stranger, the critic and the fix round)
+- the front face: a long narrow snout with close eyes and plates to the sides is a donkey (the user
+  12-27). Low and broad, eyes far apart, snout of 3 rows, a lit jaw, blunt plates up and back; long
+  level ones are a cow, upright ones a rabbit. night/faces.py has the one he
+  chose.
 - ears up in a V are horns, ears straight out are a calf; from the front the plates lie back.
 - folded and black at 1x: one lump with two eyes unless jaw, neck, shoulder, thigh and wing each
   have a lit edge and a dark gap.
@@ -145,16 +43,15 @@ pictures he judged: workfiles/art/picks/dragon-night-<banked cloak sky wyvern>.p
 - helper scripts and pictures never in /tmp (an old re.py there runs by itself, old pictures were
   overwritten).
 
-6 AFTER THE PICK: THE WEAPONS FITTED (sub dragon-weapons-fit)
+5 THE WEAPONS FITTED (sub dragon-weapons-fit)
 - every weapon and play stays: only seats, joints and heights move to the new body; red fire, magma,
   embers and light turn blue. The frost antlers must not drown in it: ice keeps snow and sky, fire
   gets the navy and blue; shown side by side. The black fire keeps black and snow.
 - mended on the way, his words: the long flame leaves his mouth, never his head; the ridge and the
   burning shadow at once; the ground rolls once only in the heavy, small swells under the lights;
-  being under the ground costs him.
+  being under the ground drains his stamina, at empty he is thrown out.
 - the rolling ground in code: a table over the enum of the grounds (art/land/grounds.zig Ground,
   world/ground.zig Surface) with no else and no default, so that a new ground without its roll does
   not compile.
-- the moves on the new body: stand, walk, run, brake, hit, worn out, low glide, from four sides.
-- if a wyvern is picked: his claw plays (two clubs, the wave, the kick) are struck with knuckle and
-  wing claw; what that changes is shown to him before it is built.
+- the wyvern is picked (12-27): his claw plays (two clubs, the wave, the kick) are struck with
+  knuckle and wing claw; what that changes is shown to him before it is built.

@@ -404,8 +404,7 @@ pub fn load_at(gain: usize, ticks: u32) ?Load {
 
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: borrowed sounds, until the gun's own are picked (pirate-sounds-5)
-pub const sounds: Sounds = .{ .swing = .swing, .hit = .clank };
+pub const sounds: Sounds = .{ .swing = .gun_whirl_1, .hit = .gun_hit_1 };
 pub const hit_sprays = Spray.none;
 
 /// px he is ahead of where the move began, along his look; the leap and the burst have their own

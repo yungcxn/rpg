@@ -65,6 +65,7 @@ shown: Shown = .{},
 fist_at: [2]f32 = .{ 0, 0 },
 fist_up: f32 = 0,
 furrow: ?Furrow = null,
+din: AnchorDin = .{},
 
 const Anchor = @This();
 
@@ -82,6 +83,7 @@ const Furrows = @import("Anchor/Furrows.zig");
 const Breaks = @import("Anchor/Breaks.zig");
 const Frame = @import("Anchor/Frame.zig");
 const Wave = @import("Anchor/Wave.zig");
+const AnchorDin = @import("Anchor/Din.zig");
 const impacts = @import("Anchor/impacts.zig");
 const swim = @import("Anchor/swim.zig");
 const leads = @import("Anchor/leads.zig");
@@ -167,6 +169,7 @@ pub fn reset(self: *Anchor, context: Context) void {
     self.dive = null;
     self.wave = null;
     self.put_away();
+    self.din = .{};
     self.awake = false;
     self.carried = false;
     context.scene.player.niche.anchor = .{};
@@ -181,6 +184,7 @@ pub fn step(self: *Anchor, context: Context, _: ?[4]i32) void {
         leads.stands_back(self, scene, .of(player));
     self.carried = carries and self.phase != .flat;
     _ = self.tosses.step(scene);
+    AnchorDin.breaks(scene, &self.doomed);
     Doomed.step(&self.doomed, scene);
     if (self.wave) |*wave| if (!wave.step(self, context)) {
         self.wave = null;
@@ -195,9 +199,11 @@ pub fn step(self: *Anchor, context: Context, _: ?[4]i32) void {
         strokes.strikes(self, context, .of(player));
         showing.step(self, scene, .of(player));
         strokes.breaks_ground(self, scene, .of(player));
+        self.din.step(self, scene);
         self.age += 1;
     }
-    self.awake = carries or self.lives(scene.tick);
+    self.din.after(scene);
+    self.awake = carries or self.lives(scene.tick) or self.din.waits();
 }
 
 fn away(self: *const Anchor, player: *const Player) bool {
@@ -375,6 +381,7 @@ fn loses_hold(self: *Anchor, context: Context) void {
     if (@reduce(.Or, player.knock != @as(@Vector(2, i32), .{ 0, 0 })))
         player.dir = SheetStrip.facing(player.knock);
     self.seen = .{ .move = player.move, .ticks = 0 };
+    self.din.jerks_at(self, scene);
 }
 
 fn lets_go(self: *Anchor, scene: Scene) void {
@@ -384,7 +391,7 @@ fn lets_go(self: *Anchor, scene: Scene) void {
     self.hums(4);
     self.turns_to(.spring);
     self.press.anew();
-    scene.play_at(.swing, fixed.from_float(self.ground[0]));
+    AnchorDin.lets_go(self, scene);
 }
 
 fn fights(self: *Anchor, context: Context) void {
@@ -504,6 +511,7 @@ fn begins(self: *Anchor, scene: Scene) void {
         .spring => if (self.phase == .under) self.lets_go(scene),
         .none, .torn => {},
     }
+    AnchorDin.begins(self, scene);
 }
 
 // the px this tick of the move takes him along his look
@@ -543,4 +551,5 @@ test {
     _ = Frame;
     _ = impacts;
     _ = @import("test_anchor.zig");
+    _ = @import("test_anchor_heard.zig");
 }

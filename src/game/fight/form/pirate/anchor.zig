@@ -243,8 +243,7 @@ fn table(comptime gain: usize) Moves {
 
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: borrowed sounds, until the anchor's own are picked (pirate-sounds)
-pub const sounds: Sounds = .{ .swing = .swing, .hit = .clank };
+pub const sounds: Sounds = .{ .swing = .anchor_throw_1, .hit = .anchor_hit_1 };
 pub const hit_sprays = Spray.none;
 
 /// how it hangs on his fist: where it points, 0 ahead of him and 90 to the view as he looks to

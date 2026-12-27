@@ -429,18 +429,12 @@ design forms: the user's decisions on the forms (morphs)
 - bodies by level (the user 2026-12-23): a face stays the same face through all three levels; every
   dragon has wings (wyverns too); a picked level look reaches the whole form: every strip, attacks,
   passives (new ones for the levels) and tree branches.
-- the dragon's body is open again (the user 2026-12-27: "i want a new one"): the red wallow with its
-  Fire Dust and glowing seams is out (free/firedust.py, detail.py; pictures picks/dragon-*). The new
-  one: black, black with a purple tint, white, or white with a pink tint; the sleek night dragon
-  class he loves (broad flat head, ear plates, big wings, a finned tail), but detailed and our own,
-  never a naked one. Rounds and rules: plans/form-dragon.txt.
-  His head is Banked Fire's (the user 2026-12-27, first page: "i love the c head"): from the side px
-  for px, from the front narrower. Two bases are left, Banked Fire and His Cloak (red inside his
-  wings, the player's), each on four legs and as a wyvern who goes on his wings, with a shorter
-  forearm; each in several versions of effect, particles or cloak, one cloak nearer to the player's
-  colours; the glitter of Night Sky worked in where it fits. Always 2 to 4 whole coats to choose
-  from: black, black with purple, white, white with a little pink or red. Pictures
-  picks/dragon-night-*.
+- the dragon's body (the user 2026-12-27): The Red Lining, a night dragon as a wyvern who goes on
+  his wings; they are the player's cloak, dark outside, red inside, torn hem, brown hair. A broad
+  low face with stern eyes from the front (face a), the long flat head from the side. By day he is
+  black with purple, "and at night he is the white one with base blue shade"; how he turns is open.
+  The red wallow with Fire Dust is out. Pictures picks/dragon-red-lining-day.png and -night.png;
+  the other cloaks are parked for his weapons, the unused ones deleted once all weapons are done.
   What stays of the old one: he grows up by level, told by build and not by size alone (1 a whelp, 2
   half grown, 3 a young adult); each level adds a specialty, particles and details of its own; level
   3 at most about 52 x 36 px; stand, walk, run, brake, hit and worn out; his dodge a low glide a
@@ -466,8 +460,8 @@ design forms: the user's decisions on the forms (morphs)
     small swells. Every ground of the game says how it rolls, checked at compile time: a new ground
     texture without its roll does not build.
   - melt behind his teeth (kick): The Kick.
-  - melt wings (runs-out): He Runs Out; being under the ground costs him ("should cost ... or hitbox
-    is still exposed etc idk"; how: open, asked with the body's page).
+  - melt wings (runs-out): He Runs Out; every tick under the ground costs stamina, at empty he is
+    thrown out of it; he can be struck while he sinks, not while he is down (Q&A 2026-12-27).
   - storm: Rubbed with The Stag's antlers, a few ends smoulder (Still Burning). The light never uses
     the clouds, it ends in the lightning out of the ground. Clouds are a passive, as many as the
     level, look for foes by themselves, long cooldown; the heavy lets all strike at once. Held, the

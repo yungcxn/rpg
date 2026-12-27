@@ -173,6 +173,13 @@ character sounds (lessons from the crab, wolf and cyborg passes)
   Again 12-27, twenty sets by one hand: noise low passed over a falling triangle stood under every
   blow, ram, shot and catch 1 to 3 db apart between "different" ideas. Each set gets a skeleton of
   its own (struck, comb, formant, fm, discharge); near.py and crit.py in scratch/pirate/sound/r5.
+- a coin (2026-12-27, measured by picture only; maker: scratch/pirate/sound/r6/coin/lib/coin.zig): a
+  free round plate, f = k h / (2 pi a^2) sqrt(E / (12 rho (1 - nu^2))), k 5.25 9.08 12.2 20.5 21.5
+  33.1: a gold doubloon 2460 hz, a silver piece of eight 5100, each round mode a pair 3 to 40 hz
+  apart. Free it rings 0.5 to 2 s, touched 10 to 60 ms; in the air its loudness beats at twice its
+  turns (40 to 80 hz); on the ground uneven bounces, then the wobble that hurries and stops dead.
+- a loop may never end when a maker gets another maker's numbers: names of two parts merged into one
+  renderer collide ("rope", "water"): name the part too (r6/page.py merge).
 - a roar: short (a quarter second), explosive (a bright blast first), a fast pitch drop; a slow
   wobble or long slide reads goofy. A voice needs a mouth: formants (two band passes) and breath
   (noise share) make vowels, else a throat is a buzz; filter the breath (an unfiltered breath mix
