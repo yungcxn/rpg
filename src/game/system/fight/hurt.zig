@@ -15,6 +15,7 @@ const Guard = @import("../../fight/Guard.zig");
 const card_worn = @import("../card/worn.zig");
 const fight_form_zombie = @import("../../fight/form/zombie.zig");
 const player_form_zombie_door = @import("../../player/form/zombie/door.zig");
+const player_form_dragon = @import("../../player/form/dragon.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
 
 const knock_speed = fixed.sub(3);
@@ -105,12 +106,17 @@ pub fn take(scene: Scene, harm: u16, from: @Vector(2, i32)) void {
     const middle = player.feet_middle();
     // the vampire's blood stacks soak a share and one pops (kb/design/forms.txt)
     const blow = armored(harm, player.level);
-    const taken = if (player.form == .vampire) player.blood.soak(blow) else blow;
+    const taken = switch (player.form) {
+        .vampire => player.blood.soak(blow),
+        .dragon => player_form_dragon.through_hide(player, blow),
+        .human, .wolf, .cyborg, .pirate, .alien, .zombie => blow,
+    };
     vitals.health = health.hit(vitals.health, taken).left;
     vitals.hurt_cool = health.hurt_ticks;
     player.edge.hurt();
     player.arms.charge = 0;
     player.beast.struck();
+    player.dragon.struck();
     const kit = scene.kit();
     scene.cue(.hurt, kit.hurt, 0);
     const last = vitals.health > 0 and vitals.health <= hp.heart;

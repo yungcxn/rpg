@@ -166,6 +166,7 @@ const Libs = struct {
     wolf_pack: *std.Build.Module,
     alien_pack: *std.Build.Module,
     zombie_pack: *std.Build.Module,
+    dragon_pack: *std.Build.Module,
     // the art libs (tool/art.zig) the build's bakes and the agent's tools share
     art: *std.Build.Module,
     // -Ddev (kb/design/code.txt dev mode): the exe plus the game library it reloads, F1/F2/F3,
@@ -262,6 +263,12 @@ const Libs = struct {
             }),
             .zombie_pack = b.createModule(.{
                 .root_source_file = b.path("src/game/art/form/zombie/pack.zig"),
+                .imports = &.{
+                    .{ .name = "form_pack", .module = form_pack },
+                },
+            }),
+            .dragon_pack = b.createModule(.{
+                .root_source_file = b.path("src/game/art/form/dragon/pack.zig"),
                 .imports = &.{
                     .{ .name = "form_pack", .module = form_pack },
                 },
@@ -375,6 +382,8 @@ const Bodies = struct {
     alien_frames: std.Build.LazyPath,
     zombie_clips: std.Build.LazyPath,
     zombie_frames: std.Build.LazyPath,
+    dragon_clips: std.Build.LazyPath,
+    dragon_frames: std.Build.LazyPath,
     tool: *std.Build.Module,
 };
 
@@ -397,6 +406,7 @@ fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
         .{ .name = "wolf_pack", .module = libs.wolf_pack },
         .{ .name = "alien_pack", .module = libs.alien_pack },
         .{ .name = "zombie_pack", .module = libs.zombie_pack },
+        .{ .name = "dragon_pack", .module = libs.dragon_pack },
         engine.get("shader/layout.zig"),
         engine.get("sheet/body_runs.zig"),
     });
@@ -424,7 +434,7 @@ fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
     for (names_in(b, "assets/cyborg/worn", ".png")) |set| {
         run.addPrefixedFileArg("--cyborg=", b.path(b.fmt("assets/cyborg/worn/{s}.png", .{set})));
     }
-    for ([_][]const u8{ "wolf", "alien", "zombie" }) |form| {
+    for ([_][]const u8{ "wolf", "alien", "zombie", "dragon" }) |form| {
         const folder = b.fmt("assets/{s}", .{form});
         for (names_in(b, folder, ".png")) |set| {
             const drawn = b.path(b.fmt("{s}/{s}.png", .{ folder, set }));
@@ -444,6 +454,8 @@ fn pack_bodies(b: *std.Build, libs: Libs, engine: tools_engine.Table) Bodies {
         .alien_frames = run.addPrefixedOutputFileArg("--out_alien_frames=", "alien_frames.bin"),
         .zombie_clips = run.addPrefixedOutputFileArg("--out_zombie_clips=", "zombie_clips.bin"),
         .zombie_frames = run.addPrefixedOutputFileArg("--out_zombie_frames=", "zombie_frames.bin"),
+        .dragon_clips = run.addPrefixedOutputFileArg("--out_dragon_clips=", "dragon_clips.bin"),
+        .dragon_frames = run.addPrefixedOutputFileArg("--out_dragon_frames=", "dragon_frames.bin"),
         .tool = tool,
     };
 }
@@ -472,6 +484,8 @@ const Blobs = struct {
     alien_limbs: std.Build.LazyPath,
     zombie_clips: std.Build.LazyPath,
     zombie_frames: std.Build.LazyPath,
+    dragon_clips: std.Build.LazyPath,
+    dragon_frames: std.Build.LazyPath,
     zombie_ways: std.Build.LazyPath,
     zombie_sword_places: std.Build.LazyPath,
     zombie_door_places: std.Build.LazyPath,
@@ -663,6 +677,8 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
             .alien_limbs = limbs_bin,
             .zombie_clips = bodies.zombie_clips,
             .zombie_frames = bodies.zombie_frames,
+            .dragon_clips = bodies.dragon_clips,
+            .dragon_frames = bodies.dragon_frames,
             .zombie_ways = ways_bin,
             .zombie_sword_places = places_bin,
             .zombie_door_places = door_bin,

@@ -184,6 +184,11 @@ cards (the user 2026-12-23)
 - the pirate's flag in other colours (2026-12-24, fifth page; picked: black and gold): blood (tears,
   drops), witchfire (horns, moths), the drowned (coral, bubbles), cursed gold (a crown, coins), the
   pale ship (wings, feathers, footless men). Code: scratch/pirate/r5/skins_all.py.
+- the pirate himself (2026-12-27, page pirate-morph): not picked: changes Dressed (his crew dresses
+  him), Sewn In (sailcloth); steps Still Aboard (deck planks), Black Prints; dashes The Breaker (a
+  wave), Boarding (a rope from the sky); gates Walks the Bottom (the river bed), One Shot (a lock
+  shot off); balls on water Columns, Boils; no passive for now: Mast Fire (flames on the hat), The
+  Pool Stays, Following Wind. Code: art/pirate/morph_*.py.
 - the way into a giant wood (2026-12-23): not picked: a straw rope with paper strips between two
   giants, mushrooms that light up along the road. The sea wall's ends: not picked: a boat ramp with
   rails, the wall broken with two pieces left standing. Drawn by scratch/world/ends.

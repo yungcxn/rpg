@@ -533,3 +533,30 @@ release
 step 20
 golden zombie_screen_runs
 step 160
+# the dragon (view/form/dragon.zig): his run by day, the low glide over the grass, the stars that
+# come out on him at dusk (view/form/dragon/stars.zig), white at night from the front
+fresh
+pause
+weather clear
+form dragon
+scariness 3
+clock 12
+tp 508 590
+hold right run
+step 47
+golden dragon_run
+release
+step 60
+tap roll
+step 24
+golden dragon_glide
+step 60
+clock 19.7
+step 2
+golden dragon_dusk
+clock 23
+hold down
+step 1
+release
+step 12
+golden dragon_night

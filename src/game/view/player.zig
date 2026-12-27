@@ -21,6 +21,7 @@ const rise = @import("player/rise.zig");
 const rewind = @import("fight/rewind.zig");
 const view_form = @import("form.zig");
 const view_form_wolf = @import("form/wolf.zig");
+const view_form_dragon = @import("form/dragon.zig");
 const furnace = @import("form/cyborg/furnace.zig");
 const prop = @import("../art/prop.zig");
 const cull = @import("engine:cull.zig");
@@ -67,7 +68,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
     if (shown) {
         const carried = player_carry.body(&game.player, &game.carry, figure);
         const body = carried orelse
-            coated(&game.player, player_look.drawn(&game.player, figure), game.hour());
+            coated(&game.player, figure, game.hour());
         const rising = rise.add(sorted, game, figure, feet_key, seen.cam);
         const gone = game.player.niche.gone or game.player.arms.deep > 0 or rising;
         const bodied = !gone and mist_step.whole(&game.player);
@@ -125,7 +126,9 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
 
 // the vampire's violet night coat dithered in as the night comes, in its own colours whatever the
 // light (lit, the night turned it all ink); the change and a blow's flash stay in the light
-fn coated(player: *const Player, body: layout.Sprite, hour: f32) layout.Sprite {
+fn coated(player: *const Player, figure: layout.Sprite, hour: f32) layout.Sprite {
+    if (player.drawn_id() == .dragon) return view_form_dragon.body(player, figure, hour);
+    const body = player_look.drawn(player, figure);
     if (player.drawn_id() == .wolf) return view_form_wolf.by_night(body, hour);
     if (player.drawn_id() != .vampire) return body;
     const day = 1 - lighting.night_share(hour);

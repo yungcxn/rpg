@@ -1,12 +1,12 @@
 """going: the Red Lining's moves without a weapon, three levels, facing down, up and right (left mirrors right), on the bones he stands with. moves(name, level) -> [Frame ..]; drawn(frame list, i, level, facing) -> {(x, y): letter}, feet at y 0
-a frame's numbers m, px of this level: hip chest head (x ahead, y down), kn kf the near and far knuckle and hn hf the hind feet (ahead, up), open 0 folded .. 1 the open pose he was picked with, low 0 .. 1 drawn down on his arms, stream the hem blown back, rise the hem lifted, wave flutter of the hem (px, phase), tail up, swing, ears 0 laid back .. 1 up, jaw, shut the eyes, sway turn rump (to the side, front and back only), lift px over the ground, fly 0 .. 1 flat in the air, beat 1 wings raised .. -1 pressed down, bank, hang 0 .. 1 the wings slack on the ground
+a frame's numbers m, px of this level: hip chest head (x ahead, y down), kn kf the near and far knuckle and hn hf the hind feet (ahead, up), open 0 folded .. 1 the open pose he was picked with, low 0 .. 1 drawn down on his arms, stream the hem blown back, rise the hem lifted, flare the hem out to both sides (front and back), wave flutter of the hem (px, phase), tail up, swing, ears 0 laid back .. 1 up, jaw, shut the eyes, sway turn rump (to the side, front and back only), lift px over the ground, fly 0 .. 1 flat in the air, beat 1 wings raised .. -1 pressed down, bank, hang 0 .. 1 the wings slack on the ground
 timing and reach are the old body's, accepted 2026-12-25: PACE px a tick, a frame is 2 ticks; near is his right"""
 from night import *
 from arms import sol
 import arms
 NAMES = ('idle', 'walk', 'run', 'skim', 'land', 'halt', 'hurt', 'sinks', 'tired', 'rises'); FACINGS = ('down', 'up', 'right', 'left')
 PACE = dict(walk=.95, run=1.8); WALK = {1: 10, 2: 12, 3: 14}; RUN = {1: 8, 2: 10, 3: 11}; FAR = {1: 74, 2: 90, 3: 106}; Z = {1: .55, 2: .85, 3: 1.}
-REST = dict(hip=(0, 0), chest=(0, 0), head=(0, 0), kn=(0, 0), kf=(0, 0), hn=(0, 0), hf=(0, 0), open=0., low=0., stream=0., rise=0., wave=0., phase=0., tail=0., swing=0., ears=0., jaw=0., shut=0., sway=0., turn=0., rump=0., lift=0., fly=0., beat=0., bank=0., hang=0., sn=1., sf=1.)
+REST = dict(hip=(0, 0), chest=(0, 0), head=(0, 0), kn=(0, 0), kf=(0, 0), hn=(0, 0), hf=(0, 0), open=0., low=0., stream=0., rise=0., wave=0., phase=0., tail=0., swing=0., ears=0., jaw=0., shut=0., sway=0., turn=0., rump=0., lift=0., fly=0., beat=0., bank=0., hang=0., flare=0., sn=1., sf=1.)
 DEPTH = .42                                                            # a px ahead, seen from the front or behind
 class Frame:
     """m: the pose's numbers, ticks of 1/60 s, go: px he went ahead, hit: what lands on this frame, breath (trunk, head)"""
@@ -16,13 +16,13 @@ def part(v, k): return v[0] * k, v[1] * k
 # ---- his bones with the numbers on them
 AIR = {                                                                # wings in the air, from the shoulder, grown one: raised, level, pressed down; the wrist, then three finger ends
  'near': ([(-6, -21), (-22, -36), (-37, -24), (-33, -6)], [(1, 5), (-7, 18), (-26, 17), (-39, 5)], [(5, 8), (-1, 20), (-20, 21), (-37, 12)]),
- 'far': ([(2, -22), (-5, -40), (-20, -38), (-28, -22)], [(4, -14), (-6, -32), (-22, -31), (-29, -17)], [(5, -3), (6, 14), (-6, 16), (-16, 8)]),
+ 'far': ([(2, -22), (-5, -40), (-20, -38), (-28, -22)], [(4, -14), (-6, -32), (-22, -31), (-29, -17)], [(5, -9), (-3, -20), (-17, -21), (-27, -10)]),
  'half': ([(12, -17), (28, -33), (37, -17), (30, -1)], [(16, -6), (38, -9), (41, 4), (31, 13)], [(14, 1), (30, 14), (27, 23), (18, 21)])}
 SPAN = {1: .56, 2: .92, 3: 1.05}
 def aloft(which, root, m, lv, s=1):
     up, flat_, low = AIR[which]; b = max(-1., min(1., m['beat'] + m['bank'] * (1 if which != 'far' else -1) * (s if which == 'half' else 1))); trail = m.get('trail', 0.)
     def at(i): v = max(-1., min(1., b + (trail if i else 0))); x, y = mix(flat_[i], up[i], v) if v > 0 else mix(flat_[i], low[i], -v); return root[0] + x * SPAN[lv] * s, root[1] + y * SPAN[lv]
-    return at(0), [at(i) for i in (1, 2, 3)], b
+    grass = lambda p: (p[0], min(p[1], m['lift'] - 1)); return grass(at(0)), [grass(at(i)) for i in (1, 2, 3)], b                 # a finger brushes the grass, never goes under it
 def slack(a, lv, side, s, k):
     """the wing lies on the grass: wrist out ahead, fingers spread flat behind it"""
     z = {1: .6, 2: .85, 3: 1}[lv]; w = (a.kn[0] + 2 * z, -1.5) if side else (a.kn[0] + 5 * z * s, -1.)
@@ -64,7 +64,7 @@ def blown(q, A, i, m, sd, back):
     """one fold of the cloak at rest: its root goes with breast and hip, its end lags, streams and flutters"""
     n = q.m; far = i / 4; hold = far if back else 1 - far; body = mix(n['chest'], n['hip'], (1 - hold) if not back else 0); w = n['wave'] * math.sin(2 * math.pi * (n['phase'] - far * .55)) * (.4 + .6 * (1 - hold))
     if sd: root, end = body, (body[0] * .5 - n['stream'] * (.25 + .75 * far), body[1] * .35 - n['rise'] * (.2 + .8 * far) - w)
-    else: f = DEPTH * (-1 if back else 1); y = body[1] + body[0] * f; s = n['sway']; root = (s, y); end = (s * .3 + m * n['stream'] * .5 * (1 - hold if not back else hold), y * .35 - n['rise'] * (.6 + .4 * abs(math.sin(i * 2.1))) - w)
+    else: f = DEPTH * (-1 if back else 1); y = body[1] + body[0] * f; s = n['sway']; root = (s, y); end = (s * .3 + m * n['stream'] * .5 * (1 - hold if not back else hold) + m * n['flare'] * (.25 + .75 * far), y * .35 - n['rise'] * (.6 + .4 * abs(math.sin(i * 2.1))) - w)
     return [add(A[0], root), add(A[1], mix(root, end, .5)), (add(A[2], end)[0], min(A[2][1] + max(0, end[1]), A[2][1] + end[1], 0) if end[1] <= 0 else min(0, A[2][1] + end[1]))]
 # ---- a frame as px
 def look(F, i, lv, facing):
@@ -108,11 +108,11 @@ def walk(lv):
     return out
 def run(lv):
     """he bounds: both knuckles reach and strike nearly together, the hind legs swing through under him, the cloak streams; between two bounds nothing touches the ground"""
-    n = RUN[lv]; out = []; stand = .4; A = min((7, 9.5, 10.5)[lv - 1], reach('run', n, stand)); up = (4, 6, 5.5)[lv - 1]; hop = (3, 4, 3.4)[lv - 1]
+    n = RUN[lv]; out = []; stand = .34; A = min((7, 9.5, 10.5)[lv - 1], reach('run', n, stand)); up = (4, 6, 5.5)[lv - 1]; hop = (2.4, 3.2, 3)[lv - 1]
     for i in range(n):
-        u = i / n; s = lambda k, at=0.: math.sin(math.tau * (u * k + at)); F = {f: tread(u - at, stand, A, up) for f, at in (('kf', 0), ('kn', .12), ('hn', .48), ('hf', .6))}; gather = s(1, -.1); z = Z[lv]
-        m = dict(hip=(1.8 * gather * z, (.8 + 2.4 * s(1, .42)) * z), chest=((1.6 - 1.2 * gather) * z, (1.6 + 2.6 * s(1, -.02)) * z), head=((3.2 - 1.8 * gather) * z, (3.4 - 2.4 * s(1, .12)) * z), tail=.9 + .8 * s(1, .3), swing=.8 * s(1, .1), ears=.0, stream=(4, 6.5, 8.5)[lv - 1] + 1.5 * s(1, .4), rise=(2.4, 4, 5.4)[lv - 1] + 1.6 * z * s(1, .2), wave=(1.2, 1.8, 2.2)[lv - 1], phase=2 * u, lift=hop * max(0, math.sin(math.tau * (u - .74) * 1.6)) if .74 < u else 0)
-        m.update(F, sway=.5 * s(1), turn=.6 * s(1, .1), rump=-.6 * s(1), sn=fresh((u - .12) % 1, n), sf=fresh(u, n)); out.append(Frame(m, 2, PACE['run'] * 2, 'step' if i in (0, round(n * .5)) else ''))
+        u = i / n; s = lambda k, at=0.: math.sin(math.tau * (u * k + at)); F = {f: tread(u - at, stand, A, up) for f, at in (('kf', 0), ('kn', .12), ('hn', .44), ('hf', .5))}; gather = s(1, -.1); z = Z[lv]
+        m = dict(hip=(1.8 * gather * z, (.8 + 2.4 * s(1, .42)) * z), chest=((1.6 - 1.2 * gather) * z, (1.6 + 2.6 * s(1, -.02)) * z), head=((3.2 - 1.8 * gather) * z, (3.4 - 2.4 * s(1, .12)) * z), tail=.9 + .8 * s(1, .3), swing=.8 * s(1, .1), ears=.0, stream=(4, 6.5, 8.5)[lv - 1] + 1.5 * s(1, .4), rise=(2.4, 4, 5.4)[lv - 1] + 1.6 * z * s(1, .2), wave=(1.2, 1.8, 2.2)[lv - 1], phase=2 * u, lift=hop * math.sin(math.pi * (u - .7) / .3) if .7 < u else 0)
+        m.update(F, sway=.5 * s(1), turn=.6 * s(1, .1), rump=-.6 * s(1), flare=(3.5, 6, 8)[lv - 1] * (1 + .55 * s(1, -.12)), sn=fresh((u - .12) % 1, n), sf=fresh(u, n)); out.append(Frame(m, 2, PACE['run'] * 2, 'step' if i in (0, round(n * .5)) else ''))
     return out
 def idle(lv):
     out = []
@@ -120,9 +120,9 @@ def idle(lv):
         s = lambda k, at=0.: math.sin(math.tau * (i / 48 * k + at)); out.append(Frame(dict(swing=.7 * s(1), shut=i in (30, 31, 32), ears=.35 * bump(i, 8, 10, 11, 15), phase=i / 48, wave=.35), 2, breath=(int(s(1) > .1), int(s(1, -.09) > .1)))); out[-1].clock = i
     return out
 def halt(lv):
-    """knuckles braced ahead, he sits back on his haunches and the cloak flies open against the air; it comes down over him late"""
-    z = Z[lv]; B = dict(hip=(1 * z, 3.4 * z), chest=(-3 * z, 1 * z), head=(-2.5 * z, -2 * z), ears=1, tail=-.2, kn=(5 * z, 0), kf=(6 * z, 0), hn=(4 * z, 0), hf=(5 * z, 0), stream=-5 * z, rise=4 * z, wave=1.5 * z); G = [3, 2.6, 2, 1.5, 1, .6, .3]; first = {**REST, **run(lv)[0].m, 'lift': 0, 'sn': 1, 'sf': 1}
-    M = keyed([(0, between(first, {**REST, **B}, .35), ease), (3, B, snap), (6, dict(B, stream=-6 * z, rise=6 * z, tail=1.6, ears=.8), ease), (10, dict(B, kn=(2 * z, 0), kf=(3 * z, 0), hn=(1, 0), hf=(1, 0), hip=(0, 1.5 * z), chest=(0, 1.5 * z), head=(0, 1), stream=2 * z, rise=0, tail=.6, ears=.3), ease), (14, {}, ease)])
+    """knuckles braced ahead, he sits back on his haunches and throws the cloak half open against the air; it falls shut over him late"""
+    z = Z[lv]; B = dict(hip=(1 * z, 3.4 * z), chest=(-3 * z, 1 * z), head=(-2.5 * z, -2 * z), ears=1, tail=-.2, kn=(5 * z, 0), kf=(6 * z, 0), hn=(4 * z, 0), hf=(5 * z, 0), stream=-5 * z, rise=4 * z, flare=7 * z, wave=1.5 * z, open=.5); G = [3, 2.6, 2, 1.5, 1, .6, .3]; first = {**REST, **run(lv)[0].m, 'lift': 0, 'sn': 1, 'sf': 1}
+    M = keyed([(0, between(first, {**REST, **B, 'open': 0}, .35), ease), (3, B, snap), (6, dict(B, open=.62, tail=1.6, ears=.8), ease), (10, dict(B, open=0, kn=(2 * z, 0), kf=(3 * z, 0), hn=(1, 0), hf=(1, 0), hip=(0, 1.5 * z), chest=(0, 1.5 * z), head=(0, 1), stream=2 * z, rise=1.5 * z, flare=2 * z, tail=.6, ears=.3), ease), (14, {}, ease)])
     for i, m in enumerate(M): m['phase'] = i / 7
     return [Frame(m, 2, G[i] if i < len(G) else 0, 'skid' if i < 6 else '') for i, m in enumerate(M)]
 def hurt(lv):
@@ -135,7 +135,7 @@ def tired(lv):
     """his breast hangs between the arms, the head near the grass, jaws open; every breath lifts shoulders and hem"""
     out = []; z = Z[lv]
     for i in range(14):
-        k = .5 - .5 * math.cos(math.tau * i / 14); out.append(Frame(dict(hip=(0, (2.4 - .4 * k) * z), chest=(1 * z, (5.6 - 1.9 * k) * z), head=((4, 5, 5)[lv - 1] * z, ((7, 9, 8.5)[lv - 1] - 1.2 * k) * z), kn=(3 * z, 0), kf=(4 * z, 0), tail=-.35, ears=0, jaw=k > .3, shut=k < .16, rise=0, stream=(2.5 - 1.2 * k) * z, sway=0), 4))
+        k = .5 - .5 * math.cos(math.tau * i / 14); out.append(Frame(dict(hip=(0, (2.4 - .4 * k) * z), chest=(1 * z, (5.6 - 1.9 * k) * z), head=((4, 5, 5)[lv - 1] * z, ((7, 9, 8.5)[lv - 1] - 1.2 * k) * z), kn=(3 * z, 0), kf=(4 * z, 0), tail=-.35, ears=0, jaw=k > .3, shut=k < .16, rise=0, stream=(2.5 - 1.2 * k) * z, sway=0)))
     return out
 def sinks(lv): return [Frame(m, 2) for m in keyed([(0, {}, ease), (9, tired(lv)[0].m, ease)])[1:]]
 def rises(lv): return [Frame(m, 2) for m in keyed([(0, tired(lv)[0].m, ease), (9, {}, ease)])]
@@ -145,7 +145,7 @@ def skim(lv):
     """the low glide: he throws himself off his knuckles, the cloak becomes wings, flat over the grass, and closes over him as he lands. 1 flutters and rocks, 2 trails his long legs, 3 lies still as a blade"""
     air = (16, 17, 19)[lv - 1]; end = 3 + air; n = end + 9; z = Z[lv]; coil = dict(hip=(-1.5 * z, 3.4 * z), chest=(-3 * z, 5.5 * z), head=(-2 * z, 2 * z), ears=.2, tail=.4)
     long = dict(hip=(-3 * z, 0), chest=(3 * z, 1.5 * z), head=(5 * z, 5 * z), tail=1.2, fly=1, open=1); feel = {**long, 'chest': (0, -1.5 * z), 'head': (2 * z, 0), 'hip': (0, 1 * z), 'ears': .8}
-    K = [(0, coil, ease), (3, {**coil, 'open': .45, 'fly': .45}, ease), (5, long, snap), (end - 4, long, ease), (end - 1, feel, ease), (end + 1, dict(hip=(0, 3 * z), chest=(0, 4 * z), head=(0, 1 * z), open=.35, fly=.35, ears=.8, tail=1.2, rise=5 * z, kn=(4 * z, 0), kf=(5 * z, 0)), ease), (end + 4, dict(hip=(0, 2 * z), chest=(0, 3 * z), head=(1 * z, 2 * z), rise=2 * z, tail=.5, kn=(2 * z, 0), kf=(2 * z, 0)), ease), (n, {}, ease)]
+    K = [(0, coil, ease), (3, {**coil, 'open': .45, 'fly': .45}, ease), (6, long, ease), (end - 4, long, ease), (end - 1, feel, ease), (end + 1, dict(hip=(0, 3 * z), chest=(0, 4 * z), head=(0, 1 * z), open=.5, fly=.35, ears=.8, tail=1.2, rise=5 * z, kn=(4 * z, 0), kf=(5 * z, 0)), ease), (end + 4, dict(hip=(0, 2 * z), chest=(0, 3 * z), head=(1 * z, 2 * z), rise=2 * z, tail=.5, kn=(2 * z, 0), kf=(2 * z, 0)), ease), (n, {}, ease)]
     M = keyed(K); high = (5, 6, 6)[lv - 1]; rock = (.3, .1, .04)[lv - 1]
     beat = curve([(0, .4), (3, .9), (6, -.7), (9, .7), (12, .82), (end - 5, .72), (end - 1, .95), (end + 1, .9), (n, 0)], n) if lv > 1 else curve([(0, .4), (3, .9), (5, -.7), (7, .8), (9, .85), (11, -.6), (13, .75), (end - 1, .95), (end + 1, .9), (n, 0)], n); trail = curve([(0, 0), (4, .35), (7, -.2), (10, 0), (n, 0)], n)
     up = curve([(0, 0), (3, 0), (6, high), (10, high - 1), (14, high), (end - 3, high - 1.5), (end, 0), (n, 0)], n); G = curve([(0, 0), (3, .2), (5, 1.1), (8, 1), (end - 3, .85), (end, .6), (end + 4, .12), (n, 0)], n); k = FAR[lv] / sum(G)

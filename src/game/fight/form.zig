@@ -2,7 +2,7 @@
 
 const std = @import("std");
 
-pub const Id = enum(u8) { human, wolf, cyborg, vampire, pirate, alien, zombie };
+pub const Id = enum(u8) { human, wolf, cyborg, vampire, pirate, alien, zombie, dragon };
 
 /// the forms a ring opens: every one but the human
 pub const non_human = std.enums.values(Id)[1..];

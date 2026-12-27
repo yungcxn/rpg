@@ -9,20 +9,22 @@ class Painter(Man):
         was = kit.ARM, kit.LEG; kit.ARM, kit.LEG = s.REACH
         try: super().__init__(level, p, gear or BARE, chains)
         finally: kit.ARM, kit.LEG = was
-    def limb(s, n):                                 # skin; on it the ink: one thin line that winds | black from the shoulder, skin and red left open | black, white runs in it
+    def limb(s, n):                                 # skin; on it the ink
         L = s.level; A, E, H = s.shoulder[n], s.elbow[n], s.handat[n]; q = {}; at = lambda t: (A[0] + (E[0] - A[0]) * t, A[1] + (E[1] - A[1]) * t) if t < 1 else (E[0] + (H[0] - E[0]) * (t - 1), E[1] + (H[1] - E[1]) * (t - 1))
         skin = ('soou', 'ouu')[n]; bone(q, A, E, 4.2, 4, skin); bone(q, E, H, 3.6, 3, skin); lay = lambda a, b, w0, w1, c: bone(w, at(a), at(b), w0, w1, c)
         w = {}
         t = getattr(s.gear, 't', 0) + n * 17; go = lambda every: 1.8 - (t % every) / every * 1.8      # the ink never stands still on him: it climbs from the wrist to the shoulder
-        if L == 1: [lay(max(0, a), max(0, a) + .2, 1.6, 1.2, 'n') for j in range(4) for a in [(go(72) + j * .45) % 1.8 - .05]]
-        if L == 2: e = 1.36 + .2 * math.sin(t * .09); lay(0, e, 4.4, 3.8, 'nkk' if not n else 'k'); lay(e + .16, e + .3, 3.6, 2.4, 'k'); r = go(56) * .7; lay(r, r + .11, 4.4, 4.2, 'r')
-        if L == 3: lay(0, 1.86, 4.6, 3, 'nkk' if not n else 'k'); [lay(a, min(1.8, a + .34), 1.4, 1, 'W') for j in (0, 1) for a in [(go(44) + j * .9) % 1.8]]
+        for i in range(0, 58) if L == 1 else (): a = .1 + i / 32; (x, y), (X, Y) = at(a), at(a + .03); d = math.dist((x, y), (X, Y)) or 1; o = 1.7 * math.sin(a * 6.6 + t * .07); w[round(x - (Y - y) / d * o), round(y + (X - x) / d * o)] = 'n'      # 1: one thin line round the arm
+        if L == 2: lay(1.0, 1.9, 4.8, 3.6, 'nkk' if not n else 'k'); lay(.92 + .06 * math.sin(t * .09), 1.1, 3, 4.6, 'k'); r = 1.1 + (go(40) / 1.8) * .55; lay(r, r + .22, 1.6, 1.4, 'r')      # 2: black to the elbow, red climbs in it
+        if L == 3:                                  # 3: black to the shoulder, the paper cut across it, the cuts climb
+            w.update({p: 'k' for p in q})
+            for j in range(2): a = (go(66) + j * .9 + .35) % 1.8 + .05; (x, y), (X, Y) = at(a), at(a + .1); d = math.dist((x, y), (X, Y)) or 1; u, v = -(Y - y) / d, (X - x) / d; bone(w, (x - u * 2, y - v * 2), (X + u * 2, Y + v * 2), .7, .7, 'W')
         q.update({k: c for k, c in w.items() if k in q}); out = ink(q); h = {}; stamp(HANDS[s.p.hands[n]][n], H, s.arm_ang[n], h); out.update(ink(h)); return out
 class Bare(Gear): sleeve = ('soou', 'ouu')
 BARE = Bare()
 def S_(**k): return Pose(**{**dict(sink=-7, feet=((-9, 0), (8, 0)), knee=(-.4, -.6)), **k})
 S = dict(
-    stand=S_(sink=-10, lean=.04, near=(-12, -3), far=(15, -5), knee=(-.3, -.4), elbow=(1, -1), feet=((-8, 0), (6, 0)), hands='fist'),      # tall, both fists low, elbows out; nothing stands off him
+    stand=S_(sink=-10, lean=-.02, near=(-13, -4), far=(16, -5), knee=(-.3, -.4), elbow=(1, -1), feet=((-8, 0), (6, 0)), hands='fist'),      # tall, both fists low, elbows out; nothing stands off him
     snake=S_(lean=.04, sink=-6, feet=((-12, 0), (8, 0)), far=(21, -13), near=(-13, -7), elbow=(-1, .4), hands=('palm', 'spear')),
     crane=S_(view='down', sink=-9, feet=((-4, 0), (5, 0)), far=(18, -19), near=(-18, -11), elbow=(-.5, .7), hands='beak', front=(1, 1, 1, 1)),
     tiger=S_(lean=.12, sink=-6, feet=((-13, 0), (9, 0)), far=(17, -19), near=(17, -5), elbow=(.6, 1), hands='claws'),

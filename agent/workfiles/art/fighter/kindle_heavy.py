@@ -51,8 +51,8 @@ def b3():                                            # shut in: it clears both s
             if j == 18: meat(c, 196, 66, lambda: (112, 66), 2.2); meat(c, 226, 66, lambda: (134, 66), 2.4)
             if j == 40: keys.stick(1); keys.say('the last turn lets it go')
             yield
-        keys.stick(); me.kindle(); yield from me.wait(10); yield from ending(me, 30)
-    return c.film(go(), n=212)
+        keys.stick(); me.kindle(); yield from me.wait(10); yield from ending(me, 48)
+    return c.film(go(), n=228)
 def c_heavy(L): return (c1, c2, c3)[L - 1]()
 def c1():                                            # one fire; held: his palm stays down, the ball runs on
     c = Field(); me = Hero(c, 32, 74, 1); a = meat(c, 104, 74, lambda: (90, 74), .4)
@@ -108,8 +108,8 @@ def a_fight(L):                                      # chips, the load goes up w
         yield from me.stand(4); keys.say('chips keep one off'); yield from chips(c, me, 1); d = meat(c, 182, 86, lambda: (me.x + 25, 86), 4.2); b = meat(c, -8, 86, lambda: (me.x - 28, 86), 1.4); load_(me, 5); keys.say('he loads two'); yield from over_(me, 2, 9); keys.say('and takes them up with him')
         yield from me.gather('a', 2, 5); yield from rise(c, me, ((-30, 2, 0, 0), (24, 1, 1, 4), (42, 2, 2, -3), (-46, 1, 1, 3), (58, 1, 0, 3)), 14, True); me.kindle(); h = meat(c, 190, 86, lambda: (me.x + 13, 86), 3.4); yield from me.wait(9); keys.say('a blow taken'); yield from me.hurt(-1); h.way = lambda: (me.x + 27, 86); h.speed = 1; yield from me.wait(2)
         x = me.x + 8; G = meat(c, 200, 86, lambda: (x + 62, 86), 1.3, big=True); meat(c, -14, 87, lambda: (x - 34, 87), .9); keys.say('held: five stages'); me.load('a', 5); yield from me.till(5, 3); letgo(me); keys.say('gone'); G.last = True
-        yield from rise(c, me, ((-34, 3, 2, 1), (54, 3, 0, 0), (16, 1, 8, 6), (66, 2, 5, 0), (-16, 1, 7, 6), (30, 3, 10, -4), (60, 3, 13, 0), (-52, 2, 11, -4), (22, 2, 15, 5), (-26, 2, 17, 5)), 60, False, 13); me.mode = None; me.drop(); keys.say(); yield from me.play(Key(CALM, 6, 0, 'both')); keys.say('the sky comes down'); yield from me.play(Key(CALM.but(near=(-14, -10), far=(14, -10)), 12, 0, 'both'), Key(CALM, 14, 0, 'both')); yield from ending(me, 20)
-    return c.film(go(), n=230)
+        yield from rise(c, me, ((-34, 3, 2, 1), (54, 3, 0, 0), (16, 1, 8, 6), (66, 2, 5, 0), (-16, 1, 7, 6), (30, 3, 10, -4), (60, 3, 13, 0), (-52, 2, 11, -4), (22, 2, 15, 5), (-26, 2, 17, 5)), 60, False, 13); me.mode = None; me.drop(); keys.say(); yield from me.play(Key(CALM, 6, 0, 'both')); keys.say('the sky comes down'); yield from me.play(Key(CALM.but(near=(-14, -10), far=(14, -10)), 12, 0, 'both'), Key(CALM, 14, 0, 'both')); yield from ending(me, 38)
+    return c.film(go(), n=246)
 def b_fight(L):                                      # loads as he runs, over to the heel, a blow taken, then there and back and off through two
     c = Field(); me = Hero(c, 28, 66, L); a = meat(c, 110, 66, lambda: (96, 66), .3); b = meat(c, 178, 66, lambda: (120, 66), .8)
     def go():
@@ -128,13 +128,13 @@ def b_fight(L):                                      # loads as he runs, over to
             if j == 23: me.dir = 'right'
             if j == 29: keys.say('off his heel, through both')
             yield
-        keys.stick(); me.kindle(); yield from me.wait(4); yield from ending(me, 20)
-    return c.film(go(), n=230)
+        keys.stick(); me.kindle(); yield from me.wait(4); yield from ending(me, 38)
+    return c.film(go(), n=242)
 def c_fight(L):                                      # chips, three at the one that comes, a blow taken, then five on both sides with a big one among them
     c = Field(); me = Hero(c, 60, 76, L); a = meat(c, 128, 76, lambda: (me.x + 44, 76), .5, weak=True)
     def go():
         yield from me.stand(4); keys.say('chips, then he loads'); yield from chips(c, me); [meat(c, x0, 76, (lambda x1=x1: (x1, 76)), 2.2) for x0, x1 in ((198, 116), (226, 142))]; load_(me, 5); yield from over_(me, 3, 5); keys.say('three go down, three come up'); yield from me.gather('c', 3, 5); yield from slam(c, me, ((18, 18), (41, 34), (64, 28))); yield from me.play(Key(KNEEL, 12))
         h = meat(c, -12, 76, lambda: (me.x - 13, 76), 3.6); yield from risen(c, me, 5); keys.say('a blow taken'); yield from me.wait(4); yield from me.hurt(1); h.way = lambda: (me.x - 30, 76); h.speed = 1; keys.stick(1); keys.say('held: five stages'); me.load('c', 5); yield from me.slip(16); keys.stick()
-        x = me.x + 24; G = meat(c, 200, 76, lambda: (x + 26, 76), 1.6, big=True); yield from me.till(5, 3); keys.say('it runs both ways'); m = yield from under_(c, me, ((24, 46), (-55, 34), (46, 28), (-80, 26), (8, 18)), 5, 4); G.last = True; keys.say('all at once'); m.let(); c.jolt = 7; yield from risen(c, me, 14); yield from ending(me, 28)
-    return c.film(go(), n=230)
+        x = me.x + 24; G = meat(c, 200, 76, lambda: (x + 26, 76), 1.6, big=True); yield from me.till(5, 3); keys.say('it runs both ways'); m = yield from under_(c, me, ((24, 46), (-55, 34), (46, 28), (-80, 26), (8, 18)), 5, 4); G.last = True; keys.say('all at once'); m.let(); c.jolt = 7; yield from risen(c, me, 14); yield from ending(me, 46)
+    return c.film(go(), n=248)
 HEAVY = dict(a_heavy=a_heavy, b_heavy=b_heavy, c_heavy=c_heavy, a_big=a_big, b_big=b_big, c_big=c_big, a_fight=a_fight, b_fight=b_fight, c_fight=c_fight); ONLY = dict(a_big=(2,), b_big=(2,), c_big=(2,), a_fight=(3,), b_fight=(3,), c_fight=(3,))

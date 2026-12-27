@@ -84,6 +84,34 @@ CHIMERA = Beast([
     Stroke((2, -28, 6), (0, -42, 12), (-6, -56, 17), (-16, -68, 22), seed=4, dry=.18, split=.5, hairs=4, part=3.4), Stroke((-4, -27, 5), (-13, -38, 9), (-25, -47, 12), (-34, -52, 13), seed=9, dry=.2, split=.5, hairs=4, part=3),
     Stroke((13, -16, 6.4), (20, -12, 6), (28, -18, 5.4), (37, -20, 5), (42, -11, 3), (41, -5, 1), seed=6, dry=1, split=0, cuts=((.42, 2.2, 1, -.6), (.55, 2.2, 1, -.6))),
     Stroke((2, -16, 6.4), (6, -9, 5.4), (3, -2, 4), (12, 0, 4), seed=6, dry=.6, split=.2), Stroke((-14, -13, 9), (-15, -8, 7), (-22, -5, 4.6), (-19, 0, 4), (-9, 0, 4), seed=7, dry=.6, split=.2)], [TIGER.dabs[0], ('r.\n.r\nr.', -58, -37)])
+SNEAD = '''
+....######.........
+..##########.......
+.######hh######....
+.######h.########..
+##################.
+########....#######
+########.......##..
+.########..........
+..###########......
+....########.......
+......####.........'''
+P_ = lambda *q, **k: Stroke(*q, **{**dict(seed=5, dry=1, split=0), **k})
+SNAKE1 = Beast([                                    # the snake in thin ink: a heavier neck, a wedge of a head with an eye
+    P_((19, -3, 7), (8, 0, 9), (-8, 0, 8.6), (-20, -3, 7), (-30, -10, 4), seed=3, dry=.5, split=.3), P_((17, -9, 6), (8, -11, 9), (-6, -14, 10), (-13, -21, 9.6), (-6, -28, 9), (4, -30, 9))], [(SNEAD, 2, -26), ('...tt\nttt..\n...tt', 14, -28)])
+SNAP = Beast([                                      # the snake at the foe: coil low, the neck one short bend, the head level with the shell
+    P_((-1, -1, 6), (-10, 0, 7.4), (-19, -2, 7), (-26, -8, 4.6), (-24, -14, 2), seed=3, dry=.6, split=.3), P_((-6, -5, 5), (-14, -11, 8), (-11, -20, 8), (-1, -21, 8), (7, -13, 9))], [(SNEAD, 4, -4)])
+SEIZE = Beast([                                     # the mantis at the foe: hind end up short, both hooks bent down over the shell
+    P_((-3, -17, 6), (-9, -20, 8), (-17, -19, 7), (-24, -12, 2.4), seed=4, dry=.6, split=.2), MANTIS.strokes[1],
+    P_((4, -27, 4), (12, -32, 4.8), (22, -30, 5.4), (28, -20, 4.6), (24, -8, 1.2), seed=6, cuts=((.45, 2.2, 1, .7), (.58, 2.2, 1, .7))), P_((3, -23, 3.4), (10, -23, 4), (17, -19, 4.4), (19, -11, 3), (14, -4, 1.2), seed=6),
+    MANTIS.strokes[4], P_((-6, -16, 2.2), (-11, -23, 2.2), (-14, -10, 2), (-17, 0, 2), seed=7)], MANTIS.dabs)
+MAUL = Beast([                                      # the tiger at the foe: head down on the shell, both paws round it
+    P_((15, -17, 11), (5, -24, 12), (-9, -23, 11), (-18, -18, 8), (-26, -19, 3.6), (-33, -26, 4), (-40, -25, 4), seed=4, dry=.62, split=.25, run=0, cuts=LEAP.strokes[0].cuts),
+    P_((13, -14, 6.4), (17, -6, 6), (24, -1, 5), (32, 0, 4), seed=5), P_((5, -16, 6.4), (8, -8, 5.8), (13, -1, 5), (21, 2, 4), seed=6), P_((-15, -14, 8), (-20, -7, 7), (-27, -4, 5), (-32, 0, 5), seed=7, dry=.6, split=.3)], [(HEADS['tiger'], 15, -8)])
+def joined(b, i): S = list(b.strokes); S[i] = S[i].at(); (x, y, w), *r = S[i].pts; S[i].pts = [(x - 1, y - 6, w + 3), (x, y - 1, w + 2), *r]; return S
+def hung(b): S = joined(b, 1); q = Beast(b.strokes); q.strokes = S; return Beast(joined(q, 3), b.dabs, b.first)      # thin ink: the fore and the hind leg run into the body
+THIN = dict(snake=SNAKE1, tiger=hung(TIGER), leap=hung(LEAP), maul=hung(MAUL))
+STRIKE = dict(snap=SNAP, seize=SEIZE, maul=MAUL)
 BEASTS = dict(snake=SNAKE, crane=CRANE, tiger=TIGER, mantis=MANTIS)
 def flat(st, n=9):                                  # a stroke as n points at even steps
     S, T = way(st.pts); L = [q[3] for q in S]; return [next((q[:3] for q in S if q[3] >= j / (n - 1) - 1e-6), S[-1][:3]) for j in range(n)]

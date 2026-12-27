@@ -268,6 +268,10 @@ the pirate's fifth page (2026-12-24, 1 the men by level, 2 six flag skins, 3 the
 2026-12-27 yes his sounds, second round (page pirate-sounds-2, 1 coin, 2 trident, 3 balls, 4 arms, 5
   spyglass, 6 bow gun, 7 ship, 8 broadside): "1 cursed silver, 2D, 3D, 3B, 5C, 6D, 7D, 8C done
   review" ("3B" was 4B, asked back: the elephant seal). None of the eight was the session's pick
+2026-12-27 mixed his change and moves (page pirate-morph, 1 change, 2 steps, 3 dash, 4 gate, 5 a
+  salvo on water, 6 passive): "1A, 2C but not so often, 2 coins maybe in 10s randomly distributed,
+  3B, 4B as through water walking is not yet planned, 5 i dont get whats that for, no passive for
+  now" (goes under, dead weight, only the hat, they stand aside)
 
 the dragon (2026-12-24):
 2026-12-24 wish his levels, before his weapons: "include a more original level scaling which means
@@ -488,6 +492,10 @@ the dragon (2026-12-24):
 2026-12-27 yes how he turns white at dusk (page dragon-dusk: a the cloak turns, b first light, c the
   stars come out, d blue burns up) and his back: "C, everything else looks good" (c, dawn as shown,
   the stars go out again; the back as drawn)
+2026-12-27 yes his moves on the new body (page dragon-new-moves: stand, walk, run, low glide, brake,
+  hit and worn out): all six as shown, into the game (Q&A)
+2026-12-27 rule what his body level changes (Q&A): "passives only, like dodge/leap length, armor,
+  and we could think of a cool passive either unlocking at level 2 or 3 or scaling with it"
 the werewolf's weapons (2026-12-24, page wolf-weapons: 1 himself, 2 the change of weapon, 3 claws,
 4 night, 5 iron jaw, 6 tree, 7 steel, 8 bone, 9 howl, 10 pack):
 2026-12-24 yes the change in and back (1): "out of his back" (b)
@@ -569,3 +577,20 @@ the fighter's weapons (2026-12-26):
   and variations of it, ur uppercuts and similar mechanics. the fireball as a weapon - ofc named
   dfferently - would be a good copy of the cyborg buster. exactly as is mechanically. with charged
   levels up to five, but a different heavy."
+2026-12-27 no the page of fourteen styles, 1 and 2 (Kindled Palm, Way Up) cut: "why is he so huge?
+  player based characters are sized like the player, cyborg or pirate, or zombie"; "some attacks
+  especially 1 and 2 are extremely boring ... some are really boring and dont play with supernatural
+  elements like in dragon"; "look at cyborg and look at this, this is embarassing"
+2026-12-27 wish in their place: "additional weapons that are fireballs that are exactly like ryu's
+  hadouken, or kamehameha, cast from hands behind, and with really nice visuals"; fire and elements;
+  others of the fists, others of the feet (five each "just a reference - i dont want 15 new weapons
+  now"); "cut those 2, rescan whats boring and create new ones"; "readjust to a much smaller body"
+2026-12-27 mixed the small body and six styles of elements: "you could grow him a bit, he could be
+  2 3 pixels like the grown one, and you need to size up his hat, but the length and size like a
+  monkey before: no. not like this"; "the weapon base ideas for this are okay, the fireball behind
+  hands looks extremely goofy look up online how ryu or dragonball characters hold their hands"
+2026-12-27 no how the weapons were made: "doing weapons like you do currently is just without love
+  and no detailing no particles no thought behind mechanics no alternatives... thats bad"
+2026-12-27 rule the order: first a page of only "the body and how he walks. no weapons on that",
+  until the "perfect player" is found; then one page with all weapons, "with my old feedback and
+  this feedback worked in together", the old styles and the new ideas reconciled

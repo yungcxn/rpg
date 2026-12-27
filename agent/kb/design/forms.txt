@@ -456,6 +456,17 @@ design forms: the user's decisions on the forms (morphs)
   half grown, 3 a young adult); each level adds a specialty, particles and details of its own; level
   3 at most about 52 x 36 px; stand, walk, run, brake, hit and worn out; his dodge a low glide a
   hand above the grass, 74, 90, 106 px in 56, 58, 62 ticks with the landing (longer: too strong).
+  His moves on the new body are picked as drawn (the user 2026-12-27): picks/dragon-new-<move>-*.
+- the dragon's body level (the user 2026-12-27) gives "passives only": how far he glides and leaps,
+  his armor, and one passive of his own that opens at body 2 or 3 or grows with it (which one: open,
+  ideas a b c). Damage, reach, timing, charge and effects of a blow are the weapon's level alone: a
+  blow ends the same px from his middle on every body.
+  As built (2026-12-27, the session's numbers): his hide keeps off 0, 1, 2 tenths of a blow, the
+  glide's lengths as picked, untouchable in it as long as the human in his roll. No weapon yet: his
+  attack keys do nothing. Stand ins until dragon-morph: the wolf's Scariness is his body level, the
+  moon ring's picture (Dusk-ring), the human's sounds, the change a man standing.
+  The stars (view/form/dragon/stars.zig): each frame of his sheet says where every star sits, his
+  white coat is a second picture in it; the last tenth of the dusk closes what no star reaches.
 - his fire is blue (the user 2026-12-27, "by any means"): flames, magma, embers, particles, light:
   whatever burned red or orange on him or his weapons burns blue. Recoloured as the weapons are
   fitted to the new body, right after it is picked; plays, timing, reach and rules stay as they are.
@@ -543,6 +554,13 @@ design forms: the user's decisions on the forms (morphs)
     wall stops it ("perfect", 2026-12-24, with the gun).
     As he walks (the user 2026-12-27) it comes on its chain, ring to him and arms last; up and down
     the field it lies on its back, both arms and the skull seen (picks/pirate-anchor-tow-*).
+  - himself (the user 2026-12-27, page pirate-morph; strips picks/pirate-morph-*): the change is
+    Goes Under: he drops through his own shadow, the hat comes up alone, then he under it. Steps:
+    Dead Weight, "not so often": about two coins in 10 s at random moments, however he moves. Dash
+    and hop back: Only the Hat. Gate: They Stand Aside, a hedge of dead arms that throws the man
+    back and lets the pirate through; walking on the river bed is out, water walking "is not yet
+    planned". No passive "for now". A ball that falls on water: The Hole, the session's pick (he
+    did not see what the step was for: today such a ball has no picture and no sound).
   - feather, cutlass and pistol at once: Paid in Gold; Crossed is out. Lights cut and shoot in one
     and load a status, x-mark-parts: one part a stroke, two the full X, the same at every level,
     one X a foe; stamped on the foe and piled over its head as the other stacks. No light spends it

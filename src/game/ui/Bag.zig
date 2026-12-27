@@ -458,7 +458,7 @@ const Walk = struct {
 
 const all_left = [_]game_item.Id{
     .lantern,    .moon_ring, .plated_ring, .blood_ring, .salt_ring, .star_ring,
-    .thorn_ring,
+    .thorn_ring, .dusk_ring,
 };
 
 test "exhaustive: the bag: every lift and drop keeps each thing once, reaches every order" {

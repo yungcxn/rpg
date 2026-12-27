@@ -34,6 +34,13 @@ def bow(hatname, level):                              # the change of weapon to 
     at = f'{GAME}/swap/body_{level}'; im = Image.open(at + '.png'); marks = open(at + '_marks.txt').read().splitlines(); n = len(marks) // len(FACINGS); last = im.width // CELL - len(HATS) + list(HATS).index(hatname); out_ = Image.new('RGBA', (n * CELL, im.height))
     for i in range(n): c = i if i < n - 1 else last; out_.paste(im.crop((c * CELL, 0, (c + 1) * CELL, im.height)), (i * CELL, 0))
     return out_, marks
+def own_deeds(im, hatname, level):                    # his change and his dash (game/morph_moves.py) laid under the hat's own rows
+    import morph_moves; rows_ = morph_moves.rows(hatname, level); out_ = Image.new('RGBA', (max(im.width, max(len(q) for _, _, q in rows_) * CELL), im.height + len(rows_) * CELL)); out_.paste(im, (0, 0)); p = out_.load(); marks = []
+    for r, (_, _, line) in enumerate(rows_):
+        for i, (px, mark) in enumerate(line):
+            marks.append(mark)
+            for (x, y), c in px.items(): assert 0 <= x + X0 < CELL and 0 <= y + Y0 < CELL, mark; p[i * CELL + x + X0, im.height + r * CELL + y + Y0] = RGB[c] + (255,)
+    return out_, marks
 def export(hatname):
     m = load(hatname); os.makedirs(GAME, exist_ok=True); bad, seen_, n_marks = [], set(), []; tiles = 0
     for level in (1, 2, 3):
@@ -48,7 +55,7 @@ def export(hatname):
                 if key not in seen_: seen_.add(key); tiles += boxed(px)
                 a, b = hands(f, level, k.pose); say = lambda h: f'{h[0] + X0},{h[1] + Y0}' if h else '-'; num = lambda v: '-' if v is None else str(round(v))
                 marks.append(f'{n} {f} {i} ticks {k.ticks} hand {say(a)} {num(k.ang)}{" behind" if k.behind else ""}{f" long {k.long}" if k.long != 100 else ""} off {say(b)} {num(k.ang2)}{" behind" if k.behind2 else ""}{f" long {k.long2}" if k.long2 != 100 else ""}' + (f' hit {k.hit}' if k.hit else ''))
-        swap_, more = bow(hatname, level); all_ = Image.new('RGBA', (max(im.width, swap_.width), im.height + swap_.height)); all_.paste(im, (0, 0)); all_.paste(swap_, (0, im.height)); im = all_; marks += more
+        im, more = own_deeds(im, hatname, level); marks += more; swap_, more = bow(hatname, level); all_ = Image.new('RGBA', (max(im.width, swap_.width), im.height + swap_.height)); all_.paste(im, (0, 0)); all_.paste(swap_, (0, im.height)); im = all_; marks += more
         im.save(f'{GAME}/{hatname}_{level}.png'); open(f'{GAME}/{hatname}_{level}_marks.txt', 'w').write('\n'.join(marks) + '\n'); n_marks.append(len(marks))
     print(hatname, len(m.NAMES), 'moves', max(n_marks), 'frames a level,', len(seen_), 'bodies', tiles, 'tiles'); print('\n'.join(bad[:20]) or 'all inside their cells'); return not bad
 def shown(m, hatname, f, level, k):                 # a frame with what he holds, his fist over it

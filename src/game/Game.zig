@@ -276,7 +276,7 @@ fn dev_items(self: *Game) void {
     const all = [_]game_item.Id{
         .moon_ring,      .plated_ring,  .lantern,    .blood_ring,
         .salt_ring,      .star_ring,    .thorn_ring, .fire_scroll,
-        .thunder_scroll, .hands_scroll,
+        .thunder_scroll, .hands_scroll, .dusk_ring,
     };
     for (all) |id| _ = self.inventory.add(id, 1);
     for (class.all_blades) |weapon| self.inventory.own(weapon);
@@ -621,7 +621,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         const feet = self.player.feet_middle();
         const behind = system_fx_particle.behind_roll(&self.player);
         system_fx_particle.kick_up_ground(&self.parts, .of(&self.counters), feet, behind, 0.7, 3);
-    } else if (self.player.mode == .roll and !self.player.shape().falls and
+    } else if (self.player.mode == .roll and self.player.shape().dash_goes == .even and
         self.player.mode_ticks % roll_kick_ticks == 0)
     {
         const feet = self.player.feet_middle();

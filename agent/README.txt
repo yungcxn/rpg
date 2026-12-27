@@ -64,6 +64,8 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   pirate/: a png a hat and level with its marks, written by workfiles/art/pirate/game.py, swap/ the
   loose hats, water and fist of his bow (game/swap_moves.py); tool/bodies.zig packs them as colour
   runs, the renderer shows them by number (engine sheet/body_runs.zig, sheet/Live.zig).
+  dragon/: his body a level, every frame in both coats with its marks, the stars of dusk among them,
+  written by workfiles/art/dragon/game.py and tight.py (src/game/art/form/dragon/pack.zig).
   cyborg/worn/: his bodies of level 2 and 3, a png an arm and level on the sheet's cells and one
   _burning, what of it shines by itself (chest fire, lens, mouths), written by
   workfiles/art/cyborg/levels.py; tool/derive/cyborg_pack.zig puts them beside the pirate's.

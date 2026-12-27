@@ -58,9 +58,10 @@ the bodies' second round (2026-12-24, critics and a fixer a hat; scratch/pirate/
   never swings out sideways. The flag's right side carries none in light1 and light3: numbers in
   tricorn.txt, to add. Gun: cells of the leap and skid frame 0 hold the gun itself.
 - hat swap: swap.txt; crew and skull: crew.txt; both drawn, not packed yet.
-later: the change in: fog runs in along the ground, the cape is a coat, a ship's bell far off;
-back: the fog takes hat and coat. Gate: old locks he shoots; ground marked with a cross. Sound: a
-dry click before each shot, a short bark, far timber creaking.
+the change, steps, dash, gate, passive, a salvo on water (sub pirate-morph, 2026-12-27): three ideas
+each with one sentence of play, spec scratch/pirate/morph/ideas.txt, kit art/pirate/morph_kit.py, an
+artist a file: morph_under, morph_crew, morph_sewn, morph_feet, morph_sea.
+Sounds: scratch/pirate/sound/r7.
 sources (from knowledge unless named): black and red flags (quarter, no quarter); swivel guns,
 dolphins, langrage; naval bracketing; admiralty pattern anchors; ultrakill's coin
 (research/cyborg-rounds.txt); path of exile and diablo (scratch/cyborg2/brief.txt).

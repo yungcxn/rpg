@@ -72,7 +72,7 @@ def stand(px, q, P):
         if wide: d = r.trunk[-1][1] - t[0][1]; R = [(x, y + d * (1 - j / (len(t) - 1)) + 2 * u, v) for j, (x, y, v) in enumerate(R)]
         whole = {}; lay(whole, S.hide(q, 'tail', sol(R, T))); px.update({k: c for k, c in whole.items() if k[1] >= below}); P.tail = R[-1][:2]
     trunk = [(x, y, w * S.SLIM[lv] * 1.05) for x, y, w in r.trunk[::-1] + r.neck]
-    if wide: wings(); [px.pop(k) for k in list(px) if k[1] > 1 + S.lift(q)]; the_head(); legs(); put('trunk', sol(trunk, T)); spine(px, q, trunk); mane(); tail()
+    if wide: wings(); [px.pop(k) for k in list(px) if k[1] > 1 + (q.m['lift'] if S.moving(q) else S.lift(q))]; the_head(); legs(); put('trunk', sol(trunk, T)); spine(px, q, trunk); mane(); tail()
     else:                                                              # the cloak lies over the root of the tail, its hem ends before it
         the_head(); legs(); put('trunk', sol(trunk, T)); tail(); wings(); [px.pop(k) for k in list(px) if k[1] > 1]; mane(); tail({1: -1, 2: -4, 3: -2}[lv])
     P.nape = P.skull = P.mouth = P.eye = P.nose = (hx, hy); P.back = [(0, top)]

@@ -22,6 +22,11 @@ pub const Cells = struct {
 // what a dash leaves behind: afterimages of the body (the landing ring: system/form/cyborg.zig)
 const Trail = struct { images: u8 = 0 };
 
+/// even: as fast from its first tick to its last. falls (the zombie's lurch): as its strip says,
+/// nothing stops it and all that strikes meets it. glides (the dragon's): as its strip says, off
+/// the ground
+const DashGoes = enum { even, falls, glides };
+
 /// whose sets: the vampire's (fight/form/vampire/weapon_set.zig), the pirate's hats, changed by the
 /// bow (fight/form/pirate.zig), the werewolf's (fight/form/wolf.zig), the alien's
 /// (fight/form/alien.zig), the zombie's (fight/form/zombie.zig)
@@ -47,9 +52,7 @@ dash_cost: u16,
 trail: Trail = .{},
 // its dash is mist (the vampire's): nothing touches it from its first tick to its last
 misty: bool = false,
-// its dash is a fall (the zombie's lurch): it goes as its strip says, nothing stops it and all
-// that strikes meets it
-falls: bool = false,
+dash_goes: DashGoes = .even,
 idle_ticks: u32,
 // form time parts a tick, refilling when below 0 (player/health.zig)
 drain: i32,
@@ -71,6 +74,7 @@ pub const files = std.EnumArray(fight_form.Id, type).init(.{
     .pirate = @import("form/pirate.zig"),
     .alien = @import("form/alien.zig"),
     .zombie = @import("form/zombie.zig"),
+    .dragon = @import("form/dragon.zig"),
 });
 
 pub const forms = blk: {

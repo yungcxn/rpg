@@ -40,7 +40,10 @@ def scar(c, x, y, r, life=40):                       # burnt turf: a torn patch,
 class Shot:
     """one load on its way: over a lane 11 px high, slow then fast; on the foe it ends on it stands, a tongue torn off a blow; the fifth goes through the first"""
     solid = False
-    def __init__(s, c, me, stage, way, at, power=None): s.c, s.stage, s.way = c, stage, way; s.d = WAY[way]; s.x, s.y, s.up = at; s.x1 = me.x if s.d[1] else None; s.y0 = me.y; s.t = 0; s.gone = 0; s.v = PACE[stage][0]; s.foe = None; s.n = 0; s.hit = []; s.dead = False; s.k = 0; s.hold = 0; c.acts.append(s)
+    def __init__(s, c, me, stage, way, at, power=None): s.c, s.stage, s.way = c, stage, way; s.d = WAY[way]; s.x, s.y, s.up = at; s.x1 = me.x if s.d[1] else None; s.y0 = me.y; s.t = 0; s.gone = 0; s.v = PACE[stage][0]; s.foe = None; s.n = 0; s.hit = []; s.dead = False; s.k = 0; s.hold = 0; c.acts.append(s); s.meets(me)
+    def meets(s, me):
+        for f in s.c.foes if s.d[0] else ():             # who stands closer than his heel or palm reaches is not flown past
+            if not f.hidden and abs(f.y - s.y) <= 9 and f.lift < 14 and (f.x - me.x) * s.d[0] > 0 and s.dist(f) < 0: s.x += s.dist(f) * s.d[0]
     def dist(s, f): e = f.w - 1 if s.d[0] else 5; return (f.x - s.x) * s.d[0] + (f.y - s.y) * s.d[1] - e
     def tick(s):
         if s.dead: return

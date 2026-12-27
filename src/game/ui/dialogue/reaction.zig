@@ -106,6 +106,13 @@ fn table_of(
                     .stance = .{ .back_px = 4, .flinch = true },
                 },
             } },
+            .dragon = .{ .mistakes = .{
+                .as = "the dragon her stories promised to the tower",
+                .reaction = .{
+                    .says = said(strings, .princess, .dragon),
+                    .stance = .{ .back_px = 3 },
+                },
+            } },
         }),
         .vending = .init(.{
             .human = .{ .knows = .{ .says = said(strings, .vending, .human) } },
@@ -118,6 +125,7 @@ fn table_of(
             .pirate = .same,
             .alien = .same,
             .zombie = .same,
+            .dragon = .same,
         }),
     });
 }

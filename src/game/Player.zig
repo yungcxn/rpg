@@ -41,10 +41,12 @@ const Alien = @import("player/Alien.zig");
 const player_form_cyborg_change = @import("player/form/cyborg/change.zig");
 const player_form_wolf = @import("player/form/wolf.zig");
 const Zombie = @import("player/Zombie.zig");
+const Dragon = @import("player/Dragon.zig");
 const ZombieDoor = @import("player/ZombieDoor.zig");
 const fight_form_zombie_shovel = @import("fight/form/zombie/shovel.zig");
 const fight_form_zombie_telly = @import("fight/form/zombie/telly.zig");
 const player_form_zombie = @import("player/form/zombie.zig");
+const player_form_dragon = @import("player/form/dragon.zig");
 
 pub const morph_in_ticks = 40;
 pub const morph_out_ticks = 30;
@@ -244,6 +246,7 @@ hats: fight_form_pirate.Held = .{},
 beast: Beast = .{},
 alien: Alien = .{},
 zombie: Zombie = .{},
+dragon: Dragon = .{},
 // the swap key once more during a swap: the next begins as it ends
 swap_again: bool = false,
 pool: Pool = .{},
@@ -334,6 +337,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
     self.since_run +|= 1;
     self.zombie.step(self.his_runs());
     self.zombie.door.step(self.door_sees());
+    self.dragon.step(self.mode == .idle, self.tired);
 
     switch (self.mode) {
         .roll => {
@@ -390,11 +394,16 @@ fn lets_down(self: *Player) void {
     self.arms.deep = 0;
 }
 
-// subpixels a tick of his dash goes: the same every tick, a fall as its strip says
+// subpixels a tick of his dash goes: the same every tick, a fall and a glide as its strip says
 fn dashes(self: *const Player) @Vector(2, i32) {
-    if (!self.shape().falls) return self.roll_vel;
-    if (self.zombie.stopped) return .{ 0, 0 };
-    return fixed.scale(self.roll_vel, player_form_zombie.ahead(self));
+    return switch (self.shape().dash_goes) {
+        .even => self.roll_vel,
+        .falls => if (self.zombie.stopped)
+            .{ 0, 0 }
+        else
+            fixed.scale(self.roll_vel, player_form_zombie.ahead(self)),
+        .glides => fixed.scale(self.roll_vel, player_form_dragon.ahead(self)),
+    };
 }
 
 // newest first
@@ -915,6 +924,7 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
     if (self.mode == .run and next != .run) {
         self.beast.ran(self.niche.run_ticks);
         self.zombie.ran(self.niche.run_ticks);
+        self.dragon.ran(self.niche.run_ticks);
     }
     self.niche.run_ticks = if (next == .run) self.niche.run_ticks +| 1 else 0;
     if (next == .run) {
@@ -923,6 +933,7 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
     } else if (moving) {
         self.beast.halts = false;
         self.zombie.halts = false;
+        self.dragon.halts = false;
     }
     self.set_mode(next);
     self.mode_ticks += @intFromBool(input.acts);
@@ -937,6 +948,8 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
         self.move_by(along(self.dir.way(), player_form_wolf.ahead(self)), solid);
     } else if (self.form == .zombie) {
         self.move_by(along(self.dir.way(), player_form_zombie.ahead(self)), solid);
+    } else if (self.form == .dragon) {
+        self.move_by(along(self.dir.way(), player_form_dragon.ahead(self)), solid);
     }
 }
 
@@ -1002,7 +1015,7 @@ fn keyed(self: *const Player, key: *const combat.Key, input: Input) ?combat.Move
     return switch (self.form) {
         .wolf => self.beast.pressed(plain),
         .alien => self.alien.pressed(plain, self.gain),
-        .human, .cyborg, .vampire, .pirate, .zombie => plain,
+        .human, .cyborg, .vampire, .pirate, .zombie, .dragon => plain,
     };
 }
 
@@ -1231,7 +1244,10 @@ pub fn wielded(self: *const Player) combat.Weapon {
 fn next_roll(self: *const Player) combat.Roll {
     const own_form = self.shape();
     const own: combat.Roll = .{
-        .ticks = own_form.dash_ticks orelse roll_ticks,
+        .ticks = if (own_form.dash_goes == .glides)
+            player_form_dragon.glide_ticks(self)
+        else
+            own_form.dash_ticks orelse roll_ticks,
         .speed = own_form.dash,
         .stamina = own_form.dash_cost,
     };
@@ -1302,7 +1318,7 @@ pub fn form_drain(self: *const Player) i32 {
     const tenths: i32 = switch (self.form) {
         .vampire => @intCast(self.coat_index()),
         .wolf => player_form_wolf.body_level(self) - 1,
-        .human, .cyborg, .pirate, .alien, .zombie => return drain,
+        .human, .cyborg, .pirate, .alien, .zombie, .dragon => return drain,
     };
     return @divExact(drain * (10 - tenths), 10);
 }
@@ -1495,7 +1511,7 @@ pub fn invulnerable(self: *const Player) bool {
     if (self.mode == .morph) return true;
     if (self.mode == .attack) return self.spec().invulnerable or self.beast.covered;
     if (self.mode == .roll and self.shape().misty) return true;
-    if (self.shape().falls) return false;
+    if (self.shape().dash_goes == .falls) return false;
     const in_window = self.mode_ticks >= invulnerable_from_tick and
         self.mode_ticks < invulnerable_to_tick + @as(u32, self.level) - 1;
     return self.mode == .roll and in_window;

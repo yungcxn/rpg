@@ -1,0 +1,31 @@
+# perf scene: the dragon at level 3 half way through the dusk: his two coats compared px by px and
+# drawn in runs, the stars over them, as he stands, runs and glides from the front, his widest
+pause
+tree bare
+fx impact off
+weather clear
+form dragon
+scariness 3
+clock 19.75
+tp 516 586
+step 30
+expect form=dragon
+perf open
+step 60
+hold down run
+step 40
+release
+tap roll
+step 70
+hold up run
+step 40
+release
+tap roll
+step 70
+clock 19.75
+hold right
+step 40
+release
+step 40
+perf close
+quit

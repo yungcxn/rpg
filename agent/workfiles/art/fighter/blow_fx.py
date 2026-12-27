@@ -29,10 +29,10 @@ def thrust(level, L=30, w=9, k=0):                  # behind the fist (0, 0 is i
             j = abs(y + 1.2 * (1 - q)) / (w / 2 * max(.02, q) ** .6); cut = soft(x * .22 + 9, y * 1.25 + 40, 3 + level)
             if j < 1 and cut < .3 + q * .85 - k * .2 and x > -L * (.15 + 1.05 * soft(y * .8 + 20, 2, 4 + level)): px[x, y] = c[min(3, int(((1 - q) * 1.3 + j * .8) * 2.4))]
     return ink(px) if k < 3 else px
-def furrow(level, L, w, k=1.0, shut=0.0, seed=3, slope=0.0):      # an open cut IN the ground: k how far it has run, shut 0..1 how far it has closed again from its thin end
+def furrow(level, L, w, k=1.0, shut=0.0, seed=3, slope=0.0, torn=0, even=0):      # torn: the end it grows from is ragged and narrow; even: ploughed by a body, as wide all along. an open cut IN the ground: k how far it has run, shut 0..1 how far it has closed again from its thin end
     G = {}; n = round(L * k); up = {}; dn = {}
     for x in range(-3, n):
-        q = max(0, x) / L; h = w * (1 - q) ** .6 * (.6 + .85 * soft(x * .5, 1, seed)) * (min(1, (x + 4) / 6)) * (1 - shut) - shut * 2 * q
+        q = max(0, x) / L; h = w * (.62 if even else (1 - q) ** .6) * (min(1, (n - x) / torn * (.55 + .9 * noise2(x // 2, 3, seed))) ** .8 if torn else 1) * (.6 + .85 * soft(x * .5, 1, seed)) * (min(1, (x + 4) / 6)) * (1 - shut) - shut * 2 * q
         if h < .7: continue
         m = x * slope + 9 * (soft(x * .16, 7, seed) - .5) * min(1, x / 16); up[x], dn[x] = round(m - h * .62), round(m + h * .5)
         for y in range(up[x], dn[x] + 1): e = y - up[x]; G[x, y] = 'n' if e < max(1, h * .3) else 'k'

@@ -90,6 +90,7 @@ const view_form_wolf_swap = @import("form/wolf/swap.zig");
 const view_form_wolf_change = @import("form/wolf/change.zig");
 const view_form_wolf_ring = @import("form/wolf/ring.zig");
 const view_form_zombie = @import("form/zombie.zig");
+const view_form_dragon = @import("form/dragon.zig");
 const thing = @import("world/thing.zig");
 const giant_shade = @import("world/giant_shade.zig");
 const view_world_onlooker = @import("world/onlooker.zig");
@@ -125,7 +126,7 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     view_mob_gargoyle.max_sprites +
     moving.max_sprites + place_air.max_sprites + view_form_wolf_change.max_sprites +
     view_form_wolf_ring.max_sprites + view_form_alien.max_sprites +
-    view_form_zombie.max_sprites;
+    view_form_zombie.max_sprites + view_form_dragon.max_sprites;
 const most_ground = 192 + moving.max_ground + place_air.max_ground +
     view_mob_loose.max_sprites + entity_mob.max +
     fight_thunder.max_sprites + fight_glove.max_ground +

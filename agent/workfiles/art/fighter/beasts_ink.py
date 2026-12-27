@@ -49,5 +49,5 @@ class Stroke:
                 if u < .12 or (q[0], q[1] + 1) not in best: c = 'k'
             px[(q[0], q[1] - round(gone * gone * 12 * h)) if gone else q] = c      # what goes, climbs
         return px
-def dab(text, x, y, l=2):                           # a print of the brush, its lower left at x, y. # ink, r red, W the paper
-    I = INKS[l]; R = text.split(); x, y = round(x), round(y); return {(x + i, y - len(R) + 1 + j): {'#': I['body'], 'r': I['red'], 'c': I['cut'] or 'l'}.get(c, c) for j, r in enumerate(R) for i, c in enumerate(r) if c != '.' and not (c == 'c' and not I['cut'])}
+def dab(text, x, y, l=2):                           # a print of the brush, its lower left at x, y. # ink, r red, W the paper, h an eye, t a tongue
+    I = INKS[l]; R = text.split(); x, y = round(x), round(y); return {(x + i, y - len(R) + 1 + j): {'#': I['body'], 'r': I['red'], 'c': I['cut'] or 'l', 'h': 'yrr'[l - 1] if l else 'k', 't': 'urr'[l - 1] if l else 'k'}.get(c, c) for j, r in enumerate(R) for i, c in enumerate(r) if c != '.' and not (c == 'c' and not I['cut'])}

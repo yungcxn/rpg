@@ -23,11 +23,18 @@ plan form-dragon: the picked dragon, his moves, then the weapons fitted (job dra
   q.t: the moves build on it. scratch/dragon/night/same.py: the picked strips still px for px.
 - the moves: night/going.py (its head comment: the pose numbers, moves(name, level), drawn), on the
   hooks moving(q) and flat_out(q) in shroud.py; go.py in scratch/dragon/night shows them enlarged.
-  All ten stand in a first draw, three levels, four sides, both coats, looked at in part.
-  Still to do: the glide's down beat (near wing thin as twigs, finger ends stick out below, the far
-  wing gone for two frames); run and walk from the front too alike; brake: the cloak should fly open
-  wider; levels 1 and 2 of the glide and worn out from the front and behind not looked at yet; left
-  is right mirrored; grass, dust and shadow; motion.py for jumps; then the page, old beside new.
+  All ten are drawn, three levels, four sides (left is right mirrored), both coats, and picked as
+  shown (the user 12-27): picks/dragon-new-<move>-<side>.png, -night (skim is the glide, struck hit
+  and worn out). On real ground with dust, grass and shadow: night/clips.py.
+- in game (dragon-body): dragon/game.py him <level>, dragon/tight.py, scratch/dragon/tight/ to
+  assets/dragon; game/him_moves.py is the file of moves, night/carried.py holds the stars on his
+  parts. A layer may not be called night (form_pack.zig hole: it is read as bits).
+- how they play: the glide's wings press down to the grass and never under it, the far wing stays
+  in sight over his back (else it is gone for two frames); run flares the cloak to both sides from
+  the front and behind, walk does not; the brake rears him up, wings half open.
+- grass or dust drawn over the black body is a hole: always behind him. From the front the brake's
+  dust leaves both heels, never the middle.
+- scratch/dragon/night/jumps.py [coat]: outline changed from frame to frame, the worst, lone px.
 - mend on the way: level 1 is crowded from the side; the second hem of level 3 is thin in black; the
   big ears in white look a little like ram horns.
 
@@ -57,9 +64,9 @@ plan form-dragon: the picked dragon, his moves, then the weapons fitted (job dra
 5 THE WEAPONS FITTED (sub dragon-weapons-fit)
 - the level rule (kb/design/forms.txt): no weapon above his body's level, so six pairs a weapon.
   The clips so far drew both as one level; the pairs left to draw: weapon 1 on bodies 2 and 3,
-  weapon 2 on body 3. The session's proposal, told the user 12-27, not answered yet:
-  the weapon's level alone sets damage, reach, timing, charge stages, smears and effects; the
-  body's level sets his look, the time as dragon and the passive, never power.
+  weapon 2 on body 3. Decided (the user 12-27): the weapon's level alone sets damage, reach, timing,
+  charge stages, smears and effects; the body's level his look and passives only: the length of
+  glide and leap, armor, one passive of his own (sub dragon-body-passive, ideas a b c).
   He grows far more than the wolf (standing, right: 37x26, 46x36, 54x39 px; the wolf's 23 to 29
   wide): a blow's reach counts from his middle on the ground, the same px at every body level;
   only its root sits on the body's own mark (mouth, nape, brow, knuckle, tail end), so on a

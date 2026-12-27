@@ -116,7 +116,7 @@ def a_fight(level):
         while not hurt: yield from me.ready(1)
         me.out('heel'); me.lit_.remove('heel'); yield from taken(c, me, 20); G.way = None; keys.stick(1); d = G.x - me.x - 46; yield from (me.dash(d, 5) if d > 6 else me.guard(4)); keys.say('back in, he lights the rest')
         yield from tap(c, me, 'heel', [G], wind=4, hold=2, stop=2); yield from tap(c, me, 'head', [G], wind=5, hold=2, stop=2); keys.stick(-1); yield from me.dash(-44, 7); keys.stick(); keys.say('all five go into the fire')
-        yield from fireball(c, me, G, lambda: finish(c, G, 1), 5, 3); keys.say('and strike again, in his order'); yield from me.guard(5); yield from me.ready(8); yield from end(c, me, 16)
+        yield from fireball(c, me, G, lambda: finish(c, G, 1), 5, 3); keys.say('and strike again, in his order'); yield from me.guard(5); yield from me.ready(8); yield from end(c, me, 38)
     return roll_(c, go)
 def b_fight(level):
     c, me, A_, B_, C_, G = start(56, level, (88, 0), (190, 0), (-14, 0), (196, 1), bounce=1); C_.dir = 'right'

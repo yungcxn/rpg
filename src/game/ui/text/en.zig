@@ -43,6 +43,10 @@ pub const strings: Strings = .{
             .name = "Thorn-ring",
             .about = "Worn: change into the zombie.",
         },
+        .dusk_ring = .{
+            .name = "Dusk-ring",
+            .about = "Worn: change into the dragon.",
+        },
         .thunder_scroll = .{
             .name = "A Billion Volt",
             .about = "In hand: forked bolts; hold heavy, a strike.",
@@ -718,6 +722,10 @@ pub const strings: Strings = .{
             .zombie = .{ .who = "Princess", .said = &.{
                 "They told me you were _buried._ Sit down before you fall down. Not on the bed.",
             } },
+            .dragon = .{ .who = "Princess", .said = &.{
+                "You're supposed to _keep_ me in the tower, you know. Everyone else gets that " ++
+                    "part wrong.",
+            } },
         }),
         .vending = .init(.{
             .human = .{ .who = "Machine", .said = &.{"*Clunk...* sold out."} },
@@ -729,6 +737,7 @@ pub const strings: Strings = .{
             .pirate = null,
             .alien = null,
             .zombie = null,
+            .dragon = null,
         }),
     }),
     .controls = .{

@@ -6,6 +6,53 @@ Body: the red cloth, picked (picks/fighter-body-*). Notes: scratch/research/figh
 The kit: workfiles/art/fighter (man.py, scene.py, keys.py, build.py, demo.py). All mechanics here
 are proposals until he picks.
 
+round 3, the order (the user 12-27, words in taste/forms.txt): this wins over round 2 below.
+1. the body alone (sub fighter-body-walk): 25 to 26 high, a bigger hat, arms short and close to him
+   (never the long spread arms), standing, walking, running, four sides, three levels, sets to pick
+   from. No weapon on that page. Rounds until he says yes.
+2. then all weapons on one page (sub fighter-weapons-all): the seven old styles that stay, the six
+   new base ideas ("okay"), every old verdict and the new one worked in. Each weapon: a rule thought
+   through first (when to press, what is risked, small and big foe, the held press, what a level
+   opens), alternatives a b c, own particles, own ground mark, own smear, detail on his limbs.
+   The hands of the ball: the notes under held below.
+
+round 2 (the user 12-27, words in taste/forms.txt): a small man, huge elements.
+- size: the player's px. 22 high at rest, 24 at most with the hat, trunk and arms inside 18 px. Why
+  he was huge: the pick was 439 px at rest facing right (cyborg 228), legs.py added 7 px of leg, the
+  arms stood 33 px wide: he covered his own effects. The kit: small.py (his body), blaze.py (the
+  elements), one file a style.
+- the element is the picture: at its peak it is three times his size or more, it lights or darkens
+  the field, it leaves something on the ground. He stands clear of it.
+- out: kindle, rise (the user); the session's rescan, boring for the same reasons (no element, he
+  covers it, the same brown blocks): limbs (its small flames), weights, ropes, round, stairs. Their
+  files stay until he has seen what is new. Left to rebuild on the small body: arm, beasts, blow,
+  was, reed, shout, sleeves.
+- six new, one whole fight each at level 3 first, then sets and levels of what he picks:
+  hands  held  Held Behind Him: both hands cupped behind his hip, the ball grows there in five
+         stages (the buster's numbers), the field goes dark round it. Light: let go, it flies.
+         Heavy: the same load as a stream out of both palms, he slides back under it; the stick
+         bends it. "I held it so long that it got dark."
+         The hands (looked up 12-27, dragonball and streetfighter wikis, Kamehameha, Hadoken):
+         heels of the palms touch, fingers cupped open round the ball, drawn to one point beside the
+         hip, the ball between the palms and never behind his back; knees bent, side on, he looks
+         over the front shoulder. Let go: both hands go forward as one, wrists together, palms out,
+         a long front lunge. Wrong so far: two straight arms behind him, the ball loose at his rear.
+  hands  pair  Fire and Frost: one hand burns, one freezes, light throws them in turn. Heavy: he
+         claps both together: the cold and the hot meet, a white burst of steam as wide as the
+         field. A foe that has had both cracks. "I only clapped."
+  fists  crack  Cracked Air: each punch leaves a crack where the fist stopped, in the air itself.
+         They hang and join. Heavy: he strikes the pane, it falls out, night behind it, all in it
+         are cut and drawn in. "I broke the picture."
+  fists  hundred  The Hundred: light held: a rain of fists of fire, a fan that widens as long as he
+         keeps it. Heavy: one last, all of them in it, as big as a house. "I lost count."
+  feet   kept  The Kept Stone: he stamps a stone out of the ground and keeps it up with his feet,
+         each touch in time heats it: grey, red, white; kicked into a foe it comes back. Heavy: the
+         volley, white hot from one foe to the next over the field and home under his foot. Missed,
+         it lies there. "I touched it four times and it went through all of them."
+  feet   bolt  Three Steps: each kick is a bolt to the next foe; where he lands a print keeps
+         burning blue, a thread runs from print to print. Back on the first print the figure is
+         closed: all the ground inside goes up. "I ran round them once and stood still."
+
 in play: his weapon is a way of fighting. The swap key changes the style: what he wears on his
 limbs, his stance and what his body can do. No blade, no staff, no gun. "I never picked anything up,
 I only learned another way to hit."
@@ -32,7 +79,7 @@ rules of all
 - shared stacks where they fit, no new ones: burn, charge, slow, stun, agility, lift, fearshock,
   poison (kb/design/combat.txt).
 - out: holy or temple signs, prayer, halo, many armed idol, yin yang, dragon spirits; gi and
-  headband; a beam across the view; text; a copied move name or character.
+  headband; text; a copied move name or character. (A beam is in since 12-27: his kamehameha.)
 - taken, not to double: the cyborg's counter that takes breath, rings thrown, ghosts of his dash,
   foe as weapon, steered wheel, hung shot; the vampire's wounds, veins, bats, shadow; the wolf's
   five claws, howl, pack, conducted land; the pirate's X, flag, crew; the alien's weight, scales,

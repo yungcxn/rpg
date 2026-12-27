@@ -192,7 +192,7 @@ def b_heavy(level):
         F = [come(c, 196, 124, 34), come(c, 166, 95, 36, Y - 7), come(c, 226, 153, 36, Y + 5)]; keys.stick(1); keys.press('heavy'); keys.say('held: the field, a pebble pressed into it'); yield from me.stand(3); yield from land(c, me, F[0], 22, F[1:], late=True); keys.let('heavy'); yield from me.settle(5); g = come(c, 188, 102, 20); h = come(c, 214, 146, 26)
         yield from me.stand(12); keys.tap('heavy'); keys.say('tapped: one now, one for later'); yield from flick_(c, me, 95, [g], 20, look=g, hold=5); keys.tap('heavy'); yield from flick_(c, me, 138, [h], 22, look=h, hold=5); yield from me.settle(5); yield from me.stand(16)
     def go(): yield from (first, second, third)[level - 1](); keys.stick(); yield from home(c, me, a0)
-    return film(c, go(), tail=17)
+    return film(c, go(), tail=34 if level == 3 else 17)
 def b_big(level):
     c = Stage(); me = Caller(c, 48, 84, level, 1.0); me.home = me.stones = 'back'; g = come(c, 140, 92, 20, big=True)
     def go():

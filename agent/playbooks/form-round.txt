@@ -213,3 +213,23 @@ what the fighter's third wave taught (2026-12-27)
   costs one wrapper (workfiles/art/fighter/legs.py) as long as fists and feet keep their places.
 - all looks of a form side by side at rest, once a wave (scratch fighter/own/rests.png): one style
   alone hides what all share.
+- caption against picture: "and leaves it the ball", and the ball flew past a foe that stood closer
+  than his heel. A last frame of every clip side by side (scratch fighter/own/last*.png) shows at
+  once who still lives at the end and which clip is cut off in the fall; the peaks do not.
+- the page out of the styles' own page.txt by a script (scratch fighter/page/make.py), all levels of
+  a look in one picture: as panes they take the letters of the sets.
+- what grows out of a hand: the fist at chest height, ahead of him, on every frame. Moved off the
+  mouth it came back at the belt as "a snake from his trousers"; and it is born only once the arm
+  is there, on its way it crosses his lap. Limp fists by the knees at rest: "sulking, drunk".
+- a stranger after the mend, not only before: both finds above came from the mend itself.
+
+what the fighter's round 2 taught (2026-12-27, after "why is he so huge", "extremely boring")
+- the size at rest is measured beside the player, cyborg and pirate before the first clip: height,
+  width, px (scratch/fighter/sizes.py). The pick was twice the cyborg's px and nobody had counted.
+- 280 clips stood before he saw one. Now: one whole fight a style at level 3, then his word, then
+  sets and levels.
+- the element is the picture, three times the man's size at its peak; the field goes dark round it,
+  the ground keeps its mark, foes stand black in the light (workfiles/art/fighter/blaze.py).
+- the man is drawn over his own effect, it starts past the hand: else the stranger sees a glow that
+  comes out of his head, face or backside.
+- finales side by side: two that fly to the right with a black foe in front are one picture.

@@ -18,6 +18,7 @@ const files = std.EnumArray(fight_form.Id, type).init(.{
     .pirate = @import("form/pirate.zig"),
     .alien = @import("form/plain.zig"),
     .zombie = @import("form/zombie.zig"),
+    .dragon = @import("form/dragon.zig"),
 });
 
 /// every form's sprites beside the drawn `body` whose feet sort at `feet_key`, in roster order
@@ -81,7 +82,7 @@ test "what the wolf, vampire and pirate leave on the field stays while they blin
             },
             .vampire => game.runs.talons.marks[0] = .{ .tick = game.tick, .live = true },
             .pirate => game.player.pool = .{ .left = 8, .pos = game.player.pos },
-            .human, .cyborg, .alien, .zombie => unreachable,
+            .human, .cyborg, .alien, .zombie, .dragon => unreachable,
         }
         const left = count(&game) - bare;
         try t.expect(left > 0);

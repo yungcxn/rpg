@@ -58,7 +58,7 @@ def MANTLE(u): return .38 + .1 * abs(math.sin(math.pi * u * 3))
 class Px(types.SimpleNamespace): pass
 def cloth(px, q, ribs, open_, face, far=False, s=1, pocket=None, P=None, ridge=None):
     """ribs [(root, bend, end)] front one first; open_ 0 to 1 for each; face 'out' or 'in'"""
-    n = len(ribs); hem, gap, swing, paint = (ask(q, k) for k in ('hem', 'gap', 'swing', 'cloth')); info = {}; lifted = lift(q); ends = {}
+    n = len(ribs); hem, gap, swing, paint = (ask(q, k) for k in ('hem', 'gap', 'swing', 'cloth')); info = {}; lifted = lift(q); ends = {}; floor = q.m['lift'] * q.m['fly'] if moving(q) else 0
     pocket = {1: 3, 2: 4, 3: 5.5}[q.lv] if pocket is None else pocket
     for i in range(n - 2, -1, -1):
         A, B = ribs[i], ribs[i + 1]; g = (open_[i] + open_[i + 1]) / 2; la, lb = (math.dist(r[0], r[1]) + math.dist(r[1], r[2]) for r in (A, B)); w = max(math.dist(A[2], B[2]), math.dist(A[1], B[1])); across = int(w * 1.9) + 3; steps = int(max(la, lb) * 1.9) + 4
@@ -71,7 +71,7 @@ def cloth(px, q, ribs, open_, face, far=False, s=1, pocket=None, P=None, ridge=N
                 if gap and gap(u, v, q, far): continue
                 x, y = mix(bez(*A, v), bez(*B, v), f); wide = math.dist(bez(*A, v), bez(*B, v))
                 if swing: dx, dy = swing(u, v, q, far); x += dx; y += dy
-                if y > 0: x -= min(4, y) * (1 if q.side else -s) * (.8 if g < .15 or q.side else 0); y = 0
+                if y > floor: x -= min(4, y - floor) * (1 if q.side else -s) * (.8 if g < .15 or q.side else 0); y = floor
                 t = f if s == 1 and (q.side or True) else f
                 k = (round(x), round(y)); off = abs(x - k[0]) + abs(y - k[1]); old = info.get(k)
                 if old is None or old[0] != i or off < old[7]: info[k] = (i, f, v, (end - v) * ln, g, wide, u, off)

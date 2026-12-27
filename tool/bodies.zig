@@ -5,8 +5,8 @@
 // --pirate=<png> --marks=<txt> for every hat and level, --swap_hats=<png> --marks=<txt> a level,
 // --swap_pool=<png> --marks=<txt> (derive/pirate_pack.zig), --crew=<png> --marks=<txt> a level
 // (derive/crew_pack.zig), --wolf=<png> --marks=<txt> for every sheet and level, and each of the
-// werewolf's on the bodies of the higher levels, --alien= and --zombie= the same
-// (derive/form_packer.zig); a form's tables go to --out_<form>_clips=<bin> and
+// werewolf's on the bodies of the higher levels, --alien=, --zombie= and --dragon=
+// the same (derive/form_packer.zig); a form's tables go to --out_<form>_clips=<bin> and
 // --out_<form>_frames=<bin>
 const std = @import("std");
 const png = @import("png");
@@ -25,6 +25,7 @@ const Forms = struct {
     FormSet(@import("wolf_pack")),
     FormSet(@import("alien_pack")),
     FormSet(@import("zombie_pack")),
+    FormSet(@import("dragon_pack")),
 };
 
 /// what the arguments say of one form
@@ -89,7 +90,7 @@ pub fn main(init: std.process.Init) !void {
     var hats: std.ArrayList(pirate_pack.Loose) = .empty;
     var pool: ?pirate_pack.Loose = null;
     var crew: std.ArrayList(derive_crew_pack.Source) = .empty;
-    var forms: Forms = .{ .{}, .{}, .{} };
+    var forms: Forms = .{ .{}, .{}, .{}, .{} };
     // the marks of the png named last
     var marks: ?*[]const u8 = null;
     args: for ((try init.minimal.args.toSlice(arena))[1..]) |arg| {
