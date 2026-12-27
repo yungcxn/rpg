@@ -14,6 +14,8 @@ bare: bool = false,
 free: bool = false,
 clumps: bool = false,
 wood: bool = false,
+/// it shines by itself: the color `raster burning` gives its px, null: it does not
+burns: ?palette.Color = null,
 
 pub const ink = @backingInt(palette.Color.ink);
 pub const snow = @backingInt(palette.Color.snow);
@@ -501,8 +503,14 @@ const settled = [_]Material{
         .recolors = "plate",
     },
     .{ .name = "furnace_iron", .ramp = tones(&.{ .ink, .navy, .navy }), .recolors = "boots" },
-    .{ .name = "furnace_slot", .ramp = tones(&.{.orange}), .detail = true },
-    .{ .name = "furnace_fire", .ramp = tones(&.{ .orange, .sand }), .detail = true },
+    .{ .name = "furnace_slot", .ramp = tones(&.{.orange}), .detail = true, .burns = .orange },
+    .{
+        .name = "furnace_fire",
+        .ramp = tones(&.{ .orange, .sand }),
+        .detail = true,
+        // a fire apart from what only glows: the game lets it lick (view/form/cyborg/furnace.zig)
+        .burns = .peach,
+    },
     .{ .name = "furnace_edge", .ramp = tones(&.{.pink}), .detail = true },
     .{ .name = "furnace_buckle", .ramp = tones(&.{.sand}), .detail = true },
     .{ .name = "coat_brown", .ramp = tones(&.{ .ink, .wine, .rust }), .base = 0.42 },

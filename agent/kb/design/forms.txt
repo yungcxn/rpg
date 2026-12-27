@@ -183,10 +183,12 @@ design forms: the user's decisions on the forms (morphs)
   their drawn parts: workfiles/art/cyborg/bodies/. Every strip, weapon, passive and tree node of
   his has to fit the level worn (job cyborg-form, cyborg-levels-*).
   His exhausts breathe (the user 2026-12-27; picks/cyborg-breath-*): glowing motes drawn in, the
-  mouths light up, one long breath of soot, faster as he walks, at once as he dashes; one pipe at
-  body 2, two at 3. While he strikes he holds it, the mouths lit, and lets it out after (the
-  session: the pipes jump in a blow, the soot tore into blocks over the foes). Only a look. No
-  other passive comes with a body level.
+  mouths light up, one long breath of soot, faster as he walks, one under way at once as he dashes;
+  one pipe at body 2, two at 3. Seldom (the user 2026-12-27, "the whole animation"): as he changes
+  in, then each 25 to 35 s. Its sound and his steps, dash and landing: the flue (page
+  cyborg-body-sounds, 1 a), hollow pipes. While he strikes he holds it, the mouths lit, and lets it
+  out after (the session: the pipes jump in a blow, the soot tore into blocks over the foes). Only
+  a look. No other passive comes with a body level.
 - vampire (2026-12-04/05): mist step take c (wide dark river, thin red ribbon, eyes); drain
   by hand, the latch drains nothing, costs mana; bat swarm; blood shield an ellipse around
   the body, green heart to red rim, airy and transparent; red eyes always, the far glow at

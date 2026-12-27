@@ -1,16 +1,20 @@
-"""shroud_l6: One Shoulder. the cloak lies over his left side only; the bare right arm is grown over with plates of the other colour: the black one has a white arm, the white one a black arm. from the side we see the bare one, the light comes from there. he lowers himself: the cloak swings; the plates lift one after another, blue light stands in the gaps, and the thorns of the shoulder burn; open, one wing is the red lining, the other night skin on the bones of the bare arm"""
+"""shroud_l6: One Shoulder. the cloak lies over his left side only; plates of the other colour grew on the bare right arm: the black one has a bone white arm, the white one a black arm; between the plates and at the elbow his own hide is seen, no cast. from the side we see the bare one, the light comes from there. he lowers himself: the cloak swings; the plates lift one after another, blue light stands in the gaps, and the thorns of the shoulder burn; open, one wing is the red lining, the other night skin on the bones of the bare arm"""
 from night import *
 import shroud, arms
 from arms import sol
 from kit import candle
 COATS = ('black', 'white', 'violet')
-PLATE = dict(black=('WWyb', -.7, .2, .72), white=('bnkk', -.35, .5, 2), violet=('Weip', -.35, .3, .8))          # four letters across a plate, and where they change
+PLATE = dict(black=('WWyb', -.7, -.1, .5), white=('bnkk', -.35, .5, 2), violet=('Weip', -.35, .1, .7))          # four letters down a plate, and where they change
+PIECES = {(False, True): {1: ((0, .46),), 2: ((0, .4), (.47, .84)), 3: ((0, .24), (.33, .52), (.68, .96))},          # q.w, q.side: where each plate begins and ends on the way down the arm
+          (False, False): {1: ((0, .46),), 2: ((0, .42), (.5, .86)), 3: ((0, .36), (.5, .68), (.8, .98))},
+          (True, True): {1: ((0, .42),), 2: ((.08, .28), (.5, .82)), 3: ((.1, .27), (.45, .68), (.74, .95))},
+          (True, False): {1: ((0, .46),), 2: ((0, .4), (.5, .86)), 3: ((0, .3), (.46, .64), (.77, .95))}}
 GLINT = dict(black='WWWy', white='Wybn', violet='WWei')
 SEEN = {}
 def laid(s, q): q.now = s; return s == 1
 def hide(x, y, c, part, q):
     SEEN.setdefault(part, {})[x, y] = c
-    return PLATE[q.coat][0]['ABCD'.index(c) - (part == 'finger' and c in 'BC')] if part in ('arm', 'finger') and q.lv > 1 and getattr(q, 'now', 1) < 0 else c
+    return PLATE[q.coat][0]['ABCD'.index(c) - (part == 'finger' and c in 'BC')] if part == 'finger' and q.lv > 1 and getattr(q, 'now', 1) < 0 else c
 def swing(u, v, q, far):
     """the cloth hangs from one shoulder like one weight; the thrown back wing keeps close behind his arm"""
     k = 1 - ease(q.open, 0, .3)
@@ -37,13 +41,13 @@ def bones(q):
     if not q.side: s = a.s; d = shroud.APART[lv] * z; kn = (kn[0] + s * d, kn[1]); el = (el[0] + s * d * .2, el[1] + (0, 3, 5)[lv - 1] * z)
     return [(*mix(sh, el, .6), W * 1.15), (*el, W * 1.25), (*mix(el, kn, .4), W * 1.25), (*mix(el, kn, .84), W)], 150 if q.side else 125
 def plate(seg, tone, cut, wide=1., sun=(.6, .8)):
-    """one plate over a stretch of the arm: rounded above, wider and drawn to a blunt point below"""
+    """one plate over a stretch of the arm: rounded and lit above, wider below and drawn out to a point that lies over the next; its outer corner stands off as a hook"""
     (x0, y0, r0), (x1, y1, r1) = seg[0], seg[-1]; l = math.hypot(x1 - x0, y1 - y0) or 1; ux, uy = (x1 - x0) / l, (y1 - y0) / l; nx, ny = -uy, ux; f = 1 if nx * sun[0] + ny * sun[1] > 0 else -1; o = {}; R = math.ceil(l + r0 + r1) + 2
     for x in range(round(x0) - R, round(x0) + R + 1):
         for y in range(round(y0) - R, round(y0) + R + 1):
-            dx, dy = x - x0, y - y0; v = (dx * ux + dy * uy) / l; c = clamp(v); h = mix(r0 * .95, r1 * 1.12, c) * wide; s = (dx * nx + dy * ny) / h * f
-            if abs(s) > 1 or v > 1 + .3 * (1 - abs(s)) * min(1, 5 / l) or v < 0 and (v * l) ** 2 > (h * .55) ** 2 * (1 - s * s): continue
-            k = s + .25 * (v - .5); o[x, y] = tone[0] if k < cut[0] else tone[1] if k < cut[1] else tone[2] if k < cut[2] else tone[3]
+            dx, dy = x - x0, y - y0; v = (dx * ux + dy * uy) / l; c = clamp(v); h = mix(r0 * .95, r1 * 1.12, c) * wide; s = (dx * nx + dy * ny) / h * f; s /= 1 + (.34 * c ** 2 if s < 0 else 0)
+            if abs(s) > 1 or v > 1 + (.1 + .42 * (1 - abs(s + .15) / 1.15) - .1 * (s > .5)) * min(1, 5 / l) or v < 0 and (v * l) ** 2 > (h * .55) ** 2 * (1 - s * s): continue
+            k = .75 * s + 1.1 * (v - .45); o[x, y] = tone[0] if k < cut[0] else tone[1] if k < cut[1] else tone[2] if k < cut[2] else tone[3]
     return o, (ux, uy), (-nx * f, -ny * f)
 def thorn(x, y, deg, ln, w, tone):
     """a sharp hooked thorn: its upper edge lit"""
@@ -51,10 +55,10 @@ def thorn(x, y, deg, ln, w, tone):
     for a, b in poly([at(-1, w / 2), at(ln * .5, w * .42), at(ln, w * .55), at(ln * .55, -w * .22), at(-1, -w / 2)]): v = (a - x) * up[0] + (b - y) * up[1]; o[a, b] = tone[0] if v > .2 else tone[2] if v < -.9 else tone[1]
     return o
 def plates(px, q, top):
-    lv = q.lv; T, *cut = PLATE[q.coat]; L = GLINT[q.coat]; R, deg = bones(q); C = crv(R, 12); ends = {1: (0, .42), 2: (0, .36, .7), 3: (0, .3, .52, .74, .96) if not q.side else (0, .36, .68, .97)}[lv]; n = len(ends) - 1; m = len(C) - 1; t = q.t; fires = {}; sun = (.6, .8) if q.w else (.9, .3)
+    lv = q.lv; T, *cut = PLATE[q.coat]; L = GLINT[q.coat]; R, deg = bones(q); C = crv(R, 12); ends = PIECES[q.w, q.side][lv]; n = len(ends); m = len(C) - 1; t = q.t; fires = {}; sun = (-.2, 1) if q.w and q.side else (.6, .8) if q.w else (.9, .3)
     way = [0]; [way.append(way[-1] + math.dist(a[:2], b[:2])) for a, b in zip(C, C[1:])]; at = lambda u: min(range(m + 1), key=lambda i: abs(way[i] - u * way[-1]))
     for k in range(n - 1, -1, -1):
-        a, b = C[at(ends[k])], C[at(ends[k + 1])]; e = bump(t, 38 + 3 * k, 43 + 3 * k, 62 + k, 73 + k) if lv > 1 else 0; lit = 2 < t - 5 * k < 7; tone = L if lit else T; wide = 1.12 if k == 0 else 1
+        a, b = C[at(ends[k][0])], C[at(ends[k][1])]; e = bump(t, 38 + 3 * k, 43 + 3 * k, 62 + k, 73 + k) if lv > 1 else 0; lit = 2 < t - 5 * k < 7; tone = L if lit else T; wide = 1.12 if k == 0 else 1
         g = 1.3 * e; o, (ux, uy), (nx, ny) = plate([a, (b[0] - ux_(a, b)[0] * g, b[1] - ux_(a, b)[1] * g, b[2])], tone, cut, wide, sun)
         if e > .12:
             low, *_ = plate([a, (b[0] + ux * .9, b[1] + uy * .9, b[2])], ('H' if e < .5 or k % 2 and q.coat != 'white' else 'G') * 4, cut, wide, sun); under_head(px, low, top)
@@ -102,7 +106,8 @@ def after(px, q, P):
         drape(px, q, top)
     if q.w:                                                 # the thorn at his elbow is of the same bone
         T = PLATE[q.coat][0]; x, y = P.elbow; [px.update({e: T[0] if px[e] == 's' else T[2]}) for e in list(px) if px[e] in 'so' and math.dist(e, (x, y)) < 9 and e not in top]
-    plates(px, q, top); SEEN.clear(); q.open = true
+    if not q.w or q.side or q.open < .25: plates(px, q, top)          # the wyvern's arm thrown open is foreshortened: plates on it are a blue clump beside the ear
+    SEEN.clear(); q.open = true
 def over(put, q):
     """at rest: the glint begins with a star on the longest thorn"""
     lv = q.lv; up = shroud.lift(q)

@@ -38,6 +38,7 @@ const sets = @import("form/vampire/sets.zig");
 const cyborg_arms = @import("form/cyborg/arms.zig");
 const tumbled = @import("form/cyborg/drill/tumbled.zig");
 const wisps = @import("form/cyborg/wisps.zig");
+const furnace = @import("form/cyborg/furnace.zig");
 const spun_coils = @import("form/cyborg/spun_coils.zig");
 const chain_links = @import("chain_links.zig");
 const rewind = @import("fight/rewind.zig");
@@ -110,7 +111,7 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     entity_mob.max * fight_shield.sprites_most + view_mob_tripod.max_sprites +
     view_form_vampire.max_sprites + blood_shield.max_sprites + vampire_talons.max_sprites +
     vampire_bite.max_sprites + drain.max_sprites + sets.max_sprites + cyborg_arms.max_sprites +
-    wisps.max_sprites + spun_coils.max_sprites + pirate_most +
+    wisps.max_sprites + spun_coils.max_sprites + furnace.max_sprites + pirate_most +
     view_player_boot_fire.max_sprites +
     rise.max_sprites + burning.max_sprites + focus.max_sprites + zap.max_sprites +
     chain_links.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +

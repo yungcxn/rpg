@@ -55,6 +55,29 @@ fn frame_set(csv: []const u8) !u64 {
     return set;
 }
 
+// a px of a pasted part that shines: of a color that does, or the glint right beside one
+fn burns(grid: art.Grid, glyphs: []const u8, x: usize, y: usize) bool {
+    const own = struct {
+        fn at(g: art.Grid, of: []const u8, column: usize, row: usize) bool {
+            if (column >= g.w or row >= g.h) return false;
+            return std.mem.indexOfScalar(u8, of, art.Grid.glyphs[g.at(column, row)]) != null;
+        }
+    }.at;
+    if (own(grid, glyphs, x, y)) return true;
+    if (grid.at(x, y) != Material.snow) return false;
+    return own(grid, glyphs, x -% 1, y) or own(grid, glyphs, x + 1, y) or
+        own(grid, glyphs, x, y -% 1) or own(grid, glyphs, x, y + 1);
+}
+
+test "burning: a lens and its glint shine, a white eye elsewhere does not" {
+    const color = art.Grid.glyph_index;
+    var px = [_]u8{ color('W').?, color('k').?, color('W').?, color('s').?, color('o').? };
+    const face: art.Grid = .{ .w = 5, .h = 1, .px = &px };
+    const shines = [_]bool{ false, false, true, true, false };
+    for (shines, 0..) |wanted, x| try std.testing.expectEqual(wanted, burns(face, "s", x, 0));
+    for (0..5) |x| try std.testing.expect(!burns(face, ".", x, 0));
+}
+
 // a pasted part on its frame's cell of the strip, clipped to the cell
 fn paste_part(
     strip: art.Grid,
@@ -63,7 +86,7 @@ fn paste_part(
     paste: Paste,
     mark: Shot.Mark,
     pad: f32,
-    flash: bool,
+    options: render.Options,
 ) void {
     const origin_x: isize = @intFromFloat(@round(mark.x + pad - paste.ax));
     const origin_y: isize = @intFromFloat(@round(mark.y - paste.ay));
@@ -75,8 +98,12 @@ fn paste_part(
         if (dest_x >= cell_w or dest_y >= strip.h) continue;
         const col = frame_index * cell_w + @as(usize, @intCast(dest_x));
         const at = @as(usize, @intCast(dest_y)) * strip.w + col;
-        strip.px[at] =
-            if (flash and value != Material.ink) Material.snow else value;
+        if (options.burning) |glyphs| {
+            const shines = !options.flash and burns(paste.grid, glyphs, x, y);
+            strip.px[at] = if (shines) value else 0;
+            continue;
+        }
+        strip.px[at] = if (options.flash and value != Material.ink) Material.snow else value;
     };
 }
 
@@ -136,6 +163,11 @@ fn raster_shot(
         }
         if (std.mem.eql(u8, words[i], "flash")) options.flash = true;
         if (std.mem.eql(u8, words[i], "nolines")) options.lines = false;
+        if (std.mem.eql(u8, words[i], "burning")) {
+            if (i + 1 >= words.len) return error.BadBurning;
+            options.burning = words[i + 1];
+            i += 1;
+        }
         if (std.mem.eql(u8, words[i], "relief")) {
             options.relief = try ctx.arena.alloc(
                 render.Relief,
@@ -207,7 +239,7 @@ fn raster_shot(
         for (frame_marks) |mark| {
             const on = frame < 64 and paste.frames >> @intCast(frame) & 1 == 1;
             if (!on or !std.mem.eql(u8, mark.key, paste.mark)) continue;
-            paste_part(full, cell_w, frame, paste, mark, pad, options.flash);
+            paste_part(full, cell_w, frame, paste, mark, pad, options);
         }
     };
     if (crop != null and options.pad != 0) return error.BadCell;
@@ -480,9 +512,9 @@ pub const commands = [_]PxCommand{
     },
     .{
         .name = "raster",
-        .args = "<file.tri> <shot> [flash] [nolines] [wide <tiles>] [tall <tiles>] " ++
-            "[cell <w> <h>] [paste <mark> <grid> <ax> <ay> [turn <r90|r180|r270|flip>] " ++
-            "[frames <i,..>]]...",
+        .args = "<file.tri> <shot> [flash] [nolines] [burning <glyphs>] [wide <tiles>] " ++
+            "[tall <tiles>] [cell <w> <h>] [paste <mark> <grid> <ax> <ay> " ++
+            "[turn <r90|r180|r270|flip>] [frames <i,..>]]...",
         .help =
         \\print a shot's frames side by side, rendered from posed triangles
         \\(agent/workfiles/blender/export.py, see agent/tool/px/raster/); `# mark` lines give
@@ -494,7 +526,9 @@ pub const commands = [_]PxCommand{
         \\(a big export), not with wide; [tex <material> <grid>]...: the grid (the user's pixels)
         \\laid over the material in screen space, its colors as steps on the rendered band (up to
         \\8); [relief]: with rasterize also each px's height and normal into the elevation and
-        \\normal maps (a house stamp)
+        \\normal maps (a house stamp); burning: only the px that shine by themselves, where the
+        \\picture shows them: a material's that burns (Material.zig), a pasted part's of these
+        \\colors (. for none) with the glint beside them
         ,
         .run = raster_command,
     },

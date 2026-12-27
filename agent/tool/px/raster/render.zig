@@ -170,7 +170,21 @@ pub const Options = struct {
     tex: []const Texture = &.{},
     relief: ?[]Relief = null,
     check: fault.Check = .fail,
+    /// only what burns is put out, where the whole picture shows it: a material's that does, a
+    /// pasted part's px of these glyphs (shot.zig)
+    burning: ?[]const u8 = null,
 };
+
+// a line or a lone px merged into its neighbours took another color: that one does not burn
+fn keep_burning(pix: []const Pixel, color: []u8) void {
+    for (pix, color) |pixel, *cell| {
+        const surface = if (pixel.mat == none) null else &Material.table[pixel.mat];
+        const shown = surface != null and
+            std.mem.indexOfScalar(u8, surface.?.ramp, cell.*) != null;
+        const burns = if (shown) surface.?.burns else null;
+        cell.* = if (burns) |own| @backingInt(own) else 0;
+    }
+}
 
 pub const Relief = struct { drawn: bool = false, lift: u8 = 0, normal: [3]f32 = .{ 0, 0, 1 } };
 const max_lift = 127;
@@ -239,6 +253,7 @@ pub fn pixels(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
             };
         }
         outline(color, pix, spare, w, h);
+        if (options.burning != null) keep_burning(pix, color);
         if (options.check != .off) {
             for (pix, visible, visible_depth) |pixel, *part, *depth| {
                 part.* = if (pixel.mat == none) fault.no_part else pixel.part;
@@ -588,6 +603,34 @@ test "pad: a figure past the cell's edge stays whole and outlined, nothing else 
     for (0..8) |y| for (1..8) |x| {
         try t.expectEqual(cut[y * 8 + x], whole[y * 16 + pad + x]);
     };
+}
+
+test "burning: the slot alone where the picture shows it, none of it under a plate or a flash" {
+    const t = std.testing;
+    var arena = std.heap.ArenaAllocator.init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const plate = Material.index_of("plate_furnace").?;
+    const slot = Material.index_of("furnace_slot").?;
+    var tris: [6]Shot.Tri = undefined;
+    tris[0..2].* = square(0, plate, 1, 1, 9, 7, 0);
+    tris[2..4].* = square(1, slot, 3, 2, 7, 5, 1);
+    tris[4..6].* = square(2, plate, 5, 1, 9, 7, 2);
+    var frames = [_][]Shot.Tri{&tris};
+    var marks = [_][]Shot.Mark{&.{}};
+    const shot: Shot = .{ .w = 10, .h = 8, .tris = &frames, .marks = &marks };
+    const whole = try pixels(gpa, shot, .{});
+    const burning = try pixels(gpa, shot, .{ .burning = "." });
+    const drawn_as = Material.table[slot].ramp[0];
+    const glow = @backingInt(Material.table[slot].burns.?);
+    var shown: usize = 0;
+    for (whole, burning) |drawn, own| {
+        try t.expectEqual(if (drawn == drawn_as) glow else 0, own);
+        shown += @intFromBool(own != 0);
+    }
+    try t.expect(shown > 0);
+    const flashed = try pixels(gpa, shot, .{ .burning = ".", .flash = true });
+    try t.expect(std.mem.allEqual(u8, flashed, 0));
 }
 
 test "a texture steps only its material" {

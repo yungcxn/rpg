@@ -12,6 +12,7 @@ const layout = @import("engine:shader/layout.zig");
 const arm_band = @import("../../../art/form/cyborg/arm_band.zig");
 const at_rest = @import("at_rest.zig");
 const view_form_cyborg_change = @import("change.zig");
+const view_form_cyborg_exhaust = @import("exhaust.zig");
 const input_control = @import("../../../input/control.zig");
 const view_form_cyborg_rockets = @import("rockets.zig");
 const on_back = @import("rockets/on_back.zig");
@@ -37,7 +38,7 @@ const arms = std.enums.values(arm_band.Arm);
 // a swap keeps the last arm's effects flying beside the next one's
 pub const max_sprites = blk: {
     var sum: usize = at_rest.max_sprites + view_form_cyborg_rockets.max_sprites +
-        view_form_cyborg_change.max_sprites;
+        view_form_cyborg_change.max_sprites + view_form_cyborg_exhaust.max_sprites;
     for (arms) |arm| sum += files.get(arm).max_sprites;
     break :blk sum;
 };
@@ -47,6 +48,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     // begin sets what it reads: a default would copy its whole 100 KB
     var layer: Layer = undefined;
     view_form_cyborg_change.add(sorted, &layer, game, look.draw_t, cam);
+    view_form_cyborg_exhaust.add(sorted, &layer, game, look.draw_t, cam);
     layer.begin(cam);
     if (player.form != .cyborg or player.mode == .morph) {
         return view_form_cyborg_rockets.add(sorted, &layer, game, null, 0);

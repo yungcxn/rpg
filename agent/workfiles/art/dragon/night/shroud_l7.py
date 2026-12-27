@@ -1,17 +1,20 @@
-"""shroud_l7: Coal and Cloak. the hide of coal.py under the cloak of shroud.py: the cloak is the door of a furnace. shut, little light gets out: a seam in his breast, violet in the folds, and with every breath a glow that wanders back through the folds; thrown open the light runs
-from the breast along every bone into the red and turns it violet beside them. broken slabs instead of hair, coal ears, blue claws, his pale eye
+"""shroud_l7: Coal and Cloak. the hide of coal.py under the cloak of shroud.py: the cloak is the door of a furnace. shut, the cloak is black and red and the light stays in the coal: seams in breast, legs and slabs; thrown open it runs
+once from the breast along every bone out into the red, violet beside them, and once back (far, swell). broken slabs instead of hair, coal ears, blue claws, his pale eye
 CRACKS (part: crooked lines, along the limb 0 to 1, across -1 to 1): limbs(q) says where the limbs are this frame; heat(q, d) his light d px from the breast; glow(q, x, y) how much of it falls on the cloth. 1 one crack  2 half of him  3 all"""
 from night import *
 import shroud, coal, arms, head as head_
 from arms import sol
 COATS = ('black', 'white', 'violet', 'red')
-B_ = types.SimpleNamespace
 def pale(q): return q.coat in ('white', 'pink', 'red')
+def far(q):
+    """how far from the breast his light has come, px: out once, back once"""
+    t = q.t % LOOP; return 116 * (ease(t, 36, 56) - ease(t, 60, 81))
+def swell(q, d): return clamp((far(q) - d) / 12) if d <= {1: 13, 2: 70, 3: 200}[q.lv] else 0
 def heat(q, d):
     """a breath sends light out from the breast; it never goes out there; open, the front runs to the ends of him"""
     reach = {1: 13, 2: 30, 3: 200}[q.lv]
     if d > reach + 40 * (q.lv > 1) * q.glow: return 0
-    t = q.t % LOOP; calm = 1 - bump(t, 36, 44, 78, 90); beat = (t + 8) % 48 / 48 * 90 - 6; low = .42 * clamp(1.6 - d / 24) + .62 * math.exp(-((d - beat) / 7.) ** 2); burn = clamp((110 * ease(t, 37, 57) - d) / 8) * q.glow
+    t = q.t % LOOP; calm = 1 - bump(t, 36, 44, 78, 90); beat = (t + 8) % 48 / 48 * 90 - 6; low = {1: .42, 2: .46, 3: .5}[q.lv] * clamp(1.7 - d / {1: 24, 2: 28, 3: 34}[q.lv]) + .62 * math.exp(-((d - beat) / 7.) ** 2); burn = clamp((far(q) - d) / 8) * clamp(q.glow * 1.3)
     return max(low * calm, burn * (.66 + .16 * math.sin(d * .5 - t * .6) + .3 * clamp(1 - d / 30)))
 def ember(q, v):
     if pale(q): return 'y' if v > .84 else 'b' if v > .22 else 'n'
@@ -20,7 +23,7 @@ def limbs(q):
     """part -> (rows x y radius, px from the breast to its root), as shroud draws them this frame"""
     L = q.lv
     if q.w:
-        true = q.open; q.open = arms.pose(q)['late'] if hasattr(q, 'P') is False else q.open; r = arms.rig(q); q.open = true; o = {}
+        true = q.open; q.open = arms.pose(q)['late']; r = arms.rig(q); q.open = true; o = {}
         if q.side: o['trunk'] = (r.trunk[::-1], 0); o['neck'] = (r.neck, 3)
         else: o['trunk'] = ([(x, y, w * shroud.SLIM[L]) for x, y, w in r.trunk], 0)
         for n, (hip, foot, far, *_) in zip(('leg2', 'leg'), r.legs):
@@ -64,7 +67,7 @@ def wrists(q):
     return q.wr
 def glow(q, x, y):
     """the light of his cracks on the cloth at x y"""
-    if not hasattr(q, 'suns'): q.suns = [(a, b, h * (.8 if q.open < .3 else 1)) for a, b, _, d, main in rivers(q)[::4] for h in (heat(q, d),) if h > .12]
+    if not hasattr(q, 'suns'): q.suns = [(a, b, h) for a, b, _, d, main in rivers(q)[::4] for h in (swell(q, d),) if h > .12]
     R = {1: 40., 2: 60., 3: 85.}[q.lv]; return max((h * math.exp(-((x - a) ** 2 + (y - b) ** 2) / R) for a, b, h in q.suns), default=0)
 def own(q, x, y, part): q.__dict__.setdefault('who', {})[x, y] = part
 def hide(x, y, c, part, q):
@@ -75,47 +78,45 @@ def hide(x, y, c, part, q):
     return c
 def cloth(p, q):
     own(q, p.x, p.y, 'cloth')
-    if not p.inside:                                              # shut, his light shines through the thin skin in the valleys
-        if p.open >= .3 or p.c not in 'CD' or p.c == 'C' and p.light < .8 or p.far: return p.c
-        if not hasattr(q, 'heart'): q.heart = limbs(q)['trunk'][0][0]
-        a, b, _ = q.heart; d = math.dist((p.x, p.y), (a, b)); v = heat(q, d * 1.15) * {1: .8, 2: .95, 3: 1.1}[q.lv]; return 'b' if v > .7 else 'p' if v > .3 else p.c
+    if not p.inside: return p.c
+    if p.open < .3 and p.c == 'w' and type(p.wide) is int and p.wide == 4 and p.v > .3 + .25 * p.light: return 'r'          # from the front, shut: the red lining behind the legs is his other half
     g = glow(q, p.x, p.y)
     if p.open > .3 and q.lv > 1:                                   # along the bones
         d = min(math.dist((p.x, p.y), w) for w in wrists(q)); off = min(p.across, 1 - p.across) * p.wide
-        if q.lv > 2 or d < 22: g = max(g, heat(q, 24 + d * 1.1) * math.exp(-(off / (2.6 + 3.4 * math.exp(-d / 12))) ** 2) * 1.05)
+        if q.lv > 2 or d < 22: g = max(g, swell(q, 24 + d * 1.1) * math.exp(-(off / (2.6 + 3.4 * math.exp(-d / 12))) ** 2) * 1.05)
     if p.c == 'w': return 'p' if g > .6 else 'n' if g > .26 else 'w'
     return 'b' if g > .78 else 'p' if g > .24 else 'r'
 def eye(q): return dict(E='y' if q.lv < 3 else 'b', S='W', V='k') if pale(q) else head_.EYE
 def hair(q): return ''
 def crack(x, y, q): return ember(q, heat(q, 12))
 def coaly(q):
-    if not hasattr(q, 'V'): q.V = B_()
+    if not hasattr(q, 'V'): q.V = types.SimpleNamespace()
 def ears(q, x, y, side, up, s=1):
     """the coal's splinters; from the front the ears of the base, there the splinters are a helmet"""
     if not side: return head_.ears(q, x, y, side, up, s)
     coaly(q); out = []; rows = coal.S[q.lv].ears
     for i, (at, rest, risen) in list(enumerate(rows))[::-1]:
         turn, long, wide = mix(rest, risen, up); turn += 2 * q.h - (10 * bump(q.t % LOOP, 8, 10, 10, 14) * (1 - up) if i == 0 else 0)
-        o = coal.shard(q, (x + at[0], y + at[1]), turn, long, wide, 20, broken=q.lv == 3 and i == 1, glow=0, name='ear')
+        o = coal.shard(q, (x + at[0], y + at[1]), turn, long, wide, 20, broken=q.lv == 3 and i == 1, glow=(max(.35, .8 * q.glow) if i == 0 and q.lv > 1 else 0), name='ear')
         out.append(o)
     return out
-SLABS = {1: [(.3, 5, 4.6, 128)], 2: [(.2, 7, 6, 122), (.6, 7, 5.6, 138)], 3: [(.2, 9, 7, 112), (.48, 10, 7.6, 124), (.8, 8, 6.4, 142)]}
+SLABS = {1: [(.3, 5, 4.6, 128)], 2: [(.5, 6.5, 5.4, 112), (.82, 6.5, 5.2, 136)], 3: [(.54, 8, 6, 108), (.76, 8.5, 6.4, 126), (.96, 7, 5.6, 146)]}
 def slabs(px, q, P, who):
     """slabs of coal that break through the cloak on his back; from the front one on each shoulder"""
     k = q.open; new = {}; far = [('cloth',), ()][k < .3]
     if q.side:
-        n = len(P.back) - 1; rows = [(*P.back[round(u * n)], long, wide, turn, d) for d, (u, long, wide, turn) in enumerate(SLABS[q.lv])][::-1]; lift_ = {1: 1.5, 2: 3, 3: 4}[q.lv] * (1 - k)
+        n = len(P.back) - 1; rows = [(*P.back[round(u * n)], long, wide, turn, d) for d, (u, long, wide, turn) in enumerate(SLABS[q.lv])][::-1]; lift_ = {1: 1, 2: 1.5, 3: 2}[q.lv] * (1 - k)
         rows = [(x, y + 1 - lift_, long + 1, wide, turn - 8 * k, 8 + 8 * d) for x, y, long, wide, turn, d in rows]
     else: rows = [(x + s * -1, y + 2, (3, 5, 7)[q.lv - 1] * (1 - k), (3, 4, 5)[q.lv - 1], 90 - 32 * s, 10) for (x, y), s in zip(wrists(q)[::1 if wrists(q)[0][0] > 0 else -1], (1, -1))]
     for x, y, long, wide, turn, d in rows:
         if long < 2: continue
-        o = coal.shard(q, (x, y), turn, long, wide, 0, glow=heat(q, d) if q.lv > 1 else 0, name='plate'); o = {p: ember(q, {'F': .9, 'G': .6, 'H': .3}[c]) if c in 'FGH' else c for p, c in o.items()}; g = {}; lay(g, o); new.update(g)
+        o = coal.shard(q, (x, y), turn, long, wide, 0, glow=max(.62 - .012 * d, heat(q, d)) if q.lv > 1 else 0, name='plate'); o = {p: 'H' if c == 'A' and not pale(q) else c for p, c in o.items()}; o = {p: ember(q, {'F': .9, 'G': .6, 'H': .3}[c]) if c in 'FGH' else c for p, c in o.items()}; g = {}; lay(g, o); new.update(g)
     for p, c in new.items():
         if who.get(p) not in ('head', 'ear', 'arm', 'finger', 'claw') + far: px[p] = c
 def after(px, q, P):
     coaly(q); who = getattr(q, 'who', {}); K = limbs(q)
     for k, c in list(px.items()):                                  # his claws are blue, not gold
-        if c in 'so': px[k] = 'y' if c == 's' else 'b'
+        if c in 'so' and not any(who.get((k[0] + a, k[1] + b)) == 'head' for a in (-2, 0, 2) for b in (-2, 0, 2)): px[k] = 'y' if c == 's' else 'b'
     for main in (False, True):
         for x, y, part, d, m in rivers(q):
             if m != main or who.get((x, y)) not in FAMILY[part] or px.get((x, y)) not in tuple('ABCDFGHybn'): continue

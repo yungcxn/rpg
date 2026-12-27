@@ -87,116 +87,114 @@ kCCBBBBCCkkkBBBBBBBk
 ....kkCCCCkkkBBBk...
 ......kkkCBBBBkk....
 .........kkkkk......''')}
-FACE = {
- 1: ('''
+FACE = {1: ('''
 ...kkkk
-.kkABBB
+.kkAABB
 kABBBBB
-kBBBBBB
-kkkkBBB
-kSEVkBB
+kkkBBBC
+kSEkkBB
 kEEVEkB
-kEEVEkB
-kkEEkBB
-.kkkBBB
-.kABBBB
-..kBkBB
-..kCBBB
-..kCCkk
-...kkCC
-.....kk''', '''
+kkEVEkB
+.kkEkkB
+..kkkBB
+...kABB
+...kABB
+...kBkB
+...kCBB
+....kkk''', '''
 ...kkkk
-.kkABBB
+.kkAABB
 kABBBBB
-kBBBBBB
-kkkkBBB
-kSEVkBB
+kkkBBBC
+kSEkkBB
 kEEVEkB
-kEEVEkB
-kkEEkBB
-.kkkBBB
-.kABBBB
-..kBkBB
-..kCBBB
-..kCkkk
-..kkkmm
+kkEVEkB
+.kkEkkB
+..kkkBB
+...kABB
+...kABB
+...kBkB
+...kCkk
+...kkmm
 ...kCkm
 ....kCC
 .....kk'''),
  2: ('''
-...kkkkk
-..kAABBB
-.kABBBBB
-kABBBBBB
-kBBBBBBB
-kkkkkBBB
-kSEVkBBB
-kkEVEkBB
-.kkEEkBB
-.kCkkBBB
-.kCBBBBB
-..kABBBB
-..kABkBB
-..kCBBBB
+....kkkk
+.kkkAABB
+kAABBBBB
+kABBBBBC
+kkkkBBBC
+kSEVkkBB
+kkEEVEkB
+.kkkEEkB
+..kCkkkB
+...kkCBB
+....kABB
+....kABB
+...kABBB
+...kBkBB
+...kCBBB
+....kkkk''', '''
+....kkkk
+.kkkAABB
+kAABBBBB
+kABBBBBC
+kkkkBBBC
+kSEVkkBB
+kkEEVEkB
+.kkkEEkB
+..kCkkkB
+...kkCBB
+....kABB
+....kABB
+...kABBB
+...kBkBB
 ...kCkkk
-....kkCC
-......kk''', '''
-...kkkkk
-..kAABBB
-.kABBBBB
-kABBBBBB
-kBBBBBBB
-kkkkkBBB
-kSEVkBBB
-kkEVEkBB
-.kkEEkBB
-.kCkkBBB
-.kCBBBBB
-..kABBBB
-..kABkBB
-..kCBBBB
-..kCkkkk
-..kkWkmm
+...kWkmm
 ...kCkmm
-...kCkkm
-....kCCk
-.....kkk'''),
+....kCkm
+.....kCC
+......kk'''),
  3: ('''
-....kkkk
-..kkAABB
+.....kkk
+..kkkAAB
 .kAABBBB
-kABBBBBB
-kBBBBBBB
-kkkkkBBB
-kSEEVkBB
+kAABBBBC
+kBBBBBBC
+kkkkkBBC
+kSEEVkkB
 kkSEVEkB
-.kkkEVkB
-.kCCkkBB
-.kCCBBBB
-..kAABBB
-..kABBBB
+.kkkkEkB
+..kCCkkB
+...kkCBB
+....kABB
+....kABB
+....kABB
+...kABBB
 ..kABkBB
 ..kCBBBB
-..kCCBkk
-...kkkBB
-.....kkk''', '''
-....kkkk
-..kkAABB
+...kCCkk
+....kkkC
+.......k''', '''
+.....kkk
+..kkkAAB
 .kAABBBB
-kABBBBBB
-kBBBBBBB
-kkkkkBBB
-kSEEVkBB
+kAABBBBC
+kBBBBBBC
+kkkkkBBC
+kSEEVkkB
 kkSEVEkB
-.kkkEVkB
-.kCCkkBB
-.kCCBBBB
-..kAABBB
-..kABBBB
+.kkkkEkB
+..kCCkkB
+...kkCBB
+....kABB
+....kABB
+....kABB
+...kABBB
 ..kABkBB
-..kCBBBB
 ..kCkkkk
-..kkWkmm
+..kWkkmm
 ..kCkWmm
 ...kCkmm
 ...kCkkm
@@ -204,9 +202,11 @@ kkSEVEkB
 .....kkk''')}
 EYE = dict(E='G', S='F', V='k')
 SEAT = {1: dict(ears=(3, 4), crown=(6, 0), nape=(1, 5), jaw=(6, 10), mouth=(13, 9), nose=(13, 6)), 2: dict(ears=(3, 4), crown=(8, 0), nape=(1, 6), jaw=(7, 11), mouth=(15, 10), nose=(15, 6)), 3: dict(ears=(3, 3), crown=(8, 0), nape=(1, 6), jaw=(8, 11), mouth=(17, 10), nose=(17, 7))}
-# ears: seat on the skull (front: from the middle, left ear), then (turn, long, wide) at rest and risen; they lie back along the skull, from the front only their ends are seen, below the top
+# ears: seat on the skull (front: from the middle, left ear), then (turn, long, wide) at rest and risen; they lie back along the skull, from the front a row of splinters behind the skull, more numbers: bend, blunt (plate)
 EARS = {True: {1: [((0, 4), (174, 8, 4.4), (146, 8, 4.2))], 2: [((0, 4), (176, 11, 5), (146, 12, 5)), ((1, 8), (196, 6, 3.2), (172, 8, 3.4))], 3: [((0, 4), (176, 13, 5.6), (143, 14, 5.6)), ((1, 8), (194, 8, 4), (170, 10, 4)), ((5, 1), (172, 6, 2.6), (128, 7, 3.2))]},
-        False: {1: [((-5, 4), (199, 5.6, 4.2), (152, 7, 4))], 2: [((-5, 4), (198, 7.8, 4.8), (148, 11, 4.8)), ((-6, 8), (206, 4, 2.8), (176, 7, 3.2))], 3: [((-5, 4), (197, 9.2, 5.4), (146, 13, 5.4)), ((-6, 8), (206, 5, 3.2), (174, 9, 3.8)), ((-4, 1), (160, 3, 2.6), (122, 7, 3))]}}
+        False: {1: [((-4, 5), (152, 8, 3.2, -12, 0), (134, 10, 3.4, -12, 0)), ((-5, 8), (180, 5.5, 2.6, -12, 0), (164, 7, 2.8, -12, 0)), ((-2, 2), (124, 4.5, 2.6, 8, 0), (108, 6, 2.8, 8, 0))],
+                2: [((-4, 6), (152, 11, 3.8, -12, 0), (136, 13, 4, -12, 0)), ((-6, 9), (178, 6.8, 3, -12, 0), (160, 9.5, 3.2, -12, 0)), ((-2, 2), (126, 4.5, 2.6, 8, 0), (110, 7, 2.8, 8, 0))],
+                3: [((-5, 5), (156, 12, 4, -14, 0), (138, 15, 4.2, -14, 0)), ((-6, 9), (177, 8.5, 3.2, -14, 0), (162, 11, 3.4, -14, 0)), ((-6, 12), (201, 6, 2.8, -10, 0), (188, 8, 3, -10, 0)), ((-3, 2), (128, 5, 3, 10, 0), (112, 9, 3.2, 8, 0))]}}
 def lobe(root, turn, long, wide, far=False):
     """an ear plate: broad near its root, a long slant to a point, its upper plane lit"""
     c, s = math.cos(math.radians(turn)), -math.sin(math.radians(turn)); up = -1 if c >= 0 else 1; w = wide / 2; at = lambda u, v: (root[0] + c * u - s * v * up, root[1] + s * u + c * v * up)
@@ -214,12 +214,22 @@ def lobe(root, turn, long, wide, far=False):
     for (x, y) in poly([at(-1.5, w * .7), at(long * .3, w), at(long * .72, w * .75), at(long, w * .1), at(long * .62, -w * .8), at(long * .25, -w), at(-1.5, -w * .7)]): v = (-(x - root[0]) * s + (y - root[1]) * c) * up; o[round(x), round(y)] = 'B' if v > -w * .15 else 'C'
     o = {k: 'A' if c_ == 'B' and (k[0], k[1] - 1) not in o else c_ for k, c_ in o.items()}
     return {k: {'A': 'B', 'B': 'C'}.get(c_, c_) for k, c_ in o.items()} if far else o
+def plate(q, root, turn, long, wide, bend=0., blunt=0., s=-1):
+    """an ear from the front: grows behind the skull, broad a third of the way out, its line bends by bend degrees, its end a point (blunt 0). light coats: one tone darker than the face before it. s -1 left on the screen, 1 right -> its px, its middle line {(x, y): place 0 to 1}"""
+    lit = {}; run = {}; n = max(8, round(long * 4)); x = y = 0.; a = turn - bend / 2; rad = math.radians
+    for i in range(n + 1):
+        u = i / n; w = wide / 2 * (1 if u < .3 else mix(1, blunt, ((u - .3) / .7) ** 1.6)); c, d = math.cos(rad(a)), -math.sin(rad(a)); nx, ny = (-d, c) if c < 0 else (d, -c)
+        for j in range(-6, 7): v = j / 6; p = round(x + nx * v * w), round(y + ny * v * w); lit[p] = max(lit.get(p, -9), v)
+        p = round(x), round(y); run[p] = min(u, run.get(p, 9), key=lambda k: abs(k - .5))
+        x += c * long / n; y += d * long / n; a += bend / n
+    o = {p: 'B' if v > -.35 else 'C' for p, v in lit.items()}; pale = q.coat not in ('black', 'violet'); o = {p: 'A' if c == 'B' and (p[0], p[1] - 1) not in o else 'C' if pale and c == 'B' else 'D' if pale and c == 'C' else c for p, c in o.items()}
+    X, Y = round(root[0]), round(root[1]); m = -s; f = lambda o: {(X + a * m, Y + b): c for (a, b), c in o.items()}; o = f(o); o = {p: {'A': 'B', 'B': 'C'}.get(c, c) for p, c in o.items()} if s == 1 and not pale else o
+    return o, f(run)
 def ears(q, x, y, side, up=0., s=1):
     """his ears as px, hindmost first; up 0 laid back .. 1 risen; from the front s 1 the left one, -1 the right one"""
     twitch = 8 * bump(q.t % LOOP, 8, 10, 10, 14) * (1 - up) * (s == 1); out = []
     for i, (at, rest, risen) in list(enumerate(EARS[side][q.lv]))[::-1]:
-        if i == 2 and not side and up < .3: continue          # the crown ear lies flat behind the skull
-        turn, long, wide = mix(rest, risen, up); turn -= twitch * (i == 0); o = lobe((x + at[0], y + at[1]), turn, long, wide)
+        turn, long, wide, *bow = mix(rest, risen, up); turn -= twitch * (i == 0); at = x + at[0], y + at[1]; o = lobe(at, turn, long, wide) if side else plate(q, at, turn, long, wide, *bow)[0]
         out.append(o if s == 1 else {(2 * x - 1 - ODD[q.lv] - a, b): {'A': 'B', 'B': 'C'}.get(c, c) for (a, b), c in o.items()})
     return out
 def head(px, q, x, y, side, jaw=0, eye=EYE, crack=lambda a, b: 'C', mark=None, hot=0.):

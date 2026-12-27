@@ -24,6 +24,17 @@ comptime {
     std.debug.assert(spec.frame_w == cell_px);
 }
 
+/// a picture of him: the level worn; `burning`: only what shines by itself
+const Look = struct {
+    level: u8,
+    burning: bool = false,
+
+    // the colors of a pasted head that burn: at level 3 the lens is lit
+    fn head(look: Look) []const u8 {
+        return if (look.level == levels) "s" else ".";
+    }
+};
+
 fn command(ctx: *Ctx, out: *std.Io.Writer, args: []const []const u8) !void {
     if (args.len == 0 or args.len > 3) return error.Usage;
     const name = args[0];
@@ -45,13 +56,6 @@ fn command(ctx: *Ctx, out: *std.Io.Writer, args: []const []const u8) !void {
     if (!band.fits(poses)) return error.PosesPastTheBand;
     if (render) try render_poses(ctx, out, groups, poses, level);
 
-    const img: png.Rgba = .{
-        .w = @intCast(band.w() * art.Grid.tile_px),
-        .h = @as(u32, band.h()) * art.Grid.tile_px,
-        .px = try ctx.arena.alloc(u8, band.w() * art.Grid.tile_px * 4 *
-            @as(usize, band.h()) * art.Grid.tile_px),
-    };
-    @memset(img.px, 0);
     var hands: std.Io.Writer.Allocating = .init(ctx.arena);
     try hands.writer.print("//! the {s}'s hands in its bodies' cells: written by zig " ++
         "build px -- bodies {s}\n\nconst Hands = @import(\"../Hands.zig\");\n\n" ++
@@ -73,28 +77,17 @@ fn command(ctx: *Ctx, out: *std.Io.Writer, args: []const []const u8) !void {
     }
     try necks(ctx, &hands.writer, band, poses, level);
     try hands.writer.writeAll("};\n");
-    for (std.enums.values(arm_band.Facing)) |facing| for (poses, 0..) |pose, index| {
-        const rig = try rig_of(ctx, pose.name, facing, level);
-        const first = band.spot_of(poses, index);
-        for (pose.frames, first..) |frame, spot| {
-            if (frame >= rig.frames.len) return error.NoSuchFrame;
-            const at = band.at(facing, spot);
-            for (rig.frames[frame], 0..) |row, y| for (row, 0..) |ink, x| {
-                if (ink == 0 or ink == art.Grid.hole) continue;
-                // a foot nearer the viewer than the cell reaches keeps its outline; to the right
-                // the cell stays as in the strips the user picked
-                const cut = facing != .right and y + 1 == cell_px;
-                const shown = if (cut) @backingInt(palette.Color.ink) else ink;
-                img.at(at[0] * cell_px + x, at[1] * cell_px + y).* = image.palette.rgba_of(shown);
-            };
-        }
-    };
     const path = if (level == 1)
         try std.fmt.allocPrint(ctx.arena, "assets/cyborg/{s}.png", .{name})
     else
         try std.fmt.allocPrint(ctx.arena, levels_dir ++ "/{s}_{d}.png", .{ name, level });
     try std.Io.Dir.cwd().createDirPath(ctx.io, std.fs.path.dirname(path).?);
-    try image.file.write_png(ctx.io, ctx.arena, path, img);
+    try lay(ctx, band, poses, .{ .level = level }, path);
+    if (level > 1) {
+        const burning = levels_dir ++ "/{s}_{d}_burning.png";
+        const beside = try std.fmt.allocPrint(ctx.arena, burning, .{ name, level });
+        try lay(ctx, band, poses, .{ .level = level, .burning = true }, beside);
+    }
     const table = try std.fmt.allocPrint(
         ctx.arena,
         "src/game/art/form/cyborg/hands/{s}.zig",
@@ -113,32 +106,70 @@ fn command(ctx: *Ctx, out: *std.Io.Writer, args: []const []const u8) !void {
     try out.print("wrote {s} and {s}\n", .{ path, table });
 }
 
-fn file_name(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing, level: u8) ![]const u8 {
-    const own = if (level == 1) "cy" else try std.fmt.allocPrint(ctx.arena, "cy{d}", .{level});
+// the poses' cells of a look as a png on the band's own
+fn lay(
+    ctx: *Ctx,
+    band: arm_band.Band,
+    poses: []const arm_band.Pose,
+    look: Look,
+    path: []const u8,
+) !void {
+    const img: png.Rgba = .{
+        .w = @intCast(band.w() * art.Grid.tile_px),
+        .h = @as(u32, band.h()) * art.Grid.tile_px,
+        .px = try ctx.arena.alloc(u8, band.w() * art.Grid.tile_px * 4 *
+            @as(usize, band.h()) * art.Grid.tile_px),
+    };
+    @memset(img.px, 0);
+    for (std.enums.values(arm_band.Facing)) |facing| for (poses, 0..) |pose, index| {
+        const rig = try rig_of(ctx, pose.name, facing, look);
+        const first = band.spot_of(poses, index);
+        for (pose.frames, first..) |frame, spot| {
+            if (frame >= rig.frames.len) return error.NoSuchFrame;
+            const at = band.at(facing, spot);
+            for (rig.frames[frame], 0..) |row, y| for (row, 0..) |ink, x| {
+                if (ink == 0 or ink == art.Grid.hole) continue;
+                // a foot nearer the viewer than the cell reaches keeps its outline; to the right
+                // the cell stays as in the strips the user picked
+                const cut = facing != .right and y + 1 == cell_px;
+                if (cut and look.burning) continue;
+                const shown = if (cut) @backingInt(palette.Color.ink) else ink;
+                img.at(at[0] * cell_px + x, at[1] * cell_px + y).* = image.palette.rgba_of(shown);
+            };
+        }
+    };
+    try image.file.write_png(ctx.io, ctx.arena, path, img);
+}
+
+fn file_name(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing, look: Look) ![]const u8 {
+    const own = if (look.level == 1) "cy" else try std.fmt.allocPrint(ctx.arena, "cy{d}{s}", .{
+        look.level,
+        if (look.burning) "_burning" else "",
+    });
     return switch (facing) {
         .right => std.fmt.allocPrint(ctx.arena, "{s}_{s}", .{ own, pose }),
         .down, .up => std.fmt.allocPrint(ctx.arena, "{s}_{s}.{t}", .{ own, pose, facing }),
     };
 }
 
-fn rig_of(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing, level: u8) !FormRig {
+fn rig_of(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing, look: Look) !FormRig {
     const one = std.mem.cutPrefix(u8, pose, tumble.prefix) orelse
-        return drawn(ctx, pose, facing, level);
+        return drawn(ctx, pose, facing, look);
     const other: ?arm_band.Facing = switch (facing) {
         .right => null,
         .down => .up,
         .up => .down,
     };
-    var sides: [levels]tumble.Sides = undefined;
-    for ([_]u8{ 1, level }) |of| sides[of - 1] = .{
-        .front = try drawn(ctx, one, facing, of),
-        .back = if (other) |side| try drawn(ctx, one, side, of) else null,
+    var sides: [2]tumble.Sides = undefined;
+    for (&sides, [_]Look{ look, .{ .level = 1 } }) |*of, own| of.* = .{
+        .front = try drawn(ctx, one, facing, own),
+        .back = if (other) |side| try drawn(ctx, one, side, own) else null,
     };
-    return tumble.turned(ctx.arena, sides[level - 1], sides[0]);
+    return tumble.turned(ctx.arena, sides[0], sides[1]);
 }
 
-fn drawn(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing, level: u8) !FormRig {
-    const name = try file_name(ctx, pose, facing, level);
+fn drawn(ctx: *Ctx, pose: []const u8, facing: arm_band.Facing, look: Look) !FormRig {
+    const name = try file_name(ctx, pose, facing, look);
     const path = try std.fmt.allocPrint(ctx.arena, "{s}/r_{s}.txt", .{ kitframe.out_dir, name });
     const text = std.Io.Dir.cwd().readFileAlloc(ctx.io, path, ctx.arena, .unlimited) catch |err| {
         std.log.err("{s}: {t} (px bodies <arm> render)", .{ path, err });
@@ -163,7 +194,7 @@ fn hands_row(
         while (spot < band.spot_of(poses, index)) : (spot += 1) {
             try out.writeAll("            .{ 0, 0 },\n");
         }
-        const rig = try rig_of(ctx, pose.name, facing, level);
+        const rig = try rig_of(ctx, pose.name, facing, .{ .level = level });
         for (pose.frames) |frame| {
             // as the strips round it: half up on the canvas
             const at = rig.mark(mark, frame, 0, 0);
@@ -195,7 +226,7 @@ fn necks(
         while (spot < band.spot_of(poses, index)) : (spot += 1) {
             try out.writeAll("        0,\n");
         }
-        const rig = try rig_of(ctx, pose.name, .right, level);
+        const rig = try rig_of(ctx, pose.name, .right, .{ .level = level });
         for (pose.frames) |frame| {
             const lean = @mod(rig.mark("neck", frame, 0, 0).angle + 90 + 180, 360) - 180;
             try out.print("        {d},\n", .{@as(i16, @intFromFloat(@round(lean)))});
@@ -249,10 +280,22 @@ fn render_poses(
                 );
                 // the machine arm alone has none
                 const alone = std.mem.startsWith(u8, own, "arm_");
+                const options = if (alone) kitframe.cyborg_wide else head;
                 try kitframe.raster(ctx, out, tri, .{
                     .shot = shot,
-                    .file = try file_name(ctx, own, facing, level),
-                    .options = if (alone) kitframe.cyborg_wide else head,
+                    .file = try file_name(ctx, own, facing, .{ .level = level }),
+                    .options = options,
+                });
+                if (level == 1) continue;
+                const burning: Look = .{ .level = level, .burning = true };
+                try kitframe.raster(ctx, out, tri, .{
+                    .shot = shot,
+                    .file = try file_name(ctx, own, facing, burning),
+                    .options = try std.fmt.allocPrint(
+                        arena,
+                        "{s} burning {s}",
+                        .{ options, burning.head() },
+                    ),
                 });
             }
         }
@@ -269,7 +312,8 @@ pub const commands = [_]PxCommand{
         \\facings, its hands into art/form/cyborg/hands;
         \\render: the poses rendered first by blender, after a change of the poses (one at a time:
         \\agent/scratch/cyborg4/make.sh <arm> bodies)
-        \\level: 2 or 3, into agent/workfiles/art/cyborg/levels/<arm>_<level>.png
+        \\level: 2 or 3, into agent/workfiles/art/cyborg/levels/<arm>_<level>.png,
+        \\<arm>_<level>_burning.png beside it: only what shines by itself
         ,
         .run = command,
     },

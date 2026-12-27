@@ -7,6 +7,7 @@ const Sorted = @import("engine:Sorted.zig");
 const player_form_cyborg = @import("../../player/form/cyborg.zig");
 const art_form_cyborg = @import("../../art/form/cyborg.zig");
 const view_form_cyborg_change = @import("cyborg/change.zig");
+const furnace = @import("cyborg/furnace.zig");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 
@@ -46,4 +47,9 @@ pub fn add(
     }
 }
 
-pub const light = view_form_cyborg_change.light;
+pub fn light(player: *const Player, sun: [3]f32, figure: layout.Sprite) ?layout.Light {
+    const own = furnace.light(player, sun, figure);
+    const fire = view_form_cyborg_change.light(player, sun, figure) orelse return own;
+    // the change's fire dies down to what burns in him
+    return if (own != null and own.?.radius > fire.radius) own else fire;
+}

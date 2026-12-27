@@ -1,9 +1,9 @@
 plan form-dragon: another dragon, second round (job dragon-form), written 2026-12-27 from the user's
 answer to the page 2026-12-27-dragon-night and his adjustment right after it (both verbatim:
-taste/forms.txt). Not started: the user starts it. What is not in his words is the session's
-proposal and marked so. Contents: 1 his words read back, 2 the head, 3 bases, versions, coats, 4 how
-the round is run, short and good, 5 faults known, 6 after the pick: the weapons fitted. The first
-round's twelve dragons in words: git log on this file.
+taste/forms.txt). Steps 1 to 3 of part 4 are drawn, the fix round is next (handoff). What is not in
+his words is the session's proposal and marked so. Contents: 1 his words read back, 2 the head, 3
+bases, versions, coats, 4 how the round is run, short and good, 5 faults known, 6 after the pick:
+the weapons fitted. The first round's twelve dragons in words: git log on this file.
 
 1 HIS WORDS, READ BACK (his word | what is drawn). The adjustment wins over the answer before it.
 - "i love the c head ... from the front way un-wider ... the side should be exactly the same" | the

@@ -253,7 +253,7 @@
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "review",
+      "state": "running",
       "at": "2026-12-23 23:05",
       "after": [],
       "notes": [
@@ -352,7 +352,7 @@
         {
           "id": "cyborg-levels-light",
           "title": "cyborg levels: pipes, arm slots, chest fire and lens as light, smoke and night glow",
-          "state": "running",
+          "state": "done",
           "notes": [
             "in the copy cyborg4/worn/tree 12-26, seen by night with every arm; waits for seat",
             "px raster burning; <arm>_<n>_burning.png; view/form/cyborg/furnace.zig"
@@ -361,7 +361,7 @@
         {
           "id": "cyborg-levels-pipes",
           "title": "cyborg levels: with a weapon his exhausts stand on his back and are seen from the side",
-          "state": "running",
+          "state": "done",
           "notes": [
             "they hung on the arm and slid behind his head; the picked picture shows them",
             "rig.py bone pipes; all arms and base laid anew, in cyborg4/worn/tree, quick tests green",
@@ -391,9 +391,9 @@
         {
           "id": "cyborg-levels-breath",
           "title": "cyborg levels: his exhausts breathe: motes in, mouths light up, a breath of soot",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "rebased on main 12-27 13:01, all quick tests green; merge after player's commit",
+            "in main 12-27 13:50; seldom now (the user): as he changes in, then each 25 to 35 s",
             "Exhaust.zig says when, art and view exhaust.zig draw; cyborg_pack.zig finds the mouths",
             "seen on all sides, at night, dashing; 0.013 ms a frame; held in blows"
           ]
@@ -426,13 +426,12 @@
         {
           "id": "cyborg-levels-sounds",
           "title": "cyborg levels: steps, idle hum, pipes and the change sound heavier by level",
-          "state": "review",
+          "state": "running",
           "notes": [
-            "page 12-27: flue, ram, big engine (my pick), hull; steps, breath, dash, landing, levels",
-            "voices: scratch/cyborg4/sound/body (go.sh, check.py); only the engine hums at rest",
-            "the change stays as picked, his first breath follows it from body 2 on"
-          ],
-          "page": "2026-12-27-cyborg-body-sounds"
+            "the user 12-27: 1 a, the flue: hollow pipes; the whole breath only about each 30 s",
+            "built in cyborg4/branch/tree: recipe body.zig, Kit layers by body, Exhaust.zig sounds",
+            "goes in with the second merge; steps, dash, landing under the human's, breath as heard"
+          ]
         },
         {
           "id": "cyborg-levels-check",
@@ -1040,7 +1039,7 @@
           "title": "dragon: two bases with one head, four legged and wyvern, in many versions and coats",
           "state": "running",
           "notes": [
-            "coal.py stands (both bodies), shroud.py too; their versions c2 to c5, l2 to l7 being drawn",
+            "fix round: bases mended first (night/brief4.txt), then the versions (fixes2.txt), page",
             "bases Banked Fire and His Cloak; b, e, f out too, the glitter of e worked in; 2 to 4 coats",
             "ask with it: what being under the ground costs (stamina, or the spines get hit)"
           ]
@@ -2234,9 +2233,11 @@
         {
           "id": "weapon-dreck-game",
           "title": "weapons: Dreck in game: Wiped On You, the heavy hauls guts or cables Over The Shoulder",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "picks/weapon-dreck-*; the haul only with a foe in short range, no new mob frames"
+            "picks/weapon-dreck-*; the haul only with a foe in short range, no new mob frames",
+            "copy pair scratch/weapons/dreck_game, dreck_game_base (of 8de0526f)",
+            "in the copy: knife, carried, lights, streak as a rule; next its drawing, then the haul"
           ]
         },
         {

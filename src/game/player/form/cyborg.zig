@@ -51,6 +51,35 @@ pub fn sprite(player: *const Player, sheet_cell: u32, placed: layout.Sprite) ?la
     return stored.standing(stored.stand(placed), @intCast(body.body), body.foot, tile.flip);
 }
 
+/// what of that body shines by itself, round the feet of the figure he stands as; null: nothing
+pub fn shining(player: *const Player, sheet_cell: u32) ?worn_pack.Shown {
+    if (!is_worn(player)) return null;
+    const tile: layout.Cell = @bitCast(sheet_cell);
+    return worn_pack.table.shining(body_level(player), .{ tile.tx, tile.ty });
+}
+
+/// where the exhausts of his body open, on the world, for a figure that stands at `stand`; null:
+/// the pose hides it, or his level has no such pipe
+pub fn mouths(
+    player: *const Player,
+    sheet_cell: u32,
+    stand: [2]f32,
+) [worn_pack.pipes_most]?[2]f32 {
+    var out: [worn_pack.pipes_most]?[2]f32 = @splat(null);
+    if (!is_worn(player)) return out;
+    const tile: layout.Cell = @bitCast(sheet_cell);
+    const own = worn_pack.table.mouths_of(body_level(player), .{ tile.tx, tile.ty }) orelse
+        return out;
+    for (own, &out) |mouth, *at| {
+        if (std.meta.eql(mouth, worn_pack.shut)) continue;
+        const ahead: f32 = @floatFromInt(mouth[0]);
+        const up: f32 = @floatFromInt(mouth[1]);
+        // a cell mirrors about the line left of its middle px
+        at.* = .{ stand[0] + if (tile.flip) -1 - ahead else ahead, stand[1] + up };
+    }
+    return out;
+}
+
 const levels = [1]Form.Cells{.{ .look = art_form_cyborg.look }};
 
 // the cyborg (plans/forms.txt sound signature): the dash a relay clack and a thruster jet

@@ -8,15 +8,27 @@ A VERSION IS A LAYER: coal_<v>.py beside this file (coal_c2.py is played as coal
   lining(q, x, y, u, v, c, far) -> letter   each px of wing skin, c its M N: u 0 at the wrist 1 at the hem, v 0 at the first finger 1 at the flank; shut too. a band of stars: abs(u - .6) < .15
   rag(q, v, cut, far) -> cut               how far the skin reaches at v, 1 a whole hem, .5 torn half way
   eye(q) -> dict(E= S= V=)  the eye, its light, its slit      mark(q, x, y, c, side) -> letter   hide px of the head, x y from its corner, from the front from its middle
-  ears(px, q, rows, place, up, s, far, low) -> tips   his ears instead of ours: call splinters with rows of your own, or draw; rows ((seat), (turn, long, wide) laid back, the same risen), place(*seat) -> x y, s None side -1 left 1 right; tips: main ear last
+  ears(px, q, rows, place, up, s, far, low) -> tips   his ears instead of ours: call splinters with rows of your own, or draw; rows ((seat), (turn, long, wide) laid back, the same risen; from the front bend and blunt as well, see plate), place(*seat) -> x y, s None side -1 left 1 right; tips: main ear last
   breath(px, q, P)                         instead of his blue fire (t 45 to 66) out of P.mouth along P.aim; lambda *a: None for none
   trace(q, age, seed) -> {(x, y): letter}  instead of the crack a fist leaves in the grass, its middle 0 0, age 0 to 40; crack(q, age, seed) gives ours as heat
   after(px, q, P)                          painted last, on the body        under over flat(put, q, P)   behind him, before him, on the grass: air(put, q, px, x, y) sets px at a place of the body, put(px, x, y, up) on the ground at x, up px high        SOOT = False   no falling soot
 P, the places of this frame, x y as in px (feet at 0, up is minus): skull (its corner, front: middle top) brow eye (one, two from the front) mouth aim (degrees his fire goes) jaw nape breast hip foot tail (its end); ears (near, far tip); near and far, the arms or wings, each with shoulder elbow
   knuckle tips (finger ends), P.shoulder P.elbow P.knuckle are the near one's; back rows (x, y, radius) from hip to neck, its top at y - radius; plates (x, y, turn), the ends of the slabs on his back, none from the front: take P.back there
+level 3 alone, at rest: the fire is in his shut wings (seam, asks light as vein, in the light coats as arm). light coats: pale shades his face and the skin round the eye, a mark of your own replaces it. arms is arms.py with rig as this body stands: ask arms.rig here, never arms.py itself
 to build with: lum(q, d) the heat d px from the breast, ember(v), shard, river (a crooked crack), scales, sheet, flame, air. letters as in night.py, and Q the shadow he throws on himself"""
 from night import *
-import head as head_, arms
+import head as head_, arms as arms_
+def rig(q):
+    """arms.rig as this body stands: from the front fists wide outside his feet (grass between arm, breast and foot, or he is a bowl), in the air the tail behind his hip and out beside it, not down between his feet. the versions get it as arms.rig too"""
+    r = arms_.rig(q)
+    if q.lv == 2:
+        kx, ky = YOUNG; m = lambda p: (p[0] * kx, p[1] * ky, *(v * .95 for v in p[2:])); x, y, _ = r.neck[-1]; r.head = round(r.head[0] - x * (1 - kx)), round(r.head[1] - y * (1 - ky)); r.legs = [(m(l[0]), m(l[1]), l[2], *map(m, l[3:])) for l in r.legs]; r.trunk, r.neck, r.tail = ([m(p) for p in P] for P in (r.trunk, r.neck, r.tail))
+        for a in (r.near, r.far): a.sh, a.el, a.at = m(a.sh), m(a.el), m(a.at); a.kn = m(a.kn); a.tips = [m(p) for p in a.tips]
+    if q.side: return r
+    k = late(q); r.tail = mix(r.tail, [(x, y + math.sin(2 * math.pi * q.t / 48 - j) * j * .45, w) for j, (x, y, w) in enumerate(FTAIL[q.lv])], k)
+    for a in (r.near, r.far): a.kn = mix(a.kn[0], FKN[q.lv] * a.s, 1 - k), a.kn[1]
+    return r
+arms = types.SimpleNamespace(**{**vars(arms_), 'rig': rig})
 COAT = 'black'
 TONES = dict(black=dict(Q='k'), white=dict(D='n', F='y', G='b', H='b', Q='b'), pink=dict(D='p', F='y', G='b', H='b', Q='i'), violet=dict(D='k', Q='k'), red=dict(D='w', F='y', G='b', H='b', Q='r'))
 rad = math.radians
@@ -65,6 +77,16 @@ S = {
       fore=[(3.5, -15, 4.3), (3, -9.5, 2.8), (4.6, -5.5, 2), (5, -3, 2)], hind=[(-11, -13, 5), (-8.5, -8, 3), (-13, -5, 2), (-12.5, -2.5, 1.9)], far=(5.5, 1.5),
       root=(0, -25), arm=((150, 5), (125, 10)), hand=((115, 3), (75, 10)), fingers=(((205, 23), (213, 22), (224, 18), (242, 13)), ((112, 21), (142, 34), (170, 39), (196, 35))), hem=(-9, -18), off=(((150, 6), (66, 9)), ((60, 5), (80, 9)), ((110, 19), (82, 26), (56, 30), (31, 27)), (12, -24)),
       ears=[((3, 3), (178, 13, 5.4), (124, 14, 5)), ((2, 8), (200, 8, 4.4), (158, 9, 4)), ((7, 1), (168, 7, 3.6), (118, 7, 3.4))], cut=(1.05, .95))}
+YOUNG = .92, .87                                                       # level 2: his body narrower and lower than drawn, his head as it is: half grown stays below 3
+def young(p):
+    kx, ky = YOUNG; m = lambda P: [(x * kx, y * ky, r * .95) for x, y, r in P]; f = lambda P: tuple((a, l * .93) for a, l in P); o = B(**vars(p)); dy = p.neck[-1][1] * (1 - ky) if hasattr(p, 'neck') else -4
+    for n in ('tail', 'tail2', 'trunk', 'neck', 'fore', 'hind'):
+        if hasattr(p, n): setattr(o, n, m(getattr(p, n)))
+    o.root, o.hem = ((x * kx, y * ky) for x, y in (p.root, p.hem)); o.arm, o.hand = f(p.arm), f(p.hand); o.fingers = tuple(f(P) for P in p.fingers)
+    if hasattr(p, 'head'): dx = p.neck[-1][0] * (1 - kx); o.head, o.head2 = ((x - dx, y - dy) for x, y in (p.head, p.head2)); a, h, g, hem = p.off; o.off = f(a), f(h), f(g), (hem[0] * kx, hem[1] * ky)
+    else: o.top, o.top2 = p.top - dy, p.top2 - dy
+    return o
+S[2] = young(S[2])
 def go(q):
     """how far the parts of the show are: arm first, then the fingers, a small overshoot"""
     t = q.t % LOOP; return B(arm=snap(t, 34, 41) - ease(t, 71, 82), hand=snap(t, 36, 46) - ease(t, 67, 80) + .07 * bump(t, 40, 44, 45, 51), sink=bump(t, 28, 33, 34, 38), up=ease(t, 36, 44) - ease(t, 68, 82), jaw=39 <= t < 64)
@@ -136,12 +158,15 @@ def sheet(px, q, w, a, b, seed, d, lit=True, bite=.2, hole=True, w2=None, g_=1.,
             if u > rag: continue
             x, y = (mix(mix(w[n], (w2 or w)[n], v), mix(a[n], b[n], v), u) for n in (0, 1)); p = round(x), round(y); o.setdefault(p, (u, v, rag))
     holes = set()
-    if hole and wide > 12:                                                # one hole, burnt through where the skin is widest
-        x, y = (mix(mix(w[n], a[n], .54), mix(w[n], b[n], .54), .55) for n in (0, 1)); holes = {k for k in o if math.hypot((k[0] - x) * .8, k[1] - y) + soft(k[0] - x, k[1] - y, seed) < 2.7}
+    if hole and wide > 12:                                                # one slit, torn along the fingers where the skin is widest: it opens with the wing, ragged, a thread still across it
+        x, y = (mix(mix(w[n], a[n], .6), mix(w[n], b[n], .6), .5) for n in (0, 1)); m = [mix(a[n], b[n], .5) - w[n] for n in (0, 1)]; z = math.hypot(*m); c, d = m[0] / z, m[1] / z; gape = 1.7 * clamp((g_ - .6) * 3)
+        for k in o:
+            u, v = (k[0] - x) * c + (k[1] - y) * d, (k[1] - y) * c - (k[0] - x) * d + math.sin(((k[0] - x) * c + (k[1] - y) * d) * .55) * .9
+            if abs(u) < 7 and round(u) != 3 and abs(v) < gape * (1 - (u / 7.5) ** 2) * (.7 + .6 * noise(round(u), seed)): holes.add(k)
     keep = {k: v for k, v in o.items() if k not in holes}; out = {}; near = lambda x, y, m: any((x + i, y + j) in m for i, j in ((1, 0), (0, 1), (-1, 0), (0, -1)))
     for (x, y), (u, v, rag) in keep.items():
         c = 'M' if v < mix(.7, (.78 if q.w and not far else .42) - .3 * u, clamp(g_ * 2)) else 'N'; g = lum(q, d + u * long) * lit
-        if near(x, y, holes): c = light(q, x, y, .6 if g > .5 else .3, 'rim') if g > .15 else 'N'
+        if near(x, y, holes): c = light(q, x, y, .6 if g > .5 else .3, 'rim') if g > .15 and ((x, y + 1) in holes or (x + 1, y) in holes) else 'N'
         elif u > .3 and u > rag - .12 and lit and q.lv == 3 and soft(x * .5 + seed * 5 + t * .16, y * .5, 3) > .56 and any((x + i, y + j) not in o for i, j in ((1, 0), (0, 1), (-1, 0), (0, -1))): c = light(q, x, y, .6 if g > .6 else .3, 'rim')
         out[x, y] = line(q, x, y, u, mix(*span, v), c, far) if line else c
     if g_ > .3: return lay(px, out)
@@ -171,9 +196,24 @@ def wing(px, q, root, arms_, hands, fingers, hem, g, d, s=1, far=False):
     if L > 1: turn = mix(70, 95, g.arm) if not q.side else mix(165, 95, g.arm); lay(px, shard(q, w, turn if s > 0 else 180 - turn, (0, 4, 6)[L - 1], (0, 2.4, 3)[L - 1], dw, far=far, name='claw'))
     return B(elbow=e, wrist=w, tips=tips)
 CHIN = {1: (11, 4, 13), 2: (12, 4, 15), 3: (13, 5, 16, 2)}                # the columns of the side head that step up one px each as he looks into the sky; never through the eye
+LID = {1: (3, 7), 2: (4, 7), 3: (5, 8)}                                   # the front head: the row of ink over the eye, the last row of the eye
+def socket(lv, side):
+    """the skin under and behind the eye, from the front not the bridge of the snout -> px of the head"""
+    if (lv, side) not in SOCKETS:
+        rows = (head_.SIDE if side else head_.FACE)[lv][0].strip('\n').split('\n'); g = {(i if side else i - len(r), j): c for j, r in enumerate(rows) for i, c in enumerate(r)}; eye = [p for p, c in g.items() if c in 'ESV']; low = min(b for _, b in eye)
+        o = {(a, b) for (a, b), c in g.items() if c in 'ABC' and b >= low and any(abs(a - u) + abs(b - v) <= 2 for u, v in eye) and (side or a < -3)}; SOCKETS[lv, side] = o if side else o | {(-1 - a - head_.ODD[lv], b) for a, b in o}
+    return SOCKETS[lv, side]
+SOCKETS = {}; SHADOW = dict(white='n', pink='p', red='w')
+def pale(q, x, y, c, side):
+    """the light coats: a white face without planes is a cow's. from the front the snout is a lit ridge with falling sides, the brow has a shade over the lid and no blaze; from the side the skin round the eye is dark, so that the pale eye stands in it"""
+    if (x, y) in socket(q.lv, side): return SHADOW[q.coat]
+    if side: return c
+    m = -x - 1 if x < 0 else x + head_.ODD[q.lv]; a, b = LID[q.lv]
+    if y <= a: return 'B' if c == 'C' and x < 0 else 'C' if y == a - 1 and m > 1 and c != 'A' else c
+    return 'C' if y > b + 1 and (m > 1 or x > 0) else c
 def skull(px, q, x, y, side, jaw, way, tilt=0):
     """his head: head.py's, its cracks and mouth take their light; tilt: px his chin is up"""
-    o = {}; mark = ask(q, 'mark'); eye = ask(q, 'eye'); eye = eye(q) if eye else head_.EYE if q.coat in ('black', 'violet') else dict(E='y' if q.lv < 3 else 'b', S='W', V='k'); head_.head(o, q, x, y, side, jaw, eye, lambda a, b: light(q, a, b, lum(q, way(a, b)), 'head'), (lambda a, b, c: mark(q, a, b, c, side)) if mark else None, clamp(q.glow * 1.25))
+    o = {}; mark = ask(q, 'mark') or (None if q.coat in ('black', 'violet') else pale); shades = mark and (lambda a, b, c: mark(q, a, b, c, side)); eye = ask(q, 'eye'); eye = eye(q) if eye else head_.EYE if q.coat in ('black', 'violet') else dict(E='y', S='W', V='k'); head_.head(o, q, x, y, side, jaw, eye, lambda a, b: light(q, a, b, lum(q, way(a, b)), 'head'), shades, clamp(q.glow * 1.25))
     up = lambda a: -sum(a - x >= c for c in CHIN[q.lv][:tilt]) if side else 0; o = {(a, b + up(a)): c for (a, b), c in o.items()}; shade(px, o, 2 if side else 1); px.update(o); return up
 def paw(px, q, x, y, front=False, far=False):
     r = (PAWF if front else PAW)[q.lv]; g = {}; w = len(r.strip().split('\n')[1]); grid(g, r, round(x) - w // 2 + (0 if front else 1), round(y) - len(r.strip().split('\n')) + 1); px.update(tint(q, {k: {'A': 'B', 'B': 'C'}.get(c, c) if far else c for k, c in g.items()}, 'paw'))
@@ -188,16 +228,27 @@ def splinters(px, q, rows, place, up, s=None, far=False, low=0.):
     """his ears: they lie back along the neck, from the front only their ends beside the skull; they rise as he opens. low: degrees they sink as he looks up. -> their tips"""
     L = q.lv; t = q.t % LOOP; hot = max(q.glow * 1.1, .5 if L < 3 else .3); tips = []
     for i, (at, rest, risen) in list(enumerate(rows))[::-1]:
-        turn, long, wide = mix(rest, risen, up); turn += (10 * bump(t, 8, 10, 10, 14) * (1 - up) if i == 0 and not far and s != -1 else 0) * (-1) + 2 * q.h + low
+        turn, long, wide, *bow = mix(rest, risen, up); turn += (10 * bump(t, 8, 10, 10, 14) * (1 - up) if i == 0 and not far and s != -1 else 0) * (-1) + 2 * q.h + low
         x, y = place(*at)
-        if s == 1: turn = 180 - turn
-        lay(px, shard(q, (x, y), turn, long, wide, 20, broken=(L == 3 and i == 1 and s != -1), far=far, glow=hot if i < 2 else 0, name='ear')); tips.append((x + math.cos(rad(turn)) * (long - 1), y - math.sin(rad(turn)) * (long - 1)))
+        if s is not None:
+            lay(px, plate(q, (x, y), turn, long, wide, *bow, s=s, glow=q.glow if i == 0 else 0)); e = turn + bow[0] * .3; tips.append((x - s * math.cos(rad(e)) * (long - 1), y - math.sin(rad(e)) * (long - 1))); continue
+        lay(px, shard(q, (x, y), turn, long, wide, 20, broken=(L == 3 and i == 1), far=far, glow=hot if i < 2 else 0, name='ear')); tips.append((x + math.cos(rad(turn)) * (long - 1), y - math.sin(rad(turn)) * (long - 1)))
     return tips
+def plate(q, root, turn, long, wide, bend=0., blunt=0., s=-1, glow=0.):
+    """head.py's front ear, with his light along its middle"""
+    o, run = head_.plate(q, root, turn, long, wide, bend, blunt, s); return {**tint(q, o, 'ear'), **{p: light(q, *p, glow, 'ear') for p, u in run.items() if glow > .3 and .25 < u < .75}}
 def tongues(px, q, at):
     """small blue tongues out of the cracks of his back while the light is full"""
     for (x, y, r), h, s in at:
         up = h * clamp(q.glow * 1.5 - .5)
         if up > 2: lay(px, {(round(x) + a, round(y - r + 2) + b): light(q, round(x) + a, round(y - r + 2) + b, dict(H=.3, G=.6, F=.9)[c], 'flame') for (a, b), c in flame(q.t, up, h * .5 + 1.5, s, -1.5, 'HGF').items()}, ink=None)
+def seam(px, q, a, b, at=0., on='ABCDMNQkn'):
+    """level 3 alone, at rest: the fire has got into his shut wings. one long line smoulders from wrist to tip and every breath sends a bright piece down it; at: how much later than the breath"""
+    k = 1 - clamp(q.open * 4); n = max(1, round(math.dist(a, b))); head_at = ((q.t + 6) % 48 / 48 - at) * 1.5
+    if q.lv < 3 or k <= 0: return
+    for i in range(n + 1):
+        u = i / n; x, y = round(mix(a[0], b[0], u)), round(mix(a[1], b[1], u)); d = head_at - u; v = (.3 + (.62 * (1 - d / .42) if 0 <= d < .42 else 0)) * k
+        if px.get((x, y)) in tuple(on) and v > .22: px[x, y] = light(q, x, y, v, 'vein' if q.coat in ('black', 'violet') else 'arm')
 def wicks(px, q, at):
     """level 1: his ears burn at their ends like wicks"""
     for i, (x, y) in enumerate(at):
@@ -211,10 +262,16 @@ def slabs(px, q, C, rows, way, k, dull=False):
     for u, long, wide, turn in rows:
         x, y, r = C[round(u * n)]; lift = (1.6 if q.lv == 3 else .8) * q.glow * k; at = (x, y - r + 1.5 - lift); turn -= 8 * k; lay(px, shard(q, at, turn, long + 1, wide, way(x, y - r) + 1, dull=dull)); o.append((at[0] + math.cos(rad(turn)) * long, at[1] - math.sin(rad(turn)) * long, turn))
     return o
+def farwing(px, q, root, p, a, h, f, hem, g):
+    """the wing behind him opens away from us: a fan that grows out from behind his neck, its fingers never one bunch on an upright arm (a hand)"""
+    k = g.hand
+    if k < .06: return wing(px, q, root, (p.arm[0],) * 2, (p.hand[0],) * 2, (p.fingers[0][:len(f)],) * 2, p.hem, g, 14, far=True)
+    s = clamp(.38 + .62 * k) if k < 1 else k; mid = sum(t for t, _ in f) / len(f); two = lambda v: (v, v); low = 72 * (1 - k)
+    return wing(px, q, root, two((a[1][0] + low, a[1][1] * s)), two((h[1][0] + low, h[1][1] * s)), two(tuple((mid + (t - mid) * mix(.9, 1, k) + low, l * s) for t, l in f)), hem, g, 14, far=True)
 def side(px, q):
     p = S[q.lv]; g = go(q); L = q.lv; b = q.b; k = g.up; sink = g.sink * (1, 1, 2)[L - 1]; T = [(x, y - b * i / 2 + sink * i / 2, r + (.3 * k)) for i, (x, y, r) in enumerate(p.trunk)]; N = [(x, y - b + sink - (0, 1.5, 3)[min(i, 2)] * k, r) for i, (x, y, r) in enumerate(p.neck)]
     breast = (T[-1][0] + 4, T[-1][1] + 3); way = lambda x, y: math.hypot(x - breast[0], y - breast[1]); heat = lambda x, y: lum(q, way(x, y)); hx, hy = mix(p.head, p.head2, k); hy += -q.h + sink; hx, hy = round(hx), round(hy); root = (p.root[0], p.root[1] - b + sink)
-    a, h, f, hem = p.off; fw = wing(px, q, (root[0] + 4, root[1] + 1), (p.arm[0], a[1]), (p.hand[0], h[1]), (p.fingers[0][:len(f)], f), hem, g, 14, far=True)
+    a, h, f, hem = p.off; fw = farwing(px, q, (root[0] + 4, root[1] + 1), p, a, h, f, hem, g)
     end = tail(px, q, swing(p.tail, p.tail2, k, q), 16, p.fin); dx, dy = p.far
     for P, sx in ((p.hind, dy + 2.5), (p.fore, dx)): Q = [(x + sx, y - (1.5 if i else 0) * (1), r * .92) for i, (x, y, r) in enumerate(P)]; lay(px, hide(q, Q, LEG if L == 3 else [], heat, .3, far=True, part='leg', great=HIND)); paw(px, q, Q[-1][0], -1, far=True)
     C = crv(T + N, 12); n = len(C) - 1
@@ -225,7 +282,7 @@ def side(px, q):
     part(px, hide(q, [(x, y - (b if i == 0 else 0), r) for i, (x, y, r) in enumerate(p.fore)], LEG if L == 3 else [(.05, .3), (.3, -.4)] if L == 2 else [], heat, -.06, crust=1 if L == 3 else .5, part='leg', great=FORE)); paw(px, q, p.fore[-1][0], 0)
     L == 3 and k < .4 and rimlight(px, [(4, -12.6), (7, -12.4), (10, -13.4), (13, -14)], 'B')
     w = wing(px, q, root, p.arm, p.hand, p.fingers, p.hem, g, 11)
-    if L == 3 and g.hand < .3: a = w.tips[0]; rimlight(px, [w.elbow, w.wrist, a], 'A', 'ABCDMNQk'); rimlight(px, [(w.wrist[0], w.wrist[1] + 2), (a[0] + 3, a[1] + 1)], 'k', 'ABCDMNQ')
+    if L == 3 and g.hand < .3: a = w.tips[0]; rimlight(px, [w.elbow, w.wrist, a], 'A', 'ABCDMNQk'); rimlight(px, [(w.wrist[0], w.wrist[1] + 2), (a[0] + 3, a[1] + 1)], 'k', 'ABCDMNQ'); seam(px, q, (w.wrist[0] - 1, w.wrist[1] + 2), (a[0] + 4, a[1] + 1))
     back = ears(px, q, p.ears, lambda a, b: (hx + a + 3, hy + b - 1), k, far=True); up = skull(px, q, hx, hy, True, g.jaw, way); tips = ears(px, q, p.ears, lambda a, b: (hx + a, hy + b), k); L == 1 and wicks(px, q, tips)
     return named(q, hx, hy, up, breast, C, end, plates_, (tips[-1], back[-1]), limb(root, w), limb((root[0] + 4, root[1] + 1), fw), p.fore[-1][:2], T[0][:2])
 def rimlight(px, P, tone='A', on='CDQk'):
@@ -239,19 +296,24 @@ F = {
       root=(3.6, -18), arm=((-4, 6), (48, 10)), hand=((28, 4), (38, 10)), fingers=(((-99, 15), (-108, 13), (-118, 10), (-130, 7)), ((68, 14), (32, 21), (2, 21), (-32, 20))), hem=(4, -11)),
  3: B(tail=[(3, -12, 4), (9.5, -8, 3), (13.5, -5, 2.2), (15.6, -8, 1.4)], tail2=[(3, -13, 4), (13, -11, 3), (21, -12, 2.2), (25, -18, 1.4)], fin=(7, 4), trunk=[(0, -24, 4.4), (0, -19, 6.8), (0, -13, 5.4)], fore=[(5.2, -16.5, 3.8), (4.7, -9, 2.5), (5, -3, 2.2)], hind=[(7.2, -12, 3.8), (9.2, -7.5, 2.7), (9.2, -4.5, 2.2)], top=-36, top2=-40,
       root=(5, -20), arm=((-6, 7), (38, 11)), hand=((24, 5), (46, 9)), fingers=(((-98, 19), (-106, 16), (-115, 13), (-126, 9)), ((74, 21), (40, 25), (12, 22.4), (-16, 23))), hem=(6, -13))}
-EARS = {1: [((-3, 5), (188, 7.5, 7), (148, 8, 3.8))], 2: [((-3, 5), (188, 10, 8), (149, 12, 4.8)), ((-5, 9), (204, 6.5, 4), (164, 7, 3))], 3: [((-3, 5), (188, 11.5, 9), (144, 14, 5.4)), ((-5, 9), (204, 8, 4.4), (158, 9, 3.8)), ((-3, 1), (170, 2, 2.4), (116, 6, 3))]}
+F[2] = young(F[2]); F[2].fore = [(x + .9, y, r) for x, y, r in F[2].fore]; F[2].root = F[2].root[0] + 1.6, F[2].root[1] + 1.6; F[2].top -= 1; F[2].top2 -= 1
+# his ears from the front are plates of their own (plate): seat from the middle, then (turn, long, wide, bend, blunt) laid back and risen. they grow behind the skull, their ends stand past it one over the other: a row of splinters, no two triangles (a cat), no lobes (a cow)
+EARS = {1: [((-4, 5), (152, 8, 3.2, -12, 0), (134, 10, 3.4, -12, 0)), ((-5, 8), (180, 5.5, 2.6, -12, 0), (164, 7, 2.8, -12, 0)), ((-2, 2), (124, 4.5, 2.6, 8, 0), (108, 6, 2.8, 8, 0))],
+        2: [((-4, 6), (152, 11, 3.8, -12, 0), (136, 13, 4, -12, 0)), ((-6, 9), (178, 6.8, 3, -12, 0), (160, 9.5, 3.2, -12, 0)), ((-2, 2), (126, 4.5, 2.6, 8, 0), (110, 7, 2.8, 8, 0))],
+        3: [((-5, 5), (156, 12, 4, -14, 0), (138, 15, 4.2, -14, 0)), ((-6, 9), (177, 8.5, 3.2, -14, 0), (162, 11, 3.4, -14, 0)), ((-6, 12), (201, 6, 2.8, -10, 0), (188, 8, 3, -10, 0)), ((-3, 2), (128, 5, 3, 10, 0), (112, 9, 3.2, 8, 0))]}
 FSLABS = {1: [], 2: [], 3: []}
 def front(px, q):
     p = F[q.lv]; g = go(q); L = q.lv; b = q.b; k = g.up; sink = g.sink * (1, 1, 2)[L - 1]; T = [(x, y - b * (i == 0) + sink * (i == 0), r) for i, (x, y, r) in enumerate(p.trunk)]; breast = (0, p.trunk[-2][1] + 5); way = lambda x, y: math.hypot(x - breast[0], y - breast[1]); heat = lambda x, y: lum(q, way(x, y)); top = round(mix(p.top, p.top2, k) - q.h + sink)
     end = tail(px, q, swing(p.tail, p.tail2, k, q), 18, p.fin)
     for s in (1, -1): Q = [(x * s, y, r) for x, y, r in p.hind]; lay(px, hide(q, Q, LEG if L == 3 else [], heat, .15 if s < 0 else .4, part='leg', great=HIND)); paw(px, q, Q[-1][0], -3 if L > 1 else -2, True, s > 0)
     W = [wing(px, q, (p.root[0] * s, p.root[1] - b + sink), p.arm, p.hand, p.fingers, (p.hem[0] * s, p.hem[1]), g, 12, s) for s in (1, -1)][::-1]
+    for w in W if g.hand < .3 else (): seam(px, q, (w.wrist[0], w.wrist[1] + 2), (w.tips[0][0], w.tips[0][1] - 2))
     plates_ = []
     for u, long, wide, turn in FSLABS[L]: at = (u, T[0][1] - T[0][2] + 2 - 1.5 * q.glow * k); lay(px, shard(q, at, turn, long, wide, 14)); plates_.append((at[0] + math.cos(rad(turn)) * long, at[1] - math.sin(rad(turn)) * long, turn))
     lay(px, hide(q, T, [], heat, .0)); breast_(px, q, 0, T[-2][1] + 1.5, T[-2][2], heat)
     for s in (1, -1): Q = [(x * s, y - (b if i == 0 else 0), r) for i, (x, y, r) in enumerate(p.fore)]; part(px, hide(q, Q, (LEG if s < 0 else LEG2) if L == 3 else [(.05, .3), (.3, -.4)] if L == 2 else [], heat, .0 if s < 0 else .12, crust=1 if L == 3 else .5, part='leg', great={(0, 1), (1, 2)} if s < 0 else {(1, 2)})); paw(px, q, Q[-1][0], 0, True, s > 0)
     L == 1 and breast_(px, q, 0, T[-2][1] + 1.5, T[-2][2], heat)
-    tips = [ears(px, q, EARS[L], lambda a, c: (-a * s - 1 if s > 0 else a, top + c), k, s) for s in (1, -1)]; L == 1 and [wicks(px, q, e) for e in tips]
+    tips = [ears(px, q, EARS[L], lambda a, c: (-a * s - 1 if s > 0 else a, top + c), k, s) for s in (1, -1)]; L == 1 and [wicks(px, q, e[-1:]) for e in tips]
     up = skull(px, q, 0, top, False, g.jaw, way); at = lambda s: (p.root[0] * s, p.root[1] - b + sink)
     return named(q, 0, top, up, breast, crv(T[::-1], 12), end, plates_, (tips[1][-1], tips[0][-1]), limb(at(-1), W[0]), limb(at(1), W[1]), p.fore[-1][:2], (0, T[-1][1]))
 LEG2 = [(.05, -.5), (.42, .5), (.6, -.4), (.95, .2)]
@@ -274,7 +336,8 @@ def beat(q, a, d):
     age = (1 - a.set) * 12; reach = math.dist(a.kn, a.el) + (0, math.dist(a.el, a.sh), 60)[q.lv - 1]; front = 3 + age * (2.2, 3.2, 4.2)[q.lv - 1]
     return 0 if d > reach else math.exp(-((d - front) / 6) ** 2) * (1.1 - age * .02) if d > front else max(.0, 1.02 - (front - d) * .035 - age * .03)
 ARM = {1: (2.3, 1.7, 1.3), 2: (2.9, 2, 1.5), 3: (3.9, 2.7, 1.8)}
-THORNS = {1: [(0, 4, 2.6, 0)], 2: [(-1.5, 5, 3, 24), (1, 7, 3.4, -4)], 3: [(-3.5, 5, 3.4, 40), (-1, 8, 4, 16), (2, 9, 4.4, -10)]}
+THORNS = {1: [(0, 4, 2.6, 0)], 2: [(-1.5, 5, 3, 24), (1, 7, 3.4, -4)], 3: [(-2.5, 6, 3.4, 34), (1, 9, 4.2, 2)]}
+STIPS = {1: [(-10, -13), (-10, -9)], 2: [(-17, -18), (-13, -12)], 3: [(-23, -21), (-17.5, -14)]}      # side, shut: where the two blades of the wing end: over the hip, thigh and tail stay free
 def warm(q, r): return lambda x, y: max(lum(q, r.way(x, y)), *(beat(q, a, math.dist(a.kn, a.el) + math.dist(a.el, a.sh) + math.dist(a.sh, (x, y))) for a in (r.near, r.far)))
 def late(q): return snap(q.t, 37, 46) if q.t < 50 else q.open
 def skin(px, q, r, a, far=False):
@@ -294,7 +357,7 @@ def skin(px, q, r, a, far=False):
             rim_ = any(p not in o for p in ((x, y - 1), (x - 1 if nx <= 0 else x + 1, y)))
             if c == 'B': o[x, y] = 'BC'[not rim_] if far else 'A' if rim_ else 'B'
             if line and o[x, y] in 'MN': o[x, y] = line(q, x, y, clamp(math.dist((x, y), root) / long), (i + .5) / n, o[x, y], far)
-        o = tint(q, o, 'finger'); shade(px, o, 1); lay(px, o)
+        o = tint(q, o, 'finger'); shade(px, o, 1); lay(px, o); i or not q.side or far or seam(px, q, at(.08, -wide * .2), at(.86, -wide * .12), .1)
 def scales(px, q, a, b, wa, wb, n, heat, s=1, far=False, name='arm'):
     """a bone in broken plates, each over the one before and standing out behind it; the light is in the gaps between them"""
     long = math.dist(a, b); ux, uy = (b[0] - a[0]) / long, (b[1] - a[1]) / long; nx, ny = uy, -ux
@@ -323,7 +386,7 @@ def arm(px, q, r, a, far=False, name='arm', only=''):
     elif L > 1: lay(px, shard(q, a.kn, 100 if a.s > 0 else 80, (0, 5, 7)[L - 1], (0, 2.6, 3.4)[L - 1], 0, far=far, glow=lum(q, root + up + low), name='claw'))
     return tips
 def wleg(px, q, hip, foot, heat, far=False):
-    L = q.lv; r = {1: (3, 1.6), 2: (3.5, 1.6), 3: (4.6, 2)}[L]; fx, fy = foot; high = {1: 3, 2: 5, 3: 4.5}[L]; heel = (fx - 2.5, fy - high); knee = (hip[0] + {1: 4, 2: 5, 3: 5}[L], mix(hip[1], fy, .5)); o = hide(q, [(*hip, r[0]), (*mix(hip, knee, .7), r[0] * .85), (*heel, r[1]), (fx - 1, fy - 1.5, r[1])], LEG if L == 3 else [(.05, .3), (.35, -.4)] if L == 2 else [], heat, .3 if far else -.35, crust=1 if L == 3 else .4, far=far, part='leg', great=HIND)
+    L = q.lv; r = {1: (3, 1.6), 2: (3.5, 1.6), 3: (4.6, 2)}[L]; fx, fy = foot; high = {1: 3, 2: 5, 3: 4.5}[L]; heel = (fx - 2.5, fy - high); knee = (hip[0] + {1: 4, 2: 5, 3: 5}[L], mix(hip[1], fy, .5)); o = hide(q, [(*hip, r[0]), (*mix(hip, knee, .7), r[0] * .85), (*heel, r[1]), (fx - 1, fy - 1.5, r[1])], LEG[:2] if L == 3 else [(.05, .3), (.35, -.4)] if L == 2 else [], heat, .3 if far else -.35, crust=1 if L == 3 else .4, far=far, part='leg', great=HIND)
     (lay if far else part)(px, o); paw(px, q, fx - 1, round(fy), far=far)
 WSLABS = {1: [(.35, 3.5, 4, 150)], 2: [(.2, 5, 5, 168), (.42, 6, 5.5, 160)], 3: [(.1, 7, 6, 170), (.28, 8, 8, 160), (.46, 8, 8, 150)]}
 WSEEDS = {1: SEEDS[1], 2: SEEDS[2], 3: SEEDS[3]}
@@ -332,7 +395,8 @@ def wside(px, q):
     for a in (r.near, r.far): back = (0, 1, 3)[L - 1] * g; a.sh = a.sh[0] - back, a.sh[1] + back * .5; m = mix(a.sh, a.kn, .5); a.el = mix(a.el, (m[0] - (3, 5, 7)[L - 1], m[1] + 2), g)
     x, y, w = r.trunk[-1]; breast = (x + 2, y + 3); r.way = lambda a, b: math.hypot(a - breast[0], b - breast[1]); heat = warm(q, r); tilt = {1: 1, 2: 2, 3: 2}[L] + (k > .5) + (k > .5 and L > 1); hx, hy = r.head
     away = (2, 6, 8)[L - 1] * g; f = r.far; f.sh, f.el, f.kn = ((x - away * d, y) for (x, y), d in ((f.sh, .5), (f.el, 1), (f.kn, 1))); f.tips = [(x - away, y) for x, y in f.tips]
-    r.tail = [(x0 + (x - x0) * mix(.72, 1, g), y, w) for x0 in (r.tail[0][0],) for x, y, w in r.tail]; skin(px, q, r, r.far, True); arm(px, q, r, r.far, True); wleg(px, q, *r.legs[0][:2], heat, True); end = tail(px, q, r.tail, 16, S[L].fin)
+    r.near.tips = [mix(p, u, 1 - clamp(g * 3)) for p, u in zip(r.near.tips, STIPS[L])] + r.near.tips[2:]
+    r.tail = [(x0 + (x - x0) * mix(.73, 1, g), y, w) for x0 in (r.tail[0][0],) for x, y, w in r.tail]; skin(px, q, r, r.far, True); arm(px, q, r, r.far, True); wleg(px, q, r.legs[0][0], (r.legs[0][1][0] + (0, 1, 2)[L - 1], r.legs[0][1][1]), heat, True); end = tail(px, q, r.tail, 16, S[L].fin)
     C = crv(r.trunk + r.neck, 12); n = len(C) - 1
     if L > 1: tongues(px, q, [(C[round(u * n)], h, s) for u, h, s in ([(.12, 6, 1), (.3, 8, 2)] if L == 2 else [(.08, 8, 1), (.2, 11, 2), (.34, 13, 3)])])
     plates_ = slabs(px, q, C, WSLABS[L], r.way, k); lay(px, hide(q, C, WSEEDS[L], heat, -.2, raw=True, crust=2, great=GREAT.get(L)))
@@ -340,10 +404,12 @@ def wside(px, q):
     p = S[L]; back = ears(px, q, p.ears, lambda a, b: (hx + a + 3, hy + b - 1), k, far=True, low=tilt * 3); up = skull(px, q, hx, hy, True, r.jaw, r.way, tilt); tips = ears(px, q, p.ears, lambda a, b: (hx + a, hy + b), k, low=tilt * 3); L == 1 and wicks(px, q, tips)
     skin(px, q, r, r.near); arm(px, q, r, r.near)
     return named(q, hx, hy, up, breast, C, end, plates_, (tips[-1], back[-1]), fist(r.near), fist(r.far), r.legs[1][1], r.trunk[0][:2], 8 * tilt)
-FTIPS = {1: [(9.5, -13), (10.5, -8), (10, -5)], 2: [(15, -17), (17, -10), (12, -6)], 3: [(18.5, -20), (20, -12), (15, -7)]}
-FEL = {1: (7.4, -7), 2: (10.5, -13.5), 3: (13, -15)}
+FTIPS = {1: [(12.5, -15), (12.5, -9), (10, -5)], 2: [(15.5, -20.5), (16, -13.5), (12.5, -7)], 3: [(19.4, -26), (20, -17.5), (16.5, -10)]}
+FEL = {1: (9.5, -8), 2: (12, -13), 3: (15, -18)}
+FKN = {1: 8.5, 2: 11, 3: 14.5}
+FTAIL = {1: [(4, -7, 2.4), (10, -6, 1.8), (15, -9, 1.1)], 2: [(3, -14, 2.8), (10, -11, 2.2), (17, -11, 1.6), (22, -17, 1)], 3: [(4, -17, 3.4), (13, -12, 2.8), (22, -12, 2), (28, -19, 1.2)]}      # in the air
 def wfront(px, q):
-    r = arms.rig(q); L = q.lv; k = r.up; top = r.head[1] - {1: 0, 2: 2, 3: 2}[L]; shut = 1 - late(q); low = (0, 3, 4)[L - 1] * shut * (1 - bump(q.t, 24, 34, 34, 40)); top += round(low + (0, 1, 1)[L - 1] * shut); r.trunk = [(x, y + low * (i == 0), w * .88) for i, (x, y, w) in enumerate(r.trunk)]
+    r = arms.rig(q); L = q.lv; k = r.up; top = r.head[1] - {1: 0, 2: 2, 3: 2}[L]; shut = 1 - late(q); low = (0, 1, 1)[L - 1] * shut * (1 - bump(q.t, 24, 34, 34, 40)); top += round(low); r.trunk = [(x, y + low * (i == 0) - 2 * shut * i, w * mix(.88, (.88, .76)[i], shut)) for i, (x, y, w) in enumerate(r.trunk)]
     for a in (r.near, r.far): a.sh = a.sh[0] * .95, a.sh[1] + 1; a.el = mix(a.el, (FEL[L][0] * a.s, FEL[L][1] - q.b), shut); a.tips = [mix(p, (a.s * x, y - q.b), shut) for p, (x, y) in zip(a.tips, FTIPS[L])]
     r.neck = [(0, r.trunk[0][1] - 1, r.trunk[0][2] * .75), (0, top + {1: 14, 2: 15, 3: 15}[L], (3, 2.8, 3.8)[L - 1])]; breast = (0, r.trunk[0][1] + 2); r.way = lambda a, b: math.hypot(a - breast[0], b - breast[1]); heat = warm(q, r)
     r.tail = [(x * mix(.72, 1, late(q)), y, w) for x, y, w in r.tail]; end = tail(px, q, r.tail, 18, F[L].fin); skin(px, q, r, r.far, True); skin(px, q, r, r.near)
@@ -351,23 +417,43 @@ def wfront(px, q):
     for a, far in ((r.far, True), (r.near, False)): arm(px, q, r, a, far, only='up')
     lay(px, hide(q, r.trunk[::-1] + r.neck, [], heat, .0)); breast_(px, q, 0, r.trunk[0][1] + .5, r.trunk[0][2], heat)
     arm(px, q, r, r.far, True, only='low'); arm(px, q, r, r.near, only='low')
-    tips = [ears(px, q, EARS[L], lambda a, c: (-a * s - 1 if s > 0 else a, top + c), k, s) for s in (1, -1)]; L == 1 and [wicks(px, q, e) for e in tips]
+    for a in (r.near, r.far): (x, y), (u, v) = a.el, a.tips[0]; seam(px, q, (x + a.s, y + 4), (mix(x, u, .75), mix(y, v, .75)))
+    tips = [ears(px, q, EARS[L], lambda a, c: (-a * s - 1 if s > 0 else a, top + c), k, s) for s in (1, -1)]; L == 1 and [wicks(px, q, e[-1:]) for e in tips]
     up = skull(px, q, 0, top, False, r.jaw, r.way)
     return named(q, 0, top, up, breast, crv(r.trunk[::-1] + r.neck, 12), end, [], (tips[1][-1], tips[0][-1]), fist(r.near), fist(r.far), r.legs[1][1], r.trunk[-1][:2])
 def lift(q): return arms.lift(q) if q.w else 0
 def shadow(q): return arms.shadow(q) if q.w else .5
 def fire(px, q, P):
-    """his blue fire, once: licks thrown out of the open jaws one after the other, each let go before the next, so it is torn"""
-    L = q.lv; t = q.t % LOOP; x0, y0 = P.mouth
-    for i in range((3, 6, 9)[L - 1]):
-        age = t - 45 - i * (2 if q.side else 1.6); a = rad(P.aim + (0 if q.side else (64, -62, 74, -78, 52, -70, 80, -54, 68)[i])); c, s = math.cos(a), -math.sin(a)
-        if not 0 <= age < 9: continue
-        far = (2.5 if q.side else 4.5) + (1.2, 1.9, 2.5)[L - 1] * (1 - .88 ** age) / .12 * (1 if q.side else 1.05); off = (noise(i, 7) - .5) * age * (.55 if q.side else 1.3); r = (1.4, 2.2, 3)[L - 1] * (1 if q.side else .55) * (.55 + .45 * min(1, age / 3)) * (1 - max(0, age - 4) / 6); long = (3, 5.5, 7.5)[L - 1] * (1 if q.side else .7) * (1 - age / 14)
-        x, y = x0 + c * far - s * off, y0 + s * far + c * off; o = {}
-        for k, m in ((1, .25), (.62, .55), (.34, .9)):
-            if m > .5 and age > 7.5 or m > .8 and age > 5: break
-            o.update(dict.fromkeys(tube([(x, y, r * k), (x + c * long * .5 * k, y + s * long * .5 * k, r * k * .8), (x + c * long * k, y + s * long * k + math.sin(t + i) * .6, .35)], 'HH', n=5), m))
-        px.update({p: light(q, *p, m, 'flame') for p, m in o.items()})
+    """his blue fire, once. from the side five tongues out of one root, each its own way, that let go of him one after the other. from the front it comes toward us: a ball he spits, down the screen and growing, its tongues blown back to his jaws, and before it is down between his legs it bursts to all sides: never a beard that hangs from him"""
+    L = q.lv; t = q.t % LOOP - 45
+    if not 0 <= t < 19: return
+    o = {}; x0, y0 = math.ceil(P.mouth[0]), round(P.mouth[1])
+    if q.side:
+        a = rad(P.aim); c, s = math.cos(a), -math.sin(a); long = (11, 19, 29)[L - 1]; tip = long * (1 - (1 - clamp(t / 9)) ** 2) + max(0, t - 9) * .8; root = 1.5 + long * .85 * ease(t, 8, 18); fat = (.8, 1.1, 1.4)[L - 1] * (1 - .5 * ease(t, 11, 19))
+        for x in range(-6, 48):
+            for y in range(-30, 24):
+                u, v = x * c + y * s, -x * s + y * c + math.sin(x * .3 - t * .8) * .8 * clamp(x / 14); k = u / long; best = 0
+                for n, (lean, start, far) in enumerate(((0, 0, 1), (.2, .18, .86), (-.17, .1, .74), (.1, .42, 1.04), (-.26, .4, .98))):      # five tongues out of one root, each its own way: thick in its first third, a hooked point; the outer ones start further on
+                    a0, a1 = max(root, start * tip + ease(t, 9, 17) * long * .18 * n), far * tip
+                    if not a0 <= u <= a1: continue
+                    z = (u - a0) / max(1, a1 - a0); mid = lean * u * (1 + .25 * math.sin(t * .7 + n)) + (1 if lean > 0 else -1) * z * z * 1.2 * (n > 0); h = fat * (1.5, 1.35, 1.3, 1.1, 1.1)[n] * (.35 + z * 2.2 if z < .3 else 1.01 - ((z - .3) / .7) ** 1.3)
+                    if abs(v - mid) <= max(h, .5): best = max(best, 1.15 - abs(v - mid) / max(h, .8) * .5 - k * .5 - .035 * max(0, t - 6))
+                if best: o[x0 + x, y0 + y] = max(.25, best)
+    else:
+        R = (3, 4.6, 6.6)[L - 1] * (.4 + .6 * ease(t, 0, 8)) * (1 - ease(t, 8, 15)); fall = (2, 3.5, 5)[L - 1] * clamp(t / 10); cy = R * .5 + fall; tail = (4, 6.5, 9)[L - 1] * bump(t, 1, 6, 9, 14) + 1
+        for x in range(-12, 13) if R > .8 else ():
+            sway = x - math.sin(t * .8) * .8; i = math.floor(x / 2.6 + 40.5); peak = (.35 + .65 * noise(i, t // 3, 4)) * (1 - .7 * abs(x / 2.6 + 40.5 - i - .5)) * tail
+            for y in range(-24, 24):
+                v = y - cy; r = math.hypot(x, v) / R
+                if v >= 0 and r > 1 + .18 * math.sin(x * 1.9 + t) or v < 0 and (abs(sway) > R * (1 + .06 * v) or -v > math.sqrt(max(0, R * R - x * x)) + peak) or y < -1: continue
+                o[x0 + x, y0 + y] = max(.25, 1.22 - math.hypot(x * 1.05, v if v > 0 else v * .62) / R * .8 - .03 * max(0, t - 8))
+        o.update({(x, y): .3 if q.coat in ('black', 'violet') else .1 for x, y in o if any(p not in o for p in ((x + 1, y), (x - 1, y), (x, y + 1)))})
+        for n, a in enumerate((8, 172, 48, 134, -28, 206)[:2 + 2 * (L - 1)]):                                                                # it bursts: licks to all sides, each a point that flies before its own tail
+            age = t - 8 - n % 3 * .8
+            if 0 <= age < 9: far = R * .6 + (1.1, 1.7, 2.3)[L - 1] * (1 - .86 ** age) / .14; c, d = math.cos(rad(a)), math.sin(rad(a)); w = (1, 1.4, 1.9)[L - 1] * (1 - age / 10); l = (3, 4.5, 6.5)[L - 1] * (1 - age / 13); b = x0 - .5 + c * far, y0 + cy + d * far; o.update({p: .75 if age < 3 else .5 if age < 6 else .3 for p in tube([(*b, w), (b[0] + c * l * .5, b[1] + d * l * .5 - .6, w * .7), (b[0] + c * l, b[1] + d * l - 2, .3)], 'HH', n=6)})
+    for x, y in [(x + 1, y) for x, y in o if (x + 1, y) not in o]:                                                                        # no holes: they would be closed in ink
+        if all(any((x + a * n, y + b * n) in o for n in (1, 2)) for a, b in ((1, 0), (0, 1), (0, -1))): o[x, y] = .3
+    px.update({p: light(q, *p, m, 'flame') for p, m in o.items()})
 def limb(sh, w): return B(shoulder=sh, elbow=w.elbow, knuckle=w.wrist, tips=w.tips)
 def fist(a): return B(shoulder=a.sh, elbow=a.el, knuckle=a.kn, tips=a.tips)
 def named(q, hx, hy, up, breast, back, end, plates_, ear_, near, far, foot, hip, aim=0):

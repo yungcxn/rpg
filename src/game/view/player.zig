@@ -21,6 +21,7 @@ const rise = @import("player/rise.zig");
 const rewind = @import("fight/rewind.zig");
 const view_form = @import("form.zig");
 const view_form_wolf = @import("form/wolf.zig");
+const furnace = @import("form/cyborg/furnace.zig");
 const prop = @import("../art/prop.zig");
 const cull = @import("engine:cull.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -64,16 +65,18 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
     rewind.add(sorted, &game.worn.rewind, look.draw_t);
     view_form.add_field(sorted, game);
     if (shown) {
-        const body = player_carry.body(
-            &game.player,
-            &game.carry,
-            figure,
-        ) orelse coated(&game.player, player_look.drawn(&game.player, figure), game.hour());
+        const carried = player_carry.body(&game.player, &game.carry, figure);
+        const body = carried orelse
+            coated(&game.player, player_look.drawn(&game.player, figure), game.hour());
         const rising = rise.add(sorted, game, figure, feet_key, seen.cam);
         const gone = game.player.niche.gone or game.player.arms.deep > 0 or rising;
         const bodied = !gone and mist_step.whole(&game.player);
         const tinted = view_fight_status.tinted(&game.statuses, game.tick, .player, .none, body);
         if (bodied) sorted.add_keyed(tinted, feet_key);
+        if (bodied and carried == null) {
+            const shown_cell = player_look.shown_cell(&game.player);
+            furnace.add(sorted, game, shown_cell, figure, feet_key + key_bias.lit);
+        }
         view_fight_status.add_player(sorted, &game.statuses, game.tick, body, feet_key);
         const bow_light = player_look.glow(&game.player, figure);
         if (bow_light) |light| sorted.add_keyed(light, feet_key + key_bias.lit);

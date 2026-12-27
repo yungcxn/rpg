@@ -16,6 +16,8 @@ const WornPx = @import("../../../art/form/cyborg/WornPx.zig");
 const player_look = @import("../../../player/look.zig");
 const player_form_cyborg = @import("../../../player/form/cyborg.zig");
 const blink = @import("../../blink.zig");
+const key_bias = @import("../../key_bias.zig");
+const furnace = @import("furnace.zig");
 const cyborg_ink = @import("../../../art/form/cyborg/ink.zig");
 const Purse = @import("Purse.zig");
 const Saber = @import("../../../system/weapon/Saber.zig");
@@ -95,6 +97,8 @@ fn blade(fist: SaberFist, scratch: *Scratch) void {
         const him = player_form_cyborg.sprite(player, fist.body.cell, fist.body) orelse fist.body;
         fist.purse.sorted.add_keyed(him, fist.feet_key + SaberFist.before_him);
         fist.purse.left -= 1;
+        const over = fist.feet_key + SaberFist.before_him + key_bias.lit;
+        furnace.add(fist.purse.sorted, fist.game, fist.body.cell, fist.body, over);
     }
     if (round_light.tip(fist)) |tip| {
         const to = SaberFist.own(fist.dir, fist.feet[0], tip);

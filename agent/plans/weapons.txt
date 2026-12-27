@@ -78,7 +78,7 @@ IN GAME (weapon-game-base, begun 2026-12-26; three are in main since 12-27)
 - a copy is green only by scratch/weapons/full.sh <copy> [-Dbless], every quick test, 4 to 9 min, in
   the background; lines.sh <copy> <name>.. runs parts side by side and names the failing line.
 - the full gate alone walks every state of the player (test/walk/player.zig) and stops at its first
-  find: run walk_player.sh (13 min, over two) before the merge, not a gate a find (12-27: three
+  find: run walk_player.sh (13 min, over the copy) before the merge, not a gate a find (12-27: three
   gates went that way). A new move that is another weapon's branch, a held key that goes on into a
   blow, a price asked at the end of a hold: these it meets.
 - a picked clip is the spec (picks/weapon-<name>-<move>.png, 80 frames a row, 176x122, a frame is 2
@@ -181,6 +181,22 @@ IN GAME (weapon-game-base, begun 2026-12-26; three are in main since 12-27)
 - tests all begin "moon: " so one part.sh run takes them; film/moon.py 3rl 3rh 3rc 3rw .. films
   level, facing, lights heavy charge held, 4 at once in seconds (COPY= a built copy).
 - scene.zig counts the weapons drawn by rule as the biggest and half the next (stack_touched).
+- Dreck (12-27, in dreck_game): art/weapon/dreckknife.zig the knife, dreck/Filth.zig all that is wet
+  (discs, cords, drips as bits, painted once; port/dreck_px.sh knife: 0 of 70135 px off), dreck/
+  beats.zig, system/weapon/Dreck.zig the blade's dirt and the streaks; film/dreck.py films it.
+- its rules (the session's reading, his to change): three lights, low, over the shoulder, wipe; the
+  light held is the same quicker (arm_light1 2 3); a wipe on nobody goes down his own sleeve;
+  the streak stays 5 s, the first stab into it takes 10 more and gunks him full (was: the rip); the
+  knife shines 2 s, then its filth creeps back to 0.55 0.8 1 by level; clinch and hamstring stay
+  after the two stabs; reach 16 19 23. The old rip, smear and flurry are gone from it.
+- Dreck's haul, still to build, as moves arm_heavy1 (a small foe) 2 (a big one) 3 4 (out of the
+  plunge, longer): the heavy turns to the nearest foe in short range as it starts, the stab that
+  landed goes on by player.follow; system/weapon/foe.zig keeps drags it; the rope is dreck.py
+  Innards, stepped a film frame in the system; gunk full as it tears.
+- a foe's own px are read by base_sheet.pixel (view/form/cyborg/drill/tumbled.zig takes): so the
+  streak is cut to its body; view/form/pirate/pressed_body.zig Bend leans a foe.
+- the moves of levels 2 and 3 (raised) never pass a class's finish: a heavy that charges says so
+  itself (Dreck lost its charge there, 12-27).
 - old blades (assets/blades, tool/art/blade) go weapon by weapon as each is ported.
 
 HEDGECUTTER

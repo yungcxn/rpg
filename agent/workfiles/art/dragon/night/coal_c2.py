@@ -48,7 +48,7 @@ def night(q):
     return at
 def frame(q):
     k = (q.t, q.lv, q.side, q.w)
-    if getattr(q, 'sky_', None) is None or q.sky_[0] != k: q.sky_ = (k, night(q)); q.was = {}; q.shut_ = False
+    if getattr(q, 'sky_', None) is None or q.sky_[0] != k: q.sky_ = (k, night(q)); q.was = {}; q.heat = {}; q.shut_ = False
     return q.sky_[1]
 DIM = dict(W='y', y='b', b='p', p='n', n='k')
 def lining(q, x, y, u, v, c, far):
@@ -69,23 +69,48 @@ def light(q, x, y, v, part):
     if part == 'flame': q.shut_ = True; return GONE
     if part == 'rim': return 'b' if v > .5 else 'p'
     if part == 'vein': return ('b' if v > .86 else 'k') if q.coat in ('black', 'violet') else 'W' if v > .7 else 'y'
-    if v < 0 or v < .22 and (q.glow > .6 or q.lv < 2): return 'D'
-    dark = q.coat in ('black', 'violet'); m = soft(x * .34 + 7, y * .34 + 50 + 20 * q.side, 6)
-    if part != 'head' and q.lv > 1 and q.glow < .6 and m < (.28 if part == 'trunk' else .46): return 'D'
-    if q.glow < .6: return 'y' if v > .56 and dark else 'b' if v > .4 and dark else 'b' if m > (.62 if dark else .7) else 'p'
-    return 'y' if v > .86 else 'b' if v > .5 else 'p'
+    if part == 'head': return 'y' if v > .8 and q.coat in ('black', 'violet') else 'b' if v > .5 else 'p' if v > .22 else 'D'
+    q.heat[x, y] = v, part; return CRACK
+CRACK = '1'                                                              # a px of a crack: cracks() paints them all at once, as whole lines
+def cracks(px, q):
+    """few cracks, each thick and whole: where the stone is open it is open 2 px wide, its upper edge in shade, the night under it; what would be a short bit stays a quiet seam in the hide's own shade"""
+    dark = q.coat in ('black', 'violet'); all_ = {p for p, c in px.items() if c == CRACK}; run = set(); quiet = 'D' if dark else 'C'
+    for p in all_:
+        x, y = p; v = q.heat[p][0]; m = soft(x * .3 + 7, y * .3 + 50 + 20 * q.side, 6)
+        if v >= .22 and (q.lv < 2 or m > mix(.4, .3, clamp(q.glow * 2 - .5))): run.add(p)
+    left = set(run)
+    while left:
+        bit, todo = set(), [left.pop()]
+        while todo:
+            x, y = p = todo.pop(); bit.add(p)
+            for e in ((x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1)):
+                if e in left: left.discard(e); todo.append(e)
+        if len(bit) < (3, 6, 9)[q.lv - 1]: run -= bit
+    px.update({p: quiet for p in all_ - run}); wide = set()
+    if q.lv > 1:
+        for x, y in run:
+            if q.heat[x, y][1] in ('trunk', 'leg', 'arm', 'tail') and (x, y + 1) not in run and px.get((x, y + 1)) in ('A', 'B', 'C', 'D') and px.get((x, y + 2), 'k') != 'k': wide.add((x, y + 1)); q.heat[x, y + 1] = q.heat[x, y]
+    for x, y in run | wide:
+        v = q.heat[x, y][0]; hot = q.glow > .6
+        if (x, y) in run and (x, y + 1) in wide: c = ('b' if hot and v > .4 else 'p') if dark else 'n'
+        else: c = ('y' if v > .75 and dark else 'b' if v > .55 else 'p') if hot else 'b' if dark and v > .4 else 'p'
+        px[x, y] = c
 def seats(q, P):
     """his own stars, from the heart outward: (x, y)"""
     n = len(P.back) - 1; at = lambda u, d: (P.back[round(u * n)][0], P.back[round(u * n)][1] - P.back[round(u * n)][2] * d); x, y = P.breast
     if q.lv == 1: return [(x - (1 if q.side else 0), y - (1 if q.side else 2))]
     if q.side: S = [(x - 1, y), at(.66, .1), at(.4, .35), at(.12, .1), (P.tail[0] + 1, P.tail[1] + 1)] if not q.w else [(x + 2, y - 3), at(.7, 0), at(.42, .3), at(.12, .1), (P.tail[0] + 1, P.tail[1] + 1)]
-    else: S = [(x, y), (P.near.elbow[0] + 1, P.near.elbow[1] + 3), (P.far.elbow[0] - 1, P.far.elbow[1] + 3), (P.tail[0], P.tail[1] + 1)]
+    else: (a, b), (c, d) = (mix(w.elbow, w.knuckle, late(q) if q.w else 0) for w in (P.near, P.far)); S = [(x, y), (a + 1, b + 3), (c - 1, d + 3), (P.tail[0], P.tail[1] + 1)]      # open, the wyvern's elbows are before his eyes
     return S if q.lv > 2 else S[:1] + S[2:3]
-def own(px, x, y, big, always=True):
-    """a star on him, in a drop of night so that it stands on every hide"""
-    x, y = round(x), round(y); on = lambda k: px.get(k) is not None
-    if big: [px.__setitem__(k, 'p') for k in ((x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1)) if on(k) and px[k] != 'k']
-    px.update({k: c for k, c in dot(x, y, big).items() if on(k)})
+def own(px, q, x, y, big, wide):
+    """a star on him, in a drop of night that opens and shuts round it: on light stone a bare star is only a few odd px"""
+    x, y = round(x), round(y); dark = q.coat in ('black', 'violet'); r = 1.5 if dark else 2.4 * wide
+    if big or not dark:
+        for a in range(-2, 3):
+            for b in range(-2, 3):
+                k = x + a, y + b; d = math.hypot(a, b)
+                if d <= r and px.get(k, 'k') != 'k': px[k] = 'n' if not dark and b < 0 and d > r - 1 else 'p'
+    if dark or wide > .6: px.update({k: c for k, c in dot(x, y, big).items() if px.get(k) is not None and (dark or px[k] != 'k')})
 HOLE = {True: ((4, -7), (4.6, -3), (2.6, -1), (4, 2), (1.6, 3.4), (1, 8.5), (-1.4, 4), (-3.6, 2.4), (-2.4, -1), (0, -3)), False: ((2.6, -7), (2, -2.6), (5.4, .4), (2, 2.4), (2.4, 9), (-1, 4), (-3.4, 2.6), (-2.4, -1.6), (-4.6, -4), (-.6, -3.4))}
 def hollow(px, q, x, y):
     """over his heart a piece of the stone is gone: there he is open, the night behind it"""
@@ -99,30 +124,39 @@ def after(px, q, P):
         if p in q.was: px[p] = q.was[p]
         elif any(e in q.was for e in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))): px[p] = 'k'
         else: del px[p]
-    on = set(px); t = q.t % LOOP; S = seats(q, P); n = len(S); hollow(px, q, *S[0])
+    cracks(px, q); on = set(px); t = q.t % LOOP; S = seats(q, P); n = len(S); hollow(px, q, *S[0])
     for i, (x, y) in enumerate(S):
-        slow = (t - 4 - i * 24 / n) % 48; rest = 1 if slow < 9 else 0; go = t - 38 - i * 4
+        slow = (t - 4 - i * 24 / n) % 48; rest = 1 if 2 <= slow < 10 else 0; go = t - 38 - i * 4
         big = 2 if 1 <= go < 5 or i == 0 and 3 <= slow < 6 else 1 if i == 0 or 0 <= go < 34 else rest
-        own(px, x, y, min(big, 1 if q.lv == 1 else 2))
+        own(px, q, x, y, min(big, 1 if q.lv == 1 else 2), 1 if i == 0 else max(bump(slow, 0, 4, 8, 12), bump(go, -1, 3, 31, 36)))
     if q.lv == 1:
         for i, (x, y) in enumerate(P.ears[:1] if q.side else P.ears): px.update(dot(round(x), round(y), 2 if 44 <= t < 47 or 58 <= t < 60 else 1 if 40 <= t < 74 else 0))
     comet(px, q, P); q.loose = {k: px.pop(k) for k in list(px) if k not in on}          # what flies is not his body: over() sets it, so his shadow stays his
 # ---- what flies off him
-def drop(n):
-    """a falling star: its heart, two arms, a tail over it that thins out"""
-    o = {(0, -1 - j): 'ybbpp'[min(4, j + (n < 4))] for j in range(n)}; return {**o, **({(1, -1): 'p', (-1, -1): 'p', (1, -2): 'p'} if n > 3 else {}), **dict.fromkeys(((1, 0), (-1, 0), (0, 1)), 'W' if n > 4 else 'y'), (0, 0): 'W'}
+def drop(way, n, L):
+    """a falling star: a bright cross and behind it the way it came, thin, broken, gone; way(a) its place a frames ago"""
+    o = {}; x0, y0 = way(0)
+    for j in range(60):
+        x, y = way(j * .25); d = math.hypot(x - x0, y - y0)
+        if d > n: break
+        k = d / max(1, n); p = round(x - x0), round(y - y0)
+        if d < 1.5: continue
+        o.setdefault(p, 'y' if k < .62 else 'b')
+    return {**o, **dot(0, 0, 1), **(dict.fromkeys(((1, 0), (-1, 0), (0, 1), (0, -1)), 'W') if L > 1 else {})}
 def falling(put, q, P):
-    """stars that come off him: each is born as a glint, falls with a tail, flares once in the grass and goes out"""
+    """stars that come off him: each is born as a glint, hangs a moment, falls on a slant in one stroke, flares in the grass and goes out there in a few sparks"""
     L = q.lv; far = (14, 26, 38)[L - 1]
     def one(age, s):
-        at = (q.t - age) % LOOP; wide = 44 <= at < 72; k = noise(s, 1)
-        if wide: x, up, g = (-4 - k * far if q.side else (1 if s % 2 else -1) * (.45 + .5 * k) * far), (16, 34, 46)[L - 1] + 10 * noise(s, 3), .1
-        else: x, up, g = (-(9, 17, 21)[L - 1] - 7 * k if q.side else (1 if s % 2 else -1) * ((13, 19, 24)[L - 1] + 3 * k)), (11, 17, 20)[L - 1] + 6 * noise(s, 3), .035
-        a, h, laid = fly(max(0, age - 5), .1 * (1 if s % 2 else -1), 0, g, up); x += a
-        if laid > 13: return
-        if laid: put(dot(0, 0, 2 if 2 <= laid < 5 and L > 1 else 1) if laid < 8 else dot(0, 0, 0) if laid < 11 else {(0, 0): 'b', (1, 0): 'b'}, x, 1, 1)
-        else: put(dot(0, 0, 0 if age < 2 else 1) if age < 5 else drop(min(2 + L, 1 + (age - 5) // 3)), x, 1, h + 1)
-    bits(q, {1: [(4, 1), (54, 2)], 2: [(92, 1), (26, 2), (47, 3), (55, 4)], 3: [(90, 1), (24, 2), (45, 5), (49, 8), (53, 9), (58, 12)]}[L], 70, one)
+        at = (q.t - age) % LOOP; wide = 44 <= at < 72; k = noise(s, 1); out = -1 if q.side or s % 2 == 0 else 1
+        if wide: x, up, v = (-4 - k * far * .8 if q.side else out * (.4 + .45 * k) * far), (16, 34, 46)[L - 1] + 8 * noise(s, 3), (.6, 1.4)
+        else: x, up, v = (-(9, 17, 21)[L - 1] - 5 * k if q.side else out * ((13, 19, 24)[L - 1] + 3 * k)), (13, 20, 24)[L - 1] + 5 * noise(s, 3), (.4, .85)
+        go = lambda a: max(0, a - 7) - 2.5 * (1 - math.exp(-max(0, a - 7) / 2.5)); land = 7 + up / v[1] + 2.5; a = min(age, land); laid = age - land
+        way = lambda b, a=a: (x + out * v[0] * go(a - b), up - v[1] * go(a - b)); x1, h = way(0)
+        if laid >= 15: return
+        if laid <= 0: put(dot(0, 0, 0 if age < 2 or age > 5 else 1) if age < 7 else drop(lambda b: (way(b)[0], -way(b)[1]), min((4, 6, 7.5)[L - 1] * (1.2 if wide else 1), 1.2 * v[1] * (age - 6)), L), x1, 1, h + 1)
+        elif laid < 7: put(dot(0, 0, 2 if laid < 4 and L > 1 else 1), x1, 1, 1)
+        else: r = 1.5 + .35 * (laid - 7); put({(round(i * r), j): 'y' if laid < 10 else 'b' for i, j in ((-1, 0), (1, 1), (0, -1))[:3 if laid < 12 else 1]}, x1, 1, 1)
+    bits(q, {1: [(4, 1), (54, 2)], 2: [(92, 1), (26, 2), (47, 3), (55, 4)], 3: [(88, 1), (6, 3), (24, 2), (45, 5), (49, 8), (53, 9), (58, 12)]}[L], 80, one)
 def over(put, q, P): falling(put, q, P); q.loose and air(put, q, q.loose, 0, 0)
 def breath(px, q, P): pass                                                # painted by after(), over the hole in his breast
 def comet(px, q, P):

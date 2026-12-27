@@ -5,6 +5,9 @@ import coal
 WEARS = ('black', 'red', 'violet')
 SOOT = False
 TONE = {1: 'b', 2: 'y', 3: 'W'}
+def frame(q):
+    k = (q.t, q.lv, q.side, q.w)
+    if getattr(q, 'at_', None) != k: q.at_ = k; q.flame = set()
 def turn_of(q):
     """how far the fire lies down: 1 flat along his back, 0 upright"""
     t = q.t % LOOP; walk = .75 * max(bump(t, 6, 12, 16, 24), bump(t, 24, 29, 32, 36), bump(t, 74, 78, 84, 92)) if q.w else 0
@@ -47,22 +50,39 @@ def mane(q, P, px):
     for i in range(n + 1):
         u = first + (last - first) * i / max(1, n); x, y, s = min(C, key=lambda c: abs(c[2] - u * long)); part_ = math.sin(math.pi * clamp((u - first) / (last - first) * .74 + .2)) ** .5
         high = {2: 9.5, 3: 11}[L] * ((.62, 1, .78)[i % 3] + .32 * pulse(q, s)) * part_ * size
+        if not q.side: high *= 1 - q.open * (1 - .6 * clamp((u - .5) / .25))       # open, the loop between him and his tail stays free
         if L == 2 and i % 4 == 3: continue                              # half grown it stands in groups yet
         lick(o, q, x, y, high * (1 - .5 * flat_), (4, 6, 6.6)[L - 1], -(1.5 + high * (.3 + .9 * flat_)) * (1 if q.side else -.6), i + 20 * L, 2.4)
     if not q.side and L > 1:                                            # from the front it stands on his shoulders, never over his brow
         top = {}
         for (a, b) in px: top[a] = min(top.get(a, 9), b)
+        rise = bump(q.t % LOOP, 31, 36, 44, 52); high_ = mix(P.near.shoulder[1] - 6, min(P.near.knuckle[1], P.near.elbow[1]) - 2, rise)      # as the wings go up it goes up with them
         for i, (dx, h) in enumerate({2: ((-11, .8), (11, 1)), 3: ((-17, .7), (-13, 1), (13, .8), (17, 1), (20, .6))}[L]):
-            y = max(top.get(dx, -9), P.near.shoulder[1] - 6); high = {2: 9, 3: 12}[L] * h * (.85 + .3 * pulse(q, 10 + abs(dx))) * size; lick(o, q, dx, y, high * (1 - .5 * flat_), 6, (3 if dx > 0 else -3) * (1 + flat_), 60 + i, 3)
+            dx *= 1 + .2 * rise; dx = round(dx); y = max(top.get(dx, -9), high_); high = {2: 9, 3: 12}[L] * h * (.85 + .3 * pulse(q, 10 + abs(dx))) * max(size, 1.45 * rise); lick(o, q, dx, y, high * (1 - .5 * flat_), 6, (3 if dx > 0 else -3) * (1 + flat_), 60 + i, 3)
+    return o
+def low(q, P):
+    """while his wings stand open the back is still on fire: from the nape to the hip a low band pressed flat, that runs backward"""
+    o = {}; t = q.t % LOOP; k = bump(t, 31, 36, 72, 84); L = q.lv
+    if not q.side or L < 2 or k < .1: return o
+    wild = lambda i: k * (1 + .2 * math.sin(2 * math.pi * (q.t * 6 / LOOP + i * .3)))
+    C = P.back[::-1]; way = [0]; [way.append(way[-1] + math.dist(a[:2], b[:2])) for a, b in zip(C, C[1:])]; gap = 3.6; n = int(way[-1] / gap)
+    for (x, y, r_), w in zip(C, way):                                    # the bed the tongues stand in, one bright line that thins to both ends
+        if 2 < w < way[-1] - 1 and k > .5:
+            for d in (0, 1): p = round(x), round(y - r_) - d; o[p] = max(o.get(p, 0), 3 if d == 0 and t < 47 and abs(math.sin(w * .23 + 2 * math.pi * t * 4 / LOOP)) > .55 else 2)
+    for i in range(1, n + 1):
+        x, y, r_ = min(zip(C, way), key=lambda c: abs(c[1] - i * gap))[0]; high = {2: 5.5, 3: 7.5}[L] * (.55, 1.15, .7, 1, .5, .85, 1.25)[i % 7] * wild(i)
+        lick(o, q, x, y - r_, high, 5, -high * .9, i + 200, 1, 99)
     return o
 def wings(q, P):
     """the front edge of the open wing burns, tall at the wrist, small at its end"""
     o = {}; k = bump(q.t % LOOP, 42, 49, 64, 74); L = q.lv
     if k < .1 or L < 2: return o
     for j, a in enumerate((P.near, P.far)):
-        way = [a.elbow, a.knuckle, a.tips[0]]; n = {2: 4, 3: 7}[L]; out = 1 if a.tips[0][0] > a.shoulder[0] else -1
+        way = [a.elbow, a.knuckle, a.tips[0]]; n = {2: 4, 3: 7}[L]; bare = q.w and not q.side; out = 1 if a.tips[0][0] > a.shoulder[0] else -1
         for i in range(n):
-            u = i / (n - 1); x, y = mix(way[0], way[1], u / .3) if u < .3 else mix(way[1], way[2], (u - .3) / .7)
+            u = i / (n - 1)
+            if bare and u < .3: continue                                 # the wyvern's elbow is before his eyes
+            x, y = mix(way[0], way[1], u / .3) if u < .3 else mix(way[1], way[2], (u - .3) / .7)
             lick(o, q, x, y, k * {2: 8, 3: 12}[L] * (1 - .55 * u) * (1, .7)[i % 2], 6.4 - 2.8 * u, out * (2 + 2 * u), 80 + i + 10 * j, 2)
     return o
 # ---- the pieces: (frame it comes off, where on him, where it comes to lie x y, high of its way, size)
@@ -118,25 +138,37 @@ def scorch(put, q):
     for n, (at, where, x1, y1, peak, size) in enumerate(FALLS[q.lv]):
         age = (q.t - at) % LOOP - (22 + peak * .4); r = (2.2, 4, 5.4)[size - 1] * min(1, .4 + age / 8) * (1 - clamp((age - BURN + 12) / 20))
         if 0 <= age and r > 1: put({(a, b): 'g' for a in range(-7, 8) for b in range(-3, 4) if (a / r) ** 2 + (b / r * 2.1) ** 2 <= 1}, x1, y1)
+DOOR = dict(breast=((-4, -2.4), (-1.8, -2.2), (-.4, -4.8), (1.2, -2.6), (4.6, -3.6), (3, -.4), (4.8, 2.4), (1.8, 2), (.6, 5), (-1.4, 2.6), (-4.4, 3.4), (-3, .4)),
+            thigh=((-4.6, -1), (-2.4, -3), (-1.6, -2), (1.4, -4.4), (1.8, -2.4), (4.4, -1.8), (2.8, .6), (3.4, 4), (.8, 2.4), (-1.4, 4.4), (-2, 1.8), (-4, 2.2)))
+def depths(o):
+    """how many px each px of o lies in from its rim, 1 at the rim"""
+    d = {}; left = set(o); n = 0
+    while left: n += 1; skin_ = {p for p in left if any(e not in left for e in ((p[0] + 1, p[1]), (p[0] - 1, p[1]), (p[0], p[1] + 1), (p[0], p[1] - 1)))}; d.update(dict.fromkeys(skin_, n)); left -= skin_
+    return d
 def wound(px, q, P):
-    """a piece works loose, is gone, and the hole shines like an oven's door, cools from its rim and shuts"""
+    """a piece works loose, is gone, and there he is open like an oven: a ragged hole, white far in, sky and blue to its rim, its upper edge in shade. it cools from the rim inward, the stone grows in after it and shuts"""
     if q.lv < 2: return
     for at, where, *_, size in FALLS[q.lv]:
         if where == 'back': continue
-        age = (q.t - at + 14) % LOOP - 14; x, y = seat(q, P, where); r = {2: 2.4, 3: 3.4}[size]
-        if age > 50: continue
-        r *= 1 - .75 * ease(age, 16, 50)
-        for a in range(-5, 6):
-            for b in range(-5, 6):
-                p = round(x) + a, round(y) + b; d = max(abs(a + .3 * b), abs(b * 1.15 - .2 * a), abs(a * .8 + b * .8)) / r
-                if d > 1.3 or p not in px: continue
-                if age < 0: c = None if age < -12 or not .85 < d or px[p] == 'k' else 'G' if age > -6 else 'H'
-                elif d > 1: c = 'k' if q.coat in ('black', 'violet') and (b < 0 or a < 0) else 'n' if q.coat not in ('black', 'violet') and age < 36 else None
-                else: v = 1.35 * (1 - age / 60) - .62 * d ** 2 - .16 * (b < 0) + .1 * (noise(a, b, size) - .5); c = 'F' if v > .74 else 'G' if v > .42 else 'H' if v > .16 else 'D'
-                if c: px[p] = dict(F='W', G='y', H='b', D='n').get(c, c) if q.coat not in ('black', 'violet') else c
+        age = (q.t - at + 8) % LOOP - 8; x, y = seat(q, P, where); x, y = round(x), round(y)
+        if age > 54: continue
+        dark = q.coat in ('black', 'violet'); k = {2: .8, 3: 1.2}[size]; free_ = lambda p: p in px and p not in q.flame
+        o = {p for p in poly([(x + a * k, y + b * k) for a, b in DOOR[where]]) if free_(p)}; d = depths(o)
+        if age < 0:                                                      # the light finds the way round the piece that will go
+            for (a, b), n in d.items():
+                if n == 1 and px[a, b] != 'k' and (a - x) * (1 if q.side else -1) + 5 < (age + 9) * 1.5: px[a, b] = ('y' if age > -4 else 'b') if dark else ('b' if age > -4 else 'n')
+            continue
+        shut_ = {2: 3.4, 3: 4.4}[size] * ease(age, 16, 54); cool = 1.6 * ease(age, 3, 34); beat_ = .3 * math.sin(2 * math.pi * q.t * 4 / LOOP); left = {p for p, n in d.items() if n + .9 * soft(*p, 4) - .45 > shut_}
+        for a, b in left:
+            v = d[a, b] - .35 * shut_ - cool + beat_ + .22 * (b - y) / k + 1.1 * (soft(a * 1.4, b * 1.4, size) - .5); px[a, b] = 'k' if (a, b - 1) not in left and d[a, b] < 2 else 'W' if v > 2.1 else 'y' if v > .95 else 'b' if v > -.7 else 'n'
+        for a, b in left:
+            for e in ((a - 1, b), (a, b - 1), (a + 1, b), (a, b + 1)):
+                if e not in left and free_(e) and px[e] != 'k': px[e] = 'k' if e[1] < b or e[0] < a else ('b' if age < 24 and dark else 'k' if dark else 'n')
 def light(q, x, y, v, part):
     """at rest snow is only in the fire and in a wound, the cracks stay blue; awake all of it burns"""
     if q.glow < .4: v = min(v, .8)
+    frame(q)
+    if part == 'flame': q.flame.add((x, y))
     return dict(F='W', G='y', H='b', D='n')[ember(v)] if part == 'flame' else dict(F='W', G='W', H='y', D='y')[ember(v)] if part in ('vein', 'rim') and q.coat not in ('black', 'violet') else ember(v)
 def hide(q, x, y, c, part):
     """the fire over him lights his upper edges"""
@@ -149,7 +181,8 @@ def lining(q, x, y, u, v, c, far):
     t = q.t / LOOP; e = 1.02 - k * (.27 + .07 * math.sin(2 * math.pi * (v * 3 + 2 * t)) + .06 * math.sin(2 * math.pi * (v * 7 - 3 * t) + 2)); hot = q.coat in ('black', 'violet')
     return c if u < e - .05 else 'n' if u < e and hot else 'y' if u < e + .07 else 'b'
 def after(px, q, P):
-    wound(px, q, P); q.fire = o = mane(q, P, px); w = wings(q, P)
+    frame(q); wound(px, q, P); q.fire = o = mane(q, P, px); w = wings(q, P)
+    e = low(q, P); px.update({p: TONE[k] for p, k in e.items() if p not in q.flame})
     for p, k in w.items(): o[p] = max(o.get(p, 0), k)
     if q.lv > 0:                                                         # its roots eat into his edge
         top = {}

@@ -1,5 +1,5 @@
 """shroud_l3: The Night Lining. his cloak has no inside: it is a hole, and through it stands the night, one sky for both wings, still on the screen while the cloak moves over it; a thin red hem. and the hole leaks: a star falls out of it now and then and goes out in the grass
-1 the hour after sunset, purple, a few stars; 2 night, the pale band begins; 3 the whole sky: the band from wing to wing, and a shooting star that crosses the window, leaves it over the hem and falls into the world"""
+at rest the folded cloak stands open in one or two wide wedges (WEDGE), the night with its stars in them. 1 the hour after sunset, purple, a few stars; 2 night, the pale band begins; 3 the whole sky: the band from wing to wing, and a shooting star that crosses the window, leaves it over the hem and falls into the world"""
 from night import *
 import head as head_
 PALE = 'white', 'pink', 'red'
@@ -14,7 +14,7 @@ def dot(x, y, big):
 # x, y on the screen from his feet; its size at rest; the frame it flares at (None: never)
 STARS = {
  True: [(-34, -61, 1, 48), (-24, -56, 0, None), (-39, -53, 0, None), (-31, -48, 1, 51), (-16, -58, 1, None), (-24, -38, 1, 54), (-36, -40, 0, None), (-13, -46, 0, None), (-30, -30, 1, 57), (-12, -30, 0, None), (-18, -23, 1, 60), (-39, -46, 1, 63), (-20, -48, 0, None),
-        (-22, -12, 1, 76), (-15, -8, 1, 6), (-19, -4, 0, None), (-9, -14, 0, None), (-8, -6, 1, 27), (1, -10, 0, 16), (5, -15, 1, 88)],
+        (-22, -12, 1, 76), (-15, -8, 1, 6), (-19, -4, 0, None), (-9, -14, 0, None), (-8, -6, 1, 27), (1, -10, 0, 16), (5, -15, 1, 83)],
  False: [(-38, -57, 1, 48), (-31, -48, 1, 51), (-41, -45, 0, None), (-25, -54, 0, None), (-35, -36, 0, None), (-25, -33, 1, 54), (38, -53, 1, 63), (30, -44, 1, 57), (40, -41, 0, None), (34, -33, 1, 60), (25, -50, 0, None), (24, -28, 0, None), (-16, -34, 0, None), (16, -36, 1, None),
          (-16, -14, 1, 14), (-14, -5, 0, None), (-9, -10, 1, 27), (14, -13, 0, None), (16, -6, 1, 6), (9, -8, 1, 78), (11, -17, 0, None)]}
 WAY = {True: ((-11, -60), (-41, -44), (-55, 0)), False: ((-22, -52), (-45, -46), (-52, 3))}      # the shooting star: in the window, over the hem, the grass
@@ -49,14 +49,29 @@ def sky(q):
         return 'p' if abs(d) < 1.1 or a > (.6 if q.side else .48) else 'n'
     SKY.clear(); SKY[key] = at; return at
 SKY = {}
+WEDGE = {True: {1: ((.62, .24, .3),), 2: ((.32, .15, .34), (.74, .2, .24)), 3: ((.3, .16, .3), (.74, .21, .16))}, False: {1: ((.55, .3, .3),), 2: ((.55, .3, .25),), 3: ((.55, .33, .2),)}}      # where the folded cloak stands open: u at the hem, half its width in u, how far up; few and wide, or the night is noise
+def parted(p, q):
+    """0 to 1 across an opening of the folded cloak, None beside it; the second value is how far the next edge is, in u"""
+    if p.far: return None
+    for at_, w, up in WEDGE[q.side][q.lv]:
+        k = (p.v - up) / (1 - up)
+        if k <= 0: continue
+        h = w * k ** .6 * (1 + 3 * p.open); z = p.u - at_ - .05 * (1 - k)
+        if abs(z) < h: return (z + h) / (2 * h)
+        if h <= abs(z) < h + .05: return 'edge'
+    return None
 def cloth(p, q):
     lapel = p.d == 9 and p.u == 0 and p.light == 0 and p.wide == 3
     if lapel: return 'r' if p.c == 'w' else sky(q)(p.sx, p.sy)
-    rest = p.open < .3; deep = {1: 7, 2: 11, 3: 16}[q.lv]; half_ = min(.55, max(.3, 1.7 / max(p.wide, 1)) * (1.35 if q.coat in PALE else 1))
-    night_ = p.inside or rest and p.wide > 2 and p.d < deep * (1 - abs(p.light - .68) / half_)
+    rest = p.open < .3
     if p.d < 1 and (rest or p.inside): return 'r' if p.light < .75 and not p.far else 'w'
-    if night_: q.__dict__.setdefault('night', set()).add((p.x, p.y)); return sky(q)(p.sx, p.sy)
-    return 'C' if rest and p.c == 'B' and q.coat in ('black', 'violet') and p.v > .3 else p.c
+    if rest and not (p.wide == 4 and p.panel == 0 and p.d == round(p.d)):
+        k = parted(p, q)
+        if k is None: return p.c if p.c in 'ABCD' else 'C'
+        if k == 'edge': return 'A' if p.u < .5 else 'B'
+        q.__dict__.setdefault('night', set()).add((p.x, p.y)); return sky(q)(p.sx, p.sy)
+    if p.inside: q.__dict__.setdefault('night', set()).add((p.x, p.y)); return sky(q)(p.sx, p.sy)
+    return p.c
 def hide(x, y, c, part, q): return 'k' if part == 'finger' and q.coat in ('black', 'violet') and c != 'A' else c
 def eye(q): return dict(E='p', S='W', V='k') if q.coat in PALE else head_.EYE
 def after(px, q, P):
@@ -66,7 +81,7 @@ def after(px, q, P):
         if f is None: continue
         n = flare(q, f); y += up
         if y - up < -21: x, y = round(x * SCALE[q.lv]), round((y - up) * SCALE[q.lv]) + up
-        if n > 1 and (x, y) in getattr(q, 'night', ()): px.update({(x + a, y + b): c for (a, b), c in dot(0, 0, 2).items() if (x + a, y + b) in q.mass and px.get((x + a, y + b)) != 'k'})
+        if n > 1 and (x, y) in getattr(q, 'night', ()): px.update({(x + a, y + b): c for (a, b), c in dot(0, 0, 2).items() if (x + a, y + b) in q.night and px.get((x + a, y + b)) != 'k'})
 def drop(put, q, at_, x, up, vx, vu, seed=0):
     """a star out in the world: it falls, hops once, lies in the grass, flares and goes out"""
     age = (q.t - at_) % LOOP
@@ -81,7 +96,7 @@ def over(put, q):
     lv = q.lv
     if lv == 1: return
     m = 1 if q.side else -1
-    drop(put, q, 84, {2: -15, 3: -20}[lv] if q.side else {2: 13, 3: 17}[lv], {2: 5, 3: 3}[lv], -.45 * m, 1.1)
+    drop(put, q, 84, {2: -15, 3: -20}[lv] if q.side else {2: 13, 3: 17}[lv], {2: 5, 3: 3}[lv], -.8 * m, 1.1)
     if lv > 2: drop(put, q, 12, -10 if q.side else -17, 3, -.5, 1.)
     if lv > 2 and LEAVES <= q.t < 86:
         t = q.t

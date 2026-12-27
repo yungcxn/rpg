@@ -52,6 +52,7 @@ const BootFire = @import("system/player/BootFire.zig");
 const Rise = @import("system/player/Rise.zig");
 const SystemFormWolfChange = @import("system/form/wolf/Change.zig");
 const CyborgChange = @import("system/form/cyborg/Change.zig");
+const Exhaust = @import("system/form/cyborg/Exhaust.zig");
 const Word = @import("system/form/wolf/Word.zig");
 const Lurch = @import("system/form/zombie/Lurch.zig");
 const Crows = @import("system/form/zombie/Crows.zig");
@@ -164,6 +165,7 @@ boots: BootFire = .{},
 rise: Rise = .{},
 change: SystemFormWolfChange = .{},
 cyborg_change: CyborgChange = .{},
+exhaust: Exhaust = .{},
 word: Word = .{},
 lurch: Lurch = .{},
 crows: Crows = .{},
@@ -313,6 +315,7 @@ pub fn respawn(self: *Game) void {
     self.boots.reset();
     self.change.reset();
     self.cyborg_change.reset();
+    self.exhaust.reset();
     self.lurch.reset();
     self.crows.reset();
     self.sounds.insert(.respawn);
@@ -678,6 +681,7 @@ fn step_weapons(self: *Game) void {
     self.rise.step(scene);
     self.change.step(scene);
     self.cyborg_change.step(scene);
+    self.exhaust.step(scene);
     self.lurch.step(scene, &self.runs.knocks);
     self.crows.step(scene);
     fight_shot.step(scene);
