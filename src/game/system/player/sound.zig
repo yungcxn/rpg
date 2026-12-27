@@ -58,7 +58,9 @@ pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     const pitch: i8 = @intCast(std.math.clamp(cue.pitch + off, -127, 127));
     const gain: u8 = @intCast(@as(u16, cue.gain) * scale / Mixer.full);
     if (gain > 0) {
-        const sound = cue.own orelse human.steps.get(ground)[foot];
+        const runs = scene.player.mode == .run;
+        const own = if (cue.feet) |feet| feet[@intFromBool(runs)][foot] else cue.own;
+        const sound = own orelse human.steps.get(ground)[foot];
         scene.put(sound, gain, pan, pitch);
     }
     const low = @as(i16, foot) * foot_b_pitch;

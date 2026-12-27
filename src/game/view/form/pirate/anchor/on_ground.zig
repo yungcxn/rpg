@@ -167,6 +167,7 @@ fn lying(pen: anytype, mark: *const Breaks, age: u32) void {
 }
 
 fn shades(seen: *const Sighting, pen: anytype) void {
+    if (seen.dips() > 0) return;
     const own = &seen.anchor.iron;
     var rope: Rope = undefined;
     const roped = chained.rope_of(seen, &rope);

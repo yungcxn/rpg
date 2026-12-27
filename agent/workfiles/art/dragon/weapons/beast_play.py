@@ -7,7 +7,7 @@ def calm(me, w, n=10): me.c.go(me.settle(n)); home(w)
 def two(me, w, F, big=1.):
     """the second: up on the far side, high back across, and its body comes after it, low"""
     c = me.c; L = me.level; big *= HEAD[L - 1]; grab(w); strip.tap('light'); P = smooth(TWO['way'], 3); c.go(me.play(Key(dict(hip=(-4, 1), chest=(-6, -2), head=(-9, -7), wing=.8, tail=-.9, mane=.4, hot=1.6), 7, -3, 'both')))
-    yield from to(w, [(16, -62), (4, -58), (-6, -50), (-8, -40), (-2, -33), (6, -28), (13, -22), (17, -15)], 7, 'both', jaw=.3, look=-24, r=(3.6, 4.8, 6.2)[L - 1], size=big * .9); w.y0 = me.y + 14
+    yield from to(w, [(16, -62), (4, -58), (-6, -50), (-8, -40), (-2, -33), (6, -28), (13, -22), (17, -15)], 7, 'both', arch=True, jaw=.3, look=-24, r=(3.6, 4.8, 6.2)[L - 1], size=big * .9); w.y0 = me.y + 14
     c.go(me.play(Key(dict(hip=(3, 1), chest=(6, 5), head=(9, 9), grin=1, wing=-.7, tail=.9, mane=.9, hot=2, fn=(5, 2)), 3, 7, 'snap'), Key(dict(hip=(2, 1), chest=(5, 4), head=(6, 9), grin=1, wing=-.3, tail=.6, hot=2), 6)))
     mm = types_(me.x + 7, me.y, me.f, L); S = Smear(w, onto(mm, P), (7.5, 13, 16)[L - 1], 100, me.f); S.thin = L == 1; low = [(x * .92, y + 17) for x, y in P]; S2 = Smear(w, onto(mm, low), (6, 9, 11)[L - 1], 76, me.f); S2.thin = L == 1; d1, d2 = set(), set()
     def reach(u, D, vx, vy, n=4):
@@ -20,7 +20,6 @@ def two(me, w, F, big=1.):
     c.jolt = 4; S.stop(); w.y0 = me.y + 22
     for i, u in enumerate((.42, .8, 1.)): S2.at = S2.P.long * u; yield from to(w, bend(M_(me), P, 1 - .02 * i, 18 - 5 * i), 1, 'line', look=60 - 6 * i); reach(u, d2, .5, 1.)
     S2.stop(); Trail(c, ground(mm, P, TWO['h'], .3), L, w.kind, 40.); yield
-def M_(me): m = mouth(me); return np.array(((m[0] - me.x) * me.f, m[1] - me.y))
 def steer(p, keys, n, v=3.2, turn=7.5, late=5, a=0.):
     """the way it goes by the stick alone: keys (frame, dx, dy); it answers late and turns slowly. -> px of the view, degrees"""
     P, A = [np.array(p, float)], [a]
@@ -35,7 +34,7 @@ def hold(me, w, F, keys, H=9, n=None, fells=False, stay=0, says=''):       # sta
     q_ = n; n += stay; P, A = steer((me.x + 26 * me.f, me.y - H), keys, n, a=0. if me.f > 0 else 180.); snap = -9; P = P[:q_ + 1]; A = A[:q_ + 1]; Trail(c, [(x, y + H) for x, y in P[3:]], L, w.kind, 3.2, 40, n + 58, 5.); last = {}; fire = {}
     for i in range(1, n + 1):
         for q in keys: q[0] == i - 1 and strip.stick(*q[1:])
-        m = mouth(me); z_ = min(i, q_); W = Way([m] + P[:z_ + 1]); a = A[z_]; k = np.linspace(0, 1, 14); w.T = np.array([W.at(W.long * (1 - u))[:2] for u in k]) + np.column_stack((k * 0, 1.8 * np.sin(k * 9 - c.t * .5) * np.sin(np.pi * k)))
+        w.held = c.t; m = mouth(me); z_ = min(i, q_); W = Way([m] + P[:z_ + 1]); a = A[z_]; k = np.linspace(0, 1, 14); w.T = np.array([W.at(W.long * (1 - u))[:2] for u in k]) + np.column_stack((k * 0, 1.8 * np.sin(k * 9 - c.t * .5) * np.sin(np.pi * k)))
         w.look = a; w.up = 1 if math.cos(math.radians(a)) > -.1 else -1; w.body = w.up; w.jaw = .35 + .3 * abs(math.sin(i * .22)); w.rows = np.append(w.T[:-1, 1] + H, me.y + 1)
         for f in F:
             d = min(math.hypot(f.x - x, (f.y - y - H) * 1.5) for x, y in P[max(0, z_ - 30):z_ + 1] + [P[z_] + (14 * math.cos(math.radians(a)), 11 * math.sin(math.radians(a)))])
@@ -46,7 +45,7 @@ def hold(me, w, F, keys, H=9, n=None, fells=False, stay=0, says=''):       # sta
         if c.t - snap < 4: w.jaw = .06
         yield
     strip.let('light'); strip.stick(); strip.say(says); poly = [tuple(q) for q in w.T]; inn = [f for f in F if not f.hidden and (inside([(x, y + H) for x, y in poly], np.array([[f.x]]), np.array([[f.y]]))[0, 0] or c.t - last.get(f, -99) < 18)]; A0 = w.T.copy(); m = mouth(me); H_ = A0[0] * .72 + m * .28
-    c.go(me.play(Key(dict(hip=(-6, 3), chest=(-9, 2), head=(-12, -2), grin=1, wing=.9, tail=-.8, mane=1, hot=2, fn=(3, 0)), 5, -5, 'both'), Key(dict(hip=(-5, 3), chest=(-7, 2), head=(-9, 0), wing=.6, tail=-.5, hot=2), 8))); w.jaw = .05; w.tied = lambda: mouth(me) - (4 * me.f, 0)
+    c.go(me.play(Key(dict(hip=(-6, 3), chest=(-9, 2), head=(-12, -2), grin=1, wing=.9, tail=-.8, mane=1, hot=2, fn=(3, 0)), 5, -5, 'both'), Key(dict(hip=(-5, 3), chest=(-7, 2), head=(-9, 0), wing=.6, tail=-.5, hot=2), 8))); w.jaw = .05; w.tied = lambda: mouth(me)
     k = np.linspace(0, 1, 14)[:, None]; C = A0[:10].mean(0); R0 = w.rows; r0 = w.r; m0 = m; tie = np.clip((k - .55) / .45, 0, 1) ** 1.6
     for i, u in enumerate((.84, .64, .46, .34, .28)):    # tight: the loop goes shut round them like a noose, its end in his jaw all the way
         B = C + (A0 - C) * (u, u * .9 + .1); w.T = B * (1 - tie) + (A0 + mouth(me) - m0) * tie; w.r = r0 * (1 + .06 * (i + 1)); w.rows = np.append(np.maximum(w.T[:-1, 1] + H, me.y + 2), me.y + 1)
@@ -111,7 +110,7 @@ def falls_(e): yield from wait(3); e.wreck(1.9, 8)
 def flight(me, w, F):
     """the tapped heavy: weight back, it is let go, swells as it flies, and 90 px ahead, always there, a great head opens and shuts"""
     c = me.c; L = me.level; grab(w); strip.tap('heavy'); c.go(me.play(Key(dict(hip=(-6, 4), chest=(-10, 6), head=(-14, 7), wing=1, tail=.9, mane=.3, hot=2), 8, -6, 'both')))
-    yield from to(w, [(-16, -46), (-27, -42), (-28, -32), (-16, -29), (-3, -34), (8, -38), (15, -30), (17, -16)], 8, 'both', jaw=.1, look=-8, r=(4.6, 6., 7.2)[L - 1], size=(.9, 1.1, 1.25)[L - 1]); z = (1.6, 2.0, 2.3)[L - 1]
+    yield from to(w, [(-16, -46), (-27, -42), (-28, -32), (-16, -29), (-3, -34), (8, -38), (15, -30), (17, -16)], 8, 'both', arch=True, jaw=.1, look=-8, r=(4.6, 6., 7.2)[L - 1], size=(.9, 1.1, 1.25)[L - 1]); z = (1.6, 2.0, 2.3)[L - 1]
     x, y = me.x + 14 * me.f, me.y; c.go(me.play(Key(dict(hip=(5, -2), chest=(10, 2), head=(16, 3), grin=1, wing=-1, tail=-.7, mane=1, hot=2, fn=(7, 3), ff=(4, 2)), 3, 12, 'snap'), Key(dict(hip=(4, 1), chest=(9, 5), head=(13, 8), grin=1, wing=-.7, tail=-.4, mane=.8, hot=2), 14)))
     at = lambda q, up: (x + me.f * q, y - up); R = [(-22, 36), (-4, 42), (18, 38), (40, 30), (90 - 10 * z, 16 * z - 1)]; W = Way(smooth([at(*q) for q in R], 6)); w.y0 = y + 6; S = Smear(w, W.P, (10, 13, 16)[L - 1] * 1.1, 84, -me.f)
     for i, u in enumerate((.42, .74, 1.)):

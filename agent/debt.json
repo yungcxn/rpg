@@ -38,8 +38,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 15:20",
-      "secs": 69.713985484,
+      "at": "2026-12-28 00:03",
+      "secs": 99.865538855,
       "budget": 30,
       "cmd": "zig run agent/tool/decl.zig",
       "note": ""
@@ -116,6 +116,27 @@
       "secs": 110.475,
       "budget": 90,
       "cmd": "zig build test",
+      "note": ""
+    },
+    {
+      "at": "2026-12-28 00:01",
+      "secs": 825.499774547,
+      "budget": 90,
+      "cmd": "zig build install test",
+      "note": ""
+    },
+    {
+      "at": "2026-12-28 00:01",
+      "secs": 105.705235252,
+      "budget": 60,
+      "cmd": "zig run agent/tool/release.zig",
+      "note": ""
+    },
+    {
+      "at": "2026-12-28 00:01",
+      "secs": 214.169627606,
+      "budget": 90,
+      "cmd": "zig run agent/tool/hot.zig",
       "note": ""
     }
   ]

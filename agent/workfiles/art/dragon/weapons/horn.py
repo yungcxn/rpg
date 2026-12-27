@@ -1,27 +1,17 @@
-"""the Frost Antlers, round 4 (chapter 8): rime.py with three new sides. nothing of them stands ahead of his eye, none is bigger than rime's b (scratch horn/measure.py). front, back and play are rime's"""
+"""the Frost Antlers, round 4 (chapter 8): rime.py with a new side, edge, his pick. nothing of it stands ahead of his eye. front, back and play are rime's"""
 import rime_horn
 from rime_horn import SIDE, SET
 SIDE['edge'] = {
     1: [[(0, 0, 1.6), (-3, -6, 1.4), (-5, -12, 1.1), (-9, -19, .5)], [(-2, -4, 1), (0, -9, .8), (0, -14, .5)], [(-4, -9, 1), (-9, -11, .8), (-12, -16, .5)]],
     2: [[(0, 0, 2), (-4, -9, 1.7), (-8, -19, 1.2), (-14, -30, .5)], [(-2, -4, 1.3), (3, -10, 1), (3, -19, .5)], [(-5, -10, 1.1), (-14, -12, .9), (-20, -19, .5)], [(-7, -16, 1), (-3, -23, .8), (-5, -31, .5)], [(-10, -22, .9), (-17, -24, .7), (-22, -29, .5)]],
     3: [[(0, 0, 2.4), (-5, -10, 2), (-10, -23, 1.5), (-19, -37, .5)], [(-2, -5, 1.5), (3, -12, 1.1), (3, -23, .5)], [(-6, -12, 1.3), (-16, -15, 1), (-23, -24, .5)], [(-8, -18, 1.3), (-3, -26, 1), (-6, -38, .5)], [(-3, -6, 1.1), (-13, -6, .8), (-20, -11, .5)], [(-12, -27, 1), (-21, -29, .8), (-27, -35, .5)], [(-3, -26, .8), (3, -30, .7), (4, -35, .5)]]}
-SIDE['neck'] = {
-    1: [[(0, 0, 1.6), (-6, -5, 1.4), (-13, -6, 1), (-18, -11, .5)], [(-3, -3, 1), (-3, -8, .8), (0, -13, .5)], [(-8, -6, 1), (-10, -11, .8), (-9, -16, .5)]],
-    2: [[(0, 0, 2), (-8, -7, 1.7), (-18, -9, 1.3), (-26, -13, .9), (-27, -21, .5)], [(-3, -3, 1.4), (-3, -10, 1), (0, -17, .5)], [(-9, -7, 1.3), (-12, -15, 1), (-10, -23, .5)], [(-16, -9, 1.1), (-19, -15, .9), (-18, -21, .5)], [(-6, -5, 1), (-7, -10, .8), (-5, -15, .5)]],
-    3: [[(0, 0, 2.4), (-10, -9, 2.1), (-21, -12, 1.6), (-31, -17, 1.1), (-33, -28, .5)], [(-3, -3, 1.7), (-3, -13, 1.2), (1, -23, .5)], [(-9, -8, 1.6), (-12, -19, 1.2), (-9, -31, .5)], [(-16, -11, 1.4), (-20, -20, 1.1), (-18, -30, .5)], [(-6, -6, 1.1), (-8, -12, .8), (-6, -17, .5)], [(-23, -13, 1.2), (-27, -20, .9), (-26, -27, .5)], [(-12, -19, 1), (-16, -24, .8), (-16, -30, .5)]]}
-SIDE['lyre'] = {
-    1: [[(0, 0, 1.6), (-6, -4, 1.4), (-9, -10, 1.1), (-7, -16, .8), (-11, -21, .5)], [(-3, -2, 1), (-1, -7, .8), (-2, -12, .5)], [(-8, -8, 1), (-14, -9, .8), (-18, -14, .5)]],
-    2: [[(0, 0, 2), (-9, -5, 1.7), (-14, -13, 1.4), (-11, -22, 1), (-16, -31, .5)], [(-3, -2, 1.3), (1, -9, 1), (-1, -17, .5)], [(-11, -8, 1.1), (-20, -9, .9), (-26, -15, .5)], [(-13, -16, 1), (-21, -20, .8), (-26, -27, .5)], [(-12, -20, .9), (-5, -25, .7), (-5, -32, .5)]],
-    3: [[(0, 0, 2.4), (-10, -5, 2.1), (-17, -14, 1.7), (-14, -26, 1.2), (-19, -38, .5)], [(-3, -2, 1.5), (1, -11, 1.1), (-2, -21, .5)], [(-13, -8, 1.4), (-23, -9, 1), (-31, -16, .5)], [(-17, -15, 1.2), (-26, -20, .9), (-32, -29, .5)], [(-15, -23, 1.1), (-6, -28, .8), (-6, -38, .5)], [(-15, -29, 1), (-23, -32, .8), (-28, -39, .5)], [(-6, -28, .8), (-1, -30, .7), (1, -35, .5)]]}
-SET['edge'] = dict(near=(-5, 1), far=(2, -3), turn=-7, coat=.42, thin=.72)
-SET['neck'] = dict(near=(-5, 1), far=(0, -4), turn=7, coat=.6, thin=.72)
-SET['lyre'] = dict(near=(-5, 1), far=(2, -3), turn=-8, coat=.42, thin=.72)
+SET['edge'] = dict(near=(-3, 2), far=(2, -1), turn=-7, coat=.42, thin=.72)
 NOD = 8.
 def lean(s):                                         # a low head alone lays them no further ahead than a nod: they come down with the blow (smearing), stay down till he lifts his head, never in the crouch before it
-    full = s.tilt + 4.5 * max(-2, s.me.live()['head'][1]); s.down = getattr(s.me, 'smearing', False) or getattr(s, 'down', False) and full > NOD; return full if s.down else min(full, NOD)
+    m = s.me.live(); full = s.tilt + 4.5 * max(-2, m['head'][1]) + 1.5 * m['nod']; s.down = getattr(s.me, 'smearing', False) or getattr(s, 'down', False) and full > NOD; return full if s.down else min(full, NOD)
 rime_horn.Rime.lean = lean
 import rime, frost_levels, frost_play
 from rime_play import played
-PICK = 'lyre'; SETS = ('edge', 'neck', 'lyre')
+PICK = 'edge'; SETS = ('edge',)
 SCENES = {**{f'arms_{k}': rime.arms(k) for k in SETS}, **{f'grow_{k}': rime.grow(k) for k in SETS}, **{n: played({**frost_levels.LEVELLED, **frost_play.PLAYS}['a_' + n], PICK) for n in ('light', 'heavy', 'big', 'fight')}}
 LEVELS = dict(big=(2,), fight=(3,))

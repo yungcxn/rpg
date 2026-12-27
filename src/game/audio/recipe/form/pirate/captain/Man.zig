@@ -16,18 +16,22 @@ const most_sections = 48;
 const shape_every = 32;
 // each section of the tube swallows a little
 const flesh_loss = 0.9972;
-// he shouts: the jaw is torn down, the front of the mouth stands wider
-const jaw: f32 = 1.175;
 
 // m from the folds to the lips
 length: f32,
 hz: f32,
 // how slowly he says it
-slow: f32,
+slow: f32 = 1,
 // 0 a clear voice, 1 a throat raw from rum and salt
 rasp: f32,
+// 0 speaks, 1 nothing but breath
+whisper: f32 = 0,
+// water in the throat
+wet: f32 = 0,
+// 0 mutters, 1 gives all he has
+effort: f32 = 1,
 // no two mouths say an a alike
-accent: f32,
+accent: f32 = 0,
 seed: u32,
 
 pub fn shouts(man: Man, gpa: std.mem.Allocator, cry: cries.Cry) error{OutOfMemory}!signal.Samples {
@@ -50,24 +54,30 @@ pub fn shouts(man: Man, gpa: std.mem.Allocator, cry: cries.Cry) error{OutOfMemor
     var spoken: f32 = 0;
     var wander: f32 = 0;
     var rolling: f32 = 0;
+    var bubble: f32 = 0;
 
     for (0..out.len * over) |step| {
         const now = @as(f32, @floatFromInt(step)) / rate;
         if (step % shape_every == 0) {
             says.follow(&man, cry.phone_at(now / man.slow), now > whole);
-            shape(areas[0..count], &says.phone.mouth);
+            // a shout tears the jaw down: the front of the mouth stands wider
+            shape(areas[0..count], &says.phone.mouth, 1 + 0.35 * (man.effort - 0.5));
         }
         wander += (signal.white(&rng) - wander) * 0.0006;
         const line = cry.pitch_at(now / whole) * (1 + 4 * wander);
-        const beat = folds.next(man.hz * line, man.rasp);
+        const beat = folds.next(man.hz * line, man.effort, man.rasp);
         const rush = airy.next(signal.white(&rng), 1500, 0.5);
-        // the throats picked by ear left one draw out here
-        _ = rng.next();
-        const air = says.phone.air * (0.8 + 2.4 * man.rasp);
+        if (signal.chance(&rng) < man.wet * 34 / @as(f32, rate)) {
+            bubble = 0.5 + 0.5 * signal.chance(&rng);
+        }
+        bubble *= 0.99965;
+        const drowned = 1 - @min(1, 1.5 * bubble) * man.wet;
+        const air = says.phone.air * (0.8 + 2.4 * man.rasp) + man.whisper * 0.9;
+        const sings = says.phone.voiced * (1 - man.whisper) * drowned;
         // torn edges never meet clean: the shut itself is rough
         const frayed = 1 + 2.6 * man.rasp * torn.next(signal.white(&rng), 2600, 0.5).low;
-        const source = beat.push * frayed * says.phone.voiced +
-            (rush.band + 0.4 * rush.high) * air * (0.22 + 0.9 * beat.flow * says.phone.voiced);
+        const source = beat.push * frayed * sings + (rush.band + 0.4 * rush.high) * air *
+            (0.22 + 0.9 * beat.flow * says.phone.voiced) * drowned;
         rolling += (24 + 4 * signal.white(&rng)) / rate;
         const tongue = 1 - says.phone.roll * (0.5 - 0.5 * signal.sine(rolling));
 
@@ -95,7 +105,7 @@ pub fn shouts(man: Man, gpa: std.mem.Allocator, cry: cries.Cry) error{OutOfMemor
     }
     signal.no_offset(out);
     signal.level(out, 1);
-    const drive = 1 + 1.6 * man.rasp;
+    const drive = 1 + 1.6 * man.effort * man.rasp;
     for (out) |*sample| sample.* = std.math.tanh(sample.* * drive) / std.math.tanh(drive);
     signal.ends(out, 0.003, 0.02);
     return out;
@@ -128,7 +138,7 @@ fn gone_after(seconds: f32) f32 {
 }
 
 // the few widths of a mouth over every section of the tube
-fn shape(areas: []f32, mouth: *const cries.Mouth) void {
+fn shape(areas: []f32, mouth: *const cries.Mouth, jaw: f32) void {
     const last: f32 = @floatFromInt(areas.len - 1);
     for (areas, 0..) |*area, i| {
         const x = @as(f32, @floatFromInt(i)) / last * (cries.knots - 1);

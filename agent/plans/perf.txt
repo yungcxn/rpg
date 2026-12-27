@@ -1,0 +1,146 @@
+plan perf: the full scan and refactor of the code (job perf-refactor), ordered by the user
+2026-12-28. Not a list of single fixes ("fixing something with vsync") but three rounds over the
+whole code base: a tag, b fix, c look again. It starts once the morphs, the card perks and the hud
+and ui redo are done, and after the weapon overhaul, blood, class rules, impacts, swim, the parked
+mobs, the death screen and generic features, so that nothing big is written behind its back.
+
+the user's order: "we introduced a lot of code with the new world and the new morphs, whereas much
+code can be x. obviously non-performant y. shares algorithms or logic that is already done by other
+weapons/morphs/world-logic/whatnot so the code can be shared and used rather than used in dupes and
+z. may introduce complexity that is negotiable and which would need discussion with me since
+changing them could change certain mechanics that i may or may not need." And the aim: "enhance
+performance and stutter and be truly data-oriented", "fully cleaned up and made fully performant".
+Agents are his wish for all three rounds (it stands above the rule that agents are never the
+standard); what each gets: playbooks/agent-brief.txt.
+
+size on 2026-12-28 (kb of zig, tests apart): engine 780, game 10900 with view 2000, system 2500, art
+2700, audio 1400, fight 570, overworld 310; test files 1860; tool 560, agent/tool 2500. An agent
+reads about 400 kb and still has room to think: about 27 for the game once, before engine and tools.
+Tables and sound recipes are read by their pattern, not line by line. Say the number of agents to
+the user before a round starts, and run them in waves, so that a wrong brief costs one wave.
+
+A. ROUND a, THE SCAN: every finding is a FIXME in the code, nothing is fixed yet
+
+A1 before the first agent (perf-scan-prep, the session alone, quiet machine)
+- the numbers to beat: perf.zig on every scene in test/perf, fast and debug: p50, p99, worst frame,
+  page faults, gpu a pass, worst audio block. A scene for each morph, weapon and part of the land
+  that has none. The commit id of this moment is written here: round c compares against it.
+- known on the way in, look at these first (from the old job perf-frames):
+  combat_full failed its last check from before 817f18a2 (5 particles, wants over 10), passed at
+  d0551015: find what stopped its splashes before the number is touched; time it with the pirate's
+  gun and anchor as well.
+  since 12-23: queue max 0.02 to 1.1 ms (the wide land), page faults 0 to 16 a run, debug field_noon
+  0.08 to 0.25 ms (a guess: the grown state is copied by value), fast 0.018 to 0.021. Old numbers:
+  git show ed3b0814.
+  record p50 6.4 to 8.5 us in every fast scene: one run a side, so an ab first.
+  window frames that miss vsync (wait 27 ms, submit 25 ms at load 4 to 9): a window alone, no build
+  beside it, tells the game's share from the machine's.
+  the vampire's sets: worst scene frame 0.27 ms, what is left is px maths (f64, dither); his levels
+  2 and 3 are wider: coat 3 is the case to time.
+  cyborg-raises-cost, a light that raises on the real gpu, if cyborg-form has not answered it.
+- the tools' own reports as lists for the agents: dupes, dead --report, hot --list, pointers, decl.
+- the map: src, tool, test and agent/tool cut into areas an agent can hold, each file in one area.
+- pre-knowledge in every brief: kb/perf.txt (method, levers, and the three lists of FIXMEs that were
+  dropped and why: none of them comes back without a profile), kb/design/code.txt, rules.txt
+  performance, design and tests, and the list of helpers that exist (Layer, Ground, the packs).
+
+A2 what the agents look for. One agent reads an area once with all lenses; one more agent without an
+area only compares areas with each other (lens y), from the dupes report and the names of functions.
+x, plainly slow (perf-scan-slow): work redone that did not change, work nobody sees (off screen, by
+  day, asleep), per screen px what is constant per art px, a walk over all where the live ones are
+  known, a walk inside a walk, f64, sqrt, sin, divides and memcpy in a loop, wide structs by value,
+  something computed each tick that is known at comptime, anything that allocates, faults or logs
+  after load, a sort where the order hardly changes.
+y, the same thing twice (perf-scan-shared): code that a weapon, morph, mob or part of the world has
+  already: smears, trails, ropes and chains, ground marks and water, shade, throws and carried foes,
+  shots and arcs, swarms and companions, body change scores, levels, packing, sound layers. The tag
+  names every copy, the best of them, what differs, and whether that difference is wanted. Also: one
+  Target type for what can be struck (fight/hit.zig has one) and for what can be used, never built.
+z, complexity that can be talked about (perf-scan-complex): rules, states and special cases that
+  cost much code or time for something a player hardly notices. Never changed by an agent: a
+  mechanic may hang on it that the user wants or does not need. The tag says what the player sees of
+  it, what it costs in lines and time, what falls away if it goes, and the simpler rule in its
+  place.
+more, the session's own (perf-scan-data):
+- data by its loops: hot and cold fields apart, struct of arrays where many live, smallest ints,
+  indices not pointers, a dense live prefix. Sizes of Game, Player, Mobs, Shots before and after.
+- stutter: the worst frame and p99 count more than the median: first use of a sound, a body or a
+  menu, uploads, a ring's change, a crowd entering, the land's edge while running fast.
+- leftovers of the last sessions: about 300 lines say stand in; old ways left beside new ones (three
+  packers beside the body store, the sheet's bodies: steps of round b, body-store-own and -sheet,
+  which also end the shortage of room on the sheet), code of looks that were not picked, dead decls.
+- small known ones, from the old job code-health: the hint cold_ring no item can reach any more
+  (Game.zig, ui/hint.zig, ui/text, view/ui/hud.zig); sheet cells 16,42 and 17,42, the old spark bolt
+  (look first whether they are still free); floats left undefined and compared by value
+  (entity/Shots.zig pos, dir and the rest: NaN garbage failed expectEqual(twin, g) once): fill them
+  or compare bytes; dead.zig does not see a container field that is set and never read.
+- the pad's poll: Platform.zig has its FIXME (glfw 3.4 reads one event a read, a guess of 10 to 30
+  us a tick). Timing it needs a pad plugged in: ask the user for one evening with it. If it shows,
+  an evdev reader is his call.
+- tests: too slow, proving little, saying the same as another; logic without any (round b, B3).
+- readability: files past 1000 lines, tangled functions, names that lie, comments that restate code.
+
+A3 how a FIXME is written, so that an agent who never saw the scan can fix it. As many lines as it
+takes, the first is found by grep:
+  // FIXME slow: what is wrong here, in one plain sentence
+  // cost: how often it runs and what it costs (measured, or "a guess")
+  // fix: what to do instead, step by step where it is not plain
+  // also: every other file and line that belongs to it
+  // holds: the test or golden that guards the behaviour, or "none, write one first"
+  // size: small, medium, large; and what must not change
+The word after FIXME is slow, shared, complex, data, stutter, stale or test. Only comments are
+written in round a, so tests and goldens stay as they are: a full gate proves that.
+The session reads every tag cold, throws out what kb/perf.txt has dropped before, joins the double
+ones and counts them by word and area.
+
+A4 the talk (perf-scan-talk): every complex tag goes to the user in rounds of Q and A, a mechanic at
+a time, as he sees it in play: keep, simplify or drop, the recommendation first, with what each
+saves. His answer is written at the tag and in kb/design. Nothing marked complex is touched before
+that.
+
+B. ROUND b, THE FIX: agents fix the FIXMEs and leave better code behind
+
+- order: shared first (perf-fix-shared), because the slow parts then have one place to be fixed;
+  then slow, data and stutter by area (perf-fix-slow); the complex ones as answered; tests along the
+  way.
+- each file has one owner at a time; the shared helpers are written by the session or by one agent
+  before the others start; the session reads every diff cold, runs the gate, edits shared files.
+- the brief carries what the scan learned: kb/perf.txt levers, the glossary, the picked helper of
+  each shared family, what is decided, and the sentence "the picture and the feel stay as they are":
+  goldens stay byte for byte unless a tag says otherwise; no golden is blessed by an agent.
+- cleaner, not only faster: full names, straight control flow, one concern a file, big files split,
+  no comment that restates code. The FIXME goes with its fix. One that cannot be done or brings
+  nothing is not left standing: its reason goes to kb/perf.txt, dropped.
+- a claim of speed is measured (perf ab, kb/perf.txt method); a gain inside the noise is kept only
+  when the code got simpler by it.
+
+tests (perf-fix-tests), adjusted with the code they hold:
+- missing ones added: zig tests beside the part; lean where the input has no bound (playbooks/
+  verify.txt): the adpcm decoder staying in i16 at every step is argued in a comment only so far.
+- those that prove little or overlap are cut; each cut names what still covers the behaviour.
+- a debug test over about 5 s fails the full gate, so a slow one cannot hide for a day again (a bag
+  walk of 665 s did). agent/drafts/time_tests.py times a binary's tests one by one; as a zig tool.
+- looked for since 12-06, never checked: whether getting hurt (Game.hurt; health.zig has its proof),
+  talking and the weather need a walk or a proof of their own.
+- the bag walk's key leaves out Inventory.shelf and rack, so placements may go unwalked: a smaller
+  key that still covers one place per kept item.
+- the mob walk (test/walk/mob.zig covers) has eleven columns marked not proven (quiet, herd, aim,
+  face, bend, flood, walked, bump, held, target_drift, target_was): key each, or show that the logic
+  never tells it apart.
+
+C. ROUND c, THE SECOND LOOK
+
+- perf-rescan: agents again, on what changed since the commit of A1. Never whole diffs: git diff
+  --stat for the map, then grep over the added lines (git diff -U0) for what matters: FIXME, TODO,
+  stand in, f64, sqrt, @divFloor, @memcpy, else => over an enum, undefined, wide structs by value,
+  names that exist twice; then only those hunks with their function. The tool reports run again, set
+  beside those of A1. They ask: what did a fix break or leave half done, which caller still goes the
+  old way, which helper has one caller only, what did round a not see at all?
+- perf-rescan-done: what they find is fixed by the session. Then all scenes on a quiet machine
+  beside A1, fast and debug, worst frame and p99 first; a window run beside the offscreen one; the
+  full gate; the numbers into kb/perf.txt; no FIXME left but those the user wants kept; this plan
+  goes.
+
+merged into this plan 2026-12-28, their jobs are gone: perf-frames, code-health, test-speed,
+mob-walk-columns, pad-poll-cost. None of them needs a job of its own: each is a known suspect or a
+line of a round above.

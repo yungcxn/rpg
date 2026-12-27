@@ -454,7 +454,7 @@ def pose(q):
 def rig(q):
     r = BARE_RIG(q)
     if not getattr(q, 'cloaked', False): return r
-    return going.moved(q, set_right(q, r)) if moving(q) else set_right(q, r)
+    r = going.moved(q, set_right(q, r)) if moving(q) else set_right(q, r); f = getattr(q, 'bent', None); f and f(r); return r
 def set_right(q, r):
     late = pose(q)['late']
     if not q.side:                                                     # on the way up the elbow stays out at the side, it does not fold in before the throat
@@ -470,24 +470,27 @@ def set_right(q, r):
 arms.pose, arms.rig = pose, rig                                        # every version asks arms itself: they all get his own bones; the other dragons keep theirs
 def wyvern(px, q, P):
     true = q.open; q.open = q.m['open'] if moving(q) else pose(q)['late']; stand(px, q, P); q.open = true
+def cue(q, name, px, P, r):
+    """what a weapon draws into him between his parts (weapons/him.py): back tail body wing crest head"""
+    f = getattr(q, 'cue', None); f and f(name, px, P, r)
 def stand(px, q, P):
     if getattr(q, 'back', False): return behind.stand(px, q, P)
-    r = rig(q); lv = q.lv; put = lambda part, o: lay(px, hide(q, part, o)); T = 'ABCD'; q.edge = {}; u = ease(q.open, .1, .5); r.tail = [(v[0] * (1. if q.side else {1: 1, 2: .9, 3: .88}[lv]), *v[1:]) for j, v in enumerate(r.tail)]; P.tail = r.tail[-1][:2]; P.hip = r.trunk[0][:2]; P.breast = r.trunk[-1][:2]
+    r = rig(q); cue(q, 'back', px, P, r); lv = q.lv; put = lambda part, o: lay(px, hide(q, part, o)); T = 'ABCD'; q.edge = {}; u = ease(q.open, .1, .5); r.tail = [(v[0] * (1. if q.side else {1: 1, 2: .9, 3: .88}[lv]), *v[1:]) for j, v in enumerate(r.tail)]; P.tail = r.tail[-1][:2]; P.hip = r.trunk[0][:2]; P.breast = r.trunk[-1][:2]
     P.back = [v[:2] for v in crv([(x, y - w) for x, y, w in r.trunk], 6)][::-1] if q.side else [(0, r.trunk[0][1])]
     if q.side:
-        sleeve(px, q, r, r.far, True, P); g = {}; (going.trailing if flat_out(q) else arms.leg)(g, q, *r.legs[0]); px.update(hide(q, 'leg', g)); put('tail', sol(r.tail, T)); put('trunk', sol(r.trunk, T, (.3, -.3, -.7))); g = {}; (going.trailing if flat_out(q) else arms.leg)(g, q, *r.legs[1]); px.update(hide(q, 'leg', g)); N = sol(r.neck, T, (.3, -.45, -.8))
+        sleeve(px, q, r, r.far, True, P); g = {}; (going.trailing if flat_out(q) else arms.leg)(g, q, *r.legs[0]); px.update(hide(q, 'leg', g)); put('tail', sol(r.tail, T)); cue(q, 'tail', px, P, r); put('trunk', sol(r.trunk, T, (.3, -.3, -.7))); g = {}; (going.trailing if flat_out(q) else arms.leg)(g, q, *r.legs[1]); px.update(hide(q, 'leg', g)); N = sol(r.neck, T, (.3, -.45, -.8))
         if q.open > .3: sleeve(px, q, r, r.near, False, P)            # open, neck and ear lie before the arm
-        put('neck', N); px.update(throat(q, N))
+        put('neck', N); px.update(throat(q, N)); cue(q, 'body', px, P, r)
         if q.open <= .3: sleeve(px, q, r, r.near, False, P)
-        lapel(px, q); his_head(px, q, *r.head, r.up, r.jaw, P, 1)
+        lapel(px, q); cue(q, 'wing', px, P, r); his_head(px, q, *r.head, r.up, r.jaw, P, 1); cue(q, 'head', px, P, r)
         return
-    put('tail', sol(r.tail, T))
+    put('tail', sol(r.tail, T)); cue(q, 'tail', px, P, r)
     if q.open > .3: sleeve(px, q, r, r.far, True, P); sleeve(px, q, r, r.near, False, P)
     if q.open <= .3: under_arm(px, q, UNDER[lv], 1, q.b); under_arm(px, q, UNDER[lv], -1, q.b)
     for hip, (x, y), far, kn in r.legs: z = 1 - .3 * (1 - q.open); put('leg', sol([(x * z, y - 1.5 - 1.5 * (1 - q.open), 1.5), (kn[0] * z, kn[1], 2.1 * z), (hip[0] * z, hip[1], 3 * z)], 'CCDD' if q.open < .5 else 'BCCD')); q.open > .5 and lv > 1 and px.update({(round(x) + i, round(y)): 'y' for i in (-1, 1)})
-    top = r.trunk[0][1]; put('trunk', belly([(x, y, w * SLIM[lv]) for x, y, w in r.trunk[::-1] + r.neck], r.trunk[0][2] * SLIM[lv], top, q))
+    top = r.trunk[0][1]; put('trunk', belly([(x, y, w * SLIM[lv]) for x, y, w in r.trunk[::-1] + r.neck], r.trunk[0][2] * SLIM[lv], top, q)); cue(q, 'body', px, P, r)
     if q.open <= .3: sleeve(px, q, r, r.far, True, P); sleeve(px, q, r, r.near, False, P)
-    his_head(px, q, r.head[0], r.head[1] + round({1: 1, 2: 3, 3: 4}[lv] * (1 - q.open)), r.up, r.jaw, P)
+    r.top = r.head[1] + round({1: 1, 2: 3, 3: 4}[lv] * (1 - q.open)); cue(q, 'wing', px, P, r); cue(q, 'crest', px, P, r); his_head(px, q, r.head[0], r.top, r.up, r.jaw, P); cue(q, 'head', px, P, r)
 def lift(q): return arms.lift(q) if q.w else 0
 def lick(o, x, y, deg, ln, r, t, seed):
     """one torn tongue of his blue fire, three tones, from its root on"""

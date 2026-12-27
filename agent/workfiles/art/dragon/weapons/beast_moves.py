@@ -32,14 +32,15 @@ def born(me, w, n=9):                               # a new one, not before the 
 Worm.gone = 0
 def ready(w):
     while w.back or not w.on: yield
-def mouth(me): x, y, up = me.at('corner'); return np.array((x + 4. * me.f, y - up - 1))
+def mouth(me): x, y, up = me.at('maw'); return np.array((x + 0., y - up))
+def M_(me): m = mouth(me); return np.array(((m[0] - me.x) * me.f, m[1] - me.y))     # from his feet
 def turnto(a, b, u): d = (b - a + 180) % 360 - 180; return a + d * u
-def to(w, K, n, how='both', lag=.35, **v):
-    """its points go to K, from his feet, facing right, head first, the last is always his mouth; what is farther from the head goes first. v: jaw look r size gape"""
+def to(w, K, n, how='both', lag=.35, arch=False, **v):
+    """its points go to K, from his feet, facing right, head first, the last is always his mouth; what is farther from the head goes first. v: jaw look r size gape. arch: wound up over his crown it first leaves the jaws, a hand ahead, then goes up: never through his head"""
     me = w.me; A = w.T.copy(); B = np.array(K, float) * (me.f, 1); a = {k: getattr(w, k) for k in v}; v = dict(v)
     if 'look' in v and me.f < 0: v['look'] = 180 - v['look']
     for i in range(n):
-        u = (i + 1) / n; m = mouth(me); T = B + (me.x, me.y); T[-1] = m; U = np.array([EASE[how](max(0, min(1, u * (1 + lag) - lag * (1 - j / (len(T) - 1))))) if n > 1 else 1. for j in range(len(T))])[:, None]; w.T = A * (1 - U) + T * U; w.T[-1] = m; e = EASE[how](u)
+        w.held = me.c.t; u = (i + 1) / n; m = mouth(me); T = B + (me.x, me.y); T[-1] = m; arch and T.__setitem__(slice(-4, -1), m + np.array([(1., -19), (9., -12), (8., -2)]) * (me.f, 1)); U = np.array([EASE[how](max(0, min(1, u * (1 + lag) - lag * (1 - j / (len(T) - 1))))) if n > 1 else 1. for j in range(len(T))])[:, None]; w.T = A * (1 - U) + T * U; w.T[-1] = m; e = EASE[how](u)
         for k, b in v.items(): setattr(w, k, turnto(a[k], b, e) if k == 'look' else lerp(a[k], b, e))
         if u > .45: w.up = me.f; w.body = 1
         yield
@@ -59,8 +60,12 @@ class Smear:
     def __init__(s, w, P, wide, span, side=-1, comb=1.15): s.side = side; s.comb = comb; s.w, s.P, s.wide, s.span = w, Way(P), wide, span; s.at = 0.; s.age = -1; s.thin = False; w.c.each.append(s.draw)
     def draw(s, sc, t):
         if s.at < 6 or s.age > 5: return
-        a = s.at; b = max(0, a - s.span * (1 - .12 * max(0, s.age))); m = max(3, int((a - b) / 4)); W = Way([s.P.at(a - (a - b) * i / m)[:2] for i in range(m + 1)]); o = slab(W, t, s.wide, s.span, s.w.kind, max(0, s.age), side=s.side, comb=s.comb, thin=s.thin); lay(sc, o, s.w.y0 or s.w.me.y, s.w.z - .3)
+        a = s.at; b = max(s.ahead(), a - s.span * (1 - .12 * max(0, s.age)))
+        if a - b < 6: return
+        m = max(3, int((a - b) / 4)); W = Way([s.P.at(a - (a - b) * i / m)[:2] for i in range(m + 1)]); o = slab(W, t, s.wide, s.span, s.w.kind, max(0, s.age), side=s.side, comb=s.comb, thin=s.thin); lay(sc, o, s.w.y0 or s.w.me.y, s.w.z - .3)
         if s.age >= 0: s.age += 1
+    def ahead(s):                                   # it begins where the way has come past his jaws: nothing of it lies on his neck
+        me = s.w.me; m = (mouth(me)[0] - me.x) * me.f - 5; F = (s.P.P[:, 0] - me.x) * me.f >= m; return float(s.P.S[int(F.argmax())]) if F.any() else 0.
     def stop(s): s.age = 0
 class Trail:
     """where it went the grass burns in its bend, from the beginning to the end, and lies black after. P: ground px of the view. a splinters of burnt bone stay stuck in it, b its smoke lies on it, c it burns high, all of it blown the way of the blow"""
@@ -112,33 +117,33 @@ def bend(m, P, u, slack):                           # his mouth to the head: the
 HEAD = (.78, 1., 1.1)                               # its head in the light, by level
 def one(me, w, F, big=.98):
     """the first blow: weight back, it folds down beside him, low across, held, and the ring of it burns"""
-    c = me.c; big *= (.98, *HEAD[1:])[me.level - 1]; M = np.array((17., -14.)); grab(w); strip.tap('light'); P = smooth(ONE['way'], 3); c.go(me.play(Key(dict(hip=(-3, 2), chest=(-5, 5), head=(-7, 9), wing=.5, tail=.6, mane=.3, hot=1.6), 8, -4, 'both')))
-    yield from to(w, bend(M, P, .02, 0)[:1] + [(-9, 4), (2, 6), (10, 4), (15, -1), (18, -6), (18, -11), (17, -14)], 8, 'both', jaw=.35, look=-14, r=(3.6, 4.8, 6.2)[me.level - 1], size=big * .86); w.y0 = me.y + 12
+    c = me.c; big *= (.98, *HEAD[1:])[me.level - 1]; grab(w); strip.tap('light'); P = smooth(ONE['way'], 3); c.go(me.play(Key(dict(hip=(-3, 2), chest=(-5, 5), head=(-7, 9), wing=.5, tail=.6, mane=.3, hot=1.6), 8, -4, 'both')))
+    yield from to(w, bend(M_(me), P, .02, 0)[:1] + [(-9, 4), (2, 6), (10, 4), (15, -1), (18, -6), (18, -11), (17, -14)], 8, 'both', jaw=.35, look=-14, r=(3.6, 4.8, 6.2)[me.level - 1], size=big * .86); w.y0 = me.y + 12
     c.go(me.play(Key(dict(hip=(3, 0), chest=(6, 2), head=(8, 1), grin=1, wing=-.5, tail=-.6, mane=.8, hot=2, fn=(5, 2)), 3, 9, 'snap'), Key(dict(hip=(2, 1), chest=(5, 1), head=(8, -3), grin=1, wing=-.3, tail=-.5, hot=2), 4)))
     x = me.x + 9; mm = types_(x, me.y, me.f, me.level); S = Smear(w, onto(mm, P), (7, 13, 16)[me.level - 1], 96, -me.f); S.thin = me.level == 1; L_ = S.P.long; hitn = set(); w.ribbon = False
     for i, u in enumerate((.34, .72, 1.)):
-        S.at = L_ * u; T = bend(M, P, u, 14); w.size = big; j = int(u * (len(P) - 1)); d = np.array(P[j]) - np.array(P[max(0, j - 2)]); yield from to(w, T, 1, 'line', jaw=1. if i < 2 else .8, look=(-4, -10, -20)[i], gape=.35)
+        S.at = L_ * u; T = bend(M_(me), P, u, 14); w.size = big; j = int(u * (len(P) - 1)); d = np.array(P[j]) - np.array(P[max(0, j - 2)]); yield from to(w, T, 1, 'line', jaw=1. if i < 2 else .8, look=(-4, -10, -20)[i], gape=.35)
         for f in F:
             g = min(range(len(P)), key=lambda q: math.hypot(mm.x + mm.f * P[q][0] - f.x, (mm.y + P[q][1] + ONE['h'] - f.y) * 1.5)); 
             if f not in hitn and g <= j + 2 and math.hypot(mm.x + mm.f * P[g][0] - f.x, (mm.y + P[g][1] + ONE['h'] - f.y) * 1.5) < 22: hitn.add(f); f.hit(1.5 * me.f, -1.2, 0, 26); c.lit(f.x, f.y, 20, 4)
         if i == 0: Trail(c, ground(mm, P, ONE['h'], .18), me.level, w.kind, 34.)
     c.jolt = 4; S.stop(); w.jaw = .12
-    for i in range(4): w.gape = -.2; yield from to(w, bend(M, P, 1 - .015 * i, 10), 1, 'line')
+    for i in range(4): w.gape = -.2; yield from to(w, bend(M_(me), P, 1 - .015 * i, 10), 1, 'line')
 def types_(x, y, f, L): return gait.types.SimpleNamespace(x=x, y=y, f=f, level=L)
 def three(me, w, F, big=1.1):
     """the third: it coils back over his neck and goes straight out, its whole length, through all"""
     c = me.c; L = me.level; big *= HEAD[L - 1]; strip.tap('light'); c.go(me.play(Key(dict(hip=(-5, 4), chest=(-9, 6), head=(-13, 8), wing=.9, tail=.8, mane=.3, hot=1.8), 9, -6, 'both')))
-    yield from to(w, [(-14, -44), (-24, -40), (-25, -31), (-14, -29), (-2, -34), (8, -38), (15, -30), (17, -16)], 9, 'both', jaw=.05, look=-6, r=(3.8, 5, 6.4)[L - 1], size=big * .84, gape=0.)
+    yield from to(w, [(-14, -44), (-24, -40), (-25, -31), (-14, -29), (-2, -34), (8, -38), (15, -30), (17, -16)], 9, 'both', arch=True, jaw=.05, look=-6, r=(3.8, 5, 6.4)[L - 1], size=big * .84, gape=0.)
     w.gape = .4; w.ribbon = False; yield; x = me.x + 14; mm = types_(x, me.y, me.f, L); P = smooth(THREE['way'][:-1] + [(THREE['far'][L - 1], -11)], 5); S = Smear(w, onto(mm, P), (10, 14, 17)[L - 1], 100, -me.f, .5); w.comb = .34; w.y0 = me.y + 6; done_ = set()
     c.go(me.play(Key(dict(hip=(5, -2), chest=(10, 1), head=(15, 1), grin=1, wing=-.9, tail=-.6, mane=1, hot=2, fn=(6, 3), ff=(4, 2)), 3, 14, 'snap'), Key(dict(hip=(4, 0), chest=(9, 2), head=(14, 3), grin=1, wing=-.7, tail=-.4, mane=.8, hot=2), 6)))
     for i, u in enumerate((.58, .86, 1.)):
-        S.at = S.P.long * u; H = P[int(u * (len(P) - 1))]; m = np.array((31., -13.)); w.size = big * (1 + .06 * i); w.r = (4.4, 5.8, 7.4)[L - 1]; yield from to(w, [tuple(np.array(H) * (1 - k) + m * k + (0, -3 * math.sin(math.pi * 2 * k))) for k in (j / (N - 1) for j in range(N))], 1, 'line', jaw=1., look=10 if i == 0 else 0)
+        S.at = S.P.long * u; H = P[int(u * (len(P) - 1))]; m = M_(me); w.size = big * (1 + .06 * i); w.r = (4.4, 5.8, 7.4)[L - 1]; yield from to(w, [tuple(np.array(H) * (1 - k) + m * k + (0, -3 * math.sin(math.pi * 2 * k))) for k in (j / (N - 1) for j in range(N))], 1, 'line', jaw=1., look=10 if i == 0 else 0)
         for f in F:
             if f not in done_ and 0 < (f.x - mm.x) * mm.f < H[0] + 20 and abs(f.y - mm.y) < 16: done_.add(f); f.hit(2.6 * me.f, 0, 0 if f.big else 1.2, 30); c.lit(f.x, f.y, 22, 4)
         w.comb = (.34, .5, .8)[i]
         if i == 1: Trail(c, [(mm.x + mm.f * a, me.y + 2 + 1.5 * math.sin(a * .12)) for a in range(30, 106 + 10 * (L == 3), 6)], L, w.kind, 40.)
     c.jolt = 6; S.stop(); w.jaw = .08
-    for i in range(4): yield from to(w, [tuple(np.array(H) * (1 - k) + (31, -13 * 1.) * np.array(k) + (0, -3 * math.sin(math.pi * 2 * k + i * .6))) for k in (j / (N - 1) for j in range(N))], 1, 'line')
+    for i in range(4): yield from to(w, [tuple(np.array(H) * (1 - k) + M_(me) * k + (0, -3 * math.sin(math.pi * 2 * k + i * .6))) for k in (j / (N - 1) for j in range(N))], 1, 'line')
 def pose(kind):
     def fn(L):
         """the first and the third blow: one is in each way, one beside it"""

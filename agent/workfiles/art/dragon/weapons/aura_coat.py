@@ -19,7 +19,7 @@ def coat(foe, n, lv=1):
             px = dict(c.px)
             for (x, y), v in c.px.items():
                 m = noise2(x // 2, y // 2, 21)
-                if v not in 'kW' and m > .22 + a / 110: px[x, y] = 'r' if a < 26 and m < .4 + a / 110 else 'w' if m < .8 else 'k'
+                if v not in 'kW' and m > .22 + a / 110: px[x, y] = 'b' if a < 26 and m < .4 + a / 110 else 'w' if m < .8 else 'k'
             c = Cell(px, c.glow)
         foe.wore += (count(foe) - foe.wore) * .3; k = foe.wore
         if k < .1: return c

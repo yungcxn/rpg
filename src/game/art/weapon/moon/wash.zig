@@ -3,7 +3,7 @@
 const std = @import("std");
 const Color = @import("palette").Color;
 const SheetStrip = @import("engine:sheet/Strip.zig");
-const grain = @import("../grain.zig");
+const grain = @import("../../base/grain.zig");
 const foam = @import("foam.zig");
 const Water = @import("Water.zig");
 

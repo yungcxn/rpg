@@ -138,6 +138,7 @@ test "gun: a mark that lies flat takes no layer among what stands" {
     const seen: view_form_pirate_gun.Seen = .{
         .sorted = &sorted,
         .layer = &layer,
+        .game = &game,
         .gun = &game.runs.gun,
         .player = &game.player,
         .ground = .of(&game, .{ 0, 0 }),

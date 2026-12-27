@@ -91,7 +91,7 @@ pub fn begin(seen: *const Glimpse) RowPen {
 
 /// a clean layer that goes with him between two ticks
 pub fn begin_on_him(seen: *const Glimpse) RowPen {
-    hand.begin_off(seen.layer, seen.cam, seen.off);
+    hand.begin_held(seen.layer, seen.cam, seen.off, seen.game);
     return .{ .layer = seen.layer };
 }
 

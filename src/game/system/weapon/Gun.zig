@@ -40,7 +40,7 @@ const fight_form_pirate_gun = @import("../../fight/form/pirate/gun.zig");
 const barrel = @import("../../art/form/pirate/gun/barrel.zig");
 const muzzle = @import("../../art/form/pirate/gun/muzzle.zig");
 const outburst = @import("../../art/form/pirate/gun/outburst.zig");
-const crown = @import("../../art/form/pirate/gun/crown.zig");
+const gun_crown = @import("../../art/form/pirate/gun/crown.zig");
 const furrow = @import("../../art/form/pirate/gun/furrow.zig");
 const input_control = @import("../../input/control.zig");
 const Player = @import("../../Player.zig");
@@ -540,7 +540,7 @@ fn stamps(self: *Gun, context: Context, ticks: u32) void {
     const breech = InHands.breech(player);
     if (ticks == Stamp.lands) {
         const wide: f32 = 26 + 6 * @as(f32, @floatFromInt(gain + 1));
-        self.tears_up(scene, breech, crown.stamp[gain]);
+        self.tears_up(scene, breech, gun_crown.stamp[gain]);
         const before_him = [2]f32{ look[0] * breech_px, look[1] * breech_px };
         _ = self.strikes(context, .round(before_him, wide, 14), .{
             .harm = harm.stamp[gain],
@@ -865,7 +865,7 @@ fn rides(self: *Gun, scene: Scene, ticks: u32) void {
     const gain = scene.player.gain;
     const feet = feet_of(scene.player);
     if (ticks == Ride.bites) {
-        self.tears_up(scene, feet, crown.mount[gain]);
+        self.tears_up(scene, feet, gun_crown.mount[gain]);
         self.stand = .{ .at = feet, .level = level_of(scene), .bit = scene.tick };
     }
     const opened = Ride.stage_at(ticks, gain);
@@ -918,17 +918,17 @@ fn goes_off(self: *Gun, context: Context) void {
 }
 
 // earth thrown up and the hole it leaves; at the third level it burns round it
-fn tears_up(self: *Gun, scene: Scene, at: [2]f32, blow: crown.Blow) void {
+fn tears_up(self: *Gun, scene: Scene, at: [2]f32, blow: gun_crown.Blow) void {
     self.leaves(scene, .{
         .kind = .crown,
         .at = at,
         .level = level_of(scene),
         .size = @floatCast(blow.size),
     });
-    if (blow.hot) self.lights(scene, &crown.stamp_fires(.{ at[0], at[1] }, blow));
+    if (blow.hot) self.lights(scene, &gun_crown.stamp_fires(.{ at[0], at[1] }, blow));
 }
 
-fn lights(self: *Gun, scene: Scene, fires: []const crown.Fire) void {
+fn lights(self: *Gun, scene: Scene, fires: []const gun_crown.Fire) void {
     for (fires) |fire| _ = self.marks.leave(scene.tick, fire.wait * 2, .{
         .kind = .burning,
         .at = .{ @floatCast(fire.at[0]), @floatCast(fire.at[1]) },

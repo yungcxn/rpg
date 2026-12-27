@@ -46,7 +46,7 @@ def forks(P, n, seed, long):                        # at most three side branche
 def hot(px, P, w, end=1.):                          # a white core in an orange rim, no dark line: thin where it comes from, strong where it strikes
     core = taper(P, lambda u: w * (.15 + .95 * u ** 1.6) * end)
     for (x, y) in core:
-        for q in ((x + 1, y), (x, y + 1), (x - 1, y), (x, y - 1))[:4 if w > .45 else 2]: px.setdefault(q, 'o')
+        for q in ((x + 1, y), (x, y + 1), (x - 1, y), (x, y - 1))[:4 if w > .45 else 2]: px.setdefault(q, 'b')
     px.update({q: 'W' for q in core})
 def bolt(a, b, seed, w=1., lv=2, age=2, life=8, nf=3, amp=None, via=()):
     """one bolt a to b on the picture at its age: thin wires for one frame, two frames full, each another way, then pieces that cool; a long one comes back once, thinner"""
@@ -205,23 +205,20 @@ class Stage(arena.Stage):                           # the kit's; what he throws 
             B = []; g = min(1, .45 + k / 7)
             for i in range(3): b = da.Blob(x - way * (size * .55 * i - 3 + k * .25), y, up + size * (.42 - .08 * i) + k * .22 * (i + 1) * .6, 1, kind='fix'); b.rx, b.ry, b.k, b.fix = size * (.95, .7, .5)[i] * g, size * (.55, .42, .3)[i] * g, 1 - 1.25 * max(0, k / life - .35), max(0, .9 - k / life * 1.3); B.append(b)
             w, _ = da.mass(B, t + seed * 31, lv); w and sc.put(Cell(w, True), 0, y, lift=y, shadow=False, z=z)
-        s.each.append(d)
+        s.each.append(own(d))
 # his weapon
 SPREAD = {1: (3, .84, .46, 10.5), 2: (4, .84, .3, 11), 3: (5, .8, .22, 12)}       # blades, first and last place on the neck and back, px long
-def mane_(old):
-    def fn(px, q, C, mane, a, b, n, long, tone, at):
-        me = getattr(q, 'me', None)
-        if n != 4 or not hasattr(me, 'blades'): return old(px, q, C, mane, a, b, n, long, tone, at)
-        L = q.lv; N, b0, b1, ln = SPREAD[L]; m = len(C) - 1; me.tips = []
-        for j in range(N)[::-1]:
-            i = R(m * lerp(b0, b1, j / (N - 1))); x, y, r = C[i]; x0, y0, _ = C[max(0, i - 4)]; x1, y1, _ = C[min(m, i + 4)]; back = math.atan2(y0 - y1, x0 - x1); u = me.blades[j]; k = max(0, u); live = .06 * math.sin(me.c.t * .9 + j * 2) * k
-            turn = back + .12 + k * (1.5 - .06 * j) + live; l = ln * (.72 + .62 * k) * (.82, 1, 1.05, .95, .8)[j]; x, y = x - math.sin(back) * (r - 2.2), y + math.cos(back) * (r - 2.2); tip = (x + math.cos(turn) * l, y + math.sin(turn) * l); me.tips.append((j, tip[0] * red.K[0], tip[1] * red.K[1]))
-            if L > 1 and j % 2: v = turn + .5 * (.4 + k); lay(px, red.leaf((x - 1, y), (x + math.cos(v) * l * .72, y + math.sin(v) * l * .72), 3.6, -.6, 'rwk', (.2, -.6)))
-            lay(px, red.leaf((x, y), tip, 6 - .4 * k, -1 + k, tone, at))
-            if k > .6 and me.lit[j] > 0:
-                g = me.lit[j]; s = (lerp(x, tip[0], 1 - .5 * g), lerp(y, tip[1], 1 - .5 * g)); px.update(red.recolour(red.leaf(s, tip, 3.4, 0, 'aab', (.1, -2)), a='s', b='o')); px.update({(R(lerp(s[0], tip[0], v) * red.K[0]), R(lerp(s[1], tip[1], v) * red.K[1])): 'W' for v in (.6, .75, .9, 1)})
-    return fn
-red.mane_side = mane_(red.mane_side)
+HAIR = 'uuw'                                        # the blades are locks of his hair; what is charged of them is snow and sky
+def lock(px, a, tip, k, lit, wide=6.):
+    lay(px, red.leaf(a, tip, wide - .4 * k, -1 + k, HAIR, (.2, -.6)))
+    if k > .6 and lit > 0: s = lerp(a[0], tip[0], 1 - .5 * lit), lerp(a[1], tip[1], 1 - .5 * lit); px.update(red.recolour(red.leaf(s, tip, 3.4, 0, 'aab', (.1, -2)), a='y', b='b')); px.update({(R(lerp(s[0], tip[0], v)), R(lerp(s[1], tip[1], v))): 'W' for v in (.6, .75, .9, 1)})
+def mane_side(px, q, p):
+    """the blades stand in a row from his nape down over the cloak: how many are lit is how much he carries; spent they lie back"""
+    if not q.side: return
+    me = q.me; N, _, _, ln = SPREAD[me.level]; ln *= him.Z[me.body]; me.tips = []; x0, x1 = p.neck[1][0] - 5 * him.Z[me.body], p.trunk[0][0] - 2 * him.Z[me.body]; top = {}
+    for x, y in px: top[x] = min(top.get(x, 0), y)
+    for j in range(N)[::-1]:
+        x = lerp(x0, x1, j / (N - 1)); y = min(top.get(R(x) + d, 0) for d in (-1, 0, 1)) + 3; k = max(0, me.blades[j]); turn = -3.0 + k * (1.15 - .06 * j) + .06 * math.sin(me.c.t * .9 + j * 2) * k; l = ln * (.72 + .5 * k) * (.82, 1, 1.05, .95, .8)[j]; tip = (x + math.cos(turn) * l, y + math.sin(turn) * l); me.tips.append((j, *tip)); lock(px, (x, y), tip, k, me.lit[j])
 HORN = {1: ([[(0, 0, 2), (-5, -4, 1.7), (-7, -10, .4)]], [[(2.5, -1, 1.7), (1, -6, 1.3), (-1, -11, .4)]]),       # near, far: side branches first, the horn itself last; kinked like a bolt from 2 on
         2: ([[(-7, -4, 1.4), (-13, -5, .4)], [(0, 0, 2.1), (-7, -4, 1.9), (-5, -9, 1.5), (-13, -17, .4)]], [[(3, -1, 1.8), (-1, -6, 1.5), (2, -11, 1.3), (-4, -19, .4)]]),
         3: ([[(-7, -4, 1.6), (-14, -3, .4)], [(-7, -11, 1.5), (-14, -12, .4)], [(0, 0, 2.3), (-7, -4, 2), (-5, -10, 1.8), (-13, -15, 1.3), (-14, -22, .4)]], [[(6, -9, 1.4), (12, -12, .3)], [(3, -1, 2), (2, -6, 1.7), (7, -11, 1.5), (3, -17, 1.1), (6, -23, .4)]])}
@@ -246,14 +243,14 @@ def horns_side(px, q, p):
         if me.horned[i] > .05: B = horn_rows(me, i, b); draw_horn(px, me, B, i == 1); me.ht[i] = [(x * red.K[0], y * red.K[1]) for x, y, _ in B[-1]]
         else: x, y = b[0] + 2.5 * i, b[1] - i; lay(px, {(R(x * red.K[0]) + u, R(y * red.K[1]) + v): ('W' if me.c.t % 14 < 4 else 'o') if v == -2 else 'u' for u, v in ((-1, 0), (0, 0), (1, 0), (-1, -1), (0, -1), (0, -2))})
 def crest(px, q, p):
-    me = q.me; hx, hy = R(getattr(p, 'turn', 0)), R(p.head) - q.h; me.ht = {}; me.tips = []; N, _, _, ln = SPREAD[me.level]; W_ = (0, -5, 5, -9, 9)[:N]
-    for j in range(N)[::-1]: x = W_[j]; k = me.blades[j]; l = ln * (.5 + .55 * k) * (1, .9, .9, .7, .7)[j]; tip = (hx + x * (1.1 + .35 * k), hy + 2 - l); lay(px, red.leaf((hx + x * .6, hy + 5), tip, 5 - k, 0, 'rwk', (0, -.75))); me.tips.append((j, tip[0] * red.K[0], tip[1] * red.K[1])); k > .6 and me.lit[j] > 0 and px.update(red.recolour(red.leaf((lerp(hx + x * .6, tip[0], .5), lerp(hy + 5, tip[1], .5)), tip, 2.6, 0, 'aab', (.1, -2)), a='s', b='W'))
+    me = q.me; hx, hy = R(getattr(p, 'turn', 0)), R(p.head); me.ht = {}; me.tips = []; N, _, _, ln = SPREAD[me.level]; W_ = (0, -5, 5, -9, 9)[:N]
+    for j in range(N)[::-1]: x = W_[j]; k = me.blades[j]; l = ln * (.5 + .55 * k) * (1, .9, .9, .7, .7)[j]; tip = (hx + x * (1.1 + .35 * k), hy + 2 - l); lock(px, (hx + x * .6, hy + 5), tip, k, me.lit[j], 5.); me.tips.append((j, *tip))
     for i, s in ((0, -1), (1, 1)):
         if me.horned[i] > .05: B = horn_rows(me, i, (hx + 4 * s, hy + 2), s); draw_horn(px, me, B, s > 0); me.ht[i] = [(x * red.K[0], y * red.K[1]) for x, y, _ in B[-1]]
 def behind(me):                                     # from behind: the lit blades stand along his spine
     if me.dir != 'up': return
     px = {}; p = me.p; N, _, _, ln = SPREAD[me.level]; me.tips = []; y0 = p.sh[1] - 3
-    for j in range(N): y = lerp(y0, -11, j / (N - 1)); k = me.blades[j]; tip = ((-1) ** j * 1.5 * k, y - ln * (.35 + .5 * k)); lay(px, red.leaf((0, y + 3), tip, 5 - k, 0, 'rwk', (0, -.75))); me.tips.append((j, tip[0] * red.K[0], tip[1] * red.K[1])); k > .6 and me.lit[j] > 0 and px.update(red.recolour(red.leaf((tip[0] * .5, (y + tip[1]) / 2), tip, 2.6, 0, 'aab', (.1, -2)), a='s', b='W'))
+    for j in range(N): y = lerp(y0, -11, j / (N - 1)); k = me.blades[j]; tip = ((-1) ** j * 1.5 * k, y - ln * (.35 + .5 * k)); lock(px, (0, y + 3), tip, k, me.lit[j], 5.); me.tips.append((j, *tip))
     return px
 def alive(me):
     """what lives on him: 1 a snap between the horns now and then; 2 and sparks run down the mane; 3 an arc climbs between the horns without end"""
@@ -275,7 +272,7 @@ class Beast(Dragon):                                # the kit's, turned within a
 def Him(c, x, y, L, n=None, dir='right'):
     """him with his storm: n blades stand (None: all, and they are no count), horned: how far each horn has grown, tilt 1: the horns point ahead"""
     me = Beast(c, x, y, L, dir); me.cap = SPREAD[L][0]; me.counts = n is not None; me.n = me.cap if n is None else n; me.blades = [1. if j < me.n else 0. for j in range(me.cap)]; me.lit = [1. if j < me.n else 0 for j in range(me.cap)]; me.horned = [1., 1.]; me.tilt = 0.; me.quiet = False; me.tips = []; me.ht = {}; me.cloudy = L == 3; me.grow = {}
-    me.shapes.append(lambda o, m, s: o.update(horn=[(o['horn'][0][0], o['horn'][0][1], .3)] * 3)); me.part('wing', lambda px, q, p: q.side and horns_side(px, q, p)); me.part('crest', crest); me.over += [behind, alive]
+    me.part('wing', mane_side); me.part('wing', lambda px, q, p: q.side and horns_side(px, q, p)); me.part('crest', lambda px, q, p: me.dir == 'down' and crest(px, q, p)); me.over += [behind, alive]
     me.to = 0.
     def tick(sc, t):
         me.tilt += max(-.3, min(.3, me.to - me.tilt))

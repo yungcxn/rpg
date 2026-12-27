@@ -1,16 +1,19 @@
 """frost_horn: the five heads of the frost antlers, at 1 2 3, from the side and from the front or behind.
-Head(me, look): his own horns go, the ice stands in their place and tilts as he lowers his head; full 0 .. 1 how much has grown, bare he has cast it, tilt degrees more ahead.
+Head(me, look): the ice stands on his crown, before his ears, and tilts as he lowers his head (seats by his body's level, the ice by the weapon's); full 0 .. 1 how much has grown, bare he has cast it, tilt degrees more ahead.
 all numbers: x ahead (from the front: outward), y up is minus, from the root of the horn"""
 from frost_ice import *
+import arena; arena.Each.blue = None                # ice keeps snow and sky: nothing to turn blue
 crv = gait.crv
 
-EYE = {1: (3, 9), 2: (4, 0), 3: (6, 4)}               # of his head's upper left corner, seen from the side
-FAR = dict(W='y', y='b', b='n'); COLD = {'o': 'y'}
+EYE = {1: (8, 6), 2: (8, 6), 3: (9, 6)}               # from his head's corner, seen from the side, by his body's level
+def fits(me): return him.Z[me.body] / him.Z[me.level]
+def crown(p, lv): S = him.head.SEAT[lv]['crown']; return round(p.head[0]) + S[0], round(p.head[1]) + S[1]
+FAR = dict(W='y', y='b', b='n')
 APART = dict(far=dict(b=(7, 2, 24), d=(0, 0, 4)), near=dict(b=(-3, 2, -16)))      # how far the two of one head stand apart, ahead, down, tilt
 class Pen:
-    """turns and mirrors what is drawn from the root of one antler"""
-    def __init__(s, x, y, tilt=0., f=1): s.x, s.y, s.f = x, y, f; q = math.radians(tilt); s.c, s.s = math.cos(q), math.sin(q); s.tilt = tilt
-    def at(s, p): x, y = p[0], p[1]; return s.x + s.f * (x * s.c - y * s.s), s.y + x * s.s + y * s.c
+    """turns and mirrors what is drawn from the root of one antler; z: how much larger than its level's own body he is who wears it (fits)"""
+    def __init__(s, x, y, tilt=0., f=1, z=1.): s.x, s.y, s.f, s.z = x, y, f, z; q = math.radians(tilt); s.c, s.s = math.cos(q), math.sin(q); s.tilt = tilt
+    def at(s, p): x, y = p[0] * s.z, p[1] * s.z; return s.x + s.f * (x * s.c - y * s.s), s.y + x * s.s + y * s.c
     def ang(s, a): return a - s.tilt if s.f > 0 else 180 - (a - s.tilt)
 
 # ---- a: hoar on a small bare tree: every twig carries needles of ice on the one side the wind came from. rows of a twig: x, y, thickness; the last of them grow last
@@ -21,14 +24,14 @@ RIME = {1: [[(0, 0, 1.5), (-4, -7, 1.2), (-3, -15, .7)], [(-4, -6, 1), (4, -12, 
 def rime_(P, L, t, full, front, off=False):
     boughs = RIME[L]; n = full * len(boughs); young = len(boughs) - 1 - (t // 40) % (3 if L > 1 else 2); wind = math.radians(WIND if front or P.f > 0 else 180 - WIND) + math.radians(P.tilt * .3); wood, fringe = {}, {}
     for i, B in enumerate(boughs):
-        e = min(1, max(0, n - i)) * (.3 + .7 * ease01((t % 40) / 28) if i == young else 1); C = [(*P.at(q), q[2]) for q in crv(B, 10)]; C = C[:max(2, round(len(C) * e))]
+        e = min(1, max(0, n - i)) * (.3 + .7 * ease01((t % 40) / 28) if i == young else 1); C = [(*P.at(q), q[2] * P.z ** .5) for q in crv(B, 10)]; C = C[:max(2, round(len(C) * e))]
         if e < .1: continue
         wood.update(red.mass(C, 'Wyb', (.1, -.7), raw=True)); last = None; k = 0
         for j, (x, y, r) in enumerate(C):
             if last and math.dist(last, (x, y)) < 2.6 and j < len(C) - 1 or j < 4 and not i: continue
             a, b = C[max(0, j - 1)], C[min(len(C) - 1, j + 1)]; way = math.atan2(a[1] - b[1], b[0] - a[0]); q = wind; k += 1; last = (x, y)
             if abs(math.sin(way - q)) < .5: q = way + (.75 if math.sin(q - way) >= 0 else -.75)
-            h = (2.6 + L) * (.55 + .75 * noise2(k, i, L)) * (.7 + .5 * j / len(C)) * min(1, e * 1.3)
+            h = (2.6 + L) * P.z ** .5 * (.55 + .75 * noise2(k, i, L)) * (.7 + .5 * j / len(C)) * min(1, e * 1.3)
             for d, z in ((0, 1), (.7, .6)) if j == len(C) - 1 else ((0, 1),): fringe.update(stroke((x + math.cos(q + d), y - math.sin(q + d) + 1), (x + math.cos(q + d) * (h * z), y - math.sin(q + d) * h * z + 1), 'y')); fringe.update(stroke((x, y), (x + math.cos(q + d) * (r + h) * z, y - math.sin(q + d) * (r + h) * z), 'W'))
     if off: return [(wood, 'n')]
     return [(wood, 'k'), ({q: v for q, v in fringe.items() if q not in wood}, None)]
@@ -118,8 +121,7 @@ def swept(px):
 class Head:
     """what lives in it goes round in 120 frames"""
     def __init__(s, me, look):
-        s.me, s.look, s.full, s.bare, s.tilt, s.ring, s.out, s.half = me, look, 1., False, 0., 0, True, False; me.shapes.append(s.hornless); me.part('back', s.far); me.part('head', s.near); me.part('crest', s.both); me.tint = COLD; me.ice = s; s.body = me.cell; me.cell = s.behind; me.steps_ = False; s.trod, s.prints = {}, []; me.c.each.append(s.breathes)
-    def hornless(s, o, m, me): x, y, r = o['horn'][0]; o['horn'] = [(x, y + (3 if me.dir in ('left', 'right') else 5), .3)] * 3
+        s.me, s.look, s.full, s.bare, s.tilt, s.ring, s.out, s.half = me, look, 1., False, 0., 0, True, False; me.part('back', s.far); me.part('head', s.near); me.part('crest', s.both); me.ice = s; me.steps_ = False; s.trod, s.prints = {}, []; me.c.each.append(s.breathes)
     def drawn(s, P, front=False, below=None, off=False):
         L, t = s.me.level, s.now()
         if s.bare or s.half and not off: return [red.mass([(*P.at((0, 1)), 1.8), (*P.at((-1, -3)), 1.4)], 'Wyb', raw=True)]
@@ -129,37 +131,26 @@ class Head:
     def now(s): n = len(s.me.c.sc.frames); return round(n * 120 * max(1, round(s.span / 120)) / s.span) if s.span else s.me.c.t       # span: the clip's length, so that it ends as it began
     def close(s): return 1 - min(1, max(0, s.lean() / 62))     # lowered to strike the two lie together, one broad blade, the far one only a rim
     def far(s, px, q, p):
-        if q.side: x, y = round(p.head[0]) + (6, 7, 9)[q.lv - 1], round(p.head[1]) + (4, 2, 1)[q.lv - 1]; ax, ay, more = APART['far'].get(s.look, (0, 0, 9)); k = s.close(); more *= k; ax, ay = (lerp(2, ax, k), lerp(-5, ay, k)) if s.look == 'b' else (ax, ay); [lay_(px, g, FAR) for g in s.drawn(Pen(x + ax, y + ay, s.lean() + more), off=True)]
+        if q.side: (x, y) = crown(p, q.lv); x += 2; y -= 1; ax, ay, more = APART['far'].get(s.look, (0, 0, 9)); k = s.close(); more *= k; ax, ay = (lerp(2, ax, k), lerp(-5, ay, k)) if s.look == 'b' else (ax, ay); [lay_(px, g, FAR) for g in s.drawn(Pen(x + ax, y + ay, s.lean() + more), off=True)]
     def near(s, px, q, p):
         """his face stays before the ice: from the eye on nothing lies over it"""
         if not q.side: return
-        hx, hy = round(p.head[0]), round(p.head[1]) - q.h; a, b = EYE[q.lv]; face = {(x, y): v for (x, y), v in px.items() if x >= hx + a - 2 and y >= hy + b - 2 and y < hy + b + 14}
-        ax, ay, more = APART['near'].get(s.look, (0, 0, 0)); k = s.close(); more *= k; ax, ay = ax * k, ay * k; [lay_(px, g) for g in s.drawn(Pen(hx + (3, 4, 5)[q.lv - 1] + ax, hy + (6, 4, 3)[q.lv - 1] + ay, s.lean() + more), below=dict(px))]; px.update(face); swept(px)
+        hx, hy = round(p.head[0]), round(p.head[1]); a, b = EYE[q.lv]; face = {(x, y): v for (x, y), v in px.items() if x >= hx + a - 2 and y >= hy + b - 2 and y < hy + b + 14}
+        ax, ay, more = APART['near'].get(s.look, (0, 0, 0)); k = s.close(); more *= k; ax, ay = ax * k, ay * k; [lay_(px, g) for g in s.drawn(Pen(crown(p, q.lv)[0] - 2 + ax, crown(p, q.lv)[1] + 2 + ay, s.lean() + more), below=dict(px))]; px.update(face); swept(px)
     def both(s, px, q, p):
-        hx, hy = round(getattr(p, 'turn', 0)), round(p.head) - q.h
-        for f in (-1, 1): [lay_(px, g) for g in s.drawn(Pen(hx + 4 * f, hy + 3, dict(a=16, b=(26, 8, 8)[q.lv - 1], c=0, d=0, e=8)[s.look], f), True, dict(px), off=s.half and f < 0)]
+        hx, hy = round(getattr(p, 'turn', 0)), round(p.head)
+        for f in (-1, 1): [lay_(px, g) for g in s.drawn(Pen(hx + 4 * f, hy, dict(a=16, b=(26, 8, 8)[s.me.level - 1], c=0, d=0, e=8)[s.look], f, fits(s.me)), True, dict(px), off=s.half and f < 0)]
         swept(px)
-    def behind(s):
-        """from behind: his own horns are gone here too, the ice stands on the back of his skull"""
-        q = s.body(); me = s.me
-        if me.dir != 'up': return q
-        px = dict(q.px); x, y = me.spot('brow'); x, y = round(x), round(y); gold = [p for p, v in px.items() if v in 'soiue' and abs(p[0] - x) < 9 and p[1] < y + 9]; seen = set(gold)
-        while gold: a, b = gold.pop(); new = [n for n in ((a + i, b + j) for i in (-1, 0, 1) for j in (-1, 0, 1)) if n not in seen and px.get(n) in tuple('soiue')]; seen.update(new); gold += new
-        for p in seen: px[p] = 'r' if abs(p[0] - x) < 5 else px.pop(p) and None
-        px = {p: v for p, v in px.items() if v}; near_ = lambda p, w: any(px.get((p[0] + i, p[1] + j), 'k') != 'k' for i in range(-w, w + 1) for j in range(-w, w + 1))
-        px = {p: v for p, v in px.items() if v != 'k' or p[1] > y + 12 or near_(p, 1)}
-        for f in (-1, 1): [lay_(px, g, FAR if s.look == 'a' and f > 0 else {}) for g in s.drawn(Pen(x + 3 * f, y + 3, dict(a=16, b=(26, 8, 8)[me.level - 1], c=0, d=0, e=8)[s.look], f), True, {}, off=s.half and f < 0)]
-        return Cell(px, True)
     def breathes(s, sc, t):
         """what leaves his nose falls and lies along the grass, once in 40 frames; where a paw comes down the grass goes stiff"""
-        me = s.me; q = s.now() % 40; up_ = {n: me.m[n][1] > .8 for n in ('hn', 'hf', 'fn', 'ff')}
+        me = s.me; q = s.now() % 40; up_ = {n: me.m[n][1] > .8 for n in ('hn', 'hf', 'kn', 'kf', 'fn', 'ff')}
         if not me.hidden and me.m['lift'] < 1 and me.level > 1 and not s.mute:
-            for n, name in (('hn', 'hnear'), ('hf', 'hfar'), ('fn', 'near'), ('ff', 'far')):
+            for n, name in (('hn', 'hnear'), ('hf', 'hfar'), ('kn', 'near'), ('kf', 'far'), ('fn', 'near'), ('ff', 'far')):
                 if s.trod.get(n) and not up_[n]: a = me.spot(name); s.prints.append((me.x + me.f * a[0], me.y + (-2 if name[-3:] == 'far' else 1), t, len(s.prints)))
         s.trod = up_; s.prints = [p for p in s.prints if t - p[2] < 34]
         for x, y, t0, i in s.prints: e = grown(t - t0, 4) * (1 - ease01((t - t0 - 24) / 9)); e > .2 and sc.put(Cell(stiff_tuft(0 if me.level < 3 or i % 2 else 1, e, i), True), x, y, shadow=False, z=-1)
         if q > 32 or me.hidden or me.dir == 'up' or not s.out: return
-        x, y, up = me.at('jaws'); g = {}; z = (.6, .8, 1)[me.level - 1]; f = me.f if me.dir != 'down' else 1
+        x, y, up = me.at('maw'); g = {}; z = (.6, .8, 1)[me.level - 1]; f = me.f if me.dir != 'down' else 1
         for i, (d, far) in enumerate(((0, 9), (3, 14), (7, 6))[:me.level + 1]):
             v = (q - d) / 12
             if v <= 0 or v > 1.9: continue

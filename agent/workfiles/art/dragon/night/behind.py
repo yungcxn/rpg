@@ -57,7 +57,7 @@ def paw(px, q, x, y):
 def stand(px, q, P):
     import shroud as S
     r = S.rig(q); lv = q.lv; put = lambda part, o: lay(px, S.hide(q, part, o)); T = 'ABCD'; q.edge = {}; u = q.open; wide = u > .3
-    P.hip = r.trunk[-1][:2]; P.breast = r.trunk[0][:2]; hx = r.head[0]; hy = r.head[1] + round({1: 1, 2: 3, 3: 4}[lv] * (1 - u)); top = r.trunk[0][1]
+    P.hip = r.trunk[-1][:2]; P.breast = r.trunk[0][:2]; hx = r.head[0]; hy = r.head[1] + round({1: 1, 2: 3, 3: 4}[lv] * (1 - u)); top = r.trunk[0][1]; r.top = hy; cue = lambda name: S.cue(q, name, px, P, r); cue('back')
     def wings():
         for a in (r.far, r.near): S.sleeve(px, q, r, a, a is r.far, P)
     def the_head():
@@ -72,10 +72,10 @@ def stand(px, q, P):
         if wide: d = r.trunk[-1][1] - t[0][1]; R = [(x, y + d * (1 - j / (len(t) - 1)) + 2 * u, v) for j, (x, y, v) in enumerate(R)]
         whole = {}; lay(whole, S.hide(q, 'tail', sol(R, T))); px.update({k: c for k, c in whole.items() if k[1] >= below}); P.tail = R[-1][:2]
     trunk = [(x, y, w * S.SLIM[lv] * 1.05) for x, y, w in r.trunk[::-1] + r.neck]
-    if wide: wings(); [px.pop(k) for k in list(px) if k[1] > 1 + (q.m['lift'] if S.moving(q) else S.lift(q))]; the_head(); legs(); put('trunk', sol(trunk, T)); spine(px, q, trunk); mane(); tail()
+    if wide: wings(); [px.pop(k) for k in list(px) if k[1] > 1 + (q.m['lift'] if S.moving(q) else S.lift(q))]; cue('wing'); the_head(); cue('crest'); legs(); put('trunk', sol(trunk, T)); spine(px, q, trunk); cue('body'); mane(); tail(); cue('tail')
     else:                                                              # the cloak lies over the root of the tail, its hem ends before it
-        the_head(); legs(); put('trunk', sol(trunk, T)); tail(); wings(); [px.pop(k) for k in list(px) if k[1] > 1]; mane(); tail({1: -1, 2: -4, 3: -2}[lv])
-    P.nape = P.skull = P.mouth = P.eye = P.nose = (hx, hy); P.back = [(0, top)]
+        the_head(); cue('crest'); legs(); put('trunk', sol(trunk, T)); tail(); wings(); [px.pop(k) for k in list(px) if k[1] > 1]; cue('wing'); cue('body'); mane(); tail({1: -1, 2: -4, 3: -2}[lv]); cue('tail')
+    P.nape = P.skull = P.mouth = P.eye = P.nose = (hx, hy); P.back = [(0, top)]; cue('head')
 def spine(px, q, trunk):
     """small knots down his bare back, a lit px and a dark one"""
     C = crv(trunk, 6); n = {1: 3, 2: 4, 3: 5}[q.lv]

@@ -1,10 +1,10 @@
 //! the pirate's flag as drawn on the world: cloth, pole, skull, its men, what they leave behind
 
 const std = @import("std");
+const palette = @import("palette");
 const fixed = @import("engine:fixed.zig");
 const Game = @import("../../../Game.zig");
 const GameView = @import("../../../View.zig");
-const Player = @import("../../../Player.zig");
 const Layer = @import("../../fight/Layer.zig");
 const blink = @import("../../blink.zig");
 const Ground = @import("Ground.zig");
@@ -28,6 +28,7 @@ const FelledMan = @import("../../../art/form/pirate/FelledMan.zig");
 const crew_weapon_skull = @import("../../../art/form/pirate/flag/crew_weapon/skull.zig");
 const pirate_crew_pack = @import("../../../art/form/pirate/crew_pack.zig");
 const player_form_pirate = @import("../../../player/form/pirate.zig");
+const Color = palette.Color;
 
 /// the most sprites a frame: the third level's sweep with its men out
 pub const max_sprites = 3200;
@@ -57,7 +58,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     const key: f32 = @floatCast(feet[1] + off[1]);
     const carries = flag.colours.cloth.hung and !blink.off(game);
     if (carries) if (Colours.held(player)) |held| {
-        carried(sorted, &layer, flag, player, held, cam, off, key);
+        carried(sorted, &layer, game, held, cam, off, key);
     };
 
     layer.begin(cam);
@@ -150,31 +151,50 @@ fn bursts(pen: anytype, flag: *const Flag) void {
     };
 }
 
+/// the pole draws its cloth together as it goes down through the water
+const Furled = struct {
+    pen: Layer.Pen,
+    pole: f64,
+    share: f64,
+
+    pub fn put(furled: Furled, x: f64, y: f64, color: Color) void {
+        const across = @round((x - furled.pole) * furled.share);
+        furled.pen.put(furled.pole + across, y, color);
+    }
+};
+
 fn carried(
     sorted: *Sorted,
     layer: *Layer,
-    flag: *const Flag,
-    player: *const Player,
+    game: *const Game,
     held: Cloth.Held,
     cam: [2]f32,
     off: [2]f32,
     key: f32,
 ) void {
+    const flag = &game.runs.flag;
+    const player = &game.player;
     const cloth = &flag.colours.cloth;
     // the cloth moves every second tick, his fist each one
     const root = cloth.pole.fist;
     const lag = [2]f32{ @floatCast(held.fist[0] - root[0]), @floatCast(held.fist[1] - root[1]) };
     const grip = player_form_pirate.grip(player).?;
 
-    hand.begin_off(layer, cam, .{ off[0] + @round(lag[0]), off[1] + @round(lag[1]) });
-    cloth.draw(layer.pen());
+    const swung = [2]f32{ off[0] + @round(lag[0]), off[1] + @round(lag[1]) };
+    hand.begin_held(layer, cam, swung, game);
+    const dips = game.under.held_dips(player);
+    if (dips == 0) cloth.draw(layer.pen()) else cloth.draw(Furled{
+        .pen = layer.pen(),
+        .pole = root[0],
+        .share = @max(0.35, 1 - dips / 40),
+    });
     flag_pole.draw_smear(layer.pen(), cloth);
     // facing up it hangs towards us, but where it lies over his back
     const before = player.dir == .up and !grip.behind;
     const depth: f32 = if (before) over_him else 2 * behind_him;
     layer.put(sorted, key + depth);
 
-    hand.begin_off(layer, cam, off);
+    hand.begin_held(layer, cam, off, game);
     flag_pole.draw(layer.pen(), .{
         .level = cloth.level,
         .fist = held.fist,

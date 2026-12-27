@@ -560,3 +560,40 @@ step 1
 release
 step 12
 golden dragon_night
+# the pirate's black water: his hat goes on through it up and across the field, then his change
+fresh
+pause
+weather clear
+form pirate
+weapon flag
+level flag 3
+clock 12
+tp 358 194
+hold up
+step 1
+release
+step 60
+hold up
+tap roll
+step 1
+release
+step 14
+golden pirate_dash_up
+step 13
+golden pirate_dash_rises
+step 60
+hold right
+tap roll
+step 1
+release
+step 16
+golden pirate_dash_right
+step 60
+form human
+give salt_ring
+step 2
+tap morph
+step 54
+golden pirate_change
+step 24
+golden pirate_change_armed

@@ -1,256 +1,363 @@
-plan form-fighter: the martial artist and his fourteen styles (job fighter-form), 2026-12-26.
-The user's ask (12-26): at least ten weapons, each with movesets and levels of its own; street
-fighter, other fighting games, dragon ball and other anime, classic to esoteric; not a man with
-weapons like a samurai or ninja; what is open is shown as both answers, worked out to the end.
-Body: the red cloth, picked (picks/fighter-body-*). Notes: scratch/research/fighter-rounds.txt.
-The kit: workfiles/art/fighter (man.py, scene.py, keys.py, build.py, demo.py). All mechanics here
-are proposals until he picks.
-
-round 3, the order (the user 12-27, words in taste/forms.txt): this wins over round 2 below.
-1. the body alone (sub fighter-body-walk): 25 to 26 high, a bigger hat, arms short and close to him
-   (never the long spread arms), standing, walking, running, four sides, three levels, sets to pick
-   from. No weapon on that page. Rounds until he says yes.
-   Done (12-27): hat a, The Mane, head not lifted: fits.py figure('d', ..), picks/fighter-mane-*.
-2. then all weapons on one page (sub fighter-weapons-all): the seven old styles that stay, the six
-   new base ideas ("okay"), every old verdict and the new one worked in. Each weapon: a rule thought
-   through first (when to press, what is risked, small and big foe, the held press, what a level
-   opens), alternatives a b c, own particles, own ground mark, own smear, detail on his limbs.
-   The hands of the ball: the notes under held below.
-
-round 2 (the user 12-27, words in taste/forms.txt): a small man, huge elements.
-- size: the player's px. 22 high at rest, 24 at most with the hat, trunk and arms inside 18 px. Why
-  he was huge: the pick was 439 px at rest facing right (cyborg 228), legs.py added 7 px of leg, the
-  arms stood 33 px wide: he covered his own effects. The kit: small.py (his body), blaze.py (the
-  elements), one file a style.
-- the element is the picture: at its peak it is three times his size or more, it lights or darkens
-  the field, it leaves something on the ground. He stands clear of it.
-- out: kindle, rise (the user); the session's rescan, boring for the same reasons (no element, he
-  covers it, the same brown blocks): limbs (its small flames), weights, ropes, round, stairs. Their
-  files stay until he has seen what is new. Left to rebuild on the small body: arm, beasts, blow,
-  was, reed, shout, sleeves.
-- six new, one whole fight each at level 3 first, then sets and levels of what he picks:
-  hands  held  Held Behind Him: both hands cupped behind his hip, the ball grows there in five
-         stages (the buster's numbers), the field goes dark round it. Light: let go, it flies.
-         Heavy: the same load as a stream out of both palms, he slides back under it; the stick
-         bends it. "I held it so long that it got dark."
-         The hands (looked up 12-27, dragonball and streetfighter wikis, Kamehameha, Hadoken):
-         heels of the palms touch, fingers cupped open round the ball, drawn to one point beside the
-         hip, the ball between the palms and never behind his back; knees bent, side on, he looks
-         over the front shoulder. Let go: both hands go forward as one, wrists together, palms out,
-         a long front lunge. Wrong so far: two straight arms behind him, the ball loose at his rear.
-  hands  pair  Fire and Frost: one hand burns, one freezes, light throws them in turn. Heavy: he
-         claps both together: the cold and the hot meet, a white burst of steam as wide as the
-         field. A foe that has had both cracks. "I only clapped."
-  fists  crack  Cracked Air: each punch leaves a crack where the fist stopped, in the air itself.
-         They hang and join. Heavy: he strikes the pane, it falls out, night behind it, all in it
-         are cut and drawn in. "I broke the picture."
-  fists  hundred  The Hundred: light held: a rain of fists of fire, a fan that widens as long as he
-         keeps it. Heavy: one last, all of them in it, as big as a house. "I lost count."
-  feet   kept  The Kept Stone: he stamps a stone out of the ground and keeps it up with his feet,
-         each touch in time heats it: grey, red, white; kicked into a foe it comes back. Heavy: the
-         volley, white hot from one foe to the next over the field and home under his foot. Missed,
-         it lies there. "I touched it four times and it went through all of them."
-  feet   bolt  Three Steps: each kick is a bolt to the next foe; where he lands a print keeps
-         burning blue, a thread runs from print to print. Back on the first print the figure is
-         closed: all the ground inside goes up. "I ran round them once and stood still."
+plan form-fighter: the martial artist, his body and his twelve weapons (job fighter-form), rewritten
+2026-12-27 after his words on the elements and the body (taste/forms.txt "the fighter's weapons",
+they outrank this file). The fourteen old styles as they were: git show
+66324658:agent/plans/form-fighter.txt. All mechanics here are proposals until he picks.
 
 in play: his weapon is a way of fighting. The swap key changes the style: what he wears on his
 limbs, his stance and what his body can do. No blade, no staff, no gun. "I never picked anything up,
 I only learned another way to hit."
 
-rules of all
-- a style is one rule with four presses (light, light held, heavy, heavy held), never four tricks.
-  a and b of a style share what he wears and the theme, not the play: another reason to press,
-  another place to stand.
+BODY, picked (12-27): The Mane under hat a, the head not lifted, a cloth on it at every level:
+fits.py figure('d', level, view, move, phase), 26 high, soles at 0; frozen in picks/fighter-mane-*.
+At rest every clip is that, 0 px off. Arms short and close to him, never the long spread ones
+("monkey").
+
+THE PAGE (sub fighter-weapons-all): one page, twelve chapters, all of them ("i wanna see all ideas
+that are worth to show"). A chapter:
+- look: he at level 1 2 3 side by side: stands, walks, one light, stands.
+- for a, b and c each a rule clip (level 2, 90 to 130 frames: the one rule alone, slowly, one foe,
+  then what the press does without it) and a whole fight (level 3, 300 to 380 frames).
+- the levels of every play and the other pairs of the level rule come after his picks (280 clips
+  stood before he saw one, 12-27).
+
+RULES OF ALL
+- one rule with four presses (light, light held, heavy, heavy held), never four tricks. a b c share
+  what he wears and the element, not the play: another reason to press, another place to stand.
 - the count is seen on his limbs, on the foe or on the ground, never a bar, sign or text.
 - blows go where the stick points or where he faces; nothing seeks. A miss costs. What is drawn
   hits.
 - small foe (crab): launched, juggled, thrown. Big foe (banger): never lifted, thrown or stood on
-  for free; each set has its own answer to it.
-- the joy of a fighting game: a clear chain with an ender, a launcher, a blow that cancels into the
-  next, the held special, one super moment at level 3. Whole body poses, hips first, the limb last.
-- levels: 1 honest (cloth, leather, bare skin), 2 feared, 3 beyond a man. The body never grows; what
-  he wears, its material, accent, living gimmick, smear, particles, ground mark and burst change,
-  and each level opens a deed. A style's level is never above his body's (kb/design/forms.txt the
-  level rule): the clips draw n on n, the three pairs left come with fighter-levels-fit.
-- paranormal (the user 12-26: "i ofc also want paranormal attacks like a fireball ... and variations
-  of it, or uppercuts and similar mechanics"): every set holds at least one blow no man could do, a
-  shot, a rising blow, a flight or a burst, made of the style's own matter, none like another's.
-  The fireball loaded by stages is kindle's alone, the chain of uppercuts rise's.
-- shared stacks where they fit, no new ones: burn, charge, slow, stun, agility, lift, fearshock,
-  poison (kb/design/combat.txt).
-- out: holy or temple signs, prayer, halo, many armed idol, yin yang, dragon spirits; gi and
-  headband; text; a copied move name or character. (A beam is in since 12-27: his kamehameha.)
-- taken, not to double: the cyborg's counter that takes breath, rings thrown, ghosts of his dash,
-  foe as weapon, steered wheel, hung shot; the vampire's wounds, veins, bats, shadow; the wolf's
-  five claws, howl, pack, conducted land; the pirate's X, flag, crew; the alien's weight, scales,
-  lure; the dragon's dust, tornado, wave, clouds, breath, falling star; the zombie's chains, door,
-  hill, lurch; the glove's two giant hands and print; Well Chain's hook and drag.
+  for free; each play has its own answer to it.
+- the element is the picture: at its peak three times his size or more, it lights or darkens the
+  field and leaves its own mark on the ground. He stands clear of it, drawn over it, it starts past
+  his hand.
+- detail on him, all the time: what he wears lives at rest (breath, drip, spark, thread), the hide
+  and the cloth on his head answer every blow: they lag, flare, blow back, stand on end, get wet,
+  singed or frosted.
+- every element has a birth, a peak and an end, particles of its own in two sizes, its own smear,
+  its own hit burst, its own mark. No two weapons share a tone pair, a smear or an ending (the list
+  below).
+- levels: 1 honest (cloth, leather, bare skin), 2 feared, 3 beyond a man. The body never grows. Each
+  level opens a deed.
+- shared stacks where they fit, no new ones: burn, charge, slow, stun, agility, lift, poison
+  (kb/design/combat.txt).
+- out: Kindled Palm and The Way Up (his word 12-27) and with them a ball that is only shot in stages
+  with fire on it, and the chain of uppercuts; holy or temple signs, prayer, halo, many armed idol,
+  yin yang, dragon spirits; gi and headband; text; a copied move name or character; alcohol in any
+  pose.
+- taken, not to double: the cyborg's hung shot, rockets, arm let go, umbrella, ghosts; the vampire's
+  wounds, veins, bats, shadow; the wolf's five claws, howl, pack; the pirate's X, flag, crew; the
+  alien's weight, shapes learnt, lure; the dragon's dust, tornado, wave, clouds, breath, falling
+  star, frost antlers; the zombie's chains, door, box of arms, crawling arm; the spider's web; the
+  glove's giant hands; Well Chain's hook.
 
-the fourteen (look 1 | 2 | 3; what a player would tell a friend)
-wave 1
-- limbs, Five Limbs. Fire. 1 grey wraps round fists and shins | 2 wraps singed, coals under them | 3
-  the wraps are flame, burning cloth ends trail each limb.
-  a) Lit in Order: each different blow lights its limb (fist, elbow, shin, heel); a repeat lights
-     nothing. Light: the blow by the stick. Held: the fireball takes every lit limb along and
-     strikes with them again in his order. Heavy: a stamping axe heel. Held: the rising uppercut, a
-     turn and a tongue of flame a lit limb. "My fireball hit it with my last four moves."
-  b) Hand to Hand: only one limb burns, the fire jumps to the limb that strikes next and is one size
-     bigger each time while the chain runs; dropped, it goes out. Held light: he throws the fire off
-     the limb it is on (off the heel low along the ground, off the fist straight, off the elbow
-     short and wide). Heavy: the burning limb stamps it into the foe (burn). Held: uppercut in it.
-- arm, The Tied Arm. One arm fights, the other is bound in the red cloth, for it is worse. Under it:
-  1 a burnt, scarred arm | 2 black to the elbow, red cracks | 3 a demon's arm, too long, clawed.
-  a) A Turn Looser: each landed light (one armed, kicks, shoulder) loosens a turn, the loose end
-     grows and whips along. Light held: he binds it again, that heals nothing but calms (agility
-     gone, guard on). Heavy: the arm strikes through the cloth, as far as it is loose. Held: all
-     off, the arm drags him ahead through everybody, then he fights it back into the cloth. "The arm
-     was free for three seconds, I just held on."
-  b) It Wants Out: he holds the arm down with the other: light are kicks and headbutts only. Held
-     light: he lets it grab the ground and is slung by it. Heavy: it bursts out where he looks and
-     goes back by itself. Held: it grips the foe's face and slams it left, right, left, he hangs on.
-- sleeves, Long Sleeves. His sleeves are far too long: heavy cloth that cracks like a whip, a stone
-  in the hem. 1 linen | 2 red, double, brass hem | 3 four strips of night cloth that move by
-  themselves, stars of dust at the ends. Slow turning dance between blows, always round.
-  a) The Crack: the sleeve strikes only at its end, the last hand's breath of its way; near it only
-     brushes. Light: near, far, both. Held: he turns, both sleeves stand out as a wheel that beats
-     shots down. Heavy: gathered and let go, one crack, a gap in the air. Held: he writes a great
-     loop, the crack runs along it and comes out at the end. "I took its horn off from six steps."
-  b) Folded In: the sleeve wraps a small foe as a bundle, out it comes spinning (a top) into others;
-     a big one gets an eyeful of cloth (it strikes at the wrong place). Heavy: the pull on the
-     cloth.
-- reed, The Drawn Bow (files reed_*). He is the bow: an archer's draw with nothing in his hands,
-  then all of him flies. Always a deep lunge, front arm out, back fist at the ear, head up, eyes
-  ahead; never bent back, hanging, swaying, curled or lying. 1 split cane along shins and
-  forearms, bound in red | 2 a bow of dark horn down his back | 3 three leaves of old spring steel
-  over his shoulder. (In for the cup, out 12-26: no alcohol. The first shapes, a man who bends
-  like a reed, read as drunken boxing to a stranger and are out too.)
-  a) Drawn, Let Go: how far he is drawn is the state: the lunge deeper, the fist further back, the
-     horn more bent. Light: elbow, heel behind him, brow, each out of a deeper draw; the last:
-     once round on the ball of his foot, the heel at head height. A miss leaves him stretched out,
-     open. Held: he draws, a stage a depth, so low in the lunge that blows and shots go over him;
-     let go, he strikes as hard as he was drawn. Heavy: one foot straight up, the foe goes up with
-     it. Held: he turns in the lunge, arms wide, the wind goes round with him; let go: up with the
-     brow, a breaker of torn air falls on it. "I was drawn all the way, it swung over me, and then
-     I let go."
-  b) Shot From Himself: coiled low over both feet, fists drawn back, head up, and he is off.
-     Light: bounds, knee, both heels, shoulder; each landing presses the turf a dent deeper, the
-     next bound goes further. Held: drawn by stages, then flat ahead like an arrow through all
-     small ones. Heavy: up and down on it with both heels, off it again, a bounce a level. Held:
-     shot up turning, down where the stick points, the turf bursts. "I bounced off four of them
-     and never touched the grass."
-wave 2
-- kindle, The Kindled Palm. The fireball as a weapon (the user 12-26: "a good copy of the cyborg
-  buster. exactly as is mechanically. with charged levels up to five, but a different heavy").
-  Bare hands, scorched palms: 1 a flame between two palms, sleeves rolled | 2 red cloth wound to the
-  elbow, its ends smoulder | 3 palms white hot, black to the wrist, heat bends the grass.
-  Light, the buster's to the number (fight/form/cyborg/load.zig, buster.zig, Buster/flown.zig): tap
-  a small shot; held loads 1, 3, 5 stages at level 1, 2, 3 (0.6, 1.4, 2.4, 3.6, 5.0 s), he walks,
-  runs and slips freely meanwhile, a load let go is never lost; shots start slow and get fast, range
-  100 to 170 px, radius 2 to 8; the fifth throws him back. Only the look is new: fire with a face of
-  its own a stage (spark, flame, twin flame, knot, small sun with torn mouths), no small bodies
-  circling. Three heavies, one to pick (a b c; the light is shown once):
-  a) Up With It: the rising uppercut with the ball in the fist (no coil, that is limbs'): at the top
-     the ball leaves his fist, goes on up and comes down in burning pieces round him. Held: stages
-  by level, higher and more pieces.
-  b) Round With It: the whirling kick, he flies flat across, a ball on his heel draws a torn band of
-     fire. Held: longer, he steers it.
-  c) Down With It: the ball slammed into the ground runs on under the turf and stands up as flames,
-     one, three, five. Held: he sends it further, it comes up all at once.
-- rise, The Way Up. Uppercuts, nothing else goes so high. 1 one iron knuckle strap | 2 both fists,
-  a blue flame that burns upward | 3 fists of white fire, bolts climb his arm, turf hangs in the
-  air.
-  a) Higher Each Time: light: short, long, leaping uppercut, each carries the foe a storey higher,
-     he follows. Held: a low crouch that slides ahead under blows, then up. Heavy: the great one, a
-     pillar of the level's matter stays in the air a moment, who falls into it is thrown again.
-     Held: knee, elbow, fist in one breath, then the sky. "I hit it four times and it never came
-     down."
-  b) From Below: he strikes the ground, the blow comes up elsewhere: a spout of fire as far ahead as
-     the stick says. Light: fist down, one spout. Held: a row walks away from him. Heavy: he goes up
-     with the spout under him. Held: he pulls it up with both arms, who stands on it flies.
-- weights, The Weights. He trains in them. 1 sandbags on wrist and ankle | 2 iron collars | 3 round
-  millstones, his heels sink in, cracks where he steps.
-  a) Take Them Off: with them on: slow, each blow shoves and shakes. Heavy: a kick throws one off,
-     it flies and lands like a safe; each gone: faster, longer chains, afterwind (agility). Held:
-     all four at once, he is gone in a blink and strikes from four sides. They lie there: he steps
-     into them again. "I took my shoes off and the ground broke."
-  b) Pendulum: he never stops them: every blow keeps the swing of the last, the chain gets heavier
-     and wider; held light keeps it going on one leg; heavy lets the swing pull him off his feet and
-     over; stopping costs him a step. Big foe: the fourth blow breaks its stance.
-- stairs, The Stairs. Kicks only, hands behind his back. 1 cloth shoes | 2 red shoes, iron toe | 3
-  bare feet, a torn wind round the shins.
-  a) Step by Step: each kick that lands lifts him a step, up the foe, his shadow small below. Heavy:
-     the heel comes down from that height. Light held: he stands on the last one kicked and runs on
-     the spot on it. Held heavy: up a last step into the sky, then straight down. A miss drops him.
-     "I walked up its face and came down on it."
-  b) The Foot Stays Up (in for Low Sky, out 12-27: on his hands he read as headless, sick, fallen
-     to two strangers): he stands on one leg, the other foot never comes down. Light: each kick a
-     storey higher, shin, belly, head, sky, he turns on the ball of his foot. Held: the sole holds a
-     foe off at leg's length or carries a small one like a tray, let go: shot off. Heavy: he sets it
-     down, steps of turf stand up one after the other, one a storey. Held: a hop once round, a ring
-     of wind from the sole. "I held it off with one foot and it could not reach me."
-- shout, The Shout. The breath in the belly. 1 the cloth lifts, small stones rise | 2 a blue flame
-  hem round him, grass lies flat | 3 white and violet, bolts in it, slabs hang in the air. Aura
-  thin, close, torn; he is always seen. Drawn, no glow ball.
-  a) Gathered: light held gathers (feet apart, he shakes); while it lasts every blow strikes twice,
-     the second a stride further on, made of air. Heavy: both palms, a short thick wave with a torn
-     mouth, as long as what is left. Held: he leans into it and walks it.
-     "He screamed for two seconds and then I moved the whole field."
-  b) Spent at Once: he starts full after each kill and leaks. Light: quick blows with a step so
-     quick he is a line. Held: the shout itself throws all back (stun). Heavy: a small ball flicked
-     from the finger, late and huge. Held: a ball raised over his head out of the grass and stones
-     around.
-- was, Where He Was. Too quick to be there. 1 a dusty after image | 2 blue, two of them | 3 three,
-  red eyed, each in the pose he left. Rags on ankles, bells he never lets ring.
-  a) Left Standing: each step out of a blow leaves himself there in his pose; a foe that strikes one
-     has turned its back: his next blow there lands double. Light: blow and side step. Held: he
-     walks and leaves none. Heavy: all left ones finish their blow at once. Held: he runs a ring of
-     them.
-  b) The Answer: hit while the light is held: it was not him; he stands behind it, one blow. Heavy:
-     he goes through the foe, stands with his back to it, then it feels it all. "It hit me. It
-     didn't."
-wave 3 (was and weights are drawn with it)
-- ropes, The Ropes. A pit fighter. Posts and a rope. 1 two stakes, hemp | 2 three posts, chain and
-  rags | 3 four iron posts, red hot wire. Forearm wraps, elbow pad, one shoulder bare.
-  a) Come Back Here: heavy rams a post in where he stands, the rope runs from the last one; who is
-     knocked into it comes back twice as fast. Light: chop, chop, boot into the ropes. Held: the arm
-     out for whoever comes back. Heavy held: he runs into the rope himself and is shot across.
-  b) The Clinch: light: collar and knees. Held: he holds on. Heavy: thrown over his hip, over his
-     back, over his head, by how many knees; big foe: he hangs on its neck and rides it down.
-- round, The Round Hands. Never strikes first. Cloth bands of smoke between his palms. 1 a chalk
-  ring underfoot from his heel | 2 water drawn up from the grass, a band | 3 a black band with
-  stones and leaves in it.
-  a) Turned Aside: light held: the step round; who runs or strikes into it slides round him and
-     leaves where the stick points; so do shots. Light: a soft push, the foe goes on sliding. Heavy:
-     all he turned is given back in one shove, longer by each. "I hit nobody. They hit each other."
-  b) Sticking: a palm laid on stays on: the foe goes where he goes, round, back, down; light lays
-     on, light again leads, heavy: one inch, it flies; held: both palms draw it in low, then out.
-- beasts, The Ink Beasts. A strike is a brush stroke. Ink on his arms to the shoulder. 1 thin grey
-  ink | 2 black and red | 3 the ink moves on his skin and drips up.
-  a) Three Strokes: stick picks the stroke: snake (long, straight), crane (hop, wide wing), tiger
-     (two rakes down), mantis (hook back). Three strokes stand in the air as one beast: heavy lets
-     it go, its nature is the last stroke's. Held light: he paints slow, bigger. Held heavy: all
-     four.
-  b) Worn: he fights as one beast till the light is held, then the next: four stances, four chains
-     of two; heavy: the beast's own kill; held: it stands up behind him and does it with him.
-- blow, The One Blow. He waits. 1 one fist in grey cloth | 2 the fist black iron skin | 3 the fist
-  cracked, white light in it; pebbles hang still round him.
-  a) Stand Still: while he does not move the ring of still grass grows round him; the blow is as big
-     as the ring. Light: short pokes that do not break it. Step: gone. Heavy: the blow. Held: draws
-     back through three stages, all goes white and ink for a moment, a furrow far behind the foe. "I
-     stood there for four seconds with six of them around me."
-  b) Through: his palm does not hurt who it touches but who stands behind; each body it goes through
-     makes it one bigger. Light: palm. Held: he lines them up with a shove. Heavy: through all in a
-     row, the last one bursts. A big foe alone: against a wall of his own stamp behind it.
+ONE GLANCE EACH (tones | smear | ground | how the great blow ends); nothing twice in a column
+- held: sky, white, navy | a torn comet | a furrow, grass laid flat along it | a shell that opens
+- pair: orange beside sky | two ribbons that never mix | wet ash and rime side by side | steam wall
+- shout: air seen by what it carries, white teeth | bent grass, no line | turf combed one way | the
+  field lies down
+- crack: white hairlines, night behind | a splinter fan | shards that stay and mirror | the picture
+  falls out
+- hundred: red, orange, white | a brush of short strokes | rows of burnt knuckle prints | one huge
+  fist
+- blow: black and white, all else pale | none, then one | one straight furrow far behind the foe |
+  silence, then dust
+- arm: black, wine, a red band | claw rakes, uneven | torn turf, red threads | a knot that bursts
+- kept: navy stone, red to white hot | crumbs on an arc | slabs and holes | the volley
+- bolt: violet, pink, white | a zigzag | burning prints, a thread | the figure goes up
+- smoke: white, sky, navy billows with eyes | he himself pulled long | soot outlines of him | the
+  field clears at once
+- sleeves: purple night with sand stars | a long flat ribbon that turns over | swept arcs, star dust
+  | the cloth closes over
+- beasts: black ink, white lines, one red seal at 3 | a dry brush | blots | the beast eats and runs
+  out
 
-page: fourteen chapters, a and b each: light, heavy at levels 1 2 3, big foe, a whole fight at 3;
-the look at 1 2 3 first. Waves: 4 limbs arm sleeves reed, 4 kindle
-rise shout stairs, 4 weights was ropes round, 2 beasts blow; a wave: shapes first (the looks,
-elements alone), the session and a stranger's naming test, then the clips, one cold critic, one fix
-round, then a save.
+HANDS
+held, The Held Ball. Look: 1 palms wound in light blue cloth, a spark between them as he stands | 2
+bare palms, their lines lit, the hair of the hide drawn toward the light | 3 white palms, black to
+the wrist, pebbles hang near them.
+The hands (looked up 12-27): heels of the palms touch, fingers cupped open round the ball, at one
+point beside the hip, never behind his back; knees bent, side on, he looks over the front shoulder.
+Let go: both hands forward as one, wrists together, palms out, a long front lunge.
+- a) At the Hip. Count: the ball in five stages, 1, 3, 5 by level, the buster's times (0.6, 1.4,
+  2.4, 3.6, 5.0 s). Light: chips from palm after palm. Held: loads, he walks at half pace, let go it
+  flies, slow then fast. Heavy: both palms at arm's length, the chip bursts on the foe and shoves
+  it. Held: the same load as a stream, he slides back under it, the stick bends it. Risk: a blow
+  taken costs a stage, the stream cannot be stopped. Small: through all. Big: the ball pushes it a
+  stretch, then bursts; the stream pins it. Opens: 2 the stream, 3 the bend. "I held it so long that
+  it got dark."
+- b) Raised. Both arms up, the ball grows over him out of what lies about: grass, stones, wrecks run
+  up into it. Where he has fought it grows fast, on clean grass hardly. Light: he flicks a stone of
+  it from a finger, late and heavy. Held: raises it. Heavy: down where he stands. Held: thrown,
+  slow, as big as a house, it rolls on and takes along what it meets. Risk: arms up he cannot
+  strike, a slip drops it on his own spot. Small: picked up and rolled along. Big: it lies on it and
+  presses till it gives. Opens: 2 wrecks go up too, 3 it rolls on after the first burst. "I threw
+  the last fight at them."
+- c) In the Palm. Nothing flies. Light: open palms, each that lands winds the ball a turn. Held: he
+  keeps it in one hand, runs and slips with it; the next light that lands puts it into the foe: it
+  turns with it, drills off and ploughs a spiral. Heavy: into the ground, the turn throws him up and
+  all round him down. Held: one in each hand, brought together inside the foe. Risk: a miss puts it
+  out. Small: drilled through the ones behind. Big: he leans on it and pushes it back a stretch till
+  its stance breaks. Opens: 2 the second hand, 3 it goes on turning in the ground and draws them in.
+  "I had to get close enough to give it to him."
 
-later (the job's open subs): his body from the left and behind, the change in and back (~70 ticks:
-the cape tears into strips that wind round his limbs, one stamp), tree nodes, the strike post gate.
-sources: Devil May Cry (variety is fuel), Sifu (whole body poses), Guilty Gear
-(going forward pays), slynyrd pixelblog 53 (smear, then the hit frame a px further without it); from
-knowledge: 36 chambers, water sleeves, eight limbs, capoeira, weighted training.
+pair, Fire and Frost. Look: 1 one palm singed, one with chapped blue skin, breath seen on one side |
+2 a red and a blue wrap, one smokes, one drips and freezes | 3 one arm of coals to the elbow, one of
+clear ice, the hide singed on one side, white with rime on the other.
+- a) In Turn. Light: hands in turn, a thrown flame, a thrown frost, each its own flight; who has had
+  both cracks (the count: a foe half black, half white). Held: a wall of each, he stands between
+  them. Heavy: a palm of the hand whose turn it is, close. Held: he claps, cold and heat meet, white
+  steam as wide as the field. Risk: the same hand twice only warms or cools: he must keep the turn.
+  Small: one flies burnt into one that stands frozen. Big: three turns to crack its shell. Opens: 2
+  the walls, 3 the clap. "I only clapped."
+- b) Turned Round (from the Round Hands). Two bands turn round him, one burns, one freezes, and he
+  never strikes first. Held: the bands stand: who runs or shoots into them slides round him and
+  leaves where the stick points, burning or frozen by the band it touched. Light: a push that sends
+  one off. Heavy: all he has turned comes back in one shove. Held: he turns the ring itself and
+  walks it. Risk: too early and they get through; it tires. Small: two sent at each other. Big: goes
+  round over its own feet and falls once. Opens: 2 shots too, 3 the ring walks. "I hit nobody. They
+  hit each other."
+- c) What I Took. He makes no heat, he moves it. Light with the cold hand draws it out of a foe (it
+  stands white, slow) and his other arm is lit a stage (count: up the arm to the shoulder). Heavy:
+  gives it all to the next: as many flames as stages. Held light: draws from the grass round him, a
+  white ring. Held heavy: he takes from all in reach at once, then one burns for all. Risk: with a
+  full arm he burns himself unless he gives it away. Small: frozen ones break at a touch. Big: cold
+  makes it brittle, its own heat comes back at it. Opens: 2 from the ground, 3 from all. "I froze
+  three to burn the fourth."
+
+shout, The Shout. Look: 1 a belt pulled tight, his chest goes, dust lifts at his feet | 2 grass lies
+flat round him, the hide stands off, pebbles hop | 3 slabs of turf hang, the cloth on his head
+streams up, white teeth of air at his mouth and fists. Air is only seen by what it carries, 14 px
+clear of his face.
+- a) Gathered. Held: he breathes in, feet apart, he shakes (count: how far round him the grass
+  lies). Light: short blows with a breath of it. Heavy: one palm, a short wave with a torn mouth.
+  Held: he leans into it and walks it over the field, as long as his breath is. Risk: a blow taken
+  knocks the breath out. Small: rolled along in the teeth. Big: walks against it, slower each step,
+  then goes over. Opens: 2 the walk, 3 the teeth close. "He screamed for two seconds and then I
+  moved the whole field."
+- b) Twice. Every blow comes a second time, made of air, a stride further on and later. So the near
+  one is hit by him, the far one by his echo, and who stands where both land bursts. Light: fist,
+  elbow, heel, three echoes. Held: he holds them back, they stand in the air before him (count).
+  Heavy: lets all go at once. Held: the echo of the whole fight, blow by blow. Risk: the echo is
+  late, a quick foe has gone. Small: thrown by him into the echo. Big: only the double hit moves it.
+  Opens: 2 holding them, 3 an echo of the echo. "The second one wasn't even me."
+- c) In and Out. Held: breathing in: grass, stones, shots, foes slide to him; let go: out again with
+  all of it (count: what hangs at his chest's height before him). Light: the short breath, draws one
+  in, the fist waits for it. Heavy: out, a ring. Held: in till the field is bare, then all of it
+  goes one way. Risk: he draws them on to himself, too long and they are there. Small: they fly,
+  into each other. Big: it is he who is drawn to it, feet first. Opens: 2 shots, 3 turf and slabs.
+  "I breathed in and they came."
+
+FISTS
+crack, Cracked Air. Look: 1 taped knuckles, a hairline stands over them now and then | 2 splinters
+stuck in the wraps, they catch the light | 3 his fists seen through broken glass, night in the gaps.
+- a) The Pane. Each punch leaves a crack where the fist stopped; it hangs, joins the next, cuts who
+  walks in (count: the net). Light: cracks by the stick. Held: he runs a crack along with his hand.
+  Heavy: he strikes the net, it flies out as shards. Held: hand flat on it, the picture falls out,
+  night behind it takes in all that stood there. Risk: cracks stay where he set them, he has to
+  bring the foe. Small: cut, then gone. Big: held in the frame by the shards. Opens: 2 joining, 3
+  the night. "I broke the picture."
+- b) Not Yet. The crack is in the foe: its picture is shifted along a line, and it walks on and does
+  not know. Light: one more line, up to five (count). Held: he passes through all in a row, a line
+  each. Heavy: he closes his fist, all lines give at once, each foe falls into its pieces. Held: the
+  longer he waits the further the pieces fly. Risk: till then they fight on unhurt. Small: two lines
+  do. Big: five, its shell first, then it. Opens: 2 passing through, 3 the pieces cut the others.
+  "They were already dead, I just hadn't said so."
+- c) Behind Glass. He strikes once and the air stands before him as a pane with a star in it; what
+  comes sticks in it: shots, claws (count: things stuck). Light: he strikes through it, short, from
+  cover. Held: sets it up again, wider. Heavy: a kick, it goes off with all that sticks in it. Held:
+  he puts up three panes, corner to corner, and breaks them round the one inside. Risk: it holds
+  three blows, then he is cut by it. Small: stuck by the claw. Big: breaks it, but takes the shards.
+  Opens: 2 shots go back, 3 the corner. "It shot me five times and I gave it back."
+
+hundred, The Hundred. Look: 1 cloth fists that smoke a little | 2 coals in the wraps, each step
+drops one | 3 hands of flame, burnt knuckle prints hang after them.
+- a) The Rain. Light: a fist of fire each. Held: a rain of them, the fan wider the longer (count:
+  the width). Heavy: one straight that takes the last ten along. Held: all in one, as big as a
+  house, it leaves slowly. Risk: he cannot turn while it rains, and he pants after. Small: carried
+  off. Big: driven back step by step. Opens: 2 the wider fan, 3 the house. "I lost count."
+- b) Hand to Hand (from the Five Limbs). One fire; it jumps to the limb that strikes next and is a
+  size bigger each time: fist, heel, elbow, knee, till the last foot is as big as he is (count: its
+  size). The same limb twice: it goes out. Light: the blow by the stick. Held: he keeps it, walking,
+  it shrinks slowly. Heavy: stamped into the foe, all of it. Held: he spins, the fire once round the
+  field on his heel. Risk: every miss puts it out. Small: kicked along burning. Big: only from size
+  four on it steps back. Opens: 2 the elbow and knee, 3 a foot like a barn door. "My foot was bigger
+  than me."
+- c) Called Home. He has twelve fists of fire and no more. Light: throws one, it sticks where it
+  lands, burning: foe, ground (count: what is lit round his arms and what out there). Held: three at
+  once, spread. Heavy: he opens his hand, all come home by the straight way, through whoever stands
+  there. Held: he runs, and they come after him in a swarm. Risk: empty he hits with cold hands.
+  Small: pierced on the way back. Big: stuck full, then all torn out at once. Opens: 2 the spread, 3
+  the swarm. "I threw all of them past it, on purpose."
+
+blow, The One Blow. Look: 1 one fist in grey cloth, he stands very still | 2 the fist black as iron,
+grass near him does not move | 3 cracks of white light in it, drops, blades and dust hang still
+round him. The great blow alone takes the colours: black and white for some frames, then all comes
+back.
+- a) Stand Still. While he does not move the ring of still grass grows (count: the ring). Light:
+  short pokes that do not break it. Held: draws the fist back through three stages. Heavy: the blow,
+  as big as the ring. Held: he waits for the last moment: who strikes at him gives its own weight to
+  it. Risk: a step or a blow taken and the ring is gone. Small: all in the ring. Big: slides out of
+  the picture's edge on its feet. Opens: 2 the second ring, 3 rain and dust stand still. "I stood
+  there with six of them around me."
+- b) The Bow (from the Drawn Bow). He is the bow and the arrow: a deep lunge, front arm out, back
+  fist at the ear, air drawn to a string of light behind him. Held: he draws (count: how deep, how
+  bent the light). Let go: he flies himself, flat, through all, a cone of torn air round him. Light:
+  short shots, elbow, heel. Heavy: straight up with the foe. Held: up, he turns, and comes down
+  where the stick points. Risk: he flies where he aimed and stands with his back to the rest. Small:
+  on his fist to the end of the way. Big: he bounces off it and is drawn again in the air. Opens: 2
+  the bounce, 3 the cone. "Then I let go of myself."
+- c) Through. Who he touches feels nothing, it goes on into the next, and each body makes it bigger
+  (count: the wave that leaves each back). Light: a palm that lines them up. Held: he steps round
+  them till they stand in a row, the grass shows the line. Heavy: through the row. Held: through the
+  row and back again. Risk: one alone feels nothing. Small: the first is the drum, the last bursts.
+  Big: struck through a small one before it, or against a slab he stamps up behind it. Opens: 2 the
+  slab, 3 back again. "The first one just looked at me."
+
+arm, The Tied Arm. Look: 1 a burnt arm, red cloth round it, a loose end | 2 black to the elbow, red
+cracks, the cloth is tight and creaks | 3 a demon's arm, too long, clawed, it twitches by itself and
+he holds it.
+- a) A Turn Looser. Each light that lands loosens a turn, the loose end whips along (count: turns).
+  Held: he binds it again, a breath of guard. Heavy: strikes through the cloth, as far as it is
+  loose. Held: all off, it drags him through everybody, then he fights it back. Risk: loose it pulls
+  him off his feet at the wrong time. Small: raked along. Big: it grips and he hangs on. Opens: 2
+  the claws, 3 the drag. "The arm was free for three seconds, I just held on."
+- b) It Wants Out. He holds it down with the other hand: light is kicks and the head. Each kick
+  makes it angrier (count: how far it is through the cloth). Held: he lets it take the ground and is
+  slung by it. Heavy: it bursts out where he looks, goes back by itself. Held: it has the foe's face
+  and slams it left, right, left. Risk: left too long it goes off by itself where he stands. Small:
+  used up by it. Big: three slams and it kneels. Opens: 2 the sling, 3 it is longer than he is tall.
+  "I was only the thing it was fixed to."
+- c) Tied Together. The cloth is the weapon: Light: a blow that leaves a turn of red round the foe,
+  up to four hang on one band (count: the band across the field). What one feels all feel. Held: he
+  pulls it tight, they stumble closer. Heavy: strikes the nearest, the blow runs along the cloth.
+  Held: the arm takes the band and tears: all into one knot, it bursts. Risk: his arm is bare
+  meanwhile, and what they do to him they do together. Small: tied to the big one and beaten in its
+  place. Big: its own weight holds the others. Opens: 2 three on a band, 3 the knot. "I tied it to
+  the small one and hit the small one."
+
+FEET
+kept, The Kept Stone. Look: 1 straw shoes, grey dust, crumbs roll after him | 2 slate plates on the
+insteps, ground cracks where he steps | 3 bare black feet, glowing cracks run ahead of each step.
+- a) Kept Up. He stamps a stone out and keeps it up; each touch in time heats it: grey, red, white
+  (count). Light: touch, or kicked into a foe it comes back. Held: high up, then down on them.
+  Heavy: the kick straight through. Held: the volley, from one to the next over the field and home
+  under his foot. Risk: missed it lies there and goes cold. Small: it bounces off them. Big: it
+  gives it back twice as hard. Opens: 2 red, 3 the volley. "I touched it four times and it went
+  through all of them."
+- b) Steps (from the Stairs). He stamps slabs up and climbs them, each a storey higher, his shadow
+  small below (count: storeys). Light: the next slab, the last one kicked off under him down on
+  them. Held: he runs on the spot on it and it turns to gravel, a hail. Heavy: down from this
+  height, heel first. Held: one last slab into the sky, he rides it down. Risk: a blow at the lowest
+  slab brings all down. Small: under the slabs. Big: the slab stands up against it and it walks into
+  it. Opens: 2 the third storey, 3 the ride. "I walked up and came down with the stairs."
+- c) Worn (from the Weights). Stone closes round his shins and fists out of the ground: slow, every
+  blow shoves and shakes, small blows do not move him (count: pieces on him). Light: heavy steps and
+  kicks. Held: he stamps, more stone climbs up. Heavy: a kick throws one off, it lands like a safe;
+  each gone he is faster. Held: all at once to all sides, he is gone in a blink and strikes from
+  four. Risk: with it he cannot slip, without it he is thin. Small: under a safe. Big: a thrown
+  piece breaks its stance. Opens: 2 fists too, 3 the blink. "I took my shoes off and the ground
+  broke."
+
+bolt, Three Steps. Look: 1 iron nails under straw soles, a spark a step | 2 violet threads round the
+shins | 3 lit bones seen in the feet for a blink, the hide's hair stands up.
+- a) The Figure. Each kick is a bolt to where the stick points, where he lands a print burns, a
+  thread runs from print to print (count). Light: the next step. Held: he runs a round. Heavy: he
+  stamps, it runs back along the thread. Held or closed on the first print: all the ground inside
+  goes up. Risk: a print lives four seconds. Small: in the figure. Big: does not leave it by itself.
+  Opens: 2 a fourth corner, 3 the ground goes up. "I ran round them once and stood still."
+- b) The Rope (from the Ropes). Two prints and the thread between them is a rope that gives: who is
+  knocked into it comes back twice as fast and charged. Light: kicks that send. Held: the leg out
+  for who comes back. Heavy: a print where he stands, the rope from the last one. Held: he runs into
+  it himself and is shot across. Risk: what comes back hits him if his leg is not up. Small: rope to
+  rope. Big: hangs in it for a breath, both hands busy. Opens: 2 three ropes, 3 he is the bolt.
+  "Come back here."
+- c) Hair on End. He strikes nobody while he runs: the grass charges him (count: the hide and the
+  cloth stand up more and more, sparks jump off him to near things). Light: a touch lets a part of
+  it go, it jumps on to the next who is near. Held: he slides on both soles, charges faster. Heavy:
+  all of it into one, from the sky down through him. Held: he holds on to it, every foe near is
+  drawn on a thread and dances. Risk: standing still he loses it, a blow taken lets it go into him.
+  Small: a touch does it. Big: takes three touches, each shows its bones. Opens: 2 the jump, 3 the
+  sky. "I ran till my coat stood up and then I tapped it."
+
+smoke, The Smoke (from Where He Was). Look: 1 rags on his ankles, dust that keeps his shape a
+blink | 2 his edges smoke when he turns | 3 eyes in the smoke behind him, always one pose late.
+- a) Left Standing. Each step out of a blow leaves himself there in smoke, in that pose (count: how
+  many stand). A foe that strikes one has it in its eyes and turns its back. Light: blow and step.
+  Held: he walks and leaves none. Heavy: all left ones finish their blow at once. Held: he runs a
+  ring of them. Risk: wind and time take them. Small: they fall on the wrong one. Big: strikes one
+  after the other, then it is tired. Opens: 2 the second, 3 the ring. "It hit me. It didn't."
+- b) Only Smoke. Struck while light is held he was smoke: it bursts round the foe, he stands behind
+  it. Light: short blows. Heavy: he goes through the foe as smoke, it comes out of its joints. Held:
+  the whole field in smoke, only eyes and blows seen (count: how thick), then it clears at once and
+  who was struck falls. Risk: held for nothing he stands coughing thin, open. Small: strike each
+  other in it. Big: swings at shapes. Opens: 2 through it, 3 the field. "Nobody saw anything, me
+  neither."
+- c) Two Of Me. One self of smoke stands across the foe and does all he does, mirrored (count: the
+  gap between them, seen as a thin trail). Light: both strike, from two sides. Held: he sends it out
+  further, it stands. Heavy: they change places. Held: they run at each other through all between
+  and are one again. Risk: too far apart it blows away. Small: between two fists. Big: turns to one,
+  the other has its back. Opens: 2 the change, 3 it stays a blink longer than he does. "We hit it
+  from both sides and I was both."
+
+BODY
+sleeves, Long Sleeves. Look: 1 linen, far too long, stones in the hem | 2 double, dark, brass hem,
+they drag and rise by themselves | 3 four strips of night cloth, sand stars move in them. He dances
+slowly between blows, always round. Cloth is a flat ribbon that turns over and shows its lining,
+never a tube.
+- a) The Very End. The sleeve strikes only at its end, the last hand's breath of its way, near it
+  only brushes. Light: near, far, both. Held: a wheel that beats shots down. Heavy: one crack, a gap
+  in the air. Held: a great loop, the crack runs along it and comes out at the end (count: the
+  loops). Risk: who is close is safe from it. Small: flicked off its feet. Big: its horn is gone
+  from six steps away. Opens: 2 both ends, 3 the loop. "I took its horn off from six steps."
+- b) On Four Cloths. The cloths take the ground and lift him over the field; he walks on them
+  (count: how many carry). Held: up. Light: from above one cloth stabs, the other three carry.
+  Heavy: he drops, all four come down with him. Held: they stride, each step a hole, he hangs calm
+  in the middle. Risk: a cloth held or cut and he comes down hard. Small: walked over. Big: he
+  stands over it and it cannot reach him, but it can pull a leg. Opens: 2 the stab, 3 the stride. "I
+  never touched the grass."
+- c) In Here, Out There. The sleeves are deeper than they should be: stars inside. Light: a sleeve
+  over a foe or shot, it is gone in it. Held: he keeps it, the hem bulges and pulls (count: bulges).
+  Heavy: out of the other sleeve where he points, faster than it went in, frosted from inside. Held:
+  both open, all he has, one after another, stars and all. Risk: full sleeves are heavy, and more
+  than three come out by themselves. Small: swallowed whole. Big: only its arm goes in, and strikes
+  it from behind out of the other. Opens: 2 shots, 3 its own arm. "It punched itself, out of my
+  sleeve."
+
+beasts, The Ink Beasts. Look: 1 thin grey ink on the forearms | 2 black to the shoulder, it runs
+when he moves | 3 it moves on his skin, looks out of the hide, drips up, a red seal at the wrist. No
+dragon.
+- a) Three Strokes. The stick picks the stroke: snake straight, crane up, tiger down, mantis back;
+  each hits as it is painted and stands in the air (count). Heavy: they are one beast, let go, its
+  nature is the last stroke's. Held light: slow and bigger. Held heavy: all four, it eats its way
+  across. Risk: a blow taken wipes the last stroke. Small: carried off in the mouth. Big: held by
+  snake, opened by tiger. Opens: 2 mantis, 3 the fourth stroke. "I drew it and it ate him."
+- b) Worn. He fights as one beast, its ink stands round him: tiger low and wide, crane on one leg,
+  mantis from behind, snake along the ground (count: which one). Held: the next one. Light: its
+  chain of two. Heavy: its own kill. Held: it steps out behind him and does it with him. Risk: each
+  has one side it does not cover. Small: one beast each. Big: the change in the middle of a chain
+  breaks its stance. Opens: 2 the third beast, 3 it steps out. "It moved first, I moved with it."
+- c) Out of the Blots. What he strikes leaves ink on the grass, not blood (count: the blots). Light:
+  brush blows, wide and wet, each leaves some. Held: he drags a wet foot, a line that slows. Heavy:
+  he stamps, the ink near him runs together and a beast comes up out of it, as big as there was ink:
+  a rat, a hound, a tiger as big as a barn. Held: it stays under the grass, runs ahead as a black
+  pool where he points, then comes up. Risk: it dries; little ink, a small beast. Small: ink. Big:
+  hard to cut, but one tiger does it. Opens: 2 the pool, 3 the barn tiger. "The more there were, the
+  bigger it got."
+
+ORDER OF WORK
+- kit (sub fighter-weapons-kit): stands. mane.py he as an actor (28 poses, hide and cloth blown by
+  his own way, by gust and by flare), blaze.py stage, elements, the sheet of shapes and the facts,
+  kitdemo.py all his moves. The brief of every artist: scratch/fighter/new/brief.txt.
+- waves of three, unlike each other: 1 held, crack, sleeves | 2 pair, arm, kept | 3 hundred, smoke,
+  beasts | 4 shout, blow, bolt. In a wave: an artist a weapon draws the shapes (looks, element at
+  birth, peak, end, key pose of a b c), all sheets side by side, a stranger, then a fresh artist a
+  weapon for the clips, one cold critic, one fix round, the session as the player. What a wave
+  teaches goes into the brief of the next.
+- then one page with all twelve, then his picks: levels, the other views, tree, game.
+
+later (the job's open subs): his body in blows from the left and behind, the change in and back (~70
+ticks: the hide closes over him, one stamp), tree nodes, the strike post gate.
+sources: Devil May Cry (variety is fuel), Sifu (whole body poses), Guilty Gear (going forward pays),
+Katamari and Dragon Ball for Raised, slynyrd pixelblog 53 (smear, then the hit frame a px further
+without it); from knowledge: 36 chambers, water sleeves, eight limbs.

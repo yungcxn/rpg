@@ -1,0 +1,47 @@
+plan form-nightmare: the nightmare (job nightmare-form), the user's text of 2026-12-28 in full, then
+what it asks of the session. Lines marked session are proposals, the rest is his.
+
+what it is
+- a body for each weapon, as the alien has, "but not sci-fi but mixed dark elements with certain
+  animals and hybrid animals": birds, goats, animals after the german Krampus and the like, with
+  dark elements.
+- "it should not just be the animal-based mix, but really original and distinct ideas. each morph
+  should have a distinct wiedererkennungswert such that people could see it and recognize that it's
+  part of this game."
+- "being scary, cruel and horrifying here is extremely important".
+- not playful, not childlike, not clownlike; "more to dark fantasy (not a hard requirement)".
+
+the change
+- in: the player sleeps, a bubble grows, the morph comes out of it and eats him alive.
+- back: it puffs away, because the player wakes up.
+
+its weapons
+- "these need to be as esoteric as possible".
+- "i want weapons that could neither fit the wolf, nor the vamp or the zombie": originality counts
+  most here, because those three stand so near.
+
+what the session does with it
+- first the common ways are written down and set aside (a black horned beast with red eyes, a raven
+  man, a skull with antlers, claws and fangs, a scythe), then ideas are looked for without them
+  (playbooks/ideas.txt). Sources: the alpine winter figures (Krampus, Perchten, Habergeiss), sleep
+  itself (the weight on the chest, falling, running and not moving, teeth, a door, a voice, being
+  late), birds and goats as they really move, dark games old and new.
+- body and weapon are one idea here, so they are found and shown as pairs: who it is, what it does
+  to a foe that no other form does, the sentence a player would tell a friend.
+- a gate for each idea before it is drawn: could the wolf, the vampire or the zombie hold this
+  weapon? Then it goes. Their lists: plans/form-wolf.txt, plans/form-zombie.txt,
+  kb/design/forms.txt.
+- a test for each body: its black shape at 1x beside all forms and mobs, named by a stranger who
+  reads no file: what is it, is it funny, would you know it again? Funny is out at once.
+- cruel is shown by what it does and by timing, sound and stillness, not by a heap of gore.
+
+rules that hold
+- kb/hard-rules.txt: demons are allowed; no gods, idols, worship, rites, offerings, no angels.
+  Krampus as a beast of winter, never as the servant of a saint, no church, no pentagram, no altar
+  goat.
+- no body level: its weapons level freely, two nodes each, as the alien's (kb/design/forms.txt the
+  level rule). Session: to be confirmed with the first page.
+- the machinery is there: the alien's change of body with the weapon in hand (kb/design/forms.txt
+  the alien), so the job waits for alien-form.
+- a mob mockup is called nightmare too (workfiles/art/mobs/nightmare): look whether it is still
+  wanted, and rename one of the two.

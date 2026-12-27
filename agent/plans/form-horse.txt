@@ -1,9 +1,11 @@
-plan form-horse: the rider and his horse (job horse-form), begun anew 2026-12-25. The user: "i wanna
-change horse to a rider and the horse", "the reconcile should be planned ahead in creative rounds
-redrawing refinding etc. first the base graphics then rounds for weapons and levels etc". So the
-horse alone whose rider comes with the gallop is out as the base (plan and body: git show 817f18a2:
-agent/plans/form-horse.txt, picks/horse-body-*). Below is the order of the rounds and what each has
-to answer; every look and mechanic is the user's to pick, each round has three or more far apart.
+plan form-horse: the rider and his horse, since 2026-12-28 no form of its own but the ride of the
+dark king (job king-form, sub king-ride): what is said of the pair holds. Begun anew 2026-12-25. The
+user: "i wanna change horse to a rider and the horse", "the reconcile should be planned ahead in
+creative rounds redrawing refinding etc. first the base graphics then rounds for weapons and levels
+etc". So the horse alone whose rider comes with the gallop is out as the base (plan and body: git
+show 817f18a2: agent/plans/form-horse.txt, picks/horse-body-*). Below is the order of the rounds and
+what each has to answer; every look and mechanic is the user's to pick, each round has three or more
+far apart.
 
 rules of all rounds
 - two figures, read at one glance as two at 1x: a rider, and the horse under him. Dark, never goofy;

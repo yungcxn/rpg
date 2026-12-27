@@ -15,8 +15,12 @@ const fight_form_pirate = @import("../../fight/form/pirate.zig");
 const fight_form_pirate_anchor = @import("../../fight/form/pirate/anchor.zig");
 const fight_form_pirate_cutlass = @import("../../fight/form/pirate/cutlass.zig");
 const fight_form_pirate_captain = @import("../../fight/form/pirate/captain.zig");
+const recipe = @import("recipe");
+const Mixer = @import("engine:audio/Mixer.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
+const pirate_change = @import("../../art/form/pirate/change.zig");
+const player_form_pirate_under = @import("pirate/under.zig");
 
 // the sheet holds no cell of him: what still asks for one gets the human's
 pub const row: Form = .{
@@ -29,6 +33,7 @@ pub const row: Form = .{
     .run = fixed.sub(2.0),
     .dash = fixed.sub(3.0),
     .dash_cost = 4,
+    .dash_goes = .under,
     .idle_ticks = player_pace.idle_frame_ticks,
     .drain = health.part,
     .can_parry = false,
@@ -42,10 +47,19 @@ const stand_in = blk: {
     look.steps = steps;
     break :blk look;
 };
-// shortcut: he changes as the human stands, until his change is drawn (pirate-morph)
+// the man in his change is drawn out of the store (view/form/pirate/under.zig)
 const levels = [1]Form.Cells{.{ .look = stand_in, .morph = stand_in.idle.get(.down) }};
 
-pub const kit: Kit = .{};
+// his dash is heard where it happens (system/form/pirate/Under.zig)
+pub const kit: Kit = .{
+    .step = .initDefault(.{}, .{ .grass = .{ .feet = &tread, .gain = tread_gain } }),
+    .roll = .{ .gain = 0 },
+};
+const tread = [2][2]recipe.Id{
+    .{ .pirate_walk_boot1, .pirate_walk_boot2 },
+    .{ .pirate_walk_run1, .pirate_walk_run2 },
+};
+const tread_gain = Mixer.gain_of(0.46);
 
 /// the frames a stride's feet come down on, the same in every hat's walk and run
 pub const steps = [2]u8{ 0, 4 };
@@ -84,19 +98,37 @@ pub fn shown(player: *const Player) Shown {
     // torn off the hold he shows how
     const tears = player.mode == .attack and player.move == fight_form_pirate_anchor.torn;
     if (player.flinching() and !tears) return posed(player, .hurt, player.reeled -| 1);
+    if (player.mode != .roll) {
+        if (player_form_pirate_under.skim_frame(player)) |at| return skimming(player, at);
+    }
     return switch (player.mode) {
         .idle => standing(player),
         .walk => looped(player, gait(player, .walk, .walk_slung)),
         .run => looped(player, gait(player, .run, .run_slung)),
-        .roll => dashing(player),
+        .roll => skimming(player, 0),
         .attack => fighting(player, player.mode_ticks),
-        .morph => posed(player, .idle, 0),
+        .morph => changing(player),
         .swap => posed(player, .swap, player.mode_ticks),
     };
 }
 
+// in the frames he is the man he stands there unseen
+fn changing(player: *const Player) Shown {
+    const way = player_form_pirate_under.way(player);
+    const at = pirate_change.shown(way, player_form_pirate_under.change_frame(player)).body;
+    const move: pirate_pack.Move = if (way == .into) .rise else .drown;
+    return switch (at) {
+        .pirate => |frame| framed(player, move, frame),
+        .man, .under => posed(player, .idle, 0),
+    };
+}
+
+fn framed(player: *const Player, move: pirate_pack.Move, at: u8) Shown {
+    const strip = strip_of(player, move);
+    return .{ .strip = strip, .at = at, .dir = player.dir, .move = move, .tick = at * 2 };
+}
+
 fn standing(player: *const Player) Shown {
-    if (landing(player)) return posed(player, .land, player.since_roll);
     if (homing(player)) |ticks| return posed(player, .home, ticks);
     return looped(player, if (player.tired) .tired else .idle);
 }
@@ -131,32 +163,16 @@ fn homing(player: *const Player) ?u8 {
     return if (player.hats.set == .navy) player.niche.anchor.home else null;
 }
 
-// the dash comes to rest in its own frames as long as he then stands
-fn landing(player: *const Player) bool {
-    return player.since_roll < ticks_of(strip_of(player, .land));
-}
-
 // the heavy anchor hangs over his shoulder where it is not dragged
 fn gait(player: *const Player, plain: pirate_pack.Move, slung: pirate_pack.Move) pirate_pack.Move {
     return if (player.hats.set == .navy and level(player) == 1) slung else plain;
 }
 
-fn dashing(player: *const Player) Shown {
-    // away from the way he looks he hops back, the flag before him
-    const back = @reduce(.Add, player.roll_vel * player.dir.way()) < 0;
-    const move: pirate_pack.Move = if (back and player.hats.set == .tricorn) .hop else .dash;
-    const strip = strip_of(player, move);
-    // the frame whose share of the dash has begun, counted up: no divide
-    const passed = player.mode_ticks * strip.count;
-    var at: u8 = 0;
-    while (at + 1 < strip.count and (at + 1) * @as(u32, player.rolling.ticks) <= passed) at += 1;
-    return .{
-        .strip = strip,
-        .at = at,
-        .dir = player.dir,
-        .move = move,
-        .tick = player.mode_ticks,
-    };
+// through the dash and up out of it
+fn skimming(player: *const Player, at: u8) Shown {
+    const back = player_form_pirate_under.goes_back(player);
+    const move: pirate_pack.Move = if (back) .skim_back else .skim;
+    return framed(player, move, player_form_pirate_under.skim_frame(player) orelse at);
 }
 
 fn strip_of(player: *const Player, move: pirate_pack.Move) pirate_pack.Strip {

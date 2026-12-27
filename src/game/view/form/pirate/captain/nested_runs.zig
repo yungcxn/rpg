@@ -193,6 +193,7 @@ pub fn put(layer: *const Layer, covered: ?*Covered, sorted: *Sorted, key: f32) v
     row.left = layer.corner[0] + layer.off[0];
     const first = layer.corner[1] + layer.off[1];
     for (&layer.spans, 0..) |span, line| {
+        if (layer.is_under(line)) return;
         if (span.from > span.to) continue;
         row.row = line;
         row.top = looks[0].y + @as(f32, @floatFromInt(first + @as(i32, @intCast(line))));

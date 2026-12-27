@@ -10,7 +10,7 @@ const Cutout = @import("../Cutout.zig");
 const BladeBeat = @import("../BladeBeat.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const art_weapon_hedgecutter = @import("../hedgecutter.zig");
-const grain = @import("../grain.zig");
+const grain = @import("../../base/grain.zig");
 
 // lit rim, body, dark belly
 const tones = [3][3]Color{

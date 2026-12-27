@@ -632,6 +632,7 @@ const worded = .{
     @import("recipe/form/pirate/cutlass.zig"),
     @import("recipe/form/pirate/ship.zig"),
     @import("recipe/form/pirate/captain.zig"),
+    @import("recipe/form/pirate/himself.zig"),
 };
 
 /// every sound: the kept ones, then each arm's and each flesh mob's own, the worded ones last
@@ -748,6 +749,7 @@ pub const widths = blk: {
 test {
     _ = @import("recipe/form/pirate/captain.zig");
     _ = @import("recipe/form/pirate/cutlass.zig");
+    _ = @import("recipe/form/pirate/himself.zig");
     _ = @import("recipe/form/pirate/ship.zig");
 }
 

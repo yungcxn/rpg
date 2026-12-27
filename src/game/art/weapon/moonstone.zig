@@ -7,7 +7,7 @@ const quick = @import("engine:quick.zig");
 const trig = @import("engine:trig.zig");
 const Color = @import("palette").Color;
 const Cutout = @import("Cutout.zig");
-const grain = @import("grain.zig");
+const grain = @import("../base/grain.zig");
 
 /// film frames after which its own clock starts over
 pub const turns = 1 << 16;

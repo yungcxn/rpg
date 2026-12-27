@@ -2,11 +2,12 @@
 import strip
 from frost_horn import *
 
+NOD = .9
 TIP = dict(a=(-2, -21), b=(4, -20), c=(17, -17))        # of the horn's root: the point whose way is drawn while he strikes
 def start(L, look, x=62, y=86):
     c = Stage(); me = Dragon(c, x, y, L); q = Head(me, look); me.ant = q; me.base = x
     def tip(me):
-        K = red.AGE[L]; a = me.spot('brow'); p = Pen(a[0], a[1], q.lean()).at([v * (.7, 1, 1.35)[L - 1] for v in TIP[look]]); return p
+        a = me.spot('brow'); p = Pen(a[0], a[1], q.lean(), 1, fits(me)).at([v * (.7, 1, 1.35)[L - 1] for v in TIP[look]]); return p
     me.track('ant', tip); c.each.append(swathe(me, 'ant', 5, (8, 13, 19)[L - 1] * (.6 if look == 'c' else 1))); return c, me, q
 def scene(c, g, n):
     """a clip of n frames that ends as it began: who is left goes, what lies melts, the grass thaws, he breathes on into the first frame"""
@@ -34,7 +35,8 @@ def swathe(me, name, n, w):
         sc.put(Cell({q: v for q, v in px.items() if q[1] <= 3}, True), me.x, me.y, shadow=False, z=.45)
     return d
 def key(me, pose, n, go=0, tilt=0, how='out', side=0):
-    """a Key with the antlers' own tilt"""
+    """a Key with the antlers' own tilt; a low head goes all the way down, his neck is long: the ice meets them, not the air over them"""
+    pose = {'nod': NOD * max(0, pose.get('head', (0, 0))[1]), **pose}
     a = me.ant.tilt
     for i, _ in enumerate(me.play(Key(pose, n, go, how, side))): me.ant.tilt = lerp(a, tilt, EASE[how]((i + 1) / n)); yield
 def home(me, n=9):

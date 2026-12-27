@@ -21,7 +21,7 @@ def poses(L):
                 low=keyed(.75, hip=(1, 0), chest=(1, 4.5), head=(2, d * .75), wing=-.3, tail=-.1, hot=1), up=keyed(-.42, hip=(-2, 4), chest=(-3, -7), head=(-5, -11), fn=(3, 8), ff=(4, 3), wing=1, tail=.9, hot=2, grin=1),
                 rake=keyed(-.1, hip=(0, 2.5), chest=(3, -4), head=(7, -7), fn=(4, 6), ff=(4, 2), wing=.8, tail=-.3, hot=2, grin=1), call=keyed(-.2, hip=(-2, 2), chest=(-3, -2), head=(-4, -5), fn=(2, 0), wing=.5, tail=.5, hot=1.3),
                 earth=keyed((1.4, 1.05, .85)[L - 1], hip=(1, -.5), chest=(3, 6), head=(6, d), fn=(5, 0), ff=(5, 0), wing=-.2, tail=1, hot=2))
-def pose(me, name, n, go=0, how='both', **k): t, p = poses(me.level)[name]; me.to = t; return Key({**p, **k}, n, go, how)
+def pose(me, name, n, go=0, how='both', **k): t, p = poses(me.level)[name]; me.to = t; p = {**p, **k}; return Key({'nod': .9 * max(0, p['head'][1]), **p}, n, go, how)      # his neck is long: the head alone goes all the way down
 def blow(me, first, then, on, wind=6, go=7, at=2, fall=3):      # weight away, three frames of it, the touch on frame at, held
     yield from me.play(pose(me, first, wind)); me.smear_on()
     for i, _ in enumerate(me.play(pose(me, then, 3, go, 'into'))): i == at and (on(), setattr(me.c, 'stop', 2)); yield

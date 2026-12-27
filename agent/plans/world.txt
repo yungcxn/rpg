@@ -1,5 +1,5 @@
 plan world: how the world grows (style, sizes, composition) and the tools the human uses in
-it (jobs human-tools, puzzle-tools, later-world, night-readability, wind-drift). The user's picks:
+it (jobs human-tools, puzzle-tools, later-world, night-readability). The user's picks:
 kb/design/world.txt and kb/design/forms.txt (human); the code says the engine facts.
 
 build of the wide land (in main since 2026-12-24):

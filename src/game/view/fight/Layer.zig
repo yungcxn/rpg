@@ -12,6 +12,8 @@ corner: [2]i32 = .{ 0, 0 },
 shades: bool = false,
 /// px it is shown away from where it was drawn; `begin` takes it back to none
 off: [2]i32 = .{ 0, 0 },
+/// the world's row from which on nothing of it is shown: under water; `begin` takes it back
+below: i32 = std.math.maxInt(i32),
 
 const Layer = @This();
 
@@ -39,6 +41,7 @@ pub fn begin(self: *Layer, cam: [2]f32) void {
     for (&self.spans) |*span| span.* = .{};
     self.corner = .{ @intFromFloat(@floor(cam[0])), @intFromFloat(@floor(cam[1])) };
     self.off = .{ 0, 0 };
+    self.below = std.math.maxInt(i32);
     self.shades = false;
 }
 
@@ -118,10 +121,15 @@ fn reach(self: *Layer, x: f32, y: f32) ?*u6 {
     return &line[at];
 }
 
+pub fn is_under(self: *const Layer, row: usize) bool {
+    return self.corner[1] + self.off[1] + @as(i32, @intCast(row)) >= self.below;
+}
+
 /// the layer's runs on the sorted list at `key`, its shades on the ground under all that stands
 pub fn put(self: *const Layer, sorted: *Sorted, key: f32) void {
     for (&self.px, &self.spans, 0..) |*line, span, row| {
         if (span.from > span.to) continue;
+        if (self.is_under(row)) return;
         // where runs end is read off 64 px at a time: how long each is no branch can foresee
         const bytes: *const [columns]u8 = @ptrCast(line);
         var from: usize = span.from;

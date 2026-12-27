@@ -9,6 +9,7 @@ const view_mob = @import("../../../mob.zig");
 const bare_ground = @import("../bare_ground.zig");
 const hand = @import("../hand.zig");
 const Sighting = @import("Sighting.zig");
+const player_form_pirate_under = @import("../../../../player/form/pirate/under.zig");
 const Whereabouts = @import("../../../../system/weapon/Anchor/Whereabouts.zig");
 const forged = @import("../../../../art/form/pirate/anchor/forged.zig");
 const Turn = @import("../../../../art/form/pirate/anchor/forged/Turn.zig");
@@ -25,6 +26,7 @@ const fist_reach = 8;
 const ring_px = 3;
 const behind_man = 2 * nudge;
 const over_man = 3 * nudge;
+const under_hat = 0.5;
 
 pub fn add(seen: *const Sighting) void {
     if (seen.anchor.iron.where == .under) {
@@ -46,6 +48,16 @@ pub fn add(seen: *const Sighting) void {
 
 // the row of the field it is sorted by
 fn iron_key(seen: *const Sighting, own: forged.Anchor) f64 {
+    const key = stands_at(seen, own);
+    return if (hat_goes_on(seen)) @min(key, seen.man() - under_hat) else key;
+}
+
+// the dash shows only his hat: what he tows passes under it
+fn hat_goes_on(seen: *const Sighting) bool {
+    return player_form_pirate_under.skim_frame(&seen.game.player) != null;
+}
+
+fn stands_at(seen: *const Sighting, own: forged.Anchor) f64 {
     const state = &seen.anchor.iron;
     const man = seen.man();
     if (state.marked) {
@@ -62,7 +74,7 @@ fn iron_key(seen: *const Sighting, own: forged.Anchor) f64 {
 }
 
 fn begin(seen: *const Sighting) RowPen {
-    return if (Sighting.carried(seen.anchor.iron.where)) seen.begin_on_him() else seen.begin();
+    return if (Sighting.carried(seen.anchor.iron.where)) seen.begin_on_chain() else seen.begin();
 }
 
 fn iron_px(seen: *const Sighting) void {
@@ -233,7 +245,8 @@ fn links(seen: *const Sighting) void {
             else
                 nearest,
         };
-        seen.put_over(if (hidden or state.behind) @min(own, man - nudge) else own, man);
+        const lies = if (hidden or state.behind) @min(own, man - nudge) else own;
+        seen.put_over(if (hat_goes_on(seen)) @min(lies, man - under_hat + nudge) else lies, man);
     }
     fist_over(seen, man);
 }

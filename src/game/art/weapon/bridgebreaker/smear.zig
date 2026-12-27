@@ -8,7 +8,7 @@ const trig = @import("engine:trig.zig");
 const Color = @import("palette").Color;
 const Scratch = @import("../../form/cyborg/Scratch.zig");
 const art_weapon_bridgebreaker = @import("../bridgebreaker.zig");
-const grain = @import("../grain.zig");
+const grain = @import("../../base/grain.zig");
 
 const inner = 7;
 // what is seen through the band: laid, then left out

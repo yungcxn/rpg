@@ -28,7 +28,7 @@ const muzzle = @import("../../../art/form/pirate/gun/muzzle.zig");
 const outburst = @import("../../../art/form/pirate/gun/outburst.zig");
 const carried = @import("../../../art/form/pirate/gun/carried.zig");
 const torn_coat = @import("../../../art/form/pirate/gun/torn_coat.zig");
-const crown = @import("../../../art/form/pirate/gun/crown.zig");
+const gun_crown = @import("../../../art/form/pirate/gun/crown.zig");
 const furrow = @import("../../../art/form/pirate/gun/furrow.zig");
 const leap_fire = @import("../../../art/form/pirate/gun/leap_fire.zig");
 const ride = @import("../../../art/form/pirate/gun/ride.zig");
@@ -50,9 +50,12 @@ const flame_beyond = 16;
 // the earth's jets stand this far up the field from where the blow fell
 const jets_px = 5;
 
+const level_under = 8;
+
 pub const Seen = struct {
     sorted: *Sorted,
     layer: *Layer,
+    game: *const Game,
     gun: *const Gun,
     player: *const Player,
     ground: Ground,
@@ -81,6 +84,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     const seen: Seen = .{
         .sorted = sorted,
         .layer = &layer,
+        .game = game,
         .gun = gun,
         .player = player,
         .ground = .of(game, cam),
@@ -200,7 +204,7 @@ fn shine_of(mark: *const Marks.Mark, age: u32) ?Shine {
         .crown => if (mark.level < 3)
             return null
         else
-            .{ .{ .radius = 34, .height = 8 }, crown.jets_life },
+            .{ .{ .radius = 34, .height = 8 }, gun_crown.jets_life },
         .burning => .{ .{ .radius = 8 + 2 * mark.high, .height = mark.high }, mark.life },
         .rush => .{ .{ .radius = 20 + 4 * level, .height = mark.up }, 6 },
         .strike, .seat, .wake, .scar, .plough, .furrow, .scorch, .turf, .dirt => return null,
@@ -265,7 +269,7 @@ fn lying(seen: Seen, mark: *const Marks.Mark, age: u32) void {
             if (lies.down) lies.feet[1] -= flame_beyond;
             leap_fire.glow(shone, lies, age);
         },
-        .crown => crown.lies(pen, at, blow_of(mark), age, seed),
+        .crown => gun_crown.lies(pen, at, blow_of(mark), age, seed),
         .scar => scar_of(mark).draw(pen, age, seed),
         .plough => furrow.plough(pen, .{
             .at = at,
@@ -324,7 +328,7 @@ pub fn standing(seen: Seen, mark: *const Marks.Mark, age: u32) void {
             struck_foe.rays(pen, hit, age);
             key = at[1] + 1;
         },
-        .seat => crown.seat(pen, .{
+        .seat => gun_crown.seat(pen, .{
             .band = at,
             .up = mark.up,
             .foot = at,
@@ -343,13 +347,13 @@ pub fn standing(seen: Seen, mark: *const Marks.Mark, age: u32) void {
             key = at[1] + 2 * behind;
         },
         .crown => {
-            if (age < crown.jets_life) {
-                crown.jets(pen, at, blow_of(mark), age, seed);
+            if (age < gun_crown.jets_life) {
+                gun_crown.jets(pen, at, blow_of(mark), age, seed);
                 seen.put(at[1] - jets_px);
                 _ = seen.begin();
             }
-            crown.flies(pen, at, blow_of(mark), age, seed);
-            if (mark.level == 2) crown.stamp_sparks(pen, at, age, seed);
+            gun_crown.flies(pen, at, blow_of(mark), age, seed);
+            if (mark.level == 2) gun_crown.stamp_sparks(pen, at, age, seed);
         },
         .scar => scar_of(mark).fires(pen, age, seed),
         .furrow => furrow.sparks(pen, leap_of(mark), age, seed),
@@ -377,7 +381,7 @@ fn stands(mark: *const Marks.Mark, age: u32) bool {
         .plough, .scorch => false,
         .scar => mark.level == 3,
         .furrow => mark.level == 2 and age < furrow.sparks_life,
-        .crown => age < crown.flies_life,
+        .crown => age < gun_crown.flies_life,
         .burst => age < outburst.stands_life,
         .blast, .leap_fire, .rush, .strike, .seat, .wake, .turf, .dirt, .burning => true,
     };
@@ -406,7 +410,7 @@ fn lying_of(mark: *const Marks.Mark) leap_fire.Lying {
     };
 }
 
-fn blow_of(mark: *const Marks.Mark) crown.Blow {
+fn blow_of(mark: *const Marks.Mark) gun_crown.Blow {
     return .{ .size = mark.size, .hot = mark.level == 3 };
 }
 
@@ -471,6 +475,8 @@ fn flying(seen: Seen, shot: *const Salvo.Shot) void {
 }
 
 fn in_hand(seen: Seen, held: InHands, off: [2]f32) void {
+    // it lies level: all of it is under at once, no edge of it is left over the grass
+    if (seen.game.under.held_dips(seen.player) > level_under) return;
     const layer = seen.layer;
     const pen = layer.pen();
     const gun = held.gun;
@@ -478,12 +484,12 @@ fn in_hand(seen: Seen, held: InHands, off: [2]f32) void {
     const key = held.ground + off[1];
     const turns = held.one.move == .turn and player.mode == .attack and player.move == .light2;
 
-    hand.begin_off(layer, seen.cam, off);
+    hand.begin_held(layer, seen.cam, off, seen.game);
     torn_air(seen, pen, held);
     if (turns) ring(pen, player, held, .behind);
     seen.put(key + 2 * behind);
 
-    hand.begin_off(layer, seen.cam, off);
+    hand.begin_held(layer, seen.cam, off, seen.game);
     if (gun.level == 1) carried.rope_end(pen, gun, 0);
     barrel.draw(pen, gun);
     if (held.one.move == .leap) torn_coat.torn(pen, .{
@@ -498,7 +504,7 @@ fn in_hand(seen: Seen, held: InHands, off: [2]f32) void {
     puts_held(seen, key + if (held.behind) behind else 2 * before, key);
 
     // over all of him: the chain it hangs by, the loads he stands on
-    hand.begin_off(layer, seen.cam, off);
+    hand.begin_held(layer, seen.cam, off, seen.game);
     if (gun.level == 3 and !gun.tail) if (shoulder(held)) |from| carried.sling(pen, gun, from, 0);
     if (held.one.move == .ride) barrel.collars(pen, gun);
     if (turns) ring(pen, player, held, .before);

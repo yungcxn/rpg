@@ -372,8 +372,8 @@ test "captain drawn: every mark is seen where it was left, then gone" {
 test "captain drawn: the pole is seen in his hands in every move, behind him where it is marked" {
     var buffers: Buffers = .{};
     const moves = [_]pirate_pack.Move{
-        .idle, .walk,       .run,       .hurt,  .stab,  .swing, .butt, .glass, .call, .tap,
-        .land, .glass_hold, .glass_let, .steer, .order, .let,   .dash, .tired,
+        .idle,       .walk,      .run,   .hurt,  .stab, .swing, .butt, .glass, .call, .tap,
+        .glass_hold, .glass_let, .steer, .order, .let,  .tired,
     };
     for (1..4) |level| for (dirs) |dir| {
         const game = captain_of(@intCast(level), dir);

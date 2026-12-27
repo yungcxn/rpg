@@ -5,7 +5,7 @@
 const std = @import("std");
 const quick = @import("engine:quick.zig");
 const Color = @import("palette").Color;
-const grain = @import("../grain.zig");
+const grain = @import("../../base/grain.zig");
 
 const Swath = struct {
     long: u32,

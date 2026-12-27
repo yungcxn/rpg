@@ -15,6 +15,7 @@ const RowPen = @import("../RowPen.zig");
 const Ground = @import("../Ground.zig");
 const hand = @import("../hand.zig");
 const player_form_pirate = @import("../../../../player/form/pirate.zig");
+const player_form_pirate_under = @import("../../../../player/form/pirate/under.zig");
 const Anchor = @import("../../../../system/weapon/Anchor.zig");
 const Whereabouts = @import("../../../../system/weapon/Anchor/Whereabouts.zig");
 const InHands = @import("../../../../system/weapon/Gun/InHands.zig");
@@ -144,6 +145,28 @@ pub fn begin_on_him(seen: *const Sighting) RowPen {
     hand.begin_off(seen.layer, seen.cam, seen.off);
     return .{ .layer = seen.layer };
 }
+
+/// the same for what hangs on his chain: as he has come up it climbs out of his water after him,
+/// from the middle of it to where it lies. the dash tows it over the grass
+pub fn begin_on_chain(seen: *const Sighting) RowPen {
+    const under = seen.dips();
+    if (under == 0) return seen.begin_on_him();
+    const aside: f32 = @floatCast(seen.feet[0] - ground(seen.anchor.iron.at)[0]);
+    const inward = std.math.clamp(aside, -climbs * under, climbs * under);
+    hand.begin_off(seen.layer, seen.cam, .{ seen.off[0] + @round(inward), seen.off[1] + under });
+    seen.layer.below = @intFromFloat(@round(seen.man()));
+    return .{ .layer = seen.layer };
+}
+
+/// px it is still under as it climbs
+pub fn dips(seen: *const Sighting) f32 {
+    const player = &seen.game.player;
+    const dashes = player_form_pirate_under.skim_frame(player) != null;
+    return if (dashes) 0 else seen.game.under.held_dips(player);
+}
+
+// px in to him for each px it is under
+const climbs = 0.45;
 
 // up and down the field it is seen from its end, a sword or a cross: tipped so far to the view that
 // both its arms are seen it is an anchor there too, as the bodies' marks have it

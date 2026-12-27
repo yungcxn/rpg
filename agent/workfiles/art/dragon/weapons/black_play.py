@@ -16,7 +16,7 @@ def lies(c, x, y, L, fw, n, W):                     # it lies where it was breat
     if all(math.hypot(w.x - x, (w.y - y) * 1.5) > 29 if not hasattr(w, 'e') else math.hypot(w.e.x - x, (w.e.y - y) * 1.4) > 20 for w in W if w.on): W.append(Lie(c, x, y, (9, 10, 11)[L - 1], L, fw))
 def shape_breath(L):
     """one, two, three over the empty grass, and what lies"""
-    c = Ground(); me = Black_(c, 46, 74, L, 'c'); W = []
+    c = Ground(); me = Black_(c, 46, 74, L, 'cd'); W = []
     def g():
         yield from me.stand(6)
         for k in (1, 2, 3):
@@ -187,7 +187,7 @@ def comes(c, F, n=30, late=0):                      # out of the view till late,
     c.go(g())
 def light_(L):
     """one over the empty grass, they walk into it; two, three; held: he goes and pours"""
-    c = Ground(); me = Black_(c, 48, 82, L, 'c'); W = []; A = Foe(c, 94, 63, hp=99); B = Foe(c, 116, 88, big=True, hp=99); C = Foe(c, 153, 78, hp=99); X = Foe(c, 160 if L < 3 else 180, 109 if L < 3 else 32, hp=99); Y = Foe(c, 180, 84, hp=99); F = [A, B, C, X, Y] if L < 3 else [A, B, X, Y]; Y.hidden = C.hidden = True
+    c = Ground(); me = Black_(c, 48, 82, L, 'cd'); W = []; A = Foe(c, 94, 63, hp=99); B = Foe(c, 116, 88, big=True, hp=99); C = Foe(c, 153, 78, hp=99); X = Foe(c, 160 if L < 3 else 180, 109 if L < 3 else 32, hp=99); Y = Foe(c, 180, 84, hp=99); F = [A, B, C, X, Y] if L < 3 else [A, B, X, Y]; Y.hidden = C.hidden = True
     def g():
         c.go(rules(c, F, L, W)); comes(c, F[:-1], 38, 5); c.go(paces(X, X.x, X.y)); strip.say('one: a sheet from his left to his right'); yield from me.stand(3); yield from light(me, 1, W, F); strip.say('it lies there. who walks in burns'); yield from me.stand(12)
         strip.say('two: back again, further out'); yield from light(me, 2, W, F); strip.say('three: straight, narrow, far'); L > 1 and c.go(late(c, Y, L)); yield from light(me, 3, W, F)
@@ -219,7 +219,7 @@ def pours(me, w, W, F):
         yield
 def heavy_(L):
     """nothing there: he coughs. a breath, tapped: all of it at once. two breaths, held by stages: from him outward"""
-    c = Ground(); me = Black_(c, 48, 78, L, 'c'); d = Dusk(c); W = []; A = Foe(c, 95, 62, hp=99); B = Foe(c, 112, 86, big=True, hp=99); X = Foe(c, 172, 50, hp=99); D = Foe(c, 98, 66, hp=99); E = Foe(c, 158, 72, hp=99); F = [A, B, X, D, E]
+    c = Ground(); me = Black_(c, 48, 78, L, 'cd'); d = Dusk(c); W = []; A = Foe(c, 95, 62, hp=99); B = Foe(c, 112, 86, big=True, hp=99); X = Foe(c, 172, 50, hp=99); D = Foe(c, 98, 66, hp=99); E = Foe(c, 158, 72, hp=99); F = [A, B, X, D, E]
     for e in (D, E): e.hidden = True
     def g():
         c.go(rules(c, F, L, W)); comes(c, [A, B, X], 34); yield from me.stand(1); yield from miss(me); strip.say('a breath lays it on them and on the grass'); yield from light(me, 1, W, F, True)

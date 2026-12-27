@@ -1,12 +1,12 @@
 # held.py: Held Behind Him. both hands cupped behind his hip, the ball grows there in five stages while the field goes dark; let go it flies
 # (light), or runs out of both palms as a stream (heavy). he is small, it is not
 from blaze import *
-CUP = Pose(sink=2, lean=.12, near=(-11, -11), far=(-9, -13), hands='palm', feet=((-5, 0), (6, 0)), front=(1, 1, 1, 0)); CUP5 = CUP.but(sink=3, lean=.28, feet=((-7, 0), (7, 0)))
+CUP = P['hip']; CUP5 = CUP.but(sink=3, lean=.08, feet=((-7, 0), (7, 0)))
 OUT_ = P['palms']; LEAN = P['palms'].but(sink=3, lean=.5, feet=((-9, 0), (6, 0)))
 R = (0, 3.6, 5, 6.6, 8.6, 11); DARK = (0, .15, .35, .6, .95, 1.35)
 class Holder(Lad):
     def __init__(s, c, x, y, level=3): super().__init__(c, x, y, level); s.r = 0; s.goal = 0; s.st = 0; s.body = c.mass(Mass(tear=.35, seed=4), 'ki'); c.front.append(s.show); c.lamp['ball'] = lambda: (*s.spot(), 16 + s.r * 5.5)
-    def spot(s): x, y = s.palms(); return x - s.f * (1 + s.r * .8), y - .5
+    def spot(s): x, y = s.palms(); return x - s.f * (3 + s.r * .75), y - .5
     def show(s, a, t):
         if s.r < .4: return
         x, y = s.spot(); r = s.r * (1 + .07 * math.sin(t * 1.3)); paint(a, orb(x, y, r, t, 2 if s.st < 4 else 3, .3, .55), 'ki', s.c.lit, (.02, .22, .4, .55, .72))

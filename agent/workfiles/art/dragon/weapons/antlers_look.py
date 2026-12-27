@@ -91,7 +91,7 @@ class Rig:
         for i, k in ((1, 'far'), (0, 'near')) if m is None else (((0, 'near'),) if m == 1 else ((1, 'near'),)):
             B = T[s.me.level][k]; B = front[s.me.level] if front and m else B
             if not B: continue
-            B = s.turned(B, base, a, 1, m or 1); q = limbs(B, dark if k == 'far' or m == -1 else tone, tips); over and over(q, B, i); lay(px, q); s.end(i, B)
+            B = s.turned(B, base, a, him.Z[s.me.body] / him.Z[s.me.level], m or 1); q = limbs(B, dark if k == 'far' or m == -1 else tone, tips); over and over(q, B, i); lay(px, q); s.end(i, B)
 def stag(s, px, base, a, m):
     L = s.me.level; s.simple(STAG, 'suw', 'uww', dict(s='W', u='s', w='u'), px, base, a, m)
     if L == 1: return
@@ -196,30 +196,21 @@ def snap(me):
             far = (.2, .34, .3, .46, .54, .4, .26, .16)[u]; h = 1 + u * .8 + 7 * noise2(n, 2, 3); M = (lerp(a[0], b[0], .5), min(a[1], b[1]) - h)
             for j, (p, q) in enumerate(((a, b), (b, a))):
                 if j and u in (1, 5, 6): continue
-                e = (lerp(p[0], q[0], far), lerp(p[1] - h * .4, M[1], min(1, far * 2))); W_ = crack(e, (p[0], p[1] - h * .4), u // 2 * 7 + j + n, 3.6); hot(px, W_, .3); [px.update({v: 'o' for v in taper(f, lambda u: 0)}) for f in forks(W_, 2, u // 2 + j, 6)]
+                e = (lerp(p[0], q[0], far), lerp(p[1] - h * .4, M[1], min(1, far * 2))); W_ = crack(e, (p[0], p[1] - h * .4), u // 2 * 7 + j + n, 3.6); hot(px, W_, .3); [px.update({v: 'b' for v in taper(f, lambda u: 0)}) for f in forks(W_, 2, u // 2 + j, 6)]
         return px
     if not 0 <= u < 4: return px
     P = sorted(E.get(n % 2) or list(E.values())[0], key=lambda p: -p[1]); G = sorted(E.get(1 - n % 2) or P, key=lambda p: -p[1])
     if L == 1: a, b = P[-1], G[-1] if G is not P else (P[-1][0] + 6, P[-1][1] - 6)
     else: j = min(len(P) - 2, u * max(1, len(P) - 1) // 4) if len(P) > 1 else 0; a, b = P[j], (P + G)[j + 1]
     if u == 3 and L == 3 and G is not P: a, b = P[-1], G[-1]
-    d = math.dist(a, b) or 1; far = min(1, 11 / d) if u != 2 or d < 20 else .6; b = (lerp(a[0], b[0], far), lerp(a[1], b[1], far) - 2 * (far < 1)); W_ = crack(b, a, n * 7 + u, 2.6); [px.update({v: 'o' for v in taper(f, lambda u: 0)}) for f in forks(W_, 1, n + u, 6)]      # short, forked: never a line from end to end
+    d = math.dist(a, b) or 1; far = min(1, 11 / d) if u != 2 or d < 20 else .6; b = (lerp(a[0], b[0], far), lerp(a[1], b[1], far) - 2 * (far < 1)); W_ = crack(b, a, n * 7 + u, 2.6); [px.update({v: 'b' for v in taper(f, lambda u: 0)}) for f in forks(W_, 1, n + u, 6)]      # short, forked: never a line from end to end
     hot(px, W_, .35 if u < 3 else 0); return px
 def Him(c, x, y, L, look='a', n=None, dir='right'):
     """him of storm_kit.py with antlers instead of the horns: me.tilt 1 throws them ahead, me.quiet: no snap"""
     keep = kit.Him; me = keep(c, x, y, L, n, dir); me.rig = Rig(me, look); me.ends = {}; me.palm = {}; me.rock = .5; me.cloudy = False; me.parts['wing'] = [f for f in me.parts['wing']][:-1]; old_crest = me.parts['crest'].pop(); me.over.remove(kit.alive)
     def side(px, q, p):
         if q.side: b = p.horn[0]; me.ht = {}; me.ends = {}; me.palm = {}; me.rig.side(px, (b[0], b[1] + 1), math.radians(me.tilt * 100))
-    def crest(px, q, p): me.horned = [0, 0]; old_crest(px, q, p); me.ht = {}; me.ends = {}; me.palm = {}; me.rig.front(px, (R(getattr(p, 'turn', 0)), R(p.head) - q.h), math.radians(me.tilt * 30))
-    def rear(me):                                   # from behind his own skull hides their roots
-        if me.dir != 'up': return
-        p = me.p; px = {}; me.ht = {}; me.ends = {}; me.palm = {}; me.rig.front(px, (R(getattr(p, 'turn', 0)), R(p.head - (4, 4, 8.5)[L - 1] - .8 * getattr(p, 'ahead', 0)) - me.breath[1] + 2), math.radians(me.tilt * 30)); return px
-    cell = me.cell
-    def crowned():                                  # the horns he has by himself are not drawn from behind either
-        if me.dir != 'up': return cell()
-        C = sys.modules['back'].CROWN; own = C[L]; C[L] = [(0, 9, .3), (0, 10, .3)]
-        try: return cell()
-        finally: C[L] = own
-    me.cell = crowned; me.under.append(rear); me.part('wing', side); me.part('crest', crest); me.over.append(snap); return me
+    def crest(px, q, p): me.horned = [0, 0]; old_crest(px, q, p); me.ht = {}; me.ends = {}; me.palm = {}; me.rig.front(px, (R(getattr(p, 'turn', 0)), R(p.head) - 2), math.radians(me.tilt * 30))
+    me.part('wing', side); me.part('crest', crest); me.over.append(snap); return me
 class Stage(kit.Stage):                             # the taller view
-    def __init__(s, w=200, h=150, seed=5): super().__init__(w, 112, False, seed); s.sc = scenery.Scene(w, h, False, seed); s.high = h
+    def __init__(s, w=200, h=150, seed=5): super().__init__(w, 112, False, seed); s.sc = scenery.Scene(w, h, COAT == 'white', seed); s.high = h

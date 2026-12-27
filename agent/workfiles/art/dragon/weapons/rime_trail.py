@@ -18,9 +18,9 @@ def swathe(me, name, n, w):
             if q.W['near'] is None or not q.bare and not q.half and q.W['near'][i] < .6: continue
             tip = C[i][-1]; way = []
             for A, B in runs:
-                a, b = (Pen(p[0], p[1], p[2], p[3]).at(tip) for p in (A, B)); far = math.dist(a, b)
+                a, b = (Pen(*p[:5]).at(tip) for p in (A, B)); far = math.dist(a, b)
                 if far < 8: continue
-                m = math.ceil(far * 1.6); way += [Pen(lerp(A[0], B[0], u / m), lerp(A[1], B[1], u / m), lerp(A[2], B[2], u / m), B[3]).at(tip) for u in range(m)] + [b] * (B is runs[-1][1])
+                m = math.ceil(far * 1.6); way += [Pen(lerp(A[0], B[0], u / m), lerp(A[1], B[1], u / m), lerp(A[2], B[2], u / m), *B[3:5]).at(tip) for u in range(m)] + [b] * (B is runs[-1][1])
             N = len(way)
             if N < 14: continue
             cut0 = .1 + .3 * noise2(j, 3, S[0][0][-1]) + old * .2; w0 = (1.1, 1.5, 1.9)[L - 1] * (1, .75, .9, .6)[j] * (1 - .12 * old)

@@ -1,5 +1,5 @@
 plan ui: the death screen, the right hand's committed use, where pieces, enhancers and cards
-come from, and the tree's open nodes (jobs death-screen, bag-ui, tree-node-effects,
+come from, and the tree's open nodes (jobs ui-redo, death-screen, tree-node-effects,
 skill-tree-redo, card-perks-open). The user's picks: kb/design/ui.txt, kb/design/combat.txt
 (hands, tree, cards); built: Skilltree.zig, ui/SkilltreeMenu.zig, card/.
 

@@ -99,7 +99,7 @@ pub fn begin(seen: *const Lookout) RowPen {
 
 /// a clean layer, shown where his body is drawn: between two ticks, up on a ledge
 pub fn begin_on_him(seen: *const Lookout) RowPen {
-    hand.begin_off(seen.layer, seen.cam, seen.off_ground());
+    hand.begin_held(seen.layer, seen.cam, seen.off_ground(), seen.game);
     return .{ .layer = seen.layer };
 }
 

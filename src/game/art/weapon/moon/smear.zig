@@ -5,7 +5,7 @@ const quick = @import("engine:quick.zig");
 const trig = @import("engine:trig.zig");
 const Color = @import("palette").Color;
 const Cutout = @import("../Cutout.zig");
-const grain = @import("../grain.zig");
+const grain = @import("../../base/grain.zig");
 
 /// the stroke it is drawn by: screen degrees, px from the hand to its rim, px its belly is wide
 pub const Stroke = struct {

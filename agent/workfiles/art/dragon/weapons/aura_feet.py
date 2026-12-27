@@ -1,6 +1,6 @@
 """aura_feet: the dust round his feet, chapter 1, dry and pale: sand on the lit side, umber under it, dark only at the foot, grass between.
 Boots: cuffs of dry clay cracked open round his shins, and the cast of his foot where he trod; Tide: blown sand, a hand high, that runs round his paws; Lifted: the ground goes up in torn curtains toward his mane"""
-import dust_air
+import arena, dust_air; arena.Each.blue = None      # his dust stays earth and sand; only its fire is blue, letter by letter
 from dust import *
 from stage import ink
 dust_air.H = 150                                    # its clouds end at the lower edge of the kit's view: this chapter's is higher
@@ -18,7 +18,7 @@ class Own(Him):
         if not 0 <= a < 3: return q
         f = s.f if s.dir in ('left', 'right') else 0; px = dict(q.px)
         for x, y in q.px:
-            if (x + f, y) not in q.px and noise2(x, y // 2, a) > .12 * a or f == 0 and (x, y + 1) not in q.px: px[x, y] = 'sso'[a]
+            if (x + f, y) not in q.px and noise2(x, y // 2, a) > .12 * a or f == 0 and (x, y + 1) not in q.px: px[x, y] = 'yyb'[a]
         return Cell(px, True)
 Him = Own
 def view(sc, px, depth, z=0.): px and sc.put(Cell(px, True), 0, round(depth), lift=round(depth), shadow=False, z=z)
@@ -131,9 +131,10 @@ class Shed(Mane):
         s.lies = -1.; super().draw(sc, t)
     def plume(s, sc, t, n):
         """what the wind takes off neck and shoulders: thin rags that go up, pale above, gone before they are past the hips"""
-        me = s.me; side = me.dir in ('left', 'right'); f = me.f if side else 0; px = {}
+        me = s.me; side = me.dir in ('left', 'right'); f = me.f; px = {}
+        if not side: return                     # over a head without horns it would be one
         for j in range(n):
-            nx, _, nu = me.at('nape'); T = s.chain('pq'[j], (nx + (3 - 7 * j) * f + (0 if side else 8 * j - 4), nu + 4 - 3 * j), [(3, 3), (3, 4), (4, 4), (4, 3), (5, 2)][:5 - j], [(6, 2), (7, 2), (7, 2), (7, 1), (6, 1)][:5 - j]); C = gait.crv([(x, u) for x, u in T]); m = len(C)
+            nx, _, nu = me.at('nape'); T = s.chain('pq'[j], (nx - (7 + 6 * j) * f, nu - 5 - 4 * j), [(3, 3), (3, 4), (4, 4), (4, 3), (5, 2)][:5 - j], [(6, 2), (7, 2), (7, 2), (7, 1), (6, 1)][:5 - j]); C = gait.crv([(x, u) for x, u in T]); m = len(C)
             for i, (x, u, *_) in enumerate(C):
                 q = i / m; thick = 1 + (q < .7) + (n == 2 and .1 < q < .5)
                 if q > s.full + .1 or soft((i - t * .8) / 1.4, j * 9, 8) < .22 + .42 * q: continue
@@ -155,7 +156,7 @@ class Aura:
     def spend(s): s.full = 0.
     def paint(s, g, t):                             # lit: it burns where it lay, torn, and dies
         if s.fire is None: return g
-        a = t - s.fire; return {(x, y): 'WsoorrW'[min(5, int(a * .32 + 2.2 * noise2(x // 2, y + a, 3)))] for x, y in g if noise2(x // 2, y // 2 + a, 6) > (a - 9) / 9}
+        a = t - s.fire; return {(x, y): 'WybbnnW'[min(5, int(a * .32 + 2.2 * noise2(x // 2, y + a, 3)))] for x, y in g if noise2(x // 2, y // 2 + a, 6) > (a - 9) / 9}
 class Boots(Aura):
     """a cuff of clay on each shin; each step leaves the cast of his foot: it lies there, and who treads on it wears it"""
     HIGH = (11, 13, 15)
@@ -166,7 +167,7 @@ class Boots(Aura):
     def leg(s, px, n):
         hind, dark = n[0] == 'h', n[-3:] == 'far'
         if hind and s.L == 1: return
-        x, y = s.me.spot(n); side = s.me.dir in ('left', 'right'); t = s.k + 37 * LEGS.index(n); m = .66 if hind else 1; c_ = (t % 110) / 110 if s.me.calm else .5; grown = s.full * min(1, .5 + c_ * 4)
+        x, y = s.me.posed.spot(n); side = s.me.dir in ('left', 'right'); t = s.k + 37 * LEGS.index(n); m = .66 if hind else 1; c_ = (t % 110) / 110 if s.me.calm else .5; grown = s.full * min(1, .5 + c_ * 4)
         X, Y, top = fl(x), fl(y), s.HIGH[s.L - 1] * m * min(1, grown); q = LEGS.index(n) * 7; g = {}; flare = (4, 4.4, 5)[s.L - 1]; lit = s.me.f if side else 1; out_ = lit * (-1 if hind else 1) if side else (1 if x > s.me.x else -1); row = (6, 5, 5)[s.L - 1] - hind
         if s.full < .4: return
         for d in range(-11, 12):                    # a cuff of clay he has cracked open: its shards lean out from the shin, course over course, on the side away from him; paw and claws stay free, over it the leg is his own red
@@ -211,14 +212,14 @@ class Tide(Aura):
             k = (j + .5 + .5 * noise2(i, j, 4)) / 4.4; x = s.me.x + lerp(a, b, k) * 1.05; w = q - abs(x - s.me.x) / 11
             if not 0 < w < 15 or abs(x - s.me.x) < 13 and y > s.me.y: continue
             h = ((9, 14, 19)[s.L - 1] + 9 * noise2(j, i, 6)) * math.sin(min(1, w / 5) * math.pi / 2) * (1 - max(0, w - 6) / 9) * (.75 if abs(x - s.me.x) < 20 else 1.15); r = 4 + round(5 * noise2(i, j, 5))
-            view(sc, {(fl(x) + X, fl(y) + Y - abs(X) // 2): v for (X, Y), v in bare(tongues(-r, r + 1, max(2, h), t, i * 5 + j, hot='Wsor' if w < 6 else 'sorr', gap=5)).items()}, y + .2)
+            view(sc, {(fl(x) + X, fl(y) + Y - abs(X) // 2): v for (X, Y), v in bare(tongues(-r, r + 1, max(2, h), t, i * 5 + j, hot='Wybn' if w < 6 else 'ybnn', gap=5)).items()}, y + .2)
 class Lifted(Aura):
     """the ground lets go: curtains of dust climb off the grass before him and at his flank, into the mane from below; grit hangs; at 3 the turf itself. a run drops it all"""
     ROOTS = {1: ((31, -4, 4, 31, -6), (8, 8, 9, 9, 2)), 2: ((34, -6, 6, 45, -8), (24, 9, 13, 14, -2), (-20, 9, 5, 24, 5), (-41, -4, 3, 13, 3)), 3: ((38, -8, 8, 58, -9), (50, 4, 4, 22, -3), (9, 11, 15, 12, 2), (-30, 8, 5, 36, 6), (-47, -6, 10, 17, 4))}
     GRIT = (4, 10, 13)
     def paint(s, g, t):                             # its grit glows as it burns: gold, orange, gone; no red
         if s.fire is None: return g
-        a = t - s.fire; return {(x, y): 'Wssssoo'[min(6, int(a * .36 + 2 * noise2(x // 2, y + a, 3)))] for x, y in g if noise2(x // 2, y // 2 + a, 6) > (a - 9) / 9}
+        a = t - s.fire; return {(x, y): 'Wyyyybb'[min(6, int(a * .36 + 2 * noise2(x // 2, y + a, 3)))] for x, y in g if noise2(x // 2, y // 2 + a, 6) > (a - 9) / 9}
     def set(s): s.up = 1.; s.P = [list(p) for p in START.get('P', ())] or [[s.me.x + r[0], s.me.y + r[1]] for r in s.ROOTS[s.L]]; s.x, s.y = s.me.x, s.me.y; s.pull = 0.; s.stands = []; s.lull = -99
     def touch(s, f):
         for q in s.stands:

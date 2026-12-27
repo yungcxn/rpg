@@ -20,13 +20,11 @@ def boughs_(q, k, full=False):
     """where the points of an antler of his hang now: x, height over the ground, how far out 0 .. 1, thickness"""
     me = q.me; L = me.level; o = []
     if me.dir in ('left', 'right'):
-        r = {}; probe = lambda px, w, p: r.update(at=q.root(k, p, w.h)); me.parts['head'].append(probe); s_ = q.body(); me.parts['head'].remove(probe)
-        if 'at' not in r: return o
-        P = Pen(*r['at'], q.slant()); C, _ = bent(q.set, L)
+        me.spot('brow'); P = Pen(*q.root(k, me.p), q.slant(), 1, fits(me)); C, _ = bent(q.set, L)
         for i, b in enumerate(C):
             for j, a in enumerate(b[:max(1, round(len(b) * (1 if full else q.W[k][i])))]): x, y = P.at(a); o.append((me.x + me.f * x, -y + me.m['lift'], j / len(b), a[2]))
     else:
-        x, _, up = me.at('brow'); P = Pen(0, 0, 16, 1 if k == 'near' else -1)
+        x, _, up = me.at('brow'); P = Pen(0, 0, 16, 1 if k == 'near' else -1, fits(me))
         for b in RIME[L]: o += [(x + P.at(a)[0], up - P.at(a)[1], j / 10, a[2]) for j, a in enumerate(crv(b, 10))]
     return o
 def glitter(q, ks):

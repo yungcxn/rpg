@@ -15,7 +15,7 @@ const burnt_ground = @import("../../../../art/form/pirate/captain/burnt_ground.z
 const eyeglass = @import("../../../../art/form/pirate/captain/eyeglass.zig");
 const sky_ball = @import("../../../../art/form/pirate/captain/sky_ball.zig");
 const spit = @import("../../../../art/form/pirate/captain/spit.zig");
-const crown = @import("../../../../art/form/pirate/gun/crown.zig");
+const gun_crown = @import("../../../../art/form/pirate/gun/crown.zig");
 const fire_glow = @import("../../../../art/form/pirate/gun/piece/fire_glow.zig");
 
 const under_all = 10_000;
@@ -73,7 +73,7 @@ fn lying(pen: anytype, shone: @TypeOf(pen), mark: *const Strikes, age: u32) void
             const look = Lookout.wide(mark.look);
             burnt_ground.scratch(pen, at, look, mark.level, age, seed);
         },
-        .crown => crown.lies(pen, at, thrown_up.crown_of(mark), age, seed),
+        .crown => gun_crown.lies(pen, at, thrown_up.crown_of(mark), age, seed),
         .shock => clods.shock(pen, at, mark.size, switch (mark.power) {
             .ball => .sand,
             .ship => .snow,

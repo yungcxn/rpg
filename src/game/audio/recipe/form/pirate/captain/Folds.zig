@@ -9,11 +9,6 @@ const Folds = @This();
 /// the throat is walked at twice the rate: a man of 15 cm and one of 15.5 are two men
 pub const rate = signal.rate * 2;
 
-// he gives all he has: the share of a beat they stand open, and that in which they still open
-const force: f32 = 1;
-const opened: f32 = 0.74 - 0.26 * force;
-const top: f32 = opened * (0.66 + 0.2 * force);
-
 rng: Rng,
 phase: f32 = 0,
 period: f32 = 1,
@@ -26,8 +21,12 @@ before: f32 = 0,
 
 pub const Beat = struct { flow: f32, push: f32 };
 
-/// `rasp` 0 a clear voice, 1 a throat raw from rum and salt
-pub fn next(self: *Folds, hz: f32, rasp: f32) Beat {
+/// `effort` 0 he mutters, 1 he gives all he has; `rasp` 0 a clear voice, 1 a throat raw from rum
+/// and salt
+pub fn next(self: *Folds, hz: f32, effort: f32, rasp: f32) Beat {
+    // the share of a beat they stand open, and that in which they still open
+    const opened = 0.74 - 0.26 * effort;
+    const top = opened * (0.66 + 0.2 * effort);
     self.phase += hz / rate / self.period;
     if (self.phase >= 1) self.shut(rasp);
     const opens = 0.5 - 0.5 * @cos(std.math.pi * self.phase / top);
@@ -62,7 +61,7 @@ test "they let air through in beats of the hz asked for, a raw throat's beats go
         var loudest: f32 = 0;
         var was: f32 = 0;
         for (0..rate) |_| {
-            const flow = folds.next(200, rasp).flow;
+            const flow = folds.next(200, 1, rasp).flow;
             beats += @intFromBool(was > 0 and flow == 0);
             loudest = @max(loudest, flow);
             was = flow;

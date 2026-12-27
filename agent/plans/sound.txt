@@ -1,4 +1,4 @@
-plan sound: the unbuilt sound work (jobs small-sounds, sound-tools). The user's picks:
+plan sound: the unbuilt sound work (jobs sound-faults). The user's picks:
 kb/design/sound.txt; built: src/game/audio/ (ambience, recipes), measurements in kb/sound.txt.
 
 the proofs each ambience step had to pass (keep them for any rework):

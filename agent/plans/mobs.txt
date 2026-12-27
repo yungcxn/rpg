@@ -1,5 +1,6 @@
-plan mobs: concepts for the unbuilt mobs, every number a proposal (jobs creatures-later,
-non-machine-mobs, specialties-rest). Built mobs are in src/game/entity/mob/kind.zig; the
+plan mobs: concepts for unbuilt mobs, every number a proposal. The picked ones are built and mobs
+count as done (the user 2026-12-28): the rest are seeds without a job; open is only which of the
+parked bodies are used (job parked-mob-bodies). Built mobs are in src/game/entity/mob/kind.zig; the
 user's picks in kb/design/world.txt; dropped seeds in kb/decided-against.txt.
 
 terms: ticks at 60 a second; w / a / r wind up / active / recover; lock = the wind up tick from

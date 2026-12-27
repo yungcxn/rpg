@@ -17,15 +17,17 @@ pub const hats = std.enums.values(Hat).len;
 pub const Facing = enum { down, up, right };
 pub const facings = std.enums.values(Facing).len;
 
-/// every hat has the first eight, the rest belong to one weapon each
+/// every hat has the first ten, the rest belong to one weapon each
 pub const Move = enum {
     idle,
     walk,
     run,
-    dash,
-    land,
     hurt,
     tired,
+    rise,
+    drown,
+    skim,
+    skim_back,
     swap,
 
     // the flag
@@ -46,7 +48,6 @@ pub const Move = enum {
     hold2,
     hold3,
     hold_go,
-    hop,
 
     // the gun
     shove,

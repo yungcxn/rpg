@@ -8,7 +8,7 @@
 import numpy as np
 from scipy import ndimage
 from arena import *
-R = np.random.default_rng(3).random((8, 64, 64)); TONE = np.array(list('.rwuosWkn'))
+R = np.random.default_rng(3).random((8, 64, 64)); TONE = np.array(list('.nwubyWkn'))      # the dust is umber, what burns in it blue: RED navy, ORA blue, SAND sky
 NO, RED, DARK, UMB, ORA, SAND, SNOW, INK, SOOT = range(9)
 def vn(x, y, s=0):
     i, j = np.floor(x).astype(int), np.floor(y).astype(int); u, v = x - i, y - j; u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v); T = R[s % 8]; a, b, c, d = i & 63, (i + 1) & 63, j & 63, (j + 1) & 63

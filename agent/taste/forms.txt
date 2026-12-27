@@ -608,3 +608,6 @@ the fighter's weapons (2026-12-26):
   looks to naked. could be brown, second green and last red aswell" (level 1 a thin brown band with
   a loose end, 2 the wrap and its end green, 3 red as it was; fits.py)
 2026-12-27 wish the cloth at level 1: "make level 1s light blue, show again." (the brown is out)
+2026-12-27 rule which of the twelve weapons to draw, asked as a list: "i wanna see this. dont ask
+  such, i wanna see all ideas that are worth to show" (all twelve, a b c each; five old styles live
+  on as a b or c of a new one: plans/form-fighter.txt)

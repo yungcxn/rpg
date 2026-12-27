@@ -39,6 +39,8 @@ pub const Cue = struct {
     // toward the body's right side; the game turns it to the screen by the facing
     pan: i8 = 0,
     own: ?recipe.Id = null,
+    // a step's: in place of `own`, as he walks and as he runs, a foot each
+    feet: ?*const [2][2]recipe.Id = null,
     layer: ?recipe.Id = null,
     // in place of `layer` where his body's level makes another (Player.zig chassis)
     layers: ?*const [body_levels]recipe.Id = null,

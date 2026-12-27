@@ -2,9 +2,9 @@
 from aura_coat import *
 from tall import *
 from dust import film
-import firedust
-FIRE = dict(s='W', u='s', w='o', o='W')
-def tongue(c, a, b, high=11, n=6, tones='Wsor'):
+import arena, firedust
+FIRE = dict(s='W', u='y', w='b', o='W')
+def tongue(c, a, b, high=11, n=6, tones='Wybn'):
     """fire thrown from a to b (x, y, up): a head, a body torn off behind"""
     t0 = c.t; seed = random.randrange(99)
     def d(sc, t):
@@ -174,7 +174,7 @@ def surf_burns(me, D, stages, f=None):
                 return 0 if p < 0 or (x - x0) * f < -2 else high * rise * min(1, .2 + p / 8) * max(0, 1 - max(0, p - 7) / back) ** .8 * (.72 + .5 * float(vn((x * f - head * .6) / 7, seed + dy, 2)))
             lo, hi = sorted((x0 - 3 * f, x0 + f * head)); px = {}
             for (x, y), v in firedust.tongues(fl(lo), fl(hi), tall, t, seed + dy, hot=.34, cut=cut).items():
-                h = -y / (high * rise); px[x + fl(f * (7 * h * h + 5 * float(vn(y / 3.2, t * .35 + dy, 6)) - 2) * max(0, 1 - (head - (x - x0) * f) / 26)), fl(me.y + dy) + y + fl(4.6 * float(vn(x / 5.5, dy + t * .05, 3)) - 1)] = v       # it leans over the way it runs
+                h = -y / (high * rise); px[x + fl(f * (7 * h * h + 5 * float(vn(y / 3.2, t * .35 + dy, 6)) - 2) * max(0, 1 - (head - (x - x0) * f) / 26)), fl(me.y + dy) + y + fl(4.6 * float(vn(x / 5.5, dy + t * .05, 3)) - 1)] = arena.BLUE.get(v, v)       # it leans over the way it runs
             sc.flat(Cell({(x, y + 1): 'g' for x, y in px if (x, y + 1) not in px and y > me.y + dy - 3 and noise2(x // 3, y, seed) > .3}), 0, 0); view(sc, px, me.y + dy)
         if a < n: c.lit(x0 + f * (head + 8), me.y + 5, 13)
         if a in (7, 14, 22): burnt(c, x0 + f * head * .8, me.y + 1, 9, 5, 34)
@@ -205,7 +205,7 @@ def fire_falls(me, D, r=78, n=16, H=None):                   # c: what hung come
             elif a == 12:
                 if f: c.go(D.up(f, 0)); D.air.bang(x, y, 7, .8, n=5, dur=12); c.jolt = 5; c.burst('turf', x, y, 2, 6, 2.4, lift=2.4, life=16)
                 else: i % 2 and burnt(c, x, y, 5, 2.4, 32)
-            elif a < 20 and not f: sc.put(Cell(bare({(X, Y + abs(X) // 3): v for (X, Y), v in tongues(-3 - size, 4 + size, 21 - a - 3 * (not size), t, i, hot='ssoo', gap=4).items()}), True), x, y, shadow=False)
+            elif a < 20 and not f: sc.put(Cell(bare({(X, Y + abs(X) // 3): v for (X, Y), v in tongues(-3 - size, 4 + size, 21 - a - 3 * (not size), t, i, hot='yybb', gap=4).items()}), True), x, y, shadow=False)
     c.each.append(d)
     if H: H['t'] = c.t + (10 if n else 0)
     yield from wait(1)

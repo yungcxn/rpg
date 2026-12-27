@@ -23,7 +23,7 @@ def tree_(P, set_, L, wood, hoar, gleam=9., thin=1., fringe=True, wild=1.):
     for i, c in enumerate(C):
         w = wood[i]
         if w < .08: continue
-        n = max(2, round(len(c) * w)); D = [(*P.at(q), max(.5, q[2] * thin * min(1, .35 + (n - j) / 5 if w < 1 else 1))) for j, q in enumerate(c[:n])]; [trunk.setdefault(q, 'y') for a, b in zip(D, D[1:]) for q in stroke(a[:2], b[:2], 0)]; fat = [q for q in D if q[2] > .72]; fat and trunk.update(red.mass(fat, 'Wyb', (.1, -.75), raw=True))
+        n = max(2, round(len(c) * w)); D = [(*P.at(q), max(.5, q[2] * thin * P.z ** .5 * min(1, .35 + (n - j) / 5 if w < 1 else 1))) for j, q in enumerate(c[:n])]; [trunk.setdefault(q, 'y') for a, b in zip(D, D[1:]) for q in stroke(a[:2], b[:2], 0)]; fat = [q for q in D if q[2] > .72]; fat and trunk.update(red.mass(fat, 'Wyb', (.1, -.75), raw=True))
         for j, (x, y, r) in enumerate(D):                  # the light that runs up in them, and the white end of what grows
             if abs(j / len(c) * (.6 if not i else .4) + (.6 * (i > 0)) - gleam) < .13 or w < 1 and j > n - 3: trunk[math.floor(x + .5), math.floor(y + .5)] = 'W'
         if not fringe: continue
@@ -34,7 +34,7 @@ def tree_(P, set_, L, wood, hoar, gleam=9., thin=1., fringe=True, wild=1.):
             run = 0; k += 1; v = noise2(k, i, L + 20)
             if v < .2: continue
             a, b = D[max(0, j - 1)], D[min(len(D) - 1, j + 1)]; m = math.dist(a[:2], b[:2]) or 1; tx, ty = (b[0] - a[0]) / m, (b[1] - a[1]) / m; nx, ny = (ty, -tx) if P.f > 0 else (-ty, tx)
-            l = ((1.6 + 1.7 * L) if not i else (1.6 + .8 * L)) * (.45 + .8 * v) * grow_ * (1.15 - .7 * u) * wild; q = math.atan2(ny * .8 + ty * .6, nx * .8 + tx * .6); e = (x + math.cos(q) * (r + l), y + math.sin(q) * (r + l))
+            l = ((1.6 + 1.7 * L) if not i else (1.6 + .8 * L)) * (.45 + .8 * v) * grow_ * (1.15 - .7 * u) * wild * P.z ** .5; q = math.atan2(ny * .8 + ty * .6, nx * .8 + tx * .6); e = (x + math.cos(q) * (r + l), y + math.sin(q) * (r + l))
             frost.update(stroke((x + math.cos(q) * r, y + math.sin(q) * r + 1), (e[0], e[1] + 1), 'y'))
             if L == 3 and not i and k % 2 and l > 4: s = q + .7; m_ = (x + math.cos(q) * (r + l * .45), y + math.sin(q) * (r + l * .45)); frost.update(stroke(m_, (m_[0] + math.cos(s) * l * .5, m_[1] + math.sin(s) * l * .5), 'y'))
             frost.update(stroke((x, y), e, 'W'))
@@ -71,17 +71,15 @@ class Rime(horn.Head):
         if k == 'near' or s.half: H[young] *= 1 - ease01(q / 3) if q < 3 else ease01((q - 5) / 26)
         return tree_(P, s.set, L, s.W[k], H, s.gleam, 1 if k == 'near' else d['thin'], k == 'near' or s.half, d['coat'])
     def slant(s): return s.lean()
-    def root(s, k, p, q=0):
-        L = s.me.level; c = s.close(); d = SET[s.set]; a, b = d[k]; z = (.7, .85, 1)[L - 1] if k == 'near' else (1, .95, 1)[L - 1]; hx, hy = round(p.head[0]), round(p.head[1]) - q
-        if k == 'near': return hx + (4, 5, 6)[L - 1] + a * z, hy + (6, 4, 3)[L - 1] + b
-        return hx + (4, 5, 6)[L - 1] + a * z, hy + (6, 4, 3)[L - 1] + b * z
+    def root(s, k, p):
+        a, b = SET[s.set][k]; x, y = crown(p, s.me.body); return x + a, y + b
     def far(s, px, q, p):
-        if q.side and not s.bare: G = s.side_('far', Pen(*s.root('far', p, q.h), s.slant() + SET[s.set]['turn'])); s.dark = {k for g, _ in G for k in g}; [lay_(px, g, {} if s.half else FAR) for g in G]
+        if q.side and not s.bare: G = s.side_('far', Pen(*s.root('far', p), s.slant() + SET[s.set]['turn'], 1, fits(s.me))); s.dark = {k for g, _ in G for k in g}; [lay_(px, g, {} if s.half else FAR) for g in G]
     def near(s, px, q, p):
         """his face stays before the ice: from the eye on nothing lies over it"""
         if not q.side: return
-        hx, hy = round(p.head[0]), round(p.head[1]) - q.h; a, b = EYE[q.lv]; face = {(x, y): v for (x, y), v in px.items() if x >= hx + a - 2 and y >= hy + b - 2 and y < hy + b + 14}; P = Pen(*s.root('near', p, q.h), s.slant())
+        hx, hy = round(p.head[0]), round(p.head[1]); a, b = EYE[q.lv]; face = {(x, y): v for (x, y), v in px.items() if x >= hx + a - 2 and y >= hy + b - 2 and y < hy + b + 14}; P = Pen(*s.root('near', p), s.slant(), 1, fits(s.me))
         if s.bare or s.half: lay_(px, red.mass([(*P.at((0, 1)), 1.8), (*P.at((-1, -3)), 1.4)], 'Wyb', raw=True))
-        if not s.bare: G = s.side_('near', P) if not s.half else []; [lay_(px, g) for g in G]; me = s.me; y = me.y - me.m['lift']; s.pen = (me.x + me.f * P.x, y + P.y, P.tilt, me.f, me.c.t); s.mask = (me.x, y, me.f, s.dark | {k for g, _ in G for k in g}, set(face))      # where they are, for the strokes and the white frame
+        if not s.bare: G = s.side_('near', P) if not s.half else []; [lay_(px, g) for g in G]; me = s.me; y = me.y - me.m['lift']; s.pen = (me.x + me.f * P.x, y + P.y, P.tilt, me.f, P.z, me.c.t); s.mask = (me.x, y, me.f, s.dark | {k for g, _ in G for k in g}, set(face))      # where they are, for the strokes and the white frame
         px.update(face); swept(px)
     def breathes(s, sc, t): s.grows(); super().breathes(sc, t)

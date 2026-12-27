@@ -257,5 +257,6 @@ lessons, chip references, reference recordings), references (picks per asset fro
 its catalog.txt per sheet), decided-against (ideas not picked), blade-atlas, comptime, debug-view,
 lean, pad (glfw gamepad facts and whys), particles, perf, testing, ui, zig-0.17, zig-spirv.
 plans (unbuilt work, cut as it ships): mobs, forms, form-cyborg form-wolf form-fighter
-form-dragon form-alien form-spider form-zombie form-horse form-pirate (the ideas per morph),
-weapons, player-levels, combat, world, ui, sound, ideas.
+form-dragon form-alien form-spider form-zombie form-horse form-pirate form-king
+form-nightmare (the ideas per morph), weapons, player-levels, combat, world, ui, sound, ideas,
+perf (the full scan and refactor), tooling.

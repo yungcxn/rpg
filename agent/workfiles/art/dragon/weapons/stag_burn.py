@@ -38,11 +38,11 @@ def coals(s, q, B, i):
         for p in q:
             u, x, y, r = min(A, key=lambda c: math.dist(c[1:3], p))
             if u < u0 or math.dist((x, y), p) > r + 1.2: continue
-            k = (u - u0) / (1 - u0); g = noise2(p[0], p[1] + t // 7, 5); q[p] = 'w' if k < .2 + .3 * g else 's' if h > .5 and g > .6 else 'o' if g > .86 - .2 * h else 'r' if g > .6 else 'w' if g > .3 else 'k'
+            k = (u - u0) / (1 - u0); g = noise2(p[0], p[1] + t // 7, 5); q[p] = 'w' if k < .2 + .3 * g else 'y' if h > .5 and g > .6 else 'b' if g > .86 - .2 * h else 'r' if g > .6 else 'w' if g > .3 else 'k'
         me.coal.append((i, j, [spot(A, lerp(u0 + .1, 1, v))[:2] for v in (1., .68, .36, .05)], high * (1 + .7 * h)))
 FIRE = (((.08, .5, 1.), (.42, 1., 1.7), (.8, .62, 1.1)), ((.05, .62, 1.2), (.5, 1., 1.4), (.86, .4, .8)), ((.1, .9, 1.4), (.6, .7, 1.1), (.88, .45, .7)))       # its tongues: from where on the end, how long, how thick at the foot
 def flames(me):
-    """fire that sits along a burning end and is blown back from it: it leaves the horn blue, is bent over by the air, and lies out behind in torn red tips. never on the point: the point is bare and eaten away"""
+    """fire that sits along a burning end and is blown back from it: blue where it leaves the horn, violet where the air bends it over, torn red tips behind (his word: a blueish red mix). never on the point: the point is bare and eaten away"""
     px = {}; t = me.c.t + me.phase; wind = min(1.35, .9 + .18 * abs(me.vx))
     for m_, (i, j, Q, high) in enumerate(getattr(me, 'coal', ())):
         A = along([(x, y) for x, y in Q[::-1]]); F = {}
@@ -50,13 +50,13 @@ def flames(me):
             x, y = spot(A, c); beat = math.sin(t * (.29 + .07 * m) + 2.3 * m + 1.7 * j); n = high * k * (.86 + .22 * beat); w0 *= min(1.15, high / 11); x -= 1.2; y -= .8; P = []
             for h in range(R(n) + 1): u = h / n; P.append((x - wind * h * (.25 + .75 * min(1, u * 1.6)), y - h * (.8 - .52 * u) + 1.1 * u * math.sin(h * .75 - t * .55 + m)))
             for (a, b), u in taper(P, lambda u: (0 if u * n < 1.6 else .55 if u < .55 else .1) + (.45 if u * n < 1.6 else .75) * w0 * math.sin(min(1, .35 + 1.3 * u) * math.pi * .5) * max(0, 1 - u) ** .8).items() if len(P) > 1 else ():
-                v = 'b' if u * n < 1.2 else 'o' if u < .62 and noise2(a // 2, b + t // 3, 3) > .4 else 'r'
+                v = 'b' if u < .3 + .2 * noise2(a // 2, b + t // 3, 3) else 'p' if u < .62 and noise2(a // 2, b + t // 3, 3) > .3 else 'r'
                 if F.get((a, b)) != 'b' or v == 'b': F[a, b] = v
         for (a, b), v in F.items():
-            if v == 'b' and F.get((a, b - 1)) in ('o', 'r') and F.get((a - 1, b)) in ('o', 'r'): v = 'y' if (a + t // 4) % 3 else 'b'
+            if v == 'b' and F.get((a, b - 1)) in ('b', 'p') and F.get((a - 1, b)) in ('b', 'p'): v = 'y' if (a + t // 4) % 3 else 'b'
             px[a, b] = v
         k = (t + 9 * j) % 26                        # a rag tears off the longest tongue and is carried off behind him
-        if k < 6 and high > 8: x, y = spot(A, .5); a, b = x - wind * (high * .95 + 1.6 * k), y - high * .5 - .7 * k; px.update({(R(a) - u, R(b) - (u > 1)): 'or'[k > 1] if k < 4 else 'p' for u in range(3 - k // 2)})
+        if k < 6 and high > 8: x, y = spot(A, .5); a, b = x - wind * (high * .95 + 1.6 * k), y - high * .5 - .7 * k; px.update({(R(a) - u, R(b) - (u > 1)): 'pr'[k > 1] if k < 4 else 'p' for u in range(3 - k // 2)})
     return px
 def shedding(me):
     """a spark falls off a burning end, a fall of its own, two px long, and lies a moment"""

@@ -1,4 +1,4 @@
-# arena.py: the dragon's stage for his weapons: him as an actor (the settled body and moves of free/gait.py, px for px at rest), the game's crab and banger as foes,
+# arena.py: the dragon's stage for his weapons: him as an actor (the wyvern: him.py, px for px his picked moves), the game's crab and banger as foes,
 # smoke, fire, marks, hits. from the zombie's stage (2026-12-25), our own copy. a chapter is a file of functions name(level) -> frames: build.py.
 # view 200x112, 33 ms a frame, one yield is a frame. x to the right, y down the view (the ground, feet), up or lift: height over it. feet between y 62 and 100: he is tall
 import copy, functools, math, os, random, sys
@@ -9,8 +9,10 @@ import strip
 from show import *
 from show import ease as ease01
 sys.path[:0] = [os.path.join(MINE, '..'), os.path.join(MINE, '..', 'free')]
-import crossing, flight, gait, red
+import crossing, flight, gait, red, him
 from crossing import cloud, printed
+gait.REST.clear(); gait.REST.update(him.REST); gait.moves = him.moves                    # every Key and every settled move is his own body's now
+BODY = int(os.environ.get('BODY', 0)); COAT = os.environ.get('COAT', 'violet')          # BODY 2 or 3: a grown body under a weapon of a lower level; COAT white: he by night
 W, H = 200, 112
 HITS, LAST = [], []
 KIT = os.path.join(ROOT, 'agent/reference/kitframes')
@@ -100,10 +102,21 @@ class Puff:                                         # one ball of smoke: lit fro
                 if d > 1 or soft(x + 40 + s.seed, y - s.t // 3, 5) < (k - .35) * 1.55: continue
                 l = (x * .5 + y * .85) / r + d * .35 + k * .8 - .1; px[x, y] = s.ramp[max(0, min(n - 1, int(max(0, (l + .8) / 1.9) ** 1.45 * n)))]
         return px
+BLUE = dict(s='y', o='b', r='n', w='n', e='W', i='y', u='n')         # whatever burnt red and orange on him burns blue: snow at its heart, sky, blue, navy
+RAMP['ember'] = 'Wyybbbn'                            # his embers too, in every chapter
+def own(fn): fn.own = True; return fn              # this one's colours stay as they are: earth, grass, a foe
+class Blue:
+    """the scene as his effects see it: what they lay into it comes out blue"""
+    def __init__(s, sc, table): s.sc, s.table = sc, table
+    def __getattr__(s, n): return getattr(s.sc, n)
+    def put(s, cell, *a, **k): s.sc.put(cell.recolour(s.table), *a, **k)
+    def flat(s, cell, *a): s.sc.flat(cell.recolour(s.table), *a)
+    def over(s, cell, *a): s.sc.over(cell.recolour(s.table), *a)
 class Each(list):                                    # walked as a copy: what takes itself off the list while it draws no longer makes the next one miss a frame
-    def __iter__(s): return iter(s[:])
+    blue = BLUE
+    def __iter__(s): return iter([e if s.blue is None or getattr(e, 'own', False) else lambda sc, t, e=e: e(Blue(sc, s.blue), t) for e in s[:]])
 class Stage(Show):
-    def __init__(s, w=200, h=112, night=False, seed=5): super().__init__(w, h, night, seed=seed); s.each = Each(s.each); s.foes, s.puffs, s.me = [], [], None; LAST[:] = [s]; s.each.append(s._smoke); s.wind = -.1; strip.LOG.clear(); strip.NOW[0] = lambda: len(s.sc.frames)
+    def __init__(s, w=200, h=112, night=False, seed=5): super().__init__(w, h, night or COAT == 'white', seed=seed); s.each = Each(s.each); s.foes, s.puffs, s.me = [], [], None; LAST[:] = [s]; s.each.append(s._smoke); s.wind = -.1; strip.LOG.clear(); strip.NOW[0] = lambda: len(s.sc.frames)
     def puff(s, x, y, up, r, ramp='WWyyb', life=26, **k): s.puffs.append(Puff(x, y, up, r, ramp, life, **k))
     def _smoke(s, sc, t):
         for p in s.puffs:
@@ -170,34 +183,28 @@ class Key:
     go px ahead, side px down the view, how: EASE"""
     def __init__(s, pose, n, go=0, how='out', side=0): s.pose, s.n, s.go, s.how, s.side = {**gait.REST, **pose}, n, go, how, side
 WAYS = dict(right=(1, 0), left=(-1, 0), down=(0, 1), up=(0, -1))
-HOOKS = {}                                          # set for the one who is drawn: name -> [fn(px, q, p)], see Dragon.part
-for _n in ('back', 'tail', 'body', 'arm', 'wing', 'head', 'crest'):
-    def _wrap(old, n): return lambda px, q, p: (old and old(px, q, p), [f(px, q, p) for f in HOOKS.get(n, ())])
-    red.AT[_n] = _wrap(red.AT.get(_n), _n)
 class Dragon(Act):
     """him: x, y his feet, m the numbers of his pose, dir right left down up, level 1 2 3.
-    shapes: [fn(o, m, me)] change the built pose before he is drawn: o.tail o.neck o.trunk (rows x y radius), o.head, o.horn, o.wrist, o.tips, o.root .. (red.py SIDE, FRONT) in place, o is a dict
-    part(name, fn(px, q, p)): draws into him between his parts, facing right or seen from the front: side back tail body arm wing head, front back wing body crest head (red.py); p the pose after his age, lay() of red.py inks
+    level is his weapon's: what a blow does; body his body's, never below it: how he looks. a blow is measured from his middle, only its root asks for a spot of him
+    shapes: [fn(r, m, me)] bend his bones before he is drawn (night/arms.py rig: r.tail r.neck r.trunk rows x y radius, r.head, r.near r.far his arms, r.jaw, r.up) in place
+    part(name, fn(px, q, p)): draws into him between his parts, facing right or seen from the front: back tail body wing (over his cloak) crest head; p his bones (him.py bones), lay() of red.py inks
     under, over: [fn(me) -> {(x, y): letter}] behind and before him, in his own frame (right, feet at 0, up is minus); left mirrors by itself
-    tint: {letter: letter} over the whole of him; COAL is him gone out. spot(name): where a part is now, his own frame; world(q) -> x, y, height"""
+    tint: {letter: letter} over the whole of him. spot(name): where a part is now, his own frame; world(q) -> x, y, height"""
     def __init__(s, c, x, y, level, dir='right', rest=None):
-        super().__init__(c, {}, x, y, dir); s.level = level; s.rest = {**gait.REST, **(rest or {})}; s.m = dict(s.rest); s.calm = True; s.breath = (0, 0); s.shapes, s.parts, s.under, s.over = [], {}, [], []; s.tint = None; s.tremble = 0; s.jolt = 0; s.jway = 1; s.blows = 0
+        super().__init__(c, {}, x, y, dir); s.level = level; s.body = max(level, BODY); s.coat = COAT; s.rest = {**gait.REST, **(rest or {})}; s.m = dict(s.rest); s.calm = True; s.breath = (0, 0); s.shapes, s.parts, s.under, s.over = [], {}, [], []; s.tint = None; s.tremble = 0; s.jolt = 0; s.jway = 1; s.blows = 0; s.h = None; s.past = []
         s.vx = s.vy = 0; s.lastx, s.lasty = x, y; s.high = 14; s.w = 16; s.tracks = {}; s.smearing = False; s.i = 0; s.p = None; s.steps_ = True; s.shadow_ = True; s.was = dict(s.m); s.size = None; c.acts.append(s); c.me = s; s.cell()
     @property
     def f(s): return -1 if s.dir == 'left' else 1
     @property
     def L(s): return s.level
+    above = None                                    # a ground row in front of his feet, px: his head is drawn over what of his fire stands nearer than he, down to there
     def part(s, name, fn): s.parts.setdefault(name, []).append(fn)
     def live(s):
         m = dict(s.m)
         if s.jolt > .2: j = s.jolt * s.jway * s.f; m['chest'] = (m['chest'][0] + .5 * j, m['chest'][1] + .4 * abs(j)); m['head'] = (m['head'][0] + .7 * j, m['head'][1] - .5 * abs(j))
         return m
     def cell(s):
-        m = s.live(); side = s.dir in ('right', 'left'); o = gait.built(m, s.level, side)
-        for f in s.shapes: f(o, m, s)
-        q = gait.types.SimpleNamespace(lv=s.level, side=side, back=s.dir == 'up', t=0, b=s.breath[0], h=s.breath[1], s=1, wag=0., hot=m['hot'], grin=m['grin'] > .5, at=o, me=s); red.K[:] = red.AGE[s.level]; HOOKS.clear(); HOOKS.update(s.parts); s.p = red.pose(q); px = {}; gait.detail.body(px, q); HOOKS.clear()
-        for p in [p for p in px if p[1] > (1 if side else 7) + m['lift'] * (m['fly'] > 0 or m['wing'] < -.5 and m['tail'] > .9)]: del px[p]
-        gait.close(px)
+        m = s.live(); s.h = him.Him(m, s.body, s.dir, s.breath, s.i, s.past[-2] if len(s.past) > 1 else None, s.coat, s.parts, [lambda r, f=f: f(r, m, s) for f in s.shapes], s); s.p = s.h.p; px = s.h.px
         if s.tint: px = {k: s.tint.get(v, v) for k, v in px.items()}
         g = {}
         for f in s.under: g.update(f(s) or {})
@@ -205,43 +212,33 @@ class Dragon(Act):
         for f in s.over: g.update(f(s) or {})
         q = Cell(g, True); return q.flip() if s.f < 0 else q
     def spot(s, name):
-        """jaws brow tail (its tip) tail1..tail4 (toward the root) wrist wing1..wing3 (blade tips) near far (forepaws) hnear hfar (hind) chest belly nape horn, in his own frame"""
-        if hasattr(s.p, 'trunk') != (s.dir in ('right', 'left')): s.cell()       # just turned: his last picture is of the other view
-        p, K = s.p, red.AGE[s.level]; side = s.dir in ('right', 'left'); k = lambda v: (v[0] * K[0], v[1] * K[1]); rows = red.HEADS.get((s.level, side), (red.HEAD, red.OPEN) if side else (red.FACE, red.ROAR))[s.m['grin'] > .5].split(); w, h = len(rows[0]), len(rows)
-        if name in ('jaws', 'brow'):
-            if side: x, y = round(p.head[0]) * K[0], round(p.head[1]) * K[1]; return (x + w - 2, y + h * .72) if name == 'jaws' else (x + w * .4, y + 1)
-            y = p.head * K[1]; x = getattr(p, 'turn', 0) * K[0]; return (x, y + h - 3) if name == 'jaws' else (x, y + 2)
-        if name[:4] == 'tail': return k(p.tail[-1 - int(name[4:] or 0)])
-        if name == 'wrist': return k(p.wrist)
-        if name[:4] == 'wing': return k(p.tips[min(int(name[4:] or 1), len(p.tips)) - 1])
-        if name in ('near', 'far', 'hnear', 'hfar'):
-            n = {'near': 'fn', 'far': 'ff', 'hnear': 'hn', 'hfar': 'hf'}[name]; g = s.m[n]
-            if side: x0 = {'fn': p.trunk[-1][0] + 2, 'ff': p.trunk[-1][0] + 7, 'hn': -7, 'hf': -12}[n] + (s.m['hip'][0] * .1 if n[0] == 'h' else 0); return (x0 + g[0]) * K[0], -g[1] * K[1]
-            x0 = {'fn': -8.5, 'ff': 8.5, 'hn': -6, 'hf': 6}[n]; return x0 * K[0], (g[0] * .6 * (1 if s.dir == 'down' else -1) - g[1]) * K[1] + (3 if n[0] == 'f' and s.dir == 'down' else 0)
-        if side: P = {'chest': p.trunk[-1], 'belly': p.trunk[1], 'nape': p.neck[1], 'horn': p.horn[-1]}[name]; return k(P)
-        return k({'chest': (0, p.sh[1] + 2), 'belly': (0, -9), 'nape': (0, p.sh[1] - 2), 'horn': (p.horn[-1][0], p.head + p.horn[-1][1])}[name])
+        """jaws maw corner brow eye nape horn chest belly tail tail1..4 near far hnear hfar wrist wing1..3, in his own frame: him.py"""
+        if s.h is None or s.h.dir != s.dir: s.cell()                            # just turned: his last picture is of the other view
+        return s.h.spot(name)
     def world(s, q): return s.x + s.f * q[0], s.y, -q[1] + s.m['lift']
     def at(s, name): return s.world(s.spot(name))
     def track(s, name, fn=None): s.tracks[name] = (fn or (lambda me: me.spot(name)), [])      # its way is remembered for smear() while a Key runs with me.smearing = True
     def tick(s):
         super().tick(); s.vx, s.vy = s.x - s.lastx, s.y - s.lasty; s.lastx, s.lasty = s.x, s.y; s.jolt *= .72; s.i += 1
-        if s.calm: K = gait.moves('idle', s.level); k = K[s.i % len(K)]; s.m = {**s.rest, **{n: k.m[n] for n in ('swing', 'flap', 'hot') if s.rest[n] == gait.REST[n]}}; s.breath = k.breath
+        if s.calm: K = gait.moves('idle', s.body); k = K[s.i % len(K)]; s.m = {**k.m, **{n: v for n, v in s.rest.items() if v != gait.REST.get(n)}}; s.breath = k.breath
+        s.past = s.past[-2:] + [dict(s.m)]
         for n, (fn, T) in s.tracks.items():
             if s.smearing: q = fn(s); q is not None and T.append((s.x + s.f * q[0], q[1] - s.m['lift'], s.y, s.c.t))
             del T[:-14]
         if s.steps_ and s.m['lift'] < 1 and not s.hidden:
-            for n, name in (('hn', 'hnear'), ('hf', 'hfar'), ('fn', 'near'), ('ff', 'far')):
+            for n, name in (('hn', 'hnear'), ('hf', 'hfar'), ('kn', 'near'), ('kf', 'far'), ('fn', 'near'), ('ff', 'far')):
                 if s.was[n][1] > .8 >= s.m[n][1]: q = s.spot(name); s.step(s.x + s.f * q[0], s.y + (-2 if name[-3:] == 'far' else 1))
         s.was = dict(s.m); s.lift = s.m['lift']
-    def step(s, x, y, size=1.0):                    # a paw comes down: a little of his dust, at 3 the print glows
-        t0 = s.c.t; seed = random.randrange(99); lv = min(s.level, 2); z = (2.6, 3.4, 4.4)[s.level - 1] * size; way = -.35 * s.f
-        s.c.each.append(lambda sc, t: t - t0 < 11 and sc.put(Cell(cloud(t - t0, lv, z, way, seed, 11), True), x, y + 1, shadow=False, z=-2)); s.level == 3 and s.c.each.append(lambda sc, t: t - t0 < 46 and sc.flat(Cell({q: v for q, v in printed(t - t0, s.dir in ('left', 'right'), 3).items() if v}), x, y))
+    def step(s, x, y, size=1.0):                    # a knuckle comes down: blades of grass, a little earth when he runs. never over him: green on black is a hole
+        t0 = s.c.t; seed = random.randrange(99); z = (.6, .85, 1.15)[s.body - 1] * size; way = -.3 * s.f; fast = abs(s.vx) + abs(s.vy) > 2.6
+        s.c.each.append(own(lambda sc, t: t - t0 < 14 and sc.put(Cell(him.clips.blades(t - t0, seed, 1 + s.body, .9 * z, 1.1 * z), True), x, y + 1, shadow=False, z=-3))); fast and s.c.each.append(own(lambda sc, t: t - t0 < 9 and sc.put(Cell(him.clips.dust(t - t0, 3.1 * z, way, seed, 9), True), x, y + 1, shadow=False, z=-2)))
     def draw(s, sc):
         c = s.cell()
         if s.hidden: return
-        if s.shadow_: k = gait.types.SimpleNamespace(m=s.m); sc.flat(Cell(crossing.shadow(k, s.level, s.dir in ('left', 'right'))), s.x - (3 * s.f if s.dir in ('left', 'right') else 0), s.y)
+        if s.shadow_: sc.flat(Cell(him.shadow(s.m, s.body, s.dir in ('left', 'right'))), s.x - (2 * s.f if s.dir in ('left', 'right') else 0), s.y)
         if s.flash > 0: c = Cell({q: 'W' if v != 'k' else 'k' for q, v in c.px.items()}, True)
         sc.put(c, s.x + (s.c.t % 2) * s.tremble, s.y, lift=round(s.m['lift']), shadow=False, z=s.z + .5)
+        if s.above is not None and s.h.skull: g = Cell({p: c.px[p] for p in (((x * s.f, y) for x, y in s.h.skull)) if p in c.px}, True); sc.put(g, s.x + (s.c.t % 2) * s.tremble, s.y, lift=round(s.m['lift']), shadow=False, z=s.above)
     def play(s, *ks):                               # from pose to pose; me.smearing for the keys between me.smear_on() and me.smear_off()
         s.calm = False; s.breath = (0, 0)
         for k in ks:
@@ -257,10 +254,10 @@ class Dragon(Act):
         for _ in range(max(0, n)): yield
     def act(s, name, n=None):                       # one of his settled moves as it is: halt, hurt, sinks, tired, rises, land
         s.calm = False; dx, dy = WAYS[s.dir]
-        for k in gait.moves(name, s.level)[:n]: s.m = dict(k.m); s.x += k.go * dx; s.y += k.go * dy; yield
+        for k in gait.moves(name, s.body)[:n]: s.m = dict(k.m); s.x += k.go * dx; s.y += k.go * dy; yield
     def go(s, dx, dy=0, run=False, hold=None, speed=1.0, turn=True):
         """walks or runs dx dy with his settled gait. hold: numbers kept over it, dict(head=(2, -3)) or fn(m, i) -> m; speed: slower than his own, the feet with it; turn False: keeps his front, walks backward or aside"""
-        s.calm = False; far = math.hypot(dx, dy); M = gait.moves('run' if run else 'walk', s.level); u = 0.; d = 0.
+        s.calm = False; far = math.hypot(dx, dy); M = gait.moves('run' if run else 'walk', s.body); u = 0.; d = 0.
         if turn: s.dir = ('right' if dx > 0 else 'left') if abs(dx) >= abs(dy) else ('down' if dy > 0 else 'up')
         back = -1 if (dx * WAYS[s.dir][0] + dy * WAYS[s.dir][1]) < 0 else 1; a0 = dict(s.m); i = 0
         while d < far:
@@ -269,10 +266,10 @@ class Dragon(Act):
         if {s.dir, dir} == {'left', 'right'}: s.dir = 'down'; yield from s.play(Key({**s.m, 'chest': (0, 2)}, n))
         s.dir = dir; yield from s.play(Key(s.rest, n + 1))
     def glide(s, dir=None):                         # his dodge as settled: 74, 90, 106 px by level in 28 to 31 frames
-        s.dir = dir or s.dir; t0 = s.c.t; s.c.puff_dust(s.x - 10 * s.f, s.y, (9, 11, 14)[s.level - 1], -s.f, s.level); yield from s.act('skim')
+        s.dir = dir or s.dir; t0 = s.c.t; s.c.each.append(own(lambda sc, t, x=s.x - 10 * s.f, y=s.y, f=s.f: t - t0 < 13 and sc.put(Cell(him.clips.dust(t - t0, (4, 5, 6.5)[s.body - 1], -.8 * f, 7, 13, 1.4), True), x, y + 1, shadow=False, z=-2))); yield from s.act('skim')
     def struck(s, way=-1, hard=1.0): s.flash = 2; s.jolt = 3 * hard; s.jway = way; s.blows += 1; s.c.burst('steel', s.x, s.y + 1, 14 + s.m['lift'], round(3 * hard), 1.6, 0 if way > 0 else 180, 90, lift=1.2, shape='flake', rest=16, life=16, glow=False)     # a blow lands and he goes on; way: where the blow goes, 1 right
     def hurt(s): s.flash = 2; s.blows += 1; yield from s.act('hurt')                     # a heavy one: his settled move for it
-COAL = dict(r='w', w='k', u='w', s='u', o='r', W='o')
+COAL = dict(p='n', r='w', s='u', o='w')               # him gone out
 def smear(me, name, n=5, w=5.0, tones='sor', tear=.35, z=.8, seed=0, edge='k'):
     """for c.each: the way a tracked spot went over the last n frames, one tapered body, wide and pale at its head, dark and torn at its tail"""
     def d(sc, t):

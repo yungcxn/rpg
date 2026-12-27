@@ -9,6 +9,7 @@ const hollows = @import("../../overworld/hollows.zig");
 const game_overworld = @import("../../overworld.zig");
 const world_grid = @import("../../world/grid.zig");
 const input_control = @import("../../input/control.zig");
+const health = @import("../../player/health.zig");
 const fixed = @import("engine:fixed.zig");
 
 const t = std.testing;
@@ -42,6 +43,8 @@ test "every end leads to its pair, in every form, walking and rolling, and back"
         const far = hollows.ends[hollows.other(i)];
         game.player = .init(game.player.pos);
         game.player.form = form;
+        // else he is a man again before he is in
+        game.vitals.form_time = health.form_max;
         stand_before(&game, end);
         game.step(.empty);
         var held: input_control.Actions = .initOne(inward(end));

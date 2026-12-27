@@ -4,11 +4,15 @@ design forms: the user's decisions on the forms (morphs)
   level by tree levels, as many as fit (2 to 5). Later all morph rings become own items.
 - dropped (the user 2026-12-25): leopard, turtle, diver; the gargoyle is a mob now (plans/mobs.txt).
   All they had: git show 817f18a2. The spider, the fighter and the dragon stay as they are.
-- the horse is a rider and his horse (the user 2026-12-25): both are there from the start, no rider
-  who comes with the gallop. Drawn and thought out anew in rounds: the base graphics first, then
-  weapons, levels and the rest (plans/form-horse.txt).
+- the horse is no form of its own (the user 2026-12-28) but the ride of the dark king. A rider and
+  his horse (the user 2026-12-25): both are there from the start, no rider who comes with the
+  gallop. Drawn and thought out anew in rounds: the base graphics first, then weapons, levels and
+  the rest (plans/form-horse.txt).
 - three more forms wanted (the user 2026-12-23): a zombie, a skeleton horse, a pirate. Ideas:
   plans/form-<name>.txt. The scarecrow and the empty armour became mob ideas (plans/mobs.txt).
+- two more forms wanted (the user 2026-12-28): the king Prodigee, light and shadow, with the
+  skeleton horse as his ride (its assets are kept for him), and the nightmare, a body a weapon. His
+  words: plans/form-king.txt, plans/form-nightmare.txt.
 - werewolf (2026-11-29): a key morphs into it, a timer runs down, a forced change back at 0,
   slow recharge; its own move set and 32x32 sprites; colors red/purple mainly, brown some,
   the player's inverted in weight. One shared bar for every form; empty changes back
@@ -563,6 +567,8 @@ design forms: the user's decisions on the forms (morphs)
     back and lets the pirate through; walking on the river bed is out, water walking "is not yet
     planned". No passive "for now". A ball that falls on water: The Hole, the session's pick (he
     did not see what the step was for: today such a ball has no picture and no sound).
+    In game (12-28, the session's): what he holds sinks and climbs out of the same water after him,
+    the flag furled; the anchor alone is towed over the grass in the dash, under his hat.
   - feather, cutlass and pistol at once: Paid in Gold; Crossed is out. Lights cut and shoot in one
     and load a status, x-mark-parts: one part a stroke, two the full X, the same at every level,
     one X a foe; stamped on the foe and piled over its head as the other stacks. No light spends it

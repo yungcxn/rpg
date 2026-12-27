@@ -1,0 +1,77 @@
+plan tooling: the refactor of everything around the game (job tooling-refactor), ordered by the user
+2026-12-28, right after perf-refactor: "i want a tooling refactor where we try to find unneeded
+complexities and inconsistencies in tooling. one i see is the long txt files aside of texture files
+which are huge and could be reduced in some custom format." And: "the job should make the access of
+human developers to those tools easier as its now quite unclear how to work on the code base - its
+rather really complex to add content".
+
+1. the look over all of it (tooling-scan, tooling-talk)
+- every build step (tool/), agent tool (agent/tool, 2500 kb of zig), page, playbook, python script
+  (over 1100 in agent/workfiles) and file format on one list: what it is for, who uses it (a human,
+  a session, the build), when it was last used, what it duplicates, what a newcomer trips over.
+- what is asked of each: does it have to exist, is there a second one like it, is it named and
+  called the way its neighbours are, does it say what it wants when it is called wrong?
+- the list goes to the user with a recommendation a line (keep, merge, cut, rename) before any
+  change.
+
+2. the long text files beside the pictures (tooling-text-files), measured 2026-12-28
+- assets hold about 19 mb of txt beside 25 mb of png: wolf 9.4 mb in 93 files, zombie 4.0 in 80,
+  alien 4.0 in 9, pirate 0.7, dragon 0.5; the biggest, alien/arms_3.num.txt, is 1.6 mb in 26004
+  lines.
+- three kinds: where each body lies in its png (body <n> <x> <y> <w> <h>), marks a frame (hand,
+  neck, ticks), and drawn geometry as numbers (.num.txt: arms, faces, fires). Python writes them,
+  zig reads them; no human edits the first and the last.
+- the rule in README is that sources stay what a human edits and no lower form is committed: these
+  files are in between, so the format is the user's pick. Ideas to weigh and measure: a, marks stay
+  text but say only what changes from the frame before, one line a move; b, the places are not
+  stored at all, the build finds the bodies in the png again; c, the numbers as a small binary
+  beside a tool that prints and edits them; d, geometry made at build from the short recipe behind
+  it.
+- held against: size, build time, a readable diff, can a human fix one hand by hand, one reader and
+  one writer for all forms.
+
+3. one way in for all content (tooling-one-way)
+- each form came with its own packer or reader: in tool/derive arm_bodies, crew, cyborg,
+  form_packer, mob, pirate, player, vampire; in tool/ door_places, spade_places, sword_places,
+  tube_places, limbs, flights. One packer, one marks format, one set of names for moves and facings;
+  a new form or weapon is files in a folder, no new tool and no new lines in build.zig.
+- perf-refactor may have joined some of them already: start from what it left.
+
+4. adding content as a human (tooling-add-content, tooling-human-docs)
+- the test: somebody who knows zig and not this repo adds a weapon, a mob, a sound, an item, a thing
+  on the map, each in an hour, from the guide alone. Every place where they must ask is a fault.
+- today a kind lives in many folders (art, fight, system, view, audio, ui text, tree) and the
+  compiler names the missing ones one after the other. Wanted: one command that makes the files of a
+  new weapon or mob from a template that already runs, and says what is left to draw and decide.
+- README.md says how to build and nothing else; agent/ is written for sessions. A guide for people:
+  the map of the code on one page, how to run, see a change, test and pass the gate, a page a kind
+  of content with a real example, which tool does what in one table. It lives apart from agent/ and
+  is checked by a script where it can be, so that it does not go stale.
+- the user follows it once himself and says where it is unclear.
+
+5. what older jobs left (tooling-old-nits); each is still open in the code of 2026-12-28 unless said
+- px free offers tiles that are taken: one reserved list for blocks, derive's regions, tiles clear
+  by rule and blank frames (82,34 17x8; rows 29 to 31, cols 0 to 35; wolf's claw blocks 20,46 and
+  74,46); it lists 20 rects only. Then pixel-art.txt's free list and kb/art.txt's rows 29 to 31 are
+  corrected.
+- the critic's films are too small for an edit of a few px: a tab with the changed rect at 8x.
+- px grade fails a rust outline on the lit side that pixel-art.txt asks for, wine there scores 100.
+- blender's tri export differs between runs, the picture does not; gone if the tree gets another
+  pipeline (skill-tree-redo).
+- listen: before | after pairs at matched loudness as a tool, from agent/drafts/sound-match.zig.
+- gate: a new import between two engine files is missed, the old configuration is used again; heals
+  with --cache-poison=poisoned once, or its manifest out of .zig-cache/h. Cause unknown.
+- gate: captures went stale with no asset edited after a green run: what does their stamp hash?
+- a bless rewrites goldens nobody touched, sound lines and grades of up to 13 scenarios.
+- flakes: offscreen runs that never connect (load 9, 15); a failed test and exit 0; test-quick red
+  once (seed 0xbf1b66a6, green after). Read agent/scratch/gate-fail/ first the next time.
+- ctl pad: a d-pad press just after plugging did not move the cursor; a later cross worked. Not
+  checked whether pad.Reader's plug edge or ctl.
+- ctl cannot hide the hud for a shot; a shot script cannot hold a creature still.
+- ctl mob windup under its lock aims at 0.
+- a bless rewrites the sound lines of 8 goldens that pass.
+- review pages: review.js has no scenes mode; px grade knows no house stamps, night or motion; no
+  label field for panes a to d; page has no spec word for text grid sources and names a frame.
+
+merged into this plan 2026-12-28, their jobs are gone: px-tools, gate-flakes, half of sound-tools.
+The other half are two faults one hears, not tools: job sound-faults.

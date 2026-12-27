@@ -1,15 +1,16 @@
 # blaze.py: the elements of the fighter's second round, drawn on the whole picture: masses of fire, ki, frost and steam that merge and tear, a
-# stream, bolts, a field that goes dark round a light. Air is the stage (scene.Stage, 208 x 112), Lad the small man (small.py).
+# stream, bolts, a field that goes dark round a light. Air is the stage (scene.Stage, 208 x 112), Lad is The Mane (mane.py).
 # c.back, c.front: functions(a, t) over the picture as letters' numbers (a[y, x], lit in c.lit), behind and before the figures.
-# build: python3 blaze.py <chapter> [regex] [look <from:to:step or a,b,c> [cols] [x,y,w,h]]
+# build: python3 blaze.py <chapter> [regex] [look <from:to:step or a,b,c> [cols] [x,y,w,h]] | <chapter> shapes -> scratch/fighter/new/<chapter>/
 import math, os, random, re, sys
+from concurrent.futures import ProcessPoolExecutor
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
-import scene, small, keys
-small.take(scene)
+import scene, mane, keys
+mane.take(scene)
 from scene import *
-P, Man = small.P, small.Man
+P, Man = mane.P, mane.Man
 W, H, GY = 208, 112, 80
 LET = '.kwnrugolspbiyeW'; NUM = {c: i for i, c in enumerate(LET)}; PAL = np.array([stage.RGB[c] for c in LET], np.uint8); _k = PAL.astype(np.int64) @ [65536, 256, 1]; ORD = np.argsort(_k)
 DIM = np.array([NUM[stage.NIGHT[c]] for c in LET]); BAYER = (np.array(BAY) + .5) / 16; YY, XX = np.mgrid[0:H, 0:W].astype(float)
@@ -81,12 +82,12 @@ class Sky(stage.Scene):                              # the canvas: figures as ev
             if 0 <= x + dx < s.w and 0 <= y + dy < s.h: L[y + dy, x + dx] = cell.glow or lit
     def _close(s):
         if s.now is None: return
-        c = s.c; c.lit = np.zeros((s.h, s.w), bool); im = s.ground.copy(); p = im.load(); figs = sorted(s.now['fig'], key=lambda t: t[:2])
+        s.mass = 0; c = s.c; c.lit = np.zeros((s.h, s.w), bool); im = s.ground.copy(); p = im.load(); figs = sorted(s.now['fig'], key=lambda t: t[:2])
         for q, x, y in s.now['flat']: s._draw(p, q, x, y)
         def through(im, fns):
             if not fns: return im, im.load()
             a = nums(im)
-            for g in list(fns): g(a, c.t)
+            was = a.copy(); [g(a, c.t) for g in list(fns)]; s.mass += int((a != was).sum())
             im = Image.fromarray(PAL[a]); return im, im.load()
         im, p = through(im, c.back)
         for z, _, q, x, y, lift, _ in figs: s._draw(p, q, x, y - lift) if z < 1000 else None
@@ -98,6 +99,7 @@ class Sky(stage.Scene):                              # the canvas: figures as ev
             a = nums(im); th = np.tile(BAYER, (s.h // 4 + 1, s.w // 4 + 1))[:s.h, :s.w]
             for k in (0, 1): m = (d - k > th) & ~c.lit; a[m] = DIM[a[m]]
             im = Image.fromarray(PAL[a])
+        FACTS.setdefault('mass', []).append(s.mass)
         s.frames.append(im); s.now = None
 class Air(scene.Stage):
     def __init__(s, seed=5): super().__init__(W, H, seed=seed); s.sc = Sky(W, H, seed=seed); s.sc.c = s; s.back, s.front, s.dark, s.want, s.lamp, s.lit = [], [], 0, 0, {}, np.zeros((H, W), bool); s.each.append(s._hour)
@@ -122,8 +124,13 @@ class Air(scene.Stage):
                 q = math.hypot(a, b * squash_) / r + (soft(a + k, b * 1.5, k) - .5) * .7
                 if q < .95 and (q < .7 or kept(a, b, .55)): px[a, b] = tones[0] if q < .42 else tones[1] if q < .7 else tones[2]
         s.floor(Cell(px, True), x, y) if False else s.lies.append((Cell(px, True), round(x), round(y)))
-    def furrow(s, x0, x1, y, w=3, seed=4, tones='wng'):              # the ground a stream or a sole ran over
-        px = {(x, b): tones[0] if abs(b) < h - 1 and b <= 0 else tones[1] if abs(b) < h else tones[2] for x in range(round(min(x0, x1)), round(max(x0, x1)) + 1) for h in (w * (.45 + .8 * soft(x, 3, seed)),) for b in range(-round(h) - 1, round(h) + 2) if abs(b) < h or kept(x, b, .4)}
+    def furrow(s, x0, x1, y, w=3, seed=4, tones='wng'):              # the ground a stream or a sole ran over: torn, deep here and shallow there, turf thrown up on its far lip
+        px = {}; a, b = round(min(x0, x1)), round(max(x0, x1)); tone = lambda c: tones[c]
+        for x in range(a, b + 1):
+            end = min(1, (x - a + 2) / 9, (b - x + 2) / 9) if b - a > 14 else 1; h = w * end * (.15 + 1.15 * soft(x * .55, 3, seed)); m = round(1.6 * (soft(x * .3, 9, seed + 1) - .5) * w * .7)
+            if soft(x * .8, 20, seed + 2) < .2: continue
+            for q in range(-round(h) - 1, round(h) + 1): px[x, m + q] = tone(0) if abs(q) < h - 1 and soft(x, q * 2, seed + 3) > .3 else tone(1) if abs(q) < h else tone(2)
+            if h > w * .7 and x % 3 != 1: px[x, m - round(h) - 2] = 'l' if x % 2 else 'g'
         s.lies.append((Cell(px, True), 0, round(y)))
     def ringout(s, x, y, r=60, n=9, tone='W'):       # the grass lies down in a ring that runs out
         def g(a, k):
@@ -146,21 +153,24 @@ class Lad(scene.Him):
     def hand(s, n=0): return s.scr(s.man().handat[n])
     def foot(s, n=0): return s.scr(s.man().footat[n])
     def palms(s): (a, b), (c, d) = s.hand(0), s.hand(1); return (a + c) / 2, (b + d) / 2
-    def tick(s):
-        super().tick()
-        if s.chains and s.look > 1:                  # his tails keep to his size: steps of 3, two of them at level 3
-            s.chains = [[ch[0]] + [(ch[0][0] + (x - ch[0][0]) * .78, ch[0][1] + (y - ch[0][1]) * .78) for x, y in ch[1:]] for ch in s.chains]
+    air = (0, 0); flare = 0; step = None             # what the wind does to hide and cloth (set gust to blow on him), his hair on end, his own gait
+    def man(s): return Man(s.look, s.live(), s.gear, None, s.air, s.flare, s.step, s.c.t)
+    def tick(s):                                     # hide and cloth follow late, swing past and come home
+        x, lift = s.lastx, s.lastlift; look, s.look = s.look, 1; super().tick(); s.look = look; s.chains = None; gx, gu = getattr(s, 'gust', (0, 0)); vx, vu = getattr(s, '_air', (0, 0)); s.gust = (gx * .8, gu * .8)
+        want = ((s.x - x) * s.f * .3 + gx * s.f, -(s.lift - lift) * .28 + gu); vx, vu = (vx + (want[0] - s.air[0]) * .3) * .72, (vu + (want[1] - s.air[1]) * .3) * .72; s._air = (vx, vu); s.air = (s.air[0] + vx, s.air[1] + vu)
+        if s.calm and max(map(abs, (*s.air, vx, vu))) < .06: s.air = s._air = (0, 0)
     def go(s, dx, speed=1.2, run=False, pose=None, turn=True):
         s.calm = False; x1 = s.x + dx; n = 0; step = 0
         if turn: s.dir = 'right' if dx > 0 else 'left'
         while abs(x1 - s.x) > speed:
             s.x += math.copysign(speed, dx); n += 1; k = n * speed / (18 if run else 12) * math.tau; way = 1 if (dx > 0) == (s.f > 0) else -1; L = 7 if run else 4
-            ft = lambda a: (math.cos(a) * L * way, min(0, math.sin(a) * (5 if run else 3))); c_ = math.cos(k)
-            h = pose or (Pose(sink=1, lean=.35, near=(-2 - c_ * 8, -8 + abs(c_) * 2), far=(3 + c_ * 8, -9)) if run else Pose(near=(-5 - c_ * 3, -5), far=(5 + c_ * 3, -6))); s.p = h.but(feet=(ft(k), ft(k + math.pi)), sink=h.sink - abs(math.sin(k)) * 1)
+            ph = int(k / math.tau * 6) % 6; cyc = mane.RUN if run else mane.WALK; ft = lambda q: (cyc[q % 6][0] * way, -cyc[q % 6][1])
+            if pose is None and way > 0: s.p, s.step = s.rest, ('run' if run else 'walk', ph)
+            else: s.step = None; s.p = (pose or P['guard']).but(feet=(ft(ph), ft(ph + 3)))
             if run and n % 7 == 0: s.c.dust(s.x - 4 * s.f, s.y, 4, s.f)
             yield
-        s.x = x1; s.calm = True; s.p = s.rest
-    def settle(s, n=6): yield from s.play(Key(small.Pose(near=small.REST_HAND[0], far=small.REST_HAND[1], feet=small.REST_FEET), n, how='both', lift=0)); s.p = s.rest; s.calm = True
+        s.step = None; s.x = x1; s.calm = True; s.p = s.rest
+    def settle(s, n=6): yield from s.play(Key(mane.Pose(near=mane.REST_HAND[0], far=mane.REST_HAND[1], feet=mane.REST_FEET), n, how='both', lift=0)); s.p = s.rest; s.calm = True
     def slip(s, dx, n=7): s.solid = False; yield from s.play(Key(P['crouch'], 2), Key(P['dash'], n, dx * s.f), Key(P['guard'], 3)); s.solid = True
     def keep(s, n, pose=None, fn=None, tremble=0):   # holds still, fn(i) a frame
         if pose: s.p = pose
@@ -184,17 +194,28 @@ def boom(c, x, y, gy, size, ramp='ki', smoke='steam', mark='nbg', white=None, up
     if white if white is not None else size > 1: c.white(3, 5)
 def alive(c): return [f for f in c.foes if not f.hidden]
 def main(argv):
-    import importlib; from concurrent.futures import ProcessPoolExecutor
-    name = argv[0]; a = argv[1:]; rx = a[0] if a and a[0] != 'look' else '.'; look = a[a.index('look') + 1:] if 'look' in a else None; m = importlib.import_module(name); jobs = [(name, n) for n in m.SCENES if re.search(rx, n)]
+    import importlib
+    name = argv[0]; a = argv[1:]
+    if a == ['shapes']: return shapes(name)
+    rx = a[0] if a and a[0] != 'look' else '.'; look = a[a.index('look') + 1:] if 'look' in a else None; m = importlib.import_module(name); jobs = [(name, n) for n in m.SCENES if re.search(rx, n)]
     with ProcessPoolExecutor(6) as ex: print('\n'.join(ex.map(one, jobs)))
     if look:
         ims = []; x, y, w, h = map(int, look[2].split(',')) if len(look) > 2 else (0, 0, W, H + keys.H)
         for _, n in jobs:
-            im = Image.open(f'{OUT}/{name}_{n}.png').convert('RGB'); N = im.width // W; fr = range(N)[slice(*(int(v) if v else None for v in look[0].split(':')))] if ':' in look[0] else map(int, look[0].split(',')); ims += [im.crop((f * W + x, y, f * W + x + w, y + h)) for f in fr if f < N]
+            im = Image.open(f'{out(name)}/{n}.png').convert('RGB'); N = im.width // W; fr = range(N)[slice(*(int(v) if v else None for v in look[0].split(':')))] if ':' in look[0] else map(int, look[0].split(',')); ims += [im.crop((f * W + x, y, f * W + x + w, y + h)) for f in fr if f < N]
         cols = int(look[1]) if len(look) > 1 else 6; k = max(1, 1560 // (cols * (w + 1))); o = Image.new('RGB', (cols * (w + 1), -(-len(ims) // cols) * (h + 1)), (255, 0, 255)); [o.paste(i, (j % cols * (w + 1), j // cols * (h + 1))) for j, i in enumerate(ims)]
-        o.resize((o.width * k, o.height * k), 0).save(f'{OUT}/{name}_look.png'); print(len(ims), 'frames at', k)
-OUT = f'{ROOT}/agent/scratch/fighter/round2'
+        o.resize((o.width * k, o.height * k), 0).save(f'{out(name)}/look.png'); print(len(ims), 'frames at', k)
+OUT = f'{ROOT}/agent/scratch/fighter/new'            # a folder a chapter: new/<name without w_>/
+def out(name): q = f'{OUT}/{name.removeprefix("w_")}'; os.makedirs(q, exist_ok=True); return q
+def size_facts(his=330):                             # the element's lit px at its peak, in men (at rest he is about 330 px), and when
+    q = FACTS.get('mass', []); return f'\n    element at its peak: {max(q) / his:.1f} men, frame {q.index(max(q))}' if q and max(q) else ''
 def one(job):
-    import importlib; name, n = job; m = importlib.import_module(name); keys.LOG.clear(); fr = keys.under(m.SCENES[n](), {c: tuple(int(v) for v in PAL[NUM[c]]) for c in 'knbsrW'}); os.makedirs(OUT, exist_ok=True); o = Image.new('RGB', (W * len(fr), fr[0].height)); [o.paste(f, (i * W, 0)) for i, f in enumerate(fr)]
-    o.quantize(colors=32, dither=0).save(f'{OUT}/{name}_{n}.png'); return f'{name}_{n} {len(fr)}{scene.facts()}'
+    import importlib; name, n = job; m = importlib.import_module(name); keys.LOG.clear(); FACTS.clear(); fr = keys.under(m.SCENES[n](), {c: tuple(int(v) for v in PAL[NUM[c]]) for c in 'knbsrW'}); o = Image.new('RGB', (W * len(fr), H + keys.H)); [o.paste(f, (i * W, 0)) for i, f in enumerate(fr)]
+    o.quantize(colors=32, dither=0).save(f'{out(name)}/{n}.png'); return f'{name} {n} {len(fr)} frames{scene.facts()}{size_facts()}'
+def still_(job): import importlib; name, n = job; keys.LOG.clear(); fn, f = importlib.import_module(name).SHAPES[n]; return fn()[f]
+def shapes(name):                                    # SHAPES = {'look_1': (scene, frame), .., 'a_birth', 'a_peak', 'a_end', ..}: one picture each, numbered, 2x, and all at 1x; the key goes to shapes.txt
+    import importlib; q = list(importlib.import_module(name).SHAPES)
+    with ProcessPoolExecutor(6) as ex: ims = list(ex.map(still_, [(name, n) for n in q]))
+    C = 3; R = -(-len(q) // C); o = Image.new('RGB', (C * (W + 2), R * (H + 2)), (0, 0, 0)); [o.paste(im, (i % C * (W + 2), i // C * (H + 2))) for i, im in enumerate(ims)]; o.save(f'{out(name)}/shapes_1x.png'); o = o.resize((o.width * 2, o.height * 2), 0)
+    [keys.write(o, i % C * (W + 2) * 2 + 6, i // C * (H + 2) * 2 + 6, str(i + 1), (0, 0, 0)) for i in range(len(q))]; o.save(f'{out(name)}/shapes.png'); open(f'{out(name)}/shapes.txt', 'w').write('\n'.join(f'{i + 1} {n}' for i, n in enumerate(q)) + '\n'); print(len(q), 'shapes')
 if __name__ == '__main__': import blaze; blaze.main(sys.argv[1:])

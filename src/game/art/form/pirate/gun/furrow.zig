@@ -5,7 +5,7 @@ const palette = @import("palette");
 const number = @import("../../../base/number.zig");
 const cyborg_ink = @import("../../cyborg/ink.zig");
 const scraps_shape = @import("../flag/Scraps/shape.zig");
-const crown = @import("crown.zig");
+const gun_crown = @import("crown.zig");
 const crumbs = @import("piece/crumbs.zig");
 const Mark = @import("piece/Mark.zig");
 const PxSum = @import("piece/PxSum.zig");
@@ -130,11 +130,11 @@ pub fn sparks(pen: anytype, leap: Leap, age: u32, seed: u32) void {
 }
 
 /// level 3: the six fires that burn in it
-pub fn fires(leap: Leap, seed: u32) [6]crown.Fire {
+pub fn fires(leap: Leap, seed: u32) [6]gun_crown.Fire {
     std.debug.assert(leap.level == 3);
     var buffer: [most_blots]Blot = undefined;
     const blots, _ = blots_of(&buffer, leap, seed);
-    var out: [6]crown.Fire = undefined;
+    var out: [6]gun_crown.Fire = undefined;
     var count: usize = 0;
     for (blots, 0..) |blot, i| {
         if (i % 3 == 1) continue;

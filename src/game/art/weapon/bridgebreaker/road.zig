@@ -8,7 +8,7 @@ const trig = @import("engine:trig.zig");
 const Color = @import("palette").Color;
 const Scratch = @import("../../form/cyborg/Scratch.zig");
 const Cutout = @import("../Cutout.zig");
-const grain = @import("../grain.zig");
+const grain = @import("../../base/grain.zig");
 const Place = @import("Place.zig");
 const Raised = @import("ground.zig").Raised;
 

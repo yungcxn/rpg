@@ -7,7 +7,7 @@ const quick = @import("engine:quick.zig");
 const trig = @import("engine:trig.zig");
 const Color = @import("palette").Color;
 const Scratch = @import("../../form/cyborg/Scratch.zig");
-const grain = @import("../grain.zig");
+const grain = @import("../../base/grain.zig");
 const Place = @import("Place.zig");
 
 const across_most = 9;

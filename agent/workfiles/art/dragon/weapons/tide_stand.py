@@ -30,8 +30,8 @@ def thread(x, y, high, climb, seed, lean, lv, age):
             if i and u > 3 and noise2(u - flow, i, seed) < .2: continue      # its edge is torn, and the tears climb
             px[X - i * down + (w > 2) * down, fl(y) - u] = 'w' if i == w - 1 and u < 1 + (lv > 1) else 'u'
         if u == n - 1 or lv == 3 and u == n - 2: px[X, fl(y) - u] = 's'
-        if u == fl(grain) and u > 1: px[X, fl(y) - u] = 'o' if k < .25 else 's'
-        elif lv > 1 and u == fl(grain) - 1 and u > 1: px[X, fl(y) - u] = 'o'
+        if u == fl(grain) and u > 1: px[X, fl(y) - u] = 'b' if k < .25 else 'y'
+        elif lv > 1 and u == fl(grain) - 1 and u > 1: px[X, fl(y) - u] = 'b'
     return px
 class Stand:
     """over the tide: up while he stands, walks or turns; down from the frame a button is pressed till he is at rest again"""

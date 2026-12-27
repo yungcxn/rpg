@@ -60,6 +60,8 @@ is a fence either.
   tell a friend. A plain idea that plays best may win: original is a means, good is the goal.
 - sketch before detail: a flat silhouette and the key pose, the move as blocks, a bare sound; all
   side by side. What looks or sounds alike goes back to 2 now, before levels, facings and polish.
+- never ask which ideas to draw (the user 2026-12-27: "dont ask such, i wanna see all ideas that are
+  worth to show"): the cut is the session's, all that survive it are shown.
 - finish only what is left (three or more to choose from), each to the end; the critic walks the
   whole set (playbooks/art.txt 5).
 - notes to agent/scratch/research/<topic>.txt: sources, common ways, ideas, why cut; lasting

@@ -2,7 +2,7 @@
 
 const trig = @import("engine:trig.zig");
 const Color = @import("palette").Color;
-const grain = @import("../grain.zig");
+const grain = @import("../../base/grain.zig");
 const Tide = @import("Tide.zig");
 const Water = @import("Water.zig");
 

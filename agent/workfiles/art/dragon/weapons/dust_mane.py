@@ -29,9 +29,9 @@ class Mane:
             if L == 1:                          # dust lies on neck and shoulder, from above
                 P = [(sh[0] - 5, sh[1] - 1), *N[:2]]
                 for (x, y), v in list(px.items()):
-                    if v not in 'ro': continue
+                    if v not in 'npr': continue
                     d = min(math.hypot(x / K[0] - a, (y / K[1] - b) * 1.1) for a, b in P)
-                    if d < 3.5 + 4.5 * s.full * noise2(x // 2, y // 2, 6): px[x, y] = 'u' if v == 'r' else 'o'
+                    if d < 3.5 + 4.5 * s.full * noise2(x // 2, y // 2, 6): px[x, y] = 'u'
             A, B = (N[0][0] + 3.5, N[0][1] + 3), (sh[0] + .5, sh[1] + 4); D = {1: (9, 13, 15, 12, 9), 3: (9, 11, 12, 11, 8), 2: (0, 9, 10, 8, 0)}[L]; J = [(lerp(A[0], B[0], i / 4) - (L > 1) * (2.5 - i * .4), lerp(A[1], B[1], i / 4) - (L > 1) * 1.5, D[i], 1.5 - i * .6) for i in range(5)]
             if L == 1: J = [(sh[0] - 7, sh[1] + 1, 11, -2.5), *J]
         else: J = [((-10, -7, -3, 3, 7, 10)[i], p.sh[1] + (1 if i in (0, 5) else 5 if L > 1 else 3), (7, 10, 9, 8, 11, 7)[i] * (1.25 if L == 1 else 1), (0, 0, 0, 0, 0, 0)[i]) for i in range(6)]
@@ -39,26 +39,26 @@ class Mane:
         for i, (x, y, ln, lean) in enumerate(J):
             if not ln: continue
             e = (x + 1.3 * math.sin(t * .16 + i * 1.3) - hx - run + lean, y + ln * (.4 + .6 * s.full)); red.lay(px, red.leaf((x, y), e, 6. if L == 1 and q.side else 5.4 if q.side else 4.2, .8, 'uuw' if i % 2 or L == 3 else 'uwk', (-.3, -.7))); ex, ey = math.floor(e[0] * K[0] + .5), math.floor(e[1] * K[1] + .5)
-            if L == 2: px[ex, ey - 1] = 'o'; px[ex, ey] = 's' if (t // 4 + i) % 5 == 0 else 'r'; px[ex + 1, ey - 1] = 'r'
-            if L == 3: lit = (t // 3 + i * 2) % 10; px.update({(ex, ey - 1): 's' if lit < 3 else 'o', (ex + 1, ey - 1): 'W' if lit == 1 else 's' if lit < 3 else 'o', (ex, ey): 'o', (ex + 1, ey): 'o' if lit < 6 else 'r', (ex, ey - 2): 'o' if lit < 5 else 'u'})
+            if L == 2: px[ex, ey - 1] = 'b'; px[ex, ey] = 'y' if (t // 4 + i) % 5 == 0 else 'n'; px[ex + 1, ey - 1] = 'n'
+            if L == 3: lit = (t // 3 + i * 2) % 10; px.update({(ex, ey - 1): 'y' if lit < 3 else 'b', (ex + 1, ey - 1): 'W' if lit == 1 else 'y' if lit < 3 else 'b', (ex, ey): 'b', (ex + 1, ey): 'b' if lit < 6 else 'n', (ex, ey - 2): 'b' if lit < 5 else 'u'})
         if L == 1 and q.side and s.full > .12:           # the crest: tufts that stand off his nape and bend back
-            for i, (a, n) in enumerate(((.15, 7), (.55, 9), (.95, 8))): x, y = lerp(N[2][0], sh[0] - 5, a) - 1, lerp(N[2][1], sh[1] - 3, a) - 2; red.lay(px, red.leaf((x, y), (x - n * .8 - run * .6 + .7 * math.sin(t * .13 + i), y - n * .55 * (.3 + .7 * s.full) + abs(run) * .5), 4.6, .8, 'uuw', (-.3, -.7))); px[math.floor((x - 2) * K[0]), math.floor((y - 2.5) * K[1])] = px[math.floor((x - 2) * K[0]) - 1, math.floor((y - 2.5) * K[1])] = 'o'
+            for i, (a, n) in enumerate(((.15, 7), (.55, 9), (.95, 8))): x, y = lerp(N[2][0], sh[0] - 5, a) - 1, lerp(N[2][1], sh[1] - 3, a) - 2; red.lay(px, red.leaf((x, y), (x - n * .8 - run * .6 + .7 * math.sin(t * .13 + i), y - n * .55 * (.3 + .7 * s.full) + abs(run) * .5), 4.6, .8, 'uuw', (-.3, -.7))); px[math.floor((x - 2) * K[0]), math.floor((y - 2.5) * K[1])] = px[math.floor((x - 2) * K[0]) - 1, math.floor((y - 2.5) * K[1])] = 'b'
         if L > 1:                               # the lit seam in the throat
-            beat = .5 + .5 * math.sin(t * .13); hot = max(s.hot, .35 + .4 * beat); T = 'os' if L == 2 else 'sW'
+            beat = .5 + .5 * math.sin(t * .13); hot = max(s.hot, .35 + .4 * beat); T = 'by' if L == 2 else 'yW'
             if q.side:
                 C = gait.crv([(sh[0] + 3.5, sh[1] + 5), (p.neck[1][0] + 1.8, p.neck[1][1] + 3), (p.neck[2][0] + 1.5, p.neck[2][1] + 3)])
                 for i, (x, y, *_) in enumerate(C):
                     x, y = round(x * K[0]), round(y * K[1])
                     for a in (-1, 0, 1):
-                        if px.get((x + a, y), 'k') != 'k': px[x + a, y] = (T[1] if hot > .3 + .6 * abs(i / len(C) - (t * .035) % 1.4) else T[0]) if a == 0 else 'o' if a else T[0]
+                        if px.get((x + a, y), 'k') != 'k': px[x + a, y] = (T[1] if hot > .3 + .6 * abs(i / len(C) - (t * .035) % 1.4) else T[0]) if a == 0 else 'b' if a else T[0]
             else:
                 y0 = round((p.sh[1] - 1) * K[1])
                 for j in range(3 if L == 2 else 4):
-                    for a in range(-3 + j // 2, 4 - j // 2): px.get((a, y0 + j * 2)) in tuple('rwuksn') and px.__setitem__((a, y0 + j * 2), T[1] if abs(a) < 2 and hot > .4 + .12 * j else T[0])
+                    for a in range(-3 + j // 2, 4 - j // 2): px.get((a, y0 + j * 2)) in tuple('rwuksnpybW') and px.__setitem__((a, y0 + j * 2), T[1] if abs(a) < 2 and hot > .4 + .12 * j else T[0])
     def head(s, px, q, p):                          # 2: the corners of the jaws smoulder; 3: the gullet is lit between the teeth
         if s.L < 2 or q.back: return
-        x, y = s.me.spot('jaws') if s.me.p is not None else (0, 0); fl = s.clock // 4 % 3; P = {(-6, 0): 'o', (-5, 0): 's', (-7, -1): 'o'} if q.side else {(-5, -1): 'o', (-4, 0): 's', (5, -1): 'o', (4, 0): 's'}
-        for (a, b), c in P.items(): px[round(x) + a, round(y) + b] = 'W' if s.L == 3 and c == 's' and fl == 0 else c
+        x, y = s.me.posed.spot('jaws'); fl = s.clock // 4 % 3; P = {(-6, 0): 'b', (-5, 0): 'y', (-7, -1): 'b'} if q.side else {(-5, -1): 'b', (-4, 0): 'y', (5, -1): 'b', (4, 0): 'y'}
+        for (a, b), c in P.items(): px[round(x) + a, round(y) + b] = 'W' if s.L == 3 and c == 'y' and fl == 0 else c
     def chain(s, key, root, still, run, lag=.55):       # points that hang on one another: (back, up) from the one before it, at rest and in a run
         me = s.me; f = me.f; G = [root]; n = len(still); T = s.T.get(key)
         for i in range(n): g = s.gust; a = [lerp(still[i][j], run[i][j], g) for j in (0, 1)]; G.append((G[-1][0] - f * a[0], max(1.5, G[-1][1] + a[1] + math.sin(s.clock * .12 - i * .9 + len(key)) * (.5 + 1.1 * g))))
@@ -88,7 +88,7 @@ class Mane:
                 q = i / n
                 if q > s.full + .12 or q > .5 and noise2((i - t) // 3, j, 8) < (q - .5) * 1.3: continue
                 x, y = math.floor(x + .5), -math.floor(u + math.sin(i * .35 - t * .2 + j * 2) * 1.6 * q + .5); e = (i - t // 2 + j * 9) % 17
-                for b_ in range(2 if q < .8 else 1): px[x, y + b_] = 's' if e == 0 and b_ == 0 else 'o' if e < 3 else 'u' if b_ == 0 else 'w'
+                for b_ in range(2 if q < .8 else 1): px[x, y + b_] = 'y' if e == 0 and b_ == 0 else 'b' if e < 3 else 'u' if b_ == 0 else 'w'
         sc.put(Cell(px, True), 0, me.y + .6, lift=.6, shadow=False)
     def veil(s, sc, t, side, nx, nu):               # behind him the broad sheet, before him a thin one over the shoulder
         me = s.me; f = me.f

@@ -24,8 +24,8 @@ const Trail = struct { images: u8 = 0 };
 
 /// even: as fast from its first tick to its last. falls (the zombie's lurch): as its strip says,
 /// nothing stops it and all that strikes meets it. glides (the dragon's): as its strip says, off
-/// the ground
-const DashGoes = enum { even, falls, glides };
+/// the ground. under (the pirate's): even, but beneath the turf, which stays whole
+const DashGoes = enum { even, falls, glides, under };
 
 /// whose sets: the vampire's (fight/form/vampire/weapon_set.zig), the pirate's hats, changed by the
 /// bow (fight/form/pirate.zig), the werewolf's (fight/form/wolf.zig), the alien's

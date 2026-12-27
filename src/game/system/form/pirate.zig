@@ -1,10 +1,12 @@
 //! the pirate's change of hats on the world: its splashes, drops and the new weapon's first pieces
 
 const fixed = @import("engine:fixed.zig");
+const Player = @import("../../Player.zig");
 const Scene = @import("../Scene.zig");
 const pirate_pack = @import("../../art/form/pirate/pack.zig");
 const fight_form_pirate = @import("../../fight/form/pirate.zig");
 const player_form_pirate = @import("../../player/form/pirate.zig");
+const player_form_pirate_under = @import("../../player/form/pirate/under.zig");
 const particle_kind = @import("../../fx/particle/kind.zig");
 
 // frames of the bow: under water, up out of it, and the wet way back to his head
@@ -13,6 +15,11 @@ const rises_at = 11;
 const wet_from = 12;
 const wet_to = 16;
 const crown_up = 26;
+
+/// in and back he has cues and water of his own (pirate/Under.zig)
+pub fn own_change(player: *const Player) bool {
+    return player_form_pirate_under.changes(player);
+}
 
 pub fn step(scene: Scene, _: bool) void {
     const player = scene.player;

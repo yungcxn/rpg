@@ -34,8 +34,8 @@ fn cried(comptime cry: cries.Cry) ship_maker.Make {
     }.made;
 }
 
-// other numbers are other men
-fn by_numbers(ask: Ask, name_seed: u32) u32 {
+/// other numbers are other men
+pub fn by_numbers(ask: Ask, name_seed: u32) u32 {
     var seed = name_seed;
     for (ask.numbers) |number| seed = seed *% 131 +% @as(u32, @bitCast(number)) % 65521;
     return seed;

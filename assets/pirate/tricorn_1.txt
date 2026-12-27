@@ -70,39 +70,6 @@ run right 4 ticks 3 hand 40,52 -72 off 42,48 -
 run right 5 ticks 3 hand 40,53 -74 off 42,49 -
 run right 6 ticks 3 hand 40,52 -72 off 42,48 -
 run right 7 ticks 3 hand 40,50 -66 off 42,46 -
-dash down 0 ticks 3 hand 21,49 -100 off 43,53 -
-dash down 1 ticks 3 hand 19,47 -94 long 84 off - -
-dash down 2 ticks 3 hand 19,47 -92 long 70 off - -
-dash down 3 ticks 3 hand 19,47 -92 long 70 off - -
-dash down 4 ticks 3 hand 19,48 -96 long 84 off - -
-dash up 0 ticks 3 hand 42,49 -78 long 64 off 20,53 - behind
-dash up 1 ticks 3 hand 44,47 90 long 30 off - - behind
-dash up 2 ticks 3 hand 44,47 74 long 62 off - - behind
-dash up 3 ticks 3 hand 44,47 72 long 68 off - - behind
-dash up 4 ticks 3 hand 44,48 78 long 40 off - - behind
-dash right 0 ticks 3 hand 40,50 -100 off 42,47 -
-dash right 1 ticks 3 hand 30,48 -150 off 38,45 -
-dash right 2 ticks 3 hand 23,47 -164 off 29,44 -
-dash right 3 ticks 3 hand 23,47 -168 off 29,44 -
-dash right 4 ticks 3 hand 26,47 -152 off 33,44 -
-land down 0 ticks 4 hand 20,49 -92 long 92 off 45,53 -
-land down 1 ticks 4 hand 22,51 -92 off 42,56 -
-land down 2 ticks 4 hand 22,51 -94 off 42,56 -
-land down 3 ticks 4 hand 22,50 -98 off 43,55 -
-land down 4 ticks 4 hand 21,48 -98 off 43,53 -
-land down 5 ticks 4 hand 21,47 -98 off 42,53 -
-land up 0 ticks 4 hand 43,49 -88 long 52 off 19,55 - behind
-land up 1 ticks 4 hand 41,51 -88 long 88 off 22,56 - behind
-land up 2 ticks 4 hand 41,51 -86 off 22,56 - behind
-land up 3 ticks 4 hand 41,50 -82 off 21,55 - behind
-land up 4 ticks 4 hand 42,48 -82 off 20,53 - behind
-land up 5 ticks 4 hand 42,47 -82 off 21,53 - behind
-land right 0 ticks 4 hand 34,47 -130 off 40,44 -
-land right 1 ticks 4 hand 40,49 -84 off 43,46 -
-land right 2 ticks 4 hand 40,50 -80 off 43,47 -
-land right 3 ticks 4 hand 41,50 -66 off 43,47 -
-land right 4 ticks 4 hand 41,51 -66 off 43,47 -
-land right 5 ticks 4 hand 41,51 -66 off 43,47 -
 hurt down 0 ticks 4 hand 20,41 -122 off 48,38 -
 hurt down 1 ticks 4 hand 21,47 -114 off 48,47 -
 hurt down 2 ticks 4 hand 21,52 -102 off 40,54 -
@@ -727,60 +694,180 @@ hold_go right 16 ticks 2 hand 41,48 -46 off 41,47 -
 hold_go right 17 ticks 2 hand 41,50 -54 off 42,47 -
 hold_go right 18 ticks 2 hand 41,51 -61 off 43,47 -
 hold_go right 19 ticks 2 hand 41,51 -66 off 43,47 -
-hop down 0 ticks 2 hand 21,49 -96 long 87 off 33,55 -
-hop down 1 ticks 2 hand 21,52 -93 long 74 off 21,56 -
-hop down 2 ticks 2 hand 21,50 -93 long 76 off 21,54 -
-hop down 3 ticks 2 hand 21,47 -94 long 80 off 21,52 -
-hop down 4 ticks 2 hand 21,47 -95 long 85 off 29,49 -
-hop down 5 ticks 2 hand 21,46 -96 long 90 off 37,45 -
-hop down 6 ticks 2 hand 21,46 -97 long 94 off 45,42 -
-hop down 7 ticks 2 hand 21,47 -97 long 96 off 45,44 -
-hop down 8 ticks 2 hand 21,48 -95 long 91 off 45,46 -
-hop down 9 ticks 2 hand 21,51 -94 long 85 off 45,51 -
-hop down 10 ticks 2 hand 21,54 -92 long 80 off 44,55 -
-hop down 11 ticks 2 hand 21,53 -92 long 81 off 33,55 -
-hop down 12 ticks 2 hand 21,51 -93 long 84 off 21,56 -
-hop down 13 ticks 2 hand 21,50 -94 long 88 off 24,56 -
-hop down 14 ticks 2 hand 21,49 -96 long 92 off 30,55 -
-hop down 15 ticks 2 hand 21,48 -97 long 96 off 37,54 -
-hop down 16 ticks 2 hand 21,47 -98 long 99 off 43,53 -
-hop down 17 ticks 2 hand 21,46 -98 off 42,52 -
-hop up 0 ticks 2 hand 42,49 -85 behind long 86 off 30,55 - behind
-hop up 1 ticks 2 hand 42,52 -88 behind long 72 off 42,56 - behind
-hop up 2 ticks 2 hand 42,50 -88 behind long 74 off 42,54 - behind
-hop up 3 ticks 2 hand 42,47 -87 behind long 78 off 42,52 - behind
-hop up 4 ticks 2 hand 42,47 -86 behind long 84 off 34,49 - behind
-hop up 5 ticks 2 hand 42,46 -84 behind long 90 off 26,45 - behind
-hop up 6 ticks 2 hand 42,46 -83 behind long 94 off 18,42 - behind
-hop up 7 ticks 2 hand 42,47 -83 behind long 96 off 18,44 - behind
-hop up 8 ticks 2 hand 42,48 -85 behind long 90 off 18,46 - behind
-hop up 9 ticks 2 hand 42,51 -86 behind long 84 off 19,51 - behind
-hop up 10 ticks 2 hand 42,54 -88 behind long 78 off 19,55 - behind
-hop up 11 ticks 2 hand 42,53 -88 behind long 79 off 30,55 - behind
-hop up 12 ticks 2 hand 42,51 -87 behind long 82 off 42,56 - behind
-hop up 13 ticks 2 hand 42,50 -86 behind long 87 off 39,56 - behind
-hop up 14 ticks 2 hand 42,49 -84 behind long 91 off 33,55 - behind
-hop up 15 ticks 2 hand 42,48 -83 behind long 96 off 26,54 - behind
-hop up 16 ticks 2 hand 42,47 -82 behind long 99 off 20,53 - behind
-hop up 17 ticks 2 hand 42,46 -82 behind off 21,52 - behind
-hop right 0 ticks 2 hand 40,49 -69 off 42,47 -
-hop right 1 ticks 2 hand 40,49 -72 off 42,47 -
-hop right 2 ticks 2 hand 40,48 -73 off 42,46 -
-hop right 3 ticks 2 hand 40,48 -75 off 42,45 -
-hop right 4 ticks 2 hand 40,47 -77 off 42,45 -
-hop right 5 ticks 2 hand 40,47 -79 off 42,44 -
-hop right 6 ticks 2 hand 40,47 -81 off 42,44 -
-hop right 7 ticks 2 hand 40,47 -83 off 42,44 -
-hop right 8 ticks 2 hand 40,47 -84 off 42,44 -
-hop right 9 ticks 2 hand 40,48 -83 off 42,46 -
-hop right 10 ticks 2 hand 40,49 -81 off 42,47 -
-hop right 11 ticks 2 hand 40,49 -80 off 42,47 -
-hop right 12 ticks 2 hand 40,49 -78 off 42,47 -
-hop right 13 ticks 2 hand 40,50 -76 off 42,47 -
-hop right 14 ticks 2 hand 41,50 -73 off 43,47 -
-hop right 15 ticks 2 hand 41,50 -70 off 43,47 -
-hop right 16 ticks 2 hand 41,51 -68 off 43,47 -
-hop right 17 ticks 2 hand 41,51 -66 off 43,47 -
+rise down 0 ticks 2 hand 21,52 - off 42,52 -
+rise down 1 ticks 2 hand 21,52 - off 42,52 -
+rise down 2 ticks 2 hand 21,52 - off 42,52 -
+rise down 3 ticks 2 hand 21,53 - off 42,53 -
+rise down 4 ticks 2 hand 21,53 - off 42,53 -
+rise down 5 ticks 2 hand 21,52 - off 42,52 -
+rise down 6 ticks 2 hand 21,52 - off 42,52 -
+rise down 7 ticks 2 hand 21,52 - off 42,52 -
+rise down 8 ticks 2 hand 21,52 - off 42,52 -
+rise down 9 ticks 2 hand 21,52 - off 42,52 -
+rise down 10 ticks 2 hand 21,53 - off 42,53 -
+rise down 11 ticks 2 hand 21,53 - off 42,53 -
+rise down 12 ticks 2 hand 21,53 - off 42,53 -
+rise down 13 ticks 2 hand 21,52 - off 42,52 -
+rise up 0 ticks 2 hand 21,52 - off 42,52 -
+rise up 1 ticks 2 hand 21,52 - off 42,52 -
+rise up 2 ticks 2 hand 21,52 - off 42,52 -
+rise up 3 ticks 2 hand 42,53 - off 21,53 -
+rise up 4 ticks 2 hand 42,53 - off 21,53 -
+rise up 5 ticks 2 hand 42,52 - off 21,52 -
+rise up 6 ticks 2 hand 42,52 - off 21,52 -
+rise up 7 ticks 2 hand 42,52 - off 21,52 -
+rise up 8 ticks 2 hand 42,52 - off 21,52 -
+rise up 9 ticks 2 hand 42,52 - off 21,52 -
+rise up 10 ticks 2 hand 42,53 - off 21,53 -
+rise up 11 ticks 2 hand 42,53 - off 21,53 -
+rise up 12 ticks 2 hand 42,53 - off 21,53 -
+rise up 13 ticks 2 hand 42,52 - off 21,52 -
+rise right 0 ticks 2 hand 21,52 - off 42,52 -
+rise right 1 ticks 2 hand 21,52 - off 42,52 -
+rise right 2 ticks 2 hand 21,52 - off 42,52 -
+rise right 3 ticks 2 hand 26,53 - off 37,53 -
+rise right 4 ticks 2 hand 26,53 - off 37,53 -
+rise right 5 ticks 2 hand 26,52 - off 37,52 -
+rise right 6 ticks 2 hand 26,52 - off 37,52 -
+rise right 7 ticks 2 hand 26,52 - off 37,52 -
+rise right 8 ticks 2 hand 26,52 - off 37,52 -
+rise right 9 ticks 2 hand 26,52 - off 37,52 -
+rise right 10 ticks 2 hand 26,53 - off 37,53 -
+rise right 11 ticks 2 hand 26,53 - off 37,53 -
+rise right 12 ticks 2 hand 26,53 - off 37,53 -
+rise right 13 ticks 2 hand 26,52 - off 37,52 -
+drown down 0 ticks 2 hand 23,39 - off 42,52 -
+drown down 1 ticks 2 hand 23,39 - off 42,52 -
+drown down 2 ticks 2 hand 23,39 - off 42,52 -
+drown down 3 ticks 2 hand 23,39 - off 42,52 -
+drown down 4 ticks 2 hand 23,39 - off 42,52 -
+drown down 5 ticks 2 hand 23,39 - off 42,52 -
+drown down 6 ticks 2 hand 23,39 - off 42,52 -
+drown down 7 ticks 2 hand 23,39 - off 42,52 -
+drown down 8 ticks 2 hand 23,39 - off 42,52 -
+drown down 9 ticks 2 hand 23,39 - off 42,52 -
+drown down 10 ticks 2 hand 23,39 - off 42,52 -
+drown down 11 ticks 2 hand 23,39 - off 42,52 -
+drown down 12 ticks 2 hand 21,52 - off 42,52 -
+drown down 13 ticks 2 hand 21,52 - off 42,52 -
+drown down 14 ticks 2 hand 21,52 - off 42,52 -
+drown down 15 ticks 2 hand 21,52 - off 42,52 -
+drown up 0 ticks 2 hand 23,39 - off 42,52 -
+drown up 1 ticks 2 hand 23,39 - off 42,52 -
+drown up 2 ticks 2 hand 23,39 - off 42,52 -
+drown up 3 ticks 2 hand 23,39 - off 42,52 -
+drown up 4 ticks 2 hand 23,39 - off 42,52 -
+drown up 5 ticks 2 hand 23,39 - off 42,52 -
+drown up 6 ticks 2 hand 23,39 - off 42,52 -
+drown up 7 ticks 2 hand 23,39 - off 42,52 -
+drown up 8 ticks 2 hand 23,39 - off 42,52 -
+drown up 9 ticks 2 hand 23,39 - off 42,52 -
+drown up 10 ticks 2 hand 23,39 - off 42,52 -
+drown up 11 ticks 2 hand 23,39 - off 42,52 -
+drown up 12 ticks 2 hand 42,52 - off 21,52 -
+drown up 13 ticks 2 hand 42,52 - off 21,52 -
+drown up 14 ticks 2 hand 42,52 - off 21,52 -
+drown up 15 ticks 2 hand 42,52 - off 21,52 -
+drown right 0 ticks 2 hand 23,39 - off 42,52 -
+drown right 1 ticks 2 hand 23,39 - off 42,52 -
+drown right 2 ticks 2 hand 23,39 - off 42,52 -
+drown right 3 ticks 2 hand 23,39 - off 42,52 -
+drown right 4 ticks 2 hand 23,39 - off 42,52 -
+drown right 5 ticks 2 hand 23,39 - off 42,52 -
+drown right 6 ticks 2 hand 23,39 - off 42,52 -
+drown right 7 ticks 2 hand 23,39 - off 42,52 -
+drown right 8 ticks 2 hand 23,39 - off 42,52 -
+drown right 9 ticks 2 hand 23,39 - off 42,52 -
+drown right 10 ticks 2 hand 23,39 - off 42,52 -
+drown right 11 ticks 2 hand 23,39 - off 42,52 -
+drown right 12 ticks 2 hand 26,52 - off 37,52 -
+drown right 13 ticks 2 hand 26,52 - off 37,52 -
+drown right 14 ticks 2 hand 26,52 - off 37,52 -
+drown right 15 ticks 2 hand 26,52 - off 37,52 -
+skim down 0 ticks 2 hand 21,46 -98 off 42,52 -
+skim down 1 ticks 2 hand 21,46 -98 off 42,52 -
+skim down 2 ticks 2 hand 21,52 - off 42,52 -
+skim down 3 ticks 2 hand 21,52 - off 42,52 -
+skim down 4 ticks 2 hand 21,52 - off 42,52 -
+skim down 5 ticks 2 hand 21,52 - off 42,52 -
+skim down 6 ticks 2 hand 21,52 - off 42,52 -
+skim down 7 ticks 2 hand 21,52 - off 42,52 -
+skim down 8 ticks 2 hand 21,52 - off 42,52 -
+skim down 9 ticks 2 hand 21,52 - off 42,52 -
+skim down 10 ticks 2 hand 21,52 - off 42,52 -
+skim down 11 ticks 2 hand 21,46 -98 off 42,52 -
+skim down 12 ticks 2 hand 21,46 -98 off 42,52 -
+skim down 13 ticks 2 hand 21,46 -98 off 42,52 -
+skim up 0 ticks 2 hand 42,46 -82 off 21,52 - behind
+skim up 1 ticks 2 hand 42,46 -82 off 21,52 - behind
+skim up 2 ticks 2 hand 42,52 - off 21,52 -
+skim up 3 ticks 2 hand 42,52 - off 21,52 -
+skim up 4 ticks 2 hand 42,52 - off 21,52 -
+skim up 5 ticks 2 hand 42,52 - off 21,52 -
+skim up 6 ticks 2 hand 42,52 - off 21,52 -
+skim up 7 ticks 2 hand 42,52 - off 21,52 -
+skim up 8 ticks 2 hand 42,52 - off 21,52 -
+skim up 9 ticks 2 hand 42,52 - off 21,52 -
+skim up 10 ticks 2 hand 42,52 - off 21,52 -
+skim up 11 ticks 2 hand 42,46 -82 off 21,52 - behind
+skim up 12 ticks 2 hand 42,46 -82 off 21,52 - behind
+skim up 13 ticks 2 hand 42,46 -82 off 21,52 - behind
+skim right 0 ticks 2 hand 41,51 -66 off 43,47 -
+skim right 1 ticks 2 hand 41,51 -66 off 43,47 -
+skim right 2 ticks 2 hand 26,52 - off 37,52 -
+skim right 3 ticks 2 hand 26,52 - off 37,52 -
+skim right 4 ticks 2 hand 26,52 - off 37,52 -
+skim right 5 ticks 2 hand 26,52 - off 37,52 -
+skim right 6 ticks 2 hand 26,52 - off 37,52 -
+skim right 7 ticks 2 hand 26,52 - off 37,52 -
+skim right 8 ticks 2 hand 26,52 - off 37,52 -
+skim right 9 ticks 2 hand 26,52 - off 37,52 -
+skim right 10 ticks 2 hand 26,52 - off 37,52 -
+skim right 11 ticks 2 hand 41,51 -66 off 43,47 -
+skim right 12 ticks 2 hand 41,51 -66 off 43,47 -
+skim right 13 ticks 2 hand 41,51 -66 off 43,47 -
+skim_back down 0 ticks 2 hand 21,46 -98 off 42,52 -
+skim_back down 1 ticks 2 hand 21,46 -98 off 42,52 -
+skim_back down 2 ticks 2 hand 21,52 - off 42,52 -
+skim_back down 3 ticks 2 hand 21,52 - off 42,52 -
+skim_back down 4 ticks 2 hand 21,52 - off 42,52 -
+skim_back down 5 ticks 2 hand 21,52 - off 42,52 -
+skim_back down 6 ticks 2 hand 21,52 - off 42,52 -
+skim_back down 7 ticks 2 hand 21,52 - off 42,52 -
+skim_back down 8 ticks 2 hand 21,52 - off 42,52 -
+skim_back down 9 ticks 2 hand 21,52 - off 42,52 -
+skim_back down 10 ticks 2 hand 21,52 - off 42,52 -
+skim_back down 11 ticks 2 hand 21,46 -98 off 42,52 -
+skim_back down 12 ticks 2 hand 21,46 -98 off 42,52 -
+skim_back down 13 ticks 2 hand 21,46 -98 off 42,52 -
+skim_back up 0 ticks 2 hand 42,46 -82 off 21,52 - behind
+skim_back up 1 ticks 2 hand 42,46 -82 off 21,52 - behind
+skim_back up 2 ticks 2 hand 42,52 - off 21,52 -
+skim_back up 3 ticks 2 hand 42,52 - off 21,52 -
+skim_back up 4 ticks 2 hand 42,52 - off 21,52 -
+skim_back up 5 ticks 2 hand 42,52 - off 21,52 -
+skim_back up 6 ticks 2 hand 42,52 - off 21,52 -
+skim_back up 7 ticks 2 hand 42,52 - off 21,52 -
+skim_back up 8 ticks 2 hand 42,52 - off 21,52 -
+skim_back up 9 ticks 2 hand 42,52 - off 21,52 -
+skim_back up 10 ticks 2 hand 42,52 - off 21,52 -
+skim_back up 11 ticks 2 hand 42,46 -82 off 21,52 - behind
+skim_back up 12 ticks 2 hand 42,46 -82 off 21,52 - behind
+skim_back up 13 ticks 2 hand 42,46 -82 off 21,52 - behind
+skim_back right 0 ticks 2 hand 41,51 -66 off 43,47 -
+skim_back right 1 ticks 2 hand 41,51 -66 off 43,47 -
+skim_back right 2 ticks 2 hand 26,52 - off 37,52 -
+skim_back right 3 ticks 2 hand 26,52 - off 37,52 -
+skim_back right 4 ticks 2 hand 26,52 - off 37,52 -
+skim_back right 5 ticks 2 hand 26,52 - off 37,52 -
+skim_back right 6 ticks 2 hand 26,52 - off 37,52 -
+skim_back right 7 ticks 2 hand 26,52 - off 37,52 -
+skim_back right 8 ticks 2 hand 26,52 - off 37,52 -
+skim_back right 9 ticks 2 hand 26,52 - off 37,52 -
+skim_back right 10 ticks 2 hand 26,52 - off 37,52 -
+skim_back right 11 ticks 2 hand 41,51 -66 off 43,47 -
+skim_back right 12 ticks 2 hand 41,51 -66 off 43,47 -
+skim_back right 13 ticks 2 hand 41,51 -66 off 43,47 -
 swap down 0 ticks 2 hand 22,39 - off 42,52 -
 swap down 1 ticks 2 hand 19,38 - off 43,52 -
 swap down 2 ticks 2 hand 18,38 - off 43,52 -

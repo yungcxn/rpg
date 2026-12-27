@@ -113,9 +113,9 @@ test "in hands: the pole is in one hand in all he does, the spyglass only as he 
     player.form = .pirate;
     player.hats.set = .scarf;
     const moves = [_]pirate_pack.Move{
-        .idle, .walk,  .run,         .hurt,       .stab,       .swing,       .butt, .glass,
-        .call, .tap,   .glass_hold,  .glass_let,  .steer,      .order,       .let,  .dash,
-        .land, .tired, .steer_ahead, .steer_back, .steer_left, .steer_right,
+        .idle,        .walk,       .run,        .hurt,        .stab,  .swing, .butt, .glass,
+        .call,        .tap,        .glass_hold, .glass_let,   .steer, .order, .let,  .tired,
+        .steer_ahead, .steer_back, .steer_left, .steer_right,
     };
     for (1..pirate_pack.levels + 1) |level| {
         player.hats.levels.set(.scarf, @intCast(level));

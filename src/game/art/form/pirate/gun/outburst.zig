@@ -10,7 +10,7 @@ const number = @import("../../../base/number.zig");
 const cyborg_ink = @import("../../cyborg/ink.zig");
 const Scratch = @import("../../cyborg/Scratch.zig");
 const scraps_shape = @import("../flag/Scraps/shape.zig");
-const crown = @import("crown.zig");
+const gun_crown = @import("crown.zig");
 const crumbs = @import("piece/crumbs.zig");
 const fire_glow = @import("piece/fire_glow.zig");
 const Mark = @import("piece/Mark.zig");
@@ -31,7 +31,7 @@ pub const How = struct {
         return ([3]f64{ 0.72, 1, 1.28 })[how.stage - 1] * by_level[how.level - 1];
     }
 
-    fn blow(how: How) crown.Blow {
+    fn blow(how: How) gun_crown.Blow {
         const size = ([3]f64{ 0.5, 0.62, 0.8 })[how.stage - 1];
         return .{ .size = size, .hot = how.level == 3 and how.stage > 1 };
     }
@@ -49,7 +49,7 @@ const fire_life = 12;
 const crown_from = 2;
 const slabs_from = 3;
 pub const scorch_life = Mark.life;
-pub const lies_life = crown_from + crown.lies_life;
+pub const lies_life = crown_from + gun_crown.lies_life;
 pub const stands_life = slabs_from + 2 + Sod.life - 1;
 
 // its middle lies 2 px nearer to us than his feet, the crown 1 px
@@ -91,7 +91,7 @@ pub fn lies(
         .life = 6,
     }, age);
     wreath(pen, middle, size, how.level, age);
-    if (age >= crown_from) crown.lies(
+    if (age >= crown_from) gun_crown.lies(
         pen,
         .{ at[0], at[1] + 1 },
         how.blow(),
@@ -141,8 +141,8 @@ pub fn stands(
             place[1] = number.half_even(place[1]) - chain_up;
             torn_chain.chain(pen, place, cyborg_ink.float(age + thing.index), chain_links);
         },
-        .jets => crown.jets(pen, earth, how.blow(), age - crown_from, crown_seed),
-        .dust => crown.dust(pen, earth, how.blow(), age - crown_from),
+        .jets => gun_crown.jets(pen, earth, how.blow(), age - crown_from, crown_seed),
+        .dust => gun_crown.dust(pen, earth, how.blow(), age - crown_from),
         .slab => flying[thing.index].draw(pen),
     };
     const which: crumbs.Which = switch (side) {
@@ -151,7 +151,7 @@ pub fn stands(
     };
     clods(pen, middle, how, which, age, seed);
     if (age >= crown_from)
-        crown.lumps(pen, earth, how.blow(), which, age - crown_from, crown_seed);
+        gun_crown.lumps(pen, earth, how.blow(), which, age - crown_from, crown_seed);
     if (how.stage > 1) chain_leaves(pen, middle, how, which, age, seed);
     if (how.stage > 2) flash_rays(pen, middle, at[1], side, age);
 }
@@ -194,8 +194,8 @@ const Things = struct {
 };
 
 /// stage 3: the six fires it leaves
-pub fn fires(at: [2]f64) [6]crown.Fire {
-    var out: [6]crown.Fire = undefined;
+pub fn fires(at: [2]f64) [6]gun_crown.Fire {
+    var out: [6]gun_crown.Fire = undefined;
     for (&out, 0..) |*fire, i| {
         const aim = cyborg_ink.float(i) * 1.1;
         fire.* = .{
@@ -452,7 +452,7 @@ test "burst: nothing of it outlives its time, no part is cut off by it" {
         const seed: u32 = @intCast(n);
         var sum: u64 = 0;
         // under its own guard: what each piece says by itself
-        crown.lies(PxSum{ .sum = &sum }, here, how.blow(), @intCast(age - crown_from), seed);
+        gun_crown.lies(PxSum{ .sum = &sum }, here, how.blow(), @intCast(age - crown_from), seed);
         clods(PxSum{ .sum = &sum }, here, how, .lying, @intCast(age), seed);
         chain_leaves(PxSum{ .sum = &sum }, here, how, .lying, @intCast(age), seed);
         if (sum != 0) last[0] = @max(last[0], age);

@@ -77,6 +77,8 @@ const light = @import("world/light.zig");
 const view_world_cloud = @import("world/cloud.zig");
 const effect = @import("fight/effect.zig");
 const fight = @import("fight.zig");
+const view_form_pirate_silver = @import("form/pirate/silver.zig");
+const view_form_pirate_under = @import("form/pirate/under.zig");
 const view_form_pirate_flag = @import("form/pirate/flag.zig");
 const view_form_pirate_gun = @import("form/pirate/gun.zig");
 const Ground = @import("form/pirate/Ground.zig");
@@ -112,7 +114,8 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     entity_mob.max * fight_shield.sprites_most + view_mob_tripod.max_sprites +
     view_form_vampire.max_sprites + blood_shield.max_sprites + vampire_talons.max_sprites +
     vampire_bite.max_sprites + drain.max_sprites + sets.max_sprites + cyborg_arms.max_sprites +
-    wisps.max_sprites + spun_coils.max_sprites + furnace.max_sprites + pirate_most +
+    view_form_pirate_under.max_sprites + view_form_pirate_silver.max_sprites + wisps.max_sprites +
+    spun_coils.max_sprites + furnace.max_sprites + pirate_most +
     view_player_boot_fire.max_sprites +
     rise.max_sprites + burning.max_sprites + focus.max_sprites + zap.max_sprites +
     chain_links.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
@@ -241,6 +244,8 @@ pub fn sprites(
     // last: hundreds at about one key, whatever came after them would be sorted past them all
     sets.add(&sorted, game, look, cam);
     cyborg_arms.add(&sorted, game, look, cam);
+    view_form_pirate_under.add(&sorted, game, cam);
+    view_form_pirate_silver.add(&sorted, game, cam);
     view_form_pirate_flag.add(&sorted, game, look, cam);
     view_form_pirate_gun.add(&sorted, game, look, cam);
     view_form_alien.add(&sorted, game, look, cam);

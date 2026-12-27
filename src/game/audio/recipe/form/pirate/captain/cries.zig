@@ -7,13 +7,13 @@ pub const knots = 8;
 /// how wide the tube stands from the folds to the lips, solved from the peaks a man's vowel has
 pub const Mouth = [knots]f32;
 
-const mouth = struct {
+pub const mouth = struct {
     const a: Mouth = .{ 0.54, 0.38, 0.32, 0.62, 1.50, 3.12, 2.94, 2.06 };
     const ah: Mouth = .{ 0.90, 0.40, 0.25, 0.75, 1.43, 4.13, 3.19, 1.38 };
-    const o: Mouth = .{ 2.05, 0.58, 0.23, 0.83, 1.30, 4.40, 2.25, 0.57 };
-    const u: Mouth = .{ 4.57, 1.02, 0.29, 1.00, 1.01, 3.66, 1.19, 0.24 };
-    const i: Mouth = .{ 0.41, 1.15, 3.02, 1.57, 0.65, 0.31, 0.60, 1.82 };
-    const e: Mouth = .{ 0.41, 0.60, 1.06, 1.13, 0.93, 0.87, 1.38, 2.15 };
+    pub const o: Mouth = .{ 2.05, 0.58, 0.23, 0.83, 1.30, 4.40, 2.25, 0.57 };
+    pub const u: Mouth = .{ 4.57, 1.02, 0.29, 1.00, 1.01, 3.66, 1.19, 0.24 };
+    pub const i: Mouth = .{ 0.41, 1.15, 3.02, 1.57, 0.65, 0.31, 0.60, 1.82 };
+    pub const e: Mouth = .{ 0.41, 0.60, 1.06, 1.13, 0.93, 0.87, 1.38, 2.15 };
     const r: Mouth = .{ 2.73, 0.46, 0.90, 2.33, 0.51, 1.16, 2.72, 0.53 };
 };
 

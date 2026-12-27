@@ -78,6 +78,30 @@ plan form-dragon: the picked dragon, his moves, then the weapons fitted (job dra
 - every weapon and play stays: only seats, joints and heights move to the new body; red fire, magma,
   embers and light turn blue. The frost antlers must not drown in it: ice keeps snow and sky, fire
   gets the navy and blue; shown side by side. The black fire keeps black and snow.
+- how it is built (12-27): weapons/him.py is the wyvern under every weapon (its head comment: the
+  numbers, the spots, what a part gets), arena.Dragon stands on it; night's shroud.py and behind.py
+  call it between his parts (cue). scratch/dragon/same_him.py: still his picked moves px for px.
+  Blue fire is one rule in arena.py (BLUE, on all that is in Stage.each): a chapter without fire
+  sets arena.Each.blue = None (thunder: storm grey went blue), own(fn) keeps one thing's colours.
+  What a weapon draws INTO him (part, over) is not caught by it: its letters are changed by hand.
+  me.above = px: his head is drawn over his own fire down to that row. BODY=3 and COAT=white before
+  build.py: the grown body, the night. scratch/dragon/fit.py lays the pick over the fitted clip.
+- found on the way: a crouch of the old numbers makes him a black heap, him.LOW halves it; a blow
+  that must come down on them says nod (his head alone, at the end of his neck); fixed
+  spots like (17, -14) in a play were the old mouth: ask me.spot('maw'); a black pool under him
+  swallows his feet: navy there.
+- the picked clips, by chapter (build.py <chapter>): head beast *_c, black arms_cd and the
+  rest, thunder arms_a and the rest, ground sods, tail fall (The Ground Rolls), kick mouth *_b,
+  runs-out pour *_b, frost horn (edge), leap
+  snap, ash element *_b2, dust tide (arms_m1), storm stag, two fires surf *_a, flight shade *_a.
+  A chapter not named done still has the old body's numbers and may fail to build: the work left.
+- done, in the critic's eye: head (out of the mouth, down before the breast, behind the neck, over
+  the crown), black (ridge and shadow at once: kind cd), thunder (the ribs lie on his cloak),
+  frost (on the crown before the ears, in the size of the body: frost_horn.py fits and crown),
+  storm (his bolts blue; what his mane counted are locks of hair in a row down his back, mane_side
+  in storm_kit.py; the burning ends blue, violet, red at the tips: his word was a blueish red mix),
+  dust (it stays brown and gold, only its fire is blue: letters by hand, Each.blue None; the wisps
+  lie on his shoulders, at the head they were horns).
 - mended on the way, his words: the long flame leaves his mouth, never his head; the ridge and the
   burning shadow at once; the ground rolls once only in the heavy, small swells under the lights;
   being under the ground drains his stamina, at empty he is thrown out.

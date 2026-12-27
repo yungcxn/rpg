@@ -18,7 +18,7 @@ def arms(kind):
             yield from me.stand(16); strip.stick(1); yield from me.go(20); yield from me.go(50, run=True); strip.stick(); yield from me.act('halt'); yield from me.settle(4); yield from me.turn('down'); yield from me.stand(19); strip.stick(-1); me.dir = 'left'; yield from me.go(63 - me.x, run=True); strip.stick(); yield from me.act('halt', 6); me.x = 52; yield from me.turn('right'); me.i = c.t - 128; yield from me.stand(40)
         return done(c, g, 129)
     return fn
-for k_ in 'abcd': SCENES['arms_' + k_] = arms(k_)
+for k_ in ('c', 'd', 'cd'): SCENES['arms_' + k_] = arms(k_)
 from black_play import *
 SCENES.update(shape_breath=shape_breath); LEVELS.update(shape_breath=(2,))
 SCENES.update(light=light_, heavy=heavy_); LEVELS.update(shape_burst=(1, 2, 3), light=(1, 2, 3), heavy=(1, 2, 3))

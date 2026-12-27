@@ -8,6 +8,7 @@ const SheetStrip = @import("engine:sheet/Strip.zig");
 const Player = @import("../../Player.zig");
 const Form = @import("../Form.zig");
 const world_grid = @import("../../world/grid.zig");
+const skim = @import("../../art/form/pirate/skim.zig");
 const player_look = @import("../look.zig");
 const pirate_pack = @import("../../art/form/pirate/pack.zig");
 const fight_form_pirate = @import("../../fight/form/pirate.zig");
@@ -75,12 +76,12 @@ test "standing for hours his breath still loops frame by frame, the dash runs al
         try testing.expectEqual(early, player_look.frame(&player));
     }
     player.mode = .roll;
-    var seen: std.StaticBitSet(5) = .empty;
+    var seen: std.StaticBitSet(skim.way_frames) = .empty;
     for (0..player.rolling.ticks) |tick| {
         player.mode_ticks = @intCast(tick);
         seen.set(player_look.frame(&player));
     }
-    try testing.expectEqual(5, seen.count());
+    try testing.expectEqual(skim.way_frames, seen.count());
 }
 
 test "the bow: the next hat counts from under the water on, the old one before it" {

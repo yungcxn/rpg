@@ -3,7 +3,7 @@
 const std = @import("std");
 const muzzle = @import("../../../art/form/pirate/gun/muzzle.zig");
 const outburst = @import("../../../art/form/pirate/gun/outburst.zig");
-const crown = @import("../../../art/form/pirate/gun/crown.zig");
+const gun_crown = @import("../../../art/form/pirate/gun/crown.zig");
 const furrow = @import("../../../art/form/pirate/gun/furrow.zig");
 const leap_fire = @import("../../../art/form/pirate/gun/leap_fire.zig");
 const Scar = @import("../../../art/form/pirate/gun/Scar.zig");
@@ -92,9 +92,9 @@ pub const Mark = struct {
             .leap_fire => leap_fire.smoke_life,
             .rush => swing.rush_life,
             .strike => struck_foe.sparks_life,
-            .seat => crown.seat_life,
+            .seat => gun_crown.seat_life,
             .wake => leap_fire.wake_life,
-            .crown => crown.lies_life,
+            .crown => gun_crown.lies_life,
             .scar => if (mark.level == 3) Scar.fires_life else Scar.life,
             .plough => furrow.plough_life,
             .furrow => furrow.torn_life,

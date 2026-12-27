@@ -12,7 +12,7 @@ class Him(Dragon):                                  # the kit's turn asks for a 
         if math.hypot(x - s.x, y - s.y) > 6: strip.stick(1 if x > s.x + 3 else -1 if x < s.x - 3 else 0, 1 if y > s.y + 3 else -1 if y < s.y - 3 else 0); yield from s.turn('right' if x > s.x else 'left', 1); yield from s.go(x - s.x, y - s.y, run=True); strip.stick()
         if s.dir != dir: yield from s.turn(dir)
         if (s.x, s.y) != (x, y): yield from s.play(Key(s.rest, 4, (x - s.x) * WAYS[dir][0], 'both')); s.x, s.y = x, y
-def glint(c, x, y, r, n=3, tone='s'):               # the grass answers: tufts of light on the side of the fire, broken, never an even ellipse
+def glint(c, x, y, r, n=3, tone='y'):               # the grass answers: tufts of light on the side of the fire, broken, never an even ellipse
     t0 = c.t; seed = random.randrange(99)
     def d(sc, t):
         k = t - t0

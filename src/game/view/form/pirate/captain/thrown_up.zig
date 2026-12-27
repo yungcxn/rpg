@@ -24,7 +24,7 @@ const fire_pole = @import("../../../../art/form/pirate/captain/fire_pole.zig");
 const flare = @import("../../../../art/form/pirate/captain/flare.zig");
 const shackle = @import("../../../../art/form/pirate/captain/kraken/shackle.zig");
 const spit = @import("../../../../art/form/pirate/captain/spit.zig");
-const crown = @import("../../../../art/form/pirate/gun/crown.zig");
+const gun_crown = @import("../../../../art/form/pirate/gun/crown.zig");
 const crumbs = @import("../../../../art/form/pirate/gun/piece/crumbs.zig");
 
 const Mark = Strikes.Mark;
@@ -177,8 +177,8 @@ fn lines_of(mark: *const Mark, age: u32) [2]?f64 {
         .flare => .{ null, flare_nearer },
         .coals => .{ null, 0 },
         .crown => .{
-            if (age < crown.jets_life) jets_nearer else null,
-            if (age < crown.flies_life) crumbs.nearer else null,
+            if (age < gun_crown.jets_life) jets_nearer else null,
+            if (age < gun_crown.flies_life) crumbs.nearer else null,
         },
         .splash => .{ null, splash_nearer },
         .slab => .{ null, slab_nearer },
@@ -280,9 +280,9 @@ fn stands(seen: *const Lookout, clean: RowPen, half: *const Half) void {
         }, age, seed),
         .coals => coals.draw(pen, mark.bed(Lookout.soles_px), age, seed),
         .crown => if (half.far)
-            crown.jets(pen, at, crown_of(mark), age, seed)
+            gun_crown.jets(pen, at, crown_of(mark), age, seed)
         else
-            crown.flies(pen, at, crown_of(mark), age, seed),
+            gun_crown.flies(pen, at, crown_of(mark), age, seed),
         .splash => {
             splash.draw(pen, at, tongues(mark), age, seed);
             splash.drops(pen, at, tongues(mark), .flying, age, seed);
@@ -375,7 +375,7 @@ pub fn blow(mark: *const Mark) spit.Blow {
     };
 }
 
-pub fn crown_of(mark: *const Mark) crown.Blow {
+pub fn crown_of(mark: *const Mark) gun_crown.Blow {
     return .{ .size = mark.size, .hot = mark.hot };
 }
 

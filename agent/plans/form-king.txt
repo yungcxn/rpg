@@ -1,0 +1,56 @@
+plan form-king: the king, named Prodigee (job king-form), the user's text of 2026-12-28 in full,
+then what it asks of the session. Lines marked session are proposals, the rest is his.
+
+who he is
+- the prodigee of the king of the world we are in, one of his sons. His ring lies in the palace and
+  is found there later; "thats not currently to be implemented": till then the ring starts in the
+  inventory, as the other forms' do.
+- built on the player's sprite, as the pirate and the cyborg are.
+- a beautiful crown, a little too big for his head at every level; it grows more beautiful a level
+  and starts to glow.
+- a long cape (he wrote: "idk if you call it sherpa"). Session: what kind he means, a mantle with a
+  fur edge, a train on the ground, a shepherd's thick wool, is shown as pictures, never guessed.
+- he is two-sided: some weapons are the light king (the classic, default one), some a "dark and
+  mysterious and mighty version of him where he looks like a king of shadow". The two differ "not
+  only color wise but really effect and whole-morph-wise": outline, gait, light, particles, sounds,
+  change.
+
+his weapons (the user's list; ? is open and ours to find)
+ 1 Glitter, his signature sword: a huge two hander that glitters and is beautiful, smears
+   beautifully, light as a supernatural element.
+ 2 passive: one guard at level 2, two guards at level 3.
+ 3 a single handed sword: ?
+ 4 a fire sword on the right and an ice, blizzard sword on the left: ?
+ 5 a magic sceptre: "we could [make] two fully distinct weapons out of this".
+ 6 a golden glove with emeralds.
+ 7 gems and emeralds thrown out of a sack ("sake" in his text), with beautiful visuals.
+ 8 two golden pistols.
+ 9 ? more that fit the light king.
+10 dark: a pendant to Glitter, in mechanics and in looks.
+11 dark: passives adjusted to him.
+12 dark: the skeleton horse as his ride.
+13 ? more that fit the dark one.
+
+the ride (12) and what is kept for it: the assets of the horse form are his from now on, never
+trashed
+- picks/horse-body-down-1..3.png and horse-body-right-1..3.png, the flayed horse he picked
+  2026-12-23; their code workfiles/art/horse/bodies (h.py, d.py, clean.py, face.txt, parts/).
+- plans/form-horse.txt: how rider and horse are drawn in rounds, what only a rider has (height, two
+  sides, hooves, speed as the swing); the older ideas (gallop 0 to 5, the lance that breaks, the
+  noose): git show 817f18a2:agent/plans/form-horse.txt.
+- not there yet: the horse from behind, any gait in game, anybody on its back.
+
+rules that hold for him
+- kb/hard-rules.txt: light and crown are power and craft, never holy: no halo, no angel, no rays
+  from above, no worship of the king, no god's right; the bag of gems is no offering. No cup, no
+  wine.
+- the crown grows by level, so he has a body level: no weapon above it, six pairs
+  (kb/design/forms.txt the level rule). Session: one body track for both kings.
+- 16 colors: gold is a ramp of what is there; glitter is timing and shape, not a new color.
+- keep apart (session): the pistols from the pirate's gun and the gunslinger, the fire sword from
+  the dragon's fires and the scrolls, the glove from the glove weapon, shadow from the vampire's
+  bats and the alien Mantis, guards from the wolf's pack and the pirate's crew, the horse from the
+  wolf on all fours and the boardknight mob.
+
+order: playbooks/form-round.txt; both bodies are picked before a weapon is drawn, the dark one as a
+page of its own; then the ? of the list, then the weapons whole, a b c each.

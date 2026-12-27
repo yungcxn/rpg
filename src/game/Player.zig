@@ -38,6 +38,7 @@ const Blood = @import("player/Blood.zig");
 const Beast = @import("player/Beast.zig");
 const fight_form_wolf = @import("fight/form/wolf.zig");
 const Alien = @import("player/Alien.zig");
+const player_form_pirate_under = @import("player/form/pirate/under.zig");
 const player_form_cyborg_change = @import("player/form/cyborg/change.zig");
 const player_form_wolf = @import("player/form/wolf.zig");
 const Zombie = @import("player/Zombie.zig");
@@ -397,7 +398,7 @@ fn lets_down(self: *Player) void {
 // subpixels a tick of his dash goes: the same every tick, a fall and a glide as its strip says
 fn dashes(self: *const Player) @Vector(2, i32) {
     return switch (self.shape().dash_goes) {
-        .even => self.roll_vel,
+        .even, .under => self.roll_vel,
         .falls => if (self.zombie.stopped)
             .{ 0, 0 }
         else
@@ -1326,6 +1327,7 @@ pub fn form_drain(self: *const Player) i32 {
 pub fn morph_len(self: *const Player) u32 {
     if (self.drawn_id() == .wolf) return player_form_wolf.change_ticks(self);
     if (self.drawn_id() == .cyborg) return player_form_cyborg_change.ticks(self);
+    if (self.drawn_id() == .pirate) return player_form_pirate_under.change_ticks(self);
     if (self.change_beats()) |beats| return SheetStrip.ticks_of(beats);
     return if (self.morph_to == .human) morph_out_ticks else morph_in_ticks;
 }

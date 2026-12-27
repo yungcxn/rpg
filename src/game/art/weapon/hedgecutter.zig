@@ -7,7 +7,7 @@ const cyborg_ink = @import("../form/cyborg/ink.zig");
 const trig = @import("engine:trig.zig");
 const Color = @import("palette").Color;
 const Cutout = @import("Cutout.zig");
-const grain = @import("grain.zig");
+const grain = @import("../base/grain.zig");
 
 const outlines = [3][]const [2]f64{
     &.{

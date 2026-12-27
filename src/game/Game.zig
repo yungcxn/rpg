@@ -52,6 +52,8 @@ const BootFire = @import("system/player/BootFire.zig");
 const Rise = @import("system/player/Rise.zig");
 const SystemFormWolfChange = @import("system/form/wolf/Change.zig");
 const CyborgChange = @import("system/form/cyborg/Change.zig");
+const Silver = @import("system/form/pirate/Silver.zig");
+const Under = @import("system/form/pirate/Under.zig");
 const Exhaust = @import("system/form/cyborg/Exhaust.zig");
 const Word = @import("system/form/wolf/Word.zig");
 const Lurch = @import("system/form/zombie/Lurch.zig");
@@ -165,6 +167,8 @@ boots: BootFire = .{},
 rise: Rise = .{},
 change: SystemFormWolfChange = .{},
 cyborg_change: CyborgChange = .{},
+under: Under = .{},
+silver: Silver = .{},
 exhaust: Exhaust = .{},
 word: Word = .{},
 lurch: Lurch = .{},
@@ -315,6 +319,8 @@ pub fn respawn(self: *Game) void {
     self.boots.reset();
     self.change.reset();
     self.cyborg_change.reset();
+    self.under.reset();
+    self.silver.reset();
     self.exhaust.reset();
     self.lurch.reset();
     self.crows.reset();
@@ -615,9 +621,12 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         Mixer.full,
     );
     if (dash_over) if (kit.dash_land) |dash_land| scene.cue(.thud, dash_land, 0);
+    const whole_turf = self.player.shape().dash_goes == .under;
     if (self.player.events.rolled) {
         scene.cue(.roll, kit.roll, 0);
         self.vitals.spend(self.player.rolling.stamina);
+    }
+    if (self.player.events.rolled and !whole_turf) {
         const feet = self.player.feet_middle();
         const behind = system_fx_particle.behind_roll(&self.player);
         system_fx_particle.kick_up_ground(&self.parts, .of(&self.counters), feet, behind, 0.7, 3);
@@ -682,6 +691,8 @@ fn step_weapons(self: *Game) void {
     self.rise.step(scene);
     self.change.step(scene);
     self.cyborg_change.step(scene);
+    self.under.step(scene);
+    self.silver.step(scene);
     self.exhaust.step(scene);
     self.lurch.step(scene, &self.runs.knocks);
     self.crows.step(scene);

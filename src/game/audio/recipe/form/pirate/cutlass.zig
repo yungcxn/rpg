@@ -2,10 +2,10 @@
 
 const machine = @import("engine:audio/made/machine.zig");
 const flesh = @import("cutlass/flesh.zig");
-const silver = @import("cutlass/silver.zig");
+const cutlass_silver = @import("cutlass/silver.zig");
 const steelwork = @import("cutlass/steelwork.zig");
 
-const makers = silver.makers ++ steelwork.makers ++ flesh.makers;
+const makers = cutlass_silver.makers ++ steelwork.makers ++ flesh.makers;
 
 pub const sounds = machine.sounds_with("cutlass", &makers, &.{
     .{
@@ -267,7 +267,7 @@ pub const sounds = machine.sounds_with("cutlass", &makers, &.{
 });
 
 test {
-    _ = silver;
+    _ = cutlass_silver;
     _ = steelwork;
     _ = flesh;
 }

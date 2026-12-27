@@ -1,5 +1,6 @@
 //! his sword hand closed over what it holds, and a layer that goes with him between two ticks
 
+const Game = @import("../../../Game.zig");
 const Player = @import("../../../Player.zig");
 const Layer = @import("../../fight/Layer.zig");
 const stored = @import("../../../art/base/stored.zig");
@@ -10,6 +11,15 @@ const player_form_pirate = @import("../../../player/form/pirate.zig");
 pub fn begin_off(layer: *Layer, cam: [2]f32, off: [2]f32) void {
     layer.begin(.{ cam[0] - off[0], cam[1] - off[1] });
     layer.off = .{ @intFromFloat(off[0]), @intFromFloat(off[1]) };
+}
+
+/// the same for what he holds: it goes under and comes up with him, the water closes over it
+pub fn begin_held(layer: *Layer, cam: [2]f32, off: [2]f32, game: *const Game) void {
+    const player = &game.player;
+    const dips = game.under.held_dips(player);
+    if (dips == 0) return begin_off(layer, cam, off);
+    begin_off(layer, cam, .{ off[0], off[1] + dips });
+    layer.below = @intFromFloat(@round(player_form_pirate.ground(player.pos)[1] + off[1]));
 }
 
 /// taken from his own body, its middle at `at`

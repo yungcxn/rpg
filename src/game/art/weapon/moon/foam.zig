@@ -4,7 +4,7 @@ const std = @import("std");
 const quick = @import("engine:quick.zig");
 const trig = @import("engine:trig.zig");
 const Color = @import("palette").Color;
-const grain = @import("../grain.zig");
+const grain = @import("../../base/grain.zig");
 const Water = @import("Water.zig");
 
 pub const Head = struct {

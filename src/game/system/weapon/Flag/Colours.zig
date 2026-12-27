@@ -62,7 +62,7 @@ const Seam = struct {
     const waits = 60;
 };
 
-/// what the hop, the swap and a change of form have no flag for
+/// what the swap and a change of form have no flag for
 pub fn flies(player: *const Player) bool {
     if (player.form != .pirate or player.hats.set != .tricorn) return false;
     return player.mode != .swap and player.mode != .morph;

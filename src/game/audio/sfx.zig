@@ -402,6 +402,9 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             // sticks on a dry skin, steel on her rail, a raw throat, as picked (2026-12-27)
             .ship_leave2, .ship_leave3 => 2,
             .ship_stage3, .ship_hit2_2 => 1,
+            // he coughs the sea up, silver tips over onto its rim: as picked (2026-12-27)
+            .pirate_cough3 => 2,
+            .pirate_cough1, .pirate_walk_tip => 1,
             // his throat slaps shut, picked by ear (2026-12-25)
             .wolf_howl_growls1_3,
             .wolf_howl_growls2_2,
@@ -425,7 +428,7 @@ test "every sound is click free by the meter, its tail into silence too, the cra
 }
 
 const snr_floor_db = 21.0;
-const arcs_floor_db = 20.0;
+const noise_floor_db = 20.0;
 
 test "every sound survives the codec: snr against its render above the floor" {
     const gpa = std.testing.allocator;
@@ -447,10 +450,11 @@ test "every sound survives the codec: snr against its render above the floor" {
             noise += err * err;
         }
         const snr = 10 * std.math.log10(signal / @max(noise, 1));
-        // nothing but arcs: noise to the codec, its error under the snaps
+        // nothing but arcs, nothing but breath: noise to the codec, its error under it
         const arcs = sound == .cyborg_iron_spark_1 or sound == .cyborg_iron_spark_2 or
             sound == .cyborg_iron_spark_3;
-        if (arcs and snr > arcs_floor_db) continue;
+        const noise_alone = arcs or sound == .pirate_falls;
+        if (noise_alone and snr > noise_floor_db) continue;
         if (snr <= snr_floor_db) std.debug.print("{t}: snr {d:.1} db\n", .{ sound, snr });
         worst = @min(worst, snr);
     }

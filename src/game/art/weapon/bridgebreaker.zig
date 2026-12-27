@@ -7,7 +7,7 @@ const cyborg_ink = @import("../form/cyborg/ink.zig");
 const trig = @import("engine:trig.zig");
 const Color = @import("palette").Color;
 const Cutout = @import("Cutout.zig");
-const grain = @import("grain.zig");
+const grain = @import("../base/grain.zig");
 
 /// px end to end, by level
 pub const long = [3]f64{ 38, 42, 46 };

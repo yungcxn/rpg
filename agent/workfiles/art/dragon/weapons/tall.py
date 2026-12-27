@@ -13,4 +13,4 @@ class Ogre(Foe):
     def __init__(s, c, x, y, dir='left', hp=14): super().__init__(c, x, y, True, dir, hp); s.high = 26; s.w = 17
     def cell(s): i = dict(wind=2, hit=3, toss=4).get(s.pose, s.steps // 9 % 2 if s.way is not None and not s.held_ and s.stunned <= 0 else 0); q = frames()[i]; return q.flip() if s.f < 0 else q
 class High(Stage):
-    def __init__(s, w=200, h=150, night=False, seed=5): super().__init__(w, 112, night, seed); s.sc = scenery.Scene(w, h, night, seed); s.high = h
+    def __init__(s, w=200, h=150, night=False, seed=5): super().__init__(w, 112, night, seed); s.sc = scenery.Scene(w, h, night or COAT == 'white', seed); s.high = h
