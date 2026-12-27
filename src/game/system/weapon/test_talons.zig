@@ -264,15 +264,15 @@ test "talons: the drain is heard as one slow pull after another, none with nothi
 // steps the bursts' hit stops hold the tick still, at most
 const frozen = 60;
 
-fn taut(node: @import("../../skilltree/node.zig").Id) Game {
+fn taut(level: u2) Game {
     var game = drainable(40, 3);
-    game.skilltree.owned.insert(node);
+    game.skilltree.set_blade_level(.talons, level);
     for (0..Talons.taut_from + 20) |_| game.step(holding(null));
     return game;
 }
 
 test "talons: at level 3 a long drain let go grips: a blow a wound, all closed, fed and healed" {
-    var game = taut(.drain_3);
+    var game = taut(3);
     try t.expect(game.player.niche.taut);
     const before = game.mobs.hp[0];
     game.player.blood = .{};
@@ -294,7 +294,7 @@ test "talons: at level 3 a long drain let go grips: a blow a wound, all closed, 
 }
 
 test "talons: a grip that fells its mob still sends the blood of every wound home" {
-    var game = taut(.drain_3);
+    var game = taut(3);
     game.mobs.hp[0] = 2;
     game.mobs.shield[0].heat();
     game.player.blood = .{};
@@ -305,12 +305,12 @@ test "talons: a grip that fells its mob still sends the blood of every wound hom
 }
 
 test "talons: no grip below level 3, nor from a drain let go before its threads are taut" {
-    var second = taut(.vampire_drain);
+    var second = taut(2);
     try t.expect(!second.player.niche.taut);
     second.step(.empty);
     try t.expectEqual(combat.Move.charged, second.player.move);
     var early = drainable(40, 3);
-    early.skilltree.owned.insert(.drain_3);
+    early.skilltree.set_blade_level(.talons, 3);
     for (0..Talons.taut_from / 2) |_| early.step(holding(null));
     early.step(.empty);
     try t.expectEqual(combat.Move.charged, early.player.move);
@@ -351,7 +351,7 @@ test "talons: the drain drinks faster the more wounds, nothing from an unwounded
 test "talons: the drain stands rooted at its level 1 and walks from level 2" {
     for ([_]bool{ false, true }) |second| {
         var game = drainable(40, 3);
-        if (second) game.skilltree.owned.insert(.vampire_drain);
+        if (second) game.skilltree.set_blade_level(.talons, 2);
         for (0..20) |_| game.step(holding(null));
         const from = game.player.pos;
         for (0..30) |_| game.step(holding(.down));

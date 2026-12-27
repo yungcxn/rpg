@@ -1,7 +1,7 @@
 //! the werewolf's sheets, his marks; how a form's bodies are kept: form_pack.zig
 
 // assets/wolf is written by agent/workfiles/art/wolf/game.py and tight.py; his body has a level of
-// its own, so most sheets are there once more on the bodies of the other levels
+// its own, so most sheets are there once more on the bodies of the higher levels
 const std = @import("std");
 const form_pack = @import("form_pack");
 
@@ -54,7 +54,7 @@ pub const Sheet = enum {
         };
     }
 
-    /// drawn once more for each other body; the rest does not show him, or is his body's alone
+    /// drawn once more for each higher body; the rest does not show him, or is his body's alone
     /// and goes by that level
     pub fn on_bodies(sheet: Sheet) bool {
         return switch (sheet) {

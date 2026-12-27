@@ -9,6 +9,7 @@ const key_bias = @import("../../key_bias.zig");
 const stored = @import("../../../art/base/stored.zig");
 const worn_pack = @import("../../../art/form/cyborg/worn_pack.zig");
 const art_form_cyborg_exhaust = @import("../../../art/form/cyborg/exhaust.zig");
+const blink = @import("../../blink.zig");
 const player_form_cyborg = @import("../../../player/form/cyborg.zig");
 const player_look = @import("../../../player/look.zig");
 const Exhaust = @import("../../../system/form/cyborg/Exhaust.zig");
@@ -31,7 +32,7 @@ pub fn add(sorted: *Sorted, layer: *Layer, game: *const Game, draw_t: f32, cam: 
         add_plume(layer, plume);
         layer.put(sorted, feet_key + if (plume.before) key_bias.lit else -behind_all);
     }
-    if (exhaust.age == 0) return;
+    if (exhaust.age == 0 or blink.off(game)) return;
     const stands = stored.stand(placed);
     const at = [2]f32{ @round(stands[0]), @round(stands[1] - player.hop_lift()) };
     var open: [worn_pack.pipes_most][2]f64 = undefined;

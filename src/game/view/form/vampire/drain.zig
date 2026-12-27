@@ -144,7 +144,7 @@ test "drain: its look draws through every frame of the bite and the drain withou
         var game = Game.init_plain();
         game.player.form = .vampire;
         game.mobs.hp[0] = 1000;
-        if (second) game.skilltree.owned.insert(.vampire_drain);
+        if (second) game.skilltree.set_blade_level(.talons, 2);
         _ = test_util.mob_target(&game, 40);
         _ = game.statuses.inflict(0, .wound, Status.max_for(game.mobs.kind[0], .wound), 3);
         var drew = false;
@@ -178,7 +178,7 @@ test "drain: up the hands draw behind the body, left mirrors right, the claws on
     for ([_]@FieldType(Player, "dir"){ .down, .up, .left, .right }, aheads) |dir, ahead| {
         var game = Game.init_plain();
         game.player.form = .vampire;
-        game.skilltree.owned.insert(.vampire_drain);
+        game.skilltree.set_blade_level(.talons, 2);
         game.mobs.hp[0] = 1000;
         _ = test_util.mob_target(&game, 40);
         const beside = fixed.from_px(.{ 40, 0 });

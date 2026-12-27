@@ -31,6 +31,40 @@ def swing(path, w, tones, seed=1, tear=0, side=1, cracks=3, **_):      # the air
     out = {p: c for p, c in out.items() if any((p[0] + a, p[1] + b) in out for a, b in N4)}
     full = {p for p in out if sum((p[0] + a, p[1] + b) in out for a in (-1, 0, 1) for b in (-1, 0, 1)) > 6}
     return {**{p: 'k' for p in ink({p: 's' for p in full}) if p not in out}, **out}
+WAKE = {1: 'uw', 2: 'pn', 3: 'nk'}; RAG = ((-1.1, .34, .72, .9), (-.42, .0, 1.0, 1.15), (.12, .02, .52, 1.1), (.5, .5, .9, 1.25), (1.0, .24, .66, .8))      # a rag of the wake: how far to the side, from, to, how thick
+BITS = {1: ((.22, .5, 4), (.5, -.7, 5), (.72, .55, 4), (.95, -.2, 4)), 2: (), 3: ((.3, .8, 4), (.6, -1.2, 6), (.85, .3, 4))}
+def wake(A, level, n, now, size=1.0, tear=0, gap=9):  # the air behind a swinging load, never on it: narrow after the load, broad at its end, where it is four rags of unlike length with the grass between them; it stays where it was torn and falls to pieces within six frames. A: (x, y, frame) the way of the load, its head last
+    P_ = [A[-1]]; d = 0; D = [0]; L = (20, 30, 38, 44, 48)[n] * size * (.9, 1, 1.08)[level - 1]; W = (4, 6.5, 9, 10, 11)[n] * (.8, 1, 1.12)[level - 1]; out = {}; B = {}
+    for p in reversed(A[:-1]):
+        d += math.dist(p[:2], P_[-1][:2])
+        if d > L + gap: break
+        P_.append(p); D.append(d)
+    if len(P_) < 6: return {}
+    t = sum((b[0] - a[0]) * (e[1] - b[1]) - (b[1] - a[1]) * (e[0] - b[0]) for a, b, e in zip(P_, P_[1:], P_[2:])); side = 1 if t >= 0 else -1; T = WAKE[level]; N = len(P_) - 1
+    for q, (o, a, b, h) in enumerate(RAG):
+        if level == 1 and q == 0 or n < 2 and q == 4: continue
+        d = gap + a * L
+        while d < min(gap + b * L, D[-1]):
+            while B.get('i', 0) < N - 1 and D[B.get('i', 0) + 1] < d: B['i'] = B.get('i', 0) + 1
+            i = B.get('i', 0); p, r = P_[i], P_[i + 1]; u = (d - D[i]) / ((D[i + 1] - D[i]) or 1); x, y, age = (lerp(p[z], r[z], u) for z in range(3)); age = now - age; e, f = P_[max(0, i - 4)], P_[min(N, i + 4)]; m = math.dist(e[:2], f[:2]) or 1; nx, ny = -(f[1] - e[1]) / m * side, (f[0] - e[0]) / m * side
+            k = (d - gap) / L; z = (k - a) / (b - a); off = o * W * k ** .8 + math.sin(d * .24 + q * 2.4) * 1.5 * k; th = h * (.95, 1.15, 1.35)[level - 1] * (.8 + .7 * k) * min(1, z * 5 + .5) * min(1, (1 - z) * 3 + .3)
+            for j in range(-math.ceil(th * 2), math.ceil(th * 2) + 1):
+                v = j / 2
+                if abs(v) > th: continue
+                X, Y = math.floor(x + nx * (off + v) + .5), math.floor(y + ny * (off + v) + .5)
+                if soft(X * 1.3 + q * 11, Y * 1.3 + 50, n) < (.2, .18, .13)[level - 1] + .14 * k + .5 * tear + max(0, age - 2) * .13: continue
+                out[X, Y] = T[1] if v * side > th * (.15, .15, .45)[level - 1] or z > (.8, .8, .9)[level - 1] else T[0]
+            d += .4
+        B['i'] = 0
+    out = {p: c for p, c in out.items() if sum((p[0] + a, p[1] + b) in out for a in (-1, 0, 1) for b in (-1, 0, 1)) > 3}
+    for j, (k, o, l) in enumerate(BITS[level]):      # what it carries along: straws, slivers of the stone, each on its own way
+        i = next((i for i, v in enumerate(D) if v >= gap + k * L), 0)
+        if not i or i >= N or now - P_[i][2] > 4 + j % 3 or tear > .3 + j * .15: continue
+        (ax, ay, _), (bx, by, _) = P_[max(0, i - 3)], P_[min(N, i + 3)]; m = math.dist((ax, ay), (bx, by)) or 1; ux, uy = (ax - bx) / m, (ay - by) / m; x, y = P_[i][0] + uy * side * o * W, P_[i][1] - ux * side * o * W; a = (j % 3 - 1) * .5; vx, vy = ux * math.cos(a) - uy * math.sin(a), ux * math.sin(a) + uy * math.cos(a)
+        q = {(math.floor(x + vx * i / 2 + .5), math.floor(y + vy * i / 2 + .5)): 's' if level == 1 else 'W' if i > l else 'y' for i in range(2 * l)}
+        if level == 3: q = {**{(a, b + 1): 'n' for a, b in q}, **q}
+        out.update(q)
+    return out
 def wind(path, w=5, tones='Wyb', seed=1, tear=0, cuts=True):   # the man without his loads: thin flat strips, sharp at both ends, not one of them as long as the other
     path = dense(path); R = random.Random(seed); N = len(path) - 1; out = {}
     for l, o in enumerate((0, -w * .6, w * .6)):
@@ -59,7 +93,7 @@ BURST = dict(                                       # one drawing a blow, the bl
     one=([(-2, -9), (9, -14), (19, -7), (20, 2), (14, -5), (7, -8)], [(3, 9), (-8, 13), (-17, 6), (-18, -2), (-12, 5), (-5, 8)]),      # two bows that chase each other
     pull=([(2, -15), (22, 0), (13, 1), (6, -6)], [(12, 5), (19, 4), (3, 16), (7, 8)], [(-3, -8), (7, 0), (-2, 7), (1, 0)]),      # an arrow's head, its lower half broken off
     fourth=([(-5, -14), (3, -17), (4, 10), (0, 17), (-3, 6)], [(7, -9), (12, -11), (9, 6), (6, 9)], [(-9, -6), (-7, 8), (-12, 4)]),      # a post driven down
-    stomp=([(-7, 1), (-13, -7), (-27, -8), (-19, -3), (-24, 1), (-13, 3)], [(7, 1), (15, -9), (31, -5), (20, -2), (22, 3), (12, 4)], [(9, 7), (20, 8), (13, 11)]),      # from above: flat, out to both sides
+    stomp=([(-7, -13), (-2, -9), (3, -17), (5, -8), (9, -11), (6, 4), (8, 9), (1, 21), (0, 11), (-4, 14), (-5, 3)],),      # from above: one wedge driven down, its upper end torn
     up=([(-6, 6), (-3, -7), (3, -26), (4, -9), (8, 4), (1, 1)], [(10, 2), (13, -13), (15, 0)], [(-10, 3), (-11, -9), (-7, 0)]),      # three spikes that stand up
 )
 def burst(name, level, k, size=1.0, ang=0):         # k its age: small, whole, torn, last shreds; {} when it is over
@@ -70,6 +104,35 @@ def burst(name, level, k, size=1.0, ang=0):         # k its age: small, whole, t
         px = {p: T[2] if (p[0] + 1, p[1] + 1) not in px else T[0] if (p[0] - 1, p[1]) in px and (p[0], p[1] + 1) in px and k < 3 else T[1] for p in px}
         if k > 1: px = {p: c for p, c in px.items() if soft(p[0] * .8 + 40, p[1] * .8 + i * 9, 5) > (0, 0, .34, .5, .62)[k]}
         out.update(ink(px) if k < 3 else px)
+    return out
+PLATE = ("""
+..ooo.
+.ooouu
+ooouuw
+.uuuw.
+""", """
+.oo..
+ooou.
+.ouuw
+..uw.
+""", """
+oooo
+.ouuu
+..uuw
+""", """
+.oo.
+oouw
+.uw.
+""")
+WAY = dict(low=(1, .75), light=(1, .35), wide=(1, .15), up=(.35, 1.2), press=(1, .2), pull=(1, .5), one=(1, .6), fourth=(.9, .8), stomp=(.8, 1))
+def dented(name, k, size=1.0):                       # the iron's blow (2): no light at all: the shell gives where it was struck, dark, and four plates of it go off its far side, turning, and drop. k its age, the blow goes to +x
+    if k > 13: return {}
+    vx, vy = WAY.get(name, (1, .4)); out = {}
+    if k < 4: out = {(x + 7, y): 'k' if abs(x) + abs(y) < 3 - (y > 0) or (x, y) in ((3, -2), (4, -3), (3, 2), (5, 3), (-1, -4), (0, 4)) else 'w' for x in range(-3, 6) for y in range(-4, 5) if abs(x) + abs(y) < 4 or (x, y) in ((3, -2), (4, -3), (3, 2), (5, 3), (-1, -4), (0, 4))}
+    for i, (q, a, b, x0, y0) in enumerate(zip(PLATE, (3.6, 2.7, 4.6, 1.9), (2.0, 3.4, .9, 2.6), (9, 7, 11, 4), (-3, -8, 2, -9))):
+        if k > 10 + i: continue
+        w = -1 if name in ('fourth', 'stomp') and i % 2 else 1; t = k * (1 - k * .022); x = w * x0 + w * a * vx * size * t; y = y0 - (b * vy * 1.3 + .4) * size * t + .17 * k * k
+        out.update(move(ink(turned(q, i * 90 + k * 30 * w)), round(x), round(y)))
     return out
 def wedges(L, tones, grow=1, at=(0, 0)):            # the blow pressed out of the foe: each wedge narrow where it was hit, broad and broken at its end. L: (angle, from, to, breadth)
     out = {}
@@ -121,13 +184,22 @@ def over(*L):                                       # px dicts (or (px, x, y)) o
     out = {}
     for q in L: out.update(move(*q) if isinstance(q, tuple) else q)
     return out
-LYING = {1: '......bbbb....y..\n...bbbbnnnnnn.yy.\n.bbnnynnynnnnnn..\nbbnnynnynnynnnnk.\nbnnnnynnynnynnnkk\nnnnnnnnnnnnnnnnkk\n.nnnnnnnnkkkkkkk.', 2: '..ypn......ypn.\n.yppnyyyyyyppnk\nyppnppppppppnnk\nypnnpWnnpWnnnnk\nypnnpnnnpnnnnnk\nyppnnnnnnnnppnk\n.pnnkkkkkkkpnk.\nyppnk......kk..\nypnnnk........y\n.ypWnnk........\n..yppnnk.......\n....nnk........'}      # as they lie: the bag sunk flat, its lace open; the iron still shut round nothing, its other half hanging from the hinge, the rivet broken
-def fallen(level, small=False): return ink(half(-14, 76, 8.6 if not small else 6.6, 2)) if level == 3 else ink(stamp(LYING[level], (0, 0), {1: 4, 2: 0}[level]))
-def down(level, seed=1, small=False, k=1):         # a load where he threw it: a third in the turf, before the plates of turf it broke out. k: how far they are up
-    q = .75 if small else 1; r = {1: 9, 2: 10, 3: 14}[level] * q; L = fallen(level); low = max(y for _, y in L); top = min(y for _, y in L); cut = round((low - top) * .24)
-    L = {(x, y - low + cut): c for (x, y), c in L.items() if y - low + cut <= 1 + (soft(x + 9, seed, 4) > .5)}; lip = {(x, y): 'g' for x in range(-round(r * .7), round(r * .7)) for y in (2, 3) if soft(x + 4, y, seed) > .5}
-    H = {1: ((11, 11, 2, 7),), 2: ((9, 8, -4, -8), (13, 15, 4, 5)), 3: ((11, 12, -5, -13), (13, 15, 6, 14), (15, 22, 2, 3))}[level]; up = [(slab(w * q, max(2, h * q * k), l * q, seed + i), x * q + 3, -3) for i, (w, h, l, x) in enumerate(H)]
-    return over((crack(seed + 2, {1: 12, 2: 24, 3: 36}[level] * q, {1: 0, 2: 1, 3: 2}[level], 12), r * .7, 1), dent(r, r * .36, seed), *up, L, lip)
+def load(level, ang=0, to=None, small=False, n=0):  # THE LOAD off his limb in the air, one drawing a level, turned by ang: 1 the laced bag, 2 the iron shut, a lump with two rivets, 3 the half stone. to: his wrist, (x, y) from the load's middle: the strap runs there. n: which of the four
+    px = ink(turned(BAG[small], ang)) if level == 1 else ink(turned(LUMP[small], ang)) if level == 2 else ink(half(ang - 9, ang - 99, small))
+    if to:
+        d = math.hypot(*to) or 1; st = {}; v = (4.2, 4.6, 5.4)[level - 1] * (.75 if small else 1); nx, ny = -to[1] / d * v, to[0] / d * v      # two straps, from both ends of the load to his wrist: taut, never one stick
+        for z in (1, -1): st.update({(math.floor(x + .5), math.floor(y + .5)): 'k' if z > 0 else 'w' for x, y in line((nx * z, ny * z), to)})
+        px = {**st, **px}
+    return px
+def fallen(level, small=False, n=0):                # as it lies: the iron has sprung open, each looks another way
+    if level == 1: px = ink(turned(FLAT[small], 0)); return {(-x, y): c for (x, y), c in px.items()} if n in (1, 2) else px
+    if level == 3: return load(level, 0, None, small, n)
+    px = ink(turned(COLLAR[small], 0)); return {(-x, y): c for (x, y), c in px.items()} if n in (1, 2) else px
+def down(level, seed=1, small=False, k=1, n=0, part=None):         # a load where he threw it: a third in the turf, the plates it broke out behind it and beside it, never over it. k: how far they are up. part: 'back' (hole, plates) or 'load'
+    q = .8 if small else 1; r = {1: 9, 2: 10, 3: 12}[level] * q; L = fallen(level, small, n); low = max(y for _, y in L); top = min(y for _, y in L); cut = round((low - top) * (.12, .12, .26)[level - 1])
+    L = {(x, y - low + cut): c for (x, y), c in L.items() if y - low + cut <= 1 + (soft(x + 9, seed, 4) > .5)}; lip = {(x, y): 'g' for x in range(-round(r * .7), round(r * .7)) for y in (2, 3) if soft(x + 4, y, seed) > .5}; lip = {**lip, **{(x - 3 * small, y): c for (x, y), c in SAND.items()}} if level == 1 else lip
+    H = {1: ((8, 8, -5, -13), (7, 5, 5, 13)), 2: ((9, 12, -5, -12), (10, 9, 6, 13)), 3: ((9, 14, -6, -15), (11, 9, 7, 15), (9, 13, -3, -4))}[level]; up = [(slab(w * q, max(2, h * q * k), l * q, seed + i), x * q, -3) for i, (w, h, l, x) in enumerate(H)] if k else []
+    back = over((crack(seed + 2, {1: 12, 2: 24, 3: 36}[level] * q, {1: 0, 2: 1, 3: 2}[level], 12), r * .7, 1), dent(r, r * .36, seed), *up); return back if part == 'back' else over(L, lip) if part == 'load' else over(back, L, lip)
 def land(level, k):                                 # a load comes down: k 0 it strikes, 1 the turf stands up, 2 it lies there and the turf has sunk back
     if k == 0: L = fallen(level); return over(shade_(11), move(L, 0, -max(y for _, y in L)), wedges(((205, 12, 23, 9), (-28, 12, 26, 10)), HIT[level], at=(0, -2)))
     out = down(level, 1, k=1 if k == 1 else .45)

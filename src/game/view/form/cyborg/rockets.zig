@@ -131,7 +131,7 @@ fn shine(out: []layout.Light, n: *usize, one: layout.Light) void {
 }
 
 fn paid(game: *const Game, layer: *Layer, sorted: *Sorted) usize {
-    const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 1));
+    const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 1));
     sorted.n = 0;
     layer.begin(.{ body.x - 136, body.y - 70 });
     add(sorted, layer, game, body, cull.bottom(body));
@@ -216,7 +216,7 @@ test "rockets drawn: he blinks and the row with him, what flies does not; a swap
         const row = paid(&game, &layer, &sorted);
         try t.expect(row > 60);
         const first = sorted.items[0];
-        game.skilltree.arms.set(.umbrella, 1);
+        game.skilltree.put_arm_level(.umbrella, 1);
         game.player.arms = .{ .held = .umbrella, .levels = game.player.arms.levels };
         game.player.gain = 0;
         try t.expectEqual(row, paid(&game, &layer, &sorted));
@@ -324,7 +324,7 @@ test "rockets drawn: in a dash the row is before the shadows he leaves" {
             var row = buffers[0].sorted();
             _ = paid(&game, &layer, &row);
             var ghosts = buffers[1].sorted();
-            const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 1));
+            const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 1));
             view_form_cyborg.add(&ghosts, &game, 1, body, cull.bottom(body));
             for (ghosts.items[0..ghosts.n]) |ghost| for (row.items[0..row.n]) |fin| {
                 try t.expect(ghost.key < fin.key);

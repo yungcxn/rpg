@@ -1,10 +1,11 @@
-//! sounds of steel, motors and sparks: a line of words a sound, each level and take of it an id
+//! sounds as lines of words, each level and take of a line an id; a line may ask makers for layers
 
 const std = @import("std");
 const layered = @import("engine:audio/layered.zig");
 const signal = @import("engine:audio/made/signal.zig");
 const Line = @import("engine:audio/made/machine/Line.zig");
 const LayerSpec = @import("engine:audio/made/machine/LayerSpec.zig");
+const Maker = @import("engine:audio/made/machine/Maker.zig");
 const Sounding = @import("engine:audio/made/machine/Sounding.zig");
 const Shaper = @import("engine:audio/made/machine/Shaper.zig");
 const finish = @import("engine:audio/made/machine/finish.zig");
@@ -19,11 +20,21 @@ pub const Voice = struct { seconds: []const f32 = &.{}, line: []const u8 };
 pub const Sound = struct { name: []const u8, made: layered.Made };
 
 pub fn sounds(comptime weapon: []const u8, comptime voices: []const Voice) []const Sound {
+    return sounds_with(weapon, &.{}, voices);
+}
+
+/// `makers`: the sounds written as code its lines may ask for
+pub fn sounds_with(
+    comptime weapon: []const u8,
+    comptime makers: []const Maker,
+    comptime voices: []const Voice,
+) []const Sound {
     comptime {
         @setEvalBranchQuota(1_000_000);
         var lines: [voices.len]Line = undefined;
         for (voices, &lines) |voice, *line| {
             line.* = Line.parse(voice.line) catch @compileError("no sound: " ++ voice.line);
+            if (unmade(line.*, makers)) |name| @compileError("no maker is called " ++ name);
         }
         var out: []const Sound = &.{};
         for (voices, lines) |voice, own| {
@@ -41,13 +52,19 @@ pub fn sounds(comptime weapon: []const u8, comptime voices: []const Voice) []con
                 const take = i / levels;
                 const level_name = if (levels == 1) "" else "_" ++ .{'1' + level};
                 const name = weapon ++ "_" ++ own.name() ++ level_name ++ take_names[take];
-                var made: layered.Made = .of(seconds, render, .{ line, level, take });
+                var made: layered.Made = .of(seconds, render, .{ makers, line, level, take });
                 made.width = layered.width_of(line.wide);
                 out = out ++ .{Sound{ .name = name, .made = made }};
             }
         }
         return out;
     }
+}
+
+fn unmade(line: Line, makers: []const Maker) ?[]const u8 {
+    var asks = line.made();
+    while (asks.next()) |name| if (Maker.named(makers, name) == null) return name;
+    return null;
 }
 
 const take_names = [_][]const u8{ "", "_b", "_c" };
@@ -68,19 +85,37 @@ fn resolved(comptime lines: []const Line, comptime line: Line) Line {
 }
 
 // `level` and `take` from 0
-fn render(gpa: Gpa, line: Line, level: usize, take: usize) layered.Made.Error!signal.Samples {
+fn render(
+    gpa: Gpa,
+    makers: []const Maker,
+    line: Line,
+    level: usize,
+    take: usize,
+) Maker.Error!signal.Samples {
     const seed = seed_of(line.label, take);
+    const loops = line.loop_ms > 0;
+    const held = if (loops) line.loop_ms * 2 / 1000 else 0;
     var specs: std.ArrayList(LayerSpec) = .empty;
     var last: f32 = 0;
     var each: Line.Layers = .init(try line.words_at(gpa, level), level);
     while (each.next()) |words| {
-        const spec: LayerSpec = try .parse(words, seed);
+        var spec: LayerSpec = try .parse(words, seed);
+        if (spec.source == .made) {
+            const asked = &spec.source.made;
+            const maker = Maker.named(makers, asked.name) orelse return error.BadLine;
+            spec.give(try maker.make(.{
+                .gpa = gpa,
+                .numbers = asked.numbers[0..asked.count],
+                .seed = seed,
+                .take = take,
+                .seconds = held,
+            }));
+        }
         last = @max(last, spec.seconds());
         try specs.append(gpa, spec);
     }
 
-    const loops = line.loop_ms > 0;
-    const seconds = if (loops) line.loop_ms * 2 / 1000 else last + finish.tail(line) + 0.005;
+    const seconds = if (loops) held else last + finish.tail(line) + 0.005;
     var out = try signal.silence(gpa, seconds);
     for (specs.items, 0..) |*spec, i| {
         if (loops) spec.hold = seconds;
@@ -145,7 +180,14 @@ fn stand_even(out: signal.Samples) void {
     for (out) |*sample| sample.* *= gain;
 }
 
-const set = sounds("test", &.{
+// a rising line as long as its number says, else as it is asked for
+fn ramp(ask: Maker.Ask) Maker.Error!signal.Samples {
+    const out = try signal.silence(ask.gpa, ask.number(0, ask.seconds));
+    for (out, 0..) |*sample, i| sample.* = signal.sine(signal.seconds_at(i) * 90);
+    return out;
+}
+
+const set = sounds_with("test", &.{.{ .name = "ramp", .make = ramp }}, &.{
     .{
         .seconds = &.{ 0.05, 0.05, 0.05, 0.05, 0.05, 0.05 },
         .line = "hit1 db 0 = noise lp 900 .7 d 60 + tri 180>60@40 d 60",
@@ -153,6 +195,8 @@ const set = sounds("test", &.{
     .{ .seconds = &.{ 0.05, 0.05, 0.05 }, .line = "hit! db 3 wide .2 = @hit1 st 2" },
     .{ .seconds = &.{0.05}, .line = "load2 size 0 tuned = sine 440 d 60" },
     .{ .line = "hold load2 until let loop 200 = saw 110 3 9" },
+    .{ .seconds = &.{0.05}, .line = "ramp = made ramp .05" },
+    .{ .line = "hold ramp until let loop 200 = made ramp" },
 });
 
 fn made_of(gpa: Gpa, name: []const u8) !signal.Samples {
@@ -165,7 +209,8 @@ test "each level and take of a line is a sound by its id, one id where levels ar
     const names = [_][]const u8{
         "test_hit1_1",      "test_hit1_2",   "test_hit1_3",      "test_hit1_1_b",
         "test_hit1_2_b",    "test_hit1_3_b", "test_hit_great_1", "test_hit_great_2",
-        "test_hit_great_3", "test_load2",    "test_load2_hold",
+        "test_hit_great_3", "test_load2",    "test_load2_hold",  "test_ramp",
+        "test_ramp_hold",
     };
     try t.expectEqual(names.len, set.len);
     for (names, set) |name, sound| try t.expectEqualStrings(name, sound.name);
@@ -194,4 +239,26 @@ test "a hold's loop is as long as it says and steps over its seam as within" {
     var widest: f32 = 0;
     for (loop[0 .. loop.len - 1], loop[1..]) |one, after| widest = @max(widest, @abs(after - one));
     try t.expect(@abs(loop[0] - loop[loop.len - 1]) <= widest);
+}
+
+test "a sound written as code is as long as its maker gives it, in a hold as long as the hold" {
+    const t = std.testing;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const once = try made_of(gpa, "test_ramp");
+    const wanted: f32 = @floatFromInt(signal.samples_in(0.05));
+    try t.expectApproxEqAbs(wanted, @as(f32, @floatFromInt(once.len)), 400);
+    const loop = try made_of(gpa, "test_ramp_hold");
+    var loudest: f32 = 0;
+    for (loop[loop.len / 2 ..]) |sample| loudest = @max(loudest, @abs(sample));
+    try t.expect(loudest > 0.1);
+}
+
+test "a maker nobody wrote is found before anything sounds" {
+    const makers = [_]Maker{.{ .name = "ramp", .make = ramp }};
+    const good: Line = try .parse("hit1 = made ramp 1 + noise d 9");
+    try std.testing.expectEqual(null, unmade(good, &makers));
+    const bad: Line = try .parse("hit1 = made ramp 1 + 3+made rasp 2");
+    try std.testing.expectEqualStrings("rasp", unmade(bad, &makers).?);
 }

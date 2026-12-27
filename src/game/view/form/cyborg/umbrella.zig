@@ -267,7 +267,7 @@ test "umbrella: every key, level and facing within its sprites, blows on the clo
         game.mobs.n = 0;
         game.player.form = .cyborg;
         game.skilltree.arms_undrawn = true;
-        game.skilltree.arms.set(.umbrella, @intCast(level));
+        game.skilltree.put_arm_level(.umbrella, @intCast(level));
         game.player.arms.held = .umbrella;
         game.player.dir = dir;
         test_util.feet_at(&game, test_wheel.open_ground(&game));
@@ -291,7 +291,7 @@ test "umbrella: every key, level and facing within its sprites, blows on the clo
                 const way = dir.way() * @as(@Vector(2, i32), @splat(12 * fixed.one));
                 _ = hurt.by_mob(game.make_scene(), 5, game.player.feet_middle() + way, .blast);
             }
-            const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
+            const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 0));
             layer.begin(.{ body.x - 200, body.y - 120 });
             var sorted = buffers.sorted();
             // never a second one, closed, in the hand of his own body
@@ -332,7 +332,7 @@ test "umbrella: facing the viewer, the earth his heels throw lies behind him" {
     var buffers: Sorted.Buffers(1024, 0) = .{};
     var sorted = buffers.sorted();
     const player_look = @import("../../../player/look.zig");
-    const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
+    const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 0));
     layer.begin(.{ feet[0] - 200, feet[1] - 120 });
     add(&sorted, &layer, &game, body, feet[1]);
     try t.expect(sorted.n > 0);
@@ -349,7 +349,7 @@ test "umbrella: a drop leaves at the tip of the umbrella as drawn, a kept blow i
         game.mobs.n = 0;
         game.player.form = .cyborg;
         game.skilltree.arms_undrawn = true;
-        game.skilltree.arms.set(.umbrella, 3);
+        game.skilltree.put_arm_level(.umbrella, 3);
         game.player.arms.held = .umbrella;
         game.player.dir = dir;
         test_util.feet_at(&game, test_wheel.open_ground(&game));
@@ -379,7 +379,7 @@ test "umbrella: a drop leaves at the tip of the umbrella as drawn, a kept blow i
 fn tip_of(game: *const Game) [2]f64 {
     const player_look = @import("../../../player/look.zig");
     const player = &game.player;
-    const body = player_look.drawn(player, player_look.sprite_at(player, 0));
+    const body = player_look.framed(player, player_look.sprite_at(player, 0));
     var look = InHand.of(&game.runs.umbrella, player, game.tick).look;
     look.at = hand_grip.at(.umbrella, &hands_umbrella.hands, .fist, body, player.dir).?;
     look.aim = hand_grip.turned(player.dir, look.aim);

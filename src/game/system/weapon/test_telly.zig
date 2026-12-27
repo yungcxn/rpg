@@ -21,11 +21,13 @@ fn facing(level: u2, px: i32) Game {
     return game;
 }
 
-// the foe is put back each tick: what is counted is the blow, not where it threw him
+// the foe is put back each tick: what is counted is the blow, not where it threw him; his crows
+// are kept away
 fn waits(game: *Game, key: ?input_control.Action, ticks: usize) void {
     const at = game.mobs.pos[0];
     for (0..ticks) |_| {
         game.mobs.pos[0] = at;
+        game.crows = .{};
         game.step(if (key) |held| test_util.press(held) else .empty);
     }
 }

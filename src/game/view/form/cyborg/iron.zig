@@ -438,7 +438,7 @@ test "iron: every move, heat, level and facing within its sprites, foes in the w
         var game: Game = Game.init();
         game.player.form = .cyborg;
         game.skilltree.arms_undrawn = true;
-        game.skilltree.arms.set(.iron, @intCast(@max(1, heat)));
+        game.skilltree.put_arm_level(.iron, @intCast(@max(1, heat)));
         game.player.arms.held = .iron;
         const px = fixed.px(test_util.mob_target(&game, 60));
         const way = dir.way();
@@ -460,7 +460,7 @@ test "iron: every move, heat, level and facing within its sprites, foes in the w
             const holds = tick < @max(1, held_ticks);
             const key = test_util.press(if (heavy) .heavy else .attack);
             game.step(if (holds) key else .empty);
-            const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
+            const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 0));
             layer.begin(.{ body.x - 200, body.y - 120 });
             var sorted = buffers.sorted();
             add(&sorted, &layer, &game, body, cull.bottom(body));
@@ -477,7 +477,7 @@ test "iron: a hot arm glows by night alone, the great burst lights the grass at 
     var game: Game = Game.init();
     game.player.form = .cyborg;
     game.skilltree.arms_undrawn = true;
-    game.skilltree.arms.set(.iron, 3);
+    game.skilltree.put_arm_level(.iron, 3);
     game.player.arms.held = .iron;
     var out: [16]layout.Light = undefined;
     const iron = &game.runs.iron;

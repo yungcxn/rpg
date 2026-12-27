@@ -14,6 +14,9 @@ what he has decided is shown once; what is open gets three.
 1. round 1, wide: many weapons, a few sets each, to find what he loves. He picks parts of several:
    the plan writes down his words, what each noun points at in the picture, what is out.
 2. the plan (agent/plans/form-<name>.txt) before any drawing, by the session:
+   - which body wears which weapon: the level rule (kb/design/forms.txt), a weapon is never above
+     its body, six pairs. The round's clips draw weapon n on body n; the three pairs left (weapon 1
+     on bodies 2 and 3, weapon 2 on body 3) are drawn as he is fitted, never the three above.
    - rules of all: a set is ONE rule with four presses, never four tricks; the count is seen on the
      thing itself; small foe and big foe each get an answer; a miss costs something; nothing seeks.
    - the weapon at 1 2 3 in a sentence each: size, outline, material, accent colour, a gimmick that
@@ -180,3 +183,33 @@ what the dragon's fourth round taught (2026-12-27, magma and nine new plays)
 - a critic's "do not touch" and a rule for every blow can clash: the fix brief says which wins.
 - a smear is counted in pictures, not in ticks: in the hit stop the ticks stand still and it hangs.
 - a page chapter with one set beside its old clip: the new one first, or the overview shows the old.
+
+what the fighter's third wave taught (2026-12-27)
+- a style about a thing (a load, a post) lives by that thing being the same drawn thing on every
+  frame: on the limb, at the head of the smear, in the foe, in the ground. A wedge of air in its
+  place mended nothing and cost a critic's four faults at once.
+- "ends of light, heavy, held, big and fight are different pictures" was in the brief and came back
+  as fourteen times one picture: the endings go on one sheet side by side before the clips.
+- a rule of the set can clash with a rule of all (a swing that never stops, and the hit stop):
+  the brief says which wins.
+- a smooth crescent joined to a lump on an arm is a scythe in any colour: a wake keeps off the
+  thing, narrow at it, broad and frayed at its tail, no white edge. Its black shape shows it at
+  once.
+- one motif mended twice and named the same again (cloth through a row: sausages, garland, bananas)
+  is dropped, not recoloured. A copy of him in one skin or sand tone is a naked man: it keeps his
+  clothes.
+- a post, a stake, a horn: the head is flat and angular, never warm in colour, never a waist under
+  it.
+- a big foe's horn finds his mouth or his lap by itself: one shared rule in the kit of the style
+  (14 px off, bell outward, it turns over in 3 frames) before the clips, not a mend a clip.
+- mends lengthen the clips (230 came back as 329): the order names the length and what is cut for
+  it.
+- a resting forearm raised before the chest is a mug, a bottle, a gun whatever is on the fist (five
+  strangers): at rest the fists hang low, elbows out, knuckles down, skin seen. A blow held still
+  with no foe at it is the same mug: the look shows the long blow, the arm away from his face.
+- a loose cloth end at the heel is dung, a rat, a branch: nothing loose below the belt.
+- a man on short legs squats in every frame: "on the toilet", seen by four strangers only once they
+  were asked for "squatting" outright. Legs of 22, trunk up, before the first clip; done late it
+  costs one wrapper (workfiles/art/fighter/legs.py) as long as fists and feet keep their places.
+- all looks of a form side by side at rest, once a wave (scratch fighter/own/rests.png): one style
+  alone hides what all share.

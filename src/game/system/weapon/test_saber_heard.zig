@@ -382,7 +382,7 @@ test "saber heard: a slowed tick leaves no gap in what hums" {
 test "saber heard: a menu, his death, a change, another arm, a blow: still on that tick" {
     for ([_]Actions{ light, heavy }) |key| {
         var humming = armed(1, .right);
-        humming.skilltree.arms.set(.staff, 1);
+        humming.skilltree.put_arm_level(.staff, 1);
         wait(&humming, key, 45);
         try t.expect(hum(&humming).gain > 0);
 

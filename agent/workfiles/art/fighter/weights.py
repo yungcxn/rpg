@@ -17,23 +17,23 @@ def a_light(level):
         yield from me.play(Key(S['draw'].but(far=(-13, -17), lean=-.3), 8, 0, 'both')); me.tremble = 0; keys.let('light'); me.slip = [3, 3]; yield from blow(c, me, L[0], 'ram', 'n', lambda: slide(c, me, L[0], 56, 16, into=[L[1]], stop=3), 'draw', 2, 4, size=1.2, key=None, reach_=34, push=5, post=9)
         yield from me.settle(8); yield from me.stand(4); keys.say(); keys.stick(-1); yield from me.go(66 - me.x, turn=False); keys.stick()
     def two():                                       # one off: the chain leaves the ground; held: the free leg does not come down
-        a, b = come(c, 186, 112, 14), come(c, -40, 24, 44); keys.say('all on: one slow blow'); yield from me.stand(12); yield from blow(c, me, a, 'press', 'n', lambda: slide(c, me, a, 30), wait=7, post=3); yield from me.play(Key(S['stand'], 4, 0, 'both'))
+        a, b = come(c, 186, 112, 14), come(c, -40, 30, 44); keys.say('all on: one slow blow'); yield from me.stand(12); yield from blow(c, me, a, 'press', 'n', lambda: slide(c, me, a, 30), wait=7, post=3); yield from me.play(Key(S['stand'], 4, 0, 'both'))
         me.dir = 'left'; keys.say('one off, and the leg is free'); yield from throw(c, me, 2, b.x, 24, 10, wait=6, touch=[b]); d = come(c, 190, me.x + 38, 13); yield from me.settle(5); me.dir = 'right'; yield from me.stand(5)
-        yield from blow(c, me, d, 'shin', 'N', lambda: struck(d), wait=3, n=2, name='low', stop=0, size=.6, post=1); yield from blow(c, me, d, 'heel', 'F', lambda: struck(d), wait=4, n=2, name='one', stop=0, size=.6, post=1); yield from blow(c, me, d, 'high', 'N', lambda: fly(c, me, d, to=(12, 26), spin=12, stop=1), wait=3, n=2, name='up', size=.8, post=1)
-        yield from me.play(Key(S['up'], 4, 3, 'out', '', 14)); yield from blow(c, me, d, 'light', 'N', lambda: fly(c, me, d, 3.2, 2.4, 18, die=1, stop=2), 'up', 2, 2, 'light', size=1, lift=16, post=4); e, g = come(c, -14, me.x - 40, 13), come(c, -30, me.x - 66, 18, y=78); yield from me.settle(6)
+        yield from blow(c, me, d, 'shin', 'N', lambda: struck(d), wait=3, n=2, name='low', stop=0, size=.6, post=1); yield from blow(c, me, d, 'heel', 'F', lambda: fly(c, me, d, to=(1, 15), spin=0, T=4), wait=4, n=2, name='one', stop=0, size=.6, post=1); yield from blow(c, me, d, 'high', 'N', lambda: fly(c, me, d, to=(12, 26), spin=12, stop=1), wait=3, n=2, name='up', size=.8, post=1)
+        yield from me.play(Key(S['up'], 4, 3, 'out', '', 14)); yield from blow(c, me, d, 'light', 'N', lambda: fly(c, me, d, 3.2, 2.4, 18, die=1, stop=2), 'up', 2, 2, 'light', size=1, lift=16, post=4); e, g = come(c, -14, me.x - 40, 13), come(c, -30, me.x - 74, 18, y=76); yield from me.settle(6)
         me.dir = 'left'; yield from me.stand(6); keys.press('light', 2); keys.say('held: it does not come down again'); e.way = None
         for i, (p, l, nm) in enumerate((('shin', 'N', 'low'), ('high', 'N', 'up'), ('boot', 'N', 'press'), ('high', 'N', 'up'), ('boot', 'N', 'press'))):
-            keys.stage(1 + i // 3) if i in (1, 3) else 0; yield from me.play(Key(S['lift'], 2, 0, 'both')); go = clamp((me.x - e.x) - e.w + 2 - tip(me, S[p], l)[0], -5, 6); yield from me.play(Key(S[p], 2, go, 'snap', l)); q = me.at(tip(me, S[p], l)); spark(c, me, nm, q[0], q[2], .55); fly(c, me, e, to=(2, (6, 15, 8, 16, 9)[i]), spin=0); yield from me.play(Key(S[p], 2, 1))
+            keys.stage(1 + i // 3) if i in (1, 3) else 0; yield from me.play(Key(S['lift'], 2, 0, 'both')); K_ = aim(me, S[p], l, e); go = clamp((me.x - e.x) - e.w + 3 - tip(me, K_, l)[0], -8, 14); yield from me.play(Key(K_, 2, go, 'snap', l)); q = me.at(tip(me, K_, l)); spark(c, me, nm, q[0], q[2], .55); fly(c, me, e, to=(1, (15, 4, 19, 9, 17)[i]), spin=0, T=3); yield from me.play(Key(K_, 4, 0))
         g.way = None; keys.let('light'); yield from me.play(Key(S['up'], 4, 3, 'out', '', 9)); yield from blow(c, me, e, 'light', 'N', lambda: (fly(c, me, e, 3.4, 2.6, 18, die=1, stop=3), fly(c, me, g, 2.4, 3.6, 16, die=1)), 'up', 1, 2, 'light', size=1.2, lift=10, key=None, post=5); yield from me.settle(6); yield from wear(c, me, me.x); keys.say(); keys.stick(1); yield from me.go(70 - me.x, 2.2); keys.stick()
     def three():                                     # all off, the ground breaks; he is there before the foe lands
         a, b = come(c, 190, 116, 12), come(c, -14, 34, 12, y=80); keys.say('he lets them fall'); yield from me.stand(10); keys.tap('heavy'); yield from me.play(Key(S['up'].but(feet=((-9, 0), (8, 0))), 5, 0, 'both')); hang_all(c, me); fall_all(c, me, 1, [a, b]); d = come(c, 206, me.x + 38, 26); yield from me.play(Key(S['free'], 12, 0, 'both')); yield from me.stand(10)
         keys.say('and is there before it lands'); keys.stick(1); yield from blow(c, me, d, 'boot', 'N', lambda: cast(c, me, d, 40, 14), wait=3, n=2, name='press', size=.7, post=1, stop=1)
         yield from meet(c, me, d, 'heel', 'F', -84, 34, 'one'); yield from drop(c, me, d); keys.stick(); e, g = come(c, -14, 34, 12), come(c, 190, 114, 12); me.dir = 'right'; yield from me.settle(5); yield from me.go(74 - me.x, 3); me.dir = 'right'
-        yield from me.stand(3); keys.press('light', 2); keys.say('held: two at once, none of them lands'); yield from blow(c, me, g, 'boot', 'N', lambda: cast(c, me, g, 32, 20), wait=2, n=2, name='press', size=.6, key=None, post=1, stop=0); me.dir = 'left'
+        yield from me.stand(3); keys.press('light', 2); keys.say('held: two at once, both kept in the air'); yield from blow(c, me, g, 'boot', 'N', lambda: cast(c, me, g, 32, 20), wait=2, n=2, name='press', size=.6, key=None, post=1, stop=0); me.dir = 'left'
         yield from blow(c, me, e, 'boot', 'N', lambda: cast(c, me, e, -8, 24), wait=2, n=2, name='press', size=.6, key=None, post=1, stop=0); keys.stage(1); yield from meet(c, me, g, 'high', 'N', -50, 34, 'up', key=None); keys.stage(2); yield from meet(c, me, e, 'heel', 'F', 44, 36, 'one', key=None); keys.let('light'); yield from drop(c, me, g, [e]); me.dir = 'right'; yield from me.settle(5); yield from wear(c, me, 74); keys.say()
     return film(c, (one, two, three)[level - 1](), 18)
 def cast(c, me, f, dx, up, T=13):                    # the long flight he outruns: a low arc, it turns; it hangs in the air until he has it
-    struck(f); f.grip = True; f.tok = tok = object(); x0, l0, _ = f.x, f.lift, 0; X = clamp(x0 + dx, 28, 146)
+    struck(f); f.grip = True; f.tok = tok = object(); x0, l0, _ = f.x, f.lift, 0; X = clamp(x0 + dx, 52, 124)
     def g():
         yield; yield
         for i in range(T): t = EASE['out']((i + 1) / T); f.x = lerp(x0, X, t); f.lift = lerp(l0, up, t) + 14 * t * (1 - t); f.turn = 360 * t * (1 if X > x0 else -1); f.stunned = 20; yield
@@ -42,7 +42,7 @@ def cast(c, me, f, dx, up, T=13):                    # the long flight he outrun
             f.lift -= .15; f.stunned = 20; yield
     f.aim = X, up; c.go(g())
 def meet(c, me, f, pose, limb, dx, up, name, key='light'):   # he runs under it and stands there, whole, two frames before it comes: the blow back
-    keys.tap(key) if key else 0; X, U = f.aim; w = 1 if dx > 0 else -1; me.dir = 'right' if w > 0 else 'left'; q = tip(me, S[pose], limb); L = clamp(U + 9 - (-q[1]), 0, 30); x = clamp(X - w * (q[0] + f.w - 2), 20, 154); yield from me.play(Key(S['free'].but(lean=.3), 1)); me.flit(x, lift=max(0, L - 3), pose=S['up'] if L > 3 else S['lift']); yield
+    keys.tap(key) if key else 0; X, U = f.aim; w = 1 if dx > 0 else -1; me.dir = 'right' if w > 0 else 'left'; q = tip(me, S[pose], limb); L = clamp(U + 9 - (-q[1]), 0, 30); x = clamp(X - w * (q[0] + f.w - 4), 26, 150); yield from me.play(Key(S['free'].but(lean=.3), 1)); me.flit(x, lift=max(0, L - 3), pose=S['up'] if L > 3 else S['lift']); yield
     yield from me.play(Key(S['up'] if L > 3 else S['lift'], 3, 0, 'both', '', L)); yield from me.play(Key(S[pose], 2, 0, 'snap', limb, L)); x, _, u = me.at(q); spark(c, me, name, x, u, .75); cast(c, me, f, dx, up, 11); yield from me.play(Key(S[pose], 4, 2, 'out', '', L))
 def drop(c, me, f, more=()):                         # from above, one leg like a post: down through it into the ground
     X, U = f.aim; keys.tap('light'); me.flit(X - 3 * me.f, lift=min(46, U + 24), pose=S['up']); yield; yield from me.play(Key(S['up'], 3, 0, 'both')); q = tip(me, S['drop'], 'N'); l1 = f.lift + 13; yield from me.play(Key(S['drop'], 2, 0, 'into', 'N', l1)); f.tok = object(); struck(f); [(struck(g), setattr(g, 'tok', object())) for g in more]; spark(c, me, 'stomp', me.x + q[0] * me.f, l1, .9); yield; c.stop = 2; yield; l0 = f.lift; M = [(g, g.x, g.lift) for g in more]
@@ -50,7 +50,9 @@ def drop(c, me, f, more=()):                         # from above, one leg like 
         k = ((i + 1) / 4) ** 1.6; me.lift = lerp(l1, 12, k); f.lift = lerp(l0, 0, k); me.p = S['drop']; me.smear = 'N'
         for g, x, l in M: g.x, g.lift = lerp(x, me.x + 17 * me.f, k), lerp(l, 0, k)
         yield
-    me.smear = ''; c.thud(me.x, me.y, 1.5); c.jolt = 6; x = f.x; crown(c, me, x, 2 if more else 1); [gone(c, g, w) for g, w in ((f, -me.f), *((g, me.f) for g in more))]; yield; c.stop = 2; yield; yield from me.play(Key(S['up'], 5, -14, 'out', '', 14), Key(S['free'], 5, -8, 'into', '', 0))
+    me.smear = ''; c.thud(me.x, me.y, 1.5); c.jolt = 6; x = f.x; crown(c, me, x, 2 if more else 1); [gone(c, g, w) for g, w in ((f, -me.f), *((g, me.f) for g in more))]; yield
+    if more: yield from me.play(Key(S['up'].but(lean=.12, near=(-15, -3), far=(14, -5)), 4, -20, 'out', '', 19), Key(S['landed'].but(sink=-7, near=(-16, -4), far=(16, -6)), 5, -14, 'into', '', 0), Key(S['landed'], 4, 0, 'out')); return      # off the broken two at once, arms down: he never sits on them
+    c.stop = 2; yield; yield from me.play(Key(S['up'], 5, -14, 'out', '', 14), Key(S['landed'].but(sink=-7), 5, -8, 'into', '', 0), Key(S['landed'], 4, 0, 'out'))
 def crown(c, me, x, n=1):                            # the land stands up on both sides of a blow from above
     H = ((-15, 12, 13, -5), (15, 14, 17, 5), (-26, 9, 8, -5), (26, 10, 10, 6))[:2 + 2 * (n > 1)]; up = lambda k: (.5, 1, 1.05, 1, 1, .95, .85, .7, .5, .3, .15)[k] if k < 11 else 0
     for i, (dx, w, h, l) in enumerate(H): put(c, lambda k, w=w, h=h, l=l, i=i: slab(w, max(3, h * up(k)), l * max(.2, up(k)), 3 + i) if up(k) else {}, x + dx, me.y + (1 if i % 2 else -2), 0, -.5, 12)
@@ -62,44 +64,45 @@ def a_heavy(level):
         for i in range(stage): keys.stage(i + 1); yield from me.play(Key(S['beam'].but(sink=-6 - i), 7, 0, 'both'))
         me.tremble = 0; keys.let('heavy'); hang_all(c, me)
     def one():
-        a = come(c, 186, 112, 18); keys.say('a kick throws one off: it lands like a safe'); yield from me.stand(16); a.way = None; yield from throw(c, me, 2, a.x - 3, 30, 14, touch=[a], l1=9); b = come(c, 200, 104, 24, y=86); yield from me.settle(); yield from me.stand(17); b.way = None; keys.say('or off the arm, flat'); yield from throw(c, me, 0, b.x - 4, 4, 7, 'fling', 'n', 10, touch=[b], how=1); L = [come(c, 196, 84, 24), come(c, 212, 106, 26)]; yield from me.settle(); yield from me.stand(16)
-        yield from through(L, 0, 'held: the last two stay hanging, he does not', 1); [setattr(f, 'way', None) for f in L]; me.p = S['last']; me.flit(L[1].x + 28, dir='left', pose=S['lift']); yield; yield from me.play(Key(S['lift'], 2)); yield from me.play(Key(S['last'], 2, 1, 'snap', 'f')); me.play_n = 0
-        x, _, u = me.at(tip(me, S['last'], 'f')); spark(c, me, 'empty', x, u, 1); fly(c, me, L[1], 2, 4.2, 15, die=1, stop=3); put(c, lambda k: burst('light', 1, k, .8), L[0].x + 6, me.y, 9, .3, 6, -1); fly(c, me, L[0], 1.6, 4.6, 15, die=1); yield from me.play(Key(S['last'], 11, 2, 'out')); fall_all(c, me); yield from me.play(Key(S['last'], 4)); yield from me.settle(5); yield from wear(c, me, 46); keys.say()
+        a = come(c, 186, 120, 18); keys.say('a kick throws one off: it lands like a safe'); yield from me.stand(16); a.way = None; yield from throw(c, me, 2, a.x - 3, 30, 14, touch=[a], l1=9); b = come(c, 200, 144, 24, y=86); yield from me.settle(); yield from me.stand(17); b.way = None; keys.say('or off the arm, flat'); yield from throw(c, me, 0, b.x - 4, 4, 7, 'fling', 'n', 10, touch=[b], how=1); L = [come(c, 190, 87, 24, y=77), come(c, 206, 106, 24, y=89)]; yield from me.settle(); yield from me.stand(16)
+        yield from through(L, 0, 'held: the last two stay hanging, he does not', 1); [setattr(f, 'way', None) for f in L]; me.p = S['last']; me.flit(L[1].x + 28, y=89, dir='left', pose=S['lift']); yield; yield from me.play(Key(S['lift'], 2)); yield from me.play(Key(S['last'], 2, 1, 'snap', 'f'))
+        x, _, u = me.at(tip(me, S['last'], 'f')); spark(c, me, 'empty', x, u, 1); met = []
+        def into(f):                                 # the one he struck knocks the other along, both away from him
+            if not met and f.x < L[0].x + 17: met.append(1); spark(c, me, 'light', L[0].x + 8, 10, .8, y=79); fly(c, me, L[0], 2.7, 3.6, 15, die=1)
+        fly(c, me, L[1], 2.3, 2.6, 15, die=1, stop=3, each=into); yield from me.play(Key(S['last'], 20, 1, 'out')); fall_all(c, me); yield from me.play(Key(S['last'], 8)); yield from me.settle(5); yield from wear(c, me, 46); keys.say()
     def two():
-        a, b = come(c, 186, 94, 16, y=81), come(c, 204, 124, 16, y=86); keys.say('it comes down between two'); yield from me.stand(14); a.way = b.way = None; yield from throw(c, me, 2, 109, 32, 14, touch=[a, b]); d = come(c, 206, 150, 22); yield from me.settle(5); yield from me.stand(3); l = c.loose[-1]; keys.stick(1); yield from me.go(l.x - 26 - me.x, 2.6); keys.stick(); keys.say('where it lies he kicks it on'); d.way = None
+        a, b = come(c, 186, 92, 16, y=78), come(c, 204, 126, 16, y=90); keys.say('it lands between them'); yield from me.stand(14); a.way = b.way = None; yield from throw(c, me, 2, 109, 32, 14, touch=[a, b]); d = come(c, 206, 146, 23); yield from me.settle(5); yield from me.stand(3); l = c.loose[-1]; keys.stick(1); yield from me.go(l.x - 26 - me.x, 2.6); keys.stick(); keys.say('where it lies he kicks it on'); d.way = None
         keys.tap('heavy'); yield from me.play(Key(S['lift'], 5, -1, 'both'), Key(S['shin'], 2, l.x - 9 - me.x - tip(me, S['shin'], 'N')[0], 'snap', 'N')); l.lift = 3; spark(c, me, 'low', l.x - 5, 4, .6)
         def on(): yield from l.fly(d.x - 5, 5, 6, 9, 30, 1); l.land([d])
-        c.go(on()); yield from me.play(Key(S['shin'], 5, 1)); yield from me.settle(4); L = [come(c, -14, 48, 16), come(c, 206, 120, 20)]; keys.stick(-1); yield from me.go(84 - me.x, 2.8, turn=False); keys.stick(); yield from me.stand(7)
+        c.go(on()); yield from me.play(Key(S['shin'], 5, 1)); yield from me.settle(4); L = [come(c, -14, 53, 22, y=80), come(c, 206, 116, 24, y=88)]; keys.stick(-1); yield from me.go(84 - me.x, 2.8, turn=False); keys.stick(); yield from me.stand(7)
         yield from through(L, 0, 'held: from both sides, and they come down'); [setattr(f, 'way', None) for f in L]
         for f, w in ((L[1], 'left'), (L[0], 'right')):   # beyond each of them, the blow inward
-            k = 1 if w == 'left' else -1; me.flit(f.x + k * 29, dir=w, pose=S['lift']); yield; yield; yield from blow(c, me, f, 'last', 'f', lambda f=f, k=k: fly(c, me, f, to=((f.x - 84 - 8 * k) * -k * me.f, 34), stop=1), 'lift', 2, 2, 'light', 0, .9, key=None, post=3)
+            k = 1 if w == 'left' else -1; me.flit(f.x + k * 29, y=f.y, dir=w, pose=S['lift']); yield; yield; yield from blow(c, me, f, 'last', 'f', lambda f=f, k=k: fly(c, me, f, to=((84 + 30 * k - f.x) * me.f, 32 + 3 * k), stop=1), 'lift', 2, 2, 'light', 0, .9, key=None, post=3)
         yield from me.play(Key(S['last'], 4))
-        def down_():
-            for i in range(5):
-                for f in L: f.lift = lerp(34, 6, ((i + 1) / 5) ** 2); f.tok = None
-                yield
-            for f, w in zip(L, (-1, 1)): struck(f); fly(c, me, f, 3 * w * me.f, 4.4, 15 * w, die=1, stop=2)
-        fall_all(c, me); c.go(down_()); yield from me.play(Key(S['last'], 11)); yield from me.settle(5); yield from wear(c, me, 72); keys.stick(-1); keys.say(); yield from me.go(48 - me.x, 2.6, turn=False); keys.stick()
+        fall_on(c, me, [l for l in c.loose if l.mode == 'hang' and l.n < 2], L, mid=84); fall_all(c, me); yield from me.play(Key(S['last'], 11)); yield from me.settle(5); yield from wear(c, me, 72); keys.stick(-1); keys.say(); yield from me.go(48 - me.x, 2.6, turn=False); keys.stick()
     def three():
-        L = [come(c, 190, 120, 14, y=80), come(c, 206, 146, 14, y=87)]; keys.say('the stone breaks the land under all of them'); yield from me.stand(13); [setattr(f, 'way', None) for f in L]; yield from throw(c, me, 2, 131, 32, 15, touch=L); Q = [come(c, 230, 127, 40, y=78), come(c, -40, 48, 36, y=89), come(c, -46, 54, 38, y=76), come(c, 240, 124, 42, y=91)]; yield from me.settle(); yield from me.stand(27); yield from through(Q, 0, 'held: gone. he strikes from four sides'); [setattr(f, 'way', None) for f in Q]
-        for f, w, (p, j, nm) in ((Q[0], 'left', ('last', 'f', 'light')), (Q[1], 'right', ('boot', 'N', 'press')), (Q[2], 'right', ('high', 'N', 'up')), (Q[3], 'left', ('heel', 'F', 'one'))):
-            k = 1 if w == 'left' else -1; me.flit(f.x + k * 29, y=f.y, dir=w, pose=S['lift']); yield; yield; yield from blow(c, me, f, p, j, lambda f=f, k=k: fly(c, me, f, to=((f.x - 88 - 12 * k) * -k * me.f, 30 + 5 * (f.y > 84)), stop=0), 'lift', 2, 2, nm, 0, .8, key=None, post=2)
-        me.flit(88, y=84, dir='right', pose=S['free'].but(near=(-20, -16), far=(20, -18))); yield from me.play(Key(S['free'].but(near=(-20, -16), far=(20, -18)), 6)); keys.say('and they come down')
-        def down_():
-            Z = [(f, f.x) for f in Q]
-            for i in range(5):
-                for f, x in Z: f.lift = lerp(32, 9, ((i + 1) / 5) ** 2); f.x = lerp(x, 88 + (40 + 13 * (f.y > 84)) * (1 if x > 88 else -1), (i + 1) / 5); f.tok = None
-                yield
-            crown(c, me, 88, 2); c.thud(88, 84, 1.6); c.jolt = 7
-            for f, x in Z: struck(f); fly(c, me, f, 3 * (1 if x > 88 else -1), 4.6, 15, die=1, stop=2)
-        fall_all(c, me); c.go(down_()); yield from me.play(Key(S['free'], 14, 0, 'both')); yield from me.stand(6); yield from wear(c, me, 88, None); keys.say()
+        L = [come(c, 190, 118, 14, y=78), come(c, 206, 147, 14, y=90)]; keys.say('the stone breaks the land under all of them'); yield from me.stand(13); [setattr(f, 'way', None) for f in L]; yield from throw(c, me, 2, 132, 32, 15, touch=L); Q = [come(c, 226, 122, 44, y=78), come(c, 242, 139, 46, y=92), come(c, -44, 52, 42, y=78), come(c, -50, 36, 40, y=92)]; yield from me.settle(); yield from me.stand(27); yield from through(Q, 0, 'held: gone. he strikes from four sides'); [setattr(f, 'way', None) for f in Q]
+        up = lambda f, x, u: lambda: fly(c, me, f, to=((x - f.x) * me.f, u), T=8)      # each hangs where he sent it, well off his stones
+        still = lambda: me.play(Key(S['lift'], 3))
+        me.flit(Q[0].x + 26, y=78, dir='left', pose=S['lift']); yield; yield from still(); yield from blow(c, me, Q[0], 'last', 'f', up(Q[0], 128, 40), 'lift', 1, 2, 'light', 0, .8, key=None, post=2)
+        f = Q[1]; me.flit(f.x - 2, y=92, dir='right', lift=38, pose=S['up']); yield; yield from me.play(Key(S['up'], 3)); q = tip(me, S['drop'], 'N'); yield from me.play(Key(S['drop'], 2, 0, 'into', 'N', 14)); spark(c, me, 'stomp', me.x + q[0], 14, .7); f.sq = .7; up(f, 144, 27)(); yield from me.play(Key(S['drop'], 3)); f.sq = 1; yield
+        f = Q[2]; me.flit(f.x - 25, y=78, dir='right', pose=S['lift']); yield; yield from still(); yield from blow(c, me, f, 'boot', 'N', up(f, 46, 40), 'lift', 1, 2, 'press', 0, .8, key=None, post=2)
+        f = Q[3]; me.flit(f.x + 25, y=95, dir='left', pose=S['lift']); yield; yield from still(); yield from blow(c, me, f, 'shin', 'N', up(f, 32, 27), 'lift', 1, 2, 'up', 0, .9, key=None, post=2)
+        A_ = S['free'].but(near=(-20, -16), far=(20, -18)); me.flit(88, y=84, dir='right', pose=A_); yield from me.play(Key(A_, 7)); keys.say('and they come down'); H = {l.n: l for l in c.loose if l.mode == 'hang'}
+        fall_on(c, me, [H[n] for n in (1, 0, 3) if n in H], [Q[0], Q[2], Q[1]]); w3 = Q[3]
+        def last_():                                 # the first stone already lies out there: the last crab only falls and breaks
+            for i in range(9): yield
+            struck(w3); w3.grip = None; w3.tok = object(); w3.vx, w3.vu, w3.spin = -1.6, 1.5, -15
+            while w3.lift > 0: w3.stunned = 20; yield
+            gone(c, w3, -1)
+        c.go(last_()); yield from me.play(Key(A_, 24, 0, 'both')); yield from me.stand(6); yield from wear(c, me, 88, None); keys.say()
     return film(c, (one, two, three)[level - 1](), 18)
 def a_big(level):                                    # it can not be shoved far nor lifted: his iron on its horn bows it, then the free foot goes up under its chin
     c, me = begin(level, 50); b = come(c, 190, 92, 22, True)
     def on_horn(l, i):                               # the iron stays on it and pulls its head down
         while l.mode != 'off' and not b.hidden: l.x, l.lift = b.x - 8 - 30 * abs(b.lean) + 12 * i, 25 - 24 * abs(b.lean) + 4 * i; l.mode = 'hang'; yield
     def load(n, i, pose, limb, high, T, say):
-        keys.say(say); keys.tap('heavy'); yield from me.play(Key(S['lift' if n > 1 else 'draw'], 7, -1, 'both'), Key(S[pose], 3, 2, 'snap', limb)); l = Loose(c, me, n)
+        keys.say(say); keys.tap('heavy'); yield from me.play(Key(S['lift' if n > 1 else 'draw'], 7, -1, 'both'), Key(S[pose], 3, 2, 'snap', limb)); l = Loose(c, me, n); l.z = .3
         def g():
             yield from l.fly(b.x - 9 + 12 * i, high, T, 25, 22); spark(c, me, 'stomp', b.x - 8, 27, .6); struck(b); b.grip = True; c.go(on_horn(l, i)); yield; c.stop = 2; c.jolt = 4; l0 = b.lean
             for k in range(6): b.lean = lerp(l0, -.17 * (i + 1), EASE['out']((k + 1) / 6)); b.sq = 1 - .05 * (i + 1) * (k + 1) / 6; b.stunned = 90; yield
@@ -129,8 +132,10 @@ def a_fight(level):
         for i in range(3): keys.stage(i + 1); me.tremble = i > 0; yield from me.play(Key(S['beam' if i % 2 else 'stand'].but(sink=-6 - i), 6, 0, 'both')); b.stunned = 60
         me.tremble = 0; keys.let('heavy'); hang_all(c, me); f = e; f.way = None; keys.say('from four sides'); me.flit(f.x + 31, y=f.y, dir='left', pose=S['lift']); yield; yield; yield from blow(c, me, f, 'heel', 'F', lambda: fly(c, me, f, 2.6, 3.2, 16, die=1), 'lift', 1, 2, 'one', 0, .8, key=None, post=2)
         for k, y, p, j, nm in ((1, 80, 'last', 'f', 'light'), (-1, 88, 'boot', 'N', 'press')):
-            me.flit(b.x + k * 34, y=y, dir='left' if k > 0 else 'right', pose=S['lift']); yield; yield; yield from blow(c, me, b, p, j, lambda k=k: (struck(b, 90), setattr(b, 'lean', -.16 * k)), 'lift', 1, 2, nm, 0, .9, key=None, post=2)
-        me.flit(b.x - 4, y=85, lift=40, dir='right', pose=S['up']); yield; yield from me.play(Key(S['up'], 3)); yield from me.play(Key(S['drop'], 2, 0, 'into', 'N', 30)); struck(b, 90); b.lean = 0; b.sq = .8; spark(c, me, 'stomp', b.x, 28, 1.1); yield; c.stop = 3; c.jolt = 7; crown(c, me, b.x, 2); yield
-        gone_big(c, b, 1); keys.say('and they come down'); fall_all(c, me, 1, wide=.6); yield from me.play(Key(S['up'], 6, -30, 'out', 'N', 26), Key(S['free'], 7, -8, 'into', '', 0)); me.y = 84; yield from me.settle(4); yield from wear(c, me, 70, None); keys.say()
+            me.flit(b.x + k * 29, y=y, dir='left' if k > 0 else 'right', pose=S['lift']); yield; yield; yield from blow(c, me, b, p, j, lambda k=k: (struck(b, 90), setattr(b, 'lean', -.16 * k)), 'lift', 1, 2, nm, 0, .9, key=None, post=2)
+        me.flit(b.x - 4, y=85, lift=40, dir='right', pose=S['up']); yield; yield from me.play(Key(S['up'], 3)); yield from me.play(Key(S['drop'], 2, 0, 'into', 'N', 30)); struck(b, 90); b.lean = 0; b.sq = .8; spark(c, me, 'stomp', b.x, 27, .8); yield; c.stop = 3; c.jolt = 7; crown(c, me, b.x, 2); yield
+        gone_big(c, b, 1); keys.say('and they come down'); fall_all(c, me, 1, wide=.6); yield from me.play(Key(S['up'], 6, -30, 'out', '', 26), Key(S['landed'].but(sink=-7), 6, -8, 'into', '', 0), Key(S['landed'], 5, 0, 'out')); me.y = 84; yield from me.settle(4); yield from wear(c, me, 70, None); keys.say()
     return film(c, go(), 18, 230)
 SCENES = dict(look=look, a_light=a_light, a_heavy=a_heavy, a_big=a_big, a_fight=a_fight); LEVELS = dict(a_big=(2,), a_fight=(3,))
+import weights_b
+SCENES.update(weights_b.SCENES); LEVELS.update(b_big=(2,), b_fight=(3,))

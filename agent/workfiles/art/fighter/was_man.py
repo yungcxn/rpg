@@ -1,15 +1,15 @@
-# was_man.py: the man who is too quick to be there: tall on the balls of his feet, side on, rags on his ankles that still fly from the step
-# that brought him, a bell in each that never rings. S the poses
+# was_man.py: the man who is too quick to be there: tall on the balls of his feet, side on, his ankles wound flat and dark, one bell there
+# that never rings. S the poses
 from scene import *
 import man as kit
-HANDS['edge'] = ('ooo.\nsooo\n.ouu', 'uuu.\nouuu\n.uww'); FRONT['over'] = (1, 0, 1, 0); FRONT['open'] = (1, 1, 1, 1)      # edge: an open hand, its side ahead. over: his back to us, his face over the shoulder. open: his chest to us, his face ahead
+HANDS['low'] = ('.ooo.\nosooo\nsooou\noouuu\n.uuu.', '.ooo.\nsoooo\nsooou\nooouu\n.uuu.'); HANDS['edge'] = ('ooo.\nsooo\n.ouu', 'uuu.\nouuu\n.uww'); HANDS['give'] = ('.o.o\nsooo\nosoo\n.uu.\n..o.', '.u.u\nouuu\nuouu\n.ww.\n..u.'); FRONT['over'] = (1, 0, 1, 0); FRONT['open'] = (1, 1, 1, 1)      # edge: an open hand, its side ahead. over: his back to us, his face over the shoulder. open: his chest to us, his face ahead
 _torso = kit.torso
 def torso(level, view, i, bare):                     # over: the trunk of his back, the head as he looks ahead
     if view not in ('over', 'open'): return _torso(level, view, i, bare)
     return dict(_torso(level, 'up' if view == 'over' else 'down', i, bare)[0]), dict(_torso(level, 'right', i, bare)[1])
-RAG = {1: ('su', 'uw'), 2: ('yb', 'bn'), 3: ('rw', 'wk')}
+RAG = {1: ('uw', 'wk'), 2: ('yb', 'bn'), 3: ('rw', 'wk')}
 SHIN = {1: ('ssu', 'suu'), 2: ('Wyb', 'ybn'), 3: ('wkk', 'kkk')}
-FLY = {1: ((-4, 0), (-8, 0), (-11, 2)), 2: ((-4, -1), (-8, -2), (-12, -1)), 3: ((-4, -1), (-8, -3), (-12, -3), (-16, -1))}
+WOUND = {1: ('uwk', 'wkk'), 2: ('nkn', 'nkk'), 3: ('kwk', 'kkk')}      # near, far: upper turn, the seam, lower turn
 def spline(P, step=.5):                              # points close together on a smooth way through P
     out = []
     for j in range(len(P) - 1):
@@ -26,11 +26,9 @@ def strip(chain, w0, w1, tones, seed=0, folds=1):    # a flat band of cloth: lit
             px[round(x + u[0] * o), round(y + u[1] * o)] = tones[0] if (o < w * .1) == (face == 0) else tones[-1]
     return px
 class Rags(Gear):
-    """level, t the frame (they flutter), back: which way they fly (the way he came from), long: how far"""
-    thigh = ('ybbn', 'bnn')
-    def __init__(s, level, t=0, back=1, long=1.0, up=0): s.level, s.t, s.back, s.long, s.up = level, t, back, long, up; s.shin = SHIN[level]
-    def fly(s, n):                                   # one band an ankle, the far one shorter
-        w = FLY[s.level]; m = .72 if n else 1; yield [(0, 0)] + [(x * s.long * m * s.back, y * (1 + s.up) - n * (q + 1) * (.6, 1, 1.9)[s.level - 1] - .5 + math.sin(s.t * .42 + n * 2.6 - q * 1.2) * (.4 + q * .75)) for q, (x, y) in enumerate(w)]
+    """what is on his ankles: two turns, flat. wound False (Bare): the ankle of one he left"""
+    thigh = ('ybbn', 'bnn'); wound = True
+    def __init__(s, level): s.level = level; s.shin = SHIN[level]
 class Quick(Man):
     LEG = 22; toe = True
     def __init__(s, level, p, gear=None, chains=None):
@@ -39,18 +37,25 @@ class Quick(Man):
         finally: kit.torso, kit.LEG = was
     def leg(s, n):
         g = s.gear; q = {}; F, K, H = s.footat[n], s.kneeat[n], s.hip[n]; a = s.leg_ang[n]; up = s.p.roll or F[1] < -2.5; k = (F[0] - K[0], F[1] - K[1]); d = math.hypot(*k) or 1; u = (k[0] / d, k[1] / d)
-        A = (F[0] - u[0] * 1.5, F[1] - u[1] * 1.5) if up else (F[0] - 1, F[1] - 3.5); bone(q, H, K, 4, 3.4, g.thigh[n]); bone(q, K, A, 3.6, 2.6, ('ybbn', 'bnn')[n]); m = (K[0] + (A[0] - K[0]) * .35, K[1] + (A[1] - K[1]) * .35); w = {}; bone(w, m, A, 3.4, 3, g.shin[n]); q.update(w); out = ink(q); b = {}
+        A = (F[0] - u[0] * 1.5, F[1] - u[1] * 1.5) if up else (F[0] - 1, F[1] - 3.5); bone(q, H, K, 4, 3.4, g.thigh[n]); bone(q, K, A, 3.6, 2.6, ('ybbn', 'bnn')[n]); m = (K[0] + (A[0] - K[0]) * .35, K[1] + (A[1] - K[1]) * .35); w = {}; bone(w, m, A, 3.4, 3, g.shin[n] if not g.wound else ('ybbn', 'bnn')[n]); q.update(w); out = ink(q); b = {}
         if up and not 40 < a < 130: stamp('..rrw\n..rrw\n.rrrw\nrrrrw\nrrrww\n.rww.' if not n else '..rww\n..rww\n.rrww\nrrrww\nrrwww\n.www.', F, a, b)
-        else: x, y = round(F[0]), round(F[1]); b.update({(x + i, y - 3 + j): c for j, r in enumerate(('rr...', '.rrr.', '..rrr') if not n else ('ww...', '.www.', '..www')) for i, c in enumerate(r, -2) if c != '.'})      # on the ball of his foot, the heel off the grass
-        out.update(ink(b)); f = {}; T = (A[0] - 1, A[1] - 1)
-        for w in g.fly(n): f = {**f, **{k: v for k, v in ink(strip([(T[0] + x, T[1] + y) for x, y in w], 1.5, (2.3, 2.6, 2.2)[s.level - 1], RAG[s.level][n], folds=1 if s.level < 3 else 2)).items() if v != 'k' or k not in f}}
-        out = {**f, **out}; B = (round(A[0] - (u[0] * 5 + 2 if up else -1)), round(A[1] - (u[1] * 5 + 1 if up else 3)))
-        if s.level > 1 or n == 0: out.update({(B[0] + i, B[1] + j): c for j, r in enumerate(('.kkk.', 'kssok', 'kskok', '.kkk.')) for i, c in enumerate(r) if c != '.'})      # the bell, its mouth stopped with a rag
+        else: x, y = round(F[0]), round(F[1]); b.update({(x + i, y - 3 + j): c for j, r in enumerate(('.....', '.ww..', 'wwwww') if n and getattr(s.p, 'flat', False) else ('.....', '.rr..', 'rrrrr') if getattr(s.p, 'both', False) else ('rr...', '.rrr.', '..rrr') if not n else ('ww...', '.www.', '..www')) for i, c in enumerate(r, -2) if c != '.'})      # on the ball of his foot, the heel off the grass
+        out.update(ink(b)); B = (round(A[0] - (u[0] * 5 + 2 if up else -1)), round(A[1] - (u[1] * 5 + 1 if up else 3)))
+        if not g.wound: out.update({(B[0] + i, B[1] + j): c for j, r in enumerate(('.kkk.', 'kssok', 'kskok', '.kkk.')) for i, c in enumerate(r) if c != '.'}) if s.level > 1 or n == 0 else None      # one he left: the bell on its ankle, its mouth stopped
+        else:                                        # two turns of dark cloth, flat on the ankle, no end hangs; the bell is one lit px
+            v = (-u[1], u[0]); v = v if v[0] > 0 else (-v[0], -v[1]); C = (A[0] - u[0] * .8, A[1] - u[1] * .8); z = {}
+            for i in range(-5, 6):
+                for j in range(-3, 4): x, y = i / 2, j / 2; z[round(C[0] + v[0] * x + u[0] * y), round(C[1] + v[1] * x + u[1] * y)] = WOUND[s.level][n][0 if y < -.6 else 1 if y < .6 else 2] if abs(i) < 5 else 'k'
+            out.update(z)
+            if n == 0: out[round(C[0] + v[0] * 1.2 - u[0]), round(C[1] + v[1] * 1.2 - u[1])] = 's'
         return out
 def S_(**k): return Pose(**{**dict(sink=-11, hands='edge', feet=((-8, 0), (5, 0)), knee=(-.2, -.2), elbow=(0, 0)), **k})
-BACK = dict(near=(-18, -7), far=(-15, 0))           # both arms straight out behind him: he has no guard, he will not be there
+class Stance(Pose):                                  # his front foot flat on the grass, the other heel up
+    flat = True
+    def but(s, **k): return Stance(**{**s.__dict__, **k})
+BACK = dict(view='open', near=(-14, -3), far=(14, -7), elbow=(.8, -.8))      # come on, hit me: his chest is open, both hands low and out from his hips, no guard
 S = dict(
-    stand=S_(lean=.03, **BACK), walk=S_(lean=.03, **BACK, feet=((6, 0), (-7, -1)), knee=(-.5, .4)),
+    stand=Stance(sink=-11, hands=('give', 'give'), lean=.05, head=(1, -1), **BACK, feet=((-9, -1), (5, 0)), knee=(-.3, .3)), walk=S_(lean=.03, **BACK, feet=((6, 0), (-7, -1)), knee=(-.5, .4)),
     jab=S_(lean=.22, near=(-15, -11), far=(20, -9), feet=((-12, 0), (6, 0)), elbow=(0, .3)),
     hand=S_(view='over', lean=.1, near=(21, -11), far=(-9, -6), feet=((6, 0), (-9, 0)), elbow=(.3, 0)),
     heel=S_(view='left', lean=-.4, near=(-17, -8), far=(-14, -3), feet=((-2, 0), (23, -23)), knee=(0, -.3), front=(1, 0, 0, 1)),

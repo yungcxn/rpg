@@ -16,7 +16,7 @@ fn facing_foe(level: u2, px: i32, big: bool) Game {
     _ = test_util.mob_target(&game, 40);
     test_util.become(&game, 0, kind_of(&game, big));
     game.skilltree.arms_undrawn = true;
-    game.skilltree.arms.set(.pipe, level);
+    game.skilltree.put_arm_level(.pipe, level);
     game.player.form = .cyborg;
     game.player.arms.held = .pipe;
     game.player.dir = .right;

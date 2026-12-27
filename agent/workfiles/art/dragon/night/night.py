@@ -4,7 +4,7 @@ a dragon: <name>.py beside this file: from night import *, then
   COAT = 'black' | 'violet' | 'white' | 'pink' | 'red'   the coat he is meant in (red: white with a red tint); TONES = {'white': dict(C='y'), ..} optional, letters of his own in a coat
   body(px, q)      draws him into px {(x, y): letter}, feet at y 0, up is minus, x 0 his middle, the side view looks right; parts back to front with lay()
   under(put, q), over(put, q), flat(put, q)      optional: behind him, before him, on the ground: put(px, x, y, up=0); lift(q), shadow(q) optional: see free.py
-q: lv 1 2 3, side True or False, t the frame, b h breath of trunk and head (0 or 1 px), blink (True: eyes shut), and the rhythm all share:
+q: lv 1 2 3, side True or False, t the frame, b h breath of trunk and head (0 or 1 px), blink (True: eyes shut), c the clock of what sways (t, but where he only stands: still()), and the rhythm all share:
   open  0 to 1: wings folded .. spread (0 to frame 34, snaps open to 44, stands to 66, folds till 82)      glow  0 to 1: his blue light, a dull 0.15 at rest, swells 38 to 54, out by 84
 role letters: A lit edge, B lit plane, C base, D shade; M N wing skin light, dark; X Y a marking, its shade; F G H his fire: heart, body, edge (snow, sky, blue). all others are the palette's own:
   k ink w wine n navy r red u rust g green o orange l lime s sand p purple b blue i pink y sky e peach W snow . in the black coats C D are ink as the outline is: parts are told apart by their A B edges
@@ -27,7 +27,10 @@ def half(px, rows, x, y, dark=dict(A='B', B='C', C='D', M='N')):
         for i, c in enumerate(r):
             if c not in '. ': px[x - n + i, y + j] = c; px[x + n - 1 - i, y + j] = dark.get(c, c)
 def look_at(lv, side, t):
-    b = wave(t, 2); return types.SimpleNamespace(lv=lv, side=side, t=t, b=int(b > .1), h=int(wave(t, 2, -.09) > .1), s=1, blink=t % 96 in (18, 19, 20, 89, 90), open=snap(t, 34, 44) - ease(t, 66, 82), glow=.15 + .85 * bump(t, 38, 54, 68, 84))
+    b = wave(t, 2); return types.SimpleNamespace(lv=lv, side=side, t=t, c=t, b=int(b > .1), h=int(wave(t, 2, -.09) > .1), s=1, blink=t % 96 in (18, 19, 20, 89, 90), open=snap(t, 34, 44) - ease(t, 66, 82), glow=.15 + .85 * bump(t, 38, 54, 68, 84))
+def still(lv, side, t):
+    """he only stands and breathes, 48 frames a round: the rest of the loop is held at its first frame"""
+    q = look_at(lv, side, 0); n = look_at(lv, side, t); q.b, q.h, q.c, q.still, q.blink = n.b, n.h, t, True, t % 144 in (70, 71, 72); return q
 class Coated:
     def __init__(s, m, coat, v=''):
         t = {**FIRE, **COATS[coat], **getattr(m, 'TONES', {}).get(coat, {})}; s.m = m; dress = lambda px: {k: t.get(c, c) for k, c in px.items()}; s.dress = dress

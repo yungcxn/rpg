@@ -23,7 +23,7 @@ comptime {
             @compileError("about too wide: " ++ w.about);
         }
         const i = node.info(node_id);
-        for ([_]?node.Id{ i.parent, i.alt }) |link| {
+        for ([_]?node.Id{ i.parent, i.alt, node.body_node(node_id) }) |link| {
             if (link) |p| {
                 const need = std.fmt.comptimePrint(l.tree_menu.needs_one, .{l.tree.get(p).name});
                 ui_text.layout.check(need);

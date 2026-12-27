@@ -579,6 +579,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         null;
     self.player.scariness = self.skilltree.level(.scariness);
     self.player.coat = self.skilltree.level(.coat);
+    self.player.chassis = self.skilltree.level(.chassis);
     self.player.level = self.skilltree.player_level();
     self.player.gain = self.skilltree.blade_gain(self.player.fighter());
     self.player.arms.levels = system_form_cyborg.levels(&self.skilltree);
@@ -586,7 +587,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     self.player.hats.levels = self.skilltree.hats;
     self.player.beast.held.levels = self.skilltree.beast_levels();
     self.player.alien.held.levels = self.skilltree.alien;
-    self.player.zombie.held.levels = self.skilltree.zombie;
+    self.player.zombie.held.levels = self.skilltree.zombie_levels();
     card_worn.roll_out(scene, input.press);
     self.player.update(input, &self.solid);
     card_worn.after_update(scene);

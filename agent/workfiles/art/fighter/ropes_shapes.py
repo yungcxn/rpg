@@ -46,28 +46,34 @@ def arm(l=2):
     p = Pic(l); a, b = span(l, (64, -19), (75, 13), push=(60, -15), lean=.6, blow=-.5); p.put(a).put(b).put(torn([(60, -12), (52, -13), (42, -17)], .8, 7, AIR[l], 8)).man('arm', l - 1).foe(41, -9, turn=-62, flip=False)
     return p.burst(25, -21, (-98, 17, 3, 3), (-46, 11, 3), (100, 13, 3, -2), (150, 6, 2.4), (48, 10, 3))
 def ram(l=2):
-    p = Pic(l); T = (17, 5); old = post(l, (-30, -7), (-33, -28), 4); h = hang((-32, -20), (T[0] + 1, T[1] - 13), 5); p.put(old).put(line(l, h, 1, (.12, .3) if l == 2 else (), blow=-.4)); p.man('ram', l - 1).put(ramming(l), T[0], T[1] - 1)
-    p.put(post(l, T, (T[0] + 3, T[1] - 31), 2, root=False)); M = p.m; far, near = ({}, {}); [stamp(HANDS['fist'][n], (T[0] + 1, T[1] - (15, 20)[n]), 0, q) for n, q in ((0, near), (1, far))]; p.put(ink(far)).put(ink(near))
-    return p.foe(47, -10, turn=35).burst(33, -8, (-22, 12, 4), (20, 9, 3), (-75, 8, 3), (150, 7, 3)) if 0 else p.foe(46, -10, turn=35)
+    p = Pic(l); T = (17, 5); old = post(l, (6, -27), (3, -48), 4); h = hang((4, -40), (T[0] + 1, T[1] - 15), 5); p.put(old).put(line(l, h, 1, (.12, .3) if l == 2 else (), blow=-.4)); p.man('ram', l - 1).put(ramming(l), T[0], T[1] - 1)
+    M = p.m; p.put(post(l, T, (T[0] + 2, T[1] - 24), 2, root=False)); fists = {}
+    for n in (1, 0): q = {}; stamp(HANDS['fist'][n], M.handat[n], 60, q); fists.update(ink(q))
+    return p.put(fists).foe(46, -10, turn=35)
 def loaded(l=2):
-    p = Pic(l); a, b = span(l, (20, -19), (31, 14), push=(-11, -15), blow=-.4, half=5); a2 = {}
-    if l == 3: c, d = span(3, (60, -20), (72, 12), sag=3); p.put(c); a2 = d
-    p.put(a).man('loaded', 0).put({(x, y): 'w' if (x + y) % 3 else 'u' for x in range(10, 24) for y in (1, 2) if soft(x, y, 4) > .42}).put(b).put(spray(l, (-13, -16), 180, 7, 5, 11))
-    return p.foe(48, kind='walk').put(a2)
+    p = Pic(l); m = him(l, 'loaded', 0); a, b, near_, g = drawn(l, m); a2 = {}
+    if l == 3: c, d = span(3, (66, -20), (78, 12), sag=3); p.put(c); a2 = d
+    p.put(a).put(furrows(S['loaded'])).man('loaded', 0).put(near_).put(b)
+    return p.foe(62, kind='walk').put(a2)
+def drawn(l, m, A=(33, -19), B=(44, 14), blow=-.4):    # he has the line in both fists at his hip: far half and far post | near post | the near half, over his thigh, with the fists | where he holds it
+    H = m.handat; g = ((H[0][0] + H[1][0]) / 2, (H[0][1] + H[1][1]) / 2); a, b = span(l, A, B, push=g, blow=blow, half=3); fists = {}
+    for n in (1, 0): q = {}; stamp(HANDS['fist'][n], H[n], m.arm_ang[n], q); fists.update(ink(q))
+    return a, b, {**{q: c for q, c in a.items() if q[1] > g[1] + 1 and q[0] < A[0] - 7}, **line(l, [H[0], g, H[1]], 3), **fists}, g
+def furrows(pose): return {(x, y): 'w' if (x + y) % 3 else 'u' for x0 in (pose.feet[0][0], pose.feet[1][0]) for x in range(round(x0) - 1, round(x0) + 9) for y in (1, 2) if soft(x, y, 4) > .42}
 def shot(l=2):
     p = Pic(l); a, b = span(l, (-41, -19), (-30, 14), push=(-27, -15), lean=.5, blow=.6); p.put(a).put(b); p.put(torn([(-26, -17), (-14, -20), (0, -19)], 1, 9, AIR[l], 6)).put(torn([(-24, -8), (-14, -10), (-4, -12)], .6, 3, AIR[l], 9)).man('shot', 0, y=-6)
     return p.foe(39, -9, turn=48).burst(24, -27, (-32, 18, 3.2, -2), (20, 11, 3), (80, 12, 3), (-92, 13, 3), (-150, 6, 2.4))
-def knee(l=2): return Pic(l).man('knee', 0).foe(30, -16, turn=-14, flip=False).burst(20, -15, (62, 13, 3), (12, 13, 3, 2), (112, 9, 2.6), (-30, 7, 2.4))
+def knee(l=2): return Pic(l).man('knee', 0).foe(31, -19, turn=-14, flip=False).burst(20, -12, (78, 12, 2.8), (128, 9, 2.4), (30, 8, 2.2))
 def hip(l=2):
-    p = Pic(l); p.put(torn([(-15, -26), (-3, -41), (18, -40), (34, -16)], 1.5, 7, AIR[l], 7)); return p.man('hip', 0).foe(35, -3, turn=150).put(spray(l, (37, -4), -60, 6, 6, 12))
+    p = Pic(l); p.put(torn([(-8, -34), (8, -40), (24, -30), (27, -18)], .6, 2.6, AIR[l], 7)); return p.man('hip', 0).foe(27, -5, turn=112)
 def over(l=2):
-    p = Pic(l); p.put(torn([(-23, -26), (-18, -40), (-6, -50), (16, -48)], 1, 6, AIR[l], 9)); return p.man('over', 0).foe(29, -34, turn=195)
+    p = Pic(l); p.put(torn([(-19, -28), (-14, -42), (-2, -49), (12, -46)], .6, 2.6, AIR[l], 9)); return p.man('over', 0).foe(20, -34, turn=195)
 def lift(l=2, big=False): return Pic(l).man('lift', 0).foe(1, -34, turn=180)
-FIELD = {1: ((-14, -15), (54, 12)), 2: ((-16, -16), (50, -20), (66, 13)), 3: ((-18, -17), (50, -22), (69, 9), (-27, 14))}
+FIELD = {1: ((-13, -15), (52, 12)), 2: ((-8, -19), (58, -8), (52, 22)), 3: ((-14, -20), (62, -14), (56, 20))}      # three at most, never a square
 def slam(l=2):
-    p = Pic(l); D = (7, 11, 15)[l - 1]; F = FIELD[l]; C_ = (29, -2); four = {1: ((-14, -15), (48, -15), (54, 12), (-8, 12)), 2: (*F, (-10, 14)), 3: F}[l]; p.put(hide(four, C_, D, l, 3)); H = 22; tops = []
-    for i, (x, y) in enumerate(F): dx, dy = C_[0] - x, C_[1] - y; d = math.hypot(dx, dy); tops.append((x + dx / d * 6, y - H + 1 + dy / d * 3))
-    tie = [(x + (t[0] - x) * .7, y + (t[1] - y) * .7) for (x, y), t in zip(F, tops)]; pairs = {1: (), 2: ((0, 1),), 3: ((0, 1), (1, 2))}[l]; front = {1: (), 2: ((1, 2),), 3: ()}[l]
+    p = Pic(l); D = (7, 11, 15)[l - 1]; F = FIELD[l]; C_ = (29, -2); four = {1: ((-14, -13), (52, -8), (20, 16)), 2: F, 3: F}[l]; p.put(hide(four, C_, D, l, 3)); H = 22; tops = []
+    for i, (x, y) in enumerate(F): dx, dy = C_[0] - x, C_[1] - y; d = math.hypot(dx, dy); tops.append((x + dx / d * (7, 3, 9)[i], y - (22, 29, 15)[i] + dy / d * 3))
+    tie = [(x + (t[0] - x) * .7, y + (t[1] - y) * .7) for (x, y), t in zip(F, tops)]; pairs = {1: (), 2: ((0, 1),), 3: ((0, 1),)}[l]; front = {1: (), 2: (), 3: ()}[l]
     for i, j in pairs: p.put(line(l, hang(tie[i], tie[j], 5), i, (.25, .55, .8) if l == 2 else (), 1 if l == 3 else 0))
     for i in sorted(range(len(F)), key=lambda i: F[i][1]):
         if F[i][1] < 0: p.put(post(l, F[i], tops[i], i + 1))
@@ -79,7 +85,7 @@ def slam(l=2):
     if l > 1: p.put(torn([(27, -18), (26, -30), (24, -42)], .8, 6, AIR[l], 4)).foe(23, -42, turn=-40)
     return p
 def ride(l=2):
-    p = Pic(l); p.foe(29, 1, True, turn=-30, flip=False); p.m = him(l, 'ride', 0); return p.put(p.m.px, -2, 8, True)
+    p = Pic(l); p.put(shade(0, 0, 11)); p.foe(22, 1, True, turn=-24, flip=False); p.m = him(l, 'ride', 0); return p.put(p.m.px, 0, 0, True)
 A = [(chop, 80, (26, 50)), (back, 84, (26, 50)), (boot, 104, (20, 50)), (inrope, 122, (22, 50)), (arm, 100, (18, 50)), (ram, 96, (38, 50)), (loaded, 92, (26, 50)), (shot, 102, (46, 50))]
 B = [(knee, 62, (18, 54)), (hip, 68, (20, 54)), (over, 72, (28, 60)), (lift, 50, (24, 62)), (ride, 66, (22, 54))]
 def poses(what, level=2, h=70): return [f(level).cell(f'{f.__name__.strip("_")}{level}', w, h, at) for f, w, at in what], [f(level).black(f'{f.__name__}{level}_black', w, h, at) for f, w, at in what]

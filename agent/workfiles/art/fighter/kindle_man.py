@@ -70,9 +70,9 @@ class Kindler(Him):
     AT = (0, 6, 14, 24, 36, 50)                      # the button's frames to a stage: a third of the buster's
     QUICK = (0, 5, 11, 20, 30, 42)                   # at 3 a little over a quarter, or five loads do not fit a clip
     def __init__(s, c, x, y, level): super().__init__(c, x, y, level, Palms(level), tone='sor'); s.stage = 0; s.view = 'right'; s.t0 = None; s.birth = -9; s.top = 0; s.f0 = s.f; s.turning = 0; s.over_ = False; s.take(0)
-    def rest_(s): return held(0, near=(15, -8), far=(-12, -8), sink=-1, elbow=(1, 1)) if s.level == 3 else held(0)
+    def rest_(s): return held(0, near=(17, -4), far=(-12, -5), sink=-1, elbow=(1, 1)) if s.level == 3 else held(0)
     def take(s, stage, body=None):
-        s.stage = stage; s.gear.load = body or ((lambda t: pilot(t, s.level)) if stage == 0 else s.burning); s.gear.ball = place(stage, s.view)[0] if stage or s.level < 3 or s.view != 'right' else (15, -14); s.rest = held(stage, s.view) if stage or s.view != 'right' else s.rest_(); s.p = s.rest
+        s.stage = stage; s.gear.load = body or ((lambda t: pilot(t, s.level)) if stage == 0 else s.burning); s.gear.ball = place(stage, s.view)[0] if stage or s.level < 3 or s.view != 'right' else (17, -10); s.rest = held(stage, s.view) if stage or s.view != 'right' else s.rest_(); s.p = s.rest
     def burning(s, t): k = s.c.t - s.birth; return scaled(load(s.stage, t), (.85, .7, .85)[s.turning]) if s.stage > 2 and s.over_ else born(s.stage, k, t, s.gear.wind) if k < 4 else load(s.stage, t, s.gear.wind)
     def press(s, top): s.t0 = s.c.t; s.top = top; keys.press('light', top)
     def drop(s): s.gear.load = None; s.gear.ball = None; s.t0 = None
@@ -93,7 +93,7 @@ class Kindler(Him):
             s.turning -= 1; s.over_ = True; q = 1 - (s.turning + 1) / 4; b = place(s.stage)[0]; x = lerp(-b[0], b[0], q); y = b[1] + (1 - abs(2 * q - 1)) * 8; g.ball = (x, y)
             s.p = want.but(view='down', lean=0, near=(x * .55 - 6, y + 5), far=(x * .55 + 8, y + 4), front=(1, 1, 1, 1), elbow=(1, -1), hands='open'); return
         s.over_ = False; s.p = s.p.mix(want, k)
-        if g.ball: b = place(s.stage, s.view)[0] if s.stage or s.view != 'right' or s.level < 3 else (15, -14); w = (math.sin(s.c.t * .5) * .3 * s.stage, math.cos(s.c.t * .37) * .2 * s.stage) if s.stage > 2 else (0, 0); g.ball = (lerp(g.ball[0], b[0] + w[0], k), lerp(g.ball[1], b[1] + w[1], k))
+        if g.ball: b = place(s.stage, s.view)[0] if s.stage or s.view != 'right' or s.level < 3 else (17, -10); w = (math.sin(s.c.t * .5) * .3 * s.stage, math.cos(s.c.t * .37) * .2 * s.stage) if s.stage > 2 else (0, 0); g.ball = (lerp(g.ball[0], b[0] + w[0], k), lerp(g.ball[1], b[1] + w[1], k))
     def wait(s, n):
         s.calm = False
         for _ in range(n): s.shape_(s.arms()); yield

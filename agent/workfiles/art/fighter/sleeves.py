@@ -236,4 +236,5 @@ def b_fight(level):
         for i in range(40): me.lift += (25 - me.lift) * .2; me.p = HANG.but(near=(-11 + math.sin(i * .3), -7), far=(11 + math.sin(i * .3), -7)); me.blades(min(1, .4 + i * .08), wide=25 + 2 * math.sin(i * .3)); keys.stage(1 + i // 12) if i in (12, 24) else None; (kill(e, -1), kill(h, 1)) if i == 8 else None; yield
         keys.say('four cloths come down with him'); g = yield from falls(c, me, level, 16); [kill(f, 1 if f.x > me.x else -1, 2.4) for f in g]; yield from ready(me, 4); yield from home(me, 44); yield from me.stand(17)
     return reel(c, go())
+import legs; legs.grow(Dancer)
 SCENES = dict(look=look, a_light=a_light, a_heavy=a_heavy, a_big=a_big, a_fight=a_fight, b_light=b_light, b_heavy=b_heavy, b_big=b_big, b_fight=b_fight); LEVELS = dict(a_big=(2,), b_big=(2,), a_fight=(3,), b_fight=(3,))

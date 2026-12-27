@@ -79,7 +79,7 @@ fn played(dir: SheetStrip.Dir, level: u2, play: Play, foes: [6]entity_mob.Kind) 
         for (0..6) |i| game.mobs.hp[i] = 10_000;
         game.vitals.stamina = 200;
         game.step(keys_of(play, &game, tick));
-        const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
+        const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 0));
         layer.begin(.{ body.x - 200, body.y - 120 });
         var sorted = buffers.sorted();
         var purse: Purse = .{
@@ -160,7 +160,7 @@ test "buster: sent up his rings fly whole behind the sphere, its ground cuts non
 fn shown(game: *const Game) [2]usize {
     var layer: Layer = undefined;
     var buffers: Sorted.Buffers(4096, 0) = .{};
-    const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
+    const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 0));
     layer.begin(.{ body.x - 200, body.y - 120 });
     var sorted = buffers.sorted();
     view_form_cyborg_buster.add(&sorted, &layer, game, body, cull.bottom(body));

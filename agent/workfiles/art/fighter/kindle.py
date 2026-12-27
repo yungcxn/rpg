@@ -50,6 +50,7 @@ def light_big(L):
         yield from me.stand(8); keys.say('taps do not stop a big one'); yield from tap(c, me); yield from tap(c, me, 1); me.kindle(); keys.say('so he loads three'); load_(me, 3); keys.stick(-1); yield from me.walk(-12, turn=False); keys.stick(); yield from me.till(3, 8); yield from let(c, me); keys.say('that staggers it'); me.kindle(); yield from me.wait(4)
         load_(me, 3); yield from me.till(3, 3); keys.say('time for a second'); yield from me.till(3, 8); g.doom = False; g.last = True; yield from let(c, me); me.kindle(); yield from me.wait(16); yield from end(me, 20)
     return c.film(go(), n=166)
+import legs; legs.grow(Kindler)
 SCENES = dict(look=look, light=light, light_turn=light_turn, light_big=light_big); LEVELS = dict(light_turn=(2,), light_big=(2,))
 import kindle_heavy
 SCENES.update(kindle_heavy.HEAVY); LEVELS.update(kindle_heavy.ONLY)

@@ -3,7 +3,7 @@
 # blow(): wind up, lunge to the touch; slide(): shoved through the turf; throw(), hang_all(), fall_all(), wear(). a move is a generator (c, me, ..)
 from weights_fx import *
 from weights_shapes import TILT
-def film(c, gen, tail=16, cap=212):                  # cut where the scene is over, calm frames after it
+def film(c, gen, tail=16, cap=236):                  # cut where the scene is over, calm frames after it
     end = []
     def g():
         yield from gen; end.append(len(c.sc.frames))
@@ -65,9 +65,9 @@ def gone_big(c, b, way=1, apart=False, skip=0, up=0):              # a big foe b
     c.each.append(d); c.thud(b.x, b.y, 1.1)
 def struck(f, stun=30): f.hit(0, 0, 0, stun, size=.6, scrap=False)
 def clamp(v, a, b): return max(min(a, b), min(max(a, b), v))
-def fly(c, me, f, vx=2.4, up=3.4, spin=16, die=0, stop=0, to=None, brk=False, each=None):
+def fly(c, me, f, vx=2.4, up=3.4, spin=16, die=0, stop=0, to=None, brk=False, each=None, T=9, w=None):
     """from the frame it is struck. to: (dx, lift): it rises there eased, turning, and hangs (a step in the air). die: it breaks where it lands. brk: a big foe that breaks. each(f): while it flies"""
-    f.tok = tok = object(); struck(f); f.grip = True; w = me.f
+    f.tok = tok = object(); struck(f); f.grip = True; w = w or me.f
     def g():
         yield; c.stop = max(c.stop, stop); yield
         if f.big:
@@ -82,7 +82,7 @@ def fly(c, me, f, vx=2.4, up=3.4, spin=16, die=0, stop=0, to=None, brk=False, ea
             x, l, a = f.x, f.lift, f.turn
             for i in range(60):
                 if f.tok is not tok or f.hidden: return
-                k = EASE['out'](min(1, (i + 1) / 9)); f.x, f.lift, f.turn = x + (to[0] * w - (x - x0)) * k, l + (to[1] - l) * k, a * (1 - k) + 360 * w * k; f.stunned = 20; yield
+                k = EASE['out'](min(1, (i + 1) / T)); f.x, f.lift, f.turn = x + (to[0] * w - (x - x0)) * k, l + (to[1] - l) * k, a * (1 - k) + (360 * w * k if spin else 0); f.stunned = 20; yield
             return
         f.grip = None; f.vx, f.vu, f.spin = vx * w, up, spin * w
         while f.lift > 0 or f.vu > 0:
@@ -93,6 +93,12 @@ def fly(c, me, f, vx=2.4, up=3.4, spin=16, die=0, stop=0, to=None, brk=False, ea
         else: f.turn = f.spin = 0
     x0 = f.x; c.go(g())
 SMALL = lambda n: n > 1
+def short(P_, l=15):                                 # a level blow: the smear lies along the striking arm only, never out of the other fist
+    d = 0
+    for i in range(len(P_) - 1, 0, -1):
+        d += math.dist(P_[i], P_[i - 1])
+        if d > l: return P_[i:]
+    return P_
 class Lifter(Him):
     """him with his loads. worn: which are on him (near wrist, far wrist, near ankle, far ankle); slip: px each wrist load slid to the fist"""
     def __init__(s, c, x, y, level): super().__init__(c, x, y, level, None, tone=AIR[level]); s.worn = [1] * 4; s.slip = [0, 0]; s.hist = {k: [] for k in 'nfNF'}; s.old = dict.fromkeys('nfNF', 9); s.gone_ = 0; s.rest = s.p = S['stand']; c.loose = []
@@ -101,7 +107,7 @@ class Lifter(Him):
     def live(s):
         p = copy.copy(s.p)
         if s.calm:
-            k = .5 - .5 * math.cos(s.c.t / (19 if s.bare else 30) * math.tau); p = S['stand'].mix(S['beam'], k) if not s.bare else S['free'].but(sink=-8 + 1.2 * k, near=(-17, -8 - 2 * k), far=(17, -13 + 2 * k)); p.i = s.c.t // 6
+            k = .5 - .5 * math.cos(s.c.t / (19 if s.bare else 30) * math.tau); p = (S['stand'].mix(S['beam'], k) if s.level < 3 else S['stand3'].mix(S['beam3'], k)) if not s.bare else S['free'].but(sink=-8 + 1.2 * k, near=(-17, -8 - 2 * k), far=(17, -13 + 2 * k)); p.i = s.c.t // 6
         return p
     def man(s): return Trainer(s.look, s.live(), Loads(s.level, tuple(s.worn), slip=tuple(s.slip)), s.chains if not s.calm else None)
     def swept(s, keep=4): return {}
@@ -120,7 +126,7 @@ class Lifter(Him):
             for j, k in enumerate('nfNF'):
                 H, o = s.hist[k][-8:], s.old[k]
                 if o > 2 or len(H) < 2 or sum(math.dist(a, b) for a, b in zip(H, H[1:])) < 9: continue
-                P_ = line(*[(x, -u) for x, u in H]); turn_ = sum((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) for a, b, c in zip(P_, P_[1:], P_[2:])); side = (1 if turn_ >= 0 else -1) if abs(turn_) > .5 else 1 if P_[-1][0] > P_[0][0] else -1
+                P_ = line(*[(x, -u) for x, u in H]); P_ = short(P_) if j < 2 and max(p[1] for p in P_) - min(p[1] for p in P_) < 12 else P_; turn_ = sum((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) for a, b, c in zip(P_, P_[1:], P_[2:])); side = (1 if turn_ >= 0 else -1) if abs(turn_) > .5 else 1 if P_[-1][0] > P_[0][0] else -1
                 px = swing(P_, (11, 9)[j > 1] + s.level, SWING[s.level], s.level + j, (0, .4, .75)[o], side) if s.worn[j] else wind(P_, 8, AIR[s.level], 3 + j, (0, .35, .7)[o], False)
                 sc.put(Cell({q: v for q, v in px.items() if q[1] < 4}, True), 0, s.y, shadow=False, z=.4)
             if s.calm and s.level > 1 and s.worn[2] and s.worn[3]: sc.flat(Cell(sunk(s.level, s.man())[0] if s.f > 0 else {(-x, y): v for (x, y), v in sunk(s.level, s.man())[0].items()}, True), s.x, s.y)
@@ -143,32 +149,38 @@ class Lifter(Him):
         yield from s.play(Key(S['draw'], 3, 0, 'both'), Key(L_, n, abs(dx) * (-1 if back else 1), 'both', 'NF')); s.c.dust(s.x + 6 * s.f, s.y, 6, -s.f); yield from s.settle(6)
     def flit(s, x, y=None, lift=0, dir=None, pose=None):       # gone, and there: only thin wind between
         x0, y0, l0 = s.x, s.y, s.lift; s.x, s.y, s.lift = x, y if y is not None else s.y, lift; s.dir = dir or s.dir; s.calm = False; s.p = pose or s.p; s.gone_ = 1; w = x - x0
-        if abs(w) > 12: put(s.c, lambda k: wind(line((0, 0), (w * .5, -4 + (l0 - lift) * .5), (w, l0 - lift)), 9, AIR[s.level], 5, (0, .25, .55, .8)[k], False) if k < 4 else {}, x0, min(y0, s.y) - .5, l0 + 15, -1, 5)
+        if abs(w) > 12: put(s.c, lambda k: wind(line((w * .62, (l0 - lift) * .62 - 5), (w * .8, -6 + (l0 - lift) * .8), (w, l0 - lift)), 9, AIR[s.level], 5, (0, .25, .55, .8)[k], False) if k < 4 else {}, x0, min(y0, s.y) - .5, l0 + 15, -1, 5)
+def pound(c, x, y, size, r=13):                      # a load in the ground: crumbs only outward, from beyond its hole
+    for w in (-1, 1): c.burst('dirt', x + r * w, y + 1, 1, round(4 * size), 1.5 * size, 0 if w > 0 else 180, 60, lift=1.7 * size, shape='chip', rest=24, glow=False); c.burst('turf', x + r * w, y, 1, 2, 1.6 * size, 0 if w > 0 else 180, 60, lift=1.4 * size, shape='leaf', rest=18, glow=False)
+    c.jolt = max(c.jolt, round(2 + 2 * size))
 class Loose:
     """a load off him. mode hang fly lie; at x, y, lift"""
     def __init__(s, c, me, n):
-        m = me.man(); j = (*m.handat, *m.footat)[n]; s.c, s.me, s.n, s.level = c, me, n, me.level; s.x, s.y, s.lift = me.at(j); s.ang = me.f * ((*m.arm_ang, *m.leg_ang)[n] + TILT[n][0]); s.mode = 'hang'; s.t0 = c.t; s.path = []; me.worn[n] = 0; c.loose.append(s); c.each.append(s.draw); s.spin = 0; s.lift += 3 if n > 1 else 1
+        m = me.man(); j = (*m.handat, *m.footat)[n]; s.c, s.me, s.n, s.level = c, me, n, me.level; s.x, s.y, s.lift = me.at(j); s.ang = me.f * ((*m.arm_ang, *m.leg_ang)[n] + TILT[n][0]); s.mode = 'hang'; s.t0 = c.t; s.path = []; me.worn[n] = 0; c.loose.append(s); c.each.append(s.draw); s.spin = 0; s.lift += 3 if n > 1 else 1; s.z = .6; s.hard = 0
     def draw(s, sc, t):
         k = t - s.t0; L = s.level
         if s.mode == 'off': return
         if s.mode == 'lie':
-            up = (.35, .8, 1, 1.05, 1, 1, .97, .95, .9, .8, .66, .5, .36, .24, .14)[min(14, k)] if s.hard else 0; sc.put(Cell(down(L, 1 + s.n, s.n > 1, up) if up > .3 else over(dent(8, 2.6, 2 + s.n), {p: v for p, v in move(fallen(L, s.n > 1), 0, -4).items() if p[1] < 2}), True), s.x, s.y, lift=0, shadow=False, z=-.4); return
-        a = s.ang * s.me.f; px = solid(L, 15 * round(a / 15), small=s.n > 1); sc.flat(Cell({(x, y): 'g' for x in range(-6, 7) for y in (0, 1) if abs(x) + y < 6}), s.x, s.y); sc.put(Cell(px, True), s.x, s.y, lift=s.lift + (s.mode == 'hang' and (t + s.n) % 4 < 2), shadow=False, z=.6)
-        if s.mode == 'fly' and len(s.path) > 2: P_ = line(*s.path[-9:]); sc.put(Cell(swing(P_, 10 + L, SWING[L], 3 + s.n, 0, 1 if P_[-1][0] > P_[0][0] else -1), True), 0, s.y, shadow=False, z=.3)
+            up = (.35, .8, 1, 1.05, 1, 1, .97, .95, .9, .8, .66, .5, .36, .24, .14)[min(14, k)] if s.hard else 0; small = s.n > 1; sc.put(Cell(down(L, 1 + s.n, small, up if up > .3 else 0, s.n, 'back'), True), s.x, s.y, lift=0, shadow=False, z=-.4); sc.put(Cell(down(L, 1 + s.n, small, 0, s.n, 'load'), True), s.x, s.y, lift=0, shadow=False, z=.6 if s.hard and k < 14 else -.35); return
+        a = s.ang * s.me.f; px = load(L, 15 * round(a / 15), small=s.n > 1, n=s.n); sc.flat(Cell({(x, y): 'g' for x in range(-6, 7) for y in (0, 1) if abs(x) + y < 6}), s.x, s.y); sc.put(Cell(px, True), s.x, s.y, lift=s.lift + (s.mode == 'hang' and (t + s.n) % 4 < 2), shadow=False, z=s.z)
+        if s.mode == 'fly' and len(s.path) > 2: P_ = line(*s.path[-7:]); sc.put(Cell(swing(P_, 7 + L, SWING[L], 3 + s.n, .15, 1 if P_[-1][0] > P_[0][0] else -1, 0), True), 0, s.y, shadow=False, z=.3)
     def fly(s, x1, high=30, T=14, l1=2, spin=24, how=1.25):
         s.mode = 'fly'; s.path = [(s.x, -s.lift)]; x, l = s.x, s.lift
         for i in range(T): t = ((i + 1) / T) ** how; s.x, s.lift = lerp(x, x1, t), lerp(l, l1, t) + 4 * high * t * (1 - t); s.ang += spin; s.path.append((s.x, -s.lift)); yield
-    def land(s, foes=(), hard=1, up=4.2):                # like a safe: the turf stands up round it
+    def land(s, foes=(), hard=1, up=4.2, vx=2.2):                # like a safe: the turf stands up round it
         c = s.c; s.mode = 'lie'; s.t0 = c.t; s.hard = hard; s.lift = 0
-        if hard: c.thud(s.x, s.y, .9 + .25 * s.level); c.jolt = max(c.jolt, 3 + s.level); lie(c, lambda k: {p: v for p, v in crack(4, (14, 24, 34)[s.level - 1], s.level, 10).items() if k < 22 or noise2(*p, 3) > (k - 22) / 16}, s.x + 4, s.y + 1, 38)
-        for f in foes: fly(c, s.me, f, 2.2 * s.me.f * (1 if f.x >= s.x else -1), up, 15 * (1 if f.x >= s.x else -1), die=1, stop=2)
+        if hard: pound(c, s.x, s.y, .9 + .25 * s.level); c.jolt = max(c.jolt, 3 + s.level); lie(c, lambda k: {p: v for p, v in crack(4, (14, 24, 34)[s.level - 1], s.level, 10).items() if k < 22 or noise2(*p, 3) > (k - 22) / 16}, s.x + 4, s.y + 1, 38)
+        for f in foes: w = 1 if f.x >= s.me.x else -1; fly(c, s.me, f, vx + .5 * ((f.x - s.x) * w > 0), up, 15, die=1, stop=2, w=w)
 def spark(c, me, name, x, up, size=.9, ang=0, y=None): put(c, lambda k: burst(name, me.level, k, size, ang), x, (me.y if y is None else y), up, .3, 6, me.f)
+def aim(me, P1, limb, f):                            # a kick goes to the middle of the foe, where it is
+    if limb in 'nf' or f.big: return P1
+    i = 'NF'.index(limb); ft = list(P1.feet); want = clamp(f.lift + f.high - 2 - me.lift, 3, 27); y = -want; x = (math.sqrt(max(9, 19 ** 2 - (want - 14) ** 2)) + 3) if f else 0; ft[i] = (min(ft[i][0], x), y); return P1.but(feet=tuple(ft))
 def tip(me, pose, limb): m = Trainer(me.look, pose, Loads(me.level, tuple(me.worn), slip=tuple(me.slip))); return (*m.handat, *m.footat)['nfNF'.index(limb)]
 def blow(c, me, f, pose, limb, react, wind=None, wait=8, n=3, name='press', stop=2, size=.9, lift=None, push=2, post=5, ang=0, key='light', reach_=30):
     """wind up, lunge so that the limb touches f on the last frame of the strike, react() on that frame, two frames on with it, held"""
-    keys.tap(key) if key else 0; j = 'nfNF'.index(limb); P1 = S[pose]; W_ = S[wind or ('draw' if j < 2 else 'lift')]
+    keys.tap(key) if key else 0; j = 'nfNF'.index(limb); P1 = S[pose]; was = me.lift; me.lift = me.lift if lift is None else lift; P1 = aim(me, P1, limb, f); me.lift = was; W_ = S[wind or ('draw' if j < 2 else 'lift')]
     if j < 2 and me.worn[j]: me.slip[j] = 3
-    yield from me.play(Key(W_, wait - 1, -2, 'both', '', lift if lift is None else me.lift), Key(W_, 1, -1, 'line')); f.way = None if f.way else f.way; q = tip(me, P1, limb); go = clamp((f.x - me.x) * me.f - (f.w - 2) - q[0], -8, reach_)
+    yield from me.play(Key(W_, wait - 1, -2, 'both', '', lift if lift is None else me.lift), Key(W_, 1, -1, 'line')); f.way = None if f.way else f.way; q = tip(me, P1, limb); go = clamp((f.x - me.x) * me.f - (f.w - (2 if j < 2 or f.big else 3)) - q[0], -8, reach_)
     yield from me.play(Key(P1, n, go, 'snap', limb, lift)); x, y, u = me.at(q); spark(c, me, name, x, u, size, ang); react(); heavy = me.worn[j]
     if heavy: c.jolt = max(c.jolt, 2 + me.level); hop_(c, me, me.x, 2 + me.level)
     yield from me.play(Key(P1, 2 + stop * 0, push, 'line', '', lift), Key(P1.but(lean=P1.lean * .9), post, 1, 'out', '', lift))
@@ -195,15 +207,24 @@ def throw(c, me, n, x1, high=30, T=14, pose='toss', limb='N', l1=2, wait=8, how=
         yield from L.fly(x1, high, T, l1, spin * me.f, how); L.land([f for f in touch if not f.hidden])
     c.go(g()); yield from me.play(Key(S[pose].but(sink=-9), 6, 1, 'out'))
 def hang_all(c, me): return [Loose(c, me, n) for n in range(4) if me.worn[n]]
+def fall_on(c, me, L, foes, T=7, mid=None):                    # each hanging load comes down on one foe, that one is struck as it lands and flies outward
+    for i, (l, f) in enumerate(zip(L, foes)):
+        def g(l=l, f=f, i=i):
+            for _ in range(i * 3): yield
+            x0, u0, fx, fu = l.x, l.lift, f.x, f.lift; w = 1 if fx > (me.x if mid is None else mid) else -1; f.tok = object(); f.grip = True; l.mode = 'fly'; l.path = [(l.x, -l.lift)]
+            for q in range(T):
+                k = ((q + 1) / T) ** 1.7; l.x = lerp(x0, fx - 5 * w, k); l.lift = lerp(u0, 2, k) + 34 * k * (1 - k); l.y = lerp(l.y, f.y + .5, k); l.ang += 24 * w; f.lift = lerp(fu, 0, k); f.stunned = 20; l.path.append((l.x, -l.lift)); yield
+            l.land(); fly(c, me, f, 2.7, 4.2, 15, die=1, stop=1 if i % 2 else 0, w=w)
+        c.go(g())
 def fall_all(c, me, hard=1, foes=(), wide=1):                # they fall where they hang; the last one shakes the land
     L = [l for l in c.loose if l.mode == 'hang']
     def g(l, i):
         for _ in range(i): yield
         v = 0; out = (-3, 3.4, -1, 1.4)[l.n] * me.f * wide
         while l.lift > 2: v += .9; l.lift = max(0, l.lift - v); l.x += out; yield
-        l.land([f for f in foes if not f.hidden] if i == len(L) - 1 else (), hard and i > len(L) - 3)
+        l.land([f for f in foes if not f.hidden] if i == len(L) - 1 else (), hard and i > len(L) - 3, vx=3.6)
     for i, l in enumerate(L): c.go(g(l, i))
-def wear(c, me, x=None, say='he steps into them again'):       # to where they lie; his heel strikes, they leap, he is in them
+def wear(c, me, x=None, say='they come home to his heel'):       # to where they lie; his heel strikes, they leap, he is in them
     L = [l for l in c.loose if l.mode == 'lie']; x = x if x is not None else sum(l.x for l in L) / len(L); keys.say(say) if say else 0
     if abs(x - me.x) > 6: yield from me.go(x - me.x, 3.4)
     me.dir = 'right'; me.calm = False; yield from me.play(Key(S['lift'], 4, 0, 'both')); yield from me.play(Key(S['stand'], 2, 0, 'into', 'N')); c.thud(me.x, me.y, .8); m = Trainer(me.look, S['stand'], Loads(me.level)); J = (*m.handat, *m.footat); done = []

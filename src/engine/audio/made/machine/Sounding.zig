@@ -22,6 +22,8 @@ arc_low: signal.Filter = .{},
 arc_high: signal.Filter = .{},
 grains: [32]Grain = @splat(.{}),
 next_grain: usize = 0,
+// samples a maker gave, taken so far
+taken: usize = 0,
 
 pub fn init(source: LayerSpec.Source, seed: u32) Sounding {
     var rng = LayerSpec.rng_of(seed);
@@ -67,7 +69,14 @@ pub fn next(self: *Sounding, spec: *const LayerSpec, now: f32) f32 {
             ticks.ring_ms.get(now) / 1000,
             now,
         ),
+        .made => |made| self.next_given(made.samples),
     };
+}
+
+fn next_given(self: *Sounding, samples: []const f32) f32 {
+    if (self.taken == samples.len) return 0;
+    defer self.taken += 1;
+    return samples[self.taken];
 }
 
 fn next_saws(self: *Sounding, hz: f32, copies: usize, cents: f32) f32 {

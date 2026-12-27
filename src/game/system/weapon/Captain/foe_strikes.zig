@@ -4,7 +4,6 @@ const fixed = @import("engine:fixed.zig");
 const trig = @import("engine:trig.zig");
 const Status = @import("../../../entity/Status.zig");
 const Mobs = @import("../../../entity/Mobs.zig");
-const fight_form_pirate_captain = @import("../../../fight/form/pirate/captain.zig");
 const fight_hit = @import("../../fight/hit.zig");
 const Scene = @import("../../Scene.zig");
 const Context = @import("../Context.zig");
@@ -73,9 +72,8 @@ pub fn hits(captain: *Captain, context: Context, i: usize, spot: [2]f32, blow: B
     const doom = if (flies and mobs.shield[i].hot()) Doomed.room(&captain.doomed, mob) else null;
     const harm = if (doom == null) blow.harm else 0;
     const from = fixed.from_floats(spot);
-    const sound = fight_form_pirate_captain.sounds.hit;
     scene.player.landed = true;
-    if (!fight_hit.goes_in(scene, i, .flown, harm, blow.poise, from, sound)) return;
+    if (!fight_hit.goes_in(scene, i, .flown, harm, blow.poise, from, null)) return;
     if (!mobs.alive(i)) return;
     if (blow.burns > 0) scene.statuses.add(
         .mob(i),

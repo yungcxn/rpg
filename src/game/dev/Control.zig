@@ -838,8 +838,8 @@ pub const commands = [_]Command{
     },
     .{
         .name = "scariness",
-        .usage = "scariness <1..3> own the werewolf's body levels up to that one (his " ++
-            "weapons: level claws 2)",
+        .usage = "scariness <1..3> own the werewolf's body levels up to that one; no " ++
+            "weapon of a morph acts above his body",
         .sim = true,
         .run = control_player.cmd_scariness,
     },
@@ -891,8 +891,8 @@ pub const commands = [_]Command{
     .{
         .name = "level",
         .usage = "level <class> <1-3> a class's blade level: owns its twig's nodes up to it, " ++
-            "none past (a werewolf's weapon: its own level); level player <1-5> his own, by " ++
-            "the body branch's nodes",
+            "none past (a morph's weapon: its own level, his body comes along); level player " ++
+            "<1-5> his own, by the body branch's nodes",
         .sim = true,
         .run = control_player.cmd_level,
     },

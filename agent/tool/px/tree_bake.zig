@@ -7,6 +7,7 @@ const png = @import("png");
 const Ctx = @import("Ctx.zig");
 const PxCommand = @import("Command.zig");
 const image = @import("image");
+const art = @import("art");
 const Shot = @import("raster/Shot.zig");
 const fault = @import("raster/fault.zig");
 const render = @import("raster/render.zig");
@@ -48,9 +49,10 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
         return error.Structure;
     }
     const img = try image.file.read_png(ctx.io, arena, path);
+    const signed = try with_signs(ctx, px, shot);
     var changed: usize = 0;
     for (0..menu_atlas.tree_h) |y| for (0..menu_atlas.w) |x| {
-        const index = px[y * menu_atlas.w + x];
+        const index = signed[y * menu_atlas.w + x];
         const now = image.palette.rgba_of(if (index == 0) sky_at(x, y) else index);
         const was = img.at(x, y);
         if (!std.mem.eql(u8, was, &now)) changed += 1;
@@ -60,6 +62,40 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
     try out.print("wrote {s}: tree rows 0..{d}, {d} px changed\n", .{
         path, menu_atlas.tree_h, changed,
     });
+}
+
+const sign_px = art.Grid.tile_px;
+const Sign = [sign_px * sign_px]u8;
+
+fn sign_of(sheet: png.Rgba, arm: usize) !Sign {
+    var sign: Sign = undefined;
+    const left = menu_atlas.sign_column(arm) * sign_px;
+    for (&sign, 0..) |*color, i| {
+        const y = menu_atlas.sign_row * sign_px + i / sign_px;
+        color.* = try image.palette.index_of(sheet.at(left + i % sign_px, y));
+    }
+    return sign;
+}
+
+// the arms' signs on their cords, each by its highest px: `sign_<arm>` marks the cord's end
+fn with_signs(ctx: *Ctx, px: []const u8, shot: Shot) ![]const u8 {
+    const out = try ctx.arena.dupe(u8, px);
+    const sheet = try ctx.read_sheet();
+    var hung: usize = 0;
+    for (menu_atlas.arm_signs, 0..) |name, arm| for (shot.marks[0]) |mark| {
+        if (!std.mem.startsWith(u8, mark.key, "sign_")) continue;
+        if (!std.mem.eql(u8, mark.key["sign_".len..], name)) continue;
+        hung += 1;
+        const sign = try sign_of(sheet, arm);
+        const highest = std.mem.findNone(u8, &sign, &.{0}) orelse return error.SignEmpty;
+        const left = @as(usize, @intFromFloat(@round(mark.x))) - highest % sign_px;
+        const top = @as(usize, @intFromFloat(@round(mark.y))) - highest / sign_px;
+        for (sign, 0..) |color, i| {
+            if (color != 0) out[(top + i / sign_px) * shot.w + left + i % sign_px] = color;
+        }
+    };
+    if (hung != menu_atlas.arm_signs.len) return error.SignMissing;
+    return out;
 }
 
 test "sky is blue above the haze, mist below, and mixes in between" {
@@ -76,7 +112,8 @@ pub const commands = [_]PxCommand{
         .name = "tree",
         .args = "<tree.tri> [atlas.png]",
         .help =
-        \\render the skill tree (tree_menu.py) over its sky into the menu atlas rows 0..720
+        \\render the skill tree (tree_menu.py) over its sky into the menu atlas rows 0..720,
+        \\the cyborg's arms' signs from the sheet on it
         ,
         .run = command,
     },

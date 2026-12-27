@@ -15,10 +15,11 @@ import math
 import os
 import sys
 
-CELL = (960, 720)
+CELL = (1200, 720)
 GROUND = (480, 712)
 TILT = 0.0
 BONES = [("root", None, (0, 0, 0), (0, 0, 10))]
+MARKS = {}  # sign_<arm>: where px tree hangs the arm's sign (its own from the hud) into the picture
 ACTIONS = {"rest": [(0, {})]}
 PARTS = []
 NODES = []  # (id, branch, sx, sy)
@@ -1099,68 +1100,91 @@ def body_signal_hands():
     return signal["starts"] + body["starts"]
 
 
+# an iron band with three bolts round the front of a limb
+def band(name, pts, s0, s1, r):
+    seg = [at_s(pts, s0 + (s1 - s0) * k / 6)[0] for k in range(7)]
+    tube(name, seg, r, r - 1.0, "band_metal", bark=0, segs=24, cap=False,
+         front_only=(-math.pi * 0.55, math.pi * 0.55))
+    for j in range(3):
+        q, _ = at_s(pts, s0 + (s1 - s0) * (0.2 + 0.3 * j))
+        blob(f"{name}_bolt{j}", add(q, (0, -r - 0.2, 0)), 1.5, "iron", squash=(1, 1, 1))
+
+
+# a cable wound round a twig's foot
+def coil(name, p, r0, r1, mat, upto):
+    reach = length(p) * upto
+    out = []
+    for k in range(int(reach / 1.2)):
+        q, t = at_s(p, k * 1.2)
+        n = norm(cross(t, (0, 1, 0)))
+        b = cross(t, n)
+        a, r = k * 0.2, r0 + (r1 - r0) * k * 1.2 / reach + 1.2
+        out.append(add(q, add(mul(n, math.cos(a) * r), mul(b, math.sin(a) * r))))
+    tube(name, out, 1.4, 1.1, mat, bark=0, segs=6, step=1.2)
+
+
+# a short spur between a twig's two buds with the arm's sign on a cord under it
+def spur(name, p, s, side, drop=5):
+    mid, _ = at_s(p, s)
+    x, y = screen(mid)
+    end = (x + side * 17, y - 5)
+    tube(f"cyb_spur_{name}", [mid, M(x + side * 8, y - 1, mid[1] - 1), M(*end, mid[1] - 2)],
+         2.6, 1.2, "bark", seed=9, collar=0.3)
+    top = M(end[0] - side, end[1], mid[1] - 3)
+    foot = sub(top, (0, 0, drop))
+    rod(f"cyb_cord_{name}", top, foot, 0.9, "rope")
+    BONES.append((f"sign_{name}", None, foot, sub(foot, (0, 0, 4))))
+    MARKS[f"sign_{name}"] = f"sign_{name}"
+
+
+# one long bough: a twig for his body, then one an arm (art/form/cyborg/arm_band.zig), two buds
+# each; the fork's is the bough's own end
 def cyborg():
+    r0, r1, power = 27, 4, 0.75
     pts = tube("bough_cyborg",
-               [M(498, 540, -12), M(560, 538, -16), M(630, 524, -20), M(684, 516, -22)],
-               26, 11, "bark", seed=110, flare=0.3, sink=4, power=0.7, gnarl=0.1, taper=(16, 8.0))
+               [M(498, 540, -12), M(590, 556, -16), M(690, 552, -20), M(800, 556, -22),
+                M(910, 544, -22), M(1010, 552, -22), M(1096, 534, -22), M(1156, 542, -22)],
+               r0, r1, "bark", seed=110, flare=0.3, sink=4, power=power, gnarl=0.06,
+               taper=(20, 2.0))
     L0 = length(pts)
-    for k, (s0, s1) in enumerate(((30, 44), (88, 100), (136, 146))):
-        seg = [at_s(pts, s)[0] for s in range(s0, s1 + 1, 3)]
-        r = 26 + (11 - 26) * ((s0 / L0) ** 0.7) + 2.2
-        tube(f"cyb_plate{k}", seg, r, r - 1.5, "band_metal", bark=0, segs=20,
-             front_only=(-math.pi * 0.55, math.pi * 0.55), cap=False)
-        for j in range(3):
-            q, t = at_s(pts, s0 + (s1 - s0) * (0.15 + 0.3 * j))
-            blob(f"cyb_bolt{k}_{j}", add(q, (0, -r - 0.2, 0)), 1.5, "iron", squash=(1, 1, 1))
-    tips = {
-        "cannon": [(684, 516), (722, 488), (768, 464), (816, 448), (856, 442)],
-        "punch": [(684, 516), (734, 518), (786, 524), (836, 530), (874, 536)],
-        "saber": [(684, 516), (716, 548), (750, 574), (780, 592)],
-    }
-    for name, ctrl in tips.items():
-        p = tube(f"cyb_{name}", [M(x, y, -22) for x, y in ctrl], 8.5, 4.4, "bark",
-                 seed=120 + len(name))
-        L = length(p)
-        levels = 4 if name != "saber" else 2
-        prev = None
-        for lv in range(levels):
-            nid = f"{name}_{lv + 2}"
-            node(nid, "cyborg", p, 28 + lv * (L - 34) / max(1, levels - 1), prev=prev)
-            prev = nid
-        for k, s0 in enumerate((12, 44 if levels > 2 else 40)):
-            seg = [at_s(p, s)[0] for s in range(s0, s0 + 9, 3)]
-            rr = 8.5 - 5.3 * s0 / L + 1.6
-            tube(f"cyb_{name}_collar{k}", seg, rr, rr - 0.4, "band_metal", bark=0, segs=16,
-                 cap=False, front_only=(-1.7, 1.7))
-        coil = []
-        n = int(L / 1.2)
-        for k in range(n):
-            q, t = at_s(p, k * 1.2)
-            nn = norm(cross(t, (0, 1, 0)))
-            b = cross(t, nn)
-            ang = k * 0.2
-            rr = 8.5 - 5 * k / n + 1.3
-            coil.append(add(q, add(mul(nn, math.cos(ang) * rr), mul(b, math.sin(ang) * rr))))
-        tube(f"cyb_cable_{name}", coil, 1.4, 1.1, "cable_pink" if name == "punch" else "cable",
-             bark=0, segs=6, step=1.2)
-        for k, (a0, a1) in enumerate(((0.58, 0.79), (0.8, 1.0))):
-            seg = [at_s(p, L * a0 + (L * (a1 - a0)) * j / 8)[0] for j in range(9)]
-            rr = 8.5 - 5.3 * a0 + 1.2
-            tube(f"cyb_{name}_graft{k}", seg, rr, rr - 0.8, "band_metal", bark=0, segs=16)
-        end, t = at_s(p, L)
-        if name == "cannon":
-            rod("cyb_barrel", sub(end, mul(t, 6)), add(end, mul(t, 7)), 4.4, "metal")
-            rod("cyb_muzzle", add(end, mul(t, 5)), add(end, mul(t, 8)), 5.2, "iron")
-        elif name == "punch":
-            blob("cyb_knuckle", add(end, mul(t, 3)), 5.5, "band_metal", squash=(1.0, 0.9, 0.9))
-        else:
-            fin = [add(end, mul(t, -24)), add(end, mul(t, -8)), add(end, mul(t, 10))]
-            tube("cyb_fin", [add(f, (0, -2, 5 - 2 * i)) for i, f in enumerate(fin)], 1.6, 0.6,
-                 "lamp_snow", bark=0, segs=6)
+    for k, (s0, s1) in enumerate(((44, 58), (168, 180), (306, 316), (440, 449))):
+        band(f"cyb_plate{k}", pts, s0, s1, r0 + (r1 - r0) * (s0 / L0) ** power + 2.4)
     for k in range(2):
-        ctrl = [M(474 + k * 6, 600 - k * 8, -64), M(540, 560 + k * 4, -28),
-                M(620, 534 + k * 3, -24), M(684, 528 + k * 2, -28)]
-        tube(f"cyb_main_cable{k}", ctrl, 1.9, 1.6, "cable", bark=0, segs=8)
+        tube(f"cyb_main_cable{k}",
+             [M(474 + k * 6, 606 - k * 8, -64), M(570, 580 + k * 4, -34), M(690, 572 + k * 4, -34),
+              M(810, 572 + k * 3, -32), M(930, 556 + k * 2, -28)],
+             1.9, 1.4, "cable", bark=0, segs=8)
+    # way from the bough on, radius, the side its sign hangs on
+    twigs = {
+        "chassis": ([(566, 550), (590, 512), (584, 486), (592, 458)], 9, 0),
+        "saber": ([(596, 550), (612, 602), (640, 626), (644, 672)], 7.6, -1),
+        "buster": ([(650, 550), (664, 506), (690, 486), (694, 450)], 7.4, 1),
+        "punch": ([(706, 550), (716, 596), (708, 632), (726, 676)], 7.2, 1),
+        "staff": ([(770, 550), (784, 514), (782, 490), (800, 464)], 7, -1),
+        "fangs": ([(806, 550), (822, 594), (850, 618), (854, 666)], 6.6, -1),
+        "iron": ([(868, 550), (884, 504), (908, 482), (908, 446)], 6.4, 1),
+        "wheel": ([(900, 550), (908, 584), (900, 620), (916, 666)], 6, 1),
+        "umbrella": ([(960, 550), (970, 506), (964, 476), (976, 440)], 5.8, -1),
+        "thrower": ([(984, 550), (998, 586), (1024, 610), (1028, 658)], 5.4, -1),
+        "pipe": ([(1052, 550), (1064, 508), (1090, 486), (1094, 452)], 5, 1),
+        "drill": ([(1074, 550), (1084, 566), (1108, 596), (1106, 642)], 4.8, -1),
+    }
+    for k, (name, (way, r, side)) in enumerate(twigs.items()):
+        q, _ = at_s(pts, nearest_s(pts, way[0][0], 550))
+        p = tube(f"cyb_{name}", [q] + [M(x, y, q[1] - 4) for x, y in way[1:]], r, 2.0, "bark",
+                 seed=140 + sum(map(ord, name)) % 60, power=0.8, flare=0.5, taper=(10, 1.0))
+        L = length(p)
+        hangs = way[-1][1] > way[0][1]
+        first, last = (0.34 if hangs else 0.42), 0.97
+        node(f"{name}_2", "cyborg", p, L * first)
+        node(f"{name}_3", "cyborg", p, L * last, prev=f"{name}_2")
+        if side == 0:
+            continue
+        spur(name, p, L * (first + (last - first) * (0.3 if hangs else 0.5)), side)
+        coil(f"cyb_cable_{name}", p, r, r * 0.6, "cable_pink" if k % 2 else "cable", 0.36)
+    node("fork_2", "cyborg", pts, L0 - 44)
+    node("fork_3", "cyborg", pts, L0 - 2, prev="fork_2")
+    spur("fork", pts, L0 - 22, 1, 9)
 
 
 def nearest_s(pts, sx, sy):

@@ -10,6 +10,7 @@ const vecmath = @import("engine:vecmath.zig");
 const audio_sfx = @import("../../../audio/sfx.zig");
 const back_fin = @import("../../../art/form/cyborg/rockets/back_fin.zig");
 const fight_form_cyborg_rockets = @import("../../../fight/form/cyborg/rockets.zig");
+const Player = @import("../../../Player.zig");
 const Scene = @import("../../Scene.zig");
 const arm_sound = @import("../arm_sound.zig");
 const Rockets = @import("../Rockets.zig");
@@ -65,13 +66,23 @@ pub fn step(state: *const Rockets, scene: Scene) void {
     } else if (trembles(state, scene.tick)) |gain| {
         scene.sounds.held[hum_voice] = .{
             .loop = @backingInt(arm_sound.id(set ++ "full_hold", 0, 0)),
-            .gain = loudness(gain),
+            .gain = loudness(scene.player, gain),
         };
     }
 }
 
-pub fn loudness(share: f32) u8 {
-    return @intFromFloat(@min(Mixer.full, own_gain * share * arm_sound.set_gain));
+pub fn loudness(player: *const Player, share: f32) u8 {
+    const own = own_gain * beside(player) * share;
+    return @intFromFloat(@min(Mixer.full, own * arm_sound.set_gain));
+}
+
+// the softest arms of the twelve: a bang of any body stays under their blows too
+fn beside(player: *const Player) f32 {
+    return switch (player.arms.held) {
+        .buster => if (player.gain == 0) 0.72 else 0.93,
+        .punch => 0.93,
+        .saber, .staff, .fangs, .iron, .wheel, .umbrella, .thrower, .pipe, .drill, .fork => 1,
+    };
 }
 
 fn row(state: *const Rockets, scene: Scene) void {
@@ -174,7 +185,7 @@ fn hum(scene: Scene, rocket: *const Rocket) Held.Want {
     const at = fixed.from_floats(.{ rocket.at[0], rocket.at[1] });
     return .{
         .loop = @backingInt(hold.loop),
-        .gain = loudness(near(scene, at) * between(hold.gain, share)),
+        .gain = loudness(scene.player, near(scene, at) * between(hold.gain, share)),
         .pan = scene.pan_at(at[0]),
         .pitch = Mixer.pitch_of(between(hold.bend, share)),
         // each its own hum: the one after it starts anew
@@ -192,11 +203,11 @@ fn near(scene: Scene, at: @Vector(2, i32)) f32 {
 }
 
 fn from_him(scene: Scene, sound: recipe.Id, off: i8) void {
-    scene.put(sound, comptime loudness(1), 0, off);
+    scene.put(sound, loudness(scene.player, 1), 0, off);
 }
 
 fn from(scene: Scene, rocket: *const Rocket, sound: recipe.Id, off: i8) void {
     const at = fixed.from_floats(.{ rocket.at[0], rocket.at[1] });
-    const gain = loudness(near(scene, at));
+    const gain = loudness(scene.player, near(scene, at));
     if (gain > 0) scene.play_pitched(sound, at[0], gain, off);
 }

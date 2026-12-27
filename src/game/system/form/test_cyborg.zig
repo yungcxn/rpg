@@ -31,22 +31,22 @@ test "the cyborg dash: the jet and its servo at the start, the small landing onc
     var game = Game.init_plain();
     game.player.form = .cyborg;
     game.step(test_util.press(.roll));
-    try t.expect(game.sounds.contains(.cyborg_dash) and game.sounds.contains(.cyborg_servo));
-    try t.expect(!game.sounds.contains(.roll) and !game.sounds.contains(.cyborg_land));
+    try t.expect(game.sounds.contains(.cyborg_dash) and game.sounds.contains(.cyborg_body_dash_1));
+    try t.expect(!game.sounds.contains(.roll) and !game.sounds.contains(.cyborg_body_land_1));
     var lands: usize = 0;
     while (game.player.mode == .roll) {
         game.step(.empty);
-        lands += @intFromBool(game.sounds.contains(.cyborg_land));
+        lands += @intFromBool(game.sounds.contains(.cyborg_body_land_1));
     }
     for (0..10) |_| {
         game.step(.empty);
-        lands += @intFromBool(game.sounds.contains(.cyborg_land));
+        lands += @intFromBool(game.sounds.contains(.cyborg_body_land_1));
     }
     try t.expectEqual(@as(usize, 1), lands);
     var human_game = Game.init_plain();
     human_game.step(test_util.press(.roll));
     while (human_game.player.mode == .roll) human_game.step(.empty);
-    try t.expect(!human_game.sounds.contains(.cyborg_land));
+    try t.expect(!human_game.sounds.contains(.cyborg_body_land_1));
 }
 
 test "the human roll and the wolf dash leave no line and no ring" {
@@ -132,7 +132,7 @@ test "every arm: a light held on goes where its keys say, never into the sword's
         game.mobs.n = 0;
         game.player.form = .cyborg;
         game.skilltree.arms_undrawn = true;
-        game.skilltree.arms.set(arm, 1);
+        game.skilltree.put_arm_level(arm, 1);
         game.player.arms.held = arm;
         errdefer std.debug.print("{t}\n", .{arm});
         for (0..80) |_| {

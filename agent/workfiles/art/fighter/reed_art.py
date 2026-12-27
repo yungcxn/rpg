@@ -127,12 +127,12 @@ def turf(k, level=2, way=-1, seed=3):                   # his heels leave the gr
         if i % 3 == 1: px.update({(round(x) + p, round(y) + q): 'w' if q > 0 else 'u' if p < 1 else 'g' for p in (-1, 0, 1, 2) for q in (-1, 0, 1) if not (abs(p - .5) > 1 and q)})
         else: stick(px, x, y, way * (90 - math.degrees(a)) + rnd.uniform(-30, 30) + k * 25, 6 if k < 3 else 4, 'lg' if i % 2 and level == 1 else 'gg' if i % 2 else STRAW[level])
     return px
-def dent(k=1, l=17, seed=5):                            # where he fell: the turf is trodden open, flat: torn patches of brown and of dark grass, a ragged edge, never a hole
+def dent(k=1, l=17, seed=5):                            # where he fell: the turf is trodden open, flat: dark grass laid flat, a few torn strokes of navy in its middle (brown was a dung heap), a ragged edge, never a hole
     px = {}; L = l * (.6, 1, 1)[k]
     for x in range(-round(L) - 5, round(L) + 6):
         for y in range(-6, 7):
             d = math.hypot(x / L, y / 3.4) + (soft(x * .7 + seed, y * 1.5, seed) - .5) * 1.15; m = soft(x * .55 + 40, y * 1.3 + 9, seed + 1)
-            if d < 1 and m > (.2, .2, .45)[k]: px[x, y] = 'g' if d > .66 or m > .74 else 'w' if m > .52 else 'u'
+            if d < 1 and m > (.2, .2, .45)[k]: px[x, y] = 'g' if d > .5 or m > .6 or (x + y * 2) % 5 == 0 else 'n'
     return px
 def combed(ph0, ph1, r=25, level=2, seed=6):            # the grass his wind has laid down: short strokes along the way he turned, two tones, with gaps
     px = {}; rnd = random.Random(seed)

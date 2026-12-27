@@ -438,7 +438,7 @@ test "fork: light, string and heavy, every level and facing, stay within the spr
         var game: Game = Game.init();
         game.player.form = .cyborg;
         game.skilltree.arms_undrawn = true;
-        game.skilltree.arms.set(.fork, @intCast(level));
+        game.skilltree.put_arm_level(.fork, @intCast(level));
         game.player.arms.held = .fork;
         const at = test_util.mob_target(&game, 24);
         const px = fixed.px(at) - @as(@Vector(2, i32), .{ 24, 0 });
@@ -457,7 +457,7 @@ test "fork: light, string and heavy, every level and facing, stay within the spr
             const key: @import("../../../input/control.zig").Action =
                 if (scene == 2) .heavy else .attack;
             game.step(if (holds) .initOne(key) else .empty);
-            const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
+            const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 0));
             layer.begin(.{ body.x - 200, body.y - 120 });
             var sorted = buffers.sorted();
             add(&sorted, &layer, &game, body, cull.bottom(body));

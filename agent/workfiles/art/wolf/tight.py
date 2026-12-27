@@ -2,7 +2,7 @@
   body <i> <x> <y> <w> <h>                      where it lies in the png
   <move> <facing> <n> ticks .. (game.py's own line) at <layer>:<i>,<x>,<y> ..     its top left in the old cell; layer body is him, the others as their sheet's name ends
 then lays every frame again out of it and holds it against game/, px for px. For assets/wolf
-<file>_<weapon's level>_<body's level> is a sheet on the body of another level: out of mixed/c<body>/<file>_<weapon>"""
+<file>_<weapon's level>_<body's level> is a sheet on the body of a higher level, never a lower one (kb/design/forms.txt the level rule): out of mixed/c<body>/<file>_<weapon>"""
 import sys, re, glob, os; os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 4, "agent/scratch/wolf"))
 import numpy as np
 from multiprocessing import Pool
@@ -51,7 +51,7 @@ def one(n):
         (x, y), (bh, bw) = place[i], B[i].shape; cell = np.zeros((C, C, 4), np.uint8); cell[y0:y0+bh, x0:x0+bw] = back[y:y+bh, x:x+bw]; on = c > 0; bad += int((cell[..., 3] > 0).astype(int).__ne__(on).sum() + (cell[..., :3][on] != col[c[on]]).any(1).sum())
     return n, len(B), len(pal), im.size, os.path.getsize(f'tight/{n}.png'), bad, drawn - seen
 if __name__ == '__main__':
-    N = sys.argv[1:] or [n for n in [f'{f}_{l}' for f in FILES for l in (1, 2, 3)] + [f'{f}_{l}_{b}' for f in FILES for l in (1, 2, 3) for b in (1, 2, 3) if b != l] if os.path.exists(source(n) + '.txt')]; tot = 0; red = []
+    N = sys.argv[1:] or [n for n in [f'{f}_{l}' for f in FILES for l in (1, 2, 3)] + [f'{f}_{l}_{b}' for f in FILES for l in (1, 2, 3) for b in range(l + 1, 4)] if os.path.exists(source(n) + '.txt')]; tot = 0; red = []
     with Pool(4) as p:
         for n, b, c, s, k, bad, lost in p.imap(one, N): tot += k; (bad or lost) and red.append((n, bad, lost)); print(f'{n:11} bodies {b:5} colours {c:2} {s[0]}x{s[1]} {k//1024} KB')
     print('all', tot // 1024, 'KB', len(N), 'sheets; red (sheet, px wrong, px in no frame):', red)

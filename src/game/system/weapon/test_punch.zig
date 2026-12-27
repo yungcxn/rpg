@@ -300,7 +300,7 @@ test "punch: the engine turns over as the fist goes up, and the let go cuts it o
     for (0..load.stages + 1) |stage| {
         var game = start(3, &.{});
         run(&game, .attack, load.shown_from - 1);
-        try t.expectEqual(Held.silent, game.sounds.held);
+        try t.expectEqual(Held.Want{}, game.sounds.held[0]);
         run(&game, .attack, 1);
         try t.expectEqual(@backingInt(recipe.Id.cyborg_punch_lift_3), game.sounds.held[0].head);
         try t.expectEqual(Held.none, game.sounds.held[0].loop);
@@ -308,7 +308,7 @@ test "punch: the engine turns over as the fist goes up, and the let go cuts it o
         try t.expectEqual(stage, game.sounds.held[0].take);
         try t.expectEqual(stage > 0, game.sounds.held[0].loop != Held.none);
         run(&game, null, 1);
-        try t.expectEqual(Held.silent, game.sounds.held);
+        try t.expectEqual(Held.Want{}, game.sounds.held[0]);
         const lets = [_]recipe.Id{
             .cyborg_punch_let_3,  .cyborg_punch_let1_3, .cyborg_punch_let2_3,
             .cyborg_punch_let3_3, .cyborg_punch_let4_3, .cyborg_punch_let5_3,

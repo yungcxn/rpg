@@ -39,14 +39,15 @@ saber, the runner: many small cuts, always moving, winds the wheel
   the wheel's level, which it spends. He draws it with three dashes. Fewer ghosts: the heavy.
 
 cannon, the setter: slow and heavy, shapes the field
-- light tap and hold: 5 levels as settled.
+- light tap and hold: charge stages 1 to 5 as settled, the last one 1, 3, 5 by weapon level 1, 2, 3
+  (two nodes to buy, never above his body's level: kb/design/forms.txt the level rule).
 - heavy (Q5, r a): a) the hung shot: the ball stays 16 px ahead, turning, lighting the ground, 4 s,
   blinking in the last; it hurts what walks into it, once; struck, it flies where he faces. One at a
   time, unstruck it bursts small. b) backblast: fired behind him, thrown ahead 20 to 90 px by level.
   c) nothing, the user's own word (12-06, "like cyborg projectiles").
 
 punch, the breaker: one committed blow, close, spends the wheel
-- light tap and hold: the lunge, 5 levels, rock tiers at 1, 3, 5, as settled.
+- light tap and hold: the lunge, stages and weapon levels as the cannon's, rock tiers at 1, 3, 5.
 - heavy (Q8, r a): a) the arm let go: it shoots 40 px and grips the first mob, a light one held
   fast, a heavy one at half pace, 0.6 s a wheel level (at least one), a stroke each. He fights on
   with the saber in the flesh hand, no cannon, no punch. Empty or called (heavy again) it drags

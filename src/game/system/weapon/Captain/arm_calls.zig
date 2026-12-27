@@ -91,7 +91,7 @@ fn rises(captain: *Captain, scene: Scene, call: Call) ?*Arm {
     captain.leaves(scene, 0, .{ .kind = .thud, .at = call.at, .size = 0.8 });
     slabs(captain, scene, call.at, .{ 9, 5 }, 7, 0, 2);
     foe_strikes.shakes(scene, 6);
-    scene.play_at(.thud, fixed.from_float(call.at[0]));
+    captain.din.rises(scene, arm);
     return arm;
 }
 
@@ -399,6 +399,7 @@ fn closes_round(captain: *Captain, scene: Scene, arm: *Arm) bool {
     captain.leaves(scene, 0, .{ .kind = .splash, .at = at, .size = 0.5, .count = 5 });
     foe_strikes.stops(scene, 4);
     foe_strikes.shakes(scene, 6);
+    captain.din.closes(scene, arm);
     return true;
 }
 
@@ -502,7 +503,7 @@ fn slams(captain: *Captain, context: Context, arm: *Arm) void {
     });
     foe_strikes.stops(scene, 4);
     foe_strikes.shakes(scene, 2 * (4 + @as(u8, arm.level)));
-    scene.play_at(.slam, fixed.from_float(at[0]));
+    captain.din.slams(scene, arm.by, arm.level, at[0]);
 }
 
 /// px of the field it lies along: up and down the screen it is drawn shorter (Kraken.Laid)
@@ -529,7 +530,7 @@ fn beats(captain: *Captain, context: Context, arm: *Arm) void {
     captain.leaves(scene, 0, .{ .kind = .splash, .at = at, .size = 1, .count = 7 });
     foe_strikes.stops(scene, 4);
     foe_strikes.shakes(scene, 12);
-    scene.play_at(.slam, fixed.from_float(at[0]));
+    captain.din.slams(scene, arm.by, arm.level, at[0]);
 }
 
 fn lets_drop(arm: *Arm, tick: u32) void {

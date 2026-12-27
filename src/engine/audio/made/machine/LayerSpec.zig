@@ -69,6 +69,18 @@ pub const Source = union(enum) {
     crackle,
     shards: struct { low: Glide, high: Glide, ring: f32 },
     ticks: struct { hz: Glide, ring_ms: Glide },
+    // a sound written as code (Maker.zig)
+    made: Asked,
+};
+
+const Asked = struct {
+    name: []const u8,
+    numbers: [most_numbers]f32 = undefined,
+    count: usize = 0,
+    // what its maker gave
+    samples: []const f32 = &.{},
+
+    const most_numbers = 12;
 };
 
 const Mode = struct { ratio: f32, gain: f32, ring: f32 };
@@ -107,6 +119,8 @@ fall: f32 = 0.2,
 gain: f32 = 1,
 swells: bool = false,
 backwards: bool = false,
+// it lasts as long as what its maker gives: no word says how long
+uncut: bool = false,
 
 pub fn seconds(self: *const LayerSpec) f32 {
     return self.at + self.attack + self.hold + self.fall;
@@ -165,6 +179,7 @@ pub fn parse(text: []const u8, seed: u32) error{BadLine}!LayerSpec {
     var longest: f32 = 0;
     for (spec.modes[0..spec.mode_count]) |mode| longest = @max(longest, mode.ring);
     if (spec.source == .steel) longest = spec.modes[0].ring;
+    spec.uncut = spec.source == .made and !shaped;
     if (longest > 0 and !shaped) {
         spec.hold = longest;
         spec.fall = 0.01;
@@ -178,7 +193,7 @@ fn read_source(
     words: *Words,
     seed: u32,
 ) error{BadLine}!void {
-    if (source != .noise) spec.hz = try glide_in(words);
+    if (source != .noise and source != .made) spec.hz = try glide_in(words);
     spec.source = switch (source) {
         inline .sine, .tri, .noise, .clock, .metal, .modes, .crackle => |plain| plain,
         .saw => .{ .saw = .{ .copies = try glide_in(words), .cents = try glide_in(words) } },
@@ -204,7 +219,28 @@ fn read_source(
             spec.draw_plate(@intFromFloat(count), bright, ring, seed);
             break :steel .steel;
         },
+        .made => .{ .made = try asked_in(words) },
     };
+}
+
+// the name, then every number up to the first word that is none
+fn asked_in(words: *Words) error{BadLine}!Asked {
+    var asked: Asked = .{ .name = words.next() orelse return error.BadLine };
+    while (words.peek()) |word| : (asked.count += 1) {
+        const value = std.fmt.parseFloat(f32, word) catch break;
+        if (asked.count == Asked.most_numbers) return error.BadLine;
+        asked.numbers[asked.count] = value;
+        _ = words.next();
+    }
+    return asked;
+}
+
+/// the samples of a layer written as code
+pub fn give(spec: *LayerSpec, samples: []const f32) void {
+    spec.source.made.samples = samples;
+    if (!spec.uncut) return;
+    spec.hold = signal.seconds_at(samples.len);
+    spec.fall = 0.004;
 }
 
 // a plate: many modes no two in tune, the high ones die first
@@ -326,6 +362,21 @@ test "struck modes last as long as their longest ring unless the layer says it" 
     try t.expect(plate.modes[7].ratio != other.modes[7].ratio);
 }
 
+test "a layer written as code: its name, its numbers, then the options every layer has" {
+    const t = std.testing;
+    var free: LayerSpec = try .parse("made sea.jet 1 .08 1300 v .7 at 30", 1);
+    try t.expectEqualStrings("sea.jet", free.source.made.name);
+    try t.expectEqual(3, free.source.made.count);
+    try t.expectEqual(1300, free.source.made.numbers[2]);
+    try t.expectEqual(0.7, free.gain);
+    free.give(&@as([3200]f32, @splat(0)));
+    try t.expectApproxEqAbs(0.1, free.hold, 1e-6);
+    var cut: LayerSpec = try .parse("made shot h 0 d 60", 1);
+    cut.give(&@as([3200]f32, @splat(0)));
+    try t.expectEqual(0, cut.hold);
+    try t.expectApproxEqAbs(0.06, cut.fall, 1e-6);
+}
+
 test "a layer is refused: an unknown word, a word missing, more than fits" {
     for ([_][]const u8{
         "nois d 20",
@@ -338,5 +389,7 @@ test "a layer is refused: an unknown word, a word missing, more than fits" {
         "tri 1>2@1>3@2>4@3>5@4>6@5>7@6",
         "noise lp 1 1 lp 1 1 lp 1 1 lp 1 1 lp 1 1 lp 1 1",
         "noise disp -4 .5",
+        "made",
+        "made shot 1 2 3 4 5 6 7 8 9 10 11 12 13",
     }) |text| try std.testing.expectError(error.BadLine, parse(text, 1));
 }

@@ -7,7 +7,7 @@ gone: u8 = 0,
 out: [fight_form_cyborg_rockets.row_most]u32 = @splat(0),
 // null: not full; else the level it was filled at, the next one goes at `ready`
 full: ?u2 = null,
-// the level its fins are of: a swap changes none, the next one does
+// the level its fins are of, his body's: one bought changes none, the next fin does
 level: u2 = 0,
 full_at: u32 = 0,
 ready: u32 = 0,
@@ -32,6 +32,7 @@ const SheetStrip = @import("engine:sheet/Strip.zig");
 const arc = @import("../../art/form/cyborg/rockets/arc.zig");
 const fight_form_cyborg_rockets = @import("../../fight/form/cyborg/rockets.zig");
 const Player = @import("../../Player.zig");
+const player_form_cyborg = @import("../../player/form/cyborg.zig");
 const Scene = @import("../Scene.zig");
 const fight_hit = @import("../fight/hit.zig");
 const Mobs = @import("../../entity/Mobs.zig");
@@ -381,11 +382,11 @@ pub fn feeds(self: *Rockets, scene: Scene) void {
     if (self.full != null) return;
     self.out[self.fins] = scene.tick + fight_form_cyborg_rockets.snap;
     self.fins += 1;
-    self.level = player.gain;
-    if (self.fins < fight_form_cyborg_rockets.rows[player.gain]) return;
-    self.full = player.gain;
+    self.level = @intCast(player_form_cyborg.body_level(player) - 1);
+    if (self.fins < fight_form_cyborg_rockets.rows[self.level]) return;
+    self.full = self.level;
     self.full_at = scene.tick + fight_form_cyborg_rockets.snap;
-    self.ready = self.full_at + fight_form_cyborg_rockets.stands[player.gain];
+    self.ready = self.full_at + fight_form_cyborg_rockets.stands[self.level];
 }
 
 fn in_held(player: *const Player) bool {

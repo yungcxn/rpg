@@ -23,7 +23,8 @@ rules of all
   next, the held special, one super moment at level 3. Whole body poses, hips first, the limb last.
 - levels: 1 honest (cloth, leather, bare skin), 2 feared, 3 beyond a man. The body never grows; what
   he wears, its material, accent, living gimmick, smear, particles, ground mark and burst change,
-  and each level opens a deed.
+  and each level opens a deed. A style's level is never above his body's (kb/design/forms.txt the
+  level rule): the clips draw n on n, the three pairs left come with fighter-levels-fit.
 - paranormal (the user 12-26: "i ofc also want paranormal attacks like a fireball ... and variations
   of it, or uppercuts and similar mechanics"): every set holds at least one blow no man could do, a
   shot, a rising blow, a flight or a burst, made of the style's own matter, none like another's.

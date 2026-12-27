@@ -35,8 +35,15 @@ def ask(q, name, other=None): return getattr(look(q.v), name, other)
 def toned(q, px): t = ask(q, 'TONES', {}).get(q.coat); return {k: t.get(c, c) for k, c in px.items()} if t else px
 def paced(q):
     """how far he is open: over 14 frames and not in four, so that the eye sees elbow, fingers, skin one after another"""
+    if moving(q): return q.m['open']
     t = q.t % LOOP; return .5 * ease(t, 33, 47) + .5 * snap(t, 33, 47) - ease(t, 66, 82)
-def at(q, t): p = copy.copy(q); n = look_at(q.lv, q.side, t % LOOP); p.__dict__.update(n.__dict__); p.open = paced(p); p.cloaked = True; return p
+def moving(q): return getattr(q, 'm', None) is not None
+def flat_out(q): return moving(q) and q.m['fly'] > .6
+def at(q, t):
+    p = copy.copy(q)
+    if moving(q): p.m = q.old if t == q.t - 5 else {**q.m, 'open': 1, 'low': 0} if t == 60 else q.m; return p
+    if getattr(q, 'still', False): p.c = q.c + t - q.t; return p
+    n = look_at(q.lv, q.side, t % LOOP); p.__dict__.update(n.__dict__); p.open = paced(p); p.cloaked = True; return p
 def hide(q, part, o):
     f = ask(q, 'hide')
     if f: o = {(x, y): f(x, y, c, part, q) if c in 'ABCD' else c for (x, y), c in o.items()}
@@ -57,7 +64,7 @@ def cloth(px, q, ribs, open_, face, far=False, s=1, pocket=None, P=None, ridge=N
         A, B = ribs[i], ribs[i + 1]; g = (open_[i] + open_[i + 1]) / 2; la, lb = (math.dist(r[0], r[1]) + math.dist(r[1], r[2]) for r in (A, B)); w = max(math.dist(A[2], B[2]), math.dist(A[1], B[1])); across = int(w * 1.9) + 3; steps = int(max(la, lb) * 1.9) + 4
         for a in range(across + 1):
             f = a / across; u = (i + f) / (n - 1); ln = max(1, mix(la, lb, f)); bow = mix((0, 1, 1.4, 1.8)[q.lv], (0, 3, 4.5, 6)[q.lv], g) * min(1, w / 8) * math.sin(math.pi * f) ** .8
-            cut = bow + (hem(u, q, far) if hem else worn(u, q) * mix(.7, 1, g)); end = 1 - cut / ln; ends[i] = end
+            cut = bow + (hem(u, q, far) if hem else worn(u, q) * mix(.7, 1, g)); cut *= .55 if flat_out(q) else 1; end = 1 - cut / ln; ends[i] = end
             for b in range(int(steps * max(1, end)) + 2):
                 v = b / steps
                 if v > end: break
@@ -92,7 +99,8 @@ def cloth(px, q, ribs, open_, face, far=False, s=1, pocket=None, P=None, ridge=N
                 if z < w_: c = 'A' if off[0] + off[1] * -.3 < -w_ * .35 and k > .02 else 'B'
                 elif z < w_ + 1.3 and off[0] > 0: c = 'D'
             if d < 1 and g < .3: c = 'r' if t < .7 else 'w'
-            if q.lv == 3 and g < .3 and (q.side or not ridge):          # the great one wears a second, shorter cloak over the first: its red hem runs round his shoulders
+            if (getattr(q, 'back', False) or moving(q) and q.m['fly'] > .3) and g > .3 and d < 1.6 and v > .3: c = 'r'          # from behind the lining turns over the open hem
+            if q.lv == 3 and g < .3 and (q.side or not ridge or getattr(q, 'back', False)):          # the great one wears a second, shorter cloak over the first: its red hem runs round his shoulders
                 m = (v - MANTLE(u)) * d / max(.01, ends.get(i, 1) - v)
                 if -1.3 <= m < 0: c, inside = 'r', True
                 elif 0 <= m < 1.4: c = 'D'
@@ -101,7 +109,7 @@ def cloth(px, q, ribs, open_, face, far=False, s=1, pocket=None, P=None, ridge=N
             if q.coat == 'violet' and c == 'B' and t * wide < 2.2: c = 'A'
             if turned: c = {'A': 'B'}.get(c, c if c != 'B' or t < .45 or v < .2 else 'C')
         if far and not (g > .3 and not inside): c = {'r': 'w', 'A': 'B', 'B': 'C'}.get(c, c)
-        if far and g > .3 and not inside: c = 'w' if d < 1 else {'A': 'B'}.get(c, c)
+        if far and g > .3 and not inside: c = c if c == 'r' and moving(q) else 'w' if d < 1 else {'A': 'B'}.get(c, c)
         out[x, y] = c; about[x, y] = inside, t, wide
     for (x, y), c in list(out.items()):                          # no lone px
         near = [out[e] for e in ((x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b) if e in out]
@@ -294,7 +302,7 @@ def wing(px, q, V, far, s, P):
     """one wing of the four legged one"""
     side_ = q.side; b = q.b; crouch = {1: 1, 2: 2, 3: 2}[q.lv] * bump(q.t, 24, 33, 34, 40); n = len(V['ribs']); arm, G = spread(q, n); old = at(q, q.t - 5); O, U = (V.get('fopen', V['open']), V.get('fup', V['up'])) if far and side_ else (V['open'], V['up'])
     def place(p, k, lag=0): x, y = p; return (s * x - (0 if side_ else (s < 0)), y - b * (1 - k) * (y < -8) + crouch * (y < -9) * (1 - k))
-    run = lambda i, v: (1.1 * math.sin(2 * math.pi * (q.t / 48 - i * .22)), .5 * math.sin(2 * math.pi * (q.t / 48 - i * .22)))
+    run = lambda i, v: (1.1 * math.sin(2 * math.pi * (q.c / 48 - i * .22)), .5 * math.sin(2 * math.pi * (q.c / 48 - i * .22)))
     G = G[::-1]; R = []; shut = V['ribs']; bare = thrown(q, s if not side_ else (-1 if not far else 1))
     for i in range(n):
         A = [tuple(p) for p in shut[i]]
@@ -325,7 +333,7 @@ def lapel(px, q, s=1, V=None):
 LIT = (.3, -.2, -.6)
 def four(px, q, P):
     V = (FOUR if q.side else FOURF)[q.lv]; lv = q.lv; b, h, u = q.b, q.h, q.open; cr = {1: 1, 2: 2, 3: 2}[lv] * bump(q.t, 24, 33, 34, 40); rise = {1: 1, 2: 2, 3: 3}[lv] * u; w = wave(q.t, 2); up = lambda v, k=1.: (v[0], v[1] - (b - cr + rise) * k, *v[2:])
-    tail = [(x + (0 if q.side else 0), y + math.sin(2 * math.pi * q.t / 48 - j) * j * .45, r) for j, (x, y, r) in enumerate(V['tail'])]; P.tail = tail[-1][:2]; put = lambda part, o: lay(px, hide(q, part, o)); T, D = 'ABCD', 'BCDD'
+    tail = [(x + (0 if q.side else 0), y + math.sin(2 * math.pi * q.c / 48 - j) * j * .45, r) for j, (x, y, r) in enumerate(V['tail'])]; P.tail = tail[-1][:2]; put = lambda part, o: lay(px, hide(q, part, o)); T, D = 'ABCD', 'BCDD'
     if q.side:
         jaw = int(42 <= q.t < 66); hx, hy = V['head']; hx, hy = hx + round(2 * u), round(hy - h + cr - rise * 1.2); nk = [up(v) for v in V['neck']]; nk[-1] = (nk[-1][0] + 2 * u, hy + {1: 7, 2: 7, 3: 9}[lv], nk[-1][2])
         wing(px, q, V, True, 1, P); put('tail', sol(tail, T))
@@ -381,7 +389,7 @@ def belly(T, r, top, q):
 def bent(a, b, k): x, y = mix(a, b, .5); dx, dy = b[0] - a[0], b[1] - a[1]; return x - dy * k, y + dx * k
 def sleeve(px, q, r, a, far, P):
     """his arm and the cloak that hangs on it"""
-    lv = q.lv; sd = q.side; s = a.s; m = 1 if sd else s
+    lv = q.lv; sd = q.side; s = a.s; m = 1 if sd else s; back = getattr(q, 'back', False); HANG = behind.HUNG[lv] if back else SLEEVE[lv][sd]
     if not sd: z = APART[lv] * (1 - q.open); a = types.SimpleNamespace(**{**a.__dict__, 'kn': (a.kn[0] + s * z, a.kn[1]), 'el': (a.el[0] + s * z * .2, a.el[1] + (0, 3, 5)[lv - 1] * (1 - q.open))})
     n = 5; k = ease(q.open, 0, .8); inner = far and sd; arm, G = spread(q, n); R = []; old = rig(at(q, q.t - 5)); o = old.far if a is r.far else old.near; bare = thrown(q, s if not sd else (-1 if not far else 1))
     rest = (SIDE_KN if sd else FRONT_KN)[lv]; loose = 1 if sd else 1 - ease(q.open, .05, .4); off = (a.kn[0] - m * rest[0] - (3 if inner else 0) , min(0, a.kn[1] - rest[1]) * loose); lag = (o.kn[0] - m * rest[0] - (3 if inner else 0), min(0, o.kn[1] - rest[1])); T = 'BCDD' if inner else 'ABCD'; w = ARMF[lv]
@@ -389,17 +397,19 @@ def sleeve(px, q, r, a, far, P):
     mid = mix(tips[2], a.at, .62 if sd else .55); far_end = (mix(tips[2], a.at, .9)); K = a.kn; up = -m if sd else m
     opened = [[K, bent(K, tips[0], .14 * up), tips[0]], [K, bent(K, tips[1], .08 * up), tips[1]], [K, bent(K, tips[2], .03 * up), tips[2]], [a.el, bent(a.el, mid, -.05 * up), mid], [a.sh, mix(a.sh, a.at, .5), a.at]][::-1]; G = G[::-1]     # the hindmost fold is the first finger: he opens like a fan, nothing crosses
     low = ({1: 1.5, 2: 3, 3: 4}[lv] if sd else {1: 1, 2: 2, 3: 3}[lv]) * bump(q.t, 24, 34, 34, 40) + .5 * bump(q.t, 76, 82, 83, 94)
-    for i, A in enumerate(SLEEVE[lv][sd]):
-        if bare: A = [mix(x, z, .82) for x, z in zip(A, SLEEVE[lv][sd][-1 if sd else 2])]
-        hold = 1 - i / 4; beat = a.set and a.set < 1 and max(0, 1 - abs((1 - a.set) * 5 - i) / 1.1) * (1 if lv < 3 else 1.6) or 0; stir = .8 * math.sin(2 * math.pi * (q.t / 48 - i * .21))
+    for i, A in enumerate(HANG):
+        if bare: A = [mix(x, z, .82) for x, z in zip(A, HANG[-1 if sd else 2])]
+        hold = i / 4 if back else 1 - i / 4; beat = a.set and a.set < 1 and max(0, 1 - abs((1 - a.set) * 5 - i) / 1.1) * (1 if lv < 3 else 1.6) or 0; stir = .8 * math.sin(2 * math.pi * (q.c / 48 - i * .21))
         x = lambda v: m * v + (3 if inner else 0) - (0 if sd else s < 0); A = [(x(A[0][0]), A[0][1] + low - q.b * .6 + (1 if inner else 0)), (x(A[1][0]) + off[0] * .45 * hold, A[1][1] + low * .5 + off[1] * .4 * hold), (x(A[2][0]) + mix(lag[0], off[0], hold) * (.35 + .4 * hold) + stir * (1 - hold), A[2][1] + off[1] * hold * .9 - beat)]
+        if moving(q): A = going.blown(q, A, i, m, sd, back)
         if not sd: z = ease(q.open, .05, .4); dx, dy = (opened[i][0][j] - A[0][j] for j in (0, 1)); A = [(x + dx * z, y + dy * z) for x, y in A]          # the roots go to the arm first: no sheet stands up behind the shoulder
         R.append(swung(A, opened[i], G[i], -1 if sd else s))
-    wide = k > .3; face = ('out' if inner else 'in') if wide and sd else 'in' if wide else ('in' if inner else 'out'); lifted = max(0, -off[1])
+    wide = k > .3; face = ('out' if inner else 'in') if wide and sd else 'out' if wide and back else 'in' if wide else ('in' if inner else 'out'); lifted = max(0, -off[1])
     fore = lambda: (lay(px, hide(q, 'arm', sol([(*a.sh, w * 1.25), (*mix(a.sh, a.el, .6), w), (*a.el, w * .85)], T, LIT) if sd or wide else sol([(*a.sh, w), (*a.el, w * .8)], 'BCDD'))), lay(px, hide(q, 'arm', sol([(*a.el, w * .85), (*mix(a.el, a.kn, .3), w), (*a.kn, w * .62)], T, LIT))))
     def hand():
         if a.hand: g = {}; arms.claw(g, q, a.kn, inner); px.update(hide(q, 'claw', g))
     if inner:
+        if getattr(a, 'face', None) and wide: face = a.face
         cloth(px, q, R, G, face, True, 1, P=P); bones(px, q, R, G, face, True, 1)
         if wide: lay(px, hide(q, 'arm', sol([(*bez(a.sh, mix(a.el, mix(a.sh, a.kn, .5), .35), a.kn, j / 8), w * (1.1 - .55 * j / 8)) for j in range(9)], 'BBCD', raw=True)))          # one curve, no second post
         else: fore()
@@ -407,9 +417,11 @@ def sleeve(px, q, r, a, far, P):
     if a is r.near or s == -1: P.shoulder, P.elbow, P.wrist, P.fingers = a.sh, a.el, a.kn, [v[2] for v in R[::-1]]
     if not wide: fore(); hand()
     if not sd or True: q.edge = {**getattr(q, 'edge', {}), (1 if sd else s): R[0]}
+    if getattr(a, 'face', None) and wide: face = a.face
     ridge = (a.el, mix(a.el, a.kn, .6), w * .9) if not wide else None
     cloth(px, q, R, G, face, False, 1 if sd else s, pocket={1: 3, 2: 4, 3: 5.5}[lv] + lifted * 1.5, P=P, ridge=ridge); bones(px, q, R, G, face, False, 1 if sd else s)
     if wide: fore(); hand()
+    elif back: pass          # from behind the forearm stands ahead of the cloak
     else: z = .34 if sd else .45; lay(px, hide(q, 'arm', sol([(*mix(a.el, a.kn, z), w * (.85 if sd else .72)), (*mix(a.el, a.kn, .65), w * (.9 if sd else .78)), (*a.kn, w * .55)], T, LIT))); hand()
     if k > .6: return
     x, y = a.el if sd else mix((R[3][0][0], R[3][0][1] + w), a.el, k); d = (160 if sd else 90 - 35 * s) - 20 * k * m; ln = {1: 2.4, 2: 3.4, 3: 4.4}[lv] * (1 - .8 * k); lay(px, {(u, v): 'o' if c == 'B' else 's' for (u, v), c in blade((x - (.5 if sd else 0), y - w * .5), d, ln, 1.9, .3, 'ABB', blunt=.15).items()})
@@ -426,6 +438,7 @@ def pose(q):
         r['kn'] = l['kn'] = STAND[True][q.lv][1]; n = q.lv; u['kn'] = (u['kn'][0] - 3 * n, u['kn'][1] + n); u['sh'] = (u['sh'][0] - 1.5 * n, u['sh'][1] + .7 * n); u['tips'] = [(x - n, y + n) for x, y in u['tips']]; u['far'] = (3 * n, -1.5 * n)          # open, the arm leaves the shoulder blade behind neck and ear
     else: u['tail'] = FTAIL[q.lv]
     a = bump(t, 24, 34, 34, 40) + .55 * bump(t, 76, 82, 83, 94); k = paced(q); over = .07 * bump(t, 44, 48, 49, 56); late = .5 * ease(t, 36, 48) + .5 * snap(t, 36, 48) if t < 50 else k
+    if moving(q): a, k, over, late, t = q.m['low'], q.m['open'] * (1 - q.m['fly']), 0, q.m['open'] * (1 - q.m['fly']), 48
     for n in r:
         if n != 'tips': o[n] = mix(mix(r[n], l[n], a), u[n], late if n in ('kn', 'U', 'F', 'far', 'hind', 'knee') else k)
     if q.side: z = math.sin(math.pi * late) * (1, 1.5, 2)[q.lv - 1]; o['kn'] = (o['kn'][0] - 5 * z, o['kn'][1] - 3 * z)          # the wrist swings up behind the breast, not past the throat
@@ -441,6 +454,8 @@ def pose(q):
 def rig(q):
     r = BARE_RIG(q)
     if not getattr(q, 'cloaked', False): return r
+    return going.moved(q, set_right(q, r)) if moving(q) else set_right(q, r)
+def set_right(q, r):
     late = pose(q)['late']
     if not q.side:                                                     # on the way up the elbow stays out at the side, it does not fold in before the throat
         F = arms.FRONT[q.lv]; A, B = F['rest'], {**F['rest'], **F['up']}; z = math.sin(math.pi * late) ** .5 if 0 < late < 1 else 0; e = mix(*(knee(P['sh'], P['kn'], P['U'], P['F'], 1) for P in (A, B)), late)
@@ -454,12 +469,13 @@ def rig(q):
     return r
 arms.pose, arms.rig = pose, rig                                        # every version asks arms itself: they all get his own bones; the other dragons keep theirs
 def wyvern(px, q, P):
-    true = q.open; q.open = pose(q)['late']; stand(px, q, P); q.open = true
+    true = q.open; q.open = q.m['open'] if moving(q) else pose(q)['late']; stand(px, q, P); q.open = true
 def stand(px, q, P):
+    if getattr(q, 'back', False): return behind.stand(px, q, P)
     r = rig(q); lv = q.lv; put = lambda part, o: lay(px, hide(q, part, o)); T = 'ABCD'; q.edge = {}; u = ease(q.open, .1, .5); r.tail = [(v[0] * (1. if q.side else {1: 1, 2: .9, 3: .88}[lv]), *v[1:]) for j, v in enumerate(r.tail)]; P.tail = r.tail[-1][:2]; P.hip = r.trunk[0][:2]; P.breast = r.trunk[-1][:2]
     P.back = [v[:2] for v in crv([(x, y - w) for x, y, w in r.trunk], 6)][::-1] if q.side else [(0, r.trunk[0][1])]
     if q.side:
-        sleeve(px, q, r, r.far, True, P); g = {}; arms.leg(g, q, *r.legs[0]); px.update(hide(q, 'leg', g)); put('tail', sol(r.tail, T)); put('trunk', sol(r.trunk, T, (.3, -.3, -.7))); g = {}; arms.leg(g, q, *r.legs[1]); px.update(hide(q, 'leg', g)); N = sol(r.neck, T, (.3, -.45, -.8))
+        sleeve(px, q, r, r.far, True, P); g = {}; (going.trailing if flat_out(q) else arms.leg)(g, q, *r.legs[0]); px.update(hide(q, 'leg', g)); put('tail', sol(r.tail, T)); put('trunk', sol(r.trunk, T, (.3, -.3, -.7))); g = {}; (going.trailing if flat_out(q) else arms.leg)(g, q, *r.legs[1]); px.update(hide(q, 'leg', g)); N = sol(r.neck, T, (.3, -.45, -.8))
         if q.open > .3: sleeve(px, q, r, r.near, False, P)            # open, neck and ear lie before the arm
         put('neck', N); px.update(throat(q, N))
         if q.open <= .3: sleeve(px, q, r, r.near, False, P)
@@ -504,7 +520,7 @@ def body(px, q):
     q.cloaked = True; q.open = paced(q); P = Px(hem=[]); (wyvern if q.w else four)(px, q, P); fire(px, q, P); f = ask(q, 'after'); f and f(px, q, P); q.P = P; px.update(toned(q, px)); m = dict(px); close(m); q.mass = set(m)
 def over(put, q):
     """grass: blades jump where a knuckle comes down and as the wings are thrown open; from the front his fire stands on it before him"""
-    f = ask(q, 'over'); f and f(put, q); g = []; q.side or towards(put, q)
+    f = ask(q, 'over'); f and f(put, q); g = []; q.side or getattr(q, 'back', False) or towards(put, q)
     if q.w:
         r = rig(at(q, 19)); r2 = rig(at(q, 32)); g += [(19, r.near.kn[0], 4), (32, r2.far.kn[0], 4), (82, r.near.kn[0], 4), (82, r2.far.kn[0], 4)]
     if q.lv > 1: g += [(41, -9, 4), (42, 9, 4)]
@@ -518,3 +534,4 @@ def over(put, q):
                 if o: put(o, a, b, h)
 def under(put, q): f = ask(q, 'under'); f and f(put, q)
 def flat(put, q): f = ask(q, 'flat'); f and f(put, q)
+import behind, going

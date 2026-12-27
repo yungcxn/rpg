@@ -356,7 +356,7 @@ test "saber: every key, level and facing within its sprites, one foe, a row, a b
                 } else if (tick % 210 < 172) keys.insert(.heavy),
             }
             game.step(keys);
-            const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
+            const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 0));
             layer.begin(.{ body.x - 200, body.y - 120 });
             var sorted = buffers.sorted();
             add(&sorted, &layer, &game, body, cull.bottom(body));
@@ -400,7 +400,7 @@ test "saber: a print stands one frame of the strips, however long the world stoo
     game.mobs.n = 0;
     game.player.form = .cyborg;
     game.skilltree.arms_undrawn = true;
-    game.skilltree.arms.set(.saber, 1);
+    game.skilltree.put_arm_level(.saber, 1);
     game.player.arms.held = .saber;
     test_util.feet_at(&game, test_wheel.open_ground(&game));
     game.step(.empty);

@@ -20,12 +20,12 @@ design sound: the user's decisions on sound
   car crusher, umbrella energy shield, staff lightning rod, fangs winch, punch engine block, pipe
   furnace glass, wheel saw wheel, drill rock drill; the fork keeps the voice it has in game, its
   heavy's synth tone above all. The sets as heard: scratch/cyborg4/sound/r9/voice.
-- the pirate's sounds (the user 2026-12-27, pages pirate-sounds, pirate-sounds-2): gun the beast
-  (c), anchor bowed iron (d): scratch/pirate/sound/r5/voice. Cutlass, pistols and coin cursed
-  silver (e); the captain by attack: trident the sea in the shaft (d), balls the mortar bomb (d),
-  arms the elephant seal (b), spyglass the watch bell and "Below!" (c), bow gun the mortar (d),
-  the ship a ship of war (d), her broadside the boarding mob (c): scratch/pirate/sound/r6, a
-  folder a part.
+- the pirate's sounds (the user 2026-12-27, pages pirate-sounds, pirate-sounds-2), all in game
+  (recipe/form/pirate): gun the beast, anchor bowed iron; cutlass, pistols and coin cursed silver;
+  the captain by attack: trident the sea in the shaft, balls the mortar bomb, arms the elephant
+  seal, spyglass the watch bell and "Below!", bow gun the mortar, the ship a ship of war, her
+  broadside the boarding mob. Past her last salvo she creaks till the key is let go. A salvo on
+  water is silent until a splash is picked.
 - a held voice (the user 2026-12-24, q and a, against a charge made live or no change): the mixer
   loops a finished sound while it is held, bends it, and cuts it the moment the shot fires; for
   every form. The next page: all twelve arms and the rockets, "all done at once".

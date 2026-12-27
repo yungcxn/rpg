@@ -16,6 +16,7 @@ const InHands = @import("../Gun/InHands.zig");
 const Zone = @import("../Gun/Zone.zig");
 const Captain = @import("../Captain.zig");
 const arm_calls = @import("arm_calls.zig");
+const ship_din = @import("ship_din.zig");
 const foe_strikes = @import("foe_strikes.zig");
 
 const Held = fight_form_pirate_captain.Held;
@@ -73,7 +74,7 @@ pub fn calls(captain: *Captain, scene: Scene) void {
     captain.fires.goals[ship_power] = 0.8;
     captain.fires.leap(.ship, 1.2);
     lights(captain, scene, off_him(scene, reach(scene, Patch.radii[0]).lit), Patch.radii[0]);
-    scene.play_at(.thud, scene.player.feet_middle()[0]);
+    ship_din.calls(captain, scene);
 }
 
 /// the heavy tapped: her bow alone, one shot
@@ -145,6 +146,7 @@ fn lights(captain: *Captain, scene: Scene, at: [2]f32, wants: f64) void {
 /// every tick he steers, `ticks` into it
 pub fn steers(captain: *Captain, scene: Scene, ticks: u32) void {
     const gain = scene.player.gain;
+    ship_din.steers(captain, scene, ticks);
     for (Held.readies[0 .. gain + 1], 0..) |at, nth| if (ticks == at) {
         captain.patch.wants = Patch.radii[nth];
         _ = captain.ship.run_out(1 + 2 * (nth + 1), 1);
@@ -193,6 +195,7 @@ fn orders(captain: *Captain, scene: Scene, stage: u2) void {
     const fires_at = scene.tick + Held.fires;
     const first = captain.ship.run_out(count, 1);
     captain.stage = stage;
+    ship_din.orders(captain, scene, stage);
     captain.salvo = .{
         .stage = stage,
         .at = undefined,
@@ -229,15 +232,16 @@ fn gun_of(stage: u2, nth: u8) u8 {
 }
 
 /// key up, a blow, another hat: she goes, the fire dies; what is ordered falls
-pub fn leaves(captain: *Captain, tick: u32) void {
+pub fn leaves(captain: *Captain, scene: Scene) void {
+    ship_din.leaves(captain, scene);
     captain.fires.goals[ship_power] = 0;
     if (captain.lit) captain.patch.lit = false;
     const shoots = if (captain.tapped) |tapped| tapped.ordered else false;
     if (!shoots) captain.tapped = null;
     // the bow goes by itself once it has shot
     if (captain.there and !shoots) captain.ship.leave();
-    const falls = if (captain.salvo) |*salvo| tick <= salvo.lands_at else false;
-    if (!falls) arm_calls.all_let_go(captain, tick, .ship);
+    const falls = if (captain.salvo) |*salvo| scene.tick <= salvo.lands_at else false;
+    if (!falls) arm_calls.all_let_go(captain, scene.tick, .ship);
 }
 
 pub fn step(captain: *Captain, context: Context) void {
@@ -266,11 +270,13 @@ pub fn step(captain: *Captain, context: Context) void {
     }
     for (0..salvo.count) |nth| {
         const at = salvo.fires_at + fired_after(salvo.stage, @intCast(nth)) + flies;
-        if (scene.tick == at) strikes(captain, context, gun_of(salvo.stage, @intCast(nth)));
+        if (scene.tick != at) continue;
+        if (nth == 0) ship_din.strikes(captain, scene);
+        strikes(captain, context, gun_of(salvo.stage, @intCast(nth)));
     }
     if (scene.tick < salvo.lands_at) return;
     if (salvo.stage > 0) lands(captain, context) else lands_one(captain, scene);
-    // the last of them: guns in, fire out, she lies there and is silent
+    // the last of them: guns in, fire out, she lies there and creaks
     if (salvo.stage > scene.player.gain) {
         captain.patch.lit = false;
         for (&captain.ship.due) |*due| due.* = null;
@@ -311,9 +317,11 @@ fn fires(captain: *Captain, scene: Scene, nth: u8) void {
     });
     // the bow's is her own (Ship.follow)
     if (!tap) ship.fire(gun + salvo.first, 0.8 + 0.2 * @as(f64, @floatFromInt(salvo.stage)));
-    if (nth == 0) captain.fires.leap(.ship, 1.8);
+    if (nth == 0) {
+        captain.fires.leap(.ship, 1.8);
+        ship_din.fires(captain, scene, salvo.stage);
+    }
     foe_strikes.shakes(scene, 2 * (1 + @as(u8, ship.level) / 2));
-    scene.play_at(.kitty_blast, fixed.from_float(@floatCast(mouth[0])));
 }
 
 const throws = [levels + 1]foe_strikes.Blow{
@@ -386,7 +394,6 @@ fn lands_one(captain: *Captain, scene: Scene) void {
     });
     var struck: Gun.Struck = .{};
     Gun.cuts(scene, covers(captain).box(at), harm.tap[captain.ship.level - 1], &struck);
-    scene.play_at(.slam, fixed.from_float(at[0]));
 }
 
 // the last ball is in: who stands in the patch and no ball met, whom the arms hold, the crown
@@ -428,7 +435,6 @@ fn lands(captain: *Captain, context: Context) void {
     };
     if (salvo.stage == 3) whole_broadside(captain, scene, at);
     foe_strikes.shakes(scene, 2 * (3 + @as(u8, salvo.stage)));
-    scene.play_at(.slam, fixed.from_float(at[0]));
 }
 
 fn whole_broadside(captain: *Captain, scene: Scene, at: [2]f32) void {

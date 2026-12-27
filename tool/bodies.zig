@@ -5,7 +5,7 @@
 // --pirate=<png> --marks=<txt> for every hat and level, --swap_hats=<png> --marks=<txt> a level,
 // --swap_pool=<png> --marks=<txt> (derive/pirate_pack.zig), --crew=<png> --marks=<txt> a level
 // (derive/crew_pack.zig), --wolf=<png> --marks=<txt> for every sheet and level, and each of the
-// werewolf's on the bodies of the other levels, --alien= and --zombie= the same
+// werewolf's on the bodies of the higher levels, --alien= and --zombie= the same
 // (derive/form_packer.zig); a form's tables go to --out_<form>_clips=<bin> and
 // --out_<form>_frames=<bin>
 const std = @import("std");
@@ -51,7 +51,7 @@ fn FormSet(comptime form: type) type {
                 set.out_frames = path;
             } else if (value(arg, "--" ++ form.name ++ "=")) |path| {
                 const of = packer.named(path) orelse {
-                    std.log.err("bodies: {s}: no <sheet>_<level>[_<body>] of the {s}", .{
+                    std.log.err("bodies: {s}: no <sheet>_<level>[_<higher body>] of the {s}", .{
                         path, form.name,
                     });
                     return error.UnknownSet;

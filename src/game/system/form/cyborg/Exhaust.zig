@@ -21,6 +21,8 @@ known_dir: SheetStrip.Dir = .down,
 const Exhaust = @This();
 
 const std = @import("std");
+const Held = @import("engine:audio/Held.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
 const Rng = @import("engine:Rng.zig");
 const layout = @import("engine:shader/layout.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
@@ -30,6 +32,7 @@ const player_form_cyborg = @import("../../../player/form/cyborg.zig");
 const Player = @import("../../../Player.zig");
 const player_look = @import("../../../player/look.zig");
 const Scene = @import("../../Scene.zig");
+const arm_sound = @import("../../weapon/arm_sound.zig");
 const art_form_cyborg_exhaust = @import("../../../art/form/cyborg/exhaust.zig");
 
 /// the picked strip's frame
@@ -107,6 +110,7 @@ pub fn step(self: *Exhaust, scene: Scene) void {
     defer if (!(strikes and full)) {
         self.age +%= 1;
     };
+    defer self.sounds(scene, dashes);
     const starts_dash = dashes and !self.was_dashing;
     if (starts_dash and self.frame() < self.out) self.out = @intCast(self.frame() + 1);
     // one under way comes out harder
@@ -134,6 +138,40 @@ pub fn step(self: *Exhaust, scene: Scene) void {
         self.age = std.math.maxInt(u16);
     }
 }
+
+// the rockets hum there; they are heard before his breath
+const voice = 3;
+const draws_gain = .{ 0.15, 1.3 };
+const draws_bend = .{ -2, 1 };
+const quick_bend = Mixer.pitch_of(1);
+
+fn sounds(self: *const Exhaust, scene: Scene, dashes: bool) void {
+    const level = player_form_cyborg.body_level(scene.player) - 1;
+    const lit = self.out - @min(self.out, self.pace().held + 2);
+    const now = self.frame();
+    if (now < lit) {
+        const whole: f32 = @floatFromInt(lit * frame_ticks);
+        const share = @as(f32, @floatFromInt(self.age)) / whole;
+        const want = &scene.sounds.held[voice];
+        if (want.loop == Held.none) want.* = .{
+            .loop = @backingInt(arm_sound.id("cyborg_body_draw_hold", level, 0)),
+            .gain = Mixer.gain_of(std.math.lerp(draws_gain[0], draws_gain[1], share) * own_gain),
+            .pitch = Mixer.pitch_of(std.math.lerp(draws_bend[0], draws_bend[1], share)),
+        };
+        return;
+    }
+    if (self.age % frame_ticks != 0) return;
+    const bend: i8 = if (self.quick) quick_bend else 0;
+    if (now == lit) scene.put(arm_sound.id("cyborg_body_full", level, 0), set_gain, 0, bend);
+    if (self.plume.age != 0) return;
+    const great = arm_sound.id("cyborg_body_out_great", level, 0);
+    const calm = arm_sound.id("cyborg_body_out", level, 0);
+    scene.put(if (dashes) great else calm, set_gain, 0, if (dashes) 0 else bend);
+}
+
+// beside his arms' blows, as judged on its page
+const own_gain = 0.65;
+const set_gain = Mixer.gain_of(own_gain);
 
 fn look(self: *Exhaust, player: *const Player) void {
     const dir = player_look.shown_dir(player);

@@ -17,7 +17,7 @@ fn armed(level: u2, dir: SheetStrip.Dir) Game {
     var game: Game = Game.init();
     game.mobs.n = 0;
     game.skilltree.arms_undrawn = true;
-    game.skilltree.arms.set(.iron, level);
+    game.skilltree.put_arm_level(.iron, level);
     game.player.form = .cyborg;
     game.player.arms.held = .iron;
     game.player.dir = dir;

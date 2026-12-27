@@ -135,7 +135,7 @@ test "tumbled: thrown, it goes over once and stands as it stood, the fifth shows
     game.mobs.n = 0;
     game.player.form = .cyborg;
     game.skilltree.arms_undrawn = true;
-    game.skilltree.arms.set(.drill, 3);
+    game.skilltree.put_arm_level(.drill, 3);
     game.player.arms.held = .drill;
     test_util.feet_at(&game, test_wheel.open_ground(&game));
     game.step(.empty);

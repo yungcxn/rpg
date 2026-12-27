@@ -164,14 +164,14 @@ const wider: std.enums.EnumArray(wolf_pack.Mark, u8) = .init(.{
     .tail = 0,
 });
 
-test "his nine pairs: each move is drawn, as long as the weapon's own, its marks near" {
+test "his six pairs: each move is drawn, as long as the weapon's own, its marks near" {
     const facings = std.enums.values(wolf_pack.Facing);
     inline for (comptime std.enums.values(wolf_pack.Sheet)) |sheet| {
         const Strips = wolf_pack.Of(sheet);
         const moves = comptime on_bodies(sheet);
         for (moves) |move| for (levels) |level| for (facings) |facing| {
             const own = Strips.strip(move, level, facing);
-            for (levels) |body| {
+            for (levels[level - 1 ..]) |body| {
                 const worn = Strips.worn(move, level, body, facing) orelse {
                     try testing.expect(body == level or own.count == 0);
                     continue;
@@ -206,8 +206,11 @@ fn on_layer(look: wolf_pack.Look, layer: u8) ?u32 {
     } else null;
 }
 
-fn apart(bodies: [wolf_pack.levels]u32) bool {
-    return bodies[0] != bodies[1] and bodies[1] != bodies[2] and bodies[0] != bodies[2];
+fn apart(bodies: []const u32) bool {
+    for (bodies, 1..) |body, next| {
+        if (std.mem.indexOfScalar(u32, bodies[next..], body) != null) return false;
+    }
+    return true;
 }
 
 test "in every move the body shown is that of his body's level, whatever his weapon's" {
@@ -221,14 +224,15 @@ test "in every move the body shown is that of his body's level, whatever his wea
             const own = Strips.strip(move, level, facing);
             if (own.count == 0) continue;
             var bodies: [wolf_pack.levels]u32 = undefined;
-            for (levels, &bodies) |body, *first| {
+            const on = levels[level - 1 ..];
+            for (on, bodies[0..on.len]) |body, *first| {
                 const look = if (Strips.worn(move, level, body, facing)) |worn|
                     wolf_pack.look_at(worn, 0).*
                 else
                     wolf_pack.frames[own.first].look();
                 first.* = on_layer(look, own_layer) orelse continue;
             }
-            if (!apart(bodies)) {
+            if (!apart(bodies[0..on.len])) {
                 const what = .{ sheet, level, move, facing };
                 std.debug.print("{t}_{d} {t} {t}: one body twice\n", what);
                 return error.TestUnexpectedResult;
@@ -240,12 +244,12 @@ test "in every move the body shown is that of his body's level, whatever his wea
 test "his body's level is seen, his weapon's is what the rules read, in every mode and move" {
     for (std.enums.values(fight_form_wolf.Set)) |set| for (levels) |level| {
         for (std.enums.values(Player.Mode)) |mode| for (0..40) |tick| {
-            var frames: [wolf_pack.levels]*const wolf_pack.Frame = undefined;
-            var ahead: [wolf_pack.levels]i32 = undefined;
-            var bodies: [wolf_pack.levels]?u32 = undefined;
+            var bodies: [wolf_pack.levels]u32 = undefined;
+            var seen: usize = 0;
+            var first: ?struct { *const wolf_pack.Frame, i32 } = null;
             // his way into the wolf and what he is without a weapon are the body's alone
             if (mode == .morph or (set == .ring and mode != .attack and mode != .swap)) continue;
-            for (levels, &frames, &ahead, &bodies) |body, *frame, *far, *seen| {
+            for (levels[level - 1 ..]) |body| {
                 var player = wolf(level);
                 player.scariness = body;
                 player.beast.held = .{ .set = set, .levels = .initFill(level) };
@@ -253,23 +257,21 @@ test "his body's level is seen, his weapon's is what the rules read, in every mo
                 player.mode = mode;
                 player.mode_ticks = if (mode == .roll) @intCast(@min(tick, 21)) else @intCast(tick);
                 const now = player_form_wolf.shown(&player);
-                frame.* = now.frame();
-                seen.* = switch (now.sheet) {
+                const frame = now.frame();
+                const far = player_form_wolf.ahead(&player);
+                const wanted_frame, const wanted_far = first orelse .{ frame, far };
+                try testing.expect(frame == wanted_frame and far == wanted_far);
+                first = .{ frame, far };
+                const own = switch (now.sheet) {
                     inline else => |sheet| if (comptime wolf_pack.layer_named(
                         sheet,
                         wolf_pack.own_layer,
                     )) |layer| on_layer(now.look(), layer) else null,
                 };
-                far.* = player_form_wolf.ahead(&player);
+                bodies[seen] = own orelse continue;
+                seen += 1;
             }
-            try testing.expect(frames[0] == frames[1] and frames[1] == frames[2]);
-            try testing.expect(ahead[0] == ahead[1] and ahead[1] == ahead[2]);
-            const seen_all = .{
-                bodies[0] orelse continue,
-                bodies[1] orelse continue,
-                bodies[2] orelse continue,
-            };
-            if (!apart(seen_all)) {
+            if (!apart(bodies[0..seen])) {
                 std.debug.print("{t} {d} {t} {d}: one body twice\n", .{ set, level, mode, tick });
                 return error.TestUnexpectedResult;
             }

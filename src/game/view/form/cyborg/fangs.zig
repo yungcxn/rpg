@@ -235,7 +235,7 @@ test "fangs: spinner, drag, bite and throw at every level and tick within their 
         game.player.form = .cyborg;
         game.player.arms.held = .fangs;
         game.skilltree.arms_undrawn = true;
-        game.skilltree.arms.set(.fangs, @intCast(gain + 1));
+        game.skilltree.put_arm_level(.fangs, @intCast(gain + 1));
         test_util.arena(&game, &.{.{ 40, 40 }}, &.{.crab});
         game.mobs.hp[0] = 9000;
         test_util.still(&game, 0);
@@ -260,7 +260,7 @@ fn drawn_sprites(game: *const Game) usize {
     var sorted = buffers.sorted();
     const feet = fixed.to_float(game.player.feet_middle());
     layer.begin(.{ @max(0, feet[0] - 160), @max(0, feet[1] - 90) });
-    const body = player_look.drawn(&game.player, player_look.sprite(&game.player));
+    const body = player_look.framed(&game.player, player_look.sprite(&game.player));
     add(&sorted, &layer, game, body, 0);
     return sorted.n;
 }

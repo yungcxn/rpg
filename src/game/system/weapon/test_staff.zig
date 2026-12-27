@@ -17,7 +17,7 @@ fn armed(level: u2) Game {
     var game: Game = Game.init();
     game.mobs.n = 0;
     game.skilltree.arms_undrawn = true;
-    game.skilltree.arms.set(.staff, level);
+    game.skilltree.put_arm_level(.staff, level);
     game.player.form = .cyborg;
     game.player.arms.held = .staff;
     game.player.dir = .right;

@@ -1,8 +1,20 @@
 //! the menu atlas's layout the game, the bakes and px share: its size and the tree's rows
 
-pub const w = 960;
+pub const w = 1200;
 // the drawn skill tree fills the atlas's top rows
 pub const tree_h = 720;
+// what hangs from the cyborg's twigs: his arms' signs, each its first tile on the sheet's hud row
+// (tool px tree pastes them, art/menu/skilltree.zig checks them against the hud's)
+pub const arm_signs = [_][]const u8{
+    "saber",    "buster",  "punch", "staff", "fangs", "iron", "wheel",
+    "umbrella", "thrower", "pipe",  "drill", "fork",
+};
+pub const sign_row = 45;
+
+pub fn sign_column(arm: usize) usize {
+    return 140 + 3 * arm;
+}
+
 pub const tree_rows = tree_h / 16;
 pub const branches = 8;
 pub const node_rows = 3;

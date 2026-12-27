@@ -338,7 +338,7 @@ test "wheel: every key, level and facing within its sprites, foes in the way" {
         var game: Game = Game.init();
         game.player.form = .cyborg;
         game.skilltree.arms_undrawn = true;
-        game.skilltree.arms.set(.wheel, @intCast(level));
+        game.skilltree.put_arm_level(.wheel, @intCast(level));
         game.player.arms.held = .wheel;
         const px = fixed.px(test_util.mob_target(&game, 60));
         const way = dir.way();
@@ -358,7 +358,7 @@ test "wheel: every key, level and facing within its sprites, foes in the way" {
             }
             const holds = tick < keys.first or tick == keys.second;
             game.step(if (holds) key else .empty);
-            const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
+            const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 0));
             layer.begin(.{ body.x - 200, body.y - 120 });
             var sorted = buffers.sorted();
             add(&sorted, &layer, &game, body, cull.bottom(body));

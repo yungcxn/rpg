@@ -41,7 +41,8 @@ step 1). What only a rider has: height, two sides, the horse's own hooves and we
 swing. Old ideas that may come back beside new ones: hooves by where the foe stands, the skidding
 turn, the lance charge that breaks on a big foe, the noose that drags.
 round 6, weapons whole (page 6 on): the picked ones, three full mechanics each at three levels,
-every press to its end (form-round.txt steps 2 to 7).
+every press to its end (form-round.txt steps 2 to 7); no weapon above the pair's own level, six
+pairs (kb/design/forms.txt the level rule).
 round 7, the change in and back, and the dash's and gate's place in the land; sounds on a page.
 then in game: body and moves, weapon by weapon, levels and tree, the ring, words, tests, goldens.
 

@@ -10,6 +10,7 @@ const Context = @import("../Context.zig");
 const Gun = @import("../Gun.zig");
 const Zone = @import("../Gun/Zone.zig");
 const Captain = @import("../Captain.zig");
+const CaptainDin = @import("Din.zig");
 const Falls = @import("Falls.zig");
 const arm_calls = @import("arm_calls.zig");
 const foe_strikes = @import("foe_strikes.zig");
@@ -38,15 +39,15 @@ pub fn stabs(captain: *Captain, scene: Scene) void {
     const gain = scene.player.gain;
     const nearest = arm_calls.far(scene, 42 + 3 * @as(f32, @floatFromInt(gain + 1)));
     const spot = led(captain, scene, nearest);
-    falls(captain, scene, .stab, 2, spot, 9);
+    falls(captain, scene, .stab, 0, 2, spot, 9);
     const small = [2]struct { px: f32, across: f32 }{
         .{ .px = 24, .across = 6 },
         .{ .px = 46, .across = -6 },
     };
     var waits: u32 = 12;
-    for (small[0..gain]) |one| {
+    for (small[0..gain], 1..) |one, nth| {
         const at = arm_calls.ahead(scene, points_at + one.px, one.across - 1);
-        falls(captain, scene, .small, waits, at, 9);
+        falls(captain, scene, .small, @intCast(nth), waits, at, 9);
         waits += 10;
     }
 }
@@ -77,17 +78,18 @@ fn led(captain: *const Captain, scene: Scene, nearest: f32) [2]f32 {
 }
 
 pub fn on_spot(captain: *Captain, scene: Scene, spot: [2]f32) void {
-    falls(captain, scene, .glass, 0, spot, 10);
+    falls(captain, scene, .glass, 0, 0, spot, 10);
 }
 
 pub fn comet(captain: *Captain, scene: Scene) void {
-    falls(captain, scene, .comet, comet_waits, arm_calls.ahead(scene, comet_px, 0), 9);
+    falls(captain, scene, .comet, 0, comet_waits, arm_calls.ahead(scene, comet_px, 0), 9);
 }
 
 fn falls(
     captain: *Captain,
     scene: Scene,
     kind: Falls.Kind,
+    nth: u8,
     waits: u32,
     at: [2]f32,
     frames: u8,
@@ -96,13 +98,13 @@ fn falls(
     one.* = .{
         .live = true,
         .kind = kind,
+        .nth = nth,
         .level = scene.player.gain + 1,
         .tick = scene.tick + waits,
         .frames = frames,
         .at = at,
         .left = captain.to_left,
     };
-    scene.play_at(fight_form_pirate_captain.sounds.swing, fixed.from_float(at[0]));
 }
 
 pub fn step(captain: *Captain, context: Context) void {
@@ -110,6 +112,7 @@ pub fn step(captain: *Captain, context: Context) void {
     for (&captain.falls.list) |*one| {
         if (!one.live) continue;
         if (one.kind == .comet and tick == one.tick) into_arms(captain, one);
+        if (tick == one.tick) CaptainDin.falls(context.scene, one);
         if (tick < one.lands_at()) continue;
         one.live = false;
         lands(captain, context, one);
@@ -172,6 +175,7 @@ fn lands(captain: *Captain, context: Context, one: *const Falls.Fall) void {
         var held: Mobs.Set = .empty;
         arm_calls.gives_up(captain, scene, .butt, &held);
         met = held;
+        if (held.count() > 0) captain.din.slams(scene, .butt, one.level, at[0]);
         var each = held.iterator(.{});
         while (each.next()) |i| foe_strikes.hits(captain, context, i, at, blow);
     }
@@ -184,7 +188,7 @@ fn lands(captain: *Captain, context: Context, one: *const Falls.Fall) void {
         .stab, .small => {},
         .glass, .comet => foe_strikes.stops(scene, 4),
     }
-    scene.play_at(if (one.kind == .small) .thud else .slam, fixed.from_float(at[0]));
+    CaptainDin.lands(scene, one);
 }
 
 fn leaves(captain: *Captain, scene: Scene, one: *const Falls.Fall) void {

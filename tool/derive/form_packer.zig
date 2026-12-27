@@ -30,8 +30,9 @@ pub fn Packer(comptime pack: type) type {
         pub const Source = struct { of: Named, img: png.Rgba, marks: []const u8 };
         pub const Named = struct { sheet: pack.Sheet, level: usize, body: usize };
 
-        /// what a file is named after: `<sheet>_<level>`, or for a body of another level
-        /// `<sheet>_<weapon's level>_<body's level>`
+        /// what a file is named after: `<sheet>_<level>`, or for a body of a higher level
+        /// `<sheet>_<weapon's level>_<body's level>`; a weapon above his body is no name: the
+        /// level rule (kb/design/forms.txt)
         pub fn named(path: []const u8) ?Named {
             var words = std.mem.splitScalar(u8, std.fs.path.stem(path), '_');
             const sheet = std.meta.stringToEnum(pack.Sheet, words.first()) orelse return null;
@@ -39,7 +40,7 @@ pub fn Packer(comptime pack: type) type {
             const other = words.next() orelse
                 return .{ .sheet = sheet, .level = level, .body = level };
             const body = level_of(other) orelse return null;
-            const wanted = body != level and sheet.on_bodies() and words.next() == null;
+            const wanted = body > level and sheet.on_bodies() and words.next() == null;
             return if (wanted) .{ .sheet = sheet, .level = level, .body = body } else null;
         }
 
@@ -50,7 +51,7 @@ pub fn Packer(comptime pack: type) type {
 
         const no_clips: [pack.levels][form_pack.facings]Clip = @splat(@splat(.{}));
 
-        /// a move: its frames, and its looks on the bodies of the other levels
+        /// a move: its frames, and its looks on the bodies of the higher levels
         const Move = struct {
             clips: [pack.levels][form_pack.facings]Clip = no_clips,
             looks: [pack.levels][pack.levels][form_pack.facings]Clip = @splat(no_clips),
@@ -98,8 +99,7 @@ pub fn Packer(comptime pack: type) type {
             for (std.enums.values(pack.Sheet)) |sheet| {
                 if (!sheet.on_bodies()) continue;
                 const names = &by_sheet[@backingInt(sheet)];
-                for (1..pack.levels + 1) |level| for (1..pack.levels + 1) |body| {
-                    if (body == level) continue;
+                for (1..pack.levels + 1) |level| for (level + 1..pack.levels + 1) |body| {
                     const of: Named = .{ .sheet = sheet, .level = level, .body = body };
                     const source = try source_of(sources, of);
                     const shown = try read(arena, bodies, names, &lists, source);
@@ -538,13 +538,16 @@ test "a form without words of its own: each sheet's marks are named by its files
     try t.expectError(error.FormMarkTooFar, wrong);
 }
 
-test "a source is named by its sheet, its level, another body's level" {
+test "a source is named by its sheet, its level, a higher body's level, never a lower one's" {
     const t = std.testing;
     const own: wolf.Named = .{ .sheet = .howl, .level = 2, .body = 2 };
     try t.expectEqual(own, wolf.named("assets/wolf/howl_2.png"));
     const other: wolf.Named = .{ .sheet = .howl, .level = 2, .body = 3 };
     try t.expectEqual(other, wolf.named("assets/wolf/howl_2_3.png"));
-    const wrong = [_][]const u8{ "howl", "howl_4", "mane_1", "howl_2_2", "howl_2_3_1", "base_1_2" };
+    const wrong = [_][]const u8{
+        "howl",       "howl_4",   "mane_1",   "howl_2_2",
+        "howl_2_3_1", "base_1_2", "howl_2_1", "howl_3_2",
+    };
     for (wrong) |name| try t.expectEqual(null, wolf.named(name));
 }
 

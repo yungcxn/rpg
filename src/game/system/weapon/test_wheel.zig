@@ -24,7 +24,7 @@ fn armed(level: u2, dir: SheetStrip.Dir) Game {
     var game: Game = Game.init();
     game.mobs.n = 0;
     game.skilltree.arms_undrawn = true;
-    game.skilltree.arms.set(.wheel, level);
+    game.skilltree.put_arm_level(.wheel, level);
     game.player.form = .cyborg;
     game.player.arms.held = .wheel;
     game.player.dir = dir;
@@ -243,7 +243,7 @@ test "wheel: a roll out of the drive and a swap leave nothing of it out" {
     game.step(test_util.press(.attack));
     _ = try runs_until(&game, .sleeps, 60);
     game.player.arms.held = .staff;
-    game.skilltree.arms.set(.staff, 1);
+    game.skilltree.put_arm_level(.staff, 1);
     game.step(.empty);
     game.step(.empty);
     try t.expectEqual(.home, game.runs.wheel.phase);

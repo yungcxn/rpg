@@ -2,7 +2,8 @@
 
 // assets/<form>/<sheet>_<level>.png is the source: every picture once; <sheet>_<level>.txt says
 // where each lies, then a line a frame; <sheet>_<weapon's level>_<body's level> is the same sheet
-// on a body of another level, its frames say only how it looks (Look), the rest is the weapon's;
+// on a body of a higher level, its frames say only how it looks (Look), the rest is the weapon's;
+// a weapon above his body is in no file (kb/design/forms.txt the level rule);
 // tool/derive/form_packer.zig puts the pictures into the store and writes the two files read here:
 // the clips (their names are known at comptime, so a misspelled one does not compile) and the
 // frames as they lie in memory
@@ -188,9 +189,11 @@ pub fn Tables(comptime Form: type) type {
                     return .{ .first = clips.first[clip], .count = clips.count[clip] };
                 }
 
-                /// the looks of `strip` on a body of level `body`, null: that is the body it shows
+                /// the looks of `strip` on a body of level `body`, never under the weapon's; null:
+                /// that is the body it shows
                 pub fn worn(move: Move, level: u2, body: u2, facing: Facing) ?Strip {
                     if (comptime !sheet.on_bodies()) return null;
+                    std.debug.assert(body >= level);
                     const levels = Form.levels;
                     const pair = (@as(usize, @backingInt(move)) * levels + level - 1) * levels;
                     const place = (pair + body - 1) * facings + @backingInt(facing);

@@ -35,45 +35,38 @@ def flow(l, pts, w, seed=0, **k):                    # the band as this style we
     return band(l, pts, w[0] * f, w[1] * f, seed, **K)
 def strand(l, a, b, sag=3, seed=0, wide=6, **k):   # what sticks: a sheet from his palm (b) to the foe (a), wide and torn open where it holds on
     x, y = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + sag; K = dict(tail=.75, split=4, slits=3, peel=1, head=.12, lip=1, load=()); K.update(k); return flow(l, [a, (x, y), b], (wide, 2.2), seed, **K)
-def look(l):
-    p = Pic(l)
-    if l == 3: p.put(flow(3, [(34, -6), (20, -11), (0, -13), (-22, -10), (-34, -2), (-37, -12), (-31, -20)], (1, 6), 13, tail=.4, load=((.62, .1, 'stone', 2.6), (.8, -.3, 'leaf', 2))), who=True)
-    return p.put(flow(l, [(-32, -1), (-14, 9), (8, 10), (27, 4), (34, -7), (29, -19)], (2, 7), (12, 3, 12)[l - 1], tail=.55, head=.34), who=True).man('stand')
+def look(l): p = Pic(l); b = orbit(l, 100, 1); return p.put(b[0], who=True).man('stand').put(b[1], who=True)
 INCH = {1: [(-10, 17, 3.6, 6), (42, 11, 3.2, 4), (-62, 12, 3.2, 5), (165, 5, 2.6, 2)], 2: [(-14, 24, 4, 9), (28, 17, 4, 7), (-56, 16, 4, 7), (78, 10, 3.4, 4), (170, 7, 3, 3)],
     3: [(-8, 29, 4, 11), (26, 19, 3.6, 8), (-42, 22, 3.8, 9), (62, 15, 3.4, 6), (-84, 13, 3.4, 6), (112, 8, 3, 3), (180, 8, 3, 3)]}
-def push(l=2): return Pic(l).man('push').foe(62, 0, 7, turn=12).put(flow(l, [(27, -20), (31, -8), (43, 2), (60, 4), (78, 0), (84, -7)], (1.2, 5.5), 4, tail=.35, head=.4, slits=4, load=()))
-def turned(l=2):
-    p = Pic(l).man('turned').foe(-54, 0, 17, turn=-24, flip=False); return p.put(flow(l, [(56, -12), (42, 4), (14, 12), (-16, 12), (-40, 6), (-58, -3), (-66, -14)], (1, 6.5), (4, 6, 9)[l - 1], tail=.6, head=.36, lip=1))
+def push(l=2):
+    q = Pic(l).put(ribbon(l, [(14, 5), (30, 7), (46, 6), (60, 2)], 2.6, 4, head=.4, split=3, tail=.5, peel=1)); return q.foe(29, 0, 1, turn=14, lean=.25).man('push')
+def turned(l=2, big=False):                          # it stands ON the band: the front of the sheet runs over its legs
+    p = Pic(l); b = orbit(l, 168, 4, 28); p.put(b[0], who=True); p.man('front'); p.foe(-15, 13, 1, big=big, turn=-14, flip=True); return p.put(b[1], who=True)
 def dart(at): return ink({(x + at[0], y + at[1]): c for y, r in enumerate(('rrr........nb....', '.rrr.......nbbb..', '..rbbbbbbbbbbyyyW', '.rww.......nnbb..', 'rww........nn....')) for x, c in enumerate(r) if c != '.'})      # what was shot at him: a bolt of iron, red at its tail
 def shotback(l=2):
-    p = Pic(l).put(flow(l, [(52, -20), (28, -17), (0, -15), (-20, -13)], (.6, 3.5), 3, tail=.7, head=.1, lip=1, load=())); p.man('back')
-    return p.put(flow(l, [(-24, -13), (-34, -5), (-26, 6), (0, 12), (30, 8), (54, 1), (68, -5), (76, -14)], (3, 6), 7, tail=.08, head=.4, lip=-1, slits=6)).put(dart((76, -24)), who=True)
+    p = Pic(l); b = orbit(l, 330, 3, 28, 220); p.put(b[0], who=True); p.man('right'); return p.put(b[1], who=True).put(dart((36, -14)), who=True)
 def shove(l=2):
     p = Pic(l); X = (62, 82, 98)[l - 1]; p.man('shove'); K = [(-22, 1), (-10, 9), (12, 11), (X * .6, 7), (X - 10, 0), (X, -13), (X - 5, -26)][:7 if l > 1 else 6]
     if l == 3: p.put(flow(3, [(24, 3), (50, -2), (72, -8), (82, -22), (76, -34)], (1, 7), 8, tail=.5, head=.4, load=((.6, 0, 'stone', 3), (.8, 0, 'leaf', 2))))
     p.put(flow(l, K, (1.5, (6, 9, 10)[l - 1]), (4, 5, 4)[l - 1], tail=.45, head=.32, split=6, slits=7, peel=3, **({} if l < 3 else dict(load=((.35, 0, 'leaf', 2), (.55, .2, 'stone', 4), (.7, -.4, 'stone', 2.6), (.75, .5, 'leaf', 2), (.9, 0, 'stone', 3))))))
     for i in range(l): p.foe(X + (21, 24, 45)[i], (0, -8, 6)[i], (3 if l == 1 else 9, 36, 25)[i], turn=(18, -50, 120)[i])
     return p
-def lay(l=2): return Pic(l).man('lay').foe(50, kind='walk').put(strand(l, (48, -7), (26, -19), 0, 4))
-def lead(l=2):
-    p = Pic(l).put(flow(l, [(44, -2), (30, 12), (6, 18), (-20, 20), (-46, 17), (-62, 7)], (1, 6), 9, tail=.6, slits=4, head=.35)); p.man('lead'); return p.foe(-42, 12, turn=-12, flip=False).put(strand(l, (-42, 2), (-23, -20), 2, 2))
+def lay(l=2): return Pic(l).foe(29, kind='walk').put(ribbon(l, [(22, -14), (27, -17), (33, -14), (37, -8)], 2.2, 4)).man('lay')
+def lead(l=2): return Pic(l).man('lead').foe(-42, 9, 2, turn=-12, flip=False).put(ribbon(l, [(-18, -18), (-26, -22), (-36, -14), (-42, -2), (-46, 4)], 2.6, 2), who=True)
 def down(l=2):
-    p = Pic(l).put(flow(l, [(8, -37), (28, -36), (46, -28), (54, -13), (50, 0)], (1, 6.5), 8, tail=.5, lip=1)); return p.man('down').foe(38, 1, sq=.62)
+    p = Pic(l).man('down').foe(34, 1, sq=.62); return p.put(ribbon(l, [(17, -6), (22, -16), (36, -14), (44, -6), (48, 1)], 3, 8), who=True)
 def inch(l=2):
-    p = Pic(l).man('inch').foe(92, 0, 15, turn=65).put(strand(l, (86, -20), (62 + l * 2, -19), -2, 5, 5)); return p.put(whirl(INCH[l], l), 33, -18)
-def draw(l=2):
-    p = Pic(l).put(flow(l, [(98, -5), (86, 3), (70, 5), (48, 2)], (1, 5), 5, tail=.7, slits=3, head=.1, load=())); return p.man('draw').foe(50, turn=-14).put(strand(l, (47, -9), (24, -16), 2, 4, 6))
-def out(l=2): return Pic(l).man('out').foe(80, 0, 5, turn=100).put(strand(l, (68, -10), (30, -14), 0, 7, 10, split=6, tail=.8, slits=5, peel=2))
-def big(l=2): return Pic(l).man('turned').foe(-54, 0, big=True, flip=True, lean=-.5).put(flow(l, [(56, -10), (42, 5), (14, 13), (-14, 14), (-36, 9), (-50, 5)], (1, 6), 11, tail=.6))
+    p = Pic(l).put(flat(l, 5, 30, 3), 44, 0).foe(35, 0, 1, sq=1.25, lean=.3); return p.man('inch').put(dent(l, 1), 24, -15)
+def draw(l=2): return Pic(l).foe(28, 0, 0, turn=-10, sq=.85).put(ribbon(l, [(13, -14), (19, -17), (26, -14), (30, -7)], 2.4, 6), who=True).man('draw')
+def out(l=2): return Pic(l).man('out').foe(46, 0, 8, turn=80).put(ribbon(l, [(18, -9), (28, -5), (40, -8), (48, -14)], 3, 7), who=True)
+def big(l=2): return turned(l, True)
 def ringed(l=2):
-    p = Pic(l); p.put(flow(l, [(42, 2), (36, -10), (14, -18), (-14, -18), (-36, -9), (-44, 4)], (1, 7), 11)).foe(-46, -20, 4, turn=20); p.man('lead'); return p.put(flow(l, [(-46, 4), (-32, 17), (-4, 21), (26, 17), (42, 6), (46, -8)], (1, 8), 3)).foe(44, 14, 6, turn=-30)
+    p = Pic(l); b = orbit(l, 160, 3, 42, 300, k=1.1, load=((30, 'stone', 3), (96, 'leaf', 2), (210, 'stone', 2.2))); p.put(b[0], who=True).foe(-34, -10, 3, turn=20); p.man('wide'); return p.foe(33, 13, 3, turn=-16).put(b[1], who=True)
 PATH = [(-32, -1), (-14, 9), (8, 10), (27, 4), (34, -7), (29, -19)]
-def kept(n):                                        # how many he has turned is how many bands go round him, each further out
-    p = Pic(2)
-    if n > 1: p.put(flow(2, [(36, -7), (20, -12), (0, -14), (-24, -11), (-37, -3), (-39, -14)], (1, 5.5), 14, tail=.4), who=True)
-    p.man('stand'); p.put(flow(2, PATH, (2, 7) if n else (1, 3.4), 3, **(dict(tail=.55, head=.34) if n else dict(slits=3, peel=1, tail=.8, head=.5))), who=True)
-    if n > 2: p.put(flow(2, [(-46, -6), (-34, 10), (-8, 19), (22, 18), (45, 6), (52, -12)], (1.5, 6), 6, tail=.6, head=.4), who=True)
-    return p
+def count(l, n, i=0, load=(((34, 'stone', 2.6), (150, 'leaf', 2)), ((60, 'leaf', 2),), ((40, 'stone', 2),))):      # one more for each he turned: each further out, thinner, shorter, its head elsewhere; grass between them
+    return [orbit(l, 100 + i * 24 + k * 137, k * 3 + 1, 20 + k * 11, (230, 165, 125)[k], k=(1, .75, .6)[k], n=(4, 4, 3)[k], load=load[k]) for k in range(n)]
+def kept(n):
+    p = Pic(2); B = count(2, n) if n else [still(2)]; [p.put(b[0], who=True) for b in B]; p.man('stand'); [p.put(b[1], who=True) for b in B]; return p
 def one(name, w, h, at, *px): return cell(name, w, h, *px, at=at)
 def cycle(l):                                       # the band born, whole, going: it tears along its way and lies down again in the furrow it came from
     F = (40, 26); R = ring(l, 1, 27, a0=20); z = (12, 3, 12)[l - 1]
@@ -97,6 +90,9 @@ def rows():
             [[f('turned', 1), f('turned', 3), big().black('big2_black', 100, 72, (76, 50))], [f('lay'), f('lead'), f('down')], [f('inch'), f('inch', 1), f('inch', 3)], [f('draw'), f('out'), f('big')]],
             [[b('lay'), b('lead'), b('down')], [b('inch'), b('draw'), b('out')], [ringed(l).cell(f'ringed{l}', 122, 84, (60, 50)) for l in (1, 2, 3)]],
             [cycle(1)] , [cycle(2)], [cycle(3)], [bits(1)], [bits(2)], [bits(3)], [ground(1) + ground(2)[1:] + ground(3)[1:]]]
+def musts():                                        # the notes' musts after the clips' artist: name them and look
+    W = (118, 74, (56, 50)); return [[look(l).cell('l', 84, 66, (42, 46)) for l in (1, 2, 3)] + [kept(n).cell('k', *W) for n in (0, 3)], [globals()[n](2).cell(n, *W) for n in ('push', 'turned', 'big', 'shotback', 'ringed')], [globals()[n](2).cell(n, *W) for n in ('lay', 'lead', 'down', 'inch', 'draw', 'out')],
+        [globals()[n](3).cell(n, *W) for n in ('turned', 'ringed', 'inch', 'shove')] + [globals()[n](2).black(n, *W) for n in ('push', 'shove', 'draw', 'out')]]
 if __name__ == '__main__':
     P_ = rows(); el = [r for q in P_[4:] for r in q]; PAGES = P_[:4] + [el]; whole = []
     for i, q in enumerate(PAGES, 1): o = sheet(q, f'page_{i}'); print(f'page_{i}', o.size, *(' '.join(map(str, x)) for x in BOX), sep=' | ')

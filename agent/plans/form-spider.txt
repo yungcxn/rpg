@@ -45,6 +45,7 @@ weapons (swap key); the heavy plays the web and is shared
   wrapped at once, big ones lose their legs for 2 s.
 - levels 3: 1 three lines; 2 four, the filled web; 3 five, the great pluck: a wave that runs twice,
   every line flares and sings, wrapped foes burst. Look: marks on the belly, bristles; never bigger.
+  A weapon's level is never above the body's (kb/design/forms.txt the level rule).
 
 mechanics: the dash runs along a line under it and is flung on past its end (tree b's spring),
 without a line a short sideways skitter. Lines tremble toward foes beyond the screen: it feels them.

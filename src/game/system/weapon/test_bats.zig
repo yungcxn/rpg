@@ -141,8 +141,9 @@ test "bats: level 2's cloud comes home and heals, level 3's throws, only the sec
         const pushed = game.mobs.pos[0][0] - at;
         if (level == 3 and whole) try t.expect(pushed > fixed.sub(12));
         held(&game, .attack, 0, 50);
-        // three drops of 1 hp, or three bats home with 2 each
-        const healed: u16 = if (whole) 6 else 3;
+        // three drops of 1 hp, or three bats home with 2 each, a tenth more a level of his coat
+        const drunk: u16 = if (whole) 6 else 3;
+        const healed = drunk * (9 + @as(u16, level)) / 10;
         try t.expectEqual(40 + healed, game.vitals.health);
         try t.expectEqual(@as(u3, 1), game.player.blood.stacks);
     };

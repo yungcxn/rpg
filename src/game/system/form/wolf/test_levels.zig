@@ -10,7 +10,9 @@ const test_util = @import("../../test_util.zig");
 const t = std.testing;
 const Set = fight_form_wolf.Set;
 
+// the level rule: `weapon` is never above `body` (test in Skilltree.zig)
 fn holding(set: Set, body: u2, weapon: u2) Game {
+    std.debug.assert(weapon <= body);
     var game = Game.init_plain();
     game.player.form = .wolf;
     game.player.beast.held.set = set;
@@ -20,6 +22,7 @@ fn holding(set: Set, body: u2, weapon: u2) Game {
     return game;
 }
 
+const bodies = [_]u2{ 1, 2, 3 };
 const foes = 5;
 /// what a fight leaves of the foes, and where he stands after it
 const Left = struct { hp: [foes]u16, at: [foes]@Vector(2, i32), him: @Vector(2, i32) };
@@ -50,10 +53,10 @@ test "damage and reach go by the weapon's level, his body's changes nothing of t
         for ([_]u2{ 1, 2, 3 }, &by_weapon) |weapon, *harm| {
             for ([_]input_control.Action{ .attack, .heavy, .attack, .heavy }, 0..) |key, nth| {
                 const held: usize = if (nth < 2) 1 else 70;
-                var game = holding(set, 1, weapon);
+                var game = holding(set, weapon, weapon);
                 const want = fought(&game, key, held);
                 for (want.hp) |hp| harm.* += 1000 - hp;
-                for ([_]u2{ 2, 3 }) |body| {
+                for (bodies[weapon..]) |body| {
                     var other = holding(set, body, weapon);
                     try t.expectEqual(want, fought(&other, key, held));
                     try t.expectEqual(weapon - 1, other.player.gain);
@@ -66,7 +69,8 @@ test "damage and reach go by the weapon's level, his body's changes nothing of t
 
 test "his time as the wolf goes by his body's level, no weapon's changes it" {
     for (std.enums.values(Set)) |set| for ([_]u2{ 1, 2, 3 }) |weapon| {
-        for ([_]i32{ 10, 9, 8 }, [_]u2{ 1, 2, 3 }) |tenths, body| {
+        for ([_]i32{ 10, 9, 8 }, bodies) |tenths, body| {
+            if (body < weapon) continue;
             var game = holding(set, body, weapon);
             const full = game.player.shape().drain;
             game.step(.empty);
@@ -81,7 +85,7 @@ test "his time as the wolf goes by his body's level, no weapon's changes it" {
 test "a howl let go goes on by its own level when he has another weapon already" {
     var harm: [2]u32 = undefined;
     for ([_]u2{ 1, 3 }, &harm) |after, *done| {
-        var game = holding(.howl, 1, 3);
+        var game = holding(.howl, 3, 3);
         game.skilltree.set_blade_level(.ring, after);
         _ = test_util.mob_target(&game, 50);
         game.mobs.hp[0] = 1000;

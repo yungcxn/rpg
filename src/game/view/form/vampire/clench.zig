@@ -106,7 +106,7 @@ test "grip: the taut threads and every tick of the burst fit their dots, all gon
     var buffers: Sorted.Buffers(max_sprites, 0) = .{};
     var game = Game.init_plain();
     game.player.form = .vampire;
-    game.skilltree.owned.insert(.drain_3);
+    game.skilltree.set_blade_level(.talons, 3);
     game.mobs.hp[0] = 1000;
     _ = test_util.mob_target(&game, 80);
     _ = game.statuses.inflict(0, .wound, 3, 3);

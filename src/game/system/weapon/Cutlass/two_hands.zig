@@ -80,10 +80,7 @@ fn sweep(state: *Cutlass, scene: Scene, now: u32, cut: u32) void {
     if (now + sweeps < cut or now >= cut or (cut - now) % 2 != 0) return;
     const hands = BladeInHands.of(scene.player, state, scene.tick) orelse return;
     const blade = hands.cutlass orelse hands.halfway(scene.player.gain + 1) orelse return;
-    if (now + sweeps == cut) {
-        state.swept.begin(blade.level, blade.left, blade.turned);
-        scene.play_at(fight_form_pirate_cutlass.sounds.swing, scene.player.feet_middle()[0]);
-    }
+    if (now + sweeps == cut) state.swept.begin(blade.level, blade.left, blade.turned);
     state.swept.goes(scene.tick, BladeInHands.way(blade));
 }
 
@@ -140,7 +137,12 @@ fn shoots(state: *Cutlass, scene: Scene, stroke: Stroke) void {
         .third, .slash => 1.15,
         .shot => 1.2,
     };
-    scene.play_at(.kitty_blast, player.feet_middle()[0]);
+    const holds = player.move == fight_form_pirate_cutlass.holds;
+    state.din.says(scene, switch (stroke.kind) {
+        .flick, .slash => .cut,
+        .third => if (holds) .cutfull_great else .cutfull,
+        .shot => .shot,
+    });
     const found = state.press.found.all();
     if (found.len > 0) {
         const last = ball_hits.spot_of(state, scene, found[found.len - 1]);
@@ -241,7 +243,10 @@ fn hits(
     const lives = ball_hits.strikes(state, context, i, hp, 2, push);
     if (!lives and scene.mobs.alive(i)) return;
     ball_hits.stops(scene, stop);
-    if (cut) state.leaves(scene, 0, .{ .what = .spray, .at = at.at, .up = at.up });
+    if (cut) {
+        state.leaves(scene, 0, .{ .what = .spray, .at = at.at, .up = at.up });
+        state.din.there(scene, .hit, at.at);
+    }
     if (lives) ball_hits.takes_part(state, scene, i);
 }
 

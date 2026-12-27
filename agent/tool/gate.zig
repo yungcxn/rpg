@@ -53,7 +53,7 @@ const lint_steps = [_][]const u8{
 // the board pages' own scripts (highlight.js): node runs their tests, the glob its own
 const web_tests = "node --test agent/web/*.test.js";
 const structure = [_][]const u8{
-    "zig build px -- structure assets/menu.png 0 0 960 720 13 15",
+    "zig build px -- structure assets/menu.png 0 0 1200 720 13 15",
     "zig build px -- structure assets/menu.png 0 0 960 470 13 15 wood 2 5 leaf 6 8 9 edge 1 3" ++
         // the skull on the howl's twig
         " prop 50 429 23 21",

@@ -15,11 +15,14 @@ const lettering = @import("lettering.zig");
 const art_hud = @import("../../art/hud.zig");
 const base_sheet = @import("../../art/base/sheet.zig");
 const skilltree = @import("../../art/menu/skilltree.zig");
+const atlas = @import("../../art/menu/atlas.zig");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 
-const atlas_w = 960;
-const atlas_h = 720;
+const atlas_w = atlas.w;
+const atlas_h = atlas.tree_h;
+// a sprite is at most 63 tiles wide: the tree is drawn in two, first tile column and tiles
+const halves = [2][2]u8{ .{ 0, 38 }, .{ 38, atlas_w / layout.tile_px - 38 } };
 const view_up = 70;
 const board_gap = 2;
 const cursor_half = [2]f32{ 14, 13 };
@@ -90,8 +93,13 @@ pub fn draw(
 ) usize {
     const cam = camera(menu, view);
     var n: usize = 0;
-    out[n] = cell.menu_atlas(-cam[0], -cam[1], atlas_w, atlas_h);
-    n += 1;
+    for (halves) |half| {
+        const left, const tiles = half;
+        const x: f32 = @floatFromInt(@as(u32, left) * layout.tile_px);
+        const w = @as(u32, tiles) * layout.tile_px;
+        out[n] = cell.menu_atlas(x - cam[0], -cam[1], left, w, atlas_h);
+        n += 1;
+    }
     n += buds(out[n..], menu, tree, cam, view);
     if (menu.anim) |anim| n += bloom(out[n..], anim, cam);
     n += hold_ring(out[n..], menu, cam);
@@ -137,7 +145,7 @@ fn buds(
             };
             break :blk switch (state) {
                 .owned => settled,
-                .dark, .locked, .no_tool => skilltree.slot_locked,
+                .dark, .locked, .no_tool, .small_body => skilltree.slot_locked,
                 .too_dear => skilltree.slot_dear,
                 .buyable => if (breathe)
                     skilltree.slot_rim
@@ -416,13 +424,16 @@ fn refusal(
             std.fmt.bufPrint(buf, menu_words.needs_one, .{
                 lang.tree.getPtrConst(info.parent.?).name,
             }) catch unreachable,
+        .small_body => std.fmt.bufPrint(buf, menu_words.needs_one, .{
+            lang.tree.getPtrConst(node.body_node(node_id).?).name,
+        }) catch unreachable,
         .dark => menu_words.find_its_ring,
         .no_tool => switch (info.needs) {
             .tool => |tool| std.fmt.bufPrint(buf, menu_words.find_tool, .{
                 menu_words.tools.get(tool),
             }) catch unreachable,
             .any_form => menu_words.find_a_ring,
-            .none, .beast => menu_words.not_yet,
+            .none, .found => menu_words.not_yet,
         },
         .too_dear => blk: {
             const short = info.cost - @min(info.cost, tree.enhancers);
@@ -437,7 +448,7 @@ fn refusal(
 
 test "the camera follows the focus and stays inside the atlas" {
     var menu: SkilltreeMenu = .{};
-    for ([_][2]f32{ .{ 0, 0 }, .{ 480, 360 }, .{ 960, 720 } }) |focus| {
+    for ([_][2]f32{ .{ 0, 0 }, .{ 480, 360 }, .{ atlas_w, atlas_h } }) |focus| {
         menu.focus = focus;
         for ([_][2]f32{ .{ 240, 180 }, .{ 320, 180 }, .{ 420, 180 } }) |view| {
             const cam = camera(&menu, view);
@@ -518,10 +529,6 @@ test "the board's lines stay on the planks: about inside, the name clear of the 
 
 test "a chain's top level shows the full look and the lower ones spread evenly" {
     const t = std.testing;
-    try t.expectEqual(@as(u8, 5), ring_of(.cannon_5));
-    try t.expectEqual(@as(u8, 4), ring_of(.cannon_4));
-    try t.expectEqual(@as(u8, 2), ring_of(.cannon_2));
-    try t.expectEqual(@as(u8, 5), ring_of(.punch_5));
     try t.expectEqual(@as(u8, 3), ring_of(.saber_2));
     try t.expectEqual(@as(u8, 5), ring_of(.saber_3));
     try t.expectEqual(@as(u8, 3), ring_of(.claws_2));

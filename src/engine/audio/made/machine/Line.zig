@@ -134,20 +134,47 @@ fn writes_levels(line: Line) bool {
     return std.mem.findScalar(u8, line.layers, '[') != null;
 }
 
+// a sound written as code takes its size from its numbers alone
+fn grows(line: Line) bool {
+    var asks = line.made();
+    return !writes_levels(line) and asks.next() == null;
+}
+
 /// semitones level `level` lies off as made: where no level is written out the machine still
 /// grows, deeper and longer
 pub fn bent_by(line: Line, level: usize) f32 {
     const steps: f32 = @floatFromInt(level);
-    return line.semitones + if (writes_levels(line)) 0 else line.size * (1 - steps);
+    return line.semitones + if (grows(line)) line.size * (1 - steps) else 0;
 }
 
 /// false: every level is the same sound, sample for sample
 pub fn varies(line: Line) bool {
-    if (writes_levels(line) or (line.size != 0 and line.loop_ms == 0)) return true;
+    if (writes_levels(line)) return true;
+    if (grows(line) and line.size != 0 and line.loop_ms == 0) return true;
     var each: Layers = .init(line.layers, 0);
     while (each.parts.next()) |part| if (Layers.gate_of(part) != null) return true;
     return false;
 }
+
+/// the names of the sounds written as code its layers ask for, whatever their level
+pub fn made(line: Line) Asks {
+    return .{ .parts = std.mem.splitSequence(u8, line.layers, " + ") };
+}
+
+const Asks = struct {
+    parts: std.mem.SplitIterator(u8, .sequence),
+
+    pub fn next(self: *Asks) ?[]const u8 {
+        while (self.parts.next()) |whole| {
+            const part = std.mem.trim(u8, whole, blank);
+            const plain = if (Layers.gate_of(part) == null) part else part[2..];
+            var words = std.mem.tokenizeAny(u8, plain, blank);
+            const source = words.next() orelse continue;
+            if (std.mem.eql(u8, source, "made")) return words.next() orelse "";
+        }
+        return null;
+    }
+};
 
 /// the words of one level with each "[x|y|z]" picked: x at level 0, the last where it names fewer
 pub fn words_at(
@@ -272,5 +299,19 @@ test "a line whose levels are all the same says so: no size, or a loop without w
         .{ true, "load1 size 0 = tri 90 d 9 + 3+ saw 40 1 0" },
         .{ false, "hold spin loop 900 = tri 90" },
         .{ true, "hold spin loop 900 = tri [90|80|70]" },
+        .{ false, "hit1 = made shot 1.6 + noise d 9" },
+        .{ true, "hit1 = made shot [1.6|2|3]" },
     }) |row| try std.testing.expectEqual(row[0], (try parse(row[1])).varies());
+}
+
+test "a line names every sound written as code it asks for, behind a level's sign too" {
+    const t = std.testing;
+    const line: Line = try .parse(
+        "hit1 = made shot 2 + noise d 9\n + 3+made pour 9 + 2+ made toss",
+    );
+    var asks = line.made();
+    for ([_][]const u8{ "shot", "pour", "toss" }) |asked|
+        try t.expectEqualStrings(asked, asks.next().?);
+    try t.expectEqual(null, asks.next());
+    for (0..levels) |level| try t.expectEqual(0, line.bent_by(level));
 }

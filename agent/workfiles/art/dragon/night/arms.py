@@ -74,7 +74,7 @@ AT = {1: (1, 6), 2: (1, 7), 3: (1, 7)}                                  # where 
 def rig(q):
     p = pose(q); lv = q.lv; b, h = q.b, q.h; o = types.SimpleNamespace(up=ease(q.t, 36, 44) - ease(q.t, 68, 82), jaw=int(42 <= q.t < 66), air=p['late'] > .5); A = {1: 2, 2: 3, 3: 3}[lv]
     na, fa, nh, fh = step(q, 10, 19), step(q, 24, 32), step(q, 3, 11), step(q, 17, 25); fresh = lambda at: clamp(1 - (q.t - at) / 12) if q.t >= at else 0
-    sway = lambda amp: [(x, y - b * .5 * q.side + math.sin(2 * math.pi * q.t / 48 - j) * j * amp, r) for j, (x, y, r) in enumerate(p['tail'])]; o.tail = sway(.45)
+    sway = lambda amp: [(x, y - b * .5 * q.side + math.sin(2 * math.pi * q.c / 48 - j) * j * amp, r) for j, (x, y, r) in enumerate(p['tail'])]; o.tail = sway(.45)
     if q.side:
         dy = lambda v, k=1: (v[0], v[1] - b * k, *v[2:]); o.trunk = [dy(v, j / 2) for j, v in enumerate(p['trunk'])]; o.neck = [dy(v) for v in p['neck']]; x, y, r = o.neck[-1]; o.neck[-1] = (x, y - h + b, r); sh = dy(p['sh']); g = q.open
         kn = (p['kn'][0] + na[0], p['kn'][1] - na[1] * A); tips = [(x + na[0] * .8, y - na[1] * A * .8) for x, y in p['tips']]; o.near = types.SimpleNamespace(sh=sh, el=knee(sh, kn, p['U'], p['F'], -1), kn=kn, tips=tips, at=p['at'], s=1, hand=p['late'] < .5, set=fresh(19) if q.t < 60 else fresh(82))

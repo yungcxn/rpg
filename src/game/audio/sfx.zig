@@ -110,6 +110,15 @@ test "every sound has samples, all short but thunder and what is named here" {
             // iron groans under the grass as long as he holds it; its greatest blows ring out
             .anchor_run_hold, .anchor_stage1_hold, .anchor_stage2_hold => true,
             .anchor_stage3_hold, .anchor_deed3, .anchor_burst3 => true,
+            // the great coin rings on, buried silver answers it out of the ground
+            .cutlass_cutfull_great_3, .cutlass_head_2, .cutlass_head_3 => true,
+            .cutlass_shot_3, .cutlass_shot_3_b, .cutlass_burns_great_3 => true,
+            .cutlass_grave, .cutlass_lost_2, .cutlass_lost_3 => true,
+            // fog closes over all of her, her broadside rolls back off the hills, a mob jeers
+            .ship_hold_hold, .ship_leave3, .ship_fire3, .ship_hit2_2, .ship_hit3 => true,
+            // an arm slammed down at full length, the comet, his bells, the bow's ball far off
+            .captain_slam_3, .captain_land3, .captain_comet => true,
+            .captain_loose_3, .captain_struck_3, .captain_bite_3, .captain_bite_3_b => true,
             // heard as long as he drags the night
             .wolf_night_drags_1, .wolf_night_drags_2, .wolf_night_drags_3 => true,
             // the ears ring on after his howl
@@ -216,6 +225,13 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .demon_lit_5 => 4,
             .demon_lit_4, .demon_hurl_c => 3,
             .demon_lit_3, .demon_gather, .demon_hurl_b => 1,
+            // a bomb's front bursts out of the grass, a seal's nose claps shut, brass seats on
+            // brass: picked by ear (2026-12-27)
+            .captain_lash_3 => 4,
+            .captain_slam_3, .captain_land2_3 => 2,
+            .captain_stab_3, .captain_arm_2, .captain_arm_3, .captain_raise_3 => 1,
+            .captain_land_2, .captain_land_3, .captain_land2_1, .captain_land2_2 => 1,
+            .captain_land3, .captain_comet => 1,
             // the click that runs along the staff as it leaps, picked by ear (2026-12-24)
             .cyborg_staff_jump_3 => 1,
             // the coil's arcs snap, picked by ear (2026-12-24)
@@ -377,6 +393,15 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .anchor_bite_2, .anchor_bite_3, .anchor_land_3 => 2,
             .anchor_run_hold, .anchor_stage2_hold => 2,
             .anchor_lift_3, .anchor_stage3 => 1,
+            // iron rings backwards into its strike, a pistol tumbles, plates fall: picked by ear
+            // (2026-12-27)
+            .cutlass_plates_3 => 3,
+            .cutlass_plates_2, .cutlass_burns_3, .cutlass_thrown_3_b => 2,
+            .cutlass_plates_1, .cutlass_burns_2, .cutlass_part2_3, .cutlass_knee_3 => 1,
+            .cutlass_out_1, .cutlass_out_3, .cutlass_thrown_3, .cutlass_thrown_2_b => 1,
+            // sticks on a dry skin, steel on her rail, a raw throat, as picked (2026-12-27)
+            .ship_leave2, .ship_leave3 => 2,
+            .ship_stage3, .ship_hit2_2 => 1,
             // his throat slaps shut, picked by ear (2026-12-25)
             .wolf_howl_growls1_3,
             .wolf_howl_growls2_2,

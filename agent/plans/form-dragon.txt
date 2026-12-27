@@ -11,12 +11,23 @@ plan form-dragon: the picked dragon, his moves, then the weapons fitted (job dra
 - all else is parked for the weapons: night/parked/what.txt; deleted last (sub dragon-parked-out).
 
 2 THE MOVES (sub dragon-wyvern-moves; no code seat needed)
-- so far he only stands, opens his wings and breathes, from the front and the right. To draw:
-  stand, walk, run, brake, hit, worn out, low glide, from four sides, at three levels, both coats.
-  The back view is new. The moves of the old body were accepted (picks/dragon-<move>-<side>.png):
-  their timing and reach stay, the gait is a new one, on knuckles and hind legs.
-- ask first, with three ideas shown: how he turns from purple black to white at dusk (with the
-  light, from one end to the other, or at once as he opens the cloak), and back at dawn.
+- he stands, opens his wings and breathes, from the front, the right and behind (night/behind.py,
+  accepted 12-27). To draw: stand, walk, run, brake, hit, worn out, low glide, from four sides, at
+  three levels, both coats. The moves of the old body were accepted (picks/dragon-<move>-
+  <side>.png): their timing and reach stay, the gait is a new one, on knuckles and hind legs.
+- picked: he turns as The Stars Come Out (night/stars.py, picks/dragon-dusk-stars-*). Dusk is about
+  1000 ticks (view/player.zig coated, as the vampire's). His two coats have the same outline px for
+  px, so it is a mask over two pictures; in game each star must sit on a part of him and move with
+  it (dragon-body).
+- night.still(lv, side, t): he only stands and breathes; q.c is the clock of what sways, apart from
+  q.t: the moves build on it. scratch/dragon/night/same.py: the picked strips still px for px.
+- the moves: night/going.py (its head comment: the pose numbers, moves(name, level), drawn), on the
+  hooks moving(q) and flat_out(q) in shroud.py; go.py in scratch/dragon/night shows them enlarged.
+  All ten stand in a first draw, three levels, four sides, both coats, looked at in part.
+  Still to do: the glide's down beat (near wing thin as twigs, finger ends stick out below, the far
+  wing gone for two frames); run and walk from the front too alike; brake: the cloak should fly open
+  wider; levels 1 and 2 of the glide and worn out from the front and behind not looked at yet; left
+  is right mirrored; grass, dust and shadow; motion.py for jumps; then the page, old beside new.
 - mend on the way: level 1 is crowded from the side; the second hem of level 3 is thin in black; the
   big ears in white look a little like ram horns.
 
@@ -44,6 +55,19 @@ plan form-dragon: the picked dragon, his moves, then the weapons fitted (job dra
   overwritten).
 
 5 THE WEAPONS FITTED (sub dragon-weapons-fit)
+- the level rule (kb/design/forms.txt): no weapon above his body's level, so six pairs a weapon.
+  The clips so far drew both as one level; the pairs left to draw: weapon 1 on bodies 2 and 3,
+  weapon 2 on body 3. The session's proposal, told the user 12-27, not answered yet:
+  the weapon's level alone sets damage, reach, timing, charge stages, smears and effects; the
+  body's level sets his look, the time as dragon and the passive, never power.
+  He grows far more than the wolf (standing, right: 37x26, 46x36, 54x39 px; the wolf's 23 to 29
+  wide): a blow's reach counts from his middle on the ground, the same px at every body level;
+  only its root sits on the body's own mark (mouth, nape, brow, knuckle, tail end), so on a
+  bigger body the blow starts further out and ends at the same place. What he wears (antlers,
+  mane, tail club, claws) has the shape and details of the weapon's level in the size of the
+  body: drawn from its spec at that size, never scaled px. Sheets a weapon: the body's moves by
+  body level, what he wears six, effects by weapon level three. Checked for all six: no gap
+  between body and smear, nothing worn hides his face.
 - every weapon and play stays: only seats, joints and heights move to the new body; red fire, magma,
   embers and light turn blue. The frost antlers must not drown in it: ice keeps snow and sky, fire
   gets the navy and blue; shown side by side. The black fire keeps black and snow.

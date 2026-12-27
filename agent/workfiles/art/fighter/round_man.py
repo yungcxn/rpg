@@ -1,7 +1,7 @@
 # round_man.py: the round hands' own body: tall, legs planted wide in wide trousers, both palms open; what he wears; the poses S
 from scene import *
 import man as kit
-WEAR = {1: ('sou', 'uuw'), 2: ('ybbn', 'bnn'), 3: ('nkk', 'nkk')}
+WEAR = {1: ('sou', 'uuw'), 2: ('ybbn', 'bnn'), 3: ('pnk', 'pkk')}
 HANDS['open'] = ('..oo\n.soo\n.soo\n.sou\nosou\noouu\n.ou.', '..uo\n.ouu\n.ouu\n.ouw\nuouw\nuuww\n.uw.')      # flat, fingers up, thumb to him: a hand that says halt
 class Round(Man):
     REACH = 18, 21
@@ -29,13 +29,22 @@ def S_(**k): return Pose(**{**dict(sink=-9, feet=((-11, 0), (9, 0)), knee=(-.3, 
 S = dict(
     stand=S_(far=(19, -13), near=(12, -5), elbow=(1, 1)),
     turned=S_(far=(18, -8), near=(-18, -12), elbow=(-.6, .5), view='down', front=(1, 1, 1, 1)),
-    push=S_(lean=.3, sink=-8, far=(-13, -13), near=(21, -11), feet=((-15, 0), (9, 0)), elbow=(.4, 1)),
-    shove=S_(lean=.26, sink=-8, near=(19, -6), far=(20, -13), feet=((-15, 0), (9, 0)), elbow=(1, .4)),
+    push=S_(lean=.24, sink=-8, far=(-17, -14), near=(21, -12), feet=((-14, 0), (9, 0)), elbow=(1, -1), view='down', front=(1, 0, 1, 0), hands=('open', 'palm')),
+    shove=S_(lean=.34, sink=-6, near=(20, -1), far=(22, -8), feet=((-19, 0), (11, 0)), elbow=(1, -1), knee=(-.2, -1)),
     back=S_(lean=.1, far=(20, -14), near=(-13, -6), feet=((-12, 0), (9, 0))),
     lay=S_(lean=.02, sink=-9, near=(20, -9), far=(-14, -3), feet=((-10, 0), (9, 0))),
     lead=S_(lean=-.06, near=(-18, -8), far=(14, -14), view='down', front=(1, 1, 1, 1)),
     down=S_(lean=.16, sink=-7, near=(17, 0), far=(-15, -12), feet=((-13, 0), (9, 0)), hands=('palm', 'open')),
     inch=S_(lean=.14, sink=-8, near=(18, -9), far=(-10, -8), feet=((-15, 0), (9, 0)), hands=('open', 'fist')),
-    draw=S_(lean=-.16, sink=-8, near=(13, -5), far=(16, -12), feet=((-9, 0), (13, 0)), elbow=(1, 1)),
-    out=S_(lean=.34, sink=-7, near=(20, -5), far=(21, -14), feet=((-16, 0), (8, 0)), elbow=(1, .4)),
+    draw=S_(lean=-.1, sink=-6, near=(3, -5), far=(10, -8), feet=((-7, 0), (15, 0)), elbow=(1, 1), knee=(-1, -.2)),
+    # the turning: which way his palms and eyes go with what runs on the band. the feet never leave their places
+    right=S_(far=(19, -13), near=(12, -5), elbow=(1, 1)),
+    front=S_(far=(17, -10), near=(-14, -3), elbow=(-.6, .6), view='down', front=(1, 1, 1, 1)),
+    left=S_(near=(-19, -13), far=(-12, -5), elbow=(-1, -1), view='left'),
+    behind=S_(near=(-17, -14), far=(18, -16), elbow=(-.6, .6), view='up', front=(0, 0, 0, 0)),
+    wide=S_(sink=-6, near=(-20, -10), far=(20, -10), elbow=(-.5, .5), view='down', front=(1, 1, 1, 1), feet=((-14, 0), (12, 0))),
+    low=S_(lean=.34, sink=-3, near=(20, 0), far=(-15, -12), feet=((-17, 0), (10, 0)), elbow=(.4, 1), knee=(-.2, -1), hands=('palm', 'open')),
+    rise=S_(lean=.2, sink=-9, near=(19, -13), far=(-10, -7), feet=((-12, 0), (8, 0)), elbow=(.6, 1), hands=('palm', 'open')),
+    cross=S_(lean=.2, sink=-8, near=(-14, -6), far=(21, -10), feet=((-14, 0), (9, 0)), elbow=(1, .4)),
+    out=S_(lean=.2, sink=-6, near=(20, -3), far=(-16, -14), feet=((-17, 0), (9, 0)), elbow=(1, -1), view='up', front=(1, 0, 1, 0), hands=('palm', 'open')),
 )

@@ -5,7 +5,6 @@ const fixed = @import("engine:fixed.zig");
 const trig = @import("engine:trig.zig");
 const Rng = @import("engine:Rng.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
-const fight_form_pirate_cutlass = @import("../../../fight/form/pirate/cutlass.zig");
 const firearm = @import("../../../art/form/pirate/pistol/firearm.zig");
 const mark = @import("../../../art/form/pirate/pistol/mark.zig");
 const quarters = @import("../../../art/form/pirate/pistol/quarters.zig");
@@ -206,9 +205,8 @@ pub fn strikes(
 ) bool {
     const scene = context.scene;
     scene.player.landed = true;
-    const sound = fight_form_pirate_cutlass.sounds.hit;
     const from = scene.player.feet_middle();
-    if (!fight_hit.goes_in(scene, i, .flown, harm, poise, from, sound)) return false;
+    if (!fight_hit.goes_in(scene, i, .flown, harm, poise, from, null)) return false;
     if (!scene.mobs.alive(i)) return false;
     pushes(state, context, i, push);
     return true;
@@ -241,6 +239,7 @@ pub fn takes_part(state: *Cutlass, scene: Scene, i: usize) void {
     }
     brand.struck_at = scene.tick;
     const at = spot_of(state, scene, i);
+    state.din.part_falls(scene, parts + 1 == whole_x, at.at);
     state.leaves(scene, 2 * mark.bites_after, .{
         .what = .{ .part = @intCast(parts + 1) },
         .at = at.at,
@@ -284,6 +283,7 @@ pub fn shot_into(state: *Cutlass, context: Context, i: usize, how: Falls, push: 
             .due = scene.tick + breaks_after,
             .harm = how.harm,
         };
+        state.din.later(scene, .breaks, breaks_after, at.at);
         opens(state, scene, i, at, big, how.coins);
         return false;
     };
@@ -299,6 +299,7 @@ pub fn shot_into(state: *Cutlass, context: Context, i: usize, how: Falls, push: 
         .at = at.at,
         .up = lifted,
     });
+    state.din.breaks(scene, how.sinks, at.at);
     if (!how.sinks) return false;
     const digs = 2 * quarters.sinks_after;
     state.leaves(scene, digs, .{ .what = .grave, .at = at.at });

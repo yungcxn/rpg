@@ -39,15 +39,69 @@ def band(level, pts, w0=2, w1=6, seed=0, tail=.4, head=.0, lip=1, up=False, slit
         out.update(stone(at, size, seed + int(t * 50)) if kind == 'stone' else leaf(at, size, seed + int(t * 50)))
     return out
 def stone(at, r, seed=0):                           # a broken lump, lit from upper left, all corners
-    q = {}; R = random.Random(seed); C = [R.uniform(.7, 1.15) for _ in range(5)]
+    q = {}; R = random.Random(seed); C = [R.uniform(.7, 1.15) for _ in range(5)]; T0 = -max(1, round(r * .45))      # one flat side, lit
     for x in range(-6, 7):
         for y in range(-6, 7):
             a = (math.atan2(y, x) % math.tau) / math.tau * 5; i = int(a) % 5; f = a - int(a)
-            if math.hypot(x, y * 1.15) <= r * (C[i] * (1 - f) + C[(i + 1) % 5] * f): g = x + y * 1.4 + (soft(x, y, seed) - .5) * r; q[round(at[0]) + x, round(at[1]) + y] = 'y' if g < -r * .45 else 'b' if g < r * .55 else 'n'
+            if y >= T0 and math.hypot(x, y * 1.15) <= r * (C[i] * (1 - f) + C[(i + 1) % 5] * f): q[round(at[0]) + x, round(at[1]) + y] = 'b' if y == T0 else 'n'
     return ink(q)
-LEAVES = (('.ro', 'ors', 'rr.'), ('rr..', '.oso', '..r.'), ('.r', 'os', 'ro', 'r.'), ('oo', '.r'), ('so.', '.or'))
+LEAVES = (('.so', 'soo', 'o..'), ('ss..', '.oos', '..o.'), ('.s', 'os', 'oo', 's.'), ('oo', '.r'), ('so.', '.or'))
 def leaf(at, size=1, seed=0, edge=True):
     R = LEAVES[(seed % 3) if size > 1 else 3 + seed % 2]; q = {(round(at[0]) + i - 1, round(at[1]) + j - 1): c for j, r in enumerate(R) for i, c in enumerate(r) if c != '.'}; return ink(q) if edge and size > 1 else q
+RY = .46
+def orbit(l, phase, seed=0, r=25, long=250, at=(0, 1), high=1.0, k=1.0, n=None, load=((34, 'stone', 2.6), (72, 'leaf', 2), (165, 'leaf', 2)), run=0, back=None):
+    """phase: where its head is (degrees, 0 right of him, 90 before him, 180 left, 270 behind); it runs clockwise as we see it (right, front, left, back).
+    -> (what lies behind him, what lies before him). back: how round its far half is (RY; less: it stays low behind him, never at his neck)"""
+    Y_ = lambda v: v * (RY if v > 0 or back is None else back); rnd = random.Random(seed * 31 + l); q = {}; T = TONES[l]; f = (.7, 1, 1.1)[l - 1] * k
+    n = n or (4, 5, 5)[l - 1]; S = []
+    for i in range(n):                                # strands: how far out, how long, how far behind the head it starts, its half width
+        S.append((r + (i - (n - 1) / 2) * 2.7 + rnd.uniform(-.7, .7), long * rnd.uniform(.38, 1) if i != n // 2 else long, rnd.uniform(0, 26) if i != n // 2 else 0, rnd.uniform(.9, 1.7) if i != n // 2 else 2.3, i))
+    for rad, ln, gap, w, i in sorted(S, key=lambda s: -abs(s[4] - n // 2)):
+        a = phase - gap
+        for m in range(int(ln * 2)):
+            t = m / (ln * 2); th = math.radians(a - m / 2); wob = (soft(m * .05 + run, i * 5, seed) - .5) * 1.6; e = rad + wob
+            if soft(m * .06 + run * .5, i * 7 + 3, seed + 2) < .2 + .16 * t and t > .12: continue                       # torn, more so toward its end
+            h = w * f * (1 - t) ** .7 * min(1, .45 + t * 9); x = at[0] + e * math.cos(th); y = at[1] + e * Y_(math.sin(th)); lift = 3.5 * high * max(0, 1 - t * 5) * (1 if i == n // 2 else .4)
+            for j in range(-round(h * 1.0), round(h) + 1):
+                g = (j / max(1, h) + 1) / 2 * .7 + (.0 if t < .25 else .22) + (soft(m * .09, i, seed + 5) - .5) * .5
+                q[round(x), round(y - lift + j)] = (T[max(0, min(len(T) - 1, int(g * len(T))))].lower().replace('w', 'W'), y)
+    th = math.radians(phase); hx, hy = at[0] + r * math.cos(th), at[1] + r * Y_(math.sin(th)); wx, wy = -math.sin(th), math.cos(th) * RY      # the head: three uneven fingers that reach ahead, the middle one up
+    for a_, len_, w_, up in ((-3.4, 3, 1.2, 0), (-.4, 5, 1.6, 1), (3.2, 7, 1.3, -.6)):
+        for m in range(int(len_ * f * 3)):
+            t = m / (len_ * f * 3); x = hx + math.cos(th) * a_ + wx * t * len_ * f; y = hy + math.sin(th) * RY * a_ + wy * t * len_ * f - 3 * high - up * high * t ** 1.5; h = w_ * f * (1 - t) ** .8
+            for j in range(-round(h), round(h) + 1): q[round(x), round(y + j)] = ((LIP[l] if l < 3 or rnd.random() < .3 else 'p') if j <= -round(h) + (l == 2 and h > 1.4) else T[2 if l > 1 else 0].lower().replace('w', 'W'), hy)
+    out = []
+    for a_, d_, up, z in ((-3, 9, 3, 1), (1, 12, 1, 2), (4, 15, 3.5, 1), (-1, 19, 0, 1)):                                   # what breaks off ahead of it, no two alike
+        th = math.radians(phase + d_ * 1.6 * 25 / r); x, y = at[0] + (r + a_) * math.cos(th), at[1] + (r + a_) * Y_(math.sin(th))
+        for i in range(z + 1): q[round(x - math.sin(th) * i), round(y - up * high + math.cos(th) * RY * i)] = (LIP[l] if i or l < 3 else 'p', y)
+        if z > 1: q[round(x), round(y - up * high) + 1] = (T[1].lower().replace('w', 'W'), y)
+    whole = {p: c for p, (c, y) in q.items()}; whole = whole if l == 1 else ink(whole); low = {p for p, (c, y) in q.items() if y > at[1] + .5}; front = lambda p: p in low if p in q else any((p[0] + a, p[1] + b) in low for a, b in N4)
+    for side in (0, 1):
+        px = {p: c for p, c in whole.items() if front(p) == bool(side)}; d = dict(px)
+        if l == 1: d.update({(x, y + 1): 'u' for (x, y) in px if (x, y + 1) not in px and soft(x * .6, y, seed) > .45})
+        if l == 3:
+            for off, kind, z in load:
+                th = math.radians(phase - off); x, y = at[0] + (r + 1.5) * math.cos(th), at[1] + r * Y_(math.sin(th))
+                if (y > at[1] + .5) == bool(side): d.update(stone((x, y - 2), z, seed + off) if kind == 'stone' else leaf((x, y - 2), z, seed + off))
+        out.append(d)
+    return out
+def still(l, i=0):                                   # at rest: the furrow only
+    q = ring(l, 1, 24, l); return [{p: c for p, c in q.items() if p[1] <= 0}, {p: c for p, c in q.items() if p[1] > 0}]
+def ribbon(l, pts, w=5, seed=0, k=1.0, **q):              # what sticks: one unbroken strip of the band from his palm (pts[0]) to the shell (the last), as wide there as here, never forked, a lit upper edge
+    K = dict(tail=.02, split=1, slits=1, peel=0, head=.04, lip=1, load=()); K.update(q); return band(l, pts, w * k * (.75, 1, 1.05)[l - 1], w * k * (.9, 1.25, 1.3)[l - 1], seed, **K)
+def dent(l, k=0, h=12):                             # one inch: no star. the air before the palm is pressed into one bowed wall, thick in the middle, torn at both ends; k its age 0 to 4
+    q = {}; T = {1: 'WWsu', 2: 'WWyb', 3: 'Wpnk'}[l]; hh = (h - 2, h, h + 3)[l - 1] * (.55 + .2 * min(k, 3)); th = (5, 6, 7)[l - 1] - k
+    for y in range(-round(hh), round(hh) + 1):
+        u = y / hh; x0 = k * 3 + 6 * (1 - u * u) - 4 + (soft(y * 1.1, 5, 3) - .5) * 2
+        if abs(u) > .45 and soft(y * 1.3, 2, 7) < .3 + k * .1: continue
+        for i in range(max(1, round(th * max(0, 1 - u * u) + .4))): q[round(x0 - i), y] = T[min(3, i // 2 + (abs(u) > .6))]
+    return ink(q) if l > 1 else q
+def flat(l, n=5, long=26, seed=0, k=0):             # the grass behind what was struck lies flat: long strokes along the blow, no two the same
+    q = {}; R = random.Random(seed)
+    for i in range(n):
+        y = round((i - (n - 1) / 2) * 3.4 + R.uniform(-.8, .8)); a = R.uniform(0, 9) + k * 2; e = long * R.uniform(.55, 1)
+        for x in range(round(a), round(a + e)): q[x, y] = 'g' if x > a + 3 else 'W' if k < 2 and l > 1 else 's'; q.setdefault((x, y + 1), 'g') if a + 4 < x < a + e * .7 else None
+    return q
 def ell(cx, cy, rx, ry, a0, a1, n=24): return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
 def ring(level, turns=1, r=20, seed=0, a0=30, open_=70, at=(-1, 0)):
     """the furrow his heel ploughs: from the heel (a0) round him, never closed; one more for each foe he turned, each wider, none like the last"""

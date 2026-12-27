@@ -18,7 +18,8 @@ class Q(Pose):
         b = Pose.mix(s, o, k); m = lambda n: lerp(getattr(s, n), getattr(o, n, getattr(s, n)), k); w = o if k >= .5 and hasattr(o, 'arm') else s; a = getattr(o, 'arm', s.arm)
         return Q(**b.__dict__, arm=(lerp(s.arm[0], a[0], k), lerp(s.arm[1], a[1], k)), spread=m('spread'), curl=m('curl'), wrist=m('wrist'), bow=w.bow, hold=w.hold, plant=w.plant, dig=w.dig)
 def q(pose, arm, **k): d = {**pose.__dict__, **{n: k.pop(n) for n in list(k) if n in pose.__dict__}}; d.pop('arm', 0); return Q(**d, arm=arm, **k)
-def rest(level): return Q(arm=RESTARM[level], bow={1: 1, 2: 1, 3: 1}[level], spread=.7, curl=62)
+HANDS['low'] = ('.oo.\nsooo\nsoou\noouu\n.uu.', '.oo.\nsooo\nsoou\noouu\n.uu.')      # his free hand at rest: small, bare, lit, low: a brown ball held out was a mug
+def rest(level): return Q(far=(14, -5), hands=('fist', 'low'), elbow=(1, -1), feet=((-7, 0), (5, 0)), arm=RESTARM[level], bow={1: 1, 2: 1, 3: 1}[level], spread=.7, curl=62)
 def flesh(px, a, b, w0, w1, belly, fn, cap=.5):     # a limb with a belly, px for px; fn(along px, across -1 dark to 1 lit) -> letter
     L = math.dist(a, b) or .1; ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L; nx, ny = uy, -ux
     if nx * -.6 - ny < 0: nx, ny = -nx, -ny
@@ -264,4 +265,5 @@ def look(level):                                    # stands with it, walks, run
         if level > 1: yield from arm_a.tug(me)
         yield from me.stand(18)
     return c.film(go(), n={1: 98, 2: 120, 3: 120}[level])
+import legs; legs.grow(Bound)
 SCENES = dict(look=look, **arm_a.SCENES, **arm_b.SCENES); LEVELS = {n: v for n, v in dict(a_big=(2,), b_big=(2,), a_fight=(3,), b_fight=(3,)).items() if n in SCENES}

@@ -250,7 +250,7 @@ fn wields(game: *Game, fighter: combat.Weapon) void {
     }
     if (std.meta.stringToEnum(Arm, @tagName(fighter))) |arm| {
         player.form = .cyborg;
-        game.skilltree.arms.set(arm, 1);
+        game.skilltree.put_arm_level(arm, 1);
         player.arms.held = arm;
         return;
     }

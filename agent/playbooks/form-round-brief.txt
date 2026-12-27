@@ -25,6 +25,8 @@ can not be trusted in play, and say so in the report)
   <set>_fight level 3 the whole weapon in one flowing fight, 190 to 230 frames: walks, runs, a
   dash, lights into heavy, both holds, the stack built and spent, one miss or one blow taken, small
   foes and a banger; the scene that sells it
+level n is weapon n on body n; a clip of another pair names both levels, and no weapon is ever above
+its body (the level rule, kb/design/forms.txt). A form without body levels: the weapon's alone.
 SCENES = dict(name=fn), LEVELS = {'a_big': (2,), 'a_fight': (3,)}: fn(level) -> frames. A clip is
 176x100, 33 ms a frame; lights and heavies 210 frames at most. It loops: begins and ends calm, him
 standing, the last action over 15 frames before the end.

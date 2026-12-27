@@ -22,6 +22,8 @@ pub const Kind = enum {
 pub const Fall = struct {
     live: bool = false,
     kind: Kind = .stab,
+    /// how many balls of the same call come before it
+    nth: u8 = 0,
     level: u2 = 1,
     /// the tick it begins to fall, its warning with it
     tick: u32 = 0,

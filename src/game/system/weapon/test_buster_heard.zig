@@ -271,7 +271,7 @@ test "buster heard: the load cranks up, each stage catches and runs on, the shot
     for (levels) |level| for (1..load.cap(level) + 1) |stage| {
         var game = armed(level, .right);
         wait(&game, light, load.shown_from - 1);
-        try t.expectEqual(Held.silent, game.sounds.held);
+        try t.expectEqual(Held.Want{}, game.sounds.held[0]);
         var gain: u8 = 0;
         var pitch: i8 = -128;
         var first: u8 = 0;

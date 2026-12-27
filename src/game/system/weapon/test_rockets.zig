@@ -34,7 +34,8 @@ const dirs = std.enums.values(SheetStrip.Dir);
 pub fn armed(arm: arm_band.Arm, level: u2, dir: SheetStrip.Dir) Game {
     var game: Game = Game.init();
     game.mobs.n = 0;
-    for (std.enums.values(arm_band.Arm)) |each| game.skilltree.arms.set(each, level);
+    for (std.enums.values(arm_band.Arm)) |each| game.skilltree.put_arm_level(each, level);
+    game.skilltree.put_chassis(level);
     game.player.form = .cyborg;
     game.player.arms.held = arm;
     game.player.dir = dir;
@@ -384,19 +385,34 @@ test "rockets: a hurt, a roll and a swap leave the fins on his back" {
     game.step(test_util.press(.roll));
     wait(&game, 60);
     try t.expectEqual(4, game.runs.rockets.fins);
-    // an arm of the first level: the next blow fills the row, all five go, as its level has them
+    // an arm of the first level: the row goes on as his body has it
     game.player.arms.held = .fork;
-    game.skilltree.arms.set(.fork, 1);
+    game.skilltree.put_arm_level(.fork, 1);
     wait(&game, 10);
     try t.expectEqual(4, game.runs.rockets.fins);
     try t.expectEqual(null, game.runs.rockets.full);
     hit(&game);
-    try t.expectEqual(@as(?u2, 0), game.runs.rockets.full);
+    try t.expectEqual(@as(?u2, 2), game.runs.rockets.full);
     // full it stays as it was filled, whatever he takes in hand
     game.player.arms.held = .staff;
     wait(&game, 60);
     try t.expectEqual(5, in_air(&game));
-    for (game.runs.rockets.list[0..5]) |*rocket| try t.expectEqual(0, rocket.level);
+    for (game.runs.rockets.list[0..5]) |*rocket| try t.expectEqual(2, rocket.level);
+}
+
+test "rockets: his body says how many, not the arm" {
+    for (levels) |body| for (levels[0..body]) |arm| {
+        var game = armed(.staff, arm, .right);
+        game.skilltree.put_chassis(body);
+        test_wheel.placed(&game, .banger, 1, .{.{ 60, 0 }});
+        game.step(.empty);
+        const row = fight_form_cyborg_rockets.rows[body - 1];
+        for (0..row) |n| {
+            try t.expectEqual(n, game.runs.rockets.fins);
+            hit(&game);
+        }
+        try t.expectEqual(@as(?u2, body - 1), game.runs.rockets.full);
+    };
 }
 
 test "rockets: he changes back: the fins are gone, what flies strikes; a respawn clears all" {
@@ -833,14 +849,14 @@ test "rockets: a bang comes from where it is, a fin from him; two in one tick ar
             for (game.sounds.slice()) |entry| {
                 if (starts(entry.sound, "fin")) {
                     try t.expectEqual(0, entry.pan);
-                    try t.expectEqual(rockets_voice.loudness(1), entry.gain);
+                    try t.expectEqual(rockets_voice.loudness(&game.player, 1), entry.gain);
                 }
                 if (!starts(entry.sound, "bang")) continue;
                 n += 1;
                 try t.expect(if (dir == .left) entry.pan < -20 else entry.pan > 20);
                 // so far off it is fainter, its hum too for all that it swells
-                try t.expect(entry.gain < rockets_voice.loudness(0.8));
-                try t.expect(hum.gain < rockets_voice.loudness(1));
+                try t.expect(entry.gain < rockets_voice.loudness(&game.player, 0.8));
+                try t.expect(hum.gain < rockets_voice.loudness(&game.player, 1));
                 try t.expect(if (dir == .left) hum.pan < -20 else hum.pan > 20);
             }
             hum = game.sounds.held[hum_voice];
@@ -907,12 +923,16 @@ test "rockets: a bang is softer than any blow of the arm in his hand, the greate
             if (loads[0] == 0 or tick < loads[0]) ends[0] = @min(ends[0], loudest);
             ends[1] = @max(ends[1], loudest);
         }
-        const gain = rockets_voice.loudness(1);
-        inline for (.{ "bang", "bang2", "bang_great" }, .{ 0, 0, 1 }) |name, end| {
-            const own = lufs_of(arm_sound.id(arm_set ++ "_" ++ name, level - 1, 0), gain);
-            errdefer std.debug.print("M {t} {d}: {s} {d:.1}\n", .{ arm, level, name, own });
-            try t.expect(own < ends[end]);
-        }
+        // the body is bought apart from the arm: every pair of the two
+        const gain = rockets_voice.loudness(&game.player, 1);
+        for (0..levels.len) |body| inline for (.{ "bang", "bang2", "bang_great" }, 0..) |name, n| {
+            const own = lufs_of(arm_sound.id(arm_set ++ "_" ++ name, body, 0), gain);
+            const over = ends[@intFromBool(n == 2)];
+            errdefer std.debug.print("M {t} {d}, body {d}: {s} {d:.1}, blow {d:.1}\n", .{
+                arm, level, body + 1, name, own, over,
+            });
+            try t.expect(own < over);
+        };
     };
 }
 

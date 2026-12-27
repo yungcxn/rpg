@@ -35,6 +35,7 @@ lit: bool = false,
 // strip frames since it went out
 cold: u8 = 0,
 tosses: Tosses = .{},
+din: CaptainDin = .{},
 doomed: Doomed.List = @splat(.{}),
 /// the bow is called for one shot: where it falls, the tick it goes off
 tapped: ?Tapped = null,
@@ -71,6 +72,7 @@ const Gun = @import("Gun.zig");
 const InHands = @import("Gun/InHands.zig");
 const Zone = @import("Gun/Zone.zig");
 const Arms = @import("Captain/Arms.zig");
+const CaptainDin = @import("Captain/Din.zig");
 const Falls = @import("Captain/Falls.zig");
 const Guns = @import("Captain/Guns.zig");
 const PoleInHands = @import("Captain/PoleInHands.zig");
@@ -181,6 +183,7 @@ pub fn step(self: *Captain, context: Context, _: ?[4]i32) void {
     } else self.puts_away(scene);
     arm_calls.step(self, context);
     sky_calls.step(self, context);
+    CaptainDin.bow_shoots(self, scene);
     ship_calls.step(self, context);
     self.burns_down(scene.tick);
     if (scene.tick % 2 == 0) self.frames(scene, carries);
@@ -197,7 +200,7 @@ pub fn after_mobs(self: *Captain, context: Context) void {
 // another hat, another form: arms let go and sink, she goes; what is in the air lands
 fn puts_away(self: *Captain, scene: Scene) void {
     if (self.steering or self.tapped != null or self.spot != null or self.arms.any()) {
-        ship_calls.leaves(self, scene.tick);
+        ship_calls.leaves(self, scene);
         arm_calls.all_let_go(self, scene.tick, null);
     }
     self.steering = false;
@@ -262,13 +265,13 @@ fn acts(self: *Captain, context: Context) void {
 fn breaks_off(self: *Captain, scene: Scene, deed: Deed) void {
     if (self.steering and deed != .steers) {
         self.steering = false;
-        ship_calls.leaves(self, scene.tick);
+        ship_calls.leaves(self, scene);
     }
     const points = fight_form_pirate_captain.Tap.points;
     const pointed = deed == .tap and scene.player.mode_ticks <= points;
     if (self.seen) |last| {
         const broken = last.move == .heavy and last.ticks < points and !pointed;
-        if (broken and self.tapped != null) ship_calls.leaves(self, scene.tick);
+        if (broken and self.tapped != null) ship_calls.leaves(self, scene);
         if (last.move != fight_form_pirate_captain.looks or deed == .looks) return;
         // hurt or into a dash it goes, no strike
         if (deed != .strikes) self.spot = null;
@@ -293,6 +296,7 @@ fn stabs(self: *Captain, context: Context, ticks: u32) void {
     if (ticks != Stab.lands) return;
     self.fires.leap(.ball, 1.4);
     self.spits(scene, .ball, 1);
+    CaptainDin.his(scene, "stab");
     self.points_meet(context, .{
         .harm = harm.stab[scene.player.gain],
         .way = scene.player.dir.ahead(),
@@ -305,7 +309,9 @@ fn stabs(self: *Captain, context: Context, ticks: u32) void {
 fn swings(self: *Captain, context: Context, ticks: u32) void {
     const Swing = fight_form_pirate_captain.Swing;
     if (ticks == Swing.calls) arm_calls.lashes(self, context.scene);
-    if (ticks == Swing.lands) self.sweeps(context, harm.swing[context.scene.player.gain]);
+    if (ticks != Swing.lands) return;
+    CaptainDin.his(context.scene, "swing");
+    self.sweeps(context, harm.swing[context.scene.player.gain]);
 }
 
 // the pole over his head and down on the grass before him
@@ -347,7 +353,6 @@ fn points_meet(self: *Captain, context: Context, blow: foe_strikes.Blow) void {
     if (foe_strikes.strikes(self, context, feet, zone, &met, &self.struck, blow) > 0) {
         foe_strikes.stops(scene, 4);
     }
-    scene.play_at(fight_form_pirate_captain.sounds.swing, scene.player.feet_middle()[0]);
 }
 
 fn butts(self: *Captain, context: Context, ticks: u32) void {
@@ -367,7 +372,7 @@ fn butts(self: *Captain, context: Context, ticks: u32) void {
     });
     foe_strikes.stops(scene, 4);
     foe_strikes.shakes(scene, 6);
-    scene.play_at(.thud, scene.player.feet_middle()[0]);
+    CaptainDin.his(scene, "butt");
     if (arm_calls.grabs(self, scene)) sky_calls.comet(self, scene);
 }
 
@@ -377,6 +382,7 @@ const spot_least = 24;
 const spot_most = 140;
 
 fn looks(self: *Captain, scene: Scene, ticks: u32) void {
+    if (ticks == 0) CaptainDin.his(scene, "raise");
     if (ticks == 0 or self.spot == null) {
         self.spot = .{ .at = arm_calls.ahead(scene, spot_from, 0), .since = scene.tick };
     }
@@ -403,6 +409,7 @@ fn strikes_spot(self: *Captain, context: Context, ticks: u32) void {
     const spot = if (self.spot) |*one| one else return;
     if (ticks == 0) {
         spot.let_go = scene.tick;
+        CaptainDin.his(scene, "loose");
         self.struck_spot = spot.at;
         arm_calls.claps(self, scene, spot.at);
     }
@@ -411,7 +418,10 @@ fn strikes_spot(self: *Captain, context: Context, ticks: u32) void {
 
 fn taps(self: *Captain, scene: Scene, ticks: u32) void {
     const Tap = fight_form_pirate_captain.Tap;
-    if (ticks == Tap.calls) ship_calls.noses(self, scene);
+    if (ticks == Tap.calls) {
+        ship_calls.noses(self, scene);
+        CaptainDin.puffs(self, scene);
+    }
     if (ticks != Tap.points) return;
     if (self.tapped) |*tapped| tapped.ordered = true;
     self.spits(scene, .ship, 0.9);
@@ -599,4 +609,6 @@ test "captain: all he has called is under 24 KB" {
 test {
     _ = PoleInHands;
     _ = @import("test_captain.zig");
+    _ = @import("test_ship_heard.zig");
+    _ = @import("test_captain_heard.zig");
 }

@@ -34,7 +34,7 @@ const heavy = test_util.press(.heavy);
 const dirs = std.enums.values(Dir);
 const whole_hp = 10_000;
 
-fn duelist(level: u2, dir: Dir) Game {
+pub fn duelist(level: u2, dir: Dir) Game {
     var game = Game.init();
     game.mobs.n = 0;
     game.player.form = .pirate;
@@ -85,7 +85,7 @@ fn feet(game: *const Game) [2]f32 {
 }
 
 // foes so many of his own px ahead and to the side
-fn stands(game: *Game, kind: Kind, comptime n: usize, off: [n][2]f32) void {
+pub fn stands(game: *Game, kind: Kind, comptime n: usize, off: [n][2]f32) void {
     test_wheel.placed(game, kind, n, @splat(.{ 0, 0 }));
     for (0..n) |i| puts(game, i, off[i]);
 }
@@ -108,7 +108,7 @@ fn parts(game: *const Game, i: usize) u3 {
     return game.statuses.stacks(.mob(i), .x_mark);
 }
 
-fn marks_all(game: *Game) void {
+pub fn marks_all(game: *Game) void {
     for (0..game.mobs.n) |i| {
         while (parts(game, i) < 2) game.statuses.add(.mob(i), .x_mark, 1, 2);
         game.runs.cutlass.brands.of[i] = .{ .struck_at = game.tick };
@@ -125,8 +125,8 @@ fn until(game: *Game, actions: Actions, move: combat.Move, tick: u32) !void {
     return error.NeverCame;
 }
 
-// the heavy pressed at such a time that the coin shows `side`
-fn thrown(game: *Game, side: flip.Side) !void {
+// the coin of a heavy pressed now shows `side`
+pub fn sets_side(game: *Game, side: flip.Side) void {
     var clock = game.tick;
     while (true) : (clock += 1) {
         const face = coin_volley.side_of(clock + Throw.known);
@@ -135,6 +135,10 @@ fn thrown(game: *Game, side: flip.Side) !void {
     // the tick alone decides, so the clock may be set
     game.tick = clock;
     game.runs.cutlass.looked = game.player.dir;
+}
+
+fn thrown(game: *Game, side: flip.Side) !void {
+    sets_side(game, side);
     ticks(game, heavy, 1);
     try until(game, .empty, .heavy, 0);
 }

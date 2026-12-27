@@ -1,12 +1,17 @@
 # was_shapes.py: the shapes sheet of the style: looks, black shapes, what is left behind, key poses, elements; prints the box of every cell
 from was_air import *
+from was_wake import Wake, turf, shred, ghost
+def way(dx, l, seed=0, fade=0, h=0):                  # the quick way of a level, laid out from 0 to dx, for the sheet
+    px = {}; w = 1 if dx > 0 else -1; me = {(a * 2, b): 1 for a in range(-6, 7) for b in range(-1, 2)}
+    for n, x in enumerate(range(4, abs(dx), Wake.STEP[l])): px.update({(w * x + a, b - (h + 5) * (l == 2)): c for (a, b), c in (turf(n, 1 + int(fade * 5), w, seed) if l == 1 else shred(n, 1 + int(fade * 5), w, seed) if l == 2 else ghost(me, n, 1 + int(fade * 5), w, seed)).items()})
+    return px
 from PIL import Image
 OUT = f'{ROOT}/agent/scratch/fighter/was'; INV = {c: q[:3] for q, c in stage.BACK.items()}; H, G = 62, 52
 class Pic:                                           # one cell: things put on the grass from the back to the front
     def __init__(s, name, w, h=H, g=G): s.name, s.w, s.h, s.g, s.what, s.black = name, w, h, g, [], []
     def put(s, px, x=0, y=0, flip=False, black=False): s.what.append(({(-a if flip else a, b): c for (a, b), c in px.items()}, x, y)); s.black.append(black); return s
     def him(s, x, pose, level=2, y=0, flip=False, lift=0, shadow=True, **k):
-        m = Quick(level, S[pose] if isinstance(pose, str) else pose, Rags(level, k.pop('t', 3), **k)); s.m = m
+        m = Quick(level, S[pose] if isinstance(pose, str) else pose, Rags(level)); s.m = m
         if shadow: s.put(BLOB(8 if lift else 10), x, y)
         return s.put(m.px, x, y - lift, flip, True)
     def left(s, x, pose, level=2, y=0, flip=False, **k): s.put(BLOB(9), x, y); return s.put(left(level, S[pose] if isinstance(pose, str) else pose, **k), x, y, flip, True)

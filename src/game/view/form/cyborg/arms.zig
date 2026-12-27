@@ -188,11 +188,11 @@ test "every playable arm: struck with, its steel is in the light of the hour as 
     while (each.next()) |arm| {
         // a blade of light has no steel
         if (arm == .saber) continue;
-        for ([_]u3{ 1, 3 }) |level| {
+        for ([_]u2{ 1, 3 }) |level| {
             var game = Game.init();
-            game.player.chassis = level;
+            game.skilltree.put_chassis(level);
             game.mobs.n = 0;
-            game.skilltree.arms.set(arm, 1);
+            game.skilltree.put_arm_level(arm, 1);
             game.player.form = .cyborg;
             game.player.arms.held = arm;
             game.player.dir = .right;
@@ -230,7 +230,7 @@ test "every playable arm: struck again he blinks, and what he holds goes with hi
         for (std.enums.values(SheetStrip.Dir)) |dir| for ([_]bool{ false, true }) |off| {
             var game = Game.init();
             game.mobs.n = 0;
-            game.skilltree.arms.set(arm, 1);
+            game.skilltree.put_arm_level(arm, 1);
             game.player.form = .cyborg;
             game.player.arms.held = arm;
             game.player.dir = dir;
@@ -241,6 +241,8 @@ test "every playable arm: struck again he blinks, and what he holds goes with hi
                 for (0..4) |tick| game.step(if (tick == 0) test_util.press(.attack) else .empty);
                 try t.expectEqual(.attack, game.player.mode);
             }
+            // soot he let go hangs on the world, no longer his
+            game.exhaust.plume = .{};
             game.vitals.hurt_cool = if (off) 4 else 0;
             try t.expectEqual(off, blink.off(&game));
             var sorted = buffers.sorted();

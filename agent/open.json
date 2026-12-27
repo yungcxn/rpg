@@ -250,16 +250,73 @@
       ]
     },
     {
+      "id": "skill-tree-redo",
+      "title": "redo the skill tree whole, and the method that generates it",
+      "topic": "tree",
+      "state": "idea",
+      "at": "2026-12-06 00:00",
+      "after": [],
+      "notes": [
+        "the user 2026-12-10: after every weapon, morph and ui job; difficulty waits on it"
+      ],
+      "est": 360,
+      "begun": "2026-12-06 00:00",
+      "subs": [
+        {
+          "id": "tree-redo",
+          "title": "redo the skill tree whole, and the method that generates it",
+          "state": "idea",
+          "notes": [
+            "the user 2026-12-08: rounds turn in circles (seams, floating, uncanny twigs, buds)",
+            "rethink the pipeline itself (blender tree_menu.py + px raster), not one more patch",
+            "the user 12-27: a full job later; ideas: picks/tree-forms-own-tree, -underground"
+          ]
+        },
+        {
+          "id": "tree-join-vampire",
+          "title": "vampire's bough: the dark under it ends in a hard cut at the trunk",
+          "state": "idea",
+          "notes": [
+            "the werewolf's was mended so: knit() in tree_menu.py, strands of bark over the join"
+          ]
+        },
+        {
+          "id": "cyborg-dead-nodes",
+          "title": "cannon 2, 4 and punch 2, 4 change nothing: his weapons have 3 levels, 5 nodes",
+          "state": "done",
+          "notes": [
+            "Skilltree.zig arm_level_steps; the wolf's and vampire's have a test against dead nodes",
+            "closes with level-rule-code: buster and punch get two nodes each"
+          ]
+        },
+        {
+          "id": "tube-length-s",
+          "title": "tree_menu.py tube(): radius s on true length",
+          "state": "idea",
+          "notes": [
+            "s = along, not i * step: tree changes, a hole at 686,694 (4 px); an art round"
+          ]
+        },
+        {
+          "id": "tree-blade-preview",
+          "title": "the tree shows a class node's blade look at its level (no room on the 38 px board)",
+          "state": "idea",
+          "notes": [
+            "from tree-weapon-levels 2026-12-13: a layout and a review page of its own"
+          ]
+        }
+      ]
+    },
+    {
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-23 23:05",
       "after": [],
       "notes": [
         "plans/form-cyborg.txt: the ideas, sources, cut ideas (12-22)",
-        "body decided 12-23; cyborg-levels-* come last, once his weapons are in game",
-        "code seat 12-27: player, then pirate (short), then cyborg: agent/scratch/seat.txt"
+        "body decided 12-23; cyborg-levels-* come last, once his weapons are in game"
       ],
       "begun": "2026-12-06 14:00",
       "subs": [
@@ -322,7 +379,7 @@
         {
           "id": "tree-cannon-laser-words",
           "title": "tree words: cannon 5 says a beam crosses the view, against no laser",
-          "state": "idea",
+          "state": "done",
           "notes": [
             "src/game/ui/text/en.zig cannon_5; verdict 2026-12-04 round 2 no laser",
             "seen by lane cyborg-3",
@@ -401,7 +458,7 @@
         {
           "id": "cyborg-levels-passives",
           "title": "cyborg levels: his rockets go by his body's level: 1, 3, 5 at body 1, 2, 3",
-          "state": "running",
+          "state": "done",
           "notes": [
             "the user 12-27: only the rockets, no other passive: 1, 3, 5 at body 1, 2, 3",
             "in cyborg4/branch/tree, all quick tests green 12-27 13:00; softer beside buster and punch"
@@ -416,7 +473,7 @@
         {
           "id": "cyborg-levels-tree",
           "title": "cyborg levels: tree branches for body 2 and 3 and their passives: nodes, art, words",
-          "state": "running",
+          "state": "done",
           "notes": [
             "the user 12-27: \"for now A\": one tree, his bough longer; 26 nodes, 1 and 3 each, tree 183",
             "built with the rockets in cyborg4/branch/tree 12-27; waits for the seat after worn's merge",
@@ -426,7 +483,7 @@
         {
           "id": "cyborg-levels-sounds",
           "title": "cyborg levels: steps, idle hum, pipes and the change sound heavier by level",
-          "state": "running",
+          "state": "done",
           "notes": [
             "the user 12-27: 1 a, the flue: hollow pipes; the whole breath only about each 30 s",
             "built in cyborg4/branch/tree: recipe body.zig, Kit layers by body, Exhaust.zig sounds",
@@ -438,7 +495,8 @@
           "title": "cyborg levels: every weapon played at every body level, goldens, kb, plans cut",
           "state": "idea",
           "notes": [
-            "the session plays it in rounds, no playtest for the user"
+            "the session plays it in rounds, no playtest for the user",
+            "six pairs, no weapon above his body: the level rule, kb/design/forms.txt"
           ]
         },
         {
@@ -825,7 +883,8 @@
           "state": "idea",
           "notes": [
             "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
+            "after the body is picked and the form's weapons are in game",
+            "no body level: his weapons level freely, two nodes each (kb/design/forms.txt)"
           ]
         },
         {
@@ -849,121 +908,10 @@
       ]
     },
     {
-      "id": "fighter-form",
-      "title": "martial artist form: fireball and rising flame uppercut, tree levels",
-      "topic": "forms",
-      "state": "running",
-      "at": "2026-12-26 19:40",
-      "after": [],
-      "notes": [
-        "original look, no street fighter character; levels by the tree, 2 to 5 as fits",
-        "plans/form-fighter.txt: fourteen styles, a rule and two sets each (2026-12-26)"
-      ],
-      "est": 300,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "fighter-styles-1",
-          "title": "fighter: wave 1: limbs, tied arm, sleeves, reed: two sets each, levels 1 2 3",
-          "state": "done",
-          "notes": [
-            "naming test done, its finds are orders in scratch/fighter/shapes-notes.txt",
-            "limbs, arm, sleeves: fix round done, 57 clips looked over by the session 12-26",
-            "reed: 19 clips, stranger, critic done; fix round runs (scratch/fighter/reed-fix.txt)"
-          ]
-        },
-        {
-          "id": "fighter-styles-2",
-          "title": "fighter: wave 2: kindle (fireball), rise, shout, stairs, levels 1 2 3",
-          "state": "done",
-          "notes": [
-            "briefs and notes: scratch/fighter/wave2/",
-            "kindle, rise, shout: done, what is left: wave2/*-left.txt",
-            "stairs: last mend runs; wave 3: all shapes stand, clips by wave3/step2.txt, *-notes.txt"
-          ]
-        },
-        {
-          "id": "fighter-styles-3",
-          "title": "fighter: waves 3, 4: weights, was, ropes, round; beasts, one blow",
-          "state": "running",
-          "notes": [
-            "wave 3: all four shape sheets stand; clips: scratch/fighter/wave3/step2.txt, *-notes.txt",
-            "was, weights: set a stands (wave3/*-left.txt); next their b, ropes, round; wave 4 after"
-          ]
-        },
-        {
-          "id": "fighter-styles-page",
-          "title": "fighter: review page: fourteen styles, a and b each, levels, fights",
-          "state": "ready",
-          "notes": [
-            "after the three waves; playbooks/review.txt",
-            "before it: a second stranger on all redrawn peaks, reed's hard rule poses first"
-          ]
-        },
-        {
-          "id": "fighter-styles-game",
-          "title": "fighter: the picked styles in game",
-          "state": "idea",
-          "notes": [
-            "after the answer; the code seat by message"
-          ]
-        },
-        {
-          "id": "fighter-body-sides",
-          "title": "fighter: the picked body from the left and from behind, three levels",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "fighter-bodies-page",
-          "title": "fighter: review page 2: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: b Spread Arms; his hat changes over the levels",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r5_fighter*/; my pick: d"
-          ]
-        },
-        {
-          "id": "fighter-body",
-          "title": "fighter: the picked body modelled: idle, walk, slip in three facings",
-          "state": "idea",
-          "notes": [
-            "braid and the five places that burn as parts of their own; no small face"
-          ]
-        },
-        {
-          "id": "fighter-morph",
-          "title": "fighter: the change in and back, his sounds and step kit",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "fighter-tree-nodes",
-          "title": "fighter: levels in the skill tree and the strike post gate",
-          "state": "idea",
-          "notes": [
-            "the user 12-27: for now longer boughs in the one tree, as the cyborg's; revamp later"
-          ]
-        },
-        {
-          "id": "fighter-levels-fit",
-          "title": "fighter: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
       "id": "dragon-form",
       "title": "dragon form: a fearsome four legged dragon that ages with its levels",
       "topic": "forms",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-24 23:09",
       "after": [],
       "notes": [
@@ -1166,10 +1114,10 @@
         {
           "id": "dragon-wyvern-moves",
           "title": "dragon: the Red Lining's moves: every move, three levels, four sides, day and night",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "plans/form-dragon.txt parts 1, 2; shroud.l1w, face a; purple black, white at night",
-            "ask first, three ideas shown: how he turns white at dusk; the back view is new",
+            "dusk c, his back accepted; moves in a first draw (night/going.py): rest in plan part 2",
+            "plans/form-dragon.txt parts 1, 2; shroud.l1w, face a; his back: night/behind.py",
             "needs no code seat; the old body's moves were accepted: timing and reach stay"
           ]
         },
@@ -1178,7 +1126,7 @@
           "title": "dragon: every weapon on the picked body, red fire turned blue, his four mends",
           "state": "idea",
           "notes": [
-            "after the moves; plays, timing, rules unchanged; plans/form-dragon.txt part 5",
+            "after the moves; plays, rules unchanged; weapon level apart from body level: plan part 5",
             "mends: flame out of the mouth, ridge with shadow, one swell, small ones under lights",
             "a ground without its roll does not compile; under the ground stamina drains"
           ]
@@ -1205,7 +1153,8 @@
           "state": "idea",
           "notes": [
             "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
+            "after the body is picked and the form's weapons are in game",
+            "six pairs, no weapon above his body: the level rule, kb/design/forms.txt"
           ]
         },
         {
@@ -1233,6 +1182,119 @@
             "last step, after dragon-weapons-fit and dragon-weapons-game; the user 12-27",
             "workfiles/art/dragon/night/parked/ and its line in night.py; the twelve first bodies",
             "also the four legged body and the old face in head.py, picks/dragon-night-*"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fighter-form",
+      "title": "martial artist form: fireball and rising flame uppercut, tree levels",
+      "topic": "forms",
+      "state": "running",
+      "at": "2026-12-26 19:40",
+      "after": [],
+      "notes": [
+        "original look, no street fighter character; levels by the tree, 2 to 5 as fits",
+        "plans/form-fighter.txt: fourteen styles, a rule and two sets each (2026-12-26)"
+      ],
+      "est": 300,
+      "begun": "2026-12-22 20:15",
+      "subs": [
+        {
+          "id": "fighter-styles-1",
+          "title": "fighter: wave 1: limbs, tied arm, sleeves, reed: two sets each, levels 1 2 3",
+          "state": "done",
+          "notes": [
+            "naming test done, its finds are orders in scratch/fighter/shapes-notes.txt",
+            "limbs, arm, sleeves: fix round done, 57 clips looked over by the session 12-26",
+            "reed: 19 clips, stranger, critic done; fix round runs (scratch/fighter/reed-fix.txt)"
+          ]
+        },
+        {
+          "id": "fighter-styles-2",
+          "title": "fighter: wave 2: kindle (fireball), rise, shout, stairs, levels 1 2 3",
+          "state": "done",
+          "notes": [
+            "briefs and notes: scratch/fighter/wave2/",
+            "kindle, rise, shout: done, what is left: wave2/*-left.txt",
+            "stairs: last mend runs; wave 3: all shapes stand, clips by wave3/step2.txt, *-notes.txt"
+          ]
+        },
+        {
+          "id": "fighter-styles-3",
+          "title": "fighter: waves 3, 4: weights, was, ropes, round; beasts, one blow",
+          "state": "running",
+          "notes": [
+            "wave 4: beasts, blow: all clips drawn (12-27); next strangers, critics, one mend",
+            "where it stands: scratch/fighter/wave3/session-12-27.txt; strangers next, then clips"
+          ]
+        },
+        {
+          "id": "fighter-styles-page",
+          "title": "fighter: review page: fourteen styles, a and b each, levels, fights",
+          "state": "ready",
+          "notes": [
+            "after the three waves; playbooks/review.txt",
+            "before it: a second stranger on all redrawn peaks, reed's hard rule poses first"
+          ]
+        },
+        {
+          "id": "fighter-styles-game",
+          "title": "fighter: the picked styles in game",
+          "state": "idea",
+          "notes": [
+            "after the answer; the code seat by message"
+          ]
+        },
+        {
+          "id": "fighter-body-sides",
+          "title": "fighter: the picked body from the left and from behind, three levels",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "fighter-bodies-page",
+          "title": "fighter: review page 2: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: b Spread Arms; his hat changes over the levels",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r5_fighter*/; my pick: d"
+          ]
+        },
+        {
+          "id": "fighter-body",
+          "title": "fighter: the picked body modelled: idle, walk, slip in three facings",
+          "state": "idea",
+          "notes": [
+            "braid and the five places that burn as parts of their own; no small face"
+          ]
+        },
+        {
+          "id": "fighter-morph",
+          "title": "fighter: the change in and back, his sounds and step kit",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "fighter-tree-nodes",
+          "title": "fighter: levels in the skill tree and the strike post gate",
+          "state": "idea",
+          "notes": [
+            "the user 12-27: for now longer boughs in the one tree, as the cyborg's; revamp later",
+            "two nodes a style, shut until his body has that level (forms.txt the level rule)"
+          ]
+        },
+        {
+          "id": "fighter-levels-fit",
+          "title": "fighter: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game",
+            "six pairs, no weapon above his body: the level rule, kb/design/forms.txt"
           ]
         }
       ]
@@ -1629,7 +1691,10 @@
           "id": "zombie-trees",
           "title": "zombie: state and key moves of the picked body as preview pages",
           "state": "idea",
-          "notes": []
+          "notes": [
+            "a body track and nodes of his own (now the wolf's), then two a weapon",
+            "each shut until his body has that level: forms.txt the level rule"
+          ]
         },
         {
           "id": "zombie-morph",
@@ -1645,7 +1710,8 @@
           "state": "idea",
           "notes": [
             "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
+            "after the body is picked and the form's weapons are in game",
+            "six pairs, no weapon above his body: the level rule, kb/design/forms.txt"
           ]
         },
         {
@@ -1918,10 +1984,11 @@
         {
           "id": "pirate-sounds-game",
           "title": "pirate: cursed silver and the captain's sounds in game, his makers in src",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "plan and brief: scratch/pirate/sound/wired/brief2.txt; machine.zig learns makers first",
-            "then an agent a weapon: Cutlass, Captain; both play borrowed sounds until then"
+            "machine.zig knows makers (12-27, old sounds byte for byte the same); brief3.txt",
+            "three agents port and wire: cutlass, captain, ship; scratch/pirate/sound/wired/<part>",
+            "all wired and reviewed; the full gate is left"
           ]
         },
         {
@@ -2122,7 +2189,8 @@
           "state": "idea",
           "notes": [
             "extends plans/forms.txt morphs; ring item, hud sign",
-            "the user 12-25: the body its own branch, each weapon one too (kb forms.txt werewolf)"
+            "the user 12-25: the body its own branch, each weapon one too (kb forms.txt werewolf)",
+            "its page also shows splashes: a salvo on water is silent till then (the user 12-27)"
           ]
         },
         {
@@ -2131,7 +2199,8 @@
           "state": "idea",
           "notes": [
             "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
+            "after the body is picked and the form's weapons are in game",
+            "no body level: his weapons level freely, two nodes each (kb/design/forms.txt)"
           ]
         }
       ]
@@ -2580,62 +2649,6 @@
         "only scariness and the pieces read the tree today",
         "audit agent/drafts/lost-work.txt",
         "Sure foot: no flinch from a half heart hit (dropped sub sure-foot)"
-      ]
-    },
-    {
-      "id": "skill-tree-redo",
-      "title": "redo the skill tree whole, and the method that generates it",
-      "topic": "tree",
-      "state": "idea",
-      "at": "2026-12-06 00:00",
-      "after": [],
-      "notes": [
-        "the user 2026-12-10: after every weapon, morph and ui job; difficulty waits on it"
-      ],
-      "est": 360,
-      "subs": [
-        {
-          "id": "tree-redo",
-          "title": "redo the skill tree whole, and the method that generates it",
-          "state": "idea",
-          "notes": [
-            "the user 2026-12-08: rounds turn in circles (seams, floating, uncanny twigs, buds)",
-            "rethink the pipeline itself (blender tree_menu.py + px raster), not one more patch",
-            "the user 12-27: a full job later; ideas: picks/tree-forms-own-tree, -underground"
-          ]
-        },
-        {
-          "id": "tree-join-vampire",
-          "title": "vampire's bough: the dark under it ends in a hard cut at the trunk",
-          "state": "idea",
-          "notes": [
-            "the werewolf's was mended so: knit() in tree_menu.py, strands of bark over the join"
-          ]
-        },
-        {
-          "id": "cyborg-dead-nodes",
-          "title": "cannon 2, 4 and punch 2, 4 change nothing: his weapons have 3 levels, 5 nodes",
-          "state": "idea",
-          "notes": [
-            "Skilltree.zig arm_level_steps; the wolf's and vampire's have a test against dead nodes"
-          ]
-        },
-        {
-          "id": "tube-length-s",
-          "title": "tree_menu.py tube(): radius s on true length",
-          "state": "idea",
-          "notes": [
-            "s = along, not i * step: tree changes, a hole at 686,694 (4 px); an art round"
-          ]
-        },
-        {
-          "id": "tree-blade-preview",
-          "title": "the tree shows a class node's blade look at its level (no room on the 38 px board)",
-          "state": "idea",
-          "notes": [
-            "from tree-weapon-levels 2026-12-13: a layout and a review page of its own"
-          ]
-        }
       ]
     },
     {
@@ -3301,7 +3314,8 @@
           "state": "idea",
           "notes": [
             "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
+            "after the body is picked and the form's weapons are in game",
+            "six pairs, no weapon above his body: the level rule, kb/design/forms.txt"
           ]
         }
       ]
@@ -3608,7 +3622,9 @@
           "id": "rider-levels-tree",
           "title": "rider in game: levels in every strip, tree branch and nodes, goldens",
           "state": "idea",
-          "notes": []
+          "notes": [
+            "two nodes a weapon, six pairs, none above the pair's level: kb/design/forms.txt"
+          ]
         }
       ]
     },

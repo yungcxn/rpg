@@ -78,6 +78,8 @@ Read first: taste.txt (the standing patterns, one page), taste/<system>.txt whol
   Another outline is not enough (the dragon, 2026-12-24, "no specialties no particles no details"):
   the brief names per level its specialty, its particles and its details, none of them the next
   level's at half size; the critic asks of each level what it has that the one before has not.
+- weapon and body levels: only the six pairs of the level rule (kb/design/forms.txt) are drawn,
+  exported and packed: weapon 1 on bodies 1 2 3, 2 on 2 3, 3 on 3.
 - a round on a picked base (2026-12-23, 5 of 12 morphs back): "as is" is px for px, compared by a
   script, and only the named part is new (the pirate's coat was redrawn twice); a human's trunk is
   measured against the player's 13 px (zombies had 24); a new coat reaches the head too; what sets

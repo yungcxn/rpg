@@ -209,7 +209,7 @@ test "on back: standing it is not drawn anew, and looks as if it were, whatever 
         row.ready = std.math.maxInt(u32);
         if (tick == 80) game.vitals.hurt_cool = 30;
         game.step(if (tick > 60 and tick < 76) .initOne(.right) else .empty);
-        const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 1));
+        const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 1));
         const feet = fixed.px_float(game.player.feet_middle());
         var n: [2]usize = undefined;
         for (&buffers, &n, [2]bool{ false, true }) |*buffer, *own, anew| {

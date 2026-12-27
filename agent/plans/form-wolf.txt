@@ -191,7 +191,8 @@ size, measured 2026-12-25 (scratch/wolf/size: size.py, near.py, idx.py; size.txt
   quarter in under 57 (slow moves): a body as its change from a key body, one step deep.
 - the pngs: done, workfiles/art/wolf/tight.py [<file>_<level>] writes scratch/wolf/tight: every
   picture once, 4 bit palette, 39 sheets, 7.7 MB (51 as exported), held against the sheets px for
-  px; 54 more for the pairs of unlike levels, <sheet>_<weapon>_<body>, 14.9 MB (2026-12-25).
+  px; 54 more for the pairs of unlike levels, <sheet>_<weapon>_<body>, 14.9 MB (2026-12-25);
+  those with the weapon above the body are gone since 2026-12-27 (the level rule).
   Its .txt: body <i> <x> <y> <w> <h>, then a line a frame ending in at <layer>:<i>,<x>,<y>.
   Copied to assets/wolf with the code seat; tool/image/png.zig is still to be tried on it.
 

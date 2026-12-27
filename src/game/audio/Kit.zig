@@ -40,7 +40,17 @@ pub const Cue = struct {
     pan: i8 = 0,
     own: ?recipe.Id = null,
     layer: ?recipe.Id = null,
+    // in place of `layer` where his body's level makes another (Player.zig chassis)
+    layers: ?*const [body_levels]recipe.Id = null,
+
+    /// `body`: from 1; one with no level of its own is the first
+    pub fn layer_at(cue: Cue, body: u8) ?recipe.Id {
+        const layers = cue.layers orelse return cue.layer;
+        return layers[std.math.clamp(body, 1, body_levels) - 1];
+    }
 };
+
+const body_levels = 3;
 
 // wet: ground after rain
 pub const Ground = enum { grass, path, sand, wood, wet, shallow };

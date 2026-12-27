@@ -30,7 +30,7 @@ const heavy = test_util.press(.heavy);
 const dirs = std.enums.values(Dir);
 const whole_hp = 10_000;
 
-fn captain(level: u2, dir: Dir) Game {
+pub fn captain(level: u2, dir: Dir) Game {
     var game = Game.init();
     game.mobs.n = 0;
     game.player.form = .pirate;
@@ -68,7 +68,7 @@ fn ticks(game: *Game, actions: Actions, count: usize) void {
     }
 }
 
-fn calms(game: *Game) void {
+pub fn calms(game: *Game) void {
     for (0..game.mobs.n) |i| {
         if (game.mobs.alive(i) and !game.mobs.reeling(i)) test_util.still(game, i);
     }
@@ -98,12 +98,12 @@ fn foe_at(game: *const Game, i: usize) [2]f32 {
 }
 
 // foes so many of his own px ahead and to the side
-fn stands(game: *Game, kind: Kind, comptime n: usize, off: [n][2]f32) void {
+pub fn stands(game: *Game, kind: Kind, comptime n: usize, off: [n][2]f32) void {
     test_wheel.placed(game, kind, n, @splat(.{ 0, 0 }));
     for (0..n) |i| puts(game, i, off[i]);
 }
 
-fn puts(game: *Game, i: usize, off: [2]f32) void {
+pub fn puts(game: *Game, i: usize, off: [2]f32) void {
     const ahead: [2]f32 = game.player.dir.ahead();
     const from = feet(game);
     puts_at(game, i, .{

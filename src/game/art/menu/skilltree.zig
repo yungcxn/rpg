@@ -4,6 +4,8 @@ const std = @import("std");
 const layout = @import("engine:shader/layout.zig");
 const base_sheet = @import("../base/sheet.zig");
 const atlas = @import("atlas.zig");
+const art_hud = @import("../hud.zig");
+const arm_band = @import("../form/cyborg/arm_band.zig");
 
 pub const base_ty = atlas.tree_rows + atlas.branches * atlas.node_rows;
 
@@ -90,7 +92,7 @@ fn tile_empty(tx: usize, ty: usize) bool {
 test "the atlas holds every piece where the layout says" {
     const t = std.testing;
     const img = base_sheet.menu;
-    try t.expectEqual(@as(u32, 120), img.w);
+    try t.expectEqual(@as(u32, atlas.w / 8), img.w);
     try t.expect(img.h >= (base_ty + 12) * 16);
     for (0..atlas.branches) |b| {
         for (0..atlas.slots) |slot| {
@@ -121,6 +123,17 @@ test "the atlas holds every piece where the layout says" {
     for (0..6) |i| try t.expect(!tile_empty(i, base_ty + 8));
     for (0..16) |i| try t.expect(!tile_empty(i, base_ty + 9) or !tile_empty(i, base_ty + 10));
     for (16..22) |i| try t.expect(!tile_empty(i, base_ty + 9));
+}
+
+test "the signs baked into the tree are the ones the hud shows" {
+    const t = std.testing;
+    try t.expectEqual(std.enums.values(arm_band.Arm).len, atlas.arm_signs.len);
+    inline for (atlas.arm_signs, 0..) |name, i| {
+        try t.expectEqualStrings(@tagName(@as(arm_band.Arm, @fromBackingInt(i))), name);
+        const shown: layout.Cell = @bitCast(@field(art_hud.set_sign, name)[0]);
+        try t.expectEqual(atlas.sign_column(i), shown.tx);
+        try t.expectEqual(atlas.sign_row, shown.ty);
+    }
 }
 
 test "the level slots follow the dear bud and the burst petals follow the slots" {

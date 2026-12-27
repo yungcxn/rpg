@@ -721,7 +721,7 @@ test "pipe: every move, facing and level, five foes in the glass, within its spr
         const ahead = dir.ahead();
         const way = fixed.from_px(.{ @intFromFloat(ahead[0]), @intFromFloat(ahead[1]) });
         game.skilltree.arms_undrawn = true;
-        game.skilltree.arms.set(.pipe, level);
+        game.skilltree.put_arm_level(.pipe, level);
         game.player.form = .cyborg;
         game.player.arms.held = .pipe;
         game.player.dir = dir;

@@ -241,24 +241,24 @@ test "his pack is there once: called up it stays where it stood, let go it runs 
 }
 
 test "each half goes by its own weapon: what lies there, comes, is heard, his strips, his gain" {
-    var game = holding(.howl, 3);
+    var game = holding(.howl, 2);
     game.skilltree.set_blade_level(.ring, 1);
-    game.skilltree.owned.setPresent(.scariness_2, true);
+    game.skilltree.owned.insert(.scariness_3);
     game.step(.empty);
     game.step(test_util.press(.swap));
     const player = &game.player;
     const swap = &game.runs.swap;
     while (player.beast.held.set == .howl) {
         const shown = player_form_wolf.shown(player);
-        try t.expectEqual(3, shown.level);
+        try t.expectEqual(2, shown.level);
         try t.expect(shown.worn != null);
         game.step(.empty);
     }
     // the tick it broke off him: the new one is his, what fell is the old one's
     try t.expectEqual(0, player.gain);
-    for (&swap.pieces) |*piece| if (piece.live()) try t.expectEqual(3, piece.level);
+    for (&swap.pieces) |*piece| if (piece.live()) try t.expectEqual(2, piece.level);
     try t.expect(lying(swap) > 0);
-    try t.expectEqual(3, swap.traces.all[0].level);
+    try t.expectEqual(2, swap.traces.all[0].level);
     while (player.beast.change.half == .off) game.step(.empty);
     try t.expectEqual(1, player_form_wolf.shown(player).level);
     run(&game, FightFormWolfChange.ring_there);

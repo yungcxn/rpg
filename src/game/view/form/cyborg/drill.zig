@@ -146,7 +146,7 @@ test "drill: every key, level and facing within its sprites, foes bored, passed 
         game.mobs.n = 0;
         game.player.form = .cyborg;
         game.skilltree.arms_undrawn = true;
-        game.skilltree.arms.set(.drill, @intCast(level));
+        game.skilltree.put_arm_level(.drill, @intCast(level));
         game.player.arms.held = .drill;
         game.player.dir = dir;
         test_util.feet_at(&game, test_wheel.open_ground(&game));
@@ -172,7 +172,7 @@ test "drill: every key, level and facing within its sprites, foes bored, passed 
             }
             game.step(keys);
             const placed = player_look.sprite_at(&game.player, 0);
-            var body = player_look.drawn(&game.player, placed);
+            var body = player_look.framed(&game.player, placed);
             body.y -= game.player.hop_lift();
             layer.begin(.{ body.x - 200, body.y - 120 });
             var sorted = buffers.sorted();
@@ -204,7 +204,7 @@ test "drill: by day no light but the one that lifts the grass, by night he stand
         game.mobs.n = 0;
         game.player.form = .cyborg;
         game.skilltree.arms_undrawn = true;
-        game.skilltree.arms.set(.drill, @intCast(level));
+        game.skilltree.put_arm_level(.drill, @intCast(level));
         game.player.arms.held = .drill;
         test_util.feet_at(&game, test_wheel.open_ground(&game));
         var lifted: usize = 0;
@@ -246,13 +246,13 @@ test "drill: by night the heart of the bit burns, its shell and the earth are as
         game.mobs.n = 0;
         game.player.form = .cyborg;
         game.skilltree.arms_undrawn = true;
-        game.skilltree.arms.set(.drill, @intCast(level));
+        game.skilltree.put_arm_level(.drill, @intCast(level));
         game.player.arms.held = .drill;
         game.player.dir = dir;
         test_util.feet_at(&game, test_wheel.open_ground(&game));
         for (0..12) |tick| game.step(if (tick == 0) test_util.press(.attack) else .empty);
         const placed = player_look.sprite_at(&game.player, 0);
-        const body = player_look.drawn(&game.player, placed);
+        const body = player_look.framed(&game.player, placed);
         layer.begin(.{ body.x - 200, body.y - 120 });
         var sorted = buffers.sorted();
         add(&sorted, &layer, &game, body, cull.bottom(placed));

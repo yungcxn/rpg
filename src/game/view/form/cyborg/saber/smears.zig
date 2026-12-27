@@ -248,7 +248,7 @@ test "saber: his light ends where the rules say a bite reaches, a px of its edge
         game.tick = smear.ended.?;
         smear.stop = 0;
         const feet = fixed.px_float(game.player.feet_middle());
-        const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
+        const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 0));
         layer.begin(.{ feet[0] - 160, feet[1] - 90 });
         var px: WornPx = undefined;
         px.read(1, body);
@@ -301,7 +301,7 @@ test "saber: the rise's light is gone as he turns the blade down" {
         var sorted = buffers.sorted();
         var purse: Purse = .{ .sorted = &sorted, .layer = &layer, .left = 1000 };
         layer.begin(.{ feet[0] - 160, feet[1] - 90 });
-        const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
+        const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 0));
         var px: WornPx = undefined;
         px.read(1, body);
         var scratch: Scratch = undefined;

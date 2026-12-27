@@ -16,7 +16,7 @@ fn start(level: u2, comptime foes: []const Foe) Game {
     var game: Game = Game.init();
     game.player.form = .cyborg;
     game.skilltree.arms_undrawn = true;
-    game.skilltree.arms.set(.fork, level);
+    game.skilltree.put_arm_level(.fork, level);
     game.player.arms.held = .fork;
     const at = test_util.ground_run(&game, .{ .surface = .grass }, 12);
     test_util.feet_at(&game, at);

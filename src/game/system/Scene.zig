@@ -131,7 +131,7 @@ fn cue_off(scene: Scene, base: recipe.Id, kit_cue: Kit.Cue, pan: i8, off: i8) vo
         @intCast(std.math.clamp(summed, -panning.side, panning.side));
     const pitch: i8 = @intCast(std.math.clamp(@as(i16, kit_cue.pitch) + off, -127, 127));
     if (kit_cue.gain > 0) scene.put(kit_cue.own orelse base, kit_cue.gain, panned, pitch);
-    if (kit_cue.layer) |layer| scene.put(layer, Mixer.full, panned, off);
+    if (kit_cue.layer_at(scene.player.chassis)) |layer| scene.put(layer, Mixer.full, panned, off);
 }
 
 pub fn body_pan(scene: Scene, pan: i8) i8 {

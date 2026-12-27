@@ -31,7 +31,7 @@ pub const row: Form = .{
     .kit = &kit,
 };
 
-/// his body's level: how he looks, nothing else
+/// his body's level: how he looks, and how many rockets he carries (system/weapon/Rockets.zig)
 pub fn body_level(player: *const Player) u8 {
     return std.math.clamp(player.chassis, 1, worn_pack.levels);
 }
@@ -85,6 +85,19 @@ const levels = [1]Form.Cells{.{ .look = art_form_cyborg.look }};
 // the cyborg (plans/forms.txt sound signature): the dash a relay clack and a thruster jet
 // with the servo spinning up on it, the boots coming down small; the rest the human's for now
 pub const kit: Kit = .{
-    .roll = .{ .own = .cyborg_dash, .gain = Kit.under_layer, .layer = .cyborg_servo },
-    .dash_land = .{ .own = .cyborg_land },
+    .step = .initFill(.{ .layers = &.{
+        .cyborg_body_step_1,
+        .cyborg_body_step_2,
+        .cyborg_body_step_3,
+    } }),
+    .roll = .{ .own = .cyborg_dash, .gain = Kit.under_layer, .layers = &.{
+        .cyborg_body_dash_1,
+        .cyborg_body_dash_2,
+        .cyborg_body_dash_3,
+    } },
+    .dash_land = .{ .gain = 0, .layers = &.{
+        .cyborg_body_land_1,
+        .cyborg_body_land_2,
+        .cyborg_body_land_3,
+    } },
 };

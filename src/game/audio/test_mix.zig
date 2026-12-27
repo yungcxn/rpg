@@ -103,12 +103,20 @@ test "the wolf's sounds sit by the sounds they ride on or stand in for" {
 }
 
 // lu against the human's: the dash's jet a little over the roll it stands in for (3 db down
-// under its servo layer), the servo its low body under it, the landing small, a step's size
+// under his pipes' layer), the pipes under it, a landing a step's size, a step's iron under the
+// ground
 test "the cyborg's sounds sit by the human's they stand in for" {
     try pinned(&.{
         .{ .sound = .cyborg_dash, .like = .roll, .over = 1 },
-        .{ .sound = .cyborg_servo, .like = .roll, .over = -6 },
-        .{ .sound = .cyborg_land, .like = .step, .over = 1 },
+        .{ .sound = .cyborg_body_dash_1, .like = .roll, .over = -5 },
+        .{ .sound = .cyborg_body_dash_2, .like = .roll, .over = -4 },
+        .{ .sound = .cyborg_body_dash_3, .like = .roll, .over = -2.5 },
+        .{ .sound = .cyborg_body_land_1, .like = .step, .over = -2.5 },
+        .{ .sound = .cyborg_body_land_2, .like = .step, .over = -0.5 },
+        .{ .sound = .cyborg_body_land_3, .like = .step, .over = 2 },
+        .{ .sound = .cyborg_body_step_1, .like = .step, .over = -4.5 },
+        .{ .sound = .cyborg_body_step_2, .like = .step, .over = -2.5 },
+        .{ .sound = .cyborg_body_step_3, .like = .step, .over = -1 },
     });
 }
 
@@ -118,10 +126,10 @@ fn low_share(sound: recipe.Id, hz: f32) f32 {
 
 // the user 2026-12-07: the dash "quiking" (squeaky); round 3 had too little body under 400 hz
 // (dash 0.28, servo 0.01)
-test "the cyborg's dash and its servo carry their weight under 400 hz" {
+test "the cyborg's dash, jet and pipes, carries its weight under 400 hz" {
     const floors = [_]struct { sound: recipe.Id, least: f32 }{
         .{ .sound = .cyborg_dash, .least = 0.34 },
-        .{ .sound = .cyborg_servo, .least = 0.5 },
+        .{ .sound = .cyborg_body_dash_3, .least = 0.5 },
     };
     for (floors) |floor| {
         const low = low_share(floor.sound, 400);
@@ -132,8 +140,8 @@ test "the cyborg's dash and its servo carry their weight under 400 hz" {
 }
 
 // what the user heard as a squeak: round 3's charge ping measured 0.51
-test "the cyborg's dash and its servo hold no narrow high tone" {
-    for ([_]recipe.Id{ .cyborg_dash, .cyborg_servo }) |sound| {
+test "the cyborg's dash and breath hold no narrow high tone" {
+    for ([_]recipe.Id{ .cyborg_dash, .cyborg_body_dash_3, .cyborg_body_out_3 }) |sound| {
         const samples = audio_sfx.bank.decoded(sound);
         const tone = Meter.narrow_tone(samples, audio_synth.rate, 700, 5000);
         if (tone < 0.2) continue;

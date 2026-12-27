@@ -153,9 +153,8 @@ design forms: the user's decisions on the forms (morphs)
     a cut and drops a load.
   - rockets: a fin a press that hits, held one each half second; they fly at whoever is on the
     screen, walls do not stop them. They are his one passive and go by his body's level: 1, 3, 5 at
-    body 1, 2, 3 (the user 2026-12-27; until the body's branch of the tree is in, by the arm's in
-    his hand). They wear a big foe's guard down but leave the last point to his own blow, never
-    break its attack, never pin a small one. A change back drops the fins.
+    body 1, 2, 3 (the user 2026-12-27). They wear a big foe's guard down but leave the last point
+    to his own blow, never break its attack, never pin a small one. A change back drops the fins.
   - buster: a load let go is never lost to a press, a dash or a hurt, it waits and goes off; a swap,
     a pot, a change back drop it. A missed beat sends the sphere creeping off with its rings; where
     it meets nothing it stands and bursts. His shots break no pots or bushes. By day his light
@@ -429,11 +428,29 @@ design forms: the user's decisions on the forms (morphs)
 - bodies by level (the user 2026-12-23): a face stays the same face through all three levels; every
   dragon has wings (wyverns too); a picked level look reaches the whole form: every strip, attacks,
   passives (new ones for the levels) and tree branches.
+- the level rule, for every morph (the user 2026-12-27): a morph's weapon is never above his body:
+  body level x carries weapons up to level x. The pairs above it do not exist: not drawn, not in
+  the sheets, not in code, not buyable: a weapon's node stays shut in the tree until his body has
+  that level. Six pairs a weapon and not nine. The body still gives no damage, reach or timing.
+  Every weapon has three levels, the first comes with it: two nodes to buy, never more; the buster
+  and the punch lose their old five steps in the tree. A morph without a body level (pirate, alien)
+  levels its weapons freely.
+  As built (2026-12-27): skilltree/node.zig body_of says which body carries a weapon; a track
+  without its answer does not compile, a sheet with the weapon above the body does not build, lean
+  proves it for every order of buying. A shut bud says why ("Needs Scariness 2 of 3 first").
+  Wherever it is read a level is capped by the body's: ctl level <weapon> n lifts his body to n,
+  scariness, chassis or coat n caps his weapons. In game: werewolf, vampire, cyborg; the zombie goes
+  by the wolf's body until he has a track of his own (zombie-trees); dragon, fighter, spider, horse
+  as they come in.
 - the dragon's body (the user 2026-12-27): The Red Lining, a night dragon as a wyvern who goes on
   his wings; they are the player's cloak, dark outside, red inside, torn hem, brown hair. A broad
   low face with stern eyes from the front (face a), the long flat head from the side. By day he is
-  black with purple, "and at night he is the white one with base blue shade"; how he turns is open.
-  The red wallow with Fire Dust is out. Pictures picks/dragon-red-lining-day.png and -night.png;
+  black with purple, "and at night he is the white one with base blue shade"; he turns
+  as The Stars Come Out (the user 2026-12-27): as the land darkens stars come out on the black, one
+  by one, grow, and where they meet he is white; at dawn the same way back. Slowly, by how far the
+  day has gone, whatever he does. From behind the cloak lies closed over his back.
+  The red wallow with Fire Dust is out. Pictures picks/dragon-red-lining-day.png, -night, -back-day,
+  -back-night and dragon-dusk-stars-*;
   the other cloaks are parked for his weapons, the unused ones deleted once all weapons are done.
   What stays of the old one: he grows up by level, told by build and not by size alone (1 a whelp, 2
   half grown, 3 a young adult); each level adds a specialty, particles and details of its own; level
@@ -553,15 +570,15 @@ design forms: the user's decisions on the forms (morphs)
     and the two held. The ship always hangs at the top of the view, bow the way he last looked
     along x; facing up 30 px higher.
   - rules asked in chat (the user 2026-12-25): the captain's ship past her last salvo: "Stays,
-    silent". The anchor's weight is seen, not paid for: normal speed at every level. The volley:
-    "for every still loaded mob, all - ever. too far away unloaded mobs ofc not": no cap, not only
-    those in view: every full X on a mob awake (Mobs.asleep); the beat halving from the seventh
-    ball is the session's. The form's time runs out in a hold: it lets go as if the key was
-    released, the blow lands with what was charged, then the change back; for every form.
-    A blow on him once the coin shows its face hurts him, the volley goes on. The captain's gold and
-    pale blue stay lit 300 ticks after the last strike, the last 60 flicker. His arms rise on land
-    alone, as in the picked strips ("only what i saw nothing extra"): over water ball or blow come
-    without their arm.
+    silent": her guns; she creaks at rest till the key is let go (the user 2026-12-27). The anchor's
+    weight is seen, not paid for: normal speed at every level. The volley: "for every still loaded
+    mob, all - ever. too far away unloaded mobs ofc not": no cap, not only those in view: every full
+    X on a mob awake (Mobs.asleep); the beat halving from the seventh ball is the session's. The
+    form's time runs out in a hold: it lets go as if the key was released, the blow lands with what
+    was charged, then the change back; for every form. A blow on him once the coin shows its face
+    hurts him, the volley goes on. The captain's gold and pale blue stay lit 300 ticks after the
+    last strike, the last 60 flicker. His arms rise on land alone, as in the picked strips ("only
+    what i saw nothing extra"): over water ball or blow come without their arm.
   - cutlass and pistol in game (12-26, read off the picked strips by the session): killed by a ball
     of the volley a small foe flies whole and breaks (level 1), falls in four quarters (2), and at
     level 3 the last small one goes into a grave that opens under it: one a volley, under a skull
@@ -683,9 +700,10 @@ design forms: the user's decisions on the forms (morphs)
   him fell a foe gets one stack of fearshock. Nodes that do nothing go out.
   His bough (the user 2026-12-25): a twig for the body, one a weapon, two buds each, a sign beside
   it: claws on a cord, night dripping, iron jaw, leaves, bone, a wolf's skull howling up, wreath.
-  As built (2026-12-25): a twig costs 1 and 3; the whole tree costs 151, the world holds as many
-  enhancers (131 before). His body changes no damage, reach or timing: the build refuses a pair
-  whose timing differs. Claws that swipe while the tree stands go by the tree's level.
+  As built (2026-12-25): a twig costs 1 and 3; the whole tree costs 183 with the cyborg's bough
+  (2026-12-27), the world holds as many enhancers. His body changes no damage, reach or timing:
+  the build refuses a pair whose timing differs. Claws that swipe while the tree stands go by the
+  tree's level.
 - zombie (the user 2026-12-25): every attack is a weapon's; his dash is the lurch, with a hitbox, an
   attack by itself. Out: bare hands, losing flesh, the risen dead, What They Left in Him, growth,
   clock, mirror, drum. Levels: the thorn. Weapons: sword Driven Through, irons It Keeps Coming, arm

@@ -1,4 +1,4 @@
-# was_air.py: what goes with him. way(): the torn line he leaves where he went, off the ankle rags, open at its tail. burst(): solid wedges, a
+# was_air.py: what goes with him. burst(): solid wedges, a
 # drawing for each blow (BLOW), never a star. press(): the turf under a foot that was there too short. scraps(): the matter of a level
 from was_left import *
 FIRE = {1: 'Wsu', 2: 'Wyb', 3: 'Wrw'}
@@ -52,16 +52,6 @@ def burst(blow, level=2, ang=0, size=1.0, flip=False, open=0, only=None):
         for n, (a, r0, r1, w, b) in enumerate(BLOW[blow]): wedge(px, (0, 0), a + ang, r0 * size + open * (r1 - r0) * size, r1 * size + open * 3, w * size * (1 - open * .5), T, n, b)
     if open > .3: px = {(x, y): c for (x, y), c in px.items() if soft(x * .8 + 5, y * .8 + 9, 3) < 1.15 - open * .75}
     return {(-x if flip else x, y): c for (x, y), c in ink(px).items()}
-def way(dx, level=2, seed=0, fade=0, h=0):           # where he went, 0 to dx: one band of his ankle cloth drawn out all the way back to where he stood: flat, it turns over at its folds, torn into lengths as it goes. h: px higher
-    s = 1 if dx > 0 else -1; L = max(2, abs(dx)); px = {}; W0 = (2.8, 3.4, 3.2)[level - 1]; P = spline([(L * q / 6, -3 - h * q / 6 + math.sin(q * 1.9 + seed) * 2.2 * min(1, L / 45)) for q in range(7)]); N = len(P); folds = max(1, round(L / 17)); tone = RAG[level]
-    for i, (x, y) in enumerate(P):
-        k = i / N; q = k * (folds + 1) + .3; w = W0 * min(1, .3 + k * 1.6) * (1 - fade * .55)
-        if k < fade * .55 or (fade and soft(i * .16 + 40, seed + 3) < fade * .72 * (1.35 - k)): continue
-        if 0 < round(q) <= folds and abs(q - round(q)) < .1: w = min(w, 1.1)
-        for j in range(-6, 7):
-            o = j / 2
-            if abs(o) <= w / 2 and not (i < 8 and abs(o) < (8 - i) * .15): px[round(s * x), round(y + o)] = tone[int(q) % 2][0 if o < .1 else 1]
-    return ink(px)
 def laid(dx, seed=0):                                # the grass under his way lies down along it, no more than hairs
     s = 1 if dx > 0 else -1; px = {}
     for q in range(abs(dx) // 3): x = int(N_(q, 1, seed) * abs(dx)); y = round(N_(q, 2, seed) * 6) - 2; px.update({(s * (x + j), y - (j == 0)): 'g' for j in range(3 + q % 3)})

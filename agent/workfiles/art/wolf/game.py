@@ -9,7 +9,7 @@ from multiprocessing import get_context
 from PIL import Image
 import stage
 FACINGS = ('down', 'up', 'right'); CELL, X0, Y0 = 128, 64, 88; GAME = os.environ.get('GAME') or os.path.join(ROOT, 'agent/scratch/wolf/game')
-beast.RISES = 9; COAT = beast.COAT = int(os.environ.get('COAT', 0))      # his body's level where it is not the weapon's
+beast.RISES = 9; COAT = beast.COAT = int(os.environ.get('COAT', 0))      # his body's level where it is not the weapon's: always a higher one (kb/design/forms.txt the level rule)
 RGB = {c: q[:3] for q, c in stage.BACK.items()}
 class Frame:
     """pose with its wave, breath (beast.cell's i), claws' colours, ticks of 1/60 s, lift px off the ground, go px he went ahead on it; hit: what lands.
@@ -62,6 +62,7 @@ def merged(frames, f, level, D):                     # equal frames in a row are
     return [q for q, _ in out]
 def big(px): w, h = ((max(q[i] for q in px) - min(q[i] for q in px) + 1 for i in (0, 1)) if px else (0, 0)); return (w, h) if max(w, h) > 80 else None
 def export(name, levels=(1, 2, 3)):                  # one level alone: game.py <file> <level>, three of them side by side are done soonest
+    if COAT and max(levels) > COAT: sys.exit(f'weapon {max(levels)} on body {COAT}: no weapon is above his body (kb/design/forms.txt the level rule)')
     global CELL, X0, Y0; m = importlib.import_module(name + '_moves'); CELL, X0, Y0 = getattr(m, 'CELLS', (CELL, X0, Y0)); os.makedirs(GAME, exist_ok=True); bad = []
     A = {(n, f, l): m.moves(n, f, l) for l in levels for n in m.NAMES for f in FACINGS}; D = drawn([(f, l, k) for (n, f, l), fr in A.items() for k in fr])
     for l in levels:

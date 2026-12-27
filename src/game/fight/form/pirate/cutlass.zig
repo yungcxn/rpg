@@ -417,8 +417,7 @@ fn lit(comptime cut: u16, comptime ticks: u16, comptime next: combat.Move) Move 
 
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: borrowed sounds, until the cutlass's own are picked (pirate-sounds)
-pub const sounds: Sounds = .{ .swing = .swing, .hit = .clank };
+pub const sounds: Sounds = .{ .swing = .cutlass_cut_1, .hit = .cutlass_hit_1 };
 pub const hit_sprays = Spray.none;
 
 pub const Pose = fight_form_pirate_gun.Pose;

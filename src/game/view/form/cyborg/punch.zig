@@ -34,7 +34,7 @@ const turned_pen = @import("../../fight/turned_pen.zig");
 const float = cyborg_ink.float;
 
 /// the most sprites a frame, the test below finds the worst
-pub const max_sprites = 800;
+pub const max_sprites = 840;
 
 const over_body = 0.02;
 const window = 160;
@@ -581,7 +581,7 @@ test "punch: every move, stage and facing within its sprites, a foe in the fist"
 
 fn drawn_now(game: *const Game, layer: *Layer, buffers: anytype) usize {
     var sorted = buffers.sorted();
-    const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 1));
+    const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 1));
     layer.begin(.{ body.x - 150, body.y - 90 });
     add(&sorted, layer, game, body, 0);
     return sorted.n;

@@ -236,5 +236,8 @@ test {
 
 test "every src/game file's tests are compiled" {
     const dev_test_reach = @import("engine:dev/test_reach.zig");
-    try dev_test_reach.check(@import("builtin").test_functions, "src/game", &.{});
+    try dev_test_reach.check(@import("builtin").test_functions, "src/game", &.{
+        // the sounds are a module of their own (audio/recipe.zig)
+        "audio/recipe",
+    });
 }

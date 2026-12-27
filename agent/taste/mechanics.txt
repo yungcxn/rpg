@@ -30,3 +30,12 @@ built: kb/design/combat.txt, kb/design/game.txt; the patterns: agent/taste.txt.
   a cost of a bit more stamina per roll, and its roll animation is not a roll but your shown dash.
   keep that and its image in mind and add to the card job that i want that done" (the image:
   workfiles/art/picks/card-hitpast-dash.png)
+2026-12-27 rule weapon and body levels of all morphs: "we could say a general rule, which allows
+  us to cut content? a base level x only allows up to level x weapons. which means lower levels
+  dont have the weapons where weaponlevel>baselevel. lets settle that ... across all morphs and in
+  code and within agent/ setup so that rule is settled. that session should also forbid updating
+  in tree unless the base level requirement is met"; the buster's five steps (Q&A): "3 buster
+  level is level 2 base. that should be everywhere like that isnt it? a weapon has usually 3
+  updates, with the first being already accessed, which means 2 updates for a weapon to be
+  acquirable not 5"; pirate and alien: "they are left. no base level for the body means free
+  leveling across"

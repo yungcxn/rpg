@@ -154,7 +154,7 @@ test "thrower: every key, level and facing within its sprites, foes held, felled
         game.mobs.n = 0;
         game.player.form = .cyborg;
         game.skilltree.arms_undrawn = true;
-        game.skilltree.arms.set(.thrower, @intCast(level));
+        game.skilltree.put_arm_level(.thrower, @intCast(level));
         game.player.arms.held = .thrower;
         game.player.dir = dir;
         test_util.feet_at(&game, test_wheel.open_ground(&game));
@@ -178,7 +178,7 @@ test "thrower: every key, level and facing within its sprites, foes held, felled
                 },
             }
             game.step(keys);
-            const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
+            const body = player_look.framed(&game.player, player_look.sprite_at(&game.player, 0));
             layer.begin(.{ body.x - 200, body.y - 120 });
             var sorted = buffers.sorted();
             add(&sorted, &layer, &game, body, cull.bottom(body));

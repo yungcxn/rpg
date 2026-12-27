@@ -72,7 +72,7 @@ memcpy src/game/view/ui/hud.zig view.ui.hud.toast 1
 memcpy src/game/view/ui/keycap.zig view.ui.keycap.caps 1
 memcpy src/game/view/ui/keycap.zig view.ui.keycap.caps_px 1
 memcpy src/game/view/ui/skilltree_menu.zig view.ui.skilltree_menu.board 1
-memcpy src/game/view/ui/skilltree_menu.zig view.ui.skilltree_menu.refusal 5
+memcpy src/game/view/ui/skilltree_menu.zig view.ui.skilltree_menu.refusal 4
 memcpy src/game/view/ui/skilltree_menu.zig view.ui.skilltree_menu.tag 1
 memcpy src/game/world/ambience.zig world.ambience.sounds 1
 memcpy src/game/world/Clouds.zig world.Clouds.step 1

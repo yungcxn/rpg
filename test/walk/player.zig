@@ -805,12 +805,16 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     try std.testing.expectEqual(rows_total(), cover.count());
 }
 
+// the body that carries every weapon at every level (kb/design/forms.txt the level rule)
+const top_body = 3;
+
 test "werewolf logic: each weapon at each level, however he stands with it" {
     if (walk_options.skip_heavy) return error.SkipZigTest;
     var cover: Cover = Cover.empty;
     for (std.enums.values(sim.fight_form_wolf.Set)) |set| for (0..3) |gain| {
         var beast = sim.Player.init(center);
         beast.form = .wolf;
+        beast.scariness = top_body;
         beast.gain = @intCast(gain);
         beast.beast.held.set = set;
         for ([_]sim.fight_form_wolf.Set{ .claws, set }) |found| {
@@ -833,6 +837,7 @@ test "werewolf logic: the change of weapon, from each to each, cut or turned at 
         for (&levels.values, 0..) |*level, nth| level.* = @intCast(1 + (turn + nth) % 3);
         var beast = sim.Player.init(center);
         beast.form = .wolf;
+        beast.scariness = top_body;
         beast.gain = levels.get(set) - 1;
         beast.beast.held = .{ .set = set, .levels = levels };
         var ways: [2]sim.Player = .{ step(beast, .{ .cycle_right = true }), undefined };

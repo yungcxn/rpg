@@ -61,7 +61,7 @@ test "time over in a hold: every weapon of every form lets go, then he is a man 
             errdefer std.debug.print("{t} {t}\n", .{ arm, press });
             var game = stands(.cyborg);
             game.skilltree.arms_undrawn = true;
-            game.skilltree.arms.set(arm, top);
+            game.skilltree.put_arm_level(arm, top);
             game.player.arms.held = arm;
             const seen = try held_out(&game, press, late);
             try t.expectEqual(seen.held, seen.over);

@@ -193,7 +193,8 @@ pub fn hud_row(out: []layout.Sprite, x: f32, y: f32, width: u32, c: u32) usize {
 }
 
 // the whole menu atlas as one unlit screen sprite, its top left at screen x, y
-pub fn menu_atlas(x: f32, y: f32, w_px: u32, h_px: u32) layout.Sprite {
+/// the menu atlas's top rows from tile column `tx` on
+pub fn menu_atlas(x: f32, y: f32, tx: u8, w_px: u32, h_px: u32) layout.Sprite {
     const size: layout.Size = .{
         .w = @intCast(w_px / layout.tile_px),
         .h = @intCast(h_px / layout.tile_px),
@@ -203,7 +204,7 @@ pub fn menu_atlas(x: f32, y: f32, w_px: u32, h_px: u32) layout.Sprite {
     return .{
         .x = x,
         .y = y,
-        .cell = @bitCast(layout.Cell{ .tx = 0, .ty = 0 }),
+        .cell = @bitCast(layout.Cell{ .tx = tx, .ty = 0 }),
         .size = @bitCast(size),
     };
 }

@@ -228,7 +228,8 @@ scratch/zombie/count/table.txt, run.py films every settled scene again)
   fall his arms hang (near, far None): raised they wave.
 - the crows' ways are numbers, a round of 9 s (level 1: 18 s), crows_<l>.num.txt; seeds by ways.py.
 - body level and weapon level are apart in game (as the wolf's): no weapon px in his sheets, his
-  hands' px with the body, so that 3 x 3 costs no 9 sheets. Laid low to high: uwake, uthorn,
+  hands' px with the body, so that the six pairs (no weapon above his body: the level rule,
+  kb/design/forms.txt) cost no six sheets. Laid low to high: uwake, uthorn,
   usteel, him, steel, thorn. Two sheets of one move run equally long but merge equal frames each by
   itself: look a frame up by tick, never by number.
 - the sword is exported (2026-12-25), 18 sheets in scratch/zombie/tight, every frame read back

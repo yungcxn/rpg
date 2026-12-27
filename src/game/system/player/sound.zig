@@ -62,7 +62,8 @@ pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
         scene.put(sound, gain, pan, pitch);
     }
     const low = @as(i16, foot) * foot_b_pitch;
-    if (cue.layer) |layer| scene.put(layer, scale, pan, @intCast(off - low));
+    const under = cue.layer_at(scene.player.chassis) orelse return;
+    scene.put(under, scale, pan, @intCast(off - low));
 }
 
 /// `growl` over and over while the charge is held, rising: the held cat's

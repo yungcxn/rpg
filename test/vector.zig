@@ -92,7 +92,9 @@ fn table_header(buf: []u8) ![]const u8 {
         const i = sim.node.info(node);
         const parent: i32 = if (i.parent) |parent_id| @intCast(@backingInt(parent_id)) else -1;
         const alt: i32 = if (i.alt) |alt_id| @intCast(@backingInt(alt_id)) else -1;
-        len += (try std.fmt.bufPrint(buf[len..], " {d},{d},{d}", .{ parent, alt, i.cost })).len;
+        const body: i32 = if (sim.node.body_node(node)) |id| @intCast(@backingInt(id)) else -1;
+        const row = .{ parent, alt, body, i.cost };
+        len += (try std.fmt.bufPrint(buf[len..], " {d},{d},{d},{d}", row)).len;
     }
     return buf[0..len];
 }
@@ -102,6 +104,7 @@ fn buy_code(result: sim.Skilltree.Buy) u8 {
         .bought => 'b',
         .owned => 'o',
         .locked => 'l',
+        .small_body => 's',
         .too_dear => 'd',
     };
 }

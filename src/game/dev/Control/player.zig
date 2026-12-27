@@ -42,9 +42,9 @@ pub fn cmd_scariness(call: Control.Call) ?[]const u8 {
 }
 
 pub fn cmd_chassis(call: Control.Call) ?[]const u8 {
-    const level = std.fmt.parseInt(u3, call.args.next() orelse "", 10) catch return "err bad level";
-    if (level < 1 or level > 3) return "err level 1 to 3";
-    call.game.player.chassis = level;
+    const level = std.fmt.parseInt(u2, call.args.next() orelse "", 10) catch return "err bad level";
+    if (level < 1) return "err level 1 to 3";
+    call.game.skilltree.put_chassis(level);
     return "ok";
 }
 
@@ -179,7 +179,8 @@ pub fn cmd_weapon(call: Control.Call) ?[]const u8 {
         return "ok";
     }
     if (fight_form_zombie.set_of(weapon)) |set| {
-        call.game.player.zombie.held = .{ .set = set, .levels = call.game.skilltree.zombie };
+        const skilltree = &call.game.skilltree;
+        call.game.player.zombie.held = .{ .set = set, .levels = skilltree.zombie_levels() };
         return "ok";
     }
     // a class the bag holds comes into the right hand, in the slot of the one in hand

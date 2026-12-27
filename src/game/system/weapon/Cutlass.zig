@@ -21,6 +21,7 @@ tosses: Tosses = .{},
 doomed: Doomed.List = @splat(.{}),
 // a grave about to open
 rim: ?ball_hits.Rim = null,
+din: CutlassDin = .{},
 
 // whom the running light has found, and what its blade met
 press: two_hands.Press = .{},
@@ -47,6 +48,7 @@ const Swept = @import("Cutlass/Swept.zig");
 const Flip = @import("Cutlass/Flip.zig");
 const Volley = @import("Cutlass/Volley.zig");
 const Brands = @import("Cutlass/Brands.zig");
+const CutlassDin = @import("Cutlass/Din.zig");
 const Litter = @import("Cutlass/Litter.zig");
 const Airs = @import("Cutlass/Airs.zig");
 const Tosses = @import("Tosses.zig");
@@ -76,6 +78,7 @@ pub fn reset(self: *Cutlass, context: Context) void {
     Doomed.clear(&self.doomed);
     self.swept.count = 0;
     self.rim = null;
+    self.din.hushes();
     self.awake = false;
 }
 
@@ -84,6 +87,7 @@ pub fn step(self: *Cutlass, context: Context, _: ?[4]i32) void {
     const player = scene.player;
     const carries = player.form == .pirate and context.held == .cutlass and player.mode != .morph;
     if (!self.awake and !carries) return;
+    self.din.step(scene);
     _ = self.tosses.step(scene);
     Doomed.step(&self.doomed, scene);
     ball_hits.shoves(self, context);
@@ -122,6 +126,7 @@ fn put_away(self: *Cutlass, scene: Scene) void {
 // something of it is still seen, whatever he holds by now
 fn lives(self: *const Cutlass, tick: u32) bool {
     if (Doomed.any(&self.doomed) or self.swept.since(tick) != null) return true;
+    if (self.din.any_waits()) return true;
     for (&self.tosses.list) |*toss| if (toss.live) return true;
     return self.marks.any(tick) or self.airs.any(tick);
 }
@@ -240,6 +245,11 @@ fn breaks_off(self: *Cutlass, scene: Scene, deed: fight_form_pirate_cutlass.Deed
 fn begins(self: *Cutlass, scene: Scene) void {
     self.aims = if (self.volley == null) @splat(null) else self.aims;
     two_hands.begins(self, scene);
+    switch (deed_of(scene.player)) {
+        .light1, .light2, .light3, .about => self.din.says(scene, .press),
+        .throw => self.din.says(scene, .ready),
+        .none, .holds, .lets_go, .volley, .pull, .catches => {},
+    }
 }
 
 // the held light ends between two cuts: let go, out of breath, or for another press
@@ -354,5 +364,6 @@ pub fn leaves(self: *Cutlass, scene: Scene, wait: u32, one: Litter.Mark) void {
 
 test {
     _ = @import("test_cutlass.zig");
+    _ = @import("test_cutlass_heard.zig");
     _ = @import("Cutlass/BladeInHands.zig");
 }

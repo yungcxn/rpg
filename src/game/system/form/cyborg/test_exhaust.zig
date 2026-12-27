@@ -1,17 +1,18 @@
 //! tests: when his exhausts breathe, a dash lets it go, every body's mouths are found
 
 const std = @import("std");
+const Held = @import("engine:audio/Held.zig");
 const Game = @import("../../../Game.zig");
 const Exhaust = @import("Exhaust.zig");
 const worn_pack = @import("../../../art/form/cyborg/worn_pack.zig");
 const cyborg_band = @import("../../../art/form/cyborg_band.zig");
 const test_util = @import("../../test_util.zig");
 
-fn worn(level: u3) Game {
+fn worn(level: u2) Game {
     var game = Game.init_plain();
     game.mobs.n = 0;
     game.player.form = .cyborg;
-    game.player.chassis = level;
+    game.skilltree.put_chassis(level);
     game.step(.empty);
     return game;
 }
@@ -26,7 +27,7 @@ fn slices(plume: *const Exhaust.Plume) [2]usize {
 
 test "exhaust: body 1 has none, body 2 breathes out of one pipe, body 3 out of two" {
     const t = std.testing;
-    for ([_]u3{ 1, 2, 3 }) |level| {
+    for ([_]u2{ 1, 2, 3 }) |level| {
         var game = worn(level);
         var breaths: usize = 0;
         for (0..200) |_| {
@@ -86,6 +87,28 @@ test "exhaust: a breath as he comes, then about each half minute, dashes bring n
             try t.expect(gap <= Exhaust.gap_least + Exhaust.gap_wander);
         }
         try t.expect(breaths >= 3 and breaths <= 4);
+    }
+}
+
+test "exhaust: a breath is heard drawn in, lit once and let go once, the great one as he dashes" {
+    const t = std.testing;
+    for ([_]bool{ false, true }) |dashes| {
+        var game = worn(3);
+        var held: usize = 0;
+        var lit: usize = 0;
+        var calm: usize = 0;
+        var great: usize = 0;
+        for (0..200) |i| {
+            if (dashes and i == 10) test_util.tap(&game, .roll) else game.step(.empty);
+            held += @intFromBool(game.sounds.held[3].loop != Held.none);
+            lit += @intFromBool(game.sounds.contains(.cyborg_body_full_3));
+            calm += @intFromBool(game.sounds.contains(.cyborg_body_out_3));
+            great += @intFromBool(game.sounds.contains(.cyborg_body_out_great_3));
+        }
+        try t.expect(held > 8);
+        try t.expectEqual(@intFromBool(!dashes), lit);
+        try t.expectEqual(@intFromBool(!dashes), calm);
+        try t.expectEqual(@intFromBool(dashes), great);
     }
 }
 

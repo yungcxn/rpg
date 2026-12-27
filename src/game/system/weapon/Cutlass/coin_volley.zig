@@ -17,6 +17,7 @@ const Cutlass = @import("../Cutlass.zig");
 const BladeInHands = @import("BladeInHands.zig");
 const Blade = @import("Blade.zig");
 const Brands = @import("Brands.zig");
+const CutlassDin = @import("Din.zig");
 const Flip = @import("Flip.zig");
 const Volley = @import("Volley.zig");
 const two_hands = @import("two_hands.zig");
@@ -64,7 +65,7 @@ fn sticks(state: *Cutlass, scene: Scene) void {
         .turned = if (hands.cutlass) |held| held.turned else false,
     };
     earth(state, scene, .goes_in);
-    scene.play_at(.thud, player.feet_middle()[0]);
+    state.din.says(scene, .in);
 }
 
 fn earth(
@@ -102,7 +103,7 @@ fn goes_up(state: *Cutlass, scene: Scene) void {
         .palm = palm(player),
     };
     state.leaves(scene, 0, .{ .what = .gust, .at = fixed.px_float(player.feet_middle()) });
-    scene.play_at(.clink, player.feet_middle()[0]);
+    state.din.says(scene, .up);
 }
 
 /// nobody and nothing can say it sooner
@@ -116,6 +117,7 @@ fn knows(state: *Cutlass, scene: Scene) void {
     const side = side_of(scene.tick);
     coin.side = side;
     coin.known_at = scene.tick;
+    state.din.shows(scene, side);
     if (side == .skull) state.leaves(scene, 0, .{
         .what = .{ .gold = .seen },
         .at = coin.palm.at,
@@ -212,6 +214,8 @@ fn draws(state: *Cutlass, scene: Scene, age: u32) void {
     const volley = &state.volley.?;
     const shows = &scene.player.niche.cutlass;
     if (volley.whirls) {
+        if (age == 8) state.din.says(scene, .whirl);
+        if (age == 12) state.din.says(scene, .draw);
         if (age < 4) return show(shows, .coin_known, age);
         volley.coat = coat_opens[@min((age - 4) / 2, coat_opens.len - 1)];
         volley.armed = .{ true, true };
@@ -260,7 +264,7 @@ fn kicks(state: *Cutlass, scene: Scene) void {
     state.blade.since = scene.tick;
     state.blade.frames = @intCast((lands - beats.kicks()) / 2);
     state.blade.catch_hand = .{ if (player.dir == .left) -fist[0] else fist[0], fist[1] };
-    scene.play_at(.swing, player.feet_middle()[0]);
+    state.din.says(scene, .turns);
 }
 
 /// the blows of the volley and what comes after the last
@@ -379,9 +383,10 @@ fn one_ball(state: *Cutlass, scene: Scene, i: u8, hand: u1) void {
         .half = if (volley.whirls) wide else null,
         .aims = true,
     });
-    scene.play_at(.slam, scene.player.feet_middle()[0]);
+    state.din.shoots(scene, volley.side);
     if (volley.whirls and wild) {
         volley.armed[hand] = true;
+        state.din.later(scene, .thrown, 2, null);
         state.leaves(scene, 2, .{
             .what = .{ .thrown = .{ .hand = hand, .beat = volley.beat } },
             .at = from,
@@ -406,6 +411,7 @@ fn one_ball(state: *Cutlass, scene: Scene, i: u8, hand: u1) void {
 fn balls_land(state: *Cutlass, context: Context) void {
     const scene = context.scene;
     const volley = &state.volley.?;
+    var landed: CutlassDin.Landed = .{};
     for (&volley.flying) |*slot| {
         const ball = slot.* orelse continue;
         const there = takes_ball(scene, ball.foe) and !ball_hits.is_doomed(state, ball.foe);
@@ -415,8 +421,29 @@ fn balls_land(state: *Cutlass, context: Context) void {
         }
         slot.* = null;
         if (!there) continue;
-        if (volley.side == .bones) opens_one(state, context, ball) else lifts(state, context, ball);
+        const at = ball_hits.spot_of(state, scene, ball.foe).at;
+        if (volley.side == .bones) {
+            opens_one(state, context, ball);
+            landed.opens = at;
+        } else if (!lifts(state, context, ball)) {
+            landed.opens = at;
+        } else {
+            landed.lives = at;
+            if (ball.last) landed.keeps = at;
+        }
     }
+    state.din.balls_land(scene, landed, volley.side == .skull and is_shot_out(state, scene));
+}
+
+// no ball is in the air and nobody is left to shoot at
+fn is_shot_out(state: *const Cutlass, scene: Scene) bool {
+    const volley = &state.volley.?;
+    for (volley.flying) |ball| if (ball != null) return false;
+    if (volley.spent) return true;
+    for (volley.order[0..volley.count]) |i| {
+        if (takes_ball(scene, i) and !ball_hits.is_doomed(state, i)) return false;
+    }
+    return true;
 }
 
 fn opens_one(state: *Cutlass, context: Context, ball: Volley.Ball) void {
@@ -434,10 +461,12 @@ fn opens_one(state: *Cutlass, context: Context, ball: Volley.Ball) void {
     // it opens on whoever lives through it too, and is gone
     if (!lives) return;
     ball_hits.sheds(state, scene, i, at, ball.way, 3);
+    if (scene.mobs.kind[i] == .banger) state.din.there(scene, .plates, at.at);
     ball_hits.opens(state, scene, i, at, !foe.light(scene.mobs, i), coins);
 }
 
-fn lifts(state: *Cutlass, context: Context, ball: Volley.Ball) void {
+// false: it is felled
+fn lifts(state: *Cutlass, context: Context, ball: Volley.Ball) bool {
     const scene = context.scene;
     const gain = scene.player.gain;
     const i = ball.foe;
@@ -459,12 +488,14 @@ fn lifts(state: *Cutlass, context: Context, ball: Volley.Ball) void {
     });
     if (!lives) {
         state.volley.?.dug = state.volley.?.dug or digs;
-        return;
+        return false;
     }
     if (ball.last or ball.sheds)
         ball_hits.sheds(state, scene, i, at, ball.way, if (ball.last) 2 else 1);
-    if (!ball.last) return ball_hits.rips(state, scene, at.at, ball.nth);
-    state.brands.of[i].kept_at = scene.tick;
+    if (ball.last) state.brands.of[i].kept_at = scene.tick else {
+        ball_hits.rips(state, scene, at.at, ball.nth);
+    }
+    return true;
 }
 
 // where that arm is spread to in the whirl as it lets go: always to a side
@@ -500,7 +531,7 @@ fn honest(state: *Cutlass, context: Context) bool {
     volley.due = scene.tick + beats_of(volley).after(0);
     volley.spent = volley.ball == all;
     poses(state, scene);
-    scene.play_at(.slam, scene.player.feet_middle()[0]);
+    state.din.shoots(scene, volley.side);
     if (found.count == 0) {
         const free = aim.field(fight_form_pirate_cutlass.honest_misses_px);
         const to = ball_hits.wall_between(scene.solid, aim.feet, free) orelse free;
@@ -526,6 +557,7 @@ fn honest(state: *Cutlass, context: Context) bool {
         .ticks = 11,
         .lies = 41,
     });
+    if (lives or !scene.mobs.alive(i)) state.din.later(scene, .hit, Volley.Ball.takes, at.at);
     if (lives) ball_hits.takes_part(state, scene, i);
     return true;
 }
@@ -540,7 +572,9 @@ fn follows_through(state: *Cutlass, scene: Scene) void {
         if (scene.player.gain > 0) volley.armed = .{ false, false };
     }
     // the next pair comes out of the coat as his hands cross at the belt
-    if (since >= 6 and !volley.spent) volley.armed = .{ true, true };
+    if (since < 6 or volley.spent) return;
+    volley.armed = .{ true, true };
+    if (since == 6) state.din.says(scene, .draw);
 }
 
 // the body `since` ticks after the last shot: in a short beat its last frame is left out
@@ -622,8 +656,8 @@ pub fn takes_back(state: *Cutlass, scene: Scene) void {
     if (ticks != @as(u32, if (pulls) Pull.out else Catch.caught)) return;
     if (pulls) {
         earth(state, scene, .pulled);
-        scene.play_at(.thud, player.feet_middle()[0]);
-    } else scene.play_at(fight_form_pirate_cutlass.sounds.hit, player.feet_middle()[0]);
+        state.din.says(scene, .out);
+    } else state.din.says(scene, .caught);
     state.blade = .{};
     state.volley = null;
     if (!pulls) two_hands.sweeps_from(state, scene, caught_degrees);
@@ -634,6 +668,7 @@ pub fn loses_coin(state: *Cutlass, scene: Scene) void {
     const player = scene.player;
     const coin = state.flip.?;
     state.flip = null;
+    state.din.loses(scene);
     const way: flip.Way = .{
         .thumb = .{ .at = .{ coin.thumb.at[0], coin.thumb.at[1] }, .up = coin.thumb.up },
         .palm = .{ .at = .{ coin.palm.at[0], coin.palm.at[1] }, .up = coin.palm.up },
@@ -646,7 +681,6 @@ pub fn loses_coin(state: *Cutlass, scene: Scene) void {
         .up = @floatCast(at.up),
         .look = if (still) player.dir.opposite() else SheetStrip.facing(player.knock),
     });
-    scene.play_at(.clink, player.feet_middle()[0]);
 }
 
 test "sides: ahead, behind, ahead while there are both, the nearest left of each" {

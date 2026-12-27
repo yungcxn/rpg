@@ -370,7 +370,7 @@ test "drill heard: a menu, his death, a change, another arm, a blow: still on th
 
     // the bit turns: with another arm it is gone, struck it runs down
     var swaps = armed(1, .right);
-    swaps.skilltree.arms.set(.staff, 1);
+    swaps.skilltree.put_arm_level(.staff, 1);
     swaps.step(light);
     wait(&swaps, light, 30);
     try t.expect(hum(&swaps).gain > 0);

@@ -120,27 +120,28 @@ def boxFile (b : String × Nat × Nat) : String × String :=
   (b.1, header b.2.1 b.2.2 ++ "\n" ++
     "\n".intercalate (((List.range 200).map (randomCase b.2.1)).map (render b.2.1 b.2.2)) ++ "\n")
 
-/-! skilltree.txt: `# table` with every node as `parent,alt,cost` (-1 for none) in enum order, then
+/-! skilltree.txt: `# table` with every node as `parent,alt,body,cost` (-1 for none) in enum order, then
 one buy sequence per line: `enhancers n,n,... => <code><enhancers left>,... / owned`, the codes
-b bought, o owned, l locked, d too dear. pieces.txt: the state after n heart and stamina pieces.
+b bought, o owned, l locked, s small body, d too dear. pieces.txt: the state after n heart and stamina pieces.
 health.txt: `hit h d => left died`, `heal h a full => value`, `bar max => middles` and
 `game e,e,... => full health pieces` (events `h<d>` hurt, `a<n>` heal, `p` heart piece, from a
 fresh game: full 60, health 60). -/
 
 def tableSpec : String :=
-  "-1,-1,1 0,-1,1 1,-1,2 0,-1,1 3,-1,2 0,-1,1 5,-1,2 0,-1,1 7,-1,2 0,-1,1 9,-1,2 0,-1,1 11,-1,2 0,-1,1 13,-1,2 0,-1,1 15,-1,2 0,-1,1 17,-1,2 0,-1,1 19,-1,2 0,-1,1 21,-1,2 0,-1,1 23,-1,2 -1,-1,1 25,-1,1 26,-1,2 25,-1,1 28,-1,2 26,28,3 -1,-1,1 31,-1,1 32,-1,2 31,-1,1 34,-1,2 32,34,3 -1,-1,1 37,-1,1 38,-1,2 37,-1,1 40,-1,2 38,40,3 -1,-1,1 43,-1,1 -1,-1,1 45,-1,2 46,-1,2 47,-1,3 -1,-1,1 49,-1,2 50,-1,2 51,-1,3 -1,-1,1 53,-1,3 -1,-1,1 -1,-1,2 56,-1,3 -1,-1,2 58,-1,3 -1,-1,2 60,-1,3 -1,-1,2 62,-1,3 -1,-1,2 64,-1,3 -1,-1,1 66,-1,3 -1,-1,1 68,-1,3 -1,-1,1 70,-1,3 -1,-1,1 72,-1,3 -1,-1,1 74,-1,3 -1,-1,1 76,-1,3 -1,-1,1 78,-1,3 -1,-1,1 80,-1,3 -1,-1,1 82,-1,3"
+  "-1,-1,-1,1 0,-1,-1,1 1,-1,-1,2 0,-1,-1,1 3,-1,-1,2 0,-1,-1,1 5,-1,-1,2 0,-1,-1,1 7,-1,-1,2 0,-1,-1,1 9,-1,-1,2 0,-1,-1,1 11,-1,-1,2 0,-1,-1,1 13,-1,-1,2 0,-1,-1,1 15,-1,-1,2 0,-1,-1,1 17,-1,-1,2 0,-1,-1,1 19,-1,-1,2 0,-1,-1,1 21,-1,-1,2 0,-1,-1,1 23,-1,-1,2 -1,-1,-1,1 25,-1,-1,1 26,-1,-1,2 25,-1,-1,1 28,-1,-1,2 26,28,-1,3 -1,-1,-1,1 31,-1,-1,1 32,-1,-1,2 31,-1,-1,1 34,-1,-1,2 32,34,-1,3 -1,-1,-1,1 37,-1,-1,1 38,-1,-1,2 37,-1,-1,1 40,-1,-1,2 38,40,-1,3 -1,-1,-1,1 43,-1,-1,1 -1,-1,-1,1 45,-1,-1,3 -1,-1,45,1 47,-1,46,3 -1,-1,45,1 49,-1,46,3 -1,-1,45,1 51,-1,46,3 -1,-1,45,1 53,-1,46,3 -1,-1,45,1 55,-1,46,3 -1,-1,45,1 57,-1,46,3 -1,-1,45,1 59,-1,46,3 -1,-1,45,1 61,-1,46,3 -1,-1,45,1 63,-1,46,3 -1,-1,45,1 65,-1,46,3 -1,-1,45,1 67,-1,46,3 -1,-1,45,1 69,-1,46,3 -1,-1,-1,1 -1,-1,-1,1 72,-1,-1,3 -1,-1,72,2 74,-1,73,3 -1,-1,72,2 76,-1,73,3 -1,-1,72,2 78,-1,73,3 -1,-1,72,2 80,-1,73,3 -1,-1,72,2 82,-1,73,3 -1,-1,-1,1 84,-1,-1,3 -1,-1,84,1 86,-1,85,3 -1,-1,84,1 88,-1,85,3 -1,-1,84,1 90,-1,85,3 -1,-1,84,1 92,-1,85,3 -1,-1,84,1 94,-1,85,3 -1,-1,84,1 96,-1,85,3 -1,-1,84,1 98,-1,85,3"
 
 def optNat (s : String) : Option Nat := if s == "-1" then none else s.toNat?
 
 def parseEntry (tok : String) : SkilltreeBuy.Entry :=
   match tok.splitOn "," with
-  | [p, a, c] => { parent := optNat p, alt := optNat a, cost := c.toNat! }
-  | _ => { parent := none, alt := none, cost := 1 }
+  | [p, a, b, c] => { parent := optNat p, alt := optNat a, body := optNat b, cost := c.toNat! }
+  | _ => { parent := none, alt := none, body := none, cost := 1 }
 
 def realTable : SkilltreeBuy.Table := (tableSpec.splitOn " ").map parseEntry
 
 def codeChar : SkilltreeBuy.Buy → String
-  | .bought => "b" | .owned => "o" | .locked => "l" | .tooDear => "d"
+  | .bought => "b" | .owned => "o" | .locked => "l" | .smallBody => "s"
+  | .tooDear => "d"
 
 def commas (xs : List Nat) : String := if xs.isEmpty then "-" else ",".intercalate (xs.map toString)
 
@@ -157,7 +158,7 @@ def nodeCount : Nat := realTable.length
 
 def randomBuys (seed : Nat) : Nat × List Nat := Id.run do
   let mut s := lcg seed
-  let enh := if high s % 3 = 0 then high s / 3 % 154 else high s / 3 % 25
+  let enh := if high s % 3 = 0 then high s / 3 % 186 else high s / 3 % 25
   s := lcg s
   let len := 1 + high s % 80
   let mode := high s / 80 % 3
@@ -175,9 +176,9 @@ def randomBuys (seed : Nat) : Nat × List Nat := Id.run do
 
 def skilltreeCases : List (Nat × List Nat) :=
   let all := List.range nodeCount
-  [(154, all), (151, all), (150, all), (151, all.reverse), (20, [31, 34, 36]), (20, [31, 32, 36]),
+  [(186, all), (183, all), (182, all), (183, all.reverse), (20, [31, 34, 36]), (20, [31, 32, 36]),
    (20, [31, 36, 31, 36]), (6, [25, 26, 27, 28, 29, 30]), (0, [0]), (1, [0, 0, 1]),
-   (151, all ++ all)] ++
+   (183, all ++ all)] ++
   all.map (fun n => (100, [n])) ++ all.map (fun n => (0, [n])) ++
   (List.range 300).map randomBuys
 

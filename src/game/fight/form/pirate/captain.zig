@@ -281,8 +281,7 @@ fn lit(
 
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: borrowed sounds, until the captain's own are picked (pirate-sounds)
-pub const sounds: Sounds = .{ .swing = .swing, .hit = .clank };
+pub const sounds: Sounds = .{ .swing = .captain_swing_1, .hit = .captain_stab_1 };
 pub const hit_sprays = Spray.none;
 
 pub const Pose = fight_form_pirate_gun.Pose;

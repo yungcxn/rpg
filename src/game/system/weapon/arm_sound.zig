@@ -35,10 +35,15 @@ pub fn play_tuned(sounds: *Sounds, comptime name: []const u8, level: usize) void
 
 /// a sound from where it is, px: fainter the farther off, to its side
 pub fn heard(scene: Scene, sound: recipe.Id, at: [2]f32, off: i8) void {
+    heard_at(scene, sound, at, off, set_gain);
+}
+
+/// the same for a set that stands at a gain of its own
+pub fn heard_at(scene: Scene, sound: recipe.Id, at: [2]f32, off: i8, own: u8) void {
     const from = fixed.from_floats(at);
     const away = vecmath.len(fixed.to_float(from - scene.player.feet_middle()));
     const near = @as(u16, audio_sfx.gain_of(away));
-    const gain: u8 = @intCast(near * set_gain / Mixer.full);
+    const gain: u8 = @intCast(near * own / Mixer.full);
     if (gain > 0) scene.play_pitched(sound, from[0], gain, off);
 }
 

@@ -410,7 +410,7 @@ test "staff: every tick of every move, facing and level within its sprites" {
         var game: Game = Game.init();
         game.mobs.n = 0;
         game.skilltree.arms_undrawn = true;
-        game.skilltree.arms.set(.staff, @intCast(level + 1));
+        game.skilltree.put_arm_level(.staff, @intCast(level + 1));
         game.player.form = .cyborg;
         game.player.arms.held = .staff;
         game.player.dir = dir;

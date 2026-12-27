@@ -18,7 +18,7 @@ fn armed(level: u2, kind: entity_mob.Kind, px: i32) Game {
     var game: Game = .init();
     game.player.form = .cyborg;
     game.skilltree.arms_undrawn = true;
-    game.skilltree.arms.set(.fangs, level);
+    game.skilltree.put_arm_level(.fangs, level);
     game.player.arms.held = .fangs;
     const at = test_util.ground_run(&game, .{ .surface = .grass }, 12);
     test_util.feet_at(&game, at);

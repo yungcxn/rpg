@@ -14,9 +14,19 @@ pub const Tool = enum(u3) {
 };
 
 pub const Track = enum(u5) {
-    cannon,
-    punch,
+    chassis,
     saber,
+    buster,
+    punch,
+    staff,
+    fangs,
+    iron,
+    wheel,
+    umbrella,
+    thrower,
+    pipe,
+    drill,
+    fork,
     scariness,
     claws,
     night,
@@ -34,8 +44,20 @@ pub const Track = enum(u5) {
     drain,
 };
 
-/// beast: the werewolf's weapon the node levels, found (Skilltree.zig beast)
-pub const Needs = union(enum) { none, any_form, tool: Tool, beast };
+/// the track of the body that carries a weapon's levels: none of them is above the body's own
+/// (kb/design/forms.txt the level rule); null: a body itself, or no weapon
+pub fn body_of(track: Track) ?Track {
+    return switch (track) {
+        .saber, .buster, .punch, .staff, .fangs, .iron => .chassis,
+        .wheel, .umbrella, .thrower, .pipe, .drill, .fork => .chassis,
+        .drain, .swarm, .vein, .shadow, .forge => .coat,
+        .claws, .night, .jaw, .tree, .bone, .howl, .ring => .scariness,
+        .chassis, .coat, .scariness, .eyes => null,
+    };
+}
+
+/// found: the weapon the node levels is found (Skilltree.zig weapon_found)
+pub const Needs = union(enum) { none, any_form, tool: Tool, found };
 
 const Unlock = union(enum) {
     rule,
@@ -90,17 +112,35 @@ pub const Id = enum(u8) {
     hands_tip,
     change_fast,
     change_kept,
-    cannon_2,
-    cannon_3,
-    cannon_4,
-    cannon_5,
-    punch_2,
-    punch_3,
-    punch_4,
-    punch_5,
+    chassis_2,
+    chassis_3,
     saber_2,
     saber_3,
+    buster_2,
+    buster_3,
+    punch_2,
+    punch_3,
+    staff_2,
+    staff_3,
+    fangs_2,
+    fangs_3,
+    iron_2,
+    iron_3,
+    wheel_2,
+    wheel_3,
+    umbrella_2,
+    umbrella_3,
+    thrower_2,
+    thrower_3,
+    pipe_2,
+    pipe_3,
+    drill_2,
+    drill_3,
+    fork_2,
+    fork_3,
     red_eyes,
+    coat_2,
+    coat_3,
     vampire_drain,
     drain_3,
     swarm_2,
@@ -111,8 +151,6 @@ pub const Id = enum(u8) {
     shadow_3,
     forge_2,
     forge_3,
-    coat_2,
-    coat_3,
     scariness_2,
     scariness_3,
     claws_2,
@@ -141,9 +179,19 @@ pub const Info = struct {
 };
 
 pub const base_level = std.enums.EnumArray(Track, u3).init(.{
-    .cannon = 1,
-    .punch = 1,
+    .chassis = 1,
     .saber = 1,
+    .buster = 1,
+    .punch = 1,
+    .staff = 1,
+    .fangs = 1,
+    .iron = 1,
+    .wheel = 1,
+    .umbrella = 1,
+    .thrower = 1,
+    .pipe = 1,
+    .drill = 1,
+    .fork = 1,
     .scariness = 1,
     .claws = 1,
     .night = 1,
@@ -194,6 +242,7 @@ fn trunk(branch: Branch, root: Id, a1: Id, b1: Id) [6]Info {
 }
 
 pub const table = blk: {
+    @setEvalBranchQuota(4000);
     var by_node: std.enums.EnumArray(Id, Info) = .initUndefined();
     by_node.set(.blade_root, .{ .branch = .blade, .cost = 1 });
     for (std.enums.values(Id)) |node| if (twig_info(node)) |one| by_node.set(node, one);
@@ -216,18 +265,29 @@ pub const table = blk: {
         .needs = .any_form,
     });
 
-    const punch: Needs = .{ .tool = .overdrive_punch };
+    by_node.set(.chassis_2, level(.chassis, 2, .cyborg, null, 1, .none));
+    by_node.set(.chassis_3, level(.chassis, 3, .cyborg, .chassis_2, 3, .none));
     const saber: Needs = .{ .tool = .beam_saber };
-    by_node.set(.cannon_2, level(.cannon, 2, .cyborg, null, 1, .none));
-    by_node.set(.cannon_3, level(.cannon, 3, .cyborg, .cannon_2, 2, .none));
-    by_node.set(.cannon_4, level(.cannon, 4, .cyborg, .cannon_3, 2, .none));
-    by_node.set(.cannon_5, level(.cannon, 5, .cyborg, .cannon_4, 3, .none));
-    by_node.set(.punch_2, level(.punch, 2, .cyborg, null, 1, punch));
-    by_node.set(.punch_3, level(.punch, 3, .cyborg, .punch_2, 2, punch));
-    by_node.set(.punch_4, level(.punch, 4, .cyborg, .punch_3, 2, punch));
-    by_node.set(.punch_5, level(.punch, 5, .cyborg, .punch_4, 3, punch));
-    by_node.set(.saber_2, level(.saber, 2, .cyborg, null, 1, saber));
-    by_node.set(.saber_3, level(.saber, 3, .cyborg, .saber_2, 3, saber));
+    const punch: Needs = .{ .tool = .overdrive_punch };
+    const arms = [_]struct { Track, [2]Id, Needs }{
+        .{ .saber, .{ .saber_2, .saber_3 }, saber },
+        .{ .buster, .{ .buster_2, .buster_3 }, .none },
+        .{ .punch, .{ .punch_2, .punch_3 }, punch },
+        .{ .staff, .{ .staff_2, .staff_3 }, .found },
+        .{ .fangs, .{ .fangs_2, .fangs_3 }, .found },
+        .{ .iron, .{ .iron_2, .iron_3 }, .found },
+        .{ .wheel, .{ .wheel_2, .wheel_3 }, .found },
+        .{ .umbrella, .{ .umbrella_2, .umbrella_3 }, .found },
+        .{ .thrower, .{ .thrower_2, .thrower_3 }, .found },
+        .{ .pipe, .{ .pipe_2, .pipe_3 }, .found },
+        .{ .drill, .{ .drill_2, .drill_3 }, .found },
+        .{ .fork, .{ .fork_2, .fork_3 }, .found },
+    };
+    for (arms) |arm| {
+        const track, const ids, const needs = arm;
+        by_node.set(ids[0], level(track, 2, .cyborg, null, 1, needs));
+        by_node.set(ids[1], level(track, 3, .cyborg, ids[0], 3, needs));
+    }
 
     by_node.set(.red_eyes, level(.eyes, 1, .vampire, null, 1, .none));
     by_node.set(.coat_2, level(.coat, 2, .vampire, null, 1, .none));
@@ -258,8 +318,8 @@ pub const table = blk: {
     };
     for (beast) |weapon| {
         const track, const ids = weapon;
-        by_node.set(ids[0], level(track, 2, .wolf, null, 1, .beast));
-        by_node.set(ids[1], level(track, 3, .wolf, ids[0], 3, .beast));
+        by_node.set(ids[0], level(track, 2, .wolf, null, 1, .found));
+        by_node.set(ids[1], level(track, 3, .wolf, ids[0], 3, .found));
     }
     break :blk by_node;
 };
@@ -269,6 +329,26 @@ pub fn info(node: Id) Info {
     return table.getPtrConst(node).*;
 }
 
+/// the node that brings his body the level `node` gives a weapon, null: it needs none
+pub fn body_node(node: Id) ?Id {
+    return body_nodes.getPtrConst(node).*;
+}
+
+const body_nodes = blk: {
+    @setEvalBranchQuota(100_000);
+    var out: std.enums.EnumArray(Id, ?Id) = .initFill(null);
+    for (std.enums.values(Id)) |node| switch (table.get(node).unlocks) {
+        .level => |unlock| if (body_of(unlock.track)) |body| {
+            out.set(node, for (std.enums.values(Id)) |other| switch (table.get(other).unlocks) {
+                .level => |its| if (its.track == body and its.at == unlock.at) break other,
+                .rule, .class_rule, .class_art => {},
+            } else @compileError(@tagName(node) ++ ": no body of that level"));
+        },
+        .rule, .class_rule, .class_art => {},
+    };
+    break :blk out;
+};
+
 pub const total_cost = blk: {
     var sum: u32 = 0;
     for (std.enums.values(Id)) |node| sum += table.get(node).cost;
@@ -276,6 +356,7 @@ pub const total_cost = blk: {
 };
 
 comptime {
+    @setEvalBranchQuota(4000);
     for (std.enums.values(Id)) |node| {
         const about = table.get(node);
         for ([_]?Id{ about.parent, about.alt }) |link| {
@@ -291,6 +372,11 @@ comptime {
         switch (about.unlocks) {
             .level => |unlock| {
                 if (unlock.at <= base_level.get(unlock.track)) @compileError("level at base");
+                const needed = body_node(node) orelse continue;
+                if (@backingInt(needed) >= @backingInt(node)) @compileError("body after weapon");
+                if (table.get(needed).branch != about.branch) {
+                    @compileError("body in another branch");
+                }
             },
             .rule, .class_rule, .class_art => {},
         }

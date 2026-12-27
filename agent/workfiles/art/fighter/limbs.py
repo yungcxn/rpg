@@ -167,4 +167,5 @@ def b_big(level):
 def pip():
     for _ in range(7): yield
     keys.stage(1)
+import legs; legs.grow(Fighter)
 SCENES = dict(look=look, a_light=a_light, a_heavy=a_heavy, b_light=b_light, b_heavy=b_heavy, a_fight=a_fight, b_fight=b_fight, a_big=a_big, b_big=b_big); LEVELS = dict(a_big=(2,), b_big=(2,), a_fight=(3,), b_fight=(3,))

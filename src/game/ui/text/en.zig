@@ -392,45 +392,109 @@ pub const strings: Strings = .{
             .name = "Kept form",
             .about = "The shared bar refills in 90 s.",
         },
-        .cannon_2 = .{
-            .name = "Cannon 2 of 5",
-            .about = "A bright core and a wider shot.",
+        .chassis_2 = .{
+            .name = "Chassis 2 of 3",
+            .about = "One exhaust, a hotter furnace: three rockets.",
         },
-        .cannon_3 = .{
-            .name = "Cannon 3 of 5",
-            .about = "Sparks along the arm, pierces one machine.",
-        },
-        .cannon_4 = .{
-            .name = "Cannon 4 of 5",
-            .about = "A halo, a recoil step and a split shot.",
-        },
-        .cannon_5 = .{
-            .name = "Cannon 5 of 5",
-            .about = "The sprite flares, a beam crosses the view.",
-        },
-        .punch_2 = .{
-            .name = "Punch 2 of 5",
-            .about = "A fist glow and a stronger shove.",
-        },
-        .punch_3 = .{
-            .name = "Punch 3 of 5",
-            .about = "Lightning, a short dash, breaks tier 2 rock.",
-        },
-        .punch_4 = .{
-            .name = "Punch 4 of 5",
-            .about = "A shock ring staggers all within 40 px.",
-        },
-        .punch_5 = .{
-            .name = "Punch 5 of 5",
-            .about = "A white arm, a big burst, breaks tier 3 rock.",
+        .chassis_3 = .{
+            .name = "Chassis 3 of 3",
+            .about = "Two exhausts, fire in the chest: five rockets.",
         },
         .saber_2 = .{
             .name = "Saber 2 of 3",
-            .about = "More curved, a longer smear, a new color.",
+            .about = "Blue to red: more bites, splinters off the blade.",
         },
         .saber_3 = .{
             .name = "Saber 3 of 3",
-            .about = "Fully curved, an extreme smear, a wave.",
+            .about = "Green, the widest: a last blow hammered down.",
+        },
+        .buster_2 = .{
+            .name = "Buster 2 of 3",
+            .about = "Three stages of charge, two rings to throw.",
+        },
+        .buster_3 = .{
+            .name = "Buster 3 of 3",
+            .about = "All five stages of charge, three rings.",
+        },
+        .punch_2 = .{
+            .name = "Punch 2 of 3",
+            .about = "Three stages of charge, two seconds of breath.",
+        },
+        .punch_3 = .{
+            .name = "Punch 3 of 3",
+            .about = "All five stages, three seconds of breath.",
+        },
+        .staff_2 = .{
+            .name = "Staff 2 of 3",
+            .about = "Four leaps before the slam, a tip that burns.",
+        },
+        .staff_3 = .{
+            .name = "Staff 3 of 3",
+            .about = "Five leaps, and the fire jumps to a second foe.",
+        },
+        .fangs_2 = .{
+            .name = "Fangs 2 of 3",
+            .about = "Swing a towed enemy into others to string them.",
+        },
+        .fangs_3 = .{
+            .name = "Fangs 3 of 3",
+            .about = "Two fangs, two enemies, clapped together.",
+        },
+        .iron_2 = .{
+            .name = "Hot iron 2 of 3",
+            .about = "The core glows two steps hot.",
+        },
+        .iron_3 = .{
+            .name = "Hot iron 3 of 3",
+            .about = "The core glows three steps hot, up to white.",
+        },
+        .wheel_2 = .{
+            .name = "Wheel 2 of 3",
+            .about = "Goes through two enemies a call, drags two.",
+        },
+        .wheel_3 = .{
+            .name = "Wheel 3 of 3",
+            .about = "Splits behind each enemy and claps shut.",
+        },
+        .umbrella_2 = .{
+            .name = "Umbrella 2 of 3",
+            .about = "Longer stabs, holds three drops.",
+        },
+        .umbrella_3 = .{
+            .name = "Umbrella 3 of 3",
+            .about = "The longest stabs, five drops melt into one.",
+        },
+        .thrower_2 = .{
+            .name = "Thrower 2 of 3",
+            .about = "A tower of three, the third blow throws on.",
+        },
+        .thrower_3 = .{
+            .name = "Thrower 3 of 3",
+            .about = "A tower of four, two enemies thrown at once.",
+        },
+        .pipe_2 = .{
+            .name = "Glass pipe 2 of 3",
+            .about = "A longer whip, the bubble rolls enemies along.",
+        },
+        .pipe_3 = .{
+            .name = "Glass pipe 3 of 3",
+            .about = "Three bubbles, each struck into the last.",
+        },
+        .drill_2 = .{
+            .name = "Drill 2 of 3",
+            .about = "The last thrust flies, two stacks of spin.",
+        },
+        .drill_3 = .{
+            .name = "Drill 3 of 3",
+            .about = "Flies further and leaves a cutting blade.",
+        },
+        .fork_2 = .{
+            .name = "Tuning fork 2 of 3",
+            .about = "Torn plates hang, the next blow bats them on.",
+        },
+        .fork_3 = .{
+            .name = "Tuning fork 3 of 3",
+            .about = "The string runs through a whole row of enemies.",
         },
         .red_eyes = .{
             .name = "Red eyes",

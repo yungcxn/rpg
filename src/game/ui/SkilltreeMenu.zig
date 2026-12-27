@@ -29,8 +29,8 @@ const cursor_glide = 2;
 const settled = 0.05;
 
 // dark: a form's branch before its ring is found (no name, no buds); no_tool: a found thing
-// it needs (a tool, or any ring) is missing
-pub const Status = enum { owned, dark, locked, no_tool, too_dear, buyable };
+// it needs (a tool, or any ring) is missing; small_body: his body has not that level yet
+pub const Status = enum { owned, dark, locked, no_tool, small_body, too_dear, buyable };
 
 pub const Anim = struct { node: node.Id, t: u16 = 0 };
 
@@ -69,14 +69,19 @@ pub fn status(skilltree: *const Skilltree, node_id: node.Id) Status {
     switch (buy) {
         .owned => return .owned,
         .locked => return .locked,
-        .too_dear, .bought => {},
+        .small_body, .too_dear, .bought => {},
     }
     switch (about.needs) {
         .tool => |tool| if (!skilltree.tools.contains(tool)) return .no_tool,
-        .beast => if (!skilltree.beast_found(node_id)) return .no_tool,
+        .found => if (!skilltree.weapon_found(node_id)) return .no_tool,
         .none, .any_form => {},
     }
-    return if (buy == .too_dear) .too_dear else .buyable;
+    return switch (buy) {
+        .small_body => .small_body,
+        .too_dear => .too_dear,
+        .bought => .buyable,
+        .owned, .locked => unreachable,
+    };
 }
 
 pub fn open(self: *Menu) void {
@@ -148,7 +153,7 @@ pub fn step(self: *Menu, skilltree: *Skilltree, input: Input) Events {
     const state = status(skilltree, self.selected);
     switch (state) {
         .owned => {},
-        .dark, .locked, .no_tool, .too_dear => if (input.confirm_edge) {
+        .dark, .locked, .no_tool, .small_body, .too_dear => if (input.confirm_edge) {
             self.note = state;
             self.note_t = 0;
             events.refused = true;
@@ -370,7 +375,8 @@ test "a form's branch stays dark until its ring is owned; any ring opens the for
     try t.expectEqual(Status.no_tool, status(&skilltree, .change_fast));
     try t.expectEqual(Status.buyable, status(&skilltree, .blade_root));
     skilltree.owned_forms.insert(.wolf);
-    try t.expectEqual(Status.buyable, status(&skilltree, .claws_2));
+    try t.expectEqual(Status.buyable, status(&skilltree, .scariness_2));
+    try t.expectEqual(Status.small_body, status(&skilltree, .claws_2));
     try t.expectEqual(Status.dark, status(&skilltree, .red_eyes));
     try t.expect(status(&skilltree, .change_fast) != .no_tool);
     var menu: Menu = .{ .selected = .red_eyes };
@@ -389,7 +395,7 @@ test "refusals name what is missing, once per press, for every node and state" {
         var menu: Menu = .{ .selected = node_id };
         const state = status(&skilltree, node_id);
         const events = menu.step(&skilltree, .{ .confirm = true, .confirm_edge = true });
-        try t.expect(state == .locked or state == .too_dear);
+        try t.expect(state == .locked or state == .small_body or state == .too_dear);
         try t.expect(events.refused);
         try t.expectEqual(@as(?Status, state), menu.note);
         const held = menu.step(&skilltree, .{ .confirm = true });
@@ -424,10 +430,12 @@ test "status: every node in every reachable state of its chain" {
     poor.owned_forms.insert(.cyborg);
     try t.expectEqual(Status.no_tool, status(&poor, .punch_2));
     poor.tools.insert(.overdrive_punch);
+    try t.expectEqual(Status.small_body, status(&poor, .punch_2));
+    poor.owned.insert(.chassis_2);
     try t.expectEqual(Status.buyable, status(&poor, .punch_2));
 }
 
-test "a vampire set's level 2 needs its tool, its level 3 its level 2, and up steps the cane" {
+test "a vampire set's level 2 needs its tool, its level 3 its level 2, both his coat" {
     const t = std.testing;
     const Set = struct { node.Track, ?node.Tool, node.Id, node.Id };
     for ([_]Set{
@@ -448,9 +456,15 @@ test "a vampire set's level 2 needs its tool, its level 3 its level 2, and up st
             try t.expectEqual(@as(u3, 1), skilltree.level(track));
             skilltree.tools = .initOne(needed);
         }
+        try t.expectEqual(Status.small_body, status(&skilltree, second));
+        hold_to_buy(&skilltree, second);
+        try t.expectEqual(@as(u16, 5), skilltree.enhancers);
+        skilltree.owned.insert(.coat_2);
         try t.expectEqual(Status.locked, status(&skilltree, third));
         for ([_]node.Id{ third, second }) |node_id| hold_to_buy(&skilltree, node_id);
         try t.expectEqual(@as(u3, 2), skilltree.level(track));
+        try t.expectEqual(Status.small_body, status(&skilltree, third));
+        skilltree.owned.insert(.coat_3);
         hold_to_buy(&skilltree, third);
         try t.expectEqual(@as(u3, 3), skilltree.level(track));
         try t.expectEqual(@as(u16, 0), skilltree.enhancers);
@@ -471,6 +485,9 @@ test "the werewolf: a node of a weapon he has not found stays shut, each weapon 
         hold_to_buy(&skilltree, second);
         try t.expectEqual(@as(u16, 4), skilltree.enhancers);
         skilltree.beast.set(set, 1);
+        try t.expectEqual(Status.small_body, status(&skilltree, second));
+        skilltree.owned.insert(.scariness_2);
+        skilltree.owned.insert(.scariness_3);
         for ([_]node.Id{ third, second, third }) |node_id| hold_to_buy(&skilltree, node_id);
         try t.expectEqual(@as(u16, 0), skilltree.enhancers);
         for (sets) |other| {
@@ -492,8 +509,8 @@ test "the view glides to the cursor's node without a snap and settles" {
     menu.open();
     menu.rise_t = open_ticks;
     menu.focus = spot_of(.blade_root);
-    menu.selected = .cannon_5;
-    const goal = spot_of(.cannon_5);
+    menu.selected = .fork_3;
+    const goal = spot_of(.fork_3);
     var last = std.math.inf(f32);
     var biggest_step: f32 = 0;
     var before = menu.focus;

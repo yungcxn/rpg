@@ -236,8 +236,6 @@ const Kept = enum {
     pigeon_file,
     pigeon_jam,
     cyborg_dash,
-    cyborg_servo,
-    cyborg_land,
     moon_clink,
     mist_hiss,
     fallow_reap,
@@ -628,8 +626,12 @@ const worded = .{
     @import("recipe/form/cyborg/drill.zig"),
     @import("recipe/form/cyborg/saber.zig"),
     @import("recipe/form/cyborg/change.zig"),
+    @import("recipe/form/cyborg/flue.zig"),
     @import("recipe/form/pirate/gun.zig"),
     @import("recipe/form/pirate/anchor.zig"),
+    @import("recipe/form/pirate/cutlass.zig"),
+    @import("recipe/form/pirate/ship.zig"),
+    @import("recipe/form/pirate/captain.zig"),
 };
 
 /// every sound: the kept ones, then each arm's and each flesh mob's own, the worded ones last
@@ -742,3 +744,17 @@ pub const widths = blk: {
     for (std.enums.values(Id), &out) |sound, *width| width.* = sounds.get(sound).width();
     break :blk out;
 };
+
+test {
+    _ = @import("recipe/form/pirate/captain.zig");
+    _ = @import("recipe/form/pirate/cutlass.zig");
+    _ = @import("recipe/form/pirate/ship.zig");
+}
+
+test "every recipe file's tests are compiled" {
+    const dev_test_reach = @import("engine:dev/test_reach.zig");
+    // what stands beside it is the game's
+    try dev_test_reach.check(@import("builtin").test_functions, "src/game/audio", &.{
+        "Kit.zig", "sfx.zig", "test_mix.zig",
+    });
+}

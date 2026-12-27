@@ -1,7 +1,7 @@
 # arm_a.py: set a, a turn looser. every blow that lands frees a turn of the cloth; heavy strikes with what is free; held light binds it again; held heavy lets it all off and it drags him
 from arm_moves import *
-WALK = {L: bp(L, Pose(far=(11, -8))) for L in (1, 2, 3)}
-RUN = {L: bp(L, Pose(sink=1, lean=.25, far=(11, -10)), {1: None, 2: (-17, -9), 3: (-23, -7)}[L], curl=40) for L in (1, 2, 3)}
+WALK = {L: bp(L, Pose(far=(14, -6), hands=('fist', 'low'), elbow=(1, -1))) for L in (1, 2, 3)}
+RUN = {L: bp(L, Pose(sink=1, lean=.25, far=(13, -5), hands=('fist', 'low'), elbow=(1, -1)), {1: None, 2: (-17, -9), 3: (-23, -7)}[L], curl=40) for L in (1, 2, 3)}
 def tug(me):                                         # it pulls at him: he is jerked back, takes hold of it, it gives in
     L = me.level; yield from me.play(Key(bp(L, Pose(sink=2, lean=-.4, feet=((-9, 0), (5, 0))), (-24, -13), far=(9, -14), spread=1.3, curl=10), 3, -5, 'snap'), Key(bp(L, Pose(sink=2, lean=-.3, feet=((-9, 0), (5, 0))), (-23, -15), far=(9, -12), spread=1.3, curl=20), 4), Key(bp(L, Pose(sink=3, lean=.2, feet=((-8, 0), (6, 0))), AT[L], hold=True), 6, 3), Key(bp(L, Pose(sink=3, lean=.25, feet=((-8, 0), (6, 0))), AT[L], hold=True), 5)); yield from me.settle(6)
 def loosen(me, n=1):

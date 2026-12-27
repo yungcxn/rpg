@@ -105,6 +105,7 @@ pub fn build(b: *std.Build) void {
         twin(b, on_demand.shot, optimize),
         twin(b, on_demand.page, optimize),
         twin(b, runner, optimize),
+        twin(b, recipes, optimize),
     };
     // one part's tests in seconds, while it is built: -Donly="iron: "
     const only = b.option([]const u8, "only", "the names test-only runs");
@@ -779,6 +780,8 @@ fn recipes_module(b: *std.Build, engine: tools_engine.Table) *std.Build.Module {
             engine.get("audio/made/Gorge.zig"),
             engine.get("audio/made/matter.zig"),
             engine.get("audio/made/machine.zig"),
+            engine.get("audio/made/machine/Maker.zig"),
+            engine.get("dev/test_reach.zig"),
         },
     });
 }
