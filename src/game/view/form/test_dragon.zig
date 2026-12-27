@@ -17,7 +17,7 @@ fn overlaid(frame: *const Tables.Frame, share: f32, base: dragon_pack.Coat) usiz
     var room: Sorted.Buffers(stars.max_sprites + 1, 1) = .{};
     var sorted = room.sorted();
     var pairs: [dragon_pack.most_pairs]dragon_pack.Pair = undefined;
-    var fields: stars.Fields = .{};
+    var fields: stars.Fields = undefined;
     fields.draw(frame, share, 7);
     const place: stars.Place = .{ .feet = .{ 0, 0 }, .lift = 0, .flip = false, .key = 0 };
     stars.add(&sorted, dragon_pack.pairs(frame, &pairs), &fields, base, place);

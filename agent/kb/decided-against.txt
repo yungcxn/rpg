@@ -240,3 +240,6 @@ where the forms' skills grow (page forms-tree, the user 2026-12-27: "for now A",
 cyborg's body sounds (page cyborg-body-sounds, the user 2026-12-27 took the flue): the ram (oil
   under pressure, a truck's brake let go), the big engine (a stroke of a ship's engine a breath, a
   hum at rest), the hull (riveted plates that groan and let go).
+fighter's hats and outfits (pages fighter-body, fighter-fits, the user 2026-12-27 took hat a and The
+  Mane): the great knot, the wide hat, the hood; wide trousers, one sleeve, the blanket, the coat on
+  his shoulders, old iron (drawn in workfiles/art/fighter/walker.py and fits.py); a lifted head.

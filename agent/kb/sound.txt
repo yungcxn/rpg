@@ -274,8 +274,8 @@ machine/Line.zig and LayerSpec.zig, a set a file in recipe/form/cyborg; the page
   recipe (machine/Maker.zig, sounds_with); its size comes from its numbers, no semitones a level.
   A port is proven by the page's own renderer writing raw samples (no mixer): bit for bit equal, so
   the order of random draws is part of the sound (scratch/pirate/sound/wired/ref).
-- one gain a weapon where a picked set stands over its neighbours (12-27): captain and ship 0.46,
-  cutlass 0.52, the arms' own 0.65; the shares inside a set are never touched.
+- one gain a weapon where a picked set stands over its neighbours (12-27): captain, ship and himself
+  0.46, cutlass 0.52, the arms' own 0.65; the shares inside a set are never touched.
 - why, measured over 13 weapons (r9/judge.py): 7 % of the energy over 2 khz where what they replaced
   had 21; every sound we ever made is mono (side 0.00); saber and rockets fell 0.3 to 0.5 octaves
   within a sound; hits 8.2 db apart, the liked ones 9.4. The cause was our own rules: "middle at 450

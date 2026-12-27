@@ -10,6 +10,7 @@ round 3, the order (the user 12-27, words in taste/forms.txt): this wins over ro
 1. the body alone (sub fighter-body-walk): 25 to 26 high, a bigger hat, arms short and close to him
    (never the long spread arms), standing, walking, running, four sides, three levels, sets to pick
    from. No weapon on that page. Rounds until he says yes.
+   Done (12-27): hat a, The Mane, head not lifted: fits.py figure('d', ..), picks/fighter-mane-*.
 2. then all weapons on one page (sub fighter-weapons-all): the seven old styles that stay, the six
    new base ideas ("okay"), every old verdict and the new one worked in. Each weapon: a rule thought
    through first (when to press, what is risked, small and big foe, the held press, what a level

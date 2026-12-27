@@ -6,6 +6,7 @@
 import importlib, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import *
+UNSEEN = ('dash', 'land', 'hop')                       # drawn before his dash went under water: no row in the game
 FACINGS = ('down', 'up', 'right'); CELL, X0, Y0 = 64, 32, 56; GAME = os.path.join(ROOT, 'agent/scratch/pirate/game')
 class Frame:
     """pose: a Pose (right; up and down while his arms are simple) or a Front (down, up). ticks: 60 a second, a strip's frame is 2.
@@ -45,7 +46,7 @@ def export(hatname):
     m = load(hatname); os.makedirs(GAME, exist_ok=True); bad, seen_, n_marks = [], set(), []; tiles = 0
     for level in (1, 2, 3):
         marks = []
-        rows_ = [(n, f, fr) for f_ in (m.moves,) for n in m.NAMES for f in FACINGS for fr in [f_(n, f, level)]]; wide = max(len(fr) for _, _, fr in rows_); im = Image.new('RGBA', (wide * CELL, len(rows_) * CELL)); p = im.load()
+        rows_ = [(n, f, fr) for f_ in (m.moves,) for n in m.NAMES if n not in UNSEEN for f in FACINGS for fr in [f_(n, f, level)]]; wide = max(len(fr) for _, _, fr in rows_); im = Image.new('RGBA', (wide * CELL, len(rows_) * CELL)); p = im.load()
         for r, (n, f, fr) in enumerate(rows_):
             for i, k in enumerate(fr):
                 px = body_cell(f, level, hatname, k.pose); key = frozenset(px.items())
@@ -57,7 +58,7 @@ def export(hatname):
                 marks.append(f'{n} {f} {i} ticks {k.ticks} hand {say(a)} {num(k.ang)}{" behind" if k.behind else ""}{f" long {k.long}" if k.long != 100 else ""} off {say(b)} {num(k.ang2)}{" behind" if k.behind2 else ""}{f" long {k.long2}" if k.long2 != 100 else ""}' + (f' hit {k.hit}' if k.hit else ''))
         im, more = own_deeds(im, hatname, level); marks += more; swap_, more = bow(hatname, level); all_ = Image.new('RGBA', (max(im.width, swap_.width), im.height + swap_.height)); all_.paste(im, (0, 0)); all_.paste(swap_, (0, im.height)); im = all_; marks += more
         im.save(f'{GAME}/{hatname}_{level}.png'); open(f'{GAME}/{hatname}_{level}_marks.txt', 'w').write('\n'.join(marks) + '\n'); n_marks.append(len(marks))
-    print(hatname, len(m.NAMES), 'moves', max(n_marks), 'frames a level,', len(seen_), 'bodies', tiles, 'tiles'); print('\n'.join(bad[:20]) or 'all inside their cells'); return not bad
+    print(hatname, len({n for n, _, _ in rows_}), 'moves', max(n_marks), 'frames a level,', len(seen_), 'bodies', tiles, 'tiles'); print('\n'.join(bad[:20]) or 'all inside their cells'); return not bad
 def shown(m, hatname, f, level, k):                 # a frame with what he holds, his fist over it
     out_ = {}; body_ = body_cell(f, level, hatname, k.pose); hs = hands(f, level, k.pose); front_ = []
     for h, ang, long, behind, held in zip(hs, (k.ang, k.ang2), (k.long, k.long2), (k.behind, k.behind2), (m.held(level), m.off(level))):

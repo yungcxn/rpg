@@ -52,7 +52,7 @@ pub fn add(
         sorted.add_keyed(view_form_wolf.by_night(drawn, hour), feet_key);
     }
     if (night <= 0 or night >= 1) return;
-    var fields: stars.Fields = .{};
+    var fields: stars.Fields = undefined;
     fields.draw(frame, night, game.tick);
     stars.add(sorted, pairs, &fields, coat, .{
         .feet = feet,

@@ -635,17 +635,33 @@
           "title": "fighter: page: only his body and how he walks, sets to pick from, four sides",
           "state": "review",
           "notes": [
-            "four sets a b c d: hat, clothes, walk; may be mixed; art/fighter/walker.py, stroll.py",
-            "25 to 27 high; no weapon on the page; my pick a; no stranger has looked yet"
+            "picked: hat a, The Mane, the head not lifted; frozen in picks/fighter-mane-*",
+            "shown once more as asked; nothing said against it when he resumes: close, trash the page"
           ],
-          "page": "2026-12-27-fighter-body"
+          "page": "2026-12-27-fighter-mane"
+        },
+        {
+          "id": "fighter-weapons-plan",
+          "title": "fighter: old styles and new ideas reconciled into one weapon list, each a rule",
+          "state": "ready",
+          "notes": [
+            "every old verdict in; plans/form-fighter.txt round 3; which weapons stay is asked once"
+          ]
+        },
+        {
+          "id": "fighter-weapons-kit",
+          "title": "fighter: poses for blows drawn on the picked body, stage and measures on it",
+          "state": "ready",
+          "notes": [
+            "on fits.py d, short close arms; a naming test before any artist starts"
+          ]
         },
         {
           "id": "fighter-weapons-all",
           "title": "fighter: page: all weapons reconciled, old styles and new ideas, a b c each",
           "state": "idea",
           "notes": [
-            "only after his yes to the body; plans/form-fighter.txt round 3, point 2",
+            "with agents (the user 12-27): an artist a weapon, form-round.txt; after plan and kit",
             "six base ideas okay; hands of the ball after the real pose; particles, detail, mechanics"
           ]
         },
@@ -1058,7 +1074,7 @@
       "id": "dragon-form",
       "title": "dragon form: a fearsome four legged dragon that ages with its levels",
       "topic": "forms",
-      "state": "ready",
+      "state": "idea",
       "at": "2026-12-24 23:09",
       "after": [],
       "notes": [
@@ -1281,7 +1297,7 @@
         {
           "id": "dragon-body",
           "title": "dragon: the picked body in game: every move, three levels, all four sides",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "export like wolf/game.py from night/going.py; the seat asked 12-27; picks/dragon-new-*",
             "the stars of dusk sit on a part of him and move with it; body_of asks for his tracks",
@@ -1820,7 +1836,7 @@
           "state": "running",
           "notes": [
             "picked 12-27: picks/pirate-morph-change.png, code art/pirate/morph_under.py under_whole",
-            "plays in scratch/pirate/self/tree, all sides, hats, night; missing: sound, tests, review"
+            "plays and sounds in scratch/pirate/self/tree, tests in; missing: film, review, gate"
           ]
         },
         {
@@ -1829,7 +1845,7 @@
           "state": "ready",
           "notes": [
             "picked 12-27: picks/pirate-morph-dash.png, code morph_under.py hat_dash; way and time stay",
-            "plays in the same copy, the weapon sinks with him; missing: sound, tests, critic"
+            "same copy, sounds and tests in; missing: critic (road up and down, anchor, flag), gate"
           ]
         },
         {
@@ -1838,7 +1854,7 @@
           "state": "ready",
           "notes": [
             "the user 12-27: \"not so often, 2 coins maybe in 10s randomly distributed\"",
-            "code morph_feet.py silver; walk, run and stand alike; sound r7/rest steps_c, one coin"
+            "built in the same copy with sound and tests, no film yet; his tread on grass too"
           ]
         },
         {
@@ -1847,7 +1863,7 @@
           "state": "ready",
           "notes": [
             "the user did not get the step: the session takes b, shown in game afterwards",
-            "code morph_sea.py hole, hole_small; sound r7/splash hole"
+            "drawing ported: scratch/pirate/self/next/Hole.zig; missing: wiring, r7/splash sounds"
           ]
         },
         {

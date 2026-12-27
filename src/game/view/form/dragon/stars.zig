@@ -35,26 +35,29 @@ const gone_at = 0.62;
 const round_from = 0.3;
 
 const rows = 128;
-const columns = 256;
-const Row = @Int(.unsigned, columns);
+const columns = 128;
 
 /// where he is white by now, px round his feet
 pub const Fields = struct {
-    white: [rows]Row = @splat(0),
-    points: [points_most]Point = undefined,
-    point_count: usize = 0,
+    // a bit a row: what `white` holds of it is told, else none of it is
+    told: u128,
+    white: [rows]u128,
+    points: [points_most]Point,
+    point_count: usize,
 
     const Point = struct { at: [2]i32, color: Color };
     const middle = columns / 2;
     const feet_row = 100;
 
-    /// `share` of the dusk is over; the stars blink by `tick`
+    /// starts anew: `share` of the dusk is over; the stars blink by `tick`
     pub fn draw(
         fields: *Fields,
         frame: *const dragon_pack.Tables.Frame,
         share: f32,
         tick: u64,
     ) void {
+        fields.told = 0;
+        fields.point_count = 0;
         const at = dragon_pack.stars_of(frame);
         const parts = [2][2]usize{
             .{ 0, dragon_pack.shut_stars },
@@ -112,17 +115,24 @@ pub const Fields = struct {
             if (half < 0 or !diamond and @abs(off) * 1.08 > reach) continue;
             const wide: i32 = @intFromFloat(@floor(half));
             const row = at[1] + y + feet_row;
-            const from = at[0] - wide + middle;
-            if (row < 0 or row >= rows or from < 0 or from + 2 * wide >= columns) continue;
-            const ones = (@as(Row, 1) << @intCast(2 * wide + 1)) - 1;
-            fields.white[@intCast(row)] |= ones << @intCast(from);
+            if (row < 0 or row >= rows) continue;
+            const from: u7 = @intCast(@max(0, at[0] - wide + middle));
+            const to: u7 = @intCast(@min(columns - 1, at[0] + wide + middle));
+            const span = (@as(u128, std.math.maxInt(u128)) >> (columns - 1 - (to - from))) << from;
+            const line: u7 = @intCast(row);
+            const known = if (fields.told >> line & 1 == 1) fields.white[line] else 0;
+            fields.white[line] = known | span;
+            fields.told |= @as(u128, 1) << line;
         }
     }
 
     pub fn is_white(fields: *const Fields, x: i32, y: i32) bool {
         const row = y + feet_row;
-        if (row < 0 or row >= rows) return false;
-        return fields.white[@intCast(row)] >> @intCast(x + middle) & 1 == 1;
+        const column = x + middle;
+        if (row < 0 or row >= rows or column < 0 or column >= columns) return false;
+        const line: u7 = @intCast(row);
+        if (fields.told >> line & 1 == 0) return false;
+        return fields.white[line] >> @intCast(column) & 1 == 1;
     }
 };
 

@@ -594,3 +594,17 @@ the fighter's weapons (2026-12-26):
 2026-12-27 rule the order: first a page of only "the body and how he walks. no weapons on that",
   until the "perfect player" is found; then one page with all weapons, "with my old feedback and
   this feedback worked in together", the old styles and the new ideas reconciled
+2026-12-27 mixed his small body, four hats (page fighter-body): "A hat but the fit is boring siggest
+  different ones, and you could lift the head a pixel the face is eaten up isnt it? the chin."
+  (hat a kept; six outfits a to f, page fighter-fits; the head a px up with a chin and a neck; his
+  walk, run and size were not named)
+2026-12-27 no the lifted head (page fighter-fits): "u lifted the head way too much tho. you couldve
+  tried 1 px its now 3" (the face was 1 px up, a thin neck of two rows made it read as 3: the neck
+  is out, the shoulders close under the jaw; judge a lift by eyes to collar, not by the face alone)
+2026-12-27 yes his body, the pick: "i think it looks still weird. use the before and not the offset
+  head but use The Mane - show me it once then we can clear and you start with the weapon reconcile
+  and new weapon rounds with agents" (hat a with the head unlifted, outfit d; picks/fighter-mane-*)
+2026-12-27 wish the cloth on his head: "put a really thin cloth at his head aswell at level 1 ... it
+  looks to naked. could be brown, second green and last red aswell" (level 1 a thin brown band with
+  a loose end, 2 the wrap and its end green, 3 red as it was; fits.py)
+2026-12-27 wish the cloth at level 1: "make level 1s light blue, show again." (the brown is out)

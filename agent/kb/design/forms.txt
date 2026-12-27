@@ -504,7 +504,9 @@ design forms: the user's decisions on the forms (morphs)
 - bodies picked (the user 2026-12-23; pictures workfiles/art/picks/<morph>-body-*, sources
   workfiles/art/<morph>/bodies/): skeleton horse the flayed (open again
   since 2026-12-25); alien all four: the skirt, the shell, the pale grey, the deep with fins;
-  fighter the red cloth; the dragon open again (above); spider the low
+  fighter The Mane under the red cloth hat (2026-12-27, picks/fighter-mane-*, 26 high, the head not
+  lifted, the cloth on his head thin light blue, then green, then red; it replaces the big body);
+  the dragon open again (above); spider the low
   hunter with many eyes (thorn and cave out, best strips in workfiles/art/spider/bodies/unpicked);
   vampire the count in the black and red coat with the duelist's hair, the night coat with it too;
   werewolf on the prowl: on all fours, half risen (levels: below); zombie stabbed in the

@@ -27,7 +27,7 @@ WEAR = dict(
        wear(('...WssrrwuuuW...', '...rrrrwsuuu....', '...rrrrwsouu....', '....rrwsouu.....', '....ssssssoo....', '....rrrwwrww....'), ('...Wssrrrs......', '...rrrrrrs......', '...rrrrrwsu.....', '....rrrwsuu.....', '....sssssoo.....', '....rrrrww......'), ('rr', 'rw', 'ss', 'rw'), ('nnk', 'kkk'), 'so', (4, 's', 'rrw', 2, 1), None, ('...WssrrrrwwW...', '...rrrrrrrww....', '...rrrrrrwww....', '....rrrrrww.....', '....ssssssoo....', '....rrrwwrww....'))),
     c=(wear(('....ybwuuwbn....', '....ybbwwbbn....', '....bbbkbbnn....', '....bbbkbbnn....', '....wwwwwwkk....', '....ybbkbbnn....'), ('....ybbbbw......', '....ybbbbn......', '....ybbbbnn.....', '....bbbbnn......', '....wwwwwk......', '....ybbbnn......'), ('yb', 'yb', 'yb', 'ou'), ('uuw', 'www'), None, (1, 'n', 'ybn', 0, 0)),
        wear(('....ybrkkrbn....', '....ybbrrbbn....', '....bbbrwbnn....', '....bbbrwbnn....', '....rrrrrrww....', '....ybbrwbnn....'), ('....ybbbrr......', '....ybbbbr......', '....ybbbbnr.....', '....bbbbnr......', '....rrrrrw......', '....ybbbbnr.....'), ('yb', 'yb', 'yb', 'yb'), ('nnk', 'kkk'), 'rw', (3, 'r', 'ybn', 1, 1)),
-       wear(('...ssnrrrrnkss..', '....bnnrrwkk....', '....bnnrrwkk....', '....nnnnrwkk....', '....ssssssoo....', '....bnnnrwkk....'), ('...ssnnnnr......', '....bnnnnrr.....', '....bnnnnkr.....', '....nnnnkr......', '....ssssso......', '....bnnnnkr.....'), ('bn', 'bn', 'nn', 'nk'), ('rrw', 'www'), 'so', (4, 's', 'bnk', 1, 2), None, ('...ssnnnnnnkss..', '....bnnnnnkk....', '....bnnnnnkk....', '....nnnnnkkk....', '....ssssssoo....', '....bnnnnnkk....'))),
+       wear(('...ssnrrrrnk....', '....bnnrrwkk....', '....bnnrrwkk....', '....nnnnrwkk....', '....ssssssoo....', '....bnnnrwkk....'), ('...ssnnnnr......', '....bnnnnrr.....', '....bnnnnkr.....', '....nnnnkr......', '....ssssso......', '....bnnnnkr.....'), ('bn', 'bn', 'nn', 'nk'), ('rrw', 'www'), 'so', (4, 's', 'bnk', 1, 2), None, ('...ssnnnnnnkk...', '....bnnnnnkk....', '....bnnnnnkk....', '....nnnnnkkk....', '....ssssssoo....', '....bnnnnnkk....'))),
     d=(wear(('....brrrrrrw....', '....yorrwubn....', '....yboouubn....', '....bbouuunn....', '....wwwwwwkk....', '....ybbbbbnn....'), ('...brrrrw.......', '....ybrrwu......', '....ybboouu.....', '....bbbouu......', '....wwwwwk......', '....ybbbnn......'), ('ou', 'ou', 'ou', 'ou'), ('bbn', 'nnn')),
        wear(('...orrrrrrrrw...', '....yrrrrwbn....', '....ybrrwbbn....', '....bbbbbbnn....', '....rrrssrww....', '....ybbbbbnn....'), ('...orrrrrw......', '....yrrrwn......', '....ybbbbnn.....', '....bbbbnn......', '....rrrrsw......', '....ybbbnn......'), ('yb', 'bn', 'rw', 'rw'), ('bbn', 'nnn'), 'rw', (1, 'n', 'ybn', 0, 0), (2, 'w', 1)),
        wear(('...orrrrrrrrw...', '....yrrrrwbn....', '....bbssbbnn....', '....bbbbbbnn....', '....ssssssoo....', '....bbbnnbnn....'), ('...orrrrrw......', '....yrrrwn......', '....ybbbbnn.....', '....bbbbnn......', '....ssssso......', '....bbbbnn......'), ('yb', 'bn', 'ss', 'rw'), ('rrw', 'www'), 'so', (2, 's', 'rrw', 2, 0), (5, 's', 2))))
@@ -79,6 +79,9 @@ def figure(st, level, view, move='idle', phase=0):
             y = -5 + bob + j; out = min(flare, j) if n_rows > 1 else 0; a, b = (-3 - out, 3 + (out if opening < 2 else -1 - j // 2)) if side else (-3 - out, 4 + out); k = sw * (j + 1) // 3
             for x in range(a, b + 1):
                 gap = (opening == 1 and x > b - 1 - j) if side else view == 'down' and (opening == 1 and abs(x - .5) < .6 + j * .6 or opening == 2 and abs(x - .5) < 2.2 + j * .4)
+                if view == 'up' and n_rows > 2:          # from behind: a slit, and the half over the lifted foot rides up, else his step is hidden
+                    up_now = go and ((ph + 3 * (x > .5)) % 6) in (3, 4, 5); gap = j >= n_rows - 2 and x in (0, 1) or up_now and j == n_rows - 1
+                    if up_now and j == n_rows - 2 and x not in (0, 1): T[x + k // 2 + sway, y] = hem; continue
                 if not gap and y < -1: T[x + (k if side else k // 2) + sway - (1 if side and go and j > 0 else 0), y] = hem if j == n_rows - 1 else lit if x == a else low if x > b - 3 else mid
     body.update(ink(T)) if False else body.update({k: 'k' for k in ink(T) if k not in T and (k not in body)}); body.update(T)
     A = []                                           # arms: shoulder, elbow, fist: short, close to him, the fist never past the hip's own width
@@ -109,7 +112,7 @@ def figure(st, level, view, move='idle', phase=0):
         elif view == 'up': F = {(x, y): f('y' if x < -3 else 'n' if x > 3 or (x == 0 and y > y0) else 'b') for x in range(-5, 7) for y in range(y0, y0 + 5)}; H = {k: f('b') if k[1] > y0 - 4 and -4 < k[0] < 5 else c for k, c in H.items()}
         else: F.update({(x, y0 + j): f(c) for j in range(4) for x, c in ((-5, 'y'), (-4, 'b'), (5, 'b'), (6, 'n'))})
     K = {(x + hx + (cx if side and k == 1 else 0), y): c for k, Q in enumerate((F, H)) for (x, y), c in Q.items()}; ends = {}
-    n_ends = {'a': (0, 1, 2), 'b': (1, 1, 2), 'c': (0, 0, 2), 'd': (0, 1, 2)}[st][level - 1]; kx, ky = (hx - 6, y0 - 2) if side else (hx + 5, y0 - 2) if view == 'down' else (hx + 1, y0 - 1); pace = 0 if not go else .55 if not run else .95; long = (4, 5, 10)[level - 1] + (st == 'd')
+    n_ends = {'a': (0, 1, 2), 'b': (1, 1, 2), 'c': (0, 0, 2), 'd': (0, 1, 2)}[st][level - 1]; kx, ky = (hx - 6, y0 - 2) if side else (hx + 5 + (st == 'd'), y0 - 2) if view == 'down' else (hx + 1, y0 - 1); pace = 0 if not go else .55 if not run else .95; long = (4, 5, 10)[level - 1] + (st == 'd')
     for j in range(n_ends):
         if side: ends.update(tail((kx, ky + j), long - 2 * j, .45 + pace * .55 if go else .35 + .25 * j, pace, t + j, 2))
         elif view == 'down': ends.update(tail((kx, ky + j), long - 1 - 3 * j, -(.62 - .5 * j if level == 3 else .35), .1 + pace * .3, t + j * 1.5, 2, flat=True))
@@ -119,7 +122,10 @@ def figure(st, level, view, move='idle', phase=0):
     if view != 'up': body = {**E, **body} if side or view == 'down' else body
     body.update({k: 'k' for k in ink(K) if k not in K and (k not in body or k[1] <= y0 + 3)}); body.update(K)
     if view == 'up' and E: body.update(E)
-    x0 = min(x for x, _ in body); return body
+    for y in range(-7, 0):                           # no grass through a hole of one or two px between his legs and hem
+        for x in range(-8, 9):
+            if (x, y) not in body and sum(k in body for k in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))) >= 3: body[x, y] = 'k'
+    return body
 if __name__ == '__main__':
     from PIL import Image; import man as kit; inv = {c: r[:3] for r, c in kit.stage.BACK.items()}; W, H, K = 36, 38, 4; cols = [(v, m, p) for v in ('down', 'right', 'up') for m, p in (('idle', 0), ('walk', 0), ('walk', 2), ('run', 3))]
     o = Image.new('RGB', (len(cols) * W, 12 * H), (136, 196, 77))
