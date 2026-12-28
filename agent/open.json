@@ -176,6 +176,15 @@
           "notes": [
             "the script that did it: agent/scratch/world/prun.py; into the build step or the gate"
           ]
+        },
+        {
+          "id": "dump-one-walk",
+          "title": "play build: F2's dump as one walk over tables, not code a type: 8 s less a build",
+          "state": "idea",
+          "notes": [
+            "the user 12-28: nothing from comptime to runtime; the dump runs on F2 and reload only: ask",
+            "engine/dump.zig: 518 KB of the release fast library's 6.6 MB of code"
+          ]
         }
       ]
     },
@@ -1800,70 +1809,6 @@
           "notes": [
             "read in the code 12-26, not seen: view/form/zombie/dug.zig never asks for water",
             "the way: view/form/pirate/Ground.zig, once pirate-wet-ground is in main"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "build-test-speed",
-      "title": "build and test time cut drastically: threads, needless steps, caching",
-      "topic": "dev-loop",
-      "state": "ready",
-      "at": "2026-12-28 12:50",
-      "after": [],
-      "notes": [
-        "the user 12-28: before any other job, in a fresh session: handoff build",
-        "not at all how fast the game runs, that is perf-refactor",
-        "his words, first numbers, order: plans/build-test.txt"
-      ],
-      "subs": [
-        {
-          "id": "speed-measure",
-          "title": "build speed: where the time goes: analysis, code, run, idle cores, built twice",
-          "state": "ready",
-          "notes": [
-            "full gate 892 s; tests 413 s one after another, 34 s over 16 processes",
-            "their build 101 s on one core even with no test named: why is the next question"
-          ]
-        },
-        {
-          "id": "speed-cut",
-          "title": "build speed: steps and builds nobody needs or that run twice go out",
-          "state": "ready",
-          "notes": [
-            "what would find fewer faults goes to the user first"
-          ]
-        },
-        {
-          "id": "speed-parallel",
-          "title": "build speed: tests and long steps spread over all cores by measured time",
-          "state": "ready",
-          "notes": [
-            "20 threads here"
-          ]
-        },
-        {
-          "id": "speed-cache",
-          "title": "build speed: what did not change is not built, baked or tested again",
-          "state": "ready",
-          "notes": [
-            "zig's own incremental mode: see README gates, not safe across runs yet"
-          ]
-        },
-        {
-          "id": "speed-one-test",
-          "title": "build speed: one named test in seconds, several names at once, cheap checks first",
-          "state": "ready",
-          "notes": [
-            "-Donly takes one name today, each a whole build of the game"
-          ]
-        },
-        {
-          "id": "speed-proof",
-          "title": "build speed: faults put in on purpose are still found; new budgets, README",
-          "state": "ready",
-          "notes": [
-            "no test is lost for time"
           ]
         }
       ]

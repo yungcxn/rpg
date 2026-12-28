@@ -714,7 +714,7 @@ fn swaps_out(self: *Player, input: Input, cancel: u32) bool {
 }
 
 // the key whose held move runs, null: none does
-fn key_held_on(self: *const Player) ?*const combat.Key {
+pub fn key_held_on(self: *const Player) ?*const combat.Key {
     const own = self.keys() orelse return null;
     const key = if (self.hold_heavy) &own.heavy else &own.light;
     return if (key.is_held(self.move)) key else null;

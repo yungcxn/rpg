@@ -85,7 +85,7 @@ pub fn row(move: Move, facing: Facing) usize {
 }
 
 /// where a frame lies on the sheet, `box_h` tiles high round the middle of its cell; w 0: none
-pub const Spot = struct { tx: u8, ty: u8, w: u8 };
+pub const Spot = extern struct { tx: u8, ty: u8, w: u8 };
 /// px in the cell: the right hand, the left, under the head, between the eyes, the lips
 pub const Marks = struct {
     hand: [2]u8,

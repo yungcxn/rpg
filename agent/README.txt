@@ -140,13 +140,24 @@ the dev start (weapons, upgrades, rings, scrolls, lantern, cards); -- --bare sta
 gates (all green before done): zig run agent/tool/gate.zig
 - the lints first (zig fmt --check, textlint, work lint, layer, style, dead): a red one ends the
   gate before any build and names what did not run. Then in parallel, each step only when its inputs
-  changed: zig build install test-quick (no check: install does the same analysis), release and hot
+  changed: zig build install test-quick (no check: install does the same analysis), release and decl
   when compiled files changed, the tests of changed agent tools, lake build only on proofs/ or
   test/vector/, px structure only on menu.png or px; then the lean vectors check, the headless
-  golden run and its replay when src, assets or tests changed.
+  golden run and its replay when src, assets or tests changed. hot (the optimized player
+  release, one core for longer than all the rest) runs beside them, in the full gate only. decl over
+  its limit beside the others is measured again alone.
+- one test while its code is worked on: zig build test-only -Donly="iron: ,saber: " runs every game
+  test with one of these parts in its name (34 s after an edit, all of it the compile; 0.5 s
+  without one) and prints its time. zig build test-walk: the walks alone, a fault with its lines.
+- the game's and the scenario tests run over every core, a process a core, the slowest first by the
+  last run's times (tool/test_pool.zig); a crash or a hang (120 s) ends one test, not the run. So
+  a slow test is split by what it loops over (kind, facing, level) instead of made smaller. A walk
+  goes through test/walk/frontier.zig, its states spread over the cores in one core's order. The
+  walks run again only when their binary's bytes change: they may read no file.
+  A test that reads files at run time: build.zig reads() names them, or a kept run is stale.
 - every step and every test, whatever changed, in the full gate, gate --gpu --full (zig build test:
-  test-quick plus test/walk.zig in four shards and the exhaustive walks optimized), run by the
-  session whenever work finishes (rules.txt every task 7). .githooks/pre-commit refuses a staged
+  test-quick plus test/walk.zig and the exhaustive walks optimized), run by the session whenever
+  work finishes (rules.txt every task 7). .githooks/pre-commit refuses a staged
   file of 50 MB or more and any hit of the fast lints (zig fmt on the staged .zig files, textlint,
   layer, style; about 2 s) with "you code wrong" and the hits; on with git config core.hooksPath
   .githooks; prepare-commit-msg adds the pending steps (pending.jsonl) as the commit's body;
@@ -156,8 +167,8 @@ gates (all green before done): zig run agent/tool/gate.zig
   walking every state calls src/engine/dev/exhaustive.zig optimized_only() and its name starts
   "exhaustive: " (kb/perf.txt gate 2026-12-07: one such test in debug was 665 s of a 13 min gate).
 - the build step is one plain full build (kb/perf.txt compile loop: analysis was the whole
-  cost; since bin-reps 2026-12-06 sema is about 3 s, a debug edit 3 s, a release fast edit
-  20 s (llvm), a map edit 3 s debug, 22 s release fast (map-native); -fincremental only
+  cost; 2026-12-28 with every form in: sema 20 s, a debug edit 21 s, a release fast edit
+  115 s (llvm on one core, its time even over the whole game); -fincremental only
   helps inside one running watcher, never across two zig build runs, so the gate has no
   incremental mode). Dev loop: zig build install -fincremental --watch --cache-dir
   .zig-cache-watch in one terminal (an edit is rebuilt in 0.2 s, a map.zig edit in 2 s, both

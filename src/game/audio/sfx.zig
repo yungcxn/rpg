@@ -434,12 +434,16 @@ test "every sound is click free by the meter, its tail into silence too, the cra
 const snr_floor_db = 21.0;
 const noise_floor_db = 20.0;
 
-test "every sound survives the codec: snr against its render above the floor" {
+// every fourth sound from the `first` on: in four tests, over four cores
+fn survives(first: usize) !void {
     const gpa = std.testing.allocator;
     var worst: f64 = std.math.inf(f64);
     @setEvalBranchQuota(10_000);
-    for (std.enums.values(recipe.Id)) |sound| {
-        const made = recipe.sounds.get(sound);
+    const sounds = std.enums.values(recipe.Id);
+    var at = first;
+    while (at < sounds.len) : (at += 4) {
+        const sound = sounds[at];
+        const made = recipe.sounds.getPtrConst(sound);
         const pcm = try gpa.alloc(i16, made.samples());
         defer gpa.free(pcm);
         const mix = try gpa.alloc(f32, pcm.len);
@@ -463,6 +467,19 @@ test "every sound survives the codec: snr against its render above the floor" {
         worst = @min(worst, snr);
     }
     try std.testing.expect(worst > snr_floor_db);
+}
+
+test "every sound survives the codec: snr against its render above the floor, 1 of 4" {
+    try survives(0);
+}
+test "every sound survives the codec: snr against its render above the floor, 2 of 4" {
+    try survives(1);
+}
+test "every sound survives the codec: snr against its render above the floor, 3 of 4" {
+    try survives(2);
+}
+test "every sound survives the codec: snr against its render above the floor, 4 of 4" {
+    try survives(3);
 }
 
 test {

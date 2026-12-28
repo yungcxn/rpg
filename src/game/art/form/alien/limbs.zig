@@ -24,9 +24,12 @@ const parts = blk: {
     std.debug.assert(file.len == legs_at + head.legs * @sizeOf(limb_rows.Leg));
     break :blk .{ frames_at, arms_at, legs_at };
 };
-const all_clips: []const limb_rows.Clip = @ptrCast(@alignCast(
-    file[@sizeOf(limb_rows.Header)..parts[0]],
-));
+// a copy, not a view: comptime reads a view a step at a time (kb/perf.txt, the texels trap)
+const all_clips = blk: {
+    const bytes = file[@sizeOf(limb_rows.Header)..parts[0]];
+    const copy: [bytes.len]u8 align(@alignOf(limb_rows.Clip)) = bytes.*;
+    break :blk @as(*const [bytes.len / @sizeOf(limb_rows.Clip)]limb_rows.Clip, @ptrCast(&copy)).*;
+};
 const all_frames: []const limb_rows.Frame = @ptrCast(@alignCast(file[parts[0]..parts[1]]));
 const all_arms: []const limb_rows.Arm = @ptrCast(@alignCast(file[parts[1]..parts[2]]));
 const all_legs: []const limb_rows.Leg = @ptrCast(@alignCast(file[parts[2]..]));
@@ -39,8 +42,9 @@ const strips: Strips = blk: {
     var out: Strips = @splat(@splat(@splat(.{})));
     for (all_clips) |clip| {
         const name = std.mem.sliceTo(&clip.move, 0);
-        const move = std.meta.stringToEnum(Move, name) orelse
+        if (!@hasField(Move, name))
             @compileError("alien_limbs.bin: his body has no move " ++ name);
+        const move = @field(Move, name);
         out[@backingInt(move)][clip.level - 1][clip.facing] = .{
             .first = clip.first,
             .count = clip.count,

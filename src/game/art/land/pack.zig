@@ -196,10 +196,19 @@ pub fn of(comptime what: anytype) Piece {
             Tree => .{ .tree = what },
             else => |T| @compileError("not on the land page: " ++ @typeName(T)),
         };
-        @setEvalBranchQuota(100_000);
-        for (placed) |one| if (std.meta.eql(one.made, wanted)) break :found one.at;
+        @setEvalBranchQuota(1_000_000);
+        for (placed) |*one| {
+            if (may_be(&one.made, &wanted) and std.meta.eql(one.made, wanted)) break :found one.at;
+        }
         @compileError("the build does not make this: add it to drawn.zig or Tree.kinds");
     };
+}
+
+// a whole compare of each made one with each wanted took 4 s of every compile
+fn may_be(made: *const Made, wanted: *const Made) bool {
+    if (std.meta.activeTag(made.*) != std.meta.activeTag(wanted.*)) return false;
+    if (made.* != .paint) return true;
+    return made.paint.of.tx == wanted.paint.of.tx and made.paint.of.ty == wanted.paint.of.ty;
 }
 
 /// the first picture of a bridge's river

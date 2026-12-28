@@ -42,5 +42,10 @@ order
 5. one test in seconds: small test roots, several names at once, the cheapest check first
 6. proof: faults put in on purpose are still found by the new gate; new budgets, README
 
+rule (the user 12-28, mid work): "i dont want to push stuff on comptime into runtime! at all! as
+performance is extremely important to me". What the compiler works out stays worked out before the
+game runs: a slow comptime is made cheaper for the compiler, or a build tool bakes it; never at
+load, never a lookup or an argument that was comptime.
+
 rule: no test or check is dropped to win time unless another one finds the same fault; a cut that
 finds less goes to the user first.

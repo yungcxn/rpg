@@ -1342,7 +1342,7 @@ pub const free = [_][4]u8{
 
 /// tiles tx, ty, w, h (w 0: the mob has no such frame); the feet px right of the box's middle and
 /// px over its bottom, as the sprite's size takes them
-pub const Frame = struct { tx: u8, ty: u8, w: u8, h: u8, feet_x: i8, feet_up: i8 };
+pub const Frame = extern struct { tx: u8, ty: u8, w: u8, h: u8, feet_x: i8, feet_up: i8 };
 pub const Table = [mobs][rows][max_poses]Frame;
 
 // a lazy decl: the build imports this file for the cells and the layout alone

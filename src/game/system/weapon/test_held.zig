@@ -142,10 +142,24 @@ const kinds = [_]Kind{
     .mecha,  .cowboy, .gargoyle,
 };
 
-test "held: any keys, any foes: whom an arm holds reels in its grip, whom it threw in the air" {
-    for (arms) |arm| for (kinds) |kind| {
+// whom an arm holds reels in its grip, whom it threw is in the air
+fn any_keys(of: []const Kind) !void {
+    for (arms) |arm| for (of) |kind| {
         for (first_seed..first_seed + seeds) |seed| try plays(arm, kind, seed, seed % 2 == 0);
     };
+}
+
+test "held: any keys, foes held reel, thrown fly: grazer, crab, kite" {
+    try any_keys(kinds[0..3]);
+}
+test "held: any keys, foes held reel, thrown fly: imp, vultures, beekeeper" {
+    try any_keys(kinds[3..6]);
+}
+test "held: any keys, foes held reel, thrown fly: skeleton, hag, cursed" {
+    try any_keys(kinds[6..9]);
+}
+test "held: any keys, foes held reel, thrown fly: mecha, cowboy, gargoyle" {
+    try any_keys(kinds[9..]);
 }
 const first_seed = 0;
 const seeds = 12;

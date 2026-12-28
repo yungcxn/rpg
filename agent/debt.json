@@ -38,13 +38,6 @@
       "note": ""
     },
     {
-      "at": "2026-12-28 13:00",
-      "secs": 101.317662005,
-      "budget": 30,
-      "cmd": "zig run agent/tool/decl.zig",
-      "note": ""
-    },
-    {
       "at": "2026-12-07 19:25",
       "what": "flake: the px test binary (test-quick) failed once on 2026-12-07 with no failing test kept in the output; it passed 3 times alone and in the next test-quick. Again 2026-12-08: two test binaries, output cut by a grep; next 3 runs green. Again 2026-12-14: the art tools binary (art.cli tests), only its usage stderr and \"failed command\" shown (tail -15), green on the rerun. Again 2026-12-14 (tools pass): one test binary failed in test-quick beside two ReleaseFast builds, its output lost to a grep again; next runs green. Again 2026-12-21: test-quick right after a file restore (cp), \"failed command\" only under tail -3, next 3 runs green. Keep the full output next time (redirect to agent/scratch, never grep the live run).",
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
@@ -110,41 +103,6 @@
       "at": "2026-12-24 01:10",
       "what": "tooling: .zig-cache is 163 GB on 12-26 (cap 10), at 22:30 the disk was full and builds failed with NoSpaceLeft: post-commit clears it only when no other session is open, and several always are; copies in scratch bring caches of their own, and trashed ones free nothing",
       "note": "clear it at a commit when no build runs, instead of when no session is open"
-    },
-    {
-      "at": "2026-12-28 12:29",
-      "secs": 128.891,
-      "budget": 90,
-      "cmd": "zig build test",
-      "note": ""
-    },
-    {
-      "at": "2026-12-28 12:59",
-      "secs": 742.602127451,
-      "budget": 90,
-      "cmd": "zig build install test",
-      "note": ""
-    },
-    {
-      "at": "2026-12-28 12:59",
-      "secs": 98.615791367,
-      "budget": 60,
-      "cmd": "zig run agent/tool/release.zig",
-      "note": ""
-    },
-    {
-      "at": "2026-12-28 12:59",
-      "secs": 190.293257283,
-      "budget": 90,
-      "cmd": "zig run agent/tool/hot.zig",
-      "note": ""
-    },
-    {
-      "at": "2026-12-28 11:46",
-      "secs": 200.15,
-      "budget": 90,
-      "cmd": "zig build",
-      "note": ""
     }
   ]
 }

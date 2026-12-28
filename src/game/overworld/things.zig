@@ -25,7 +25,7 @@ const CableCar = @import("things/CableCar.zig");
 pub const Error = Site.Error;
 
 /// a giant whose trunk goes on to the top of the view: `middle` again every `step` px over its root
-pub const Rising = struct { x: i32, foot: i32, step: i32, middle: layout.Sprite };
+pub const Rising = extern struct { x: i32, foot: i32, step: i32, middle: layout.Sprite };
 
 /// what moves by the clock, drawn by view/world/moving.zig
 pub const Moving = struct {

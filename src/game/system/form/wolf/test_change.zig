@@ -25,13 +25,21 @@ fn ready(level: u2) Game {
 
 const Seen = struct { ticks: u32 = 0, sounds: usize = 0, shake: u8 = 0, impact: bool = false };
 
+const his_sounds = his: {
+    @setEvalBranchQuota(1_000_000);
+    var out: []const recipe.Id = &.{};
+    for (std.enums.values(recipe.Id)) |sound| {
+        if (std.mem.startsWith(u8, @tagName(sound), "wolf_change_")) out = out ++ .{sound};
+    }
+    break :his out;
+};
+
 // steps his change to its end, no key held
 fn watch(game: *Game, own: *std.EnumSet(recipe.Id)) Seen {
     var out: Seen = .{};
     while (game.player.mode == .morph) : (out.ticks += 1) {
-        for (std.enums.values(recipe.Id)) |sound| {
-            const his = std.mem.startsWith(u8, @tagName(sound), "wolf_change_");
-            if (!his or !game.sounds.contains(sound)) continue;
+        for (his_sounds) |sound| {
+            if (!game.sounds.contains(sound)) continue;
             out.sounds += 1;
             own.insert(sound);
         }

@@ -36,18 +36,6 @@ pub const Quarter = struct {
     cross: [2]i16,
     /// as it flies, round its own middle
     turns: Turns = .none,
-
-    fn holds(quarter: *const Quarter, x: i32, y: i32) bool {
-        const across = x - quarter.cross[0];
-        const down = y - quarter.cross[1];
-        const upright = 5 * @abs(down) >= 4 * @abs(across);
-        return switch (quarter.which) {
-            0 => upright and down < 0,
-            1 => upright and down >= 0,
-            2 => !upright and across < 0,
-            3 => !upright and across >= 0,
-        };
-    }
 };
 
 /// of one that is never cut
@@ -57,52 +45,92 @@ pub const uncut: [4]Quarter = @splat(.{ .which = 0, .cross = @splat(0) });
 pub fn cut_up(comptime body: layout.Sprite, comptime middle: f64) [4]Quarter {
     @setEvalBranchQuota(1_000_000);
     const px: BodyPx = .of(body);
+    const picture = px.picture();
     const cross = [2]i16{ @intFromFloat(-px.corner[0]), @intFromFloat(-middle - px.corner[1]) };
     var out: [4]Quarter = undefined;
     for (&out, 0..) |*quarter, which| {
-        quarter.* = .{ .which = @intCast(which), .cross = cross };
-        var sums = [2]f64{ 0, 0 };
-        for (0..px.h) |y| for (0..px.w) |x| {
-            if (!quarter.holds(@intCast(x), @intCast(y)) or px.at(x, y) == .clear) continue;
-            quarter.count += 1;
-            for (&quarter.from, &quarter.to, &sums, [2]usize{ x, y }) |*from, *to, *sum, own| {
-                from.* = @intCast(@min(from.*, own));
-                to.* = @intCast(@max(to.*, own));
-                sum.* += @floatFromInt(own);
-            }
-        };
-        for (&quarter.middle, sums) |*own, sum|
-            own.* = @intFromFloat(number.half_even(sum / @max(1, cyborg_ink.float(quarter.count))));
-        quarter.turns = piece(&px, quarter);
+        quarter.* = .{ .which = which, .cross = cross };
+        // a bit a px: his own, the other quarters'
+        var own: [px.h]@Int(.unsigned, px.w) = undefined;
+        var others = own;
+        var sums = [2]u32{ 0, 0 };
+        for (picture, &own, &others, 0..) |colors, *bits, *rest, y| {
+            const seen = BodyPx.shown(colors);
+            bits.* = seen & held(px.w, which, cross, y);
+            rest.* = seen & ~bits.*;
+            if (bits.* == 0) continue;
+            const n = @popCount(bits.*);
+            quarter.count += n;
+            quarter.from = .{ @min(quarter.from[0], @ctz(bits.*)), @min(quarter.from[1], y) };
+            quarter.to = .{ @max(quarter.to[0], px.w - 1 - @clz(bits.*)), y };
+            sums[1] += y * n;
+            var left = bits.*;
+            while (left != 0) : (left &= left - 1) sums[0] += @ctz(left);
+        }
+        for (&quarter.middle, sums) |*of_him, sum| {
+            const all: f64 = @floatFromInt(sum);
+            of_him.* =
+                @intFromFloat(number.half_even(all / @max(1, cyborg_ink.float(quarter.count))));
+        }
+        quarter.turns = piece(picture, own, others, quarter.*);
     }
     return out;
 }
 
-// a quarter in the picture's own px, red where it was cut, a line of ink past the cut
-fn piece(comptime px: *const BodyPx, comptime quarter: *const Quarter) Turns {
-    var cells: [px.h + 2][px.w + 2]palette.Color = @splat(@splat(.clear));
-    if (quarter.count == 0) return .of(&cells, .{ 0, 0 });
-    for (quarter.from[1]..quarter.to[1] + 1) |row| {
-        for (quarter.from[0]..quarter.to[0] + 1) |column| {
-            if (!quarter.holds(column, row)) continue;
-            const color = px.at(column, row);
-            if (color == .clear) continue;
-            var cut = false;
-            for ([4][2]i32{ .{ -1, 0 }, .{ 1, 0 }, .{ 0, -1 }, .{ 0, 1 } }) |step| {
-                const beside = [2]i32{ @as(i32, column) + step[0], @as(i32, row) + step[1] };
-                if (quarter.holds(beside[0], beside[1]) or !shows(px, beside)) continue;
-                cut = true;
-                cells[beside[1] + 1][beside[0] + 1] = .ink;
-            }
-            cells[row + 1][column + 1] = if (cut) .red else color;
-        }
-    }
-    return .of(&cells, .{ quarter.middle[0] + 1, quarter.middle[1] + 1 });
+// the px of row y that are in quarter `which`, a bit each: over it and under it where the way from
+// the x is steep, left and right of it where it is flat
+fn held(comptime wide: usize, which: u2, cross: [2]i16, y: i32) @Int(.unsigned, wide) {
+    const across = std.simd.iota(i32, wide) - @as(@Vector(wide, i32), @splat(cross[0]));
+    const down = y - cross[1];
+    const four: @Vector(wide, u32) = @splat(4);
+    const steep: @Int(.unsigned, wide) =
+        @bitCast(@abs(across) * four <= @as(@Vector(wide, u32), @splat(5 * @abs(down))));
+    const left: @Int(.unsigned, wide) = @bitCast(across < @as(@Vector(wide, i32), @splat(0)));
+    return switch (which) {
+        0 => if (down < 0) steep else 0,
+        1 => if (down < 0) 0 else steep,
+        2 => ~steep & left,
+        3 => ~steep & ~left,
+    };
 }
 
-fn shows(px: *const BodyPx, at: [2]i32) bool {
-    if (at[0] < 0 or at[1] < 0 or at[0] >= px.w or at[1] >= px.h) return false;
-    return px.at(@intCast(at[0]), @intCast(at[1])) != .clear;
+// a quarter in the picture's own px, red where it was cut, a line of ink past the cut
+fn piece(
+    comptime picture: anytype,
+    comptime own: anytype,
+    comptime others: anytype,
+    comptime quarter: Quarter,
+) Turns {
+    if (quarter.count == 0) return .none;
+    const high = quarter.to[1] - quarter.from[1] + 3;
+    const wide = quarter.to[0] - quarter.from[0] + 3;
+    const left = @as(i32, quarter.from[0]) - 1;
+    const top = @as(i32, quarter.from[1]) - 1;
+    var cells: [high][wide]palette.Color = @splat(@splat(.clear));
+    for (&cells, 0..) |*row, j| {
+        const y = top + @as(i32, j);
+        const cut = row_at(own, y) & beside(others, y);
+        const line = row_at(others, y) & beside(own, y);
+        for (row, 0..) |*cell, i| {
+            const x = left + @as(i32, i);
+            if (x < 0 or x >= @bitSizeOf(@TypeOf(cut))) continue;
+            const bit = 1 << x;
+            if (line & bit != 0) cell.* = .ink;
+            if (row_at(own, y) & bit == 0) continue;
+            cell.* = if (cut & bit != 0) .red else @fromBackingInt(picture[y][x]);
+        }
+    }
+    return .of(&cells, .{ quarter.middle[0] - left, quarter.middle[1] - top });
+}
+
+// the px with one of `rows` over, under, left or right of them
+fn beside(rows: anytype, y: i32) @TypeOf(rows[0]) {
+    const own = row_at(rows, y);
+    return own << 1 | own >> 1 | row_at(rows, y - 1) | row_at(rows, y + 1);
+}
+
+fn row_at(rows: anytype, y: i32) @TypeOf(rows[0]) {
+    return if (y < 0 or y >= rows.len) 0 else rows[y];
 }
 
 // fewer px are no piece of him

@@ -18,7 +18,8 @@ const fail_log_dir = "agent/scratch/gate-fail";
 const usage =
     \\usage: zig run agent/tool/gate.zig -- [--gpu] [--full] [--perf]
     \\  the lints first: a red one ends the gate before any build, naming what did not run; then
-    \\  every other step in parallel, the timed ones alone, the gpu tests last
+    \\  every other step in parallel, the live runs one by one, the gpu tests last; with --full
+    \\  the optimized release (hot.zig, one core for longer than the rest) beside all of them
     \\  prints only the failing steps (fail lines, output tail) and the verdict; every step's line
     \\  is in agent/scratch/gate.log, a failing step's whole output in agent/scratch/gate-fail/;
     \\  slow steps are noted as debt (debt.zig); waits while another session's gate runs
@@ -39,7 +40,7 @@ const full_build = "zig build install test";
 // the player release builds and holds no dev code (agent/tool/release.zig); optimized, its
 // memcpy, math calls and divides only go down (agent/tool/hot.zig)
 const release = "zig run agent/tool/release.zig";
-const releases = [_][]const u8{ release, "zig run agent/tool/hot.zig" };
+const hot = "zig run agent/tool/hot.zig";
 // one comptime decl past 2 s fails the gate (agent/tool/decl.zig)
 const decls = "zig run agent/tool/decl.zig";
 const lint_steps = [_][]const u8{
@@ -231,21 +232,23 @@ const Report = struct {
 
 const Cmds = std.ArrayList([]const u8);
 
-const How = enum { together, alone };
+const How = enum { together, alone, beside_the_rest };
 const Phase = struct { name: []const u8, cmds: []const []const u8, how: How };
 
-// the lints, the gate's end when one is red; the steps beside each other; the lone ones (a
-// compile time budget or a golden run is measured alone: beside other steps it measured their
-// load); the gpu tests together
+// the lints, the gate's end when one is red; the long one core step beside all that follow; the
+// steps beside each other; the lone ones (a golden run beside a build measured its load); the gpu
+// tests together
 const Plan = struct {
     lints: Cmds = .empty,
+    beside: Cmds = .empty,
     parallel: Cmds = .empty,
     lone: Cmds = .empty,
     gpu: Cmds = .empty,
 
-    fn phases(self: Plan) [4]Phase {
+    fn phases(self: Plan) [5]Phase {
         return .{
             .{ .name = "lints", .cmds = self.lints.items, .how = .together },
+            .{ .name = "optimized", .cmds = self.beside.items, .how = .beside_the_rest },
             .{ .name = "build and tests", .cmds = self.parallel.items, .how = .together },
             .{ .name = "timed and live runs", .cmds = self.lone.items, .how = .alone },
             .{ .name = "gpu live tests", .cmds = self.gpu.items, .how = .together },
@@ -261,8 +264,22 @@ const Plan = struct {
 
 fn run_phases(report: *Report, planned: Plan, home: ?[]const u8) !void {
     const phases = planned.phases();
+    var beside: Running = .{};
+    defer beside.join();
     for (phases, 0..) |phase, i| {
-        const steps = try run_phase(report.io, report.arena, phase.cmds, home, phase.how);
+        const steps = try steps_of(report.arena, phase.cmds, home);
+        switch (phase.how) {
+            .together => {
+                var running = try Running.start(report.io, report.arena, steps);
+                running.join();
+                for (steps) |*s| if (!s.ok and is_timed(s.cmd)) run_step(report.io, s);
+            },
+            .alone => for (steps) |*s| run_step(report.io, s),
+            .beside_the_rest => {
+                beside = try .start(report.io, report.arena, steps);
+                continue;
+            },
+        }
         for (steps) |step| try report.add(step);
         if (i > 0 or report.fails == 0) continue;
         for (phases[1..]) |skipped| if (skipped.cmds.len > 0) try report.both(
@@ -274,31 +291,43 @@ fn run_phases(report: *Report, planned: Plan, home: ?[]const u8) !void {
         );
         return;
     }
+    beside.join();
+    for (beside.steps) |step| try report.add(step);
 }
 
-// the steps of one phase with ~/ as $HOME, run beside each other or one after another
-fn run_phase(
-    io: std.Io,
-    arena: std.mem.Allocator,
-    cmds: []const []const u8,
-    home: ?[]const u8,
-    how: How,
-) ![]Step {
+// a time budget: load only ever adds to it, so one kept beside other steps is kept; one missed
+// there is measured again alone
+fn is_timed(cmd: []const u8) bool {
+    return std.mem.eql(u8, cmd, decls);
+}
+
+// a phase's steps with ~/ as $HOME
+fn steps_of(arena: std.mem.Allocator, cmds: []const []const u8, home: ?[]const u8) ![]Step {
     const home_dir = if (home) |h| try std.fmt.allocPrint(arena, "{s}/", .{h}) else null;
     const steps = try arena.alloc(Step, cmds.len);
     for (cmds, steps) |c, *s| {
         const cmd = if (home_dir) |h| try std.mem.replaceOwned(u8, arena, c, "~/", h) else c;
         s.* = .{ .cmd = cmd };
     }
-    if (how == .alone) {
-        for (steps) |*s| run_step(io, s);
-        return steps;
-    }
-    const threads = try arena.alloc(std.Thread, steps.len);
-    for (steps, threads) |*s, *t| t.* = try std.Thread.spawn(.{}, run_step, .{ io, s });
-    for (threads) |t| t.join();
     return steps;
 }
+
+// steps under way, a thread each
+const Running = struct {
+    steps: []Step = &.{},
+    threads: []std.Thread = &.{},
+
+    fn start(io: std.Io, arena: std.mem.Allocator, steps: []Step) !Running {
+        const threads = try arena.alloc(std.Thread, steps.len);
+        for (steps, threads) |*s, *t| t.* = try std.Thread.spawn(.{}, run_step, .{ io, s });
+        return .{ .steps = steps, .threads = threads };
+    }
+
+    fn join(self: *Running) void {
+        for (self.threads) |t| t.join();
+        self.threads = &.{};
+    }
+};
 
 const Options = struct {
     gpu: bool,
@@ -335,14 +364,20 @@ fn plan(
     try path.lints.appendSlice(arena, &lint_steps);
     if (o.full or compiled or app or o.gpu)
         try path.parallel.append(arena, if (o.full) full_build else build);
-    if (o.full or compiled) try path.parallel.appendSlice(arena, &releases);
+    if (o.full or compiled) {
+        try path.parallel.appendSlice(arena, &.{ release, decls });
+    }
+    if (o.full) {
+        // the perf check is measured with nothing beside it
+        const long = if (o.perf) &path.parallel else &path.beside;
+        try long.append(arena, hot);
+    }
     if (o.full or menu_art) try path.parallel.appendSlice(arena, &structure);
     if (o.full or web) try path.parallel.append(arena, web_tests);
     for (tool_tests) |t|
         try path.parallel.append(arena, try std.fmt.allocPrint(arena, "zig test {s}", .{t}));
     const with_lean = o.proofs and (o.full or lean);
     if (with_lean) try path.parallel.append(arena, lake);
-    if (o.full or compiled) try path.lone.append(arena, decls);
     if (with_lean) try path.lone.append(arena, vectors);
     if (o.full or app) try path.lone.appendSlice(arena, &app_runs);
     if (o.perf) try path.lone.append(arena, perf_check);
@@ -539,14 +574,15 @@ test "each step runs only when its inputs changed" {
     const game_plan = try plan(arena, &game, &.{"agent/tool/work.zig"}, o);
     try std.testing.expectEqualStrings(build, game_plan.parallel.items[0]);
     try std.testing.expectEqualStrings(release, game_plan.parallel.items[1]);
-    try std.testing.expectEqual(1 + releases.len + 1, game_plan.parallel.items.len);
-    try std.testing.expectEqualStrings(decls, game_plan.lone.items[0]);
-    try std.testing.expectEqualStrings(golden, game_plan.lone.items[1]);
+    try std.testing.expectEqual(4, game_plan.parallel.items.len);
+    try std.testing.expectEqualStrings(decls, game_plan.parallel.items[2]);
+    try std.testing.expectEqual(0, game_plan.beside.items.len);
+    try std.testing.expectEqualStrings(golden, game_plan.lone.items[0]);
 
     const art = [_][]const u8{ "assets/menu.png", "proofs/Proofs/Health.lean" };
     const art_plan = try plan(arena, &art, &.{}, o);
     try std.testing.expectEqual(
-        2 + releases.len + lint_steps.len + structure.len + 2 + app_runs.len,
+        3 + lint_steps.len + structure.len + 2 + app_runs.len,
         art_plan.len(),
     );
 
@@ -554,7 +590,7 @@ test "each step runs only when its inputs changed" {
     const tool = try plan(arena, &tool_only, &tool_only, o);
     try std.testing.expectEqual(lint_steps.len + 1, tool.len());
     const px_plan = try plan(arena, &.{"agent/tool/px.zig"}, &.{}, o);
-    try std.testing.expectEqual(2 + releases.len + lint_steps.len + structure.len, px_plan.len());
+    try std.testing.expectEqual(3 + lint_steps.len + structure.len, px_plan.len());
 }
 
 test "--full plans every step on an empty change list" {
@@ -571,10 +607,19 @@ test "--full plans every step on an empty change list" {
         try std.testing.expectEqual(b.cmds.len, a.cmds.len);
         for (a.cmds, b.cmds) |cmd, expected| try std.testing.expectEqualStrings(expected, cmd);
     }
-    const steps = lint_steps.len + 1 + releases.len + structure.len + 1 + 1 + 1 + 1 + app_runs.len +
+    const steps = lint_steps.len + 3 + structure.len + 1 + 1 + 1 + 1 + app_runs.len +
         gpu_live.len;
     try std.testing.expectEqual(steps, clean.len());
     try std.testing.expectEqualStrings(full_build, clean.parallel.items[0]);
+    try std.testing.expectEqualStrings(hot, clean.beside.items[0]);
+    const timed = try plan(arena, &.{}, &.{}, .{
+        .gpu = true,
+        .proofs = true,
+        .full = true,
+        .perf = true,
+    });
+    try std.testing.expectEqual(0, timed.beside.items.len);
+    try std.testing.expectEqual(clean.len() + 1, timed.len());
 }
 
 test "the lints are the first phase, a red one ends the gate there" {
@@ -619,6 +664,22 @@ test "the lints are the first phase, a red one ends the gate there" {
     try run_phases(&report, green, null);
     try std.testing.expectEqual(4, report.steps);
     try std.testing.expectEqualStrings("", out.written());
+
+    // one beside the rest runs while they do, and a red one there is seen
+    var beside: Plan = .{};
+    const file = try std.fmt.allocPrint(arena, ".zig-cache/tmp/{s}/seen", .{tmp.sub_path});
+    try beside.beside.append(
+        arena,
+        try std.fmt.allocPrint(
+            arena,
+            "for i in $(seq 100); do [ -e {s} ] && exit 3; sleep 0.05; done",
+            .{file},
+        ),
+    );
+    try beside.gpu.append(arena, try std.fmt.allocPrint(arena, "touch {s}", .{file}));
+    try run_phases(&report, beside, null);
+    try std.testing.expectEqual(6, report.steps);
+    try std.testing.expectEqual(1, report.fails);
 }
 
 test "a step cannot dump core" {

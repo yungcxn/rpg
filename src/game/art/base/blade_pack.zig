@@ -154,7 +154,7 @@ pub fn source(comptime name: []const u8) Source {
 /// them, so the pack grows a box toward the feet until they do
 /// a frame's box: sheet tile x, y and its size in tiles (w 0: nothing inked), its tile offset
 /// in the blade cell and the blade's tip there (px; the inked px farthest from the hand)
-pub const Frame = struct {
+pub const Frame = extern struct {
     tx: u8,
     ty: u8,
     w: u8,
@@ -177,7 +177,7 @@ pub const wellchain_specs = [_][]const u8{
     "wellchain/wellchain_cast",
     "wellchain/wellchain_slam",
 };
-pub const Grip = struct { x: i8, y: i8, ang: i16 };
+pub const Grip = extern struct { x: i8, y: i8, ang: i16 };
 pub const Grips = [wellchain_specs.len][facings.len][max_frames]Grip;
 pub const Blob = struct { blades: Table, hits: Hits, grips: Grips };
 

@@ -40,8 +40,10 @@ const outlines = measured: {
     var out: std.EnumArray(entity_mob.Kind, Outline) = .initUndefined();
     for (std.enums.values(entity_mob.Kind)) |kind| {
         var ways: Outline = .initUndefined();
-        for (std.enums.values(SheetStrip.Dir)) |dir|
-            ways.set(dir, outline_of(view_mob.standing.get(kind).get(dir), is_big(kind)));
+        for (std.enums.values(SheetStrip.Dir)) |dir| {
+            const standing = view_mob.standing.getPtrConst(kind).get(dir);
+            ways.set(dir, outline_of(standing, is_big(kind)));
+        }
         out.set(kind, ways);
     }
     break :measured out;
@@ -53,7 +55,8 @@ const middles = measured: {
     var out: std.EnumArray(entity_mob.Kind, f64) = .initUndefined();
     for (std.enums.values(entity_mob.Kind)) |kind| {
         var top: i8 = 0;
-        for (outlines.get(kind).get(.right).tops) |own| top = @min(top, own orelse 0);
+        const seen = outlines.getPtrConst(kind).getPtrConst(.right);
+        for (seen.tops) |own| top = @min(top, own orelse 0);
         const high: f64 = @floatFromInt(-@as(i32, top));
         out.set(kind, number.half_even(high * 0.43));
     }
@@ -69,8 +72,8 @@ pub const cuts = cut: {
     for (std.enums.values(entity_mob.Kind)) |kind| {
         var ways: Ways = .initFill(quarters.uncut);
         if (!is_big(kind)) for (std.enums.values(SheetStrip.Dir)) |dir| {
-            const body = view_mob.standing.get(kind).get(dir);
-            ways.set(dir, quarters.cut_up(body, middles.get(kind)));
+            const body = view_mob.standing.getPtrConst(kind).get(dir);
+            ways.set(dir, quarters.cut_up(body, middles.getPtrConst(kind).*));
         };
         out.set(kind, ways);
     }
@@ -95,26 +98,29 @@ pub fn worn_by(game: *const Game, i: usize) u32 {
     return if (is_big(game.mobs.kind[i])) 350 else 235;
 }
 
-fn outline_of(sprite: layout.Sprite, big: bool) Blaze.Body {
+fn outline_of(comptime sprite: layout.Sprite, comptime big: bool) Blaze.Body {
     const body: BodyPx = .of(sprite);
+    const picture = body.picture();
     const left: i32 = @intFromFloat(body.corner[0]);
     const top: i32 = @intFromFloat(body.corner[1]);
     var out: Blaze.Body = .{ .tops = @splat(null), .flanks = @splat(null) };
-    for (&out.tops, 0..) |*own, i| {
-        const column = @as(i32, i) - Blaze.widest - left;
-        if (column < 0 or column >= body.w) continue;
-        for (0..body.h) |y| if (body.at(@intCast(column), y) != .clear) {
-            own.* = @intCast(top + @as(i32, y));
-            break;
-        };
+    // the columns no row has shown yet
+    var bare = ~@as(@Int(.unsigned, body.w), 0);
+    for (picture, 0..) |row, y| {
+        var first = BodyPx.shown(row) & bare;
+        bare &= ~first;
+        while (first != 0) : (first &= first - 1) {
+            const place = @as(i32, @ctz(first)) + left + Blaze.widest;
+            if (place >= 0 and place < out.tops.len) out.tops[place] = top + @as(i32, y);
+        }
     }
     for (Blaze.flanks_of(big), &out.flanks) |wanted, *sides| {
         const row = @as(i32, wanted orelse continue) - top;
         if (row < 0 or row >= body.h) continue;
-        for (0..body.w) |x| if (body.at(x, @intCast(row)) != .clear) {
-            const own: i8 = @intCast(@as(i32, x) + left);
-            sides.* = if (sides.*) |known| .{ known[0], own } else .{ own, own };
-        };
+        const seen = BodyPx.shown(picture[row]);
+        if (seen == 0) continue;
+        const last = @as(i32, body.w) - 1 - @clz(seen);
+        sides.* = .{ @as(i32, @ctz(seen)) + left, last + left };
     }
     return out;
 }

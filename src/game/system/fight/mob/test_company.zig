@@ -53,9 +53,10 @@ fn wild(tick: usize, seed: u32) input_control.Actions {
     return held;
 }
 
-test "two of them at once, whoever they are: he is held only by a hook, never in a wall" {
+// each of these with every one after it: he is held only by a hook, never in a wall
+fn in_pairs(from: usize, to: usize) !void {
     var hauled: usize = 0;
-    for (stuck_mobs, 0..) |one, a| for (stuck_mobs[a..], a..) |other, b| {
+    for (stuck_mobs[from..to], from..) |one, a| for (stuck_mobs[a..], a..) |other, b| {
         var game = Game.init_plain();
         const home = game_overworld.built.mob_homes[0];
         const beside = [2]i32{ home[0] + 90, home[1] + 20 };
@@ -83,5 +84,17 @@ test "two of them at once, whoever they are: he is held only by a hook, never in
         try t.expectEqual(0, solids(&game));
         try t.expectEqual(null, game.player.grip);
     };
-    try t.expect(hauled > 0);
+    // the butcher's hook
+    const hooks = std.mem.indexOfScalar(entity_mob.Kind, stuck_mobs[from..], .butcher) != null;
+    try t.expectEqual(hooks, hauled > 0);
+}
+
+test "two of them at once: held only by a hook, never in a wall: berserker, butcher, sackman" {
+    try in_pairs(0, 3);
+}
+test "two of them at once: held only by a hook, never in a wall: lumberjack to hellhound" {
+    try in_pairs(3, 7);
+}
+test "two of them at once: held only by a hook, never in a wall: gunslinger to gargoyle" {
+    try in_pairs(7, stuck_mobs.len);
 }

@@ -1,6 +1,5 @@
 //! windows sound out: waveOut behind the alsa calls Audio makes
 
-const std = @import("std");
 const Mixer = @import("engine:audio/Mixer.zig");
 const audio_synth = @import("engine:audio/synth.zig");
 

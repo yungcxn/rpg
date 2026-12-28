@@ -2,11 +2,11 @@
   "budgets": [
     {
       "prefix": "zig build install test",
-      "secs": 90
+      "secs": 150
     },
     {
       "prefix": "zig build test",
-      "secs": 90
+      "secs": 150
     },
     {
       "prefix": "zig build check",
@@ -26,11 +26,11 @@
     },
     {
       "prefix": "zig run agent/tool/gate.zig -- --gpu",
-      "secs": 240
+      "secs": 200
     },
     {
       "prefix": "zig run agent/tool/gate.zig",
-      "secs": 90
+      "secs": 180
     },
     {
       "prefix": "zig run agent/tool/perf.zig",
@@ -38,7 +38,11 @@
     },
     {
       "prefix": "zig run agent/tool/hot.zig",
-      "secs": 90
+      "secs": 150
+    },
+    {
+      "prefix": "zig run agent/tool/decl.zig",
+      "secs": 45
     },
     {
       "prefix": "zig run agent/tool/release.zig",

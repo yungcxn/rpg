@@ -69,14 +69,29 @@ fn scalar(comptime T: type) bool {
     };
 }
 
-/// bytes in memory as in the blob: the value is one @bitCast of a copy (a decoded overworld
-/// took 4.8 s element by element at comptime); not bool: zig refuses to bitcast bytes to it
+/// bytes in memory as in the blob: a value of it is read whole, whatever it holds (a decoded
+/// overworld took 4.8 s element by element at comptime); a long list is one of extern structs
+/// without gaps
 fn plain(comptime T: type) bool {
     if (@import("builtin").cpu.arch.endian() != .little) return false;
     return switch (@typeInfo(T)) {
-        .int => @sizeOf(T) * 8 == @bitSizeOf(T),
+        .int, .float => @sizeOf(T) * 8 == @bitSizeOf(T),
+        .bool => true,
         .@"enum" => |info| plain(info.tag_type),
         .array => |info| plain(info.child),
+        .@"struct" => |info| switch (info.layout) {
+            .auto => false,
+            .@"packed" => @sizeOf(T) * 8 == @bitSizeOf(T),
+            // no gap between its fields: the blob has none
+            .@"extern" => fields: {
+                var bytes = 0;
+                for (info.field_types) |Field| {
+                    if (!plain(Field)) break :fields false;
+                    bytes += @sizeOf(Field);
+                }
+                break :fields bytes == @sizeOf(T);
+            },
+        },
         else => false,
     };
 }
@@ -144,12 +159,7 @@ fn value_of(comptime T: type, bytes: []const u8, at: *usize, gpa: ?std.mem.Alloc
         .array => |info| {
             var value: T = undefined;
             if (comptime plain(T)) {
-                value = @bitCast(bytes[at.*..][0..@sizeOf(T)].*);
-                at.* += @sizeOf(T);
-            } else if (info.child == bool) {
-                const raw: [info.len]u8 = bytes[at.*..][0..info.len].*;
-                for (&value, raw) |*item, byte| item.* = byte != 0;
-                at.* += info.len;
+                value = whole(T, bytes, at);
             } else for (&value) |*item| {
                 item.* = try value_of(info.child, bytes, at, gpa);
             }
@@ -164,13 +174,13 @@ fn value_of(comptime T: type, bytes: []const u8, at: *usize, gpa: ?std.mem.Alloc
             }
             var value: [len]info.child = undefined;
             if (comptime plain(info.child)) {
-                value = @bitCast(bytes[at.*..][0..@sizeOf([len]info.child)].*);
-                at.* += @sizeOf([len]info.child);
+                value = whole([len]info.child, bytes, at);
             } else for (&value) |*item| item.* = try value_of(info.child, bytes, at, gpa);
             const final = value;
             return &final;
         },
         .@"struct" => |info| {
+            if (comptime plain(T)) return whole(T, bytes, at);
             var value: T = undefined;
             inline for (info.field_names, info.field_types) |field_name, field_type| {
                 @field(value, field_name) = try value_of(field_type, bytes, at, gpa);
@@ -179,6 +189,57 @@ fn value_of(comptime T: type, bytes: []const u8, at: *usize, gpa: ?std.mem.Alloc
         },
         else => @compileError("blob: cannot read " ++ @typeName(T)),
     }
+}
+
+// through a pointer: zig casts no bytes to a bool or an extern struct by value
+fn whole(comptime T: type, bytes: []const u8, at: *usize) T {
+    const copy: [@sizeOf(T)]u8 align(@alignOf(T)) = bytes[at.*..][0..@sizeOf(T)].*;
+    at.* += @sizeOf(T);
+    return @as(*const T, @ptrCast(&copy)).*;
+}
+
+test "a struct without gaps is read as its fields are, at comptime and at run time" {
+    const Flags = packed struct(u8) { seen: bool = false, over: bool = false, _: u6 = 0 };
+    const Tight = extern struct {
+        at: [2]i16,
+        share: f32,
+        high: u8,
+        flags: Flags,
+        low: [2]i16,
+        on: [2]bool,
+    };
+    const Gaps = extern struct { high: u8, at: i16 };
+    try std.testing.expect(comptime plain(Tight) and !plain(Gaps));
+    const T = struct { tight: []const Tight, gaps: [2]Gaps, one: Tight };
+    const first: Tight = .{
+        .at = .{ -2, 300 },
+        .share = 0.5,
+        .high = 7,
+        .flags = .{ .over = true },
+        .low = .{ -9, 4 },
+        .on = .{ false, true },
+    };
+    var second = first;
+    second.flags = .{ .seen = true };
+    const value: T = .{
+        .tight = &.{ first, second },
+        .gaps = .{ .{ .high = 1, .at = -1 }, .{ .high = 2, .at = 5 } },
+        .one = second,
+    };
+    const gpa = std.testing.allocator;
+    const bytes = try with_stamp(gpa, value);
+    defer gpa.free(bytes);
+    var arena = std.heap.ArenaAllocator.init(gpa);
+    defer arena.deinit();
+    try std.testing.expectEqualDeep(value, try read(T, bytes, arena.allocator()));
+
+    const written = comptime written: {
+        var out: [stamp_bytes + @sizeOf(Tight)]u8 = undefined;
+        std.mem.writeInt(u64, out[0..stamp_bytes], stamp(Tight), .little);
+        out[stamp_bytes..].* = std.mem.asBytes(&first).*;
+        break :written out;
+    };
+    try std.testing.expectEqual(first, comptime read(Tight, &written, null) catch unreachable);
 }
 
 test "a value round trips, a changed layout is refused" {

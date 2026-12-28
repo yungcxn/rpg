@@ -8,8 +8,8 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const sim = @import("sim");
 const load = sim.load;
-const walk_options = @import("walk_options");
 const walk = @import("../walk.zig");
+const frontier = @import("frontier.zig");
 
 // the player walk passed 2^20 with the moon sword (2026-12-08): every class walked whole
 const max_states = 1 << 21;
@@ -191,17 +191,25 @@ fn edges(player: *const sim.Player) []const sim.Edge {
 // a hold's ticks are read only against its full charge and its most (`Player.charging`): past the
 // full one they are all one state up to the last, which the walk steps too (`ages_at`)
 fn ticks_told(player: *const sim.Player) u32 {
-    // an arm's held move runs until its key is let go: past its cancel tick no tick differs
-    if (arm_holds(player)) {
-        // the werewolf's change as they go on, each done with it by then (test below)
-        const told = if (player.form == .wolf) beast_told else player.spec().cancel_from;
-        return @min(player.mode_ticks, told);
-    }
+    // an arm's held move runs until its key is let go
+    if (arm_holds(player)) return @min(player.mode_ticks, held_told(player));
     if (player.mode != .attack or !holding(player.move)) return player.mode_ticks;
     const charge = sim.class.by_weapon.getPtrConst(player.fighter()).charge;
     const last = charge.max - 1;
     if (player.mode_ticks >= last) return player.mode_ticks;
     return @min(player.mode_ticks, charge.full + 1);
+}
+
+// the ticks a held move knows apart (tests below): past the one it may be cancelled from and the
+// one it may be let go from none differs; the werewolf's change as they go on, each done by then;
+// `combat.never` is a tick too, 18 minutes in: his bar is empty long before, it is not walked to
+fn held_told(player: *const sim.Player) u32 {
+    if (player.form == .wolf) return beast_told;
+    var told: u32 = 0;
+    for ([_]u16{ player.spec().cancel_from, player.key_held_on().?.hold_least }) |tick| {
+        if (tick != sim.combat.never) told = @max(told, tick);
+    }
+    return told;
 }
 
 // the ticks a state is stepped from: its own, and for a hold past its full charge its last
@@ -237,6 +245,64 @@ test "werewolf logic: his held moves tell nothing new past the ticks the walk kn
             }
         }
     };
+}
+
+test "player logic: a held move of an arm or a hat steps the same on any tick past those told" {
+    const gpa = std.testing.allocator;
+    const inputs: Inputs = try .init(gpa, .{ .swaps = true, .morphs = true });
+    defer inputs.deinit(gpa);
+    var start = sim.Player.init(center);
+    start.arms.levels = sim.fight_form_cyborg.full;
+    start.hats.levels = .initFill(3);
+    var held_moves: usize = 0;
+    for (std.enums.values(sim.arm_band.Arm)) |arm| {
+        var player = start;
+        player.form = .cyborg;
+        player.arms.held = arm;
+        held_moves += try same_past_told(player, &inputs);
+    }
+    for (std.enums.values(sim.fight_form_pirate.Hat)) |hat| {
+        var player = start;
+        player.form = .pirate;
+        player.hats.set = hat;
+        held_moves += try same_past_told(player, &inputs);
+    }
+    try std.testing.expect(held_moves > 10);
+}
+
+fn same_past_told(start: sim.Player, inputs: *const Inputs) !usize {
+    const keys = start.keys() orelse return 0;
+    var n: usize = 0;
+    for (std.enums.values(sim.combat.Move)) |move| for ([_]bool{ false, true }) |heavy| {
+        const own = if (heavy) keys.heavy else keys.light;
+        if (!own.is_held(move)) continue;
+        n += 1;
+        for ([_]bool{ false, true }) |landed| for (presses) |waiting| {
+            var player = start;
+            player.mode = .attack;
+            player.move = move;
+            player.hold = true;
+            player.hold_heavy = heavy;
+            player.landed = landed;
+            player.buffered = waiting;
+            player.buffer_waits = waiting != .none;
+            const told = held_told(&player);
+            for (inputs.of(&player)) |place| {
+                player.mode_ticks = told;
+                const input = inputs.all[place];
+                const want = step(player, input);
+                for ([_]u32{ told + 1, told + 2, 3 * told + 61, sim.combat.never - 2 }) |later| {
+                    player.mode_ticks = later;
+                    var now = step(player, input);
+                    if (now.events.pressed) |*pressed| pressed.tick = told;
+                    const same = std.meta.eql(key(&now), key(&want)) and
+                        std.meta.eql(now.events, want.events);
+                    if (!same) return fail("a tick past those told", player, input, now);
+                }
+            }
+        };
+    };
+    return n;
 }
 
 // a stance a held key charges in
@@ -343,19 +409,143 @@ fn releases_at(
     return out[0 .. @as(usize, cap) + 1];
 }
 
-// inputs a state never reads are walked once: run, swap and morph only matter where a free
-// stance can start (every tick of a free state, the last tick of a move, a roll's end), a
-// landed blade only inside a move
-fn relevant(player: sim.Player, input: sim.Player.Input) bool {
-    const attack = player.mode == .attack;
-    const unfinished = holding(player.move) or player.mode_ticks + 1 < player.spec().total();
-    const bows = player.mode == .swap and player.form == .pirate and
-        player.mode_ticks + 1 < sim.fight_form_pirate.swap_ticks;
-    if (bows and (input.run or input.morph)) return false;
-    const midway = (attack and unfinished) or player.mode == .morph;
-    if (midway and (input.run or input.cycle_right or input.morph)) return false;
-    return attack or !input.landed;
+// inputs a state never reads are walked once: run, swap and morph only matter where a free stance
+// can start (every tick of a free state, the last tick of a move, any of one an empty bar ends, a
+// roll's end), swap where it cuts an arm's move too, a landed blade only inside a move it has not
+// landed in, mana where a move of his costs any, an opened foe where a light or a heavy may start;
+// `check_told` holds it to that
+const Reads = packed struct(u6) {
+    runs_and_morphs: bool,
+    swaps: bool,
+    lands: bool,
+    pays_mana: bool,
+    // a light may start with no press: a hold's end, a load let go
+    feeds: bool,
+    // the press that waits is a light or a heavy
+    strikes_next: bool,
+
+    const Bits = @typeInfo(Reads).@"struct".backing_integer.?;
+    const all_of_them = 1 << @bitSizeOf(Reads);
+
+    fn of(player: *const sim.Player) Reads {
+        const attack = player.mode == .attack;
+        const spec = player.spec();
+        const unfinished = attack and spec.niche.let_go == null and
+            (holding(player.move) or player.mode_ticks + 1 < spec.total());
+        const midway = unfinished or player.mode == .morph;
+        const bows = player.mode == .swap and player.form == .pirate and
+            player.mode_ticks + 1 < sim.fight_form_pirate.swap_ticks;
+        const keys = player.keys();
+        const cut = attack and if (keys) |own| own.swap_cancels else false;
+        const fed = attack and (spec.niche.let_go != null or spec.niche.held != null);
+        return .{
+            .runs_and_morphs = !midway and !bows,
+            .swaps = !midway or cut,
+            // a blade that landed stays landed until its move is over
+            .lands = attack and !player.landed,
+            .pays_mana = switch (player.form) {
+                .cyborg => arms_pay_mana,
+                .wolf => beasts_pay_mana,
+                .human, .vampire, .pirate, .alien, .zombie, .dragon => true,
+            },
+            .feeds = fed or player.releases(),
+            .strikes_next = strikes(player.buffered),
+        };
+    }
+
+    // the input a state steps by the same as by `input`
+    fn told(self: Reads, input: sim.Player.Input) sim.Player.Input {
+        var out = input;
+        if (!self.runs_and_morphs) {
+            out.run = false;
+            out.morph = false;
+            out.ring = null;
+        }
+        if (!self.swaps) out.cycle_right = false;
+        if (!self.lands) out.landed = false;
+        // the first of `bars` that is as tired
+        if (!self.pays_mana) out.mana = bars[0].mana;
+        const struck = if (input.press == .none) self.strikes_next else strikes(input.press);
+        if (!struck and !self.feeds) out.riposte_ok = false;
+        return out;
+    }
+
+    fn reads(self: Reads, input: sim.Player.Input) bool {
+        return std.meta.eql(input, self.told(input));
+    }
+};
+
+fn strikes(press: sim.combat.Press) bool {
+    return press == .light or press == .heavy;
 }
+
+const arms_pay_mana = pays: {
+    @setEvalBranchQuota(100_000);
+    break :pays for (std.enums.values(sim.arm_band.Arm)) |arm| {
+        if (pays_mana(sim.fight_form_cyborg.weapon(arm))) break true;
+    } else false;
+};
+
+const beasts_pay_mana = pays: {
+    @setEvalBranchQuota(100_000);
+    break :pays for (std.enums.values(sim.fight_form_wolf.Set)) |set| {
+        if (pays_mana(sim.fight_form_wolf.weapon_of(set))) break true;
+    } else false;
+};
+
+fn pays_mana(weapon: sim.combat.Weapon) bool {
+    const about = sim.class.by_weapon.getPtrConst(weapon);
+    for (about.moves.values) |spec| if (spec.mana > 0) return true;
+    for (about.raised orelse &.{}) |*level| {
+        for (level.values) |spec| if (spec.mana > 0) return true;
+    }
+    return false;
+}
+
+// the inputs of a walk's hands by what a state reads of them, made once a walk
+const Inputs = struct {
+    hands: Hands,
+    all: []sim.Player.Input,
+    // places in `all`
+    by_reads: [Reads.all_of_them][]const u16,
+    places: []u16,
+
+    fn init(gpa: std.mem.Allocator, hands: Hands) !Inputs {
+        var made: Inputs = .{
+            .hands = hands,
+            .all = try gpa.alloc(sim.Player.Input, input_count()),
+            .by_reads = undefined,
+            .places = try gpa.alloc(u16, Reads.all_of_them * input_count()),
+        };
+        for (made.all, 0..) |*input, i| {
+            input.* = input_at(i);
+            input.cycle = hands.cycle;
+        }
+        var n: usize = 0;
+        for (&made.by_reads, 0..) |*list, bits| {
+            const reads: Reads = @bitCast(@as(Reads.Bits, @intCast(bits)));
+            const from = n;
+            for (made.all, 0..) |input, i| {
+                const unusable = (input.cycle_right and !hands.swaps) or
+                    (input.morph and !hands.morphs);
+                if (unusable or !reads.reads(input)) continue;
+                made.places[n] = @intCast(i);
+                n += 1;
+            }
+            list.* = made.places[from..n];
+        }
+        return made;
+    }
+
+    fn deinit(self: *const Inputs, gpa: std.mem.Allocator) void {
+        gpa.free(self.all);
+        gpa.free(self.places);
+    }
+
+    fn of(self: *const Inputs, player: *const sim.Player) []const u16 {
+        return self.by_reads[@as(Reads.Bits, @bitCast(Reads.of(player)))];
+    }
+};
 
 fn fail(
     comptime what: []const u8,
@@ -627,18 +817,18 @@ comptime {
 const longest_roll: u32 = sim.combat.sprinted(sim.combat.heavy_roll).ticks;
 const busy_max = sim.combat.charge_max + 200 + sim.Player.morph_in_ticks + longest_roll;
 
-const KeySet = std.AutoHashMapUnmanaged(Key, void);
+const Reached = frontier.Of(sim.Player, Key, Visitor);
 
-fn check_settles(gpa: std.mem.Allocator, settled: *KeySet, player: sim.Player) !void {
-    var path: [busy_max]Key = undefined;
+// a state met on the way before settles as it did then; each thread keeps its own of them
+fn check_settles(gpa: std.mem.Allocator, settled: *Reached.Seen, player: sim.Player) !void {
+    var path: [busy_max]frontier.Packed(Key) = undefined;
     var next = player;
     for (0..busy_max) |i| {
-        const k = key(&next);
-        if (free(next.mode) or settled.contains(k)) {
+        path[i] = frontier.pack(key(&next));
+        if (free(next.mode) or settled.contains(path[i])) {
             for (path[0..i]) |done| try settled.put(gpa, done, {});
             return;
         }
-        path[i] = k;
         next = step(next, .{});
     }
     return fail("never settles with no input", player, .{}, next);
@@ -670,64 +860,75 @@ fn check_free_press(player: sim.Player) walk.Fail!void {
     }
 }
 
-const Worker = struct {
-    states: []const sim.Player,
-    seen: *const KeySet,
-    hands: Hands,
-    found: std.ArrayList(sim.Player) = .empty,
-    mine: KeySet = .empty,
+// one state of so many is stepped by the inputs left out too
+const told_every = 32;
+
+fn check_told(player: sim.Player, inputs: *const Inputs, part: u32) walk.Fail!void {
+    const reads: Reads = .of(&player);
+    const all = inputs.all;
+    for (all[all.len * part / Visitor.parts .. all.len * (part + 1) / Visitor.parts]) |input| {
+        const told = reads.told(input);
+        if (std.meta.eql(input, told)) continue;
+        const now = step(player, input);
+        const same = step(player, told);
+        const as_told = std.meta.eql(key(&now), key(&same)) and
+            std.meta.eql(now.events, same.events);
+        if (!as_told)
+            return fail("an input the walk leaves out changes a step", player, input, now);
+    }
+}
+
+// one thread's part of a walk
+const Visitor = struct {
+    gpa: std.mem.Allocator,
+    inputs: *const Inputs,
+    settled: Reached.Seen = .empty,
     steps: usize = 0,
     cover: Cover = Cover.empty,
-    err: ?anyerror = null,
 
-    fn run(self: *Worker, gpa: std.mem.Allocator) void {
-        self.walk(gpa) catch |err| {
-            self.err = err;
-        };
-    }
+    pub const parts = 8;
 
-    fn walk(self: *Worker, gpa: std.mem.Allocator) !void {
-        for (self.states) |queued| {
-            var player = queued;
-            player.dir = .down;
+    pub fn visit(
+        self: *Visitor,
+        finds: *Reached.Finds,
+        queued: *const sim.Player,
+        part: u32,
+    ) !void {
+        var player = queued.*;
+        player.dir = .down;
+        if (part == 0) {
+            try check_settles(self.gpa, &self.settled, queued.*);
             try check_free_press(player);
-            for (0..input_count()) |i| {
-                var input = input_at(i);
-                input.cycle = self.hands.cycle;
-                if (!relevant(player, input)) continue;
-                const unusable = (input.cycle_right and !self.hands.swaps) or
-                    (input.morph and !self.hands.morphs);
-                if (unusable) continue;
+        }
+        if (frontier.hash_of(key(&player)) % told_every == 0)
+            try check_told(player, self.inputs, part);
+        const all = self.inputs.of(&player);
+        const places = all[all.len * part / parts .. all.len * (part + 1) / parts];
+        var ages: [2]u32 = undefined;
+        for (ages_at(queued, &ages)) |age| for (stances(&player)) |tree| for (edges(
+            &player,
+        )) |edge| {
+            var from = player;
+            from.edge = edge;
+            from.mode_ticks = age;
+            from.beast.how.tree = tree;
+            for (places) |place| for (paces(&player)) |twice| {
+                var input = self.inputs.all[place];
+                input.twice = twice;
                 var holds: [load.stages + 1]u16 = undefined;
-                var ages: [2]u32 = undefined;
-                const aged = ages_at(&queued, &ages);
-                for (aged) |age| for (releases_at(player, input, &holds)) |held| for (
-                    stances(&player),
-                ) |tree| for (paces(&player)) |twice| for (edges(&player)) |edge| {
-                    var from = player;
-                    from.edge = edge;
-                    from.mode_ticks = age;
-                    from.beast.how.tree = tree;
-                    input.twice = twice;
+                for (releases_at(player, input, &holds)) |held| {
                     const next = step_held(from, input, held);
                     self.steps += 1;
                     try check_step(from, input, next);
                     try check_branch(from, input, next, &self.cover);
-                    const k = key(&next);
-                    if (self.seen.contains(k)) continue;
-                    const gop = try self.mine.getOrPut(gpa, k);
-                    if (!gop.found_existing) try self.found.append(gpa, next);
-                };
-            }
-        }
+                    try finds.add(key(&next), &next);
+                }
+            };
+        };
     }
 };
 
-const max_workers = 8;
-
 test "player logic: every reachable state keeps the invariants, settles, takes presses" {
-    // its own shard (build.zig heavy_walks)
-    if (walk_options.skip_heavy) return error.SkipZigTest;
     var cover: Cover = Cover.empty;
     var start = sim.Player.init(center);
     start.arms.levels = sim.fight_form_cyborg.full;
@@ -736,8 +937,9 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     // state every hand's swaps reach)
     const bag_classes = std.enums.values(sim.combat.Weapon)[0..sim.class.in_hand];
     const slots = sim.combat.right_slots;
-    var states: usize = 0;
-    var steps: usize = 0;
+    const gpa = std.testing.allocator;
+    var jobs: std.ArrayList(Job) = .empty;
+    defer jobs.deinit(gpa);
     var first: usize = 0;
     while (first < bag_classes.len) : (first += slots) {
         var hand: sim.combat.Cycle = .{ .slots = @splat(null) };
@@ -746,31 +948,20 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
         var p = start;
         p.weapon = bag_classes[first];
         const hands: Hands = .{ .cycle = hand, .swaps = true, .morphs = first == 0 };
-        const own = try walk_from(p, hands, &cover);
-        std.debug.print("{t} hand walk: {d} states, {d} transitions\n", .{
-            p.weapon, own.states, own.steps,
-        });
-        states += own.states;
-        steps += own.steps;
+        try jobs.append(gpa, .{ .name = @tagName(p.weapon), .start = p, .hands = hands });
     }
-    try std.testing.expect(states > 100_000 and steps > 100_000_000);
+    const swapped = jobs.items.len;
     // the cyborg with no arm owned (none drawn yet in the game: system/form/cyborg.zig)
     var bare = start;
     bare.form = .cyborg;
     bare.arms.levels = .initFill(0);
-    const unarmed = try walk_from(bare, .{}, &cover);
-    std.debug.print("unarmed cyborg walk: {d} states, {d} transitions\n", .{
-        unarmed.states, unarmed.steps,
-    });
+    try jobs.append(gpa, .{ .name = "unarmed cyborg", .start = bare });
     // the saber's lower levels: the first walk holds every arm at its top
     for (1..sim.fight_form_cyborg.levels_most) |level| {
         var p = start;
         p.form = .cyborg;
         p.arms.levels.set(.saber, @intCast(level));
-        const own = try walk_from(p, .{}, &cover);
-        std.debug.print("{t} walk: {d} states, {d} transitions\n", .{
-            p.fighter(), own.states, own.steps,
-        });
+        try jobs.append(gpa, .{ .name = "cyborg saber", .level = level, .start = p });
     }
     // the vampire with each of his sets in hand (which one the swap lands on: weapon_set.zig); his
     // systems' own fields (taut, gone, held_ticks) are no input of a press
@@ -778,31 +969,30 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
         var p = start;
         p.form = .vampire;
         p.sets = .{ .set = set, .levels = .initFill(3) };
-        const own = try walk_from(p, .{}, &cover);
-        std.debug.print("{t} walk: {d} states, {d} transitions\n", .{
-            p.fighter(), own.states, own.steps,
-        });
+        try jobs.append(gpa, .{ .name = @tagName(set), .start = p });
     }
     // the pirate at each level, every hat reached by the bow
     for (1..4) |level| {
         var hatted = start;
         hatted.form = .pirate;
         hatted.hats.levels = .initFill(@intCast(level));
-        const own = try walk_from(hatted, .{}, &cover);
-        std.debug.print("pirate {d} walk: {d} states, {d} transitions\n", .{
-            level, own.states, own.steps,
-        });
+        try jobs.append(gpa, .{ .name = "pirate", .level = level, .start = hatted });
     }
     // the alien at each level, each arm's turn and size of his fire reached by his blows
     for (0..3) |gain| {
         var alien = start;
         alien.form = .alien;
         alien.gain = @intCast(gain);
-        const own = try walk_from(alien, .{}, &cover);
-        std.debug.print("alien {d} walk: {d} states, {d} transitions\n", .{
-            gain + 1, own.states, own.steps,
-        });
+        try jobs.append(gpa, .{ .name = "alien", .level = gain + 1, .start = alien });
     }
+    try walk_all(jobs.items, &cover);
+    var states: usize = 0;
+    var steps: usize = 0;
+    for (jobs.items[0..swapped]) |*job| {
+        states += job.walked.states;
+        steps += job.walked.steps;
+    }
+    try std.testing.expect(states > 100_000 and steps > 100_000_000);
     try std.testing.expectEqual(rows_total(), cover.count());
 }
 
@@ -810,9 +1000,11 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
 const top_body = 3;
 
 test "werewolf logic: each weapon at each level, however he stands with it" {
-    if (walk_options.skip_heavy) return error.SkipZigTest;
     var cover: Cover = Cover.empty;
-    for (std.enums.values(sim.fight_form_wolf.Set)) |set| for (0..3) |gain| {
+    var jobs: [std.enums.values(sim.fight_form_wolf.Set).len * 3]Job = undefined;
+    for (&jobs, 0..) |*job, i| {
+        const set = std.enums.values(sim.fight_form_wolf.Set)[i / 3];
+        const gain = i % 3;
         var beast = sim.Player.init(center);
         beast.form = .wolf;
         beast.scariness = top_body;
@@ -821,16 +1013,13 @@ test "werewolf logic: each weapon at each level, however he stands with it" {
         for ([_]sim.fight_form_wolf.Set{ .claws, set }) |found| {
             beast.beast.held.levels.set(found, @intCast(gain + 1));
         }
-        const own = try walk_from(beast, .{}, &cover);
-        std.debug.print("werewolf {t} {d} walk: {d} states, {d} transitions\n", .{
-            set, gain + 1, own.states, own.steps,
-        });
-        try std.testing.expect(own.states > 100);
-    };
+        job.* = .{ .name = @tagName(set), .level = gain + 1, .start = beast };
+    }
+    try walk_all(&jobs, &cover);
+    for (&jobs) |*job| try std.testing.expect(job.walked.states > 100);
 }
 
 test "werewolf logic: the change of weapon, from each to each, cut or turned at any tick" {
-    if (walk_options.skip_heavy) return error.SkipZigTest;
     var states: usize = 0;
     // each weapon at each level, the next one never at the same
     for (0..3) |turn| for (std.enums.values(sim.fight_form_wolf.Set)) |set| {
@@ -940,55 +1129,73 @@ const Hands = struct {
     morphs: bool = false,
 };
 
+// a walk of its own from `start`
+const Job = struct {
+    name: []const u8,
+    level: ?usize = null,
+    start: sim.Player,
+    hands: Hands = .{},
+    cover: Cover = Cover.empty,
+    walked: Walked = .{ .states = 0, .steps = 0 },
+    result: anyerror!void = {},
+
+    fn run(job: *Job) void {
+        job.walked = walk_from(job.start, job.hands, &job.cover) catch |err| {
+            job.result = err;
+            return;
+        };
+    }
+};
+
+fn walk_all(jobs: []Job, cover: *Cover) !void {
+    try frontier.each(std.heap.smp_allocator, jobs, Job.run);
+    for (jobs) |*job| {
+        cover.setUnion(job.cover);
+        std.debug.print("{s} {?d} walk: {d} states, {d} transitions\n", .{
+            job.name, job.level, job.walked.states, job.walked.steps,
+        });
+    }
+    for (jobs) |*job| try job.result;
+}
+
+// steps to each arm in turn as the first states of the walk: found by it alone, one arm's moves
+// after the other's, they are a chain too thin for many cores
+fn reach_arms(gpa: std.mem.Allocator, reached: *Reached, start: sim.Player) !void {
+    var at = step(start, .{ .morph = true, .ring = .cyborg });
+    for (0..std.enums.values(sim.arm_band.Arm).len) |_| {
+        while (!free(at.mode)) at = step(at, .{});
+        try std.testing.expectEqual(sim.fight_form.Id.cyborg, at.form);
+        try reached.start(gpa, key(&at), &at);
+        at = step(at, .{ .cycle_right = true });
+    }
+}
+
 fn walk_from(start: sim.Player, hands: Hands, cover: *Cover) !Walked {
     const gpa = std.heap.smp_allocator;
-    var seen: KeySet = .empty;
-    defer seen.deinit(gpa);
-    var settled: KeySet = .empty;
-    defer settled.deinit(gpa);
-    var queue: std.ArrayList(sim.Player) = .empty;
-    defer queue.deinit(gpa);
+    const inputs: Inputs = try .init(gpa, hands);
+    defer inputs.deinit(gpa);
+    const visitors = try gpa.alloc(Visitor, frontier.cores());
+    defer gpa.free(visitors);
+    @memset(visitors, .{ .gpa = gpa, .inputs = &inputs });
+    defer for (visitors) |*visitor| visitor.settled.deinit(gpa);
 
-    try seen.put(gpa, key(&start), {});
-    try queue.append(gpa, start);
-    const n_workers = @min(max_workers, std.Thread.getCpuCount() catch 1);
-    var workers: [max_workers]Worker = undefined;
-    var threads: [max_workers]std.Thread = undefined;
-    var level: usize = 0;
+    var reached: Reached = .{};
+    defer reached.deinit(gpa);
+    try reached.start(gpa, key(&start), &start);
+    if (hands.morphs) try reach_arms(gpa, &reached, start);
+    reached.walk(gpa, visitors, max_states) catch |err| {
+        if (err != error.StateSpaceTooBig) return err;
+        var by_mode = std.EnumArray(sim.Player.Mode, usize).initFill(0);
+        for (reached.states.items) |*state| by_mode.getPtr(state.mode).* += 1;
+        std.debug.print("state space over {d}: {any}\n", .{ max_states, by_mode.values });
+        return err;
+    };
     var steps: usize = 0;
-    while (level < queue.items.len) {
-        const end = queue.items.len;
-        for (queue.items[level..end]) |p| try check_settles(gpa, &settled, p);
-        const share = (end - level + n_workers - 1) / n_workers;
-        for (0..n_workers) |t| {
-            const from = @min(end, level + t * share);
-            const to = @min(end, from + share);
-            workers[t] = .{ .states = queue.items[from..to], .seen = &seen, .hands = hands };
-            threads[t] = try std.Thread.spawn(.{}, Worker.run, .{ &workers[t], gpa });
-        }
-        for (threads[0..n_workers]) |t| t.join();
-        level = end;
-        for (workers[0..n_workers]) |*w| {
-            defer w.found.deinit(gpa);
-            defer w.mine.deinit(gpa);
-            if (w.err) |e| return e;
-            steps += w.steps;
-            cover.setUnion(w.cover);
-            for (w.found.items) |n| {
-                const gop = try seen.getOrPut(gpa, key(&n));
-                if (gop.found_existing) continue;
-                try queue.append(gpa, n);
-            }
-        }
-        if (seen.count() > max_states) {
-            var by_mode = std.EnumArray(sim.Player.Mode, usize).initFill(0);
-            var it = seen.keyIterator();
-            while (it.next()) |k| by_mode.getPtr(k.mode).* += 1;
-            std.debug.print("state space over {d}: {any}\n", .{ max_states, by_mode.values });
-            return error.StateSpaceTooBig;
-        }
+    for (visitors) |*visitor| {
+        steps += visitor.steps;
+        cover.setUnion(visitor.cover);
     }
-    return .{ .states = seen.count(), .steps = steps };
+    return .{ .states = reached.states.items.len, .steps = steps };
 }
 
 // the grip walked whole: its beats run lift, shake, fly once each in their exact ticks, and at

@@ -498,3 +498,27 @@ the alien unseen (2026-12-27, Mantis, test/perf/mantis.txt, release): scene wors
 figure's px as rows of 256 bits: its edge is five shifts and ands a row, open ground flooded a row
 at once by a carry (free +% seeds), 5x5 windows read from a table; walks px by px 144 us, now 19,
 every px the same. & and | have one rank in zig: a | b & c is (a | b) & c.
+
+build and test time (2026-12-28, 20 cores; before -> after): full gate 892 -> 140 s with all of it
+rebuilt; install test 734 -> 105 s with all of it built and walked, 59 s after an edit that no walk
+reaches, 0.2 s after none; a cold cache 132 s; sema of the test build 98 -> 20 s.
+- sema: a comptime path as an argument (engine/dump.zig) was one instance a place, 38 s: one a type.
+  Pixel loops at comptime are bit masks and vectors now (quarters, on_foe, BodyPx.picture). A blob's
+  tables of extern or packed structs are one @bitCast (tool/blob.zig plain). A whole std.meta.eql of
+  every made piece with every wanted one was 4 s (land/pack.zig): the cheap fields first.
+- the walks: 711 s on one core. frontier.zig spreads the states over the cores, a level at a time,
+  the order one core's. An input a state never reads is left out: Reads says which it reads, and 1
+  state in 32, picked by its key's hash, steps all of them and must come out the same. A held move
+  of no end (combat.never: the drill's burrow) is walked to the last tick anything asks about.
+  found on the way: a move let go on an empty bar ends early and reads run, change and swap there;
+  the walk had never pressed them. Walked now, no fault in it.
+- tests: a process a core, the slowest first (tool/test_pool.zig): 348 s one by one -> 28 s.
+- a walk's binary without line numbers is the same bytes until walked code changes; zig keys a run
+  by the binary's path, so the pool keeps the hashes of the green ones itself.
+- the floor: hot.zig's release fast build, llvm 77 s of its 100 on one core and even over the game:
+  split into parts it would inline otherwise and run otherwise. The gate runs the rest beside it.
+- a tool that many builds wait for is built debug when it runs a second (overworld: 25 -> 8 s).
+- tried, no use: test-only under zig's watcher (-fincremental --watch): nothing after 70 s.
+- faults planted to see them found: a roll late, early by a tick; a windup that never ends; art off
+  by a px; a blob with a gap; a crash at the empty bar; a test that fails, crashes, leaks, logs or
+  hangs; a stored grade raised; a test file nothing imports; an import nobody uses.

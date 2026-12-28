@@ -735,7 +735,7 @@ pub const offsets = blk: {
     var o: [std.enums.values(Id).len + 1]usize = undefined;
     o[0] = 0;
     for (std.enums.values(Id), 0..) |s, i| o[i + 1] =
-        o[i] + sounds.get(s).samples();
+        o[i] + sounds.getPtrConst(s).samples();
     break :blk o;
 };
 pub const total = offsets[offsets.len - 1];
@@ -744,7 +744,7 @@ pub const total = offsets[offsets.len - 1];
 pub const widths = blk: {
     @setEvalBranchQuota(100_000);
     var out: [std.enums.values(Id).len]u8 = undefined;
-    for (std.enums.values(Id), &out) |sound, *width| width.* = sounds.get(sound).width();
+    for (std.enums.values(Id), &out) |sound, *width| width.* = sounds.getPtrConst(sound).width();
     break :blk out;
 };
 

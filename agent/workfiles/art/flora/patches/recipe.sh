@@ -1,5 +1,5 @@
 # flora: every grid from the user's pieces (bash agent/workfiles/art/flora/patches/recipe.sh <out dir>, from
-# the repo root; needs px built: zig build install, then zig-out/bin/px as $PX). Pieces: the
+# the repo root; needs px built: zig build tools, then zig-out/bin/px as $PX). Pieces: the
 # user's tree (sheet 4,11) cut into crown, lobes, trunk, bole, roots, bark; their tall grass
 # mark (sheet 0,46). Then sheet.txt says where each grid goes (px put).
 set -e

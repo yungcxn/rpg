@@ -4,8 +4,8 @@ const std = @import("std");
 const sim = @import("sim");
 const Band = @import("engine:tile/Band.zig");
 const fixed = @import("engine:fixed.zig");
-const walk_options = @import("walk_options");
 const walk = @import("../walk.zig");
+const frontier = @import("frontier.zig");
 
 // whole px (Mobs.init); the walk's places and bands in subpixels (engine/fixed.zig)
 const Shield = std.meta.Child(@FieldType(sim.Mobs, "shield"));
@@ -322,7 +322,42 @@ fn start_of(k: sim.entity_mob.Kind) sim.Mobs {
     };
 }
 
-var last_hit: sim.entity_mob.Hit = .none;
+// the walked mob and its partner
+const slots_walked = 2;
+
+// copies those two alone: whole, the 48 were most of the walk's time; `untouched` holds that no
+// step changes another one
+fn take(comptime T: type, to: *T, from: *const T) void {
+    inline for (comptime std.meta.fieldNames(T)) |name| {
+        const F = @FieldType(T, name);
+        const into = &@field(to, name);
+        const own = &@field(from, name);
+        if (comptime by_mob(F)) {
+            into[0..slots_walked].* = own[0..slots_walked].*;
+        } else if (comptime is_parts(F)) take(F, into, own) else into.* = own.*;
+    }
+}
+
+fn untouched(comptime T: type, now: *const T, was: *const T) bool {
+    inline for (comptime std.meta.fieldNames(T)) |name| {
+        const F = @FieldType(T, name);
+        const into = &@field(now, name);
+        const own = &@field(was, name);
+        if (comptime by_mob(F)) {
+            for (into[slots_walked..], own[slots_walked..]) |a, b|
+                if (!std.meta.eql(a, b)) return false;
+        } else if (comptime is_parts(F)) if (!untouched(F, into, own)) return false;
+    }
+    return true;
+}
+
+fn by_mob(comptime F: type) bool {
+    return @typeInfo(F) == .array and @typeInfo(F).array.len == sim.entity_mob.max;
+}
+
+fn is_parts(comptime F: type) bool {
+    return @typeInfo(F) == .@"struct" and @typeInfo(F).@"struct".layout == .auto;
+}
 
 const view = [2]i32{ 420, 240 };
 const sleep = (view[0] / 2 + sim.entity_mob.band_padding_px) * fixed.one;
@@ -457,13 +492,11 @@ fn alike(count: i8) i8 {
 const Blow = struct { damage: u16 = 0, poise: u8 = 0, side: Side = .front };
 
 fn mob_target(mobs: *const sim.Mobs, band: i32) @Vector(2, i32) {
-    var next = mobs.*;
-    next.pos[0] = fixed.from_px(mob_home);
-    return next.middle(0) + @Vector(2, i32){ band, 0 };
+    const from_corner = mobs.middle(0) - mobs.pos[0];
+    return fixed.from_px(mob_home) + from_corner + @Vector(2, i32){ band, 0 };
 }
 
-fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
-    var next = mobs;
+fn mob_tick(next: *sim.Mobs, at: @Vector(2, i32), scene: Scene) void {
     const at_px = fixed.px(at);
     const cam = [2]i32{ at_px[0] - view[0] / 2, at_px[1] - view[1] / 2 };
     next.awake_band = Band.of_view(cam, view, sim.entity_mob.band_padding_px);
@@ -478,7 +511,7 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
     }
     const travels = next.state[0] == .roll or next.state[0] == .fetch;
     const cracks = switch (next.kind[0]) {
-        .cobra => cobra.sheds(&next, 0),
+        .cobra => cobra.sheds(next, 0),
         .demon => true,
         // these crack in the step itself, one short of hot before it
         .berserker, .butcher, .sackman, .lumberjack, .headless, .imp, .hellhound => false,
@@ -489,13 +522,13 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
     };
     if (scene.low and cracks) next.shield[0].heat();
     if (!next.shield[0].hot()) next.shield[0].cracks = switch (next.kind[0]) {
-        .berserker => @intCast(berserker.arms_off(&next, 0)),
+        .berserker => @intCast(berserker.arms_off(next, 0)),
         .butcher, .sackman, .lumberjack, .headless, .imp, .gunslinger => cracks: {
             break :cracks if (scene.low) Shield.hot_at - 1 else 0;
         },
         .wolves, .vultures, .beekeeper, .hag => if (scene.low) Shield.hot_at - 1 else 0,
         // as many as his parts are dust
-        .skeleton => @intCast(skeleton.dust(&next, 0).count()),
+        .skeleton => @intCast(skeleton.dust(next, 0).count()),
         .cursed => if (scene.low) Shield.hot_at - 1 else 0,
         .mecha => if (scene.low) Shield.hot_at - 1 else 0,
         .cowboy, .gargoyle => if (scene.low) Shield.hot_at - 1 else 0,
@@ -503,21 +536,21 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
         .hellhound => cracks: {
             var shut: u2 = 0;
             for (0..hellhound.necks) |which|
-                shut += @intFromBool(hellhound.neck(&next, 0, which) == .shut);
+                shut += @intFromBool(hellhound.neck(next, 0, which) == .shut);
             break :cracks shut;
         },
         .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => next.shield[0].cracks,
         .ogre, .cobra, .suit, .demon => next.shield[0].cracks,
     };
     if (next.kind[0] == .wolves) {
-        wolves.acted(&next, 0, null);
+        wolves.acted(next, 0, null);
         // it runs down only where the scene says so: every other tick is its first
         const rest = &next.own.at(0).rest;
         if (scene.in_way == .rested) rest.* = 0;
         if (rest.* > 0) rest.* = wolf_rest;
     }
-    if (next.kind[0] == .vultures) vultures.acted(&next, 0, null);
-    next.air = @splat(air_of(scene.air));
+    if (next.kind[0] == .vultures) vultures.acted(next, 0, null);
+    next.air[0..slots_walked].* = @splat(air_of(scene.air));
     next.target_air = .{};
     if (next.kind[0] == .imp) {
         // a mate looks for the fire, or lies there and is none
@@ -533,9 +566,9 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
         next.timer[1] = 30;
         next.herd.reset(1);
         next.herd.set_stray(1, scene.stray != .none);
-        if (mobs.kind[0] == .collie and scene.stray == .none) next.herd.release(1);
-        const touch = (mobs.kind[0] == .crab and scene.touching) or
-            (mobs.kind[0] == .collie and scene.stray == .near);
+        if (next.kind[0] == .collie and scene.stray == .none) next.herd.release(1);
+        const touch = (next.kind[0] == .crab and scene.touching) or
+            (next.kind[0] == .collie and scene.stray == .near);
         next.pos[1] = fixed.from_px(if (touch)
             .{ mob_home[0] + touch_px, mob_home[1] + touch_px }
         else
@@ -546,21 +579,20 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
     const hears = next.kind[0] == .headless;
     const felt = next.shield[0].hot() and next.state[0] != .patrol;
     const heard = scene.in_way == .noise and
-        fixed.within(at, next.feet(0), headless.hears_within(&next, 0));
-    if (hears and next.alive(0) and (felt or heard)) headless.hear(&next, 0, at);
-    const to = if (hears) headless.target(&next, 0) else at;
+        fixed.within(at, next.feet(0), headless.hears_within(next, 0));
+    if (hears and next.alive(0) and (felt or heard)) headless.hear(next, 0, at);
+    const to = if (hears) headless.target(next, 0) else at;
     if (next.kind[0] == .hag and !next.asleep(0))
-        hag.looked_at(&next, 0, scene.in_way == .seen);
+        hag.looked_at(next, 0, scene.in_way == .seen);
     const event = next.update(0, to, 0, ground, &walk.empty);
-    if (!next.asleep(0)) meets(&next, event, at, scene.in_way);
+    if (!next.asleep(0)) meets(next, event, at, scene.in_way);
     if (!next.asleep(0)) switch (scene.stands_in) {
         .turf => {},
-        .pool => _ = cobra.eat(&next, 0),
-        .cloud => if (suit.phase_of(&next, 0) == .breathes) {
+        .pool => _ = cobra.eat(next, 0),
+        .cloud => if (suit.phase_of(next, 0) == .breathes) {
             next.own.at(0).clock = suit.breath;
         },
     };
-    return next;
 }
 
 // what his play does after his turn with what is in his way
@@ -822,20 +854,17 @@ const cobra = sim.entity_mob.kind_file(.cobra);
 const suit = sim.entity_mob.kind_file(.suit);
 const demon = sim.entity_mob.kind_file(.demon);
 
-fn mob_sees(mobs: sim.Mobs, at: @Vector(2, i32)) bool {
-    var next = mobs;
+fn mob_sees(next: *sim.Mobs, at: @Vector(2, i32)) bool {
     next.pos[0] = fixed.from_px(mob_home);
     return next.sees(0, at, &walk.empty);
 }
 
 fn mob_event(
-    mobs: sim.Mobs,
+    next: *sim.Mobs,
     at: @Vector(2, i32),
     event: MobEvent,
     blow: Blow,
-) sim.Mobs {
-    var next = mobs;
-    last_hit = .none;
+) sim.entity_mob.Hit {
     switch (event) {
         .none => {},
         .hit => if (next.alive(0)) {
@@ -847,41 +876,32 @@ fn mob_event(
                 .flank => .{ -face[1], face[0] },
             };
             const from_side = middle + fixed.scale(way, hitter);
-            last_hit = next.hit(0, from_side, blow.damage, blow.poise);
+            return next.hit(0, from_side, blow.damage, blow.poise);
         },
         .parried => if (next.lunging(0) and next.strike(0).parry) next.parried(0, at),
         .landed => if (next.lunging(0) and !next.strike(0).thrown) next.landed(0),
         .thrown => if (next.row(0).decoy != null) {
             _ = sim.decoy.catches(
-                &next,
+                next,
                 0,
-                sim.decoy.mouth(&next, 0, next.row(0).decoy.?),
+                sim.decoy.mouth(next, 0, next.row(0).decoy.?),
                 at,
             );
         },
         .knocked => if (next.row(0).decoy) |decoy| if (next.state[0] == .windup) {
-            _ = sim.decoy.jam(&next, 0, decoy);
+            _ = sim.decoy.jam(next, 0, decoy);
         },
     }
-    return next;
+    return .none;
 }
 
-fn mob_step(
-    r: sim.Mobs,
-    band: i32,
-    ev: MobEvent,
-    blow: Blow,
-    ex: Scene,
-) sim.Mobs {
-    const at = mob_target(&r, band);
-    return mob_event(mob_tick(r, at, ex), at, ev, blow);
+fn mob_step(next: *sim.Mobs, band: i32, ev: MobEvent, blow: Blow, ex: Scene) void {
+    const at = mob_target(next, band);
+    mob_tick(next, at, ex);
+    _ = mob_event(next, at, ev, blow);
 }
 
-fn pinned(
-    kind_row: *const sim.mob_kind.KindRow,
-    mobs: sim.Mobs,
-) sim.Mobs {
-    var next = mobs;
+fn pin(kind_row: *const sim.mob_kind.KindRow, next: *sim.Mobs) void {
     if (next.poise_rest[0] > 0) next.poise_rest[0] = kind_row.rest;
     if (next.hp[0] > 0) next.hp[0] = kind_row.hp;
     next.shield[0] = shield_class(next.shield[0]);
@@ -892,7 +912,6 @@ fn pinned(
     if (kind_row.footing) |footing| if (next.tripods.of(0).leg_clock > 0) {
         next.tripods.at(0).leg_clock = footing.window;
     };
-    return next;
 }
 
 const walked_rest = 1000;
@@ -1726,42 +1745,47 @@ fn check_beam_step(
 
 fn check_mob_calms(
     kind_row: *const sim.mob_kind.KindRow,
-    mobs: sim.Mobs,
+    mobs: *const sim.Mobs,
+    next: *sim.Mobs,
 ) walk.Fail!void {
     const away = bands(kind_row).away;
     const rest: sim.entity_mob.State = if (kind_row.blast != null) .brace else .patrol;
-    var next = mobs;
+    take(sim.Mobs, next, mobs);
     for (0..mob_busy_max) |_| {
         // a bird's shadow goes round home
-        const circles = next.kind[0] == .vultures and vultures.does(&next, 0, .rounds);
-        const statue = next.kind[0] == .hag and hag.does(&next, 0, .sleeps);
-        const sits = next.kind[0] == .gargoyle and gargoyle.in_stone(&next, 0);
+        const circles = next.kind[0] == .vultures and vultures.does(next, 0, .rounds);
+        const statue = next.kind[0] == .hag and hag.does(next, 0, .sleeps);
+        const sits = next.kind[0] == .gargoyle and gargoyle.in_stone(next, 0);
         const calm = next.state[0] == rest or next.state[0] == .down or circles or statue or sits;
         if (calm and next.poise[0] == kind_row.poise) return;
-        next = mob_step(next, away, .none, .{}, .{});
+        mob_step(next, away, .none, .{}, .{});
     }
     const what = "never calms with the player away";
-    return mob_fail(what, mob_key(&mobs), away, .none, mob_key(&next));
+    return mob_fail(what, mob_key(mobs), away, .none, mob_key(next));
 }
 
 fn check_twin(
     c: *const sim.mob_kind.KindRow,
-    r: sim.Mobs,
+    r: *const sim.Mobs,
     band: i32,
     ev: MobEvent,
     blow: Blow,
     ex: Scene,
-    n: sim.Mobs,
+    n: *const sim.Mobs,
 ) walk.Fail!void {
-    var from = pinned(c, r);
-    if (r.poise_rest[0] == 1) from.poise_rest[0] = 1;
-    const at = mob_target(&r, band);
+    var twin = r.*;
+    pin(c, &twin);
+    if (r.poise_rest[0] == 1) twin.poise_rest[0] = 1;
+    var ticked = r.*;
+    mob_tick(&ticked, mob_target(r, band), ex);
     var b = blow;
-    b.damage = damage_class(c, mob_tick(r, at, ex).shield[0].hot(), blow.damage);
-    const twin = pinned(c, mob_step(from, band, ev, b, ex));
-    const end = pinned(c, n);
+    b.damage = damage_class(c, ticked.shield[0].hot(), blow.damage);
+    mob_step(&twin, band, ev, b, ex);
+    pin(c, &twin);
+    var end = n.*;
+    pin(c, &end);
     if (!std.meta.eql(mob_key(&twin), mob_key(&end)))
-        return mob_fail("a step the main walk misses", mob_key(&r), band, ev, mob_key(&n));
+        return mob_fail("a step the main walk misses", mob_key(r), band, ev, mob_key(n));
 }
 
 fn has_own_moves(k: sim.entity_mob.Kind) bool {
@@ -1809,125 +1833,175 @@ fn reachable(
 
 const Walk = enum { main, exact };
 
-fn explore_mob(
-    gpa: std.mem.Allocator,
-    k: sim.entity_mob.Kind,
-    comptime depth: Walk,
-) !usize {
+// one thread's part of a walk
+fn Visitor(comptime depth: Walk) type {
+    return struct {
+        const Self = @This();
+        const Reached = frontier.Of(sim.Mobs, MobKey, Self);
+
+        kind: sim.entity_mob.Kind,
+        kind_row: *const sim.mob_kind.KindRow,
+        bnd: Bands,
+        sides: usize,
+        // where every walk of the kind starts: the slots it never touches stay as they are there
+        start: *const sim.Mobs,
+        ticked: sim.Mobs,
+        next: sim.Mobs,
+
+        fn init(k: sim.entity_mob.Kind, start: *const sim.Mobs) Self {
+            const kind_row = sim.mob_kind.table.getPtrConst(k);
+            const flanks = kind_row.freewheel != null or kind_row.turnabout != null;
+            const sides: usize = sides: {
+                if (flanks) break :sides 3;
+                const by_side = k == .butcher or k == .hellhound or k == .mecha;
+                if (kind_row.back > 1 or kind_row.guard != null or by_side) break :sides 2;
+                break :sides 1;
+            };
+            return .{
+                .kind = k,
+                .kind_row = kind_row,
+                .bnd = bands(kind_row),
+                .sides = sides,
+                .start = start,
+                .ticked = start.*,
+                .next = start.*,
+            };
+        }
+
+        pub const parts = 1;
+
+        pub fn visit(self: *Self, finds: *Reached.Finds, mobs: *const sim.Mobs, _: u32) !void {
+            if (depth == .main) try check_mob_calms(self.kind_row, mobs, &self.next);
+            var refill_list: [std.enums.values(Refill).len]Refill = undefined;
+            const nights: usize = if (self.kind_row.beam != null) 2 else 1;
+            const variants = self.refills(mobs, &refill_list);
+            for (self.bnd.all[0..self.bnd.n]) |band| for (variants) |refill| {
+                for (0..nights) |night| for (scenes_of(self.kind)) |scene| {
+                    const ticked = &self.ticked;
+                    take(sim.Mobs, ticked, mobs);
+                    switch (refill) {
+                        .none => {},
+                        .rest => ticked.poise_rest[0] = 1,
+                        .legs => ticked.tripods.at(0).leg_clock = 1,
+                        .breath => ticked.own.at(0).clock = 1,
+                        .rested => ticked.own.at(0).rest = 1,
+                    }
+                    ticked.quiet = night == 1;
+                    const at = mob_target(mobs, band);
+                    const sighted = mob_sees(ticked, at);
+                    mob_tick(ticked, at, scene);
+                    try self.strike(finds, mobs, band, scene, sighted);
+                };
+            };
+            for ([_]*const sim.Mobs{ &self.ticked, &self.next }) |end| {
+                if (untouched(sim.Mobs, end, self.start)) continue;
+                std.debug.print("{t}: a step changes a mob that is not walked\n", .{self.kind});
+                return error.Invariant;
+            }
+        }
+
+        // every event and blow on the mob as its tick left it
+        fn strike(
+            self: *Self,
+            finds: *Reached.Finds,
+            mobs: *const sim.Mobs,
+            band: i32,
+            scene: Scene,
+            sighted: bool,
+        ) !void {
+            const kind_row = self.kind_row;
+            const sides = self.sides;
+            const bar = @as(usize, kind_row.poise) + 1;
+            // the exact walk deals whole half hearts: the step reads hp only as 0 or more
+            // (verify.txt)
+            const halves_max = kind_row.hp / sim.hp.half_heart;
+            const damages: usize = if (depth == .main) 3 else @as(usize, halves_max) + 1;
+            const at = mob_target(mobs, band);
+            const was = mob_key(mobs);
+            const next = &self.next;
+            for (std.enums.values(MobEvent)) |event| {
+                const event_blows: usize = if (event == .hit) damages * bar * sides else 1;
+                for (0..event_blows) |x| {
+                    const d: u16 = @intCast(x / sides / bar);
+                    const halves = d * sim.hp.half_heart;
+                    const blow: Blow = .{
+                        .damage = if (depth == .main)
+                            ([3]u16{ 0, 1, kind_row.hp })[d]
+                        else
+                            halves,
+                        .poise = @intCast(x / sides % bar),
+                        .side = @fromBackingInt(@intCast(x % sides)),
+                    };
+                    take(sim.Mobs, next, &self.ticked);
+                    const hit = mob_event(next, at, event, blow);
+                    if (depth == .exact)
+                        try check_twin(kind_row, mobs, band, event, blow, scene, next);
+                    const now = mob_key(next);
+                    try check_mob_step(kind_row, was, sighted, band, event, blow, now);
+                    const stepped: Step = .{
+                        .a = was,
+                        .met = self.ticked.state[0],
+                        .ex = scene,
+                        .ev = event,
+                        .blow = blow,
+                        .band = band,
+                    };
+                    try check_special_step(kind_row, stepped, hit, now);
+                    try check_own_step(stepped, now);
+                    if (depth == .main) pin(kind_row, next);
+                    next.quiet = false;
+                    next.shield[0] = shield_class(next.shield[0]);
+                    try finds.add(mob_key(next), next);
+                }
+            }
+        }
+
+        fn refills(
+            self: *const Self,
+            mobs: *const sim.Mobs,
+            list: *[std.enums.values(Refill).len]Refill,
+        ) []const Refill {
+            const k = self.kind;
+            // no headless man rests from a throw while his head is still away
+            const bereft = k == .headless and headless.head_off(mobs, 0);
+            const rested = k == .demon or k == .butcher or k == .sackman or k == .beekeeper or
+                (k == .headless and !bereft);
+            const wanted = [_]struct { Refill, bool }{
+                .{ .rest, mobs.poise_rest[0] > 0 },
+                .{ .legs, mobs.tripods.of(0).leg_clock > 0 },
+                .{ .breath, mobs.own.of(0).clock > 0 },
+                .{ .rested, rested and mobs.own.of(0).rest > 0 },
+            };
+            list[0] = .none;
+            var n: usize = 1;
+            for (wanted) |one| if (depth == .main and one[1]) {
+                list[n] = one[0];
+                n += 1;
+            };
+            return list[0..n];
+        }
+    };
+}
+
+fn explore_mob(k: sim.entity_mob.Kind, comptime depth: Walk, threads: usize) !usize {
+    const gpa = std.heap.smp_allocator;
     const kind_row = sim.mob_kind.table.getPtrConst(k);
-    var seen: std.AutoHashMapUnmanaged(MobKey, void) = .empty;
-    defer seen.deinit(gpa);
-    var queue: std.ArrayList(sim.Mobs) = .empty;
-    defer queue.deinit(gpa);
     const cold = start_of(k);
     var hot = cold;
     hot.shield[0].heat();
     if (k == .berserker) hot.own.at(0).count = berserker.arms_most;
     if (k == .hellhound) hot.own.at(0).count = hellhound.all_shut;
     if (k == .skeleton) hot.own.at(0).count = (1 << skeleton.parts) - 1;
-    for ([_]sim.Mobs{ cold, hot }) |start| {
-        try seen.put(gpa, mob_key(&start), {});
-        try queue.append(gpa, start);
-    }
-    const bnd = bands(kind_row);
-    const flanks = kind_row.freewheel != null or kind_row.turnabout != null;
-    const sides: usize = sides: {
-        if (flanks) break :sides 3;
-        const by_side = k == .butcher or k == .hellhound or k == .mecha;
-        if (kind_row.back > 1 or kind_row.guard != null or by_side) break :sides 2;
-        break :sides 1;
-    };
-    const bar = @as(usize, kind_row.poise) + 1;
-    // the exact walk deals whole half hearts: the step reads hp only as 0 or more (verify.txt)
-    const halves_max = kind_row.hp / sim.hp.half_heart;
-    const damages: usize = if (depth == .main) 3 else @as(usize, halves_max) + 1;
-    const blows = damages * bar * sides;
-    const nights: usize = if (kind_row.beam != null) 2 else 1;
-    var head: usize = 0;
-    while (head < queue.items.len) : (head += 1) {
-        const mobs = queue.items[head];
-        if (depth == .main) try check_mob_calms(kind_row, mobs);
-        var refills: [std.enums.values(Refill).len]Refill = @splat(.none);
-        var n_refills: usize = 1;
-        if (depth == .main and mobs.poise_rest[0] > 0) {
-            refills[n_refills] = .rest;
-            n_refills += 1;
-        }
-        if (depth == .main and mobs.tripods.of(0).leg_clock > 0) {
-            refills[n_refills] = .legs;
-            n_refills += 1;
-        }
-        if (depth == .main and mobs.own.of(0).clock > 0) {
-            refills[n_refills] = .breath;
-            n_refills += 1;
-        }
-        // no headless man rests from a throw while his head is still away
-        const bereft = k == .headless and headless.head_off(&mobs, 0);
-        const rested = k == .demon or k == .butcher or k == .sackman or k == .beekeeper or
-            (k == .headless and !bereft);
-        if (depth == .main and rested and mobs.own.of(0).rest > 0) {
-            refills[n_refills] = .rested;
-            n_refills += 1;
-        }
-        const variants = refills[0..n_refills];
-        for (bnd.all[0..bnd.n]) |band| for (variants) |refill| for (0..nights) |night| {
-            for (scenes_of(k)) |scene| {
-                var from = mobs;
-                switch (refill) {
-                    .none => {},
-                    .rest => from.poise_rest[0] = 1,
-                    .legs => from.tripods.at(0).leg_clock = 1,
-                    .breath => from.own.at(0).clock = 1,
-                    .rested => from.own.at(0).rest = 1,
-                }
-                from.quiet = night == 1;
-                const at = mob_target(&mobs, band);
-                const sighted = mob_sees(from, at);
-                const ticked = mob_tick(from, at, scene);
-                for (std.enums.values(MobEvent)) |event| {
-                    const event_blows: usize = if (event == .hit) blows else 1;
-                    for (0..event_blows) |x| {
-                        const d: u16 = @intCast(x / sides / bar);
-                        const halves = d * sim.hp.half_heart;
-                        const blow: Blow = .{
-                            .damage = if (depth == .main)
-                                ([3]u16{ 0, 1, kind_row.hp })[d]
-                            else
-                                halves,
-                            .poise = @intCast(x / sides % bar),
-                            .side = @fromBackingInt(@intCast(x % sides)),
-                        };
-                        const next = mob_event(ticked, at, event, blow);
-                        const hit = last_hit;
-                        if (depth == .exact) {
-                            try check_twin(kind_row, mobs, band, event, blow, scene, next);
-                        }
-                        const was = mob_key(&mobs);
-                        const now = mob_key(&next);
-                        try check_mob_step(kind_row, was, sighted, band, event, blow, now);
-                        const stepped: Step = .{
-                            .a = was,
-                            .met = ticked.state[0],
-                            .ex = scene,
-                            .ev = event,
-                            .blow = blow,
-                            .band = band,
-                        };
-                        try check_special_step(kind_row, stepped, hit, now);
-                        try check_own_step(stepped, now);
-                        var kept = if (depth == .main) pinned(kind_row, next) else next;
-                        kept.quiet = false;
-                        kept.shield[0] = shield_class(kept.shield[0]);
-                        const gop = try seen.getOrPut(gpa, mob_key(&kept));
-                        if (!gop.found_existing) try queue.append(gpa, kept);
-                    }
-                }
-            }
-        };
-    }
+
+    const visitors = try gpa.alloc(Visitor(depth), threads);
+    defer gpa.free(visitors);
+    for (visitors) |*visitor| visitor.* = .init(k, &cold);
+    var reached: Visitor(depth).Reached = .{};
+    defer reached.deinit(gpa);
+    for ([_]*const sim.Mobs{ &cold, &hot }) |start| try reached.start(gpa, mob_key(start), start);
+    try reached.walk(gpa, visitors, std.math.maxInt(u32));
     var states: std.EnumSet(sim.entity_mob.State) = .empty;
-    var keys = seen.keyIterator();
-    while (keys.next()) |key_seen| states.insert(key_seen.state);
+    for (reached.states.items) |*state| states.insert(state.state[0]);
     const want = reachable(k, kind_row);
     if (!states.eql(want)) {
         for (std.enums.values(sim.entity_mob.State)) |state| {
@@ -1945,7 +2019,7 @@ fn explore_mob(
         });
         return error.Invariant;
     }
-    return seen.count();
+    return reached.states.items.len;
 }
 
 // a clock pinned to its whole, on its last tick: the bar's rest, the tripod's legs, the suit's
@@ -1985,10 +2059,11 @@ fn explore_bar(gpa: std.mem.Allocator, k: sim.entity_mob.Kind) !usize {
         mobs.poise_rest[0] = from[1];
         for (0..@as(usize, kind_row.poise) + 2) |hits| {
             const reset = hits > kind_row.poise;
-            const next = if (reset)
-                mob_step(mobs, b.far, .none, .{}, .{})
+            var next = mobs;
+            if (reset)
+                mob_step(&next, b.far, .none, .{}, .{})
             else
-                mob_step(mobs, b.away, .hit, .{ .poise = @intCast(hits) }, .{});
+                mob_step(&next, b.away, .hit, .{ .poise = @intCast(hits) }, .{});
             const to = [2]u8{ next.poise[0], next.poise_rest[0] };
             const want: [2]u8 = if (reset)
                 .{ kind_row.poise, 0 }
@@ -2008,18 +2083,27 @@ fn explore_bar(gpa: std.mem.Allocator, k: sim.entity_mob.Kind) !usize {
 }
 
 test "mob logic: every reachable state keeps the telegraph, the opening, and calms down" {
-    // its own shard (build.zig heavy_walks)
-    if (walk_options.skip_heavy) return error.SkipZigTest;
+    const Job = struct {
+        kind: sim.entity_mob.Kind,
+        reached: anyerror!usize = 0,
+
+        fn run(job: *@This()) void {
+            job.reached = explore_mob(job.kind, .main, frontier.cores());
+        }
+    };
+    var jobs: [std.enums.values(sim.entity_mob.Kind).len]Job = undefined;
+    for (&jobs, std.enums.values(sim.entity_mob.Kind)) |*job, k| job.* = .{ .kind = k };
+    try frontier.each(std.testing.allocator, @as([]Job, &jobs), Job.run);
     var wrong = false;
-    for (std.enums.values(sim.entity_mob.Kind)) |k| {
+    for (&jobs) |*job| {
         // one kind's fault hides no other's
-        const reached = explore_mob(std.testing.allocator, k, .main) catch |err| {
-            std.debug.print("{t}: {t}\n", .{ k, err });
+        const reached = job.reached catch |err| {
+            std.debug.print("{t}: {t}\n", .{ job.kind, err });
             wrong = true;
             continue;
         };
-        if (reached == mob_states.get(k)) continue;
-        std.debug.print("{t}: {d} states\n", .{ k, reached });
+        if (reached == mob_states.get(job.kind)) continue;
+        std.debug.print("{t}: {d} states\n", .{ job.kind, reached });
         wrong = true;
     }
     try std.testing.expect(!wrong);
@@ -2034,7 +2118,7 @@ test "mob bar: every pair reached keeps the rules, and every pinned class is rea
 }
 
 test "mob abstraction: every concrete step of the grazer has its twin in the main walk" {
-    const reached = try explore_mob(std.testing.allocator, .grazer, .exact);
+    const reached = try explore_mob(.grazer, .exact, frontier.cores());
     try std.testing.expectEqual(grazer_exact_states, reached);
 }
 

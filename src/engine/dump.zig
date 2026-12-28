@@ -5,7 +5,7 @@ const std = @import("std");
 pub const Error = std.Io.Writer.Error || std.Io.Reader.Error || error{NotADump};
 
 const magic = "dmp1".*;
-const record_sig = fnv("record");
+const record_sig = fold(seed, "record");
 
 /// a load's changes against the type it fills: fields the dump lacks keep the value they had
 pub const Report = struct {
@@ -45,7 +45,7 @@ pub fn read(bytes: []const u8, root: anytype) Error!Report {
 
     var report: Report = .{};
     inline for (@typeInfo(Root).@"struct".field_names) |name| {
-        try read_record(&reader, @field(root, name), name, &report);
+        try read_record(&reader, @field(root, name), &report);
     }
     return report;
 }
@@ -138,7 +138,7 @@ fn payload_size(comptime F: type) comptime_int {
 }
 
 fn sig_of(comptime F: type) u64 {
-    return comptime if (is_record(F)) record_sig else fnv(signature(F));
+    return comptime if (is_record(F)) record_sig else shape(F);
 }
 
 fn write_record(writer: *std.Io.Writer, value: anytype) Error!void {
@@ -151,13 +151,11 @@ fn write_record(writer: *std.Io.Writer, value: anytype) Error!void {
     }
 }
 
-fn read_record(
-    reader: *std.Io.Reader,
-    into: anytype,
-    comptime path: []const u8,
-    report: *Report,
-) Error!void {
+// one instance a type, wherever the state holds it: a path as an argument was one a place, 38 s
+// of every compile
+fn read_record(reader: *std.Io.Reader, into: anytype, report: *Report) Error!void {
     const T = Child(@TypeOf(into));
+    const owner = @typeName(T);
     const leaf_table = comptime leaves(T);
     const record_names = comptime records(T);
     var seen: [leaf_table.len + record_names.len]bool = @splat(false);
@@ -168,7 +166,7 @@ fn read_record(
         const payload = try reader.take(try reader.takeInt(u32, .little));
         const entry: Entry = .{ .name = name, .sig = sig, .payload = payload };
         if (leaf_table.len != 0) {
-            if (read_leaf(leaf_table, std.mem.asBytes(into), entry, path, report)) |i| {
+            if (read_leaf(leaf_table, std.mem.asBytes(into), entry, owner, report)) |i| {
                 seen[i] = true;
                 continue;
             }
@@ -178,24 +176,23 @@ fn read_record(
             if (std.mem.eql(u8, name, field_name)) {
                 seen[i] = true;
                 if (sig != record_sig) {
-                    note("retyped, kept as it was", path, field_name);
+                    note("retyped, kept as it was", owner, field_name);
                     report.retyped += 1;
                 } else {
                     var inner: std.Io.Reader = .fixed(payload);
-                    const inner_path = path ++ "." ++ field_name;
-                    try read_record(&inner, &@field(into, field_name), inner_path, report);
+                    try read_record(&inner, &@field(into, field_name), report);
                 }
                 break;
             }
         } else {
-            note("gone, dropped", path, name);
+            note("gone, dropped", owner, name);
             report.gone += 1;
         }
     }
 
-    note_added(leaf_table, seen[0..leaf_table.len], path, report);
+    note_added(leaf_table, seen[0..leaf_table.len], owner, report);
     inline for (record_names, leaf_table.len..) |field_name, i| if (!seen[i]) {
-        note("new, kept as it was", path, field_name);
+        note("new, kept as it was", owner, field_name);
         report.added += 1;
     };
 }
@@ -219,7 +216,7 @@ noinline fn read_leaf(
     table: []const Leaf,
     into: []u8,
     entry: Entry,
-    path: []const u8,
+    owner: []const u8,
     report: *Report,
 ) ?usize {
     const index = for (table, 0..) |leaf, i| {
@@ -227,7 +224,7 @@ noinline fn read_leaf(
     } else return null;
     const leaf = &table[index];
     if (entry.sig != leaf.sig or entry.payload.len != leaf.size) {
-        note("retyped, kept as it was", path, leaf.name);
+        note("retyped, kept as it was", owner, leaf.name);
         report.retyped += 1;
     } else @memcpy(into[leaf.offset..][0..leaf.size], entry.payload);
     return index;
@@ -236,11 +233,11 @@ noinline fn read_leaf(
 noinline fn note_added(
     table: []const Leaf,
     seen: []const bool,
-    path: []const u8,
+    owner: []const u8,
     report: *Report,
 ) void {
     for (table, seen) |leaf, was_seen| if (!was_seen) {
-        note("new, kept as it was", path, leaf.name);
+        note("new, kept as it was", owner, leaf.name);
         report.added += 1;
     };
 }
@@ -291,49 +288,60 @@ fn header(comptime name: []const u8, comptime F: type) []const u8 {
 }
 
 // one instance a message: a log call per field and type made the dump code most of the library
-fn note(comptime what: []const u8, path: []const u8, name: []const u8) void {
-    std.log.info("dump: {s}.{s} " ++ what, .{ path, name });
+fn note(comptime what: []const u8, owner: []const u8, name: []const u8) void {
+    std.log.info("dump: {s}.{s} " ++ what, .{ owner, name });
 }
 
-// the type's shape as text: a changed width, order, enum tag or nested field changes it
-fn signature(comptime T: type) []const u8 {
-    @setEvalBranchQuota(1_000_000);
-    return switch (@typeInfo(T)) {
-        .int, .float, .bool, .void => @typeName(T),
-        .@"enum" => |info| blk: {
-            var out: []const u8 = "enum(" ++ @typeName(info.tag_type) ++ "){";
-            for (info.field_names, info.field_values) |name, value| {
-                out = out ++ name ++ std.fmt.comptimePrint("={d},", .{value});
-            }
-            break :blk out ++ "}";
-        },
-        .array => |array| std.fmt.comptimePrint("[{d}]", .{array.len}) ++ signature(array.child),
-        .vector => |vector| std.fmt.comptimePrint("@Vector({d})", .{vector.len}) ++
-            signature(vector.child),
-        .optional => |optional| "?" ++ signature(optional.child),
-        .@"struct" => |info| blk: {
-            var out: []const u8 = @tagName(info.layout) ++ " struct{";
-            for (info.field_names, info.field_types) |name, Field| {
-                out = out ++ name ++ ":" ++ signature(Field) ++ ",";
-            }
-            break :blk out ++ "}";
-        },
-        .@"union" => |info| blk: {
-            var out: []const u8 = "union(" ++ signature(info.tag_type.?) ++ "){";
-            for (info.field_names, info.field_types) |name, Field| {
-                out = out ++ name ++ ":" ++ signature(Field) ++ ",";
-            }
-            break :blk out ++ "}";
-        },
-        else => @compileError("dump: no signature for " ++ @typeName(T)),
+// the type's shape: a changed width, order, enum tag or nested field changes it; a type hashed
+// once, however often the state holds it
+fn shape(comptime T: type) u64 {
+    return comptime hashed: {
+        @setEvalBranchQuota(1_000_000);
+        var hash = fold(seed, @tagName(@typeInfo(T)));
+        switch (@typeInfo(T)) {
+            .int, .float, .bool, .void => hash = fold(hash, @typeName(T)),
+            .@"enum" => |info| {
+                hash = fold(hash, @typeName(info.tag_type));
+                for (info.field_names, info.field_values) |name, value|
+                    hash = fold_int(fold_name(hash, name), value);
+            },
+            .array => |array| hash = fold_int(fold_int(hash, array.len), shape(array.child)),
+            .vector => |vector| hash = fold_int(fold_int(hash, vector.len), shape(vector.child)),
+            .optional => |optional| hash = fold_int(hash, shape(optional.child)),
+            .@"struct" => |info| {
+                hash = fold(hash, @tagName(info.layout));
+                for (info.field_names, info.field_types) |name, Field|
+                    hash = fold_int(fold_name(hash, name), shape(Field));
+            },
+            .@"union" => |info| {
+                hash = fold_int(hash, shape(info.tag_type.?));
+                for (info.field_names, info.field_types) |name, Field|
+                    hash = fold_int(fold_name(hash, name), shape(Field));
+            },
+            else => @compileError("dump: no signature for " ++ @typeName(T)),
+        }
+        break :hashed hash;
     };
 }
 
-fn fnv(comptime text: []const u8) u64 {
-    @setEvalBranchQuota(100 * text.len + 1000);
-    var hash: u64 = 0xcbf29ce484222325;
-    for (text) |byte| hash = (hash ^ byte) *% 0x100000001b3;
+// fnv 1a
+const seed = 0xcbf29ce484222325;
+const prime = 0x100000001b3;
+
+fn fold(start: u64, text: []const u8) u64 {
+    var hash = start;
+    for (text) |byte| hash = (hash ^ byte) *% prime;
     return hash;
+}
+
+// its length too: where a name ends and the next begins is told
+fn fold_name(start: u64, name: []const u8) u64 {
+    return fold(fold_int(start, name.len), name);
+}
+
+fn fold_int(start: u64, value: i128) u64 {
+    const mixed = (start ^ @as(u64, @truncate(@as(u128, @bitCast(value))))) *% prime;
+    return (mixed ^ (mixed >> 32)) *% prime;
 }
 
 const Inner = struct { hp: u8 = 3, at: @Vector(2, f32) = .{ 1, 2 } };
@@ -388,6 +396,39 @@ test "a struct edit: fields matched by name in any order, new kept, gone and ret
     try t.expectEqual(@as(u16, 2), now.turned);
     try t.expect(now.kind == .a and now.added);
     try t.expectEqual(@as(?[2]u8, .{ 4, 5 }), now.maybe);
+}
+
+test "a shape: every change of a leaf's type is another one, the same type anywhere the same" {
+    const t = std.testing;
+    const Bits = packed struct(u8) { low: u3, high: u5 };
+    const shapes = [_]u64{
+        shape(u8),
+        shape(i8),
+        shape(u16),
+        shape(f32),
+        shape([2]u8),
+        shape([3]u8),
+        shape(@Vector(2, u8)),
+        shape(?u8),
+        shape(?[2]u8),
+        shape(enum { a, b }),
+        shape(enum { b, a }),
+        shape(enum { a, b, c }),
+        shape(enum { ab, c }),
+        shape(enum { a, bc }),
+        shape(enum(u8) { a, b }),
+        shape(enum(u8) { a, b = 2 }),
+        shape(Bits),
+        shape(packed struct(u8) { high: u5, low: u3 }),
+        shape(packed struct(u8) { low: u4, high: u4 }),
+        shape(extern struct { low: u8 }),
+        shape(union(enum) { a: u8, b: u16 }),
+        shape(union(enum) { a: u16, b: u8 }),
+        shape(union(enum) { a: u8, b: void }),
+        shape(union(enum) { a: u8, b: [2]Bits }),
+    };
+    for (shapes, 0..) |one, i| for (shapes[0..i]) |other| try t.expect(one != other);
+    try t.expectEqual(shape(enum { a, b }), shape(enum { a, b }));
 }
 
 test "not a dump, or cut short: an error, never a partial fill passed as whole" {

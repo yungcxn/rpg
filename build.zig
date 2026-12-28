@@ -64,6 +64,7 @@ pub fn build(b: *std.Build) void {
     const test_step = b.step("test", "Run all tests (the commit hook's gate --full)");
     const quick_step = b.step("test-quick", "The gate's tests: all but the exhaustive walks");
     test_step.dependOn(quick_step);
+    quick_step.dependOn(on_demand.all);
     // a tool's tests run on a twin of its module, so the pngs they embed stay out of the tool
     const sheet_tests = twin(b, bakers.sheet, optimize);
     sheet_tests.addAnonymousImport("sheet_png", .{ .root_source_file = pngs.sheet });
@@ -84,6 +85,7 @@ pub fn build(b: *std.Build) void {
         },
     });
     tools_engine.import_all(engine.game, scenario_tests);
+    const recipes_tests = twin(b, recipes, optimize);
     const test_mods = [_]*std.Build.Module{
         game,
         scenario_tests,
@@ -108,23 +110,53 @@ pub fn build(b: *std.Build) void {
         twin(b, on_demand.shot, optimize),
         twin(b, on_demand.page, optimize),
         twin(b, runner, optimize),
-        twin(b, recipes, optimize),
+        recipes_tests,
+        host_module(b, "tool/test_pool.zig", optimize, &.{}),
     };
-    // one part's tests in seconds, while it is built: -Donly="iron: "
-    const only = b.option([]const u8, "only", "the names test-only runs");
-    const one = b.addTest(.{ .root_module = game, .filters = &.{only orelse "no test"} });
-    const one_run = b.addRunArtifact(one);
-    one_run.setCwd(b.path("."));
-    b.step("test-only", "The game's tests named by -Donly").dependOn(&one_run.step);
+    const pool = b.addExecutable(.{
+        .name = "test_pool",
+        .root_module = host_module(b, "tool/test_pool.zig", .safe, &.{}),
+    });
+    const only = b.option([]const u8, "only", "Parts of the names test-only runs: a,b");
     // each engine file with tests is a test root of its own (tool/engine.zig Table.tested)
     for (&[_][]const *std.Build.Module{ &test_mods, engine.game.tested }) |mods| for (mods) |mod| {
         const t = b.addTest(.{ .root_module = mod });
+        // these two are most of the tests' time: over every core
+        const pooled: ?[]const u8 = if (mod == game)
+            "game"
+        else if (mod == scenario_tests) "scenario" else null;
+        const run = if (pooled) |of| pool_run(b, pool, t, of) else b.addRunArtifact(t);
         // the reach check and the golden files read from the build root
-        const run = b.addRunArtifact(t);
         run.setCwd(b.path("."));
+        if (mod == game) reads(b, run, "src/game");
+        if (mod == recipes_tests) reads(b, run, "src/game/audio");
+        if (mod == scenario_tests) reads(b, run, "test");
         quick_step.dependOn(&run.step);
+        if (mod != game) continue;
+        // one part's tests in seconds, while it is built: -Donly="iron: ,saber: "; the same binary
+        const picked = pool_run(b, pool, t, "game");
+        picked.setCwd(b.path("."));
+        picked.addArg(b.fmt("--only={s}", .{only orelse "no test"}));
+        picked.has_side_effects = true;
+        // zig ends a checked run that prints with "failed command", a green one too
+        picked.stdio = .inherit;
+        b.step("test-only", "The game's tests named by -Donly").dependOn(&picked.step);
     };
-    walks(b, test_step, sim, engine.game, target);
+    walks(b, test_step, pool, sim, engine.game, target);
+}
+
+// silent and kept like a test's own run, its tests over every core (tool/test_pool.zig)
+fn pool_run(
+    b: *std.Build,
+    pool: *std.Build.Step.Compile,
+    tests: *std.Build.Step.Compile,
+    of: []const u8,
+) *std.Build.Step.Run {
+    const run = b.addRunArtifact(pool);
+    run.addArtifactArg(tests);
+    run.addArg(b.fmt("--times=.zig-cache/test_times/{s}.tsv", .{of}));
+    run.expectExitCode(0);
+    return run;
 }
 
 // big baked data as an object of its own: embedded, every compile of the game would read it anew
@@ -734,7 +766,8 @@ fn overworld(
     });
     tools_engine.import_all(engine, sim_host);
     sim_host.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
-    const run = run_tool(b, "overworld", host_module(b, "tool/overworld.zig", .safe, &.{
+    // debug: 1 s slower to run, 16 s faster to compile, and all else waits for it
+    const run = run_tool(b, "overworld", host_module(b, "tool/overworld.zig", .debug, &.{
         .{ .name = "blob", .module = libs.blob },
         .{ .name = "sim", .module = sim_host },
         .{ .name = "image", .module = libs.image },
@@ -792,8 +825,8 @@ fn engine_tables(
 
 // windows has no system dirs, and translate-c reads no --search-prefix: both libs by their folder
 fn link_windows(b: *std.Build, headers: *std.Build.Step.TranslateC, m: *std.Build.Module) void {
-    const sdk = b.option([]const u8, "vulkan", "Windows: the Vulkan SDK (default %VULKAN_SDK%)") orelse
-        b.graph.environ_map.get("VULKAN_SDK");
+    const sdk = b.option([]const u8, "vulkan", "Windows: the Vulkan SDK " ++
+        "(default %VULKAN_SDK%)") orelse b.graph.environ_map.get("VULKAN_SDK");
     const glfw = b.option([]const u8, "glfw", "Windows: GLFW's folder, with include and lib");
     for ([_]?[]const u8{ sdk, glfw }) |found| {
         const dir = found orelse std.process.fatal("windows needs -Dvulkan and -Dglfw", .{});
@@ -898,6 +931,7 @@ const OnDemand = struct {
     px: *std.Build.Module,
     loud: *std.Build.Module,
     listen: *std.Build.Module,
+    all: *std.Build.Step,
     shot: *std.Build.Module,
     page: *std.Build.Module,
 };
@@ -911,6 +945,7 @@ fn tools(
     target: std.Build.ResolvedTarget,
     optimize: std.lang.Optimize,
 ) OnDemand {
+    const all = b.step("tools", "The agent's tools into zig-out/bin");
     // today's ambience as wav clips to listen to: zig build listen [-- <dir>] (tool/listen.zig)
     const listen = b.createModule(.{
         .root_source_file = b.path("tool/listen.zig"),
@@ -922,7 +957,7 @@ fn tools(
         },
     });
     tools_engine.import_all(engine.game, listen);
-    tool_step(b, "listen", listen, "Ambience clips as wav, see tool/listen.zig");
+    tool_step(b, all, "listen", listen, "Ambience clips as wav, see tool/listen.zig");
 
     // the pixel art tool: zig build px -- <cmd> (agent/tool/px.zig)
     const vampire_drawn = file_module(b, "src/game/art/form/vampire/drawn.zig");
@@ -956,58 +991,76 @@ fn tools(
     const arsenal_options = b.addOptions();
     arsenal_options.addOption([]const u8, "arsenal", arsenal);
     px.addOptions("arsenal_options", arsenal_options);
-    tool_step(b, "px", px, "Pixel art tool, see agent/tool/px.zig");
+    tool_step(b, all, "px", px, "Pixel art tool, see agent/tool/px.zig");
 
     // how loud a raw recording is: zig build loud -- <file.raw> <rate> <channels> [secs]
     const loud = host_module(b, "agent/tool/sound/loud.zig", .fast, &.{
         engine.host.get("dev/Meter.zig"),
     });
-    tool_step(b, "loud", loud, "Loudness of a raw recording, see agent/tool/sound/loud.zig");
+    tool_step(b, all, "loud", loud, "Loudness of a raw recording, see agent/tool/sound/loud.zig");
 
     // a finished step's images for the work history: zig build shot -- <id> <png>..
     const shot = host_module(b, "agent/tool/shot.zig", .debug, &.{
         .{ .name = "image", .module = libs.image },
     });
-    tool_step(b, "shot", shot, "Work history images, see agent/tool/shot.zig");
+    tool_step(b, all, "shot", shot, "Work history images, see agent/tool/shot.zig");
     // a review page from its spec and captures: zig build page -- <spec.txt> [--check]
     const page = host_module(b, "agent/tool/page.zig", .fast, &.{
         .{ .name = "image", .module = libs.image },
     });
-    tool_step(b, "page", page, "Review page of a spec, see agent/tool/page.zig");
-    return .{ .px = px, .loud = loud, .listen = listen, .shot = shot, .page = page };
+    tool_step(b, all, "page", page, "Review page of a spec, see agent/tool/page.zig");
+    return .{ .px = px, .loud = loud, .listen = listen, .shot = shot, .page = page, .all = all };
 }
 
-// the exhaustive walks (test/walk.zig): optimized, safety checks kept, in four shards side by
-// side: the three longest walks alone, the rest (they skip there) in the fourth
+// the exhaustive walks (test/walk.zig): optimized, safety checks kept, one after the other, each
+// over every core (test/walk/frontier.zig); the tests' binary holds no line numbers: it stays the
+// same and its run is kept until code it walks changes, test-walk names the lines of a fault
 fn walks(
     b: *std.Build,
     test_step: *std.Build.Step,
+    pool: *std.Build.Step.Compile,
     sim: *std.Build.Module,
     engine: tools_engine.Table,
     target: std.Build.ResolvedTarget,
 ) void {
-    const heavy_walks = [_][]const u8{ "player logic: ", "werewolf logic: ", "mob logic: " };
-    for ([_]?[]const u8{null} ++ heavy_walks) |walk| {
-        const walk_options = b.addOptions();
-        walk_options.addOption(bool, "skip_heavy", walk == null);
+    const lined = b.step("test-walk", "The exhaustive walks, a fault with its lines");
+    for ([_]*std.Build.Step{ test_step, lined }) |step| {
         const walks_mod = b.createModule(.{
             .root_source_file = b.path("test/walk.zig"),
             .target = target,
             .optimize = .safe,
+            .strip = step == test_step,
             .imports = &.{.{ .name = "sim", .module = sim }},
         });
         tools_engine.import_all(engine, walks_mod);
-        walks_mod.addOptions("walk_options", walk_options);
-        const filters: []const []const u8 = if (walk) |w| &.{w} else &.{};
-        const walk_tests = b.addTest(.{ .root_module = walks_mod, .filters = filters });
-        test_step.dependOn(&b.addRunArtifact(walk_tests).step);
+        const walk = b.addTest(.{ .root_module = walks_mod });
+        const run = if (step == test_step)
+            kept_run(b, pool, walk, "walk")
+        else
+            b.addRunArtifact(walk);
+        step.dependOn(&run.step);
     }
     // the exhaustive walks (src/engine/dev/exhaustive.zig, tests named "exhaustive: ") in
     // release safe beside the debug build: minutes in debug, seconds optimized; filtered, as
     // llvm crashes on some other sim test optimized (2026-12-07)
     const sim_safe = twin(b, sim, .safe);
+    sim_safe.strip = true;
     const exhaustive = b.addTest(.{ .root_module = sim_safe, .filters = &.{"exhaustive: "} });
-    test_step.dependOn(&b.addRunArtifact(exhaustive).step);
+    test_step.dependOn(&kept_run(b, pool, exhaustive, "exhaustive").step);
+}
+
+// not run again while the binary is the same, wherever the build put it (zig keys a run by the
+// path): only for tests that read no file
+fn kept_run(
+    b: *std.Build,
+    pool: *std.Build.Step.Compile,
+    tests: *std.Build.Step.Compile,
+    of: []const u8,
+) *std.Build.Step.Run {
+    const run = pool_run(b, pool, tests, of);
+    run.addArgs(&.{ "--workers=1", "--limit=300" });
+    run.addArg(b.fmt("--green=.zig-cache/test_times/{s}.green", .{of}));
+    return run;
 }
 
 fn file_module(b: *std.Build, path: []const u8) *std.Build.Module {
@@ -1047,16 +1100,39 @@ fn twin(b: *std.Build, m: *std.Build.Module, optimize: std.lang.Optimize) *std.B
     return copy;
 }
 
-// an on demand tool: installed so zig build install compiles it (a tool only run on demand broke
-// unseen), run from the repo root with the args after --
-fn tool_step(b: *std.Build, tool: []const u8, root: *std.Build.Module, help: []const u8) void {
+// an on demand tool: the tests compile it too (one only run on demand broke unseen), a build to
+// play does not wait for it; run from the repo root with the args after --
+fn tool_step(
+    b: *std.Build,
+    all: *std.Build.Step,
+    tool: []const u8,
+    root: *std.Build.Module,
+    help: []const u8,
+) void {
     const exe = b.addExecutable(.{ .name = tool, .root_module = root });
-    b.installArtifact(exe);
+    all.dependOn(&b.addInstallArtifact(exe, .{}).step);
     const run = b.addRunArtifact(exe);
     run.setCwd(b.path("."));
     run.addPassthruArgs();
     run.has_side_effects = true;
     b.step(tool, help).dependOn(&run.step);
+}
+
+// a run that opens the files under `path` itself: a changed or a new one runs it again
+fn reads(b: *std.Build, run: *std.Build.Step.Run, path: []const u8) void {
+    b.dependOnDirectoryContents(b.path(path));
+    const io = b.graph.io;
+    var dir = b.root.openDir(io, path, .{ .iterate = true }) catch |err|
+        std.debug.panic("{s}: {t}", .{ path, err });
+    defer dir.close(io);
+    var it = dir.iterate();
+    while (it.next(io) catch |err| std.debug.panic("{s}: {t}", .{ path, err })) |entry| {
+        const inner = b.fmt("{s}/{s}", .{ path, entry.name });
+        switch (entry.kind) {
+            .directory => reads(b, run, inner),
+            else => run.addFileInput(b.path(inner)),
+        }
+    }
 }
 
 // a folder's files by their stems, sorted: a new file is taken without a line of code

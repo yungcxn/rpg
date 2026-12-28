@@ -15,7 +15,7 @@ pub const levels = 3;
 const per_one = 100;
 
 /// hundredths of a px round his feet, y down
-pub const Set = struct {
+pub const Set = extern struct {
     over_him: bool = false,
     seen: bool = false,
     glass: [6]i16 = @splat(0),

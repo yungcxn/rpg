@@ -821,7 +821,7 @@ fn unused(out: *std.Io.Writer, path: []const u8, data: []const u8) !usize {
     while (lines.next()) |line| {
         line_number += 1;
         const name = alias_name(line) orelse continue;
-        if (code_count(data, name) > code_count(line, name)) continue;
+        if (used_beside(data, line, name)) continue;
         try out.print("{s}:{d}: {s} is never used\n", .{ path, line_number, name });
         hits += 1;
     }
@@ -853,6 +853,19 @@ fn is_path(text: []const u8) bool {
         if (!path_char) return false;
     }
     return true;
+}
+
+// whether another line than `own`, a slice of data, holds a use of `word`: the first one ends it
+fn used_beside(data: []const u8, own: []const u8, word: []const u8) bool {
+    const own_at = own.ptr - data.ptr;
+    var from: usize = 0;
+    while (word_at(data, from, word)) |at| {
+        const start = if (std.mem.lastIndexOfScalar(u8, data[0..at], '\n')) |last| last + 1 else 0;
+        const end = std.mem.indexOfScalarPos(u8, data, at, '\n') orelse data.len;
+        if (start != own_at and code_count(data[start..end], word) > 0) return true;
+        from = end;
+    }
+    return false;
 }
 
 // uses of `word` in code: outside string literals and comments

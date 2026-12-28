@@ -1,5 +1,4 @@
-//! sound out through alsa loaded at run time (windows: waveOut), or into a file: a mix thread fed
-//! lock free
+//! sound out (alsa loaded at run time, windows waveOut, or a file) from a mix thread fed lock free
 
 const std = @import("std");
 const builtin = @import("builtin");
@@ -9,7 +8,7 @@ const engine_perf = @import("engine:perf.zig");
 const audio_synth = @import("engine:audio/synth.zig");
 const maker_bed = @import("engine:audio/maker/bed.zig");
 const Held = @import("engine:audio/Held.zig");
-const audio_winmm = @import("engine:audio/winmm.zig");
+const winmm = @import("engine:audio/winmm.zig");
 
 const Audio = @This();
 
@@ -25,7 +24,7 @@ const Library = if (windows) struct {
     fn close(_: *@This()) void {}
 } else std.DynLib;
 
-const Pcm = audio_winmm.Pcm;
+const Pcm = winmm.Pcm;
 const stream_playback = 0;
 const format_s16_le = 2;
 const access_rw_interleaved = 3;
@@ -120,7 +119,17 @@ const Sink = struct { io: std.Io, file: std.Io.File, started_ns: u64 };
 pub fn start(self: *Audio, tables: Mixer.Tables, io: std.Io, sound_file: []const u8) void {
     self.* = .{ .mixer = .init(tables) };
     if (sound_file.len > 0) return self.start_sink(io, sound_file);
-    var lib = load(&self.api) orelse return;
+    // alsa at run time, so a box without it still starts
+    var lib: Library = if (windows) .{} else std.DynLib.open("libasound.so.2") catch {
+        std.log.info("audio: no libasound.so.2, sound off", .{});
+        return;
+    };
+    inline for (comptime std.meta.fieldNames(Api)) |name| {
+        @field(self.api, name) = if (windows)
+            &@field(winmm, name)
+        else
+            lib.lookup(@FieldType(Api, name), "snd_pcm_" ++ name) orelse return lib.close();
+    }
     var pcm: ?*Pcm = null;
     if (self.api.open(&pcm, "default", stream_playback, 0) < 0 or pcm == null) {
         std.log.info("audio: no sound device, sound off", .{});
@@ -140,29 +149,8 @@ pub fn start(self: *Audio, tables: Mixer.Tables, io: std.Io, sound_file: []const
     self.lib = lib;
     self.pcm = pcm;
     const device = if (windows) "waveout" else "alsa default";
-    std.log.info("audio: on, {s}, {d} hz stereo", .{ device, audio_synth.rate });
+    std.log.info("audio: on, " ++ device ++ ", {d} hz stereo", .{audio_synth.rate});
     self.spawn();
-}
-
-// alsa at run time, so a box without it still starts
-fn load(api: *Api) ?Library {
-    if (windows) {
-        inline for (comptime std.meta.fieldNames(Api)) |name| {
-            @field(api, name) = &@field(audio_winmm, name);
-        }
-        return .{};
-    }
-    var lib = std.DynLib.open("libasound.so.2") catch {
-        std.log.info("audio: no libasound.so.2, sound off", .{});
-        return null;
-    };
-    inline for (comptime std.meta.fieldNames(Api)) |name| {
-        @field(api, name) = lib.lookup(@FieldType(Api, name), "snd_pcm_" ++ name) orelse {
-            lib.close();
-            return null;
-        };
-    }
-    return lib;
 }
 
 fn start_sink(self: *Audio, io: std.Io, path: []const u8) void {

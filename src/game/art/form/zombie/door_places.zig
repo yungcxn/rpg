@@ -16,7 +16,7 @@ const tenth = 10;
 const fine = 10_000;
 
 /// px round his feet, y down
-pub const Fire = struct {
+pub const Fire = extern struct {
     /// tenths
     at: [2]i16,
     high: u8,
@@ -26,9 +26,11 @@ pub const Fire = struct {
     /// frames of the mark it burns on
     from: u8,
     to: u8,
+    /// no gap at its end: tool/blob.zig reads the list whole
+    spare: u8 = 0,
 };
 
-pub const Slab = struct {
+pub const Slab = extern struct {
     /// hundredths
     at: [2]i16,
     /// ten thousandths

@@ -57,9 +57,34 @@ pub fn at(self: *const BodyPx, x: usize, y: usize) palette.Color {
     return @fromBackingInt(@intCast(base_sheet.pixel(self.left + across, self.top + y)));
 }
 
+/// all of it as it is seen, rows of px, 0 clear: at comptime far cheaper than `at` a px at a time
+pub fn picture(comptime self: BodyPx) [self.h]@Vector(self.w, u4) {
+    @setEvalBranchQuota(100_000);
+    var out = base_sheet.block(self.w, self.h, self.left, self.top);
+    if (self.flip) for (&out) |*row| {
+        row.* = std.simd.reverseOrder(row.*);
+    };
+    return out;
+}
+
+/// a bit a px of a `picture` row, the first px the lowest: set where it is not clear
+pub fn shown(row: anytype) @Int(.unsigned, @typeInfo(@TypeOf(row)).vector.len) {
+    return @bitCast(row != @as(@TypeOf(row), @splat(0)));
+}
+
 test "body px: a flipped body is the other one mirrored, every px once" {
     const t = std.testing;
     const cell = @import("engine:sheet/cell.zig");
+    inline for (.{ false, true }) |turned| {
+        const body: BodyPx = comptime body: {
+            var own: layout.Cell = @bitCast(cell.at(4, 2));
+            own.flip = turned;
+            break :body .of(cell.sprite(3, 5, @bitCast(own), 2, 3));
+        };
+        const whole = comptime body.picture();
+        for (whole, 0..) |row, y| for (@as([body.w]u4, row), 0..) |px, x|
+            try t.expectEqual(@backingInt(body.at(x, y)), px);
+    }
     var sheet_cell: layout.Cell = @bitCast(cell.at(0, 0));
     var plain: BodyPx = .of(cell.sprite(3, 5, @bitCast(sheet_cell), 2, 2));
     sheet_cell.flip = true;

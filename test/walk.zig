@@ -32,4 +32,5 @@ test {
     _ = @import("walk/mob.zig");
     _ = @import("walk/card.zig");
     _ = @import("walk/worn.zig");
+    _ = @import("walk/frontier.zig");
 }

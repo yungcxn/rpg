@@ -126,6 +126,25 @@ pub fn pixel(x: usize, y: usize) u8 {
     return blob_pixel(&sheet_blob, sheet_w_texels, x, y);
 }
 
+/// a block of px, whole words of them a row: for comptime, where each read of the sheet itself
+/// takes 0.1 ms
+pub fn block(
+    comptime wide: usize,
+    comptime high: usize,
+    comptime x: usize,
+    comptime y: usize,
+) [high]@Vector(wide, u4) {
+    const Row = @Int(.unsigned, wide * bits_per_pixel);
+    const stride = sheet_w_texels * bytes_per_word;
+    const from = header_bytes + y * stride + @divExact(x, pixels_per_word) * bytes_per_word;
+    const row_bytes = @divExact(wide, pixels_per_word) * bytes_per_word;
+    const bytes = sheet_blob[from..][0 .. (high - 1) * stride + row_bytes].*;
+    var out: [high]@Vector(wide, u4) = undefined;
+    for (&out, 0..) |*row, at|
+        row.* = @bitCast(std.mem.readInt(Row, bytes[at * stride ..][0..row_bytes], .little));
+    return out;
+}
+
 pub fn menu_pixel(x: usize, y: usize) u8 {
     return blob_pixel(&menu_blob, menu_w_texels, x, y);
 }
