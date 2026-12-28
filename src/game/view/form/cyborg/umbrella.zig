@@ -192,7 +192,7 @@ fn flies(layer: *Layer, scratch: *Scratch, flight: *const UmbrellaFlight, purse:
 const dew_light = 0x70a0ff;
 const rose_light = 0xffa0b0;
 
-/// the drops it keeps and throws glow by night, a blow of light whatever the hour
+/// the drops it keeps and throws glow by night, a blow of light lifts the grass by day too
 pub fn lights(game: *const Game, sun: [3]f32, out: []layout.Light) usize {
     const state = &game.runs.umbrella;
     if (!state.awake) return 0;
@@ -221,7 +221,7 @@ pub fn lights(game: *const Game, sun: [3]f32, out: []layout.Light) usize {
         .x = one.at[0],
         .y = one.at[1],
         .radius = if (one.phase == .saws) 46 else 30,
-        .color = dew_light,
+        .color = by_night | layout.raises,
         .height = 12,
     });
     for (&state.marks) |*mark| {
@@ -236,7 +236,7 @@ pub fn lights(game: *const Game, sun: [3]f32, out: []layout.Light) usize {
             .x = mark.at[0],
             .y = mark.at[1],
             .radius = radius,
-            .color = if (warm) rose_light else dew_light,
+            .color = daylight.by_night(if (warm) rose_light else dew_light, sun) | layout.raises,
             .height = 10,
         });
     }
@@ -384,4 +384,22 @@ fn tip_of(game: *const Game) [2]f64 {
     look.at = hand_grip.at(.umbrella, &hands_umbrella.hands, .fist, body, player.dir).?;
     look.aim = hand_grip.turned(player.dir, look.aim);
     return cloth.tip(look);
+}
+
+test "umbrella: at noon a blow and the great one lift the grass and lay no colour on it" {
+    const t = std.testing;
+    const noon = [3]f32{ 1, 1, 1 };
+    const midnight = [3]f32{ 0, 0, 0 };
+    var game: Game = Game.init();
+    var out: [16]layout.Light = undefined;
+    const umbrella = &game.runs.umbrella;
+    umbrella.awake = true;
+    umbrella.marks[0] = .{ .live = true, .kind = .hit, .tick = game.tick };
+    umbrella.flight.great.phase = .saws;
+    try t.expectEqual(2, lights(&game, noon, &out));
+    for (out[0..2]) |light| try t.expectEqual(layout.raises, light.color);
+    try t.expectEqual(2, lights(&game, midnight, &out));
+    for (out[0..2], [_]u32{ dew_light, rose_light }) |light, own| {
+        try t.expectEqual(own | layout.raises, light.color);
+    }
 }

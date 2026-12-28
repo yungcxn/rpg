@@ -1,6 +1,8 @@
 # w_held_a.py: At the Hip in motion. the ball in five stages at his side, let go it flies; the heavy closes both palms and the shell bursts on the foe;
 # held, the same load is a stream that he bends, and it pushes him back over the field.
 from w_held_play import *
+from w_held_show import sent, smash, gone_
+from w_held_c import Groove
 from types import SimpleNamespace as NS
 def stream_(c, me, end, w=13, n=50, seed=1, bend=None, grow=7):      # out of his palms: end() where it goes (x, y); it runs there in grow frames, tears off at its root when he shuts his hands
     s = NS(off=None, ball=True); f = me.f
@@ -39,17 +41,15 @@ def a_fight():
     n1, n2 = [], []; hit_ = {}
     def chips():
         for i in range(3):
-            keys.tap('light'); yield from me.play(Key(CHIP[1 - i % 2].but(lean=.05), 3, how='both')); me.smear = 'f' if i % 2 else 'n'; me.p = CHIP[i % 2]; me.x += 2; me.gust = (-1.1, .2); x0 = me.hand(i % 2)[0]; last = i == 2
-            def on(x, y_, last=last): pop(c, x, y_, 9, 3); struck(A, 2.4, up=0 if not last else 3); gone(A, 2.6, 12, 1.5) if last else None
-            chip(c, me, 3.2, max(16, A.x - x0 - 14), 6, on) if i % 2 == 0 else far_chip(on); yield; me.smear = ''; yield from me.keep(5)
-    def far_chip(on):
-        x0, y0 = me.hand(1); L = max(16, A.x - x0 - 14); st = c.t % 7
-        def g(a, k):
-            X = x0 + 6 + L * ((k + 1) / 6) ** 1.35; wisp(a, c.lit, X, y0, 3.2, min(X - x0, 24), c.t, 1, st); on(X, y0) if k == 5 else None
-        c.lay(g, 6)
+            keys.tap('light'); yield from me.play(Key(CHIP[1 - i % 2].but(lean=.05), 3, how='both')); me.smear = 'f' if i % 2 else 'n'; me.p = CHIP[i % 2]; me.x += 2; me.gust = (-1.4, .2); me.flare = .4; x0, y0 = me.hand(i % 2); last = i == 2
+            flare_(c, x0 + 5, y0, 8, 1, 3, i + 2, 1.8, True); c.go(palm_(x0 + 6, y0, i)); yield; me.smear = ''; yield from me.keep(5, fn=lambda j: setattr(me, 'flare', max(0, .3 - .1 * j)))
+    def rocked(k):                                   # it goes back on its legs, higher with every palm
+        for q in (1, .8, .5, .2, 0): A.lean = .5 * q if k < 2 else 0; A.sq = 1 - .25 * q; yield
+    def palm_(x0, y0, i):
+        yield from sent(c, x0, A.x - 12, y0, A.y - 9, 3.7, 5, tail=30, seed=i + 2); A.z = 2000; smash(c, A.x - 8, A.y - 9, (17, 20, 27)[i], i + 3); struck(A, (2.2, 2.6, 2.4)[i], up=(1.6, 2.2, 3.6)[i], spin=0 if i < 2 else 14, stun=20 if i < 2 else 60); c.shake(1 + i); c.stop = max(c.stop, i); c.turf(A.x - 5, A.y, 3 + 2 * i, 1.8); c.go(rocked(i)) if i < 2 else c.go(at_(9, lambda: gone_(A, 2.2, 10)))
     def hurt(): me.p = P['hurt'].but(lean=.35, near=HIP.near, far=HIP.far, hands=HIP.hands, front=HIP.front); me.x += 4; me.flare = 1; ld.lose(); c.shake(5); c.stop = 3; star(c, me.x - 8, me.y, 12, .8, 180); hit_['now'] = True; keys.say('a blow costs him a stage')
     def go():
-        keys.say('chips, palm after palm'); yield from me.stand(8); yield from chips(); yield from me.settle(5)
+        keys.say('chips, palm after palm'); yield from me.stand(2); yield from chips(); yield from me.keep(2); yield from me.settle(6)
         crabs_to(c, me, C_, 30, 1.1); keys.say('hold: it loads as he walks'); keys.press('light', 5); yield from me.play(Key(HIP, 5, how='both')); yield from ld.fill((9, 9, 9), .4); ld.up(4); c.go(bite(c, me, C_, hurt)); hit_.clear()
         i = 0
         while 'now' not in hit_: yield from ld.stay(1, .45 if i > 4 else 0); i += 1
@@ -72,6 +72,8 @@ def a_fight():
         [gone(f, 2.6, 12, 1) for f in (B, D)]; bg.z = 2000; Burst(c, bg.x - 14, 66, y, 24, 1, 3, 7, (0, 5, 10)); swoosh(c, me, 3); yield from wait_(12); bg.shake = False; bg.lean = .12; bg.z = 0; bg.x = min(bg.x, 168)
         for i in range(16): bg.x += .25; bg.lean = .12 * (1 - i / 16); yield
         bg.lean = 0
+    st = NS(on=None, g=())
+    def ward(m): q = stroke([(2, -13), (9, -13), (10, -22)], 4, 3, 'sou'); q.update({(8, -23): 's', (9, -24): 's', (10, -24): 's', (11, -23): 'o', (12, -22): 'o'}); return {**{e: 'k' for e in ink(q)}, **q}
     def beam():
         x0 = me.x; tgt = [150.0, 70.0]; bow = [-6.0]; s = stream_(c, me, lambda: tuple(tgt), 13, bend=lambda: bow[0]); pl = Plough(c, line_(62, 190, y + 2, BOW), 3, 9, 4, .3, lambda a, k: laid(a, 56, 58 + 138 * k, y + 1, 24, 5, BOW), 1); c.lamp['beam'] = lambda: ((me.x + tgt[0]) / 2 + 20, 66, 90); bg.grip = True; bg.shake = True; bg.z = 2000; bg.stunned = 99
         def way(i):                                  # up at the one, down at the other, then all of it into the big one
@@ -84,11 +86,16 @@ def a_fight():
                 k = hit_.get(f)
                 if k is None and hx > f.x - 19 and abs(tgt[1] - f.y + 9) < 15: hit_[f] = k = i; f.way = None; f.grip = None; struck(f, 3.4, v * .4, 4.6, 80, 16); f.flash = 2; f.z = 2000; pop(c, f.x - 6, f.y - 9, 11, 7); c.stop = 2
                 if k is not None and i == k + 9: gone(f, 2.8, 12, 1.4)
-            if i >= 24: bg.lean = min(.38, (i - 23) * .06); bg.x = min(170, bg.x + .7)
+            if i >= 20 and tgt[0] > bg.x - 34:       # it takes the stream: thrown back in the body, an arm before its face, its feet tear two grooves
+                if not st.on: st.on = [c.t, bg.x]; bg.over.append(ward); c.shake(4); c.dust(bg.x + 8, y, 7, 1); st.g = [Groove(c, bg.x + e, 178 + e, y + o, s_) for e, o, s_ in ((-5, -1, 6), (4, 4, 9))]
+                k = c.t - st.on[0]; bg.lean = .46 * EASE['out'](min(1, (k + 1) / 4)) + .03 * (k % 2); v = EASE['out'](min(1, (k + 1) / 15)); bg.x = lerp(st.on[1], 170, v)
+                for g_ in st.g: g_.k = (bg.x - st.on[1]) / (178 - st.on[1])
+                if k % 2 == 0: c.burst('turf', bg.x + 7, y, 1, 3, 2.2, 0, 70, lift=2, shape='leaf', life=26, glow=False); c.burst('stone', bg.x + 7, y, 1, 1, 2, 0, 60, lift=1.6, shape='chip', rest=30, streak=0, life=30)
         for i in range(54):
             way(i) if i < 34 else None; me.x = x0 - 32 * EASE['out'](min(1, (i + 1) / 46)); me.p = LUNGE.but(sink=2 + (i % 3 == 0), lean=.35 + .05 * math.sin(i * 1.3), feet=((-10 - i % 2, 0), (7, 0))); me.flare = 1; me.gust = (-1.3 - .5 * math.sin(i * .8), .5 + .3 * math.sin(i * 1.1)); me.tremble = i % 2
             if i % 2 == 0 and i < 38: c.burst('turf', me.x - 9, me.y, 1, 3, 2.2, 180, 50, lift=1.8, shape='leaf', rest=20, life=28, glow=False)
             if i == 33: b = Burst(c, bg.x - 14, 60, y + 2, 34, 1, 2, 13, (0, 2, 5, 7, 10)); c.stop = 4; s.ball = False; bg.turn = 14; pl.k = 1
+            if i == 33: bg.over.clear()
             if i == 47: gone(bg, 3, 16, 2)
             if i == 44: s.stop()
             yield

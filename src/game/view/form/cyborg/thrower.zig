@@ -82,7 +82,7 @@ const ember_light = 0xff8040;
 const grip_light = 0xa05030;
 const grip_radius = 34;
 
-/// a blow lights the grass whatever the hour, a shell dragged hot and a burning seam by night
+/// a blow lifts the grass by day too, a shell dragged hot and a burning seam shine by night
 pub fn lights(game: *const Game, sun: [3]f32, out: []layout.Light) usize {
     const thrower = &game.runs.thrower;
     if (!thrower.awake) return 0;
@@ -104,10 +104,10 @@ pub fn lights(game: *const Game, sun: [3]f32, out: []layout.Light) usize {
         const radius = aftermath.flash(mark, age);
         if (radius == 0) continue;
         const at = aftermath.shines_at(mark);
-        // the fire burns on: by day its light would be dots on the grass
+        // the fire burns on: by day it lifts nothing
         const burns = mark.kind == .felled and mark.level == 2;
-        const own = blow_colors[mark.level];
-        const color = if (burns) daylight.by_night(own, sun) else own;
+        const own = daylight.by_night(blow_colors[mark.level], sun);
+        const color = if (burns) own else own | layout.raises;
         if (color == 0) continue;
         shine(out, &n, .{ .x = at[0], .y = at[1], .radius = radius, .color = color, .height = 10 });
     }
@@ -190,4 +190,20 @@ test "thrower: every key, level and facing within its sprites, foes held, felled
     errdefer std.debug.print("M most {d} lights {d}\n", .{ most, glowed });
     try t.expect(most <= max_sprites and most * 2 > max_sprites);
     try t.expect(glowed > 1);
+}
+
+test "thrower: at noon a blow lifts the grass and lays no colour on it, a burning seam nothing" {
+    const t = std.testing;
+    const noon = [3]f32{ 1, 1, 1 };
+    var game: Game = Game.init();
+    var out: [16]layout.Light = undefined;
+    const thrower = &game.runs.thrower;
+    thrower.awake = true;
+    thrower.marks[0] = .{ .live = true, .kind = .broke, .level = 1, .tick = game.tick };
+    try t.expectEqual(1, lights(&game, noon, &out));
+    try t.expectEqual(layout.raises, out[0].color);
+    try t.expectEqual(1, lights(&game, .{ 0, 0, 0 }, &out));
+    try t.expectEqual(blow_colors[1] | layout.raises, out[0].color);
+    thrower.marks[0] = .{ .live = true, .kind = .felled, .level = 2, .tick = game.tick };
+    try t.expectEqual(0, lights(&game, noon, &out));
 }

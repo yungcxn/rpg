@@ -7,7 +7,7 @@ const = lambda v: v if callable(v) else (lambda q: v)
 class Rib:
     """goal(t): knots on the stage from his fist on. to(goal, n, lag, hump): there in n frames, the hem lag of them later, a wave of hump px before it"""
     def __init__(s, me, hand, goal, w=4, nib=85, seed=1, bar=True, look=None, fold=(10, 60), wave=.6, tip=None):
-        s.me, s.n, s.goal, s.w, s.nib, s.seed, s.bar, s.look, s.fold, s.wave, s.tip = me, hand, goal, const(w), const(nib), seed, bar, look or {}, fold, wave, tip; s.off = False; s.k = s.T = 1; s.lag = .5; s.hump = 0; s.w0, s.nib0 = s.w, s.nib; s.p = None; s.a = None; s.after = None; s.over = False; s.top = None; s.bulges = []; s.kept = []; s.free = False; s.roll = (.36, .7)
+        s.me, s.n, s.goal, s.w, s.nib, s.seed, s.bar, s.look, s.fold, s.wave, s.tip = me, hand, goal, const(w), const(nib), seed, bar, look or {}, fold, wave, tip; s.off = False; s.k = s.T = 1; s.lag = .5; s.hump = 0; s.w0, s.nib0 = s.w, s.nib; s.p = None; s.a = None; s.after = None; s.over = False; s.top = None; s.bulges = []; s.kept = []; s.free = False; s.roll = (.36, .7); s.silk = 1.15
     def to(s, goal, n, lag=.5, hump=0, w=None, nib=None, look=None, after=None, tip=None):
         s.a = s.p.copy(); s.w0, s.nib0 = s.mixed(s.w0, s.w), s.mixed(s.nib0, s.nib); s.goal, s.T, s.k, s.lag, s.hump, s.after, s.tip = goal, n, 0, lag, hump, after, tip; s.w = s.w if w is None else const(w); s.nib = s.nib if nib is None else const(nib)
         if look is not None: s.look = look
@@ -34,6 +34,9 @@ class Rib:
             for u in i:
                 if np.interp(u, np.arange(N_), near_ * 1.0) > .5: x, y = np.interp(u, np.arange(N_), X), np.interp(u, np.arange(N_), Y); keep |= (np.abs(XX - x) < r) & (np.abs(YY - y) < r)
         L = me.level; m = [s.at(q) for q in np.linspace(0, 1, 9)]; mix = lambda f0, f1: (lambda q: f0(q) + (f1(q) - f0(q)) * np.interp(q, np.linspace(0, 1, 9), m)); w = mix(s.w0, s.w)
+        if s.silk:                                   # flat, as in the look: broad to the hem, pleats, two corners
+            from w_sleeves_silk import silk
+            return silk(a, lit, s.p, lambda q: s.silk * w(q), mix(s.nib0, s.nib), GY, t, L, s.seed, part=front and not near_.all())
         fat = (lambda q: w(q) + sum(h * math.exp(-((q - b) / .07) ** 2) for b, h in s.bulges)) if s.bulges else w
         cloth(a, lit, s.p, fat, mix(s.nib0, s.nib), L, t, seed=s.seed, fold=s.fold, wave=s.wave, tip=s.tip, z=s.top or (lambda q: np.interp(q, np.linspace(0, 1, N_), d) + q * .1), look={**LOOK[L], **s.look}, bar=BARS[L] if s.bar else None, keep=keep, roll=s.roll if s.k >= s.T * .5 and s.nib in (getattr(s, 'homes', (0, 0, s.nib))[2],) else None)
         for b, h in s.kept:                          # what it carries: a round thing under the cloth that kicks
@@ -122,11 +125,11 @@ def slack(me, f, x): return lambda t: [None] + [(me.x + (x - me.x) * q, d, u) fo
 def wave_run(c, r, n, w=3.2, dusty=True):            # the wave in the cloth: it swells where it is, from the fist to the end
     def g(a, k): q = (k + 1) / n; r.bulges = [(q, w)] if k < n - 1 else []; i = min(N_ - 1, int(q * (N_ - 1))); X, Y = scr(r.p[i:i + 1]); dust(a, c.lit, [(X[0] + 3 * S(k * 2.1), Y[0] - 5 - k % 3, 1 + k % 2)]) if dusty else None; crack_star(a, c.lit, X[0], Y[0], 5 + k * .5, k) if w > 4 and k < n - 1 else None
     c.lay(g, n, back=False)
-def lash(c, me, r, f, x, up, hit=None, pose='cross', size=12, wind=7, n=5, hump=12, hold=4, d=0, go=4, both=None, sound=1):
+def lash(c, me, r, f, x, up, hit=None, pose='cross', size=12, wind=7, n=5, hump=12, hold=4, d=0, go=4, both=None, sound=1, way=None, nib=None):
     """the light: body winds, fist goes, the wave runs down the cloth in n frames, its end cracks at x, up"""
     turn_to(me, f); r.to(behind(me, f), wind, .35); me.gust = (.5, .2); [q.to(trail(me, f, i), wind + 2, .4, w=2.8) for i, q in enumerate(c.ribs) if q is not r and not (both and q is both[0])]
     if both: both[0].to(behind(me, -f), wind, .35)
-    yield from me.play(Key(P['wind'], wind, -2, 'both')); r.to(out_(me, f, x, up, d), n, .62, hump, nib=twist(f) if me.level == 3 else twist(f, .84, .14)); wave_run(c, r, n)
+    yield from me.play(Key(P['wind'], wind, -2, 'both')); r.to(way or out_(me, f, x, up, d), n, .62, hump, nib=nib if nib else twist(f) if me.level == 3 else twist(f, .84, .14)); wave_run(c, r, n)
     if both: b, bx, bup = both; b.to(out_(me, -f, bx, bup), n, .62, hump, nib=twist(-f)); wave_run(c, b, n)
     me.gust = (-1.3, .4); p = P[pose] if isinstance(pose, str) else pose; yield from me.play(Key(p, 2, go, 'snap'), Key(p, max(1, n - 2)))
     X, Y = r.screen(); crack(c, X + 2 * f, Y, size, 0 if f > 0 else math.pi, 6 + size // 8); spray(c, X, Y, 6 + size // 3, 1, 1.6 + size / 12, 0 if f > 0 else math.pi, 2.4)

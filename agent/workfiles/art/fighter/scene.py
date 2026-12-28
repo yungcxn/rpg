@@ -182,6 +182,7 @@ class Foe(Act):
         if s.flash > 0: c = Cell({q: 'W' if v != 'k' else 'k' for q, v in c.px.items()}, True)
         elif s.tint: c = c.recolour(s.tint)
         sc.put(c, s.x + ((s.c.t % 2) * 2 - 1 if s.shake else 0), s.y, lift=s.lift, shadow=False, z=s.z)
+        sc.now.setdefault('foes', []).append((s, c, round(s.x), round(s.y) - round(s.lift), not (s.flash > 0 or s.stunned > 0 or s.tint or s.grip or s.held_)))
 def slashmark(c, foe, ang, l, n=5):                  # the cut itself on the body: a bowed sliver, white, then warm, then torn
     t0 = c.t; a = math.radians(ang)
     def d(sc, t):

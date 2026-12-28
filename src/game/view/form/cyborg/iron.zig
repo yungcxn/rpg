@@ -129,7 +129,7 @@ pub fn add(
     purse.pay(@floatFromInt(layer.corner[1]), max_sprites, .{});
 }
 
-/// its fires light the grass whatever the hour, what only glows does by night
+/// its fires light the ground by night and lift the grass by day, what only glows does by night
 pub fn lights(game: *const Game, sun: [3]f32, out: []layout.Light) usize {
     const iron = &game.runs.iron;
     if (!iron.awake) return 0;
@@ -164,7 +164,7 @@ pub fn lights(game: *const Game, sun: [3]f32, out: []layout.Light) usize {
             .x = mark.at[0],
             .y = mark.at[1],
             .radius = flash.radius * (1 - 0.7 * past * past),
-            .color = light_colors[mark.heat],
+            .color = daylight.by_night(light_colors[mark.heat], sun) | layout.raises,
             .height = 10,
         };
         n += 1;
@@ -470,7 +470,7 @@ test "iron: every move, heat, level and facing within its sprites, foes in the w
     try t.expect(most <= max_sprites and most * 2 > max_sprites);
 }
 
-test "iron: a hot arm glows by night alone, the great burst lights the grass at noon too" {
+test "iron: a hot arm glows by night alone, the great burst lifts the grass at noon too" {
     const t = std.testing;
     const noon = [3]f32{ 1, 1, 1 };
     const midnight = [3]f32{ 0.05, 0.05, 0.1 };
@@ -489,6 +489,7 @@ test "iron: a hot arm glows by night alone, the great burst lights the grass at 
     try t.expectEqual(0, lights(&game, noon, &out));
     iron.marks[0] = .{ .live = true, .kind = .burst, .heat = 3, .tick = game.tick, .size = 24 };
     try t.expectEqual(1, lights(&game, noon, &out));
+    try t.expectEqual(layout.raises, out[0].color);
     const first = out[0].radius;
     game.tick += 30;
     try t.expectEqual(1, lights(&game, noon, &out));

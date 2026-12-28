@@ -103,6 +103,13 @@
       "at": "2026-12-24 01:10",
       "what": "tooling: .zig-cache is 163 GB on 12-26 (cap 10), at 22:30 the disk was full and builds failed with NoSpaceLeft: post-commit clears it only when no other session is open, and several always are; copies in scratch bring caches of their own, and trashed ones free nothing",
       "note": "clear it at a commit when no build runs, instead of when no session is open"
+    },
+    {
+      "at": "2026-12-28 19:19",
+      "secs": 46.972189886,
+      "budget": 45,
+      "cmd": "zig run agent/tool/decl.zig",
+      "note": ""
     }
   ]
 }

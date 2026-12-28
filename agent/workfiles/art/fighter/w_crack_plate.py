@@ -92,6 +92,16 @@ class Flight:
             plate(a, c, s.snap, inset(F.q[i], .9), dx, dy, g + w * j, size, max(.24, abs(math.cos(j * fl + ph * min(1, j / 3)))), (sx, sy), F.tone[i], min(1, k / 4), (k * 4 + i * 7) % 60 - 30 if k > 1 else None)
             for f in list(s.foes):
                 if k and not f.hidden and abs(X + dx - f.x) < f.w + 6 and abs(Y + dy - (f.y - f.lift - f.high)) < f.high + 12: s.foes.remove(f); s.touch(f)
+def side(L, x, y): g, X, Y = L; return -(x - X) * math.sin(math.radians(g)) + (y - Y) * math.cos(math.radians(g))
+def parted(px, L, d, g, hot=False):                  # a foe's px cut along the line L (degrees, x, y): what lies above it stands d px along it and g px off, night in the gap, the lower lip lit
+    o, s = math.cos(math.radians(L[0])), math.sin(math.radians(L[0])); dx, dy = round(o * d + s * g), round(s * d - o * g); low, up = {q: v for q, v in px.items() if side(L, *q) >= 0}, {q: v for q, v in px.items() if side(L, *q) < 0}; along_ = lambda x, y: (x - L[1]) * o + (y - L[2]) * s
+    E = [along_(x, y) for x, y in low if side(L, x, y) < 1.5]; E2 = [along_(x + dx, y + dy) for x, y in up if side(L, x, y) >= -1.5]; new = {q: 'W' if side(L, *q) < 1 else v for q, v in low.items()}
+    if E and E2:
+        u0, u1 = max(min(E), min(E2)) - 1, min(max(E), max(E2)) + 1
+        for x in range(-24, 25):
+            for y in range(-40, 6):
+                if -g - 1 <= side(L, x, y) < 0 and u0 <= along_(x, y) <= u1: new[x, y] = 'W' if hot else 'y' if hash_(x, y, 5) > .95 else 'k'
+    new.update({(x + dx, y + dy): v for (x, y), v in up.items()}); return new
 class Caught:
     """who walks into the broken field: one whole crab, cut by the nearest plate's edge, the far part 3 px off along it, its legs kick; until free()"""
     def __init__(s, c, F, L, f, bits):
@@ -101,19 +111,14 @@ class Caught:
                 l = math.dist(p, q)
                 if l > 9: g = math.atan2(q[1] - p[1], q[0] - p[0]); d = abs(-(X - p[0]) * math.sin(g) + (Y - p[1]) * math.cos(g)); best.append((d + 6 * (abs(math.sin(g)) < .4), g))
         s.g = min(best)[1] if best else 1.0; s.g = s.g + math.pi if math.sin(s.g) > 0 else s.g; bits.spray(X, Y, f.y, 8, 0 if X > c.me.x else 180, 120, 2.2, 1.2, .3); c.shake(3); f.hits += 1; c.front.append(s.draw)
-    def px(s, t):                                    # its own frames, quick: it walks on the spot
-        f = s.f; w = CRAB('walk'); q = w[(t // 3) % len(w)]; q = q.flip() if f.f < 0 else q; o, i = math.cos(s.g), math.sin(s.g); k = min(1, (t - s.t0 + 1) / 3); d = 3 * k + (1 if (t - s.t0) in (2, 3, 4) else 0); out = {}; far = {}
-        for (x, y), v in q.px.items(): h = -x * i + (y + f.high) * o; (far if h > .4 else out if h < -.4 else {})[(x, y)] = v
-        out = dict(ink(out)); far = {(round(x + o * d), round(y + i * d)): v for (x, y), v in ink(far).items()}; out.update(far); return out, o, i
-    def draw(s, a, t):
+    def draw(s, a, t):                               # its own frames, quick: it walks on the spot, in four pieces, cut by the plate's edge and once across
         if not s.on: return
-        p, o, i = s.px(t); f = s.f; new = t - s.t0 < 2
+        f = s.f; w = CRAB('walk'); q = w[(t // 3) % len(w)]; q = q.flip() if f.f < 0 else q; g = math.degrees(s.g); k = min(1, (t - s.t0 + 1) / 3); e = 2 if t - s.t0 in (2, 3, 4) else 0; new = t - s.t0 < 3; o, i = math.cos(s.g), math.sin(s.g)
+        p = parted(parted(q.px, (g, 0, -f.high), 4 * k + e, 3 * k, new), (g + 68, 1, -f.high), -3 * k - e, 2 * k, new); up = round(3 * k)
+        for d in (-1, 1): seam(a, s.c, [(f.x + o * j * d, f.y - f.high - up + i * j * d) for j in (10, 14, 19)])
         for (x, y), v in p.items():
-            X, Y = round(f.x + x), round(f.y + y)
+            X, Y = round(f.x + x), round(f.y + y - up)
             if 0 <= X < W and 0 <= Y < H and v != '.': a[Y, X] = NUM['W' if new and v != 'k' else v]; s.c.lit[Y, X] = True
-        for j in range(-11, 12):
-            X, Y = round(f.x + o * j), round(f.y - f.high + i * j)
-            if 0 <= X < W and 0 <= Y < H: a[Y, X] = NUM['W' if -7 < j < 6 else 'n']; s.c.lit[Y, X] = True
     def free(s): s.on = False; s.c.front.remove(s.draw); s.f.hidden = False; s.f.grip = None
 def apart(F, v):                                     # the halves of a Fall go apart, never one on the other: (vx, vu) of each, from the left
     for q, (a, b) in zip(sorted(F.p, key=lambda q: q.x), v): q.vx, q.vu, q.va = a, b, math.copysign(2, a)

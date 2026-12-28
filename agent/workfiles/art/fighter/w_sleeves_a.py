@@ -3,12 +3,15 @@
 from w_sleeves_move import *
 def a_rule():
     c, me, (A, B) = start(2, 56); f = crab(c, 122, GY)
+    A.silk = 1.15; low_ = P['cross'].but(lean=.3, near=(12, -5)); face_ = lambda q: 76 - 172 * ease(clip((q - .44) / .12)) * (1 - ease(clip((q - .62) / .12)))      # it turns over once in its middle and back
+    fly_ = lambda x, up: lambda t: [None] + [(me.x + (x - me.x) * q, d, u) for q, d, u in ((.24, 1, 4), (.38, 2, 6), (.52, 2, 11), (.66, 1, 7), (.84, 0, up - 1), (1, 0, up))]
+    def wound(t): x = f.x - me.x; return [None] + [(me.x + a, d, u) for a, d, u in ((x * .5, 2, 3), (x - 9, 8, 3), (x + 2, 11, 5), (x + 12, 4, 7), (x + 7, -6, 10), (x - 7, -6, 11), (x - 13, 2, 8), (x - 4, 9, 9))]
     def go():
         keys.say('it strikes only at its very end'); yield from dance(me, 16, .1); keys.stick(1); keys.tap('light')
-        yield from lash(c, me, A, 1, 113, 9, lambda: struck(f, 1.0, 2.6, 14, 12)); keys.stick(); f.way, f.speed = (lambda: (me.x + 32, GY)), 2.4
+        yield from lash(c, me, A, 1, 113, 9, lambda: struck(f, 1.0, 2.6, 14, 12), pose=low_, way=fly_(113, 9), nib=face_); keys.stick(); f.way, f.speed = (lambda: (me.x + 32, GY)), 2.4
         yield from lull(c, me, 34, (), .1); f.way = None; keys.say('too close: the same blow'); keys.stick(1); keys.tap('light')
         def brush(): f.sq = .7; keys.say('it slides over, no hurt'); grass_cut(c, 120, GY - 4, 5)
-        yield from lash(c, me, A, 1, 113, 17, brush, hump=9, d=-3); f.sq = 1; A.to(slack(me, 1, 112), 8, .3); f.way, f.speed = (me.x + 15, GY), 1.2; yield from me.play(Key(P['cross'], 5)); f.way = None; c.stop = 2; yield from bite(c, me, f, -14); keys.stick()
+        yield from lash(c, me, A, 1, 113, 17, brush, hump=9, d=-3, pose=low_, way=fly_(113, 17), nib=face_); f.sq = 1; A.to(wound, 7, .3, nib=80, w=lambda q: 2.4 + .8 * q); f.way, f.speed = (me.x + 15, GY), 1.2; yield from me.play(Key(P['cross'], 5)); f.way = None; c.stop = 2; yield from bite(c, me, f, -14); keys.stick()
         yield from lull(c, me, 8, (), .08); yield from end_calm(c, me, 40)
     return c.film(go(), n=128)
 def horn_flies(c, at=(170, 52), to=(158, 34)):

@@ -97,18 +97,18 @@ def c_fight():
         OA.shut(4); yield from me.keep(4); keys.stick(); [home(r) for r in (B, A2, B2)]; free(me); x0 = me.x; keys.say('the big one goes for him'); g = dance(me, 60, .1)
         for i in range(16): me.x = lerp(x0, 40, ease((i + 1) / 16)); next(g); yield
         while G.x > 111: next(g); yield
-        G.x = 110; G.way = None; G.dir = 'left'; turn_to(me, 1); aside(me, 1, (A2, B2)); keys.stick(1); keys.tap('light'); keys.say('its horn goes in here'); pose = P['wide'].but(view='right', near=(5, -15), far=(11, -10), lean=.1, sink=0, feet=((-5, 0), (5, 0)))
-        B.over = True; B.roll = (.5,); B.to(lambda t: [None] + [(46, 0, 42), (58, 0, 66), (88, 0, 75), (116, 0, 74), (136, 0, 60), (141, 0, 40)], 10, .5, 6, w=lambda q: 3.2 + 3.4 * q, nib=lambda q: 80 - 26 * q, look=dict(outer='npn')); B.bar = False; A.to(out_(me, 1, 74, 24), 7, .4); yield from me.play(Key(pose, 10, how='both')); MA.open(84, 59, 12, 15, -4, 5, (0, 2)); D = dict(k=-99); FF = BANG('hurt')[0]; F_ = FF.flip()
+        G.x = 110; G.way = None; G.dir = 'left'; turn_to(me, 1); aside(me, 1, (A2, B2)); keys.stick(1); keys.tap('light'); keys.say('its horn goes in here'); pose = P['wide'].but(view='right', near=(10, -18), far=(11, -8), lean=0, sink=0, feet=((-5, 0), (5, 0)))
+        B.silk = 1.25; B.over = True; B.roll = (.5,); B.to(lambda t: [None] + [(59, 0, 40), (70, 0, 57), (88, 0, 70), (110, 0, 73), (130, 0, 65), (143, 0, 47)], 10, .5, 6, w=lambda q: 2.4 + 3.2 * q, nib=lambda q: 104 - 180 * ease(clip((q - .5) / .2)), look=dict(outer='npn')); B.bar = False; A.to(out_(me, 1, 74, 24), 7, .4); yield from me.play(Key(pose, 10, how='both')); MA.open(84, 59, 14, 18, -4, 5, (0, 2)); D = dict(k=-99); FF = BANG('hurt')[0]; F_ = FF.flip()
         H_ = Cell({(u, v + 23): q for (u, v), q in F_.px.items() if (v <= -21 or v <= -16 and u < -3) and u < 3})
         def stage_out(k): return round(17 * ease(clip((k + 6) / 6)) * (1 - ease(clip((k - 14) / 6))))      # how deep it is in here is how far it is out there
         def thrust(a, t):
-            D['k'] += 1; k = D['k']; D['o'] = min(1, D['o'] + .16) if k < 21 else max(0, D['o'] - .2); o = D['o']; n = stage_out(k); at_ = (127, 57); ea = a.copy(); i2, m2 = bell(a, c.lit, (142, 40), at_, 3 + 8 * o, 3 + 9 * o, 6, t, 5, neck=(14, -14))
-            if n > 1: tip_ = at_[0] - 3 - n; k_ = np.ones((H, W), bool); k_[:, at_[0] + 3:] = False; lay_cell(a, c.lit, H_, tip_ + 5, 57, keep=k_); [a.__setitem__((slice(56 + j, 57 + j), slice(tip_ + 9, at_[0] + 2)), NUM[v]) for j, v in enumerate('kyWbk')] if n > 12 else None; c.lit[54:62, tip_:at_[0] + 2] = True
-            if 0 <= k < 9: crack_star(a, c.lit, 106, 57, 10 * (1.0, 1.2, 1.2, 1.1, 1, .9, .8, .65, .45)[k], 4)
+            D['k'] += 1; k = D['k']; D['o'] = min(1, D['o'] + .16) if k < 21 else max(0, D['o'] - .2); o = D['o']; n = stage_out(k); at_ = (128, 50); ea = a.copy(); i2, m2 = bell(a, c.lit, (143, 34), at_, 3 + 5 * o, 3 + 6 * o, 6, t, 5, neck=(14, -14))
+            if n > 1: tip_ = at_[0] - 3 - n; k_ = np.ones((H, W), bool); k_[:, at_[0] + 3:] = False; lay_cell(a, c.lit, H_, tip_ + 5, 50, keep=k_); [a.__setitem__((slice(49 + j, 50 + j), slice(tip_ + 9, at_[0] + 2)), NUM[v]) for j, v in enumerate('kyWbk')] if n > 12 else None; c.lit[47:55, tip_:at_[0] + 2] = True
+            if 0 <= k < 9: crack_star(a, c.lit, 106, 52, 10 * (1.0, 1.2, 1.2, 1.1, 1, .9, .8, .65, .45)[k], 4)
         def head_in(a, i, m):
             k = D['k']; dx = -stage_out(k); st_ = -round(5 * ease(clip(k / 3)) * (1 - ease(clip((k - 10) / 7)))); swallow(a, c.lit, F_, 111 + dx + st_, GY + 3 - (1 if 0 <= k < 3 else 0), i, m, 84)
         D['o'] = 0.0; D['k'] = -14; G.hidden = True; MA.food.append(head_in); c.front.append(thrust); yield from me.play(Key(pose, 10)); keys.say('and comes out behind it'); yield from me.keep(6); c.stop = 4; c.shake(7); me.flare = .4; me.gust = (-1, .4); spray(c, 106, 56, 8, 4, 3.0, 0, 2.0); c.marks.append((108, 8, 56, 20, 160, 2.4)); yield from me.keep(12); yield from me.keep(5)
-        MA.food.clear(); MA.shut(5); G.hidden = False; G.x = 105; G.dir = 'left'; G.vx = -.8; me.flare = 0; yield from me.keep(3); G.vx = 0; G.sq = .82; yield from me.keep(2); G.sq = .92; G.dir = 'right'; yield from me.keep(2); G.sq = 1; c.front.remove(thrust); B.bar, B.over, B.roll = True, False, (.36, .7); G.way, G.speed = (190, GY + 4), 4.0; G.stunned = 0
+        MA.food.clear(); MA.shut(5); G.hidden = False; G.x = 105; G.dir = 'left'; G.vx = -.8; me.flare = 0; yield from me.keep(3); G.vx = 0; G.sq = .82; yield from me.keep(2); G.sq = .92; G.dir = 'right'; yield from me.keep(2); G.sq = 1; c.front.remove(thrust); B.silk = 0; B.bar, B.over, B.roll = True, False, (.36, .7); G.way, G.speed = (190, GY + 4), 4.0; G.stunned = 0
         for q, x, y in ((f4, 6, 4), (f5, -34, -4)): q.x, q.y = x, GY + y; q.way, q.speed = (24, GY + y), .9
         keys.stick(); [home(r) for r in R]; free(me); keys.say('it turns to see who did it'); g = dance(me, 60, .16)
         for i in range(17): me.x = lerp(40, 80, ease((i + 1) / 17)); next(g); yield
@@ -121,14 +121,14 @@ def c_fight():
                 yield from me.keep(1, both)
         keys.let('heavy'); keys.stick(1); keys.say('and the cloth goes after them'); MB.shut(5); OA.shut(4); c.want = .25; yield from me.keep(5, both); G.vx = 0; X0, Y0 = round(G.x) - 3, GY + 9; C_ = BANG('hurt')[0].flip(); E_ = dict(k=0)
         TIE, FALL, FLAT = 22, 30, 37; EMPTY = np.full((H, W), -1)
-        turn_to(me, 1); A.kept.clear(); reach_ = lambda t: [None] + [(me.x + 20, 3, 12), (me.x + 40, 6, 5), (me.x + 58, 8, 4), (X0 + (-8 if E_['k'] < FALL - 3 else 4), 9, 3.5)]; A.roll = (.5,); A.bar = False; A.to(reach_, 6, .5, 8, tip='none', w=lambda q: 3.6 - 1.2 * q); me.gust = (-1.2, .4); let_go = P['guard'].but(sink=0, near=(4, -8), far=(12, -10), hands='palm'); yield from me.play(Key(let_go, 6, 4, 'snap'))
-        def turns(a, lit, k, front):                  # four turns, one line from its feet to its horn; what lies behind it is drawn first
-            p = 4.0 * min(1, k / TIE) ** .85; r_ = 13.5 - 4.5 * ease(clip((k - TIE) / 4)); up_ = lambda v: 1.5 + 4.6 * v
-            for j in range(8):
-                v0 = j / 2; v1 = min(p, v0 + .5)
-                if v1 <= v0 + .06 or (j % 2 == 0) != front: continue
-                q = [(X0 + math.cos(math.pi + 2 * math.pi * v) * r_, 0, GY - Y0 + up_(v) - 2.4 * math.cos(math.pi * 2 * v) - (2.2 if front else -2.0) * math.sin((v - v0) * 2 * math.pi)) for v in np.linspace(v0, v1, 6)]; q = [(x, 0, u) for x, _, u in q]
-                cloth(a, lit, q, 2.3 + .5 * (j % 4 == 0), 90, 3, 0, seed=j + 1, fold=(5, 60), wave=.15, tip='none', look=dict(LOOK[3], outer=('pnn', 'ppn')[j // 2 % 2]) if front else dict(LOOK[3], outer='yyb', lining='yyb'), z=float(j))
+        turn_to(me, 1); A.kept.clear(); reach_ = lambda t: [None] + [(me.x + 20, 3, 12), (me.x + 40, 6, 5), (me.x + 58, 8, 4), (X0 + (-8 if E_['k'] < FALL - 3 else 4), 9, 3.5)]; A.roll = (.5,); A.bar = False; A.silk = 1.2; A.to(reach_, 6, .5, 8, tip='none', w=lambda q: 3.6 - 1.2 * q); me.gust = (-1.2, .4); let_go = P['guard'].but(sink=0, near=(4, -8), far=(12, -10), hands='palm'); yield from me.play(Key(let_go, 6, 4, 'snap'))
+        def turns(a, lit, k, front):                  # three bands across it from its feet to its horn; what lies behind it is drawn first
+            from w_sleeves_silk import silk
+            p = 3.0 * min(1, k / TIE) ** .85; r_ = 13.5 - 4.5 * ease(clip((k - TIE) / 4)); up_ = lambda v: 1.5 + 4.6 * v
+            for n in range(3):                       # laced, not stacked: each goes up on the slant, the next one back across it, the foe is seen between
+                v = clip(p - n); f = (-1) ** n; u0 = 3 + 6.5 * n
+                if v > .12 and front: silk(a, lit, [(X0 + f * r_ * (2 * w - 1), 0, GY - Y0 + u0 + 10 * w - 3 * math.sin(math.pi * w)) for w in np.linspace(0, v, 6)], lambda q: 3.1, const((84, 276, 84)[n]), GY, 0, 3, n + 1, z=1 + n, sway=5)
+                if v > .95 and not front: silk(a, lit, [(X0 + f * (r_ + q) + 0, 0, GY - Y0 + u0 + 10 + h) for q, h in ((-4, -2), (1, 0), (3, 2), (0, 4), (-5, 4))], lambda q: 2.2, const(60), GY, 0, 3, 5, sway=0)
         def wound(a, t):
             E_['k'] += 1; k = E_['k']
             if k > FLAT + 2: return
@@ -140,6 +140,6 @@ def c_fight():
         G.hidden = True; c.front.insert(0, wound); keys.say('it winds round it, feet to horn'); c.marks += [(X0, 10, 44, 10, 170, 3), (X0, 10, 36, 190, 300, 2)]; c.want = 0; pull = P['wind'].but(near=(-7, -9), far=(5, -10), lean=-.35)
         yield from me.play(Key(let_go, TIE - 1)); me.gust = (.8, .3); c.shake(3); yield from me.play(Key(pull, FALL - TIE - 1, -3, 'out')); c.shake(7); c.turf(X0 + 10, GY + 9, 7, 2); c.dust(X0 + 8, GY + 8, 7, 1); yield from me.play(Key(pull, 3)); me.flare = 0; keys.say('the cloth goes flat: it is gone'); keys.stick()
         for k in range(3): spray(c, X0 + 6 + 8 * k, GY + 4, 5, k, 2.0, -math.pi / 2, 1.6); yield from me.keep(2)
-        A.bar, A.tip, A.roll = True, None, (.36, .7); A.p = even([(X0 + 26, 14, .5), (X0 + 12, 10, .5), (X0 - 4, 13, .5), (X0 - 20, 10, .5), (me.x + 14, 2, 4)][::-1]); A.k = A.T
+        A.silk = 0; A.bar, A.tip, A.roll = True, None, (.36, .7); A.p = even([(X0 + 26, 14, .5), (X0 + 12, 10, .5), (X0 - 4, 13, .5), (X0 - 20, 10, .5), (me.x + 14, 2, 4)][::-1]); A.k = A.T
         [home(r, 20) for r in R]; free(me); yield from dance(me, 3, .07); yield from end_calm(c, me, 80)
     return c.film(go(), n=380)

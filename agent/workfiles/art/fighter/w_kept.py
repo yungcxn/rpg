@@ -198,5 +198,9 @@ def still(level, x, fn, n=14, y=GY, seed=5, gear=None):     # a stage, he and wh
 def dusk(c, k=1.0): c.dark = c.want = k
 def __getattr__(n):
     if n == 'SHAPES': import w_kept_shapes; return w_kept_shapes.SHAPES
-    if n == 'SCENES': import w_kept_look; return {'look': w_kept_look.look_all}
+    if n == 'SCENES':
+        import importlib, w_kept_look; out_ = {'look': w_kept_look.look_all}
+        for k in 'abc':
+            if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), f'w_kept_{k}.py')): m = importlib.import_module(f'w_kept_{k}'); out_ |= {q: getattr(m, q) for q in (f'{k}_rule', f'{k}_fight') if hasattr(m, q)}
+        return out_
     raise AttributeError(n)

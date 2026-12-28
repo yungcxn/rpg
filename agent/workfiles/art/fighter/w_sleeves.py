@@ -197,5 +197,5 @@ def c_big():                                         # its own horn goes in at o
     c.back.append(lambda a, t: (pool(a, 70, GY + 6, 22), pool(a, 100, GY + 4, 14), pool(a, 158, GY + 6, 24), swept(a, 108, 8, 56, 20, 160, 2.4))); c.front.append(front); return c.film(go(), n=12)
 def lazy(file, name, *a):
     import importlib; return getattr(importlib.import_module('w_sleeves_' + file), name)(*a)
-SHAPES = {**{f'look_{l}': (functools.partial(lazy, 'rest', 'look_still', l), {1: 20, 2: 18, 3: 40}[l]) for l in (1, 2, 3)}, **{n: (globals()[n], 9) for n in ('a_birth', 'a_peak', 'a_end', 'b_birth', 'b_peak', 'b_end', 'c_birth', 'c_peak', 'c_end', 'c_big')}}
+SHAPES = {**{f'look_{l}': (functools.partial(lazy, 'rest', 'look_still', l), {1: 20, 2: 57, 3: 112}[l]) for l in (1, 2, 3)}, **{n: (globals()[n], 9) for n in ('a_birth', 'a_peak', 'a_end', 'b_birth', 'b_peak', 'b_end', 'c_birth', 'c_peak', 'c_end', 'c_big')}}
 SCENES = {'look': functools.partial(lazy, 'rest', 'look_clip'), **{f'{k}_{n}': functools.partial(lazy, k, f'{k}_{n}') for k in 'abc' for n in ('rule', 'fight')}}

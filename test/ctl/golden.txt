@@ -641,3 +641,54 @@ hold up
 step 122
 golden pirate_hedge_parts
 release
+# the cyborg's worn bodies: level 2 with his saber, level 3 in the iron's blast (by day it lifts
+# the grass, no red dots), level 3 out of the ground by night; one crab, sent off between scenes
+fx impact off
+weather clear
+clock 12
+form cyborg
+weapon saber
+level saber 2
+chassis 2
+tp 540 600
+step 5
+hold right
+step 3
+release
+step 40
+spawn crab 542 600 0
+mob 0 recover 60000
+hold attack
+step 24
+golden cyborg_body_2_saws
+release
+spawn crab 600 640 0
+step 120
+form cyborg
+weapon iron
+level iron 3
+tp 540 600
+step 40
+spawn crab 542 600 0
+mob 0 recover 60000
+tap attack
+step 12
+golden cyborg_body_3_fires
+spawn crab 600 640 0
+step 200
+clock 23
+form cyborg
+weapon drill
+level drill 3
+tp 540 600
+step 40
+spawn crab 542 600 0
+mob 0 recover 60000
+hold heavy
+step 78
+release
+step 8
+expect form=cyborg
+golden cyborg_body_3_leaps
+spawn crab 600 640 0
+step 120

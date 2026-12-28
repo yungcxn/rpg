@@ -89,9 +89,9 @@ class Sky(stage.Scene):                              # the canvas: figures as ev
             a = nums(im)
             was = a.copy(); [g(a, c.t) for g in list(fns)]; s.mass += int((a != was).sum())
             im = Image.fromarray(PAL[a]); return im, im.load()
-        im, p = through(im, c.back)
+        bare = nums(im); im, p = through(im, c.back); s.under_ = nums(im); was = s.old_ if getattr(s, 'old_', None) is not None else s.under_; s.age = np.where(s.under_ == was, getattr(s, 'age', 0) + 1, 0); s.old_ = s.under_; s.under_ = (s.under_ != bare) & (s.age < 20)      # what lies still for 20 frames is ground
         for z, _, q, x, y, lift, _ in figs: s._draw(p, q, x, y - lift) if z < 1000 else None
-        im, p = through(im, c.front)
+        bare = nums(im); im, p = through(im, c.front); s.above_ = nums(im) != bare
         for z, _, q, x, y, lift, _ in figs: s._draw(p, q, x, y - lift) if z >= 1000 else None      # who is black in the light stands before it
         if c.dark > .02:
             d = np.full((s.h, s.w), c.dark)
@@ -100,7 +100,19 @@ class Sky(stage.Scene):                              # the canvas: figures as ev
             for k in (0, 1): m = (d - k > th) & ~c.lit; a[m] = DIM[a[m]]
             im = Image.fromarray(PAL[a])
         FACTS.setdefault('mass', []).append(s.mass)
+        s._truth(c)
         s.frames.append(im); s.now = None
+    def _truth(s, c):                                # what is drawn hits: a calm foe inside an effect, a blow on him by nobody, a foe that leaps in one frame
+        t = len(s.frames); last, s.seen_ = getattr(s, 'seen_', {}), {}; name = lambda f: f'{"big" if f.big else "crab"} {c.foes.index(f)}'; foes = s.now.get('foes', [])
+        for f, cell, x, y, calm in foes:
+            s.seen_[f] = (x, y); q = [(y + b, x + a) for a, b in cell.px if 0 <= x + a < s.w and 0 <= y + b < s.h]
+            if calm and q: n = tuple(np.array(q).T); k = float((s.under_[n] | s.above_[n]).mean()); FACTS.setdefault('idle', []).append((name(f), t, k, x)) if k > .3 else None
+            if f in last and (d := math.dist(last[f], (x, y))) > 20: FACTS.setdefault('leap', []).append((name(f), t, d))
+        m = c.me
+        if m and not m.hidden and m.flash > 0 and not getattr(s, 'hurt_', 0):
+            d = min((max(0, abs(x - m.x) - f.w - 6) for f, _, x, _, _ in foes), default=999)
+            if d > 16: FACTS.setdefault('lone', []).append((t, d))
+        s.hurt_ = m.flash > 0 if m else 0
 class Air(scene.Stage):
     def __init__(s, seed=5): super().__init__(W, H, seed=seed); s.sc = Sky(W, H, seed=seed); s.sc.c = s; s.back, s.front, s.dark, s.want, s.lamp, s.lit = [], [], 0, 0, {}, np.zeros((H, W), bool); s.each.append(s._hour)
     def _hour(s, sc, t): s.dark += (s.want - s.dark) * (.09 if s.want > s.dark else .16)
@@ -209,9 +221,16 @@ OUT = f'{ROOT}/agent/scratch/fighter/new'            # a folder a chapter: new/<
 def out(name): q = f'{OUT}/{name.removeprefix("w_")}'; os.makedirs(q, exist_ok=True); return q
 def size_facts(his=330):                             # the element's lit px at its peak, in men (at rest he is about 330 px), and when
     q = FACTS.get('mass', []); return f'\n    element at its peak: {max(q) / his:.1f} men, frame {q.index(max(q))}' if q and max(q) else ''
+def truth_facts(least=4):
+    out = []; q = {}
+    for n, t, k, x in FACTS.get('idle', []): r = q.setdefault(n, []); r.append([t, t, k, x]) if not r or t > r[-1][1] + 2 else r[-1].__setitem__(slice(1, 3), [t, max(k, r[-1][2])])
+    if w := [f'{n} at x {x} frames {a} to {b} ({k:.0%})' for n, r in q.items() for a, b, k, x in r if b - a + 1 >= least]: out += ['a calm foe inside an effect: ' + ', '.join(w)]
+    if w := FACTS.get('lone'): out += ['he is struck and no foe is near: ' + ', '.join(f'{t} ({d:.0f} px)' for t, d in w)]
+    if w := FACTS.get('leap'): out += ['a foe leaps in one frame: ' + ', '.join(f'{n} {t} ({d:.0f} px)' for n, t, d in w)]
+    return ''.join(f'\n    {o}' for o in out)
 def one(job):
     import importlib; name, n = job; m = importlib.import_module(name); keys.LOG.clear(); FACTS.clear(); fr = keys.under(m.SCENES[n](), {c: tuple(int(v) for v in PAL[NUM[c]]) for c in 'knbsrW'}); o = Image.new('RGB', (W * len(fr), H + keys.H)); [o.paste(f, (i * W, 0)) for i, f in enumerate(fr)]
-    o.quantize(colors=32, dither=0).save(f'{out(name)}/{n}.png'); return f'{name} {n} {len(fr)} frames{scene.facts()}{size_facts()}'
+    o.quantize(colors=32, dither=0).save(f'{out(name)}/{n}.png'); return f'{name} {n} {len(fr)} frames{scene.facts()}{truth_facts()}{size_facts()}'
 def still_(job): import importlib; name, n = job; keys.LOG.clear(); fn, f = importlib.import_module(name).SHAPES[n]; return fn()[f]
 def shapes(name):                                    # SHAPES = {'look_1': (scene, frame), .., 'a_birth', 'a_peak', 'a_end', ..}: one picture each, numbered, 2x, and all at 1x; the key goes to shapes.txt
     import importlib; q = list(importlib.import_module(name).SHAPES)

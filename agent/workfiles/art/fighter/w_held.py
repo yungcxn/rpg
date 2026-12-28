@@ -1,6 +1,7 @@
 # w_held.py: The Held Ball on The Mane: the twelve key pictures (SHAPES) and the look clip (SCENES). a: At the Hip, b: Raised, c: In the Palm.
-# w_held_him.py: him, the cupped hands and the ball in five stages | w_held_look.py: his looks at rest, the small light | w_held_art.py: the elements
+# w_held_him.py: him, the cupped hands and the ball in five stages | w_held_show.py: the look clip | w_held_look.py: the small light | w_held_art.py: the elements
 from w_held_play import *
+from w_held_show import look, look_all
 from w_held_a import a_rule, a_fight
 from w_held_b import b_rule, b_fight
 from w_held_c import c_rule, c_fight
@@ -82,5 +83,5 @@ def c_end():
     c.back.append(back)
     def go(): scrap(c, f); yield from me.keep(40, P['low'].but(sink=1, near=(9, -9), hands=('bear', 'fist')))
     return c.film(go(), n=34)
-SHAPES = dict(look_1=(functools.partial(look, 1), 36), look_2=(functools.partial(look, 2), 36), look_3=(functools.partial(look, 3), 42), a_birth=(a_birth, 22), a_peak=(a_peak, 12), a_end=(a_end, 30), b_birth=(b_birth, 14), b_peak=(b_peak, 14), b_end=(b_end, 12), c_birth=(c_birth, 12), c_peak=(c_peak, 10), c_end=(c_end, 30))
+SHAPES = dict(look_1=(functools.partial(look, 1), 17), look_2=(functools.partial(look, 2), 40), look_3=(functools.partial(look, 3), 52), a_birth=(a_birth, 22), a_peak=(a_peak, 12), a_end=(a_end, 30), b_birth=(b_birth, 14), b_peak=(b_peak, 14), b_end=(b_end, 12), c_birth=(c_birth, 12), c_peak=(c_peak, 10), c_end=(c_end, 30))
 SCENES = dict(look=look_all, a_rule=a_rule, a_fight=a_fight, b_rule=b_rule, b_fight=b_fight, c_rule=c_rule, c_fight=c_fight)

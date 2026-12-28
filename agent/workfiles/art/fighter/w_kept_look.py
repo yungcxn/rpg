@@ -3,6 +3,8 @@
 # stone shuts on shins and fists, he stamps, the break runs, plates stand up along it to the big one. look(level) one of him, look_all() the clip.
 from w_kept import *
 from w_kept_shapes import star_, crumbs, burst_, warm
+from ground import crater, scar
+from w_kept_stone import keep
 CATCH = P['guard'].but(sink=-2, lean=.05, near=(-6, -7), far=(6, -8), feet=((-2, 0), (10, -3))); FLICK = CATCH.but(sink=-3, lean=-.12, feet=((-2, 0), (11, -7)))
 BACK = P['guard'].but(sink=0, lean=.2, near=(6, -8), far=(-6, -9), feet=((2, 0), (-9, -5))); KICK_ = P['front'].but(sink=-5, lean=-.4, near=(-7, -9), far=(4, -10), feet=((13, -11), (-2, 0)))
 UP = P['stamp'].but(sink=-4, lean=-.1, near=(-8, -12), far=(7, -13), feet=((-3, 0), (7, -9))); DOWN = P['guard'].but(sink=-1, lean=.22, near=(-9, -10), far=(9, -11), feet=((-6, 0), (8, 0)))
@@ -13,7 +15,7 @@ def gone(q, power=1.5, n=9):                         # a foe that breaks up: its
     for p in q.c.pieces[k:]: p.rest = min(p.rest, 8)
 class One:                                           # level 1: the stone
     def __init__(s, c, me):
-        s.c, s.me = c, me; s.way = None; s.k = 0; s.spin = 0; s.heat = 0; s.r = 5.2; s.old = []; s.p = (me.x + 15, me.y - 8); s.hop(9, 7); s.q = crab(c, me.x + 58, me.y, lambda: (me.x + 41, me.y), .75); c.front.append(s.draw); s.free = False
+        s.c, s.me = c, me; s.way = None; s.k = 0; s.spin = 0; s.heat = 0; s.r = 6.8; s.old = []; s.p = (me.x + 15, me.y - 8); s.hop(9, 7); s.q = crab(c, me.x + 58, me.y, lambda: (me.x + 41, me.y), .75); c.front.append(s.draw); s.free = False
     def home(s): return s.me.x + 15, s.me.y - 8
     def hop(s, n, high): s.way = (s.p, None, n, high); s.k = 0
     def fly(s, to, n, high): s.way = (s.p, to, n, high); s.k = 0
@@ -23,13 +25,13 @@ class One:                                           # level 1: the stone
         x, y = s.p; s.old = (s.old + [(x, y)])[-7:]
         if s.free: trail(a, s.c, [(lerp(p[0], q[0], j / 6), lerp(p[1], q[1], j / 6)) for p, q in zip(s.old, s.old[1:-1]) for j in range(6)] or [(x, y)], .8, 3.4, 0, .6, 3, .3)
         else: shade(a, x + 2, s.me.y + 2, 4, 1.6)
-        Rock(boulder(s.r, 5), 25 + s.spin, 30, s.spin * .6, s.heat, 7, 2).draw(a, s.c, x, y)
+        keep(a, s.c, x, y, s.r + 1.7, s.heat, s.spin, t)
     def touch(s, n, high): c, me = s.c, s.me; s.hop(n, high); c.burst('stone', me.x + 15, me.y, 4, 3, 1.1, 0, 90, lift=1.2, shape='chip', rest=30, streak=0, life=26); c.dust(me.x + 14, me.y, 2, 1)
     def act(s, wait, rest):
         c, me, q = s.c, s.me, s.q; yield from me.stand(wait); keys.say('1: the stone is kept up'); keys.tap('light')
         for n, h in ((6, 6), (7, 9)): s.touch(n, h); yield from me.play(Key(FLICK, 2, how='out'), Key(CATCH, n - 2, how='both'))
         keys.tap('light'); s.touch(8, 12); yield from me.play(Key(FLICK, 2), Key(BACK, 4, how='both')); me.gust = (-.6, .2); yield from me.play(Key(KICK_, 2, 2, 'snap', 'N')); s.free = True; s.heat = 1; s.fly((q.x - 7, me.y - 9), 4, 1); c.shake(2); c.dust(me.x + 8, me.y, 5, 1); me.gust = (-1.2, .3)
-        yield from me.keep(4); q.hit(.9, 0, 3.5, 40, 24, size=1.3); x, y = s.p; c.lay(lambda a, k: burst_(a, c, x + 4, y, (8, 11, 9, 6)[k], 3, 7), 4); c.lay(lambda a, k: star_(a, c, x + 6, me.y + 2, 12, 0, 4, 5, 4 * (1 - k / 70)), 60, back=True); c.shake(4); c.burst('stone', x, me.y, 9, 10, 2.4, 0, 150, lift=2.6, shape='chip', rest=60, streak=0, life=60); s.fly(None, 15, 14); s.way = (s.p, s.home(), 15, 14); s.heat = 1
+        yield from me.keep(4); q.hit(3.1, 0, 4.2, 40, 24, size=1.6); x, y = s.p; c.lay(lambda a, k: burst_(a, c, x + 2, y + 6, (5, 6, 3)[k], 3, 6), 3); c.lay(lambda a, k: star_(a, c, x + 6, me.y + 2, 12, 0, 4, 5, 4 * (1 - k / 70)), 60, back=True); c.shake(4); c.burst('stone', x, me.y, 9, 10, 2.4, 0, 150, lift=2.6, shape='chip', rest=60, streak=0, life=60); s.fly(None, 15, 14); s.way = (s.p, s.home(), 15, 14); s.heat = 1
         yield from me.keep(3); yield from me.play(Key(CATCH, 8, -2, 'both')); yield from me.keep(4); s.free = False; s.heat = 0; s.touch(9, 5); yield from me.play(Key(FLICK, 2), Key(CATCH, 7, how='both'))
         if not q.hidden: gone(q, 1, 5)
         i = 0
@@ -45,10 +47,10 @@ class Two:                                           # level 2: the ground comes
             u = s.hand(t - t0); e = t - t0
             if e > 34: continue
             star_(a, c, x, me.y + 2, 11, 1 if e < 26 else 0, k, 4, 2.4 * min(1, e / 3) * (1 if e < 16 else 1 - (e - 16) / 19))
-            if e < 19: risen(a, c, Rock(table(24, 13, 13, k, .9), 0, 0, 0, 1, k, 2), x, me.y + 5 - u, 0, me.y + 6.5)
+            if e < 19: risen(a, c, Rock(table(27, 15, 7, k, .3), 0, 0, 0, 1, k, 2), x, me.y + 3 - u, 0, me.y + 6.5)
         if s.t0 is None: return
         e = t - s.t0; up = 25 * (1 - ease(e / 4) if e < 16 else ease((e - 16) / 15)); warm(a, s.hx, me.y, 26 * min(1, e / 3) * (1 if e < 20 else max(.1, 1 - (e - 20) / 30)))
-        pit(a, c, s.hx, me.y + 2, 32 * min(1, .5 + e / 6), 18 * min(1, .5 + e / 6), 2 if e < 40 else 1, .55, 2)
+        crater(a, s.hx, me.y + 3, 18, 4, k=e / 3, lit=c.lit); e < 40 and rift(a, c, [(s.hx - 9, me.y + 5), (s.hx - 1, me.y + 3), (s.hx + 6, me.y + 6)], 2.4, .5, 2 if e < 28 else 1, 3)
         for i in (1, 3, 5, 7):
             vx = (i - 3.5) * .75; vx += math.copysign(.9, vx); X, Y = s.hx + vx * (e + 9), me.y - (2.6 + (i * 7 % 4) * .6) * e + .2 * e * e
             if Y < me.y + 2 and e < 26: clod(a, c, X, Y, 3.6 if i % 3 else 5, e * 17, i)
@@ -67,8 +69,8 @@ class Two:                                           # level 2: the ground comes
             me.calm = False
             for _ in range(2): me.lift = s.lift(c.t); yield
         keys.stick(0); keys.tap('heavy'); me.gear.worn = 2; l0 = me.lift; yield from me.play(Key(UP, 7, how='both', lift=0)); rim(me); yield from me.play(Key(DOWN, 2, how='into', smear='F')); c.shake(6); me.gust = (-1, 1.2); me.flare = .5; c.dust(me.x + 9, me.y, 8, 1); s.t0 = c.t; c.lay(lambda a, k: rift(a, c, [(me.x + 10, me.y + 2), (me.x + 20, me.y + 4), (me.x + 38, me.y + 2)], 6 * (1 if k < 40 else 1 - (k - 40) / 24), 2, 2 if k < 24 else 1, 4), 60, back=True)
-        yield from me.keep(2); q.hit(.12, 0, 5.4, 60, 21, size=1.6); c.shake(6); c.turf(s.hx, me.y, 7, 2.6, 90); yield from me.keep(12); me.flare = 0; yield from me.play(Key(HEAVY, 8, how='both')); me.over = []; yield from me.keep(5); gone(q); c.burst('stone', me.x + 4, me.y, 6, 6, 1.4, 0, 160, lift=1.4, shape='chip', rest=50, streak=0, life=40); me.gear.worn = 0; yield from me.settle(8); yield from me.stand(rest)
-PLATES = ((20, 1, 13, 10, 5, 44, 30, -22, 3, 24), (33, 7, 15, 12, 5, 40, 0, 20, 4, -20), (45, -3, 25, 24, 7, 62, 20, -10, 6, 26), (60, 6, 17, 13, 5, 44, 0, 24, 9, 20), (62, -2, 35, 36, 9, 67, 16, 8, 5, -28), (78, 8, 15, 12, 5, 46, 0, 30, 2, 20))
+        yield from me.keep(2); q.hit(1.3, .55, 4.8, 60, 21, size=1.6); c.shake(6); c.turf(s.hx, me.y, 7, 2.6, 90); yield from me.keep(12); me.flare = 0; yield from me.play(Key(HEAVY, 8, how='both')); me.over = []; yield from me.keep(5); gone(q); c.burst('stone', me.x + 4, me.y, 6, 6, 1.4, 0, 160, lift=1.4, shape='chip', rest=50, streak=0, life=40); me.gear.worn = 0; yield from me.settle(8); yield from me.stand(rest)
+PLATES = ((32, 5, 17, 14, 5, 44, 30, -22, 3, 24), (62, -2, 35, 36, 9, 67, 16, 8, 5, -28), (93, 9, 15, 13, 5, 46, 0, 26, 2, 20))
 class Three:                                         # level 3: the ground cannot bear him
     def __init__(s, c, me):
         s.c, s.me = c, me; s.t0 = None; s.shut = None; s.q = big(c, me.x + 88, me.y + 2, lambda: (me.x + 74, me.y + 2), .3); c.back.append(s.draw); c.front.append(s.over); x, y = me.x, me.y; s.way = [(x + 7, y + 3), (x + 24, y + 5), (x + 40, y + 1), (x + 58, y + 6), (x + 74, y + 3), (x + 94, y + 6)]

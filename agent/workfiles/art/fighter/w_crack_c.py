@@ -6,11 +6,16 @@ from w_crack_shapes import slot
 RAYS_ = (-118, -52, -8, 38, 96, 158)
 class Sheet:
     """a pane from its birth to its end: struck at (u, v), its edge and foot stand first, the last great pieces come in; hits: what sticks, (u, v, seed, frame)"""
-    def __init__(s, c, me, p, u=22, v=27, seed=5, face=(0, 1, 0, 2, 0, 0), back=False, slow=1, late=(), rays_=RAYS_, bare=False): s.rays, s.bare = rays_, bare; s.c, s.me, s.p, s.u, s.v, s.t0, s.slow, s.late, s.hits, s.jump, s.back = c, me, p, u, v, c.t, slow, late, [], -99, back; s.G = Broken(panes(p, u, v, rays_), seed, reach=16); s.G.face = list(face); on(c, s.draw, back)
+    def __init__(s, c, me, p, u=22, v=27, seed=5, face=(0, 1, 0, 2, 0, 0), back=False, slow=1, late=(), rays_=RAYS_, bare=False, rise=0): s.rays, s.bare, s.rise = rays_, bare, rise; s.c, s.me, s.p, s.u, s.v, s.t0, s.slow, s.late, s.hits, s.jump, s.back = c, me, p, u, v, c.t, slow, late, [], -99, back; s.G = Broken(panes(p, u, v, rays_), seed, reach=16); s.G.face = list(face); on(c, s.draw, back)
     def xy(s, u=None, v=None): return s.p.at(s.u if u is None else u, s.v if v is None else v)
     def struck(s): s.jump = s.c.t
     def draw(s, a, t):
         c, p = s.c, s.p; k = (t - s.t0) / s.slow; snap = a.copy(); n = len(s.G.q); x, y = s.xy(); slot(a, c, p, 0, p.w * min(1, (k + 1) / 3)); j = t - s.jump; sh = 1 + (.5 * math.cos(j * 2.2) * math.exp(-j / 4) if j < 14 else 0)
+        if s.bare and s.rise: s.G.face = [1 if i % 2 == s.rise % 2 and t - s.t0 < 12 + 3 * i else 0 for i in range(len(s.G.face))]
+        if s.bare and t - s.t0 < 7:                  # one of the three: it comes up out of the turf whole, blue in the light, the turf breaks along its foot
+            z = 1 - ease((t - s.t0 + 1.6) / 7); d = snap.copy(); was = s.G.r.getstate(); slot(d, c, p); s.G.off = None if k == 2 else s.G.off; stood(d, c, p, s.G, s.u, s.v, t, 0); s.G.r.setstate(was) if k < 2 else None; m = d != snap; h = round(z * (max(v for _, v in p.out) + 4)); (x0, y0), (x1, y1) = p.at(0, 0), p.at(p.w, 0); base = np.interp(XX, [x0, x1], [y0, y1]); m = rolled(m, 0, h) & (YY <= base + 1); a[m] = rolled(d, 0, h)[m]; c.lit |= m
+            for i in range(0, round(p.w) + 1, 2): X, Y = map(round, p.at(i, 0)); e = round(3 * z * hash_(i, 3, s.rise)) + 1; a[Y - e:Y + 1, X:X + 2] = NUM['g']; a[Y - e, X] = NUM['l']; a[Y + 1, X:X + 2] = NUM['k']
+            return
         if k < 2: rays(a, c, x, y, [(g, 34 * (k + 1) / 2) for g in s.rays]); s.bare or hole(a, c, x, y, 7, t, 3, 6); return
         near_ = sorted(range(n), key=lambda i: math.dist(centre(s.G.q[i]), (x, y)))[:max(1, round(n * (k - 1) / 4))]; stood(a, c, p, s.G, s.u, s.v, t, 0 if s.bare else 6 if j > 2 else 9, sh, near_)
         if k < 7 and s.late:
@@ -97,10 +102,10 @@ def fight():
         def fn(x, y): p = p_(x, y); S.append(Sheet(c, me, p, 5, p.y + 2 - y, slow=slow, **k)); c.shake(4); me.bits.spray(*p.at(p.w / 2, 0), p.y + 20, 6, -90, 160, 1.8, 1.4, .3)
         return fn
     def play():
-        keys.say('light: the air stands as glass'); yield from me.stand(5); keys.stick(1); keys.tap('light'); yield from blow(me, 'wind', 5, 'jab', 3, 1, set_(lambda x, y: Pane(x - 2, 80, 40, 42, .3, 5)), 5); keys.stick(); yield from me.play(Key(behind, 6, -3, 'both')); keys.say('it holds three blows')
+        keys.say('light: the air stands as glass'); yield from me.stand(5); keys.stick(1); keys.tap('light'); yield from blow(me, 'wind', 5, 'jab', 3, 1, set_(lambda x, y: Pane(x - 2, 80, 40, 42, .3, 5)), 5); keys.stick(); yield from me.play(Key(behind, 6, -8, 'both')); keys.say('it holds three blows')
         for i, (u, v) in enumerate(((16, 23), (31, 26))): yield from fired(c, B, S[0], u, v, 7, i + 2); me.gust = (-.8, .3)
         def ouch(): S[0].off(-1, 3.4, 20); me.flash = 3; me.gust = (-2.6, .9); c.shake(7); keys.say('the third breaks it on him')
-        yield from fired(c, B, S[0], 24, 20, 7, 4, ouch); yield from me.play(Key(P['hurt'], 3, -11)); yield from me.keep(4); yield from me.play(Key(P['crouch'], 6, 2)); goal['one'] = (143, 86); F['one'].speed = 1.0
+        yield from fired(c, B, S[0], 24, 20, 7, 4, ouch); yield from me.play(Key(P['hurt'], 3, -6)); yield from me.keep(4); yield from me.play(Key(P['crouch'], 6, 2)); goal['one'] = (143, 86); F['one'].speed = 1.0
         keys.stick(1); keys.press('light', 2); keys.say('light held: a greater one'); two = P['palms'].but(near=(7, -9), far=(8, -11)); yield from me.play(Key(P['hip'], 7, how='both')); keys.stage(1); c.shake(2); me.flare = .3; pull = lambda i: c.drawn_in(lambda: (me.x + 14, me.y - 11), 26, 1, 'yW', 8) if i % 3 == 0 else None; yield from me.keep(8, None, pull); keys.stage(2); c.shake(3); me.flare = .6; yield from me.keep(8, None, pull, 1); keys.let('light')
         yield from blow(me, P['hip'], 1, 'palms', 8, 0, set_(lambda x, y: Pane(x - 2, 80, 60, 56, .3, 3)), 6, 'nf', 2); me.flare = .2; keys.stick(); yield from me.play(Key(behind, 6, 56 - me.x, 'both')); q = F['one']; p = S[1]
         while q.x > 146: yield
@@ -128,7 +133,7 @@ def fight():
             for i, t1 in enumerate(T0): q = part(run[i], (t - t1 + 1) / 5); trace(a, [(u, v + 1) for u, v in q], 'n', 2, c.lit); trace(a, q, 'k', 1, c.lit)
         on(c, ground, True)
         for n, (p_, u, v, bk) in enumerate(((leaning(.16, 134, 86, 30, 46, -.6, 3, [(0, 30), (6, 41), (12, 36), (21, 50), (30, 39)]), 16, 24, True), (leaning(-.14, 166, 68, 32, 50, .6, 5, [(0, 44), (9, 54), (15, 41), (24, 47), (32, 28)]), 15, 26, True), (Pane(136, 91, 60, 17, -.03, 7, [(0, 9), (8, 17), (17, 11), (29, 20), (40, 10), (51, 16), (60, 8)]), 33, 8, False))):
-            keys.stage(n + 1); T0.append(c.t); c.shake(3 + n); me.flare = .3 * (n + 1); me.gust = (-.9 - .5 * n, .5); yield from me.play(Key(up.but(sink=2 - n), 3, how='snap')); B.way = None; three.append(Sheet(c, me, p_, u, v, 5 + n, (0,) * 5, bk, rays_=((-100, 20, 140), (-80, 50, 170), (-70, 25, 155))[n], bare=True)); me.bits.spray(*p_.at(p_.w / 2, 0), 90, 7, -90, 160, 2, 1.6, .3); yield from me.keep(9)
+            keys.stage(n + 1); T0.append(c.t); c.shake(3 + n); me.flare = .3 * (n + 1); me.gust = (-.9 - .5 * n, .5); yield from me.play(Key(up.but(sink=2 - n), 3, how='snap')); B.way = None; three.append(Sheet(c, me, p_, u, v, 5 + n, (0,) * 5, bk, rays_=((-100, 20, 140), (-80, 50, 170), (-70, 25, 155))[n], bare=True, rise=n + 1)); me.bits.spray(*p_.at(p_.w / 2, 0), 90, 7, -90, 160, 2, 1.6, .3); yield from me.keep(9)
         keys.say('it shoots: the glass holds'); yield from fired(c, B, three[0], 20, 24, 5, 3); yield from me.keep(3); freeze(B); SN = NS(a=None); on(c, lambda a, t: setattr(SN, 'a', a.copy()) if SN.a is None else None)
         keys.let('heavy'); keys.say('his fist shuts: they close in'); yield from me.play(Key(P['crouch'].but(near=(7, -7), far=(5, -6)), 2, how='snap')); me.flare = 1; me.gust = (1.8, .9); c.shake(9)
         for w in three: w.off(0, -2.6, 24, 165, 64, .4)

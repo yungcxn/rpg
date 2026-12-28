@@ -2,32 +2,29 @@
 # walks on; when he closes his fist all lines give at once. held, the picture itself is cut along his way and slides apart with all of them
 from w_crack_plate import *
 from w_crack_play import *
-def side(L, x, y): g, X, Y = L; return -(x - X) * math.sin(math.radians(g)) + (y - Y) * math.cos(math.radians(g))
-def lined(f):                                        # how he looks who is cut and does not know it: above each line two px beside himself, a hair of night between, a glint runs along it now and then
-    px = dict(type(f).cell(f).px); t = f.c.t
-    for n, L in enumerate(f.lines):
-        o, s = math.cos(math.radians(L[0])), math.sin(math.radians(L[0])); d = (1, -1, .5, -.5, .6)[n % 5] * f.wide; dx, dy = round(o * d), round(s * d); low = {q: v for q, v in px.items() if side(L, *q) >= 0}; up = {(x + dx, y + dy): v for (x, y), v in px.items() if side(L, x, y) < 0}; new = {**low, **up}; run = (t * 1.6 + n * 17) % 52 - 14
-        for (x, y) in list(new):
-            z = side(L, x, y); u = (x - L[1]) * o + (y - L[2]) * s
-            if -1 <= z < (1 if f.wide < 3 else 1.8): new[x, y] = 'W' if abs(u - run) < 3 or f.hot else 'k'
-        px = new
+def lined(f):                                        # how he looks who is cut and does not know it: above each line three px beside himself, night in the gap, its lower lip lit; every line moves another piece. on the blow it jumps eight px and comes back to three
+    px = dict((f.still or type(f).cell(f)).px); t = f.c.t
+    for n, (L, t0) in enumerate(zip(f.lines, f.since)):
+        kick = max(0, 1 - max(0, t - t0 - 3) / 6) ** 2; d = (1, -1, 1, -1, 1)[n % 5] * ((3 if n == 0 or not f.big else 2) + (f.wide - 2) * (0 if f.big and n else .6 if f.big else 1.2) + 4 * kick) * (1 if math.cos(math.radians(L[0])) >= 0 else -1); g = (3 if n == 0 else 1 if f.big else 2) + (f.wide - 2) * (.4 if n == 0 else 0 if f.big else .15) + kick; px = parted(px, L, d, g, f.hot)
     return Cell(px, True)
 class Lines:
-    """the foes with lines in them: cut(f, ang, high) puts one more in: the picture round him slides k px along it at once, stands so for a beat, closes"""
+    """the foes with lines in them: cut(f, ang, high) puts one more in: white, two px thick, right through him and ten px out at both sides, four frames; then dark, it draws back into him"""
     def __init__(s, c, me): s.c, s.me, s.q = c, me, []; on(c, s.draw)
     def cut(s, f, ang, high, k=8, hold=9, L=0):
-        if not hasattr(f, 'lines'): f.lines, f.wide, f.hot = [], 2, False; f.cell = lambda: lined(f)
-        s.q.append((f, f.x, f.y, Slip(ang, L or (27 if f.big else 22), high, s.c.t % 50 + 1, 36 if L else 32 if f.big else 24, 30 if L else 24 if f.big else 16), s.c.t, k, hold, len(f.lines))); f.lines.append((ang, 0, -high)); f.hits += 1
+        if not hasattr(f, 'lines'): f.lines, f.since, f.wide, f.hot, f.still = [], [], 2, False, None; f.cell = lambda: lined(f)
+        s.q.append((f, ang, high, s.c.t)); f.lines.append((ang, 0, -high)); f.since.append(s.c.t); f.hits += 1
         s.me.bits.spray(f.x, f.y - high, f.y, 6, ang if s.me.f > 0 else ang + 180, 40, 2.6, .8, .3)
         q = f.way; f.way = None; s.c.go(s.stand(f, q, hold)); return f
     def stand(s, f, way, n): f.held_ = True; yield from wait(n); f.held_ = False; f.way = way
     def draw(s, a, t):
-        s.q = [q for q in s.q if t - q[4] < q[6] + 7]
-        for f, x, y, S, t0, k, hold, n in s.q:
-            u = t - t0; z = k * (.7 if u == 0 else 1 if u <= hold else 1 - ease((u - hold) / 6))
-            if z < 1 or f.hidden: continue
-            S.draw(a, s.c, x, y, z, t); o, v = math.cos(math.radians(S.ang)), math.sin(math.radians(S.ang))
-            if u < 4: w = S.L * (1, 1.5, 1.7, 1.8)[u]; e = S.L * (0, .4, 1.1, 1.6)[u]; [seam(a, s.c, [(x + o * e * d, y - S.high + v * e * d), (x + o * w * d, y - S.high + v * w * d)]) for d in (-1, 1)]; spot(a, s.c, x + o * w * (1 - .3 * u), y - S.high + v * w * (1 - .3 * u), 4 - u // 2)
+        s.q = [q for q in s.q if t - q[3] < 10]
+        for f, ang, high, t0 in s.q:
+            u = t - t0; o, v = math.cos(math.radians(ang)), math.sin(math.radians(ang)); R = (17 if f.big else 13) + 10
+            if f.hidden: continue
+            at = lambda e, h=0: (f.x + o * e - v * h, f.y - high + v * e + o * h)
+            if u < 4:                                # a long needle, thick in him
+                w = (2, 1.7, 1.4, 1)[u]; e = R * (1.15, 1.25, 1.1, 1)[u]; M = inside([at(-e), at(-e * .6, -w * .6), at(-e * .35, -w * 1.3), at(e * .1, -w * .7), at(e * .5, -w * 1.3), at(e), at(e * .6, w * .6), at(e * .25, w * 1.2), at(-e * .15, w * .6), at(-e * .5, w)], XX, YY); [M.__setitem__((min(H - 1, max(0, y)), min(W - 1, max(0, x))), True) for x, y in dots([at(-e), at(e)])]; d = rolled(M, 0, 1) & ~M; a[d] = NUM['k']; a[M] = NUM['W']; s.c.lit |= M | d
+            else: r0 = 12 if f.big else 9; e = r0 + (R - r0) * (1 - (u - 3) / 7); [seam(a, s.c, [at(d * r0, 0), at(d * e, 0)]) for d in (-1, 1)]
 def fist(me, n=6, back=False): return me.play(Key(P['guard'].but(sink=0, lean=.12, near=(12, -11), far=(-2, -4), hands='palm'), n, how='both'))       # his open hand out before him, the other behind
 SHUTS = P['guard'].but(sink=1, lean=.05, near=(6, -10), far=(-2, -4), feet=((-5, 0), (4, 0)))      # then it shuts at his chest, white between the fingers
 def shut(me, n=2):
@@ -62,17 +59,12 @@ def rule():
         keys.say('heavy: he shuts his fist'); yield from me.stand(5); keys.tap('heavy'); yield from fist(me, 6); yield from shut(me); me.gust = (.8, .4); keys.say('no line in it: nothing'); yield from me.keep(7); yield from me.play(Key(P['guard'], 4))
         while f.x > me.x + 33: yield
         keys.stick(1, 1); keys.tap('light'); keys.say('light: a line through it'); chop = P['cross'].but(near=(12, -5), hands='palm')
-        yield from blow(me, P['wind'].but(near=(-6, -16)), 5, chop, 3, 0, lambda x, y: (X.cut(f, 24, 8, 8, 9, 44), slit(c, f.x + 31, f.y - 8 + 14, 24, 25, 8, 10, 15, 12)), 10, 'n'); keys.stick(); keys.say('it walks on. it does not know'); yield from me.play(Key(P['guard'], 5)); yield from me.settle(5)
+        yield from blow(me, P['wind'].but(near=(-6, -16)), 5, chop, 3, 0, lambda x, y: (X.cut(f, 24, 9, hold=12), c.shake(3)), 10, 'n'); keys.stick(); keys.say('it walks on. it does not know'); yield from me.play(Key(P['guard'], 5)); yield from me.settle(5)
         f.speed = 1.35
         while f.x > 72: yield
-        keys.tap('heavy'); keys.say('his fist shuts: now it knows'); yield from fist(me, 6); yield from shut(me); me.gust = (1.2, .8); me.flare = .4; freeze_(f); f.wide = 4; f.hot = True; slit(c, f.x - 3, f.y - 9, 24, 27, 6, 6, 15, 11); yield from me.keep(7); f.hot = False; c.shake(5); L = f.lines; me.bits.spray(f.x, f.y - 8, f.y, 9, -90, 160, 2, 1.3, .5); drop(c, f, 8, (16, 3, 12), .9); yield from me.keep(6); me.flare = 0; yield from me.settle(8); yield from me.stand(60)
+        keys.tap('heavy'); keys.say('his fist shuts: now it knows'); yield from fist(me, 6); yield from shut(me); me.gust = (1.2, .8); me.flare = .4; freeze_(f); f.wide = 4; f.hot = True; slit(c, f.x - 3, f.y - 9, 24, 27, 6, 6, 15, 11); yield from me.keep(7); f.hot = False; c.shake(5); L = f.lines; me.bits.spray(f.x, f.y - 8, f.y, 9, -90, 160, 2, 1.3, .5); drop(c, f, 9, (16, 3, 12), .9, ((0, 0), (5, -4))); yield from me.keep(6); me.flare = 0; yield from me.settle(8); yield from me.stand(60)
     return c.film(play(), n=130)
-def freeze_(f): f.grip = True; f.way = None; f.cell = lambda q=type(f).cell(f): Cell(two(q.px, f), True)
-def two(px, f):                                      # the last still beat: both halves apart along the first line, light in it
-    L = f.lines[0]; o, s = math.cos(math.radians(L[0])), math.sin(math.radians(L[0])); d = f.wide; out = {}
-    for (x, y), v in px.items():
-        z = side(L, x, y); e = 'W' if f.hot and abs(z) < 1 else v; out[(x + round(o * d / 2 + s * d * .3), y + round(s * d / 2 - o * d * .3)) if z < 0 else (x - round(o * d / 2), y - round(s * d / 2) + 1)] = e
-    return ink(out)
+def freeze_(f): f.still = type(f).cell(f); f.grip = True; f.way = None      # the last still beat: it stands as it stood, its lines open and lit
 class drop:
     """he falls apart along the line that was drawn: the top slides down the cut, tips, lies flat within 8 frames; both halves keep that slanted cut, its edge lit.
     fly: it is blown (dx, dy) away in fly frames, turns once in the air; on_: called with (x, y) of the half every frame it flies"""
@@ -139,7 +131,7 @@ def fight():
     def play():
         keys.say('two blows, two lines in it'); yield from me.stand(5); keys.stick(1); keys.tap('light'); yield from blow(me, P['wind'].but(near=(-6, -16)), 5, chop, 9, 0, ping(A, 26, 9, 7, 6), 4, 'n'); keys.tap('light'); yield from blow(me, 'wind', 5, 'jab', 3, 1, ping(A, -30, 6, 7, 6), 7); keys.stick(); yield from me.play(Key(P['guard'], 4)); keys.say('they only slide. it fights on')
         goal['a'] = (me.x + 19, me.y + 2); A.speed = 1.0; yield from wait(8); A.lean = .5; yield from wait(5); A.lean = -.6; me.flash = 3; me.gust = (-2.4, .8); c.shake(5); star(c, me.x + 6, me.y, 10, .7, 180, 'Wso'); yield from me.play(Key(P['hurt'], 3, -13)); A.lean = 0; yield from me.play(Key(P['crouch'], 5, -2)); goal['a'] = (A.x + 2, A.y); keys.tap('heavy'); keys.say('heavy: his fist shuts'); yield from fist(me, 5); yield from shut(me)
-        me.gust = (1.6, .8); me.flare = .5; freeze_(A); A.wide = 4; A.hot = True; yield from me.keep(6); drop(c, A, 9, (15, 3, 14), lie=34); c.shake(5); me.bits.spray(A.x, A.y - 9, A.y, 10, -90, 170, 2.4, 1.3, .3); yield from me.keep(6); me.flare = 0
+        me.gust = (1.6, .8); me.flare = .5; freeze_(A); A.wide = 4; A.hot = True; yield from me.keep(6); drop(c, A, 9, (15, 3, 14), 1, ((0, 0), (5, -4)), lie=34); c.shake(5); me.bits.spray(A.x, A.y - 9, A.y, 10, -90, 170, 2.4, 1.3, .3); yield from me.keep(6); me.flare = 0
         goal['b'], goal['c'], goal['big'] = (84, 91), (116, 87), (146, 84); yield from me.play(Key(P['guard'], 4)); keys.stick(1); keys.press('light', 2); keys.say('light held: through them all'); low = P['crouch'].but(near=(-8, -8), far=(7, -5)); yield from me.play(Key(low, 7, -21, 'both'), Key(low, 6)); keys.stage(1); c.shake(2); me.flare = .3; me.gust = (-1, .3); blare(); yield from me.keep(9, low); keys.stage(2); c.shake(3); me.flare = .6; me.gust = (-1.6, .5); yield from me.keep(10, low, tremble=1); keys.let('light')
         me.solid = False; me.gust = (-3, .2); x0 = me.x; row = sorted((f for f in F.values() if not f.hidden and f.x > me.x), key=lambda f: f.x); me.smear = ''
         for i in range(8):

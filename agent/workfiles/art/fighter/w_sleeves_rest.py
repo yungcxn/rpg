@@ -1,77 +1,61 @@
-# w_sleeves_rest.py: the look. his body is the pick; 1 turns and one sleeve winds round him, the other drags | 2 one cloth low through the grass tips, one
-# round his shoulders, they change places and show their red | 3 four ribbons flow out behind him in a slow current. SCENES['look'], SHAPES look_1 to 3
-from w_sleeves_move import *
-REST_ = {1: 'right', 2: 'down', 3: 'left'}
-def still_pose(v): return Pose(view=v)
-def wear1(c, me):
-    me.spin = .055; A = Turn(me, 1, spiral(me, -math.pi / 2, 24, lambda q, t: 7 - 1.5 * q + 1.6 * S(q * 7 - t * .16) * q, 4.3, 8, 7), lambda q: 2.4 + 1.2 * q, 88, 1, wave=.4)
-    B = Turn(me, 0, spiral(me, math.pi / 2, 30, lambda q, t: max(.5, 5 - 18 * q), 1.0, 22, 6), lambda q: 2.6 + .8 * q, lambda q: 86 - 60 * min(1, q * 2), 2, wave=.4); return [A, B]
-SWAP, CHANGE, CALM = 78, 46, 26                      # level 2: how often the two change places, how long a change takes, when the first begins
-def role(t, o):                                      # 0 low in the grass, 1 round his shoulders; who rises goes first, who falls waits for it
-    n, k = divmod(t - CALM, SWAP); up = (n + o) % 2 == 0; q = clip((k - (0 if up else 12)) / (CHANGE - 12)); return q if up else 1 - q
-def polar(q): return [(math.degrees(math.atan2(y, x)), math.hypot(x, y), u) for x, y, u in q]
-def wear2(c, me):
-    LOW = polar(((9, 3, 6), (17, 7, 3), (15, 15, 2.5), (3, 20, 2), (-11, 18, 2), (-22, 11, 2.5), (-28, 3, 4))); HIGH = polar(((10, -1, 8), (15, -4, 13), (11, -7, 19), (-1, -8, 21), (-12, -7, 17), (-17, -5, 10), (-23, -3, 7)))
-    def way(f, o):
-        def g(t):                                    # the end leads: along the grass to the side of its fist, up, and round behind him
-            r = role(t, o); out = [None]
-            for j, (l, h) in enumerate(zip(LOW, HIGH)): q = (j + 1) / 7; e = ease(clip(r * 1.5 - (1 - q) * .5)); w = S(t * .085 - q * 3.2 + o * 2); A = math.radians(lerp(l[0], h[0], e) + 7 * w * q); R = lerp(l[1], h[1], e); out.append((me.x + f * math.cos(A) * R, math.sin(A) * R, max(1, lerp(l[2], h[2], ease(clip(e * 1.6 - .6))) + 1.6 * q * S(t * .11 - q * 5 + o * 2))))
-            return out
-        return g
-    rs = [Turn(me, 0, way(-1, 1), lambda q: 2.0 + 1.3 * q, 84, 1), Turn(me, 1, way(1, 0), lambda q: 2.0 + 1.3 * q, 264, 2)]
-    def lining(s, o): s.roll = (lambda p: (p, p + .34))(-.7 + 2.0 * (lambda r: r if o == 0 else 1 - r)(role(s.me.c.t, o)))      # red runs down it once from fist to hem while it changes, else it is navy
-    for s, o in zip(rs, (1, 0)): s.each = lambda s=s, o=o: lining(s, o)
-    return rs
-def wear3(c, me):                                    # four thin ribbons in one slow current, at four heights: two leave him behind his shoulders, one at his hip, one goes round before him; a long wave runs out through each
-    def way(L, u0, u1, d, amp, per, o, front=()):
-        def g(t):
-            out = [None, *((me.x + x, y, u) for x, y, u in front)]; x0 = 8 if front else 5
-            for j in range(1, 11): q = j / 10; x = x0 + (L - x0) * q; out.append((me.x + x, d * min(1, q * 3) if not front else d + (6 - d) * q, max(1, u0 + (u1 - u0) * q + amp * min(1, q * 2.5) * S(t * .085 - x * math.tau / per + o))))
-            return out
-        return g
-    return [Turn(me, h, w_, lambda q, w=w: w * (.6 + .5 * math.sin(math.pi * min(1, q + .1)) ** .8) , 84, i + 1, bar=False, tip='long', look=NIGHT, fold=(20, 34)) for i, h, w, w_ in
-        ((0, 0, 2.7, way(54, 13, 19, -5, 4.6, 36, 0)), (1, 1, 2.2, way(40, 7, 9, 3, 3.2, 30, 2.0)), (2, 1, 2.1, way(50, 2.5, 4, 16, 1.6, 30, 4.4, ((-8, 4, 4), (-13, 9, 2.5), (-6, 15, 2)))), (3, 0, 2.3, way(37, 17, 25, -6, 3.0, 34, 1.4)))]
-NIGHT = dict(outer='pnn', lining='bnn', rim='i', much=2.4)
-WEAR = {1: wear1, 2: wear2, 3: wear3}
-def lives(c, me, ribs):                              # what the hem does to the field while he only stands
-    lv = me.level; me.p = me.rest = still_pose(REST_[lv]); me.calm = True; me.turning = lv == 1; me.ph = math.pi if lv == 3 else getattr(me, 'ph', 0.0)
-    def g(a, t):
-        if lv == 2:
-            for s in ribs: s.each()
-        if me.turning and me.calm: me.p = me.rest = still_pose(facing(me))
-        if lv == 2 and t:
-            for s in ribs:
-                (x, d, u) = s.end()
-                if u < 6 and (t + s.seed * 7) % 9 == 0 and s.k >= s.T: X, Y = s.screen(); grass_cut(c, X, Y + 2, 3, 1 if s.seed == 1 else -1); c.marks.append((me.x, 0, 28 + (t % 3), math.degrees(math.atan2(d, x - me.x)) - 14, math.degrees(math.atan2(d, x - me.x)) + 14, 1.2)); c.marks[:] = c.marks[-12:]
-    c.back.append(g)
-def look_clip():
-    c = Air(seed=5); N = 168; m = []
-    for lv, x in ((1, 32), (2, 92), (3, 151)):
-        me = Lad(c, x, GY, lv, Sleeved(lv)); r = WEAR[lv](c, me); lives(c, me, r); marks = getattr(c, 'marks', None); dress(c, me, r, marks); m.append((me, r))
-    idle = lambda me, n: me.keep(n, None, lambda i: (setattr(me, 'calm', True), setattr(me, 'p', me.rest)))
-    def back_(me, r, was, n=22):
-        for s, (g, w, nb) in zip(r, was): s.to(g, n, .5, 0, w, nb, tip=s.tip)
-        me.turning = me.level == 1; yield from me.play(Key(still_pose(facing(me) if me.level == 1 else REST_[me.level]).but(near=(-4.5, -5), far=(5.5, -5), feet=REST_FEET), 9, how='both')); me.p = me.rest; me.calm = True
-    def one():
-        me, r = m[0]; keys.say('1: linen, one hem at a time'); yield from idle(me, 14); was = [(s.goal, s.w, s.nib) for s in r]; me.turning = False; A = r[0]; hold = lambda q: [(me.x + a, d, u) for a, d, u in q]
-        A.to(lambda t: [None] + hold([(-6, -2, 11), (-15, -4, 14), (-18, -2, 8), (-10, 6, 3), (4, 10, 2), (17, 8, 2)]), 7); yield from me.play(Key(P['wind'], 7, how='both'))
-        keys.tap('light'); A.to(lambda t: [None] + hold([(16, 0, 11), (20, 0, 18), (25, 0, 28), (28, 0, 39), (30, 0, 50)]), 5, .6, 7, nib=lambda q: 88 - 80 * q); me.gust = (-1.3, .4); yield from me.play(Key(P['jab'].but(far=(10, -13)), 2, how='snap'), Key(P['jab'].but(far=(10, -13)), 3)); X, Y = A.screen(); crack(c, X, Y - 2, 9, -1.2); grass_cut(c, X, Y, 6); yield from me.keep(9); yield from back_(me, r, was); yield from idle(me, N)
-    def two():                                       # from low behind him both ends run up over his head and forward, wound round each other, one crack of two
-        me, r = m[1]; yield from idle(me, 66); was = [(s.goal, s.w, s.nib) for s in r]; hold = lambda q: [None] + [(me.x + a, d, u) for a, d, u in q]; keys.say('2: doubled, both ends as one')
-        for s, k in zip(r, (0, 1)): s.to(lambda t, k=k: hold([(-9, 3 - 6 * k, 8), (-17, 7 - 12 * k, 9), (-24, 9 - 12 * k, 5), (-27, 13 - 8 * k, 2), (-20, 17 - 8 * k, 2)]), 7)
-        me.dir = 'right'; low_ = Pose(sink=3, lean=.35, near=(-8, -4), far=(-6, -7), feet=((-6, 0), (4, 0))); yield from me.play(Key(low_, 8, how='both')); keys.tap('light'); keys.stick(1, -1)
-        for s, k in zip(r, (1, -1)): s.to(lambda t, k=k: hold([(9 + 3 * q * k + 24 * q ** 1.3 + 5 * k * S(q * 7.2 - .5) * (1 - q * .3), 4 * k * math.cos(q * 7.2), 14 + 39 * q ** .85 - 3 * k * S(q * 7.2 - .5)) for q in (0, .15, .3, .45, .6, .75, .9, 1)]), 6, .6, 8, w=lambda q: 2.4 + 1.6 * q, nib=lambda q, k=k: 170 - 120 * q)
-        me.gust = (-1, 1.2); up_ = P['upper'].but(near=(8, -20), far=(6, -17), sink=-2); yield from me.play(Key(up_, 2, 3, 'snap'), Key(up_, 4)); (x0, y0), (x1, y1) = (s.screen() for s in r); X, Y = (x0 + x1) / 2, min(y0, y1); crack(c, X, Y - 1, 13, -.9, 7); spray(c, X, Y, 9, 1, 2.2, -.9, 2.4); c.stop = 1
-        [grass_cut(c, me.x + q, GY + 1, 5, 1, q) for q in (6, 15)]; c.marks.append((me.x, 2, 26, 300, 60, 2)); yield from me.keep(7); keys.stick(); yield from back_(me, r, was, 26); keys.say('2: they change places'); yield from idle(me, N)
-    def three():                                     # he turns once, the four stand round him, higher and higher, and burst open at the top
-        me, r = m[2]; yield from idle(me, 100); was = [(s.goal, s.w, s.nib) for s in r]; keys.tap('light'); keys.say('3: four strips, he turns once'); c.want = .6; me.dir = 'right'
-        for i, s in enumerate(r): s.to(spiral(me, (-1.57, -.9, 1.57, 2.3)[i], (32, 27, 30, 24)[i], lambda q, t, i=i: 8 + (14, 3, 8, 1)[i] * q, 1.5, 7), 9, .4, 0, w=lambda q: 2.4 + 1.2 * q, nib=88, tip='long')
-        yield from dance(me, 17, .3)
-        for i, s in enumerate(r): s.to(spiral(me, (-1.57, -.9, 1.57, 2.3)[i], (34, 30, 34, 28)[i], lambda q, t, i=i: 9 + (40, 10, 27, 2)[i] * q ** 1.3, 2.0, 8), 8, .4, 6, w=lambda q: 2.6 + 1.9 * q, nib=88, tip='long')
-        me.flare = .6; yield from dance(me, 9, .34); c.stop = 2; c.shake(3); c.marks += [(me.x, 1.5 * i - 2, 27 + 3 * i, 20 + i * 97, 74 + i * 99, 2.2) for i in range(4)]
-        for i in (0, 2): X, Y = r[i].screen(); crack(c, X, Y, 13, .4 * i, 7, i + 3); spray(c, X, Y, 9, i, 2.8)
-        [spray(c, *r[i].screen(), 5, i) for i in (1, 3)]; yield from dance(me, 9, .1); c.want = 0; me.flare = 0; me.spin = 0; me.ph = math.pi; yield from back_(me, r, was, 26); keys.say('3: they flow after him'); yield from idle(me, N)
-    return c.film(one(), two(), three(), n=N)
-def look_still(lv):
-    c = Air(seed=5); me = Lad(c, 104, GY, lv, Sleeved(lv)); r = WEAR[lv](c, me); lives(c, me, r); dress(c, me, r)
-    return c.film(me.keep(48, None, lambda i: setattr(me, 'calm', True)), n=48)
+# w_sleeves_rest.py: the look, his three levels on one field. 1 one linen sleeve: it cracks at its very end | 2 two dark ones: one for the near foe, one for the far |
+# 3 four cloths take him off the grass, one opens and the night falls on the big one. SCENES['look'], SHAPES look_1 to 3 (each alone, the frame of the hit)
+from w_sleeves_silk import *
+taper = lambda w0, w1: (lambda q: w0 + (w1 - w0) * q ** .8)
+def flow(f, a0, a1, u0, u1, d0, d1, amp, per, o, sp=.13):      # a cloth in a slow wind of its own: a wave runs out through it and grows to the hem
+    return lambda t: [(f * (a0 + (a1 - a0) * q - 2 * q * S(t * .07 + o)), d0 + (d1 - d0) * q, max(1, u0 + (u1 - u0) * q + amp * min(1, .25 + q) * S(q * per - t * sp + o))) for q in (.0, .14, .28, .42, .56, .7, .85, 1)]
+fixed = lambda *q: (lambda t: list(q))
+def one(c, x, y, wait=5, rest=200):
+    me = Lad(c, x, y, 1, Sleeved(1)); me.p = me.rest = Pose(view='right'); live = flow(1, 9, 38, 7, 7, 3, 9, 6.5, 7.5, 0); A, = wear(c, me, [Silk(me, 1, live, taper(1.8, 5.6), 62, 1, True)]); f = crab(c, x + 64, y + 1, (x + 48, y + 1), 1.0); f.z = 900
+    def go():
+        keys.say('1: linen, its very end cracks'); yield from me.stand(wait); me.calm = False; A.to(fixed((-3, -3, 17), (-10, -5, 24), (-20, -5, 25), (-28, -4, 18), (-27, 0, 8), (-19, 2, 5)), 8, .4, over=False); me.gust = (.6, .3); yield from me.play(Key(P['wind'].but(far=(5, -14)), 8, -2, 'both')); f.way = None
+        keys.tap('light'); A.to(lambda t: [(17, 0, 12), (24, 0, 17), (31, 0, 12), (39, 0, 9), (f.x - x - 9, 0, 9)], 5, .6, 15, nib=70, over=True, soft_=.16); me.gust = (-1.4, .4); p = P['jab'].but(far=(12, -11)); yield from me.play(Key(p, 2, 4, 'snap'), Key(p, 3))
+        X, Y = A.screen(); crack(c, X + 6, Y - 1, 15, 0, 8, 4); spray(c, X, Y, 8, 1, 2.2, -.5, 2.4); struck(f, 1.1, 4.2, 26, 60); c.shake(3); c.stop = 2; grass_cut(c, X, me.y, 7); me.marks.append((X, 2, 15, 300, 60, 1.6)); yield from me.keep(5, p)
+        A.to(fixed((15, 1, 7), (22, 2, 1.5), (29, 5, 5), (36, 7, 1), (43, 9, 1)), 9, .3, 5, nib=62); yield from me.keep(9, p.but(lean=.15)); A.to(live, 26, .5, 5); f.stunned = 12; f.way, f.speed = (x + 74, -30), 1.3; yield from me.settle(10); yield from me.stand(rest)
+    return go()
+def two(c, x, y, wait=38, rest=200):
+    me = Lad(c, x, y, 2, Sleeved(2)); me.p = me.rest = Pose(view='down'); sw = lambda t, o: .5 + .5 * S(t * .05 + o); l = lambda t: flow(-1, 9, 31, 8, 6 + 22 * sw(t, 0), 2, 4, 6, 6.5, 0, .11)(t); r = lambda t: flow(1, 9, 30, 8, 6 + 24 * sw(t, 2.6), 3, 6, 6, 7, 2.6, .12)(t); A, B = wear(c, me, [Silk(me, 0, l, taper(1.8, 6.2), 292, 1, True), Silk(me, 1, r, taper(1.8, 6.2), 68, 2, True)])
+    f, g = crab(c, x - 62, y + 3, (x - 30, y + 3), .7), crab(c, x + 64, y - 1, (x + 50, y - 1), .3); f.dir = 'right'; f.z = g.z = 900
+    def go():
+        yield from me.stand(wait); keys.say('2: one end near, one end far'); me.calm = False; A.to(fixed((3, 6, 12), (12, 9, 7), (19, 5, 10), (22, -2, 18), (15, -6, 27)), 10, .4, nib=112, over=False); B.to(fixed((-4, 7, 13), (-14, 8, 16), (-22, 3, 22), (-22, -4, 32), (-12, -7, 38)), 10, .4, over=False); w_ = P['clap'].but(view='down', sink=3, near=(3, -8), far=(-3, -11), hands='fist', feet=((-5, 0), (5, 0))); me.gust = (0, .6); yield from me.play(Key(w_, 10, how='both')); f.way = g.way = None
+        keys.tap('light'); p = P['wide'].but(sink=0, near=(-11, -9), far=(11, -15), hands='fist', feet=((-6, 0), (7, 0)))
+        A.to(lambda t: [(-15, 3, 5), (-20, 6, 2), (f.x - x + 4, 8, 2), (f.x - x - 8, 7, 5), (f.x - x - 13, 5, 12)], 4, .5, 8, nib=100, over=True, soft_=.16); B.to(lambda t: [(16, 0, 24), (25, 0, 33), (36, 0, 34), (45, 0, 26), (g.x - x - 1, 0, 13)], 6, .5, 8, nib=40, over=True, soft_=.16); me.gust = (0, 1.6); me.flare = .5; me.smear = 'nf'; yield from me.play(Key(p, 2, how='snap'), Key(p, 2)); me.smear = ''
+        X, Y = f.x, f.y - 5; struck(f, .35, 5.0, -24, 70); crack(c, X - 6, Y + 1, 10, math.pi, 6, 6); grass_cut(c, X, y, 8, -1); me.marks.append((x, 0, 33, 120, 230, 2.4)); c.shake(3); yield from me.keep(2, p)
+        X, Y = B.screen(); g.sq = .5; struck(g, 1.4, 0, 0, 70); crack(c, X, Y + 1, 17, .9, 9, 4); spray(c, X, Y, 12, 3, 3, -1.2, 2.8); grass_cut(c, X, y, 7); me.marks.append((X, 2, 17, 290, 80, 2.2)); c.shake(5); c.stop = 3; yield from me.keep(6, p); 
+        f.wreck(1.5, 8, -1); g.wreck(1.6, 9, 1); me.flare = 0; A.to(l, 26, .5, 6, nib=292); B.to(r, 28, .5, 6, nib=68); yield from me.keep(6, p); yield from me.settle(12); yield from me.stand(rest)
+    return go()
+UP_ = Pose(view='down', sink=0, near=(-9, -13), far=(9, -8), feet=((-3, 0), (3, -2)))
+def three(c, x, y, wait=70, rest=200):
+    me = Lad(c, x, y, 3, Sleeved(3)); me.p = me.rest = Pose(view='down'); G = [flow(-1, 8, 27, 6, 4, 6, 15, 3, 7, 1, .11), flow(1, 8, 45, 15, 31, -3, -3, 6, 6.5, 2.2, .1), flow(1, 9, 36, 9, 15, -2, -2, 5, 6.5, .4, .1), flow(1, 9, 42, 5, 3, 5, 12, 3, 7, 4, .11)]; W0 = (6, 6.8, 5, 6.4); NB = (284, 64, 70, 76); HN = (0, 1, 0, 1)
+    T = wear(c, me, [Silk(me, HN[i], G[i], taper(2, W0[i]), NB[i], i + 1, i in (0, 3), .07) for i in range(4)]); f = big(c, x - 66, y + 6, (x - 44, y + 5), .45); f.z = 1100; st = dict(out=0.0, fall=0.0, stand=1.0, back=0.0, kick=None, on=False, dusk=0.0, horn=None, hx=0)
+    def dusk(a, t):
+        if st['dusk'] > .05: under_night(a, f.x, f.y + 1, 46, 17, st['dusk'])
+        if st['horn'] is not None and st['stand'] < .3: lay_cell(a, c.lit, horn(-62), f.x + 4, f.y + 3)
+    def night_(a, t):
+        if st['on']: hx, hy = me.hand(0); sheet(a, c.lit, y, (hx, y - hy), f.x, (f.y - y) / TILT, t, st['out'], st['fall'], st['stand'], st['back'], st['kick'])
+    c.back.insert(0, dusk); c.front.append(night_)
+    def to(n, **k):
+        a = {q: st[q] for q in k}
+        def g(_, i):
+            for q, v in k.items(): st[q] = lerp(a[q], v, ease(min(1, (i + 1) / n)))
+        c.lay(g, n)
+    def rise(h, n, p, fn=None):
+        l0, p0 = me.lift, me.p
+        for i in range(n): q = ease((i + 1) / n); me.lift = lerp(l0, h, q); me.p = p0.mix(p, q); fn(i) if fn else None; yield
+    def go():
+        yield from me.stand(wait); keys.say('3: four cloths and a night'); keys.press('heavy', 3); me.calm = False; c.want = .5; keys.stage(1)
+        T[1].to(lambda t: [(14, -2, me.lift + 18), (20, -3, me.lift + 27 + S(t * .12)), (28, -4, me.lift + 28 - 2 * S(t * .12)), (34, -4, me.lift + 20), (38, -4, me.lift + 10 + 3 * S(t * .12 - 1))], 14, .4, 4, taper(2, 6.4), 70, False); T[3].to(lambda t: [(14, 2, me.lift + 12), (24, 4, me.lift + 6), (27, 6, me.lift * .5 + 3), (22, 8, 3), (30, 9, 1)], 12, .4, 4, taper(3, 7.4), 30, True)
+        T[2].to(lambda t: [(-10, 4, me.lift + 6), (-15, 8, me.lift * .8), (-9, 12, me.lift * .4 + 2), (-13, 16, 2), (-22, 17, 1)], 12, .4, 4, taper(3, 7), 330, True); yield from me.play(Key(P['crouch'].but(view='down', sink=3, near=(-7, -5), far=(8, -5)), 6, how='both')); c.turf(x + 25, y + 5, 5, 1.8); c.turf(x - 18, y + 9, 5, 1.8); me.marks += [(x, 2, 30, 20, 160, 2)]
+        keys.stage(2); me.gust = (0, -1.2); T[0].off = True; st['on'] = True; st['out'] = .14; f.z = 900; to(19, out=1.0); to(20, dusk=.9); yield from rise(27, 13, UP_.but(near=(-8, -19))); keys.stage(3); f.way = None; c.want = .8; me.flare = .5; yield from me.keep(9, UP_.but(near=(-9, -20)), lambda i: setattr(me, 'gust', (.2, .6)))
+        keys.let('heavy'); to(4, fall=1.0, dusk=1.12); me.gust = (.8, 1.4); me.flare = 1; d_ = UP_.but(near=(-11, -7), lean=-.15); yield from me.play(Key(d_, 3, how='snap', lift=27))
+        f.hidden = True; f.stunned = 99; c.shake(8); c.stop = 3; spray(c, f.x, f.y - 14, 24, 5, 6); c.turf(f.x, f.y + 6, 9, 2.8); c.ringout(f.x, f.y, 66, 10, 'g'); me.marks += [(f.x, 5, 44, 20, 170, 3), (f.x, 5, 42, 190, 330, 2.4)]
+        def kicks(i):
+            b = i % 7; s = (-17, 15, -15)[i // 7 % 3]; st['kick'] = (s, 5, (24, 30, 23, 15)[b]) if b < 4 and i < 19 else None
+            if b == 1 and i < 19: c.shake(2); c.dust(f.x + 2 * s, f.y + 6, 4, 1)
+            if i == 18: to(6, stand=.04); st['horn'] = 1
+            if i == 24: c.dust(f.x, f.y + 6, 7, 1); c.shake(3)
+        yield from me.keep(25, d_, kicks); to(9, back=.86, dusk=.62); spray(c, f.x, f.y - 4, 16, 9, 3.4, -1.57, 2.6); c.want = .3; me.flare = 0; me.gust = (1.2, .8); yield from me.play(Key(UP_.but(near=(-6, -17)), 9, how='both')); T[0].off = False; T[0].p = None; st['on'] = False; T[0].goal = fixed((-10, 0, 40), (-20, 1, 36), (-27, 3, 27), (-25, 4, 18)); keys.say('3: only its horn is left'); yield
+        [T[i].to(G[i], 24, .5, 5, taper(2, W0[i]), NB[i], i in (0, 3), .07) for i in range(4)]; c.want = 0; yield from rise(0, 12, Pose(view='down', sink=2, near=(-7, -7), far=(8, -7), feet=((-4, 0), (4, 0)))); c.dust(x, y, 4, 1); yield from me.settle(6); yield from me.stand(rest)
+    return go()
+def look_clip(): c = Air(seed=5); q = [one(c, 34, 40), two(c, 45, 98), three(c, 160, 80)]; keys.say('1: linen, its very end cracks'); return c.film(*q, n=170)
+def look_still(lv): c = Air(seed=5); return c.film({1: one, 2: two, 3: three}[lv](c, (76, 104, 128)[lv - 1], 84), n=120)

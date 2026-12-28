@@ -37,6 +37,9 @@ def flesh(level, seed=0):                            # its skin: 1 burnt, a man'
         if level == 1: return np.where((z > .2) & (q > -.3), WI, K)
         return np.where((z > 1.12) & (q > .6), U, np.where((z > .34) & (q > -.3), WI, K))
     return f
+def finger(level, seed=0):                           # a finger: as the skin, with a red edge on its lit side, so that four of them are never one black heap
+    f = flesh(level, seed)
+    return f if level == 1 else lambda u, q, v: np.where((q > .62) & (noise(u / 3 + seed, v * 0, seed) > .2), R_, f(u, q, v))
 class Beast:
     """the arm. S E W shoulder, elbow, wrist on the picture, ang the hand's way in degrees, z its size, digits: (across the knuckles -1 to 1,
     degrees off the hand, bend a joint, length); the first ones lie behind the palm. wraps: (part 0 or 1, 0 to 1 along it, width, slant)"""
@@ -44,7 +47,7 @@ class Beast:
     def __init__(s, S, E, Wr, ang, z=1.0, digits=None, wraps=(), level=3, heat=1.0, seed=1, thorns=1.0, root=2.2, side=1): s.S, s.E, s.W, s.ang, s.z, s.digits, s.wraps, s.level, s.heat, s.seed, s.thorns, s.root, s.side = S, E, Wr, ang, z, digits or s.OPEN, wraps, level, heat, seed, thorns, root, side; s.tips = []
     def palm(s): return polar(s.W, s.ang, 8 * s.z)
     def digit(s, L, d, n):
-        ac, off, bend, ln = d; z = s.z; ang = s.ang + off; p = polar(polar(s.W, s.ang, 11 * z), s.ang + 90, ac * 6.2 * z) if n else polar(polar(s.W, s.ang, 4 * z), s.ang + 90, ac * 5 * z); w = (2.7 if n else 2.9) * z; tone = flesh(s.level, n + 5)
+        ac, off, bend, ln = d; z = s.z; ang = s.ang + off; p = polar(polar(s.W, s.ang, 11 * z), s.ang + 90, ac * 7.2 * z) if n else polar(polar(s.W, s.ang, 4 * z), s.ang + 90, ac * 5 * z); w = (2.6 if n else 2.8) * z; tone = finger(s.level, n + 5)
         for j, k in enumerate((.42, .34, .24)): q = polar(p, ang, ln * z * k); w1 = w * .84; L.limb(p, q, lambda t, w=w, w1=w1: w + (w1 - w) * t + .5 * z * np.cos(t * np.pi) ** 2 * .7, tone); p, w = q, w1; ang += bend
         if s.level == 1: L.limb(polar(p, ang, -1), polar(p, ang, 1.2), lambda t: np.full_like(t, .8), lambda u, q, v: np.where(q > -.2, O, R_)); s.tips.append(p); return
         cl = (4.5 + ln * .22) * z; q = polar(p, ang, cl * .5); e = polar(q, ang + bend * 1.3 + (8 if off > 0 else -8) * 0, cl * .6)      # the claw: bone, its root in ink
@@ -75,28 +78,35 @@ class Beast:
         if s.thorns: s.spikes(L, s.S, s.E, up, 3, .55, .25); s.spikes(L, s.E, s.W, fo, 5, 1, 0)
         a1 = math.degrees(math.atan2(s.E[1] - s.S[1], s.E[0] - s.S[0])); a2 = math.degrees(math.atan2(s.W[1] - s.E[1], s.W[0] - s.E[0]))
         if s.level > 1: out = (a1 + a2 + 180 + (0 if abs(a1 - a2 - 180) < 180 else 0)) / 2; bis = polar((0, 0), a1, 1), polar((0, 0), a2 + 180, 1); vx, vy = bis[0][0] + bis[1][0], bis[0][1] + bis[1][1]; s.thorn(L, s.E, math.degrees(math.atan2(vy, vx)), (13 if s.level > 2 else 8) * z, 4.2 * z)
-        for n, d in enumerate(s.digits):
+        for n, d in enumerate(() if s.fist else s.digits):
             if n < s.back(): s.digit(L, d, n)
         m1, *_ = L.limb(s.S, s.E, up, f1, s.side); s.cracks(L, m1, s.S, s.E, 4 * z, 5, s.seed + 11); [s.wrap(L, s.S, s.E, up, w[1], w[2], w[3], i + 3) for i, w in enumerate(s.wraps) if w[0] == 0]
         m2, *_ = L.limb(s.E, s.W, fo, f2, s.side); s.cracks(L, m2, s.E, s.W, 6 * z, 7, s.seed + 17)
         [s.wrap(L, s.E, s.W, fo, w[1], w[2], w[3], i + 13) for i, w in enumerate(s.wraps) if w[0] == 1]
         m3, *_ = L.limb(polar(s.W, s.ang, 1.5 * z), polar(s.W, s.ang, 10 * z), lambda t: (5 + 2.9 * t) * z, flesh(s.level, s.seed + 2)); s.cracks(L, m3, s.W, polar(s.W, s.ang, 13 * z), 4 * z, 3, s.seed + 23)
-        for n, d in enumerate(s.digits):
+        for n, d in enumerate(() if s.fist else s.digits):
             if n >= s.back(): s.digit(L, d, n)
+        if s.fist: s.knuckles(L)
         return L.P
+    fist = 0
+    def knuckles(s, L):                              # shut: four fingers folded side by side, light on each knuckle, the thumb across them, no claw shown
+        z, g = s.z, s.ang; at = lambda u, v: polar(polar(s.W, g, u * z), g + 90 * s.side, v * z); dome = lambda w: (lambda t: w * z * (1 - .14 * np.abs(t - .45)))
+        def tone(u, q, v): n = noise(u / 4 + 9, v / 2 + 40, s.seed + 5) - .5; return np.where(q + n * .4 > .5, S_ if s.heat > 2 else U, np.where(q + n * .5 > -.25, WI, K))
+        for i, v in enumerate((-7.2, -2.4, 2.4, 7.2)): L.limb(at(9, v), at((17, 19.5, 19, 16.5)[i], v * .96), dome((2.9, 3.2, 3.1, 2.7)[i]), tone); p = at((17, 19.5, 19, 16.5)[i], v * .96); m = np.hypot(XX - p[0] + .9 * z, YY - p[1] + 1.2 * z) < 1.25 * z; L.P[m] = O; L.line([(p[0] - 1.2 * z, p[1] - 1.6 * z), (p[0] - .2 * z, p[1] - 1.6 * z)], 's')
+        L.limb(at(6, 10), at(11.5, 5.5), dome(3.1), tone); L.limb(at(11.5, 5.5), at(12.5, -2.5), dome(2.6), tone)
     def back(s): return 1
     def thorn(s, L, p, ang, ln, w, tones=(WI, K)): e = polar(p, ang, ln); L.limb(p, e, lambda t: np.maximum(.5, w * (1 - t) ** .8), lambda u, q, v: np.where((q > .1) | (u > ln * .75), tones[0], tones[1]))
     def spikes(s, L, A, B, prof, n, k, t0):          # torn skin on its back edge: thorns that lean to the shoulder, unlike each other
         r = random.Random(s.seed * 7 + n); D = math.dist(A, B); a = math.degrees(math.atan2(B[1] - A[1], B[0] - A[0]))
         for i in range(n): t = t0 + (i + r.uniform(.2, .8)) / n * (.92 - t0); w = float(prof(np.array(t))); p = polar(polar(A, a, D * t), a - 90 * s.side, w * .5); s.thorn(L, p, a - 90 * s.side - r.uniform(25, 60) * s.side, (w * .5 + r.uniform(3, 8.5) * s.z * s.thorns * k), r.uniform(1.4, 2.6) * s.z, (WI, K))
-def strip(P, pts, w=4, turns=(), seed=1, fray=(0, 1), loose=False, narrow=1.0, back=False):      # a torn flat bandage: straight and taut through the points (loose: a soft way), it narrows
+def strip(P, pts, w=4, turns=(), seed=1, fray=(0, 1), loose=False, narrow=1.0, back=False, taper=1.0):      # a torn flat bandage: straight and taut through the points (loose: a soft way), it narrows
     q = [(a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n) for a, b in zip(pts, pts[1:]) for n in [max(1, round(math.dist(a, b) / .35))] for j in range(n)] + [pts[-1]]      # to a hair where it turns over (turns: where, 0 to 1) and shows its wine lining; one light edge, a wine one under it, threads at its ends
     if loose: g_ = [q[0]] * 6 + q + [q[-1]] * 6; q = [(sum(p[0] for p in g_[i:i + 13]) / 13, sum(p[1] for p in g_[i:i + 13]) / 13) for i in range(len(q))]      # it bends in short folds, not in waves
     N = len(q); Ln = N * .35; F = np.zeros((H, W), int); r = random.Random(seed); T = sorted(turns); trail = []
     for i, (x, y) in enumerate(q):
         a, b = q[max(0, i - 3)], q[min(N - 1, i + 3)]; d = math.dist(a, b) or 1; nx, ny = (b[1] - a[1]) / d, -(b[0] - a[0]) / d; u = i * .35
         if ny > .25 or abs(ny) <= .25 and nx > 0: nx, ny = -nx, -ny                  # n: to the light, up and left
-        near_ = min((abs(u - t * Ln) for t in T), default=99); front = (sum(u > t * Ln for t in T) + back) % 2 == 0; h = w * min(1, (.5 if loose else .38) + near_ / (w * 1.1)) * (.72 + .5 * float(noise2(int(u / 5), 3, seed))) * narrow
+        near_ = min((abs(u - t * Ln) for t in T), default=99); front = (sum(u > t * Ln for t in T) + back) % 2 == 0; h = w * min(1, (.5 if loose else .38) + near_ / (w * 1.1)) * (.72 + .5 * float(noise2(int(u / 5), 3, seed))) * narrow * (1 + (taper - 1) * u / Ln)
         e0, e1 = u if fray[0] else 99, Ln - u if fray[1] else 99
         lo, hi = -h / 2 + (.9 if noise2(int(u / 2.2), 9, seed) > .8 else 0) + max(0, 3.2 - min(e0, e1)) / 3.2 * h * .6, h / 2; v = lo
         while v <= hi:
@@ -129,7 +139,7 @@ def tear(P, pts, w, seed=1, hot=.45, n=5):           # one claw's rake in the ai
             h = z * min(g ** 1.1 * 1.25, (1 - g) * 3.6, 1); o = off * (1 - g * .6); up.append((x + nx * (o + h * .45), y + ny * (o + h * .45))); dn.append((x + nx * (o - h * (.55 if j % 3 else .25)), y + ny * (o - h * (.55 if j % 3 else .25))))
         m = poly(up + dn[::-1]) 
         if not m.any(): continue
-        P[fat(m) & ~m] = K; P[m] = K; e = m & ~moved(m, 0, 1); P[e] = R_ if k == n - 1 else WI; P[moved(e, 0, 1) & m] = WI
+        P[fat(m) & ~m] = K; P[m] = WI; e = m & ~moved(m, 0, 1); P[e] = O if k == n - 1 else R_; P[moved(e, 0, 1) & m] = R_ if k == n - 1 else WI
         if k == n - 1:
             for j, (x, y) in enumerate(curve(up, .5)):
                 g = j / 12 / max(1, len(curve(up, .5)) / 12); X, Y = round(x), round(y + 1)
@@ -198,5 +208,11 @@ def grown(me, E, Wr, ang, z=1.0, n=0, **k):          # the black arm on his own:
 def join(b, P=None, seed=1): P = b.px if P is None else P; return cuff(P, polar(b.at[0], b.at[1], .5), b.at[1], max(.6, min(1.2, b.z)), seed)
 def __getattr__(n):
     if n == 'SHAPES': import w_arm_shapes; return w_arm_shapes.SHAPES
-    if n == 'SCENES': import w_arm_look; return dict(look=w_arm_look.look)
+    if n == 'SCENES':
+        import w_arm_look, importlib; q = dict(look=w_arm_look.look)
+        for k in 'abc':
+            try: m = importlib.import_module(f'w_arm_{k}')
+            except ModuleNotFoundError: continue
+            q.update({f'{k}_{e}': getattr(m, e) for e in ('rule', 'fight') if hasattr(m, e)})
+        return q
     raise AttributeError(n)

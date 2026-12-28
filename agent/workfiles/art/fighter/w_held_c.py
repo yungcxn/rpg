@@ -117,7 +117,16 @@ def c_fight():
     def grass_(a, t):                                # the turn he struck into the ground: it goes on, and draws in who is near
         if st.old: whorl(a, *st.old, 56, 100, 150, .45, 3)
         if st.whirl <= .02: return
-        X, Y = st.at; st.old = st.at; k = min(1, st.whirl); st.sp += .22; whorl(a, X, Y, 10, 24 + 72 * k, round(330 * k), .45, 7 + int(st.sp * 1.5) % 5); dx, dy = XX - X, (YY - Y) / .45; r = np.hypot(dx, dy) + 1e-6; th = np.arctan2(dy, dx); v = np.sin(th * 3 - r * .075 * 3 + st.sp * 3) - .55 - .5 * (noise(r / 6 - st.sp, th * 4 + 20, 5) - .3); R = 88 * k; m = (v > 0) & (r < R * (.75 + .5 * noise(th * 5 + 9, r * 0 + 2, 4))) & (r > 13) & ((a == N['l']) | (a == N['g'])); q = r / R; a[m] = N['g']; b_ = m & (v > .22) & (noise(r / 5, th * 9 + 30, 8) > .5); a[b_] = N['n']; a[np.roll(b_, -1, 0) & m & ~b_ & (v > .2)] = N['l']
+        X, Y = st.at; st.old = st.at; k = min(1, st.whirl); st.sp += .22; torn_(a, X, Y, k, st.sp)
+    ARC = ((.2, 26, .9, 3.2), (2.5, 31, .7, 2.6), (4.3, 38, .8, 3.4), (1.3, 47, .62, 3.0), (3.4, 55, .55, 3.6), (5.6, 52, .5, 2.8), (.4, 66, .42, 3.4), (2.2, 73, .36, 3.0), (4.7, 74, .4, 3.4), (3.0, 86, .26, 2.6))
+    def torn_(a, X, Y, k, sp):                       # broken arcs of turf, none closed, each its own way out; at the head of each a sod stands up
+        dx, dy = XX - X, (YY - Y) / .45; r = np.hypot(dx, dy) + 1e-6; th = np.arctan2(dy, dx); S = []; whorl(a, X, Y, 16, 24 + 66 * k, round(90 * k), .45, 7)
+        for i, (A, R, L, w) in enumerate(ARC):
+            g = min(1, max(0, k * 1.5 - R / 150))
+            if g <= .05: continue
+            head = A + sp * 26 / R * .5; o = (head - th) % math.tau; u = o / (L * g); Rk = R * (.86 + .14 * g) + 9 * o; h = w * 2.3 * g * np.sin(np.pi * np.clip(1 - u * .96, 0, 1) ** .5) * (.6 + .8 * noise(o * R / 6, np.full_like(r, i * 3.0), 5)); m = (u < 1) & (np.abs(r - Rk) < h); lip = (u < 1) & (r - Rk > h - 3.4) & (r - Rk < h + 2.6) & (h > .8); a[lip] = N['g']; a[m & ~lip] = N['n']; a[m & (r - Rk < -h * .35)] = N['k']; a[np.roll(lip, -1, 0) & ~lip & ~m & (hash_(XX.astype(int) // 2, 3, i) > .4)] = N['n']; S.append((Y + math.sin(head) * R * .45, X + math.cos(head) * R, (9, 7, 11)[i % 3] * g, head, i))
+        for y_, x_, z, h_, i in sorted(S):
+            if z > 3 and i % 5 not in (1, 3) and math.hypot(x_ - me.x, (y_ - me.y) * 2) > 20: block(a, c.lit, x_, y_ - z * .45, z * .85, z * 1.15, 16 * math.cos(h_) + 7 * (i % 3 - 1), i * 5 + 2, None, True, 2)
     c.back.append(grass_)
     def go():
         keys.say('close in: palms wind the ball'); me.ball = 1; pm.wind(1); yield from walk_to(me, 37, y, 2.7, READY)
@@ -136,6 +145,7 @@ def c_fight():
         bg.grip = True; x0 = bg.x; x1 = me.x + 21
         for i in range(6): bg.lean = .25 * (i + 1) / 6; yield
         for i in range(3): bg.x = lerp(x0, x1, (i + 1) / 3); bg.lean = -.45 * (i + 1) / 3; yield
+        st.g = [Groove(c, x1 + 17 + e, x1 + 4 + e, bg.y + o, s_) for e, o, s_ in ((-4, -1, 6), (7, 4, 9))]; [setattr(g, 'k', 1) for g in st.g]; c.dust(x1 + 8, bg.y, 8, 1); c.burst('turf', x1 + 4, bg.y, 1, 6, 2.2, 180, 60, lift=2, shape='leaf', rest=20, life=26, glow=False)
         keys.say('and he pays for it'); star(c, me.x + 7, me.y, 12, 1.1, 180); c.stop = 4; c.shake(6); me.smear = 'n'; me.p = P['hurt']; me.gust = (-2, .8); me.flare = 1; yield from me.play(Key(P['hurt'].but(lean=-.7, sink=0), 5, -20, 'out', lift=9), Key(P['hurt'].but(sink=3), 5, -12, 'line', lift=0)); bg.grip = None; c.dust(me.x, me.y, 9, -1); c.go(bg_home()); yield from me.keep(6)
         G.way = lambda: (me.x - 30, 84); G.speed = 2.2; F_.x, F_.y = 206, 44; F_.way = lambda: (me.x + 40, 46); F_.speed = 2.4; bg.way = lambda: (152, 77); bg.speed = 1.6
         keys.tap('heavy'); keys.say('heavy: a palm in the ground'); up = P['raise_'].but(near=(4, -21), far=(-4, -8), hands=('bear', 'fist')); pm.wind(3); yield from me.play(Key(READY, 3, how='both'), Key(up, 6, how='out', lift=5)); me.smear = 'n'; me.p = P['crouch'].but(near=(8, -3), hands=('palm', 'fist')); me.lift = 0; me.gust = (0, -2); yield
@@ -146,7 +156,7 @@ def c_fight():
             if i < 18: v = i // 2 % 4; me.dir = 'left' if v == 2 else 'right'; me.p = SPIN.but(view=('right', 'down', 'right', 'up')[v], near=(4, -9) if v % 2 == 0 else (-5, -9), far=(6, -10) if v % 2 == 0 else (5, -9))
             else: me.dir = 'right'; me.p = SPIN.but(lean=.5, near=(8, -3), far=(-5, -13), hands=('palm', 'fist'), feet=((-6, -4), (2, -3))); me.smear = 'n'
             yield
-        me.smear = ''; me.lift = 0; me.p = P['crouch'].but(near=(9, -1), far=(-6, -12), hands=('palm', 'fist')); st.down = True; c.stop = 4; c.shake(8); c.white(2, 4); flare_(c, me.x + 9, me.y - 3, 23, 1, 7, 8, 1.3, True); c.turf(me.x + 8, me.y, 12, 3.2); c.dust(me.x, me.y, 9, 1); c.dust(me.x, me.y, 9, -1); yield from me.keep(9)
+        me.smear = ''; me.lift = 0; me.p = P['crouch'].but(sink=2, near=(9, -1), far=(-7, -13), hands=('fist', 'fist'), feet=((-7, 0), (4, 0))); st.down = True; c.stop = 4; c.shake(8); c.white(2, 4); flare_(c, me.x + 9, me.y - 3, 23, 1, 7, 8, 1.3, True); c.turf(me.x + 8, me.y, 12, 3.2); c.dust(me.x, me.y, 9, 1); c.dust(me.x, me.y, 9, -1); yield from me.keep(9)
         keys.press('heavy', 5); keys.say('heavy held: one in each hand'); pm.hands = (0, 1); yield from me.play(Key(BOTH, 7, -22, how='both')); bg.way = lambda: (152 + 9 * math.sin(c.t * .13), 77); bg.speed = .7
         for n in (1, 2, 3, 4, 5): pm.wind(n); keys.stage(n); c.want = .24 * n; yield from me.keep(6, fn=lambda i: (setattr(me, 'gust', (.6 * math.sin(c.t * .8), .9)), setattr(me, 'flare', 1)), tremble=n > 3)
         me.dir = 'right'; bg.way = None; bg.stunned = 0; yield from walk_to(me, bg.x - 58, bg.y + 1, 3, BOTH.but(lean=.4)); keys.let('heavy'); keys.say('both together, inside him'); yield from me.play(Key(BOTH.but(lean=-.1, sink=2, near=(-9, -15), far=(5, -10)), 4, -2, 'out')); me.calm = False; me.smear = 'nf'; me.p = BOTH.but(lean=.6, near=(2, -12), far=(9, -9), feet=((-10, -2), (6, 0))); me.x += 12; yield

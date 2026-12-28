@@ -289,7 +289,7 @@ pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
 const light_colors = [4]u32{ 0, 0xa05830, 0xffa040, 0xffe0a0 };
 const blow_colors = [3]u32{ 0xffb060, 0xff5070, 0x90b8ff };
 
-/// a hot wheel and its fire light the grass by night, a last blow whatever the hour
+/// a hot wheel and its fire light the ground by night, a last blow lifts the grass by day too
 pub fn lights(game: *const Game, sun: [3]f32, out: []layout.Light) usize {
     const wheel = &game.runs.wheel;
     if (!wheel.awake) return 0;
@@ -311,7 +311,7 @@ pub fn lights(game: *const Game, sun: [3]f32, out: []layout.Light) usize {
             .x = mark.at[0],
             .y = mark.at[1],
             .radius = radius,
-            .color = blow_colors[level],
+            .color = daylight.by_night(blow_colors[level], sun) | layout.raises,
             .height = 10,
         };
         n += 1;
@@ -369,7 +369,7 @@ test "wheel: every key, level and facing within its sprites, foes in the way" {
     try t.expect(most <= max_sprites and most * 2 > max_sprites);
 }
 
-test "wheel: hot it glows by night alone, a last blow lights the grass at noon too" {
+test "wheel: hot it glows by night alone, a last blow lifts the grass at noon too" {
     const t = std.testing;
     const noon = [3]f32{ 1, 1, 1 };
     const midnight = [3]f32{ 0.05, 0.05, 0.1 };
@@ -384,6 +384,7 @@ test "wheel: hot it glows by night alone, a last blow lights the grass at noon t
     try t.expectEqual(0, lights(&game, noon, &out));
     wheel.marks[0] = .{ .live = true, .kind = .last, .tick = game.tick };
     try t.expectEqual(1, lights(&game, noon, &out));
+    try t.expectEqual(layout.raises, out[0].color);
     game.tick += 20;
     try t.expectEqual(0, lights(&game, noon, &out));
 }

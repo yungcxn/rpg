@@ -45,7 +45,7 @@ class Pile:
             if e['st'] not in ('in', 'fly'): continue
             X, Y, A = s.at(e); sgn = 1 if X > x else -1
             if way == 'ring': B = rnd.choice((0, math.pi)) + rnd.uniform(-.85, .85); r = rnd.uniform(1, 1.75) * (20 + s.rx * s.k * .5); to = (x + math.cos(B) * r * 1.1, min(H - 2, y - 2 + math.sin(B) * r * .5), 0, rnd.uniform(-60, 60)); n, arc = 9 + 5 * rnd.random(), 16
-            elif way == 'on': r = rnd.uniform(-1, 1) * (12 + s.rx * s.k * .55); u = max(0, 17 - abs(r) * .55) * rnd.random(); to = (x + r, min(H - 2, y + rnd.uniform(-7, 3)), u + 3, rnd.uniform(-50, 50)); n, arc = 6 + 4 * rnd.random(), 0
+            elif way == 'on': r = rnd.uniform(-1, 1) * (12 + s.rx * s.k * .55); r += math.copysign(27, r); to = (x + r, min(H - 2, y + rnd.uniform(-7, 3)), 2, rnd.uniform(-50, 50)); n, arc = 6 + 4 * rnd.random(), 0
             else: r = rnd.gauss(0, .5) * s.rx * .95; u = max(0, 30 - abs(r) * .8) * rnd.random() ** .7; r = r if x + r > s.me.x + 26 else abs(r) * .8; to = (min(W + 6, x + r), min(H - 3, y + rnd.uniform(-12, 7)), u + 2, rnd.uniform(-75, 75)); n, arc = 9 + 9 * rnd.random(), 10
             e.update(sc=sc, st='out', k=0.0, n=n, to=to, arc=arc, **{'from': (X, Y, A)})
         for i, d in enumerate(s.dead): X, Y, _ = s.seat(dict(x=d['x'] * s.rx, y=d['y'] * s.ry, q=.6, off=0, p=.5)); d.update(at=(X, Y), n=10 + 2 * i, k=0.0, to=(X + rnd.uniform(-9, 9), y + rnd.uniform(-3, 7)))
@@ -102,7 +102,10 @@ def b_rule():
     return c.film(go(), n=130)
 def b_fight():
     c = Air(seed=74); me = Holder(c, 84, 101, 3); X = me.x; p = Pile(c, me, 50, 36, 3, 16, ()); A, B, C_, D, E_, F_ = (crab(c, x, y) for x, y in ((172, 99), (4, 101), (-14, 100), (222, 102), (226, 100), (240, 99))); bg = big(c, 250, 101); hit_ = {}; graves = []
-    def bury(f, power=2, way=0): graves.append((f.x, f.y - 4, f.big)); gone(f, power, 10, way)
+    def bury(f, power=2, way=0, clear=False):
+        k = len(c.pieces); graves.append((f.x, f.y - 4, f.big)); gone(f, power, 10, way)
+        for q in c.pieces[k:]:                       # nothing of it comes down round his feet
+            if clear: q.vx = abs(q.vx) * (1 if f.x > me.x else -1)
     def flick(f, sgn, hard):                         # a slab drops to his finger, the finger snaps, there it leaves and comes down on the foe
         e = max((q for q in p.S if q['st'] == 'in'), key=lambda q: (q['x'] * sgn > 0, q['z'] < 30, q['q'])); x0, y0, a0 = p.at(e); z = p.scale() * (1.3 if hard else .85); e['st'] = 'off'; x1 = f.x; hx, hy = me.x + 19 * sgn, me.y - 13
         def g(a, k):
@@ -118,16 +121,16 @@ def b_fight():
             else: keys.press('light', 1); keys.stage(1); yield from weigh(me, c, p, 4)
             keys.say(t); keys.stick(sgn, 0); c.go(flick(f, sgn, sgn < 0)); arm = dict(far=(5, -14)) if sgn > 0 else dict(near=(-4, -14)); out = dict(far=(12, -12)) if sgn > 0 else dict(near=(-11, -12)); hs = ('up', 'palm') if sgn > 0 else ('palm', 'up'); yield from me.play(Key(BEAR.but(head=(sgn, 2), hands=hs, **arm), 4, how='both')); keys.let('light'); me.smear = 'f' if sgn > 0 else 'n'; me.p = BEAR.but(head=(2 * sgn, 2), hands=hs, lean=.12 * sgn, **out); yield; yield; me.smear = ''; yield from me.keep(4); yield from weigh(me, c, p, 6 if sgn < 0 else 8)
         keys.stick(); crabs_to(c, me, C_, 27, 3.2); crabs_to(c, me, D, 27, 4); yield from weigh(me, c, p, 22, ((0, .64, 3),))
-        keys.let('heavy'); keys.say('let go: down where he stands'); yield from me.play(Key(BEAR.but(sink=-3, near=(-8, -21), far=(9, -21)), 5, how='out')); p.free = p.mid(); p.held = False; y0 = p.free[1]; P2 = P['stamp'].but(sink=3, view='down', near=(-10, -4), far=(11, -4), feet=((-7, 0), (8, 0)), hands='palm'); me.smear = 'nf'
+        keys.let('heavy'); keys.say('let go: down where he stands'); yield from me.play(Key(BEAR.but(sink=-3, near=(-8, -21), far=(9, -21)), 5, how='out')); p.free = p.mid(); p.held = False; y0 = p.free[1]; P2 = P['guard'].but(sink=-1, lean=.3, near=(-7, -4), far=(10, -5), feet=((-7, 0), (8, 0)), hands='palm'); me.smear = 'nf'
         for i in range(3): p.free = (me.x, lerp(y0, me.y - 14, ((i + 1) / 3) ** 1.6)); me.p = me.p.mix(P2, (i + 1) / 3); me.gust = (0, -1.5); yield
         me.smear = ''; me.p = P2; c.stop = 4; c.shake(8); c.white(2, 4); p.out('ring', me.x, me.y); [struck(f, 3 * v, 0, 3.2, 40, 13 * v) for f, v in ((C_, -1), (D, 1))]; flare_(c, me.x, me.y - 10, 30, 1, 7, 5, 1.0, True); c.turf(me.x, me.y, 16, 3.4); c.want = .1; me.flare = 1; yield
-        yield from me.keep(8); bury(C_); bury(D); yield from me.keep(2)
+        yield from me.keep(8); bury(C_, clear=True); bury(D, clear=True); yield from me.keep(2)
         keys.press('heavy', 5); keys.say('what lies there comes up fast'); p.again(); p.quick = 3; crabs_to(c, me, E_, 34, 3.2); yield from lift(me, c, 4); yield from weigh(me, c, p, 16, ((0, .4, 1), (8, .6, 2)))
         def lands():
             hit_['now'] = 1; keys.say('struck: it falls on himself'); keys.let('heavy'); keys.stage(0); p.free = p.mid(); p.held = False; p.out('on', me.x, me.y); c.stop = 3; me.z = 0; c.want = .1; star(c, me.x + 8, me.y, 12, .9, 0)
         E_.way = None; c.go(bite(c, me, E_, lands))
         while not hit_: yield from weigh(me, c, p, 1)
-        yield from me.play(Key(P['hurt'].but(view='down'), 3), Key(P['ball'].but(sink=5, view='down', near=(-5, -5), far=(6, -5)), 5, how='into')); c.shake(6); c.turf(me.x, me.y, 8, 2); E_.way = None; yield from me.keep(12, fn=lambda i: c.burst('stone', me.x, me.y, 16, 2, 1, lift=1.2, shape='chip', rest=10, streak=0, life=16) if i > 6 and i % 3 == 0 else None, tremble=1)
+        yield from me.play(Key(P['hurt'].but(sink=0), 3), Key(P['guard'].but(sink=-1, lean=.42, near=(1, -18), far=(9, -17), feet=((-7, 0), (8, 0)), hands='palm'), 5, how='into')); c.shake(6); c.turf(me.x, me.y, 8, 2); E_.way = None; yield from me.keep(12, fn=lambda i: c.burst('stone', me.x, me.y, 16, 2, 1, lift=1.2, shape='chip', rest=10, streak=0, life=16) if i > 6 and i % 3 == 0 else None, tremble=1)
         keys.press('heavy', 5); keys.say('now all of it, and the dead'); c.shake(6); me.flare = 1; me.z = 1500; p.again(); p.quick = 4; flare_(c, me.x, me.y - 12, 24, 1, 6, 9, 1.0, True); struck(E_, 3.4, 0, 4, 60, 15); c.go(at_(11, lambda: bury(E_))); yield from me.play(Key(BEAR.but(sink=-2), 4, how='out'))
         def grave(): p.dead += [dict(big=b, x=x, y=y, ang=a, k=-.12 * i, g=g) for i, ((b, x, y, a), g) in enumerate(zip([(False, *w[1:]) for w in WRECKS], graves))]; c.pieces = [q for q in c.pieces if not q.down]
         def tick(i):

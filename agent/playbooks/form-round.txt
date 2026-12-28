@@ -266,3 +266,16 @@ what the fighter's new weapons taught (2026-12-28, wave 1 of four)
   a pose beside goods is a shop.
 - every weapon drew its own hole, and each was a dark blot at 1x: a mark that all share is drawn
   once by the session in the kit, before the first artist starts.
+- a look clip without a foe is the weakest clip of its weapon (0 to 3 of 5, three weapons); drawn
+  anew with a foe or two for each level it became one of the best. So from the first shapes on.
+- two or three frames of a new drawing technique beside the old in one weapon (flat cloth in the
+  look, tubes in the fights): the session tries the new one on all clips by a switch, a minute,
+  before it is left.
+- true size sheets (scratch/fighter/new/wave1/true.py) cost a fifth of the rows at 2x and show the
+  same faults of pace, crowding and lost men.
+- two critics found one cause in two weapons: what is drawn does not hit. Now blaze.py tells it for
+  every clip (a calm foe inside an effect, a blow on him by nobody, a foe that leaps in a frame):
+  it found all four known cases and eleven more before anyone looked. Zero before a critic starts.
+- wave 3: a mend order that names the one cause of a family of jokes (the material) and has it drawn
+  alone in three ways before anything else is touched turned meat into coal and dough into smoke in
+  one step (240k tokens an artist); in waves 1 and 2 the same lists went point by point.

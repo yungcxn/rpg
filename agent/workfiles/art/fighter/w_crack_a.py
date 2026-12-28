@@ -8,10 +8,17 @@ def cuts(c, net, foes, bits):                        # who walks into the broken
         for f in foes:
             if id(f) not in L and not f.hidden and not f.grip and f.stunned <= 0 and any(net.at(f.x + e, f.y - f.high) for e in (-6, 0, 6)): L[id(f)] = Caught(c, net.F, list(net.b), f, bits)
     c.each.append(g); return L
+def passing(c, net, foes):                           # who only brushes the broken field: as long as he is in it his picture is cut too. foes: (foe, angle, x of the line)
+    def g(sc, t):
+        for f, ang, x in foes:
+            here = not f.hidden and any(net.at(f.x + e, f.y - f.high) for e in (-9, 0, 9)); mine = getattr(f, 'cut_', None); k = f.k_ = max(0, min(1, getattr(f, 'k_', 0) + (.34 if here else -.34)))
+            if k and 'cell' not in f.__dict__: f.cell = f.cut_ = lambda f=f, ang=ang, x=x: Cell(parted(type(f).cell(f).px, (ang, x, -f.high), 4 * f.k_, 3 * f.k_), True)
+            elif not k and mine and f.__dict__.get('cell') is mine: del f.cell; f.cut_ = None
+    c.each.append(g)
 def smash(c, net, me, x, y, foes=(), touch=None, power=3.4, seed=2, up=1.0):       # the plates go off as they lay, all of them at once
     L = net.take(); Flight(c, net.F, L, x - 10 * me.f, y, me.f, power, 26, 13, me.y, up, foes, touch, me.bits, seed); mid = [net.F.mid[i] for i in L][::3]; [me.bits.spray(X, Y, me.y, 4, 0 if me.f > 0 else 180, 100, 3.2, 1.4, .3) for X, Y in mid]; c.shake(7)
 def rule():
-    c = Air(seed=5); me = him(c, 42, 2); F = Field([(62, 69), (92, 64)], 4); net = Panes(c, F); f = crab(c, 166, GY + 2, lambda: (60, GY + 2), 1.0); f.stunned = 0; held = cuts(c, net, [f], me.bits); crack = lambda X, Y: lambda x, y: (net.hit(X, Y), me.bits.spray(x + 2, y, me.y, 4, 0, 80, 1.8, 1, .2), spot_(c, x + 2, y))
+    c = Air(seed=5); me = him(c, 42, 2); F = Field([(62, 69), (92, 64)], 4); net = Panes(c, F); f = crab(c, 166, GY + 2, lambda: (60, GY + 2), 1.0); f.stunned = 0; two = crab(c, 128, 142, lambda: (me.x + 20, me.y + 3) if c.t > 66 else (128, 142), 1.95); held = cuts(c, net, [f], me.bits); crack = lambda X, Y: lambda x, y: (net.hit(X, Y), me.bits.spray(x + 2, y, me.y, 4, 0, 80, 1.8, 1, .2), spot_(c, x + 2, y))
     def play():
         keys.say('his fist breaks the air'); yield from me.stand(6); keys.stick(1); keys.tap('light'); yield from blow(me, 'wind', 5, 'jab', 3, 1, crack(62, 69), 4)
         yield from me.play(Key(P['guard'], 4)); keys.tap('light'); keys.say('the next crack joins it'); yield from blow(me, 'wind', 5, 'cross', 27, 0, crack(92, 64), 4, 'n'); keys.stick()
@@ -20,7 +27,9 @@ def rule():
         keys.say('who walks in is cut and held'); yield from wait(9); keys.tap('heavy'); yield from me.play(Key(P['wind'].but(lean=-.3), 7, 4, 'both')); keys.say('heavy: the broken air flies')
         def go(x, y): smash(c, net, me, x, y); held[id(f)].free(); f.vx = 0; apart(Fall(c, f, [(-58, 0, -8)], 3, 2, 1.0, 70, 1.1), ((.5, 1.2), (2.6, 2.6)))
         yield from blow(me, P['wind'].but(lean=-.35), 1, 'cross', 9, 0, go, 6, 'n', 2); yield from me.play(Key(P['guard'], 4)); yield from me.settle(4); yield from me.stand(6)
-        keys.tap('heavy'); keys.say('nothing broken: only a fist'); yield from blow(me, 'wind', 5, 'cross', 4, 0, lambda x, y: me.bits.spray(x + 3, y, me.y, 2, 0, 50, 1, .8, 0), 4, 'n'); yield from me.play(Key(P['guard'], 4)); yield from me.settle(5); yield from me.stand(16)
+        keys.tap('heavy'); keys.say('nothing broken: only a fist'); yield from blow(me, 'wind', 5, 'cross', 4, 0, lambda x, y: me.bits.spray(x + 3, y, me.y, 2, 0, 50, 1, .8, 0), 4, 'n'); yield from me.play(Key(P['guard'], 4)); keys.say('no crack holds it: he is hit')
+        while two.x - me.x > 23: me.p = P['guard']; yield
+        two.way = None; two.lean = .5; yield from wait(4); two.lean = -.6; two.x -= 4; me.flash = 3; c.shake(5); me.gust = (-2.4, .8); star(c, me.x + 6, me.y, 10, .7, 180, 'Wso'); yield from me.play(Key(P['hurt'], 3, -11, 'out')); two.lean = 0; yield from me.play(Key(P['crouch'], 3, -1)); yield from me.settle(5); yield from me.stand(20)
     return c.film(play(), n=132)
 def spot_(c, x, y): c.lay(lambda a, k: star_hit(a, c, x, y, k, .55, 3), 5)
 class Fallout:
@@ -63,7 +72,7 @@ class Fallout:
 def fight():
     c = Air(seed=5); me = him(c, 55, 3); FD = Field([(76, 70), (104, 58), (122, 74)], 11); net = Panes(c, FD); goal = {}; keys.say(''); F = {}
     def foe(n, x, y, to, speed, make=crab): f = F[n] = make(c, x, y, lambda: goal[n], speed); goal[n] = to; return f
-    foe('one', 196, GY - 1, (80, GY - 1), .95); foe('back', 6, GY + 3, (40, GY + 3), .5); foe('high', 186, 44, (112, 50), .45); foe('low', 246, 92, (190, 92), .3); foe('big', 218, 80, (176, 80), .32, big); held = cuts(c, net, [F['one']], me.bits); tomb = []
+    foe('one', 196, GY - 1, (80, GY - 1), .95); foe('back', 6, GY + 3, (40, GY + 3), .5); foe('high', 186, 44, (112, 50), .45); foe('low', 246, 92, (190, 92), .3); foe('big', 218, 80, (176, 80), .32, big); held = cuts(c, net, [F['one']], me.bits); passing(c, net, ((F['back'], -52, 3), (F['high'], 38, 0))); tomb = []
     def g(a, t):
         if tomb: sky = a.copy(); base = nums(c.sc.ground); night(sky, np.ones_like(sky, bool), t, seed=11, cloud=.95); stuck(a, c, [(q, x, y, w, h, s, max(0, (t0 + 5 - t) / 5) ** .8 * 100 if t < t0 + 5 else 0) for q, x, y, w, h, s, t0 in tomb if t > t0], sky, base, t)
     on(c, g)

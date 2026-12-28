@@ -15,7 +15,7 @@ class Legs:
     def sling(s, a, t):                              # the fold he stands on, slung between the two cloths before him
         me = s.me; [puddle(a, s.c.lit, *s.feet[i][:2], i, 3) for i in range(4) if s.on[i] and s.feet[i][2] < 1.5 and s.r[i].k >= s.r[i].T * .8]
         if me.lift < 7 or not (s.on[0] and s.on[1]): return
-        q = clip((me.lift - 7) / 8); L_, R_ = s.r[0].p[4], s.r[1].p[4]; e = lambda P, f: (me.x + f * lerp(9, 17, q), 3, me.lift + lerp(1, 7, q) + .6 * S(t * .13 + f)); cloth(a, s.c.lit, [e(L_, -1), (me.x - 8, 3, me.lift + .5), (me.x, 3, me.lift - 2.2), (me.x + 8, 3, me.lift + .5), e(R_, 1)], lambda v: 1.2 + 1.4 * math.sin(v * math.pi), 90, me.level, t, seed=8, fold=(8, 40), wave=.2, tip='none', look=dict(LOOK[3], outer='pnn'), roll=(lambda p: (p, p + .3))(.5 + .32 * S(t * .06)))
+        q = clip((me.lift - 7) / 8); L_, R_ = s.r[0].p[4], s.r[1].p[4]; e = lambda P, f: (me.x + f * 8, 3, me.lift + 7); cloth(a, s.c.lit, [e(L_, -1), (me.x - 13, 3, me.lift + 3.5), (me.x - 8, 3, me.lift - .5), (me.x, 3, me.lift - 2.4), (me.x + 8, 3, me.lift - .5), (me.x + 13, 3, me.lift + 3.5), e(R_, 1)], lambda v: 1.2 + 1.4 * math.sin(v * math.pi), 90, me.level, t, seed=8, fold=(8, 40), wave=.2, tip='none', look=dict(LOOK[3], outer='pnn', lining='bnk', rim='n', much=.5), roll=(lambda p: (p, p + .3))(.5 + .32 * S(t * .06)))
     def goal(s, i):
         def g(t):
             me = s.me; x, y = me.hand(s.FIST[i]); h = GY - y; fx, d, u, _ = s.feet[i]; ku = max(h + s.KNEE[i] * min(1, .35 + me.lift / 30), u + 8) + .8 * S(t * .13 + i * 2); kx = x + (fx - x) * .36 + (6 if fx > x else -6) * (1 - min(1, abs(fx - x) / 30))
@@ -170,6 +170,9 @@ def b_fight():
     def night_(a, t):
         if fall_['on']: fallen(a, c.lit, me.x, GY - 5, 74, t, fall_['g'])
     c.back.append(night_)
+    def toss(a, t):                                  # the leg comes down where the crab runs: it is thrown aside
+        if L.on[2] and L.feet[2][3] > 0: struck(f2, 1.7, 2.6, 24, 10); c.dust(f2.x, f2.y, 5, 1); c.shake(3); c.back.remove(toss)
+    c.back.append(toss)
     def go():
         keys.say('from both sides, so he goes up'); yield from dance(me, 6, .14); keys.press('light', 4); yield from up(me, L, (0, 1, 2, 3), 7, ((-28, -20), (74, -26), (-30, 36), None)); keys.let('light'); keys.say('they reach only grass'); hop_(f2); yield from hang_(me, 9); f1.way = None
         keys.tap('light'); keys.say('light: one stabs, three carry'); L.stab(3, f1, (82, 38)); yield from hang_(me, 25); f2.way = None; keys.tap('light'); keys.stick(-1); L.stab(2, f2, 'up'); yield from hang_(me, 29); B.way, B.speed = (198, GY + 17), 1.0
@@ -184,13 +187,13 @@ def b_fight():
         yield from walk([(3, 118, 25, crush), (0, 50, -22, None), (1, 172, -26, None), (2, 70, 38, None), (3, 134, 36, None)], 104, 11); keys.let('heavy'); keys.stick(); keys.say('sixty steps, no foot on grass'); B.way = (150, GY + 17); B.speed = 2.2; yield from hang_(me, 20); B.way = None; B.dir = 'left'
         keys.say('it pulls a leg from under him'); f = L.feet[3]; f[3] = 0; x0, d0 = f[0], f[1]; me.dir = 'right'; L.r[3].fold = (4, 80)
         for k in range(9): q = ease((k + 1) / 9); f[0], f[1], f[2] = lerp(x0, B.x - 9, q), lerp(d0, 16, q), 21 * q; B.lean = -.2 * q; B.sq = 1 - .12 * q; me.p = HANG.but(lean=.1 * q); yield      # the horn goes under the cloth
-        yield from me.keep(3, HANG.but(lean=.15), tremble=1); hurt_ = P['hurt'].but(view='down', sink=3, near=(-9, -10), far=(9, -11), feet=((-5, 0), (5, 0)))
+        yield from me.keep(3, HANG.but(lean=.15), tremble=1); hurt_ = P['hurt'].but(view='down', sink=0, near=(-9, -10), far=(9, -11), feet=((-5, 0), (5, 0)))
         for k in range(4): B.lean = (.1, .3, .4, .4)[k]; B.sq = 1.1; f[0], f[2] = B.x + (0, 8, 12, 12)[k], 24; L.sag = (8, 20, 28, 30)[k]; me.lift = max(1, me.lift - (3, 7, 10, 12)[k]); me.flare = .9; me.gust = (0, 2.4); me.p = HANG.mix(hurt_, (k + 1) / 4); yield
         crack(c, me.x + 7, GY - 9, 10, 0, 5); c.dust(me.x - 8, GY, 7, -1); c.dust(me.x + 8, GY, 7, 1); c.turf(me.x, GY, 7, 2.2); c.ringout(me.x, GY, 40, 8, 'g'); c.stop = 4; c.shake(8); B.sq = 1; yield from me.keep(9, hurt_)
         keys.tap('light'); keys.say('light: let go of it'); L.stab(2, B, 'up'); L.sag = 24; yield from me.keep(12); L.sag = 0; me.flare = 0; f4.way, f4.speed, f5.way, f5.speed = (76, GY + 6), 2.4, (172, GY + 12), 2.4; B.lean = 0; f[3] = 1; f[2] = 14; L.step(3, 128, 36, 9); L.r[3].fold = (16, 52); yield from hang_(me, 13); L.look = None; me.dir = 'right'; B.sq = 1; B.stunned = 99
         keys.tap('heavy'); keys.stick(0, 1); keys.say('heavy: all four fall with him'); L.on = [False] * 4; L.jobs.clear(); l0 = me.lift; c.want = .4
         for i, r in enumerate(L.r): r.to(spiral(me, (-.6, 2.4, 3.9, .9)[i] - math.pi / 2, 44, lambda q, t, i=i: 62 + 9 * q + 4 * (i % 2), .9, 4), 9, .3)
-        yield from me.play(Key(P['raise_'].but(view='down', near=(-6, -20), far=(7, -20), feet=((-3, -3), (3, -5))), 10, 0, 'out', lift=l0 + 9)); me.gust = (0, 2.2); p = P['crouch'].but(view='down', near=(-8, -4), far=(9, -4), sink=4)
+        yield from me.play(Key(P['raise_'].but(view='down', near=(-6, -20), far=(7, -20), feet=((-3, -3), (3, -5))), 10, 0, 'out', lift=l0 + 9)); me.gust = (0, 2.2); p = P['crouch'].but(view='down', near=(-9, -6), far=(10, -6), sink=0, lean=0, feet=((-6, 0), (6, 0)))
         for i, r in enumerate(L.r): r.to(spiral(me, (-.6, 2.4, 3.9, .9)[i] - math.pi / 2, 60, lambda q, t: 3 + 3 * (1 - q), 1.2, 3), 3, .2)
         yield from me.play(Key(p, 3, 0, 'into', lift=0)); fall_['on'] = True; [setattr(r, 'off', True) for r in L.r]; me.flare = .7; keys.say('all four fall with him')
         from_ = [(f4.x, f4.y - 5), (f5.x, f5.y - 5), (B.x, B.y - 8)]; f4.hidden = f5.hidden = B.hidden = True; cells = (CRAB('hurt')[1], CRAB('hurt')[1], Cell({(x, y + 12): v for (x, y), v in BANG('hurt')[0].px.items()}, True))
