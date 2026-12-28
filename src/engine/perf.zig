@@ -12,8 +12,30 @@ pub const per_kilo = 1000.0;
 
 // libc's, through the vdso: std.os.linux's finds no vdso with libc linked (a 77 ns syscall)
 pub fn now() u64 {
+    if (builtin.os.tag == .windows) return counter_ns();
     return clock_ns(.MONOTONIC);
 }
+
+const windows = std.os.windows;
+
+fn counter_ns() u64 {
+    var count: windows.LARGE_INTEGER = 0;
+    var frequency: windows.LARGE_INTEGER = 0;
+    _ = windows.ntdll.RtlQueryPerformanceCounter(&count);
+    _ = windows.ntdll.RtlQueryPerformanceFrequency(&frequency);
+    const ns = @as(u128, @intCast(count)) * std.time.ns_per_s;
+    return @intCast(ns / @as(u128, @intCast(frequency)));
+}
+
+extern "kernel32" fn GetCurrentThread() callconv(.winapi) windows.HANDLE;
+// the times in 100 ns ticks
+extern "kernel32" fn GetThreadTimes(
+    thread: windows.HANDLE,
+    created: *u64,
+    exited: *u64,
+    kernel: *u64,
+    user: *u64,
+) callconv(.winapi) c_int;
 
 fn clock_ns(clock: std.posix.system.clockid_t) u64 {
     var time: std.posix.system.timespec = undefined;
@@ -41,6 +63,13 @@ pub const Usage = struct {
 // two syscalls: a run's start and end only; the cpu time from the thread's clock, as rusage's
 // moves in scheduler ticks
 pub fn thread_usage() Usage {
+    if (builtin.os.tag == .windows) {
+        var times: [4]u64 = @splat(0);
+        const thread = GetCurrentThread();
+        _ = GetThreadTimes(thread, &times[0], &times[1], &times[2], &times[3]);
+        // windows counts no faults or switches a thread
+        return .{ .cpu_ns = (times[2] + times[3]) * 100 };
+    }
     var usage: std.posix.system.rusage = undefined;
     _ = std.posix.system.getrusage(std.posix.system.rusage.THREAD, &usage);
     return .{

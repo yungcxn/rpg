@@ -1,0 +1,2 @@
+# the asset parsers split on \n alone: LF on every os
+* text=auto eol=lf

@@ -17,6 +17,9 @@ pub fn build(b: *std.Build) void {
     };
     const default_target: std.Target.Query = if (libs.dev) .{} else release_floor;
     const target = b.standardTargetOptions(.{ .default_target = default_target });
+    if (libs.dev and target.result.os.tag == .windows) {
+        std.process.fatal("dev mode (hot reload) is linux only: -Ddev=false", .{});
+    }
     const optimize = b.standardOptimizeOption(.{});
 
     const engine = engine_tables(b, libs, target, optimize);
@@ -194,7 +197,8 @@ const Libs = struct {
         });
         const dev_flags = b.addOptions();
         const dev = b.option(bool, "dev", "Dev mode: F1/F2/F3, ctl, record, hot reload, the " ++
-            "dev start (default on; off is the player release)") orelse true;
+            "dev start (default on, windows off; off is the player release)") orelse
+            (b.graph.host.result.os.tag != .windows);
         dev_flags.addOption(bool, "dev", dev);
         const lang = b.option([]const u8, "lang", "The language the game shows, by its code " ++
             "(src/game/ui/text/; default en)") orelse "en";
@@ -767,18 +771,38 @@ fn engine_tables(
         .target = target,
         .optimize = optimize,
     });
-    vk_glfw.linkSystemLibrary("vulkan", .{ .needed = true });
-    vk_glfw.linkSystemLibrary("glfw", .{ .needed = true });
-    // the window's map state (Platform.hidden): i3 withdraws a window glfw sees no change in
-    vk_glfw.linkSystemLibrary("X11", .{ .needed = true });
+    const windows = target.result.os.tag == .windows;
+    if (!windows) {
+        vk_glfw.linkSystemLibrary("vulkan", .{ .needed = true });
+        vk_glfw.linkSystemLibrary("glfw", .{ .needed = true });
+        // the window's map state (Platform.hidden): i3 withdraws a window glfw sees no change in
+        vk_glfw.linkSystemLibrary("X11", .{ .needed = true });
+    }
+    const c_vk_glfw = vk_glfw.createModule();
+    if (windows) link_windows(b, vk_glfw, c_vk_glfw);
     const game = tools_engine.table(b, files, .{
         .target = target,
         .optimize = optimize,
         .link_libc = true,
-        .imports = &.{ png, .{ .name = "c_vk_glfw", .module = vk_glfw.createModule() } },
+        .imports = &.{ png, .{ .name = "c_vk_glfw", .module = c_vk_glfw } },
         .embeds = shaders.build(b, files, host, optimize),
     });
     return .{ .game = game, .host = host };
+}
+
+// windows has no system dirs, and translate-c reads no --search-prefix: both libs by their folder
+fn link_windows(b: *std.Build, headers: *std.Build.Step.TranslateC, m: *std.Build.Module) void {
+    const sdk = b.option([]const u8, "vulkan", "Windows: the Vulkan SDK (default %VULKAN_SDK%)") orelse
+        b.graph.environ_map.get("VULKAN_SDK");
+    const glfw = b.option([]const u8, "glfw", "Windows: GLFW's folder, with include and lib");
+    for ([_]?[]const u8{ sdk, glfw }) |found| {
+        const dir = found orelse std.process.fatal("windows needs -Dvulkan and -Dglfw", .{});
+        headers.addIncludePath(.{ .cwd_relative = b.pathJoin(&.{ dir, "include" }) });
+        m.addLibraryPath(.{ .cwd_relative = b.pathJoin(&.{ dir, "lib" }) });
+    }
+    // glfw inside the exe, no glfw3.dll to carry along; gdi32 is its own
+    m.linkSystemLibrary("glfw3", .{ .preferred_link_mode = .static });
+    for ([_][]const u8{ "vulkan-1", "gdi32" }) |lib| m.linkSystemLibrary(lib, .{});
 }
 
 // the sound recipes: the game embeds their render, tool/sfx.zig renders them
@@ -862,7 +886,8 @@ fn game_steps(b: *std.Build, game: *std.Build.Module, library: ?*std.Build.Modul
         }).step);
     }
 
-    const run_exe = b.addSystemCommand(&.{"./" ++ name});
+    const windows = game.resolved_target.?.result.os.tag == .windows;
+    const run_exe = b.addSystemCommand(&.{if (windows) ".\\" ++ name ++ ".exe" else "./" ++ name});
     run_exe.setCwd(b.path("."));
     run_exe.addPassthruArgs();
     run_exe.step.dependOn(b.getInstallStep());

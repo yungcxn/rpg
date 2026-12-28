@@ -1,6 +1,7 @@
 //! golden frames against their image and render input: check, bless, capture, replay, shots
 
 const std = @import("std");
+const builtin = @import("builtin");
 const png = @import("png");
 const capture = @import("engine:dev/capture.zig");
 const draw = @import("engine:draw.zig");
@@ -175,7 +176,7 @@ fn image_check(
 
     try cwd.createDirPath(io, out_dir);
     const stem = try std.fmt.allocPrint(arena, out_dir ++ "/{d}-{s}", .{
-        std.os.linux.getpid(), name,
+        process_id(), name,
     });
     const got_path = try std.fmt.allocPrint(arena, "{s}-got.png", .{stem});
     try write_png(io, got_path, pixels);
@@ -191,6 +192,11 @@ fn image_check(
     return try std.fmt.allocPrint(arena, "changed={d} max_delta={d} got={s} diff={s}", .{
         result.changed, result.max_delta, got_path, diff_path,
     });
+}
+
+fn process_id() u32 {
+    if (builtin.os.tag == .windows) return std.os.windows.GetCurrentProcessId();
+    return @intCast(std.os.linux.getpid());
 }
 
 // every capture rendered again and held against its image: the reply line
@@ -235,7 +241,7 @@ fn replay_all(
     if (failed == 0) return std.fmt.allocPrint(arena, "ok replay {d} frames", .{names.items.len});
     return std.fmt.allocPrint(arena, "fail replay {d} of {d}{s} (got, diff: " ++
         out_dir ++ "/{d}-<name>-*.png)", .{
-        failed, names.items.len, fails.written(), std.os.linux.getpid(),
+        failed, names.items.len, fails.written(), process_id(),
     });
 }
 

@@ -1,20 +1,26 @@
 //! control socket for scripted play: one client, polled once per frame, a reply line per command
 
 const std = @import("std");
+const builtin = @import("builtin");
 const c = std.c;
 
 const Ctl = @This();
 
 pub const max_line = 256;
 
-listener: c.fd_t,
-client: c.fd_t = -1,
+// windows has no dev mode: the release still names Ctl, every socket call is compiled out
+const windows = builtin.os.tag == .windows;
+const Fd = if (windows) i32 else c.fd_t;
+
+listener: Fd,
+client: Fd = -1,
 path: [:0]const u8,
 in: [1024]u8 = undefined,
 in_len: usize = 0,
 line: [max_line]u8 = undefined,
 
 pub fn init(path: [:0]const u8) error{ PathTooLong, SocketFailed }!Ctl {
+    if (windows) return error.SocketFailed;
     var addr: c.sockaddr.un = .{ .family = c.AF.UNIX, .path = @splat(0) };
     if (path.len >= addr.path.len) return error.PathTooLong;
     @memcpy(addr.path[0..path.len], path);
@@ -29,6 +35,7 @@ pub fn init(path: [:0]const u8) error{ PathTooLong, SocketFailed }!Ctl {
 }
 
 pub fn deinit(self: *Ctl) void {
+    if (windows) return;
     self.drop_client();
     _ = c.close(self.listener);
     _ = c.unlink(self.path);
@@ -36,6 +43,7 @@ pub fn deinit(self: *Ctl) void {
 
 // the next complete command line without its newline, or null if none is pending
 pub fn next(self: *Ctl) ?[]const u8 {
+    if (windows) return null;
     if (self.client < 0) {
         const client = c.accept4(self.listener, null, null, c.SOCK.NONBLOCK | c.SOCK.CLOEXEC);
         if (client < 0) return null;
@@ -60,6 +68,7 @@ pub fn next(self: *Ctl) ?[]const u8 {
 }
 
 pub fn reply(self: *Ctl, text: []const u8) void {
+    if (windows) return;
     if (self.client < 0) return;
     for ([_][]const u8{ text, "\n" }) |part| {
         var sent: usize = 0;
@@ -84,6 +93,7 @@ fn take_line(self: *Ctl) ?[]const u8 {
 }
 
 fn drop_client(self: *Ctl) void {
+    if (windows) return;
     if (self.client >= 0) _ = c.close(self.client);
     self.client = -1;
     self.in_len = 0;

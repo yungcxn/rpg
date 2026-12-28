@@ -29,8 +29,10 @@ pub fn walk(b: *std.Build) []const File {
         b.dependOnFileContents(b.path(path));
         const code = dir.readFileAlloc(io, entry.path, b.allocator, .unlimited) catch |err|
             std.debug.panic("{s}{s}: {t}", .{ root, entry.path, err });
-        files.append(b.allocator, .{ .path = b.dupe(entry.path), .code = code }) catch
-            @panic("OOM");
+        // imports name files with '/', the walker yields the os separator
+        const below = b.dupe(entry.path);
+        std.mem.replaceScalar(u8, @constCast(below), '\\', '/');
+        files.append(b.allocator, .{ .path = below, .code = code }) catch @panic("OOM");
     }
     std.mem.sort(File, files.items, {}, struct {
         fn less(_: void, x: File, y: File) bool {

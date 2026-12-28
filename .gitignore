@@ -6,6 +6,9 @@ zig-out/
 /rpg
 # the game library a dev build installs beside ./rpg (hot reload)
 /librpg.so
+# windows builds
+/rpg.exe
+/rpg.pdb
 *.o
 # core dumps (kernel.core_pattern core, with or without the pid)
 /core

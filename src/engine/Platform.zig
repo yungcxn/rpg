@@ -1,6 +1,7 @@
 //! the os side of the game: the window, its keys and pad, and the clock (glfw); the renderer draws
 
 const std = @import("std");
+const builtin = @import("builtin");
 const c = @import("c_vk_glfw");
 const engine_input = @import("engine:input.zig");
 
@@ -89,6 +90,7 @@ fn hidden(self: *Platform) bool {
 }
 
 fn unmapped_x11(window: *c.GLFWwindow) bool {
+    if (builtin.os.tag != .linux) return false;
     if (c.glfwGetPlatform() != c.GLFW_PLATFORM_X11) return false;
     var attributes: c.XWindowAttributes = undefined;
     const display = c.glfwGetX11Display();

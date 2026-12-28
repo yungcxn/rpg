@@ -469,7 +469,9 @@ fn shoot(
         error.FileNotFound => {},
         else => return err,
     };
-    try std.posix.setrlimit(.CORE, .{ .cur = 0, .max = 0 });
+    if (@import("builtin").os.tag != .windows) {
+        try std.posix.setrlimit(.CORE, .{ .cur = 0, .max = 0 });
+    }
     var environ = try init.environ_map.clone(gpa);
     try environ.put("MOZ_CRASHREPORTER_DISABLE", "1");
     const ran = try std.process.run(gpa, init.io, .{

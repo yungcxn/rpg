@@ -40,6 +40,7 @@ const madv_populate_read = 22;
 // a page's first touch faults: a path first run late (a rare move, a new mob) would fault in its
 // code mid frame, so the image holding `code` (the exe, the game library) is mapped in at load
 fn prefault_image(code: usize) void {
+    if (@import("builtin").os.tag != .linux) return;
     std.posix.dl_iterate_phdr(code, error{Done}, prefault_if_holding) catch {};
 }
 
