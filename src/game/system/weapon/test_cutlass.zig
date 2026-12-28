@@ -39,7 +39,7 @@ pub fn duelist(level: u2, dir: Dir) Game {
     game.mobs.n = 0;
     game.player.form = .pirate;
     game.player.hats.set = .feather;
-    game.skilltree.hats.set(.feather, level);
+    game.skilltree.set_blade_level(.cutlass, level);
     game.player.hats.levels.set(.feather, level);
     game.player.gain = level - 1;
     game.player.dir = dir;
@@ -674,7 +674,7 @@ test "cutlass: his time over and the change of hats wait for the blade, in every
     for ([_]bool{ false, true }) |time| for ([_]u32{ 11, 20, 40, 50, 62, 75, 82 }) |at| {
         for ([_]flip.Side{ .bones, .skull }) |side| {
             var game = duelist(3, .right);
-            game.skilltree.hats.set(.navy, 1);
+            game.skilltree.set_blade_level(.anchor, 1);
             stands(&game, test_util.big, 2, .{ .{ 60, 0 }, .{ -80, 0 } });
             marks_all(&game);
             try thrown(&game, side);

@@ -616,6 +616,46 @@ pub const strings: Strings = .{
             .name = "Pack 3 of 3",
             .about = "Seven wolves, a tighter ring, fewer bites kill.",
         },
+        .flag_2 = .{
+            .name = "The Colours 2 of 3",
+            .about = "One more blow, two stages, and boarders rise.",
+        },
+        .flag_3 = .{
+            .name = "The Colours 3 of 3",
+            .about = "The last blow, three stages, and officers rise.",
+        },
+        .gun_2 = .{
+            .name = "Load and Ram 2 of 3",
+            .about = "Room for two loads, and a wider leap.",
+        },
+        .gun_3 = .{
+            .name = "Load and Ram 3 of 3",
+            .about = "Room for three loads, and the widest leap.",
+        },
+        .anchor_2 = .{
+            .name = "Dropped Anchor 2 of 3",
+            .about = "Two stages, and it is caught again in the air.",
+        },
+        .anchor_3 = .{
+            .name = "Dropped Anchor 3 of 3",
+            .about = "Three stages, and a wave runs on from the blow.",
+        },
+        .cutlass_2 = .{
+            .name = "Paid in Gold 2 of 3",
+            .about = "Meets two in a row, and one behind you.",
+        },
+        .cutlass_3 = .{
+            .name = "Paid in Gold 3 of 3",
+            .about = "Meets three in a row with the longest blade.",
+        },
+        .captain_2 = .{
+            .name = "All Hands 2 of 3",
+            .about = "The ship stays for a second salvo.",
+        },
+        .captain_3 = .{
+            .name = "All Hands 3 of 3",
+            .about = "A third salvo, and a comet for whoever is held.",
+        },
     }),
     .tree_menu = .{
         .branches = .init(.{
@@ -627,6 +667,7 @@ pub const strings: Strings = .{
             .cyborg = "Cyborg",
             .vampire = "Vampire",
             .wolf = "Werewolf",
+            .pirate = "Pirate",
         }),
         .tools = .init(.{
             .overdrive_punch = "Overdrive punch",

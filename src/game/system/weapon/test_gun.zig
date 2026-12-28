@@ -34,7 +34,7 @@ pub fn gunner(level: u2) Game {
     game.mobs.n = 0;
     game.player.form = .pirate;
     game.player.hats.set = .bicorn;
-    game.skilltree.hats.set(.bicorn, level);
+    game.skilltree.set_blade_level(.gun, level);
     game.player.hats.levels.set(.bicorn, level);
     game.player.gain = level - 1;
     game.player.dir = .right;

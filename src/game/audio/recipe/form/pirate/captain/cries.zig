@@ -15,6 +15,9 @@ pub const mouth = struct {
     pub const i: Mouth = .{ 0.41, 1.15, 3.02, 1.57, 0.65, 0.31, 0.60, 1.82 };
     pub const e: Mouth = .{ 0.41, 0.60, 1.06, 1.13, 0.93, 0.87, 1.38, 2.15 };
     const r: Mouth = .{ 2.73, 0.46, 0.90, 2.33, 0.51, 1.16, 2.72, 0.53 };
+    const l: Mouth = .{ 2.51, 1.46, 0.57, 0.68, 1.44, 1.84, 0.75, 0.42 };
+    const f: Mouth = .{ 0.60, 0.50, 0.50, 0.70, 1.30, 2.40, 1.60, 0.09 };
+    const d: Mouth = .{ 0.60, 0.80, 1.10, 1.30, 1.30, 1.10, 0.05, 1.00 };
 };
 
 /// neither open nor shut: where every mouth of a man with an accent leans to
@@ -27,6 +30,8 @@ pub const Phone = struct {
     voiced: f32 = 1,
     // air through the folds
     air: f32 = 0.12,
+    // air that hisses at the teeth
+    hiss: f32 = 0,
     // the tongue's tip beats against the palate
     roll: f32 = 0,
     loud: f32 = 1,
@@ -123,6 +128,40 @@ pub const hah: Cry = .{
         .{ .mouth = plain_mouth, .ms = 40, .air = 0.6, .loud = 0.4 },
     },
     .pitch = &.{ .{ 0, 0.95 }, .{ 0.4, 1.06 }, .{ 1, 0.62 } },
+};
+/// under the breath, no word to be made out
+pub const mutter: Cry = .{
+    .phones = &.{
+        .{ .mouth = plain_mouth, .ms = 90, .loud = 0.8 },
+        .{ .mouth = mouth.d, .ms = 34, .loud = 0.2 },
+        .{ .mouth = mouth.e, .ms = 80 },
+        .{ .mouth = mouth.r, .ms = 90, .loud = 0.7 },
+        .{ .mouth = mouth.f, .ms = 40, .voiced = 0.4, .hiss = 0.25, .loud = 0.3 },
+        .{ .mouth = mouth.o, .ms = 110, .loud = 0.9 },
+        .{ .mouth = mouth.l, .ms = 60, .loud = 0.5 },
+        .{ .mouth = plain_mouth, .ms = 90, .loud = 0.6 },
+    },
+    .pitch = &.{ .{ 0, 1.0 }, .{ 0.2, 1.12 }, .{ 0.45, 0.94 }, .{ 0.62, 1.05 }, .{ 1, 0.76 } },
+};
+/// the long vowel of a drowned man: it opens, and shuts again
+pub const moan: Cry = .{
+    .phones = &.{
+        .{ .mouth = mouth.u, .ms = 160, .loud = 0.4 },
+        .{ .mouth = mouth.o, .ms = 150, .loud = 0.8 },
+        .{ .mouth = mouth.a, .ms = 190 },
+        .{ .mouth = mouth.o, .ms = 110, .loud = 0.6 },
+    },
+    .pitch = &.{ .{ 0, 0.7 }, .{ 0.45, 1.0 }, .{ 0.7, 1.3 }, .{ 1, 0.7 } },
+};
+pub const heave: Cry = .{
+    .phones = &.{
+        // breath drawn in before it
+        .{ .mouth = plain_mouth, .ms = 45, .voiced = 0, .air = 0.75 },
+        .{ .mouth = mouth.e, .ms = 40 },
+        .{ .mouth = mouth.i, .ms = 170 },
+        .{ .mouth = mouth.f, .ms = 60, .voiced = 0.7, .hiss = 0.3, .loud = 0.5 },
+    },
+    .pitch = &.{ .{ 0, 0.8 }, .{ 0.3, 0.98 }, .{ 0.62, 1.16 }, .{ 1, 0.74 } },
 };
 
 test "a cry goes through its sounds in turn, its pitch through its points" {

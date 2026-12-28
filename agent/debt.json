@@ -38,8 +38,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-28 02:43",
-      "secs": 100.646376093,
+      "at": "2026-12-28 13:00",
+      "secs": 101.317662005,
       "budget": 30,
       "cmd": "zig run agent/tool/decl.zig",
       "note": ""
@@ -112,31 +112,38 @@
       "note": "clear it at a commit when no build runs, instead of when no session is open"
     },
     {
-      "at": "2026-12-28 02:29",
-      "secs": 443.83,
+      "at": "2026-12-28 12:29",
+      "secs": 128.891,
       "budget": 90,
       "cmd": "zig build test",
       "note": ""
     },
     {
-      "at": "2026-12-28 02:41",
-      "secs": 732.901116432,
+      "at": "2026-12-28 12:59",
+      "secs": 742.602127451,
       "budget": 90,
       "cmd": "zig build install test",
       "note": ""
     },
     {
-      "at": "2026-12-28 02:41",
-      "secs": 93.133989911,
+      "at": "2026-12-28 12:59",
+      "secs": 98.615791367,
       "budget": 60,
       "cmd": "zig run agent/tool/release.zig",
       "note": ""
     },
     {
-      "at": "2026-12-28 02:41",
-      "secs": 182.611293061,
+      "at": "2026-12-28 12:59",
+      "secs": 190.293257283,
       "budget": 90,
       "cmd": "zig run agent/tool/hot.zig",
+      "note": ""
+    },
+    {
+      "at": "2026-12-28 11:46",
+      "secs": 200.15,
+      "budget": 90,
+      "cmd": "zig build",
       "note": ""
     }
   ]

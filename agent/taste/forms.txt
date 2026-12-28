@@ -272,6 +272,9 @@ the pirate's fifth page (2026-12-24, 1 the men by level, 2 six flag skins, 3 the
   salvo on water, 6 passive): "1A, 2C but not so often, 2 coins maybe in 10s randomly distributed,
   3B, 4B as through water walking is not yet planned, 5 i dont get whats that for, no passive for
   now" (goes under, dead weight, only the hat, they stand aside)
+2026-12-28 mixed the hedge's page (page pirate-hedge, 1 its sound: a dry bones, b the drowned below,
+  c under sail; 2 the sideways hedge): "1B). 2 is not needed and can be cut for now" (not the
+  session's pick)
 
 the dragon (2026-12-24):
 2026-12-24 wish his levels, before his weapons: "include a more original level scaling which means

@@ -44,7 +44,7 @@ pub fn captain_of(level: u2, dir: Dir) Game {
     game.player.form = .pirate;
     game.player.hats.set = .scarf;
     game.player.hats.levels.set(.scarf, level);
-    game.skilltree.hats.set(.scarf, level);
+    game.skilltree.set_blade_level(.captain, level);
     game.player.gain = level - 1;
     game.player.dir = dir;
     test_util.feet_at(&game, test_wheel.open_ground(&game));

@@ -2,7 +2,7 @@
 
 const std = @import("std");
 
-pub const Branch = enum(u4) { blade, body, signal, hands, forms, cyborg, vampire, wolf };
+pub const Branch = enum(u4) { blade, body, signal, hands, forms, cyborg, vampire, wolf, pirate };
 
 pub const Tool = enum(u3) {
     overdrive_punch,
@@ -13,7 +13,7 @@ pub const Tool = enum(u3) {
     blood_forge,
 };
 
-pub const Track = enum(u5) {
+pub const Track = enum(u6) {
     chassis,
     saber,
     buster,
@@ -42,6 +42,11 @@ pub const Track = enum(u5) {
     coat,
     eyes,
     drain,
+    flag,
+    gun,
+    anchor,
+    cutlass,
+    captain,
 };
 
 /// the track of the body that carries a weapon's levels: none of them is above the body's own
@@ -53,6 +58,8 @@ pub fn body_of(track: Track) ?Track {
         .drain, .swarm, .vein, .shadow, .forge => .coat,
         .claws, .night, .jaw, .tree, .bone, .howl, .ring => .scariness,
         .chassis, .coat, .scariness, .eyes => null,
+        // his body has no levels
+        .flag, .gun, .anchor, .cutlass, .captain => null,
     };
 }
 
@@ -167,6 +174,16 @@ pub const Id = enum(u8) {
     howl_3,
     ring_2,
     ring_3,
+    flag_2,
+    flag_3,
+    gun_2,
+    gun_3,
+    anchor_2,
+    anchor_3,
+    cutlass_2,
+    cutlass_3,
+    captain_2,
+    captain_3,
 };
 
 pub const Info = struct {
@@ -207,6 +224,11 @@ pub const base_level = std.enums.EnumArray(Track, u3).init(.{
     .coat = 1,
     .eyes = 0,
     .drain = 1,
+    .flag = 1,
+    .gun = 1,
+    .anchor = 1,
+    .cutlass = 1,
+    .captain = 1,
 });
 
 // a weapon's twig (Skilltree.zig twigs): <weapon>_rule (blade level 2) off the root, then
@@ -320,6 +342,19 @@ pub const table = blk: {
         const track, const ids = weapon;
         by_node.set(ids[0], level(track, 2, .wolf, null, 1, .found));
         by_node.set(ids[1], level(track, 3, .wolf, ids[0], 3, .found));
+    }
+
+    const hats = [_]struct { Track, [2]Id }{
+        .{ .flag, .{ .flag_2, .flag_3 } },
+        .{ .gun, .{ .gun_2, .gun_3 } },
+        .{ .anchor, .{ .anchor_2, .anchor_3 } },
+        .{ .cutlass, .{ .cutlass_2, .cutlass_3 } },
+        .{ .captain, .{ .captain_2, .captain_3 } },
+    };
+    for (hats) |weapon| {
+        const track, const ids = weapon;
+        by_node.set(ids[0], level(track, 2, .pirate, null, 1, .none));
+        by_node.set(ids[1], level(track, 3, .pirate, ids[0], 3, .none));
     }
     break :blk by_node;
 };

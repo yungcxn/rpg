@@ -67,9 +67,9 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
 const sign_px = art.Grid.tile_px;
 const Sign = [sign_px * sign_px]u8;
 
-fn sign_of(sheet: png.Rgba, arm: usize) !Sign {
+fn sign_of(sheet: png.Rgba, nth: usize) !Sign {
     var sign: Sign = undefined;
-    const left = menu_atlas.sign_column(arm) * sign_px;
+    const left = menu_atlas.sign_column(nth) * sign_px;
     for (&sign, 0..) |*color, i| {
         const y = menu_atlas.sign_row * sign_px + i / sign_px;
         color.* = try image.palette.index_of(sheet.at(left + i % sign_px, y));
@@ -77,16 +77,16 @@ fn sign_of(sheet: png.Rgba, arm: usize) !Sign {
     return sign;
 }
 
-// the arms' signs on their cords, each by its highest px: `sign_<arm>` marks the cord's end
+// the signs on their cords, each by its highest px: `sign_<weapon>` marks the cord's end
 fn with_signs(ctx: *Ctx, px: []const u8, shot: Shot) ![]const u8 {
     const out = try ctx.arena.dupe(u8, px);
     const sheet = try ctx.read_sheet();
     var hung: usize = 0;
-    for (menu_atlas.arm_signs, 0..) |name, arm| for (shot.marks[0]) |mark| {
+    for (menu_atlas.signs, 0..) |name, nth| for (shot.marks[0]) |mark| {
         if (!std.mem.startsWith(u8, mark.key, "sign_")) continue;
         if (!std.mem.eql(u8, mark.key["sign_".len..], name)) continue;
         hung += 1;
-        const sign = try sign_of(sheet, arm);
+        const sign = try sign_of(sheet, nth);
         const highest = std.mem.findNone(u8, &sign, &.{0}) orelse return error.SignEmpty;
         const left = @as(usize, @intFromFloat(@round(mark.x))) - highest % sign_px;
         const top = @as(usize, @intFromFloat(@round(mark.y))) - highest / sign_px;
@@ -94,7 +94,7 @@ fn with_signs(ctx: *Ctx, px: []const u8, shot: Shot) ![]const u8 {
             if (color != 0) out[(top + i / sign_px) * shot.w + left + i % sign_px] = color;
         }
     };
-    if (hung != menu_atlas.arm_signs.len) return error.SignMissing;
+    if (hung != menu_atlas.signs.len) return error.SignMissing;
     return out;
 }
 
@@ -113,7 +113,7 @@ pub const commands = [_]PxCommand{
         .args = "<tree.tri> [atlas.png]",
         .help =
         \\render the skill tree (tree_menu.py) over its sky into the menu atlas rows 0..720,
-        \\the cyborg's arms' signs from the sheet on it
+        \\the cyborg's and the pirate's signs from the sheet on it
         ,
         .run = command,
     },

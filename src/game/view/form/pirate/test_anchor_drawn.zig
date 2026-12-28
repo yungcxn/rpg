@@ -34,7 +34,7 @@ pub fn sailor(level: u2, dir: Dir) Game {
     game.player.form = .pirate;
     game.player.hats.set = .navy;
     game.player.hats.levels.set(.navy, level);
-    game.skilltree.hats.set(.navy, level);
+    game.skilltree.set_blade_level(.anchor, level);
     game.player.dir = dir;
     test_util.feet_at(&game, test_wheel.open_ground(&game));
     game.step(.empty);

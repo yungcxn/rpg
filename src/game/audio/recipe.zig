@@ -632,6 +632,7 @@ const worded = .{
     @import("recipe/form/pirate/cutlass.zig"),
     @import("recipe/form/pirate/ship.zig"),
     @import("recipe/form/pirate/captain.zig"),
+    @import("recipe/form/pirate/hedge.zig"),
     @import("recipe/form/pirate/himself.zig"),
     @import("recipe/form/pirate/sea_hole.zig"),
 };
@@ -750,6 +751,7 @@ pub const widths = blk: {
 test {
     _ = @import("recipe/form/pirate/captain.zig");
     _ = @import("recipe/form/pirate/cutlass.zig");
+    _ = @import("recipe/form/pirate/hedge.zig");
     _ = @import("recipe/form/pirate/himself.zig");
     _ = @import("recipe/form/pirate/sea_hole.zig");
     _ = @import("recipe/form/pirate/ship.zig");

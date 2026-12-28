@@ -4,21 +4,38 @@ const signal = @import("engine:audio/made/signal.zig");
 const Maker = @import("engine:audio/made/machine/Maker.zig");
 const Rng = @import("engine:Rng.zig");
 
+const Make = fn (Maker.Ask, *Rng) Maker.Error!signal.Samples;
+
 /// a sound of his change, "morph.<name>": its name is part of its chance
-pub fn named(
+pub fn named(comptime name: []const u8, comptime make: Make) Maker {
+    return drawn("morph.", 31, name, make);
+}
+
+/// a sound of the hedge of dead arms, "gate.<name>"
+pub fn of_hedge(comptime name: []const u8, comptime make: Make) Maker {
+    return drawn("gate.", 47, name, make);
+}
+
+fn drawn(
+    comptime kit: []const u8,
+    comptime salt: u32,
     comptime name: []const u8,
-    comptime make: fn (Maker.Ask, *Rng) Maker.Error!signal.Samples,
+    comptime make: Make,
 ) Maker {
     const own = struct {
         fn made(ask: Maker.Ask) Maker.Error!signal.Samples {
             var seed = ask.seed +% @as(u32, @truncate(ask.take)) *% 7919;
             for (name) |letter| seed = seed *% 31 +% letter;
-            var rng: Rng = .init(seed *% 2654435761 +% 31);
+            var rng: Rng = .init(seed *% 2654435761 +% salt);
             for (0..4) |_| _ = rng.next();
-            return rested(try make(ask, &rng), 0.0003, 0.012);
+            const out = try make(ask, &rng);
+            if (ask.seconds == 0) return rested(out, 0.0003, 0.012);
+            signal.no_offset(out);
+            signal.level(out, 0.9);
+            return out;
         }
     };
-    return .{ .name = "morph." ++ name, .make = own.made };
+    return .{ .name = kit ++ name, .make = own.made };
 }
 
 /// a sound of his ways, his dash and what falls out of his coat

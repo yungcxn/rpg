@@ -108,35 +108,37 @@ fn leather(ask: Ask, rng: *Rng) Error!Samples {
     }, &.{ .{ 0, 0.2 }, .{ long * 0.3, 1 }, .{ long * 0.7, 0.6 }, .{ long, 0 } });
 }
 
-/// a man draws breath and it is cut
-/// numbers: men, 1 | ms
+/// men draw breath and it is cut
+/// numbers: men | ms
 fn gasp(ask: Ask, name_seed: u32) Error!Samples {
     const seconds = ask.number(1, 300) / 1000;
     const seed = sailors.by_numbers(ask, name_seed);
     const out = try signal.silence(ask.gpa, seconds);
     var rng: Rng = .init(seed *% 2654435761 +% 7);
     for (0..5) |_| _ = rng.next();
-    const long = seconds * (0.72 + 0.28 * signal.chance(&rng)) * 1000;
-    const man: Man = .{
-        .length = 0.15 + 0.045 * signal.chance(&rng),
-        .hz = 210 * (1 + 0.5 * signal.white(&rng)),
-        .whisper = 0.86,
-        .rasp = 0.7,
-        .effort = 0.4,
-        .wet = 0.25,
-        .seed = seed,
-    };
-    const said = try man.shouts(ask.gpa, .{
-        .phones = &.{
-            .{ .mouth = cries.mouth.u, .ms = long * 0.35, .loud = 0.12, .air = 0.6 },
-            .{ .mouth = cries.mouth.o, .ms = long * 0.25, .loud = 0.3, .air = 0.8 },
-            .{ .mouth = cries.mouth.e, .ms = long * 0.25, .loud = 0.65, .air = 1 },
-            .{ .mouth = cries.mouth.i, .ms = long * 0.15, .air = 1.2 },
-        },
-        .pitch = &.{ .{ 0, 0.8 }, .{ 1, 1.7 } },
-    });
-    const heard = said[0..@min(said.len, signal.samples_in(long / 1000))];
-    signal.add(out, heard, seconds - long / 1000, 0.6);
+    for (0..ship_maker.count_of(ask.number(0, 1))) |k| {
+        const long = seconds * (0.72 + 0.28 * signal.chance(&rng)) * 1000;
+        const man: Man = .{
+            .length = 0.15 + 0.045 * signal.chance(&rng),
+            .hz = 210 * (1 + 0.5 * signal.white(&rng)),
+            .whisper = 0.86,
+            .rasp = 0.7,
+            .effort = 0.4,
+            .wet = 0.25,
+            .seed = seed +% @as(u32, @intCast(k)) *% 907,
+        };
+        const said = try man.shouts(ask.gpa, .{
+            .phones = &.{
+                .{ .mouth = cries.mouth.u, .ms = long * 0.35, .loud = 0.12, .air = 0.6 },
+                .{ .mouth = cries.mouth.o, .ms = long * 0.25, .loud = 0.3, .air = 0.8 },
+                .{ .mouth = cries.mouth.e, .ms = long * 0.25, .loud = 0.65, .air = 1 },
+                .{ .mouth = cries.mouth.i, .ms = long * 0.15, .air = 1.2 },
+            },
+            .pitch = &.{ .{ 0, 0.8 }, .{ 1, 1.7 } },
+        });
+        const heard = said[0..@min(said.len, signal.samples_in(long / 1000))];
+        signal.add(out, heard, seconds - long / 1000, 0.6);
+    }
     signal.level(out, 0.95);
     signal.ends(out, 0.01, 0.006);
     return out;
@@ -148,5 +150,6 @@ test "lungs, a cough, a gasp and wet leather sound, start and end at rest" {
         .{ "morph.cough", &.{ 205, 0.16, 1, 0.5 } },
         .{ "morph.leather", &.{ 0.13, 420, 60 } },
         .{ "ship.gasp", &.{ 1, 95 } },
+        .{ "ship.gasp", &.{ 7, 75 } },
     });
 }

@@ -260,4 +260,4 @@ plans (unbuilt work, cut as it ships): mobs, forms, form-cyborg form-wolf form-f
 form-dragon form-alien form-spider form-zombie form-horse form-pirate form-king
 form-nightmare (the ideas per morph), weapons, player-levels, combat, world, ui, sound, ideas,
 perf (the full scan and refactor), tooling,
-preview-tooling.
+preview-tooling, build-test (gate and build time, after the pirate).

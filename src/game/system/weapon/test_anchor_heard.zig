@@ -33,7 +33,7 @@ fn sailor(level: u2) Game {
     game.mobs.n = 0;
     game.player.form = .pirate;
     game.player.hats.set = .navy;
-    game.skilltree.hats.set(.navy, level);
+    game.skilltree.set_blade_level(.anchor, level);
     game.player.hats.levels.set(.navy, level);
     game.player.gain = level - 1;
     game.player.dir = .right;

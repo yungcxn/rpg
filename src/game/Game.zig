@@ -54,6 +54,8 @@ const SystemFormWolfChange = @import("system/form/wolf/Change.zig");
 const CyborgChange = @import("system/form/cyborg/Change.zig");
 const Silver = @import("system/form/pirate/Silver.zig");
 const Under = @import("system/form/pirate/Under.zig");
+const Hedge = @import("system/form/pirate/Hedge.zig");
+const isle = @import("overworld/things/isle.zig");
 const Exhaust = @import("system/form/cyborg/Exhaust.zig");
 const Word = @import("system/form/wolf/Word.zig");
 const Lurch = @import("system/form/zombie/Lurch.zig");
@@ -168,6 +170,7 @@ rise: Rise = .{},
 change: SystemFormWolfChange = .{},
 cyborg_change: CyborgChange = .{},
 under: Under = .{},
+hedge: Hedge = .{},
 silver: Silver = .{},
 exhaust: Exhaust = .{},
 word: Word = .{},
@@ -320,6 +323,7 @@ pub fn respawn(self: *Game) void {
     self.change.reset();
     self.cyborg_change.reset();
     self.under.reset();
+    self.hedge.reset(self.make_scene());
     self.silver.reset();
     self.exhaust.reset();
     self.lurch.reset();
@@ -340,10 +344,12 @@ const unplayed: Game = .{
     .vitals = .{ .health = 0, .stamina = 0, .mana = 0 },
 };
 
-// the tiles the map's objects stand on, solid until one is carried off
+// the tiles the map's objects stand on, solid until one is carried off, and the hedge's, until it
+// parts
 const under_objects: world_grid.Tiles.Solid = blk: {
     var solid: world_grid.Tiles.Solid = .empty;
     for (game_overworld.built.obj_pos) |pos| solid.set(game_overworld.tile_index(pos));
+    isle.way.close(&solid, true);
     break :blk solid;
 };
 
@@ -421,6 +427,7 @@ fn step_tick(self: *Game, actions: input_control.Actions) void {
     self.step_weapons();
     arch.follow(&self.player, &self.solid);
     self.step_mobs();
+    self.hedge.step(self.make_scene());
     const crowns = self.step_body(stride);
     self.player.camera_lag.follow(self.player.pos - self.player.prev_pos);
     self.step_ambience(crowns);
@@ -590,7 +597,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     self.player.gain = self.skilltree.blade_gain(self.player.fighter());
     self.player.arms.levels = system_form_cyborg.levels(&self.skilltree);
     self.player.sets.levels = self.skilltree.vampire_sets();
-    self.player.hats.levels = self.skilltree.hats;
+    self.player.hats.levels = self.skilltree.hat_levels();
     self.player.beast.held.levels = self.skilltree.beast_levels();
     self.player.alien.held.levels = self.skilltree.alien;
     self.player.zombie.held.levels = self.skilltree.zombie_levels();

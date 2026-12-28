@@ -397,7 +397,7 @@ test "at rest the cloth hangs on his pole and sheds, in the swap it is gone" {
         var game = Game.init_plain();
         game.mobs.n = 0;
         game.player.form = .pirate;
-        game.skilltree.hats.set(.tricorn, @intCast(level));
+        game.skilltree.set_blade_level(.flag, @intCast(level));
         const colours = &game.runs.flag.colours;
         for (0..200) |_| game.step(.empty);
         try t.expect(colours.cloth.hung and colours.cloth.time > 90);

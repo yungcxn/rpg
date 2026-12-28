@@ -5,6 +5,7 @@ const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
 const arm_band = @import("../../art/form/cyborg/arm_band.zig");
+const fight_form_pirate = @import("../../fight/form/pirate.zig");
 const pirate_pack = @import("../../art/form/pirate/pack.zig");
 const fight_form_wolf = @import("../../fight/form/wolf.zig");
 const test_util = @import("../test_util.zig");
@@ -71,7 +72,7 @@ test "time over in a hold: every weapon of every form lets go, then he is a man 
             errdefer std.debug.print("{t} {t}\n", .{ hat, press });
             var game = stands(.pirate);
             game.player.hats.set = hat;
-            game.skilltree.hats.set(hat, top);
+            game.skilltree.set_blade_level(fight_form_pirate.weapon_of(hat), top);
             const seen = try held_out(&game, press, late);
             try t.expectEqual(seen.held, seen.over);
             held += @intFromBool(seen.held);

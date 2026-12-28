@@ -36,7 +36,7 @@ pub fn captain(level: u2, dir: Dir) Game {
     game.mobs.n = 0;
     game.player.form = .pirate;
     game.player.hats.set = .scarf;
-    game.skilltree.hats.set(.scarf, level);
+    game.skilltree.set_blade_level(.captain, level);
     game.player.hats.levels.set(.scarf, level);
     game.player.gain = level - 1;
     game.player.dir = dir;

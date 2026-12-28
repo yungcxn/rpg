@@ -47,6 +47,20 @@ pike_thrust right 0 ticks 12 hand 24,48 0 off 34,47 - head 30,42
 pike_thrust right 1 ticks 2 hand 33,48 0 off 39,47 - head 33,43
 pike_thrust right 2 ticks 10 hand 41,47 0 off 43,47 - head 36,44 hit light
 pike_thrust right 3 ticks 12 hand 30,48 -8 off 39,47 - head 32,42
+pike_hail right 0 ticks 2 hand 41,46 0 off 40,53 - head 35,43
+pike_hail right 1 ticks 2 hand 41,46 0 off 40,53 - head 34,43
+pike_hail right 2 ticks 2 hand 40,47 0 off 40,53 - head 34,42
+pike_hail right 3 ticks 2 hand 39,48 0 off - - head 33,41
+pike_hail right 4 ticks 2 hand 38,50 0 off - - head 32,40
+pike_hail right 5 ticks 2 hand 38,50 0 off - - head 31,40
+pike_hail right 6 ticks 2 hand 35,52 0 off 42,45 - head 30,40
+pike_hail right 7 ticks 2 hand 36,49 0 off 41,44 - head 31,40
+pike_hail right 8 ticks 2 hand 36,46 0 off 40,44 - head 31,41
+pike_hail right 9 ticks 2 hand 37,43 0 off 39,43 - head 31,41
+pike_hail right 10 ticks 2 hand 37,42 0 off 38,43 - head 31,41
+pike_hail right 11 ticks 2 hand 37,42 0 off 38,43 - head 31,41
+pike_hail right 12 ticks 2 hand 37,42 0 off 38,43 - head 31,41
+pike_hail right 13 ticks 2 hand 37,42 0 off 38,43 - head 31,41
 skull_out down 0 ticks 2 hand - - off - -
 skull_out down 1 ticks 2 hand - - off - -
 skull_out down 2 ticks 2 hand - - off - -

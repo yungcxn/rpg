@@ -19,7 +19,7 @@ pub const Owned = std.EnumSet(node.Id);
 const base_sheet = @import("art/base/sheet.zig");
 const combat = @import("fight/combat.zig");
 const hp = @import("fight/hp.zig");
-const world_enhancers = 183;
+const world_enhancers = 203;
 pub const pieces_per = 4;
 pub const heart_cap = 8 * hp.heart;
 pub const start_health = 3 * hp.heart;
@@ -35,8 +35,6 @@ owned: Owned = .empty,
 // arms_undrawn: a dev holds the unfinished too
 arms: std.EnumSet(arm_band.Arm) = .full,
 arms_undrawn: bool = false,
-// the pirate's hats, no node of their own yet (pirate-morph)
-hats: fight_form_pirate.Levels = .initFill(1),
 // shortcut: the zombie's, no node of their own yet (zombie-trees)
 zombie: fight_form_zombie.Levels = .initFill(1),
 // the werewolf's weapons, 0 not found yet: how one is found has no item, its level is its nodes'
@@ -87,6 +85,7 @@ pub fn branch_open(self: *const Skilltree, branch: node.Branch) bool {
         .cyborg => .cyborg,
         .vampire => .vampire,
         .wolf => .wolf,
+        .pirate => .pirate,
         .blade, .body, .signal, .hands, .forms => return true,
     };
     return self.owned_forms.contains(form);
@@ -224,7 +223,7 @@ fn blade_level(self: *const Skilltree, class: combat.Weapon) u2 {
     // a set's level is its track's (kb/design/forms.txt levels: a level opens the hold)
     if (weapon_set.id_of(class)) |set| return @max(1, self.set_level(set));
     if (fight_form_cyborg.arm_of(class)) |arm| return @max(1, self.arm_level(arm));
-    if (fight_form_pirate.hat_of(class)) |hat| return @max(1, self.hats.get(hat));
+    if (fight_form_pirate.hat_of(class)) |hat| return self.hat_level(hat);
     if (fight_form_wolf.set_of(class)) |set| return @max(1, self.beast_level(set));
     if (fight_form_alien.set_of(class)) |set| return @max(1, self.alien.get(set));
     if (fight_form_zombie.set_of(class)) |set| return @max(1, self.zombie_level(set));
@@ -374,6 +373,42 @@ fn put_beast_level(self: *Skilltree, set: fight_form_wolf.Set, to: u2) void {
     self.put_track(beast_track(set), to);
 }
 
+/// the pirate's weapons by level: every hat is his with the ring
+pub fn hat_levels(self: *const Skilltree) fight_form_pirate.Levels {
+    var out: fight_form_pirate.Levels = undefined;
+    for (std.enums.values(fight_form_pirate.Hat)) |hat| out.set(hat, self.hat_level(hat));
+    return out;
+}
+
+fn hat_track(hat: fight_form_pirate.Hat) node.Track {
+    return switch (hat) {
+        .tricorn => .flag,
+        .bicorn => .gun,
+        .navy => .anchor,
+        .feather => .cutlass,
+        .scarf => .captain,
+    };
+}
+
+fn hat_level(self: *const Skilltree, hat: fight_form_pirate.Hat) u2 {
+    return @intCast(self.level(hat_track(hat)));
+}
+
+test "the pirate's weapons: their own nodes' level, no body holds them back" {
+    const t = std.testing;
+    for (std.enums.values(fight_form_pirate.Hat)) |hat| {
+        const class = fight_form_pirate.weapon_of(hat);
+        var skilltree: Skilltree = .{};
+        for ([_]u2{ 2, 3, 1 }) |want| {
+            skilltree.set_blade_level(class, want);
+            var levels: fight_form_pirate.Levels = .initFill(1);
+            levels.set(hat, want);
+            try t.expectEqual(levels, skilltree.hat_levels());
+            try t.expectEqual(want - 1, skilltree.blade_gain(class));
+        }
+    }
+}
+
 /// the zombie's weapons by level, none above his body's
 pub fn zombie_levels(self: *const Skilltree) fight_form_zombie.Levels {
     var out: fight_form_zombie.Levels = undefined;
@@ -413,7 +448,7 @@ pub fn blade_gain(self: *const Skilltree, weapon: combat.Weapon) u2 {
 pub fn set_blade_level(self: *Skilltree, class: combat.Weapon, blade: u2) void {
     if (weapon_set.id_of(class)) |set| return self.put_set_level(set, blade);
     if (fight_form_cyborg.arm_of(class)) |arm| return self.put_arm_level(arm, blade);
-    if (fight_form_pirate.hat_of(class)) |hat| return self.hats.set(hat, blade);
+    if (fight_form_pirate.hat_of(class)) |hat| return self.put_track(hat_track(hat), blade);
     if (fight_form_wolf.set_of(class)) |set| return self.put_beast_level(set, blade);
     if (fight_form_alien.set_of(class)) |set| return self.alien.set(set, blade);
     if (fight_form_zombie.set_of(class)) |set| return self.put_zombie_level(set, blade);
@@ -579,7 +614,7 @@ test "no level node of a form is dead: bought, something in the fight moves" {
     for (std.enums.values(node.Id)) |node_id| {
         const about = node.info(node_id);
         switch (about.branch) {
-            .wolf, .vampire, .cyborg => {},
+            .wolf, .vampire, .cyborg, .pirate => {},
             .blade, .body, .signal, .hands, .forms => continue,
         }
         var skilltree: Skilltree = .{ .tools = .full };
@@ -697,8 +732,8 @@ test "the table: blade is a root plus a twig a bag blade, chains are contiguous,
         }
     }
     try t.expectEqual(@as(usize, 25), blade);
-    try t.expectEqual(@as(u32, 183), node.total_cost);
-    try t.expectEqual(@as(usize, 100), std.enums.values(node.Id).len);
+    try t.expectEqual(@as(u32, 203), node.total_cost);
+    try t.expectEqual(@as(usize, 110), std.enums.values(node.Id).len);
 }
 
 test "every node has a spot inside the atlas, on its twig's end" {

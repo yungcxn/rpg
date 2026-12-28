@@ -99,7 +99,8 @@ pub fn step(
         entity_mob.band_padding_px,
     );
     // who hauls the player takes hold again on each of his turns
-    if (scene.grip.* == null) scene.player.grip = null;
+    const kept = if (scene.player.grip) |held| held.kept else false;
+    if (scene.grip.* == null and !kept) scene.player.grip = null;
     var annoy: Annoy = .{ .men = men, .hoods = hoods, .blinds = blinds, .bitten = bitten };
     annoy.gather(scene);
     fight_mob_headless.listen(scene);

@@ -127,9 +127,9 @@ test "the atlas holds every piece where the layout says" {
 
 test "the signs baked into the tree are the ones the hud shows" {
     const t = std.testing;
-    try t.expectEqual(std.enums.values(arm_band.Arm).len, atlas.arm_signs.len);
-    inline for (atlas.arm_signs, 0..) |name, i| {
-        try t.expectEqualStrings(@tagName(@as(arm_band.Arm, @fromBackingInt(i))), name);
+    const arms = std.enums.values(arm_band.Arm);
+    for (arms, atlas.signs[0..arms.len]) |arm, name| try t.expectEqualStrings(@tagName(arm), name);
+    inline for (atlas.signs, 0..) |name, i| {
         const shown: layout.Cell = @bitCast(@field(art_hud.set_sign, name)[0]);
         try t.expectEqual(atlas.sign_column(i), shown.tx);
         try t.expectEqual(atlas.sign_row, shown.ty);

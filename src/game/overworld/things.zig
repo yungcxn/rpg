@@ -19,6 +19,7 @@ const things_mast = @import("things/mast.zig");
 const cable = @import("things/cable.zig");
 const cover = @import("things/cover.zig");
 const garden = @import("things/garden.zig");
+const isle = @import("things/isle.zig");
 const CableCar = @import("things/CableCar.zig");
 
 pub const Error = Site.Error;
@@ -68,6 +69,7 @@ pub fn build(gpa: std.mem.Allocator, land: cliff.Land, out: *Placed) Error!void 
     const crown = try things_mast.lay_all(&site);
     const car = try cable.lay_all(&site);
     try cover.lay_all(&site);
+    try isle.lay_all(&site);
     const grown = try garden.lay_all(&site);
     out.moving = .{
         .car = car,

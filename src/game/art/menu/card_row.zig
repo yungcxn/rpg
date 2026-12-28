@@ -2,7 +2,7 @@
 
 // a leaf: the game's sprites (art/menu/card.zig) and the bake that draws the parts
 // (tool/derive/card.zig) both read it, so one edit moves both
-pub const first_ty = 81;
+pub const first_ty = 84;
 pub const rows = 30;
 
 pub const card_w = 44;

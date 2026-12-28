@@ -620,3 +620,24 @@ step 60
 tap heavy
 step 60
 golden pirate_sea_hole
+# the hedge of dead arms on the isle: it holds a man, then stands aside for the pirate, whose sailor
+# hails him
+fresh
+pause
+weather clear
+clock 12
+tp 872 893
+step 2
+hold up
+step 74
+golden pirate_hedge_holds
+release
+step 200
+form pirate
+weapon flag
+tp 872 893
+step 60
+hold up
+step 122
+golden pirate_hedge_parts
+release

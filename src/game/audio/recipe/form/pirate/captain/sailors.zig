@@ -7,6 +7,7 @@ const Rng = @import("engine:Rng.zig");
 const cries = @import("cries.zig");
 const dice = @import("dice.zig");
 const Man = @import("Man.zig");
+const captain_drowned = @import("drowned.zig");
 const rested = @import("rested.zig");
 const ship_maker = @import("ship_maker.zig");
 
@@ -15,7 +16,8 @@ const Error = Maker.Error;
 const Samples = signal.Samples;
 const skipped = 5;
 
-/// `<cry> <men> <hz> <1 clear, 2 torn> <how slowly> <ms they are apart>`,
+/// `<cry> <men> <hz> <1 clear, 2 torn, 3 dead> <how slowly> <ms they are apart> <hz of what
+/// passes from where they are>`,
 /// `jeer <men> <hz> <how slowly>`
 pub const makers = [_]Maker{
     ship_maker.named("yah", cried(cries.yah)),
@@ -23,6 +25,8 @@ pub const makers = [_]Maker{
     ship_maker.named("raah", cried(cries.raah)),
     ship_maker.named("hah", cried(cries.hah)),
     ship_maker.named("away", cried(cries.away)),
+    ship_maker.named("aye", cried(cries.aye)),
+    ship_maker.named("moan", cried(cries.moan)),
     ship_maker.named("jeer", jeer),
 };
 
@@ -41,17 +45,18 @@ pub fn by_numbers(ask: Ask, name_seed: u32) u32 {
     return seed;
 }
 
-const torn = 2;
+const Manner = enum(u2) { clear = 1, torn, dead };
 
 // a head, a place on deck and a will of its own to each
-fn crowd(ask: Ask, cry: cries.Cry, seed: u32) Error!Samples {
+pub fn crowd(ask: Ask, cry: cries.Cry, seed: u32) Error!Samples {
     const gpa = ask.gpa;
     const men = ship_maker.count_of(ask.number(0, 1));
     const alone = men == 1;
     const hz = ask.number(1, 270);
-    const raw = ask.number(2, torn) == torn;
+    const manner: Manner = @fromBackingInt(@intFromFloat(ask.number(2, 2)));
     const slow = ask.number(3, 1);
     const apart = ask.number(4, 0) / 1000;
+    const far = ask.number(5, 0);
     var rng = dice.rng_of(seed, skipped);
     const heard = try gpa.alloc(Samples, men);
     const starts = try gpa.alloc(f32, men);
@@ -69,24 +74,34 @@ fn crowd(ask: Ask, cry: cries.Cry, seed: u32) Error!Samples {
             apart * 0.35 * signal.chance(&rng);
         const own_slow = if (alone) 1 else 0.82 + 0.44 * signal.chance(&rng);
         const accent = if (alone) 0.05 else 0.34 * signal.chance(&rng);
-        const man: Man = .{
+        var man: Man = .{
             .length = 0.15 + 0.04 * size,
             .hz = hz * own_hz,
             .slow = slow * own_slow,
             .accent = accent,
-            .rasp = if (raw)
-                0.75 + 0.25 * signal.chance(&rng)
-            else
-                0.32 + 0.1 * signal.chance(&rng),
+            .rasp = 0.7,
             .seed = seed +% @as(u32, @intCast(nth)) *% 7907,
         };
+        switch (manner) {
+            .clear => man.rasp = 0.32 + 0.1 * signal.chance(&rng),
+            .torn => man.rasp = 0.75 + 0.25 * signal.chance(&rng),
+            .dead => {
+                man.wet = 0.55 + 0.4 * signal.chance(&rng);
+                man.whisper = 0.2 + 0.4 * signal.chance(&rng);
+            },
+        }
         const said = try man.shouts(gpa, cry);
-        voice.* = try on_deck(gpa, said, signal.chance(&rng), alone);
+        voice.* = try on_deck(gpa, said, .{
+            .behind = signal.chance(&rng),
+            .alone = alone,
+            .far = far,
+        });
         most = @max(most, voice.len + signal.samples_in(start.*));
     }
     const out = try gpa.alloc(f32, most + 4);
     @memset(out, 0);
     for (heard, starts) |voice, start| signal.add(out, voice, start, 1);
+    if (manner == .dead) try captain_drowned.under_water(gpa, out, seed);
     signal.level(out, 0.95);
     return out;
 }
@@ -96,12 +111,15 @@ fn dealt(nth: usize, men: usize, chance: f32) f32 {
     return (ship_maker.float((nth * 5 + 2) % men) + chance) / ship_maker.float(men);
 }
 
+const Stand = struct { behind: f32, alone: bool, far: f32 };
+
 // who stands behind is duller, and the deck gives him back once
-fn on_deck(gpa: std.mem.Allocator, said: Samples, behind: f32, alone: bool) Error!Samples {
+fn on_deck(gpa: std.mem.Allocator, said: Samples, is: Stand) Error!Samples {
+    const behind = is.behind;
     var air: signal.Filter = .{};
-    const top = 7500 - 4500 * behind;
+    const top = if (is.far > 0) is.far * (0.8 + 0.4 * behind) else 7500 - 4500 * behind;
     const planks = signal.samples_in(0.007 + 0.011 * behind);
-    const gain = if (alone) 1 else 1 - 0.55 * behind;
+    const gain = if (is.alone) 1 else 1 - 0.55 * behind;
     const out = try gpa.alloc(f32, said.len + planks);
     @memset(out, 0);
     for (said, 0..) |sample, i| {
@@ -156,6 +174,8 @@ test "his men cry out, one or many, and jeer, each at rest at its ends" {
         .{ "ship.away", &.{ 1, 215, 1, 1 } },
         .{ "ship.arr", &.{ 2, 260, 2, 0.62, 80 } },
         .{ "ship.raah", &.{ 2, 440, 2, 0.42, 35 } },
+        .{ "ship.aye", &.{ 9, 98, 3, 1.1, 35, 1700 } },
+        .{ "ship.moan", &.{ 6, 88, 3, 0.8, 120, 800 } },
         .{ "ship.jeer", &.{ 1, 240, 0.95 } },
     });
 }

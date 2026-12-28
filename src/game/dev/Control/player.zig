@@ -167,7 +167,7 @@ pub fn cmd_weapon(call: Control.Call) ?[]const u8 {
         return "ok";
     }
     if (fight_form_pirate.hat_of(weapon)) |hat| {
-        call.game.player.hats = .{ .set = hat, .levels = call.game.skilltree.hats };
+        call.game.player.hats = .{ .set = hat, .levels = call.game.skilltree.hat_levels() };
         return "ok";
     }
     if (fight_form_wolf.set_of(weapon)) |set| {

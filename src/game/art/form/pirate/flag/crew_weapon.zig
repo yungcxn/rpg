@@ -55,7 +55,7 @@ pub const Man = struct {
         out.blow = switch (man.move) {
             .cut, .low, .thrust, .chop => if (tick < ticks[0]) null else (tick - ticks[0]) / 2,
             .stand, .walk, .rise, .aside, .look, .hands, .upright, .back => null,
-            .guardwalk, .guard => null,
+            .guardwalk, .guard, .hail => null,
         };
         return out;
     }
@@ -111,6 +111,9 @@ pub fn draw(pen: anytype, scratch: *Scratch, man: Man) void {
     if (man.tone > 1 and off[0] != pirate_crew_pack.gone[0]) fist(&px, lit, off);
     const way: i32 = if (man.move == .aside or man.move == .look) -1 else 1;
     eyes(&px, if (lights) burning else lit, head, way, lights);
+
+    // he hails with empty hands
+    if (man.move == .hail) return;
 
     if (man.who == .axe and lights) kindled.crown(burning, scratch, &px, head, man.t);
     const held: steel.Held = .{

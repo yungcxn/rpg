@@ -13,6 +13,7 @@ const view_form_pirate_gun = @import("gun.zig");
 const view_form_pirate_flag = @import("flag.zig");
 const view_form_pirate_anchor = @import("anchor.zig");
 const view_form_pirate_cutlass = @import("cutlass.zig");
+const fight_form_pirate = @import("../../../fight/form/pirate.zig");
 const input_control = @import("../../../input/control.zig");
 const Weave = @import("../../../art/form/pirate/flag/Cloth/Weave.zig");
 const number = @import("../../../art/base/number.zig");
@@ -233,7 +234,7 @@ test "pirate in the sea: no row of what he holds, throws or changes in is under 
             game.player.form = .pirate;
             game.player.hats.set = hat;
             game.player.hats.levels.set(hat, 3);
-            game.skilltree.hats.set(hat, 3);
+            game.skilltree.set_blade_level(fight_form_pirate.weapon_of(hat), 3);
             game.player.gain = 2;
             game.player.dir = .left;
             // water four tiles to each side

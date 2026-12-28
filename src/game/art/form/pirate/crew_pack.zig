@@ -39,6 +39,8 @@ pub const Move = enum {
     guard,
     thrust,
     chop,
+    /// up out of the turf, his hand at his brow, down again: at the hedge of dead arms
+    hail,
 
     /// the frames each man has of it
     pub fn frames(move: Move, man: Man) u8 {
@@ -53,6 +55,7 @@ pub const Move = enum {
             .guard => if (man == .pike) 1 else 0,
             .thrust => if (man == .pike) 4 else 0,
             .chop => if (man == .axe) 5 else 0,
+            .hail => if (man == .pike) 14 else 0,
         };
     }
 };

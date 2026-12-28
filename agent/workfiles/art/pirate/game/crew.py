@@ -59,6 +59,16 @@ def moves_(k):
     if k == 1: q.update(guard=[(4, K('set', 1), -6, '')], thrust=[(12, K('back', 1), 0, ''), (2, K('back', 1).mix(K('out', 1), .5), 0, ''), (10, K('out', 1), 0, 'light'), (12, K('set', 1), -8, '')])
     if k == 2: d = lambda i: K('up', 2).mix(K('down', 2), (i / 3) ** 3); q.update(chop=[(20, K('up', 2), -122, ''), (2, d(1), T.lerp(-122, 30, 1 / 27), ''), (2, d(2), T.lerp(-122, 30, 8 / 27), ''), (16, K('down', 2), 30, 'heavy'), (14, RISING, -60, '')])
     return q
+# the one at the hedge of dead arms (morph_crew.py salutes): up on his knees, his flat hand at the brow, down again; empty hands
+HAIL = 1                                             # the pike's man, his hat and coat
+def hail(l):
+    import morph_crew as M; rest = P(near=(6, -6), feet=F_(4, -4), lean=.04); kneel = P(sink=3, lean=.3, near=(9, -10), far=(8, -3), feet=F_(5, -5)); down = P(near=(5, -14), far=(6, -13), feet=F_(3, -3), sink=1)
+    poses = [kneel.mix(rest, T.ease((i + 1) / 6 * 1.3 - .3)) for i in range(6)] + [M.SALUTE] + [M.SALUTE.mix(down, min(1, (i + 1) / 7 * 2)) for i in range(7)]; out_ = []
+    for i, p in enumerate(poses):
+        p = copy.copy(p); p.guns = 0; px, near, far = man(HAIL, l, p, t=i, seed=0)
+        if i == 6: px = {**px, **ink(M.claw((12, -13), -128, 0, -1, 1))}
+        out_.append(Man(px, 2, near, far, 0, '', None, dict(p=p, t=i, seed=0)))
+    return out_
 class Man:
     """a frame: px, ticks, hands, the weapon's angle, hit, and src: the strip's frame it is (scene, dict) or None"""
     def __init__(s, px, ticks, near, far, ang, hit, src, args): s.px, s.ticks, s.near, s.far, s.ang, s.hit, s.src, s.args = px, ticks, near, far, ang, hit, src, args
@@ -79,6 +89,7 @@ def men(l):
                 src = min(found, key=lambda q: (abs(q[1]['ang'] - ang) > 9, q[1]['dim'], name not in TURNED and q[1]['gaze'] < 0, abs(q[1]['p'].plait - p.plait) + abs(q[1]['p'].hat[1] - p.hat[1]) * 2 + abs(q[1]['p'].tail - p.tail) * .3), default=None)
                 row.append(made(src[1]['p'], ticks, src[1]['ang'] if abs(src[1]['ang'] - ang) < 9 else ang, hit, src, t=src[1]['t'], seed=src[1]['seed'], **z) if src else made(p, ticks, ang, hit, t=0, seed=0, **z))
             out_[f'{n}_{name}'] = row
+        if k == HAIL: out_[n + '_hail'] = hail(l)
     return out_
 def armed(k, l, m, t=None):                          # with his weapon and the skull's fire, as the strips
     z = dict(m.args); z['t'] = z['t'] if t is None else t; p = z.pop('p'); return man(k, l, p, ang=m.ang, fire=True, **z)[0]

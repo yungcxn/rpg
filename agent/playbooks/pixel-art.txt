@@ -97,7 +97,7 @@ facts of this sheet:
   stump; a one colour leaf spray reads
   as a blob. To see a failing bake, let px/tree_bake.zig write past its
   problems into a scratch atlas, then git checkout the tool. Under row 720: px treebuds;
-  the card rows under menu.png's 81 drawn rows the build draws (tool/derive/card.zig).
+  the card rows under menu.png's 84 drawn rows the build draws (tool/derive/card.zig).
 
 normals and height (assets/normals.png):
 

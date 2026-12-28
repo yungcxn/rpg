@@ -311,7 +311,7 @@ fn tag(
     const menu_words = ui_text.lang.tree_menu;
     const open_line = switch (branch) {
         .body => body_line(ui_text.lang, tree, node_id),
-        .blade, .signal, .hands, .forms, .cyborg, .vampire, .wolf => std.fmt.bufPrint(
+        .blade, .signal, .hands, .forms, .cyborg, .vampire, .wolf, .pirate => std.fmt.bufPrint(
             &buf,
             menu_words.count,
             .{ menu_words.branches.get(branch), count[0], count[1] },

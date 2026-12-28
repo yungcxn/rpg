@@ -287,7 +287,14 @@ pub fn init(pos: @Vector(2, i32)) Player {
 }
 
 /// the height in subpixels a mob holds the body at, whether it shows the blow's flash
-pub const Held = struct { high: i32 = 0, flash: bool = true };
+pub const Held = struct {
+    high: i32 = 0,
+    flash: bool = true,
+    /// let go, the man gets up off his knees
+    kneels: bool = false,
+    /// held until it lets go, else a mob takes hold anew on each of its turns
+    kept: bool = false,
+};
 
 const knock_keep_hundredths = 80;
 const knock_control = fixed.sub(0.6);

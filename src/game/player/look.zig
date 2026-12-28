@@ -38,6 +38,7 @@ pub fn strip(player: *const Player) SheetStrip {
     }
     const look = held_look(player);
     if (player.grip) |held| {
+        if (held.kneels and player.form == .human) return art_player.lift.get(player.dir);
         return (if (held.flash) look.hurt_flash else look.hurt).get(player.dir);
     }
     if (loading(player)) |body| return body.strips.get(player.dir);

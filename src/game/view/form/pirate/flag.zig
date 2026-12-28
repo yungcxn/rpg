@@ -382,7 +382,7 @@ test "flag: he blinks after a hit and what he holds with him" {
     var buffers: Sorted.Buffers(max_sprites * 3, Ground.max_shades) = .{};
     var game = Game.init();
     game.player.form = .pirate;
-    game.skilltree.hats.set(.tricorn, 3);
+    game.skilltree.set_blade_level(.flag, 3);
     for (0..30) |_| game.step(.empty);
     var drawn: [2]usize = undefined;
     for (&drawn, [2]u8{ 0, 4 }) |*n, cool| {
@@ -423,7 +423,7 @@ fn expect_room(comptime test_util: type, dir: SheetStrip.Dir) !void {
         _ = test_util.mob_target(&game, 40);
         game.mobs.hp[0] = 60_000;
         game.player.form = .pirate;
-        game.skilltree.hats.set(.tricorn, @intCast(level));
+        game.skilltree.set_blade_level(.flag, @intCast(level));
         game.player.dir = dir;
         for (0..900) |tick| {
             game.vitals.stamina = (health.Vitals{}).stamina;

@@ -67,6 +67,17 @@ pub fn kept(_: *const Scratch, x: f64, y: f64, share: f64) bool {
 /// what it holds onto `pen`, its outline in `edge`, nothing under the world's line `floor`; empty
 /// after
 pub fn lay(scratch: *Scratch, pen: anytype, edge: palette.Color, floor: f64) void {
+    scratch.lay_but(.clear, pen, edge, floor);
+}
+
+/// the same, but px of `edgeless` get no outline of their own
+pub fn lay_but(
+    scratch: *Scratch,
+    comptime edgeless: palette.Color,
+    pen: anytype,
+    edge: palette.Color,
+    floor: f64,
+) void {
     const w, const h = scratch.size;
     for (0..h) |y| {
         const world_y = scratch.corner[1] + to_float(y);
@@ -79,17 +90,21 @@ pub fn lay(scratch: *Scratch, pen: anytype, edge: palette.Color, floor: f64) voi
         for (from..@max(from, to)) |x| {
             const own = if (own_row.empty()) 0 else scratch.px[y][x];
             const near = own == 0 and
-                ((!over.empty() and scratch.px[y - 1][x] != 0) or
-                    (!under.empty() and scratch.px[y + 1][x] != 0) or
+                ((!over.empty() and has_edge(edgeless, scratch.px[y - 1][x])) or
+                    (!under.empty() and has_edge(edgeless, scratch.px[y + 1][x])) or
                     (!own_row.empty() and
-                        ((x > 0 and scratch.px[y][x - 1] != 0) or
-                            (x + 1 < w and scratch.px[y][x + 1] != 0))));
+                        ((x > 0 and has_edge(edgeless, scratch.px[y][x - 1])) or
+                            (x + 1 < w and has_edge(edgeless, scratch.px[y][x + 1])))));
             if (own == 0 and !near) continue;
             const color = if (near) edge else @as(palette.Color, @fromBackingInt(@intCast(own)));
             pen.put(scratch.corner[0] + to_float(x), world_y, color);
         }
     }
     scratch.empty_rows();
+}
+
+inline fn has_edge(comptime edgeless: palette.Color, px: u8) bool {
+    return px != 0 and (edgeless == .clear or px != @backingInt(edgeless));
 }
 
 fn to_float(n: usize) f64 {

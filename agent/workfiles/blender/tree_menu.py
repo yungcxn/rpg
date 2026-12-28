@@ -19,7 +19,7 @@ CELL = (1200, 720)
 GROUND = (480, 712)
 TILT = 0.0
 BONES = [("root", None, (0, 0, 0), (0, 0, 10))]
-MARKS = {}  # sign_<arm>: where px tree hangs the arm's sign (its own from the hud) into the picture
+MARKS = {}  # sign_<weapon>: where px tree hangs its sign (its own from the hud) into the picture
 ACTIONS = {"rest": [(0, {})]}
 PARTS = []
 NODES = []  # (id, branch, sx, sy)
@@ -1123,16 +1123,16 @@ def coil(name, p, r0, r1, mat, upto):
     tube(name, out, 1.4, 1.1, mat, bark=0, segs=6, step=1.2)
 
 
-# a short spur between a twig's two buds with the arm's sign on a cord under it
+# a short spur between a twig's two buds with the weapon's sign on a cord under it
 def spur(name, p, s, side, drop=5):
     mid, _ = at_s(p, s)
     x, y = screen(mid)
     end = (x + side * 17, y - 5)
-    tube(f"cyb_spur_{name}", [mid, M(x + side * 8, y - 1, mid[1] - 1), M(*end, mid[1] - 2)],
+    tube(f"spur_{name}", [mid, M(x + side * 8, y - 1, mid[1] - 1), M(*end, mid[1] - 2)],
          2.6, 1.2, "bark", seed=9, collar=0.3)
     top = M(end[0] - side, end[1], mid[1] - 3)
     foot = sub(top, (0, 0, drop))
-    rod(f"cyb_cord_{name}", top, foot, 0.9, "rope")
+    rod(f"cord_{name}", top, foot, 0.9, "rope")
     BONES.append((f"sign_{name}", None, foot, sub(foot, (0, 0, 4))))
     MARKS[f"sign_{name}"] = f"sign_{name}"
 
@@ -1164,7 +1164,7 @@ def cyborg():
         "fangs": ([(806, 550), (822, 594), (850, 618), (854, 666)], 6.6, -1),
         "iron": ([(868, 550), (884, 504), (908, 482), (908, 446)], 6.4, 1),
         "wheel": ([(900, 550), (908, 584), (900, 620), (916, 666)], 6, 1),
-        "umbrella": ([(960, 550), (970, 506), (964, 476), (976, 440)], 5.8, -1),
+        "umbrella": ([(960, 550), (970, 506), (964, 476), (976, 440)], 5.8, 1),
         "thrower": ([(984, 550), (998, 586), (1024, 610), (1028, 658)], 5.4, -1),
         "pipe": ([(1052, 550), (1064, 508), (1090, 486), (1094, 452)], 5, 1),
         "drill": ([(1074, 550), (1084, 566), (1108, 596), (1106, 642)], 4.8, -1),
@@ -1194,6 +1194,98 @@ def nearest_s(pts, sx, sy):
         x, y = screen(b)
         best = min(best, (math.hypot(x - sx, y - sy), acc))
     return best[1]
+
+
+# turns of rope side by side round a limb, from s0 on
+def lashing(name, pts, s0, turns, r):
+    out = []
+    for k in range(turns * 24 + 1):
+        q, t = at_s(pts, s0 + k / 24 * 3.7)
+        n = norm(cross(t, (0, 1, 0)))
+        b = cross(t, n)
+        a = k / 24 * 2 * math.pi
+        out.append(add(q, add(mul(n, math.cos(a) * r), mul(b, math.sin(a) * r))))
+    tube(name, out, 1.35, 1.35, "rope", bark=0, segs=6, step=1.5)
+
+
+# a rope between two points, it hangs through by `sag`
+def slack(name, a, b, sag, r=0.7):
+    mid = add(lerp(a, b, 0.5), (0, -1, -sag))
+    tube(name, [a, add(lerp(a, b, 0.24), (0, -0.7, -sag * 0.73)), mid,
+                add(lerp(a, b, 0.76), (0, -0.7, -sag * 0.73)), b], r, r, "rope", bark=0, segs=6)
+
+
+# a black sail left to rot: hung from the limb between s0 and s1, its foot torn to strips
+def rag(name, pts, s0, s1, drop, seed):
+    wide = 66
+    high = 30
+
+    def build(bm):
+        rows = []
+        for j in range(high + 1):
+            row = []
+            for i in range(wide + 1):
+                u, v = i / wide, j / high
+                q, _ = at_s(pts, s0 + (s1 - s0) * u)
+                strip = vnoise(u * 7, seed) * 0.6 + vnoise(u * 19, seed + 1) * 0.4
+                long = drop * (0.45 + 0.75 * strip) * (1 - 0.35 * abs(2 * u - 1))
+                fold = 15 * (vnoise(0.7 + (u - 0.45) * (7.5 - 2.5 * v), seed + 2) - 0.5) * (0.3 + v)
+                row.append(bm.verts.new(add(q, (-6 * v * u, -7 + fold, -2 - long * v))))
+            rows.append(row)
+        for a, b in zip(rows, rows[1:]):
+            for i in range(wide):
+                f = bm.faces.new((b[i], b[i + 1], a[i + 1], a[i]))
+                f.smooth = True
+        bm.normal_update()
+
+    PARTS.append((name, "root", build, (1, 1, 1), (0, 0, 0), (0, 0, 0), "vampire_ink", None))
+
+
+# one long bough, a spar in its rigging: a twig a hat (art/form/pirate/pack.zig), two buds each, none
+# for his body, that has no levels; the captain's is the bough's own end
+def pirate():
+    r0, r1, power = 20, 3.4, 0.8
+    pts = tube("bough_pirate",
+               [M(500, 424, 4), M(580, 378, -8), M(660, 352, -18), M(750, 342, -26),
+                M(850, 344, -34), M(950, 330, -34), M(1040, 314, -34), M(1110, 304, -34),
+                M(1168, 286, -34)],
+               r0, r1, "bark", seed=180, flare=0.3, sink=8, power=power, gnarl=0.05,
+               taper=(20, 1.8))
+    L0 = length(pts)
+
+    def bough_r(s):
+        return r0 + (r1 - r0) * (s / L0) ** power
+
+    for k, (x, y, turns) in enumerate(((632, 360, 5), (838, 344, 4), (1010, 320, 3))):
+        s = nearest_s(pts, x, y)
+        lashing(f"pir_lash{k}", pts, s, turns, bough_r(s) + 0.9)
+    twigs = {
+        "flag": ([(694, 346), (700, 312), (724, 292), (726, 262)], 6.6, 1),
+        "gun": ([(776, 342), (786, 312), (780, 290), (796, 258)], 6.2, 1),
+        "anchor": ([(966, 328), (980, 358), (1008, 376), (1008, 414)], 5.4, 1),
+        "cutlass": ([(1046, 313), (1058, 274), (1048, 246), (1066, 208)], 5.0, -1),
+    }
+    ends = {}
+    for name, (way, r, side) in twigs.items():
+        q, _ = at_s(pts, nearest_s(pts, *way[0]))
+        p = tube(f"pir_{name}", [q] + [M(x, y, q[1] - 4) for x, y in way[1:]], r, 2.0, "bark",
+                 seed=190 + sum(map(ord, name)) % 60, power=0.8, flare=0.5, taper=(10, 1.0))
+        L = length(p)
+        hangs = way[-1][1] > way[0][1]
+        first, last = (0.34 if name == "gun" else 0.42), 0.97
+        node(f"{name}_2", "pirate", p, L * first)
+        node(f"{name}_3", "pirate", p, L * last, prev=f"{name}_2")
+        spur(name, p, L * (first + (last - first) * (0.3 if hangs else 0.58)), side)
+        lashing(f"pir_wound_{name}", p, r + bough_r(nearest_s(pts, *way[0])), 3, r * 0.8 + 0.8)
+        ends[name] = p
+    node("captain_2", "pirate", pts, L0 - 48)
+    node("captain_3", "pirate", pts, L0 - 2, prev="captain_2")
+    spur("captain", pts, L0 - 24, 1, 9)
+    mast = ends["cutlass"]
+    top, _ = at_s(mast, length(mast) * 0.72)
+    fast, _ = at_s(pts, L0 - 62)
+    slack("pir_stay", add(top, (0, -2, 0)), add(fast, (0, -3, 3)), 9)
+    rag("pir_sail", pts, L0 - 124, L0 - 58, 48, 7)
 
 
 WOLF_TO, WOLF_POWER = 1.6, 0.7
@@ -1453,6 +1545,7 @@ def build():
     wolf()
     vampire()
     crown(starts)
+    pirate()
     emit_foliage()
 
 

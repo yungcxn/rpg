@@ -16,6 +16,7 @@ const most_sections = 48;
 const shape_every = 32;
 // each section of the tube swallows a little
 const flesh_loss = 0.9972;
+const least_hiss = 0.01;
 
 // m from the folds to the lips
 length: f32,
@@ -39,6 +40,7 @@ pub fn shouts(man: Man, gpa: std.mem.Allocator, cry: cries.Cry) error{OutOfMemor
     const out = try signal.silence(gpa, whole + 0.09);
     const walked = @round(man.length / speed_of_sound * rate);
     const count: usize = @intFromFloat(std.math.clamp(walked, least_sections, most_sections));
+    const teeth: usize = @intFromFloat(0.97 * @as(f32, @floatFromInt(count - 2)));
     var rng: Rng = .init(man.seed *% 104729 +% 31);
     for (0..4) |_| _ = rng.next();
     var right: [most_sections]f32 = @splat(0);
@@ -48,6 +50,7 @@ pub fn shouts(man: Man, gpa: std.mem.Allocator, cry: cries.Cry) error{OutOfMemor
     says.phone.loud = 0;
     var folds: Folds = .{ .rng = .init(man.seed *% 7919 +% 3) };
     var airy: signal.Filter = .{};
+    var spit: signal.Filter = .{};
     var torn: signal.Filter = .{};
     var smooth: [2]signal.Filter = @splat(.{});
     var lips: f32 = 0;
@@ -78,6 +81,10 @@ pub fn shouts(man: Man, gpa: std.mem.Allocator, cry: cries.Cry) error{OutOfMemor
         const frayed = 1 + 2.6 * man.rasp * torn.next(signal.white(&rng), 2600, 0.5).low;
         const source = beat.push * frayed * sings + (rush.band + 0.4 * rush.high) * air *
             (0.22 + 0.9 * beat.flow * says.phone.voiced) * drowned;
+        if (says.phone.hiss > least_hiss) {
+            const sharp = spit.next(signal.white(&rng), 4200, 0.6);
+            right[teeth] += (sharp.band + 0.5 * sharp.low) * says.phone.hiss * 2.6;
+        }
         rolling += (24 + 4 * signal.white(&rng)) / rate;
         const tongue = 1 - says.phone.roll * (0.5 - 0.5 * signal.sine(rolling));
 
@@ -126,6 +133,7 @@ const Says = struct {
         }
         is.voiced += (to.voiced - is.voiced) * quick;
         is.air += (to.air - is.air) * quick;
+        is.hiss += (to.hiss - is.hiss) * quick;
         is.roll += (to.roll - is.roll) * quick;
         const loud: f32 = if (silent) 0 else to.loud;
         is.loud += (loud - is.loud) * gone_after(0.016);

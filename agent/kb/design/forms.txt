@@ -565,8 +565,16 @@ design forms: the user's decisions on the forms (morphs)
     Dead Weight, "not so often": about two coins in 10 s at random moments, however he moves. Dash
     and hop back: Only the Hat. Gate: They Stand Aside, a hedge of dead arms that throws the man
     back and lets the pirate through; walking on the river bed is out, water walking "is not yet
-    planned". No passive "for now". A ball that falls on water: The Hole, the session's pick (he
-    did not see what the step was for). In game (12-28, the session's): the ball sinks in its hole
+    planned". The hedge sounds as the drowned below it (12-28) and stands only across a way that
+    runs up the field; a sideways one is cut for now. No passive "for now".
+    Where (the user 12-28, q and a): the green isle in the mud flats, at the top of its one ramp,
+    nothing behind it for now. The man is shut out from both sides: from the south grabbed and
+    thrown, from behind it is a plain wall to him, no grab, no throw; he changes again to leave.
+    As built (12-28, the session's): the throw takes no health; dark thickets close the isle's
+    height on both sides (overworld/things/isle.zig), a test looks for a way round; the arms stay
+    apart while a mob stands between them, and part for him only as he faces them.
+    A ball that falls on water: The Hole, the session's pick (he did not see what the step was
+    for). In game (12-28, the session's): the ball sinks in its hole
     and is gone. A salvo has as many holes as lie side by side in what it hits: one, two, then two
     and a third between them once they are shut; none opens in another, no flame stands over one.
     In the sea: what he holds is under as far as he is, unless it reaches out towards us; his own
@@ -592,7 +600,12 @@ design forms: the user's decisions on the forms (morphs)
   - the bow in game (2026-12-24, the session's picks of swap.txt's open points): 40 ticks, he
     stands; the new hat counts from the tick it turns under water, cut before it he keeps the old
     one; the dash and a blow cut it at any tick, light and heavy wait for its end, the swap key
-    once more begins the next. All five hats are his with the ring until the tree has nodes.
+    once more begins the next. All five hats are his with the ring.
+  - his bough (12-28, the session's, as the rule for new forms says): a spar in its rigging between
+    the hands' and the body's bough: rope wound round it, a slack stay, a black sail left to rot. A
+    twig a hat with its hud sign on a cord, two buds each, cost 1 and 3; the captain's is the
+    bough's own end. No twig for his body, it has no levels. His flower: a black compass rose with
+    a gold heart. The tree costs 203.
   - in game (the user 2026-12-24, q and a, confirmed): foes turn to the dead sailors: one within 60
     px of a foe is its aim, one hit fells him. Dash with the stick against his look is the hop back.
     A big foe is held short: anchor 90 ticks, arm 120 or a salvo or three blows; it strikes ahead,
@@ -724,16 +737,16 @@ design forms: the user's decisions on the forms (morphs)
   Out for now, as a weapon idea at all: the Oldest (code: workfiles/art/wolf/shelved/).
 - werewolf levels and tree (the user 2026-12-25, q and a): his body has a branch of its own, apart
   from his weapons; each weapon has its own branch and level, and so it shall be for every morph
-  (vampire: yes; cyborg: buster, punch and saber only; pirate: none yet). A body level is
+  (vampire: yes; cyborg: yes; pirate: his weapons alone). A body level is
   like the vampire's: a tenth more time as wolf, no more damage, no more speed. One passive, Word
   Gets Round, at one body level (3, the session's reading of "2 or 3 only"), with no steps: who sees
   him fell a foe gets one stack of fearshock. Nodes that do nothing go out.
   His bough (the user 2026-12-25): a twig for the body, one a weapon, two buds each, a sign beside
   it: claws on a cord, night dripping, iron jaw, leaves, bone, a wolf's skull howling up, wreath.
-  As built (2026-12-25): a twig costs 1 and 3; the whole tree costs 183 with the cyborg's bough
-  (2026-12-27), the world holds as many enhancers. His body changes no damage, reach or timing:
-  the build refuses a pair whose timing differs. Claws that swipe while the tree stands go by the
-  tree's level.
+  As built (2026-12-25): a twig costs 1 and 3; the whole tree costs 203 with the cyborg's bough
+  (12-27) and the pirate's (12-28), the world holds as many enhancers. His body changes no damage,
+  reach or timing: the build refuses a pair whose timing differs. Claws that swipe while the tree
+  stands go by the tree's level.
 - zombie (the user 2026-12-25): every attack is a weapon's; his dash is the lurch, with a hitbox, an
   attack by itself. Out: bare hands, losing flesh, the risen dead, What They Left in Him, growth,
   clock, mirror, drum. Levels: the thorn. Weapons: sword Driven Through, irons It Keeps Coming, arm

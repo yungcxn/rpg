@@ -20,7 +20,7 @@ fn pirate(level: u2) Game {
     var game = Game.init();
     _ = test_util.mob_target(&game, 30);
     game.player.form = .pirate;
-    game.skilltree.hats.set(.tricorn, level);
+    game.skilltree.set_blade_level(.flag, level);
     game.player.hats.levels.set(.tricorn, level);
     game.player.gain = level - 1;
     game.vitals.stamina = (health.Vitals{}).stamina;

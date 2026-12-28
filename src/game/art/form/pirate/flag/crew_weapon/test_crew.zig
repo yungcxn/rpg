@@ -62,6 +62,8 @@ const Page = struct {
 test "every man and the skull in every frame are the pictures proven against the strips" {
     var page: Page = .{};
     var men = std.hash.Wyhash.init(0);
+    // the one at the hedge of dead arms came later: a sum of his own
+    var hails = std.hash.Wyhash.init(0);
     var turned: Page = .{};
     for (std.enums.values(pirate_crew_pack.Man)) |who| {
         for (who.from_level()..pirate_crew_pack.levels + 1) |level| {
@@ -77,7 +79,8 @@ test "every man and the skull in every frame are the pictures proven against the
                     .blow = if (frame > 0) frame - 1 else null,
                 };
                 page.man(shown);
-                men.update(std.mem.asBytes(&page.px));
+                const sum = if (move == .hail) &hails else &men;
+                sum.update(std.mem.asBytes(&page.px));
                 shown.left = true;
                 turned.man(shown);
                 for (&page.px, &turned.px) |*right, *left| for (right, 0..) |px, x| {
@@ -96,6 +99,7 @@ test "every man and the skull in every frame are the pictures proven against the
         };
     };
     try t.expectEqual(13521040088548117142, men.final());
+    try t.expectEqual(12784989706978437801, hails.final());
     try t.expectEqual(2313970555312577246, skulls.final());
 }
 

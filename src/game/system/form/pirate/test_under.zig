@@ -31,7 +31,7 @@ pub fn pirate(hat: Hat, level: u2, dir: Dir) Game {
     game.player.form = .pirate;
     game.player.hats.set = hat;
     game.player.hats.levels.set(hat, level);
-    game.skilltree.hats.set(hat, level);
+    game.skilltree.set_blade_level(fight_form_pirate.weapon_of(hat), level);
     game.player.dir = dir;
     game.step(.empty);
     return game;

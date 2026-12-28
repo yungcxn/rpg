@@ -407,7 +407,7 @@ test "refusals name what is missing, once per press, for every node and state" {
 test "status: every node in every reachable state of its chain" {
     const t = std.testing;
     var skilltree: Skilltree = .{
-        .enhancers = 200,
+        .enhancers = node.total_cost,
         .tools = .initMany(std.enums.values(node.Tool)),
         .owned_forms = .initMany(fight_form.non_human),
     };

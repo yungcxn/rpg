@@ -129,6 +129,8 @@ test "every sound has samples, all short but thunder and what is named here" {
             .pond_back_1, .pond_back_2, .pond_sinks_1, .pond_sinks_2, .pond_slap => true,
             // a slack cable rings on as the car stands
             .rope_settle => true,
+            // the buried murmur as long as the hedge is near
+            .hedge_idle_hold => true,
             // what the wind does at the shore comes and goes with it
             .air_coast_sand, .air_coast_sand_b, .air_coast_chop, .air_coast_chop_b => true,
             .air_coast_tower, .air_harbour_roll, .air_harbour_roll_b, .air_falls_boom => true,

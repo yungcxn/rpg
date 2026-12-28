@@ -45,7 +45,7 @@ fn sailor(level: u2, dir: Dir) Game {
     game.mobs.n = 0;
     game.player.form = .pirate;
     game.player.hats.set = .navy;
-    game.skilltree.hats.set(.navy, level);
+    game.skilltree.set_blade_level(.anchor, level);
     game.player.hats.levels.set(.navy, level);
     game.player.gain = level - 1;
     game.player.dir = dir;
@@ -263,7 +263,7 @@ test "anchor: it costs him no speed, trails behind him and stands up when he doe
         var game = sailor(@intCast(level), dir);
         var free = sailor(@intCast(level), dir);
         free.player.hats.set = .tricorn;
-        free.skilltree.hats.set(.tricorn, 1);
+        free.skilltree.set_blade_level(.flag, 1);
         const walks = with(test_util.press(key(dir)), .run);
         ticks(&game, walks, 50);
         ticks(&free, walks, 50);

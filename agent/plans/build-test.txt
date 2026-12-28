@@ -1,0 +1,46 @@
+plan build-test: build and test time cut drastically (job build-test-speed)
+
+the user (12-28, while a gate ran): "this takes horribly long"; "once the pirate is done i want a
+job to be done that drastically reduces test and build time and looks unteranderem into thread
+parallization and unnecessarily complex steps or possible caching strategis. but i want pirate done
+fully before that. and that build-and-test-perf job should not look at all into runtime perf thats
+separate"
+
+starts when pirate-form is closed, before any other job. "unter anderem": the three he names are not
+the whole list.
+
+not in it: how fast the game runs (perf-refactor, plans/perf.txt), new tools or formats
+(plans/tooling.txt, plans/preview-tooling.txt). A finding for those is a line in their plan.
+
+known (12-28, 20 threads, 62 gb; measured by the gate and time, nothing looked into yet):
+- the full gate 892 s; its step zig build install test alone 766 s, budget 90 s; 3076 tests
+- one named test (zig build test-only -Donly=<name>) 100 to 150 s, nearly all of it the build
+- -Donly takes one name: three areas are three builds
+- hot.zig 187 s (budget 90), decl.zig 100 s (30), release.zig 96 s (60): see debt.json
+- a red step does not end the gate: small faults in tests are found 15 min later, one gate each
+
+measured 12-28 13:06 (nothing changed yet):
+- the game's test binary runs its 2853 tests one after another in one process: 413 s summed. The
+  same binary over 16 processes, tests handed out from one queue: 34 s, the same 2847 pass, 6 skip.
+  zig's own runner is driven for it by scratch/speed/pool.py (--listen=-, the protocol of
+  std/zig/Server.zig); times of each test: scratch/speed/game16.tsv
+- the 34 s are one test: audio.sfx "every sound survives the codec". Next: saber drawn 25 s,
+  test_held any keys 24 s, mob company 14 s, wolf change 13 s, mob voices 8 to 12 s each. The ten
+  slowest are 163 s of the 413, the fifty slowest 306 s. Split those and it goes on falling
+- building that binary: 101 s on one core (user = real), 4.6 gb at its peak, even when -Donly names
+  no test at all. So a filter saves no build time; what the core does (llvm, linking, analysis) is
+  NOT known yet: the first thing to find out. README's "a debug edit 3 s" is the game, not tests
+- the full gate's build step was 743 s: 413 s of it the run above; the rest is not split yet
+- drafts/time_tests.py times a binary's tests one by one (12-07)
+
+order
+1. measure: each step split into analysis, code, link, run; how many cores are busy when; what is
+   built twice; what the cache hits and why it misses
+2. cut: steps that prove nothing another step does not, and builds that differ for no reason
+3. parallel: test shards by measured time, long single threaded parts split, timed steps apart
+4. cache: a test runs again only when its inputs changed; what is baked or derived is kept
+5. one test in seconds: small test roots, several names at once, the cheapest check first
+6. proof: faults put in on purpose are still found by the new gate; new budgets, README
+
+rule: no test or check is dropped to win time unless another one finds the same fault; a cut that
+finds less goes to the user first.
