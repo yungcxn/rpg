@@ -26,11 +26,16 @@ pub const Shell = struct {
 pub const Stand = struct { x: f64, ground: f64, lift: f64 = 0, flip: bool = false };
 pub const Glaze = struct { layers: f64, heat: f64, cracked: f64 = 0 };
 
+// px the wall loses with each row under the ground's line
+const closes_in = 0.7;
+// rows it may lie on the grass under its foe's own cell
+const under_px = 4;
+
 /// a foe under glass: a wall round its shape, thicker a layer, light caught along the back
 pub fn coated(pen: anytype, shell: Shell, stand: Stand, level: usize, coat: Glaze) void {
     const ramp = pipe_glass.ramp_of(coat.heat);
     const veins = pipe_gilding.threads(level, coat.heat);
-    const most = shell.corner[1] + shell.h;
+    const most = shell.corner[1] + shell.h + under_px;
     const top: usize = @intFromFloat(@max(0, stand.ground - 27 - stand.lift));
     const x0 = @max(shell.corner[0], @as(usize, @intFromFloat(@max(0, stand.x - 22))));
     const facing: f64 = if (stand.flip) -1 else 1;
@@ -38,7 +43,7 @@ pub fn coated(pen: anytype, shell: Shell, stand: Stand, level: usize, coat: Glaz
         for (x0..@min(shell.corner[0] + shell.w, x0 + 45)) |x| {
             const column = x - shell.corner[0];
             const row = y - shell.corner[1];
-            const inside = shell.px[row * shell.w + column];
+            const inside = if (row < shell.h) shell.px[row * shell.w + column] else 0;
             const at = [2]f64{ float(x), float(y) };
             const back = back_light(.{
                 (at[0] - stand.x) * facing,
@@ -62,10 +67,15 @@ pub fn coated(pen: anytype, shell: Shell, stand: Stand, level: usize, coat: Glaz
                 pen.put(at[0], at[1], ramp[if (x % 2 == 0) 1 else 2]);
                 continue;
             }
-            const near = nearest(shell, column, row, thick) orelse continue;
-            if (at[1] > stand.ground + 1) continue;
+            // on the grass it closes in under the feet, round as above
+            const wall_px = thick - closes_in * @max(0, at[1] - stand.ground);
+            if (wall_px <= 0) continue;
+            const near = nearest(shell, column, row, wall_px) orelse continue;
             const low = near.dx + near.dy < 0;
-            const brim = near.far > thick - 0.9;
+            // its lowest row has none under it to be the rim
+            const hem = at[1] >= stand.ground and near.dy < 0;
+            const rim_px: f64 = if (hem) 1 + closes_in else 0.9;
+            const brim = near.far > wall_px - rim_px;
             const above: usize = if (near.dy > 0.5) 0 else 1;
             const wall: usize = if (low) 2 else above;
             const vein = (x * 2 + y * 3) / 7 % 4;
@@ -101,7 +111,7 @@ const Near = struct { far: f64, dx: f64, dy: f64 };
 fn nearest(shell: Shell, x: usize, y: usize, within: f64) ?Near {
     var best: ?Near = null;
     const span: usize = @intFromFloat(@ceil(within));
-    for (y -| span..@min(shell.h, y + span + 1)) |j| {
+    for (@min(shell.h, y -| span)..@min(shell.h, y + span + 1)) |j| {
         for (x -| span..@min(shell.w, x + span + 1)) |i| {
             if (!shell.drawn(i, j)) continue;
             const dx = float(i) - float(x);
@@ -217,4 +227,32 @@ pub fn slab(
     layer.lay(pen, ramp[3], ground + 1);
     if (coat.cracked <= 0) return;
     pipe_glass.cracks(pen, .{ edge - 3, ground - 13 }, coat.cracked, 16, 3, ground);
+}
+
+test "coat: under a foe that fills its cell the glass closes in round, its rim all the way" {
+    const t = @import("std").testing;
+    const cell_px = 32;
+    const Glass = struct {
+        rows: [cell_px + 8]struct { n: usize = 0, rim: usize = 0 } = @splat(.{}),
+        pub fn put(glass: *@This(), _: f64, y: f64, color: Color) void {
+            const row = &glass.rows[@intFromFloat(y)];
+            row.n += 1;
+            row.rim += @intFromBool(color == pipe_glass.ramp_of(1)[3]);
+        }
+        pub fn kept(_: *@This(), _: f64, _: f64, _: f64) bool {
+            return false;
+        }
+    };
+    var px: [cell_px * cell_px]u8 = @splat(0);
+    for (16..cell_px) |y| @memset(px[y * cell_px + 8 ..][0..16], 1);
+    const shell: Shell = .{ .px = &px, .w = cell_px, .h = cell_px };
+    for (1..4) |layers| {
+        var glass: Glass = .{};
+        const how: Glaze = .{ .layers = @floatFromInt(layers), .heat = 1 };
+        coated(&glass, shell, .{ .x = 16, .ground = cell_px - 1 }, 1, how);
+        var last: usize = glass.rows.len - 1;
+        while (glass.rows[last].n == 0) last -= 1;
+        try t.expect(last >= cell_px and last < cell_px + under_px);
+        try t.expectEqual(glass.rows[last].n, glass.rows[last].rim);
+    }
 }

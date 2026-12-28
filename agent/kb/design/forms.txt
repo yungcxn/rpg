@@ -162,7 +162,7 @@ design forms: the user's decisions on the forms (morphs)
     to his own blow, never break its attack, never pin a small one. A change back drops the fins.
   - buster: a load let go is never lost to a press, a dash or a hurt, it waits and goes off; a swap,
     a pot, a change back drop it. A missed beat sends the sphere creeping off with its rings; where
-    it meets nothing it stands and bursts. His shots break no pots or bushes. By day his light
+    it meets nothing it stands and bursts. By day his light
     lifts the grass a step (layout.raises), never a mesh of red dots: the way for every light.
   - drill: spinning is a status of its own, a bump costs a stack and hurts both; a big foe is
     turned a quarter a stack, two at most, and strikes the way it then looks. Below nothing harms
@@ -174,6 +174,9 @@ design forms: the user's decisions on the forms (morphs)
   - saber, its way (12-28): the ground never cuts the blade, it lies on his soles or sweeps past his
     legs over the grass; a move takes the blade over where the last one left it and brings it to
     his shoulder. His soles are 3 px under feet_middle, not over it (saber/blade_way.zig, a test).
+  - what he holds is whole in every move (12-29, all twelve arms played again): the iron pointed
+    down lies on the grass before him, the drill is held over it, glass on a foe closes in round
+    under its feet, the drill's furrow crumbles at its sides. No arm is cut flat at his soles.
   - a blow pressed anywhere in his dash is kept and cuts the dash from its 14th tick on (12-28);
     the other forms keep the ten ticks a press lives.
   - the buster is in his fist in every body, load, shot and sphere start at its mouth (12-28;

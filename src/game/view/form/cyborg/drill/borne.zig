@@ -50,8 +50,8 @@ const Held = struct {
     heat: f64 = 1,
     // degrees it turned in the last frame
     swung: f64 = 0,
-    // the bit may go into the ground
-    free: bool = false,
+    // his fist stays so far over the grass, the bit clear of it; null: it may go into the ground
+    over_grass: ?f64 = 9,
 };
 
 fn is_last(move: combat.Move) bool {
@@ -116,7 +116,7 @@ fn in_leap(move: combat.Move, f: usize, fold: f64) Held {
     var held: Held = .{
         .aim = aim,
         .turn = float(f) * leap_turn,
-        .free = true,
+        .over_grass = if (!is_leap(move) and f < crouches) 3 else null,
         .swung = if (f > 0) aim - was else 0,
     };
     if (is_leap(move)) {
@@ -136,7 +136,7 @@ fn up_and_down(move: combat.Move, f: usize, fold: f64) Held {
     var held: Held = .{
         .aim = leap_aim(move, f),
         .turn = float(f) * leap_turn,
-        .free = true,
+        .over_grass = null,
     };
     if (f < turns_at and !crouched) held.aim = -90;
     const off = if (f < turns_at) turns_at - f else f - turns_at + 1;
@@ -212,9 +212,9 @@ pub fn grip_of(bore: Bore) ?Grip {
     var hand = bore.own(fist);
     const ground = bore.feet[1];
     // drawn back at the hip the fist hangs low, the bit is held clear of the grass
-    if (!held.free) hand[1] = @min(hand[1], ground - 9);
+    if (held.over_grass) |px| hand[1] = @min(hand[1], ground - px);
     // seen along the bit it is on his middle line as he thrusts: there it strikes
-    if (bore.upright() and !held.free and @abs(held.aim) < 30)
+    if (bore.upright() and held.over_grass != null and @abs(held.aim) < 30)
         hand[0] = bore.feet[0] + (hand[0] - bore.feet[0]) * beside;
     const looks = seen(bore, held.aim);
     const at = if (bore.upright())

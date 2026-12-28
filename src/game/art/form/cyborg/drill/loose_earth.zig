@@ -237,16 +237,17 @@ pub fn sod(pen: anytype, at: [2]f64, how: Sod, part: Bed) void {
     switch (part) {
         .shade => across(earth, x, y + 3, rim_halves[4], .wine),
         .rim => {
-            for (rim_halves, 0..) |half, down| across(earth, x, y - 2 + float(down), half, .rust);
+            for (rim_halves, 0..) |half, down|
+                crumbled(earth, x, y - 2 + float(down), half, .rust);
             if (own > 0.86) across(earth, x + 6, y, 0, .rust);
         },
         .lit => {
             for (lit_halves, 0..) |half, down|
-                across(earth, x - 1, y - 2 + float(down), half, .orange);
+                crumbled(earth, x - 1, y - 2 + float(down), half, .orange);
             if (how.turf.tuft) |tuft| if (own < 0.12) across(earth, x - 5, y + 1, 0, tuft);
         },
         .groove => for (groove_halves, 0..) |half, down|
-            across(earth, x, y + float(down), half, .wine),
+            crumbled(earth, x, y + float(down), half, .wine),
         .light => {
             const lasts = 3 + 2 * float(how.level);
             if (age >= lasts) return;
@@ -264,6 +265,23 @@ fn across(pen: anytype, x: f64, y: f64, half: f64, tone: Color) void {
     var dx = -half;
     while (dx <= half) : (dx += 1) pen.put(x + dx, y, tone);
 }
+
+// the same with ends as the ground lies there: along the screen the furrow is no pole
+fn crumbled(pen: anytype, x: f64, y: f64, half: f64, tone: Color) void {
+    var dx = -half - crumb(y, 11);
+    const to = half + crumb(y, 12);
+    while (dx <= to) : (dx += 1) pen.put(x + dx, y, tone);
+}
+
+// px a row of ground is wider by, or slid in
+fn crumb(y: f64, seed: usize) f64 {
+    const row: usize = @intFromFloat(@max(0, y) / crumb_rows);
+    const share = noise(row, seed);
+    if (share < 0.35) return -1;
+    return if (share > 0.65) 1 else 0;
+}
+
+const crumb_rows = 4;
 
 const Mound = struct {
     // frames he is below
@@ -488,4 +506,24 @@ test "blade: whatever way it runs it is no less than 8 px broad across it, but a
             if (k == long - 1) try t.expect(broad < 4);
         }
     }
+}
+
+test "sod: a furrow up the screen has no straight side and no gap" {
+    const t = @import("std").testing;
+    const Sides = struct {
+        left: [64]f64 = @splat(1000),
+        pub fn put(sides: *@This(), x: f64, y: f64, _: Color) void {
+            const row: usize = @intFromFloat(y);
+            sides.left[row] = @min(sides.left[row], x);
+        }
+    };
+    var sides: Sides = .{};
+    for (4..28) |k| for ([_]Bed{ .rim, .lit, .groove }) |bed|
+        sod(&sides, .{ 20, float(k * 2) }, .{ .age = 0, .nth = k, .level = 1 }, bed);
+    var turns: usize = 0;
+    for (sides.left[10..50], sides.left[11..51]) |here, next| {
+        try t.expect(here < 20);
+        turns += @intFromBool(here != next);
+    }
+    try t.expect(turns > 8);
 }

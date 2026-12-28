@@ -264,3 +264,65 @@ test "drill: by night the heart of the bit burns, its shell and the earth are as
         try t.expect(burns > 10 and sorted.n - burns > 20);
     };
 }
+
+test "drill: crouched before the dive he holds the bit over the grass, all of it shows" {
+    const t = std.testing;
+    const test_util = @import("../../../system/test_util.zig");
+    const test_wheel = @import("../../../system/weapon/test_wheel.zig");
+    const drill_bit = @import("../../../art/form/cyborg/drill/bit.zig");
+    const fight_form_cyborg_drill = @import("../../../fight/form/cyborg/drill.zig");
+    const palette = @import("palette");
+    const Tally = struct {
+        n: usize = 0,
+        pub fn put(tally: *@This(), _: f64, _: f64, _: palette.Color) void {
+            tally.n += 1;
+        }
+    };
+    var layer: Layer = undefined;
+    var buffers: Sorted.Buffers(2048, 0) = .{};
+    for ([_]SheetStrip.Dir{ .left, .right }) |dir| for (1..4) |level| {
+        var game: Game = Game.init();
+        game.mobs.n = 0;
+        game.player.form = .cyborg;
+        game.skilltree.arms_undrawn = true;
+        game.skilltree.put_arm_level(.drill, @intCast(level));
+        game.player.arms.held = .drill;
+        game.player.dir = dir;
+        test_util.feet_at(&game, test_wheel.open_ground(&game));
+        for (0..fight_form_cyborg_drill.jumps) |tick| {
+            game.step(if (tick == 0) test_util.press(.heavy) else .empty);
+            const player = &game.player;
+            const body = player_look.framed(player, player_look.sprite_at(player, 0));
+            layer.begin(.{ body.x - 200, body.y - 120 });
+            var sorted = buffers.sorted();
+            var purse: Purse = .{ .sorted = &sorted, .layer = &layer, .left = max_sprites };
+            var scratch: Scratch = undefined;
+            var cover: Cover = undefined;
+            cover.begin();
+            const feet = fixed.px_float(player.feet_middle());
+            const bore: Bore = .{
+                .game = &game,
+                .drill = &game.runs.drill,
+                .purse = &purse,
+                .scratch = &scratch,
+                .cover = &cover,
+                .body = body,
+                .feet = .{ feet[0], feet[1] },
+                .feet_key = 0,
+                .dir = dir,
+                .ticks = player.mode_ticks,
+                .level = @min(player.gain, 2),
+            };
+            const grip = borne.grip_of(bore) orelse return error.NoBit;
+            var drawn: [2]Tally = @splat(.{});
+            for (&drawn, [_]f64{ 0, 40 }) |*tally, deeper| {
+                var bit = grip.bit;
+                bit.floor += deeper;
+                drill_bit.draw(tally, bore.apart(bore.feet), grip.hand, bit);
+            }
+            errdefer std.debug.print("M {t} {d} t{d}\n", .{ dir, level, tick });
+            try t.expect(drawn[1].n > 40);
+            try t.expectEqual(drawn[1].n, drawn[0].n);
+        }
+    };
+}

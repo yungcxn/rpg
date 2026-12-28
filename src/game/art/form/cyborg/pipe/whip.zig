@@ -24,7 +24,7 @@ pub fn landed(s: anytype, at: [2]f64, age: usize, seed: usize) void {
     const hit = since(age, 2) orelse return;
     const leaves = pipe_gilding.leaves(s.level, 1);
     cyborg_ink.burst(s.layer, at, hit, seed, 12, leaves.colors);
-    s.layer.lay(s.c, leaves.edge, s.ground + 1);
+    s.layer.lay(s.c, leaves.edge, s.ground + pipe_glass.below);
     // a stone only flies where glass bursts
     if (s.level < 3) pipe_gilding.spray(s, at, hit, seed + 5, .{ .n = 5 });
 }
@@ -54,7 +54,7 @@ pub fn struck_open(s: anytype, at: [2]f64, age: usize, seed: usize) void {
     if (age > 4) return;
     const leaves = pipe_gilding.leaves(s.level, 0);
     cyborg_ink.burst(s.layer, at, age, seed, 11, leaves.colors);
-    s.layer.lay(s.c, leaves.edge, s.ground + 1);
+    s.layer.lay(s.c, leaves.edge, s.ground + pipe_glass.below);
 }
 
 // a lash runs out hot, sets blue in the air, breaks link by link
@@ -72,7 +72,7 @@ pub fn whirl_aim(phase: f64) f64 {
 pub fn hot_burst(s: anytype, at: [2]f64, age: usize, seed: usize, size: f64) void {
     const leaves = pipe_gilding.leaves(s.level, 1);
     cyborg_ink.burst(s.layer, at, age, seed, size, leaves.colors);
-    s.layer.lay(s.c, leaves.edge, s.ground + 1);
+    s.layer.lay(s.c, leaves.edge, s.ground + pipe_glass.below);
     pipe_gilding.spray(s, at, age, seed + 11, .{ .n = 7, .aim = -60, .fan = 80, .speed = 6 });
 }
 

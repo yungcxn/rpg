@@ -261,7 +261,7 @@
         {
           "id": "cyborg-mechanics-rescan",
           "title": "cyborg: every mechanic of all arms played again: works, nothing cut or in the ground",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the user 12-28: \"rescanning if all mechanics work and do not clip\"; what is found is fixed",
             "found so far, which arms cut over his soles, how to test: scratch/cyborg4/smooth/ux.txt"
@@ -420,10 +420,12 @@
         },
         {
           "id": "arms-pass-things",
-          "title": "arms, bats, shadow, slash, glove: their blows pass pots and bushes unbroken",
-          "state": "idea",
+          "title": "every attack breaks pots and bushes, whatever weapon or form",
+          "state": "ready",
           "notes": [
-            "found 12-26 by mobs; the list: spares_things in system/fight/statue.zig"
+            "the user 12-29: \"usually attacks in general break them. no special cases needed\"",
+            "today's exceptions: spares_things in system/fight/statue.zig; it goes",
+            "the map and the order of work: handoff/cyborg.txt"
           ]
         },
         {

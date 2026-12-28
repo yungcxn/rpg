@@ -117,6 +117,9 @@ pub fn arm(pane: anytype, hand: Hand, how: Arm) void {
     if (heat > 1 and !how.dead) metal.smoke(pane.c, lips(pane, hand), pane.t, 0.5);
 }
 
+// px under his soles' line the barrel may reach, more than it ever does
+const lies_down = 24;
+
 const Shown = struct { paint: Stamp.Paint, slam: f64, lit: usize };
 
 fn aside(pane: anytype, hand: Hand, how: Arm, shown: Shown) void {
@@ -125,10 +128,11 @@ fn aside(pane: anytype, hand: Hand, how: Arm, shown: Shown) void {
     barrel.put(pane.layer, at, hand.deg, shown.paint);
     sleeve.put(pane.layer, hand.at, hand.deg, shown.paint);
     window(pane.layer, hand, how, shown);
-    pane.layer.lay(steel, .ink, pane.ground + 2);
+    // pointed at the grass it lies on it, whole: the ground cuts nothing off
+    pane.layer.lay(steel, .ink, pane.ground + lies_down);
     if (how.heat == null) return;
     // what glows, once more: it burns whatever the hour
-    window(Cut(@TypeOf(pane.c)){ .pen = pane.c, .floor = pane.ground + 2 }, hand, how, shown);
+    window(pane.c, hand, how, shown);
 }
 
 fn window(pen: anytype, hand: Hand, how: Arm, shown: Shown) void {
@@ -142,18 +146,6 @@ fn window(pen: anytype, hand: Hand, how: Arm, shown: Shown) void {
     if (how.load > 0 or heat == 3) for (0..6) |i| {
         const p = metal.local(hand.at, hand.deg, 6 + float(i), 0);
         if (float(i) < 6 * @max(how.load, 0.7)) pen.put(p[0], p[1], ramp[2]);
-    };
-}
-
-// a pen the grass cuts off
-fn Cut(comptime Pen: type) type {
-    return struct {
-        pen: Pen,
-        floor: f64,
-
-        pub fn put(cut: @This(), x: f64, y: f64, color: Color) void {
-            if (y <= cut.floor) cut.pen.put(x, y, color);
-        }
     };
 }
 
@@ -231,4 +223,38 @@ pub fn strike(pane: anytype, fx: Fx) void {
         .fan = 60,
         .speed = 2.4 + 0.5 * float(fx.heat),
     });
+}
+
+test "breech: pointed at the grass before him the whole barrel shows, the ground cuts none of it" {
+    const t = @import("std").testing;
+    const Scratch = @import("../Scratch.zig");
+    const Tally = struct {
+        n: *usize,
+        pub fn put(tally: @This(), _: f64, _: f64, _: Color) void {
+            tally.n.* += 1;
+        }
+        pub fn kept(_: @This(), _: f64, _: f64, _: f64) bool {
+            return false;
+        }
+    };
+    const Pane = struct {
+        c: Tally,
+        layer: *Scratch,
+        ground: f64,
+        t: usize = 0,
+        level: usize = 3,
+        ahead: [2]f64 = .{ 1, 0 },
+    };
+    var scratch: Scratch = undefined;
+    for ([_]f64{ 0, 20, 45, 60, 90 }) |deg| for ([_]?usize{ null, 1 }) |heat| {
+        var drawn: [2]usize = @splat(0);
+        // his fist at his soles, and high over them
+        for (&drawn, [_]f64{ 60, 150 }) |*n, ground| {
+            scratch.begin(.{ 0, 0 }, .{ 120, 120 });
+            const pane: Pane = .{ .c = .{ .n = n }, .layer = &scratch, .ground = ground };
+            arm(pane, .{ .at = .{ 60, 58 }, .deg = deg }, .{ .heat = heat });
+        }
+        try t.expect(drawn[1] > 100);
+        try t.expectEqual(drawn[1], drawn[0]);
+    };
 }

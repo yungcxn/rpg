@@ -306,3 +306,8 @@ statuses (the user 2026-12-07, q and a; none built yet):
   tint, one more and all higher a stack.
 - riposte recovery (2026-12-13, q and a): a riposted mob that lives stays staggered until the
   riposte has recovered plus 10 ticks, so the player acts first after it.
+- attacks break things (the user 2026-12-29: "usually attacks in general break them. no special
+  cases needed"): every blow, shot and held move of every weapon and form breaks the pots and bushes
+  it meets, as far as it hurts a mob; rocks ring, statues by their own rule. It replaces the
+  exceptions in the code and the buster's "his shots break no pots". Not built yet (job step
+  arms-pass-things).
