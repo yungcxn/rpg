@@ -18,8 +18,10 @@ const draw = @import("engine:draw.zig");
 const build_options = @import("build_options");
 const Options = @import("Options.zig");
 
-// a dev build never compiles the game in: the library holds it
-const in_place = if (build_options.dev) struct {} else @import("lib.zig");
+// windows never reloads: its dev build calls the game in place, as a release does
+const reloads = build_options.dev and @import("builtin").os.tag != .windows;
+// a reloading build never compiles the game in: the library holds it
+const in_place = if (reloads) struct {} else @import("lib.zig");
 const session_align: std.mem.Alignment = .@"64";
 
 fn crash(err: anyerror) noreturn {
@@ -67,7 +69,7 @@ fn refuse(comptime fmt: []const u8, args: anytype) noreturn {
 // the game behind its entry points: its session memory, and in a dev build the loaded library
 const Running = struct {
     api: Host.Api,
-    lib: if (build_options.dev) Reload else void,
+    lib: if (reloads) Reload else void,
     session: []align(64) u8,
     assets: if (build_options.dev) capture.Assets else void,
     serial: u32 = 0,
@@ -92,12 +94,12 @@ pub fn main(init: std.process.Init) !void {
     }) catch |err| crash(err);
     defer platform.deinit();
 
-    var lib: if (build_options.dev) Reload else void = undefined;
-    if (build_options.dev) lib = Reload.init(init.io, options.game, 0, null) catch |err| {
+    var lib: if (reloads) Reload else void = undefined;
+    if (reloads) lib = Reload.init(init.io, options.game, 0, null) catch |err| {
         const why = @errorName(err);
         refuse("game library {s}: {s} (zig build install writes it)", .{ options.game, why });
     };
-    const api = if (build_options.dev) lib.api else in_place.api;
+    const api = if (reloads) lib.api else in_place.api;
 
     var config: draw.Config = undefined;
     api.renderer_config(&config);
@@ -137,7 +139,7 @@ pub fn main(init: std.process.Init) !void {
     if (build_options.dev) prefault_image(@intFromPtr(api.frame));
 
     while (!platform.poll() and !running.api.quit(running.session.ptr)) {
-        if (build_options.dev) {
+        if (reloads) {
             const asked = host.reload_asked;
             host.reload_asked = false;
             const watched = !options.no_watch;
@@ -157,7 +159,7 @@ pub fn main(init: std.process.Init) !void {
     try renderer.deinit();
     // the mix thread reads the library's sound tables: it stops before the library goes
     audio.stop();
-    if (build_options.dev) running.lib.deinit();
+    if (reloads) running.lib.deinit();
 }
 
 var reply_buf: [256]u8 = undefined;

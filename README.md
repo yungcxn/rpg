@@ -26,7 +26,7 @@ My main inspiration for this are the first _The Legend of Zelda_ Games in the ea
 zig build
 ```
 
-Windows (release only, no hot reload) needs the [Vulkan SDK](https://vulkan.lunarg.com/sdk/home)
+Windows (no hot reload) needs the [Vulkan SDK](https://vulkan.lunarg.com/sdk/home)
 and the [GLFW binaries](https://www.glfw.org/download), with their `lib-mingw-w64` folder renamed
 to `lib`. The SDK is found by `%VULKAN_SDK%` (else `-Dvulkan=<dir>`). Example in PowerShell:
 

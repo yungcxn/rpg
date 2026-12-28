@@ -17,9 +17,6 @@ pub fn build(b: *std.Build) void {
     };
     const default_target: std.Target.Query = if (libs.dev) .{} else release_floor;
     const target = b.standardTargetOptions(.{ .default_target = default_target });
-    if (libs.dev and target.result.os.tag == .windows) {
-        std.process.fatal("dev mode (hot reload) is linux only: -Ddev=false", .{});
-    }
     const optimize = b.standardOptimizeOption(.{});
 
     const engine = engine_tables(b, libs, target, optimize);
@@ -38,7 +35,9 @@ pub fn build(b: *std.Build) void {
     const game = game_roots.module(b, recipes, "src/game/main.zig", target, optimize);
     const sim = game_roots.module(b, recipes, "src/game/sim.zig", target, optimize);
     const library = game_roots.module(b, recipes, "src/game/lib.zig", target, optimize);
-    game_steps(b, game, if (libs.dev) library else null);
+    // windows never reloads, so no library
+    const reloads = libs.dev and target.result.os.tag != .windows;
+    game_steps(b, game, if (reloads) library else null);
 
     // -Dbless: the scenario and grade tests rewrite their golden files and floors instead
     const test_options = b.addOptions();
@@ -229,8 +228,7 @@ const Libs = struct {
         });
         const dev_flags = b.addOptions();
         const dev = b.option(bool, "dev", "Dev mode: F1/F2/F3, ctl, record, hot reload, the " ++
-            "dev start (default on, windows off; off is the player release)") orelse
-            (b.graph.host.result.os.tag != .windows);
+            "dev start (default on; off is the player release)") orelse true;
         dev_flags.addOption(bool, "dev", dev);
         const lang = b.option([]const u8, "lang", "The language the game shows, by its code " ++
             "(src/game/ui/text/; default en)") orelse "en";
