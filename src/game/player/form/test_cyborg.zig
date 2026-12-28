@@ -416,11 +416,11 @@ const Shown = struct {
     }
 };
 
-// presses he takes for something else, or never: in the wind up all but the last ten ticks are lost
-// by the rule of every form (kb/design/combat.txt press buffer)
+// presses he takes for something else, or never: early in the wind up they are lost by the rule of
+// every form (kb/design/combat.txt press buffer)
 fn takes_none(player: *const Player, arm: arm_band.Arm, key: input_control.Action) bool {
     if (player.mode != .attack) return true;
-    if (player.mode_ticks < player.spec().windup) return true;
+    if (player.mode_ticks + combat.buffer_ticks <= player.spec().windup) return true;
     return switch (arm) {
         // no jaw stands there yet, a load in the beat waits for its end
         .buster => player.move != .light1,
@@ -428,11 +428,13 @@ fn takes_none(player: *const Player, arm: arm_band.Arm, key: input_control.Actio
         .drill => player.move == .arm_heavy2,
         // the row of leaps is full, but in the last drop
         .staff => key == .heavy and player.move == .heavy and player.mode_ticks < 46,
-        .saber, .punch, .fangs, .iron, .wheel, .umbrella, .thrower, .pipe, .fork => false,
+        // the puff goes on into the bat, that is its blow
+        .pipe => player.move == .heavy and player.mode_ticks < player.spec().windup,
+        .saber, .punch, .fangs, .iron, .wheel, .umbrella, .thrower, .fork => false,
     };
 }
 
-test "cyborg: pressed once a blow is out no key is lost, with every arm, the next comes in time" {
+test "cyborg: pressed as a blow comes out or later no key is lost, with every arm" {
     const t = std.testing;
     const longest = 90;
     const keys = [_]input_control.Action{ .attack, .heavy };
@@ -448,7 +450,8 @@ test "cyborg: pressed once a blow is out no key is lost, with every arm, the nex
         }
         for (0..longest) |pressed| {
             defer before.step(.empty);
-            if (pressed % 2 == 1) continue;
+            // at 0 the first key is still down
+            if (pressed == 0 or pressed % 2 == 1) continue;
             for (keys) |key| {
                 if (takes_none(&before.player, arm, key)) continue;
                 var game = before;

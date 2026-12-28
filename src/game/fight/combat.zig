@@ -742,8 +742,8 @@ pub const riposte_lead = 10;
 // a move the class never starts: a release with no arm, another class's own
 pub const unreleased: Spec = .{ .windup = 0, .active = 0, .recover = 1, .motion = .shoot };
 
-// a press waits this long for its move to be able to start; one made once the running move's
-// blade is out waits for its chain (Player.buffer_waits)
+// a press waits this long for its move to be able to start; one still alive as the running move's
+// blade comes out, or made since, waits for its chain (Player.buffer_waits)
 pub const buffer_ticks = 10;
 // a held move that charges turns into the charge stance at the end of its wind up; let go
 // before `charge_min` ticks of holding: the pressed move, before `charge_full`: a heavy, after:

@@ -41,6 +41,7 @@ comptime {
         .level = "the walk stays at the first: a tick more untouchable each (test_boot_fire.zig)",
         .chassis = "the cyborg's body level: drawing only (player/form/cyborg.zig body_level)",
         .pool = "the water his hat went through: drawing only",
+        .knocked_press = "the walk hurts nothing: no knock ever starts",
         .reeled = "the walk hurts nothing: no knock ever starts",
         .tired = "the last input's bar, kept for drawing only",
         .trail = "the dash trail: drawing only (check_forms bounds its length)",
@@ -773,7 +774,8 @@ fn check_branch(
         if (branch_start) return fail("a branch move outside a move", was, input, now);
         return;
     }
-    const waiting = was.buffer_waits or was.buffer_age < sim.combat.buffer_ticks;
+    const blade_out = was.mode_ticks >= was.spec().windup;
+    const waiting = was.buffer_waits or blade_out or was.buffer_age < sim.combat.buffer_ticks;
     const press = press: {
         if (input.press != .none) break :press input.press;
         if (waiting) break :press was.buffered;

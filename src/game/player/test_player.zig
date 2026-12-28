@@ -188,11 +188,13 @@ test "light chain: a press late in a swing starts the next hit, the third starts
     }
 }
 
-test "a press once the blade is out waits for the chain, one in the wind up ages out" {
+test "a press late in the wind up or later waits for the chain, one mashed early ages out" {
     const testing = std.testing;
     const heavy = class.spec(.reach, .heavy);
     try testing.expect(heavy.chain_from - heavy.windup > combat.buffer_ticks);
-    for ([_]u16{ heavy.windup, 1 }) |at| {
+    const kept_from = heavy.windup - combat.buffer_ticks;
+    try testing.expect(kept_from > 2);
+    for ([_]u16{ heavy.windup, heavy.windup - 1, kept_from, kept_from - 2, 1 }) |at| {
         var player = Player.init(spawn_at);
         player.weapon = .reach;
         player.update(.{ .press = .heavy }, solid);
@@ -201,9 +203,28 @@ test "a press once the blade is out waits for the chain, one in the wind up ages
         while (player.move == .heavy and player.mode == .attack) {
             player.update(.{}, solid);
         }
-        const waited = at >= heavy.windup;
+        const waited = at >= kept_from;
         try testing.expectEqual(waited, player.move == .heavy2 and player.mode == .attack);
     }
+}
+
+test "a key pressed while a blow knocks him goes off as he has his body back, the last one" {
+    const testing = std.testing;
+    for ([_]combat.Press{ .light, .heavy, .roll }) |press| for (1..5) |at| {
+        var player = Player.init(spawn_at);
+        player.knock = .{ fixed.sub(3), 0 };
+        var answered: usize = 0;
+        for (0..30) |tick| {
+            const first: combat.Press = if (tick == 0) .parry else .none;
+            const pressed = if (tick == at) press else first;
+            player.update(.{ .press = pressed }, solid);
+            if (player.mode == .idle) continue;
+            answered = tick;
+            break;
+        }
+        try testing.expect(answered >= at and answered < 12);
+        try testing.expectEqual(press == .roll, player.mode == .roll);
+    };
 }
 
 fn chain_press(player: *Player, press: combat.Press) combat.Move {
@@ -236,16 +257,16 @@ test "each class chains its own number of lights, then starts over; heavy into h
     }
 }
 
-test "a press too early is gone by the time the move could take it" {
+test "a quick double tap of a fast blow is two blows, no third" {
     var player = Player.init(spawn_at);
     player.update(.{ .press = .light }, solid);
     player.update(.{ .press = .light }, solid);
+    while (player.move == .light1) player.update(.{}, solid);
+    try std.testing.expectEqual(combat.Move.light2, player.move);
     const used = until_free(&player, .{}, 200);
-    try std.testing.expectEqual(combat.Move.light1, player.move);
-    try std.testing.expectEqual(
-        @as(usize, class.spec(.hedgecutter, .light1).total() - 1),
-        used,
-    );
+    try std.testing.expectEqual(combat.Move.light2, player.move);
+    const whole: usize = class.spec(.hedgecutter, .light2).total();
+    try std.testing.expectEqual(whole, used);
 }
 
 test "a roll cuts a swing only late in its recovery, a parry recovers in full" {
@@ -257,17 +278,19 @@ test "a roll cuts a swing only late in its recovery, a parry recovers in full" {
     player.update(.{ .press = .roll }, solid);
     while (player.mode == .attack) player.update(.{}, solid);
     try testing.expectEqual(Player.Mode.roll, player.mode);
-    player = Player.init(spawn_at);
-    player.update(.{ .press = .light }, solid);
-    player.update(.{ .press = .roll }, solid);
-    _ = until_free(&player, .{}, 200);
-    try testing.expect(player.mode != .roll);
-    player = Player.init(spawn_at);
-    player.update(.{ .press = .parry }, solid);
-    try testing.expect(player.parrying() or player.mode_ticks == 0);
-    player.update(.{ .press = .roll }, solid);
-    const used = until_free(&player, .{}, 200);
-    try testing.expectEqual(@as(usize, class.spec(.hedgecutter, .parry).total() - 1), used);
+    // pressed right after the key it waits, but cuts neither any sooner
+    for ([_]combat.Press{ .light, .parry }) |press| {
+        player = Player.init(spawn_at);
+        player.update(.{ .press = press }, solid);
+        const move_spec = player.spec();
+        const whole = press == .parry;
+        const free_from = if (whole) move_spec.total() - 1 else move_spec.cancel_from;
+        player.update(.{ .press = .roll }, solid);
+        var ticks: usize = 1;
+        while (player.mode == .attack) : (ticks += 1) player.update(.{}, solid);
+        try testing.expectEqual(Player.Mode.roll, player.mode);
+        try testing.expect(ticks >= free_from);
+    }
 }
 
 test "a parry stands: the guard never steps the player on, whatever the class" {

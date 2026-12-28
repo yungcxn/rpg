@@ -257,8 +257,11 @@ blood: Blood = .{},
 move: combat.Move = .light1,
 buffered: combat.Press = .none,
 buffer_age: u8 = 0,
-// pressed once the running move's blade was out: it waits for the move's chain, never ages
+// alive as the running move's blade came out, or pressed since: it waits for the move's chain,
+// never ages
 buffer_waits: bool = false,
+// the last key of a blow taken: heard as he has his body back
+knocked_press: combat.Press = .none,
 hold: bool = false,
 hold_heavy: bool = false,
 landed: bool = false,
@@ -310,7 +313,10 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
     self.prev_pos = self.pos;
 
     self.events = .{ .pressed = unheard };
-    if (self.grip != null) return;
+    if (self.grip != null) {
+        self.knocked_press = .none;
+        return;
+    }
 
     if (self.ledge_hop) |*hop| {
         hop.ticks -= 1;
@@ -324,8 +330,17 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
     var input = raw_input;
     if (@reduce(.Add, @abs(self.knock)) > knock_stop) {
         self.move_by(self.knock, solid);
-        if (@reduce(.Add, @abs(self.knock)) > knock_control) input = .{};
+        if (@reduce(.Add, @abs(self.knock)) > knock_control) {
+            input = .{};
+            // an arm's running move has heard it already
+            const heard = self.mode == .attack and self.keys() != null;
+            if (raw_input.press != .none and !heard) self.knocked_press = raw_input.press;
+        }
         self.knock = fixed.hundredths(self.knock, knock_keep_hundredths);
+    }
+    if (@reduce(.Add, @abs(self.knock)) <= knock_control) {
+        if (input.press == .none) input.press = self.knocked_press;
+        self.knocked_press = .none;
     }
 
     self.pool.left -|= 1;
@@ -511,18 +526,26 @@ fn remember(self: *Player, press: combat.Press) void {
     if (press != .none) {
         self.buffered = press;
         self.buffer_age = 0;
-        const blade_out = self.mode == .attack and self.mode_ticks >= self.spec().windup;
         // an arm's blow is asked for whenever he likes in a dash
         const dashes_on = self.mode == .roll and self.shape().arms;
-        self.buffer_waits = blade_out or self.mode == .swap or dashes_on;
+        self.buffer_waits = self.blade_out() or self.mode == .swap or dashes_on;
         return;
     }
     // a let go hold waits out the dash or move it was let go in: the charge is spent
     if (self.buffered == .light and self.releases()) return;
     const busy = self.mode == .attack or self.mode == .swap or self.mode == .roll;
+    // a press late in the wind up is as good as one a tick later
+    if (self.buffered != .none and self.blade_out()) {
+        self.buffer_waits = true;
+        self.buffer_age = 0;
+    }
     if (self.buffer_waits and busy) return;
     self.buffer_age +|= 1;
     if (self.buffer_age > combat.buffer_ticks) self.buffered = .none;
+}
+
+fn blade_out(self: *const Player) bool {
+    return self.mode == .attack and self.mode_ticks >= self.spec().windup;
 }
 
 // null while the buffered press waits

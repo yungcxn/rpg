@@ -192,7 +192,7 @@
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "waits",
+      "state": "ready",
       "at": "2026-12-23 23:05",
       "after": [],
       "notes": [
@@ -270,7 +270,7 @@
         {
           "id": "press-buffer-smooth",
           "title": "all forms: a press late in a wind up or in the first ticks of a hurt is kept",
-          "state": "waits",
+          "state": "done",
           "notes": [
             "Player.zig remember: a press still alive as the blade comes out waits for the chain",
             "hurt: his first 8 ticks hear no key, kept they go off as he is free",
