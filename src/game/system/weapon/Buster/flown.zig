@@ -86,9 +86,13 @@ const flying: std.EnumArray(SheetStrip.Dir, [2]f32) = .init(.{
 /// px of its way till it is over its lane
 const drifts = 24;
 
-/// where a shot or the sphere over this ground px is seen, `way` px from where it left him
+/// where the sphere over this ground px is seen, `way` px from where it left him
 pub fn seen(ground: [2]f32, dir: SheetStrip.Dir, way: f32) [2]f64 {
-    const from = lifts.get(dir);
+    return drifts_from(lifts.get(dir), ground, dir, way);
+}
+
+/// the same for what left him `from` px off its ground
+pub fn drifts_from(from: [2]f32, ground: [2]f32, dir: SheetStrip.Dir, way: f32) [2]f64 {
     const to = flying.get(dir);
     const share = @min(1, way / drifts);
     return .{

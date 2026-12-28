@@ -5,6 +5,9 @@ const fixed = @import("engine:fixed.zig");
 const combat = @import("../../fight/combat.zig");
 const input_control = @import("../../input/control.zig");
 const Player = @import("../../Player.zig");
+const Game = @import("../../Game.zig");
+const test_util = @import("../../system/test_util.zig");
+const test_wheel = @import("../../system/weapon/test_wheel.zig");
 const art_form_cyborg = @import("../../art/form/cyborg.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -372,9 +375,6 @@ test "the cyborg's px as his weapons read them lie where his body of that level 
 }
 
 test "cyborg: a blow pressed in any tick of the dash comes out of it, with every arm and key" {
-    const Game = @import("../../Game.zig");
-    const test_util = @import("../../system/test_util.zig");
-    const test_wheel = @import("../../system/weapon/test_wheel.zig");
     const keys = [_]input_control.Action{ .attack, .heavy };
     for (std.enums.values(arm_band.Arm)) |arm| for (keys) |key| {
         for (1..Player.roll_ticks) |pressed| {
@@ -399,4 +399,81 @@ test "cyborg: a blow pressed in any tick of the dash comes out of it, with every
             try std.testing.expect(tick <= @max(pressed, player_form_cyborg.strikes_from) + 3);
         }
     };
+}
+
+// what he does and what is heard: a press that changes nothing of it was lost
+const Shown = struct {
+    mode: Player.Mode,
+    move: combat.Move,
+    ticks: u32,
+    heard: usize,
+
+    fn of(game: *const Game) Shown {
+        const player = &game.player;
+        const move = if (player.mode == .attack) player.move else .light1;
+        const heard = game.sounds.slice().len;
+        return .{ .mode = player.mode, .move = move, .ticks = player.mode_ticks, .heard = heard };
+    }
+};
+
+// presses he takes for something else, or never: in the wind up all but the last ten ticks are lost
+// by the rule of every form (kb/design/combat.txt press buffer)
+fn takes_none(player: *const Player, arm: arm_band.Arm, key: input_control.Action) bool {
+    if (player.mode != .attack) return true;
+    if (player.mode_ticks < player.spec().windup) return true;
+    return switch (arm) {
+        // no jaw stands there yet, a load in the beat waits for its end
+        .buster => player.move != .light1,
+        // below the ground, the key is still down
+        .drill => player.move == .arm_heavy2,
+        // the row of leaps is full, but in the last drop
+        .staff => key == .heavy and player.move == .heavy and player.mode_ticks < 46,
+        .saber, .punch, .fangs, .iron, .wheel, .umbrella, .thrower, .pipe, .fork => false,
+    };
+}
+
+test "cyborg: pressed once a blow is out no key is lost, with every arm, the next comes in time" {
+    const t = std.testing;
+    const longest = 90;
+    const keys = [_]input_control.Action{ .attack, .heavy };
+    const plain = try t.allocator.create([longest * 3]Shown);
+    defer t.allocator.destroy(plain);
+    for (std.enums.values(arm_band.Arm)) |arm| for (keys) |first| {
+        var before = armed(arm);
+        for (0..2) |_| before.step(test_util.press(first));
+        var alone = before;
+        for (plain) |*shown| {
+            alone.step(.empty);
+            shown.* = .of(&alone);
+        }
+        for (0..longest) |pressed| {
+            defer before.step(.empty);
+            if (pressed % 2 == 1) continue;
+            for (keys) |key| {
+                if (takes_none(&before.player, arm, key)) continue;
+                var game = before;
+                const waited = for (0..longest) |wait| {
+                    game.step(if (wait < 2) test_util.press(key) else .empty);
+                    if (!std.meta.eql(Shown.of(&game), plain[pressed + wait])) break wait;
+                } else longest;
+                errdefer std.debug.print("M {t}: {t}, then {t} at {t} {d}\n", .{
+                    arm, first, key, before.player.move, before.player.mode_ticks,
+                });
+                try t.expect(waited < longest);
+            }
+        }
+    };
+}
+
+fn armed(arm: arm_band.Arm) Game {
+    var game: Game = Game.init();
+    game.mobs.n = 0;
+    game.player.form = .cyborg;
+    game.skilltree.arms_undrawn = true;
+    game.skilltree.put_arm_level(arm, 3);
+    game.player.arms.held = arm;
+    game.player.dir = .right;
+    test_util.feet_at(&game, test_wheel.open_ground(&game));
+    game.step(.empty);
+    return game;
 }

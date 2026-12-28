@@ -60,6 +60,14 @@ pub const Tint = struct {
     y: f64 = 0,
     radius: f64 = 999,
     solid: ?Color = null,
+
+    /// a px of his own at `x`, `y` on its ramp by how bright it is, null: edge, or out of its reach
+    pub fn of(tint: Tint, x: f64, y: f64, color: Color) ?Color {
+        const dx = x - tint.x;
+        const dy = y - tint.y;
+        if (color == .ink or dx * dx + dy * dy > tint.radius * tint.radius) return null;
+        return tint.solid orelse tint.ramp[@min(3, rank(color) -| 1 + tint.shift)];
+    }
 };
 
 /// the light round the muzzle at `x`, `y`; he stands at `bx`, `gy`

@@ -206,10 +206,14 @@ pub fn hanging(to: anytype, hung: Look, side: flotsam.Side) void {
     }
     if (rings == 2) flames(pen, at, r, hung.t, 270, 0.5, to.floor);
     const pressed = fresh < stopped;
+    const bitten = if (hung.jaw) |now| now.locked else null;
     ball(pen, at, .{
         .r = r,
         .wide = if (pressed) squeezed(to, 0.74) else 1,
-        .heat = @as(usize, @intFromBool(fresh < 5)) + @intFromBool(pressed),
+        .heat = if (bitten) |frames|
+            @as(usize, if (frames < bite_flash) 2 else 1)
+        else
+            @as(usize, @intFromBool(fresh < 5)) + @intFromBool(pressed),
         .rings = rings,
         .t = hung.t,
         .floor = to.floor,
@@ -220,6 +224,7 @@ pub fn hanging(to: anytype, hung: Look, side: flotsam.Side) void {
         crawling(pen, at, r + 2, hung.t, to.floor);
     }
     closing(to, hung, r, side);
+    if (bitten) |frames| snapped_in(pen, at, r, frames);
     if (fresh < shock_seen) pressed_on(to, at, r, fresh, accent, rings);
 }
 
@@ -258,6 +263,24 @@ fn closing(to: anytype, hung: Look, r: f64, side: flotsam.Side) void {
         .ramp = accents[now.nth],
         .locked = now.locked,
     });
+}
+
+/// frames it stands white as the claws bite
+const bite_flash = 3;
+
+/// the bite: a ring of light falls in on it, as fast as the jaw was slow
+fn snapped_in(pen: anytype, at: [2]f64, r: f64, frames: usize) void {
+    if (frames >= bite_flash) return;
+    const far = r + 11 - 4 * float(frames);
+    const wide = 1.4 - 0.7 * float(frames);
+    var d: f64 = 0;
+    while (d <= @max(0, wide)) : (d += 0.7) {
+        const steps: usize = @intFromFloat((far + d) * 7);
+        for (0..steps) |s| {
+            const a = float(s) / float(steps) * tau;
+            pen.put(at[0] + trig.cos(a) * (far + d), at[1] + trig.sin(a) * (far + d), .snow);
+        }
+    }
 }
 
 /// a press in time: white, claws home, the blow runs out through air and grass

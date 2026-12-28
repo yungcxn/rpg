@@ -174,8 +174,9 @@ test "buster: the sphere gone from under his hands he is free at once" {
     try t.expectEqual(.idle, game.player.mode);
 }
 
-test "buster: a jaw missed late or early, the heavy key is dead till that sphere is gone" {
-    for (0..3) |rings| for ([_]bool{ true, false }) |late| for ([_]bool{ true, false }) |foe_near| {
+test "buster: a jaw missed late or early, the heavy pressed once waits till that sphere is gone" {
+    for (0..3) |rings| for (0..8) |how| {
+        const late, const foe_near, const mashed = .{ how & 1 > 0, how & 2 > 0, how & 4 > 0 };
         var game = armed(3, .right);
         if (foe_near) test_wheel.placed(&game, .crab, 1, .{.{ 28, 0 }});
         game.step(heavy);
@@ -185,12 +186,12 @@ test "buster: a jaw missed late or early, the heavy key is dead till that sphere
         while (buster.held_sphere() == null) game.step(.empty);
         const missed = buster.held_sphere().?;
         const k: u2 = @intCast(rings);
-        if (!late) try press_at(&game, k, Beat.white(k) - 2);
+        if (!late) try press_at(&game, k, Beat.keeps(k) - 2);
         while (!missed.crept) game.step(.empty);
         // mashed on
         var dead: usize = 0;
         while (buster.mine == null) : (dead += 1) {
-            game.step(if (dead % 3 == 0) heavy else .empty);
+            game.step(if (if (mashed) dead % 3 == 0 else dead == 4) heavy else .empty);
             try t.expect(dead < 120);
             if (missed.phase != .creeps and missed.phase != .sticks) continue;
             const off = @abs(missed.at[0] - missed.hung[0]);

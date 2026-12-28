@@ -176,6 +176,13 @@ design forms: the user's decisions on the forms (morphs)
     his shoulder. His soles are 3 px under feet_middle, not over it (saber/blade_way.zig, a test).
   - a blow pressed anywhere in his dash is kept and cuts the dash from its 14th tick on (12-28);
     the other forms keep the ten ticks a press lives.
+  - the buster is in his fist in every body, load, shot and sphere start at its mouth (12-28;
+    view/form/cyborg/buster/gun.zig). Its heavy's sign is the bite: the claws touch, steel rings,
+    higher each jaw, all goes white and stays lit for the 18 ticks a press counts; one up to 10
+    ticks before is kept and lands with the bite, an earlier one breaks the jaw.
+  - no press is lost once a blow is out, with every arm (12-28, a test): it waits for the move's
+    chain. Iron: with the core on the ground the press clicks dry and waits for it; given up, it is
+    gone. A heavy pressed while a missed sphere is in the way hangs the next once it is clear.
   - wheel: driven against a rock it rings and stops the game twice a second at most.
   - the change into him takes about 1.2 s, as the vampire's, back is shorter (the user 2026-12-26).
     It is called (page cyborg-change, the same day; picture picks/cyborg-change.png): he looks up,

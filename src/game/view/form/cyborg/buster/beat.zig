@@ -3,6 +3,7 @@
 const ease = @import("engine:ease.zig");
 const fixed = @import("engine:fixed.zig");
 const Air = @import("Air.zig");
+const buster_gun = @import("gun.zig");
 const loaded = @import("loaded.zig");
 const cyborg_ink = @import("../../../../art/form/cyborg/ink.zig");
 const burst_rings = @import("../../../../art/form/cyborg/buster/burst_rings.zig");
@@ -100,7 +101,7 @@ fn hangs(air: Air, sphere: *const Sphere, mine: bool) void {
     const age: usize = sphere.clock / frame_ticks;
     // out of the muzzle fast, slowing, then no press moves it
     const out = ease.out(.cubic, @min(1, float(age + 1) / 10));
-    const from = air.hand(.fist);
+    const from = buster_gun.before_mouth(air.body, air.dir, 0) orelse air.hand(.fist);
     const mixed = if (out < 1) cyborg_ink.mix(from, rest, out) else rest;
     const at = [2]f64{ @round(mixed[0]), @round(mixed[1]) };
     var to = air.both(at, sphere.dir);
@@ -126,7 +127,7 @@ fn hangs(air: Air, sphere: *const Sphere, mine: bool) void {
     air.pay(Air.over_foes(sphere.at[1]), sphere_most);
 }
 
-/// how far the jaw has closed that he waits for: it stands home as long as a press still counts
+/// how far the jaw has closed that he waits for: it stands home, lit, as long as a press counts
 fn jaw_now(air: Air) ?hung.Look.Closing {
     const player = &air.game.player;
     if (player.mode != .attack) return null;
@@ -137,7 +138,7 @@ fn jaw_now(air: Air) ?hung.Look.Closing {
         .nth = k,
         .ripe = @min(1, float(gone) / whole),
         .birth = @min(1, float(gone + frame_ticks) / 6),
-        .locked = if (cyborg_ink.since(player.mode_ticks, Beat.touches(k))) |ticks|
+        .locked = if (Beat.bitten(player.move, player.mode_ticks)) |ticks|
             ticks / frame_ticks
         else
             null,
@@ -162,7 +163,8 @@ fn fist(air: Air) void {
     const ticks = player.mode_ticks;
     const t = air.game.tick / frame_ticks;
     const sphere: ?*const Sphere = if (buster.mine) |i| &buster.spheres[i] else null;
-    const light = power(sphere, move, ticks);
+    // a press kept for the bite is seen in his fist at once
+    const light = if (buster.early) 1 else power(sphere, move, ticks);
     const hand = air.hand(.fist);
     if (light > 0) {
         ion.ion_back(air.pen(), hand, t, light);
@@ -227,6 +229,7 @@ fn power(mine: ?*const Sphere, move: anytype, ticks: u32) f64 {
         if (winds(sphere, move, ticks)) |frames| return @min(1, float(frames + 1) / 4);
         const k = Beat.jaw_of(move) orelse return 0;
         if (k > 0 and ticks < 14) return 1 - float(ticks) / 16;
+        if (Beat.bitten(move, ticks) != null) return 0.8;
         return if (ticks + 10 >= Beat.touches(k)) 0.5 else 0;
     }
     const since: u32 = switch (sphere.phase) {

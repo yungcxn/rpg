@@ -8,6 +8,7 @@ const Sorted = @import("engine:Sorted.zig");
 const cell = @import("engine:sheet/cell.zig");
 const layout = @import("engine:shader/layout.zig");
 const load = @import("../../../fight/form/cyborg/load.zig");
+const Beat = @import("../../../fight/form/cyborg/buster.zig").Beat;
 const Worlds = @import("../../../system/weapon/Buster/Worlds.zig");
 const Sphere = @import("../../../system/weapon/Buster/Sphere.zig");
 const flown = @import("../../../system/weapon/Buster/flown.zig");
@@ -96,11 +97,15 @@ pub fn lights(game: *const Game, sun: [3]f32, out: []layout.Light) usize {
             .lifts = if (world.stage < 3) 0 else lifts * share,
         });
     }
-    for (&buster.spheres) |*sphere| shines.add(sphere.at, sphere.dir, sphere.way, .{
-        .radius = sphere_radius(sphere),
-        .color = ring_lights[sphere.rings],
-        .lifts = lifts_under(sphere),
-    });
+    for (&buster.spheres, 0..) |*sphere, i| {
+        const his = buster.mine == @as(u8, @intCast(i)) and player.mode == .attack;
+        const bite = if (his) bite_lifts(Beat.bitten(player.move, player.mode_ticks)) else 0;
+        shines.add(sphere.at, sphere.dir, sphere.way, .{
+            .radius = sphere_radius(sphere) + bite,
+            .color = ring_lights[sphere.rings],
+            .lifts = lifts_under(sphere) + bite,
+        });
+    }
     return shines.n;
 }
 
@@ -123,6 +128,12 @@ fn sphere_radius(sphere: *const Sphere) f32 {
         .bursts => (52 + 6 * rings) * fades(sphere.age, 24),
         .pops, .spent => 32 * fades(sphere.age, 14),
     };
+}
+
+/// the claws bite: it flares, then stays lit as long as a press counts
+fn bite_lifts(bitten: ?u32) f32 {
+    const ticks = bitten orelse return 0;
+    return 14 + 12 * fades(@intCast(ticks), 8);
 }
 
 /// half as wide as the light on the grass under it: its rings make it, a press flares it up

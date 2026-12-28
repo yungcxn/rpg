@@ -13,10 +13,8 @@ const load = @import("../../../../fight/form/cyborg/load.zig");
 const leaves = @import("../../../../fight/form/cyborg/buster.zig").leaves;
 const Layer = @import("../../../fight/Layer.zig");
 const Player = @import("../../../../Player.zig");
-const Worlds = @import("../../../../system/weapon/Buster/Worlds.zig");
-const flown = @import("../../../../system/weapon/Buster/flown.zig");
 const player_form_cyborg = @import("../../../../player/form/cyborg.zig");
-const at_rest = @import("../at_rest.zig");
+const buster_gun = @import("gun.zig");
 const Air = @import("Air.zig");
 
 const frame_ticks = Air.frame_ticks;
@@ -33,7 +31,7 @@ pub fn add(air: Air) void {
     if (!air.shown) return;
     if (player.mode == .attack) return let_go(air);
     const held = player.arms.charge;
-    if (held < load.shown_from) return;
+    if (held < load.shown_from) return buster_gun.add(air, null);
     const stage: usize = player.charge_stage();
     const now: Now = .{
         .stage = stage,
@@ -41,7 +39,7 @@ pub fn add(air: Air) void {
         .t = air.buster.load_clock / frame_ticks,
     };
     shines(air, now, null);
-    at_muzzle(air, now);
+    at_muzzle(air, now, true);
 }
 
 /// the stage that stands at his muzzle now, null: none
@@ -54,31 +52,21 @@ pub fn shown_stage(player: *const Player) ?usize {
     return if (stage > 0 and player.mode_ticks < leaves) stage else null;
 }
 
-fn at_muzzle(air: Air, now: Now) void {
+fn at_muzzle(air: Air, now: Now, draws_in: bool) void {
     const at = muzzle(air, now.stage);
     little_world.held(air.both(at, air.dir), .{
         .at = at,
         .stage = now.stage,
         .age = now.age,
         .t = now.t,
+        .draws_in = draws_in,
     });
     air.pay(air.feet_key + Air.over, world_most);
 }
 
 /// where the world of a stage stands before the muzzle: from there it flies
 fn muzzle(air: Air, stage: usize) [2]f64 {
-    // in a dash he carries it low: one mouth, the load before it
-    if (at_rest.before_mouth(air.body, air.dir, globe.radius[stage])) |low| return low;
-    const ahead = air.dir.ahead();
-    const far = Worlds.from_feet[stage];
-    const at = [2]f32{
-        @as(f32, @floatCast(air.feet[0])) + far * ahead[0],
-        @as(f32, @floatCast(air.feet[1])) + far * ahead[1],
-    };
-    var out = flown.seen(at, air.dir, 0);
-    // it goes with his hand as he walks
-    if (Air.is_side(air.dir)) out[0] += air.hand(.fist)[0] - air.feet[0] - 7 * ahead[0];
-    return out;
+    return buster_gun.before_mouth(air.body, air.dir, globe.radius[stage]) orelse air.hand(.fist);
 }
 
 const Now = struct { stage: usize, age: usize, t: usize };
@@ -87,16 +75,7 @@ const Now = struct { stage: usize, age: usize, t: usize };
 fn shines(air: Air, now: Now, torn: ?usize) void {
     const stage = now.stage -| 1;
     const clock = load_light.reach[stage] + now.age;
-    const hand = air.hand(.fist);
-    const ahead = air.dir.ahead();
-    const far = 3 + cyborg_ink.float(stage) * 1.6;
-    const low = at_rest.before_mouth(air.body, air.dir, globe.radius[now.stage]);
-    const at: [2]f64 = if (low) |mouth| mouth else switch (air.dir) {
-        .right, .left => .{ hand[0] + far * ahead[0], @min(hand[1], air.feet[1] - 11) },
-        .down => .{ hand[0], hand[1] + far },
-        // where his raised hand is, not on his back
-        .up => muzzle(air, now.stage),
-    };
+    const at = muzzle(air, now.stage);
     var remapped = air.pen();
     remapped.remap = &load_light.maps[stage];
     const pen: Torn = .{ .pen = remapped, .part = part: {
@@ -104,6 +83,7 @@ fn shines(air: Air, now: Now, torn: ?usize) void {
     }, .seed = now.t / 2 };
     const aura = load_light.aura_of(stage, now.t);
     const tint = if (torn == null and now.stage > 0) tint_of(stage, now, clock, at) else null;
+    buster_gun.add(air, tint);
     if (aura != null or tint != null) {
         var body: Figure = undefined;
         body.read(&air.game.player, air.body);
@@ -153,6 +133,7 @@ const Torn = struct {
     }
 };
 
+/// the shot has left: the gun is thrown up, the light it left breaks up
 fn let_go(air: Air) void {
     const player = &air.game.player;
     const stage: usize = load.stage_of_move(player.move);
@@ -162,8 +143,8 @@ fn let_go(air: Air) void {
         .stage = stage,
         .age = globe.settled,
         .t = air.buster.load_clock / frame_ticks,
-    });
-    if (stage == 0 or age >= broken_up) return;
+    }, false);
+    if (stage == 0 or age >= broken_up) return buster_gun.add(air, null);
     shines(air, .{ .stage = stage, .age = age, .t = air.game.tick / frame_ticks }, age);
 }
 
@@ -205,13 +186,8 @@ pub const Figure = struct {
                 const i: usize = @ctz(rest);
                 const x = left + cyborg_ink.float(i);
                 const y = top + cyborg_ink.float(j);
-                const dx = x - tint.x;
-                const dy = y - tint.y;
-                if (dx * dx + dy * dy > tint.radius * tint.radius) continue;
                 const color = figure.px.at(i, j);
-                if (color == .ink) continue;
-                const step = @min(3, load_light.rank(color) -| 1 + tint.shift);
-                pen.put(x, y, tint.solid orelse tint.ramp[step]);
+                pen.put(x, y, tint.of(x, y, color) orelse continue);
             }
         }
     }

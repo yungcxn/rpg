@@ -285,6 +285,10 @@ statuses (the user 2026-12-07, q and a; none built yet):
 - press buffer (2026-12-13, playtest round 2, q and a): a press made once the running move's
   blade is out waits until its chain opens (slow heavies chain 16 to 22 ticks after); a press
   in the wind up still ages out after combat.buffer_ticks, so mashing chains nothing early.
+  Looked at again (the user 2026-12-28, open: press-buffer-smooth), measured on the cyborg: there is
+  a cliff. A press on the last tick of a wind up ages out before the chain opens, so the whole wind
+  up is deaf (6 to 42 ticks); a tick later it waits as long as it takes (up to 106). No delay is
+  added: a free body answers in the tick of the press, the last press wins.
 - player levels (2026-12-24, q and a): the body branch of the skill tree raises the player from
   level 1 to 5; a level changes his look. "health, stamina and mana are raised by collectibles":
   never by a level (plans/player-levels.txt). What a level gives (the user 2026-12-25: "lets just

@@ -126,7 +126,7 @@ pub const Fields = struct {
         }
     }
 
-    pub fn is_white(fields: *const Fields, x: i32, y: i32) bool {
+    fn is_white(fields: *const Fields, x: i32, y: i32) bool {
         const row = y + feet_row;
         const column = x + middle;
         if (row < 0 or row >= rows or column < 0 or column >= columns) return false;

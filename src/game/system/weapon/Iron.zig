@@ -275,7 +275,7 @@ fn acts(self: *Iron, context: Context, ticks: u32) void {
         self.slides(scene, kick_px[heat], share(ticks, long), kick_lift[heat]);
         if (ticks >= long + 6) self.after_kick(player);
     } else if (move == fight_form_cyborg_iron.backs or move == fight_form_cyborg_iron.waits) {
-        self.waiting(player);
+        self.waiting(scene);
     } else if (move == fight_form_cyborg_iron.holds) {
         self.fuse.drawn = false;
     } else if (move == fight_form_cyborg_iron.looks) {
@@ -283,11 +283,14 @@ fn acts(self: *Iron, context: Context, ticks: u32) void {
             (self.fuse.state == .burst and scene.tick -| self.fuse.tick > 20);
         if (over) player.set_mode(.idle);
     } else if (move == fight_form_cyborg_iron.clicks) {
-        if (ticks == click_tick) {
-            self.leave(scene, .{ .kind = .click, .at = lips(player), .up = lips_up });
-            scene.put(arm_sound.id("cyborg_iron_spark", 0, 0), dry_gain, 0, dry_pitch);
-        }
+        if (ticks == click_tick) self.dry(scene);
     }
+}
+
+// a press on an arm without its core
+fn dry(self: *Iron, scene: Scene) void {
+    self.leave(scene, .{ .kind = .click, .at = lips(scene.player), .up = lips_up });
+    scene.put(arm_sound.id("cyborg_iron_spark", 0, 0), dry_gain, 0, dry_pitch);
 }
 
 fn fires(self: *Iron, scene: Scene) void {
@@ -338,11 +341,20 @@ fn after_kick(self: *const Iron, player: *Player) void {
     player.follow(fight_form_cyborg_iron.waits);
 }
 
-fn waiting(self: *const Iron, player: *Player) void {
+fn waiting(self: *Iron, scene: Scene) void {
+    const player = scene.player;
     const core = &self.core;
     if (core.state == .home or core.state == .spent) return player.set_mode(.idle);
     if (core.state == .lies) {
-        if (core.far > wait_ticks or away(player, core.at) > wait_px) return player.set_mode(.idle);
+        if (core.far > wait_ticks or away(player, core.at) > wait_px) {
+            // what was pressed for it goes with it
+            player.buffered = .none;
+            return player.set_mode(.idle);
+        }
+        // a press waits for the core, he hears that it is not there yet
+        const waits = player.buffered == .light or player.buffered == .heavy;
+        const lands = core.far == 0;
+        if (player.events.pressed != null or (lands and waits)) self.dry(scene);
     }
     const walks = @reduce(.Or, player.pos != player.prev_pos);
     const move = if (walks) fight_form_cyborg_iron.backs else fight_form_cyborg_iron.waits;

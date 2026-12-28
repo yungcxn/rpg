@@ -9,7 +9,6 @@ const Spray = @import("../../../fx/Spray.zig");
 const load = @import("load.zig");
 const Shown = @import("Shown.zig");
 const art_form_cyborg_buster = @import("../../../art/form/cyborg/buster.zig");
-const hoops = @import("../../../art/form/cyborg/buster/hoops.zig");
 
 /// the light loads and shoots; the heavy hangs a sphere before him and each press as a jaw of light
 /// closes on it lands his fist there, the last ring of his level brings the great blow by itself
@@ -39,9 +38,11 @@ pub const Beat = struct {
     /// from the sphere's birth or a press to the next jaw
     const breath = 6;
     const closes = [most]u16{ 32, 26, 20 };
-    /// a press counts from the tick the claws turn white, the sign is honest, and so long after
-    /// they touch
-    const late = 4;
+    /// the claws bite, white and heard: from then on a press lands his fist, as long as they stay
+    /// lit, time enough to answer the sign
+    const lit = 18;
+    /// a press so long before the bite is kept for it, an earlier one breaks the jaw
+    const kept = 10;
     /// the great blow lands and stays in the sphere
     pub const struck = 14;
     pub const stays = 4;
@@ -61,28 +62,25 @@ pub const Beat = struct {
         return if (k == 0) born + breath else breath;
     }
 
-    /// the tick its claws touch the sphere
+    /// the tick its claws bite into the sphere
     pub fn touches(k: u2) u16 {
         return opens(k) + closes[k];
     }
 
-    /// the first and the last tick of the move a press counts in
-    pub fn white(k: u2) u16 {
-        return touches(k) - early[k];
+    /// the first tick a press is kept for the bite, and the last one that counts
+    pub fn keeps(k: u2) u16 {
+        return touches(k) - kept;
     }
 
-    pub fn shuts(k: u2) u16 {
-        return touches(k) + late;
+    pub fn lets_go(k: u2) u16 {
+        return touches(k) + lit;
     }
 
-    const early = blk: {
-        var out: [most]u16 = undefined;
-        for (&out, closes) |*ticks, whole| {
-            ticks.* = 0;
-            while (hoops.is_white(@as(f64, whole - ticks.* - 1) / @as(f64, whole))) ticks.* += 1;
-        }
-        break :blk out;
-    };
+    /// ticks since the claws bit, null: a press does not count now
+    pub fn bitten(move: combat.Move, tick: u32) ?u32 {
+        const k = jaw_of(move) orelse return null;
+        return if (tick < touches(k) or tick > lets_go(k)) null else tick - touches(k);
+    }
 };
 
 const frame_ticks = 2;
@@ -118,7 +116,7 @@ pub const moves = blk: {
     out.roll_attack = out.light1;
     out.sprint_attack = out.light1;
     for (Beat.jaws, 0..) |move, k| @field(out, @tagName(move)) = .{
-        .recover = Beat.shuts(k) + 4,
+        .recover = Beat.lets_go(k) + 4,
         .stamina = if (move == sets) 6 else 0,
         .chain_from = combat.never,
         // a dash out of the beat leaves the sphere to itself

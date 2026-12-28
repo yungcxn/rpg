@@ -243,25 +243,33 @@ test "buster: taps as fast as they go off never take a shot's place that still f
     }
 }
 
-test "buster: a press lands his fist from the claws' white to 4 ticks past their touch, no other" {
+test "buster: a press lands his fist as long as the claws are lit, one just before at their bite" {
     for (Beat.jaws, 0..) |_, at| {
         const k: u2 = @intCast(at);
-        try t.expectEqual(([_]u16{ 9, 7, 5 })[k], Beat.touches(k) - Beat.white(k));
-        for (Beat.white(k) - 3..Beat.touches(k) + 7) |tick| {
+        // no press mashed out of the last one is kept, the sign can be answered by who waits for it
+        try t.expect(Beat.keeps(k) > Beat.opens(k) and Beat.lets_go(k) >= Beat.touches(k) + 18);
+        for (Beat.keeps(k) - 3..Beat.lets_go(k) + 3) |tick| {
             var game = armed(3, .right);
             game.step(heavy);
             game.step(.empty);
             for (0..k) |one| try press_at(&game, @intCast(one), Beat.touches(@intCast(one)));
             const sphere = game.runs.buster.held_sphere();
-            const good = tick >= Beat.white(k) and tick <= Beat.touches(k) + 4;
+            const good = tick >= Beat.keeps(k) and tick <= Beat.lets_go(k);
             // past the window the jaw is broken before the press comes
             press_at(&game, k, @intCast(tick)) catch |err| {
-                try t.expect(tick > Beat.touches(k) + 4);
+                try t.expect(tick > Beat.lets_go(k));
                 try t.expectEqual(error.NoSuchTick, err);
                 continue;
             };
             const own = sphere orelse game.runs.buster.held_sphere();
             if (good) {
+                // a kept one lands with the bite, and is seen to wait
+                while (game.player.move == Beat.jaws[k]) {
+                    try t.expect(game.runs.buster.early);
+                    try t.expect(game.player.mode_ticks <= Beat.touches(k));
+                    game.step(.empty);
+                }
+                try t.expect(!game.runs.buster.early);
                 try t.expectEqual(k + 1, own.?.rings);
                 try t.expect(game.player.move == if (k == 2) blow else Beat.jaws[k + 1]);
             } else try t.expectEqual(slips, game.player.move);
@@ -270,7 +278,7 @@ test "buster: a press lands his fist from the claws' white to 4 ticks past their
 }
 
 test "buster: a hit stop in the beat takes the jaw with it, a press in it counts as seen" {
-    for ([_]struct { u16, bool }{ .{ 0, true }, .{ 4, true }, .{ 5, false } }) |row| {
+    for ([_]struct { u16, bool }{ .{ 0, true }, .{ 18, true }, .{ 19, false } }) |row| {
         var game = armed(1, .right);
         game.step(heavy);
         const seen = Beat.touches(0) + row[0];
@@ -671,7 +679,7 @@ test "buster: at three rings alone it climbs to the hook, up as the blow lands, 
         var last: f64 = 0;
         for (0..level) |k| {
             const jaw: u2 = @intCast(k);
-            try press_at(&game, jaw, if (early) Beat.white(jaw) else Beat.touches(jaw));
+            try press_at(&game, jaw, if (early) Beat.keeps(jaw) else Beat.touches(jaw));
             const sphere = &buster.spheres[buster.mine.?];
             if (k + 2 < 3) try t.expectEqual(0, sphere.raised());
         }

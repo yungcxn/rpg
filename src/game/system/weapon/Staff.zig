@@ -132,13 +132,19 @@ pub fn reset(self: *Staff, _: Context) void {
     for (&self.caught.shots) |*shot| shot.phase = .none;
 }
 
-/// heavy once more while he leaps: one leap more, up to his level's most
+/// heavy once more while he leaps: one leap more, up to his level's most; too late for one it waits
+/// for the next heavy
 pub fn press(self: *Staff, context: Context, pressed: Player.Pressed) bool {
     if (context.scene.player.move != .heavy or pressed.press != .heavy) return false;
     const holds = @max(1, self.sum) + self.asked + @intFromBool(self.flies);
-    if (holds < self.most and pressed.tick < Beat.strike + 4) self.asked += 1;
-    return pressed.tick < Beat.strike + 4;
+    const last: u32 = if (self.front < open) Beat.strike + 4 else last_leap;
+    if (pressed.tick >= last) return false;
+    if (holds < self.most) self.asked += 1;
+    return true;
 }
+
+// the drop has him: no leap goes on from here
+const last_leap = Beat.fall - 4;
 
 pub fn step(self: *Staff, context: Context, _: ?[4]i32) void {
     const scene = context.scene;
@@ -205,7 +211,7 @@ fn leaping(self: *Staff, context: Context, at: u32) void {
     if (ticks == 0) self.begin(scene);
     const walled = self.front < open;
     if (ticks == Beat.flight and (walled or self.asked == 0)) ticks = Beat.rise;
-    const late = ticks > Beat.rise and ticks < Beat.fall - 4 and self.asked > 0 and !walled;
+    const late = ticks > Beat.rise and ticks < last_leap and self.asked > 0 and !walled;
     if (late) ticks = Beat.flight;
     if (at >= Beat.plant and ticks == Beat.flight) {
         self.asked -= 1;

@@ -257,6 +257,16 @@ pub const sounds = machine.sounds("cyborg_buster", &.{
         \\ring db -9 = motor 294>440@200 9 .7 lp 3600 .8 a 60 h 130 d 80
         ,
     },
+    // the sign to press: steel bites, nothing else of the set rings like it
+    .{
+        .seconds = &.{0.28722},
+        .line =
+        \\ready db 0 size 0 = noise hp 1800 .7 d 12
+        \\ + modes 440 1:1:300 2.76:.8:190 5.4:.5:70
+        \\ + modes 220 1:1:340 v .7
+        \\ + sine 180>84@30 d 80 v .6
+        ,
+    },
     .{
         .seconds = &.{0.22344},
         .line =

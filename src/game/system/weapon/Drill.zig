@@ -185,10 +185,9 @@ pub fn digs_in(player: *const Player) bool {
         move == fight_form_cyborg_drill.burrows or air_of(move) != null;
 }
 
-/// below no other key starts anything
+/// below no other key starts anything; pressed as he digs himself out it waits till he has landed
 pub fn press(_: *Drill, context: Context, _: Player.Pressed) bool {
-    const move = context.scene.player.move;
-    return move == fight_form_cyborg_drill.burrows or move == fight_form_cyborg_drill.digs;
+    return context.scene.player.move == fight_form_cyborg_drill.burrows;
 }
 
 pub fn step(self: *Drill, context: Context, _: ?[4]i32) void {

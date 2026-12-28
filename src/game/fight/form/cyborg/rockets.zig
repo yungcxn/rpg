@@ -7,7 +7,7 @@ pub const rows = [3]u8{ 1, 3, 5 };
 /// ticks a held move that goes on hitting counts as one more swing
 pub const held_beat = 30;
 /// ticks after its swing began a blow is still that swing's: all that an arm sends out is home
-pub const owed_most = 120;
+pub const owed_most = 136;
 
 /// ticks from the blow until its fin is out, and a full row stands before the first goes
 pub const snap = 2;

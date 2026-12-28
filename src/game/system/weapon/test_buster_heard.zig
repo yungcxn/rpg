@@ -154,14 +154,14 @@ test "buster heard: the beat, the sphere through one into the next, a ring at a 
     try log.is(&.{
         .{ 0, .cyborg_buster_whirl_3 },
         .{ Beat.opens(0) - Beat.born, .cyborg_buster_ring_3 },
-        // open it rings, locked on the sphere it snaps
-        .{ Beat.touches(0) - Beat.born, .cyborg_buster_ring_3 },
+        // open it rings, its bite is the sign to press
+        .{ Beat.touches(0) - Beat.born, .cyborg_buster_ready },
         .{ second, .cyborg_buster_press },
         .{ second + Beat.opens(1), .cyborg_buster_ring_3 },
-        .{ second + Beat.touches(1), .cyborg_buster_ring_3 },
+        .{ second + Beat.touches(1), .cyborg_buster_ready },
         .{ third, .cyborg_buster_press },
         .{ third + Beat.opens(2), .cyborg_buster_ring_3 },
-        .{ third + Beat.touches(2), .cyborg_buster_ring_3 },
+        .{ third + Beat.touches(2), .cyborg_buster_ready },
         .{ blow, .cyborg_buster_press_great },
         .{ blow + Beat.struck, .cyborg_buster_blow_great_3 },
         .{ flies, .cyborg_buster_shot_heavy_3 },
@@ -202,7 +202,7 @@ test "buster heard: a foe driven into the next rams it, a blade is heard once" {
 
 test "buster heard: a jaw missed slips past, lower the later; its rings alone make the rest loud" {
     var before: i8 = 127;
-    for ([_]i32{ -20, -15, -10 }) |off| {
+    for ([_]i32{ -21, -16, -11 }) |off| {
         var game = armed(3, .right);
         var log: Log = .{};
         try log.step(&game, heavy);
@@ -425,7 +425,7 @@ test "buster heard: the full load of his level alone goes off as the great one, 
     };
 }
 
-test "buster heard: his level's last press is the great one, the claws snap before each" {
+test "buster heard: his level's last press is the great one, each bite is heard, higher" {
     for (levels) |level| {
         var game = armed(level, .right);
         var log: Log = .{};
@@ -439,15 +439,23 @@ test "buster heard: his level's last press is the great one, the claws snap befo
         }
         try t.expectEqual(level, presses);
 
+        // he answers each sign as late as it still counts
         game = armed(level, .right);
         log = .{};
         try log.step(&game, heavy);
-        while (game.player.mode_ticks != Beat.opens(0)) try log.step(&game, .empty);
-        const ring = game.sounds.slice()[0];
-        while (game.player.mode_ticks != Beat.touches(0)) try log.step(&game, .empty);
-        const snap = game.sounds.slice()[0];
-        try t.expectEqual(ring.sound, snap.sound);
-        try t.expect(snap.pitch > ring.pitch + 30);
+        var pitch: i16 = -1;
+        for (0..level) |at| {
+            const k: u2 = @intCast(at);
+            while (game.player.move != Beat.jaws[k] or game.player.mode_ticks != Beat.touches(k)) {
+                try log.step(&game, .empty);
+            }
+            const bite = game.sounds.of(.cyborg_buster_ready).?;
+            try t.expect(bite.pitch > pitch);
+            pitch = bite.pitch;
+            while (game.player.mode_ticks != Beat.lets_go(k)) try log.step(&game, .empty);
+            try log.step(&game, heavy);
+            try t.expect(game.player.move != fight_form_cyborg_buster.slips);
+        }
     }
 }
 

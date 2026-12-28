@@ -71,29 +71,22 @@ pub fn hoop(on: anytype, at: [2]f64, how: Hoop, floor: f64) void {
 pub const Jaw = struct {
     r: f64,
     turn: f64,
-    /// 0 to 1 as it opens, and as it comes home; over 1 it is late
+    /// 0 to 1 as it opens, and as it comes home
     birth: f64,
     ripe: f64,
     ramp: [4]Color,
-    /// frames since its claws locked on the sphere
+    /// frames since its claws bit into the sphere: white, now a press counts
     locked: ?usize = null,
 };
 
-/// the claws of a jaw so far home are white: now a press counts
-pub fn is_white(ripe: f64) bool {
-    return ripe > 0.7;
-}
+/// frames the snap of the bite is seen
+const bite_seen = 4;
 
-/// frames the snap of the lock is seen
-const lock_seen = 3;
-
-/// four bows of light, each with a claw that points in: lit more the nearer the moment, ashen
-/// once it has slipped
+/// four bows of light, each with a claw that points in: white from the bite on, not before
 pub fn jaw(pen: anytype, at: [2]f64, how: Jaw) void {
-    const late = how.ripe > 1;
-    const phase = @as(usize, @intFromBool(is_white(how.ripe))) + @intFromBool(late);
-    const line = ([3]Color{ how.ramp[2], .snow, .wine })[phase];
-    const under = ([3]Color{ how.ramp[0], how.ramp[1], .ink })[phase];
+    const bites = how.locked != null;
+    const line: Color = if (bites) .snow else how.ramp[2];
+    const under = if (bites) how.ramp[1] else how.ramp[0];
     const quarter = tau / 4.0;
     for (0..4) |k| {
         const middle = how.turn + float(k) * quarter;
@@ -111,10 +104,10 @@ pub fn jaw(pen: anytype, at: [2]f64, how: Jaw) void {
         const root = [2]f64{ at[0] + cos * how.r, at[1] + sin * how.r };
         const long = (3 + 2 * @min(1, how.ripe)) * how.birth;
         const tip = [2]f64{ root[0] - cos * long, root[1] - sin * long };
-        cyborg_ink.bar(pen, root, tip, 5, 1.6, &.{if (late) .ink else how.ramp[0]});
+        cyborg_ink.bar(pen, root, tip, 5, 1.6, &.{how.ramp[0]});
         cyborg_ink.bar(pen, root, tip, 3, 0.8, &.{line});
         const age = how.locked orelse continue;
-        if (age >= lock_seen) continue;
+        if (age >= bite_seen) continue;
         // the blow of the four runs out through their backs
         const near = how.r + 3 + 3 * float(age);
         const far = near + 5 - float(age);

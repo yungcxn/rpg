@@ -113,6 +113,24 @@ test "iron: no core, a dry click; a press while he waits goes off as the core is
     try t.expect(fired >= 3);
 }
 
+test "iron: a press with the core on the ground clicks at once, given up it goes off no more" {
+    const spark = @import("arm_sound.zig").id("cyborg_iron_spark", 0, 0);
+    var game = armed(1, .right);
+    foe_ahead(&game, 40);
+    game.step(test_util.press(.attack));
+    while (game.runs.iron.core.state != .lies) game.step(.empty);
+    game.mobs.n = 0;
+    for (0..10) |_| game.step(.empty);
+    try t.expectEqual(null, game.sounds.of(spark));
+    game.step(test_util.press(.attack));
+    try t.expect(game.sounds.of(spark) != null);
+    while (game.player.mode == .attack) game.step(.empty);
+    for (0..60) |_| {
+        game.step(.empty);
+        try t.expect(game.player.mode != .attack);
+    }
+}
+
 test "iron: the fuse bursts tapped, held and rolled away from, then the arm is dead a while" {
     const How = enum { tapped, held, rolled };
     for ([_]How{ .tapped, .held, .rolled }) |how| for ([_]u2{ 1, 3 }) |level| {

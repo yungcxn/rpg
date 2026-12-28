@@ -10,7 +10,14 @@ const Color = palette.Color;
 const float = cyborg_ink.float;
 const noise = cyborg_ink.noise;
 
-pub const Held = struct { at: [2]f64, stage: usize, age: usize, t: usize };
+pub const Held = struct {
+    at: [2]f64,
+    stage: usize,
+    age: usize,
+    t: usize,
+    /// crumbs of earth fly in to it: not to one about to leave
+    draws_in: bool = true,
+};
 
 /// at the muzzle while he loads, over the load's own light
 pub fn held(to: anytype, h: Held) void {
@@ -18,14 +25,14 @@ pub fn held(to: anytype, h: Held) void {
     const grown = 0.7 + 0.3 * @min(1, float(h.age) / 4);
     const r = globe.radius[h.stage] * grown;
     // crumbs of earth drawn in and pressed on
-    for (0..h.stage + 1) |k| {
+    if (h.draws_in) for (0..h.stage + 1) |k| {
         const age = cyborg_ink.wrap(float(h.t) * 0.09 + float(k) * 0.37, 1);
         const a = float(k) * 2.4 + age * 2.6;
         const d = r + 2 + (1 - age) * 13;
         const at = [2]f64{ h.at[0] + trig.cos(a) * d, h.at[1] + trig.sin(a) * d * 0.8 };
         if (at[1] >= to.floor) continue;
         flotsam.sliver(to.pen, at, a + 1.4, 2 + float(k % 2), &.{ ramp[0], ramp[1] });
-    }
+    };
     globe.draw(to, h.at, .{
         .stage = h.stage,
         .t = h.t,

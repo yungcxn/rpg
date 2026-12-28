@@ -10,6 +10,10 @@ mine: ?u8 = null,
 load_clock: u16 = 0,
 load_stage: u3 = 0,
 load_age: u16 = 0,
+// a press just before the claws bite, it lands with them
+early: bool = false,
+// the heavy key pressed while the sphere he missed is in the way: the next hangs once it is not
+asked: bool = false,
 // the last jaw that broke, for the view
 slip: Slip = .{},
 tosses: Tosses = .{},
@@ -70,6 +74,7 @@ pub fn reset(self: *Buster, _: Context) void {
     for (&self.spheres) |*sphere| sphere.phase = .none;
     self.mine = null;
     self.load_clock = 0;
+    self.asked = false;
     self.slip.live = false;
     self.tosses.clear();
 }
@@ -84,21 +89,26 @@ fn move_of(player: *const Player) ?combat.Move {
     return player.move;
 }
 
-/// the heavy key hangs no second sphere through one he missed: it is dead till that one is gone
-pub fn bare(self: *const Buster, scene: Scene, tapped: combat.Press) combat.Press {
+/// the heavy key hangs no second sphere through one he missed: the press waits till that is gone,
+/// any other key takes it back
+pub fn bare(self: *Buster, scene: Scene, tapped: combat.Press) combat.Press {
     const player = scene.player;
+    const asked = (self.asked or tapped == .heavy) and (tapped == .none or tapped == .heavy);
+    self.asked = false;
     if (!self.awake or player.in_hand() != .buster) return tapped;
     // his hands are on another one: that press is the beat's
     if (player.mode == .attack and self.mine != null) return tapped;
     for (&self.spheres) |*sphere| {
         if (!sphere.in_the_way(player)) continue;
         if (player.buffered == .heavy) player.buffered = .none;
+        self.asked = asked;
         return if (tapped == .heavy) .none else tapped;
     }
-    return tapped;
+    return if (asked) .heavy else tapped;
 }
 
-/// a press as the claws stand white lands his fist, any other breaks the jaw
+/// a press as the claws stand lit lands his fist, one just before waits for their bite, any other
+/// breaks the jaw
 pub fn press(self: *Buster, context: Context, pressed: Player.Pressed) bool {
     const player = context.scene.player;
     if (pressed.press != .heavy or player.mode != .attack) return false;
@@ -107,21 +117,28 @@ pub fn press(self: *Buster, context: Context, pressed: Player.Pressed) bool {
     // beat while the last sphere's rings still slam
     const sphere = self.held_sphere() orelse return true;
     if (sphere.phase != .hangs or pressed.tick < Beat.opens(k)) return true;
-    if (pressed.tick < Beat.white(k) or pressed.tick > Beat.shuts(k)) {
+    if (self.early) return true;
+    if (pressed.tick < Beat.keeps(k) or pressed.tick > Beat.lets_go(k)) {
         self.breaks(context, k, pressed.tick);
-        return true;
-    }
+    } else if (pressed.tick < Beat.touches(k)) {
+        self.early = true;
+    } else self.lands(context, sphere, k);
+    return true;
+}
+
+// his fist is on the sphere, the ring too
+fn lands(self: *Buster, context: Context, sphere: *Sphere, k: u2) void {
     if (k + 1 == sphere.level)
         sphere.says(context.scene, "press_great", 0)
     else
         sphere.says(context.scene, "press", k);
     sphere.ring_on();
-    self.turns(player, if (sphere.rings == sphere.level) blow else Beat.jaws[sphere.rings]);
-    return true;
+    const next = if (sphere.rings == sphere.level) blow else Beat.jaws[sphere.rings];
+    self.turns(context.scene.player, next);
 }
 
-/// the claws lock on the sphere: the ring's own steel, short and high
-const claws_lock: i8 = Mixer.pitch_of(9);
+/// the claws bite: the sign to press, higher with each jaw
+const bites = [Beat.most]i8{ 0, Mixer.pitch_of(3), Mixer.pitch_of(6) };
 const slips_early: f32 = Mixer.pitch_of(-2);
 const slips_late: f32 = Mixer.pitch_of(-7);
 
@@ -149,6 +166,7 @@ fn breaks(self: *Buster, context: Context, k: u2, tick: u32) void {
 fn turns(self: *Buster, player: *Player, move: combat.Move) void {
     player.follow(move);
     self.shifted = 0;
+    self.early = false;
 }
 
 pub fn step(self: *Buster, context: Context, _: ?[4]i32) void {
@@ -215,7 +233,10 @@ fn lets_go(self: *Buster, context: Context, move: ?combat.Move) void {
 fn acts(self: *Buster, context: Context, move: combat.Move) void {
     const player = context.scene.player;
     const ticks = player.mode_ticks;
-    if (ticks == 0) self.shifted = 0;
+    if (ticks == 0) {
+        self.shifted = 0;
+        self.early = false;
+    }
     self.shifts(context.scene, move);
     if (Beat.jaw_of(move)) |k| {
         if (move == sets and ticks == Beat.born) self.hangs(context);
@@ -225,16 +246,12 @@ fn acts(self: *Buster, context: Context, move: combat.Move) void {
             return;
         };
         if (ticks == Beat.opens(k)) sphere.says(context.scene, "ring", k);
-        if (ticks == Beat.touches(k)) turbine.bent(
-            context.scene,
-            "ring",
-            sphere.at,
-            sphere.level - 1,
-            k,
-            claws_lock,
-        );
+        if (ticks == Beat.touches(k)) {
+            turbine.bent(context.scene, "ready", sphere.at, sphere.level - 1, 0, bites[k]);
+        }
+        if (self.early and ticks >= Beat.touches(k)) return self.lands(context, sphere, k);
         // a press on the last tick he sees of the window is heard before this
-        if (ticks > Beat.shuts(k)) self.breaks(context, k, ticks);
+        if (ticks > Beat.lets_go(k)) self.breaks(context, k, ticks);
         return;
     }
     if (move == blow) {

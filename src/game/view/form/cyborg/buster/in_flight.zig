@@ -7,7 +7,7 @@ const globe = @import("../../../../art/form/cyborg/buster/globe.zig");
 const landing = @import("../../../../art/form/cyborg/buster/landing.zig");
 const little_world = @import("../../../../art/form/cyborg/buster/little_world.zig");
 const Worlds = @import("../../../../system/weapon/Buster/Worlds.zig");
-const flown = @import("../../../../system/weapon/Buster/flown.zig");
+const buster_gun = @import("gun.zig");
 
 const frame_ticks = Air.frame_ticks;
 const shot_most = 420;
@@ -27,7 +27,7 @@ pub fn add(air: Air) void {
 fn draw(air: Air, world: *const Worlds.World) void {
     const tick = air.game.tick;
     const stage: usize = world.stage;
-    const at = flown.seen(world.at, world.dir, world.way);
+    const at = buster_gun.flies(world.at, world.dir, world.way, world.stage);
     const to = air.both(at, world.dir);
     const line: f64 = world.at[1];
     const since_born = (tick - world.born) / frame_ticks;
@@ -74,7 +74,7 @@ fn draw(air: Air, world: *const Worlds.World) void {
 
 // the collar at the muzzle, the ruts his heels leave
 fn leaves(air: Air, world: *const Worlds.World, age: usize) void {
-    const from = flown.seen(world.from, world.dir, 0);
+    const from = buster_gun.flies(world.from, world.dir, 0, world.stage);
     if (age <= 6 and air.shown) {
         little_world.birth(air.both(from, world.dir), from, world.stage, age);
         air.pay(Air.over_foes(world.from[1]), small_most);
@@ -96,7 +96,7 @@ fn hit(
     age: usize,
     last: bool,
 ) void {
-    const at = flown.seen(ground, world.dir, world.way);
+    const at = buster_gun.flies(ground, world.dir, world.way, world.stage);
     const to = air.both(at, world.dir);
     const r = globe.radius[world.stage];
     const met = if (last) world.foe_at else world.foe_through_at;
