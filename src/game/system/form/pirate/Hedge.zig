@@ -19,7 +19,6 @@ const Hedge = @This();
 const std = @import("std");
 const recipe = @import("recipe");
 const fixed = @import("engine:fixed.zig");
-const layout = @import("engine:shader/layout.zig");
 const trig = @import("engine:trig.zig");
 const isle = @import("../../../overworld/things/isle.zig");
 const Arm = @import("../../../art/form/pirate/hedge/Arm.zig");
@@ -29,6 +28,7 @@ const mob_voice = @import("../../fight/mob/voice.zig");
 const system_fx_particle = @import("../../fx/particle.zig");
 const Scene = @import("../../Scene.zig");
 const FormStood = @import("../Stood.zig");
+const form_gate = @import("../gate.zig");
 const Under = @import("Under.zig");
 const Hail = @import("Hedge/Hail.zig");
 
@@ -231,7 +231,7 @@ fn next(hedge: *Hedge, scene: Scene, him: Him) ?Phase {
         },
         .open => {
             if (him.inside) hedge.entered = true;
-            if (him.inside or crowded(scene)) return null;
+            if (him.inside or form_gate.crowded(scene, isle.way.box)) return null;
             const stays = him.is_pirate and him.gap <= gone_px and !hedge.entered;
             return if (stays) null else .closes;
         },
@@ -242,19 +242,6 @@ fn next(hedge: *Hedge, scene: Scene, him: Him) ?Phase {
 fn caught(scene: Scene, him: Him) bool {
     const free = scene.grip.* == null and scene.player.grip == null and !him.changing;
     return free and him.south and him.gap <= reach_px and !him.is_pirate;
-}
-
-// it never shuts on a mob
-fn crowded(scene: Scene) bool {
-    const half = layout.tile_px / 2;
-    const box = isle.way.box;
-    for (0..scene.mobs.n) |i| if (scene.mobs.alive(i)) {
-        const at = fixed.px(scene.mobs.feet(i));
-        const x = at[0] - box[0];
-        const y = at[1] - box[1];
-        if (x > -half and x < box[2] + half and y > -half and y < box[3] + half) return true;
-    };
-    return false;
 }
 
 fn act(hedge: *Hedge, scene: Scene, him: Him, frame: u16) void {

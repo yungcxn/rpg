@@ -228,7 +228,7 @@
         {
           "id": "cyborg-rock-gates",
           "title": "punch: rocks that only a full enough ram breaks, three tiers (stage 1, 3, 5)",
-          "state": "idea",
+          "state": "done",
           "notes": [
             "rock tiers in world types, Hits breaks tier when cyborg.rock_tier(level) >= tier"
           ]
@@ -386,6 +386,14 @@
           "state": "idea",
           "notes": [
             "found 12-26 by mobs; the list: spares_things in system/fight/statue.zig"
+          ]
+        },
+        {
+          "id": "cyborg-holo-wall",
+          "title": "cyborg: his gate, a wall of light that lets only him through",
+          "state": "done",
+          "notes": [
+            "built in game 12-28; then one page: is it okay so, no options"
           ]
         }
       ]
@@ -1881,7 +1889,7 @@
       "at": "2026-12-07 01:10",
       "after": [],
       "notes": [
-        "design/forms.txt form gates 2026-12-04; rock-tiers is the cyborg gate",
+        "design/forms.txt form gates 2026-12-04; the cyborg has his (wall of light, 12-28)",
         "a gate a form, ideas in plans/form-*.txt: crank socket, crowns, pond floor, iron door, gap"
       ]
     },

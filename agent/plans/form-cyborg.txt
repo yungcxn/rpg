@@ -1,7 +1,6 @@
 plan form-cyborg: what is left unbuilt of his ideas (built: kb/design/forms.txt cyborg; cut:
 kb/decided-against.txt; the first plan whole: git show 19af1c08:agent/plans/form-cyborg.txt).
 
-- rock gates (job cyborg-form, cyborg-rock-gates): the ram breaks rocks at its charge 1, 3, 5.
 - crank sockets (job form-gates): old gates and lifts with a socket. The arm let go into one turns
   it for a while; he goes through one armed, the arm comes after. Needs armless bodies (idle, walk,
   dash, 3 facings): the dearest idea, a render pass more, no new model.

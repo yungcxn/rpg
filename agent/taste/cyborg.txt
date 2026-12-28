@@ -126,3 +126,11 @@ cyborg-weapons.txt, what every form shares: forms.txt; what was built: kb/design
   engine): hollow pipes, wind in a chimney
 2026-12-27 rule his breath seldom: "reduce the frequency of it drastically, only play it maybe all
   30s? idk", asked for what: "the whole animation"
+2026-12-28 no rocks only his ram breaks (three tiers, nothing drawn yet): "id like to screw that"
+2026-12-28 wish his gate: "we can make a gate like the pirate has, just a holo wall thats
+  semipermable and it lets through only the cyborg"; "dont make it too complex, make it visually
+  fitting thats it, some small effect when he walks through and that suffices"; "it should be clear
+  that its connected to the cyborg ofc by reusing colors or elements of it"; "no extra review of
+  choosing. just a review and ask if its oka like that"
+2026-12-28 mixed the wall of light as built (page cyborg-wall): "remove the fist on it. no new
+  review page" (the rest and its place not named)

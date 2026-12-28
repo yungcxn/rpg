@@ -76,7 +76,7 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   open into flowers (a plain garden tree, never a sacred or world tree): one radial family whose
   petal count, shape and hub tell the branch, a level adds petal rings, grown like a real double
   flower (inner petals smaller, overlapping, shaded, cupped), never speckle (page tree-bud).
-- no split into story and side paths: every gate (rocks included) may block the way
+- no split into story and side paths: every gate may block the way
   on; players stay locked out until they find out themselves (2026-12-04).
 statuses (the user 2026-12-07, q and a; none built yet):
 - a stack is shared (the user 2026-12-23): "buff and debuff stacks dont make sense if only one mob

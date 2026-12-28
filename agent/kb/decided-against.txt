@@ -107,6 +107,8 @@ cyborg arm and heavies (page cyborg-ideas, the user 2026-12-22 took the wheel an
 - the magnet (scrap clings to the arm): flesh mobs give none.
 - the charged lance half again as long: today's move, only longer. the dragged blade: near Reach's
   held run. the ghosts that cut along: became the card Hitpast.
+cyborg rock gates (the user 2026-12-28, "id like to screw that", before any drawing): rocks only a
+  full enough ram breaks, three tiers at its charge 1, 3, 5.
 cyborg body passives (page cyborg-passives, the user 2026-12-27: "i wanted only the rockets"): Full
   Steam (runs small foes over), Fuel (a kill gives time back), Backfire (a dash throws back who
   follows), The Valve (dry stamina blows the space clear); exhausts as puffs a step, as flames.

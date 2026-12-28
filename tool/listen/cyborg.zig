@@ -100,6 +100,13 @@ const changes = [_]Clip{
     .{ .name = "change_back", .form = .cyborg, .script = "step 30\ntap morph\nstep 90" },
 };
 
+// the wall of light in the wood: a man leans on it, the cyborg goes through
+const at_wall = "step 90\nhold up\nstep 128\n";
+const wall = [_]Clip{
+    .{ .name = "wall_holds", .human = true, .script = "tp 846 645\n" ++ at_wall },
+    .{ .name = "wall_lets", .form = .cyborg, .script = "weapon punch\ntp 846 646\n" ++ at_wall },
+};
+
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    try Clip.write_clips(gpa, io, out, lines, "cyborg", &clips ++ volleys ++ changes);
+    try Clip.write_clips(gpa, io, out, lines, "cyborg", &clips ++ volleys ++ changes ++ wall);
 }

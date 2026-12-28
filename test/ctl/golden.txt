@@ -692,3 +692,23 @@ expect form=cyborg
 golden cyborg_body_3_leaps
 spawn crab 600 640 0
 step 120
+# the wall of light in the wood: it holds a man, opens round the cyborg who walks through
+fresh
+pause
+weather clear
+clock 12
+tp 846 645
+step 90
+hold up
+step 90
+golden cyborg_holo_holds
+release
+give plated_ring 1
+form cyborg
+weapon punch
+tp 846 646
+step 90
+hold up
+step 64
+golden cyborg_holo_lets
+release

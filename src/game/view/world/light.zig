@@ -12,6 +12,7 @@ const view_player_boot_fire = @import("../player/boot_fire.zig");
 const view_form_pirate_gun = @import("../form/pirate/gun.zig");
 const view_form_pirate_cutlass = @import("../form/pirate/cutlass.zig");
 const cyborg_arms = @import("../form/cyborg/arms.zig");
+const view_form_cyborg_holo = @import("../form/cyborg/holo.zig");
 const alien_glow = @import("../form/alien/glow.zig");
 const stored = @import("../../art/base/stored.zig");
 const view_form_pirate_captain = @import("../form/pirate/captain.zig");
@@ -225,6 +226,7 @@ pub fn lights(
         if (view_form.light(form_id, &game.player, sun, figure)) |light| lit.add(light);
     }
 
+    lit.add_near(view_form_cyborg_holo.light(sun), cam, view);
     lit.n += cyborg_arms.lights(game, sun, lit.out[lit.n..]);
     lit.n += view_player_boot_fire.lights(game, sun, lit.out[lit.n..]);
     lit.n += view_form_pirate_gun.lights(game, sun, lit.out[lit.n..]);

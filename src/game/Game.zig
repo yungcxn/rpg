@@ -55,7 +55,9 @@ const CyborgChange = @import("system/form/cyborg/Change.zig");
 const Silver = @import("system/form/pirate/Silver.zig");
 const Under = @import("system/form/pirate/Under.zig");
 const Hedge = @import("system/form/pirate/Hedge.zig");
+const Holo = @import("system/form/cyborg/Holo.zig");
 const isle = @import("overworld/things/isle.zig");
+const burnt = @import("overworld/things/burnt.zig");
 const Exhaust = @import("system/form/cyborg/Exhaust.zig");
 const Word = @import("system/form/wolf/Word.zig");
 const Lurch = @import("system/form/zombie/Lurch.zig");
@@ -171,6 +173,7 @@ change: SystemFormWolfChange = .{},
 cyborg_change: CyborgChange = .{},
 under: Under = .{},
 hedge: Hedge = .{},
+holo: Holo = .{},
 silver: Silver = .{},
 exhaust: Exhaust = .{},
 word: Word = .{},
@@ -324,6 +327,7 @@ pub fn respawn(self: *Game) void {
     self.cyborg_change.reset();
     self.under.reset();
     self.hedge.reset(self.make_scene());
+    self.holo.reset(self.make_scene());
     self.silver.reset();
     self.exhaust.reset();
     self.lurch.reset();
@@ -344,12 +348,13 @@ const unplayed: Game = .{
     .vitals = .{ .health = 0, .stamina = 0, .mana = 0 },
 };
 
-// the tiles the map's objects stand on, solid until one is carried off, and the hedge's, until it
-// parts
+// the tiles the map's objects stand on, solid until one is carried off, and those of the hedge and
+// of the wall of light, until they let him through
 const under_objects: world_grid.Tiles.Solid = blk: {
     var solid: world_grid.Tiles.Solid = .empty;
     for (game_overworld.built.obj_pos) |pos| solid.set(game_overworld.tile_index(pos));
     isle.way.close(&solid, true);
+    burnt.way.close(&solid, true);
     break :blk solid;
 };
 
@@ -428,6 +433,7 @@ fn step_tick(self: *Game, actions: input_control.Actions) void {
     arch.follow(&self.player, &self.solid);
     self.step_mobs();
     self.hedge.step(self.make_scene());
+    self.holo.step(self.make_scene());
     const crowns = self.step_body(stride);
     self.player.camera_lag.follow(self.player.pos - self.player.prev_pos);
     self.step_ambience(crowns);

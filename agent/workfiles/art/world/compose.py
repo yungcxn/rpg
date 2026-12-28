@@ -260,6 +260,8 @@ for n, x, y, w, h, new in places:
 # side ways to land that no road reached: the lowest step's west lawn, three hills
 for pts in (((208, 223), (208, 212), (222, 202), (224, 188)), ((388, 664), (388, 688), (366, 680), (353, 664), (338, 646)), ((600, 670), (600, 694), (566, 694), (524, 686)), ((872, 880), (872, 897))):
     lay(line(pts, 3))
+# the wall of light on the way to the burnt clearing (src/game/overworld/things/burnt.zig): no crown hangs before its two posts
+k[644, 844] = K['lawn']; k[643:646, 849:851] = K['grass']
 # high land that ends to the north: a closed wood below it, its crowns cut by the rim, no way behind (the user 2026-12-23)
 rim = np.zeros((H, W), bool); rim[1:] = high[1:] > high[:-1]; deep = 3+np.round(3*nd.gaussian_filter1d(np.random.default_rng(5).random(W), 2.5, mode='wrap').clip(.3, .7)*2.5-2.25).astype(int)
 WOODS = (k >= K['wood_mixed']) & (k <= K['wood_shore']); kind = k[tuple(nd.distance_transform_edt(~WOODS, return_indices=True)[1])]; kind[Y > 780] = K['wood_shore']
