@@ -1,10 +1,10 @@
-# shade.py: chapter 9, the flight, round 3: the play of sky.py set a with the wings of its set c, embers in his wing arms, wind. him and the wind: shade_wing.py, blows and clips: shade_moves.py
+# shade.py: chapter 9, the flight: the play of sky.py set a, struck with his own wings, embers in the wing arms, wind. him and the wind: shade_wing.py, blows and clips: shade_moves.py
 from shade_wing import *
 HIGH = 150
-STROKE = (-66, 14, -26, 17), (-12, 34, 24, 33, 62, 29)      # the far wing at the bottom of a beat
-OPEN = dict(up=W3((-108, 13, -74, 16), (-150, 33, -178, 30, -206, 24), (-96, 13, -62, 16), (-142, 33, -168, 30, -196, 24), coal=1.6, chest=(-2, 3), head=(-1, 2), hip=(0, 2), tail=.1),
-            down=W3((-206, 12, -232, 14), (-204, 32, -228, 28, -254, 21), *STROKE, open=1., coal=2., chest=(2, -2), head=(2, -3), hip=(0, -1), tail=.6))
-WIDE = dict(up=dict(qa=(-62, 12, -40, 17), qf=(-58, 33, -30, 31, 2, 25), coal=1.6, chest=(0, 2)), down=dict(qa=(-8, 12, 24, 16), qf=(38, 32, 62, 29, 88, 23), coal=2., chest=(0, -1)))
+STROKE = (14, 14, 26, 17), (6, 33, 34, 30, 64, 26)      # the far wing at the bottom of a beat
+OPEN = dict(up=W3((-108, 13, -74, 16), (-150, 33, -178, 30, -206, 24), (-96, 13, -62, 16), (-142, 33, -168, 30, -196, 24), coal=1.6, open=.7, hip=(0, 2), tail=.1),
+            down=W3((-192, 12, -212, 14), (-190, 32, -213, 28, -238, 21), *STROKE, open=.7, coal=2., chest=(2, -2), head=(2, -3), hip=(0, -1), tail=.6))
+WIDE = dict(up=dict(qa=(-62, 12, -40, 17), qf=(-58, 33, -30, 31, 2, 25), coal=1.6, near=1., far=1., open=.7), down=dict(qa=(-8, 12, 24, 16), qf=(27, 32, 48, 27, 76, 20), coal=2., near=1., far=1., open=1.))
 def stage_(L, x=60, y=126, dir='right'): c = High(h=HIGH); airy(c, L); c.thud = lambda x, y, size=1, turf=True: thud(c, x, y, size); me = Wings(c, x, y, L, dir); me.tips = Tips(c, me); return c, me
 def beat(c, me, K=OPEN, n=9, R=0):                  # on his feet: both up, a moment, down: embers fly off behind him, the grass lies down
     me.m.setdefault('open', 0.); yield from me.play(Key({**me.rest, **K['up']}, n, how='both')); yield from wait(2); me.tips.on = True; yield from me.play(Key({**me.rest, **K['down']}, 3, how='into')); me.tips.on = False

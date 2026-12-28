@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const layout = @import("engine:shader/layout.zig");
+const hand = @import("hand.zig");
 const daylight = @import("engine:daylight.zig");
 const fixed = @import("engine:fixed.zig");
 const Sorted = @import("engine:Sorted.zig");
@@ -82,16 +83,21 @@ fn stands_stuck(seen: *const Glimpse) void {
     if (blade.where != .stuck) return;
     const stuck = upright.stuck_of(seen);
     const pen = seen.begin();
+    seen.layer.floats = false;
     stuck.draw(pen, seen.since(blade.since), seen.t());
     stuck.mound(seen.ground_seen.stands(pen, stuck.at));
-    seen.put(stuck.at[1] - stuck_px);
+    const wet = seen.ground_seen.is_wet(stuck.at);
+    const key: f32 = @floatCast(stuck.at[1] - stuck_px);
+    hand.put_standing(seen.layer, seen.sorted, key, stuck.at[1], wet);
 }
 
 fn in_hand(seen: *const Glimpse, held: *const BladeInHands) void {
     const cutlass = seen.cutlass;
     // under him and the blade itself
     if (cutlass.swept.since(seen.tick)) |since| {
-        moon(seen.begin_on_him(), &cutlass.swept, held, since);
+        const air = seen.begin_on_him();
+        seen.layer.floats = seen.ground_seen.has_water;
+        moon(air, &cutlass.swept, held, since);
         seen.put_over(seen.man() - under_him - Glimpse.nudge);
     }
     const under = seen.begin_on_him();

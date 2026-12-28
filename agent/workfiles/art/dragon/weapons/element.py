@@ -30,6 +30,8 @@ def ring(L):                                    # the bands round the place wher
         w.goal = 0; e = TM.Storm(c, 100, 90, (80, 92, 98)[L - 1], (44, 47, 50)[L - 1], 13); e.foot = False; e.leaning = .04; e.size = .3; c.each.append(e.draw); yield from wait(46)
         yield from TM.fades(e, 12); yield from wait(26)
     return done(c, g(), 146)
-def clip(fn, el): return lambda L: swap.run(fn, L, KITS[el](L))
+def clip(fn, el):
+    def f(L): Each.blue = None if el == 'ash' else BLUE; return swap.run(fn, L, KITS[el](L))      # ash stays black and grey violet, his leather brown: element_ash.py burns blue by its own letters
+    return f
 SCENES = {f'shape_{e}': clip(f, e) for e, f in (('fire', whirl), ('ground', whirl), ('water', drill), ('ash', drill), ('thunder', ring), ('snow', ring)) if e in KITS}
 SCENES.update({f'{n[:-1]}{v}': clip(BASE[n], OF[v]) for v in OF for n in BASE if n.endswith('_' + v[0]) and not n.startswith('arms')}); LEVELS = {n: (2,) if n.startswith('big') else (3,) for n in SCENES if n[:3] in ('big', 'fig')}

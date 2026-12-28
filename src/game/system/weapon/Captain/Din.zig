@@ -11,6 +11,8 @@ last: std.EnumArray(Together, ?u32) = .initFill(null),
 const std = @import("std");
 const Mixer = @import("engine:audio/Mixer.zig");
 const fixed = @import("engine:fixed.zig");
+const recipe = @import("recipe");
+const Hole = @import("../../../art/form/pirate/water/Hole.zig");
 const Scene = @import("../../Scene.zig");
 const arm_sound = @import("../arm_sound.zig");
 const Captain = @import("../Captain.zig");
@@ -113,7 +115,8 @@ pub fn puffs(captain: *const Captain, scene: Scene) void {
 pub fn bow_shoots(captain: *Captain, scene: Scene) void {
     const din = &captain.din;
     if (captain.salvo) |*salvo| if (salvo.stage == 0 and scene.tick == salvo.lands_at) {
-        say(scene, "bite", captain.ship.level - 1, din.bites, salvo.at[0]);
+        const dry = !Captain.is_over_water(scene, salvo.at);
+        if (dry) say(scene, "bite", captain.ship.level - 1, din.bites, salvo.at[0]);
         din.bites +%= 1;
     };
     const tapped = captain.tapped orelse return;
@@ -121,6 +124,38 @@ pub fn bow_shoots(captain: *Captain, scene: Scene) void {
     if (scene.tick != tapped.fires_at) return;
     bow_says(captain, scene, "shot");
     din.shots +%= 1;
+}
+
+// a hole's own sounds: a small ball's, then a gun's three
+const stands_open: [4]recipe.Id = .{
+    .pirate_hole_small_bowl, .pirate_hole_bowl, .pirate_hole_bowl2, .pirate_hole_bowl3,
+};
+const claps_shut: [4]recipe.Id = .{
+    .pirate_hole_small_slam, .pirate_hole_slam, .pirate_hole_slam2, .pirate_hole_slam3,
+};
+const whips_up: [4]recipe.Id = .{
+    .pirate_hole_small_jet, .pirate_hole_jet, .pirate_hole_jet2, .pirate_hole_jet3,
+};
+const drop_is_back: [4]recipe.Id = .{
+    .pirate_hole_small_drop, .pirate_hole_drop, .pirate_hole_drop2, .pirate_hole_drop3,
+};
+
+/// every tick after the balls are down: what each hole in the water does on its frame
+pub fn holes(captain: *const Captain, scene: Scene) void {
+    for (&captain.marks.list) |*mark| {
+        if (mark.kind != .hole or (scene.tick -% mark.tick) % Hole.frame_ticks != 0) continue;
+        const frame = mark.age(scene.tick) orelse continue;
+        const heard = heard_at(mark.water_hole(), frame) orelse continue;
+        scene.play_pitched(heard[mark.count], fixed.from_float(mark.at[0]), set_gain, 0);
+    }
+}
+
+fn heard_at(hole: Hole, frame: u32) ?*const [4]recipe.Id {
+    const claps = hole.claps_at();
+    if (frame == 0) return &stands_open;
+    if (frame == claps) return &claps_shut;
+    if (frame == claps + 1) return &whips_up;
+    return if (frame == hole.drop_at()) &drop_is_back else null;
 }
 
 fn bow_says(captain: *const Captain, scene: Scene, comptime word: []const u8) void {

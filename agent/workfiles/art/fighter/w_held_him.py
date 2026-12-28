@@ -4,8 +4,8 @@ from w_held_art import *
 from mane import stroke
 SIZE = (1.9, 2.6, 3.5, 4.5, 5.6)                      # the ball's half width by stage; his hands never grow, they only part
 HOLD = {n: (None, (-4 - SIZE[n - 1] * .55, -8.5), None) for n in range(1, 6)}      # the ball's middle, at his side at rib height
-SLEEVE = (('oo', 'u'), ('oo', 'u'), ('yb', 'b'))      # his forearms: skin | skin | black to the wrist, the ball's light on them
-HAND = (dict(s='W', o='y', u='b'), dict(s='W', o='s', u='o'), dict(s='W', o='W', u='y')); FORE = (('Wy', 'yb'), None, ('nk', 'nk')); LITUP = dict(k='k', w='u', u='o', o='s', n='b', b='y', y='W', r='o', g='l')
+SLEEVE = (('ou', 'w'), ('ou', 'w'), ('yb', 'b'))      # his forearms: skin | skin | black to the wrist, the ball's light on them
+HAND = (dict(s='W', o='y', u='b'), dict(s='W', o='s', u='o'), dict(s='W', o='W', u='y')); FORE = (('Wy', 'yb'), None, ('nk', 'nk')); LITUP = dict(k='k', w='u', u='o', o='s', n='b', b='y', y='W', r='o', g='l')      # one step up, only on the edge that looks at the ball
 def hold(n, level, t=0):                             # the ball between his palms, stage n: {(x, y): letter}; one palm over it, one under, both arms seen across him
     r = SIZE[n - 1]; _, (bx, by), _ = HOLD[n]; B, px = {}, {}
     for x in range(-20, 6):
@@ -40,8 +40,12 @@ class Holder(Lad):
     def ballat(s): _, (x, y), _ = HOLD[max(1, s.ball)]; return s.x + x * s.f, s.y - s.lift + y + s.live().sink
     def lit_(s, me):                                 # the ball laid on him, and its light on chin, hide, thighs
         if s.calm or s.p.hands[0] != 'hold': return {}
-        q = {(x, y + round(s.p.sink)): c for (x, y), c in hold(max(1, s.ball), s.level, s.c.t).items()}; _, (bx, by), _ = HOLD[max(1, s.ball)]; far = min(10.5, 6.5 + s.ball * 1.1)
-        return {**{(x, y): LITUP.get(c, c) for (x, y), c in me._m.px.items() if y > -17 and math.hypot(x - bx, y - by) < far + (x + y) % 2 and c not in 'kr'}, **q}
+        n = max(1, s.ball); q = {(x, y + round(s.p.sink)): c for (x, y), c in hold(n, s.level, s.c.t).items()}; _, (bx, by), _ = HOLD[n]; far = 2.5 + n * 1.9; px = me._m.px; e = {}
+        for (x, y), c in px.items():                 # stage 1 hands and chin; then further over him by the stage, never the whole chest
+            d = math.hypot(x - bx, y - by)
+            if c in 'kr' or y < -17 or d > far + (x + y) % 2 + (4 if c in 'ous' and y < -11 else 0): continue
+            if px.get((x + round((bx - x) / (d or 1)), y + round((by - y) / (d or 1))), 'k') == 'k' or (n > 3 and d < SIZE[n - 1] + 3): e[x, y] = LITUP.get(c, c)
+        return {**e, **q}
     def rest_(s, me):                                # at rest only his hand tells: the wound cloth, the lit line, the black arm
         if not s.calm or s.step: return {}
         b = int(s.live().i % 8 in (3, 4, 5, 6)); on = s.c.t % 34 < 5; M = (dict(zip(((0, -6), (1, -6), (0, -5), (1, -5)), 'Wyyb')), {(1, -5): 'W'} if on else {(1, -5): 's'}, {(0, -7): 'n', (1, -7): 'k', (0, -6): 'n', (1, -6): 'k', **({(1, -5): 'W'} if on else {})})[s.level - 1]

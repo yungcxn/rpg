@@ -84,10 +84,7 @@ pub fn fires(captain: *const Captain, scene: Scene, stage: u2) void {
 pub fn strikes(captain: *const Captain, scene: Scene) void {
     const salvo = &captain.salvo.?;
     // water has no earth to throw up
-    if (scene.wetness.is_over_water(.{
-        @intFromFloat(@floor(salvo.at[0])),
-        @intFromFloat(@floor(salvo.at[1])),
-    })) return;
+    if (Captain.is_over_water(scene, salvo.at)) return;
     const gain = scene.player.gain;
     const follows = captain.steering and salvo.stage <= gain;
     // the page wrote the last hit of a salvo at the level it is the last of

@@ -84,13 +84,17 @@ fn iron_px(seen: *const Sighting) void {
     const off = if (Sighting.carried(state.where)) seen.off[1] else 0;
     const line = if (state.marked) seen.man() else own.at[1] + off;
     if (state.smears and state.pasts > 1 and !on_edge(state)) {
-        smear(seen, begin(seen), own);
+        const air = begin(seen);
+        seen.layer.floats = seen.ground_seen.has_water;
+        smear(seen, air, own);
         const far = trig.sin(std.math.degreesToRadians(state.turn.yaw)) < -0.1;
         const at_iron = state.marked or state.behind;
         const under: f64 = if (far) 3 else 0.4;
         seen.put_over(key - if (at_iron) nudge else under, line);
     }
     const pen = begin(seen);
+    // out on its own it stands in the water it fell into
+    if (!Sighting.carried(state.where)) seen.layer.floats = false;
     forged.draw(pen, own);
     const lag = if (seen.shed) |shed| shed.lag else 0;
     // torn through the air the water leaves it as its smear

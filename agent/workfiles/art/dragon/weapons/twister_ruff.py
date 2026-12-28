@@ -175,7 +175,7 @@ class Jaws:
                 for j, (u, w) in enumerate((((.12, 5.), (.28, 5.6)) if D is N else ((.2, 3.6),))): w *= .7 + .6 * noise2(i, j, 4); p, p_ = s.pt(a, u, l, e, h), s.pt(a, u + .15, l, e, h); g = math.dist(p, p_) or 1; t_ = (p_[0] - p[0]) / g, (p_[1] - p[1]) / g; o_ = 1 if math.cos(a) > 0 else -1; lay(D, poly([p_, p, (p[0] + (t_[1] * o_ - t_[0] * .8) * w, p[1] + (-t_[0] * o_ - t_[1] * .8) * w)], 'w' if D is F or j % 2 else 'u'))
             o = mass(C, 'uwk' if D is F else 'suw', (.15, -.5), raw=True)
             if s.bit > 0: o = {p: 'W' if v != 'k' and math.dist(p, C[0][:2]) > math.dist(C[0][:2], C[17][:2]) else 'u' if v == 's' else v for p, v in o.items()}
-            elif s.hot: o = {p: 'W' if g > .75 else 'o' if g > .5 else v for p, v in o.items() for g in (soft(p[0] * .5 + p[1] * .3, t * .6, i * 7),)}
+            elif s.hot: o = {p: 'W' if g > .75 else 'y' if g > .62 else 'b' if g > .5 else v for p, v in o.items() for g in (soft(p[0] * .5 + p[1] * .3, t * .6, i * 7),)}
             elif D is N: o = {p: 'u' if v == 's' and math.dist(p, C[0][:2]) < math.dist(C[0][:2], C[12][:2]) else v for p, v in o.items()}
             lay(D, o)
         if s.hot and cage: licks(F, [s.pt(a, u) for a, u in ((.3, .5), (5.9, .72), (.1, .9), (3.5, .6), (6.1, .4))], t, 17); licks(N, [s.pt(a, u) for a, u in ((2.6, .5), (1.4, .82), (2.9, .75))], t, 10)

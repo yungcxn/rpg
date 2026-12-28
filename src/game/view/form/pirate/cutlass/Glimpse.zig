@@ -1,11 +1,8 @@
 //! what a frame of the pirate's cutlass is drawn from: its state, his hands, the lists
 
-const std = @import("std");
 const fixed = @import("engine:fixed.zig");
-const layout = @import("engine:shader/layout.zig");
 const Sorted = @import("engine:Sorted.zig");
 const Dir = @import("engine:sheet/Strip.zig").Dir;
-const cell = @import("engine:sheet/cell.zig");
 const Game = @import("../../../../Game.zig");
 const GameView = @import("../../../../View.zig");
 const Layer = @import("../../../fight/Layer.zig");
@@ -86,6 +83,7 @@ pub fn man(seen: *const Glimpse) f64 {
 
 pub fn begin(seen: *const Glimpse) RowPen {
     seen.layer.begin(seen.cam);
+    seen.layer.floats = seen.ground_seen.has_water;
     return .{ .layer = seen.layer };
 }
 
@@ -103,14 +101,8 @@ pub fn put(seen: *const Glimpse, key: f64) void {
 pub fn put_over(seen: *const Glimpse, key: f64) void {
     const from = seen.sorted.n;
     seen.put(key);
-    const drawn = seen.sorted.items[from..seen.sorted.n];
-    // a sprite is lit from 32 px under it at most: what reaches higher is lit as one all the same
-    var lit = seen.man();
-    for (drawn) |*item| lit = @min(lit, @as(f64, item.s.y) + layout.tile_px + 32);
-    for (drawn) |*item| {
-        const over = @as(f64, item.s.y) + layout.tile_px - lit;
-        item.s = cell.feet_up(item.s, @intFromFloat(std.math.clamp(over, -32, 31)));
-    }
+    const where: hand.Where = if (seen.ground_seen.has_water) .by_water else .on_land;
+    hand.stand_on(seen.sorted.items[from..seen.sorted.n], seen.man(), where);
 }
 
 /// where on the screen's ground a place of the field is: he stands `soles_px` under it

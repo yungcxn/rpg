@@ -1,6 +1,6 @@
 # shade_moves.py: the clips of chapter shade: light, heavy (1 2 3), big (2), fight (3). body, steps, foes, hits and frames are those of sky set a (compared by agent/scratch/dragon/weapons/shade/same.py), only the wings, how he goes up (LIFT),
 # what they leave in the air and on the grass, and the embers are new. used by shade.py only
-import shade as chapter, sky
+import shade as chapter
 from shade_wing import *
 from sky_moves import Up, strike, over, hold_, look_about, bitten, gather, run_, RUN
 from sky_play import club, comes
@@ -29,24 +29,24 @@ def splits(c, x, y, L, f=1, wreck=0, hit=()):       # sky_moves.splits, whom it 
             yield
     [c.each.append(run_(one(*q, i))) for i, q in enumerate(RUN[L - 1])]
 # where his fingers go. the first is always the lowest of the three, so they never cross
-LAID = (-26, 11, 34, 15), (-196, 30, -218, 28, -242, 21)                       # the wing that waits: half shut along his side
+LAID = HOME, HOME                                                              # the wing that waits stands under him and bears him
 REAR = W3((-104, 13, -70, 16), (-150, 32, -178, 30, -206, 24), (-92, 13, -58, 16), (-142, 32, -168, 30, -196, 24), chest=(-3, -5), head=(-3, -5), hip=(-2, 2), tail=.5, fn=(2, 5), ff=(3, 6), grin=1)
 TOPS = W3((-58, 13, -26, 16), (-34, 32, -62, 30, -92, 24), (-46, 13, -14, 16), (-24, 32, -52, 30, -82, 24), chest=(2, -3), head=(2, -2), hip=(0, 1), tail=.8, fn=(4, 5), ff=(5, 5), grin=1)
 SLAM = W3((-20, 13, 10, 16), (86, 26, 64, 31, 44, 34), (-10, 14, 2, 18), (80, 26, 60, 31, 40, 34), chest=(5, 3), head=(3, 2), hip=(3, -3), tail=1, grin=1)
 LAND = W3((-26, 13, 2, 17), (86, 26, 64, 31, 46, 34), (-16, 14, -4, 19), (80, 26, 60, 31, 42, 34), chest=(4, 6), head=(3, 6), hip=(2, 4), tail=1, grin=1)
 def a_fist(c, me, hard=1.1, wreck=0):               # the near wing strikes across, its three finger ends through them
-    yield from me.play(Key(W3((-140, 13, -148, 15), (-196, 32, -220, 29, -246, 23), *LAID, chest=(-4, 0), head=(-4, 0), hip=(-3, 1), tail=.4, fn=(2, 3)), 7))
-    me.m.setdefault('open', 0.); me.smear_on(); me.tips.cock(); sweep(c, me); q = dict(chest=(3, 0), head=(2, 0), tail=.7, grin=1)
+    yield from me.play(Key(W3((-140, 13, -148, 15), (-196, 32, -220, 29, -246, 23), *LAID, chest=(-4, 0), head=(-4, 0), hip=(-3, 1), tail=.4, ff=(6, 0)), 7))
+    me.m.setdefault('open', 0.); me.smear_on(); me.tips.cock(); sweep(c, me); q = dict(ff=(8, 0), chest=(3, 0), head=(2, 0), tail=.7, grin=1)
     yield from me.play(Key(W3((-100, 13, -78, 16), (-92, 32, -122, 29, -152, 23), *LAID, **q), 1)); half = W3((-52, 13, -24, 17), (-28, 34, -54, 33, -82, 27), *LAID)      # high behind, half way over, then through them: three frames, three places
-    for i, _ in enumerate(me.play(Key(W3((-12, 15, 8, 20), (30, 36, 10, 36, -12, 30), *LAID, chest=(5, 1), head=(3, 0), hip=(2, 0), tail=.9, grin=1), 2, go=3, how='into'))): i or me.m.update(wa=half['wa'], wf=half['wf']); yield
+    for i, _ in enumerate(me.play(Key(W3((-32, 15, 22, 20), (34, 36, 14, 36, -8, 30), *LAID, ff=(9, 0), chest=(5, 1), head=(3, 0), hip=(2, 0), tail=.9, grin=1), 2, go=3, how='into'))): i or me.m.update(wa=half['wa'], wf=half['wf']); yield
     me.smear_off(); me.tips.loose()
-    strike(c, ahead(c, 58), hard, wreck=wreck); blades(c, me.x + 46 * me.f, me.y, 2 + 2 * me.level, 0 if me.f > 0 else 180, 50, 1.7, 6, 1.2, 4); c.jolt = 2; yield from hold_(me, 3); yield from me.play(Key(W3((-2, 12, 44, 15), (88, 30, 66, 28, 42, 23), *LAID, chest=(3, 1), tail=.5), 5, how='both'))
+    strike(c, ahead(c, 58), hard, wreck=wreck); blades(c, me.x + 46 * me.f, me.y, 2 + 2 * me.level, 0 if me.f > 0 else 180, 50, 1.7, 6, 1.2, 4); c.jolt = 2; yield from hold_(me, 3); yield from me.play(Key(W3((-20, 12, 50, 15), (88, 30, 66, 28, 42, 23), *LAID, ff=(6, 0), chest=(3, 1), tail=.5), 5, how='both'))
 def a_paddle(c, me, L, hard=.8, wreck=0):           # the far one comes down flat, the whole hand of it
-    W = (-60, 11, -20, 14), (-176, 30, -200, 28, -226, 21)
-    yield from me.play(Key(W3(*W, (-90, 14, -70, 17), (-118, 33, -146, 31, -176, 25), chest=(-2, -4), head=(-2, -5), hip=(-1, 1), tail=.3, ff=(2, 6)), 8))
+    W = LAID
+    yield from me.play(Key(W3(*W, (-90, 14, -70, 17), (-118, 33, -146, 31, -176, 25), chest=(-2, -4), head=(-2, -5), hip=(-1, 1), tail=.3, fn=(4, 0)), 8))
     sweep(c, me, True, 8)
-    yield from swing(me, Key(W3(*W, (-44, 14, -18, 18), (-22, 34, -50, 32, -80, 26), chest=(3, -1), head=(2, 0), tail=.8, grin=1), 1), Key(W3(*W, (-10, 16, 8, 21), (54, 28, 34, 37, 18, 42), chest=(6, 3), head=(4, 3), hip=(3, -1), tail=1, grin=1, ff=(4, 0)), 2, go=4, how='into'))
-    strike(c, ahead(c, 74), hard, up=2.2, wreck=wreck); paddle(c, me.x + 34 * me.f, me.y, me.f, L); yield from hold_(me, 4); yield from me.play(Key(W3((-120, 11, -76, 13), (-194, 29, -216, 26, -240, 20), chest=(2, 0), tail=.4), 6, how='both'))
+    yield from swing(me, Key(W3(*W, (-44, 14, -18, 18), (-22, 34, -50, 32, -80, 26), chest=(3, -1), head=(2, 0), tail=.8, grin=1), 1), Key(W3(*W, (-40, 15, 18, 20), (62, 30, 42, 38, 25, 41), chest=(6, 3), head=(4, 3), hip=(3, -1), tail=1, grin=1, fn=(6, 0)), 2, go=4, how='into'))
+    strike(c, ahead(c, 74), hard, up=2.2, wreck=wreck); paddle(c, me.x + 34 * me.f, me.y, me.f, L); yield from hold_(me, 4); yield from me.play(Key(W3(*W, (-60, 13, -10, 16), (60, 28, 40, 28, 20, 24), chest=(2, 0), tail=.4), 5, how='both'))
 def a_slabs(c, me, L, n=9, wreck=0):                # both into the ground: the turf splits, 1 it only bursts under them, 2 one gap, 3 it forks
     f = me.f; yield from me.play(Key(REAR, n), Key({}, 2)); yield from swing(me, Key(TOPS, 2, go=5, how='into'), Key(SLAM, 2, go=5, how='into'))
     F = ahead(c, 50 if L > 1 else 58); strike(c, F, 1.5, f, 3.4); splits(c, me.x + 34 * f, me.y + 2, L, f, wreck, F); x = me.x + 38 * f; later(c, 1, lambda: (sods(c, x, me.y + 2, 24 + 5 * L, 2 + L, 1. + .1 * L, 1, 36, 0 if f > 0 else 180, 230), blades(c, x, me.y + 2, 3 + 3 * L, 0 if f > 0 else 180, 120, 1.5, 10, 1.5, 9), c.thud(x - 2 * f, me.y, 1.2 + .2 * L))); c.jolt = 3 + L; c.stop = 1 + (L > 1)

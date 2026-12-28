@@ -185,6 +185,7 @@ pub fn step(self: *Captain, context: Context, _: ?[4]i32) void {
     sky_calls.step(self, context);
     CaptainDin.bow_shoots(self, scene);
     ship_calls.step(self, context);
+    CaptainDin.holes(self, scene);
     self.burns_down(scene.tick);
     if (scene.tick % 2 == 0) self.frames(scene, carries);
     if (self.spot) |spot| if (spot.age(scene.tick) == null) {
@@ -570,13 +571,33 @@ fn spits(self: *Captain, scene: Scene, power: PoleFires.Power, size: f32) void {
     });
 }
 
+pub fn is_over_water(scene: Scene, at: [2]f32) bool {
+    return scene.wetness.is_over_water(.{
+        @intFromFloat(@floor(at[0])),
+        @intFromFloat(@floor(at[1])),
+    });
+}
+
+/// what a ball punches into water `wait` ticks from now. `size`: 1 a gun's, half of that a light
+/// blow's; `heard`: 0 a small one's sounds, 1 to 3 a gun's, each darker
+pub const Punch = struct { wait: u32 = 0, size: f32 = 1, heard: u8 };
+
+/// a ball is down at `at`; false: that is no water
+pub fn sinks(self: *Captain, scene: Scene, at: [2]f32, punch: Punch) bool {
+    if (!is_over_water(scene, at)) return false;
+    self.leaves(scene, punch.wait, .{
+        .kind = .hole,
+        .at = at,
+        .size = punch.size,
+        .count = punch.heard,
+    });
+    return true;
+}
+
 /// a mark of his in the world, `wait` ticks from now, at his level and along his look unless said;
 /// water has no earth to throw up
 pub fn leaves(self: *Captain, scene: Scene, wait: u32, one: Strikes.Mark) void {
-    if (one.kind.is_of_earth() and scene.wetness.is_over_water(.{
-        @intFromFloat(@floor(one.at[0])),
-        @intFromFloat(@floor(one.at[1])),
-    })) return;
+    if (one.kind.is_of_earth() and is_over_water(scene, one.at)) return;
     var mark = one;
     mark.level = scene.player.gain + 1;
     if (one.kind != .slab) mark.look = scene.player.dir.ahead();

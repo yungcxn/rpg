@@ -13,6 +13,7 @@ const view_form_pirate_gun = @import("gun.zig");
 const view_form_pirate_flag = @import("flag.zig");
 const view_form_pirate_anchor = @import("anchor.zig");
 const view_form_pirate_cutlass = @import("cutlass.zig");
+const input_control = @import("../../../input/control.zig");
 const Weave = @import("../../../art/form/pirate/flag/Cloth/Weave.zig");
 const number = @import("../../../art/base/number.zig");
 const game_overworld = @import("../../../overworld.zig");
@@ -21,6 +22,9 @@ const Breaks = @import("../../../system/weapon/Anchor/Breaks.zig");
 const Colours = @import("../../../system/weapon/Flag/Colours.zig");
 const Marks = @import("../../../system/weapon/Gun/Marks.zig");
 const Litter = @import("../../../system/weapon/Cutlass/Litter.zig");
+const test_util = @import("../../../system/test_util.zig");
+const view_form_pirate_captain = @import("captain.zig");
+const view_form_pirate_under = @import("under.zig");
 const middle_of = @import("test_captain_drawn.zig").middle_of;
 
 const t = std.testing;
@@ -219,4 +223,57 @@ test "ground: a shade falls on grass, sand and water alike, and on what lies the
         const lit = 16 | @as(u6, @backingInt(palette.Color.sand));
         try t.expectEqual(Layer.shade_bit | lit, row[1]);
     }
+}
+
+test "pirate in the sea: no row of what he holds, throws or changes in is under for itself" {
+    for ([_]Hat{ .tricorn, .bicorn, .navy, .feather, .scarf }) |hat| {
+        for ([_]input_control.Action{ .attack, .heavy, .morph }) |pressed| {
+            var game = Game.init();
+            game.mobs.n = 0;
+            game.player.form = .pirate;
+            game.player.hats.set = hat;
+            game.player.hats.levels.set(hat, 3);
+            game.skilltree.hats.set(hat, 3);
+            game.player.gain = 2;
+            game.player.dir = .left;
+            // water four tiles to each side
+            test_util.feet_at(&game, test_util.open_sea() + fixed.from_px(.{ 64, 0 }));
+            for (0..20) |_| game.step(.empty);
+            game.step(test_util.press(pressed));
+            var seen: usize = 0;
+            for (0..60) |_| {
+                game.step(.empty);
+                seen += try all_stand(&game);
+            }
+            try t.expect(seen > 1000);
+        }
+    }
+}
+
+const Hat = @FieldType(@FieldType(@FieldType(Game, "player"), "hats"), "set");
+
+// how many sprites were looked at
+fn all_stand(game: *const Game) !usize {
+    var buffers: Sorted.Buffers(20_000, Ground.max_shades * 5) = .{};
+    var sorted = buffers.sorted();
+    const feet = fixed.px_float(game.player.feet_middle());
+    const cam = [2]f32{ feet[0] - 213, feet[1] - 120 };
+    view_form_pirate_flag.add(&sorted, game, .{}, cam);
+    view_form_pirate_gun.add(&sorted, game, .{}, cam);
+    view_form_pirate_anchor.add(&sorted, game, .{}, cam);
+    view_form_pirate_cutlass.add(&sorted, game, .{}, cam);
+    view_form_pirate_captain.add(&sorted, game, .{}, cam);
+    view_form_pirate_under.add(&sorted, game, cam);
+    // of a thing that stands one row lies on its foot, no other says so of itself
+    var on_foot: std.AutoHashMapUnmanaged(u32, f32) = .empty;
+    defer on_foot.deinit(t.allocator);
+    for (sorted.items[0..sorted.n]) |item| {
+        const size: layout.Size = @bitCast(item.s.size);
+        if (size.flat or size.feet_up != 0) continue;
+        // one of the flag's men may stand on the beach
+        if (!Ground.Sea.at(game, .{ item.s.x, item.key }).wet) continue;
+        const row = try on_foot.getOrPutValue(t.allocator, @bitCast(item.key), item.s.y);
+        try t.expectEqual(row.value_ptr.*, item.s.y);
+    }
+    return sorted.n;
 }

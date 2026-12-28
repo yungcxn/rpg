@@ -2,7 +2,7 @@
 from fall_kit import *
 from fall_break import Break
 from fall_crown import Crown
-from fall_swell import Swell
+from fall_swell import Ripple, Swell
 from tail import both
 from slash_play import cast, foe, off, cutat, live, go_, AIRC, RESTW, die, across, back_over, ringed, heat, flares, send, whole, wheel
 import dusk
@@ -47,7 +47,7 @@ def heavy(kind, L):
         strip.tap('heavy'); strip.say('a leap, tail first: ' + dict(crown='earth and fire splash up', swell='the grass rolls away', **{'break': 'the ground breaks'})[kind]); yield from leapt(c, me, T, L, kind)
         for f, x, wx, v in zip(N, (-14, -20, 214, 214, 224), (70, 60, 90, 90, 90), (1.15, 1.1, 1.95, 1.75, 1.75)): send(f, x, wx, f.y, v)
         strip.press('heavy', 2); strip.say('held: his wings keep him up there')
-        yield from fallen(c, me, T, L, kind, None, 4, pre=lambda: (strip.let('heavy'), strip.say('let go: he comes down turning')), short=12, after=lambda B: (end.__setitem__(0, B.t0 + B.life + 1), strip.say('gold again: ' + SAID[kind][L - 1]), 0))
+        yield from fallen(c, me, T, L, kind, None, 4, pre=lambda: (strip.let('heavy'), strip.say('let go: he comes down turning')), short=12, after=lambda B: (end.__setitem__(0, B.t0 + B.life + 1), strip.say('sky blue again: ' + SAID[kind][L - 1]), 0))
         for f in (*N, A, B): f.hidden or send(f, f.x, -40 if f.x < me.x else 240, f.y, 3.4)      # who was not reached goes
         yield from me.stand(7); yield from homeward(me, 50); T.heat = None; yield from me.stand(max(1, end[0] - (0 if kind == 'break' else 8) - c.t))
     return closing(c, g(), 230, 16)
@@ -91,8 +91,8 @@ def light(L):
         yield from enter(c, A, B, G, P, n=15); off(P); T.heat = .6
         for f, y in ((A, 76), (B, 92), (G, 84)): f.way = (40, y); f.speed = .4
         def hit(n, vx, ang, up=0, sz=1.): return lambda: [cutat(c, f, ang, n, vx, up, size=sz) for f in ringed(c, me.x, me.y, 58)] and setattr(c, 'jolt', 2)
-        strip.tap('light'); strip.say('the first cut is slow: the edges go orange'); yield from both(across(c, me, T, L, hit(1, .6, 20)), heat(T, 1.1, 14))
-        strip.tap('light'); strip.say('back over his head: gold' if L > 1 else 'back over his head, quicker: gold'); yield from both(back_over(c, me, T, L, hit(1, .8, -40, sz=1.2)), heat(T, 1.8, 10))
+        strip.tap('light'); strip.say('the first cut is slow: the edges go blue'); yield from both(across(c, me, T, L, hit(1, .6, 20)), heat(T, 1.1, 14))
+        strip.tap('light'); strip.say('back over his head: sky blue' if L > 1 else 'back over his head, quicker: sky blue'); yield from both(back_over(c, me, T, L, hit(1, .8, -40, sz=1.2)), heat(T, 1.8, 10))
         if L > 1: strip.tap('light'); strip.say('once whole round: white'); yield from both(whole(c, me, T, L, hit(3, 2., 10, sz=1.8)), heat(T, 2.6, 12))
         if L == 3: strip.say('and on, as long as he keeps the beat'); strip.tap('light'); yield from both(across(c, me, T, L, hit(1, .6, 20)), heat(T, 3., 8)); strip.tap('light'); yield from back_over(c, me, T, L, hit(2, .8, -40, sz=1.4))
         for f, v in zip(N, (2.6, 1.9, 1.45, 1.1)): send(f, 214, 40, f.y, v)
@@ -103,22 +103,12 @@ def size(L, kind='crown'):
     c, me, T = staged(L, 88); F = [foe(c, *q) for q in ((60, 80), (172, 93), (16, 86), (192, 78), (174, 63))]; [setattr(f, 'hp', 2) for f in F]; WAY = {1: (131, 87), 2: (46, 84), 3: (150, 80)}
     def g():
         yield from enter(c, *F, n=12); [off(f) for f in F]
-        for i, (h, text) in enumerate(((.6, 'the edges only glow: a small splash'), (1.1, 'the edges orange: bigger'), (1.8, 'the edges gold: bigger again'), (2.6, 'the edges white: as big as it gets'))):
+        for i, (h, text) in enumerate(((.6, 'the edges only glow: a small splash'), (1.1, 'the edges blue: bigger'), (1.8, 'the edges sky blue: bigger again'), (2.6, 'the edges white: as big as it gets'))):
             T.heat = h if i == 0 else T.heat; strip.say(text); strip.press('heavy'); i and send(F[i], F[i].x, *WAY[i], 2.)
             yield from both(fallen(c, me, T, L, kind, SIZE(h), 0, 0, 14, i == 3, pre=lambda: strip.let('heavy')), heat(T, h, 8))
         T.heat = None; yield from me.stand(22)
     return closing(c, g(), 230, 4)
-HIND = ((-8, -10, 4.6), (-4.5, -8, 3.2), (-10, -4.5, 2.6), (-8, -2, 4.4))      # red.side_view's near hind leg: x, y, half as thick
-def over_root(me):                                  # while he leaps his near hind leg lies over the root of the tail, a dark line where it does: the tail comes from behind him
-    own = me.cell
-    def cell():
-        q = own()
-        if not getattr(me, 'leaping', False) or not me.roll: return q
-        m, k = me.m, red.AGE[me.level]; hx, hy = m['hip']; fx, fy = m['hn']; P = [me.rolled((x + fx * a + hx * h) * k[0], (y - fy * b + hy * h) * k[1]) for (x, y, _), a, b, h in zip(HIND, (0, .35, .85, 1), (0, .6, 1, 1), (1, .5, .1, 0))]; S = [(lerp(a[0], b[0], i / 6), lerp(a[1], b[1], i / 6), lerp(u[2], v[2], i / 6)) for a, b, u, v in zip(P, P[1:], HIND, HIND[1:]) for i in range(7)]
-        G = {p: v for p, v in me.seen.items() if any(math.hypot(p[0] - x, p[1] - y) < r * max(1, k[0]) for x, y, r in S)}; g = {p: 'k' for a, b in G for p in ((a + 1, b), (a, b + 1), (a - 1, b), (a, b + 2)) if p not in G and p not in me.seen and p in q.px}; out = {**g, **G}
-        return Cell({**q.px, **({(-x, y): v for (x, y), v in out.items()} if me.f < 0 else out)}, q.glow)
-    me.cell = cell
-def staged(L, x, y=84, mode='c'): c, me, T = cast(L, mode, x, y); over_root(me); c.turf = Turf(c); c.dusk = dusk.Dusk(c); c.bye = 14; return c, me, T
+def staged(L, x, y=84, mode='c'): c, me, T = cast(L, mode, x, y); c.turf = Turf(c); c.wave = lambda me, L, r: Ripple(c, c.turf, round(me.x), round(me.y), L, r, me.f, c.t % 9); c.dusk = dusk.Dusk(c); c.bye = 14; return c, me, T
 def pose(kind, L):
     c, me, T = staged(L, 72); F = [foe(c, 138, 74), foe(c, 144, 94), foe(c, 62, 92), foe(c, 56, 72), foe(c, 128, 86, True)]; [setattr(f, 'hp', 2) for f in F]; F[4].hp = 6; far = foe(c, 184, 80); T.heat = 2.6
     def g():

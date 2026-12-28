@@ -1,8 +1,9 @@
 # slash_rig.py: him with the tail of Three Ends: Blade (lash_rig.py's tail as drawn, fire on its edges), Wyvern (turns and goes over himself, his tail one chain with him), film (a move as two tables: body, tail)
 from slash_air import *
+import him
 from slash_ring import ring
 WOUND = {'right': ((184, -56), (150, -20), (96, 0), (40, 0), (8, 0), (-14, 0)), 'down': ((14, -50), (50, -20), (96, 0), (136, 0), (166, 0), (186, 0)), 'up': ((30, -50), (-30, -20), (-80, 0), (-120, 0), (-150, 0), (-172, 0))}      # flat on the turf close round him: from behind his hip along his near side, the ends beside the near forepaw; from the front before his paws
-HEAT = {0: ('w', 'r'), 1: ('r', 'o'), 2: ('o', 's'), 3: ('s', 'W')}
+HEAT = {0: ('n', 'b'), 1: ('b', 'b'), 2: ('b', 'y'), 3: ('y', 'W')}
 class Blade(Lash):
     """mode a: hangs behind him, b: wound round him, c: carried high. heat 0 to 3: how hot its edges are, hand: [az el st] of each link while a film leads it"""
     def __init__(s, c, me=None, lv=None, root=None, mode='a'): s.mode = mode; s.hand = s.held = None; s.heat = None; s.flare = 0.; s.gleam = 0.; s.gone = False; s.lain = 9; super().__init__(c, me, lv, root, 'c'); s.open = .35 if mode == 'b' else 1.
@@ -18,9 +19,9 @@ class Blade(Lash):
     def base(s):
         me = s.me
         if not me or (me.yaw is None and not me.roll): return super().base()
-        hip = me.m['hip']; up = me.m['lift']
-        if me.yaw is not None: a = math.radians(me.yaw); r = 10 - hip[0] * .6; return me.x - math.cos(a) * r, me.y - math.sin(a) * 6 - 1, 10 - hip[1] + up
-        x, y = me.rolled(-10 + hip[0], -(11 - hip[1])); return me.x + me.f * x, me.y, -y + up
+        x, y = s.root; up = me.m['lift']
+        if me.yaw is not None: a = math.radians(me.yaw); r = him.Z[me.body] * 11; return me.x - math.cos(a) * r, me.y - math.sin(a) * 6 - 1, -y + up
+        x, y = me.rolled(x, y); return me.x + me.f * x, me.y, -y + up
     def tick(s):
         s.lain = 0 if s.hand or s.mode != 'b' or s.gone else s.lain + 1
         if not s.hand and s.mode != 'b': return super().tick()
@@ -52,15 +53,15 @@ class Blade(Lash):
             u = far(x, y)
             if u < .45: continue
             g = soft(x * .5 + t * .07, y * .5 - t * .05, 11) + .16 * math.sin(t * .13 + u * 5)
-            if not top and v in ('wkr' if L == 3 else 'wkru') and g < .3 + .16 * max(0, heat) + .1 * L: o[x, y] = hot[1 if g < .16 + .1 * heat else 0]
-            elif top and v == 'k' and heat > 1.2 and g < .1 + .14 * heat: o[x, y] = 'r' if heat < 2.4 else 'o'
+            if not top and v in ('wknp' if L == 3 else 'wknpu') and g < .3 + .16 * max(0, heat) + .1 * L: o[x, y] = hot[1 if g < .16 + .1 * heat else 0]
+            elif top and v == 'k' and heat > 1.2 and g < .1 + .14 * heat: o[x, y] = 'n' if heat < 2.4 else 'b'
             if not top: continue
             for r in run:
                 w = u - r; c_ = math.exp(-(w / (.12 + .04 * L)) ** 2) if w > 0 else math.exp(-(w / (.26 + .05 * L)) ** 2); h = c_ * (3.2, 4.8, 5.6)[L - 1] * (.4 + 1.1 * soft(x * .9, t * .6, 7)) * (1 - max(0, r - 1.7) / .5)
-                if h > 1.2 and (s.mode != 'b' or u > 1): gl.update({(x - fl(q * q * .06), y - q): ('s' if q < h * .5 and c_ > .8 else 'o' if q < h * .7 else 'r') for q in range(0, int(h) + 1) if q < h * .6 or noise2(x, y - q - t, 4) > .35})
+                if h > 1.2 and (s.mode != 'b' or u > 1): gl.update({(x - fl(q * q * .06), y - q): ('W' if q < h * .5 and c_ > .8 else 'y' if q < h * .7 else 'b') for q in range(0, int(h) + 1) if q < h * .6 or noise2(x, y - q - t, 4) > .35})
             if s.flare > .1 and (s.mode != 'b' or s.smearing):
                 h = s.flare * (4, 6, 8)[L - 1] * min(1, (u - .4) * 1.6) * (soft(x * .8, t * .8, 5) * 1.7 - .5)
-                if h > 1: gl.update({(x - fl(q * .3), y - q): ('s' if q < h * .28 else 'o' if q < h * .7 else 'r') for q in range(0, int(h) + 1) if q < h * .6 or noise2(x, y - q - t, 4) > .4})
+                if h > 1: gl.update({(x - fl(q * .3), y - q): ('W' if q < h * .28 else 'y' if q < h * .7 else 'b') for q in range(0, int(h) + 1) if q < h * .6 or noise2(x, y - q - t, 4) > .4})
         if s.mode == 'b' and not s.hand and not s.gleam: s.lull = (t % 84) / 46
         else: s.lull = 0
         if s.lull and s.lull < 1.1: o = {q: (HOTTER.get(v, v) if v != 'k' and abs(far(*q) - s.lull * 1.7) < .13 else v) for q, v in o.items()}      # at rest a light goes along it now and then
@@ -69,16 +70,16 @@ class Blade(Lash):
 class Wyvern(Beast):
     """yaw: where he looks while he turns, 0 right, 90 to us, 180 left, 270 away; roll: degrees he has gone over backward"""
     yaw = None; roll = 0.
-    def rolled(s, x, y, py=-15): a = math.radians(s.roll); u, v = math.cos(a), math.sin(a); y -= py; return x * u + y * v, -x * v + y * u + py
+    def rolled(s, x, y): py = round(-15 * him.Z[s.body]); a = math.radians(s.roll); u, v = math.cos(a), math.sin(a); y -= py; return x * u + y * v, -x * v + y * u + py
     def cell(s):
         if not s.roll: return super().cell()
         U, O, s.under, s.over = s.under, s.over, [], []; q = super().cell(); s.under, s.over = U, O; q = (q.flip() if s.f < 0 else q).px; near = lambda p: any((p[0] + a, p[1] + b) not in q for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        src = {p: v for p, v in q.items() if not (v == 'k' and near(p))}; a = math.radians(s.roll); u, v = math.cos(a), math.sin(a); px = {}
+        src = {p: v for p, v in q.items() if not (v == 'k' and near(p))}; a = math.radians(s.roll); u, v = math.cos(a), math.sin(a); px = {}; py = round(-15 * him.Z[s.body])
         for X in range(-46, 47):
             for Y in range(-62, 32):
                 n = {}
                 for i in (-.33, 0, .33):
-                    for j in (-.33, 0, .33): x, y = X + i, Y + j + 15; c = src.get((fl(x * u - y * v), fl(x * v + y * u - 15))); n[c] = n.get(c, 0) + (1.35 if c == 'k' else 1)
+                    for j in (-.33, 0, .33): x, y = X + i, Y + j - py; c = src.get((fl(x * u - y * v), fl(x * v + y * u) + py)); n[c] = n.get(c, 0) + (1.35 if c == 'k' else 1)
                 c = max(n, key=n.get)
                 if c: px[X, Y] = c
         px = ink(px); g = {}

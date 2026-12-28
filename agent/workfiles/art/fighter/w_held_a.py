@@ -9,22 +9,29 @@ def stream_(c, me, end, w=13, n=50, seed=1, bend=None, grow=7):      # out of hi
         if out >= 1: c.back.remove(s.d); return
         x0 = lerp(px, X, max(0, out) ** 1.3 * .9); v0 = (x0 - px) / ((X - px) or 1); b2 = (lambda v: bow(v0 + (1 - v0) * v)) if out else bow
         faded(a, c.lit, out * .6, seed, lambda b_: strands(b_, c.lit, x0, X, py, w * (1 + .12 * math.sin(c.t * .9)) * (1 - .4 * max(0, out)), c.t * 1.3, f, b2, seed))
-        if s.off is None and s.ball: ball(a, c.lit, X, py + float(bow(np.float64(1.0))), w * .8, c.t * 2.5 * f, 5, .5, 'n', seed)
+        if s.off is None and s.ball: fray(a, c.lit, X, py + float(bow(np.float64(1.0))), w, c.t, f, seed)
     s.d = c.lay(g, back=True); s.stop = lambda: setattr(s, 'off', c.t); return s
+def fray(a, lit, x, y, w, t, f, seed):               # its head: it breaks open on what it meets, bent splinters thrown back round a small white middle, never a ball
+    for i in range(9):
+        k = (t * .17 + i * .618) % 1; A = (-1 if i % 2 else 1) * (.35 + 1.9 * hash_(i, int(t * .17 + i * .618), seed)); r0, r1 = w * (.2 + .7 * k), w * (.65 + 1.05 * k); q = [(x + f * math.cos(A + e * .12) * lerp(r0, r1, e / 4) + f * 3, y + math.sin(A + e * .12) * lerp(r0, r1, e / 4)) for e in range(5)]
+        trace(a, [(u, v + 1) for u, v in q], 'n', 2 if k < .5 else 1, lit); trace(a, q, 'y' if k > .4 else 'W', 2 if k < .5 else 1, lit); trace(a, q[3:], 'b', 1, lit)
+    d = np.hypot((XX - x) / 1.2, YY - y) / (w * .55) + .7 * (noise(XX / 3 - t * f, YY / 3, seed) - .5); lay_(a, lit, d < 1, steps(1 - d, 'yW', (.22,)), 'b')
 def a_rule():
     c = Air(seed=61); me = Holder(c, 42, 86, 2); y = 86; bg = big(c, 122, 86); ld = Load(c, me, most=3); c.front.append(lambda a, t: None); pl = Plough(c, line_(62, 150, y + 1, lambda q: 0 * q), 2, 7, 4, .35, lambda a, k: laid(a, 58, 60 + 94 * k, y + 1, 13, 5))
     def go():
         keys.say('hold light: the ball loads'); yield from me.stand(6); keys.press('light', 3); yield from me.play(Key(HIP, 5, how='both')); yield from ld.fill((12, 13, 13))
         keys.say('let go: it flies'); keys.let('light'); yield from let_go(c, me, size=17); me.ball = 0; ld.off(1); swoosh(c, me, 2); px, py = me.palms()
-        c.go(ball_()); yield from recoil(c, me, 5, 12); yield from me.keep(4); yield from me.settle(8); yield from me.stand(3)
-        keys.say('only a tap: a chip'); keys.tap('light'); yield from me.play(Key(P['wind'].but(near=(-5, -9), hands=('palm', 'palm')), 5, how='both')); me.smear = 'n'; me.p = PALM1; me.gust = (-1.2, 0); chip(c, me, 3, 74, 11, lambda x, y_: (pop(c, x, y_, 7, 2), struck(bg, 1.6, size=.6, stun=8), setattr(bg, 'lean', -.12))); yield; me.smear = ''; yield from me.keep(6); yield from me.settle(9); yield from me.stand(60)
+        c.go(ball_()); yield from recoil(c, me, 5, 12); yield from me.keep(4); yield from walk_to(me, 46, 64, 1.9); me.dir = 'right'; yield from me.settle(5)
+        keys.say('only a tap: a chip'); keys.tap('light'); yield from me.play(Key(P['wind'].but(near=(-5, -9), hands=('palm', 'palm')), 5, how='both')); me.smear = 'n'; me.p = PALM1; me.gust = (-1.2, 0); yield from chip_()
+        me.smear = ''; yield from me.keep(6); yield from me.settle(9); yield from me.stand(60)
+    def chip_(): chip(c, me, 3, bg.x - 9 - me.hand(0)[0] - 6, 10, lambda x, y_: (pop(c, x, y_, 7, 2), struck(bg, 1.6, size=.6, stun=8), setattr(bg, 'lean', -.12), c.go(at_(6, lambda: setattr(bg, 'lean', 0)))), 2); yield
     def ball_():
         px, py = me.palms(); px += 8
         def push(x, y_, q):
             if x > bg.x - 16: bg.x = min(158, x + 16); bg.grip = True; bg.stunned = 20; bg.lean = .3; bg.shake = True; c.burst('turf', bg.x, y, 1, 2, 1.6, 180, 60, lift=1.6, shape='leaf', life=24, glow=False)
             pl.k = max(pl.k, (x - 62) / 88)
         yield from flown(c, px, 136, py, 70, 9.5, 19, lambda t: t ** 1.9 if t < .8 else .654 + (1 - (1 - (t - .8) / .2) ** 1.6) * .346, on=push)
-        b = Burst(c, 141, 68, y, 21, lie=(2, 7, 10), hold=7); bg.z = 2000; swoosh(c, me, 3); yield from wait_(9); bg.shake = False; bg.grip = None; bg.lean = .14; bg.stunned = 30; bg.z = 0; yield from wait_(14); bg.lean = 0
+        b = Burst(c, 141, 68, y, 21, lie=(2, 7, 10), hold=7); bg.z = 2000; swoosh(c, me, 3); yield from wait_(9); bg.shake = False; bg.grip = None; bg.lean = .14; bg.stunned = 6; bg.z = 0; yield from wait_(6); bg.lean = 0; bg.way = lambda: (132, 64); bg.speed = 1.9
     return c.film(go(), n=128)
 CHIP = (PALM1.but(lean=.32, near=(11, -10), far=(-4, -8)), PALM1.but(lean=.4, near=(-3, -8), far=(11, -11), hands=('palm', 'bear')))
 def a_fight():
@@ -72,9 +79,11 @@ def a_fight():
             elif i < 20: keys.stick(0, 1) if i == 9 else None; w = (F_.x + 4, 97)
             else: keys.stick(0, 0) if i == 20 else None; w = (bg.x - 13, 64)
             tgt[0] += (w[0] - tgt[0]) * .34; tgt[1] += (w[1] - tgt[1]) * .34; bow[0] += ((-13 if i < 9 else 13 if i < 20 else -7) - bow[0]) * .25; pl.k = max(pl.k, min(.78, i / 26))
-            for f, k, v in ((E_, 7, -1.6), (F_, 17, 1.4)):
-                if i == k: struck(f, 3.4, v * .4, 4.6, 80, 16); f.z = 2000; pop(c, f.x, f.y - 9, 14, 7); c.stop = 2
-                if i == k + 9: gone(f, 2.8, 12, 1.4)
+            hx = lerp(me.palms()[0] + 6, tgt[0], EASE['out'](min(1, (i + 1) / 7)))
+            for f, v in ((E_, -1.6), (F_, 1.4)):         # on the very frame it touches one
+                k = hit_.get(f)
+                if k is None and hx > f.x - 19 and abs(tgt[1] - f.y + 9) < 15: hit_[f] = k = i; f.way = None; f.grip = None; struck(f, 3.4, v * .4, 4.6, 80, 16); f.flash = 2; f.z = 2000; pop(c, f.x - 6, f.y - 9, 11, 7); c.stop = 2
+                if k is not None and i == k + 9: gone(f, 2.8, 12, 1.4)
             if i >= 24: bg.lean = min(.38, (i - 23) * .06); bg.x = min(170, bg.x + .7)
         for i in range(54):
             way(i) if i < 34 else None; me.x = x0 - 32 * EASE['out'](min(1, (i + 1) / 46)); me.p = LUNGE.but(sink=2 + (i % 3 == 0), lean=.35 + .05 * math.sin(i * 1.3), feet=((-10 - i % 2, 0), (7, 0))); me.flare = 1; me.gust = (-1.3 - .5 * math.sin(i * .8), .5 + .3 * math.sin(i * 1.1)); me.tremble = i % 2

@@ -8,11 +8,9 @@ def letters(im): a = np.asarray(im.convert('RGB')); o = np.full(a.shape[:2], ord
 LUT = np.zeros((128, 3), np.uint8)
 for _v, _n in NUM.items(): LUT[_n] = _v
 def picture(a): return Image.fromarray(LUT[a])
-class Each(list):                                   # an effect that takes itself off the list while it is drawn no longer makes the next one miss a frame
-    def __iter__(s): return iter(tuple(list.__iter__(s)))
 class Turf:
     """the ground of the view: a the letters as they lie; high(x, y) arrays -> px up; every frame it is drawn anew, back to front, so that tufts ride on it"""
-    def __init__(s, c): s.c, s.im = c, c.sc.ground; s.a = letters(s.im); s.swells = []; h, w = s.a.shape; s.y, s.x = np.mgrid[0:h + 40, 0:w].astype(float); s.wide = np.pad(s.a, ((0, 40), (0, 0)), mode='wrap'); c.each = Each(c.each); c.each.append(s.draw)
+    def __init__(s, c): s.c, s.im = c, c.sc.ground; s.a = letters(s.im); s.swells = []; h, w = s.a.shape; s.y, s.x = np.mgrid[0:h + 40, 0:w].astype(float); s.wide = np.pad(s.a, ((0, 40), (0, 0)), mode='wrap'); c.each.append(own(lambda sc, t: s.draw(sc, t)))
     def draw(s, sc, t):
         F = [f(t) for f in s.swells]; F = [f for f in F if f]
         if not F: sc.ground = s.im; return
@@ -51,7 +49,7 @@ SODS = sods()
 class Clod:
     """a torn sod: 0 1 2 big, 3 4 crumbs. it goes up fast, turns slowly, comes down heavy; if hot, flame streams off it back along its way; strikes, lies, the grass takes it"""
     def __init__(s, c, x, y, up, vx, vy, vu, kind=0, hot=0, g=.2, rest=16):
-        s.c, s.x, s.y, s.up, s.vx, s.vy, s.vu, s.hot, s.g, s.rest, s.seed, s.t, s.lie = c, x, y, up, vx, vy, vu, hot, g, rest, random.randrange(99), 0, -1; s.k0 = random.randrange(12); s.way = []; s.kind = kind % 5; s.turn = (.45, .55, .7, 1.1, 1.4)[s.kind] * (1 if vx > 0 else -1); s.r = (5.5, 4.6, 4., 2.4, 2.)[s.kind]; c.each.append(s.draw)
+        s.c, s.x, s.y, s.up, s.vx, s.vy, s.vu, s.hot, s.g, s.rest, s.seed, s.t, s.lie = c, x, y, up, vx, vy, vu, hot, g, rest, random.randrange(99), 0, -1; s.k0 = random.randrange(12); s.way = []; s.kind = kind % 5; s.turn = (.45, .55, .7, 1.1, 1.4)[s.kind] * (1 if vx > 0 else -1); s.r = (5.5, 4.6, 4., 2.4, 2.)[s.kind]; c.each.append(own(lambda sc, t: s.draw(sc, t)))
     def draw(s, sc, t):
         if s.lie > s.rest: return
         s.t += 1
@@ -65,11 +63,11 @@ class Clod:
         if s.lie >= 0: low = max(y for _, y in P) - 1; old = s.lie >= s.rest - 8; P = {(x, y - low): v for (x, y), v in P.items() if not old or noise2(x, y, s.seed) > (s.lie - s.rest + 8) / 8}; sc.flat(Cell(P if old else {**{(x, y + 1): 'w' for x, y in P}, **P}), s.x, s.y); return
         if s.hot:                                   # it burns: uneven licks off its upper side, blown back; torn flecks of it stay behind on the way
             F = {}; b = -1.4 * s.vx; hi = max(1, 1.25 - s.vu * .12)
-            for i, (x0, h, w) in enumerate(((-.7, 5, 1.5), (-.1, 8, 2.1), (.55, 4, 1.7))): flame(F, x0 * s.r, -1, (h + 3 * noise2(i, s.t // 2, s.seed)) * hi * s.r / 5, w * s.r / 4, b * 1.6, s.t, i * 7 + s.seed, 'soorr')
+            for i, (x0, h, w) in enumerate(((-.7, 5, 1.5), (-.1, 8, 2.1), (.55, 4, 1.7))): flame(F, x0 * s.r, -1, (h + 3 * noise2(i, s.t // 2, s.seed)) * hi * s.r / 5, w * s.r / 4, b * 1.6, s.t, i * 7 + s.seed, 'yybbn')
             for i in (2, 4, 6):
                 if len(s.way) <= i or noise2(i, s.t // 2, s.seed) > .8: continue
                 a, q = s.way[i][0] - s.x, s.way[i][1] - s.y + s.up; r = 2.3 - i * .25
-                F.update({(math.floor(a + x + .5), math.floor(q + y - i * .6 + .5)): 'o' if i < 4 else 'r' for x in range(-3, 4) for y in range(-3, 4) if math.hypot(x + y * .5, y * .8) < r * (.5 + .8 * noise2(x, y - s.t, s.seed + i))})
+                F.update({(math.floor(a + x + .5), math.floor(q + y - i * .6 + .5)): 'b' if i < 4 else 'n' for x in range(-3, 4) for y in range(-3, 4) if math.hypot(x + y * .5, y * .8) < r * (.5 + .8 * noise2(x, y - s.t, s.seed + i))})
             sc.put(Cell(F, True), s.x, s.y, lift=s.up, shadow=False, z=4)
         sc.flat(Cell({(x, 0): 'g' for x in range(-round(s.r), round(s.r) + 1)}), s.x, s.y); sc.put(Cell({**{(x + 1, y + 1): 'k' for x, y in P}, **{(x, y + 1): 'k' for x, y in P}, **P}), s.x, s.y, lift=s.up, shadow=False, z=4.5)
 def three(c, X, Y, L, r, size=1.):                  # what a splash throws: three big ones, no two alike, the ways fixed; a few crumbs of earth

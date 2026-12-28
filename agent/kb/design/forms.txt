@@ -566,7 +566,11 @@ design forms: the user's decisions on the forms (morphs)
     and hop back: Only the Hat. Gate: They Stand Aside, a hedge of dead arms that throws the man
     back and lets the pirate through; walking on the river bed is out, water walking "is not yet
     planned". No passive "for now". A ball that falls on water: The Hole, the session's pick (he
-    did not see what the step was for: today such a ball has no picture and no sound).
+    did not see what the step was for). In game (12-28, the session's): the ball sinks in its hole
+    and is gone. A salvo has as many holes as lie side by side in what it hits: one, two, then two
+    and a third between them once they are shut; none opens in another, no flame stands over one.
+    In the sea: what he holds is under as far as he is, unless it reaches out towards us; his own
+    black water lies on the sea, not on its ground (hand.zig stand_on, under.zig begin).
     In game (12-28, the session's): what he holds sinks and climbs out of the same water after him,
     the flag furled; the anchor alone is towed over the grass in the dash, under his hat.
   - feather, cutlass and pistol at once: Paid in Gold; Crossed is out. Lights cut and shoot in one

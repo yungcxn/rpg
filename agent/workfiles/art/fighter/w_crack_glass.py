@@ -116,7 +116,7 @@ def stood(a, c, p, G, u, v, t, r=7, k=1, alive=None):         # the pane stands:
     if r: hole(a, c, *p.at(u, v), r, t, 3, 6)
 def shot(a, c, x, y, seed=1, slope=.6, star=1):              # a foe's shot, stopped: a hot ball with its tail still behind it, a small star of its own round it
     r = random.Random(seed); g = r.uniform(0, 60); L = [(g + 90 * i + r.uniform(-20, 20), r.uniform(6, 11)) for i in range(4)]; rays(a, c, x, y, [(g, l * star) for g, l in L]) if star else None
-    for j, q in enumerate(('...kkkkk......', '..koorrrkkk...', '.kosssorrrrkk.', '.ksWWsoorrwwrk', '.kosWsorrrwkk.', '..kooorrkkk...', '...kkkkk......')):
+    for j, q in enumerate(('...kkkkk......', '..koowwwkkk...', '.kosssowwwwkk.', '.ksWWsoowwwwwk', '.kosWsowwwwkk.', '..kooowwkkk...', '...kkkkk......')):
         for i, k in enumerate(q):
             X, Y = round(x + i - 5), round(y + j - 3 + (i - 5) * .3)
             if k != '.' and 0 <= X < W and 0 <= Y < H: a[Y, X] = NUM[k]; c.lit[Y, X] = True

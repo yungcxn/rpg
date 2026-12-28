@@ -48,6 +48,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     const feet = Colours.feet_of(player);
     layer.begin(cam);
     const ground: Ground = .of(game, cam);
+    layer.floats = ground.has_water;
     on_ground(ground.earth(layer.pen()), flag);
     shades(ground.shade(layer.pen()), flag, game.tick);
     layer.put(sorted, cam[1] - under_all);
@@ -58,13 +59,15 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     const key: f32 = @floatCast(feet[1] + off[1]);
     const carries = flag.colours.cloth.hung and !blink.off(game);
     if (carries) if (Colours.held(player)) |held| {
-        carried(sorted, &layer, game, held, cam, off, key);
+        carried(sorted, &layer, game, held, cam, off, key, ground.has_water);
     };
 
     layer.begin(cam);
+    layer.floats = ground.has_water;
     flag.colours.scraps.draw(ground.stands(layer.pen(), feet), .behind);
     layer.put(sorted, key + behind_him);
     layer.begin(cam);
+    layer.floats = ground.has_water;
     flag.colours.scraps.draw(ground.stands(layer.pen(), feet), .before);
     bursts(ground.stands(layer.pen(), feet), flag);
     layer.put(sorted, key + over_him * 3);
@@ -75,15 +78,18 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
         if (one.phase == .scatters) {
             falls_apart(&layer, &scratch, ground, man, one.age / 2);
         } else crew_weapon.draw(layer.pen(), &scratch, man);
-        layer.put(sorted, fixed.float_of(one.at[1]));
+        const line = fixed.float_of(one.at[1]);
+        hand.put_standing(&layer, sorted, line, line, ground.has_water);
     };
     if (shown_skull(&flag.skull)) |skull| {
         layer.begin(cam);
+        layer.floats = ground.has_water;
         crew_weapon_skull.draw(layer.pen(), &scratch, skull);
         layer.put(sorted, fixed.float_of(flag.skull.at[1]) + 8);
     }
     for (&flag.hoods) |*hood| if (hood.left > 0 and game.mobs.alive(hood.mob)) {
         layer.begin(cam);
+        layer.floats = ground.has_water;
         hooded(&layer, game, hood);
         layer.put(sorted, fixed.float_of(game.mobs.foot_y(hood.mob)) + 1);
     };
@@ -171,6 +177,7 @@ fn carried(
     cam: [2]f32,
     off: [2]f32,
     key: f32,
+    has_water: bool,
 ) void {
     const flag = &game.runs.flag;
     const player = &game.player;
@@ -192,7 +199,7 @@ fn carried(
     // facing up it hangs towards us, but where it lies over his back
     const before = player.dir == .up and !grip.behind;
     const depth: f32 = if (before) over_him else 2 * behind_him;
-    layer.put(sorted, key + depth);
+    hand.put_standing(layer, sorted, key + depth, key, has_water);
 
     hand.begin_held(layer, cam, off, game);
     flag_pole.draw(layer.pen(), .{
@@ -207,7 +214,7 @@ fn carried(
     if (cloth.level == 2) cloth.draw_chain(layer.pen());
     if (Colours.swelling(player, flag)) |out| bulge.draw(layer.pen(), cloth, out);
     const pole_depth: f32 = if (grip.behind) behind_him else 2 * over_him;
-    layer.put(sorted, key + pole_depth);
+    hand.put_standing(layer, sorted, key + pole_depth, key, has_water);
 }
 
 const stand_ticks = 96;

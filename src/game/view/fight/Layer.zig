@@ -14,6 +14,8 @@ shades: bool = false,
 off: [2]i32 = .{ 0, 0 },
 /// the world's row from which on nothing of it is shown: under water; `begin` takes it back
 below: i32 = std.math.maxInt(i32),
+/// it is on water or over it: deep water hides none of its rows; `begin` takes it back
+floats: bool = false,
 
 const Layer = @This();
 
@@ -42,6 +44,7 @@ pub fn begin(self: *Layer, cam: [2]f32) void {
     self.corner = .{ @intFromFloat(@floor(cam[0])), @intFromFloat(@floor(cam[1])) };
     self.off = .{ 0, 0 };
     self.below = std.math.maxInt(i32);
+    self.floats = false;
     self.shades = false;
 }
 
@@ -179,7 +182,8 @@ pub fn sprite(self: *const Layer, x: usize, row: usize, len: usize, own: u6) lay
     if (own == shade_bit) return cell.flat(cell.shading(plain));
     const color: u4 = @truncate(own);
     const darker = @backingInt(palette.ramps[color].down);
-    const run = cell.tinted(plain, if (own & shade_bit != 0) darker else color);
+    const tinted = cell.tinted(plain, if (own & shade_bit != 0) darker else color);
+    const run = if (self.floats) cell.flat(tinted) else tinted;
     if (own & lit_bit != 0) return run;
     // in its own color whatever the light, as his dusk body (view/player.zig): a river of night or
     // blood lit by the night is all ink, and the dark focus leaves it be

@@ -31,7 +31,7 @@ def look(v):
             if e.name != 'shroud_' + v: raise
             LOOKS[v] = None
     return LOOKS[v]
-def ask(q, name, other=None): return getattr(look(q.v), name, other)
+def ask(q, name, other=None): f = getattr(q, 'worn', None); return f[name] if f and name in f else getattr(look(q.v), name, other)      # worn: what a weapon makes of his cloak (weapons/him.py)
 def toned(q, px): t = ask(q, 'TONES', {}).get(q.coat); return {k: t.get(c, c) for k, c in px.items()} if t else px
 def paced(q):
     """how far he is open: over 14 frames and not in four, so that the eye sees elbow, fingers, skin one after another"""
@@ -387,8 +387,11 @@ def belly(T, r, top, q):
     """the breast from the front: plates, a seam every third row"""
     o = sol(T, 'BBCD', cut=(.5, -.25, -.7)); d = {'B': 'C', 'C': 'D'}; low = round(top) + 2; o = {(x, y): 'C' if y > low and c == 'B' else c for (x, y), c in o.items()}; return {(x, y): (heat(q, 1 - (y - top) / 12) or d.get(c, c)) if (y - round(top)) % 3 == 0 and (x, y - 1) in o and abs(x + .5) < r * .75 else c for (x, y), c in o.items()}
 def bent(a, b, k): x, y = mix(a, b, .5); dx, dy = b[0] - a[0], b[1] - a[1]; return x - dy * k, y + dx * k
+def width(q, a): return getattr(a, 'open', q.open)                      # how far this wing is out: a weapon throws one and stands on the other (weapons/shade_wing.py)
 def sleeve(px, q, r, a, far, P):
     """his arm and the cloak that hangs on it"""
+    true = q.open; q.open = width(q, a); _sleeve(px, q, r, a, far, P); q.open = true
+def _sleeve(px, q, r, a, far, P):
     lv = q.lv; sd = q.side; s = a.s; m = 1 if sd else s; back = getattr(q, 'back', False); HANG = behind.HUNG[lv] if back else SLEEVE[lv][sd]
     if not sd: z = APART[lv] * (1 - q.open); a = types.SimpleNamespace(**{**a.__dict__, 'kn': (a.kn[0] + s * z, a.kn[1]), 'el': (a.el[0] + s * z * .2, a.el[1] + (0, 3, 5)[lv - 1] * (1 - q.open))})
     n = 5; k = ease(q.open, 0, .8); inner = far and sd; arm, G = spread(q, n); R = []; old = rig(at(q, q.t - 5)); o = old.far if a is r.far else old.near; bare = thrown(q, s if not sd else (-1 if not far else 1))
@@ -404,6 +407,7 @@ def sleeve(px, q, r, a, far, P):
         if moving(q): A = going.blown(q, A, i, m, sd, back)
         if not sd: z = ease(q.open, .05, .4); dx, dy = (opened[i][0][j] - A[0][j] for j in (0, 1)); A = [(x + dx * z, y + dy * z) for x, y in A]          # the roots go to the arm first: no sheet stands up behind the shoulder
         R.append(swung(A, opened[i], G[i], -1 if sd else s))
+    q.ribs = {**getattr(q, 'ribs', {}), (inner, s): R}
     wide = k > .3; face = ('out' if inner else 'in') if wide and sd else 'out' if wide and back else 'in' if wide else ('in' if inner else 'out'); lifted = max(0, -off[1])
     fore = lambda: (lay(px, hide(q, 'arm', sol([(*a.sh, w * 1.25), (*mix(a.sh, a.el, .6), w), (*a.el, w * .85)], T, LIT) if sd or wide else sol([(*a.sh, w), (*a.el, w * .8)], 'BCDD'))), lay(px, hide(q, 'arm', sol([(*a.el, w * .85), (*mix(a.el, a.kn, .3), w), (*a.kn, w * .62)], T, LIT))))
     def hand():
@@ -479,17 +483,18 @@ def stand(px, q, P):
     P.back = [v[:2] for v in crv([(x, y - w) for x, y, w in r.trunk], 6)][::-1] if q.side else [(0, r.trunk[0][1])]
     if q.side:
         sleeve(px, q, r, r.far, True, P); g = {}; (going.trailing if flat_out(q) else arms.leg)(g, q, *r.legs[0]); px.update(hide(q, 'leg', g)); put('tail', sol(r.tail, T)); cue(q, 'tail', px, P, r); put('trunk', sol(r.trunk, T, (.3, -.3, -.7))); g = {}; (going.trailing if flat_out(q) else arms.leg)(g, q, *r.legs[1]); px.update(hide(q, 'leg', g)); N = sol(r.neck, T, (.3, -.45, -.8))
-        if q.open > .3: sleeve(px, q, r, r.near, False, P)            # open, neck and ear lie before the arm
+        shut = width(q, r.near) <= .3 or getattr(r.near, 'over', False)
+        if not shut: sleeve(px, q, r, r.near, False, P)               # open, neck and ear lie before the arm
         put('neck', N); px.update(throat(q, N)); cue(q, 'body', px, P, r)
-        if q.open <= .3: sleeve(px, q, r, r.near, False, P)
-        lapel(px, q); cue(q, 'wing', px, P, r); his_head(px, q, *r.head, r.up, r.jaw, P, 1); cue(q, 'head', px, P, r)
+        if shut: sleeve(px, q, r, r.near, False, P)
+        width(q, r.near) > .3 or lapel(px, q) if hasattr(r.near, 'open') else lapel(px, q); cue(q, 'wing', px, P, r); his_head(px, q, *r.head, r.up, r.jaw, P, 1); cue(q, 'head', px, P, r)
         return
     put('tail', sol(r.tail, T)); cue(q, 'tail', px, P, r)
-    if q.open > .3: sleeve(px, q, r, r.far, True, P); sleeve(px, q, r, r.near, False, P)
-    if q.open <= .3: under_arm(px, q, UNDER[lv], 1, q.b); under_arm(px, q, UNDER[lv], -1, q.b)
+    wide = {a.s: width(q, a) > .3 for a in (r.far, r.near)}; [sleeve(px, q, r, a, a is r.far, P) for a in (r.far, r.near) if wide[a.s]]
+    [under_arm(px, q, UNDER[lv], s, q.b) for s in (1, -1) if not wide[s]]
     for hip, (x, y), far, kn in r.legs: z = 1 - .3 * (1 - q.open); put('leg', sol([(x * z, y - 1.5 - 1.5 * (1 - q.open), 1.5), (kn[0] * z, kn[1], 2.1 * z), (hip[0] * z, hip[1], 3 * z)], 'CCDD' if q.open < .5 else 'BCCD')); q.open > .5 and lv > 1 and px.update({(round(x) + i, round(y)): 'y' for i in (-1, 1)})
     top = r.trunk[0][1]; put('trunk', belly([(x, y, w * SLIM[lv]) for x, y, w in r.trunk[::-1] + r.neck], r.trunk[0][2] * SLIM[lv], top, q)); cue(q, 'body', px, P, r)
-    if q.open <= .3: sleeve(px, q, r, r.far, True, P); sleeve(px, q, r, r.near, False, P)
+    [sleeve(px, q, r, a, a is r.far, P) for a in (r.far, r.near) if not wide[a.s]]
     r.top = r.head[1] + round({1: 1, 2: 3, 3: 4}[lv] * (1 - q.open)); cue(q, 'wing', px, P, r); cue(q, 'crest', px, P, r); his_head(px, q, r.head[0], r.top, r.up, r.jaw, P); cue(q, 'head', px, P, r)
 def lift(q): return arms.lift(q) if q.w else 0
 def lick(o, x, y, deg, ln, r, t, seed):

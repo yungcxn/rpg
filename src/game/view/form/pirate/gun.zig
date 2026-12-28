@@ -1,6 +1,5 @@
 //! the pirate's swivel gun as drawn on the world: in his hands, its fire and shots, what it tears
 
-const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
 const daylight = @import("engine:daylight.zig");
@@ -67,6 +66,7 @@ pub const Seen = struct {
 
     fn begin(seen: Seen) Layer.Pen {
         seen.layer.begin(seen.cam);
+        seen.layer.floats = seen.ground.has_water;
         return seen.layer.pen();
     }
 
@@ -487,7 +487,8 @@ fn in_hand(seen: Seen, held: InHands, off: [2]f32) void {
     hand.begin_held(layer, seen.cam, off, seen.game);
     torn_air(seen, pen, held);
     if (turns) ring(pen, player, held, .behind);
-    seen.put(key + 2 * behind);
+    const under: f32 = @floatCast(key + 2 * behind);
+    hand.put_standing(layer, seen.sorted, under, key, seen.ground.has_water);
 
     hand.begin_held(layer, seen.cam, off, seen.game);
     if (gun.level == 1) carried.rope_end(pen, gun, 0);
@@ -515,10 +516,8 @@ fn in_hand(seen: Seen, held: InHands, off: [2]f32) void {
 fn puts_held(seen: Seen, key: f64, soles: f64) void {
     const from = seen.sorted.n;
     seen.put(key);
-    for (seen.sorted.items[from..seen.sorted.n]) |*item| {
-        const over = @as(f64, item.s.y) + layout.tile_px - soles;
-        item.s = cell.feet_up(item.s, @intFromFloat(std.math.clamp(over, -32, 31)));
-    }
+    const where: hand.Where = if (seen.ground.has_water) .by_water else .on_land;
+    hand.stand_on(seen.sorted.items[from..seen.sorted.n], soles, where);
 }
 
 fn shoulder(held: InHands) ?[2]f64 {

@@ -56,7 +56,7 @@ def paw(px, q, x, y):
     r = {1: '.kkk.\nkBBCk\nkBCBk\nkkkkk', 2: '.kkkk.\nkBBBCk\nkBCBCk\nkkkkkk', 3: '..kkk..\n.kBBBk.\nkBBBCCk\nkBCBCBk\nkkkkkkk'}[q.lv].split('\n'); grid(px, '\n'.join(r), round(x) - len(r[0]) // 2, round(y) - len(r) + 1)
 def stand(px, q, P):
     import shroud as S
-    r = S.rig(q); lv = q.lv; put = lambda part, o: lay(px, S.hide(q, part, o)); T = 'ABCD'; q.edge = {}; u = q.open; wide = u > .3
+    r = S.rig(q); lv = q.lv; put = lambda part, o: lay(px, S.hide(q, part, o)); T = 'ABCD'; q.edge = {}; u = max(S.width(q, a) for a in (r.near, r.far)); wide = u > .3
     P.hip = r.trunk[-1][:2]; P.breast = r.trunk[0][:2]; hx = r.head[0]; hy = r.head[1] + round({1: 1, 2: 3, 3: 4}[lv] * (1 - u)); top = r.trunk[0][1]; r.top = hy; cue = lambda name: S.cue(q, name, px, P, r); cue('back')
     def wings():
         for a in (r.far, r.near): S.sleeve(px, q, r, a, a is r.far, P)
@@ -67,6 +67,7 @@ def stand(px, q, P):
     def legs():
         for hip, (x, y), far, kn in r.legs: z = 1.15 if wide else 1.; put('leg', sol([(hip[0] * z, hip[1] - 1, 3.4 if lv < 3 else 4.6), (kn[0] * z, kn[1], 2.6 if lv < 3 else 3.4), (x * z, y - 2, 1.7)], T if x < 0 else 'BCCD')); paw(px, q, x * z - (x < 0), y)
     def tail(below=-99):
+        if getattr(r, 'docked', False): P.tail = TAIL[lv][0][:2]; return      # a weapon wears another one there (weapons/tail_rig.py)
         t = TAIL[lv]; w = math.sin(2 * math.pi * q.c / 48); lifted = u * {1: 1, 2: 2, 3: 3}[lv]
         R = [(x + w * .35 * j * j / 4, y - lifted * j * .5 - (w * .3 * j if j > 2 else 0), v) for j, (x, y, v) in enumerate(t)]
         if wide: d = r.trunk[-1][1] - t[0][1]; R = [(x, y + d * (1 - j / (len(t) - 1)) + 2 * u, v) for j, (x, y, v) in enumerate(R)]

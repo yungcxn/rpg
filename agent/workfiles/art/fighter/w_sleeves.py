@@ -58,15 +58,58 @@ def ropes(me, spec):                                 # from his fists up over a 
     for n, kx, ku, x, d, u in spec: hx, hy = me.hand(n); h = GY - hy; out.append([(hx, 0, h), (hx + (kx - hx) * .3, d * .1, h + (ku - h) * .72), (kx, d * .35, ku), (kx + (x - kx) * .62, d * .7, ku * .66 + u * .3), (kx + (x - kx) * .92, d * .95, ku * .26 + u * .7), (x, d, u)])
     return out
 def low(k): return [(x, d, 0) for x, d, u in line(k)[0] if u < 26] or [k[-1]] * 2
-def hole(a, x, d, r=7, seed=1):                       # where a cloth went into the ground: a slit of night, turf thrown up round it
-    y = GY + d * TILT; q = np.hypot((XX - x) / r, (YY - y) / (r * .42)) + .5 * (noise(XX / 2.5, YY / 2, seed) - .5); a[q < 1.25] = NUM['g']; a[q < 1] = NUM['w']; a[q < .62] = NUM['k']
+HOLES = ("""
+...........g..............
+.....g..g.gg...g..........
+....gg.ggllgg.gg..gg......
+...glbgbbbgbbgbblggbg.....
+..gbbngnbnnbnnnbngbnbbg...
+.gbnnnnnbnnnnnnbnnnnnbngg.
+..gknnnnnnnnnnbnnnnnnnkkbn
+...gknnkknnnknnnnnkknkgbnn
+....gkkkkkkkkkknkkkkkg.gg.
+.bng.ggkkkkkkkkkkkgg......
+bnnlg...gggkkkkgg.........
+.kng.......ggg.....bn.....
+..................gnkg....""", """
+......g......g...........
+..g..gg..g..gg..g........
+..gg.lgggbg.lbggg..g.....
+.gbbgbbngbbbgbnbbgbg.bng.
+gbnnnnnnnnbnnnbnnnbbbnnlg
+.gnnnbnnnnnnnnnnnbnkkknkg
+.gkkknnnknnnnnkknnkkg.gg.
+...gkkkkkkkkkkkkkkkg.....
+....ggkkkkkkkkkkgg.......
+.bn....gggkkkgg..........
+gnnkg.....gg......bn.....
+.gg..............gnk.....""", """
+........g...g..........
+....g.gggg.gg.g........
+.bnggbgbbbgbbggg.g.....
+bnnlbbnnbnnnbnbbgbg....
+.knggnnnnnnnbnnnnnbbg..
+..gggknnbnnnnnnnbnnnbg.
+...gkknnnnknnnnnnnkkkg.
+....gkkkkkkkkknkkkkkg..
+......ggkkkkkkkkkkgg.bn
+.........gggkkkkgg..gnk
+.....bn......ggg.......
+....gnkg...............""")
+HOLES = [[r for r in q.split('\n') if r] for q in HOLES]
+def hole(a, x, d, r=8, seed=1):                       # where a cloth went into the ground: a torn rent, its far wall navy earth in the light, blades hanging over it, sods folded out, chips; r under 7: only its narrow middle
+    y = GY + d * TILT; q = HOLES[int(seed) % 3]; f = 1 if seed // 3 % 2 else -1; h, w = len(q), max(map(len, q)); k = min(1, r / 7)
+    for j, row in enumerate(q):
+        for i, c in enumerate(row):
+            u, v = (i - w / 2) * k, (j - h * .5) * k; X, Y = math.floor(x + f * u + .25), math.floor(y + v + .25)
+            if c != '.' and 0 <= X < W and 0 <= Y < H and (c not in 'gl' or GRASS(a)[Y, X]): a[Y, X] = NUM[c]
 def turf_(a, x, d, n=9, seed=1, r=9, up=9):          # clods that fly there
     g = random.Random(seed); y = GY + d * TILT
     for _ in range(n):
         A = g.uniform(math.pi * 1.08, math.pi * 1.92); R = g.uniform(.5, 1.2); X, Y = round(x + math.cos(A) * r * R), round(y + math.sin(A) * up * R)
         for dx, dy, v in ((0, 0, 'w'), (1, 0, 'k'), (0, -1, 'g'), (1, -1, 'l')) if g.random() < .6 else ((0, 0, 'w'), (0, -1, 'g')):
             if 0 <= X + dx < W and 0 <= Y + dy < H: a[Y + dy, X + dx] = NUM[v]
-HANG = Pose(view='down', sink=0, near=(-7, -19), far=(8, -20), feet=((-3, 5), (3, 3)))
+HANG = Pose(view='down', sink=0, near=(-7, -6), far=(8, -6), feet=((-3, 0), (3, 0)))      # he stands up there, fists low at his sides, the cloths rise from them
 NIB = (8, 172, 20, 160)
 def b_scene(lift, spec, pose=HANG, foes=(), w=4.6, plant=(), stab=(), mark=(), x=104, loose=None, gust=(-.3, .5)):
     c, me, go = stage_(3, x, pose, lift, gust=gust); fs = [crab(c, u, v) for u, v in foes]
@@ -154,5 +197,5 @@ def c_big():                                         # its own horn goes in at o
     c.back.append(lambda a, t: (pool(a, 70, GY + 6, 22), pool(a, 100, GY + 4, 14), pool(a, 158, GY + 6, 24), swept(a, 108, 8, 56, 20, 160, 2.4))); c.front.append(front); return c.film(go(), n=12)
 def lazy(file, name, *a):
     import importlib; return getattr(importlib.import_module('w_sleeves_' + file), name)(*a)
-SHAPES = {**{f'look_{l}': (functools.partial(lazy, 'rest', 'look_still', l), {1: 20, 2: 40, 3: 40}[l]) for l in (1, 2, 3)}, **{n: (globals()[n], 9) for n in ('a_birth', 'a_peak', 'a_end', 'b_birth', 'b_peak', 'b_end', 'c_birth', 'c_peak', 'c_end', 'c_big')}}
+SHAPES = {**{f'look_{l}': (functools.partial(lazy, 'rest', 'look_still', l), {1: 20, 2: 18, 3: 40}[l]) for l in (1, 2, 3)}, **{n: (globals()[n], 9) for n in ('a_birth', 'a_peak', 'a_end', 'b_birth', 'b_peak', 'b_end', 'c_birth', 'c_peak', 'c_end', 'c_big')}}
 SCENES = {'look': functools.partial(lazy, 'rest', 'look_clip'), **{f'{k}_{n}': functools.partial(lazy, k, f'{k}_{n}') for k in 'abc' for n in ('rule', 'fight')}}

@@ -21,6 +21,7 @@ const splash = @import("../../../../art/form/pirate/anchor/splash.zig");
 const broadside = @import("../../../../art/form/pirate/captain/broadside.zig");
 const coals = @import("../../../../art/form/pirate/captain/coals.zig");
 const fire_pole = @import("../../../../art/form/pirate/captain/fire_pole.zig");
+const Patch = @import("../../../../art/form/pirate/captain/Patch.zig");
 const flare = @import("../../../../art/form/pirate/captain/flare.zig");
 const shackle = @import("../../../../art/form/pirate/captain/kraken/shackle.zig");
 const spit = @import("../../../../art/form/pirate/captain/spit.zig");
@@ -147,7 +148,8 @@ fn gather(seen: *const Lookout, parts: *std.ArrayList(Part)) void {
     }
     for (&captain.guns.list) |*shot| {
         const age = shot.age(seen.tick) orelse continue;
-        if (age <= broadside.flies) continue;
+        // the sea has it: Hole.zig
+        if (age <= broadside.flies or seen.ground_seen.is_wet(shot.ball.to)) continue;
         const run: Run = .{ .shot = shot, .age = age };
         const ground = shot.ball.at(@min(age, shot.ball.life() - 1)).ground;
         const line = ground[1];
@@ -184,6 +186,7 @@ fn lines_of(mark: *const Mark, age: u32) [2]?f64 {
         .slab => .{ null, slab_nearer },
         .thud => .{ null, crumbs.nearer },
         .crater => .{ hole_far, crumbs.nearer },
+        .hole => .{ hole_far, crumbs.nearer },
         .scorch, .scratch, .shock, .cut => .{ null, null },
     };
 }
@@ -229,7 +232,8 @@ fn draw(clean: RowPen, seen: *const Lookout, part: *const Part) void {
         },
         .flames => {
             const patch = seen.captain.patch_there() orelse return;
-            patch.flames(Lower(RowPen){ .pen = clean });
+            var gaps: [most_marks]Patch.Gap = undefined;
+            patch.flames(Lower(RowPen){ .pen = clean }, gaps_of(seen, &gaps));
         },
         .in_hands => unreachable,
         .stamps => |stamp| for ([2]f64{ -1, 1 }, 0..) |way, side| {
@@ -239,6 +243,20 @@ fn draw(clean: RowPen, seen: *const Lookout, part: *const Part) void {
             clods.dust(pen, at, stamp.size, way, stamp.age, seed);
         },
     }
+}
+
+// where the sea stands open
+fn gaps_of(seen: *const Lookout, list: *[most_marks]Patch.Gap) []const Patch.Gap {
+    var gaps: std.ArrayList(Patch.Gap) = .initBuffer(list);
+    for (&seen.captain.marks.list) |*mark| {
+        const age = mark.age(seen.tick) orelse continue;
+        if (mark.kind != .hole) continue;
+        gaps.appendAssumeCapacity(.{
+            .at = Lookout.wide(mark.at),
+            .wide = mark.water_hole().radius(age),
+        });
+    }
+    return gaps.items;
 }
 
 // what is kept in the field's own px
@@ -302,6 +320,7 @@ fn stands(seen: *const Lookout, clean: RowPen, half: *const Half) void {
             age,
             seed,
         ),
+        .hole => mark.water_hole().rises(clean, at, age, if (half.far) .behind else .before),
         .scorch, .scratch, .shock, .cut => unreachable,
     }
 }

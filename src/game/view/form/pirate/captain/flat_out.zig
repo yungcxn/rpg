@@ -44,6 +44,10 @@ pub fn add(seen: *const Lookout) void {
     for (&captain.marks.list) |*mark| if (mark.age(seen.tick)) |age| {
         const shone = seen.ground_seen.light(clean, Lookout.ground(mark.at));
         lying(pen, shone, mark, age);
+        if (mark.kind == .hole) {
+            const water = seen.ground_seen.on_water(clean);
+            mark.water_hole().lies(water, Lookout.ground(mark.at), age);
+        }
     };
     for (&captain.guns.list) |*shot| if (shot.age(seen.tick)) |age|
         broadside.earth(pen, shot.ball, .lying, age, shot.seed);
@@ -83,7 +87,7 @@ fn lying(pen: anytype, shone: @TypeOf(pen), mark: *const Strikes, age: u32) void
         .thud => thrown_up.clumps(pen, mark, .lying, age),
         .water => thrown_up.water(pen, mark, .lying, age),
         .crater => hole.draw(pen, at, thrown_up.crater(mark), .lying, age, seed),
-        .flake, .coals, .slab, .cut => {},
+        .flake, .coals, .slab, .cut, .hole => {},
     }
 }
 

@@ -25,7 +25,7 @@ def big(kind):
         def hit(n, vx): return lambda: [cutat(c, f, 20 if vx < .7 else -40, n, vx, stun=40) for f in ringed(c, me.x, me.y, 56)]
         def last(): end[0] = 1; [cutat(c, f, 20, 99, 1.6, 0, size=2.4) for f in ringed(c, me.x, me.y, 58)]
         def g():
-            yield from enter(c, G, n=18); off(G); T.heat = .6; strip.tap('light'); strip.say('a big one: two cuts, the edges are gold'); yield from both(across(c, me, T, L, hit(1, .5)), heat(T, 1.1, 14)); strip.tap('light'); yield from both(back_over(c, me, T, L, hit(1, .5)), heat(T, 1.8, 10))
+            yield from enter(c, G, n=18); off(G); T.heat = .6; strip.tap('light'); strip.say('a big one: two cuts, the edges are sky blue'); yield from both(across(c, me, T, L, hit(1, .5)), heat(T, 1.1, 14)); strip.tap('light'); yield from both(back_over(c, me, T, L, hit(1, .5)), heat(T, 1.8, 10))
             G.stunned = 60; c.rock = breaks_on(c, kind, True); strip.tap('heavy'); strip.say('tapped: a small one breaks on it, and it stands'); yield from leapt(c, me, T, L, kind)
             for f, wx in zip(N, (100, 104)): send(f, 214, wx, f.y, 2.9)
             strip.stick(-1); strip.say('steps back: the edge of it shall meet the big one'); yield from me.go(-18, 0, turn=False); strip.stick()

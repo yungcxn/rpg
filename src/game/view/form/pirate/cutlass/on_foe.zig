@@ -3,6 +3,8 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
+const Ground = @import("../Ground.zig");
+const hand = @import("../hand.zig");
 const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const Glimpse = @import("Glimpse.zig");
@@ -127,6 +129,7 @@ pub fn add(sorted: *Sorted, game: *const Game, i: usize, key: f32) void {
     var layer: Layer = undefined;
     // a view of its own round him: thrown up he may be seen while the place he stands on is not
     layer.begin(.{ middle - layout.max_art[0] / 2, key - layout.max_art[1] / 2 });
+    layer.floats = Ground.Sea.at(game, .{ middle, key }).wet;
     const pen = layer.pen();
     if (shown.burns) if (shown.kept) |kept| if (kept >= burns_after) {
         const blaze: Blaze = .{
@@ -206,6 +209,7 @@ pub fn squashed(
 
     var layer: Layer = undefined;
     pressed_body.lay(&layer, game, sprite, size, .{ .high = high }, key);
-    layer.put(sorted, key);
+    const middle = fixed.float_of(game.mobs.middle(i)[0]);
+    hand.put_standing(&layer, sorted, key, key, Ground.Sea.at(game, .{ middle, key }).wet);
     return true;
 }

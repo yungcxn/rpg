@@ -1,6 +1,7 @@
 //! tests: the captain of the seas in the run: pole, balls, arms, spyglass, his ship and its salvos
 
 const std = @import("std");
+const recipe = @import("recipe");
 const fixed = @import("engine:fixed.zig");
 const dump = @import("engine:dump.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -864,6 +865,61 @@ test "captain: no arm in a wall nor in water, the ball falls all the same" {
         if (!walls) for (&game.runs.captain.marks.list) |*mark|
             try t.expect(!mark.live or !mark.kind.is_of_earth());
     }
+}
+
+test "captain: a ball on open water punches a hole: it opens, claps, whips up, its drop is back" {
+    const told = [_][4]recipe.Id{
+        .{
+            .pirate_hole_small_bowl,
+            .pirate_hole_small_slam,
+            .pirate_hole_small_jet,
+            .pirate_hole_small_drop,
+        },
+        .{ .pirate_hole_bowl3, .pirate_hole_slam3, .pirate_hole_jet3, .pirate_hole_drop3 },
+    };
+    for (told, [_]Actions{ attack, heavy }) |sounds, pressed| {
+        var game = captain(3, .right);
+        test_util.feet_at(&game, test_util.open_sea());
+        ticks(&game, pressed, 1);
+        var heard: usize = 0;
+        var holes: usize = 0;
+        for (0..200) |_| {
+            ticks(&game, .empty, 1);
+            if (heard < sounds.len and game.sounds.contains(sounds[heard])) heard += 1;
+            for ([_]recipe.Id{ .captain_land_3, .captain_land2_3, .captain_bite_3 }) |dry|
+                try t.expect(!game.sounds.contains(dry));
+            for (&state(&game).marks.list) |*mark| {
+                holes += @intFromBool(mark.kind == .hole and mark.age(game.tick) != null);
+                try t.expect(!mark.live or mark.kind != .flare or mark.age(game.tick) == null);
+            }
+        }
+        try t.expectEqual(sounds.len, heard);
+        try t.expect(holes > 60);
+    }
+}
+
+test "captain: held over the sea no hole of her salvos opens in another, all three stages" {
+    var game = captain(3, .right);
+    test_util.feet_at(&game, test_util.open_sea());
+    ticks(&game, heavy, 1);
+    var most: usize = 0;
+    for (0..700) |_| {
+        ticks(&game, heavy, 1);
+        var open: [8]*const Strikes.Mark = undefined;
+        var count: usize = 0;
+        for (&state(&game).marks.list) |*mark| {
+            const age = mark.age(game.tick) orelse continue;
+            if (mark.kind != .hole or age >= mark.water_hole().claps_at()) continue;
+            for (open[0..count]) |other| {
+                const wide = mark.water_hole().rim() + other.water_hole().rim();
+                try t.expect(@abs(mark.at[0] - other.at[0]) + 1 >= wide);
+            }
+            open[count] = mark;
+            count += 1;
+        }
+        most = @max(most, count);
+    }
+    try t.expectEqual(2, most);
 }
 
 test "captain: who is nearer than 40 px is thrown away from him, wherever the blow fell" {

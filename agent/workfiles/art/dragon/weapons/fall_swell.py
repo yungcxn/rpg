@@ -18,8 +18,8 @@ def scorched(c, X, Y, r, life, seed):               # what the blow leaves in th
     def d(sc, t):
         k = t - t0
         if k > life: return
-        u = max(0, (k - life * .45) / (life * .55)) * .42; sc.flat(Cell({q: ('w' if v - u < .1 else 'r' if k < 12 and noise2(*q, k // 3) > .8 else 'k') for q, v in S.items() if v > u}), X, Y)
-    c.each.append(d)
+        u = max(0, (k - life * .45) / (life * .55)) * .42; sc.flat(Cell({q: ('w' if v - u < .1 else 'b' if k < 12 and noise2(*q, k // 3) > .8 else 'k') for q, v in S.items() if v > u}), X, Y)
+    c.each.append(own(d))
 class Roll:
     """one swell. half: only ahead of him; far: px out where it is flat again; late: frames after the blow"""
     def __init__(s, c, turf, X, Y, L, high, far, half=False, late=0, seed=0, f=1):
@@ -60,16 +60,22 @@ class Roll:
                 a = random.random() * math.tau
                 if s.half and math.cos(a) * s.f < .2: continue
                 q = s.rho(k); s.c.bit(s.X + math.cos(a) * q, s.Y + math.sin(a) * q * D, s.high * .7, math.cos(a) * .9, math.sin(a) * .4, random.uniform(.8, 2.), .18, 34, random.choice(('dirt', 'turf', 'dirt')), shape=random.choice(('chip', 'leaf')), rest=12, glow=False)
+class Ripple(Roll):
+    """under a light: a low fold of grass runs out ahead where the cut went, no fire, gone before the next one"""
+    n = 13
+    def __init__(s, c, turf, X, Y, L, r, f=1, seed=0): super().__init__(c, turf, X, Y, L, (5, 6.5, 8)[L - 1], r + 16, True, -HOLD, seed, f); s.r0 = r - 20; crumbs(c, X + f * r * .8, Y, 1 + L, 8, 1.1, 1.5)
+    def rho(s, k): return s.r0 + (s.far - s.r0) * (1 - (1 - min(1, k / s.n)) ** 1.7)
+    def fire(s, sc, t): pass
 class Swell:
-    """1 a half round ahead, 2 whole round, 3 a second one after it, and they leave the view"""
+    """1 a half round ahead, 2 whole round, 3 whole round, higher and out of the view. once only (the user 12-27: the wave after it was too much)"""
     def __init__(s, c, turf, X, Y, L, size=1., me=None):
-        s.c, s.X, s.Y, s.L, s.t0, s.size, s.me = c, X, Y, L, c.t, size, me; f = me.f if me else 1; z = .55 + .45 * size; s.R = [Roll(c, turf, X, Y, L, (30, 25, 27)[L - 1] * z, (80, 92, 128)[L - 1] * z, L == 1, 0, 2 + L, f)] + ([Roll(c, turf, X, Y, L, 17 * z, 104 * z, False, 9, 9, f)] if L == 3 else []); s.life = (44, 48, 56)[L - 1]
+        s.c, s.X, s.Y, s.L, s.t0, s.size, s.me = c, X, Y, L, c.t, size, me; f = me.f if me else 1; z = .55 + .45 * size; s.R = [Roll(c, turf, X, Y, L, (30, 25, 27)[L - 1] * z, (80, 92, 128)[L - 1] * z, L == 1, 0, 2 + L, f)]; s.life = (44, 48, 56)[L - 1]
         cracks(c, X, Y, [(a, 4, 26) for a in ((-70, -14, 32, 66) if L == 1 else (-110, -52, 8, 50, 128, 190))], HOLD + 1); ground_ring(c, X, Y, 20, L); c.lit(X, Y, 60); c.jolt = 3; c.each.append(s.draw)
     def reach(s, k): return s.R[0].rho(k - HOLD) if k >= HOLD else 0
     def lift(s, x, y, t): return max(r.lift(x, y, t) for r in s.R)
     def draw(s, sc, t):
         k = t - s.t0 - HOLD
-        if k in (0, 9)[:1 + (s.L == 3)]:
+        if k == 0:
             s.c.jolt = 5; crumbs(s.c, s.X, s.Y, 14 + 6 * s.L, 14, 2.2, 3.)
-            if k == 0: three(s.c, s.X, s.Y, s.L, 16, s.size)
+            three(s.c, s.X, s.Y, s.L, 16, s.size)
         if k == 1: scorched(s.c, s.X, s.Y + 1, round((19 + 3 * s.L) * (.4 + .6 * s.size)), 40, 3 + s.L)

@@ -1,8 +1,14 @@
 //! his sword hand closed over what it holds, and a layer that goes with him between two ticks
 
+const std = @import("std");
+const cell = @import("engine:sheet/cell.zig");
+const layout = @import("engine:shader/layout.zig");
+const Sorted = @import("engine:Sorted.zig");
 const Game = @import("../../../Game.zig");
 const Player = @import("../../../Player.zig");
 const Layer = @import("../../fight/Layer.zig");
+const Ground = @import("Ground.zig");
+const base_run = @import("../../../art/base/run.zig");
 const stored = @import("../../../art/base/stored.zig");
 const pirate_pack = @import("../../../art/form/pirate/pack.zig");
 const player_form_pirate = @import("../../../player/form/pirate.zig");
@@ -16,10 +22,52 @@ pub fn begin_off(layer: *Layer, cam: [2]f32, off: [2]f32) void {
 /// the same for what he holds: it goes under and comes up with him, the water closes over it
 pub fn begin_held(layer: *Layer, cam: [2]f32, off: [2]f32, game: *const Game) void {
     const player = &game.player;
-    const dips = game.under.held_dips(player);
+    const feet = player_form_pirate.ground(player.pos);
+    // what the sea hides of him his own water need not
+    const sea: Ground.Sea = .at(game, .{ feet[0], feet[1] });
+    const dips = @max(0, game.under.held_dips(player) - sea.dip);
     if (dips == 0) return begin_off(layer, cam, off);
     begin_off(layer, cam, .{ off[0], off[1] + dips });
     layer.below = @intFromFloat(@round(player_form_pirate.ground(player.pos)[1] + off[1]));
+}
+
+/// by_water: some of it is in view, what he holds may be in it or over it
+pub const Where = enum { on_land, by_water };
+
+/// what is drawn stands on the field's line `line`: it is lit and thrown a shadow from there, not
+/// from where each of its rows is; water hides of it what it hides of a body
+pub fn stand_on(drawn: []Sorted.Keyed, line: f64, where: Where) void {
+    // two rows would lie on half a px
+    var foot = if (where == .by_water) @round(line) else line;
+    var nearest = -std.math.inf(f64);
+    for (drawn) |*item| {
+        const under = @as(f64, item.s.y) + layout.tile_px;
+        nearest = @max(nearest, under);
+        // a sprite is lit from 32 px under it at most: what reaches higher is lit as one all the
+        // same. in water its foot has to be true
+        if (where == .on_land) foot = @min(foot, under + 32);
+    }
+    // it is held out towards us, as high as his hands: over the water, not in it
+    const reaches_out = where == .by_water and nearest - base_run.row > line + layout.max_dip;
+    for (drawn) |*item| {
+        const over = @as(f64, item.s.y) + layout.tile_px - foot;
+        item.s = cell.feet_up(item.s, @intFromFloat(std.math.clamp(over, -32, 31)));
+        if (reaches_out) item.s = cell.flat(item.s);
+    }
+}
+
+/// the layer put out as what stands on `line` where water is in view; else each of its rows is lit
+/// where it is
+pub fn put_standing(
+    layer: *const Layer,
+    sorted: *Sorted,
+    key: f32,
+    line: f64,
+    has_water: bool,
+) void {
+    const from = sorted.n;
+    layer.put(sorted, key);
+    if (has_water) stand_on(sorted.items[from..sorted.n], line, .by_water);
 }
 
 /// taken from his own body, its middle at `at`
@@ -45,8 +93,7 @@ pub fn fist(layer: *Layer, player: *const Player, at: [2]f64) void {
 }
 
 test "pirate hand: drawn in its place, shown off it, at the view's edge too" {
-    const t = @import("std").testing;
-    const Sorted = @import("engine:Sorted.zig");
+    const t = std.testing;
     var layer: Layer = .{};
     var buffers: Sorted.Buffers(8, 0) = .{};
     var sorted = buffers.sorted();
@@ -68,4 +115,25 @@ test "pirate hand: drawn in its place, shown off it, at the view's edge too" {
     try t.expectEqual(1, sorted.n);
     layer.begin(.{ 100, 50 });
     try t.expectEqual([2]i32{ 0, 0 }, layer.off);
+}
+
+test "pirate hand: a pole in water is under as far as he is, held out towards us it is over it" {
+    const t = std.testing;
+    var layer: Layer = .{};
+    var buffers: Sorted.Buffers(64, 0) = .{};
+    // its foot on his line, then 40 px nearer to us than that
+    for ([2]f64{ 100, 60 }) |line| {
+        var sorted = buffers.sorted();
+        layer.begin(.{ 0, 0 });
+        for (40..100) |y| layer.pen().put(50, @floatFromInt(y), .rust);
+        layer.put(&sorted, 0);
+        stand_on(sorted.items[0..sorted.n], line, .by_water);
+        var under: usize = 0;
+        for (sorted.items[0..sorted.n]) |item| {
+            const size: layout.Size = @bitCast(item.s.size);
+            const up = layout.tile_px - @as(i32, size.feet_up) - base_run.row;
+            under += @intFromBool(!size.flat and up <= layout.max_dip);
+        }
+        try t.expectEqual(@as(usize, if (line == 100) layout.max_dip else 0), under);
+    }
 }

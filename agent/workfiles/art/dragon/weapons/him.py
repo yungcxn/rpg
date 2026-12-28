@@ -3,7 +3,7 @@ built(m, lv, dir, ..) -> Him: px {(x, y): letter} feet at 0, looking right; skul
 the numbers: those of night/going.py in px of his own level, and those the weapons were written in (gait.py: px of the grown one) side by side; `own` says which, 1 his own, 0 the weapon's: they are brought to his size here
  fn ff the knuckles, wing 1 the cloak flares .. -1 streams back, flap, mane his ears, grin his jaws. new for a weapon: open 0 .. 1 his wings thrown open on the ground, fly in the air, nod his head alone further down at the end of his neck
 levels: lv is the BODY's. what a blow does is the weapon's level alone, and it ends the same px from his middle on every body (kb/design/forms.txt)"""
-import functools, os, sys, types
+import functools, math, os, sys, types
 HERE = os.path.dirname(os.path.abspath(__file__)); NIGHT = os.path.join(os.path.dirname(HERE), 'night')
 def _his():
     """night's files, without their names and paths staying in the way of a weapon's own (there are two sky.py and two kit.py; night.py turns some names of free.py round)"""
@@ -36,11 +36,21 @@ def moves(name, lv):
     F = going.moves(name, lv); out = []
     for i, k in enumerate(F): f = types.SimpleNamespace(m={**REST, **k.m, 'own': 1.}, go=k.go, hit=k.hit, ticks=k.ticks, breath=k.breath, clock=getattr(k, 'clock', 0)); out.append(f)
     return out
+def planted(W, t, floor):                           # a finger that reaches the ground ends there, its claw in the turf
+    if t[1] <= floor or W[1] >= floor - 4: return t
+    k = (floor - W[1]) / (t[1] - W[1]); return W[0] + (t[0] - W[0]) * k, floor
+THROWN = {1: .74, 2: .95, 3: 1.05}                    # his wing thrown open, by his body: px of a weapon's numbers
+def throw(a, u, v, k, lv, side, floor=0., back=True):
+    """for a shape: one wing (r.near, r.far) off the ground, k 0 .. 1 from where it stands: u shoulder to elbow, elbow to wrist, v the fingers, degrees (0 ahead, -90 up) and px. back: from the side its lining shows while it is behind his breast"""
+    if k <= .01: return
+    o = 1 if side else a.s; z = THROWN[lv]; ray = lambda p, d, l: (p[0] + math.cos(math.radians(d)) * l * z, p[1] + math.sin(math.radians(d)) * l * z); E = ray((a.sh[0] * o, a.sh[1]), *u[:2]); W = ray(E, *u[2:]); T = [planted(W, ray(W, v[i], v[i + 1]), floor) for i in range(0, len(v), 2)]; f = lambda p: (p[0] * o, p[1])
+    e = a.el; going.wrap(a, f(W), [f(t) for t in T], k, -1 if side else a.s); a.el = going.mix(e, f(E), k); a.hand = k < .5; a.open = k; a.over = side and a.kn[0] > a.sh[0] + 5
+    if side and back: a.face = 'out' if a.over else 'in'
 class Him:
     def __init__(s, m, lv, dir, breath=(0, 0), clock=0, old=None, coat='violet', cues=None, bends=(), me=None):
         s.lv, s.dir = lv, dir; s.side = dir in ('right', 'left'); s.m = his(m, lv)
         if dir == 'down' and m['own'] < .5: x, y = s.m['head']; s.m['head'] = x, max(y, -HIGH * Z[lv] - x)
-        q = s.q = night.look_at(lv, s.side, 0); q.m = {**s.m, 'i': clock}; q.old = his(old or m, lv); q.b, q.h = breath; q.c = clock; q.back = dir == 'up'; q.blink = s.m['shut'] > .5; q.still = True; q.lines = cues or {}; q.me = me
+        q = s.q = night.look_at(lv, s.side, 0); q.m = {**s.m, 'i': clock}; q.old = his(old or m, lv); q.b, q.h = breath; q.c = clock; q.back = dir == 'up'; q.blink = s.m['shut'] > .5; q.still = True; q.lines = cues or {}; q.me = me; q.worn = getattr(me, 'worn', None) or {}
         if bends: q.bent = lambda r: [f(r) for f in bends]
         bare = {}
         def cue(name, px, P, r):

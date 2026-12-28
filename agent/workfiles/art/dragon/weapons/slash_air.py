@@ -84,9 +84,9 @@ def Scar(c, P, lv, n=None, life=None):               # the turf cut in the same 
         o = {}
         for q, (u, z) in K.items():
             if u * 3 > a or noise2(*q, sd) < (a - life + 18) / 18: continue
-            o[q] = 'g' if z == 9 else ('s' if a < 5 else 'o' if a < 12 + 26 * z * (lv - 1) * .5 and noise2(q[0], q[1] + t // 5, 3) > .35 else 'w' if a < life * .6 else 'g') if z > (.8, .6, .45)[lv - 1] else 'k' if a < 8 else 'w' if a < life * .7 else 'g'
+            o[q] = 'g' if z == 9 else ('y' if a < 5 else 'b' if a < 12 + 26 * z * (lv - 1) * .5 and noise2(q[0], q[1] + t // 5, 3) > .35 else 'w' if a < life * .6 else 'g') if z > (.8, .6, .45)[lv - 1] else 'k' if a < 8 else 'w' if a < life * .7 else 'g'
         o and sc.flat(Cell(o, True), 0, 0)
-    c.each.append(d)
+    c.each.append(own(d))
     for i in range(3 + 3 * lv): x, y = Q[int(m * (i + .5) / (3 + 3 * lv))]; c.burst('turf', x, y, 1, 1, 1.5, noise2(i, 1, sd) * 360, 90, lift=1.8, shape='leaf', rest=16, glow=False)
 def whip(c, F, L, y, z=3.8):                          # the tail's end as it runs on before its cut: two frames, in rags of its umber plates, the last rag its blade. F: u to a place, u may pass 1
     t0 = c.t; sd = random.randrange(99)

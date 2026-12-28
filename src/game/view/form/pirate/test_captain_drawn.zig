@@ -341,7 +341,7 @@ test "captain drawn: every mark is seen where it was left, then gone" {
                 .cut => 4,
                 .slab => 8,
                 .spit, .flake, .flare, .coals, .scratch, .crown, .splash => 1,
-                .thud, .water, .crater => 1,
+                .thud, .water, .crater, .hole => 1,
             },
             .count = if (kind == .crater) 5 else 0,
             .life = if (kind == .coals or kind == .slab) 22 else 0,
@@ -350,7 +350,7 @@ test "captain drawn: every mark is seen where it was left, then gone" {
         const lies_only = switch (kind) {
             .scorch, .scratch, .shock, .cut => true,
             .spit, .flake, .flare, .coals, .crown, .splash => false,
-            .slab, .thud, .water, .crater => false,
+            .slab, .thud, .water, .crater, .hole => false,
         };
         var most: usize = 0;
         var stood = false;

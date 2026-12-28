@@ -133,7 +133,7 @@ class Holds(Foe):
                 for b in range(-2, 3): q = p[0] + a, p[1] + b; glow[q] = max(glow.get(q, 0), h - .42 * math.hypot(a, b))
         for p in I:
             h = glow.get(p, 0); v = c.px[p]
-            if p in G or h > .3: px[p] = 'W' if h > .85 else 's' if h > .6 else 'o' if h > .35 else 'u' if h > .2 else v
+            if p in G or h > .3: px[p] = 'W' if h > .85 else 'y' if h > .6 else 'b' if h > .35 else 'n' if h > .2 else v
             elif s.light > .5 and (not s.big or p[1] > -s.high - 8): px[p] = {'o': 'u', 'u': 'w', 'y': 'b', 'e': 'u'}.get(v, v)          # what does not glow stands dark before it
         return Cell(px, True)
 LEAKS = ((62, 1, -4), (148, -3, -2), (8, 5, 2), (196, -6, 3), (104, -1, -6), (-30, 4, 5))

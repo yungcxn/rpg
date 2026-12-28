@@ -7,7 +7,7 @@ const = lambda v: v if callable(v) else (lambda q: v)
 class Rib:
     """goal(t): knots on the stage from his fist on. to(goal, n, lag, hump): there in n frames, the hem lag of them later, a wave of hump px before it"""
     def __init__(s, me, hand, goal, w=4, nib=85, seed=1, bar=True, look=None, fold=(10, 60), wave=.6, tip=None):
-        s.me, s.n, s.goal, s.w, s.nib, s.seed, s.bar, s.look, s.fold, s.wave, s.tip = me, hand, goal, const(w), const(nib), seed, bar, look or {}, fold, wave, tip; s.off = False; s.k = s.T = 1; s.lag = .5; s.hump = 0; s.w0, s.nib0 = s.w, s.nib; s.p = None; s.a = None; s.after = None; s.over = False; s.top = None; s.bulges = []
+        s.me, s.n, s.goal, s.w, s.nib, s.seed, s.bar, s.look, s.fold, s.wave, s.tip = me, hand, goal, const(w), const(nib), seed, bar, look or {}, fold, wave, tip; s.off = False; s.k = s.T = 1; s.lag = .5; s.hump = 0; s.w0, s.nib0 = s.w, s.nib; s.p = None; s.a = None; s.after = None; s.over = False; s.top = None; s.bulges = []; s.kept = []; s.free = False; s.roll = (.36, .7)
     def to(s, goal, n, lag=.5, hump=0, w=None, nib=None, look=None, after=None, tip=None):
         s.a = s.p.copy(); s.w0, s.nib0 = s.mixed(s.w0, s.w), s.mixed(s.nib0, s.nib); s.goal, s.T, s.k, s.lag, s.hump, s.after, s.tip = goal, n, 0, lag, hump, after, tip; s.w = s.w if w is None else const(w); s.nib = s.nib if nib is None else const(nib)
         if look is not None: s.look = look
@@ -21,7 +21,7 @@ class Rib:
             s.k += 1; q = np.arange(N_) / (N_ - 1); m = np.array([s.at(v) for v in q])[:, None]; s.p = s.a + (g - s.a) * m
             if s.hump: s.p[:, 2] += s.hump * np.exp(-((q - s.k / s.T * 1.15) / .13) ** 2) * (s.k < s.T) * np.minimum(1, q * 5)
         else: s.p = g
-        x, y = s.me.hand(s.n); d = np.array([x, 0, GY - y]) - s.p[0]; s.p = s.p + d * (np.clip(1 - np.arange(N_) / 4, 0, 1) ** 1.3)[:, None]; s.p[1:, 2] = np.maximum(s.p[1:, 2], .5)
+        x, y = s.me.hand(s.n); d = (np.array([x, 0, GY - y]) - s.p[0]) * (not s.free); s.p = s.p + d * (np.clip(1 - np.arange(N_) / 4, 0, 1) ** 1.3)[:, None]; s.p[1:, 2] = np.maximum(s.p[1:, 2], .5)
         if s.k >= s.T and s.after: g, s.after = s.after, None; g()
     def end(s): return s.p[-1]
     def screen(s): X, Y = scr(s.p[-1:]); return X[0], Y[0]
@@ -35,7 +35,17 @@ class Rib:
                 if np.interp(u, np.arange(N_), near_ * 1.0) > .5: x, y = np.interp(u, np.arange(N_), X), np.interp(u, np.arange(N_), Y); keep |= (np.abs(XX - x) < r) & (np.abs(YY - y) < r)
         L = me.level; m = [s.at(q) for q in np.linspace(0, 1, 9)]; mix = lambda f0, f1: (lambda q: f0(q) + (f1(q) - f0(q)) * np.interp(q, np.linspace(0, 1, 9), m)); w = mix(s.w0, s.w)
         fat = (lambda q: w(q) + sum(h * math.exp(-((q - b) / .07) ** 2) for b, h in s.bulges)) if s.bulges else w
-        cloth(a, lit, s.p, fat, mix(s.nib0, s.nib), L, t, seed=s.seed, fold=s.fold, wave=s.wave, tip=s.tip, z=s.top or (lambda q: np.interp(q, np.linspace(0, 1, N_), d) + q * .1), look={**LOOK[L], **s.look}, bar=BARS[L] if s.bar else None, keep=keep)
+        cloth(a, lit, s.p, fat, mix(s.nib0, s.nib), L, t, seed=s.seed, fold=s.fold, wave=s.wave, tip=s.tip, z=s.top or (lambda q: np.interp(q, np.linspace(0, 1, N_), d) + q * .1), look={**LOOK[L], **s.look}, bar=BARS[L] if s.bar else None, keep=keep, roll=s.roll if s.k >= s.T * .5 and s.nib in (getattr(s, 'homes', (0, 0, s.nib))[2],) else None)
+        for b, h in s.kept:                          # what it carries: a round thing under the cloth that kicks
+            u = b * (N_ - 1); X, Y = scr(s.p); x, y = np.interp(u, np.arange(N_), X), np.interp(u, np.arange(N_), Y); k = kick_(t, 0); s_ = (1, -1)[t // 9 % 2]
+            if h > 1 and (np.interp(u, np.arange(N_), near_ * 1.0) > .5) == front: lump(a, lit, x + 2.2 * k * s_, y - 1 - 1.6 * k, h * (1 + .16 * k), L, t)
+def kick_(t, b): k = (t + int(b * 31)) % 9; return (1.0, .55, .2)[k] if k < 3 else 0
+def lump(a, lit, x, y, r, lv, t, poke=(0, 0)):        # the round thing under the cloth: folds drawn tight over it; poke: a claw pushes out there
+    if lv == 2:                                      # dark cloth on dark hide: it is lit, its folds run together where it is held, red in one of them
+        dx, dy = XX - x, (YY - y) / .92; m = np.hypot(dx, dy) < r; o_ = m.copy(); L = math.hypot(*poke)
+        if L: m |= np.hypot(XX - x - poke[0] * (r + 1) / L, YY - y - poke[1] * (r + 1) / L) < 1 + L
+        l = -dx * .55 - dy * .85; g = np.sin(np.arctan2(dy - r * 1.3, dx) * 9 + .4 * math.sin(t * .4)); a[edge(m)] = NUM['k']; a[m] = NUM['n']; a[m & (l > -r * .1)] = NUM['b']; a[o_ & (g > .74) & (l < r * .8)] = NUM['k']; a[m & (g < -.93) & (l < r * .2) & (dx > 0)] = NUM['r']; a[o_ & (l > r * .84)] = NUM['y']; a[m & (l > r * .45) & edge(~m)] = NUM['y']; a[o_ & (l > r * .9) & edge(~m)] = NUM['W']; a[m & (l < -r * .45) & edge(~m)] = NUM['b']; lit |= m | edge(m); return
+    d = np.hypot((XX - x) / r, (YY - y) / (r * .86)) + .12 * np.sin(np.arctan2(YY - y, XX - x) * 5 + t * .3); m = d < 1; q = (XX - x) * .5 + (YY - y); T = LOOK[lv]['outer']; a[edge(m)] = NUM['k']; a[m] = NUM[T[1]]; a[m & (q < 1.5)] = NUM[T[0]]; a[m & (q < -2.6) & (d < .86)] = NUM[LOOK[lv]['rim']]; a[m & (np.abs((XX - x) * .7 - (YY - y) * .5 - 2) < .6) & (d > .3)] = NUM['k']; lit[m] = True
 def dress(c, me, ribs, marks=None):                  # on the stage: marks, shades, what lies behind him, then what lies before him
     c.ribs = ribs; c.marks = marks if marks is not None else []; me.ph = getattr(me, 'ph', 0.0); me.spin = getattr(me, 'spin', 0.0); me.hist = [me.ph] * 60
     def back(a, t):
@@ -116,7 +126,7 @@ def lash(c, me, r, f, x, up, hit=None, pose='cross', size=12, wind=7, n=5, hump=
     """the light: body winds, fist goes, the wave runs down the cloth in n frames, its end cracks at x, up"""
     turn_to(me, f); r.to(behind(me, f), wind, .35); me.gust = (.5, .2); [q.to(trail(me, f, i), wind + 2, .4, w=2.8) for i, q in enumerate(c.ribs) if q is not r and not (both and q is both[0])]
     if both: both[0].to(behind(me, -f), wind, .35)
-    yield from me.play(Key(P['wind'], wind, -2, 'both')); r.to(out_(me, f, x, up, d), n, .62, hump, nib=twist(f)); wave_run(c, r, n)
+    yield from me.play(Key(P['wind'], wind, -2, 'both')); r.to(out_(me, f, x, up, d), n, .62, hump, nib=twist(f) if me.level == 3 else twist(f, .84, .14)); wave_run(c, r, n)
     if both: b, bx, bup = both; b.to(out_(me, -f, bx, bup), n, .62, hump, nib=twist(-f)); wave_run(c, b, n)
     me.gust = (-1.3, .4); p = P[pose] if isinstance(pose, str) else pose; yield from me.play(Key(p, 2, go, 'snap'), Key(p, max(1, n - 2)))
     X, Y = r.screen(); crack(c, X + 2 * f, Y, size, 0 if f > 0 else math.pi, 6 + size // 8); spray(c, X, Y, 6 + size // 3, 1, 1.6 + size / 12, 0 if f > 0 else math.pi, 2.4)

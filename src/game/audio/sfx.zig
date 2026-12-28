@@ -405,6 +405,8 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             // he coughs the sea up, silver tips over onto its rim: as picked (2026-12-27)
             .pirate_cough3 => 2,
             .pirate_cough1, .pirate_walk_tip => 1,
+            // one of the droplets round the great drop strikes hard (2026-12-28)
+            .pirate_hole_drop3 => 1,
             // his throat slaps shut, picked by ear (2026-12-25)
             .wolf_howl_growls1_3,
             .wolf_howl_growls2_2,

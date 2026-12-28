@@ -204,7 +204,7 @@ def main(argv):
         for _, n in jobs:
             im = Image.open(f'{out(name)}/{n}.png').convert('RGB'); N = im.width // W; fr = range(N)[slice(*(int(v) if v else None for v in look[0].split(':')))] if ':' in look[0] else map(int, look[0].split(',')); ims += [im.crop((f * W + x, y, f * W + x + w, y + h)) for f in fr if f < N]
         cols = int(look[1]) if len(look) > 1 else 6; k = max(1, 1560 // (cols * (w + 1))); o = Image.new('RGB', (cols * (w + 1), -(-len(ims) // cols) * (h + 1)), (255, 0, 255)); [o.paste(i, (j % cols * (w + 1), j // cols * (h + 1))) for j, i in enumerate(ims)]
-        o.resize((o.width * k, o.height * k), 0).save(f'{out(name)}/look.png'); print(len(ims), 'frames at', k)
+        o.resize((o.width * k, o.height * k), 0).save(f'{out(name)}/sheet.png'); print(len(ims), 'frames at', k)
 OUT = f'{ROOT}/agent/scratch/fighter/new'            # a folder a chapter: new/<name without w_>/
 def out(name): q = f'{OUT}/{name.removeprefix("w_")}'; os.makedirs(q, exist_ok=True); return q
 def size_facts(his=330):                             # the element's lit px at its peak, in men (at rest he is about 330 px), and when

@@ -1,65 +1,48 @@
 # pour_melt.py: chapter pour, round 4 (the magma, the wings, set b: He Runs Out): him going down into his own melt, the pool that runs with him in it, the sheet that flies up with a wing
 # he is never swapped for a sprite: his own body sinks (sink px), the mound of melt lies round it and before it, his spines grow out as his back goes under (fin 0..1)
-from drape_wing import *
-from drape_wing import Foe
+from pour_skin import *
+from drape_wing import film, opened, burn, dead, fixed, toward, P, scraps, fade, come, only, home, DOOR, AJAR, cut, Foe
+import arena
 import numpy as np
 RAISED = dict(near=(-136, 11, -84, 12, -172, 28, -146, 28, -118, 24), far=(-104, 11, -66, 12, -124, 27, -94, 26, -62, 22))
 OVER = dict(near=(-128, 13, -48, 13, 52, 24, 84, 31, 116, 30), far=(-84, 13, -14, 14, 28, 17, 58, 27, 88, 25))    # they come down over him from above: the near one before his trunk, the far one behind his head
 SHUT_ = dict(near=(-140, 8, -14, 12, 34, 18, 76, 22, 140, 26), far=(-70, 9, 4, 13, 24, 17, 48, 20, 80, 17))
 WRAP = dict(near=(-110, 8, 0, 11, 26, 17, 48, 24, 96, 16), far=(-70, 9, 0, 11, 16, 16, 40, 22, 80, 17))
 TORN = dict(near=(-88, 11, -46, 14, -66, 22, -42, 29, -6, 32), far=(-96, 12, -58, 15, -98, 22, -60, 28, -22, 30))    # torn up ahead of him, over his brow: the fingers spread like a hand
-LOW = P(hip=(1, 5), chest=(4, 6), head=(9, 4), tail=-.2, hot=2)
-class Poured(Winged):
+LOW = P(hip=(1, 5), chest=(4, 6), head=(9, 4), tail=-.2, hot=2, low=1., nod=9.)
+class Poured(Dragon):
+    """sink px he stands in it, fin 0..1 his spines out, over_ the melt goes over him, wingless and bare 0..1 how much of his skins is gone, ahead gap what a thrown sheet keeps clear, look his eyes in the held pool (pour_hold.py)"""
     def __init__(s, c, x, y, level, dir='right', rest=None):
-        s.sink = 0.; s.fin = 0.; s.over_ = 0.; s.wingless = 0.; s.extra = 0.; s.bare = 0.; s.ahead = 0.; s.gap = 0; s.look = None; s.shut = False; super().__init__(c, x, y, level, dir, rest); w = s.falls.wing; sh = s.falls.sheet
-        def wing(px, q, root, wrist, tips, wide, bow, far=False, s_=1, turned=False):
-            if s.wingless >= 1: return
-            g = {}; w(g, q, root, wrist, tips, wide, bow, far, s_, turned)
-            if s.bare > .02 or s.wingless > 0:              # spent: the sheets are gone from the hem up, the bones stay
-                k = max(s.bare, s.wingless); E, W, T = s.falls.edge[far]; bones = [(E, W)] + [(W, t) for t in T[:3]]
-                for a, b in s.falls.skin:
-                    c_ = (a if side(s) else a * s_, b); n = .6 * float(nz(np.array(a * .2 + 9 * far), np.array(b * .16))) + .4 * noise2(a // 2, b // 3, 5)
-                    rag = min(seg((a, b), *q_) for q_ in bones)
-                    if n < .12 + k * .72 and (s.wingless > .1 or rag > 1.8 + 4.6 * noise2(a // 3, 1, 8)): g.pop(c_, None)
-            if s.gap and not s.shut and side(s): gapped(g, s.falls.skin, s.ahead > 0 and s.gap > 1)
-            px.update(g)
-        def sheet(g, E, W, T, hem, u, far, t, L, sd):       # a wing thrown ahead: its skin ends at his breast, not at his hip
-            if s.ahead > 0 and sd:
-                hem = (lerp(hem[0], 13 + 3 * far, s.ahead), lerp(hem[1], T[2][1] + 12, s.ahead)); f0, s.full = s.full, s.full * (1 - .8 * s.ahead)
-                b0 = set(g); sh(g, E, W, T, hem, u, far, t, 3, sd); s.full = f0
-                if s.ahead > .5 and s.ahead == 1.:                  # out of the melt it comes hot, the hind one as the near one
-                    for q in set(g) - b0: g[q] = {'r': 'o', 'w': 'r', 'k': 'w'}.get(g[q], g[q]) if far else 'o' if g[q] == 's' and float(nz(np.array(q[0] * .14 + q[1] * .1), np.array(q[1] * .05 - q[0] * .03))) > .52 else g[q]
-            else: sh(g, E, W, T, hem, u, far, t, L, sd)
-        s.falls.wing = wing; s.falls.sheet = sheet
+        s.sink = 0.; s.fin = 0.; s.over_ = 0.; s.wingless = 0.; s.extra = 0.; s.bare = 0.; s.ahead = 0.; s.gap = 0; s.look = None; s.shut = False; s.lamps = []; s.full, s.heat, s.hair, s.wet = 1., 0., None, True; s.falls = Skins(c, s); s.worn = worn(s, level)
+        super().__init__(c, x, y, level, dir, rest); s.shapes.append(s.falls.bend); s.part('wing', s._ends); s.drip = Spray(c, 2.6)
+    def _ends(s, px, q, p):
+        sticks(px, q, s); R = getattr(q, 'ribs', {}).get((False, 1) if q.side else (False, -1))
+        if R: s.falls.tips = {i: r[2] for i, r in enumerate(R[1:])}
+    def tick(s): s.steps_ = s.sink < 1 and s.m['lift'] < 1; super().tick(); s.falls.step()      # under the ground he raises no dust
     def cell(s):
-        q = super().cell()
+        q = super().cell(); q = Cell(rimmed(q.px, 1, s.x, s.y, s.c), q.glow)
         if s.sink <= 0 and s.fin <= 0 and s.over_ <= 0: return q
         f = s.f if side(s) else 1; px = {(a * f, b): v for (a, b), v in q.px.items() if v != ' '}
         if s.fin > .15 and s.sink > 1: spines(px, s)
         sk = fl(s.sink + s.extra); px = {(a, b + sk): v for (a, b), v in px.items() if b + sk <= 1}
-        if s.over_ > 0: px = coated(px, s.over_, s.c.t, s.head_())
+        if s.over_ > 0: px = coated(px, s.over_, s.c.t, {(a, b + sk) for a, b in s.h.skull})
         if sk > 6: outline(px)
         return Cell({(a * f, b): v for (a, b), v in px.items()}, True)
-    def head_(s):                                   # his head and horns stay his own, whatever runs over his back
-        h = getattr(s.p, 'head', None) if side(s) else None; return (h[0] - 9, h[1] + fl(s.sink + s.extra) + 11) if h else (99, -99)
     def draw(s, sc): s.shadow_ = s.sink < 5; super().draw(sc)
 def seg(p, a, b): dx, dy = b[0] - a[0], b[1] - a[1]; t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy + .01))); return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
-def gapped(g, skin, thrown):                        # melt hangs from the wing's bones, never between his legs, never from his chin: its hem is torn above the belly; thrown up, it stands a hand's breadth ahead of breast and jaw
-    for a, b in list(skin):
-        if -17 <= a <= 17 and b > -15 - 5 * noise2(a // 2, 3, 7) + 4 * (noise2(a // 2, 8, 2) > .8) or thrown and a < 25 and b > -24 - 4 * noise2(a // 2, 3, 7): g.pop((a, b), None)
 def side(me): return me.dir in ('right', 'left')
 def outline(px):                                    # what stands out of the melt has a hot foot: the line where it goes in
     low = {}
     for a, b in px: low[a] = max(low.get(a, -99), b)
     for a, b in low.items():
-        for i, v in ((0, 'o'), (1, 'r')):
+        for i, v in ((0, 'y'), (1, 'b')):
             if b >= -1 and (a, b - i) in px and noise2(a // 2, i, 4) > .2: px[a, b - i] = v
-MOLT = dict(w='r', r='o', u='o', n='r', b='r', o='s', e='s', s='s')
-def coated(px, k, t, head=(99, -99)):                               # the melt goes over him: every tone of his hide one or two steps hotter, in runs from above, so his shape, outline, horns and eyes stay
+MOLT = dict(k='n', n='p', w='p', p='b', u='b', r='b', b='y', y='W')
+def coated(px, k, t, head=()):                               # the melt goes over him: every tone of his hide one or two steps hotter, in runs from above, so his shape, outline, horns and eyes stay
     top = {}; o = dict(px)
     for a, b in px: top[a] = min(top.get(a, 99), b)
     for (a, b), v in px.items():
-        if v in 'sWk' or a > head[0] and b < head[1]: continue
+        if v in 'sW' or (a, b) in head: continue
         n = float(nz(np.array(a * .27 + 4), np.array(b * .13 - t * .12))); u = min(1, (b - top[a]) / 16)
         if .7 * n + .3 * u < k: o[a, b] = MOLT.get(v, v); n < k * .42 and o.__setitem__((a, b), MOLT.get(o[a, b], v))
     return o
@@ -74,7 +57,7 @@ def spines(px, me):                                 # the row on his back: black
         h = h * me.fin
         for j in range(fl(h) + 4):
             u = min(1, max(0, j - 3) / max(1, h)); a0 = x0 - (u ** 1.7 * h * .8); r = w * (1 - u) ** .8
-            for a in range(fl(a0 - r), fl(a0 + r) + 1): e = a - a0; px[a, fl(y) + 3 - j] = 'k' if e < r - 2.2 and e > -r + 1 else 'n' if e <= -r + 1 else 'w' if e < r - 1 else 'o'
+            for a in range(fl(a0 - r), fl(a0 + r) + 1): e = a - a0; px[a, fl(y) + 3 - j] = 'k' if e < r - 2.2 and e > -r + 1 else 'n' if e <= -r + 1 else 'b' if e < r - 1 else 'y'
 TONGUE = ((40, 1), (26, 0), (11, -2), (-4, -2), (-19, 0), (-33, 2), (2, 3), (17, 2))      # the held pool: one tongue, broad behind, its point ahead
 SIZE_ = {1: 9.5, 2: 13., 3: 15.}
 class Flood:
@@ -155,10 +138,10 @@ def ramp(me, n, how='both', **to):                  # numbers of him or of his p
         t = EASE[how]((i + 1) / n); [setattr(*ob(k), lerp(a[k], v, t)) for k, v in to.items()]; yield
 def poured(L, x, y): c = Stage(); me = c.me = Poured(c, x, y, L); me.flood = Flood(c, me); me.spray = Spray(c, 3, None); return c, me
 def down(c, me, back=5, fall=6, under=2):           # weight back with the wings up, they come down over him from above, his body goes under inside them, head and horns are the last
-    F = me.falls; me.extra = 0.; c.go(F.to(back, 'both', **RAISED)); c.go(hot(me, .8, back)); yield from me.play(Key(P(chest=(-3, -2), head=(-3, -4), hip=(-2, 3), tail=.5, hot=2), back, how='both'))
-    c.go(F.to(2, 'line', **OVER)); me.flood.gap = 2.2; me.flood.ahead = 12; c.go(ramp(me, 2, 'into', pool_amt=.4, pool_high=5.)); yield from me.play(Key(P(chest=(1, 1), head=(4, -7), hip=(0, 2), hot=2, grin=1), 2, how='into'))
-    me.shut = True; n = fall - 1; c.go(F.to(n, 'into', **SHUT_)); c.go(ramp(me, n, 'both', sink=DEEP[me.level], extra=5., pool_amt=1., pool_high=3.5, pool_gap=4., over_=.4)); yield from me.play(Key(P(chest=(1, 4), head=(4, -12), hip=(0, 5), tail=-.2, hot=2), n, how='into'))
-    c.thud(me.x + 8, me.y, 1.); me.spray.crown(me.x + 8, me.y, 8, 1.9, 1.6, up=1.); c.go(ramp(me, 2, 'line', wingless=1.)); c.go(ramp(me, 3, 'both', extra=6., fin=.45, pool_toe=.7)); c.go(hot(me, 0, 3)); yield from me.play(Key(P(chest=(3, 6), head=(7, -4), hip=(1, 5), tail=-.2, hot=2), under + 1, how='both'))
+    F = me.falls; me.extra = 0.; c.go(F.to(back, 'both', **RAISED)); c.go(hot(me, .8, back)); yield from me.play(Key(P(chest=(-3, 0), head=(-3, -2), hip=(-2, 3), tail=.5, hot=2, open=.8), back, how='both'))
+    c.go(F.to(2, 'line', **OVER)); me.flood.gap = 2.2; me.flood.ahead = 12; c.go(ramp(me, 2, 'into', pool_amt=.4, pool_high=5.)); yield from me.play(Key(P(chest=(1, 1), head=(4, -3), hip=(0, 2), hot=2, grin=1, open=.45), 2, how='into'))
+    me.shut = True; n = fall - 1; c.go(F.to(n, 'into', **SHUT_)); c.go(ramp(me, n, 'both', sink=DEEP[me.level], extra=5., pool_amt=1., pool_high=3.5, pool_gap=4., over_=.4)); yield from me.play(Key(P(chest=(1, 4), head=(4, 0), hip=(0, 5), tail=-.2, hot=2, low=1.), n, how='into'))
+    c.thud(me.x + 8, me.y, 1.); me.spray.crown(me.x + 8, me.y, 8, 1.9, 1.6, up=1.); c.go(ramp(me, 2, 'line', wingless=1.)); c.go(ramp(me, 3, 'both', extra=6., fin=.45, pool_toe=.7)); c.go(hot(me, 0, 3)); yield from me.play(Key(P(chest=(3, 6), head=(7, 2), hip=(1, 5), tail=-.2, hot=2, low=1., nod=4.), under + 1, how='both'))
     c.go(ramp(me, 4, 'out', extra=0., fin=1., over_=.25, pool_high=4., pool_toe=1.)); c.go(me.play(Key(LOW, 2)))
 DEEP = {1: 7, 2: 10, 3: 12}
 def hot(me, v, n):
@@ -170,7 +153,7 @@ def swim(c, me, far, n, how='line', dy=0):          # the way under them: always
 def up(c, me, ways=('near',), rise=4, stand=5, big=1., **k):          # a wing is torn up out of the pool, the sheet flies up with it, he stands up under it, melt runs off him
     F = me.falls; me.shut = False; me.wingless = 0.; [F.lead(w, WRAP[w]) for w in ('near', 'far')]; c.go(F.to(3, 'snap', **{w: tuple(q * (big if i % 2 else 1) for i, q in enumerate(TORN[w])) for w in ways})); other = [w for w in ('near', 'far') if w not in ways]; other and c.go(F.to(6, 'both', **{w: RAISED[w] for w in other})); me.flood.swell = .9; me.heat = .5; me.ahead = 1.; me.fin = 0.
     S = [Bow(c, me)] if me.level < 2 and big == 1. and len(ways) < 2 else [Flung(c, me, w, stand=stand, spray=me.spray, seed=2 + 3 * (w == 'far'), **k) for w in ways]; c.jolt = 2; me.spray.crown(me.x + 16 * me.f, me.y, 8, 2.2, 1.8, up=1.5); c.go(ramp(me, rise + 1, 'out', sink=0., **({} if big > 1 else dict(pool_high=3.)), pool_swell=.2, pool_toe=.5, pool_ahead=30, pool_gap=6.)); c.go(after(2, ramp(me, 8, 'both', over_=0.)))
-    yield from me.play(Key(P(chest=(3, -5), head=(3, -8), hip=(0, 4), tail=.4, hot=2, grin=1), rise, 3, how='out')); return S
+    yield from me.play(Key(P(chest=(3, 0), head=(3, -2), hip=(0, 3), tail=.4, hot=2, grin=1, open=.7), rise, 3, how='out')); return S
 
 class Bow:
     """1: no sheet hangs on one small wing: what it throws is a bow of melt, thick in the middle, torn behind; it stands up out of the pool, goes 18 px with the foes on it and breaks to drops"""

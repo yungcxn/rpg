@@ -102,6 +102,22 @@ plan form-dragon: the picked dragon, his moves, then the weapons fitted (job dra
   in storm_kit.py; the burning ends blue, violet, red at the tips: his word was a blueish red mix),
   dust (it stays brown and gold, only its fire is blue: letters by hand, Each.blue None; the wisps
   lie on his shoulders, at the head they were horns).
+- done too (12-28), in the critic's eye: ash (the ruff is a torn fan behind his head, wheel in
+  twister_arms.py: its size the body's, its rags the weapon's; ash stays black and grey violet,
+  only its embers and the rims of 3 are blue; a rib over his crown is a horn: they start .1 round),
+  tail (fall *_c and light: the strand of his own hide wears his coat, SKIN in lash_rig.py; one
+  swell in the heavy, Ripple in fall_swell.py under every light; his own tail goes by r.docked),
+  leap (snap: his own skull and jaws, the old drawn head is gone; the fangs hang in his lip, ABOVE
+  in leap_head.py: long ones at the tip of his snout are a mammoth's, lower ones shut cross his eye;
+  in the coat of fire he goes black, his eye stays).
+- done 12-28: flight (shade): his own wings are the weapon. One is thrown and strikes, he stands on
+  the other; both off the ground, he rears (open). him.throw does it, degrees and px a wing; a
+  finger that reaches the turf ends there with its claw in it. At rest the fingers stand loose, a
+  bone claw more a level, blue cracks in the arms: with the cracks alone he was the bare body.
+- runs-out (pour), begun 12-28: his own cloak is the melt, through the hooks of shroud.cloth (worn,
+  pour_skin.py): folded it shines out of the valleys between the folds, else level 3 is one black
+  lump. Blue melt is molten.py: snow only in the thick of a flow, sky, blue, purple, navy, black
+  crust; sky and blue alone are water, much snow is ice. The kick needs it too (mouth_kick.py).
 - mended on the way, his words: the long flame leaves his mouth, never his head; the ridge and the
   burning shadow at once; the ground rolls once only in the heavy, small swells under the lights;
   being under the ground drains his stamina, at empty he is thrown out.

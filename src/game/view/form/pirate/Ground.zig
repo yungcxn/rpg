@@ -38,6 +38,23 @@ pub fn of(game: *const Game, cam: [2]f32) Ground {
     return ground;
 }
 
+/// the water at one place, where nothing else of the ground is asked
+pub const Sea = struct {
+    wet: bool,
+    /// px of who stands there that are under it, as the shader sinks him (engine shader/water.zig)
+    dip: f32,
+
+    pub fn at(game: *const Game, place: [2]f64) Sea {
+        const wet: Wet = .of(&game.counters);
+        const px = [2]i32{ Weave.px_of(place[0]), Weave.px_of(place[1]) };
+        const deep = @as(f32, @floatFromInt(wet.depth(px))) * (layout.sunk_px / @as(f32, Wet.step));
+        return .{
+            .wet = wet.is_over_water(px),
+            .dip = @floor(std.math.clamp(deep, 0, layout.max_dip)),
+        };
+    }
+};
+
 /// a place on the screen's ground
 pub fn is_wet(ground: Ground, at: [2]f64) bool {
     return ground.has_water and
@@ -50,12 +67,18 @@ const Part = enum {
     earth,
     /// its green is the shade of whatever is there, water too
     shade,
+    /// lying on the water: the shore has none of it
+    water,
     /// in the colors of its own place; no earth is thrown up out of water
     stands,
 };
 
 pub fn earth(ground: Ground, pen: anytype) Pen(@TypeOf(pen)) {
     return .{ .pen = pen, .ground = ground, .part = .earth };
+}
+
+pub fn on_water(ground: Ground, pen: anytype) Pen(@TypeOf(pen)) {
+    return .{ .pen = pen, .ground = ground, .part = .water };
 }
 
 pub fn shade(ground: Ground, pen: anytype) Pen(@TypeOf(pen)) {
@@ -109,6 +132,10 @@ fn Pen(comptime Inner: type) type {
 
         pub fn put(on: Self, x: f64, given: f64, color: Color) void {
             const y = given + on.down;
+            if (on.part == .water) {
+                if (on.ground.is_wet(.{ x, y })) on.pen.put(x, y, color);
+                return;
+            }
             const is_turf = !on.is_weed and (color == .lime or color == .green);
             const keeps_color = switch (on.part) {
                 .earth => !is_turf and !on.ground.has_water,
@@ -116,7 +143,7 @@ fn Pen(comptime Inner: type) type {
                     if (color == .green) return on.pen.shade(x, y);
                     break :keeps !is_turf;
                 },
-                .stands => true,
+                .stands, .water => true,
             };
             const is_lawn = !on.ground.has_water and !on.ground.has_bare;
             if (keeps_color or is_lawn) return on.pen.put(x, y, color);
@@ -148,6 +175,7 @@ fn Pen(comptime Inner: type) type {
         }
 
         fn put_seen(on: Self, at: [2]i32, mask: u64, row: *const [Weave.word]u8) void {
+            if (on.part == .water) return Weave.put_row(on.pen, at, on.wet_bits(at, mask), row);
             const is_lawn = !on.ground.has_water and !on.ground.has_bare;
             if (on.part == .stands or is_lawn) return Weave.put_row(on.pen, at, mask, row);
             const green = (bits(row, .lime) | bits(row, .green)) & mask;

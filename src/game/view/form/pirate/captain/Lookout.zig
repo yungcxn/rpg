@@ -1,6 +1,5 @@
 //! what a frame of the pirate's captain is drawn from: his state, the pole in his hands, the lists
 
-const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
 const Sorted = @import("engine:Sorted.zig");
@@ -94,6 +93,7 @@ pub fn man(seen: *const Lookout) f64 {
 
 pub fn begin(seen: *const Lookout) RowPen {
     seen.layer.begin(seen.cam);
+    seen.layer.floats = seen.ground_seen.has_water;
     return .{ .layer = seen.layer };
 }
 
@@ -124,14 +124,8 @@ pub fn put_aloft(seen: *const Lookout, key: f64) void {
 pub fn put_over(seen: *const Lookout, key: f64) void {
     const from = seen.sorted.n;
     seen.put(key);
-    const drawn = seen.sorted.items[from..seen.sorted.n];
-    // a sprite is lit from 32 px under it at most: what reaches higher is lit as one all the same
-    var lit = seen.man();
-    for (drawn) |*item| lit = @min(lit, @as(f64, item.s.y) + layout.tile_px + 32);
-    for (drawn) |*item| {
-        const over = @as(f64, item.s.y) + layout.tile_px - lit;
-        item.s = cell.feet_up(item.s, @intFromFloat(std.math.clamp(over, -32, 31)));
-    }
+    const where: hand.Where = if (seen.ground_seen.has_water) .by_water else .on_land;
+    hand.stand_on(seen.sorted.items[from..seen.sorted.n], seen.man(), where);
 }
 
 /// where on the screen's ground a place of the field is

@@ -162,7 +162,7 @@ const Row = struct {
     }
 
     fn put(row: *const Row, from: usize, long: usize, own: u6) void {
-        const look = &looks[own];
+        const look = &looks[@intFromBool(row.layer.floats)][own];
         const sprite: layout.Sprite = .{
             .x = @floatFromInt(row.left + @as(i32, @intCast(from))),
             .y = row.top,
@@ -174,12 +174,14 @@ const Row = struct {
     }
 };
 
-// a run of one px in each color, light and shade, at 0, 0
+// a run of one px in each color, light and shade, at 0, 0: standing, then afloat
 const looks = blk: {
     @setEvalBranchQuota(10_000);
-    const layer: Layer = .{};
-    var out: [Layer.px_count]layout.Sprite = undefined;
-    for (&out, 0..) |*look, own| look.* = layer.sprite(0, 0, 1, @intCast(own));
+    var out: [2][Layer.px_count]layout.Sprite = undefined;
+    for (&out, [2]bool{ false, true }) |*own_looks, floats| {
+        const layer: Layer = .{ .floats = floats };
+        for (own_looks, 0..) |*look, own| look.* = layer.sprite(0, 0, 1, @intCast(own));
+    }
     break :blk out;
 };
 
@@ -196,7 +198,7 @@ pub fn put(layer: *const Layer, covered: ?*Covered, sorted: *Sorted, key: f32) v
         if (layer.is_under(line)) return;
         if (span.from > span.to) continue;
         row.row = line;
-        row.top = looks[0].y + @as(f32, @floatFromInt(first + @as(i32, @intCast(line))));
+        row.top = looks[0][0].y + @as(f32, @floatFromInt(first + @as(i32, @intCast(line))));
         row.read(span.from, span.to);
         if (layer.shades) row.lay_shades();
         row.lay(0, row.count, 0);
@@ -276,4 +278,21 @@ test "nested runs: a color ends at the ground's own shade" {
     try t.expectEqual(@as(usize, 3), sorted.n);
     try t.expectEqual(@as(usize, 2), sorted.n_ground);
     for (sorted.ground[0..2], [2]f32{ 5, 9 }) |mark, x| try t.expectEqual(x, mark.x);
+}
+
+test "nested runs: a layer afloat is flat in every run, one that stands in none" {
+    const t = std.testing;
+    var layer: Layer = .{};
+    var rolls: number.Rolls = .init(4);
+    for ([2]bool{ false, true }) |floats| {
+        var buffers: Sorted.Buffers(30_000, 0) = .{};
+        var sorted = buffers.sorted();
+        layer.begin(.{ 0, 0 });
+        speckled(&layer, &rolls, 5);
+        layer.floats = floats;
+        put(&layer, null, &sorted, 1);
+        try t.expect(sorted.n > 0);
+        for (sorted.items[0..sorted.n]) |item|
+            try t.expectEqual(floats, @as(layout.Size, @bitCast(item.s.size)).flat);
+    }
 }

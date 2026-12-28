@@ -272,6 +272,7 @@ pub fn step(captain: *Captain, context: Context) void {
         const at = salvo.fires_at + fired_after(salvo.stage, @intCast(nth)) + flies;
         if (scene.tick != at) continue;
         if (nth == 0) ship_din.strikes(captain, scene);
+        if (nth == 0 and salvo.stage > 0) sinks(captain, scene);
         strikes(captain, context, gun_of(salvo.stage, @intCast(nth)));
     }
     if (scene.tick < salvo.lands_at) return;
@@ -361,7 +362,7 @@ fn strikes(captain: *Captain, context: Context, gun: u8) void {
         if (salvo.stage > 0 and !foe_strikes.meets(scene, i, at, own)) continue;
         meets(captain, context, i, blow);
     }
-    const quiet = salvo.stage > 1 and gun % 2 == 1;
+    const quiet = salvo.stage > 1 and gun % 2 == 1 or Captain.is_over_water(scene, at);
     const flares = [levels]f32{ 0.5, 0.6, 0.7 };
     const strong = [levels + 1]f32{ 1.35, 1, 1.2, 1.4 };
     if (!quiet) captain.leaves(scene, 0, .{
@@ -372,6 +373,29 @@ fn strikes(captain: *Captain, context: Context, gun: u8) void {
         .size = flares[level - 1] * strong[salvo.stage],
         .wide = 1.3,
     });
+}
+
+const Sunk = struct { gun: u8, punch: Captain.Punch };
+
+// the holes a salvo punches into water: as many as lie side by side where it falls, each gun's
+// ball comes down in one of them; the third salvo's last opens as the two beside it are shut
+const punched = [levels + 1][]const Sunk{
+    &.{},
+    &.{.{ .gun = 1, .punch = .{ .wait = 4, .heard = 1 } }},
+    &.{
+        .{ .gun = 0, .punch = .{ .size = 0.85, .heard = 1 } },
+        .{ .gun = 4, .punch = .{ .wait = 16, .size = 0.85, .heard = 2 } },
+    },
+    &.{
+        .{ .gun = 0, .punch = .{ .heard = 1 } },
+        .{ .gun = 6, .punch = .{ .wait = 4, .heard = 2 } },
+        .{ .gun = 3, .punch = .{ .wait = 38, .heard = 3 } },
+    },
+};
+
+fn sinks(captain: *Captain, scene: Scene) void {
+    for (punched[captain.salvo.?.stage]) |one|
+        _ = captain.sinks(scene, falls_at(captain, one.gun), one.punch);
 }
 
 fn meets(captain: *Captain, context: Context, i: usize, blow: foe_strikes.Blow) void {
@@ -386,6 +410,7 @@ fn meets(captain: *Captain, context: Context, i: usize, blow: foe_strikes.Blow) 
 
 fn lands_one(captain: *Captain, scene: Scene) void {
     const at = captain.salvo.?.at;
+    _ = captain.sinks(scene, at, .{ .heard = captain.ship.level });
     captain.leaves(scene, 0, .{ .kind = .thud, .at = at, .size = 0.9 });
     captain.leaves(scene, 0, .{
         .kind = .scorch,
@@ -438,6 +463,7 @@ fn lands(captain: *Captain, context: Context) void {
 }
 
 fn whole_broadside(captain: *Captain, scene: Scene, at: [2]f32) void {
+    if (Captain.is_over_water(scene, at)) return;
     captain.leaves(scene, 0, .{
         .kind = .flare,
         .power = if (captain.salvo.?.hot) .ball else .ship,

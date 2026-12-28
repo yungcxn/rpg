@@ -97,7 +97,7 @@ def ringed(c, me, far, hurt=None):                  # the ring goes out from him
             if not f.hidden and f not in done and d < min(far + 5, R.at() + 7): done.add(f); w = 1 if f.x >= x else -1; f.sink = 0; f.stunned = 0; f.hit(2.4 * w, .5 * (f.y - y) / max(6, d), 3.8, 40); f.coat = 1.; f.big or later(c, 9, lambda f=f, w=w: dead(f, w))
         yield
 def shoulder(c, me):                                # between the flat pool and him standing: head and shoulder are out, the wings still in it
-    me.look and me.look.comes and setattr(me.look, 'up', 0.); me.flood.skin = None; me.flood.tongue = False; me.sink = DEEP[me.level] * .55; me.extra = 0.; me.fin = .3; me.flood.swell = .7; me.m = {**me.m, 'chest': (4, -1), 'head': (6, -5), 'hip': (0, 5)}; yield
+    me.look and me.look.comes and setattr(me.look, 'up', 0.); me.flood.skin = None; me.flood.tongue = False; me.sink = DEEP[me.level] * .55; me.extra = 0.; me.fin = .3; me.flood.swell = .7; me.m = {**me.m, 'chest': (4, 1), 'head': (6, 0), 'hip': (0, 5), 'low': .5, 'nod': 0.}; yield
 def looks(c, me, n=5): me.look = Look(c, me); me.flood.skin = me.look.skin; me.flood.tongue = True; return me.look.comes(n)
 def bursts(c, me, vu=5.4, stand=7, big=1.):           # he comes up with everything: both wings, his breast, out of a high mound of it
     c.go(ramp(me, 9, bare=.66)); later(c, 2, lambda: thrown_(c, me, 1.8, vu)); yield from shoulder(c, me); c.go(after(stand, me.falls.to(6, 'both', **AJAR))); yield from up(c, me, ('near', 'far'), stand=stand, big=big)

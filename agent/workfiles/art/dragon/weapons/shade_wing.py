@@ -1,56 +1,68 @@
-# shade_wing.py: chapter shade, him with the wings of sky set c on the play of sky set a: the coal in the cracks of his wing arms, the embers it sheds, the wind his wings make. used by shade.py only
-import sky, sky_wing
+# shade_wing.py: chapter shade, the flight on the wyvern (12-28): his own wings are the weapon, one strikes while he stands on the other; blue fire in the cracks of his wing arms, the embers it sheds, the wind his wings make. used by shade.py only
+import arena, him, sky
 from sky_air import *
 from shade_ground import *
-import back
+from arena import COAT
+arena.Each.blue = None                              # earth, grass and leather keep their colours: what burns is blue by hand
 def lerp2(a, b, k): return lerp(a[0], b[0], k), lerp(a[1], b[1], k)
 MANY = (12, 7, 4)                                  # frames from one ember to the next while he only breathes
-W3 = lambda a, f, va=None, vf=None, /, **k: {**P(a, f, va, vf), 'stand': 0., 'fold': 0., 'tilt': 0., 'coal': 0., 'open': 0., **k}      # a pose of a blow: the coal is dark in it
-def cracks(px, lv, E, W, T, far, coal, t):          # crooked, wide enough to be seen at 1x, black at its rim: 1 at the wrist, 2 up the arm too, 3 out into the first finger
-    glow_ = coal * (.72 + .28 * math.sin(t * .23 + far * 2)); hot = 's' if glow_ > .6 else 'o' if glow_ > .3 else 'r'; low = 'o' if glow_ > .45 else 'r' if glow_ > .2 else 'w'
-    if far and lv < 3: return
-    for i, (A, B, u, l) in enumerate(((E, W, .42, 6), (E, W, -.05, 5), (W, T[0], .08, 8))[:lv]):
-        d = math.dist(A, B) or 1; ax, ay = (B[0] - A[0]) / d, (B[1] - A[1]) / d
+HOME = 'home'                                      # this wing stands on the ground and bears him: his cloak, as at rest
+def W3(a, f, va=None, vf=None, /, **k):
+    """a pose of a blow, the coal is dark in it. near, far 1: that wing is thrown and goes by its numbers, HOME: it stays under him. open: how far he rears, only with both off the ground"""
+    m = P(a if a is not HOME else (0, 0, 0, 0), f if f is not HOME else (0,) * 6, *((va, vf) if va is not HOME else ((0,) * 4, (0,) * 6))); n, r = a is not HOME, va is not HOME
+    for on, u, v in ((n, 'wa', 'wf'), (r, 'va', 'vf')): on or [m.pop(q) for q in (u, v)]
+    return {**m, 'near': float(n), 'far': float(r), 'tilt': 0., 'coal': 0., 'open': 1. if k.get('fly') else 0., **k}
+RIM = lambda: 'n' if COAT == 'white' else 'k'
+def cracks(px, lv, z, E, W, T, coal, t, far, skip):  # blue fire in his wing arm, crooked, two px wide, dark at its rim: 1 at the wrist, 2 up the arm too, 3 out along the first finger
+    glow_ = coal * (.72 + .28 * math.sin(t * .23 + far * 2)); hot = 'W' if glow_ > .8 else 'y' if glow_ > .4 else 'b'; low = 'y' if glow_ > .6 else 'b'
+    if far and lv < 3 or glow_ < .1: return
+    for i, (A, B, u, l) in enumerate(((E, W, .4, 7), (E, W, -.02, 5), (W, T[0], .12, 9))[:lv]):
+        d = math.dist(A, B) or 1; ax, ay = (B[0] - A[0]) / d, (B[1] - A[1]) / d; l = round(l * z)
         for j in range(-1, l + 1):
-            s = (0, 1, 1, 0, -1, 0, 1, 0, 0)[(j + 3 * i) % 9]; x, y = A[0] + ax * (d * u + j) - ay * s, A[1] + ay * (d * u + j) + ax * s
+            s = (0, 1, 1, 0, -1, 0, 1, 0, 0)[(j + 3 * i) % 9] * .8; x, y = A[0] + ax * (d * u + j) - ay * s, A[1] + ay * (d * u + j) + ax * s
             for n in (-1, 1, 0):
                 p = math.floor(x - ay * n + .5), math.floor(y + ax * n + .5)
-                if p in px: px[p] = 'k' if n or not 0 <= j < l else hot if 1 <= j <= l - 2 - (i > 0) else low
-def spread_(px, lv, root, a, f, end):               # the far wing at the bottom of a beat, seen from its hollow side: three fingers, the leather full of air between them, home to the shoulder and the flank
-    E, W, T = bones(root, a, f, SPAN[lv - 1]); Q = [root, E, W, T[0]]
-    for u, v, deep in zip(T, T[1:] + [end], (.24, .2, .3)): m = (u[0] + v[0]) / 2, (u[1] + v[1]) / 2; Q += edge(u, v, (lerp(m[0], W[0], 2 * deep), lerp(m[1], W[1], 2 * deep)), 12)[1:]
-    q = poly(Q, 'k'); L_ = [T[0], T[1], T[2], end]
-    for i, (u, v) in enumerate(zip(L_, L_[1:])):    # each field: black at the finger over it, wine where it bellies out, one worn light at its deepest
-        for lo, hi, c, k in ((.3, .97, 'w', 1), (.55, .8, 'u', .4)):
-            for p in poly([W, lerp2(u, v, lo), lerp2(u, v, hi)], c): far_ = math.dist(p, W) / (math.dist(lerp2(u, v, .5), W) or 1); p in q and (c == 'w' and far_ > .2 or .3 < far_ < .72 and kept(p[0], p[1], k)) and q.__setitem__(p, c)
-    lay(px, q)
-    for tip in T[::-1]: m = bow(W, tip, -.07); lay(px, limb([(*W, 1.7), (*m, 1.5), (*tip, .7)], 'rwk', (-.45, -.95))); d = math.atan2(tip[1] - m[1], tip[0] - m[0]); lay(px, limb([(*tip, .9), (tip[0] + 3 * math.cos(d), tip[1] + 3 * math.sin(d), .3)], 'Wsk'))
-    lay(px, limb([(*root, 3), (*E, 2.4)], 'rwk')); lay(px, limb([(*E, 2.5), (*W, 1.9)], 'rwk')); lay(px, limb([(*W, 1.2), (W[0] + 2.6, W[1] - 3.4 - lv * .6, .4)], 'ssu'))
-def stuck(px, W, T, far):                           # a finger end that goes into the ground: its pale claw stands in the turf, black round it, before the skin
-    for (x, y) in T[::-1]:
-        if y < 1.5 or W[1] > -6: continue
-        k = (0 - W[1]) / (y - W[1]); X = lerp(W[0], x, k); d = (x - W[0]) / (y - W[1])
-        for j in range(-5, 2):
-            i = math.floor(X + d * j + .5); w = 2 if j < -2 else 1
-            for a in range(-1, w + 1): px[i + a, j] = 'k' if a in (-1, w) or j > 0 else ('u' if j < -3 else 's' if not far else 'u') if a else ('s' if far or j < -3 else 'W')
-class Wings(sky.Sky):
-    """coal 0 dark .. 1 breathing .. 2 blown bright. qa qf: his left wing seen from the front or behind. shed(n): embers out of the cracks"""
+                if p in px and not skip(p): px[p] = RIM() if n or not 0 <= j < l else hot if 1 <= j <= l - 2 else low
+def claw(px, W, tip, l, far, skip, low=2):                 # a finger's end: a sickle of bone, black round it
+    d = math.atan2(tip[1] - W[1], tip[0] - W[0]); o = {}; n = next((i for i in range(18) if (round(tip[0] - math.cos(d) * i), round(tip[1] - math.sin(d) * i)) in px), 99); tip = tip[0] - math.cos(d) * n, tip[1] - math.sin(d) * n      # half shut the skin ends before the bone does
+    if n > 17: return
+    for i in range(round(l) + 1): x, y = tip[0] + math.cos(d) * (i - 1), tip[1] + math.sin(d) * (i - 1); o[math.floor(x + .5), math.floor(y + .5)] = 's' if i < l * .4 or far else 'W'; i < l * .6 and o.setdefault((math.floor(x + .5 - math.sin(d)), math.floor(y + .5 + math.cos(d))), 'u' if i else 's')
+    for p, c in o.items():
+        if skip(p) or p[1] > low: continue
+        px[p] = c; [px.setdefault((p[0] + i, p[1] + j), 'k') for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (p[0] + i, p[1] + j) not in o]
+CLAW = (3.4, 4.4, 5.4)                             # px of the first finger's; at rest 1 shows one, 2 two, 3 three
+LOOSE = dict(stream=7., rise=6., flare=7.)          # he wears them loose: the fingers stand off him, the hem hangs clear of the grass
+class Wings(Dragon):
+    """his own wings are the weapon (12-28): near far 0 .. 1 how far each is thrown, by wa wf (near) va vf (far): shoulder to elbow, elbow to wrist, three fingers, degrees and px; the other one bears him. qa qf: his left wing seen from the front or behind.
+    coal 0 dark .. 1 breathing .. 2 blown bright. spots: far and near wing, elbow, wrist, finger ends. shed(n): embers out of the cracks"""
     def __init__(s, c, x, y, level, dir='right'):
-        s.spots = []; s.air_ = []; s.due = 5
-        super().__init__(c, x, y, level, 'c', dir); a, f = FRONT_['c']; s.home.update(coal=1., open=0., qa=tuple(map(float, a)), qf=tuple(map(float, f))); s.rest.update(s.home); s.m = dict(s.rest); c.each.append(s.embers)
+        s.spots = []; s.air_ = []; s.due = 5; s.short = [0, 0]; s.black = False; a, f = FRONT_['c']
+        super().__init__(c, x, y, level, dir, rest={**REST_['c'][level - 1], 'near': 0., 'far': 0., 'tilt': 0., 'coal': 1., **LOOSE, 'qa': tuple(map(float, a)), 'qf': tuple(map(float, f))}); s.shapes.append(s._throw); s.part('tail', lambda px, q, p: q.side and s._mark(px, q, 0)); s.part('wing', s._wing); c.each.append(s.embers)
+    def play(s, *ks): s.m = {**s.rest, **s.m}; yield from super().play(*ks)      # a settled gait knows nothing of his thrown wings
+    def go(s, *a, hold=None, **k):
+        def loose(m, i): m = {**m, **{n: m[n] + v * .7 for n, v in LOOSE.items()}}; return hold(m, i) if callable(hold) else {**m, **(hold or {})}
+        yield from super().go(*a, hold=loose, **k)
+    def _throw(s, r, m, me):
+        side = s.dir in ('right', 'left'); g = lambda n: s.m.get(n, s.rest[n]); s.spots = []; s.sh = r.near.sh
+        for a, on, u, v in ((r.far, 'far', 'va', 'vf'), (r.near, 'near', 'wa', 'wf')):
+            him.throw(a, g(u if side else 'qa'), g(v if side else 'qf'), max(0., min(1., g(on))), s.body, side, s.m['lift'], a is r.near)
+            s.spots.append((a.el, a.kn, *a.tips))
+        s.neck_ = [*r.neck, *r.trunk]
+    def _mark(s, px, q, i):
+        E, W, *T = s.spots[i]; far = i == 0 and q.side; on = s.m.get(('far', 'near')[i], 0) > .3; over = q.side and W[0] > s.sh[0] + 5 and on
+        skip = (lambda p: False) if over or far or q.back or not on else (lambda p: any(math.hypot(p[0] - x, p[1] - y) < r + .5 for x, y, r in s.neck_)); z = him.Z[s.body]
+        cracks(px, s.level, z, E, W, T, s.m.get('coal', 1.), s.c.t, far, skip)
+        R = getattr(q, 'ribs', {}).get((far, 1) if q.side else (False, (1, -1)[i]))
+        for j, rib in enumerate(R[:1:-1] if R else ()): (on or j < s.level) and not (far and not on) and claw(px, rib[1], rib[2], CLAW[s.level - 1] - .6 * j, far, skip, 2 + s.m['lift'])
+    def _wing(s, px, q, p): q.side or s._mark(px, q, 0); s._mark(px, q, 1)
     def cell(s):
-        old, keep = sky_wing.paint, FRONT_['c']; s.spots = []; side = s.dir in ('right', 'left'); FRONT_['c'] = s.m.get('qa', keep[0]), s.m.get('qf', keep[1])
-        def mine(px, set_, lv, root, a, f, end, far=False, t=0, *r, **k):
-            spread_(px, lv, root, a, f, end) if far and side and s.m.get('open', 0) > .4 else old(px, set_, lv, root, a, f, end, far, t, *r, **k); E, W, T = bones(root, a, f, SPAN[lv - 1]); cracks(px, lv, E, W, T, far, s.m.get('coal', 1.), t); side and s.m['lift'] < 1 and abs(s.m.get('tilt', 0)) < 2 and stuck(px, W, T, far); m = 1 if side or not s.spots else -1; s.spots.append([(q[0] * m, q[1]) for q in (E, W, *T)])
-        own = back.wing; back.wing = lambda *a, **k: red.wing(*a, **k); sky_wing.paint = mine       # from behind too: sky.py left him his old mantle there
-        try: return super().cell()
-        finally: sky_wing.paint = old; back.wing = own; FRONT_['c'] = keep
+        q = super().cell(); d = s.m.get('tilt', 0); q = tilted(q, d * s.f, 15) if abs(d) > 2 else q; return Cell({p: 'k' for p in q.px}, True) if s.black else q
     def out(s, q):                                  # a point of a wing in the world: x, height
         x, y = q; a = math.radians(s.m.get('tilt', 0)); y += 15; x, y = x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a) - 15; return s.x + s.f * x, s.m['lift'] - y
     def shed(s, n=1, vx=0., vu=.25, far=None, spread=.5):
         for i in range(n):
             if not s.spots: return
-            K = s.spots[-1 if len(s.spots) < 2 else random.randrange(2)]; q = lerp2(K[0], K[1], random.uniform(.3, 1)) if s.level < 3 or random.random() < .6 else lerp2(K[1], K[2], random.uniform(0, .5)); x, up = s.out(q)
+            K = s.spots[random.randrange(2) if s.level > 2 else 1]; q = lerp2(K[0], K[1], random.uniform(.3, 1)) if s.level < 3 or random.random() < .6 else lerp2(K[1], K[2], random.uniform(0, .5)); x, up = s.out(q)
             s.air_.append([x, s.y, up, vx + random.uniform(-spread, spread), vu + random.uniform(-.2, .3), 0, random.randint(20, 34), random.randrange(99)])
     def sink(s, x, y, high):                        # one out of the sky, to the grass beside his shadow
         s.air_.append([x, y, high, random.uniform(-.25, .25), -1.7, 0, 200, random.randrange(99)])
@@ -66,9 +78,9 @@ class Wings(sky.Sky):
             if sinks and up <= 0: e[6] = k + 9; e[2] = 0; vx = 0
             e[0] += vx; e[2] = max(0, up + vu); e[3], e[4], e[5] = vx, vu, k + 1; u = k / life if not sinks else .1 + .3 * (up < 14); v = math.hypot(vx, vu); n = 3 if v < .9 else 4 if v < 2 else 6
             if life - k <= 9 and s.air_ and up <= .1: u = .6 + .4 * (1 - (life - k) / 9)
-            ramp = 'ssoorw' if u < .35 else 'soorrw' if u < .65 else 'orrwww' if u < .88 else 'wwwwww'; dx, dy = (vx / v, -vu / v) if v > .2 else (1, 0); o = {}
+            ramp = 'WWyybn' if u < .35 else 'Wyybbn' if u < .65 else 'ybbnnn' if u < .88 else 'nnnnnn'; dx, dy = (vx / v, -vu / v) if v > .2 else (1, 0); o = {}
             for j in range(n if u < .85 else 1): o.setdefault((math.floor(-dx * j + .5), math.floor(-dy * j + .5)), ramp[j])
-            if (seed % 3 == 0 or sinks) and u < .7: o.setdefault((0, 1) if abs(dx) > .5 else (1, 0), 'o' if sinks else 'r')
+            if (seed % 3 == 0 or sinks) and u < .7: o.setdefault((0, 1) if abs(dx) > .5 else (1, 0), 'y' if sinks else 'b')
             (sc.flat if e[2] <= 0 and sinks else lambda *a: sc.put(*a, lift=e[2], shadow=False, z=3))(Cell(o, True), e[0], y)
         s.air_[:] = [e for e in s.air_ if e[5] < e[6]]
 # the wind --------------------------------------------------------------------------------------------
@@ -94,16 +106,16 @@ class Tips:
         elif s.T: s.loose()
     def cock(s): s.T = {(w, i): [s.me.out(q)] for w, K in enumerate(s.me.spots) for i, q in enumerate(K[2:2 + s.me.level])}      # a blow: its strip begins where the ends hung before it
     def round_(s, Q):                               # between two frames an end goes round the shoulder, not straight
-        X, H = s.me.x, s.me.m['lift'] + 25; V = [(math.hypot(x - X, h - H), math.atan2(h - H, x - X)) for x, h in Q]; o = [Q[0]]
+        X, H = s.me.x + s.me.f * s.me.sh[0], s.me.m['lift'] - s.me.sh[1] + 4; V = [(math.hypot(x - X, h - H), math.atan2(h - H, x - X)) for x, h in Q]; o = [Q[0]]
         for (r0, a0), (r1, a1) in zip(V, V[1:]): g = (a1 - a0 + math.pi) % math.tau - math.pi; o += [(X + lerp(r0, r1, i / 8) * math.cos(a0 + g * i / 8), H + lerp(r0, r1, i / 8) * math.sin(a0 + g * i / 8)) for i in range(1, 9)]
         return o
     def loose(s):
         T = [q for q in (s.round_(Q[-5:]) for Q in s.T.values()) if sum(math.dist(a, b) for a, b in zip(q, q[1:])) > 12]; s.T = {}
         if T: X = sum(q[-1][0] for q in T) / len(T); wisps(s.c, T, s.me.y, s.me.level, s.c.t, 1 if X > s.me.x else -1)
 def sweep(c, me, far=False, seed=3):               # what a wing that goes across leaves for a moment: its own leather, torn into strips along its way, darker and thinner the older, one line of wind on each finger end
-    T = []; t0 = c.t
+    T = []; t0 = c.t; at = [3, -24]
     def d(sc, t):
-        if me.spots and t - t0 < 3: K = me.spots[-1 if len(me.spots) < 2 or not far else 0]; h = me.m['lift']; T.append([(math.hypot(x - 3, y + 24), math.degrees(math.atan2(y + 24, x - 3))) for x, y in (K[1], *K[2:])])
+        if me.spots and t - t0 < 3: K = me.spots[0 if far else 1]; X0, Y0 = me.sh[0], me.sh[1] - 4; at[:] = X0, Y0; T.append([(math.hypot(x - X0, y - Y0), math.degrees(math.atan2(y - Y0, x - X0))) for x, y in (K[1], *K[2:])])
         if t - t0 > 4 or len(T) < 2: return
         px = {}; N = 0; late = max(0, t - t0 - 2); H = max(q[1] for q in T[-1][1:]); lo = min(q[1] for q in T[0][1:]); span = max(1, H - lo)
         for a, b in zip(T, T[1:]):
@@ -113,12 +125,13 @@ def sweep(c, me, far=False, seed=3):               # what a wing that goes acros
                 for j in range(round(max(0, R - I) * 2)):
                     r = I + j / 2; v = noise2(math.floor(r / 1.8), 4, seed) * .62 + .38 * noise2(math.floor(r / 1.8), math.floor(g / 9), seed)
                     if v < keep: continue
-                    x, y = math.floor(3 + ca * r + .5), math.floor(sa * r - 24 + .5)
+                    x, y = math.floor(at[0] + ca * r + .5), math.floor(at[1] + sa * r + .5)
                     if y < 0: px[x, y] = 'k' if v - keep < .07 or age > .7 else 'r' if r > R - 9 and age < .45 and not late else 'w'
                 for m, (u, v) in enumerate(ends_[:1 + me.level]):
-                    r = lerp(u, v, k); x, y = math.floor(3 + ca * r + .5), math.floor(sa * r - 24 + .5)
+                    r = lerp(u, v, k); x, y = math.floor(at[0] + ca * r + .5), math.floor(at[1] + sa * r + .5)
                     if y < 0 and age < (.8, .5, .62)[m % 3] - .2 * late and noise2(round(g / 6), m, seed) > .2 + .3 * late: px[x, y] = 'W' if age < .4 else 'y'
-        sc.put(Cell(px), me.x, me.y, shadow=False, z=.3)
+        if COAT == 'white': px = {p: dict(k='b', w='y').get(v, v) for p, v in px.items()}
+        sc.put(Cell(px, True), me.x, me.y, shadow=False, z=.3)
     c.each.append(d)
 def blades(c, x, y, n, ang=0., spread=180., power=1.6, R=12, up=1.4, seed=1):      # grass torn off and carried away from him: it turns, drops, lies a moment
     t0 = c.t; B = [(math.radians(ang + ((i + noise2(i, 1, seed)) / n - .5) * 2 * spread), power * (.5 + .8 * noise2(i, 2, seed)), up * (.4 + noise2(i, 3, seed)), i) for i in range(n)]

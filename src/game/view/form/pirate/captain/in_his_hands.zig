@@ -100,6 +100,7 @@ fn smear(seen: *const Lookout) void {
         };
     }
     const pen = seen.begin_on_him();
+    seen.layer.floats = seen.ground_seen.has_water;
     pole_smear.draw(pen, seen.level, ways[0..captain.pasts], seen.feet[1] + seen.up);
     seen.put_over(line_of(seen, .smear));
 }

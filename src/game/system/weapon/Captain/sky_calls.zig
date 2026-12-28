@@ -183,12 +183,16 @@ fn lands(captain: *Captain, context: Context, one: *const Falls.Fall) void {
     const zone: Zone = .round(.{ 0, 0 }, wide[gain] * share, deep * share);
     _ = foe_strikes.strikes(captain, context, at, zone, &met, &struck, blow);
     captain.strikes_power(scene, .ball);
-    leaves(captain, scene, one);
+    const sinks = captain.sinks(scene, at, switch (one.kind) {
+        .stab, .small => .{ .size = 0.5, .heard = 0 },
+        .glass, .comet => .{ .heard = one.level },
+    });
+    if (!sinks) leaves(captain, scene, one);
     switch (one.kind) {
         .stab, .small => {},
         .glass, .comet => foe_strikes.stops(scene, 4),
     }
-    CaptainDin.lands(scene, one);
+    if (!sinks) CaptainDin.lands(scene, one);
 }
 
 fn leaves(captain: *Captain, scene: Scene, one: *const Falls.Fall) void {

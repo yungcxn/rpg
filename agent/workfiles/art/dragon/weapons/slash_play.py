@@ -27,25 +27,26 @@ def flares(T, v, n=9):                              # a stage is full: fire goes
     for i in range(n): T.flare = v * min(1, (i + 1) / 2) * (1 - max(0, i - 2) / (n - 3)); yield
 def go_(c, g): g = iter(g); c.each.append(lambda sc, t: next(g, None))
 RESTW = (0, 0, -28, 54, 1)
+def waves(c, me, L, r): w = getattr(c, 'wave', None); w and w(me, L, r)      # the ground answers his lights where a chapter lets it (fall_play.py staged)
 # ---- a: It Does Not Stop
 def across(c, me, T, L, hit):                       # round over the far side, past his head, down to our side; his hips go against it
     x, y = me.x, me.y; R = (48, 54, 60)[L - 1]
     def cut(): Cut(c, ringp(x + 2, y, R, -76, 66, 15, 7), L, y + 8, n=1, w=W3[L - 1], stay=(0, 2, 8)[L - 1], tip=T.tip); Scar(c, ringp(x + 2, y + 1, R, -60, 60, 0, 0), L, 1); T.flare = .8
     B = [(0, {}), (6, dict(yaw=16, x=-3, **LOWB), 'both'), (8, dict(yaw=2, x=-1, hip=(3, -2), chest=(0, 5), head=(0, 7), wing=.3), 'into'), (10, dict(yaw=-24, x=3, hip=(4, -3), chest=(3, 5), head=(5, 8), wing=.6, mane=.6), 'line'), (13, dict(yaw=-28, x=4, hip=(3, -1), chest=(2, 5), head=(4, 8), wing=.4), 'out'), (16, dict(yaw=-26, x=4, hip=(1, 1), chest=(0, 5), head=(1, 7), wing=.2), 'both')]
     W_ = [(0, RESTW), (6, (-40, -26, -16, 34, .95), 'both'), (8, (60, 0, 20, 4, 1.15), 'into'), (10, (168, 0, 34, -34, 1.5), 'line'), (12, (246, 0, 12, -6, 1.45), 'line'), (16, (258, 16, 4, 16, 1.2), 'out')]
-    return film(me, T, B, W_, 17, {4: lambda: puffs(c, me.x - 12, me.y + 2, 9, -1, L, 18), 8: cut, 12: hit, 14: lambda: setattr(T, 'flare', .3)}, lag=1.4, turning=True)
+    return film(me, T, B, W_, 17, {4: lambda: puffs(c, me.x - 12, me.y + 2, 9, -1, L, 18), 8: cut, 11: lambda: waves(c, me, L, R), 12: hit, 14: lambda: setattr(T, 'flare', .3)}, lag=1.4, turning=True)
 def back_over(c, me, T, L, hit):                    # the swing turns: up from our side, over his head, to the far side behind him; quicker
     x, y = me.x - 3, me.y; R = (50, 57, 64)[L - 1]
     def cut(): Cut(c, ringp(x + 2, y, R, 62, -92, 3, 40), L, y + 9, w=W3[L - 1], side=-1, stay=(0, 3, 9)[L - 1], tip=T.tip); Scar(c, ringp(x + 2, y + 1, R, 58, 10, 0, 0), L, 1); T.flare = 1.
     B = [(0, dict(yaw=-26, hip=(1, 1), chest=(0, 5), head=(1, 7), wing=.2)), (3, dict(yaw=-32, x=-2, hip=(-1, 3), chest=(-2, 5), head=(-1, 8), wing=-.3), 'both'), (6, dict(yaw=10, x=2, hip=(3, -4), chest=(3, 6), head=(5, 9), wing=.6, mane=.6), 'line'), (9, dict(yaw=24, x=3, hip=(1, 1), chest=(0, 4), head=(0, 6), wing=.2), 'out'), (12, dict(yaw=-16, x=0, **LOWB), 'both')]
     W_ = [(0, (258, 16, 4, 16, 1.2)), (3, (270, 24, 2, 8, 1.1), 'both'), (5, (196, 0, 30, -20, 1.5), 'into'), (7, (110, 0, 52, -8, 1.5), 'line'), (9, (50, 0, 34, 6, 1.25), 'line'), (12, (14, 30, -22, 30, .95), 'out')]
-    return film(me, T, B, W_, 13, {4: cut, 6: hit, 9: lambda: setattr(T, 'flare', .4)}, lag=1.3, turning=True)
+    return film(me, T, B, W_, 13, {4: cut, 5: lambda: waves(c, me, L, R), 6: hit, 9: lambda: setattr(T, 'flare', .4)}, lag=1.3, turning=True)
 def whole(c, me, T, L, hit, end=()):                # once whole round, as the pose has it
     x, y = me.x + 2, me.y; R = (50, 56, 62)[L - 1]; d = 9
     def cut(): Cut(c, ringp(x, y, R, -112, 74, 13, 7), L, y + 8, w=W3[L - 1], side=1, stay=(0, 3, 8)[L - 1], grow=(.3, .62, .88, 1)); Scar(c, ringp(x, y + 2, R, -70, 66, 0, 0), L); c.lit(x + R, y, 40); T.flare = 1.
     B = [(0, dict(yaw=-16, **LOWB)), (1, dict(yaw=-14, **{**LOWB, 'chest': (0, 5)})), (6, dict(yaw=70, x=3, chest=(1, 4), head=(4, 6), wing=.25), 'into'), (11, dict(yaw=205, x=5, chest=(2, 3), head=(4, 6), wing=.55, mane=.6), 'line'), (16, dict(yaw=322, x=5, chest=(1, 4), head=(3, 6), wing=.5, mane=.4), 'line'), (20, dict(yaw=360, x=5, hip=(0, 2), chest=(3, 4), head=(3, 6), wing=.2), 'out'), (28, dict(yaw=360, x=0), 'both')]
     W_ = [(0, (14, 30, -22, 30, .95)), (6, (-14, -52, -6, 10, 1.1), 'into'), (11, (-6, -30, 0, 6, 1.28), 'line'), (16, (4, -8, 2, 12, 1.25), 'line'), (21, (0, 0, -10, 40, 1.1), 'out'), (28, RESTW, 'both')]
-    return film(me, T, B, W_, 29, {1: lambda: puffs(c, me.x - 12, me.y + 2, 9, -1, L, 18), 5: lambda: puffs(c, me.x + 10, me.y + 2, 9, 1, L, 18), 10: cut, 14: hit, 17: lambda: puffs(c, me.x + 12, me.y + 2, 9, 1, L, 18), 20: lambda: setattr(T, 'flare', .2)}, lag=2., turning=True)
+    return film(me, T, B, W_, 29, {1: lambda: puffs(c, me.x - 12, me.y + 2, 9, -1, L, 18), 5: lambda: puffs(c, me.x + 10, me.y + 2, 9, 1, L, 18), 10: cut, 13: lambda: waves(c, me, L, R), 14: hit, 17: lambda: puffs(c, me.x + 12, me.y + 2, 9, 1, L, 18), 20: lambda: setattr(T, 'flare', .2)}, lag=2., turning=True)
 def wheel(c, me, T, L, turns, far, per=15, r=None):  # low, slowly on: the ends draw a torn cut each time they come past ahead
     R = r or (46, 52, 58)[L - 1]; n = 7 + turns * per; done_ = {}
     def every(k):
@@ -54,7 +55,7 @@ def wheel(c, me, T, L, turns, far, per=15, r=None):  # low, slowly on: the ends 
         for f in live(c):                           # whom the ends went over since the last frame
             if k - done_.get(f, -99) > 8 and b < 120 and (a - math.degrees(math.atan2((f.y - me.y) / DEEP, f.x - me.x))) % 360 <= b + 6 and 6 < math.hypot(f.x - me.x, (f.y - me.y) / DEEP) < R + 9: done_[f] = k; cutat(c, f, 12 - 30 * noise2(k, 3), 2, 2.4, 1.6, way=1 if f.x > me.x else -1)
         q = (k - 7) % per
-        if q == 6: j = (k - 7) // per; Cut(c, ringp(me.x + 3, me.y, R + (0, 4, -3, 2)[j % 4], (-70, -100, -50, -84)[j % 4], (62, 40, 84, 70)[j % 4], (13, 8, 16, 6)[j % 4], (6, 12, 5, 9)[j % 4]), L, me.y + 8, n=1 + j % min(2, L), w=W3[L - 1], tip=T.tip, hold=1, die=8, stay=(0, 1, 5)[L - 1]); puffs(c, me.x - 8, me.y + 2, 7, -1, L, 16)
+        if q == 6: j = (k - 7) // per; Cut(c, ringp(me.x + 3, me.y, R + (0, 4, -3, 2)[j % 4], (-70, -100, -50, -84)[j % 4], (62, 40, 84, 70)[j % 4], (13, 8, 16, 6)[j % 4], (6, 12, 5, 9)[j % 4]), L, me.y + 8, n=1 + j % min(2, L), w=W3[L - 1], tip=T.tip, hold=1, die=8, stay=(0, 1, 5)[L - 1]); puffs(c, me.x - 8, me.y + 2, 7, -1, L, 16); j % 2 == 0 and waves(c, me, L, R)
     B = [(0, {}), (6, dict(yaw=-14, x=-2, **LOWB), 'both'), (10, dict(yaw=46, x=0, chest=(1, 4), head=(3, 6), wing=.3), 'into'), *[(k, dict(yaw=lerp(46, 360 * turns - 6, (k - 10) / (n - 11)) + (24 * math.sin(math.radians(lerp(46, 360 * turns - 6, (k - 10) / (n - 11)) - 215)) if 12 < k < n - 3 else 0), x=far * (k - 10) / (n - 11), chest=(1, 4), head=(3, 6), wing=.45, mane=.5), 'line') for k in (*range(13, n - 3, 2), n - 1)], (n + 3, dict(yaw=360 * turns, x=far + 2, hip=(0, 2), chest=(2, 4), head=(2, 5)), 'out'), (n + 8, dict(yaw=360 * turns, x=far), 'both')]
     W_ = [(0, RESTW), (6, (14, 30, -22, 30, .95), 'both'), (11, (-10, -46, -4, 8, 1.15), 'into'), (n, (-8, -30, 0, 6, 1.24), 'line'), (n + 5, (0, 0, -8, 40, 1.1), 'out'), (n + 9, RESTW, 'both')]
     return film(me, T, B, W_, n + 9, Ev({n: lambda: setattr(T, 'flare', .1)}, every), lag=2., turning=True)

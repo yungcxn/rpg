@@ -2,6 +2,9 @@
 
 const trig = @import("engine:trig.zig");
 const layout = @import("engine:shader/layout.zig");
+const fixed = @import("engine:fixed.zig");
+const Ground = @import("../Ground.zig");
+const hand = @import("../hand.zig");
 const Sorted = @import("engine:Sorted.zig");
 const Game = @import("../../../../Game.zig");
 const view_mob = @import("../../../mob.zig");
@@ -53,6 +56,10 @@ pub fn add(sorted: *Sorted, game: *const Game, i: usize, sprite: layout.Sprite, 
     const layer = &her_room.layer;
     const stands: layout.Size = @bitCast(view_mob.sprite(game, i).size);
     pressed_body.lay(layer, game, sprite, stands, bend_of(game, i), key);
+    const from = sorted.n;
     nested_runs.put(layer, null, sorted, key);
+    const middle = fixed.float_of(game.mobs.middle(i)[0]);
+    const wet = Ground.Sea.at(game, .{ middle, key }).wet;
+    if (wet) hand.stand_on(sorted.items[from..sorted.n], key, .by_water);
     return true;
 }

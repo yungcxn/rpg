@@ -597,3 +597,26 @@ step 54
 golden pirate_change
 step 24
 golden pirate_change_armed
+# in the deep sea nothing of him is lost: his own water lies on it, a gun's ball is down in its hole
+step 60
+form human
+tp 432 856
+hold left
+step 2
+release
+step 60
+tap morph
+step 20
+golden pirate_sea_change
+step 80
+form pirate
+weapon captain
+level captain 3
+tp 432 856
+hold left
+step 2
+release
+step 60
+tap heavy
+step 60
+golden pirate_sea_hole

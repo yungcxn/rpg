@@ -11,6 +11,7 @@ const gun_crown = @import("../../../art/form/pirate/gun/crown.zig");
 const splash = @import("../../../art/form/pirate/anchor/splash.zig");
 const clods = @import("../../../art/form/pirate/anchor/clods.zig");
 const hole = @import("../../../art/form/pirate/anchor/hole.zig");
+const Hole = @import("../../../art/form/pirate/water/Hole.zig");
 
 const Strikes = @This();
 
@@ -43,11 +44,13 @@ pub const Kind = enum {
     cut,
     /// where an arm beat one into the ground: cracks, sods on edge
     crater,
+    /// what a ball punches into water, `size` 1 a gun's; `count`: which of its sounds
+    hole,
 
     pub fn is_of_earth(kind: Kind) bool {
         return switch (kind) {
             .coals, .scorch, .scratch, .crown, .shock, .slab, .thud, .cut, .crater => true,
-            .spit, .flake, .flare, .splash, .water => false,
+            .spit, .flake, .flare, .splash, .water, .hole => false,
         };
     }
 };
@@ -95,6 +98,10 @@ pub const Mark = struct {
         return !mark.live or tick >= mark.tick + mark.lasts() * frame_ticks;
     }
 
+    pub fn water_hole(mark: *const Mark) Hole {
+        return .{ .size = mark.size, .seed = @truncate(mark.seed) };
+    }
+
     /// as its drawing asks for it, `soles` px down the screen
     pub fn bed(mark: *const Mark, soles: f64) coals.Bed {
         return .{
@@ -120,6 +127,7 @@ pub const Mark = struct {
             .thud => 57,
             .water => 30,
             .cut, .crater => hole.life,
+            .hole => mark.water_hole().gone_at(),
         };
     }
 };

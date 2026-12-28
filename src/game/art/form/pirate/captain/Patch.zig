@@ -173,8 +173,19 @@ fn blades(patch: *const Patch, pen: anytype) void {
     }
 }
 
-/// small fires that jump up in it, and their sparks: they stand in the field, behind who is there
-pub fn flames(patch: *const Patch, pen: anytype) void {
+/// a hole in what it burns on, seen from above as the patch is
+pub const Gap = struct {
+    at: [2]f64,
+    wide: f64,
+
+    fn holds(gap: Gap, foot: [2]f64) bool {
+        return trig.hypot(foot[0] - gap.at[0], (foot[1] - gap.at[1]) / flat) < gap.wide;
+    }
+};
+
+/// small fires that jump up in it, none out of a gap, and their sparks: they stand in the field,
+/// behind who is there
+pub fn flames(patch: *const Patch, pen: anytype, gaps: []const Gap) void {
     if (patch.lit) for (0..3 + number.count_of(patch.radius * 0.2)) |i| {
         const own: i32 = @intCast(i);
         const jump: i32 = @intCast((patch.t + i * 5) / 9);
@@ -184,10 +195,14 @@ pub fn flames(patch: *const Patch, pen: anytype) void {
         const tall = 5 + cyborg_ink.float(patch.level) + 3 * number.noise(own, jump, 3);
         const high = tall * trig.sin(k * (std.math.pi / 10.0));
         if (high <= 2) continue;
-        tongue.draw(pen, .{
+        const foot: [2]f64 = .{
             patch.at[0] + trig.cos(turn) * far,
             patch.at[1] + trig.sin(turn) * far * 0.42,
-        }, .{
+        };
+        const stands = for (gaps) |gap| {
+            if (gap.holds(foot)) break false;
+        } else true;
+        if (stands) tongue.draw(pen, foot, .{
             .high = high,
             .wide = 1.7 + 0.2 * cyborg_ink.float(patch.level),
             .seed = own * 7,
@@ -221,10 +236,25 @@ test "patch: it lights, glides, grows, dies with the px compared with the picked
         patch.step(.{ 72, 64 }, .{ 143, 92 });
         try t.expect(patch.at[0] <= 143 and patch.at[1] <= 92);
         patch.draw(pen);
-        patch.flames(pen);
+        patch.flames(pen, &.{});
     }
     try t.expectEqual(@as(u64, 9500355669095936068), sum);
     const before = sum;
     patch.draw(pen);
     try t.expectEqual(before, sum);
+}
+
+test "patch: over a hole as wide as it no flame stands, beside one all do" {
+    const t = std.testing;
+    var patch: Patch = .init(.{ 100, 80 }, 3);
+    for (0..20) |_| patch.step(.{ 100, 80 }, .{ 100, 80 });
+    patch.embers = @splat(null);
+    var sums: [3]u64 = @splat(0);
+    const gaps = [3][]const Gap{
+        &.{}, &.{.{ .at = .{ 160, 80 }, .wide = 17 }}, &.{.{ .at = .{ 100, 80 }, .wide = 17 }},
+    };
+    for (&sums, gaps) |*sum, holes| patch.flames(PxSum{ .sum = sum }, holes);
+    try t.expect(sums[0] != 0);
+    try t.expectEqual(sums[0], sums[1]);
+    try t.expectEqual(0, sums[2]);
 }

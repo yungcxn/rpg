@@ -1,4 +1,5 @@
 # twister_arms.py: what makes the wind, on him: Clubs (a: horn at the wrists, carried high), Ruff (b), Gills (c), each 1 2 3, with the numbers of its pose. used by twister.py only
+import arena
 from arena import *
 from red import leaf, lay, mass, mix, poly
 from twister_air import *
@@ -39,9 +40,9 @@ class Beast(Dragon):
                     if q > 1 and soft(v * 11, q * 2 + born, 8) < .3: continue
                     F.setdefault((math.floor(sg * (X + (cx - X) / max(1, r) * q) + .5), math.floor(Y + (cy - Y) / max(1, r) * q + .5)), ('W' if v > .3 else 'y') if q == 0 else 'y' if q == 1 and v > .4 else 'b' if q < 3 else 'n')
         F and sc.put(Cell({(s.f * a, b): v for (a, b), v in F.items()}, True), s.x, s.y + 1, lift=s.m['lift'], shadow=False, z=s.z + 1)
-def _bent(o, m, me):                             # bend: the neck in an S, its middle back and down, its upper end over it
-    b = m.get('bend', 0)
-    if b and 'neck' in o: N = o['neck']; N[1] = (N[1][0] - 7 * b, N[1][1] + 1 * b, *N[1][2:]); N[2] = (N[2][0] - 1 * b, N[2][1] - 1 * b, *N[2][2:])
+def _bent(r, m, me):                             # bend: the neck in an S, its middle back and down, its upper end over it
+    b = m.get('bend', 0); N = r.neck
+    if b and len(N) > 2: N[1] = (N[1][0] - 5 * b, N[1][1] + 1 * b, *N[1][2:]); N[2] = (N[2][0] - 1 * b, N[2][1] - 1 * b, *N[2][2:])
 def _clubs(o, m, me):
     if 'root' not in o:                             # from the front and behind: both arms stand off him, wrist high
         g = lambda n: m.get(n, ORG[n]); A = g('sa') + 2 * me.alive * math.sin(me.c.t * .11); B = A + g("sd"); sh = o['sh']; o['wrist'] = add((sh[0], sh[1]), pol(A, g('sr'))); me.right_ = add((sh[0], sh[1]), pol(B, g('sr'))); me.wide = (A, B)
@@ -76,10 +77,11 @@ def clubs_front(px, q, p):
     for s in (-1, 1): a = me.wide[s > 0]; club(px, me, (p.wrist[0] * s if s < 0 else me.right_[0], p.wrist[1] if s < 0 else me.right_[1]), a if s > 0 else 180 - a, q.back, (s * .5, .87) if not q.back else (s * .87, -.5))
 RIB = (1.14, .8, 1.02, .7, 1.08, .86, 1.18, .74, .96, .82, 1.06)
 TORN = (.7, .48, .78, .6, .42, .74, .54, .78, .46, .66, .6)      # how far out the hide still holds between two ribs
+SHORT = .3                                          # the ribs under his throat are shorter than those over his neck: his foreleg stays in sight
 def shorn(o): return .62 + .38 * max(0, min(1, (o - .78) / .2))         # at rest the hide between two ribs is torn far down: points that stand apart, the day between them; wide open it holds
 def ring_(px, me, C, d, R, o, spin, tone, n, arc=(), hole=False, hot=False, seed=0):
     nx, ny = d[1], -d[0]
-    def pt(a, r): c, z = math.cos(a), math.sin(a); e = R * r; q = .62 * z * o - .62 * (1 - o) + .1 * o * r; w = c * o + (1 - o) * c * .3; return C[0] + nx * e * w + d[0] * e * q, C[1] + ny * e * w + d[1] * e * q
+    def pt(a, r): c, z = math.cos(a), math.sin(a); e = R * r * (1 - SHORT * max(0, -c)); q = .62 * z * o - .62 * (1 - o) + .1 * o * r; w = c * o + (1 - o) * c * .3; return C[0] + nx * e * w + d[0] * e * q, C[1] + ny * e * w + d[1] * e * q
     S = []
     for i in range(n): a = TAU * i / n + spin; b = TAU * (i + 1) / n + spin; S.append((math.sin((a + b) / 2), i, a, b))
     for z, i, a, b in sorted(S):
@@ -90,17 +92,20 @@ def ring_(px, me, C, d, R, o, spin, tone, n, arc=(), hole=False, hot=False, seed
                 for k in range(26): x, y = pt(lerp(a, b, (k % 13) / 13), .2 + .22 * (k > 12)); q = (math.floor(x + .5), math.floor(y + .5)); q in px and px.__setitem__(q, 'k')
         if hole and i % 3 != 1 and o > .5: x, y = pt(m, in_ * .72); x, y = math.floor(x), math.floor(y); [px.__setitem__(q, 'k') for q in ((x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)) if q in px]
         if hot and i not in arc:
-            for k in range(7): x, y = pt(lerp(a, b, k / 7), lerp(l, in_, 1 - abs(k / 3.5 - 1)) * .92); q = (math.floor(x + .5), math.floor(y + .5)); v = soft(k * 2 + i * 5, me.c.t * .3 * me.alive, seed); q in px and v > .3 and px.__setitem__(q, 's' if v > .55 else 'o')
+            for k in range(28 if z > -.6 else 0): x, y = pt(lerp(a, b, k / 28), lerp(l, in_, 1 - abs(k / 14 - 1)) * .92); q = (math.floor(x + .5), math.floor(y + .5)); v = soft(k * .4 + i * 5, me.c.t * .3 * me.alive, seed); q in px and v > .52 and px.__setitem__(q, 'y' if v > .7 else 'b')      # it smoulders along the torn edge, in runs
         for k in range(12, 28):                     # the rib: bent bone, seen on the outer half only, its point past the hide
             u = k / 26; x, y = pt(a + .22 * (u - .4) ** 2 * (1 if i % 2 else -1), l * 1.04 * u); q = (math.floor(x + .5), math.floor(y + .5)); px[q] = 'u' if z < -.25 or o < .4 or i % 3 == 1 and k < 22 else 's' if k > 14 else 'u'; k < 22 and px.__setitem__((q[0] - 1, q[1]), 'k'); o < .85 and 14 < k < 24 and z > -.25 and px.__setitem__((q[0] + 1, q[1]), 'u')
 def ruff_front(px, q, p):                       # a torn wheel of hide behind his face; from behind its dark side
     if q.side: return
-    me = q.me; lv = me.level; K_ = red.AGE[lv]; o = max(.3, min(1.1, me.m.get('ruff', .74))); C = (0, (p.head + 6) * K_[1]); R = (18, 20, 22)[lv - 1] * (.45 + .55 * o) * (.72 if q.back else 1); sp = me.m.get('spin', 0); n = 11
+    me = q.me; lv = me.level; K_ = red.AGE[lv]; o = max(.3, min(1.1, me.m.get('ruff', .74))); C = (0, p.head + 8); R = wheel(me) * .86 * (.45 + .55 * o) * (.72 if q.back else 1); sp = me.m.get('spin', 0); n = 11
     for turn, (R_, tone, off) in enumerate(((R, 'w', 0), (R * .66, 'k', .3)) if lv == 3 else ((R, 'w', 0),)):
         for i in range(n):
             if lv == 1 and i in (0, 3, 4, 7, 10): continue
             a, b = (TAU * (i + e) / n + off + sp * (1 - 2 * turn) for e in (0, 1)); l, l2 = (RIB[(j + 4 * turn) % n] * (1 if lv < 3 or not turn else .9) for j in (i, (i + 1) % n)); in_ = TORN[(i + turn) % n] * shorn(o); pt = lambda a, r: (C[0] + math.cos(a) * R_ * r, C[1] + math.sin(a) * R_ * r * .86); up = math.sin((a + b) / 2) < .1
             lay(px, poly([pt(a, .2), pt(a, l * .95), pt(lerp(a, b, .22), lerp(l, in_, .6)), pt(lerp(a, b, .5), in_), pt(lerp(a, b, .75), lerp(l2, in_, .7)), pt(b, l2 * .86), pt(b, .2)], 'k' if turn or q.back and i % 3 == 1 else 'w' if q.back else 'u' if up else 'w'))
+            for k in range(28 if lv == 3 and not turn else 0):
+                x, y = pt(lerp(a, b, k / 28), lerp(l, in_, 1 - abs(k / 14 - 1)) * .92); w = (math.floor(x + .5), math.floor(y + .5)); v = soft(k * .4 + i * 5, me.c.t * .3 * me.alive, 0)
+                if w in px and v > .52: px[w] = 'y' if v > .7 else 'b'
             for k in range(12, 24): x, y = pt(a + .2 * (k / 23 - .4) ** 2 * (1 if i % 2 else -1), l * 1.04 * k / 23); px[math.floor(x + .5), math.floor(y + .5)] = 'u' if q.back else 's' if k > 12 else 'u'
 def gills_front(px, q, p):                      # the lips stand off both flanks, seen edge on
     if q.side: return
@@ -110,16 +115,18 @@ def gills_front(px, q, p):                      # the lips stand off both flanks
             x, y = 9.5 + .6 * i, -4.5 - i * (5.2, 4.6, 4.8)[lv - 1]; l = (6, 8, 10)[lv - 1] + 3 * o - i; S = [(s * a * K_[0], b * K_[1]) for a, b in ((x - 1, y + 2), (x + l, y - 1.5), (x + l * .5, y - 2.6), (x - 1, y - 2.4))]; lay(px, poly(S, 'w' if q.back else 'u'))
             for e in range(int(l * .7)): X, Y = math.floor(s * (x + e) * K_[0] + .5), math.floor((y - .3 - e * .1) * K_[1] + .5); (X, Y) in px and px.__setitem__((X, Y), 'k' if lv < 3 else 'o' if e > 2 else 's')
 def rim(C, d, R, o, a, r):                      # a point of the open wheel, as ring_ lays it
-    c, z = math.cos(a), math.sin(a); e = R * r; q = .62 * z * o - .62 * (1 - o) + .1 * o * r; w = c * o + (1 - o) * c * .3; return C[0] + d[1] * e * w + d[0] * e * q, C[1] - d[0] * e * w + d[1] * e * q
+    c, z = math.cos(a), math.sin(a); e = R * r * (1 - SHORT * max(0, -c)); q = .62 * z * o - .62 * (1 - o) + .1 * o * r; w = c * o + (1 - o) * c * .3; return C[0] + d[1] * e * w + d[0] * e * q, C[1] - d[0] * e * w + d[1] * e * q
+UPRIGHT = {1: -.36, 2: -.58, 3: -.57}              # how his neck and head stand at rest, by his body's level: his ruff leans half as far as they do
+def wheel(me): return (19, 23, 26)[me.body - 1] * (.95, 1, 1.06)[me.level - 1]      # how far it stands: the size is the body's, what is torn in it the weapon's
 def _ruff(px, q, p):
     me = q.me; lv = me.level
     if not q.side: return
-    N = p.neck; h = p.head; c = N[-2]; b = N[0]; dx, dy = h[0] + 3 - b[0], h[1] + 5 - b[1]; d = math.hypot(dx, dy) or 1; d = (dx / d, dy / d * .5); C = (c[0] + .5, c[1] + 1); v = me.m.get('face', 0); d = (lerp(d[0], .97, v), lerp(d[1], -.06, v)); o = max(0, min(1.1, me.m.get('ruff', .12) + .05 * me.alive * math.sin(me.c.t * .13))); R = (20, 24, 27)[lv - 1]; C = add(C, d, -6 * o); C = (C[0], C[1] - (1, 4, 4)[lv - 1]); sp = me.m.get('spin', 0)
-    me.collar = (C[0], C[1], d, R * min(1, o)); me.brow = (h[0] * red.AGE[lv][0] + 3, h[1] * red.AGE[lv][1] + 5); me.rim = lambda a, r: rim(C, d, R, o, a, r); me.nape = (c[0], c[1] + 2, h[0] + 3, h[1] + 4)
+    N = p.neck; h = p.head; c = N[-1]; q_ = (h[0] + 8 - N[0][0], h[1] + 9 - N[0][1]); lean = math.atan2(q_[1], q_[0]) - UPRIGHT[q.lv]; d = (math.cos(lean * .5 - .14), math.sin(lean * .5 - .14)); C = (c[0] - 7, c[1] + 4); v = me.m.get('face', 0); d = (lerp(d[0], .97, v), lerp(d[1], -.06, v)); o = max(0, min(1.1, me.m.get('ruff', .12) + .05 * me.alive * math.sin(me.c.t * .13))); R = wheel(me); C = add(C, d, -6 * o); sp = me.m.get('spin', 0); S = arena.him.head.SEAT[q.lv]['mouth']
+    me.collar = (C[0], C[1], d, R * min(1, o)); me.brow = (h[0] + S[0] - 11, h[1] + 8); me.rim = lambda a, r: rim(C, d, R, o, a, r); a = -.12 + max(-1.9, min(.35, lean * .8)); me.nape = (h[0] + 6 - 10 * math.cos(a), h[1] + 9 - 10 * math.sin(a), h[0] + 6, h[1] + 9)
     if me.m.get('shut', 0) > .05: return
-    if lv == 1: ring_(px, me, C, d, R, o, .45 + sp, 'uww', 9, arc=(2, 4, 8))
-    if lv == 2: ring_(px, me, C, d, R, o, .3 + sp, 'uww', 9, (), True)
-    if lv == 3: ring_(px, me, add(C, d, -3), d, R, o, (.3 + sp), 'uww', 9, (), False, True); ring_(px, me, add(C, d, 3), d, R * .55, min(1.1, o * 1.15), -.5 - sp * 1.4, 'kkk', 7, (), False, True, 3)
+    if lv == 1: ring_(px, me, C, d, R, o, .1 + sp, 'uww', 9, arc=(2, 4, 8))
+    if lv == 2: ring_(px, me, C, d, R, o, .1 + sp, 'uww', 9, (), True)
+    if lv == 3: ring_(px, me, add(C, d, -3), d, R, o, .1 + sp, 'uww', 9, (), False, True); ring_(px, me, add(C, d, 3), d, R * .55, min(1.1, o * 1.15), -.5 - sp * 1.4, 'wwk', 7, (), False, True, 3)
 def _gills(px, q, p):
     """slits that gape behind the foreleg, one after the other: a dark mouth, behind it a lip of hide that stands off him past the belly"""
     me = q.me; lv = me.level; t = me.c.t

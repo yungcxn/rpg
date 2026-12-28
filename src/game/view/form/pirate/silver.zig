@@ -20,10 +20,13 @@ pub fn add(sorted: *Sorted, game: *const Game, cam: [2]f32) void {
         const at: [2]f64 = .{ @floatFromInt(drop.at[0]), @floatFromInt(drop.at[1]) };
         const key: f32 = @floatCast(at[1]);
         layer.begin(cam);
-        const shade = Ground.of(game, cam).shade(layer.lit_pen());
+        const ground: Ground = .of(game, cam);
+        layer.floats = ground.has_water;
+        const shade = ground.shade(layer.lit_pen());
         art_form_pirate_silver.ground(drop.piece, layer.lit_pen(), shade, at, drop.frame());
         layer.put(sorted, key - under_all);
         layer.begin(cam);
+        layer.floats = ground.has_water;
         art_form_pirate_silver.stands(drop.piece, layer.lit_pen(), at, drop.frame());
         layer.put(sorted, key);
     }

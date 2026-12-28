@@ -2,10 +2,8 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
-const layout = @import("engine:shader/layout.zig");
 const trig = @import("engine:trig.zig");
 const Sorted = @import("engine:Sorted.zig");
-const cell = @import("engine:sheet/cell.zig");
 const Game = @import("../../../../Game.zig");
 const GameView = @import("../../../../View.zig");
 const Player = @import("../../../../Player.zig");
@@ -137,6 +135,7 @@ fn trembles(seen: *const Sighting) f64 {
 
 pub fn begin(seen: *const Sighting) RowPen {
     seen.layer.begin(seen.cam);
+    seen.layer.floats = seen.ground_seen.has_water;
     return .{ .layer = seen.layer };
 }
 
@@ -162,7 +161,8 @@ pub fn begin_on_chain(seen: *const Sighting) RowPen {
 pub fn dips(seen: *const Sighting) f32 {
     const player = &seen.game.player;
     const dashes = player_form_pirate_under.skim_frame(player) != null;
-    return if (dashes) 0 else seen.game.under.held_dips(player);
+    const sea: Ground.Sea = .at(seen.game, seen.feet);
+    return if (dashes) 0 else @max(0, seen.game.under.held_dips(player) - sea.dip);
 }
 
 // px in to him for each px it is under
@@ -184,6 +184,7 @@ fn lying(own: *const Whereabouts) ?Turn {
 /// a clean layer for what is kept in the field's own px
 pub fn begin_on_field(seen: *const Sighting) RowPen {
     hand.begin_off(seen.layer, seen.cam, .{ 0, InHands.soles_px });
+    seen.layer.floats = seen.ground_seen.has_water;
     return .{ .layer = seen.layer };
 }
 
@@ -195,14 +196,8 @@ pub fn put(seen: *const Sighting, key: f64) void {
 pub fn put_over(seen: *const Sighting, key: f64, line: f64) void {
     const from = seen.sorted.n;
     seen.put(key);
-    const drawn = seen.sorted.items[from..seen.sorted.n];
-    // a sprite is lit from 32 px under it at most: what reaches higher is lit as one all the same
-    var lit = line;
-    for (drawn) |*item| lit = @min(lit, @as(f64, item.s.y) + layout.tile_px + 32);
-    for (drawn) |*item| {
-        const over = @as(f64, item.s.y) + layout.tile_px - lit;
-        item.s = cell.feet_up(item.s, @intFromFloat(std.math.clamp(over, -32, 31)));
-    }
+    const where: hand.Where = if (seen.ground_seen.has_water) .by_water else .on_land;
+    hand.stand_on(seen.sorted.items[from..seen.sorted.n], line, where);
 }
 
 /// where on the screen's ground a place of the field is: he stands `soles_px` under it

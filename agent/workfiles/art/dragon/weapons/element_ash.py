@@ -1,4 +1,4 @@
-# element_ash.py: b2, ash: thick soft rolls of black and grey violet that turn over each other, embers going out in them; it sinks and lies as a grey film on grass and foes. used by element.py
+# element_ash.py: b2, ash: thick soft rolls of black and grey violet that turn over each other, blue embers going out in them; it sinks and lies as a grey film on grass and foes. used by element.py
 from element_kit import *
 from element_water import Water
 class Ash(Water):
@@ -20,7 +20,7 @@ class Ash(Water):
             f, d = fold[j, i], body[j, i]; c = 'n' if f > .6 - .16 * max(-.6, min(1, e[j, i])) or d < .4 and e[j, i] > 0 else 'k'
             if c == 'n' and lift[j, i] > .085 and d > .4: c = 'w'
             g = hot[j, i] + .05 * (s.L - 1) - 4 * abs(f - .45)
-            if d > .62 and g > .68 and sag < .5: c = 's' if g > .88 else 'o' if g > .78 else 'r'
+            if d > .62 and g > .68 and sag < .5: c = 'W' if g > .88 else 'y' if g > .78 else 'b'
             F[q] = c
             if near[j, i] > .5: N[q] = c
         return N, F
@@ -32,7 +32,7 @@ class Ash(Water):
         for j, i in zip(*np.nonzero(top > .4)):
             if rough[j, i] < max(thin * 1.1, .62 * rear[j, i]): continue
             v = l[j, i]; seam = i and j + 1 < len(own) and own[j + 1, i] >= 0 and own[j + 1, i] != own[j, i]; q = int(X[j, i]), -int(Y[j, i]); D[q] = 'k' if seam else 'n' if v > -.02 else 'w' if v > -.1 and rough[j, i] > .6 else 'k'
-            if seam and thin < .5 and noise2(int(X[j, i] - x), int(turn * 2), seed) > .62: D[q] = 'o' if noise2(int(X[j, i] - x), int(turn * 2), seed) > .84 else 'r'
+            if seam and thin < .5 and noise2(int(X[j, i] - x), int(turn * 2), seed) > .62: D[q] = 'y' if noise2(int(X[j, i] - x), int(turn * 2), seed) > .84 else 'b'
         for e in range(6):                          # torn off its back and its top and blown behind it, each on its own line
             y = up + r * (1.25 - .34 * e) + math.sin(turn + e); m = fl(r * (.7 + 1.5 * noise2(e, seed, int(turn / 2)))); o = r * (.2 + .25 * e + .6 * noise2(e, seed, 7))
             for i in range(m):
@@ -41,7 +41,7 @@ class Ash(Water):
         for u, y in D: E[y] = max(E.get(y, -999), u)
         for y, u in E.items() if thin < .55 else ():   # what still glows, scattered down the whole edge that goes ahead
             g = noise2(y - fl(-up), int(turn * 1.5), seed)
-            if g > .34 and u > x + r * .3: D[u, y] = 's' if g > .72 else 'o' if g > .5 else 'r'; D[u - 1, y] = 'o' if g > .8 else 'r' if g > .5 else D.get((u - 1, y), 'k')
+            if g > .34 and u > x + r * .3: D[u, y] = 'W' if g > .72 else 'y' if g > .5 else 'b'; D[u - 1, y] = 'y' if g > .8 else 'b' if g > .5 else D.get((u - 1, y), 'k')
         G.update({q: c for q, c in D.items() if -q[1] < up - r * .15})
     def throws(s, w, sc, t):                    # let go: roll after roll comes off the ruff over his head and under it, by turns, and runs out low over the grass, which is seen between them
         if not hasattr(w, 'rolls'): w.rolls = []; w.born = s.n
@@ -68,10 +68,10 @@ class Ash(Water):
     def gust(s, P, L, wide, t, m, g):           # a thick breath: it swells at its front and rolls over, its tail thins to rags
         n = len(L); heap(P, [(L[i][0], L[i][1], (1.1 + wide * (.42 + .17 * s.L) * (i / n) ** 1.3) * (1.25 if i // 4 % 2 else .75), t * .3 + i) for i in range(2, n, 4)], t, m + 3, 'knw', .62 + .03 * g, 1, max(0, g - 4) * .04)
         for q in range(2 + s.L): o = (q - 1.5) * wide * .5; rags(P, [(x, y + o + 1.5 * math.sin(i * .25 + q * 2)) for i, (x, y) in enumerate(L)][q * 3:n - 4 * (q % 2)], 2., t, m * 5 + q, 'nkw', .45)
-        for i in range(n // 3 + m, n, 11): x, y = L[i]; (fl(x), fl(y)) in P and P.update({(fl(x), fl(y)): 'o', (fl(x) + 1, fl(y)): 'r', (fl(x) - 1, fl(y) + 1): 'r'})
+        for i in range(n // 3 + m, n, 11): x, y = L[i]; (fl(x), fl(y)) in P and P.update({(fl(x), fl(y)): 'y', (fl(x) + 1, fl(y)): 'b', (fl(x) - 1, fl(y) + 1): 'b'})
     def licks(s, D, P, t, tall, lean=0.):       # round the shut ribs: ash wells out between them and goes up in shreds, an ember in it
         for m, (x, y) in enumerate(P):
-            u = (t * .09 + m * .37) % 1; heap(D, [(x + 2 * math.sin(m + t * .2), y - tall * u * .7, 2.2 + 2.6 * u, t * .3 + m), (x, y, 2.6, m + t * .2)], t, m + 9, 'knw', .5, 1, max(0, u - .5) * .8); D[fl(x), fl(y - 1)] = 'o' if (t + m * 5) % 16 < 8 else 'r'
+            u = (t * .09 + m * .37) % 1; heap(D, [(x + 2 * math.sin(m + t * .2), y - tall * u * .7, 2.2 + 2.6 * u, t * .3 + m), (x, y, 2.6, m + t * .2)], t, m + 9, 'knw', .5, 1, max(0, u - .5) * .8); D[fl(x), fl(y - 1)] = 'y' if (t + m * 5) % 16 < 8 else 'b'
     def drop(s, x, y, up, vx, vu, life=60):     # a flake: it swings down, slow
         f = s.rnd(0, 6); c = s.r.choice('nnkw'); p = s.add(x, y, up, vx * .6, 0, min(vu, .8) * .5, .05, 40, lambda p: {(fl(1.6 * math.sin(p.t * .3 + f)), 0): c, (fl(1.6 * math.sin(p.t * .3 + f)) + 1, (p.t // 5) % 2): c}); p.drag = .94
     def sinks(s, w):                            # it lets go: the rolls sag, flatten and run out along the ground, the rest comes down as flakes
@@ -87,7 +87,7 @@ class Ash(Water):
                 if v > .3 + .55 * m + (0 if pool else .15): px[a, b] = 'n' if v > .62 else 'w' if v > .5 else 'g'
         s.print_(x, y, px, life, 14)
     CORD = 'nnkw'
-    def gob(s, i, t): D = {}; s.roll(D, 0, 0, (2.7, 1.9, 2.3)[i % 3], t * .15, i % 7); D[0, 0] = 'o' if (t // 6 + i) % 4 == 0 else 'r' if (t // 6 + i) % 4 == 1 else 'k'; return D
+    def gob(s, i, t): D = {}; s.roll(D, 0, 0, (2.7, 1.9, 2.3)[i % 3], t * .15, i % 7); D[0, 0] = 'y' if (t // 6 + i) % 4 == 0 else 'b' if (t // 6 + i) % 4 == 1 else 'k'; return D
     def sign(s, f, n):                          # stack, dusted: it lies on his back, thicker with each
         D = {}
         for x in range(-7, 8):

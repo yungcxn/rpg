@@ -633,6 +633,7 @@ const worded = .{
     @import("recipe/form/pirate/ship.zig"),
     @import("recipe/form/pirate/captain.zig"),
     @import("recipe/form/pirate/himself.zig"),
+    @import("recipe/form/pirate/sea_hole.zig"),
 };
 
 /// every sound: the kept ones, then each arm's and each flesh mob's own, the worded ones last
@@ -750,6 +751,7 @@ test {
     _ = @import("recipe/form/pirate/captain.zig");
     _ = @import("recipe/form/pirate/cutlass.zig");
     _ = @import("recipe/form/pirate/himself.zig");
+    _ = @import("recipe/form/pirate/sea_hole.zig");
     _ = @import("recipe/form/pirate/ship.zig");
 }
 

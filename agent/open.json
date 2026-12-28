@@ -382,6 +382,212 @@
       ]
     },
     {
+      "id": "weapon-remaster",
+      "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
+      "topic": "weapons",
+      "state": "running",
+      "at": "2026-12-24 14:48",
+      "after": [],
+      "notes": [
+        "the user 12-24: keep names, themes, if possible mechanics; often the light is boring",
+        "several sets of level ideas a weapon to pick from; sounds on point; more particles",
+        "resumed by the user 12-25: mind all that is planned and picked too; creative; agents"
+      ],
+      "begun": "2026-12-24 14:48",
+      "subs": [
+        {
+          "id": "weapon-critics",
+          "title": "weapons: critics walk all twelve in play: what is worth a change, what stays",
+          "state": "done",
+          "notes": [
+            "light attacks first, particles, sounds",
+            "scratch/weapons/shoot.py shoots every move at 3 levels; no verdict made yet"
+          ]
+        },
+        {
+          "id": "weapon-ideas",
+          "title": "weapons: rival ideas from three fresh heads, cut to three sets a weapon in the plan",
+          "state": "done",
+          "notes": [
+            "plans/weapons.txt: the ground, the rules, the critics, the session's first thoughts",
+            "playbooks/ideas.txt; first Dreck, Bridgebreaker, Moon Sword, Hedgecutter (weakest)"
+          ]
+        },
+        {
+          "id": "weapon-remaster-page",
+          "title": "weapons: page: three sets each for the four weakest weapons, moving, with sound",
+          "state": "done",
+          "notes": [
+            "answered 12-25: Hedgecutter a, Moon Sword c, Bridgebreaker a and b fused, Dreck b changed",
+            "the picks: kb/design/weapons.txt, his words: taste/weapons.txt"
+          ]
+        },
+        {
+          "id": "weapon-page-two",
+          "title": "weapons: page: the three changed weapons and three sets each for the other eight",
+          "state": "done",
+          "notes": [
+            "answered 12-26, all 11; four points asked back; picks and changes: kb/design/weapons.txt",
+            "faults left a set: sound/sketch/<weapon>/notes.txt, mended for the picked set only",
+            "Dreck: the heavy rips guts or cables out, three ways to move, no new mob frames"
+          ]
+        },
+        {
+          "id": "weapon-page-three",
+          "title": "weapons: page: what the picks still leave open: Shears, Boulderhead, Fallow and two more",
+          "state": "done",
+          "notes": [
+            "answered 12-26: Shears look b, held c, steel; Boulderhead look b, held as shown;",
+            "Reach, Fallow, Well Chain as shown; no rule for the ogre's club or arm (the user);",
+            "read back point by point, 5C was a typo for yes; kb/design/weapons.txt"
+          ]
+        },
+        {
+          "id": "weapon-faults",
+          "title": "weapons: Glowy's throw has the Hedgecutter's smear, Reach's rake hits before it is there",
+          "state": "ready",
+          "notes": [
+            "traced 12-25. Glowy: smear lines of glowy_throw_*.txt name no style: add style glowy, 6",
+            "Reach.zig blade(): a thin slice, hits a quarter early: strike the drawn quarter instead",
+            "Kittygun: prey sought 64 px from his feet, leap 64 from the hand: rake what it lands on"
+          ]
+        },
+        {
+          "id": "weapon-two-sizes-game",
+          "title": "weapons: skeleton, cobra and banger are light, the crab for every weapon: one rule read",
+          "state": "done",
+          "notes": [
+            "in main since 12-27 03:49, no full gate yet; the list: kb/design/combat.txt two sizes",
+            "that merge lost the walk fix: put scratch/weapons/two/test/walk/player.zig into main",
+            "then gate, shot (one held, one thrown), save point; keep main's test_saber.zig:221 (lint)"
+          ]
+        },
+        {
+          "id": "weapon-two-sizes",
+          "title": "weapons: a foe is big and heavy or it is not: one rule for every weapon, each mob sorted",
+          "state": "done",
+          "notes": [
+            "the user 12-27, kb/design/combat.txt: two sizes, no middle; 22 mobs are heft big now",
+            "page: 1 not big (new: skeleton cobra cursed headless banger), 2 big (16); names or letters",
+            "the crab: small by foe.light, big where heft is read (Reach, wolf's arms): make it one"
+          ]
+        },
+        {
+          "id": "weapon-game-base",
+          "title": "weapons: carried in the hand between blows, in every facing; a third light that ends it",
+          "state": "running",
+          "notes": [
+            "in main 12-27 for Hedgecutter, Bridgebreaker and Moon Sword, every facing",
+            "the other nine: each carry comes with its weapon; plans/weapons.txt IN GAME"
+          ]
+        },
+        {
+          "id": "weapon-hedgecutter-game",
+          "title": "weapons: Hedgecutter in game: The Whet, a dull edge sticks, a bright one goes through",
+          "state": "done",
+          "notes": [
+            "in the copy 12-26: rules, blade, marks, stone, sounds, four sides filmed; not in main",
+            "12-27: green in scratch/weapons/ship on zombie's main; left: merge, gate; sounds unheard",
+            "picks/weapon-hedgecutter-*; plans/weapons.txt IN GAME says what is where"
+          ]
+        },
+        {
+          "id": "weapon-bridgebreaker-game",
+          "title": "weapons: Bridgebreaker in game: Swing, Swing, Fall, then the heavy End Over End",
+          "state": "done",
+          "notes": [
+            "in the copy 12-26: beam, moves, hits, ground, every facing, filmed; not in main",
+            "12-27: green in the ship copy, goldens looked at; left: merge and gate",
+            "picks/weapon-bridgebreaker-*; no blocking; the beam bends by its own weight"
+          ]
+        },
+        {
+          "id": "weapon-moon-game",
+          "title": "weapons: Moon Sword in game: Ebb and Flood, the flood slows, The Frost under the heavy",
+          "state": "done",
+          "notes": [
+            "begun 12-26 in scratch/weapons/tree_moon: the stone by rule, px for px the pick",
+            "12-27: whole and green in the ship copy, every move filmed; left: merge and gate",
+            "picks/weapon-moon-*; slow 0, 1, 2 stacks by level; no thin singing sound"
+          ]
+        },
+        {
+          "id": "weapon-dreck-game",
+          "title": "weapons: Dreck in game: Wiped On You, the heavy hauls guts or cables Over The Shoulder",
+          "state": "running",
+          "notes": [
+            "picks/weapon-dreck-*; the haul only with a foe in short range, no new mob frames",
+            "copy pair scratch/weapons/dreck_game, dreck_game_base (of 8de0526f)",
+            "in the copy: knife, lights, streak, filth in the air and on the ground; next the haul"
+          ]
+        },
+        {
+          "id": "weapon-glowy-game",
+          "title": "weapons: Glowy in game: Out of the Hand, each catch hotter; its throw's own smear",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-glowy-*; out it stops at the first foe, home it strikes each"
+          ]
+        },
+        {
+          "id": "weapon-ebur-game",
+          "title": "weapons: Ebur in game: High and Low, the second light falls into the fan",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-ebur-*; 1, 2, 3 arrows; bow, draw, fan, heavy, charge stay"
+          ]
+        },
+        {
+          "id": "weapon-kittygun-game",
+          "title": "weapons: Kittygun in game: Too Close, and the flash throws the plain cat's shadow",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-kittygun-*; the shadow hurts nobody, the same cat at every level"
+          ]
+        },
+        {
+          "id": "weapon-shears-game",
+          "title": "weapons: Shears in game: Open, Shut, the new look, It Falls When I Shut Them",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-shears-*; steel sliding as it opens; no rule for the ogre"
+          ]
+        },
+        {
+          "id": "weapon-boulderhead-game",
+          "title": "weapons: Boulderhead in game: The Field Gives Stones, the new look, The Field Flies",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-boulderhead-*; boulders in place of rock spikes, cracks stay"
+          ]
+        },
+        {
+          "id": "weapon-reach-game",
+          "title": "weapons: Shepherd's Reach in game: The Flock, the held heavy bare till its last hit",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-reach-*; nobody hit, nobody comes"
+          ]
+        },
+        {
+          "id": "weapon-fallow-game",
+          "title": "weapons: Fallow in game: Walks Backward, The Swathe on one tap, the round that falls",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-fallow-*; no thorns at 3: teasel heads; the dash leaves the heavy"
+          ]
+        },
+        {
+          "id": "weapon-wellchain-game",
+          "title": "weapons: Well Chain in game: What Lies in the Well, eighteen big things, twelve small",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-wellchain-*; never the same twice in a row"
+          ]
+        }
+      ]
+    },
+    {
       "id": "alien-form",
       "title": "alien form: seven bodies, a weapon each, all shown on one page",
       "topic": "forms",
@@ -936,8 +1142,8 @@
           "title": "dragon: every weapon on the picked body, red fire turned blue, his four mends",
           "state": "running",
           "notes": [
-            "weapons/him.py: the wyvern under all; 6 of 14: head black thunder frost storm dust (12-28)",
-            "mends left: one swell, small ones under lights; the claw plays shown before they are built",
+            "weapons/him.py: the wyvern under all; 10 of 14 done, the flight the last (12-28)",
+            "left: runs-out (plays, not finished); then the claw plays, shown to the user first",
             "a ground without its roll does not compile; under the ground stamina drains"
           ]
         },
@@ -1098,7 +1304,7 @@
           "title": "fighter: page: all weapons reconciled, old styles and new ideas, a b c each",
           "state": "running",
           "notes": [
-            "waves of three with agents; wave 1: shapes and mend done, two strangers; clips are drawn",
+            "waves of three; wave 1 mended; wave 2 (pair arm kept): shapes mended, clips next",
             "a chapter: look 1 2 3, then a b c each a rule clip and a whole fight at level 3",
             "never ask which to show: he wants to see all ideas that are worth it"
           ]
@@ -2077,7 +2283,7 @@
         {
           "id": "pirate-splash-game",
           "title": "pirate: a ball that falls on water punches a hole in it, with its sound",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the user did not get the step: the session takes b, shown in game afterwards",
             "in scratch/pirate/self/tree: wired, heard, tests green; deep water hid it (Layer.floats)",
@@ -2087,7 +2293,7 @@
         {
           "id": "pirate-weapons-at-sea",
           "title": "pirate: standing in deep water his pole, balls and blows lose their rows: dip hides them",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "water.zig dip_of: each 1 px row of fight/Layer.zig is a sprite of its own and sinks whole",
             "all arms drawn by Layer have it: a pole's foot under water, the rest over it"
@@ -2118,212 +2324,6 @@
             "no passive for now (the user 12-27); the levels in every strip and attack are left",
             "after the body is picked and the form's weapons are in game",
             "no body level: his weapons level freely, two nodes each (kb/design/forms.txt)"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "weapon-remaster",
-      "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
-      "topic": "weapons",
-      "state": "running",
-      "at": "2026-12-24 14:48",
-      "after": [],
-      "notes": [
-        "the user 12-24: keep names, themes, if possible mechanics; often the light is boring",
-        "several sets of level ideas a weapon to pick from; sounds on point; more particles",
-        "resumed by the user 12-25: mind all that is planned and picked too; creative; agents"
-      ],
-      "begun": "2026-12-24 14:48",
-      "subs": [
-        {
-          "id": "weapon-critics",
-          "title": "weapons: critics walk all twelve in play: what is worth a change, what stays",
-          "state": "done",
-          "notes": [
-            "light attacks first, particles, sounds",
-            "scratch/weapons/shoot.py shoots every move at 3 levels; no verdict made yet"
-          ]
-        },
-        {
-          "id": "weapon-ideas",
-          "title": "weapons: rival ideas from three fresh heads, cut to three sets a weapon in the plan",
-          "state": "done",
-          "notes": [
-            "plans/weapons.txt: the ground, the rules, the critics, the session's first thoughts",
-            "playbooks/ideas.txt; first Dreck, Bridgebreaker, Moon Sword, Hedgecutter (weakest)"
-          ]
-        },
-        {
-          "id": "weapon-remaster-page",
-          "title": "weapons: page: three sets each for the four weakest weapons, moving, with sound",
-          "state": "done",
-          "notes": [
-            "answered 12-25: Hedgecutter a, Moon Sword c, Bridgebreaker a and b fused, Dreck b changed",
-            "the picks: kb/design/weapons.txt, his words: taste/weapons.txt"
-          ]
-        },
-        {
-          "id": "weapon-page-two",
-          "title": "weapons: page: the three changed weapons and three sets each for the other eight",
-          "state": "done",
-          "notes": [
-            "answered 12-26, all 11; four points asked back; picks and changes: kb/design/weapons.txt",
-            "faults left a set: sound/sketch/<weapon>/notes.txt, mended for the picked set only",
-            "Dreck: the heavy rips guts or cables out, three ways to move, no new mob frames"
-          ]
-        },
-        {
-          "id": "weapon-page-three",
-          "title": "weapons: page: what the picks still leave open: Shears, Boulderhead, Fallow and two more",
-          "state": "done",
-          "notes": [
-            "answered 12-26: Shears look b, held c, steel; Boulderhead look b, held as shown;",
-            "Reach, Fallow, Well Chain as shown; no rule for the ogre's club or arm (the user);",
-            "read back point by point, 5C was a typo for yes; kb/design/weapons.txt"
-          ]
-        },
-        {
-          "id": "weapon-faults",
-          "title": "weapons: Glowy's throw has the Hedgecutter's smear, Reach's rake hits before it is there",
-          "state": "ready",
-          "notes": [
-            "traced 12-25. Glowy: smear lines of glowy_throw_*.txt name no style: add style glowy, 6",
-            "Reach.zig blade(): a thin slice, hits a quarter early: strike the drawn quarter instead",
-            "Kittygun: prey sought 64 px from his feet, leap 64 from the hand: rake what it lands on"
-          ]
-        },
-        {
-          "id": "weapon-two-sizes-game",
-          "title": "weapons: skeleton, cobra and banger are light, the crab for every weapon: one rule read",
-          "state": "done",
-          "notes": [
-            "in main since 12-27 03:49, no full gate yet; the list: kb/design/combat.txt two sizes",
-            "that merge lost the walk fix: put scratch/weapons/two/test/walk/player.zig into main",
-            "then gate, shot (one held, one thrown), save point; keep main's test_saber.zig:221 (lint)"
-          ]
-        },
-        {
-          "id": "weapon-two-sizes",
-          "title": "weapons: a foe is big and heavy or it is not: one rule for every weapon, each mob sorted",
-          "state": "done",
-          "notes": [
-            "the user 12-27, kb/design/combat.txt: two sizes, no middle; 22 mobs are heft big now",
-            "page: 1 not big (new: skeleton cobra cursed headless banger), 2 big (16); names or letters",
-            "the crab: small by foe.light, big where heft is read (Reach, wolf's arms): make it one"
-          ]
-        },
-        {
-          "id": "weapon-game-base",
-          "title": "weapons: carried in the hand between blows, in every facing; a third light that ends it",
-          "state": "running",
-          "notes": [
-            "in main 12-27 for Hedgecutter, Bridgebreaker and Moon Sword, every facing",
-            "the other nine: each carry comes with its weapon; plans/weapons.txt IN GAME"
-          ]
-        },
-        {
-          "id": "weapon-hedgecutter-game",
-          "title": "weapons: Hedgecutter in game: The Whet, a dull edge sticks, a bright one goes through",
-          "state": "done",
-          "notes": [
-            "in the copy 12-26: rules, blade, marks, stone, sounds, four sides filmed; not in main",
-            "12-27: green in scratch/weapons/ship on zombie's main; left: merge, gate; sounds unheard",
-            "picks/weapon-hedgecutter-*; plans/weapons.txt IN GAME says what is where"
-          ]
-        },
-        {
-          "id": "weapon-bridgebreaker-game",
-          "title": "weapons: Bridgebreaker in game: Swing, Swing, Fall, then the heavy End Over End",
-          "state": "done",
-          "notes": [
-            "in the copy 12-26: beam, moves, hits, ground, every facing, filmed; not in main",
-            "12-27: green in the ship copy, goldens looked at; left: merge and gate",
-            "picks/weapon-bridgebreaker-*; no blocking; the beam bends by its own weight"
-          ]
-        },
-        {
-          "id": "weapon-moon-game",
-          "title": "weapons: Moon Sword in game: Ebb and Flood, the flood slows, The Frost under the heavy",
-          "state": "done",
-          "notes": [
-            "begun 12-26 in scratch/weapons/tree_moon: the stone by rule, px for px the pick",
-            "12-27: whole and green in the ship copy, every move filmed; left: merge and gate",
-            "picks/weapon-moon-*; slow 0, 1, 2 stacks by level; no thin singing sound"
-          ]
-        },
-        {
-          "id": "weapon-dreck-game",
-          "title": "weapons: Dreck in game: Wiped On You, the heavy hauls guts or cables Over The Shoulder",
-          "state": "running",
-          "notes": [
-            "picks/weapon-dreck-*; the haul only with a foe in short range, no new mob frames",
-            "copy pair scratch/weapons/dreck_game, dreck_game_base (of 8de0526f)",
-            "in the copy: knife, lights, streak, filth in the air and on the ground; next the haul"
-          ]
-        },
-        {
-          "id": "weapon-glowy-game",
-          "title": "weapons: Glowy in game: Out of the Hand, each catch hotter; its throw's own smear",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-glowy-*; out it stops at the first foe, home it strikes each"
-          ]
-        },
-        {
-          "id": "weapon-ebur-game",
-          "title": "weapons: Ebur in game: High and Low, the second light falls into the fan",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-ebur-*; 1, 2, 3 arrows; bow, draw, fan, heavy, charge stay"
-          ]
-        },
-        {
-          "id": "weapon-kittygun-game",
-          "title": "weapons: Kittygun in game: Too Close, and the flash throws the plain cat's shadow",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-kittygun-*; the shadow hurts nobody, the same cat at every level"
-          ]
-        },
-        {
-          "id": "weapon-shears-game",
-          "title": "weapons: Shears in game: Open, Shut, the new look, It Falls When I Shut Them",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-shears-*; steel sliding as it opens; no rule for the ogre"
-          ]
-        },
-        {
-          "id": "weapon-boulderhead-game",
-          "title": "weapons: Boulderhead in game: The Field Gives Stones, the new look, The Field Flies",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-boulderhead-*; boulders in place of rock spikes, cracks stay"
-          ]
-        },
-        {
-          "id": "weapon-reach-game",
-          "title": "weapons: Shepherd's Reach in game: The Flock, the held heavy bare till its last hit",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-reach-*; nobody hit, nobody comes"
-          ]
-        },
-        {
-          "id": "weapon-fallow-game",
-          "title": "weapons: Fallow in game: Walks Backward, The Swathe on one tap, the round that falls",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-fallow-*; no thorns at 3: teasel heads; the dash leaves the heavy"
-          ]
-        },
-        {
-          "id": "weapon-wellchain-game",
-          "title": "weapons: Well Chain in game: What Lies in the Well, eighteen big things, twelve small",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-wellchain-*; never the same twice in a row"
           ]
         }
       ]
@@ -2670,7 +2670,8 @@
       "after": [],
       "notes": [
         "decided 2026-12-04 plans/ui.txt",
-        "strips for human, wolf, cyborg, vampire"
+        "strips for human, wolf, cyborg, vampire",
+        "Layer.zig fx of other forms: rows lost over 8 px of water, not filmed (pirate hand.zig)"
       ],
       "est": 240
     },
@@ -2728,211 +2729,54 @@
       ]
     },
     {
-      "id": "spider-form",
-      "title": "real spider form: many legs, brainstormed by previews",
-      "topic": "forms",
+      "id": "preview-tooling",
+      "title": "previews out of the game, worktrees instead of the code seat",
+      "topic": "tools",
       "state": "ready",
-      "at": "2026-12-22 20:15",
-      "after": [
-        "alien-form"
-      ],
-      "notes": [
-        "the user 2026-12-19: a real spider morph; many previews, fully distinct idea trees",
-        "a real spider, not a human with spider parts; eight legs at sprite size: first test",
-        "plans/form-spider.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
-      ],
-      "est": 600,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "spider-body-sides",
-          "title": "spider: the picked body from the left and from behind, three levels",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "spider-bodies-page",
-          "title": "spider: review page 3: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: Hunter: Low, with many gimmicks; Thorn and Cave not named, still open",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r6_spider*/; my pick: c,h,r5b,r5g"
-          ]
-        },
-        {
-          "id": "spider-leg-test",
-          "title": "spider: test first: eight legs at 28 px, still and walking, beside the crab",
-          "state": "ready",
-          "notes": [
-            "before spider-trees; three leg drawings, at 1x on grass"
-          ]
-        },
-        {
-          "id": "spider-thread-test",
-          "title": "spider: test first: a one px thread on grass, day, night, fog, slack, taut",
-          "state": "ready",
-          "notes": [
-            "before spider-trees; with ink shadow, with dew"
-          ]
-        },
-        {
-          "id": "spider-trees",
-          "title": "spider: 4+ fully distinct idea trees as preview pages (body, legs, moves)",
-          "state": "idea",
-          "notes": [
-            "after the body is picked: state and key moves of the pick"
-          ]
-        },
-        {
-          "id": "spider-body",
-          "title": "spider: the picked body: eight way walk, stab, belly in its six girths",
-          "state": "idea",
-          "notes": [
-            "no turn for a side step"
-          ]
-        },
-        {
-          "id": "spider-lines",
-          "title": "spider: lines laid by walking, ends on things and foes, the filled web",
-          "state": "idea",
-          "notes": [
-            "fixed cap, a stated rule at the sixth line; mobs caught by the drawn line only",
-            "the cyborg's circuit (cyborg-circuit) closes a triangle too: keep one"
-          ]
-        },
-        {
-          "id": "spider-pluck",
-          "title": "spider: pluck, lure, gather, wrap and drink; every line its own note",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "spider-net",
-          "title": "spider: the net as found weapon; the dash along a line and past its end",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "spider-morph",
-          "title": "spider: the change in and back, steps, gap gate, fire on silk, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "spider-levels-fit",
-          "title": "spider: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game",
-            "six pairs, no weapon above his body: the level rule, kb/design/forms.txt"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "king-form",
-      "title": "king form, Prodigee: a king of light and his shadow, two bodies",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-28 00:20",
+      "at": "2026-12-28 00:44",
       "after": [
         "cyborg-form",
         "alien-form",
         "dragon-form",
         "fighter-form",
+        "zombie-form",
         "pirate-form",
-        "zombie-form"
+        "weapon-remaster"
       ],
       "notes": [
-        "the user 12-28, his text whole: plans/form-king.txt; built on the player as the pirate is",
-        "crown a little too big, a level more beautiful, then it glows; a long cape",
-        "ring in the palace: later; the horse form's assets are kept for his ride"
+        "the user 12-28: after six morphs and the weapons, before spider, king, nightmare",
+        "the whole text: plans/preview-tooling.txt"
       ],
       "subs": [
         {
-          "id": "king-plan",
-          "title": "king: the open places of his list filled, the taken list, both kings in one page of text",
-          "state": "ready",
-          "notes": [
-            "plans/form-king.txt the ? at 3, 4, 9 and 13: several ideas each, light and dark apart",
-            "keep apart: pirate gun, dragon fire, glove, vampire, Mantis, wolf pack"
-          ]
+          "id": "preview-worktrees",
+          "title": "worktrees for the code seat: claims, hooks, board, the user's own commit line",
+          "state": "ready"
         },
         {
-          "id": "king-body-page",
-          "title": "king: page: the light king, sets of three levels: crown, cape, glow, beside the player",
-          "state": "idea",
-          "notes": [
-            "which cape he means (he wrote sherpa) is shown as pictures; never holy: no halo"
-          ]
+          "id": "preview-studio",
+          "title": "game dev builds: studio stage, dummy foes, any set in hand, capture, hit report",
+          "state": "ready"
         },
         {
-          "id": "king-shadow-page",
-          "title": "king: page: the king of shadow: not a recolour: outline, gait, light, change",
-          "state": "idea",
-          "notes": [
-            "the user: \"not only color wise but really effect and whole-morph-wise\""
-          ]
+          "id": "preview-renderer",
+          "title": "tool/: scene scripts to clips with key strip and caption, and to stills",
+          "state": "ready"
         },
         {
-          "id": "king-moves",
-          "title": "king: both picked bodies in every move, four sides, three levels",
-          "state": "idea"
+          "id": "preview-weapon-face",
+          "title": "one weapon interface, shared moves and effects, a set in one folder",
+          "state": "ready"
         },
         {
-          "id": "king-weapons-page",
-          "title": "king: page: the weapons of both, three full mechanics each at three levels",
-          "state": "idea",
-          "notes": [
-            "light: Glitter, one hand, fire and ice, sceptre twice, glove, gems, two pistols",
-            "dark: the pendant to Glitter, the ride, what king-plan finds",
-            "playbooks/form-round.txt; in waves, the light ones first"
-          ]
+          "id": "preview-trial",
+          "title": "one python set rebuilt in game: size, steps, look; the user decides the switch",
+          "state": "ready"
         },
         {
-          "id": "king-ride",
-          "title": "king: page: the skeleton horse as the dark king's ride: the pair, gaits, a b c",
-          "state": "idea",
-          "notes": [
-            "plans/form-horse.txt: its rounds hold for the pair; the horse form itself is out 12-28",
-            "kept, never trashed: picks/horse-body-*, workfiles/art/horse",
-            "missing: from behind, a gait, somebody on its back"
-          ]
-        },
-        {
-          "id": "king-guards",
-          "title": "king: passive: one guard at level 2, two at level 3; the dark king's own passives",
-          "state": "idea",
-          "notes": [
-            "apart from the wolf's pack and the pirate's crew"
-          ]
-        },
-        {
-          "id": "king-morph",
-          "title": "king: his change in and back, from light to dark, dash, gate, sounds, as a page a b c",
-          "state": "idea"
-        },
-        {
-          "id": "king-body-game",
-          "title": "king in game: both bodies, moves, change, ring in the inventory, hud sign, words",
-          "state": "idea"
-        },
-        {
-          "id": "king-weapons-game",
-          "title": "king in game: weapon by weapon, with smears, particles, light and sounds",
-          "state": "idea"
-        },
-        {
-          "id": "king-levels-tree",
-          "title": "king in game: levels in every strip, passives, tree nodes, tests, goldens",
-          "state": "idea",
-          "notes": [
-            "he has a body level: six pairs, no weapon above it (kb/design/forms.txt)"
-          ]
+          "id": "preview-python-cut",
+          "title": "after the switch: clip python goes as picks are in game, assets rebuild alike",
+          "state": "ready"
         }
       ]
     },
@@ -3115,6 +2959,217 @@
             "levels, stacks, shields, forms, magic, cards, tree, defeat: how they hang together",
             "today spread over seven files; a new mechanic is checked against it (rules.txt)",
             "the user 12-07: clear, intuitive, never exaggerated; the human guide uses it too"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spider-form",
+      "title": "real spider form: many legs, brainstormed by previews",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-22 20:15",
+      "after": [
+        "alien-form",
+        "preview-tooling"
+      ],
+      "notes": [
+        "the user 2026-12-19: a real spider morph; many previews, fully distinct idea trees",
+        "a real spider, not a human with spider parts; eight legs at sprite size: first test",
+        "plans/form-spider.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
+      ],
+      "est": 600,
+      "begun": "2026-12-22 20:15",
+      "subs": [
+        {
+          "id": "spider-body-sides",
+          "title": "spider: the picked body from the left and from behind, three levels",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "spider-bodies-page",
+          "title": "spider: review page 3: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: Hunter: Low, with many gimmicks; Thorn and Cave not named, still open",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r6_spider*/; my pick: c,h,r5b,r5g"
+          ]
+        },
+        {
+          "id": "spider-leg-test",
+          "title": "spider: test first: eight legs at 28 px, still and walking, beside the crab",
+          "state": "ready",
+          "notes": [
+            "before spider-trees; three leg drawings, at 1x on grass"
+          ]
+        },
+        {
+          "id": "spider-thread-test",
+          "title": "spider: test first: a one px thread on grass, day, night, fog, slack, taut",
+          "state": "ready",
+          "notes": [
+            "before spider-trees; with ink shadow, with dew"
+          ]
+        },
+        {
+          "id": "spider-trees",
+          "title": "spider: 4+ fully distinct idea trees as preview pages (body, legs, moves)",
+          "state": "idea",
+          "notes": [
+            "after the body is picked: state and key moves of the pick"
+          ]
+        },
+        {
+          "id": "spider-body",
+          "title": "spider: the picked body: eight way walk, stab, belly in its six girths",
+          "state": "idea",
+          "notes": [
+            "no turn for a side step"
+          ]
+        },
+        {
+          "id": "spider-lines",
+          "title": "spider: lines laid by walking, ends on things and foes, the filled web",
+          "state": "idea",
+          "notes": [
+            "fixed cap, a stated rule at the sixth line; mobs caught by the drawn line only",
+            "the cyborg's circuit (cyborg-circuit) closes a triangle too: keep one"
+          ]
+        },
+        {
+          "id": "spider-pluck",
+          "title": "spider: pluck, lure, gather, wrap and drink; every line its own note",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "spider-net",
+          "title": "spider: the net as found weapon; the dash along a line and past its end",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "spider-morph",
+          "title": "spider: the change in and back, steps, gap gate, fire on silk, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "spider-levels-fit",
+          "title": "spider: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game",
+            "six pairs, no weapon above his body: the level rule, kb/design/forms.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "king-form",
+      "title": "king form, Prodigee: a king of light and his shadow, two bodies",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-28 00:20",
+      "after": [
+        "cyborg-form",
+        "alien-form",
+        "dragon-form",
+        "fighter-form",
+        "pirate-form",
+        "zombie-form",
+        "preview-tooling"
+      ],
+      "notes": [
+        "the user 12-28, his text whole: plans/form-king.txt; built on the player as the pirate is",
+        "crown a little too big, a level more beautiful, then it glows; a long cape",
+        "ring in the palace: later; the horse form's assets are kept for his ride"
+      ],
+      "subs": [
+        {
+          "id": "king-plan",
+          "title": "king: the open places of his list filled, the taken list, both kings in one page of text",
+          "state": "ready",
+          "notes": [
+            "plans/form-king.txt the ? at 3, 4, 9 and 13: several ideas each, light and dark apart",
+            "keep apart: pirate gun, dragon fire, glove, vampire, Mantis, wolf pack"
+          ]
+        },
+        {
+          "id": "king-body-page",
+          "title": "king: page: the light king, sets of three levels: crown, cape, glow, beside the player",
+          "state": "idea",
+          "notes": [
+            "which cape he means (he wrote sherpa) is shown as pictures; never holy: no halo"
+          ]
+        },
+        {
+          "id": "king-shadow-page",
+          "title": "king: page: the king of shadow: not a recolour: outline, gait, light, change",
+          "state": "idea",
+          "notes": [
+            "the user: \"not only color wise but really effect and whole-morph-wise\""
+          ]
+        },
+        {
+          "id": "king-moves",
+          "title": "king: both picked bodies in every move, four sides, three levels",
+          "state": "idea"
+        },
+        {
+          "id": "king-weapons-page",
+          "title": "king: page: the weapons of both, three full mechanics each at three levels",
+          "state": "idea",
+          "notes": [
+            "light: Glitter, one hand, fire and ice, sceptre twice, glove, gems, two pistols",
+            "dark: the pendant to Glitter, the ride, what king-plan finds",
+            "playbooks/form-round.txt; in waves, the light ones first"
+          ]
+        },
+        {
+          "id": "king-ride",
+          "title": "king: page: the skeleton horse as the dark king's ride: the pair, gaits, a b c",
+          "state": "idea",
+          "notes": [
+            "plans/form-horse.txt: its rounds hold for the pair; the horse form itself is out 12-28",
+            "kept, never trashed: picks/horse-body-*, workfiles/art/horse",
+            "missing: from behind, a gait, somebody on its back"
+          ]
+        },
+        {
+          "id": "king-guards",
+          "title": "king: passive: one guard at level 2, two at level 3; the dark king's own passives",
+          "state": "idea",
+          "notes": [
+            "apart from the wolf's pack and the pirate's crew"
+          ]
+        },
+        {
+          "id": "king-morph",
+          "title": "king: his change in and back, from light to dark, dash, gate, sounds, as a page a b c",
+          "state": "idea"
+        },
+        {
+          "id": "king-body-game",
+          "title": "king in game: both bodies, moves, change, ring in the inventory, hud sign, words",
+          "state": "idea"
+        },
+        {
+          "id": "king-weapons-game",
+          "title": "king in game: weapon by weapon, with smears, particles, light and sounds",
+          "state": "idea"
+        },
+        {
+          "id": "king-levels-tree",
+          "title": "king in game: levels in every strip, passives, tree nodes, tests, goldens",
+          "state": "idea",
+          "notes": [
+            "he has a body level: six pairs, no weapon above it (kb/design/forms.txt)"
           ]
         }
       ]
@@ -3432,7 +3487,8 @@
       "state": "ready",
       "at": "2026-12-28 00:20",
       "after": [
-        "perf-refactor"
+        "perf-refactor",
+        "preview-tooling"
       ],
       "notes": [
         "the user 12-28: needless complexity and inconsistencies out, adding content made easy",
