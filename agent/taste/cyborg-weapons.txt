@@ -194,3 +194,10 @@ in game, asked in chat (2026-12-26, all three answers the recommended ones)
 2026-12-26 rule no play test of the arms for them: "remove the playtest thats on me" (what the
   session decided on the arms stands until they say otherwise)
 2026-12-26 yes how long the change into him takes: "About 1.2 s" (as the vampire's; back shorter)
+2026-12-28 no the saber's motion, in game: "the saber does not work properly and clips into the
+  ground. it should feel smooth" (the ground named a second time: 12-23)
+2026-12-28 no how the arms answer: "the post dash heavy is not usable when i press heavy whenever i
+  want mid-dash, but only in some frames at the end of the dash. that window is too short"; "the
+  heavy of the buster. its unclear when the heavy needs to be pressed again, it could be made clear
+  visually with a sond"; "the buster when only tapping light shoots misplaced"; "find more of such
+  problems ... you find them through testing thoroughly"

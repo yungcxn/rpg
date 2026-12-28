@@ -41,13 +41,7 @@ pub fn add(fist: SaberFist, hand: [2]f64, deg: f64, reach: f64) void {
     const t: usize = (Saber.held_for(player) orelse return) / SaberFist.frame_ticks;
     const ramp = impact.ramps[fist.level];
     const pen = fist.pen();
-    // the point, or where the blade goes into the ground
-    const whole = cyborg_ink.polar(hand, deg, reach);
-    const side = fist.dir == .right or fist.dir == .left;
-    const room = fist.feet[1] - 2 - hand[1];
-    const down = whole[1] - hand[1];
-    const share = if (side and down > @max(1, room)) @max(0, room) / down else 1;
-    const tip = cyborg_ink.mix(hand, whole, share);
+    const tip = cyborg_ink.polar(hand, deg, reach);
     const notch = last(player);
     const full = notch != null and notch.?.nth == bite_ticks.full_notch;
     if (!full) for (0..5) |k| {

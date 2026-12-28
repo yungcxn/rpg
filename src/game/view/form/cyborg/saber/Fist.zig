@@ -67,10 +67,13 @@ pub fn turned(dir: SheetStrip.Dir, deg: f64) f64 {
     return hand_grip.turned(if (dir == .left) .right else dir, deg);
 }
 
-/// where the earth cuts the blade off: his own line from the side, else it lies over the grass
+/// px from the middle of his feet's box down to the last row of his soles
+pub const soles = 3;
+
+/// the last row light may cover: his soles from the side, else it lies over the grass
 pub fn floor(dir: SheetStrip.Dir, feet_y: f64) f64 {
     return switch (dir) {
-        .right, .left => feet_y - 1,
+        .right, .left => feet_y + soles,
         .down, .up => feet_y + 90,
     };
 }

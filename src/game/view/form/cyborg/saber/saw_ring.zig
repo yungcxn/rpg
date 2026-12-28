@@ -25,15 +25,19 @@ const point = 20;
 // from the front or behind he is a slim round, taller by what lies ahead and behind him
 const slim = 0.4;
 const upright_rim = 18;
-/// his curled middle in his cell
+/// his curled middle in his cell; from the side the round stands on the grass, on his soles
 const middle_in_cell = 32.5;
+const side_rim = 15;
+const side_up = 2;
 
 pub fn shown(player: *const Player) bool {
     return player.mode == .attack and player.move == fight_form_cyborg_saber.rolls;
 }
 
 fn middle(fist: SaberFist) [2]f64 {
-    return .{ fist.feet[0] + 0.5, @round(fist.body.y) + middle_in_cell };
+    const side = fist.dir == .right or fist.dir == .left;
+    const up: f64 = if (side) side_up else 0;
+    return .{ fist.feet[0] + 0.5, @round(fist.body.y) + middle_in_cell - up };
 }
 
 // where the blade is on its round, as he faces right; the body turns a quarter in two ticks
@@ -63,7 +67,7 @@ fn on_screen(fist: SaberFist, deg: f64) f64 {
 pub fn add(fist: SaberFist, scratch: *Scratch) void {
     const at = middle(fist);
     const side = fist.dir == .right or fist.dir == .left;
-    const floor = if (side) fist.feet[1] - 1 else fist.feet[1] + 40;
+    const floor = SaberFist.floor(fist.dir, fist.feet[1]);
     const age: usize = fist.saber.wheel.beat / SaberFist.frame_ticks;
     const deg = turned(fist);
     const tail = @min(300, 60 + 60 * float(age));
@@ -71,7 +75,7 @@ pub fn add(fist: SaberFist, scratch: *Scratch) void {
         .hand = at,
         .from = on_screen(fist, deg - tail),
         .to = on_screen(fist, deg),
-        .reach = rim,
+        .reach = if (side) side_rim else rim,
         .thick = 7,
         .flat = 1,
         .root = 7,
@@ -102,7 +106,9 @@ pub fn add(fist: SaberFist, scratch: *Scratch) void {
     const down = trig.sin(now);
     begin(scratch, at);
     const root = [2]f64{ at[0] + across * hilt, at[1] + down * hilt };
-    const long = trig.hypot(across, down) * (point - hilt);
+    // its point runs along the grass
+    const room = if (side and down > 0) (floor - 2 - at[1]) / down else point;
+    const long = trig.hypot(across, down) * (@min(point, room) - hilt);
     beam_blade.paint(scratch, .{
         .level = fist.level,
         .hand = root,

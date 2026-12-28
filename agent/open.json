@@ -192,7 +192,7 @@
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-23 23:05",
       "after": [],
       "notes": [
@@ -247,6 +247,33 @@
           "state": "done",
           "notes": [
             "can_parry is false today, plans/forms.txt says he parries"
+          ]
+        },
+        {
+          "id": "cyborg-saber-smooth",
+          "title": "cyborg: the saber never goes into the ground and swings smoothly, every move, four sides",
+          "state": "done",
+          "notes": [
+            "the user 12-28: \"does not work properly and clips into the ground. it should feel smooth\"",
+            "second time (taste 12-23): find what no check measured, add the check, then retune"
+          ]
+        },
+        {
+          "id": "cyborg-mechanics-rescan",
+          "title": "cyborg: every mechanic of all arms played again: works, nothing cut or in the ground",
+          "state": "ready",
+          "notes": [
+            "the user 12-28: \"rescanning if all mechanics work and do not clip\"; what is found is fixed"
+          ]
+        },
+        {
+          "id": "cyborg-ux",
+          "title": "cyborg: every arm answers when pressed: find what feels off by thorough play, fix it",
+          "state": "running",
+          "notes": [
+            "dash done; next buster gun, beat, then every arm: scratch/cyborg4/smooth/ux.txt",
+            "buster light: his gun is gone as he shoots, the shot floats 4 to 6 px over his fist",
+            "buster heavy: no sound as the window opens, a press just before it breaks all"
           ]
         },
         {

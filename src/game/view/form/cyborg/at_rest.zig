@@ -92,6 +92,11 @@ fn place_of(arm: arm_band.Arm) Place {
     };
 }
 
+/// how the saber leans on his shoulder, faced left as right turned over
+pub fn saber_deg(dir: SheetStrip.Dir) f64 {
+    return place_of(.saber).deg[@backingInt(facing_of(dir))];
+}
+
 pub fn add(
     sorted: *Sorted,
     layer: *Layer,

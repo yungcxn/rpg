@@ -37,6 +37,9 @@ marks: [marks_most]Mark = @splat(.{}),
 next_mark: u8 = 0,
 // the move's tick acted on last: a slowed one stands still
 seen: ?Seen = null,
+// how the cut stood in the last tick, and as the move before this one ended
+latest: ?Moment = null,
+before: ?Moment = null,
 
 const Saber = @This();
 
@@ -64,6 +67,20 @@ const Pins = @import("Saber/Pins.zig");
 const LiveWire = @import("Saber/LiveWire.zig");
 
 const Seen = struct { move: combat.Move, ticks: u32 };
+
+/// all that says where the blade is in a cut
+pub const Moment = struct {
+    move: combat.Move,
+    ticks: u32,
+    // ticks the whole move has
+    total: u32,
+    dir: SheetStrip.Dir,
+    gain: u2,
+    nth: u8,
+    fed: u8,
+    notch: u2,
+    waits: bool,
+};
 
 const smears_most = 6;
 const marks_most = 32;
@@ -150,7 +167,7 @@ pub fn reset(self: *Saber, context: Context) void {
     self.pins.feet = .empty;
     self.wire = .{};
     self.tosses.clear();
-    self.seen = null;
+    self.forgets();
     for (&self.marks) |*one| one.live = false;
     for (&self.smears) |*one| one.live = false;
 }
@@ -193,7 +210,7 @@ pub fn step(self: *Saber, context: Context, _: ?[4]i32) void {
         self.leap.lets_fall(scene);
         self.lets_go();
         self.stands(player);
-        self.seen = null;
+        self.forgets();
         return;
     }
     const now: Seen = .{ .move = player.move, .ticks = player.mode_ticks };
@@ -203,14 +220,39 @@ pub fn step(self: *Saber, context: Context, _: ?[4]i32) void {
     self.stands(player);
     self.acts(context);
     self.blade_light(scene);
-    if (player.mode != .attack) {
-        self.seen = null;
-        return;
-    }
+    if (player.mode != .attack) return self.forgets();
+    self.remembers(player);
     self.seen = .{ .move = player.move, .ticks = player.mode_ticks };
     player.arms.lift = @intFromFloat(@round(@max(0, self.lift) * fixed.one));
     // what stands on the ground does not reach him up there
     if (self.lift >= safe_px) player.arms.guard.answer = .catches;
+}
+
+fn forgets(self: *Saber) void {
+    self.seen = null;
+    self.latest = null;
+    self.before = null;
+}
+
+fn remembers(self: *Saber, player: *const Player) void {
+    const now = self.moment(player);
+    const anew = if (self.latest) |last| last.move != now.move or now.ticks < last.ticks else true;
+    if (anew) self.before = self.latest;
+    self.latest = now;
+}
+
+pub fn moment(self: *const Saber, player: *const Player) Moment {
+    return .{
+        .move = player.move,
+        .ticks = player.mode_ticks,
+        .total = player.spec().total(),
+        .dir = player.dir,
+        .gain = @intCast(@min(player.gain, 2)),
+        .nth = self.nth,
+        .fed = self.fed,
+        .notch = if (held_for(player)) |held| bite_ticks.notch_of(held) else self.notch,
+        .waits = self.waits,
+    };
 }
 
 const safe_px = 8;

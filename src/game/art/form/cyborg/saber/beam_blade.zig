@@ -41,19 +41,28 @@ pub const Held = struct {
 };
 
 const hilt = 3.5;
+const swells = 0.6;
+
+/// px the blade is broad to one side at most
+pub fn half_of(level: usize, grown: f64) f64 {
+    const cut = cuts[level];
+    return @max(cut.root * (1 + grown) / 2 + swells, cut.root + cut.guard);
+}
 
 fn tone_at(held: Held, cut: Cut, along: f64, across: f64) ?Color {
     const ramp = impact.ramps[held.level];
     if (along < -2.5) return null;
     if (along < hilt) {
         // the emitter's rim is the one bright thing on it
-        if (along > hilt - 1.2 and @abs(across) < cut.root + cut.guard) return ramp[1];
+        if (along > hilt - 1.2 and @abs(across) < cuts[held.level].root + cut.guard) {
+            return ramp[1];
+        }
         return if (@abs(across) < 0.6 + 0.2 * float(held.level)) .ink else null;
     }
     const long = held.long + cut.more + held.ahead - hilt;
     const u = (along - hilt) / long;
     if (u > 1) return null;
-    const swell: f64 = if (held.struck) 0.6 else 0;
+    const swell: f64 = if (held.struck) swells else 0;
     // it leaves the hilt narrow, two px on it has its breadth
     const neck = @min(1, 0.55 + (along - hilt) / 4);
     const gone = if (held.level == 2) curve.Of(1.7).of(u) else curve.Of(1.5).of(u);

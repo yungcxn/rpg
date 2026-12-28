@@ -17,22 +17,22 @@ const player_form_cyborg = @import("../../../player/form/cyborg.zig");
 const blink = @import("../../blink.zig");
 const key_bias = @import("../../key_bias.zig");
 const furnace = @import("furnace.zig");
-const cyborg_ink = @import("../../../art/form/cyborg/ink.zig");
 const Purse = @import("Purse.zig");
-const Saber = @import("../../../system/weapon/Saber.zig");
 const SaberFist = @import("saber/Fist.zig");
 const bitten = @import("saber/bitten.zig");
 const grass = @import("saber/grass.zig");
 const notch_sign = @import("saber/notch_sign.zig");
 const smears = @import("saber/smears.zig");
 const nail = @import("saber/nail.zig");
-const swings = @import("saber/swings.zig");
+const blade_way = @import("saber/blade_way.zig");
 const saw_ring = @import("saber/saw_ring.zig");
 const round_light = @import("saber/round_light.zig");
 
 /// the most sprites a frame, what is past it is not drawn
 pub const max_sprites = 1000;
 const blade_most = 260;
+// the ground never cuts the blade: blade_way.zig keeps it over the grass
+const uncut = std.math.inf(f64);
 
 pub fn add(
     sorted: *Sorted,
@@ -85,11 +85,10 @@ fn blade(fist: SaberFist, scratch: *Scratch) void {
     const player = &fist.game.player;
     if (player.mode != .attack) return;
     if (saw_ring.shown(player)) return saw_ring.add(fist, scratch);
-    const hand = fist.hand() orelse return;
-    if (nail.shown(player)) return nail.add(fist, scratch, hand);
-    var stand = swings.of(fist.saber, player);
-    var plain = SaberFist.turned(fist.dir, stand.deg);
-    var reach = SaberFist.reaches[fist.level] * stand.grown;
+    const fists = fist.hand() orelse return;
+    if (nail.shown(player)) return nail.add(fist, scratch, fists);
+    var own = blade_way.of(fist, fists);
+    const hand = own.hand;
     round_light.add(fist, scratch);
     round_light.torn(fist, scratch, hand);
     if (round_light.boots_down(fist)) {
@@ -102,34 +101,27 @@ fn blade(fist: SaberFist, scratch: *Scratch) void {
     if (round_light.tip(fist)) |tip| {
         const to = SaberFist.own(fist.dir, fist.feet[0], tip);
         const off = [2]f64{ to[0] - hand[0], to[1] - hand[1] };
-        plain = std.math.radiansToDegrees(trig.atan2(off[1], off[0]));
-        reach = @max(8, trig.hypot(off[0], off[1]));
-        stand.grown = 1.35;
+        own.deg = std.math.radiansToDegrees(trig.atan2(off[1], off[0]));
+        own.reach = @max(8, trig.hypot(off[0], off[1]));
+        own.grown = 1.35;
     }
     const foe = round_light.stuck_in(fist);
-    if (foe) |in| plain = round_light.knee_up(fist, hand, in) orelse plain;
+    if (foe) |in| own.deg = round_light.knee_up(fist, hand, in) orelse own.deg;
     const up: f64 = @round(fist.saber.lift);
-    const ground = fist.feet[1] - 1;
-    const dug = fist.dir == .right or fist.dir == .left;
-    const floor = if (dug) ground else SaberFist.floor(fist.dir, fist.feet[1]);
-    // held back it lies along the grass, all of it: each notch is seen longer
-    const lies = stand.grown == 1 or Saber.held_for(player) != null;
-    const round = if (plain < -180) plain + 360 else plain;
-    const deg = if (lies and dug) floored(hand, round, reach, ground - 1) else plain;
     scratch.begin(.{ hand[0] - 80, hand[1] - 80 }, .{ 160, 160 });
     beam_blade.paint(scratch, .{
         .level = fist.level,
         .hand = hand,
-        .angle = deg,
-        .long = reach - 1.5,
+        .angle = own.deg,
+        .long = own.reach - 1.5,
         .struck = struck(fist) or notch_sign.flashes(player),
-        .ahead = stand.ahead * (4 + 4 * @as(f64, @floatFromInt(fist.level))),
-        .grown = @max(1, stand.grown),
+        .ahead = own.ahead * (4 + 4 * @as(f64, @floatFromInt(fist.level))),
+        .grown = own.grown,
     });
     const pen = fist.pen();
-    scratch.lay(pen, impact.ramps[fist.level][3], floor);
-    if (stand.load) |load| impact.glint(pen, hand, deg, reach, load, fist.level);
-    notch_sign.add(fist, hand, deg, reach);
+    scratch.lay(pen, impact.ramps[fist.level][3], uncut);
+    if (own.load) |load| impact.glint(pen, hand, own.deg, own.reach, load, fist.level);
+    notch_sign.add(fist, hand, own.deg, own.reach);
     const over: f64 = if (fist.dir == .up and up == 0) -SaberFist.over else 2 * SaberFist.over;
     // before him it lies over the foe it is in as well
     const front: f64 = switch (fist.dir) {
@@ -141,21 +133,12 @@ fn blade(fist: SaberFist, scratch: *Scratch) void {
         // the shell lies over what is in it
         const shell = in[1] + SaberFist.mob_key - SaberFist.over;
         fist.pay(@min(fist.feet_key + front, shell), blade_most);
-        return round_light.seam(fist, hand, deg, in);
+        return round_light.seam(fist, hand, own.deg, in);
     }
     const looks = player.arms.looks orelse fist.dir;
     const behind_him = looks == .up or round_light.kicks(fist);
     const layer_of = if (behind_him) -SaberFist.over else front + over;
     fist.pay(fist.feet_key + layer_of, blade_most);
-}
-
-// the point stays over the grass
-fn floored(hand: [2]f64, deg: f64, reach: f64, low: f64) f64 {
-    const down = cyborg_ink.polar(.{ 0, 0 }, deg, reach)[1];
-    const room = low - hand[1];
-    if (down <= room or deg < 0) return deg;
-    const most = std.math.radiansToDegrees(std.math.asin(std.math.clamp(room / reach, 0, 1)));
-    return if (deg > 90) 180 - most else most;
 }
 
 // a bite fell in this frame of his: all of the blade is white

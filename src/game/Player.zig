@@ -46,6 +46,7 @@ const Dragon = @import("player/Dragon.zig");
 const ZombieDoor = @import("player/ZombieDoor.zig");
 const fight_form_zombie_shovel = @import("fight/form/zombie/shovel.zig");
 const fight_form_zombie_telly = @import("fight/form/zombie/telly.zig");
+const player_form_cyborg = @import("player/form/cyborg.zig");
 const player_form_zombie = @import("player/form/zombie.zig");
 const player_form_dragon = @import("player/form/dragon.zig");
 
@@ -352,7 +353,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
             self.move_by(self.dashes() + @Vector(2, i32){ input.carry, 0 }, solid);
             self.remember_trail();
             self.mode_ticks += 1;
-            if (self.mode_ticks < self.rolling.ticks) return;
+            if (self.mode_ticks < self.rolling.ticks and !self.strikes_out(input)) return;
             self.set_mode(.idle);
             self.since_roll = 0;
         },
@@ -412,6 +413,13 @@ fn dashes(self: *const Player) @Vector(2, i32) {
             fixed.scale(self.roll_vel, player_form_zombie.ahead(self)),
         .glides => fixed.scale(self.roll_vel, player_form_dragon.ahead(self)),
     };
+}
+
+// an arm's blow asked for in the dash cuts it short once most of the way is done
+fn strikes_out(self: *const Player, input: Input) bool {
+    const asked = self.buffered == .light or self.buffered == .heavy;
+    return self.shape().arms and asked and !input.tired and
+        self.mode_ticks >= player_form_cyborg.strikes_from;
 }
 
 // newest first
@@ -504,12 +512,15 @@ fn remember(self: *Player, press: combat.Press) void {
         self.buffered = press;
         self.buffer_age = 0;
         const blade_out = self.mode == .attack and self.mode_ticks >= self.spec().windup;
-        self.buffer_waits = blade_out or self.mode == .swap;
+        // an arm's blow is asked for whenever he likes in a dash
+        const dashes_on = self.mode == .roll and self.shape().arms;
+        self.buffer_waits = blade_out or self.mode == .swap or dashes_on;
         return;
     }
     // a let go hold waits out the dash or move it was let go in: the charge is spent
     if (self.buffered == .light and self.releases()) return;
-    if (self.buffer_waits and (self.mode == .attack or self.mode == .swap)) return;
+    const busy = self.mode == .attack or self.mode == .swap or self.mode == .roll;
+    if (self.buffer_waits and busy) return;
     self.buffer_age +|= 1;
     if (self.buffer_age > combat.buffer_ticks) self.buffered = .none;
 }

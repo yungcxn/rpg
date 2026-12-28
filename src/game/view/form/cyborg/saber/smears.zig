@@ -1,5 +1,6 @@
 //! the blade's own light: one smear a cut hangs on it while it bites, the last bite lets it go
 
+const std = @import("std");
 const Saber = @import("../../../../system/weapon/Saber.zig");
 const combat = @import("../../../../fight/combat.zig");
 const fight_form_cyborg_saber = @import("../../../../fight/form/cyborg/saber.zig");
@@ -10,6 +11,7 @@ const blade_smear = @import("../../../../art/form/cyborg/saber/blade_smear.zig")
 const Scratch = @import("../../../../art/form/cyborg/Scratch.zig");
 const WornPx = @import("../../../../art/form/cyborg/WornPx.zig");
 const SaberFist = @import("Fist.zig");
+const blade_way = @import("blade_way.zig");
 const swings = @import("swings.zig");
 const round_light = @import("round_light.zig");
 
@@ -110,9 +112,10 @@ fn swept(fist: SaberFist, smear: *const Saber.Smear, scratch: *Scratch) bool {
         if (smear.move == fight_form_cyborg_saber.hammers and
             player.mode_ticks + bite_ticks.swings < bite_ticks.slam) return false;
         hand = fist.hand() orelse return false;
-        to = swings.of(fist.saber, player).deg;
+        to = swings.of(fist.saber.moment(player)).deg;
     }
-    const from = swings.starts(smear.move);
+    const sets_out = runs and smear.fed == 0;
+    const from = if (sets_out) swings.sets_out(smear.move) else swings.starts(smear.move);
     const span = @abs(to - from);
     if (span < 8) return false;
     const heavy = is_heavy(smear.move);
@@ -124,37 +127,49 @@ fn swept(fist: SaberFist, smear: *const Saber.Smear, scratch: *Scratch) bool {
     const long: f64 = if (heavy) swung else 1;
     const fed: f64 = @floatFromInt(smear.fed);
     const age = age_of(fist, smear);
-    const moves = runs and smear.fed == 0;
     // none behind his back, or he seems to hold a second blade there
     const behind = if (heavy) 0.1 else @max(0, from - 90) / span;
     const hangs: f64 = @floatFromInt(@min(10, (tick - smear.born) / SaberFist.frame_ticks));
     const small: f64 = if (heavy) 7 else 5;
+    const floor = SaberFist.floor(smear.dir, feet[1]);
+    // it ends on the blade
+    const ends = blade_way.grounded(.{
+        .hand = hand,
+        .deg = SaberFist.turned(smear.dir, to),
+        .reach = SaberFist.reaches[smear.level] * long,
+        .grown = long,
+    }, smear.level, floor);
+    hand = ends.hand;
     var swing: blade_smear.Swing = .{
         .hand = hand,
         .from = SaberFist.turned(smear.dir, from),
-        .to = SaberFist.turned(smear.dir, to),
+        .to = ends.deg,
         .reach = SaberFist.reaches[smear.level] * long + bite_ticks.rim,
         .thick = small + level + 1.2 * @max(0, fed - 1),
-        .tail = behind + if (moves or !runs) 0 else 0.03 * hangs,
+        .tail = behind + if (sets_out or !runs) 0 else 0.03 * hangs,
         .age = 0,
         .life = life,
         .tapers = true,
         .seed = smear.born,
     };
-    if (smear.dir == .down or smear.dir == .up) {
-        // the round lies across his way: nothing of it is seen flat before his legs
-        swing.flat = 1;
+    const upright = smear.dir == .down or smear.dir == .up;
+    // the round lies across his way: nothing of it is seen flat before his legs
+    swing.flat = 1;
+    if (!upright and swings.from_below(smear.move)) {
+        swing.to = SaberFist.turned(smear.dir, to);
+        const lowest = swing.reach + bite_ticks.loosens(smear.level);
+        swing.flat = std.math.clamp((floor - 1 - hand[1]) / lowest, 0.1, 1);
     }
-    if (heavy and swing.flat == 1) swing.spare = true;
+    if (heavy and upright) swing.spare = true;
     if (smear.dir == .up and smear.move == fight_form_cyborg_saber.rises) swing.single = true;
     // beside the ground it splits
-    if (opens and swing.flat == 1) swing.single = true;
+    if (opens and upright) swing.single = true;
     if (!runs) {
         swing.reach += bite_ticks.loosens(smear.level);
         swing.thick = (if (heavy and !swing.single) @as(f64, 12) else 9) + 1.5 * level;
         swing.age = age;
         swing.gone = heavy;
-    } else if (!moves) {
+    } else if (!sets_out) {
         swing.held = age;
         // stuck in a body the back chop keeps only what is on the blade
         if (smear.move == .light2) {
@@ -162,7 +177,6 @@ fn swept(fist: SaberFist, smear: *const Saber.Smear, scratch: *Scratch) bool {
             swing.single = true;
         }
     }
-    const floor = SaberFist.floor(smear.dir, feet[1]);
     begin(scratch, hand);
     blade_smear.paint(scratch, smear.level, swing, floor);
     lay(fist, smear, scratch, floor);
@@ -174,7 +188,7 @@ fn bow(fist: SaberFist, smear: *const Saber.Smear, scratch: *Scratch) bool {
     const last = smear.ended != null;
     if (!last and smear.fed == 0) return false;
     const age = age_of(fist, smear);
-    const lives: usize = if (last) 7 else 3;
+    const lives: usize = if (last) 6 else 3;
     if (age >= lives) return false;
     const level: f64 = @floatFromInt(smear.level);
     const hand = SaberFist.fist_of(2, 3, smear.dir);
@@ -194,7 +208,7 @@ fn bow(fist: SaberFist, smear: *const Saber.Smear, scratch: *Scratch) bool {
         .at = at,
         .ahead = ahead,
         .up = tall,
-        .down = tall * @as(f64, if (tilt == 0) 0.8 else 1),
+        .down = if (tilt == 0) @min(tall * 0.8, floor - 1 - at[1]) else tall,
         .from = -96,
         .to = 96,
         .tilt = tilt,

@@ -3,6 +3,7 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../../fight/combat.zig");
+const input_control = @import("../../input/control.zig");
 const Player = @import("../../Player.zig");
 const art_form_cyborg = @import("../../art/form/cyborg.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
@@ -366,6 +367,36 @@ test "the cyborg's px as his weapons read them lie where his body of that level 
             };
             try t.expect(drawn > 200);
             try t.expectEqual(drawn, inked);
+        }
+    };
+}
+
+test "cyborg: a blow pressed in any tick of the dash comes out of it, with every arm and key" {
+    const Game = @import("../../Game.zig");
+    const test_util = @import("../../system/test_util.zig");
+    const test_wheel = @import("../../system/weapon/test_wheel.zig");
+    const keys = [_]input_control.Action{ .attack, .heavy };
+    for (std.enums.values(arm_band.Arm)) |arm| for (keys) |key| {
+        for (1..Player.roll_ticks) |pressed| {
+            var game: Game = Game.init();
+            game.mobs.n = 0;
+            game.player.form = .cyborg;
+            game.skilltree.arms_undrawn = true;
+            game.skilltree.put_arm_level(arm, 1);
+            game.player.arms.held = arm;
+            test_util.feet_at(&game, test_wheel.open_ground(&game));
+            game.step(.empty);
+            game.step(test_util.press(.roll));
+            var answered: ?usize = null;
+            for (1..60) |tick| {
+                game.step(if (tick == pressed) test_util.press(key) else .empty);
+                if (game.player.mode != .attack) continue;
+                answered = tick;
+                break;
+            }
+            errdefer std.debug.print("M {t} {t} pressed {d}\n", .{ arm, key, pressed });
+            const tick = answered orelse return error.PressLost;
+            try std.testing.expect(tick <= @max(pressed, player_form_cyborg.strikes_from) + 3);
         }
     };
 }

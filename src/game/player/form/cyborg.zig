@@ -31,6 +31,9 @@ pub const row: Form = .{
     .kit = &kit,
 };
 
+/// tick of the dash from which a blow asked for in it goes off
+pub const strikes_from = 14;
+
 /// his body's level: how he looks, and how many rockets he carries (system/weapon/Rockets.zig)
 pub fn body_level(player: *const Player) u8 {
     return std.math.clamp(player.chassis, 1, worn_pack.levels);
