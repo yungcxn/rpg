@@ -245,3 +245,5 @@ cyborg's body sounds (page cyborg-body-sounds, the user 2026-12-27 took the flue
 fighter's hats and outfits (pages fighter-body, fighter-fits, the user 2026-12-27 took hat a and The
   Mane): the great knot, the wide hat, the hood; wide trousers, one sleeve, the blanket, the coat on
   his shoulders, old iron (drawn in workfiles/art/fighter/walker.py and fits.py); a lifted head.
+- reach rings (2026-12-29): sparse dots, dashes, a tint of the grass; a ring that wakes as he faces
+  the foe; any fade or growing of it (the pick: the ground's own marks, an arc, at once).

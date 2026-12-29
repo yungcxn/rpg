@@ -21,9 +21,9 @@ const Kittygun = @This();
 
 // kb/design/weapons.txt Kittygun levels: by blade gain, the pull's half angle, the shotgun cone's
 // half angle and the ticks its pellets skip (a tile less flight a level below the top)
-const pull_degrees = [3]f32{ 30, 45, 60 };
+pub const pull_degrees = [3]f32{ 30, 45, 60 };
 const cone_degrees = [3]f32{ 24, 18, 12 };
-const pull_cos = blk: {
+pub const pull_cos = blk: {
     var out: [pull_degrees.len]f32 = undefined;
     for (&out, pull_degrees) |*least, degrees| least.* = @cos(std.math.degreesToRadians(degrees));
     break :blk out;
@@ -43,7 +43,7 @@ const pellet_turns = blk: {
 // the pounce: px a tick out and home, px from the hand it reaches at most, ticks between rakes
 const leap_speed = fixed.sub(4);
 const home_speed = fixed.sub(5);
-const leap_reach = fixed.sub(64);
+pub const leap_reach = fixed.sub(64);
 pub const rakes = 3;
 pub const rake_ticks = 8;
 
@@ -132,7 +132,7 @@ fn fire(self: *Kittygun, scene: Scene, spec: combat.Spec) void {
     const gain = scene.skilltree.blade_gain(.kittygun);
     const damage = combat.leveled(spec.damage, gain);
     const least = pull_cos[gain];
-    const prey = aim.nearest_ahead(scene, least, bullet_flight);
+    const prey = aim.nearest_ahead(scene.player, scene.mobs, least, bullet_flight);
     if (scene.player.move == .riposte) self.riposted = aim.mob(prey);
     const player = scene.player;
     const kind = round_of(player.move);
@@ -149,7 +149,7 @@ fn fire(self: *Kittygun, scene: Scene, spec: combat.Spec) void {
     }
 }
 
-const bullet_flight = Shots.flight(.bullet);
+pub const bullet_flight = Shots.flight(.bullet);
 
 /// what a move fires: the blasts pellets, level 3's heavy round a slug, the rest bullets
 fn round_of(move: combat.Move) Shots.Kind {
@@ -195,7 +195,7 @@ fn launch(self: *Kittygun, scene: Scene) void {
         .leap = .out,
         .pos = held_mouth(scene),
         .dir = scene.player.dir,
-        .prey = aim.nearest_ahead(scene, 0, leap_reach),
+        .prey = aim.nearest_ahead(scene.player, scene.mobs, 0, leap_reach),
     };
 }
 
@@ -249,7 +249,7 @@ fn leaping(self: *Kittygun, scene: Scene) void {
         if (@reduce(.And, self.pos == spot)) self.leap = .back;
         return;
     };
-    if (!aim.alive(scene, prey)) {
+    if (!aim.alive(scene.mobs, prey)) {
         self.leap = .back;
         return;
     }
@@ -268,7 +268,7 @@ fn claws_things(self: *const Kittygun, scene: Scene) void {
 // a rake on landing, then every `rake_ticks`; the cat rides its prey till the last or its fall
 fn raking(self: *Kittygun, scene: Scene) void {
     const prey = self.prey.?;
-    if (!aim.alive(scene, prey) or self.raked == rakes) {
+    if (!aim.alive(scene.mobs, prey) or self.raked == rakes) {
         self.leap = .back;
         return;
     }

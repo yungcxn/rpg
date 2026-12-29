@@ -17,6 +17,7 @@ const game_fx_particle = @import("../fx/particle.zig");
 const world_flora = @import("../world/flora.zig");
 const view_mob_tripod = @import("mob/tripod.zig");
 const fight_ebur = @import("fight/ebur.zig");
+const reach_ring = @import("fight/reach_ring.zig");
 const fight_glove = @import("fight/glove.zig");
 const fight_bridgebreaker = @import("fight/bridgebreaker.zig");
 const fight_moon = @import("fight/moon.zig");
@@ -136,7 +137,7 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     view_form_zombie.max_sprites + view_form_dragon.max_sprites;
 const most_ground = 192 + moving.max_ground + place_air.max_ground +
     view_mob_loose.max_sprites + entity_mob.max +
-    fight_thunder.max_sprites + fight_glove.max_ground +
+    fight_thunder.max_sprites + fight_glove.max_ground + reach_ring.max_ground +
     view_form_wolf_night.max_ground + view_form_wolf_swap.max_ground +
     view_form_wolf_change.max_ground + view_form_wolf_ring.max_ground +
     view_form_alien.max_ground + view_form_zombie.max_ground + Ground.max_shades;

@@ -50,7 +50,7 @@ const tick_frames = 2;
 
 // the held pools reach this far for a mob ahead; with none they open this far ahead (px, his feet
 // to its ground)
-const reach = 96;
+pub const reach = 96;
 const bare_reach = 48;
 
 // his shadow running straight ahead, never steered (the user 2026-12-22), then the jaw snapped up
@@ -99,7 +99,8 @@ pub const jaw_halves = [3][2]f32{ .{ 14, 10 }, .{ 16, 12 }, .{ 18, 14 } };
 // what stands in a held pool that opened on a spot is caught
 const pool_half = [2]f32{ 10, 8 };
 // px either side of his way a held pool spreads over
-const pool_lane = 24;
+pub const pool_lane = 24;
+pub const lane_beside = 12;
 
 // a pool the held palm sends: it spreads to a mob, sinks and holds it, or lies open for one
 pub const Pool = struct {
@@ -428,7 +429,7 @@ fn spread(self: *Shadow, scene: Scene, k: usize) void {
         if (other.live and other.mob != none) taken |= @as(u32, 1) << @intCast(other.mob);
     }
     const from = feet_of(scene.player);
-    const mob = self.nearest_ahead(scene, taken);
+    const mob = nearest_ahead(scene.player, scene.mobs, taken);
     if (mob == null and (k > 0 or taken != 0)) return;
     pool.* = .{
         .tick = scene.tick,
@@ -767,23 +768,22 @@ fn still_focus(self: *Shadow, scene: Scene) void {
 }
 
 /// the nearest live mob on the side he faces, in reach and in sight, `taken` ones left out
-fn nearest_ahead(_: *const Shadow, scene: Scene, taken: u32) ?u8 {
-    const mobs = scene.mobs;
-    const from = scene.player.feet_middle();
+pub fn nearest_ahead(player: *const Player, mobs: *const Mobs, taken: u32) ?u8 {
+    const from = player.feet_middle();
     var best: ?u8 = null;
     var best_far: f32 = reach;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i) or taken >> @intCast(i) & 1 != 0) continue;
         const to = mobs.feet(i);
         const off = fixed.to_float(to - from);
-        const forward, const across = switch (scene.player.dir) {
+        const forward, const across = switch (player.dir) {
             .right => .{ off[0], @abs(off[1]) },
             .left => .{ -off[0], @abs(off[1]) },
             .down => .{ off[1], @abs(off[0]) },
             .up => .{ -off[1], @abs(off[0]) },
         };
         // the lane before him, narrower right beside him: it spreads ahead, it seeks nobody
-        if (forward < 0 or across > @min(forward + 12, pool_lane)) continue;
+        if (forward < 0 or across > @min(forward + lane_beside, pool_lane)) continue;
         const far = @sqrt(off[0] * off[0] + off[1] * off[1]);
         if (far >= best_far) continue;
         const cover = &game_overworld.grids.cover;

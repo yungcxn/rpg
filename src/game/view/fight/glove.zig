@@ -1,4 +1,4 @@
-//! the hands scroll's glove drawn: on its path, its reach ring, smears, stars, puffs, claps, print
+//! the hands scroll's glove drawn: on its path, smears, stars, puffs, claps, print
 
 // the round 10 mockup's effects (agent/scratch/glove/mock10.py, two ticks a mockup frame) keyed
 // on the path's phases (system/weapon/Glove/path.zig); px offsets below are the mockup's
@@ -16,14 +16,9 @@ const entity_mob = @import("../../entity/mob.zig");
 const Glove = @import("../../system/weapon/Glove.zig");
 const path = @import("../../system/weapon/Glove/path.zig");
 const FightSeen = @import("Seen.zig");
-const fight_thunder = @import("thunder.zig");
 const zap = @import("zap.zig");
 
 const tile_px = layout.tile_px;
-// the reach ring: px between its dots, sky at rest; denser and snow while the count runs
-const ring_gap = 4;
-const ring_gap_counting = 3;
-const ring_dots_most = 128;
 // the glove sorts over what stands on its ground spot (the palm on the mob's front)
 const over_px = 1;
 // the stomp's print: its cracks faded green late, blinking out at the end
@@ -41,7 +36,7 @@ const form_cloud_up = 18;
 // the glove, the double claps' two gloves, two puffs and a star each, a star and a puff, the
 // smears' and rays' dots (zap's line caps them)
 pub const max_sprites = 1 + 5 * entity_mob.max + 2 + zap.most_dots;
-pub const max_ground = ring_dots_most + 1;
+pub const max_ground = 1;
 // the full count's cut in (mock10.py banner_post, two ticks a mockup frame; lengthened and
 // centred after the in game page, the user 2026-12-17): the band's height a frame, in the
 // screen's middle; the hand falls from the screen's top edge over ten frames (faster each),
@@ -76,7 +71,6 @@ pub fn add(sorted: *Sorted, seen: FightSeen) void {
         .tick = seen.tick,
     };
     if (glove.print) |print| add_print(sorted, print);
-    if (seen.player.fighter() == .glove) add_ring(sorted, seen, glove);
     var dots: usize = 0;
     for (glove.claps, 0..) |clapping, i| {
         if (clapping == 0 or i >= seen.mobs.n) continue;
@@ -318,20 +312,6 @@ fn smear(
             zap.line(sorted, start, .{ to[0], to[1] + down }, sheet_cell, key, dots);
         }
     }
-}
-
-// the reach round the mob next to the player; lit while the count holds it
-fn add_ring(sorted: *Sorted, seen: FightSeen, glove: *const Glove) void {
-    const counting = glove.act == .count;
-    const near = Glove.nearest(seen.player, seen.mobs);
-    const target = if (counting) glove.target else near;
-    const aimed = target orelse return;
-    const body = Glove.body_of(seen.mobs, seen.player, aimed);
-    const radii = [2]f32{ Glove.reach_x, Glove.reach_y };
-    const gap: f32 = if (counting) ring_gap_counting else ring_gap;
-    const dots: usize = @intFromFloat(@round(fight_thunder.perimeter(radii) / gap));
-    const color: palette.Color = if (counting) .snow else .sky;
-    fight_thunder.dotted(sorted, body.feet, radii, @min(dots, ring_dots_most), color);
 }
 
 // the stomp's hand pressed in the ground (the impact frames flash its landing), its cracks

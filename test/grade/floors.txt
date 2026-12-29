@@ -532,12 +532,12 @@ art.cyborg.look.idle.right 90
 art.cyborg.look.idle.left 90
 art.cyborg.look.move.down 100
 art.cyborg.look.move.up 100
-art.cyborg.look.move.right 70
-art.cyborg.look.move.left 70
+art.cyborg.look.move.right 100
+art.cyborg.look.move.left 100
 art.cyborg.look.run.down 100
 art.cyborg.look.run.up 100
-art.cyborg.look.run.right 70
-art.cyborg.look.run.left 70
+art.cyborg.look.run.right 100
+art.cyborg.look.run.left 100
 art.cyborg.look.roll.down 100
 art.cyborg.look.roll.up 100
 art.cyborg.look.roll.right 80

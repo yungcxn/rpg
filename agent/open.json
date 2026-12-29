@@ -189,266 +189,6 @@
       ]
     },
     {
-      "id": "cyborg-form",
-      "title": "cyborg form: all his weapons in game, morph, body levels",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-23 23:05",
-      "after": [],
-      "notes": [
-        "plans/form-cyborg.txt: the ideas, sources, cut ideas (12-22)",
-        "body decided 12-23; cyborg-levels-* come last, once his weapons are in game"
-      ],
-      "begun": "2026-12-06 14:00",
-      "subs": [
-        {
-          "id": "cyborg-cold-start",
-          "title": "a full blow stalls the arm, a dash bump starts it",
-          "state": "done",
-          "notes": [
-            "after cyborg-wheel"
-          ]
-        },
-        {
-          "id": "cyborg-ball-struck",
-          "title": "his own cannonball can be punched faster or cut into pieces",
-          "state": "done",
-          "notes": [
-            "extends cyborg-cannon-game; a player's blow on a Shots kind, swap from cancel_from"
-          ]
-        },
-        {
-          "id": "cyborg-wind-pull",
-          "title": "the wind drawn into the charging cannon really pulls light mobs",
-          "state": "done",
-          "notes": [
-            "extends cyborg-cannon-game; the pull is the drawn cone"
-          ]
-        },
-        {
-          "id": "cyborg-rock-gates",
-          "title": "punch: rocks that only a full enough ram breaks, three tiers (stage 1, 3, 5)",
-          "state": "done",
-          "notes": [
-            "rock tiers in world types, Hits breaks tier when cyborg.rock_tier(level) >= tier"
-          ]
-        },
-        {
-          "id": "cyborg-pile-driver",
-          "title": "the punch pumps a stroke a level into what it hits, the last one throws",
-          "state": "done",
-          "notes": [
-            "extends cyborg-punch-game and its rock tiers; one stop a move"
-          ]
-        },
-        {
-          "id": "cyborg-parry",
-          "title": "he catches a blow in the arm and it winds the wheel two levels",
-          "state": "done",
-          "notes": [
-            "can_parry is false today, plans/forms.txt says he parries"
-          ]
-        },
-        {
-          "id": "cyborg-saber-smooth",
-          "title": "cyborg: the saber never goes into the ground and swings smoothly, every move, four sides",
-          "state": "done",
-          "notes": [
-            "the user 12-28: \"does not work properly and clips into the ground. it should feel smooth\"",
-            "second time (taste 12-23): find what no check measured, add the check, then retune"
-          ]
-        },
-        {
-          "id": "cyborg-mechanics-rescan",
-          "title": "cyborg: every mechanic of all arms played again: works, nothing cut or in the ground",
-          "state": "done",
-          "notes": [
-            "the user 12-28: \"rescanning if all mechanics work and do not clip\"; what is found is fixed",
-            "found so far, which arms cut over his soles, how to test: scratch/cyborg4/smooth/ux.txt"
-          ]
-        },
-        {
-          "id": "press-buffer-smooth",
-          "title": "all forms: a press late in a wind up or in the first ticks of a hurt is kept",
-          "state": "done",
-          "notes": [
-            "Player.zig remember: a press still alive as the blade comes out waits for the chain",
-            "hurt: his first 8 ticks hear no key, kept they go off as he is free",
-            "question: may a double tap give two blows? (his rule of 12-13 says no)"
-          ]
-        },
-        {
-          "id": "cyborg-ux",
-          "title": "cyborg: every arm answers when pressed: find what feels off by thorough play, fix it",
-          "state": "done",
-          "notes": [
-            "dash done; next buster gun, beat, then every arm: scratch/cyborg4/smooth/ux.txt",
-            "buster light: his gun is gone as he shoots, the shot floats 4 to 6 px over his fist",
-            "buster heavy: no sound as the window opens, a press just before it breaks all"
-          ]
-        },
-        {
-          "id": "cyborg-raises-cost",
-          "title": "what a light with layout.raises costs on the real gpu, perf ab",
-          "state": "ready",
-          "notes": [
-            "quiet machine; buster drill saber iron wheel thrower umbrella have it, riposte-light next"
-          ]
-        },
-        {
-          "id": "tree-cannon-laser-words",
-          "title": "tree words: cannon 5 says a beam crosses the view, against no laser",
-          "state": "done",
-          "notes": [
-            "src/game/ui/text/en.zig cannon_5; verdict 2026-12-04 round 2 no laser",
-            "seen by lane cyborg-3",
-            "gone in cyborg4/branch/tree: new words for every arm; done with that merge"
-          ]
-        },
-        {
-          "id": "cyborg-walk-right-grade",
-          "title": "cyborg walk right grades 70 (pillow shading on the big arm plate)",
-          "state": "idea",
-          "notes": [
-            "art.cyborg.look.move.right grades 70 (floors.txt): pillow shading on the arm plate",
-            "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
-            "then rerun blender cyborg/game.py and px rasterize (agent/workfiles/art/cyborg/sheet.txt)"
-          ]
-        },
-        {
-          "id": "cyborg-levels-strips",
-          "title": "cyborg levels: violet furnace 2 and 3 in every strip, all facings, up drawn new",
-          "state": "done",
-          "notes": [
-            "in game in the copy cyborg4/worn/tree (base beside it): worn_pack.zig, look.zig, chassis",
-            "seen 12-26 in the copy: twelve weapons, all sides, 2 and 3, the change; left: seat, gate",
-            "redraw: cyborg4/change/arms_lv.sh, then workfiles/art/cyborg/levels.py into assets worn"
-          ]
-        },
-        {
-          "id": "cyborg-levels-light",
-          "title": "cyborg levels: pipes, arm slots, chest fire and lens as light, smoke and night glow",
-          "state": "done",
-          "notes": [
-            "in the copy cyborg4/worn/tree 12-26, seen by night with every arm; waits for seat",
-            "px raster burning; <arm>_<n>_burning.png; view/form/cyborg/furnace.zig"
-          ]
-        },
-        {
-          "id": "cyborg-levels-pipes",
-          "title": "cyborg levels: with a weapon his exhausts stand on his back and are seen from the side",
-          "state": "done",
-          "notes": [
-            "they hung on the arm and slid behind his head; the picked picture shows them",
-            "rig.py bone pipes; all arms and base laid anew, in cyborg4/worn/tree, quick tests green",
-            "at the merge: look at the fins facing right at body 2, crowded beside the pipe"
-          ]
-        },
-        {
-          "id": "cyborg-levels-attacks",
-          "title": "cyborg levels: every attack fits the body worn: muzzle, fist, blade root, colours",
-          "state": "done",
-          "notes": [
-            "done in the copy cyborg4/worn/tree 12-26: afterimages, fins clear of the pipe, punch's arm",
-            "seen: every light, heavy and hold at body 2 and 3, all sides (worn/attacks/hold_*.png)",
-            "goes into main with cyborg-levels-strips, one merge"
-          ]
-        },
-        {
-          "id": "cyborg-levels-passives-page",
-          "title": "cyborg levels: which passives fit, new passives for body 2 and 3, a b c as a page",
-          "state": "done",
-          "notes": [
-            "1 exhausts a b c, 2 Full Steam, 3 Fuel, 4 Backfire, 5 The Valve: left body 2, right body 3",
-            "answer: a letter for 1; which passive at body 2, which at 3, or none",
-            "my picks: 1 c, Full Steam at 2, Fuel at 3"
-          ]
-        },
-        {
-          "id": "cyborg-levels-breath",
-          "title": "cyborg levels: his exhausts breathe: motes in, mouths light up, a breath of soot",
-          "state": "done",
-          "notes": [
-            "in main 12-27 13:50; seldom now (the user): as he changes in, then each 25 to 35 s",
-            "Exhaust.zig says when, art and view exhaust.zig draw; cyborg_pack.zig finds the mouths",
-            "seen on all sides, at night, dashing; 0.013 ms a frame; held in blows"
-          ]
-        },
-        {
-          "id": "cyborg-levels-passives",
-          "title": "cyborg levels: his rockets go by his body's level: 1, 3, 5 at body 1, 2, 3",
-          "state": "done",
-          "notes": [
-            "the user 12-27: only the rockets, no other passive: 1, 3, 5 at body 1, 2, 3",
-            "in cyborg4/branch/tree, all quick tests green 12-27 13:00; softer beside buster and punch"
-          ]
-        },
-        {
-          "id": "cyborg-levels-tree-page",
-          "title": "cyborg levels: where his tree branch grows: longer bough, own tree, underground",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "cyborg-levels-tree",
-          "title": "cyborg levels: tree branches for body 2 and 3 and their passives: nodes, art, words",
-          "state": "done",
-          "notes": [
-            "the user 12-27: \"for now A\": one tree, his bough longer; 26 nodes, 1 and 3 each, tree 183",
-            "built with the rockets in cyborg4/branch/tree 12-27; waits for the seat after worn's merge",
-            "sign a twig: the hud's own, px tree bakes it at the mark tree_menu.py leaves"
-          ]
-        },
-        {
-          "id": "cyborg-levels-sounds",
-          "title": "cyborg levels: steps, idle hum, pipes and the change sound heavier by level",
-          "state": "done",
-          "notes": [
-            "the user 12-27: 1 a, the flue: hollow pipes; the whole breath only about each 30 s",
-            "built in cyborg4/branch/tree: recipe body.zig, Kit layers by body, Exhaust.zig sounds",
-            "goes in with the second merge; steps, dash, landing under the human's, breath as heard"
-          ]
-        },
-        {
-          "id": "cyborg-levels-check",
-          "title": "cyborg levels: every weapon played at every body level, goldens, kb, plans cut",
-          "state": "done",
-          "notes": [
-            "the session plays it in rounds, no playtest for the user",
-            "six pairs, no weapon above his body: the level rule, kb/design/forms.txt"
-          ]
-        },
-        {
-          "id": "arms-pass-things",
-          "title": "every attack breaks pots and bushes, whatever weapon or form",
-          "state": "done",
-          "notes": [
-            "the user 12-29: \"usually attacks in general break them. no special cases needed\"",
-            "today's exceptions: spares_things in system/fight/statue.zig; it goes",
-            "the map and the order of work: handoff/cyborg.txt"
-          ]
-        },
-        {
-          "id": "cyborg-holo-wall",
-          "title": "cyborg: his gate, a wall of light that lets only him through",
-          "state": "done",
-          "notes": [
-            "built in game 12-28; then one page: is it okay so, no options"
-          ]
-        },
-        {
-          "id": "auto-target-ring",
-          "title": "a faint ring round the foe an auto aiming weapon would take, in its reach",
-          "state": "ready",
-          "notes": [
-            "the user 12-29: only while he stands in it, as the glove's, that one lighter too; not red",
-            "glove fork kittygun bats shadow, the bow too; today view/fight/glove.zig add_ring",
-            "answers: kb/design/combat.txt reach rings; next the page of three looks, small, one round"
-          ]
-        }
-      ]
-    },
-    {
       "id": "weapon-remaster",
       "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
       "topic": "weapons",
@@ -1872,6 +1612,20 @@
       ]
     },
     {
+      "id": "agent-setup-check",
+      "title": "agent setup: did it help, measured on the first job after it",
+      "topic": "setup",
+      "state": "ready",
+      "at": "2026-12-22 14:05",
+      "after": [],
+      "notes": [
+        "before: 46 % of red gates lints alone, context peak 451k median, $9.5 list a session",
+        "before: 220k context at the first src edit; 13 mockup rounds; 6 sessions of opus 5.6 only",
+        "count rounds a feature and verdicts of \"not what i said\"; undo what did not help"
+      ],
+      "est": 60
+    },
+    {
       "id": "class-rules",
       "title": "class rules: the level 2 words in code, the riposte and the hone",
       "topic": "weapons",
@@ -2278,7 +2032,6 @@
       "state": "ready",
       "at": "2026-12-28 00:44",
       "after": [
-        "cyborg-form",
         "alien-form",
         "dragon-form",
         "fighter-form",
@@ -2321,22 +2074,6 @@
           "state": "ready"
         }
       ]
-    },
-    {
-      "id": "agent-setup-check",
-      "title": "agent setup: did it help, measured on the first job after it",
-      "topic": "setup",
-      "state": "ready",
-      "at": "2026-12-22 14:05",
-      "after": [
-        "cyborg-form"
-      ],
-      "notes": [
-        "before: 46 % of red gates lints alone, context peak 451k median, $9.5 list a session",
-        "before: 220k context at the first src edit; 13 mockup rounds; 6 sessions of opus 5.6 only",
-        "count rounds a feature and verdicts of \"not what i said\"; undo what did not help"
-      ],
-      "est": 60
     },
     {
       "id": "scroll-levels",
@@ -2396,7 +2133,6 @@
       "state": "idea",
       "at": "2026-12-18 17:30",
       "after": [
-        "cyborg-form",
         "form-gates",
         "fighter-form"
       ],
@@ -2461,7 +2197,6 @@
       "state": "ready",
       "at": "2026-12-06 02:40",
       "after": [
-        "cyborg-form",
         "alien-form",
         "dragon-form",
         "fighter-form",
@@ -2618,7 +2353,6 @@
       "state": "ready",
       "at": "2026-12-28 00:20",
       "after": [
-        "cyborg-form",
         "alien-form",
         "dragon-form",
         "fighter-form",
@@ -2795,7 +2529,6 @@
       "state": "idea",
       "at": "2026-12-23 11:15",
       "after": [
-        "cyborg-form",
         "alien-form",
         "dragon-form",
         "fighter-form",
@@ -2819,7 +2552,6 @@
       "state": "idea",
       "at": "2026-12-28 00:20",
       "after": [
-        "cyborg-form",
         "alien-form",
         "dragon-form",
         "fighter-form",
@@ -2863,7 +2595,6 @@
       "state": "ready",
       "at": "2026-12-28 00:20",
       "after": [
-        "cyborg-form",
         "alien-form",
         "dragon-form",
         "fighter-form",

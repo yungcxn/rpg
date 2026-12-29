@@ -17,7 +17,7 @@ const Ebur = @This();
 
 // kb/design/weapons.txt Ebur: a single arrow bends onto prey this near the facing; a level adds a
 // tile of flight to every arrow
-const pull_degrees = 20;
+pub const pull_degrees = 20;
 const tile = layout.tile_px;
 // px ahead of the feet and over them the arrow leaves the bow
 const bow_ahead = 6;
@@ -67,7 +67,7 @@ fn loose(self: *Ebur, scene: Scene, spec: combat.Spec) void {
     const arrow = Shots.specs.getPtrConst(kind);
     const bow = ground - fixed.from_px(.{ 0, arrow.up });
     const least = @cos(std.math.degreesToRadians(@as(f32, pull_degrees)));
-    const prey = aim.nearest_ahead(scene, least, reach);
+    const prey = aim.nearest_ahead(player, scene.mobs, least, reach);
     if (move == .riposte) self.riposted = aim.mob(prey);
     const way = aim.toward(scene, prey, ground);
 

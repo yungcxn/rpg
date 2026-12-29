@@ -83,6 +83,7 @@ test {
     _ = @import("overworld/test_overworld.zig");
     _ = @import("overworld/test_spots.zig");
     _ = @import("overworld/hollows.zig");
+    _ = @import("overworld/land_floor.zig");
     _ = @import("overworld/painted.zig");
 }
 

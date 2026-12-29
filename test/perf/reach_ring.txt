@@ -1,0 +1,32 @@
+# perf scene: the vampire with his bats among eight foes in reach: their rings, each mark by its floor
+pause
+tree bare
+fx impact off
+weather clear
+clock 12
+give plated_ring 1
+form vampire
+weapon bats
+level bats 3
+tp 540 600
+step 30
+spawn crab 537 599 0
+spawn crab 543 600 1
+spawn crab 539 602 2
+spawn crab 542 598 3
+spawn crab 538 598 4
+spawn crab 544 602 5
+spawn crab 536 601 6
+spawn crab 541 597 7
+mob 0 recover 60000
+mob 1 recover 60000
+mob 2 recover 60000
+mob 3 recover 60000
+mob 4 recover 60000
+mob 5 recover 60000
+mob 6 recover 60000
+mob 7 recover 60000
+step 5
+expect form=vampire
+perf 300
+quit

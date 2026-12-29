@@ -264,6 +264,18 @@ pub fn ground(of_ground: grounds.Ground, x: u32, y: u32, corners: u4) u32 {
     return cell.second_page_tile(cell.at(tx + at, ty));
 }
 
+/// the ground a map cell is a tile of, an edge or a whole one; null: it is something else
+pub fn ground_of(bits: u32) ?grounds.Ground {
+    const own: layout.Cell = @bitCast(bits);
+    if (own.tint == 0) return null;
+    for (std.enums.values(grounds.Ground)) |of_ground| {
+        const tx, const ty = runs.get(of_ground);
+        const into = std.math.sub(u8, own.tx, tx) catch continue;
+        if (own.ty == ty and into < grounds.looks.get(of_ground).tiles()) return of_ground;
+    }
+    return null;
+}
+
 const Ends = std.EnumArray(grounds.High, [2]Piece);
 
 const rock_at = blk: {

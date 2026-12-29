@@ -986,6 +986,7 @@ test {
     _ = @import("system/weapon/test_hedgecutter.zig");
     _ = @import("system/weapon/test_knock.zig");
     _ = @import("system/weapon/test_reach.zig");
+    _ = @import("system/weapon/test_seek.zig");
     _ = @import("system/weapon/test_wellchain.zig");
     _ = @import("system/weapon/test_kittygun.zig");
     _ = @import("system/weapon/test_ebur.zig");

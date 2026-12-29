@@ -23,3 +23,8 @@ or form's own effects: its file; the patterns: agent/taste.txt.
   stacks growing to the top? on each other?"; "3 px up, newest on top"
 2026-12-17 yes the hit numbers: "review done, its good"
 2026-12-17 yes the status icons: "purple drop, hourglass" (poison, slow)
+2026-12-29 yes the reach rings, page reach-rings: "your picks. but 2) is wandering arc out of the
+  floor tiles. we need this for all ground tiles shown and i need it in code such that new ground
+  without such set is comptime error. exhaustive checking is needed there"; "arc marks lean to him,
+  but make it really flexible any degree should be showable not just e.g. fixed to 45"; no the
+  fades: "no fade that fast fade in fade out looks weird, just instantly drawn no fade"

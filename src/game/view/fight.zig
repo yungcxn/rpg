@@ -4,6 +4,7 @@ const std = @import("std");
 const Game = @import("../Game.zig");
 const Sorted = @import("engine:Sorted.zig");
 const FightSeen = @import("fight/Seen.zig");
+const reach_ring = @import("fight/reach_ring.zig");
 const fight_plain = @import("fight/plain.zig");
 const combat = @import("../fight/combat.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -74,6 +75,7 @@ pub fn seen(game: *const Game, cam: [2]f32, view: [2]f32) FightSeen {
         .carry = &game.carry,
         .blade_look = game.blade_look(),
         .sky = game.weather_now(),
+        .wet = .of(&game.counters),
         .tick = game.tick,
         .cam = cam,
         .view = view,
@@ -82,6 +84,7 @@ pub fn seen(game: *const Game, cam: [2]f32, view: [2]f32) FightSeen {
 
 /// every class's world sprites, in roster order
 pub fn add(sorted: *Sorted, fight_seen: FightSeen) void {
+    reach_ring.add(sorted, fight_seen);
     inline for (comptime std.enums.values(combat.Weapon)) |weapon| {
         files.get(weapon).add(sorted, fight_seen);
     }

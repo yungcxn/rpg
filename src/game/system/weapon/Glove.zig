@@ -160,10 +160,21 @@ pub fn nearest(player: *const Player, mobs: *const Mobs) ?fight_hit.Target {
     return best;
 }
 
-// the mob the glove is on while it stays in reach, else the nearest, with none the nearest thing
 fn aim(self: *const Glove, scene: Scene) ?fight_hit.Target {
-    if (self.target) |kept| if (kept != .object and reached(scene, kept)) return kept;
-    return nearest(scene.player, scene.mobs) orelse nearest_thing(scene);
+    return self.foe(scene.player, scene.mobs) orelse nearest_thing(scene);
+}
+
+/// the foe the next key sends it at: the one it is on while that stays in reach, else the nearest
+pub fn foe(self: *const Glove, player: *const Player, mobs: *const Mobs) ?fight_hit.Target {
+    if (self.target) |kept| {
+        const stays = switch (kept) {
+            .mob => |i| mobs.alive(i) and in_ring(mobs.feet(i), player.feet_middle()),
+            .dummy => in_ring(Dummy.feet(game_overworld.built.dummy), player.feet_middle()),
+            .object => false,
+        };
+        if (stays) return kept;
+    }
+    return nearest(player, mobs);
 }
 
 fn nearest_thing(scene: Scene) ?fight_hit.Target {

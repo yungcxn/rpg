@@ -27,8 +27,8 @@ const Thunder = @This();
 
 pub const max = 4;
 // lengths in subpixels; fork_cone: the cosine of the fork's half angle
-const fork_reach = fixed.sub(72);
-const fork_cone = 0.55;
+pub const fork_reach = fixed.sub(72);
+pub const fork_cone = 0.55;
 // with nobody ahead the fork crackles into the ground this far out
 const fizzle = fixed.sub(40);
 // the strike, from a tap to a full hold (`fight_combat.charge_full`), in px
@@ -96,7 +96,7 @@ pub fn after_mobs(self: *Thunder, context: Context) void {
 pub fn fork(scene: Scene, zaps: *Zaps, jumps: u2) void {
     const from = scene.player.hands();
     const spec = scene.player.spec();
-    const target = ahead(scene) orelse thing_ahead(scene) orelse {
+    const target = ahead(scene.player, scene.mobs) orelse thing_ahead(scene) orelse {
         const way = fixed.from_px(scene.player.dir.way());
         const ground = scene.player.feet_middle() + fixed.scale(way, fizzle);
         zaps.arc(scene, from, ground, false);
@@ -123,10 +123,10 @@ pub fn fork(scene: Scene, zaps: *Zaps, jumps: u2) void {
     }
 }
 
-// or the dummy when it stands nearer
-fn ahead(scene: Scene) ?fight_hit.Target {
-    const way = fixed.from_px(scene.player.dir.way());
-    const feet = scene.player.feet_middle();
+/// the mob the fork leaps to, or the dummy when it stands nearer
+pub fn ahead(player: *const Player, mobs: *const Mobs) ?fight_hit.Target {
+    const way = fixed.from_px(player.dir.way());
+    const feet = player.feet_middle();
     var best: ?fight_hit.Target = null;
     var best_reach = fork_reach;
     const dummy = Dummy.feet(game_overworld.built.dummy);
@@ -134,7 +134,6 @@ fn ahead(scene: Scene) ?fight_hit.Target {
         best = .dummy;
         best_reach = distance;
     }
-    const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
         const distance = in_cone(feet, way, mobs.feet(i), best_reach) orelse continue;

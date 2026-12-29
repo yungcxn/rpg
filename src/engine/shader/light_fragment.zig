@@ -229,6 +229,8 @@ fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, sunlit: f32
             const across = d2 + feet_dy * feet_dy * (raised_flat * raised_flat - 1.0);
             raised = @max(raised, raised_most * (1.0 - @sqrt(across / r2)));
         }
+        // it only lifts the ground: no shade of it to look for
+        if (l.luma == 0) continue;
         const fall = (1.0 - d2 / r2) * (1.0 - d2 / r2);
         if (layout.get(layout.Shape, "warm", l.shape) != 0) warm += fall * l.luma;
         // toward the light itself on screen: its base lifted by its height

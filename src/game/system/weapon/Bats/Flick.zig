@@ -308,20 +308,21 @@ fn prey(scene: Scene, lane: usize) ?u8 {
     var taken: Mobs.Set = .empty;
     var n: usize = 0;
     while (n < found.len) : (n += 1) {
-        const i = nearest_seen(scene, &taken) orelse break;
+        const i = nearest(scene.player, scene.mobs, &taken) orelse break;
         taken.set(i);
         found[n] = i;
     }
     return if (n == 0) null else found[if (lane < n) lane else 0];
 }
 
-fn nearest_seen(scene: Scene, taken: *const Mobs.Set) ?u8 {
-    const feet = fixed.to_float(scene.player.feet_middle());
+/// the nearest live mob in the hunt that is not in `taken`
+pub fn nearest(player: *const Player, mobs: *const Mobs, taken: *const Mobs.Set) ?u8 {
+    const feet = fixed.to_float(player.feet_middle());
     var best: ?u8 = null;
     var best_far: f32 = std.math.floatMax(f32);
-    for (0..scene.mobs.n) |i| {
-        if (taken.isSet(i) or !scene.mobs.alive(i)) continue;
-        const off = fixed.to_float(scene.mobs.middle(i)) - feet;
+    for (0..mobs.n) |i| {
+        if (taken.isSet(i) or !mobs.alive(i)) continue;
+        const off = fixed.to_float(mobs.feet(i)) - feet;
         const share = [2]f32{ off[0] / hunt[0], off[1] / hunt[1] };
         if (share[0] * share[0] + share[1] * share[1] > 1) continue;
         const far = off[0] * off[0] + off[1] * off[1];

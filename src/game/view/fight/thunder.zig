@@ -63,7 +63,7 @@ fn ring(sorted: *Sorted, at: [2]f32, radius: f32, color: palette.Color) void {
 }
 
 /// `dots` dots spread evenly round the ellipse of `radii` lying flat on the ground around `at`
-pub fn dotted(
+fn dotted(
     sorted: *Sorted,
     at: [2]f32,
     radii: [2]f32,
@@ -84,7 +84,7 @@ pub fn dotted(
 }
 
 /// an ellipse's length (ramanujan's)
-pub fn perimeter(radii: [2]f32) f32 {
+fn perimeter(radii: [2]f32) f32 {
     const a = radii[0];
     const b = radii[1];
     return std.math.pi * (3 * (a + b) - @sqrt((3 * a + b) * (a + 3 * b)));

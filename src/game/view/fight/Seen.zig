@@ -8,6 +8,7 @@ const Shots = @import("../../entity/Shots.zig");
 const Status = @import("../../entity/Status.zig");
 const Player = @import("../../Player.zig");
 const Carry = @import("../../player/Carry.zig");
+const Wet = @import("../../overworld/Wet.zig");
 const Skilltree = @import("../../Skilltree.zig");
 
 runs: *const system_weapon.Runs,
@@ -19,6 +20,7 @@ skilltree: *const Skilltree,
 carry: *const Carry,
 blade_look: art_player.sword.BladeLook,
 sky: weather.State,
+wet: Wet,
 tick: u32,
 cam: [2]f32,
 view: [2]f32,

@@ -312,6 +312,14 @@ between frames (~0.1 us after the integer format), trig tables for event sites (
 and hop shots, the cyborg's dash ring, stream motes: sinf 3.1 ns, hot-hits), the status parts'
 every / stacks divide (a held stack's tick, like the runtime divisors above).
 
+lights that lift the grass (layout.raises, 2026-12-29, real gpu, 1280x720, ab 10 rounds): four of
+46 px held on him cost gpu_light 0.0154 against 0.0133 ms without; a light of no color of its own
+now looks for no shadow: 0.0123, the same picture. Free: any weapon or the riposte may have one. A
+scene that fires the buster quickly shows none (its lifts are under 4 px): check a load is drawn.
+
+reach rings (2026-12-29, fast, test/perf/reach_ring.txt): eight foes round him 0.004 ms of scene; it
+was 0.028 with the rim walked anew for each foe and all 121 bridge pieces asked for each mark.
+
 not worth it here (researched 2026-12-18; do not research again): threads or jobs for the sim (a
 futex wake and answer of a thread idle 1 ms measured 100-180 us median, 300 us p99 here
 2026-12-18: more than the 0.14 ms frame; Amdahl), an ecs, lto (glfw and vulkan are shared

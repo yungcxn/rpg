@@ -712,3 +712,35 @@ hold up
 step 64
 golden cyborg_holo_lets
 release
+# the reach of what picks its foe by itself (view/fight/reach_ring.zig): the glove's ring over road and
+# grass, two foes in one outline, the taken one's marks lean; the kitty gun's arc; a ring on a bridge
+clock 12
+form human
+weapon glove
+tp 391 94
+step 30
+spawn crab 390 94 0
+mob 0 recover 60000
+spawn crab 394 94 1
+mob 1 recover 60000
+step 5
+golden reach_ring_road
+weapon kittygun
+level kittygun 2
+tp 543 600
+step 5
+hold left
+step 2
+release
+spawn crab 540 600 0
+mob 0 recover 60000
+spawn crab 390 94 1
+step 20
+golden reach_arc_kitty
+weapon glove
+tp 394 612
+step 5
+spawn crab 393 612 0
+mob 0 recover 60000
+step 20
+golden reach_ring_bridge

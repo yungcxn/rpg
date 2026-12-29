@@ -46,6 +46,13 @@ pub const material = image_of(&material_blob, layout.MaterialTexel);
 pub const menu = image_of(&menu_blob, layout.ColorTexel);
 pub const bodies: body_runs.Kept = .linked(@embedFile("bodies_head"));
 
+/// the palette index of a sheet px, 0 clear
+pub fn color(x: u32, y: u32) palette.Color {
+    const word = colors.texels[y * sheet_w_texels + x / layout.color_px];
+    const at: u5 = @intCast(x % layout.color_px * layout.color_bits);
+    return @fromBackingInt(@as(u4, @truncate(word >> at)));
+}
+
 pub fn elevation(x: u32, y: u32) u32 {
     const per = layout.material_px;
     const offset = header_bytes + (y * material_w_texels + x / per) * bytes_per_word;

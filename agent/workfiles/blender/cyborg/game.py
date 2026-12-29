@@ -41,10 +41,15 @@ WALK = P.WALK
 HURT = P.HURT
 
 
-# the guard's upper arm, swung by 0.6 of the other arm's stride swing
+# the guard walking: the upper arm swung by 0.6 of the other arm's stride swing, ahead of the chest,
+# and the fist level all the way: swung back past upright both turned a flat side to the eye and the
+# shoulder lost its light (two frames of six a pink slab)
+GUARD, LEVEL = -28, -104
+
+
 def side_guard(p):
-    rest = C.SIDE["upperarm_R"]
-    return (rest[0] + p.get("upperarm.L", (0, 0, 0))[0] * 0.6, 0, rest[2])
+    up = GUARD + p.get("upperarm.L", (0, 0, 0))[0] * 0.6
+    return {"upperarm.R": (up, 0, C.SIDE["upperarm_R"][2]), "forearm.R": (LEVEL - up, 0, 0)}
 
 
 def own(poses):
@@ -57,8 +62,7 @@ ACTIONS = {
     "walk": [(t, own(p)) for t, p in P.ACTIONS["walk"]],
     # the big arm in the side guard as the idle holds it, swinging a little with the stride (the
     # user 2026-12-08, page b: walking it melted into the legs); keys are bone names (upperarm.R)
-    "walk_side": [(t - WALK + WALK_SIDE, own({**p, "upperarm.R": side_guard(p),
-                                              "forearm.R": C.SIDE["forearm_R"]}))
+    "walk_side": [(t - WALK + WALK_SIDE, own({**p, **side_guard(p)}))
                   for t, p in P.ACTIONS["walk"]],
     "hurt": [(t, own(p)) for t, p in P.ACTIONS["hurt"]],
     "hunch": [(t, own(p)) for t, p in P.ACTIONS["hunch"]],
