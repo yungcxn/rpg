@@ -62,6 +62,7 @@ const foe = @import("foe.zig");
 const point = @import("point.zig");
 const club = @import("Thrower/club.zig");
 const Tower = @import("Thrower/Tower.zig");
+const fight_hit = @import("../fight/hit.zig");
 
 const Seen = struct { move: combat.Move, ticks: u32 };
 
@@ -432,6 +433,7 @@ fn strikes(self: *Thrower, context: Context, which: usize) void {
     const near = @max(0, tip - 16 - @as(i32, @intFromFloat(longer)));
     const farther: i32 = if (player.dir == .down) farther_down else 0;
     const box = Staff.ahead_of(player, near, tip + past[which] + farther, sides[which]);
+    fight_hit.hit_objects(scene, box, if (which == 3) .heavy else .light);
     var nth: usize = 0;
     while (point.nearest(scene, box, player.dir, self.struck)) |target| : (nth += 1) {
         self.struck.set(point.bit(target));
@@ -590,6 +592,7 @@ fn drags(self: *Thrower, context: Context, ticks: u32) void {
     if (self.weapon) |mob| self.struck.set(mob);
     if (self.hooked) |mob| self.struck.set(mob);
     const box = Staff.ahead_of(player, 2, shoulder_far, 8);
+    fight_hit.hit_objects(scene, box, .light);
     while (point.nearest(scene, box, player.dir, self.struck)) |target| {
         self.struck.set(point.bit(target));
         self.leaves_at(scene, target, shoulder_size);
@@ -613,6 +616,7 @@ fn heels(self: *Thrower, context: Context) void {
     const scene = context.scene;
     const player = scene.player;
     const box = Staff.ahead_of(player, heels_near, heels_far, hand_side);
+    fight_hit.hit_objects(scene, box, .light);
     while (point.nearest(scene, box, player.dir, self.struck)) |target| {
         self.struck.set(point.bit(target));
         if (self.struck.count() == 1) self.hits(scene, "hit1");
@@ -715,6 +719,7 @@ fn fallen(self: *Thrower, context: Context, nth: u32) void {
     const crack: i32 = if (level == 2) crack_px else 0;
     const slid: i32 = if (nth > 0) slid_px else 0;
     const box = Staff.ahead_of(player, 4, tower.length() + crack + slid, 12);
+    fight_hit.hit_objects(scene, box, .heavy);
     if (nth == 0) {
         self.leaves_felled(scene);
         say(scene, "fell_great", 0);

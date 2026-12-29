@@ -11,6 +11,7 @@ const point = @import("../point.zig");
 const biting = @import("biting.zig");
 const Saber = @import("../Saber.zig");
 const LiveWire = @import("LiveWire.zig");
+const fight_hit = @import("../../fight/hit.zig");
 
 const steps_px = 5;
 /// px he leans on between two bites, never in one
@@ -75,6 +76,7 @@ fn boots(saber: *Saber, context: Context) void {
     // the boot goes through it into the small one at its back
     const from = biting.distance(scene, wall.?);
     const box = Staff.ahead_of(player, from + 2, from + behind_px, 10);
+    fight_hit.hit_objects(scene, box, .light);
     var passed = saber.struck;
     while (biting.in_reach(scene, box, player.dir, passed)) |target| {
         passed.set(point.bit(target));

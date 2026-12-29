@@ -28,6 +28,7 @@ const Scene = @import("../../Scene.zig");
 const foe = @import("../foe.zig");
 const Pipe = @import("../Pipe.zig");
 const arm_sound = @import("../arm_sound.zig");
+const fight_hit = @import("../../fight/hit.zig");
 
 /// the pipe's mouth ahead of him; a foe's middle so far before it is near as he starts to blow: two
 /// tiles of grass and half a foe
@@ -273,6 +274,8 @@ fn taps(self: *Bubble, pipe: *Pipe, scene: Scene, tick: u32) void {
             .size = 16,
             .seed = @intCast(k),
         });
+        const at = fixed.box_about(Pipe.subpixels(self.spots[k]), @splat(32));
+        fight_hit.hit_objects(scene, at, .flown);
         const i = self.foes[k] orelse continue;
         Pipe.strike(scene, i, spec.damage, spec.poise, "burst_great", 0);
     }

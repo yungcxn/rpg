@@ -4,6 +4,7 @@ const fixed = @import("engine:fixed.zig");
 const vecmath = @import("engine:vecmath.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const Player = @import("../../../Player.zig");
+const fight_hit = @import("../../fight/hit.zig");
 const world_grid = @import("../../../world/grid.zig");
 const Scene = @import("../../Scene.zig");
 const foe = @import("../foe.zig");
@@ -33,7 +34,9 @@ pub fn free_ahead(scene: Scene, feet: [2]f32, dir: SheetStrip.Dir, far: f32) [2]
         const at = along(feet, dir, gone + 6);
         const x: i32 = @intFromFloat(at[0]);
         const y: i32 = @intFromFloat(at[1]);
-        if (world_grid.Tiles.first_solid_in(scene.solid, .{ x - 2, y - 2, 4, 3 }) != null) break;
+        const box = [4]i32{ x - 2, y - 2, 4, 3 };
+        const walled = world_grid.Tiles.first_solid_in(scene.solid, box) != null;
+        if (walled and !fight_hit.gives_way(scene, box)) break;
     }
     return along(feet, dir, @min(far, gone));
 }

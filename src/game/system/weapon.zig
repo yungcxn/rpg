@@ -25,9 +25,6 @@ const system_world_cloud = @import("world/cloud.zig");
 const class = @import("../fight/class.zig");
 const Dummy = @import("../entity/Dummy.zig");
 const game_overworld = @import("../overworld.zig");
-const layout = @import("engine:shader/layout.zig");
-
-const half_tile = layout.tile_px / 2;
 
 // the system file of each class: its fields are its run state; its hooks blade, bite, cut,
 // landed, press, step, after_mobs and reset take a Context, each optional (q and a 2026-12-15: a
@@ -251,20 +248,7 @@ fn strike(runs: *Runs, hooks: Context, box: [4]i32) void {
                 @field(runs, @tagName(held)).landed(hooks, box),
         }
     }
-    for (game_overworld.built.obj_pos, 0..) |spot, i| {
-        const missed = scene.progress.gone.isSet(i) or
-            !fixed.overlaps(box, fight_hit.object_box(spot));
-        if (missed) continue;
-        if (game_overworld.built.obj_kind[i] == .rock) {
-            if (scene.swing.rang) continue;
-            scene.swing.rang = true;
-            const corner = fixed.from_px(spot);
-            const foot = corner[1] + (layout.tile_px - 1) * fixed.one;
-            const middle = corner + fixed.from_px(@splat(half_tile));
-            system_fx_particle.blade_hit(scene, middle, foot, scene.player.feet_middle());
-        }
-        _ = fight_hit.hit_object(scene, i);
-    }
+    fight_hit.hit_objects(scene, box, combat.weight(scene.player.move));
 }
 
 /// a respawn: every class's system starts over

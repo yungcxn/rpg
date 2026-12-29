@@ -186,6 +186,7 @@ fn pass(self: *Cloud, bats: *Bats, context: Context, point: Bats.Point, b: usize
     const spec = class.spec(.bats, .channeled);
     const damage = combat.leveled(spec.damage, @intCast(self.level - 1));
     const box = point.box(self.stage);
+    fight_hit.hit_objects(scene, box, .flown);
     if (!self.dummy_struck and fixed.overlaps(box, Dummy.body(game_overworld.built.dummy))) {
         self.dummy_struck = true;
         fight_hit.hit_dummy(scene, if (self.way == .left) -1 else 1, damage, .flown);

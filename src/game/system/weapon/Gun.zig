@@ -17,7 +17,7 @@ leapt_from: [2]f32 = .{ 0, 0 },
 slid_from: [2]f32 = .{ 0, 0 },
 // foes the running blow has met
 met: Mobs.Set = .empty,
-struck: Struck = .{},
+on_dummy: bool = false,
 shots: Salvo = .{},
 marks: Marks = .{},
 breaths: Breaths = .{},
@@ -96,8 +96,6 @@ pub const Stand = struct {
 const Seen = struct { move: combat.Move, ticks: u32 };
 
 /// what the running blow has struck that no list of foes knows: each is struck once
-pub const Struck = struct { rock: bool = false, dummy: bool = false };
-
 /// px a tick he comes down when he is torn off the gun
 const falls_px = 3;
 /// px before his feet the stamp hits, the leap's furrow begins
@@ -258,7 +256,7 @@ fn acts(self: *Gun, context: Context) void {
 fn begins(self: *Gun, scene: Scene) void {
     const player = scene.player;
     self.met = .empty;
-    self.struck = .{};
+    self.on_dummy = false;
     if (player.move == .light1 and self.loads > 0) player.move = .light4;
     switch (fight_form_pirate_gun.deeds.get(player.move)) {
         .volley, .braced => {
@@ -437,7 +435,7 @@ fn strikes(self: *Gun, context: Context, zone: Zone, blow: Blow) bool {
         if (!self.finds(scene, i, feet, zone)) continue;
         struck = self.takes(context, i, blow, feet) or struck;
     }
-    cuts(scene, zone.box(feet), blow.harm, &self.struck);
+    cuts(scene, zone.box(feet), blow.harm, .light, &self.on_dummy);
     return struck;
 }
 
@@ -454,12 +452,18 @@ fn takes(self: *Gun, context: Context, i: usize, blow: Blow, from: [2]f32) bool 
     return self.hits(context, i, felt, from);
 }
 
-/// pots, bushes, rocks and the dummy in `box`
-pub fn cuts(scene: Scene, box: [4]i32, damage: u16, struck: *Struck) void {
-    fight_hit.hit_objects(scene, box, &struck.rock);
+/// the things in `box`, met at `weight`, and the dummy once
+pub fn cuts(
+    scene: Scene,
+    box: [4]i32,
+    damage: u16,
+    weight: combat.Weight,
+    on_dummy: *bool,
+) void {
+    fight_hit.hit_objects(scene, box, weight);
     const dummy = game_overworld.built.dummy;
-    if (struck.dummy or !fixed.overlaps(box, Dummy.body(dummy))) return;
-    struck.dummy = true;
+    if (on_dummy.* or !fixed.overlaps(box, Dummy.body(dummy))) return;
+    on_dummy.* = true;
     const side: i8 = if (Dummy.feet(dummy)[0] < scene.player.feet_middle()[0]) -1 else 1;
     fight_hit.hit_dummy(scene, side, damage, .flown);
 }
@@ -521,7 +525,7 @@ fn turns(self: *Gun, context: Context, ticks: u32) void {
         if (went_in) struck = at;
     }
     if (struck) |at| self.din.met(scene, "turnhit", player.gain, at);
-    cuts(scene, ring.box(feet), harm.turn[player.gain], &self.struck);
+    cuts(scene, ring.box(feet), harm.turn[player.gain], .light, &self.on_dummy);
 }
 
 // how far round from his look, from the side the turn begins on
@@ -812,7 +816,7 @@ fn butts(self: *Gun, context: Context, upright: bool) void {
             self.din.met(scene, "ram_great", gain, at);
         } else self.din.met(scene, "ram", gain, at);
     }
-    cuts(scene, zone.box(feet), harm.leap[gain], &self.struck);
+    cuts(scene, zone.box(feet), harm.leap[gain], .light, &self.on_dummy);
     if (stopped) self.comes_down(scene);
 }
 

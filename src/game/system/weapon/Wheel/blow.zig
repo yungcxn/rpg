@@ -45,6 +45,7 @@ pub fn bites(wheel: *Wheel, context: Context, mob: u8, kind: Bite, harm: u16) vo
     const warmth = wheel.warm();
     const great = kind == .last;
     const at = fixed.px_float(scene.mobs.feet(mob));
+    fight_hit.hit_objects(scene, scene.mobs.body_of(mob), .flown);
     wheel.turn +%= 1;
     wheel.leave(scene, .{
         .kind = switch (kind) {
@@ -114,18 +115,21 @@ pub fn tumbles(wheel: *Wheel, scene: Scene) void {
     }
 }
 
-// a rock stops the game as it rings: under the saw it does so now and then, not each tick
-const rings_apart = 30;
+fn rim(wheel: *const Wheel) [4]i32 {
+    const x: i32 = @intFromFloat(wheel.at[0]);
+    const y: i32 = @intFromFloat(wheel.at[1]);
+    return .{ x - rim_px, y - rim_px, 2 * rim_px, rim_px + 2 };
+}
+
+/// on its way out it harms nobody yet, no pot stops it
+pub fn cuts_through(wheel: *const Wheel, scene: Scene) void {
+    fight_hit.hit_objects(scene, rim(wheel), .flown);
+}
 
 // pots, bushes and the dummy under the saw; true: something held it up
 pub fn cuts_things(wheel: *Wheel, scene: Scene) bool {
-    const x: i32 = @intFromFloat(wheel.at[0]);
-    const y: i32 = @intFromFloat(wheel.at[1]);
-    const box = [4]i32{ x - rim_px, y - rim_px, 2 * rim_px, rim_px + 2 };
-    const rests = if (wheel.rang) |tick| scene.tick -| tick < rings_apart else false;
-    var rang = rests;
-    fight_hit.hit_objects(scene, box, &rang);
-    if (rang and !rests) wheel.rang = scene.tick;
+    const box = rim(wheel);
+    fight_hit.hit_objects(scene, box, .light);
     if (!fixed.overlaps(box, Dummy.body(game_overworld.built.dummy))) return false;
     if (wheel.phase != .drives and scene.tick % Wheel.saw_beat != 0) return false;
     const middle = Dummy.feet(game_overworld.built.dummy)[0];

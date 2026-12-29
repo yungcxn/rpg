@@ -289,6 +289,7 @@ fn runs_down(self: *Flag, context: Context) bool {
     const box = reached(player, fight_form_pirate_flag.run_blow);
     const had = self.run_met.count();
     var stopped = false;
+    fight_hit.hit_objects(scene, box, .heavy);
     var met = scene.mobs.meet(box, .body, &self.run_met);
     while (met.next()) |i| {
         const from = player.feet_middle();

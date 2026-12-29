@@ -28,8 +28,6 @@ hooked: [stops_most]?u8 = @splat(null),
 strays: [stops_most]u8 = @splat(0),
 next_bite: u32 = 0,
 nth: u8 = 0,
-// as a rock last rang on it
-rang: ?u32 = null,
 // home by its own way, not put away: he stands there a moment with it
 caught: bool = false,
 // a big one that stops the wheel
@@ -184,7 +182,6 @@ pub fn reset(self: *Wheel, context: Context) void {
     self.goes_home();
     self.heat = 0;
     self.seen = null;
-    self.rang = null;
     self.tosses.clear();
     for (&self.marks) |*one| one.live = false;
     for (&self.spots) |*one| one.live = false;
@@ -353,6 +350,7 @@ fn runs(self: *Wheel, context: Context) void {
             const v = 1 - (1 - u) * (1 - u) * (1 - u);
             self.at = course.mix(self.from, self.to, v);
             self.trails(scene);
+            blow.cuts_through(self, scene);
             if (age >= self.long) self.begins(scene, .sleeps);
         },
         .sleeps => {

@@ -194,6 +194,8 @@ levers, cpu:
   a big non zero constant (a memcpy: a plain loop), t % (if a 5 else 2). Down the columns too when
   the grid is small (841 B in words of 8: llvm unrolls it whole and joins it; words of 2 hold). A
   copy runs it when it has a .git and a .zig-cache of its own (2 min): before the merge, not after.
+- a Context by value is copied (264 B) in a step llvm inlines once it hands the scene on to a call
+  of its own there (point.walled): that call belongs in the fn below it (Umbrella/Flight.zig).
 - clock: std.os.linux.clock_gettime is a real syscall here (77 ns, libc 10 ns; measured
   2026-12-18): with link_libc std's vdso lookup reads elf_aux_maybe, set only by zig's own
   _start; engine/perf.zig uses libc's (vdso).

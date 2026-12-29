@@ -7,7 +7,6 @@ const flare = @import("../../../art/form/pirate/captain/flare.zig");
 const coals = @import("../../../art/form/pirate/captain/coals.zig");
 const Scene = @import("../../Scene.zig");
 const Context = @import("../Context.zig");
-const Gun = @import("../Gun.zig");
 const Zone = @import("../Gun/Zone.zig");
 const Captain = @import("../Captain.zig");
 const CaptainDin = @import("Din.zig");
@@ -179,9 +178,9 @@ fn lands(captain: *Captain, context: Context, one: *const Falls.Fall) void {
         var each = held.iterator(.{});
         while (each.next()) |i| foe_strikes.hits(captain, context, i, at, blow);
     }
-    var struck: Gun.Struck = .{};
+    var on_dummy = false;
     const zone: Zone = .round(.{ 0, 0 }, wide[gain] * share, deep * share);
-    _ = foe_strikes.strikes(captain, context, at, zone, &met, &struck, blow);
+    _ = foe_strikes.strikes(captain, context, at, zone, &met, &on_dummy, blow);
     captain.strikes_power(scene, .ball);
     const sinks = captain.sinks(scene, at, switch (one.kind) {
         .stab, .small => .{ .size = 0.5, .heard = 0 },

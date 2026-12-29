@@ -484,12 +484,8 @@ fn ram(self: *Punch, context: Context, stage: u3, nth: usize) void {
         hit_dummy(scene, damage, weight);
         came_to = .stands;
     }
-    for (game_overworld.built.obj_pos, 0..) |spot, i| {
-        if (scene.progress.gone.isSet(i)) continue;
-        if (!fixed.overlaps(box, fight_hit.object_box(spot))) continue;
-        _ = fight_hit.hit_object(scene, i);
-        came_to = louder(came_to, .turned);
-    }
+    if (fight_hit.object_in(scene, box) != null) came_to = louder(came_to, .turned);
+    fight_hit.hit_objects(scene, box, weight);
     self.stroke(scene, stage, nth, came_to);
 }
 
@@ -536,6 +532,7 @@ fn into_the_gut(self: *Punch, context: Context) void {
     const player = scene.player;
     const level: u2 = @min(player.gain + 1, 3);
     const box = box_ahead(player, 0, reach_px, 16);
+    fight_hit.hit_objects(scene, box, .light);
     const hit = nearest(scene, box);
     const timed = if (hit) |i| self.caught or about_to_strike(scene.mobs, i) else false;
     const mark = self.leave(scene, .gut, stance.gut.hit, .{
@@ -642,10 +639,6 @@ fn fly(self: *const Punch, scene: Scene, wave: *Wave) void {
         @Vector(2, i32){ tip[0], @intFromFloat(wave.floor - 2) }
     else
         tip;
-    if (world_grid.Tiles.first_solid_in(scene.solid, .{ ground[0], ground[1], 1, 1 }) != null) {
-        wave.live = false;
-        return;
-    }
     const half: i32 = @intFromFloat(how.tall / 2);
     const deep = 8;
     const box: [4]i32 = switch (wave.dir) {
@@ -654,6 +647,12 @@ fn fly(self: *const Punch, scene: Scene, wave: *Wave) void {
         .down => .{ tip[0] - half, tip[1] - deep, 2 * half, deep },
         .up => .{ tip[0] - half, tip[1], 2 * half, deep },
     };
+    // a pot it breaks is no wall to it
+    fight_hit.hit_objects(scene, box, .flown);
+    if (world_grid.Tiles.first_solid_in(scene.solid, .{ ground[0], ground[1], 1, 1 }) != null) {
+        wave.live = false;
+        return;
+    }
     for (0..scene.mobs.n) |i| {
         if (wave.struck.isSet(i) or !scene.mobs.alive(i)) continue;
         if (!fixed.overlaps(box, scene.mobs.body_of(i))) continue;

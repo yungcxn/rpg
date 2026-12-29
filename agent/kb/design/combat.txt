@@ -306,8 +306,28 @@ statuses (the user 2026-12-07, q and a; none built yet):
   tint, one more and all higher a stack.
 - riposte recovery (2026-12-13, q and a): a riposted mob that lives stays staggered until the
   riposte has recovered plus 10 ticks, so the player acts first after it.
+- reach rings (the user 2026-12-29, not built, job step auto-target-ring): with a weapon in hand
+  that picks its foe by itself, each foe whose reach circle he stands in has it drawn faint on the
+  ground, outside it none. Several: only the outline of all circles together, no line inside
+  another circle. Dots left out on walls, cliffs and water; bodies, trees and things stand before
+  it. Not red. The glove's own ring joins it and gets fainter. Look: one page of three (sparse
+  dots, short dashes, a soft grass tint, day and night), one pick, no more rounds. Glove, fork
+  bolt, kitty gun, held shadow and the bats' light (its reach cut from the screen to 96 by 56 px
+  for it, Bats/Flick.zig hunt). The bow (it pulls its aim 20 degrees a side, 8 to 12 tiles) gets
+  it as well, or at least is shown with each idea on the page (the user 12-29, over his "bow is
+  okay" before). None for the rockets, no weapon in hand. Session's pick: a pot gets none. Open,
+  the user 12-29 ("something really creative and cleanly looking and not disturbing", no view
+  angle drawn from the player): how a weapon that aims only ahead shows its angle, a second step
+  of that page: a) only the arc of the ring he can strike from as he faces, it wanders round the
+  foe as he turns; b) the ring lights as he faces the foe, fades as he turns off; c) the grass in
+  the ring leans to him while the foe is taken. Aim ahead only: fork bolt 57 degrees a side, kitty
+  gun 30, 45, 60 by level, its pounce 90, the held shadow a lane; every side: glove, bats.
 - attacks break things (the user 2026-12-29: "usually attacks in general break them. no special
-  cases needed"): every blow, shot and held move of every weapon and form breaks the pots and bushes
-  it meets, as far as it hurts a mob; rocks ring, statues by their own rule. It replaces the
-  exceptions in the code and the buster's "his shots break no pots". Not built yet (job step
-  arms-pass-things).
+  cases needed"): every blow, shot and held move of every weapon and form breaks the pots, bushes
+  and empty statues it meets, as far as it hurts a mob; a rock rings, once a blow and now and then
+  under one that stays on it, what flew rings it without holding the world. One shared call
+  (fight/hit.zig hit_objects and its kin) wherever a move looks for foes; test_things.zig walks
+  every weapon, a new one that forgets it is red. A pot shields nobody: balls, waves and the wheel
+  go on through it, only a plain shot stops in it. What goes for a foe by itself (fork bolt,
+  glove) takes the nearest thing when no foe is in reach. Spared: harm with no place (statuses,
+  drains, the zombie's crows, the boots' fire, the hedge's thorns).

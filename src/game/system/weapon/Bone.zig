@@ -42,6 +42,7 @@ const weapon_marks = @import("marks.zig");
 const bone_din = @import("Bone/din.zig");
 const Grave = @import("Bone/Grave.zig");
 const Bit = @import("Bone/Bit.zig");
+const Staff = @import("Staff.zig");
 
 const Traces = weapon_marks.Of(.bonefx, 40);
 const Fx = wolf_pack.Of(.bonefx);
@@ -446,6 +447,8 @@ fn shuts(self: *Bone, scene: Scene) void {
     const harm = fight_form_wolf_bone.shut_harm(grave.fed, gain);
     bone_din.say_from(scene, "shuts", grave.level, grave.at);
     shake(scene, 6 + 2 * @as(usize, grave.parts));
+    const wide: @Vector(2, i32) = grave.reach();
+    fight_hit.hit_objects(scene, fixed.box_about(grave.at, wide + wide), .big);
     var met = false;
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i)) continue;
@@ -510,12 +513,14 @@ fn falls(self: *Bone, context: Context) void {
     self.traces.lie(scene, .dents2, hand, grave.dir);
     earth(scene, hand, 8);
     self.wisps(scene, hand, 6, 4);
+    const side = fight_form_wolf_bone.arm_side;
+    fight_hit.hit_objects(scene, Staff.ahead_at(grave.at, grave.dir, 0, long, side), .big);
     var met = false;
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i)) continue;
         const off = self.along_arm(scene, i);
         if (off[0] <= -8 or off[0] >= long + 8) continue;
-        if (@abs(off[1]) >= fight_form_wolf_bone.arm_side) continue;
+        if (@abs(off[1]) >= side) continue;
         met = true;
         const small = foe.light(scene.mobs, i);
         if (small and gain >= fight_form_wolf_bone.arm_drags_from) {

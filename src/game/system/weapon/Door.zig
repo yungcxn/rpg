@@ -232,8 +232,10 @@ fn pushes_on(self: *Door, scene: Scene, tick: u32) void {
     const hits = self.pushed % fight_form_zombie_door.drags_every == 0;
     const from = player.feet_middle();
     const far = fight_form_zombie_door.shove_reach(gain);
+    const box = driven.box_of(fixed.px(from), player.dir, far);
+    fight_hit.hit_objects(scene, box, .graze);
     var seen: Mobs.Set = .empty;
-    var ahead = scene.mobs.meet(driven.box_of(fixed.px(from), player.dir, far), .body, &seen);
+    var ahead = scene.mobs.meet(box, .body, &seen);
     player.zombie.pushes = false;
     while (ahead.next()) |i| {
         if (scene.mobs.aloft(i)) continue;
@@ -305,6 +307,7 @@ fn strikes(self: *Door, scene: Scene, box: [4]i32, damage: u16, weight: combat.W
         self.met_dummy = true;
         fight_hit.hit_dummy(scene, if (player.dir == .left) -1 else 1, damage, .heavy);
     }
+    fight_hit.hit_objects(scene, box, weight);
     var met = scene.mobs.meet(box, .base, &self.met);
     while (met.next()) |i| {
         const poise = scene.mobs.row(i).poise;
@@ -322,6 +325,7 @@ fn jump_out(self: *Door, context: Context, at: @Vector(2, i32), dents: u8, damag
     const gain = gain_of(player);
     const reach = fight_form_zombie_door.burst_reach(gain, dents) * fixed.one;
     const kind = burst_kinds[gain];
+    fight_hit.hit_objects_near(scene, at, reach, .heavy);
     for (0..dents) |nth| {
         const place = door_dents.place(@intCast(gain + 1), nth);
         const along: f32 = @floatCast(place[0]);

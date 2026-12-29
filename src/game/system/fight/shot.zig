@@ -112,6 +112,12 @@ fn walled(scene: Scene, i: usize) bool {
     return world_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null;
 }
 
+// the thing whose solid tile the player's shot has come to
+fn on_its_tile(scene: Scene, i: usize) ?usize {
+    if (scene.shots.side[i] == .mob) return null;
+    return fight_hit.object_in(scene, scene.shots.core(i));
+}
+
 /// what a shot hits, and what stops it
 fn strike(scene: Scene, i: usize) Stop {
     const shots = scene.shots;
@@ -126,14 +132,19 @@ fn strike(scene: Scene, i: usize) Stop {
         strike_returning(scene, i, spec);
         return .flying;
     }
-    if (walled(scene, i)) return .wall;
+    if (walled(scene, i)) {
+        const object = on_its_tile(scene, i) orelse return .wall;
+        const broke = fight_hit.hit_object(scene, object, spec.weight);
+        if (!broke or shots.pierce[i] == 0) return .wall;
+    }
     if (shots.side[i] == .mob) return if (strike_player(scene, i, spec)) .body else .flying;
 
     // an object or the straw dummy holds the shot as a wall does, a mob is a body
     while (target(scene, bounds, shots.struck[i])) |body| {
         const stop: Stop = switch (body) {
             .object => |object| {
-                if (!fight_hit.hit_object(scene, object) or spec.pierce == 0) return .wall;
+                const broke = fight_hit.hit_object(scene, object, spec.weight);
+                if (!broke or spec.pierce == 0) return .wall;
                 continue;
             },
             .dummy => blk: {
@@ -171,7 +182,9 @@ fn strike(scene: Scene, i: usize) Stop {
 fn strike_returning(scene: Scene, i: usize, spec: *const Shots.Spec) void {
     const shots = scene.shots;
     const out = shots.age[i] < spec.speeds.len;
+    if (!out) fight_hit.hit_objects(scene, shots.box(i), .light);
     if (out and walled(scene, i)) {
+        if (on_its_tile(scene, i)) |object| _ = fight_hit.hit_object(scene, object, spec.weight);
         shots.rest(i);
         const ground = shots.ground(i);
         scene.parts.burst(spec.shards, ground, spec.glow_z, wall_sparks, 1, 0.8);
@@ -185,8 +198,9 @@ fn strike_returning(scene: Scene, i: usize, spec: *const Shots.Spec) void {
     while (target(scene, shots.box(i), shots.struck[i])) |body| {
         switch (body) {
             .object => |object| {
+                // a rock it came past on its way home
                 if (!out) return;
-                _ = fight_hit.hit_object(scene, object);
+                _ = fight_hit.hit_object(scene, object, spec.weight);
             },
             .dummy => {
                 const side: i8 = if (shots.dir[i][0] < 0) -1 else 1;
@@ -243,11 +257,6 @@ pub fn target(scene: Scene, area: [4]i32, struck: Shots.Struck) ?fight_hit.Targe
         const meets = fixed.overlaps(area, scene.mobs.body_of(mob));
         if (meets) return .{ .mob = @intCast(mob) };
     }
-    for (game_overworld.built.obj_pos, 0..) |spot, object| {
-        if (scene.progress.gone.isSet(object)) continue;
-        if (fixed.overlaps(area, fight_hit.object_box(spot))) {
-            return .{ .object = @intCast(object) };
-        }
-    }
-    return null;
+    const object = fight_hit.object_in(scene, area) orelse return null;
+    return .{ .object = @intCast(object) };
 }

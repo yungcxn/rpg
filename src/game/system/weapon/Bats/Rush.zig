@@ -175,8 +175,5 @@ fn shred(self: *Rush, scene: Scene, box: [4]i32, damage: u16) void {
         self.dummy_struck = true;
         fight_hit.hit_dummy(scene, if (self.way == .left) -1 else 1, damage, .heavy);
     }
-    for (game_overworld.built.obj_pos, 0..) |spot, i| {
-        if (scene.progress.gone.isSet(i) or game_overworld.built.obj_kind[i] == .rock) continue;
-        if (fixed.overlaps(box, fight_hit.object_box(spot))) _ = fight_hit.hit_object(scene, i);
-    }
+    fight_hit.hit_objects(scene, box, .flown);
 }

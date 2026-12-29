@@ -433,10 +433,7 @@ fn strike_things(scene: Scene, box: [4]i32, hp: u16) void {
         fight_hit.hit_dummy(scene, side, hp, .light);
         scene.player.landed = true;
     }
-    for (game_overworld.built.obj_pos, 0..) |spot, i| {
-        if (scene.progress.gone.isSet(i)) continue;
-        if (fixed.overlaps(box, fight_hit.object_box(spot))) _ = fight_hit.hit_object(scene, i);
-    }
+    fight_hit.hit_objects(scene, box, .light);
 }
 
 // a body within `reach` px of the feet, in the fan open the way he faces
@@ -546,6 +543,17 @@ pub fn ring_px(ring: Ring, age: u32) f32 {
     return reel_stages[ring.stage].reach * @as(f32, @floatCast(out));
 }
 
+const Rope = struct {
+    feet: @Vector(2, i32),
+    out: f32,
+
+    fn meets(self: Rope, ground: [2]f32) bool {
+        const way = fixed.to_float(fixed.from_floats(ground) - self.feet);
+        const deep = way[1] / ring_flat;
+        return way[0] * way[0] + deep * deep <= self.out * self.out;
+    }
+};
+
 /// the ring running out: each mob its rope meets is struck, veined and reeled toward him as long as
 /// he stands in the move
 fn sweep(self: *Vein, scene: Scene, attacks: bool) void {
@@ -560,11 +568,12 @@ fn sweep(self: *Vein, scene: Scene, attacks: bool) void {
     const mobs = scene.mobs;
     const feet = scene.player.feet_middle();
     const out = ring_px(ring.*, age) + rope_px;
+    const rope: Rope = .{ .feet = feet, .out = out };
+    if (age <= ring_ticks) fight_hit.hit_objects_where(scene, .flown, rope, Rope.meets);
     if (age <= ring_ticks) for (0..mobs.n) |i| {
         if (ring.struck.isSet(i) or !mobs.alive(i)) continue;
-        const way = fixed.to_float(mobs.middle(i) + @Vector(2, i32){ 0, foot_drop } - feet);
-        const deep = way[1] / ring_flat;
-        if (way[0] * way[0] + deep * deep > out * out) continue;
+        const foot = mobs.middle(i) + @Vector(2, i32){ 0, foot_drop };
+        if (!rope.meets(fixed.to_float(foot))) continue;
         ring.struck.set(i);
         self.catch_in_ring(scene, i);
     };
@@ -790,7 +799,7 @@ fn slam(self: *Vein, scene: Scene) void {
         if (!fixed.within(mobs.middle(i), middle, spread * fixed.one)) continue;
         _ = self.strike(scene, i, .flown, shock, shock_poise);
     }
-    const around = fixed.box_about(fixed.px(middle), @splat(2 * spread));
+    const around = fixed.box_about(middle, @splat(2 * spread));
     strike_things(scene, around, shock);
 }
 

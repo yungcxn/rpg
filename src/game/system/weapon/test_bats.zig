@@ -85,13 +85,21 @@ test "bats: the first nip of a flick opens a wound, a wounded mob is drunk from"
     try t.expectEqual(@as(u3, 1), game.player.blood.stacks);
 }
 
-test "bats: a flick finds a foe anywhere on the screen, behind him too, none past it" {
-    for ([_][2]i32{ .{ -140, 0 }, .{ 145, 40 }, .{ 0, -80 } }) |off| {
-        var game = hunting(1, &.{off});
+// the middle of mob 0 so many px off his feet
+fn from_feet(game: *Game, off: @Vector(2, i32)) void {
+    const to = game.player.feet_middle() + fixed.from_px(off);
+    game.mobs.pos[0] += to - game.mobs.middle(0);
+}
+
+test "bats: a flick finds a foe within its reach, behind him too, none past it" {
+    for ([_][2]i32{ .{ -92, 0 }, .{ 68, 36 }, .{ 0, -52 } }) |off| {
+        var game = hunting(1, &one);
+        from_feet(&game, off);
         held(&game, .attack, 1, 100);
         try t.expect(lost(&game) > 0);
     }
-    var game = hunting(3, &.{.{ -170, 0 }});
+    var game = hunting(3, &one);
+    from_feet(&game, .{ -100, 0 });
     held(&game, .attack, 1, 30);
     try t.expect(game.runs.bats.flick.flying());
     held(&game, .attack, 1, 100);

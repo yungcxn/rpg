@@ -15,6 +15,7 @@ const point = @import("../point.zig");
 const biting = @import("biting.zig");
 const Saber = @import("../Saber.zig");
 const LiveWire = @import("LiveWire.zig");
+const fight_hit = @import("../../fight/hit.zig");
 
 const UpDown = @This();
 
@@ -204,7 +205,9 @@ fn bites(self: *UpDown, saber: *Saber, context: Context, own: []const u16) void 
     const at = if (last) bite_ticks.rise.slot else own[saber.nth];
     if (player.mode_ticks != at) return;
     const harm = biting.harm_of(saber, &fight_form_cyborg_saber.rise_harm[player.gain]);
-    const target = self.struck(scene, biting.reach_of(saber, player));
+    const tip = biting.reach_of(saber, player);
+    fight_hit.hit_objects(scene, self.box_of(player, tip), .light);
+    const target = self.struck(scene, tip);
     if (target) |met| {
         biting.strikes(saber, context, met, .{
             .harm = if (last) harm.last else harm.small,

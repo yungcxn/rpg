@@ -16,6 +16,7 @@ const Staff = @import("../Staff.zig");
 const Umbrella = @import("../Umbrella.zig");
 const fight_form_cyborg_umbrella = @import("../../../fight/form/cyborg/umbrella.zig");
 const point = @import("../point.zig");
+const fight_hit = @import("../../fight/hit.zig");
 
 const most = 4;
 // px ahead of his feet it is on the ground as it leaves the tip
@@ -63,7 +64,6 @@ pub const Great = struct {
     at: [2]f32 = .{ 0, 0 },
     struck: Shots.Struck = .empty,
 
-    // shut it goes through the small ones, a big one, a wall or its way's end opens it
     fn step(self: *Great, umbrella: *Umbrella, context: Context) void {
         switch (self.phase) {
             .none => return,
@@ -72,8 +72,6 @@ pub const Great = struct {
                 self.left -= great_speed;
                 point.go(&self.at, self.dir, great_speed);
                 self.passes(umbrella, context, around(self.at, 7));
-                const ends = self.left <= 0 or point.walled(context.scene, self.at);
-                if (self.phase == .flies and ends) self.opens(umbrella, context);
             },
             .saws => {
                 self.age += 1;
@@ -83,8 +81,11 @@ pub const Great = struct {
         }
     }
 
+    // shut it goes through the small ones and what breaks; a big one, a wall or its way's end
+    // opens it
     fn passes(self: *Great, umbrella: *Umbrella, context: Context, box: [4]i32) void {
         const scene = context.scene;
+        fight_hit.hit_objects(scene, box, .light);
         while (point.nearest(scene, box, self.dir, self.struck)) |target| {
             self.struck.set(point.bit(target));
             if (point.stops(scene, target)) return self.opens(umbrella, context);
@@ -98,6 +99,7 @@ pub const Great = struct {
             umbrella.leaves_at(scene, .splash, target);
             Umbrella.heard(scene, "hit1", great_level, self.at, self.struck.count());
         }
+        if (self.left <= 0 or point.walled(scene, self.at)) self.opens(umbrella, context);
     }
 
     fn opens(self: *Great, umbrella: *Umbrella, context: Context) void {
@@ -116,6 +118,7 @@ pub const Great = struct {
         const last = saw.at == saws[saws.len - 1].at;
         self.struck = .empty;
         const box = around(self.at, 18);
+        fight_hit.hit_objects(context.scene, box, if (last) .heavy else .light);
         while (point.nearest(context.scene, box, self.dir, self.struck)) |target| {
             self.struck.set(point.bit(target));
             point.strike(context, target, .{
@@ -152,6 +155,7 @@ pub fn sends(self: *Flight, umbrella: *Umbrella, context: Context, last: bool) v
     };
     // who stands closer than the tip
     const box = Staff.ahead_of(player, 0, tip_px + 4, 6);
+    fight_hit.hit_objects(context.scene, box, .light);
     if (point.nearest(context.scene, box, drop.dir, .empty)) |target| {
         bursts(drop, umbrella, context, target);
     }
@@ -165,7 +169,8 @@ pub fn sends_great(self: *Flight, umbrella: *Umbrella, context: Context) void {
         .left = great_far,
         .at = before(context.scene, tip_px),
     };
-    self.great.passes(umbrella, context, Staff.ahead_of(player, 0, tip_px + 6, 8));
+    const box = Staff.ahead_of(player, 0, tip_px + 6, 8);
+    self.great.passes(umbrella, context, box);
 }
 
 pub fn stops(self: *Flight) void {
@@ -181,6 +186,7 @@ pub fn step(self: *Flight, umbrella: *Umbrella, context: Context) void {
         drop.left -= drop_speed;
         point.go(&drop.at, drop.dir, drop_speed);
         const box = around(drop.at, 4);
+        fight_hit.hit_objects(scene, box, .light);
         if (point.nearest(scene, box, drop.dir, .empty)) |target| {
             bursts(drop, umbrella, context, target);
         } else if (drop.left <= 0 or point.walled(scene, drop.at)) {

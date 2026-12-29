@@ -55,6 +55,7 @@ const point = @import("../point.zig");
 const foe = @import("../foe.zig");
 const flown = @import("flown.zig");
 const turbine = @import("turbine.zig");
+const fight_hit = @import("../../fight/hit.zig");
 
 /// held: the great fist is in it; sticks: in the foe, its rings slam; pops: a bare one is gone;
 /// spent: a bare one at a wall or its way's end
@@ -307,6 +308,7 @@ fn goes(self: *Sphere, buster: *Buster, context: Context) void {
 fn meets(self: *Sphere, buster: *Buster, context: Context, behind: f32) void {
     const scene = context.scene;
     const box = flown.lane(self.at, self.dir, behind, front, half);
+    fight_hit.hit_objects(scene, box, .flown);
     const target = point.nearest(scene, box, self.dir, self.struck) orelse return;
     self.struck.set(point.bit(target));
     const from = fixed.from_floats(point.back_of(self.at, self.dir));
@@ -463,6 +465,7 @@ fn cuts(self: *Sphere, buster: *Buster, context: Context) void {
     const scene = context.scene;
     const row = burst_rows[self.rings - 1];
     const far = self.blades();
+    fight_hit.hit_objects_near(scene, fixed.from_floats(self.at), fixed.from_float(far), .flown);
     for (0..scene.mobs.n + 1) |i| {
         const target: point.Target = if (i == scene.mobs.n) .dummy else .{ .mob = @intCast(i) };
         if (self.struck.isSet(point.bit(target)) or !point.stands(scene, target)) continue;

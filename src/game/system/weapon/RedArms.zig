@@ -350,6 +350,8 @@ fn spreads(self: *RedArms, context: Context) void {
         const foot = fixed.float_of(scene.mobs.foot_y(i));
         self.runs(centre, .{ fixed.to_float(scene.mobs.middle(i))[0], foot }, 14);
     };
+    const burnt: Burnt = .{ .from = wave.at, .far = far };
+    fight_hit.hit_objects_where(scene, .big, burnt, Burnt.meets);
     const homed = wave.age >= Wave.homes_from + Fed.runs_for;
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or wave.seen.isSet(i)) continue;
@@ -381,6 +383,15 @@ fn spreads(self: *RedArms, context: Context) void {
 }
 /// more fires than so many make it no stronger
 const most_counted = 9;
+
+const Burnt = struct {
+    from: @Vector(2, i32),
+    far: f32,
+
+    fn meets(self: Burnt, ground: [2]f32) bool {
+        return reached(fixed.from_floats(ground) - self.from, self.far);
+    }
+};
 
 fn reached(off: @Vector(2, i32), far: f32) bool {
     const way = fixed.to_float(off);

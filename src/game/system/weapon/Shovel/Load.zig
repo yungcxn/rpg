@@ -159,6 +159,9 @@ fn flies(self: *Load, scene: Scene, lump: *Lump) void {
 
 fn meets(self: *Load, scene: Scene, lump: *const Lump, spot: @Vector(2, i32)) bool {
     const mobs = scene.mobs;
+    const as_high_as_a_pot = 12;
+    if (lump.at[2] <= as_high_as_a_pot)
+        fight_hit.hit_objects(scene, fixed.box_about(spot, .{ 6, 10 }), .flown);
     for (0..mobs.n) |i| {
         if (!mobs.alive(i) or self.struck[i] >= self.struck_most) continue;
         const body = mobs.body_of(i);

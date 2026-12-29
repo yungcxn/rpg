@@ -92,11 +92,11 @@ pub fn after_mobs(self: *Thunder, context: Context) void {
 }
 
 /// to the nearest mob ahead in reach (or the dummy), then on to charged mobs near it; with
-/// nobody ahead it crackles into the ground
+/// nobody ahead into the nearest thing, else it crackles into the ground
 pub fn fork(scene: Scene, zaps: *Zaps, jumps: u2) void {
     const from = scene.player.hands();
     const spec = scene.player.spec();
-    const target = ahead(scene) orelse {
+    const target = ahead(scene) orelse thing_ahead(scene) orelse {
         const way = fixed.from_px(scene.player.dir.way());
         const ground = scene.player.feet_middle() + fixed.scale(way, fizzle);
         zaps.arc(scene, from, ground, false);
@@ -107,6 +107,8 @@ pub fn fork(scene: Scene, zaps: *Zaps, jumps: u2) void {
     const to = target.middle(scene.mobs);
     zaps.arc(scene, from, to, false);
     scene.play_at(.fork_crackle, to[0]);
+    const wide = 9 * fixed.one;
+    fight_hit.hit_objects_near(scene, to, wide, .light);
     switch (target) {
         .mob => |i| {
             _ = fight_hit.hit_mob(scene, i, .light, spec.damage, spec.poise, from, .bolt_hit);
@@ -117,7 +119,7 @@ pub fn fork(scene: Scene, zaps: *Zaps, jumps: u2) void {
             fight_hit.hit_dummy(scene, if (to[0] < from[0]) -1 else 1, spec.damage, .light);
             scene.parts.burst(.zap, to, 1, 4, 1.0, 1.2);
         },
-        .object => unreachable,
+        .object => scene.parts.burst(.zap, to, 1, 4, 1.0, 1.2),
     }
 }
 
@@ -138,6 +140,20 @@ fn ahead(scene: Scene) ?fight_hit.Target {
         const distance = in_cone(feet, way, mobs.feet(i), best_reach) orelse continue;
         best = .{ .mob = @intCast(i) };
         best_reach = distance;
+    }
+    return best;
+}
+
+fn thing_ahead(scene: Scene) ?fight_hit.Target {
+    const way = fixed.from_px(scene.player.dir.way());
+    const feet = scene.player.feet_middle();
+    var best: ?fight_hit.Target = null;
+    var best_reach = fork_reach;
+    for (0..game_overworld.built.obj_pos.len) |i| {
+        if (scene.progress.gone.isSet(i)) continue;
+        const ground = fight_hit.object_ground(i);
+        best_reach = in_cone(feet, way, ground, best_reach) orelse continue;
+        best = .{ .object = @intCast(i) };
     }
     return best;
 }

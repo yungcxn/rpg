@@ -23,6 +23,7 @@ const Scene = @import("../../Scene.zig");
 const Context = @import("../Context.zig");
 const Whirl = @import("Whirl.zig");
 const Bloodslash = @import("../Bloodslash.zig");
+const fight_hit = @import("../../fight/hit.zig");
 
 const State = enum { none, flying, stuck, burst };
 const fly_ticks = 10;
@@ -127,6 +128,7 @@ fn flying(run: *Bloodslash, scene: Scene, shot: *Flung) void {
             .from = fixed.from_floats(shot.from),
             .sound = .vamp_whirl_stick,
         };
+        fight_hit.hit_objects(scene, box, .flown);
         const met: ?usize = for (0..scene.mobs.n) |i| {
             if (scene.mobs.alive(i) and fixed.overlaps(box, scene.mobs.body_of(i))) break i;
         } else null;

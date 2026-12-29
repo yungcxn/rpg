@@ -434,6 +434,8 @@ fn sweeps(self: *Shovel, context: Context, way: [2]f32, damage: u16) void {
             fight_hit.hit_dummy(scene, if (dummy[0] < from[0]) -1 else 1, damage, .light);
         }
     }
+    const round: Swept = .{ .from = from, .way = way, .far = far };
+    fight_hit.hit_objects_where(scene, .light, round, Swept.meets);
     for (0..mobs.n) |i| {
         if (!mobs.alive(i) or mobs.aloft(i) or self.met.isSet(i)) continue;
         const off = mobs.feet(i) - from;
@@ -446,6 +448,16 @@ fn sweeps(self: *Shovel, context: Context, way: [2]f32, damage: u16) void {
         self.lifts.up(i, @truncate(scene.tick), 8, 24);
     }
 }
+
+const Swept = struct {
+    from: @Vector(2, i32),
+    way: [2]f32,
+    far: f32,
+
+    fn meets(self: Swept, ground: [2]f32) bool {
+        return is_swept(fixed.from_floats(ground) - self.from, self.way, self.far);
+    }
+};
 
 // within `far` px of him, about where the blade points: it goes three places a frame
 fn is_swept(off: @Vector(2, i32), way: [2]f32, far: f32) bool {
@@ -632,6 +644,7 @@ fn throws(
 ) void {
     const scene = context.scene;
     const mobs = scene.mobs;
+    fight_hit.hit_objects_near(scene, at, reach * fixed.one, .heavy);
     const dummy = Dummy.body(game_overworld.built.dummy);
     if (fixed.within(slant(fixed.middle(dummy) - at), .{ 0, 0 }, reach * fixed.one)) {
         fight_hit.hit_dummy(scene, if (fixed.middle(dummy)[0] < at[0]) -1 else 1, damage, .heavy);

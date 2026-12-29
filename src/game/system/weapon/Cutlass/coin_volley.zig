@@ -22,6 +22,7 @@ const Flip = @import("Flip.zig");
 const Volley = @import("Volley.zig");
 const two_hands = @import("two_hands.zig");
 const ball_hits = @import("ball_hits.zig");
+const fight_hit = @import("../../fight/hit.zig");
 
 const Throw = fight_form_pirate_cutlass.Throw;
 const Pull = fight_form_pirate_cutlass.Pull;
@@ -534,11 +535,12 @@ fn honest(state: *Cutlass, context: Context) bool {
     state.din.shoots(scene, volley.side);
     if (found.count == 0) {
         const free = aim.field(fight_form_pirate_cutlass.honest_misses_px);
-        const to = ball_hits.wall_between(scene.solid, aim.feet, free) orelse free;
+        const to = ball_hits.wall_between(scene, aim.feet, free) orelse free;
         ball_hits.fires(state, scene, 1, .{ .to = .{ .at = to, .up = 1 }, .takes = 2 });
         state.leaves(scene, 4, .{ .what = .{ .scar = .ball }, .at = to });
         const far = fight_form_pirate_cutlass.honest_misses_px;
         const lane: Zone = .lane(aim.ahead, 0, far, honest_line_px);
+        fight_hit.hit_objects(scene, lane.box(aim.feet), .flown);
         _ = ball_hits.strikes_dummy(scene, aim, lane, harm.honest[gain]);
         return true;
     }

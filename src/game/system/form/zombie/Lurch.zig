@@ -91,6 +91,7 @@ fn meets(self: *Lurch, scene: Scene, knocks: *Knocks) void {
         const middle = fixed.px(Dummy.hit_point(dummy))[0];
         self.blot(player, .{ middle, fixed.px(.{ 0, Dummy.ground(dummy) })[1] });
     }
+    fight_hit.hit_objects(scene, box, .heavy);
     var met = scene.mobs.meet(box, .base, &self.met);
     while (met.next()) |i| {
         const ground = fixed.px(.{ scene.mobs.feet(i)[0], scene.mobs.foot_y(i) });

@@ -52,9 +52,9 @@ const feels = std.EnumArray(combat.Weight, Feel).init(.{
 });
 const flown_shake = 3;
 const clink_stop_ticks = 2;
-// an object's hit box in its tile, px
-const object_inset = 2;
-const object_size = 12;
+// a thing is met before its solid tile stops what comes at it: a px more than the tile all round
+const object_over = 1;
+const object_size = layout.tile_px + 2 * object_over;
 const soda_every_mob = 2;
 pub const crack_sparks = 3;
 const split_scrap = 6;
@@ -355,11 +355,7 @@ pub fn burst_at(
         _ = hit_mob(scene, i, .heavy, damage, poise, at, sound);
         if (scene.mobs.alive(i)) standing.set(i);
     }
-    for (game_overworld.built.obj_pos, 0..) |spot, i| {
-        const middle = fixed.from_px(spot + @Vector(2, i32){ half_tile, 10 });
-        if (scene.progress.gone.isSet(i) or !fixed.within(middle, at, radius)) continue;
-        _ = hit_object(scene, i);
-    }
+    hit_objects_near(scene, at, radius, .heavy);
     return standing;
 }
 
@@ -389,7 +385,8 @@ fn impact_by(scene: Scene, weight: combat.Weight, felled: bool) void {
     if (feel.flash) scene.juice.impact = impact_ticks;
 }
 
-pub fn hit_object(scene: Scene, i: usize) bool {
+/// object `i` struck: true, it broke; a rock only rings, the world held by no blow that flew
+pub fn hit_object(scene: Scene, i: usize, weight: combat.Weight) bool {
     const spot = game_overworld.built.obj_pos[i];
     const corner = fixed.from_px(spot);
     const foot = corner[1] + (layout.tile_px - 1) * fixed.one;
@@ -405,9 +402,12 @@ pub fn hit_object(scene: Scene, i: usize) bool {
         },
         .rock => {
             const at = corner + fixed.from_px(@splat(half_tile));
-            system_fx_particle.spark_off(scene.parts, at, foot, scene.player.feet_middle(), 8);
+            const from = scene.player.feet_middle();
+            system_fx_particle.spark_off(scene.parts, at, foot, from, 8);
+            system_fx_particle.blade_hit(scene, at, foot, from);
             scene.hit_cue(.clink, scene.kit().hit.get(.rock), scene.pan_at(at[0]));
-            scene.juice.hit_stop = @max(scene.juice.hit_stop, clink_stop_ticks);
+            const held: u8 = if (holds_world(weight)) clink_stop_ticks else 0;
+            scene.juice.hit_stop = @max(scene.juice.hit_stop, held);
             return false;
         },
         .statue => return statue.struck(scene, i),
@@ -415,23 +415,90 @@ pub fn hit_object(scene: Scene, i: usize) bool {
     return true;
 }
 
-/// every object in `box` (whole px) struck; the rocks ring once a blow, `rang` is its note of that
-pub fn hit_objects(scene: Scene, box: [4]i32, rang: *bool) void {
+/// what a blow meets besides the living, its `box` in whole px: every blow, shot and held move of
+/// every weapon calls it wherever it looks for foes, as often as it likes (kb/design/combat.txt
+/// attacks break things)
+pub fn hit_objects(scene: Scene, box: [4]i32, weight: combat.Weight) void {
     for (game_overworld.built.obj_pos, 0..) |spot, i| {
-        const missed = scene.progress.gone.isSet(i) or !fixed.overlaps(box, object_box(spot));
-        if (missed) continue;
-        if (game_overworld.built.obj_kind[i] == .rock) {
-            if (rang.*) continue;
-            rang.* = true;
-        }
-        _ = hit_object(scene, i);
+        if (scene.progress.gone.isSet(i) or !fixed.overlaps(box, object_box(spot))) continue;
+        meet_object(scene, i, weight);
     }
 }
 
+/// the first object standing in `box` (whole px)
+pub fn object_in(scene: Scene, box: [4]i32) ?usize {
+    return for (game_overworld.built.obj_pos, 0..) |spot, i| {
+        if (scene.progress.gone.isSet(i)) continue;
+        if (fixed.overlaps(box, object_box(spot))) break i;
+    } else null;
+}
+
+/// a wall in `box` that is only a thing a blow breaks: what cuts its way goes on through it
+pub fn gives_way(scene: Scene, box: [4]i32) bool {
+    const i = object_in(scene, box) orelse return false;
+    return !stays_whole(scene, i);
+}
+
+fn stays_whole(scene: Scene, i: usize) bool {
+    return switch (game_overworld.built.obj_kind[i]) {
+        .pot, .bush => false,
+        .rock => true,
+        .statue => statue.holds_him(scene.mobs, i),
+    };
+}
+
+/// the ground object `i` stands on
+pub fn object_ground(i: usize) @Vector(2, i32) {
+    return fixed.from_px(game_overworld.built.obj_pos[i] + object_foot);
+}
+
+/// as `hit_objects`, round `at`
+pub fn hit_objects_near(
+    scene: Scene,
+    at: @Vector(2, i32),
+    radius: i32,
+    weight: combat.Weight,
+) void {
+    for (game_overworld.built.obj_pos, 0..) |spot, i| {
+        const middle = fixed.from_px(spot + @Vector(2, i32){ half_tile, 10 });
+        if (scene.progress.gone.isSet(i) or !fixed.within(middle, at, radius)) continue;
+        meet_object(scene, i, weight);
+    }
+}
+
+/// as `hit_objects`, for an area no box is: those on whose ground, px, `by` is by `meets`
+pub fn hit_objects_where(
+    scene: Scene,
+    weight: combat.Weight,
+    by: anytype,
+    comptime meets: fn (@TypeOf(by), [2]f32) bool,
+) void {
+    for (game_overworld.built.obj_pos, 0..) |spot, i| {
+        if (scene.progress.gone.isSet(i)) continue;
+        const ground: @Vector(2, f32) = @floatFromInt(spot + object_foot);
+        if (meets(by, ground)) meet_object(scene, i, weight);
+    }
+}
+const object_foot = @Vector(2, i32){ half_tile, 12 };
+
+fn holds_world(weight: combat.Weight) bool {
+    return feels.get(weight).stop > 0;
+}
+
+// what does not break rings once a swing, under a blow that stays on it now and then
+fn meet_object(scene: Scene, i: usize, weight: combat.Weight) void {
+    if (stays_whole(scene, i)) {
+        const rang = &scene.swing.rang[@intFromBool(holds_world(weight))];
+        if (rang.*) |tick| if (scene.tick -| tick < rings_apart) return;
+        rang.* = scene.tick;
+    }
+    _ = hit_object(scene, i, weight);
+}
+const rings_apart = 30;
+
 /// the box of an object at the baked whole px `spot`
 pub fn object_box(spot: @Vector(2, i32)) [4]i32 {
-    const inset: @Vector(2, i32) = @splat(object_inset);
-    const corner = spot + inset;
+    const corner = spot - @as(@Vector(2, i32), @splat(object_over));
     return .{ corner[0], corner[1], object_size, object_size };
 }
 

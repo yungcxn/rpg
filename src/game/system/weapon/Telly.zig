@@ -19,8 +19,6 @@ strip: u32 = 0,
 /// ticks till it may meet that foe again
 rests: [entity_mob.max]u8 = @splat(0),
 dummy_rests: u8 = 0,
-/// things that stand about it met since this swing or turn began
-things: Things = .empty,
 /// ticks what its glass touched is snow itself
 snows: [entity_mob.max]u8 = @splat(0),
 /// px it was dragged since it last tore the ground
@@ -75,8 +73,6 @@ pub const runners_most = 3;
 pub const marks_most = 24;
 /// what is as far down the ground looks nearer
 const slant = 0.6;
-
-const Things = std.StaticBitSet(game_overworld.built.obj_pos.len);
 
 /// the ground it was over, px of it off the ground, ticks since
 pub const Spot = struct { at: [3]f32 = .{ 0, 0, 0 }, age: u8 = 0 };
@@ -152,14 +148,15 @@ pub const Face = struct {
         const scene = context.scene;
         const mobs = scene.mobs;
         const from = fixed.from_floats(self.at);
+        const wide = 8 + 2 * @as(i32, self.level);
+        fight_hit.hit_objects(scene, fixed.box_about(from, .{ 2 * wide, 20 }), .light);
         for (0..mobs.n) |i| {
             if (!mobs.alive(i) or mobs.aloft(i) or self.met.isSet(i)) continue;
             const feet = fixed.to_float(mobs.feet(i));
             const half = @as(f32, @floatFromInt(mobs.row(i).base[2])) / 2;
-            const wide = 8 + 2 * @as(f32, @floatFromInt(self.level));
-            if (@abs(
-                feet[0] - self.at[0],
-            ) > half + wide or @abs(feet[1] - self.at[1]) > 10) continue;
+            const near = half + @as(f32, @floatFromInt(wide));
+            const past = @abs(feet[0] - self.at[0]) > near;
+            if (past or @abs(feet[1] - self.at[1]) > 10) continue;
             self.met.set(i);
             const harm = fight_form_zombie_telly.face_damage(self.level - 1);
             if (!fight_hit.hit_mob(scene, i, .light, harm, 1, from, .thud)) continue;
@@ -400,7 +397,6 @@ fn acts(self: *Telly, context: Context, move: combat.Move, tick: u32) void {
             self.lets_out(scene, false);
         },
         .whirls => if (tick % (fight_form_zombie_telly.hits_every / 2) == 0) {
-            if (tick % fight_form_zombie_telly.hits_every == 0) self.things = .empty;
             scene.sounds.insert(.swing);
         },
         .slows => {
@@ -428,20 +424,14 @@ fn lets_out(self: *Telly, scene: Scene, back: bool) void {
     scene.player.zombie.left = if (back) .back else .there;
     self.rests = @splat(0);
     self.dummy_rests = 0;
-    self.things = .empty;
     scene.sounds.insert(.swing);
 }
 
-// pots, bushes, rocks and statues where it is, each once
-fn breaks_things(self: *Telly, scene: Scene, at: [2]f32, reach: f32) void {
+// things where it is
+fn breaks_things(scene: Scene, at: [2]f32, reach: f32, weight: combat.Weight) void {
     const size: i32 = @intFromFloat(2 * reach);
     const box = fixed.box_about(fixed.from_floats(at), .{ size, @divFloor(size * 2, 3) });
-    for (game_overworld.built.obj_pos, 0..) |spot, i| {
-        if (self.things.isSet(i) or scene.progress.gone.isSet(i)) continue;
-        if (!fixed.overlaps(box, fight_hit.object_box(spot))) continue;
-        self.things.set(i);
-        _ = fight_hit.hit_object(scene, i);
-    }
+    fight_hit.hit_objects(scene, box, weight);
 }
 
 // from where it was to where it is: what is drawn hits
@@ -454,7 +444,7 @@ fn sweeps(self: *Telly, context: Context, from: [2]f32, to: [2]f32) void {
     const damage = fight_form_zombie_telly.swing_damage(gain, cable);
     const half = @as(f32, @floatFromInt(fight_form_zombie_telly.wide[gain])) / 2;
     const feet = scene.player.feet_middle();
-    self.breaks_things(scene, to, half);
+    breaks_things(scene, to, half, .light);
     if (self.dummy_rests == 0) {
         const dummy = fixed.to_float(fixed.middle(Dummy.body(game_overworld.built.dummy)));
         if (passes(from, to, dummy, half + 8)) {
@@ -547,8 +537,7 @@ fn slams(self: *Telly, context: Context) void {
     scene.parts.burst(.dust, spot, 2, 10, 1.4, 0.4);
     const reach = @as(f32, @floatFromInt(fight_form_zombie_telly.wide[gain])) / 2 + 9;
     const damage = fight_form_zombie_telly.slam_damage(gain);
-    self.things = .empty;
-    self.breaks_things(scene, at, reach);
+    breaks_things(scene, at, reach, .heavy);
     const dummy = fixed.to_float(fixed.middle(Dummy.body(game_overworld.built.dummy)));
     if (passes(at, at, dummy, reach + 8)) {
         fight_hit.hit_dummy(

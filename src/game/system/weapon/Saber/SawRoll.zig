@@ -11,6 +11,7 @@ const point = @import("../point.zig");
 const biting = @import("biting.zig");
 const Saber = @import("../Saber.zig");
 const LiveWire = @import("LiveWire.zig");
+const fight_hit = @import("../../fight/hit.zig");
 
 const SawRoll = @This();
 
@@ -83,6 +84,7 @@ fn meets(self: *SawRoll, context: Context) void {
     if (self.prey != null) return;
     const scene = context.scene;
     const box = Staff.ahead_of(scene.player, rim_from, rim_to, rim_side);
+    fight_hit.hit_objects(scene, box, .light);
     self.prey = biting.in_reach(scene, box, scene.player.dir, self.through) orelse return;
     self.bitten = 0;
     self.next = 0;

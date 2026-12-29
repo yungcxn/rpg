@@ -44,6 +44,7 @@ const Staff = @import("Staff.zig");
 const arm_sound = @import("arm_sound.zig");
 const point = @import("point.zig");
 const UmbrellaFlight = @import("Umbrella/Flight.zig");
+const fight_hit = @import("../fight/hit.zig");
 const Volley = fight_form_cyborg_umbrella.Volley;
 
 /// the drops a cloth holds, by level
@@ -321,6 +322,10 @@ fn stabs(self: *Umbrella, context: Context, ticks: u32, which: usize) void {
         say(context.scene, "swing", which);
     }
     const met = self.struck.count();
+    if (spec.out(ticks)) {
+        const near = Staff.ahead_of(player, 4, reach[0], lane_px);
+        fight_hit.hit_objects(context.scene, near, .light);
+    }
     if (met == 0) {
         if (!spec.out(ticks)) return;
         self.first = ticks;
@@ -329,6 +334,7 @@ fn stabs(self: *Umbrella, context: Context, ticks: u32, which: usize) void {
         if (ticks != self.first + fight_form_cyborg_umbrella.further * met) return;
     }
     const box = Staff.ahead_of(player, 4, reach[met], lane_px);
+    fight_hit.hit_objects(context.scene, box, .light);
     const target = point.nearest(context.scene, box, player.dir, self.struck) orelse return;
     self.struck.set(point.bit(target));
     const last = which == 3;

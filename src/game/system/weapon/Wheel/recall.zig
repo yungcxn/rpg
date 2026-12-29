@@ -9,6 +9,7 @@ const foe = @import("../foe.zig");
 const Wheel = @import("../Wheel.zig");
 const course = @import("course.zig");
 const blow = @import("blow.zig");
+const fight_hit = @import("../../fight/hit.zig");
 
 // the light: out so far, past the foe on its line
 const out_px = 80;
@@ -202,6 +203,7 @@ pub fn clapping(wheel: *Wheel, context: Context, age: u32) void {
         wheel.heard(scene, "clap", wheel.to, 0);
     } else wheel.heard(scene, "clap_great", wheel.to, 0);
     scene.juice.shake = @max(scene.juice.shake, 8);
+    fight_hit.hit_objects_near(scene, course.subpixels(wheel.to), fixed.sub(clap_px), .big);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i)) continue;
         const at = fixed.px_float(scene.mobs.feet(i));

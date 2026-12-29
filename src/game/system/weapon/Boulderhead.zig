@@ -251,12 +251,7 @@ fn spike_strike(scene: Scene, crack: *Crack, spike: Spike) void {
         crack.dummy = true;
         fight_hit.hit_dummy(scene, if (crack.way[0] < 0) -1 else 1, crack.damage, .heavy);
     }
-    for (game_overworld.built.obj_pos, 0..) |spot, i| {
-        const missed = scene.progress.gone.isSet(i) or
-            !fixed.overlaps(box, fight_hit.object_box(spot));
-        if (missed) continue;
-        _ = fight_hit.hit_object(scene, i);
-    }
+    fight_hit.hit_objects(scene, box, .heavy);
 }
 
 // one on the line (a px to either side by turns), a smaller pair either side every third spot;
@@ -355,6 +350,7 @@ fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
     const reach = next + fight_weapon_boulderhead.roll_reach * fixed.one;
     const tip = roll.from + fixed.scale(roll.way, reach);
     const ahead = fixed.box_about(tip, .{ 2, 2 });
+    fight_hit.hit_objects(scene, fixed.box_about(tip, .{ 12, 12 }), .heavy);
     const walled = world_grid.Tiles.first_solid_in(scene.solid, ahead) != null;
     if (walled or next > fight_weapon_boulderhead.crack_run) {
         roll.back = true;
@@ -368,6 +364,7 @@ fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
         scene.parts.burst(.tuft, at, 1, 2, 0.6, 0.6);
     }
     const box = roll.box();
+    fight_hit.hit_objects(scene, box, .heavy);
     const across = @Vector(2, i32){ -roll.way[1], roll.way[0] };
     const mobs = scene.mobs;
     var met = mobs.meet(box, .base, &roll.struck);

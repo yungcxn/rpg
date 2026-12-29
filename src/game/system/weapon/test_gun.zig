@@ -430,9 +430,8 @@ test "gun: a rock rings once a blow, a shot beside it holds nothing" {
     // every pot and bush is gone at one blow, a heavier stop stays
     const world = [4]i32{ 0, 0, world_grid.w * layout.tile_px, world_grid.h * layout.tile_px };
     game.juice.hit_stop = 7;
-    var rang = false;
-    fight_hit.hit_objects(game.make_scene(), world, &rang);
-    try t.expect(rang and game.juice.hit_stop == 7);
+    fight_hit.hit_objects(game.make_scene(), world, .light);
+    try t.expect(game.swing.rang[1] != null and game.juice.hit_stop == 7);
     for (game_overworld.built.obj_kind, 0..) |kind, i| {
         try t.expectEqual(kind != .rock, game.progress.gone.isSet(i));
     }

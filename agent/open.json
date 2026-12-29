@@ -421,7 +421,7 @@
         {
           "id": "arms-pass-things",
           "title": "every attack breaks pots and bushes, whatever weapon or form",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the user 12-29: \"usually attacks in general break them. no special cases needed\"",
             "today's exceptions: spares_things in system/fight/statue.zig; it goes",
@@ -434,6 +434,16 @@
           "state": "done",
           "notes": [
             "built in game 12-28; then one page: is it okay so, no options"
+          ]
+        },
+        {
+          "id": "auto-target-ring",
+          "title": "a faint ring round the foe an auto aiming weapon would take, in its reach",
+          "state": "ready",
+          "notes": [
+            "the user 12-29: only while he stands in it, as the glove's, that one lighter too; not red",
+            "glove fork kittygun bats shadow, the bow too; today view/fight/glove.zig add_ring",
+            "answers: kb/design/combat.txt reach rings; next the page of three looks, small, one round"
           ]
         }
       ]

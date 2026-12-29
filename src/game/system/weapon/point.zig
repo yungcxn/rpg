@@ -137,9 +137,11 @@ pub fn free_way(scene: Scene, at: [2]f32, dir: SheetStrip.Dir, far: f32) f32 {
     return far;
 }
 
-/// whether that ground is no way on
+/// whether that ground is no way on; what a blow breaks is no wall
 pub fn walled(scene: Scene, at: [2]f32) bool {
     const x: i32 = @intFromFloat(@round(at[0]));
     const y: i32 = @intFromFloat(@round(at[1]));
-    return world_grid.Tiles.first_solid_in(scene.solid, .{ x - 2, y - 2, 4, 3 }) != null;
+    const box = [4]i32{ x - 2, y - 2, 4, 3 };
+    const solid = world_grid.Tiles.first_solid_in(scene.solid, box) != null;
+    return solid and !fight_hit.gives_way(scene, box);
 }

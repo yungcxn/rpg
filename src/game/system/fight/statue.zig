@@ -14,7 +14,6 @@ const entity_object = @import("../../entity/object.zig");
 const game_overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
 const Tiles = @import("../../world/grid.zig").Tiles;
-const combat = @import("../../fight/combat.zig");
 const fight_carry = @import("carry.zig");
 const fight_hit = @import("hit.zig");
 
@@ -96,29 +95,19 @@ pub fn struck(scene: Scene, k: usize) bool {
     return true;
 }
 
-// what strikes nothing but the living: at arm's length its blow has a statue all the same
-const spares_things = std.EnumSet(combat.Weapon).initMany(&.{
-    .kittygun,   .ebur,    .thunder, .glove, .bats,  .shadow,
-    .bloodslash, .saber,   .buster,  .punch, .staff, .fangs,
-    .umbrella,   .thrower, .pipe,    .drill, .fork,
-});
-// ticks into it such a blow is there
-const arrives = 8;
-const arm_px = 16;
-const arm_box = [2]i32{ 28, 28 };
-
-/// every tick, the mobs' turns over: what the player does to the statues, what sleep mends
+/// every tick, the mobs' turns over: the statues of whoever sleeps stand whole again
 pub fn step(scene: Scene) void {
-    restore(scene);
-    const player = scene.player;
-    if (player.mode != .attack or player.mode_ticks != arrives) return;
-    if (!spares_things.contains(player.fighter())) return;
-    const ahead = player.dir.way() * @as(@Vector(2, i32), @splat(arm_px));
-    const at = player.feet_middle() + fixed.from_px(ahead);
-    const box = fixed.box_about(at, arm_box);
-    for (statues) |k| {
-        if (scene.progress.gone.isSet(k)) continue;
-        if (fixed.overlaps(box, fight_hit.object_box(built.obj_pos[k]))) _ = struck(scene, k);
+    const broken = comptime mask: {
+        var out: @FieldType(Progress, "gone") = .empty;
+        for (statues) |k| out.set(k);
+        break :mask out;
+    };
+    var gone = scene.progress.gone.intersectWith(broken).iterator(.{});
+    while (gone.next()) |k| {
+        const i = owner_of(scene.mobs, k) orelse continue;
+        if (!scene.mobs.asleep(i)) continue;
+        scene.progress.gone.unset(k);
+        scene.solid.set(game_overworld.tile_index(built.obj_pos[k]));
     }
 }
 
@@ -136,6 +125,12 @@ pub fn looks_out(tick: u32, k: usize) ?u32 {
 pub fn has_him(mobs: *const Mobs, i: usize, k: usize) bool {
     return entity_mob_gargoyle.in_stone(mobs, i) and
         entity_mob_gargoyle.statue_of(mobs, i) == k;
+}
+
+/// the one he is in: no blow breaks it
+pub fn holds_him(mobs: *const Mobs, k: usize) bool {
+    const i = owner_of(mobs, k) orelse return false;
+    return has_him(mobs, i, k);
 }
 
 const ringing = [_]recipe.Id{ .gargoyle_rings, .gargoyle_rings_b };
@@ -184,22 +179,6 @@ pub fn breaks(scene: Scene, k: usize, before: usize) void {
     scene.juice.hit_stop = @max(scene.juice.hit_stop, fight_hit.hit_stop_ticks);
     scene.juice.shake = @max(scene.juice.shake, fight_hit.shake_ticks);
     scene.play_from(cracking[@min(before, cracking.len - 1)], feet, 0);
-}
-
-// the statues of whoever sleeps stand whole again
-fn restore(scene: Scene) void {
-    const broken = comptime mask: {
-        var out: @FieldType(Progress, "gone") = .empty;
-        for (statues) |k| out.set(k);
-        break :mask out;
-    };
-    var gone = scene.progress.gone.intersectWith(broken).iterator(.{});
-    while (gone.next()) |k| {
-        const i = owner_of(scene.mobs, k) orelse continue;
-        if (!scene.mobs.asleep(i)) continue;
-        scene.progress.gone.unset(k);
-        scene.solid.set(game_overworld.tile_index(built.obj_pos[k]));
-    }
 }
 
 /// a tick of a statue's piece; false: it is gone

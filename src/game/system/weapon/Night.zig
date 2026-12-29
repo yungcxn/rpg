@@ -431,6 +431,7 @@ fn closes(self: *Night, scene: Scene) void {
     const level: usize = self.fist.level - 1;
     const middle = fixed.from_floats(self.fist.at);
     night_din.say_from(scene, "closes", level, middle);
+    fight_hit.hit_objects_where(scene, .big, @as(*const Night, self), holds);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or !self.holds(fixed.to_float(ground(scene, i)))) continue;
         const harm = fight_form_wolf_night.closed_harm(level);

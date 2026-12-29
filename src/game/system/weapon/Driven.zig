@@ -214,6 +214,7 @@ fn leans_on(self: *Driven, scene: Scene, tick: u32) void {
     self.keeps_hung(scene, far, hits);
     self.takes_more(scene, far);
     player.zombie.pushes = false;
+    fight_hit.hit_objects(scene, reaches(player, far), .graze);
     var seen: Mobs.Set = .empty;
     var ahead = scene.mobs.meet(reaches(player, far), .body, &seen);
     while (ahead.next()) |i| {
@@ -384,6 +385,7 @@ fn strikes(self: *Driven, scene: Scene, box: [4]i32, damage: u16) void {
         self.met_dummy = true;
         fight_hit.hit_dummy(scene, if (player.dir == .left) -1 else 1, damage, .heavy);
     }
+    fight_hit.hit_objects(scene, box, .big);
     var met = scene.mobs.meet(box, .body, &self.met);
     while (met.next()) |i| {
         const poise = scene.mobs.row(i).poise;

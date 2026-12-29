@@ -45,7 +45,7 @@ lean: fight_form_pirate_captain.Lean = .{},
 
 // the move and tick acted on last: tells a tick his slowed body stood still
 seen: ?Seen = null,
-struck: Gun.Struck = .{},
+on_dummy: bool = false,
 // where the spyglass looked as it was let go
 struck_spot: [2]f32 = .{ 0, 0 },
 /// where each foe was a few ticks before the stab calls: the ball leads who walks
@@ -68,7 +68,6 @@ const Scene = @import("../Scene.zig");
 const Context = @import("Context.zig");
 const Tosses = @import("Tosses.zig");
 const Doomed = @import("Doomed.zig");
-const Gun = @import("Gun.zig");
 const InHands = @import("Gun/InHands.zig");
 const Zone = @import("Gun/Zone.zig");
 const Arms = @import("Captain/Arms.zig");
@@ -350,8 +349,8 @@ fn points_meet(self: *Captain, context: Context, blow: foe_strikes.Blow) void {
     const zone: Zone = .lane(scene.player.dir.ahead(), 0, reach, pole_side);
     const feet = fixed.px_float(scene.player.feet_middle());
     var met: Mobs.Set = .empty;
-    self.struck = .{};
-    if (foe_strikes.strikes(self, context, feet, zone, &met, &self.struck, blow) > 0) {
+    self.on_dummy = false;
+    if (foe_strikes.strikes(self, context, feet, zone, &met, &self.on_dummy, blow) > 0) {
         foe_strikes.stops(scene, 4);
     }
 }

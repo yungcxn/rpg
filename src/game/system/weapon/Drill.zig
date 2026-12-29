@@ -50,6 +50,7 @@ const spun = @import("spun.zig");
 const loose_earth = @import("../../art/form/cyborg/drill/loose_earth.zig");
 const Burrow = @import("Drill/Burrow.zig");
 const motor = @import("Drill/motor.zig");
+const fight_hit = @import("../fight/hit.zig");
 
 const Seen = struct { move: combat.Move, ticks: u32 };
 
@@ -424,6 +425,7 @@ fn strikes(self: *Drill, context: Context, harm: u16, weight: combat.Weight) usi
     const player = scene.player;
     const box = Staff.ahead_of(player, 0, tip_px, side_px);
     self.struck = .empty;
+    fight_hit.hit_objects(scene, box, weight);
     for (0..@as(usize, player.gain) + 1) |nth| {
         const target = first_of(scene, box, self.struck) orelse return nth;
         self.struck.set(point.bit(target));
@@ -679,6 +681,7 @@ fn passes(self: *Drill, context: Context) void {
     const scene = context.scene;
     const player = scene.player;
     const box = Staff.ahead_of(player, flight_back, flight_ahead, side_px + 2);
+    fight_hit.hit_objects(scene, box, .flown);
     var met = self.struck;
     while (first_of(scene, box, met)) |target| {
         met.set(point.bit(target));
@@ -820,6 +823,7 @@ fn bursts(self: *Drill, context: Context) void {
     const middle = player.feet_middle();
     const at = fixed.px_float(middle);
     self.leave(scene, .burst, at, at[1], size);
+    fight_hit.hit_objects_near(scene, middle, fixed.from_float(reach), .heavy);
     self.struck = .empty;
     const spec = player.spec();
     for (0..scene.mobs.n + 1) |i| {
@@ -902,6 +906,10 @@ fn runs_the_way(self: *Drill, context: Context) void {
     }
     if (scene.tick == self.blade.tick + Burrow.blade_after) motor.say(scene, "ring", 0);
     const on = self.blade_on(scene.tick) orelse return;
+    for (on[0]..on[1]) |k| {
+        const at = fixed.from_floats(self.burrow.spot(k).at);
+        fight_hit.hit_objects_near(scene, at, fixed.sub(blade_wide), .flown);
+    }
     for (0..scene.mobs.n) |i| {
         if (self.struck.isSet(i) or !scene.mobs.alive(i) or scene.mobs.aloft(i)) continue;
         if (self.tosses.height(i, scene.tick) > 0) continue;

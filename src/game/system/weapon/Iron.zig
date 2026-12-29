@@ -416,6 +416,7 @@ fn sets(self: *Iron, scene: Scene) void {
     self.leave(scene, .{ .kind = .dusts, .at = feet_of(player), .size = 18 });
     // said last: a hit's own cue is the same sound at full gain
     defer say(scene, "set", 0);
+    fight_hit.hit_objects_near(scene, subpixels(at), 14 * fixed.one, .flown);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or !in_round(scene, i, at, 14)) continue;
         const own = arm_sound.id("cyborg_iron_set", gain_of(scene), 0);
@@ -514,10 +515,8 @@ fn strikes(self: *Iron, context: Context) bool {
         self.springs(scene);
         return true;
     }
-    for (game_overworld.built.obj_pos, 0..) |spot, i| {
-        if (scene.progress.gone.isSet(i)) continue;
-        if (!fixed.overlaps(box, fight_hit.object_box(spot))) continue;
-        _ = fight_hit.hit_object(scene, i);
+    if (fight_hit.object_in(scene, box)) |i| {
+        _ = fight_hit.hit_object(scene, i, weight[heat]);
         self.struck(scene, core.at, heat);
         self.springs(scene);
         return true;
@@ -677,6 +676,7 @@ fn burns(self: *Iron, context: Context, fights: bool) void {
 // the running spark strikes who stands on the line, each once
 fn passes(self: *Iron, context: Context, at: [2]f32) void {
     const scene = context.scene;
+    fight_hit.hit_objects_near(scene, subpixels(at), fixed.sub(spark_px), .flown);
     for (0..scene.mobs.n) |i| {
         if (self.fuse.struck.isSet(i) or !scene.mobs.alive(i)) continue;
         if (!in_round(scene, i, at, spark_px)) continue;
@@ -733,10 +733,7 @@ fn bursts(self: *Iron, context: Context) void {
         const side: i8 = if (middle < subpixels(at)[0]) -1 else 1;
         fight_hit.hit_dummy(scene, side, burst_harm[heat], .big);
     }
-    for (game_overworld.built.obj_pos, 0..) |spot, i| {
-        if (scene.progress.gone.isSet(i)) continue;
-        if (fixed.overlaps(box, fight_hit.object_box(spot))) _ = fight_hit.hit_object(scene, i);
-    }
+    fight_hit.hit_objects(scene, box, .big);
 }
 
 fn goes_up(self: *Iron, context: Context, nth: u8) void {
@@ -747,6 +744,7 @@ fn goes_up(self: *Iron, context: Context, nth: u8) void {
     const size: f32 = 9 - @as(f32, @floatFromInt(nth));
     self.leave(scene, .{ .kind = .blown, .heat = heat, .at = at, .up = 4, .size = size });
     if (nth == 0) heard(scene, "line", at, 0);
+    fight_hit.hit_objects_near(scene, subpixels(at), 12 * fixed.one, .flown);
     for (0..scene.mobs.n) |i| {
         if (fuse.struck.isSet(i) or !scene.mobs.alive(i)) continue;
         if (!in_round(scene, i, at, 12)) continue;

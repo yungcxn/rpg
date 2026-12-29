@@ -94,6 +94,8 @@ pub fn stands(self: *Posts, scene: Scene, rig: *const AlienRig, tick: u32) void 
     self.height += (most_high[gain] - self.height) * grows;
     if (tick < alien_arms.ring_from) return;
     if (tick % 12 == 0) scene.parts.burst(.ember, feet, 4, 1, 0.8, 0.8);
+    const round: Round = .{ .feet = feet, .gain = gain };
+    fight_hit.hit_objects_where(scene, .light, round, Round.meets);
     for (0..scene.mobs.n + 1) |n| {
         const foe: Target = if (n == scene.mobs.n) .dummy else .of(n);
         const rest = &self.foes[foe.slot()];
@@ -106,6 +108,15 @@ pub fn stands(self: *Posts, scene: Scene, rig: *const AlienRig, tick: u32) void 
         self.blows[post] = .{ .foe = foe };
     }
 }
+
+const Round = struct {
+    feet: @Vector(2, i32),
+    gain: usize,
+
+    fn meets(self: Round, ground: [2]f32) bool {
+        return in_ring(fixed.from_floats(ground) - self.feet, self.gain, 0);
+    }
+};
 
 fn in_ring(off: @Vector(2, i32), gain: usize, more: f32) bool {
     const way = fixed.to_float(off);

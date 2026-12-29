@@ -998,6 +998,7 @@ test {
     _ = @import("system/weapon/test_bats.zig");
     _ = @import("system/weapon/test_vein.zig");
     _ = @import("system/weapon/test_stops.zig");
+    _ = @import("system/weapon/test_things.zig");
     _ = @import("system/weapon/test_shadow.zig");
     _ = @import("system/weapon/test_bloodslash.zig");
 }

@@ -18,6 +18,7 @@ const fight_form_cyborg_buster = @import("../../../fight/form/cyborg/buster.zig"
 const point = @import("../point.zig");
 const flown = @import("flown.zig");
 const turbine = @import("turbine.zig");
+const fight_hit = @import("../../fight/hit.zig");
 
 /// taps come 18 ticks apart, each is gone within 60: more never live at once (a test)
 const most = 8;
@@ -241,6 +242,7 @@ fn enter(world: *World, phase: World.Phase) void {
 fn meets(world: *World, buster: *Buster, context: Context, behind: f32) void {
     const scene = context.scene;
     const box = flown.lane(world.at, world.dir, behind, fronts[world.stage], halves[world.stage]);
+    fight_hit.hit_objects(scene, box, .flown);
     const target = point.nearest(scene, box, world.dir, world.struck) orelse return;
     world.struck.set(point.bit(target));
     world.on = target;

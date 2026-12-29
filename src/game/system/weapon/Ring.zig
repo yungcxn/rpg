@@ -712,6 +712,7 @@ fn tears(self: *Ring, context: Context, hound: *Hound, i: usize) void {
     };
     self.rips(scene, hound, i, if (hound.errand == .rim and small) back[0] else side);
     const from = fixed.from_floats(hound.at);
+    fight_hit.hit_objects(scene, scene.mobs.body_of(i), .flown);
     const went_in = fight_hit.hit_mob(scene, i, .flown, harm, if (small) 2 else 1, from, null);
     if (!went_in or !scene.mobs.alive(i)) return;
     if (!small) return self.lamed(scene, hound, i);
@@ -949,6 +950,7 @@ fn shoves(self: *Ring, scene: Scene) bool {
     const box = before(player, 9, 13, 11);
     // a big one is met at its side, not at its middle
     const broad = before(player, 15, 19, 14);
+    fight_hit.hit_objects(scene, broad, .light);
     const way = player.dir.way();
     const along: @Vector(2, f32) = if (way[0] != 0) .{ 1, 0 } else .{ 0, 0.75 };
     const him = fixed.to_float(player.feet_middle());

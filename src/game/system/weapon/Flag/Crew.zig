@@ -274,6 +274,7 @@ fn land(self: *Crew, scene: Scene, man: *Crewman, i: usize) void {
     const far = reach.get(man.kind) + @divTrunc(mobs.body_of(i)[2], 4);
     if (!mobs.alive(i) or on < -2 or on > far or @abs(to[1]) > across.get(man.kind)) return;
     const hurts = harm.get(man.kind)[self.level];
+    fight_hit.hit_objects(scene, mobs.body_of(i), .flown);
     _ = fight_hit.hit_mob(scene, i, .flown, hurts, poise.get(man.kind), man.at, null);
     switch (man.kind) {
         .sabre => FlagDin.say_from(scene, "crew_cut", self.level, self.reels, man.at),

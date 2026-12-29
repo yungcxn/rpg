@@ -10,6 +10,7 @@ const Context = @import("../Context.zig");
 const Knocks = @import("../Knocks.zig");
 const Lifts = @import("../Lifts.zig");
 const foe = @import("../foe.zig");
+const Staff = @import("../Staff.zig");
 const fight_hit = @import("../../fight/hit.zig");
 const world_grid = @import("../../../world/grid.zig");
 const zombie_runner = @import("../../../art/form/zombie/runner.zig");
@@ -203,6 +204,7 @@ pub fn step(self: *Runner, context: Context, lifts: *Lifts) News {
         .runs => {
             self.goes(speed);
             self.aside += std.math.clamp(self.lane - self.aside, -0.5, 0.5);
+            self.breaks_things(context.scene);
             const blocked = self.hits_wall(context.scene);
             if (self.meets_big(context.scene)) |i| {
                 self.on = i;
@@ -292,7 +294,7 @@ fn touches(self: *const Runner, scene: Scene, i: usize) bool {
     const off = self.seen_from(scene, i);
     const reach = fronts.get(self.who) - off[0];
     const aside: f32 = @floatFromInt(wides.get(self.who));
-    return off[1] <= aside + half / 2 and reach + half > -6 and reach < 26;
+    return off[1] <= aside + half / 2 and reach + half > -6 and reach < heels;
 }
 
 fn meets_big(self: *const Runner, scene: Scene) ?u8 {
@@ -303,10 +305,23 @@ fn meets_big(self: *const Runner, scene: Scene) ?u8 {
     return null;
 }
 
+// px from its hands back to its heels
+const heels = 26;
+
+fn breaks_things(self: *const Runner, scene: Scene) void {
+    const front: i32 = @intFromFloat(fronts.get(self.who));
+    const from: i32 = if (self.returns) -front else front - heels;
+    const to: i32 = if (self.returns) heels - front else front;
+    const spot = fixed.from_floats(self.at());
+    const box = Staff.ahead_at(spot, self.dir, from, to, wides.get(self.who));
+    fight_hit.hit_objects(scene, box, .heavy);
+}
+
 fn strikes(self: *Runner, context: Context, lifts: *Lifts) void {
     const scene = context.scene;
     // head first out of the glass it is over them yet
     if (self.phase == .out and self.ticks < out_ticks / 3) return;
+    self.breaks_things(scene);
     for (0..scene.mobs.n) |i| {
         if (!self.touches(scene, i)) continue;
         self.met.set(i);

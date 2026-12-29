@@ -10,6 +10,7 @@ const foe = @import("../foe.zig");
 const point = @import("../point.zig");
 const biting = @import("biting.zig");
 const Saber = @import("../Saber.zig");
+const fight_hit = @import("../../fight/hit.zig");
 
 const Row = @This();
 
@@ -53,6 +54,7 @@ pub fn step(self: *Row, saber: *Saber, context: Context) void {
         return;
     }
     const box = Staff.ahead_at(scene.mobs.feet(mob), self.dir, 1, touch_px, side_px);
+    fight_hit.hit_objects(scene, box, .flown);
     const target = point.nearest(scene, box, self.dir, self.been) orelse return;
     const at = fixed.px_float(scene.mobs.feet(mob));
     saber.leave(scene, .{

@@ -9,7 +9,6 @@ const Player = @import("../../../Player.zig");
 const fight_form_cyborg_saber = @import("../../../fight/form/cyborg/saber.zig");
 const bite_ticks = @import("../../../art/form/cyborg/saber/bite_ticks.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
-const game_overworld = @import("../../../overworld.zig");
 const Scene = @import("../../Scene.zig");
 const fight_hit = @import("../../fight/hit.zig");
 const Context = @import("../Context.zig");
@@ -103,6 +102,7 @@ pub fn bites(saber: *Saber, context: Context, blow: Blow, last: bool) usize {
     const scene = context.scene;
     const player = scene.player;
     const box = Staff.ahead_of(player, blow.from, blow.tip, blow.side);
+    fight_hit.hit_objects(scene, box, .light);
     var met: Shots.Struck = .empty;
     while (in_reach(scene, box, player.dir, met)) |target| {
         met.set(point.bit(target));
@@ -120,11 +120,9 @@ pub fn bites(saber: *Saber, context: Context, blow: Blow, last: bool) usize {
         if (!last and foe.light(scene.mobs, i) and scene.mobs.alive(i)) saber.stuck.set(i);
     }
     saber.struck = met;
-    if (last) {
-        cuts_things(scene, box);
-        // held a little longer than the ones before it
-        if (blow.weight == .light and met.count() > 0) fight_hit.deepen(scene, .light, last_deeper);
-    }
+    // held a little longer than the ones before it
+    const deeper = last and blow.weight == .light and met.count() > 0;
+    if (deeper) fight_hit.deepen(scene, .light, last_deeper);
     const count = met.count();
     if (!last and count > 0) saber.wire.bites(saber.fed);
     saber.feeds(scene, count > 0, last);
@@ -195,13 +193,6 @@ pub fn hits(saber: *Saber, context: Context, target: point.Target, blow: point.B
     point.strike(context, target, blow);
     if (target != .mob or scene.mobs.alive(target.mob)) return;
     saber.wire.soon(scene, .breaks, fixed.px_float(scene.mobs.feet(target.mob)));
-}
-
-fn cuts_things(scene: Scene, box: [4]i32) void {
-    for (game_overworld.built.obj_pos, 0..) |spot, i| {
-        if (scene.progress.gone.isSet(i)) continue;
-        if (fixed.overlaps(box, fight_hit.object_box(spot))) _ = fight_hit.hit_object(scene, i);
-    }
 }
 
 /// those of `stuck` that still are: drawn to the blade they reel before him, alive

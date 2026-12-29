@@ -40,7 +40,7 @@ pub fn strikes(
     spot: [2]f32,
     zone: Zone,
     met: *Mobs.Set,
-    struck: *Gun.Struck,
+    on_dummy: *bool,
     blow: Blow,
 ) usize {
     const scene = context.scene;
@@ -51,7 +51,7 @@ pub fn strikes(
         hits(captain, context, i, spot, blow);
         count += 1;
     }
-    Gun.cuts(scene, zone.box(spot), blow.harm, struck);
+    Gun.cuts(scene, zone.box(spot), blow.harm, .light, on_dummy);
     return count;
 }
 

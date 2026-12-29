@@ -13,6 +13,9 @@ const lighting = @import("../world/lighting.zig");
 const recipe = @import("recipe");
 const class = @import("../fight/class.zig");
 const Game = @import("../Game.zig");
+const Player = @import("../Player.zig");
+const combat = @import("../fight/combat.zig");
+const Arm = @import("../art/form/cyborg/arm_band.zig").Arm;
 const Mobs = @import("../entity/Mobs.zig");
 const mob_kind = @import("../entity/mob/kind.zig");
 const entity_mob = @import("../entity/mob.zig");
@@ -34,6 +37,44 @@ pub fn press(action: input_control.Action) input_control.Actions {
     var acts: input_control.Actions = .empty;
     acts.insert(action);
     return acts;
+}
+
+/// `fighter` in hand at `level`, whatever form it is of
+pub fn wields(game: *Game, fighter: combat.Weapon, level: u2) void {
+    const player = &game.player;
+    game.skilltree.arms_undrawn = true;
+    game.skilltree.set_blade_level(fighter, level);
+    player.sets.levels = game.skilltree.vampire_sets();
+    player.hats.levels = game.skilltree.hat_levels();
+    player.beast.held.levels = game.skilltree.beast_levels();
+    player.alien.held.levels = game.skilltree.alien;
+    player.zombie.held.levels = game.skilltree.zombie_levels();
+    const of_forms = .{
+        .{ .vampire, "sets" },  .{ .pirate, "hats" }, .{ .wolf, "beast" }, .{ .alien, "alien" },
+        .{ .zombie, "zombie" },
+    };
+    inline for (of_forms) |of| {
+        const held = if (@hasField(@FieldType(Player, of[1]), "held"))
+            &@field(player, of[1]).held
+        else
+            &@field(player, of[1]);
+        for (std.enums.values(@FieldType(@TypeOf(held.*), "set"))) |set| {
+            const was = held.set;
+            held.set = set;
+            if (held.weapon() == fighter) {
+                player.form = of[0];
+                return;
+            }
+            held.set = was;
+        }
+    }
+    if (std.meta.stringToEnum(Arm, @tagName(fighter))) |arm| {
+        player.form = .cyborg;
+        player.arms.held = arm;
+        return;
+    }
+    std.debug.assert(class.by_weapon.getPtrConst(fighter).bag);
+    player.weapon = fighter;
 }
 
 // `id` added and cycled into the left hand

@@ -126,7 +126,7 @@ fn feet_of(scene: Scene, target: fight_hit.Target) @Vector(2, i32) {
     return switch (target) {
         .mob => |i| scene.mobs.feet(i),
         .dummy => Dummy.feet(game_overworld.built.dummy),
-        .object => unreachable,
+        .object => |i| fight_hit.object_ground(i),
     };
 }
 
@@ -134,7 +134,7 @@ fn reached(scene: Scene, target: fight_hit.Target) bool {
     const live = switch (target) {
         .mob => |i| scene.mobs.alive(i),
         .dummy => true,
-        .object => unreachable,
+        .object => |i| !scene.progress.gone.isSet(i),
     };
     return live and in_ring(feet_of(scene, target), scene.player.feet_middle());
 }
@@ -160,10 +160,24 @@ pub fn nearest(player: *const Player, mobs: *const Mobs) ?fight_hit.Target {
     return best;
 }
 
-// the mob the glove is on while it stays in reach, else the nearest
+// the mob the glove is on while it stays in reach, else the nearest, with none the nearest thing
 fn aim(self: *const Glove, scene: Scene) ?fight_hit.Target {
-    if (self.target) |kept| if (reached(scene, kept)) return kept;
-    return nearest(scene.player, scene.mobs);
+    if (self.target) |kept| if (kept != .object and reached(scene, kept)) return kept;
+    return nearest(scene.player, scene.mobs) orelse nearest_thing(scene);
+}
+
+fn nearest_thing(scene: Scene) ?fight_hit.Target {
+    const feet = scene.player.feet_middle();
+    var best: ?fight_hit.Target = null;
+    var best_squared: i64 = std.math.maxInt(i64);
+    for (0..game_overworld.built.obj_pos.len) |i| {
+        const target: fight_hit.Target = .{ .object = @intCast(i) };
+        const squared = fixed.squared(fight_hit.object_ground(i) - feet);
+        if (squared >= best_squared or !reached(scene, target)) continue;
+        best = target;
+        best_squared = squared;
+    }
+    return best;
 }
 
 fn counting(player: *const Player, held: combat.Weapon) bool {
@@ -181,7 +195,7 @@ pub fn hands(self: *Glove, scene: Scene, held: combat.Weapon, given: Player.Inpu
         return input;
     }
     switch (input.press) {
-        .light, .heavy => if (nearest(scene.player, scene.mobs) == null) {
+        .light, .heavy => if (self.aim(scene) == null) {
             input.press = .none;
             // one more: this tick's step counts one off before it is drawn
             if (self.act == .home) {
@@ -330,7 +344,10 @@ pub fn body_of(
     return switch (aimed) {
         .mob => |i| .of(mobs.body_of(i), fixed.to_float(mobs.feet(i))),
         .dummy => .of(Dummy.body(dummy), fixed.to_float(Dummy.feet(dummy))),
-        .object => unreachable,
+        .object => |i| .of(
+            fight_hit.object_box(game_overworld.built.obj_pos[i]),
+            fixed.to_float(fight_hit.object_ground(i)),
+        ),
     };
 }
 
@@ -390,6 +407,8 @@ fn land(self: *Glove, scene: Scene) void {
     const target = self.target orelse return;
     const spot = feet_of(scene, target);
     const from = spot + fixed.from_px(.{ @as(i32, self.side) * 8, 0 });
+    const palm = 9 * fixed.one;
+    if (self.act != .stomp) fight_hit.hit_objects_near(scene, spot, palm, .light);
     switch (self.act) {
         .home, .count => unreachable,
         .slap, .flick => switch (target) {
@@ -411,7 +430,7 @@ fn land(self: *Glove, scene: Scene) void {
                 const side: i8 = if (self.side > 0) -1 else 1;
                 fight_hit.hit_dummy(scene, side, self.damage, .light);
             },
-            .object => unreachable,
+            .object => {},
         },
         .stomp => {
             const full = self.count == 3;

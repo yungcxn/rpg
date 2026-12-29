@@ -34,8 +34,7 @@ pub const Shot = struct {
     age: u32 = 0,
     seed: u32 = 0,
     met: Mobs.Set = .empty,
-    // a rock is a wall to it: it ends there and rings none it passes
-    struck: Gun.Struck = .{ .rock = true },
+    on_dummy: bool = false,
 };
 
 list: [most]Shot = @splat(.{}),
@@ -224,5 +223,5 @@ pub fn meets(shot: *Shot, gun: *Gun, context: Context, zone: Zone) void {
         shot.live = false;
         return;
     }
-    Gun.cuts(context.scene, zone.box(shot.at), hurts, &shot.struck);
+    Gun.cuts(context.scene, zone.box(shot.at), hurts, .flown, &shot.on_dummy);
 }

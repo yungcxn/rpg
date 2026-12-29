@@ -29,6 +29,8 @@ const Pipe = @import("../Pipe.zig");
 const Bubble = @import("Bubble.zig");
 const foe = @import("../foe.zig");
 const arm_sound = @import("../arm_sound.zig");
+const fight_hit = @import("../../fight/hit.zig");
+const fixed = @import("engine:fixed.zig");
 
 pub const State = enum { none, flies, rolls, lies };
 const radii = [3]f32{ 12, 13, 9 };
@@ -103,6 +105,11 @@ fn meets(self: *const Ball, scene: Scene, wide: f32) ?usize {
     return null;
 }
 
+fn shoves_things(self: *const Ball, scene: Scene, wide: f32) void {
+    const size: i32 = @intFromFloat(2 * wide);
+    fight_hit.hit_objects(scene, fixed.box_about(Pipe.subpixels(self.at), @splat(size)), .flown);
+}
+
 fn holds(self: *const Ball, i: usize) bool {
     for (self.taken) |held| if (held) |mob| if (mob == i) return true;
     return false;
@@ -110,6 +117,7 @@ fn holds(self: *const Ball, i: usize) bool {
 
 fn flies(self: *Ball, pipe: *Pipe, scene: Scene) void {
     self.go(speed_px);
+    self.shoves_things(scene, self.r + 4);
     const i = self.meets(scene, self.r + 4) orelse {
         const gone = @as(f32, @floatFromInt(scene.tick - self.tick)) * speed_px;
         if (gone >= flight_px) self.bursts(pipe, scene, 0);
@@ -177,6 +185,7 @@ fn rolls(self: *Ball, pipe: *Pipe, scene: Scene) void {
         self.go(roll_px * 2 * (now - stands_ticks) / (rest * (rest + 1)));
     }
     self.carry(scene);
+    self.shoves_things(scene, self.r + 2);
     const met = age > stands_ticks and self.meets(scene, self.r + 2) != null;
     if (met or age >= roll_ticks) self.bursts(pipe, scene, scene_damage(2));
 }
@@ -237,6 +246,7 @@ fn strikes(
     comptime name: []const u8,
 ) void {
     const wide = self.r + 8;
+    self.shoves_things(scene, wide);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i)) continue;
         const ground = Pipe.ground_of(scene, i);

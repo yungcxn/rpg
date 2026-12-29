@@ -61,9 +61,9 @@ pub const Bat = struct {
     }
 };
 
-/// px from his feet they hunt, on any side of him (the user 2026-12-22): what the screen shows
-/// (View.zig), across and down
-const hunt = [2]f32{ 152, 84 };
+/// px from his feet they hunt, across and down, on any side of him (kb/design/combat.txt reach
+/// rings): six tiles on the ground seen at a slant, as the glove's ring
+pub const hunt = [2]f32{ 96, 56 };
 const hop_reach = fixed.sub(64);
 /// px a throw at nobody flies by its level
 const throws = [3]f32{ 90, 104, 120 };
@@ -233,6 +233,7 @@ fn leave(scene: Scene, bat: *Bat) void {
 fn fly(self: *Flick, bats: *Bats, scene: Scene, bat: *Bat, age: u32) void {
     follow(scene, bat);
     const box = point(bat, scene.tick).box(bat.level);
+    fight_hit.hit_objects(scene, box, .flown);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or !fixed.overlaps(box, scene.mobs.body_of(i))) continue;
         bat.mob = @intCast(i);
@@ -300,7 +301,7 @@ fn just_bitten(bat: *const Bat, i: usize) bool {
     return i == bat.mob;
 }
 
-/// the mob on the screen a bat of lane `lane` hunts: the nearest, the next nearest and on, round
+/// the mob in reach a bat of lane `lane` hunts: the nearest, the next nearest and on, round
 /// again when there are fewer
 fn prey(scene: Scene, lane: usize) ?u8 {
     var found: [throws.len]u8 = undefined;
@@ -321,7 +322,8 @@ fn nearest_seen(scene: Scene, taken: *const Mobs.Set) ?u8 {
     for (0..scene.mobs.n) |i| {
         if (taken.isSet(i) or !scene.mobs.alive(i)) continue;
         const off = fixed.to_float(scene.mobs.middle(i)) - feet;
-        if (@abs(off[0]) > hunt[0] or @abs(off[1]) > hunt[1]) continue;
+        const share = [2]f32{ off[0] / hunt[0], off[1] / hunt[1] };
+        if (share[0] * share[0] + share[1] * share[1] > 1) continue;
         const far = off[0] * off[0] + off[1] * off[1];
         if (far >= best_far) continue;
         best = @intCast(i);

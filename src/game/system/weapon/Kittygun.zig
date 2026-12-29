@@ -240,6 +240,8 @@ pub fn step(self: *Kittygun, context: Context, _: ?[4]i32) void {
 }
 
 fn leaping(self: *Kittygun, scene: Scene) void {
+    self.claws_things(scene);
+    defer self.claws_things(scene);
     const prey = self.prey orelse {
         const facing = fixed.from_px(scene.player.dir.way());
         const spot = held_mouth(scene) + fixed.scale(facing, leap_reach);
@@ -256,6 +258,11 @@ fn leaping(self: *Kittygun, scene: Scene) void {
     if (!@reduce(.And, self.pos == target)) return;
     self.leap = .rake;
     self.ticks = 0;
+}
+
+fn claws_things(self: *const Kittygun, scene: Scene) void {
+    const wide = 20;
+    fight_hit.hit_objects(scene, fixed.box_about(self.pos, @splat(wide)), .heavy);
 }
 
 // a rake on landing, then every `rake_ticks`; the cat rides its prey till the last or its fall

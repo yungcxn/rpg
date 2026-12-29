@@ -425,8 +425,8 @@ fn place(flow: *const Flow, along: f64, aside: f64) @Vector(2, i32) {
 
 // a wave goes over what stands about: pots break, the straw man takes it
 fn breaks_things(scene: Scene, flow: *Flow, tide: *const Tide, head: f64) void {
-    const near = place(flow, head - 4, -tide.half + 2);
-    const far = place(flow, head + 6, tide.half - 2);
+    const near = fixed.px(place(flow, head - 4, -tide.half + 2));
+    const far = fixed.px(place(flow, head + 6, tide.half - 2));
     const corner = @min(near, far);
     const size = @max(near, far) - corner;
     const box = [4]i32{ corner[0], corner[1], size[0], size[1] };
@@ -435,10 +435,7 @@ fn breaks_things(scene: Scene, flow: *Flow, tide: *const Tide, head: f64) void {
         flow.dummy = true;
         fight_hit.hit_dummy(scene, if (flow.dir == .left) -1 else 1, flow.harm, .heavy);
     }
-    for (game_overworld.built.obj_pos, 0..) |spot, i| {
-        if (scene.progress.gone.isSet(i) or game_overworld.built.obj_kind[i] == .rock) continue;
-        if (fixed.overlaps(box, fight_hit.object_box(spot))) _ = fight_hit.hit_object(scene, i);
-    }
+    fight_hit.hit_objects(scene, box, .flown);
 }
 
 // it lives in his hand: dust off the broken end, cold off the edge, stars off the night

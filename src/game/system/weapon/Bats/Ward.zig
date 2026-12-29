@@ -37,6 +37,7 @@ const health = @import("../../../player/health.zig");
 const swarm = @import("../../../art/form/vampire/swarm.zig");
 const vampire_ink = @import("../../../art/form/vampire/ink.zig");
 const trig = @import("engine:trig.zig");
+const fight_hit = @import("../../fight/hit.zig");
 const path = swarm.ward;
 
 pub const most = swarm.rush.bats;
@@ -368,6 +369,7 @@ fn strike(self: *Ward, bats: *Bats, context: Context, bat: *Bat, b: usize) void 
     const whole = combat.leveled(spec.damage, @intCast(self.level - 1));
     const damage = whole / fight_form_vampire_bats.ward_share;
     const i = bat.mob;
+    fight_hit.hit_objects(scene, scene.mobs.body_of(i), .flown);
     const wounds = Bites.wounds(scene, i);
     const bit = bats.bites.land(scene, i, bat.to, from, .{
         .damage = damage,

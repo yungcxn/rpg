@@ -114,6 +114,7 @@ fn flies(self: *Skull, scene: Scene, age: u16) News {
     const sunk = @min(1, ticks / sinks_ticks);
     self.lift = start_lift + (low_lift - start_lift) * sunk;
     self.off *= 0.8;
+    fight_hit.hit_objects(scene, fixed.box_about(self.at, .{ 16, 12 }), .flown);
     // a foe right before him waits for its jaw to open: it never passes one
     if (self.met(scene.mobs)) |i| {
         return if (!self.lit or age >= bites_from) self.bite(scene, i) else .none;

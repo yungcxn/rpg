@@ -633,8 +633,9 @@ fn leave_spot(self: *Fangs, tick: u32, mobs: *const Mobs, mob: usize) void {
     self.next_spot = (self.next_spot + 1) % spot_most;
 }
 
-/// the foes in the box (whole px) this blow has not hit yet
+/// a blow on the box (whole px): the things in it struck, the foes it has not hit yet
 fn met(self: *const Fangs, context: Context, box: [4]i32) Mobs.Set {
+    fight_hit.hit_objects(context.scene, box, .light);
     const mobs = context.scene.mobs;
     var out: Mobs.Set = .empty;
     for (0..mobs.n) |i| {

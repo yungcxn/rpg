@@ -6,7 +6,6 @@ const fight_form_pirate_cutlass = @import("../../../fight/form/pirate/cutlass.zi
 const fight_hit = @import("../../fight/hit.zig");
 const Scene = @import("../../Scene.zig");
 const Context = @import("../Context.zig");
-const Gun = @import("../Gun.zig");
 const Zone = @import("../Gun/Zone.zig");
 const Cutlass = @import("../Cutlass.zig");
 const BladeInHands = @import("BladeInHands.zig");
@@ -20,7 +19,7 @@ const harm = fight_form_pirate_cutlass.harm;
 /// what the running stroke has found: its first at the shot, all struck from the cut on
 pub const Press = struct {
     found: ball_hits.Lined = .{},
-    struck: Gun.Struck = .{},
+    on_dummy: bool = false,
 };
 
 const line_px = 12;
@@ -149,7 +148,7 @@ fn shoots(state: *Cutlass, scene: Scene, stroke: Stroke) void {
         return ball_hits.fires(state, scene, 1, .{ .to = last, .takes = takes, .size = size });
     }
     const free = aim.field(fight_form_pirate_cutlass.misses_px);
-    const to = ball_hits.wall_between(scene.solid, aim.feet, free) orelse free;
+    const to = ball_hits.wall_between(scene, aim.feet, free) orelse free;
     const spot: Flip.Spot = .{ .at = to, .up = 1 };
     ball_hits.fires(state, scene, 1, .{ .to = spot, .takes = takes, .size = size });
     state.leaves(scene, 2 * @as(u32, takes), .{ .what = .{ .scar = .ball }, .at = to });
@@ -217,7 +216,7 @@ fn cuts_others(state: *Cutlass, context: Context, first: usize) void {
         const at = fixed.px_float(scene.mobs.feet(i));
         const off = [2]f32{ at[0] - aim.feet[0], at[1] - aim.feet[1] };
         if (!zone.meets(off, Zone.stout(scene.mobs, i))) continue;
-        if (ball_hits.wall_between(scene.solid, aim.feet, at) != null) continue;
+        if (ball_hits.wall_between(scene, aim.feet, at) != null) continue;
         hits(state, context, i, harm.third[gain], .{
             .way = aim.ahead,
             .px = 12,
@@ -250,13 +249,13 @@ fn hits(
     if (lives) ball_hits.takes_part(state, scene, i);
 }
 
-// what the blade cuts beside: bushes, pots, a rock rings once a press; the dummy
+// what the blade cuts beside: bushes, pots, rocks; the dummy
 fn cuts_things(scene: Scene, press: *Press, gain: usize) void {
     const aim: ball_hits.Aim = .of(scene);
     const blade: Zone = .lane(aim.ahead, 0, fight_form_pirate_cutlass.cuts_px[gain], cut_line_px);
-    fight_hit.hit_objects(scene, blade.box(aim.feet), &press.struck.rock);
-    if (press.struck.dummy) return;
+    fight_hit.hit_objects(scene, blade.box(aim.feet), .light);
+    if (press.on_dummy) return;
     const lane: Zone = .lane(aim.ahead, 0, fight_form_pirate_cutlass.reach[gain], line_px);
-    press.struck.dummy = ball_hits.strikes_dummy(scene, aim, lane, harm.light[gain]);
-    if (press.struck.dummy) ball_hits.stops(scene, 2);
+    press.on_dummy = ball_hits.strikes_dummy(scene, aim, lane, harm.light[gain]);
+    if (press.on_dummy) ball_hits.stops(scene, 2);
 }

@@ -296,6 +296,7 @@ fn strike(self: *Fork, scene: Scene, move: combat.Move) void {
     const from = player.feet_middle();
     const at = fixed.px(from) + player.dir.way() * @as(@Vector(2, i32), @splat(swing_ahead));
     const box = [4]i32{ at[0] - swing_half, at[1] - swing_half, 2 * swing_half, 2 * swing_half };
+    fight_hit.hit_objects(scene, box, .light);
     var struck: Mobs.Set = .empty;
     for (0..scene.mobs.n) |i| {
         if (scene.mobs.alive(i) and fixed.overlaps(box, scene.mobs.body_of(i))) struck.set(i);
@@ -497,10 +498,18 @@ fn push(self: *Fork, scene: Scene) void {
     const at = middle_of(scene);
     self.mark(scene, .dull, at, at[1], fight_form_cyborg_fork.stamps);
     play(scene, .cyborg_fork_dull);
+    shakes_things(scene, at, silent);
     for (0..scene.mobs.n) |i| {
-        if (!scene.mobs.alive(i) or !inside(at, .{ 26, 16 }, scene.mobs, i)) continue;
+        if (!scene.mobs.alive(i) or !inside(at, silent, scene.mobs, i)) continue;
         self.hit(scene, i, throws[0], .up, fight_form_cyborg_fork.stamps);
     }
+}
+
+const silent = @Vector(2, i32){ 26, 16 };
+
+// the ground there throws up what stands on it
+fn shakes_things(scene: Scene, at: @Vector(2, i32), r: @Vector(2, i32)) void {
+    fight_hit.hit_objects(scene, fixed.box_about(at, r + r), .heavy);
 }
 
 fn inside(at: @Vector(2, i32), r: @Vector(2, i32), mobs: *const Mobs, i: usize) bool {
@@ -592,6 +601,7 @@ fn throw(self: *Fork, context: Context) void {
     play(scene, flights[pattern.waves - 1]);
     if (pattern.level == 2) play(scene, .cyborg_fork_wall);
     if (pattern.level == 3) play(scene, .cyborg_fork_crystals);
+    shakes_things(scene, pattern.at, r);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or !inside(pattern.at, r, scene.mobs, i)) continue;
         self.hit(scene, i, harm, .up, fight_form_cyborg_fork.lifts);

@@ -107,6 +107,10 @@ fn in_ring(mid: @Vector(2, i32), feet: @Vector(2, i32)) bool {
     return out > ring_inner and out < ring_outer;
 }
 
+fn on_ring(mid: @Vector(2, i32), ground: [2]f32) bool {
+    return in_ring(mid, fixed.from_floats(ground));
+}
+
 /// the lit circle goes out when the scroll leaves the hand or the mana runs dry
 pub fn step(circle: *Fire, context: Context, _: ?[4]i32) void {
     const scene = context.scene;
@@ -129,6 +133,7 @@ pub fn step(circle: *Fire, context: Context, _: ?[4]i32) void {
         scene.parts.emit(.flame, fixed.from_floats(flame), 6, .{ 0, 0, 0.3 });
     }
     const spec = class.spec(.fire, .heavy);
+    fight_hit.hit_objects_where(scene, .graze, mid_at, on_ring);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or scene.tick < circle.next_catch[i]) continue;
         if (!in_ring(mid_at, scene.mobs.feet(i))) continue;

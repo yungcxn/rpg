@@ -9,7 +9,6 @@ const Scene = @import("../../Scene.zig");
 const Context = @import("../Context.zig");
 const foe = @import("../foe.zig");
 const Zone = @import("../Gun/Zone.zig");
-const Gun = @import("../Gun.zig");
 const Captain = @import("../Captain.zig");
 const Arms = @import("Arms.zig");
 const foe_strikes = @import("foe_strikes.zig");
@@ -467,12 +466,12 @@ fn slams(captain: *Captain, context: Context, arm: *Arm) void {
     const at = [2]f32{ @floatCast(arm.kraken.at[0]), @floatCast(arm.kraken.at[1]) };
     const long = lies_px(arm);
     var met: Mobs.Set = .empty;
-    var struck: Gun.Struck = .{};
+    var on_dummy = false;
     const zone: Zone = .lane(look, 0, long, slam_side);
     for (0..scene.mobs.n) |i| if (foe_strikes.meets(scene, i, at, zone)) {
         captain.pressed.press(@intCast(i), scene.tick);
     };
-    _ = foe_strikes.strikes(captain, context, at, zone, &met, &struck, .{
+    _ = foe_strikes.strikes(captain, context, at, zone, &met, &on_dummy, .{
         .harm = if (arm.by == .glass) harm.glass_arm[gain] else harm.arm[gain],
         .way = look,
         .px = 17,

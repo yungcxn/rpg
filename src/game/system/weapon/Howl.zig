@@ -356,6 +356,7 @@ fn meets(self: *Howl, context: Context, lane: *HowlLane) void {
         .bark, .blast, .ribs, .ride => {},
     }
     const scene = context.scene;
+    fight_hit.hit_objects_where(scene, .flown, @as(*const HowlLane, lane), HowlLane.over);
     for (0..scene.mobs.n) |i| {
         if (lane.met.isSet(i) or !scene.mobs.alive(i)) continue;
         if (!lane.over(ground(scene, i))) continue;

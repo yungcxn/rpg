@@ -658,12 +658,14 @@ fn bursts(self: *Rockets, context: Context, rocket: *Rocket) void {
     const scene = context.scene;
     rocket.phase = .spent;
     rocket.bang = scene.tick;
+    const ground = fixed.from_floats(.{ rocket.goal[0], rocket.goal[1] });
+    const wide = fight_form_cyborg_rockets.hits_px * fixed.one;
+    fight_hit.hit_objects_near(scene, ground, wide, .flown);
     const target = under(scene, rocket) orelse return;
     rocket.struck = target;
     rocket.stood = point.stops(scene, target);
-    const goal = fixed.from_floats(.{ rocket.goal[0], rocket.goal[1] });
     const hang = fixed.from_floats(.{ rocket.hang[0], rocket.hang[1] });
-    const way = fixed.unit_or(goal - hang, fixed.from_px(rocket.dir.way()));
+    const way = fixed.unit_or(ground - hang, fixed.from_px(rocket.dir.way()));
     const level = rocket.level;
     const from = point.ground(scene, target) - way * @as(@Vector(2, i32), @splat(before_px));
     const harm = fight_form_cyborg_rockets.harm[level];

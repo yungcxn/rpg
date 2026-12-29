@@ -170,7 +170,7 @@ pub const Hurt = struct {
     sound: recipe.Id,
 };
 
-/// the dummy and every mob in `box` (px) not in `struck` yet
+/// the dummy and every mob in `box` (px) not in `struck` yet, the things there
 pub fn strike(
     self: *Bloodslash,
     scene: Scene,
@@ -178,6 +178,7 @@ pub fn strike(
     struck: *Shots.Struck,
     hurt: Hurt,
 ) void {
+    fight_hit.hit_objects(scene, box, .flown);
     if (!struck.isSet(dummy_bit) and on_dummy(box)) {
         struck.set(dummy_bit);
         hit_dummy(scene, hurt);
@@ -233,14 +234,6 @@ fn wound(self: *Bloodslash, scene: Scene, i: usize, kind: Mark.Kind, from_x: i32
         .ground = fixed.float_of(mobs.foot_y(i)),
     };
     self.next_mark = (self.next_mark + 1) % mark_most;
-}
-
-/// bushes, pots and rocks a blade sweeps
-pub fn cut_things(scene: Scene, box: [4]i32) void {
-    for (game_overworld.built.obj_pos, 0..) |spot, i| {
-        if (scene.progress.gone.isSet(i)) continue;
-        if (fixed.overlaps(box, fight_hit.object_box(spot))) _ = fight_hit.hit_object(scene, i);
-    }
 }
 
 /// a wall, or past the map, at a px

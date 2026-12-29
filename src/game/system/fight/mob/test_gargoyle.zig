@@ -5,8 +5,6 @@ const fixed = @import("engine:fixed.zig");
 const game_overworld = @import("../../../overworld.zig");
 const Game = @import("../../../Game.zig");
 const combat = @import("../../../fight/combat.zig");
-const Player = @import("../../../Player.zig");
-const Arm = @import("../../../art/form/cyborg/arm_band.zig").Arm;
 const entity_mob_gargoyle = @import("../../../entity/mob/gargoyle.zig");
 const statue = @import("../statue.zig");
 const fight_hit = @import("../hit.zig");
@@ -58,7 +56,7 @@ fn begins(set: usize, off: [2]i32, seed: u32) Game {
 const far = [2]i32{ 170, 100 };
 
 fn hit(game: *Game, k: usize) bool {
-    return fight_hit.hit_object(game.make_scene(), k);
+    return fight_hit.hit_object(game.make_scene(), k, .light);
 }
 
 fn his(game: *const Game) usize {
@@ -226,43 +224,11 @@ test "led about a set by a player who runs round it he never sticks in a statue 
     };
 }
 
-// `fighter` in hand, whatever form it is of
-fn wields(game: *Game, fighter: combat.Weapon) void {
-    const player = &game.player;
-    const of_forms = .{
-        .{ .vampire, "sets" },  .{ .pirate, "hats" }, .{ .wolf, "beast" }, .{ .alien, "alien" },
-        .{ .zombie, "zombie" },
-    };
-    inline for (of_forms) |of| {
-        const held = if (@hasField(@FieldType(Player, of[1]), "held"))
-            &@field(player, of[1]).held
-        else
-            &@field(player, of[1]);
-        for (std.enums.values(@FieldType(@TypeOf(held.*), "set"))) |set| {
-            const was = held.set;
-            held.set = set;
-            if (held.weapon() == fighter) {
-                player.form = of[0];
-                return;
-            }
-            held.set = was;
-        }
-    }
-    if (std.meta.stringToEnum(Arm, @tagName(fighter))) |arm| {
-        player.form = .cyborg;
-        game.skilltree.put_arm_level(arm, 1);
-        player.arms.held = arm;
-        return;
-    }
-    player.weapon = fighter;
-}
-
 // up at statue `k` with a key pressed or held, true once it is broken
 fn breaks_it(fighter: combat.Weapon, key: input_control.Action, held: bool) bool {
     var game = begins(1, far, 3);
     const k = an_empty(&game).?;
-    game.skilltree.arms_undrawn = true;
-    wields(&game, fighter);
+    test_util.wields(&game, fighter, 1);
     const at = statue.feet_of(k);
     // the glove goes at nothing with nobody near: he is out of it and beside
     const beside = fighter == .glove;

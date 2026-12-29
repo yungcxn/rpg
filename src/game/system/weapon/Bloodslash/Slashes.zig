@@ -187,7 +187,6 @@ fn swing_on(self: *Slashes, run: *Bloodslash, scene: Scene, swing: flying_sword.
         .last => scene.play_pitched(.vamp_blade_over, x, Mixer.full, last_pitch),
     };
     if (!spec.out(self.k)) return;
-    if (self.k == spec.windup) Bloodslash.cut_things(scene, self.reach_box(player));
     const kind: Bloodslash.Mark.Kind = switch (swing) {
         .first, .second => .cut,
         .third, .last => .thrust,
@@ -233,7 +232,6 @@ fn storming(self: *Slashes, run: *Bloodslash, scene: Scene) void {
     }
     // it cuts as it crosses his way
     if (into != flying_sword.gap(self.level, n) / 2) return;
-    if (n % 4 == 1) Bloodslash.cut_things(scene, self.reach_box(player));
     // a third of its cuts jar: enough to keep a small foe from striking back, no more
     const jars = n % rules.storm_cuts_a_jar == 0;
     self.sweep(run, scene, spec.damage, if (jars) spec.poise else 0, .storm);

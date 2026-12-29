@@ -272,7 +272,8 @@ fn running(self: *Shadow, context: Context) void {
     }
 }
 
-// a step further: it snaps on the first foe its front meets, before a wall or at its reach's end
+// a step further: it snaps on the first foe or thing its front meets, before a wall or at its
+// reach's end
 fn run_on(self: *Shadow, scene: Scene, jaw: *Jaw, age: u32) void {
     const half = jaw_halves[jaw.level - 1];
     const reached = jaw_reaches[jaw.level - 1];
@@ -283,11 +284,13 @@ fn run_on(self: *Shadow, scene: Scene, jaw: *Jaw, age: u32) void {
     const met = in_jaw(scene.mobs, jaw.at, half, jaw.from);
     const box = about(jaw.at, half);
     const at_dummy = fixed.overlaps(box, Dummy.body(game_overworld.built.dummy));
-    if (met == null and !at_dummy and !blocked and front < reached) return;
+    const at_thing = fight_hit.object_in(scene, box) != null;
+    const runs_on = met == null and !at_dummy and !at_thing and !blocked;
+    if (runs_on and front < reached) return;
     jaw.running = false;
     jaw.run = @intCast(age);
     scene.play_at(.vamp_shadow_jaw, fixed.from_float(jaw.at[0]));
-    cut_objects(scene, box);
+    fight_hit.hit_objects(scene, box, .flown);
     const i = met orelse {
         if (at_dummy) {
             const dummy = Dummy.feet(game_overworld.built.dummy);
@@ -439,6 +442,8 @@ fn spread(self: *Shadow, scene: Scene, k: usize) void {
 fn holding(self: *Shadow, scene: Scene, pool: *Pool, k: usize) void {
     const mobs = scene.mobs;
     const age = scene.tick -% pool.tick;
+    const open = age >= spread_ticks;
+    if (open) fight_hit.hit_objects(scene, about(pool.at, pool_half), .flown);
     if (pool.mob == none) {
         if (age < spread_ticks) return;
         const i = in_jaw(mobs, pool.at, pool_half, pool.at) orelse return;
@@ -619,7 +624,7 @@ fn cleave(
         const push: i8 = if (crescent.feet[0] < tip[0]) 1 else -1;
         fight_hit.hit_dummy(scene, push, crescent.damage, .flown);
     }
-    cut_objects(scene, lane);
+    fight_hit.hit_objects(scene, lane, .flown);
 }
 
 const lane_up = 8;
@@ -733,7 +738,7 @@ fn clap(self: *Shadow, context: Context, spot: [2]f32) void {
     if (in_splash(at, spot)) {
         fight_hit.hit_dummy(scene, if (at[0] > spot[0]) 1 else -1, damage, .heavy);
     }
-    cut_objects(scene, about(spot, splash));
+    fight_hit.hit_objects(scene, about(spot, splash), .heavy);
     scene.juice.shake = @max(scene.juice.shake, clap_shake);
     scene.juice.impact = @max(scene.juice.impact, clap_impact);
 }
@@ -829,12 +834,4 @@ fn about(at: [2]f32, half: [2]f32) [4]i32 {
         @intFromFloat(@round(2 * half[0])),
         @intFromFloat(@round(2 * half[1])),
     };
-}
-
-fn cut_objects(scene: Scene, box: [4]i32) void {
-    const built = &game_overworld.built;
-    for (built.obj_pos, built.obj_kind, 0..) |spot, kind, i| {
-        if (kind == .rock or scene.progress.gone.isSet(i)) continue;
-        if (fixed.overlaps(box, fight_hit.object_box(spot))) _ = fight_hit.hit_object(scene, i);
-    }
 }

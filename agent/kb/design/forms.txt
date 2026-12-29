@@ -406,8 +406,9 @@ design forms: the user's decisions on the forms (morphs)
   drives every move (system/weapon/test_stops.zig). 2) the vein sits in the middle of the mob in a
   beating heart, its bulges leave on the beat and reach his hand as he is healed. 3) the jaws'
   shadow is a band swelling to a round front. 4) no two moves of a form pick their foe the same
-  way: the jaws run straight at nobody, the bats' light hunts any foe on the screen, behind him too
-  (page 2). 5) Bloodslash is never paid with his own blood: an empty shield swings a dry blade,
+  way: the jaws run straight at nobody, the bats' light hunts any foe within six tiles, behind him
+  too (page 2; the screen before, the user 12-29). 5) Bloodslash is never paid with his own blood:
+  an empty shield swings a dry blade,
   blue as a dead vein, half as deep; the forge and the whirl do not start, the empty shield blinks.
   6) the whirl's blades cut a crescent, shed drops and shadows; held, threads string them together,
   full they burn. 7) sounds: flick the call, cloud the wall of wings, rush the torn cloth, lash the

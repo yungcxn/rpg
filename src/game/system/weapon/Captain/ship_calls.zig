@@ -417,8 +417,8 @@ fn lands_one(captain: *Captain, scene: Scene) void {
         .at = at,
         .size = 6 + @as(f32, @floatFromInt(captain.ship.level)),
     });
-    var struck: Gun.Struck = .{};
-    Gun.cuts(scene, covers(captain).box(at), harm.tap[captain.ship.level - 1], &struck);
+    var on_dummy = false;
+    Gun.cuts(scene, covers(captain).box(at), harm.tap[captain.ship.level - 1], .light, &on_dummy);
 }
 
 // the last ball is in: who stands in the patch and no ball met, whom the arms hold, the crown
@@ -435,8 +435,8 @@ fn lands(captain: *Captain, context: Context) void {
         const there = held.isSet(i) or foe_strikes.meets(scene, i, at, patch);
         if (there) meets(captain, context, i, blow);
     }
-    var struck: Gun.Struck = .{};
-    Gun.cuts(scene, patch.box(at), blow.harm, &struck);
+    var on_dummy = false;
+    Gun.cuts(scene, patch.box(at), blow.harm, .light, &on_dummy);
     const stage: f32 = @floatFromInt(salvo.stage);
     const crowns = [levels]f32{ 0.62, 0.95, 1.5 };
     const blacks = [levels]f32{ 8, 11, 17 };

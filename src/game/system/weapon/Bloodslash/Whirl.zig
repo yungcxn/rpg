@@ -30,6 +30,7 @@ const Scene = @import("../../Scene.zig");
 const Context = @import("../Context.zig");
 const Flung = @import("Flung.zig");
 const Bloodslash = @import("../Bloodslash.zig");
+const fight_hit = @import("../../fight/hit.zig");
 
 const float = vampire_ink.float;
 
@@ -170,12 +171,10 @@ fn turn(run: *Bloodslash, scene: Scene) void {
         .sound = .vamp_whirl_cut,
     };
     const feet = whirl.feet;
-    if (whirl.k == opened * Bloodslash.tick_frames) {
-        const half: i32 = @intFromFloat(reach);
-        const flat: i32 = @intFromFloat(reach * swept_squash);
-        const at = [2]i32{ @intFromFloat(feet[0]), @intFromFloat(feet[1]) };
-        Bloodslash.cut_things(scene, .{ at[0] - half, at[1] - flat, 2 * half, 2 * flat });
-    }
+    const half: i32 = @intFromFloat(reach);
+    const flat: i32 = @intFromFloat(reach * swept_squash);
+    const at = [2]i32{ @intFromFloat(feet[0]), @intFromFloat(feet[1]) };
+    fight_hit.hit_objects(scene, .{ at[0] - half, at[1] - flat, 2 * half, 2 * flat }, .flown);
     const area: Area = .{
         .feet = feet,
         .reach = reach,

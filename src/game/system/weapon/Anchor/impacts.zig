@@ -17,11 +17,11 @@ const Frame = @import("Frame.zig");
 pub const Press = struct {
     met: Mobs.Set = .empty,
     met_at: [entity_mob.max]u32 = @splat(0),
-    struck: Gun.Struck = .{},
+    on_dummy: bool = false,
 
     pub fn anew(press: *Press) void {
         press.met = .empty;
-        press.struck = .{};
+        press.on_dummy = false;
     }
 
     fn may_meet(press: *const Press, i: usize, tick: u32, again: ?u32) bool {
@@ -100,7 +100,7 @@ pub fn strikes(
         hits(anchor, context, press, i, blow, frame.field(area.at[0], area.at[1]));
         count += 1;
     }
-    Gun.cuts(scene, area.box(frame), blow.harm, &press.struck);
+    Gun.cuts(scene, area.box(frame), blow.harm, .light, &press.on_dummy);
     return count;
 }
 

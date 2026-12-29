@@ -184,8 +184,8 @@ gargoyle (the user 2026-12-25, his fight 12-26: kb/design/world.txt; subs gargoy
 - hot (three broken, or none left): he tries to set and the chalk falls off him; the last blow
   takes him to dust on the wind.
 - the statues are map objects of his set (overworld/map.zig gargoyle), a solid tile each, whole
-  again once he sleeps, dead or not, as every mob comes back. Any weapon breaks an empty one at
-  arm's length (system/fight/statue.zig spares_things). No church, no holy sign, nobody ever
+  again once he sleeps, dead or not, as every mob comes back. Any weapon breaks an empty
+  one. No church, no holy sign, nobody ever
   made or prayed to them.
 - levels: three ranks by body, random, as the cursed swordsman; a set's statues have his level.
 - sound: the spout, picked 12-26 (kb/design/sound.txt); built in main 12-26.

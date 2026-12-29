@@ -342,6 +342,7 @@ fn plants(self: *Tree, context: Context) void {
 // all foes in the box are hurt and thrown away from the tree's foot, `up` px high
 fn strike(self: *Tree, context: Context, box: [4]i32, harm: u16, up: f32) void {
     const scene = context.scene;
+    fight_hit.hit_objects(scene, box, .big);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or !within(box, ground(scene, i))) continue;
         self.traces.gash(scene, i, .clap1, false);
@@ -397,8 +398,11 @@ fn lands(self: *Tree, context: Context) void {
     const box = along(stood, 0, long);
     if (load < fight_form_wolf_tree.crushes_from) {
         self.strike(context, box, harm, 14);
-    } else for (0..scene.mobs.n) |i| {
-        if (scene.mobs.alive(i) and within(box, ground(scene, i))) self.crushed(scene, i, harm);
+    } else {
+        fight_hit.hit_objects(scene, box, .big);
+        for (0..scene.mobs.n) |i| {
+            if (scene.mobs.alive(i) and within(box, ground(scene, i))) self.crushed(scene, i, harm);
+        }
     }
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or !within(box, ground(scene, i))) continue;
@@ -485,6 +489,7 @@ fn fly(self: *Tree, scene: Scene) void {
         const px = fixed.px(at);
         const box = [4]i32{ px[0] - lump_round, px[1] - 11, 2 * lump_round, 22 };
         const harm = fight_form_wolf_tree.lump_harm[@min(lump.size, 2)];
+        fight_hit.hit_objects(scene, box, .flown);
         for (0..scene.mobs.n) |i| {
             if (!scene.mobs.alive(i) or !within(box, ground(scene, i))) continue;
             const from = scene.player.feet_middle();

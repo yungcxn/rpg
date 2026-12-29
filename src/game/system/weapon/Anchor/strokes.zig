@@ -379,7 +379,8 @@ fn goes_off(anchor: *Anchor, context: Context, frame: Frame) void {
         scene,
         .{ box[0] - half, box[1] - deep, 2 * half, 2 * deep },
         harm.spring[tier],
-        &anchor.press.struck,
+        .light,
+        &anchor.press.on_dummy,
     );
     if (anchor.press.met.count() > 0) impacts.stops(scene, Spring.stops[tier]);
     if (stage == 3) scene.juice.impact = @max(scene.juice.impact, fight_hit.impact_ticks);

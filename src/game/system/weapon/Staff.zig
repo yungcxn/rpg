@@ -679,6 +679,7 @@ fn strike(
     const heard = if (struck.count() == 0) hit else null;
     const told = self.voice.told(heard, scene.player.gain);
     var landed = false;
+    fight_hit.hit_objects(scene, box, combat.weight(scene.player.move));
     const from = scene.player.feet_middle();
     const on_dummy = fixed.overlaps(box, Dummy.body(game_overworld.built.dummy));
     if (on_dummy and !struck.isSet(Shots.dummy_bit)) {

@@ -86,7 +86,7 @@ pub fn lined(scene: Scene, aim: Aim, most: usize, side: f32, reach: f32) Lined {
     var from = aim.feet;
     for (out.all(), 0..) |i, nth| {
         const to = fixed.px_float(mobs.feet(i));
-        if (wall_between(scene.solid, from, to) != null) {
+        if (wall_between(scene, from, to) != null) {
             out.count = @intCast(nth);
             break;
         }
@@ -95,12 +95,9 @@ pub fn lined(scene: Scene, aim: Aim, most: usize, side: f32, reach: f32) Lined {
     return out;
 }
 
-/// where a ball from one spot on the field to another ends at a wall or a rock, null: it gets there
-pub fn wall_between(
-    solid: *const world_grid.Tiles.Solid,
-    from: [2]f32,
-    to: [2]f32,
-) ?[2]f32 {
+/// where a ball from one spot on the field to another ends at a wall or a rock, null: it gets
+/// there, through a pot too
+pub fn wall_between(scene: Scene, from: [2]f32, to: [2]f32) ?[2]f32 {
     const each = 4;
     const off = [2]f32{ to[0] - from[0], to[1] - from[1] };
     const long = @max(@abs(off[0]), @abs(off[1]));
@@ -110,7 +107,9 @@ pub fn wall_between(
         const at = [2]f32{ from[0] + off[0] * share, from[1] + off[1] * share };
         const x: i32 = @intFromFloat(at[0]);
         const y: i32 = @intFromFloat(at[1]);
-        if (world_grid.Tiles.first_solid_in(solid, .{ x - 2, y - 2, 4, 3 }) != null) return at;
+        const box = [4]i32{ x - 2, y - 2, 4, 3 };
+        const walled = world_grid.Tiles.first_solid_in(scene.solid, box) != null;
+        if (walled and !fight_hit.gives_way(scene, box)) return at;
     }
     return null;
 }
@@ -136,10 +135,22 @@ pub const Shot = struct {
 // px over the ground a pistol is held
 const carried_px = 14;
 
+// the ground a ball flies over, px
+fn way_of(from: @Vector(2, f32), to: @Vector(2, f32)) [4]i32 {
+    const wide: @Vector(2, i32) = @splat(3);
+    const near: @Vector(2, i32) = @intFromFloat(@min(from, to));
+    const far: @Vector(2, i32) = @intFromFloat(@max(from, to));
+    const corner = near - wide;
+    const size = far - near + wide + wide;
+    return .{ corner[0], corner[1], size[0], size[1] };
+}
+
 /// the pistol in that hand goes off
 pub fn fires(state: *Cutlass, scene: Scene, hand: u1, shot: Shot) void {
     const tick = scene.tick;
     state.fired_at[hand] = tick;
+    const from: [2]f32 = fixed.px_float(scene.player.feet_middle());
+    fight_hit.hit_objects(scene, way_of(from, shot.to.at), .flown);
     if (shot.aims) state.aims[hand] = aimed(state, scene, hand, shot.to);
     // turned to its foe it does not kick
     const hands = (if (shot.aims)
@@ -380,11 +391,11 @@ pub fn strikes_dummy(scene: Scene, aim: Aim, zone: Zone, harm: u16) bool {
     const dummy = game_overworld.built.dummy;
     if (!fixed.overlaps(zone.box(aim.feet), Dummy.body(dummy))) return false;
     const to = fixed.px_float(Dummy.feet(dummy));
-    if (wall_between(scene.solid, aim.feet, to) != null) {
+    if (wall_between(scene, aim.feet, to) != null) {
         // it stands on its own solid ground: a wall before that is one
         const short = Zone.along(aim.ahead, .{ to[0] - aim.feet[0], to[1] - aim.feet[1] })[0];
         const near = aim.field(short - dummy_stands);
-        if (wall_between(scene.solid, aim.feet, near) != null) return false;
+        if (wall_between(scene, aim.feet, near) != null) return false;
     }
     const side: i8 = if (to[0] < aim.feet[0]) -1 else 1;
     fight_hit.hit_dummy(scene, side, harm, .flown);

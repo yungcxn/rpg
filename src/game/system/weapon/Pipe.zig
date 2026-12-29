@@ -31,6 +31,7 @@ const foe = @import("foe.zig");
 const Bubble = @import("Pipe/Bubble.zig");
 const Ball = @import("Pipe/Ball.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
+const Staff = @import("Staff.zig");
 
 /// ticks a frame of the page's strips lasts
 pub const tick_frames = 2;
@@ -210,6 +211,11 @@ fn lane(scene: Scene) f32 {
     return if (scene.player.dir.ahead()[1] == 0) 13 else 18;
 }
 
+// the ground of his line as far as `far` px
+fn line_to(scene: Scene, far: f32) [4]i32 {
+    return Staff.ahead_of(scene.player, 0, @intFromFloat(far), @intFromFloat(lane(scene)));
+}
+
 /// foe i's ground on his line: ahead of his feet and beside it, px
 pub fn on_line(scene: Scene, i: usize) [2]f32 {
     return on_line_at(scene, ground_of(scene, i));
@@ -323,6 +329,7 @@ fn lashes(self: *Pipe, scene: Scene, tick: u32, thrown: u32) void {
     if (tick < thrown + 4 or (tick - thrown) % 2 != 0) return;
     const nth = (tick - thrown - 4) / 2;
     if (nth >= most_met(move, level)) return;
+    fight_hit.hit_objects(scene, line_to(scene, self.whip.far), .flown);
     var last: f32 = 0;
     var found: usize = 0;
     for (0..nth + 1) |_| {
@@ -351,6 +358,7 @@ fn stabs(self: *Pipe, scene: Scene, tick: u32) void {
     const level = level_of(scene);
     const past = tick - spec.windup;
     if (past == 0) {
+        fight_hit.hit_objects(scene, line_to(scene, 50), .flown);
         const i = next_on(scene, 0, 50) orelse {
             const mouth = ahead_of(scene, Bubble.mouth_px);
             return sound_bent(scene, "lash", mouth, 0, thrust_pitch);

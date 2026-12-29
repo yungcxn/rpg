@@ -107,10 +107,6 @@ pub fn flying(run: *Bloodslash, context: Context) void {
     const poise = fight_form_vampire_bloodslash.moves.channeled.poise;
     const from = fixed.from_floats(great.feet);
     const box = lane(great.feet, great.dir, was.out, @min(tip, great.room));
-    if (great.age == 1) Bloodslash.cut_things(scene, lane(great.feet, great.dir, 0, @min(
-        great.room,
-        great.shape().far + great.length(),
-    )));
     const before = great.struck;
     run.strike(scene, box, &great.struck, .{
         .kind = .great,
