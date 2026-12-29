@@ -796,10 +796,35 @@
         {
           "id": "zombie-plough-drawn",
           "title": "zombie: plough drawn: plough, rope, strap, furrow, wheat; films, goldens, perf",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "plans/form-zombie.txt PLOUGH: what is there to draw by, where it is",
             "ask nothing: looks are the picked clips; candelabra_drawn.zig is the pattern"
+          ]
+        },
+        {
+          "id": "zombie-box-stand",
+          "title": "zombie: box: its sheets box and case in the pack, places and pen as the kit",
+          "state": "ready",
+          "notes": [
+            "plans/form-zombie.txt: 'the box is exported'; sheets wait in scratch/zombie/tight",
+            "game/jaws.py is the rule, tight/jaws.txt its 2352 frames to port against"
+          ]
+        },
+        {
+          "id": "zombie-box-moves",
+          "title": "zombie: box moves: light, held, heavy, the big foe; only the box fights; tests",
+          "state": "ready",
+          "notes": [
+            "looks: picks/zombie-*; rules: kb/design/forms.txt, plans/form-zombie.txt box"
+          ]
+        },
+        {
+          "id": "zombie-box-drawn",
+          "title": "zombie: box drawn: arms, chain, threads, lid, squash, rut; films, goldens, perf",
+          "state": "ready",
+          "notes": [
+            "ask nothing: looks are the picked clips; plough_drawn.zig is the pattern"
           ]
         },
         {
@@ -807,7 +832,7 @@
           "title": "zombie: the last four weapons in game: gallows, candelabra, plough, box",
           "state": "running",
           "notes": [
-            "gallows, candelabra whole; plough works, not drawn; then the box",
+            "gallows, candelabra, plough whole; then the box",
             "plans/form-zombie.txt IN GAME: order, what is a picture, what the pen draws",
             "looks: picks/zombie-*; rules: kb/design/forms.txt"
           ]

@@ -1,0 +1,54 @@
+# perf scene: the zombie's plough at body and plough level 3: furrows of three dragged long, both ways
+# across the view, the ears pressed up, burst out of all of them, heaved round: wheat, clods, ropes
+pause
+tree bare
+fx impact off
+weather clear
+clock 0
+form zombie
+scariness 3
+level plough 3
+weapon plough
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 516 590 0
+mob 0 recover 60000
+spawn crab 515 590 1
+mob 1 recover 60000
+spawn crab 514 590 2
+mob 2 recover 60000
+step 30
+expect form=zombie
+perf open
+hold attack
+step 160
+release
+step 50
+hold down
+step 2
+release
+step 20
+hold attack
+step 160
+release
+step 50
+hold up
+step 2
+release
+step 30
+hold attack
+step 100
+release
+step 50
+hold heavy
+step 100
+release
+step 90
+tap attack
+step 60
+tap heavy
+step 120
+perf close
+quit

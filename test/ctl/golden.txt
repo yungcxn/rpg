@@ -986,3 +986,72 @@ golden zombie_candelabra_ram
 mob 0 down 10
 clock 12
 step 160
+# his plough: a leap that turns a crab under, the wheat bursting out of three, heaved round
+form human
+step 400
+form zombie
+scariness 1
+level plough 1
+weapon plough
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 517 590 0
+mob 0 recover 60000
+step 10
+tap attack
+step 26
+golden zombie_plough_leap
+step 60
+mob 0 down 10
+step 160
+form human
+step 400
+form zombie
+scariness 3
+level plough 3
+weapon plough
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 515 590 0
+mob 0 recover 60000
+step 10
+hold attack
+step 150
+release
+step 40
+hold heavy
+step 80
+release
+step 20
+golden zombie_plough_burst
+step 60
+mob 0 down 10
+step 160
+form human
+step 400
+form zombie
+scariness 2
+level plough 2
+weapon plough
+tp 519 590
+hold down
+step 2
+release down
+spawn crab 519 588 0
+mob 0 recover 60000
+step 10
+tap attack
+step 70
+tap heavy
+step 80
+hold up
+step 2
+release up
+step 12
+golden zombie_plough_heave
+mob 0 down 10
+step 160

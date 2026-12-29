@@ -11,8 +11,8 @@ wheel: f64 = 0,
 went: [2]f64 = .{ 0, 0 },
 /// it is heaved round him, or drawn straight behind him
 round: ?Round = null,
-/// how it lay, a frame each, the oldest first
-trail: [ploughshare_px.streaks_most]Was = @splat(.{}),
+/// how it lay, a frame each, the oldest first, the last is the one shown
+trail: [ploughshare_px.streaks_most + 1]Was = @splat(.{}),
 traces: u8 = 0,
 /// ticks it still leaves streaks
 streaks: u8 = 0,
@@ -78,7 +78,14 @@ fn turned(degrees: f64) f64 {
 /// it lies behind him, as he takes it up
 pub fn put(self: *Share, level: u2, him: [2]f64, dir: Dir) void {
     const angle = angle_of(dir);
-    self.* = .{ .lies = .{ .level = level, .yaw = angle } };
+    // a field each: what traces does not count of the trail stays stale, all of it is a memcpy
+    self.lies = .{ .level = level, .yaw = angle };
+    self.sag = 5;
+    self.wheel = 0;
+    self.went = .{ 0, 0 };
+    self.round = null;
+    self.traces = 0;
+    self.streaks = 0;
     self.at = .{
         him[0] - behind_px * trig.cos(angle * deg),
         him[1] - behind_px * trig.sin(angle * deg) * slant,

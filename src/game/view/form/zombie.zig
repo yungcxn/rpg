@@ -28,6 +28,8 @@ const gallows_drawn = @import("zombie/gallows_drawn.zig");
 const sods_drawn = @import("zombie/sods_drawn.zig");
 const candelabra_drawn = @import("zombie/candelabra_drawn.zig");
 const candelabra_fires = @import("zombie/candelabra_fires.zig");
+const plough_drawn = @import("zombie/plough_drawn.zig");
+const furrow_drawn = @import("zombie/furrow_drawn.zig");
 const tumbled = @import("cyborg/drill/tumbled.zig");
 const key_bias = @import("../key_bias.zig");
 const blink = @import("../blink.zig");
@@ -43,11 +45,12 @@ pub const max_sprites = 2 * crow_ways.most_birds + 5 + streaks_most + Lurch.mark
     sword_drawn.max_sprites + door_drawn.max_sprites + shovel_drawn.max_sprites +
     telly_drawn.max_sprites + telly_out.max_sprites + arm_drawn.max_sprites +
     tumbled.max_sprites + irons_drawn.max_sprites + gallows_drawn.max_sprites +
-    candelabra_drawn.max_sprites + candelabra_fires.max_sprites;
+    candelabra_drawn.max_sprites + candelabra_fires.max_sprites +
+    plough_drawn.max_sprites + furrow_drawn.max_sprites;
 pub const max_ground = Lurch.marks_most + sword_drawn.max_ground + door_drawn.max_ground +
     shovel_drawn.max_ground + telly_out.max_ground + arm_drawn.max_ground +
     irons_drawn.max_ground + gallows_drawn.max_ground + candelabra_drawn.max_ground +
-    candelabra_fires.max_ground;
+    candelabra_fires.max_ground + plough_drawn.max_ground + furrow_drawn.max_ground;
 
 /// what lies and flies apart from him
 pub fn add_field(sorted: *Sorted, game: *const Game) void {
@@ -124,6 +127,7 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
         sods_drawn.add(sorted, &game.runs.candelabra.sods, cam);
         candelabra_fires.add(sorted, &game.runs.candelabra, cam, game.tick);
     }
+    if (game.runs.plough.awake) furrow_drawn.add(sorted, game, cam);
     if (player.drawn_id() != .zombie) return;
     const irons: irons_drawn.Seen = .{
         .player = player,
@@ -151,7 +155,16 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
         .key = cull.bottom(figure),
         .cam = cam,
     });
+    const plough: plough_drawn.Seen = .{
+        .game = game,
+        .run = &game.runs.plough,
+        .feet = stored.stand(figure),
+        .key = cull.bottom(figure),
+        .cam = cam,
+    };
+    if (player.fighter() == .plough) plough_drawn.add(sorted, plough);
     if (blink.off(game)) return;
+    if (player.fighter() == .plough) plough_drawn.add_strap(sorted, plough);
     if (player.fighter() == .telly) telly_drawn.add_held(sorted, telly);
     if (player.fighter() == .arm) arm_drawn.add_arm(sorted, .{
         .player = player,

@@ -28,7 +28,7 @@ const grown_after = 20;
 /// px of the ground a tick the wave of it runs, a stage of the held one more
 const runs = 3.5;
 
-const Clod = struct { from: i16 = 0, kind: u2 = 0, tick: u32 = 0 };
+pub const Clod = struct { from: i16 = 0, kind: u2 = 0, tick: u32 = 0 };
 pub const Row = struct {
     seed: u8 = 0,
     /// px cut since the last clod
@@ -59,7 +59,7 @@ pub const Field = struct {
     wheat: ?Wheat = null,
     /// since then the grass closes over it
     dies: ?u32 = null,
-    /// stages of the held heavy its ears press up by
+    /// stages of the held heavy its ears press up by, till the wave is there
     press: f32 = 0,
     /// whom its wheat met, and whom it held once
     met: Mobs.Set = .empty,
@@ -81,7 +81,8 @@ pub const Field = struct {
         return @intCast(col - field.base);
     }
 
-    fn nearest(field: *const Field, along: f64) i32 {
+    /// the column there, its ends past them
+    pub fn nearest(field: *const Field, along: f64) i32 {
         return std.math.clamp(whole_px(along), field.from, field.to);
     }
 
@@ -174,10 +175,20 @@ pub const Field = struct {
         const wheat = field.wheat orelse return null;
         const speed = speed_of(wheat.held);
         const now = wheat.near + @as(f64, @floatFromInt(tick -| wheat.tick)) * speed;
-        const ends = [2]f64{ @floatFromInt(field.from), @floatFromInt(field.to) };
-        const far = @max(@abs(ends[0] - wheat.from), @abs(ends[1] - wheat.from));
-        if (now - speed > far + speed) return null;
+        if (now - speed > field.far_end(&wheat) + speed) return null;
         return .{ now - speed, now };
+    }
+
+    // px off where it began the farther end lies
+    fn far_end(field: *const Field, wheat: *const Wheat) f64 {
+        const ends = [2]f64{ @floatFromInt(field.from), @floatFromInt(field.to) };
+        return @max(@abs(ends[0] - wheat.from), @abs(ends[1] - wheat.from));
+    }
+
+    // the tick its last ear comes up: a long one withers from the near end on, and closes once
+    fn last_ear(field: *const Field, wheat: *const Wheat) u32 {
+        const runs_px = field.far_end(wheat) - wheat.near;
+        return wheat.tick + @as(u32, @intFromFloat(@ceil(runs_px / speed_of(wheat.held))));
     }
 
     /// the wave is under `at` on this tick; `reach`: px it takes along, and across it
@@ -214,7 +225,7 @@ pub const Field = struct {
             if (tick -| since >= closes) field.live = false;
             return;
         }
-        const wheat_at = if (field.wheat) |wheat| wheat.tick else field.torn;
+        const wheat_at = if (field.wheat) |*wheat| field.last_ear(wheat) else field.torn;
         const until = fight_form_zombie_plough.stands[field.level - 1] + late;
         // no hold keeps it open past its press
         if (tick -| @max(wheat_at, field.torn) > until) field.dies = tick;
@@ -314,7 +325,6 @@ pub fn sprouts(self: *Fields, tick: u32, him: [2]f64, held: u2) bool {
         const from = field.inside(him)[0];
         const near = @abs(from - @as(f64, @floatFromInt(field.nearest(from))));
         field.wheat = .{ .tick = tick, .from = from, .near = near, .held = held };
-        field.press = 0;
         any = true;
     }
     return any;
@@ -410,7 +420,8 @@ test "fields: bare or grown it is over in its time, the grass closes over it, th
         var fields: Fields = .{};
         const field = torn_open(&fields, false, 1, @intCast(level));
         if (grown) _ = fields.sprouts(20, .{ 170, 60 }, 1);
-        const from: u32 = if (grown) 20 else 12;
+        // the wave has run through all 60 px of it by then
+        const from: u32 = if (grown) 20 + @as(u32, @ceil(60 / speed_of(1))) else 12;
         fields.step(from + stands[level - 1]);
         try t.expectEqual(null, field.dies);
         const over = from + stands[level - 1] + late + 1;

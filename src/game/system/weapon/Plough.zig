@@ -86,6 +86,7 @@ pub fn step(self: *Plough, context: Context, _: ?[4]i32) void {
     self.fields.step(scene.tick);
     self.shoots(context);
     self.holds(scene);
+    self.sheds(scene);
     self.come_down(scene);
     const news = self.beat.step(player, his);
     if (!his) return self.put_away();
@@ -469,6 +470,7 @@ fn rattles(self: *const Plough, scene: Scene, tick: u32) void {
     for (&self.fields.all) |*field| {
         if (!field.bare()) continue;
         const along = scene.parts.range(@floatFromInt(field.from), @floatFromInt(field.to));
+        if (field.is_whole(field.nearest(along))) continue;
         const at = narrow(field.world(along, field.across_at(along)));
         scene.parts.burst(.clod, at, 1, 1, 0.5 + 0.2 * hard, 0.8 + 0.4 * hard);
         if (hard > 0) scene.parts.burst(.straw, at, 2, 1, 0.5, 1 + 0.3 * hard);
@@ -596,6 +598,7 @@ fn sprays(_: *const Plough, scene: Scene, field: *const Fields.Field, wave: [2]f
         const along = wheat.from + way * first * apart;
         if (along < @as(f64, @floatFromInt(field.from))) continue;
         if (along > @as(f64, @floatFromInt(field.to))) continue;
+        if (field.is_whole(field.nearest(along))) continue;
         const at = narrow(field.world(along, field.across_at(along)));
         scene.parts.burst(.clod, at, 2, 2 + held / 2, 0.8 + 0.3 * hard, 1.4 + 0.4 * hard);
         const ears = 2 + @as(usize, @intFromBool(held > 1));
@@ -603,6 +606,27 @@ fn sprays(_: *const Plough, scene: Scene, field: *const Fields.Field, wave: [2]f
         if (held > 0) scene.parts.burst(.dust, at, 2, 1, 0.8, 0.6);
     }
     scene.juice.shake = @max(scene.juice.shake, 2 + 2 * @as(u8, wheat.held));
+}
+
+// the standing wheat by itself: chaff falls off the second one, embers climb out of the third
+fn sheds(self: *const Plough, scene: Scene) void {
+    for (&self.fields.all) |*field| {
+        if (!field.live or field.wheat == null or field.dies != null) continue;
+        const due = switch (field.level) {
+            0, 1 => false,
+            2 => scene.tick % 18 == 0,
+            3 => scene.tick % 12 == 0,
+        };
+        if (!due) continue;
+        const along = scene.parts.range(@floatFromInt(field.from), @floatFromInt(field.to));
+        const stood = 40;
+        const whole = field.is_whole(field.nearest(along));
+        if (whole or field.age(along, scene.tick) <= stood) continue;
+        const at = narrow(field.world(along, field.across_at(along)));
+        if (field.level == 2) {
+            scene.parts.burst(.chaff, at, 13, 1, 0.1, 0);
+        } else scene.parts.burst(.ember_mote, at, 17, 1, 0.2, 0.3);
+    }
 }
 
 // cut short by a dash or a blow, or over

@@ -46,8 +46,10 @@ pub const taut_ticks = 16;
 pub const leaps_at = Strips.lands(.light, 1, .right).?;
 pub const leap_ticks = 16;
 pub const rises = 16;
+/// ticks of his leaning into the rope the tap's wind up has shown already as he goes on into it
+const leant = 4;
 /// of the held one it goes from there on
-pub const drags_from = ticks_of(.pull1);
+pub const drags_from = ticks_of(.pull1) - leant;
 /// his heel, and his fists, are in the earth
 pub const stamps_at = Strips.lands(.stamp, 1, .right).? + 1;
 pub const bursts_at = Strips.lands(.burst, 1, .right).? + 1;
@@ -189,7 +191,7 @@ pub fn pose(move: combat.Move, ticks: u32, gain: usize) Pose {
     return switch (act_of(move) orelse return .{ .move = .idle, .tick = 0 }) {
         .tears => last_of(.light, ticks),
         .pulls => if (ticks < drags_from)
-            .{ .move = .pull1, .tick = ticks }
+            .{ .move = .pull1, .tick = ticks + leant }
         else
             .{ .move = .pull, .tick = trodden(ticks - drags_from, gain) % round },
         .lets_go => last_of(.pull2, ticks),
