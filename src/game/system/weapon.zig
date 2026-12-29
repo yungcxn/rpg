@@ -81,6 +81,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .telly = @import("weapon/Telly.zig"),
     .arm = @import("weapon/Arm.zig"),
     .irons = @import("weapon/Irons.zig"),
+    .gallows = @import("weapon/Gallows.zig"),
 });
 
 const weapons = std.enums.values(combat.Weapon);
@@ -292,5 +293,4 @@ pub fn cast(scene: Scene, runs: *Runs, spell: combat.Cast) void {
 
 test {
     _ = @import("weapon/foe.zig");
-    _ = @import("weapon/Gallows/test_hanged.zig");
 }

@@ -742,11 +742,23 @@
           "notes": []
         },
         {
+          "id": "zombie-gallows-post",
+          "title": "zombie: gallows: the post's sheets and places, the three dead ones drawn, tested",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-gallows-moves",
+          "title": "zombie: gallows: nooses, the swing, the throw, the dead one's runs, tested",
+          "state": "done",
+          "notes": []
+        },
+        {
           "id": "zombie-weapons-game",
           "title": "zombie: the last four weapons in game: gallows, candelabra, plough, box",
           "state": "running",
           "notes": [
-            "gallows begun in main: plans GALLOWS says what is next; perf bless sword, shovel left",
+            "gallows: moves in main, tested; next the pen: plans GALLOWS; bless sword, shovel",
             "plans/form-zombie.txt IN GAME: order, what is a picture, what the pen draws",
             "looks: picks/zombie-*; rules: kb/design/forms.txt"
           ]

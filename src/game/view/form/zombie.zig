@@ -189,18 +189,22 @@ fn smeared_by(
     return .{ .count = count, .since = @intCast(since) };
 }
 
-/// who is in the hand of his arm is where it is
-pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
-    if (!game.runs.arm.awake) return;
-    const off = game.runs.arm.apart_of(i);
+fn moved_aside(sprite: *layout.Sprite, off: [2]f32) void {
     sprite.x += @round(off[0]);
     sprite.y += @round(off[1]);
 }
 
-/// in place of `sprite`: who lies or hangs in the hand of his arm
+/// who is in the hand of his arm, or in a noose, is where that is
+pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
+    if (game.runs.arm.awake) moved_aside(sprite, game.runs.arm.apart_of(i));
+    if (game.runs.gallows.awake) moved_aside(sprite, game.runs.gallows.apart_of(i));
+}
+
+/// in place of `sprite`: who lies or hangs in the hand of his arm, or in a noose
 pub fn turned(sorted: *Sorted, game: *const Game, i: usize, sprite: layout.Sprite, key: f32) bool {
-    if (!game.runs.arm.awake) return false;
-    const turn = game.runs.arm.turn_of(i) orelse return false;
+    const in_hand = if (game.runs.arm.awake) game.runs.arm.turn_of(i) else null;
+    const hangs = if (game.runs.gallows.awake) game.runs.gallows.turn_of(i) else null;
+    const turn = in_hand orelse hangs orelse return false;
     return tumbled.lay(sorted, game, i, sprite, key, turn);
 }
 

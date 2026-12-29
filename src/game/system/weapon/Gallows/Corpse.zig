@@ -18,6 +18,7 @@ ticks: u32 = 0,
 
 const std = @import("std");
 const trig = @import("engine:trig.zig");
+const hanged = @import("../../../art/form/zombie/hanged.zig");
 
 // the rule is Hung in agent/workfiles/art/zombie/gallows.py
 const Corpse = @This();
@@ -35,18 +36,7 @@ const rope_most = 10;
 const limbs = 9;
 const most = rope_most + limbs + 12;
 
-/// the places past the rope: the left ones, then the right ones
-pub const Limb = enum(u4) {
-    hip,
-    elbow_l,
-    hand_l,
-    knee_l,
-    foot_l,
-    elbow_r,
-    hand_r,
-    knee_r,
-    foot_r,
-};
+pub const Limb = hanged.Seen.Limb;
 
 const Spring = struct { a: u8, b: u8, long: f64 };
 
@@ -70,7 +60,7 @@ pub const Build = struct {
 
 const builds = [_]Build{ build(1), build(2), build(3) };
 
-pub const ropes = [_]f64{ 13, 17, 23 };
+pub const ropes = hanged.ropes;
 const hips = [_]f64{ 6.5, 6, 4 };
 const arms = [_][2]f64{ .{ 4.6, 4.8 }, .{ 4.4, 4.8 }, .{ 3, 3.2 } };
 const legs = [_][2]f64{ .{ 4.4, 4.6 }, .{ 4.4, 5 }, .{ 3, 3.6 } };
@@ -78,7 +68,7 @@ const legs = [_][2]f64{ .{ 4.4, 4.6 }, .{ 4.4, 5 }, .{ 3, 3.6 } };
 fn build(comptime level: u2) Build {
     comptime {
         const own = level - 1;
-        const knot: u8 = @round(ropes[own] / 2.6);
+        const knot: u8 = hanged.knots[own];
         const hip = knot + 1;
         var springs: []const Spring = &.{};
         const seg = ropes[own] / @as(f64, knot);
@@ -149,16 +139,23 @@ pub fn middle(self: *const Corpse) @Vector(3, f64) {
 
 /// it hangs down from `hook`, still
 pub fn hang(self: *Corpse, level: u2, hook: @Vector(3, f64)) void {
-    self.* = .{ .level = level };
+    self.level = level;
+    self.reel = 1;
+    self.wild = 0;
+    self.hands = .{ null, null };
+    self.pin = null;
+    self.ticks = 0;
     const own = self.parts();
-    for (0..own.count) |i| self.at[i] = hook;
+    self.at[0] = hook;
+    self.before[0] = hook;
     // each place under the one that holds it, a little aside so that no two lie in one
     for (own.springs, 0..) |spring, nth| {
         const aside = @as(f64, @floatFromInt(nth % 3)) - 1;
         const down: @Vector(3, f64) = .{ aside * 0.3, aside * 0.2, spring.long };
-        self.at[spring.b] = self.at[spring.a] - down;
+        const at_rest = self.at[spring.a] - down;
+        self.at[spring.b] = at_rest;
+        self.before[spring.b] = at_rest;
     }
-    self.before = self.at;
     for (0..100) |_| self.step(hook, 0);
 }
 

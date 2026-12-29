@@ -52,6 +52,13 @@ pub const Sheet = enum {
     iron,
     /// what they leave: the star where they meet somebody, the hole a heavy one tears
     ironfx,
+    /// him with the gallows, by his body's level, no px of it but his fists on the post
+    gallows,
+    /// the post by its own level: a move a way its arm points, a frame a step of its lean; what
+    /// hangs on it is the pen's
+    post,
+    /// what it leaves: where a thrown one comes down, the nails of the one that crawls
+    gallowsfx,
     /// a tongue of fire by its height, for all of his that burns
     fire,
     /// the crows from three sides, the one that leads, what they tear off
@@ -70,9 +77,9 @@ pub const Sheet = enum {
     /// drawn on the lawn, whose green shows in it
     pub fn on_ground(sheet: Sheet) bool {
         return switch (sheet) {
-            .himfx, .swordfx, .doorfx, .spadefx, .tellyfx, .armfx, .ironfx => true,
+            .himfx, .swordfx, .doorfx, .spadefx, .tellyfx, .armfx, .ironfx, .gallowsfx => true,
             .him, .himsteel, .sword, .door, .doorslab, .shovel, .spade, .fire, .crows => false,
-            .telly, .tube, .runner, .arm, .limb, .irons, .iron => false,
+            .telly, .tube, .runner, .arm, .limb, .irons, .iron, .gallows, .post => false,
         };
     }
 

@@ -1,0 +1,103 @@
+body 0 372 0 18 7
+body 1 390 0 18 7
+body 2 408 0 18 7
+body 3 426 0 18 7
+body 4 444 0 18 7
+body 5 462 0 18 7
+body 6 480 0 18 7
+body 7 498 0 17 7
+body 8 158 0 22 8
+body 9 180 0 22 8
+body 10 202 0 21 8
+body 11 223 0 21 8
+body 12 313 0 21 7
+body 13 334 0 19 7
+body 14 353 0 19 7
+body 15 256 0 10 8
+body 16 266 0 10 8
+body 17 276 0 10 8
+body 18 545 0 9 7
+body 19 34 0 12 9
+body 20 46 0 12 9
+body 21 58 0 12 9
+body 22 244 0 12 8
+body 23 570 0 3 4
+body 24 10 0 8 10
+body 25 127 0 7 9
+body 26 148 0 5 9
+body 27 153 0 5 9
+body 28 581 0 1 1
+body 29 0 0 10 10
+body 30 100 0 9 9
+body 31 109 0 9 9
+body 32 306 0 7 8
+body 33 286 0 10 8
+body 34 515 0 10 7
+body 35 525 0 10 7
+body 36 535 0 10 7
+body 37 582 0 1 1
+body 38 70 0 10 9
+body 39 80 0 10 9
+body 40 118 0 9 9
+body 41 134 0 7 9
+body 42 573 0 5 3
+body 43 18 0 8 10
+body 44 26 0 8 10
+body 45 141 0 7 9
+body 46 554 0 7 7
+body 47 90 0 10 9
+body 48 296 0 10 8
+body 49 561 0 9 6
+body 50 578 0 3 1
+marka right 0 ticks 54 hit flat at body:0,96,121
+marka right 1 ticks 6 at body:1,96,121
+marka right 2 ticks 6 at body:2,96,121
+marka right 3 ticks 6 at body:3,96,121
+marka right 4 ticks 6 at body:4,96,121
+marka right 5 ticks 6 at body:5,96,121
+marka right 6 ticks 6 at body:6,96,121
+marka right 7 ticks 6 at body:7,96,121
+markb right 0 ticks 60 hit flat at body:8,94,120
+markb right 1 ticks 6 at body:9,94,120
+markb right 2 ticks 6 at body:10,95,120
+markb right 3 ticks 6 at body:11,95,120
+markb right 4 ticks 6 at body:12,95,121
+markb right 5 ticks 6 at body:13,95,121
+markb right 6 ticks 6 at body:14,95,121
+nails0 right 0 ticks 72 hit flat at body:15,95,120
+nails0 right 1 ticks 6 at body:16,95,120
+nails0 right 2 ticks 6 at body:17,95,120
+nails0 right 3 ticks 6 at body:18,95,120
+nails1 right 0 ticks 72 hit flat at body:19,95,118
+nails1 right 1 ticks 6 at body:20,95,118
+nails1 right 2 ticks 6 at body:21,95,118
+nails1 right 3 ticks 6 at body:22,95,119
+nails1 right 4 ticks 6 at body:23,100,123
+nails2 right 0 ticks 72 hit flat at body:24,101,115
+nails2 right 1 ticks 6 at body:25,101,115
+nails2 right 2 ticks 6 at body:26,103,115
+nails2 right 3 ticks 6 at body:27,103,115
+nails2 right 4 ticks 6 at body:28,104,123
+nails3 right 0 ticks 72 hit flat at body:29,103,118
+nails3 right 1 ticks 6 at body:30,104,119
+nails3 right 2 ticks 6 at body:31,104,119
+nails3 right 3 ticks 6 at body:32,106,120
+nails4 right 0 ticks 72 hit flat at body:33,104,121
+nails4 right 1 ticks 6 at body:34,104,122
+nails4 right 2 ticks 6 at body:35,104,122
+nails4 right 3 ticks 6 at body:36,104,122
+nails4 right 4 ticks 6 at body:37,108,127
+nails5 right 0 ticks 72 hit flat at body:38,103,122
+nails5 right 1 ticks 6 at body:39,103,122
+nails5 right 2 ticks 6 at body:40,104,122
+nails5 right 3 ticks 6 at body:41,106,122
+nails5 right 4 ticks 6 at body:42,108,127
+nails6 right 0 ticks 72 hit flat at body:43,100,124
+nails6 right 1 ticks 6 at body:44,100,124
+nails6 right 2 ticks 6 at body:45,101,124
+nails6 right 3 ticks 6 at body:46,101,126
+nails6 right 4 ticks 6 at body:37,105,132
+nails7 right 0 ticks 72 hit flat at body:47,96,121
+nails7 right 1 ticks 12 at body:48,96,122
+nails7 right 2 ticks 6 at body:49,97,123
+nails7 right 3 ticks 6 at body:50,100,126

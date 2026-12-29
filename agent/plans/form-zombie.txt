@@ -585,14 +585,35 @@ GALLOWS (begun 2026-12-29, right in main; the weapon will be gallows in code)
   tick each, not a frame: on the first tick of a frame give them the hook and the pin half way.
   test_hanged.txt: single frames of the picked scenes, each way they are told, within 0.01 px;
   written anew by game/hanged_ticks.py. tight/hanged.txt is for the post's pictures and the moves.
-- next, in this order: gibbet_places (tool/<..>_places.zig as limb_places: the post line of
-  gallows_<l>.num.txt a frame: ang yaw hold x y z reel sag way), Post (hanged.py Gibbet: read, base,
-  hook, picture), sheets gallows, post, gallowsfx in pack.zig and form_packer; then
-  fight/form/zombie/gallows.zig, player/form/zombie/gallows.zig, system/weapon/Gallows.zig, the pen
-  (Hung.px, Line.draw, Wake, Maw.hair, Trail, nails), goldens, perf scene, test_zombie room.
-  git show ffac7c47 --stat lists every file the irons touched: the same ones.
-- the rules to port: light a noose, room for 1, 2, 3 (PLACE); held he swings them all, who hangs
-  there strikes (knocks); heavy one round, 418 degrees, all fly in a fan (let_go), a big one is
-  pulled a step and slips out; heavy held the same throw, then plant, down, a run a stage (out,
-  drag_home, done), home (home_). Maw.up and the count are of sets not picked: leave them out.
+- done too: sheets gallows, post, gallowsfx in pack.zig; gibbet_places.zig (tool/gibbet_places.zig,
+  assets/zombie/gibbet.num.txt: the post lines of body 1, tick for tick the same on all three);
+  art/form/zombie/gibbet.zig (foot, place, hook, picture: the kit's to the px) and hanged.zig with
+  hanged/ (the three dead ones, rope, loop: 56 cases px for px, written by game/hanged_px.py).
+- done, the moves and the system (all tested, nothing of it drawn yet but him and the foes on the
+  ropes): fight/form/zombie/gallows.zig (moves, harm, phases), player/ZombieGallows.zig (what a
+  press does by who hangs there, the held heavy's clock), player/form/zombie/gallows.zig (his
+  picture, post(): how the post stands), system/weapon/Gallows.zig with Gallows/ Halter (one noose
+  and who is in it), Crawl (the dead one's run), Prints (gallowsfx: marks, nails), Sods (the torn
+  ways), test_gallows.zig. The post glides: 14 degrees a tick round, 9 up.
+- decided while building: a noose takes a small one first, a big one if there is none, a pot if
+  there is nobody; the numbers are the session's own; who hangs feels a third of each blow he
+  deals; who stands up to 18 px inside the round is struck too; swung he goes over what stands
+  there; held heavy with a rope empty plants at once, let go during the round it was only the throw;
+  with nobody there it runs out 92 px and comes home; a big one it leaps on comes 9 px a pull.
+- next, the pen: view/form/zombie/gallows_drawn.zig (+ smear, sods files), called in
+  view/form/zombie.zig add_field (prints), add_blade (the rest). What to draw, from the run:
+  - post: gibbet.picture(level, run.post with .at = run.grip) laid at his feet; key beside his: side
+    1 over him, -1 under him (nudge 0.1; his fists, grip, are 0.14), 0: (y of the place at 0.6 of
+    the post - his) * 0.9 px, near 0 as -1. Its shade: navy on the ground from foot to arm's end.
+  - rope and dead one: hanged.Seen from run.corpse (faces, awakes, crawl.leads, hands), round its
+    middle; the rope a Shape of its own round its own middle (100 px in a run). Level 3: the stumps
+    of the ropes before it (Gibbet.stumps in game/hanged.py). Shade: gallows.py hang.
+  - each halter: draw_rope, draw_loop by .open (above 0.1), the shut loop round who hangs (end of
+    Line.draw).
+  - smear: gallowsround.py Wake over run.trail (polar round him); fingers: Maw.rakes over
+    crawl.claws; hair to crawl.locks (Maw.hair), rope round crawl.tied (Maw.step); crawl.sods.ways
+    (Trail.step in gallowshungry.py); prints with dug.piece as irons_drawn.add_marks.
+  - on the tick between two frames all of the run goes with his feet as drawn: irons_drawn lag_of.
+- after it: the room test in view/form/test_zombie.zig, goldens, perf scene, films by a
+  live/gallows.sh made from live/irons.sh, then look at it in the critic role.
 - it breaks pots and bushes: hit_objects wherever it looks for foes, test_things.zig checks.

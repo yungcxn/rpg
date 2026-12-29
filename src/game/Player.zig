@@ -47,6 +47,7 @@ const ZombieDoor = @import("player/ZombieDoor.zig");
 const fight_form_zombie_shovel = @import("fight/form/zombie/shovel.zig");
 const fight_form_zombie_telly = @import("fight/form/zombie/telly.zig");
 const fight_form_zombie_irons = @import("fight/form/zombie/irons.zig");
+const fight_form_zombie_gallows = @import("fight/form/zombie/gallows.zig");
 const player_form_cyborg = @import("player/form/cyborg.zig");
 const player_form_zombie = @import("player/form/zombie.zig");
 const player_form_dragon = @import("player/form/dragon.zig");
@@ -573,7 +574,7 @@ fn next_move(
     if (!chained) return null;
     // which of its moves it is their weapons say as they stand
     if (self.shape().sets == .wolf or self.shape().sets == .alien) return self.pick(input);
-    if (self.fighter() == .arm or self.fighter() == .irons) return self.pick(input);
+    if (self.form == .zombie and self.zombie.chooses()) return self.pick(input);
     if (!light) {
         if (self.stuck_in(move_spec)) return .rip;
         // the stick calls the heavy of an arm in its chain as it does where he stands
@@ -726,6 +727,9 @@ fn door_sees(self: *const Player) ZombieDoor.Seen {
 
 // a held move that goes in rounds is at the end of one
 fn round_over(self: *const Player) bool {
+    if (self.fighter() == .gallows) {
+        return self.zombie.gallows.round_over(self.move, self.mode_ticks);
+    }
     if (self.fighter() == .telly) {
         return fight_form_zombie_telly.round_over(self.move, self.mode_ticks, self.gain);
     }
@@ -739,6 +743,7 @@ fn round_over(self: *const Player) bool {
 // between two rounds the stick turns him
 fn turns_between(self: *const Player) bool {
     if (self.fighter() == .telly) return false;
+    if (self.fighter() == .gallows) return self.move == fight_form_zombie_gallows.sways;
     if (self.form == .zombie) return self.move != fight_form_zombie_shovel.whirls;
     return self.beast.turns();
 }
@@ -800,7 +805,10 @@ fn holding(
     if (self.mode_ticks < key.hold_least) return true;
     if (move_spec.niche.turns) {
         if (!self.round_over()) return true;
-        const goes_on = self.form == .zombie or self.beast.holds(self.move);
+        const goes_on = if (self.fighter() == .gallows)
+            self.zombie.gallows.goes_on(self.move)
+        else
+            self.form == .zombie or self.beast.holds(self.move);
         if (self.hold and !drained and goes_on) {
             if (steered and self.turns_between()) self.dir = facing(self.dir, input.x, input.y);
             return true;
@@ -1066,11 +1074,10 @@ fn keyed(self: *const Player, key: *const combat.Key, input: Input) ?combat.Move
     if (key.ran != null and ran) return key.ran;
     if (key.pushed != null and (input.x != 0 or input.y != 0)) return key.pushed;
     const plain = key.starts() orelse return null;
-    if (self.fighter() == .irons) return self.zombie.irons.pressed(plain);
     return switch (self.form) {
         .wolf => self.beast.pressed(plain),
         .alien => self.alien.pressed(plain, self.gain),
-        .zombie => if (self.fighter() == .arm) self.zombie.arm.pressed(plain) else plain,
+        .zombie => self.zombie.pressed(plain, if (self.mode == .attack) self.move else null),
         .human, .cyborg, .vampire, .pirate, .dragon => plain,
     };
 }

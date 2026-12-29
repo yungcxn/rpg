@@ -25,7 +25,7 @@ def noose(s):
     if keep: a = f'noose : {s.L} : {s.c.t} {s.long * s.reel:.6g} {s.v} {s.kick} {int(s.me.swinging)} {int(big or 0)} {f.high * 1.5 if f else -1:.6g} : {three(hook)} : {three(s.aim)} : ' + (three([f.x + 9 * f.f, f.y / G.D + 1, f.high * 1.5]) if big else '-') + f' : {" ".join(map(flat, s.p))} : {" ".join(map(flat, s.o))}'
     line(s)
     if keep: out.append(f'{a} : {" ".join(map(flat, s.p))} : {" ".join(map(flat, s.o))}')
-G.Hung.tick, O.Line.tick = dead, noose
-for name, scene in M.SCENES.items():
+if __name__ == "__main__": G.Hung.tick, O.Line.tick = dead, noose
+for name, scene in M.SCENES.items() if __name__ == "__main__" else ():
     for L in M.LEVELS.get(name, (1, 2, 3)): scene(L)
-to = os.path.join(ROOT, 'src/game/system/weapon/Gallows/test_hanged.txt'); open(to, 'w').write('\n'.join(out) + '\n'); print(len(out), 'lines', os.path.getsize(to) // 1024, 'KB', seen, len(kinds), 'ways')
+if __name__ == "__main__": to = os.path.join(ROOT, 'src/game/system/weapon/Gallows/test_hanged.txt'); open(to, 'w').write('\n'.join(out) + '\n'); print(len(out), 'lines', os.path.getsize(to) // 1024, 'KB', seen, len(kinds), 'ways')

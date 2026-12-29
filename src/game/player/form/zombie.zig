@@ -19,6 +19,7 @@ const player_form_zombie_shovel = @import("zombie/shovel.zig");
 const player_form_zombie_telly = @import("zombie/telly.zig");
 const player_form_zombie_arm = @import("zombie/arm.zig");
 const player_form_zombie_irons = @import("zombie/irons.zig");
+const player_form_zombie_gallows = @import("zombie/gallows.zig");
 const places = @import("../../art/form/zombie/places.zig");
 const sunk_sword = @import("../../art/form/zombie/sunk_sword.zig");
 
@@ -111,6 +112,7 @@ pub fn blade(player: *const Player, now: Shown, tick: u64) sunk_sword.Now {
         .telly => first_of(player_form_zombie_telly.Body, now.level),
         .arm => first_of(player_form_zombie_arm.Body, now.level),
         .irons => first_of(player_form_zombie_irons.Body, now.level),
+        .gallows => first_of(player_form_zombie_gallows.Body, now.level),
     };
     const place = places.row(now.sheet, now.level, now.strip.first + now.at - first);
     return .{
@@ -172,6 +174,7 @@ pub fn shown(player: *const Player) Shown {
     if (player.fighter() == .telly) if (player_form_zombie_telly.shown(player)) |his| return his;
     if (player.fighter() == .arm) return player_form_zombie_arm.shown(player);
     if (player.fighter() == .irons) if (player_form_zombie_irons.shown(player)) |his| return his;
+    if (player.fighter() == .gallows) return player_form_zombie_gallows.shown(player);
     return switch (player.mode) {
         .walk => looped(player, .walk),
         .run => looped(player, .run),
@@ -262,6 +265,7 @@ fn looks(player: *const Player, now: Shown) form_pack.Facing {
         .shovel => player_form_zombie_shovel.looks(player),
         .telly => player_form_zombie_telly.looks(player),
         .irons => player_form_zombie_irons.looks(player),
+        .gallows => player_form_zombie_gallows.looks(player),
         .him, .sword, .door, .arm => now.facing,
     };
 }
@@ -277,6 +281,7 @@ pub fn sword_flips(player: *const Player) bool {
     if (player.fighter() == .shovel) return player_form_zombie_shovel.looks_left(player);
     if (player.fighter() == .telly) return player_form_zombie_telly.looks_left(player);
     if (player.fighter() == .irons) return player_form_zombie_irons.looks_left(player);
+    if (player.fighter() == .gallows) return player_form_zombie_gallows.looks_left(player);
     return player.dir == .left;
 }
 
@@ -293,6 +298,7 @@ pub fn layer(now: Shown, piece: form_pack.Piece) Layer {
         .telly => named_as_his(player_form_zombie_telly.Body.Layer, piece.layer),
         .arm => named_as_his(player_form_zombie_arm.Body.Layer, piece.layer),
         .irons => named_as_his(player_form_zombie_irons.Body.Layer, piece.layer),
+        .gallows => named_as_his(player_form_zombie_gallows.Body.Layer, piece.layer),
     };
 }
 
@@ -348,6 +354,7 @@ test {
     _ = player_form_zombie_telly;
     _ = player_form_zombie_arm;
     _ = player_form_zombie_irons;
+    _ = player_form_zombie_gallows;
     _ = @import("../../art/form/zombie/tube_glass.zig");
     _ = @import("../../art/form/zombie/guest.zig");
     _ = @import("../../art/form/zombie/loose_arm.zig");

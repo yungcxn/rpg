@@ -105,8 +105,8 @@
       "note": "clear it at a commit when no build runs, instead of when no session is open"
     },
     {
-      "at": "2026-12-29 08:32",
-      "secs": 53.829484239,
+      "at": "2026-12-29 17:46",
+      "secs": 57.208295703,
       "budget": 45,
       "cmd": "zig run agent/tool/decl.zig",
       "note": ""
@@ -116,6 +116,20 @@
       "secs": 153.5388666,
       "budget": 150,
       "cmd": "zig run agent/tool/hot.zig",
+      "note": ""
+    },
+    {
+      "at": "2026-12-29 17:46",
+      "secs": 65.049075617,
+      "budget": 60,
+      "cmd": "zig run agent/tool/release.zig",
+      "note": ""
+    },
+    {
+      "at": "2026-12-29 17:57",
+      "secs": 163.905,
+      "budget": 150,
+      "cmd": "zig build test",
       "note": ""
     }
   ]
