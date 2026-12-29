@@ -600,20 +600,15 @@ GALLOWS (begun 2026-12-29, right in main; the weapon will be gallows in code)
   deals; who stands up to 18 px inside the round is struck too; swung he goes over what stands
   there; held heavy with a rope empty plants at once, let go during the round it was only the throw;
   with nobody there it runs out 92 px and comes home; a big one it leaps on comes 9 px a pull.
-- next, the pen: view/form/zombie/gallows_drawn.zig (+ smear, sods files), called in
-  view/form/zombie.zig add_field (prints), add_blade (the rest). What to draw, from the run:
-  - post: gibbet.picture(level, run.post with .at = run.grip) laid at his feet; key beside his: side
-    1 over him, -1 under him (nudge 0.1; his fists, grip, are 0.14), 0: (y of the place at 0.6 of
-    the post - his) * 0.9 px, near 0 as -1. Its shade: navy on the ground from foot to arm's end.
-  - rope and dead one: hanged.Seen from run.corpse (faces, awakes, crawl.leads, hands), round its
-    middle; the rope a Shape of its own round its own middle (100 px in a run). Level 3: the stumps
-    of the ropes before it (Gibbet.stumps in game/hanged.py). Shade: gallows.py hang.
-  - each halter: draw_rope, draw_loop by .open (above 0.1), the shut loop round who hangs (end of
-    Line.draw).
-  - smear: gallowsround.py Wake over run.trail (polar round him); fingers: Maw.rakes over
-    crawl.claws; hair to crawl.locks (Maw.hair), rope round crawl.tied (Maw.step); crawl.sods.ways
-    (Trail.step in gallowshungry.py); prints with dug.piece as irons_drawn.add_marks.
-  - on the tick between two frames all of the run goes with his feet as drawn: irons_drawn lag_of.
-- after it: the room test in view/form/test_zombie.zig, goldens, perf scene, films by a
-  live/gallows.sh made from live/irons.sh, then look at it in the critic role.
+- done, the pen: view/form/zombie/gallows_drawn.zig (post, ropes, the dead one, shades, flies),
+  gallows_smear.zig (the band, the fingers), gallows_holds.zig (hair, the tied rope, torn sods).
+  Seen in films at all levels and sides, with crabs and an ogre, by day and night.
+- decided while drawing: the post throws no sun shadow, its shade is the line under it, as in the
+  pick; what is wound round a foe is cut to the foe's own px; it is drawn over whom it sits on; a
+  shade of the pen is lit as the ground (unlit navy shone at night: arm and irons mended too);
+  while he stands or walks the dead one wakes now and then and the post flakes or drips.
+- stand-ins: all sounds; no tree node (level gallows <1..3>).
+- frame time, optimized, 12-29: cpu p50 0.060, p99 0.179 ms.
+- films: live/gallows.sh <level> <light|sway|heavy|run|big|walk|dash|idle> <side> (PX=450 PY=718 is
+  open grass; N foes, G tiles to the first, MOB=ogre, CLOCK=0), live/at.py lays crops out.
 - it breaks pots and bushes: hit_objects wherever it looks for foes, test_things.zig checks.

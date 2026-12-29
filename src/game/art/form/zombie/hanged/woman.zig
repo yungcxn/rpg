@@ -47,7 +47,9 @@ pub fn draw(out: *ZombieShape, seen: *const HangedSeen, dress: *ZombieShape) voi
     dress.clear();
     bodice(dress, seen, trunk);
     skirt(dress, seen, trunk);
-    var part = dress.*;
+    var part: ZombieShape = undefined;
+    part.clear();
+    part.lay(dress);
     pen.lay(out, &part);
     man.arm(out, seen, trunk, .{
         .side = seen.near(),

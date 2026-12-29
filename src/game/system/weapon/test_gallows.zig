@@ -224,3 +224,24 @@ test "gallows: another weapon in his hand lets all of them go" {
     try t.expectEqual(0, game.runs.gallows.count());
     try t.expectEqual(0, game.runs.gallows.height(0, game.tick));
 }
+
+test "gallows: the dead one wakes now and then while he stands, never in a blow; its post drips" {
+    for ([_]u2{ 1, 2, 3 }) |level| {
+        var game = facing(level, 200);
+        const run = &game.runs.gallows;
+        var awake: usize = 0;
+        var drops: usize = 0;
+        const ticks = 336;
+        for (0..ticks) |_| {
+            waits(&game, .empty, 1);
+            awake += @intFromBool(run.corpse.wild > 0);
+            drops = @max(drops, game.parts.count(if (level == 1) .rust_flake else .groove_drip));
+        }
+        try t.expect(awake > 20 and awake < ticks / 4);
+        try t.expect(drops > 0);
+        while (run.corpse.wild == 0) waits(&game, .empty, 1);
+        game.step(test_util.press(.attack));
+        waits(&game, .empty, 1);
+        try t.expectEqual(0, run.corpse.wild);
+    }
+}

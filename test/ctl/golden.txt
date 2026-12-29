@@ -850,3 +850,74 @@ tap heavy
 step 48
 golden zombie_irons_slam
 step 160
+# his gallows: a noose on its way, three swung round and thrown, her hair on a second one
+form human
+step 400
+form zombie
+scariness 1
+level gallows 1
+weapon gallows
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 522 590 0
+mob 0 recover 60000
+step 10
+tap attack
+step 32
+golden zombie_gallows_noose
+mob 0 down 10
+step 160
+form human
+step 400
+form zombie
+scariness 3
+level gallows 3
+weapon gallows
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 522 590 0
+spawn crab 523 590 1
+spawn crab 524 590 2
+mob 0 recover 60000
+mob 1 recover 60000
+mob 2 recover 60000
+step 10
+tap attack
+step 70
+tap attack
+step 70
+tap attack
+step 70
+tap heavy
+step 48
+golden zombie_gallows_round
+mob 0 down 10
+mob 1 down 10
+mob 2 down 10
+step 160
+form human
+step 400
+form zombie
+scariness 2
+level gallows 2
+weapon gallows
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 523 590 0
+spawn crab 524 590 1
+mob 0 recover 60000
+mob 1 recover 60000
+step 10
+hold heavy
+step 232
+golden zombie_gallows_hair
+release
+mob 0 down 10
+mob 1 down 10
+step 160

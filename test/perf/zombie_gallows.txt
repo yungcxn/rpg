@@ -1,0 +1,42 @@
+# perf scene: the zombie's gallows at body and gallows level 3: three foes hung, swung, thrown, then
+# the dead one's three runs, two foes on the last
+pause
+tree bare
+fx impact off
+weather clear
+clock 12
+form zombie
+scariness 3
+level gallows 3
+weapon gallows
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 522 590 0
+mob 0 recover 60000
+spawn crab 523 590 1
+mob 1 recover 60000
+spawn crab 524 590 2
+mob 2 recover 60000
+step 30
+expect form=zombie
+perf open
+tap attack
+step 70
+tap attack
+step 70
+tap attack
+step 70
+hold attack
+step 100
+release
+step 60
+tap heavy
+step 130
+hold heavy
+step 420
+release
+step 60
+perf close
+quit

@@ -111,7 +111,7 @@ pub fn add_arm(sorted: *Sorted, seen: Seen) void {
 
     var layer: Layer = undefined;
     layer.begin(seen.cam);
-    loose_arm_px.shade(&near, Shade{ .pen = layer.pen(), .at = at });
+    loose_arm_px.shade(&near, Shade{ .pen = layer.lit_pen(), .at = at });
     layer.put(sorted, TellySeen.on_ground);
     layer.begin(seen.cam);
     laid.lay(&shape, layer.lit_pen(), at, false);

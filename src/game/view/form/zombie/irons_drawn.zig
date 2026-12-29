@@ -161,8 +161,10 @@ pub fn add_irons(sorted: *Sorted, seen: Seen) void {
     const row = seen.key - seen.feet[1];
     var ground: Layer = undefined;
     ground.begin(seen.cam);
-    for (seen.run.hung.of()) |*chain| add_links(sorted, chain, load.level, lag, row, ground.pen());
-    shade_iron(ground.pen(), load);
+    // shades: at night the ground is as dark
+    const dark = ground.lit_pen();
+    for (seen.run.hung.of()) |*chain| add_links(sorted, chain, load.level, lag, row, dark);
+    shade_iron(dark, load);
     if (load.level == 3) shine(ground.pen(), load, seen.frame());
     ground.put(sorted, TellySeen.on_ground);
     add_iron(sorted, seen, row);

@@ -24,6 +24,8 @@ const telly_drawn = @import("zombie/telly_drawn.zig");
 const telly_out = @import("zombie/telly_out.zig");
 const arm_drawn = @import("zombie/arm_drawn.zig");
 const irons_drawn = @import("zombie/irons_drawn.zig");
+const gallows_drawn = @import("zombie/gallows_drawn.zig");
+const gallows_holds = @import("zombie/gallows_holds.zig");
 const tumbled = @import("cyborg/drill/tumbled.zig");
 const key_bias = @import("../key_bias.zig");
 const blink = @import("../blink.zig");
@@ -38,10 +40,10 @@ const streaks_most = 2 * streak.most;
 pub const max_sprites = 2 * crow_ways.most_birds + 5 + streaks_most + Lurch.marks_most +
     sword_drawn.max_sprites + door_drawn.max_sprites + shovel_drawn.max_sprites +
     telly_drawn.max_sprites + telly_out.max_sprites + arm_drawn.max_sprites +
-    tumbled.max_sprites + irons_drawn.max_sprites;
+    tumbled.max_sprites + irons_drawn.max_sprites + gallows_drawn.max_sprites;
 pub const max_ground = Lurch.marks_most + sword_drawn.max_ground + door_drawn.max_ground +
     shovel_drawn.max_ground + telly_out.max_ground + arm_drawn.max_ground +
-    irons_drawn.max_ground;
+    irons_drawn.max_ground + gallows_drawn.max_ground;
 
 /// what lies and flies apart from him
 pub fn add_field(sorted: *Sorted, game: *const Game) void {
@@ -51,6 +53,7 @@ pub fn add_field(sorted: *Sorted, game: *const Game) void {
     if (game.runs.telly.awake) telly_out.add_marks(sorted, &game.runs.telly);
     if (game.runs.arm.awake) arm_drawn.add_marks(sorted, &game.runs.arm);
     if (game.runs.irons.awake) irons_drawn.add_marks(sorted, &game.runs.irons);
+    if (game.runs.gallows.awake) gallows_drawn.add_marks(sorted, &game.runs.gallows);
     add_marks(sorted, &game.lurch);
     add_crows(sorted, &game.crows, game.tick);
 }
@@ -111,6 +114,7 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
     };
     if (telly.run.awake) telly_out.add_run(sorted, telly);
     if (game.runs.irons.awake) irons_drawn.add_furrow(sorted, &game.runs.irons, cam);
+    if (game.runs.gallows.awake) gallows_holds.add_sods(sorted, &game.runs.gallows, cam);
     if (player.drawn_id() != .zombie) return;
     const irons: irons_drawn.Seen = .{
         .player = player,
@@ -122,6 +126,15 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
     };
     // they lie out there: a blow he takes blinks him, not them
     if (player.fighter() == .irons) irons_drawn.add_irons(sorted, irons);
+    if (player.fighter() == .gallows) gallows_drawn.add_all(sorted, .{
+        .game = game,
+        .player = player,
+        .run = &game.runs.gallows,
+        .feet = stored.stand(figure),
+        .key = cull.bottom(figure),
+        .cam = cam,
+        .tick = game.tick,
+    });
     if (blink.off(game)) return;
     if (player.fighter() == .telly) telly_drawn.add_held(sorted, telly);
     if (player.fighter() == .arm) arm_drawn.add_arm(sorted, .{

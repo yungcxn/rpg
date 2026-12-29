@@ -107,6 +107,8 @@ pub fn step(self: *Gallows, context: Context, _: ?[4]i32) void {
     if (news.runs) |span| for (span.from..span.until) |tick| {
         self.acts(context, span.move, @intCast(tick));
     };
+    self.stirs(player, scene.tick);
+    self.drips(scene);
     self.hangs(context);
     self.follows(player);
     self.knocks_about(context);
@@ -207,6 +209,43 @@ pub fn count(self: *const Gallows) u2 {
     return out;
 }
 
+// it never hangs quite still: while he stands or walks it wakes now and then
+fn stirs(self: *Gallows, player: *const Player, tick: u32) void {
+    if (player.mode == .attack or self.crawl.is_out()) return;
+    const Fit = struct { until: u32, wild: f64 };
+    const fits = [_]Fit{
+        .{ .until = 108, .wild = 0.55 },
+        .{ .until = 108, .wild = 0.55 },
+        .{ .until = 116, .wild = 0.3 },
+    };
+    const every = 168;
+    const from = 80;
+    const fit = fits[self.corpse.level - 1];
+    const at = tick % every;
+    self.corpse.wild = if (at > from and at < fit.until) fit.wild else 0;
+}
+
+// old wood: flakes off the first post, what ran down the others still runs
+fn drips(self: *const Gallows, scene: Scene) void {
+    const level = self.corpse.level;
+    // known to the compiler, each: no divide while it runs
+    const nth: i32 = switch (level) {
+        0, 1 => drop_at(62, scene.tick),
+        2 => drop_at(34, scene.tick),
+        3 => drop_at(18, scene.tick),
+    } orelse return;
+    const up = gibbet.builds[level - 1].post * (0.45 + 0.5 * number.noise(nth, 1, 0));
+    const him = him_of(scene.player);
+    const at = gibbet.place(self.post, up, 0) + @Vector(3, f64){ him[0], him[1], 0 };
+    const kind: @TypeOf(scene.parts.kind[0]) = if (level == 1) .rust_flake else .groove_drip;
+    scene.parts.burst(kind, Crawl.seen(at), @floatCast(@max(0, at[2])), 1, 0, 0);
+}
+
+// which drop falls on this tick, null: none
+fn drop_at(comptime every: u32, tick: u32) ?i32 {
+    return if (tick % every == 0) @intCast(tick / every % 1000) else null;
+}
+
 fn swinging(player: *const Player) bool {
     if (player.mode != .attack) return false;
     return switch (fight_form_zombie_gallows.act_of(player.move) orelse return false) {
@@ -238,6 +277,8 @@ fn comes_home(self: *Gallows) void {
 fn acts(self: *Gallows, context: Context, move: combat.Move, tick: u32) void {
     const scene = context.scene;
     const own = fight_form_zombie_gallows;
+    // a fit it had as he began is over
+    if (tick == 0) self.corpse.wild = 0;
     switch (own.act_of(move) orelse return) {
         .nooses, .nooses_again => |act| self.nooses(scene, own.cast_of(act == .nooses_again), tick),
         .drags => self.drags(scene, tick),
