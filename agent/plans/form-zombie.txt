@@ -580,3 +580,19 @@ IRONS (in main 2026-12-29; the numbers are the session's own)
 - frame time, optimized, 12-29: cpu p50 0.051, p99 0.158 ms.
 - films: live/irons.sh <level> <light|haul|heavy|hot|whirl|walk|dash> <side> (PX=450 PY=720 is open
   grass; NOMOB=1 alone; G tiles to the foe), live/irons_sheet.py lays them out.
+GALLOWS (begun 2026-12-29, right in main; the weapon will be gallows in code)
+- done: system/weapon/Gallows/ Corpse.zig (gallows.py Hung) and Noose.zig (gallowsroom.py Line), a
+  tick each, not a frame: on the first tick of a frame give them the hook and the pin half way.
+  test_hanged.txt: single frames of the picked scenes, each way they are told, within 0.01 px;
+  written anew by game/hanged_ticks.py. tight/hanged.txt is for the post's pictures and the moves.
+- next, in this order: gibbet_places (tool/<..>_places.zig as limb_places: the post line of
+  gallows_<l>.num.txt a frame: ang yaw hold x y z reel sag way), Post (hanged.py Gibbet: read, base,
+  hook, picture), sheets gallows, post, gallowsfx in pack.zig and form_packer; then
+  fight/form/zombie/gallows.zig, player/form/zombie/gallows.zig, system/weapon/Gallows.zig, the pen
+  (Hung.px, Line.draw, Wake, Maw.hair, Trail, nails), goldens, perf scene, test_zombie room.
+  git show ffac7c47 --stat lists every file the irons touched: the same ones.
+- the rules to port: light a noose, room for 1, 2, 3 (PLACE); held he swings them all, who hangs
+  there strikes (knocks); heavy one round, 418 degrees, all fly in a fan (let_go), a big one is
+  pulled a step and slips out; heavy held the same throw, then plant, down, a run a stage (out,
+  drag_home, done), home (home_). Maw.up and the count are of sets not picked: leave them out.
+- it breaks pots and bushes: hit_objects wherever it looks for foes, test_things.zig checks.

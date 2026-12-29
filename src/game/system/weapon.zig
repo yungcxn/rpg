@@ -292,4 +292,5 @@ pub fn cast(scene: Scene, runs: *Runs, spell: combat.Cast) void {
 
 test {
     _ = @import("weapon/foe.zig");
+    _ = @import("weapon/Gallows/test_hanged.zig");
 }
