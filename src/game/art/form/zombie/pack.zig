@@ -40,6 +40,18 @@ pub const Sheet = enum {
     tellyfx,
     /// who comes out of its glass, a file for each: the pale one, her with the hair, the black one
     runner,
+    /// him with his own far arm in the other hand, or both hands empty, by his body's level
+    arm,
+    /// the streaks its fingers leave by its own level, on the same ticks; the arm: loose_arm_px.zig
+    limb,
+    /// what it leaves: five fingers thrown open, its palm in the turf, a crater, what it drags
+    armfx,
+    /// him with the irons in his hand, by his body's level, no px of them
+    irons,
+    /// the irons by their own level: padlock, ball or wall, turned and hot, and the links
+    iron,
+    /// what they leave: the star where they meet somebody, the hole a heavy one tears
+    ironfx,
     /// a tongue of fire by its height, for all of his that burns
     fire,
     /// the crows from three sides, the one that leads, what they tear off
@@ -58,9 +70,9 @@ pub const Sheet = enum {
     /// drawn on the lawn, whose green shows in it
     pub fn on_ground(sheet: Sheet) bool {
         return switch (sheet) {
-            .himfx, .swordfx, .doorfx, .spadefx, .tellyfx => true,
+            .himfx, .swordfx, .doorfx, .spadefx, .tellyfx, .armfx, .ironfx => true,
             .him, .himsteel, .sword, .door, .doorslab, .shovel, .spade, .fire, .crows => false,
-            .telly, .tube, .runner => false,
+            .telly, .tube, .runner, .arm, .limb, .irons, .iron => false,
         };
     }
 

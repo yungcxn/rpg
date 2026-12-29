@@ -31,17 +31,13 @@ def broken_(o, seed):
                 c = 2 + int(3 * noise2(x // 2, y, seed))
                 for i, j in ((c, 0), (c - 1, 1), (c, 1), (c + 1, 0)): o[x + i, y + j] = to
     return o
-class Through:                                      # a scene that rends what a base class puts into it
-    def __init__(s, sc, f): s.sc, s.f = sc, f
-    def __getattr__(s, n): return getattr(s.sc, n)
-    def put(s, cell, *a, **k): s.sc.put(Cell(s.f(cell.px), True), *a, **k)
 def sinks(c, px, x, y, v, seed):
     """a wave that broke is not gone at once: it lies down, torn, and goes out in 6 frames"""
     t0 = c.t
     def d(sc, t):
         k = (t - t0 + 1) / 7
         if k >= 1 or not px: return
-        o = {(a, fl(b * (1 - .75 * k)) if b < 0 else b): {'W': 's', 's': 'o', 'o': 'r'}.get(q, 'w') if k > .3 + .4 * noise2(a // 3, b // 2, seed) else q for (a, b), q in px.items() if vn(np.array(a / 3.2 + seed), np.array(b / 2.2 + t * .3)) > 1.05 * k - .1}; o and sc.put(Cell(o, True), x + v * (t - t0 + 1) * (1 - .5 * k), y, shadow=False, z=1)
+        o = {(a, fl(b * (1 - .75 * k)) if b < 0 else b): {'W': 'y', 'y': 'b', 'b': 'p'}.get(q, 'n') if k > .3 + .4 * noise2(a // 3, b // 2, seed) else q for (a, b), q in px.items() if vn(np.array(a / 3.2 + seed), np.array(b / 2.2 + t * .3)) > 1.05 * k - .1}; o and sc.put(own_(o), x + v * (t - t0 + 1) * (1 - .5 * k), y, shadow=False, z=1)
     c.each.append(d)
 class Tear(Wave):
     """the wave of the base, torn; it gets up on the claws' lines as rags, small and already bent, not as a slab. the fires it leaves are Low, so the next can eat them"""
@@ -50,9 +46,10 @@ class Tear(Wave):
         r_, b_, h_, v_, L_, m_ = s.rise, s.bend, s.high, s.v, s.L, s.met; y = 1 - min(1, r_)
         if y: s.rise, s.bend, s.high, s.v, s.L = 1., max(b_, .4), h_ * (.2 + .8 * r_), v_ * (.15 + .85 * r_), max(4, int(L_ * (.5 + .5 * r_)))
         if r_ < .4: s.met = set(s.c.foes)
-        keep = lambda px: s.__dict__.__setitem__('last_', rent(px, t, s.seed, s.high, y)) or s.last_; super().draw(Through(sc, keep), t); s.rise, s.bend, s.high, s.v, s.L, s.met = r_, b_, h_, v_, L_, m_
+        s.young_ = y; super().draw(sc, t); s.rise, s.bend, s.high, s.v, s.L, s.met = r_, b_, h_, v_, L_, m_
         for f in s.c.foes if r_ >= .4 else ():       # struck as soon as it reaches them, nobody stands in it unhurt
             d = (f.x - s.x) * s.way; not f.hidden and not s.push and f not in s.met and abs(f.y - s.y) <= s.L + 5 and -10 < d < .5 * s.high * min(1, r_) + 9 and (s.met.add(f), scald(s.c, f, s.way, s.hard, 2.6))
+    def flames(s, px, t): s.last_ = super().flames(rent(px, t, s.seed, s.high, s.young_), t); return s.last_
     def breaks(s, down=5, left=90, ahead=0, sides=False):
         c, w = s.c, s.way
         for i in range(down): s.bend = 1; s.fall = ((i + 1) / down) ** 1.5; s.v = 1.2 + 1.6 * s.fall; yield
@@ -130,7 +127,7 @@ class On(Wave):
         T1, T2 = ((-.85, .8, .12, 1.2),), ((-1.05, .5, .1, 1.1), (-.6, .4, .08, 1.15))
         e = L * .5; far = {**tongues_(T1, -e * .7), **far}; near = {**tongues_(T2, e * .8), **near}
         for f in c.foes: f.big and not f.hidden and abs(f.x - s.x) < 60 and [parts(p, f, s, t) for p in (far, near)]
-        far, near = broken_(far, s.seed), broken_(near, s.seed); s.last_ = {**far, **near}; sc.put(Cell(far, True), s.x, s.y, shadow=False, z=-1.5); sc.put(Cell(near, True), s.x, s.y, shadow=False, z=L - 1)
+        far, near = broken_(far, s.seed), broken_(near, s.seed); far, near = (burning(G, t, s.seed + i, H, w, (1 - .7 * s.fall) * (1, .55)[i], c.lv) for i, G in enumerate((far, near))); s.last_ = {**far, **near}; sc.put(own_(far), s.x, s.y, shadow=False, z=-1.5); sc.put(own_(near), s.x, s.y, shadow=False, z=L - 1)
         if abs(s.x - s.mark) > 3: s.mark = s.x; [c.shine.ash(s.x + w * (-14 - 1.8 * b - 9 * noise2(b, int(s.x), 3)), s.y + b, 9, 3.2, 1) for b in range(-L + 2, L, 5)]
         [c.shine.lamp(s.x + w * 10, s.y + b, 16 + .6 * H) for b in (-L * .6, L * .6)]; s.lives(t, H, ripe)
     def lives(s, t, H, ripe):
@@ -168,7 +165,7 @@ class On(Wave):
                     elif q in B and G is near and (q[0], q[1] - 1) not in G: G[q] = 'k'
         for G in (far, near): [G.pop(q) for q in [q for q in G if sum((q[0] + a, q[1] + b) in G for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) < 2]]
         for f in c.foes: f.big and not f.hidden and abs(f.x - s.x) < 60 and [parts(p, f, s, t) for p in (far, near)]
-        far, near = broken_(far, s.seed), broken_(near, s.seed); s.last_ = {**far, **near}; sc.put(Cell(far, True), s.x, s.y, shadow=False, z=-1.5); sc.put(Cell(near, True), s.x, s.y, shadow=False, z=L - 1)
+        far, near = broken_(far, s.seed), broken_(near, s.seed); far, near = (burning(G, t, s.seed + i, H, w, (1 - .7 * s.fall) * (1, .55)[i], c.lv) for i, G in enumerate((far, near))); s.last_ = {**far, **near}; sc.put(own_(far), s.x, s.y, shadow=False, z=-1.5); sc.put(own_(near), s.x, s.y, shadow=False, z=L - 1)
         if abs(s.x - s.mark) > 3: s.mark = s.x; [c.shine.ash(s.x + w * (-14 - 9 * noise2(b, int(s.x), 3)), s.y + b, 9, 3.2, 1) for b in range(-L + 2, L, 5)]
         [c.shine.lamp(s.x + w * 10, s.y + b, 16 + .6 * H) for b in (-L * .6, L * .6)]; s.ride and c.shine.lamp(s.x - 40 * w, s.y, 20); s.lives(t, H, 1 - young)
     top = 40.

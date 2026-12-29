@@ -387,11 +387,15 @@ pub fn Packer(comptime pack: type) type {
                         .{ .x = drawn.x, .y = drawn.y, .w = drawn.w, .h = drawn.h },
                         .{ feet[0] - at[0], feet[1] - at[1] },
                     ) orelse return error.FormPictureEmpty;
+                    const lawn = if (on_ground(source.of.sheet))
+                        try bodies.add_bare(placed)
+                    else
+                        null;
                     try lists.pieces.append(arena, .{
-                        .body = placed.body,
+                        .body = (lawn orelse placed).body,
                         .foot = .{ placed.feet_x, placed.feet_up },
                         .layer = @intCast(known.index),
-                        .turf = on_ground(source.of.sheet) and try bodies.add_bare(placed),
+                        .turf = lawn != null,
                     });
                 }
                 line.frame.first_piece = try once(arena, lists, first);

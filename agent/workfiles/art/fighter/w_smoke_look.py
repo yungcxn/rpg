@@ -7,12 +7,12 @@ def look():
     for f in (f1, f2, f3, f4): f.z = 2000; f.dir = 'left'
     late = Shade(c, 113, 75, .95, 'guard', 1, 'night', (-9, -8), .3, 7, back=False, eye=2.0); keys.say('the smoke is always a pose late')
     def one():
-        me = A; yield from me.stand(5); keys.say('1: he steps off, his dust stays'); keys.tap('light'); yield from me.play(Key(P['wind'].but(sink=0), 4, -2, how='both')); me.gust = (-1, .4); me.smear = 'n'; yield from me.play(Key(P['cross'].but(sink=0), 2, 18)); f1.hit(.5, stun=40, scrap=False); f1.way = None; land(c, f1.x - 4, me.y - 9, 7, 0, 60, 4, 3, 'dust', 12); c.shake(2); yield; yield; me.smear = ''
+        me = A; yield from me.stand(5); keys.say('1: he steps off, his dust stays'); keys.tap('light'); yield from me.play(Key(P['wind'].but(sink=0), 4, -2, how='both')); me.gust = (-1, .4); me.smear = 'n'; yield from me.play(Key(P['cross'].but(sink=0), 2, gap(me, f1, 'cross'))); f1.hit(0, stun=40, scrap=False); f1.way = None; struck(c, me, f1, 'cross', 5, look='dust'); c.shake(2); yield; yield; me.smear = ''
         s = Shade(c, me.x, me.y, .95, 'cross', 1, 'dust', (-5, -9), .15, 2, eye=2.0); edge(c, me, 9, (-8, -3), .1, 3)
         def off(): me.gust = (1, .5); yield from me.play(Key(P['dash'].but(lean=-.3), 7, -24, how='out')); yield from me.settle(6); yield from me.stand(200)
-        o = off(); w = s.to(7, 'guard', S=1.25, fx=-7, fy=-11, thin=0)
+        o = off(); w = s.to(7, 'guard', S=.92, fx=-7, fy=-9, thin=0)
         for _ in w: next(o); yield
-        for _ in s.to(2, 'cross', 'in', x=s.x + 6, fx=-13): next(o); yield
+        for _ in s.to(2, 'cross', 'in', x=f1.x - 17, fx=-13): next(o); yield
         X, Y = s.fist_at(); f1.hit(1.1, -.12, 3.0, 300, 11); c.lay(lambda a, k: setattr(f1, 'z', 950) if k > 20 else None, 22); land(c, X + 3, Y + 1, 13, -12, 70, 6, 5, 'dust', 20); c.shake(3); c.turf(X, me.y, 5, 1.8); leave(c, s.x, s.y, .9, 'cross', 1, 3, 3, stay=36, pale=True)
         for _ in s.to(4): next(o); yield
         for _ in s.to(16, None, 'line', thin=1, fx=-34, fy=-14, x=s.x + 3): next(o); yield
@@ -27,21 +27,21 @@ def look():
             if i == 5: f2.hit(-.6, stun=60, scrap=False); f2.lean = -.2; land(c, f2.x + 2, 88, 9, 60, 70, 4, 4, 'sky', 12); c.shake(3)
             yield
         me.dir = 'left'; edge(c, me, 14, (14, -5), .15, 9); o = me.settle(6)
-        def rest(): yield from o; me.flare = 0; yield from me.stand(200)
+        def rest(): yield from o; me.flare = 0; yield from me.go(-74, 1.9); me.dir = 'right'; yield from me.stand(200)
         r = rest()
         for _ in s.to(4, 'guard', 'both', x=12, fx=-10): next(r); yield
         for _ in s.to(3, 'down', 'in', x=31, fx=-46, fy=0): next(r); yield
-        X, Y = s.fist_at(); f2.hit(5.0, 0, 0, 300, scrap=False); f2.lean = .35; c.lay(lambda a, k: setattr(f2, 'lift', 5 * math.sin(math.pi * k / 9)), 10); land(c, X + 4, Y - 3, 21, -34, 70, 7, 7, 'sky', 26); c.shake(6); c.turf(X + 6, 95, 9, 2.6); leave(c, s.x, s.y, 1.15, 'down', 1, 4, 4, stay=36, pale=True)
+        X, Y = s.fist_at(); f2.hit(3.0, 0, 0, 300, scrap=False); f2.lean = .35; c.lay(lambda a, k: setattr(f2, 'lift', 5 * math.sin(math.pi * k / 9)), 10); land(c, X + 4, Y - 3, 21, -34, 70, 7, 7, 'sky', 26); c.shake(6); c.turf(X + 6, 95, 9, 2.6); leave(c, s.x, s.y, 1.15, 'down', 1, 4, 4, stay=36, pale=True)
         for _ in s.to(7, None, 'out', x=34, fx=-38): next(r); yield
         c.lay(lambda a, k: (setattr(f2, 'lean', .35 - .3 * k / 8), setattr(f2, 'sq', 1 - .2 * k / 8)), 9)
         for _ in s.to(24, None, 'line', thin=1, fx=-60, fy=-16): next(r); yield
         yield from r
     def three():
         me = C; yield from me.stand(77); keys.say('3: it has eyes, and it is late'); keys.press('heavy', 2); me.flare = .4; yield from me.play(Key(P['wind'].but(sink=1, lean=-.25), 8, -3, how='both')); keys.stage(1); me.gust = (-.6, 1); yield from me.keep(6); keys.stage(2); keys.let('heavy')
-        me.smear = 'n'; me.gust = (-1, .9); yield from me.play(Key(P['cross'].but(sink=0), 2, 18)); f3.way = f4.way = None; blow(c, f3, 1.2, stun=90); f4.stunned = 0; land(c, f3.x - 8, 78, 10, 0, 70, 5, 3, 'sky', 14); c.shake(4); yield; yield; me.smear = ''; f4.way = (196, 101); f4.speed = .5; flutter(c, me, 11); yield from me.keep(3); yield from me.play(Key(P['guard'].but(sink=0), 8, -12, how='both')); me.flare = 1; flutter(c, me, 22, 1.0, .9); yield from me.keep(19); me.flare = .4; yield from me.settle(9); me.flare = 0; yield from me.stand(200)
+        me.smear = 'n'; me.gust = (-1, .9); yield from me.play(Key(P['cross'].but(sink=0), 2, gap(me, f3, 'cross'))); f3.way = f4.way = None; blow(c, f3, 1.2, stun=90); f4.stunned = 0; struck(c, me, f3, 'cross', 7, far=10); c.shake(4); yield; yield; me.smear = ''; f4.way = (196, 101); f4.speed = .5; flutter(c, me, 11); yield from me.keep(3); yield from me.play(Key(P['guard'].but(sink=0), 8, -12, how='both')); me.flare = 1; flutter(c, me, 22, 1.0, .9); yield from me.keep(19); me.flare = .4; yield from me.settle(9); me.flare = 0; yield from me.stand(200)
     def it():
-        s = late; yield from s.keep(85); c.want = .45; c.lamp['3'] = lambda: (146, 60, 96); yield from s.to(12, 'guard', 'both', S=1.5, thin=.1, x=109, y=78); yield from s.to(9, 'rear', 'both', S=2.35, x=98, y=80, fx=-12, fy=-5, thin=0); yield from s.to(2, None, 'line', fy=-4)
-        yield from s.to(3, 'over', 'in', x=103, fx=-22, fy=-9); X, Y = s.fist_at(); t0 = c.t; c.back.insert(0, lambda a, t: (ground.crater(a, X + 6, 82, 22, 5, k=(t - t0 + 1) / 3), ground.scar(a, X + 6, 82, 22, 5) if t > t0 + 1 else None)); c.shake(10); after(c, 1, lambda: setattr(c, 'stop', 4))
-        f3.x, f3.y = f3.x, 81; f3.hit(.6, 0, 0, 200); f3.sq = .7; f4.hit(1.0, .3, 4.0, 300, 12); land(c, X + 17, Y + 3, 27, -38, 62, 8, 8, 'sky', 30, back=True); land(c, X + 20, Y + 9, 17, 6, 50, 5, 9, 'storm', 34, back=True); c.ringout(X, 82, 74, 10); c.turf(X + 4, 82, 16, 4.0); leave(c, 88, 90, 1.25, 'over', 1, 6, 12, stay=40, pale=True)
-        yield from s.to(9, None, 'out', x=104, fx=-17); c.want = 0; yield from s.to(8, 'upper', 'both', S=1.9, x=105, y=79, fx=-19, fy=-12, thin=.08); yield from s.to(9, 'guard', 'both', S=1.3, x=110, y=78, fx=-24, fy=-14, thin=.25); yield from s.to(12, None, 'both', S=.95, x=116, y=75, fx=-9, fy=-8, thin=.3); yield from s.keep(200)
+        s = late; yield from s.keep(85); c.want = .45; c.lamp['3'] = lambda: (146, 60, 96); yield from s.to(12, 'guard', 'both', S=1.5, thin=.1, x=112, y=77); yield from s.to(9, 'rear', 'both', S=2.35, x=108, y=78, fx=-12, fy=-5, thin=0); yield from s.to(2, None, 'line', fy=-4)
+        yield from s.to(3, 'over', 'in', x=120, fx=-22, fy=-9); X, Y = s.fist_at(); t0 = c.t; c.back.insert(0, lambda a, t: (ground.crater(a, X + 6, 82, 22, 5, k=(t - t0 + 1) / 3), ground.scar(a, X + 6, 82, 22, 5) if t > t0 + 1 else None)); c.shake(10); after(c, 1, lambda: setattr(c, 'stop', 4))
+        f3.x, f3.y = f3.x, 81; f3.hit(.6, 0, 0, 200); f3.sq = .7; f4.hit(1.0, .3, 4.0, 300, 12); land(c, X + 5, Y - 3, 25, -70, 70, 8, 8, 'sky', 30, back=True); land(c, X + 14, Y + 9, 15, 6, 50, 5, 9, 'storm', 34, back=True); c.ringout(X, 82, 74, 10); c.turf(X + 4, 82, 16, 4.0); leave(c, 104, 84, 1.1, 'over', 1, 6, 12, stay=40, pale=True)
+        yield from s.to(9, None, 'out', x=121, fx=-17); c.want = 0; yield from s.to(8, 'upper', 'both', S=1.9, x=114, y=78, fx=-19, fy=-12, thin=.08); yield from s.to(9, 'guard', 'both', S=1.3, x=110, y=78, fx=-24, fy=-14, thin=.25); yield from s.to(12, None, 'both', S=.95, x=116, y=75, fx=-9, fy=-8, thin=.3); yield from s.keep(200)
     return c.film(one(), two(), three(), it(), n=160)

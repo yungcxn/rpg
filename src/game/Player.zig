@@ -46,6 +46,7 @@ const Dragon = @import("player/Dragon.zig");
 const ZombieDoor = @import("player/ZombieDoor.zig");
 const fight_form_zombie_shovel = @import("fight/form/zombie/shovel.zig");
 const fight_form_zombie_telly = @import("fight/form/zombie/telly.zig");
+const fight_form_zombie_irons = @import("fight/form/zombie/irons.zig");
 const player_form_cyborg = @import("player/form/cyborg.zig");
 const player_form_zombie = @import("player/form/zombie.zig");
 const player_form_dragon = @import("player/form/dragon.zig");
@@ -572,6 +573,7 @@ fn next_move(
     if (!chained) return null;
     // which of its moves it is their weapons say as they stand
     if (self.shape().sets == .wolf or self.shape().sets == .alien) return self.pick(input);
+    if (self.fighter() == .arm or self.fighter() == .irons) return self.pick(input);
     if (!light) {
         if (self.stuck_in(move_spec)) return .rip;
         // the stick calls the heavy of an arm in its chain as it does where he stands
@@ -653,7 +655,11 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
     if (self.keys()) |own| if (self.hold and self.mode_ticks == move_spec.windup) {
         const key = if (self.hold_heavy) own.heavy else own.light;
         const held_on = key.held_from(self.move);
-        const from_here = self.form != .wolf or self.beast.holds(held_on orelse self.move);
+        const from_here = switch (self.form) {
+            .wolf => self.beast.holds(held_on orelse self.move),
+            .zombie => self.fighter() != .arm or self.zombie.arm.drags(),
+            .human, .cyborg, .vampire, .pirate, .alien, .dragon => true,
+        };
         if (held_on) |held| if (from_here) {
             self.follow(held);
             self.hold = true;
@@ -778,7 +784,13 @@ fn holding(
     if (walking) {
         const pace = waded(move_spec.niche.walk, input.wade);
         self.move_by(stride(input.x, input.y, self.dir, pace), solid);
-        if (move_spec.niche.steers and steered) self.dir = facing(self.dir, input.x, input.y);
+        // what he drags comes round after him
+        const turns = move_spec.niche.steers or self.fighter() == .arm;
+        if (turns and steered) self.dir = facing(self.dir, input.x, input.y);
+    }
+    // he picks where the iron flies while it goes round him
+    if (steered and self.move == fight_form_zombie_irons.whirls and self.fighter() == .irons) {
+        self.dir = facing(self.dir, input.x, input.y);
     }
     if (self.swaps_out(input, move_spec.cancel_from)) return true;
     if (self.buffered == .roll and self.mode_ticks >= move_spec.cancel_from) {
@@ -1054,10 +1066,12 @@ fn keyed(self: *const Player, key: *const combat.Key, input: Input) ?combat.Move
     if (key.ran != null and ran) return key.ran;
     if (key.pushed != null and (input.x != 0 or input.y != 0)) return key.pushed;
     const plain = key.starts() orelse return null;
+    if (self.fighter() == .irons) return self.zombie.irons.pressed(plain);
     return switch (self.form) {
         .wolf => self.beast.pressed(plain),
         .alien => self.alien.pressed(plain, self.gain),
-        .human, .cyborg, .vampire, .pirate, .zombie, .dragon => plain,
+        .zombie => if (self.fighter() == .arm) self.zombie.arm.pressed(plain) else plain,
+        .human, .cyborg, .vampire, .pirate, .dragon => plain,
     };
 }
 

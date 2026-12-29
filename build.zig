@@ -104,6 +104,7 @@ pub fn build(b: *std.Build) void {
         twin(b, bakers.door_places, optimize),
         twin(b, bakers.spade_places, optimize),
         twin(b, bakers.tube_places, optimize),
+        twin(b, bakers.limb_places, optimize),
         twin(b, on_demand.listen, optimize),
         twin(b, on_demand.loud, optimize),
         twin(b, on_demand.shot, optimize),
@@ -525,6 +526,7 @@ const Blobs = struct {
     zombie_door_places: std.Build.LazyPath,
     zombie_spade_places: std.Build.LazyPath,
     zombie_tube_places: std.Build.LazyPath,
+    zombie_limb_places: std.Build.LazyPath,
 
     fn embed(blobs: Blobs, m: *std.Build.Module) void {
         inline for (@typeInfo(Blobs).@"struct".field_names) |field| {
@@ -550,6 +552,7 @@ const Bakers = struct {
     door_places: *std.Build.Module,
     spade_places: *std.Build.Module,
     tube_places: *std.Build.Module,
+    limb_places: *std.Build.Module,
 };
 
 fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Bakers {
@@ -604,7 +607,8 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
     });
     const run_places = run_tool(b, "sword_places", places_tool);
     const places_bin = run_places.addOutputFileArg("zombie_sword_places.bin");
-    for ([_][]const u8{ "him", "sword", "door", "shovel", "telly" }) |sheet| for (1..4) |level| {
+    const with_places = [_][]const u8{ "him", "sword", "door", "shovel", "telly", "arm", "irons" };
+    for (with_places) |sheet| for (1..4) |level| {
         run_places.addFileArg(b.path(b.fmt("assets/zombie/{s}_{d}.num.txt", .{ sheet, level })));
     };
 
@@ -647,6 +651,19 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
     const tube_bin = run_tube.addOutputFileArg("zombie_tube_places.bin");
     for (1..4) |level| {
         run_tube.addFileArg(b.path(b.fmt("assets/zombie/tube_{d}.num.txt", .{level})));
+    }
+
+    const limb_tool = host_module(b, "tool/limb_places.zig", .debug, &.{
+        .{ .name = "blob", .module = libs.blob },
+        .{ .name = "zombie_limb", .module = b.createModule(.{
+            .root_source_file = b.path("src/game/art/form/zombie/limb_places.zig"),
+            .imports = &.{.{ .name = "blob", .module = libs.blob }},
+        }) },
+    });
+    const run_limb = run_tool(b, "limb_places", limb_tool);
+    const limb_bin = run_limb.addOutputFileArg("zombie_limb_places.bin");
+    for (1..4) |level| {
+        run_limb.addFileArg(b.path(b.fmt("assets/zombie/limb_{d}.num.txt", .{level})));
     }
 
     const bodies = pack_bodies(b, libs, engine);
@@ -718,6 +735,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
             .zombie_door_places = door_bin,
             .zombie_spade_places = spade_bin,
             .zombie_tube_places = tube_bin,
+            .zombie_limb_places = limb_bin,
         },
         .grids = world.grids,
         .body_store = bodies.store.path(b, "store.zig"),
@@ -732,6 +750,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
         .door_places = door_tool,
         .spade_places = spade_tool,
         .tube_places = tube_tool,
+        .limb_places = limb_tool,
     };
 }
 

@@ -44,25 +44,29 @@ pub fn add_far(bodies: *BodyPacker, img: png.Rgba, cell: art.Rect, feet: [2]i32)
     return try bodies.boxed(img, cell, feet, .tight(ink));
 }
 
-/// `placed` again with the lawn in it as bare ground, the body after it; false: there is none in it
-pub fn add_bare(bodies: *BodyPacker, placed: Placed) !bool {
+/// `placed` with the lawn in it as bare ground in the body after it; null: there is none in it
+pub fn add_bare(bodies: *BodyPacker, placed: Placed) !?Placed {
     const body = bodies.list.items[placed.body];
     const kept: body_runs.Kept = .{ .bodies = bodies.list.items, .runs = bodies.runs.items };
     var buffer: body_runs.Rows = undefined;
     const rows = kept.rows(placed.body, &buffer);
     var px: [most_px * most_px]u8 = undefined;
     const count = rows.len * tile;
+    var lawn: [most_px * most_px]u8 = undefined;
     var has_lawn = false;
-    for (px[0..count], 0..) |*p, i| {
+    for (px[0..count], lawn[0..count], 0..) |*p, *own, i| {
         const color: u4 = @truncate(rows[i / tile] >> @intCast(i % tile * 4));
+        own.* = color;
         p.* = @backingInt(palette.bare_ground[color]);
         has_lawn = has_lawn or p.* != color;
     }
-    if (!has_lawn) return false;
-    const twin = try bodies.once(px[0..count], body.w, body.h);
-    // the same picture came in before without its twin
-    if (twin != placed.body + 1) return error.BareTwinApart;
-    return true;
+    if (!has_lawn) return null;
+    if (try bodies.once(px[0..count], body.w, body.h) == placed.body + 1) return placed;
+    // one of the two came in before without the other: both once more, side by side
+    var out = placed;
+    out.body = try bodies.anew(lawn[0..count], body.w, body.h);
+    _ = try bodies.anew(px[0..count], body.w, body.h);
+    return out;
 }
 
 fn boxed(bodies: *BodyPacker, img: png.Rgba, cell: art.Rect, feet: [2]i32, box: Box) !Placed {
@@ -100,14 +104,30 @@ fn once(bodies: *BodyPacker, px: []const u8, w: Side, h: Side) !layout.BodyId {
         bodies.runs.shrinkRetainingCapacity(at);
         return entry.value_ptr.*;
     }
+    entry.value_ptr.* = try bodies.listed(at, w, h);
+    return entry.value_ptr.*;
+}
+
+// though it is there already; from now on this one is found
+fn anew(bodies: *BodyPacker, px: []const u8, w: Side, h: Side) !layout.BodyId {
+    const at = bodies.runs.items.len;
+    try body_runs.pack(bodies.arena, &bodies.runs, px);
+    const key = try std.mem.concat(bodies.arena, u8, &.{ &.{ w, h }, bodies.runs.items[at..] });
+    const body = try bodies.listed(at, w, h);
+    try bodies.known.put(bodies.arena, key, body);
+    return body;
+}
+
+// the body whose runs begin at `at` and end the list
+fn listed(bodies: *BodyPacker, at: usize, w: Side, h: Side) !layout.BodyId {
     if (bodies.list.items.len == layout.max_bodies) return error.TooManyBodies;
     if (at >= body_runs.max_runs) return error.TooManyRuns;
-    entry.value_ptr.* = @intCast(bodies.list.items.len);
+    const body: layout.BodyId = @intCast(bodies.list.items.len);
     const step = @divExact(at, body_runs.run_step);
     try bodies.list.append(bodies.arena, .{ .step = @intCast(step), .w = w, .h = h });
     const past = bodies.runs.items.len % body_runs.run_step;
     if (past > 0) try bodies.runs.appendNTimes(bodies.arena, 0, body_runs.run_step - past);
-    return entry.value_ptr.*;
+    return body;
 }
 
 // left, top, right and bottom of the ink in the cell, the last two past it
@@ -233,9 +253,9 @@ test "the lawn in a body turns to bare ground in the one after it, a body withou
     var px: [tile * tile]u8 = @splat(0);
     for (px[0..lawn.len], lawn) |*p, color| p.* = @backingInt(color);
     const turf: Placed = .{ .body = try bodies.once(&px, 1, 1), .feet_x = 0, .feet_up = 0 };
-    try t.expect(try bodies.add_bare(turf));
+    try t.expectEqual(turf, try bodies.add_bare(turf));
     // the same picture once more finds the same pair
-    try t.expect(try bodies.add_bare(turf));
+    try t.expectEqual(turf, try bodies.add_bare(turf));
     try t.expectEqual(2, bodies.list.items.len);
     const kept: body_runs.Kept = .{ .bodies = bodies.list.items, .runs = bodies.runs.items };
     var buffer: body_runs.Rows = undefined;
@@ -244,7 +264,29 @@ test "the lawn in a body turns to bare ground in the one after it, a body withou
         try t.expectEqual(@backingInt(color), @as(u4, @truncate(row >> @intCast(4 * x))));
     }
     const bare: Placed = .{ .body = turf.body + 1, .feet_x = 0, .feet_up = 0 };
-    try t.expect(!try bodies.add_bare(bare));
+    try t.expectEqual(null, try bodies.add_bare(bare));
+}
+
+test "a picture that came in before without its bare one is laid again, the two side by side" {
+    const t = std.testing;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    var bodies: BodyPacker = .{ .arena = arena.allocator() };
+    var px: [tile * tile]u8 = @splat(0);
+    px[0] = @backingInt(palette.Color.green);
+    var other: [tile * tile]u8 = @splat(0);
+    other[0] = @backingInt(palette.Color.ink);
+    const alone: Placed = .{ .body = try bodies.once(&px, 1, 1), .feet_x = 0, .feet_up = 0 };
+    _ = try bodies.once(&other, 1, 1);
+    const pair = (try bodies.add_bare(alone)).?;
+    try t.expect(pair.body != alone.body);
+    // from now on it is the pair that is found
+    try t.expectEqual(pair.body, try bodies.once(&px, 1, 1));
+    try t.expectEqual(pair, try bodies.add_bare(pair));
+    const kept: body_runs.Kept = .{ .bodies = bodies.list.items, .runs = bodies.runs.items };
+    var buffer: body_runs.Rows = undefined;
+    const under = kept.rows(pair.body + 1, &buffer)[0];
+    try t.expectEqual(@backingInt(palette.Color.orange), @as(u4, @truncate(under)));
 }
 
 test "the last number and the last run step are given out, one more is refused by its name" {

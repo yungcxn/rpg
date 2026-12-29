@@ -1,6 +1,7 @@
 # surf.py: chapter 7, two fires, round 3: fronts.py b with its heavies as they were. the light press through the claws; held: a on its back, b in it
 from surf_play import *
-import fronts_moves as kept
+import fronts_moves as kept, arena
+arena.Each.blue = {**arena.BLUE, 'r': 'p'}         # his fires end in violet: navy at the tips is water
 def paws(L):
     """the paw alone, no wave: near, far, both"""
     c, me, st = start(L, 60, 90)

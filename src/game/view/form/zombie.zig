@@ -22,6 +22,9 @@ const shovel_drawn = @import("zombie/shovel_drawn.zig");
 const TellySeen = @import("zombie/TellySeen.zig");
 const telly_drawn = @import("zombie/telly_drawn.zig");
 const telly_out = @import("zombie/telly_out.zig");
+const arm_drawn = @import("zombie/arm_drawn.zig");
+const irons_drawn = @import("zombie/irons_drawn.zig");
+const tumbled = @import("cyborg/drill/tumbled.zig");
 const key_bias = @import("../key_bias.zig");
 const blink = @import("../blink.zig");
 const cull = @import("engine:cull.zig");
@@ -34,9 +37,11 @@ const Birds = Tables.Of(.crows);
 const streaks_most = 2 * streak.most;
 pub const max_sprites = 2 * crow_ways.most_birds + 5 + streaks_most + Lurch.marks_most +
     sword_drawn.max_sprites + door_drawn.max_sprites + shovel_drawn.max_sprites +
-    telly_drawn.max_sprites + telly_out.max_sprites;
+    telly_drawn.max_sprites + telly_out.max_sprites + arm_drawn.max_sprites +
+    tumbled.max_sprites + irons_drawn.max_sprites;
 pub const max_ground = Lurch.marks_most + sword_drawn.max_ground + door_drawn.max_ground +
-    shovel_drawn.max_ground + telly_out.max_ground;
+    shovel_drawn.max_ground + telly_out.max_ground + arm_drawn.max_ground +
+    irons_drawn.max_ground;
 
 /// what lies and flies apart from him
 pub fn add_field(sorted: *Sorted, game: *const Game) void {
@@ -44,6 +49,8 @@ pub fn add_field(sorted: *Sorted, game: *const Game) void {
     if (game.runs.door.awake) door_drawn.add_marks(sorted, &game.runs.door, game.tick);
     if (game.runs.shovel.awake) shovel_drawn.add_run(sorted, &game.runs.shovel, game.tick);
     if (game.runs.telly.awake) telly_out.add_marks(sorted, &game.runs.telly);
+    if (game.runs.arm.awake) arm_drawn.add_marks(sorted, &game.runs.arm);
+    if (game.runs.irons.awake) irons_drawn.add_marks(sorted, &game.runs.irons);
     add_marks(sorted, &game.lurch);
     add_crows(sorted, &game.crows, game.tick);
 }
@@ -75,6 +82,7 @@ pub fn add(
     if (player.fighter() == .door) door_drawn.add(sorted, player, at, feet_key, game.tick);
     if (player.fighter() == .shovel) shovel_drawn.add(sorted, player, at, feet_key, game.tick);
     if (player.fighter() == .telly) telly_drawn.add(sorted, player, &game.runs.telly, at, feet_key);
+    if (player.fighter() == .arm) arm_drawn.add(sorted, player, at, feet_key);
     // out of its rest it is no picture: the pen draws it (add_blade)
     const at_rest = now.at_rest(player_form_zombie.sword_level(player)) orelse return;
     if (player.zombie.out > 0) return;
@@ -102,8 +110,29 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
         .tick = game.tick,
     };
     if (telly.run.awake) telly_out.add_run(sorted, telly);
-    if (player.drawn_id() != .zombie or blink.off(game)) return;
+    if (game.runs.irons.awake) irons_drawn.add_furrow(sorted, &game.runs.irons, cam);
+    if (player.drawn_id() != .zombie) return;
+    const irons: irons_drawn.Seen = .{
+        .player = player,
+        .run = &game.runs.irons,
+        .feet = stored.stand(figure),
+        .key = cull.bottom(figure),
+        .cam = cam,
+        .tick = game.tick,
+    };
+    // they lie out there: a blow he takes blinks him, not them
+    if (player.fighter() == .irons) irons_drawn.add_irons(sorted, irons);
+    if (blink.off(game)) return;
     if (player.fighter() == .telly) telly_drawn.add_held(sorted, telly);
+    if (player.fighter() == .arm) arm_drawn.add_arm(sorted, .{
+        .player = player,
+        .run = &game.runs.arm,
+        .feet = stored.stand(figure),
+        .key = cull.bottom(figure),
+        .cam = cam,
+        .tick = game.tick,
+    });
+    if (player.fighter() == .irons) irons_drawn.add_cuffs(sorted, irons);
     const now = player_form_zombie.shown(player);
     if (player.fighter() == .door) {
         door_drawn.add_dents(sorted, player, stored.stand(figure), cull.bottom(figure), cam);
@@ -158,6 +187,21 @@ fn smeared_by(
         line.* = .of(player_form_zombie.blade(player, then, tick), aside);
     }
     return .{ .count = count, .since = @intCast(since) };
+}
+
+/// who is in the hand of his arm is where it is
+pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
+    if (!game.runs.arm.awake) return;
+    const off = game.runs.arm.apart_of(i);
+    sprite.x += @round(off[0]);
+    sprite.y += @round(off[1]);
+}
+
+/// in place of `sprite`: who lies or hangs in the hand of his arm
+pub fn turned(sorted: *Sorted, game: *const Game, i: usize, sprite: layout.Sprite, key: f32) bool {
+    if (!game.runs.arm.awake) return false;
+    const turn = game.runs.arm.turn_of(i) orelse return false;
+    return tumbled.lay(sorted, game, i, sprite, key, turn);
 }
 
 pub fn light(_: *const Player, _: [3]f32, _: layout.Sprite) ?layout.Light {

@@ -23,15 +23,31 @@ def fire(S, t, seed=0, tones='Wsor', die=0., tear=1., gaps=True):
         for a, b in np.argwhere((hot == -9.) & (second < 1.75)): q = int(X[a, b]), int(Y[a, b]); sum((q[0] + e, q[1] + f) in px for e, f in ((2, 0), (-2, 0), (0, 2), (1, 0), (-1, 0), (0, -2))) > 2 and o.__setitem__(q, 'w')
         for a, b in np.argwhere(low): q = int(X[a, b]), int(Y[a, b]) + 1; q not in px and noise2(q[0], q[1] - t // 5, seed) > .2 and o.__setitem__(q, 'w')
     return {**o, **px}
+def burning(px, t, seed, H, w, cut=1., lv=3):
+    """a wave's px (W s o r w, w the way it rolls) as blue fire in its last letters. only turned blue it was the sea, dark with foam on its crest: a flame is white within, violet at its torn edge, and it licks up off its back"""
+    if not px: return px
+    A = np.array(list(px)); x0, y0 = A.min(0) - 8; x1, y1 = A.max(0) + 9; M = np.zeros((x1 - x0, y1 - y0), bool); M[A[:, 0] - x0, A[:, 1] - y0] = True; D = np.zeros(M.shape); E = M
+    for i in range(7): D += E; E = E & np.roll(E, 1, 0) & np.roll(E, -1, 0) & np.roll(E, 1, 1)       # from the grass it is not cold
+    o = {}; top = {}
+    for (x, y), v in px.items():
+        d = D[x - x0, y - y0]; q = .105 * d + dict(W=.52, s=.4, o=.14, r=-.1, w=-.42).get(v, 0) + .5 * (vn(np.array(x / 3.4 + seed + w * t * .5), np.array(y / 7. + t * .45)) - .5); top[x] = min(top.get(x, 99), y)
+        o[x, y] = 'W' if q > (1.2, 1.08, 1.)[lv - 1] else 'y' if q > .72 else 'b' if q > .3 else 'p' if q > .02 or d < 2 else 'n'
+    a, b = min(top), max(top); S = []; n = max(3, (b - a) // 11)
+    for i in range(n):                              # tongues run back along it as it rolls on, each grows, leans, goes out
+        u = (i / n + t * .035 + .5 / n * noise2(i, 1, seed)) % 1; X = fl(lerp(b - 3, a + 3, u) if w > 0 else lerp(a + 3, b - 3, u)); k = math.sin(math.pi * u) ** .6 * (.35, 1.25, .6, .95, .45, 1.1, .7)[(i * 3 + seed) % 7] * cut; Y = top.get(X)
+        if Y is None or k < .2: continue
+        l = H * .4 * k + 3; e = math.sin(t * .3 + i * 2.4); S.append(((X + w * 2, Y + 5, 2.2 + H * .1 * k), (X - w * l * (.75 + .2 * e), Y - l * .3, 1.6 + H * .085 * k), (X - w * l * (.7 - .35 * e), Y - l * (1 + .15 * e), .5), 1.18))
+    return {**fire(S, t, seed, 'ybbp', 0, 1.2, False), **{q: v for q, v in o.items()}} | {q: v for q, v in fire([((x, y, r), m, e, h) for (x, y, r), m, e, h in S], t, seed, 'ybbp', 0, 1.2, False).items() if q in o and D[q[0] - x0, q[1] - y0] < 3}
+def own_(px): c = Cell(px, True); c.own = True; return c
 # the shine -----------------------------------------------------------------------------------------------------------------------------------------------
 class Shine:
     """c.shine.lamp(x, y, r) each frame by whatever burns. tufts in its reach turn gold, the lone blade beside it too; ash(): the ground it stood on"""
     torn = False                                        # the black it leaves: thin torn lines along the way of the fire, no blots
     def __init__(s, c):
-        s.c, s.now, s.was, s.at, s.old = c, [], [], -1, {}; c.shine = s; g = c.sc.ground.load(); s.hard = np.zeros((c.sc.w, c.sc.h), bool); s.tufts = {}; c.each.insert(0, s.lay)
+        s.c, s.now, s.was, s.at, s.old = c, [], [], -1, {}; c.shine = s; g = c.sc.ground.convert('RGB'); lawn = max(g.getcolors(1 << 16), key=lambda q: q[0])[1]; s.blade = 'n' if lawn == RGB['g'] else 'g'; g = g.load(); s.hard = np.zeros((c.sc.w, c.sc.h), bool); s.tufts = {}; c.each.insert(0, s.lay)
         for x in range(c.sc.w):
             for y in range(c.sc.h):
-                if g[x, y] != RGB['l']: s.hard[x, y] = True; s.tufts.setdefault((x // 8 * 8 + 3, (y - 1) // 8 * 8 + 4), []).append((x, y))
+                if g[x, y] != lawn: s.hard[x, y] = True; s.tufts.setdefault((x // 8 * 8 + 3, (y - 1) // 8 * 8 + 4), []).append((x, y))
     def lamp(s, x, y, r, who=None):
         if s.at != s.c.t: s.was, s.now, s.at = s.now, [], s.c.t
         s.now.append((x, y, r, who))
@@ -59,17 +75,17 @@ class Shine:
                 for e, n in ((-3, 2), (-1, 6), (0, 4), (2, 7), (3, 3)):
                     for h in range(n if v < .55 else max(1, n - 1)):
                         q = x + e + (h // 2) * w * (1 if e else -1), y - h; q not in G and B.__setitem__(q, 's')
-                for e in range(4): q = x + w * (3 + e), y; q not in G and B.setdefault(q, 'g')
+                for e in range(4): q = x + w * (3 + e), y; q not in G and B.setdefault(q, s.blade)
         sc.flat(Cell(B, True), 0, 0)
     def best(s, x, y, far=1.5, me=None): return max(((1 - math.hypot(x - a, (y - b) * 1.6) / (r * far), a, b) for a, b, r, o in s.lamps if o is None or o is not me), default=(0, 0, 0))
-    def edge(s, q, x, y, me=None, deep=True):                     # on a body: its rim on the side of the fire is gold, the next px in is warm, the far side stays
+    def edge(s, q, x, y, me=None, deep=True):                     # on a body: its rim on the side of the fire is sky, the next px in is blue, the far side stays
         v, a, b = s.best(x, y, 1.5, me)
         if v <= .05: return q
         w = 1 if a > x + 2 else -1 if a < x - 2 else 0; g = dict(q.px); D = [(w, 0)] if w else [(1, 0), (-1, 0)]
         for (i, j), c in q.px.items():
             for d in D:
-                if (i + d[0], j) not in q.px and v > .08: g[i, j] = 'W' if v > .7 else 's' if v > .22 else 'o'; n = i - d[0], j; deep and n in g and g.__setitem__(n, {'k': 'w', 'w': 'r', 'n': 'u', 'r': 'o', 'o': 's', 'b': 'e', 'u': 'o', 'y': 's'}.get(g[n], g[n]))
-            if (i, j + 1) not in q.px and b > y - 3 and v > .45 and c == 'k': g[i, j] = 'o'
+                if (i + d[0], j) not in q.px and v > .08: g[i, j] = 'W' if v > .7 else 'y' if v > .22 else 'b'; n = i - d[0], j; deep and n in g and g.__setitem__(n, {'k': 'n', 'w': 'p', 'n': 'b', 'r': 'i', 'o': 'i', 'b': 'y', 'u': 'p', 'y': 'W'}.get(g[n], g[n]))
+            if (i, j + 1) not in q.px and b > y - 3 and v > .45 and c == 'k': g[i, j] = 'b'
         return Cell(g, q.glow)
     def shade(s, q, x, y, sc, lift=0):              # its shadow lies away from the fire, long when it is near
         v, a, b = s.best(x, y)
@@ -77,7 +93,7 @@ class Shine:
         d = math.hypot(x - a, y - b) or 1; ux, uy = (x - a) / d, (y - b) / d * .5; px = {}
         for (i, j) in q.px:
             h = (-j + lift) * (.6 + 1.1 * v); px[fl(i * .8 + ux * h), fl(uy * h)] = 'g'; px[fl(i * .8 + ux * h), fl(uy * h) + 1] = 'g'
-        sc.flat(Cell({k: 'g' for k in px}), x, y)
+        sc.flat(Cell({k: s.blade for k in px}), x, y)
 class Lit(Foe):
     def cell(s): q = super().cell(); return s.c.shine.edge(q, s.x, s.y)
     def draw(s, sc): s.hidden or s.c.shine.shade(super().cell(), s.x, s.y, sc, s.lift); super().draw(sc)
@@ -93,7 +109,7 @@ class Shone(Him):
         for (i, j), c in q.px.items():                  # an edge of light only: what looks at the stove at breast, chin and the inner side of the legs. he stays red
             if c not in 'wr' or q.px.get((i + (1 if i < x + 3 else -1) * s.f if x else i + (1 if i < 0 else -1), j), 'k') != 'k' and q.px.get((i, j + 1), 'k') != 'k': continue
             d = math.hypot((i - x) * .95, (j - y - 2) * .85) / R
-            if .5 < d < 1.05: g[i, j] = 'o' if c == 'r' else 'r'
+            if .5 < d < 1.05: g[i, j] = 'b' if c == 'r' else 'n'
         return s.c.shine.edge(Cell(g, True), s.x, s.y, s, False)
     def tick(s):
         super().tick()
@@ -220,7 +236,7 @@ class Wave:
             g = s.high * (.3 + .55 * s.rise) * (.35 + .65 * young); m = lambda i: noise2(i, t // 3, s.seed); S = [((a * g, -2 - .12 * g, r * g), ((a + .02 * h) * g, -(.12 + .55 * h) * g, r * .8 * g), ((a + .38 * h + .1 * m(i)) * g, -(.12 + h + .12 * m(i + 5)) * g, .5), z) for i, (a, h, r, z) in enumerate(((-1.25, .62, .13, 1.1), (-.5, .92, .17, 1.2), (.3, 1.25, .2, 1.35), (-.9, .3, .1, 1.), (.85, .42, .12, 1.15)))]
             px.update({(x * w, y): v for (x, y), v in fire(S, t, s.seed, HOT[c.lv - 1], 0, 1.1, False).items()})
         for f in c.foes: f.big and not f.hidden and abs(f.x - s.x) < 60 and abs(f.y - s.y) < L + 9 and parts(px, f, s, t)
-        o = {(a, b + 1): 'w' for a, b in px if (a, b + 1) not in px and b > -H * .3 and noise2(a, b, s.seed) > .3}; sc.put(Cell({**o, **px}, True), s.x, s.y, shadow=False, z=L - 1)
+        o = {(a, b + 1): 'w' for a, b in px if (a, b + 1) not in px and b > -H * .3 and noise2(a, b, s.seed) > .3}; sc.put(own_(s.flames({**o, **px}, t)), s.x, s.y, shadow=False, z=L - 1)
         for b in (-L * .6, L * .6): c.shine.lamp(s.x + w * (8 + 12 * F), s.y + b, 14 + .6 * H + 8 * F)
         t % 3 == 0 and c.rise_('ember', s.x, s.y + random.uniform(-L, L), H, 1, 6, .9, 16)
         for f in c.foes:
@@ -228,6 +244,7 @@ class Wave:
             if f.hidden or abs(f.y - s.y) > L + 5: continue
             if s.push and 0 < d < 22: f.x += w * (22 - d) * .6; f.dir = 'left' if w > 0 else 'right'; f.steps += 1; f.stunned = 0
             if (F > .35 and -16 < d < 27 or s.rise > .6 and not s.push and -10 < d < 7) and f not in s.met: s.met.add(f); scald(c, f, w, s.hard, 2.6)
+    def flames(s, px, t): return burning(px, t, s.seed, s.high, s.way, 1 - .7 * s.fall, s.c.lv)
     def rides(s, up=9, hang=6):                     # up out of the grass, then it leans
         for i in range(up): s.rise = ease01((i + 1) / up); s.bend = .25 * ((i + 1) / up) ** 2; yield
         for i in range(hang): s.bend = .25 + .75 * ((i + 1) / hang) ** 1.4; yield

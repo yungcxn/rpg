@@ -93,6 +93,12 @@ statuses (the user 2026-12-07, q and a; none built yet):
 - lift, a new shared stack (the user 2026-12-25, q and a; not built): the alien's Plumb gives it to
   foes, up to 3, the kite's sweep gives you 1: about a second you hang a little over the ground,
   slide on the way you moved and turn slowly; the roll still works, the way out.
+- black fire, a new shared stack (the user 2026-12-29; its name and rule open, ideas a b c on the
+  dragon's next page): the pendant of burn, "a bit different than usual fire". Given by the dragon's
+  black fire and the fighter's black palm.
+- givers to come (the user 2026-12-29): the fighter's Shout gives lift with its last light; his
+  blood weapon gives fearshock to whom it drains for some seconds: blood is no longer the vampire's
+  alone, this one weapon has it too.
 - on you, as built (the session's numbers 2026-12-23, open to the user's word): burn and poison take
   a third of what they take from a mob, so a burn stack left alone costs a half heart and poison
   spares who stands still; slow takes a quarter of walk, run and attacks a stack, never of the roll

@@ -17,6 +17,8 @@ const driven = @import("../../fight/form/zombie/driven.zig");
 const player_form_zombie_door = @import("zombie/door.zig");
 const player_form_zombie_shovel = @import("zombie/shovel.zig");
 const player_form_zombie_telly = @import("zombie/telly.zig");
+const player_form_zombie_arm = @import("zombie/arm.zig");
+const player_form_zombie_irons = @import("zombie/irons.zig");
 const places = @import("../../art/form/zombie/places.zig");
 const sunk_sword = @import("../../art/form/zombie/sunk_sword.zig");
 
@@ -107,6 +109,8 @@ pub fn blade(player: *const Player, now: Shown, tick: u64) sunk_sword.Now {
         .door => first_of(player_form_zombie_door.Body, now.level),
         .shovel => first_of(player_form_zombie_shovel.Body, now.level),
         .telly => first_of(player_form_zombie_telly.Body, now.level),
+        .arm => first_of(player_form_zombie_arm.Body, now.level),
+        .irons => first_of(player_form_zombie_irons.Body, now.level),
     };
     const place = places.row(now.sheet, now.level, now.strip.first + now.at - first);
     return .{
@@ -166,6 +170,8 @@ pub fn shown(player: *const Player) Shown {
     if (player.fighter() == .door) if (player_form_zombie_door.shown(player)) |his| return his;
     if (player.fighter() == .shovel) return player_form_zombie_shovel.shown(player);
     if (player.fighter() == .telly) if (player_form_zombie_telly.shown(player)) |his| return his;
+    if (player.fighter() == .arm) return player_form_zombie_arm.shown(player);
+    if (player.fighter() == .irons) if (player_form_zombie_irons.shown(player)) |his| return his;
     return switch (player.mode) {
         .walk => looped(player, .walk),
         .run => looped(player, .run),
@@ -240,6 +246,8 @@ pub fn gone(now: Shown, tick: u32) f64 {
 
 /// subpixels the frame shown carries him ahead this tick
 pub fn ahead(player: *const Player) i32 {
+    if (player.fighter() == .arm and player_form_zombie_arm.stays(player)) return 0;
+    if (player.fighter() == .irons and player_form_zombie_irons.stays(player)) return 0;
     const frame = shown(player).frame();
     const go: f32 = @floatFromInt(@as(i32, frame.go) * fixed.one);
     const tenths: f32 = @floatFromInt(10 * @as(u32, frame.ticks));
@@ -253,7 +261,8 @@ fn looks(player: *const Player, now: Shown) form_pack.Facing {
     return switch (now.sheet) {
         .shovel => player_form_zombie_shovel.looks(player),
         .telly => player_form_zombie_telly.looks(player),
-        .him, .sword, .door => now.facing,
+        .irons => player_form_zombie_irons.looks(player),
+        .him, .sword, .door, .arm => now.facing,
     };
 }
 
@@ -261,11 +270,13 @@ fn looks(player: *const Player, now: Shown) form_pack.Facing {
 pub fn flips(player: *const Player) bool {
     if (player.fighter() == .shovel) return player_form_zombie_shovel.flips(player);
     if (player.fighter() == .telly) return player_form_zombie_telly.flips(player);
+    if (player.fighter() == .irons) return player_form_zombie_irons.flips(player);
     return player.dir == .left;
 }
 pub fn sword_flips(player: *const Player) bool {
     if (player.fighter() == .shovel) return player_form_zombie_shovel.looks_left(player);
     if (player.fighter() == .telly) return player_form_zombie_telly.looks_left(player);
+    if (player.fighter() == .irons) return player_form_zombie_irons.looks_left(player);
     return player.dir == .left;
 }
 
@@ -280,6 +291,8 @@ pub fn layer(now: Shown, piece: form_pack.Piece) Layer {
         .sword => named_as_his(driven.Strips.Layer, piece.layer),
         .door => named_as_his(player_form_zombie_door.Body.Layer, piece.layer),
         .telly => named_as_his(player_form_zombie_telly.Body.Layer, piece.layer),
+        .arm => named_as_his(player_form_zombie_arm.Body.Layer, piece.layer),
+        .irons => named_as_his(player_form_zombie_irons.Body.Layer, piece.layer),
     };
 }
 
@@ -333,7 +346,10 @@ test {
     _ = player_form_zombie_door;
     _ = player_form_zombie_shovel;
     _ = player_form_zombie_telly;
+    _ = player_form_zombie_arm;
+    _ = player_form_zombie_irons;
     _ = @import("../../art/form/zombie/tube_glass.zig");
     _ = @import("../../art/form/zombie/guest.zig");
+    _ = @import("../../art/form/zombie/loose_arm.zig");
     _ = @import("../../art/form/zombie/static.zig");
 }

@@ -33,8 +33,9 @@ what makes a page judgeable
   sets are the panes' a b c in every step (a pane under another letter warns). A row named as a
   step, that step and held, or as a tab is marked while it is on screen: name them alike (light,
   light held, level 2).
-  The overview's pictures (each strip's fullest frame) come from a chapter's first step with a pane
-  for every set, so a lesson may stand before it. The user answers "4.2 b".
+  The overview's pictures (each strip's fullest frame, or the pane's still n) come from the step
+  with cover 1, else a chapter's first with a pane for every set: give it the fights. The user
+  answers "4.2 b".
 - four panes and more wrap into rows at 3x or bigger (agent/web/review.js fit); --check a step with
   many panes: small ones were 1x and unreadable (2026-12-22). Bodies and looks go huge, 5x or more
   at 1920 px ("its hard to look at", 2026-12-27, 2x): zoom 6 wraps four panes and more until they
@@ -52,10 +53,12 @@ what makes a page judgeable
 - real timing: ms a frame at game speed (33: a shot every 2 ticks), hold for the last frame, 0 for
   loops like breathing.
 
-one page, one entry in review state at a time (the user: "dont have multiple reviews opened"): a new
-ask goes onto that page. It lives only while it waits: once its pick is built the dir goes to the
-trash (gio trash); while some steps still wait, the answered ones go and the rest stays. Its subject
-changed: reshoot the step or drop it. The start hook lists pages no entry names.
+one page a character or system at a time (the user: "dont have multiple reviews opened"): a new ask
+on it goes onto that page, another character gets a page of its own (the dragon as chapter 13 of the
+fighter's: "please an extra page!", 2026-12-29). It lives only while it waits: once its pick is
+built the dir goes to the trash (gio trash); while some steps still wait, the answered ones go and
+the rest stays. Its subject changed: reshoot the step or drop it. The start hook lists pages no
+entry names.
 
 the answer (the user 2026-12-22: "i did not want 2 swords, i never said that")
 - before anything is built, read it back point by point, in the entry's notes and in chat: the

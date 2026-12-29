@@ -533,8 +533,8 @@ SCREEN (in main 2026-12-27, called telly in code; the numbers are the session's 
 - stand-ins: all sounds; no tree node (level telly <1..3>).
 - films: live/telly.sh <level> <light|round|heavy|held|walk|lurch> <side>, live/films.sh builds and
   films several.
-ARM (begun 2026-12-26 in scratch/zombie/arm_tree, a copy of the screen's tree; the weapon is arm in
-code, its files loose_arm: limb is the alien's)
+ARM (in main 2026-12-29; the weapon is arm in code, its files loose_arm: limb is the alien's; the
+numbers are the session's own)
 - done: art/form/zombie/loose_arm.zig (lay, stand, Fall, on_foe, blend, Pointing) and
   loose_arm_px.zig (the picture) are limb.py px for px, all 672 cases; test_loose_arm.txt keeps a
   part of them. Sheets arm, limb (streaks), armfx in pack.zig; places.zig has arm, limb_places.zig
@@ -550,9 +550,8 @@ code, its files loose_arm: limb is the alien's)
     over himself. Heavy, a tap: takes a small one, up, down on the weakest in reach, else into the
     ground; as hard as it hung high. 2 throws who stands beside, 3 smashes twice. A big foe is
     never lifted, he is beaten with a small one.
-- built in the copy 2026-12-27, test-quick, lints and hot.zig green there, not in main yet:
-  fight/form/zombie/arm.zig (moves, harm, poses), player/ZombieArm.zig (what a key does by where the
-  arm is), player/form/zombie/arm.zig (his picture, the joints in his hand),
+- where things are: fight/form/zombie/arm.zig (moves, harm, poses), player/ZombieArm.zig (what a key
+  does by where the arm is), player/form/zombie/arm.zig (his picture, the joints in his hand),
   system/weapon/Arm.zig with Arm/Bones.zig (where its joints are) and Arm/Dig.zig (marks),
   view/form/zombie/arm_drawn.zig.
   Who lies in the hand is turned over by the drill's view/form/cyborg/drill/tumbled.zig (lay).
@@ -560,10 +559,9 @@ code, its files loose_arm: limb is the alien's)
   heavy while it hangs too far off calls it home, faster; a small one reels under a blow while it
   has him (a crab rolled away); the further he went from it the faster it comes; other weapon in
   hand: it is in his hand at once; who snags on a post for 6 ticks falls out of the hand.
-- at the seat: arm_sync.py, move in, bless in main (zombie_arm_throat, drags, sling, lifts), full
-  gate. Time: as the screen (scene p50 0.32, p99 0.50 ms against 0.34, 0.60 on a loaded machine).
-IRONS (built 2026-12-27 in scratch/zombie/irons_tree, which holds the arm too; not in main yet; the
-numbers are the session's own)
+- frame time, optimized, 12-29: cpu p50 0.041, p99 0.149 ms (screen 0.046, 0.149).
+- stand-ins: all sounds; no tree node (level arm <1..3>). films: live/arm.sh.
+IRONS (in main 2026-12-29; the numbers are the session's own)
 - where things are: fight/form/zombie/irons.zig (moves, harm by heat), player/ZombieIrons.zig (which
   side they lie on), player/form/zombie/irons.zig (his picture, wrist and ankle),
   system/weapon/Irons.zig with Irons/ Links (one chain), Load (the iron), Hung (both), Furrow;
@@ -576,8 +574,9 @@ numbers are the session's own)
 - harm: jerk 9 11 13 + 4 a heat, whirl 8 9 10 + 2, slam 18 21 24 + 8, let fly 22 26 30 + 6.
 - decided while building: in the whirl the chain strikes who stands inside the round, and one pass
   strikes once; a wall or a tree stops a thrown iron, one he turns with goes on over it and rings;
-  nobody stands in the lying iron; wood and water do not tear; a blow he takes blinks him, not them.
+  nobody stands in the lying iron; what it strikes and breaks (pot, bush) does not stop it; wood and
+  water do not tear; a blow he takes blinks him, not them.
 - stand-ins: all sounds; no tree node (level irons <1..3>).
-- frame time, optimized, 12-27: scene p50 0.029, p99 0.071 ms, cpu p50 0.053.
+- frame time, optimized, 12-29: cpu p50 0.051, p99 0.158 ms.
 - films: live/irons.sh <level> <light|haul|heavy|hot|whirl|walk|dash> <side> (PX=450 PY=720 is open
   grass; NOMOB=1 alone; G tiles to the foe), live/irons_sheet.py lays them out.

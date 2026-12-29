@@ -1,12 +1,13 @@
 # mouth_play.py: the three plays of the mouth, light and heavy of a, b, c at any level: what a level adds is asked for by L alone (tumbles, count of spits, plates, burning).
 from magma_look import *
+from molten import ashes
 from arena import film as whole_film
 from mouth_rock import *
 from mouth_kick import *
 from mouth_turf import *
 def bare(L): c = Stage(); c.me = types_(x=-90., y=60., f=1, level=L, dir='right', hidden=True, m=dict(lift=0.), vx=0, vy=0, stand=wait); return c
 from types import SimpleNamespace as types_
-def him(L, x, y, dir='right'): c = Stage(); c.me = Melted(c, x, y, L, 'a', dir); return c, c.me
+def him(L, x, y, dir='right'): c = Stage(); ashes(c); c.me = Melted(c, x, y, L, 'a', dir); return c, c.me
 def stands(c, f, x, y, dir='left'): f.x, f.y, f.dir = x, y, dir; f.speed = .3; return f
 RAD = (9.5, 11., 12.5)
 def spat(c, x, y, L, q, seed=4, way=1):              # out of his jaws at q in one heavy lump, down before him, it draws itself up and shuts: the boulder. returns it at once, r.up as it falls
@@ -72,7 +73,7 @@ def thrown(c, me, far, n, m0, high=0, dy=0):          # his own spit throws him:
 BACK_ = lambda k: dict(hip=(-7 + 5 * k, 5 - 3 * k), chest=(-6 + 4 * k, 1 + k), head=(-8 + 6 * k, -8 + 8 * k), fn=(7 - 5 * k, 3 - 3 * k), ff=(9 - 6 * k, 1 - k), hn=(6 - 4 * k, 0), hf=(7 - 5 * k, 0), wing=-1. + .9 * k, tail=1.2 - .9 * k, grin=1, hot=2)
 def kick(c, me, L, p, die=(), turn=0, dy=0, wind=7):         # one spit, one throw back
     strip.tap('light'); me.heat = 1; yield from me.play(K(wind, 'both', 3, hip=(-3, 3), chest=(-5, 1), head=(-7, -7), wing=.8, mane=.6, hot=2, tail=-.2), K(1, hip=(2, 0), chest=(7, 2), head=(11, 6 + turn * .1), grin=1, hot=2, wing=-.5, tail=.6)); s = Slap(c, me.at('jaws'), me.y, me.f, (36, 42, 48)[L - 1], L, p, turn, WIDE[L - 1]); c.go(takes(c, s, die=die)); yield; c.stop = 2; me.full = max(0, me.full - 1 / SPITS[L - 1]); claws(c, me.x, me.y, me.f, 24)
-    c.burst('turf', me.x - 4 * me.f, me.y, 1, 9, 2.4, lift=1.6, shape='leaf', rest=20, glow=False); L == 3 and c.go(burning(c, me.x + me.f * 40, me.y + 3, 56, 13 + 4 * L)); yield from thrown(c, me, 24, 10, BACK_, dy=dy); me.heat = 0; yield from me.settle(6)
+    c.burst('turf', me.x - 4 * me.f, me.y - 7, 1, 9, 2.4, lift=1.6, shape='leaf', rest=20, glow=False); L == 3 and c.go(burning(c, me.x + me.f * 40, me.y + 3, 56, 13 + 4 * L)); yield from thrown(c, me, 24, 10, BACK_, dy=dy); me.heat = 0; yield from me.settle(6)
 def bites(me, c, L, S, x, seed, rows=(0,), wide=None):     # teeth in the turf, a pull of his throat: light runs below, at its fixed distance a plate flies open, hinged on his side
     f = me.f; yield from me.play(K(7, 'both', hip=(-3, 2), chest=(-5, -3), head=(-4, -9), wing=.5, grin=1, tail=.4), K(3, 'into', hip=(3, -2), chest=(7, 7), head=(8, 15), wing=.4, tail=1., hot=2, fn=(3, 0), ff=(3, 0))); c.jolt = 3; q = me.at('jaws'); c.burst('turf', q[0], me.y, 2, 6, 1.8, lift=2, shape='leaf', rest=20, glow=False); me.heat = 1.; Vein(c, q[0], me.x + f * x, me.y - 1, L); yield from me.play(K(3, hip=(2, -1), chest=(6, 8), head=(7, 16), hot=2, tail=.9))
     T = [Slab(c, me.x + f * x, me.y - 1 + dy, L, f, seed + i, wide) for i, dy in enumerate(rows)]; S.append(T); len(rows) > 1 and [Vein(c, me.x + f * x * .6, me.x + f * x, me.y - 1 + dy * .8, L) for dy in rows]

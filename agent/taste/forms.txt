@@ -499,6 +499,40 @@ the dragon (2026-12-24):
   hit and worn out): all six as shown, into the game (Q&A)
 2026-12-27 rule what his body level changes (Q&A): "passives only, like dodge/leap length, armor,
   and we could think of a cool passive either unlocking at level 2 or 3 or scaling with it"
+2026-12-29 mixed his weapons on the wyvern (page 2026-12-29-dragon-weapons: 1 two clubs, 2 two
+  fires, 3 head of flame, 4 black fire, 5 thunder, 6 ground rolls, 7 kick, 8 he runs out, 9 frost,
+  10 leap, 11 ash, 12 dust, 13 storm, 14 flight; his second "#8" is 9, the frost), the answer whole:
+  "#1 looks good, i dont want that the environment changes because of this so it should not suck the
+  environment. maybe movables, but idk if we have such. if not, then nothing. i also need this
+  attack to exhaustively check for all ground textures as it needs to have comptime errors once we
+  add ground but not the attack textures. keep that in mind for ALL attacks somehow picking up
+  textures from the ground as a hard rule so i wont repeat this step for the other attacks picking
+  up ground textues like this one. #2 looks good, but the waves not being outlines look weird sadly.
+  id like fire outlines here on the graphics to fit the style. and here we have a problem: the
+  weapon is off sadly, try to reattach the weapon correctly to his hand to make his claw being on
+  the ground and being enhanced there, not in the sky it looks as if its on his chest. #3 looks
+  good, the fire also needs outline here. #4 this is nice. we can introduce a stack for this black
+  flame which is black burn/fire, and is the pendant of normal burn/fire stack. suggest a different
+  mechanic for it to be a bit different than usual fire. try to suggest here an alternative
+  coat/cape for the dragon, indulge black in it. and make his eyes red here not yellow. #5 this is
+  really good. you may make the blue coating into a cape replacement and not just on top of him, by
+  reusing the colors and still drawing these clouds over him. the attack looks good, id like to
+  outline clouds here aswell. #6 looks really good. #7 it looks a bit boring, lets cut it. #8 is
+  beautiful. make his eyes the same blue as the lava. #8 please replace the red in his cape with
+  blue and make his eyes blue. #10 i fear the teeth is off, redo it fully, but the weapon attacks
+  etc all can stay. only how the weapon looks on the body that needs to be redone. #11 suggest a
+  fitting cape here please, maybe red replace with brown? #12 lets cut this weapon. #13 mke the eyes
+  and the cape in its colors, it looks beautiful. outline clouds. #14 the movement looks good, but
+  we need visuals here. the cape could be looking like feathers, or we make something different
+  here. but attacks and movements look fine. light attack and heavy could have more particles
+  indulged without changing the attack."
+2026-12-29 wish the same answer, looks from the older rounds: "we had also in the old dragon rounds
+  burnings cape/wings, glittering ones, and the dragon full of lightning. think about which dragon
+  visuals could maybe profit from those? if you think it could fit, i want them suggested as an
+  alternative."
+2026-12-29 rule the next page of his weapons: "the next preview page should have all weapons still.
+  either i choose within those, or their settled and have only one preview, no left right or a b c
+  d."
 the werewolf's weapons (2026-12-24, page wolf-weapons: 1 himself, 2 the change of weapon, 3 claws,
 4 night, 5 iron jaw, 6 tree, 7 steel, 8 bone, 9 howl, 10 pack):
 2026-12-24 yes the change in and back (1): "out of his back" (b)
@@ -614,3 +648,57 @@ the fighter's weapons (2026-12-26):
 2026-12-27 rule which of the twelve weapons to draw, asked as a list: "i wanna see this. dont ask
   such, i wanna see all ideas that are worth to show" (all twelve, a b c each; five old styles live
   on as a b or c of a new one: plans/form-fighter.txt)
+2026-12-29 mixed his twelve weapons (page 2026-12-29-fighter-weapons, a b c each: 1 held ball, 2
+  cracked air, 3 long sleeves, 4 fire and frost, 5 tied arm, 6 kept stone, 7 hundred, 8 smoke, 9 ink
+  beasts, 10 shout, 11 one blow, 12 three steps), the answer whole: "#1 A, but suggest different
+  projectiles as only blue is a bit boring, and the projectile is a bit boring for me. it should be
+  much more exaggerated and visually appealing. i also want to use C in an extra weapon,
+  mechanically the same but it should make use of the black flame i talked about for the dragon, so
+  its visuals need here for C to be reworked. #2 A, but the heavy letting the light enemies fall is
+  weird and the field is a bit too huge. i want a different heavy mechanically, tho visually with
+  the field of split up glass it looks good that should stay, i dont want extra stacks here because
+  of this weapon. either you find fitting ones or we use none and let them fall in and fall from the
+  sky down with damage. but not the heavy they are left out with splitters, their ground stays with
+  some padding and their unable to move out of it ofc. so this ground could leave out heavies and
+  obstacles like trees and until the ground regenerated its a small trap and the light mobs fall
+  down and from the sky with "falldamage". #3 suggest mixes of A and B. i feel like the walk is nice
+  of B, but being above the enemies is too op and mechanically hard to realize as mobs could be
+  light and still really big and touch him. then A is hard due to the heavy needing to have too many
+  sprites too realize all angles and distances to have nice curling of the sleeves. so suggest a
+  really nice mix of those two with maybe a better heavy. it does not even need to be a autotarget
+  attack, the A light could be slashes and its heavy could be used directly, with the full hold
+  doing something you show me. 4B, carrying ofc only light mobs. and we could introduce C as a
+  distinct weapon, with the same mechanics, but not fire and frost, but blood-bending. which is
+  mechanically the same, the blood gets to his hand and youre able to shoot it to some enemy in
+  range e.g. the one with the less health. but keep the range big. and i also want a blood field on
+  the ground, and fully draining them to some point, e.g. some seconds, could indulge fear stack and
+  stun them.5 A, heavy should not be auto target and start in front of him and indulge some hard
+  knockback. 6 but its mechanics must be implemented really well. #7 B, id like to have fists as a
+  visual gimmick flying behind him, 2 fists at head height but behind/above his shoulders offset,
+  pointing at the enemies. id like to have as much as possible of this attack to not be autotarget,
+  especially the light. and the ground clipping of the fist especially in the heavy should be fixed.
+  it should not just go through the ground we need a smooth animation there. 8 i want light A and
+  heavy B, but ofc the heavy B does not instantkill, it just deals a lot of damage. and A should
+  play with annoyance, not with them fighting like you. suggest a different attack mechanic here. #9
+  C, but please a better outline for the animals. #10 A, but we could make use here of some
+  antigravity stack if we had such for alien? look up and suggest. the last light attack could give
+  a stack of such. think about scaling here aswell. #11 i'd like to have the full weather changed
+  due to this so the whole screen and color changes, but there must be a better mechanic for the
+  light, and we could let him not just stand still and let that happen but let the heavy be a really
+  really long hold and if you manage to fully charge to the end and the full weather changed in
+  stages you will be rewarded with that. the weapon equip maybe changes the weather at base like in
+  C at the start. id like A heavy pressed through a bit visually polished. the drops make sense, it
+  like to have more changes even, maybe some thunders when approaching the full charge, then at day
+  it could turn night to indicate charge full, and at night it could turn day -- both ofc visually
+  as if we in the future introduce certain events at night or day those would not be triggered for
+  these seconds, -- and at evening it could also spin half a day up and then you can release and
+  boom. the blow visuals look good, they need to be polished a bit as the wave looks a bit buggy,
+  but the impact hit idea with black and white is beautiful. we could also mute the sound when full
+  charged - besides keeping steps on but nothing besides that. now #12: A, but the heavy is boring,
+  it should be some holdable charged sprint, which enhances the longer youre in, and eats permanent
+  stamina. the longer youre in the more enhanced it is visually and stat-wise, and when you release
+  you also release the charge. you could play with the light attack more, having the third attack
+  the autotarget-teleport to the next enemy in some range, and if youre in multiple ones ranges the
+  one your closest to is skipped in choosing the target so he leaps to the next."
+2026-12-29 yes the kept stone's set (Q&A, a named first, then put right): "no the stone is C sorry"
+  (c Worn: stone closes round shins and fists, thrown off piece by piece)

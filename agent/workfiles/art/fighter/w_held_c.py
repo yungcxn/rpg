@@ -139,7 +139,7 @@ def c_fight():
             for f, v in ((C_, 2.0), (D, -1.6)):
                 if f not in done and px > f.x - 9: done.add(f); struck(f, 2.4, v * .5, 4.6, 60, 17); pop(c, f.x, f.y - 9, 12, 6); c.stop = 2; c.go(at_(12, lambda f=f: gone(f, 2.6, 12, 1)))
         c.want = .1; c.go(me.play(Key(P['low'].but(near=(9, -9), hands=('bear', 'fist')), 8, -4, 'both'))); yield from drilled(c, B, pts, 15, pl, on, 38, 5, 'line'); turn_out(B); gone(B, 3, 14, 1); c.shake(5); yield from me.keep(5)
-        bg.x, bg.y = 214, 78; bg.way = lambda: (me.x + 74, 78); bg.speed = 1.9; E_.x = 220; E_.way = lambda: (me.x + 36, 84); E_.speed = 2.6; keys.say('it loads again'); keys.press('light', 5); yield from me.play(Key(READY, 4, how='both'))
+        bg.x, bg.y = 226, 78; bg.way = lambda: (me.x + 74, 78); bg.speed = 2.3; E_.x = 220; E_.way = lambda: (me.x + 36, 84); E_.speed = 2.6; keys.say('it loads again'); keys.press('light', 5); yield from me.play(Key(READY, 4, how='both'))
         for n in (1, 2, 3): pm.wind(n); keys.stage(n); c.want = .15 * n; yield from me.keep(6)
         bg.way = None; c.go(hop()); keys.let('light'); keys.tap('light'); keys.say('a miss puts it out'); yield from give(c, me, go=8); x, y_ = pm.at(); pm.n = 0; yield; me.smear = ''; yield from fizz(x, y_)
         bg.grip = True; x0 = bg.x; x1 = me.x + 21
@@ -147,7 +147,7 @@ def c_fight():
         for i in range(3): bg.x = lerp(x0, x1, (i + 1) / 3); bg.lean = -.45 * (i + 1) / 3; yield
         st.g = [Groove(c, x1 + 17 + e, x1 + 4 + e, bg.y + o, s_) for e, o, s_ in ((-4, -1, 6), (7, 4, 9))]; [setattr(g, 'k', 1) for g in st.g]; c.dust(x1 + 8, bg.y, 8, 1); c.burst('turf', x1 + 4, bg.y, 1, 6, 2.2, 180, 60, lift=2, shape='leaf', rest=20, life=26, glow=False)
         keys.say('and he pays for it'); star(c, me.x + 7, me.y, 12, 1.1, 180); c.stop = 4; c.shake(6); me.smear = 'n'; me.p = P['hurt']; me.gust = (-2, .8); me.flare = 1; yield from me.play(Key(P['hurt'].but(lean=-.7, sink=0), 5, -20, 'out', lift=9), Key(P['hurt'].but(sink=3), 5, -12, 'line', lift=0)); bg.grip = None; c.dust(me.x, me.y, 9, -1); c.go(bg_home()); yield from me.keep(6)
-        G.way = lambda: (me.x - 30, 84); G.speed = 2.2; F_.x, F_.y = 206, 44; F_.way = lambda: (me.x + 40, 46); F_.speed = 2.4; bg.way = lambda: (152, 77); bg.speed = 1.6
+        G.way = lambda: (me.x - 30, 84); G.speed = 2.2; F_.x, F_.y = 222, 44; F_.way = lambda: (me.x + 40, 46); F_.speed = 2.9; bg.way = lambda: (152, 77); bg.speed = 1.6
         keys.tap('heavy'); keys.say('heavy: a palm in the ground'); up = P['raise_'].but(near=(4, -21), far=(-4, -8), hands=('bear', 'fist')); pm.wind(3); yield from me.play(Key(READY, 3, how='both'), Key(up, 6, how='out', lift=5)); me.smear = 'n'; me.p = P['crouch'].but(near=(8, -3), hands=('palm', 'fist')); me.lift = 0; me.gust = (0, -2); yield
         me.smear = ''; pm.n = 0; st.at = (me.x + 6, me.y + 2); st.whirl = .25; c.stop = 4; c.shake(5); c.turf(me.x + 8, me.y, 10, 3); flare_(c, me.x + 8, me.y - 3, 20, 1, 6, 4, 1.0, True); c.go(whirl()); c.lamp['whirl'] = lambda: (*st.at, 110 * min(1, st.whirl) + 1); yield; yield; yield
         keys.say('the turn throws him up'); SPIN = P['guard'].but(sink=-1, lean=0, near=(4, -9), far=(6, -10), feet=((-2, -1), (3, -2)), hands='palm')

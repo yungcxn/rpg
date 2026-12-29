@@ -21,7 +21,7 @@ const recipe = @import("recipe");
 const fixed = @import("engine:fixed.zig");
 const trig = @import("engine:trig.zig");
 const isle = @import("../../../overworld/things/isle.zig");
-const Arm = @import("../../../art/form/pirate/hedge/Arm.zig");
+const HedgeArm = @import("../../../art/form/pirate/hedge/Arm.zig");
 const DeadArms = @import("../../../art/form/pirate/hedge/DeadArms.zig");
 const player_form_pirate_under = @import("../../../player/form/pirate/under.zig");
 const mob_voice = @import("../../fight/mob/voice.zig");
@@ -178,7 +178,7 @@ pub fn step(hedge: *Hedge, scene: Scene) void {
         };
         hedge.arms.step();
         hedge.hail.step(scene);
-        hedge.clock = (hedge.clock + 1) % Arm.round;
+        hedge.clock = (hedge.clock + 1) % HedgeArm.round;
     }
     if (hedge.phase == .rests) murmur(scene);
     hedge.carry(scene);

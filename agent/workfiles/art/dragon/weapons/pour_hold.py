@@ -1,31 +1,18 @@
 # pour_hold.py: chapter pour, round 4 mended: what looks out of the held pool, its dark skin, the closed ring, the torn flags of level 3, how wrecks and foes leave the view
-import types
+import functools, types
+import him
 from pour_melt import *
 EASE['shoot'] = lambda t: 1 - (1 - t) ** 2
-def crescent(px, root, tip, bow, w, tones='sow'):   # a horn: thick at its root, bowed, dark below
-    mx, my = (root[0] + tip[0]) / 2 + bow[0], (root[1] + tip[1]) / 2 + bow[1]; n = 26; body = {}
-    for i in range(n + 1):
-        u = i / n; x = (1 - u) ** 2 * root[0] + 2 * u * (1 - u) * mx + u * u * tip[0]; y = (1 - u) ** 2 * root[1] + 2 * u * (1 - u) * my + u * u * tip[1]; r = w * (1 - u) ** .7 + .35
-        for a in range(fl(x - r), fl(x + r) + 1):
-            for b in range(fl(y - r), fl(y + r) + 1):
-                if (a - x) ** 2 + (b - y) ** 2 <= r * r + .2: body[a, b] = tones[2] if u < .16 else tones[0] if b - y < r * .25 else tones[1]
-    for a, b in body:
-        for q in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)): q in body or px.__setitem__(q, 'k')
-    px.update(body)
 def ell(px, x, y, rx, ry, v): [px.__setitem__((a, b), v(a - x, b - y) if callable(v) else v) for a in range(fl(x - rx), fl(x + rx) + 1) for b in range(fl(y - ry), fl(y + ry) + 1) if ((a - x) / rx) ** 2 + ((b - y) / ry) ** 2 <= 1]
-def brow(turn, L, t, blink=False):                  # his head above the melt to the cheek: both eyes under one hard brow, both horns; turn -1 left 0 at the viewer 1 right
-    q = turn; px = {}; a_ = abs(q); H = (.8, .92, 1.)[L - 1]; c = 5.2 * q
-    for i in sorted((-1, 1), key=lambda i: i * q, reverse=True): crescent(px, (i * (5.5 - a_) - 1.5 * q, -11), (i * (19 - 9 * a_ * (i * q > 0) - 2 * a_) * H - 9 * q, -19 - 4 * H - (2 * a_ if i * q > 0 else 0)), (i * 3 - 2 * q, 5.5), 2.5)
-    skull = {}; ell(skull, 0, -7, 8.2, 6.6, lambda a, b: 'w' if a * (q or -1) < -4.5 or b > 3 else 'r'); ell(skull, c * 1.25, -3.2, 5.6 + 1.6 * a_, 4.6, lambda a, b: 'w' if b > 1.6 else 'r')
-    rim = {(a + x, b + y) for a, b in skull for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))} - set(skull); [px.__setitem__(p, 'k') for p in rim]; px.update(skull)
-    for i in (-1, 1):
-        w = 5.4 - 1.9 * max(0, i * q); x0 = c * .8 + i * 1.4
-        for j in range(fl(w) + 1):
-            x = fl(x0 + i * j); y = fl(-8.2 - j * .55); px[x, y - 1] = 'k'; px[x, y - 2] = 'r' if j < 2 else 'o'; px[x, y] = 'k'
-            if 1 <= j < w - .4 and not blink: px[x, y] = 'W' if j in (2, 3) else 's'; px[x, y + 1] = 's' if j < 3 else 'o'; px[x, y + 2] = 'k'
-    for j in range(4): px[fl(c * .5), -13 + j] = 'k' if j % 3 == 0 else 'w'        # the ridge between the brows
-    for i in (-1, 1): px[fl(c * 1.5 + i * (2.6 - a_) + 1.6 * q), -4] = 'k'; px[fl(c * 1.5 + i * (2.6 - a_) + 1.6 * q), -3] = 'o'
-    return px
+@functools.lru_cache(maxsize=None)
+def his_head(lv, dir, coat):                        # his own head, whole: feet of it at 0 four px under the eye, 0 its middle
+    H = him.Him(dict(arena.gait.REST), lv, dir, coat=coat); S = H.skull; row, col = {}, {}
+    for a, b in S: row.setdefault(b, []).append(a); col.setdefault(a, []).append(b)
+    px = {(a, b): v for (a, b), v in H.px.items() if (a, b) in S or a in col and b in row and min(row[b]) < a < max(row[b]) and min(col[a]) < b < max(col[a])}
+    x = (min(col) + max(col)) // 2; y = round(H.spot('eye')[1]) + (4 if dir == 'down' else 7); return {(a - x, b - y): v for (a, b), v in px.items()}
+def brow(turn, me):                                 # what looks out of the melt: from the front, or to the side he is led to; between the two the front one leans over
+    if abs(turn) < .5: d = round(4 * turn); return {(a + d, b): v for (a, b), v in his_head(me.body, 'down', me.coat).items()}
+    s = 1 if turn > 0 else -1; return {(a * s, b): v for (a, b), v in his_head(me.body, 'right', me.coat).items()}
 class Look:
     """he looks out of the held pool: up 0..1; to(way) turns the head to the stick; rings of melt go out where it stands, the skin parts round it; bubbles rise and burst"""
     def __init__(s, c, me): s.c, s.me, s.up, s.turn, s.want, s.B, s.t0 = c, me, 0., me.f * .8, me.f * .8, [], c.t; s.rnd = random.Random(4); c.each.append(s.draw)
@@ -39,14 +26,14 @@ class Look:
     def draw(s, sc, t):
         F = s.me.flood
         if s.up <= .02 and not s.B: return
-        s.turn += max(-.34, min(.34, s.want - s.turn)); x, y = s.at(); L = s.me.level; b0 = 3 + fl((1 - s.up) * 17 + .8 * math.sin(t * .24)); px = {(a, b + b0): v for (a, b), v in brow(s.turn, L, t).items() if b + b0 <= 0}
+        s.turn += max(-.34, min(.34, s.want - s.turn)); x, y = s.at(); L = s.me.level; b0 = fl((1 - s.up) * 19 + .8 * math.sin(t * .24)); px = {(a, b + b0): v for (a, b), v in brow(s.turn, s.me).items() if b + b0 <= 0}; skull = dict(px)
         if px:
             foot = [a for a, b in px if b >= -1]
             if foot:
                 l, r = min(foot) - 2, max(foot) + 2
                 for a in range(l, r + 1): px[a, 0] = 's' if noise2(a // 2, t // 3, 3) > .35 else 'o'; px[a, 1] = 'o' if noise2(a // 2, t // 3, 5) > .3 else 'r'
                 w = 3 + t // 3 % 5; [px.__setitem__((a, 2 + (t // 3 % 5 > 2)), 'r') for a in range(l - w + 4, r + w - 3) if noise2(a // 3, t // 3 // 5, 7) > .35]
-            sc.put(Cell(px, True), fl(x), fl(y), shadow=False, z=s.me.z + .9)
+            sc.put(Cell({q: v for q, v in px.items() if skull.get(q) != v}, True), fl(x), fl(y), shadow=False, z=s.me.z + .9); getattr(sc, 'sc', sc).put(Cell({q: v for q, v in skull.items() if px[q] == v}, True), fl(x), fl(y), shadow=False, z=s.me.z + .9)      # his own colours: gold eyes
         if s.up > .6 and F.mask and t % 7 == 0 and len(s.B) < 3:
             on, x0, y0 = F.mask; q = [(a, b) for b, a in zip(*np.nonzero(on)) if abs(a + x0 - x) > 17 and 3 < b < on.shape[0] - 5]; q and s.B.append((*[u + v for u, v in zip(s.rnd.choice(q), (x0, y0))], t, s.rnd.uniform(2.6, 4.4)))
         for a, b, t0, r in s.B:
@@ -128,12 +115,3 @@ def paces(f, x0, x1, y, v=.7):                      # he who is spared walks to 
         if abs(f.x - f.to_) < 4: f.to_ = x0 if f.to_ == x1 else x1
         return f.to_, y
     f.speed = v; f.way = way
-if __name__ == '__main__':                          # the head alone, turning, 1 2 3
-    from PIL import Image
-    import arena
-    o = Image.new('RGB', (5 * 48 * 6, 3 * 30 * 6), (140, 196, 76)); pal = arena.RGB
-    for j in range(3):
-        for i, q in enumerate((-.8, -.4, 0, .4, .8)):
-            for (a, b), v in brow(q, j + 1, 0).items():
-                if b <= 0: c_ = pal[v]; [o.putpixel(((i * 48 + 24 + a) * 6 + u, (j * 30 + 28 + b) * 6 + w), tuple(c_)) for u in range(6) for w in range(6)]
-    o.save('agent/scratch/dragon/weapons/pour/cur.png')

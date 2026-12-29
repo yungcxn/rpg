@@ -90,6 +90,7 @@ def swath(a, lit, P, seed=1, dry=.35, split=.5, hair=1.5, c='k'):     # one wide
 # the beasts. units are px of the biggest drawing; each looks right
 def tiger_head(I, gape=1.0, full=True):              # from its side, mouth open: origin at the hinge of the jaw. gape 0 shut, 1 wide
     j = lambda u, v: ((u - 2) * math.cos(.16 - .5 * (1 - gape)) - (v - 5) * math.sin(.16 - .5 * (1 - gape)) + 2, (u - 2) * math.sin(.16 - .5 * (1 - gape)) + (v - 5) * math.cos(.16 - .5 * (1 - gape)) + 5)
+    if gape > .2: I.fill([(3, 6, C_), (10, 3), (24, 1, C_), (*j(22, 14), C_), j(12, 13), (2, 10, C_)], 'n', None)      # the mouth is dark inside, never grass
     I.fill([(-20, -12), (-15, -19, C_), (-15, -27), (-9, -30), (-4, -26), (-2, -20, C_), (5, -19), (11, -16), (19, -14), (26, -12), (29, -9), (28, -5), (27, 0), (24, 2, C_), (17, 1), (10, 3), (3, 7, C_), j(9, 11), j(17, 14), (*j(22, 13), C_), j(25, 16), j(24, 20), j(18, 22), j(8, 21), (-1, 19), (-6, 26, C_), (-8, 18, C_), (-15, 24, C_), (-15, 15, C_), (-23, 18, C_), (-21, 8, C_), (-28, 6, C_), (-23, -2)])
     if not full: return I
     I.line((-13, -22, 1), (-10, -26, 3), (-7, -23, 2), dry=1)

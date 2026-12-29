@@ -6,6 +6,8 @@ const fight_form_zombie = @import("../fight/form/zombie.zig");
 const driven = @import("../fight/form/zombie/driven.zig");
 const fight_form_zombie_telly = @import("../fight/form/zombie/telly.zig");
 const ZombieDoor = @import("ZombieDoor.zig");
+const ZombieArm = @import("ZombieArm.zig");
+const ZombieIrons = @import("ZombieIrons.zig");
 
 held: fight_form_zombie.Held = .{},
 /// how many steps blows have driven the sword out at his chest
@@ -35,6 +37,8 @@ cable: u2 = 1,
 swung_back: bool = false,
 /// where a blow left the screen as he stands again
 left: fight_form_zombie_telly.Left = .carried,
+arm: ZombieArm = .{},
+irons: ZombieIrons = .{},
 
 const Zombie = @This();
 
@@ -49,6 +53,7 @@ const there = 0.03;
 
 pub fn step(self: *Zombie, runs: ?Runs) void {
     self.since_struck +|= 1;
+    self.arm.step();
     self.gleams -|= 1;
     self.rests -|= 1;
     // left alone it sinks back into him, a step at a time

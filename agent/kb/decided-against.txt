@@ -247,3 +247,11 @@ fighter's hats and outfits (pages fighter-body, fighter-fits, the user 2026-12-2
   his shoulders, old iron (drawn in workfiles/art/fighter/walker.py and fits.py); a lifted head.
 - reach rings (2026-12-29): sparse dots, dashes, a tint of the grass; a ring that wakes as he faces
   the foe; any fade or growing of it (the pick: the ground's own marks, an arc, at once).
+dragon weapons on the wyvern (page 2026-12-29-dragon-weapons, the user): the kick ("a bit boring,
+  lets cut it"), the dust (cut, no why). Clips: picks/dragon-done-dust-*; code:
+  workfiles/art/dragon/weapons/ mouth*.py, tide*.py.
+fighter weapons (page 2026-12-29-fighter-weapons, the user; in full: git show
+  1314b712:agent/plans/form-fighter.txt): held Raised; crack Not Yet, Behind Glass; sleeves In Here
+  Out There, walking above the foes; pair In Turn; kept Kept Up, Steps; arm It Wants Out, Tied
+  Together; hundred The Rain, Called Home; smoke Two Of Me; beasts Three Strokes, Worn; shout Twice,
+  In and Out; blow The Bow, Through; bolt The Rope, Hair on End. Code: workfiles/art/fighter/w_*.py.

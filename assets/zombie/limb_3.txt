@@ -1,0 +1,712 @@
+body 0 727 212 19 2
+body 1 86 212 29 15
+body 2 134 182 51 27
+body 3 250 0 50 72
+body 4 300 0 46 72
+body 5 346 0 38 72
+body 6 746 212 19 2
+body 7 814 182 22 18
+body 8 780 0 33 66
+body 9 813 0 30 66
+body 10 843 0 25 66
+body 11 502 80 21 52
+body 12 442 212 23 9
+body 13 711 182 35 19
+body 14 62 182 45 28
+body 15 814 140 46 33
+body 16 840 80 58 43
+body 17 446 140 58 39
+body 18 68 140 57 42
+body 19 322 140 58 40
+body 20 125 140 53 42
+body 21 614 140 53 35
+body 22 938 182 28 16
+body 23 152 80 32 58
+body 24 221 0 29 73
+body 25 74 0 36 78
+body 26 182 0 39 73
+body 27 943 140 40 31
+body 28 308 212 29 10
+body 29 688 212 18 3
+body 30 799 212 15 2
+body 31 814 212 11 2
+body 32 825 212 8 2
+body 33 390 212 23 10
+body 34 661 182 20 21
+body 35 506 182 24 23
+body 36 450 182 28 23
+body 37 245 212 32 13
+body 38 966 182 28 16
+body 39 853 182 28 17
+body 40 508 212 16 8
+body 41 556 212 14 5
+body 42 584 212 12 4
+body 43 833 212 7 2
+body 44 681 182 24 20
+body 45 629 80 36 48
+body 46 71 80 47 59
+body 47 908 0 64 61
+body 48 247 80 72 56
+body 49 0 182 62 30
+body 50 378 182 43 23
+body 51 770 182 21 19
+body 52 836 182 17 18
+body 53 277 212 16 13
+body 54 765 212 17 2
+body 55 622 212 22 3
+body 56 115 212 29 15
+body 57 38 0 36 79
+body 58 736 80 30 46
+body 59 665 80 29 47
+body 60 789 80 27 45
+body 61 766 80 23 46
+body 62 178 140 24 42
+body 63 940 80 19 43
+body 64 208 80 19 58
+body 65 782 212 17 2
+body 66 487 212 21 8
+body 67 170 212 25 15
+body 68 28 212 25 16
+body 69 107 182 27 28
+body 70 816 80 24 45
+body 71 301 140 21 41
+body 72 504 140 17 39
+body 73 705 182 6 20
+body 74 791 182 23 18
+body 75 318 182 38 24
+body 76 694 80 42 46
+body 77 212 182 42 26
+body 78 423 0 78 67
+body 79 501 0 77 67
+body 80 578 0 60 67
+body 81 541 80 29 50
+body 82 524 212 16 8
+body 83 994 182 28 16
+body 84 118 80 34 59
+body 85 110 0 31 78
+body 86 0 0 38 80
+body 87 141 0 41 74
+body 88 983 140 39 31
+body 89 337 212 29 10
+body 90 706 212 18 3
+body 91 254 182 21 26
+body 92 562 140 19 38
+body 93 276 140 25 41
+body 94 246 140 30 41
+body 95 715 140 33 34
+body 96 0 212 28 16
+body 97 881 182 28 17
+body 98 540 212 16 8
+body 99 570 212 14 5
+body 100 530 182 23 23
+body 101 375 80 34 54
+body 102 733 0 47 66
+body 103 671 0 62 66
+body 104 0 80 71 60
+body 105 748 140 66 33
+body 106 275 182 43 24
+body 107 746 182 24 19
+body 108 233 212 12 15
+body 109 596 212 26 3
+body 110 413 212 29 9
+body 111 909 182 29 16
+body 112 185 182 27 27
+body 113 428 140 18 40
+body 114 184 80 24 58
+body 115 384 0 39 68
+body 116 319 80 56 55
+body 117 570 80 59 48
+body 118 571 182 49 21
+body 119 53 212 33 15
+body 120 195 212 20 15
+body 121 724 212 3 3
+body 122 644 212 22 3
+body 123 666 212 22 3
+body 124 465 212 22 8
+body 125 215 212 18 15
+body 126 553 182 18 23
+body 127 356 182 22 24
+body 128 478 182 28 23
+body 129 521 140 41 38
+body 130 868 0 40 62
+body 131 638 0 33 67
+body 132 227 80 20 57
+body 133 523 80 18 52
+body 134 840 212 1 2
+body 135 366 212 24 10
+body 136 144 212 26 15
+body 137 421 182 29 23
+body 138 581 140 33 37
+body 139 462 80 40 52
+body 140 409 80 53 52
+body 141 202 140 44 41
+body 142 860 140 45 33
+body 143 667 140 48 35
+body 144 380 140 48 40
+body 145 620 182 41 21
+body 146 898 80 42 43
+body 147 0 140 68 42
+body 148 905 140 38 32
+body 149 293 212 15 12
+idle down 0 ticks 9
+idle down 1 ticks 9
+idle down 2 ticks 9
+idle down 3 ticks 9
+idle down 4 ticks 9
+idle down 5 ticks 9
+idle down 6 ticks 9
+idle down 7 ticks 9
+idle down 8 ticks 9
+idle down 9 ticks 9
+idle down 10 ticks 9
+idle down 11 ticks 9
+idle down 12 ticks 9
+idle down 13 ticks 9
+idle down 14 ticks 9
+idle down 15 ticks 9
+idle up 0 ticks 9
+idle up 1 ticks 9
+idle up 2 ticks 9
+idle up 3 ticks 9
+idle up 4 ticks 9
+idle up 5 ticks 9
+idle up 6 ticks 9
+idle up 7 ticks 9
+idle up 8 ticks 9
+idle up 9 ticks 9
+idle up 10 ticks 9
+idle up 11 ticks 9
+idle up 12 ticks 9
+idle up 13 ticks 9
+idle up 14 ticks 9
+idle up 15 ticks 9
+idle right 0 ticks 9
+idle right 1 ticks 9
+idle right 2 ticks 9
+idle right 3 ticks 9
+idle right 4 ticks 9
+idle right 5 ticks 9
+idle right 6 ticks 9
+idle right 7 ticks 9
+idle right 8 ticks 9
+idle right 9 ticks 9
+idle right 10 ticks 9
+idle right 11 ticks 9
+idle right 12 ticks 9
+idle right 13 ticks 9
+idle right 14 ticks 9
+idle right 15 ticks 9
+walk down 0 ticks 2 go 1.0
+walk down 1 ticks 2 go 2.0
+walk down 2 ticks 2 go 2.0
+walk down 3 ticks 2 go 2.0
+walk down 4 ticks 2 go 2.0
+walk down 5 ticks 2 go 2.0
+walk down 6 ticks 2 go 1.0
+walk down 7 ticks 2 go 2.0
+walk down 8 ticks 2 go 1.0
+walk down 9 ticks 2 go 2.0
+walk down 10 ticks 2 go 1.0
+walk down 11 ticks 2 go 2.0
+walk up 0 ticks 2 go 1.0
+walk up 1 ticks 2 go 2.0
+walk up 2 ticks 2 go 2.0
+walk up 3 ticks 2 go 2.0
+walk up 4 ticks 2 go 2.0
+walk up 5 ticks 2 go 2.0
+walk up 6 ticks 2 go 1.0
+walk up 7 ticks 2 go 2.0
+walk up 8 ticks 2 go 1.0
+walk up 9 ticks 2 go 2.0
+walk up 10 ticks 2 go 1.0
+walk up 11 ticks 2 go 2.0
+walk right 0 ticks 2 go 1.0
+walk right 1 ticks 2 go 2.0
+walk right 2 ticks 2 go 2.0
+walk right 3 ticks 2 go 2.0
+walk right 4 ticks 2 go 2.0
+walk right 5 ticks 2 go 2.0
+walk right 6 ticks 2 go 1.0
+walk right 7 ticks 2 go 2.0
+walk right 8 ticks 2 go 1.0
+walk right 9 ticks 2 go 2.0
+walk right 10 ticks 2 go 1.0
+walk right 11 ticks 2 go 2.0
+run down 0 ticks 2 go 3.0
+run down 1 ticks 2 go 3.0
+run down 2 ticks 2 go 3.0
+run down 3 ticks 2 go 3.0
+run down 4 ticks 2 go 3.0
+run down 5 ticks 2 go 4.0
+run down 6 ticks 2 go 3.0
+run down 7 ticks 2 go 3.0
+run down 8 ticks 2 go 3.0
+run up 0 ticks 2 go 3.0
+run up 1 ticks 2 go 3.0
+run up 2 ticks 2 go 3.0
+run up 3 ticks 2 go 3.0
+run up 4 ticks 2 go 3.0
+run up 5 ticks 2 go 4.0
+run up 6 ticks 2 go 3.0
+run up 7 ticks 2 go 3.0
+run up 8 ticks 2 go 3.0
+run right 0 ticks 2 go 3.0
+run right 1 ticks 2 go 3.0
+run right 2 ticks 2 go 3.0
+run right 3 ticks 2 go 3.0
+run right 4 ticks 2 go 3.0
+run right 5 ticks 2 go 4.0
+run right 6 ticks 2 go 3.0
+run right 7 ticks 2 go 3.0
+run right 8 ticks 2 go 3.0
+dash down 0 ticks 2 go -1.0
+dash down 1 ticks 2
+dash down 2 ticks 2 go -1.0
+dash down 3 ticks 2
+dash down 4 ticks 2
+dash down 5 ticks 2
+dash down 6 ticks 2
+dash down 7 ticks 2
+dash down 8 ticks 2 go 1.0
+dash down 9 ticks 2 go 2.0
+dash down 10 ticks 2 go 4.0
+dash down 11 ticks 2 go 6.0
+dash down 12 ticks 2 go 3.0
+dash down 13 ticks 2 go 3.0
+dash down 14 ticks 2 go 4.0
+dash down 15 ticks 2 go 3.0
+dash down 16 ticks 2 go 3.0
+dash down 17 ticks 2 go 3.0
+dash down 18 ticks 2 go 2.0
+dash down 19 ticks 2 go 3.0
+dash down 20 ticks 2 go 1.0
+dash down 21 ticks 2 go 1.0
+dash down 22 ticks 2
+dash down 23 ticks 2 go 1.0 hit lands
+dash up 0 ticks 2 go -1.0
+dash up 1 ticks 2
+dash up 2 ticks 2 go -1.0
+dash up 3 ticks 2
+dash up 4 ticks 2
+dash up 5 ticks 2
+dash up 6 ticks 2
+dash up 7 ticks 2
+dash up 8 ticks 2 go 1.0
+dash up 9 ticks 2 go 2.0
+dash up 10 ticks 2 go 4.0
+dash up 11 ticks 2 go 6.0
+dash up 12 ticks 2 go 3.0
+dash up 13 ticks 2 go 3.0
+dash up 14 ticks 2 go 4.0
+dash up 15 ticks 2 go 3.0
+dash up 16 ticks 2 go 3.0
+dash up 17 ticks 2 go 3.0
+dash up 18 ticks 2 go 2.0
+dash up 19 ticks 2 go 3.0
+dash up 20 ticks 2 go 1.0
+dash up 21 ticks 2 go 1.0
+dash up 22 ticks 2
+dash up 23 ticks 2 go 1.0 hit lands
+dash right 0 ticks 2 go -1.0
+dash right 1 ticks 2
+dash right 2 ticks 2 go -1.0
+dash right 3 ticks 2
+dash right 4 ticks 2
+dash right 5 ticks 2
+dash right 6 ticks 2
+dash right 7 ticks 2
+dash right 8 ticks 2 go 1.0
+dash right 9 ticks 2 go 2.0
+dash right 10 ticks 2 go 4.0
+dash right 11 ticks 2 go 6.0
+dash right 12 ticks 2 go 3.0
+dash right 13 ticks 2 go 3.0
+dash right 14 ticks 2 go 4.0
+dash right 15 ticks 2 go 3.0
+dash right 16 ticks 2 go 3.0
+dash right 17 ticks 2 go 3.0
+dash right 18 ticks 2 go 2.0
+dash right 19 ticks 2 go 3.0
+dash right 20 ticks 2 go 1.0
+dash right 21 ticks 2 go 1.0
+dash right 22 ticks 2
+dash right 23 ticks 2 go 1.0 hit lands
+land down 0 ticks 2
+land down 1 ticks 2
+land down 2 ticks 2
+land down 3 ticks 2
+land down 4 ticks 2
+land down 5 ticks 2
+land down 6 ticks 6
+land down 7 ticks 8
+land down 8 ticks 2
+land down 9 ticks 2
+land down 10 ticks 2
+land down 11 ticks 2
+land up 0 ticks 2
+land up 1 ticks 2
+land up 2 ticks 2
+land up 3 ticks 2
+land up 4 ticks 2
+land up 5 ticks 2
+land up 6 ticks 2
+land up 7 ticks 2
+land up 8 ticks 2
+land up 9 ticks 2
+land up 10 ticks 2
+land up 11 ticks 2
+land up 12 ticks 2
+land up 13 ticks 2
+land up 14 ticks 2
+land up 15 ticks 2
+land up 16 ticks 2
+land right 0 ticks 2
+land right 1 ticks 2
+land right 2 ticks 2
+land right 3 ticks 2
+land right 4 ticks 2
+land right 5 ticks 2
+land right 6 ticks 2
+land right 7 ticks 2
+land right 8 ticks 2
+land right 9 ticks 2
+land right 10 ticks 2
+land right 11 ticks 2
+land right 12 ticks 2
+land right 13 ticks 2
+land right 14 ticks 2
+land right 15 ticks 2
+land right 16 ticks 2
+land_end down 0 ticks 2
+land_end down 1 ticks 2
+land_end down 2 ticks 2
+land_end down 3 ticks 2
+land_end down 4 ticks 2
+land_end down 5 ticks 2
+land_end up 0 ticks 2
+land_end up 1 ticks 2
+land_end up 2 ticks 2
+land_end up 3 ticks 2
+land_end up 4 ticks 2
+land_end up 5 ticks 2
+land_end right 0 ticks 2
+land_end right 1 ticks 2
+land_end right 2 ticks 2
+land_end right 3 ticks 2
+land_end right 4 ticks 2
+land_end right 5 ticks 2
+hurt down 0 ticks 2
+hurt down 1 ticks 2
+hurt down 2 ticks 2
+hurt down 3 ticks 2
+hurt down 4 ticks 2
+hurt down 5 ticks 2
+hurt down 6 ticks 2
+hurt down 7 ticks 2
+hurt down 8 ticks 2
+hurt down 9 ticks 2
+hurt down 10 ticks 2
+hurt down 11 ticks 2
+hurt up 0 ticks 2
+hurt up 1 ticks 2
+hurt up 2 ticks 4
+hurt up 3 ticks 2
+hurt up 4 ticks 2
+hurt up 5 ticks 2
+hurt up 6 ticks 2
+hurt up 7 ticks 2
+hurt up 8 ticks 2
+hurt up 9 ticks 2
+hurt up 10 ticks 2
+hurt right 0 ticks 2
+hurt right 1 ticks 2
+hurt right 2 ticks 2
+hurt right 3 ticks 2
+hurt right 4 ticks 2
+hurt right 5 ticks 2
+hurt right 6 ticks 2
+hurt right 7 ticks 2
+hurt right 8 ticks 2
+hurt right 9 ticks 2
+hurt right 10 ticks 2
+hurt right 11 ticks 2
+tired down 0 ticks 6
+tired down 1 ticks 66
+tired up 0 ticks 6
+tired up 1 ticks 66
+tired right 0 ticks 6
+tired right 1 ticks 66
+take down 0 ticks 2
+take down 1 ticks 2
+take down 2 ticks 2
+take down 3 ticks 2 hit takes
+take down 4 ticks 2
+take down 5 ticks 2
+take down 6 ticks 2
+take down 7 ticks 2
+take down 8 ticks 2
+take up 0 ticks 2
+take up 1 ticks 2
+take up 2 ticks 2
+take up 3 ticks 2 hit takes
+take up 4 ticks 2
+take up 5 ticks 2
+take up 6 ticks 2
+take up 7 ticks 2
+take up 8 ticks 2
+take right 0 ticks 2
+take right 1 ticks 2
+take right 2 ticks 2
+take right 3 ticks 2 hit takes
+take right 4 ticks 2
+take right 5 ticks 2
+take right 6 ticks 2
+take right 7 ticks 2
+take right 8 ticks 2
+wind down 0 ticks 2
+wind down 1 ticks 2 go -1.0
+wind down 2 ticks 2
+wind down 3 ticks 2
+wind up 0 ticks 2
+wind up 1 ticks 2 go -1.0
+wind up 2 ticks 2
+wind up 3 ticks 2
+wind right 0 ticks 2
+wind right 1 ticks 2 go -1.0
+wind right 2 ticks 2 go -1.0
+wind right 3 ticks 2
+light down 0 ticks 2
+light down 1 ticks 2
+light down 2 ticks 2
+light down 3 ticks 2 hit meets at uair:0,59,91
+light down 4 ticks 2 go 1.0 at uair:1,61,77
+light down 5 ticks 2 go 2.0 at air:2,62,75
+light down 6 ticks 2 at air:3,66,75
+light down 7 ticks 2 at air:4,68,75
+light down 8 ticks 2 at air:5,74,75
+light up 0 ticks 2
+light up 1 ticks 2
+light up 2 ticks 2
+light up 3 ticks 2 hit meets at air:6,120,129
+light up 4 ticks 2 go 1.0 at air:7,115,114
+light up 5 ticks 2 go 2.0 at uair:8,102,68
+light up 6 ticks 2 at uair:9,103,68
+light up 7 ticks 2 at uair:10,104,68
+light up 8 ticks 2 at uair:11,106,68
+light right 0 ticks 2
+light right 1 ticks 2
+light right 2 ticks 2
+light right 3 ticks 2 hit meets at air:12,54,103
+light right 4 ticks 2 go 1.0 at air:13,53,93
+light right 5 ticks 2 go 4.0 at airb:14,95,72 air:15,49,79
+light right 6 ticks 2 at airb:16,107,72 air:17,49,73
+light right 7 ticks 2 at airb:18,108,72 air:19,50,72
+light right 8 ticks 2 at airb:20,112,72 air:21,59,72
+light_end down 0 ticks 2
+light_end down 1 ticks 2
+light_end down 2 ticks 2
+light_end down 3 ticks 2
+light_end down 4 ticks 2
+light_end down 5 ticks 2
+light_end up 0 ticks 2
+light_end up 1 ticks 2
+light_end up 2 ticks 2
+light_end up 3 ticks 2
+light_end up 4 ticks 2
+light_end up 5 ticks 2
+light_end right 0 ticks 2
+light_end right 1 ticks 2
+light_end right 2 ticks 2
+light_end right 3 ticks 2
+light_end right 4 ticks 2
+light_end right 5 ticks 2
+haul down 0 ticks 6
+haul down 1 ticks 4
+haul down 2 ticks 2 at air:22,94,126
+haul down 3 ticks 2 go -1.0 at air:23,95,85
+haul down 4 ticks 2 at air:24,96,70
+haul down 5 ticks 2 at air:25,87,65
+haul down 6 ticks 2 at uair:26,82,64
+haul down 7 ticks 2 at uair:27,80,64
+haul down 8 ticks 2 at uair:28,79,64
+haul down 9 ticks 2 at uair:29,79,64
+haul down 10 ticks 2 at uair:30,79,65
+haul down 11 ticks 2 at uair:31,81,65
+haul down 12 ticks 2 at uair:32,82,65
+haul up 0 ticks 10
+haul up 1 ticks 2 at uair:33,92,72
+haul up 2 ticks 2 go -1.0 at uair:34,93,60
+haul up 3 ticks 2 at uair:35,94,58
+haul up 4 ticks 2 at air:36,96,58
+haul up 5 ticks 2 at air:37,97,58
+haul up 6 ticks 2 at air:38,103,58
+haul up 7 ticks 2 at air:39,104,58
+haul up 8 ticks 2 at air:40,116,68
+haul up 9 ticks 2 at air:41,117,71
+haul up 10 ticks 2 at air:42,118,72
+haul up 11 ticks 2 at air:43,120,74
+haul right 0 ticks 10
+haul right 1 ticks 2 go -1.0 at air:44,137,97
+haul right 2 ticks 2 at air:45,125,69
+haul right 3 ticks 2 go -1.0 at air:46,115,58
+haul right 4 ticks 2 at air:47,98,56
+haul right 5 ticks 2 at air:48,90,56
+haul right 6 ticks 2 at air:49,88,56
+haul right 7 ticks 2 at air:50,86,57
+haul right 8 ticks 2 at air:51,88,58
+haul right 9 ticks 2 at air:52,85,61
+haul right 10 ticks 2 at air:53,85,64
+haul right 11 ticks 2
+down down 0 ticks 6
+down down 1 ticks 2 at uair:54,79,65
+down down 2 ticks 2 at uair:55,80,65
+down down 3 ticks 2 go 1.0 at air:56,82,64
+down down 4 ticks 2 go 2.0 at air:57,84,62
+down down 5 ticks 2 hit lands at airb:58,88,109 air:59,88,62
+down down 6 ticks 2 at airb:60,89,110 air:61,92,64
+down down 7 ticks 2 at airb:62,90,113 air:63,95,70
+down down 8 ticks 2 at air:64,92,97
+down down 9 ticks 2
+down down 10 ticks 2
+down up 0 ticks 6
+down up 1 ticks 2 at air:65,115,74
+down up 2 ticks 2 at air:66,109,68
+down up 3 ticks 2 go 1.0 at uair:67,103,62
+down up 4 ticks 2 go 2.0 at uair:68,101,63
+down up 5 ticks 2 hit lands at uair:69,102,63
+down up 6 ticks 2 at uair:70,104,63
+down up 7 ticks 2 at uair:71,105,67
+down up 8 ticks 2 at uair:72,107,69
+down up 9 ticks 2 at uair:73,116,88
+down up 10 ticks 2
+down right 0 ticks 6
+down right 1 ticks 2
+down right 2 ticks 2 go 1.0 at air:74,84,63
+down right 3 ticks 2 go 1.0 at air:75,83,62
+down right 4 ticks 2 go 3.0 at airb:76,123,66 air:77,81,62
+down right 5 ticks 2 hit lands at air:78,88,62
+down right 6 ticks 2 at air:79,89,62
+down right 7 ticks 2 at air:80,106,62
+down right 8 ticks 2 at air:81,137,79
+down right 9 ticks 2 at air:82,149,121
+down right 10 ticks 2
+lift down 0 ticks 2 at air:83,93,131
+lift down 1 ticks 2 go -1.0 at air:84,95,89
+lift down 2 ticks 2 at air:85,96,70
+lift down 3 ticks 2 at air:86,87,65
+lift down 4 ticks 2 at uair:87,82,64
+lift down 5 ticks 2 at uair:88,81,64
+lift down 6 ticks 2 at uair:89,79,64
+lift down 7 ticks 2 at uair:90,79,64
+lift down 8 ticks 2 at uair:30,79,65
+lift up 0 ticks 2 at uair:91,91,74
+lift up 1 ticks 2 go -1.0 at uair:92,92,61
+lift up 2 ticks 2 at uair:93,93,58
+lift up 3 ticks 2 at air:94,94,58
+lift up 4 ticks 2 at air:95,96,58
+lift up 5 ticks 2 at air:96,103,58
+lift up 6 ticks 2 at air:97,104,58
+lift up 7 ticks 2 at air:98,116,68
+lift up 8 ticks 2 at air:99,117,71
+lift right 0 ticks 2 go -1.0 at air:100,139,102
+lift right 1 ticks 2 at air:101,128,71
+lift right 2 ticks 2 go -1.0 at air:102,116,58
+lift right 3 ticks 2 at air:103,101,56
+lift right 4 ticks 2 at air:104,91,56
+lift right 5 ticks 2 at air:105,87,56
+lift right 6 ticks 2 at air:106,86,56
+lift right 7 ticks 2 at air:107,87,58
+lift right 8 ticks 2 at air:108,88,61
+down_end down 0 ticks 2
+down_end down 1 ticks 2
+down_end down 2 ticks 2
+down_end down 3 ticks 2
+down_end down 4 ticks 2
+down_end down 5 ticks 2
+down_end down 6 ticks 2
+down_end up 0 ticks 2
+down_end up 1 ticks 2
+down_end up 2 ticks 2
+down_end up 3 ticks 2
+down_end up 4 ticks 2
+down_end up 5 ticks 2
+down_end up 6 ticks 2
+down_end right 0 ticks 2
+down_end right 1 ticks 2
+down_end right 2 ticks 2
+down_end right 3 ticks 2
+down_end right 4 ticks 2
+down_end right 5 ticks 2
+down_end right 6 ticks 2
+hurl down 0 ticks 14
+hurl down 1 ticks 2 at air:109,73,140
+hurl down 2 ticks 2 at air:110,68,134
+hurl down 3 ticks 2 at air:111,66,127
+hurl down 4 ticks 2 at air:112,66,116
+hurl down 5 ticks 2 at air:113,66,100
+hurl down 6 ticks 2 at air:114,67,77
+hurl down 7 ticks 2 at air:115,69,61
+hurl down 8 ticks 2 at uair:116,70,59
+hurl down 9 ticks 2 at uair:117,72,59
+hurl down 10 ticks 2 at uair:118,80,59
+hurl down 11 ticks 2 at uair:119,95,59
+hurl down 12 ticks 2 hit lands at uair:120,106,59
+hurl down 13 ticks 2 at uair:121,121,71
+hurl down 14 ticks 8
+hurl up 0 ticks 14
+hurl up 1 ticks 2 at uair:122,114,82
+hurl up 2 ticks 2 at uair:123,116,82
+hurl up 3 ticks 2 at uair:124,117,77
+hurl up 4 ticks 2 at uair:125,119,70
+hurl up 5 ticks 2 at uair:126,117,61
+hurl up 6 ticks 2 at uair:127,112,57
+hurl up 7 ticks 2 at air:128,103,57
+hurl up 8 ticks 2 at air:129,88,57
+hurl up 9 ticks 2 at air:130,86,57
+hurl up 10 ticks 2 at air:131,87,57
+hurl up 11 ticks 2 at air:132,89,67
+hurl up 12 ticks 2 hit lands at air:133,90,72
+hurl up 13 ticks 2 at air:134,95,121
+hurl up 14 ticks 8
+hurl right 0 ticks 14
+hurl right 1 ticks 2
+hurl right 2 ticks 2 at air:135,136,108
+hurl right 3 ticks 2 at air:136,134,103
+hurl right 4 ticks 2 at air:137,131,95
+hurl right 5 ticks 2 at air:138,126,80
+hurl right 6 ticks 2 at air:139,117,64
+hurl right 7 ticks 2 at air:140,101,54
+hurl right 8 ticks 2 at airb:141,109,55 air:142,64,54
+hurl right 9 ticks 2 at airb:143,102,54 air:144,54,55
+hurl right 10 ticks 2 at airb:145,94,54 air:146,52,56
+hurl right 11 ticks 2 at air:147,52,56
+hurl right 12 ticks 2 hit lands at air:148,52,66
+hurl right 13 ticks 2 at air:149,52,85
+hurl right 14 ticks 8
+hurl_end down 0 ticks 2
+hurl_end down 1 ticks 2
+hurl_end down 2 ticks 2
+hurl_end down 3 ticks 2
+hurl_end down 4 ticks 2
+hurl_end down 5 ticks 2
+hurl_end down 6 ticks 2
+hurl_end down 7 ticks 2
+hurl_end down 8 ticks 2
+hurl_end up 0 ticks 2
+hurl_end up 1 ticks 2
+hurl_end up 2 ticks 2
+hurl_end up 3 ticks 2
+hurl_end up 4 ticks 2
+hurl_end up 5 ticks 2
+hurl_end up 6 ticks 2
+hurl_end up 7 ticks 2
+hurl_end up 8 ticks 2
+hurl_end right 0 ticks 2
+hurl_end right 1 ticks 2
+hurl_end right 2 ticks 2
+hurl_end right 3 ticks 2
+hurl_end right 4 ticks 2
+hurl_end right 5 ticks 2
+hurl_end right 6 ticks 2
+hurl_end right 7 ticks 2
+hurl_end right 8 ticks 2

@@ -114,15 +114,63 @@ plan form-dragon: the picked dragon, his moves, then the weapons fitted (job dra
   the other; both off the ground, he rears (open). him.throw does it, degrees and px a wing; a
   finger that reaches the turf ends there with its claw in it. At rest the fingers stand loose, a
   bone claw more a level, blue cracks in the arms: with the cracks alone he was the bare body.
-- runs-out (pour), begun 12-28: his own cloak is the melt, through the hooks of shroud.cloth (worn,
+- done 12-29: runs-out (pour): his own cloak is the melt, through the hooks of shroud.cloth (worn,
   pour_skin.py): folded it shines out of the valleys between the folds, else level 3 is one black
   lump. Blue melt is molten.py: snow only in the thick of a flow, sky, blue, purple, navy, black
-  crust; sky and blue alone are water, much snow is ice. The kick needs it too (mouth_kick.py).
+  crust; sky and blue alone are water, much snow is ice. The kick needs it too (mouth_kick.py). Out
+  of the held pool looks his own head, sunk to the cheek, gold eyes (his_head in pour_hold.py). Dust
+  beside melt is dark ash: the game's sand lay on the trail as yellow blobs.
+- done 12-29: kick (mouth *_b): no claw play after all, it is spat from his mouth and throws him
+  back. mouth_skin.py: light in the slit between his teeth, melt in the open jaws, seams between the
+  scales of throat and breast (cue body, letters ABCD: his bare hide, not the cloak); in the white
+  face it is darker than he. scratch/dragon/face.py: head and breast at 8x; trace.py: who drew a px.
+- on the page since 12-29: ground (sods, two clubs): knuckle.py: the wing's wrist he walks on is
+  a fist, bone grown through it; he leans on them at rest (the old body carried them high). led()
+  takes an arm off the ground, wrist where the blow wants it, fingers behind. At 3 the bones are
+  gold with a charred, burning collar: black horn is one lump on a black dragon.
+- on the page since 12-29: two fires (surf *_a): surf_claw.py: the wing arm claws through led(),
+  three hooks at the wrist, held up before his chin (at the snout it was a ball he bites); the fire
+  in his breast is blue by hand (fire_kit.py Stove), the ribs round it short stubs (long hooks were
+  a second mouth). Only turned blue, his wave of fire was the sea, dark with foam on its crest:
+  burning() in fronts_fire.py makes a flame of it, white within, violet at the torn edge, broad
+  uneven tongues licking back off it; the chapter's red is violet, never navy.
 - mended on the way, his words: the long flame leaves his mouth, never his head; the ridge and the
   burning shadow at once; the ground rolls once only in the heavy, small swells under the lights;
   being under the ground drains his stamina, at empty he is thrown out.
 - the rolling ground in code: a table over the enum of the grounds (art/land/grounds.zig Ground,
   world/ground.zig Surface) with no else and no default, so that a new ground without its roll does
   not compile.
-- the wyvern is picked (12-27): his claw plays (two clubs, the wave, the kick) are struck with
-  knuckle and wing claw; what that changes is shown to him before it is built.
+- the wyvern is picked (12-27): his claw plays (two clubs, the wave) are struck with knuckle and
+  wing claw; what that changes is shown to him before it counts.
+
+6 HIS ANSWER TO THE FOURTEEN (12-29), the next round (sub dragon-weapons-mend). His words: taste.
+- the page: all twelve that are left, one page. A settled one is one pane alone, no left and right,
+  no a b c; a b c only where something is open. Plays, reach and timing stay as they are.
+- all: fire, fire waves and clouds get an outline. Eyes and cape by weapon, in both coats, day and
+  night.
+- 1 two clubs, settled but for this: nothing is sucked out of the land, turf, grass, flowers and
+  bushes stay as they are (today the clubs tear the turf up and the whirl bends what stands about:
+  sods_play.py). What it may take along: pots, rocks, loose things and light foes. The whirl wears
+  the ground he stands on, from a table over all grounds (hard-rules).
+- 2 two fires: the wave in outlined flames; the claw weapon is off: it hangs before his chest. It
+  belongs on his hand, the claw on the ground and grown there (surf_claw.py holds it up before his
+  chin: that goes).
+- 3 head of flame: the fire in outlines.
+- 4 black fire: a b c for the new stack's rule (a pendant of burn, shared with the fighter:
+  combat.txt), shown on a foe; a b c for a cape with black in it; red eyes.
+- 5 thunder: the blue coat laid over him becomes his cape, in the same colours, the clouds still
+  drawn over it; clouds in outlines.
+- 6 ground rolls: settled as shown. 7 kick: cut.
+- 8 runs out: eyes in the same blue as the melt (gold now, pour_hold.py too).
+- 9 frost (his second "#8"): the red of the cape blue, blue eyes.
+- 10 leap: how the teeth sit on his body is drawn anew from nothing; attacks and all else stay.
+- 11 ash: a b c for a fitting cape, one with the red turned brown (his guess). 12 dust: cut; with it
+  the ash is the last giver of the stack dusted: a stack is shared, so another giver or another
+  stack.
+- 13 storm: eyes and cape in the weapon's own colours, clouds in outlines.
+- 14 flight: movement and attacks stay; a b c for what is seen of him, one a cape like feathers (the
+  raven body was out, no angel); more particles in light and heavy.
+- looks from the older rounds as a further letter where they fit (his wish): the burning cape and
+  wings (parked/shroud_l4.py, coal_c3.py), the glitter (coal_c2.py, shroud_l3.py, l8, l9), the
+  dragon full of lightning (coal_c5.py). To try first: burning hem on two fires or head of flame,
+  lightning on storm or thunder, glitter on leap or flight.

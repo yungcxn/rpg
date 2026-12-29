@@ -137,6 +137,7 @@ def star(c, x, y, up, size=1.0, ang=0, tones='Wso', n=4, spikes=7):     # where 
                 if hole <= r <= edge_: px[a, b] = tones[0] if r < edge_ * .55 and k < 3 else tones[1] if r < edge_ * .8 else tones[2]
         sc.put(Cell(ink(px) if k < 3 else px, True), x, y + 3, lift=up, shadow=False, z=6)
     c.each.append(d)
+PALE = dict(k='k', n='b', w='b', b='y', r='y', u='y', g='y')      # a struck foe: white, its own folds still seen (all white it was a roll of paper)
 class Foe(Act):
     """the game's crab or banger: pushed, thrown up, stunned; it never plays a frame the game has not"""
     def __init__(s, c, x, y, big=False, dir='left', hp=9):
@@ -171,15 +172,15 @@ class Foe(Act):
             FACTS.setdefault('off', []).append(len(s.c.sc.frames)) if not 10 < s.x < 166 else None
             m = s.c.me; q = m.man(); FACTS.setdefault('hits', []).append((len(s.c.sc.frames), max(0, min(math.dist((x, u), (s.x, s.lift + s.high)) for x, _, u in (m.at(j) for j in (*q.handat, *q.footat, *q.elbow, *q.kneeat, q.head, q.chest))) - s.w - 3)))
         m = .28 if s.big else 1; s.vx, s.vy = vx * m, vy * m; s.vu = 0 if s.big else up; s.lift += .1 if s.vu else 0; s.stunned = max(s.stunned, stun); s.flash = 2; s.spin = 0 if s.big else spin; s.hits += 1; way = 1 if vx >= 0 else -1
-        if scrap: s.c.burst('spark', s.x, s.y + 1, s.high + s.lift, round(6 * size), 2.6 * size ** .5, 0 if way > 0 else 180, 100, lift=1.4, life=14); s.c.burst('steel', s.x, s.y + 1, s.high + s.lift, round(2 * size), 1.6, 0 if way > 0 else 180, 140, lift=2, shape='shard', rest=40, streak=0, life=24)
+        if scrap: s.c.burst('spark', s.x, s.y + 1, s.high + s.lift, round(6 * size), 2.6 * size ** .5, 0 if way > 0 else 180, 100, lift=1.4, life=14); s.c.burst('steel', s.x, s.y + 1, s.high + s.lift, round(2 * size), 1.6, 0 if way > 0 else 180, 140, lift=2, shape='shard', rest=18, streak=0, life=24)
         if cut is not None: slashmark(s.c, s, cut, 9 + 3 * size)
     def wreck(s, power=1.8, n=12, way=0):
         if s.hidden: return
-        s.stunned = 0; shatter(s.c, s, n, power, None, 1.9, 30, 3, way); s.c.burst('ember', s.x, s.y, s.high, 12, 2.2, lift=1.5, life=20); s.c.burst('steel', s.x, s.y, s.high, 6, 2, lift=2.2, shape='shard', rest=26, streak=0, life=26); s.c.rags(s.x, s.y, s.high)
+        s.stunned = 0; shatter(s.c, s, n, power, None, 1.9, 18, 3, way); s.c.burst('ember', s.x, s.y, s.high, 12, 2.2, lift=1.5, life=20); s.c.burst('steel', s.x, s.y, s.high, 6, 2, lift=2.2, shape='shard', rest=16, streak=0, life=26); s.c.rags(s.x, s.y, s.high)
     def draw(s, sc):
         if s.hidden: return
         c = s.cell(); r = (11 if s.big else 9) - min(4, s.lift * .12); sc.flat(Cell({(x, y): 'g' for x in range(-13, 14) for y in range(-2, 4) if (x / r) ** 2 + ((y - .5) / 2.6) ** 2 <= 1}), s.x, s.y)
-        if s.flash > 0: c = Cell({q: 'W' if v != 'k' else 'k' for q, v in c.px.items()}, True)
+        if s.flash > 0: c = Cell({q: PALE.get(v, 'W') for q, v in c.px.items()}, True)
         elif s.tint: c = c.recolour(s.tint)
         sc.put(c, s.x + ((s.c.t % 2) * 2 - 1 if s.shake else 0), s.y, lift=s.lift, shadow=False, z=s.z)
         sc.now.setdefault('foes', []).append((s, c, round(s.x), round(s.y) - round(s.lift), not (s.flash > 0 or s.stunned > 0 or s.tint or s.grip or s.held_)))

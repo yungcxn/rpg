@@ -103,7 +103,7 @@ class Show(Clip):
                 for i in range(s.full): sc.over(heart('full' if i < s.hearts else 'cracked' if s.t - s.lost < 8 and i == s.hearts else 'empty'), 12 + 15 * i, 18)
             sc._close(); im = sc.frames[-1]
             if s.jolt > 0:
-                k = (1, -1, 1, 0)[s.jolt % 4] * (2 if s.jolt > 4 else 1); o = sc.ground.copy(); o.paste(im, (0, k)); sc.frames[-1] = o; s.jolt -= 1
+                k = (1, -1, 1, 0)[s.jolt % 4] * (2 if s.jolt > 4 else 1); o = im.copy(); o.paste(im, (0, k)); sc.frames[-1] = o; s.jolt -= 1
             s.plain = sc.frames[-1]
             if s.flash > 0: sc.frames[-1] = impact(s.plain); s.flash -= 1
             s.t += 1

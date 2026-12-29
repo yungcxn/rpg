@@ -1,5 +1,6 @@
 # mouth_rock.py: the crag of the mouth, set a: a tall lump of few flat faces, navy where the light falls, black else, two or three wide gold cracks through it that light the grass.
 # Rock(c, x, y, r, level): tumble(n, way) goes over its corners from face to face, each landing a Dent; burst(rock, way): broken by two paws
+import molten
 from magma_melt import *
 from scipy.spatial import HalfspaceIntersection
 E_ = math.radians(42); UPV = np.array([0, -math.sin(E_), math.cos(E_)]); TOV = np.array([0, math.cos(E_), math.sin(E_)]); SUN = np.array([-.6, .12, .79])
@@ -53,7 +54,7 @@ def burns(c, f, n=17):                              # who walks into what burns:
                 k = j / max(1, m); q = 2.3 * max(0, 1 - k) ** .7; u0 = d + 1.8 * k * math.sin(a * .6 + p)
                 for u in range(math.ceil(u0 - q - .3), fl(u0 + q + .3) + 1): v = abs(u - u0) / (q + .5) + .55 * k; px[u, foot - j] = 's' if v < .4 else 'o' if v < .8 else 'r'
         return px
-    f.hit(0, 0, 1.4, 60, scrap=False); f.over.append(flames); f.coat = .5; f.shake = True; yield from wait(n); f.shake = False; f.over.remove(flames); f.wreck(1.5)
+    f.hit(0, 0, 1.4, 60, scrap=False); flames_ = lambda q: {p: molten.TABLE.get(v, v) for p, v in flames(q).items()}; f.over.append(flames_); f.coat = .5; f.shake = True; yield from wait(n); f.shake = False; f.over.remove(flames_); f.wreck(1.5)
 def dent(c, x, y, r, L, heat, seed=0, life=84):     # where a face came down: the turf broken in a star, unequal splits run off from under it, the melt it left shines in them; they cool, the grass takes them
     t0 = c.t; px = {}; n = 5 + L; life = 34 if hasattr(c, 'quick') else life
     for i in range(n):

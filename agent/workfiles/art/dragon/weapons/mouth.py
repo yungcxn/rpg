@@ -1,5 +1,6 @@
 # mouth.py: chapter 5 of round 4, THE MAGMA: THE MOUTH. his melt behind his teeth stays (magma_look.py a); three new plays: a the boulder he drives, b the kick that throws him back, c what runs under the grass
 # matter and actors: mouth_rock.py, mouth_kick.py, mouth_turf.py. the rules and numbers: agent/scratch/dragon/weapons/mouth/plan.txt
+import molten
 from magma_look import *
 from magma import arms
 from mouth_play import *

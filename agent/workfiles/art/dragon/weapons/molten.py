@@ -14,3 +14,11 @@ magma_melt.LIT = dict(k='n', w='p', n='p', p='b', u='b', r='b', b='y', o='y', y=
 _runs = magma_melt.runs
 def runs(px, *a): o = _runs(px, *a); return {p: TABLE.get(v, v) if v != px.get(p) else v for p, v in o.items()}      # and what it runs down over
 magma_melt.runs = runs
+ASH = dict(s='n', u='k')
+def ashes(c):                                       # dust that is knocked up beside melt is dark ash: yellow sand lay on the trail as blobs
+    def dust(x, y, size=6, way=1):
+        def d(t):
+            k = min(1, .5 + t * .2) * (1 - (t / 21) ** 2); l = [q for q in ((-way * t * .4 - 5, size * k, t, t * .15), (5 + t * .4, size * .8 * k, t, t * .1)) if q[1] >= 4.2]
+            l and c.sc.put(arena.billow(l, way).recolour(ASH), x, y, shadow=False)
+        c._add(20, d)
+    c.dust = dust

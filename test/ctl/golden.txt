@@ -744,3 +744,109 @@ spawn crab 393 612 0
 mob 0 recover 60000
 step 20
 golden reach_ring_bridge
+# his own arm: the second one's at a foe's throat, who gets no further
+fresh
+pause
+weather clear
+clock 12
+form zombie
+scariness 2
+level arm 2
+weapon arm
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 521 590 0
+mob 0 recover 60000
+step 10
+tap attack
+step 56
+tap attack
+step 56
+tap attack
+step 40
+golden zombie_arm_throat
+# dragged behind him, then half round him
+hold attack
+step 60
+golden zombie_arm_drags
+release
+step 24
+golden zombie_arm_sling
+step 120
+# the third one's: a small foe up over his head
+form human
+step 400
+form zombie
+scariness 3
+level arm 3
+weapon arm
+tp 519 588
+hold right
+step 2
+release right
+spawn crab 521 588 0
+mob 0 recover 60000
+step 10
+tap heavy
+step 60
+golden zombie_arm_lifts
+step 160
+# his irons: hot furrow and star, round him, the slam's hole
+form human
+step 400
+form zombie
+scariness 1
+level irons 1
+weapon irons
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 521 590 0
+mob 0 recover 60000
+step 10
+tap attack
+step 40
+tap attack
+step 24
+golden zombie_irons_jerk
+mob 0 down 10
+step 160
+form human
+step 400
+form zombie
+scariness 2
+level irons 2
+weapon irons
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 521 590 0
+mob 0 recover 60000
+step 10
+hold heavy
+step 86
+golden zombie_irons_round
+release
+mob 0 down 10
+step 160
+form human
+step 400
+form zombie
+scariness 3
+level irons 3
+weapon irons
+tp 519 590
+hold right
+step 2
+release right
+step 10
+tap attack
+step 40
+tap heavy
+step 48
+golden zombie_irons_slam
+step 160

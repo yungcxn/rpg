@@ -53,8 +53,13 @@ pub fn noise(x: i32, y: i32, seed: u32) f64 {
 
 /// noise without steps, its cells 3 px
 pub fn soft_noise(x: i32, y: i32, seed: u32) f64 {
-    const across = @as(f64, @floatFromInt(x)) / 3;
-    const down = @as(f64, @floatFromInt(y)) / 3;
+    return soft_noise_at(@floatFromInt(x), @floatFromInt(y), seed);
+}
+
+/// the same between the px
+pub fn soft_noise_at(x: f64, y: f64, seed: u32) f64 {
+    const across = x / 3;
+    const down = y / 3;
     const i: i32 = @intFromFloat(@floor(across));
     const j: i32 = @intFromFloat(@floor(down));
     const u = across - @floor(across);

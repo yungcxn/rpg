@@ -109,12 +109,13 @@ class Blue:
     """the scene as his effects see it: what they lay into it comes out blue"""
     def __init__(s, sc, table): s.sc, s.table = sc, table
     def __getattr__(s, n): return getattr(s.sc, n)
-    def put(s, cell, *a, **k): s.sc.put(cell.recolour(s.table), *a, **k)
+    def put(s, cell, *a, **k): s.sc.put(cell if getattr(cell, 'own', False) else cell.recolour(s.table), *a, **k)
     def flat(s, cell, *a): s.sc.flat(cell.recolour(s.table), *a)
     def over(s, cell, *a): s.sc.over(cell.recolour(s.table), *a)
 class Each(list):                                    # walked as a copy: what takes itself off the list while it draws no longer makes the next one miss a frame
     blue = BLUE
-    def __iter__(s): return iter([e if s.blue is None or getattr(e, 'own', False) else lambda sc, t, e=e: e(Blue(sc, s.blue), t) for e in s[:]])
+    def __iter__(s): return iter([e if s.blue is None or getattr(e, 'own', False) else s.blued(e) for e in s[:]])
+    def blued(s, e): f = lambda sc, t: e(Blue(sc, s.blue), t); f.__self__ = getattr(e, '__self__', None); return f      # who looks through the list for a pool or a wave still finds it
 class Stage(Show):
     def __init__(s, w=200, h=112, night=False, seed=5): super().__init__(w, h, night or COAT == 'white', seed=seed); s.each = Each(s.each); s.foes, s.puffs, s.me = [], [], None; LAST[:] = [s]; s.each.append(s._smoke); s.wind = -.1; strip.LOG.clear(); strip.NOW[0] = lambda: len(s.sc.frames)
     def puff(s, x, y, up, r, ramp='WWyyb', life=26, **k): s.puffs.append(Puff(x, y, up, r, ramp, life, **k))

@@ -40,6 +40,16 @@ OPEN = (                                             # the hand let go: fingers 
     ('f4', ((-.05, .40), (.40, .46), (.84, .60), (.80, .84), (.34, .76), (-.08, .72)), .6), ('f3', ((.0, .06), (.56, .08), (1.22, .16), (1.20, .42), (.52, .40), (.0, .36)), .9),
     ('f2', ((.0, -.36), (.60, -.38), (1.34, -.36), (1.34, -.10), (.56, -.04), (.0, -.02)), 1.0), ('f1', ((-.06, -.78), (.50, -.84), (1.10, -.92), (1.14, -.66), (.52, -.52), (-.06, -.44)), .8),
     ('thumb', ((-.70, -.50), (-.34, -.80), (-.06, -1.14), (.22, -1.36), (.40, -1.18), (.12, -.84), (-.10, -.44)), 9))
+STUCK = (                                            # knuckles gone into foe or ground: the back of the hand, the thumb on it, cloth round the wrist; no bright face
+    ('cuff', ((-1.55, -.66), (-.80, -.70), (-.80, .70), (-1.55, .66)), 9), ('hand', ((-.86, -.72), (-.50, -.92), (.30, -.96), (.30, .96), (-.55, .92), (-.86, .70)), 9),
+    ('f4', ((.10, .52), (1.0, .50), (1.0, .96), (.10, .96)), 9), ('f3', ((.10, .02), (1.0, .02), (1.0, .50), (.10, .50)), 9), ('f2', ((.10, -.48), (1.0, -.48), (1.0, .0), (.10, .0)), 9), ('f1', ((.10, -.98), (1.0, -.96), (1.0, -.50), (.10, -.50)), 9),
+    ('thumb', ((-.62, -.40), (.02, -.62), (.52, -.12), (.44, .24), (.10, .16), (-.50, .06)), 9))
+CUFFED = (('cuff', ((-1.62, -.60), (-.95, -.66), (-.95, .66), (-1.62, .60)), 9),) + FIST       # the fist from its back or thumb, its wrist in cloth
+FRONT = (                                            # the great one from its closed side, as it comes down: four fingers folded in, their ends in the palm, the thumb across them
+    ('cuff', ((-1.75, -.60), (-.98, -.74), (-.98, .74), (-1.75, .60)), 9), ('hand', ((-1.05, -.70), (-.62, -.98), (.20, -.98), (.20, .98), (-.70, .98), (-1.05, .66)), 9),
+    ('t4', ((-.34, .52), (-.20, .46), (.40, .46), (.40, .94), (-.20, .96)), 9), ('t3', ((-.42, .02), (-.28, -.02), (.44, -.02), (.44, .46), (-.30, .46)), 9), ('t2', ((-.44, -.46), (-.30, -.50), (.44, -.50), (.44, -.02), (-.30, -.02)), 9), ('t1', ((-.30, -.94), (-.16, -.98), (.38, -.98), (.38, -.50), (-.18, -.50)), 9),
+    ('f4', ((.36, .48), (.80, .48), (.90, .58), (.86, .94), (.36, .98)), .60), ('f3', ((.40, .0), (.92, .0), (1.02, .10), (1.0, .44), (.40, .48)), .72), ('f2', ((.40, -.50), (.94, -.50), (1.04, -.38), (1.02, -.02), (.40, .0)), .74), ('f1', ((.34, -1.0), (.80, -1.0), (.92, -.86), (.90, -.52), (.34, -.50)), .60),
+    ('thumb', ((-.86, -.98), (-.40, -1.10), (-.02, -.74), (.16, .02), (.10, .40), (-.12, .50), (-.36, .30), (-.44, -.20), (-.80, -.52)), 9))
 def place(x, y, S, ang, f): return lambda u, v: (lambda q: (x + q[0] * f, y + q[1]))(rot2(u * S, v * S, ang))
 def plates(S, sx, sy, cell, seed=1):                 # the coal's own cracks: cells in the form's own px; how near a border, which cell
     i, j = np.floor(sx / cell), np.floor(sy / cell); D = []; I = []
@@ -67,6 +77,9 @@ def blocks(L, form, x, y, S, ang=0, f=1, t=0, heat=0.0, seed=1, cell=None):
         if hot < 5:                                  # the face that strikes: yellow, its upper corner white, torn at its back
             z = (u - hot) * S + (alive_ - .5) * S * .3 + (.06 + heat * .5) * S + .7; mid = (way[2][1] + way[3][1]) / 2; low = edge & (shade < -.4)
             tone[z > 0] = NUM['o']; tone[z > max(.9, S * .045)] = NUM['s']; tone[(z > max(2.0, S * .15)) & (v < mid + .06)] = NUM['W']; tone[(z > 0) & low] = NUM['r']; tone[(z > S * .2) & low & big_] = NUM['o']
+        if form is STUCK and name[0] == 'f': tone[:] = NUM['r']; tone[(u > .62) & ~top] = NUM['w']; tone[top] = NUM['o']
+        if name == 'cuff':                           # cloth wound round: turns with a lit upper edge, the last one charred
+            z = (u - way[0][0]) * S; w_ = max(2.0, S * .2); r_ = (z + .22 * v * S) % w_; tone[:] = NUM['b']; tone[r_ < max(1.0, S * .045)] = NUM['n']; tone[(r_ > w_ - max(1, S * .06)) & (v < .25)] = NUM['y']; tone[(v > .38) & big_] = NUM['n']; tone[(z < 1.2 + 1.5 * alive_) & (z < S * .2)] = NUM['r']
         L.p[m] = tone[m]
     return allm
 def stream_(a, lit, x, y, S, ang, f, t, L=2.2, seed=1, n=4, wide=.8, at=-.35, rise=.3, teeth=3.2, only=None):
@@ -81,15 +94,17 @@ def stream_(a, lit, x, y, S, ang, f, t, L=2.2, seed=1, n=4, wide=.8, at=-.35, ri
     if only is not None: m &= only
     a[m] = NUM['r']; a[m & low & (best > .86)] = NUM['w']; a[m & (best < .60)] = NUM['o']; a[m & (best < .52)] = NUM['s']; a[m & (best < .14)] = NUM['W']; lit[m] = True; return m
 RANK = {c: i for i, c in enumerate('.kwrosW')}; NUMRANK = np.array([RANK.get(c, 0) for c in LET])
-def fist(a, lit, x, y, S, ang=0, f=1, t=0, tail=2.2, heat=0.0, seed=1, form=FIST, rim='k', floor=None, n=None, eat=0.0, wings=0):
+def fist(a, lit, x, y, S, ang=0, f=1, t=0, tail=2.2, heat=0.0, seed=1, form=FIST, rim='k', floor=None, n=None, eat=0.0, wings=0, bury=None, rise=.3):
     """x, y its middle, S half its height (7 to 46); ang down is +, f -1 looks left; tail how many S its fire is long; eat 0 .. 1: it burns away from the
     wrist to the knuckles, a glowing edge runs through it; wings: its fire leaves in two, so many degrees to both sides (a blow straight up or down)"""
     b = None if floor is None else a.copy(); c, q = math.cos(math.radians(ang)), math.sin(math.radians(ang)); cut = -1.35 + 2.85 * eat
-    if tail and eat < .6:
-        for d in ((-wings, wings) if wings else (0,)): stream_(a, lit, x, y, S, ang + d, f, t, tail * (1 - .8 * eat), seed + (d > 0), n or (3 if S < 11 else 4 if S < 22 else 6), at=max(-.35, cut))
+    if tail and eat < .92:
+        for d in ((-wings, wings) if wings else (0,)): stream_(a, lit, x, y, S, ang + d, f, t, tail * (1 - .85 * eat), seed + (d > 0), n or (3 if S < 11 else 4 if S < 22 else 6), at=max(-1.2 if form in (STUCK, CUFFED, FRONT) else -.35, cut), rise=rise)
     form = SMALL if form is FIST and S < 11.5 else form; L = Layer(); m = blocks(L, form, x, y, S, ang, f, t, heat - eat * .2, seed)
     if eat:
         u = ((XX - x) * f * c + (YY - y) * q) / S - cut - .7 * (noise(XX / max(2.5, S * .3), YY / max(2.5, S * .3), seed + 5) - .5); on_ = L.p > 0; L.p[on_ & (u < 2.6 / S)] = NUM['r']; L.p[on_ & (u < 1.2 / S)] = NUM['s']; L.p[u < 0] = 0
+    if bury is not None:                             # knuckles in what they struck: cut off along a torn line that glows
+        u = ((XX - x) * f * c + (YY - y) * q) / S - bury - .25 * (noise(XX / 2.2, YY / 2.2, seed + 6) - .5); on_ = L.p > 0; L.p[on_ & (u > -1.5 / S)] = NUM['r']; L.p[on_ & (u > -.6 / S) & (noise(XX / 2, YY / 2 + t * .1, seed) > .45)] = NUM['s']; L.p[u > .5 / S] = 0
     if b is not None: k = YY > floor; L.p[k] = 0; a[k] = b[k]
     L.stamp(a, lit, rim if eat < .7 else None); return m
 if __name__ == '__main__':                           # the matter on the grass, 1x beside 4x

@@ -233,7 +233,11 @@ pub fn fullest_frame(self: Picture, gpa: std.mem.Allocator) !image.Rgba {
         fullest = frame;
         most_px = changed_px;
     }
-    const left, const top = self.corner(fullest);
+    return self.frame_alone(gpa, fullest);
+}
+
+pub fn frame_alone(self: Picture, gpa: std.mem.Allocator, frame: usize) !image.Rgba {
+    const left, const top = self.corner(frame);
     const rect = [4]u32{ left, top, self.cell[0], self.cell[1] };
     return (try tool_shot.cut(gpa, self.img, rect)).?;
 }

@@ -1,0 +1,42 @@
+# perf scene: the zombie's irons at body and irons level 3, two chains and the wall: thrown there and
+# back, dragged hot, stopped, turned with, slammed, by a big foe and two small ones
+pause
+tree bare
+fx impact off
+weather clear
+clock 12
+form zombie
+scariness 3
+level irons 3
+weapon irons
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 521 590 0
+mob 0 recover 60000
+spawn ogre 523 591 0
+mob 1 recover 60000
+spawn crab 522 589 1
+mob 2 recover 60000
+step 30
+expect form=zombie
+perf open
+tap attack
+step 40
+tap attack
+step 40
+tap attack
+step 40
+hold attack
+step 60
+release
+step 90
+hold heavy
+step 130
+release
+step 90
+tap heavy
+step 90
+perf close
+quit

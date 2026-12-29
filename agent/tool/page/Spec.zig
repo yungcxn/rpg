@@ -70,6 +70,10 @@ pub const Settings = struct {
     drawn: ?u32 = null,
     // a sound board: its panes are cells, <row> / <set> / <level>
     board: ?u32 = null,
+    // the step whose strips stand on the overview
+    cover: ?u32 = null,
+    // the frame of a strip the overview shows, from 1 as the page counts
+    still: ?u32 = null,
     sound: ?[]const u8 = null,
 
     const names = std.meta.fieldNames(Settings);

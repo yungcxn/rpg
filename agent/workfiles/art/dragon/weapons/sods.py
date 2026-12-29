@@ -1,5 +1,7 @@
 # sods.py: chapter 3, the whirlwind, round 4, its ground weapon (two clubs). what it is made of: sods_look.py; plan: scratch/dragon/weapons/sods/plan.txt
 from sods_scenes import *
+import arena
+arena.Each.blue = None                              # earth, grass and bone keep their colours; the fire in his bones is blue by hand
 def bare(L): c, me, k = set_up(L, 20); me.hidden = True; me.steps_ = False; return c, me, k
 def done(c, g, n): c.run(g, n=n); c.sc._close(); return c.sc.frames[:n]
 def shape_sheet(L):

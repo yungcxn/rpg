@@ -29,8 +29,9 @@ def fly(I, q):                                       # flap 0 up 1 across 2 down
     wing(I, 0, -4 + y, A0 + 14, A1 + 10, L, 7, seed=60); I.fill([(-22, 2 + y), (-10, -9 + y), (6, -9 + y), (14, -3 + y), (6, 6 + y), (-10, 8 + y)]); wing(I, -6, -4 + y, A0, A1, L, 9, seed=10)
     N = [np.array(z, float) for z in (((8, -4), (20, -6), (18, -18), (22, -25), (31, -24)), ((8, -4), (20, -8), (32, -10), (44, -10), (55, -8)))]; P_ = N[0] * (1 - st) + N[1] * st; return crane_neck(I, [(u, v + y * (1 - st), z) for (u, v), z in zip(P_, (11, 8.6, 7, 6, 6.4))], 24 - 18 * st, op)
 def dance(I, q):                                     # the crane round him: open 0 shut to 1 wide | neck 0 cocked 1 out | how low the beak goes
-    o, st, lo = q; N0, N1 = V(6, -58, 8, -72, -2, -82, 4, -94, 15, -94).reshape(5, 2), V(6, -58, 20, -68, 34, -72 + lo * .5, 48, -70 + lo * .8, 58, -66 + lo).reshape(5, 2); P_ = N0 * (1 - st) + N1 * st
-    return crane(I, tuple((u, v, z) for (u, v), z in zip(P_, (10, 8, 6.4, 5.6, 6))), 20 + 8 * st + lo * .5, .8 * st, True, -34 + 50 * o, 78 - 58 * o)
+    o, st, lo = q; N0, N1 = V(-6, -58, -9, -72, -5, -84, 3, -93, 14, -93).reshape(5, 2), V(-6, -58, -4, -76, 14, -84 + lo * .3, 38, -78 + lo * .7, 54, -62 + lo).reshape(5, 2); P_ = N0 * (1 - st) + N1 * st
+    for z in ([(-9, -46, 3.4), (-15, -40, 2.4), (-11, -31, 2)], [(-11, -31, 1.8), (-3, -30, 1.4)], [(10, -47, 3.4), (22, -50, 2.4), (17, -39, 1.8), (21, -37, 1.2)]): I.brush(z, dry=1, split=0)
+    return crane(I, tuple((u, v, z) for (u, v), z in zip(P_, (10, 8, 6.4, 5.6, 6))), 20 + 10 * st + lo * .5 * st, .8 * st, False, -34 + 50 * o, 78 - 58 * o)
 FOLD = V(14, -74, 26, -58, 42, -88, 30, -70, 10, -72, 18, -50, 38, -76, 26, -56); OPEN_ = V(14, -74, 22, -80, 58, -98, 88, -88, 10, -72, 20, -62, 54, -78, 84, -66); DOWN_ = V(14, -74, 26, -58, 56, -74, 72, -30, 10, -72, 20, -50, 48, -58, 62, -14)
 def pray(I, q): A = [tuple(z) for z in np.array(q[:16]).reshape(8, 2)]; return mantis(I, (A[:4], A[4:]))
 def sway(P, gy, s): sx = np.clip(np.round(XX - s * np.clip((gy - YY) / 100, 0, 1.2) ** 1.5).astype(int), 0, W - 1); return P[YY.astype(int), sx]      # its feet stand, the rest leans, px
@@ -45,6 +46,7 @@ def hound3(I, ph=0, gape=0, still=0.0, low=0):       # lean: deep chest, thin wa
     foot(-28, -25 - b, (H_(ph + .7)[0] + 8, H_(ph + .7)[1]), 11, True); foot(9, -22, (F_(ph + .7)[0] + 8, F_(ph + .7)[1]), 10, False)
     I.fill([(12, -37), (0, -37), (-14, -33 - b), (-28, -35 - b), (-37, -30 - b), (-36, -20 - b), (-28, -18 - b), (-18, -23 - b), (-8, -16), (3, -9), (12, -12), (18, -24)]); foot(-31, -26 - b, H_(ph), 14, True); foot(5, -23, F_(ph), 13, False)
     I.fill([(0, -36), (12, -46 + low * .5), (23, -50 + low), (31, -40 + low), (21, -20 + low * .4), (8, -16)], seam=None); h = I.sub(24, -45 + low, 1.12, 6 + low * .8); j = gape
+    if j > .2: h.fill([(3, 4, C_), (13, 3), (25, 3, C_), (24, 8 + 9 * j, C_), (12, 8 + 5 * j)], 'n', None)
     h.fill([(-2, 2), (7, 5 + 2 * j), (15, 7 + 5 * j), (25, 6 + 9 * j), (24, 9 + 9 * j), (13, 10 + 5 * j), (2, 8), (-6, 6)]); h.fill([(-9, 4), (-9, -5), (-3, -9), (5, -8), (9, -4.4), (18, -3), (26, -2.4), (27.4, 1), (25, 3.8, C_), (13, 3.6), (4, 5), (-2, 6)]); h.fill([(3, -6, C_), (1, -14), (-1, -21, C_), (-5, -13), (-5, -5, C_)]); h.fill([(-4, -6, C_), (-8, -13), (-13, -17, C_), (-13, -9), (-9, -1, C_)]); eye(h, 6, -4)
     for u, l in ((22.6, 6), (18, 3), (13.6, 3)): h.fill([(u - 1.4, 2.8, C_), (u + 1.4, 2.8, C_), (u - .4, 2.8 + l, C_)], 'W', None)
     for i, (u, v) in enumerate(((10, -45 + low * .5), (3, -39), (-6, -36), (-14, -34 - b), (-22, -35 - b), (-30, -34 - b))): I.brush([(u, v + 1, 2), (u - 6, v - 2, 1.4), (u - 11 - i % 2 * 3, v - 3 - i % 3, 1)], dry=.6, split=.3, seam=None, seed=i, least=.9)
@@ -103,11 +105,12 @@ class Blots:                                         # the count of c, the marks
             yield
 def winds(I, q, t): return serpent(I, list(zip(q[0:14:2], q[1:14:2])), t, turn=q[14], gape=q[15])      # seven points, tail to neck
 S_COCK = V(-44, 2, -30, 6, -14, 4, -6, -6, -14, -18, -6, -28, 6, -26, 14, .2); S_BITE = V(-44, 2, -30, 6, -12, 5, 0, -4, 4, -14, 18, -18, 32, -12, 26, 1); S_HOLD = V(-44, 2, -30, 6, -12, 5, -2, -5, -4, -16, 8, -22, 20, -17, 20, .5)
-def many(I, q, t):                                   # they are one: tiger, the crane's wings, the snake for a tail, the mantis's arm ahead. q: tig's 15, flap, arm 0 folded 1 out, the tail's head out
+def many(I, q, t, blade=True):                                   # they are one: tiger, the crane's wings, the snake for a tail, the mantis's arm ahead. q: tig's 15, flap, arm 0 folded 1 out, the tail's head out
     fl, arm, sn = q[15:]; w0 = (8 * math.sin(t * .16)) * (1 - min(1, abs(fl))) + 62 * fl
     wing(I, 2, -20, -84 - w0 * .5, -122 - w0, 56, 6, seed=60); P_ = [(-44, -8), (-60, -6 + 2 * math.sin(t * .3)), (-70, -18), (-62 - 10 * sn, -32 + 2 * math.sin(t * .24)), (-60 - 16 * sn, -46 + 6 * sn)]; I.brush([(*p, z) for p, z in zip(P_, (13, 12, 11, 10, 9))], dry=1, split=0, seed=6); [I.line((u - 5, v + 1, 1), (u, v - 1, 3), (u + 5, v + 1, 1), dry=1) for u, v in P_[1:4]]
     h = I.sub(*P_[-1], .9); h.f = -h.f; h.n = -h.n; snake_head(h, .3 + .7 * sn)
     tig(I, q[:15], lambda I: wing(I, -8, -14, -112 - w0, -174 - w0 * .8, 64, 8, seed=90, w=7), False)
+    if not blade: return I
     A = [(16, -2), (30 + 4 * arm, 6 - 14 * arm), (44 + 24 * arm, -14 - 6 * arm), (34 + 48 * arm, 4 + 12 * arm)]; hook(I, *A, 10, 4); return I
 FULL = lambda q, *z: np.array([*q, *z], float)
 def kneels(f, n=5):                                 # its stance breaks: down on its knees, horn up

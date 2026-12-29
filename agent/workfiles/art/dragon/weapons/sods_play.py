@@ -1,23 +1,11 @@
 # sods_play.py: the plays of Two Clubs: Ground: light, held, heavy. every blow is numbers from his feet and his facing. used by sods.py
 from sods_look import *
 from element_ground import Ground
-from twister_arms import Beast, K, ORG, club, lay, mass
+from knuckle import Clubbed, K, ORG
 from twister_moves import film, enter
 from arena import Stage, Foe, wait, after
 import strip
-ORG.update(fore=0.)
-class Two(Beast):                                # fore: his far arm and its club lie before neck and head, the blow is the club's and not the jaws'
-    def __init__(s, *a): super().__init__(*a); s.over.append(lambda me: fore_(me) if me.m.get('fore', 0) > .5 and me.dir in ('left', 'right') else {})
-def fore_(me):
-    px = {}; r = me.p.root; h = (1., 1.1, 1.25)[me.level - 1]
-    for w, dx, dy, on in ((me.far_, 4, 3, True), (me.p.wrist, 0, 6, me.m['ca'] < 0)):
-        if not on: continue
-        D = {}; x0, y0 = r[0] + dx, r[1] + dy; e = lerp(x0, w[0], .56), min(y0, w[1]) - 1 - me.level      # the elbow stands up, the forearm comes down from it
-        lay(D, mass([(x0, y0, 2.8 * h), (lerp(x0, e[0], .45), lerp(y0, e[1], .5) + 1, 2.5 * h), (*e, 2.7 * h)], 'rwk', (-.05, -.9)))
-        for u in (.3, .55, .78): [D.__setitem__(q, 'k') for b in range(-3, 3) for q in [(fl(lerp(x0, e[0], u) + b * .5), fl(lerp(y0, e[1], u) + b))] if q in D]
-        lay(D, mass([(*e, 3. * h), (lerp(e[0], w[0], .4) + 1, lerp(e[1], w[1], .4), 3.3 * h), (*w, 2.2 * h)], 'rwk', (-.2, -.75))); club(D, me, w, -52); px.update(rim_(D, ((1, 0), (-1, 0), (0, -1), (0, 1))))
-    return px
-def set_up(L, x, y=88): c = Stage(); me = Two(c, x, y, L, 'a'); c.kit = k = Ground(L); k.c = c; c.each.append(k.tick); return c, me, k
+def set_up(L, x, y=88): c = Stage(); me = Clubbed(c, x, y, L); c.kit = k = Ground(L); k.c = c; c.each.append(k.tick); return c, me, k
 class Meadow:                                   # what stands about, the whirl in it, what goes round and whom it meets
     WAY = dict(tall=(1.7, .5, .17, 6), flower=(1.5, .7, .16, -5), rock=(1.5, .2, .14, 5), bush=(1.65, .4, .12, 9), fence=(1.8, .3, .1, -9), tree=(1.7, .5, .085, -14), sunflower=(1.75, .62, .11, -9))
     def __init__(s, c, k, me, L, *P): s.c, s.k, s.me, s.L, s.w, s.was = c, k, me, L, None, {}; s.T = [Prop(c, k, n, x, y, .7 if n in ('tree', 'fence') else 1.) for n, x, y in P]; c.each.append(s.meets)
@@ -53,7 +41,7 @@ class Meadow:                                   # what stands about, the whirl i
         [s.c.scripts.append(after(gap, q.back(n))) for q in s.T if q.state != 'stands']; yield from wait(gap - 6)
 BACK1 = dict(hip=(-4, 3), chest=(-8, 0), head=(-10, -1), ca=205, cr=26, fa=-18, fr=18, fold=.3, tail=.6, fn=(-2, 0)); THRU1 = dict(hip=(5, -1), chest=(12, 5), head=(12, 6), ca=346, cr=30, fa=-60, fr=14, fold=0., tail=-.8, grin=1, fn=(4, 0))
 BACK2 = dict(hip=(-4, 1), chest=(-7, 3), head=(-9, 2), fa=165, fr=27, ca=-20, cr=17, fold=.3, tail=-.6); THRU2 = dict(hip=(5, 0), chest=(10, 3), head=(1, -2), fa=-19, fr=38, fore=1., ca=200, cr=16, tail=.8, grin=1, fn=(5, 0))
-UP = dict(hip=(-4, 5), chest=(-8, -8), head=(-6, -11), ca=112, cr=28, fa=94, fr=30, fold=.7, tail=.6, fn=(3, 9), ff=(4, 10), grin=1); DOWN = dict(hip=(3, 0), chest=(10, 4), head=(1, -1), ca=-27, cr=36, fa=-19, fr=38, fore=1., fold=.1, tail=-.9, fn=(4, 0), ff=(5, 0), grin=1)
+UP = dict(hip=(-4, 5), chest=(-8, -8), head=(-6, -11), ca=140, cr=30, fa=66, fr=33, fold=.7, tail=.6, fn=(3, 9), ff=(4, 10), grin=1); DOWN = dict(hip=(3, 0), chest=(10, 4), head=(1, -1), ca=-27, cr=36, fa=-19, fr=38, fore=1., fold=.1, tail=-.9, fn=(4, 0), ff=(5, 0), grin=1)
 def comes(c, *F, n=30):                         # from past the edge, not there before
     for i, _ in enumerate(enter(c, *F, n=n)):
         if i == 0: [setattr(f, 'hidden', False) for f in F]

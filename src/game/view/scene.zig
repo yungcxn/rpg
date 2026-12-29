@@ -366,8 +366,10 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
         view_form_pirate_cutlass.lift(game, i, &sprite);
         view_form_pirate_captain.lift(game, i, &sprite);
         view_form_wolf.lift(game, i, &sprite);
+        view_form_zombie.lift(game, i, &sprite);
         sprite.x += view_mob.jolt(&game.mobs, i, game.tick);
         const by_px = tumbled.add(sorted, game, i, sprite, key) or
+            view_form_zombie.turned(sorted, game, i, sprite, key) or
             view_form_pirate_cutlass.squashed(sorted, game, i, sprite, key) or
             view_form_pirate_captain.bent(sorted, game, i, sprite, key);
         if (!by_px) sorted.add_keyed(sprite, key);

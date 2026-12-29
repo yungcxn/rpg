@@ -34,6 +34,19 @@ const Cut = struct {
 pub fn add(sorted: *Sorted, game: *const Game, i: usize, sprite: layout.Sprite, key: f32) bool {
     if (!game.runs.drill.awake) return false;
     const turn = game.runs.drill.tumble_of(i, game.tick) orelse return false;
+    return lay(sorted, game, i, sprite, key, turn);
+}
+
+/// in place of `sprite`, the foe turned over by `turn` of a whole one; false: he stands, or is too
+/// big for it
+pub fn lay(
+    sorted: *Sorted,
+    game: *const Game,
+    i: usize,
+    sprite: layout.Sprite,
+    key: f32,
+    turn: f32,
+) bool {
     const eighth: usize = @intFromFloat(@mod(@round(turn * 8), 8));
     const size: layout.Size = @bitCast(sprite.size);
     const fits = @max(size.w, size.h) <= cell_px / layout.tile_px and !size.second_page;

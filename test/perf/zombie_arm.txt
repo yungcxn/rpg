@@ -1,0 +1,40 @@
+# perf scene: the zombie's own arm at body and arm level 3, all of it by the pen: takes hold, climbs,
+# is dragged, thrown over him, beaten with twice, crawls home, by a big foe and two small ones
+pause
+tree bare
+fx impact off
+weather clear
+clock 12
+form zombie
+scariness 3
+level arm 3
+weapon arm
+tp 528 589
+hold right
+step 2
+release right
+spawn crab 530 589 0
+mob 0 recover 60000
+spawn ogre 532 590 0
+mob 1 recover 60000
+spawn crab 531 588 1
+mob 2 recover 60000
+step 30
+expect form=zombie
+perf open
+tap attack
+step 50
+tap attack
+step 50
+hold attack
+step 100
+release
+step 90
+tap heavy
+step 160
+tap attack
+step 40
+mob 0 down 10
+step 100
+perf close
+quit

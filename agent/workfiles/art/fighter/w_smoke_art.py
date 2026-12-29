@@ -37,13 +37,13 @@ def sole(w, bx, by, x, y, r, ramp='nbyW'):            # the foot that strikes, s
     if r > 4: w.p[m & (u < .2) & (np.abs((v * 1.6 + u) % .9 - .45) < .6 / r)] = R[0]
 def night(w, x, y, S):                               # the hollow under the hat: deeper than any smoke
     w.put(((w.X - x) / (4.3 * S)) ** 2 + ((w.Y - y) / (3.1 * S)) ** 2 < 1, 'n'); w.put(((w.X - x) / (3.9 * S)) ** 2 + ((w.Y - y + .5 * S) / (2.6 * S)) ** 2 < 1, 'k')
-def eyes(w, x, y, S, f=1, tone_='W', wide=1.0, shut=0):       # two slits that slant to the nose, in the dark under the hat; shut 0 to 1
-    n = max(2, round(1.9 * S * wide)); h = max(1.0, 1.0 * S * wide * (1 - shut))
-    for X, near_ in ((x - 1.55 * S * f, 0), (x + 1.85 * S * f, 1)):
+def eyes(w, x, y, S, f=1, tone_='W', wide=1.0, shut=0):       # two slits a hand apart, night between, that slant hard to the nose: no row, no teeth; shut 0 to 1
+    n = max(2, round(1.7 * S)); h = max(1.0, .85 * S * min(1.35, wide) * (1 - shut)); drop = max(1.0, 1.15 * S) if S > 1.15 else .75 * S
+    for X, near_ in ((x - 2.15 * S * f, 0), (x + 2.15 * S * f, 1)):
         for i in range(n):
-            u = i / max(1, n - 1); inner = 1 - u if near_ else u; hh = max(1, round(h * (1.25 - .55 * abs(u - .5) * 2)))
+            u = i / max(1, n - 1); inner = 1 - u if near_ else u; hh = max(1, round(h * (.55 + .75 * inner)))
             for j in range(hh):
-                px, py = round(X - n / 2 * f + i * f) - w.x0, round(y + inner * S * .75 - j) - w.y0
+                px, py = round(X - (n - 1) / 2 * f + i * f) - w.x0, round(y - .35 * S + inner * drop - j) - w.y0
                 if 0 <= px < w.w and 0 <= py < w.h: w.p[py, px] = NUM[tone_]
 def seam(w, F, age, S, dx=.6, dy=1.2): e = (F <= 0) & (w.at(F, w.X - dx * S, w.Y - dy * S) > 0) & (age < .25); w.p[e & (w.p > 0) & (w.p != Z['k'])] = Z['n']     # its shade on what lies behind it
 STRIKE = ('kick', 'axe', 'drop', 'stomp')
@@ -88,18 +88,19 @@ def wisps(a, lit, q, r=3, t=0, seed=1, look='sky', thin=0.0, end=None):   # torn
     while i < n: l = g.uniform(7, 15) * max(.7, r / 3); j = min(n - 1, int(i + l)); k = i / n; rr = r * g.uniform(.5, 1.0) * (1 - (thin + (end - thin) * k)); o = g.uniform(-1, 1) * r; B.append((P[i][0], P[i][1] + o, rr * .6, *((P[(i + j) // 2][0], P[(i + j) // 2][1] + o - r * .3)), rr, 0)); B.append((P[(i + j) // 2][0], P[(i + j) // 2][1] + o - r * .3, rr, P[j][0], P[j][1] + o * .5, rr * .2, 0)); i = j + round(g.uniform(1, 9) * (1 + thin * 2))
     S = max(.8, r / 3.5); F, Z_ = bones(w, B); F, Z_, age = drift(w, F, Z_, (6 * math.sin(t * .05), -r * 1.3), t, seed, 5 * S, .8, 7); tone(w, F, Z_, np.maximum(age, .3), S, t, seed, look, 0, .5, 1, min(1, (thin + end) / 2 * .8)); w.stamp(a, lit)
 TURN = dict(zip('kwnrugolspbiyeW', 'nnnbbbybWbbyyWW'))
-def husk(a, lit, px, x, y, f=1, k=0.0, t=0, seed=1, flow=(-14, -4), whole=0.0, look=None):      # he himself, px for px (a cell's px), as smoke. k 0 to 1: how far it has gone, from his feet and his back on; whole: the part of him from the hat down that is still skin and cloth
+def husk(a, lit, px, x, y, f=1, k=0.0, t=0, seed=1, flow=(-14, -4), whole=0.0, side=0):      # he himself, px for px (a cell's px), as smoke. k 0 to 1: how far it has gone, from his feet and his back on; whole: the part of him from the hat down that is still skin and cloth; side -1, 1: it tears from there, where he was struck
     w = Win(x - 34 + min(0, flow[0] * f), y - 48, x + 34 + max(0, flow[0] * f), y + 10); src = np.zeros((w.h, w.w), int); own = np.zeros((w.h, w.w), int); top = min(v for _, v in px)
     for (u, v), c in px.items():
         X, Y = round(x + u * f) - w.x0, round(y + v) - w.y0
         if 0 <= X < w.w and 0 <= Y < w.h: src[Y, X] = NUM[TURN.get(c, c)]; own[Y, X] = NUM[c]
-    wx, wy = swirl(w, 7, t, seed); n = noise(w.X / 6 + 5 - t * .1 * f, w.Y / 2.6 + 5, seed + 2); down = np.clip((w.Y - y - top) / -top, 0, 1)
+    in_ = src > 0; top_ = in_ & ~np.roll(in_, 1, 0) & ~(np.roll(np.roll(in_, 1, 0), 1, 1)); src[top_] = Z['W']; src[in_ & ~top_ & np.roll(top_, 1, 0) & (noise(w.X / 4, w.Y / 4, seed) > .35)] = Z['y']      # the light lies on its upper edge
+    wx, wy = swirl(w, 7, t, seed); n = noise(w.X / 6 + 5 - t * .1 * f, w.Y / 2.6 + 5, seed + 2); down = np.clip((w.Y - y - top) / -top, 0, 1); down = np.clip(.5 + (w.X - x) * side / 18, 0, 1) if side else down
     for i in range(11, -1, -1):                      # from the end of the wind to him, the later over the former
         q = i / 11; b = 1.5 * q * (.6 + k) + 2.2 * k * down; X, Y = np.round(w.X - flow[0] * f * q * (.35 + k) + wx * b * 2.4 - w.x0).astype(int), np.round(w.Y - flow[1] * q * (.35 + k) + wy * b * 2.4 - w.y0).astype(int); ok = (X >= 0) & (X < w.w) & (Y >= 0) & (Y < w.h); c = np.where(ok, src[np.clip(Y, 0, w.h - 1), np.clip(X, 0, w.w - 1)], 0)
         m = (c > 0) & (n > q * .95 + k * .75 * (.35 + down) - .1); m &= w.check | (q < .45 - .3 * k); w.p[m] = c[m] if i else c[m]
-        pale = (i > 2) + (i > 6) + (k > .2) + (k > .45)     # the further it has gone the paler
+        pale = (i > 3) + (i > 7) + (k > .55)     # the further it has gone the paler
         if pale: w.p[m & (c == NUM['n'])] = NUM['b' if pale < 2 else 'y']; w.p[m & (c == NUM['b'])] = NUM['y' if pale < 3 else 'W']
-    e = (own > 0) & (down < whole + .12 * (n - .5)); w.p[e] = own[e]; w.stamp(a, lit)
+    e = (own > 0) & (np.clip((w.Y - y - top) / -top, 0, 1) < whole + .12 * (n - .5)); w.p[e] = own[e]; w.stamp(a, lit)
 def home(a, lit, q, w0, w1, t=0, seed=1, look='sky', n=3, thin=.42):       # it runs home: n strands apart where they begin, one where they end, grass between them
     g = random.Random(seed); m = len(q) - 1
     for i in range(n): o = (i / (n - 1) - .5) * 2; ribbon(a, lit, [(x, y + o * w0 * (1 - j / m) ** 1.3 + 2.2 * math.sin(j * 1.9 + i * 2.3 + t * .18) * (1 - j / m)) for j, (x, y) in enumerate(q)][i % 2:], w0 * g.uniform(.34, .55), w1, t + i * 5, seed + i, look, (thin * g.uniform(.6, 1.2), 0), (-9, -5))

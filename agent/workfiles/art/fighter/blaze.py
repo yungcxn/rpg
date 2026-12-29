@@ -93,13 +93,14 @@ class Sky(stage.Scene):                              # the canvas: figures as ev
         for z, _, q, x, y, lift, _ in figs: s._draw(p, q, x, y - lift) if z < 1000 else None
         bare = nums(im); im, p = through(im, c.front); s.above_ = nums(im) != bare
         for z, _, q, x, y, lift, _ in figs: s._draw(p, q, x, y - lift) if z >= 1000 else None      # who is black in the light stands before it
+        if c.out > 0: c.dark = max(c.dark, 1.5)
         if c.dark > .02:
-            d = np.full((s.h, s.w), c.dark)
-            for x, y, r in c.lamps(): d = np.minimum(d, c.dark * np.clip((np.hypot(XX - x, (YY - y) * 1.25) - r * .55) / (r * .7), 0, 1))
+            d = np.full((s.h, s.w), 2.0 if c.out > 0 else c.dark)
+            for x, y, r in c.lamps() if c.out <= 0 else (): d = np.minimum(d, c.dark * np.clip((np.hypot(XX - x, (YY - y) * 1.25) - r * .55) / (r * .7), 0, 1))
             a = nums(im); th = np.tile(BAYER, (s.h // 4 + 1, s.w // 4 + 1))[:s.h, :s.w]
             for k in (0, 1): m = (d - k > th) & ~c.lit; a[m] = DIM[a[m]]
             im = Image.fromarray(PAL[a])
-        FACTS.setdefault('mass', []).append(s.mass)
+        c.out -= 1; FACTS.setdefault('mass', []).append(s.mass)
         s._truth(c)
         s.frames.append(im); s.now = None
     def _truth(s, c):                                # what is drawn hits: a calm foe inside an effect, a blow on him by nobody, a foe that leaps in one frame
@@ -114,7 +115,7 @@ class Sky(stage.Scene):                              # the canvas: figures as ev
             if d > 16: FACTS.setdefault('lone', []).append((t, d))
         s.hurt_ = m.flash > 0 if m else 0
 class Air(scene.Stage):
-    def __init__(s, seed=5): super().__init__(W, H, seed=seed); s.sc = Sky(W, H, seed=seed); s.sc.c = s; s.back, s.front, s.dark, s.want, s.lamp, s.lit = [], [], 0, 0, {}, np.zeros((H, W), bool); s.each.append(s._hour)
+    def __init__(s, seed=5): super().__init__(W, H, seed=seed); s.sc = Sky(W, H, seed=seed); s.sc.c = s; s.back, s.front, s.dark, s.want, s.lamp, s.lit, s.out = [], [], 0, 0, {}, np.zeros((H, W), bool), 0; s.each.append(s._hour)
     def _hour(s, sc, t): s.dark += (s.want - s.dark) * (.09 if s.want > s.dark else .16)
     def lamps(s): return [q() if callable(q) else q for q in s.lamp.values()]
     def lay(s, g, n=None, back=False, on=None):      # g(a, k) for n frames, k from 0
@@ -127,7 +128,10 @@ class Air(scene.Stage):
     def mass(s, m, ramp, vol=False, back=False, extra=lambda: (), **k):     # a Mass that lives on the stage
         def d(a, t): m.step(); F = m.field(extra()); (volume if vol else paint)(a, F, ramp, s.lit, **k)
         (s.back if back else s.front).append(d); return m
-    def white(s, n=3, stop=4): s.flash = max(s.flash, n); s.stop = max(s.stop, stop)
+    def white(s, n=3, stop=4):                       # the black and white picture is The One Blow's alone; the others' peak puts the field out for as long, what burns keeps its colours
+        s.stop = max(s.stop, stop)
+        if ONE['name'].startswith('w_') and not ONE['name'].startswith('w_blow'): s.out = max(s.out, n)
+        else: s.flash = max(s.flash, n)
     def shake(s, n=6): s.jolt = max(s.jolt, n)
     def mark(s, x, y, r, tones='nwg', squash_=2.6, seed=None):       # what stays on the ground: burnt, wet, frozen
         k = random.randrange(99) if seed is None else seed; px = {}
@@ -144,11 +148,19 @@ class Air(scene.Stage):
             for q in range(-round(h) - 1, round(h) + 1): px[x, m + q] = tone(0) if abs(q) < h - 1 and soft(x, q * 2, seed + 3) > .3 else tone(1) if abs(q) < h else tone(2)
             if h > w * .7 and x % 3 != 1: px[x, m - round(h) - 2] = 'l' if x % 2 else 'g'
         s.lies.append((Cell(px, True), 0, round(y)))
-    def ringout(s, x, y, r=60, n=9, tone='W'):       # the grass lies down in a ring that runs out
+    def ringout(s, x, y, r=60, n=9, tone='W'):       # the ground jumps in a ring that runs out: blades and crumbs thrown up, unequal, no line
+        q = [(math.tau * (i + .8 * hash_(i, 1, 7)) / m, hash_(i, 2, 7), hash_(i, 3, 7)) for m in [round(9 + r / 4)] for i in range(m)]
         def g(a, k):
-            R = r * (1 - (1 - (k + 1) / n) ** 2); d = np.hypot(XX - x, (YY - y) * 2.4); m = (np.abs(d - R) < 2.6 * (1 - k / n) + .8) & (noise(np.arctan2(YY - y, XX - x) * 6, np.full_like(d, k * .4), 4) > .3 + .35 * k / n) & ((a == NUM['l']) | (a == NUM['g'])); a[m] = NUM[tone]
+            u = (k + 1) / n; R = r * (1 - (1 - u) ** 2)
+            for A, h, w in q:
+                if w < u * .75 - .1: continue
+                d = R * (.86 + .24 * h); X, Y = round(x + math.cos(A) * d), round(y + math.sin(A) * d / 2.4); up = round((2 + 5 * h) * math.sin(min(1, .25 + u * .8) * math.pi)); lean = 1 if math.cos(A) > 0 else -1
+                for j in range(up + 1):
+                    for i_, c_ in ((0, 'g' if j < up else tone if h > .6 else 'g'), (lean, 'g' if j < up - 1 else '')):
+                        P_, Q_ = X + i_ + lean * (j // 3), Y - j
+                        if c_ and 0 <= P_ < W and 0 <= Q_ < H and a[Q_, P_] in (NUM['l'], NUM['g']): a[Q_, P_] = NUM[c_]
         s.lay(g, n, back=True)
-    def turf(s, x, y, n=8, power=2.6, way=0): s.burst('stone', x, y, 2, n, power, way, 200, lift=2.8, shape='chip', rest=60, streak=0, life=60); s.burst('grass', x, y, 2, n, power, way, 220, lift=2.4, life=34) if 'grass' in RAMP else None
+    def turf(s, x, y, n=8, power=2.6, way=0): s.burst('stone', x, y, 2, n, power, way, 200, lift=2.8, shape='chip', rest=30, streak=0, life=60); s.burst('grass', x, y, 2, n, power, way, 220, lift=2.4, life=34) if 'grass' in RAMP else None
     def drawn_in(s, at, r=34, n=2, tone='yW', near=9):              # streaks that run into a point, bent, never closed to a ring
         for _ in range(n):
             th = random.uniform(0, math.tau); L = random.uniform(.7, 1) * r; seed = random.uniform(.5, 1.1) * random.choice((-1, 1))
@@ -228,10 +240,11 @@ def truth_facts(least=4):
     if w := FACTS.get('lone'): out += ['he is struck and no foe is near: ' + ', '.join(f'{t} ({d:.0f} px)' for t, d in w)]
     if w := FACTS.get('leap'): out += ['a foe leaps in one frame: ' + ', '.join(f'{n} {t} ({d:.0f} px)' for n, t, d in w)]
     return ''.join(f'\n    {o}' for o in out)
+ONE = dict(name='')                                  # whose clip is built
 def one(job):
-    import importlib; name, n = job; m = importlib.import_module(name); keys.LOG.clear(); FACTS.clear(); fr = keys.under(m.SCENES[n](), {c: tuple(int(v) for v in PAL[NUM[c]]) for c in 'knbsrW'}); o = Image.new('RGB', (W * len(fr), H + keys.H)); [o.paste(f, (i * W, 0)) for i, f in enumerate(fr)]
+    import importlib; name, n = job; ONE['name'] = name; m = importlib.import_module(name); keys.LOG.clear(); FACTS.clear(); fr = keys.under(m.SCENES[n](), {c: tuple(int(v) for v in PAL[NUM[c]]) for c in 'knbsrW'}); o = Image.new('RGB', (W * len(fr), H + keys.H)); [o.paste(f, (i * W, 0)) for i, f in enumerate(fr)]
     o.quantize(colors=32, dither=0).save(f'{out(name)}/{n}.png'); return f'{name} {n} {len(fr)} frames{scene.facts()}{truth_facts()}{size_facts()}'
-def still_(job): import importlib; name, n = job; keys.LOG.clear(); fn, f = importlib.import_module(name).SHAPES[n]; return fn()[f]
+def still_(job): import importlib; name, n = job; ONE['name'] = name; keys.LOG.clear(); fn, f = importlib.import_module(name).SHAPES[n]; return fn()[f]
 def shapes(name):                                    # SHAPES = {'look_1': (scene, frame), .., 'a_birth', 'a_peak', 'a_end', ..}: one picture each, numbered, 2x, and all at 1x; the key goes to shapes.txt
     import importlib; q = list(importlib.import_module(name).SHAPES)
     with ProcessPoolExecutor(6) as ex: ims = list(ex.map(still_, [(name, n) for n in q]))

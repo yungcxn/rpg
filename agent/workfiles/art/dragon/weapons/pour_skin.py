@@ -35,7 +35,7 @@ def cooled(me, p, t):                                # one px of the cloak: how 
     crust = float(nz(np.array(x * .3 + 40), np.array(y * .22 - t * .05))) > .76 - .03 * L; z = n * .8 - .1 * min(1, 3 * a) + .22 * p.v * (p.d < 6) - .03 * L + .2 - .1 * hot
     if p.d < 1: return 'p'
     if crust and p.d > 2: return 'k'
-    return 'n' if z > .62 else 'p' if z > .54 else 'b' if z > .4 else 'y' if z > .24 else 'W'
+    return 'n' if z > .62 else 'p' if z > .54 else 'b' if z > .4 else 'y' if z > .17 else 'W'
 def worn(me, L):
     def cloth(p, q):
         c = cooled(me, p, me.c.t)

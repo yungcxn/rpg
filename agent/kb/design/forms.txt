@@ -499,24 +499,22 @@ design forms: the user's decisions on the forms (morphs)
 - his fire is blue (the user 2026-12-27, "by any means"): flames, magma, embers, particles, light:
   whatever burned red or orange on him or his weapons burns blue. Recoloured as the weapons are
   fitted to the new body, right after it is picked; plays, timing, reach and rules stay as they are.
-- the dragon's weapons (the user, four pages to 2026-12-27; what is still to be mended:
-  plans/form-dragon.txt). Nothing of any of them seeks a foe or turns him by itself, but for the
-  storm's small clouds. Clips: picks/dragon-<name>-*, the older ones picks/dragon-done-*:
+- the dragon's weapons (the user, five pages to 2026-12-29; what is still to be mended:
+  plans/form-dragon.txt part 6). Nothing of any of them seeks a foe or turns him by itself, but for
+  the storm's small clouds. Clips: picks/dragon-<name>-*, the older ones picks/dragon-done-*:
   - himself: the seams: in, back and as the change of weapon (the shake).
-  - dust: The Mill with Low Tide round his feet, its rules as shown; at rest and walking one clod of
-    turf hangs beside him, no wisps (Clods Only). Whoever the dust touched wears it (the stack
-    dusted).
   - flame with a head (head): One Long Flame; it comes out of his mouth, never through his head.
   - black fire (black): worn by whom it touched, set off by the heavy as black bursts; on him The
     Ridge, mixed with His Shadow (ridge, shadow).
   - ash whirlwind: The Ruff, its wind black ash (stack: dusted).
   - thunder whirlwind (thunder): The Ribs, storm grey, the view goes dark.
-  - ground whirlwind (ground): Two Clubs, The Whole Lawn.
+  - ground whirlwind (ground): Two Clubs, The Whole Lawn; the land itself stays as it is, nothing is
+    sucked out of it (2026-12-29): the whirl only shows the ground it stands on, and may take along
+    what can be moved (pots, rocks, what lies loose).
   - tail (tail): It Does Not Stop; its heavy the leap and the turning fall with The Ground Rolls
     (rolls), one swell only at every level, no second one; the light blows roll the ground too, in
     small swells. Every ground of the game says how it rolls, checked at compile time: a new ground
     texture without its roll does not build.
-  - melt behind his teeth (kick): The Kick.
   - melt wings (runs-out): He Runs Out; every tick under the ground costs stamina, at empty he is
     thrown out of it; he can be struck while he sinks, not while he is down (Q&A 2026-12-27).
   - storm: Rubbed with The Stag's antlers, a few ends smoulder (Still Burning). The light never uses
@@ -529,7 +527,20 @@ design forms: the user's decisions on the forms (morphs)
   - leap (leap, star): The Falling Star with The Bite You See as its light.
   - flight: Only My Shadow with the wings of Loose Quills; embers and wind about him, no fire in the
     blows. Only while held, costs stamina, letting go drops him.
-  - cut whole (2026-12-27): the mane.
+  - cut whole: the mane (2026-12-27), the kick and the dust (2026-12-29).
+  - eyes and cape go with the weapon (2026-12-29), the body under them stays: black fire red eyes
+    and a cape with black in it; thunder its blue coat as the cape itself, the clouds over it; runs
+    out eyes in the blue of the melt; frost the red of the cape blue, blue eyes; ash the red brown
+    (a proposal); storm eyes and cape in its own colours; flight a cape like feathers, or another
+    idea.
+  - fire, waves of fire and clouds have outlines, as all else in the game (2026-12-29).
+- the fighter's weapons (the user 2026-12-29; point by point: plans/form-fighter.txt): fourteen,
+  each a way of fighting. The Held Ball at the hip; Cracked Air, the pane; Long Sleeves, a mix of
+  The Very End and On Four Cloths, never above the foes; Fire and Frost, turned round, carries light
+  foes only; The Tied Arm, a turn looser; The Kept Stone, worn; The Hundred, hand to hand; The
+  Smoke, the light of Left Standing with the heavy of Only Smoke; The Ink Beasts out of the blots;
+  The Shout, gathered; The One Blow, stand still, with the whole weather; Three Steps, the figure.
+  Two new ones: the ball in the palm as black fire, and What I Took as blood.
 - bodies picked (the user 2026-12-23; pictures workfiles/art/picks/<morph>-body-*, sources
   workfiles/art/<morph>/bodies/): skeleton horse the flayed (open again
   since 2026-12-25); alien all four: the skirt, the shell, the pale grey, the deep with fins;

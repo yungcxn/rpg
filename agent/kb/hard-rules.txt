@@ -25,4 +25,9 @@ cost more than they give (the user 2026-11-28); unpicked ideas go to kb/decided-
   finish that ... so no reshade!"): no 32 palette, no modes, no reshade.
   Again 2026-12-12: "no colors outside of original palette from me allowed EVER!": every px,
   tool output and ramp is one of the 16 colors; previews too, no blends (px film, pair).
+- every attack that picks up, throws, rolls, breaks or shows the ground's own texture (the user
+  2026-12-29, "as a hard rule", for all attacks, old and new, of weapons, forms and mobs): what it
+  shows for a ground comes from a table over the enum of the grounds (art/land/grounds.zig Ground,
+  world/ground.zig Surface) without else or default, so a new ground without its picture for every
+  such attack is a compile error.
 - never run stress tests or big loads unless the user asks (README gates).

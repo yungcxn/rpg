@@ -93,3 +93,100 @@ test "his crows fly on while he blinks after a blow" {
     const crows = 5;
     try t.expect(seen[1] >= crows and seen[1] < seen[0]);
 }
+
+test "his arm: all he does with it at the last level stays within the room there is" {
+    const arm_drawn = @import("zombie/arm_drawn.zig");
+    const test_util = @import("../../system/test_util.zig");
+    const input_control = @import("../../input/control.zig");
+    const stored = @import("../../art/base/stored.zig");
+    const cull = @import("engine:cull.zig");
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, 20);
+    game.mobs.hp[0] = 5000;
+    game.player.form = .zombie;
+    game.player.scariness = 3;
+    game.skilltree.set_blade_level(.arm, 3);
+    game.player.zombie.held.set = .arm;
+    var most = [2]usize{ 0, 0 };
+    var room: Sorted.Buffers(2 * arm_drawn.max_sprites, 2 * arm_drawn.max_ground) = .{};
+    const Part = struct { key: ?input_control.Action, ticks: usize };
+    for ([_]Part{
+        .{ .key = null, .ticks = 100 }, .{ .key = .attack, .ticks = 1 },
+        .{ .key = null, .ticks = 50 },  .{ .key = .attack, .ticks = 100 },
+        .{ .key = null, .ticks = 100 }, .{ .key = .heavy, .ticks = 1 },
+        .{ .key = null, .ticks = 200 }, .{ .key = .attack, .ticks = 1 },
+        .{ .key = null, .ticks = 40 },  .{ .key = .heavy, .ticks = 1 },
+        .{ .key = null, .ticks = 160 },
+    }) |part| for (0..part.ticks) |_| {
+        game.vitals.health = 200;
+        game.step(if (part.key) |key| input_control.Actions.initOne(key) else .empty);
+        var sorted = room.sorted();
+        const figure = player_look.sprite(&game.player);
+        const feet = stored.stand(figure);
+        arm_drawn.add_marks(&sorted, &game.runs.arm);
+        arm_drawn.add(&sorted, &game.player, feet, 0);
+        arm_drawn.add_arm(&sorted, .{
+            .player = &game.player,
+            .run = &game.runs.arm,
+            .feet = feet,
+            .key = cull.bottom(figure),
+            .cam = .{ feet[0] - 160, feet[1] - 90 },
+            .tick = game.tick,
+        });
+        most = .{ @max(most[0], sorted.n), @max(most[1], sorted.n_ground) };
+    };
+    errdefer std.debug.print("M arm: {d} sprites, {d} on the ground\n", .{ most[0], most[1] });
+    try t.expect(most[0] > 150 and most[0] * 5 / 4 <= arm_drawn.max_sprites);
+    try t.expect(most[1] > 2 and most[1] <= arm_drawn.max_ground);
+}
+
+test "his irons: thrown, dragged, turned with and slammed they stay within the room there is" {
+    const irons_drawn = @import("zombie/irons_drawn.zig");
+    const test_util = @import("../../system/test_util.zig");
+    const input_control = @import("../../input/control.zig");
+    const stored = @import("../../art/base/stored.zig");
+    const cull = @import("engine:cull.zig");
+    var most = [2]usize{ 0, 0 };
+    for ([_]u2{ 1, 2, 3 }) |level| {
+        var game = Game.init_plain();
+        _ = test_util.mob_target(&game, 30);
+        game.mobs.hp[0] = 5000;
+        game.player.form = .zombie;
+        game.player.scariness = level;
+        game.skilltree.set_blade_level(.irons, level);
+        game.player.zombie.held.set = .irons;
+        var room: Sorted.Buffers(2 * irons_drawn.max_sprites, 2 * irons_drawn.max_ground) = .{};
+        const Part = struct { key: ?input_control.Action, ticks: usize };
+        for ([_]Part{
+            .{ .key = null, .ticks = 20 },  .{ .key = .attack, .ticks = 1 },
+            .{ .key = null, .ticks = 40 },  .{ .key = .attack, .ticks = 1 },
+            .{ .key = null, .ticks = 40 },  .{ .key = .attack, .ticks = 90 },
+            .{ .key = null, .ticks = 100 }, .{ .key = .heavy, .ticks = 120 },
+            .{ .key = null, .ticks = 100 }, .{ .key = .heavy, .ticks = 1 },
+            .{ .key = null, .ticks = 100 },
+        }) |part| for (0..part.ticks) |_| {
+            game.vitals.health = 200;
+            game.step(if (part.key) |key| input_control.Actions.initOne(key) else .empty);
+            var sorted = room.sorted();
+            const figure = player_look.sprite(&game.player);
+            const feet = stored.stand(figure);
+            const cam = [2]f32{ feet[0] - 160, feet[1] - 90 };
+            const seen: irons_drawn.Seen = .{
+                .player = &game.player,
+                .run = &game.runs.irons,
+                .feet = feet,
+                .key = cull.bottom(figure),
+                .cam = cam,
+                .tick = game.tick,
+            };
+            irons_drawn.add_marks(&sorted, &game.runs.irons);
+            irons_drawn.add_furrow(&sorted, &game.runs.irons, cam);
+            irons_drawn.add_irons(&sorted, seen);
+            irons_drawn.add_cuffs(&sorted, seen);
+            most = .{ @max(most[0], sorted.n), @max(most[1], sorted.n_ground) };
+        };
+    }
+    errdefer std.debug.print("M irons: {d} sprites, {d} on the ground\n", .{ most[0], most[1] });
+    try t.expect(most[0] > 100 and most[0] * 5 / 4 <= irons_drawn.max_sprites);
+    try t.expect(most[1] > 0 and most[1] <= irons_drawn.max_ground);
+}

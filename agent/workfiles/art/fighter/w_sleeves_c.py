@@ -83,11 +83,11 @@ def c_fight():
     c, me, R = start(3, 100, .09); A, B, A2, B2 = R; MA, MB = Mouth(c, me, A, 2), Mouth(c, me, B, 1); OA, OB = Mouth(c, me, A, 5, True), Mouth(c, me, B, 7, True); f1, f2, f3, f4, f5 = [crab(c, x, GY + y) for x, y in ((14, 0), (214, 0), (252, 2), (-30, 2), (-50, -2))]; G = Horned(c, 250, GY + 2, True)
     f1.way, f1.speed = (30, GY), .8; f2.way, f2.speed = (174, GY), .8; bigs = dict(on=False)
     def go():
-        keys.say('one from each side'); yield from dance(me, 6, .12); keys.stick(-1); keys.tap('light'); keys.say('light: in at the left'); s1 = yield from take(c, me, MB, f1, -1, (A, A2, B2)); f3.way, f3.speed = (me.x + 16, GY), 1.75
-        keys.stick(1); keys.tap('light'); keys.say('and at the right'); s2 = yield from take(c, me, MA, f2, 1, (B, A2, B2)); keys.stick(); [home(r) for r in (B, A2, B2)]; free(me); keys.say('two inside: he is slow'); f3.speed = 1.5; pass_on(c, s2, A, A2, 9, 5.5); yield from dance(me, 13, .04)
+        keys.say('one from each side'); yield from dance(me, 6, .12); keys.stick(-1); keys.tap('light'); keys.say('light: in at the left'); s1 = yield from take(c, me, MB, f1, -1, (A, A2, B2)); f3.way, f3.speed = (me.x + 27, GY), 2.5
+        keys.stick(1); keys.tap('light'); keys.say('and at the right'); s2 = yield from take(c, me, MA, f2, 1, (B, A2, B2)); keys.stick(); [home(r) for r in (B, A2, B2)]; free(me); keys.say('two inside: he is slow'); f3.speed = abs(f3.x - me.x - 27) / 13; pass_on(c, s2, A, A2, 9, 5.5); yield from dance(me, 13, .04)
         f3.x = max(min(f3.x, me.x + 30), me.x + 24); f3.way = None; turn_to(me, 1); f3.dir = 'left'; f3.sq = .8; yield from me.keep(3, P['guard'].but(lean=-.2)); f3.sq = 1; f3.lift, f3.vu = .1, 1.3; x3 = f3.x
         for k in range(5): f3.x = lerp(x3, me.x + 13, (k + 1) / 5); yield
-        crack(c, me.x + 6, GY - 8, 7, 0, 5); c.stop = 3; c.shake(5); me.flare = .9; me.gust = (-2.2, .5); yield from me.play(Key(P['hurt'], 5, -15, 'out')); f3.vx = .9; c.dust(me.x, GY, 6, -1); yield from me.play(Key(P['hurt'], 3)); me.flare = 0; f3.way, f3.speed = (152, GY), 2.3; yield from me.slip(-26, 6); f3.stunned = 0; keys.stick(1); G.x = 208; G.way, G.speed = (186, GY + 2), 1.6; keys.tap('heavy'); keys.say('heavy: one out at the other'); [q.kept.clear() for q in (A, A2)]
+        crack(c, me.x + 6, GY - 8, 7, 0, 5); c.stop = 3; c.shake(5); me.flare = .9; me.gust = (-2.2, .5); yield from me.play(Key(P['hurt'], 5, -15, 'out')); f3.vx = .9; c.dust(me.x, GY, 6, -1); yield from me.play(Key(P['hurt'], 3)); me.flare = 0; f3.way, f3.speed = (152, GY), 2.3; yield from me.slip(-26, 6); f3.stunned = 0; keys.stick(1); G.x = 226; G.way, G.speed = (186, GY + 2), 2.4; keys.tap('heavy'); keys.say('heavy: one out at the other'); [q.kept.clear() for q in (A, A2)]
         yield from spit(c, me, OA, 1, (B, A2, B2)); f3.way = None; f3.dir = 'left'; give(c, OA, f2, 1, 5.0, .6); f2.hidden = False; hit_ = [0]
         for i in range(17):
             if not f3.hidden and f2.x > f3.x - 12: crack(c, f3.x + 3, GY - 9, 8, 0, 5); f3.wreck(1.8, 12, 1); c.shake(4); f2.vx = 5
@@ -109,7 +109,7 @@ def c_fight():
             k = D['k']; dx = -stage_out(k); st_ = -round(5 * ease(clip(k / 3)) * (1 - ease(clip((k - 10) / 7)))); swallow(a, c.lit, F_, 111 + dx + st_, GY + 3 - (1 if 0 <= k < 3 else 0), i, m, 84)
         D['o'] = 0.0; D['k'] = -14; G.hidden = True; MA.food.append(head_in); c.front.append(thrust); yield from me.play(Key(pose, 10)); keys.say('and comes out behind it'); yield from me.keep(6); c.stop = 4; c.shake(7); me.flare = .4; me.gust = (-1, .4); spray(c, 106, 56, 8, 4, 3.0, 0, 2.0); c.marks.append((108, 8, 56, 20, 160, 2.4)); yield from me.keep(12); yield from me.keep(5)
         MA.food.clear(); MA.shut(5); G.hidden = False; G.x = 105; G.dir = 'left'; G.vx = -.8; me.flare = 0; yield from me.keep(3); G.vx = 0; G.sq = .82; yield from me.keep(2); G.sq = .92; G.dir = 'right'; yield from me.keep(2); G.sq = 1; c.front.remove(thrust); B.silk = 0; B.bar, B.over, B.roll = True, False, (.36, .7); G.way, G.speed = (190, GY + 4), 4.0; G.stunned = 0
-        for q, x, y in ((f4, 6, 4), (f5, -34, -4)): q.x, q.y = x, GY + y; q.way, q.speed = (24, GY + y), .9
+        for q, x, y in ((f4, -14, 4), (f5, -44, -4)): q.x, q.y = x, GY + y; q.way, q.speed = (24, GY + y), 1.5
         keys.stick(); [home(r) for r in R]; free(me); keys.say('it turns to see who did it'); g = dance(me, 60, .16)
         for i in range(17): me.x = lerp(40, 80, ease((i + 1) / 17)); next(g); yield
         G.way = None; G.dir = 'left'; me.dir = 'right'; me.spin = 0; aside(me, 1, (A2, B2)); keys.press('heavy', 3); keys.say('heavy held: both sleeves open'); c.want = .5; both = P['wide'].but(near=(-8, -18), far=(10, -8), sink=0)

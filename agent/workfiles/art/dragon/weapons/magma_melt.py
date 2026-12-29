@@ -63,8 +63,9 @@ def air(P, X, Y, D, H, t, seed=0, flow=(1, 0), near=9, thick=0):   # what flies,
     on = D > 0; U, V = ways(P, X, Y, 1., flow); d, q = depth(on, 1, near); L = streaks(X, Y, U, V, t, seed, 7, .5); f = .8 * np.minimum(q, d / 2.2) + .16 + (.5 + .6 * thick) * (L - .5) - 1.25 * (1 - H); g = np.where(f > .5, 's', np.where(f > .22, 'o', 'r')); low = on & ~shift(on, 0, -1); g = np.where(low & (d < 1.5), np.where(f > .6, 'o', np.where(most(d, 5) > 2.2, 'w', 'r')), g); return np.where(on, g, ' ')
 def cells(g, X, Y): x0, y0 = int(X[0, 0]), int(Y[0, 0]); yy, xx = np.nonzero(g != ' '); return {(x + x0, y + y0): g[y, x] for y, x in zip(yy.tolist(), xx.tolist())}
 _TUFT = {}
+_BLADE = ['g']
 def tufts(sc):
-    if id(sc.ground) not in _TUFT: _TUFT.clear(); im = sc.ground.convert('RGB'); p = im.load(); _TUFT[id(sc.ground)] = {(x, y) for x in range(im.width) for y in range(im.height) if p[x, y] == RGB['g']}
+    if id(sc.ground) not in _TUFT: _TUFT.clear(); im = sc.ground.convert('RGB'); p = im.load(); lawn = max(im.getcolors(), key=lambda q: q[0])[1]; _BLADE[0] = 'n' if lawn == RGB['g'] else 'g'; _TUFT[id(sc.ground)] = {(x, y) for x in range(im.width) for y in range(im.height) if p[x, y] == RGB[_BLADE[0]]}      # by night the lawn has the colour the blades have by day
     return _TUFT[id(sc.ground)]
 def lamps(c): L = c.__dict__.setdefault('lamps', []); L[:] = [q for q in L if c.t - q[0] < 2]; return L
 def glow(sc, x, y, r, k=1., seed=0, c=None):        # the grass beside it answers: blades gold, then orange; on the bare lawn a few torn dashes close by; c: he and the foes are lit by it too
@@ -72,8 +73,8 @@ def glow(sc, x, y, r, k=1., seed=0, c=None):        # the grass beside it answer
     for a in range(fl(x - r), fl(x + r) + 1):
         for b in range(fl(y - r * .55), fl(y + r * .55) + 1):
             d = math.hypot(a - x, (b - y) * 1.9) / max(1, r) + .4 * noise2(a // 2, b, seed)
-            if (a, b) in T: px[a, b] = 's' if d < .85 else 'o' if d < 1.1 else 'g'
-            elif d < .95 and noise2(a // 3, b, seed + 4) > .84: px[a, b] = 's' if d < .7 else 'g'
+            if (a, b) in T: px[a, b] = 's' if d < .85 else 'o' if d < 1.1 else _BLADE[0]
+            elif d < .95 and noise2(a // 3, b, seed + 4) > .84: px[a, b] = 's' if d < .7 else _BLADE[0]
     px and sc.flat(Cell(px), 0, 0)
 LIT = dict(k='w', w='r', r='o', u='o', n='r', b='o', y='s', o='s', j='o', g='o')
 def rimmed(px, f, x, y, c, two=1.):                 # px of a body at x, y (f its way): the inner edge toward the melt takes its light

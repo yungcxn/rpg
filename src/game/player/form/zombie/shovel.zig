@@ -48,8 +48,12 @@ pub fn whirling(player: *const Player) bool {
 
 /// the way he looks in the picture shown: as he turns he looks after the blade
 pub fn looks(player: *const Player) form_pack.Facing {
-    if (!whirling(player)) return player_form_zombie.facing(player);
-    return switch (place(player)) {
+    return if (whirling(player)) looks_at(place(player)) else player_form_zombie.facing(player);
+}
+
+/// a place round him, 36 to a round from his right on, clockwise: how he looks after it
+pub fn looks_at(at: u8) form_pack.Facing {
+    return switch (at) {
         0...4, 32...35 => .right,
         5...13 => .down,
         14...22 => .right,
@@ -59,11 +63,11 @@ pub fn looks(player: *const Player) form_pack.Facing {
 
 /// that picture is of him looking left
 pub fn looks_left(player: *const Player) bool {
-    if (!whirling(player)) return player.dir == .left;
-    return switch (place(player)) {
-        14...22 => true,
-        else => false,
-    };
+    return if (whirling(player)) is_left(place(player)) else player.dir == .left;
+}
+
+pub fn is_left(at: u8) bool {
+    return at >= 14 and at <= 22;
 }
 
 fn place(player: *const Player) u8 {

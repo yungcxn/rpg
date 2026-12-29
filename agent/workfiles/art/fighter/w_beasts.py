@@ -44,32 +44,6 @@ def splat(a, lit, x, y, r=12, seed=1, way=0, wide=70, n=9):       # ink thrown o
     g = random.Random(seed); Q = []
     for i in range(n): A = way + (i / (n - 1) - .5) * 2 * wide + g.uniform(-8, 8); L = r * g.uniform(.55, 1.35); c, s = math.cos(math.radians(A)), math.sin(math.radians(A)); Q.append((x + c * L, y + s * L, g.uniform(1.2, 1.4 + r / 7), A)); Q.append((x + c * L * 1.5, y + s * L * 1.45, g.uniform(.8, 1.4), A)) if i % 2 else None
     drops(a, lit, Q)
-S1 = [(50, 67, 1.4), (60, 78, 3), (80, 85, 5), (97, 82, 6.8), (101, 68, 7), (92, 55, 7), (95, 42, 6.6), (110, 41, 6.2), (121, 53, 5.8)]      # the way of the thin snake: off his forearm, along the grass, up in an S
-def look_1():                                        # thin and dry: the ink of his forearm has run out over the grass, stands up in an S and strikes from above
-    def fn(c, me):
-        me.p = P['cross'].but(lean=.4, sink=0); me.gust = (.3, .4); foe(c, 139, GY - 1, sq=.95, turn=6)
-        def back(a, t): blot(a, 148, 85, 5, 4); shadow(a, 92, 87, 18, 3)
-        def g(a, t): x, y = me.hand(0); I = Ink(); dx = x - 6 - 50; thin_snake(I.pen(0, 0), [(u + dx * (1 - i / 8), v, w) for i, (u, v, w) in enumerate(S1)], 24, .75, 1.25, .12); I.rim(); I.stamp(a, c.lit); splat(a, c.lit, 146, 62, 9, 3, -30, 60, 5)
-        on(c, back, True); on(c, g)
-    return still(1, 66, fn)
-def look_2():                                        # black to the shoulder: the arm goes on as a mantis's and shuts on a crab, thorns on its inner side
-    def fn(c, me):
-        me.p = P['cross'].but(near=(9, -14), lean=.25, sink=0); me.gust = (.3, .9); me.flare = .4; foe(c, 129, GY, lift=23, turn=-24)
-        def back(a, t): blot(a, 138, 86, 9, 3); shadow(a, 110, 84, 26, 3)
-        def g(a, t): x, y = me.hand(0); I = Ink(); grasp(I.pen(0, 0), (x - 9, y + 1), (x + 9, y - 4), (x + 57, y - 45), .72, 14); drops(I.p * 0, c.lit, ()); I.rim(); I.stamp(a, c.lit); splat(a, c.lit, x + 57, y - 46, 10, 5, -80, 80, 6)
-        on(c, back, True); on(c, g)
-    return still(2, 58, fn)
-def rear(I, X, Y, k=1.0):                            # where it leaves his hide: hairs of one brush, apart, grass between them
-    hairs(I.pen(0, 0), [(X - 4, Y + 4), (X - 12, Y - 10), (X - 2, Y - 25), (X + 20, Y - 27), (X + 44, Y - 22)], ((-9, .16, 1, 1.6), (-6, .06, 1, 2.4), (-3, 0, 1, 2.6), (0, .02, 1, 1.6), (3, .1, 1, 2.8), (7, .22, 1, 1.8), (11, .34, 1, 2.2), (15, .45, 1, 1.4)), 3, k, cut=.2)
-def look_3():                                        # it leaves his skin: half a tiger out of his hide, both claws in the big one
-    def fn(c, me):
-        me.p = P['cross'].but(lean=.45, sink=0); me.gust = (.2, 1); me.flare = .9; foe(c, 176, GY + 10, True, lean=.35, z=1200)
-        def back(a, t): blot(a, 176, 97, 14, 6); blot(a, 104, 101, 6, 8); shadow(a, 118, 92, 40, 5)
-        def g(a, t):
-            I = Ink(); Q = I.pen(110, 58, 1.0, 1, -4); Q.fill([(-34, -18), (-50, -20), (-62, -12), (-63, 2), (-52, 12), (-36, 8)]); tiger(Q, 1.0, tail=False, hind=False); [Q.line(*q, dry=.9) for q in (((-52, -14, 3), (-46, -7, 3.4), (-42, 3, 1)), ((-60, -8, 2.6), (-55, -1, 3), (-50, 8, 1)))]
-            I.sweep(76, 38, 3, 1.15, -8); rear(I, me.x - 4, me.y - 12); I.rim(); I.stamp(a, c.lit); seal(a, 102, 56, 1, c.lit); splat(a, c.lit, 174, 66, 17, 4, -10, 70, 10)
-        on(c, back); on(c, g)
-    return still(3, 40, fn, y=95)
 def a_birth():                                       # three strokes, three beasts: snake ahead, crane up, tiger down; each on its foe as it is painted
     def fn(c, me):
         me.p = P['jab'].but(far=(10, -13), hands='palm', sink=0, lean=.3); me.gust = (.6, .8); me.flare = .4; foe(c, 128, 38, lift=2, turn=-30); foe(c, 128, 99, lift=3, turn=20); foe(c, 189, 75, True, lean=.25)
@@ -152,7 +126,8 @@ def c_end():                                         # the ink dries in plates a
         def g(a, t): I = Ink(); hound2(I.pen(112, 87, 1, -1), .6); I.rim(); I.stamp(a, c.lit); seal(a, 111, 60, 1, c.lit)
         foe(c, 61, 57, turn=172); on(c, back, True); on(c, g)
     return still(3, 24, fn, y=94)
-SHAPES = {n: (globals()[n], -1) for n in ('look_1', 'look_2', 'look_3', 'a_birth', 'a_peak', 'a_end', 'b_birth', 'b_peak', 'b_end', 'c_birth', 'c_peak', 'c_end')}
+SHAPES = {n: (globals()[n], -1) for n in ('a_birth', 'a_peak', 'a_end', 'b_birth', 'b_peak', 'b_end', 'c_birth', 'c_peak', 'c_end')}
 import w_beasts_look
+SHAPES = {**{f'look_{i + 1}': (w_beasts_look.look, f) for i, f in enumerate((17, 50, 111))}, **SHAPES}      # the looks are frames of the clip: each on its hit
 def scene_(m, n): import importlib; return lambda: getattr(importlib.import_module(m), n)()
 SCENES = {'look': w_beasts_look.look, **{f'{p}_{k}': scene_(f'w_beasts_{p}', f'{p}_{k}') for p in 'abc' for k in ('rule', 'fight')}}

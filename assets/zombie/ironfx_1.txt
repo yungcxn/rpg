@@ -1,0 +1,220 @@
+body 0 205 35 9 7
+body 1 65 35 12 9
+body 2 145 35 10 7
+body 3 263 35 6 5
+body 4 214 35 9 7
+body 5 77 35 12 9
+body 6 155 35 10 7
+body 7 256 35 7 5
+body 8 113 35 11 8
+body 9 805 19 16 11
+body 10 1000 19 13 9
+body 11 234 35 8 6
+body 12 124 35 11 8
+body 13 895 19 16 10
+body 14 0 35 13 9
+body 15 242 35 7 6
+body 16 13 35 13 9
+body 17 661 19 19 12
+body 18 943 19 15 10
+body 19 223 35 9 7
+body 20 958 19 15 10
+body 21 395 19 22 14
+body 22 788 19 17 11
+body 23 165 35 10 7
+body 24 911 19 16 10
+body 25 417 19 22 14
+body 26 718 19 18 12
+body 27 135 35 10 8
+body 28 175 35 10 7
+body 29 973 19 15 10
+body 30 89 35 12 8
+body 31 249 35 7 6
+body 32 26 35 13 9
+body 33 533 19 19 13
+body 34 821 19 16 11
+body 35 185 35 10 7
+body 36 837 19 16 11
+body 37 32 19 25 16
+body 38 680 19 19 12
+body 39 101 35 12 8
+body 40 513 19 20 13
+body 41 627 0 28 18
+body 42 372 19 23 14
+body 43 39 35 13 9
+body 44 52 35 13 9
+body 45 552 19 19 13
+body 46 927 19 16 10
+body 47 195 35 10 7
+body 48 765 19 23 11
+body 49 571 19 24 12
+body 50 439 19 25 13
+body 51 489 19 24 13
+body 52 595 19 22 12
+body 53 617 19 22 12
+body 54 639 19 22 12
+body 55 699 19 19 12
+body 56 988 19 12 10
+body 57 232 35 1 7
+body 58 320 19 26 14
+body 59 346 19 26 14
+body 60 124 19 27 15
+body 61 151 19 27 15
+body 62 178 19 27 15
+body 63 205 19 27 15
+body 64 232 19 27 15
+body 65 464 19 25 13
+body 66 875 19 20 10
+body 67 931 0 37 16
+body 68 655 0 37 17
+body 69 373 0 38 18
+body 70 411 0 38 18
+body 71 449 0 38 18
+body 72 487 0 36 18
+body 73 559 0 34 18
+body 74 593 0 34 18
+body 75 834 0 33 17
+body 76 867 0 32 17
+body 77 736 19 29 11
+body 78 173 0 40 18
+body 79 213 0 40 18
+body 80 0 0 44 19
+body 81 44 0 44 19
+body 82 88 0 44 19
+body 83 132 0 41 19
+body 84 253 0 40 18
+body 85 293 0 40 18
+body 86 333 0 40 18
+body 87 523 0 36 18
+body 88 57 19 34 15
+body 89 233 35 1 7
+body 90 91 19 33 15
+body 91 968 0 33 16
+body 92 692 0 36 17
+body 93 728 0 36 17
+body 94 764 0 36 17
+body 95 800 0 34 17
+body 96 899 0 32 17
+body 97 0 19 32 16
+body 98 259 19 32 14
+body 99 291 19 29 14
+body 100 853 19 22 10
+blow0a right 0 ticks 2 at body:0,101,121
+blow0a right 1 ticks 2 at body:1,100,120
+blow0a right 2 ticks 2 at body:2,101,121
+blow0a right 3 ticks 2 at body:3,102,122
+blow0b right 0 ticks 2 at body:4,101,121
+blow0b right 1 ticks 2 at body:5,100,120
+blow0b right 2 ticks 2 at body:6,101,121
+blow0b right 3 ticks 2 at body:7,102,122
+blow1a right 0 ticks 2 at body:8,101,120
+blow1a right 1 ticks 2 at body:9,99,119
+blow1a right 2 ticks 2 at body:10,100,120
+blow1a right 3 ticks 2 at body:11,102,121
+blow1b right 0 ticks 2 at body:12,101,120
+blow1b right 1 ticks 2 at body:13,99,119
+blow1b right 2 ticks 2 at body:14,100,120
+blow1b right 3 ticks 2 at body:15,102,121
+blow2a right 0 ticks 2 at body:16,100,120
+blow2a right 1 ticks 2 at body:17,98,118
+blow2a right 2 ticks 2 at body:18,99,119
+blow2a right 3 ticks 2 at body:19,101,121
+blow2b right 0 ticks 2 at body:16,100,120
+blow2b right 1 ticks 2 at body:17,98,118
+blow2b right 2 ticks 2 at body:18,99,119
+blow2b right 3 ticks 2 at body:19,101,121
+blow3a right 0 ticks 2 at body:20,100,120
+blow3a right 1 ticks 2 at body:21,97,118
+blow3a right 2 ticks 2 at body:22,99,119
+blow3a right 3 ticks 2 at body:23,101,121
+blow3b right 0 ticks 2 at body:24,99,119
+blow3b right 1 ticks 2 at body:25,97,117
+blow3b right 2 ticks 2 at body:26,98,118
+blow3b right 3 ticks 2 at body:27,101,120
+slam0 right 0 ticks 2 at body:28,101,121
+slam0 right 1 ticks 2 at body:29,99,119
+slam0 right 2 ticks 2 at body:30,100,120
+slam0 right 3 ticks 2 at body:31,102,121
+slam1 right 0 ticks 2 at body:32,100,120
+slam1 right 1 ticks 2 at body:33,98,118
+slam1 right 2 ticks 2 at body:34,99,119
+slam1 right 3 ticks 2 at body:35,101,121
+slam2 right 0 ticks 2 at body:36,99,119
+slam2 right 1 ticks 2 at body:37,96,116
+slam2 right 2 ticks 2 at body:38,98,118
+slam2 right 3 ticks 2 at body:39,100,120
+slam3 right 0 ticks 2 at body:40,98,118
+slam3 right 1 ticks 2 at body:41,96,116
+slam3 right 2 ticks 2 at body:42,97,118
+slam3 right 3 ticks 2 at body:43,100,120
+fly right 0 ticks 2 at body:44,100,120
+fly right 1 ticks 2 at body:45,98,118
+fly right 2 ticks 2 at body:46,99,119
+fly right 3 ticks 2 at body:47,101,121
+hole0 right 0 ticks 2 hit flat at body:48,91,118
+hole0 right 1 ticks 2 hit flat at body:49,91,118
+hole0 right 2 ticks 2 hit flat at body:50,91,118
+hole0 right 3 ticks 4 hit flat at body:50,91,118
+hole0 right 4 ticks 6 hit flat at body:50,91,118
+hole0 right 5 ticks 8 hit flat at body:50,91,118
+hole0 right 6 ticks 12 hit flat at body:50,91,118
+hole0 right 7 ticks 8 hit flat at body:51,92,118
+hole0 right 8 ticks 8 hit flat at body:52,94,119
+hole0 right 9 ticks 8 hit flat at body:53,94,119
+hole0 right 10 ticks 8 hit flat at body:54,94,119
+hole0 right 11 ticks 8 hit flat at body:55,94,119
+hole0 right 12 ticks 8 hit flat at body:56,100,121
+hole0 right 13 ticks 8 hit flat at body:57,101,124
+hole1 right 0 ticks 2 hit flat at body:58,90,117
+hole1 right 1 ticks 2 hit flat at body:59,90,117
+hole1 right 2 ticks 2 hit flat at body:60,90,117
+hole1 right 3 ticks 4 hit flat at body:60,90,117
+hole1 right 4 ticks 6 hit flat at body:60,90,117
+hole1 right 5 ticks 8 hit flat at body:60,90,117
+hole1 right 6 ticks 12 hit flat at body:60,90,117
+hole1 right 7 ticks 8 hit flat at body:61,90,117
+hole1 right 8 ticks 8 hit flat at body:62,90,117
+hole1 right 9 ticks 8 hit flat at body:63,90,117
+hole1 right 10 ticks 8 hit flat at body:64,90,117
+hole1 right 11 ticks 8 hit flat at body:65,91,118
+hole1 right 12 ticks 8 hit flat at body:66,96,118
+hole2 right 0 ticks 2 hit flat at body:67,88,115
+hole2 right 1 ticks 2 hit flat at body:68,88,115
+hole2 right 2 ticks 2 hit flat at body:69,87,115
+hole2 right 3 ticks 4 hit flat at body:69,87,115
+hole2 right 4 ticks 6 hit flat at body:70,87,115
+hole2 right 5 ticks 8 hit flat at body:70,87,115
+hole2 right 6 ticks 12 hit flat at body:71,87,115
+hole2 right 7 ticks 8 hit flat at body:72,87,115
+hole2 right 8 ticks 8 hit flat at body:73,87,115
+hole2 right 9 ticks 8 hit flat at body:74,87,115
+hole2 right 10 ticks 8 hit flat at body:75,88,115
+hole2 right 11 ticks 8 hit flat at body:76,88,115
+hole2 right 12 ticks 8 hit flat at body:77,91,117
+hole3 right 0 ticks 2 hit flat at body:78,81,116
+hole3 right 1 ticks 2 hit flat at body:79,81,116
+hole3 right 2 ticks 2 hit flat at body:80,81,115
+hole3 right 3 ticks 4 hit flat at body:80,81,115
+hole3 right 4 ticks 6 hit flat at body:81,81,115
+hole3 right 5 ticks 8 hit flat at body:81,81,115
+hole3 right 6 ticks 12 hit flat at body:82,81,115
+hole3 right 7 ticks 8 hit flat at body:83,84,115
+hole3 right 8 ticks 8 hit flat at body:84,85,115
+hole3 right 9 ticks 8 hit flat at body:85,85,115
+hole3 right 10 ticks 8 hit flat at body:86,85,115
+hole3 right 11 ticks 8 hit flat at body:87,89,115
+hole3 right 12 ticks 8 hit flat at body:88,90,116
+hole3 right 13 ticks 8 hit flat at body:89,90,124
+holefly right 0 ticks 2 hit flat at body:90,91,116
+holefly right 1 ticks 2 hit flat at body:91,91,116
+holefly right 2 ticks 2 hit flat at body:92,88,116
+holefly right 3 ticks 4 hit flat at body:92,88,116
+holefly right 4 ticks 6 hit flat at body:93,88,116
+holefly right 5 ticks 8 hit flat at body:93,88,116
+holefly right 6 ticks 12 hit flat at body:94,88,116
+holefly right 7 ticks 8 hit flat at body:95,88,116
+holefly right 8 ticks 8 hit flat at body:96,88,116
+holefly right 9 ticks 8 hit flat at body:97,88,116
+holefly right 10 ticks 8 hit flat at body:98,88,118
+holefly right 11 ticks 8 hit flat at body:99,91,118
+holefly right 12 ticks 8 hit flat at body:100,97,118

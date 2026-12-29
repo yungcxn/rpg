@@ -1,10 +1,10 @@
 //! the hedge's twelve arms and all they do: they bar the way, grab, fling, feel boots, bow, part
 
 const std = @import("std");
-const Arm = @import("Arm.zig");
-const Hand = Arm.Hand;
+const HedgeArm = @import("Arm.zig");
+const Hand = HedgeArm.Hand;
 
-all: [count]Arm = resting,
+all: [count]HedgeArm = resting,
 
 const DeadArms = @This();
 
@@ -68,8 +68,8 @@ fn index(side: Side, nth: usize) usize {
     return if (side == .left) nth else each_side + nth;
 }
 
-pub const resting: [count]Arm = blk: {
-    var out: [count]Arm = undefined;
+pub const resting: [count]HedgeArm = blk: {
+    var out: [count]HedgeArm = undefined;
     for (&out, 0..) |*arm, k| {
         const place: Place = .of(k);
         const lower: f64 = if (place.side == .left) 0 else 1;
@@ -90,7 +90,7 @@ pub const resting: [count]Arm = blk: {
     break :blk out;
 };
 
-fn rests(arm: *Arm) void {
+fn rests(arm: *HedgeArm) void {
     arm.pull = 0.3;
     arm.keep = 0.6;
     arm.sway = 1.6;
@@ -352,7 +352,7 @@ pub fn pull_down(arms: *DeadArms, share: f64) void {
 test "the arms bar the way from both sides, part to both sides, and all get up again" {
     const t = std.testing;
     var arms: DeadArms = .{};
-    for (0..4 * Arm.round) |_| arms.step();
+    for (0..4 * HedgeArm.round) |_| arms.step();
     for (arms.all, resting) |now, then| try t.expectEqual(then.at, now.at);
     for (0..goes) |go| arms.part(go);
     for (arms.all) |arm| try t.expect(arm.wants.x * arm.root[0] > 0);

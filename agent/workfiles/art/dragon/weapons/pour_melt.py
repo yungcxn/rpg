@@ -1,6 +1,7 @@
 # pour_melt.py: chapter pour, round 4 (the magma, the wings, set b: He Runs Out): him going down into his own melt, the pool that runs with him in it, the sheet that flies up with a wing
 # he is never swapped for a sprite: his own body sinks (sink px), the mound of melt lies round it and before it, his spines grow out as his back goes under (fin 0..1)
 from pour_skin import *
+from molten import ashes
 from drape_wing import film, opened, burn, dead, fixed, toward, P, scraps, fade, come, only, home, DOOR, AJAR, cut, Foe
 import arena
 import numpy as np
@@ -136,7 +137,7 @@ def ramp(me, n, how='both', **to):                  # numbers of him or of his p
     ob = lambda k: (me.flood, k[5:]) if k.startswith('pool_') else (me, k); a = {k: getattr(*ob(k)) for k in to}
     for i in range(n):
         t = EASE[how]((i + 1) / n); [setattr(*ob(k), lerp(a[k], v, t)) for k, v in to.items()]; yield
-def poured(L, x, y): c = Stage(); me = c.me = Poured(c, x, y, L); me.flood = Flood(c, me); me.spray = Spray(c, 3, None); return c, me
+def poured(L, x, y): c = Stage(); ashes(c); me = c.me = Poured(c, x, y, L); me.flood = Flood(c, me); me.spray = Spray(c, 3, None); return c, me
 def down(c, me, back=5, fall=6, under=2):           # weight back with the wings up, they come down over him from above, his body goes under inside them, head and horns are the last
     F = me.falls; me.extra = 0.; c.go(F.to(back, 'both', **RAISED)); c.go(hot(me, .8, back)); yield from me.play(Key(P(chest=(-3, 0), head=(-3, -2), hip=(-2, 3), tail=.5, hot=2, open=.8), back, how='both'))
     c.go(F.to(2, 'line', **OVER)); me.flood.gap = 2.2; me.flood.ahead = 12; c.go(ramp(me, 2, 'into', pool_amt=.4, pool_high=5.)); yield from me.play(Key(P(chest=(1, 1), head=(4, -3), hip=(0, 2), hot=2, grin=1, open=.45), 2, how='into'))

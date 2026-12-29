@@ -41,6 +41,8 @@ const usage =
     \\  drawn 1 (a drawing past the screen's 320x180, a map; still one image px an art px) |
     \\  board 1 (a step of .wav panes named <event> / <set> / <level> as one table: a cell a sound,
     \\  a head plays its whole set) |
+    \\  cover 1 (the step whose strips the overview shows, else the first with every set) |
+    \\  still n (a strip's frame for the overview, from 1, else the one least like the first) |
     \\  sound <a .wav> (plays with the strip from its first frame once its pane is clicked)
     \\
 ;
@@ -135,18 +137,20 @@ const Page = struct {
         return steps;
     }
 
-    // the chapter's first step with a pane for each of its sets, else its first
+    // the chapter's cover, else its first step with a pane for each of its sets, else its first
     fn overview_step(spec: Spec, chapter: usize) usize {
         const sets = spec.chapters[chapter].sets.len;
         var first: ?usize = null;
+        var whole: ?usize = null;
         for (spec.steps, 0..) |step, i| {
             if (step.chapter != chapter) continue;
             const tab = step.tabs[0];
+            if (tab.set.cover != null) return i;
             // a board has no picture to show there
-            if (tab.set.board == null and tab.panes.len >= sets) return i;
+            if (tab.set.board == null and tab.panes.len >= sets) whole = whole orelse i;
             first = first orelse i;
         }
-        return first.?;
+        return whole orelse first.?;
     }
 
     fn picture_tab(self: *Page, tab: Spec.Tab, stills: bool) !TabJson {
@@ -180,7 +184,11 @@ const Page = struct {
             };
             panes[read] = .{ .label = pane.label, .src = src, .text = given(pane.text) };
             if (stills) {
-                const png = try tool_shot.encode(self.gpa, try strip.fullest_frame(self.gpa));
+                const alone = if (pane.set.still) |frame|
+                    try strip.frame_alone(self.gpa, std.math.clamp(frame, 1, strip.frames) - 1)
+                else
+                    try strip.fullest_frame(self.gpa);
+                const png = try tool_shot.encode(self.gpa, alone);
                 const name = std.fs.path.stem(src);
                 const base = try std.mem.concat(self.gpa, u8, &.{ name, "-still" });
                 panes[read].still = try self.add(.strips, base, Picture.png_end, png);
@@ -698,6 +706,29 @@ test "the overview's pictures come from the first step that shows every set" {
     try testing.expectEqual(0, dir.report.errors);
     try testing.expectEqual(null, steps[0].tabs[0].panes[0].still);
     for (steps[1].tabs[0].panes) |pane| try testing.expect(pane.still != null);
+}
+
+test "a cover step gives the overview's pictures before an earlier step that shows every set" {
+    var dir: TestPage = undefined;
+    try dir.init();
+    defer dir.deinit();
+    try dir.write_frame("cap/a_0.png", 100);
+    _, const steps = try dir.build(
+        \\title t
+        \\chapter one | what
+        \\set a one | rule
+        \\step lesson
+        \\look here
+        \\pane one | cap/a
+        \\step fight
+        \\cover 1
+        \\look here
+        \\pane one | cap/a
+        \\
+    );
+    try testing.expectEqual(0, dir.report.errors);
+    try testing.expectEqual(null, steps[0].tabs[0].panes[0].still);
+    try testing.expect(steps[1].tabs[0].panes[0].still != null);
 }
 
 test "a board: sounds of any loudness in one step, never the overview's picture" {

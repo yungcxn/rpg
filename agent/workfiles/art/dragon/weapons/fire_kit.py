@@ -5,7 +5,7 @@ NONE = dict(o='w', s='w', W='w')
 class Him(Dragon):
     """arena's dragon, and a turn between side and front no longer asks a part of the pose it had before"""
     def spot(s, name):
-        if hasattr(s.p, 'trunk') != (s.dir in ('right', 'left')): s.cell()
+        if s.h is None or s.h.dir != s.dir: s.cell()
         return super().spot(name)
     ash = None                                      # 0 .. 1: his own fire runs through the crust from the tail to the brow, behind it he is red again
     def cell(s):
@@ -17,7 +17,7 @@ class Him(Dragon):
 class Stove:
     """on: 0 out .. 1 burning. seams: how many count seams (set a) and how bright each is, None: no count. draws into him by me.part"""
     def __init__(s, me, on=1., count=0):
-        s.me, s.on, s.count, s.lit = me, on, count, [0.] * count; s.swell = 0.; s.open = 0.; me.stove = s; me.part('arm', s.side); me.part('body', s.front); me.part('wing', s.cuts); me.under.append(s.haze); s.halt = False; s.off = 0; s.wait = []; s.thump = 0.
+        s.me, s.on, s.count, s.lit = me, on, count, [0.] * count; s.swell = 0.; s.open = 0.; me.stove = s; me.part('body', s.side); me.part('body', s.front); me.part('wing', s.cuts); me.under.append(s.haze); s.halt = False; s.off = 0; s.wait = []; s.thump = 0.
     @property
     def now(s): return s.me.c.t + s.off                 # his fire's own clock: film() winds it so that the last frame meets the first
     def beat(s): k = s.now % 26; return (0, .7, 1, .6, .2, .5, .8, .5, .2)[k] if k < 9 else 0.
@@ -32,13 +32,13 @@ class Stove:
         s.thump = max(0., s.thump - .16)
     def side(s, px, q, p):
         if not q.side: return
-        K = red.K; x, y = p.trunk[-1][0] * K[0], p.trunk[-1][1] * K[1]; s.cage(px, math.floor(x + .5), math.floor(y + .5), q.lv, 1)
+        K = red.K; x, y = p.trunk[-1][0] * K[0], p.trunk[-1][1] * K[1]; s.cage(px, math.floor(x + .5), math.floor(y + .5), s.me.level, 1)
     def front(s, px, q, p):
         if q.side or q.back: return
-        K = red.K; s.cage(px, 0, math.floor((p.sh[1] + 2) * K[1] + .5), q.lv, 0)
+        K = red.K; s.cage(px, 0, math.floor((p.sh[1] + 2) * K[1] + .5), s.me.level, 0)
     def cage(s, px, x, y, lv, side):
-        b = s.beat() * s.on; h = s.on * (.55 + .45 * b) + s.swell + s.thump; tone = lambda v: 'k' if v < .12 else 'w' if v < .3 else 'r' if v < .45 else 'o' if v < .75 else 's' if v < 1.15 else 'W'; t = s.now; g = {}
-        if lv == 1:                                 # one crack across the breast, two px where it gapes
+        b = s.beat() * s.on; h = s.on * (.55 + .45 * b) + s.swell + s.thump; tone = lambda v: 'k' if v < .12 else 'n' if v < .3 else 'p' if v < .45 else 'b' if v < .75 else 'y' if v < 1.15 else 'W'; t = s.now; g = {}
+        if lv == 1:                                 # the weapon's level, not the body's. one crack across the breast, two px where it gapes
             way = ((4, -5, 0), (4, -4, 1), (3, -3, 1), (3, -2, 1), (4, -1, 1), (5, 0, 1), (4, 1, 1), (3, 2, 1), (4, 3, 1), (4, 4, 0), (5, 5, 0)) if side else ((-3, -3, 0), (-2, -2, 1), (-1, -1, 1), (-1, 0, 1), (0, 1, 1), (0, 2, 1), (1, 3, 0), (1, 4, 0))
             for i, (a, c, w) in enumerate(way):
                 g[x + a, y + c] = tone(h * (.8 + .75 * w)); w and g.update({(x + a + 1, y + c): tone(h * (1.3 + .5 * b))})
@@ -68,11 +68,11 @@ class Stove:
                 yy = cy - 3 + i * 3.4; T = [(cx + rx - .5, yy), (cx + rx + .5, yy), (cx + rx + 1.5, yy + 1)] if side else [(m * (rx + e), yy + e) for m in (1, -1) for e in (0, 1)]
                 for a, b_ in T: a, b_ = math.floor(a + .5), math.floor(b_ + .5); px[a, b_] = 's'; px.setdefault((a, b_ + 1), 'k'); px.setdefault((a + 1, b_), 'k'); px.setdefault((a, b_ - 1), 'k')
         else:
-            for i in range(3):                      # they stand open: long hooks, out and forward
+            for i in range(3):                      # they stand open: from the side short ends, long hooks are a second mouth on his breast
                 yy = cy - 6 + i * 5; w = o * 2
                 if side:
                     for a in range(-7, 7): y_ = math.floor(cy - 6.5 + i * 4.6 + .05 * (a + 5) ** 1.6 * 1.6 + .5) if a > -5 else math.floor(cy - 6.5 + i * 4.6 + .5); px[math.floor(cx + a + .5), y_] = 'k' if a < 5 else 'w'
-                    for e in range(6 + round(w)): u = e / 5; X, Y = math.floor(cx + rx - 1.5 + e + .5), math.floor(cy - 4.4 + i * 4.6 + u * u * 3.4 - w * u + .5); px[X, Y] = 's' if e > 1 else 'u'; e < 4 and px.__setitem__((X, Y + 1), 'u'); [px.setdefault(n, 'k') for n in ((X, Y - 1), (X + 1, Y), (X, Y + 1), (X, Y + 2))]
+                    for e in range(3 + round(w)): u = e / 5; X, Y = math.floor(cx + rx - 1.5 + e + .5), math.floor(cy - 4.4 + i * 4.6 + u * u * 3.4 - w * u + .5); px[X, Y] = 's' if e > 1 else 'u'; e < 4 and px.__setitem__((X, Y + 1), 'u'); [px.setdefault(n, 'k') for n in ((X, Y - 1), (X + 1, Y), (X, Y + 1), (X, Y + 2))]
                 else: [s.hook(px, [(cx + m * 7, yy - 1, 1.3), (cx + m * (9 + w), yy + 1, 1.1), (cx + m * (7.5 + w * 1.4), yy + 3.6, .35)], bone, back, 's') for m in (1, -1)]
     def hook(s, px, P, bone, back, tip=None): old = red.K[:]; red.K[:] = 1, 1, 1; m = red.mass(P, bone + back + 'k', (.0, -.9), 8); red.K[:] = old; red.lay(px, m); tip and px.update({q: tip for q in m if math.dist(q, P[-1][:2]) < 3.4})
     def cuts(s, px, q, p):
@@ -87,7 +87,7 @@ class Stove:
                     if f and (e, c) in px: px[e, c] = f
     def haze(s, me):                                # 3: flames lick out of the hole and back along his breast
         if me.level < 3 or s.on < .4 or me.dir == 'up': return
-        x, y = me.spot('chest'); x += 9 if me.dir in ('right', 'left') else 0; t = s.now; g = tongues(-6, 6, 8 + 5 * s.beat() + 8 * s.swell, t, 21, 'sor' if s.swell < .5 else 'Wso', 4); return ink({(math.floor(a + x + .5), math.floor(c + y - 2 + .5)): v for (a, c), v in g.items()})
+        x, y = (getattr(me, 'posed', None) or me).spot('chest'); x += 9 if me.dir in ('right', 'left') else 0; t = s.now; g = tongues(-6, 6, 8 + 5 * s.beat() + 8 * s.swell, t, 21, 'ybp' if s.swell < .5 else 'Wyb', 4); return ink({(math.floor(a + x + .5), math.floor(c + y - 2 + .5)): v for (a, c), v in g.items()})
 def tremble(c, me, fn=lambda: 1):                   # level 3: the grass before him shakes in the heat, its tips turn pale
     def d(sc, t):
         if not fn() or me.dir in ('up', 'down'): return
@@ -106,9 +106,9 @@ def life_of(c, me, st):                             # what falls off him at rest
         x, y, up = me.world(me.spot('chest')); b = t % 26; q = st.beat() * st.on
         if me.level == 1 and q > .3 and me.dir != 'up':            # the beat lights the grass under his breast
             X = round(me.x + (13 * me.f if me.dir in ('left', 'right') else 0)); sc.flat(Cell({(a * me.f, e): 's' if m < .5 else 'o' for a in range(-7, 17) for e in range(-3, 7) for m in [math.hypot((a - 3) / 13, (e - 1) / 5) + 1.1 * (noise2((a * me.f + X) // 2, e, 3) - .35)] if m < .25 + .75 * q}, True), X, round(me.y))
-        if me.level == 1 and b == 3: c.bit(x + 3 * me.f, y + 1, up - 3, .15 * me.f, 0, .3, .14, 22, 'soow', rest=14)
-        if me.level == 2 and b in (2, 6, 14): c.bit(x + 7 * me.f, y + 1, up - 2, .5 * me.f, 0, .9, .06, 20, 'Wsoor', shape='flake', sway=.3)
-        if me.level == 3 and t % 5 == 0: c.bit(x + random.uniform(4, 11) * me.f, y + 1, up + 2, .2 * me.f, 0, .9, -.01, 24, 'Wssor', shape='flake', sway=.35)
+        if me.level == 1 and b == 3: c.bit(x + 3 * me.f, y + 1, up - 3, .15 * me.f, 0, .3, .14, 22, 'ybbn', rest=14)
+        if me.level == 2 and b in (2, 6, 14): c.bit(x + 7 * me.f, y + 1, up - 2, .5 * me.f, 0, .9, .06, 20, 'Wybbn', shape='flake', sway=.3)
+        if me.level == 3 and t % 5 == 0: c.bit(x + random.uniform(4, 11) * me.f, y + 1, up + 2, .2 * me.f, 0, .9, -.01, 24, 'Wyybn', shape='flake', sway=.35)
     c.each.append(d)
 COLD = [{}, dict(s='W', u='b', r='b'), dict(s='W', u='b', r='b', o='y', w='n'), dict(s='W', u='y', o='W', w='b', n='b', b='y', r='y')]
 def colder(f, n=1, most=3):                         # slowness on a foe, seen: blue, then pale, then rime; his legs with it

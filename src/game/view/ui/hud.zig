@@ -244,6 +244,7 @@ fn set_name(out: []layout.Sprite, game: *const Game, x: f32) usize {
 // a form that holds the right hand's classes shows their sign, the vampire and the pirate their
 // set's, the cyborg his arm's: the wolf wears his weapons, all of them to be seen on
 // him, the alien's body is his, the zombie's sticks in him
+// to be fixed in ui-redo (ui-hud): worn on the body is no reason to hide it from the hud
 fn shows_sign(player: *const Player) bool {
     const shape = player.shape();
     if (shape.sets == .wolf or shape.sets == .alien or shape.sets == .zombie) return false;
