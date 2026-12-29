@@ -12,13 +12,14 @@ const fight_form_zombie_telly = @import("zombie/telly.zig");
 const fight_form_zombie_arm = @import("zombie/arm.zig");
 const fight_form_zombie_irons = @import("zombie/irons.zig");
 const fight_form_zombie_gallows = @import("zombie/gallows.zig");
+const fight_form_zombie_candelabra = @import("zombie/candelabra.zig");
 
 pub const levels = 3;
 
 /// the weapons he changes between; sword: Driven Through, in him from the start; door: Between Us;
 /// shovel: The Load; telly: On its Cable; arm: It Holds On; irons: It Keeps Coming;
-/// gallows: Room on the Rope
-pub const Set = enum { sword, door, shovel, telly, arm, irons, gallows };
+/// gallows: Room on the Rope; candelabra: Burning Down
+pub const Set = enum { sword, door, shovel, telly, arm, irons, gallows, candelabra };
 pub const Held = held_sets.Held(Set, .sword, weapon_of);
 pub const Levels = held_sets.Levels(Set);
 pub const set_of = Held.id_of;
@@ -32,6 +33,7 @@ pub fn weapon_of(set: Set) combat.Weapon {
         .arm => .arm,
         .irons => .irons,
         .gallows => .gallows,
+        .candelabra => .candelabra,
     };
 }
 
@@ -44,6 +46,7 @@ pub const files = std.EnumArray(Set, type).init(.{
     .arm = fight_form_zombie_arm,
     .irons = fight_form_zombie_irons,
     .gallows = fight_form_zombie_gallows,
+    .candelabra = fight_form_zombie_candelabra,
 });
 
 /// the lurch: he leans back, falls ahead, lies, and is on his feet again

@@ -59,6 +59,10 @@ pub const Sheet = enum {
     post,
     /// what it leaves: where a thrown one comes down, the nails of the one that crawls
     gallowsfx,
+    /// him with the standing candelabra, by his body's level, no px of it but his fists on it
+    candle,
+    /// what it leaves: lumps of wax, a fire that goes up, the heavy's burst, burnt grass
+    candlefx,
     /// a tongue of fire by its height, for all of his that burns
     fire,
     /// the crows from three sides, the one that leads, what they tear off
@@ -78,8 +82,10 @@ pub const Sheet = enum {
     pub fn on_ground(sheet: Sheet) bool {
         return switch (sheet) {
             .himfx, .swordfx, .doorfx, .spadefx, .tellyfx, .armfx, .ironfx, .gallowsfx => true,
+            .candlefx => true,
             .him, .himsteel, .sword, .door, .doorslab, .shovel, .spade, .fire, .crows => false,
             .telly, .tube, .runner, .arm, .limb, .irons, .iron, .gallows, .post => false,
+            .candle => false,
         };
     }
 

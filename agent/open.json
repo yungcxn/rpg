@@ -760,11 +760,29 @@
           "notes": []
         },
         {
+          "id": "zombie-candle-stand",
+          "title": "zombie: candelabra: sheets, its places a frame, the stand by the pen, tested",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-candle-moves",
+          "title": "zombie: candelabra moves: felled, sweep, tear, push, ram, wax back; fire, lumps",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-candle-drawn",
+          "title": "zombie: candelabra drawn: stand, flames, burning grass, wax; goldens, perf",
+          "state": "running",
+          "notes": []
+        },
+        {
           "id": "zombie-weapons-game",
           "title": "zombie: the last four weapons in game: gallows, candelabra, plough, box",
           "state": "running",
           "notes": [
-            "gallows whole in main; next candelabra, then plough, box",
+            "gallows whole, candelabra works undrawn; next its picture, then plough, box",
             "plans/form-zombie.txt IN GAME: order, what is a picture, what the pen draws",
             "looks: picks/zombie-*; rules: kb/design/forms.txt"
           ]

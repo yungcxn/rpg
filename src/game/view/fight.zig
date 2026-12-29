@@ -64,6 +64,7 @@ const files = std.EnumArray(combat.Weapon, type).init(.{
     .arm = fight_plain,
     .irons = fight_plain,
     .gallows = fight_plain,
+    .candelabra = fight_plain,
 });
 
 /// what the class files read this frame

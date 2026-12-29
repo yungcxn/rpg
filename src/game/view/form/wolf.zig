@@ -148,6 +148,7 @@ pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
         runs.arm.height(i, game.tick),
         runs.irons.height(i, game.tick),
         runs.gallows.height(i, game.tick),
+        runs.candelabra.height(i, game.tick),
     ));
 }
 

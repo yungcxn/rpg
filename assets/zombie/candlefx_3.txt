@@ -1,0 +1,86 @@
+body 0 735 0 8 8
+body 1 719 0 8 9
+body 2 727 0 8 9
+body 3 809 0 5 3
+body 4 756 0 11 7
+body 5 767 0 10 7
+body 6 692 0 10 14
+body 7 263 0 11 23
+body 8 78 0 10 29
+body 9 26 0 10 39
+body 10 0 0 9 43
+body 11 36 0 8 37
+body 12 17 0 9 40
+body 13 44 0 9 36
+body 14 61 0 9 35
+body 15 9 0 8 41
+body 16 53 0 8 36
+body 17 70 0 8 31
+body 18 88 0 6 29
+body 19 653 0 6 20
+body 20 659 0 6 20
+body 21 702 0 17 12
+body 22 576 0 30 22
+body 23 129 0 35 27
+body 24 94 0 35 28
+body 25 164 0 35 27
+body 26 199 0 34 27
+body 27 233 0 30 24
+body 28 665 0 27 17
+body 29 743 0 13 7
+body 30 777 0 8 3
+body 31 785 0 8 3
+body 32 793 0 8 3
+body 33 801 0 8 3
+body 34 814 0 1 1
+body 35 274 0 51 22
+body 36 325 0 51 22
+body 37 376 0 51 22
+body 38 427 0 51 22
+body 39 478 0 51 22
+body 40 529 0 47 22
+body 41 606 0 47 21
+lump0 right 0 ticks 60 at body:0,100,121
+lump1 right 0 ticks 60 at body:1,100,120
+lump2 right 0 ticks 60 at body:2,100,120
+crust right 0 ticks 40 hit flat at body:3,102,123
+pillar right 0 ticks 2 at body:4,99,119
+pillar right 1 ticks 2 at body:5,99,119
+pillar right 2 ticks 2 at body:6,99,112
+pillar right 3 ticks 2 at body:7,99,103
+pillar right 4 ticks 2 at body:8,100,97
+pillar right 5 ticks 2 at body:9,100,87
+pillar right 6 ticks 2 at body:10,101,83
+pillar right 7 ticks 2 at body:11,101,89
+pillar right 8 ticks 2 at body:12,100,85
+pillar right 9 ticks 2 at body:13,100,87
+pillar right 10 ticks 2 at body:14,100,85
+pillar right 11 ticks 2 at body:15,101,77
+pillar right 12 ticks 2 at body:16,101,80
+pillar right 13 ticks 2 at body:17,101,82
+pillar right 14 ticks 2 at body:18,102,82
+pillar right 15 ticks 2 at body:19,102,89
+pillar right 16 ticks 2 at body:20,102,86
+bang right 0 ticks 2 at body:21,96,117
+bang right 1 ticks 2 at body:22,89,110
+bang right 2 ticks 2 at body:23,87,105
+bang right 3 ticks 2 at body:24,87,105
+bang right 4 ticks 2 at body:25,87,104
+bang right 5 ticks 2 at body:26,87,103
+bang right 6 ticks 2 at body:27,89,104
+bang right 7 ticks 2 at body:28,90,107
+bang right 8 ticks 2 at body:29,95,111
+burnt0 right 0 ticks 88 hit flat at body:30,101,123
+burnt0 right 1 ticks 8 hit flat at body:30,101,123
+burnt0 right 2 ticks 8 hit flat at body:31,101,123
+burnt0 right 3 ticks 8 hit flat at body:31,101,123
+burnt0 right 4 ticks 8 hit flat at body:32,101,123
+burnt0 right 5 ticks 10 hit flat at body:33,101,123
+burnt0 right 6 ticks 10 hit flat at body:34,102,124
+burnt1 right 0 ticks 80 hit flat at body:35,81,113
+burnt1 right 1 ticks 8 hit flat at body:36,81,113
+burnt1 right 2 ticks 8 hit flat at body:37,81,113
+burnt1 right 3 ticks 8 hit flat at body:38,81,113
+burnt1 right 4 ticks 8 hit flat at body:39,81,113
+burnt1 right 5 ticks 10 hit flat at body:40,81,113
+burnt1 right 6 ticks 10 hit flat at body:41,81,113

@@ -65,6 +65,7 @@ pub const Weapon = enum(u8) {
     arm,
     irons,
     gallows,
+    candelabra,
 };
 pub const Arms = std.EnumSet(Weapon);
 

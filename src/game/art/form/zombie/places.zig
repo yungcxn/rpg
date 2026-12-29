@@ -8,7 +8,7 @@ const blob = @import("blob");
 
 pub const levels = 3;
 /// the sheets that have them
-pub const Sheet = enum { him, sword, door, shovel, telly, arm, irons, gallows };
+pub const Sheet = enum { him, sword, door, shovel, telly, arm, irons, gallows, candle };
 pub const sheets = std.enums.values(Sheet).len;
 pub const numbers = 9;
 const per_one = 100;

@@ -60,6 +60,8 @@ pub fn line(out: *ZombieShape, a: [2]f64, b: [2]f64, wide: f64, tones: []const C
 /// a smooth way through `points`, a place every half px
 pub const Curve = struct {
     points: []const [2]f64,
+    /// from one to the next so many instead
+    steps: ?usize = null,
     nth: usize = 0,
     step: usize = 0,
 
@@ -74,7 +76,7 @@ pub const Curve = struct {
         const c = self.points[self.nth + 1];
         const a = self.points[self.nth -| 1];
         const d = self.points[@min(last, self.nth + 2)];
-        const steps = @max(2, number.count_of(far_of(b, c) * 2));
+        const steps = self.steps orelse @max(2, number.count_of(far_of(b, c) * 2));
         const t = @as(f64, @floatFromInt(self.step)) / @as(f64, @floatFromInt(steps));
         self.step += 1;
         if (self.step == steps) {

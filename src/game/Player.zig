@@ -730,6 +730,7 @@ fn round_over(self: *const Player) bool {
     if (self.fighter() == .gallows) {
         return self.zombie.gallows.round_over(self.move, self.mode_ticks);
     }
+    if (self.fighter() == .candelabra) return self.zombie.candelabra.round_over(self.hold);
     if (self.fighter() == .telly) {
         return fight_form_zombie_telly.round_over(self.move, self.mode_ticks, self.gain);
     }
@@ -740,9 +741,16 @@ fn round_over(self: *const Player) bool {
     return self.beast.round_over(self.mode_ticks, self.gain);
 }
 
+// held on, it has another round in it
+fn goes_round_again(self: *const Player) bool {
+    if (self.fighter() == .gallows) return self.zombie.gallows.goes_on(self.move);
+    if (self.fighter() == .candelabra) return !self.zombie.candelabra.whole;
+    return self.form == .zombie or self.beast.holds(self.move);
+}
+
 // between two rounds the stick turns him
 fn turns_between(self: *const Player) bool {
-    if (self.fighter() == .telly) return false;
+    if (self.fighter() == .telly or self.fighter() == .candelabra) return false;
     if (self.fighter() == .gallows) return self.move == fight_form_zombie_gallows.sways;
     if (self.form == .zombie) return self.move != fight_form_zombie_shovel.whirls;
     return self.beast.turns();
@@ -805,10 +813,7 @@ fn holding(
     if (self.mode_ticks < key.hold_least) return true;
     if (move_spec.niche.turns) {
         if (!self.round_over()) return true;
-        const goes_on = if (self.fighter() == .gallows)
-            self.zombie.gallows.goes_on(self.move)
-        else
-            self.form == .zombie or self.beast.holds(self.move);
+        const goes_on = self.goes_round_again();
         if (self.hold and !drained and goes_on) {
             if (steered and self.turns_between()) self.dir = facing(self.dir, input.x, input.y);
             return true;

@@ -612,3 +612,28 @@ GALLOWS (begun 2026-12-29, right in main; the weapon will be gallows in code)
 - films: live/gallows.sh <level> <light|sway|heavy|run|big|walk|dash|idle> <side> (PX=450 PY=718 is
   open grass; N foes, G tiles to the first, MOB=ogre, CLOCK=0), live/at.py lays crops out.
 - it breaks pots and bushes: hit_objects wherever it looks for foes, test_things.zig checks.
+CANDELABRA (begun 2026-12-29, right in main; candelabra in code, its sheets candle and candlefx)
+- done: art/form/zombie/lampstand.zig (Lamp.p3: any place on it in the view, its wicks) and
+  lampstand_px.zig (the stand in three layers, draw_streak the bands of fire, draw_tongue any
+  flame: tallow.py flame, exact, so its wicks need no sheet). All 226 cases of the picked moves px
+  for px, a sixth of them kept: test_lampstand.txt, written anew by game/lamp_px.py ("all").
+  lamp_places.zig (tool/lamp_places.zig, assets/zombie/lamp.num.txt: the lamp lines of body 1, tick
+  for tick the same on all three).
+- done, the moves and the system (all tested, nothing of it drawn yet but him):
+  fight/form/zombie/candelabra.zig (moves, harm by heat), player/ZombieCandelabra.zig (what a light
+  goes on from), player/form/zombie/candelabra.zig (his picture, told(): how he has it),
+  system/weapon/Candelabra.zig with Candelabra/ Stand (foot, swing, trail of its wicks), Blazes
+  (burning grass, fires that go up), Lumps (wax that flies, sticks, lies, or drops ahead), Hoop
+  (level 3's wheel off its trunk), test_candelabra.zig.
+- the swing is the kit's spring a frame, halved to a tick: two ticks are one of its frames.
+- decided while building: the next light goes on from where it lies till 12 ticks into hauling it
+  up; left alone 4 s it grows long again and lights itself; the heavy puts it out, dark it burns
+  nobody; heavy held ends by itself once all is long, let go early keeps what came back; a lump's
+  bite drains and never moves him; with a big one ahead it falls on him, not into the grass; a row
+  of fires leaves no gap. It passes behind him as he turns, he walks on at once.
+- to draw: the stand (put at foot, further down as it lies: fw in lamp.py), its flames, streak, the
+  loose wheel and its chain, both ends of it (lampstand_px.chain), blazes (Bed.flame through
+  draw_tongue, Bed.ground), pillars, lumps, drops with their tail, crust, bang, the flow of wax
+  (Flow.share; drawup in lamp.py), torn grass (gallows_holds.add_sods takes a Gallows: let it take
+  the Sods), light at night (view/form/zombie.zig light() is null).
+- stand-ins: all sounds; no tree node (level candelabra <1..3>).

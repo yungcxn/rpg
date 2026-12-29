@@ -107,6 +107,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .arm = fight_form_zombie.files.get(.arm),
     .irons = fight_form_zombie.files.get(.irons),
     .gallows = fight_form_zombie.files.get(.gallows),
+    .candelabra = fight_form_zombie.files.get(.candelabra),
 });
 
 pub const by_weapon = by_weapon: {

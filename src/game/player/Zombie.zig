@@ -9,6 +9,7 @@ const ZombieDoor = @import("ZombieDoor.zig");
 const ZombieArm = @import("ZombieArm.zig");
 const ZombieIrons = @import("ZombieIrons.zig");
 const ZombieGallows = @import("ZombieGallows.zig");
+const ZombieCandelabra = @import("ZombieCandelabra.zig");
 
 held: fight_form_zombie.Held = .{},
 /// how many steps blows have driven the sword out at his chest
@@ -41,6 +42,7 @@ left: fight_form_zombie_telly.Left = .carried,
 arm: ZombieArm = .{},
 irons: ZombieIrons = .{},
 gallows: ZombieGallows = .{},
+candelabra: ZombieCandelabra = .{},
 
 const Zombie = @This();
 
@@ -79,7 +81,7 @@ pub fn step(self: *Zombie, runs: ?Runs) void {
 pub fn chooses(self: *const Zombie) bool {
     return switch (self.held.set) {
         .sword, .door, .shovel, .telly => false,
-        .arm, .irons, .gallows => true,
+        .arm, .irons, .gallows, .candelabra => true,
     };
 }
 
@@ -90,6 +92,7 @@ pub fn pressed(self: *const Zombie, move: combat.Move, runs: ?combat.Move) comba
         .arm => self.arm.pressed(move),
         .irons => self.irons.pressed(move),
         .gallows => self.gallows.pressed(move, runs),
+        .candelabra => self.candelabra.pressed(move),
     };
 }
 
