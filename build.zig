@@ -618,6 +618,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
     const places_bin = run_places.addOutputFileArg("zombie_sword_places.bin");
     const with_places = [_][]const u8{
         "him", "sword", "door", "shovel", "telly", "arm", "irons", "gallows", "candle", "plough",
+        "box",
     };
     for (with_places) |sheet| for (1..4) |level| {
         run_places.addFileArg(b.path(b.fmt("assets/zombie/{s}_{d}.num.txt", .{ sheet, level })));

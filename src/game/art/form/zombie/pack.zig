@@ -67,6 +67,10 @@ pub const Sheet = enum {
     plough,
     /// what it leaves, by the plough's level: a furrow in pieces, its clods, the wheat in it
     furrow,
+    /// him pulling the chain of his box, by his body's level: all else he does with it is `him`
+    box,
+    /// the box by its own level: itself and its lid by how they lean, what a hand of nails leaves
+    case,
     /// a tongue of fire by its height, for all of his that burns
     fire,
     /// the crows from three sides, the one that leads, what they tear off
@@ -89,7 +93,7 @@ pub const Sheet = enum {
             .candlefx, .furrow => true,
             .him, .himsteel, .sword, .door, .doorslab, .shovel, .spade, .fire, .crows => false,
             .telly, .tube, .runner, .arm, .limb, .irons, .iron, .gallows, .post => false,
-            .candle, .plough => false,
+            .candle, .plough, .box, .case => false,
         };
     }
 

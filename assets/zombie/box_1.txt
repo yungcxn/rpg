@@ -1,0 +1,94 @@
+body 0 45 0 14 23
+body 1 59 0 14 23
+body 2 396 0 15 22
+body 3 213 0 18 22
+body 4 249 0 17 22
+body 5 266 0 17 22
+body 6 231 0 18 22
+body 7 426 0 14 22
+body 8 658 0 16 20
+body 9 674 0 16 20
+body 10 690 0 15 20
+body 11 524 0 15 21
+body 12 440 0 14 22
+body 13 73 0 14 23
+body 14 87 0 14 23
+body 15 0 0 15 23
+body 16 101 0 14 23
+body 17 115 0 14 23
+body 18 454 0 14 22
+body 19 300 0 16 22
+body 20 283 0 17 22
+body 21 411 0 15 22
+body 22 468 0 14 22
+body 23 569 0 19 20
+body 24 624 0 17 20
+body 25 705 0 15 20
+body 26 539 0 15 21
+body 27 482 0 14 22
+body 28 129 0 14 23
+body 29 143 0 14 23
+body 30 15 0 15 23
+body 31 157 0 14 23
+body 32 30 0 15 23
+body 33 316 0 16 22
+body 34 332 0 16 22
+body 35 348 0 16 22
+body 36 364 0 16 22
+body 37 380 0 16 22
+body 38 496 0 14 22
+body 39 588 0 18 20
+body 40 606 0 18 20
+body 41 641 0 17 20
+body 42 554 0 15 21
+body 43 510 0 14 22
+body 44 171 0 14 23
+body 45 185 0 14 23
+body 46 199 0 14 23
+pull down 0 ticks 2 wrist 104,118 ankle 106,123 hand 103,122 at body:0,97,103
+pull down 1 ticks 2 wrist 103,118 ankle 106,123 hand 102,121 at body:1,97,103
+pull down 2 ticks 2 wrist 102,117 ankle 107,123 hand 99,119 at body:2,96,104
+pull down 3 ticks 2 wrist 96,116 ankle 107,123 hand 98,118 at body:3,93,104
+pull down 4 ticks 2 wrist 96,115 ankle 107,123 hand 97,118 at body:4,94,104
+pull down 5 ticks 2 wrist 96,115 ankle 107,123 hand 97,118 at body:5,94,104
+pull down 6 ticks 2 wrist 96,115 ankle 107,123 hand 98,118 at body:6,93,104
+pull down 7 ticks 2 wrist 102,114 ankle 107,123 hand 101,118 at body:7,97,104
+pull down 8 ticks 20 wrist 104,115 ankle 108,123 hand 107,117 at body:8,96,106
+pull down 9 ticks 2 wrist 104,115 ankle 108,123 hand 107,117 at body:9,96,106
+pull down 10 ticks 2 wrist 104,115 ankle 108,123 hand 106,118 at body:10,97,106
+pull down 11 ticks 2 wrist 105,116 ankle 107,123 hand 106,119 at body:11,97,105
+pull down 12 ticks 2 wrist 105,117 ankle 107,123 hand 105,120 at body:12,97,104
+pull down 13 ticks 2 wrist 104,118 ankle 106,123 hand 105,121 at body:13,97,103
+pull down 14 ticks 2 wrist 104,118 ankle 106,123 hand 104,122 at body:14,97,103
+pull down 15 ticks 2 wrist 97,120 ankle 108,123 hand 99,122 at body:15,96,103
+pull up 0 ticks 2 wrist 103,118 ankle 106,123 hand 103,122 at body:16,97,103
+pull up 1 ticks 2 wrist 102,117 ankle 106,123 hand 102,121 at body:17,97,103
+pull up 2 ticks 2 wrist 101,117 ankle 107,123 hand 99,119 at body:18,97,104
+pull up 3 ticks 2 wrist 100,116 ankle 107,123 hand 98,118 at body:19,95,104
+pull up 4 ticks 4 wrist 100,116 ankle 107,123 hand 97,118 at body:20,94,104
+pull up 5 ticks 2 wrist 101,116 ankle 107,123 hand 98,118 at body:21,96,104
+pull up 6 ticks 2 wrist 103,115 ankle 107,123 hand 101,118 at body:22,97,104
+pull up 7 ticks 20 wrist 110,115 ankle 108,123 hand 99,122 at body:23,96,106
+pull up 8 ticks 2 wrist 109,114 ankle 108,123 hand 99,122 at body:24,96,106
+pull up 9 ticks 2 wrist 106,115 ankle 108,123 hand 99,122 at body:25,97,106
+pull up 10 ticks 2 wrist 104,116 ankle 107,123 hand 99,122 at body:26,97,105
+pull up 11 ticks 2 wrist 104,117 ankle 107,123 hand 99,122 at body:27,97,104
+pull up 12 ticks 2 wrist 104,118 ankle 106,123 hand 99,122 at body:28,97,103
+pull up 13 ticks 2 wrist 103,118 ankle 106,123 hand 99,122 at body:29,97,103
+pull up 14 ticks 2 wrist 111,120 ankle 100,123 hand 99,122 at body:30,97,103
+pull right 0 ticks 2 wrist 101,120 ankle 106,123 hand 103,122 at body:31,97,103
+pull right 1 ticks 2 wrist 99,118 ankle 106,123 hand 102,121 at body:32,96,103
+pull right 2 ticks 2 wrist 99,116 ankle 107,123 hand 99,119 at body:33,95,104
+pull right 3 ticks 2 wrist 98,115 ankle 107,123 hand 98,118 at body:34,95,104
+pull right 4 ticks 2 wrist 98,115 ankle 107,123 hand 97,118 at body:35,95,104
+pull right 5 ticks 2 wrist 98,115 ankle 107,123 hand 97,118 at body:36,95,104
+pull right 6 ticks 2 wrist 99,115 ankle 107,123 hand 98,118 at body:37,95,104
+pull right 7 ticks 2 wrist 101,114 ankle 107,123 hand 101,118 at body:38,97,104
+pull right 8 ticks 20 wrist 105,120 ankle 108,123 hand 107,117 at body:39,96,106
+pull right 9 ticks 2 wrist 105,120 ankle 108,123 hand 107,117 at body:40,96,106
+pull right 10 ticks 2 wrist 104,120 ankle 108,123 hand 106,118 at body:41,97,106
+pull right 11 ticks 2 wrist 102,119 ankle 107,123 hand 106,119 at body:42,98,105
+pull right 12 ticks 2 wrist 102,119 ankle 107,123 hand 105,120 at body:43,98,104
+pull right 13 ticks 2 wrist 102,120 ankle 106,123 hand 105,121 at body:44,97,103
+pull right 14 ticks 2 wrist 101,120 ankle 106,123 hand 104,122 at body:45,97,103
+pull right 15 ticks 2 wrist 101,120 ankle 104,123 hand 104,122 at body:46,97,103

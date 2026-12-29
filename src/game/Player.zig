@@ -611,7 +611,7 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
     // a steered run goes on along the facing with no stick held (Reach's levelled run)
     const steered = input.x != 0 or input.y != 0;
     const walking = move_spec.niche.walk > 0 and (steered or move_spec.niche.steers);
-    if (move_spec.niche.steers) {
+    if (move_spec.niche.steers or self.fighter() == .casket) {
         self.niche.run_ticks = if (walking) self.niche.run_ticks +| 1 else 0;
     }
     if (walking) {

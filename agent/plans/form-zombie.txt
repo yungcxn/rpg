@@ -673,3 +673,20 @@ PLOUGH (begun 2026-12-29, right in main; plough in code, its sheets plough and f
 - frame time, optimized, 12-29: cpu p50 0.072, p99 0.206 ms, three furrows of three, by night.
 - films: live/plough.sh <level> <light|combo|pull|stamp|burst|walk|turn|bent|dash|idle> <side> (N, G
   foes behind him, NOMOB=1, W ticks he pulls, PX PY: 790 674 sand, 338 230 the bridge).
+BOX (begun 2026-12-29, right in main; casket in code, its sheets box and case)
+- done: art/form/zombie/nailed_box.zig (Stands: where its arms leave the dark, its chain's ring;
+  Reach: an arm and its elbow) and nailed_box_px.zig (draw, draw_threads, draw_chain): all 2352
+  frames of jaws.txt px for px but halves the kit rounds: test_nailed_box.txt, written anew by
+  game/nailed_box_px.py ("all"). Fast, without the game: scratch/zombie/fast/run.sh (1 s).
+- done, the moves and the system (all tested, nothing of it drawn yet but him):
+  fight/form/zombie/casket.zig (moves, the box's ticks, harm), player/ZombieCasket.zig (when he
+  pulled), player/form/zombie/casket.zig (his picture, hand(): where the chain hangs from),
+  system/weapon/Casket.zig with Casket/ Chest (where it stands, its lid), Hand (a tip, its fingers,
+  where it was 4 frames ago), Nails (the marks), Glide (eased shares), test_casket.zig.
+- the box works by itself, his move only begins it, keeps it going or ends it (Casket.Does).
+- decided while building: the tap keeps him at it till the foe is thrown out, he may walk at .5 px a
+  tick; a dash or a blow lets it spit at once, with its fear; held it bites on till let go or out of
+  breath, 24 parts a tick, two points a bite; the arm is for the nearest small one, a big one only
+  with no small one there; the big one is hauled to the lid as in the clip, he steps aside; the
+  dummy is torn at, not taken; a wall behind him: the box stands before it.
+- stand-ins: all sounds; no tree node (level casket <1..3>).

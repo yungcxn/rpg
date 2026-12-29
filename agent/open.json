@@ -409,6 +409,14 @@
       "begun": "2026-12-23 01:40",
       "subs": [
         {
+          "id": "zombie-held-stamina",
+          "title": "zombie: held weapons cost nearly no stamina: drains of 1, 2 parts, a point is 240",
+          "state": "ready",
+          "notes": [
+            "read in the code 12-29: every zombie weapon but the box (24); other forms have 8 to 24"
+          ]
+        },
+        {
           "id": "zombie-kit",
           "title": "zombie: the picked body as a puppet, the stage, limp, run, lurch, chains",
           "state": "done",
@@ -805,7 +813,7 @@
         {
           "id": "zombie-box-stand",
           "title": "zombie: box: its sheets box and case in the pack, places and pen as the kit",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "plans/form-zombie.txt: 'the box is exported'; sheets wait in scratch/zombie/tight",
             "game/jaws.py is the rule, tight/jaws.txt its 2352 frames to port against"
@@ -814,7 +822,7 @@
         {
           "id": "zombie-box-moves",
           "title": "zombie: box moves: light, held, heavy, the big foe; only the box fights; tests",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "looks: picks/zombie-*; rules: kb/design/forms.txt, plans/form-zombie.txt box"
           ]

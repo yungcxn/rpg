@@ -30,6 +30,21 @@ pub fn mixed(a: [2]f64, b: [2]f64, share: f64) [2]f64 {
     return .{ number.mix(a[0], b[0], share), number.mix(a[1], b[1], share) };
 }
 
+/// where two bones of `upper` and `lower` px between `a` and `b` meet; `turn`: 1 or -1, the side
+pub fn joint(a: [2]f64, b: [2]f64, upper: f64, lower: f64, turn: f64) [2]f64 {
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const gap = trig.hypot(dx, dy);
+    const long = if (gap == 0) 0.1 else gap;
+    const d = std.math.clamp(long, @abs(upper - lower) + 0.1, upper + lower - 0.1);
+    const along = (upper * upper - lower * lower + d * d) / (2 * d);
+    const high = @sqrt(@max(0, upper * upper - along * along));
+    return .{
+        a[0] + dx / long * along - dy / long * high * turn,
+        a[1] + dy / long * along + dx / long * high * turn,
+    };
+}
+
 /// a part laid on the rest in a line of its own: parts stay apart
 pub fn lay(out: *ZombieShape, part: *ZombieShape) void {
     part.edge(.ink);

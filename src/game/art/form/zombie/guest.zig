@@ -9,6 +9,7 @@ const number = @import("../../base/number.zig");
 const zombie_pack = @import("pack.zig");
 const ZombieShape = @import("Shape.zig");
 const static = @import("static.zig");
+const pen = @import("hanged/pen.zig");
 
 const Color = palette.Color;
 const deg = std.math.pi / 180.0;
@@ -295,8 +296,8 @@ const Body = struct {
         const start = body.way.on_view(a, y, l);
         var elbow: ?[2]f64 = null;
         if (!(in_glass and long <= own.fore + 1)) {
-            const one = joint(.{ 0, y }, .{ sign * far, z }, upper, own.fore, 1);
-            const other = joint(.{ 0, y }, .{ sign * far, z }, upper, own.fore, -1);
+            const one = pen.joint(.{ 0, y }, .{ sign * far, z }, upper, own.fore, 1);
+            const other = pen.joint(.{ 0, y }, .{ sign * far, z }, upper, own.fore, -1);
             const bent = if (other[1] < one[1]) other else one;
             // swung out to its own side seen from the front or behind: straight up it stands there
             // like a horn
@@ -409,20 +410,6 @@ const Body = struct {
         }
     }
 };
-
-fn joint(a: [2]f64, b: [2]f64, upper: f64, lower: f64, turn: f64) [2]f64 {
-    const dx = b[0] - a[0];
-    const dy = b[1] - a[1];
-    const gap = trig.hypot(dx, dy);
-    const long = if (gap == 0) 0.1 else gap;
-    const d = std.math.clamp(long, @abs(upper - lower) + 0.1, upper + lower - 0.1);
-    const along = (upper * upper - lower * lower + d * d) / (2 * d);
-    const high = @sqrt(@max(0, upper * upper - along * along));
-    return .{
-        a[0] + dx / long * along - dy / long * high * turn,
-        a[1] + dy / long * along + dx / long * high * turn,
-    };
-}
 
 // which of three tones a px across a limb has: lit, plain, in the shade
 fn shade_of(off: f64, wide: f64, lit: f64, dark: f64) u2 {

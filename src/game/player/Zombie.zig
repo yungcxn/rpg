@@ -11,6 +11,7 @@ const ZombieIrons = @import("ZombieIrons.zig");
 const ZombieGallows = @import("ZombieGallows.zig");
 const ZombieCandelabra = @import("ZombieCandelabra.zig");
 const ZombiePlough = @import("ZombiePlough.zig");
+const ZombieCasket = @import("ZombieCasket.zig");
 
 held: fight_form_zombie.Held = .{},
 /// how many steps blows have driven the sword out at his chest
@@ -45,6 +46,7 @@ irons: ZombieIrons = .{},
 gallows: ZombieGallows = .{},
 candelabra: ZombieCandelabra = .{},
 plough: ZombiePlough = .{},
+casket: ZombieCasket = .{},
 
 const Zombie = @This();
 
@@ -82,7 +84,7 @@ pub fn step(self: *Zombie, runs: ?Runs) void {
 /// which move comes next his weapon says as it is, not the move before
 pub fn chooses(self: *const Zombie) bool {
     return switch (self.held.set) {
-        .sword, .door, .shovel, .telly, .plough => false,
+        .sword, .door, .shovel, .telly, .plough, .casket => false,
         .arm, .irons, .gallows, .candelabra => true,
     };
 }
@@ -90,7 +92,7 @@ pub fn chooses(self: *const Zombie) bool {
 /// the move a press starts as his weapon is now, out of the one that `runs`
 pub fn pressed(self: *const Zombie, move: combat.Move, runs: ?combat.Move) combat.Move {
     return switch (self.held.set) {
-        .sword, .door, .shovel, .telly, .plough => move,
+        .sword, .door, .shovel, .telly, .plough, .casket => move,
         .arm => self.arm.pressed(move),
         .irons => self.irons.pressed(move),
         .gallows => self.gallows.pressed(move, runs),
