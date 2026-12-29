@@ -139,7 +139,7 @@ fn table(comptime gain: usize) Moves {
             .windup = 0,
             .recover = 1,
             .cancel_from = 1,
-            .niche = .{ .drain = 1, .walk = fixed.sub(28.0 / 18.0), .steers = true },
+            .niche = .{ .walk = fixed.sub(28.0 / 18.0), .steers = true },
         },
         .arm_light2 = .{
             .windup = 0,
@@ -170,7 +170,6 @@ fn table(comptime gain: usize) Moves {
             .windup = 0,
             .recover = 1,
             .cancel_from = 1,
-            .niche = .{ .drain = 2 },
         },
         .arm_heavy2 = .{
             .windup = 0,

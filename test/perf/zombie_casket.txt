@@ -1,0 +1,50 @@
+# perf scene: the zombie's box at body and box level 3: four arms at four crabs again and again, the
+# lid held at one and then another, from the side, from the front and from behind, dragged between
+pause
+tree bare
+fx impact off
+weather clear
+clock 0
+form zombie
+scariness 3
+level casket 3
+weapon casket
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 522 590 0
+mob 0 recover 60000
+spawn crab 523 591 1
+mob 1 recover 60000
+spawn crab 523 589 2
+mob 2 recover 60000
+spawn crab 521 591 3
+mob 3 recover 60000
+step 30
+expect form=zombie
+perf open
+tap attack
+step 90
+tap attack
+step 90
+tap heavy
+step 180
+hold heavy
+step 160
+release
+step 60
+hold down
+step 30
+release
+tap attack
+step 90
+tap heavy
+step 180
+hold up
+step 30
+release
+tap attack
+step 90
+perf close
+quit

@@ -803,7 +803,9 @@ design forms: the user's decisions on the forms (morphs)
   furrow, that is the big hit and the stun; held: a bigger explosion a stage; no furrow falls shut.
   In game the plough strikes only behind him, as in the clips (the user 2026-12-29, q and a: neither
   turned for him, nor past him, nor by its turn): a weapon for being chased, he turns away himself.
-  Screen held: he walks slowly, blows do not stop it; dash or no stamina lets her out at the stage
+  Holding a weapon costs him no stamina, nor does walking with it (the user 2026-12-30: "never... i
+  never introduced this"); only the box's held lid does, his own ask of 12-25.
+  Screen held: he walks slowly, blows do not stop it; a dash lets her out at the stage
   reached. Shovel's hill: no rise on wall or water, stops every shot, theirs and his.
   His dragged chains (level 2 and 3) do nothing to foes (the user 2026-12-25, q and a).
 - form gates (2026-12-04): the werewolf runs through fire; a mist barrier only the vampire

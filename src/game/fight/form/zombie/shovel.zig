@@ -219,7 +219,7 @@ fn table(comptime gain: usize) Moves {
         .recover = 1,
         .cast = .own,
         .cancel_from = 1,
-        .niche = .{ .turns = true, .drain = 2 },
+        .niche = .{ .turns = true },
     };
     return .{
         .light1 = scoop,

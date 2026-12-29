@@ -1,4 +1,4 @@
-//! a small foe the drill threw goes end over end: its own cell turned by eighths, px by px
+//! a small foe thrown end over end or held askew: its own cell turned, px by px
 
 const std = @import("std");
 const palette = @import("palette");
@@ -34,8 +34,11 @@ const Cut = struct {
 pub fn add(sorted: *Sorted, game: *const Game, i: usize, sprite: layout.Sprite, key: f32) bool {
     if (!game.runs.drill.awake) return false;
     const turn = game.runs.drill.tumble_of(i, game.tick) orelse return false;
-    return lay(sorted, game, i, sprite, key, turn);
+    return lay(sorted, game, i, sprite, key, turn, .eighths);
 }
+
+/// how finely a turn is seen: thrown he goes over in jerks, in a hand he hangs as he hangs
+const Fine = enum { eighths, whole };
 
 /// in place of `sprite`, the foe turned over by `turn` of a whole one; false: he stands, or is too
 /// big for it
@@ -46,12 +49,17 @@ pub fn lay(
     sprite: layout.Sprite,
     key: f32,
     turn: f32,
+    fine: Fine,
 ) bool {
-    const eighth: usize = @intFromFloat(@mod(@round(turn * 8), 8));
+    const seen: f32 = switch (fine) {
+        .eighths => 8,
+        .whole => angles,
+    };
+    const angle: usize = @intFromFloat(@mod(@round(turn * seen) * (angles / seen), angles));
     const size: layout.Size = @bitCast(sprite.size);
     const fits = @max(size.w, size.h) <= cell_px / layout.tile_px and !size.second_page;
     var skins: [view_mob.most_skins]layout.Sprite = undefined;
-    if (eighth == 0 or !fits or view_mob.skins(game, i, &skins) > 0) return false;
+    if (angle == 0 or !fits or view_mob.skins(game, i, &skins) > 0) return false;
 
     var cut: Cut = undefined;
     takes(&cut, sprite, size);
@@ -69,7 +77,7 @@ pub fn lay(
     shade(&purse, fixed.px_float(game.mobs.feet(i)), key);
 
     scratch.begin(corner, .{ window, window });
-    turned(&scratch, &cut, center, middle, eighth);
+    turned(&scratch, &cut, center, middle, angle);
     scratch.lay(layer.lit_pen(), .ink, std.math.inf(f64));
     columns.pay(&purse, key);
     purse.pay(key, max_sprites, .{});
@@ -101,12 +109,17 @@ fn takes(cut: *Cut, sprite: layout.Sprite, size: layout.Size) void {
     }
 }
 
-const diagonal = std.math.sqrt1_2;
-const cosines = [8]f64{ 1, diagonal, 0, -diagonal, -1, -diagonal, 0, diagonal };
+const angles = 64;
+const cosines = blk: {
+    var out: [angles]f64 = undefined;
+    for (&out, 0..) |*own, i| own.* = @cos(std.math.tau * @as(f64, @floatFromInt(i)) / angles);
+    for (0..4) |quarter| out[quarter * angles / 4] = ([4]f64{ 1, 0, -1, 0 })[quarter];
+    break :blk out;
+};
 
-fn turned(on: *Scratch, cut: *const Cut, center: [2]f64, from: [2]f64, eighth: usize) void {
-    const cosine = cosines[eighth];
-    const sine = cosines[(eighth + 6) % 8];
+fn turned(on: *Scratch, cut: *const Cut, center: [2]f64, from: [2]f64, angle: usize) void {
+    const cosine = cosines[angle];
+    const sine = cosines[(angle + angles * 3 / 4) % angles];
     const across = @max(from[0] - to_float(cut.sides[0]), to_float(cut.sides[1]) - from[0]);
     const up = @max(from[1] - to_float(cut.top), to_float(cut.feet) - from[1]);
     const reach = @min(half, @ceil(@sqrt(across * across + up * up)) + 1);

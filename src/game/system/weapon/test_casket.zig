@@ -116,6 +116,27 @@ test "casket: heavy: it takes one in, bites him 2, 3, 4 times and throws him out
     };
 }
 
+test "casket: who is brought in hangs from the hand that has him, never ahead of it" {
+    for (1..4) |level| for (dirs) |dir| {
+        errdefer std.debug.print("M level {d} {t}\n", .{ level, dir });
+        var game = before(@intCast(level), dir, four[0..1], &.{.{ 44, 0 }});
+        game.step(test_util.press(.heavy));
+        const run = &game.runs.casket;
+        var hung: usize = 0;
+        for (0..own.fetch.in) |_| {
+            waits(&game, .empty, 1);
+            if (run.does != .fetches or run.has == null) continue;
+            if (run.ticks <= own.fetch.pulls + 1) continue;
+            const feet = fixed.float_of(game.mobs.feet(0)[1]) + run.apart[1] - run.lifted;
+            const hangs = run.hands[0].tip[1] + game.mobs.size_px(0) * 0.4 + 2;
+            errdefer std.debug.print("M tick {d}: {d} {d}\n", .{ run.ticks, feet, hangs });
+            try t.expect(@abs(feet - hangs) < 6);
+            hung += 1;
+        }
+        try t.expect(hung > 10);
+    };
+}
+
 test "casket: held the lid goes on past the tap's bites, he walks; let go he is thrown out" {
     for (dirs) |dir| {
         var game = before(1, dir, four[0..1], &.{.{ 34, 0 }});

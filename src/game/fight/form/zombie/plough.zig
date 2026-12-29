@@ -148,7 +148,6 @@ fn table(comptime gain: usize) Moves {
             .recover = 1,
             .cancel_from = 1,
             .damage = tear_damage(gain),
-            .niche = .{ .drain = 1 },
         },
         .arm_light1 = .{
             .windup = 0,
@@ -172,7 +171,6 @@ fn table(comptime gain: usize) Moves {
             .recover = 1,
             .cancel_from = 1,
             .damage = wheat_damage(gain, 1),
-            .niche = .{ .drain = 1 },
         },
         .arm_heavy2 = .{
             .windup = 0,

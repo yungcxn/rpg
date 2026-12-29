@@ -202,7 +202,6 @@ fn table(comptime gain: usize) Moves {
             .recover = 1,
             .cast = .own,
             .cancel_from = 1,
-            .niche = .{ .drain = 2 },
         },
         .arm_light2 = .{
             .windup = throws_at,

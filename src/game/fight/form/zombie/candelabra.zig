@@ -192,7 +192,6 @@ fn table(comptime gain: usize) Moves {
             .recover = 1,
             .cancel_from = 1,
             .damage = fire_harm[gain],
-            .niche = .{ .drain = 1 },
         },
         .heavy = .{
             .windup = winds,
@@ -209,7 +208,7 @@ fn table(comptime gain: usize) Moves {
             .recover = 1,
             .cancel_from = 1,
             .damage = lit_damage(gain, 0),
-            .niche = .{ .turns = true, .drain = 1 },
+            .niche = .{ .turns = true },
         },
         .arm_heavy2 = .{
             .windup = 0,

@@ -227,7 +227,7 @@ fn table(comptime gain: usize) Moves {
             .windup = 0,
             .recover = 1,
             .cancel_from = 1,
-            .niche = .{ .drain = 1, .walk = fixed.sub(20.0 / 24.0) },
+            .niche = .{ .walk = fixed.sub(20.0 / 24.0) },
         },
         .arm_light2 = .{
             .windup = 0,

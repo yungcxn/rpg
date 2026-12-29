@@ -30,6 +30,7 @@ const candelabra_drawn = @import("zombie/candelabra_drawn.zig");
 const candelabra_fires = @import("zombie/candelabra_fires.zig");
 const plough_drawn = @import("zombie/plough_drawn.zig");
 const furrow_drawn = @import("zombie/furrow_drawn.zig");
+const casket_drawn = @import("zombie/casket_drawn.zig");
 const tumbled = @import("cyborg/drill/tumbled.zig");
 const key_bias = @import("../key_bias.zig");
 const blink = @import("../blink.zig");
@@ -46,11 +47,12 @@ pub const max_sprites = 2 * crow_ways.most_birds + 5 + streaks_most + Lurch.mark
     telly_drawn.max_sprites + telly_out.max_sprites + arm_drawn.max_sprites +
     tumbled.max_sprites + irons_drawn.max_sprites + gallows_drawn.max_sprites +
     candelabra_drawn.max_sprites + candelabra_fires.max_sprites +
-    plough_drawn.max_sprites + furrow_drawn.max_sprites;
+    plough_drawn.max_sprites + furrow_drawn.max_sprites + casket_drawn.max_sprites;
 pub const max_ground = Lurch.marks_most + sword_drawn.max_ground + door_drawn.max_ground +
     shovel_drawn.max_ground + telly_out.max_ground + arm_drawn.max_ground +
     irons_drawn.max_ground + gallows_drawn.max_ground + candelabra_drawn.max_ground +
-    candelabra_fires.max_ground + plough_drawn.max_ground + furrow_drawn.max_ground;
+    candelabra_fires.max_ground + plough_drawn.max_ground + furrow_drawn.max_ground +
+    casket_drawn.max_ground;
 
 /// what lies and flies apart from him
 pub fn add_field(sorted: *Sorted, game: *const Game) void {
@@ -62,6 +64,7 @@ pub fn add_field(sorted: *Sorted, game: *const Game) void {
     if (game.runs.irons.awake) irons_drawn.add_marks(sorted, &game.runs.irons);
     if (game.runs.gallows.awake) gallows_drawn.add_marks(sorted, &game.runs.gallows);
     if (game.runs.candelabra.awake) candelabra_fires.add_marks(sorted, &game.runs.candelabra);
+    if (game.runs.casket.awake) casket_drawn.add_marks(sorted, &game.runs.casket);
     add_marks(sorted, &game.lurch);
     add_crows(sorted, &game.crows, game.tick);
 }
@@ -128,6 +131,7 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
         candelabra_fires.add(sorted, &game.runs.candelabra, cam, game.tick);
     }
     if (game.runs.plough.awake) furrow_drawn.add(sorted, game, cam);
+    if (game.runs.casket.awake) sods_drawn.add(sorted, &game.runs.casket.sods, cam);
     if (player.drawn_id() != .zombie) return;
     const irons: irons_drawn.Seen = .{
         .player = player,
@@ -163,6 +167,12 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
         .cam = cam,
     };
     if (player.fighter() == .plough) plough_drawn.add(sorted, plough);
+    if (player.fighter() == .casket) casket_drawn.add(sorted, .{
+        .game = game,
+        .run = &game.runs.casket,
+        .feet = stored.stand(figure),
+        .cam = cam,
+    });
     if (blink.off(game)) return;
     if (player.fighter() == .plough) plough_drawn.add_strap(sorted, plough);
     if (player.fighter() == .telly) telly_drawn.add_held(sorted, telly);
@@ -236,18 +246,34 @@ fn moved_aside(sprite: *layout.Sprite, off: [2]f32) void {
     sprite.y += @round(off[1]);
 }
 
-/// who is in the hand of his arm, or in a noose, is where that is
+/// who is in the hand of his arm, in a noose or in a hand of his box is where that is
 pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
     if (game.runs.arm.awake) moved_aside(sprite, game.runs.arm.apart_of(i));
     if (game.runs.gallows.awake) moved_aside(sprite, game.runs.gallows.apart_of(i));
+    if (game.runs.casket.awake) {
+        moved_aside(sprite, game.runs.casket.apart_of(i));
+        // his bar and signs stand over the box
+        sprite.y -= casket_drawn.raises(&game.runs.casket, i);
+    }
 }
 
-/// in place of `sprite`: who lies or hangs in the hand of his arm, or in a noose
+/// in place of `sprite`: who lies or hangs in the hand of his arm, in a noose, in his box
 pub fn turned(sorted: *Sorted, game: *const Game, i: usize, sprite: layout.Sprite, key: f32) bool {
+    if (game.runs.casket.awake) {
+        if (casket_drawn.add_guest(sorted, game, i, sprite)) return true;
+        if (game.runs.casket.turn_of(i)) |turn| {
+            return tumbled.lay(sorted, game, i, sprite, key, turn, .whole);
+        }
+    }
     const in_hand = if (game.runs.arm.awake) game.runs.arm.turn_of(i) else null;
     const hangs = if (game.runs.gallows.awake) game.runs.gallows.turn_of(i) else null;
     const turn = in_hand orelse hangs orelse return false;
-    return tumbled.lay(sorted, game, i, sprite, key, turn);
+    return tumbled.lay(sorted, game, i, sprite, key, turn, .eighths);
+}
+
+/// what mob i wears is drawn with it already: it is in his box
+pub fn wears_inside(game: *const Game, i: usize) bool {
+    return game.runs.casket.awake and game.runs.casket.is_in(i);
 }
 
 pub fn light(_: *const Player, _: [3]f32, _: layout.Sprite) ?layout.Light {

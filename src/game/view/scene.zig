@@ -374,7 +374,11 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
             view_form_pirate_captain.bent(sorted, game, i, sprite, key);
         if (!by_px) sorted.add_keyed(sprite, key);
         var skins: [view_mob.most_skins]layout.Sprite = undefined;
-        for (skins[0..view_mob.skins(game, i, &skins)]) |skin| {
+        const worn_apart = if (view_form_zombie.wears_inside(game, i))
+            0
+        else
+            view_mob.skins(game, i, &skins);
+        for (skins[0..worn_apart]) |skin| {
             var worn =
                 view_fight_status.tinted(&game.statuses, game.tick, .mob(i), over, skin);
             worn.x += sprite.x - plain.x;

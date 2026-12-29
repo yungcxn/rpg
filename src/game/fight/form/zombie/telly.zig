@@ -233,7 +233,7 @@ fn table(comptime gain: usize) Moves {
             .recover = 1,
             .cancel_from = 1,
             .damage = swing_damage(gain, cable_most),
-            .niche = .{ .turns = true, .drain = 2, .walk = fixed.sub(0.7) },
+            .niche = .{ .turns = true, .walk = fixed.sub(0.7) },
         },
         .arm_light2 = .{
             .windup = 0,
@@ -256,7 +256,7 @@ fn table(comptime gain: usize) Moves {
             .windup = 0,
             .recover = 1,
             .cancel_from = 1,
-            .niche = .{ .drain = 1, .walk = fixed.sub(0.4) },
+            .niche = .{ .walk = fixed.sub(0.4) },
         },
         .arm_heavy2 = .{
             .windup = 0,

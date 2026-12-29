@@ -4,7 +4,7 @@
 at: [2]f64 = .{ 0, 0 },
 lies: ploughshare.Lies = .{},
 /// px its rope hangs through
-sag: f64 = 5,
+sag: f64 = rests_sag,
 /// how far its wheel has rolled (level 2)
 wheel: f64 = 0,
 /// px it went in this tick
@@ -29,6 +29,9 @@ const ploughshare_px = @import("../../../art/form/zombie/ploughshare_px.zig");
 // the rule: Plough.follow of agent/workfiles/art/zombie/plough.py and swing of game/furrow.py, a
 // frame of theirs is two ticks
 const Share = @This();
+
+/// px the rope hangs through as nothing pulls at it
+const rests_sag = 5;
 const Dir = SheetStrip.Dir;
 const deg = std.math.pi / 180.0;
 const slant = ploughshare.slant;
@@ -80,7 +83,7 @@ pub fn put(self: *Share, level: u2, him: [2]f64, dir: Dir) void {
     const angle = angle_of(dir);
     // a field each: what traces does not count of the trail stays stale, all of it is a memcpy
     self.lies = .{ .level = level, .yaw = angle };
-    self.sag = 5;
+    self.sag = rests_sag;
     self.wheel = 0;
     self.went = .{ 0, 0 };
     self.round = null;

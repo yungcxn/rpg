@@ -1055,3 +1055,67 @@ step 12
 golden zombie_plough_heave
 mob 0 down 10
 step 160
+# his box: a crab brought in round him, the lid open on one, four arms out at three
+form human
+step 400
+form zombie
+scariness 1
+level casket 1
+weapon casket
+tp 519 590
+hold down
+step 2
+release down
+spawn crab 519 593 0
+mob 0 recover 60000
+step 10
+tap heavy
+step 36
+golden zombie_casket_fetch
+step 60
+mob 0 down 10
+step 160
+form human
+step 400
+form zombie
+scariness 2
+level casket 2
+weapon casket
+tp 519 590
+hold left
+step 2
+release left
+spawn crab 516 590 0
+mob 0 recover 60000
+step 10
+tap heavy
+step 62
+golden zombie_casket_lid
+step 60
+mob 0 down 10
+step 160
+form human
+step 760
+form zombie
+scariness 3
+level casket 3
+weapon casket
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 522 590 0
+mob 0 recover 60000
+spawn crab 523 591 1
+mob 1 recover 60000
+spawn crab 523 589 2
+mob 2 recover 60000
+step 10
+tap attack
+step 34
+golden zombie_casket_arms
+step 60
+mob 0 down 10
+mob 1 down 10
+mob 2 down 10
+step 160

@@ -702,7 +702,9 @@ fn shuts_on(self: *Casket, scene: Scene, i: u8, weight: combat.Weight) void {
     const up: f32 = @floatCast(nailed_box.tall[level - 1] * 0.5);
     scene.parts.burst(.spark, at, up, 5 + level, 2.2, 1.6);
     const harm = own_fight.bite_damage(level - 1);
-    _ = fight_hit.hit_mob(scene, i, weight, harm, 2, at, .thud);
+    // it is seen where his teeth are, half way up
+    const teeth = at - @Vector(2, i32){ 0, fixed.from_float(up) };
+    _ = fight_hit.hit_mob(scene, i, weight, harm, 2, teeth, .thud);
     if (scene.mobs.alive(i)) return;
     self.drops();
 }
@@ -889,10 +891,12 @@ fn arms_go(self: *Casket, scene: Scene) void {
     const share = @as(f64, @floatFromInt(self.ticks -| own_fight.fetch.pulls)) /
         (own_fight.fetch.in - own_fight.fetch.pulls);
     const at = its_feet(scene, i);
-    const to = [2]f64{ hand.tip[0], number.mix(at[1], foot, @min(1, share)) };
+    // his feet never run ahead of the hand that has him
+    const hangs = hand.tip[1] + middle_up(scene, i) + 2;
+    const to = [2]f64{ hand.tip[0], @max(hangs, number.mix(at[1], foot, @min(1, share))) };
     const quick = 12;
     brings(scene, i, to, quick);
-    self.lifted = @floatCast(@max(0, to[1] - hand.tip[1] - middle_up(scene, i) - 2));
+    self.lifted = @floatCast(to[1] - hangs);
 }
 
 /// what no body keeps up with is made up for as he is drawn

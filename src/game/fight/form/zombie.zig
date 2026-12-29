@@ -98,3 +98,16 @@ pub const crows = struct {
     pub const near = 30;
     pub const far = 100;
 };
+
+test "holding a weapon costs him no stamina, but the lid of his box" {
+    const t = std.testing;
+    inline for (comptime std.enums.values(Set)) |set| {
+        const file = files.get(set);
+        inline for (.{ file.moves, file.raised[0], file.raised[1] }) |table| {
+            inline for (@typeInfo(@TypeOf(table)).@"struct".field_names) |name| {
+                const chews = set == .casket and @field(combat.Move, name) == file.chews;
+                try t.expectEqual(chews, @field(table, name).niche.drain > 0);
+            }
+        }
+    }
+}

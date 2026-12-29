@@ -225,11 +225,7 @@ fn table(comptime gain: usize) Moves {
         // never pressed: his keys name his moves
         .roll_attack = punch,
         .sprint_attack = punch,
-        .arm_light1 = blk: {
-            var push = held;
-            push.niche.drain = 2;
-            break :blk push;
-        },
+        .arm_light1 = held,
         .arm_light2 = .{
             .windup = shove_at,
             .recover = ticks_of(.push_end) - shove_at - out_ticks,

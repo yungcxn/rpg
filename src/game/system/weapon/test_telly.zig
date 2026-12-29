@@ -77,15 +77,17 @@ test "telly: who stands inside the ring is struck by the cable, half as hard as 
     try t.expect(took[1] > 0 and took[1] <= took[0] / 2);
 }
 
-test "telly: light held: it goes round and round him and strikes each turn, his stamina goes" {
+test "telly: light held: it goes round and round him and strikes each turn, his stamina stays" {
     var game = facing(1, 40);
     stands(&game, 44);
     const before = game.mobs.hp[0];
+    // the blow costs, holding on does not
+    waits(&game, .attack, 60);
     const breath = game.vitals.stamina;
-    waits(&game, .attack, 200);
+    waits(&game, .attack, 140);
     try t.expectEqual(fight_form_zombie_telly.whirls, game.player.move);
     try t.expect(before - game.mobs.hp[0] >= 3 * fight_form_zombie_telly.swing_damage(0, 3));
-    try t.expect(game.vitals.stamina < breath);
+    try t.expect(game.vitals.stamina >= breath);
     waits(&game, null, 120);
     try t.expectEqual(.idle, game.player.mode);
 }

@@ -197,7 +197,7 @@ fn table(comptime gain: usize) Moves {
             .recover = 1,
             .cancel_from = 1,
             .damage = swing_damage(gain, 0),
-            .niche = .{ .turns = true, .drain = 1 },
+            .niche = .{ .turns = true },
         },
         .arm_light2 = .{
             .windup = 0,
@@ -231,7 +231,7 @@ fn table(comptime gain: usize) Moves {
             .recover = 1,
             .cancel_from = 1,
             .damage = home_damage(gain, 0),
-            .niche = .{ .turns = true, .drain = 1 },
+            .niche = .{ .turns = true },
         },
         .arm_heavy2 = .{
             .windup = 0,
