@@ -631,9 +631,14 @@ CANDELABRA (begun 2026-12-29, right in main; candelabra in code, its sheets cand
   nobody; heavy held ends by itself once all is long, let go early keeps what came back; a lump's
   bite drains and never moves him; with a big one ahead it falls on him, not into the grass; a row
   of fires leaves no gap. It passes behind him as he turns, he walks on at once.
-- to draw: the stand (put at foot, further down as it lies: fw in lamp.py), its flames, streak, the
-  loose wheel and its chain, both ends of it (lampstand_px.chain), blazes (Bed.flame through
-  draw_tongue, Bed.ground), pillars, lumps, drops with their tail, crust, bang, the flow of wax
-  (Flow.share; drawup in lamp.py), torn grass (gallows_holds.add_sods takes a Gallows: let it take
-  the Sods), light at night (view/form/zombie.zig light() is null).
+- done, the pen: view/form/zombie/candelabra_drawn.zig (stand, flames, streak, loose wheel, wax
+  that comes back, light by night), candelabra_fires.zig (grass alight, pillars, lumps, drops,
+  burst; fires that lie together share a light, 10 of the frame's 32 at most), sods_drawn.zig (the
+  torn grass, the gallows' too). Seen in films at every level, by day and night, with crab and ogre.
+- decided while drawing: it strikes on the tick it lies there whole (fell 1, ram 3 ticks after his
+  frame): the hit stop held it half way down; he turns to his other side before the stand goes by
+  him, else it jumped back for two ticks; half way over it is on a big one, not behind him.
 - stand-ins: all sounds; no tree node (level candelabra <1..3>).
+- frame time, optimized, 12-29: cpu p50 0.096, p99 0.169 ms, by night with all its lights.
+- films: live/candelabra.sh <level> <fell|combo|big|push|ram|draw|walk|turn|dash|idle> <side> (as
+  gallows.sh; MOB=ogre for big, CLOCK=0 night).

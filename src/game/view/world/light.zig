@@ -16,6 +16,7 @@ const view_form_cyborg_holo = @import("../form/cyborg/holo.zig");
 const alien_glow = @import("../form/alien/glow.zig");
 const stored = @import("../../art/base/stored.zig");
 const view_form_pirate_captain = @import("../form/pirate/captain.zig");
+const candelabra_drawn = @import("../form/zombie/candelabra_drawn.zig");
 const fight_form = @import("../../fight/form.zig");
 const system_fx_particle = @import("../../system/fx/particle.zig");
 const zap = @import("../fight/zap.zig");
@@ -233,6 +234,8 @@ pub fn lights(
     lit.n += view_form_pirate_cutlass.lights(game, sun, lit.out[lit.n..]);
     lit.n += alien_glow.lights(game, stored.stand(figure), sun, lit.out[lit.n..]);
     lit.n += view_form_pirate_captain.lights(game, sun, lit.out[lit.n..]);
+    const his = stored.stand(figure);
+    lit.n += candelabra_drawn.lights(game, his, sun, cam, view, lit.out[lit.n..]);
 
     const flying = Glowy.thrown(&game.shots);
     if (game.player.weapon == .glowy or flying != null) {

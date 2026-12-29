@@ -774,7 +774,29 @@
         {
           "id": "zombie-candle-drawn",
           "title": "zombie: candelabra drawn: stand, flames, burning grass, wax; goldens, perf",
-          "state": "running",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-plough-stand",
+          "title": "zombie: plough: its three sheets in the pack, places and pen, px for px as the kit",
+          "state": "ready",
+          "notes": [
+            "plans/form-zombie.txt: 'the plough is exported'; sheets wait in scratch/zombie/tight"
+          ]
+        },
+        {
+          "id": "zombie-plough-moves",
+          "title": "zombie: plough moves: furrow opened, driven on, thrown up; what falls in; tests",
+          "state": "ready",
+          "notes": [
+            "decide the stand's strike tick by the pose, not a frame early: candelabra 12-29"
+          ]
+        },
+        {
+          "id": "zombie-plough-drawn",
+          "title": "zombie: plough drawn: plough, rope, strap, furrow, wheat; films, goldens, perf",
+          "state": "ready",
           "notes": []
         },
         {
@@ -782,7 +804,7 @@
           "title": "zombie: the last four weapons in game: gallows, candelabra, plough, box",
           "state": "running",
           "notes": [
-            "gallows whole, candelabra works undrawn; next its picture, then plough, box",
+            "gallows and candelabra whole; next the plough, then the box",
             "plans/form-zombie.txt IN GAME: order, what is a picture, what the pen draws",
             "looks: picks/zombie-*; rules: kb/design/forms.txt"
           ]

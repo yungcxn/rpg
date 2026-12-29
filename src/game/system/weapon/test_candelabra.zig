@@ -258,3 +258,63 @@ test "candelabra: he turns, it comes round to his other side and stands there" {
     try t.expectApproxEqAbs(16, right, 0.5);
     try t.expectEqual(@as(f64, 1), run.stand.stands.faces);
 }
+
+test "candelabra: swept to his other side it stays there, no tick of it back where it came from" {
+    for ([_]u2{ 1, 2, 3 }) |level| for ([_]@FieldType(@TypeOf(facing(1, 44).player), "dir"){
+        .right, .left, .down, .up,
+    }) |dir| {
+        var game = facing(level, 44);
+        const run = &game.runs.candelabra;
+        puts(&game, -400);
+        game.player.dir = dir;
+        waits(&game, .empty, 40);
+        game.step(test_util.press(.attack));
+        till(&game, own.falls_at + 6);
+        goes_on(&game);
+        try t.expectEqual(own.sweeps, game.player.move);
+        till(&game, own.swept_at - 1);
+        var last = run.stand.head();
+        const from = game.player.feet_middle();
+        for (0..12) |_| {
+            waits(&game, .empty, 1);
+            const now = run.stand.head();
+            const went = fixed.to_float(game.player.feet_middle() - from);
+            errdefer std.debug.print("M {d} {t}: {any} {any}\n", .{ level, dir, last, now });
+            try t.expect(@abs(now[0] - last[0]) < 9 + @abs(went[0]));
+            try t.expect(@abs(now[1] - last[1]) < 9 + @abs(went[1]));
+            last = now;
+        }
+    };
+}
+
+test "candelabra: as it strikes it lies there whole, on the grass, on a big one, rammed" {
+    const lampstand = @import("../../art/form/zombie/lampstand.zig");
+    for ([_]u2{ 1, 2, 3 }) |level| for ([_]@import("../../input/control.zig").Action{
+        .attack, .heavy,
+    }) |key| {
+        var game = facing(level, 44);
+        const run = &game.runs.candelabra;
+        game.step(test_util.press(key));
+        till(&game, if (key == .attack) own.falls_at else own.rams_at);
+        const least = lampstand.lies[level - 1] - 18;
+        errdefer std.debug.print("M {d} {t}: {d}\n", .{ level, key, run.stand.stands.tilt });
+        try t.expect(lost(&game) > 0 and run.stand.stands.tilt >= least);
+    };
+}
+
+test "candelabra: cut short as it falls on a big one, nobody is under it any more" {
+    var game = facing(2, 46);
+    test_util.become(&game, 0, .ogre);
+    test_util.still(&game, 0);
+    game.mobs.hp[0] = plenty;
+    puts(&game, 46);
+    waits(&game, .empty, 2);
+    const run = &game.runs.candelabra;
+    game.step(test_util.press(.attack));
+    waits(&game, .empty, 4);
+    try t.expectEqual(own.fells_big, game.player.move);
+    try t.expectEqual(0, run.under);
+    game.player.mode = .idle;
+    waits(&game, .empty, 2);
+    try t.expectEqual(null, run.under);
+}

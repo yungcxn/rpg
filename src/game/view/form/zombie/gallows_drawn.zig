@@ -104,9 +104,7 @@ pub fn put_shape(
     at: [2]f64,
     key: f64,
 ) void {
-    layer.begin(seen.cam);
-    laid.lay(shape, layer.lit_pen(), .{ @floatCast(at[0]), @floatCast(at[1]) }, false);
-    layer.put(sorted, @floatCast(key));
+    laid.put(sorted, layer, seen.cam, shape, at, key, false);
 }
 
 pub fn rounded(at: [2]f64) [2]f64 {

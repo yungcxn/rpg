@@ -1,0 +1,42 @@
+# perf scene: the zombie's candelabra at body and candelabra level 3: felled with its wheel, swept,
+# torn up, pushed on behind rows of fires, rammed, its wax drawn up, by night: all its lights
+pause
+tree bare
+fx impact off
+weather clear
+clock 0
+form zombie
+scariness 3
+level candelabra 3
+weapon candelabra
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 522 590 0
+mob 0 recover 60000
+spawn crab 523 590 1
+mob 1 recover 60000
+spawn crab 524 590 2
+mob 2 recover 60000
+step 30
+expect form=zombie
+perf open
+tap attack
+step 70
+tap attack
+step 60
+tap attack
+step 90
+hold attack
+step 240
+release
+step 60
+tap heavy
+step 130
+hold heavy
+step 200
+release
+step 90
+perf close
+quit

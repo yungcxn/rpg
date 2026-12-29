@@ -921,3 +921,68 @@ release
 mob 0 down 10
 mob 1 down 10
 step 160
+# his candelabra: its wheel off its trunk, swept round over burning grass, rammed down by night
+form human
+step 400
+form zombie
+scariness 3
+level candelabra 3
+weapon candelabra
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 522 590 0
+mob 0 recover 60000
+step 10
+tap attack
+step 60
+golden zombie_candelabra_wheel
+mob 0 down 10
+step 160
+form human
+step 400
+form zombie
+scariness 2
+level candelabra 2
+weapon candelabra
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 522 590 0
+mob 0 recover 60000
+step 10
+tap attack
+step 56
+tap attack
+step 34
+golden zombie_candelabra_sweep
+mob 0 down 10
+step 160
+form human
+step 400
+clock 0
+form zombie
+scariness 1
+level candelabra 1
+weapon candelabra
+tp 519 590
+hold right
+step 2
+release right
+spawn crab 522 590 0
+mob 0 recover 60000
+step 10
+tap attack
+step 130
+tap attack
+step 130
+tap attack
+step 130
+tap heavy
+step 48
+golden zombie_candelabra_ram
+mob 0 down 10
+clock 12
+step 160

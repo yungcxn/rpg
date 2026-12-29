@@ -9,7 +9,7 @@ const stored = @import("../../../art/base/stored.zig");
 const input_control = @import("../../../input/control.zig");
 const test_util = @import("../../../system/test_util.zig");
 const gallows_drawn = @import("gallows_drawn.zig");
-const gallows_holds = @import("gallows_holds.zig");
+const sods_drawn = @import("sods_drawn.zig");
 
 const t = std.testing;
 
@@ -30,7 +30,7 @@ const Most = struct {
         const cam = [2]f32{ feet[0] - 160, feet[1] - 90 };
         const run = &game.runs.gallows;
         gallows_drawn.add_marks(&sorted, run);
-        gallows_holds.add_sods(&sorted, run, cam);
+        sods_drawn.add(&sorted, &run.crawl.sods, cam);
         self.torn = @max(self.torn, sorted.n);
         gallows_drawn.add_all(&sorted, .{
             .game = game,

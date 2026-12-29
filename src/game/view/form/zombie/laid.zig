@@ -1,6 +1,7 @@
 //! a shape the pen drew round his feet, laid on the world, turned over as his pictures are
 
 const palette = @import("palette");
+const Sorted = @import("engine:Sorted.zig");
 const ZombieShape = @import("../../../art/form/zombie/Shape.zig");
 const Layer = @import("../../fight/Layer.zig");
 
@@ -11,6 +12,22 @@ pub fn lay(shape: *const ZombieShape, pen: Layer.Pen, at: [2]f32, flip: bool) vo
         const y: f64 = @floatFromInt(own.y);
         pen.put(@as(f64, at[0]) + x, @as(f64, at[1]) + y, own.color);
     }
+}
+
+/// a shape drawn round `at`, px of the view, on the sorted list at `key`; `burns`: lit by itself
+pub fn put(
+    sorted: *Sorted,
+    layer: *Layer,
+    cam: [2]f32,
+    shape: *const ZombieShape,
+    at: [2]f64,
+    key: f64,
+    burns: bool,
+) void {
+    layer.begin(cam);
+    const pen = if (burns) layer.pen() else layer.lit_pen();
+    lay(shape, pen, .{ @floatCast(at[0]), @floatCast(at[1]) }, false);
+    layer.put(sorted, @floatCast(key));
 }
 
 // a picture is turned over about the line his feet stand on, not about a px

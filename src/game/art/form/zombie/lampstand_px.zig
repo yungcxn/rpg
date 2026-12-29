@@ -386,6 +386,25 @@ pub fn draw_streak(out: *ZombieShape, level: u2, trail: []const Trace, foot: [2]
     out.outline(.ink);
 }
 
+/// its flames: long candles burn cool, short ones hot; a lump of its wax, lit and dark side
+pub const cool_tones = [levels][3]Color{ pen.colors("sou"), pen.colors("sow"), pen.colors("sor") };
+pub const hot_tones = [levels][3]Color{ pen.colors("sor"), pen.colors("Wsr"), pen.colors("Wsr") };
+pub const lump_tones = [levels][2]Color{ pen.colors("so"), pen.colors("Wu"), pen.colors("nk") };
+
+/// a drop of its wax, as wide as `reach` each way, flatter or taller by `slant`
+pub fn draw_drop(out: *ZombieShape, level: u2, reach: f64, slant: f64) void {
+    const tones = &lump_tones[level - 1];
+    var y: i32 = -3;
+    while (y <= 3) : (y += 1) {
+        var x: i32 = -3;
+        while (x <= 3) : (x += 1) {
+            const down = @as(f64, @floatFromInt(y)) * slant;
+            if (trig.hypot(@floatFromInt(x), down) >= reach) continue;
+            out.put(x, y, if (x + y < 0) tones[0] else tones[1]);
+        }
+    }
+}
+
 /// a tongue of fire, its foot at 0, 0
 pub const Tongue = struct {
     high: f64,

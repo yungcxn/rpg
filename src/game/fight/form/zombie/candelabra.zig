@@ -50,11 +50,14 @@ pub const act_of = acts.Of(Act, .init(.{
     .lights_up = lights_up,
 })).act;
 
-/// the tick it lies, on the grass or on a big one
-pub const falls_at = tick_of(.fell, .falls);
-pub const falls_on_big_at = tick_of(.fellb, .falls);
+/// the tick it lies, on the grass or on a big one: a stop in the blow holds it there, all down
+pub const falls_at = tick_of(.fell, .falls) + falls_late;
+pub const falls_on_big_at = tick_of(.fellb, .falls) + falls_late;
 pub const grinds_at = tick_of(.grind, .grinds);
-pub const rams_at = tick_of(.ram, .falls);
+pub const rams_at = tick_of(.ram, .falls) + rams_late;
+// it is there on the second tick of a frame; rammed, its head is down a frame after his weight
+const falls_late = 1;
+const rams_late = 3;
 
 /// level 3: ticks the wheel is off its trunk, there and back
 pub const wheel_ticks = 52;
@@ -171,7 +174,7 @@ fn table(comptime gain: usize) Moves {
         // never pressed: his keys name his moves
         .roll_attack = first,
         .sprint_attack = first,
-        .arm_light1 = felled(swept_at + 2, sweep_damage(gain, 0), 6),
+        .arm_light1 = felled(swept_at, sweep_damage(gain, 0), 6),
         .arm_light2 = .{
             .windup = winds,
             .recover = ticks_of(.tear) - winds - 1,
@@ -236,7 +239,7 @@ fn felled(comptime lies_from: u16, comptime damage: u16, comptime stamina: u16) 
 pub fn hauls_from(act: Act, gain: usize) ?u16 {
     return switch (act) {
         .fells => felled_ticks(gain),
-        .sweeps => swept_at + 2,
+        .sweeps => swept_at,
         .fells_big => ticks_of(.fellb),
         .grinds => ticks_of(.grind),
         .tears, .pushes, .rams, .draws, .lights_up => null,
@@ -311,10 +314,10 @@ test "candelabra: his strips take as long at every level and to every side, and 
         try t.expectEqual(ticks_of(move), Strips.ticks(move, @intCast(level), facing));
     };
     for (facings) |facing| {
-        try t.expectEqual(falls_at, word_at(.fell, facing, .falls));
-        try t.expectEqual(falls_on_big_at, word_at(.fellb, facing, .falls));
+        try t.expectEqual(falls_at, word_at(.fell, facing, .falls).? + falls_late);
+        try t.expectEqual(falls_on_big_at, word_at(.fellb, facing, .falls).? + falls_late);
         try t.expectEqual(grinds_at, word_at(.grind, facing, .grinds));
-        try t.expectEqual(rams_at, word_at(.ram, facing, .falls));
+        try t.expectEqual(rams_at, word_at(.ram, facing, .falls).? + rams_late);
     }
     try t.expectEqual(ticks_of(.up), ticks_of(.upb));
     try t.expectEqual(ticks_of(.tear), ticks_of(.tearb));

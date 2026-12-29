@@ -62,6 +62,7 @@ const player_form_zombie_candelabra = @import("../../player/form/zombie/candelab
 const ZombieCandelabra = @import("../../player/ZombieCandelabra.zig");
 const number = @import("../../art/base/number.zig");
 const lampstand = @import("../../art/form/zombie/lampstand.zig");
+const Tables = @import("../../art/form/zombie/pack.zig").Tables;
 const fight_hit = @import("../fight/hit.zig");
 const system_fx_particle = @import("../fx/particle.zig");
 const game_overworld = @import("../../overworld.zig");
@@ -72,7 +73,18 @@ const hooked_most = 4;
 const jumps_px = 60;
 const deg = std.math.pi / 180.0;
 
-pub const Bang = struct { at: [2]f32, level: u2, ticks: u16 = 0 };
+pub const Bang = struct {
+    at: [2]f32,
+    level: u2,
+    ticks: u16 = 0,
+
+    /// null: it has burnt out
+    pub fn frame(self: *const Bang) ?*const Tables.Frame {
+        const strip = Blazes.Fx.strip(.bang, self.level, .right);
+        if (self.ticks >= Blazes.Fx.ticks(.bang, self.level, .right)) return null;
+        return &Tables.frames[strip.first + Tables.frame_at(strip, self.ticks)];
+    }
+};
 
 const Hooked = struct { mob: u8, far: f64, lifted: f32 = 0, strays: u8 = 0 };
 
@@ -130,6 +142,11 @@ pub fn step(self: *Candelabra, context: Context, _: ?[4]i32) void {
     if (self.bang) |*bang| bang.ticks +|= 1;
     const news = self.beat.step(player, his);
     if (!his) return self.put_away();
+    if (news.runs) |span| if (own_fight.act_of(span.move) == .sweeps) {
+        // before it goes by him: from this tick on his strip is the one of the other side
+        const turns = span.from <= own_fight.swept_at and own_fight.swept_at < span.until;
+        if (turns) self.is_swept(scene);
+    };
     self.follows(context);
     if (news.ended) |move| self.ended(player, move);
     if (news.runs) |span| for (span.from..span.until) |tick| {
@@ -343,6 +360,7 @@ fn acts(self: *Candelabra, context: Context, move: combat.Move, tick: u32) void 
             if (tick == own_fight.falls_at) self.falls(context);
         },
         .fells_big => {
+            if (tick == 0) self.under = self.big_ahead(scene);
             if (tick == 20) scene.sounds.insert(.swing);
             if (tick == own_fight.falls_on_big_at) self.falls_on_big(context);
         },
@@ -635,10 +653,6 @@ const Arc = struct {
 fn sweeps(self: *Candelabra, context: Context, tick: u32) void {
     const scene = context.scene;
     const player = scene.player;
-    if (tick == own_fight.swept_at) {
-        self.is_swept(scene);
-        return;
-    }
     if (tick < sweeps_from or tick >= sweeps_until) return;
     if (tick == sweeps_from) {
         self.shorter(own_fight.cost);
@@ -938,12 +952,15 @@ fn sprays(self: *Candelabra, scene: Scene, at: [2]f64, count: usize) void {
     const wicks = lampstand.spots(stands.level).len;
     const life = 92 + 28 * @as(u16, stands.level);
     const way = way_of(scene.player);
+    // what stands so near has a lump: a foe burns, a thing breaks
+    const ring: Arc = .{ .him = at, .at = 0, .half = 181, .reach = 50 };
+    fight_hit.hit_objects_where(scene, .light, ring, Arc.meets);
     var near: [8]u8 = undefined;
     var found: usize = 0;
     for (0..scene.mobs.n) |i| {
         if (found == near.len or !scene.mobs.alive(i)) continue;
         const its = fixed.to_float(scene.mobs.feet(i));
-        if (trig.hypot(its[0] - at[0], (its[1] - at[1]) * 2) >= 50) continue;
+        if (!ring.meets(its)) continue;
         near[found] = @intCast(i);
         found += 1;
     }
@@ -1064,6 +1081,8 @@ fn ended(self: *Candelabra, player: *const Player, move: combat.Move) void {
     const act = own_fight.act_of(move) orelse return;
     const next = if (player.mode == .attack) own_fight.act_of(player.move) else null;
     if (act == .draws and next != .lights_up) self.flow = null;
+    const lay_on_big = act == .fells_big or act == .grinds;
+    if (lay_on_big and next != .grinds and next != .tears) self.under = null;
     if (act == .fells and self.wheel != null) {
         // it is on its trunk again at once: nobody is there to hold its chain
         self.wheel = null;
