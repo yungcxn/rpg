@@ -107,6 +107,7 @@ pub fn build(b: *std.Build) void {
         twin(b, bakers.limb_places, optimize),
         twin(b, bakers.gibbet_places, optimize),
         twin(b, bakers.lamp_places, optimize),
+        twin(b, bakers.rope_places, optimize),
         twin(b, on_demand.listen, optimize),
         twin(b, on_demand.loud, optimize),
         twin(b, on_demand.shot, optimize),
@@ -531,6 +532,7 @@ const Blobs = struct {
     zombie_limb_places: std.Build.LazyPath,
     zombie_gibbet_places: std.Build.LazyPath,
     zombie_lamp_places: std.Build.LazyPath,
+    zombie_rope_places: std.Build.LazyPath,
 
     fn embed(blobs: Blobs, m: *std.Build.Module) void {
         inline for (@typeInfo(Blobs).@"struct".field_names) |field| {
@@ -559,6 +561,7 @@ const Bakers = struct {
     limb_places: *std.Build.Module,
     gibbet_places: *std.Build.Module,
     lamp_places: *std.Build.Module,
+    rope_places: *std.Build.Module,
 };
 
 fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Bakers {
@@ -614,7 +617,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
     const run_places = run_tool(b, "sword_places", places_tool);
     const places_bin = run_places.addOutputFileArg("zombie_sword_places.bin");
     const with_places = [_][]const u8{
-        "him", "sword", "door", "shovel", "telly", "arm", "irons", "gallows", "candle",
+        "him", "sword", "door", "shovel", "telly", "arm", "irons", "gallows", "candle", "plough",
     };
     for (with_places) |sheet| for (1..4) |level| {
         run_places.addFileArg(b.path(b.fmt("assets/zombie/{s}_{d}.num.txt", .{ sheet, level })));
@@ -699,6 +702,17 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
     const lamp_bin = run_lamp.addOutputFileArg("zombie_lamp_places.bin");
     run_lamp.addFileArg(b.path("assets/zombie/lamp.num.txt"));
 
+    const rope_tool = host_module(b, "tool/rope_places.zig", .debug, &.{
+        .{ .name = "blob", .module = libs.blob },
+        .{ .name = "zombie_rope", .module = b.createModule(.{
+            .root_source_file = b.path("src/game/art/form/zombie/rope_places.zig"),
+            .imports = &.{.{ .name = "blob", .module = libs.blob }},
+        }) },
+    });
+    const run_rope = run_tool(b, "rope_places", rope_tool);
+    const rope_bin = run_rope.addOutputFileArg("zombie_rope_places.bin");
+    run_rope.addFileArg(b.path("assets/zombie/rope.num.txt"));
+
     const bodies = pack_bodies(b, libs, engine);
     const recipes = recipes_module(b, engine);
     const world = overworld(b, libs, engine, recipes, sheet_bin);
@@ -771,6 +785,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
             .zombie_limb_places = limb_bin,
             .zombie_gibbet_places = gibbet_bin,
             .zombie_lamp_places = lamp_bin,
+            .zombie_rope_places = rope_bin,
         },
         .grids = world.grids,
         .body_store = bodies.store.path(b, "store.zig"),
@@ -788,6 +803,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
         .limb_places = limb_tool,
         .gibbet_places = gibbet_tool,
         .lamp_places = lamp_tool,
+        .rope_places = rope_tool,
     };
 }
 

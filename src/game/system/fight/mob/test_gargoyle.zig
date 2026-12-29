@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
 const game_overworld = @import("../../../overworld.zig");
 const Game = @import("../../../Game.zig");
 const combat = @import("../../../fight/combat.zig");
@@ -234,7 +235,9 @@ fn breaks_it(fighter: combat.Weapon, key: input_control.Action, held: bool) bool
     const beside = fighter == .glove;
     if (beside) entity_mob_gargoyle.wakes(&game.mobs, 0);
     test_util.feet_at(&game, at + fixed.from_px(if (beside) .{ -20, 0 } else .{ 0, 14 }));
-    game.player.dir = if (beside) .right else .up;
+    // the plough strikes only behind him (kb/design/forms.txt)
+    const looks: SheetStrip.Dir = if (fighter == .plough) .down else .up;
+    game.player.dir = if (beside) .right else looks;
     for (0..200) |tick| {
         game.vitals.health = 100;
         game.vitals.stamina = 7000;

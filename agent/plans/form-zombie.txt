@@ -642,3 +642,27 @@ CANDELABRA (begun 2026-12-29, right in main; candelabra in code, its sheets cand
 - frame time, optimized, 12-29: cpu p50 0.096, p99 0.169 ms, by night with all its lights.
 - films: live/candelabra.sh <level> <fell|combo|big|push|ram|draw|walk|turn|dash|idle> <side> (as
   gallows.sh; MOB=ogre for big, CLOCK=0 night).
+PLOUGH (begun 2026-12-29, right in main; plough in code, its sheets plough and furrow)
+- done: art/form/zombie/ploughshare.zig (Lies: how it lies, tie, strand: its ropes) and
+  ploughshare_px.zig (draw, sink, draw_streak, draw_rope, draw_strap): all 1860 pictures of the
+  picked moves px for px but halves the kit rounds, a part kept: test_ploughshare.txt, written anew
+  by game/plough_px.py ("all"). rope_places.zig (tool/rope_places.zig, assets/zombie/rope.num.txt:
+  the rope lines of body 1, tick for tick the same on all three). plough_furrow.zig: widths of its
+  clods, its rows; what a frame of sheet furrow is: head of game/furrow_moves.py.
+- done, the moves and the system (all tested, nothing of it drawn yet but him):
+  fight/form/zombie/plough.zig (moves, harm, stages), player/ZombiePlough.zig (he turned round),
+  player/form/zombie/plough.zig (his picture, told(): his rope), system/weapon/Plough.zig with
+  Plough/ Share (where it lies, heaved round, its rope's sag, the streaks' trail) and Fields (a
+  furrow or three beside each other: its middle a column, clods, the wheat's wave, whom it met),
+  test_plough.zig.
+- the user 12-29: it strikes only behind him, a foe he looks at is not touched.
+- decided while building: turned right round he heaves it after him, else it trails; pressing light
+  he draws it out straight behind him first, so a second light tears as far, on in the same bare
+  furrow if that lies there; the third one is trodden slower, its strip as well, so no foot slides;
+  a field holds each foe once; heavy with no bare furrow is a stamp and nothing; heavy held let go
+  early is the first stage; wood, water and walls do not tear; eight furrows at most.
+- to draw: Share.trail and traces are the streaks (frames, oldest first), Share.sag its ropes,
+  Fields.Field: press the ears from below (over 1 the clods rattle), age() ticks since the wheat
+  came, dies since when the grass closes (Fields.closes), is_whole no furrow there. The rules of
+  lay and stalks: game/furrow.py. sheet furrow through dug.piece.
+- stand-ins: all sounds; no tree node (level plough <1..3>).

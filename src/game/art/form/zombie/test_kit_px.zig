@@ -7,6 +7,15 @@ const letters = ".kwnrugolspbiyeW";
 
 /// the px up to the word `end`, each as x,y,letter
 pub fn read(words: *std.mem.TokenIterator(u8, .scalar), end: ?[]const u8) !ZombieShape {
+    return read_round(words, end, .{ 0, 0 });
+}
+
+/// the same px round `at`
+pub fn read_round(
+    words: *std.mem.TokenIterator(u8, .scalar),
+    end: ?[]const u8,
+    at: [2]i32,
+) !ZombieShape {
     var out: ZombieShape = undefined;
     out.clear();
     while (words.next()) |px| {
@@ -15,7 +24,7 @@ pub fn read(words: *std.mem.TokenIterator(u8, .scalar), end: ?[]const u8) !Zombi
         const x = try std.fmt.parseInt(i32, parts.next().?, 10);
         const y = try std.fmt.parseInt(i32, parts.next().?, 10);
         const color = std.mem.findScalar(u8, letters, parts.next().?[0]).?;
-        out.put(x, y, @fromBackingInt(@intCast(color)));
+        out.put(x - at[0], y - at[1], @fromBackingInt(@intCast(color)));
     }
     return out;
 }

@@ -103,7 +103,9 @@ fn plays(case: Case, spot: Spot) Out {
     if (spot == .thing) game.mobs.n = 0;
 
     const way = case.dir.way();
-    const off = way * @as(@Vector(2, i32), @splat(case.far));
+    // the plough strikes only behind him (kb/design/forms.txt)
+    const far = if (case.weapon == .plough) -case.far else case.far;
+    const off = way * @as(@Vector(2, i32), @splat(far));
     test_util.feet_at(&game, middle + fixed.from_px(.{ 0, 6 }) - fixed.from_px(off));
     game.player.dir = case.dir;
     game.step(.empty);

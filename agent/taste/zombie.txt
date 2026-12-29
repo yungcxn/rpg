@@ -91,6 +91,8 @@ the zombie's page 3 of 6 chapters:
 the zombie's page 3 again, the plough alone (heavy, heavy held, light, light held):
 2026-12-25 yes plough: "zombie review is good thats done" (all four as shown: a heavy opens every
   open furrow, held 2, 2, 3 stages; picks/zombie-plough-*)
+2026-12-29 rule plough in game (q and a: a foe he looks at and light): "Only behind him", exactly
+  the clips
 2026-12-25 rule his own dragged chains (q and a: trip foes, slow them or neither): "no extra
   mechanic they do nothing"
 
