@@ -37,10 +37,7 @@ pub fn add_marks(sorted: *Sorted, run: *const Gallows) void {
     for (&run.prints.all) |*print| {
         const frame = print.at_frame() orelse continue;
         const at = [2]f32{ @floatFromInt(print.at[0]), @floatFromInt(print.at[1]) };
-        for (Tables.pieces(frame)) |piece| {
-            const drawn = player_form_zombie.placed_piece(dug.piece(piece, at), at, false);
-            sorted.add_ground(cell.flat(drawn));
-        }
+        for (Tables.pieces(frame)) |piece| dug.lay(sorted, piece, at, false);
     }
 }
 

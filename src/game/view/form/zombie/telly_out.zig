@@ -38,10 +38,7 @@ pub fn add_marks(sorted: *Sorted, run: *const Telly) void {
     for (&run.marks) |*mark| {
         const frame = mark.at_frame() orelse continue;
         const at = [2]f32{ @floatFromInt(mark.at[0]), @floatFromInt(mark.at[1]) };
-        for (Tables.pieces(frame)) |piece| {
-            const drawn = player_form_zombie.placed_piece(dug.piece(piece, at), at, mark.flip);
-            sorted.add_ground(cell.flat(drawn));
-        }
+        for (Tables.pieces(frame)) |piece| dug.lay(sorted, piece, at, mark.flip);
     }
 }
 

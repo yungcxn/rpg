@@ -152,6 +152,8 @@ const Picture = struct {
     frame: usize,
     /// the wheat stands alike whichever way its furrow runs, that has a side of its own
     side: form_pack.Facing = .right,
+    /// torn, it lies there
+    is_earth: bool = false,
 };
 
 /// `key`: on the sorted list there, null: on the ground
@@ -160,7 +162,8 @@ fn put(sorted: *Sorted, lying: *const Lying, shown: Picture, spot: [2]f64, key: 
     const frame = plough_furrow.picture(shown.move, level, shown.side, shown.frame);
     const at = [2]f32{ @floatCast(spot[0]), @floatCast(spot[1]) };
     for (Tables.pieces(frame)) |piece| {
-        const drawn = cell.flat(player_form_zombie.placed_piece(dug.piece(piece, at), at, false));
+        const flat = cell.flat(player_form_zombie.placed_piece(dug.piece(piece, at), at, false));
+        const drawn = if (shown.is_earth) cell.of_earth(flat) else flat;
         if (key) |row| sorted.add_keyed(drawn, @floatCast(row)) else sorted.add_ground(drawn);
     }
 }
@@ -185,7 +188,12 @@ fn add_bed(sorted: *Sorted, lying: *const Lying) void {
         const rolled = number.noise(@intCast(nth), lying.row.seed, 0) * 3.99;
         const middle = if (ends) .bedb else middles[@intFromFloat(rolled)];
         const move: Strips.Move = if (torn_before) middle else .beda;
-        const shown: Picture = .{ .move = move, .frame = lying.fades, .side = lying.side() };
+        const shown: Picture = .{
+            .move = move,
+            .frame = lying.fades,
+            .side = lying.side(),
+            .is_earth = true,
+        };
         put(sorted, lying, shown, spot, null);
     }
 }
@@ -213,7 +221,12 @@ fn add_clods(sorted: *Sorted, lying: *const Lying) void {
         const stands = if (shakes) turning + beat / 2 % rattling else turned;
         const frame = if (lying.fades > 0) turning + rattling + lying.fades - 1 else stands;
         const move = kind_of(lying, clod, lies);
-        const shown: Picture = .{ .move = move, .frame = frame, .side = lying.side() };
+        const shown: Picture = .{
+            .move = move,
+            .frame = frame,
+            .side = lying.side(),
+            .is_earth = turned == 0 or lies,
+        };
         if (turned == 0 and lying.fades == 0) {
             put(sorted, lying, shown, spot, null);
             continue;

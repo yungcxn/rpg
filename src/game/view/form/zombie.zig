@@ -10,6 +10,7 @@ const zombie_pack = @import("../../art/form/zombie/pack.zig");
 const crow_ways = @import("../../art/form/zombie/crow_ways.zig");
 const player_look = @import("../../player/look.zig");
 const player_form_zombie = @import("../../player/form/zombie.zig");
+const Wet = @import("../../overworld/Wet.zig");
 const Lurch = @import("../../system/form/zombie/Lurch.zig");
 const Crows = @import("../../system/form/zombie/Crows.zig");
 const dug = @import("zombie/dug.zig");
@@ -57,7 +58,9 @@ pub const max_ground = Lurch.marks_most + sword_drawn.max_ground + door_drawn.ma
 /// what lies and flies apart from him
 pub fn add_field(sorted: *Sorted, game: *const Game) void {
     if (game.runs.driven.awake) sword_drawn.add(sorted, &game.runs.driven);
-    if (game.runs.door.awake) door_drawn.add_marks(sorted, &game.runs.door, game.tick);
+    if (game.runs.door.awake) {
+        door_drawn.add_marks(sorted, &game.runs.door, .of(&game.counters), game.tick);
+    }
     if (game.runs.shovel.awake) shovel_drawn.add_run(sorted, &game.runs.shovel, game.tick);
     if (game.runs.telly.awake) telly_out.add_marks(sorted, &game.runs.telly);
     if (game.runs.arm.awake) arm_drawn.add_marks(sorted, &game.runs.arm);
@@ -128,7 +131,8 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
     if (game.runs.gallows.awake) sods_drawn.add(sorted, &game.runs.gallows.crawl.sods, cam);
     if (game.runs.candelabra.awake) {
         sods_drawn.add(sorted, &game.runs.candelabra.sods, cam);
-        candelabra_fires.add(sorted, &game.runs.candelabra, cam, game.tick);
+        const wet: Wet = .of(&game.counters);
+        candelabra_fires.add(sorted, &game.runs.candelabra, wet, cam, game.tick);
     }
     if (game.runs.plough.awake) furrow_drawn.add(sorted, game, cam);
     if (game.runs.casket.awake) sods_drawn.add(sorted, &game.runs.casket.sods, cam);
@@ -286,11 +290,14 @@ fn add_marks(sorted: *Sorted, lurch: *const Lurch) void {
         const x: f32 = @floatFromInt(mark.at[0]);
         const y: f32 = @floatFromInt(mark.at[1]);
         for (Tables.pieces(frame)) |piece| {
-            const shown = dug.piece(piece, .{ x, y });
-            const drawn = player_form_zombie.placed_piece(shown, .{ x, y }, mark.flip);
+            const at = [2]f32{ x, y };
             switch (mark.move) {
-                .furrow1, .furrow2 => sorted.add_ground(cell.flat(drawn)),
-                .blot => sorted.add_keyed(cell.unlit(drawn), y + key_bias.shot),
+                .furrow1, .furrow2 => dug.lay(sorted, piece, at, mark.flip),
+                .blot => {
+                    const shown = dug.piece(piece, at);
+                    const drawn = player_form_zombie.placed_piece(shown, at, mark.flip);
+                    sorted.add_keyed(cell.unlit(drawn), y + key_bias.shot);
+                },
             }
         }
     }

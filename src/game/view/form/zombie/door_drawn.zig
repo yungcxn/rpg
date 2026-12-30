@@ -12,6 +12,7 @@ const zombie_pack = @import("../../../art/form/zombie/pack.zig");
 const player_form_zombie = @import("../../../player/form/zombie.zig");
 const player_form_zombie_door = @import("../../../player/form/zombie/door.zig");
 const fight_form_zombie_door = @import("../../../fight/form/zombie/door.zig");
+const Wet = @import("../../../overworld/Wet.zig");
 const Door = @import("../../../system/weapon/Door.zig");
 const Layer = @import("../../fight/Layer.zig");
 const dug = @import("dug.zig");
@@ -111,14 +112,18 @@ fn add_fire(
     const frame_ticks = 2;
     const apart = 5;
     const at = (tick / frame_ticks + nth * apart) % tongue_frames;
-    const place = zombie_door_places.of_tenths(fire.at);
-    const across: f32 = @floatCast(if (flip) -place[0] else place[0]);
-    const down: f32 = @floatCast(place[1]);
-    const foot = [2]f32{ feet[0] + @round(across), feet[1] + @round(down) };
+    const foot = foot_of(fire, feet, flip);
     for (Tables.pieces(&Tables.frames[strip.first + at])) |piece| {
         const drawn = player_form_zombie.placed_piece(piece, foot, flip);
         sorted.add_keyed(cell.unlit(drawn), key);
     }
+}
+
+fn foot_of(fire: *const zombie_door_places.Fire, feet: [2]f32, flip: bool) [2]f32 {
+    const place = zombie_door_places.of_tenths(fire.at);
+    const across: f32 = @floatCast(if (flip) -place[0] else place[0]);
+    const down: f32 = @floatCast(place[1]);
+    return .{ feet[0] + @round(across), feet[1] + @round(down) };
 }
 
 // every tongue burns as many frames
@@ -169,20 +174,21 @@ pub fn add_dents(
     layer.put(sorted, key + @as(f32, if (slab.over_him) beside else -beside) + a_little);
 }
 
-pub fn add_marks(sorted: *Sorted, run: *const Door, tick: u64) void {
+pub fn add_marks(sorted: *Sorted, run: *const Door, wet: Wet, tick: u64) void {
     for (&run.marks) |*mark| {
         const at = mark.at_frame() orelse continue;
         const strip = mark.strip();
         const feet = [2]f32{ @floatFromInt(mark.at[0]), @floatFromInt(mark.at[1]) };
         for (Tables.pieces(&Tables.frames[strip.first + at])) |piece| {
-            const drawn = player_form_zombie.placed_piece(dug.piece(piece, feet), feet, mark.flip);
-            sorted.add_ground(cell.flat(drawn));
+            dug.lay(sorted, piece, feet, mark.flip);
         }
         if (mark.level != zombie_pack.levels) continue;
         const frame = mark.age / 2;
         for (zombie_door_places.left_fires(nth_left(strip.first)), 0..) |*fire, nth| {
             if (frame < fire.from or frame >= fire.to) continue;
             const down: f32 = @floatCast(zombie_door_places.of_tenths(fire.at)[1]);
+            const foot = foot_of(fire, feet, mark.flip);
+            if (wet.is_seen_water(.{ @intFromFloat(foot[0]), @intFromFloat(foot[1]) })) continue;
             add_fire(sorted, fire, feet, mark.flip, feet[1] + down, tick, nth);
         }
     }

@@ -702,3 +702,59 @@ the fighter's weapons (2026-12-26):
   one your closest to is skipped in choosing the target so he leaps to the next."
 2026-12-29 yes the kept stone's set (Q&A, a named first, then put right): "no the stone is C sorry"
   (c Worn: stone closes round shins and fists, thrown off piece by piece)
+
+the king's bodies (2026-12-30, page 2026-12-30-king-bodies, 12 light and 12 dark, a to l):
+2026-12-30 yes light a b c e f g h (father's crown, sash, shepherd, prodigy, banner, lantern,
+  winter), d (gilded knight) only mended: "i like for light king: a b c, e f g and h. if you fix d
+  and make his head from the front not so fat, idk how, then that aswell. keep only those on
+  second page" (i old world crown, j gems, k golden mane, l great collar are out)
+2026-12-30 mixed dark, too far from the player: "for dark the full levels are too far away from
+  the base player idea. a b g h l in the early levels are fine but they become a bit "too much"
+  ... and for the others their max levels are sometimes off. h and l are nice tho" (a blind crown,
+  b mourner, g eclipse, h king of shadow, l standing shadow)
+2026-12-30 rule the dark king is no skeleton: "for b, i dont like the level 3 looking like
+  skeleton. no skeleton" (the mourner's white mask read as a skull)
+2026-12-30 wish the second page's dark ones: "you put the old g h and l, and an alternate fixed
+  version of a b g h l, then you come up with new ideas here, replacing the others, and maybe even
+  with some more"; "finds with agent new ideas, realizes and shows them"
+2026-12-30 mixed e's arm (the prodigy, 3, standing: his hand catches the sliding crown): "the arm
+  of the one light king where is crown falls low, its a bit too curved and long. fix that arm idle
+  aswell"
+2026-12-30 mixed light b's sash: "the sash of the light king, the purple one, is also a bit
+  misaligned its not clear from where, both strands could flow behind him, one on the left one on
+  the right"
+
+the king's bodies, second page (2026-12-30, page 2026-12-30-king-bodies-2; 1 light a to h, 2 dark
+from round one a to h, 3 dark new a to j; the letters in sets: plans/form-king.txt round 3):
+2026-12-30 yes light, all eight: "keep light king page, for F: enlarge its cape. and for H: the
+  winter king is a bit boring, redo it but keep effects. crown could also be animated a bit"
+  (f the banner king, h the winter king)
+2026-12-30 mixed dark eclipse and king of shadow, both mended: "2B, but the eyes are weird and
+  offset. 2D, but eyes have the same problem and he is a bit boring"
+2026-12-30 mixed the standing shadow as it was: "2E again as an idea, but with a different monster
+  behind it, or the same, but way smaller. like that its too huge (since 2F is horrible)" (2F: its
+  mended self)
+2026-12-30 mixed the blind crown, mended: "2G was nice, but we could somehow make use of the
+  original face here and another darker crown (since 2H is horrible)" (2H: the mourner, mended)
+2026-12-30 yes the bargain: "3C + 3C with the dark half being fully used"
+2026-12-30 rule five dark ones are light kings: "add 3E,F,G,H,J under the light king, as he looks
+  like light king variants here" (still rain, coal prince, the hall, deep water, regent of the
+  night)
+2026-12-30 rule thirty each: "a really extremely extensive research round, far beyond what was done
+  in those 2 rounds before, to generate for the black and light king each original, creative, fully
+  leveled, particled, detailed, well-explained new ideas ... 30 ideas on the light page and 30 ideas
+  on the dark page ... if some more ideas come to your mind after research, append them, but not
+  under 30 different light kings and 30 dark kings" (the kept ones count)
+2026-12-30 rule not all elements: "you have themed kings here (lantern, winter...) those are okay,
+  but the generated kings should not just be all some element. go in all directions, not just
+  element
+  and theme wise. i require distinct ideas and concepts, and i would prefer naturally-elemented or
+  extremely-niched concepts to be in the minority"
+2026-12-30 wish where the new ones look: "i want you to explore the directions a glorious (light?)
+  king can go. and i want you to explore the directions where a dark, maybe mysterious, maybe cruel,
+  maybe shadowy, maybe dark-and-mighty, maybe scary, maybe horrific... king can go"
+2026-12-30 rule how far the dark king may go, replaces "too far from the player" and "no skeleton"
+  as limits: "limits that stay you mention are for the light king. dark mustnt obey but the
+  majority of ideas should anyhow (not required to be directly) be tracable to the player face,
+  e.g. through eye alignment or more" (the limits named: the player seen at level 3, no skeletons,
+  no giants)

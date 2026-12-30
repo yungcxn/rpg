@@ -4,6 +4,7 @@ const cell = @import("engine:sheet/cell.zig");
 const cull = @import("engine:cull.zig");
 const layout = @import("engine:shader/layout.zig");
 const Sorted = @import("engine:Sorted.zig");
+const Wet = @import("../../../overworld/Wet.zig");
 const Candelabra = @import("../../../system/weapon/Candelabra.zig");
 const number = @import("../../../art/base/number.zig");
 const zombie_pack = @import("../../../art/form/zombie/pack.zig");
@@ -36,18 +37,15 @@ pub fn add_marks(sorted: *Sorted, run: *const Candelabra) void {
 }
 
 fn add_flat(sorted: *Sorted, frame: *const Tables.Frame, at: [2]f32) void {
-    for (Tables.pieces(frame)) |piece| {
-        const drawn = player_form_zombie.placed_piece(dug.piece(piece, at), at, false);
-        sorted.add_ground(cell.flat(drawn));
-    }
+    for (Tables.pieces(frame)) |piece| dug.lay(sorted, piece, at, false);
 }
 
 const over_grass = 0.5;
 const over_foe = 5.4;
 
-pub fn add(sorted: *Sorted, run: *const Candelabra, cam: [2]f32, tick: u64) void {
+pub fn add(sorted: *Sorted, run: *const Candelabra, wet: Wet, cam: [2]f32, tick: u64) void {
     var layer: Layer = undefined;
-    for (&run.fires.beds) |*bed| add_bed(sorted, &layer, bed, cam);
+    for (&run.fires.beds) |*bed| add_bed(sorted, &layer, bed, wet, cam);
     for (&run.fires.pillars) |*pillar| {
         const frame = pillar.frame() orelse continue;
         add_burning(sorted, frame, pillar.at, pillar.at[1] + over_grass);
@@ -84,11 +82,18 @@ fn add_bed(
     sorted: *Sorted,
     layer: *Layer,
     bed: *const Candelabra.Blazes.Bed,
+    wet: Wet,
     cam: [2]f32,
 ) void {
     if (!bed.live() or !is_seen(bed.at, cam)) return;
     for (0..bed.flames) |nth| {
         const own = bed.flame(nth) orelse continue;
+        const at = [2]f64{
+            number.half_even(bed.at[0] + own.off[0]),
+            number.half_even(bed.at[1] + own.off[1]),
+        };
+        // the bed reaches over the bank
+        if (wet.is_seen_water(.{ @intFromFloat(at[0]), @intFromFloat(at[1]) })) continue;
         var shape: ZombieShape = undefined;
         shape.clear();
         lampstand_px.draw_tongue(&shape, .{
@@ -100,10 +105,6 @@ fn add_bed(
             .tones = &lampstand_px.hot_tones[bed.level - 1],
         }, .{ 0, 0 });
         shape.outline(.ink);
-        const at = [2]f64{
-            number.half_even(bed.at[0] + own.off[0]),
-            number.half_even(bed.at[1] + own.off[1]),
-        };
         laid.put(sorted, layer, cam, &shape, at, at[1] + over_grass, true);
     }
 }

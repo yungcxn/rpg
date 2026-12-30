@@ -255,3 +255,11 @@ fighter weapons (page 2026-12-29-fighter-weapons, the user; in full: git show
   Out There, walking above the foes; pair In Turn; kept Kept Up, Steps; arm It Wants Out, Tied
   Together; hundred The Rain, Called Home; smoke Two Of Me; beasts Three Strokes, Worn; shout Twice,
   In and Out; blow The Bow, Through; bolt The Rope, Hair on End. Code: workfiles/art/fighter/w_*.py.
+- king's bodies (page 2026-12-30-king-bodies; sets in workfiles/art/king): light: old world crown
+  (a machine's ring), gem king, golden mane, great collar. dark, too far from the player: buried
+  king (a skeleton), black plate, long king, thousand eyes, nobody (empty robe), melting gold,
+  grown crown.
+- king's bodies, second page (page 2026-12-30-king-bodies-2, the user): "horrible": the standing
+  shadow mended (set_DK_l2), the mourner mended (set_DK_b2). Not named, so not on the third pages:
+  the eclipse and the king of shadow as they were, night cape, boy below, the king who never sleeps,
+  gold thread.

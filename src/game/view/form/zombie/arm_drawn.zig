@@ -34,8 +34,7 @@ pub fn add_marks(sorted: *Sorted, run: *const WeaponArm) void {
         const up: f32 = @floatFromInt(mark.up);
         for (Tables.pieces(frame)) |piece| {
             if (mark.lies()) {
-                const drawn = player_form_zombie.placed_piece(dug.piece(piece, at), at, mark.flip);
-                sorted.add_ground(cell.flat(drawn));
+                dug.lay(sorted, piece, at, mark.flip);
                 continue;
             }
             const raised = [2]f32{ at[0], at[1] - up };

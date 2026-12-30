@@ -162,6 +162,9 @@ const Px = struct {
     }
 };
 
+/// what `over` adds to the palette index of a px the tide stands over
+pub const under = 16;
+
 /// the palette index at a px of a tile the tide may reach: `index` where the ground lies dry; a
 /// creek has its own shore, drawn: no second one inside it
 pub fn over(index: u32, is_creek: bool, corners: u32, x: u32, y: u32) u32 {
@@ -181,20 +184,26 @@ pub fn over(index: u32, is_creek: bool, corners: u32, x: u32, y: u32) u32 {
     if (depth <= 0) {
         return if (index == peach and is_streak(x, y, depth)) orange else index;
     }
-    if (depth < foam_deep and px.is_foam()) return if (is_creek) index else snow;
+    if (depth < foam_deep and px.is_foam()) return under + if (is_creek) index else snow;
 
     const broad = spots(fx, fy, broad_cell);
     const fine = spots(fx, fy, fine_cell);
     const dark_at = dark_from + (broad + fine - 1) * dark_strays;
-    if (depth > roller_from and depth < roller_to and is_roller(px, turn)) return snow;
+    if (depth > roller_from and depth < roller_to and is_roller(px, turn)) return under + snow;
     const deep = @min(1, @max(0, depth - sea_from) / sea_full);
     const is_dark = depth > dark_at;
-    return switch (mark_at(x, y, share_least + sea_share * deep)) {
+    const shown: u32 = switch (mark_at(x, y, share_least + sea_share * deep)) {
         .none => if (is_dark) blue else sky,
         .stroke => if (depth > dark_at - dark_reach and depth >= dark_from - 1) navy else blue,
         .fleck => if (is_dark) ink else navy,
         .glint => if (is_dark) sky else snow,
     };
+    return under + shown;
+}
+
+/// is a drawn px of a river, a lake or a creek water, its foam too, not its bank
+pub fn is_drawn(index: u32) bool {
+    return index == sky or index == blue or index == snow;
 }
 
 /// the palette index at a px of a river, a lake or a creek, `index` where its edge is drawn;

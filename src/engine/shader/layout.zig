@@ -58,7 +58,8 @@ pub const Fade = packed struct(u3) {
     thins: bool = false,
     /// the px of its share stay in their colours and lay no shade
     stays: bool = false,
-    unused: u1 = 0,
+    /// it is of the ground: none of it is drawn where water stands
+    of_earth: bool = false,
 };
 
 // one sheet tile reference. animation runs on the gpu: frame f shows the tile f steps along

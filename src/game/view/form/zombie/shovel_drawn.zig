@@ -131,10 +131,7 @@ pub fn add_run(sorted: *Sorted, run: *const Shovel, _: u64) void {
     for (&run.cuts) |*cut| {
         const frame = cut.at_frame() orelse continue;
         const at = [2]f32{ @floatFromInt(cut.at[0]), @floatFromInt(cut.at[1]) };
-        for (Tables.pieces(frame)) |piece| {
-            const drawn = player_form_zombie.placed_piece(dug.piece(piece, at), at, cut.flip);
-            sorted.add_ground(cell.flat(drawn));
-        }
+        for (Tables.pieces(frame)) |piece| dug.lay(sorted, piece, at, cut.flip);
     }
     for (&run.spouts) |*spout| {
         const frame = spout.at_frame() orelse continue;
@@ -160,10 +157,7 @@ fn add_hill(sorted: *Sorted, hill: *const Shovel.Hill) void {
     const at = [2]f32{ @floatFromInt(hill.at[0]), @floatFromInt(hill.at[1]) };
     for ([_]?Shovel.Hill.Part{ hill.torn(), hill.rifts() }) |under| {
         const part = under orelse continue;
-        for (Tables.pieces(part.frame(hill.level))) |piece| {
-            const drawn = player_form_zombie.placed_piece(dug.piece(piece, at), at, false);
-            sorted.add_ground(cell.flat(drawn));
-        }
+        for (Tables.pieces(part.frame(hill.level))) |piece| dug.lay(sorted, piece, at, false);
     }
     for ([_]?Shovel.Hill.Part{ hill.body(), hill.boards() }, 0..) |shown, over| {
         const part = shown orelse continue;

@@ -1119,3 +1119,21 @@ mob 0 down 10
 mob 1 down 10
 mob 2 down 10
 step 160
+# what he tears open ends where the lake's water begins (engine shader/scene_fragment.zig of_earth)
+form human
+step 760
+form zombie
+scariness 3
+level driven 3
+weapon driven
+tp 613 628
+hold right
+step 2
+release right
+step 10
+hold heavy
+step 90
+release heavy
+step 48
+golden zombie_torn_shore
+step 160

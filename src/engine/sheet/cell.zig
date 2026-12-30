@@ -145,6 +145,18 @@ pub fn stiff(s: layout.Sprite) layout.Sprite {
     return out;
 }
 
+/// a still sprite of what is torn out of the ground: none of it where water stands
+pub fn of_earth(s: layout.Sprite) layout.Sprite {
+    var out = s;
+    var torn: layout.Cell = @bitCast(s.cell);
+    std.debug.assert(torn.frames_minus1 == 0 or layout.body_of(s) != null);
+    torn.shimmer = true;
+    torn.ticks = 0;
+    torn.tint = @bitCast(layout.Fade{ .stays = true, .of_earth = true });
+    out.cell = @bitCast(torn);
+    return out;
+}
+
 /// `s` drawn at x, y on the screen, not the world (unlit, over it)
 pub fn screen(s: layout.Sprite) layout.Sprite {
     var out = s;

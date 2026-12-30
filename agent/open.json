@@ -716,7 +716,16 @@
           "state": "ready",
           "notes": [
             "read in the code 12-26, not seen: view/form/alien/on_ground.zig never asks for water",
-            "the way: view/form/pirate/Ground.zig, once pirate-wet-ground is in main"
+            "the way: cell.of_earth on each piece that lies there, as view/form/zombie/dug.zig"
+          ]
+        },
+        {
+          "id": "marks-wet-ground",
+          "title": "holes, ruts and pools of the wolf, the pirate and the mobs end at the drawn water",
+          "state": "idea",
+          "notes": [
+            "the way: cell.of_earth or Layer.is_earth; wolf and mob marks not looked at yet (12-30)",
+            "pirate Ground.zig asks a lake by its tile: his earth ends half a tile before the line"
           ]
         },
         {
@@ -726,548 +735,6 @@
           "notes": [
             "the way is there: Layer.zig shade, cyborg_ink.in_shade, as the pirate's weapons do it",
             "from pirate-form (the user 12-27): once alien and cyborg are merged, same views"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "zombie-form",
-      "title": "zombie form: the lurch, ten weapons that belong to the dead, his crows",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-23 01:40",
-      "after": [],
-      "notes": [
-        "the user 12-25 answered all 17 chapters: taste/zombie.txt, plan plans/form-zombie.txt",
-        "every attack is a weapon's; no bare hands, no risen dead, no steel kept in him",
-        "settled, not shown again: lurch, thorn body, sword a, irons a (picks/zombie-*)"
-      ],
-      "begun": "2026-12-23 01:40",
-      "subs": [
-        {
-          "id": "zombie-held-stamina",
-          "title": "zombie: held weapons cost nearly no stamina: drains of 1, 2 parts, a point is 240",
-          "state": "done",
-          "notes": [
-            "read in the code 12-29: every zombie weapon but the box (24); other forms have 8 to 24"
-          ]
-        },
-        {
-          "id": "zombie-kit",
-          "title": "zombie: the picked body as a puppet, the stage, limp, run, lurch, chains",
-          "state": "done",
-          "notes": [
-            "workfiles/art/zombie: zombie.py 0 px off the picks, scene.py, build.py, try_.py",
-            "the back view is made from the front and the player's own hair (head_up.txt)"
-          ]
-        },
-        {
-          "id": "zombie-weapons-art",
-          "title": "zombie: base play and five weapons, three full mechanics each: artists, critics",
-          "state": "done",
-          "notes": [
-            "himself sword irons arm coffin bloom; an artist a file, brief scratch/zombie/brief.txt",
-            "12-24: himself, sword, arm done; irons a last round (irons/last.txt); walk coffin, bloom"
-          ]
-        },
-        {
-          "id": "zombie-weapons-page",
-          "title": "zombie: review page: base play, 15 weapons, seven body level sets, moving",
-          "state": "done",
-          "notes": [
-            "1.2 to 1.5 a pick each, 2 to 16 a set a weapon (7 to 16 found things), 17 his body",
-            "weak: box b fight has no lurch; report.txt in scratch/zombie/<chapter> says the rest"
-          ]
-        },
-        {
-          "id": "zombie-thorn-kit",
-          "title": "zombie: the thorn body in the kit, every pose, fewer flying petals",
-          "state": "done",
-          "notes": [
-            "bodysets.py thorn has front and side at rest only; petals to a third"
-          ]
-        },
-        {
-          "id": "zombie-arm-heavy",
-          "title": "zombie: arm: heavy takes a small foe and smashes it on the weakest or the ground",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "zombie-box-new",
-          "title": "zombie: box: only it fights, arms that can be real, held jaws, four directions",
-          "state": "done",
-          "notes": [
-            "boxjaw.py: 13 clips stand, light, heavy, held, four sides, big foe",
-            "left: arms cross at level 3, is the biting plain at 1x"
-          ]
-        },
-        {
-          "id": "zombie-door-rotten",
-          "title": "zombie: door: rotten wood, rots and burns by level, guard 30%, falls on a heavy blow",
-          "state": "done",
-          "notes": [
-            "q and a 12-25: a heavy blow from the front does him 30% more and knocks it over"
-          ]
-        },
-        {
-          "id": "zombie-candelabra",
-          "title": "zombie: standing candelabra: pushed, burn by level, wax clumps that stick",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "zombie-plough-wheat",
-          "title": "zombie: plough: wheat out of the furrows, they last longer by level, stun",
-          "state": "done",
-          "notes": [
-            "q and a 12-25: the stun the game has, no new stack"
-          ]
-        },
-        {
-          "id": "zombie-shovel",
-          "title": "zombie: shovel: rotten and brutal at three levels, three new sets",
-          "state": "done",
-          "notes": [
-            "shovel.py, shovelsets.py (a), shoveldig.py (b), shovelload.py (c), page.txt",
-            "b: the handle tips up as it goes in, so the depth is read"
-          ]
-        },
-        {
-          "id": "zombie-gallows",
-          "title": "zombie: gallows: longer, rotten, a noose with the hanged dead, three new sets",
-          "state": "done",
-          "notes": [
-            "done: three looks, a round and round, b room on the rope (14 clips)",
-            "left: c what hangs there, in gallowshungry.py; the handoff says what is ready"
-          ]
-        },
-        {
-          "id": "zombie-screen-old",
-          "title": "zombie: old screen: dark tube sets, three new sets",
-          "state": "done",
-          "notes": [
-            "done: three looks (telly.py), a on its cable (tellycable.py, 7 clips)",
-            "left: b he comes out (tellyout.py), c loud (tellyloud.py)"
-          ]
-        },
-        {
-          "id": "zombie-crows-passive",
-          "title": "zombie: crows as a passive: 1, 3, 5 circle him far out, rare dives",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "zombie-page-2",
-          "title": "zombie: page 2: only what changed or is new",
-          "state": "done",
-          "notes": [
-            "9 chapters: 1 to 6 as picked, made anew; 7 to 9 shovel, gallows, screen: a, b or c",
-            "my picks: 7 b Dig In, 8 c What Hangs There, 9 b He Comes Out",
-            "rebuild: scratch/zombie/p2.py, then zig build page on its spec"
-          ]
-        },
-        {
-          "id": "zombie-crows-free",
-          "title": "zombie: crows fly freely, spread out and further off, no circle",
-          "state": "done",
-          "notes": [
-            "each flies its own curves to where no other is; same dives"
-          ]
-        },
-        {
-          "id": "zombie-candle-lights",
-          "title": "zombie: candelabra: the light blow anew, three ideas, the rest stays",
-          "state": "done",
-          "notes": [
-            "a the flames leap, b wax flung round, c felled like a tree; three levels"
-          ]
-        },
-        {
-          "id": "zombie-plough-burst",
-          "title": "zombie: plough: bare furrow first, the wheat shoots out of it as the hit",
-          "state": "done",
-          "notes": [
-            "q and a 12-25: same press, a beat later; heavy and held stay"
-          ]
-        },
-        {
-          "id": "zombie-load-hill",
-          "title": "zombie: shovel The Load: the hill bursts up, pushes all away, blocks, sinks slowly",
-          "state": "done",
-          "notes": [
-            "nobody is buried or dug at; light, held, heavy stay"
-          ]
-        },
-        {
-          "id": "zombie-gallows-mix",
-          "title": "zombie: gallows: Room on the Rope, held: throws them off, then she runs out",
-          "state": "done",
-          "notes": [
-            "heavy tap: all on the rope are thrown; held: first that, then she attacks the rest"
-          ]
-        },
-        {
-          "id": "zombie-screen-mix",
-          "title": "zombie: screen: On its Cable, held and let go: he runs out of the glass",
-          "state": "done",
-          "notes": [
-            "heavy tap: the blow of a as it is; the far throw of a is out"
-          ]
-        },
-        {
-          "id": "zombie-page-3",
-          "title": "zombie: page 3: the plough again, the wheat comes with the heavy",
-          "state": "done",
-          "notes": [
-            "12-25: 2 c Felled, crows, shovel, gallows, screen settled (picks/zombie-*)",
-            "held: a bigger explosion a stage, nothing falls shut; rules: kb forms.txt Page 3",
-            "rebuild: scratch/zombie/p3.py (steps p3steps.py), then zig build page on its spec"
-          ]
-        },
-        {
-          "id": "zombie-export-body",
-          "title": "zombie: the exporter, and his body, limp, lurch and crows as sheets, three facings",
-          "state": "done",
-          "notes": [
-            "after workfiles/art/alien/game.py and tight.py; outside code",
-            "1200 pictures a weapon and level at most: plans/form-zombie.txt IN GAME"
-          ]
-        },
-        {
-          "id": "zombie-export-sword",
-          "title": "zombie: the sword as sheets and numbers, three levels, front and back drawn too",
-          "state": "done",
-          "notes": [
-            "outside code; exporter and body done: plans/form-zombie.txt IN GAME",
-            "sword.py Driven Through; the weapon a layer apart from the body level"
-          ]
-        },
-        {
-          "id": "zombie-export-door",
-          "title": "zombie: the door as sheets and numbers, three levels, front and back drawn too",
-          "state": "done",
-          "notes": [
-            "outside code; as the sword: game/sword_moves.py, plans/form-zombie.txt IN GAME",
-            "door.py c Between Us, doorrot.py; the slab by angle, a layer apart from the body level"
-          ]
-        },
-        {
-          "id": "zombie-export-shovel",
-          "title": "zombie: the shovel as sheets and numbers, three levels, front and back drawn too",
-          "state": "done",
-          "notes": [
-            "outside code; as the door: game/door_moves.py, doorslab_moves.py",
-            "shovelload.py The Load, loadhill.py held: the hill bursts up"
-          ]
-        },
-        {
-          "id": "zombie-sides-page",
-          "title": "zombie: a page of sword, door, shovel from the front and behind, not picked",
-          "state": "done",
-          "notes": [
-            "20 steps, front | behind | side; nothing to pick: ok, or the step and what is off",
-            "new from the side too: 3.7 lurch under the door, 4.2 shovel dragged, 4.7 lurch",
-            "rebuild: scratch/zombie/sidespage clips.py, page.py, then zig build page"
-          ]
-        },
-        {
-          "id": "zombie-export-weapons",
-          "title": "zombie: the other seven weapons as sheets and numbers, front and back drawn too",
-          "state": "done",
-          "notes": [
-            "order and split in plans/form-zombie.txt IN GAME",
-            "done: sword door shovel screen arm irons gallows candelabra plough; now box",
-            "no pages (the user 12-26): held against the pick by a check, only departures shown"
-          ]
-        },
-        {
-          "id": "zombie-arm-sides",
-          "title": "zombie: page: his own arm from the front and behind, seven moves",
-          "state": "done",
-          "notes": [
-            "left front, middle behind (both new), right the picked side; run, lurch new there too",
-            "after the ok: strips to picks/, trash the page; a change goes into the export first"
-          ]
-        },
-        {
-          "id": "zombie-screen-sides",
-          "title": "zombie: page: the old screen from the front and behind, seven moves",
-          "state": "done",
-          "notes": [
-            "left front, middle behind (both new), right the picked side; run, lurch new there too",
-            "after the ok: strips to picks/, trash the page; a change goes into the export first"
-          ]
-        },
-        {
-          "id": "zombie-shell-game",
-          "title": "zombie: the shell in game: three body levels, limp, run, lurch, crows, sword at rest",
-          "state": "done",
-          "notes": [
-            "built in a copy, scratch/zombie/tree: body, limp, run, lurch, crows, petals; tests green",
-            "merged with the sword in scratch/zombie/both on main 12-26; seat after cyborg",
-            "how it was built, what is a stand-in: plans/form-zombie.txt SHELL"
-          ]
-        },
-        {
-          "id": "zombie-sounds",
-          "title": "zombie: his own sounds: limp, lurch, fall, blow taken, crows, as ideas to pick from",
-          "state": "idea",
-          "notes": [
-            "he has the human's till then; the lurch lands with the plain thud"
-          ]
-        },
-        {
-          "id": "zombie-sword-game",
-          "title": "zombie: the sword in game: driven out by blows, lean, haul, the fall on it",
-          "state": "done",
-          "notes": [
-            "held against the pick 12-26, every side; open: frame time, merge, gate, shot",
-            "both go in as one from scratch/zombie/both; goldens and perf scene are written",
-            "rules and what is open: plans/form-zombie.txt SWORD"
-          ]
-        },
-        {
-          "id": "zombie-door-game",
-          "title": "zombie: the door in game: between him and them, dents, falls on them, falls on him",
-          "state": "done",
-          "notes": [
-            "built in a copy, scratch/zombie/cand, chips and hot hits mended; seat after cyborg",
-            "sync_cand.py there brings main into it; rules: fight/form/zombie/door.zig"
-          ]
-        },
-        {
-          "id": "zombie-shovel-game",
-          "title": "zombie: the shovel in game: the load, a hail, a fan, the hill that throws all off",
-          "state": "done",
-          "notes": [
-            "in a copy, scratch/zombie/shovel_tree; perf bless zombie_sword, _shovel: quiet machine",
-            "green there with cutlass and captain in it 12-26 21:00; we have the seat, waits: a commit"
-          ]
-        },
-        {
-          "id": "forms-field-blink",
-          "title": "forms: what werewolf and vampire leave on the field blinks away with them when hurt",
-          "state": "done",
-          "notes": [
-            "built in scratch/zombie/shovel_tree with its test, goes into main with the shovel"
-          ]
-        },
-        {
-          "id": "zombie-screen-game",
-          "title": "zombie: the old screen in game: swung on its cable, someone comes out of its glass",
-          "state": "done",
-          "notes": [
-            "built in a copy, scratch/zombie/screen_tree, on top of the shovel's",
-            "looks: picks/zombie-screen-*; what is exported: plans/form-zombie.txt the screen",
-            "main of 22:04 is in it, tests, goldens, time (p99 0.11 ms) green; waits for the code seat"
-          ]
-        },
-        {
-          "id": "zombie-arm-game",
-          "title": "zombie: his own arm in game: it climbs a foe, drags, slings, beats with a small one",
-          "state": "done",
-          "notes": [
-            "in main 12-29, breaks things too; open: frame time, gate, shot"
-          ]
-        },
-        {
-          "id": "zombie-irons-game",
-          "title": "zombie: the irons in game: past him, round him, the slam that spends their heat",
-          "state": "done",
-          "notes": [
-            "in main 12-29, breaks things too; open: frame time, gate, shot"
-          ]
-        },
-        {
-          "id": "zombie-gallows-ropes",
-          "title": "zombie: gallows: the dead one and the nooses move by real rope physics, tested",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "zombie-gallows-post",
-          "title": "zombie: gallows: the post's sheets and places, the three dead ones drawn, tested",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "zombie-gallows-moves",
-          "title": "zombie: gallows: nooses, the swing, the throw, the dead one's runs, tested",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "zombie-gallows-drawn",
-          "title": "zombie: gallows drawn: post, ropes, the dead one, smears, prints; goldens, perf",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "zombie-candle-stand",
-          "title": "zombie: candelabra: sheets, its places a frame, the stand by the pen, tested",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "zombie-candle-moves",
-          "title": "zombie: candelabra moves: felled, sweep, tear, push, ram, wax back; fire, lumps",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "zombie-candle-drawn",
-          "title": "zombie: candelabra drawn: stand, flames, burning grass, wax; goldens, perf",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "zombie-plough-stand",
-          "title": "zombie: plough: its three sheets in the pack, places and pen, px for px as the kit",
-          "state": "done",
-          "notes": [
-            "plans/form-zombie.txt: 'the plough is exported'; sheets wait in scratch/zombie/tight"
-          ]
-        },
-        {
-          "id": "zombie-plough-moves",
-          "title": "zombie: plough moves: furrow opened, driven on, thrown up; what falls in; tests",
-          "state": "done",
-          "notes": [
-            "decide the stand's strike tick by the pose, not a frame early: candelabra 12-29"
-          ]
-        },
-        {
-          "id": "zombie-plough-drawn",
-          "title": "zombie: plough drawn: plough, rope, strap, furrow, wheat; films, goldens, perf",
-          "state": "done",
-          "notes": [
-            "plans/form-zombie.txt PLOUGH: what is there to draw by, where it is",
-            "ask nothing: looks are the picked clips; candelabra_drawn.zig is the pattern"
-          ]
-        },
-        {
-          "id": "zombie-box-stand",
-          "title": "zombie: box: its sheets box and case in the pack, places and pen as the kit",
-          "state": "done",
-          "notes": [
-            "plans/form-zombie.txt: 'the box is exported'; sheets wait in scratch/zombie/tight",
-            "game/jaws.py is the rule, tight/jaws.txt its 2352 frames to port against"
-          ]
-        },
-        {
-          "id": "zombie-box-moves",
-          "title": "zombie: box moves: light, held, heavy, the big foe; only the box fights; tests",
-          "state": "done",
-          "notes": [
-            "looks: picks/zombie-*; rules: kb/design/forms.txt, plans/form-zombie.txt box"
-          ]
-        },
-        {
-          "id": "zombie-box-drawn",
-          "title": "zombie: box drawn: arms, chain, threads, lid, squash, rut; films, goldens, perf",
-          "state": "done",
-          "notes": [
-            "ask nothing: looks are the picked clips; plough_drawn.zig is the pattern"
-          ]
-        },
-        {
-          "id": "zombie-weapons-game",
-          "title": "zombie: the last four weapons in game: gallows, candelabra, plough, box",
-          "state": "done",
-          "notes": [
-            "gallows, candelabra, plough whole; then the box",
-            "plans/form-zombie.txt IN GAME: order, what is a picture, what the pen draws",
-            "looks: picks/zombie-*; rules: kb/design/forms.txt"
-          ]
-        },
-        {
-          "id": "zombie-left-in-him",
-          "title": "zombie: a base move with what they left in him, the wolf's steel, three ways",
-          "state": "done",
-          "notes": [
-            "the user 12-24: \"must be used for the zombie i love it\"",
-            "the wolf session's proposal: plans/form-zombie.txt what they left in him"
-          ]
-        },
-        {
-          "id": "zombie-weapons-more",
-          "title": "zombie: ten more weapons, found things, three sets each, three levels, moving",
-          "state": "done",
-          "notes": [
-            "the user 12-24, before his review: \"dont just use the ones the zombie has on his body\"",
-            "door clock mirror drum tallow plough spade gibbet screen crows; plan: the second round",
-            "appended to the page 2026-12-24-zombie-weapons as chapters 7 to 16"
-          ]
-        },
-        {
-          "id": "zombie-level-sets",
-          "title": "zombie: level sets where he himself changes, proposed as looks only, not used yet",
-          "state": "done",
-          "notes": [
-            "the user 12-24: today \"only whats inside the body\" changes; chapter 17 of the page",
-            "seven sets drawn: workfiles/art/zombie/bodylevels.py; waits for the weapons to go up"
-          ]
-        },
-        {
-          "id": "zombie-body-sides",
-          "title": "zombie: the picked body from the left and from behind, three levels",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "zombie-bodies-page",
-          "title": "zombie: review page 4: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: chained and blade mixed; smaller blade, 1 and 2 chains with real physics",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r7_zombie*/; my pick: a"
-          ]
-        },
-        {
-          "id": "zombie-chain",
-          "title": "zombie: the dragged chains as entities with real rope physics, 1 at level 2, 2 at 3",
-          "state": "idea",
-          "notes": [
-            "the user 12-23: \"real physics ... dragged around as an entity\"",
-            "rope model: art/zombie/bodies/chain.py, to fixed units; does nothing to foes (user 12-25)"
-          ]
-        },
-        {
-          "id": "zombie-trees",
-          "title": "zombie: state and key moves of the picked body as preview pages",
-          "state": "idea",
-          "notes": [
-            "a body track and nodes of his own (now the wolf's), then two a weapon",
-            "each shut until his body has that level: forms.txt the level rule"
-          ]
-        },
-        {
-          "id": "zombie-morph",
-          "title": "zombie: the change in and back, steps, dash, gate, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "zombie-levels-fit",
-          "title": "zombie: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game",
-            "six pairs, no weapon above his body: the level rule, kb/design/forms.txt"
-          ]
-        },
-        {
-          "id": "zombie-wet-ground",
-          "title": "zombie: what he digs and throws up lies on water as on land: look, then fix",
-          "state": "ready",
-          "notes": [
-            "read in the code 12-26, not seen: view/form/zombie/dug.zig never asks for water",
-            "the way: view/form/pirate/Ground.zig, once pirate-wet-ground is in main"
           ]
         }
       ]
@@ -1776,6 +1243,667 @@
       ]
     },
     {
+      "id": "zombie-form",
+      "title": "zombie form: the lurch, ten weapons that belong to the dead, his crows",
+      "topic": "forms",
+      "state": "idea",
+      "at": "2026-12-23 01:40",
+      "after": [],
+      "notes": [
+        "the user 12-25 answered all 17 chapters: taste/zombie.txt, plan plans/form-zombie.txt",
+        "every attack is a weapon's; no bare hands, no risen dead, no steel kept in him",
+        "settled, not shown again: lurch, thorn body, sword a, irons a (picks/zombie-*)"
+      ],
+      "begun": "2026-12-23 01:40",
+      "subs": [
+        {
+          "id": "zombie-held-stamina",
+          "title": "zombie: held weapons cost nearly no stamina: drains of 1, 2 parts, a point is 240",
+          "state": "done",
+          "notes": [
+            "read in the code 12-29: every zombie weapon but the box (24); other forms have 8 to 24"
+          ]
+        },
+        {
+          "id": "zombie-kit",
+          "title": "zombie: the picked body as a puppet, the stage, limp, run, lurch, chains",
+          "state": "done",
+          "notes": [
+            "workfiles/art/zombie: zombie.py 0 px off the picks, scene.py, build.py, try_.py",
+            "the back view is made from the front and the player's own hair (head_up.txt)"
+          ]
+        },
+        {
+          "id": "zombie-weapons-art",
+          "title": "zombie: base play and five weapons, three full mechanics each: artists, critics",
+          "state": "done",
+          "notes": [
+            "himself sword irons arm coffin bloom; an artist a file, brief scratch/zombie/brief.txt",
+            "12-24: himself, sword, arm done; irons a last round (irons/last.txt); walk coffin, bloom"
+          ]
+        },
+        {
+          "id": "zombie-weapons-page",
+          "title": "zombie: review page: base play, 15 weapons, seven body level sets, moving",
+          "state": "done",
+          "notes": [
+            "1.2 to 1.5 a pick each, 2 to 16 a set a weapon (7 to 16 found things), 17 his body",
+            "weak: box b fight has no lurch; report.txt in scratch/zombie/<chapter> says the rest"
+          ]
+        },
+        {
+          "id": "zombie-thorn-kit",
+          "title": "zombie: the thorn body in the kit, every pose, fewer flying petals",
+          "state": "done",
+          "notes": [
+            "bodysets.py thorn has front and side at rest only; petals to a third"
+          ]
+        },
+        {
+          "id": "zombie-arm-heavy",
+          "title": "zombie: arm: heavy takes a small foe and smashes it on the weakest or the ground",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-box-new",
+          "title": "zombie: box: only it fights, arms that can be real, held jaws, four directions",
+          "state": "done",
+          "notes": [
+            "boxjaw.py: 13 clips stand, light, heavy, held, four sides, big foe",
+            "left: arms cross at level 3, is the biting plain at 1x"
+          ]
+        },
+        {
+          "id": "zombie-door-rotten",
+          "title": "zombie: door: rotten wood, rots and burns by level, guard 30%, falls on a heavy blow",
+          "state": "done",
+          "notes": [
+            "q and a 12-25: a heavy blow from the front does him 30% more and knocks it over"
+          ]
+        },
+        {
+          "id": "zombie-candelabra",
+          "title": "zombie: standing candelabra: pushed, burn by level, wax clumps that stick",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-plough-wheat",
+          "title": "zombie: plough: wheat out of the furrows, they last longer by level, stun",
+          "state": "done",
+          "notes": [
+            "q and a 12-25: the stun the game has, no new stack"
+          ]
+        },
+        {
+          "id": "zombie-shovel",
+          "title": "zombie: shovel: rotten and brutal at three levels, three new sets",
+          "state": "done",
+          "notes": [
+            "shovel.py, shovelsets.py (a), shoveldig.py (b), shovelload.py (c), page.txt",
+            "b: the handle tips up as it goes in, so the depth is read"
+          ]
+        },
+        {
+          "id": "zombie-gallows",
+          "title": "zombie: gallows: longer, rotten, a noose with the hanged dead, three new sets",
+          "state": "done",
+          "notes": [
+            "done: three looks, a round and round, b room on the rope (14 clips)",
+            "left: c what hangs there, in gallowshungry.py; the handoff says what is ready"
+          ]
+        },
+        {
+          "id": "zombie-screen-old",
+          "title": "zombie: old screen: dark tube sets, three new sets",
+          "state": "done",
+          "notes": [
+            "done: three looks (telly.py), a on its cable (tellycable.py, 7 clips)",
+            "left: b he comes out (tellyout.py), c loud (tellyloud.py)"
+          ]
+        },
+        {
+          "id": "zombie-crows-passive",
+          "title": "zombie: crows as a passive: 1, 3, 5 circle him far out, rare dives",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-page-2",
+          "title": "zombie: page 2: only what changed or is new",
+          "state": "done",
+          "notes": [
+            "9 chapters: 1 to 6 as picked, made anew; 7 to 9 shovel, gallows, screen: a, b or c",
+            "my picks: 7 b Dig In, 8 c What Hangs There, 9 b He Comes Out",
+            "rebuild: scratch/zombie/p2.py, then zig build page on its spec"
+          ]
+        },
+        {
+          "id": "zombie-crows-free",
+          "title": "zombie: crows fly freely, spread out and further off, no circle",
+          "state": "done",
+          "notes": [
+            "each flies its own curves to where no other is; same dives"
+          ]
+        },
+        {
+          "id": "zombie-candle-lights",
+          "title": "zombie: candelabra: the light blow anew, three ideas, the rest stays",
+          "state": "done",
+          "notes": [
+            "a the flames leap, b wax flung round, c felled like a tree; three levels"
+          ]
+        },
+        {
+          "id": "zombie-plough-burst",
+          "title": "zombie: plough: bare furrow first, the wheat shoots out of it as the hit",
+          "state": "done",
+          "notes": [
+            "q and a 12-25: same press, a beat later; heavy and held stay"
+          ]
+        },
+        {
+          "id": "zombie-load-hill",
+          "title": "zombie: shovel The Load: the hill bursts up, pushes all away, blocks, sinks slowly",
+          "state": "done",
+          "notes": [
+            "nobody is buried or dug at; light, held, heavy stay"
+          ]
+        },
+        {
+          "id": "zombie-gallows-mix",
+          "title": "zombie: gallows: Room on the Rope, held: throws them off, then she runs out",
+          "state": "done",
+          "notes": [
+            "heavy tap: all on the rope are thrown; held: first that, then she attacks the rest"
+          ]
+        },
+        {
+          "id": "zombie-screen-mix",
+          "title": "zombie: screen: On its Cable, held and let go: he runs out of the glass",
+          "state": "done",
+          "notes": [
+            "heavy tap: the blow of a as it is; the far throw of a is out"
+          ]
+        },
+        {
+          "id": "zombie-page-3",
+          "title": "zombie: page 3: the plough again, the wheat comes with the heavy",
+          "state": "done",
+          "notes": [
+            "12-25: 2 c Felled, crows, shovel, gallows, screen settled (picks/zombie-*)",
+            "held: a bigger explosion a stage, nothing falls shut; rules: kb forms.txt Page 3",
+            "rebuild: scratch/zombie/p3.py (steps p3steps.py), then zig build page on its spec"
+          ]
+        },
+        {
+          "id": "zombie-export-body",
+          "title": "zombie: the exporter, and his body, limp, lurch and crows as sheets, three facings",
+          "state": "done",
+          "notes": [
+            "after workfiles/art/alien/game.py and tight.py; outside code",
+            "1200 pictures a weapon and level at most: plans/form-zombie.txt IN GAME"
+          ]
+        },
+        {
+          "id": "zombie-export-sword",
+          "title": "zombie: the sword as sheets and numbers, three levels, front and back drawn too",
+          "state": "done",
+          "notes": [
+            "outside code; exporter and body done: plans/form-zombie.txt IN GAME",
+            "sword.py Driven Through; the weapon a layer apart from the body level"
+          ]
+        },
+        {
+          "id": "zombie-export-door",
+          "title": "zombie: the door as sheets and numbers, three levels, front and back drawn too",
+          "state": "done",
+          "notes": [
+            "outside code; as the sword: game/sword_moves.py, plans/form-zombie.txt IN GAME",
+            "door.py c Between Us, doorrot.py; the slab by angle, a layer apart from the body level"
+          ]
+        },
+        {
+          "id": "zombie-export-shovel",
+          "title": "zombie: the shovel as sheets and numbers, three levels, front and back drawn too",
+          "state": "done",
+          "notes": [
+            "outside code; as the door: game/door_moves.py, doorslab_moves.py",
+            "shovelload.py The Load, loadhill.py held: the hill bursts up"
+          ]
+        },
+        {
+          "id": "zombie-sides-page",
+          "title": "zombie: a page of sword, door, shovel from the front and behind, not picked",
+          "state": "done",
+          "notes": [
+            "20 steps, front | behind | side; nothing to pick: ok, or the step and what is off",
+            "new from the side too: 3.7 lurch under the door, 4.2 shovel dragged, 4.7 lurch",
+            "rebuild: scratch/zombie/sidespage clips.py, page.py, then zig build page"
+          ]
+        },
+        {
+          "id": "zombie-export-weapons",
+          "title": "zombie: the other seven weapons as sheets and numbers, front and back drawn too",
+          "state": "done",
+          "notes": [
+            "order and split in plans/form-zombie.txt IN GAME",
+            "done: sword door shovel screen arm irons gallows candelabra plough; now box",
+            "no pages (the user 12-26): held against the pick by a check, only departures shown"
+          ]
+        },
+        {
+          "id": "zombie-arm-sides",
+          "title": "zombie: page: his own arm from the front and behind, seven moves",
+          "state": "done",
+          "notes": [
+            "left front, middle behind (both new), right the picked side; run, lurch new there too",
+            "after the ok: strips to picks/, trash the page; a change goes into the export first"
+          ]
+        },
+        {
+          "id": "zombie-screen-sides",
+          "title": "zombie: page: the old screen from the front and behind, seven moves",
+          "state": "done",
+          "notes": [
+            "left front, middle behind (both new), right the picked side; run, lurch new there too",
+            "after the ok: strips to picks/, trash the page; a change goes into the export first"
+          ]
+        },
+        {
+          "id": "zombie-shell-game",
+          "title": "zombie: the shell in game: three body levels, limp, run, lurch, crows, sword at rest",
+          "state": "done",
+          "notes": [
+            "built in a copy, scratch/zombie/tree: body, limp, run, lurch, crows, petals; tests green",
+            "merged with the sword in scratch/zombie/both on main 12-26; seat after cyborg",
+            "how it was built, what is a stand-in: plans/form-zombie.txt SHELL"
+          ]
+        },
+        {
+          "id": "zombie-sounds",
+          "title": "zombie: his own sounds: limp, lurch, fall, blow taken, crows, as ideas to pick from",
+          "state": "idea",
+          "notes": [
+            "he has the human's till then; the lurch lands with the plain thud"
+          ]
+        },
+        {
+          "id": "zombie-weapon-sounds",
+          "title": "zombie: the sounds of his ten weapons, a page a few weapons, a b c, then in game",
+          "state": "idea",
+          "notes": [
+            "all ten play stand-ins (plans/form-zombie.txt); after zombie-sounds, his matter first",
+            "a sound for each part of a move, per level; machine base: kb/sound.txt"
+          ]
+        },
+        {
+          "id": "zombie-sword-game",
+          "title": "zombie: the sword in game: driven out by blows, lean, haul, the fall on it",
+          "state": "done",
+          "notes": [
+            "held against the pick 12-26, every side; open: frame time, merge, gate, shot",
+            "both go in as one from scratch/zombie/both; goldens and perf scene are written",
+            "rules and what is open: plans/form-zombie.txt SWORD"
+          ]
+        },
+        {
+          "id": "zombie-door-game",
+          "title": "zombie: the door in game: between him and them, dents, falls on them, falls on him",
+          "state": "done",
+          "notes": [
+            "built in a copy, scratch/zombie/cand, chips and hot hits mended; seat after cyborg",
+            "sync_cand.py there brings main into it; rules: fight/form/zombie/door.zig"
+          ]
+        },
+        {
+          "id": "zombie-shovel-game",
+          "title": "zombie: the shovel in game: the load, a hail, a fan, the hill that throws all off",
+          "state": "done",
+          "notes": [
+            "in a copy, scratch/zombie/shovel_tree; perf bless zombie_sword, _shovel: quiet machine",
+            "green there with cutlass and captain in it 12-26 21:00; we have the seat, waits: a commit"
+          ]
+        },
+        {
+          "id": "forms-field-blink",
+          "title": "forms: what werewolf and vampire leave on the field blinks away with them when hurt",
+          "state": "done",
+          "notes": [
+            "built in scratch/zombie/shovel_tree with its test, goes into main with the shovel"
+          ]
+        },
+        {
+          "id": "zombie-screen-game",
+          "title": "zombie: the old screen in game: swung on its cable, someone comes out of its glass",
+          "state": "done",
+          "notes": [
+            "built in a copy, scratch/zombie/screen_tree, on top of the shovel's",
+            "looks: picks/zombie-screen-*; what is exported: plans/form-zombie.txt the screen",
+            "main of 22:04 is in it, tests, goldens, time (p99 0.11 ms) green; waits for the code seat"
+          ]
+        },
+        {
+          "id": "zombie-arm-game",
+          "title": "zombie: his own arm in game: it climbs a foe, drags, slings, beats with a small one",
+          "state": "done",
+          "notes": [
+            "in main 12-29, breaks things too; open: frame time, gate, shot"
+          ]
+        },
+        {
+          "id": "zombie-irons-game",
+          "title": "zombie: the irons in game: past him, round him, the slam that spends their heat",
+          "state": "done",
+          "notes": [
+            "in main 12-29, breaks things too; open: frame time, gate, shot"
+          ]
+        },
+        {
+          "id": "zombie-gallows-ropes",
+          "title": "zombie: gallows: the dead one and the nooses move by real rope physics, tested",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-gallows-post",
+          "title": "zombie: gallows: the post's sheets and places, the three dead ones drawn, tested",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-gallows-moves",
+          "title": "zombie: gallows: nooses, the swing, the throw, the dead one's runs, tested",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-gallows-drawn",
+          "title": "zombie: gallows drawn: post, ropes, the dead one, smears, prints; goldens, perf",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-candle-stand",
+          "title": "zombie: candelabra: sheets, its places a frame, the stand by the pen, tested",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-candle-moves",
+          "title": "zombie: candelabra moves: felled, sweep, tear, push, ram, wax back; fire, lumps",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-candle-drawn",
+          "title": "zombie: candelabra drawn: stand, flames, burning grass, wax; goldens, perf",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-plough-stand",
+          "title": "zombie: plough: its three sheets in the pack, places and pen, px for px as the kit",
+          "state": "done",
+          "notes": [
+            "plans/form-zombie.txt: 'the plough is exported'; sheets wait in scratch/zombie/tight"
+          ]
+        },
+        {
+          "id": "zombie-plough-moves",
+          "title": "zombie: plough moves: furrow opened, driven on, thrown up; what falls in; tests",
+          "state": "done",
+          "notes": [
+            "decide the stand's strike tick by the pose, not a frame early: candelabra 12-29"
+          ]
+        },
+        {
+          "id": "zombie-plough-drawn",
+          "title": "zombie: plough drawn: plough, rope, strap, furrow, wheat; films, goldens, perf",
+          "state": "done",
+          "notes": [
+            "plans/form-zombie.txt PLOUGH: what is there to draw by, where it is",
+            "ask nothing: looks are the picked clips; candelabra_drawn.zig is the pattern"
+          ]
+        },
+        {
+          "id": "zombie-box-stand",
+          "title": "zombie: box: its sheets box and case in the pack, places and pen as the kit",
+          "state": "done",
+          "notes": [
+            "plans/form-zombie.txt: 'the box is exported'; sheets wait in scratch/zombie/tight",
+            "game/jaws.py is the rule, tight/jaws.txt its 2352 frames to port against"
+          ]
+        },
+        {
+          "id": "zombie-box-moves",
+          "title": "zombie: box moves: light, held, heavy, the big foe; only the box fights; tests",
+          "state": "done",
+          "notes": [
+            "looks: picks/zombie-*; rules: kb/design/forms.txt, plans/form-zombie.txt box"
+          ]
+        },
+        {
+          "id": "zombie-box-drawn",
+          "title": "zombie: box drawn: arms, chain, threads, lid, squash, rut; films, goldens, perf",
+          "state": "done",
+          "notes": [
+            "ask nothing: looks are the picked clips; plough_drawn.zig is the pattern"
+          ]
+        },
+        {
+          "id": "zombie-weapons-game",
+          "title": "zombie: the last four weapons in game: gallows, candelabra, plough, box",
+          "state": "done",
+          "notes": [
+            "gallows, candelabra, plough whole; then the box",
+            "plans/form-zombie.txt IN GAME: order, what is a picture, what the pen draws",
+            "looks: picks/zombie-*; rules: kb/design/forms.txt"
+          ]
+        },
+        {
+          "id": "zombie-left-in-him",
+          "title": "zombie: a base move with what they left in him, the wolf's steel, three ways",
+          "state": "done",
+          "notes": [
+            "the user 12-24: \"must be used for the zombie i love it\"",
+            "the wolf session's proposal: plans/form-zombie.txt what they left in him"
+          ]
+        },
+        {
+          "id": "zombie-weapons-more",
+          "title": "zombie: ten more weapons, found things, three sets each, three levels, moving",
+          "state": "done",
+          "notes": [
+            "the user 12-24, before his review: \"dont just use the ones the zombie has on his body\"",
+            "door clock mirror drum tallow plough spade gibbet screen crows; plan: the second round",
+            "appended to the page 2026-12-24-zombie-weapons as chapters 7 to 16"
+          ]
+        },
+        {
+          "id": "zombie-level-sets",
+          "title": "zombie: level sets where he himself changes, proposed as looks only, not used yet",
+          "state": "done",
+          "notes": [
+            "the user 12-24: today \"only whats inside the body\" changes; chapter 17 of the page",
+            "seven sets drawn: workfiles/art/zombie/bodylevels.py; waits for the weapons to go up"
+          ]
+        },
+        {
+          "id": "zombie-body-sides",
+          "title": "zombie: the picked body from the left and from behind, three levels",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "zombie-bodies-page",
+          "title": "zombie: review page 4: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: chained and blade mixed; smaller blade, 1 and 2 chains with real physics",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r7_zombie*/; my pick: a"
+          ]
+        },
+        {
+          "id": "zombie-chain",
+          "title": "zombie: the dragged chains as entities with real rope physics, 1 at level 2, 2 at 3",
+          "state": "idea",
+          "notes": [
+            "the user 12-23: \"real physics ... dragged around as an entity\"",
+            "rope model: art/zombie/bodies/chain.py, to fixed units; does nothing to foes (user 12-25)"
+          ]
+        },
+        {
+          "id": "zombie-trees",
+          "title": "zombie: state and key moves of the picked body as preview pages",
+          "state": "idea",
+          "notes": [
+            "a body track and nodes of his own (now the wolf's), then two a weapon",
+            "each shut until his body has that level: forms.txt the level rule"
+          ]
+        },
+        {
+          "id": "zombie-morph",
+          "title": "zombie: the change in and back, steps, dash, gate, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "zombie-levels-fit",
+          "title": "zombie: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game",
+            "six pairs, no weapon above his body: the level rule, kb/design/forms.txt"
+          ]
+        },
+        {
+          "id": "zombie-wet-ground",
+          "title": "zombie: what he digs and throws up lies on water as on land: look, then fix",
+          "state": "done",
+          "notes": [
+            "read in the code 12-26, not seen: view/form/zombie/dug.zig never asks for water",
+            "the way: view/form/pirate/Ground.zig, once pirate-wet-ground is in main"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "king-form",
+      "title": "king form, Prodigee: a king of light and his shadow, two bodies",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-28 00:20",
+      "after": [],
+      "notes": [
+        "the user 12-28, his text whole: plans/form-king.txt; built on the player as the pirate is",
+        "crown a little too big, a level more beautiful, then it glows; a long cape",
+        "ring in the palace: later; the horse form's assets are kept for his ride"
+      ],
+      "begun": "2026-12-28 00:20",
+      "subs": [
+        {
+          "id": "king-plan",
+          "title": "king: the open places of his list filled, the taken list, both kings in one page of text",
+          "state": "ready",
+          "notes": [
+            "plans/form-king.txt the ? at 3, 4, 9 and 13: several ideas each, light and dark apart",
+            "keep apart: pirate gun, dragon fire, glove, vampire, Mantis, wolf pack"
+          ]
+        },
+        {
+          "id": "king-research",
+          "title": "king: the large research: 80 rough ideas a king, 17 light and 25 dark written out",
+          "state": "ready",
+          "notes": [
+            "before any drawing: plans/form-king.txt research",
+            "to scratch/research/king-round-3.txt as it is found"
+          ]
+        },
+        {
+          "id": "king-body-page",
+          "title": "king: page 3 light: 30 ideas or more: 13 stand, f and h redone, 17 new",
+          "state": "ready",
+          "notes": [
+            "answered 12-30, point by point: plans/form-king.txt round 3",
+            "a b2 c d2 e2 g and DK_q r s t v px for px; f larger cape; h new, effects kept",
+            "elements and extreme niches at most 9 of 30"
+          ]
+        },
+        {
+          "id": "king-shadow-page",
+          "title": "king: page 3 dark: 30 ideas or more on one page: 5 stand, mended, 25 new",
+          "state": "ready",
+          "notes": [
+            "answered 12-30, point by point: plans/form-king.txt round 3",
+            "g2 h2 eyes, h2 richer, l smaller or another monster, a2 his face, o twice",
+            "free to leave the player, most traceable to his face; l2, b2 \"horrible\""
+          ]
+        },
+        {
+          "id": "king-moves",
+          "title": "king: both picked bodies in every move, four sides, three levels",
+          "state": "idea"
+        },
+        {
+          "id": "king-weapons-page",
+          "title": "king: page: the weapons of both, three full mechanics each at three levels",
+          "state": "idea",
+          "notes": [
+            "light: Glitter, one hand, fire and ice, sceptre twice, glove, gems, two pistols",
+            "dark: the pendant to Glitter, the ride, what king-plan finds",
+            "playbooks/form-round.txt; in waves, the light ones first"
+          ]
+        },
+        {
+          "id": "king-ride",
+          "title": "king: page: the skeleton horse as the dark king's ride: the pair, gaits, a b c",
+          "state": "idea",
+          "notes": [
+            "plans/form-horse.txt: its rounds hold for the pair; the horse form itself is out 12-28",
+            "kept, never trashed: picks/horse-body-*, workfiles/art/horse",
+            "missing: from behind, a gait, somebody on its back"
+          ]
+        },
+        {
+          "id": "king-guards",
+          "title": "king: passive: one guard at level 2, two at level 3; the dark king's own passives",
+          "state": "idea",
+          "notes": [
+            "apart from the wolf's pack and the pirate's crew"
+          ]
+        },
+        {
+          "id": "king-morph",
+          "title": "king: his change in and back, from light to dark, dash, gate, sounds, as a page a b c",
+          "state": "idea"
+        },
+        {
+          "id": "king-body-game",
+          "title": "king in game: both bodies, moves, change, ring in the inventory, hud sign, words",
+          "state": "idea"
+        },
+        {
+          "id": "king-weapons-game",
+          "title": "king in game: weapon by weapon, with smears, particles, light and sounds",
+          "state": "idea"
+        },
+        {
+          "id": "king-levels-tree",
+          "title": "king in game: levels in every strip, passives, tree nodes, tests, goldens",
+          "state": "idea",
+          "notes": [
+            "he has a body level: six pairs, no weapon above it (kb/design/forms.txt)"
+          ]
+        }
+      ]
+    },
+    {
       "id": "agent-setup-check",
       "title": "agent setup: did it help, measured on the first job after it",
       "topic": "setup",
@@ -2250,6 +2378,80 @@
       ]
     },
     {
+      "id": "nightmare-form",
+      "title": "nightmare form: a horror a weapon, dark hybrids of beasts",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-28 00:20",
+      "after": [
+        "king-form"
+      ],
+      "notes": [
+        "the user 12-28, his text whole: plans/form-nightmare.txt; a body a weapon as the alien",
+        "scary, cruel, horrifying above all; dark fantasy, never playful, childlike, clownlike",
+        "after the king: one new form at a time; it uses the alien's change of body"
+      ],
+      "subs": [
+        {
+          "id": "nightmare-ideas",
+          "title": "nightmare: many pairs of body and weapon as text and black shapes, the common ones out",
+          "state": "ready",
+          "notes": [
+            "Krampus, birds, goats, sleep itself; each known again at a glance as ours",
+            "gate: could the wolf, the vampire or the zombie hold this weapon? then it goes"
+          ]
+        },
+        {
+          "id": "nightmare-bodies-page",
+          "title": "nightmare: page: the bodies, far apart, idle, down and right, beside the player",
+          "state": "idea",
+          "notes": [
+            "a stranger names each shape first: what is it, is it funny, would you know it again"
+          ]
+        },
+        {
+          "id": "nightmare-moves",
+          "title": "nightmare: the picked bodies in every move, four sides, levels",
+          "state": "idea"
+        },
+        {
+          "id": "nightmare-weapons-page",
+          "title": "nightmare: page: the weapons, as esoteric as can be, three full mechanics each",
+          "state": "idea",
+          "notes": [
+            "playbooks/form-round.txt; cruel by deed, timing, stillness and sound, not by gore"
+          ]
+        },
+        {
+          "id": "nightmare-morph",
+          "title": "nightmare: the change: he sleeps, a bubble grows, it comes out and eats him alive",
+          "state": "idea",
+          "notes": [
+            "back: it puffs away as the player wakes up; a page a b c with sounds",
+            "with it: dash, gate, steps; the swap from body to body"
+          ]
+        },
+        {
+          "id": "nightmare-bodies-game",
+          "title": "nightmare in game: bodies, moves, change, ring item, hud sign, words",
+          "state": "idea"
+        },
+        {
+          "id": "nightmare-weapons-game",
+          "title": "nightmare in game: weapon by weapon, with particles, light and sounds",
+          "state": "idea"
+        },
+        {
+          "id": "nightmare-levels-tree",
+          "title": "nightmare in game: levels in every strip, tree nodes, passives, tests, goldens",
+          "state": "idea",
+          "notes": [
+            "no body level: weapons level freely, two nodes each: to be confirmed on page 1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "scroll-levels",
       "title": "scroll levels: Thunder and Fire get 3 levels like the blades",
       "topic": "weapons",
@@ -2516,182 +2718,6 @@
             "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
             "after the body is picked and the form's weapons are in game",
             "six pairs, no weapon above his body: the level rule, kb/design/forms.txt"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "king-form",
-      "title": "king form, Prodigee: a king of light and his shadow, two bodies",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-28 00:20",
-      "after": [
-        "alien-form",
-        "dragon-form",
-        "fighter-form",
-        "zombie-form",
-        "preview-tooling"
-      ],
-      "notes": [
-        "the user 12-28, his text whole: plans/form-king.txt; built on the player as the pirate is",
-        "crown a little too big, a level more beautiful, then it glows; a long cape",
-        "ring in the palace: later; the horse form's assets are kept for his ride"
-      ],
-      "subs": [
-        {
-          "id": "king-plan",
-          "title": "king: the open places of his list filled, the taken list, both kings in one page of text",
-          "state": "ready",
-          "notes": [
-            "plans/form-king.txt the ? at 3, 4, 9 and 13: several ideas each, light and dark apart",
-            "keep apart: pirate gun, dragon fire, glove, vampire, Mantis, wolf pack"
-          ]
-        },
-        {
-          "id": "king-body-page",
-          "title": "king: page: the light king, sets of three levels: crown, cape, glow, beside the player",
-          "state": "idea",
-          "notes": [
-            "which cape he means (he wrote sherpa) is shown as pictures; never holy: no halo"
-          ]
-        },
-        {
-          "id": "king-shadow-page",
-          "title": "king: page: the king of shadow: not a recolour: outline, gait, light, change",
-          "state": "idea",
-          "notes": [
-            "the user: \"not only color wise but really effect and whole-morph-wise\""
-          ]
-        },
-        {
-          "id": "king-moves",
-          "title": "king: both picked bodies in every move, four sides, three levels",
-          "state": "idea"
-        },
-        {
-          "id": "king-weapons-page",
-          "title": "king: page: the weapons of both, three full mechanics each at three levels",
-          "state": "idea",
-          "notes": [
-            "light: Glitter, one hand, fire and ice, sceptre twice, glove, gems, two pistols",
-            "dark: the pendant to Glitter, the ride, what king-plan finds",
-            "playbooks/form-round.txt; in waves, the light ones first"
-          ]
-        },
-        {
-          "id": "king-ride",
-          "title": "king: page: the skeleton horse as the dark king's ride: the pair, gaits, a b c",
-          "state": "idea",
-          "notes": [
-            "plans/form-horse.txt: its rounds hold for the pair; the horse form itself is out 12-28",
-            "kept, never trashed: picks/horse-body-*, workfiles/art/horse",
-            "missing: from behind, a gait, somebody on its back"
-          ]
-        },
-        {
-          "id": "king-guards",
-          "title": "king: passive: one guard at level 2, two at level 3; the dark king's own passives",
-          "state": "idea",
-          "notes": [
-            "apart from the wolf's pack and the pirate's crew"
-          ]
-        },
-        {
-          "id": "king-morph",
-          "title": "king: his change in and back, from light to dark, dash, gate, sounds, as a page a b c",
-          "state": "idea"
-        },
-        {
-          "id": "king-body-game",
-          "title": "king in game: both bodies, moves, change, ring in the inventory, hud sign, words",
-          "state": "idea"
-        },
-        {
-          "id": "king-weapons-game",
-          "title": "king in game: weapon by weapon, with smears, particles, light and sounds",
-          "state": "idea"
-        },
-        {
-          "id": "king-levels-tree",
-          "title": "king in game: levels in every strip, passives, tree nodes, tests, goldens",
-          "state": "idea",
-          "notes": [
-            "he has a body level: six pairs, no weapon above it (kb/design/forms.txt)"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "nightmare-form",
-      "title": "nightmare form: a horror a weapon, dark hybrids of beasts",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-28 00:20",
-      "after": [
-        "king-form"
-      ],
-      "notes": [
-        "the user 12-28, his text whole: plans/form-nightmare.txt; a body a weapon as the alien",
-        "scary, cruel, horrifying above all; dark fantasy, never playful, childlike, clownlike",
-        "after the king: one new form at a time; it uses the alien's change of body"
-      ],
-      "subs": [
-        {
-          "id": "nightmare-ideas",
-          "title": "nightmare: many pairs of body and weapon as text and black shapes, the common ones out",
-          "state": "ready",
-          "notes": [
-            "Krampus, birds, goats, sleep itself; each known again at a glance as ours",
-            "gate: could the wolf, the vampire or the zombie hold this weapon? then it goes"
-          ]
-        },
-        {
-          "id": "nightmare-bodies-page",
-          "title": "nightmare: page: the bodies, far apart, idle, down and right, beside the player",
-          "state": "idea",
-          "notes": [
-            "a stranger names each shape first: what is it, is it funny, would you know it again"
-          ]
-        },
-        {
-          "id": "nightmare-moves",
-          "title": "nightmare: the picked bodies in every move, four sides, levels",
-          "state": "idea"
-        },
-        {
-          "id": "nightmare-weapons-page",
-          "title": "nightmare: page: the weapons, as esoteric as can be, three full mechanics each",
-          "state": "idea",
-          "notes": [
-            "playbooks/form-round.txt; cruel by deed, timing, stillness and sound, not by gore"
-          ]
-        },
-        {
-          "id": "nightmare-morph",
-          "title": "nightmare: the change: he sleeps, a bubble grows, it comes out and eats him alive",
-          "state": "idea",
-          "notes": [
-            "back: it puffs away as the player wakes up; a page a b c with sounds",
-            "with it: dash, gate, steps; the swap from body to body"
-          ]
-        },
-        {
-          "id": "nightmare-bodies-game",
-          "title": "nightmare in game: bodies, moves, change, ring item, hud sign, words",
-          "state": "idea"
-        },
-        {
-          "id": "nightmare-weapons-game",
-          "title": "nightmare in game: weapon by weapon, with particles, light and sounds",
-          "state": "idea"
-        },
-        {
-          "id": "nightmare-levels-tree",
-          "title": "nightmare in game: levels in every strip, tree nodes, passives, tests, goldens",
-          "state": "idea",
-          "notes": [
-            "no body level: weapons level freely, two nodes each: to be confirmed on page 1"
           ]
         }
       ]

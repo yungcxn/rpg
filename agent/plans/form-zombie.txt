@@ -509,7 +509,11 @@ SHOVEL (built 2026-12-26; the numbers are the session's own)
 - off the grass: every picture of his that lies on the ground is drawn on the lawn; the packer keeps
   a twin of it in the colors of bare ground (palette.bare_ground, the pirate's rule), for the
   furrow, the sword's cuts, the door's traces and the hill alike: view/form/zombie/dug.zig. Weapons
-  still to come (plough): name their sheet in pack.zig on_ground, draw through dug.piece.
+  still to come: name their sheet in pack.zig on_ground, draw through dug.lay.
+- water has none of what he tears (12-30, the session, the pirate's rule): cut px by px where the
+  shader draws water, so the tide closes over a furrow as it comes in (cell.of_earth; a layer:
+  is_earth). A flame of the candelabra or the burning door stands only where its foot is dry.
+  Gpu scene pass 0.017 to 0.019 ms with the irons' furrow in view, nothing without torn earth.
 - films: live/shovel.sh, one after the other: two at once in one tree mix their shots.
 SCREEN (in main 2026-12-27, called telly in code; the numbers are the session's own)
 - where things are: fight/form/zombie/telly.zig (moves, reach, harm, which strips),

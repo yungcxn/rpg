@@ -36,7 +36,9 @@ const Texel = packed struct(u32) {
     material: u16 = 0,
     glow: bool = false,
     shimmer: bool = false,
-    _: u10 = 0,
+    /// a map's px: water, its foam too
+    wet: bool = false,
+    _: u9 = 0,
 };
 
 fn texel_word(index: u32, mat: u32, glow: u32, shimmer: u32) u32 {
@@ -86,8 +88,11 @@ fn cell_texel(cell: u32, tx: u32, ty: u32, lx: u32, ly: u32) u32 {
     );
 }
 
+/// what is asked of a px of the map: all it shows, or its `wet` alone
+const Asked = enum { shown, wet };
+
 // overlay over ground at a world pixel
-fn map_texel(x: i32, y: i32) u32 {
+fn map_texel(comptime asked: Asked, x: i32, y: i32) u32 {
     const w: i32 = @bitCast((push.pc.map_size & 0xffff) * layout.tile_px);
     const h: i32 = @bitCast((push.pc.map_size >> 16) * layout.tile_px);
     if (x < 0 or y < 0 or x >= w or y >= h) return 0;
@@ -104,27 +109,29 @@ fn map_texel(x: i32, y: i32) u32 {
     if (layout.get(Texel, "shimmer", word) != 0) {
         const is_whole = layout.get(layout.Cell, "present", cells[1]) == 0;
         const index = layout.get(Texel, "index", word);
+        if (asked == .wet and water.is_drawn(index)) return layout.put(Texel, "wet", 1);
         const drawn = water.still(index, if (is_whole) cells[1] else 0, ux, uy);
         word = (word & ~layout.put(Texel, "index", 15)) | layout.put(Texel, "index", drawn);
     }
     if (layout.get(layout.Cell, "sway", cells[0]) != 0) {
-        return flooded(word, water.corners_at(x, y), x, y);
+        return flooded(asked, word, water.corners_at(x, y), x, y);
     }
     const stays_dry = layout.get(layout.Cell, "sway", cells[1]) != 0 and
         layout.get(layout.Cell, "present", cells[1]) != 0;
     if (!stays_dry or !is_open) return word;
     const is_west = ux % layout.tile_px < layout.tile_px / 2;
     const beside: i32 = if (is_west) -layout.tile_px else layout.tile_px;
-    return flooded(word, water.corners_at(x + beside, y), x, y);
+    return flooded(asked, word, water.corners_at(x + beside, y), x, y);
 }
 
 // the tide over a texel of the map, `corners` its ground's
-fn flooded(word: u32, corners: u32, x: i32, y: i32) u32 {
+fn flooded(comptime asked: Asked, word: u32, corners: u32, x: i32, y: i32) u32 {
     const index = layout.get(Texel, "index", word);
     const is_creek = layout.get(Texel, "shimmer", word) != 0;
-    const wet = water.over(index, is_creek, corners, @bitCast(x), @bitCast(y));
-    if (wet == index) return word;
-    return layout.put(Texel, "index", wet);
+    const shown = water.over(index, is_creek, corners, @bitCast(x), @bitCast(y));
+    if (asked == .wet) return layout.put(Texel, "wet", shown / water.under);
+    if (shown % water.under == index) return word;
+    return layout.put(Texel, "index", shown % water.under);
 }
 
 // is this px of a flat piece of the land under water: a stone's top stands out longer
@@ -134,7 +141,7 @@ fn drowned(word: u32, x: i32, y: i32) bool {
 }
 
 fn texel(x: i32, y: i32, is_map: bool, org: u32, quad: u32, base: @Vector(2, f32)) u32 {
-    return if (is_map) map_texel(x, y) else sprite_texel(x, y, org, quad, base);
+    return if (is_map) map_texel(.shown, x, y) else sprite_texel(x, y, org, quad, base);
 }
 
 fn tinted(word: u32, tint_bits: u32) u32 {
@@ -210,10 +217,14 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     }
     if (sprite.thinned(tint_in.*, quad, nx, ny)) drawn = 0;
     const flat = layout.get(layout.Quad, "flat", quad) != 0;
-    if (layout.get(layout.Quad, "sinks", quad) != 0) {
-        const wx: i32 = @intFromFloat(base[0]);
-        const wy: i32 = @intFromFloat(base[1]);
-        if (drowned(drawn, wx + nx, wy + ny)) drawn = 0;
+    const sinks = layout.get(layout.Quad, "sinks", quad) != 0;
+    const of_earth = layout.get(layout.Fade, "of_earth", fade) != 0;
+    // an empty px has nothing to hide
+    if ((sinks or of_earth) and layout.get(Texel, "index", drawn) != 0) {
+        const wx = @as(i32, @intFromFloat(base[0])) + nx;
+        const wy = @as(i32, @intFromFloat(base[1])) + ny;
+        if (sinks and drowned(drawn, wx, wy)) drawn = 0;
+        if (of_earth and layout.get(Texel, "wet", map_texel(.wet, wx, wy)) != 0) drawn = 0;
     }
     const dip = layout.get(layout.Quad, "dip", quad);
     if (dip > 0) {

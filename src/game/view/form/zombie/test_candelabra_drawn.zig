@@ -36,7 +36,7 @@ const Most = struct {
         const run = &game.runs.candelabra;
         var sorted = room.sorted();
         candelabra_fires.add_marks(&sorted, run);
-        candelabra_fires.add(&sorted, run, cam, game.tick);
+        candelabra_fires.add(&sorted, run, .of(&game.counters), cam, game.tick);
         self.fires = @max(self.fires, sorted.n);
         self.ground = @max(self.ground, sorted.n_ground);
         sorted = room.sorted();

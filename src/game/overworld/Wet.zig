@@ -69,6 +69,18 @@ pub fn is_over_water(self: Wet, at: @Vector(2, i32)) bool {
     return game_overworld.grids.water.isSet(game_overworld.tile_index(at)) or self.is_water(at);
 }
 
+/// water where it is drawn, to a few px: the deep's line runs half a tile inside its tiles
+/// (lay.zig corner), its bank is land to the eye
+pub fn is_seen_water(self: Wet, at: @Vector(2, i32)) bool {
+    if (self.is_water(at)) return true;
+    const half = layout.tile_px / 2;
+    for ([_]i32{ -half, half - 1 }) |down| for ([_]i32{ -half, half - 1 }) |across| {
+        const beside = at + @Vector(2, i32){ across, down };
+        if (!game_overworld.grids.water.isSet(game_overworld.tile_index(beside))) return false;
+    };
+    return true;
+}
+
 /// some water, the deep too, anywhere on a tile
 pub fn reaches(self: Wet, tile: usize) bool {
     const grids = game_overworld.grids;
@@ -77,4 +89,28 @@ pub fn reaches(self: Wet, tile: usize) bool {
     const north = @min(ground.north_west, ground.north_east);
     const south = @min(ground.south_west, ground.south_east);
     return self.sea() > @as(i32, @min(north, south)) * step;
+}
+
+test "deep water is seen from half a tile inside its tiles on, on every side" {
+    const t = @import("std").testing;
+    const dry: Wet = .{ .now = .{ .is_soaked = false, .sea_parts = 0 } };
+    const grids = game_overworld.grids;
+    const wide = game_overworld.tile_index(.{ 0, layout.tile_px });
+    // a bank to the west of open water
+    const west = for (wide + 1..grids.surface.len - wide - 2) |tile| {
+        const is_bank = for ([_]usize{ tile - wide, tile, tile + wide }) |row| {
+            const open = grids.water.isSet(row) and grids.water.isSet(row + 1);
+            if (!open or grids.water.isSet(row - 1)) break false;
+        } else true;
+        if (is_bank and !grids.shallow.isSet(tile)) break tile;
+    } else return error.NoBank;
+    const corner = game_overworld.tile_corner(west);
+    const x: i32 = @intFromFloat(corner[0]);
+    const y: i32 = @intFromFloat(corner[1]);
+    const half = layout.tile_px / 2;
+    for ([_]i32{ 0, half - 1, half, half + 4 }, [_]bool{ false, false, true, true }) |in, seen| {
+        const at = @Vector(2, i32){ x + in, y + half };
+        try t.expect(dry.is_over_water(at));
+        try t.expectEqual(seen, dry.is_seen_water(at));
+    }
 }

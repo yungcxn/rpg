@@ -36,8 +36,7 @@ pub fn add_marks(sorted: *Sorted, run: *const Irons) void {
         const up: f32 = @floatFromInt(mark.up);
         for (Tables.pieces(frame)) |piece| {
             if (mark.lies()) {
-                const drawn = player_form_zombie.placed_piece(dug.piece(piece, at), at, mark.flip);
-                sorted.add_ground(cell.flat(drawn));
+                dug.lay(sorted, piece, at, mark.flip);
                 continue;
             }
             const raised = [2]f32{ at[0], at[1] - up };
@@ -67,6 +66,7 @@ pub fn add_furrow(sorted: *Sorted, run: *const Irons, cam: [2]f32) void {
     const level = run.hung.load.level;
     var layer: Layer = undefined;
     layer.begin(cam);
+    layer.is_earth = true;
     var any = false;
     for ([_]bool{ true, false }) |lip| for (&run.furrow.cuts) |*cut| {
         if (!cut.live()) continue;

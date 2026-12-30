@@ -34,12 +34,7 @@ pub fn add(sorted: *Sorted, run: *const Driven) void {
         for (Tables.pieces(frame)) |piece| {
             switch (mark.move) {
                 .scar1, .scar2, .scar3, .chasm1, .chasm2 => {
-                    const drawn = player_form_zombie.placed_piece(
-                        dug.piece(piece, at),
-                        at,
-                        mark.flip,
-                    );
-                    sorted.add_ground(cell.flat(drawn));
+                    dug.lay(sorted, piece, at, mark.flip);
                 },
                 .wound, .woundbig, .barb => {
                     const raised = [2]f32{ at[0], at[1] - up };

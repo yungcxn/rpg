@@ -15,6 +15,7 @@ const Color = palette.Color;
 pub fn add(sorted: *Sorted, sods: *const Sods, cam: [2]f32) void {
     var layer: Layer = undefined;
     layer.begin(cam);
+    layer.is_earth = true;
     var any = false;
     // pressed grass lies under every sod, whichever was torn first
     for ([_]bool{ true, false }) |pressed| for (&sods.ways) |*way| {

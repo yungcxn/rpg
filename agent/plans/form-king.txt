@@ -52,5 +52,75 @@ rules that hold for him
   bats and the alien Mantis, guards from the wolf's pack and the pirate's crew, the horse from the
   wolf on all fours and the boardknight mob.
 
+bodies, round 1 (2026-12-30, page 2026-12-30-king-bodies: 12 light, 12 dark; art/king/, a set
+a file, kingkit.py draws, page.py the page; readings of his words: scratch/research/king-round.txt)
+- the user: "the base is the player sprite ... but how much you lean out of it, especially for the
+  dark king, is your interpretation"; "more ideas in the preview page mean a better selection".
+- sherpa may be German: Schleppe, a train (a), Schaerpe, a sash (b), or wool (c): his pick says.
+
+bodies, round 3: his answer of 2026-12-30 to the second page (his words: taste/forms.txt). Round 2's
+brief and measure: scratch/king/brief2.txt; its page now: scratch/king/page-2/index.html
+- two pages, one a king, 30 different ideas or more on each; the dark one joins the two old dark
+  chapters. The page tool letters 26 sets a chapter at most: chapters of ten, he answers "2c".
+- light, 13 stand, 17 new or more:
+  as they are, px for px: a, b2, c, d2, e2, g.
+  f banner king: the cape larger at every level, wider and longer, still the square flag.
+  h winter king: redrawn, a new figure; only its effects stay (snow, frost, what falls off the ice);
+    the crown moves: ice that grows, cracks, catches the light.
+  from the dark page, px for px: DK_q still rain, DK_r coal prince, DK_s the hall, DK_t deep water,
+    DK_v regent of the night. New set names are not needed, only their place.
+- dark, 5 ideas stand, 25 new or more (a variant shown beside its idea is not counted as another):
+  DK_g2 eclipse: the eyes.
+  DK_h2 king of shadow: the eyes, and more to him: he is "a bit boring".
+  DK_l standing shadow, from the old one, never from l2: once with the same shadow way smaller, once
+    with another monster behind him, small too. He in front stays seen.
+  DK_a2 blind crown: the player's own face, seen, under another, darker crown; the train stays.
+  DK_o bargain: as it is, and beside it "the dark half being fully used". Two readings, both drawn:
+    the dark half takes the whole man; the split man with the dark half worked out as richly as the
+    bright one (today it is nearly flat black).
+- the eyes, measured (session): the player from the front has in row -12 white at x -3 and 2, a dark
+  pupil inside at -2 and 1. g2 lost the pupils and put light outside, at -4 and 3: two dashes at the
+  edges of the head. h2 has white at -4 -3 and 2 3, no pupil, and two rows too high (-14), brow px
+  at -5 and 4. Mend: the player's own eye px in his own places, pupil and all, only other colours;
+  the side views too. A check for all new sets: eyes in the player's px or a reason in the report.
+- the measure (his words 12-30, replaces round 2's for the dark ones): the player still seen at
+  level 3, no skeleton, no giant are limits of the light king only. The new dark ones need not obey
+  them, but most (session: 16 of the 25 new at least) can be traced to the player's face, not
+  always directly: his eyes in their places, his head's outline, hair, a half or a glimpse of the
+  face. The report says for each what is left of him. His verdicts on single sets stand (2E too
+  huge). Hard rules hold for all: nothing holy, no cup, no wine, 16 colors.
+- the mix: natural elements (fire, ice, water, storm, night, stone, plants) and extreme niches are
+  the minority: together 9 of 30 at most on each page (session's number). Light has 5 already
+  (lantern, winter, rain, coal, deep water), so 4 of its new ones at most; dark has 2 (eclipse,
+  smoke), so 7 at most, fewer is better.
+- the two poles (his words 12-30): light is the glorious king, dark is "maybe mysterious, maybe
+  cruel, maybe shadowy, maybe dark-and-mighty, maybe scary, maybe horrific". The research maps them
+  first: what makes a king glorious, in how many ways (splendour, triumph, youth, grace, might,
+  being loved, riches, calm ...); each dark word a direction of its own with several ideas, none
+  empty. Cruel, scary and horrific may change his body and size too, but never by that alone: also
+  by face, bearing, cloth and what happens round him.
+- directions for the rest, a start and no fence: character and temper; age, a life's story, how he
+  came to the crown; rank, office and craft of ruling; dress and tailoring of many courts and
+  times; build of the outline; stance and gait; how he treats his crown; what follows or serves
+  him; what he leaves behind; what he does to the place; a trick of picture or time; matter of
+  cloth and metal; a flaw, a secret, a debt; this land's old machines. No two ideas from one
+  direction in a row.
+
+research, before any drawing ("far beyond what was done in those 2 rounds before"; ideas.txt 1 to 5)
+- own first thoughts, a line each, before the first search; then sources, light and dark apart:
+  real kings, heirs, usurpers and regents, coronation dress and crowns of many lands and times;
+  court offices; armour, tailoring, stage and film costume; tales and plays about kings; kings in
+  games, retro and modern, and what they all repeat; sprite work on capes, crowns, idle and
+  particles at 16 to 32 px; agent/reference. Every note names its source or says "from knowledge".
+- to scratch/research/king-round-3.txt as it is found: a cut session loses nothing.
+- 80 rough ideas a king or more, a line each; cut by ideas.txt 5 and against each other, against
+  both rounds and the other forms; left are 17 light and 25 dark, and every further good one. A dry
+  well means more research, never a filler.
+- each idea left is written out before it is drawn: who he is and the sentence a player would tell;
+  outline, face, crown and how it moves; stance and gait; levels 1 2 3, each with its own outline,
+  specialty, detail; particles, born, moving, dying, by level; what he leaves behind; what no other
+  idea has. The page shows a short, plain version of that beside the pictures.
+- then flat shapes of all of one king side by side at level 1 2 3: alike goes back, then colour.
+
 order: playbooks/form-round.txt; both bodies are picked before a weapon is drawn, the dark one as a
 page of its own; then the ? of the list, then the weapons whole, a b c each.
