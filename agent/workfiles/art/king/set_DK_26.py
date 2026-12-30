@@ -49,8 +49,9 @@ def boyhead(d, lv, open_=1, look=0, blink=0):         # the player's own head, a
     return h
 def kingkit_frame(a, d, i=0):
     import kingkit; return kingkit._frame(a, d, i)
-def hood(d='up'):                                     # level 1: only the hair, hanging empty
-    f = kingkit_frame('idle', d); return {p: c for p, c in headpx(f).items() if p[1] < -12}
+def hollow(d):                                        # level 1: only the hair, hanging empty: a dark hole where the face was
+    f = kingkit_frame('idle', d); h = headpx(f); top = min(y for _, y in h)
+    return {(x, y): c if f.part[x, y] == 'hair' or c == 'k' else 'w' if y == top + 11 else 'k' for (x, y), c in h.items() if y < top + 12}
 RED = 'rrrrwrrrrrwwrrrrwrrwww'
 def tail(fr, t, lv, d):                               # the red cape under it
     n, a = (4, 1.6) if fr.act == 'walk' else (1, .8); W_ = lambda p: a * wave(t, n, -p)
@@ -65,7 +66,7 @@ def tail(fr, t, lv, d):                               # the red cape under it
             return lerp(-7, 6, u) + (2 * u - 1) * (w - 7) * v ** .6 + W_(.35 * v) * v * .7, lerp(-10 + fr.bob * (1 - v), e, v)
         return patch(P, lambda u, v, x, y: 'o' if v > .95 and u < .75 else pick(RED, u + .03 * W_(.5 * v) * v))
     walk = fr.act == 'walk'; air = walk and lv > 1; hx, hy, _ = headat(fr, t, lv, d)
-    w, y1 = ((11, 1), (14, 1), (19, 2))[lv - 1] if not walk else ((10, 0), (18, -2), (25, -1))[lv - 1]
+    w, y1 = ((11, 1), (14, 1), (18, 2))[lv - 1] if not walk else ((10, 0), (18, -2), (22, -2))[lv - 1]
     top = curve((-1, -10 + fr.bob), (hx + 3, hy - 11), (-w + 3, lerp(hy - 9, y1, .55)), (-w - 1, y1 - 4)) if air else curve((-1, -10), (-4 - lv * .6, -9), (-w * .72, -3 + lv * .3), (-w, y1 - 1))
     low = curve((-1 - lv * .3, -1), (-w * .5, y1), (-w + 1, y1 + 1)) if not air else curve((-1, -3), (-w * .4, -1.5 + lv * .4), (-w * .72, y1 + 1), (-w + 2, y1 + 2))
     def P(u, v):                                      # u along the cloth from his neck to its end, v from the back edge to the inner one
@@ -77,22 +78,20 @@ uu..........uw
 ...uuuuuuuw...
 .....ouuw.....
 ...uuw..uuw...
-...uuw..uuw...
 ...kkk..kkk...
-...sso..soo...
-..ssoo..soou..
-...s.o..s.u...''', '''
+...soo..soo...
+..soou..soou..
+..o.o....o.u..''', '''
 uu..........uw
 ouuu......uuuw
 ..uuuuuuuuuw..
 .....ouuw.....
 ...uuw..uuw...
 ..uuw....uuw..
-..uuw....uuw..
 ..kkk....kkk..
-..sso....soo..
-.ssoo....soou.
-..s.o....s.u..''')
+..soo....soo..
+.soou....soou.
+.o.o......o.u.''')
 def coat(fr, lv, t, d):                               # the king himself: black and grey, buttoned to the chin
     b = fr.bob
     if d == 'down':
@@ -110,27 +109,25 @@ def pull(fr, t): return fr.act == 'idle' and 13 <= t <= 16
 def knot(fr, lv, t, d):
     b = fr.bob + (1 if pull(fr, t) else 0); s = round(1.2 * wave(t, 4, -.2)) if fr.act == 'walk' else 0; n = 6 if lv == 1 else 6
     if d == 'down':
-        px = g(-7, (-2, -1, -1)[lv - 1], KNOT[lv > 1]); return {(x + (s if y > -6 else 0), y + b): c for (x, y), c in px.items()}
+        px = g(-7, (-3, -2, -2)[lv - 1], KNOT[lv > 1]); return {(x + (s if y > -6 else 0), y + b): c for (x, y), c in px.items()}
     if d == 'right':
         px = rows(-3, -10, '''
 uuuu..
 .uuuuu
 ...uwu
-...uuw
 ...kkk
-...sso
+...soo
 ...sooo
-...s.o'''if lv == 1 else '''
+...o.u'''if lv == 1 else '''
 uuuuu.
 ouuuuu
 ..uuwu
 ...uuw
 ...uuw
-...uuw
 ...kkk
-...sso
+...soo
 ...sooo
-...s.o''')
+...o.u''')
         return {(x + (round(s * .8) if y > -7 else 0), y + b): c for (x, y), c in px.items()}
     return rows(-7, -11 + b, '.uuu......uuu. uuuuw....uuuww uuuw......uuww')
 def headat(fr, t, lv, d):                             # where the empty head hangs: dx, dy, does it look
@@ -144,7 +141,7 @@ def skull(fr, t, lv, d):
     dx, dy, awake = headat(fr, t, lv, d); walk = fr.act == 'walk'
     if lv == 1:
         if d == 'down': return rows(-9, -13 + fr.bob, '.uw..........uw. uuuw........uuuw uwuuw......uwuww .uuww......uuww. ..uw........ww..'.replace('w.', 'w.'))
-        return move(cut(hood('up'), lambda x, y: d == 'up' or x < 4), dx, dy)
+        return move(hollow('left' if d == 'right' else 'down'), dx, dy)
     look = 0 if walk else ((1 if lv == 3 else -1) if 6 <= t <= 12 else 0)
     return move(boyhead('left' if d == 'right' else 'down', lv, awake, look), dx, dy)
 def shoes(fr, t, lv, d):                              # level 3: his empty legs and boots come out under the end of the cape
@@ -154,7 +151,7 @@ def shoes(fr, t, lv, d):                              # level 3: his empty legs 
     if d == 'down':                                   # in front they hang out under the hem, one on each side, late on the step; the pull of the knot jerks them up
         l, m = (round(1.5 * wave(t, 4, -.4)), round(1.5 * wave(t, 4, .1))) if walk else (0, 0); j = -1 if not walk and 14 <= t <= 16 else 0
         return {**rows(-14 - l, -1 + min(0, l) + j, '..uuw ..uuw ..uww .ouuw uuuww knnnk'), **rows(9 + m, -1 + min(0, m) + j, 'uww.. uww.. uww.. ouuw. uuwww knnnk')}
-    x, y = (-27, -2) if walk else (-21, 0); return {**rows(x - 1, y + s, 'kk.... wwwuuu .kkuww'), **rows(x + 1, y + 3 + (r if walk else 0), 'kwkuuu .wwuww')}
+    x, y = (-27, -2) if walk else (-21, 0); return {**rows(x - 1, y - 1 + s, '.uu... nuuw.... nuuuuuuu nwwwwwww'), **rows(x + 3 - walk, y + (min(r, 0) if walk else 1), '.......uw. .......uw. .uu...uuw. nuuuuuuw.. nwwwwww...')}
 PUFF = ('Wy', '.WW WWy .y.', '.WWy WWWy yyb. ', 'W..W .W.y y..b', 'y...b')
 def sigh(fr, t, lv, d):                               # the air goes out of the empty head: at the pull of the knot, and once in the walk
     a = t - 14 if fr.act == 'idle' else t - 9

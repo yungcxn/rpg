@@ -70,7 +70,7 @@ def queenback(fr, level, t):                          # she walks away: the veil
     if n: o.update(rows(-9 if n == 2 else -8, -14 + b, GLANCE[n]))
     return over(o, move(crown(CROWN['queen'][level], -16 + b, t), -1 if n == 2 else 0, 0))
 def swing(px, fr, x0, x1, dy): return {(x, y + (dy if x0 <= x <= x1 and -8 <= y <= -4 else 0)): c for (x, y), c in px.items()}
-COAT = {1: '', 2: '..krrrrrrk.. .kkrrssrrkk. knnkrWorknnk kbnnkskknnnk kbnnkokknnkk kbnksskoknkk kookkkkkkook .knnnkknnkk. .kbnnkknnnk.', 3: '.kssrrrrook. kssskrrksouk knskkWokksnk kbnnkskknnnk kbnnkokknnkk kssssssooouk kookkrrkkook .kbnkrwknkk. .kbnkrwknkk.'}
+COAT = {1: '', 2: '..krrrrrrk.. .kkrrssrrkk. knnkrWorknnk kbnnkskknnnk kbnnkokknnkk kbnksskoknkk kookkkkkkook .knnnkknnkk. .kbnnkknnnk.', 3: '.kssrrrrook. kssskrrksouk knskkWokksnk kbnnkkkknnnk kbnnkskknnkk kssssssooouk kookkrrkkook .kbnkrwknkk. .kbnkrwknkk.'}
 def body(who, fr, level, t):
     b = fr.bob; walk = fr.act == 'walk'; f = level - 1; q = at(fr.act, fr.dir, t); behind = {}
     if level == 1:                                    # the same boy: black coat, red cape
@@ -110,24 +110,24 @@ def body(who, fr, level, t):
     s = STRIDE[t % 6] // 2 if walk else 0; arm = rows(-3 + s, -5 + b, 'kybk kybk kook .kk.')
     pl = rows(-6, -11 + b, '..kyyyk.. .kyWyybk. kyWyybbnk ksssooook kybbbbnk. .kkkkkk..') if level == 2 else rows(-7, -12 + b, '...kyyyk... .kkyWyybk.. kyyWyybbbk. kWyyybbbnnk kssssooouuk .kybbbbnnk. ksssoouuk.. .kkkkkkk...')
     return over(ringed(c), lg, tr, arm, pl), behind
+def nod(who, fr, t):                                  # each has his own way to stand: the heir draws himself up, the queen bows her head, the soldier stamps
+    return 0 if fr.act == 'walk' else {'heir': -(t % N in range(8, 14)), 'queen': t % N in range(12, 17), 'soldier': t % N == 17}.get(who, 0)
 def one(who, fr, level, t, blink=False, crest=True, away=True):
     if who == 'queen': fr = copy.copy(fr); fr.bob = 0       # she glides: no step lifts her
     if who == 'queen' and away: return queenback(fr, level, t)
     hd = top(who, fr, level, t, blink, crest)
     if who == 'old' and blink: hd = move(hd, 1, 1)          # he nods off
     bd = body(who, fr, level, t)[0]
-    if fr.act == 'idle':                                    # each has his own way to stand: the heir draws himself up, the queen bows her head, the soldier stamps
-        if who == 'heir' and t % N in range(8, 14): hd = move(hd, 0, -1)
-        if who == 'queen' and t % N in range(12, 17): hd = move(hd, 0, 1)
-        if who == 'soldier' and t % N in (15, 16): bd = {**{p: c for p, c in bd.items() if not (p[1] >= 0 and p[0] > 0)}, **{p: ('k' if p[1] == -1 else c) for p, c in bd.items() if p[1] == -1 and p[0] > 0}}
-        if who == 'soldier' and t % N == 17: hd = move(hd, 0, 1)
+    hd = move(hd, 0, nod(who, fr, t))
+    if fr.act == 'idle' and who == 'soldier' and t % N in (15, 16): bd = {**{p: c for p, c in bd.items() if not (p[1] >= 0 and p[0] > 0)}, **{p: ('k' if p[1] == -1 else c) for p, c in bd.items() if p[1] == -1 and p[0] > 0}}
     return over(bd, hd)
-SHADE = dict(s='o', o='u', u='w', w='k', r='w', y='b', b='n', n='k', e='r', i='p', p='n')
-FAR = dict(heir=(-17, -5), old=(-19, 0), queen=(-18, -4), soldier=(-19, 0))
-def other(who, fr, out, t):                           # the one you just left: whole, in the dark, half a step late, his eyes as bright as ever
-    d = {'heir': 'down', 'queen': 'up'}.get(who, 'right'); f = at(fr.act, d, (t - 2) % N); px = one(who, f, 2, (t - 2) % N, crest=False, away=False)
-    px = dimmed(px, SHADE); px.update(eyes(f if who != 'queen' else at('idle', 'down', 0)))
-    return move(mirror(px) if who == 'soldier' and fr.dir != 'right' else px, *out)
+SHADE = dict(s='o', o='u', u='w', w='k', r='w', y='b', b='n', n='k', e='r', i='p', p='n', W='y')
+DIM = dict(SHADE, w='w', n='n')
+FAR = dict(heir=(-19, -9), old=(-23, -9), queen=(-20, -10), soldier=(-23, -10))   # clear of him, a step further back: grass between the two
+def other(who, fr, out, t, goes):                           # the one you just left: whole, in the dark, half a step late, his eyes as bright as ever
+    d = {'heir': 'down', 'queen': 'up'}.get(who, 'right'); f = at('walk' if goes else fr.act, d, (t - 2) % N); px = one(who, f, 1 if who == 'heir' else 2, (t - 2) % N, crest=False, away=False)
+    px = dimmed(px, DIM if who == 'heir' else SHADE); px.update(move(eyes(f if who != 'queen' else at('idle', 'down', 0)), 0, nod(who, f, (t - 2) % N)))
+    px = move(px, *out); return {(x, y): 'k' if x == -33 else c for (x, y), c in px.items() if x >= -33}
 def slide(t, a, b, n=8):                              # 0 behind him .. 1 clear of him: he starts slowly, comes, settles, and goes the same way back
     u = min(1, max(0, min(t - a, b - t) / n)); return u * u * (3 - 2 * u)
 PRINT = dict(old=('wwwww .wwkw', '.w.ww'), soldier=('kw.kw kw.kw', '.w..w w..w.'))
@@ -138,7 +138,9 @@ def dress(fr, level, t):
     if level > 1 and f.dir == 'right': ground = prints(f, t, lambda a: PRINT[who][a > .7], 6)
     if level == 3:
         l = NEXT[who]; u = 1 if walk else slide(t, 2, 22)
-        if u: back = other(l, f, (round(FAR[who][0] * u), round(FAR[who][1] * min(1, u * 1.5))), t)
+        if u:
+            out = round(FAR[who][0] * u), round(FAR[who][1] * min(1, u * 1.5)); back = other(l, f, out, t, 0 < u < 1)
+            ground = {**ground, **{(x + out[0], y + out[1]): 'n' for x in range(-7, 8) for y in range(-1, 3) if (x / 7.5) ** 2 + ((y - .5) / 2) ** 2 <= 1 and (x + y) % 2}}
         if who == 'queen':                            # petals off her rose
             for x, t0, s in ((-13, 0, 1), (12, 9, -1), (-10, 16, 1)):
                 k = (t - t0) % N

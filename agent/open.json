@@ -1797,7 +1797,7 @@
       "id": "king-form",
       "title": "king form, Prodigee: a king of light and his shadow, two bodies",
       "topic": "forms",
-      "state": "running",
+      "state": "review",
       "at": "2026-12-28 00:20",
       "after": [],
       "notes": [
@@ -1828,12 +1828,13 @@
         {
           "id": "king-body-page",
           "title": "king: page 3 light: 30 ideas or more: 13 stand, f and h redone, 17 new",
-          "state": "running",
+          "state": "review",
           "notes": [
             "answered 12-30, point by point: plans/form-king.txt round 3",
             "f is set_f3 (done 12-30); a b2 c d2 e2 g, DK_q r s t v px for px; h new, effects kept",
-            "halted 12-30: L16 L17 L18 drawn, L1 to L15 half done or to mend: handoff/king-form.txt"
-          ]
+            "page up 12-30: 31 kings, weak: 2C and 2F; if a king is picked: moves, then weapons"
+          ],
+          "page": "2026-12-30-king-light-3"
         },
         {
           "id": "king-shadow-page",
@@ -1841,7 +1842,7 @@
           "state": "running",
           "notes": [
             "answered 12-30, point by point: plans/form-king.txt round 3",
-            "halted 12-30: DK_g3 22 done; h3 o2 o3 26 9 13 1 2 to mend: handoff/king-form.txt",
+            "12-30: 19 of 34 drawn, 10 to 28 not begun, then critic, mends: handoff/king-form.txt",
             "free to leave the player, most traceable to his face; l2, b2 \"horrible\""
           ]
         },

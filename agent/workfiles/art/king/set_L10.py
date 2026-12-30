@@ -1,102 +1,237 @@
 # set_L10.py: the shadow full of people: he walks alone in white and gold, but his shadow on the grass is a crowd with spears, a ladder and flags, and they do what he does a beat late
 from parts3_L10 import *
 NAME = 'the shadow full of people'
-LINE = 'He is alone, but his shadow is a crowd with flags.'
-LEVELS = ('two people walk beside him, only in his shadow; when he stands they lift their arms',
-          'a troop with spears, a ladder and a red flag; the little gold people of his crown hold hands',
-          'a host with a rider and a cart; their flags lie in colour on the grass, and all go up one after the other when he stops')
-A, B = .8, .6                                         # the evening sun stands low in front of him: a thing h high throws its shadow h * A to the right and h * B up the picture
-def seg(x0, y0, x1, y1, r0, r1=None):
-    r1 = r0 if r1 is None else r1; dx, dy = x1 - x0, y1 - y0; q = dx * dx + dy * dy or 1
-    def f(u, h): s = max(0, min(1, ((u - x0) * dx + (h - y0) * dy) / q)); return math.hypot(u - x0 - s * dx, h - y0 - s * dy) <= r0 + (r1 - r0) * s
-    return f, (min(x0, x1) - max(r0, r1), min(y0, y1) - max(r0, r1), max(x0, x1) + max(r0, r1), max(y0, y1) + max(r0, r1))
-def oval(x, y, a, b): return (lambda u, h: ((u - x) / a) ** 2 + ((h - y) / b) ** 2 <= 1), (x - a, y - b, x + a, y + b)
-def box(x0, y0, x1, y1): return (lambda u, h: x0 <= u <= x1 and y0 <= h <= y1), (x0, y0, x1, y1)
-def throw(fx, fy, prims):                             # what stands at fx, fy, laid on the grass
+LINE = 'He is alone, but his shadow is a crowd: he waves, and they all wave back.'
+LEVELS = ('two people walk at his side, only in his shadow; when he waves they throw up their arms',
+          'a troop with spears, a ladder and a red flag; the cape is long and has their red on its hem',
+          'a whole host with spears, a ladder and flags; the flags lie in colour on the grass; the little gold people of his crown and of his hem hold hands')
+# --- the shadow: drawn upright, then laid over to the right on the grass, three rows a px; grass stays open round each of them
+def lean(px, x, y): return {(x + a + b // 3, y - b): c for (a, b), c in px.items()}    # px by (sideways, height)
+def pic(text, x=0, h=0, c='n'):                       # a grid of #, its lowest row at height h
+    g = text.split(); return {(x + i, h + len(g) - 1 - j): c for j, r in enumerate(g) for i, q in enumerate(r) if q == '#'}
+def bar(x0, h0, x1, h1, c='n'): return line(x0, h0, x1, h1, c)
+MAN = '.####. ###### ###### ###### .####.'
+def legs(i, front, walk):
+    if not walk: return pic('##..## ##..##', -3)
+    if front: return pic(('##..## ##....', '##..## ....##')[i % 6 < 3], -3)
+    return pic(('.####. ##..##', '..##.. ..##..', '..###. .##.##')[i % 3], -3)
+def flagged(x, h, wide, tall, t, lag, back, cols):    # cloth from its pole, back -1 or 1 the side to which it flies
     o = {}
-    for (f, (a, b, c, d)), col in prims:
-        b = max(0, b)
-        for y in range(math.floor(fy - d * B) - 1, math.ceil(fy - b * B) + 2):
-            for x in range(math.floor(fx + a + b * A) - 1, math.ceil(fx + c + d * A) + 2):
-                k = 0
-                for i in (-.33, 0, .33):
-                    for j in (-.33, 0, .33): h = (fy - y - j) / B; k += h >= 0 and f(x + i - fx - h * A, h)
-                if k >= (4 if col == 'n' else 3): o[x, y] = col
+    for i in range(1, wide + 1):
+        d = round(1.1 * wave(t, 4, lag - i * .09) * min(1, i / 3)); cut = i == wide
+        for j in range(tall):
+            if cut and j in (tall // 2, tall // 2 - (tall % 2 == 0)): continue
+            o[x + back * i, h - j + d] = cols[1] if j == tall - 1 or (i + 1) % 4 == 0 else cols[0]
     return o
-def cloth(x, h, w, t, fly, lag, tall=6.):                # a flag from its pole at x, h: it flies to the left of the pole when they run, hangs when they stand
-    wv = lambda u, h: 1.1 * math.sin(2 * pi * ((x - u) / 9 - 4 * t / N + lag)) * (x - u) / w
-    return (lambda u, v: x - w <= u <= x and h - tall <= v - wv(u, v) - fly * 0 <= h), (x - w, h - tall - 2, x, h + 2)
-def folk(kind, t, lag, walk, up, s=1.):               # one of them: legs, trunk, head and what he carries. up 0..1: arms and tools go up
-    st = 2 * pi * (4 * t / N - lag); step = 2.2 * math.sin(st) if walk else 0; bob = (.8 if math.sin(2 * st) > .2 else 0) if walk else 1.6 * up * (up < .95) ; q = []
-    q += [(seg(-1.4, 4, -1.6 + step, 0, 1.2), 'n'), (seg(1.4, 4, 1.6 - step, 0, 1.2), 'n'), (seg(0, 4.5 + bob, 0, 8 + bob, 3.2, 2.8), 'n'), (oval(0, 13 + bob, 3.6, 3.7), 'n')]
-    hy = 7 + bob + 8 * up; hx = 5.2 - .6 * up
-    if kind in ('spear', 'flag', 'banner', 'fork'): 
-        q += [(seg(2, 8 + bob, hx, hy, 1.1), 'n'), (seg(-2, 8 + bob, -4.6, 5 + bob + (9 * up if kind != 'fork' else 0), 1.1), 'n')]; top = hy + {'spear': 13, 'flag': 14, 'banner': 17, 'fork': 11}[kind]
-        q.append((seg(hx, max(0, hy - 7), hx, top, .75), 'n'))
-        if kind == 'spear': q.append((seg(hx, top - 3, hx, top + 1, 1.7, .4), 'n'))
-        if kind == 'fork': q += [(seg(hx - 2.4, top, hx + 2.4, top, .8), 'n'), (seg(hx - 2.4, top, hx - 2.4, top + 3, .8), 'n'), (seg(hx + 2.4, top, hx + 2.4, top + 3, .8), 'n')]
-        if kind in ('flag', 'banner'): return q, (hx - .7, top, 9 if kind == 'flag' else 12, 7 if kind == 'flag' else 8)
-    elif kind == 'ladder':
-        q += [(seg(2, 8 + bob, 4.6, 9 + bob + 4 * up, 1.1), 'n'), (seg(-2, 8 + bob, -4.6, 6 + bob + 8 * up, 1.1), 'n')]; b = 3 + 5 * up
-        q += [(seg(5, b, 5, b + 20, .7), 'n'), (seg(9.4, b, 9.4, b + 20, .7), 'n')] + [(seg(5, b + z, 9.4, b + z, .75), 'n') for z in (3, 8, 13, 18)]
-    elif kind == 'child':
-        q = [(seg(-1, 2, -1 + step * .7, 0, 1), 'n'), (seg(1, 2, 1 - step * .7, 0, 1), 'n'), (seg(0, 3 + bob, 0, 5 + bob, 2.4), 'n'), (oval(0, 9 + bob, 3, 3), 'n'), (seg(2, 5 + bob, 4.4, 4 + bob + 7 * up, 1), 'n'), (seg(-2, 5 + bob, -4.4, 4 + bob + 7 * up, 1), 'n')]
-    else: q += [(seg(2, 8 + bob, 5.4, 5 + bob + 10 * up, 1.2), 'n'), (seg(-2, 8 + bob, -5.4, 5 + bob + 10 * up, 1.2), 'n')]
-    return q, None
-def rider(t, lag, walk, up, face=-1):                 # a man on a horse; the horse rears a little when the arms go up
-    st = 2 * pi * (4 * t / N - lag); s = 2.4 * math.sin(st) if walk else 0; b = (1.2 * (math.sin(st) > 0) if walk else 0); r = 4 * up; F = face
-    P = [(seg(-5 * F, 8 + b, 5 * F, 8 + b + r, 3.3), 'n'), (seg(-5 * F, 7, -5.5 * F + s, 0, 1.3), 'n'), (seg(-3.5 * F, 7, -3 * F - s, 0, 1.3), 'n'), (seg(4 * F, 8 + r, 5 * F + s + r * .6 * F, r * 1.2, 1.3), 'n'), (seg(6 * F, 8 + r, 7 * F - s + r * F, r * 1.6, 1.2), 'n'),
-         (seg(6 * F, 9 + b + r, 9.5 * F, 15 + b + r, 2.3, 1.7), 'n'), (seg(9.5 * F, 15 + b + r, 13 * F, 13 + b + r, 1.8, 1.2), 'n'), (seg(-8 * F, 9 + b, -10.5 * F, 4 + b, 1.3), 'n'),
-         (seg(0, 11 + b, -.5 * F, 15 + b + r * .5, 2.7), 'n'), (oval(-.5 * F, 20.5 + b + r * .5, 3.4, 3.4), 'n'), (seg(-1, 15 + b, -5.5, 14 + b + 4 * up, 1.1), 'n'), (seg(-5.5, 9 + b + 4 * up, -5.5, 30 + b + 3 * up, .8), 'n')]
-    return P, (-6, 30 + b + 3 * up, 11, 8)
-def cart(t, walk):
-    a = 2 * pi * 2 * t / N if walk else .4; b = .6 * (t % 6 < 2) if walk else 0; Q = [(box(-8, 6 + b, 7, 10 + b), 'n'), (seg(7, 8 + b, 13, 6, .8), 'n')]
-    for x, r in ((-4, 4.4), ): Q += [((lambda u, h, x=x, r=r: r - 1.5 <= math.hypot(u - x, h - r) <= r + .4, (x - 5, 0, x + 5, 10)), 'n')] + [(seg(x, r, x + cos(a + k * pi / 2) * r, r + sin(a + k * pi / 2) * r, .6), 'n') for k in range(4)]
-    return Q + [(oval(-4, 12 + b, 3.4, 3.2), 'n'), (oval(2.5, 12 + b, 3.2, 2.6), 'n')]
-#        who walks where round him (their feet), by the way he goes: they are behind him. (kind, x, y, beat late)
+def person(kind, t, lag, walk, up, front, back, cols='rw'):   # up 0..1: arms and what they carry go up
+    i = int(t - lag * 3) % 6; b = (1 if i in (2, 5) else 0) if walk else round(1.4 * math.sin(pi * min(1, up)) * (up < .97)); o = {}
+    o = legs(i, front, walk) | pic(MAN, -3, 10 + b) | pic('.####. ######## ######## ######## .######. .######.', -4, 4 + b) | pic('.######. .######. .######.', -4, 2)
+    if kind == 'girl': o |= pic('.######. .######. ######## ########', -4, 3) | pic('## ##', -5 - (walk and i % 3 == 0), 10 + b)      # a skirt, a plait
+    def arm(s, a):                                    # it lies at his side until it goes up
+        if a < .15: return {}
+        x = 4 if s > 0 else -5; h = 8 + b; e = h + round(7 * a); return {(x + s * (k > h) * 1 + s * j, k): 'n' for k in range(h - 1, e + 1) for j in (0, 1)}
+    if kind in ('man', 'girl'): return o | arm(-1, up) | arm(1, up)
+    hh = 7 + b + round(5 * up); o |= arm(-1, up) | bar(4, hh, 5, hh, 'n') | bar(4, hh - 1, 5, hh - 1, 'n')
+    if kind == 'ladder':
+        q = hh - 5; o |= bar(6, q, 6, q + 17, 'n') | bar(10, q, 10, q + 17, 'n')
+        for z in (2, 6, 10, 14): o |= bar(6, q + z, 10, q + z, 'n')
+        return o
+    top = hh + {'spear': 11, 'fork': 10, 'flag': 16, 'banner': 20}[kind]; o |= bar(6, max(0, hh - 7), 6, top, 'n')
+    if kind == 'spear': o |= pic('..#.. .###. .###. ..#..', 4, top)
+    if kind == 'fork': o |= pic('#.#.# #.#.# #####', 5, top)
+    if kind == 'flag': o |= flagged(6, top, 8, 5, t, lag, back, cols)
+    if kind == 'banner': o |= flagged(6, top, 10, 6, t, lag, back, cols)
+    return o
+RIDER = '''
+......####..........
+.....######.........
+.....######.........
+.....######.........
+......####....#.#...
+.....######...###...
+....########.#####..
+....###############.
+....########.#######
+.....######..####.##
+.#...##########.....
+##.############.....
+##.############.....
+#..############.....
+#..###########......'''
+HOOF = ('...##......##....... ..##.##...##.##..... .##...##.##...##....', '...##......##....... ...####....####..... ...#..#....#..#.....', '...##......##....... ....###.....###..... ....###.....###.....')
+HALT = '...####....####..... ...##.#....##.#..... ...##.#....##.#.....'
+def rider(t, lag, walk, up, face, cols):
+    i = int(t - lag * 3) % 6; b = (0, 1, 1, 0, 1, 1)[i] if walk else round(up); o = pic(HOOF[i % 3] if walk else HALT, -9) | (pic('...##......##.......', -9, 3) if b else {}) | pic(RIDER, -9, 3 + b) | bar(-6, 11 + b, -8, 9 + b + round(6 * up), 'n') | bar(-5, 11 + b, -7, 9 + b + round(6 * up), 'n')
+    if not walk and up > .5: o = {p: c for p, c in o.items() if not (p[0] > 1 and p[1] < 3)} | pic('.#### ##..#', 3, 4)
+    top = 25 + b + round(2 * up); o |= bar(-8, 9 + b + round(6 * up) - 3, -8, top, 'n') | flagged(-8, top, 9, 6, t, lag, -1, cols)
+    return {(a * face - (face < 0), h): c for (a, h), c in o.items()}
+CART = '...##....##...... ..####..####..... ..####..####..... #..##....##...#.. ##.####.####.##.. ###############.. ###############.. .#############.## .################ '
+WHEEL = ('...#####......... ..##.#.##........ ..#######........ ..##.#.##........ ...#####......... ....###..........', '...##.##......... ..##...##........ ..#.###.#........ ..##...##........ ...##.##......... ....###..........')
+def cart(t, walk, face):                              # a high wheel, sacks on it, the shaft goes ahead
+    b = (t % 6 == 2) if walk else 0; o = pic(WHEEL[t // 2 % 2 if walk else 0], -9) | pic(CART, -9, 6 + b)
+    return {(a * face - (face < 0), h): c for (a, h), c in o.items()}
+KING = '''
+#..##..##..#
+############
+############
+.##########.
+.##########.
+.##########.
+.##########.
+..########..
+...######...
+..########..
+.##########.
+.##########.
+.##########.
+############
+############
+..###..###..
+..###..###..
+..###..###..'''
+#        who goes where round him (their feet), by the way he looks: they come behind him. (kind, x, y, beat late, colours of the flag)
 CROWD = {
- 'down': {1: (('man', -25, -1, .2), ('man', 13, 0, .3)),
-          2: (('ladder', 8, -11, .25), ('spear', -22, -9, .3), ('flag', -29, 0, .2), ('spear', 12, -1, .15), ('child', -20, 3, .35)),
-          3: (('rider', -13, -20, .3), ('ladder', 6, -16, .3), ('banner', 15, -11, .25), ('spear', -29, -11, .2), ('flag', -21, -4, .35), ('man', 6, -5, .2), ('fork', 13, 2, .1), ('cart', -23, 7, 0), ('child', -11, 6, .4))},
- 'up': {1: (('man', -24, 5, .2), ('man', 12, 5, .3)),
-        2: (('spear', -26, 3, .3), ('flag', 13, 4, .2), ('ladder', -18, 11, .25), ('spear', 1, 13, .15), ('child', 13, 13, .35)),
-        3: (('banner', -25, 0, .3), ('rider', 15, 3, .25), ('spear', -29, 9, .2), ('ladder', -18, 10, .3), ('flag', 5, 10, .35), ('fork', -8, 14, .1), ('cart', -21, 18, 0), ('man', 4, 17, .2), ('child', 14, 15, .4))},
- 'right': {1: (('man', -25, -2, .2), ('man', -21, 6, .3)),
-           2: (('spear', -19, -8, .3), ('flag', -29, -3, .2), ('ladder', -19, 3, .25), ('spear', -28, 9, .15), ('child', -12, 9, .35)),
-           3: (('rider', -15, -13, .3), ('banner', -29, -10, .2), ('spear', -19, -4, .2), ('ladder', -29, 1, .3), ('flag', -19, 6, .35), ('cart', -23, 15, 0), ('man', -7, 11, .2), ('child', 2, 9, .4))},
- 'left': {1: (('man', 11, -3, .2), ('man', 13, 6, .3)),
-          2: (('spear', 6, -9, .3), ('flag', 14, -4, .2), ('spear', 7, 3, .25), ('ladder', 13, 8, .15), ('child', 2, 9, .35)),
-          3: (('banner', 13, -12, .2), ('rider', 5, -10, .3), ('spear', 14, -3, .2), ('ladder', 9, 4, .3), ('flag', 15, 9, .35), ('fork', 4, 10, .1), ('cart', 12, 18, 0), ('child', -4, 10, .4))}}
-def cheer(t, n): return keys(t, (3 + n * .7, 0), (6 + n * .7, 1), (12.5 + n * .5, 1), (15 + n * .5, 0)) if n < 12 else 0
+ 'down': {1: (('man', -21, 0, .3), ('girl', 16, 3, .5)),
+          2: (('flag', -25, -6, .3, 'rw'), ('girl', -16, 10, .7), ('ladder', 14, -4, .4), ('spear', 17, 15, .5)),
+          3: (('banner', -23, -7, .4, 'rw'), ('flag', 15, -9, .3, 'so'), ('spear', -26, 12, .5), ('flag', -9, 19, .6, 'so'), ('man', 17, 18, .4))},
+ 'up': {1: (('man', -21, 6, .3), ('girl', 16, 9, .5)),
+        2: (('flag', -25, 1, .3, 'rw'), ('girl', -16, 17, .7), ('ladder', 14, 4, .4), ('spear', 4, 19, .5)),
+        3: (('banner', -23, -1, .4, 'rw'), ('flag', 16, -3, .3, 'so'), ('spear', -26, 17, .5), ('flag', -8, 19, .7, 'so'), ('ladder', 13, 19, .6))},
+ 'right': {1: (('man', -22, -4, .3), ('girl', -14, 13, .5)),
+           2: (('flag', -20, -9, .3, 'rw'), ('spear', -27, 8, .5), ('ladder', -13, 17, .4), ('girl', 5, 18, .7)),
+           3: (('flag', -22, -14, .3, 'so'), ('spear', -27, 4, .5), ('man', -20, 19, .4), ('ladder', -4, 18, .6), ('banner', 12, 19, .4, 'rw'))}}
+CROWD['left'] = CROWD['right']
+def cheer(t, n, gap): a = 5 + n * gap; return keys(t, (a, 0), (a + 2.5, 1), (15 + n * .4, 1), (18 + n * .4, 0))
+def hail(t): return keys(t, (2, 0), (5, 1), (12.5, 1), (16, 0))       # his own arm
 def shadow(fr, lv, t):
-    walk = fr.act == 'walk'; o = {}; fl = {}
+    walk = fr.act == 'walk'; o = {}; caps = {}; d = fr.dir; front = d in ('down', 'up'); back = -1; face = 1; d = 'right' if d == 'left' else d
     def lay(px):
-        for p in rim(px):
-            if p not in px and p in o: o[p] = 'k'; fl.pop(p, None)
+        for x, y in px:
+            for a in (-1, 0, 1):
+                for b in (-1, 0, 1): o.pop((x + a, y + b), None)
+        for p in [p for p in px]: o.pop(p, None)
         o.update(px)
-        for p in px: fl.pop(p, None)
-    lots = sorted(CROWD[fr.dir][lv], key=lambda a: a[2])
-    for n, (kind, x, y, lag) in enumerate(lots):
-        up = 0 if walk else cheer(t, n * (1.6 if lv == 1 else 1 if lv == 2 else .7)); fg = None
-        if kind == 'rider': q, fg = rider(t, lag, walk, up, {'right': 1, 'left': -1, 'down': -1, 'up': 1}[fr.dir])
-        elif kind == 'cart': q = cart(t, walk)
-        else: q, fg = folk(kind, t, lag, walk, up)
-        lay(throw(x, y, q))
-        if fg:
-            hx, top, w, tall = fg; c = throw(x, y, [(cloth(hx, top, w, t, 1, lag, tall), 'r')]); col = 'rw' if n % 2 == 0 or lv == 2 else 'so'
-            lows = {}
-            for (a, b) in c: lows[a] = max(lows.get(a, -99), b)
-            c = {(a, b): col[b == lows[a]] for a, b in c}; o.update(c)
-    king = [(seg(-2, 4, -2, 0, 1.4), 'n'), (seg(2, 4, 2, 0, 1.4), 'n'), (seg(0, 4, 0, 9, 6 if lv > 1 else 5, 3.6), 'n'), (oval(0, 15, 6, 5.4), 'n'), (box(-6, 18, 6, 22), 'n')] + [(seg(x, 21, x, 25, 1.3), 'n') for x in (-5, 0, 5)]
-    lay(throw(0, 0, king)); return inside(o)
+    lots = CROWD[d][lv]; K = [('king', 0, 0, 0)]
+    for n, (kind, x, y, lag, *cols) in enumerate(sorted([*lots, *K], key=lambda a: a[2])):
+        up = 0 if walk else cheer(t, n, [0, 1, .7, .5][lv]); cols = cols[0] if cols else 'rw'
+        px = pic(KING, -6, -1) if kind == 'king' else rider(t, lag, walk, up, face, cols) if kind == 'rider' else cart(t, walk, face) if kind == 'cart' else person(kind, t, lag, walk, up, front, back, cols)
+        lay(lean(px, x, y)); a = 7.5 + n * [0, 1, .7, .5][lv]
+        if not walk and lv > 1 and kind in ('girl', 'spear', 'ladder') and a < t < a + 7: caps |= lean(pic('.###. #####', -2, round(16 + 11 * math.sin(pi * (t - a) / 7))), x, y)      # he throws his cap up and it comes down on his head
+    o |= caps
+    return inside(mirror(o) if fr.dir == 'left' else o)
+# --- the man
 CROWN = {1: '''
-.WW...ss...so.
-.so...so...ou.
-s.o..s.o..o.u.
-.ssssssooooo..
-..ss.ssoo.oo..
-.ssssssoooooo.
-ouuuuuuuuuuuuw'''}
+.Ws...Ws...so..
+.ss...ss...oo..
+s..s.s..o.o..o.
+.sssssssoooooo.
+.sssssssooooou.
+ouuuuuuuuuuuuuw''', 2: '''
+.Ws..Ws..so..ou
+.ss..ss..oo..ou
+s..ss..so..oo..
+.ss.ss.soo.oo..
+.srrssrrooiiou.
+ssssssssooooooo
+ouuuuuuuuuuuuuw''', 3: '''
+......WWs......
+......Wss......
+.WW....s....so.
+.Ws..sssoo..oo.
+s..ss.sso.oo..o
+.ss...sso...oo.
+.srrs.rrw.srwo.
+.srrssrrwsorwo.
+ssssssssooooooo
+ouuuuuuuuuuuuuw'''}
+FRONT = {1: '''
+..WWWWsoWyyy..
+...yrrWWWyyWb.
+...WWrrWWyWWyb
+...WWWrrWyWWyb
+...WWWWrryWyyb
+...rrrrrrrwyou
+...WWWWWWyyboo
+...WyWWWyWyb..
+...WyWWWyWyb..''', 2: '''
+.ssssWsoWsooo.
+..ssyrWWWyooob
+...WrrrWWyWWyb
+...WWrrrWyWWyb
+...WWWrrryWyyb
+...sssWsoooyou
+...WWWrrWyyboo
+...WyWrrWWyb..
+...ssssssooo..''', 3: '''
+.WsssWsoWsooo.
+sssssrWWrooooo
+...sWrrrrWooWb
+...WsWrrWoWWyb
+...WWsssoyWyyb
+...sssWWoooyou
+...WWWrrWyyboo
+...WyWrrWWyb..
+...ssssssooo..'''}
+def arm_front(fr, t, lv):                             # his right arm, at the left of the picture: it hangs, and goes up bent to wave
+    if fr.act == 'walk': a = 0; w = (0, 1, 1, 0, -1, -1)[fr.i]
+    else: a = hail(t); w = 0
+    wag = 1.6 * math.sin(2 * pi * (t - 5) / 4) * (5 <= t <= 13) * a
+    ex, ey = -7.5 - 2.2 * a, -6 - 1.8 * a; hx, hy = -7 - 3.2 * a + wag, -3 - 14.5 * a - w * .7
+    p = curve((-5.3, -9), (ex, ey), (hx, hy)); top = 'ss' if lv > 1 else 'Wy'
+    return ribbon(p, lambda s: 3.1 - .5 * s, lambda s, v: 'o' if s > .84 else ('s' if v < .6 else 'o') if s > .68 else top[v > .6] if s < .2 else ('y' if v > .68 else 'W') if a < .5 else ('y' if v < .3 else 'W'), 60)
+HEM = {1: (-4, 8, 7), 2: (0, 10, 9), 3: (3, 14, 13)}
+def frieze(px, lv, shift=0):                                   # the hem: gold; at 2 a red band on it; at 3 little gold people hand in hand on the red
+    low = {}
+    for x, y in px: low[x] = max(low.get(x, -99), y)
+    o = dict(px); n = {1: 0, 2: 2, 3: 5}[lv]
+    for x, y in low.items():
+        for j in range(n + 1):
+            if (x, y - j) in o: o[x, y - j] = ('o' if x > 3 else 's') if j == 0 else 'w' if x > 3 else 'r'
+    if lv == 3:
+        for cx in range(-14 + shift, 14 + shift, 5):
+            if cx not in low or min(low.get(cx - 1, -99), low.get(cx + 1, -99)) < low[cx] - 1: continue
+            for (x, y), c in rows(cx - 1, low[cx] - 5, '.W. sss .s.s s.s' if cx < 4 else '.s. ooo .o.o o.o').items():
+                if (x, y) in o and low.get(x, -99) != y: o[x, y] = c
+    return o
+def cape(fr, lv, t):                                  # seen from the front it is the inside, blue; from behind white in three long folds
+    y1, a, b = HEM[lv]; s = lambda q: swing(fr, t, [0, .9, 1.3, 1.8][lv], .5) * q; br = fr.bob; up = fr.dir == 'up'
+    def tone(u, q, x, y):
+        if not up: return 'n' if .3 < u < .7 else 'b' if u < .8 else 'n'
+        for m, w, c in ((.3 - .06 * q, .05, 'y'), (.56 + .02 * q, .06, 'y'), (.72 + .06 * q, .05, 'b')):
+            if abs(u - m) < w * min(1, q * 3): return c
+        return 'W' if u < .62 else 'y' if u < .9 else 'b'
+    px = sheet((-11 if up else -10) + br, y1, lambda q: -5 - (a - 5) * q ** 1.25 + s(q), lambda q: 4 + (b - 4) * q ** 1.25 + s(q), tone, lambda u: round(abs(2 * u - 1) ** 2 * [0, 2, 2.4, 3][lv]))
+    return frieze(px, lv, round(s(1)))
+def flank(fr, lv, t):                                 # from the side: it falls from the shoulder, streams low in the walk
+    br = fr.bob; go = fr.act == 'walk'; L = [0, 6, 8, 11][lv] + 1.5 * go; ey = [0, -5, -1, 1][lv] - (.8 + .3 * lv) * go; w = swing(fr, t, .9, .4, .2)
+    p = curve((-2, -10 + br), (-3.4, -7.8 + br), (-2.6 - .5 * L, -4.2 + ey * .4 - .4 * w), (-L, ey - 1 + w * go))
+    n = {1: 0, 2: .17, 3: .34}[lv]
+    def tone(s, v):
+        if s > .95: return 's' if v > .4 else 'o'
+        if s > .95 - n:
+            if lv == 2: return 'r' if v > .3 else 'w'
+            return ('s' if v > .3 else 'o') if .7 < s < .9 and int(v * 9) % 2 == (s < .8) and .1 < v < .92 else 'r' if v > .3 else 'w'
+        return 'b' if v < .14 or .5 < v < .6 and s > .25 else 'y' if v < .28 or .6 < v < .68 else 'W'
+    return ribbon(p, lambda s: 3.4 + (2.4 + 1.5 * lv) * s, tone, 110)
+SIDE = {1: '.WWWWs. WWWWWs. yWWWrs. yWWrrW. yWWWWW. ssssso. WWWWWW. yWWWWW. ssssso.', 2: '.WWWWs. WWWWrs. yWWrrs. yWrrrW. yWWWWW. sssWso. WWWrWW. yWWrWW. ssssso.', 3: '.WssWs. ssWWrs. yWWrrs. yWrrsW. yWWsWW. sssWso. WWWrrW. yWWrrW. ssssso.'}
+def arm_side(f, t, lv):
+    if f.act == 'walk':
+        s = sleeve(f, 'W', 'y', 's'); return s | (rows(-3, -10, '.sss ssso .so.') if lv > 1 else {})
+    a = hail(t); wag = 1.4 * math.sin(2 * pi * (t - 5) / 4) * (5 <= t <= 13) * a
+    p = curve((-.5, -9), (-1 + 5 * a, -6.5 + .3 * a), (-.5 + 9.5 * a + wag, -3.5 - 11 * a))
+    q = ribbon(p, lambda s: 2.9 - .5 * s, lambda s, v: 'o' if s > .84 else 's' if s > .68 else 'W' if v > .35 else 'y', 60); return q | (rows(-3, -10, '.sss ssso .so.') if lv > 1 else {})
+def dance(fr, lv, t, cr):                             # the people of the crown skip one after the other, from left to right
+    if lv < 2: return cr
+    ys = [y for _, y in cr]; lo = max(ys) - 4; n = int(((t - 6) % N) / 1.5) if fr.act == 'idle' else t % 12; o = {}
+    return {(x, y - (1 if y <= lo and (x + 8) // 4 == n else 0)): c for (x, y), c in cr.items()} | {p: c for p, c in cr.items() if p[1] > lo}
 def dress(fr, level, t):
-    lv, d = level, fr.dir; f = side(fr, t); body = stack(boots(f, 'WWy', 'sso', 'WWy', 'Wyy')); body.update(headpx(f)); body = mirror(body) if d == 'left' else body
+    lv, d = level, fr.dir; f = side(fr, t); up = lambda p: move(p, 0, fr.bob); bt = boots(f, 'WWy', 'sso', 'WWy', 'Wyy'); cr = dance(fr, lv, t, topped(fr, CROWN[lv]))
+    if d == 'down': body = stack(cape(fr, lv, t), bt, up(rows(-7, -11, FRONT[lv])), up(arm_front(fr, t, lv)))
+    elif d == 'up':
+        a = mirror(arm_front(fr, t, lv)); body = stack(bt, *([up(a)] if fr.act == 'idle' and hail(t) > .1 else []), cape(fr, lv, t), up(rows(-6, -11, ('.WWsssoooyy. ..ssssoooo..' if lv < 3 else 'WssssWsooooo .sssssooooo.'))))
+    else:
+        body = stack(flank(f, lv, t), bt, up(rows(-4, -11, SIDE[lv])), up(arm_side(f, t, lv)))
+        if d == 'left': body = mirror(body)
+    body.update(headpx(fr)); body.update(rim(cr))
+    if lv > 1: body.update({p: 'W' for p, c in glint(cr, t, at0=18, span=44, x0=-14).items() if c == 'W' and cr.get(p) in ('s', 'o', 'u')})
     return Look(close(body), ground=shadow(fr, lv, t))

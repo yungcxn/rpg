@@ -1,10 +1,10 @@
-# set_L3.py: the king he will be: a contour of gold line, always the outline of his own level 3, goes a step ahead of him; at level 3 it fits and he wears it
-from parts3_L1 import *
+# set_L3.py: the king he will be: a drawn line of gold, a crowned man bigger than he is, goes a step ahead of him; at level 3 it fits and he wears it
+from parts4_L1 import *
 NAME = 'the king he will be'
 LINE = 'A grown king of gold line walks one step ahead of him, and he grows into it.'
-LEVELS = ('The line is broken and far too big for him; he wears plain blue and a low crown.',
-          'The line is whole and touches him at crown and shoulders: there its gold stays on him.',
-          'It fits: the line is now the edge of his armour, the hem of his cape and his tall crown, and at every step the next one is already drawn ahead.')
+LEVELS = ('The line is broken and far too big for him, and it always keeps its step ahead; he wears plain blue and a low crown.',
+          'The line is whole now. It waits until he has reached it and touches him at crown and shoulders: there its gold stays on him.',
+          'It fits: he steps into the line, crown, armour and hem light up white, and at once the next king is drawn ahead of him, stroke by stroke.')
 CROWN = {1: (-7, '''
 ..s...s...s..
 .sss.sss.sso.
@@ -95,27 +95,47 @@ def man(fr, lv, t, s):                                 # everything of him but h
     if s == 'up': ls = [bt, up(f), c]
     return ls + ([pad] if pad else [])
 def crowned(fr, lv, s): return move(crown(fr, CROWN[lv][1], CROWN[lv][0]), 0, fr.bob)
-@functools.lru_cache(maxsize=None)
-def grown(s, act='idle', i=0):                         # the px he fills at level 3, standing
-    fr = kingkit_frame(act, s, i); ls = man(fr, 3, 0, s); return frozenset(stack(*ls, headpx(fr), crowned(fr, 3, s)))
 def kingkit_frame(act, s, i): import kingkit; return kingkit._frame(act, s, i)
-def scaled(S, kx, ky, dx=0., dy=0.): return {(x, y) for x in range(-34, 34) for y in range(-47, 21) if (math.floor((x + .5 - dx) / kx), math.floor((y + .5 - dy) / ky)) in S}
+# the grown king as one drawn line, corner by corner: x from his middle, y from his feet; the front is mirrored, the side goes on round him
+HALF = ((0, -31), (2.6, -25), (5, -29), (6.6, -24), (9.6, -28), (8, -18), (6.6, -17), (6.6, -12), (4.6, -11), (8.6, -10), (10.2, -7), (10, -3), (12, 3.4), (6.6, 4), (6.4, 6), (1.8, 6), (1.4, 3), (0, 3))
+SHAPE = {'down': HALF + tuple((-x, y) for x, y in HALF[-2:0:-1]),
+         'right': ((0, -31), (2.6, -25), (5, -29), (6.6, -24), (9.6, -28), (8, -18), (7, -17), (8.6, -14), (7, -12), (4.4, -11), (6.4, -8), (6.2, -4), (4.4, 0), (4.4, 3), (7, 5), (1, 5), (0, 4), (-2, 5), (-14, 5), (-8.4, -3), (-7, -8), (-4.8, -11), (-6.6, -13), (-6.6, -17), (-8, -18), (-9.6, -28), (-6.6, -24), (-5, -29), (-2.6, -25))}
+BACK = HALF[:8] + ((5, -11), (10, -10.4), (13, -8), (13.6, -4), (15, 4), (8, 5), (0, 5)); SHAPE['up'] = BACK + tuple((-x, y) for x, y in BACK[-2:0:-1])
+BREAKS = {'down': ((-6.6, -13), (6.6, -13), (-10.4, -2), (10.4, -2)), 'right': ((5.6, -2), (-8.6, -3), (-6.6, -14))}   # where the line of level 1 is broken: crown and shoulders stay whole
+BREAKS['up'] = BREAKS['down'][:2]
 @functools.lru_cache(maxsize=None)
-def contour(s, kx, ky, dx, dy):                        # its line in order along the edge, and the dark px on its outer side
-    S = scaled(grown(s), kx, ky, dx, dy); S = {p for p in S if sum((p[0] + a, p[1] + b) in S for a, b in N4) > 1}
-    out = {p for p in S if any((p[0] + a, p[1] + b) not in S for a, b in N4)}
-    cx, cy = dx, dy - 14 * ky; line = sorted(out, key=lambda p: math.atan2(p[0] + .5 - cx, -(p[1] - cy)))
-    return tuple(line), frozenset(S)
-def line(s, k, dx, dy, t, dash=0, part=1., glow=None, own=(), low=0):   # dash: how much of 12 px is drawn; part: drawn from the feet up; own: his px, it never lies over him
-    L, S = contour(s, round(k[0], 2), round(k[1], 2), round(dx), round(dy)); o = {}; n = len(L); y0, y1 = max(p[1] for p in L), min(p[1] for p in L)
+def traced(s, kx, ky, dx, dy):                         # its px in order along the way, the px inside, and which are tips of the crown
+    from PIL import ImageDraw
+    P = [(round(-.5 + x * kx + dx) + 40, round(y * ky + dy) + 60) for x, y in SHAPE[s]]; im = Image.new('1', (80, 100)); cuts = [(-.5 + x * kx + dx, y * ky + dy) for x, y in BREAKS[s]]; ImageDraw.Draw(im).polygon(P, fill=1, outline=1); g = im.load(); o = []
+    for a, b in zip(P, P[1:] + P[:1]):
+        n = max(abs(a[0] - b[0]), abs(a[1] - b[1]), 1)
+        for i in range(n): o.append((round(a[0] + (b[0] - a[0]) * i / n) - 40, round(a[1] + (b[1] - a[1]) * i / n) - 60))
+    o = list(dict.fromkeys(o)); full = {(x - 40, y - 60) for x in range(80) for y in range(100) if g[x, y]} | set(o)
+    rim_ = [(x, round(-18 * ky + dy)) for x in range(round(-.5 - 7.6 * kx + dx), round(-.5 + 7.6 * kx + dx) + 1)]
+    return tuple(o), frozenset(full), tuple((P[i][0] - 40, P[i][1] - 60) for i in [i for i, q in enumerate(SHAPE[s]) if q[1] <= -28]), tuple(q for q in rim_ if q in full), cuts
+def line(s, k, dx, dy, t, gap=0., head=(), own=(), drawn=1., flash=False):   # gap: px left out round each break; head: his face and crown, it never lies over them; own: his px, where he hides it; drawn: how much of it stands
+    L, S, tips, brow, cuts = traced(s, round(k[0], 2), round(k[1], 2), round(dx), round(dy)); o = {}; n = len(L); lo = max(y for _, y in L); hi = min(y for _, y in L); edge = (lo - hi) * drawn; gone = (lambda y: y - hi > edge) if s == 'up' else (lambda y: lo - y > edge)     # from behind the crown comes first
     for i, (x, y) in enumerate(L):
-        if dash and (i + t // 2) % 17 >= dash: continue
-        if y < y0 - (y0 - y1) * part: continue
-        g = ((i / n - t / N * 2) % 1); c = 'W' if glow is None and g < .05 or glow else 's' if x < dx + 6 else 'o'
-        o[x, y] = c
+        if gap and any(math.hypot(x - a, y - b) < gap for a, b in cuts) or gone(y): continue
+        o[x, y] = 'W' if flash or drawn < 1 and gone(y + (2 if s == 'up' else -2)) or (i / n - t / N) % 1 < .05 else 's'
+    if sum(p in head or p in own for p in brow) < 3 and not gone(brow[0][1]): o.update({p: 's' if not flash else 'W' for p in brow if p not in o})     # the rim of its crown
+    if s == 'down' and not gap and drawn == 1 and not flash:                                                 # its cape falls open in front
+        for y in range(-10, 3):
+            for m in (-1, 1): o[round(-.5 + m * (2.6 + (y + 10) * .17) * k[0] + round(dx)), y + round(dy)] = 'o'
     dark = {(x + a, y + b): 'k' for x, y in o for a, b in N4 if (x + a, y + b) not in S}
-    return {p: c for p, c in {**dark, **o}.items() if p not in own and -33 < p[0] < 32 and -45 < p[1] < 20}
-AHEAD = {'down': (0, 1), 'up': (0, -1), 'right': (1, 0), 'left': (-1, 0)}
+    return {p: c for p, c in {**dark, **o}.items() if p not in own and p not in head and -33 < p[0] < 32 and -45 < p[1] < 20}
+def way(fr, lv, t):                                    # -> how far ahead it stands (1 a full step, 0 on him), how much of it is drawn, 1 while it fits
+    near = (1, .2, 0)[lv - 1]
+    if fr.act == 'walk':                               # it walks before him, then waits on its place in the grass until he has walked into it
+        u = t % 12
+        if lv == 1: return .92 + .08 * math.sin(2 * pi * u / 6), 1, 0
+        return {0: near, 8: .92, 9: .72, 10: .45, 11: near}.get(u, 1), {1: .3, 2: .6, 3: .85}.get(u, 1), u in (11, 0)
+    u = t % 24
+    if lv == 1: return 1 - .28 * pulse(t, 8, 13, 14, 20), 1, 0
+    if u < 8: return 1, 1, 0
+    if u < 14: return 1 - (1 - near) * ease((u - 7) / 6), 1, u == 13
+    if u < 18: return near, 1, u < 16
+    return 1, min(1, (.2, .45, .75, .95, 1, 1)[u - 18]), 0
 CHIP = ('sss. ..so ...o', '.ss sso o..', 's.. so. .oo', '.so oo. ...', '.oo ..u ...')
 def chips(fr, t, spots, life=7):                       # bits of the line that drop off it: (x, y, birth)
     o = {}
@@ -125,26 +145,13 @@ def chips(fr, t, spots, life=7):                       # bits of the line that d
     return {p: c for p, c in o.items() if -33 < p[0] < 32 and -45 < p[1] < 20}
 def lit(px, m={'s': 'W', 'o': 's', 'u': 'o'}): return {p: m.get(c, c) for p, c in px.items()}
 def dress(fr, level, t):
-    lv, d = level, fr.dir; s = 'right' if d == 'left' else d; ls = man(fr, lv, t, s); cr = crowned(fr, lv, s); walk = fr.act == 'walk'; ax, ay = AHEAD[s]
+    lv, d = level, fr.dir; s = 'right' if d == 'left' else d; ls = man(fr, lv, t, s); cr = crowned(fr, lv, s); walk = fr.act == 'walk'
     body = stack(*map(keep, ls)); hd = headpx(kingkit_frame(fr.act, s, fr.i)); body.update(hd); body.update(rim(cr)); body = close(body); own = set(body); g = {}; fit = 0
-    if lv == 1:
-        if walk: u = t % 6 / 6; a = 6 + 2.5 * math.sin(2 * pi * u); k = (1.3, 1.24); g = line(s, k, ax * a * 1.2, ay * a + (2 if s != 'up' else 1), t, 13, own=own)
-        else: a = pulse(t, 8, 12, 14, 18); k = (1.32 - .18 * a, 1.26 - .12 * a); g = line(s, k, 0, 2, t, 13, own=own)
-        g |= chips(fr, t, ((15, -14, 3), (-18, -6, 15)))
-    elif lv == 2:
-        if walk: u = t % 3; a = (7, 5, 2)[u]; g = line(s, (1.14, 1.1), ax * a * 1.4, ay * a + 1, t, 0, own=own); fit = u == 2
-        else: a = pulse(t, 7, 11, 14, 18); g = line(s, (1.16 - .1 * a, 1.12 - .07 * a), 0, 1, t, 0, own=own); fit = 11 <= t <= 13
-        g |= chips(fr, t, ((13, -12, 11), (-15, -10, 14), (10, -24, 12)))
-    else:
-        if walk:
-            u = t % 6; a = (13, 12, 10, 7, 4, 0)[u]; part = (.35, .75, 1, 1, 1, 1)[u]; fit = {5: 1, 0: 2}.get(u, 0)
-            if s == 'up': a = min(a, 10)
-            g = line(s, (1, 1), ax * a * 1.15, ay * a, t, 0, part, own=own) if a else {}
-        elif 6 <= t < 16:
-            u = t - 6; part = (.2, .45, .75, 1, 1, 1, 1, 1, 1, 1)[u]; a = (8, 8, 8, 8, 8, 7, 5, 3, 1, 0)[u]; g = line(s, (1, 1), ax * a, ay * a, t, 0, part, own=own) if a > 1 else {}; fit = {8: 1, 9: 2}.get(u, 0)
-        g |= chips(fr, t, ((15, -10, 16), (-17, -8, 17), (9, -27, 15)) if not walk else ((14, -8, 5), (-16, -6, 17)))
+    a, drawn, fit = way(fr, lv, t); head = set(hd) | set(rim(cr)); k = ((1.24, 1.02), (1.06, 1.02), (.9 + .1 * a, .94 + .06 * a))[lv - 1]; dx, dy = {'down': ((16, 15, 15)[lv - 1], 9), 'right': ((18, 17, 17)[lv - 1], 0), 'up': (0, -12.6)}[s]      # towards the player it stands nearer to him and beside the king, so that both are seen whole
+    g = line(s, k, dx * a, dy * a, t, 2.4 if lv == 1 else 0, head=head, own=own if s != 'down' or a < .1 else (), drawn=drawn, flash=fit)
+    if lv > 1: g |= chips(fr, t, (((13, -8, 15), (-15, -6, 17)) if not walk else ((-9, 2, 1),) if s == 'right' else ()))
     if fit:
-        keepface = set(hd); body = {p: ({'s': 'W', 'o': 's', 'u': 'o'}.get(c, c) if p not in keepface and (lv == 2 and p[1] < -8 or lv == 3 and (p[1] > -10 if fit == 1 else p[1] < -8)) else c) for p, c in body.items()}
+        keepface = set(hd); body = {p: ({'s': 'W', 'o': 's', 'u': 'o'}.get(c, c) if p not in keepface and (lv == 3 or p[1] < -8) else c) for p, c in body.items()}
     elif lv > 1:
         gl = glint(cr, t, over='so', at0=0); body.update(gl)
     if d == 'left':

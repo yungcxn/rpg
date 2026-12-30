@@ -3,9 +3,9 @@ from parts3_L16 import *
 FLOATS = True                                           # a card that is falling flat may lie loose for a step
 NAME = 'the paper town'
 LINE = 'When he stops, his town stands up behind him.'
-LEVELS = ('two card houses stand up behind him; walking they lie folded in a stiff printed cape',
-          'a town wall with a gate and two towers stands up; it goes flat with a clap, and scraps of paper fly',
-          'a whole hill of houses in three rows with a keep; the windows light up one after the other, and flags fly on the roofs')
+LEVELS = ('Two card houses stand up behind him with tabs and white cut edges; walking they lie flat, printed on a stiff folded cape.',
+          'A town wall with a gate and two towers stands up; it goes flat with a clap, and scraps of paper fly.',
+          'A whole hill of houses in three rows with a keep; the windows light up one after the other, flags fly on the roofs, and a folded paper bird circles.')
 CROWN = {1: '''
 ......s......
 s....sso....s
@@ -131,6 +131,9 @@ def card(k, x, y, up, lit=0., wob=0):                  # a drawing that stands o
         r = g[h - 1 - min(h - 1, int((j + .5) / up))] if up > 0 else g[-1]
         for i, c in enumerate(r):
             if c != '.': o[x + i + round(wob * j / h), y - j] = ('s' if lit else 'b') if c == '*' else c
+    if k in 'abc':                                     # cut out of card: a white edge left round the red roof, a tab folded out at the foot
+        o = {(p[0] + a, p[1] + b): 'W' if a <= 0 else 'y' for p, c in o.items() if c in 'rw' for a, b in ((-1, 0), (0, -1), (1, 0))} | o
+        m = x + len(g[0]) // 2; o |= {(m - 1, y + 1): 'W', (m, y + 1): 'W', (m + 1, y + 1): 'y'}
     return o
 #    the town: (row, drawing, x of its left side, y of its foot, step at which its window lights); row 0 is nearest to the eye
 TOWN = {'down': {1: [(0, 'a', -18, 0, 5), (0, 'b', 9, 0, 9)],
@@ -176,54 +179,60 @@ def town(fr, lv, t):                                   # rows from the back to t
         q = card(k, x, y, u, on <= t < FOLD, 1.4 * sin(a * 2.2 + x) * max(0, 1 - a / 4) if a >= 0 else 0); ls.append(q)
         if lv == 3 and k in ('c', 'keep') and u >= 1: top = min(q, key=lambda p: p[1]); ls.append(flag(top[0], top[1] - 1, t, x * .1))
     return ls
-def board(fr, lv, t):                                  # the cape while he walks: a stiff card in folds, gold edge, the town printed on it; the hem of 2 is cut in battlements, 3 has gables at the shoulders
-    d = fr.dir; b = fr.bob; g = PRINT[lv].split(); pw, ph = len(g[0]), len(g); clap = [0, 0, 1, 2, 1, 0][t % 6]; o = {}; W_, H_ = {1: (18, 12), 2: (22, 14), 3: (26, 15)}[lv]; n = 4 if lv < 3 else 6; back = d in ('up', 'down')
+def board(fr, lv, t):                                  # the cape while he walks: a stiff card in folds like a map, gold edge, the town printed on it, one corner bent; the hem of 2 is cut in battlements
+    d = fr.dir; b = fr.bob; back = d != 'right'; clap = [0, 0, 1, 2, 1, 0][t % 6]; o = {}; W_, H_ = {1: (20, 12), 2: (22, 14), 3: (28, 15)}[lv]; n = 4 if lv < 3 else 6; ink_ = {}
+    if d == 'down': ink_ = {(x + dx, y + dy): c for dx, dy, k in SPOTS[lv] for (x, y), c in rows(0, 0, SPOT[k]).items()}
+    else: g = PRINT[lv].split(); ink_ = rows((W_ - len(g[0])) // 2, max(3, (H_ - len(g)) // 2 + 1 - (not back)), PRINT[lv])
     for i in range(W_):
-        f = i * n / W_; panel, v = int(f), f % 1; zig = round(1.6 * (v if panel % 2 == 0 else 1 - v)); k = W_ - 1 - i; e = abs(i - W_ / 2 + .5)
-        cut = 2 if lv == 2 and (i // 3) % 2 == 1 else 0; gab = max(0, 4 - round(abs(e - 9.5))) if lv == 3 and back else 0
-        y0 = -11 + b - gab + (0 if back else round(k * (.32 - .07 * clap))); y1 = -12 + b + (H_ if back else round(H_ * .74) + round(k * (.36 - .07 * clap))) + zig - cut - (round(clap * e / W_ * 1.5) if back else 0); flat_ = y1 - y0 - gab
+        f = i * n / W_; panel, v = int(f), f % 1; zig = round((1.3 + .3 * lv) * (v if panel % 2 == 0 else 1 - v)); k = W_ - 1 - i; e = abs(i - W_ / 2 + .5); cut = 2 if lv == 2 and (i // 3) % 2 == 1 else 0; zig -= round(1.3 * clap * max(0, e - 5) / (W_ / 2 - 5)) if back and (i < W_ / 2) == (t % 12 < 6) else 0   # the outer panels clap at their folds, one after the other
+        y0 = -11 + b + (zig if e > 6 else 0) if back else -11 + b + zig + round(k * (.32 - .07 * clap)); y1 = -12 + b + H_ + zig - cut if back else -12 + b + zig + round(H_ * .8) + round(k * (.36 - .07 * clap)) - cut
         for y in range(y0, y1 + 1):
-            j = (y - y0 - gab) * (H_ - 1) / max(1, flat_); c = 'W' if panel % 2 == 0 else 'y'; q = i - (W_ - pw) // 2, int((y - y0 - gab if back or lv < 3 else j) - max(2, (y1 - y0 - gab - ph + 2) // 2))
-            if j < 0: c = 'r' if i < W_ / 2 and e > 9 or i > W_ / 2 and e < 9 else 'w'
-            elif y == y1 or i in (0, W_ - 1) or (y == y0 and not gab): c = 's' if i < W_ * .6 else 'o'
-            elif 0 <= q[0] < pw and 0 <= q[1] < ph and g[q[1]][q[0]] != '.': c = g[q[1]][q[0]]
+            j = y - (-11 + b + zig + (0 if back else round(k * (.34 - .07 * clap)))); c = 'y' if panel % 2 and v > 1 - 2.2 * n / W_ or i > W_ * .84 else 'W'; ear = (k if back else i) + y1 - y
+            if ear < 3 and lv != 2: continue
+            if ear < 6 and lv != 2 and (k if back else i) > 0 and y < y1: c = 'n' if ear == 3 else 'b'
+            elif y == y1 or i in (0, W_ - 1) or y == y0: c = 's' if i < W_ * .6 else 'o'
+            elif (i, j) in ink_: c = c if ink_[i, j] == 'W' else ink_[i, j]
+            elif v < n / W_ and panel and j % 3: c = 'b'   # the fold, a broken line
             o[i - W_ // 2 if back else -4 - round(k * .8), y] = c
     return {(x, y): c for (x, y), c in o.items() if y < 9}
-SCRAP = ('WW. .Wy', '.r rr w.', 'Wy. W..', '.y yW')
-PLANE = ('W.... WWWW. .yyWW ..y..', 'W.... .WWWW ..yy. ', '.W... WWWW. yyyWW')
+SCRAP = ('WWy .Wy', '.Wr rrw', 'WW yW .y', '.yW yW.')
+PLANE = ('...Wy.... ...WWy... W..WWybWs WWWWWWyb. .yWWWyb.. ...yb....', '.......Ws W.WWyyyb. WWWWWWyb. .yWWWyb.. ...yb....', '.......Ws W.....yb. WWWWWWyb. .yyyyyb.. ..WWyb... ..Wyb.... ..yb.....')
 def scraps(fr, lv, t):                                 # a clap throws off chips of card; at level 3 a paper plane flies out of the town
     o = {}; go = fr.act == 'walk'; d = fr.dir
     for j in range(lv):
         a = (t - (j * 8 + 3 if go else FOLD + 3 + j)) % N
         if a > 7: continue
-        gx, gy = left_behind(fr, a) if go else (0, 0); x0 = (-14 + j * 13 if d in ('up', 'down') else -16 - 4 * j); s_ = -1 if x0 < 0 else 1
-        o |= rows(round(x0 + s_ * a * 1.1 + gx * .6), round(-4 - 6 * sin(a / 7 * pi) + a * .8 + gy * .6), SCRAP[(a // 2 + j) % 4])
+        gx, gy = left_behind(fr, a) if go else (0, 0); x0 = ((-18, 17, -20)[j] if d in ('up', 'down') else -24 + 3 * j); s_ = -1 if x0 < 0 else 1
+        o |= rim(rows(round(x0 + s_ * a * 1.1 + gx * .6), round((-4 if d in ('up', 'down') else -11) - 6 * sin(a / 7 * pi) + a * .8 + gy * .6), SCRAP[(a // 2 + j) % 4]))
     if lv == 3:
         a = (t - (2 if go else 1)) % N
-        if a < 13: x, y = -20 + a * 3.6, -24 - 9 * sin(a / 12 * pi) + a * .4; o |= rim(rows(round(x), round(y), PLANE[2 if a < 4 else 0 if a > 8 else 1]))
+        if a < 13: x, y = -29 + a * 4, -30 - 7 * sin(a / 12 * pi) + a * .6; o |= rim(rows(round(x), round(y), PLANE[(0, 1, 2, 1)[a % 4]]))
     return inside(mirror(o) if d == 'left' else o)
 PRINT = {1: '''
-...r......r...
-..rrw....rrw..
-.rrrww..rrrww.
-..b.b....b.b..
-..bbb....bbb..''', 2: '''
-b.b.b....b.b.b
-bbbbb.rr.bbbbb
-.b.b.rrww.b.b.
-.bbbbbbbbbbbb.
-.bbbbb..bbbbb.
-.bbbbb..bbbbb.''', 3: '''
-.......r........
-......rrw.......
-...r..b.b..r....
-..rrw.bbb.rrw...
-.rrrwwb.brrrww..
-..b.b.bbb.b.b...
-r.bbb.b.b.bbb.r.
-rrw.r..r..r..rrw
-.b.rrwrrwrrw.b.b
-.bb.b..b..b..bbb'''}
+..r.......r...
+.rrr.....rrr..
+rrrrr...rrrrr.
+bWWWb...bWWWb.
+bWbWb...bWbWb.
+bbbbb...bbbbb.''', 2: '''
+b.b.b......b.b.b
+bbbbb......bbbbb
+bWWWbb.bb.bbWWWb
+bWbWbbbbbbbbWbWb
+bWWWbbWWWWbbWWWb
+bWWWbWrrrrWbWWWb
+bbbbbbrrrrbbbbbb''', 3: '''
+........rr........
+.......rrrr.......
+..r...rrrrrr...r..
+.rrr..bWWWWb..rrr.
+rrrrr.bWbbWb.rrrrr
+bWWWb.bWWWWb.bWWWb
+bWbWb.bWnnWb.bWbWb
+bWWWb.bWnnWb.bWWWb
+bbbbbbbbnnbbbbbbbb'''}
+SPOT = {'h': '..r.. .rrr. rrrrr bWWWb bWbWb bbbbb', 't': 'b.b b.b bbb bWb bbb', 's': '.r. rrr bWb bbb'}
+SPOTS = {1: ((1, 5, 's'), (16, 4, 's')), 2: ((1, 4, 't'), (18, 4, 't')), 3: ((1, 5, 'h'), (22, 4, 'h'))}   # from the front he covers the middle: a house at each side
 BACK = '''
 .WWWWWWWyyy.
 WbbbbbbbbnnW

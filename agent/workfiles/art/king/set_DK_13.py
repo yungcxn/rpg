@@ -6,34 +6,36 @@ LEVELS = ('It pulls away from him with its whole hem. He looks at it, and it dro
           'It has dug its fingers into the ground and is tearing itself off his shoulders: only a few threads hold.',
           'It has torn loose and stands there on its own, empty and shaking, at the end of the leash in his hand.')
 CROWN = {1: '''
-.....WWy......
-WWy....yy.WWy.
-..yy...yb...yb
-..yb..Wyb...yb
-.Wyb.Wyyb..yyb
-WyybWWyybbyybb
-nbbnnbbnnbbnnn''', 2: '''
-.....WWy......
-.......yy.....
-WWy....Wyb.WWy
-..yy...Wyb...y
-..yb..Wyyb..yb
-.Wyb..Wypb..yb
-.Wyb.Wyipb.yyb
-WyybWWyppbbybb
-WyyWyybbyybbbn
-nnbnnbnnbnnbnn''', 3: '''
-.....WWWy.......
-.......Wyb......
-.WWy...Wyb..WWy.
-...yy..Wyyb...yy
-WW.Wyb.Wipb.W.yb
-.Wyyyb.Wipb.yyyb
-.WyyybWyipb.yybb
-.WWyybWyppbbyybn
-WyyWyyWyppbbybbn
-WiyyiyybbyibbibN
-nnbnnbnnbnnbnnnn'''.replace('N', 'n')}
+Wy...........W
+.Wy..Wy......y
+..Wy.Wyb..Wyyb
+..Wyb.Wyb.Wybb
+W..yb.Wyb..ybb
+yy.Wybyybb.ybn
+WyyWyyyybbbybn
+nWnbynbynbnbnn''', 2: '''
+......Wy......
+Wy....Wyb....W
+.Wy...Wyb...Wb
+..Wy..Wyb..Wyb
+..Wyb.Wyb..Wyb
+W.Wyb.Wpb..Wyb
+yb.ybbypbb.ybn
+WybWybyipbbybn
+WyyyyyybbbbbbN
+nWnbynbynbnbnn''', 3: '''
+.......Wy.......
+Wy.....Wyb.....W
+.Wy....Wyb....Wb
+..Wy...Wyb...Wyb
+..Wyb..Wyb...Wyb
+W.Wyb.WWybb..Wyb
+yy.yb.WeWpb.Wybn
+Wyb.ybWWipb.ybnn
+WyybWybyppbbybbn
+WyWyyWyyybybbnbn
+nnWnbynnbynbnbnn'''.replace('N', 'n')}
+CROWN[2] = CROWN[2].replace('N', 'n')
 def fear(fr, t):                                      # 0 strains, 1 lies flat
     return 0 if fr.act == 'walk' else keyed(t, [(0, 0), (10, 0), (13, 1), (18, 1), (23, 0)])
 def shake(fr, t): return 0 if fr.act == 'walk' or 10 <= t <= 18 else (0, 1, 0, 0, 1, 0, 1, 0, 0, 1)[t % 10]
@@ -62,23 +64,50 @@ def strain(fr, t, lv, d):                             # levels 1 and 2: straight
         for i, (p, q) in enumerate(zip(R_, E_)):
             m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 3 * f); th |= {(round(x), round(y)): 'ro'[i % 2] for x, y in (curve(p, m, q)(k / 24) for k in range(25))}
     return px, th
-def stander(fr, t, lv, d):                            # level 3: the cape on its own feet, nobody in it, and the leash
-    f = fear(fr, t); s = shake(fr, t); w = yank(fr, t); h = 1 - .74 * f; ox, oy = {'down': (-2, -2), 'right': (-2, 0), 'up': (-4, 9)}[d]; hop = max(0, wave(t, 4, .2)) * 1.5 if fr.act == 'walk' else 0
-    back = 1.6 * w                                    # each step tears it along, then it digs in again
-    L = curve((18 + s, -16), (16 + s, -11), (15, -5), (11 + back, 3)); R = curve((25 + s, -17), (29 + s, -12), (29, -6), (27 + back, 1))
-    def P(u, v):
-        a, b_ = L(v), R(v); x, y = lerp(a[0], b_[0], u), lerp(a[1], b_[1], u) + (1.8 * math.sin(math.pi * u) * v ** 4); y = 2 + (y - 2) * h - hop * (1 - .3 * v)
-        return x + (20 - x) * -.14 * f + ox, y + oy
-    def ton(u, v):
-        return pick(FOLD[2], u)
-    px = patch(P, claws(4, .87, ton), 56, 60)
-    q = P(.45, .03); px = {k: c for k, c in px.items() if k[1] > q[1] or f > .5}
-    if f < .5: px |= rows(round(q[0]) - 4, round(q[1]) - 1, '..oooo.. .okkkkr. okkkkkkw rwkkkkw. .rrwww..')      # the empty collar: nobody in it
-    col = P(.0, .14); hand = {'down': (8, -8 + fr.bob), 'right': (4, -7 + fr.bob), 'up': (8, -8 + fr.bob)}[d]
-    m = ((hand[0] + col[0]) / 2, (hand[1] + col[1]) / 2 + 5 * f + (0 if fr.act == 'idle' else .8 * (1 - w)))
-    return px, hand, col, m
-def rope(p, m, q, c='so'):
-    return ribbon(curve(p, m, q), lambda s: 1., lambda s, v: c[int(s * 9) % 2], 40)
+COWER = """
+.oo.......ooo........
+orrr.....orrrroo.....
+orrro...orrkkkkror...
+.orrr...orkkkkkkrrw..
+..orrr..orkkkkkkwrrw.
+...orrr.osskkkoowrrww
+...orrrroossoowwrrwww
+....owrrrrwwwwrrrrwww
+.....wwrrrwrrrrrwwrww
+......wrrrrwrrrrwrrww
+......orrrrwrrrwwrww.
+......orrrrwrrrwrrww.
+.....orrrrwwrrrwrrww.
+.....orrrrwrrrwwrrww.
+....orrrrwwrrrwrrwww.
+....orrrwwrrrrwrrwww.
+...orrrrwrrrrwwrrwww.
+...orrrwwrrrwwrrwwwww
+..oorrrwoorrwwoorrwww
+..ooo.wwoo.www.oo.wwo
+.oo....o....wo....wo."""
+def stander(fr, t, lv, d):                            # level 3: the cape on its own feet, nobody in it: it shrinks away from him, shoulders up, one corner raised before it
+    walk = fr.act == 'walk'; ox, oy = {'down': (9 + walk, 3), 'right': (9 + walk, 3), 'up': (9, 10)}[d]
+    if walk: lean, duck, w = -1.2 - 2 * yank(fr, t), .07 + .07 * yank(fr, t), yank(fr, t)
+    else: lean, duck, w = keyed(t, [(0, 0), (4, .6), (8, 0), (9, 1.2), (11, 1.2), (13, 0), (18, 0), (22, 0)]), keyed(t, [(0, 0), (8, 0), (9, -.13), (11, -.1), (12, .22), (13, .58), (14, .82), (18, .82), (20, .6), (22, .15), (23, 0)]), 0
+    sh = t % 2 if not walk and 9 <= t <= 11 else shake(fr, t); g_ = COWER.split(); n = len(g_); o = {}; h = 1 - duck
+    wave_ = lambda x: (1.2 * math.sin(x * .55 + 1.7) if duck > .5 else 0)
+    keep = 3 if duck > .3 else 0
+    for Y in range(round((n - 1) * h) + 1):           # squashed from above, its fingers stay where they grip
+        r = min(n - 1, round((n - 1) - ((n - 1) * h - Y) / h)) if h != 1 else Y
+        up = (round((n - 1) * h) - Y) / (n - 1)
+        for x, c in enumerate(g_[r]):
+            if c == '.': continue
+            X = x + round(lean * up * 1.0) + (sh if up > .3 else 0) - (round((x - 12) * -.12 * duck)); y_ = Y - round((n - 1) * h) + (round(wave_(x)) if up > .05 else 0)
+            o[X + ox, y_ + oy] = c
+    neck = (ox + 10 + round(lean * .8 * h) + sh * (h > .5), oy - round((n - 6) * h)); hand = {'down': (8, -8 + fr.bob), 'right': (4, -7 + fr.bob), 'up': (8, -8 + fr.bob)}[d]
+    m = ((hand[0] + neck[0]) / 2, (hand[1] + neck[1]) / 2 + (6 * duck if not walk else .8 * (1 - w)))
+    return o, hand, neck, m
+def rope(p, m, q):                                    # the leash: one px of gold, dark below it
+    o = {}; f = curve(p, m, q)
+    for i in range(49):
+        x, y = f(i / 48); o[round(x), round(y)] = 'so'[(round(x) + round(y)) % 4 == 0]
+    return o
 def coat(fr, lv, t, d):                               # black from chin to boots, silver at the edge
     b = fr.bob; lo = (-3, -3, -2)[lv - 1]
     if d == 'right':
@@ -103,17 +132,17 @@ def furrow(fr, t, pts):                               # what its fingers scratch
     if fr.act != 'walk': return o
     vx, vy = SPEED[fr.dir]; sx, sy = -(vx > 0) + (vx < 0), -(vy > 0) + (vy < 0); sp = abs(vx) + abs(vy)
     for j, (x, y) in enumerate(pts):
-        for k in range(1, 30):
+        for k in range(1, 30 if fr.dir != 'down' else 16):
             q = (k - sp * t + 3 * j) % 8
-            if q < 6 - k // 8: o[round(x + sx * k + (q > 3 and sx == 0)), round(y + sy * k + (q > 3 and sy == 0))] = 'n' if k > 12 else 'w'
+            if q < 5 - k // 9: o[round(x + sx * k + (q > 3 and sx == 0)), round(y + sy * k + (q > 3 and sy == 0))] = 'n' if k > 5 else 'w'
     return inside(o)
-def bits(fr, t, lv, at_):                             # scraps of it, and earth from under its fingers
+def bits(fr, t, lv, at_, way=1):                             # scraps of it, and earth from under its fingers
     o = {}; x, y = at_
     for i in range((1, 2, 2)[lv - 1]):
         a = (t + 11 * i) % 24
         if a > 6 or a < 1 or (fr.act == 'idle' and i == 0 and a > 6): continue
         dx, dy = drift(fr, a); sh = (('uu. wuu', '.uu uw.', 'uu w.') if i == 0 else ('rr. wrr', '.r. rrw .w.', 'rr. .w.'))[min(2, a // 2)]
-        o |= rows(round(x + (i * 4 - 1) + (1 if x > 0 else -1) * a * .7 + dx * .5), round(y - (i * 9) - (2.4 * a - .42 * a * a if i == 0 else -a) + dy * .5), sh)
+        o |= rows(round(x + way * (i * 4 - 1) + way * (1 if x > 0 else -1) * a * .7 + dx * .5), round(y - (i * 9) - (2.4 * a - .42 * a * a if i == 0 else -a) + dy * .5), sh)
     return o
 def dress(fr, level, t):
     lv = level; d = side(fr); rt = fr.dir != 'left'; b = fr.bob; M = lambda px: flip(px, rt)
@@ -134,15 +163,15 @@ def dress(fr, level, t):
             px = mirror(px); hand = (-7, -7 + b); col = (-1 - col[0], col[1]); m = (-1 - m[0], m[1]); hold = rim(rows(-7, -9 + b, '...nnn ..nnnk ybnk.. yb....'))
         else: hold = rim(rows(3, -9 + b, 'nnn... nnnnk. .kknyy ....yb'))
         rp = rope(hand, m, col); rp, px, hold = M(rp), M(px), M(hold); hx, hy = hand
-        if d == 'down': ls = [px, lg, A(-1), rp, ct, hold, pd]
-        elif d == 'right': ls = [px, lg, rp, ct, hold]
+        if d == 'down': ls = [rp, px, lg, A(-1), ct, hold, pd]
+        elif d == 'right': ls = [rp, px, lg, ct, hold]
         else: ls = [lg, A(-1), hold, ct, pd, rp, px]
-        tip = {'down': [(26, -1), (10, 1)], 'right': [(-27, -1), (-11, 1)], 'up': [(8, 12), (23, 10)]}[d]
+        tip = {'down': [(9, 3), (27, 3), (18, 3)], 'right': [(-10, 3), (-28, 3), (-19, 4)], 'up': [(9, 10), (27, 10), (18, 11)]}[d]
     body = stack(*ls)
     if fr.dir == 'up' and hf.dir == 'up': body.update(rim(hd))
     else: body.update(hd)
     body.update(crown(CROWN[lv], fr, t, x0=-7 - (lv == 3), dx={'right': -1, 'left': 1}.get(hf.dir, 0), over='yb', at0=14, wide=4))
     if d == 'up' and lv > 1: body.update(stack({k: c for k, c in px.items() if k[1] > -9})) if lv == 3 else None
     if not rt: tip = [(-1 - x, y) for x, y in tip]
-    fly = bits(fr, t, lv, tip[0]) if fear(fr, t) < .2 else {}; walk = fr.act == 'walk'
+    fly = bits(fr, t, lv, tip[0], 1 if lv < 3 else -1) if fear(fr, t) < .2 else {}; walk = fr.act == 'walk'
     return done(body, fr, glow={} if walk else fly, ground={**furrow(fr, t, tip), **(fly if walk else {})})

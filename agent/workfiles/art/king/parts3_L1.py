@@ -32,6 +32,14 @@ def brush(p, w, lanes, ends, s0=0., s1=1., n=220, dry=()):   # one stroke of pai
         i = min(k - 1, int(v * k)); z = s1 * ends[i % len(ends)]
         if s0 <= s <= z and not (i in dry and z - .3 < s < z - .12): r[c] = lanes[i] if isinstance(lanes[i], str) else lanes[i](s)
     return r
+def spanned(A, B, tone, n=120, m=60):                  # cloth between its two long edges A(s) and B(s), s 0..1 along, v 0..1 across; tone(s, v) its letter, '.' none; a px takes the sample nearest to it
+    o = {}
+    for i in range(n + 1):
+        s = i / n; ax, ay = A(s); bx, by = B(s)
+        for j in range(m + 1):
+            v = j / m; x, y = ax + (bx - ax) * v, ay + (by - ay) * v; c = (round(x), round(y)); e = (x - c[0]) ** 2 + (y - c[1]) ** 2
+            if c not in o or e < o[c][0]: o[c] = (e, s, v)
+    r = {c: tone(s, v) for c, (_, s, v) in o.items()}; return {c: l for c, l in r.items() if l != '.'}
 def whole(px, least=4):                                # crumbs fall away
     todo = set(px); o = {}
     while todo:

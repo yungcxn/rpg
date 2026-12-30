@@ -6,7 +6,7 @@ from set_DK_h2 import C2, C3, FACE
 from parts2_h import trunk, arms, folds
 NAME = 'the king of shadow'
 LINE = 'A man of black smoke under a cold blue crown. The smoke he sheds stands up behind him, and it is the same king once more.'
-LEVELS = ('A man of smoke who comes apart below the knees.', 'No feet any more: he pours over the grass, and a cape of smoke rolls off his shoulders and tears.', 'His smoke stands up as a second king with his crown and his eyes; when it has looked at you it sinks back behind him.')
+LEVELS = ('A man of smoke who comes apart below the knees.', 'No feet any more: smoke pours off his shoulders and rolls away over the grass.', 'His smoke stands up as a second king with his crown and his eyes; when it has looked at you he draws it back in.')
 FLOATS = True
 OLDEYES = {'down': ((-5, -15), (-4, -14), (-3, -14), (-3, -13), (4, -15), (3, -14), (2, -14), (2, -13)), 'right': ((5, -15), (4, -14), (3, -14), (3, -13)), 'up': ()}
 def first(fr, t):                                      # level 1 as he knew it, only the eyes are the player's
@@ -15,79 +15,98 @@ def first(fr, t):                                      # level 1 as he knew it, 
     if t % N != 13: q.front.update(eyes(fr, 'W', 'b'))
     return q
 def crowned(level, b, dx=0): g, y = ((C2, -28), (C3, -31))[level - 2]; return rows(-8 + dx, y + b, g)
-DROP = ('.. y. b.', 'y. Wy yb', 'b. y. Wy Wy yb', '.. b. y. Wy yb', '.. .. b. y. Wy', '.. b. .. .y b.', '.. .. y. .b')
-BODY = folds((0, 0, 'b'), (.12, .12, 'n'), (.36, .34, 'k'), (.76, .8, 'p'))
-SLIM = folds((0, 0, 'n'), (.2, .2, 'k'), (.75, .75, 'p'))
+BODY = folds((0, 0, 'b'), (.1, .1, 'n'), (.24, .3, 'k'), (.84, .84, 'p'))
+SLIM = folds((0, 0, 'n'), (.2, .2, 'k'), (.78, .78, 'p'))
 def swing(t, walk, lag=0.): return math.sin(2 * math.pi * (t - lag) / 6) if walk else .5 * math.sin(2 * math.pi * (t - 2 * lag) / N)
-def flow(d, level, t, walk, b, hot):                   # his cape: broad masses that leave the shoulders and tear off low, each at its own height
-    f = level - 2; s1, s2 = swing(t, walk, 1), swing(t, walk, 2.6); y = -7.4 + b; ph = t / 6 if walk else t / N; W_ = 1. if walk else 0.
-    ch = lambda pts, a, z, warm=False, sw=.12: smoke(chain(pts, a, z, 9, sw, ph + warm * .4), .32, warm, hot)
-    if d == 'right':
-        e = 3 * W_ + 2.4 * f + 1.5
-        L = [ch([(-2.4, y), (-5 - .3 * e, -4.4), (-6.4 - .7 * e, -1 + s1 * .4), (-9 - 1.2 * e, 1 + .6 * s2)], 3.1, .9, True), ch([(-2.4, y - .4), (-5.4 - .3 * e, -5.6), (-7.6 - .7 * e, -3 + s1 * .5), (-10.4 - 1.1 * e, -1.6 + .7 * s2)], 2.8, .8),
-             ch([(-1, -5), (-2.6, -2), (-4.4 - .5 * W_, 1), (-6 - e, 2 + .3 * s2)], 2.6, .8)]
-    elif d == 'up':
-        h = 3 if walk else 1; w = .7 if walk else 1
-        L = [ch([(3.5, y), (6.5, -4), ((8 + f) * w + 1 + s1, -1), ((10 + f) * w + 1 + 1.4 * s2, h - 1)], 3.1, .8, True), ch([(-4.5, y), (-7.5, -4), (-(9 + f) * w - 1 + s1, 0), (-(11 + f) * w - 1 + 1.4 * s2, h + 1)], 3.1, .8),
-             ch([(-.5, y - .6), (-.8, -4), (-.4 + s1 * .7, 0), (.8 + 1.4 * s2, h + 3 + f)], 3.1, .9)]
-        if f: L += [ch([(2, y), (4, -3), (4.6 + s2 * .6, 0), (6 + s1, h + 1.6)], 2.4, .8, True)]
-    else:
-        w = 1.15 if walk else 1
-        L = [ch([(4.5, y), (7, -5), ((8 + f) * w + .6 * s1, -2.4), ((10.5 + f) * w + s2, -1.6)], 2.7, .8, True), ch([(-5.5, y), (-8, -4.6), (-(9 + f) * w + .6 * s1, -.8), (-(11.5 + f) * w + s2, 1.)], 2.7, .8)]
-    return over(*L)
-def pour(d, t, walk, hot):                             # below the hips there is only smoke, in three tongues that push him on one after the other
-    s = [swing(t, walk, k) for k in (0, 2, 4)]; ph = t / 6 if walk else t / N; back = {'down': -.6, 'up': 1.4, 'right': 0}[d] * (1 if walk else 0)
-    if d == 'right': P = [([(1, -5), (1.4, -2), (2.6 + 1.6 * s[0], .4)], 2.3, 1.), ([(-1, -5), (-1.6, -2), (-3.4 + s[1], 1.)], 2.4, .8)]
-    else: P = [([(2.6, -5), (3.4, -2), (5.4 + .8 * s[1], .2 + back + .7 * s[1])], 2.2, .8), ([(-3.4, -5), (-4, -2), (-5.6 + .8 * s[0], .4 + back + .7 * s[0])], 2.3, .9), ([(-.4, -5), (-.4, -2), (.6 * s[2], 1.6 + back + .7 * s[2])], 2.4, .9)]
-    o = over(*(smoke(chain(p, a, z, 7, .1, ph), .34, i == 0 and d != 'right', hot) for i, (p, a, z) in enumerate(P)))
-    return {p: 'k' if c == 'n' and p[1] < -1 and (p[0] + p[1]) % 5 else c for p, c in o.items()}
-PUFF = ('...kk .kkbk kbnpk .kkk.', '..kk. .kbk. kbnk. knpk. .kpk. ..k..', '.kk.. kbnk. .kbnk ..kpk ..kpk .knk. ..k..', '.kk.. kbk.. .kbk. ..knk ..kpk ...k.', '.kk. knk. .kpk ..k.', 'kk. .pk ..k')
-def puff(t, at_, life=11, way=(0, -1.1)):              # a piece of him that tears off, climbs, opens and is gone
-    a = t % N - 3
-    if not 0 <= a < life: return {}
-    k = a / life; g = PUFF[min(5, int(k * 6))]; return rows(round(at_[0] + way[0] * a + 1.2 * math.sin(a * .8)) - 2, round(at_[1] + way[1] * a) - 2, g)
-GHOST = {'W': 'y', 'y': 'b', 'b': 'n', 'n': 'k', 'i': 'p', 'p': 'n', 'k': 'k'}
-def out(t, walk):                                      # how far the second one stands out of him: 0 behind his shoulder, 1 a step away
-    if walk: return 1 + .05 * swing(t, True, 2)
-    t %= N
-    if t <= 3: return .06 * math.sin(math.pi * t / 3)
-    if t <= 9: u = (t - 3) / 6; return u * u * (3 - 2 * u)
-    if t <= 17: return 1 + .04 * math.sin(math.pi * (t - 9) / 4)
-    return (1 - (t - 17) / 5) ** 1.6 if t < 22 else 0.
-def second(fr, head, t, walk):                         # the smoke that stands up: his own crown, head, neck and shoulders in the tones of the night, and below them it runs back into him
-    d = fr.dir; k = out(t, walk); s1, s2 = swing(t, walk, 1.5), swing(t, walk, 3); lag = _bob(fr, t) if walk else 0
-    a, z = {'down': ((7, -1), (15, -4 if walk else -2)), 'up': ((7, 1), (14, 3)), 'right': ((-7, -1), (-16, -1))}[d]
-    x, y = lerp(a[0], z[0], k), lerp(a[1], z[1], k) - 1.6 * math.sin(math.pi * min(1, k)) + lag; ix, iy = round(x), round(y); m = -1 if d == 'right' else 1
-    hd = {p: 'k' for p in head}; hd = {p: 'b' if ((p[0] - 1, p[1]) not in hd) and p[1] > -16 + fr.bob else 'n' if (p[0] - 2, p[1]) not in hd or p[1] == -11 + fr.bob else 'p' if (p[0] + 1, p[1]) not in hd else 'k' for p in hd}
-    cr = {p: GHOST[c] for p, c in crowned(3, fr.bob, -1 if d == 'right' else 0).items()}
-    e = {p: c for p, c in eyes(fr, 'W', 'k').items()} if d != 'up' and (walk and t % 12 not in (5, 6) or not walk and t % N != 13) else {}
-    top = move(over(inked(hd), cr, e), ix, iy - fr.bob)
-    ph = t / 6 if walk else t / N; root = (2 * m, -3.5 if d != 'up' else -2); low = {'down': -.5, 'up': 3, 'right': .5}[d]
-    sh = [(x, y - 10, 1.9)] + ([(x - 5.6, y - 7.6, 2.2), (x + 5.6, y - 7.6, 2.2), (x - 2, y - 7.4, 2.6), (x + 2, y - 7.4, 2.6), (x, y - 5, 2.7), (x - 6.6, y - 4.6 + .4 * s1, 1.5), (x + 6.8, y - 4.2 + .4 * s2, 1.6), (x + 7.4, y - 1.6 + .6 * s2, .9)] if d != 'right' else [(x - 2.4, y - 7.2, 2.4), (x + 1.6, y - 7.4, 2.3), (x - .4, y - 4.8, 2.5), (x - 3.6, y - 4 + .4 * s1, 1.6), (x - 4.6, y - 1.4 + .6 * s2, .9)])
-    tail_ = chain([(x, y - 4), (x - .6 * m * k, lerp(-2, low, k) - 1 + .5 * s1), (lerp(x, root[0], .5), low + .4 + .6 * s2), root], 2.4, 1.3, 10, .16, ph)
-    rag = chain([(x + 1 * m, y - 3), (x + 1.6 * m, y), (x + (2.6 + .8 * s2) * m, y + 2.4)], 1.7, .6, 6)
-    return over(inked(smoke(sh + tail_ + rag, .32)), top)
-def _bob(fr, t): return at('walk', fr.dir, t - 2).bob
+def falls(d, level, t, walk, b, k=0.):                       # the smoke: it wells off his shoulders, sinks, rolls out over the grass, more of it to his right hand, and its ends curl up and tear off
+    T = 4 if walk else 2; r = lambda a, e=.15: lambda u: a * (1.07 if level == 3 else 1) * (.6 + u * 1.4 if u < .28 else 1 if u < .6 else lerp(1, e, (u - .6) / .4))
+    if d != 'down': return (back if d == 'up' else behind_him)(level, t, walk, b, k)
+    pool = [([(1, -4), (3, -1), (5, .4), (9, 1)], r(2.1), 2), ([(-2, -4), (-4, -1), (-6, .4), (-10, 1)], r(2.2), 5)]
+    e = 1 if walk else 0                               # he comes on: it falls behind him, so on the screen it lies higher and narrower
+    P = [([(4, -9 + b), (7, -8.4 + b), (9, -4.4 - 1.4 * e), (12 - e, -1.4 - 3 * e), (17 - 2.6 * e, -.4 - 6 * e)], r(4, .3), 0), ([(-5, -9 + b), (-8, -8.4 + b), (-9.6, -4.6 - 1.4 * e), (-13 + e, -1.6 - 3.4 * e), (-19 + 2.6 * e, -.6 - 8 * e)], r(4.5, .3), 3)]
+    o = heaps([q for p, a, z in P + pool for q in rolling(p, 6, t + z, T / 6, a) if q[2] > 1.4])
+    return o
+def tongue(t, walk, pts, a, z, k, swell=.16): return sunk(smoke(chain(pts, a, z, 9, swell, (t / 6 if walk else t / N) + k)))
+SHRED = ('.kkk. kbnnk knnpk .kkk.', '.kk.. kbnk. .knpk ..kk.', '.kk. kbnk .kpk ..k.', '.kk kpk .k.')
+def shreds(t, spots, life, way):                       # what tears off the end of a tongue: it goes on a little by itself, turns and thins out
+    o = {}
+    for x, y, t0 in spots:
+        a = (t - t0) % (2 * life)
+        if a < life: o.update(rows(round(x + way[0] * a) - 2, round(y + way[1] * a + math.sin(a)) - 2, SHRED[min(3, int(a / life * 4))]))
+    return o
+def back(level, t, walk, b, k=0.):                           # from behind: three broad masses that leave the shoulders and tear off low, each at its own height
+    s1, s2 = swing(t, walk, 1), swing(t, walk, 2.6); y = -7.4 + b; h = 3 if walk else 1; w = .74 if walk else 1; ch = lambda *a: tongue(t, walk, *a)
+    return over(ch([(3.5, y), (6.5, -4), (8.6 * w + 1 + s1, -1), (11 * w + 1 + 1.4 * s2, h - 1)], 3.3, 1., .4), ch([(-4.5, y), (-7.5, -4), (-9.6 * w - 1 + s1, 0), (-12 * w - 1 + 1.4 * s2, h + 1)], 3.4, 1., 0), ch([(-.5, y - .6), (-.8, -4), (-.4 + s1 * .7, 0), (.8 + 1.4 * s2, h + 3.4)], 3.5, 1.1, .7))
+def behind_him(level, t, walk, b, k=0.):                     # from the side: it stands off his back from the nape to the ground; walking it streams out behind him in three long tongues
+    s1, s2, s3 = swing(t, walk, 1), swing(t, walk, 2.4), swing(t, walk, 4); ch = lambda *a: tongue(t, walk, *a)
+    if walk:
+        q = 1 - .42 * k
+        return over(ch([(1, -3), (-4 * q, -2.6), (-8 * q, -1.4 + .5 * s1), (-12 * q, -1 + s2)], 3.3, 1., .5), ch([(-1, -9 + b), (-7 * q, -9 + s1 * .5), (-14 * q, -7.4 + 1.3 * s2), (-22 * q, -8.6 + 1.5 * s3)], 3.9, 1.2, 0), ch([(-1, -6), (-6 * q, -5.6 + s1 * .5), (-11 * q, -4.4 + s2), (-16.5 * q, -4 + 1.4 * s3)], 3.6, .9, .8))
+    return over(ch([(-1, -9), (-5, -8), (-9 + s1, -4.4), (-14 + s2 + 5 * k, -4 - s2)], 3.4 - 1.2 * k, .9, .1), ch([(-1, -6), (-5, -5), (-7.4 + s1 * .6, -1), (-12 + s2, .8)], 3.8, 1., .5), ch([(2, -3), (0, -1.4), (-3, .4), (-6 + s1, 1.4)], 2.6, 1., .8))
+HEAD = """...kkkkkkkk...
+.kbbnnnnnnppk.
+kbbnkkkkkkknpk
+kbnkkkkkkkkkpk
+kbnkkkkkkkkkpk
+kbnnkkkkkkknpk
+.kbnnkkkkknpk.
+..kkbnnnnpkk.."""
+NAPE = """...kkkkkkkk...
+.kbbnnnnnnppk.
+kbbnnkkkkkknpk
+kbnnkkkkkkkkpk
+kbnkkkkkkkkkpk
+kbnkkkkkkkknpk
+.kbnnkkkknppk.
+..kknnnpppkk.."""
+CHEEK = """..kkkkkkkk...
+.kbbnnnnnkk..
+kbbnnnkkkkkk.
+kbnnnkkkkkkpk
+kbnnnkkkkkkpk
+kbnnnkkkkkpk.
+.kbnnnkkkpk..
+..kkbnnppk..."""
+def crownlet(t, k, walk):                              # its crown: five licks of smoke on a band, they waver and grow out of the head
+    if k < .2: return {}
+    o = rows(-6, -19, 'bbnnnnnnnnpp bbbnnnnnnnpp .bnnnnnnnpp.') if k > .5 else rows(-4, -18, 'bnnnnnnp')
+    for i, (x, h, w) in enumerate(((-6, 7, 3), (-3, 4, 2), (0, 10, 4), (3, 4, 2), (6, 7, 3))):
+        h = h * k * (1 + .1 * math.sin(2 * math.pi * (2 * t / N + i * .3))); out_ = x / 6 * .9; x *= .5 + .5 * min(1, 2 * k)
+        for j in range(round(h)):
+            v = j / max(1, h); c = x + out_ * v + 1.1 * v * math.sin(2 * math.pi * ((4 if walk else 2) * t / N - v * .6 + i * .27)); m = max(1, round(w * (1 - v) ** .6))
+            l = round(c - m / 2)
+            for q in range(m): o[l + q, -19 - j] = 'y' if v > .55 and x <= 0 and q == 0 else 'b' if q == 0 and x < 4 or v > .7 else 'n' if x < 4 else 'p'
+    return inked(o)
+def up(t, walk):                                       # how far it stands (0 drawn in, a hump behind his shoulder), and how far he has walked on without it
+    t %= N; e = lambda u: u * u * (3 - 2 * u); z = .26
+    if walk: k = e(t / 7) if t < 7 else 1. if t < 14 else 1 - e((t - 14) / 10); return lerp(z, 1, k), e(min(1, t / 13)) if t < 15 else 1.
+    k = 0. if t < 2 else e((t - 2) / 9) if t < 11 else 1. if t < 17 else 1 - e(min(1, (t - 17) / 6)); return lerp(z, 1, k), 1
+def second(fr, t, walk):                               # the smoke that stands up: head, neck, shoulders and crown of its own, below them it is a stream that runs back into him
+    d = fr.dir; k, g = up(t, walk); s = swing(t, walk, 2); m = -1 if d == 'right' else 1
+    X, Y = {'down': (15, lerp(-2, -11, g) if walk else -5), 'up': (15, lerp(-3, 4, g) if walk else -2), 'right': (lerp(-8, -20, g) if walk else -17, -2)}[d]; x, y = round(lerp(6 * m, X, k)), round(lerp(2, Y, k))
+    base = [(x - 6, y - 7.6, 3.8), (x + 6, y - 7.8, 3.8), *([(x + 8.6 * m, y - 4 + s, 2.6)] if d != 'up' else []), (x, y - 8, 4.4), (x + 1.5 * m, y - 3, 5), (x, y - 13, 5)]
+    low = lambda v: min(v, 1 if d == 'up' else -2)
+    stream = rolling([(x + 3 * m, low(y)), (x + 3 * m, low(y + 4)), (lerp(x, 0, .5), -1), (2 * m, -1)], 6, t, 2 / 6, lambda u: lerp(4, 2, u))
+    o = inked(sunk(heaps(stream + base), 'bnkp', 4, 2))
+    if k > .5:
+        hd = rows(-7, -17, {'up': NAPE, 'down': HEAD, 'right': CHEEK}[d])
+        if d != 'up' and (not walk and t % N in (10, 11, 12, 13, 15, 16, 17) or walk and 6 <= t % N <= 15): hd.update({(-3, -12): 'W', (-2, -12): 'b', (2, -12): 'W', (1, -12): 'b'} if d == 'down' else {(2, -13): 'W', (3, -13): 'b'})
+        o = over(o, move(over(hd, crownlet(t, (k - .5) / .5, walk)), x, y))
+    return o
 def dress(fr, level, t, head):
     d, b, walk = fr.dir, fr.bob, fr.act == 'walk'; f = level - 2; side = d == 'right'; T = t % N; ground, front = {}, {}
-    a = T % 12 if walk else T; run = (a - 7) * 2.2 if 7 <= a <= 12 else -9                      # the light: it falls, lands, runs out through the smoke on the ground
-    hot = (lambda x, y: y > -2 and run - 2.5 < abs(x) - 1 < run + 1.5) if run > -9 else None
-    cape = inked(flow(d, level, t, walk, b, hot)); low = inked(pour(d, t, walk, hot)); hd = {p: FACE.get(q, 'k') for p, q in head.items()}
-    man = over(low, trunk(fr, SLIM if side else BODY, -4), arms(fr, 'b', 'n', 'b') if d != 'up' else {})
-    if f: hd = {p: 'b' if head[p] == 'o' and p[1] == -14 + b and p[0] < 0 else c for p, c in hd.items()}
+    hd = {p: FACE.get(q, 'k') for p, q in head.items()}
+    man = over(trunk(fr, SLIM if side else BODY, -4), arms(fr, 'b', 'n', 'b') if d != 'up' else {})
+    cape = inked(falls(d, level, t, walk, b, up(t, walk)[0] if f else 0.))
     cr = crowned(level, b, -1 if side else 0); cr = over(cr, {p: 'W' for p, q in cr.items() if q in 'yb' and 0 <= p[0] + 8 + (p[1] + 20) * .5 - (T * 1.6 - 6) < 1.8})
-    twin = second(fr, head, t, walk) if f else {}
-    if d == 'up': body = over(man, cape); front = over(inked(hd), cr); front = over(front, twin) if walk or out(t, walk) > .4 else front; behind = twin
-    else: body = over(cape, man); front = over(inked(hd), cr); behind = twin
+    twin = second(fr, t, walk) if f else {}
+    body = over(man, cape) if d == 'up' else over(cape, man); front = over(inked(hd), cr)
+    if f:                                              # at 3 the crown gives light: the crests of the smoke near it catch it, it swells and sinks
+        r = 13 + 1.6 * math.sin(2 * math.pi * T / (12 if walk else N))
+        for q in (body, twin): q.update({p: 'y' for p, c in q.items() if c == 'b' and math.hypot(p[0], (p[1] - b + 19) * .9) < r})
     if T != 3: front.update(eyes(fr, 'W', 'b'))
-    if d != 'up' and a < 7:
-        front.update({p: q for p, q in rows(0 if side else -1, -9 + b + a // 2, DROP[a]).items() if p in body})
-    if not walk: front.update(puff(t, (-14 if d != 'right' else -13, -2), way=(-.2, -1.2)))
-    if walk:                                           # what tears off him sinks together on the grass
-        vx, vy = SPEED[d]
-        for j in range(2):
-            a = (t + j * 6) % 12
-            if a < 6: r = 2.1 * (1 - a / 7) ** .6; ground.update(inked(smoke([(-4 + 7 * j - vx * a, 0 - vy * a, r), (-2 + 7 * j - vx * a, .8 - vy * a, r * .7), (-6 + 7 * j - vx * a, .4 - vy * a, r * .5)], warm=j)))
-    return Look(*map(clip, (body, behind, front, {}, ground)))
+    if walk: ground = shreds(t, {'right': [(-21, -9, 1), (-16, -2, 6)], 'down': [(-15, -13, 2), (13, -9, 7)], 'up': [(1, 9, 1), (-12, 6, 7)]}[d], 6, [-v * .36 for v in SPEED[d]])
+    else: front.update(shreds(t, {'right': [(-15, -7, 4)], 'down': [(-18, -10, 2)], 'up': [(-15, -4, 2)]}[d], 12, (-.15, -.8)))
+    return Look(*map(clip, (body, twin, front, {}, ground)))
 new = turned(dress)
 def dress(fr, level, t): return first(fr, t) if level == 1 else new(fr, level, t)

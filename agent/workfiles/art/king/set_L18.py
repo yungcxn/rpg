@@ -1,10 +1,11 @@
-# set_L18.py: the dancer: he walks on and every few steps he turns once round; his cape is cut as a full circle and flies up into a flat disc
+# set_L18.py: the dancer: he walks on and every few steps he turns once round, an arm over his head, his cape swings round him a beat late; standing he holds a pose
 from parts3_L16 import *
+from parts4_L10 import spun, limb, keys
 NAME = 'the dancer'
 LINE = 'Every few steps he turns once round and does not get slower.'
-LEVELS = ('a short rose cape and red heels; in the walk he turns half round, goes a step backwards and turns on',
-          'a cape to the ground; he turns a whole circle, the cape flies up as a flat disc and the heels strike sparks',
-          'two capes, one over the other: two discs in the turn, the lower one later and wine red inside; he ends in a pose and holds it')
+LEVELS = ('a short rose cape and red heels; he holds one arm over his head, and in the walk he turns half round, goes a step backwards and turns on',
+          'a cape to the ground that he holds out with one hand; he turns a whole circle, it swings round him and the heels strike sparks',
+          'two capes, one over the other: in the turn both fly round him, the wine red one below a beat later, and petals of silk come off')
 CROWN = {1: '''
 ......s......
 .....sWo.....
@@ -66,23 +67,19 @@ osssoW.
 osssoW.
 rrrrrw.
 .eeiip.'''
-#        how a turn goes: at step t0 + k he looks to these sides, seen from 'down'; the cape opens and sinks: how flat it flies, 0 hangs, 1 a disc
+#        how a turn goes: whole is how much of the circle he has turned: he leans against it for two steps, starts slowly, whirls, ends slowly; his cape comes a beat late and swings past
 RING = ('down', 'right', 'up', 'left')
-HALF = {8: 1, 9: 1, 10: 2, 11: 2, 12: 2, 13: 2, 14: 3, 15: 3}
-FULL = {10: 1, 11: 1, 12: 2, 13: 2, 14: 3, 15: 3}
-TURN = {('walk', 1): HALF, ('walk', 2): FULL, ('walk', 3): FULL, ('idle', 1): {14: 1, 15: 1, 16: 2, 17: 2, 18: 3, 19: 3}, ('idle', 2): {14: 1, 15: 2, 16: 2, 17: 3}, ('idle', 3): {14: 1, 15: 2, 16: 2, 17: 3}}
-def openness(act, lv, t, late=0.):
-    t = t - late
-    if act == 'walk': return .5 * event(t, 7, 10, 13, 18) if lv == 1 else event(t, 8, 10.5, 14.5, 18.5)
-    return (.4, .8, .8)[lv - 1] * event(t, 13, 15, 17, 21)
-def disc(cx, cy, r, flat_, a, tones, edge, n=6, tip=0.):   # the cape seen a little from above while it flies: broad folds run out from the neck and turn with him, the hem waves and leans
-    o = {}
-    for y in range(round(cy - r * flat_) - 3, round(cy + r * flat_) + 4):
-        for x in range(round(cx - r) - 1, round(cx + r) + 2):
-            u = (x - cx) / r; v = (y - cy - tip * u) / (r * flat_); w = math.atan2(v, u) / (2 * pi); q = math.hypot(u, v); lim = 1 + .09 * sin(2 * pi * (w * n + a)); far = 1.35 / (r * flat_) * abs(sin(2 * pi * w)) + 1.3 / r * abs(cos(2 * pi * w))
-            if q > lim: continue
-            f = (w * n + a + .12 * q) % 1; o[x, y] = (edge[0] if v < .15 else edge[1]) if q > lim - far else tones[0] if f < .3 else tones[1] if f < .72 else tones[2]
-    return o
+def whole(act, lv, t):
+    if act == 'walk': return (.5 * ease((t - 7) / 4.5) + .5 * ease((t - 14) / 4.5)) if lv == 1 else ease((t - 7.5) / 7.5)
+    return ease((t - 13.5) / 6.5)
+def openness(act, lv, t):
+    if act == 'walk': return (.55 * event(t, 7.5, 10.5, 11.5, 14) + .55 * event(t, 14.2, 17, 18, 21.5)) if lv == 1 else event(t, 7.5, 11, 13.5, 19.5)
+    return (.6, 1, 1)[lv - 1] * event(t, 13.5, 16.5, 18.5, 22.5)
+def leaning(act, lv, t):                              # px his head goes to the side: away first, then into the turn, then a little back
+    a = 6 if act == 'walk' else 12; return keys(t, (a, 0), (a + 1.8, -2), (a + 3.4, 0), (a + 5, 1.6), (a + 8, 1.2), (a + 10, -.7), (a + 11.5, 0))
+def cone(act, lv, t, late, base, r, drop, tones, lining, edge, high, n):   # the cape in the turn
+    t = t - late; op = openness(act, lv, t); over = .9 * sin(pi * max(0, min(1, (t - (15.5 if act == 'walk' else 20)) / 4))); yaw = pi / 2 - base - 2 * pi * whole(act, lv, t) - over
+    return op, *spun(yaw, 2.7 - 1.4 * op, r[0] + (r[1] - r[0]) * op, drop[0] + (drop[1] - drop[0]) * op, tones, lining, edge, high, 2.2 * op, yaw + 2.2, n, .2 + .5 * op, .5 + .6 * op, t * .9)
 def hung(fr, d, lv, t, op, tones, w0, w1, y1, edge, sw=0., wrap=0., arm=0.):   # the cape while it hangs, and while it lifts: the hem goes out and up
     b = fr.bob; s = -1 if d == 'left' else 1; W_ = w1 + op * 9; Y = y1 - op * 6; jag = lambda u: round(1.2 + 1.1 * sin(u * 2 * pi * (2 + (lv > 1)) + t * (.9 if op > .1 else 0) + .8)) * (y1 > -3)
     pat = {'b': tones[0] + tones[1] * 3 + tones[2] + tones[0] * 2 + tones[1] * 3 + tones[2] * 2 + tones[0] + tones[1] * 3 + tones[2] * 2}['b']
@@ -117,25 +114,38 @@ def petals(fr, lv, t):                                 # off the hem of the uppe
         w = 2.1 * j + .6 + a * .22; r = 14 + a * 1.4; gx, gy = drift(fr, a) if go else (0, 0)
         o |= rows(round(cos(w) * r + gx * .7), round(-9 + sin(w) * r * .4 + a * 1.1 + gy * .7), PETAL[min(3, a // 3)])
     return inside(o)
+def held(b, y1, pat, edge, a, mir, w):               # the cape in the pose: he holds it out at the hip, the folds run to his hand and the hem goes up there; a: how much
+    hx, hy = 5 + 5.5 * a, -6 + b; rt = lambda q: 4.5 + (hx + .5 - 4.5) * min(1, q * 2.6) if q < .5 else hx + .5 + (w + 2.5 - hx) * (q - .5) * 2 * (1 - .3 * a)
+    def tone(u, q, x, y):
+        if x < 0 or a < .3: return pick(pat, u)
+        f = math.atan2(y - hy + 1.5, x - hx) * 2.1; return pat[2 + int((f % 1) * 3) % 3] if q > .3 else pick(pat, u)
+    px = border(sheet(-10 + b, y1, lambda q: -5 - (w - 5) * q ** .8, rt, tone, lambda u: round(4.5 * a * max(0, (u - .55) / .45) ** 1.3 + .8 + .8 * sin(u * 13))), edge); return mirror(px) if mir else px
 def dress(fr, level, t):
-    lv = level; act = fr.act; go = act == 'walk'; k = TURN[act, lv].get(t, 0); d = RING[(RING.index(fr.dir) + k) % 4]; f = at(act, d, t); b = f.bob
-    op = openness(act, lv, t); op2 = openness(act, lv, t, 1.6); spin = t / 3.
-    pose = 0 if go else event(t, 19, 21, 2 + N, 5 + N) if t > 12 else 1 - ease((t - 2) / 4)
-    up = lambda p: move(p, 0, b); bt = boots(f, 'WWy', 'WWy', 'WWy', 'rrw'); sw = 1.3 * wave(t, 4, -.15) if go else (1 - pose) * .6 * wave(t, 1)
-    A, B = ('e', 'i', 'p'), ('r', 'r', 'w'); cr = crown(f, CROWN[lv], t=t, tilt=.06)
-    w1, y1 = {1: (8, -4), 2: (11, 1), 3: (10, -3)}[lv]
-    S1, S2 = 'so' if lv == 1 else 'ei'; d2 = op2 > .55 and lv == 3; d1 = op > .55 and lv > 1; low = []; side = d in ('left', 'right')
-    if lv == 3: low = [disc(-.5, -7 + b, 13 + 9 * op2, .26, -spin * .8, B, 'so', 7, 1.2 * cos(t - .8)) if d2 else hung(f, d, lv, t, op2, B, 5, 14 + pose, 2, 'so', sw * .8, 3 * pose)]
-    cape = disc(-.5, -9 + b, (10 if lv == 2 else 7) + 8 * op, .36, spin * .8, A, 'so', 6, 1.2 * cos(t)) if d1 else hung(f, d, lv, t, op, A, 5, w1, y1, 'so', sw, 0 if lv == 3 else 2 * pose, pose)
-    man = {'down': rows(-6, -10, FRONT[lv]), 'up': rows(-6, -10, BACKS), 'right': rows(-4, -10, SIDE), 'left': mirror(rows(-4, -10, SIDE))}[d]
-    if pose > .5 and not side: bt = {(x - 1 if x < 0 else x, y): c for (x, y), c in bt.items()}      # the end pose: a foot set out, an arm that holds the cape open
-    reach = ribbon(curve((-5, -8.5), (-8, -8.5), (-12, -9.5 - pose)), lambda q: 2.4 - q, lambda q, v: 'o' if q > .78 else 'W' if q > .64 else S1 if v < .6 else S2, 30) if pose > .5 else {}
-    if side:
-        slv = up(sleeve(f, S1, S2, 'W')) if d == 'right' else mirror(up(sleeve(at(act, 'right', t), S1, S2, 'W')))
-        if pose > .5: slv = ribbon(curve((-.5, -8.5), (3, -8), (7, -10)), lambda q: 2.4 - q * .8, lambda q, v: 'o' if q > .78 else 'W' if q > .64 else S1 if v < .6 else S2, 30); slv = mirror(slv) if d == 'left' else slv
-        bt = bt if d == 'right' else mirror(boots(at(act, 'right', t), 'WWy', 'WWy', 'WWy', 'rrw'))
-    if d1: ls = [bt] + low + ([] if d2 else [up(man)]) + [cape, up(rows(-5, -11, 'esssssooop'))]
-    elif d2: ls = [cape, bt] + low + [up(man)] + ([slv] if side else []) + ([cape] if d == 'up' else [])
-    elif d == 'up': ls = [bt, up(man)] + low + [cape, up(rows(-5, -11, 'sssssssooo .eeeeeiip.'))] + ([reach] if reach else [])
-    else: ls = low + [cape, bt, up(man)] + ([slv] if side else [reach] if reach else [])
-    body = stack(*ls); head = headpx(f); body.update(head); body.update(rim(drops(f, lv, t, op, d))); body.update(rim(cr)); return Look(close(inside(body)), glow=strike(fr, lv, t) | {p: c for p, c in petals(fr, lv, t).items() if p not in head and p not in cr})
+    lv = level; act = fr.act; go = act == 'walk'; turn = whole(act, lv, t); d = RING[(RING.index(fr.dir) + int(turn * 4 + .5)) % 4]; f = at(act, d, t); b = f.bob; side = d in ('left', 'right'); left = d == 'left'
+    base = {'down': 0, 'right': 1, 'up': 2, 'left': 3}[fr.dir] * pi / 2; op = openness(act, lv, t); whirl = op > (.3 if turn < .6 else .8); pose = 0 if go else event(t, 19.5, 22.5, 9 + N, 12 + N) if t > 14 else 1 - ease((t - 9) / 3)
+    lean = leaning(act, lv, t) + (.0 if go else -.8 * pose); up1 = -1 if op > .7 and lv > 1 else 0; arm = max(pose, op ** .7); br = 0 if go else .5 * wave(t, 2)
+    up = lambda p: move(p, 0, b); A, AL, B, BL = ('e', 'i', 'p'), ('r', 'w', 'w'), ('r', 'r', 'w'), ('o', 'u', 'w'); cr = crown(f, CROWN[lv], t=t, tilt=.06); sw = 1.3 * wave(t, 4, -.15) if go else (1 - pose) * .6 * wave(t, 1)
+    S1, S2 = 'so' if lv == 1 else 'ei'; ff = at(act, 'right', t) if left else f; bt = boots(ff, 'WWy', 'WWy', 'WWy', 'rrw')
+    if pose > .5 and not side: bt = {(x - 2 if x < 0 else x, y - (x < 0 and y < 0 and 0)): c for (x, y), c in bt.items()}      # his weight on one leg, the other foot set out
+    if whirl and not side: bt = {(x + (1 if x < 0 else -1), y): c for (x, y), c in bt.items()}      # his feet close in the turn
+    man = rows(-4, -10, SIDE) if side else rows(-6, -10, FRONT[lv] if d == 'down' else BACKS)
+    # the arms: one goes up in a curve beside the crown, the other one lies low before him or holds the cape
+    if side: hi = limb([(-.5, -8.5), (2 + 6 * arm, -6.5 - 4 * arm), (1 + 8 * arm, -4 - 15 * arm - br)], S1, S2, 'W', 'o') if arm > .15 else sleeve(ff, S1, S2, 'W'); lo = {}
+    else:
+        hi = limb([(-5, -8.5), (-7.5 - 4.5 * arm, -7 - 6 * arm), (-7 - 2 * arm, -4 - 18 * arm - br)], S1, S2, 'W', 'o') if arm > .15 else {}
+        lo = limb([(4.5, -8.5), (7.5 + 1.5 * arm, -7.5), (6.5 + 3.5 * arm * pose + 1.5 * op, -5)], S1, S2, 'W', 'o') if arm > .15 else {}
+        if d == 'up': hi, lo = mirror(hi), mirror(lo)
+    hi, lo, man = up(hi), up(lo), up(man); far, near = [], []; col = [up(rows(-5, -11, 'esssssooop' if d == 'down' else 'sssssssooo .eeeeeiip.'))] if d == 'up' else []
+    if whirl:
+        if lv == 3: _, x, y = cone(act, lv, t, 1.3, base, (13, 17), (12, 7), B, BL, 'so', 9.5, 7); far.append(x); near.append(y)
+        _, x, y = cone(act, lv, t, .5, base, *{1: ((8, 11.5), (8, 4.5)), 2: ((11, 16.5), (11, 5.5)), 3: ((9, 13.5), (8, 3.5))}[lv], A, AL, 'so', 10.5, 6); far.append(x); near.append(y)
+        ls = [*far, bt] + ([man] if d != 'up' else [man]) + near + ([rows(-6, -10 + b, ' '.join(FRONT[lv].split()[:4]))] if d == 'down' else []) + col + [lo, hi]
+    else:
+        w1, y1 = {1: (8, -4), 2: (11, 1), 3: (10, -3)}[lv]; pat = 'eiiipeeiiippeiiipp'; low = []; W2 = 13 + pose; mir = d == 'up'
+        one = lambda T, w, y, q: held(b, y, T, 'so', pose, mir, w) if pose > .05 and not side else hung(f, d, lv, t, op * .45, q, 5, w, y, 'so', sw)
+        if lv == 3: low = [one('rrrrwrrrrwwrrrrww', 13, 2, B)]
+        ls = low + [one(pat, w1, y1, A)]
+        ls = [bt, man] + ls + col + [lo, hi] if d == 'up' else ls + [bt, man, lo, hi]
+    if left: ls = [mirror(l) if l is bt or l is man or l is hi else l for l in ls]
+    body = stack(*[l for l in ls if l]); lay = lambda px: ({(x + round(lean * min(1, max(0, -y - 2) / 9)), -3): c for (x, y), c in px.items() if y == -2} if up1 else {}) | {(x + round(lean * min(1, max(0, -y - 2) / 9)), y + (up1 if y < -2 else 0)): c for (x, y), c in sorted(px.items(), key=lambda a: a[0][1])}
+    head = headpx(f); body = lay(body); body.update(lay(head)); body.update(lay(rim(drops(f, lv, t, op, d)))); body.update(lay(rim(cr))); return Look(close(inside(body)), glow=strike(fr, lv, t) | {p: c for p, c in petals(fr, lv, t).items() if p not in body})

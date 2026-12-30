@@ -73,3 +73,27 @@ def smoke(balls, th=.32, warm=False, hot=None):       # one soft mass out of bal
 def chain(pts, r0, r1, n=9, swell=0., ph=0.):         # balls along a soft line, thick to thin
     from parts_k import curve as line
     q = line(pts, 12); return [(*q[round(i / (n - 1) * (len(q) - 1))], lerp(r0, r1, i / (n - 1)) * (1 + swell * math.sin(2 * math.pi * (i / n * 1.4 - ph)))) for i in range(n)]
+
+def heaps(balls, tones='bnkp', deep=3, under=1, curl=None):   # black smoke out of heaps (x, y, r): its edge is all round lobes, the light sinks into it from the upper left, and where two lobes meet a short curl runs inwards; the middle stays calm
+    own = {}; B = sorted((q for q in balls if q[2] >= 1), key=lambda q: -q[2])
+    for n, (x, y, r) in enumerate(B):
+        for i in range(math.floor(x - r), math.ceil(x + r) + 1):
+            for j in range(math.floor(y - r), math.ceil(y + r) + 1):
+                if (i - x) ** 2 + (j - y) ** 2 <= r * r: own[i, j] = n
+    o = sunk(own, tones, deep, under); L = lambda i, j: min(next((k for k in range(1, 7) if (i + a * k, j + b * k) not in own), 7) for a, b in ((-1, -1), (1, 1), (1, 0), (0, 1), (-1, 0), (0, -1)))
+    for (i, j), n in own.items():
+        if B[n][2] > 2.4 and (own.get((i - 1, j), n) > n or own.get((i, j - 1), n) > n) and 1 < L(i, j) <= 5: o[i, j] = curl or (tones[1] if o[i, j] == tones[2] else tones[2])
+    return o
+def sunk(px, tones='bnkp', deep=3, under=1):          # the light on a mass of smoke: a lit edge up and left, it sinks in for some px, a black middle, violet where it turns away
+    o = {}; far = lambda i, j, a, b: next((k for k in range(1, 9) if (i + a * k, j + b * k) not in px), 9)
+    for i, j in px:
+        L, S = min(far(i, j, -1, -1), far(i, j, 0, -1), far(i, j, -1, 0) + 1), min(far(i, j, 1, 1), far(i, j, 1, 0), far(i, j, 0, 1))
+        o[i, j] = tones[0] if L <= 1 and S > 1 else tones[3] if S <= under and L > under or S <= 1 else tones[1] if L <= deep else tones[2]
+    return o
+def rolling(pts, n, t, turns, r, big=(1, .72), off=.9):   # heaps of smoke that travel along a soft line, born and gone at its ends; r(u) how broad, big: every second one is smaller and lies off the line; n * turns has to be a whole number of len(big)
+    from parts_k import curve as line
+    q = line(pts, 16); o = []
+    for i in range(n):
+        u = (i / n + turns * t / N) % 1; k = u * (len(q) - 1); m = min(len(q) - 2, int(k)); (a, b), (c, d) = q[m], q[m + 1]; h = math.hypot(c - a, d - b) or 1; z = i % len(big); w = off * (z * 2 - 1) * r(u) * .4
+        o.append((lerp(a, c, k - m) + (d - b) / h * w, lerp(b, d, k - m) - (c - a) / h * w, r(u) * big[z]))
+    return o

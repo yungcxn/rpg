@@ -7,15 +7,15 @@ CROWN = {1: '......kk...... .k...krsk...k. ksk..krrk..kok ksbkksnnskkbok kWnnsbn
          2: '.......kk....... ......kWsk...... .k....krrk....k. ksk...krrk...kok kskkkksnnskkkkok kWbnskbnnksnnkok ksbnosnbnnosnnuk kssskkssoonkuouk ksWssssoooooouuk .kkkkkkkkkkkkkk.',
          3: '.......kk....... ......kWsk...... ......krsk...... .kk...krrk...kk. ksk..ksrrok..kok kskk.knsonk.kkok kWbkksbnnnokknok ksbnskbnnnknsnok ksbnsnbbnnnosnuk kssskkbsonkknouk ksWssssssoooouuk kssooookkoouuuuk .kkkkkkkkkkkkkk.'}
 # the boy by how near he is: 6, 11 and 16 px, two steps each; from the front, the right, behind; at the door he is the player himself
-SIZES = {'down': {1: ('.kkk. .kok. .rr.. rrrk. .k.k. k...k', '.kkk. .kok. .rrk. .rrr. ..kk. ..k..'),
+SIZES = {'down': {1: ('.kkk. .kok. .rkk. rrkkk .rkk. .k.kk kk...', '.kkk. .kok. .rkk. rrkk. .rkkk .kk.k ...kk'),
                   2: ('..kkkk.. .kuwwuk. kuwuwwwk kwowowwk kWkookWk .koooow. krrrrrrk krruwwuk krruwwwk krrkkwwk .kwkkk.. ..k.....', '..kkkk.. .kuwwuk. kuwuwwwk kwowowwk kWkookWk .koooow. krrrrrrk krruwwuk krruwwwk krrkkwwk ..kkkwk. .....k..'),
                   3: ('...kkkkk.. ..kuwwukk. .kuwuwwuwk .kwwuwwwwk kwwwwwwwwk kwowoowowk kuoooooook kuWkookWuk .kwoooowk. .krrrrrrk. kurrrrwwuk kuuuuwwuuk krruuwwwwk krrrkkwwwk .kkuwkkkk. ..kkkk....',
                       '...kkkkk.. ..kuwwukk. .kuwuwwuwk .kwwuwwwwk kwwwwwwwwk kwowoowowk kuoooooook kuWkookWuk .kwoooowk. .krrrrrrk. kurrrrwwuk kuuuuwwuuk krruuwwwwk krrrkkwwwk .kkkkkwuk. ....kkkk..')},
-         'right': {1: ('.kkk. .kko. .rr.. rrrk. .k.k. k...k', '.kkk. .kko. .rrk. rrr.. ..kk. ..k..'),
+         'right': {1: ('..kkk ..kko .rkk. rrkkk r.kk. .k..k k...k', '..kkk ..kko ..rk. ..rrk ..rk. ..kk. .kk..'),
                    2: ('..kkkk.. .kwuwuk. kuwwwwuk kwwowwok .kwuoWkk .kkwoook .krrwwk. .krwuuk. .krrwuk. .krrwwk. ..kwkk.. ...k....', '..kkkk.. .kwuwuk. kuwwwwuk kwwowwok .kwuoWkk .kkwoook .krrwwk. .krwuuk. .krrwuk. .krrwwk. ..kkkwk. .....k..'),
                    3: ('...kkkkk.. ..kuwuuwk. .kwuwwuwwk .kuwwwuwwk .kwwwwwwok kwwoowoook .kwouuoowk .kwwouoWko ..kwowwooo ..krkwwwwk .krrrrrk.. ..krrwuuk. ..krrruuk. .krrrwwuk. .krrrkwwk. ..kkwwkkk. ...kkk....',
                        '...kkkkk.. ..kuwuuwk. .kwuwwuwwk .kuwwwuwwk .kwwwwwwok kwwoowoook .kwouuoowk .kwwouoWko ..kwowwooo ..krkwwwwk .krrrrrk.. ..krrwuuk. ..krrruuk. .krrrwwuk. .krrrkwwk. ..kkkkwwk. .....kkk..')},
-         'up': {1: ('.kkk. .kkk. .rrr. .rrrr .k.k. k...k', '.kkk. .kkk. .rrr. rrrr. .kk.. ..k..'),
+         'up': {1: ('.kkk. .kkk. .rrk. rrrk. rrrkk .k.k. k....', '.kkk. .kkk. .rrk. .rrrk krrr. .k.k. ....k'),
                 2: ('..kkkk.. .kuwuwk. kuwwuwuk kwuwwwwk .kwwwwk. ..krrk.. .krrrwk. krrrrrwk krrrrwwk .kkwkkk. .kwk.kw. ..k...k.', '..kkkk.. .kuwuwk. kuwwuwuk kwuwwwwk .kwwwwk. ..krrk.. .krrrwk. krrrrrwk krrrrwwk .kkkwkk. .wk.kwk. .k...k..'),
                 3: ('...kkkk... ..kuwuukk. .kwuwwuwuk .kuuwwwuwk kwwuwuwwwk .kwwwwwwk. ..kkwwkk.. ...krrk... ..krrrrk.. .krrrrrwk. .krrrrrwwk krrrrrrwwk krkrrwwkwk .kkkwkkkk. .kwwk.kwk. ..kk...k..',
                     '...kkkk... ..kuwuukk. .kwuwwuwuk .kuuwwwuwk kwwuwuwwwk .kwwwwwwk. ..kkwwkk.. ...krrk... ..krrrrk.. .krrrrrwk. krrrrrrwk. krrrrrrwwk krkrrwwkwk .kkkkwkkk. .kwk.kwwk. ..k...kk..')}}
@@ -84,6 +84,12 @@ def mantle(level, side, up, sw, b):                   # a second, shorter cloth 
     if level == 1: return {}
     c = cloth(MANTLE[level, int(side)], BACK if up else OUT, lambda v: sw(.45 * v), b)
     return ringed(tongues(c, (lambda x: scallop(9, 3, .5 if side else 0)(x)) if level == 2 else lambda x: 1.5 * scallop(13, 2, -7)(x) + max(0, x) * .16, 'bn' if level == 2 else 'yb'))
+def flare(px, cx, k):                                 # from the side the cloak's front edge falls open towards its hem and lags the step; what is left open takes its neighbour's letter
+    o = {}
+    for (x, y), c in px.items():
+        n = round(k(y)) if x >= cx else 0; o[x + n, y] = c
+        if x == cx: o.update({(x + j, y): c for j in range(n)})
+    return o
 def dress(fr, level, t):
     d = fr.dir
     if d == 'left': return turnq(dress(at(fr.act, 'right', t), level, t))
@@ -108,11 +114,12 @@ def dress(fr, level, t):
     else:
         z = hall(H, top + b, bot, vy, ph, cx, sl, wide)
         if up: m = (1, 2)[level == 3]; w = max(0, m - n); who = boy(fr, w, t if walk or 0 < n < 7 else 0, 0, round(vy + (bot - vy) * DEPTH[w] / DEPTH[m] * .95))
-        else: zz = DEPTH[n]; who = boy(fr, n, t, cx - round(sl * (1 - zz)), round(vy - vy * zz))
+        else: zz = DEPTH[n]; who = boy(fr, n, t, cx - round(sl * (1 - zz)) - (side and n == 0), round(vy - vy * zz))
         if level == 3 and not up: op = clock(t, (0, 0), (8, 1), (10, 2), (16, 1), (17, 0)) if walk else clock(t, (0, 2), (4, 1), (6, 0), (21, 1), (23, 2)); z.update(door(cell, H, op, b) if not side else {})
         gap = n > 3
         if side: ground = lit(fr, t, lambda x, y: 6 < x < 9 + 5 * level and abs(y + 1) < 1 + (x - 4) * .33 and not (gap and abs(y + 1) < 2))
         else: ground = lit(fr, t, lambda x, y: 1 + level < y < 5 + 3 * level and abs(x + 1) < 3 + y * .7 and not (gap and not up and abs(x) < 4))
         if level == 3 and not up: glow = moth((t + 6) % 24 if not walk else t, (17, -24) if side else (-19, -22), (1, -10) if side else (-1, -11))
     body = over(body, st, z, {p: q for p, q in who.items() if p in cell or side and p[0] > cx and p[1] < -4 and n > 4})
+    if side: body = flare(body, cx + 3, lambda y: max(0, (y + 13) / 13) ** 1.5 * (2 + .5 * f + (.8 * wave(t, 4, .3) if walk else .4 * wave(t))) if y < 1 else 2)
     return done(Look(over(body, cr), glow=glow, ground=ground))
