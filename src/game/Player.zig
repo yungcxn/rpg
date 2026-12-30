@@ -1,15 +1,13 @@
 //! the player: mode, form, weapon, stamina and its per tick movement
 
+const Player = @This();
+
 const std = @import("std");
 const combat = @import("fight/combat.zig");
 const class = @import("fight/class.zig");
 
-const Player = @This();
 const player_look = @import("player/look.zig");
 const wield = @import("player/wield.zig");
-
-/// swap: the pirate changes his hat, the werewolf his weapon (every other form in a tick)
-pub const Mode = enum { idle, walk, run, roll, attack, morph, swap };
 const Form = @import("player/Form.zig");
 const fight_form = @import("fight/form.zig");
 const art_player = @import("art/player.zig");
@@ -51,6 +49,9 @@ const fight_form_zombie_gallows = @import("fight/form/zombie/gallows.zig");
 const player_form_cyborg = @import("player/form/cyborg.zig");
 const player_form_zombie = @import("player/form/zombie.zig");
 const player_form_dragon = @import("player/form/dragon.zig");
+
+/// swap: the pirate changes his hat, the werewolf his weapon (every other form in a tick)
+pub const Mode = enum { idle, walk, run, roll, attack, morph, swap };
 
 pub const morph_in_ticks = 40;
 pub const morph_out_ticks = 30;
@@ -109,7 +110,7 @@ pub const Input = struct {
     ring: ?fight_form.Id = null,
     // subpixels a tick the wind adds along x to a dash (the vampire's mist step rides it)
     carry: i32 = 0,
-    // a held charge may walk (the vampire's drain only from its level 2)
+    // a held charge may walk (e.g. cyborg buster)
     charge_walks: bool = true,
     // the quarters of speed a slowed walk or run keeps, and whether this tick is a turn: off it
     // an attack stands still, a roll never slows
@@ -124,7 +125,6 @@ const body = [4]i32{ 3, 12, 10, 18 };
 const ledge_hop_ticks = 20;
 const hop_height = 10.0;
 const back_hop_height = 7.0;
-
 const Hop = struct { ticks: u8, from: i32, to: i32 };
 
 /// levels: the skill tree's, set by the game, 0: not owned; charge: ticks the attack key charged;

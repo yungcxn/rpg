@@ -1797,7 +1797,7 @@
       "id": "king-form",
       "title": "king form, Prodigee: a king of light and his shadow, two bodies",
       "topic": "forms",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-28 00:20",
       "after": [],
       "notes": [
@@ -1819,7 +1819,7 @@
         {
           "id": "king-research",
           "title": "king: the large research: 80 rough ideas a king, 17 light and 25 dark written out",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "before any drawing: plans/form-king.txt research",
             "to scratch/research/king-round-3.txt as it is found"
@@ -1828,20 +1828,20 @@
         {
           "id": "king-body-page",
           "title": "king: page 3 light: 30 ideas or more: 13 stand, f and h redone, 17 new",
-          "state": "ready",
+          "state": "running",
           "notes": [
             "answered 12-30, point by point: plans/form-king.txt round 3",
-            "a b2 c d2 e2 g and DK_q r s t v px for px; f larger cape; h new, effects kept",
-            "elements and extreme niches at most 9 of 30"
+            "f is set_f3 (done 12-30); a b2 c d2 e2 g, DK_q r s t v px for px; h new, effects kept",
+            "halted 12-30: L16 L17 L18 drawn, L1 to L15 half done or to mend: handoff/king-form.txt"
           ]
         },
         {
           "id": "king-shadow-page",
           "title": "king: page 3 dark: 30 ideas or more on one page: 5 stand, mended, 25 new",
-          "state": "ready",
+          "state": "running",
           "notes": [
             "answered 12-30, point by point: plans/form-king.txt round 3",
-            "g2 h2 eyes, h2 richer, l smaller or another monster, a2 his face, o twice",
+            "halted 12-30: DK_g3 22 done; h3 o2 o3 26 9 13 1 2 to mend: handoff/king-form.txt",
             "free to leave the player, most traceable to his face; l2, b2 \"horrible\""
           ]
         },
@@ -2746,6 +2746,254 @@
       "begun": "2026-12-23 01:40"
     },
     {
+      "id": "grad-face-rework",
+      "title": "eight facings for every body, nothing uneven mirrored any more",
+      "topic": "motion",
+      "state": "ready",
+      "at": "2026-12-30 03:45",
+      "after": [
+        "alien-form",
+        "dragon-form",
+        "fighter-form",
+        "zombie-form",
+        "spider-form",
+        "king-form",
+        "nightmare-form",
+        "forms-later",
+        "form-enhancements",
+        "weapon-remaster"
+      ],
+      "notes": [
+        "the user 12-30: once all morphs are done, right before perf-refactor; the human first",
+        "plans/face-rework.txt the whole text: rules, tables, sides, room, blows, art",
+        "compatible at every step: a body with fewer sides shows its nearest old one"
+      ],
+      "subs": [
+        {
+          "id": "face-player-look",
+          "title": "the human first: stand, walk and one sword blow drawn in all eight, on a page",
+          "state": "ready",
+          "notes": [
+            "a circle walked in 4 beside 8, at 1x and 8x, level 1 and 5; his answer decides the job",
+            "the rig turns by degrees; four new head grids; today's four sides stay px for px",
+            "also asked there: sword hand kept facing left or swapped; a flipped side beside a drawn"
+          ]
+        },
+        {
+          "id": "face-inventory",
+          "title": "every use of a facing and every body listed: even or uneven, how its sides get drawn",
+          "state": "ready",
+          "notes": [
+            "plans/face-rework.txt measured: counts to take again, new morphs added",
+            "per body: solid, rig or drawn by hand; unclear ones asked, a page of what is uneven"
+          ]
+        },
+        {
+          "id": "face-type",
+          "title": "code: one facing of eight as three bits: turn, opposite, mirror, nearest, side",
+          "state": "ready",
+          "notes": [
+            "plans/face-rework.txt A: no trig, no switch; old Dir is its side",
+            "walked whole; goldens byte for byte the same"
+          ]
+        },
+        {
+          "id": "face-tables-rules",
+          "title": "code: switches over a facing in rules and fights become comptime tables",
+          "state": "ready",
+          "notes": [
+            "plans/face-rework.txt B: spun, filled (diagonals from the four picked), said",
+            "about 140 of 261 switches; four sides only, goldens same, perf ab a folder",
+            "a lint counts what is left, only down"
+          ]
+        },
+        {
+          "id": "face-tables-view",
+          "title": "code: the same for view and art; compares with left become what they mean",
+          "state": "ready",
+          "notes": [
+            "281 compares: a flip, the way's x, or the bag's hand, which gets its own type",
+            "goldens same; the 17 switches with calls or blocks one by one"
+          ]
+        },
+        {
+          "id": "face-drawn",
+          "title": "code: each body says its drawn sides and if it is even; only then a side is flipped",
+          "state": "ready",
+          "notes": [
+            "plans/face-rework.txt C: three, five or eight; missing sides show the nearest old one",
+            "uneven and flipped does not compile; six Facing enums become one",
+            "marks lie beside their frame, so hands stop changing sides"
+          ]
+        },
+        {
+          "id": "face-store",
+          "title": "room for the new sides: body store past 134 MB, start time and memory measured",
+          "state": "ready",
+          "notes": [
+            "plans/face-rework.txt D: 46 MB today, 77 with five sides, 123 with eight",
+            "the sheet is full: the next two steps (from perf, the user 12-30) empty it",
+            "live spots: a bench of 16 mobs turning at once"
+          ]
+        },
+        {
+          "id": "body-store-own",
+          "title": "bodies with own pngs move into the store: vampire, new mobs, cyborg arms",
+          "state": "ready",
+          "notes": [
+            "step 2; 6.8 MB of tiles to 0.5, three pack tools become one; same pictures",
+            "pixel readers: vampire shadow bats eyes mist, arms punch grip pipe fork, posed.zig",
+            "from pirate-form 12-28; the store: plans/form-pirate.txt"
+          ]
+        },
+        {
+          "id": "body-store-sheet",
+          "title": "bodies drawn inside sheet.png move into the store: human, wolf, old mobs",
+          "state": "ready",
+          "notes": [
+            "step 3; about 40 files read strips, all through Strip.cell; sheet.png stays the source",
+            "some have painted normals (normals.png): these need their own runs"
+          ]
+        },
+        {
+          "id": "face-hits",
+          "title": "code: blows told from the body, the same few multiplies for all eight ways",
+          "state": "ready",
+          "notes": [
+            "plans/face-rework.txt E: the four old boxes to the px, a test over all weapons",
+            "a body strikes only the ways it is drawn in: what is seen is what hits",
+            "also swaths, dashes, throws, knock back, aim cones"
+          ]
+        },
+        {
+          "id": "face-steer",
+          "title": "steering: a diagonal look holds as two keys are let go; locks, roll, mobs turning",
+          "state": "idea",
+          "notes": [
+            "plans/face-rework.txt F: about 3 ticks, tried live at 0, 3, 5",
+            "a mob near a border does not flicker"
+          ]
+        },
+        {
+          "id": "face-player-moves",
+          "title": "the human: every move without a weapon in eight, five levels, in game",
+          "state": "idea",
+          "notes": [
+            "walk, run, roll, hurt, lift, carry, throw, cast, changes; the page's answer first",
+            "swim and other strips added until then too"
+          ]
+        },
+        {
+          "id": "face-player-weapons",
+          "title": "the human: all weapons in eight: arcs, blades, smears, hits, held between blows",
+          "state": "idea",
+          "notes": [
+            "249 blade specs in three sides today; the blade pack's rows end at 255: count first",
+            "weapon by weapon, a weapon moves over whole; hand as answered"
+          ]
+        },
+        {
+          "id": "face-wolf",
+          "title": "the wolf in eight: a solid that turns, body, weapons and effects",
+          "state": "idea",
+          "notes": [
+            "beast.py turns in steps of 5 degrees: the cheapest morph, so first"
+          ]
+        },
+        {
+          "id": "face-cyborg",
+          "title": "the cyborg in eight, all drawn: his machine arm stays on its own shoulder",
+          "state": "idea",
+          "notes": [
+            "uneven, the case he named; after body-store-own",
+            "try the arm as a layer of its own over an even body: only if it looks the same"
+          ]
+        },
+        {
+          "id": "face-vampire",
+          "title": "the vampire in eight: body, bats, cape, sword, mist",
+          "state": "idea",
+          "notes": [
+            "motion from the rig, coat and head drawn; after body-store-own"
+          ]
+        },
+        {
+          "id": "face-zombie",
+          "title": "the zombie in eight: body, ten weapons, what they tear and drag",
+          "state": "idea",
+          "notes": [
+            "several weapons are solids that turn; arm and irons are uneven"
+          ]
+        },
+        {
+          "id": "face-pirate",
+          "title": "the pirate in eight: five hats, their weapons, crew and ship calls",
+          "state": "idea",
+          "notes": [
+            "drawn by hand; most pictures a body, so the store first"
+          ]
+        },
+        {
+          "id": "face-dragon",
+          "title": "the dragon in eight: both coats, all weapons, glide and night",
+          "state": "idea",
+          "notes": [
+            "drawn by hand from keys a facing; long body: the slanted views are new drawings"
+          ]
+        },
+        {
+          "id": "face-alien",
+          "title": "the alien in eight: seven bodies and their weapons",
+          "state": "idea",
+          "notes": [
+            "his poses are told from the side and drawn new for front and back"
+          ]
+        },
+        {
+          "id": "face-new-forms",
+          "title": "fighter, spider, king and nightmare in eight, a subjob each once they exist",
+          "state": "idea",
+          "notes": [
+            "split when the job starts; what their drawings can turn by then decides the order"
+          ]
+        },
+        {
+          "id": "face-mobs-new",
+          "title": "the mobs with pngs of their own in eight: walks, blows, swaths, falls",
+          "state": "idea",
+          "notes": [
+            "21 pngs; their face is a free vector already; after body-store-own",
+            "split by route when it starts"
+          ]
+        },
+        {
+          "id": "face-mobs-old",
+          "title": "the old mobs from blender in eight: crab, collie, kite, tripod, banger and more",
+          "state": "idea",
+          "notes": [
+            "their models turn; painted normals need their own runs; after body-store-sheet"
+          ]
+        },
+        {
+          "id": "face-shots",
+          "title": "shots, throws and effects: leave the hand and fly slanted where they snap to four",
+          "state": "idea",
+          "notes": [
+            "many fly at free angles already: only those drawn in three sides"
+          ]
+        },
+        {
+          "id": "face-end",
+          "title": "the old four sides deleted, playbooks changed, whole game walked in circles, perf ab",
+          "state": "idea",
+          "notes": [
+            "plans/face-rework.txt H: lint at 0, numbers to kb/perf.txt",
+            "new bodies have all sides from their first page (form-round, art, 3d-pixel)"
+          ]
+        }
+      ]
+    },
+    {
       "id": "skill-tree-redo",
       "title": "skill tree wholly new: many distinct ideas first, then the pick built",
       "topic": "tree",
@@ -2814,7 +3062,8 @@
         "swim",
         "parked-mob-bodies",
         "death-screen",
-        "generic-features"
+        "generic-features",
+        "grad-face-rework"
       ],
       "notes": [
         "the user 12-28: no single fixes, the whole code; after morphs, card perks, full ui redo",
@@ -2887,25 +3136,6 @@
           "notes": [
             "plans/perf.txt B: shared before slow, so that each slow part has one place to be fixed",
             "one owner a file; the brief: levers, glossary, picked helpers, look and feel stay"
-          ]
-        },
-        {
-          "id": "body-store-own",
-          "title": "b: bodies with own pngs move into the store: vampire, new mobs, cyborg arms",
-          "state": "ready",
-          "notes": [
-            "step 2; 6.8 MB of tiles to 0.5, three pack tools become one; same pictures",
-            "pixel readers: vampire shadow bats eyes mist, arms punch grip pipe fork, posed.zig",
-            "from pirate-form 12-28; the store: plans/form-pirate.txt"
-          ]
-        },
-        {
-          "id": "body-store-sheet",
-          "title": "b: bodies drawn inside sheet.png move into the store: human, wolf, old mobs",
-          "state": "ready",
-          "notes": [
-            "step 3; about 40 files read strips, all through Strip.cell; sheet.png stays the source",
-            "some have painted normals (normals.png): these need their own runs"
           ]
         },
         {

@@ -2,7 +2,8 @@ plan perf: the full scan and refactor of the code (job perf-refactor), ordered b
 2026-12-28. Not a list of single fixes ("fixing something with vsync") but three rounds over the
 whole code base: a tag, b fix, c look again. It starts once the morphs, the card perks and the hud
 and ui redo are done, and after the weapon overhaul, blood, class rules, impacts, swim, the parked
-mobs, the death screen and generic features, so that nothing big is written behind its back.
+mobs, the death screen, generic features and the eight facings (face-rework.txt, right before it),
+so that nothing big is written behind its back.
 
 the user's order: "we introduced a lot of code with the new world and the new morphs, whereas much
 code can be x. obviously non-performant y. shares algorithms or logic that is already done by other
@@ -67,8 +68,8 @@ more, the session's own (perf-scan-data):
 - stutter: the worst frame and p99 count more than the median: first use of a sound, a body or a
   menu, uploads, a ring's change, a crowd entering, the land's edge while running fast.
 - leftovers of the last sessions: about 300 lines say stand in; old ways left beside new ones (three
-  packers beside the body store, the sheet's bodies: steps of round b, body-store-own and -sheet,
-  which also end the shortage of room on the sheet), code of looks that were not picked, dead decls.
+  packers beside the body store, the sheet's bodies: done before, in grad-face-rework, the user
+  2026-12-30), code of looks that were not picked, dead decls.
 - small known ones, from the old job code-health: the hint cold_ring no item can reach any more
   (Game.zig, ui/hint.zig, ui/text, view/ui/hud.zig); sheet cells 16,42 and 17,42, the old spark bolt
   (look first whether they are still free); floats left undefined and compared by value

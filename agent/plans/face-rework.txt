@@ -1,0 +1,139 @@
+plan face-rework: eight facings for every body, nothing uneven mirrored (job grad-face-rework),
+ordered by the user 2026-12-30. It starts once all morphs are done and ends before perf-refactor.
+
+his words: "id like this to be introduced once all morphs are done. exactly there. before the perf
+job ... with high compatibility in mind with your said strategy and ofc performance! and the first
+subjob should be the base player ... it should show the drawn walk, stand and maybe attack. and id
+like to have with this job the issue of horizontal mirroring solved as non symmetrical sprites have
+logical errors through this, so 5 wont suffice as new faces if e.g. the cyborg has two different
+arms." On the switches: "this is solvable through code much more elegent via comptime lookup tables
+comptime functions". For: players, morphs, mobs, weapons, attacks, projectiles where needed. Never
+the map or props.
+
+measured 2026-12-30 (counts by pattern, take them again at the start)
+- drawn today: down, up, right; left is right flipped. The human alone has a left of his own: all
+  350 left frames differ from the flipped right ones, by 40 px in the median.
+- walking has eight ways already (Player.stride), only the look and the blows snap to four
+  (Player.facing, Strip.facing). A mob's face is a free vector (Mobs.face), rounded where it is
+  drawn or strikes.
+- code: 261 switches over a facing outside the tests, 133 of them with one prong for left and right;
+  about 245 only pick a number, a spot or a box, 12 call something, 5 hold blocks. 281 compares with
+  .left (about 30 mean the left hand, not a facing), 319 lines with a flip.
+- the body store: 46.0 MB, its format ends at 134 MB (body_runs.Body.step, u26 times 2 bytes). All
+  bodies with five drawn: 77 MB; all eight: 123 MB, before the morphs still to come.
+- 249 blade specs of ten weapons, three facings each. 21 mob pngs of their own, the old mobs from
+  blender.
+
+the rules of the whole job
+- compatible at every step: a body says which sides it has drawn (three, five, eight); one with
+  fewer shows its nearest old side. Old and new bodies run side by side, the game ships any day.
+- what is seen is what hits: the rules take the facing the body can show. A body with four sides
+  walks, aims and strikes in four as today; the day its eight are drawn, its blows go eight ways
+  too. No slanted blow out of a body that looks to the side.
+- mirroring is a property of the art, not of the code: only a body that is even may be flipped, and
+  only the table of drawn sides may say so. Uneven and flipped does not compile.
+- code first with four sides and goldens byte for byte the same, then new art. A step never does
+  both.
+- fast: a facing is three bits, every table is built at comptime and read by index; no trig, no
+  branch on a facing in a hot loop; no gain is claimed without perf ab.
+
+A. THE FACING (engine, face-type)
+- enum(u3) clockwise on the screen from right: right, down_right, down, down_left, left, up_left,
+  up, up_right. So turning is adding, wrapping at 8; the opposite is plus 4; the mirror image is
+  4 minus it, wrapping: all without a table or a switch.
+- from a vector: the octant by signs and one compare of the smaller axis with the larger times
+  tan 22.5 in whole numbers, then a table of eight; no atan2. A face near a border does not
+  flicker: it leaves its side only a few degrees past it (mobs, pad).
+- today's Dir becomes the facing's side: a diagonal shows the side he had if it is one of its two,
+  else the horizontal one, as Player.facing does today; a mob's is its larger axis, as Strip.facing
+  does. So nothing changes on the screen before the first body has eight.
+- proven by a walk over all vectors of a small grid and all eight: turn, opposite, mirror, side.
+
+B. TABLES INSTEAD OF SWITCHES (face-tables-rules, face-tables-view)
+A facing is data. Three builders at comptime, each gives an array of eight:
+- spun: one spot told from the body (ahead, aside, up), put on the screen for all eight by the
+  land's one camera (depth is seen shorter: the code has 3/4, 0.6 and 0.8 today, pick by measuring).
+- filled: the four picked values stay px for px, the diagonals follow from them. Four values fit
+  exactly one curve a + b cos + c sin + d cos 2x; at 45 degrees the last part is 0, so with
+  a = (right + left + down + up) / 4 a diagonal is a +- (right - left) / (2 sqrt 2)
+  +- (down - up) / (2 sqrt 2). Works for numbers, spots and boxes; angles are unwrapped first. This
+  moves most switches by copying their four values, and a diagonal that looks wrong is pinned.
+- said: all eight written out, for what has no between (behind or before him, which picture). A
+  missing one does not compile.
+- a compare with .left becomes what it means: the drawn side's flip, the way's x, or the hand of
+  the bag, which gets a type of its own and never was a facing.
+- a lint line (style.zig) counts switches over a facing outside these files: only down, 0 at the
+  end.
+- the 17 with calls or blocks are looked at one by one.
+- order: system, player, entity, fight; then view and art. After each folder: goldens same, perf ab.
+
+C. DRAWN SIDES (face-drawn)
+- each sheet names its sides and whether it is even; from that a table of eight at comptime: the row
+  to show and whether to flip it.
+  three: right, down, up; left flipped; diagonals fall to the side. Today, only while the job runs.
+  five: right, down right, down, up right, up; three flipped. Even bodies only.
+  eight: every one drawn, no flip. Uneven bodies.
+- marks (hands, mouth, muzzle) lie beside their frame, so they flip with it; in a flipped frame the
+  right hand's mark is his left hand. With eight each mark is its own: the end of that fault.
+- between five and eight, by layers where a body has them: the even body flipped, the uneven part
+  (one arm) a layer drawn eight times. Only where it looks the same as eight drawn: near and far arm
+  change places when he turns.
+- light: the art is lit from the upper left, a flipped frame is lit from the right. The critic looks
+  at it on the player's page (flipped beside drawn): if it is seen at 1x, even bodies get eight too.
+- one packer rule for form_pack, mob pack, arm bands, vampire, pirate and strips: six kinds of
+  Facing enum with their own order (down up right, right down up) become the one of A.
+
+uneven so far, all flipped to the left today: the cyborg (one arm is a machine, change.zig facing),
+the pirate, the zombie's arm and irons, the player's levels (hood and coat) and every body with a
+weapon in one hand. face-inventory looks at each body and asks where it is not clear.
+
+D. ROOM (face-store)
+- step of the runs from 2 to 4 bytes: ends at 268 MB, about a byte lost a body.
+- first look at what repeats: same rows between facings, frames, levels; the packer already merges
+  whole pictures.
+- the whole image is read in at start (main.zig prefault_image): measure start time and memory at
+  46, 77 and 123 MB. Too slow: only the forms he owns are read in, never a fault in play.
+- live spots (sheet/Live.zig, 153): no more bodies on the screen than today, but a turning crowd
+  brings new pictures more often. Bench 16 mobs turning at once.
+- the sheet page is full: 20 free spots of 3 by 2 tiles (px free, 2026-12-30). The vampire, the new
+  mobs, the cyborg's arms (body-store-own) and the old mobs (body-store-sheet) lie there and must be
+  in the store before they get new sides. Both steps moved here from perf-refactor (the user
+  2026-12-30).
+- the human is in the store, but a frame of his is named by its tile on the sheet (player/pack.zig
+  frame_at) and its body is a u16: new sides need a name that is no tile, and the wider id.
+- the blade pack's rows end at 255 (blade_pack.zig PackPastTileRange): count before the new specs.
+
+E. BLOWS (face-hits)
+- an area is told from the body: from, to, half width, how high. The foe's box is turned into the
+  body's frame by the facing's row of a table, then compared: a few multiplies, the same code for
+  all eight. For the four old sides the boxes are today's to the px (a test over all weapons).
+- a slanted blow reaches as far as a straight one on the ground, seen shorter up and down.
+- the same for swath tables of mobs, dash ways, throws, knock back, blocks, aim cones.
+
+F. STEERING (face-steer)
+- the last diagonal holds for about 3 ticks when one of two keys is let go, else nobody ever stops
+  facing slanted. Tried live at 0, 3, 5.
+- locked facings (charged moves, held weapons, strafing) stay locked, now to one of eight.
+- roll and dash go where he looks when no key is held. Mobs turn by the border rule of A.
+
+G. ART, body by body (every route: playbooks/art.txt, 3d-pixel.txt; pages as always)
+- the human: his rig turns by degrees (export.py FACING_DEG), so bodies and hand marks of the
+  diagonals come from it; his heads are drawn grids, four new ones; the levels are dressed by
+  code (workfiles/art/player/levels). Weapon by weapon after stand, walk, run, roll, hurt, cast.
+- which hand: the rig swaps his hands facing left for chain, shears, maul, spear and glowy
+  (rig.py mirrored), for the others it does not. His call, asked on the first page.
+- the wolf is a solid that turns in steps of 5 degrees (beast.py): cheapest, first morph. The
+  vampire: motion from a rig, coat and head drawn. The zombie: several weapons are solids. Pirate,
+  dragon, alien, most mobs: diagonals drawn new. The later morphs: seen when they exist.
+- a body moves over whole: every move at every level, its weapons, effects and blows, in one step.
+  Never a walk in eight and a blow in four.
+- the picked four sides stay px for px (left too where it is even).
+
+H. THE END (face-end)
+- three sides, the side of a facing and old Dir are deleted, the lint stands at 0.
+- the playbooks (form-round, art, 3d-pixel) say: a new body has all its sides from its first page.
+- perf ab over every scene against the commit before the job; numbers to kb/perf.txt.
+- a critic round: every body walks a circle and strikes eight ways, day and night.
+
+if the first page fails: the user keeps four sides. Then B, C (mirroring) and the uneven bodies are
+still done, with four drawn sides instead of eight; the rest is dropped.
