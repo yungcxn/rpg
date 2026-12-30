@@ -1,5 +1,8 @@
 //! the overworld (baked by tool/overworld.zig): its tile grids and the lists of what stands on it
 
+// QUESTION: what is this solving that other world/map structs/files dont do?
+//   it looks to short to have real meaning - reconcile this
+
 const std = @import("std");
 const world_grid = @import("world/grid.zig");
 const air = @import("world/air.zig");

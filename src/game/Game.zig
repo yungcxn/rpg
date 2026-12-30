@@ -117,6 +117,8 @@ const Heard = @import("world/ambience/Heard.zig");
 const ambience_bed = @import("world/ambience/bed.zig");
 const player_look = @import("player/look.zig");
 
+// QUESTION: i saw hop in the player's code. why here again?
+
 const hop_height = 24;
 
 comptime {
@@ -142,6 +144,18 @@ skilltree: Skilltree = .{},
 cards: Binder = .{},
 worn: Worn = .{},
 progress: Progress = .{},
+
+// QUESTION: extremely huge problem here. you manage logics (entities, states etc)
+//   seperately! while you were required to manage entities in one place only,
+//   - and this data oriented paradigm shouldve been also applied to all other areas
+//   I see here so much stuff tht does not belong plainly here, but e.g. into the
+//   belonging items, handlers, morphs, weapons... this is horrible both code-
+//   and performance-wise, so I wont look into this file, you need to reconcile
+//   - I could give you one zero-cost pattern here: using comptime function lists
+//   or registries or variables, through such you can have register patterns
+//   and allow dependencies to define themselves how to handle logic - this is only
+//   one of many patterns you seem to have overlooked (dont squeeze that one I
+//   named now in every place, look into zig docs and find design patterns if needed)
 
 carry: Carry = .{},
 lamp: Lamp = .{},

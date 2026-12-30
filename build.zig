@@ -1,5 +1,8 @@
 //! the build: engine, sim and game modules, shaders, baked assets, tests and tool steps
 
+// QUESTION: this build file is huge. you can split it up into tool/
+//   and keep this here simple - I see a lot of repetition and bad code here aswell
+
 const std = @import("std");
 
 const shaders = @import("tool/shader.zig");

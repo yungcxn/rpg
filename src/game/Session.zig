@@ -1,5 +1,8 @@
 //! the running game a frame at a time: what the exe's loop calls (through the library in dev)
 
+// QUESTION: like `sim.zig` this looks off here... suggest alternative, cleaner
+//   alternatives to such a file
+
 const std = @import("std");
 const Mixer = @import("engine:audio/Mixer.zig");
 const Ctl = @import("engine:Ctl.zig");

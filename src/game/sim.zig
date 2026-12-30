@@ -2,6 +2,8 @@
 
 // what tests and tools reach, a block a folder in rank order (kb/design/code.txt layout)
 
+// QUESTION: is this used in src/game? must it be here? provide alternatives
+
 const std = @import("std");
 
 pub const base_sheet = @import("art/base/sheet.zig");

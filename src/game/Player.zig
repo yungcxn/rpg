@@ -1,6 +1,11 @@
 //! the player: mode, form, weapon, stamina and its per tick movement
 
+// QUESTION: the This-Declaration should be the first thing if it's available
+//   in a file (must not be tho) -- I did it here, you do it in the whole codebase
 const Player = @This();
+
+// QUESTION: The imports should be sorted by path, I did not fix it anywhere,
+//    you do it!
 
 const std = @import("std");
 const combat = @import("fight/combat.zig");
@@ -50,6 +55,10 @@ const player_form_cyborg = @import("player/form/cyborg.zig");
 const player_form_zombie = @import("player/form/zombie.zig");
 const player_form_dragon = @import("player/form/dragon.zig");
 
+// QUESTION: sometimes you use //, sometimes ///. I'd say forbid the use of ///
+//   globally! you could just quick-replace all /// with // unless they're not in-code
+//   as we dont need that, and you intermix them, and ///-forbidden could be a new rule
+
 /// swap: the pirate changes his hat, the werewolf his weapon (every other form in a tick)
 pub const Mode = enum { idle, walk, run, roll, attack, morph, swap };
 
@@ -80,6 +89,9 @@ const knock_stop = fixed.sub(0.05);
 const blade_rise_side = 6;
 const blade_rise_up = 8;
 
+// QUESTION: is this really data oriented? lay out the size. and check it
+//   with a test if you can abuse a packed layout. either segment those sub-ints
+//   into a packed struct, or you reorder and then sub-struct, etc
 pub const Input = struct {
     x: i2 = 0,
     y: i2 = 0,
@@ -92,6 +104,8 @@ pub const Input = struct {
     drops_load: bool = false,
     // charges a heavy that charges, or any scroll's heavy
     heavy_held: bool = false,
+    // QUESTION: the following 3 fields are unclear to me. explain them to me
+    //   I fear that those three do rather specific stuff, same for `circle_lit`
     wade: bool = false,
     tired: bool = false,
     riposte_ok: bool = false,
@@ -122,10 +136,17 @@ pub const Input = struct {
 
 // the body on the 16 x 32 sprite
 const body = [4]i32{ 3, 12, 10, 18 };
+
+// QUESTION: this looks to me like a jump-mechanic ingame - explain the fields here,
+//   maybe we need a rename here - you should also give datatype for the floats here,
+//   as it's unclear here what they really are, and `Hop` looks expensive
 const ledge_hop_ticks = 20;
 const hop_height = 10.0;
 const back_hop_height = 7.0;
 const Hop = struct { ticks: u8, from: i32, to: i32 };
+
+// QUESTION: followings struct is not clear to me, I fear this has too much responsibilities
+//   and is not clear, neither by name, nor by layout:
 
 /// levels: the skill tree's, set by the game, 0: not owned; charge: ticks the attack key charged;
 /// release_stage: a load let go, waiting to go off
@@ -146,8 +167,34 @@ pub const Arms = struct {
     deep: f32 = 0,
 };
 
+// QUESTION: why is such here? is there not someone who is responsible for control?
+//   1. Input could also be put there, as I don't know why you manage input here,
+//      as this should be a pure player entity struct (I mean Player by this)
+//   2. Input and Pressed look connected to me while you split them up, both in
+//      different structs WITH definitions inbetween - weird
+
 /// an attack key pressed while a move ran, and the move's tick then
 pub const Pressed = struct { press: combat.Press, tick: u32 };
+
+// QUESTION: When you explain fields like this, move the comments above the field!
+//   this is a generic rule you missed here - and I dont know where else
+//   I have another issue: This looks clustered, wrongly "responsibilized", and
+//   more like it belongs somewhere where you manage combat?  If these are player states
+//   needed by combat, then this could stay here, but we need to have proper alignment here!
+//   I want data orientedness and you just cluster such struct together - substruct with packed
+//   efficient alignments in them, what ofc also logically needs to be together - or you enable
+//   a pattern here, where Niche is constructed by fields in the respective weapons or morphs,
+//   so I could from elsewhere define a field I'd need to be injected here, and if tests hold,
+//   - which must be really accurate here then! - and I did not change some needed alignment
+//   through this - or detect it so I can adjust it where it breaks - in code and test -, then
+//   I could just add weapons and not touch the player by this - this is nice extensibility as
+//   code does not need to be added at 100 places, but less - but the responsibilities are the
+//   biggest problem I see here, it just looks clustered together - it's bad code debt
+//   --- Maybe we could also get rid of them - meaning those weapon specific fields, as we could
+//   make use of more generalized mechanics and share them across weapons - this can be even discsd
+//   and you could propose different ideas which may also change ingame mechanics, as it could be
+//   that you introduced mechanics which I don't even need - so changing them if their unnecessarily
+//   complex can be discussed without problems to solve this clusterfuck
 
 /// stuck: Dreck (Spec.stick); momentum: Well Chain; run_ticks: the run, the steered run or the
 /// charge walk so far; hops_back: Reach, only off a heavy body; after_hop: the move before
@@ -183,6 +230,8 @@ pub const Niche = struct {
     captain: fight_form_pirate_captain.Shows = .{},
 };
 
+// QUESTION: again, this is pirate-specific code - why is it here? This is bad code
+
 /// the black water the hat goes through closes where it lay once he has straightened up, a few
 /// ticks more when he was cut out of the bow
 pub const Pool = struct {
@@ -201,6 +250,9 @@ pub const Pool = struct {
     }
 };
 
+// QUESTION: This looks redundant with Input, change it and make it have a real
+//   distinct meaning and problem to solve
+
 pub const Events = struct {
     started: ?combat.Move = null,
     pressed: ?Pressed = null,
@@ -216,6 +268,11 @@ pub const Events = struct {
     morphed: bool = false,
 };
 
+// QUESTION: a generic problem with the "field signature" of the player struct:
+//   why is it so scattered - thus long? you neither think about layout here,
+//   nor about readability - close fields solving a distinct problem here could be
+//   structs, they could be even anonymous structs if their type is not required
+
 // positions, steps and heights in subpixels (engine/fixed.zig)
 pos: @Vector(2, i32),
 prev_pos: @Vector(2, i32),
@@ -226,13 +283,30 @@ roll_vel: @Vector(2, i32) = .{ 0, 0 },
 // how far the body went last tick; a sprint or roll attack enters its wind up at that speed
 last_step: i32 = 0,
 entry_step: i32 = 0,
+// QUESTION: is this really used for any knock and not (external) "force"?
+//   if a ext_force vector is really not needed, this name here is okay, else replace
 knock: @Vector(2, i32) = .{ 0, 0 },
+// QUESTION: this is something for the camera, why is it here?
 camera_lag: CameraLag = .{},
+// QUESTION: No need for Opt here, this may grow the field signature - just create a
+//   pub const NullHop (find a better name) which is all 0 or max-int and assign here -
+//   this is a general rule to be established: If a struct's (here: Player) layout
+//   is important wrt size, and a field of it (here: ledge_hop) is optional, while
+//   the optional' child (here: Hop) has a trivial "None Value", define it there and
+//   use that one - we could say it could be Hop.none, and .none is a generic rule
+//   or you find something better
+//   I won't repeat this point for the other fields meant by this, e.g. the first
+//   I see would be grip, but you go through the full code base - but remember,
+//   to outweigh and only use that rule where performance is important
 ledge_hop: ?Hop = null,
 // held by a mob (player/Grip.zig, a hook): no input acts
 grip: ?Held = null,
 form: fight_form.Id = .human,
+
+// QUESTION: either keep u3 if you pack it in a well-layouted struct or use generic ints
 level: u3 = 1,
+// QUESTION: those following fields (up to exclusively morph_to): solve specific problems
+//   which is bad responsibility
 scariness: u3 = 0,
 // the vampire's body level, 1 the first (0: no tree told yet, drawn as the first)
 coat: u3 = 0,
@@ -246,7 +320,10 @@ trail_len: u8 = 0,
 weapon: combat.Weapon = .hedgecutter,
 arms: Arms = .{},
 sets: weapon_set.Held = .{},
+// QUESTION: this is weird. hats are just graphics, the weapon items will be collectible
+//   but are currently not, so this should not have any purpose
 hats: fight_form_pirate.Held = .{},
+// QUESTION: as only one morph state is held, why not a tagged union here?
 beast: Beast = .{},
 alien: Alien = .{},
 zombie: Zombie = .{},
@@ -254,6 +331,7 @@ dragon: Dragon = .{},
 // the swap key once more during a swap: the next begins as it ends
 swap_again: bool = false,
 pool: Pool = .{},
+// QUESTION: blood is a buff/debuff stack for the player - why extra logic here?!
 // the vampire's blood stacks, none in any other form
 blood: Blood = .{},
 move: combat.Move = .light1,
@@ -262,6 +340,7 @@ buffer_age: u8 = 0,
 // alive as the running move's blade came out, or pressed since: it waits for the move's chain,
 // never ages
 buffer_waits: bool = false,
+// QUESTION: the following three look redundant aswell...
 // the last key of a blow taken: heard as he has his body back
 knocked_press: combat.Press = .none,
 hold: bool = false,
@@ -277,6 +356,8 @@ rolling: combat.Roll = .{
     .speed = player_pace.roll_speed,
     .stamina = 0,
 },
+// QUESTION: the rest also has some weirdness here. edge seems like solving a too
+//   specific problem here to be a full field
 niche: Niche = .{},
 // the Hedgecutter's, how far it is whetted
 edge: Edge = .{},
@@ -291,6 +372,11 @@ events: Events = .{},
 pub fn init(pos: @Vector(2, i32)) Player {
     return .{ .pos = pos, .prev_pos = pos };
 }
+
+// QUESTION: this is a definition, and belongs to the top where the others are
+//   unless it is single purpose ofc - I dont know that here
+//   Another issue: This struct looks off aswell as it's not clear which problem
+//   it solves and if its really distinct from Event and Input
 
 /// the height in subpixels a mob holds the body at, whether it shows the blow's flash
 pub const Held = struct {
