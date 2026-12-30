@@ -758,3 +758,34 @@ from round one a to h, 3 dark new a to j; the letters in sets: plans/form-king.t
   majority of ideas should anyhow (not required to be directly) be tracable to the player face,
   e.g. through eye alignment or more" (the limits named: the player seen at level 3, no skeletons,
   no giants)
+
+the king's bodies, third page (2026-12-30, page 2026-12-30-king-light-3; chapters 4 to 7 the dark
+king; the letters in sets: workfiles/art/king/page3.py):
+2026-12-30 rule the dark king is not the base sprite: "i want the dark kings adjusted: you often use
+  the base sprite. but the base sprite shouldnt be used for the dark king. i want some variance
+  there. one good exampel: 4B uses a good variant of the player sprite or the dark side of 4h. it
+  makes sense maybe for 3-5 cases, but the rest is boring without that" (4B the king of shadow, 4H
+  the bargain, two in one; no king picked yet)
+2026-12-30 no the dark kings' new faces: "what you did here is horrible... revert. i want page 2
+  back. i want to choose from there"; then "nah you deleted your new ones, i meant the adjusted
+  faces were bad" (26 sets redrawn at once with strangers under the crowns; the third page is up
+  again with the faces it had)
+2026-12-30 yes light, chosen: "i choose 1A, 1B, 1E, 1F, 1I, 2B, 2C, 2G, 3A, 3B, 3D, 3E, 3F, 3H, 3K,
+  3G, 5G (thats on the dark side, but its a light king for me, remove the passing by person, could
+  you suggest two alternative more exaggerated lights here? beside the one you have, add that
+  aswell"
+2026-12-30 mixed dark, chosen: "4A, then -- for 4C,4E the player sprite and coloring of 4B -- then
+  4F but the bad side of it fully, not half half, as is as i love the bad side, with some additional
+  mysterious shadow at the ground"
+2026-12-30 mixed he wears who he was (5A): "a rework for 5A, more horrific and with blood and a
+  bloody dark crown and a dark skin for the player not the blue outline thats not horrific"
+2026-12-30 mixed 7A C D E F G H I, the concepts yes, the looks no: "way more horrifying and scary
+  with player sprite recolorings, not just heads that are not playerlike, and not just a light
+  recolor ... (i love their concepts but they dont look scaring, so not just microadjustments but a
+  fully new version for them based on their concepts)"
+2026-12-30 no 4B as a king of its own: "No, only the player look my be reused, not whats around it
+  including the ghost behind him"
+2026-12-30 rule the next page: "i just want to have 2 instead of 7 pages. on #1 all of light i
+  choose now and on #2 all of dark"; "all i said will be in the next page at once. 2 subpages one
+  light one dark with ALL"; the crowns of 4C and 4E: "you have an agent analyze if the crowns fit
+  and if their still distinct from others"

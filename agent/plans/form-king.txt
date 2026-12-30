@@ -123,5 +123,45 @@ research, before any drawing ("far beyond what was done in those 2 rounds before
   idea has. The page shows a short, plain version of that beside the pictures.
 - then flat shapes of all of one king side by side at level 1 2 3: alike goes back, then colour.
 
+bodies, round 4 (12-30): out. 26 dark kings of the third page got other faces and men under the
+crown; his word: "horrible... revert", then "i meant the adjusted faces were bad": the new kings of
+the third page stay, with the faces they had (taste/forms.txt). The set files are as committed; the
+round's drawings lie in scratch/king/r4/dropped, never to be taken up again unasked.
+
+bodies, round 5 (12-30): he has chosen; his words: taste/forms.txt. All of it is drawn and up as
+page 2026-12-30-king-chosen, one page of two chapters (page5.py: order and set names); the brief
+of the nine, what frightens in each: scratch/king/brief5.txt; the men under the crowns: man5.py.
+- learned: the player's own px in another palette per king (man5.py, lined up first) is the recolour
+  he means; thin fingers over a 12 px face are a zebra, one big hand reads; eyes on threads, round
+  ringed eyes, black copies without a crown, crown pieces near a head: goofy (snail, ghosts, duck).
+- the critic on the crowns: 4C and 4E fit; 7A had the crown of 7H, it has narrow spikes now; 4E
+  goes over his eyes at every level now (it did at 3 only).
+Not named is out: the other sets leave the page, their files stay. Letters are the third page's.
+- 1 light, 19 panes. As they are, px for px: 1A L2, 1B b2, 1E L6, 1F a, 1I DK_s, 2B c, 2C L8, 2G f3,
+  3A d2, 3B L5, 3D DK_q, 3E L16, 3F e2, 3G L11, 3H DK_r, 3K DK_t.
+  5G DK_7, the window that is not there, is a light king now, three panes: his light as it is, only
+  the passing person of level 3 out (level 3 needs a new top of its own then, its text too); two
+  alternatives with more exaggerated light, each another idea of light, not the same one brighter.
+- 2 dark, 13 panes:
+  4A DK_g3 the eclipse: as it is.
+  4C DK_l3 the standing shadow, small; 4E DK_a3 the blind crown: the man becomes the player look of
+    4B (DK_h3): its black smoke man in cold blue, his face and colours. Nothing of what is around
+    4B comes along, not the ghost behind him; 4B itself is out. What 4C and 4E have around them
+    stays (the shadow in its collar, the train).
+  4F DK_o the bargain: its bad side as the whole man, that side as it is (black, the pink eye, the
+    black glass crown), no half and half; new: a mysterious shadow on the ground. Not 4G DK_o2 or 4H
+    DK_o3, which he passed over.
+  5A DK_26 he wears who he was: reworked, more horrific: blood, a bloody dark crown, dark skin on
+    the man. Out: the blue of his face and outline, "not horrific".
+  7A DK_6 the crown is on somebody taller, 7C DK_18 the hands under his feet, 7D DK_20 the eyes
+    that stay, 7E DK_11 the spotless one, 7F DK_8 the gap, 7G DK_21 the hand on his shoulder,
+    7H DK_4 played backwards, 7I DK_23 the king they beheaded: the concept (LINE and LEVELS in
+    the set file) stays, the picture is fully new and way more horrifying. No small changes on the
+    old px. 7B is not named: out.
+- the man under the dark crowns (from his words here and round 4): the player's sprite, strongly
+  recoloured (skin, hair, eyes, cloth). Not a stranger's head, that was round 4's fault; not the
+  plain sprite; not a light recolour either.
+- base_use.py measures how much of the player's own hair and face px a set still shows.
+
 order: playbooks/form-round.txt; both bodies are picked before a weapon is drawn, the dark one as a
 page of its own; then the ? of the list, then the weapons whole, a b c each.

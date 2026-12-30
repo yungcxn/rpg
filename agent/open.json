@@ -1808,6 +1808,17 @@
       "begun": "2026-12-28 00:20",
       "subs": [
         {
+          "id": "king-chosen-page",
+          "title": "king: one page of two chapters: 19 light panes, 13 dark, all he chose at once",
+          "state": "review",
+          "notes": [
+            "1 light a to s (q r s one king, three lights), 2 dark a to m; panes name the old letter",
+            "order and set names: workfiles/art/king/page5.py; rebuilt by sheet and spec in minutes",
+            "his answer: every point read back first, then king-plan"
+          ],
+          "page": "2026-12-30-king-chosen"
+        },
+        {
           "id": "king-plan",
           "title": "king: the open places of his list filled, the taken list, both kings in one page of text",
           "state": "ready",
@@ -1827,25 +1838,13 @@
         },
         {
           "id": "king-body-page",
-          "title": "king: page 3 light: 30 ideas or more: 13 stand, f and h redone, 17 new",
-          "state": "review",
+          "title": "king: he chooses both bodies from the third page: 31 light, 36 dark",
+          "state": "done",
           "notes": [
-            "answered 12-30, point by point: plans/form-king.txt round 3",
-            "f is set_f3 (done 12-30); a b2 c d2 e2 g, DK_q r s t v px for px; h new, effects kept",
-            "page up 12-30: 31 kings, chapters 1 to 3, weak: 2C, 2F; then moves, weapons"
-          ],
-          "page": "2026-12-30-king-light-3"
-        },
-        {
-          "id": "king-shadow-page",
-          "title": "king: page 3 dark: 30 ideas or more on one page: 5 stand, mended, 25 new",
-          "state": "review",
-          "notes": [
-            "up 12-30: 36 dark kings, chapters 4 to 7 of the light page, one critic, one fix round",
-            "weak: 6D the bell, 5A the empty boy, 6B from behind; picks 4D 4H 5C 5H 7B",
-            "free to leave the player, most traceable to his face; l2, b2 \"horrible\""
-          ],
-          "page": "2026-12-30-king-light-3"
+            "the user 12-30: the adjusted faces were bad, the new kings stay; faces as before",
+            "chapters 1 to 3 light, 4 to 7 dark; letters in sets: workfiles/art/king/page3.py",
+            "nothing drawn before he chose; then one set first, shown: plans/form-king.txt round 4"
+          ]
         },
         {
           "id": "king-moves",
