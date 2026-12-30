@@ -2,7 +2,7 @@
 from parts2_a import *
 import set_DK_a as first, set_DK_a2 as old
 NAME = 'the blind crown'
-LINE = 'An iron crown, too heavy for him: again and again it sinks over his eyes, and then its stone lights up. Behind him lies a long smooth train of shadow.'
+LINE = 'An iron crown, too heavy for him: again and again it sinks over his eyes, and then its stone lights up. Behind him lies a long train of shadow.'
 LEVELS = ('A low crown of black iron sits deep on his brow, a small pool of shadow lies at his feet.',
     'The iron grows tall and bends inward, the shadow is a train that follows him.',
     'The iron closes like a claw round a great dark red stone; its light falls on his shoulders and runs down the long shadow.')

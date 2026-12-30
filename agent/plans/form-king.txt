@@ -60,8 +60,9 @@ a file, kingkit.py draws, page.py the page; readings of his words: scratch/resea
 
 bodies, round 3: his answer of 2026-12-30 to the second page (his words: taste/forms.txt). Round 2's
 brief and measure: scratch/king/brief2.txt; its page now: scratch/king/page-2/index.html
-- two pages, one a king, 30 different ideas or more on each; the dark one joins the two old dark
-  chapters. The page tool letters 26 sets a chapter at most: chapters of ten, he answers "2c".
+- 30 different ideas or more a king; the dark ones go onto the open light page as chapters 4 on (the
+  user 12-30: "append to the open page"); the dark one joins the two old dark chapters. The page
+  tool letters 26 sets a chapter at most: chapters of ten, he answers "2c".
 - light, 13 stand, 17 new or more:
   as they are, px for px: a, b2, c, d2, e2, g.
   f banner king: the cape larger at every level, wider and longer, still the square flag.

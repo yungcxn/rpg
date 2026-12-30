@@ -4,7 +4,7 @@ NAME = 'the frightened cape'
 LINE = 'His own cape is afraid of him.'
 LEVELS = ('It pulls away from him with its whole hem. He looks at it, and it drops flat and lies still.',
           'It has dug its fingers into the ground and is tearing itself off his shoulders: only a few threads hold.',
-          'It has torn loose and stands there on its own, empty and shaking, at the end of the leash in his hand.')
+          'It has torn itself off him and stands there empty, leaning away with all its weight, its corners dug into the ground: he has it on a leash. He looks at it, and it ducks.')
 CROWN = {1: '''
 Wy...........W
 .Wy..Wy......y
@@ -65,43 +65,40 @@ def strain(fr, t, lv, d):                             # levels 1 and 2: straight
             m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 3 * f); th |= {(round(x), round(y)): 'ro'[i % 2] for x, y in (curve(p, m, q)(k / 24) for k in range(25))}
     return px, th
 COWER = """
-.oo.......ooo........
-orrr.....orrrroo.....
-orrro...orrkkkkror...
-.orrr...orkkkkkkrrw..
-..orrr..orkkkkkkwrrw.
-...orrr.osskkkoowrrww
-...orrrroossoowwrrwww
-....owrrrrwwwwrrrrwww
-.....wwrrrwrrrrrwwrww
-......wrrrrwrrrrwrrww
-......orrrrwrrrwwrww.
-......orrrrwrrrwrrww.
-.....orrrrwwrrrwrrww.
-.....orrrrwrrrwwrrww.
-....orrrrwwrrrwrrwww.
-....orrrwwrrrrwrrwww.
-...orrrrwrrrrwwrrwww.
-...orrrwwrrrwwrrwwwww
-..oorrrwoorrwwoorrwww
-..ooo.wwoo.www.oo.wwo
-.oo....o....wo....wo."""
-def stander(fr, t, lv, d):                            # level 3: the cape on its own feet, nobody in it: it shrinks away from him, shoulders up, one corner raised before it
-    walk = fr.act == 'walk'; ox, oy = {'down': (9 + walk, 3), 'right': (9 + walk, 3), 'up': (9, 10)}[d]
-    if walk: lean, duck, w = -1.2 - 2 * yank(fr, t), .07 + .07 * yank(fr, t), yank(fr, t)
-    else: lean, duck, w = keyed(t, [(0, 0), (4, .6), (8, 0), (9, 1.2), (11, 1.2), (13, 0), (18, 0), (22, 0)]), keyed(t, [(0, 0), (8, 0), (9, -.13), (11, -.1), (12, .22), (13, .58), (14, .82), (18, .82), (20, .6), (22, .15), (23, 0)]), 0
-    sh = t % 2 if not walk and 9 <= t <= 11 else shake(fr, t); g_ = COWER.split(); n = len(g_); o = {}; h = 1 - duck
-    wave_ = lambda x: (1.2 * math.sin(x * .55 + 1.7) if duck > .5 else 0)
-    keep = 3 if duck > .3 else 0
-    for Y in range(round((n - 1) * h) + 1):           # squashed from above, its fingers stay where they grip
-        r = min(n - 1, round((n - 1) - ((n - 1) * h - Y) / h)) if h != 1 else Y
-        up = (round((n - 1) * h) - Y) / (n - 1)
+............ooo......
+..........oorrroo....
+.........orrrrrrroo..
+.........orrwwrrrrrw.
+.........orrkkwwrrrrw
+..........orrkkkwwrw.
+..........oorrkkkkww.
+.........orrrrrwwwww.
+........ssoorrrrww...
+........orrsssoorw...
+.......orrwrrrrssw...
+.......orrwrrrwrrrw..
+......orrwwrrrwrrrw..
+.....orrrwrrrrwwrrrw.
+.....orrwwrrrrrwrrrw.
+....orrrw.orrwrwwrrw.
+...orrrww.orrwrrwrrw.
+..orrrww.orrrwrrwwrrw
+..orrww..orrwwrrrwrrw
+.orrrw...orrwrrrrwrrw
+.orrww..orrrwrrrrwwrw
+orrow..oorrw.orrrw.ow
+o.r.w..o.rw..o.rw..ow"""
+def stander(fr, t, lv, d):                            # level 3: the cape alone, nobody in it: it leans away from him with its whole weight, two corners dug into the ground before it, the leash round its neck
+    walk = fr.act == 'walk'; ox, oy = {'down': (10, 3), 'right': (10, 3), 'up': (10, 9)}[d]
+    if walk: lean, duck = -1.1 - 1.3 * yank(fr, t), .06 + .06 * yank(fr, t)
+    else: lean, duck = keyed(t, [(0, 0), (5, 1), (8, 0), (9, 1), (11, 1), (13, 0), (22, 0)]), keyed(t, [(0, 0), (9, 0), (11, .08), (13, .42), (18, .46), (20, .4), (23, 0)])
+    sh = (t % 2 if not walk and 9 <= t <= 11 else shake(fr, t)) if lean < .6 else -shake(fr, t); g_ = COWER.split(); n = len(g_); o = {}; h = 1 - duck; top = round((n - 1) * h)
+    for Y in range(top + 1):                          # he looks: it ducks, its corners stay where they grip
+        r = min(n - 1, max(0, round((n - 1) - (top - Y) / h))); up = (top - Y) / (n - 1)
         for x, c in enumerate(g_[r]):
-            if c == '.': continue
-            X = x + round(lean * up * 1.0) + (sh if up > .3 else 0) - (round((x - 12) * -.12 * duck)); y_ = Y - round((n - 1) * h) + (round(wave_(x)) if up > .05 else 0)
-            o[X + ox, y_ + oy] = c
-    neck = (ox + 10 + round(lean * .8 * h) + sh * (h > .5), oy - round((n - 6) * h)); hand = {'down': (8, -8 + fr.bob), 'right': (4, -7 + fr.bob), 'up': (8, -8 + fr.bob)}[d]
-    m = ((hand[0] + neck[0]) / 2, (hand[1] + neck[1]) / 2 + (6 * duck if not walk else .8 * (1 - w)))
+            if c != '.': o[x + round(lean * up) + (sh if up > .3 else 0) + ox, Y - top + oy] = c
+    neck = (ox + 8 + round(lean * .6 * h) + sh, oy - round((n - 1 - 8) * h)); hand = {'down': (8, -8 + fr.bob), 'right': (4, -7 + fr.bob), 'up': (8, -8 + fr.bob)}[d]
+    m = ((hand[0] + neck[0]) / 2, (hand[1] + neck[1]) / 2 + 7 * duck * (not walk))
     return o, hand, neck, m
 def rope(p, m, q):                                    # the leash: one px of gold, dark below it
     o = {}; f = curve(p, m, q)
@@ -168,6 +165,7 @@ def dress(fr, level, t):
         else: ls = [lg, A(-1), hold, ct, pd, rp, px]
         tip = {'down': [(9, 3), (27, 3), (18, 3)], 'right': [(-10, 3), (-28, 3), (-19, 4)], 'up': [(9, 10), (27, 10), (18, 11)]}[d]
     body = stack(*ls)
+    if d == 'up': body.update({(x, y): 'k' for x in range(-4, 4) for y in range(-13 + b, -9 + b) if (x, y) not in body or lv > 1})
     if fr.dir == 'up' and hf.dir == 'up': body.update(rim(hd))
     else: body.update(hd)
     body.update(crown(CROWN[lv], fr, t, x0=-7 - (lv == 3), dx={'right': -1, 'left': 1}.get(hf.dir, 0), over='yb', at0=14, wide=4))

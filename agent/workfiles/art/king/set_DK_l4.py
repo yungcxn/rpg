@@ -151,4 +151,9 @@ def dress(fr, level, t):
             u = round(wave(t, 2)) if walk else 0; back = {(x + (u if y < -5 else 0), y - (y < -9 and t % 6 in (0, 1, 2) and walk)): c for (x, y), c in back.items()}; back = put(edge({p: 'k' for p in back}) if u or walk else back, limb([(-10 + u, -15), (-15 + u, -8), (-10, -1)]), move(head(fr, 'down', 3, t, blink), hx, hy + bl), limb([(12 + u, -11), (16 + u, -5), (9, -6)]))
             front = move(put(hand(3, -11, 1, g), hand(5, -8, -1, 0)), 0, b); ground = pool(15, 4, t, 0, 0)
     X = ([(-14, -16, 0), (-16, -11, 12)] if level == 3 else []) if not side else ([(-22, -15, 0), (-25, -9, 12)] if level == 3 else []); back = put(sparks(t, X, 10, 8, 2, SMOKE), back)
+    if d == 'up' and level > 1:                                  # seen from behind its bent back lies over him, and its head is turned away too
+        hd = head(fr, 'up', level, t); up_ = {p: c for p, c in back.items()}
+        if level == 2: q = put(edge(dict.fromkeys(cut, 'k'), 'p', 'k'), move(hd, hx, hy + bl)); front = move(q, -2, 2)
+        else: B = poly([(-2, -9), (0, -13), (5, -16), (11, -14), (15, -7), (16, 2), (-3, 2)]); front = put(edge(dict.fromkeys({(x + u, y - (y < -9 and t % 6 in (0, 1, 2) and walk)) for x, y in B}, 'k')), {(8 + u - (y < -9), y): 'p' if y % 3 else 'n' for y in range(-7, 0)}, limb([(1 + u, -10), (-6, -9), (-9, -5)], 3, 2.2), limb([(12 + u, -9), (16 + u, -4), (11, 1)]), move(hd, hx - 1, hy + bl + 2))
+        back = {}
     return closed(Look(body, back, front, {}, ground))

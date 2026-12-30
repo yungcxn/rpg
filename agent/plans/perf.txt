@@ -22,6 +22,14 @@ the user before a round starts, and run them in waves, so that a wrong brief cos
 
 A. ROUND a, THE SCAN: every finding is a FIXME in the code, nothing is fixed yet
 
+A0 the user's own comments first, before any subjob starts (his note of 2026-12-30)
+- on the branch perf-refactor (commit e0701ad5, "Review questions as code comments") he left
+  <QUESTION:> comments in the code. It is a scratch branch: never used, never worked on, only read.
+- they are important. They stand at a few places but hold for the whole code: a start for the debt
+  of the code in one place, "maybe 0.1%" of what there is.
+- write every one of them down here with its place, work them into the subjobs, then let the user
+  delete the branch.
+
 A1 before the first agent (perf-scan-prep, the session alone, quiet machine)
 - the numbers to beat: perf.zig on every scene in test/perf, fast and debug: p50, p99, worst frame,
   page faults, gpu a pass, worst audio block. A scene for each morph, weapon and part of the land
@@ -62,6 +70,9 @@ z, complexity that can be talked about (perf-scan-complex): rules, states and sp
   mechanic may hang on it that the user wants or does not need. The tag says what the player sees of
   it, what it costs in lines and time, what falls away if it goes, and the simpler rule in its
   place.
+  The user 2026-12-30: "this is extremely important since the games code base is way too complex for
+  such an easy to understand game - especially since not much content is in."
+
 more, the session's own (perf-scan-data):
 - data by its loops: hot and cold fields apart, struct of arrays where many live, smallest ints,
   indices not pointers, a dense live prefix. Sizes of Game, Player, Mobs, Shots before and after.

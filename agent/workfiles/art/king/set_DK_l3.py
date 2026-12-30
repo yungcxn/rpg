@@ -2,7 +2,7 @@
 from parts3_DK_l3 import *
 import set_l
 NAME = 'the standing shadow, small'
-LINE = 'A grey king, and behind him his own shadow has got up. The gold goes out of his crown and into the crown of the shadow.'
+LINE = 'A young king, and behind him his own shadow has got up. The gold goes out of his crown and into the crown of the shadow.'
 LEVELS = ('His shadow lies on the grass, crowned like him, and moves a hand when he does not.', 'It has risen half out of the ground, opens its eyes and holds him by the shoulder.',
     'It stands behind him in a great black collar and wears the gold of his crown. When he rests, it lays its hand on him.')
 CROWN = '''
@@ -55,20 +55,22 @@ knknknk
 ...k...'''
 def grip(x, y): return rows(x, y - 3, HAND)                        # its hand over his shoulder: long fingers on the pale cape
 SKIN = dict(o='y', w='b', u='b'); HAIR = dict(u='b', w='n')
-def man(fr, level, t):                                           # his own face and hair without colour, a plain grey cape
-    d, b = fr.dir, fr.bob; hd = {p: (SKIN if fr.part[p] == 'face' else HAIR).get(c, c) for p, c in headpx(fr).items()}
+RED = str.maketrans('ybn', 'orw')
+def man(fr, level, t):                                           # his own face and hair, a warm cape: the one living thing in the picture
+    d, b = fr.dir, fr.bob; hd = headpx(fr); warm = lambda px: {p: c.translate(RED) for p, c in px.items()}
     sw = swing(fr, t, 1.5, .6, .4)
     feet = {p: {'r': 'n', 'u': 'b', 'w': 'n', 'o': 'b'}.get(c, c) for p, c in fr.px.items() if p[1] > -4}
     if d == 'right': C = cloth(span([(-11, -5, 3), (-7, -6, 3), (0, -9, 3)], b, sw), [(0, 0, 'b'), (.14, .1, 'y'), (.26, .18, 'b'), (.5, .4, 'n'), (.62, .52, 'b'), (.8, .74, 'n'), (.92, .84, 'k')], 1.2, [(1, 1, 'yyybbn')])
     else: C = cloth(span([(-11 - (d == 'up'), -5, 4), (-8, -7, 6), (0, -9, 8)], b, sw), [(0, 0, 'b'), (.1, .06, 'y'), (.2, .14, 'b'), (.32, .28, 'n'), (.4, .36, 'b'), (.58, .62, 'n'), (.66, .7, 'b'), (.84, .86, 'n')], 2.4, [(1, 1, 'yyyyybbbbn')])
+    C = warm(C)
     if d == 'down':                                              # open in front over a black coat
         for x, y in list(C):
             w = 1.2 + 2.2 * max(0, (y + 9) / 9); m = -.5 + sw((y + 10) / 10)
-            if y > -10 + b and abs(x - m) <= w: C[x, y] = 'k' if abs(x - m) <= w - 1 else 'y' if x < m else 'n'
+            if y > -10 + b and abs(x - m) <= w: C[x, y] = 'k' if abs(x - m) <= w - 1 else 'o' if x < m else 'w'
         C.update({(-1, y + b): 'y' for y in (-8, -6)})
     if level > 1: C = climb(C, (0, -2, -3)[level - 1], t)
-    neck = {p: 'n' for p, c in fr.px.items() if c == 'r' and fr.head[3] < p[1] <= -10 + b}
-    cr = set_l.crown(fr, 1); cr = swap(cr, 'Wsouri', ('Wsouww', 'oouwkk', 'Wybnkk')[level - 1])      # the crown of DK_l, its gold going
+    neck = {p: 'w' for p, c in fr.px.items() if c == 'r' and fr.head[3] < p[1] <= -10 + b}
+    cr = set_l.crown(fr, 1); cr = swap(cr, 'Wsouri', ('Wsouww', 'oouwkk', 'WWybnn')[level - 1])      # the crown of DK_l, its gold going
     if level == 1: cr.update({q: 'W' for q in glint(cr, t, 'so', .3, 2)})
     return put(feet, ink4(C), neck, hd), cr
 SHADE = '''
@@ -137,9 +139,10 @@ def dress(fr, level, t):
         else:
             g = put(ink4(cloth(span([(-18, -8, 7), (-12, -9, 8), (0, -10, 9)], 0, sw), f, 1.5)), g); g = put(g, arm([(-9, -17), (-11, -11), (-10, -5)], 'bnn', .5))
             rest, on = [(8, -17), (10, -11), (9, -5)], [(8, -17), (11, -12), (7, -10)]
-        back = move(g, lag, b); 
+        back = move(g, lag, b - 3)
         if lift < .5: back = put(back, move(arm(mix(rest, on, lift), 'bnn' if d == 'right' else 'nnn', .5, -1), lag, b))
         else: back = put(back, move(ink4(stroke(mix(rest, on, lift), 3.4, 2.4, 'bnn')), 0, 0)); front = grip(round(3 + 2 * (1 - lift)), -9) if d != 'right' else grip(round(-7 - 2 * (1 - lift)), -9)
         ground = pool(14, 4, t, 0 if d != 'right' else -5, 0)
-    front = put(light(level, t, d, walk, back), front)
+    if d == 'up' and level > 1: front = move(put(back, front) if level == 2 else back, 3 if level == 2 else 7, 2); back = {}      # seen from behind it stands between us and him: he peeps out at its left
+    front = put(light(level, t, d, walk, back or front), front)
     return closed(Look(body, back, front, {}, ground))

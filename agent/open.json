@@ -1832,19 +1832,20 @@
           "notes": [
             "answered 12-30, point by point: plans/form-king.txt round 3",
             "f is set_f3 (done 12-30); a b2 c d2 e2 g, DK_q r s t v px for px; h new, effects kept",
-            "page up 12-30: 31 kings, weak: 2C and 2F; if a king is picked: moves, then weapons"
+            "page up 12-30: 31 kings, chapters 1 to 3, weak: 2C, 2F; then moves, weapons"
           ],
           "page": "2026-12-30-king-light-3"
         },
         {
           "id": "king-shadow-page",
           "title": "king: page 3 dark: 30 ideas or more on one page: 5 stand, mended, 25 new",
-          "state": "running",
+          "state": "review",
           "notes": [
-            "answered 12-30, point by point: plans/form-king.txt round 3",
-            "12-30: 19 of 34 drawn, 10 to 28 not begun, then critic, mends: handoff/king-form.txt",
+            "up 12-30: 36 dark kings, chapters 4 to 7 of the light page, one critic, one fix round",
+            "weak: 6D the bell, 5A the empty boy, 6B from behind; picks 4D 4H 5C 5H 7B",
             "free to leave the player, most traceable to his face; l2, b2 \"horrible\""
-          ]
+          ],
+          "page": "2026-12-30-king-light-3"
         },
         {
           "id": "king-moves",
@@ -3067,9 +3068,9 @@
         "grad-face-rework"
       ],
       "notes": [
+        "FIRST: his <QUESTION:> comments on branch perf-refactor into plan and subjobs: plan A0",
         "the user 12-28: no single fixes, the whole code; after morphs, card perks, full ui redo",
-        "the whole text of every step: plans/perf.txt; agents are his wish for all three rounds",
-        "old perf-frames, code-health, test-speed, mob walk, pad poll are lines in that plan"
+        "every step whole: plans/perf.txt; agents are his wish for all three rounds"
       ],
       "subs": [
         {
@@ -3107,6 +3108,7 @@
           "title": "a, z: agents tag complexity the user may not need: never changed, only asked",
           "state": "idea",
           "notes": [
+            "extremely important (the user 12-30): the code is way too complex for so simple a game",
             "plans/perf.txt A2 z: rules and special cases dear in code or time, hardly noticed",
             "the tag: what the player sees, what it costs, what falls away, the simpler rule"
           ]

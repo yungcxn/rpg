@@ -2,7 +2,7 @@
 from parts3_DK_h3 import *
 NAME = 'the bargain, two in one'
 LINE = 'Half of him is the prince, half is somebody else. When he stands still the claw reaches over for the other half, and his own hand throws it back.'
-LEVELS = ('split down the middle: a violet coat, a black glove that twitches', 'half the crown is black glass, the glove is a claw, its cape is torn and late', 'the other half has outgrown him: an arm down to the grass, a blade of glass on the shoulder; it goes for his throat. The prince has a train of red and white.')
+LEVELS = ('split down the middle: a violet coat, a black glove that twitches', 'half the crown is black glass, the glove is a claw, its cape is torn and late', 'the other half has outgrown him: an arm down to the grass, black glass grows out of the shoulder; it goes for his throat. The prince has a train of red and white.')
 GOLD = {1: '.....kk kk..kWs kWk.kss kWskkss kWsskso kssWsWs ksWsWrr kssossw .koooou ..kkkkk', 2: '.....kk ....kWs kk..kWs kWk.kss kWskkss kWsskso kssWsWs ksWsWrr kssossw .koooou ..kkkkk', 3: '.....kk ....kWs ....kWs kk..kWs kWk.kss kWk.kss kWskkss kWsskso kssWsWs ksWsWrr kssossw .koooou ..kkkkk'}
 DARK = {1: 'k...... pk..k.. ik.kik. pk.kpk. inkkpk. epkipnk ipnppnk innipnk epppink ipnnpk. kkkkk..', 2: 'k...... pk...k. ik..kik ipk.kpk enk.kpk ipkkink inkkipk epnkpnk ipnpipk innpipk epppink innnnpk kkkkkk.',
         3: 'k....... pk...... ik....k. ipk..kik enk..kpk ipk.kink innkkipk epnkipnk ipnpinpk innpipnk epppiepk innnnnpk pkpkpkk. kkkkkk..'}
@@ -28,7 +28,7 @@ TRUNK = {1: '..kssopikk.. .krrsopkknk. .krrsopkkpk. .krwsopkknk. .krrsopkkpk. .k
          2: '..ksWspnkikk .kssWspnikkk krrsssppkknk .krrsoiknpkk .krwsopkpnkk .kososnkpkkk .krrwopnpnkk .krwwonkknk.',
          3: '..kWWspnkikk .ksWWspnikkk .krsWsppkkkk .krsWoiknpkk .krsWspkpnkk .koWssnkpkkk .krrsopnpnkk .krwwonkknk.'}
 SLEEVE = ('rw', 'Wy', 'Wy')
-SPIKE = '.......kk.. ......kek.. ......kipk. .....keipk. .....kipnk. ....keipnk. ....kipnk.. ...keipnk.. ...kipnk... ..kkpnk.... ..kkkk.....'
+SPIKE = '....k...... ...kek..k.. ...kipkkek. ..keipkkik. ..kipnkeipk .keipnkipnk .kipnpkipnk .kkpnnpnkk. ..kkkkkkk..'
 def dress(fr, level, t):
     d, b, walk = fr.dir, fr.bob, fr.act == 'walk'; f = level - 1; late = at(fr.act, 'right' if d == 'left' else d, (t - 1) % N); r = reach(t, fr.act)
     sw, sl = hang(fr, t), hang(late, t - 1.6, 2.0, 1.); hd = head(fr); cr = crown(level, b, d); st = STRIDE[t % 6] if walk else 0; sd = STRIDE[(t - 1) % 6] if walk else 0
@@ -41,7 +41,7 @@ def dress(fr, level, t):
         neck = {(x, y): 'k' for x in range(-4, 4) for y in (-12 + b, -11 + b)} if d == 'up' else {}; cape = over(neck, inked(side(dk)), inked(side(red))); legs_ = over({p: c for p, c in feet(fr).items() if (p[0] < 0) == (d == 'down')}, {p: {'u': 'n', 'w': 'k', 'o': 'p'}.get(c, 'k') for p, c in feet(late).items() if (p[0] >= 0) == (d == 'down')})
         hd = other(fr, hd, (lambda x, y: x > crack(y) - 1) if d == 'down' else (lambda x, y: x < -crack(y)))
         spikes = {}
-        if f == 2: spikes = side(rows(5, -17 + b, SPIKE))
+        if f == 2: spikes = side(rows(3, -16 + b, SPIKE))
         if d == 'down':
             c = grid(width(TRUNK[level]), -6, -2); c = {(x, y + (b if y < -4 else 0)): v for (x, y), v in c.items()}
             for y in range(-10 + b, -2):              # what the claw wins the seam gives up
@@ -80,7 +80,7 @@ def dress(fr, level, t):
         near = arm(mixp(dr, [(-1, -9), (1, -6), (3, (-6, -7, -8)[f])], r), 'nk' if f < 2 else 'pk', turn_(CLAW['left'][f]) if up else CLAW['down'][f], (-2, -2) if up else (-2, 1)); far = arm([(4, -7), (5, -7 + (f > 1) * -1)], SLEEVE[f], '.kk kWk kok .kk') if g > .5 else {}
     else:
         near = arm(mixp(br, [(-1, -9), (0, -6), (3, -6)], g), SLEEVE[f], BRIGHT['down'], (-1, 1) if g < .5 else (0, -1)); far = rows((-1, -2, -3)[f] + round(3 * (1 - r)), (-10, -11, -12)[f], CLAW['left'][f]) if up else arm(mixp([(3, -8 + b), (7, -7), (7 + sd * .6, -4 + (sd > 1) - (sd < -1))], [(3, -9), (8, -9), (7, -8)], min(1, r / .45)), 'pk', CLAW['down'][2], (-1, 1)) if f == 2 else {}
-    sp = rows(-13, -16 + b, turn_(SPIKE)) if f == 2 and debt else rows(-4, -11 + b, '.kkkk.. kWWsok. kWsoouk ksoouk. .kkkk..') if f == 2 else {}
+    sp = rows(-10, -14 + b, turn_(SPIKE)) if f == 2 and debt else rows(-4, -11 + b, '.kkkk.. kWWsok. kWsoouk ksoouk. .kkkk..') if f == 2 else {}
     body = over(inked(vio), ft, inked(red) if not debt else inked({p: c for p, c in red.items() if p[1] < -3}) if 0 else {}, chest, mine, cr); front = (over(near, sp, far) if up else over(far, near, sp)) if not debt else over(far, near, sp)
     if debt: body = over(body, {})
     if f and walk: ground = prints(at(fr.act, 'right', t), t, lambda a: 'k.k.k kpkpk .kkk.' if a < .4 else 'k.k.k .pkp.' if a < .75 else '.k.k. ..p..', 6, ((0, 3),))

@@ -1,4 +1,4 @@
-# page3.py: the specs of the third pages, one a king: python3 page3.py light | dark [my picks] -> scratch/king/<page>.txt out of the set files and their strips; a set not drawn yet is named and left out
+# page3.py: the specs of the third pages, one a king, or both on the light one's (the user 12-30: "append to the open page"): python3 page3.py light | dark | both [my picks] -> scratch/king/<page>.txt out of the set files and their strips; a set not drawn yet is named and left out
 import sys
 from page import SIDE, YOU
 from kingkit import *
@@ -11,7 +11,7 @@ PAGES = dict(
         ('twenty one to the end', 'In here: rain, coal and deep water, which you moved over from the dark page.', 'd2 L5 L14 DK_q L16 e2 L11 DK_r L7 L9 DK_t')]),
     dark=('2026-12-30-king-dark-3', 'the dark king: thirty and more', [
         ('the ones you kept, mended', 'Eclipse and shadow with the player\'s own eyes, the standing shadow small and with another monster, the blind crown with your face, the bargain as it was and twice more.', 'DK_g3 DK_h3 DK_l3 DK_l4 DK_a3 DK_o DK_o2 DK_o3'),
-        ('new, one to ten', 'Mysterious, cruel, shadowy, mighty, scary and horrific, mixed. Answer with chapter and letter, like 2c.', 'DK_26 DK_9 DK_1 DK_15 DK_22 DK_10 DK_7 DK_24 DK_3 DK_17'),
+        ('new, one to ten', 'Mysterious, cruel, shadowy, mighty, scary and horrific, mixed. Answer with chapter and letter, like 5c.', 'DK_26 DK_9 DK_1 DK_15 DK_22 DK_10 DK_7 DK_24 DK_3 DK_17'),
         ('new, eleven to nineteen', 'They go further from the player than before, as you allowed; his face or his eyes are in nearly all.', 'DK_12 DK_2 DK_25 DK_16 DK_19 DK_13 DK_27 DK_5 DK_14'),
         ('new, twenty to the end', 'The last nine.', 'DK_6 DK_28 DK_18 DK_20 DK_11 DK_8 DK_21 DK_4 DK_23')]))
 def chapter(name, what, keys, pick):
@@ -27,7 +27,7 @@ def chapter(name, what, keys, pick):
         for l, k, m in zip(LET, keys, M): out += [f'tab {l} {nm[k]}'] + [f'pane level {v} | page/{k}_{act}_{v}.png | {m.LEVELS[v - 1]}' for v in (1, 2, 3)]
     return out + ['']
 if __name__ == '__main__':
-    PAGE, title, chapters = PAGES[sys.argv[1]]; pick = sys.argv[2:]; out = [f'title {title}', 'ms 100', 'hold 0', '']; n = 0
+    PAGE, title, chapters = PAGES[sys.argv[1]] if sys.argv[1] in PAGES else (PAGES['light'][0], 'the two kings: light and dark', [(f'light, {n}', w, k) for n, w, k in PAGES['light'][2]] + [(f'dark, {n}', w, k) for n, w, k in PAGES['dark'][2]]); pick = sys.argv[2:]; out = [f'title {title}', 'ms 100', 'hold 0', '']; n = 0
     for name, what, keys in chapters:
         there = [k for k in keys.split() if os.path.exists(f'{OUT}/page/{k}_walk_3.png') and os.path.exists(f'{HERE}/set_{k}.py')]; gone = sorted(set(keys.split()) - set(there)); n += len(there)
         if gone: print('not there:', *gone)

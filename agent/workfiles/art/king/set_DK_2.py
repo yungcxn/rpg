@@ -4,7 +4,7 @@ import copy
 FLOATS = True                                         # at level 3 a second person stands clear of him
 NAME = 'four sides'
 LINE = 'Turn him and somebody else stands there: the heir, an old king, a veiled queen, a soldier, all with the same two eyes.'
-LEVELS = ('one boy with four crowns and four collars', 'four robes, four ways to stand and to walk, and each leaves other prints', 'the one you just left steps out from behind him, looks at you, and walks along')
+LEVELS = ('one boy with four crowns and four collars; the shadow he throws is not his own, it is the one who comes next', 'four robes, four ways to stand and to walk, and the shadow on the grass opens its eyes', 'the shadow turns black, gets up from the grass and walks along beside him, black, with nothing lit but its crown and its eyes')
 CROWN = {'heir': {1: '.k....kk....k. ksk..kssk..kok kWsk.ksok.ksok ksskksrrokssok kWssssrrsssouk ksooooooooouuk .kkkkkkkkkkkk.',
               2: '.......kk....... .k....kWsk....k. ksk..kssook..kok kWsk..ksok..ksok kssskksrrokkssok kWssssorrossssok ksrssWssssosrook ksoooooooooooouk .kkkkkkkkkkkkkk.',
               3: '.......kk....... ......kWsk...... .kk..kssook..kk. kWsk..ksok..ksok kssk.kssook.ksok kWsskksrroksssok ksWssssrrsssssok kssrssWssosrsouk ksoooooooooooouk .kkkkkkkkkkkkkk.'},
@@ -123,11 +123,25 @@ def one(who, fr, level, t, blink=False, crest=True, away=True):
     return over(bd, hd)
 SHADE = dict(s='o', o='u', u='w', w='k', r='w', y='b', b='n', n='k', e='r', i='p', p='n', W='y')
 DIM = dict(SHADE, w='w', n='n')
-FAR = dict(heir=(-19, -9), old=(-23, -9), queen=(-20, -10), soldier=(-23, -10))   # clear of him, a step further back: grass between the two
-def other(who, fr, out, t, goes):                           # the one you just left: whole, in the dark, half a step late, his eyes as bright as ever
-    d = {'heir': 'down', 'queen': 'up'}.get(who, 'right'); f = at('walk' if goes else fr.act, d, (t - 2) % N); px = one(who, f, 1 if who == 'heir' else 2, (t - 2) % N, crest=False, away=False)
-    px = dimmed(px, DIM if who == 'heir' else SHADE); px.update(move(eyes(f if who != 'queen' else at('idle', 'down', 0)), 0, nod(who, f, (t - 2) % N)))
-    px = move(px, *out); return {(x, y): 'k' if x == -33 else c for (x, y), c in px.items() if x >= -33}
+FAR = dict(heir=(-18, -9), old=(-18, -9), queen=(-18, -10), soldier=(-18, -10))   # clear of him, a step further back: grass between the two
+def other(who, fr, out, t, u, black=0):                        # the next one, all in black: 0 he lies on the grass as the king's shadow, 1 he stands beside him; (his px, his eyes)
+    d = {'heir': 'down', 'queen': 'up'}.get(who, 'right'); f = at(fr.act, d, (t - 2) % N); q = one(who, f, 1 if who == 'heir' else 2, (t - 2) % N, crest=False, away=False); m = nod(who, f, (t - 2) % N)
+    n = at(fr.act, 'down', (t - 2) % N); m2 = nod('heir', n, 0); g = one('heir', n, 1, 0, crest=False, away=False); X0 = -1 if d == 'right' else 0      # all four stand up as a man seen from the front, head, neck, cape: a black profile is a lump; the crown is his own
+    q = {**{p: 'k' for p in g if p[1] > -17 + n.bob}, **{(x - X0 - (d == 'right'), y): c for (x, y), c in q.items() if y <= -17 + m}}
+    if u < .5: q = dict.fromkeys(g, 'k')                     # flat on the grass only a crown with points is a crown
+    ey = move(eyes(n), 0, 0); top_ = min(y for _, y in q); px = {}
+    lean, tall = .42 * (1 - u), .96 + .04 * u; dx, dy = out[0] * u - 10 * (1 - u), out[1] * u; to = lambda x, y: (round(x + dx + lean * y), round(y * tall + dy))
+    for Y in range(round(top_ * tall + dy) - 1, round(3 * tall + dy) + 1):
+        y = round((Y - dy) / tall)
+        for X in range(-33, 24):
+            c = q.get((round(X - dx - lean * (Y - dy) / tall), y))
+            if c and (u >= .5 or not (-11 <= y <= -10 and not -7 <= round(X - dx - lean * (Y - dy) / tall) <= 6)): px[X, Y] = c if y <= -17 + m and c in 'soWyb' else 'k'
+    if u < .5:
+        for _ in (0, 1): px.update({(x + 1, y): 'k' for x, y in list(px) if (x + 1, y) not in px and ((x + 2, y) in px or (x + 3, y) in px) and any((x + 1 + a, y + 1) in px for a in (-1, 0, 1)) and any((x + 1 + a, y - 1) in px for a in (0, -1, -2)) and y > -14})
+        return {p: 'k' if black else 'n' for p in px}, {to(*p): 'W' for p in ey}
+    for x, y in list(px):                             # a thin edge of light down his left side
+        if px[x, y] == 'k' and (x - 1, y) in px and (x - 2, y) not in px and y > out[1] * u - 11: px[x, y] = 'n'
+    return ringed({p: c for p, c in px.items() if p[0] > -33}), {to(*p): c for p, c in ey.items()}
 def slide(t, a, b, n=8):                              # 0 behind him .. 1 clear of him: he starts slowly, comes, settles, and goes the same way back
     u = min(1, max(0, min(t - a, b - t) / n)); return u * u * (3 - 2 * u)
 PRINT = dict(old=('wwwww .wwkw', '.w.ww'), soldier=('kw.kw kw.kw', '.w..w w..w.'))
@@ -136,11 +150,13 @@ def dress(fr, level, t):
     d = fr.dir; who = WHO[d]; f = at(fr.act, 'right', t) if d == 'left' else fr; walk = fr.act == 'walk'; b = fr.bob; back, glow, ground = {}, {}, {}
     px = one(who, f, level, t, t % 24 in (13, 14) if who != 'old' else t % 24 in range(12, 18) and not walk)
     if level > 1 and f.dir == 'right': ground = prints(f, t, lambda a: PRINT[who][a > .7], 6)
+    l = NEXT[who]; u = 0 if level < 3 else 1 if walk else slide(t, 2, 22); out = FAR[who]; back, ey = other(l, f, out, t, u, level == 3)
+    if level == 1 or level == 2 and not walk and not 6 <= t <= 19: ey = {}
+    if level < 3: ground, back = {**ground, **back, **ey}, {}
+    elif u < .5: back.update(ey)
+    else:
+        back.update(ey); ground = {**ground, **{(x + round(out[0] * u), y + round(out[1] * u)): 'n' for x in range(-7, 8) for y in range(-1, 3) if (x / 7.5) ** 2 + ((y - .5) / 2) ** 2 <= 1 and (x + y) % 2}}
     if level == 3:
-        l = NEXT[who]; u = 1 if walk else slide(t, 2, 22)
-        if u:
-            out = round(FAR[who][0] * u), round(FAR[who][1] * min(1, u * 1.5)); back = other(l, f, out, t, 0 < u < 1)
-            ground = {**ground, **{(x + out[0], y + out[1]): 'n' for x in range(-7, 8) for y in range(-1, 3) if (x / 7.5) ** 2 + ((y - .5) / 2) ** 2 <= 1 and (x + y) % 2}}
         if who == 'queen':                            # petals off her rose
             for x, t0, s in ((-13, 0, 1), (12, 9, -1), (-10, 16, 1)):
                 k = (t - t0) % N

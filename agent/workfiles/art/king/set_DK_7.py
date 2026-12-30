@@ -2,7 +2,7 @@
 from parts3_DK_6 import *
 NAME = 'the window that is not there'
 LINE = 'The light of a window falls on him, and there is no window.'
-LEVELS = ('one bar of light lies over his eyes, wherever he goes; when he stands it opens a little', 'bars of light lie on the grass and on him, and stand still while he walks through; when he stands they go out, all but the one over his eyes', 'somebody passes behind the window, and his shadow goes over the light and over the king')
+LEVELS = ('one bar of light lies over his eyes, wherever he goes; when he stands it opens a little', 'bars of light lie on the grass and on him, and stand still while he walks through; when he stands they go out, all but the one over his eyes', 'the light turns to gold; somebody passes behind the window, and his shadow stops beside the king, reaches for the crown and goes over him')
 CROWN = {1: '''
 ......s.......
 ......s.......
@@ -54,18 +54,60 @@ def full(fr, level, t):                               # the king as he would loo
     return over(o, ringed(collar), {p: 's' if q == 'o' and p[0] < 0 and not side else q for p, q in h.items()})
 PER = 32
 def world(fr, t): vx, vy = SPEED[fr.dir] if fr.act == 'walk' else (0, 0); return round(vx * t), round(vy * t)
-def bars(level, X, Y, him=False, shut=(0, 0)):       # the bars of the world: where they lie, one slant, two to a stretch of 32, a broad and a narrow one; on him they are thinner; shut: how far each has closed
+def bars(level, X, Y, him=False, shut=(0, 0), w=1):       # the bars of the world: where they lie, one slant, two to a stretch of 32, a broad and a narrow one; on him they are thinner; shut: how far each has closed
     u = (X + 2 * Y) % PER; q = 0
-    for (a, z), s in zip(((0, 10), (18, 24)) if him or level == 2 else ((0, 12), (17, 27)), shut):
-        c, h = (a + z) / 2, (z - a) / 2 * (1 - s); d = abs(u + .5 - c)
-        if d < h: q = 1 if him and d > h - 1 else 2
+    for (a, z), s in zip(((0, 10), (18, 24)) if him or level == 2 else ((0, 10), (18, 25)), shut):
+        c, h = (a + z) / 2, (z - a) / 2 * (1 - s) * w; d = abs(u + .5 - c)
+        if d < h: q = 1 if him and d > h - 1 else 3 if not him and h > 3.6 and d < h - 2.6 else 2
     return q
 def eyebar(x, y, b, wide):                            # the bar that never fails, over his eyes
     u = 2 * (y - b) + x + 24.5; return 2 if -5 - wide < u < 5 + wide * 1.6 else 1 if -7 - wide < u < 7 + wide * 1.6 else 0
-WHO = '.....kk..... k...kk...k. kk.kkkk.kk. kkkkkkkkkk. kkkkkkkkkk. .kkkkkkkk.. .kkkkkkkk.. .kkkkkkkk.. ..kkkkkk... ...kkkk.... .kkkkkkkk.. kkkkkkkkkkk kkkkkkkkkkk kkkkkkkkkkk kkkkkkkkkkk .kkkkkkkkk. .kkkkkkkkk. .kkkkkkkkk. .kkkkkkkkk. .kkkkkkkkk. .kkkkkkkkk. .kkkkkkkkk.'
-def someone(t, walk):                                 # who passes behind the window: the cells his shadow covers; he walks along the bars
-    x = lerp(-46, 46, t / 23) if walk else curve([(0, -44), (4, -21), (10, -20), (13, 0), (18, 22), (23, 44)], t)
-    return set(rows(round(x) - 6, -10 - round(x / 2) - (0 if walk and t % 4 < 2 or not walk and (t % 3 or 4 <= t <= 10) else 1), WHO))
+WHO = """
+......kkkkk........
+.....kkkkkkk.......
+.....kkkkkkk.......
+.....kkkkkkkk......
+.....kkkkkkk.......
+......kkkkk........
+.......kkk.........
+.....kkkkkkk.......
+...kkkkkkkkkkk.....
+..kkkkkkkkkkkkk....
+..kkkkkkkkkkkkk....
+.kkkkkkkkkkkkkk....
+.kkkkkkkkkkkkkkk...
+.kkkkkkkkkkkkkkk...
+.kkk.kkkkkkk.kkk...
+.kkk.kkkkkkk.kkk...
+.kkk.kkkkkkk.kkk...
+.kk..kkkkkkk..kk...
+.....kkkkkkkk......
+....kkkkkkkkk......
+....kkkkkkkkkk.....
+....kkkkkkkkkk.....
+...kkkkkkkkkkk.....
+...kkkkkkkkkkkk....
+...kkkkkkkkkkkk....
+"""
+STEP = ('....kkk...kkk...... ....kkk...kkk...... ....kkk....kkk..... ...kkk.....kkk..... ...kkkk....kkkk....', '.....kkkkkkk....... .....kkkkkk........ ......kkkkk........ ......kkkkk........ ......kkkkkk.......')
+REACH = """
+...............kkk.
+..............kkkkk
+.............kkkkk.
+...........kkkkk...
+.........kkkkkk....
+.......kkkkkk......
+......kkkkk........"""
+def someone(t, walk):                                 # who passes behind the window: the cells his shadow covers; standing, he stops there and reaches for the crown
+    if walk: x = lerp(-50, 50, t / 24)
+    else: x = keyed(t, (0, -50), (7, -21), (14, -21), (22, 50)) if t < 22 else -50
+    go = walk or not 6 <= t <= 14; q = rows(0, 0, WHO + STEP[t % 6 < 3 if go else 0]); x0, y0 = round(x) - 8, -24 - round(x * .2) - (go and t % 3 == 0)
+    if not walk and 8 <= t <= 14: q.update(rows(5, 3 + 2 * (t in (8, 14)), REACH))
+    return {(i + x0 + (14 - j) // 5, j + y0) for i, j in q}
+def lerp(a, b, k): return a + (b - a) * k
+def pool(x, y, S, T=13):                                    # the bars run out into points, the outer ones are shorter: 0 no light here .. 1 full
+    v = (x + 2 * (y - 3)) / (30 if S > 40 else 26); s = abs(2 * x - (y - 3)) / 2
+    return 0 if abs(v) >= 1 else min(1, max(0, (S * math.sqrt(1 - v * v) - s) / T))
 def dress(fr, level, t):
     d = fr.dir
     if d == 'left': return turnq(dress(at(fr.act, 'right', t), level, t))
@@ -81,19 +123,17 @@ def dress(fr, level, t):
     tips = {}; cr = crown(CROWN[level], -17 + b, 12, dx=-1 if side else 0)
     for x, y in cr:                                   # in the dark only the tips of the crown are seen
         if y < -22 + b and all((x + i, y - 1) not in cr for i in (-1, 0, 1)) and o[x, y] == 'k': tips[x, y] = 's' if x < 2 else 'o'
-    R, lo, hi = ((21, 0, 0), (24, -23, 17), (27, -41, 20))[f]
-    for x in range(-R, R):
-        for y in range(-26, 20):
-            if level == 1: inn = eyebar(x, y, b, open_) == 2
-            else: inn = lo < x + 2 * (y - 4) < hi
-            if inn and (x, y) in who:
-                if (x + y + ox + oy) % 2: ground[x, y] = 'n'
-            elif inn and (level == 1 or bars(level, x + ox, y + oy, False, shut)): ground[x, y] = 'l'
+    for x in range(-32, 32):
+        for y in range(-44, 20):
+            if level == 1: e = pool(x, y + 16 - b, 27 + open_, 13 + 2.4 * open_); inn = e and abs(2 * (y - b) + x + 24.5) < (5 + open_ * 1.3) * e
+            else: w = pool(x, y, (27, 34)[f - 1]); inn = w and bars(level, x + ox, y + oy, False, shut, w)
+            if inn: ground[x, y] = 's' if level == 3 and inn == 3 else 'l'
+            if (x, y) in who and (x + y) % 2 and (abs(x + .5) < 23 or abs(x + .5) < 27 and y % 2 or abs(x + .5) < 30 and y % 2 and (x + y) % 4 == 1): ground[x, y] = 'n'      # he comes out of nothing and goes into it
     glow = {}
     for a, x0, y0, dx, dy in ((0, -20, 2, 9, 9), (9, 12, -14, 8, 10), (15, -26, -2, 11, 8)) if level > 1 else ((11, 11, -20, 6, 7), (13, -19, -8, 7, 6)):   # dust in the light, seen only where a bar lies
         k = (t - a) % N; k2 = k / 12
         if k < 12 and (level > 1 or not walk):
             for (x, y), c in rows(round(x0 + dx * k2 + math.sin(k * .8)), round(y0 + dy * k2), ('.s sW', 'Ws s.', 's. Ws')[k // 2 % 3]).items():
-                if ground.get((x, y)) == 'l' and (x, y) not in o: glow[x, y] = c
+                if ground.get((x, y)) in ('l', 's') and (x, y) not in o: glow[x, y] = c
     return done(Look(over(o, tips, eyes(fr, 'W', 'k')), ground=ground, glow=glow))
 DARKER = {'W': 'y', 'y': 'n', 's': 'o', 'o': 'u', 'u': 'w', 'r': 'w', 'w': 'k', 'n': 'k', 'p': 'n', 'i': 'p', 'b': 'n', 'e': 'u'}

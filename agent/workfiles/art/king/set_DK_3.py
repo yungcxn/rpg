@@ -4,7 +4,7 @@ NAME = 'the held face'
 LINE = 'His face is only what he holds up before it.'
 LEVELS = ('His face hangs from the crown on a gold arm. It slips, and somebody looks at you over it.',
           'The face is tied on with silk ribbons, and gold leaf breaks off its rim when he lifts it.',
-          'He owns three faces: the boy, the man, the old one. The one before him weeps gold.')
+          'He holds three faces like cards: the boy, the man, the old one. When they sink they fan out, and the face of the boy weeps gold.')
 CROWN = {1: '''
 ......WW......
 WW....so....so
@@ -51,9 +51,12 @@ DARK = '''
 .pnkkkkkkkkkk.
 ..pnkkkkkkkk..
 ...ppkkkkkk...'''
-MAN = '..sssoo.. .snnnnno. snnuuunno snuuuuuno skkuukkuo suuuuuuuo .onuuunu. ..onnnu.. ...ouu...'
-OLD = '..sssoo.. .sWWWWyo. sWWeeeWyo sWeeeeeyo skkeekkeo seeeuueeo .oWWWWyu. ..WWWyy.. ..yWWyy.. ...WWy... ....y....'
-BACKS = '..sssoo.. .swwwwwo. swwwwwwko swwwwwwko sooooooko swwwwwkko .owwwkku. ..owkku.. ...ouu...'
+MAN = '.sssssoo. snnnnnnno snuunuuno suuuuuuuo sukkuukku suuuuuuuu onuwwuunu .onnnnnu. ..onnnu..'
+OLD = '.sssssoo. sWWWWWWyo sWeeeeWyo seeeeeeeo sekkeekko seeuueeeo oWWWWWWyu .oWWWWyu. ..WWWWy.. ...WWy...'
+BACKS = '.sssssoo. swwwwwwwo swnwwwnwo swwwwwwwo swkkwkkwo swwwwwwwo onwwwwwnu .onwwwnu. ..ouuuu..'      # a mask from inside: a rim, two holes
+def hand(fr, t, lv, i):                               # the other two behind the first like cards in a hand: they open when it slips, a beat late each; 0 shut .. 1 open, rows down
+    if fr.act == 'walk': return .3, low(fr, t - i, lv)
+    n = low(fr, t - i, lv); return max(0, n) / 8, n
 def face(fr):                                         # his own face to the px under one row of hair, in a gold rim
     b = fr.bob; o = {}
     if fr.dir == 'down':
@@ -101,32 +104,42 @@ def leaf(fr, t, x, y):                                # gold leaf breaks off the
     if a > 10: return {}
     if fr.act == 'walk': return onto(fr, t, a * .55, rows(x, y + a, ('Ws so', '.Ws so.', 'so')[min(2, a // 4)]))
     return rows(round(x - 2 - 2.5 * math.sin(a * .8) - a * .3), y + round(a * 1.6), ('Ws so', '.Ws so.', 'Wss', 'ss. .so')[a // 2 % 4] if a < 9 else 'so')
-def dress(fr, level, t, left=False):
+def dress(fr, level, t):
     lv, d, b = level, fr.dir, fr.bob; w = fr.act == 'walk'
-    if d == 'left':                                   # turned over, but the crown is lit from the same side, and the near face is the old one
-        q = dress(at(fr.act, 'right', t), lv, t, True); return done({**mirror(q.body), **crown(CROWN[lv], fr, t, x0=-(lv > 1), k=-.08, wide=99, dx=0)}, fr, glow=mirror(q.glow))
+    if d == 'left':                                   # turned over, but the crown is lit from the same side, the rest is mirrored
+        q = dress(at(fr.act, 'right', t), lv, t); return done({**mirror(q.body), **crown(CROWN[lv], fr, t, x0=-(lv > 1), k=-.08, wide=99, dx=0)}, fr, glow=mirror(q.glow))
     dn = low(fr, t, lv); C = lambda x0: crown(CROWN[lv], fr, t, x0=x0 - (lv > 1), k=.08, wide=99); R = robe(fr, t, lv)
-    s = round(1.2 * hang(fr, t, 1.4, .6, 0)(1)); s2 = round(1.2 * hang(fr, t - 2, 1.4, .6, 0)(1)); air = {}
+    air = {}
     if d == 'down':
         hd = rows(-7, -18 + b, DARK); hd |= eyes(fr, 'W', 'i') if t not in (4, 5) else eyes(fr, 'p', 'p'); m = move(face(fr), 0, dn); y = -13 + b + dn; L = [R, hd]
         if lv > 1: L += [silk(-8, y, 11, t, w, 0, -.3), silk(6, y, 9, t, w, .3, .3)]
-        body = stack(*L, m); body |= C(-7); body = stack(body, arm((7, -18 + b), (9, -18 + b), (9, y), (6, y)))
-        if lv == 3: body = stack(body, arm((-8, -20 + b), (-15, -20 + b), (-15 + s // 2, -14)), rows(-19 + s, -14, MAN), arm((8, -21 + b), (15, -21 + b), (15 + s2 // 2, -11)), rows(11 + s2, -11, OLD)); air = tear(fr, t, 1, -11 + b)
+        body = stack(*L, m); body |= C(-7); 
+        if lv < 3: body = stack(body, arm((7, -18 + b), (9, -18 + b), (9, y), (6, y)))
+        else:
+            (o1, d1), (o2, d2) = hand(fr, t, lv, 1), hand(fr, t, lv, 2); x1, x2 = round(2 + 4 * o1), round(6 + 7 * o2); y1, y2 = -17 + b + d1, -16 + b + d2
+            body = stack(R, hd, *L[2:], arm((8, -21 + b), (x2 + 5, -21 + b), (x2 + 5, y2)), rows(x2, y2, OLD), rows(x1, y1, MAN), m) | C(-7); air = tear(fr, t, 1, -11 + b)
         if lv == 2: air = leaf(fr, t, -6, -15)
     elif d == 'right':
         hd = rows(-12, -18 + b, '.kkkkkkkk .knkkkkkk kpnkkkkkk kpnkkkkkk kpnkkkkkk kpnkkkkkk kpnkkkkkk .kpnkkkk. ..kkkkkk.'); hd |= {(-6, -13 + b): 'W', (-5, -13 + b): 'i'} if t not in (4, 5) else {(-6, -13 + b): 'p', (-5, -13 + b): 'p'}
         q = SWING[fr.i] if w else 0; sl = patch(quad((-7, -9 + b), (-3, -9 + b), (-9 + q, -3), (-3 + q, -3)), lambda u, v, x, y: ('eip'[int(u * 2.9)]) if v > .9 else 'ippnk'[int(u * 4.9)], 16, 20)
         m = move(face(fr), 0, dn); body = stack(R, sl, hd); body |= C(-14)
         ribs = [silk(-1, -13 + b + dn, 10, t, w, 0, -.5 if w else -.1)] if lv > 1 else []
-        body = stack(body, *ribs, m, arm((-1, -20 + b), (4, -20 + b), (4, -18 + b + dn)))
-        if lv == 3: body = stack(body, arm((-10, -16 + b), (-10 + s // 2, -12)), rows(-14 + s, -12, MAN) if not left else mirror(rows(5 - s, -12, OLD)))
+        if lv < 3: body = stack(body, *ribs, m, arm((-1, -20 + b), (4, -20 + b), (4, -18 + b + dn)))
+        else:                                         # one before the other, the old one first in the row
+            (o1, d1), (o2, d2) = hand(fr, t, lv, 1), hand(fr, t, lv, 2); x1, x2 = round(3 + 3 * o1), round(6 + 6 * o2); shell = face(fr)
+            old = {q: {'o': 'e', 'u': 'W', 'w': 'y'}.get(c, c) for q, c in shell.items()}; man = {q: {'o': 'u', 'u': 'w', 'W': 'k'}.get(c, c) for q, c in shell.items()}
+            for q in (old, man): q.update({p: 's' for p in shell if p[0] == 0})
+            old.update({(x, -10 + b + j): 'Wy'[x > 2] for x, j in ((1, 0), (2, 0), (3, 0), (2, 1), (3, 1), (3, 2))}); old.update({q: 'k' for q, c in shell.items() if c == 'W'})
+            body = stack(body, *ribs, arm((-1, -20 + b), (x2 + 3, -20 + b), (x2 + 3, -18 + b + d2)), move(old, x2, d2), move(man, x1, d1), m)
         if lv == 3: air = tear(fr, t, 2, -11 + b)
         if lv == 2: air = leaf(fr, t, 4, -16)
     else:
-        hd = rows(-7, -18 + b, DARK); body = stack(R, arm((-8, -18 + b), (-10, -18 + b), (-10, -13 + b + dn), (-8, -13 + b + dn)), hd)
+        hd = rows(-7, -18 + b, DARK); body = stack(R, *([arm((-8, -18 + b), (-10, -18 + b), (-10, -13 + b + dn), (-8, -13 + b + dn))] if lv < 3 else []), hd)
         body |= {(x, -14 + b): 's' if x < -1 else 'o' for x in range(-6, 6)}
         if lv > 1: body = stack(body, silk(-3, -13 + b, 13 + 2 * lv, t, w, .1, -.12), silk(1, -13 + b, 10 + 2 * lv, t, w, .4, .15), rows(-4, -15 + b, 'ee.ei. eieiii .ii.ii'))
         else: body = stack(body, rows(-2, -15 + b, 'Wso so.o? ouu'.replace('?', '')))
         body |= C(-7)
-        if lv == 3: body = stack(body, arm((-9, -21 + b), (-16, -21 + b), (-16 + s2 // 2, -12)), rows(-20 + s2, -12, BACKS), arm((8, -20 + b), (14, -20 + b), (14 + s // 2, -14)), rows(10 + s, -14, BACKS))
+        if lv == 3:
+            (o1, d1), (o2, d2) = hand(fr, t, lv, 1), hand(fr, t, lv, 2); x1, x2 = round(-10 - 4 * o1), round(-14 - 7 * o2)
+            cards = stack(arm((-8, -21 + b), (x2 + 3, -21 + b), (x2 + 3, -16 + b + d2)), rows(x1, -17 + b + d1, BACKS), rows(x2, -16 + b + d2, BACKS)); body = {**cards, **body}
     return done(body, fr, glow=air if d != 'up' else {})

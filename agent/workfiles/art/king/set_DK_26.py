@@ -4,7 +4,7 @@ NAME = 'he wears who he was'
 LINE = 'His cape is the boy you played before. Empty.'
 LEVELS = ('The sleeves of the old red cape are knotted at his throat, small limp hands hang from them, the hair is the hood.',
           'The hood has a face with two holes for eyes; when he walks it fills with air and lifts its head behind him.',
-          'It has eyes again, the only bright ones, and leans on his shoulder: its empty boots dangle under the hem. He pulls the knot tight and the air goes out of it.')
+          'Now the whole skin of him hangs there, down to the empty boots: a flat face over his shoulder, two holes where its eyes were. He pulls the knot tight and the air goes out of it.')
 CROWN = {1: '''
 ......ss......
 .ss..Wsso..so.
@@ -33,19 +33,16 @@ ssssssssoooouu
 oykoykoykoykuw
 uuuuuuuuuuwwww'''}
 HAIR = {'u': 'b', 'w': 'n', 'o': 'n'}
-def boyhead(d, lv, open_=1, look=0, blink=0):         # the player's own head, as cloth: flat, no light in it but the eyes; d the way it faces
+def boyhead(d, lv, open_=1, look=0, blink=0):         # the player's own head, as cloth: flat, no light in it, holes for eyes; d the way it faces
     f = kingkit_frame('idle', d); h = {p: c for p, c in headpx(f).items()}
     e = eyes(f)
     for p, c in e.items(): h[p] = 'k'
     if d == 'down':
-        for x in (-3, -2, 1, 2): h[x, -11] = 'k' if lv == 2 else 'u'     # holes, two px high
+        for x in (-3, -2, 1, 2): h[x, -11] = 'k'                # holes, two px high
         h |= {(x, -10): 'u' for x in range(-3, 3)}
-        if lv == 3 and open_:
-            h |= eyes(f)
-            if look: h |= {(-3, -12): 'k', (-2, -12): 'W'} if look < 0 else {(1, -12): 'W', (2, -12): 'k'}
-        elif lv == 3: h |= {p: 'u' for p in e} | {(x, -11): 'w' for x in (-3, -2, 1, 2)}
+        if lv == 3: h |= {} if open_ else {(x, -12): 'u' for x in (-3, -2, 1, 2)}      # the holes sag shut
         for p in ((-4, -19), (-3, -18), (-2, -18), (-1, -18), (0, -18), (1, -18), (2, -18), (3, -19)): h[p] = 'k'   # the dent of a crown
-    elif lv == 3: h |= eyes(f) if open_ else {p: 'w' for p in e}
+    elif lv == 3 and open_: h |= {(x, y + 1): 'k' for x, y in e}
     return h
 def kingkit_frame(a, d, i=0):
     import kingkit; return kingkit._frame(a, d, i)
@@ -163,7 +160,7 @@ def dress(fr, level, t):
     if d == 'right': HH = {'u': 'n', 'w': 'n', 'o': 'n'}
     else: HH = HAIR
     hd = head(fr, HH, {'o': 'e', 'w': 'k', 'u': 'i'}) if fr.dir != 'up' else head(fr, HAIR, HAIR)
-    if fr.dir != 'up' and lv == 3: hd |= eyes(fr, 'n', 'k')
+    if fr.dir != 'up' and lv == 3: hd |= eyes(fr, 'W', 'k')
     elif fr.dir != 'up' and lv == 2: hd |= eyes(fr, 'y', 'k')
     F = lambda px: flip(px, rt)
     lg = legs(fr, 'n', 'k', 'b', 'n'); tl = F(tail(fr, t, lv, d)); kn = F(knot(fr, lv, t, d)); ct = F(coat(fr, lv, t, d)); sk = F(skull(fr, t, lv, d))

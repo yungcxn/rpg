@@ -63,13 +63,13 @@ def dress(fr, level, t, head):
             m = move(rows(-6, -16, MASK[d]), 0, b); glass = over(glass, m, eyes(fr, 'W', 'i'))
         cr = crown(GLASS[level], d, b)
         top = -9 if level == 1 else min(y for _, y in cr) + 1
-        full = apart(over(glass, cr, fork(over(glass, cr), level, d, b, t), eyes(fr, 'W', 'i') if d == 'down' else {}), k, crack) if level > 1 else over({p: c for p, c in apart(glass, k, crack).items()}, head, cr)
+        full = apart(over(glass, cr, fork(over(glass, cr), level, d, b, t), eyes(fr, 'W', 'e') if d == 'down' else {}), k, crack) if level > 1 else over({p: c for p, c in apart(glass, k, crack).items()}, head, cr)
         src = over(glass, cr) if level > 1 else glass
         for (x, y) in src:
             if y >= (-20 + b if k else top) and y < 0:
                 z = crack(y)
                 if x == z - 1 and k and full.get((x - k, y)): full[x - k, y] = hue(y, t, True)
-                if x == z: full[x + k, y] = hue(y, t, hot)
+                if x == z and (k or d == 'down' or level == 1): full[x + k, y] = hue(y, t, hot)      # behind him the glass is whole until it opens
         gap = {p: c for p, c in inner.items() if crack(p[1]) - k <= p[0] < crack(p[1]) + k} if k else {}
         body = over(gap, full)
     else:
@@ -94,7 +94,7 @@ def dress(fr, level, t, head):
         far = 5 + 2 * f - (t % 8 > 4)
         for a in range(2, far):
             for w in range(-1 - a // 2, 2 + a // 2):
-                c = 'sl..l.'[(w * 2 + a * 5) % 6]
+                c = 'l' if abs(w) < a // 2 + 1 or (w + a) % 2 else '.'
                 if c != '.': ground[(w, 1 + a) if d == 'down' else (4 + a, w * 2 // 3)] = c
     if not walk:
         X = [(-4, -8, -2.4), (3, -6, 2.3), (4, -12, 1.8)] if d != 'right' else [(4, -8, 1.4), (3, -13, 2.2), (-6, -8, -1.7)]

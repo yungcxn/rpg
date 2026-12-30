@@ -58,8 +58,8 @@ def earth(px, t, roots=(), sw=0):                     # below the grass the cut 
 F = folds([(0, 0, 'l'), (.07, .05, 'g'), (.3, .22, 'k'), (.36, .26, 'l'), (.41, .3, 'g'), (.7, .74, 'k'), (.75, .78, 'g'), (.9, .92, 'n')])
 B = folds([(0, 0, 'l'), (.06, .04, 'g'), (.22, .16, 'k'), (.27, .2, 'l'), (.32, .24, 'g'), (.5, .46, 'k'), (.55, .5, 'l'), (.6, .54, 'g'), (.76, .78, 'k'), (.8, .82, 'g'), (.92, .93, 'n')])
 S = folds([(0, 0, 'l'), (.1, .06, 'g'), (.4, .34, 'k'), (.5, .4, 'l'), (.58, .46, 'g'), (.86, .9, 'n')])
-FRONT = {1: [(-10, -5, 4), (-8, -8, 7), (-4, -9, 8), (1, -10, 9)], 2: [(-10, -6, 5), (-8, -9, 8), (-4, -11, 10), (0, -13, 12), (3, -14, 13)], 3: [(-18, -7, 6), (-13, -8, 7), (-10, -8, 7), (-8, -11, 10), (-4, -13, 12), (1, -17, 16), (4, -19, 18)]}
-SIDE = {1: [(-10, -5, -1), (-7, -9, -1), (-3, -12, -2), (1, -14, -3)], 2: [(-10, -7, 2), (-7, -9, 4), (-3, -12, 5), (0, -16, 6), (3, -19, 6)], 3: [(-18, -8, 0), (-13, -9, 1), (-10, -9, 3), (-8, -11, 5), (-4, -14, 6), (0, -20, 7), (4, -26, 8)]}
+FRONT = {1: [(-10, -5, 4), (-8, -8, 7), (-4, -9, 8), (1, -10, 9)], 2: [(-10, -6, 5), (-8, -9, 8), (-4, -11, 10), (0, -13, 12), (3, -14, 13)], 3: [(-18, -7, 6), (-14, -8, 7), (-11, -9, 8), (-9, -13, 12), (-6, -14, 13), (0, -15, 14), (2, -16, 15)]}
+SIDE = {1: [(-10, -5, -1), (-7, -9, -1), (-3, -12, -2), (1, -14, -3)], 2: [(-10, -7, 2), (-7, -9, 4), (-3, -12, 5), (0, -16, 6), (3, -19, 6)], 3: [(-18, -8, 0), (-13, -9, 1), (-11, -9, 4), (-9, -12, 6), (-5, -14, 6), (0, -18, 6), (2, -22, 6)]}
 CUT = {1: ((-11, -3, 2), (-3, 3, 1), (3, 10, 2)), 2: ((-15, -7, 3), (-7, 0, 2), (0, 7, 2), (7, 14, 3)), 3: ((-20, -12, 3), (-12, -4, 2), (-4, 4, 2), (4, 12, 2), (12, 20, 3))}
 CUTR = {1: ((-14, -8, 2), (-8, -2, 2)), 2: ((-19, -11, 2), (-11, -3, 2), (-3, 6, 2)), 3: ((-26, -17, 2), (-17, -8, 2), (-8, 0, 2), (0, 8, 2))}
 # at rest the land lies flat on the ground: half its width, how high and how low from row 0, how high it stands at his neck; its folds
@@ -110,11 +110,31 @@ def clods(fr, t, lv):                                 # earth: it flies when he 
             k = t - a
             if k >= 0: air |= rows(round(x + dx * min(k, 5)), round(-6 + min(k, 5) * 1.9), 'uu wk' if k < 7 else 'uw')
     return air, ground
+F3 = folds([(0, 0, 'l'), (.06, .05, 'g'), (.27, .24, 'k'), (.32, .28, 'l'), (.37, .32, 'g'), (.92, .94, 'n')])
+B3 = folds([(0, 0, 'l'), (.06, .05, 'g'), (.36, .32, 'k'), (.41, .36, 'l'), (.46, .4, 'g'), (.72, .74, 'k'), (.76, .78, 'g'), (.92, .94, 'n')])
+S3 = folds([(0, 0, 'l'), (.1, .06, 'g'), (.46, .4, 'k'), (.54, .46, 'l'), (.6, .5, 'g'), (.88, .9, 'n')])
+SOD = ('wwuuul', 'wuwwuul', 'wwwuul', 'wwosul', 'wuwuuul', 'wwwul')
+ROOTS = ((-20, 3), (-16, 2), (-13, 4), (-9, 2), (-5, 3), (-1, 5), (4, 2), (8, 4), (12, 3))
+def clump(px, fr, t):                                 # at 3 a whole sod is torn out with him: dark earth, a stone, and roots that swing under it
+    lo = {}
+    for x, y in px: lo[x] = max(lo.get(x, -99), y)
+    o = dict(px)
+    for x, y in lo.items():
+        for j, c in enumerate(SOD[x // 2 % 6]):
+            if (x, y - j) in px: o[x, y - j] = c
+    for i, (x, n) in enumerate(ROOTS):
+        if x in lo:
+            for j in range(n):
+                q = (x + round(j * .5 * math.sin(2 * math.pi * t / 6 - j * .5 + i)), lo[x] + 1 + j); o[q] = 'u' if j % 3 else 'w'
+                if j < n // 2: o[q[0] + 1, q[1]] = 'w'
+    return o
 def mantle(fr, t, lv, s):
-    f = {'down': F, 'up': B, 'right': S}[fr.dir]; r = fr.dir == 'right'
+    f = {'down': F, 'up': B, 'right': S}[fr.dir] if lv < 3 else {'down': F3, 'up': B3, 'right': S3}[fr.dir]; r = fr.dir == 'right'
     if fr.act == 'walk':
         s0 = hang(fr, t, 3, .4); c = cloth((SIDE if r else FRONT)[lv], f, (lambda v: -v * (abs(s0(v)) + 1)) if r else s0, fr.bob)
-        c = biggest(tongues(c, fingers(t, True, *(CUTR if r else CUT)[lv]))); return earth(land(c, fr, t), t, [(x, 1 + (x % 3 == 0)) for x in range(-27 + lv, 19, 4)])
+        c = biggest(tongues(c, fingers(t, True, *(CUTR if r else CUT)[lv])))
+        if lv == 3: return clump(land(c, fr, t), fr, t)
+        return earth(land(c, fr, t), t, [(x, 1 + (x % 3 == 0)) for x in range(-27 + lv, 19, 4)])
     return rest(fr, t, lv, s)
 DEEP = (4, 7, 11)
 def sunk(t, lv): return DEEP[2] if lv == 3 else tide(t, (0, DEEP[lv - 1] - 1), (12, DEEP[lv - 1] + 2), (15, DEEP[lv - 1] - 3), (18, DEEP[lv - 1] - 1))
@@ -138,7 +158,7 @@ def dress(fr, level, t):
     else:
         n = 0 if w else lid(t); x0, x1 = (0, 6) if r else (-6, 6); base = -16 + b + s
         op = {(x, y) for y in range(base, base + 7 - n) for x in range(x0 + (y == base + 6 - n), x1 - (y == base + 6 - n))}
-        fc = {p: c for p, c in move(shut(fr), 0, s).items() if p in op and n < 4 and (p[0] > -5 or not r)}; ey = eyes(fr, 'W', 'k', None, s)
+        fc = {p: c for p, c in move(headpx(fr) if w else shut(fr), 0, s).items() if p in op and n < 4 and (p[0] > -5 or not r)}; ey = eyes(fr, 'W', 'k', None, s)
         if n == 0 and 7 <= t % 24 <= 9 and not w and not r: ey = {(x + (1 if x in (-3, 2) else -1), y): c for (x, y), c in ey.items()}
         body = stack(m, {p: 'k' for p in op}) | fc | {p: c for p, c in ey.items() if p in op}
     if lv == 3: body |= {p: c for p, c in blooms(t, w, {p for p, c in m.items() if c != 'w' and (c != 'u' or not w)}).items() if body.get(p) != 'W'}

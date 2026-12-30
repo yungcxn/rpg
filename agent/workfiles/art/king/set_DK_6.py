@@ -2,7 +2,7 @@
 from parts3_DK_6 import *
 NAME = 'the crown is on somebody taller'
 LINE = 'The crown is not on his head. It is on whoever stands there with him.'
-LEVELS = ('a heavy crown hangs in the air above him; when he stops it bows down to look at him, and there are bigger footprints beside his', 'two calm eyes open under the crown, over a collar with nobody in it', 'a long violet coat with empty sleeves hangs round the boy, and nobody is seen in it')
+LEVELS = ('a heavy crown hangs in the air above him; when he stops it bows down to look at him, and there are bigger footprints beside his', 'under the crown two heavy eyes open and look down at him, over a collar with nobody in it', 'a long violet coat with empty sleeves hangs round the boy, and nobody is seen in it')
 FLOATS = True
 CROWN = {1: '''
 .s....Ws....o.
@@ -84,17 +84,26 @@ def coat(fr, level, t, bow):                          # (behind him, before him)
         o = over(o, a, b) if not up else over(a, b, c)
     elif up: o = c
     return move(o, 0, lift), move(over(ringed(far), {}), 0, lift) if up else {}, move(ringed(near), 0, lift) if up else {}
-V = ('.... WWWW WppW', '.... WWWp .WWp', '.... pWWW pWW.')
-def eyes2(d, x, y, look, shut, k):                    # two calm eyes, bigger than his; look 1: down at him
+BROW = {'down': '.nnkkkkkkkkkknn. .nkpippkkpippkn. ..kWWWWkkWWWWk.. ..kWWWWkkWWWWk.. ...kkkk..kkkk...', 'right': '.....nkkkkkkkkkn .......kkkpippk. .........kWWWWk. .........kWWWWk. ..........kkkk..'}
+def eyes2(d, x, y, look, shut, k):                    # his brow in the dark under the rim, two heavy lids, and eyes that look down at the boy
     if d == 'up': return {}
-    o = {}
-    for a in ((-6, 3) if d == 'down' else (4,)):
-        g = ('.... pppp ....' if shut else V[0] if look else V[1] if a < 0 or d != 'down' else V[2]).split()
-        o.update(move(ringed(rows(a, 0, ' '.join(g))), 0, round(k * (a + 2) * .6)))
-    return move(o, round(x), round(y))
+    o = rows(-8, 0, BROW[d])
+    for a in ((-5, 1) if d == 'down' else (2,)):
+        o.update(rows(a, 2, 'pipp kkkk' if shut else '.... .pp.' if d == 'down' else '.... ..kk' if look else '..kk ....'))
+    return move(tilt(o, k * .6), round(x), round(y) + (2 if not look else 0))
 def pose(fr, t):                                      # how far the tall one bows (0..1), his sway and his tilt
     if fr.act == 'walk': return 0, 1.4 * wave(t, 2, -.1), 1 if t % 12 in (3, 4, 9, 10) else 0
     return keyed(t, (0, 0), (7, 0), (11, 1), (17, 1), (22, 0)), 0, 0
+def uncut(px):                                        # a mark that would be sliced by the page's edge goes as a whole
+    todo = set(px); o = {}
+    while todo:
+        st = [todo.pop()]; got = set(st)
+        while st:
+            x, y = st.pop()
+            for p in [(x + a, y + b) for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2)]:
+                if p in todo: todo.remove(p); st.append(p); got.add(p)
+        if all(-33 < x < 32 and -45 < y < 20 for x, y in got): o.update({p: px[p] for p in got})
+    return o
 def dress(fr, level, t):
     d = fr.dir
     if d == 'left': return turnq(dress(at(fr.act, 'right', t), level, t))
@@ -104,10 +113,10 @@ def dress(fr, level, t):
     x0 = (-3 - (3 if walk else 0) + 2 * bow) if side else sx; y0 = (-27, -29, -30)[level - 1] + up * (level == 3) + sy + ((2.4, 2, 2)[level - 1] * bow if not up else -.6 * bow)
     k = (.16 + .12 * bow) if side else (-.14 - .08 * bow + (.05 * wave(t, 2) if walk else 0)) * (-1 if up else 1)
     cr = hung(CROWN[level], x0, y0, k, t)
-    ground = dents(fr, t, 9, 1 + (level > 1), back=4) if walk or level < 3 else {}
+    ground = uncut(dents(fr, t, 9, 1 + (level > 1), back=4)) if walk or level < 3 else {}
     if level > 1:
         behind, mid, near = coat(fr, level, t, 0)
         if up: him = over(mid, him, behind, near); behind = {}
-        front.update(eyes2(d, x0, y0 + 1, bow > .5, t in (14, 15) or walk and t == 5, k))
+        front.update(eyes2(d, x0, y0, bow > .5, t in (14, 15) or walk and t == 5, k))
     front.update(cr)
     return done(Look(him, behind, front, glow, ground))

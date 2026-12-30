@@ -1,10 +1,10 @@
-# set_DK_4.py: played backwards: the cape flies ahead of him, splinters fly into its torn hem and mend it, his prints lie there before he steps; at rest all of it comes apart again
+# set_DK_4.py: played backwards: the cape flies ahead of him, scraps fly into its torn hem and mend it, his prints lie there before he steps; at rest all of it comes apart again
 from parts3_DK_3 import *
 NAME = 'played backwards'
 LINE = 'Everything on him happens backwards.'
 LEVELS = ('The cape flies ahead of him, and his footprints lie there before he steps.',
-          'Splinters fly in from the way he goes and mend the cape. When he stops it breaks again.',
-          'The crown too is whole only while he walks. It bursts when he stops, and flies back together.')
+          'Torn to the shoulders: scraps fly in from the way he goes and mend it. When he stops, cape and crown come apart again.',
+          'Hardly anything holds: long red rags stream ahead, and when he stops the crown bursts into the air and rushes back together.')
 FLOATS = True
 CROWN = {1: '''
 ....WW........
@@ -44,10 +44,13 @@ AHEAD = dict(down=(.25, 1), right=(1, -.1), up=(.75, -.6))
 SHAPE = {'down': {1: ((-7, -10), (6, -10), (-3, 7), (17, 2)), 2: ((-7, -10), (6, -10), (-4, 10), (21, 5)), 3: ((-7, -10), (6, -10), (-6, 13), (25, 7))},
          'right': {1: ((-2, -11), (-3, -7), (20, -16), (17, -2)), 2: ((-2, -11), (-3, -7), (24, -20), (21, 0)), 3: ((-2, -11), (-3, -7), (25, -23), (23, 3))},
          'up': {1: ((-1, -12), (6, -6), (9, -27), (19, -9)), 2: ((-1, -12), (6, -5), (9, -34), (24, -10)), 3: ((-1, -12), (6, -5), (10, -39), (27, -10))}}
-def burst(t, walk):                                   # 0 whole, 1 apart: it drifts apart slowly and rushes back together
-    return 0 if walk else keyed(t, [(0, 0), (2, 0), (12, 1), (15, 1), (22, 0)])
+BASE = {1: 0, 2: .3, 3: .4}
+def burst(t, walk, lv=1):                                   # 0 whole, 1 apart: it drifts apart slowly and rushes back together
+    return 0 if walk else max(BASE[lv], keyed(t, [(0, 0), (2, 0), (12, 1), (15, 1), (22, 0)]))
+# the rags its hem is torn into: (middle, half the breadth, how long, where the tear begins)
+RAG = {1: ((.17, .2, 1, .72), (.5, .19, .92, .7), (.85, .19, 1.02, .74)), 2: ((.13, .16, .92, .5), (.48, .2, 1.02, .46), (.86, .17, .86, .52)), 3: ((.09, .12, .84, .34), (.36, .15, 1.02, .3), (.65, .13, .8, .36), (.92, .11, 1, .32))}
 def cape(fr, t, lv):
-    w = fr.act == 'walk'; a, b, c, d = SHAPE[fr.dir][lv]; B = burst(t, w); ax, ay = AHEAD[fr.dir]; seeds = SEEDS[lv]; amp = (1.1 + .5 * lv) * (1 if w else .5); bb = fr.bob
+    w = fr.act == 'walk'; a, b, c, d = SHAPE[fr.dir][lv]; B = burst(t, w, lv); ax, ay = AHEAD[fr.dir]; seeds = SEEDS[lv]; amp = (1.1 + .5 * lv) * (1 if w else .5); bb = fr.bob
     nx, ny = -ay, ax
     def at_(u, v):
         x = lerp(lerp(a[0], b[0], u), lerp(c[0], d[0], u), v); y = lerp(lerp(a[1], b[1], u), lerp(c[1], d[1], u), v) + bb * (1 - v)
@@ -56,20 +59,24 @@ def cape(fr, t, lv):
     def who(u, v):
         if v < FIX[lv] + .06 * math.sin(u * 9): return -1, 9
         q = sorted((math.hypot((u - p) * 1.1, v - z), i) for i, (p, z) in enumerate(seeds)); return q[0][1], (q[1][0] - q[0][0]) if len(q) > 1 else 9
-    jag = lambda u: 1 - (.2 if fr.dir in ('right', 'left') else .1) * abs(math.sin(u * 3 * math.pi + .5)) - .05 * (int(u * 13) % 2) - .16 * abs(2 * u - 1) ** 5
+    if fr.dir == 'right': c, d = (c[0] - (lv == 3), c[1] + 3), (d[0] - 1 - (lv == 3), d[1] + 2)
+    TG = RAG[lv]
+    def left_(u, v):                                  # how far inside the rags the cloth is here: under 0 it is torn away
+        if v < .02: return 1
+        return max(min(1 - (v / l) ** 6, (h * (1 - max(0, (v - z) / (l - z)) ** 1.6) if v < l else -1) - abs(u - c_ - .05 * math.sin(7 * v + i * 2))) if v > z else 1 for i, (c_, h, l, z) in enumerate(TG))
     def P(u, v):
-        if v > jag(u): return None
+        if left_(u, v) < 0: return None
         x, y = at_(u, v); i, _ = who(u, v)
         if i >= 0 and B:
-            p, z = seeds[i]; far = (3 + 1.2 * lv) * (z - FIX[lv] + .35); x += B * far * (ax + (p - .5) * abs(ay) * 1.3 + .3 * math.sin(i * 2.4)); y += B * far * (ay + (p - .5) * abs(ax) * 1.3 + .3 * math.cos(i * 2.4))
+            p, z = seeds[i]; far = (3 + 1.2 * lv) * (.7 if fr.dir == 'right' else 1) * (z - FIX[lv] + .35); x += B * far * (ax + (p - .5) * abs(ay) * 1.3 + .3 * math.sin(i * 2.4)); y += B * far * (ay + (p - .5) * abs(ax) * 1.3 + .3 * math.cos(i * 2.4))
         return x, y
     FO = ((0, 'r'), (.07, 'w'), (.2, 'k'), (.27, 'r'), (.33, 'w'), (.5, 'k'), (.57, 'w'), (.72, 'w'), (.86, 'k'))
     def tone(u, v, x, y):
-        i, e = who(u, v); edge = jag(u) - v
-        if edge < .05: return 'W' if (int(u * 9) + t // 3) % 4 == 0 else 'y'
-        if edge < .1 and lv > 1: return 'b'
-        if lv > 1 and (i >= 0 and (e < .05 or v < FIX[lv] + .03 + .06 * math.sin(u * 9))): return 'y' if B > .1 or (int(v * 9 + u * 5) % 3) else 'w'
-        if B > .1 and i < 0 and v > FIX[lv] - .05 + .06 * math.sin(u * 9): return 'y'
+        i, e = who(u, v); edge = left_(u, v)
+        if v > .3 and edge < .045:                    # a red rim, gold only where the rag ends
+            l = min(RAG[lv], key=lambda q: abs(u - q[0]))[2]; return ('s' if u < .5 else 'o') if v > l - .09 else 'r' if u < .6 else 'w'
+        if lv > 1 and (i >= 0 and (e < .05 or v < FIX[lv] + .03 + .06 * math.sin(u * 9))): return 'u' if B > .1 or int(v * 9 + u * 5) % 3 else 'w'
+        if B > .1 and i < 0 and v > FIX[lv] - .05 + .06 * math.sin(u * 9): return 'u'
         c = [q for s, q in FO if u >= s][-1]
         return 'w' if c == 'r' and v > .8 else c
     n = 44 + 14 * lv; return patch(P, tone, n, n)
@@ -84,9 +91,9 @@ def boot(fr, t, lv):                                  # his prints lie ahead and
             x, y = ((-5, 1)[n], -1) if fr.dir != 'right' else (0, (-1, 2)[n])
             o |= onto(fr, t, -r, rows(x, y, 'nn. nnn .nn' if fr.dir != 'right' else 'nn.n nnnn'))
     return o
-CHIP = ('Wy yb', '.W. Wyb .b.', 'Wyb .b.', 'yW .y')
-BIG = ('.Wy Wyb yb.', '.WW. Wyyb .yb.', 'WWy. .yyb ..b.', '.W. Wyb .yb')
-def chips(fr, t, lv):                                 # splinters of sky come flying from where he goes, faster and faster, into the hem
+CHIP = ('sr rw', '.s. srw .w.', 'orw .w.', 'ro .r')
+BIG = ('.sr orw rw.', '.ss. orrw .rw.', 'ssr. .rrw ..w.', '.s. orw .rw')
+def chips(fr, t, lv):                                 # scraps of his own cape come flying from where he goes, faster and faster, into the hem
     if fr.act != 'walk': return {}
     o = {}; a, b, c, d = SHAPE[fr.dir][lv]; ax, ay = AHEAD[fr.dir]
     for i in range(1 + lv):
@@ -99,8 +106,8 @@ def chips(fr, t, lv):                                 # splinters of sky come fl
 CUTS = ((-3.5, -20), (2.5, -23), (6, -18), (-6, -19), (0, -26))
 def part(x, y, cx, b): return min(range(5), key=lambda j: (x - cx - CUTS[j][0]) ** 2 * 1.2 + (y - b - CUTS[j][1]) ** 2 * .6)
 def shards(px, fr, t, cx, lv):                            # the crown in five splinters
-    B = burst(t, fr.act == 'walk') if lv == 3 else 0
-    if lv == 3: px = {(x, y): ('W' if t == 22 and fr.act != 'walk' else 'y' if t == 23 and fr.act != 'walk' else 'u') if c in 'so' and (x + 1, y) in px and part(x, y, cx, fr.bob) != part(x + 1, y, cx, fr.bob) else c for (x, y), c in px.items()}
+    B = burst(t, fr.act == 'walk', lv) * (.55 if lv == 2 else 1) if lv > 1 else 0
+    if lv > 1: px = {(x, y): ('W' if t == 22 and fr.act != 'walk' else 'y' if t == 23 and fr.act != 'walk' else 'u') if c in 'so' and (x + 1, y) in px and part(x, y, cx, fr.bob) != part(x + 1, y, cx, fr.bob) else c for (x, y), c in px.items()}
     if not B: return rim(px)
     P = {}
     for (x, y), c in px.items():
@@ -109,6 +116,16 @@ def shards(px, fr, t, cx, lv):                            # the crown in five sp
     for i, q in P.items():
         a, b = CUTS[i]; k = 5 * B * (1 + .15 * i); dx, dy = (a - .3) / 6, (b + 17.5) / 6; o.append(move(q, round(dx * k), round(dy * k * .8 - 5 * B)))
     return stack(*o)
+def uncut(px):                                        # a mark that would be sliced by the page's edge goes as a whole
+    todo = set(px); o = {}
+    while todo:
+        st = [todo.pop()]; got = set(st)
+        while st:
+            x, y = st.pop()
+            for p in [(x + a, y + b) for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2)]:
+                if p in todo: todo.remove(p); st.append(p); got.add(p)
+        if all(-33 < x < 32 and -45 < y < 20 for x, y in got): o.update({p: px[p] for p in got})
+    return o
 def dress(fr, level, t):
     lv, d, b, w = level, fr.dir, fr.bob, fr.act == 'walk'
     if d == 'left': q = dress(at(fr.act, 'right', t), lv, t); return Look(mirror(q.body), glow=mirror(q.glow), ground=mirror(q.ground))
@@ -125,4 +142,4 @@ def dress(fr, level, t):
     cr = {p: c for p, c in crown(CROWN[lv], fr, t, x0=x0, k=.08, wide=99).items() if c != 'k'}
     cs = shards(cr, fr, t, -1 if d == 'right' else 0, lv)
     body |= cs
-    return done(body, fr, glow=chips(fr, t, lv), ground=boot(fr, t, lv))
+    return done(body, fr, glow=uncut(chips(fr, t, lv)), ground=uncut(boot(fr, t, lv)))

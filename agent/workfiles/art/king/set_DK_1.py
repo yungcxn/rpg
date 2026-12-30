@@ -90,6 +90,9 @@ def flare(px, cx, k):                                 # from the side the cloak'
         n = round(k(y)) if x >= cx else 0; o[x + n, y] = c
         if x == cx: o.update({(x + j, y): c for j in range(n)})
     return o
+def lit(fr, t, where):                                # the lamp's light lies on the grass as one patch, its edge broken by the blades
+    vx, vy = SPEED[fr.dir] if fr.act == 'walk' else (0, 0); ox, oy = round(vx * t), round(vy * t); w = lambda x, y: bool(where(x, y))
+    return {(x, y): 'l' for x in range(-32, 33) for y in range(-12, 20) if w(x, y) and ((x + ox) % 64 * 7 + (y + oy) % 48 * 13) % 11 > 1 and (all(w(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) or ((x + ox) * 2 + (y + oy)) % 3)}
 def dress(fr, level, t):
     d = fr.dir
     if d == 'left': return turnq(dress(at(fr.act, 'right', t), level, t))
