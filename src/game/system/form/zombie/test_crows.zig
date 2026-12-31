@@ -20,7 +20,7 @@ fn beside(level: u3, dxs: []const i32) Game {
     for (dxs, homes[0..dxs.len]) |dx, *home| home.* = .{ spot[0] + dx, spot[1] };
     test_util.arena(&game, homes[0..dxs.len], kinds[0..dxs.len]);
     game.player.form = .zombie;
-    game.player.scariness = @intCast(level);
+    game.player.zombie.body = @intCast(level);
     for (dxs, 0..) |dx, i| {
         const off = game.player.feet_middle() + fixed.from_px(.{ dx, 0 }) - game.mobs.feet(i);
         game.mobs.pos[i] += off;

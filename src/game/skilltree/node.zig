@@ -2,7 +2,18 @@
 
 const std = @import("std");
 
-pub const Branch = enum(u4) { blade, body, signal, hands, forms, cyborg, vampire, wolf, pirate };
+pub const Branch = enum(u4) {
+    blade,
+    body,
+    signal,
+    hands,
+    forms,
+    cyborg,
+    vampire,
+    wolf,
+    pirate,
+    zombie,
+};
 
 pub const Tool = enum(u3) {
     overdrive_punch,
@@ -47,6 +58,17 @@ pub const Track = enum(u6) {
     anchor,
     cutlass,
     captain,
+    thorn,
+    sword,
+    door,
+    shovel,
+    telly,
+    arm,
+    irons,
+    gallows,
+    candelabra,
+    plough,
+    casket,
 };
 
 /// the track of the body that carries a weapon's levels: none of them is above the body's own
@@ -57,7 +79,9 @@ pub fn body_of(track: Track) ?Track {
         .wheel, .umbrella, .thrower, .pipe, .drill, .fork => .chassis,
         .drain, .swarm, .vein, .shadow, .forge => .coat,
         .claws, .night, .jaw, .tree, .bone, .howl, .ring => .scariness,
-        .chassis, .coat, .scariness, .eyes => null,
+        .sword, .door, .shovel, .telly, .arm, .irons => .thorn,
+        .gallows, .candelabra, .plough, .casket => .thorn,
+        .chassis, .coat, .scariness, .thorn, .eyes => null,
         // his body has no levels
         .flag, .gun, .anchor, .cutlass, .captain => null,
     };
@@ -184,6 +208,28 @@ pub const Id = enum(u8) {
     cutlass_3,
     captain_2,
     captain_3,
+    thorn_2,
+    thorn_3,
+    sword_2,
+    sword_3,
+    door_2,
+    door_3,
+    shovel_2,
+    shovel_3,
+    telly_2,
+    telly_3,
+    arm_2,
+    arm_3,
+    irons_2,
+    irons_3,
+    gallows_2,
+    gallows_3,
+    candelabra_2,
+    candelabra_3,
+    plough_2,
+    plough_3,
+    casket_2,
+    casket_3,
 };
 
 pub const Info = struct {
@@ -229,6 +275,17 @@ pub const base_level = std.enums.EnumArray(Track, u3).init(.{
     .anchor = 1,
     .cutlass = 1,
     .captain = 1,
+    .thorn = 1,
+    .sword = 1,
+    .door = 1,
+    .shovel = 1,
+    .telly = 1,
+    .arm = 1,
+    .irons = 1,
+    .gallows = 1,
+    .candelabra = 1,
+    .plough = 1,
+    .casket = 1,
 });
 
 // a weapon's twig (Skilltree.zig twigs): <weapon>_rule (blade level 2) off the root, then
@@ -355,6 +412,26 @@ pub const table = blk: {
         const track, const ids = weapon;
         by_node.set(ids[0], level(track, 2, .pirate, null, 1, .none));
         by_node.set(ids[1], level(track, 3, .pirate, ids[0], 3, .none));
+    }
+
+    by_node.set(.thorn_2, level(.thorn, 2, .zombie, null, 1, .none));
+    by_node.set(.thorn_3, level(.thorn, 3, .zombie, .thorn_2, 3, .none));
+    const belongings = [_]struct { Track, [2]Id }{
+        .{ .sword, .{ .sword_2, .sword_3 } },
+        .{ .door, .{ .door_2, .door_3 } },
+        .{ .shovel, .{ .shovel_2, .shovel_3 } },
+        .{ .telly, .{ .telly_2, .telly_3 } },
+        .{ .arm, .{ .arm_2, .arm_3 } },
+        .{ .irons, .{ .irons_2, .irons_3 } },
+        .{ .gallows, .{ .gallows_2, .gallows_3 } },
+        .{ .candelabra, .{ .candelabra_2, .candelabra_3 } },
+        .{ .plough, .{ .plough_2, .plough_3 } },
+        .{ .casket, .{ .casket_2, .casket_3 } },
+    };
+    for (belongings) |weapon| {
+        const track, const ids = weapon;
+        by_node.set(ids[0], level(track, 2, .zombie, null, 1, .none));
+        by_node.set(ids[1], level(track, 3, .zombie, ids[0], 3, .none));
     }
     break :blk by_node;
 };

@@ -36,7 +36,7 @@ test "petals fall off him from the second level on, more at the last" {
     for (&fell, 1..) |*n, level| {
         var game = Game.init_plain();
         game.player.form = .zombie;
-        game.player.scariness = @intCast(level);
+        game.player.zombie.body = @intCast(level);
         for (0..432) |tick| {
             game.tick = @intCast(tick);
             step(game.make_scene(), false);

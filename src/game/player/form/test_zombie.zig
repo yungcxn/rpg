@@ -24,7 +24,7 @@ fn at_rest() Player {
 test "every gait at every level and side shows his body, and goes on through its frames" {
     for (1..zombie_pack.levels + 1) |level| for (std.enums.values(SheetStrip.Dir)) |dir| {
         var player = at_rest();
-        player.scariness = @intCast(level);
+        player.zombie.body = @intCast(level);
         player.dir = dir;
         for ([_]Player.Mode{ .idle, .walk, .run, .roll }) |mode| {
             player.mode = mode;

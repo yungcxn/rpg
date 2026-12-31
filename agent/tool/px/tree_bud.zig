@@ -14,7 +14,8 @@ const render = @import("raster/render.zig");
 
 // in the order of tree_buds.py KINDS and the menu atlas rows
 const branches = [_][]const u8{
-    "blade", "body", "signal", "hands", "forms", "cyborg", "vampire", "wolf", "pirate",
+    "blade",  "body", "signal", "hands", "forms", "cyborg", "vampire", "wolf", "pirate",
+    "zombie",
 };
 const slot_w = 32;
 const slot_h = 48;

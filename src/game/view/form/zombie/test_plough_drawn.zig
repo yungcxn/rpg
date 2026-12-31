@@ -8,6 +8,7 @@ const Sorted = @import("engine:Sorted.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const Game = @import("../../../Game.zig");
 const player_look = @import("../../../player/look.zig");
+const Drowning = @import("../../../player/Drowning.zig");
 const stored = @import("../../../art/base/stored.zig");
 const lighting = @import("../../../world/lighting.zig");
 const input_control = @import("../../../input/control.zig");
@@ -153,7 +154,7 @@ test "plough drawn: eight furrows of three across the view fit, each picture is 
     try t.expect(most.beds * 2 >= furrow_drawn.max_ground);
 }
 
-test "plough drawn: only the third one lights the grass, by night, as its ribs stand open" {
+test "plough drawn: only the third one lights the grass, by night, its ribs open, not under water" {
     for ([_]u2{ 2, 3 }) |level| {
         var game = alone(level, .right);
         var most: Most = .{};
@@ -163,5 +164,7 @@ test "plough drawn: only the third one lights the grass, by night, as its ribs s
         const lit: ?layout.Light = plough_drawn.light(&game, lighting.sun(0));
         try t.expectEqual(level == 3, lit != null);
         try t.expectEqual(null, plough_drawn.light(&game, lighting.sun(12)));
+        game.drowning = .{ .at = game.player.pos, .ticks = Drowning.held_ticks + 1 };
+        try t.expectEqual(null, plough_drawn.light(&game, lighting.sun(0)));
     }
 }

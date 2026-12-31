@@ -14,6 +14,7 @@ const render = @import("raster/render.zig");
 
 const sky = @backingInt(palette.Color.sky);
 const mist = @backingInt(palette.Color.snow);
+const menu_png = "assets/menu.png";
 const haze_first = 612;
 const haze_period = 4;
 
@@ -37,7 +38,9 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
     if (words.len < 1) return error.Usage;
     const arena = ctx.arena;
     const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, words[0], arena, .unlimited);
-    const path = if (words.len > 1) words[1] else "assets/menu.png";
+    const path = if (words.len > 1) words[1] else menu_png;
+    const loose = words.len > 2 and std.mem.eql(u8, words[2], "loose");
+    if (loose and std.mem.eql(u8, path, menu_png)) return error.Usage;
     const shot = try Shot.parse(arena, text, "tree");
     const fits = shot.w == menu_atlas.w and shot.h == menu_atlas.tree_h;
     if (!fits or shot.tris.len != 1) return error.BadCell;
@@ -46,10 +49,10 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
     if (problems.items.len != 0) {
         try out.flush();
         fault.print(problems.items, shot.parts);
-        return error.Structure;
+        if (!loose) return error.Structure;
     }
     const img = try image.file.read_png(ctx.io, arena, path);
-    const signed = try with_signs(ctx, px, shot);
+    const signed = try with_signs(ctx, px, shot, loose);
     var changed: usize = 0;
     for (0..menu_atlas.tree_h) |y| for (0..menu_atlas.w) |x| {
         const index = signed[y * menu_atlas.w + x];
@@ -78,7 +81,7 @@ fn sign_of(sheet: png.Rgba, nth: usize) !Sign {
 }
 
 // the signs on their cords, each by its highest px: `sign_<weapon>` marks the cord's end
-fn with_signs(ctx: *Ctx, px: []const u8, shot: Shot) ![]const u8 {
+fn with_signs(ctx: *Ctx, px: []const u8, shot: Shot, loose: bool) ![]const u8 {
     const out = try ctx.arena.dupe(u8, px);
     const sheet = try ctx.read_sheet();
     var hung: usize = 0;
@@ -94,7 +97,7 @@ fn with_signs(ctx: *Ctx, px: []const u8, shot: Shot) ![]const u8 {
             if (color != 0) out[(top + i / sign_px) * shot.w + left + i % sign_px] = color;
         }
     };
-    if (hung != menu_atlas.signs.len) return error.SignMissing;
+    if (hung != menu_atlas.signs.len and !loose) return error.SignMissing;
     return out;
 }
 
@@ -110,10 +113,11 @@ test "sky is blue above the haze, mist below, and mixes in between" {
 pub const commands = [_]PxCommand{
     .{
         .name = "tree",
-        .args = "<tree.tri> [atlas.png]",
+        .args = "<tree.tri> [atlas.png [loose]]",
         .help =
         \\render the skill tree (tree_menu.py) over its sky into the menu atlas rows 0..720,
-        \\the cyborg's and the pirate's signs from the sheet on it
+        \\the cyborg's and the pirate's signs from the sheet on it;
+        \\loose: a look at a failing or half a tree, in another file than the game's
         ,
         .run = command,
     },

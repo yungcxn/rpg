@@ -48,6 +48,7 @@ pub fn wields(game: *Game, fighter: combat.Weapon, level: u2) void {
     player.hats.levels = game.skilltree.hat_levels();
     player.beast.held.levels = game.skilltree.beast_levels();
     player.alien.held.levels = game.skilltree.alien;
+    player.zombie.body = @intCast(game.skilltree.level(.thorn));
     player.zombie.held.levels = game.skilltree.zombie_levels();
     const of_forms = .{
         .{ .vampire, "sets" },  .{ .pirate, "hats" }, .{ .wolf, "beast" }, .{ .alien, "alien" },

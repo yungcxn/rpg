@@ -455,8 +455,8 @@ SHELL (in main 2026-12-26; numbers: fight/form/zombie.zig, the session's own)
 - stand-ins, the user's to pick (zombie-morph): the ring's name (Thorn-ring) and picture, the
   princess's line, his change, the human's pant when out of breath. The bag holds 20 stacks of
   food for 21.
-- his body's level is the wolf's (scariness), the sword at rest has the body's: both until the tree
-  and the sword are there. No weapon yet, so the attack keys do nothing.
+- his body's level is his own track in the tree, thorn (ctl thorn <1..3>), read as
+  player.zombie.body; each weapon's its own (ctl level <weapon> <1..3> lifts his body along).
 - no page and no clips for the weapons left (the user 2026-12-26: "you dont need to record and show
   the weapons if we already agreed on them and you did them exctly like the clips"): the side is
   held against the pick by a check, front and behind are the session's to judge; shown is only what
@@ -481,8 +481,7 @@ SWORD (in main 2026-12-26; the numbers are the session's own)
 - light held begins as the first thrust would land; small foes hang on the point (1, 2, 3), a big
   one is pushed back slower, and each blow it gives him then drives the sword two steps.
 - the fall: harm grows by the stage and by every barb it breaks; level 3's cut runs on 34 px.
-- its sounds: recipe/form/zombie/sword.zig, played by weapon/Driven/Din.zig; no tree node, his
-  weapon level is Skilltree.zombie (level driven <1..3>).
+- its sounds: recipe/form/zombie/sword.zig, played by weapon/Driven/Din.zig.
 - films: live/sword.sh <level> <light|lean|heavy|fall> <side> [blows], PX= PY= the tile;
   then sheet.py.
 DOOR (in main 2026-12-26; the numbers are the session's own)
@@ -498,8 +497,7 @@ DOOR (in main 2026-12-26; the numbers are the session's own)
 - what is left on the ground works each .75 s: level 2 slows, 3 burns. The burst of the held heavy
   grows by the dents it throws out; none kept: the smallest.
 - its shadow is the renderer's, crumb of doorfx is not used (the game's clods).
-- its sounds: recipe/form/zombie/door.zig, played by weapon/Door/Din.zig; no tree node (level door
-  <1..3>), the swap key changes sword and door.
+- its sounds: recipe/form/zombie/door.zig, played by weapon/Door/Din.zig.
 - films: live/door.sh <level> <move> <side> [dents], then sheet.py.
 SHOVEL (built 2026-12-26; the numbers are the session's own)
 - where things are: fight/form/zombie/shovel.zig (moves, the whirl's places, harm), system/weapon/
@@ -542,8 +540,7 @@ SCREEN (in main 2026-12-27, called telly in code; the numbers are the session's 
 - left out: the ruts it tears as it is dragged (clods only); the big foe the cable winds round.
 - frame time, optimized, 12-26 beside another gate: cpu median 0.050, p99 0.11, its picture at most
   0.12 ms (shovel 0.030, 0.07; sword 0.042, 0.11).
-- its sounds: recipe/form/zombie/telly.zig, played by weapon/Telly/Din.zig; no tree node (level
-  telly <1..3>).
+- its sounds: recipe/form/zombie/telly.zig, played by weapon/Telly/Din.zig.
 - films: live/telly.sh <level> <light|round|heavy|held|walk|lurch> <side>, live/films.sh builds and
   films several.
 ARM (in main 2026-12-29; the weapon is arm in code, its files loose_arm: limb is the alien's; the
@@ -573,8 +570,7 @@ numbers are the session's own)
   has him (a crab rolled away); the further he went from it the faster it comes; other weapon in
   hand: it is in his hand at once; who snags on a post for 6 ticks falls out of the hand.
 - frame time, optimized, 12-29: cpu p50 0.041, p99 0.149 ms (screen 0.046, 0.149).
-- its sounds: recipe/form/zombie/arm.zig, played by weapon/Arm/Din.zig; no tree node (level arm
-  <1..3>). films: live/arm.sh.
+- its sounds: recipe/form/zombie/arm.zig, played by weapon/Arm/Din.zig. films: live/arm.sh.
 IRONS (in main 2026-12-29; the numbers are the session's own)
 - where things are: fight/form/zombie/irons.zig (moves, harm by heat), player/ZombieIrons.zig (which
   side they lie on), player/form/zombie/irons.zig (his picture, wrist and ankle),
@@ -590,8 +586,7 @@ IRONS (in main 2026-12-29; the numbers are the session's own)
   strikes once; a wall or a tree stops a thrown iron, one he turns with goes on over it and rings;
   nobody stands in the lying iron; what it strikes and breaks (pot, bush) does not stop it; wood and
   water do not tear; a blow he takes blinks him, not them.
-- its sounds: recipe/form/zombie/irons.zig, played by weapon/Irons/Din.zig; no tree node (level
-  irons <1..3>).
+- its sounds: recipe/form/zombie/irons.zig, played by weapon/Irons/Din.zig.
 - frame time, optimized, 12-29: cpu p50 0.051, p99 0.158 ms.
 - films: live/irons.sh <level> <light|haul|heavy|hot|whirl|walk|dash> <side> (PX=450 PY=720 is open
   grass; NOMOB=1 alone; G tiles to the foe), live/irons_sheet.py lays them out.
@@ -622,8 +617,7 @@ GALLOWS (begun 2026-12-29, right in main; the weapon will be gallows in code)
   pick; what is wound round a foe is cut to the foe's own px; it is drawn over whom it sits on; a
   shade of the pen is lit as the ground (unlit navy shone at night: arm and irons mended too);
   while he stands or walks the dead one wakes now and then and the post flakes or drips.
-- its sounds: recipe/form/zombie/gallows.zig, played by weapon/Gallows/Din.zig; no tree node (level
-  gallows <1..3>).
+- its sounds: recipe/form/zombie/gallows.zig, played by weapon/Gallows/Din.zig.
 - frame time, optimized, 12-29: cpu p50 0.060, p99 0.179 ms.
 - films: live/gallows.sh <level> <light|sway|heavy|run|big|walk|dash|idle> <side> (PX=450 PY=718 is
   open grass; N foes, G tiles to the first, MOB=ogre, CLOCK=0), live/at.py lays crops out.
@@ -654,8 +648,7 @@ CANDELABRA (begun 2026-12-29, right in main; candelabra in code, its sheets cand
 - decided while drawing: it strikes on the tick it lies there whole (fell 1, ram 3 ticks after his
   frame): the hit stop held it half way down; he turns to his other side before the stand goes by
   him, else it jumped back for two ticks; half way over it is on a big one, not behind him.
-- its sounds: recipe/form/zombie/candelabra.zig, played by weapon/Candelabra/Din.zig; no tree node
-  (level candelabra <1..3>).
+- its sounds: recipe/form/zombie/candelabra.zig, played by weapon/Candelabra/Din.zig.
 - frame time, optimized, 12-29: cpu p50 0.096, p99 0.169 ms, by night with all its lights.
 - films: live/candelabra.sh <level> <fell|combo|big|push|ram|draw|walk|turn|dash|idle> <side> (as
   gallows.sh; MOB=ogre for big, CLOCK=0 night).
@@ -686,8 +679,7 @@ PLOUGH (begun 2026-12-29, right in main; plough in code, its sheets plough and f
   ears stay up till the wave is there; from the tap into the pull he leans on, he stood up again for
   two frames; the third one's ears turn to foes within 120 px; nothing sprays where nothing tore;
   standing wheat sheds chaff (2) and embers (3), as in the kit.
-- its sounds: recipe/form/zombie/plough.zig, played by weapon/Plough/Din.zig; no tree node (level
-  plough <1..3>).
+- its sounds: recipe/form/zombie/plough.zig, played by weapon/Plough/Din.zig.
 - frame time, optimized, 12-29: cpu p50 0.072, p99 0.206 ms, three furrows of three, by night.
 - films: live/plough.sh <level> <light|combo|pull|stamp|burst|walk|turn|bent|dash|idle> <side> (N, G
   foes behind him, NOMOB=1, W ticks he pulls, PX PY: 790 674 sand, 338 230 the bridge).
@@ -715,5 +707,4 @@ BOX (whole in main 2026-12-29; casket in code, its sheets box and case)
   breath, 24 parts a tick, two points a bite; the arm is for the nearest small one, a big one only
   with no small one there; the big one is hauled to the lid as in the clip, he steps aside; the
   dummy is torn at, not taken; a wall behind him: the box stands before it.
-- its sounds: recipe/form/zombie/casket.zig, played by weapon/Casket/Din.zig; no tree node (level
-  casket <1..3>).
+- its sounds: recipe/form/zombie/casket.zig, played by weapon/Casket/Din.zig.

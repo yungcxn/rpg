@@ -6,7 +6,7 @@ fx impact off
 weather clear
 clock 0
 form zombie
-scariness 3
+thorn 3
 level plough 3
 weapon plough
 tp 519 590

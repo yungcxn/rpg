@@ -58,13 +58,12 @@ test "his chains: stood with, dragged, turned, jerked, they are where the kit ha
     try t.expectEqual(null, lines.next());
 }
 
-fn zombie(level: u3) Game {
+fn zombie(level: u2) Game {
     var game = Game.init_plain();
     test_util.arena(&game, &.{}, &.{});
     game.player.form = .zombie;
-    game.skilltree.owned.setPresent(.scariness_2, level >= 2);
-    game.skilltree.owned.setPresent(.scariness_3, level >= 3);
-    game.player.scariness = level;
+    game.skilltree.put_track(.thorn, level);
+    game.player.zombie.body = level;
     return game;
 }
 

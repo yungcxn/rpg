@@ -35,7 +35,7 @@ pub fn armed(arm: arm_band.Arm, level: u2, dir: SheetStrip.Dir) Game {
     var game: Game = Game.init();
     game.mobs.n = 0;
     for (std.enums.values(arm_band.Arm)) |each| game.skilltree.put_arm_level(each, level);
-    game.skilltree.put_chassis(level);
+    game.skilltree.put_track(.chassis, level);
     game.player.form = .cyborg;
     game.player.arms.held = arm;
     game.player.dir = dir;
@@ -403,7 +403,7 @@ test "rockets: a hurt, a roll and a swap leave the fins on his back" {
 test "rockets: his body says how many, not the arm" {
     for (levels) |body| for (levels[0..body]) |arm| {
         var game = armed(.staff, arm, .right);
-        game.skilltree.put_chassis(body);
+        game.skilltree.put_track(.chassis, body);
         test_wheel.placed(&game, .banger, 1, .{.{ 60, 0 }});
         game.step(.empty);
         const row = fight_form_cyborg_rockets.rows[body - 1];

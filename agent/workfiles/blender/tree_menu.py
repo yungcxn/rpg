@@ -15,8 +15,10 @@ import math
 import os
 import sys
 
-CELL = (1200, 720)
-GROUND = (480, 712)
+# the picture grew to the left for the zombie's bough: every x below still counts from where it began
+LEFT = 400
+CELL = (1200 + LEFT, 720)
+GROUND = (480 + LEFT, 712)
 TILT = 0.0
 BONES = [("root", None, (0, 0, 0), (0, 0, 10))]
 MARKS = {}  # sign_<weapon>: where px tree hangs its sign (its own from the hud) into the picture
@@ -26,7 +28,7 @@ NODES = []  # (id, branch, sx, sy)
 
 
 def M(sx, sy, d=0.0):
-    return (sx - GROUND[0], d, GROUND[1] - sy)
+    return (sx + LEFT - GROUND[0], d, GROUND[1] - sy)
 
 
 def add(a, b):
@@ -344,7 +346,7 @@ def node(nid, branch, pts, s, prev=None):
 
 
 def knot(nid, p, host, side=1):
-    sx, sy = p[0] + GROUND[0], GROUND[1] - p[2]
+    sx, sy = screen(p)
     path = []
     for dx, dy, out in ((22, -1, -10), (16, 0, 10), (8, 2, 14), (0, 2, 15)):
         at = M(sx + side * dx, sy + dy)
@@ -431,7 +433,7 @@ PIPE = 0.4
 
 
 def screen(p):
-    return (p[0] + GROUND[0], GROUND[1] - p[2])
+    return (p[0] + GROUND[0] - LEFT, GROUND[1] - p[2])
 
 
 def crown_sites():
@@ -469,7 +471,7 @@ def paint_disc(occupied, x, y, r, owner):
 
 def grow_crown(starts):
     import numpy
-    w, h = CELL
+    w, h = CELL[0] - LEFT, CELL[1]
     occupied = numpy.full((h, w), -1, dtype=numpy.int32)
     for owner, (name, pts, radius) in enumerate(WOOD):
         acc = 0.0
@@ -616,7 +618,7 @@ def blade_limbs():
     limbs = []
     for s, lean in ((154, 0.35), (222, -0.1), (312, -0.5)):
         p, t = at_s(pts, s)
-        limbs.append(("bough_blade", p[0] + GROUND[0], GROUND[1] - p[2], p[1] - 2,
+        limbs.append(("bough_blade", *screen(p), p[1] - 2,
                       norm((lean, -1.0)), radius(s) * 0.42, None))
     return limbs
 
@@ -708,7 +710,7 @@ def blade():
              ("ebur", 378, -1)]
     for i, (cls, s0, up) in enumerate(twigs):
         base, t = at_s(pts, s0)
-        bx, by = base[0] + GROUND[0], GROUND[1] - base[2]
+        bx, by = screen(base)
         spread = {"moon": 40, "dreck": 62, "kittygun": 45, "ebur": 15}.get(
             cls, 50 + 10 * hash1(i, 9))
         ang = math.atan2(t[2], t[0]) - up * math.radians(spread)
@@ -839,7 +841,7 @@ def blade():
             lobes(f"{name}_spray{k}_leaf", cc, 8.5, mat, 770 + 7 * i + k, 5.0, 0.55)
         node(f"{nid}_art", "blade", main, Lm - 3, prev=f"{nid}_rule")
     mass("blade_end", 84, 342, 34, -14, "leaf", 600, start=pts[-1], clumps=3)
-    low = (fork_end[0] + GROUND[0] - 6, GROUND[1] - fork_end[2] + 16)
+    low = (screen(fork_end)[0] - 6, screen(fork_end)[1] + 16)
     mass("blade_low", low[0], low[1], 26, -16, "leaf_deep", 601, start=fork_end, clumps=3)
     return pts
 
@@ -1028,7 +1030,7 @@ def cut_tube(name, path, s_cut, r0, r1, seed):
 
 
 def start_from(name, end, t, r, grow_t=None):
-    sx, sy = end[0] + GROUND[0], GROUND[1] - end[2]
+    sx, sy = screen(end)
     toward = grow_t or t
     return (name, sx, sy, end[1], norm((toward[0], -toward[2])), r, sub(end, mul(t, 6)))
 
@@ -1095,7 +1097,7 @@ def body_signal_hands():
     tube("arm_hands_twig", [sub(arm_end, mul(arm_t, 6)), arm_end, twig_end], arm_r, 2.6, "bark",
          seed=104, collar=0.0)
     low = add(twig_end, mul(hands["turned"], 8))
-    mass("hands_low", low[0] + GROUND[0], GROUND[1] - low[2], 22, -16, "leaf_deep", 612,
+    mass("hands_low", *screen(low), 22, -16, "leaf_deep", 612,
          start=twig_end, clumps=3)
     return signal["starts"] + body["starts"]
 
@@ -1537,6 +1539,284 @@ def vampire():
     mass("vamp_b", 134, 670, 22, -12, "leaf_red", 632, start=pts[-1], clumps=3, wood="bark_dark")
 
 
+# a flat piece seen from the front: its outline in px round `c` (x right, z up), `deep` px thick
+def slab(name, c, outline, deep, mat, lean=0.0):
+    a = math.radians(lean)
+    turned = [(x * math.cos(a) - z * math.sin(a), x * math.sin(a) + z * math.cos(a))
+              for x, z in outline]
+
+    def build(bm):
+        rings = [[bm.verts.new(add(c, (x, y, z))) for x, z in turned]
+                 for y in (-deep / 2, deep / 2)]
+        bm.faces.new(rings[0])
+        bm.faces.new(rings[1][::-1])
+        for k in range(len(turned)):
+            j = (k + 1) % len(turned)
+            bm.faces.new((rings[0][j], rings[0][k], rings[1][k], rings[1][j]))
+        bm.normal_update()
+
+    PARTS.append((name, "root", build, (1, 1, 1), (0, 0, 0), (0, 0, 0), mat, None))
+
+
+# links along a way, one flat, the next on its edge
+def links(name, way, mat, long=6.0, r=0.75):
+    pts = spline(way, 0.5)
+    for k in range(int(length(pts) / long)):
+        c, t = at_s(pts, (k + 0.5) * long)
+        side = (0, -1, 0) if k % 2 else norm(cross(t, (0, 1, 0)))
+        wide = 1.9 if k % 2 == 0 else 1.2
+        loop = [add(c, add(mul(t, math.cos(a) * long * 0.62), mul(side, math.sin(a) * wide)))
+                for a in (2 * math.pi * j / 12 for j in range(13))]
+        tube(f"{name}{k}", loop, r, r, mat, bark=0, segs=6, step=1.0, cap=False)
+
+
+# a sawn branch, its cut face bright: he has two on his back
+def stump(name, pts, s, way, r, long, seed):
+    q, _ = at_s(pts, s)
+    end = add(q, mul(norm(way), long))
+    tube(name, [q, lerp(q, end, 0.5), end], r * 1.15, r, "bark", seed=seed)
+    d = norm(way)
+    rod(f"{name}_cut", sub(end, mul(d, 0.6)), add(end, mul(d, 0.9)), r * 0.86, "wood_end")
+
+
+# a dead side shoot, crooked, sharp and bare
+def sprig(name, p, s, side, long, seed):
+    q, t = at_s(p, s)
+    n = mul(norm(cross(t, (0, 1, 0))), side)
+    bend = 0.35 + 0.5 * hash1(seed, 3)
+    tube(name, [q, add(q, add(mul(n, long * 0.55), mul(t, long * 0.1))),
+                add(q, add(mul(n, long * 0.85), mul(t, long * bend))),
+                add(q, add(mul(n, long * 1.25), mul(t, long * bend * 1.1)))],
+         2.3, 0.5, "bark", seed=seed)
+
+
+# blackthorn: dead spines and white blossom on the bare wood, `most` flowers from s0 to s1
+def blackthorn(name, p, s0, s1, r_at, most, seed):
+    for k in range(most):
+        s = s0 + (s1 - s0) * (k + 0.5 * hash1(k, seed)) / most
+        c, t = at_s(p, s)
+        n = norm(cross(t, (0, 1, 0)))
+        side = 1 if k % 2 else -1
+        r = r_at(s)
+        base = add(c, mul(n, side * r * 0.6))
+        tip = add(add(c, mul(n, side * (r + 6.5))), mul(t, 3.5))
+        cone(f"{name}_spine{k}", base, add(tip, (0, -2, 0)), 1.5, "thorn")
+        if k % 3 == 2:
+            continue
+        at = add(add(c, mul(n, side * (r + 2.6))), (0, -3.5, 0))
+        for j in range(5):
+            a = 2 * math.pi * (j + hash1(k, seed + 4)) / 5
+            blob(f"{name}_petal{k}_{j}", add(at, (math.cos(a) * 1.9, 0, math.sin(a) * 1.9)), 1.35,
+                 "paint_snow", squash=(1, 0.6, 1))
+        blob(f"{name}_heart{k}", add(at, (0, -1.0, 0)), 0.85, "pistil", squash=(1, 1, 1))
+
+
+# one long dead bough: it creeps off under the vampire's, lies on its elbow in the grass and rises
+# again where nothing else grows: a twig for his body, then one a weapon in the order he changes
+# them (fight/form/zombie.zig Set), the box hangs from the bough's own end
+def zombie():
+    r0, r1, power = 25, 3.2, 0.72
+    pts = tube("bough_zombie",
+               [M(440, 646, -20), M(372, 656, -34), M(296, 668, -44), M(212, 688, -46),
+                M(126, 700, -44), M(44, 702, -44), M(-24, 690, -44), M(-92, 654, -44),
+                M(-150, 598, -44), M(-190, 528, -44), M(-208, 452, -44), M(-196, 378, -44),
+                M(-172, 306, -44), M(-170, 234, -44), M(-190, 162, -44), M(-226, 104, -44),
+                M(-268, 66, -44)],
+               r0, r1, "bark", seed=230, flare=0.25, sink=4, power=power, gnarl=0.05,
+               taper=(26, 0.8))
+    L0 = length(pts)
+
+    def bough_r(s):
+        return r0 + (r1 - r0) * (s / L0) ** power
+
+    # the bark came off here in tongues, the raw wood under it
+    tube("bough_zombie_raw", spline(pts[::12]), r0, r1, "wood_end", seed=230, power=power,
+         collar=0.0, step=2.0, grow=(360, 372), fade=(395, 440), taper=(16, 1.0))
+    q, _ = at_s(pts, nearest_s(pts, -200, 420))
+    face = surface_depth(WOOD[-1] if WOOD[-1][0] == "bough_zombie" else
+                         next(w for w in WOOD if w[0] == "bough_zombie"), q)
+    blob("zom_hollow_rim", (q[0], face + 2.5, q[2]), 7.5, "bark", squash=(0.75, 0.5, 1.3))
+    blob("zom_hollow", (q[0] + 0.5, face - 2.6, q[2] - 0.6), 5.2, "vampire_ink",
+         squash=(0.62, 0.3, 1.25))
+    PARTS.append(("zom_mound", "root", "sphere", (150, 60, 42), M(20, 746, -40), (0, 0, 0),
+                  "moss_ground", None))
+    # way from the bough on, its radius, its two spots
+    twigs = {
+        "thorn": ([(12, 698), (22, 662), (0, 630), (14, 584)], 8.6, 0.46, 0.97),
+        "sword": ([(-116, 632), (-96, 592), (-58, 578), (-48, 528)], 7.8, 0.42, 0.97),
+        "door": ([(-90, 656), (-142, 674), (-196, 656), (-246, 676)], 7.4, 0.36, 0.97),
+        "shovel": ([(-178, 552), (-212, 526), (-264, 536), (-300, 498)], 7.0, 0.40, 0.97),
+        "telly": ([(-204, 474), (-160, 470), (-116, 444), (-70, 450)], 6.6, 0.38, 0.97),
+        "arm": ([(-206, 432), (-250, 430), (-300, 402), (-354, 410)], 6.2, 0.40, 0.97),
+        "irons": ([(-190, 360), (-152, 326), (-102, 336), (-74, 298)], 5.8, 0.40, 0.97),
+        "gallows": ([(-180, 326), (-236, 304), (-290, 310), (-342, 288)], 5.4, 0.36, 0.97),
+        "candelabra": ([(-169, 246), (-138, 210), (-86, 212), (-58, 176)], 5.0, 0.38, 0.97),
+        "plough": ([(-174, 208), (-204, 172), (-262, 176), (-292, 136)], 4.6, 0.38, 0.97),
+    }
+    for name, (way, r, first, last) in twigs.items():
+        q, _ = at_s(pts, nearest_s(pts, *way[0]))
+        p = tube(f"zom_{name}", [q] + [M(x, y, q[1] - 4) for x, y in way[1:]], r, 1.9, "bark",
+                 seed=236 + sum(map(ord, name)) % 60, power=0.8, flare=0.5, taper=(10, 1.0), gnarl=0.16)
+        L = length(p)
+        node(f"{name}_2", "zombie", p, L * first)
+        node(f"{name}_3", "zombie", p, L * last, prev=f"{name}_2")
+        mid = L * (first + last) / 2
+        at = (r + (1.9 - r) * (mid / L) ** 0.8)
+        if name == "thorn":
+            blackthorn("zom_body", p, 20, L - 14, lambda s: r + (1.9 - r) * (s / L) ** 0.8, 9, 241)
+        else:
+            zombie_thing(name, at_s(p, mid)[0], at)
+            up = -1 if name == "candelabra" else 1
+            for k, f in enumerate((first * 0.5, last - 0.16)):
+                sprig(f"zom_{name}_sprig{k}", p, L * f, up if k else -up, 15 - 4 * k, 260 + k)
+    node("casket_2", "zombie", pts, L0 - 74)
+    node("casket_3", "zombie", pts, L0 - 2, prev="casket_2")
+    zombie_thing("casket", at_s(pts, L0 - 36)[0], bough_r(L0 - 36))
+    for k, (x, y, way, r, long) in enumerate(((262, 676, (-0.35, -0.5, 1), 9.5, 27),
+                                              (-150, 598, (1, -1.1, 0.15), 8.5, 27),
+                                              (-206, 500, (-1, -0.5, 0.35), 7.5, 22),
+                                              (-168, 282, (1, -0.5, 0.45), 5.6, 17))):
+        stump(f"zom_stump{k}", pts, nearest_s(pts, x, y), way, r, long, 250 + k)
+    for k, (x, y, side) in enumerate(((-128, 622, -1), (-206, 470, -1), (-188, 352, -1),
+                                      (-168, 262, -1), (-180, 190, 1), (-206, 134, 1),
+                                      (-240, 90, 1))):
+        sprig(f"zom_sprig{k}", pts, nearest_s(pts, x, y), side, 17 - k, 270 + k)
+    blackthorn("zom_end", pts, L0 - 24, L0 - 9, bough_r, 2, 243)
+    blackthorn("zom_neck", pts, L0 - 150, L0 - 92, bough_r, 4, 244)
+    s = nearest_s(pts, -60, 672)
+    lashed = []
+    for k in range(40):
+        q, t = at_s(pts, s + k * 0.45)
+        n = norm(cross(t, (0, 1, 0)))
+        b = cross(t, n)
+        a = 2 * math.pi * k / 20
+        r = bough_r(s) + 2.4
+        lashed.append(add(q, add(mul(n, math.cos(a) * r), mul(b, math.sin(a) * r))))
+    links("zom_wound", lashed, "band_metal")
+    hung = max(lashed[20:], key=lambda q: -q[2])
+    links("zom_drag", [hung, M(-66, 700, -76), M(-28, 709, -84), M(30, 712, -88), M(70, 710, -88)],
+          "band_metal")
+
+
+# what tells his twigs apart, between the two buds, each as he carries it at the first level
+def zombie_thing(name, q, r):
+    peg = add(q, (0, -r - 0.6, -r * 0.4))
+
+    def cord(long, mat="rope", thick=0.6):
+        foot = add(peg, (0, -0.4, -long))
+        rod(f"zom_{name}_cord", peg, foot, thick, mat)
+        return foot
+
+    if name == "sword":
+        # driven through the wood
+        way = norm((-0.78, 0, -0.62))
+        tip, grip = add(peg, mul(way, 19)), add(peg, mul(way, -11))
+        side = norm(cross(way, (0, 1, 0)))
+        slab("zom_sword_blade", add(peg, (0, 0.6, 0)),
+             [(-11, -1.9), (15, -1.7), (20, 0), (15, 1.7), (-11, 1.9)], 1.6, "paint_snow",
+             math.degrees(math.atan2(way[2], way[0])))
+        rod("zom_sword_guard", add(grip, mul(side, -4.6)), add(grip, mul(side, 4.6)), 1.3, "brass")
+        rod("zom_sword_grip", grip, add(grip, mul(way, -7)), 1.2, "bottle")
+        blob("zom_sword_knob", add(grip, mul(way, -8)), 1.7, "brass", squash=(1, 1, 1))
+    elif name == "door":
+        c = add(peg, (0, -3, -15))
+        for k, (x, top, foot) in enumerate(((-6.4, 14, -12), (0, 16, -15), (6.4, 13, -10))):
+            slab(f"zom_door_plank{k}", add(c, (0, 0.3 * k, 0)),
+                 [(x - 3, foot), (x - 0.6, foot + 2.4), (x + 3, foot + 1), (x + 3, top),
+                  (x - 3, top - 1.2 * k)], 2.6, "wood_end" if k != 1 else "rust", 6)
+        for k, z in enumerate((8, -6)):
+            slab(f"zom_door_iron{k}", add(c, (0, -2.2, 0)),
+                 [(-9, z - 1.1), (6 - 4 * k, z - 1.1), (6 - 4 * k, z + 1.1), (-9, z + 1.1)], 1.2,
+                 "iron", 6)
+        blob("zom_door_ring", add(c, (6.2, -3, 0)), 1.6, "brass", squash=(1, 0.6, 1))
+        blob("zom_door_moss", add(c, (-6, -2, -12)), 3.6, "moss", squash=(1.3, 0.5, 0.8))
+    elif name == "shovel":
+        top = cord(5)
+        foot = add(top, (3.5, 0, -17))
+        rod("zom_shovel_bar", add(top, (-3.2, 0, -0.6)), add(top, (3.2, 0, 0.6)), 1.1, "bottle")
+        rod("zom_shovel_shaft", top, foot, 1.1, "bottle")
+        slab("zom_shovel_blade", add(foot, (1.4, -0.6, -6)),
+             [(-4.2, 6), (-4.6, -1), (-2, -6.5), (0.5, -8), (3, -5.5), (4.6, 0), (4.2, 6)], 1.8,
+             "iron", 12)
+    elif name == "telly":
+        c = add(peg, (0, -3, -17))
+        tube("zom_telly_cable", [peg, add(peg, (4, -1, -4)), add(peg, (1.5, -2, -9))], 0.8, 0.8,
+             "vampire_ink", bark=0, segs=6)
+        box("zom_telly_case", c, (9.5, 6, 8), "sorter_wood")
+        box("zom_telly_glass", add(c, (-1.6, -6, 0.4)), (5.6, 1.0, 5.2), "glass")
+        blob("zom_telly_face", add(c, (-1.8, -7.2, 0.8)), 2.4, "paint_snow", squash=(1, 0.4, 1.2))
+        for k, z in enumerate((3, -1)):
+            blob(f"zom_telly_knob{k}", add(c, (6.6, -6.4, z)), 1.1, "brass", squash=(1, 0.6, 1))
+        for side in (-1, 1):
+            rod(f"zom_telly_wire{side}", add(c, (2, 0, 7)), add(c, (2 + side * 7, 0, 14)), 0.7,
+                "vampire_ink")
+        for k, x in enumerate((-6, 5)):
+            rod(f"zom_telly_foot{k}", add(c, (x, -2, -7.6)), add(c, (x * 1.2, -2, -11)), 0.9,
+                "iron")
+    elif name == "arm":
+        # it holds on: the fist closed round the twig, the forearm hangs
+        wrist = add(q, (1.5, -r - 1.2, -r - 4.5))
+        elbow = add(wrist, (3.5, 0, -15))
+        tube("zom_arm_fore", [wrist, lerp(wrist, elbow, 0.5), elbow], 2.4, 3.2, "claw", bark=0,
+             segs=10)
+        rod("zom_arm_bone", elbow, add(elbow, (0.8, 0, -4.5)), 1.4, "ivory")
+        blob("zom_arm_palm", add(wrist, (0, 0, 2.2)), 3.6, "claw", squash=(1.2, 0.8, 1))
+        for k in range(4):
+            x = -4.6 + 2.9 * k
+            tube(f"zom_arm_finger{k}",
+                 [add(q, (x, -r - 1.0, -r - 1)), add(q, (x - 0.4, -r - 1.8, r * 0.5)),
+                  add(q, (x - 0.4, -r * 0.4, r + 1.8))], 1.4, 1.0, "claw", bark=0, segs=8)
+    elif name == "irons":
+        foot = add(peg, (1, -1, -17))
+        links("zom_irons_link", [peg, lerp(peg, foot, 0.5), sub(foot, (0, 0, 2.5))], "cable")
+        slab("zom_irons_block", add(foot, (0, 0, -5.5)),
+             [(-5.8, -5), (5.8, -5), (4.4, 5), (-4.4, 5)], 7, "plate", 6)
+        rod("zom_irons_rim", add(foot, (-5.6, -3.8, -9.4)), add(foot, (6.2, -3.8, -8.2)), 0.8,
+            "iron")
+    elif name == "gallows":
+        top = add(peg, (0, -0.4, -9))
+        rod("zom_gallows_rope", peg, top, 0.95, "rope")
+        for k in range(3):
+            blob(f"zom_gallows_turn{k}", add(top, (0, 0, -1.7 * k)), 1.9, "rope",
+                 squash=(1, 1, 0.55))
+        loop = [add(top, (5.4 * math.sin(a), 0, -11.5 + 6.6 * math.cos(a)))
+                for a in (2 * math.pi * k / 20 for k in range(21))]
+        tube("zom_gallows_noose", loop, 0.95, 0.95, "rope", bark=0, segs=8, step=1.0)
+    elif name == "candelabra":
+        base = add(q, (0, -r * 0.6, r - 0.6))
+        rod("zom_candelabra_post", base, add(base, (0, 0, 13)), 1.4, "bottle")
+        for side in (-1, 1):
+            tube(f"zom_candelabra_arm{side}",
+                 [add(base, (0, 0, 4)), add(base, (side * 5, 0, 4.5)), add(base, (side * 7, 0, 10))],
+                 1.2, 1.1, "bottle", bark=0, segs=8)
+        for k, (x, z, high) in enumerate(((-7, 10, 7), (0, 13, 8), (7, 10, 5))):
+            foot, tip = add(base, (x, 0, z)), add(base, (x, 0, z + high))
+            blob(f"zom_candelabra_pan{k}", foot, 2.3, "bottle", squash=(1, 1, 0.45))
+            rod(f"zom_candelabra_wax{k}", foot, tip, 1.5, "ivory")
+            cone(f"zom_candelabra_flame{k}", tip, add(tip, (0.6, 0, 6)), 1.6, "ember")
+    elif name == "plough":
+        top = cord(6)
+        tube("zom_plough_beam", [add(top, (-13, 0, 5)), add(top, (-4, 0, 1.5)), top,
+                                 add(top, (6, 0, -5)), add(top, (8, 0, -12))], 1.5, 1.5, "bottle",
+             bark=0, segs=8)
+        slab("zom_plough_share", add(top, (4, -1, -13)),
+             [(5.5, 6), (6, -2), (-11, -6.5), (-4, 0), (0, 4.5)], 2.6, "metal")
+        tube("zom_plough_grip", [add(top, (6, 0, -5)), add(top, (12, 0, 1)), add(top, (15, 0, 7))],
+             1.2, 1.0, "bottle", bark=0, segs=8)
+    elif name == "casket":
+        for side in (-1, 1):
+            links(f"zom_casket_link{side}", [peg, add(peg, (side * 1.6, -0.6, -5.5)),
+                                             add(peg, (side * 3.4, -0.8, -11))], "band_metal",
+                  5.0, 0.7)
+        c = add(peg, (0, -1, -25))
+        outline = [(-7, 6), (-4.4, -14), (4.4, -14), (7, 6), (4, 14), (-4, 14)]
+        slab("zom_casket_box", c, outline, 7, "sorter_wood", 5)
+        slab("zom_casket_lid", add(c, (-1.8, -4.6, 0.6)), [(x * 0.94, z * 0.95) for x, z in outline],
+             2, "wood_end", 9)
+        for k, (x, z) in enumerate(((-4.4, 6), (3.2, 7), (-3.6, -10), (1.8, -10))):
+            blob(f"zom_casket_nail{k}", add(c, (x - 1.8, -6, z)), 0.8, "metal", squash=(1, 1, 1))
+
+
 def build():
     trunk_and_roots()
     blade()
@@ -1546,6 +1826,7 @@ def build():
     vampire()
     crown(starts)
     pirate()
+    zombie()
     emit_foliage()
 
 

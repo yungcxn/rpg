@@ -78,7 +78,7 @@ test "casket: he always has its chain in his hand, on every tick, every way he l
     player.form = .zombie;
     player.zombie.held.set = .casket;
     for (1..zombie_pack.levels + 1) |level| for (std.enums.values(SheetStrip.Dir)) |dir| {
-        player.scariness = @intCast(level);
+        player.zombie.body = @intCast(level);
         player.zombie.held.levels.set(.casket, @intCast(level));
         player.dir = dir;
         for (std.enums.values(@FieldType(Player, "mode"))) |mode| for (0..90) |tick| {

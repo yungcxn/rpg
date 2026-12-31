@@ -190,7 +190,7 @@ test "every playable arm: struck with, its steel is in the light of the hour as 
         if (arm == .saber) continue;
         for ([_]u2{ 1, 3 }) |level| {
             var game = Game.init();
-            game.skilltree.put_chassis(level);
+            game.skilltree.put_track(.chassis, level);
             game.mobs.n = 0;
             game.skilltree.put_arm_level(arm, 1);
             game.player.form = .cyborg;

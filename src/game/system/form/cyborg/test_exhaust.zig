@@ -12,7 +12,7 @@ fn worn(level: u2) Game {
     var game = Game.init_plain();
     game.mobs.n = 0;
     game.player.form = .cyborg;
-    game.skilltree.put_chassis(level);
+    game.skilltree.put_track(.chassis, level);
     game.step(.empty);
     return game;
 }

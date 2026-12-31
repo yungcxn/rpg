@@ -435,7 +435,7 @@ step 60
 # the zombie (view/form/zombie.zig): the shell limping with his crows, the sword drawn px by px,
 # driven out by two blows and hauled, the fall on it by night at a lamp
 form zombie
-scariness 3
+thorn 3
 level driven 3
 clock 12
 tp 516 590
@@ -464,7 +464,7 @@ release
 # his door: a dented one stands between him and a crab, burning it lies on it
 step 90
 clock 12
-scariness 2
+thorn 2
 level door 2
 weapon door
 tp 524 594
@@ -477,7 +477,7 @@ step 30
 hit 10 12 0
 step 70
 golden zombie_door
-scariness 3
+thorn 3
 level door 3
 weapon door
 step 20
@@ -502,7 +502,7 @@ golden zombie_shovel_hill
 # his old screen: it goes round at the full cable, its picture stays behind in lines
 step 120
 clock 12
-scariness 2
+thorn 2
 level telly 2
 weapon telly
 tp 519 590
@@ -516,7 +516,7 @@ golden zombie_screen_whirl
 release
 step 120
 # the third one's: who is in it hangs out to the waist toward us, a foe in its hands, then runs
-scariness 3
+thorn 3
 level telly 3
 weapon telly
 tp 519 588
@@ -750,7 +750,7 @@ pause
 weather clear
 clock 12
 form zombie
-scariness 2
+thorn 2
 level arm 2
 weapon arm
 tp 519 590
@@ -779,7 +779,7 @@ step 120
 form human
 step 400
 form zombie
-scariness 3
+thorn 3
 level arm 3
 weapon arm
 tp 519 588
@@ -797,7 +797,7 @@ step 160
 form human
 step 400
 form zombie
-scariness 1
+thorn 1
 level irons 1
 weapon irons
 tp 519 590
@@ -817,7 +817,7 @@ step 160
 form human
 step 400
 form zombie
-scariness 2
+thorn 2
 level irons 2
 weapon irons
 tp 519 590
@@ -836,7 +836,7 @@ step 160
 form human
 step 400
 form zombie
-scariness 3
+thorn 3
 level irons 3
 weapon irons
 tp 519 590
@@ -854,7 +854,7 @@ step 160
 form human
 step 400
 form zombie
-scariness 1
+thorn 1
 level gallows 1
 weapon gallows
 tp 519 590
@@ -872,7 +872,7 @@ step 160
 form human
 step 400
 form zombie
-scariness 3
+thorn 3
 level gallows 3
 weapon gallows
 tp 519 590
@@ -902,7 +902,7 @@ step 160
 form human
 step 400
 form zombie
-scariness 2
+thorn 2
 level gallows 2
 weapon gallows
 tp 519 590
@@ -925,7 +925,7 @@ step 160
 form human
 step 400
 form zombie
-scariness 3
+thorn 3
 level candelabra 3
 weapon candelabra
 tp 519 590
@@ -943,7 +943,7 @@ step 160
 form human
 step 400
 form zombie
-scariness 2
+thorn 2
 level candelabra 2
 weapon candelabra
 tp 519 590
@@ -964,7 +964,7 @@ form human
 step 400
 clock 0
 form zombie
-scariness 1
+thorn 1
 level candelabra 1
 weapon candelabra
 tp 519 590
@@ -990,7 +990,7 @@ step 160
 form human
 step 400
 form zombie
-scariness 1
+thorn 1
 level plough 1
 weapon plough
 tp 519 590
@@ -1009,7 +1009,7 @@ step 160
 form human
 step 400
 form zombie
-scariness 3
+thorn 3
 level plough 3
 weapon plough
 tp 519 590
@@ -1034,7 +1034,7 @@ step 160
 form human
 step 400
 form zombie
-scariness 2
+thorn 2
 level plough 2
 weapon plough
 tp 519 590
@@ -1059,7 +1059,7 @@ step 160
 form human
 step 400
 form zombie
-scariness 1
+thorn 1
 level casket 1
 weapon casket
 tp 519 590
@@ -1078,7 +1078,7 @@ step 160
 form human
 step 400
 form zombie
-scariness 2
+thorn 2
 level casket 2
 weapon casket
 tp 519 590
@@ -1097,7 +1097,7 @@ step 160
 form human
 step 760
 form zombie
-scariness 3
+thorn 3
 level casket 3
 weapon casket
 tp 519 590
@@ -1123,7 +1123,7 @@ step 160
 form human
 step 760
 form zombie
-scariness 3
+thorn 3
 level driven 3
 weapon driven
 tp 613 628

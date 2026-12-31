@@ -6,6 +6,7 @@ const layout = @import("engine:shader/layout.zig");
 const Sorted = @import("engine:Sorted.zig");
 const Game = @import("../../../Game.zig");
 const player_look = @import("../../../player/look.zig");
+const Drowning = @import("../../../player/Drowning.zig");
 const stored = @import("../../../art/base/stored.zig");
 const lighting = @import("../../../world/lighting.zig");
 const input_control = @import("../../../input/control.zig");
@@ -135,6 +136,9 @@ test "candelabra drawn: by night it lights the grass, dark it does not, fires sh
     game.runs.candelabra.out = true;
     try t.expectEqual(0, lit(&game, 0, &out));
     game.runs.candelabra.out = false;
+    game.drowning = .{ .at = game.player.pos, .ticks = Drowning.held_ticks + 1 };
+    try t.expectEqual(0, lit(&game, 0, &out));
+    game.drowning = null;
     plays(&game, &most, &.{
         .{ .key = .attack, .ticks = 1 },
         .{ .ticks = fight_form_zombie_candelabra.falls_at + 20 },

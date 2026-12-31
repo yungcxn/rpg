@@ -656,6 +656,94 @@ pub const strings: Strings = .{
             .name = "All Hands 3 of 3",
             .about = "A third salvo, and a comet for whoever is held.",
         },
+        .thorn_2 = .{
+            .name = "Blackthorn 2 of 3",
+            .about = "It blooms on him: three crows, one chain he drags.",
+        },
+        .thorn_3 = .{
+            .name = "Blackthorn 3 of 3",
+            .about = "In full bloom: five crows, his lurch throws the big.",
+        },
+        .sword_2 = .{
+            .name = "Driven Through 2 of 3",
+            .about = "Blows drive it out four steps, two stages held.",
+        },
+        .sword_3 = .{
+            .name = "Driven Through 3 of 3",
+            .about = "Five steps, three stages, and it takes three along.",
+        },
+        .door_2 = .{
+            .name = "Between Us 2 of 3",
+            .about = "A wider door, dropped from two stages.",
+        },
+        .door_3 = .{
+            .name = "Between Us 3 of 3",
+            .about = "The widest, and it burns: three stages.",
+        },
+        .shovel_2 = .{
+            .name = "The Load 2 of 3",
+            .about = "A longer reach, two stages for a bigger hill.",
+        },
+        .shovel_3 = .{
+            .name = "The Load 3 of 3",
+            .about = "The longest reach, three stages, the highest hill.",
+        },
+        .telly_2 = .{
+            .name = "On its Cable 2 of 3",
+            .about = "A bigger set, two stages, two faces jump out of it.",
+        },
+        .telly_3 = .{
+            .name = "On its Cable 3 of 3",
+            .about = "The biggest: three stages, three faces jump out.",
+        },
+        .arm_2 = .{
+            .name = "It Holds On 2 of 3",
+            .about = "It climbs higher, the smash throws who is near.",
+        },
+        .arm_3 = .{
+            .name = "It Holds On 3 of 3",
+            .about = "Smashes twice, and throws from further round.",
+        },
+        .irons_2 = .{
+            .name = "It Keeps Coming 2 of 3",
+            .about = "A heavier iron, every blow of it harder.",
+        },
+        .irons_3 = .{
+            .name = "It Keeps Coming 3 of 3",
+            .about = "A wall of a prison, dragged. The hardest of all.",
+        },
+        .gallows_2 = .{
+            .name = "On the Rope 2 of 3",
+            .about = "Room for two, and the dead one runs out twice.",
+        },
+        .gallows_3 = .{
+            .name = "On the Rope 3 of 3",
+            .about = "Room for three, and three runs of the dead one.",
+        },
+        .candelabra_2 = .{
+            .name = "Burning Down 2 of 3",
+            .about = "Two burns a blow, and it draws at three.",
+        },
+        .candelabra_3 = .{
+            .name = "Burning Down 3 of 3",
+            .about = "Three burns a blow, and it draws at four.",
+        },
+        .plough_2 = .{
+            .name = "Turned Under 2 of 3",
+            .about = "Furrows stay longer, and the wheat stuns longer.",
+        },
+        .plough_3 = .{
+            .name = "Turned Under 3 of 3",
+            .about = "A wider furrow, three stages, but a heavy pull.",
+        },
+        .casket_2 = .{
+            .name = "The Nails 2 of 3",
+            .about = "Three bites, and two stacks of fear.",
+        },
+        .casket_3 = .{
+            .name = "The Nails 3 of 3",
+            .about = "Four bites, and three stacks of fear.",
+        },
     }),
     .tree_menu = .{
         .branches = .init(.{
@@ -668,6 +756,7 @@ pub const strings: Strings = .{
             .vampire = "Vampire",
             .wolf = "Werewolf",
             .pirate = "Pirate",
+            .zombie = "Zombie",
         }),
         .tools = .init(.{
             .overdrive_punch = "Overdrive punch",

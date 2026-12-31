@@ -15,6 +15,7 @@ const player_form_zombie_plough = @import("../../../player/form/zombie/plough.zi
 const Layer = @import("../../fight/Layer.zig");
 const laid = @import("laid.zig");
 const TellySeen = @import("TellySeen.zig");
+const blink = @import("../../blink.zig");
 
 // the rule: Plough.draw of agent/workfiles/art/zombie/plough.py, Share.traces of game/furrow.py
 const Was = Plough.Share.Was;
@@ -203,7 +204,7 @@ pub fn light(game: *const Game, sun: [3]f32) ?layout.Light {
     const run = &game.runs.plough;
     const lies = &run.share.lies;
     if (!run.held or lies.level < 3 or lies.live <= 0) return null;
-    if (game.player.drawn_id() != .zombie) return null;
+    if (game.player.drawn_id() != .zombie or blink.under(game)) return null;
     const color = daylight.by_night(light_color, sun);
     if (color == 0) return null;
     return .{

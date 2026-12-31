@@ -14,6 +14,8 @@ const ZombiePlough = @import("ZombiePlough.zig");
 const ZombieCasket = @import("ZombieCasket.zig");
 
 held: fight_form_zombie.Held = .{},
+/// his body's level, 1 to 3
+body: u2 = 1,
 /// how many steps blows have driven the sword out at his chest
 steps: u8 = 0,
 /// where it is on its way there

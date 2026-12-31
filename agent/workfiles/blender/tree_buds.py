@@ -52,7 +52,8 @@ def leaf(name, center, w, n, size, mat):
 
 
 K = 1.45
-KINDS = ["blade", "body", "signal", "hands", "forms", "cyborg", "vampire", "wolf", "pirate"]
+KINDS = ["blade", "body", "signal", "hands", "forms", "cyborg", "vampire", "wolf", "pirate",
+         "zombie"]
 # per kind: petal shape, count, start radius, length, half width, half thickness, cup degrees
 SPEC = {
     "blade": ("cone", 8, 1.0, 9.0, 1.9, 0.7, 12),
@@ -64,6 +65,7 @@ SPEC = {
     "vampire": ("cone", 5, 0.8, 10.0, 3.2, 0.7, 12),
     "wolf": ("cone", 14, 1.4, 9.8, 1.1, 0.6, 10),
     "pirate": ("cone", 4, 0.6, 10.6, 3.6, 0.7, 10),
+    "zombie": ("sphere", 5, 2.0, 8.0, 3.1, 0.7, 14),
 }
 HUB = {
     "blade": ("sphere", 2.2, 0.0),
@@ -75,6 +77,7 @@ HUB = {
     "vampire": ("sphere", 2.8, 0.0),
     "wolf": ("sphere", 2.4, 0.0),
     "pirate": ("sphere", 2.6, 0.0),
+    "zombie": ("sphere", 2.0, 0.0),
 }
 FLOWER = 0.74
 BUD_LIFT = 3.0

@@ -138,7 +138,8 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
     }
     if (game.runs.plough.awake) furrow_drawn.add(sorted, game, cam);
     if (game.runs.casket.awake) sods_drawn.add(sorted, &game.runs.casket.sods, cam);
-    if (player.drawn_id() != .zombie) return;
+    // a blow he takes blinks him, not what he drags; the flood takes it all with him
+    if (player.drawn_id() != .zombie or blink.under(game)) return;
     const irons: irons_drawn.Seen = .{
         .player = player,
         .run = &game.runs.irons,
@@ -147,9 +148,7 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
         .cam = cam,
         .tick = game.tick,
     };
-    // they lie out there: a blow he takes blinks him, not them; the flood takes them with him
-    const sunk = if (game.drowning) |drowning| drowning.is_under() else false;
-    if (!sunk) chains_drawn.add(sorted, .{
+    chains_drawn.add(sorted, .{
         .chains = &game.zombie_chains,
         .feet = stored.stand(figure),
         .key = cull.bottom(figure),

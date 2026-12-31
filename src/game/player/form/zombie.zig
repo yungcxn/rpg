@@ -170,9 +170,8 @@ pub fn sword_level(player: *const Player) u2 {
     return player.zombie.held.levels.get(.sword);
 }
 
-// shortcut: the wolf's levels, until his tree has a twig for his body (zombie-trees)
 pub fn body_level(player: *const Player) u2 {
-    return @intCast(std.math.clamp(player.scariness, 1, zombie_pack.levels));
+    return player.zombie.body;
 }
 
 pub fn facing(player: *const Player) form_pack.Facing {

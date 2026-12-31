@@ -54,13 +54,16 @@ const lint_steps = [_][]const u8{
 // the board pages' own scripts (highlight.js): node runs their tests, the glob its own
 const web_tests = "node --test agent/web/*.test.js";
 const structure = [_][]const u8{
-    "zig build px -- structure assets/menu.png 0 0 1200 720 13 15",
-    "zig build px -- structure assets/menu.png 0 0 940 470 13 15 wood 2 5 leaf 6 8 9 edge 1 3" ++
+    "zig build px -- structure assets/menu.png 0 0 1600 720 13 15",
+    "zig build px -- structure assets/menu.png 400 0 940 470 13 15 wood 2 5 leaf 6 8 9 edge 1 3" ++
         // the skull on the howl's twig, the cord of the gun's sign
-        " prop 50 429 23 21 prop 796 276 5 5",
-    "zig build px -- structure assets/menu.png 930 0 270 430 13 15 wood 2 5 leaf 6 8 9 edge 1 3" ++
+        " prop 450 429 23 21 prop 1196 276 5 5",
+    "zig build px -- structure assets/menu.png 1330 0 270 430 13 15 wood 2 5 leaf 6 8 9 edge 1 3" ++
         // the pirate's stay and sail, the cord of the captain's sign
-        " prop 1050 238 56 62 prop 1158 288 8 12",
+        " prop 1450 238 56 62 prop 1558 288 8 12",
+    "zig build px -- structure assets/menu.png 0 0 400 585 13 15 wood 2 5 leaf 6 8 9 edge 1 3" ++
+        // the zombie's screen with its wire, his candles
+        " prop 270 455 26 26 prop 298 182 24 26",
 };
 // the live runs take the ./rpg the build step installed (ctl --no-build)
 const golden = "zig run agent/tool/ctl.zig -- --launch --headless --no-build " ++

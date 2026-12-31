@@ -841,19 +841,25 @@ pub const commands = [_]Command{
         .usage = "scariness <1..3> own the werewolf's body levels up to that one; no " ++
             "weapon of a morph acts above his body",
         .sim = true,
-        .run = control_player.cmd_scariness,
+        .run = control_player.cmd_body(.scariness),
     },
     .{
         .name = "chassis",
         .usage = "chassis <1..3> the cyborg's body level",
         .sim = true,
-        .run = control_player.cmd_chassis,
+        .run = control_player.cmd_body(.chassis),
     },
     .{
         .name = "coat",
         .usage = "coat <1..3> own the vampire's body levels up to that one",
         .sim = true,
-        .run = control_player.cmd_coat,
+        .run = control_player.cmd_body(.coat),
+    },
+    .{
+        .name = "thorn",
+        .usage = "thorn <1..3> the zombie's body level",
+        .sim = true,
+        .run = control_player.cmd_body(.thorn),
     },
     .{
         .name = "node",

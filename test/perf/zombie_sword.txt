@@ -6,7 +6,7 @@ fx impact off
 weather clear
 clock 0
 form zombie
-scariness 3
+thorn 3
 level driven 3
 tp 528 589
 hold right

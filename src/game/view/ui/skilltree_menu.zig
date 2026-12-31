@@ -22,7 +22,8 @@ const cell = @import("engine:sheet/cell.zig");
 const atlas_w = atlas.w;
 const atlas_h = atlas.tree_h;
 // a sprite is at most 63 tiles wide: the tree is drawn in two, first tile column and tiles
-const halves = [2][2]u8{ .{ 0, 38 }, .{ 38, atlas_w / layout.tile_px - 38 } };
+const half_tiles = atlas_w / layout.tile_px / 2;
+const halves = [2]u8{ 0, half_tiles };
 const view_up = 70;
 const board_gap = 2;
 const cursor_half = [2]f32{ 14, 13 };
@@ -93,11 +94,9 @@ pub fn draw(
 ) usize {
     const cam = camera(menu, view);
     var n: usize = 0;
-    for (halves) |half| {
-        const left, const tiles = half;
+    for (halves) |left| {
         const x: f32 = @floatFromInt(@as(u32, left) * layout.tile_px);
-        const w = @as(u32, tiles) * layout.tile_px;
-        out[n] = cell.menu_atlas(x - cam[0], -cam[1], left, w, atlas_h);
+        out[n] = cell.menu_atlas(x - cam[0], -cam[1], left, atlas_w / 2, atlas_h);
         n += 1;
     }
     n += buds(out[n..], menu, tree, cam, view);
@@ -309,14 +308,10 @@ fn tag(
     var buf: [40]u8 = undefined;
     // a dark branch's tag: no name until its ring is found
     const menu_words = ui_text.lang.tree_menu;
-    const open_line = switch (branch) {
-        .body => body_line(ui_text.lang, tree, node_id),
-        .blade, .signal, .hands, .forms, .cyborg, .vampire, .wolf, .pirate => std.fmt.bufPrint(
-            &buf,
-            menu_words.count,
-            .{ menu_words.branches.get(branch), count[0], count[1] },
-        ) catch unreachable,
-    };
+    const name = menu_words.branches.get(branch);
+    const counted = std.fmt.bufPrint(&buf, menu_words.count, .{ name, count[0], count[1] }) catch
+        unreachable;
+    const open_line = if (branch == .body) body_line(ui_text.lang, tree, node_id) else counted;
     const line = if (tree.branch_open(branch)) open_line else menu_words.unknown;
     const x = tag_at[0] + @as(f32, @floatFromInt(tag_space.x_of(line, tag_look, .center)));
     const text_y = y + skilltree.tag_text_y;

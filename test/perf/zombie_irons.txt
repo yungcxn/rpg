@@ -6,7 +6,7 @@ fx impact off
 weather clear
 clock 12
 form zombie
-scariness 3
+thorn 3
 level irons 3
 weapon irons
 tp 519 590

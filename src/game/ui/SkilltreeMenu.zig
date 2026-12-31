@@ -305,13 +305,13 @@ test "a step goes the way pressed, and a node's parent is one step back toward t
     }
 }
 
-test "the werewolf's buds: room to be read, a step from each to its twig's other one and back" {
+test "the wolf's and the zombie's buds: room, a step from each to its twig's other one and back" {
     const t = std.testing;
     // a bud's box is 26 px wide: nearer than this the two read as one flower
     const room = 30;
     for (std.enums.values(node.Id)) |node_id| {
         const about = node.info(node_id);
-        if (about.branch != .wolf) continue;
+        if (about.branch != .wolf and about.branch != .zombie) continue;
         const spot = spot_of(node_id);
         for (std.enums.values(node.Id)) |other| {
             if (other == node_id) continue;

@@ -19,6 +19,7 @@ const view_mob = @import("../../mob.zig");
 const candelabra_fires = @import("candelabra_fires.zig");
 const laid = @import("laid.zig");
 const TellySeen = @import("TellySeen.zig");
+const blink = @import("../../blink.zig");
 
 // the rule: Lamp.draw of agent/workfiles/art/zombie/candlelights.py, flames, roll and drawup of
 // game/lamp.py
@@ -330,7 +331,8 @@ pub fn lights(
     const color = daylight.by_night(light_color, sun);
     if (!run.awake or color == 0 or out.len == 0) return 0;
     var n: usize = 0;
-    if (run.held and !run.out and game.player.drawn_id() == .zombie) {
+    const his = game.player.drawn_id() == .zombie and !blink.under(game);
+    if (run.held and !run.out and his) {
         const seen: Seen = .{ .game = game, .run = run, .feet = feet, .key = 0, .cam = cam };
         const top = run.stand.stands.top();
         const foot = seen.foot();

@@ -95,9 +95,12 @@ facts of this sheet:
   list (bend, spread and seeds hash the list index: an insert reshapes the approved twigs); the
   bough's radius (about 20 px mid way) swallows that much of L, so a short twig reads as a
   stump; a one colour leaf spray reads
-  as a blob. To see a failing bake, let px/tree_bake.zig write past its
-  problems into a scratch atlas, then git checkout the tool. Under row 720: px treebuds;
-  the card rows under menu.png's 84 drawn rows the build draws (tool/derive/card.zig).
+  as a blob. A look at a failing or half a tree: px tree out.tri <copy of the atlas> loose. One
+  bough alone, 1 min instead of 4: a file that imports tree_menu and keeps only its parts
+  (12-31: PARTS by name, trunk and roots beside it). A new form's bough: widen the picture to the
+  side (LEFT in tree_menu.py, w in art/menu/atlas.zig), so nothing that was agreed on moves; a new
+  branch moves the rows under the buds by 3 (card_row.zig). Under row 720: px treebuds;
+  the card rows under menu.png's 87 drawn rows the build draws (tool/derive/card.zig).
 
 normals and height (assets/normals.png):
 

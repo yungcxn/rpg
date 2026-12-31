@@ -16,8 +16,7 @@ fn against(kind: entity_mob.Kind, dx: i32, level: u3) Game {
     const spot = fixed.px(game.player.feet_middle());
     test_util.arena(&game, &.{.{ spot[0] + dx, spot[1] }}, &.{kind});
     game.player.form = .zombie;
-    game.skilltree.owned.setPresent(.scariness_2, level >= 2);
-    game.skilltree.owned.setPresent(.scariness_3, level >= 3);
+    game.skilltree.put_track(.thorn, level);
     game.player.dir = .right;
     const at = game.mobs.feet(0);
     game.mobs.pos[0] += game.player.feet_middle() + fixed.from_px(.{ dx, 0 }) - at;

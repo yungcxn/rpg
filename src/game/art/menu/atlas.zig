@@ -1,6 +1,6 @@
 //! the menu atlas's layout the game, the bakes and px share: its size and the tree's rows
 
-pub const w = 1200;
+pub const w = 1600;
 // the drawn skill tree fills the atlas's top rows
 pub const tree_h = 720;
 // what hangs from the cyborg's and the pirate's twigs: their weapons' signs, each its first tile on
@@ -18,7 +18,7 @@ pub fn sign_column(nth: usize) usize {
 }
 
 pub const tree_rows = tree_h / 16;
-pub const branches = 9;
+pub const branches = 10;
 pub const node_rows = 3;
 pub const slots = 15;
 pub const petal_tx = slots * 2;

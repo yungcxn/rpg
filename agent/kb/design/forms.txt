@@ -468,9 +468,8 @@ design forms: the user's decisions on the forms (morphs)
   without its answer does not compile, a sheet with the weapon above the body does not build, lean
   proves it for every order of buying. A shut bud says why ("Needs Scariness 2 of 3 first").
   Wherever it is read a level is capped by the body's: ctl level <weapon> n lifts his body to n,
-  scariness, chassis or coat n caps his weapons. In game: werewolf, vampire, cyborg; the zombie goes
-  by the wolf's body until he has a track of his own (zombie-trees); dragon, fighter, spider, horse
-  as they come in.
+  scariness, chassis, coat or thorn n caps his weapons. In game: werewolf, vampire, cyborg, zombie;
+  dragon (he still goes by the wolf's body), fighter, spider, horse as they come in.
 - the dragon's body (the user 2026-12-27): The Red Lining, a night dragon as a wyvern who goes on
   his wings; they are the player's cloak, dark outside, red inside, torn hem, brown hair. A broad
   low face with stern eyes from the front (face a), the long flat head from the side. By day he is
@@ -641,7 +640,7 @@ design forms: the user's decisions on the forms (morphs)
     the hands' and the body's bough: rope wound round it, a slack stay, a black sail left to rot. A
     twig a hat with its hud sign on a cord, two buds each, cost 1 and 3; the captain's is the
     bough's own end. No twig for his body, it has no levels. His flower: a black compass rose with
-    a gold heart. The tree costs 203.
+    a gold heart.
   - in game (the user 2026-12-24, q and a, confirmed): foes turn to the dead sailors: one within 60
     px of a foe is its aim, one hit fells him. Dash with the stick against his look is the hop back.
     A big foe is held short: anchor 90 ticks, arm 120 or a salvo or three blows; it strikes ahead,
@@ -779,10 +778,10 @@ design forms: the user's decisions on the forms (morphs)
   him fell a foe gets one stack of fearshock. Nodes that do nothing go out.
   His bough (the user 2026-12-25): a twig for the body, one a weapon, two buds each, a sign beside
   it: claws on a cord, night dripping, iron jaw, leaves, bone, a wolf's skull howling up, wreath.
-  As built (2026-12-25): a twig costs 1 and 3; the whole tree costs 203 with the cyborg's bough
-  (12-27) and the pirate's (12-28), the world holds as many enhancers. His body changes no damage,
-  reach or timing: the build refuses a pair whose timing differs. Claws that swipe while the tree
-  stands go by the tree's level.
+  As built (2026-12-25): a twig costs 1 and 3; the whole tree costs 247 with the cyborg's bough
+  (12-27), the pirate's (12-28) and the zombie's (12-31), the world holds as many enhancers. His
+  body changes no damage, reach or timing: the build refuses a pair whose timing differs. Claws that
+  swipe while the tree stands go by the tree's level.
 - zombie (the user 2026-12-25): every attack is a weapon's; his dash is the lurch, with a hitbox, an
   attack by itself. Out: bare hands, losing flesh, the risen dead, What They Left in Him, growth,
   clock, mirror, drum. Levels: the thorn. Weapons: sword Driven Through, irons It Keeps Coming, arm
@@ -828,6 +827,12 @@ design forms: the user's decisions on the forms (morphs)
   in the pan; the plough tears the ground root by root, its wheat rattles in no wind; the box is a
   mouth, it licks, bites, chews and can not keep him (12-31, "your picks, but i want 3B and 4A").
   In game; the drum's one late stroke comes only if he does nothing else meanwhile.
+  His bough (the session, 2026-12-31, by the rule for new forms: the cyborg's body by level): the
+  picture grew 400 px to the left, all else in it stands where it stood. A dead limb creeps off
+  under the vampire's, lies on its elbow in the grass, his chain wound round it, and rises where
+  nothing else grows; sawn stubs, bark come off, blackthorn in bloom. A twig for his body
+  (Blackthorn), one a weapon with the thing itself on it. No further
+  passive comes with a body level (the user 2026-12-31).
 - form gates (2026-12-04): the werewolf runs through fire; a mist barrier only the vampire
   passes; every ability's first level a found tool item, each form's first base attack from
   the start; weapons and special right hand items human only, the left hand every form;

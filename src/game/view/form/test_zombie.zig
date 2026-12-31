@@ -32,7 +32,7 @@ test "nothing of him is drawn while he is another" {
 test "two crows in the longest dive, all loaded, all marks: within the room there is" {
     var game = Game.init_plain();
     game.player.form = .zombie;
-    game.player.scariness = 3;
+    game.player.zombie.body = 3;
     game.crows.level = 3;
     game.crows.gone = 0;
     for (&game.crows.birds, 0..) |*bird, nth| {
@@ -104,7 +104,7 @@ test "his arm: all he does with it at the last level stays within the room there
     _ = test_util.mob_target(&game, 20);
     game.mobs.hp[0] = 5000;
     game.player.form = .zombie;
-    game.player.scariness = 3;
+    game.player.zombie.body = 3;
     game.skilltree.set_blade_level(.arm, 3);
     game.player.zombie.held.set = .arm;
     var most = [2]usize{ 0, 0 };
@@ -152,7 +152,7 @@ test "his irons: thrown, dragged, turned with and slammed they stay within the r
         _ = test_util.mob_target(&game, 30);
         game.mobs.hp[0] = 5000;
         game.player.form = .zombie;
-        game.player.scariness = level;
+        game.player.zombie.body = level;
         game.skilltree.set_blade_level(.irons, level);
         game.player.zombie.held.set = .irons;
         var room: Sorted.Buffers(2 * irons_drawn.max_sprites, 2 * irons_drawn.max_ground) = .{};
@@ -200,9 +200,8 @@ test "his chains: every link is there, run, turned and lurched with, within the 
     var game = Game.init_plain();
     test_util.arena(&game, &.{}, &.{});
     game.player.form = .zombie;
-    game.skilltree.owned.setPresent(.scariness_2, true);
-    game.skilltree.owned.setPresent(.scariness_3, true);
-    game.player.scariness = 3;
+    game.skilltree.put_track(.thorn, 3);
+    game.player.zombie.body = 3;
     var room: Sorted.Buffers(2 * chains_drawn.max_sprites, 2 * chains_drawn.max_ground) = .{};
     var most: usize = 0;
     for ([_]input_control.Action{ .right, .up, .left, .down, .roll }) |key| for (0..60) |_| {
@@ -228,8 +227,8 @@ test "his chains stay as he blinks after a blow, the flood takes them down with 
     const Drowning = @import("../../player/Drowning.zig");
     var game = Game.init_plain();
     game.player.form = .zombie;
-    game.skilltree.owned.setPresent(.scariness_2, true);
-    game.player.scariness = 2;
+    game.skilltree.put_track(.thorn, 2);
+    game.player.zombie.body = 2;
     game.zombie_chains.step(&game.player);
     try t.expectEqual(1, game.zombie_chains.of().len);
     const links = 8 + 1;
@@ -240,9 +239,35 @@ test "his chains stay as he blinks after a blow, the flood takes them down with 
     try t.expectEqual(0, blade_drawn(&game));
 }
 
+test "whatever he fights with, the flood takes it under with him" {
+    const Drowning = @import("../../player/Drowning.zig");
+    const fight_form_zombie = @import("../../fight/form/zombie.zig");
+    const test_util = @import("../../system/test_util.zig");
+    for (std.enums.values(@FieldType(fight_form_zombie.Held, "set"))) |set| for (1..4) |level| {
+        errdefer std.debug.print("{t} {d}\n", .{ set, level });
+        var game = Game.init_plain();
+        test_util.arena(&game, &.{}, &.{});
+        game.player.form = .zombie;
+        game.player.zombie.body = @intCast(level);
+        game.player.zombie.held.set = set;
+        game.skilltree.set_blade_level(fight_form_zombie.weapon_of(set), @intCast(level));
+        for (0..20) |_| game.step(.empty);
+        const seen_dry = switch (set) {
+            .irons, .gallows, .candelabra, .plough, .casket => true,
+            // drawn with his body, or in his fist only as he strikes
+            .sword, .door, .shovel, .telly, .arm => false,
+        };
+        if (seen_dry) try t.expect(blade_drawn(&game) > 0);
+        game.drowning = .{ .at = game.player.pos, .ticks = Drowning.held_ticks + 1 };
+        try t.expectEqual(0, blade_drawn(&game));
+    };
+}
+
 fn blade_drawn(game: *const Game) usize {
-    var room: Sorted.Buffers(256, 64) = .{};
+    const stored = @import("../../art/base/stored.zig");
+    var room: Sorted.Buffers(4096, 256) = .{};
     var sorted = room.sorted();
-    view_form_zombie.add_blade(&sorted, game, 0, .{ 0, 0 });
+    const feet = stored.stand(player_look.sprite(&game.player));
+    view_form_zombie.add_blade(&sorted, game, 0, .{ feet[0] - 160, feet[1] - 90 });
     return sorted.n;
 }

@@ -33,27 +33,17 @@ pub fn cmd_give(call: Control.Call) ?[]const u8 {
     return "ok";
 }
 
-pub fn cmd_scariness(call: Control.Call) ?[]const u8 {
-    const level = std.fmt.parseInt(u8, call.args.next() orelse "", 10) catch return "err bad level";
-    if (level < 1 or level > 3) return "err level 1 to 3";
-    call.game.skilltree.owned.setPresent(.scariness_2, level >= 2);
-    call.game.skilltree.owned.setPresent(.scariness_3, level >= 3);
-    return "ok";
-}
-
-pub fn cmd_chassis(call: Control.Call) ?[]const u8 {
-    const level = std.fmt.parseInt(u2, call.args.next() orelse "", 10) catch return "err bad level";
-    if (level < 1) return "err level 1 to 3";
-    call.game.skilltree.put_chassis(level);
-    return "ok";
-}
-
-pub fn cmd_coat(call: Control.Call) ?[]const u8 {
-    const level = std.fmt.parseInt(u8, call.args.next() orelse "", 10) catch return "err bad level";
-    if (level < 1 or level > 3) return "err level 1 to 3";
-    call.game.skilltree.owned.setPresent(.coat_2, level >= 2);
-    call.game.skilltree.owned.setPresent(.coat_3, level >= 3);
-    return "ok";
+/// a form's body, by its track in the tree
+pub fn cmd_body(comptime track: node.Track) fn (Control.Call) ?[]const u8 {
+    return struct {
+        fn run(call: Control.Call) ?[]const u8 {
+            const word = call.args.next() orelse "";
+            const level = std.fmt.parseInt(u2, word, 10) catch return "err bad level";
+            if (level < 1) return "err level 1 to 3";
+            call.game.skilltree.put_track(track, level);
+            return "ok";
+        }
+    }.run;
 }
 
 pub fn cmd_node(call: Control.Call) ?[]const u8 {

@@ -59,7 +59,7 @@ const Log = struct {
 };
 
 // him in an open field, foes of `kinds` standing `dx` px to his right and on
-fn alone_with(level: u3, kinds: []const entity_mob.Kind, dx: i32) Game {
+fn alone_with(level: u2, kinds: []const entity_mob.Kind, dx: i32) Game {
     var game = Game.init_plain();
     const spot = fixed.px(game.player.feet_middle());
     var homes: [4][2]i32 = undefined;
@@ -68,9 +68,8 @@ fn alone_with(level: u3, kinds: []const entity_mob.Kind, dx: i32) Game {
     }
     test_util.arena(&game, homes[0..kinds.len], kinds);
     game.player.form = .zombie;
-    game.skilltree.owned.setPresent(.scariness_2, level >= 2);
-    game.skilltree.owned.setPresent(.scariness_3, level >= 3);
-    game.player.scariness = level;
+    game.skilltree.put_track(.thorn, level);
+    game.player.zombie.body = level;
     game.player.dir = .right;
     for (kinds, 0..) |_, i| {
         const off = fixed.from_px(.{ dx + 20 * @as(i32, @intCast(i)), 0 });
@@ -81,7 +80,7 @@ fn alone_with(level: u3, kinds: []const entity_mob.Kind, dx: i32) Game {
 }
 
 test "he limps: the good foot, then the other dragged after it, once a stride; he runs on both" {
-    for ([_]u3{ 1, 3 }) |level| {
+    for ([_]u2{ 1, 3 }) |level| {
         var game = alone_with(level, &.{}, 0);
         var log: Log = .{};
         for (0..4 * 24) |_| try log.step(&game, .initOne(.right));
@@ -108,7 +107,7 @@ test "he limps: the good foot, then the other dragged after it, once a stride; h
 }
 
 test "his chains are heard once a stride and once a lurch, where he drags any" {
-    for ([_]u3{ 1, 2, 3 }) |level| for ([_]bool{ false, true }) |has_irons| {
+    for ([_]u2{ 1, 2, 3 }) |level| for ([_]bool{ false, true }) |has_irons| {
         var game = alone_with(level, &.{}, 0);
         if (has_irons) game.player.zombie.held.set = .irons;
         const each: usize = if (level > 1 and !has_irons) 1 else 0;
@@ -130,7 +129,7 @@ test "his chains are heard once a stride and once a lurch, where he drags any" {
 }
 
 test "the lurch: he leans, goes over, is caught twice, meets who is there, lands, gets up" {
-    for ([_]u3{ 1, 2, 3 }) |level| {
+    for ([_]u2{ 1, 2, 3 }) |level| {
         var game = alone_with(level, &.{.crab}, 34);
         var log: Log = .{};
         try log.step(&game, .initMany(&.{ .right, .roll }));

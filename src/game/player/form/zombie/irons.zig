@@ -83,7 +83,7 @@ test "irons: wrist and ankle are on him on every tick, to every side" {
         fight_form_zombie_irons.whirls,     fight_form_zombie_irons.lets_fly,
     };
     for (1..zombie_pack.levels + 1) |level| for (std.enums.values(SheetStrip.Dir)) |dir| {
-        player.scariness = @intCast(level);
+        player.zombie.body = @intCast(level);
         player.dir = dir;
         const modes = [_]@TypeOf(player.mode){ .attack, .idle, .walk, .run, .roll };
         for (all) |move| for (modes) |mode| {
