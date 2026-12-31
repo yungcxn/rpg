@@ -465,6 +465,10 @@ SHELL (in main 2026-12-26; numbers: fight/form/zombie.zig, the session's own)
   shovel, screen, arm, irons with the chains, gallows, candelabra, plough, box.
 - his own chains (body level 2 and 3) do nothing to foes (the user 2026-12-25): they drag, clink
   and leave their trace, no more. The irons are the weapon.
+  In main 2026-12-31: system/form/zombie/Chains.zig (Fetter: chain.py ported, tested tick for tick,
+  game/chain_ticks.py writes it), view/form/zombie/chains_drawn.zig, sheet chain (chain_moves.py),
+  player/form/zombie/shackles.zig (wrist and ankle, for the irons too). chain.py has SKIDS since: he
+  runs faster in game, the bolt slid 40 px past him as he stopped. About 7 us a frame, dragged.
 SWORD (in main 2026-12-26; the numbers are the session's own)
 - where things are: fight/form/zombie/driven.zig (moves, which strips a move plays, reach, harm),
   system/weapon/Driven.zig (who hangs on it, cuts, barbs), player/Zombie.zig (steps, out),

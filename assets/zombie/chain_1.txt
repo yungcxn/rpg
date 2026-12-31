@@ -1,0 +1,160 @@
+body 0 237 0 5 5
+body 1 9 0 6 8
+body 2 75 0 6 7
+body 3 147 0 6 6
+body 4 213 0 6 5
+body 5 284 0 6 4
+body 6 350 0 6 3
+body 7 290 0 6 4
+body 8 219 0 6 5
+body 9 153 0 6 6
+body 10 81 0 6 7
+body 11 15 0 6 8
+body 12 33 0 5 8
+body 13 105 0 5 7
+body 14 171 0 5 6
+body 15 242 0 5 5
+body 16 308 0 5 4
+body 17 362 0 5 3
+body 18 313 0 5 4
+body 19 247 0 5 5
+body 20 176 0 5 6
+body 21 110 0 5 7
+body 22 38 0 5 8
+body 23 53 0 4 8
+body 24 125 0 4 7
+body 25 191 0 4 6
+body 26 262 0 4 5
+body 27 328 0 4 4
+body 28 372 0 4 3
+body 29 332 0 4 4
+body 30 266 0 4 5
+body 31 195 0 4 6
+body 32 129 0 4 7
+body 33 57 0 4 8
+body 34 69 0 3 8
+body 35 141 0 3 7
+body 36 207 0 3 6
+body 37 278 0 3 5
+body 38 344 0 3 4
+body 39 380 0 3 3
+body 40 347 0 3 4
+body 41 281 0 3 5
+body 42 210 0 3 6
+body 43 144 0 3 7
+body 44 72 0 3 8
+body 45 61 0 4 8
+body 46 133 0 4 7
+body 47 199 0 4 6
+body 48 270 0 4 5
+body 49 336 0 4 4
+body 50 376 0 4 3
+body 51 340 0 4 4
+body 52 274 0 4 5
+body 53 203 0 4 6
+body 54 137 0 4 7
+body 55 65 0 4 8
+body 56 43 0 5 8
+body 57 115 0 5 7
+body 58 181 0 5 6
+body 59 252 0 5 5
+body 60 318 0 5 4
+body 61 367 0 5 3
+body 62 323 0 5 4
+body 63 257 0 5 5
+body 64 186 0 5 6
+body 65 120 0 5 7
+body 66 48 0 5 8
+body 67 21 0 6 8
+body 68 87 0 6 7
+body 69 159 0 6 6
+body 70 225 0 6 5
+body 71 296 0 6 4
+body 72 356 0 6 3
+body 73 302 0 6 4
+body 74 231 0 6 5
+body 75 165 0 6 6
+body 76 93 0 6 7
+body 77 27 0 6 8
+body 78 99 0 6 7
+body 79 0 0 9 8
+flat right 0 ticks 2 at body:0,102,122
+edge right 0 ticks 2 at body:1,100,118
+edge right 1 ticks 2 at body:2,100,119
+edge right 2 ticks 2 at body:3,100,120
+edge right 3 ticks 2 at body:4,100,121
+edge right 4 ticks 2 at body:5,100,122
+edge right 5 ticks 2 at body:6,100,123
+edge right 6 ticks 2 at body:7,100,123
+edge right 7 ticks 2 at body:8,100,123
+edge right 8 ticks 2 at body:9,100,123
+edge right 9 ticks 2 at body:10,100,123
+edge right 10 ticks 2 at body:11,100,123
+edge right 11 ticks 2 at body:12,101,118
+edge right 12 ticks 2 at body:13,101,119
+edge right 13 ticks 2 at body:14,101,120
+edge right 14 ticks 2 at body:15,101,121
+edge right 15 ticks 2 at body:16,101,122
+edge right 16 ticks 2 at body:17,101,123
+edge right 17 ticks 2 at body:18,101,123
+edge right 18 ticks 2 at body:19,101,123
+edge right 19 ticks 2 at body:20,101,123
+edge right 20 ticks 2 at body:21,101,123
+edge right 21 ticks 2 at body:22,101,123
+edge right 22 ticks 2 at body:23,102,118
+edge right 23 ticks 2 at body:24,102,119
+edge right 24 ticks 2 at body:25,102,120
+edge right 25 ticks 2 at body:26,102,121
+edge right 26 ticks 2 at body:27,102,122
+edge right 27 ticks 2 at body:28,102,123
+edge right 28 ticks 2 at body:29,102,123
+edge right 29 ticks 2 at body:30,102,123
+edge right 30 ticks 2 at body:31,102,123
+edge right 31 ticks 2 at body:32,102,123
+edge right 32 ticks 2 at body:33,102,123
+edge right 33 ticks 2 at body:34,103,118
+edge right 34 ticks 2 at body:35,103,119
+edge right 35 ticks 2 at body:36,103,120
+edge right 36 ticks 2 at body:37,103,121
+edge right 37 ticks 2 at body:38,103,122
+edge right 38 ticks 2 at body:39,103,123
+edge right 39 ticks 2 at body:40,103,123
+edge right 40 ticks 2 at body:41,103,123
+edge right 41 ticks 2 at body:42,103,123
+edge right 42 ticks 2 at body:43,103,123
+edge right 43 ticks 2 at body:44,103,123
+edge right 44 ticks 2 at body:45,103,118
+edge right 45 ticks 2 at body:46,103,119
+edge right 46 ticks 2 at body:47,103,120
+edge right 47 ticks 2 at body:48,103,121
+edge right 48 ticks 2 at body:49,103,122
+edge right 49 ticks 2 at body:50,103,123
+edge right 50 ticks 2 at body:51,103,123
+edge right 51 ticks 2 at body:52,103,123
+edge right 52 ticks 2 at body:53,103,123
+edge right 53 ticks 2 at body:54,103,123
+edge right 54 ticks 2 at body:55,103,123
+edge right 55 ticks 2 at body:56,103,118
+edge right 56 ticks 2 at body:57,103,119
+edge right 57 ticks 2 at body:58,103,120
+edge right 58 ticks 2 at body:59,103,121
+edge right 59 ticks 2 at body:60,103,122
+edge right 60 ticks 2 at body:61,103,123
+edge right 61 ticks 2 at body:62,103,123
+edge right 62 ticks 2 at body:63,103,123
+edge right 63 ticks 2 at body:64,103,123
+edge right 64 ticks 2 at body:65,103,123
+edge right 65 ticks 2 at body:66,103,123
+edge right 66 ticks 2 at body:67,103,118
+edge right 67 ticks 2 at body:68,103,119
+edge right 68 ticks 2 at body:69,103,120
+edge right 69 ticks 2 at body:70,103,121
+edge right 70 ticks 2 at body:71,103,122
+edge right 71 ticks 2 at body:72,103,123
+edge right 72 ticks 2 at body:73,103,123
+edge right 73 ticks 2 at body:74,103,123
+edge right 74 ticks 2 at body:75,103,123
+edge right 75 ticks 2 at body:76,103,123
+edge right 76 ticks 2 at body:77,103,123
+ring right 0 ticks 2 at body:78,101,121
+bolt right 0 ticks 2 at body:79,100,121

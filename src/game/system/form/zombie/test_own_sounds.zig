@@ -107,6 +107,28 @@ test "he limps: the good foot, then the other dragged after it, once a stride; h
     }
 }
 
+test "his chains are heard once a stride and once a lurch, where he drags any" {
+    for ([_]u3{ 1, 2, 3 }) |level| for ([_]bool{ false, true }) |has_irons| {
+        var game = alone_with(level, &.{}, 0);
+        if (has_irons) game.player.zombie.held.set = .irons;
+        const each: usize = if (level > 1 and !has_irons) 1 else 0;
+        var log: Log = .{};
+        for (0..4 * 24) |_| try log.step(&game, .initOne(.right));
+        try t.expectEqual(4 * each, log.count("chain"));
+        log = .{};
+        for (0..30) |_| try log.step(&game, .initMany(&.{ .right, .run }));
+        log.n = 0;
+        for (0..4 * 18) |_| try log.step(&game, .initMany(&.{ .right, .run }));
+        try t.expectEqual(4 * each, log.count("chain"));
+        for (0..60) |_| try log.step(&game, .empty);
+        log = .{};
+        try log.step(&game, .initMany(&.{ .right, .roll }));
+        while (game.player.mode == .roll) try log.step(&game, .empty);
+        try t.expectEqual(each, log.count("lurch_chain"));
+        try test_heard.only_its_own(log.set, @intCast(level));
+    };
+}
+
 test "the lurch: he leans, goes over, is caught twice, meets who is there, lands, gets up" {
     for ([_]u3{ 1, 2, 3 }) |level| {
         var game = alone_with(level, &.{.crab}, 34);

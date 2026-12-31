@@ -55,6 +55,8 @@ const Heaved = struct { mob: u8, left: u8 };
 
 const kicks_at = 14;
 const lands_at = lurch.falls - 1;
+/// his chains come after him
+const chains_at = 16;
 /// a foot only just catches him, twice; a while after he lies he gets up
 const catches_at = [2]u32{ 24, 32 };
 const rises_at = 64;
@@ -81,6 +83,7 @@ pub fn step(self: *Lurch, scene: Scene, knocks: *Knocks) void {
         kick(scene, 6);
         own_sounds.says(scene, "fall");
     }
+    if (tick == chains_at) own_sounds.chains(scene, "lurch_chain");
     if (tick == catches_at[0] or tick == catches_at[1]) own_sounds.says(scene, "catch");
     if (tick == rises_at) own_sounds.says(scene, "rise");
     if (tick >= lurch.meets_from and tick < lurch.falls) self.meets(scene, knocks);

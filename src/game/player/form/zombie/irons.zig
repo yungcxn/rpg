@@ -7,6 +7,7 @@ const zombie_pack = @import("../../../art/form/zombie/pack.zig");
 const fight_form_zombie_irons = @import("../../../fight/form/zombie/irons.zig");
 const player_form_zombie = @import("../zombie.zig");
 const player_form_zombie_shovel = @import("shovel.zig");
+const shackles = @import("shackles.zig");
 
 const Tables = zombie_pack.Tables;
 pub const Body = fight_form_zombie_irons.Strips;
@@ -69,28 +70,6 @@ pub fn stays(player: *const Player) bool {
     return player.mode == .attack and player.move == fight_form_zombie_irons.hauls;
 }
 
-/// px on the ground and up where the iron on his wrist is, on his ankle
-pub const Held = struct { wrist: [3]f64, ankle: [3]f64 };
-
-pub fn held(player: *const Player, feet: [2]f64) Held {
-    const frame = player_form_zombie.shown(player).frame();
-    const flip = flips(player);
-    return .{
-        .wrist = place_of(feet, frame.mark(.wrist), flip, 0.9),
-        .ankle = place_of(feet, frame.mark(.ankle), flip, -0.8),
-    };
-}
-
-fn place_of(feet: [2]f64, mark: [2]i8, flip: bool, nearer: f64) [3]f64 {
-    const x: f64 = @floatFromInt(mark[0]);
-    const least_up = 0.4;
-    return .{
-        feet[0] + if (flip) -x else x,
-        feet[1] + nearer,
-        @max(least_up, @as(f64, @floatFromInt(-@as(i32, mark[1])))),
-    };
-}
-
 test "irons: wrist and ankle are on him on every tick, to every side" {
     const std = @import("std");
     const t = std.testing;
@@ -113,7 +92,7 @@ test "irons: wrist and ankle are on him on every tick, to every side" {
                 player.move = move;
                 player.mode_ticks = @intCast(tick);
                 player.zombie.irons.place = @intCast(tick % 36);
-                const own = held(&player, .{ 100, 80 });
+                const own = shackles.held(&player, .{ 100, 80 });
                 for ([_][3]f64{ own.wrist, own.ankle }) |at| {
                     try t.expect(@abs(at[0] - 100) < 24 and at[2] < 30);
                 }

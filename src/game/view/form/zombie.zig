@@ -1,4 +1,4 @@
-//! the zombie beside his body: the blackthorn, the sword in his back, his wake, marks, crows
+//! the zombie beside his body: the blackthorn, the sword in his back, his chains, his wake, crows
 
 const cell = @import("engine:sheet/cell.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -32,6 +32,7 @@ const candelabra_fires = @import("zombie/candelabra_fires.zig");
 const plough_drawn = @import("zombie/plough_drawn.zig");
 const furrow_drawn = @import("zombie/furrow_drawn.zig");
 const casket_drawn = @import("zombie/casket_drawn.zig");
+const chains_drawn = @import("zombie/chains_drawn.zig");
 const tumbled = @import("cyborg/drill/tumbled.zig");
 const key_bias = @import("../key_bias.zig");
 const blink = @import("../blink.zig");
@@ -48,12 +49,13 @@ pub const max_sprites = 2 * crow_ways.most_birds + 5 + streaks_most + Lurch.mark
     telly_drawn.max_sprites + telly_out.max_sprites + arm_drawn.max_sprites +
     tumbled.max_sprites + irons_drawn.max_sprites + gallows_drawn.max_sprites +
     candelabra_drawn.max_sprites + candelabra_fires.max_sprites +
-    plough_drawn.max_sprites + furrow_drawn.max_sprites + casket_drawn.max_sprites;
+    plough_drawn.max_sprites + furrow_drawn.max_sprites + casket_drawn.max_sprites +
+    chains_drawn.max_sprites;
 pub const max_ground = Lurch.marks_most + sword_drawn.max_ground + door_drawn.max_ground +
     shovel_drawn.max_ground + telly_out.max_ground + arm_drawn.max_ground +
     irons_drawn.max_ground + gallows_drawn.max_ground + candelabra_drawn.max_ground +
     candelabra_fires.max_ground + plough_drawn.max_ground + furrow_drawn.max_ground +
-    casket_drawn.max_ground;
+    casket_drawn.max_ground + chains_drawn.max_ground;
 
 /// what lies and flies apart from him
 pub fn add_field(sorted: *Sorted, game: *const Game) void {
@@ -145,7 +147,14 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
         .cam = cam,
         .tick = game.tick,
     };
-    // they lie out there: a blow he takes blinks him, not them
+    // they lie out there: a blow he takes blinks him, not them; the flood takes them with him
+    const sunk = if (game.drowning) |drowning| drowning.is_under() else false;
+    if (!sunk) chains_drawn.add(sorted, .{
+        .chains = &game.zombie_chains,
+        .feet = stored.stand(figure),
+        .key = cull.bottom(figure),
+        .cam = cam,
+    });
     if (player.fighter() == .irons) irons_drawn.add_irons(sorted, irons);
     if (player.fighter() == .gallows) gallows_drawn.add_all(sorted, .{
         .game = game,

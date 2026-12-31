@@ -5,6 +5,7 @@ LINK, SLACK = 3.0, 2.0      # px between two joints: pulled straight, pushed tog
 LINKS = {'wrist': 8, 'ankle': 9}  # links of a chain; two of one length drag as one
 GRAVITY = 0.22              # px a tick a tick
 SLIDE = 0.055               # what the ground takes from a lying joint's speed each tick, px; below it the joint stands still
+SKIDS = 1.0                 # px a tick: faster than this the ground takes more, by the square (the game runs him faster than the films: his iron slid 40 px past him as he stopped)
 AIR = 0.985                 # speed kept a tick
 END_MASS, END_SLIDE = 3.0, 1.4  # the iron at the end: heavier than a joint, held harder by the ground
 ROUNDS = 24                 # passes over the links a tick
@@ -20,7 +21,7 @@ class Chain:
         for i in range(1, n):
             vx, vy, vz = ((p[i][k] - o[i][k]) * AIR for k in range(3))
             if p[i][2] <= 0.3:
-                v = math.hypot(vx, vy); f = SLIDE * (END_SLIDE if i == n - 1 else 1); m = max(0.0, v - f) / v if v else 0.0; vx *= m; vy *= m
+                v = math.hypot(vx, vy); f = SLIDE * (END_SLIDE if i == n - 1 else 1) * max(1.0, v / SKIDS) ** 2; m = max(0.0, v - f) / v if v else 0.0; vx *= m; vy *= m
             p[i] = [p[i][0] + vx, p[i][1] + vy, max(0.0, p[i][2] + vz - GRAVITY)]
         p[0] = list(anchor)
         for _ in range(ROUNDS):

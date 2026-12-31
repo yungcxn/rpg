@@ -6,9 +6,13 @@ const Scene = @import("../../Scene.zig");
 const arm_sound = @import("../../weapon/arm_sound.zig");
 const player_look = @import("../../../player/look.zig");
 const player_form_zombie = @import("../../../player/form/zombie.zig");
+const shackles = @import("../../../player/form/zombie/shackles.zig");
 
 /// frames from the good foot down to the other pulled after it
 const drags_after = 2;
+/// and to his chains after them
+const chains_after = 3;
+const chains_after_leap = 1;
 const wander_most = 5;
 const take_salt = 0x2D0D;
 
@@ -22,8 +26,12 @@ pub fn limps(scene: Scene, was: u32) void {
         .walk => {
             if (now == contacts[0]) says(scene, "foot");
             if (now == contacts[0] + drags_after) says(scene, "drag");
+            if (now == contacts[0] + chains_after) chains(scene, "chain");
         },
-        .run => if (now == contacts[0] or now == contacts[1]) says(scene, "run"),
+        .run => {
+            if (now == contacts[0] or now == contacts[1]) says(scene, "run");
+            if (now == contacts[1] + chains_after_leap) chains(scene, "chain");
+        },
         .idle, .roll, .attack, .morph, .swap => {},
     }
 }
@@ -32,6 +40,11 @@ pub fn limps(scene: Scene, was: u32) void {
 pub fn says(scene: Scene, comptime label: []const u8) void {
     const level = player_form_zombie.body_level(scene.player);
     scene.put(sound_of(scene, label, level), arm_sound.set_gain, 0, scene.wander(wander_most));
+}
+
+/// his own chains, where he drags any
+pub fn chains(scene: Scene, comptime label: []const u8) void {
+    if (shackles.chains(scene.player) > 0) says(scene, label);
 }
 
 /// a crow's, `at` px over the ground it is above

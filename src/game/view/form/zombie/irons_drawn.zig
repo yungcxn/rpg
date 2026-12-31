@@ -13,7 +13,7 @@ const stored = @import("../../../art/base/stored.zig");
 const zombie_pack = @import("../../../art/form/zombie/pack.zig");
 const ZombieShape = @import("../../../art/form/zombie/Shape.zig");
 const player_form_zombie = @import("../../../player/form/zombie.zig");
-const player_form_zombie_irons = @import("../../../player/form/zombie/irons.zig");
+const shackles = @import("../../../player/form/zombie/shackles.zig");
 const Layer = @import("../../fight/Layer.zig");
 const bare_ground = @import("../pirate/bare_ground.zig");
 const iron_smear = @import("iron_smear.zig");
@@ -174,7 +174,7 @@ pub fn add_irons(sorted: *Sorted, seen: Seen) void {
 pub fn add_cuffs(sorted: *Sorted, seen: Seen) void {
     if (!seen.run.hung.laid or player_form_zombie.body_level(seen.player) > 1) return;
     const feet = [2]f64{ seen.feet[0], seen.feet[1] };
-    const held = player_form_zombie_irons.held(seen.player, feet);
+    const held = shackles.held(seen.player, feet);
     const places = [_][3]f64{ held.wrist, held.ankle };
     for (places[0..Irons.Hung.count(seen.run.hung.load.level)]) |at| {
         const over_him = 0.13;
@@ -338,7 +338,7 @@ fn add_iron(sorted: *Sorted, seen: Seen, row: f64) void {
         }, false);
         layer.put(sorted, @floatCast(key - 0.6));
     }
-    const hand_x = player_form_zombie_irons.held(seen.player, feet).wrist[0];
+    const hand_x = shackles.held(seen.player, feet).wrist[0];
     const own = picture(load, hand_x, seen.frame());
     const up = at[2] + half_high[load.level - 1] - 1;
     add_piece(sorted, own.move, load.level, own.nth, .{ at[0], at[1], up }, key - 0.3);

@@ -5,12 +5,15 @@ const wood = @import("himself/wood.zig");
 const loam = @import("himself/loam.zig");
 const lungs = @import("himself/lungs.zig");
 const crow = @import("himself/crow.zig");
+const fetters = @import("himself/fetters.zig");
 
-const makers = wood.makers ++ loam.makers ++ lungs.makers ++ crow.makers;
+const makers = wood.makers ++ loam.makers ++ lungs.makers ++ crow.makers ++ fetters.makers;
 
 // picked on the page of 2026-12-31: the dead tree, the ground gives way, through shut teeth,
 // carrion crows
-pub const sounds = machine.sounds_with("zombie", &makers, &.{
+pub const sounds = own ++ in_the_lurch;
+
+const own = machine.sounds_with("zombie", &makers, &.{
     // his limp: wood in him creaks as the leg is dragged, shorter than picked: in game his stride
     // is 0.4 s, on the page it was 0.6
     .{
@@ -32,6 +35,14 @@ pub const sounds = machine.sounds_with("zombie", &makers, &.{
         .line =
         \\run db -12 glue 0 = made dead.trunk [.5|.65|.8] .01 .4 lp 1300 .7
         \\ + made dead.snap [.7|1|1.3] .05 .6 at 26 v [.22|.32|.4]
+        ,
+    },
+    // his chains come after it: heard from his second level on
+    .{
+        .seconds = &.{ 0.26844, 0.25091, 0.27159, 0.28559, 0.29309, 0.43606 },
+        .line =
+        \\chain db -17 glue 0 = made dead.links [.3|.3|.42] [4|5|8] [900|900|700] .03 .8
+        \\ + made dead.creak .2 16 30 446 hp 170 .7 v .4
         ,
     },
     // the lurch: roots tear, a bank of earth slides and buries who lies there
@@ -138,7 +149,16 @@ pub const sounds = machine.sounds_with("zombie", &makers, &.{
     },
 });
 
+// what a line is called picks its takes: this one was picked as a chain too
+const in_the_lurch = machine.sounds_with("zombie_lurch", &fetters.makers, &.{.{
+    .seconds = &.{ 0.23856, 0.21063, 0.28834, 0.15075, 0.15981, 0.38697 },
+    .line =
+    \\chain db -16 glue 0 = made dead.links [.25|.25|.35] [4|5|8] [640|640|480] .02 1
+    ,
+}});
+
 test {
+    _ = fetters;
     _ = wood;
     _ = loam;
     _ = lungs;

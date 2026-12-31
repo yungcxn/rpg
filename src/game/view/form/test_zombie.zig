@@ -190,3 +190,59 @@ test "his irons: thrown, dragged, turned with and slammed they stay within the r
     try t.expect(most[0] > 100 and most[0] * 5 / 4 <= irons_drawn.max_sprites);
     try t.expect(most[1] > 0 and most[1] <= irons_drawn.max_ground);
 }
+
+test "his chains: every link is there, run, turned and lurched with, within the room there is" {
+    const chains_drawn = @import("zombie/chains_drawn.zig");
+    const test_util = @import("../../system/test_util.zig");
+    const input_control = @import("../../input/control.zig");
+    const stored = @import("../../art/base/stored.zig");
+    const cull = @import("engine:cull.zig");
+    var game = Game.init_plain();
+    test_util.arena(&game, &.{}, &.{});
+    game.player.form = .zombie;
+    game.skilltree.owned.setPresent(.scariness_2, true);
+    game.skilltree.owned.setPresent(.scariness_3, true);
+    game.player.scariness = 3;
+    var room: Sorted.Buffers(2 * chains_drawn.max_sprites, 2 * chains_drawn.max_ground) = .{};
+    var most: usize = 0;
+    for ([_]input_control.Action{ .right, .up, .left, .down, .roll }) |key| for (0..60) |_| {
+        game.step(.initMany(&.{ key, .run }));
+        var sorted = room.sorted();
+        const figure = player_look.sprite(&game.player);
+        const feet = stored.stand(figure);
+        chains_drawn.add(&sorted, .{
+            .chains = &game.zombie_chains,
+            .feet = feet,
+            .key = cull.bottom(figure),
+            .cam = .{ feet[0] - 160, feet[1] - 90 },
+        });
+        // 8 and 9 links, the iron at the end of each
+        try t.expectEqual(8 + 9 + 2, sorted.n);
+        most = @max(most, sorted.n_ground);
+    };
+    errdefer std.debug.print("M chains: {d} on the ground\n", .{most});
+    try t.expect(most > 4 and most <= chains_drawn.max_ground);
+}
+
+test "his chains stay as he blinks after a blow, the flood takes them down with him" {
+    const Drowning = @import("../../player/Drowning.zig");
+    var game = Game.init_plain();
+    game.player.form = .zombie;
+    game.skilltree.owned.setPresent(.scariness_2, true);
+    game.player.scariness = 2;
+    game.zombie_chains.step(&game.player);
+    try t.expectEqual(1, game.zombie_chains.of().len);
+    const links = 8 + 1;
+    game.vitals.hurt_cool = 4;
+    try t.expect(blink.off(&game));
+    try t.expectEqual(links, blade_drawn(&game));
+    game.drowning = .{ .at = game.player.pos, .ticks = Drowning.held_ticks + 1 };
+    try t.expectEqual(0, blade_drawn(&game));
+}
+
+fn blade_drawn(game: *const Game) usize {
+    var room: Sorted.Buffers(256, 64) = .{};
+    var sorted = room.sorted();
+    view_form_zombie.add_blade(&sorted, game, 0, .{ 0, 0 });
+    return sorted.n;
+}

@@ -49,6 +49,7 @@ const Dummy = @import("../../entity/Dummy.zig");
 const combat = @import("../../fight/combat.zig");
 const fight_form_zombie_irons = @import("../../fight/form/zombie/irons.zig");
 const player_form_zombie_irons = @import("../../player/form/zombie/irons.zig");
+const shackles = @import("../../player/form/zombie/shackles.zig");
 const zombie_pack = @import("../../art/form/zombie/pack.zig");
 const number = @import("../../art/base/number.zig");
 const fight_hit = @import("../fight/hit.zig");
@@ -141,7 +142,7 @@ fn gain_of(player: *const Player) u2 {
 pub fn him_of(player: *const Player) Hung.Him {
     const at = fixed.to_float(player.feet_middle());
     const feet = [2]f64{ at[0], at[1] };
-    const held = player_form_zombie_irons.held(player, feet);
+    const held = shackles.held(player, feet);
     const way = player.dir.way();
     return .{
         .feet = feet,

@@ -63,6 +63,7 @@ const Word = @import("system/form/wolf/Word.zig");
 const Lurch = @import("system/form/zombie/Lurch.zig");
 const own_sounds = @import("system/form/zombie/own_sounds.zig");
 const Crows = @import("system/form/zombie/Crows.zig");
+const Chains = @import("system/form/zombie/Chains.zig");
 const listener = @import("system/world/listener.zig");
 const menus = @import("system/menus.zig");
 const spun = @import("system/weapon/spun.zig");
@@ -180,6 +181,7 @@ exhaust: Exhaust = .{},
 word: Word = .{},
 lurch: Lurch = .{},
 crows: Crows = .{},
+zombie_chains: Chains = .{},
 ring: FxRing = .{},
 numbers: Numbers = .{},
 combo: Combo = .{},
@@ -333,6 +335,7 @@ pub fn respawn(self: *Game) void {
     self.exhaust.reset();
     self.lurch.reset();
     self.crows.reset();
+    self.zombie_chains.reset();
     self.sounds.insert(.respawn);
 }
 
@@ -710,6 +713,7 @@ fn step_weapons(self: *Game) void {
     self.exhaust.step(scene);
     self.lurch.step(scene, &self.runs.knocks);
     self.crows.step(scene);
+    self.zombie_chains.step(&self.player);
     fight_shot.step(scene);
     var drops: [Status.capacity]Status.Drop = undefined;
     for (self.statuses.tick(&drops)) |drop| {
