@@ -30,6 +30,7 @@ apart: [2]f32 = .{ 0, 0 },
 tosses: Tosses = .{},
 nails: Nails = .{},
 sods: Sods = .{},
+din: CasketDin = .{},
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -44,6 +45,7 @@ const Sods = @import("Gallows/Sods.zig");
 const Chest = @import("Casket/Chest.zig");
 const Hand = @import("Casket/Hand.zig");
 pub const Nails = @import("Casket/Nails.zig");
+const CasketDin = @import("Casket/Din.zig");
 const Player = @import("../../Player.zig");
 const Scene = @import("../Scene.zig");
 const Mobs = @import("../../entity/Mobs.zig");
@@ -117,6 +119,7 @@ pub fn step(self: *Casket, context: Context, _: ?[4]i32) void {
 fn put_away(self: *Casket) void {
     if (!self.held) return;
     self.held = false;
+    self.din = .{};
     self.drops();
     for (&self.hands) |*hand| hand.is_in();
     self.begins(.waits);
@@ -266,6 +269,7 @@ fn shuts(self: *Casket, context: Context, tick: u32) void {
     if (tick < own_fight.spit.ticks - own_fight.spit.lid_falls) return;
     const scene = context.scene;
     self.claps(scene, 0.8);
+    CasketDin.shuts(scene);
     self.begins(.waits);
 }
 
@@ -278,7 +282,6 @@ fn claps(self: *Casket, scene: Scene, hard: f64) void {
     scene.parts.burst(.dust, at, 1, 3, 0.9, 0.3);
     scene.parts.burst(.rust_flake, at, up, count, 1, 1);
     scene.juice.shake = @max(scene.juice.shake, @as(u8, @intFromFloat(@round(2 * hard))));
-    scene.sounds.insert(.thud);
 }
 
 /// the ground he looks at, so far
@@ -404,11 +407,12 @@ fn reaches(self: *Casket, context: Context, tick: u32) void {
     const player = scene.player;
     if (tick == 0) {
         self.chest.opens(44, 10, .both);
-        scene.sounds.insert(.swing);
+        CasketDin.opens(scene);
     }
     if (tick == own.arms_out) {
         self.takes_aim(scene);
         self.sends_out(scene);
+        CasketDin.reaches(scene);
     }
     if (tick < own.arms_out) return;
     if (tick == own.strikes_from) {
@@ -430,6 +434,7 @@ fn reaches(self: *Casket, context: Context, tick: u32) void {
     if (tick == home + own.lid_falls) self.chest.opens(0, own.lid_ticks, .into);
     if (tick < home + own.lid_falls + own.lid_ticks) return;
     self.claps(scene, 0.7);
+    CasketDin.shuts(scene);
     self.begins(.waits);
 }
 
@@ -478,7 +483,7 @@ fn strikes(self: *Casket, context: Context, nth: usize) void {
         .nobody => {},
         .dummy => fight_hit.hit_dummy(scene, if (left) -1 else 1, harm, .light),
         .mob => |i| {
-            if (!fight_hit.hit_mob(scene, i, .light, harm, 1, narrow(him), .thud)) return;
+            if (!fight_hit.hit_mob(scene, i, .light, harm, 1, narrow(him), null)) return;
             if (scene.mobs.alive(i) and foe.light(scene.mobs, i)) {
                 const out = player.dir.way() * @as(@Vector(2, i32), @splat(fixed.one));
                 // no further than a step: he is thrown into nobody
@@ -492,6 +497,7 @@ fn strikes(self: *Casket, context: Context, nth: usize) void {
         .dummy, .nobody => 9,
     };
     self.nails.put(at, up + 2, left, gain + 1);
+    CasketDin.claws(scene, nth);
     scene.juice.shake = @max(scene.juice.shake, 2);
 }
 
@@ -525,9 +531,10 @@ fn fetches(self: *Casket, context: Context, tick: u32) void {
     const hand = &self.hands[0];
     if (tick == 0) {
         chest.opens(66, 10, .both);
-        scene.sounds.insert(.swing);
+        CasketDin.opens(scene);
     }
     if (tick == own.arm_out) {
+        CasketDin.reaches(scene);
         const aim = prey(scene);
         self.aims[0] = aim;
         self.aimed = if (aim == .nobody) 0 else 1;
@@ -569,6 +576,7 @@ fn fetches(self: *Casket, context: Context, tick: u32) void {
     self.brings_in(scene, tick);
     if (tick + 1 < own.in or self.has == null) return;
     hand.is_in();
+    CasketDin.is_in(scene);
     self.lifted = 0;
     self.turned = 0;
     self.bites_left = own_fight.bites[gain_of(scene.player)];
@@ -596,6 +604,7 @@ fn lays_hold(self: *Casket, context: Context) void {
             const left = fixed.to_float(dummy_at)[0] < feet_of(player)[0];
             const harm = own_fight.bite_damage(gain) * own_fight.bites[gain];
             fight_hit.hit_dummy(scene, if (left) -1 else 1, harm, .heavy);
+            CasketDin.grips(scene);
             return self.finds_nobody();
         },
         .mob => |i| {
@@ -607,7 +616,7 @@ fn lays_hold(self: *Casket, context: Context) void {
             // where the way in begins
             self.hands[0].from = self.hands[0].tip;
             scene.juice.shake = @max(scene.juice.shake, 2);
-            scene.play_at(.thud, scene.mobs.middle(i)[0]);
+            CasketDin.grips(scene);
         },
     }
 }
@@ -626,6 +635,7 @@ fn brings_in(self: *Casket, scene: Scene, tick: u32) void {
     const from_front = player.dir == .down;
     const round_him = 10;
     if (tick == own.pulls) {
+        CasketDin.draws(scene);
         self.chest.away = 13 + 2 * level;
         const way: Hand.Way = .{
             .ticks = if (from_front) round_him else ticks,
@@ -698,13 +708,14 @@ fn shuts_on(self: *Casket, scene: Scene, i: u8, weight: combat.Weight) void {
     const level: usize = self.chest.stands.level;
     const harder = @min(0.6, 0.12 * @as(f64, @floatFromInt(self.bites_done)));
     self.claps(scene, if (self.chews) 1.1 + harder else 1.1);
+    CasketDin.bites(scene, self.bites_done);
     const at = narrow(self.chest.at);
     const up: f32 = @floatCast(nailed_box.tall[level - 1] * 0.5);
     scene.parts.burst(.spark, at, up, 5 + level, 2.2, 1.6);
     const harm = own_fight.bite_damage(level - 1);
     // it is seen where his teeth are, half way up
     const teeth = at - @Vector(2, i32){ 0, fixed.from_float(up) };
-    _ = fight_hit.hit_mob(scene, i, weight, harm, 2, teeth, .thud);
+    _ = fight_hit.hit_mob(scene, i, weight, harm, 2, teeth, null);
     if (scene.mobs.alive(i)) return;
     self.drops();
 }
@@ -729,6 +740,7 @@ fn spits(self: *Casket, context: Context, tick: u32) void {
     if (tick == own.lid_falls) self.chest.opens(0, own.ticks - own.lid_falls, .into);
     if (tick < own.ticks) return;
     self.claps(scene, 1);
+    CasketDin.shuts(scene);
     self.begins(.waits);
 }
 
@@ -761,7 +773,7 @@ fn throws_out(self: *Casket, context: Context, i: u8) void {
     const at = narrow(self.chest.at);
     scene.parts.burst(.dust, at, 14, 6, 1.4, 0.8);
     if (gain > 0) scene.parts.burst(.gloom, at, 14, 4, 1, 0.8);
-    scene.sounds.insert(.swing);
+    CasketDin.spits(scene);
 }
 
 fn fears(_: *const Casket, scene: Scene, i: usize, stacks: u2) void {
@@ -774,6 +786,8 @@ fn fears(_: *const Casket, scene: Scene, i: usize, stacks: u2) void {
 const before_lid = 24;
 /// px a tick it is hauled at most, none where it stands on its own post
 const hauls_px = 3.4;
+/// ticks after it has a big one that it hauls at it
+const draws_after = 4;
 
 /// where it is hauled to
 fn at_lid(self: *const Casket, player: *const Player) [2]f64 {
@@ -809,8 +823,9 @@ fn hauls(self: *Casket, context: Context, tick: u32) void {
         fight_hit.hit_objects_where(scene, .heavy, cone, Cone.meets);
         hand.open = 0.1;
         scene.juice.shake = @max(scene.juice.shake, 2);
-        scene.play_at(.thud, scene.mobs.middle(i)[0]);
+        CasketDin.grips(scene);
     }
+    if (tick == own.has_it + draws_after) CasketDin.draws(scene);
     foe.wind(scene, i, 2);
     if (!scene.mobs.rooted(i)) brings(scene, i, self.at_lid(player), hauls_px);
     if (tick % 4 == 0) scene.parts.burst(.clod, scene.mobs.feet(i), 1, 2, 0.9, 0.9);
@@ -862,6 +877,7 @@ fn slides(self: *Casket, scene: Scene) void {
     const chest = &self.chest;
     const before = chest.at;
     const far = chest.step(feet_of(player), player.dir, scene.solid);
+    self.din.step(scene, far);
     if (self.has) |i| if (self.does == .bites or self.does == .spits) {
         const in_one = 40;
         if (scene.mobs.alive(i)) brings(scene, i, self.inside_at(), in_one);
@@ -951,4 +967,5 @@ test {
     _ = Hand;
     _ = Nails;
     _ = @import("test_casket.zig");
+    _ = @import("test_casket_heard.zig");
 }

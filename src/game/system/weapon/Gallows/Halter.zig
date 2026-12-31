@@ -166,12 +166,24 @@ pub const Told = struct {
     harm: u16,
 };
 
-/// true: it shut round somebody now
-pub fn step(self: *Halter, scene: Scene, told: Told) bool {
-    if (self.doing == .gone) return false;
+/// so many ticks into being hauled up with somebody in it
+pub fn hauls_at(self: *const Halter, ticks: u16) bool {
+    return self.doing == .hauls and self.ticks == ticks and self.small() != null;
+}
+
+/// what happened on this tick: it met somebody, and shut round him; empty it runs home
+pub const News = struct { met: bool = false, shuts: bool = false, reels: bool = false };
+
+pub fn step(self: *Halter, scene: Scene, told: Told) News {
+    if (self.doing == .gone) return .{};
     if (self.holds_him() and !scene.mobs.alive(self.mob.?)) self.drops();
-    const shuts = self.goes_on(scene, told);
-    if (self.doing == .gone) return false;
+    var news = self.goes_on(scene, told);
+    news.reels = switch (self.doing) {
+        .empties => self.ticks == empty_for,
+        .hauls => self.ticks == 1 and !self.holds_him(),
+        .gone, .ready, .flies, .hangs => false,
+    };
+    if (self.doing == .gone) return .{};
     if (self.holds_big()) self.noose.holds = .{ .big = neck_of(scene.mobs, self.mob.?) };
     self.noose.step(.{
         .hook = told.hook,
@@ -181,10 +193,10 @@ pub fn step(self: *Halter, scene: Scene, told: Told) bool {
     });
     const snags: u8 = if (told.swinging) swung_snags_after else snags_after;
     if (self.small()) |i| self.carries(scene, i, snags);
-    return shuts;
+    return news;
 }
 
-fn goes_on(self: *Halter, scene: Scene, told: Told) bool {
+fn goes_on(self: *Halter, scene: Scene, told: Told) News {
     const cast = &self.cast;
     self.ticks += 1;
     const gone: f64 = @floatFromInt(self.ticks);
@@ -200,19 +212,19 @@ fn goes_on(self: *Halter, scene: Scene, told: Told) bool {
             aim[2] += cast.high * trig.sin(share * std.math.pi);
             self.noose.aim = aim;
             self.open = @min(1, 0.4 + share);
-            if (self.ticks < cast.flies) return false;
+            if (self.ticks < cast.flies) return .{};
             return self.shuts_on(scene, told);
         },
         .hauls => {
             const share = gone / @as(f64, @floatFromInt(cast.takes));
             const eased = share * share * (3 - 2 * share);
             self.noose.long = number.mix(self.flown, self.rests, eased);
-            if (self.ticks < cast.takes) return false;
+            if (self.ticks < cast.takes) return .{};
             if (self.holds_him()) self.begins(.hangs) else self.begins(.gone);
         },
         .hangs => {},
         .empties => {
-            if (self.ticks <= empty_for) return false;
+            if (self.ticks <= empty_for) return .{};
             const share = (gone - empty_for) / goes_up_in;
             const eased = share * share * (3 - 2 * share);
             self.noose.long = number.mix(self.flown, self.rests * rolled_up, eased);
@@ -220,22 +232,23 @@ fn goes_on(self: *Halter, scene: Scene, told: Told) bool {
             if (self.ticks >= empty_for + goes_up_in) self.begins(.gone);
         },
     }
-    return false;
+    return .{};
 }
 
-fn shuts_on(self: *Halter, scene: Scene, told: Told) bool {
+fn shuts_on(self: *Halter, scene: Scene, told: Told) News {
     const end = self.noose.end();
     const lands = fixed.from_floats(.{ @floatCast(end[0]), @floatCast(end[1] * slant) });
     fight_hit.hit_objects(scene, fixed.box_about(lands, .{ 20, 16 }), .light);
     self.noose.aim = null;
     self.begins(.hauls);
-    const i = self.mob orelse return false;
+    const i = self.mob orelse return .{};
     self.mob = null;
     const from = scene.player.feet_middle();
-    if (!fight_hit.hit_mob(scene, i, .light, told.harm, 1, from, .thud)) return false;
-    if (!scene.mobs.alive(i)) return false;
+    if (!fight_hit.hit_mob(scene, i, .light, told.harm, 1, from, null)) return .{};
+    const met: News = .{ .met = true };
+    if (!scene.mobs.alive(i)) return met;
     const light = foe.light(scene.mobs, i);
-    if (light and (foe.slips(scene.mobs, i) or !foe.takes(scene, i))) return false;
+    if (light and (foe.slips(scene.mobs, i) or !foe.takes(scene, i))) return met;
     self.mob = i;
     self.big = !light;
     self.open = 0;
@@ -248,11 +261,12 @@ fn shuts_on(self: *Halter, scene: Scene, told: Told) bool {
         .{ .small = neck_up(scene.mobs, i) }
     else
         .{ .big = neck_of(scene.mobs, i) };
-    if (light) return true;
+    const shut: News = .{ .met = true, .shuts = true };
+    if (light) return shut;
     // it stays where it is, on a rope a little longer than the way to it
     self.noose.long = Corpse.length_of(neck_of(scene.mobs, i) - told.hook) * 1.06;
     self.begins(.hangs);
-    return true;
+    return shut;
 }
 
 // he goes where the noose goes

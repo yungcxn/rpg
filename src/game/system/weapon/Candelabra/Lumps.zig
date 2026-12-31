@@ -7,6 +7,7 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const trig = @import("engine:trig.zig");
 const Scene = @import("../../Scene.zig");
+const CandelabraDin = @import("Din.zig");
 const number = @import("../../../art/base/number.zig");
 const fight_form_zombie_candelabra = @import("../../../fight/form/zombie/candelabra.zig");
 const fight_hit = @import("../../fight/hit.zig");
@@ -181,6 +182,7 @@ fn flies(scene: Scene, lump: *Lump) void {
     if (lump.ticks < flies_for) return;
     lump.ticks = 0;
     lump.doing = if (lump.mob != null) .sticks else .lies;
+    if (lump.doing == .sticks) CandelabraDin.drips(scene, .{ lump.at[0], lump.at[1] });
     spatters(scene, lump, 3);
 }
 

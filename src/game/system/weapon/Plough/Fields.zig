@@ -330,6 +330,12 @@ pub fn sprouts(self: *Fields, tick: u32, him: [2]f64, held: u2) bool {
     return any;
 }
 
+pub fn any_bare(self: *const Fields) bool {
+    return for (&self.all) |*field| {
+        if (field.bare()) break true;
+    } else false;
+}
+
 /// held: the ears of every bare one press up, `stages` far, and it does not close meanwhile
 pub fn presses(self: *Fields, tick: u32, stages: f32) void {
     for (&self.all) |*field| if (field.bare()) {

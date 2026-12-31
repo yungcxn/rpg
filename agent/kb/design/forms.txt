@@ -821,6 +821,11 @@ design forms: the user's decisions on the forms (morphs)
   bring the prison along, a cell door a blow, the warder walks behind him (12-31, "your picks
   besides 2, i want A there"). In game; a face of the slam and the bare cable are heard as the
   screen's least blow, an iron against a wall as the door that falls (both silent on the page).
+  The gallows are a hanging in its order: winch, rope, a low drum as they swing; it stops, and in
+  the silence the floor falls; the candelabra is a candle clock, each blow cold iron and then a nail
+  in the pan; the plough tears the ground root by root, its wheat rattles in no wind; the box is a
+  mouth, it licks, bites, chews and can not keep him (12-31, "your picks, but i want 3B and 4A").
+  In game; the drum's one late stroke comes only if he does nothing else meanwhile.
 - form gates (2026-12-04): the werewolf runs through fire; a mist barrier only the vampire
   passes; every ability's first level a found tool item, each form's first base attack from
   the start; weapons and special right hand items human only, the left hand every form;

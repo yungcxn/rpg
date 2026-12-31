@@ -55,6 +55,12 @@ pub const falls_at = tick_of(.fell, .falls) + falls_late;
 pub const falls_on_big_at = tick_of(.fellb, .falls) + falls_late;
 pub const grinds_at = tick_of(.grind, .grinds);
 pub const rams_at = tick_of(.ram, .falls) + rams_late;
+/// it goes round low from this tick on
+pub const sweeps_from = 18;
+/// torn up: it leaves the grass, the fires go up with it, it stands
+pub const tears_from = 18;
+pub const goes_up_at = 24;
+pub const torn_up_at = 46;
 // it is there on the second tick of a frame; rammed, its head is down a frame after his weight
 const falls_late = 1;
 const rams_late = 3;
@@ -280,8 +286,7 @@ fn last_of(strip: Strips.Move, ticks: u32) Pose {
 
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: stand-ins, until his own are picked (zombie-sounds)
-pub const sounds: Sounds = .{ .swing = .swing, .hit = .thud };
+pub const sounds: Sounds = .{ .swing = .nail_candelabra_sweep_1, .hit = .nail_candelabra_hit_1 };
 pub const hit_sprays = Spray.none;
 
 /// the strips run alike at every level and to every side (test)

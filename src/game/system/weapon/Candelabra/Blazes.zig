@@ -13,6 +13,7 @@ const trig = @import("engine:trig.zig");
 const foe = @import("../foe.zig");
 const Context = @import("../Context.zig");
 const Knocks = @import("../Knocks.zig");
+const CandelabraDin = @import("Din.zig");
 const Scene = @import("../../Scene.zig");
 const entity_mob = @import("../../../entity/mob.zig");
 const number = @import("../../../art/base/number.zig");
@@ -211,7 +212,8 @@ fn runs_into(self: *Blazes, context: Context, bed: *const Bed, i: usize) void {
     const scene = context.scene;
     const own = fight_form_zombie_candelabra;
     const harm = own.fire_harm[bed.level - 1];
-    if (!fight_hit.hit_mob(scene, i, .flown, harm, 1, scene.player.feet_middle(), .thud)) return;
+    if (!fight_hit.hit_mob(scene, i, .flown, harm, 1, scene.player.feet_middle(), null)) return;
+    CandelabraDin.drips(scene, fixed.to_float(scene.mobs.feet(i)));
     kindles(scene, i, bed.level);
     if (!scene.mobs.alive(i) or !foe.light(scene.mobs, i)) return;
     const way = scene.player.dir.way() * @as(@Vector(2, i32), @splat(fixed.one));

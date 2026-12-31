@@ -54,6 +54,7 @@ const fight_hit = @import("../../fight/hit.zig");
 const Corpse = @import("Corpse.zig");
 const Prints = @import("Prints.zig");
 const Halter = @import("Halter.zig");
+const GallowsDin = @import("Din.zig");
 pub const Sods = @import("Sods.zig");
 
 // the rule: scuttle, leap, let of agent/workfiles/art/zombie/gallowshungry.py, onto and butt of
@@ -94,6 +95,7 @@ pub const Prey = struct { foes: [most]u8 = @splat(0), count: u2 = 0 };
 pub const Told = struct {
     corpse: *Corpse,
     prints: *Prints,
+    din: *GallowsDin,
     hook: @Vector(3, f64),
     /// his feet, the way he looks
     him: [2]f64,
@@ -240,7 +242,7 @@ pub fn step(self: *Crawl, context: Context, told: *const Told) void {
         .butts, .finishes => self.butts(context, told),
         .grows_hair => self.grows_hair(context, told),
         .dragged => self.is_dragged(context, told),
-        .goes_home => self.comes_home(told),
+        .goes_home => self.comes_home(context.scene, told),
     }
     if (self.doing != .dragged) for (self.held()) |mob| {
         const i = mob orelse continue;
@@ -260,6 +262,11 @@ fn lets_dead_go(self: *Crawl, scene: Scene) void {
     if (self.tied) |i| if (!mobs.alive(i)) {
         self.tied = null;
     };
+}
+
+fn says(self: *const Crawl, context: Context, told: *const Told, what: GallowsDin.Out) void {
+    const at = [2]f32{ @floatCast(self.neck[0]), @floatCast(self.neck[1] * slant) };
+    told.din.runs(context.scene, what, at);
 }
 
 // what of it the dead one's own body goes by
@@ -309,8 +316,8 @@ fn falls(self: *Crawl, context: Context, told: *const Told) void {
     self.wild = 0;
     const scene = context.scene;
     scene.parts.burst(.dust, seen(corpse.middle()), 1, 5, 1, 0.3);
-    scene.sounds.insert(.thud);
     self.neck = corpse.neck();
+    self.says(context, told, .falls);
     self.begins(.waits);
 }
 
@@ -336,7 +343,7 @@ fn crawls(self: *Crawl, context: Context, told: *const Told) void {
     if (far <= near or self.ticks > crawls_most) {
         self.hands = .{ null, null };
         const reaches = far <= 2 * near;
-        if (prey != null and reaches) return self.begins(.leaps);
+        if (prey != null and reaches) return self.leaps_off(context, told);
         self.count = 0;
         return self.begins(.waits);
     }
@@ -372,6 +379,7 @@ fn sets_hand(self: *Crawl, context: Context, told: *const Told, way: [2]f64, str
     const first = self.hands[0] == null;
     if (!first and nth == self.reached) return;
     self.reached = nth;
+    self.says(context, told, .sets_hand);
     const hand: usize = if (nth % 2 == 1) 0 else 1;
     const aside: f64 = if (hand == 0) -3.4 else 3.4;
     const at: @Vector(3, f64) = .{
@@ -402,6 +410,11 @@ fn on(context: Context, told: *const Told, i: usize) @Vector(3, f64) {
     return .{ at[0] - back * told.side, at[1] + 2.5, chest_of(mobs, i) * 1.4 + over };
 }
 
+fn leaps_off(self: *Crawl, context: Context, told: *const Told) void {
+    self.says(context, told, .leaps);
+    self.begins(.leaps);
+}
+
 // the last bit, hands first
 fn leaps(self: *Crawl, context: Context, told: *const Told) void {
     const scene = context.scene;
@@ -419,20 +432,22 @@ fn leaps(self: *Crawl, context: Context, told: *const Told) void {
     self.keeps_out();
     if (self.ticks < long) return;
     self.rakes = false;
-    strikes(context, i, fight_form_zombie_gallows.lands_harm[told.gain()], .light);
+    const harm = fight_form_zombie_gallows.lands_harm[told.gain()];
+    if (strikes(context, i, harm, .light)) self.says(context, told, .seizes);
     if (!scene.mobs.alive(i) or !foe.takes(scene, i)) return self.goes_on(context, told);
     self.arms = i;
     self.begins(.butts);
 }
 
-fn strikes(context: Context, i: u8, harm: u16, weight: combat.Weight) void {
+fn strikes(context: Context, i: u8, harm: u16, weight: combat.Weight) bool {
     const scene = context.scene;
     const from = scene.player.feet_middle();
     fight_hit.hit_objects(scene, fixed.box_about(scene.mobs.feet(i), .{ 22, 16 }), weight);
-    if (!fight_hit.hit_mob(scene, i, weight, harm, 3, from, .thud)) return;
+    if (!fight_hit.hit_mob(scene, i, weight, harm, 3, from, null)) return false;
     const up = scene.mobs.size_px(i) * 0.5;
     scene.parts.burst(.spark, scene.mobs.feet(i), up, 5, 1.4, 1);
     scene.juice.shake = @max(scene.juice.shake, 2);
+    return true;
 }
 
 // its head goes down and into him
@@ -449,7 +464,8 @@ fn butts(self: *Crawl, context: Context, told: *const Told) void {
     }
     const last = self.doing == .finishes;
     if (self.ticks == butt_lands) if (self.arms) |i| {
-        strikes(context, i, fight_form_zombie_gallows.butt_harm[told.gain()], .light);
+        const harm = fight_form_zombie_gallows.butt_harm[told.gain()];
+        if (strikes(context, i, harm, .light)) self.says(context, told, .butts);
     };
     if (self.ticks < butt_ticks) return;
     self.neck = self.from;
@@ -470,7 +486,7 @@ fn goes_on(self: *Crawl, context: Context, told: *const Told) void {
     }
     self.tied = self.arms;
     self.arms = null;
-    self.begins(.leaps);
+    self.leaps_off(context, told);
 }
 
 fn grows_hair(self: *Crawl, context: Context, told: *const Told) void {
@@ -479,7 +495,8 @@ fn grows_hair(self: *Crawl, context: Context, told: *const Told) void {
     };
     if (self.ticks < hair_ticks) return;
     for (self.locks) |lock| if (lock.mob) |i| {
-        strikes(context, i, fight_form_zombie_gallows.lands_harm[told.gain()], .light);
+        const harm = fight_form_zombie_gallows.lands_harm[told.gain()];
+        if (strikes(context, i, harm, .light)) self.says(context, told, .seizes);
     };
     self.begins(.waits);
 }
@@ -492,6 +509,7 @@ fn is_dragged(self: *Crawl, context: Context, told: *const Told) void {
     const gone: f64 = @floatFromInt(self.ticks);
     const nth = @min(pulls - 1, @floor((gone - 1) / pull));
     const into = (gone - nth * pull) / pull;
+    if (gone - nth * pull == GallowsDin.pulls_at) told.din.pulls(scene, @intFromFloat(nth));
     // he leans in for a third of it, then comes the pull
     const eased = ease_out(@max(0, into * 9 - 3) / 6);
     const share = (nth + eased) / pulls;
@@ -599,18 +617,20 @@ fn is_done(self: *Crawl, context: Context, told: *const Told) void {
     self.lets_go();
     self.begins(.waits);
     const harm = fight_form_zombie_gallows.home_damage(told.gain(), told.run);
+    var met = false;
     for (had) |mob| {
         const i = mob orelse continue;
-        strikes(context, i, harm, .heavy);
+        met = strikes(context, i, harm, .heavy) or met;
         scene.juice.shake = @max(scene.juice.shake, 4);
         if (!mobs.alive(i)) continue;
         const out: @Vector(2, i32) = .{ if (told.side > 0) fixed.one else -fixed.one, 0 };
         context.knocks.hurl(scene, i, out, fixed.sub(1.4), Knocks.slam_harm(harm));
     }
+    if (met) self.says(context, told, .is_done);
 }
 
 // the rope takes it home, it swings out by itself
-fn comes_home(self: *Crawl, told: *const Told) void {
+fn comes_home(self: *Crawl, scene: Scene, told: *const Told) void {
     const share = @as(f64, @floatFromInt(self.ticks)) / home_ticks;
     const eased = share * share * (3 - 2 * share);
     const under = told.hook - @Vector(3, f64){ 0, 0, hanged.ropes[told.gain()] };
@@ -623,6 +643,7 @@ fn comes_home(self: *Crawl, told: *const Told) void {
     self.pinned = false;
     told.corpse.pin = null;
     self.doing = .rests;
+    GallowsDin.is_home(scene);
 }
 
 // its fingers' way through the air, a frame of two ticks each

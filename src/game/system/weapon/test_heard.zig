@@ -127,7 +127,9 @@ pub fn only_its_own(heard: Heard, level: u2) !void {
     while (each.next()) |sound| {
         const own = std.mem.trimEnd(u8, @tagName(sound), "_b");
         const digit = own[own.len - 1];
-        if (std.ascii.isDigit(digit)) try t.expectEqual('0' + @as(u8, level), digit);
+        // a word may end in a number of its own
+        const is_leveled = std.ascii.isDigit(digit) and own[own.len - 2] == '_';
+        if (is_leveled) try t.expectEqual('0' + @as(u8, level), digit);
     }
 }
 

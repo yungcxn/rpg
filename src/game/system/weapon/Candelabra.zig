@@ -35,6 +35,7 @@ hooked: [hooked_most]?Hooked = @splat(null),
 tosses: Tosses = .{},
 /// the wax comes back: from where
 flow: ?Flow = null,
+din: CandelabraDin = .{},
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -50,6 +51,7 @@ pub const Stand = @import("Candelabra/Stand.zig");
 pub const Blazes = @import("Candelabra/Blazes.zig");
 pub const Lumps = @import("Candelabra/Lumps.zig");
 pub const Hoop = @import("Candelabra/Hoop.zig");
+const CandelabraDin = @import("Candelabra/Din.zig");
 const Sods = @import("Gallows/Sods.zig");
 const Player = @import("../../Player.zig");
 const Scene = @import("../Scene.zig");
@@ -148,14 +150,16 @@ pub fn step(self: *Candelabra, context: Context, _: ?[4]i32) void {
         if (turns) self.is_swept(scene);
     };
     self.follows(context);
-    if (news.ended) |move| self.ended(player, move);
+    if (news.ended) |move| self.ended(scene, move);
     if (news.runs) |span| for (span.from..span.until) |tick| {
         self.acts(context, span.move, @intCast(tick));
+        CandelabraDin.moves(scene, span.move, @intCast(tick));
     };
     self.rolls(context);
     self.carries(scene);
     self.grows(player);
     self.breathes(scene);
+    CandelabraDin.step(scene);
     self.tells(scene);
 }
 
@@ -238,8 +242,8 @@ fn flies(self: *const Candelabra, player: *const Player) bool {
     return switch (own_fight.act_of(player.move) orelse return false) {
         .fells => ticks >= 20 and ticks < own_fight.falls_at + 8,
         .fells_big => ticks >= 20 and ticks < own_fight.falls_on_big_at + 8,
-        .sweeps => ticks >= sweeps_from and ticks < sweeps_until + 8,
-        .tears => ticks >= tears_from and ticks < tears_until + 8,
+        .sweeps => ticks >= own_fight.sweeps_from and ticks < sweeps_until + 8,
+        .tears => ticks >= own_fight.tears_from and ticks < tears_until + 8,
         .rams => ticks >= 22 and ticks < own_fight.rams_at + 4,
         .grinds, .pushes, .draws, .lights_up => false,
     };
@@ -297,7 +301,7 @@ const Struck = struct {
 fn strikes(self: *Candelabra, context: Context, i: usize, how: Struck) bool {
     const scene = context.scene;
     const from = narrow(self.stand.foot);
-    if (!fight_hit.hit_mob(scene, i, how.weight, how.harm, how.poise, from, .thud)) return false;
+    if (!fight_hit.hit_mob(scene, i, how.weight, how.harm, how.poise, from, null)) return false;
     if (!scene.mobs.alive(i)) return true;
     const level = self.stand.stands.level;
     if (!self.out) {
@@ -356,12 +360,10 @@ fn acts(self: *Candelabra, context: Context, move: combat.Move, tick: u32) void 
     switch (own_fight.act_of(move) orelse return) {
         .fells => {
             if (tick == 0) self.lets_go();
-            if (tick == 20) scene.sounds.insert(.swing);
             if (tick == own_fight.falls_at) self.falls(context);
         },
         .fells_big => {
             if (tick == 0) self.under = self.big_ahead(scene);
-            if (tick == 20) scene.sounds.insert(.swing);
             if (tick == own_fight.falls_on_big_at) self.falls_on_big(context);
         },
         .sweeps => self.sweeps(context, tick),
@@ -370,7 +372,6 @@ fn acts(self: *Candelabra, context: Context, move: combat.Move, tick: u32) void 
         .pushes => self.pushes(context, tick),
         .rams => {
             if (tick == 0) self.lets_go();
-            if (tick == 24) scene.sounds.insert(.swing);
             if (tick == own_fight.rams_at) self.rams(context);
         },
         .draws => self.draws(scene, tick),
@@ -419,6 +420,7 @@ fn falls(self: *Candelabra, context: Context) void {
     }
     if (gain == 2) {
         self.wheel = .starts(head, way, 12 + 24 * long);
+        CandelabraDin.rolls(scene);
         self.stand.traces = 0;
         return;
     }
@@ -462,7 +464,6 @@ fn thuds(_: *const Candelabra, scene: Scene, at: [2]f64, shake: u8) void {
     system_fx_particle.kick_up_ground(scene.parts, scene.wetness, ground, 0, std.math.pi, 7);
     scene.parts.burst(.dust, ground, 1, 7, 1.3, 0.4);
     scene.juice.shake = @max(scene.juice.shake, shake);
-    scene.sounds.insert(.thud);
 }
 
 // where those that flew on came down: on a foe, else the grass burns there
@@ -488,7 +489,8 @@ fn land(self: *Candelabra, context: Context, landed: *const Lumps.Landed) void {
             continue;
         };
         const from = narrow(self.stand.foot);
-        if (!fight_hit.hit_mob(scene, met, .flown, harm, 1, from, .thud)) continue;
+        if (!fight_hit.hit_mob(scene, met, .flown, harm, 1, from, null)) continue;
+        CandelabraDin.drips(scene, own.at);
         Blazes.kindles(scene, met, own.level);
     }
 }
@@ -499,6 +501,7 @@ fn rolls(self: *Candelabra, context: Context) void {
     const wheel = if (self.wheel) |*rolling| rolling else return;
     if (!wheel.step()) {
         self.thuds(scene, wheel.from, 2);
+        CandelabraDin.rolled(scene);
         self.wheel = null;
         self.stand.traces = 0;
         return;
@@ -525,7 +528,7 @@ fn rolls(self: *Candelabra, context: Context) void {
         const goes: f64 = if (back) -1.2 else 1.6;
         const axis: usize = if (wheel.way[0] != 0) 1 else 0;
         const beside: f64 = if (its[axis] > wheel.at[axis]) 1.1 else -1.1;
-        _ = self.strikes(context, i, .{
+        const struck = self.strikes(context, i, .{
             .harm = own_fight.wheel_harm[gain_of(scene.player)],
             .way = .{
                 wheel.way[0] * goes + @abs(wheel.way[1]) * beside,
@@ -533,6 +536,7 @@ fn rolls(self: *Candelabra, context: Context) void {
             },
             .speed = 1.8,
         });
+        if (struck) self.din.hits(scene);
     }
 }
 
@@ -559,7 +563,6 @@ fn falls_on_big(self: *Candelabra, context: Context) void {
     self.stand.flare = 1;
     self.under = self.big_ahead(scene);
     scene.juice.shake = @max(scene.juice.shake, 5 + @as(u8, gain));
-    scene.sounds.insert(.thud);
     const i = self.under orelse return;
     self.met.set(i);
     _ = self.strikes(context, i, .{
@@ -610,11 +613,14 @@ fn grinds(self: *Candelabra, context: Context, tick: u32) void {
     const i = self.under orelse return;
     if (!scene.mobs.alive(i)) return;
     self.stand.flare = @max(self.stand.flare, 0.9);
-    if (tick == starts) _ = self.strikes(context, i, .{
-        .harm = own_fight.fell_damage(gain, self.heat()),
-        .poise = 3,
-        .lump = false,
-    });
+    if (tick == starts) {
+        const struck = self.strikes(context, i, .{
+            .harm = own_fight.fell_damage(gain, self.heat()),
+            .poise = 3,
+            .lump = false,
+        });
+        if (struck) self.din.hits(scene);
+    }
     if ((tick - starts) % 12 != 4) return;
     self.sheds(scene, i, 1);
     const harm = 2 * own_fight.stacks[gain] + 1;
@@ -623,7 +629,6 @@ fn grinds(self: *Candelabra, context: Context, tick: u32) void {
     scene.juice.shake = @max(scene.juice.shake, 2);
 }
 
-const sweeps_from = 18;
 const sweeps_until = 48;
 
 // px off him it reaches as it goes round
@@ -653,11 +658,10 @@ const Arc = struct {
 fn sweeps(self: *Candelabra, context: Context, tick: u32) void {
     const scene = context.scene;
     const player = scene.player;
-    if (tick < sweeps_from or tick >= sweeps_until) return;
-    if (tick == sweeps_from) {
+    if (tick < own_fight.sweeps_from or tick >= sweeps_until) return;
+    if (tick == own_fight.sweeps_from) {
         self.shorter(own_fight.cost);
         self.starts_blow();
-        scene.sounds.insert(.swing);
     }
     const gain = gain_of(player);
     self.stand.flare = @max(self.stand.flare, 0.5);
@@ -682,6 +686,7 @@ fn sweeps(self: *Candelabra, context: Context, tick: u32) void {
     if (!self.met_dummy and arc.meets(dummy)) {
         self.met_dummy = true;
         fight_hit.hit_dummy(scene, if (turns * sine > 0) -1 else 1, harm, .light);
+        self.din.hits(scene);
     }
     for (0..scene.mobs.n) |i| {
         if (self.met.isSet(i) or !scene.mobs.alive(i) or scene.mobs.aloft(i)) continue;
@@ -699,6 +704,7 @@ fn sweeps(self: *Candelabra, context: Context, tick: u32) void {
             },
             .speed = 1.8,
         });
+        if (struck) self.din.hits(scene);
         if (!struck or !scene.mobs.alive(i)) continue;
         if (!self.out) self.burns(scene, .{ its[0] + 2 * cosine, its[1] + 1 }, 5, 2, 128);
         if (catches) self.hooks(scene, @intCast(i), far);
@@ -734,7 +740,7 @@ fn carries(self: *Candelabra, scene: Scene) void {
     if (!holds) return self.lets_go();
     const top = self.stand.stands.top();
     const him = feet_of(player);
-    const rises = act == .tears and player.mode_ticks >= tears_from;
+    const rises = act == .tears and player.mode_ticks >= own_fight.tears_from;
     const way = self.stand.stands.way * deg;
     for (&self.hooked) |*slot| {
         const own = if (slot.*) |*hooked| hooked else continue;
@@ -750,9 +756,7 @@ fn carries(self: *Candelabra, scene: Scene) void {
     }
 }
 
-const tears_from = 18;
 const tears_until = 32;
-const goes_up_at = 24;
 
 // up with it, and every fire that lies there goes up as well
 fn tears(self: *Candelabra, context: Context, tick: u32) void {
@@ -763,12 +767,9 @@ fn tears(self: *Candelabra, context: Context, tick: u32) void {
         const own = &player.zombie.candelabra;
         own.tears_big = own.lies == .ground;
     }
-    if (tick == tears_from) {
-        self.shorter(own_fight.cost);
-        scene.sounds.insert(.swing);
-    }
-    if (tick >= tears_from and tick < tears_until) self.stand.flare = 1.4;
-    if (tick == goes_up_at) {
+    if (tick == own_fight.tears_from) self.shorter(own_fight.cost);
+    if (tick >= own_fight.tears_from and tick < tears_until) self.stand.flare = 1.4;
+    if (tick == own_fight.goes_up_at) {
         const hot = self.heat();
         const harm = own_fight.tear_damage(gain, hot);
         for (&self.hooked) |*slot| if (slot.*) |hooked| self.met.set(hooked.mob);
@@ -794,7 +795,7 @@ fn tears(self: *Candelabra, context: Context, tick: u32) void {
         self.under = null;
     }
     if (tick == tears_until) self.throws_back(context);
-    if (tick == 46) self.thuds(scene, self.stand.foot, 2);
+    if (tick == own_fight.torn_up_at) self.thuds(scene, self.stand.foot, 2);
 }
 
 // thrown up by the fire he stood in
@@ -843,10 +844,10 @@ fn come_down(self: *Candelabra, context: Context) void {
         const at = scene.mobs.feet(i);
         const gain = gain_of(scene.player);
         const harm = own_fight.tear_damage(gain, 0) / 2;
-        _ = fight_hit.hit_mob(scene, i, .flown, harm, 2, at, .thud);
+        _ = fight_hit.hit_mob(scene, i, .flown, harm, 2, at, null);
+        CandelabraDin.drips(scene, fixed.to_float(at));
         scene.parts.burst(.dust, at, 1, 5, 1.2, 0.4);
         fight_hit.hit_objects(scene, fixed.box_about(at, .{ 20, 12 }), .light);
-        scene.sounds.insert(.thud);
     }
 }
 
@@ -891,7 +892,7 @@ fn pushes(self: *Candelabra, context: Context, tick: u32) void {
     }
     self.shorter(own_fight.push_cost);
     self.stand.flare = 0.5;
-    scene.sounds.insert(.ignite);
+    CandelabraDin.runs(scene);
 }
 
 // down on them whole, all the heat at once; what is left of it is dark
@@ -926,10 +927,7 @@ fn rams(self: *Candelabra, context: Context) void {
     self.thuds(scene, at, @intFromFloat(5 + 4 * hot));
     if (!was_lit) return;
     const ground = [2]f32{ @floatCast(at[0]), @floatCast(at[1] + 1) };
-    if (hot > 0.5) {
-        self.bang = .{ .at = ground, .level = gain + 1 };
-        scene.sounds.insert(.ignite);
-    }
+    if (hot > 0.5) self.bang = .{ .at = ground, .level = gain + 1 };
     scene.parts.burst(.ember_flake, narrow(at), 4, 14, 2, 2);
     self.sprays(scene, at, 4 + @as(usize, gain));
     self.fires.lights(scene, .{
@@ -1053,7 +1051,7 @@ fn lights_up(self: *Candelabra, context: Context) void {
     const drawn = self.stand.stands.left - flow.left;
     const gain = gain_of(scene.player);
     const harm = own_fight.lit_damage(gain, drawn);
-    scene.sounds.insert(.ignite);
+    CandelabraDin.is_lit(scene);
     const top = self.stand.stands.top();
     const up: f32 = @floatCast(-top[1]);
     scene.parts.burst(.ember_flake, narrow(self.stand.foot), up, 8, 1.4, 1.4);
@@ -1077,8 +1075,10 @@ fn lights_up(self: *Candelabra, context: Context) void {
 }
 
 // cut short by a dash or a blow, or over
-fn ended(self: *Candelabra, player: *const Player, move: combat.Move) void {
+fn ended(self: *Candelabra, scene: Scene, move: combat.Move) void {
+    const player = scene.player;
     const act = own_fight.act_of(move) orelse return;
+    if (act == .pushes) CandelabraDin.stops(scene);
     const next = if (player.mode == .attack) own_fight.act_of(player.move) else null;
     if (act == .draws and next != .lights_up) self.flow = null;
     const lay_on_big = act == .fells_big or act == .grinds;
@@ -1161,5 +1161,7 @@ test {
     _ = Blazes;
     _ = Lumps;
     _ = Hoop;
+    _ = CandelabraDin;
     _ = @import("test_candelabra.zig");
+    _ = @import("test_candelabra_heard.zig");
 }

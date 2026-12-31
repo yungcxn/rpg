@@ -189,8 +189,7 @@ fn table(comptime gain: usize) Moves {
 
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: stand-ins, until his own are picked (zombie-sounds)
-pub const sounds: Sounds = .{ .swing = .swing, .hit = .thud };
+pub const sounds: Sounds = .{ .swing = .hungry_box_reach_1, .hit = .hungry_box_claw1_1 };
 pub const hit_sprays = Spray.none;
 
 /// the strip runs alike at every level and to every side (test)

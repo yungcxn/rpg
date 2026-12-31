@@ -618,7 +618,8 @@ GALLOWS (begun 2026-12-29, right in main; the weapon will be gallows in code)
   pick; what is wound round a foe is cut to the foe's own px; it is drawn over whom it sits on; a
   shade of the pen is lit as the ground (unlit navy shone at night: arm and irons mended too);
   while he stands or walks the dead one wakes now and then and the post flakes or drips.
-- stand-ins: all sounds; no tree node (level gallows <1..3>).
+- its sounds: recipe/form/zombie/gallows.zig, played by weapon/Gallows/Din.zig; no tree node (level
+  gallows <1..3>).
 - frame time, optimized, 12-29: cpu p50 0.060, p99 0.179 ms.
 - films: live/gallows.sh <level> <light|sway|heavy|run|big|walk|dash|idle> <side> (PX=450 PY=718 is
   open grass; N foes, G tiles to the first, MOB=ogre, CLOCK=0), live/at.py lays crops out.
@@ -649,7 +650,8 @@ CANDELABRA (begun 2026-12-29, right in main; candelabra in code, its sheets cand
 - decided while drawing: it strikes on the tick it lies there whole (fell 1, ram 3 ticks after his
   frame): the hit stop held it half way down; he turns to his other side before the stand goes by
   him, else it jumped back for two ticks; half way over it is on a big one, not behind him.
-- stand-ins: all sounds; no tree node (level candelabra <1..3>).
+- its sounds: recipe/form/zombie/candelabra.zig, played by weapon/Candelabra/Din.zig; no tree node
+  (level candelabra <1..3>).
 - frame time, optimized, 12-29: cpu p50 0.096, p99 0.169 ms, by night with all its lights.
 - films: live/candelabra.sh <level> <fell|combo|big|push|ram|draw|walk|turn|dash|idle> <side> (as
   gallows.sh; MOB=ogre for big, CLOCK=0 night).
@@ -680,7 +682,8 @@ PLOUGH (begun 2026-12-29, right in main; plough in code, its sheets plough and f
   ears stay up till the wave is there; from the tap into the pull he leans on, he stood up again for
   two frames; the third one's ears turn to foes within 120 px; nothing sprays where nothing tore;
   standing wheat sheds chaff (2) and embers (3), as in the kit.
-- stand-ins: all sounds; no tree node (level plough <1..3>).
+- its sounds: recipe/form/zombie/plough.zig, played by weapon/Plough/Din.zig; no tree node (level
+  plough <1..3>).
 - frame time, optimized, 12-29: cpu p50 0.072, p99 0.206 ms, three furrows of three, by night.
 - films: live/plough.sh <level> <light|combo|pull|stamp|burst|walk|turn|bent|dash|idle> <side> (N, G
   foes behind him, NOMOB=1, W ticks he pulls, PX PY: 790 674 sand, 338 230 the bridge).
@@ -708,4 +711,5 @@ BOX (whole in main 2026-12-29; casket in code, its sheets box and case)
   breath, 24 parts a tick, two points a bite; the arm is for the nearest small one, a big one only
   with no small one there; the big one is hauled to the lid as in the clip, he steps aside; the
   dummy is torn at, not taken; a wall behind him: the box stands before it.
-- stand-ins: all sounds; no tree node (level casket <1..3>).
+- its sounds: recipe/form/zombie/casket.zig, played by weapon/Casket/Din.zig; no tree node (level
+  casket <1..3>).

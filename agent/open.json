@@ -1616,11 +1616,29 @@
           ]
         },
         {
+          "id": "zombie-sounds-page-4",
+          "title": "zombie: page: sounds of gallows, candelabra, plough and box, three ideas each",
+          "state": "done",
+          "notes": [
+            "a letter each: 1 gallows, 2 candelabra, 3 plough, 4 box; my picks b b c c; not heard",
+            "rebuild: scratch/zombie/sound filmz.py, weapons.sh <weapon>.., pagez.py, zig build page"
+          ]
+        },
+        {
+          "id": "zombie-last-four-sounds-game",
+          "title": "zombie: in game: the drum stops, the nail falls, what the roots held, it eats",
+          "state": "done",
+          "notes": [
+            "voices gallows_b, candelabra_b, plough_b, box_a of scratch/zombie/sound/voice",
+            "gallows: the late stroke of rend2! only when nothing else came, not in the clip"
+          ]
+        },
+        {
           "id": "zombie-weapon-sounds",
           "title": "zombie: sounds of his other seven weapons, two or three a page, a b c, then in game",
-          "state": "idea",
+          "state": "done",
           "notes": [
-            "left: gallows, candelabra, plough, box; first ideas scratch/zombie/sound/last_four.txt",
+            "left: gallows, candelabra, plough, box: they wait on page 4, then in game",
             "no layer shared between ideas; what he took and refused: kb/sound.txt the refused nine",
             "his matter first; machine base and lessons: kb/sound.txt"
           ]

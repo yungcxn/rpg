@@ -28,6 +28,7 @@ met_dummy: bool = false,
 tosses: Tosses = .{},
 /// stacks of the stun who is thrown up gets as he comes down
 stuns: [entity_mob.max]u3 = @splat(0),
+din: PloughDin = .{},
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -40,6 +41,7 @@ const Context = @import("Context.zig");
 const Tosses = @import("Tosses.zig");
 pub const Share = @import("Plough/Share.zig");
 pub const Fields = @import("Plough/Fields.zig");
+const PloughDin = @import("Plough/Din.zig");
 const Player = @import("../../Player.zig");
 const Scene = @import("../Scene.zig");
 const Mobs = @import("../../entity/Mobs.zig");
@@ -84,6 +86,7 @@ pub fn step(self: *Plough, context: Context, _: ?[4]i32) void {
     if (!self.awake and !his) return;
     self.awake = true;
     self.fields.step(scene.tick);
+    self.withers(scene);
     self.shoots(context);
     self.holds(scene);
     self.sheds(scene);
@@ -91,11 +94,13 @@ pub fn step(self: *Plough, context: Context, _: ?[4]i32) void {
     const news = self.beat.step(player, his);
     if (!his) return self.put_away();
     self.takes_up(scene);
-    if (news.ended) |move| self.ended(player, move);
+    if (news.ended) |move| self.ended(scene, move);
     if (news.runs) |span| for (span.from..span.until) |tick| {
         self.acts(scene, span.move, @intCast(tick));
+        PloughDin.moves(scene, span.move, @intCast(tick), self.fields.any_bare());
     };
     self.goes(context);
+    self.din.step(scene, self.does == .drags);
     self.breathes(scene);
     if (scene.tick % 2 == 0) {
         const told = player_form_zombie_plough.told(player);
@@ -106,6 +111,7 @@ pub fn step(self: *Plough, context: Context, _: ?[4]i32) void {
 fn put_away(self: *Plough) void {
     if (!self.held) return;
     self.held = false;
+    self.din = .{};
     self.does = .follows;
     self.opened = null;
     self.share.round = null;
@@ -157,7 +163,6 @@ fn takes_up(self: *Plough, scene: Scene) void {
     self.begins(.follows);
     own.since_turned = 0;
     self.share.heaves(him, player.dir, player_form_zombie_plough.turn_ticks);
-    scene.sounds.insert(.swing);
 }
 
 fn begins(self: *Plough, does: Does) void {
@@ -184,7 +189,6 @@ fn acts(self: *Plough, scene: Scene, move: combat.Move, tick: u32) void {
             self.live = press / whole;
             self.fields.presses(scene.tick, @floatCast(press));
             const reaches = (tick + 1) % own_fight.stage_ticks == 0 and gone <= whole;
-            if (reaches) scene.sounds.insert(.thud);
             if (reaches) scene.juice.shake = @max(scene.juice.shake, 2);
             self.rattles(scene, tick);
         },
@@ -219,7 +223,7 @@ fn tears_open(self: *Plough, scene: Scene, does: Does) void {
     self.met = .empty;
     self.met_dummy = false;
     self.live = if (does == .leaps) 1 else 0.8;
-    scene.sounds.insert(.swing);
+    if (does == .leaps) PloughDin.tears(scene);
 }
 
 fn goes(self: *Plough, context: Context) void {
@@ -289,7 +293,7 @@ fn leaps(self: *Plough, context: Context) void {
     const level: u8 = lies.level;
     scene.juice.shake = @max(scene.juice.shake, 2 + level);
     scene.parts.burst(.dust, narrow(self.share.at), 1, 6, 1.2, 0.4);
-    scene.sounds.insert(.thud);
+    PloughDin.stops(scene);
     self.opened = null;
     self.begins(.rises);
 }
@@ -405,6 +409,7 @@ fn turns_under(self: *Plough, context: Context, lane: Lane) void {
     if (!self.met_dummy and lane.meets(dummy)) {
         self.met_dummy = true;
         fight_hit.hit_dummy(scene, if (dummy[0] < self.share.at[0]) -1 else 1, harm, .light);
+        self.din.hits(scene);
     }
     const from = narrow(self.share.at);
     for (0..scene.mobs.n) |i| {
@@ -412,7 +417,8 @@ fn turns_under(self: *Plough, context: Context, lane: Lane) void {
         const its: [2]f32 = fixed.to_float(scene.mobs.feet(i));
         if (!lane.meets(its)) continue;
         self.met.set(i);
-        if (!fight_hit.hit_mob(scene, i, .light, harm, 1, from, .thud)) continue;
+        if (!fight_hit.hit_mob(scene, i, .light, harm, 1, from, null)) continue;
+        self.din.hits(scene);
         if (!scene.mobs.alive(i) or !foe.light(scene.mobs, i)) continue;
         self.stumbles(context, @intCast(i), its);
     }
@@ -456,8 +462,8 @@ fn stamps(self: *Plough, scene: Scene, held: u2) void {
     });
     scene.parts.burst(.clod, at, 1, 4 + 2 * @as(usize, held), 1.2, 1.2);
     scene.parts.burst(.dust, at, 1, 7, 1.3, 0.4);
-    scene.sounds.insert(.thud);
     const any = self.fields.sprouts(scene.tick, him, held);
+    if (held == 0) self.din.stamps(scene, any) else PloughDin.bursts(scene, any);
     const bursts: u8 = if (held > 0) 5 + @as(u8, held) else 3;
     const shakes = if (any) bursts else 1;
     scene.juice.shake = @max(scene.juice.shake, shakes);
@@ -533,7 +539,7 @@ fn throws_up(self: *Plough, context: Context, field: *const Fields.Field, i: u8,
     scene.parts.burst(.straw, feet, 6, 6 + 2 * @as(usize, held), 1.6, 1.8);
     scene.parts.burst(.clod, feet, 2, 4 + @as(usize, held), 1.2, 1.6);
     const poise = 4 + 2 * @as(u8, held);
-    if (!fight_hit.hit_mob(scene, i, how.weight, how.harm, poise, from, .thud)) return;
+    if (!fight_hit.hit_mob(scene, i, how.weight, how.harm, poise, from, null)) return;
     if (!scene.mobs.alive(i)) return;
     const stacks = own_fight.stacks[field.level - 1];
     const stays = !foe.light(scene.mobs, i) or foe.slips(scene.mobs, i);
@@ -581,8 +587,19 @@ fn holds(self: *Plough, scene: Scene) void {
             if (!field.holds(scene.tick, .{ its[0], its[1] })) continue;
             field.met.set(i);
             stands_stunned(scene, i, own_fight.stacks[field.level - 1]);
+            self.din.takes(scene, its);
             scene.parts.burst(.straw, scene.mobs.feet(i), 5, 4, 1, 1.2);
         }
+    }
+}
+
+// one that stood its time falls together, dry as it is
+fn withers(self: *const Plough, scene: Scene) void {
+    for (&self.fields.all) |*field| {
+        if (!field.live or field.wheat == null or field.dies != scene.tick) continue;
+        const along = @as(f64, @floatFromInt(field.from + field.to)) / 2;
+        const at = field.world(along, field.across_at(along));
+        PloughDin.withers(scene, .{ @floatCast(at[0]), @floatCast(at[1]) });
     }
 }
 
@@ -630,12 +647,13 @@ fn sheds(self: *const Plough, scene: Scene) void {
 }
 
 // cut short by a dash or a blow, or over
-fn ended(self: *Plough, player: *const Player, move: combat.Move) void {
+fn ended(self: *Plough, scene: Scene, move: combat.Move) void {
+    const player = scene.player;
     const act = own_fight.act_of(move) orelse return;
     const next = if (player.mode == .attack) own_fight.act_of(player.move) else null;
     switch (act) {
-        .tears => if (self.does == .leaps) self.comes_out(),
-        .pulls => if (self.does == .drags) self.comes_out(),
+        .tears => if (self.does == .leaps) self.comes_out(scene),
+        .pulls => if (self.does == .drags) self.comes_out(scene),
         .hauls => {
             if (next == .bursts) return;
             self.fields.lets_be();
@@ -649,7 +667,8 @@ fn ended(self: *Plough, player: *const Player, move: combat.Move) void {
     }
 }
 
-fn comes_out(self: *Plough) void {
+fn comes_out(self: *Plough, scene: Scene) void {
+    PloughDin.stops(scene);
     self.opened = null;
     self.begins(.rises);
 }
@@ -674,5 +693,7 @@ pub fn height(self: *const Plough, i: usize, tick: u32) f32 {
 test {
     _ = Share;
     _ = Fields;
+    _ = PloughDin;
     _ = @import("test_plough.zig");
+    _ = @import("test_plough_heard.zig");
 }

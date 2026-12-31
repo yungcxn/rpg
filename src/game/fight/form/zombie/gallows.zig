@@ -101,6 +101,15 @@ pub fn swing_over(ticks: u32) bool {
     return ticks > sway_in_ticks and (ticks - sway_in_ticks) % swing_ticks == 0;
 }
 
+/// the way in is over: they swing, and go by him so many ticks into each swing
+pub fn is_swinging(ticks: u32) bool {
+    return ticks >= sway_in_ticks;
+}
+const passes_at = 10;
+pub fn passes(ticks: u32) bool {
+    return is_swinging(ticks) and (ticks - sway_in_ticks) % swing_ticks == passes_at;
+}
+
 pub const lets_at = tick_of(.heavy, .let);
 /// to the side the round is two frames shorter: he stands the rest
 pub const round_ticks = Strips.ticks(.heavy, 1, .down);
@@ -306,8 +315,7 @@ fn longest(strip: Strips.Move) u16 {
 
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: stand-ins, until his own are picked (zombie-sounds)
-pub const sounds: Sounds = .{ .swing = .swing, .hit = .thud };
+pub const sounds: Sounds = .{ .swing = .drum_gallows_throw_1, .hit = .drum_gallows_knock1 };
 pub const hit_sprays = Spray.none;
 
 /// the strips run alike at every level and to every side, but for the round (test)
