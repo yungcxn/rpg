@@ -267,6 +267,19 @@ our base against this (2026-12-24, measured: scratch/cyborg4/sound strikes.py, s
   78 to 128 hz with much feedback counts as clicks in Meter and is what he calls farting: from
   150 hz up, less feedback. A crackle's grain needs a quarter of a millisecond, not one sample.
 
+- a maker of struck things (12-31, measured only; scratch/zombie/sound/lib/tools.zig): a soft push
+  feeds low modes more than high ones, so a blade in earth, a slam and a rib all came out as 80 %
+  under 200 hz; answered() weighs it back, a body rings 1.6 times what one writes. Breath through
+  wide bands is a slab of noise (fire, wind): narrow the throat, q 10 to 15, and put a groan in it,
+  its folds round (tanh of a sine) and over 140 hz, else it clicks. tone.py shows both at a glance.
+- the refused nine (the user 12-31: "too similar and off - not fitting at all"; one was liked, the
+  door that is knocked on from inside). near.py said the sets lay 10 db apart: it does not hear
+  what is alike. What was: one soft thud, swish and crackle of grains under all of them, all gone
+  in 0.2 s; and no idea for the sword had steel in it. The liked one is a small scene: a blow,
+  silence, an answer. So an idea starts at what is seen, shares no maker with its rivals, and has a
+  shape in time of its own (swells, strikes and rings, answers late). A real blade (840715): noise
+  0.3 to 3 khz and twenty lines at 2 to 6 khz that ring half a second.
+
 the machine base (2026-12-24, after page 7: "horrible. boring. sometimes sad. not fitting into the
 cyborg theme"; picked on page 8, 12 of 13 arms; engine/audio/made/machine.zig, the language:
 machine/Line.zig and LayerSpec.zig, a set a file in recipe/form/cyborg; the page tool: r9)
@@ -274,6 +287,10 @@ machine/Line.zig and LayerSpec.zig, a set a file in recipe/form/cyborg; the page
   recipe (machine/Maker.zig, sounds_with); its size comes from its numbers, no semitones a level.
   A port is proven by the page's own renderer writing raw samples (no mixer): bit for bit equal, so
   the order of random draws is part of the sound (scratch/pirate/sound/wired/ref).
+- a held heavy begins as a tap: a loud word before the wind up ends sounds for a blow that never
+  comes (the sword's haul, 12-31); it waits till the key is up (Driven/Din.zig hauls).
+- a film's pace is not the game's (12-31): the zombie's step came each 34 ticks on the page, 24 in
+  game, and his creak ran into the next one: sounds that repeat are held against the game's strip.
 - one gain a weapon where a picked set stands over its neighbours (12-27): captain, ship and himself
   0.46, cutlass 0.52, the arms' own 0.65; the shares inside a set are never touched.
 - why, measured over 13 weapons (r9/judge.py): 7 % of the energy over 2 khz where what they replaced

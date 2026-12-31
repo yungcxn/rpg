@@ -9,6 +9,7 @@ const health = @import("../player/health.zig");
 const Inventory = @import("../player/Inventory.zig");
 const Swing = @import("../player/Swing.zig");
 const Steps = @import("../player/Steps.zig");
+const player_form_zombie = @import("../player/form/zombie.zig");
 const Carry = @import("../player/Carry.zig");
 const Lamp = @import("../player/Lamp.zig");
 const Mobs = @import("../entity/Mobs.zig");
@@ -45,6 +46,8 @@ const Scene = @This();
 
 const wander_salt = 0x500;
 pub const hit_wander = 16;
+const cry_salt = 0x501;
+const cry_wander = 5;
 
 player: *Player,
 vitals: *health.Vitals,
@@ -132,6 +135,19 @@ fn cue_off(scene: Scene, base: recipe.Id, kit_cue: Kit.Cue, pan: i8, off: i8) vo
     const pitch: i8 = @intCast(std.math.clamp(@as(i16, kit_cue.pitch) + off, -127, 127));
     if (kit_cue.gain > 0) scene.put(kit_cue.own orelse base, kit_cue.gain, panned, pitch);
     if (kit_cue.layer_at(scene.player.chassis)) |layer| scene.put(layer, Mixer.full, panned, off);
+}
+
+/// the player is hurt, `last`: the last heart is left
+pub fn cry(scene: Scene, last: bool) void {
+    const voice = scene.kit();
+    if (voice.cries) |own| {
+        const level = player_form_zombie.body_level(scene.player) - 1;
+        const take = Rng.hash(scene.tick, cry_salt) & 1;
+        const cried = if (last) own.last[level] else own.blow[take][level];
+        return scene.put(cried, own.gain, 0, scene.wander(cry_wander));
+    }
+    scene.cue(.hurt, voice.hurt, 0);
+    if (last) if (voice.hurt_last) |layer| scene.put(layer, Mixer.full, 0, 0);
 }
 
 pub fn body_pan(scene: Scene, pan: i8) i8 {

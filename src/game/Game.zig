@@ -61,6 +61,7 @@ const burnt = @import("overworld/things/burnt.zig");
 const Exhaust = @import("system/form/cyborg/Exhaust.zig");
 const Word = @import("system/form/wolf/Word.zig");
 const Lurch = @import("system/form/zombie/Lurch.zig");
+const own_sounds = @import("system/form/zombie/own_sounds.zig");
 const Crows = @import("system/form/zombie/Crows.zig");
 const listener = @import("system/world/listener.zig");
 const menus = @import("system/menus.zig");
@@ -766,6 +767,7 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
     const scene = self.make_scene();
     sound.breathe(scene, stride.ran);
     sound.footfalls(scene, stride.frame, stride.strode, stride.was_facing);
+    own_sounds.limps(scene, stride.frame);
     const feet = fixed.to_float(self.player.feet_middle());
     system_fx_particle.spawn_cable_sparks(&self.parts, &self.clouds, feet, self.tick);
     const wet = @max(scene.sky.rain(), weather.wet_share(self.counters.wetness));

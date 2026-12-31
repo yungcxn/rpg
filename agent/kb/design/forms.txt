@@ -808,6 +808,14 @@ design forms: the user's decisions on the forms (morphs)
   Screen held: he walks slowly, blows do not stop it; a dash lets her out at the stage
   reached. Shovel's hill: no rise on wall or water, stops every shot, theirs and his.
   His dragged chains (level 2 and 3) do nothing to foes (the user 2026-12-25, q and a).
+  Sounds (the user 2026-12-31, "1A, 2B, 3D, 4A"): his limp is the dead tree, the lurch the ground
+  that gives way, a blow is pressed out through shut teeth, carrion crows. In game all but the
+  chains' (zombie-chain); the leg's creak is shorter there, his stride is 0.4 s, on the page 0.6.
+  The door sounds as a lid that is not empty (the user 2026-12-31, "2C"): each blow it keeps is
+  answered from inside, by one knock more each time, and the burst lets all of them out. In game.
+  The sword is drawn out of him as out of a sheath, longer with every blow; the shovel's digging is
+  answered by a bell from a coffin, wilder the more he lifts out (12-31, "your picks"). In game; as
+  on the page what flies off the shovel makes no sound of its own on whom it meets.
 - form gates (2026-12-04): the werewolf runs through fire; a mist barrier only the vampire
   passes; every ability's first level a found tool item, each form's first base attack from
   the start; weapons and special right hand items human only, the left hand every form;

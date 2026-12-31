@@ -54,6 +54,7 @@ pub const lifts_at = 22;
 pub const flings_at = Strips.lands(.heavy, 1, .right).?;
 pub const drives_at = Strips.lands(.drive, 1, .right).?;
 /// of a round of the hail
+pub const hail_digs_at = 6;
 pub const tosses_at = Strips.lands(.hail, 1, .right).?;
 const out_ticks = 6;
 
@@ -286,8 +287,7 @@ fn last_of(strip: Strips.Move, ticks: u32) Pose {
 
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: stand-ins, until his own are picked (zombie-sounds)
-pub const sounds: Sounds = .{ .swing = .swing, .hit = .thud };
+pub const sounds: Sounds = .{ .swing = .grave_shovel_swing_1, .hit = .grave_shovel_hit1_1 };
 pub const hit_sprays = Spray.none;
 
 /// the strips run alike at every level and to every side (test)

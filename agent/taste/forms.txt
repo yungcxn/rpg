@@ -789,3 +789,15 @@ king; the letters in sets: workfiles/art/king/page3.py):
   choose now and on #2 all of dark"; "all i said will be in the next page at once. 2 subpages one
   light one dark with ALL"; the crowns of 4C and 4E: "you have an agent analyze if the crowns fit
   and if their still distinct from others"
+
+the king's bodies, the chosen page (2026-12-31, page 2026-12-30-king-chosen; 1 light a to s, 2 dark
+a to m; the letters in sets: git show 01a3f390:agent/workfiles/art/king/page5.py):
+2026-12-31 no light R and S, the window king's two stronger lights: "remove 1R and 1S" (Q, his light
+  without the passing person, stays; still choosing among the 17)
+2026-12-31 mixed dark, four stay: "keep 2 A B C and G, remove the rest. A should have a recolor to
+  what B and C uses, not a retexture or reshade tho, only color. the body of G should be the body of
+  B and C" (the eclipse, the standing shadow, the blind crown, the hands under his feet)
+2026-12-31 wish two more of each: "atleast 2 alternative versions where their much more visually
+  enhanced, scale better across levels, have particles etc. not full rethinking and revamping, but
+  quality work ... use agents for high quality work. get creative" (the mended ones stay beside
+  them)

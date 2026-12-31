@@ -9,6 +9,7 @@ const Form = @import("../Form.zig");
 const health = @import("../health.zig");
 const Kit = @import("../../audio/Kit.zig");
 const Player = @import("../../Player.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
 const art_player = @import("../../art/player.zig");
 const stored = @import("../../art/base/stored.zig");
 const zombie_pack = @import("../../art/form/zombie/pack.zig");
@@ -61,8 +62,17 @@ const stand_in = blk: {
 // shortcut: he changes as the human stands, until his change is drawn (zombie-morph)
 const levels = [1]Form.Cells{.{ .look = stand_in, .morph = art_player.look.idle.get(.down) }};
 
-// shortcut: the human's sounds, until his own are picked (zombie-sounds)
-const kit: Kit = .{};
+// shortcut: out of breath he sounds as the human, until his change is drawn (zombie-morph)
+const kit: Kit = .{ .roll = .{ .gain = 0 }, .cries = &cries };
+const cries: Kit.Cries = .{
+    .blow = .{
+        .{ .zombie_blow_1, .zombie_blow_2, .zombie_blow_3 },
+        .{ .zombie_blow_1_b, .zombie_blow_2_b, .zombie_blow_3_b },
+    },
+    .last = .{ .zombie_last_great_1, .zombie_last_great_2, .zombie_last_great_3 },
+    // as all of his (system/form/zombie/own_sounds.zig)
+    .gain = Mixer.gain_of(0.65),
+};
 
 /// the frames his feet come down on: the good one's quick step, the other as it is pulled up
 const steps = [2]u8{ 4, 11 };

@@ -219,7 +219,8 @@ fn strike(runs: *Runs, hooks: Context, box: [4]i32) void {
         const bitten = bite(runs, hooks, weapon, base, i, from);
         const breaks = fight_hit.breaks_guard(weapon, scene.player.move, scene.mobs.state[i]);
         const poise = fight_hit.guard_break(scene, i, breaks, spec.poise);
-        const sound = bitten.sound orelse fight_hit.sounds_of(weapon).hit;
+        const own = bitten.sound orelse fight_hit.sounds_of(weapon).hit;
+        const sound = if (bitten.quiet) null else own;
         const middle = scene.mobs.middle(i);
         system_fx_particle.blade_hit(scene, middle, scene.mobs.foot_y(i), from);
         const later = had and class.by_weapon.getPtrConst(weapon).stop.once;

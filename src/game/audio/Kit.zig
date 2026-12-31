@@ -21,6 +21,8 @@ hit: std.enums.EnumArray(StrikeTarget, Cue) = .initFill(.{}),
 hurt: Cue = .{},
 // the layer of a hit that leaves the last heart
 hurt_last: ?recipe.Id = null,
+// in place of both, by his body's level (the zombie)
+cries: ?*const Cries = null,
 tired: Cue = .{},
 // at rest, on the idle's frame swaps: in, out
 breath: [2]?recipe.Id = .{ null, null },
@@ -53,6 +55,13 @@ pub const Cue = struct {
 };
 
 const body_levels = 3;
+
+/// `blow`: two takes by turns; `last`: the blow that leaves the last heart
+pub const Cries = struct {
+    blow: [2][body_levels]recipe.Id,
+    last: [body_levels]recipe.Id,
+    gain: u8,
+};
 
 // wet: ground after rain
 pub const Ground = enum { grass, path, sand, wood, wet, shallow };

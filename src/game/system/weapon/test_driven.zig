@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const Game = @import("../../Game.zig");
+const combat = @import("../../fight/combat.zig");
 const driven = @import("../../fight/form/zombie/driven.zig");
 const input_control = @import("../../input/control.zig");
 const test_util = @import("../test_util.zig");
@@ -62,6 +63,17 @@ test "left alone it sinks back into him a step at a time" {
     try t.expectEqual(2, game.player.zombie.steps);
     waits(&game, 2 * driven.sinks_every);
     try t.expectEqual(0, game.player.zombie.steps);
+}
+
+test "a row of lights ends with all his weight at the last level alone" {
+    for (1..4) |level| {
+        var game = facing(@intCast(level), 300);
+        for ([_]combat.Move{ .light1, .light2, if (level == 3) .light3 else .light1 }) |move| {
+            game.step(test_util.press(.attack));
+            while (game.player.mode_ticks != 24) game.step(.empty);
+            try t.expectEqual(move, game.player.move);
+        }
+    }
 }
 
 test "a thrust that falls short reaches once blows have driven it out" {

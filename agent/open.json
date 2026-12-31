@@ -178,6 +178,15 @@
           ]
         },
         {
+          "id": "page-wide-strip",
+          "title": "page tool: a strip over 32767 px wide shows an empty pane, no word of it",
+          "state": "ready",
+          "notes": [
+            "agent/tool/page/Picture.zig: lay such a strip in rows by itself, or refuse it",
+            "seen 12-31, 280 px cells, 277 frames; by hand: rows and cols n on its tab"
+          ]
+        },
+        {
           "id": "dump-one-walk",
           "title": "play build: F2's dump as one walk over tables, not code a type: 8 s less a build",
           "state": "idea",
@@ -1524,18 +1533,77 @@
         {
           "id": "zombie-sounds",
           "title": "zombie: his own sounds: limp, lurch, fall, blow taken, crows, as ideas to pick from",
-          "state": "idea",
+          "state": "done",
           "notes": [
-            "he has the human's till then; the lurch lands with the plain thud"
+            "4 chapters, four ideas each: walk, lurch, a blow, crows; 5 my picks: a a c a",
+            "kit: scratch/zombie/sound (lib/dead.zig makers, voice/, film.py, all.sh, page.py)",
+            "into game: he has the human's sounds till then; the chain's with zombie-chain"
+          ]
+        },
+        {
+          "id": "zombie-sounds-game",
+          "title": "zombie: his picked sounds in game: walk, lurch, a blow taken, his crows",
+          "state": "done",
+          "notes": [
+            "the user 12-31 \"1A, 2B, 3D, 4A\": dead tree, ground gives way, shut teeth, carrion crows",
+            "built 12-31: recipe/form/zombie/himself.zig, system/form/zombie/own_sounds.zig; gate runs",
+            "then: his four picks in one fight as the page's last chapter (mixall.py is set to them)"
+          ]
+        },
+        {
+          "id": "zombie-sounds-together",
+          "title": "zombie: his four picked sounds heard together in one fight, only what bothers",
+          "state": "done",
+          "notes": [
+            "nothing to choose; no word on it: taken as accepted, the page to the trash"
+          ]
+        },
+        {
+          "id": "zombie-sounds-page-1",
+          "title": "zombie: sounds of sword, door and shovel, three ideas each, three levels",
+          "state": "done",
+          "notes": [
+            "steps: 1.1 to 1.3 sword, 2.1 to 2.4 door, 3.1 to 3.3 shovel; a letter a weapon, or mixed",
+            "my picks: sword a wedge, door c knocks back, shovel b what lies in it",
+            "voices and makers: scratch/zombie/sound voice/<weapon>_<a b c>.txt, lib/tools.zig"
+          ]
+        },
+        {
+          "id": "zombie-door-sounds-game",
+          "title": "zombie: the door's sounds in game: a lid that is knocked on from inside",
+          "state": "done",
+          "notes": [
+            "picked 12-31 as 2C: voice/door_c.txt, makers in scratch/zombie/sound/lib/tools.zig",
+            "wire as form/zombie/own_sounds.zig does; held push through sounds.held"
+          ]
+        },
+        {
+          "id": "zombie-sounds-page-2",
+          "title": "zombie: sounds of sword and shovel anew: four ideas for the sword, three for the shovel",
+          "state": "done",
+          "notes": [
+            "steps: 1.1 to 1.3 sword, 2.1 to 2.3 shovel; a letter a weapon, or mixed, or none",
+            "my picks: sword a drawn, shovel b buried alive",
+            "scratch/zombie/sound: voice/, lib/steel.zig, lib/grave.zig; refused: voice/refused"
+          ]
+        },
+        {
+          "id": "zombie-sword-shovel-sounds-game",
+          "title": "zombie: the sword's drawn steel and the shovel's buried bell in game",
+          "state": "done",
+          "notes": [
+            "voices scratch/zombie/sound/voice/sword_a, shovel_b; makers lib/steel.zig, lib/grave.zig",
+            "as the door went: recipe, Din.zig beside each weapon, test_*_heard.zig, bit for bit"
           ]
         },
         {
           "id": "zombie-weapon-sounds",
-          "title": "zombie: the sounds of his ten weapons, a page a few weapons, a b c, then in game",
+          "title": "zombie: sounds of his other seven weapons, two or three a page, a b c, then in game",
           "state": "idea",
           "notes": [
-            "all ten play stand-ins (plans/form-zombie.txt); after zombie-sounds, his matter first",
-            "a sound for each part of a move, per level; machine base: kb/sound.txt"
+            "left: screen, arm, irons, gallows, candelabra, plough, box; stand-ins play until then",
+            "no layer shared between ideas; what he took and refused: kb/sound.txt the refused nine",
+            "his matter first; machine base and lessons: kb/sound.txt"
           ]
         },
         {
@@ -1751,6 +1819,7 @@
           "title": "zombie: the dragged chains as entities with real rope physics, 1 at level 2, 2 at 3",
           "state": "idea",
           "notes": [
+            "its sound is picked: the chain line of scratch/zombie/sound/voice/walk_a, lurch_b",
             "the user 12-23: \"real physics ... dragged around as an entity\"",
             "rope model: art/zombie/bodies/chain.py, to fixed units; does nothing to foes (user 12-25)"
           ]
@@ -1809,12 +1878,12 @@
       "subs": [
         {
           "id": "king-chosen-page",
-          "title": "king: one page of two chapters: 19 light panes, 13 dark, all he chose at once",
+          "title": "king: the page again: 17 light, four dark kings with two richer versions each",
           "state": "review",
           "notes": [
-            "1 light a to s (q r s one king, three lights), 2 dark a to m; panes name the old letter",
-            "order and set names: workfiles/art/king/page5.py; rebuilt by sheet and spec in minutes",
-            "his answer: every point read back first, then king-plan"
+            "his answer 12-31: 1 r s out; 2 keeps a b c g; a in the colours of b c, g with their man",
+            "two richer versions each, drawn, judged cold, mended: plans/form-king.txt round 6",
+            "a mend is measured: art/king/same6.py; the page: page6.py"
           ],
           "page": "2026-12-30-king-chosen"
         },
@@ -1966,6 +2035,17 @@
       ]
     },
     {
+      "id": "scroll-levels",
+      "title": "scroll levels: Thunder and Fire get 3 levels like the blades",
+      "topic": "weapons",
+      "state": "idea",
+      "at": "2026-12-13 15:30",
+      "after": [],
+      "notes": [
+        "the user 2026-12-13: scrolls done as keyed; their levels planned after the forms"
+      ]
+    },
+    {
       "id": "blood",
       "title": "blood: physics blood for bleeders, oil or new fluids for the rest",
       "topic": "blood",
@@ -1988,6 +2068,42 @@
       "notes": [
         "design/forms.txt form gates 2026-12-04; the cyborg has his (wall of light, 12-28)",
         "a gate a form, ideas in plans/form-*.txt: crank socket, crowns, pond floor, iron door, gap"
+      ]
+    },
+    {
+      "id": "forms-later",
+      "title": "forms round 2: carry frames, own items, wider previews",
+      "topic": "forms",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [],
+      "est": 240,
+      "subs": [
+        {
+          "id": "carry-forms",
+          "title": "forms lift pots with no carry frames: the pot floats over them",
+          "state": "idea",
+          "notes": [
+            "human-round-1: carry frames are human only; forms keep the old float"
+          ]
+        },
+        {
+          "id": "morph-items",
+          "title": "every morph ring becomes its own specialized non-ring item",
+          "state": "idea",
+          "notes": [
+            "the user 12-07: later, after the new forms"
+          ]
+        },
+        {
+          "id": "forms-round-2",
+          "title": "a wider preview round per form: further levels, new paths",
+          "state": "idea",
+          "notes": [
+            "grid pages, once the morph feedback is built"
+          ]
+        }
       ]
     },
     {
@@ -2453,64 +2569,12 @@
       ]
     },
     {
-      "id": "scroll-levels",
-      "title": "scroll levels: Thunder and Fire get 3 levels like the blades",
-      "topic": "weapons",
-      "state": "idea",
-      "at": "2026-12-13 15:30",
-      "after": [
-        "fighter-form"
-      ],
-      "notes": [
-        "the user 2026-12-13: scrolls done as keyed; their levels planned after the forms"
-      ]
-    },
-    {
-      "id": "forms-later",
-      "title": "forms round 2: carry frames, own items, wider previews",
-      "topic": "forms",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "fighter-form"
-      ],
-      "notes": [],
-      "est": 240,
-      "subs": [
-        {
-          "id": "carry-forms",
-          "title": "forms lift pots with no carry frames: the pot floats over them",
-          "state": "idea",
-          "notes": [
-            "human-round-1: carry frames are human only; forms keep the old float"
-          ]
-        },
-        {
-          "id": "morph-items",
-          "title": "every morph ring becomes its own specialized non-ring item",
-          "state": "idea",
-          "notes": [
-            "the user 12-07: later, after the new forms"
-          ]
-        },
-        {
-          "id": "forms-round-2",
-          "title": "a wider preview round per form: further levels, new paths",
-          "state": "idea",
-          "notes": [
-            "grid pages, once the morph feedback is built"
-          ]
-        }
-      ]
-    },
-    {
       "id": "form-enhancements",
       "title": "form enhancements: blood in the morph, hybrid quick morphs",
       "topic": "forms",
       "state": "idea",
       "at": "2026-12-18 17:30",
       "after": [
-        "form-gates",
         "fighter-form"
       ],
       "notes": [
@@ -2623,7 +2687,6 @@
       "state": "ready",
       "at": "2026-12-22 20:15",
       "after": [
-        "alien-form",
         "preview-tooling"
       ],
       "notes": [
@@ -2730,12 +2793,7 @@
       "state": "idea",
       "at": "2026-12-23 11:15",
       "after": [
-        "alien-form",
-        "dragon-form",
-        "fighter-form",
         "spider-form",
-        "zombie-form",
-        "king-form",
         "nightmare-form"
       ],
       "notes": [
@@ -2753,16 +2811,10 @@
       "state": "ready",
       "at": "2026-12-30 03:45",
       "after": [
-        "alien-form",
-        "dragon-form",
-        "fighter-form",
-        "zombie-form",
         "spider-form",
-        "king-form",
         "nightmare-form",
         "forms-later",
-        "form-enhancements",
-        "weapon-remaster"
+        "form-enhancements"
       ],
       "notes": [
         "the user 12-30: once all morphs are done, right before perf-refactor; the human first",
@@ -3001,14 +3053,8 @@
       "state": "idea",
       "at": "2026-12-28 00:20",
       "after": [
-        "alien-form",
-        "dragon-form",
-        "fighter-form",
-        "zombie-form",
         "spider-form",
-        "king-form",
         "nightmare-form",
-        "weapon-remaster",
         "ui-redo"
       ],
       "notes": [
@@ -3044,19 +3090,9 @@
       "state": "ready",
       "at": "2026-12-28 00:20",
       "after": [
-        "alien-form",
-        "dragon-form",
-        "fighter-form",
-        "zombie-form",
-        "spider-form",
-        "king-form",
-        "nightmare-form",
         "form-gates",
-        "forms-later",
-        "form-enhancements",
         "card-perks-open",
         "ui-redo",
-        "weapon-remaster",
         "blood",
         "class-rules",
         "impacts",
@@ -3187,8 +3223,7 @@
       "state": "ready",
       "at": "2026-12-28 00:20",
       "after": [
-        "perf-refactor",
-        "preview-tooling"
+        "perf-refactor"
       ],
       "notes": [
         "the user 12-28: needless complexity and inconsistencies out, adding content made easy",
@@ -3268,24 +3303,11 @@
       "state": "ready",
       "at": "2026-12-07 01:10",
       "after": [
-        "dev-tool-nits",
         "skill-tree-redo",
-        "class-rules",
         "weapon-finds",
-        "blood",
-        "death-screen",
-        "generic-features",
         "tree-node-effects",
-        "impacts",
-        "swim",
-        "night-readability",
-        "log-art-blank",
-        "kb-clean",
-        "agent-setup-check",
         "scroll-levels",
-        "parked-mob-bodies",
-        "tooling-refactor",
-        "sound-faults"
+        "tooling-refactor"
       ],
       "notes": [
         "decided 2026-12-04 design/forms.txt human; detail in plans/world.txt",

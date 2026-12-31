@@ -108,7 +108,10 @@ const Stop = enum { flying, wall, body };
 // a wall, or the zombie's hill, has it
 fn walled(scene: Scene, i: usize) bool {
     const shots = scene.shots;
-    if (shots.in_mound(i)) return true;
+    if (shots.in_mound(i)) {
+        shots.met_mound = true;
+        return true;
+    }
     return world_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null;
 }
 

@@ -16,7 +16,6 @@ const card_worn = @import("../card/worn.zig");
 const fight_form_zombie = @import("../../fight/form/zombie.zig");
 const player_form_zombie_door = @import("../../player/form/zombie/door.zig");
 const player_form_dragon = @import("../../player/form/dragon.zig");
-const Mixer = @import("engine:audio/Mixer.zig");
 
 const knock_speed = fixed.sub(3);
 const blocked_speed = fixed.sub(1.5);
@@ -117,10 +116,7 @@ pub fn take(scene: Scene, harm: u16, from: @Vector(2, i32)) void {
     player.arms.charge = 0;
     player.beast.struck();
     player.dragon.struck();
-    const kit = scene.kit();
-    scene.cue(.hurt, kit.hurt, 0);
-    const last = vitals.health > 0 and vitals.health <= hp.heart;
-    if (last) if (kit.hurt_last) |last_sound| scene.put(last_sound, Mixer.full, 0, 0);
+    scene.cry(vitals.health > 0 and vitals.health <= hp.heart);
 
     player.knock = fixed.scale(fixed.unit_or(middle - from, .{ 0, 0 }), knock_speed);
     card_worn.knocked(scene);

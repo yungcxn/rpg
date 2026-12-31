@@ -23,6 +23,7 @@ const game_overworld = @import("../../../overworld.zig");
 const zombie_pack = @import("../../../art/form/zombie/pack.zig");
 const player_form_zombie = @import("../../../player/form/zombie.zig");
 const fight_form_zombie = @import("../../../fight/form/zombie.zig");
+const own_sounds = @import("own_sounds.zig");
 
 const Lurch = @This();
 pub const Fx = zombie_pack.Tables.Of(.himfx);
@@ -54,6 +55,9 @@ const Heaved = struct { mob: u8, left: u8 };
 
 const kicks_at = 14;
 const lands_at = lurch.falls - 1;
+/// a foot only just catches him, twice; a while after he lies he gets up
+const catches_at = [2]u32{ 24, 32 };
+const rises_at = 64;
 /// ticks a big foe is on its way till its heels hold
 const heave_ticks = 24;
 
@@ -70,9 +74,15 @@ pub fn step(self: *Lurch, scene: Scene, knocks: *Knocks) void {
     if (player.events.rolled) {
         self.met = .empty;
         self.met_dummy = false;
+        own_sounds.says(scene, "lean");
     }
     const tick = player.mode_ticks;
-    if (tick == kicks_at) kick(scene, 6);
+    if (tick == kicks_at) {
+        kick(scene, 6);
+        own_sounds.says(scene, "fall");
+    }
+    if (tick == catches_at[0] or tick == catches_at[1]) own_sounds.says(scene, "catch");
+    if (tick == rises_at) own_sounds.says(scene, "rise");
     if (tick >= lurch.meets_from and tick < lurch.falls) self.meets(scene, knocks);
     if (tick == lands_at) self.lands(scene);
 }
@@ -86,6 +96,7 @@ fn meets(self: *Lurch, scene: Scene, knocks: *Knocks) void {
     const dummy = game_overworld.built.dummy;
     if (!self.met_dummy and fixed.overlaps(box, Dummy.body(dummy))) {
         self.met_dummy = true;
+        own_sounds.says(scene, "meet");
         player.zombie.stopped = true;
         fight_hit.hit_dummy(scene, if (player.dir == .left) -1 else 1, harm, .heavy);
         const middle = fixed.px(Dummy.hit_point(dummy))[0];
@@ -94,6 +105,7 @@ fn meets(self: *Lurch, scene: Scene, knocks: *Knocks) void {
     fight_hit.hit_objects(scene, box, .heavy);
     var met = scene.mobs.meet(box, .base, &self.met);
     while (met.next()) |i| {
+        own_sounds.says(scene, "meet");
         const ground = fixed.px(.{ scene.mobs.feet(i)[0], scene.mobs.foot_y(i) });
         const small = foe.light(scene.mobs, i);
         const gives_way = small or level == zombie_pack.levels;
@@ -138,7 +150,7 @@ fn lands(self: *Lurch, scene: Scene) void {
     const level = player_form_zombie.body_level(player);
     scene.juice.shake = @max(scene.juice.shake, 3 + 2 * @as(u8, level));
     kick(scene, 8);
-    scene.sounds.insert(.thud);
+    own_sounds.says(scene, "slam_great");
     const at = fixed.px(player.feet_middle());
     if (!tears(scene, at)) return;
     const back = player.dir.way() * @as(@Vector(2, i32), @splat(8));

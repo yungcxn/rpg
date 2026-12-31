@@ -14,6 +14,8 @@ clock: u32 = 0,
 taken: u8 = 0,
 /// frames since the last dive began
 since_dive: u16 = std.math.maxInt(u16),
+/// frames till wings are heard again
+wings_in: u8 = 0,
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -25,6 +27,8 @@ const fight_hit = @import("../../fight/hit.zig");
 const fresh = @import("../../weapon/fresh.zig");
 const crow_ways = @import("../../../art/form/zombie/crow_ways.zig");
 const player_form_zombie = @import("../../../player/form/zombie.zig");
+const Rng = @import("engine:Rng.zig");
+const own_sounds = @import("own_sounds.zig");
 const fight_form_zombie = @import("../../../fight/form/zombie.zig");
 
 const Crows = @This();
@@ -40,6 +44,9 @@ const State = enum { rounds, looks_down, stoops, pecks, home };
 const beats = [_]Pose{ .up, .up, .mid, .down, .low, .down, .mid };
 const bob = [_]f32{ 0, 1, 0, -1, -2, -1, 0 };
 const beat_a_frame = 0.62;
+// frames from one beat that is heard to the next: now and then, whichever bird it is
+const wings_rest = 45;
+const wings_wander = 90;
 
 pub const Bird = struct {
     state: State = .rounds,
@@ -160,6 +167,7 @@ pub fn step(self: *Crows, scene: Scene) void {
     self.gone = std.math.clamp(self.gone + @as(f32, if (his) -comes else comes), 0, 1);
     self.clock +%= 1;
     self.since_dive +|= 1;
+    self.wings_in -|= 1;
     self.follow(feet);
     if (his and self.gone == 0) self.pick(scene, feet);
     for (self.birds[0..self.count()], 0..) |*bird, nth| {
@@ -168,7 +176,7 @@ pub fn step(self: *Crows, scene: Scene) void {
         // the first frame of them all: from nowhere to its place in no time
         if (self.gone == 1 - comes) bird.was = bird.pos;
     }
-    self.fall();
+    self.fall(scene);
 }
 
 // they keep up with him late, never more than a few px
@@ -230,6 +238,7 @@ fn pick(self: *Crows, scene: Scene, feet: [2]f32) void {
     const chosen = best orelse return;
     chosen.bird.foe = chosen.foe;
     chosen.bird.goes(.looks_down);
+    own_sounds.crow(scene, "call", self.level, chosen.bird.pos);
     if (!paired) self.since_dive = 0;
 }
 
@@ -260,6 +269,7 @@ fn same_side(him: [2]f32, a: [2]f32, b: [2]f32) bool {
 }
 
 fn fly(self: *Crows, scene: Scene, bird: *Bird, nth: usize, feet: [2]f32) void {
+    const held = bird.pose;
     bird.k += 1;
     // the dive's streak outlives it by a frame
     if (bird.state != .stoops) {
@@ -290,6 +300,7 @@ fn fly(self: *Crows, scene: Scene, bird: *Bird, nth: usize, feet: [2]f32) void {
             bird.left = foe[0] < bird.pos[0];
             if (bird.k >= 9) {
                 bird.goes(.stoops);
+                own_sounds.crow(scene, "stoop", self.level, bird.pos);
                 const far = length(.{ foe[0] - bird.pos[0], foe[1] - bird.pos[1] });
                 bird.n = @intFromFloat(std.math.clamp(@round(far / 8), 5, 12));
             }
@@ -308,7 +319,7 @@ fn fly(self: *Crows, scene: Scene, bird: *Bird, nth: usize, feet: [2]f32) void {
                 const from = bird.from;
                 bird.goes(.pecks);
                 bird.from = from;
-                peck(scene, bird);
+                self.peck(scene, bird);
             }
         },
         .pecks => {
@@ -320,12 +331,13 @@ fn fly(self: *Crows, scene: Scene, bird: *Bird, nth: usize, feet: [2]f32) void {
             bird.pose = if (bows) .bow else .land;
             if (!bows) bird.pos[2] += 2;
             const pecks = numbers.pecks[self.level - 1];
-            if (bird.k % round == 0 and bird.k / round < pecks) peck(scene, bird);
+            if (bird.k % round == 0 and bird.k / round < pecks) self.peck(scene, bird);
             if (bird.k >= round * @as(u16, pecks) - 2) {
                 bird.load = @intCast(self.taken % 3);
                 self.taken +%= 1;
                 bird.kept = 0;
                 shed(scene, bird, 3);
+                own_sounds.crow(scene, "tear", self.level, bird.pos);
                 self.go_home(bird, nth);
             }
         },
@@ -346,6 +358,11 @@ fn fly(self: *Crows, scene: Scene, bird: *Bird, nth: usize, feet: [2]f32) void {
     switch (bird.state) {
         .rounds, .home, .looks_down => clear_of(feet, bird),
         .stoops, .pecks => {},
+    }
+    const beats_down = !busy(bird) and bird.pose == .down and held != .down;
+    if (beats_down and self.wings_in == 0) {
+        self.wings_in = @intCast(wings_rest + Rng.hash(scene.tick, @intCast(nth)) % wings_wander);
+        own_sounds.crow(scene, "wing", self.level, bird.pos);
     }
 }
 
@@ -403,7 +420,8 @@ fn clear_of(him: [2]f32, bird: *Bird) void {
     bird.pos[1] += dy * (clear / far - 1);
 }
 
-fn peck(scene: Scene, bird: *const Bird) void {
+fn peck(self: *const Crows, scene: Scene, bird: *const Bird) void {
+    own_sounds.crow(scene, "peck", self.level, bird.pos);
     const from = fixed.from_floats(.{ bird.from[0], bird.from[1] });
     fight_hit.mob_bump(scene, bird.foe, numbers.harm, from, 4);
     scene.mobs.jolted[bird.foe] = scene.tick;
@@ -425,10 +443,11 @@ fn lets_go(self: *Crows, bird: *Bird) void {
     bird.load = null;
 }
 
-fn fall(self: *Crows) void {
+fn fall(self: *Crows, scene: Scene) void {
     for (&self.fallen) |*piece| {
         if (piece.lain >= Fallen.lies) continue;
         if (piece.at[2] <= 0) {
+            if (piece.lain == 0) own_sounds.crow(scene, "drop", self.level, piece.at);
             piece.lain += 1;
             continue;
         }

@@ -70,7 +70,7 @@ pub fn drown(scene: Scene, drowning: *?Drowning, dry: usize, input: *Player.Inpu
         player.buffered = .none;
         // nothing hits him under water, nor as he comes to
         scene.vitals.hurt_cool = Drowning.whole_ticks + health.hurt_ticks;
-        scene.cue(.hurt, scene.kit().hurt, 0);
+        scene.cry(false);
         scene.sounds.insert(.splash);
     }
     const now = &drowning.*.?;

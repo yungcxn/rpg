@@ -119,6 +119,29 @@ test "every sound has samples, all short but thunder and what is named here" {
             // an arm slammed down at full length, the comet, his bells, the bow's ball far off
             .captain_slam_3, .captain_land3, .captain_comet => true,
             .captain_loose_3, .captain_struck_3, .captain_bite_3, .captain_bite_3_b => true,
+            // small feet run in the door as long as he pushes; who is in it knocks on
+            .rotten_door_push_hold_1, .rotten_door_push_hold_2 => true,
+            .rotten_door_push_hold_3, .rotten_door_crush_great_3_b => true,
+            // a long blade drawn free rings on; it is leaned on as long as they hang there
+            .sunk_sword_drive3_2, .sunk_sword_drive3_3, .sunk_sword_haul_great_1 => true,
+            .sunk_sword_haul_great_2, .sunk_sword_haul_great_3 => true,
+            .sunk_sword_bury_great_2, .sunk_sword_bury_great_3 => true,
+            .sunk_sword_drive3_2_b, .sunk_sword_drive3_3_b, .sunk_sword_haul_great_1_b => true,
+            .sunk_sword_haul_great_2_b, .sunk_sword_haul_great_3_b => true,
+            .sunk_sword_bury_great_2_b, .sunk_sword_bury_great_3_b => true,
+            .sunk_sword_lean_hold_1, .sunk_sword_lean_hold_2, .sunk_sword_lean_hold_3 => true,
+            // who lies below goes on ringing
+            .grave_shovel_hit3_3, .grave_shovel_fling_great_1, .grave_shovel_fling_great_2 => true,
+            .grave_shovel_fling_great_3, .grave_shovel_skulls_great => true,
+            .grave_shovel_hill_great_1, .grave_shovel_hill_great_2 => true,
+            .grave_shovel_hill_great_3, .grave_shovel_sink_1, .grave_shovel_sink_2 => true,
+            .grave_shovel_sink_3, .grave_shovel_hit3_3_b, .grave_shovel_fling_great_1_b => true,
+            .grave_shovel_fling_great_2_b, .grave_shovel_fling_great_3_b => true,
+            .grave_shovel_hill_great_1_b, .grave_shovel_hill_great_2_b => true,
+            .grave_shovel_hill_great_3_b, .grave_shovel_sink_1_b, .grave_shovel_sink_2_b => true,
+            .grave_shovel_sink_3_b => true,
+            // the bank goes on sliding after he lies under it
+            .zombie_slam_great_3, .zombie_slam_great_3_b => true,
             // heard as long as he drags the night
             .wolf_night_drags_1, .wolf_night_drags_2, .wolf_night_drags_3 => true,
             // the ears ring on after his howl
@@ -411,6 +434,12 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .pirate_cough1, .pirate_walk_tip => 1,
             // one of the droplets round the great drop strikes hard (2026-12-28)
             .pirate_hole_drop3 => 1,
+            // the board lets go, as picked (2026-12-31)
+            .rotten_door_blow_great_1, .rotten_door_blow_great_3 => 1,
+            .rotten_door_blow_great_1_b, .rotten_door_blow_great_3_b => 1,
+            // single clods strike late in the slide, as picked (2026-12-31)
+            .zombie_slam_great_2_b => 2,
+            .zombie_slam_great_3_b => 1,
             // his throat slaps shut, picked by ear (2026-12-25)
             .wolf_howl_growls1_3,
             .wolf_howl_growls2_2,

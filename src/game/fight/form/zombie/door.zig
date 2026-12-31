@@ -305,8 +305,7 @@ fn then_round(into: Strips.Move, round: Strips.Move, ticks: u32) Pose {
 
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: stand-ins, until his own are picked (zombie-sounds)
-pub const sounds: Sounds = .{ .swing = .swing, .hit = .thud };
+pub const sounds: Sounds = .{ .swing = .rotten_door_fist_1, .hit = .rotten_door_hit_1 };
 pub const hit_sprays = Spray.none;
 
 /// the strips run alike at every level and to every side (test)

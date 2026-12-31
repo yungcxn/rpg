@@ -15,6 +15,7 @@ met_dummy: bool = false,
 marks: [marks_most]Mark = @splat(.{}),
 next_mark: u8 = 0,
 lifts: Lifts = .{},
+din: DoorDin = .{},
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -23,8 +24,10 @@ const form_pack = @import("form_pack");
 const foe = @import("foe.zig");
 const fresh = @import("fresh.zig");
 const Beat = @import("Beat.zig");
+const Bite = @import("Bite.zig");
 const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
+const DoorDin = @import("Door/Din.zig");
 const Knocks = @import("Knocks.zig");
 const Lifts = @import("Lifts.zig");
 const Player = @import("../../Player.zig");
@@ -97,9 +100,20 @@ pub fn blade(_: *Door, context: Context, box: ?[4]i32) ?[4]i32 {
     return driven.box_of(fixed.px(player.feet_middle()), player.dir, far);
 }
 
+/// the blow's own sound
+pub fn bite(self: *const Door, context: Context, base: u16, _: ?usize, _: @Vector(2, i32)) Bite {
+    return .{ .damage = base, .sound = self.din.hit_id(context.scene) };
+}
+
+/// over what each foe put for the same sound
+pub fn landed(self: *Door, context: Context, _: [4]i32) void {
+    self.din.met(context.scene);
+}
+
 /// the second level's breath makes them slow, the last one's fist is alight
 pub fn cut(self: *Door, context: Context, blow: Blow) void {
     const scene = context.scene;
+    if (blow.went_in) self.din.cuts(scene);
     if (!blow.went_in or !scene.mobs.alive(blow.mob)) return;
     self.sickens(scene, blow.mob, 1);
     if (scene.player.move == fight_form_zombie_door.shoves and foe.light(scene.mobs, blow.mob)) {
@@ -134,14 +148,19 @@ pub fn step(self: *Door, context: Context, _: ?[4]i32) void {
         if (is_threatened(scene)) player.zombie.door.threatened = true;
         const door = &player.zombie.door;
         // mobs strike after the weapons' turn: the blow is a tick old here
-        if (door.deep > 0 and door.since_blow == 1) chips(scene, door.dents -| 1, door.deep);
+        if (door.deep > 0 and door.since_blow == 1) {
+            chips(scene, door.dents -| 1, door.deep);
+            self.din.struck(scene, door.deep > 1);
+        }
         if (player_form_zombie_door.shields(player)) keeps_off(scene);
         breathes(scene);
     }
     const news = self.beat.step(player, his);
     if (news.runs) |span| for (span.from..span.until) |tick| {
         self.acts(context, span.move, @intCast(tick));
+        self.din.moves(scene, span.move, @intCast(tick));
     };
+    if (his) self.din.step(scene);
 }
 
 fn is_threatened(scene: Scene) bool {
@@ -206,7 +225,6 @@ fn acts(self: *Door, context: Context, move: combat.Move, tick: u32) void {
         .leaps => if (tick == fight_form_zombie_door.leap_at) self.falls_on(context, leapt),
         .topples => if (tick == fight_form_zombie_door.topple_at) {
             thuds(scene, 7, 10);
-            scene.sounds.insert(.thud);
         },
     }
 }
@@ -250,7 +268,7 @@ fn pushes_on(self: *Door, scene: Scene, tick: u32) void {
         }
         if (!hits) continue;
         const harm = fight_form_zombie_door.drags_harm;
-        _ = fight_hit.hit_mob(scene, i, .graze, harm, 0, from, .thud);
+        _ = fight_hit.hit_mob(scene, i, .graze, harm, 0, from, null);
         if (scene.mobs.alive(i)) self.sickens(scene, i, 1);
     }
     const drags = 12;
@@ -272,7 +290,7 @@ fn braces(self: *Door, scene: Scene, tick: u32) void {
     if (reached == self.stage) return;
     self.stage = reached;
     chips(scene, @min(reached, fight_form_zombie_door.dents_most[gain_of(player)]) - 1, 1);
-    scene.sounds.insert(.thud);
+    DoorDin.braces(scene, reached);
 }
 
 // it lies: who is under it is flat, of a leap every dent jumps out at those around
@@ -295,6 +313,7 @@ fn falls_on(self: *Door, context: Context, gone: i32) void {
     const more: u8 = if (leaping) 3 else 0;
     thuds(scene, 5 + @as(u8, gain) + more, 10);
     rolls_off(scene, middle, if (leaping) 16 else 8);
+    self.din.falls(scene, leaping);
     if (!leaping) return;
     self.jump_out(context, middle, dents, damage);
     player.zombie.door.dents = 0;
@@ -311,7 +330,7 @@ fn strikes(self: *Door, scene: Scene, box: [4]i32, damage: u16, weight: combat.W
     var met = scene.mobs.meet(box, .base, &self.met);
     while (met.next()) |i| {
         const poise = scene.mobs.row(i).poise;
-        const went_in = fight_hit.hit_mob(scene, i, weight, damage, poise, from, .thud);
+        const went_in = fight_hit.hit_mob(scene, i, weight, damage, poise, from, null);
         if (!went_in or !scene.mobs.alive(i)) continue;
         // it lies on them till he has it up again
         scene.mobs.pin(i, 30);
@@ -346,7 +365,7 @@ fn jump_out(self: *Door, context: Context, at: @Vector(2, i32), dents: u8, damag
         self.met.set(i);
         const poise = scene.mobs.row(i).poise;
         const less = damage - @divTrunc(damage, 3);
-        if (!fight_hit.hit_mob(scene, i, .heavy, less, poise, at, .thud)) continue;
+        if (!fight_hit.hit_mob(scene, i, .heavy, less, poise, at, null)) continue;
         if (!scene.mobs.alive(i)) continue;
         const out = fixed.unit_or(off, .{ fixed.one, 0 });
         context.knocks.hurl(scene, i, out, fixed.sub(3.2), Knocks.slam_harm(less));
@@ -381,7 +400,6 @@ fn thuds(scene: Scene, shake: u8, count: usize) void {
     const ahead = player.feet_middle() + player.dir.way() * splat(16 * fixed.one);
     scene.parts.burst(.dust, ahead, 1, count, 0.9, 0.4);
     scene.juice.shake = @max(scene.juice.shake, shake);
-    scene.sounds.insert(.thud);
 }
 
 // where it was: 0 dragged, 1 fell, 2 leapt with
@@ -454,4 +472,5 @@ fn breathes(scene: Scene) void {
 
 test {
     _ = @import("test_door.zig");
+    _ = @import("test_door_heard.zig");
 }

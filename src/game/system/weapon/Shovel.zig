@@ -19,6 +19,7 @@ next_cut: u8 = 0,
 spouts: [spouts_most]Spout = @splat(.{}),
 next_spout: u8 = 0,
 lifts: Lifts = .{},
+din: ShovelDin = .{},
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -32,6 +33,7 @@ const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
 const Knocks = @import("Knocks.zig");
 const Lifts = @import("Lifts.zig");
+const ShovelDin = @import("Shovel/Din.zig");
 pub const Load = @import("Shovel/Load.zig");
 pub const Hill = @import("Shovel/Hill.zig");
 const Player = @import("../../Player.zig");
@@ -107,11 +109,16 @@ pub fn blade(_: *Shovel, context: Context, box: ?[4]i32) ?[4]i32 {
 }
 
 /// a scoop strikes with what lies on it
-pub fn bite(_: *const Shovel, context: Context, base: u16, _: ?usize, _: @Vector(2, i32)) Bite {
+pub fn bite(self: *const Shovel, context: Context, base: u16, _: ?usize, _: @Vector(2, i32)) Bite {
     const player = context.scene.player;
-    if (!is_scoop(player)) return .{ .damage = base };
-    const heap = player.zombie.heap;
-    return .{ .damage = fight_form_zombie_shovel.scoop_damage(gain_of(player), heap) };
+    if (!is_scoop(player)) return .{ .damage = base, .quiet = true };
+    const damage = fight_form_zombie_shovel.scoop_damage(gain_of(player), player.zombie.heap);
+    return .{ .damage = damage, .sound = self.din.hit_id(context.scene) };
+}
+
+/// over what each foe put for the same sound
+pub fn landed(self: *Shovel, context: Context, _: [4]i32) void {
+    self.din.met(context.scene);
 }
 
 fn is_scoop(player: *const Player) bool {
@@ -120,6 +127,7 @@ fn is_scoop(player: *const Player) bool {
 
 pub fn cut(self: *Shovel, context: Context, blow: Blow) void {
     const scene = context.scene;
+    if (blow.went_in) self.din.cuts(scene);
     if (!blow.went_in or !scene.mobs.alive(blow.mob)) return;
     const heap = scene.player.zombie.heap;
     if (!is_scoop(scene.player) or !foe.light(scene.mobs, blow.mob)) return;
@@ -136,14 +144,18 @@ pub fn step(self: *Shovel, context: Context, _: ?[4]i32) void {
     for (&self.spouts) |*one| one.age +|= 1;
     self.load.step(scene);
     for (&self.hills) |*hill| hill.step();
-    scene.shots.mound = for (&self.hills) |*hill| {
-        if (hill.mound()) |mound| break mound;
+    const standing = for (&self.hills) |*hill| {
+        if (hill.mound() != null) break hill;
     } else null;
+    scene.shots.mound = if (standing) |hill| hill.mound() else null;
+    if (standing) |hill| if (scene.shots.met_mound) ShovelDin.blocks(scene, hill);
+    scene.shots.met_mound = false;
     for (&self.hills) |*hill| if (hill.live()) self.hill_acts(context, hill);
     if (his) breathes(scene);
     const news = self.beat.step(player, his);
     if (news.runs) |span| for (span.from..span.until) |tick| {
         self.acts(context, span.move, @intCast(tick));
+        ShovelDin.moves(scene, span.move, @intCast(tick));
     };
 }
 
@@ -311,15 +323,13 @@ fn float(value: usize) f32 {
 fn hails(self: *Shovel, scene: Scene, tick: u32) void {
     const round = fight_form_zombie_shovel.ticks_of(.hail);
     const at = tick % round;
-    const digs_at = 6;
-    if (at == digs_at) {
+    if (at == fight_form_zombie_shovel.hail_digs_at) {
         const nth = tick / round;
         if (nth % 2 == 1 or scene.player.zombie.heap == 0) {
             scene.player.zombie.heap = @min(heap_most, scene.player.zombie.heap +| 1);
         }
         scene.player.zombie.heap_bare = is_bare(fixed.px(point_of(scene.player)));
         scene.parts.burst(.clod, point_of(scene.player), 1, 3, 0.9, 0.8);
-        scene.sounds.insert(.thud);
     }
     if (at != fight_form_zombie_shovel.tosses_at) return;
     const gain = gain_of(scene.player);
@@ -401,13 +411,14 @@ fn whirls(self: *Shovel, context: Context, tick: u32) void {
     const gain = gain_of(player);
     const round = fight_form_zombie_shovel.rounds(tick);
     // the ground has to have the last one back before the next
-    if (tick == 0) for (&self.hills) |*hill| hill.sinks();
+    if (tick == 0) for (&self.hills) |*hill| {
+        if (hill.sinks()) ShovelDin.sinks(scene, hill);
+    };
     if (tick == 0 or round != self.rounds) {
         self.rounds = @intCast(@min(round, std.math.maxInt(u8)));
         self.met = .empty;
         self.met_dummy = false;
         if (tick > 0 and round <= fight_form_zombie_shovel.stages[gain]) {
-            scene.sounds.insert(.thud);
             scene.juice.shake = @max(scene.juice.shake, 2);
         }
     }
@@ -441,7 +452,8 @@ fn sweeps(self: *Shovel, context: Context, way: [2]f32, damage: u16) void {
         const off = mobs.feet(i) - from;
         if (!is_swept(off, way, far + @as(f32, @floatFromInt(mobs.row(i).base[2])) / 2)) continue;
         self.met.set(i);
-        if (!fight_hit.hit_mob(scene, i, .light, damage, 1, from, .thud)) continue;
+        if (!fight_hit.hit_mob(scene, i, .light, damage, 1, from, null)) continue;
+        self.din.sweeps(scene);
         if (!mobs.alive(i) or !foe.light(mobs, i)) continue;
         const out = fixed.unit_or(off, .{ fixed.one, 0 });
         context.knocks.hurl(scene, i, out, fixed.sub(1.6), Knocks.slam_harm(damage));
@@ -559,6 +571,7 @@ fn hill_acts(self: *Shovel, context: Context, hill: *Hill) void {
         scene.juice.shake = @max(scene.juice.shake, 1);
     }
     if (hill.age == Hill.bursts_at) self.bursts_out(scene, hill);
+    ShovelDin.hill(scene, hill);
     const own = fight_form_zombie_shovel.hill;
     if (hill.age == Hill.throws_at) {
         self.met = .empty;
@@ -572,10 +585,9 @@ fn hill_acts(self: *Shovel, context: Context, hill: *Hill) void {
         self.throws(context, at, own.wide[gain] + own.boards_throw, damage, 2.7);
         scene.parts.ring(.dust, at, 1, 16, 0, 14, 1.2, 0.7, .ground);
         scene.juice.shake = @max(scene.juice.shake, 6);
-        scene.sounds.insert(.thud);
     }
     if (hill.level == 3 and hill.age == Hill.skulls_at) hill.shivers = 24;
-    if (hill.level == 3 and hill.age == Hill.skulls_at + 18) self.skulls_out(scene, at);
+    if (hill.level == 3 and hill.age == Hill.skulls_out_at) self.skulls_out(scene, at);
     if (hill.mound()) |mound| keeps_out(scene, mound);
     // it never lies quite still: earth runs down it
     if (hill.age % 26 == 8) {
@@ -593,7 +605,6 @@ fn bursts_out(self: *Shovel, scene: Scene, hill: *const Hill) void {
     const at = fixed.to_float(hill.middle());
     const high: f32 = @floatFromInt(own.high[gain]);
     scene.juice.shake = @max(scene.juice.shake, 8 + 2 * @as(u8, gain));
-    scene.sounds.insert(.thud);
     scene.parts.burst(.clod, hill.middle(), high * 0.6, 14 + 6 * @as(usize, gain), 1.5, 1.6);
     scene.parts.burst(.dust, hill.middle(), 3, 12 + 4 * @as(usize, gain), 1.4, 0.4);
     self.load.begins(1);
@@ -655,7 +666,7 @@ fn throws(
         const wide = @divTrunc(mobs.row(i).base[2], 2);
         if (!fixed.within(slant(off), .{ 0, 0 }, (reach + wide) * fixed.one)) continue;
         self.met.set(i);
-        if (!fight_hit.hit_mob(scene, i, .heavy, damage, 4, at, .thud)) continue;
+        if (!fight_hit.hit_mob(scene, i, .heavy, damage, 4, at, null)) continue;
         if (!mobs.alive(i)) continue;
         const out = fixed.unit_or(off, .{ fixed.one, 0 });
         context.knocks.hurl(scene, i, out, fixed.from_float(speed), Knocks.slam_harm(damage));
@@ -692,7 +703,6 @@ fn skulls_out(self: *Shovel, scene: Scene, middle: @Vector(2, i32)) void {
     }
     scene.parts.burst(.clod, middle, 18, 20, 1.4, 1.2);
     scene.juice.shake = @max(scene.juice.shake, 6);
-    scene.sounds.insert(.thud);
 }
 
 // neither they nor he get nearer than its foot
@@ -719,7 +729,6 @@ fn thuds(scene: Scene, shake: u8) void {
     const at = point_of(scene.player);
     scene.parts.burst(.dust, at, 1, 4 + 2 * @as(usize, shake), 0.9, 0.4);
     scene.juice.shake = @max(scene.juice.shake, shake);
-    scene.sounds.insert(.thud);
 }
 
 // crumbs off what lies on it, off the last one's blade always
@@ -737,4 +746,5 @@ test {
     _ = Load;
     _ = Hill;
     _ = @import("test_shovel.zig");
+    _ = @import("test_shovel_heard.zig");
 }

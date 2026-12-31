@@ -163,5 +163,19 @@ Not named is out: the other sets leave the page, their files stay. Letters are t
   plain sprite; not a light recolour either.
 - base_use.py measures how much of the player's own hair and face px a set still shows.
 
+bodies, round 6 (12-31): his words: taste/forms.txt. Same page, 1 light and 2 dark (page6.py).
+- 1 light: r and s out, a to q stay. 2 dark: d e f h i j k l m of the page before are out.
+- dark, each king three panes side by side, as mended, then two alternatives. Same idea, same man
+  (the smoke man of DK_h3), same crown family; more light, particles, motion, a real step a level:
+  the eclipse DK_g4 (DK_g3 letter for letter in other colours), DK_g5, DK_g6; the standing shadow
+  DK_l5, DK_l6, DK_l7; the blind crown DK_a4, DK_a5, DK_a6; the hands DK_18c (DK_18b with the man of
+  B and C), DK_18d, DK_18e. The brief: scratch/king/brief6.txt.
+- learned (a cold critic on the first pass, all mended since): what sticks out of him in black
+  outlined pieces is a feather or a leg, one joined body is fire; a cape held out to one side on
+  hands is a four legged animal; a round head with big eyes beside him is a cat; light at a face's
+  edge is a beak; lit grass is single blades or one ragged patch, never a flat blob, never a grid;
+  a kept crown is copied px for px, "richer" made it a box; a walk where over half the px change a
+  step flickers.
+
 order: playbooks/form-round.txt; both bodies are picked before a weapon is drawn, the dark one as a
 page of its own; then the ? of the list, then the weapons whole, a b c each.

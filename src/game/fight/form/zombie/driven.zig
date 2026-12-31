@@ -56,6 +56,8 @@ pub const gleams = 12;
 
 /// the ticks of the haul from which it is out, and from which it is back but for one step
 pub const hauls_at = lands_at(.haul);
+/// from the second level on: the tick it goes on up through them
+pub const hauls_up_at = ticks_of(.haul) - 2;
 pub fn hauled_till(gain: usize) u16 {
     return ticks_of(.haul) + if (gain == 0) 0 else ticks_of(.haul_up2);
 }
@@ -119,7 +121,7 @@ pub const apart = 13;
 
 /// stages of leaning back, ticks each, the last few of them he stands still
 pub const stages = [levels]u2{ 1, 2, 3 };
-const stage_ticks = 28;
+pub const stage_ticks = 28;
 const leans_back = 22;
 /// frames of the strip each stage gets to: at the first level all of it in one
 const stage_ends = [levels][3]u16{ .{ 33, 33, 33 }, .{ 22, 33, 33 }, .{ 11, 22, 33 } };
@@ -184,7 +186,7 @@ fn table(comptime gain: usize) Moves {
             var second = blow(.light2, gain, 14 + more, 1, .light1);
             if (gain > 0) second.knock = fixed.sub(2);
             // all his weight goes over at the last level
-            second.niche.extends = .light3;
+            if (gain == levels - 1) second.chain = .light3;
             break :blk second;
         },
         .light3 = blk: {
@@ -358,8 +360,7 @@ pub fn out_goal(move: combat.Move, ticks: u32, gain: usize, steps: u8) f32 {
 
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: stand-ins, until his own are picked (zombie-sounds)
-pub const sounds: Sounds = .{ .swing = .swing, .hit = .clank };
+pub const sounds: Sounds = .{ .swing = .sunk_sword_thrust_1, .hit = .sunk_sword_hit1_1 };
 pub const hit_sprays = Spray.none;
 
 /// the strips run alike at every level and to every side (test)

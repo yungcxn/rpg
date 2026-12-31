@@ -38,7 +38,7 @@ pub const boards_land = boards_at + 22;
 const settles_at = boards_at + 16;
 
 /// ticks it is on its way back into the ground, what is left of it lies a while
-fn sinks_at(level: u2) u16 {
+pub fn sinks_at(level: u2) u16 {
     return stands_at + hill.stands[level - 1];
 }
 fn bones_at(level: u2) u16 {
@@ -46,7 +46,7 @@ fn bones_at(level: u2) u16 {
 }
 /// the last level's: its skulls go out to every side as it breaks up
 pub const skulls_at = stands_at + hill.stands[2] - 18;
-const breaks_at = skulls_at + 18;
+pub const skulls_out_at = skulls_at + 18;
 
 pub fn live(self: *const Hill) bool {
     return self.age != gone;
@@ -74,9 +74,11 @@ pub fn step(self: *Hill) void {
     if (self.age >= healed_at(self.level)) self.age = gone;
 }
 
-/// it goes back into the ground now, however long it stood
-pub fn sinks(self: *Hill) void {
-    if (self.live()) self.age = @max(self.age, sinks_at(self.level));
+/// it goes back into the ground now, however long it stood; true: it did not yet
+pub fn sinks(self: *Hill) bool {
+    if (!self.live() or self.age >= sinks_at(self.level)) return false;
+    self.age = sinks_at(self.level);
+    return true;
 }
 
 /// a picture of it: the strip, and the tick in it
@@ -119,7 +121,7 @@ fn stands(self: *const Hill) Part {
             else
                 .{ .move = .settled, .tick = 0 };
         },
-        3 => .{ .move = if (self.age < breaks_at) .stand else .bare, .tick = 0 },
+        3 => .{ .move = if (self.age < skulls_out_at) .stand else .bare, .tick = 0 },
         else => .{ .move = .stand, .tick = 0 },
     };
 }

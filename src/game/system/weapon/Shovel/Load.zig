@@ -176,7 +176,7 @@ fn meets(self: *Load, scene: Scene, lump: *const Lump, spot: @Vector(2, i32)) bo
         const back: @Vector(2, f32) = .{ lump.way[0], lump.way[1] };
         const from = spot - fixed.from_floats(back * @as(@Vector(2, f32), @splat(8)));
         const poise: u8 = if (lump.harm > fight_form_zombie_shovel.toss_harm[1]) 1 else 0;
-        _ = fight_hit.hit_mob(scene, i, .flown, lump.harm, poise, from, .thud);
+        _ = fight_hit.hit_mob(scene, i, .flown, lump.harm, poise, from, null);
         return true;
     }
     return false;

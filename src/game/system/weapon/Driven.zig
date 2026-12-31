@@ -19,6 +19,7 @@ marks: [marks_most]Mark = @splat(.{}),
 next_mark: u8 = 0,
 barbs: [barbs_most]Barb = @splat(.{}),
 lifts: Lifts = .{},
+din: DrivenDin = .{},
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -27,8 +28,10 @@ const form_pack = @import("form_pack");
 const foe = @import("foe.zig");
 const fresh = @import("fresh.zig");
 const Beat = @import("Beat.zig");
+const Bite = @import("Bite.zig");
 const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
+const DrivenDin = @import("Driven/Din.zig");
 const Knocks = @import("Knocks.zig");
 const Lifts = @import("Lifts.zig");
 const Player = @import("../../Player.zig");
@@ -133,8 +136,20 @@ fn reaches(player: *const Player, far: i32) [4]i32 {
     return driven.box_of(fixed.px(player.feet_middle()), player.dir, far);
 }
 
+/// the blow's own sound
+pub fn bite(self: *const Driven, context: Context, base: u16, _: ?usize, _: @Vector(2, i32)) Bite {
+    const sound = self.din.hit_id(context.scene);
+    return .{ .damage = base, .sound = sound, .quiet = sound == null };
+}
+
+/// over what each foe put for the same sound
+pub fn landed(self: *Driven, context: Context, _: [4]i32) void {
+    self.din.met(context.scene);
+}
+
 pub fn cut(self: *Driven, context: Context, blow: Blow) void {
     const scene = context.scene;
+    if (blow.went_in) self.din.cuts(scene);
     const act = driven.act_of(scene.player.move) orelse return;
     const big = act == .heaves or act == .hauls;
     self.wounds(scene, blow.mob, if (big) .woundbig else .wound);
@@ -160,7 +175,9 @@ pub fn step(self: *Driven, context: Context, _: ?[4]i32) void {
     };
     if (news.runs) |span| for (span.from..span.until) |tick| {
         self.acts(context, span.move, @intCast(tick));
+        self.din.moves(scene, span.move, @intCast(tick));
     };
+    self.din.step(scene, his);
     self.opens_on(scene);
 }
 
@@ -223,7 +240,7 @@ fn leans_on(self: *Driven, scene: Scene, tick: u32) void {
         scene.mobs.move(i, player.dir.way() * splat(pushes_by), scene.solid);
         if (!hits) continue;
         const from = player.feet_middle();
-        _ = fight_hit.hit_mob(scene, i, .graze, driven.drags_harm, 0, from, .clank);
+        _ = fight_hit.hit_mob(scene, i, .graze, driven.drags_harm, 0, from, null);
         self.wounds(scene, i, .wound);
     }
     // each blow it gives him sinks him deeper in it
@@ -248,7 +265,7 @@ fn keeps_hung(self: *Driven, scene: Scene, far: i32, hits: bool) void {
         }
         if (!hits) continue;
         const from = player.feet_middle();
-        _ = fight_hit.hit_mob(scene, i, .graze, driven.drags_harm, 0, from, .clank);
+        _ = fight_hit.hit_mob(scene, i, .graze, driven.drags_harm, 0, from, null);
     }
 }
 
@@ -291,7 +308,8 @@ fn takes_more(self: *Driven, scene: Scene, far: i32) void {
         free.* = .{ .mob = @intCast(i) };
         self.wounds(scene, i, .wound);
         const from = player.feet_middle();
-        _ = fight_hit.hit_mob(scene, i, .light, driven.drags_harm, 0, from, .clank);
+        _ = fight_hit.hit_mob(scene, i, .light, driven.drags_harm, 0, from, null);
+        self.din.hangs(scene);
         return;
     }
 }
@@ -313,7 +331,7 @@ fn shrugs_off(self: *Driven, context: Context) void {
             spec.damage,
             spec.poise,
             from,
-            .clank,
+            null,
         );
         if (!went_in or !scene.mobs.alive(i)) continue;
         const way = player.dir.way() * splat(fixed.one);
@@ -343,7 +361,6 @@ fn props_back(self: *Driven, scene: Scene, tick: u32) void {
     scene.parts.burst(.dust, back, 1, 3, 0.5, 0.3);
     scene.parts.burst(.glint, player.feet_middle(), 24, 2 * @as(usize, reached), 1, 1.2);
     player.zombie.gleams = driven.gleams;
-    scene.sounds.insert(.thud);
 }
 
 fn falls(self: *Driven, scene: Scene, tick: u32) void {
@@ -390,7 +407,7 @@ fn strikes(self: *Driven, scene: Scene, box: [4]i32, damage: u16) void {
     while (met.next()) |i| {
         const poise = scene.mobs.row(i).poise;
         self.wounds(scene, i, .woundbig);
-        const went_in = fight_hit.hit_mob(scene, i, .big, damage, poise, from, .clank);
+        const went_in = fight_hit.hit_mob(scene, i, .big, damage, poise, from, null);
         if (!went_in or !scene.mobs.alive(i) or !foe.light(scene.mobs, i)) continue;
         self.lifts.up(i, @truncate(scene.tick), 12, 26);
     }
@@ -437,7 +454,6 @@ fn thuds(scene: Scene, shake: u8) void {
     const ahead = player.feet_middle() + player.dir.way() * splat(fixed.from_px(.{ 12, 0 })[0]);
     scene.parts.burst(.dust, ahead, 1, 5, 0.8, 0.4);
     scene.juice.shake = @max(scene.juice.shake, shake);
-    scene.sounds.insert(.thud);
 }
 
 // a cut `far` px long from `ahead` of his feet, `aside` px down the picture
@@ -515,4 +531,5 @@ const breaths = [zombie_pack.levels]Breath{
 
 test {
     _ = @import("test_driven.zig");
+    _ = @import("test_driven_heard.zig");
 }

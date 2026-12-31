@@ -433,6 +433,8 @@ pierce: [max]u4 = undefined,
 struck: [max]Struck = undefined,
 /// a hill that stands in their way, set anew each tick
 mound: ?Mound = null,
+/// one has ended in it since
+met_mound: bool = false,
 
 /// a new shot from `at` (its middle in the air) going `dir` (`one` long); the oldest makes room
 pub fn spawn(
