@@ -117,6 +117,9 @@ fn places_gone(ticks: u32, gain: usize) u32 {
     };
 }
 
+/// the key still held by then goes on into the held one
+pub const heavy_windup = 10;
+
 /// where a swing ends, places round him, from his right on, clockwise; `back`: the one coming back
 fn end_of(dir: SheetStrip.Dir, back: bool) u32 {
     return switch (dir) {
@@ -133,6 +136,12 @@ pub fn place(dir: SheetStrip.Dir, back: bool, ticks: u32, gain: usize) u8 {
     const clockwise = (dir == .left) == back;
     const from = end_of(dir, back);
     return @intCast(if (clockwise) (from + gone) % places else (from + places - gone) % places);
+}
+
+/// it is where its turns begin
+pub fn turn_begins(ticks: u32, gain: usize) bool {
+    if (ticks == 0) return true;
+    return places_gone(ticks, gain) / places != places_gone(ticks - 1, gain) / places;
 }
 
 /// it may only be let go where a swing ends
@@ -220,8 +229,6 @@ const Moves = struct {
 
 fn table(comptime gain: usize) Moves {
     const first = swing(wind_ticks, gain, comes_back, 1);
-    // the key still held as its wind up ends goes on into the held one
-    const heavy_windup = 10;
     const slam_ticks = slam_begins(gain) + ticks_of(.heavy) + ticks_of(.take);
     return .{
         .light1 = first,
@@ -409,8 +416,7 @@ fn last_of(move: Strips.Move, tube: Tube.Move, ticks: u32) Pose {
 
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: stand-ins, until his own are picked (zombie-sounds)
-pub const sounds: Sounds = .{ .swing = .swing, .hit = .thud };
+pub const sounds: Sounds = .{ .swing = .old_screen_swing1_1, .hit = .old_screen_hit1_1 };
 pub const hit_sprays = Spray.none;
 
 /// the strips run alike at every level and to every side (test)

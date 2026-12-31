@@ -34,6 +34,7 @@ target: ?u8 = null,
 called: bool = false,
 dig: Dig = .{},
 lifts: Lifts = .{},
+din: ArmDin = .{},
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -47,6 +48,7 @@ const Knocks = @import("Knocks.zig");
 const Lifts = @import("Lifts.zig");
 pub const Bones = @import("Arm/Bones.zig");
 pub const Dig = @import("Arm/Dig.zig");
+const ArmDin = @import("Arm/Din.zig");
 const Player = @import("../../Player.zig");
 const Scene = @import("../Scene.zig");
 const Mobs = @import("../../entity/Mobs.zig");
@@ -94,8 +96,11 @@ pub fn step(self: *Arm, context: Context, _: ?[4]i32) void {
     if (news.ended) |move| self.ended(context, move);
     if (news.runs) |span| for (span.from..span.until) |tick| {
         self.acts(context, span.move, @intCast(tick));
+        ArmDin.moves(scene, span.move, @intCast(tick));
     };
     self.goes(context);
+    const wrist = self.bones.joints.wrist();
+    self.din.step(scene, if (self.bones.how == .crawls) narrow(.{ wrist[0], wrist[1] }) else null);
     self.tells(scene);
 }
 
@@ -136,16 +141,10 @@ fn acts(self: *Arm, context: Context, move: combat.Move, tick: u32) void {
     const scene = context.scene;
     const player = scene.player;
     switch (fight_form_zombie_arm.act_of(move) orelse return) {
-        .reaches => {
-            if (tick == 0) scene.sounds.insert(.swing);
-            self.reaches(context, tick, false);
-        },
+        .reaches => self.reaches(context, tick, false),
         .takes => {
-            if (tick == 0) {
-                scene.sounds.insert(.swing);
-                // it leaves the big one it hung on
-                if (player.zombie.arm.where != .in_hand) self.into_hand(player);
-            }
+            // it leaves the big one it hung on
+            if (tick == 0 and player.zombie.arm.where != .in_hand) self.into_hand(player);
             self.reaches(context, tick, true);
             const small = if (self.on) |i| can_lift(scene, i) else false;
             const reached = tick + 1 == fight_form_zombie_arm.reach_ticks;
@@ -182,6 +181,7 @@ fn into_hand(self: *Arm, player: *Player) void {
 // nobody has it: it falls, lies a moment, comes home
 fn falls_off(self: *Arm, context: Context) void {
     const own = &context.scene.player.zombie.arm;
+    ArmDin.lets_go(context.scene);
     self.drops();
     own.where = .away;
     self.called = false;
@@ -217,9 +217,12 @@ fn reaches(self: *Arm, context: Context, tick: u32, wants_small: bool) void {
     const damage = fight_form_zombie_arm.moves.light1.damage + gain;
     const reach: i32 = @intFromFloat(loose_arm.long(gain + 1) + loose_arm.hand_long[gain] + 8);
     const box = swept(player, reach);
-    if (tick == fight_form_zombie_arm.meets_at) self.strikes_things(scene, box, damage, .light);
+    if (tick == fight_form_zombie_arm.meets_at) {
+        if (strikes_things(scene, box, damage, .light)) self.din.grips(scene);
+    }
     const i = nearest(scene, box, wants_small) orelse return;
-    if (!fight_hit.hit_mob(scene, i, .light, damage, 1, player.feet_middle(), .thud)) return;
+    if (!fight_hit.hit_mob(scene, i, .light, damage, 1, player.feet_middle(), null)) return;
+    self.din.grips(scene);
     self.claps(scene, i, 0.8);
     if (!scene.mobs.alive(i)) return;
     self.on = @intCast(i);
@@ -268,19 +271,14 @@ fn nearest(scene: Scene, box: [4]i32, wants_small: bool) ?usize {
     return best;
 }
 
-// pots, bushes, rocks and the dummy
-fn strikes_things(
-    _: *const Arm,
-    scene: Scene,
-    box: [4]i32,
-    damage: u16,
-    weight: combat.Weight,
-) void {
+// pots, bushes, rocks and the dummy; true: the dummy was there
+fn strikes_things(scene: Scene, box: [4]i32, damage: u16, weight: combat.Weight) bool {
     fight_hit.hit_objects(scene, box, weight);
     const dummy = Dummy.body(game_overworld.built.dummy);
-    if (!fixed.overlaps(box, dummy)) return;
+    if (!fixed.overlaps(box, dummy)) return false;
     const left = fixed.middle(dummy)[0] < scene.player.feet_middle()[0];
     fight_hit.hit_dummy(scene, if (left) -1 else 1, damage, weight);
+    return true;
 }
 
 // five fingers thrown open on him
@@ -308,7 +306,7 @@ fn bumps(self: *Arm, context: Context, move: combat.Move) void {
     };
     const from = player.feet_middle();
     const box = driven.box_of(fixed.px(from), player.dir, fight_form_zombie_arm.bump_reach);
-    self.strikes_things(scene, box, damage, .light);
+    var is_met = strikes_things(scene, box, damage, .light);
     var set: Mobs.Set = .empty;
     var each = scene.mobs.meet(box, .body, &set);
     while (each.next()) |_| {}
@@ -317,7 +315,8 @@ fn bumps(self: *Arm, context: Context, move: combat.Move) void {
     var all = set.iterator(.{});
     while (all.next()) |i| {
         if (!scene.mobs.alive(i) or scene.mobs.aloft(i)) continue;
-        if (!fight_hit.hit_mob(scene, i, .light, damage, 2, from, .thud)) continue;
+        if (!fight_hit.hit_mob(scene, i, .light, damage, 2, from, null)) continue;
+        is_met = true;
         self.claps(scene, i, 1);
         const has_him = self.on != null and self.on.? == i;
         if (has_him) reels(scene, i, fight_form_zombie_arm.reels_for);
@@ -325,6 +324,7 @@ fn bumps(self: *Arm, context: Context, move: combat.Move) void {
         const out = player.dir.way() * @as(@Vector(2, i32), @splat(fixed.one));
         context.knocks.hurl(scene, i, out, fixed.sub(1.4), Knocks.slam_harm(damage));
     }
+    if (is_met) self.din.rams(scene);
     if (self.on == null or own.where != .on_foe) return;
     if (self.climbed >= fight_form_zombie_arm.climbs_most[gain]) return;
     self.climbed += 1;
@@ -364,6 +364,7 @@ fn hangs_on(self: *Arm, context: Context) void {
         const eased = share * share * (3 - 2 * share);
         const to: f32 = @floatFromInt(self.climbed);
         self.hang = self.climb_from + (to - self.climb_from) * eased;
+        if (self.climb_tick == ArmDin.climbs_at) ArmDin.climbs(scene, self.climbed);
         if (self.climb_tick == climb_ticks) self.spark = 0;
     }
     self.slows(scene, i);
@@ -420,6 +421,7 @@ fn comes_home(self: *Arm, scene: Scene) void {
         player.zombie.arm.comes_home();
         self.bones.turns(.in_hand);
         self.called = false;
+        ArmDin.is_back(scene);
         scene.parts.burst(.clod, fixed.from_floats(narrow(goal)), 1, 3, 0.8, 0.8);
         return;
     }
@@ -532,6 +534,7 @@ fn trails(self: *Arm, context: Context) void {
     if (self.drags <= settles_in) return;
     const went = [2]f64{ to[0] - at[0], to[1] - at[1] };
     if (@abs(went[0]) + @abs(went[1]) > 0.2) {
+        self.din.drags();
         self.dig.ruts(self.drags, narrow(.{ at[0], at[1] + 1 }), went, level);
         const each = 8;
         if (self.drags % each == 0) scene.parts.burst(.clod, scene.mobs.feet(i), 1, 2, 0.8, 0.8);
@@ -558,16 +561,25 @@ fn runs_down(self: *Arm, context: Context, dragged: usize) void {
             .speed = 1.6,
             .up = 8,
             .damage = fight_form_zombie_arm.swept_harm,
+            .heard = true,
         });
     }
 }
 
-const Throw = struct { way: [2]f64, speed: f32, up: f32, damage: u16 };
+const Throw = struct {
+    way: [2]f64,
+    speed: f32,
+    up: f32,
+    damage: u16,
+    /// false: what throws him is louder
+    heard: bool = false,
+};
 
 fn throws(self: *Arm, context: Context, i: usize, how: Throw) void {
     const scene = context.scene;
     const from = scene.player.feet_middle();
-    if (!fight_hit.hit_mob(scene, i, .light, how.damage, 3, from, .thud)) return;
+    if (!fight_hit.hit_mob(scene, i, .light, how.damage, 3, from, null)) return;
+    if (how.heard) self.din.flings(scene);
     self.claps(scene, i, 0.8);
     if (!scene.mobs.alive(i) or !foe.light(scene.mobs, i)) return;
     const out = fixed.unit_or(fixed.from_floats(narrow(how.way)), .{ fixed.one, 0 });
@@ -632,11 +644,10 @@ fn brought_down(self: *Arm, scene: Scene, i: usize, harm: u16, size: f32) void {
     const at = scene.mobs.feet(i);
     self.lifted = 0;
     self.turned = 0;
-    _ = fight_hit.hit_mob(scene, i, .heavy, harm, 4, scene.player.feet_middle(), .thud);
+    _ = fight_hit.hit_mob(scene, i, .heavy, harm, 4, scene.player.feet_middle(), null);
     scene.parts.burst(.dust, at, 1, @intFromFloat(@round(6 * size)), 1.2 * size, 0.3);
     scene.parts.burst(.clod, at, 1, @intFromFloat(@round(5 * size)), size, 1);
     scene.juice.shake = @max(scene.juice.shake, @as(u8, @intFromFloat(@round(3 * size))));
-    scene.sounds.insert(.thud);
 }
 
 // once round him, what is in its hand is what it hits with
@@ -669,7 +680,10 @@ fn slings(self: *Arm, context: Context, tick: u32) void {
     }
     if (tick != sling.ends) return;
     player.dir = back_of(own.swung_from);
-    if (self.on) |i| self.brought_down(scene, i, sling.harm, 1.2);
+    if (self.on) |i| {
+        self.din.flings(scene);
+        self.brought_down(scene, i, sling.harm, 1.2);
+    }
     self.drops();
 }
 
@@ -701,6 +715,7 @@ fn sweeps(self: *Arm, context: Context, angle: f64) void {
             .speed = 2.4,
             .up = 13,
             .damage = sling.harm,
+            .heard = true,
         });
         scene.juice.shake = @max(scene.juice.shake, 3);
     }
@@ -757,10 +772,9 @@ fn hurls(self: *Arm, context: Context, tick: u32) void {
     self.dig.put(.palmbig, narrow(.{ at[0], at[1] + 2 }), .{ .level = 3, .dir = behind });
     self.dig.put(.hurled, narrow(at), .{ .level = 3, .dir = behind, .up = 6 });
     scene.juice.shake = @max(scene.juice.shake, 6);
-    scene.sounds.insert(.thud);
     const size: i32 = 2 * hurl.beside;
     const spot = fixed.from_floats(narrow(at));
-    self.strikes_things(scene, fixed.box_about(spot, .{ 30, 20 }), hurl.harm, .heavy);
+    _ = strikes_things(scene, fixed.box_about(spot, .{ 30, 20 }), hurl.harm, .heavy);
     const about: About = .{ .at = at, .far = hurl.beside };
     fight_hit.hit_objects_where(scene, .heavy, about, About.meets);
     for (0..scene.mobs.n) |i| {
@@ -869,13 +883,13 @@ fn comes_down(self: *Arm, context: Context, is_last: bool) void {
     scene.parts.burst(.clod, ground, 1, 5 + 3 * @as(usize, gain), 1.4, 1.4);
     scene.parts.burst(.dust, ground, 1, 8, 1.4, 0.4);
     scene.juice.shake = @max(scene.juice.shake, 4 + @as(u8, gain));
-    scene.sounds.insert(.thud);
+    ArmDin.smashes(scene, is_last);
 
     const damage = fight_form_zombie_arm.smash_damage(gain, self.climbed);
-    self.strikes_things(scene, fixed.box_about(ground, .{ 26, 18 }), damage, .heavy);
+    _ = strikes_things(scene, fixed.box_about(ground, .{ 26, 18 }), damage, .heavy);
     const about: About = .{ .at = at, .far = fight_form_zombie_arm.beside[gain] };
     fight_hit.hit_objects_where(scene, .heavy, about, About.meets);
-    if (hits) _ = fight_hit.hit_mob(scene, self.target.?, .heavy, damage, 4, from, .thud);
+    if (hits) _ = fight_hit.hit_mob(scene, self.target.?, .heavy, damage, 4, from, null);
     if (gain > 0) for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or scene.mobs.aloft(i)) continue;
         if (self.on) |had| if (had == i) continue;
@@ -920,4 +934,5 @@ pub fn turn_of(self: *const Arm, i: usize) ?f32 {
 test {
     _ = Bones;
     _ = @import("test_arm.zig");
+    _ = @import("test_arm_heard.zig");
 }

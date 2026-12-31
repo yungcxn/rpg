@@ -538,7 +538,8 @@ SCREEN (in main 2026-12-27, called telly in code; the numbers are the session's 
 - left out: the ruts it tears as it is dragged (clods only); the big foe the cable winds round.
 - frame time, optimized, 12-26 beside another gate: cpu median 0.050, p99 0.11, its picture at most
   0.12 ms (shovel 0.030, 0.07; sword 0.042, 0.11).
-- stand-ins: all sounds; no tree node (level telly <1..3>).
+- its sounds: recipe/form/zombie/telly.zig, played by weapon/Telly/Din.zig; no tree node (level
+  telly <1..3>).
 - films: live/telly.sh <level> <light|round|heavy|held|walk|lurch> <side>, live/films.sh builds and
   films several.
 ARM (in main 2026-12-29; the weapon is arm in code, its files loose_arm: limb is the alien's; the
@@ -568,7 +569,8 @@ numbers are the session's own)
   has him (a crab rolled away); the further he went from it the faster it comes; other weapon in
   hand: it is in his hand at once; who snags on a post for 6 ticks falls out of the hand.
 - frame time, optimized, 12-29: cpu p50 0.041, p99 0.149 ms (screen 0.046, 0.149).
-- stand-ins: all sounds; no tree node (level arm <1..3>). films: live/arm.sh.
+- its sounds: recipe/form/zombie/arm.zig, played by weapon/Arm/Din.zig; no tree node (level arm
+  <1..3>). films: live/arm.sh.
 IRONS (in main 2026-12-29; the numbers are the session's own)
 - where things are: fight/form/zombie/irons.zig (moves, harm by heat), player/ZombieIrons.zig (which
   side they lie on), player/form/zombie/irons.zig (his picture, wrist and ankle),
@@ -584,7 +586,8 @@ IRONS (in main 2026-12-29; the numbers are the session's own)
   strikes once; a wall or a tree stops a thrown iron, one he turns with goes on over it and rings;
   nobody stands in the lying iron; what it strikes and breaks (pot, bush) does not stop it; wood and
   water do not tear; a blow he takes blinks him, not them.
-- stand-ins: all sounds; no tree node (level irons <1..3>).
+- its sounds: recipe/form/zombie/irons.zig, played by weapon/Irons/Din.zig; no tree node (level
+  irons <1..3>).
 - frame time, optimized, 12-29: cpu p50 0.051, p99 0.158 ms.
 - films: live/irons.sh <level> <light|haul|heavy|hot|whirl|walk|dash> <side> (PX=450 PY=720 is open
   grass; NOMOB=1 alone; G tiles to the foe), live/irons_sheet.py lays them out.

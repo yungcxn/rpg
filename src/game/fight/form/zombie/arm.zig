@@ -147,6 +147,7 @@ pub fn smash_of(ticks: u32, gain: usize) ?Smash {
     return null;
 }
 pub const smash_lands = lands_in;
+pub const first_lands = haul_ticks + lands_in;
 /// the first is down: he lifts it once more
 pub const first_ends = haul_ticks + down_ticks;
 
@@ -411,8 +412,7 @@ fn last_of(own: Pose) Pose {
 
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: stand-ins, until his own are picked (zombie-sounds)
-pub const sounds: Sounds = .{ .swing = .swing, .hit = .thud };
+pub const sounds: Sounds = .{ .swing = .own_arm_reach_1, .hit = .own_arm_grip_1 };
 pub const hit_sprays = Spray.none;
 
 /// the strips run alike at every level and to every side (test)

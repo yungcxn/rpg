@@ -36,6 +36,7 @@ next_mark: u8 = 0,
 /// ticks the glass is white: it was struck, or one came home
 flash: u8 = 0,
 lifts: Lifts = .{},
+din: TellyDin = .{},
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -49,6 +50,7 @@ const Knocks = @import("Knocks.zig");
 const Lifts = @import("Lifts.zig");
 pub const Cord = @import("Telly/Cord.zig");
 pub const Runner = @import("Telly/Runner.zig");
+const TellyDin = @import("Telly/Din.zig");
 const Player = @import("../../Player.zig");
 const Scene = @import("../Scene.zig");
 const Dummy = @import("../../entity/Dummy.zig");
@@ -122,7 +124,7 @@ pub const Face = struct {
         return &Tables.frames[strip.first + Tables.frame_at(strip, self.age)];
     }
 
-    fn step(self: *Face, context: Context) void {
+    fn step(self: *Face, context: Context, din: *TellyDin) void {
         if (self.age == gone) return;
         if (self.waits > 0) {
             self.waits -= 1;
@@ -140,11 +142,13 @@ pub const Face = struct {
         const y: f32 = @floatFromInt(way[1]);
         self.at[0] += (x * goes - y * aside) * along;
         self.at[1] += (y * goes + x * aside) * along;
+        // it may strike on its first tick: it speaks before
+        if (self.nth == 0 and self.age == 0) TellyDin.jumps_out(context.scene);
         self.age += 1;
-        if (self.age <= strikes_for) self.strikes(context);
+        if (self.age <= strikes_for) self.strikes(context, din);
     }
 
-    fn strikes(self: *Face, context: Context) void {
+    fn strikes(self: *Face, context: Context, din: *TellyDin) void {
         const scene = context.scene;
         const mobs = scene.mobs;
         const from = fixed.from_floats(self.at);
@@ -159,7 +163,8 @@ pub const Face = struct {
             if (past or @abs(feet[1] - self.at[1]) > 10) continue;
             self.met.set(i);
             const harm = fight_form_zombie_telly.face_damage(self.level - 1);
-            if (!fight_hit.hit_mob(scene, i, .light, harm, 1, from, .thud)) continue;
+            if (!fight_hit.hit_mob(scene, i, .light, harm, 1, from, null)) continue;
+            din.hits(scene, 1);
             scene.parts.burst(.shard, mobs.middle(i), 4, 3, 1.2, 1);
             if (!mobs.alive(i) or !foe.light(mobs, i)) continue;
             const out = self.dir.way() * @as(@Vector(2, i32), @splat(fixed.one));
@@ -185,7 +190,7 @@ pub fn step(self: *Telly, context: Context, _: ?[4]i32) void {
     self.flash -|= 1;
     for (&self.faces) |*face| {
         const before = face.met;
-        face.step(context);
+        face.step(context, &self.din);
         self.snows_on(face.met.differenceWith(before));
     }
     for (&self.runners) |*one| self.runs(context, one);
@@ -202,8 +207,11 @@ pub fn step(self: *Telly, context: Context, _: ?[4]i32) void {
     if (news.ended) |move| if (move == fight_form_zombie_telly.opens) self.shuts();
     if (news.runs) |span| for (span.from..span.until) |tick| {
         self.acts(context, span.move, @intCast(tick));
+        TellyDin.moves(scene, span.move, @intCast(tick));
     };
+    TellyDin.step(scene);
     if (player.mode != .attack and (player.mode != .idle or player.mode_ticks > stows_by)) {
+        if (player.zombie.left != .carried) TellyDin.comes_down(scene);
         player.zombie.left = .carried;
     }
     const before = self.was;
@@ -396,9 +404,7 @@ fn acts(self: *Telly, context: Context, move: combat.Move, tick: u32) void {
             own.cable = @min(fight_form_zombie_telly.cable_most, own.cable +| 1);
             self.lets_out(scene, false);
         },
-        .whirls => if (tick % (fight_form_zombie_telly.hits_every / 2) == 0) {
-            scene.sounds.insert(.swing);
-        },
+        .whirls => {},
         .slows => {
             const back = fight_form_zombie_telly.ends_back(
                 own.swung_back,
@@ -424,7 +430,6 @@ fn lets_out(self: *Telly, scene: Scene, back: bool) void {
     scene.player.zombie.left = if (back) .back else .there;
     self.rests = @splat(0);
     self.dummy_rests = 0;
-    scene.sounds.insert(.swing);
 }
 
 // things where it is
@@ -450,6 +455,7 @@ fn sweeps(self: *Telly, context: Context, from: [2]f32, to: [2]f32) void {
         if (passes(from, to, dummy, half + 8)) {
             self.dummy_rests = fight_form_zombie_telly.hits_every;
             fight_hit.hit_dummy(scene, if (dummy[0] < to[0]) -1 else 1, damage, .light);
+            self.din.hits(scene, cable);
         }
     }
     for (0..mobs.n) |i| {
@@ -461,7 +467,8 @@ fn sweeps(self: *Telly, context: Context, from: [2]f32, to: [2]f32) void {
         self.rests[i] = fight_form_zombie_telly.hits_every;
         const poise = if (by_set) fight_form_zombie_telly.swing_poise(cable) else 1;
         const harm = if (by_set) damage else damage / 2;
-        if (!fight_hit.hit_mob(scene, i, .light, harm, poise, feet, .thud)) continue;
+        if (!fight_hit.hit_mob(scene, i, .light, harm, poise, feet, null)) continue;
+        self.din.hits(scene, if (by_set) cable else 1);
         self.snows[i] = @max(self.snows[i], if (by_set) 24 + 8 * @as(u8, cable) else 14);
         if (!by_set) {
             scene.parts.burst(.shard, mobs.middle(i), 6, 2, 1, 1);
@@ -532,7 +539,6 @@ fn slams(self: *Telly, context: Context) void {
     self.marks_it(scene, .crater, gain + 1, .{ at[0], at[1] + 1 });
     self.flash = 10;
     scene.juice.shake = @max(scene.juice.shake, 6 + @as(u8, gain));
-    scene.sounds.insert(.thud);
     scene.parts.burst(.shard, spot, 6, 7 + 2 * @as(usize, gain), 1.6, 1.4);
     scene.parts.burst(.dust, spot, 2, 10, 1.4, 0.4);
     const reach = @as(f32, @floatFromInt(fight_form_zombie_telly.wide[gain])) / 2 + 9;
@@ -553,7 +559,7 @@ fn slams(self: *Telly, context: Context) void {
         const wide = @as(f32, @floatFromInt(mobs.row(i).base[2])) / 2;
         if (!passes(at, at, fixed.to_float(mobs.feet(i)), reach + wide)) continue;
         self.snows[i] = 60;
-        _ = fight_hit.hit_mob(scene, i, .heavy, damage, 4, player.feet_middle(), .thud);
+        _ = fight_hit.hit_mob(scene, i, .heavy, damage, 4, player.feet_middle(), null);
     }
     for (self.faces[0 .. @as(usize, gain) + 1], 0..) |*face, nth| face.* = .{
         .nth = @intCast(nth),
@@ -577,7 +583,6 @@ fn opens(self: *Telly, context: Context, tick: u32) void {
         const spot = fixed.from_floats(self.foot(player));
         scene.parts.burst(.dust, spot, 1, 6 + 2 * @as(usize, gain), 1.2, 0.3);
         scene.juice.shake = @max(scene.juice.shake, 3 + @as(u8, gain));
-        scene.sounds.insert(.thud);
         self.flash = 4;
         self.makes_room(context);
     }
@@ -585,6 +590,7 @@ fn opens(self: *Telly, context: Context, tick: u32) void {
     if (stage != self.stage) {
         self.from = self.look;
         self.stage = stage;
+        TellyDin.comes_out(scene, stage);
         if (stage > 0) {
             self.flash = 2;
             scene.juice.shake = @max(scene.juice.shake, 1 + @as(u8, stage));
@@ -661,6 +667,7 @@ fn claws(self: *Telly, context: Context, tick: u32, stage: u2) void {
     const hand = look.near orelse return;
     const spot = on_ground(at.at, at.low, hand, degrees, player.dir == .left);
     self.marks_it(scene, .scrape1, gain + 1, spot);
+    TellyDin.claws(scene, @trunc(rounds));
     scene.parts.burst(.clod, fixed.from_floats(spot), 1, 3, 0.8, 0.8);
     scene.juice.shake = @max(scene.juice.shake, 1);
 }
@@ -708,6 +715,7 @@ fn takes_hold(self: *Telly, scene: Scene, look: guest.Look, stage: u2) void {
             if (at[0] < -4 or at[0] > reach or @abs(at[2]) > 14) continue;
             if (!foe.takes(scene, i)) continue;
             slot.* = .{ .mob = @intCast(i) };
+            TellyDin.takes(scene);
             scene.juice.shake = @max(scene.juice.shake, 2);
             self.flash = 2;
             break;
@@ -735,7 +743,6 @@ fn frees(self: *Telly, scene: Scene) void {
     const at = self.glass(player);
     self.flash = 6;
     scene.juice.shake = @max(scene.juice.shake, 4 + @as(u8, gain));
-    scene.sounds.insert(.thud);
     const from = [2]f32{ at.at[0], at.at[1] + at.low };
     scene.parts.burst(.shard, fixed.from_floats(from), at.low, 8, 1.4, 1.2);
     const Comes = struct { who: @FieldType(Runner, "who"), waits: u8 = 0, lane: f32 = 0 };
@@ -781,16 +788,20 @@ fn runs(self: *Telly, context: Context, one: *Runner) void {
         .none => {},
         .comes => self.flash = 6,
         .lands => {
-            scene.sounds.insert(.thud);
+            TellyDin.runs(scene, .treads, at, 0);
             scene.parts.burst(.dust, fixed.from_floats(at), 1, 5, 1, 0.3);
         },
+        .falls => TellyDin.runs(scene, .comes_apart, at, 0),
+        .fades => TellyDin.runs(scene, .goes_home, at, 0),
         .home => {
+            TellyDin.runs(scene, .is_in, at, 0);
             self.flash = 4;
             scene.juice.shake = @max(scene.juice.shake, 2);
         },
     }
     const stride = 18;
     if (one.phase != .runs or one.ticks % (stride / 2) != 0) return;
+    TellyDin.runs(scene, .treads, at, one.ticks / (stride / 2));
     const prints = [_]Fx.Move{ .print1, .print2, .print3 };
     const who = @backingInt(one.who);
     self.marks_it(scene, prints[who - 1], if (gain_of(scene.player) == 2) 3 else who, at);
@@ -831,4 +842,5 @@ test {
     _ = Cord;
     _ = Runner;
     _ = @import("test_telly.zig");
+    _ = @import("test_telly_heard.zig");
 }

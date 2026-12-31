@@ -11,6 +11,7 @@ const Knocks = @import("../Knocks.zig");
 const Lifts = @import("../Lifts.zig");
 const foe = @import("../foe.zig");
 const Staff = @import("../Staff.zig");
+const TellyDin = @import("Din.zig");
 const fight_hit = @import("../../fight/hit.zig");
 const world_grid = @import("../../../world/grid.zig");
 const zombie_runner = @import("../../../art/form/zombie/runner.zig");
@@ -182,7 +183,8 @@ pub fn pace(self: *const Runner) f64 {
     };
 }
 
-pub const News = enum { none, comes, lands, home };
+/// it is out, on the ground, comes apart, is only noise, is in the glass again
+pub const News = enum { none, comes, lands, falls, fades, home };
 
 pub fn step(self: *Runner, context: Context, lifts: *Lifts) News {
     if (!self.live()) return .none;
@@ -219,6 +221,7 @@ pub fn step(self: *Runner, context: Context, lifts: *Lifts) News {
             if (!there and (self.returns or !blocked)) return .none;
             const turns: Phase = if (self.turns and !blocked) .turns else .falls;
             self.turn_to(if (self.returns) .in else turns);
+            if (self.phase == .falls) return .falls;
         },
         .hangs => self.beats(context),
         .through => {
@@ -232,7 +235,9 @@ pub fn step(self: *Runner, context: Context, lifts: *Lifts) News {
             const share = @as(f32, @floatFromInt(self.ticks)) / falls_ticks;
             self.goes(speed * (1 - 0.75 * share));
             self.strikes(context, lifts);
-            if (self.ticks >= falls_ticks) self.turn_to(.home);
+            if (self.ticks < falls_ticks) return .none;
+            self.turn_to(.home);
+            return .fades;
         },
         .turns => {
             const share = @as(f32, @floatFromInt(self.ticks)) / turns_ticks;
@@ -331,7 +336,8 @@ fn strikes(self: *Runner, context: Context, lifts: *Lifts) void {
 
 fn throws(self: *const Runner, context: Context, lifts: *Lifts, i: usize, harm: u16) void {
     const scene = context.scene;
-    if (!fight_hit.hit_mob(scene, i, .heavy, harm, 4, fixed.from_floats(self.at()), .thud)) return;
+    if (!fight_hit.hit_mob(scene, i, .heavy, harm, 4, fixed.from_floats(self.at()), null)) return;
+    TellyDin.runs(scene, .strikes, self.at(), self.met.count());
     scene.parts.burst(.shard, scene.mobs.middle(i), 4, 4, 1.4, 1.2);
     if (!scene.mobs.alive(i) or !foe.light(scene.mobs, i)) return;
     const way = self.dir.way() * @as(@Vector(2, i32), @splat(if (self.returns) -1 else 1));
@@ -352,7 +358,8 @@ fn beats(self: *Runner, context: Context) void {
     const beat = self.ticks == 12 or self.ticks == 22 or self.ticks == 32;
     if (beat and scene.mobs.alive(i)) {
         const from = fixed.from_floats(self.at());
-        _ = fight_hit.hit_mob(scene, i, .light, self.harm / 3, 2, from, .thud);
+        const went_in = fight_hit.hit_mob(scene, i, .light, self.harm / 3, 2, from, null);
+        if (went_in) TellyDin.runs(scene, .strikes, self.at(), self.ticks / 10);
         scene.parts.burst(.shard, scene.mobs.middle(i), 6, 3, 1.2, 1);
         scene.juice.shake = @max(scene.juice.shake, 3);
     }

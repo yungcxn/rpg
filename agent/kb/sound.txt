@@ -291,6 +291,8 @@ machine/Line.zig and LayerSpec.zig, a set a file in recipe/form/cyborg; the page
   comes (the sword's haul, 12-31); it waits till the key is up (Driven/Din.zig hauls).
 - a film's pace is not the game's (12-31): the zombie's step came each 34 ticks on the page, 24 in
   game, and his creak ran into the next one: sounds that repeat are held against the game's strip.
+- a sound that belongs to a thing starts by the thing, not by his move (12-31): the slam's hit stop
+  held his move's ticks 10 long, the face struck before it spoke (Telly.zig Face.step).
 - one gain a weapon where a picked set stands over its neighbours (12-27): captain, ship and himself
   0.46, cutlass 0.52, the arms' own 0.65; the shares inside a set are never touched.
 - why, measured over 13 weapons (r9/judge.py): 7 % of the energy over 2 khz where what they replaced

@@ -140,6 +140,24 @@ test "every sound has samples, all short but thunder and what is named here" {
             .grave_shovel_hill_great_1_b, .grave_shovel_hill_great_2_b => true,
             .grave_shovel_hill_great_3_b, .grave_shovel_sink_1_b, .grave_shovel_sink_2_b => true,
             .grave_shovel_sink_3_b => true,
+            // stations go by as long as it is swung; who is let out calls on
+            .old_screen_whirl_hold, .old_screen_slam_great_3, .old_screen_slam_great_3_b => true,
+            // it is dragged, its fingers walk home; after a great blow it sets its joints again
+            .own_arm_drag_hold_1, .own_arm_drag_hold_2, .own_arm_drag_hold_3 => true,
+            .own_arm_smash_great_1, .own_arm_smash_great_2, .own_arm_smash_great_3 => true,
+            .own_arm_smash_great_1_b, .own_arm_smash_great_2_b, .own_arm_smash_great_3_b => true,
+            .own_arm_hurl_great_1, .own_arm_hurl_great_2, .own_arm_hurl_great_3 => true,
+            .own_arm_hurl_great_1_b, .own_arm_hurl_great_2_b, .own_arm_hurl_great_3_b => true,
+            .own_arm_crawl_hold_1, .own_arm_crawl_hold_2, .own_arm_crawl_hold_3 => true,
+            // the warder walks behind him, doors fall shut down the corridor
+            .wall_irons_hit3_3, .wall_irons_run_hold_1, .wall_irons_run_hold_2 => true,
+            .wall_irons_run_hold_3, .wall_irons_slam_great_1, .wall_irons_slam_great_2 => true,
+            .wall_irons_slam_great_3, .wall_irons_slam_great_1_b => true,
+            .wall_irons_slam_great_2_b, .wall_irons_slam_great_3_b => true,
+            .wall_irons_whirl_hold_1, .wall_irons_whirl_hold_2 => true,
+            .wall_irons_whirl_hold_3, .wall_irons_land_great_1, .wall_irons_land_great_2 => true,
+            .wall_irons_land_great_3, .wall_irons_land_great_1_b => true,
+            .wall_irons_land_great_2_b, .wall_irons_land_great_3_b => true,
             // the bank goes on sliding after he lies under it
             .zombie_slam_great_3, .zombie_slam_great_3_b => true,
             // heard as long as he drags the night
@@ -440,6 +458,27 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             // single clods strike late in the slide, as picked (2026-12-31)
             .zombie_slam_great_2_b => 2,
             .zombie_slam_great_3_b => 1,
+            // a word tears its cone, a key is still sending: as picked (2026-12-31)
+            .old_screen_go_great_3_b => 9,
+            .old_screen_out3_1 => 7,
+            .old_screen_out3_1_b, .old_screen_ran_1_b => 4,
+            .old_screen_picture_1_b, .old_screen_out3_3, .old_screen_out3_3_b => 3,
+            .old_screen_claw_1_b, .old_screen_go_great_3, .old_screen_apart_3_b => 3,
+            .old_screen_whirl_hold, .old_screen_out2_1, .old_screen_out2_1_b => 2,
+            .old_screen_go_great_2_b, .old_screen_step_1_b, .old_screen_in_3 => 2,
+            .old_screen_hit1_3, .old_screen_hit2_3, .old_screen_hit2_3_b => 1,
+            .old_screen_slow_3, .old_screen_slam_great_3, .old_screen_slam_great_3_b => 1,
+            .old_screen_picture_1, .old_screen_out1_3, .old_screen_out3_2_b => 1,
+            .old_screen_claw_1, .old_screen_claw_3, .old_screen_claw_3_b => 1,
+            .old_screen_take_1_b, .old_screen_go_great_1, .old_screen_go_great_1_b => 1,
+            .old_screen_step_1, .old_screen_step_3, .old_screen_step_2_b => 1,
+            .old_screen_step_3_b, .old_screen_ran_1, .old_screen_ran_3 => 1,
+            .old_screen_ran_2_b, .old_screen_apart_1_b => 1,
+            // joints crack one by one, as picked (2026-12-31)
+            .own_arm_reach_2, .own_arm_ram_2_b, .own_arm_ram_3_b => 1,
+            .own_arm_climb1_3_b, .own_arm_let_3, .own_arm_sling_3_b => 1,
+            .own_arm_flung_2, .own_arm_lift_1_b, .own_arm_hurl_great_1 => 1,
+            .own_arm_hurl_great_2, .own_arm_hurl_great_2_b => 1,
             // his throat slaps shut, picked by ear (2026-12-25)
             .wolf_howl_growls1_3,
             .wolf_howl_growls2_2,

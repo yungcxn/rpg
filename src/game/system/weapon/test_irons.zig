@@ -114,7 +114,8 @@ test "irons: nothing hangs on him with another weapon, back in hand they lie bes
     try t.expect(@abs(ahead_of(&game)) < 55);
 }
 
-fn walled(game: *Game) void {
+/// a wall two tiles before him
+pub fn walled(game: *Game) void {
     const game_overworld = @import("../../overworld.zig");
     const at = fixed.px(game.player.feet_middle());
     const way = game.player.dir.way();

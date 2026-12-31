@@ -636,10 +636,13 @@ const worded = .{
     @import("recipe/form/pirate/hedge.zig"),
     @import("recipe/form/pirate/himself.zig"),
     @import("recipe/form/pirate/sea_hole.zig"),
+    @import("recipe/form/zombie/arm.zig"),
     @import("recipe/form/zombie/door.zig"),
     @import("recipe/form/zombie/himself.zig"),
+    @import("recipe/form/zombie/irons.zig"),
     @import("recipe/form/zombie/shovel.zig"),
     @import("recipe/form/zombie/sword.zig"),
+    @import("recipe/form/zombie/telly.zig"),
 };
 
 /// every sound: the kept ones, then each arm's and each flesh mob's own, the worded ones last
@@ -760,10 +763,13 @@ test {
     _ = @import("recipe/form/pirate/himself.zig");
     _ = @import("recipe/form/pirate/sea_hole.zig");
     _ = @import("recipe/form/pirate/ship.zig");
+    _ = @import("recipe/form/zombie/arm.zig");
     _ = @import("recipe/form/zombie/door.zig");
     _ = @import("recipe/form/zombie/himself.zig");
+    _ = @import("recipe/form/zombie/irons.zig");
     _ = @import("recipe/form/zombie/shovel.zig");
     _ = @import("recipe/form/zombie/sword.zig");
+    _ = @import("recipe/form/zombie/telly.zig");
 }
 
 test "every recipe file's tests are compiled" {

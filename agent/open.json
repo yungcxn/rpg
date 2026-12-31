@@ -1597,11 +1597,30 @@
           ]
         },
         {
+          "id": "zombie-sounds-page-3",
+          "title": "zombie: page: sounds of screen, arm and irons, three ideas each",
+          "state": "done",
+          "notes": [
+            "a letter each: 1 screen, 2 arm, 3 irons; my picks 1 a, 2 c, 3 a; measured, not heard",
+            "rebuild: scratch/zombie/sound filmx.py, weapons.sh screen arm irons, pagex.py"
+          ]
+        },
+        {
+          "id": "zombie-screen-arm-irons-sounds-game",
+          "title": "zombie: the screen's dead stations, the arm's joints, the prison of the irons in game",
+          "state": "done",
+          "notes": [
+            "voices scratch/zombie/sound/voice/screen_a, arm_a, irons_a; lib/tube, limb, gaol.zig",
+            "as sword and shovel went: recipe, Din.zig, test_*_heard.zig, bit for bit",
+            "no loud word before a held heavy's wind up ends; the arm's crawl home is long in game"
+          ]
+        },
+        {
           "id": "zombie-weapon-sounds",
           "title": "zombie: sounds of his other seven weapons, two or three a page, a b c, then in game",
           "state": "idea",
           "notes": [
-            "left: screen, arm, irons, gallows, candelabra, plough, box; stand-ins play until then",
+            "left: gallows, candelabra, plough, box; first ideas scratch/zombie/sound/last_four.txt",
             "no layer shared between ideas; what he took and refused: kb/sound.txt the refused nine",
             "his matter first; machine base and lessons: kb/sound.txt"
           ]

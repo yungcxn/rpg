@@ -27,6 +27,7 @@ hand: [3]f64 = .{ 0, 0, 0 },
 feet: [2]f64 = .{ 0, 0 },
 went: f64 = 0,
 lifts: Lifts = .{},
+din: IronsDin = .{},
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -40,6 +41,7 @@ const Knocks = @import("Knocks.zig");
 const Lifts = @import("Lifts.zig");
 pub const Hung = @import("Irons/Hung.zig");
 pub const Furrow = @import("Irons/Furrow.zig");
+const IronsDin = @import("Irons/Din.zig");
 const Player = @import("../../Player.zig");
 const Scene = @import("../Scene.zig");
 const Mobs = @import("../../entity/Mobs.zig");
@@ -101,6 +103,7 @@ pub fn reset(self: *Irons, context: Context) void {
     fresh.put(&self.beat);
     fresh.put(&self.furrow);
     fresh.put(&self.lifts);
+    self.din = .{};
     for (&self.marks) |*mark| mark.* = .{};
     context.scene.player.zombie.irons = .{};
 }
@@ -120,11 +123,12 @@ pub fn step(self: *Irons, context: Context, _: ?[4]i32) void {
     }
     const him = self.sees(player);
     self.hangs(player, &him);
-    if (news.ended) |move| self.ended(player, move);
+    if (news.ended) |move| self.ended(scene, move);
     if (news.runs) |span| for (span.from..span.until) |tick| {
         self.acts(scene, &him, span.move, @intCast(tick));
     };
     self.goes(context, &him);
+    IronsDin.step(scene);
     self.tells(player);
 }
 
@@ -174,11 +178,14 @@ fn hangs(self: *Irons, player: *const Player, him: *const Hung.Him) void {
 }
 
 // cut short by a dash or a blow taken: what he turned with falls where it is
-fn ended(self: *Irons, player: *const Player, move: combat.Move) void {
+fn ended(self: *Irons, scene: Scene, move: combat.Move) void {
+    const player = scene.player;
     if (move != fight_form_zombie_irons.whirls) return;
     const lets_fly = player.mode == .attack and player.move == fight_form_zombie_irons.lets_fly;
     self.hung.lets_go();
-    if (!lets_fly) self.hung.load.flies = false;
+    if (lets_fly) return;
+    self.hung.load.flies = false;
+    IronsDin.calms(scene);
 }
 
 fn acts(
@@ -219,7 +226,6 @@ fn acts(
             if (tick == lies_at) {
                 kicks(scene, 10);
                 scene.juice.shake = @max(scene.juice.shake, 3);
-                scene.sounds.insert(.thud);
             }
         },
         .slams => if (tick == own.slams_at) self.throws(scene, him, .slam),
@@ -249,7 +255,7 @@ fn forgets(self: *Irons) void {
 fn throws(self: *Irons, scene: Scene, him: *const Hung.Him, what: Hung.Throw) void {
     self.forgets();
     self.hung.throw(him, what);
-    scene.sounds.insert(.swing);
+    self.din.leaves(scene, what, self.heat());
     if (self.hung.load.at[2] < 2) self.crumbs(scene, 2);
 }
 
@@ -263,7 +269,6 @@ fn hauls(self: *Irons, scene: Scene) void {
     self.heats(1);
     self.forgets();
     self.crumbs(scene, 5);
-    scene.sounds.insert(.thud);
 }
 
 // round he goes with it: whom it passes is struck once a half round
@@ -290,7 +295,6 @@ fn whirls(self: *Irons, scene: Scene, him: *const Hung.Him, tick: u32) void {
     self.forgets();
     self.passed = met;
     kicks(scene, 4);
-    scene.sounds.insert(.swing);
 }
 
 fn seen(load: *const Hung.Load) @Vector(2, i32) {
@@ -305,7 +309,7 @@ fn goes(self: *Irons, context: Context, him: *const Hung.Him) void {
     self.stops_at_walls(scene, him, &before);
     if (news.lands) |hard| {
         if (load.flies) self.comes_down(context) else if (hard > 2) {
-            scene.sounds.insert(.thud);
+            self.din.drops(scene);
         }
         load.flies = false;
     }
@@ -337,7 +341,7 @@ fn stops_at_walls(
     const strikes_it = load.flies or self.does(scene.player) != null;
     if (strikes_it and fight_hit.gives_way(scene, stands_on(load.at))) return;
     // turned with it goes on over what stands there, it only rings
-    if (load.drives != null) return rings(scene, load);
+    if (load.drives != null) return self.rings(scene);
     const slides = [_][3]f64{
         .{ load.at[0], before.at[1], load.at[2] },
         .{ before.at[0], load.at[1], load.at[2] },
@@ -357,12 +361,13 @@ fn stops_at_walls(
         load.path = null;
         self.hung.fits(him);
         const loud = 2;
-        return if (hard > loud) rings(scene, load);
+        return if (hard > loud) self.rings(scene);
     }
 }
 
-fn rings(scene: Scene, load: *const Hung.Load) void {
-    scene.sounds.insert(.thud);
+fn rings(self: *Irons, scene: Scene) void {
+    const load = &self.hung.load;
+    self.din.drops(scene);
     scene.parts.burst(.spark, seen(load), @floatCast(load.at[2] + 4), 6, 1.4, 1);
     scene.juice.shake = @max(scene.juice.shake, 2);
 }
@@ -420,7 +425,9 @@ fn meets(self: *Irons, context: Context, him: *const Hung.Him) void {
     const doing = self.does(scene.player) orelse return;
     const wide = Hung.Load.wide[load.level - 1];
     const iron = [2]f64{ load.at[0], load.seen_y() };
+    const had = self.met_dummy;
     self.meets_things(scene, doing, wide, 12);
+    if (self.met_dummy and !had) self.din.hits(scene, self.heat());
     if (load.drives != null) {
         const swept: Swept = .{ .from = him.feet, .to = iron, .wide = wide };
         fight_hit.hit_objects_where(scene, doing.weight, swept, Swept.meets);
@@ -496,7 +503,8 @@ fn strikes(self: *Irons, context: Context, i: usize, doing: Doing) void {
         .{ .blow2a, .blow2b }, .{ .blow3a, .blow3b },
     };
     const hard = @min(5.5, load.speed());
-    if (fight_hit.hit_mob(scene, i, doing.weight, doing.damage, doing.poise, from, .thud)) {
+    if (fight_hit.hit_mob(scene, i, doing.weight, doing.damage, doing.poise, from, null)) {
+        self.din.hits(scene, self.heat());
         const flip = load.way[0] < 0;
         const up = 8 + @min(8, load.at[2]);
         self.put(stars[self.heat()][scene.tick % 2], between, up, flip);
@@ -565,7 +573,7 @@ fn comes_down(self: *Irons, context: Context) void {
     self.shards(scene, spot, 5, 8 + 3 * @as(usize, was));
     scene.parts.burst(.dust, at, 1, 8 + 2 * @as(usize, load.level), 1.4, 0.4);
     scene.juice.shake = @max(scene.juice.shake, 2 + 2 * @as(u8, load.level) + was);
-    scene.sounds.insert(.thud);
+    IronsDin.comes_down(scene, slams);
 
     const hot: f64 = @floatFromInt(was);
     const past: f64 = if (slams) own.slam_reach + own.slam_more * hot else own.fly_reach;
@@ -597,7 +605,7 @@ fn throws_off(self: *Irons, context: Context, spot: [2]f64, reach: f64, doing: D
         if (@abs(its[1] - spot[1]) > comes_deep) continue;
         self.met.set(i);
         const from = scene.player.feet_middle();
-        if (!fight_hit.hit_mob(scene, i, .heavy, doing.damage, doing.poise, from, .thud)) continue;
+        if (!fight_hit.hit_mob(scene, i, .heavy, doing.damage, doing.poise, from, null)) continue;
         if (!mobs.alive(i)) continue;
         const out = fixed.unit_or(mobs.feet(i) - at, .{ fixed.one, 0 });
         context.knocks.hurl(scene, i, out, fixed.sub(1.8), Knocks.slam_harm(doing.damage));
@@ -706,4 +714,5 @@ test {
     _ = Hung;
     _ = Furrow;
     _ = @import("test_irons.zig");
+    _ = @import("test_irons_heard.zig");
 }
