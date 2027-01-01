@@ -141,7 +141,7 @@ fn further_out(builder: *Builder) void {
     builder.mob(.suit, 440, 817);
     builder.mob(.demon, 880, 600);
     builder.mob(.berserker, 640, 153);
-    builder.mob(.butcher, 270, 219);
+    builder.mob(.butcher, 259, 217);
     builder.mob(.lumberjack, 570, 425);
     builder.mob(.sackman, 426, 385);
     builder.mob(.headless, 470, 416);

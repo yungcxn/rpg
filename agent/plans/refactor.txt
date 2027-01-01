@@ -35,7 +35,9 @@ the rules of the whole job
 - main is green and playable after every step: the job can rest between two parts.
 - the picture, the sound and the feel stay as they are, goldens byte for byte, unless he answered
   otherwise in the talk.
-- no other job takes the code seat while C to F run: a rebuild beneath a feature loses fixes.
+- no feature is built while C to F run: a rebuild beneath it loses fixes. Sessions and agents of
+  this job work side by side, each in its own worktree (part 0).
+- small commits by the session, never thousands of lines at once (part 0, commits).
 - size on 2026-12-28 (kb of zig, tests apart): engine 780, game 10900 with view 2000, system 2500,
   art 2700, audio 1400, fight 570, overworld 310; test files 1860; tool 560, agent/tool 2500. An
   agent reads about 400 kb and still has room to think: about 27 for the game once, before engine
@@ -43,7 +45,95 @@ the rules of the whole job
   agents to the user before a round starts, and run them in waves, so that a wrong brief costs one
   wave.
 
-A. AGENT/ FIRST (no code seat; the docs every agent of this job reads become short and true)
+the order, and what runs side by side (the user 2027-01-01: "through this we must have the refactor
+job quicker done"). One session alone takes the subjobs top to bottom; with more sessions open each
+takes a lane in a worktree of its own:
+1. refactor-worktrees, alone: the last work done the old way.
+2. two lanes: docs (A whole) | scan (B's questions, then C1 to C4). C1 times on a quiet machine: it
+   holds the gate's lock, so no build or gate runs beside it.
+3. refactor-talk, one session asks. It needs mechanics-map and every scan.
+4. one lane on src: refactor-shape, refactor-rules, refactor-weapon-face, ground-attack-table.
+   Beside it only tooling-bugs and the measuring of E1. refactor-rules touches every file: all other
+   branches are on main before it starts and begin anew after it.
+5. three lanes: fix (D4, tests) | tools (E; tooling-one-way after refactor-fix-shared) | previews
+   (F).
+6. G, then H, one session.
+
+0. WORKTREES AND COMMITS BY THE SESSION (refactor-worktrees; was preview-worktrees)
+
+the user 2027-01-01: "not with the passed code tree, but with worktrees", "i want to allow commits
+by you", "you may commit smaller changes and not full thousands of lines at once. reasonably sized
+commits", "you push branches too, youre allowed to, so dont use xgit anymore". It replaces "i
+commit" of 2026-12-28 and holds for every job from the end of this subjob on; until then the old
+rule.
+
+worktrees, instead of the code seat
+- a worktree and a branch for each session that writes, named by its job or lane, in one folder git
+  ignores. The main checkout is nobody's desk: it holds main, green and playable, and what all
+  share.
+- what all share lies in the main checkout only, and every tool finds it from any folder (git
+  rev-parse --git-common-dir), a test starts one from agent/ and one from a worktree: claims, locks
+  (the gate's too: two gates at once on one machine make flakes), handoffs, pages, scratch,
+  reference, and the worklog (open.json, debt.json), which a branch never changes, so it never
+  collides: who brings a branch in commits it on main with it. kb, taste and plans change in the
+  branch, like code. This mends the cause of agent/agent as well (A1).
+- pending.jsonl is one a worktree: its steps go into the body of that branch's commits.
+- handoffs: one folder for all, each names its worktree, branch and last commit. "resume <name>"
+  goes on in that worktree; session.zig -- list shows name, worktree, job, commits not yet on main.
+- claims: the seat goes. A job has one session. Held by a claim stays only what git cannot merge:
+  the shared png sheets, a sheet at a time.
+- goldens are never merged by hand: made anew after catching up, the diff looked at.
+- agents that write get a worktree and a short local branch each; the session reads it commit by
+  commit and takes it into its own branch. Agents never push and never touch main.
+- a build cache each (main's is 12 gb, 199 gb are free on 2027-01-01): measure one worktree's whole
+  size and a cold build, then set how many may stand at once. The cache goes with the worktree.
+- the board and list show a worktree's last change and its distance from main. Brought in: removed.
+  Stale: flagged. With work not on main: never removed by itself.
+
+commits
+- the message is 5 to 7 words, as before; the hook adds the closed steps as the body. The org's
+  co-author trailer stands under it.
+- one commit is one thing a reader takes in at a go: as soon as a part stands and the gate is green
+  (gate.zig, only what changed), not at the end of the day. Aim: under 400 changed lines by hand. A
+  move, a rename, goldens or pngs made by a tool may be larger, in a commit of their own.
+- only the files of that change are added by name, never all of the tree.
+- a branch is pushed after each commit or few. It catches up with main by rebase, so history stays a
+  line; then only its own branch is pushed with --force-with-lease, never main.
+- onto main as a subjob ends, a day at most: catch up, gate --gpu --full green (160 s on
+  2027-01-01), fast forward main, push main. The small commits stay as they are. No merge request.
+  One session brings in at a time (a lock); main moved meanwhile: catch up and gate again.
+- a branch done stays on GitHub: deleting there is locked for sessions (git push --delete). So a
+  lane uses its branch again for the next subjob, and the user gets one line to delete the last
+  ones.
+
+what has to follow
+- rules.txt (how work runs, parallel sessions, every task 7, chat's save point line), README hooks,
+  next.txt, kb/design/dev.txt (worktrees ruled out there), kb/design/code.txt (save point),
+  CLAUDE.md if it says otherwise. xgit is named nowhere any more.
+- hook.zig: tree_command_in() refuses stash, checkout, reset and the like because of the one tree:
+  in a worktree of its own a session may; git words in a heredoc or string (a commit message) count
+  as a command today. The edit check and context by worktree. settings.json: what a session needs
+  allowed.
+- .githooks: post-commit takes a picture every 20th commit and clears caches, both too often with
+  small commits: as main moves. They run in a worktree and through a rebase without losing a step.
+- work.zig, board/git.zig, debt.zig, gate.zig and its stamps, ctl, page: each run once from a
+  worktree.
+
+the old rule's open work is migrated here (the user 2027-01-01). By then weapons, alien and zombie
+are done; what is looked for is all the rest:
+- main not committed, handoffs waiting (dragon, fighter), claims, scratch/seat.txt, jobs begun,
+  pages waiting, and the notes in open.json and plans that say code seat, a copy to merge or a
+  commit.
+- copies of the repo in scratch with unmerged work of a job still open: a branch and worktree from
+  the commit it began at, its changes committed there, caught up with main. Finished or refused ones
+  wait for A2. The copy itself stays until A2 has its yes.
+- each gets its handoff in the new form, its notes say the branch.
+
+done when: two sessions in two worktrees changed src at the same time, both committed, pushed and
+came onto main green, one of them resumed from a handoff; an agent's branch was taken in; no open
+work is left under the old rule.
+
+A. AGENT/ (lane docs; the docs every agent of this job reads become short and true)
 
 the user 2027-01-01: "agent/ grew extremely large. stale, unused, stuff must be removed in these
 subjobs, and too large stuff must be redid - you ask me via q&a what to do with those. and
@@ -53,9 +143,8 @@ A1 strays (refactor-agent-strays)
 - agent/agent holds only scratch/lock (two empty tracked files), scratch/session and
   scratch/handoff, made 12-23 to 12-27. Cause: store.zig, hold.zig and handoff.zig name
   agent/scratch/.. relative to the folder they are run in, so a tool started inside agent/ makes a
-  second tree. agent/scratch/ scratch is likely the same. Read what lies in both, move what counts
-  to its place, then out; the tools find the root of the repo by themselves, a test starts one from
-  agent/.
+  second tree; mended in part 0. agent/scratch/ scratch is likely the same. Read what lies in both,
+  move what counts to its place, then out.
 - seven core dumps of ./rpg in the root, 4 gb (12-25 to 01-01): crashes nobody looked at. Backtrace
   first (the binary of that day is gone for most), then out; panic text goes into the live log and a
   file (was rpg-abort-unread).
@@ -234,8 +323,9 @@ takes, the first is found by grep:
   // size: small, medium, large; and what must not change
 The word after FIXME is slow, shared, complex, data, stutter, stale or test. Only comments are
 written in the scan, so tests and goldens stay as they are: a full gate proves that.
-The session reads every tag cold, throws out what kb/perf.txt has dropped before, joins the double
-ones and counts them by word and area.
+An agent has its area in a worktree, its tags are one commit. The session reads every tag cold,
+throws out what kb/perf.txt has dropped before, joins the double ones and counts them by word and
+area.
 
 C5 the talk (refactor-talk): every complex tag goes to the user in rounds of Q and A, a mechanic at
 a time, as he sees it in play: keep, simplify or drop, the recommendation first, with what each
@@ -262,8 +352,9 @@ D4 the rest
 - order: shared first (refactor-fix-shared), because the slow parts then have one place to be fixed;
   then slow, data and stutter by area (refactor-fix-slow); the complex ones as answered; tests along
   the way.
-- each file has one owner at a time; the shared helpers are written by the session or by one agent
-  before the others start; the session reads every diff cold, runs the gate, edits shared files.
+- an area is a worktree, each file has one owner at a time; the shared helpers are on main before
+  the others start. A FIXME or one family of them is one commit, its tests with it; the session
+  reads each commit cold and brings an area in as it is done, never a whole wave at once.
 - the brief carries what the scan learned: kb/perf.txt levers, the glossary, the picked helper of
   each shared family, what is decided, and the sentence "the picture and the feel stay as they are":
   goldens stay byte for byte unless a tag says otherwise; no golden is blessed by an agent.
@@ -326,8 +417,6 @@ done before):
 - work.zig finish(): done on a step already done logs it twice: refuse.
 - gate.zig counts(): pngs in workfiles and history/ void a green stamp (.py is out since); no build
   step reads either: leave both out after a look at every step. Cost: 21 min green and no stamp.
-- layer.zig fix_names(): --fix renames in files another session holds (12-24, three of the
-  cyborg's): only files the session holds or nobody does, print the rest.
 - engine/dump.zig: restore or hot reload into a library with a changed enum panics (index 170, len
   37; 12-13 and 12-20, len 62): a field keeps undefined memory (0xaa)? Drop or default what is gone.
 - Control/frame.zig cmd_shot(): a shot into a missing folder writes nothing and answers no err.
@@ -337,7 +426,6 @@ done before):
   10 minutes.
 - page.zig: --check hangs when InvalidateCaches=1 stands in scratch/ff-profile/compatibility.ini
   (firefox restarts itself): drop that line first.
-- hook.zig tree_command_in(): git words in a heredoc or string count as a git command.
 - page/Picture.zig: a strip over 32767 px wide shows an empty pane: lay it in rows by itself or
   refuse (seen 12-31, 280 px cells, 277 frames).
 what older jobs left, each still open in the code of 2026-12-28 unless said:
@@ -364,13 +452,12 @@ what older jobs left, each still open in the code of 2026-12-28 unless said:
 - review pages: review.js has no scenes mode; px grade knows no house stamps, night or motion; no
   label field for panes a to d; page has no spec word for text grid sources and names a frame.
 
-F. PREVIEWS OUT OF THE GAME, WORKTREES (preview-*; was the job preview-tooling, the user 2026-12-28)
+F. PREVIEWS OUT OF THE GAME (preview-*; was the job preview-tooling, the user 2026-12-28)
 
 why
 - a picked clip is python and is written again in zig: the weapons' picked set took 125 to 128 kb
   of zig (no sound) after 84 to 113 kb of python for all three sets (measured 2026-12-28).
 - clips script their hits and foes, often one view only: rules and facings are guessed later.
-- the code seat: one session on code, the others wait; copy trees merged by script lost a fix.
 - the user often cannot play: pages stay the way to judge.
 - the user 2026-12-28: no hybrid where two worlds overlap or are split unclearly.
 
@@ -391,31 +478,13 @@ outside the game
   the shapes and the naming test.
 
 a weapon, step by step
-1. a worktree and branch for the job.
+1. a worktree and branch for the job (part 0).
 2. plan, shapes as stills from the game, the naming test.
 3. three sets as real code, rough rules (hit areas and damage), level 2.
 4. clips from scene scripts, critic, fixes, the user's pick.
 5. the two other sets deleted (they never reach main); the winner finished: levels 1 and 3,
    facings, sounds, tests.
-6. caught up with main, full gate green, the user's commit line brings it to main.
-7. the worktree removed.
-
-worktrees, instead of the code seat
-- sessions never commit (the user 2026-12-28: "i commit"). a branch gets no commits of its own:
-  catching up with main is stash, fast forward, pop, after each finished subjob, a day at most.
-- on the main tree the save point line stays xgit. on a worktree the session sends another line,
-  run by the user: it brings only that worktree's changes onto main, commits them once with the
-  pending steps as the body, pushes (as xgit does), and sets the branch to the new main. it
-  refuses when main has moved past the branch or holds changes it would sweep along.
-- each worktree grows a build cache of its own (scratch held 103 gb of them on 2027-01-01): a cap,
-  and it goes with the worktree.
-- pending.jsonl is git ignored, so one per worktree: the line must carry its steps over.
-- png sheets cannot be merged: a claim on just the shared sheets, or a file per asset.
-- goldens are never merged: regenerated after catching up, and looked at.
-- dead worktrees: the board shows each one's job, last change and distance from main. done and
-  brought in: removed. stale: flagged. with changes not in main: never removed by itself.
-- rules.txt parallel sessions and kb/design/dev.txt (worktrees ruled out there) are rewritten,
-  session.zig's claims and the hooks follow.
+6. onto main as part 0 says, the worktree removed.
 
 after the trial
 - one existing python set is rebuilt this way: zig size against python (break even about 1.5

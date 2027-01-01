@@ -849,7 +849,9 @@ design forms: the user's decisions on the forms (morphs)
   Thorn-ring, a blackthorn twig bent round, one blossom. Out of breath the hole whistles, once in
   15 s at most (the session's number), silent in between.
   Where (q and a, 2027-01-01): before the butcher's clearing in the north, he is behind it; the
-  clearing moves above its road, so that who comes meets the gate's face.
+  clearing moves above its road, so that who comes meets the gate's face. He lives at its far
+  west end (the user 2027-01-01, "Move him back"), the clearing dug 10 tiles into the wood for it:
+  the crows have closed up before he strikes.
   As built (the session's): every head turns first. They hold a man as the pirate's hedge does,
   1.2 s, push him 28 px or right out of the field, and do no harm. Who walks by a crow as the
   zombie makes it hop aside; the rider leaves as he strikes or lurches, and once he is 50 px on. A

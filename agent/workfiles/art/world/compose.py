@@ -263,8 +263,8 @@ for pts in (((208, 223), (208, 212), (222, 202), (224, 188)), ((388, 664), (388,
 # the wall of light on the way to the burnt clearing (src/game/overworld/things/burnt.zig): no crown hangs before its two posts
 k[644, 844] = K['lawn']; k[643:646, 849:851] = K['grass']
 # the butcher's clearing over the north road, shut by a field of crows that drives off who lives (src/game/overworld/things/shambles.zig): its wall is the clearing's south side, open
-# ground before it so that no crown hangs over the crows, a trodden way up to it. above it the wood stays two rows deep
-butchery = [(215, 265, 276), (216, 263, 279), (217, 263, 279), (218, 262, 279), (219, 262, 280), (220, 262, 280), (221, 263, 279), (222, 263, 279), (223, 263, 278), (224, 264, 276), (225, 264, 276), (226, 263, 277), (227, 262, 278), (228, 261, 278), (229, 262, 277)]
+# ground before it so that no crown hangs over the crows, a trodden way up to it. above it the wood stays two rows deep. it runs far to the west, where he lives: he sees 128 px and is to strike only once the crows have closed up
+butchery = [(215, 254, 276), (216, 253, 279), (217, 252, 279), (218, 252, 279), (219, 252, 280), (220, 252, 280), (221, 253, 279), (222, 253, 279), (223, 255, 278), (224, 258, 276), (225, 264, 276), (226, 263, 277), (227, 262, 278), (228, 261, 278), (229, 262, 277)]
 for y, x0, x1 in butchery: k[y, x0:x1] = K['grass']
 k[223:232, 269:271] = K['road']
 # high land that ends to the north: a closed wood below it, its crowns cut by the rim, no way behind (the user 2026-12-23)

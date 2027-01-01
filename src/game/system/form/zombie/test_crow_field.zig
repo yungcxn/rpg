@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const Kind = @import("../../../entity/mob.zig").Kind;
 const Form = @import("../../../fight/form.zig").Id;
 const shambles = @import("../../../overworld/things/shambles.zig");
 const world_grid = @import("../../../world/grid.zig");
@@ -230,4 +231,25 @@ test "a rider that is thrown off says so once" {
         try log.run(&game, .empty, 1);
     }
     try t.expectEqual(1, log.count("leaves"));
+}
+
+test "the butcher strikes at the zombie only once the crows closed up behind him" {
+    const butcher = std.mem.findScalar(Kind, &(Game.init()).mobs.kind, .butcher).?;
+    const west = test_util.press(.left);
+    const through = -70;
+    // each walk meets him elsewhere on his round
+    for (0..12) |walk| {
+        var game = Game.init();
+        for (0..walk * 139) |_| game.step(.empty);
+        game.player.form = .zombie;
+        moved(&game, .{ 0, 70 });
+        for (0..900) |_| {
+            game.vitals.form_time = 60_000;
+            game.step(if (down_of(&game) > through) north else west);
+            if (!is_shut(&game)) try t.expectEqual(.patrol, game.mobs.state[butcher]);
+            if (game.mobs.state[butcher] == .windup) break;
+        } else return error.NeverMet;
+        try t.expect(is_shut(&game));
+        try t.expect(game.crow_field.birds[CrowField.rider].act != .rides);
+    }
 }
