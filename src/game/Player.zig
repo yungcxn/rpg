@@ -33,7 +33,7 @@ const branch = @import("fight/branch.zig");
 const player_pace = @import("player/pace.zig");
 const CameraLag = @import("player/CameraLag.zig");
 const Blood = @import("player/Blood.zig");
-const Beast = @import("player/Beast.zig");
+const PlayerBeast = @import("player/Beast.zig");
 const fight_form_wolf = @import("fight/form/wolf.zig");
 const Alien = @import("player/Alien.zig");
 const player_form_pirate_under = @import("player/form/pirate/under.zig");
@@ -251,7 +251,7 @@ weapon: combat.Weapon = .hedgecutter,
 arms: Arms = .{},
 sets: weapon_set.Held = .{},
 hats: fight_form_pirate.Held = .{},
-beast: Beast = .{},
+beast: PlayerBeast = .{},
 alien: Alien = .{},
 zombie: Zombie = .{},
 dragon: Dragon = .{},
@@ -1052,6 +1052,9 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
         self.move_by(along(self.dir.way(), player_form_wolf.ahead(self)), solid);
     } else if (self.form == .zombie) {
         self.move_by(along(self.dir.way(), player_form_zombie.ahead(self)), solid);
+    } else if (self.form == .alien) {
+        const slides = player_form_alien.ahead(self) orelse 0;
+        self.move_by(along(self.dir.way(), slides), solid);
     } else if (self.form == .dragon) {
         self.move_by(along(self.dir.way(), player_form_dragon.ahead(self)), solid);
     }

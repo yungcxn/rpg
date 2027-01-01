@@ -393,6 +393,7 @@ fn draw_frame(
     lights: []const layout.Light,
     remaps: layout.Remaps,
     veil: layout.Veil,
+    gloom: layout.Gloom,
     viewport: [4]f32,
     art: c.VkExtent2D,
     clear: [4]f32,
@@ -443,6 +444,8 @@ fn draw_frame(
     resources.lights.write_at(frame_index, remaps_at, std.mem.asBytes(&remaps));
     const veil_at = @offsetOf(layout.Lights, "veil");
     resources.lights.write_at(frame_index, veil_at, std.mem.asBytes(&veil));
+    const gloom_at = @offsetOf(layout.Lights, "gloom");
+    resources.lights.write_at(frame_index, gloom_at, std.mem.asBytes(&gloom));
     push.light_count = light_slot[1];
 
     try self.command.record_command_buffer(
@@ -640,6 +643,7 @@ pub fn render(self: *@This(), drawn: draw.Frame) vk_result.Error!void {
         drawn.lights,
         layout.Remaps.of(drawn.warm, &self.tints, &self.mix, &self.stiff),
         drawn.veil,
+        drawn.gloom,
         fit_now.viewport,
         .{
             .width = @as(u32, @intFromFloat(fit_now.view[0])) + 1,

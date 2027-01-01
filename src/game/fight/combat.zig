@@ -58,6 +58,7 @@ pub const Weapon = enum(u8) {
     // the alien's, his body goes with each (fight/form/alien.zig)
     redarms,
     mantis,
+    lure,
     // the zombie's (fight/form/zombie.zig)
     driven,
     door,

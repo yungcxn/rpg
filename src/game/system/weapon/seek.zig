@@ -75,7 +75,7 @@ pub fn reach_of(player: *const Player, skilltree: *const Skilltree) ?Reach {
         .boulderhead, .wellchain, .fire, .claws, .night, .jaw, .tree, .bone, .howl, .ring => null,
         .talons, .vein, .bloodslash, .saber, .buster, .punch, .staff, .fangs, .iron, .wheel => null,
         .umbrella, .thrower, .pipe, .drill, .fork, .flag, .gun, .anchor, .cutlass => null,
-        .captain, .redarms, .mantis, .driven, .door, .shovel, .telly, .arm, .irons => null,
+        .captain, .redarms, .mantis, .lure, .driven, .door, .shovel, .telly, .arm, .irons => null,
         .gallows, .candelabra, .plough, .casket => null,
     };
 }
@@ -135,7 +135,7 @@ pub fn taken_by(
         .boulderhead, .wellchain, .fire, .claws, .night, .jaw, .tree, .bone, .howl, .ring => {},
         .talons, .vein, .bloodslash, .saber, .buster, .punch, .staff, .fangs, .iron, .wheel => {},
         .umbrella, .thrower, .pipe, .drill, .fork, .flag, .gun, .anchor, .cutlass => {},
-        .captain, .redarms, .mantis, .driven, .door, .shovel, .telly, .arm, .irons => {},
+        .captain, .redarms, .mantis, .lure, .driven, .door, .shovel, .telly, .arm, .irons => {},
         .gallows, .candelabra, .plough, .casket => {},
     }
     return taken;

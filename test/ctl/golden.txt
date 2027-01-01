@@ -1254,3 +1254,42 @@ step 60
 golden mantis_holes_night
 release
 step 60
+# the alien's Lure: three lamps in the land and whom they draw, the great one's jaws shut before
+# him and him seen through them, the last light round his great lamp by night
+fresh
+form alien
+clock 12
+level lure 3
+weapon lure
+tp 516 590
+tap right
+step 20
+spawn crab 520 590 0
+spawn grazer 520 588 1
+tap attack
+step 30
+tap attack
+step 30
+tap attack
+step 14
+golden lure_lamps
+step 60
+mob 0 down 1
+mob 1 down 1
+tap down
+step 20
+hold heavy
+step 110
+release heavy
+step 196
+golden lure_seen_through
+step 160
+clock 0
+tap right
+step 20
+hold heavy
+step 110
+release heavy
+step 110
+golden lure_last_light_night
+step 200

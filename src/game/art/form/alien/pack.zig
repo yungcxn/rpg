@@ -18,6 +18,12 @@ pub const Sheet = enum {
     mantis,
     /// the holes his blows leave, what his leap leaves, the cut out of hiding, chips and turf
     mantisfx,
+    /// the Lure: him with the sockets of his lamps, those hang at marks
+    lure,
+    /// his lamps, the eyes they are in flight, their bursts, the one great lamp, fires
+    lurefx,
+    /// what comes up under the light, whom it has by marks, the torn ground it leaves
+    lurebeast,
 
     /// the px of a picture's cell the feet stand on
     pub fn feet(_: Sheet) [2]i32 {
@@ -26,7 +32,10 @@ pub const Sheet = enum {
 
     /// drawn on the lawn, whose green shows in it
     pub fn on_ground(sheet: Sheet) bool {
-        return sheet == .armsfx or sheet == .mantisfx;
+        return switch (sheet) {
+            .armsfx, .mantisfx, .lurefx, .lurebeast => true,
+            .arms, .mantis, .lure => false,
+        };
     }
 
     pub fn on_bodies(_: Sheet) bool {

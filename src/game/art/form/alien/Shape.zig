@@ -45,6 +45,16 @@ pub fn put_at(shape: *Shape, x: f64, y: f64, color: palette.Color) void {
     shape.put(column, @intFromFloat(number.half_even(y)), color);
 }
 
+/// nothing is drawn at that px
+pub fn is_free(shape: *const Shape, x: i32, y: i32) bool {
+    const column = x + feet[0];
+    const row = y + feet[1];
+    if (column < 0 or column >= columns or row < 0 or row >= rows) return true;
+    const span = shape.spans[@intCast(row)];
+    return column < span.from or column > span.to or
+        shape.cells[@intCast(row)][@intCast(column)] == 0;
+}
+
 fn set(shape: *Shape, column: u8, row: u8, own: u8) void {
     const span = &shape.spans[row];
     if (span.from > span.to) shape.cells[row] = @splat(0);

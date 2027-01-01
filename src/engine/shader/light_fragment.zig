@@ -53,6 +53,7 @@ const raised_flat = 2.0;
 const ramp_keep_at = 0.75;
 const ramp_down1_at = 0.45;
 const ramp_down2_at = 0.22;
+const deepest = 3;
 // on standing sprites the first shade step (a cloud, a tree shadow) keeps a color whose darker
 // neighbour has under this share of its luma: green dropped to navy, trees under a cloud went
 // navy; the ground keeps the full step, so green tufts on lime still read in the shade
@@ -314,6 +315,29 @@ fn veiled(index: u32, p: @Vector(2, f32)) u32 {
     return if (depth < veil.near_to or blends) veil.near else veil.far;
 }
 
+// how far down the field counts against across, px of the torn edge's cells and how far it tears,
+// ticks it drifts a px in, and how much further out the ring of one step ends
+const gloom_squash = 1.7;
+const gloom_cell: @Vector(2, f32) = .{ 6.7, 3.75 };
+const gloom_torn = 0.34;
+const gloom_drift = 6.0;
+const gloom_ring = 0.5;
+
+// `index`, by now `steps` down, under the gloom: nothing goes further down than the ramp does
+fn gloomed(index: u32, steps: i32, p: @Vector(2, f32)) u32 {
+    const gloom = &lights.buffer.gloom;
+    if (gloom.steps == 0) return index;
+    const dx = (p[0] - gloom.x) / gloom.reach;
+    const dy = (p[1] - gloom.y) * gloom_squash / gloom.reach;
+    const drift = @as(f32, @floatFromInt(push.pc.time)) / gloom_drift;
+    const torn = noise((p[0] + drift) / gloom_cell[0], p[1] / gloom_cell[1]) - 0.5;
+    const far = @sqrt(dx * dx + dy * dy) + torn * gloom_torn;
+    if (far < 1) return index;
+    const down: f32 = if (far < 1 + gloom_ring) 1 else @floatFromInt(gloom.steps);
+    const left: f32 = @floatFromInt(deepest + steps);
+    return ramp(index, -@as(i32, @intFromFloat(@min(down, left))));
+}
+
 // -1.5..1.5 in quarters by art pixel parity, so band edges stipple on the ground
 fn bayer2(p: @Vector(2, f32)) f32 {
     const x = @mod(@floor(p[0]), 2.0);
@@ -325,7 +349,7 @@ fn ramp_steps(level: f32) i32 {
     if (level >= ramp_keep_at) return 0;
     if (level >= ramp_down1_at) return -1;
     if (level >= ramp_down2_at) return -2;
-    return -3;
+    return -deepest;
 }
 
 fn shaded(index: u32, steps: i32, ground: bool) u32 {
@@ -390,6 +414,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
                 out = if (steps < 0) ramp(index, steps + 1) else brighter(index);
             }
             if (light.warm * warm_max > bayer4_at(p)) out = lights.warm_of(out);
+            if (gbuf.get("emissive", bits) == 0) out = gloomed(out, steps, p);
             out = veiled(fogged(out, steps, p), p);
         }
     }

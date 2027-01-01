@@ -56,6 +56,7 @@ pub const Frame = struct {
     fog: f32 = 0,
     gust: f32 = 1,
     veil: layout.Veil = .{},
+    gloom: layout.Gloom = .{},
     // how high the sea stands (layout.Floor)
     tide: f32 = 0,
 };

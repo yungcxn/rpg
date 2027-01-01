@@ -74,6 +74,7 @@ const menus = @import("system/menus.zig");
 const spun = @import("system/weapon/spun.zig");
 const Drill = @import("system/weapon/Drill.zig");
 const system_weapon = @import("system/weapon.zig");
+const Blinds = @import("entity/Blinds.zig");
 const Hedgecutter = @import("system/weapon/Hedgecutter.zig");
 const system_form = @import("system/form.zig");
 const system_form_cyborg = @import("system/form/cyborg.zig");
@@ -774,7 +775,7 @@ fn step_mobs(self: *Game) void {
         closed,
         &flag.crew.men,
         &flag.hoods,
-        if (self.player.form == .alien) &runs.mantis.blinds else &runs.night.blinds,
+        self.blinds(),
         &runs.ring.bitten,
     );
     system_weapon.after_mobs(scene, runs);
@@ -782,6 +783,15 @@ fn step_mobs(self: *Game) void {
     lap.end(.mobs);
     system_world_cloud.step(self.make_scene());
     lap.end(.particles);
+}
+
+// whose weapon blinds the foes or draws their eyes
+fn blinds(self: *const Game) *const Blinds {
+    if (self.player.form != .alien) return &self.runs.night.blinds;
+    return switch (self.player.alien.held.set) {
+        .arms, .mantis => &self.runs.mantis.blinds,
+        .lure => &self.runs.lure.blinds,
+    };
 }
 
 // returns the crowns the air lifted this tick

@@ -89,6 +89,7 @@ const Ground = @import("form/pirate/Ground.zig");
 const view_form_pirate_anchor = @import("form/pirate/anchor.zig");
 const view_form_pirate_cutlass = @import("form/pirate/cutlass.zig");
 const view_form_alien = @import("form/alien.zig");
+const seen_through = @import("form/alien/seen_through.zig");
 const view_form_pirate_captain = @import("form/pirate/captain.zig");
 const view_form_wolf = @import("form/wolf.zig");
 const view_form_wolf_night = @import("form/wolf/night.zig");
@@ -135,7 +136,7 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     view_mob_lumberjack.max_sprites + view_mob_lumberjack.max_trees + spray.max_sprites +
     view_mob_gargoyle.max_sprites +
     moving.max_sprites + place_air.max_sprites + view_form_wolf_change.max_sprites +
-    view_form_wolf_ring.max_sprites + view_form_alien.max_sprites +
+    view_form_wolf_ring.max_sprites + view_form_alien.max_sprites + seen_through.max_sprites +
     view_form_zombie.max_sprites + view_form_dragon.max_sprites;
 const most_ground = 192 + moving.max_ground + place_air.max_ground +
     view_mob_loose.max_sprites + entity_mob.max +
@@ -283,6 +284,7 @@ pub fn sprites(
         cam,
         view,
     );
+    n += seen_through.add(out[0..room], n, game, look, cam);
     n += view_world_cloud.draw(out[n..room], &game.clouds, &game.player, cam, view);
 
     const pour = sky.of(.rain) + sky.of(.storm) * rain.storm_pour;
@@ -312,7 +314,7 @@ fn tint_over(game: *const Game, i: usize) palette.Tint {
 
 fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (0..game.mobs.n) |i| {
-        if (game.mobs.drowned(i)) continue;
+        if (game.mobs.drowned(i) or game.runs.lure.swallowed(i)) continue;
         const over = tint_over(game, i);
         const sag = view_fight_status.limp_dy(&game.mobs, &game.statuses, game.tick, i);
         if (game.mobs.row(i).beam != null) {
@@ -794,6 +796,7 @@ pub fn frame(
         .fog = sky.of(.fog),
         .gust = sky.gusts(),
         .veil = game.juice.focus.veil(game.tick),
+        .gloom = game.runs.lure.gloom.shown(),
         .tide = Wet.level(&game.counters),
     };
 }

@@ -711,6 +711,14 @@ design forms: the user's decisions on the forms (morphs)
   land's own stands on and no way opens; a big foe on the hook is not hauled, the rope pulls him to
   it and the horns hit it there, it is never thrown; the gunslinger's ball turns in the air by
   itself at its longest way where no stone is.
+  More of his rules (the user 2027-01-01, q and a): the Lure's lamps out in the land gather beside
+  the led one at levels 2 and 3; a big foe with Lift slides and still strikes; the Colony's beads
+  come only from mobs he fells himself, not from what a burn, a fall or another mob finishes, and
+  his line outlives his death.
+  The Lure as built (2027-01-01, the session's calls): what covers him goes dark inside his outline
+  in two tones, as in the picked preview; over a living foe only line and eyes, its face and blow
+  stay readable. From level 2 on the land goes dark round the great lamp, a torn pool of light is
+  left; the engine's gloom (shader/layout.zig Gloom) does it for any weapon that wants it.
   The Lure alone is seen through whatever stands before him, always: his own gimmick, no other
   alien, form or the man (the user 2026-12-26, after the generic one for all was shown: "only ...
   on the lampfish-like alien as a special gimmick"). The look exactly as in the picked preview,

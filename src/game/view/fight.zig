@@ -58,6 +58,7 @@ const files = std.EnumArray(combat.Weapon, type).init(.{
     .captain = fight_plain,
     .redarms = fight_plain,
     .mantis = fight_plain,
+    .lure = fight_plain,
     .driven = fight_plain,
     .door = fight_plain,
     .shovel = fight_plain,

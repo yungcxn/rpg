@@ -14,6 +14,7 @@ const alien_limbs = @import("../../art/form/alien/limbs.zig");
 const alien_arms = @import("../../fight/form/alien/arms.zig");
 const form_pack = @import("form_pack");
 const player_form_alien_mantis = @import("alien/mantis.zig");
+const player_form_alien_lure = @import("alien/lure.zig");
 const stored = @import("../../art/base/stored.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const cell = @import("engine:sheet/cell.zig");
@@ -81,6 +82,7 @@ pub fn shown(player: *const Player) Shown {
     return switch (player.alien.held.set) {
         .arms => limbed(player),
         .mantis => player_form_alien_mantis.shown(player),
+        .lure => player_form_alien_lure.shown(player),
     };
 }
 
@@ -89,6 +91,8 @@ pub fn ahead(player: *const Player) ?i32 {
     switch (player.alien.held.set) {
         .arms => return null,
         .mantis => {},
+        // his gaits are drawn at the even pace
+        .lure => if (player.mode == .walk or player.mode == .run) return null,
     }
     const now = shown(player).frame();
     const go: f32 = @floatFromInt(@as(i32, now.go) * fixed.one);
@@ -171,7 +175,7 @@ fn dashed(player: *const Player) u32 {
 pub fn body_of(now: Shown) ?form_pack.Piece {
     for (Tables.pieces(now.frame())) |piece| {
         const own = switch (now.set) {
-            .arms => true,
+            .arms, .lure => true,
             .mantis => piece.layer == mantis_body,
         };
         if (own) return piece;
@@ -223,10 +227,32 @@ test "every gait of his at every level and side shows him, and goes on through i
     };
 }
 
+test "with every weapon of his he gets ahead as he walks and runs" {
+    const t = std.testing;
+    for (std.enums.values(fight_form_alien.Set)) |set| for (1..alien_pack.levels + 1) |worn| {
+        var player: Player = .{ .pos = .{ 0, 0 }, .prev_pos = .{ 0, 0 } };
+        player.form = .alien;
+        player.alien.held.set = set;
+        player.alien.held.levels.set(set, @intCast(worn));
+        player.gain = @intCast(worn - 1);
+        for ([_]Player.Mode{ .walk, .run }) |mode| {
+            player.mode = mode;
+            var gone: i32 = 0;
+            for (0..48) |tick| {
+                player.mode_ticks = @intCast(tick);
+                gone += ahead(&player) orelse row.walk;
+            }
+            try t.expect(gone > 24 * fixed.one);
+        }
+    };
+}
+
 test {
     _ = player_form_alien_mantis;
+    _ = player_form_alien_lure;
     _ = @import("../../art/form/alien/test_limb.zig");
     _ = @import("../../art/form/alien/test_rig.zig");
+    _ = @import("../../art/form/alien/lure/test_pen.zig");
     _ = @import("../../art/form/alien/Unseen.zig");
 }
 

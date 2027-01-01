@@ -30,9 +30,9 @@ const Fx = Mantis.Holes.Fx;
 const max_runs = 760;
 /// pieces of a picture over 80 px, before and behind him
 const max_pieces = 10;
-const max_things = 4 * Mantis.Holes.most + 8 + Mantis.Chips.most + 2 * Mantis.Pictures.most;
+const max_things = 4 * Mantis.Holes.most + 8 + Mantis.Chips.most + 2 * Mantis.Pictures.room;
 pub const max_sprites = max_runs + max_pieces + max_things;
-pub const max_ground = 2 * Mantis.Holes.most + 2 * Mantis.Pictures.most;
+pub const max_ground = 2 * Mantis.Holes.most + 2 * Mantis.Pictures.room;
 
 const key_under = -0.07;
 const key_body = 0.001;

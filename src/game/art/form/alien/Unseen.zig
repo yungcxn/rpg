@@ -6,15 +6,15 @@ const trig = @import("engine:trig.zig");
 const Rng = @import("engine:Rng.zig");
 const stored = @import("../../base/stored.zig");
 const form_pack = @import("form_pack");
-const mask = @import("mask.zig");
+const Mask = @import("Mask.zig");
 
 const Color = palette.Color;
 const Unseen = @This();
 
-const columns = mask.columns;
-const rows = mask.rows;
-const feet = mask.feet;
-const margin = mask.margin;
+const columns = Mask.columns;
+const rows = Mask.rows;
+const feet = Mask.feet;
+const margin = Mask.margin;
 const beside = [4][2]i32{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
 
 /// what of the picture lies in each px `drawn` has
@@ -29,7 +29,7 @@ box: [4]i32,
 // the rows of the three above that are this picture's, the last one past it
 clean: [2]i32,
 
-const bit = mask.bit;
+const bit = Mask.bit;
 
 /// how he stands
 pub const Now = struct {
@@ -79,7 +79,7 @@ fn wipe(self: *Unseen, y: usize) void {
 pub fn take(self: *Unseen, piece: form_pack.Piece) void {
     var px: stored.Px = undefined;
     px.read(@intCast(piece.body), piece.foot);
-    px.draw(Taker{ .unseen = self }, &mask.as_is, -feet[1], rows - feet[1]);
+    px.draw(Taker{ .unseen = self }, &Mask.as_is, -feet[1], rows - feet[1]);
 }
 const Taker = struct {
     unseen: *Unseen,
@@ -240,7 +240,7 @@ pub fn line(self: *const Unseen, now: *const Now, pen: anytype) void {
     const wide = now.still < thin_from;
     var lines: [rows]struct { light: u256, ink: u256, aside: i32 } = undefined;
     for (from..until + 1) |y| {
-        var left = mask.edge(&self.his, y);
+        var left = Mask.edge(&self.his, y);
         const own = &lines[y];
         own.* = .{ .light = left, .ink = 0, .aside = aside(now, across_of(y)) };
         while (left != 0) : (left &= left - 1) {

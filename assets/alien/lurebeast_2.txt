@@ -1,0 +1,473 @@
+body 0 862 524 29 15
+body 1 659 524 31 17
+body 2 242 501 37 22
+body 3 891 474 39 24
+body 4 81 474 41 26
+body 5 977 441 45 27
+body 6 609 441 47 29
+body 7 507 441 51 29
+body 8 226 441 53 31
+body 9 188 524 41 19
+body 10 758 401 46 35
+body 11 449 401 53 37
+body 12 71 557 33 7
+body 13 387 501 49 21
+body 14 804 401 46 35
+body 15 639 215 53 48
+body 16 924 543 40 7
+body 17 749 474 56 24
+body 18 711 401 47 35
+body 19 227 215 53 55
+body 20 629 543 47 9
+body 21 788 441 63 27
+body 22 850 401 46 35
+body 23 0 215 52 58
+body 24 257 543 54 11
+body 25 663 401 48 35
+body 26 345 148 53 60
+body 27 398 148 53 60
+body 28 938 401 26 35
+body 29 451 148 41 60
+body 30 720 148 37 60
+body 31 511 501 7 21
+body 32 831 148 38 59
+body 33 869 148 37 59
+body 34 757 148 37 60
+body 35 518 501 5 21
+body 36 492 148 38 60
+body 37 906 148 37 59
+body 38 794 148 37 60
+body 39 530 148 38 60
+body 40 568 148 38 60
+body 41 606 148 38 60
+body 42 644 148 38 60
+body 43 682 148 38 60
+body 44 943 148 37 59
+body 45 52 215 37 58
+body 46 129 215 37 57
+body 47 280 215 37 54
+body 48 476 215 37 50
+body 49 537 273 37 45
+body 50 336 501 51 21
+body 51 502 401 35 37
+body 52 838 543 43 8
+body 53 584 524 38 17
+body 54 0 474 31 27
+body 55 324 557 31 6
+body 56 676 543 24 9
+body 57 772 524 23 16
+body 58 435 557 20 3
+body 59 78 543 27 12
+body 60 379 557 22 4
+body 61 104 557 21 7
+body 62 493 557 18 3
+body 63 401 557 17 4
+body 64 526 557 14 3
+body 65 739 524 33 16
+body 66 268 524 37 19
+body 67 850 474 41 24
+body 68 36 474 45 26
+body 69 670 441 49 28
+body 70 314 441 51 30
+body 71 171 441 55 31
+body 72 964 401 57 33
+body 73 602 401 61 35
+body 74 57 524 45 19
+body 75 482 361 51 40
+body 76 574 273 61 42
+body 77 964 543 37 7
+body 78 136 501 54 23
+body 79 57 361 54 40
+body 80 166 215 61 55
+body 81 793 543 45 8
+body 82 851 441 63 27
+body 83 335 320 54 41
+body 84 195 148 62 63
+body 85 366 543 53 10
+body 86 365 441 71 29
+body 87 389 320 54 41
+body 88 874 80 62 67
+body 89 195 543 62 11
+body 90 111 361 54 40
+body 91 532 0 61 68
+body 92 593 0 61 68
+body 93 304 401 29 40
+body 94 379 80 45 68
+body 95 794 80 40 68
+body 96 669 474 7 25
+body 97 936 80 42 67
+body 98 41 148 40 67
+body 99 466 80 41 68
+body 100 676 474 5 25
+body 101 424 80 42 68
+body 102 978 80 41 67
+body 103 507 80 41 68
+body 104 548 80 41 68
+body 105 589 80 41 68
+body 106 630 80 41 68
+body 107 671 80 41 68
+body 108 712 80 41 68
+body 109 753 80 41 68
+body 110 0 148 41 67
+body 111 154 148 41 65
+body 112 304 148 41 62
+body 113 89 215 40 57
+body 114 364 215 40 51
+body 115 612 474 57 25
+body 116 635 273 38 42
+body 117 532 543 49 9
+body 118 146 524 42 19
+body 119 279 441 35 31
+body 120 36 557 35 7
+body 121 105 543 27 12
+body 122 407 524 26 18
+body 123 49 543 29 13
+body 124 355 557 24 4
+body 125 700 543 23 9
+body 126 455 557 19 3
+body 127 418 557 17 4
+body 128 511 557 15 3
+body 129 436 441 71 29
+body 130 269 401 35 40
+body 131 144 80 47 68
+body 132 472 543 60 9
+body 133 191 80 47 68
+body 134 950 0 48 68
+body 135 229 401 40 40
+body 136 705 0 49 68
+body 137 754 0 49 68
+body 138 0 80 48 68
+body 139 48 80 48 68
+body 140 96 80 48 68
+body 141 803 0 49 68
+body 142 852 0 49 68
+body 143 901 0 49 68
+body 144 238 80 47 68
+body 145 285 80 47 68
+body 146 332 80 47 68
+body 147 186 401 43 40
+body 148 654 0 51 68
+body 149 834 80 40 68
+body 150 305 524 51 18
+body 151 356 524 51 18
+body 152 433 524 51 17
+body 153 484 524 50 17
+body 154 534 524 50 17
+body 155 690 524 49 16
+body 156 963 524 49 14
+body 157 0 543 49 14
+body 158 581 543 48 9
+body 159 746 543 47 8
+body 160 235 557 45 6
+body 161 280 557 44 6
+body 162 279 501 57 21
+body 163 523 501 57 20
+body 164 580 501 57 19
+body 165 637 501 57 19
+body 166 694 501 57 19
+body 167 751 501 57 19
+body 168 808 501 57 19
+body 169 865 501 57 19
+body 170 922 501 57 19
+body 171 0 524 57 19
+body 172 125 557 55 6
+body 173 180 557 55 6
+body 174 622 524 37 17
+body 175 229 524 39 19
+body 176 436 501 43 21
+body 177 805 474 45 24
+body 178 558 441 51 29
+body 179 41 441 57 32
+body 180 537 401 65 35
+body 181 333 401 73 39
+body 182 190 501 52 22
+body 183 692 215 62 47
+body 184 404 215 72 50
+body 185 881 543 43 8
+body 186 914 441 63 27
+body 187 577 215 62 48
+body 188 81 148 73 66
+body 189 419 543 53 10
+body 190 98 441 73 31
+body 191 513 215 64 48
+body 192 413 0 72 75
+body 193 132 543 63 11
+body 194 896 401 42 35
+body 195 0 441 41 33
+body 196 754 215 62 47
+body 197 245 0 72 79
+body 198 891 524 72 14
+body 199 816 215 62 47
+body 200 902 320 57 40
+body 201 673 273 72 41
+body 202 878 215 62 47
+body 203 959 320 57 40
+body 204 940 215 62 47
+body 205 0 361 57 40
+body 206 0 273 62 47
+body 207 508 273 29 47
+body 208 0 0 52 80
+body 209 254 273 44 47
+body 210 533 361 51 40
+body 211 922 273 57 41
+body 212 298 273 42 47
+body 213 584 361 51 40
+body 214 225 320 55 41
+body 215 340 273 42 47
+body 216 635 361 51 40
+body 217 280 320 55 41
+body 218 382 273 42 47
+body 219 326 361 52 40
+body 220 57 320 56 41
+body 221 113 273 47 47
+body 222 273 361 53 40
+body 223 0 320 57 41
+body 224 160 273 47 47
+body 225 165 361 54 40
+body 226 806 273 58 41
+body 227 207 273 47 47
+body 228 864 273 58 41
+body 229 424 273 42 47
+body 230 378 361 52 40
+body 231 113 320 56 41
+body 232 466 273 42 47
+body 233 430 361 52 40
+body 234 169 320 56 41
+body 235 62 273 51 47
+body 236 219 361 54 40
+body 237 745 273 61 41
+body 238 94 401 46 40
+body 239 767 320 45 41
+body 240 140 401 46 40
+body 241 812 320 45 41
+body 242 656 441 7 29
+body 243 101 0 48 80
+body 244 719 441 5 28
+body 245 52 0 49 80
+body 246 782 361 47 40
+body 247 857 320 45 41
+body 248 829 361 47 40
+body 249 491 320 46 41
+body 250 149 0 48 80
+body 251 876 361 47 40
+body 252 537 320 46 41
+body 253 923 361 47 40
+body 254 583 320 46 41
+body 255 663 441 7 29
+body 256 686 361 48 40
+body 257 443 320 48 41
+body 258 31 474 5 27
+body 259 734 361 48 40
+body 260 629 320 46 41
+body 261 970 361 47 40
+body 262 675 320 46 41
+body 263 0 401 47 40
+body 264 47 401 47 40
+body 265 721 320 46 41
+body 266 197 0 48 80
+body 267 317 0 48 79
+body 268 365 0 48 76
+body 269 485 0 47 71
+body 270 257 148 47 63
+body 271 724 441 64 27
+body 272 317 215 47 53
+body 273 311 543 55 10
+body 274 102 524 44 19
+body 275 406 401 43 39
+body 276 0 557 36 7
+body 277 723 543 23 9
+body 278 479 501 32 21
+body 279 474 557 19 3
+body 280 122 474 71 25
+body 281 193 474 71 25
+body 282 264 474 70 25
+body 283 334 474 70 25
+body 284 404 474 70 25
+body 285 474 474 69 25
+body 286 543 474 69 25
+body 287 681 474 68 24
+body 288 930 474 68 23
+body 289 0 501 68 23
+body 290 68 501 68 23
+body 291 795 524 67 15
+bite right 0 ticks 2 foe1 104,124 bait 104,104 at uground:0,90,116
+bite right 1 ticks 2 foe1 104,122 bait 104,105 at uground:1,89,114
+bite right 2 ticks 2 foe1 104,120 bait 104,105 at uground:2,86,111
+bite right 3 ticks 2 foe1 104,118 bait 104,105 at uground:3,85,109
+bite right 4 ticks 2 foe1 104,117 bait 104,105 at uground:4,84,108
+bite right 5 ticks 2 foe1 104,117 bait 104,105 at uground:5,82,107
+bite right 6 ticks 2 foe1 104,116 bait 104,105 at uground:6,81,106
+bite right 7 ticks 2 foe1 104,116 bait 104,105 at uground:7,79,106
+bite right 8 ticks 2 foe1 104,116 bait 104,105 at uground:8,78,105
+bite right 9 ticks 2 foe1 104,114 bait 104,109 at uground:9,84,115 uback:10,75,98 body:11,73,97 lip:12,89,124
+bite right 10 ticks 2 foe1 104,114 bait 104,106 at uground:13,80,114 uback:14,75,87 body:15,73,86 lip:16,85,125
+bite right 11 ticks 2 foe1 104,102 bait 104,102 at uground:17,76,112 uback:18,74,80 body:19,73,79 lip:20,82,125
+bite right 12 ticks 2 foe1 104,97 bait 104,98 at uground:21,73,111 uback:22,75,77 body:23,74,76 lip:24,79,124
+bite right 13 ticks 2 foe1 104,95 bait 104,95 at uground:21,73,111 uback:25,73,75 body:26,73,74 lip:24,79,124
+bite right 14 ticks 2 foe1 104,95 bait 104,93 at uground:21,73,111 uback:25,73,75 body:27,73,74 lip:24,79,124
+bite right 15 ticks 2 foe1 104,97 bait 104,92 at uground:21,73,111 uback:28,89,75 body:29,82,74 lip:24,79,124
+bite_gulp right 0 ticks 4 foe1 104,97 hit shut at uground:21,73,111 body:30,82,74 lip:24,79,124
+bite_gulp right 1 ticks 2 foe1 104,97 at uground:21,73,111 uback:31,103,87 body:32,82,75 lip:24,79,124
+bite_gulp right 2 ticks 2 foe1 104,97 at uground:21,73,111 body:33,82,75 lip:24,79,124
+bite_gulp right 3 ticks 2 foe1 104,97 at uground:21,73,111 body:34,82,74 lip:24,79,124
+bite_gulp right 4 ticks 2 foe1 104,97 at uground:21,73,111 uback:35,104,86 body:36,82,74 lip:24,79,124
+bite_gulp right 5 ticks 2 foe1 104,97 at uground:21,73,111 body:37,82,75 lip:24,79,124
+bite_gulp right 6 ticks 2 foe1 104,97 at uground:21,73,111 body:38,82,74 lip:24,79,124
+bite_gulp right 7 ticks 2 foe1 104,97 at uground:21,73,111 body:39,81,74 lip:24,79,124
+bite_gulp right 8 ticks 2 foe1 104,97 at uground:21,73,111 body:40,81,74 lip:24,79,124
+bite_gulp right 9 ticks 2 foe1 104,97 at uground:21,73,111 body:41,81,74 lip:24,79,124
+bite_gulp right 10 ticks 2 foe1 104,97 at uground:21,73,111 body:42,81,74 lip:24,79,124
+bite_gulp right 11 ticks 4 foe1 104,97 at uground:21,73,111 body:43,81,74 lip:24,79,124
+bite_gulp right 12 ticks 2 foe1 104,97 at uground:21,73,111 body:44,82,75 lip:24,79,124
+bite_gulp right 13 ticks 2 foe1 104,97 at uground:21,73,111 body:45,82,76 lip:24,79,124
+bite_gulp right 14 ticks 2 foe1 104,97 at uground:21,73,111 body:46,82,77 lip:24,79,124
+bite_gulp right 15 ticks 2 foe1 104,97 at uground:21,73,111 body:47,82,80 lip:24,79,124
+bite_gulp right 16 ticks 2 foe1 104,97 at uground:21,73,111 body:48,82,84 lip:24,79,124
+bite_gulp right 17 ticks 2 foe1 104,97 at uground:21,73,111 body:49,82,89 lip:24,79,124
+bite_gulp right 18 ticks 2 foe1 104,97 at uground:50,79,114 body:51,84,97 lip:52,84,125
+bite_gulp right 19 ticks 2 foe1 104,97 at uground:53,85,116 body:54,88,107 lip:55,90,124
+bite_gulp right 20 ticks 2 foe1 104,97 at uground:56,91,120 body:57,93,118 lip:58,95,125
+bite_gulp right 21 ticks 2 foe1 104,97 bait 104,115 at uground:59,90,119 lip:60,94,125
+bite_gulp right 22 ticks 2 foe1 104,97 bait 104,110 at uground:61,93,121 lip:62,96,125
+bite_gulp right 23 ticks 2 foe1 104,97 bait 104,108 at uground:63,95,122 lip:64,98,124
+feast right 0 ticks 2 foe1 92,124 foe2 104,124 foe3 116,124 bait 104,104 big 104,124 at uground:65,88,115
+feast right 1 ticks 2 foe1 92,123 foe2 104,122 foe3 116,123 bait 104,105 big 104,122 at uground:66,86,113
+feast right 2 ticks 2 foe1 92,121 foe2 104,120 foe3 116,121 bait 104,105 big 104,120 at uground:67,84,110
+feast right 3 ticks 2 foe1 92,120 foe2 104,118 foe3 116,120 bait 104,105 big 104,118 at uground:68,82,108
+feast right 4 ticks 2 foe1 92,119 foe2 104,117 foe3 116,119 bait 104,105 big 104,117 at uground:69,80,107
+feast right 5 ticks 2 foe1 92,118 foe2 104,117 foe3 116,118 bait 104,105 big 104,117 at uground:70,79,106
+feast right 6 ticks 2 foe1 92,118 foe2 104,116 foe3 116,118 bait 104,105 big 104,116 at uground:71,77,105
+feast right 7 ticks 2 foe1 92,117 foe2 104,116 foe3 116,117 bait 104,105 big 104,116 at uground:72,76,104
+feast right 8 ticks 2 foe1 92,117 foe2 104,116 foe3 116,117 bait 104,105 big 104,116 at uground:73,74,103
+feast right 9 ticks 2 foe1 97,115 foe2 101,114 foe3 114,115 bait 104,110 big 104,104 at uground:74,82,115 uback:75,71,94 body:76,69,93 lip:77,87,125
+feast right 10 ticks 2 foe1 100,115 foe2 99,114 foe3 112,115 bait 104,106 big 104,97 at uground:78,77,113 uback:79,68,81 body:80,69,80 lip:81,83,125
+feast right 11 ticks 2 foe1 102,99 foe2 98,98 foe3 112,99 bait 104,101 big 104,92 at uground:82,73,111 uback:83,68,73 body:84,68,72 lip:85,79,125
+feast right 12 ticks 2 foe1 104,93 foe2 97,93 foe3 111,93 bait 104,96 big 104,90 at uground:86,69,110 uback:87,68,69 body:88,68,68 lip:89,75,125
+feast right 13 ticks 2 foe1 104,90 foe2 97,90 foe3 111,90 bait 104,93 big 104,89 at uground:86,69,110 uback:90,68,68 body:91,69,67 lip:89,75,125
+feast right 14 ticks 2 foe1 104,90 foe2 97,90 foe3 111,90 bait 104,91 big 104,89 at uground:86,69,110 uback:90,68,68 body:92,69,67 lip:89,75,125
+feast right 15 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 bait 104,90 big 104,89 at uground:86,69,110 uback:93,87,68 body:94,80,67 lip:89,75,125
+feast_gulp right 0 ticks 4 foe1 104,92 foe2 97,92 foe3 111,92 hit shut at uground:86,69,110 body:95,80,67 lip:89,75,125
+feast_gulp right 1 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 uback:96,103,81 body:97,80,68 lip:89,75,125
+feast_gulp right 2 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:98,80,68 lip:89,75,125
+feast_gulp right 3 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:99,79,67 lip:89,75,125
+feast_gulp right 4 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 uback:100,104,80 body:101,79,67 lip:89,75,125
+feast_gulp right 5 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:102,79,68 lip:89,75,125
+feast_gulp right 6 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:103,79,67 lip:89,75,125
+feast_gulp right 7 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:104,79,67 lip:89,75,125
+feast_gulp right 8 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:105,79,67 lip:89,75,125
+feast_gulp right 9 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:106,79,67 lip:89,75,125
+feast_gulp right 10 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:107,79,67 lip:89,75,125
+feast_gulp right 11 ticks 4 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:108,79,67 lip:89,75,125
+feast_gulp right 12 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:109,79,67 lip:89,75,125
+feast_gulp right 13 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:110,79,68 lip:89,75,125
+feast_gulp right 14 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:111,79,70 lip:89,75,125
+feast_gulp right 15 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:112,79,73 lip:89,75,125
+feast_gulp right 16 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:113,80,78 lip:89,75,125
+feast_gulp right 17 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:86,69,110 body:114,80,84 lip:89,75,125
+feast_gulp right 18 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:115,76,112 body:116,82,93 lip:117,81,125
+feast_gulp right 19 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:118,83,115 body:119,85,104 lip:120,88,124
+feast_gulp right 20 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 at uground:121,90,119 body:122,92,117 lip:60,94,125
+feast_gulp right 21 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 bait 104,115 at uground:123,89,118 lip:124,93,125
+feast_gulp right 22 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 bait 104,110 at uground:125,92,120 lip:126,96,125
+feast_gulp right 23 ticks 2 foe1 104,92 foe2 97,92 foe3 111,92 bait 104,108 at uground:127,95,122 lip:128,98,124
+hold right 0 ticks 2 big 104,89 bait 104,104 at uground:129,69,110 uback:130,83,68 body:131,79,67 lip:132,74,127
+hold right 1 ticks 2 big 104,89 bait 104,104 at uground:129,69,110 uback:130,83,68 body:133,79,67 lip:132,74,127
+hold right 2 ticks 2 big 104,89 bait 104,104 at uground:129,69,110 uback:130,83,68 body:134,78,67 lip:132,74,127
+hold right 3 ticks 2 big 104,89 bait 104,104 at uground:129,69,110 uback:135,79,68 body:136,78,67 lip:132,74,127
+hold right 4 ticks 4 big 104,89 bait 104,104 at uground:129,69,110 uback:135,79,68 body:137,78,67 lip:132,74,127
+hold right 5 ticks 2 big 104,89 bait 104,104 at uground:129,69,110 uback:130,83,68 body:138,78,67 lip:132,74,127
+hold right 6 ticks 2 big 104,89 bait 104,104 at uground:129,69,110 uback:130,83,68 body:139,78,67 lip:132,74,127
+hold right 7 ticks 2 big 104,89 bait 104,104 at uground:129,69,110 uback:130,83,68 body:140,78,67 lip:132,74,127
+hold right 8 ticks 2 big 104,89 bait 104,104 at uground:129,69,110 uback:135,79,68 body:141,78,67 lip:132,74,127
+hold right 9 ticks 2 big 104,89 bait 104,104 at uground:129,69,110 uback:135,79,68 body:142,78,67 lip:132,74,127
+hold right 10 ticks 2 big 104,89 bait 104,104 at uground:129,69,110 uback:135,79,68 body:143,78,67 lip:132,74,127
+hold right 11 ticks 4 big 104,89 bait 104,104 at uground:129,69,110 uback:130,83,68 body:144,79,67 lip:132,74,127
+hold right 12 ticks 2 big 104,89 bait 104,104 at uground:129,69,110 uback:130,83,68 body:145,79,67 lip:132,74,127
+hold right 13 ticks 2 big 104,89 bait 104,104 at uground:129,69,110 uback:130,83,68 body:146,79,67 lip:132,74,127
+hold_end right 0 ticks 2 big 104,89 at uground:86,69,110 uback:147,77,68 body:148,77,67 lip:89,75,125
+hold_end right 1 ticks 2 big 104,89 at uground:86,69,110 body:149,80,67 lip:89,75,125
+scar right 0 ticks 8 at uflat:150,79,116
+scar right 1 ticks 8 at uflat:151,79,116
+scar right 2 ticks 8 at uflat:152,79,116
+scar right 3 ticks 8 at uflat:153,79,116
+scar right 4 ticks 8 at uflat:154,79,116
+scar right 5 ticks 8 at uflat:155,80,116
+scar right 6 ticks 8 at uflat:156,80,118
+scar right 7 ticks 8 at uflat:157,80,118
+scar right 8 ticks 8 at uflat:158,81,122
+scar right 9 ticks 8 at uflat:159,82,122
+scar right 10 ticks 8 at uflat:160,83,122
+scar right 11 ticks 8 at uflat:161,83,122
+feast_scar right 0 ticks 8 at uflat:162,76,114
+feast_scar right 1 ticks 8 at uflat:163,76,115
+feast_scar right 2 ticks 8 at uflat:164,76,116
+feast_scar right 3 ticks 8 at uflat:165,76,116
+feast_scar right 4 ticks 8 at uflat:166,76,116
+feast_scar right 5 ticks 8 at uflat:167,76,116
+feast_scar right 6 ticks 8 at uflat:168,76,116
+feast_scar right 7 ticks 8 at uflat:169,76,116
+feast_scar right 8 ticks 8 at uflat:170,76,116
+feast_scar right 9 ticks 8 at uflat:171,76,116
+feast_scar right 10 ticks 8 at uflat:172,76,122
+feast_scar right 11 ticks 8 at uflat:173,76,122
+great right 0 ticks 2 foe1 92,124 foe2 104,124 foe3 116,124 big 104,124 at uground:174,86,115
+great right 1 ticks 2 foe1 92,123 foe2 104,123 foe3 116,123 big 104,123 at uground:175,85,114
+great right 2 ticks 2 foe1 92,122 foe2 104,122 foe3 116,122 big 104,122 at uground:176,83,112
+great right 3 ticks 2 foe1 92,121 foe2 104,120 foe3 116,121 big 104,120 at uground:177,82,110
+great right 4 ticks 2 foe1 92,120 foe2 104,119 foe3 116,120 big 104,119 at uground:178,79,107
+great right 5 ticks 2 foe1 92,119 foe2 104,118 foe3 116,119 big 104,118 at uground:179,76,105
+great right 6 ticks 2 foe1 92,118 foe2 104,117 foe3 116,118 big 104,117 at uground:180,72,103
+great right 7 ticks 2 foe1 92,117 foe2 104,116 foe3 116,117 big 104,116 at uground:181,68,101
+great right 8 ticks 2 foe1 92,91 foe2 104,91 foe3 116,91 big 104,101 at uground:182,78,114 uback:183,63,88 body:184,62,87 lip:185,84,125
+great right 9 ticks 2 foe1 92,75 foe2 104,75 foe3 116,75 big 104,92 at uground:186,73,111 uback:187,63,72 body:188,61,71 lip:189,79,125
+great right 10 ticks 2 foe1 92,66 foe2 104,66 foe3 116,66 big 104,86 at uground:190,68,109 uback:191,63,63 body:192,62,62 lip:193,74,126
+great right 11 ticks 2 foe1 92,61 foe2 104,61 foe3 116,61 big 104,83 at uground:194,63,107 ugroundx:195,105,108 uback:196,63,59 body:197,62,58 lip:198,70,125
+great right 12 ticks 2 foe1 92,59 foe2 104,59 foe3 116,59 big 104,81 at uground:194,63,107 ugroundx:195,105,108 uback:199,63,57 bodyy:200,73,97 body:201,62,56 lip:198,70,125
+great right 13 ticks 2 foe1 92,60 foe2 104,60 foe3 116,60 big 104,81 at uground:194,63,107 ugroundx:195,105,108 uback:202,63,57 bodyy:203,73,97 body:201,62,56 lip:198,70,125
+great right 14 ticks 2 foe1 92,62 foe2 104,62 foe3 116,62 big 104,81 at uground:194,63,107 ugroundx:195,105,108 uback:204,63,57 bodyy:205,73,97 body:201,62,56 lip:198,70,125
+great right 15 ticks 2 foe1 92,67 foe2 104,67 foe3 116,67 big 104,81 at uground:194,63,107 ugroundx:195,105,108 uback:206,63,57 bodyy:205,73,97 body:201,62,56 lip:198,70,125
+great right 16 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 big 104,81 at uground:194,63,107 ugroundx:195,105,108 uback:207,87,57 body:208,76,57 lip:198,70,125
+great_hold right 0 ticks 2 big 104,81 at uground:194,63,107 ugroundx:195,105,108 uback:209,77,57 bodyy:210,76,97 body:211,74,56 lip:198,70,125
+great_hold right 1 ticks 2 big 104,81 at uground:194,63,107 ugroundx:195,105,108 uback:212,78,57 bodyy:213,76,97 body:214,75,56 lip:198,70,125
+great_hold right 2 ticks 2 big 106,81 at uground:194,63,107 ugroundx:195,105,108 uback:215,80,57 bodyy:216,78,97 body:217,77,56 lip:198,70,125
+great_hold right 3 ticks 2 big 106,81 at uground:194,63,107 ugroundx:195,105,108 uback:218,80,57 bodyy:219,77,97 body:220,76,56 lip:198,70,125
+great_hold right 4 ticks 2 big 105,81 at uground:194,63,107 ugroundx:195,105,108 uback:221,76,57 bodyy:222,76,97 body:223,75,56 lip:198,70,125
+great_hold right 5 ticks 2 big 103,81 at uground:194,63,107 ugroundx:195,105,108 uback:224,74,57 bodyy:225,73,97 body:226,72,56 lip:198,70,125
+great_hold right 6 ticks 2 big 102,81 at uground:194,63,107 ugroundx:195,105,108 uback:227,73,57 bodyy:225,72,97 body:228,71,56 lip:198,70,125
+great_hold right 7 ticks 2 big 102,81 at uground:194,63,107 ugroundx:195,105,108 uback:229,76,57 bodyy:230,73,97 body:231,72,56 lip:198,70,125
+great_hold right 8 ticks 2 big 104,81 at uground:194,63,107 ugroundx:195,105,108 uback:232,78,57 bodyy:233,75,97 body:234,74,56 lip:198,70,125
+great_hold right 9 ticks 2 big 106,81 at uground:194,63,107 ugroundx:195,105,108 uback:235,72,57 bodyy:236,74,97 body:237,71,56 lip:198,70,125
+great_gulp right 0 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 hit shut at uground:194,63,107 ugroundx:195,105,108 bodyy:238,76,97 body:239,78,56 lip:198,70,125
+great_gulp right 1 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 bodyy:240,76,97 body:241,78,56 lip:198,70,125
+great_gulp right 2 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 uback:242,103,73 body:243,76,57 lip:198,70,125
+great_gulp right 3 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 uback:244,104,73 body:245,75,57 lip:198,70,125
+great_gulp right 4 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 bodyy:246,75,97 body:247,78,56 lip:198,70,125
+great_gulp right 5 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 bodyy:248,75,97 body:249,77,56 lip:198,70,125
+great_gulp right 6 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 body:250,75,57 lip:198,70,125
+great_gulp right 7 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 bodyy:251,75,97 body:252,77,56 lip:198,70,125
+great_gulp right 8 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 bodyy:253,75,97 body:254,77,56 lip:198,70,125
+great_gulp right 9 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 uback:255,103,71 bodyy:256,75,97 body:257,76,56 lip:198,70,125
+great_gulp right 10 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 uback:258,104,72 bodyy:259,75,97 body:260,77,56 lip:198,70,125
+great_gulp right 11 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 bodyy:261,75,97 body:262,77,56 lip:198,70,125
+great_gulp right 12 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 bodyy:263,75,97 body:262,77,56 lip:198,70,125
+great_gulp right 13 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 bodyy:264,75,97 body:265,77,56 lip:198,70,125
+great_gulp right 14 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 body:266,75,57 lip:198,70,125
+great_gulp right 15 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 body:267,75,58 lip:198,70,125
+great_gulp right 16 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 body:268,75,61 lip:198,70,125
+great_gulp right 17 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 body:269,76,66 lip:198,70,125
+great_gulp right 18 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:194,63,107 ugroundx:195,105,108 body:270,76,74 lip:198,70,125
+great_gulp right 19 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:271,72,111 body:272,76,84 lip:273,78,125
+great_gulp right 20 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:274,82,115 body:275,80,98 lip:276,87,125
+great_gulp right 21 ticks 2 foe1 92,77 foe2 104,77 foe3 116,77 at uground:277,92,120 body:278,88,116 lip:279,96,125
+great_scar right 0 ticks 6 at uflat:280,69,112
+great_scar right 1 ticks 6 at uflat:281,69,112
+great_scar right 2 ticks 6 at uflat:282,69,112
+great_scar right 3 ticks 6 at uflat:283,69,112
+great_scar right 4 ticks 6 at uflat:284,69,112
+great_scar right 5 ticks 6 at uflat:285,70,112
+great_scar right 6 ticks 6 at uflat:286,70,112
+great_scar right 7 ticks 6 at uflat:287,70,113
+great_scar right 8 ticks 6 at uflat:288,70,113
+great_scar right 9 ticks 6 at uflat:289,70,113
+great_scar right 10 ticks 6 at uflat:290,70,113
+great_scar right 11 ticks 6 at uflat:291,71,121

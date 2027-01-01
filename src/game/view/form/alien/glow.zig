@@ -1,28 +1,35 @@
-//! the light of the alien's fires: the one he holds, his ring's, those that fly, run and burst
+//! the light of the alien's own: Red Arms' fires, the Lure's lamps, coat, great lamp and beast
 
 const Game = @import("../../../Game.zig");
 const blink = @import("../../blink.zig");
 const player_form_alien_change = @import("../../../player/form/alien/change.zig");
 const view_form_alien_change = @import("change.zig");
+const view_form_alien_lure = @import("lure.zig");
+const Lure = @import("../../../system/weapon/Lure.zig");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
 const daylight = @import("engine:daylight.zig");
 
-const color = 0xffa040;
+const of_fire = 0xffa040;
+/// the Lure's lamps out in the land by level, and as they hang on his crest
+const of_lamps = [_]u32{ 0x86b4ff, 0xffcf70, 0xffe08a };
+const of_crest = 0x7a9cff;
 
 pub fn lights(game: *const Game, stands: [2]f32, sun: [3]f32, out: []layout.Light) usize {
     const arms = &game.runs.redarms;
-    const shone = daylight.by_night(color, sun);
-    if (shone == 0) return 0;
-    var lit: Lit = .{ .out = out, .color = shone };
+    if (daylight.by_night(of_fire, sun) == 0) return 0;
+    var lit: Lit = .{ .out = out, .color = of_fire, .sun = sun };
     if (view_form_alien_change.light(game, sun)) |seam| if (out.len > 0) {
         out[0] = seam;
         lit.n = 1;
     };
-    if (!arms.awake) return lit.n;
     const player = &game.player;
-    const seen = player.drawn_id() == .alien and !player_form_alien_change.hidden(player);
-    if (seen and !blink.off(game)) carried(&lit, game, stands);
+    const there = player.drawn_id() == .alien and !player_form_alien_change.hidden(player);
+    const seen = there and !blink.off(game);
+    if (game.runs.lure.awake) of_lure(&lit, game, stands, seen);
+    if (!arms.awake) return lit.n;
+    lit.color = of_fire;
+    if (seen) carried(&lit, game, stands);
     for (&arms.flights) |*flight| if (flight.live) {
         lit.add(flight.at, 18 + 6 * px(flight.size), flight.up);
     };
@@ -65,9 +72,51 @@ fn carried(lit: *Lit, game: *const Game, stands: [2]f32) void {
     }
 }
 
+fn of_lure(lit: *Lit, game: *const Game, stands: [2]f32, seen: bool) void {
+    const lure = &game.runs.lure;
+    const level: usize = @max(1, game.player.alien.held.levels.get(.lure));
+    lit.color = of_lamps[level - 1];
+    const great = &lure.sun;
+    if (great.part != .none) {
+        const grown = if (great.part == .grows) @min(1, px(great.ticks) / grows_for) else 1;
+        lit.add(great.at, grown * sun_wide[great.level - 1], @max(6, great.up));
+    }
+    const beast = &lure.beast;
+    if (beast.live) lit.add(beast.at, beast_wide * Lure.Beast.half(beast.kind, beast.level), 4);
+    for (&lure.lamps.all) |*lamp| if (lamp.lures() or lamp.flies()) {
+        const opens: f32 = if (lamp.strikes()) 6 else 0;
+        lit.add(lamp.at, lamp_wide[level - 1] + opens, lamp.up);
+    };
+    for (&lure.pictures.all) |*picture| if (picture.move == .flare) {
+        if (picture.frame() == null) continue;
+        lit.add(picture.at, flare_wide * (1 - px(picture.age) / flare_glows), 8);
+    };
+    if (!seen or game.player.alien.held.set != .lure) return;
+    lit.color = of_crest;
+    // before him, so that his face and chest take it
+    const front = [2]f32{ stands[0], stands[1] + before_him };
+    lit.add(front, skin_wide + 8 * lure.coat, 14);
+    const own = lure.lamps.all[0..level];
+    for (own, 0..) |*lamp, j| if (!lamp.is_out()) {
+        const hangs = view_form_alien_lure.crest(game, j) orelse continue;
+        lit.add(.{ stands[0] + hangs[0], stands[1] }, crest_wide, @max(4, -hangs[1]));
+    };
+}
+const before_him = 6;
+/// his skin glimmers as a deep fish's: with every lamp away he is still seen
+const skin_wide = 23.0;
+const grows_for = 30.0;
+const sun_wide = [_]f32{ 42, 52, 64 };
+const beast_wide = 1.7;
+const lamp_wide = [_]f32{ 26, 30, 32 };
+const flare_wide = 62.0;
+const flare_glows = 24.0;
+const crest_wide = 20.0;
+
 const Lit = struct {
     out: []layout.Light,
     color: u32,
+    sun: [3]f32,
     n: usize = 0,
 
     fn add(lit: *Lit, at: [2]f32, radius: f32, height: f32) void {
@@ -76,7 +125,7 @@ const Lit = struct {
             .x = at[0],
             .y = at[1],
             .radius = radius,
-            .color = lit.color,
+            .color = daylight.by_night(lit.color, lit.sun),
             .height = height,
         };
         lit.n += 1;

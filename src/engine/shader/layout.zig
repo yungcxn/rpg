@@ -337,10 +337,21 @@ pub const Veil = extern struct {
 };
 pub const veil_squash = 0.8;
 
+/// the lit world goes down the palette outside a torn pool of light round a point; `steps` 0: none
+pub const Gloom = extern struct {
+    // world art px, and px the pool reaches to a side
+    x: f32 = 0,
+    y: f32 = 0,
+    reach: f32 = 1,
+    // down the palette ramp far out; a ring one step down lies between
+    steps: u32 = 0,
+};
+
 pub const Lights = extern struct {
     items: [max_lights]PackedLight,
     remaps: Remaps,
     veil: Veil,
+    gloom: Gloom,
 };
 
 // `Push.flags`, read in the shaders with get()

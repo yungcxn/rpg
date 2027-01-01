@@ -1,0 +1,2189 @@
+body 0 728 262 24 31
+body 1 752 262 24 31
+body 2 776 262 24 31
+body 3 415 105 24 32
+body 4 439 105 24 32
+body 5 463 105 24 32
+body 6 487 105 24 32
+body 7 511 105 24 32
+body 8 535 105 24 32
+body 9 800 262 24 31
+body 10 824 262 24 31
+body 11 848 262 24 31
+body 12 872 262 24 31
+body 13 896 262 24 31
+body 14 559 105 24 32
+body 15 583 105 24 32
+body 16 607 105 24 32
+body 17 631 105 24 32
+body 18 655 105 24 32
+body 19 920 262 24 31
+body 20 944 262 24 31
+body 21 968 262 24 31
+body 22 992 262 24 31
+body 23 679 105 24 32
+body 24 703 105 24 32
+body 25 727 105 24 32
+body 26 751 105 24 32
+body 27 0 293 24 31
+body 28 24 293 24 31
+body 29 775 105 24 32
+body 30 799 105 24 32
+body 31 823 105 24 32
+body 32 48 293 24 31
+body 33 864 293 23 31
+body 34 887 293 23 31
+body 35 910 293 23 31
+body 36 48 137 23 32
+body 37 71 137 23 32
+body 38 94 137 23 32
+body 39 117 137 23 32
+body 40 140 137 23 32
+body 41 163 137 23 32
+body 42 933 293 23 31
+body 43 956 293 23 31
+body 44 979 293 23 31
+body 45 0 324 23 31
+body 46 23 324 23 31
+body 47 186 137 23 32
+body 48 209 137 23 32
+body 49 232 137 23 32
+body 50 255 137 23 32
+body 51 278 137 23 32
+body 52 46 324 23 31
+body 53 69 324 23 31
+body 54 92 324 23 31
+body 55 664 0 27 35
+body 56 691 0 27 35
+body 57 651 38 26 33
+body 58 840 72 27 32
+body 59 654 231 27 31
+body 60 597 38 27 33
+body 61 718 0 27 35
+body 62 745 0 27 35
+body 63 677 38 26 33
+body 64 81 105 26 32
+body 65 216 262 26 31
+body 66 569 38 28 33
+body 67 982 0 26 34
+body 68 703 38 26 33
+body 69 242 262 26 31
+body 70 27 475 26 30
+body 71 268 262 26 31
+body 72 729 38 26 33
+body 73 0 38 26 34
+body 74 755 38 26 33
+body 75 294 262 26 31
+body 76 53 475 26 30
+body 77 320 262 26 31
+body 78 781 38 26 33
+body 79 955 0 27 34
+body 80 101 38 24 34
+body 81 883 38 24 33
+body 82 847 105 24 32
+body 83 871 105 24 32
+body 84 24 72 23 33
+body 85 26 38 25 34
+body 86 125 38 24 34
+body 87 907 38 24 33
+body 88 895 105 24 32
+body 89 919 105 24 32
+body 90 833 38 25 33
+body 91 943 105 24 32
+body 92 107 105 26 32
+body 93 133 105 26 32
+body 94 543 200 29 31
+body 95 287 72 31 32
+body 96 416 0 33 36
+body 97 72 293 24 31
+body 98 346 262 26 31
+body 99 588 72 28 32
+body 100 482 38 29 33
+body 101 548 0 31 36
+body 102 95 0 33 37
+body 103 115 324 23 31
+body 104 967 105 24 32
+body 105 931 38 24 33
+body 106 579 0 25 36
+body 107 391 0 25 37
+body 108 624 38 27 33
+body 109 128 0 33 37
+body 110 197 38 33 33
+body 111 301 137 33 31
+body 112 381 324 33 30
+body 113 230 38 33 33
+body 114 449 0 33 36
+body 115 161 0 33 37
+body 116 263 38 33 33
+body 117 334 137 33 31
+body 118 414 324 33 30
+body 119 296 38 33 33
+body 120 482 0 33 36
+body 121 823 0 33 34
+body 122 367 137 33 31
+body 123 400 137 33 31
+body 124 856 0 33 34
+body 125 194 0 33 37
+body 126 227 0 33 37
+body 127 889 0 33 34
+body 128 433 137 33 31
+body 129 466 137 33 31
+body 130 922 0 33 34
+body 131 260 0 33 37
+body 132 293 0 33 37
+body 133 718 534 30 29
+body 134 935 649 26 28
+body 135 411 759 26 27
+body 136 159 105 26 32
+body 137 315 105 25 32
+body 138 185 105 26 32
+body 139 762 563 28 29
+body 140 961 649 26 28
+body 141 437 759 26 27
+body 142 211 105 26 32
+body 143 340 105 25 32
+body 144 867 72 27 32
+body 145 444 505 33 29
+body 146 779 592 33 28
+body 147 807 505 32 29
+body 148 93 200 30 31
+body 149 380 72 30 32
+body 150 616 72 28 32
+body 151 237 105 26 32
+body 152 96 293 24 31
+body 153 120 293 24 31
+body 154 477 505 33 29
+body 155 812 592 33 28
+body 156 160 534 31 29
+body 157 123 200 30 31
+body 158 530 72 29 32
+body 159 644 72 28 32
+body 160 263 105 26 32
+body 161 144 293 24 31
+body 162 168 293 24 31
+body 163 219 838 27 24
+body 164 28 812 27 26
+body 165 746 649 27 28
+body 166 807 38 26 33
+body 167 772 0 26 35
+body 168 798 0 25 35
+body 169 858 38 25 33
+body 170 365 105 25 32
+body 171 192 293 24 31
+body 172 528 262 25 31
+body 173 216 293 24 31
+body 174 240 293 24 31
+body 175 264 293 24 31
+body 176 288 293 24 31
+body 177 991 105 24 32
+body 178 179 677 24 28
+body 179 617 759 24 27
+body 180 463 759 26 27
+body 181 298 812 26 26
+body 182 373 621 30 28
+body 183 952 759 32 26
+body 184 853 759 33 26
+body 185 546 812 33 25
+body 186 579 812 33 25
+body 187 612 812 33 25
+body 188 886 759 33 26
+body 189 32 621 31 28
+body 190 672 72 28 32
+body 191 700 72 28 32
+body 192 728 72 28 32
+body 193 859 786 28 26
+body 194 582 732 28 27
+body 195 522 649 28 28
+body 196 104 677 25 28
+body 197 466 475 24 30
+body 198 490 475 24 30
+body 199 312 293 24 31
+body 200 203 677 24 28
+body 201 641 759 24 27
+body 202 665 759 24 27
+body 203 689 759 24 27
+body 204 635 0 29 35
+body 205 65 0 30 38
+body 206 359 0 32 37
+body 207 515 0 33 36
+body 208 326 0 33 37
+body 209 0 0 33 38
+body 210 33 0 32 38
+body 211 604 0 31 35
+body 212 511 38 29 33
+body 213 336 293 24 31
+body 214 360 293 24 31
+body 215 713 759 24 27
+body 216 737 759 24 27
+body 217 227 677 24 28
+body 218 251 677 24 28
+body 219 514 475 24 30
+body 220 538 475 24 30
+body 221 384 293 24 31
+body 222 987 649 26 28
+body 223 489 759 26 27
+body 224 515 759 26 27
+body 225 168 759 27 27
+body 226 955 38 24 33
+body 227 572 200 29 31
+body 228 60 732 29 27
+body 229 337 786 29 26
+body 230 161 838 29 24
+body 231 736 812 29 25
+body 232 246 838 28 23
+body 233 184 592 24 29
+body 234 51 38 25 34
+body 235 0 355 31 30
+body 236 70 505 34 29
+body 237 610 732 28 27
+body 238 195 759 27 27
+body 239 773 649 27 28
+body 240 0 677 26 28
+body 241 391 475 25 30
+body 242 730 475 23 30
+body 243 138 324 23 31
+body 244 161 324 23 31
+body 245 911 592 32 28
+body 246 943 592 32 28
+body 247 510 505 33 29
+body 248 543 505 33 29
+body 249 447 324 33 30
+body 250 664 137 32 31
+body 251 153 200 30 31
+body 252 601 200 29 31
+body 253 289 105 26 32
+body 254 372 262 26 31
+body 255 63 621 31 28
+body 256 975 592 32 28
+body 257 576 505 33 29
+body 258 609 505 33 29
+body 259 480 324 33 30
+body 260 96 169 31 31
+body 261 630 200 29 31
+body 262 659 200 29 31
+body 263 756 72 28 32
+body 264 398 262 26 31
+body 265 864 475 36 29
+body 266 936 475 35 29
+body 267 513 324 33 30
+body 268 31 355 31 30
+body 269 0 385 30 30
+body 270 183 200 30 31
+body 271 688 200 29 31
+body 272 717 200 29 31
+body 273 76 38 25 34
+body 274 979 38 24 33
+body 275 184 324 23 31
+body 276 408 293 24 31
+body 277 432 293 24 31
+body 278 89 732 29 27
+body 279 366 786 29 26
+body 280 395 786 29 26
+body 281 424 786 29 26
+body 282 453 786 29 26
+body 283 482 786 29 26
+body 284 511 786 29 26
+body 285 118 732 29 27
+body 286 913 621 29 28
+body 287 403 621 30 28
+body 288 433 621 30 28
+body 289 463 621 30 28
+body 290 942 621 29 28
+body 291 591 705 30 27
+body 292 127 786 30 26
+body 293 540 786 29 26
+body 294 765 812 29 25
+body 295 569 786 29 26
+body 296 157 786 30 26
+body 297 621 705 30 27
+body 298 651 705 30 27
+body 299 64 705 31 27
+body 300 95 705 31 27
+body 301 126 705 31 27
+body 302 681 705 30 27
+body 303 290 231 28 31
+body 304 928 415 28 30
+body 305 448 445 27 30
+body 306 660 385 29 30
+body 307 689 385 29 30
+body 308 718 385 29 30
+body 309 475 445 27 30
+body 310 956 415 28 30
+body 311 318 231 28 31
+body 312 746 200 29 31
+body 313 213 200 30 31
+body 314 775 200 29 31
+body 315 346 231 28 31
+body 316 804 200 29 31
+body 317 243 200 30 31
+body 318 833 200 29 31
+body 319 862 200 29 31
+body 320 79 475 26 30
+body 321 696 137 32 31
+body 322 711 324 32 30
+body 323 279 324 34 30
+body 324 470 677 32 27
+body 325 191 534 31 29
+body 326 839 505 32 29
+body 327 222 534 31 29
+body 328 253 534 31 29
+body 329 94 621 31 28
+body 330 125 621 31 28
+body 331 891 200 29 31
+body 332 747 385 29 30
+body 333 871 505 32 29
+body 334 437 592 35 28
+body 335 328 592 37 28
+body 336 507 592 34 28
+body 337 104 505 34 29
+body 338 138 505 34 29
+body 339 172 505 34 29
+body 340 206 505 34 29
+body 341 541 592 34 28
+body 342 575 592 34 28
+body 343 456 293 24 31
+body 344 502 445 27 30
+body 345 240 563 29 29
+body 346 157 705 31 27
+body 347 502 677 32 27
+body 348 284 534 31 29
+body 349 743 324 32 30
+body 350 499 137 33 31
+body 351 532 137 33 31
+body 352 546 324 33 30
+body 353 642 505 33 29
+body 354 845 592 33 28
+body 355 371 677 33 27
+body 356 711 705 30 27
+body 357 748 534 30 29
+body 358 790 563 28 29
+body 359 984 415 28 30
+body 360 0 445 28 30
+body 361 894 72 27 32
+body 362 921 72 27 32
+body 363 878 592 33 28
+body 364 156 621 31 28
+body 365 778 534 30 29
+body 366 776 385 29 30
+body 367 805 385 29 30
+body 368 681 231 27 31
+body 369 948 72 27 32
+body 370 188 705 31 27
+body 371 598 786 29 26
+body 372 550 649 28 28
+body 373 26 677 26 28
+body 374 105 475 26 30
+body 375 553 262 25 31
+body 376 480 293 24 31
+body 377 28 445 28 30
+body 378 30 385 30 30
+body 379 62 355 31 30
+body 380 903 505 32 29
+body 381 935 505 32 29
+body 382 967 505 32 29
+body 383 775 324 32 30
+body 384 675 505 33 29
+body 385 708 505 33 29
+body 386 579 324 33 30
+body 387 313 324 34 30
+body 388 612 324 33 30
+body 389 807 324 32 30
+body 390 127 169 31 31
+body 391 529 445 27 30
+body 392 920 200 29 31
+body 393 708 231 27 31
+body 394 273 200 30 31
+body 395 158 169 31 31
+body 396 728 137 32 31
+body 397 760 137 32 31
+body 398 792 137 32 31
+body 399 824 137 32 31
+body 400 645 324 33 30
+body 401 347 324 34 30
+body 402 240 505 34 29
+body 403 971 475 35 29
+body 404 365 592 36 28
+body 405 401 592 36 28
+body 406 472 592 35 28
+body 407 609 592 34 28
+body 408 315 534 31 29
+body 409 834 385 29 30
+body 410 949 200 29 31
+body 411 735 231 27 31
+body 412 131 475 26 30
+body 413 56 445 28 30
+body 414 84 445 28 30
+body 415 863 385 29 30
+body 416 892 385 29 30
+body 417 556 445 27 30
+body 418 157 475 26 30
+body 419 416 475 25 30
+body 420 800 649 27 28
+body 421 578 649 28 28
+body 422 219 705 31 27
+body 423 534 677 32 27
+body 424 566 677 32 27
+body 425 250 705 31 27
+body 426 269 563 29 29
+body 427 583 445 27 30
+body 428 578 262 25 31
+body 429 504 293 24 31
+body 430 112 445 28 30
+body 431 921 385 29 30
+body 432 60 385 30 30
+body 433 303 200 30 31
+body 434 333 200 30 31
+body 435 189 169 31 31
+body 436 220 169 31 31
+body 437 183 475 26 30
+body 438 950 385 29 30
+body 439 90 385 30 30
+body 440 93 355 31 30
+body 441 124 355 31 30
+body 442 251 169 31 31
+body 443 155 355 31 30
+body 444 282 169 31 31
+body 445 186 355 31 30
+body 446 313 169 31 31
+body 447 217 355 31 30
+body 448 344 169 31 31
+body 449 248 355 31 30
+body 450 808 534 30 29
+body 451 838 534 30 29
+body 452 120 385 30 30
+body 453 150 385 30 30
+body 454 363 200 30 31
+body 455 180 385 30 30
+body 456 210 385 30 30
+body 457 868 534 30 29
+body 458 898 534 30 29
+body 459 375 169 31 31
+body 460 406 169 31 31
+body 461 279 355 31 30
+body 462 310 355 31 30
+body 463 346 534 31 29
+body 464 437 169 31 31
+body 465 468 169 31 31
+body 466 318 72 31 32
+body 467 349 72 31 32
+body 468 329 38 31 33
+body 469 341 355 31 30
+body 470 240 385 30 30
+body 471 377 534 31 29
+body 472 928 534 30 29
+body 473 958 534 30 29
+body 474 988 534 30 29
+body 475 408 534 31 29
+body 476 270 385 30 30
+body 477 372 355 31 30
+body 478 403 355 31 30
+body 479 434 355 31 30
+body 480 499 169 31 31
+body 481 530 169 31 31
+body 482 561 169 31 31
+body 483 592 169 31 31
+body 484 623 169 31 31
+body 485 465 355 31 30
+body 486 496 355 31 30
+body 487 527 355 31 30
+body 488 558 355 31 30
+body 489 439 534 31 29
+body 490 187 621 31 28
+body 491 218 621 31 28
+body 492 249 621 31 28
+body 493 280 621 31 28
+body 494 311 621 31 28
+body 495 470 534 31 29
+body 496 589 355 31 30
+body 497 620 355 31 30
+body 498 651 355 31 30
+body 499 654 169 31 31
+body 500 685 169 31 31
+body 501 716 169 31 31
+body 502 747 169 31 31
+body 503 682 355 31 30
+body 504 713 355 31 30
+body 505 300 385 30 30
+body 506 744 355 31 30
+body 507 775 355 31 30
+body 508 501 534 31 29
+body 509 532 534 31 29
+body 510 330 385 30 30
+body 511 393 200 30 31
+body 512 410 72 30 32
+body 513 440 72 30 32
+body 514 470 72 30 32
+body 515 610 445 27 30
+body 516 637 445 27 30
+body 517 664 445 27 30
+body 518 874 563 27 29
+body 519 901 563 27 29
+body 520 928 563 27 29
+body 521 691 445 27 30
+body 522 718 445 27 30
+body 523 745 445 27 30
+body 524 762 231 27 31
+body 525 789 231 27 31
+body 526 816 231 27 31
+body 527 843 231 27 31
+body 528 772 445 27 30
+body 529 360 385 30 30
+body 530 390 385 30 30
+body 531 806 355 31 30
+body 532 837 355 31 30
+body 533 868 355 31 30
+body 534 420 385 30 30
+body 535 140 445 28 30
+body 536 374 231 28 31
+body 537 784 72 28 32
+body 538 975 72 27 32
+body 539 778 169 31 31
+body 540 809 169 31 31
+body 541 856 137 32 31
+body 542 888 137 32 31
+body 543 920 137 32 31
+body 544 952 137 32 31
+body 545 984 137 32 31
+body 546 840 169 31 31
+body 547 423 200 30 31
+body 548 402 231 28 31
+body 549 430 231 28 31
+body 550 458 231 28 31
+body 551 450 385 30 30
+body 552 480 385 30 30
+body 553 510 385 30 30
+body 554 979 385 29 30
+body 555 0 415 29 30
+body 556 29 415 29 30
+body 557 168 445 28 30
+body 558 196 445 28 30
+body 559 209 475 26 30
+body 560 603 262 25 31
+body 561 528 293 24 31
+body 562 552 293 24 31
+body 563 0 105 27 32
+body 564 870 231 27 31
+body 565 298 563 29 29
+body 566 327 563 29 29
+body 567 147 732 29 27
+body 568 627 786 29 26
+body 569 827 649 27 28
+body 570 978 200 29 31
+body 571 540 38 29 33
+body 572 360 38 31 33
+body 573 391 38 31 33
+body 574 52 677 26 28
+body 575 54 592 26 29
+body 576 275 677 24 28
+body 577 299 677 24 28
+body 578 323 677 24 28
+body 579 129 677 25 28
+body 580 80 592 26 29
+body 581 955 563 27 29
+body 582 799 445 27 30
+body 583 826 445 27 30
+body 584 897 231 27 31
+body 585 924 231 27 31
+body 586 951 231 27 31
+body 587 58 415 29 30
+body 588 356 563 29 29
+body 589 385 563 29 29
+body 590 971 621 29 28
+body 591 281 705 31 27
+body 592 312 705 31 27
+body 593 741 505 33 29
+body 594 871 169 31 31
+body 595 155 72 33 32
+body 596 188 72 33 32
+body 597 221 72 33 32
+body 598 106 592 26 29
+body 599 235 475 26 30
+body 600 208 592 24 29
+body 601 232 592 24 29
+body 602 256 592 24 29
+body 603 280 592 24 29
+body 604 87 415 29 30
+body 605 116 415 29 30
+body 606 145 415 29 30
+body 607 174 415 29 30
+body 608 978 231 27 31
+body 609 0 262 27 31
+body 610 576 293 24 31
+body 611 441 475 25 30
+body 612 854 649 27 28
+body 613 78 677 26 28
+body 614 656 786 29 26
+body 615 741 705 30 27
+body 616 343 705 31 27
+body 617 0 621 32 28
+body 618 565 137 33 31
+body 619 47 72 36 32
+body 620 83 72 36 32
+body 621 119 72 36 32
+body 622 902 169 31 31
+body 623 933 169 31 31
+body 624 899 355 31 30
+body 625 0 563 30 29
+body 626 563 534 31 29
+body 627 414 563 29 29
+body 628 224 445 28 30
+body 629 853 445 27 30
+body 630 261 475 26 30
+body 631 287 475 26 30
+body 632 628 262 25 31
+body 633 600 293 24 31
+body 634 880 445 27 30
+body 635 443 563 29 29
+body 636 0 649 29 28
+body 637 794 812 29 25
+body 638 823 812 29 25
+body 639 852 812 29 25
+body 640 881 812 28 25
+body 641 176 732 29 27
+body 642 222 759 27 27
+body 643 567 759 25 27
+body 644 592 759 25 27
+body 645 761 759 24 27
+body 646 154 677 25 28
+body 647 132 592 26 29
+body 648 203 415 29 30
+body 649 27 262 27 31
+body 650 232 415 29 30
+body 651 472 563 29 29
+body 652 29 649 29 28
+body 653 374 705 31 27
+body 654 405 705 31 27
+body 655 205 732 29 27
+body 656 234 732 29 27
+body 657 249 759 27 27
+body 658 276 759 27 27
+body 659 303 759 27 27
+body 660 330 759 27 27
+body 661 881 649 27 28
+body 662 594 534 31 29
+body 663 839 324 32 30
+body 664 624 293 24 31
+body 665 158 592 26 29
+body 666 908 649 27 28
+body 667 638 732 28 27
+body 668 771 705 30 27
+body 669 801 705 30 27
+body 670 187 786 30 26
+body 671 217 786 30 26
+body 672 685 786 29 26
+body 673 831 705 30 27
+body 674 263 732 29 27
+body 675 292 732 29 27
+body 676 861 705 30 27
+body 677 321 732 29 27
+body 678 58 649 29 28
+body 679 501 563 29 29
+body 680 261 415 29 30
+body 681 290 415 29 30
+body 682 530 563 29 29
+body 683 30 563 30 29
+body 684 0 534 32 29
+body 685 60 563 30 29
+body 686 559 563 29 29
+body 687 319 415 29 30
+body 688 540 385 30 30
+body 689 964 169 31 31
+body 690 0 200 31 31
+body 691 0 169 32 31
+body 692 31 200 31 31
+body 693 62 200 31 31
+body 694 570 385 30 30
+body 695 871 324 32 30
+body 696 32 534 32 29
+body 697 625 534 31 29
+body 698 90 563 30 29
+body 699 930 355 31 30
+body 700 32 169 32 31
+body 701 64 169 32 31
+body 702 598 137 33 31
+body 703 348 415 29 30
+body 704 120 563 30 29
+body 705 150 563 30 29
+body 706 656 534 31 29
+body 707 687 534 31 29
+body 708 180 563 30 29
+body 709 210 563 30 29
+body 710 377 415 29 30
+body 711 406 415 29 30
+body 712 0 231 29 31
+body 713 453 200 30 31
+body 714 483 200 30 31
+body 715 513 200 30 31
+body 716 29 231 29 31
+body 717 435 415 29 30
+body 718 252 445 28 30
+body 719 280 445 28 30
+body 720 464 415 29 30
+body 721 58 231 29 31
+body 722 87 231 29 31
+body 723 54 262 27 31
+body 724 961 355 31 30
+body 725 493 415 29 30
+body 726 522 415 29 30
+body 727 116 231 29 31
+body 728 145 231 29 31
+body 729 81 262 27 31
+body 730 308 445 28 30
+body 731 336 445 28 30
+body 732 907 445 27 30
+body 733 424 262 26 31
+body 734 653 262 25 31
+body 735 648 293 24 31
+body 736 934 445 27 30
+body 737 87 649 29 28
+body 738 714 786 29 26
+body 739 190 838 29 24
+body 740 274 838 27 23
+body 741 301 838 24 23
+body 742 77 838 24 25
+body 743 666 732 28 27
+body 744 982 563 27 29
+body 745 390 105 25 32
+body 746 149 38 24 34
+body 747 0 137 24 32
+body 748 672 293 24 31
+body 749 696 293 24 31
+body 750 562 475 24 30
+body 751 720 293 24 31
+body 752 744 293 24 31
+body 753 768 293 24 31
+body 754 586 475 24 30
+body 755 610 475 24 30
+body 756 634 475 24 30
+body 757 694 732 28 27
+body 758 116 649 29 28
+body 759 145 649 29 28
+body 760 174 649 29 28
+body 761 203 649 29 28
+body 762 606 649 28 28
+body 763 634 649 28 28
+body 764 722 732 28 27
+body 765 750 732 28 27
+body 766 778 732 28 27
+body 767 887 786 28 26
+body 768 806 732 28 27
+body 769 834 732 28 27
+body 770 862 732 28 27
+body 771 551 415 29 30
+body 772 588 563 29 29
+body 773 350 732 29 27
+body 774 55 812 27 26
+body 775 27 838 25 25
+body 776 52 838 25 25
+body 777 428 812 25 26
+body 778 232 649 29 28
+body 779 818 563 28 29
+body 780 24 137 24 32
+body 781 173 38 24 34
+body 782 0 72 24 33
+body 783 792 293 24 31
+body 784 816 293 24 31
+body 785 658 475 24 30
+body 786 304 592 24 29
+body 787 682 475 24 30
+body 788 313 475 26 30
+body 789 0 592 27 29
+body 790 379 732 29 27
+body 791 247 786 30 26
+body 792 96 786 31 26
+body 793 450 262 26 31
+body 794 486 231 28 31
+body 795 174 231 29 31
+body 796 514 231 28 31
+body 797 339 475 26 30
+body 798 365 475 26 30
+body 799 364 445 28 30
+body 800 846 563 28 29
+body 801 261 649 29 28
+body 802 408 732 29 27
+body 803 277 786 30 26
+body 804 307 786 30 26
+body 805 706 475 24 30
+body 806 347 677 24 28
+body 807 453 812 25 26
+body 808 324 812 26 26
+body 809 82 812 27 26
+body 810 350 812 26 26
+body 811 376 812 26 26
+body 812 541 759 26 27
+body 813 27 592 27 29
+body 814 422 38 30 33
+body 815 452 38 30 33
+body 816 500 72 30 32
+body 817 580 415 29 30
+body 818 609 415 29 30
+body 819 638 415 29 30
+body 820 667 415 29 30
+body 821 392 445 28 30
+body 822 696 415 29 30
+body 823 203 231 29 31
+body 824 725 415 29 30
+body 825 600 385 30 30
+body 826 992 355 31 30
+body 827 598 677 32 27
+body 828 64 534 32 29
+body 829 903 324 32 30
+body 830 935 324 32 30
+body 831 967 324 32 30
+body 832 96 534 32 29
+body 833 128 534 32 29
+body 834 630 677 32 27
+body 835 984 759 32 26
+body 836 645 812 31 25
+body 837 436 705 31 27
+body 838 342 621 31 28
+body 839 467 705 31 27
+body 840 662 677 32 27
+body 841 694 677 32 27
+body 842 890 732 28 27
+body 843 915 786 28 26
+body 844 943 786 28 26
+body 845 909 812 28 25
+body 846 971 786 28 26
+body 847 918 732 28 27
+body 848 946 732 28 27
+body 849 974 732 28 27
+body 850 0 759 28 27
+body 851 28 759 28 27
+body 852 743 786 29 26
+body 853 676 812 30 25
+body 854 101 838 30 24
+body 855 131 838 30 24
+body 856 706 812 30 25
+body 857 772 786 29 26
+body 858 801 786 29 26
+body 859 498 705 31 27
+body 860 0 786 32 26
+body 861 404 677 33 27
+body 862 437 677 33 27
+body 863 32 786 32 26
+body 864 64 786 32 26
+body 865 529 705 31 27
+body 866 726 677 32 27
+body 867 758 677 32 27
+body 868 790 677 32 27
+body 869 822 677 32 27
+body 870 662 649 28 28
+body 871 290 649 29 28
+body 872 437 732 29 27
+body 873 466 732 29 27
+body 874 319 649 29 28
+body 875 348 649 29 28
+body 876 493 621 30 28
+body 877 523 621 30 28
+body 878 553 621 30 28
+body 879 891 705 30 27
+body 880 921 705 30 27
+body 881 951 705 30 27
+body 882 785 759 34 26
+body 883 643 592 34 28
+body 884 774 505 33 29
+body 885 678 324 33 30
+body 886 254 72 33 32
+body 887 631 137 33 31
+body 888 56 759 28 27
+body 889 377 649 29 28
+body 890 406 649 29 28
+body 891 690 649 28 28
+body 892 718 649 28 28
+body 893 84 759 28 27
+body 894 112 759 28 27
+body 895 754 415 29 30
+body 896 542 231 28 31
+body 897 232 231 29 31
+body 898 570 231 28 31
+body 899 598 231 28 31
+body 900 420 445 28 30
+body 901 961 445 27 30
+body 902 988 445 27 30
+body 903 402 812 26 26
+body 904 109 812 27 26
+body 905 937 812 27 25
+body 906 964 812 27 25
+body 907 991 812 27 25
+body 908 0 838 27 25
+body 909 583 621 30 28
+body 910 613 621 30 28
+body 911 643 621 30 28
+body 912 673 621 30 28
+body 913 981 705 30 27
+body 914 0 732 30 27
+body 915 30 732 30 27
+body 916 560 705 31 27
+body 917 854 677 32 27
+body 918 886 677 32 27
+body 919 918 677 32 27
+body 920 950 677 32 27
+body 921 982 677 32 27
+body 922 0 705 32 27
+body 923 32 705 32 27
+body 924 136 812 27 26
+body 925 357 759 27 27
+body 926 163 812 27 26
+body 927 190 812 27 26
+body 928 217 812 27 26
+body 929 244 812 27 26
+body 930 919 759 33 26
+body 931 677 592 34 28
+body 932 274 505 34 29
+body 933 308 505 34 29
+body 934 342 505 34 29
+body 935 711 592 34 28
+body 936 745 592 34 28
+body 937 819 759 34 26
+body 938 478 812 34 25
+body 939 512 812 34 25
+body 940 376 505 34 29
+body 941 753 475 37 29
+body 942 207 324 36 30
+body 943 243 324 36 30
+body 944 790 475 37 29
+body 945 827 475 37 29
+body 946 900 475 36 29
+body 947 0 505 35 29
+body 948 35 505 35 29
+body 949 410 505 34 29
+body 950 703 621 30 28
+body 951 733 621 30 28
+body 952 763 621 30 28
+body 953 793 621 30 28
+body 954 823 621 30 28
+body 955 853 621 30 28
+body 956 495 732 29 27
+body 957 830 786 29 26
+body 958 524 732 29 27
+body 959 271 812 27 26
+body 960 0 812 28 26
+body 961 553 732 29 27
+body 962 435 649 29 28
+body 963 617 563 29 29
+body 964 646 563 29 29
+body 965 675 563 29 29
+body 966 704 563 29 29
+body 967 0 475 27 30
+body 968 108 262 27 31
+body 969 135 262 27 31
+body 970 27 105 27 32
+body 971 384 759 27 27
+body 972 140 759 28 27
+body 973 464 649 29 28
+body 974 493 649 29 28
+body 975 733 563 29 29
+body 976 783 415 29 30
+body 977 812 415 29 30
+body 978 841 415 29 30
+body 979 870 415 29 30
+body 980 162 262 27 31
+body 981 189 262 27 31
+body 982 54 105 27 32
+body 983 883 621 30 28
+body 984 630 385 30 30
+body 985 899 415 29 30
+body 986 261 231 29 31
+body 987 812 72 28 32
+body 988 559 72 29 32
+body 989 626 231 28 31
+body 990 476 262 26 31
+body 991 502 262 26 31
+body 992 840 293 24 31
+body 993 678 262 25 31
+body 994 703 262 25 31
+idle down 0 ticks 2 lamp1 103,99 seat1 103,99 at body:0,92,95
+idle down 1 ticks 2 lamp1 104,99 seat1 104,99 at body:0,92,95
+idle down 2 ticks 2 lamp1 104,99 seat1 104,99 at body:1,92,95
+idle down 3 ticks 2 lamp1 104,99 seat1 104,99 at body:2,92,95
+idle down 4 ticks 10 lamp1 104,98 seat1 104,98 at body:3,92,94
+idle down 5 ticks 4 lamp1 104,98 seat1 104,98 at body:4,93,94
+idle down 6 ticks 2 lamp1 104,98 seat1 104,98 at body:5,93,94
+idle down 7 ticks 6 lamp1 104,98 seat1 104,98 at body:6,93,94
+idle down 8 ticks 2 lamp1 104,98 seat1 104,98 at body:7,93,94
+idle down 9 ticks 8 lamp1 104,98 seat1 104,98 at body:8,93,94
+idle down 10 ticks 2 lamp1 104,99 seat1 104,99 at body:9,93,95
+idle down 11 ticks 6 lamp1 104,99 seat1 104,99 at body:10,93,95
+idle down 12 ticks 2 lamp1 104,99 seat1 104,99 at body:11,92,95
+idle down 13 ticks 12 lamp1 104,99 seat1 104,99 at body:12,92,95
+idle down 14 ticks 2 lamp1 104,99 seat1 104,99 at body:13,92,95
+idle down 15 ticks 2 lamp1 104,99 seat1 104,99 at body:0,92,95
+idle down 16 ticks 2 lamp1 103,99 seat1 103,99 at body:0,92,95
+idle down 17 ticks 2 lamp1 103,99 seat1 103,99 at body:1,92,95
+idle down 18 ticks 2 lamp1 103,99 seat1 103,99 at body:2,92,95
+idle down 19 ticks 10 lamp1 103,98 seat1 103,98 at body:3,92,94
+idle down 20 ticks 4 lamp1 103,98 seat1 103,98 at body:14,91,94
+idle down 21 ticks 2 lamp1 103,98 seat1 103,98 at body:15,91,94
+idle down 22 ticks 6 lamp1 103,98 seat1 103,98 at body:16,91,94
+idle down 23 ticks 2 lamp1 103,98 seat1 103,98 at body:17,91,94
+idle down 24 ticks 8 lamp1 103,98 seat1 103,98 at body:18,91,94
+idle down 25 ticks 2 lamp1 103,99 seat1 103,99 at body:19,91,95
+idle down 26 ticks 6 lamp1 103,99 seat1 103,99 at body:20,91,95
+idle down 27 ticks 2 lamp1 103,99 seat1 103,99 at body:21,92,95
+idle down 28 ticks 12 lamp1 103,99 seat1 103,99 at body:12,92,95
+idle down 29 ticks 2 lamp1 103,99 seat1 103,99 at body:13,92,95
+idle up 0 ticks 2 lamp1 103,99 seat1 103,99 at body:22,92,95
+idle up 1 ticks 6 lamp1 104,99 seat1 104,99 at body:22,92,95
+idle up 2 ticks 10 lamp1 104,98 seat1 104,98 at body:23,92,94
+idle up 3 ticks 6 lamp1 104,98 seat1 104,98 at body:24,93,94
+idle up 4 ticks 8 lamp1 104,98 seat1 104,98 at body:25,93,94
+idle up 5 ticks 8 lamp1 104,98 seat1 104,98 at body:26,93,94
+idle up 6 ticks 8 lamp1 104,99 seat1 104,99 at body:27,93,95
+idle up 7 ticks 16 lamp1 104,99 seat1 104,99 at body:28,92,95
+idle up 8 ticks 2 lamp1 104,99 seat1 104,99 at body:22,92,95
+idle up 9 ticks 6 lamp1 103,99 seat1 103,99 at body:22,92,95
+idle up 10 ticks 10 lamp1 103,98 seat1 103,98 at body:23,92,94
+idle up 11 ticks 6 lamp1 103,98 seat1 103,98 at body:29,91,94
+idle up 12 ticks 8 lamp1 103,98 seat1 103,98 at body:30,91,94
+idle up 13 ticks 8 lamp1 103,98 seat1 103,98 at body:31,91,94
+idle up 14 ticks 8 lamp1 103,99 seat1 103,99 at body:32,91,95
+idle up 15 ticks 16 lamp1 103,99 seat1 103,99 at body:28,92,95
+idle right 0 ticks 4 lamp1 96,100 seat1 96,100 at body:33,89,95
+idle right 1 ticks 2 lamp1 96,100 seat1 96,100 at body:34,89,95
+idle right 2 ticks 2 lamp1 96,100 seat1 96,100 at body:35,89,95
+idle right 3 ticks 10 lamp1 96,99 seat1 96,99 at body:36,89,94
+idle right 4 ticks 4 lamp1 97,99 seat1 97,99 at body:37,90,94
+idle right 5 ticks 2 lamp1 97,99 seat1 97,99 at body:38,90,94
+idle right 6 ticks 6 lamp1 97,99 seat1 97,99 at body:39,90,94
+idle right 7 ticks 2 lamp1 97,99 seat1 97,99 at body:40,90,94
+idle right 8 ticks 8 lamp1 97,99 seat1 97,99 at body:41,90,94
+idle right 9 ticks 2 lamp1 97,100 seat1 97,100 at body:42,90,95
+idle right 10 ticks 6 lamp1 97,100 seat1 97,100 at body:43,90,95
+idle right 11 ticks 2 lamp1 96,100 seat1 96,100 at body:44,89,95
+idle right 12 ticks 6 lamp1 96,100 seat1 96,100 at body:45,89,95
+idle right 13 ticks 8 lamp1 96,100 seat1 96,100 at body:46,89,95
+idle right 14 ticks 4 lamp1 96,100 seat1 96,100 at body:33,89,95
+idle right 15 ticks 2 lamp1 96,100 seat1 96,100 at body:34,89,95
+idle right 16 ticks 2 lamp1 96,100 seat1 96,100 at body:35,89,95
+idle right 17 ticks 10 lamp1 96,99 seat1 96,99 at body:36,89,94
+idle right 18 ticks 4 lamp1 95,99 seat1 95,99 at body:47,88,94
+idle right 19 ticks 2 lamp1 95,99 seat1 95,99 at body:48,88,94
+idle right 20 ticks 6 lamp1 95,99 seat1 95,99 at body:49,88,94
+idle right 21 ticks 2 lamp1 95,99 seat1 95,99 at body:50,88,94
+idle right 22 ticks 8 lamp1 95,99 seat1 95,99 at body:51,88,94
+idle right 23 ticks 2 lamp1 95,100 seat1 95,100 at body:52,88,95
+idle right 24 ticks 6 lamp1 95,100 seat1 95,100 at body:53,88,95
+idle right 25 ticks 2 lamp1 96,100 seat1 96,100 at body:54,89,95
+idle right 26 ticks 6 lamp1 96,100 seat1 96,100 at body:45,89,95
+idle right 27 ticks 8 lamp1 96,100 seat1 96,100 at body:46,89,95
+walk down 0 ticks 2 lamp1 102,98 seat1 103,98 at body:55,88,93
+walk down 1 ticks 2 lamp1 101,97 seat1 103,98 at body:56,89,93
+walk down 2 ticks 2 lamp1 102,97 seat1 105,99 at body:57,90,94
+walk down 3 ticks 2 lamp1 103,97 seat1 106,100 at body:58,91,95
+walk down 4 ticks 2 lamp1 105,98 seat1 108,100 at body:59,92,95
+walk down 5 ticks 2 lamp1 107,98 seat1 109,99 at body:60,93,94
+walk down 6 ticks 2 lamp1 109,98 seat1 109,98 at body:61,93,93
+walk down 7 ticks 2 lamp1 110,97 seat1 108,98 at body:62,92,93
+walk down 8 ticks 2 lamp1 110,97 seat1 107,99 at body:63,92,94
+walk down 9 ticks 2 lamp1 108,98 seat1 105,100 at body:64,90,95
+walk down 10 ticks 2 lamp1 107,98 seat1 103,100 at body:65,89,95
+walk down 11 ticks 2 lamp1 104,98 seat1 102,99 at body:66,88,94
+walk up 0 ticks 2 lamp1 102,100 seat1 102,98 at body:67,88,94
+walk up 1 ticks 2 lamp1 102,100 seat1 103,98 at body:68,89,94
+walk up 2 ticks 2 lamp1 102,100 seat1 105,99 at body:69,90,95
+walk up 3 ticks 2 lamp1 104,100 seat1 106,100 at body:70,92,96
+walk up 4 ticks 2 lamp1 105,100 seat1 107,100 at body:71,93,96
+walk up 5 ticks 2 lamp1 107,100 seat1 108,99 at body:72,94,95
+walk up 6 ticks 2 lamp1 109,100 seat1 109,98 at body:73,94,94
+walk up 7 ticks 2 lamp1 109,100 seat1 108,98 at body:74,93,94
+walk up 8 ticks 2 lamp1 109,100 seat1 107,99 at body:75,92,95
+walk up 9 ticks 2 lamp1 108,100 seat1 105,100 at body:76,90,96
+walk up 10 ticks 2 lamp1 106,100 seat1 103,100 at body:77,89,96
+walk up 11 ticks 2 lamp1 104,100 seat1 102,99 at body:78,88,95
+walk right 0 ticks 2 lamp1 94,99 seat1 95,98 at body:79,87,92
+walk right 1 ticks 2 lamp1 94,99 seat1 96,98 at body:80,88,92
+walk right 2 ticks 2 lamp1 95,98 seat1 98,99 at body:81,90,93
+walk right 3 ticks 2 lamp1 96,99 seat1 99,100 at body:82,91,94
+walk right 4 ticks 2 lamp1 97,99 seat1 99,100 at body:83,91,94
+walk right 5 ticks 2 lamp1 98,100 seat1 97,99 at body:84,90,93
+walk right 6 ticks 2 lamp1 97,99 seat1 96,98 at body:85,89,92
+walk right 7 ticks 2 lamp1 97,99 seat1 96,98 at body:86,88,92
+walk right 8 ticks 2 lamp1 96,98 seat1 97,99 at body:87,88,93
+walk right 9 ticks 2 lamp1 96,99 seat1 97,100 at body:88,89,94
+walk right 10 ticks 2 lamp1 95,99 seat1 96,100 at body:89,89,94
+walk right 11 ticks 2 lamp1 95,100 seat1 95,99 at body:90,88,93
+run_in down 0 ticks 2 lamp1 104,98 seat1 104,98 at body:91,92,95
+run_in down 1 ticks 2 lamp1 104,97 seat1 105,99 at body:92,91,95
+run_in down 2 ticks 2 lamp1 105,96 seat1 106,99 at body:93,91,95
+run_in down 3 ticks 2 lamp1 106,96 seat1 108,99 at body:94,90,95
+run_in down 4 ticks 2 lamp1 107,96 seat1 108,99 at body:95,88,94
+run_in down 5 ticks 2 lamp1 109,95 seat1 109,97 at body:96,85,92
+run_in up 0 ticks 2 lamp1 104,99 seat1 104,98 at body:97,92,95
+run_in up 1 ticks 2 lamp1 104,100 seat1 106,99 at body:98,91,95
+run_in up 2 ticks 2 lamp1 106,101 seat1 108,99 at body:99,90,94
+run_in up 3 ticks 2 lamp1 109,102 seat1 110,100 at body:100,89,94
+run_in up 4 ticks 2 lamp1 112,104 seat1 112,101 at body:101,87,93
+run_in up 5 ticks 2 lamp1 114,104 seat1 115,100 at body:102,85,91
+run_in right 0 ticks 2 lamp1 96,99 seat1 96,99 at body:103,89,95
+run_in right 1 ticks 2 lamp1 95,99 seat1 97,99 at body:104,89,94
+run_in right 2 ticks 2 lamp1 95,99 seat1 98,99 at body:105,89,93
+run_in right 3 ticks 2 lamp1 94,99 seat1 98,98 at body:106,90,90
+run_in right 4 ticks 2 lamp1 94,97 seat1 97,96 at body:107,89,88
+run_in right 5 ticks 2 lamp1 93,95 seat1 95,95 at body:108,87,91
+run down 0 ticks 2 lamp1 110,97 seat1 110,98 at body:109,84,93
+run down 1 ticks 2 lamp1 109,97 seat1 110,100 at body:110,85,95
+run down 2 ticks 2 lamp1 110,98 seat1 112,101 at body:111,86,96
+run down 3 ticks 2 lamp1 110,98 seat1 114,100 at body:112,88,95
+run down 4 ticks 2 lamp1 112,98 seat1 115,98 at body:113,89,93
+run down 5 ticks 2 lamp1 114,97 seat1 116,97 at body:114,90,92
+run down 6 ticks 2 lamp1 116,97 seat1 116,98 at body:115,90,93
+run down 7 ticks 2 lamp1 117,97 seat1 116,100 at body:116,89,95
+run down 8 ticks 2 lamp1 116,98 seat1 114,101 at body:117,88,96
+run down 9 ticks 2 lamp1 116,98 seat1 112,100 at body:118,86,95
+run down 10 ticks 2 lamp1 114,98 seat1 111,98 at body:119,85,93
+run down 11 ticks 2 lamp1 112,97 seat1 110,97 at body:120,84,92
+run up 0 ticks 2 lamp1 116,104 seat1 116,101 at body:121,84,92
+run up 1 ticks 2 lamp1 116,104 seat1 116,103 at body:122,85,94
+run up 2 ticks 2 lamp1 118,104 seat1 118,104 at body:123,86,95
+run up 3 ticks 2 lamp1 119,105 seat1 120,103 at body:124,88,94
+run up 4 ticks 2 lamp1 121,105 seat1 121,101 at body:125,89,92
+run up 5 ticks 2 lamp1 122,104 seat1 122,100 at body:126,90,91
+run up 6 ticks 2 lamp1 122,104 seat1 122,101 at body:127,90,92
+run up 7 ticks 2 lamp1 122,104 seat1 122,103 at body:128,89,94
+run up 8 ticks 2 lamp1 120,104 seat1 120,104 at body:129,88,95
+run up 9 ticks 2 lamp1 119,105 seat1 118,103 at body:130,86,94
+run up 10 ticks 2 lamp1 117,105 seat1 117,101 at body:131,85,92
+run up 11 ticks 2 lamp1 116,104 seat1 116,100 at body:132,84,91
+run right 0 ticks 2 lamp1 91,96 seat1 92,97 at body:133,86,97
+run right 1 ticks 2 lamp1 91,97 seat1 94,98 at body:134,87,98
+run right 2 ticks 2 lamp1 91,98 seat1 96,99 at body:135,89,99
+run right 3 ticks 2 lamp1 93,97 seat1 98,97 at body:136,91,94
+run right 4 ticks 2 lamp1 94,95 seat1 97,96 at body:137,91,93
+run right 5 ticks 2 lamp1 95,94 seat1 96,95 at body:138,89,92
+run right 6 ticks 2 lamp1 95,95 seat1 94,97 at body:139,88,97
+run right 7 ticks 2 lamp1 94,97 seat1 94,98 at body:140,87,98
+run right 8 ticks 2 lamp1 93,98 seat1 95,99 at body:141,87,99
+run right 9 ticks 2 lamp1 93,98 seat1 95,97 at body:142,89,94
+run right 10 ticks 2 lamp1 92,97 seat1 94,96 at body:143,89,93
+run right 11 ticks 2 lamp1 92,96 seat1 93,95 at body:144,87,92
+halt down 0 ticks 2 lamp1 112,100 seat1 115,102 go 2.0 at body:145,89,97
+halt down 1 ticks 2 lamp1 111,101 seat1 114,103 go 2.0 at body:146,89,98
+halt down 2 ticks 2 lamp1 112,103 seat1 112,101 go 1.0 at body:147,89,97
+halt down 3 ticks 2 lamp1 112,103 seat1 110,99 go 1.0 at body:148,90,95
+halt down 4 ticks 2 lamp1 111,102 seat1 109,99 go 1.0 at body:149,89,94
+halt down 5 ticks 2 lamp1 110,101 seat1 107,99 at body:150,90,94
+halt down 6 ticks 2 lamp1 108,100 seat1 105,98 at body:151,91,94
+halt down 7 ticks 2 lamp1 105,99 seat1 103,98 at body:0,92,95
+halt down 8 ticks 2 lamp1 103,98 seat1 103,98 at body:152,92,95
+halt down 9 ticks 2 lamp1 102,97 seat1 103,98 at body:152,92,95
+halt down 10 ticks 2 lamp1 101,97 seat1 103,98 at body:152,92,95
+halt down 11 ticks 2 lamp1 102,97 seat1 103,98 at body:152,92,95
+halt down 12 ticks 2 lamp1 102,97 seat1 104,98 at body:152,92,95
+halt down 13 ticks 4 lamp1 103,98 seat1 104,98 at body:152,92,95
+halt down 14 ticks 4 lamp1 104,98 seat1 104,98 at body:0,92,95
+halt down 15 ticks 8 lamp1 104,98 seat1 104,98 at body:153,92,95
+halt up 0 ticks 2 lamp1 118,104 seat1 120,106 go 2.0 at body:154,89,97
+halt up 1 ticks 2 lamp1 118,105 seat1 119,106 go 2.0 at body:155,89,98
+halt up 2 ticks 2 lamp1 118,103 seat1 117,105 go 1.0 at body:156,89,97
+halt up 3 ticks 2 lamp1 116,103 seat1 114,102 go 1.0 at body:157,90,95
+halt up 4 ticks 2 lamp1 113,102 seat1 111,101 go 1.0 at body:158,89,94
+halt up 5 ticks 2 lamp1 110,101 seat1 109,100 at body:159,90,94
+halt up 6 ticks 2 lamp1 108,100 seat1 106,99 at body:160,91,94
+halt up 7 ticks 2 lamp1 105,98 seat1 104,98 at body:22,92,95
+halt up 8 ticks 2 lamp1 103,97 seat1 103,98 at body:161,92,95
+halt up 9 ticks 2 lamp1 102,97 seat1 103,98 at body:161,92,95
+halt up 10 ticks 2 lamp1 101,97 seat1 103,98 at body:161,92,95
+halt up 11 ticks 2 lamp1 102,97 seat1 103,98 at body:161,92,95
+halt up 12 ticks 2 lamp1 102,98 seat1 104,98 at body:161,92,95
+halt up 13 ticks 4 lamp1 103,98 seat1 104,98 at body:161,92,95
+halt up 14 ticks 4 lamp1 104,98 seat1 104,98 at body:22,92,95
+halt up 15 ticks 8 lamp1 104,98 seat1 104,98 at body:162,92,95
+halt right 0 ticks 2 lamp1 92,99 seat1 92,102 go 2.0 at body:163,86,102
+halt right 1 ticks 2 lamp1 92,101 seat1 90,103 go 2.0 at body:164,84,100
+halt right 2 ticks 2 lamp1 92,101 seat1 91,102 go 1.0 at body:165,85,98
+halt right 3 ticks 2 lamp1 92,100 seat1 92,99 go 1.0 at body:166,86,93
+halt right 4 ticks 2 lamp1 93,99 seat1 93,99 go 1.0 at body:167,86,91
+halt right 5 ticks 2 lamp1 93,99 seat1 94,99 at body:168,87,91
+halt right 6 ticks 2 lamp1 94,99 seat1 95,99 at body:169,88,93
+halt right 7 ticks 2 lamp1 95,99 seat1 95,99 at body:170,88,94
+halt right 8 ticks 2 lamp1 96,99 seat1 95,99 at body:171,89,95
+halt right 9 ticks 2 lamp1 96,99 seat1 96,99 at body:172,88,95
+halt right 10 ticks 2 lamp1 96,99 seat1 96,99 at body:173,88,95
+halt right 11 ticks 2 lamp1 96,99 seat1 96,99 at body:174,88,95
+halt right 12 ticks 2 lamp1 96,99 seat1 96,99 at body:175,88,95
+halt right 13 ticks 4 lamp1 96,99 seat1 96,99 at body:176,88,95
+halt right 14 ticks 4 lamp1 96,99 seat1 96,99 at body:33,89,95
+halt right 15 ticks 8 lamp1 96,99 seat1 96,99 at body:177,88,94
+dash down 0 ticks 2 lamp1 103,99 seat1 103,101 at body:178,91,98
+dash down 1 ticks 2 lamp1 103,100 seat1 103,103 at body:179,92,100
+dash down 2 ticks 2 lamp1 103,102 seat1 103,103 at body:180,91,100
+dash down 3 ticks 2 lamp1 103,103 seat1 103,103 at body:181,91,100
+dash down 4 ticks 2 lamp1 106,98 seat1 109,100 lift 3 go 10.0 at body:182,90,96
+dash down 5 ticks 2 lamp1 111,100 seat1 113,103 lift 5 go 9.0 at body:183,89,98
+dash down 6 ticks 2 lamp1 111,99 seat1 113,103 lift 6 go 8.0 at body:184,87,98
+dash down 7 ticks 2 lamp1 112,99 seat1 113,103 lift 7 go 7.0 at body:185,86,98
+dash down 8 ticks 2 lamp1 112,99 seat1 113,103 lift 7 go 6.0 at body:186,87,98
+dash down 9 ticks 2 lamp1 113,99 seat1 114,103 lift 6 go 5.0 at body:187,88,98
+dash down 10 ticks 2 lamp1 113,98 seat1 113,102 lift 5 go 4.0 at body:188,87,97
+dash down 11 ticks 2 lamp1 111,97 seat1 110,101 lift 4 go 3.0 at body:189,89,96
+dash down 12 ticks 2 lamp1 109,95 seat1 107,98 lift 3 go 2.0 at body:190,90,94
+dash down 13 ticks 2 lamp1 107,95 seat1 104,98 lift 2 go 2.0 at body:191,90,94
+dash down 14 ticks 2 lamp1 107,94 seat1 104,97 at body:192,90,94
+dash down 15 ticks 2 lamp1 106,99 seat1 105,103 at body:193,90,100
+dash down 16 ticks 2 lamp1 106,98 seat1 105,102 at body:194,90,99
+dash down 17 ticks 2 lamp1 105,100 seat1 105,101 at body:195,90,98
+dash down 18 ticks 2 lamp1 105,101 seat1 104,101 at body:196,92,98
+dash down 19 ticks 2 lamp1 104,101 seat1 104,99 at body:197,92,96
+dash down 20 ticks 2 lamp1 104,101 seat1 104,99 at body:198,92,96
+dash down 21 ticks 2 lamp1 104,101 seat1 104,98 at body:199,92,95
+dash down 22 ticks 2 lamp1 104,100 seat1 104,98 at body:0,92,95
+dash up 0 ticks 2 lamp1 103,99 seat1 103,101 at body:200,91,98
+dash up 1 ticks 2 lamp1 103,100 seat1 103,103 at body:201,92,100
+dash up 2 ticks 2 lamp1 103,102 seat1 103,103 at body:202,92,100
+dash up 3 ticks 2 lamp1 103,103 seat1 103,103 at body:203,91,100
+dash up 4 ticks 2 lamp1 109,102 seat1 110,98 lift 3 go 10.0 at body:204,90,92
+dash up 5 ticks 2 lamp1 113,102 seat1 114,98 lift 5 go 9.0 at body:205,90,91
+dash up 6 ticks 2 lamp1 116,103 seat1 117,99 lift 6 go 8.0 at body:206,88,91
+dash up 7 ticks 2 lamp1 118,104 seat1 118,100 lift 7 go 7.0 at body:207,86,91
+dash up 8 ticks 2 lamp1 119,104 seat1 119,100 lift 7 go 6.0 at body:208,87,91
+dash up 9 ticks 2 lamp1 119,103 seat1 119,99 lift 6 go 5.0 at body:209,88,91
+dash up 10 ticks 2 lamp1 117,103 seat1 117,99 lift 5 go 4.0 at body:210,88,91
+dash up 11 ticks 2 lamp1 114,103 seat1 113,99 lift 4 go 3.0 at body:211,88,92
+dash up 12 ticks 2 lamp1 111,103 seat1 109,100 lift 3 go 2.0 at body:212,89,94
+dash up 13 ticks 2 lamp1 107,101 seat1 104,99 lift 2 go 2.0 at body:213,92,95
+dash up 14 ticks 2 lamp1 108,99 seat1 104,98 at body:214,92,95
+dash up 15 ticks 2 lamp1 108,100 seat1 105,103 at body:215,93,100
+dash up 16 ticks 2 lamp1 106,100 seat1 105,102 at body:216,94,99
+dash up 17 ticks 2 lamp1 105,100 seat1 105,101 at body:217,93,98
+dash up 18 ticks 2 lamp1 105,100 seat1 104,101 at body:218,93,98
+dash up 19 ticks 2 lamp1 104,100 seat1 104,99 at body:219,92,96
+dash up 20 ticks 2 lamp1 104,100 seat1 104,99 at body:220,92,96
+dash up 21 ticks 2 lamp1 104,100 seat1 104,98 at body:221,92,95
+dash up 22 ticks 2 lamp1 104,99 seat1 104,98 at body:22,92,95
+dash right 0 ticks 2 lamp1 96,100 seat1 94,102 at body:222,86,98
+dash right 1 ticks 2 lamp1 95,101 seat1 94,104 at body:223,87,100
+dash right 2 ticks 2 lamp1 94,103 seat1 94,104 at body:224,87,100
+dash right 3 ticks 2 lamp1 94,104 seat1 94,104 at body:225,86,100
+dash right 4 ticks 2 lamp1 85,107 seat1 102,98 lift 3 go 10.0 at body:226,93,91
+dash right 5 ticks 2 lamp1 79,108 seat1 108,98 lift 5 go 9.0 at body:227,91,92
+dash right 6 ticks 2 lamp1 75,108 seat1 107,98 lift 6 go 8.0 at body:228,91,95
+dash right 7 ticks 2 lamp1 73,107 seat1 106,98 lift 7 go 7.0 at body:229,91,98
+dash right 8 ticks 2 lamp1 72,106 seat1 106,98 lift 7 go 6.0 at body:230,91,98
+dash right 9 ticks 2 lamp1 72,104 seat1 105,98 lift 6 go 5.0 at body:231,91,98
+dash right 10 ticks 2 lamp1 73,102 seat1 104,99 lift 5 go 4.0 at body:232,91,99
+dash right 11 ticks 2 lamp1 74,101 seat1 100,99 lift 4 go 3.0 at body:233,92,95
+dash right 12 ticks 2 lamp1 76,99 seat1 95,99 lift 3 go 2.0 at body:234,88,91
+dash right 13 ticks 2 lamp1 78,98 seat1 93,100 lift 2 go 2.0 at body:235,85,95
+dash right 14 ticks 2 lamp1 80,97 seat1 92,100 at body:236,85,96
+dash right 15 ticks 2 lamp1 83,98 seat1 96,104 at body:237,88,100
+dash right 16 ticks 2 lamp1 86,99 seat1 97,103 at body:238,90,99
+dash right 17 ticks 2 lamp1 88,100 seat1 97,102 at body:239,89,98
+dash right 18 ticks 2 lamp1 91,100 seat1 97,102 at body:240,89,98
+dash right 19 ticks 2 lamp1 93,101 seat1 96,100 at body:241,88,96
+dash right 20 ticks 2 lamp1 95,101 seat1 96,100 at body:242,89,96
+dash right 21 ticks 2 lamp1 96,101 seat1 96,99 at body:243,89,95
+dash right 22 ticks 2 lamp1 97,100 seat1 96,99 at body:244,89,95
+hurt down 0 ticks 2 lamp1 104,100 seat1 108,102 go -2.0 at body:245,85,98
+hurt down 1 ticks 2 lamp1 105,102 seat1 109,103 go -1.0 at body:246,86,98
+hurt down 2 ticks 2 lamp1 106,102 seat1 110,102 go -1.0 at body:247,85,97
+hurt down 3 ticks 2 lamp1 107,103 seat1 111,102 go -1.0 at body:248,86,97
+hurt down 4 ticks 2 lamp1 110,103 seat1 111,100 go -1.0 at body:249,86,96
+hurt down 5 ticks 2 lamp1 112,102 seat1 111,100 at body:250,88,95
+hurt down 6 ticks 2 lamp1 113,101 seat1 110,100 go -1.0 at body:251,90,95
+hurt down 7 ticks 2 lamp1 112,100 seat1 108,100 at body:252,91,95
+hurt down 8 ticks 2 lamp1 110,99 seat1 107,98 at body:253,91,94
+hurt down 9 ticks 2 lamp1 108,98 seat1 105,98 at body:254,92,95
+hurt down 10 ticks 2 lamp1 105,97 seat1 104,98 at body:0,92,95
+hurt down 11 ticks 2 lamp1 103,97 seat1 104,98 at body:152,92,95
+hurt down 12 ticks 4 lamp1 102,97 seat1 104,98 at body:152,92,95
+hurt down 13 ticks 4 lamp1 102,98 seat1 104,98 at body:152,92,95
+hurt down 14 ticks 4 lamp1 103,98 seat1 104,98 at body:0,92,95
+hurt down 15 ticks 8 lamp1 104,98 seat1 104,98 at body:153,92,95
+hurt up 0 ticks 2 lamp1 110,103 seat1 112,105 go -2.0 at body:255,85,98
+hurt up 1 ticks 2 lamp1 113,103 seat1 114,106 go -1.0 at body:256,86,98
+hurt up 2 ticks 2 lamp1 114,103 seat1 115,105 go -1.0 at body:257,85,97
+hurt up 3 ticks 2 lamp1 116,104 seat1 116,105 go -1.0 at body:258,86,97
+hurt up 4 ticks 2 lamp1 116,106 seat1 116,104 go -1.0 at body:259,86,96
+hurt up 5 ticks 2 lamp1 116,106 seat1 115,103 at body:260,88,95
+hurt up 6 ticks 2 lamp1 114,106 seat1 113,102 go -1.0 at body:261,90,95
+hurt up 7 ticks 2 lamp1 112,104 seat1 111,101 at body:262,90,95
+hurt up 8 ticks 2 lamp1 110,102 seat1 108,99 at body:263,90,94
+hurt up 9 ticks 2 lamp1 108,100 seat1 106,98 at body:264,92,95
+hurt up 10 ticks 2 lamp1 105,98 seat1 104,98 at body:22,92,95
+hurt up 11 ticks 2 lamp1 103,97 seat1 104,98 at body:161,92,95
+hurt up 12 ticks 4 lamp1 102,96 seat1 104,98 at body:161,92,95
+hurt up 13 ticks 4 lamp1 102,97 seat1 104,98 at body:161,92,95
+hurt up 14 ticks 4 lamp1 103,98 seat1 104,98 at body:22,92,95
+hurt up 15 ticks 2 lamp1 104,98 seat1 104,98 at body:162,92,95
+hurt up 16 ticks 2 lamp1 104,99 seat1 104,98 at body:162,92,95
+hurt up 17 ticks 2 lamp1 105,99 seat1 104,98 at body:162,92,95
+hurt up 18 ticks 2 lamp1 105,98 seat1 104,98 at body:162,92,95
+hurt right 0 ticks 2 lamp1 90,94 seat1 79,93 go -2.0 at body:265,77,97
+hurt right 1 ticks 2 lamp1 84,92 seat1 82,93 go -1.0 at body:266,78,97
+hurt right 2 ticks 2 lamp1 81,91 seat1 85,92 go -1.0 at body:267,80,96
+hurt right 3 ticks 2 lamp1 80,90 seat1 87,92 go -1.0 at body:268,82,96
+hurt right 4 ticks 2 lamp1 82,90 seat1 89,91 go -1.0 at body:269,83,96
+hurt right 5 ticks 2 lamp1 85,90 seat1 91,90 at body:270,84,95
+hurt right 6 ticks 2 lamp1 88,91 seat1 91,90 go -1.0 at body:271,85,95
+hurt right 7 ticks 2 lamp1 91,91 seat1 91,90 at body:272,85,95
+hurt right 8 ticks 2 lamp1 94,93 seat1 97,99 at body:273,87,92
+hurt right 9 ticks 2 lamp1 97,96 seat1 96,99 at body:274,89,93
+hurt right 10 ticks 2 lamp1 98,98 seat1 96,99 at body:275,89,95
+hurt right 11 ticks 2 lamp1 99,100 seat1 96,99 at body:276,88,95
+hurt right 12 ticks 2 lamp1 98,101 seat1 96,99 at body:277,88,95
+hurt right 13 ticks 2 lamp1 98,101 seat1 96,99 at body:175,88,95
+hurt right 14 ticks 2 lamp1 97,101 seat1 96,99 at body:175,88,95
+hurt right 15 ticks 2 lamp1 96,100 seat1 96,99 at body:176,88,95
+hurt right 16 ticks 4 lamp1 95,99 seat1 96,99 at body:33,89,95
+hurt right 17 ticks 2 lamp1 95,99 seat1 96,99 at body:177,88,94
+hurt right 18 ticks 2 lamp1 96,98 seat1 96,99 at body:177,88,94
+hurt right 19 ticks 4 lamp1 96,99 seat1 96,99 at body:177,88,94
+tired down 0 ticks 4 lamp1 107,105 seat1 107,106 hand 96,123 at body:278,90,101
+tired down 1 ticks 4 lamp1 108,106 seat1 108,106 hand 96,123 at body:279,90,102
+tired down 2 ticks 4 lamp1 108,106 seat1 108,106 hand 96,123 at body:280,90,102
+tired down 3 ticks 4 lamp1 108,107 seat1 108,107 hand 96,123 at body:281,90,103
+tired down 4 ticks 4 lamp1 108,107 seat1 108,107 hand 96,124 at body:282,90,103
+tired down 5 ticks 4 lamp1 108,108 seat1 108,107 hand 96,123 at body:282,90,103
+tired down 6 ticks 4 lamp1 108,107 seat1 108,106 hand 96,123 at body:283,90,102
+tired down 7 ticks 4 lamp1 108,106 seat1 108,106 hand 96,123 at body:284,90,102
+tired down 8 ticks 4 lamp1 107,106 seat1 107,106 hand 96,123 at body:285,90,101
+tired down 9 ticks 4 lamp1 107,105 seat1 107,105 hand 96,123 at body:286,90,100
+tired down 10 ticks 4 lamp1 107,104 seat1 107,104 hand 96,123 at body:287,89,100
+tired down 11 ticks 12 lamp1 107,104 seat1 107,104 hand 96,123 at body:288,89,100
+tired down 12 ticks 4 lamp1 107,104 seat1 107,104 hand 96,123 at body:289,89,100
+tired down 13 ticks 4 lamp1 107,105 seat1 107,105 hand 96,123 at body:290,90,100
+tired up 0 ticks 4 lamp1 110,107 seat1 110,107 hand 113,123 at body:291,89,101
+tired up 1 ticks 4 lamp1 110,107 seat1 110,108 hand 113,123 at body:292,89,102
+tired up 2 ticks 4 lamp1 110,108 seat1 110,108 hand 113,123 at body:293,90,102
+tired up 3 ticks 4 lamp1 110,108 seat1 110,109 hand 113,123 at body:294,90,103
+tired up 4 ticks 4 lamp1 110,109 seat1 110,109 hand 113,124 at body:294,90,103
+tired up 5 ticks 4 lamp1 110,109 seat1 110,109 hand 113,123 at body:294,90,103
+tired up 6 ticks 4 lamp1 110,108 seat1 110,108 hand 113,123 at body:295,90,102
+tired up 7 ticks 4 lamp1 110,108 seat1 110,108 hand 113,123 at body:296,89,102
+tired up 8 ticks 4 lamp1 110,107 seat1 110,107 hand 113,123 at body:297,89,101
+tired up 9 ticks 4 lamp1 110,107 seat1 109,106 hand 113,123 at body:298,89,100
+tired up 10 ticks 4 lamp1 109,106 seat1 109,106 hand 113,123 at body:299,88,100
+tired up 11 ticks 12 lamp1 109,106 seat1 109,106 hand 113,123 at body:300,88,100
+tired up 12 ticks 4 lamp1 109,106 seat1 109,106 hand 113,123 at body:301,88,100
+tired up 13 ticks 4 lamp1 109,106 seat1 109,106 hand 113,123 at body:302,89,100
+tired right 0 ticks 4 lamp1 100,104 seat1 100,105 hand 110,121 at body:303,89,97
+tired right 1 ticks 4 lamp1 100,105 seat1 100,105 hand 110,121 at body:304,89,98
+tired right 2 ticks 4 lamp1 101,106 seat1 101,106 hand 110,121 at body:305,90,98
+tired right 3 ticks 4 lamp1 101,106 seat1 101,107 hand 110,121 at body:306,89,99
+tired right 4 ticks 4 lamp1 101,107 seat1 101,107 hand 110,122 at body:307,89,99
+tired right 5 ticks 4 lamp1 101,107 seat1 101,107 hand 110,121 at body:308,89,99
+tired right 6 ticks 4 lamp1 101,106 seat1 101,106 hand 110,121 at body:309,90,98
+tired right 7 ticks 4 lamp1 100,105 seat1 100,105 hand 110,121 at body:310,89,98
+tired right 8 ticks 4 lamp1 100,105 seat1 100,105 hand 110,121 at body:311,89,97
+tired right 9 ticks 4 lamp1 100,103 seat1 100,104 hand 110,121 at body:312,89,96
+tired right 10 ticks 4 lamp1 99,103 seat1 99,104 hand 110,121 at body:313,88,96
+tired right 11 ticks 4 lamp1 99,103 seat1 99,104 hand 110,121 at body:314,88,96
+tired right 12 ticks 4 lamp1 99,104 seat1 99,104 hand 110,121 at body:315,89,96
+tired right 13 ticks 4 lamp1 99,105 seat1 99,104 hand 110,121 at body:316,88,96
+tired right 14 ticks 4 lamp1 99,105 seat1 99,104 hand 110,121 at body:317,88,96
+tired right 15 ticks 4 lamp1 99,105 seat1 100,104 hand 110,121 at body:318,89,96
+light down 0 ticks 2 lamp1 104,98 seat1 104,98 hand 95,120 at body:319,90,95
+light down 1 ticks 2 lamp1 104,98 seat1 104,99 hand 94,115 at body:320,92,96
+light down 2 ticks 2 lamp1 104,98 seat1 104,98 hand 93,110 at body:321,89,95
+light down 3 ticks 2 lamp1 104,99 seat1 104,99 hand 92,105 at body:322,89,96
+light down 4 ticks 2 lamp1 104,99 seat1 104,99 hand 91,103 at body:323,88,96
+light down 5 ticks 2 lamp1 104,99 seat1 105,103 hand 96,120 go 3.0 hit lamp at body:324,90,98
+light down 6 ticks 2 lamp1 105,99 seat1 106,103 hand 97,123 at body:325,91,99
+light down 7 ticks 2 lamp1 106,103 seat1 107,104 hand 97,124 at body:326,90,100
+light down 8 ticks 2 lamp1 106,106 seat1 107,105 hand 97,125 at body:326,90,101
+light down 9 ticks 2 lamp1 107,109 seat1 106,106 hand 97,126 at body:326,90,102
+light down 10 ticks 2 lamp1 107,109 seat1 106,106 hand 97,126 at body:327,91,102
+light down 11 ticks 2 lamp1 107,108 seat1 105,106 hand 97,126 at body:328,91,102
+light down 12 ticks 2 lamp1 106,108 seat1 105,106 hand 97,126 at body:329,91,103
+light down 13 ticks 2 lamp1 105,107 seat1 104,106 hand 97,126 at body:330,91,103
+light up 0 ticks 2 lamp1 104,98 seat1 104,98 hand 113,121 at body:331,90,95
+light up 1 ticks 2 lamp1 104,98 seat1 104,99 hand 114,118 at body:332,90,96
+light up 2 ticks 2 lamp1 104,99 seat1 104,100 hand 116,115 at body:333,88,97
+light up 3 ticks 2 lamp1 104,100 seat1 104,101 hand 117,112 at body:334,87,98
+light up 4 ticks 2 lamp1 104,101 seat1 104,101 hand 118,111 at body:335,86,98
+light up 5 ticks 2 lamp1 104,107 seat1 106,106 hand 118,115 go 3.0 hit lamp at body:336,88,101
+light up 6 ticks 2 lamp1 106,107 seat1 108,106 hand 118,115 at body:337,88,100
+light up 7 ticks 2 lamp1 108,106 seat1 108,105 hand 118,114 at body:338,88,99
+light up 8 ticks 2 lamp1 109,104 seat1 109,104 hand 118,113 at body:338,88,98
+light up 9 ticks 2 lamp1 109,103 seat1 108,103 hand 118,112 at body:338,88,97
+light up 10 ticks 2 lamp1 109,103 seat1 107,103 hand 118,112 at body:339,88,97
+light up 11 ticks 2 lamp1 108,102 seat1 106,102 hand 118,112 at body:340,88,97
+light up 12 ticks 2 lamp1 107,102 seat1 105,102 hand 118,112 at body:341,88,98
+light up 13 ticks 2 lamp1 106,102 seat1 104,102 hand 118,112 at body:342,88,98
+light right 0 ticks 2 lamp1 96,99 seat1 95,99 hand 106,116 at body:343,89,95
+light right 1 ticks 2 lamp1 95,100 seat1 94,101 hand 104,116 at body:344,87,96
+light right 2 ticks 2 lamp1 94,100 seat1 92,102 hand 101,115 at body:345,86,97
+light right 3 ticks 2 lamp1 93,102 seat1 91,103 hand 99,115 at body:346,85,99
+light right 4 ticks 2 lamp1 91,103 seat1 90,104 hand 98,115 at body:347,85,99
+light right 5 ticks 2 lamp1 87,104 seat1 97,105 hand 112,120 go 3.0 hit lamp at body:348,86,99
+light right 6 ticks 2 lamp1 91,105 seat1 98,105 hand 115,121 at body:349,87,98
+light right 7 ticks 2 lamp1 96,106 seat1 99,105 hand 116,121 at body:350,88,97
+light right 8 ticks 2 lamp1 101,106 seat1 100,105 hand 117,121 at body:351,89,97
+light right 9 ticks 2 lamp1 104,106 seat1 101,105 hand 118,121 at body:351,90,97
+light right 10 ticks 2 lamp1 105,106 seat1 101,105 hand 118,121 at body:352,90,98
+light right 11 ticks 2 lamp1 104,105 seat1 102,105 hand 118,121 at body:353,90,99
+light right 12 ticks 2 lamp1 104,105 seat1 102,105 hand 118,121 at body:354,90,100
+light right 13 ticks 2 lamp1 103,105 seat1 102,105 hand 118,121 at body:355,90,101
+light_end down 0 ticks 2 lamp1 104,106 seat1 104,106 hand 97,126 at body:356,91,103
+light_end down 1 ticks 2 lamp1 103,105 seat1 104,104 hand 97,125 go -1.0 at body:357,91,101
+light_end down 2 ticks 2 lamp1 103,105 seat1 104,103 hand 97,124 at body:358,91,100
+light_end down 3 ticks 2 lamp1 103,103 seat1 104,101 hand 96,124 go -1.0 at body:359,91,98
+light_end down 4 ticks 2 lamp1 103,102 seat1 104,100 hand 96,123 at body:360,91,97
+light_end down 5 ticks 2 lamp1 103,100 seat1 104,98 hand 96,122 go -1.0 at body:361,91,95
+light_end down 6 ticks 2 lamp1 103,98 seat1 104,98 hand 96,122 at body:362,91,95
+light_end up 0 ticks 2 lamp1 104,101 seat1 104,102 hand 118,113 at body:363,89,98
+light_end up 1 ticks 2 lamp1 103,101 seat1 104,101 hand 117,114 go -1.0 at body:364,90,98
+light_end up 2 ticks 2 lamp1 103,100 seat1 104,100 hand 116,116 at body:365,90,97
+light_end up 3 ticks 2 lamp1 103,99 seat1 104,99 hand 115,118 go -1.0 at body:366,90,96
+light_end up 4 ticks 2 lamp1 103,99 seat1 104,99 hand 114,120 at body:367,90,96
+light_end up 5 ticks 2 lamp1 103,98 seat1 104,98 hand 113,121 go -1.0 at body:368,91,95
+light_end up 6 ticks 2 lamp1 103,98 seat1 104,98 hand 113,122 at body:369,91,95
+light_end right 0 ticks 2 lamp1 102,105 seat1 101,105 hand 117,121 at body:370,91,101
+light_end right 1 ticks 2 lamp1 101,105 seat1 101,104 hand 116,120 go -1.0 at body:371,91,101
+light_end right 2 ticks 2 lamp1 101,104 seat1 100,103 hand 114,119 at body:372,90,98
+light_end right 3 ticks 2 lamp1 100,103 seat1 99,101 hand 111,118 go -1.0 at body:373,90,98
+light_end right 4 ticks 2 lamp1 99,102 seat1 97,100 hand 109,117 at body:374,88,96
+light_end right 5 ticks 2 lamp1 98,100 seat1 96,99 hand 108,116 go -1.0 at body:375,88,95
+light_end right 6 ticks 2 lamp1 96,99 seat1 96,99 at body:376,89,95
+recall down 0 ticks 2 lamp1 104,98 seat1 104,100 hand 95,122 at body:377,91,97
+recall down 1 ticks 2 lamp1 104,99 seat1 104,100 hand 95,122 at body:378,90,97
+recall down 2 ticks 4 lamp1 104,100 seat1 104,100 hand 95,122 at body:379,90,97
+recall down 3 ticks 2 lamp1 104,101 seat1 104,100 hand 95,121 at body:380,90,97
+recall down 4 ticks 2 lamp1 104,101 seat1 104,100 hand 94,120 at body:381,90,97
+recall down 5 ticks 2 lamp1 104,101 seat1 104,100 hand 94,117 at body:382,90,97
+recall down 6 ticks 2 lamp1 104,100 seat1 104,99 hand 93,114 at body:383,90,96
+recall down 7 ticks 2 lamp1 104,100 seat1 104,100 hand 93,111 at body:384,89,97
+recall down 8 ticks 2 lamp1 104,100 seat1 104,100 hand 92,108 at body:385,89,97
+recall down 9 ticks 2 lamp1 104,99 seat1 104,99 hand 92,105 at body:386,89,96
+recall down 10 ticks 2 lamp1 104,99 seat1 104,99 hand 91,104 at body:387,88,96
+recall down 11 ticks 2 lamp1 104,99 seat1 104,99 hand 91,103 at body:323,88,96
+recall down 12 ticks 2 lamp1 104,99 seat1 104,99 hand 91,104 at body:388,89,96
+recall down 13 ticks 2 lamp1 104,99 seat1 104,99 hand 92,107 at body:389,89,96
+recall down 14 ticks 2 lamp1 104,99 seat1 104,98 hand 93,110 at body:390,89,95
+recall down 15 ticks 2 lamp1 104,99 seat1 104,99 hand 94,115 at body:391,91,96
+recall down 16 ticks 2 lamp1 104,98 seat1 104,98 hand 95,118 at body:392,90,95
+recall down 17 ticks 2 lamp1 104,98 seat1 104,98 hand 96,121 at body:393,91,95
+recall down 18 ticks 2 lamp1 104,98 seat1 104,98 hand 96,122 at body:362,91,95
+recall up 0 ticks 2 lamp1 104,98 seat1 104,98 hand 116,111 at body:394,90,95
+recall up 1 ticks 2 lamp1 104,98 seat1 104,98 hand 117,105 at body:395,90,95
+recall up 2 ticks 2 lamp1 104,98 seat1 104,98 hand 118,103 at body:396,90,95
+recall up 3 ticks 2 lamp1 104,98 seat1 104,98 hand 118,103 at body:397,90,95
+recall up 4 ticks 2 lamp1 104,98 seat1 104,98 hand 118,103 at body:398,90,95
+recall up 5 ticks 2 lamp1 104,98 seat1 104,98 hand 118,104 at body:399,90,95
+recall up 6 ticks 2 lamp1 104,98 seat1 104,99 hand 118,105 at body:400,89,96
+recall up 7 ticks 2 lamp1 104,98 seat1 104,99 hand 118,106 at body:401,88,96
+recall up 8 ticks 2 lamp1 104,99 seat1 104,100 hand 118,108 at body:402,88,97
+recall up 9 ticks 2 lamp1 104,100 seat1 104,100 hand 118,109 at body:403,87,97
+recall up 10 ticks 2 lamp1 104,100 seat1 104,101 hand 118,110 at body:404,87,98
+recall up 11 ticks 2 lamp1 104,101 seat1 104,101 hand 118,111 at body:405,87,98
+recall up 12 ticks 2 lamp1 104,101 seat1 104,101 hand 118,111 at body:335,86,98
+recall up 13 ticks 2 lamp1 104,102 seat1 104,101 hand 118,112 at body:406,87,98
+recall up 14 ticks 2 lamp1 104,101 seat1 104,101 hand 117,113 at body:407,88,98
+recall up 15 ticks 2 lamp1 104,101 seat1 104,100 hand 116,115 at body:408,89,97
+recall up 16 ticks 2 lamp1 104,100 seat1 104,99 hand 115,118 at body:409,90,96
+recall up 17 ticks 2 lamp1 104,99 seat1 104,98 hand 114,120 at body:410,90,95
+recall up 18 ticks 2 lamp1 104,98 seat1 104,98 hand 113,121 at body:411,91,95
+recall up 19 ticks 2 lamp1 104,98 seat1 104,98 hand 113,122 at body:369,91,95
+recall right 0 ticks 2 lamp1 97,99 seat1 98,100 hand 112,111 at body:412,91,96
+recall right 1 ticks 2 lamp1 98,100 seat1 99,100 hand 115,108 at body:413,91,96
+recall right 2 ticks 2 lamp1 99,100 seat1 100,100 hand 116,107 at body:414,92,96
+recall right 3 ticks 2 lamp1 100,100 seat1 100,100 hand 116,107 at body:415,92,96
+recall right 4 ticks 2 lamp1 100,100 seat1 99,100 hand 115,107 at body:416,91,96
+recall right 5 ticks 2 lamp1 100,100 seat1 98,100 hand 114,108 at body:417,91,96
+recall right 6 ticks 2 lamp1 99,100 seat1 97,101 hand 111,109 at body:418,90,96
+recall right 7 ticks 2 lamp1 98,101 seat1 95,101 hand 108,110 at body:419,89,96
+recall right 8 ticks 2 lamp1 96,101 seat1 94,102 hand 106,112 at body:420,87,98
+recall right 9 ticks 2 lamp1 94,102 seat1 93,103 hand 103,113 at body:421,87,98
+recall right 10 ticks 2 lamp1 92,103 seat1 91,103 hand 100,114 at body:422,85,99
+recall right 11 ticks 2 lamp1 91,103 seat1 91,103 hand 99,115 at body:423,85,99
+recall right 12 ticks 2 lamp1 90,104 seat1 90,104 hand 98,115 at body:347,85,99
+recall right 13 ticks 2 lamp1 89,104 seat1 91,103 hand 98,115 at body:424,85,99
+recall right 14 ticks 2 lamp1 89,104 seat1 91,103 hand 100,115 at body:425,85,99
+recall right 15 ticks 2 lamp1 90,103 seat1 92,101 hand 102,115 at body:426,86,97
+recall right 16 ticks 2 lamp1 92,102 seat1 94,101 hand 103,116 at body:427,87,96
+recall right 17 ticks 2 lamp1 93,101 seat1 95,99 hand 105,116 at body:428,88,95
+recall right 18 ticks 2 lamp1 95,100 seat1 96,99 hand 107,116 at body:429,89,95
+recall right 19 ticks 2 lamp1 96,99 seat1 96,99 at body:33,89,95
+held_in down 0 ticks 2 lamp1 104,98 seat1 104,100 hand 97,122 at body:430,91,97
+held_in down 1 ticks 2 lamp1 104,99 seat1 104,100 hand 97,122 at body:431,91,97
+held_in down 2 ticks 4 lamp1 104,100 seat1 104,100 hand 97,122 at body:432,91,97
+held_in up 0 ticks 2 lamp1 104,98 seat1 104,98 hand 115,112 at body:433,90,95
+held_in up 1 ticks 2 lamp1 104,98 seat1 104,98 hand 116,107 at body:434,90,95
+held_in up 2 ticks 2 lamp1 104,98 seat1 104,98 hand 117,105 at body:435,90,95
+held_in up 3 ticks 2 lamp1 104,98 seat1 104,98 hand 117,105 at body:436,90,95
+held_in right 0 ticks 2 lamp1 96,99 seat1 98,100 hand 113,113 at body:437,91,96
+held_in right 1 ticks 2 lamp1 97,100 seat1 98,100 hand 116,112 at body:438,91,96
+held_in right 2 ticks 2 lamp1 98,100 seat1 99,100 hand 117,111 at body:439,91,96
+held_in right 3 ticks 2 lamp1 99,100 seat1 99,100 hand 117,111 at body:440,91,96
+held down 0 ticks 4 lamp1 104,100 seat1 104,100 hand 97,122 at body:432,91,97
+held down 1 ticks 4 lamp1 104,100 seat1 104,100 hand 97,123 at body:441,91,97
+held down 2 ticks 4 lamp1 104,100 seat1 104,100 hand 97,123 at body:442,91,97
+held down 3 ticks 4 lamp1 104,101 seat1 104,101 hand 97,124 at body:443,91,98
+held down 4 ticks 4 lamp1 104,102 seat1 104,101 hand 97,124 at body:444,91,98
+held down 5 ticks 4 lamp1 104,102 seat1 104,102 hand 97,124 at body:445,91,99
+held down 6 ticks 4 lamp1 104,102 seat1 104,101 hand 97,124 at body:446,91,98
+held down 7 ticks 4 lamp1 104,101 seat1 104,101 hand 97,124 at body:447,91,98
+held down 8 ticks 4 lamp1 104,101 seat1 104,100 hand 97,123 at body:448,91,97
+held down 9 ticks 4 lamp1 104,100 seat1 104,100 hand 97,123 at body:449,91,97
+held down 10 ticks 4 lamp1 104,100 seat1 104,100 hand 97,122 at body:432,91,97
+held down 11 ticks 4 lamp1 104,100 seat1 104,100 hand 97,121 at body:450,91,97
+held down 12 ticks 4 lamp1 104,100 seat1 104,100 hand 97,121 at body:451,91,97
+held down 13 ticks 4 lamp1 104,99 seat1 104,99 hand 97,120 at body:452,91,96
+held down 14 ticks 4 lamp1 104,98 seat1 104,99 hand 97,120 at body:453,91,96
+held down 15 ticks 4 lamp1 104,98 seat1 104,98 hand 97,120 at body:454,91,95
+held down 16 ticks 4 lamp1 104,98 seat1 104,99 hand 97,120 at body:455,91,96
+held down 17 ticks 4 lamp1 104,99 seat1 104,99 hand 97,120 at body:456,91,96
+held down 18 ticks 4 lamp1 104,99 seat1 104,100 hand 97,121 at body:457,91,97
+held down 19 ticks 4 lamp1 104,100 seat1 104,100 hand 97,121 at body:458,91,97
+held up 0 ticks 4 lamp1 104,98 seat1 104,98 hand 117,105 at body:436,90,95
+held up 1 ticks 4 lamp1 104,98 seat1 104,98 hand 117,106 at body:459,90,95
+held up 2 ticks 4 lamp1 104,98 seat1 104,98 hand 117,106 at body:460,90,95
+held up 3 ticks 4 lamp1 104,99 seat1 104,99 hand 117,107 at body:461,90,96
+held up 4 ticks 4 lamp1 104,100 seat1 104,99 hand 117,107 at body:462,90,96
+held up 5 ticks 4 lamp1 104,100 seat1 104,100 hand 117,107 at body:463,90,97
+held up 6 ticks 4 lamp1 104,100 seat1 104,99 hand 117,107 at body:462,90,96
+held up 7 ticks 4 lamp1 104,99 seat1 104,99 hand 117,107 at body:461,90,96
+held up 8 ticks 4 lamp1 104,99 seat1 104,98 hand 117,106 at body:460,90,95
+held up 9 ticks 4 lamp1 104,98 seat1 104,98 hand 117,106 at body:459,90,95
+held up 10 ticks 4 lamp1 104,98 seat1 104,98 hand 117,105 at body:436,90,95
+held up 11 ticks 4 lamp1 104,98 seat1 104,98 hand 117,104 at body:464,90,95
+held up 12 ticks 4 lamp1 104,98 seat1 104,98 hand 117,104 at body:465,90,95
+held up 13 ticks 4 lamp1 104,97 seat1 104,97 hand 117,103 at body:466,90,94
+held up 14 ticks 4 lamp1 104,96 seat1 104,97 hand 117,103 at body:467,90,94
+held up 15 ticks 4 lamp1 104,96 seat1 104,96 hand 117,103 at body:468,90,93
+held up 16 ticks 4 lamp1 104,96 seat1 104,97 hand 117,103 at body:467,90,94
+held up 17 ticks 4 lamp1 104,97 seat1 104,97 hand 117,103 at body:466,90,94
+held up 18 ticks 4 lamp1 104,97 seat1 104,98 hand 117,104 at body:465,90,95
+held up 19 ticks 4 lamp1 104,98 seat1 104,98 hand 117,104 at body:464,90,95
+held right 0 ticks 4 lamp1 99,100 seat1 99,100 hand 117,111 at body:440,91,96
+held right 1 ticks 4 lamp1 99,100 seat1 99,100 hand 117,112 at body:469,91,96
+held right 2 ticks 4 lamp1 99,100 seat1 99,100 hand 117,112 at body:470,91,96
+held right 3 ticks 4 lamp1 99,101 seat1 99,101 hand 117,113 at body:471,91,97
+held right 4 ticks 4 lamp1 99,102 seat1 99,101 hand 117,113 at body:472,91,97
+held right 5 ticks 4 lamp1 99,102 seat1 99,102 hand 117,113 at body:473,91,97
+held right 6 ticks 4 lamp1 99,102 seat1 99,101 hand 117,113 at body:474,91,97
+held right 7 ticks 4 lamp1 99,101 seat1 99,101 hand 117,113 at body:475,91,97
+held right 8 ticks 4 lamp1 99,101 seat1 99,100 hand 117,112 at body:476,91,96
+held right 9 ticks 4 lamp1 99,100 seat1 99,100 hand 117,112 at body:477,91,96
+held right 10 ticks 4 lamp1 99,100 seat1 99,100 hand 117,111 at body:440,91,96
+held right 11 ticks 4 lamp1 99,100 seat1 99,100 hand 117,110 at body:478,91,96
+held right 12 ticks 4 lamp1 99,100 seat1 99,100 hand 117,110 at body:479,91,96
+held right 13 ticks 4 lamp1 99,99 seat1 99,99 hand 117,109 at body:480,91,95
+held right 14 ticks 4 lamp1 99,98 seat1 99,99 hand 117,109 at body:481,91,95
+held right 15 ticks 4 lamp1 99,98 seat1 99,98 hand 117,109 at body:482,91,95
+held right 16 ticks 4 lamp1 99,98 seat1 99,99 hand 117,109 at body:483,91,95
+held right 17 ticks 4 lamp1 99,99 seat1 99,99 hand 117,109 at body:484,91,95
+held right 18 ticks 4 lamp1 99,99 seat1 99,100 hand 117,110 at body:485,91,96
+held right 19 ticks 4 lamp1 99,100 seat1 99,100 hand 117,110 at body:486,91,96
+held_near down 0 ticks 4 lamp1 104,99 seat1 104,99 hand 96,120 at body:487,90,96
+held_near down 1 ticks 4 lamp1 104,100 seat1 104,99 hand 96,121 at body:488,90,96
+held_near down 2 ticks 4 lamp1 104,100 seat1 104,100 hand 96,121 at body:489,90,97
+held_near down 3 ticks 4 lamp1 104,100 seat1 104,101 hand 96,122 at body:490,90,98
+held_near down 4 ticks 4 lamp1 104,101 seat1 104,101 hand 96,122 at body:491,90,98
+held_near down 5 ticks 4 lamp1 104,101 seat1 104,101 hand 96,122 at body:492,90,98
+held_near down 6 ticks 4 lamp1 104,101 seat1 104,101 hand 96,122 at body:493,90,98
+held_near down 7 ticks 4 lamp1 104,101 seat1 104,101 hand 96,122 at body:494,90,98
+held_near down 8 ticks 4 lamp1 104,100 seat1 104,100 hand 96,121 at body:495,90,97
+held_near down 9 ticks 4 lamp1 104,100 seat1 104,99 hand 96,121 at body:496,90,96
+held_near down 10 ticks 4 lamp1 104,99 seat1 104,99 hand 96,120 at body:487,90,96
+held_near down 11 ticks 4 lamp1 104,99 seat1 104,99 hand 96,119 at body:497,90,96
+held_near down 12 ticks 4 lamp1 104,99 seat1 104,99 hand 96,119 at body:498,90,96
+held_near down 13 ticks 4 lamp1 104,98 seat1 104,98 hand 96,118 at body:499,90,95
+held_near down 14 ticks 4 lamp1 104,98 seat1 104,98 hand 96,118 at body:500,90,95
+held_near down 15 ticks 8 lamp1 104,98 seat1 104,98 hand 96,118 at body:501,90,95
+held_near down 16 ticks 4 lamp1 104,98 seat1 104,98 hand 96,118 at body:502,90,95
+held_near down 17 ticks 4 lamp1 104,98 seat1 104,99 hand 96,119 at body:503,90,96
+held_near down 18 ticks 4 lamp1 104,99 seat1 104,99 hand 96,119 at body:504,90,96
+held_near up 0 ticks 4 lamp1 104,99 seat1 104,99 hand 116,108 at body:505,90,96
+held_near up 1 ticks 4 lamp1 104,99 seat1 104,99 hand 116,109 at body:506,90,96
+held_near up 2 ticks 4 lamp1 104,99 seat1 104,99 hand 116,110 at body:507,90,96
+held_near up 3 ticks 4 lamp1 104,100 seat1 104,100 hand 116,110 at body:508,90,97
+held_near up 4 ticks 4 lamp1 104,100 seat1 104,100 hand 116,110 at body:509,90,97
+held_near up 5 ticks 4 lamp1 104,100 seat1 104,100 hand 116,111 at body:509,90,97
+held_near up 6 ticks 4 lamp1 104,100 seat1 104,100 hand 116,110 at body:509,90,97
+held_near up 7 ticks 4 lamp1 104,100 seat1 104,100 hand 116,110 at body:508,90,97
+held_near up 8 ticks 4 lamp1 104,100 seat1 104,99 hand 116,110 at body:507,90,96
+held_near up 9 ticks 4 lamp1 104,99 seat1 104,99 hand 116,109 at body:506,90,96
+held_near up 10 ticks 4 lamp1 104,99 seat1 104,99 hand 116,109 at body:505,90,96
+held_near up 11 ticks 4 lamp1 104,98 seat1 104,99 hand 116,108 at body:510,90,96
+held_near up 12 ticks 4 lamp1 104,98 seat1 104,98 hand 116,107 at body:511,90,95
+held_near up 13 ticks 4 lamp1 104,98 seat1 104,97 hand 116,107 at body:512,90,94
+held_near up 14 ticks 4 lamp1 104,97 seat1 104,97 hand 116,107 at body:513,90,94
+held_near up 15 ticks 4 lamp1 104,97 seat1 104,97 hand 116,107 at body:514,90,94
+held_near up 16 ticks 4 lamp1 104,97 seat1 104,97 hand 116,107 at body:513,90,94
+held_near up 17 ticks 4 lamp1 104,97 seat1 104,97 hand 116,107 at body:512,90,94
+held_near up 18 ticks 4 lamp1 104,98 seat1 104,98 hand 116,107 at body:511,90,95
+held_near up 19 ticks 4 lamp1 104,98 seat1 104,99 hand 116,108 at body:510,90,96
+held_near right 0 ticks 4 lamp1 97,100 seat1 97,100 hand 111,111 at body:515,89,96
+held_near right 1 ticks 4 lamp1 97,100 seat1 97,100 hand 111,112 at body:516,89,96
+held_near right 2 ticks 4 lamp1 97,100 seat1 97,100 hand 111,112 at body:517,89,96
+held_near right 3 ticks 4 lamp1 97,101 seat1 97,101 hand 111,113 at body:518,89,97
+held_near right 4 ticks 4 lamp1 97,102 seat1 97,101 hand 111,113 at body:519,89,97
+held_near right 5 ticks 4 lamp1 97,102 seat1 97,102 hand 111,113 at body:520,89,97
+held_near right 6 ticks 4 lamp1 97,102 seat1 97,101 hand 111,113 at body:519,89,97
+held_near right 7 ticks 4 lamp1 97,101 seat1 97,101 hand 111,113 at body:518,89,97
+held_near right 8 ticks 4 lamp1 97,101 seat1 97,100 hand 111,112 at body:521,89,96
+held_near right 9 ticks 4 lamp1 97,100 seat1 97,100 hand 111,112 at body:516,89,96
+held_near right 10 ticks 4 lamp1 97,100 seat1 97,100 hand 111,111 at body:515,89,96
+held_near right 11 ticks 4 lamp1 97,100 seat1 97,100 hand 111,110 at body:522,89,96
+held_near right 12 ticks 4 lamp1 97,100 seat1 97,100 hand 111,110 at body:523,89,96
+held_near right 13 ticks 4 lamp1 97,99 seat1 97,99 hand 111,109 at body:524,89,95
+held_near right 14 ticks 4 lamp1 97,98 seat1 97,99 hand 111,109 at body:525,89,95
+held_near right 15 ticks 4 lamp1 97,98 seat1 97,98 hand 111,109 at body:526,89,95
+held_near right 16 ticks 4 lamp1 97,98 seat1 97,99 hand 111,109 at body:527,89,95
+held_near right 17 ticks 4 lamp1 97,99 seat1 97,99 hand 111,109 at body:524,89,95
+held_near right 18 ticks 4 lamp1 97,99 seat1 97,100 hand 111,110 at body:528,89,96
+held_near right 19 ticks 4 lamp1 97,100 seat1 97,100 hand 111,110 at body:522,89,96
+held_out down 0 ticks 2 lamp1 104,99 seat1 104,100 hand 96,122 at body:529,91,97
+held_out down 1 ticks 2 lamp1 104,99 seat1 104,100 hand 96,122 at body:530,91,97
+held_out down 2 ticks 2 lamp1 104,100 seat1 104,100 hand 95,122 at body:530,91,97
+held_out down 3 ticks 2 lamp1 104,101 seat1 104,100 hand 95,122 at body:531,90,97
+held_out down 4 ticks 8 lamp1 104,101 seat1 104,100 hand 95,122 at body:532,90,97
+held_out down 5 ticks 2 lamp1 104,101 seat1 104,100 hand 95,122 at body:533,90,97
+held_out down 6 ticks 2 lamp1 104,100 seat1 104,100 hand 95,122 at body:534,90,97
+held_out down 7 ticks 2 lamp1 104,100 seat1 104,100 hand 95,122 at body:535,91,97
+held_out down 8 ticks 2 lamp1 104,100 seat1 104,99 hand 96,122 at body:536,91,96
+held_out down 9 ticks 2 lamp1 104,99 seat1 104,98 hand 96,122 at body:537,91,95
+held_out down 10 ticks 2 lamp1 104,98 seat1 104,98 hand 96,122 at body:538,91,95
+held_out down 11 ticks 2 lamp1 104,98 seat1 104,98 hand 96,122 at body:362,91,95
+held_out up 0 ticks 2 lamp1 104,98 seat1 104,98 hand 117,104 at body:539,90,95
+held_out up 1 ticks 2 lamp1 104,98 seat1 104,98 hand 118,104 at body:540,90,95
+held_out up 2 ticks 2 lamp1 104,98 seat1 104,98 hand 118,103 at body:541,90,95
+held_out up 3 ticks 2 lamp1 104,98 seat1 104,98 hand 118,103 at body:542,90,95
+held_out up 4 ticks 2 lamp1 104,98 seat1 104,98 hand 118,103 at body:543,90,95
+held_out up 5 ticks 6 lamp1 104,98 seat1 104,98 hand 118,103 at body:544,90,95
+held_out up 6 ticks 2 lamp1 104,98 seat1 104,98 hand 118,104 at body:545,90,95
+held_out up 7 ticks 2 lamp1 104,98 seat1 104,98 hand 117,107 at body:546,90,95
+held_out up 8 ticks 2 lamp1 104,98 seat1 104,98 hand 116,110 at body:547,90,95
+held_out up 9 ticks 2 lamp1 104,98 seat1 104,98 hand 115,115 at body:548,90,95
+held_out up 10 ticks 2 lamp1 104,98 seat1 104,98 hand 114,118 at body:549,91,95
+held_out up 11 ticks 2 lamp1 104,98 seat1 104,98 hand 113,121 at body:550,91,95
+held_out up 12 ticks 2 lamp1 104,98 seat1 104,98 hand 113,122 at body:369,91,95
+held_out right 0 ticks 2 lamp1 97,99 seat1 99,100 hand 117,110 at body:551,91,96
+held_out right 1 ticks 2 lamp1 98,100 seat1 99,100 hand 116,109 at body:552,91,96
+held_out right 2 ticks 2 lamp1 99,100 seat1 99,100 hand 116,108 at body:553,91,96
+held_out right 3 ticks 2 lamp1 100,100 seat1 100,100 hand 116,108 at body:554,92,96
+held_out right 4 ticks 2 lamp1 100,100 seat1 100,100 hand 116,107 at body:555,92,96
+held_out right 5 ticks 2 lamp1 100,100 seat1 100,100 hand 116,107 at body:556,92,96
+held_out right 6 ticks 4 lamp1 100,100 seat1 100,100 hand 116,107 at body:415,92,96
+held_out right 7 ticks 2 lamp1 100,100 seat1 100,100 hand 116,107 at body:557,92,96
+held_out right 8 ticks 2 lamp1 99,100 seat1 99,100 hand 114,109 at body:558,91,96
+held_out right 9 ticks 2 lamp1 99,100 seat1 98,100 hand 112,111 at body:559,91,96
+held_out right 10 ticks 2 lamp1 98,100 seat1 98,99 hand 111,112 at body:560,90,95
+held_out right 11 ticks 2 lamp1 97,99 seat1 97,99 hand 109,114 at body:561,89,95
+held_out right 12 ticks 2 lamp1 97,99 seat1 96,99 hand 107,116 at body:562,89,95
+held_out right 13 ticks 2 lamp1 96,99 seat1 96,99 at body:33,89,95
+heavy down 0 ticks 2 lamp1 104,98 seat1 104,98 hand 96,122 at body:563,91,95
+heavy down 1 ticks 2 lamp1 104,98 seat1 104,99 hand 96,122 at body:564,91,96
+heavy down 2 ticks 2 lamp1 104,99 seat1 104,101 hand 96,122 at body:565,90,98
+heavy down 3 ticks 2 lamp1 104,100 seat1 104,101 hand 96,122 at body:566,90,98
+heavy down 4 ticks 2 lamp1 104,101 seat1 104,103 hand 96,122 at body:567,90,100
+heavy down 5 ticks 2 lamp1 104,103 seat1 104,104 hand 96,122 at body:568,90,101
+heavy down 6 ticks 2 lamp1 104,104 seat1 104,104 hand 96,122 at body:568,90,101
+heavy down 7 ticks 4 lamp1 104,105 seat1 104,104 hand 96,122 at body:568,90,101
+heavy down 8 ticks 2 lamp1 104,104 seat1 104,101 hand 94,111 at body:569,91,98
+heavy down 9 ticks 2 lamp1 104,102 seat1 104,98 hand 93,104 at body:570,90,95
+heavy down 10 ticks 2 lamp1 104,99 seat1 104,96 hand 92,100 at body:571,90,93
+heavy down 11 ticks 2 lamp1 104,97 seat1 104,96 hand 92,99 at body:572,89,93
+heavy down 12 ticks 2 lamp1 104,95 seat1 104,96 hand 92,99 at body:573,89,93
+heavy down 13 ticks 2 lamp1 104,94 seat1 104,96 hand 92,99 at body:573,89,93
+heavy down 14 ticks 2 lamp1 104,97 seat1 104,101 hand 103,117 go 1.0 at body:574,91,98
+heavy down 15 ticks 2 lamp1 104,97 seat1 105,101 hand 103,117 hit bite at body:575,91,97
+heavy down 16 ticks 2 lamp1 105,100 seat1 105,101 hand 103,117 at body:575,91,97
+heavy down 17 ticks 2 lamp1 105,102 seat1 105,101 hand 103,117 at body:575,91,97
+heavy down 18 ticks 2 lamp1 106,103 seat1 105,101 hand 103,117 at body:575,91,97
+heavy down 19 ticks 2 lamp1 106,103 seat1 105,101 hand 103,117 at body:574,91,98
+heavy down 20 ticks 2 lamp1 105,103 seat1 105,101 hand 103,117 at body:574,91,98
+heavy down 21 ticks 2 lamp1 105,102 seat1 104,101 hand 103,117 at body:576,92,98
+heavy down 22 ticks 2 lamp1 104,102 seat1 104,101 hand 103,117 at body:576,92,98
+heavy down 23 ticks 2 lamp1 104,101 seat1 104,101 hand 103,117 at body:577,92,98
+heavy down 24 ticks 2 lamp1 103,101 seat1 104,101 hand 103,117 at body:577,92,98
+heavy down 25 ticks 2 lamp1 103,100 seat1 104,101 hand 103,117 at body:577,92,98
+heavy down 26 ticks 2 lamp1 103,101 seat1 104,101 hand 102,117 at body:578,92,98
+heavy down 27 ticks 2 lamp1 103,101 seat1 104,101 hand 102,118 at body:579,92,98
+heavy down 28 ticks 2 lamp1 103,101 seat1 104,100 hand 101,118 at body:580,92,97
+heavy down 29 ticks 2 lamp1 103,100 seat1 104,100 hand 100,119 at body:581,91,97
+heavy down 30 ticks 2 lamp1 104,100 seat1 104,99 hand 99,120 go -1.0 at body:582,91,96
+heavy down 31 ticks 2 lamp1 104,100 seat1 104,99 hand 98,121 at body:583,91,96
+heavy down 32 ticks 2 lamp1 104,99 seat1 104,98 hand 97,121 at body:584,91,95
+heavy down 33 ticks 2 lamp1 104,98 seat1 104,98 hand 96,122 at body:585,91,95
+heavy down 34 ticks 2 lamp1 104,98 seat1 104,98 hand 96,122 at body:362,91,95
+heavy up 0 ticks 2 lamp1 104,98 seat1 104,98 hand 113,122 at body:586,91,95
+heavy up 1 ticks 2 lamp1 104,98 seat1 104,99 hand 113,121 at body:587,90,96
+heavy up 2 ticks 2 lamp1 104,99 seat1 104,100 hand 114,121 at body:588,90,97
+heavy up 3 ticks 2 lamp1 104,99 seat1 104,100 hand 115,120 at body:589,90,97
+heavy up 4 ticks 2 lamp1 104,100 seat1 104,101 hand 115,120 at body:590,90,98
+heavy up 5 ticks 2 lamp1 104,101 seat1 104,102 hand 116,119 at body:591,89,99
+heavy up 6 ticks 4 lamp1 104,102 seat1 104,102 hand 116,119 at body:592,89,99
+heavy up 7 ticks 2 lamp1 104,103 seat1 104,102 hand 116,119 at body:592,89,99
+heavy up 8 ticks 2 lamp1 104,102 seat1 104,100 hand 116,109 at body:593,88,97
+heavy up 9 ticks 2 lamp1 104,101 seat1 104,98 hand 117,103 at body:594,89,95
+heavy up 10 ticks 2 lamp1 104,99 seat1 104,97 hand 117,100 at body:595,88,94
+heavy up 11 ticks 2 lamp1 104,97 seat1 104,97 hand 117,99 at body:596,88,94
+heavy up 12 ticks 4 lamp1 104,96 seat1 104,97 hand 117,99 at body:597,88,94
+heavy up 13 ticks 2 lamp1 104,97 seat1 105,100 hand 112,115 go 1.0 at body:598,91,97
+heavy up 14 ticks 2 lamp1 105,98 seat1 106,101 hand 112,115 hit bite at body:599,91,96
+heavy up 15 ticks 2 lamp1 106,100 seat1 107,101 hand 112,115 at body:599,91,96
+heavy up 16 ticks 2 lamp1 107,101 seat1 107,101 hand 112,115 at body:599,91,96
+heavy up 17 ticks 2 lamp1 107,102 seat1 106,101 hand 112,115 at body:599,91,96
+heavy up 18 ticks 2 lamp1 107,102 seat1 106,101 hand 112,115 at body:598,91,97
+heavy up 19 ticks 2 lamp1 106,102 seat1 105,101 hand 112,115 at body:598,91,97
+heavy up 20 ticks 2 lamp1 106,101 seat1 105,100 hand 112,115 at body:600,92,97
+heavy up 21 ticks 2 lamp1 105,101 seat1 104,100 hand 112,115 at body:600,92,97
+heavy up 22 ticks 2 lamp1 104,100 seat1 104,100 hand 112,115 at body:601,92,97
+heavy up 23 ticks 4 lamp1 103,100 seat1 104,100 hand 112,115 at body:601,92,97
+heavy up 24 ticks 2 lamp1 103,100 seat1 104,100 hand 112,115 at body:602,92,97
+heavy up 25 ticks 2 lamp1 103,100 seat1 104,100 hand 112,116 at body:603,92,97
+heavy up 26 ticks 2 lamp1 103,99 seat1 104,99 hand 112,117 at body:604,90,96
+heavy up 27 ticks 2 lamp1 103,99 seat1 104,99 hand 112,118 at body:605,90,96
+heavy up 28 ticks 2 lamp1 103,99 seat1 104,99 hand 112,119 go -1.0 at body:606,90,96
+heavy up 29 ticks 2 lamp1 104,99 seat1 104,99 hand 112,120 at body:607,90,96
+heavy up 30 ticks 2 lamp1 104,99 seat1 104,98 hand 112,121 at body:608,91,95
+heavy up 31 ticks 2 lamp1 104,98 seat1 104,98 hand 112,122 at body:609,91,95
+heavy up 32 ticks 2 lamp1 104,98 seat1 104,98 hand 113,122 at body:369,91,95
+heavy right 0 ticks 2 lamp1 96,99 seat1 96,99 hand 107,116 at body:610,89,95
+heavy right 1 ticks 2 lamp1 96,99 seat1 97,100 hand 108,117 at body:611,89,96
+heavy right 2 ticks 2 lamp1 97,100 seat1 97,101 hand 109,118 at body:612,89,98
+heavy right 3 ticks 2 lamp1 97,101 seat1 98,102 hand 111,119 at body:613,91,98
+heavy right 4 ticks 2 lamp1 98,102 seat1 98,103 hand 112,120 at body:614,90,100
+heavy right 5 ticks 2 lamp1 99,103 seat1 99,104 hand 113,121 at body:615,90,100
+heavy right 6 ticks 2 lamp1 99,104 seat1 99,104 hand 113,121 at body:616,90,100
+heavy right 7 ticks 4 lamp1 99,105 seat1 99,104 hand 113,121 at body:616,90,100
+heavy right 8 ticks 2 lamp1 99,104 seat1 96,102 hand 113,110 at body:617,89,98
+heavy right 9 ticks 2 lamp1 97,103 seat1 93,100 hand 112,104 at body:618,87,95
+heavy right 10 ticks 2 lamp1 95,101 seat1 92,99 hand 112,100 at body:619,85,94
+heavy right 11 ticks 2 lamp1 92,99 seat1 92,99 hand 112,99 at body:620,85,94
+heavy right 12 ticks 2 lamp1 91,98 seat1 92,99 hand 112,99 at body:621,85,94
+heavy right 13 ticks 2 lamp1 90,97 seat1 92,99 hand 112,99 at body:621,85,94
+heavy right 14 ticks 2 lamp1 91,98 seat1 99,101 hand 116,111 go 1.0 at body:622,90,95
+heavy right 15 ticks 2 lamp1 94,99 seat1 99,101 hand 116,111 hit bite at body:623,90,95
+heavy right 16 ticks 2 lamp1 97,100 seat1 99,101 hand 116,111 at body:623,90,95
+heavy right 17 ticks 2 lamp1 100,101 seat1 99,101 hand 116,111 at body:623,90,95
+heavy right 18 ticks 2 lamp1 101,101 seat1 99,101 hand 116,111 at body:623,90,95
+heavy right 19 ticks 2 lamp1 102,101 seat1 99,101 hand 116,111 at body:622,90,95
+heavy right 20 ticks 2 lamp1 101,101 seat1 99,101 hand 116,111 at body:622,90,95
+heavy right 21 ticks 2 lamp1 101,101 seat1 99,101 hand 116,111 at body:624,90,96
+heavy right 22 ticks 2 lamp1 100,101 seat1 99,101 hand 116,111 at body:624,90,96
+heavy right 23 ticks 2 lamp1 99,101 seat1 99,101 hand 116,111 at body:625,91,97
+heavy right 24 ticks 4 lamp1 99,100 seat1 99,101 hand 116,111 at body:625,91,97
+heavy right 25 ticks 2 lamp1 99,100 seat1 99,101 hand 116,111 at body:626,90,97
+heavy right 26 ticks 2 lamp1 99,100 seat1 99,101 hand 115,112 at body:627,91,97
+heavy right 27 ticks 2 lamp1 99,100 seat1 99,100 hand 114,112 at body:628,91,96
+heavy right 28 ticks 2 lamp1 99,100 seat1 98,100 hand 112,113 at body:629,91,96
+heavy right 29 ticks 2 lamp1 98,100 seat1 97,100 hand 111,114 go -1.0 at body:630,90,96
+heavy right 30 ticks 2 lamp1 98,100 seat1 97,100 hand 109,115 at body:631,89,96
+heavy right 31 ticks 2 lamp1 97,99 seat1 96,99 hand 108,115 at body:632,89,95
+heavy right 32 ticks 2 lamp1 96,99 seat1 96,99 hand 107,116 at body:633,89,95
+heavy right 33 ticks 2 lamp1 96,99 seat1 96,99 at body:33,89,95
+home_in down 0 ticks 2 lamp1 104,98 seat1 104,98 hand 96,122 at body:563,91,95
+home_in down 1 ticks 2 lamp1 104,98 seat1 104,100 hand 96,122 at body:634,91,97
+home_in down 2 ticks 2 lamp1 104,99 seat1 104,101 hand 96,122 at body:635,90,98
+home_in down 3 ticks 2 lamp1 104,101 seat1 104,102 hand 96,122 at body:636,90,99
+home_in down 4 ticks 2 lamp1 104,102 seat1 104,104 hand 96,122 at body:568,90,101
+home_in down 5 ticks 2 lamp1 104,104 seat1 104,104 hand 96,122 at body:568,90,101
+home_in down 6 ticks 2 lamp1 104,105 seat1 104,104 hand 96,122 at body:637,90,101
+home_in down 7 ticks 2 lamp1 104,105 seat1 104,104 hand 96,121 at body:638,90,101
+home_in down 8 ticks 2 lamp1 104,105 seat1 104,104 hand 97,121 at body:639,90,101
+home_in down 9 ticks 2 lamp1 104,105 seat1 104,104 hand 97,120 at body:640,90,101
+home_in down 10 ticks 2 lamp1 104,104 seat1 104,102 hand 97,119 at body:641,90,99
+home_in down 11 ticks 2 lamp1 104,103 seat1 104,102 hand 97,118 at body:642,91,99
+home_in down 12 ticks 2 lamp1 104,102 seat1 104,102 hand 98,118 at body:643,92,99
+home_in down 13 ticks 2 lamp1 104,102 seat1 104,102 hand 98,117 at body:644,92,99
+home_in down 14 ticks 2 lamp1 104,101 seat1 104,102 hand 98,117 at body:645,92,99
+home_in down 15 ticks 2 lamp1 104,101 seat1 104,101 hand 97,117 at body:646,92,98
+home_in down 16 ticks 2 lamp1 104,101 seat1 104,100 hand 94,116 at body:647,92,97
+home_in down 17 ticks 2 lamp1 104,100 seat1 104,99 hand 93,116 at body:648,90,96
+home_in up 0 ticks 2 lamp1 104,98 seat1 104,98 hand 113,122 at body:649,91,95
+home_in up 1 ticks 2 lamp1 104,98 seat1 104,99 hand 113,121 at body:650,90,96
+home_in up 2 ticks 2 lamp1 104,99 seat1 104,100 hand 114,121 at body:651,90,97
+home_in up 3 ticks 2 lamp1 104,100 seat1 104,101 hand 115,120 at body:652,90,98
+home_in up 4 ticks 2 lamp1 104,101 seat1 104,102 hand 116,119 at body:653,89,99
+home_in up 5 ticks 2 lamp1 104,102 seat1 104,102 hand 116,119 at body:592,89,99
+home_in up 6 ticks 2 lamp1 104,103 seat1 104,102 hand 116,119 at body:592,89,99
+home_in up 7 ticks 2 lamp1 104,103 seat1 104,102 hand 116,119 at body:654,89,99
+home_in up 8 ticks 2 lamp1 104,103 seat1 104,102 hand 115,119 at body:655,90,99
+home_in up 9 ticks 2 lamp1 104,103 seat1 104,102 hand 115,119 at body:656,90,99
+home_in up 10 ticks 2 lamp1 104,103 seat1 104,102 hand 115,118 at body:657,91,99
+home_in up 11 ticks 2 lamp1 104,102 seat1 104,102 hand 115,118 at body:658,91,99
+home_in up 12 ticks 2 lamp1 104,102 seat1 104,102 hand 114,118 at body:659,91,99
+home_in up 13 ticks 4 lamp1 104,102 seat1 104,102 hand 114,118 at body:660,91,99
+home_in up 14 ticks 2 lamp1 104,101 seat1 104,101 hand 115,117 at body:661,91,98
+home_in up 15 ticks 2 lamp1 104,101 seat1 104,100 hand 115,116 at body:662,89,97
+home_in up 16 ticks 2 lamp1 104,100 seat1 104,99 hand 116,115 at body:663,88,96
+home_in right 0 ticks 2 lamp1 96,99 seat1 96,99 hand 107,116 at body:664,89,95
+home_in right 1 ticks 2 lamp1 96,99 seat1 97,100 hand 109,117 at body:665,89,97
+home_in right 2 ticks 2 lamp1 97,100 seat1 98,102 hand 110,119 at body:666,89,98
+home_in right 3 ticks 2 lamp1 97,101 seat1 98,103 hand 111,120 at body:667,90,99
+home_in right 4 ticks 2 lamp1 98,103 seat1 99,104 hand 113,121 at body:668,90,100
+home_in right 5 ticks 2 lamp1 99,104 seat1 99,104 hand 113,121 at body:616,90,100
+home_in right 6 ticks 2 lamp1 99,105 seat1 99,104 hand 113,121 at body:669,90,100
+home_in right 7 ticks 2 lamp1 99,105 seat1 99,104 hand 113,120 at body:670,90,101
+home_in right 8 ticks 2 lamp1 99,105 seat1 98,104 hand 112,118 at body:671,90,101
+home_in right 9 ticks 2 lamp1 99,105 seat1 97,104 hand 112,116 at body:672,90,101
+home_in right 10 ticks 2 lamp1 98,104 seat1 97,103 hand 111,115 at body:673,89,99
+home_in right 11 ticks 2 lamp1 97,104 seat1 96,103 hand 111,113 at body:674,89,99
+home_in right 12 ticks 2 lamp1 96,103 seat1 96,103 hand 110,111 at body:675,89,99
+home_in right 13 ticks 2 lamp1 95,103 seat1 95,103 hand 110,110 at body:676,88,99
+home_in right 14 ticks 2 lamp1 95,102 seat1 95,103 hand 110,110 at body:677,88,99
+home_in right 15 ticks 2 lamp1 95,102 seat1 96,102 hand 111,110 at body:678,89,98
+home_in right 16 ticks 2 lamp1 95,102 seat1 96,101 hand 113,110 at body:679,89,97
+home_in right 17 ticks 2 lamp1 96,101 seat1 97,100 hand 114,110 at body:680,90,96
+home down 0 ticks 4 lamp1 104,99 seat1 104,99 hand 93,116 at body:648,90,96
+home down 1 ticks 4 lamp1 104,99 seat1 104,99 hand 92,115 at body:681,89,96
+home down 2 ticks 4 lamp1 104,99 seat1 104,100 hand 92,114 at body:682,88,97
+home down 3 ticks 4 lamp1 104,100 seat1 104,100 hand 91,113 at body:683,88,97
+home down 4 ticks 8 lamp1 104,100 seat1 104,100 hand 91,113 at body:684,87,97
+home down 5 ticks 4 lamp1 104,100 seat1 104,100 hand 91,113 at body:685,88,97
+home down 6 ticks 4 lamp1 104,100 seat1 104,100 hand 92,114 at body:686,88,97
+home down 7 ticks 4 lamp1 104,100 seat1 104,99 hand 92,115 at body:687,89,96
+home down 8 ticks 4 lamp1 104,99 seat1 104,99 hand 93,116 at body:648,90,96
+home down 9 ticks 4 lamp1 104,99 seat1 104,99 hand 94,117 at body:688,90,96
+home down 10 ticks 4 lamp1 104,99 seat1 104,98 hand 94,118 at body:689,90,95
+home down 11 ticks 4 lamp1 104,98 seat1 104,98 hand 95,119 at body:690,90,95
+home down 12 ticks 8 lamp1 104,98 seat1 104,98 hand 95,119 at body:691,90,95
+home down 13 ticks 4 lamp1 104,98 seat1 104,98 hand 95,119 at body:692,90,95
+home down 14 ticks 4 lamp1 104,98 seat1 104,98 hand 94,118 at body:693,90,95
+home down 15 ticks 4 lamp1 104,98 seat1 104,99 hand 94,117 at body:694,90,96
+home up 0 ticks 4 lamp1 104,99 seat1 104,99 hand 116,115 at body:663,88,96
+home up 1 ticks 4 lamp1 104,99 seat1 104,99 hand 117,114 at body:695,89,96
+home up 2 ticks 4 lamp1 104,99 seat1 104,100 hand 117,113 at body:696,90,97
+home up 3 ticks 4 lamp1 104,100 seat1 104,100 hand 118,112 at body:697,91,97
+home up 4 ticks 8 lamp1 104,100 seat1 104,100 hand 118,112 at body:698,92,97
+home up 5 ticks 4 lamp1 104,100 seat1 104,100 hand 118,112 at body:697,91,97
+home up 6 ticks 4 lamp1 104,100 seat1 104,100 hand 117,113 at body:696,90,97
+home up 7 ticks 4 lamp1 104,100 seat1 104,99 hand 117,114 at body:695,89,96
+home up 8 ticks 4 lamp1 104,99 seat1 104,99 hand 116,115 at body:663,88,96
+home up 9 ticks 4 lamp1 104,99 seat1 104,99 hand 115,116 at body:699,88,96
+home up 10 ticks 4 lamp1 104,99 seat1 104,98 hand 115,117 at body:700,87,95
+home up 11 ticks 4 lamp1 104,98 seat1 104,98 hand 114,118 at body:701,87,95
+home up 12 ticks 8 lamp1 104,98 seat1 104,98 hand 114,118 at body:702,86,95
+home up 13 ticks 4 lamp1 104,98 seat1 104,98 hand 114,118 at body:701,87,95
+home up 14 ticks 4 lamp1 104,98 seat1 104,98 hand 115,117 at body:700,87,95
+home up 15 ticks 4 lamp1 104,98 seat1 104,99 hand 115,116 at body:699,88,96
+home right 0 ticks 4 lamp1 97,100 seat1 97,100 hand 114,110 at body:680,90,96
+home right 1 ticks 4 lamp1 97,100 seat1 97,100 hand 115,109 at body:703,90,96
+home right 2 ticks 4 lamp1 97,100 seat1 97,101 hand 115,108 at body:704,90,97
+home right 3 ticks 4 lamp1 97,101 seat1 97,101 hand 116,107 at body:705,90,97
+home right 4 ticks 4 lamp1 97,101 seat1 97,101 hand 116,107 at body:706,90,97
+home right 5 ticks 4 lamp1 97,101 seat1 97,101 hand 116,107 at body:707,90,97
+home right 6 ticks 4 lamp1 97,101 seat1 97,101 hand 116,107 at body:708,90,97
+home right 7 ticks 4 lamp1 97,101 seat1 97,101 hand 115,108 at body:709,90,97
+home right 8 ticks 4 lamp1 97,101 seat1 97,100 hand 115,109 at body:710,90,96
+home right 9 ticks 4 lamp1 97,100 seat1 97,100 hand 114,110 at body:680,90,96
+home right 10 ticks 4 lamp1 97,100 seat1 97,100 hand 113,111 at body:711,90,96
+home right 11 ticks 4 lamp1 97,100 seat1 97,99 hand 113,112 at body:712,90,95
+home right 12 ticks 4 lamp1 97,99 seat1 97,99 hand 112,113 at body:713,90,95
+home right 13 ticks 8 lamp1 97,99 seat1 97,99 hand 112,113 at body:714,90,95
+home right 14 ticks 4 lamp1 97,99 seat1 97,99 hand 112,113 at body:715,90,95
+home right 15 ticks 4 lamp1 97,99 seat1 97,99 hand 113,112 at body:716,90,95
+home right 16 ticks 4 lamp1 97,99 seat1 97,100 hand 113,111 at body:717,90,96
+home_out down 0 ticks 2 lamp1 104,98 seat1 104,99 hand 93,116 at body:718,91,96
+home_out down 1 ticks 2 lamp1 104,99 seat1 104,99 hand 94,117 at body:719,90,96
+home_out down 2 ticks 2 lamp1 104,99 seat1 104,99 hand 94,118 at body:720,90,96
+home_out down 3 ticks 2 lamp1 104,99 seat1 104,98 hand 95,120 at body:721,90,95
+home_out down 4 ticks 2 lamp1 104,99 seat1 104,98 hand 95,121 at body:722,90,95
+home_out down 5 ticks 2 lamp1 104,98 seat1 104,98 hand 96,122 at body:723,91,95
+home_out down 6 ticks 2 lamp1 104,98 seat1 104,98 hand 96,122 at body:362,91,95
+home_out up 0 ticks 2 lamp1 104,98 seat1 104,99 hand 116,115 at body:724,89,96
+home_out up 1 ticks 2 lamp1 104,99 seat1 104,99 hand 115,116 at body:725,90,96
+home_out up 2 ticks 2 lamp1 104,99 seat1 104,99 hand 115,118 at body:726,90,96
+home_out up 3 ticks 2 lamp1 104,99 seat1 104,98 hand 114,119 at body:727,90,95
+home_out up 4 ticks 2 lamp1 104,99 seat1 104,98 hand 113,121 at body:728,90,95
+home_out up 5 ticks 2 lamp1 104,98 seat1 104,98 hand 113,122 at body:729,91,95
+home_out up 6 ticks 2 lamp1 104,98 seat1 104,98 hand 113,122 at body:369,91,95
+home_out right 0 ticks 2 lamp1 96,99 seat1 97,100 hand 114,110 at body:730,90,96
+home_out right 1 ticks 2 lamp1 97,100 seat1 97,100 hand 113,111 at body:731,89,96
+home_out right 2 ticks 2 lamp1 97,100 seat1 97,100 hand 111,112 at body:732,89,96
+home_out right 3 ticks 2 lamp1 97,100 seat1 96,99 hand 110,114 at body:733,89,95
+home_out right 4 ticks 2 lamp1 97,100 seat1 96,99 hand 108,115 at body:734,89,95
+home_out right 5 ticks 2 lamp1 96,99 seat1 96,99 hand 107,116 at body:735,89,95
+home_out right 6 ticks 2 lamp1 96,99 seat1 96,99 at body:33,89,95
+last down 0 ticks 2 lamp1 104,98 seat1 104,99 hand 96,122 at body:736,91,96
+last down 1 ticks 2 lamp1 104,99 seat1 104,101 hand 96,121 at body:737,90,98
+last down 2 ticks 2 lamp1 104,101 seat1 104,103 hand 97,121 at body:738,90,100
+last down 3 ticks 2 lamp1 104,103 seat1 104,105 hand 97,120 at body:739,90,102
+last down 4 ticks 2 lamp1 104,105 seat1 104,106 hand 97,120 at body:740,91,103
+last down 5 ticks 2 lamp1 104,106 seat1 104,106 hand 97,118 at body:741,92,103
+last down 6 ticks 2 lamp1 104,107 seat1 104,104 hand 98,114 at body:742,92,101
+last down 7 ticks 2 lamp1 104,106 seat1 104,102 hand 98,108 at body:743,90,99
+last down 8 ticks 2 lamp1 104,104 seat1 104,100 hand 98,102 at body:744,91,97
+last down 9 ticks 2 lamp1 104,101 seat1 104,98 hand 99,98 at body:745,92,94
+last down 10 ticks 2 lamp1 104,99 seat1 104,98 hand 99,96 at body:746,92,92
+last down 11 ticks 2 lamp1 104,97 seat1 104,100 hand 99,97 at body:747,92,94
+last down 12 ticks 2 lamp1 104,98 seat1 104,102 hand 99,99 at body:748,92,95
+last down 13 ticks 2 lamp1 104,99 seat1 104,103 hand 99,99 at body:749,92,95
+last down 14 ticks 2 lamp1 104,101 seat1 104,104 sun 102,94 hand 99,100 at body:750,92,96
+last down 15 ticks 2 lamp1 104,103 seat1 104,104 sun 102,90 hand 99,100 at body:750,92,96
+last down 16 ticks 4 lamp1 104,105 seat1 104,104 sun 102,90 hand 99,100 at body:750,92,96
+last down 17 ticks 2 lamp1 103,106 seat1 103,104 sun 102,90 hand 99,100 at body:751,92,96
+last down 18 ticks 2 lamp1 103,105 seat1 103,103 sun 102,90 hand 98,100 go -1.0 at body:752,92,96
+last down 19 ticks 2 lamp1 103,104 seat1 103,102 sun 102,90 hand 98,100 at body:753,92,96
+last down 20 ticks 2 lamp1 103,103 seat1 103,102 sun 102,91 hand 98,101 at body:754,92,97
+last down 21 ticks 2 lamp1 103,102 seat1 103,101 sun 102,91 hand 97,101 go -1.0 at body:755,92,97
+last down 22 ticks 2 lamp1 103,101 seat1 103,101 sun 102,91 hand 97,101 at body:756,92,97
+last down 23 ticks 2 lamp1 105,102 seat1 106,106 sun 102,86 hand 97,124 go 6.0 at body:757,91,102
+last down 24 ticks 2 lamp1 106,102 seat1 107,106 sun 102,90 hand 97,125 hit sun at body:758,90,102
+last down 25 ticks 2 lamp1 106,104 seat1 108,107 sun 102,96 hand 97,125 at body:759,90,102
+last down 26 ticks 2 lamp1 107,107 seat1 108,107 sun 103,102 hand 97,125 at body:759,90,102
+last down 27 ticks 2 lamp1 108,109 seat1 107,107 sun 103,109 hand 97,125 at body:760,90,102
+last down 28 ticks 2 lamp1 108,109 seat1 107,106 sun 103,117 hand 97,125 at body:761,90,102
+last down 29 ticks 2 lamp1 108,109 seat1 106,106 sun 103,125 hand 97,125 at body:762,91,102
+last down 30 ticks 2 lamp1 107,108 seat1 105,106 sun 103,134 hand 97,125 at body:763,91,102
+last down 31 ticks 2 lamp1 106,107 seat1 105,106 sun 104,144 hand 97,125 at body:764,91,103
+last down 32 ticks 2 lamp1 105,106 seat1 104,105 sun 104,154 hand 97,125 at body:765,91,102
+last down 33 ticks 2 lamp1 104,105 seat1 104,105 sun 104,165 hand 98,125 at body:766,91,102
+last down 34 ticks 2 lamp1 103,105 seat1 104,105 sun 104,176 hand 98,124 at body:767,91,103
+last down 35 ticks 2 lamp1 103,104 seat1 104,105 sun 104,185 hand 98,124 at body:768,91,102
+last down 36 ticks 2 lamp1 103,104 seat1 104,105 sun 104,186 hand 98,124 at body:769,91,102
+last down 37 ticks 2 lamp1 103,105 seat1 104,105 sun 104,186 hand 98,124 at body:769,91,102
+last down 38 ticks 4 lamp1 103,105 seat1 104,105 sun 104,186 hand 98,124 at body:770,91,102
+last up 0 ticks 2 lamp1 104,98 seat1 104,99 hand 113,122 at body:771,90,96
+last up 1 ticks 2 lamp1 104,99 seat1 104,100 hand 113,121 at body:772,90,97
+last up 2 ticks 2 lamp1 104,100 seat1 104,102 hand 113,120 at body:773,90,99
+last up 3 ticks 2 lamp1 104,101 seat1 104,103 hand 113,119 at body:774,91,100
+last up 4 ticks 2 lamp1 104,103 seat1 104,104 hand 113,119 at body:775,92,101
+last up 5 ticks 2 lamp1 104,104 seat1 104,104 hand 113,117 at body:776,92,101
+last up 6 ticks 2 lamp1 104,105 seat1 104,103 hand 112,113 at body:777,92,100
+last up 7 ticks 2 lamp1 104,104 seat1 104,101 hand 112,108 at body:778,90,98
+last up 8 ticks 2 lamp1 104,103 seat1 104,100 hand 112,102 at body:779,90,97
+last up 9 ticks 2 lamp1 104,101 seat1 104,99 hand 111,98 at body:780,92,94
+last up 10 ticks 2 lamp1 104,99 seat1 104,99 hand 111,96 at body:781,92,92
+last up 11 ticks 2 lamp1 104,99 seat1 104,100 hand 111,97 at body:782,92,93
+last up 12 ticks 2 lamp1 104,99 seat1 104,103 hand 111,99 at body:783,92,95
+last up 13 ticks 2 lamp1 104,100 seat1 104,103 hand 112,99 at body:784,92,95
+last up 14 ticks 2 lamp1 104,102 seat1 104,104 sun 107,94 hand 112,100 at body:785,92,96
+last up 15 ticks 2 lamp1 104,103 seat1 104,104 sun 107,90 hand 112,100 at body:786,92,97
+last up 16 ticks 4 lamp1 104,105 seat1 104,104 sun 107,90 hand 112,100 at body:786,92,97
+last up 17 ticks 2 lamp1 104,105 seat1 104,104 sun 107,90 hand 112,100 at body:787,92,97
+last up 18 ticks 2 lamp1 104,105 seat1 104,104 sun 107,90 hand 113,100 go -1.0 at body:788,91,97
+last up 19 ticks 2 lamp1 104,104 seat1 104,104 sun 107,92 hand 114,102 at body:789,91,98
+last up 20 ticks 2 lamp1 104,104 seat1 104,106 sun 108,94 hand 115,104 at body:790,90,100
+last up 21 ticks 2 lamp1 104,105 seat1 104,106 sun 108,95 hand 116,105 go -1.0 at body:791,89,101
+last up 22 ticks 2 lamp1 104,105 seat1 104,106 sun 108,96 hand 116,106 at body:792,89,101
+last up 23 ticks 2 lamp1 106,105 seat1 106,101 sun 108,102 hand 113,101 go 6.0 at body:793,91,96
+last up 24 ticks 2 lamp1 107,105 seat1 108,101 sun 108,86 hand 113,101 hit sun at body:794,90,96
+last up 25 ticks 2 lamp1 108,103 seat1 109,101 sun 107,73 hand 113,101 at body:795,89,96
+last up 26 ticks 2 lamp1 109,100 seat1 109,101 sun 107,62 hand 113,101 at body:795,89,96
+last up 27 ticks 2 lamp1 109,99 seat1 108,101 sun 106,52 hand 113,101 at body:795,89,96
+last up 28 ticks 2 lamp1 109,99 seat1 107,101 sun 106,45 hand 113,101 at body:794,90,96
+last up 29 ticks 2 lamp1 108,99 seat1 106,101 sun 105,39 hand 113,101 at body:796,90,96
+last up 30 ticks 2 lamp1 107,99 seat1 105,100 sun 105,36 hand 113,101 at body:797,91,97
+last up 31 ticks 2 lamp1 105,100 seat1 104,100 sun 105,34 hand 113,102 at body:798,91,97
+last up 32 ticks 2 lamp1 104,100 seat1 103,100 sun 104,35 hand 114,103 at body:799,90,97
+last up 33 ticks 2 lamp1 103,101 seat1 103,101 sun 104,38 hand 115,105 at body:800,91,98
+last up 34 ticks 2 lamp1 102,101 seat1 103,102 sun 104,43 hand 115,106 at body:801,90,99
+last up 35 ticks 2 lamp1 102,102 seat1 103,103 sun 104,49 hand 116,107 at body:802,90,100
+last up 36 ticks 4 lamp1 103,103 seat1 104,103 sun 104,50 hand 116,108 at body:803,89,100
+last up 37 ticks 2 lamp1 103,104 seat1 104,103 sun 104,50 hand 116,108 at body:804,89,100
+last up 38 ticks 2 lamp1 104,104 seat1 104,103 sun 104,50 hand 116,108 at body:804,89,100
+last right 0 ticks 2 lamp1 96,99 seat1 96,100 hand 107,116 at body:805,89,96
+last right 1 ticks 2 lamp1 97,100 seat1 98,102 hand 108,116 at body:806,90,98
+last right 2 ticks 2 lamp1 97,101 seat1 99,103 hand 108,116 at body:807,90,100
+last right 3 ticks 2 lamp1 98,103 seat1 99,105 hand 109,116 at body:808,90,101
+last right 4 ticks 2 lamp1 99,105 seat1 100,106 hand 109,116 at body:809,90,102
+last right 5 ticks 2 lamp1 100,106 seat1 99,106 hand 109,114 at body:810,90,102
+last right 6 ticks 2 lamp1 100,107 seat1 98,105 hand 109,111 at body:811,90,101
+last right 7 ticks 2 lamp1 99,106 seat1 96,103 hand 109,106 at body:812,89,99
+last right 8 ticks 2 lamp1 97,105 seat1 94,102 hand 108,100 at body:813,89,97
+last right 9 ticks 2 lamp1 95,103 seat1 93,101 hand 108,97 at body:814,86,93
+last right 10 ticks 2 lamp1 93,102 seat1 92,101 hand 107,97 at body:815,86,93
+last right 11 ticks 2 lamp1 92,101 seat1 92,103 hand 107,98 at body:816,86,94
+last right 12 ticks 2 lamp1 91,101 seat1 93,105 hand 106,100 at body:817,87,96
+last right 13 ticks 2 lamp1 91,103 seat1 93,106 hand 106,100 at body:818,87,96
+last right 14 ticks 2 lamp1 91,105 seat1 93,107 sun 108,95 hand 106,101 at body:819,87,97
+last right 15 ticks 2 lamp1 92,106 seat1 93,107 sun 108,91 hand 106,101 at body:820,87,97
+last right 16 ticks 2 lamp1 92,108 seat1 93,107 sun 108,91 hand 106,101 at body:820,87,97
+last right 17 ticks 2 lamp1 93,108 seat1 93,107 sun 108,91 hand 106,101 at body:820,87,97
+last right 18 ticks 2 lamp1 93,108 seat1 92,107 sun 107,91 hand 105,100 at body:821,87,97
+last right 19 ticks 2 lamp1 93,108 seat1 91,107 sun 107,90 hand 104,100 go -1.0 at body:822,86,97
+last right 20 ticks 2 lamp1 92,108 seat1 90,107 sun 104,90 hand 101,100 at body:823,85,96
+last right 21 ticks 2 lamp1 91,107 seat1 89,108 sun 102,91 hand 99,101 at body:824,85,98
+last right 22 ticks 2 lamp1 90,107 seat1 88,108 sun 100,91 hand 97,101 go -1.0 at body:825,84,98
+last right 23 ticks 2 lamp1 88,108 seat1 88,108 sun 99,91 hand 96,101 at body:826,83,98
+last right 24 ticks 2 lamp1 87,107 seat1 106,104 sun 93,91 hand 119,115 go 6.0 at body:827,92,99
+last right 25 ticks 2 lamp1 95,106 seat1 107,104 sun 104,86 hand 120,115 hit sun at body:828,92,97
+last right 26 ticks 2 lamp1 102,105 seat1 107,104 sun 114,82 hand 120,115 at body:829,92,96
+last right 27 ticks 2 lamp1 109,104 seat1 107,104 sun 123,80 hand 120,115 at body:830,92,96
+last right 28 ticks 2 lamp1 112,103 seat1 107,104 sun 132,79 hand 120,115 at body:831,92,96
+last right 29 ticks 2 lamp1 113,103 seat1 107,104 sun 140,79 hand 120,115 at body:832,92,97
+last right 30 ticks 2 lamp1 112,103 seat1 107,104 sun 148,80 hand 120,115 at body:833,92,97
+last right 31 ticks 2 lamp1 110,104 seat1 107,104 sun 154,83 hand 120,115 at body:834,92,99
+last right 32 ticks 2 lamp1 109,104 seat1 107,104 sun 160,87 hand 120,115 at body:835,92,100
+last right 33 ticks 2 lamp1 107,104 seat1 106,104 sun 164,93 hand 120,115 at body:836,93,101
+last right 34 ticks 2 lamp1 105,104 seat1 105,104 sun 168,100 hand 120,116 at body:837,93,100
+last right 35 ticks 2 lamp1 104,104 seat1 104,105 sun 171,109 hand 119,116 at body:838,93,100
+last right 36 ticks 2 lamp1 103,104 seat1 103,105 sun 172,117 hand 119,116 at body:839,93,101
+last right 37 ticks 4 lamp1 102,105 seat1 103,105 sun 172,118 hand 119,116 at body:840,92,101
+last right 38 ticks 4 lamp1 102,105 seat1 103,105 sun 172,118 hand 119,116 at body:841,92,101
+fish down 0 ticks 4 lamp1 104,105 seat1 104,105 sun 104,186 hand 98,124 at body:842,91,102
+fish down 1 ticks 4 lamp1 104,106 seat1 104,106 sun 104,186 hand 98,125 at body:843,91,103
+fish down 2 ticks 8 lamp1 103,107 seat1 104,107 sun 104,186 hand 98,125 at body:844,91,104
+fish down 3 ticks 4 lamp1 103,107 seat1 104,107 sun 104,186 hand 98,125 at body:845,91,104
+fish down 4 ticks 4 lamp1 104,106 seat1 104,106 sun 104,186 hand 98,125 at body:846,91,103
+fish down 5 ticks 4 lamp1 104,106 seat1 104,105 sun 104,186 hand 98,124 at body:847,91,102
+fish down 6 ticks 4 lamp1 104,105 seat1 104,105 sun 104,186 hand 98,124 at body:848,91,102
+fish down 7 ticks 4 lamp1 103,105 seat1 104,105 sun 104,186 hand 98,124 at body:849,91,102
+fish down 8 ticks 4 lamp1 103,105 seat1 104,105 sun 104,186 hand 98,124 at body:850,91,102
+fish down 9 ticks 4 lamp1 103,105 seat1 104,105 sun 104,186 hand 98,124 at body:851,91,102
+fish up 0 ticks 4 lamp1 104,103 seat1 104,103 sun 104,50 hand 116,108 at body:852,90,100
+fish up 1 ticks 4 lamp1 104,104 seat1 104,104 sun 104,50 hand 116,109 at body:853,89,101
+fish up 2 ticks 8 lamp1 103,105 seat1 104,105 sun 104,50 hand 116,109 at body:854,89,102
+fish up 3 ticks 4 lamp1 103,105 seat1 104,105 sun 104,50 hand 116,109 at body:855,89,102
+fish up 4 ticks 4 lamp1 104,104 seat1 104,104 sun 104,50 hand 116,109 at body:856,89,101
+fish up 5 ticks 4 lamp1 104,104 seat1 104,103 sun 104,50 hand 116,108 at body:857,90,100
+fish up 6 ticks 4 lamp1 104,103 seat1 104,103 sun 104,50 hand 116,108 at body:858,90,100
+fish up 7 ticks 12 lamp1 103,103 seat1 104,103 sun 104,50 hand 116,108 at body:858,90,100
+fish right 0 ticks 4 lamp1 103,105 seat1 103,105 sun 172,118 hand 119,116 at body:859,93,101
+fish right 1 ticks 4 lamp1 103,106 seat1 103,106 sun 172,118 hand 120,117 at body:860,92,103
+fish right 2 ticks 4 lamp1 103,106 seat1 103,106 sun 172,118 hand 120,117 at body:861,92,102
+fish right 3 ticks 4 lamp1 103,107 seat1 103,106 sun 172,118 hand 120,117 at body:862,92,102
+fish right 4 ticks 4 lamp1 103,106 seat1 103,106 sun 172,118 hand 120,117 at body:863,92,103
+fish right 5 ticks 4 lamp1 103,106 seat1 103,106 sun 172,118 hand 120,117 at body:864,92,103
+fish right 6 ticks 4 lamp1 103,105 seat1 103,105 sun 172,118 hand 119,116 at body:865,93,101
+fish right 7 ticks 4 lamp1 103,104 seat1 103,105 sun 172,118 hand 119,116 at body:866,92,101
+fish right 8 ticks 4 lamp1 103,104 seat1 103,105 sun 172,118 hand 119,116 at body:867,92,101
+fish right 9 ticks 4 lamp1 103,104 seat1 103,105 sun 172,118 hand 119,116 at body:868,92,101
+fish right 10 ticks 4 lamp1 103,105 seat1 103,105 sun 172,118 hand 119,116 at body:869,92,101
+tug down 0 ticks 2 lamp1 105,104 seat1 106,108 sun 104,186 hand 98,127 go 4.0 at body:870,91,104
+tug down 1 ticks 2 lamp1 106,104 seat1 107,108 sun 104,186 hand 98,127 at body:871,90,104
+tug down 2 ticks 2 lamp1 106,107 seat1 107,108 sun 104,186 hand 98,127 at body:872,90,104
+tug down 3 ticks 2 lamp1 107,110 seat1 107,107 sun 104,186 hand 98,126 at body:873,90,103
+tug down 4 ticks 2 lamp1 108,110 seat1 107,106 sun 104,186 hand 98,124 at body:874,90,101
+tug down 5 ticks 2 lamp1 107,109 seat1 106,105 sun 104,186 hand 98,124 at body:875,90,101
+tug up 0 ticks 2 lamp1 104,102 seat1 106,103 sun 104,50 hand 115,104 go 4.0 at body:876,89,98
+tug up 1 ticks 2 lamp1 106,103 seat1 108,103 sun 104,50 hand 115,104 at body:877,89,98
+tug up 2 ticks 2 lamp1 108,103 seat1 109,104 sun 104,50 hand 115,105 at body:878,89,98
+tug up 3 ticks 2 lamp1 109,104 seat1 109,105 sun 104,50 hand 116,106 at body:879,89,99
+tug up 4 ticks 2 lamp1 110,105 seat1 109,104 sun 104,50 hand 116,107 at body:880,89,99
+tug up 5 ticks 2 lamp1 109,105 seat1 108,105 sun 104,50 hand 116,108 at body:881,89,99
+tug right 0 ticks 2 lamp1 95,101 seat1 106,107 sun 172,118 hand 121,121 go 4.0 at body:882,92,102
+tug right 1 ticks 2 lamp1 100,104 seat1 106,107 sun 172,118 hand 121,121 at body:883,92,100
+tug right 2 ticks 2 lamp1 104,106 seat1 105,107 sun 172,118 hand 121,120 at body:884,92,99
+tug right 3 ticks 2 lamp1 107,108 seat1 104,106 sun 172,118 hand 121,119 at body:885,92,98
+tug right 4 ticks 2 lamp1 108,108 seat1 103,105 sun 172,118 hand 119,117 at body:886,91,96
+tug right 5 ticks 2 lamp1 107,107 seat1 102,104 sun 172,118 hand 119,116 at body:887,91,97
+haul down 0 ticks 2 lamp1 105,104 seat1 106,108 sun 104,183 hand 98,127 go 7.0 at body:888,91,104
+haul down 1 ticks 2 lamp1 106,104 seat1 107,108 sun 104,183 hand 98,127 at body:889,90,104
+haul down 2 ticks 2 lamp1 106,106 seat1 108,109 sun 104,182 hand 98,127 at body:890,90,104
+haul down 3 ticks 2 lamp1 107,110 seat1 108,109 sun 104,149 hand 98,127 at body:890,90,104
+haul down 4 ticks 2 lamp1 108,113 seat1 107,109 sun 104,149 hand 98,127 at body:890,90,104
+haul down 5 ticks 2 lamp1 108,112 seat1 107,108 sun 104,149 hand 98,127 at body:871,90,104
+haul down 6 ticks 2 lamp1 108,112 seat1 106,108 sun 104,149 hand 98,127 at body:891,91,104
+haul down 7 ticks 2 lamp1 107,111 seat1 105,108 sun 104,149 hand 98,127 at body:892,91,104
+haul down 8 ticks 2 lamp1 106,109 seat1 105,108 sun 104,149 hand 98,127 at body:893,91,105
+haul down 9 ticks 2 lamp1 105,108 seat1 104,108 sun 104,149 hand 98,127 at body:894,91,105
+haul down 10 ticks 2 lamp1 105,105 seat1 105,101 sun 104,153 hand 96,105 go -4.0 at body:895,90,97
+haul down 11 ticks 2 lamp1 104,104 seat1 105,100 sun 104,154 hand 96,102 go -1.0 at body:896,91,96
+haul down 12 ticks 2 lamp1 104,101 seat1 106,100 sun 104,154 hand 96,102 at body:897,90,96
+haul down 13 ticks 2 lamp1 105,98 seat1 106,100 sun 104,154 hand 96,102 at body:897,90,96
+haul down 14 ticks 2 lamp1 105,97 seat1 105,100 sun 104,154 hand 96,102 at body:898,91,96
+haul down 15 ticks 2 lamp1 106,97 seat1 105,100 sun 104,154 hand 96,102 at body:898,91,96
+haul down 16 ticks 2 lamp1 106,98 seat1 104,100 sun 104,154 hand 96,102 at body:899,91,96
+haul down 17 ticks 2 lamp1 105,99 seat1 104,100 sun 104,154 hand 96,102 at body:900,91,97
+haul down 18 ticks 2 lamp1 104,100 seat1 103,100 sun 104,154 hand 96,102 at body:901,92,97
+haul down 19 ticks 2 lamp1 104,101 seat1 103,100 sun 104,154 hand 96,102 at body:902,92,97
+haul down 20 ticks 2 lamp1 103,100 seat1 105,104 sun 104,152 hand 97,118 go 2.0 at body:903,91,101
+haul down 21 ticks 2 lamp1 104,102 seat1 105,104 sun 104,152 hand 97,119 at body:904,91,100
+haul down 22 ticks 2 lamp1 104,104 seat1 105,104 sun 104,152 hand 97,119 at body:904,91,100
+haul down 23 ticks 2 lamp1 105,105 seat1 105,104 sun 104,152 hand 97,119 at body:904,91,100
+haul down 24 ticks 2 lamp1 105,106 seat1 105,104 sun 104,152 hand 97,119 at body:904,91,100
+haul down 25 ticks 2 lamp1 106,106 seat1 105,104 sun 104,152 hand 97,119 at body:905,91,101
+haul down 26 ticks 2 lamp1 106,105 seat1 105,104 sun 104,152 hand 97,119 at body:905,91,101
+haul down 27 ticks 2 lamp1 105,105 seat1 104,104 sun 104,152 hand 97,119 at body:906,91,101
+haul down 28 ticks 2 lamp1 105,104 seat1 104,104 sun 104,152 hand 97,119 at body:906,91,101
+haul down 29 ticks 2 lamp1 104,104 seat1 104,104 sun 104,152 hand 97,119 at body:907,91,101
+haul down 30 ticks 2 lamp1 103,104 seat1 104,104 sun 104,152 hand 97,119 at body:907,91,101
+haul down 31 ticks 6 lamp1 103,104 seat1 104,104 sun 104,152 hand 97,119 at body:908,91,101
+haul down 32 ticks 2 lamp1 103,104 seat1 104,104 sun 104,152 hand 97,119 at body:907,91,101
+haul up 0 ticks 2 lamp1 104,104 seat1 106,103 sun 104,52 hand 115,105 go 7.0 at body:909,89,98
+haul up 1 ticks 2 lamp1 106,104 seat1 108,103 sun 104,52 hand 115,104 at body:910,89,98
+haul up 2 ticks 2 lamp1 108,104 seat1 109,104 sun 104,52 hand 115,104 at body:911,89,98
+haul up 3 ticks 2 lamp1 109,103 seat1 109,104 sun 104,19 hand 115,104 at body:911,89,98
+haul up 4 ticks 2 lamp1 109,103 seat1 108,104 sun 104,19 hand 115,104 at body:911,89,98
+haul up 5 ticks 2 lamp1 109,103 seat1 107,103 sun 104,19 hand 115,104 at body:877,89,98
+haul up 6 ticks 2 lamp1 108,103 seat1 106,103 sun 104,19 hand 115,104 at body:912,89,98
+haul up 7 ticks 2 lamp1 107,103 seat1 105,103 sun 104,19 hand 115,104 at body:913,89,99
+haul up 8 ticks 2 lamp1 105,103 seat1 104,102 sun 104,19 hand 115,104 at body:914,89,99
+haul up 9 ticks 2 lamp1 104,102 seat1 103,102 sun 104,19 hand 115,104 at body:915,89,99
+haul up 10 ticks 2 lamp1 105,100 seat1 106,104 sun 104,15 hand 116,110 go -4.0 at body:916,89,99
+haul up 11 ticks 2 lamp1 106,102 seat1 108,105 sun 104,14 hand 116,111 go -1.0 at body:917,88,99
+haul up 12 ticks 2 lamp1 107,103 seat1 109,105 sun 104,14 hand 116,111 at body:918,88,99
+haul up 13 ticks 2 lamp1 108,105 seat1 109,105 sun 104,14 hand 116,111 at body:918,88,99
+haul up 14 ticks 2 lamp1 109,107 seat1 108,105 sun 104,14 hand 116,111 at body:919,88,99
+haul up 15 ticks 2 lamp1 109,107 seat1 107,105 sun 104,14 hand 116,111 at body:919,88,99
+haul up 16 ticks 2 lamp1 108,107 seat1 107,104 sun 104,14 hand 116,111 at body:920,88,99
+haul up 17 ticks 2 lamp1 107,106 seat1 106,104 sun 104,14 hand 116,111 at body:921,88,99
+haul up 18 ticks 2 lamp1 106,105 seat1 105,104 sun 104,14 hand 116,111 at body:922,88,99
+haul up 19 ticks 2 lamp1 105,104 seat1 104,103 sun 104,14 hand 116,111 at body:923,88,99
+haul up 20 ticks 2 lamp1 104,104 seat1 105,104 sun 104,16 hand 113,114 go 2.0 at body:924,91,100
+haul up 21 ticks 2 lamp1 105,104 seat1 106,104 sun 104,16 hand 113,114 at body:925,91,99
+haul up 22 ticks 2 lamp1 105,103 seat1 107,104 sun 104,16 hand 113,114 at body:925,91,99
+haul up 23 ticks 2 lamp1 106,103 seat1 107,104 sun 104,16 hand 113,114 at body:925,91,99
+haul up 24 ticks 2 lamp1 107,103 seat1 106,104 sun 104,16 hand 113,114 at body:925,91,99
+haul up 25 ticks 2 lamp1 107,103 seat1 106,104 sun 104,16 hand 113,114 at body:926,91,100
+haul up 26 ticks 2 lamp1 106,104 seat1 105,104 sun 104,16 hand 113,114 at body:926,91,100
+haul up 27 ticks 2 lamp1 106,104 seat1 105,103 sun 104,16 hand 113,114 at body:927,91,100
+haul up 28 ticks 2 lamp1 105,104 seat1 104,103 sun 104,16 hand 113,114 at body:927,91,100
+haul up 29 ticks 2 lamp1 104,103 seat1 104,103 sun 104,16 hand 113,114 at body:928,91,100
+haul up 30 ticks 2 lamp1 103,103 seat1 104,103 sun 104,16 hand 113,114 at body:928,91,100
+haul up 31 ticks 6 lamp1 103,103 seat1 104,103 sun 104,16 hand 113,114 at body:929,91,100
+haul up 32 ticks 2 lamp1 103,103 seat1 104,103 sun 104,16 hand 113,114 at body:928,91,100
+haul right 0 ticks 2 lamp1 93,101 seat1 106,107 sun 169,118 hand 121,120 go 7.0 at body:930,92,102
+haul right 1 ticks 2 lamp1 98,104 seat1 106,107 sun 169,118 hand 121,121 at body:931,92,100
+haul right 2 ticks 2 lamp1 104,106 seat1 106,107 sun 169,118 hand 121,121 at body:932,92,99
+haul right 3 ticks 2 lamp1 108,108 seat1 106,107 sun 169,84 hand 121,121 at body:933,92,99
+haul right 4 ticks 2 lamp1 110,109 seat1 106,107 sun 169,84 hand 121,121 at body:934,92,99
+haul right 5 ticks 2 lamp1 110,109 seat1 106,107 sun 169,84 hand 121,121 at body:935,92,100
+haul right 6 ticks 2 lamp1 110,109 seat1 106,107 sun 169,84 hand 121,121 at body:936,92,100
+haul right 7 ticks 2 lamp1 108,108 seat1 106,107 sun 169,84 hand 121,121 at body:937,92,102
+haul right 8 ticks 2 lamp1 107,108 seat1 106,107 sun 169,84 hand 121,121 at body:938,92,103
+haul right 9 ticks 2 lamp1 106,107 seat1 106,107 sun 169,84 hand 121,121 at body:939,92,103
+haul right 10 ticks 2 lamp1 105,106 seat1 90,104 sun 173,84 hand 108,101 go -4.0 at body:940,83,97
+haul right 11 ticks 2 lamp1 97,105 seat1 87,105 sun 174,84 hand 106,100 go -1.0 at body:941,80,97
+haul right 12 ticks 2 lamp1 90,104 seat1 87,105 sun 174,84 hand 106,100 at body:942,81,96
+haul right 13 ticks 2 lamp1 84,104 seat1 87,105 sun 174,84 hand 106,100 at body:943,81,96
+haul right 14 ticks 2 lamp1 81,104 seat1 87,105 sun 174,84 hand 106,100 at body:944,80,97
+haul right 15 ticks 2 lamp1 81,104 seat1 87,105 sun 174,84 hand 106,100 at body:945,80,97
+haul right 16 ticks 2 lamp1 82,104 seat1 87,105 sun 174,84 hand 106,100 at body:946,81,97
+haul right 17 ticks 2 lamp1 84,105 seat1 87,105 sun 174,84 hand 106,100 at body:947,82,97
+haul right 18 ticks 2 lamp1 86,105 seat1 87,105 sun 174,84 hand 106,100 at body:948,82,97
+haul right 19 ticks 2 lamp1 88,105 seat1 87,105 sun 174,84 hand 106,100 at body:949,83,97
+haul right 20 ticks 2 lamp1 90,105 seat1 98,104 sun 172,84 hand 113,110 go 2.0 at body:950,89,99
+haul right 21 ticks 2 lamp1 94,105 seat1 98,104 sun 172,84 hand 113,110 at body:951,89,99
+haul right 22 ticks 2 lamp1 98,105 seat1 98,104 sun 172,84 hand 113,110 at body:951,89,99
+haul right 23 ticks 2 lamp1 101,104 seat1 98,104 sun 172,84 hand 113,110 at body:952,89,99
+haul right 24 ticks 2 lamp1 102,104 seat1 98,104 sun 172,84 hand 113,110 at body:953,89,99
+haul right 25 ticks 2 lamp1 102,104 seat1 98,104 sun 172,84 hand 113,110 at body:954,89,99
+haul right 26 ticks 2 lamp1 101,104 seat1 99,104 sun 172,84 hand 113,110 at body:955,89,99
+haul right 27 ticks 2 lamp1 100,104 seat1 99,104 sun 172,84 hand 113,110 at body:956,90,100
+haul right 28 ticks 2 lamp1 99,104 seat1 99,104 sun 172,84 hand 113,110 at body:956,90,100
+haul right 29 ticks 4 lamp1 98,104 seat1 99,104 sun 172,84 hand 113,110 at body:957,90,101
+haul right 30 ticks 6 lamp1 98,104 seat1 99,104 sun 172,84 hand 113,110 at body:958,90,100
+haul right 31 ticks 2 lamp1 99,104 seat1 99,104 sun 172,84 hand 113,110 at body:957,90,101
+last_end down 0 ticks 2 lamp1 105,100 seat1 105,104 sun 104,186 hand 97,119 go 4.0 at body:959,91,100
+last_end down 1 ticks 2 lamp1 105,100 seat1 107,104 sun 104,186 hand 97,119 at body:960,90,100
+last_end down 2 ticks 2 lamp1 106,103 seat1 107,103 sun 104,186 hand 97,119 go -1.0 at body:961,90,99
+last_end down 3 ticks 2 lamp1 107,105 seat1 107,103 sun 104,187 hand 97,120 at body:962,90,98
+last_end down 4 ticks 2 lamp1 108,106 seat1 107,102 sun 104,187 hand 97,120 go -1.0 at body:963,90,97
+last_end down 5 ticks 2 lamp1 108,105 seat1 106,101 sun 104,188 hand 97,121 at body:964,90,97
+last_end down 6 ticks 2 lamp1 107,104 seat1 106,101 sun 104,188 hand 96,121 at body:965,90,97
+last_end down 7 ticks 2 lamp1 106,102 seat1 105,100 sun 104,188 hand 96,121 go -1.0 at body:966,90,97
+last_end down 8 ticks 2 lamp1 105,100 seat1 104,99 sun 104,189 hand 96,122 at body:967,91,96
+last_end down 9 ticks 2 lamp1 104,99 seat1 104,98 sun 104,189 hand 96,122 go -1.0 at body:968,91,95
+last_end down 10 ticks 2 lamp1 103,97 seat1 104,98 sun 104,189 hand 96,122 at body:969,91,95
+last_end down 11 ticks 2 lamp1 103,97 seat1 104,98 sun 104,190 hand 96,122 at body:970,91,95
+last_end up 0 ticks 2 lamp1 105,102 seat1 107,104 sun 104,49 hand 113,114 go 4.0 at body:971,91,99
+last_end up 1 ticks 2 lamp1 107,103 seat1 109,105 sun 104,49 hand 113,115 at body:972,90,99
+last_end up 2 ticks 2 lamp1 109,104 seat1 110,104 sun 104,49 hand 113,115 go -1.0 at body:973,89,98
+last_end up 3 ticks 2 lamp1 110,104 seat1 110,104 sun 104,48 hand 113,116 at body:974,89,98
+last_end up 4 ticks 2 lamp1 110,104 seat1 109,102 sun 104,48 hand 113,117 go -1.0 at body:975,89,97
+last_end up 5 ticks 2 lamp1 110,103 seat1 108,102 sun 104,48 hand 113,118 at body:976,90,96
+last_end up 6 ticks 2 lamp1 109,102 seat1 107,101 sun 104,47 hand 113,119 at body:977,90,96
+last_end up 7 ticks 2 lamp1 107,101 seat1 106,100 sun 104,47 hand 113,120 go -1.0 at body:978,90,96
+last_end up 8 ticks 2 lamp1 106,100 seat1 105,100 sun 104,46 hand 113,121 at body:979,90,96
+last_end up 9 ticks 2 lamp1 104,99 seat1 104,98 sun 104,46 hand 113,121 go -1.0 at body:980,91,95
+last_end up 10 ticks 2 lamp1 103,98 seat1 104,98 sun 104,46 hand 113,122 at body:981,91,95
+last_end up 11 ticks 2 lamp1 103,98 seat1 104,98 sun 104,46 hand 113,122 at body:982,91,95
+last_end right 0 ticks 2 lamp1 94,100 seat1 98,104 sun 172,118 hand 113,110 go 4.0 at body:983,89,99
+last_end right 1 ticks 2 lamp1 96,102 seat1 98,104 sun 172,118 hand 113,110 at body:984,89,97
+last_end right 2 ticks 2 lamp1 98,103 seat1 98,103 sun 173,118 hand 112,111 go -1.0 at body:985,89,96
+last_end right 3 ticks 2 lamp1 99,104 seat1 97,103 sun 173,118 hand 111,112 at body:986,89,95
+last_end right 4 ticks 2 lamp1 100,104 seat1 97,102 sun 174,118 hand 111,112 go -1.0 at body:987,89,94
+last_end right 5 ticks 2 lamp1 99,104 seat1 97,102 sun 174,118 hand 110,113 at body:988,87,94
+last_end right 6 ticks 2 lamp1 99,103 seat1 97,102 sun 174,118 hand 109,114 at body:989,87,95
+last_end right 7 ticks 2 lamp1 98,102 seat1 97,100 sun 175,118 hand 109,114 go -1.0 at body:990,88,95
+last_end right 8 ticks 2 lamp1 97,100 seat1 96,100 sun 175,118 hand 108,115 at body:991,88,95
+last_end right 9 ticks 2 lamp1 96,99 seat1 96,99 sun 176,118 hand 107,116 go -1.0 at body:992,89,95
+last_end right 10 ticks 2 lamp1 96,99 seat1 96,99 sun 176,118 hand 107,116 at body:993,88,95
+last_end right 11 ticks 2 lamp1 95,98 seat1 96,99 sun 176,118 at body:994,88,95

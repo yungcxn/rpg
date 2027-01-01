@@ -189,9 +189,10 @@ test "mantis: the swap key changes his weapon and his body, what hid him is gone
     game.player.alien.mantis.unseen = true;
     game.step(test_util.press(.swap));
     game.step(.empty);
-    try t.expectEqual(.redarms, game.player.fighter());
+    try t.expect(game.player.fighter() != .mantis);
     try t.expect(!game.player.alien.mantis.unseen);
-    game.step(test_util.press(.swap));
-    game.step(.empty);
-    try t.expectEqual(.mantis, game.player.fighter());
+    while (game.player.fighter() != .mantis) {
+        game.step(test_util.press(.swap));
+        game.step(.empty);
+    }
 }

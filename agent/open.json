@@ -479,17 +479,17 @@
         {
           "id": "alien-lure-game",
           "title": "alien: the Lure in game: lamps out and home, the beast, the coat, the last one",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "01-01 in scratch/alien/lure_tree: night light, pots, foes see lamps; untested since",
-            "left: critic round, dark land, small life, goldens, cost: lure_report/report.txt",
-            "ask: do lamps gather round the led one at level 2 too (the pick shows one)"
+            "01-01 merged into main: he walks, dark land, seen through, three goldens",
+            "left: small life round the lamps, cost (perf scene alien_lure), shot",
+            "rules answered 01-01: kb/design/forms.txt"
           ]
         },
         {
           "id": "alien-lure-through",
           "title": "alien: the Lure alone shows as outline and eyes through whatever is before him",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the user 12-26: only him, his gimmick, exactly as the picked preview; no other form",
             "look: art/picks/alien-lure-beast-through-2.png",
@@ -503,7 +503,7 @@
           "notes": [
             "01-01 all four keys written in scratch/alien/plumb_tree, builds, never seen running",
             "two red tests, their fixes, what is left: plumb_report/report.txt",
-            "ask: may a big foe with Lift still strike (built so, as in the picked scene)"
+            "the user 01-01: a big foe with Lift still strikes (built so)"
           ]
         },
         {
@@ -522,7 +522,7 @@
           "notes": [
             "01-01 plays in scratch/alien/colony_tree, 19 of 20 tests; test-quick not run",
             "its sheets: take the tree's assets/alien, not tight/; left: colony_report/report.txt",
-            "ask: a bead from a mob killed by another; does the line outlive his death (both yes now)"
+            "the user 01-01: a bead only from his own kills (to change); the line outlives death"
           ]
         },
         {
@@ -540,7 +540,7 @@
           "title": "alien: frame times of the change, Mantis and the new weapons kept as the baseline",
           "state": "ready",
           "notes": [
-            "quiet machine, no agents: perf.zig bless --scene mantis, alien_change, the others"
+            "kept 01-01: alien_lure, mantis, alien_change; each further weapon as it is merged"
           ]
         },
         {

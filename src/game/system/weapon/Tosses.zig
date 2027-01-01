@@ -1,10 +1,12 @@
 //! small foes a blow threw: how high each is now, how it turns over in the air, when it lands
 
+const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const Mobs = @import("../../entity/Mobs.zig");
 const Scene = @import("../Scene.zig");
 const Context = @import("Context.zig");
+const Knocks = @import("Knocks.zig");
 const foe = @import("foe.zig");
 
 const Tosses = @This();
@@ -59,15 +61,24 @@ pub const Fling = struct {
 
 /// a small one flies, a big one only slides, what no grab takes stays on its feet
 pub fn fling(self: *Tosses, context: Context, mob: u8, how: Fling) void {
-    const scene = context.scene;
+    self.goes(context.scene, if (how.harm > 0) context.knocks else null, mob, how);
+}
+
+/// thrown so that nobody in its way is hurt
+pub fn tosses_up(self: *Tosses, scene: Scene, mob: u8, how: Fling) void {
+    std.debug.assert(how.harm == 0);
+    self.goes(scene, null, mob, how);
+}
+
+fn goes(self: *Tosses, scene: Scene, knocks: ?*Knocks, mob: u8, how: Fling) void {
     if (!scene.mobs.alive(mob)) return;
     const light = foe.light(scene.mobs, mob);
     const far: i32 = @intFromFloat((if (light) how.px else how.px / 4) * fixed.one);
     const down = how.ticks + (how.lies orelse 0);
     if (light) scene.mobs.grab(mob, scene.player.feet_middle(), down);
     const speed = Mobs.push_for(far);
-    if (how.harm > 0) {
-        context.knocks.hurl(scene, mob, how.way, speed, how.harm);
+    if (knocks) |bodies| {
+        bodies.hurl(scene, mob, how.way, speed, how.harm);
     } else _ = scene.mobs.hurl(mob, fixed.scale(how.way, speed));
     if (!light or !foe.gripped(scene.mobs, mob)) return;
     scene.mobs.in_hand.set(mob);
