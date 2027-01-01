@@ -1137,3 +1137,21 @@ release heavy
 step 48
 golden zombie_torn_shore
 step 160
+# the old gate before the butcher: it refuses a heart, goes up for the zombie, who has none
+fresh
+pause
+weather clear
+clock 12
+tp 269 228
+step 90
+hold up
+step 110
+golden zombie_gate_refuses
+release
+form zombie
+tp 269 228
+step 60
+hold up
+step 146
+golden zombie_gate_opens
+release

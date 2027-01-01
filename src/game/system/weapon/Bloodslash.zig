@@ -154,7 +154,7 @@ pub fn refuse(self: *Bloodslash, scene: Scene) void {
     const full = health.in_parts(scene.skilltree.vessel);
     scene.vitals.stamina = @min(full, scene.vitals.stamina + back);
     player.set_mode(.idle);
-    scene.cue(.tired, scene.kit().tired, 0);
+    scene.tires();
 }
 
 pub fn level_of(player: *const Player) u2 {

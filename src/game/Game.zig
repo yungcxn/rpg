@@ -58,6 +58,8 @@ const Hedge = @import("system/form/pirate/Hedge.zig");
 const Holo = @import("system/form/cyborg/Holo.zig");
 const isle = @import("overworld/things/isle.zig");
 const burnt = @import("overworld/things/burnt.zig");
+const PulseGate = @import("system/form/zombie/PulseGate.zig");
+const shambles = @import("overworld/things/shambles.zig");
 const Exhaust = @import("system/form/cyborg/Exhaust.zig");
 const Word = @import("system/form/wolf/Word.zig");
 const Lurch = @import("system/form/zombie/Lurch.zig");
@@ -176,6 +178,7 @@ cyborg_change: CyborgChange = .{},
 under: Under = .{},
 hedge: Hedge = .{},
 holo: Holo = .{},
+pulse_gate: PulseGate = .{},
 silver: Silver = .{},
 exhaust: Exhaust = .{},
 word: Word = .{},
@@ -331,6 +334,7 @@ pub fn respawn(self: *Game) void {
     self.under.reset();
     self.hedge.reset(self.make_scene());
     self.holo.reset(self.make_scene());
+    self.pulse_gate.reset(self.make_scene());
     self.silver.reset();
     self.exhaust.reset();
     self.lurch.reset();
@@ -359,6 +363,7 @@ const under_objects: world_grid.Tiles.Solid = blk: {
     for (game_overworld.built.obj_pos) |pos| solid.set(game_overworld.tile_index(pos));
     isle.way.close(&solid, true);
     burnt.way.close(&solid, true);
+    shambles.way.close(&solid, true);
     break :blk solid;
 };
 
@@ -438,6 +443,7 @@ fn step_tick(self: *Game, actions: input_control.Actions) void {
     self.step_mobs();
     self.hedge.step(self.make_scene());
     self.holo.step(self.make_scene());
+    self.pulse_gate.step(self.make_scene());
     const crowns = self.step_body(stride);
     self.player.camera_lag.follow(self.player.pos - self.player.prev_pos);
     self.step_ambience(crowns);
@@ -563,7 +569,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     const too_tired = self.vitals.form_time < health.form_min;
     if (input.morph and !changed and input.ring != null and too_tired) {
         input.morph = false;
-        scene.cue(.tired, scene.kit().tired, 0);
+        scene.tires();
     }
     const over = changed and self.vitals.form_time == 0 and self.player.mode != .morph;
     // his time over lets go of every key: what was held goes off, then he changes
@@ -674,9 +680,9 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         const left = @as(i64, self.vitals.form_time) - self.player.form_drain();
         self.vitals.form_time = @intCast(std.math.clamp(left, 0, health.form_max));
     }
-    if (self.player.events.denied) scene.cue(.tired, kit.tired, 0);
+    if (self.player.events.denied) scene.tires();
     if (self.player.events.no_ring) {
-        scene.cue(.tired, kit.tired, 0);
+        scene.tires();
         self.teach(if (self.inventory.ring() != null) .cold_ring else .no_ring);
     }
     if (self.player.events.swapped) self.sounds.insert(.switch_item);

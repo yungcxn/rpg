@@ -520,6 +520,8 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .root_plough_in_1, .root_plough_in_2, .root_plough_in_3, .root_plough_in_2_b => 1,
             .root_plough_in_3_b, .root_plough_straw_3_b, .root_plough_burst_great_2 => 1,
             .root_plough_burst_great_3, .root_plough_burst_great_3_b => 1,
+            // wood in him gives once as he rises, as he pulls: as picked (2026-12-31)
+            .old_wound_rise_2, .old_wound_rise_3, .old_wound_grip_1 => 1,
             // his throat slaps shut, picked by ear (2026-12-25)
             .wolf_howl_growls1_3,
             .wolf_howl_growls2_2,

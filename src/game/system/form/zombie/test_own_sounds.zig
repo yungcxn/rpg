@@ -165,6 +165,26 @@ test "a blow is heard once, the one that leaves his last heart as another" {
     }
 }
 
+test "asked for more than he has the hole whistles, then not again for 15 seconds" {
+    var game = alone_with(3, &.{}, 0);
+    var heard: [3]u32 = undefined;
+    var n: usize = 0;
+    const every = game.player.shape().kit.gasps.?.every;
+    for (0..2 * @as(u32, every) + 120) |i| {
+        game.vitals.stamina = 0;
+        game.vitals.form_time = health.form_max;
+        game.step(if (i % 20 == 0) test_util.press(.attack) else .empty);
+        try t.expect(!game.sounds.contains(.tired));
+        for (game.sounds.slice()) |entry| {
+            if (!std.mem.startsWith(u8, @tagName(entry.sound), "zombie_tired_3")) continue;
+            heard[n] = game.tick;
+            n += 1;
+        }
+    }
+    try t.expectEqual(3, n);
+    for (heard[1..], heard[0..2]) |now, before| try t.expect(now - before >= every);
+}
+
 test "a crow calls, dives, pecks as often as its level says, tears off a piece and drops it" {
     for (fight_form_zombie.crows.pecks, 1..) |pecks, level| {
         var game = alone_with(@intCast(level), &.{.ogre}, 60);

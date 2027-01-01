@@ -16,7 +16,6 @@ is_open: bool = false,
 
 const Holo = @This();
 
-const std = @import("std");
 const recipe = @import("recipe");
 const fixed = @import("engine:fixed.zig");
 const ease = @import("engine:ease.zig");
@@ -60,7 +59,7 @@ pub fn step(self: *Holo, scene: Scene) void {
     const far = @reduce(.Max, @abs(off)) > asleep_px;
     if (far and !self.is_open) return;
 
-    const gap = gap_to(player.feet());
+    const gap = form_gate.gap_to(box, player.feet());
     const inside = gap < 0;
     const is_his = player.form == .cyborg;
     const stays = self.is_open and form_gate.crowded(scene, box);
@@ -118,17 +117,6 @@ fn cross(self: *Holo, scene: Scene, inside: bool, south: bool) void {
     if (!inside or south == self.south) return;
     self.ripple = .{ .at = self.him[0], .age = 0, .way = if (south) 1 else -1 };
     say(scene, .cyborg_holo_lets);
-}
-
-// px of ground between his feet and it, below 0 he stands in it
-fn gap_to(feet: [4]i32) i32 {
-    var gap: i32 = std.math.minInt(i32);
-    for (0..2) |axis| {
-        const before = box[axis] - feet[axis] - feet[axis + 2];
-        const behind = feet[axis] - box[axis] - box[axis + 2];
-        gap = @max(gap, before, behind);
-    }
-    return gap;
 }
 
 fn turn(count: *u8, on: bool, most: u8) void {

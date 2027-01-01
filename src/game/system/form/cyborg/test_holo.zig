@@ -112,30 +112,12 @@ test "it never shuts on a mob" {
     try t.expect(is_shut(&game));
 }
 
-// his feet are smaller than a tile: where they fit he goes from tile to tile
-fn goes_round(solid: *const world_grid.Tiles.Solid, from: [2]i32, to: [2]i32) !bool {
-    const gpa = t.allocator;
-    var seen: world_grid.Tiles.Solid = solid.*;
-    var open: std.ArrayList([2]i32) = .empty;
-    defer open.deinit(gpa);
-    try open.append(gpa, from);
-    while (open.pop()) |at| {
-        if (at[0] == to[0] and at[1] == to[1]) return true;
-        if (world_grid.Tiles.is_solid_in(&seen, at[0], at[1])) continue;
-        seen.set(@intCast(at[1] * world_grid.w + at[0]));
-        for ([_][2]i32{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } }) |way| {
-            try open.append(gpa, .{ at[0] + way[0], at[1] + way[1] });
-        }
-    }
-    return false;
-}
-
 test "there is no way round it to the burnt clearing" {
     var game = stands(.human, 40);
     const outside = [2]i32{ @divFloor(box[0], 16) + 1, @divFloor(box[1], 16) + 2 };
     const clearing = [2]i32{ 880, 600 };
     try t.expect(is_shut(&game));
-    try t.expect(!try goes_round(&game.solid, outside, clearing));
+    try t.expect(!try test_util.goes_round(&game.solid, outside, clearing));
     burnt.way.close(&game.solid, false);
-    try t.expect(try goes_round(&game.solid, outside, clearing));
+    try t.expect(try test_util.goes_round(&game.solid, outside, clearing));
 }

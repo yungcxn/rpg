@@ -46,7 +46,7 @@ pub fn use_held(scene: Scene) bool {
     const needless = effect == .mend and
         (mending(scene) or scene.vitals.health >= scene.skilltree.max_health);
     if (needless) {
-        scene.cue(.tired, scene.kit().tired, 0);
+        scene.tires();
         return true;
     }
     if (!scene.inventory.take(item)) return false;

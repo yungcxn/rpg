@@ -75,6 +75,8 @@ pub const Sheet = enum {
     fire,
     /// his own chains in pieces: a link lying flat, one on its edge, the iron at the end of each
     chain,
+    /// the old gate that listens: wall, posts, beam, its bars a px higher each frame
+    gate,
     /// the crows from three sides, the one that leads, what they tear off
     crows,
 
@@ -85,7 +87,7 @@ pub const Sheet = enum {
 
     /// it has one file: it looks alike at every level
     pub fn at_one_level(sheet: Sheet) bool {
-        return sheet == .fire or sheet == .chain;
+        return sheet == .fire or sheet == .chain or sheet == .gate;
     }
 
     /// drawn on the lawn, whose green shows in it
@@ -95,7 +97,7 @@ pub const Sheet = enum {
             .candlefx, .furrow => true,
             .him, .himsteel, .sword, .door, .doorslab, .shovel, .spade, .fire, .crows => false,
             .telly, .tube, .runner, .arm, .limb, .irons, .iron, .gallows, .post => false,
-            .candle, .plough, .box, .case, .chain => false,
+            .candle, .plough, .box, .case, .chain, .gate => false,
         };
     }
 

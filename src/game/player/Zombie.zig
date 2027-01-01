@@ -26,6 +26,8 @@ gleams: u8 = 0,
 rests: u16 = 0,
 /// ticks since a blow met him
 since_struck: u16 = std.math.maxInt(u16),
+/// ticks since the hole in him whistled for want of strength
+since_gasp: u16 = std.math.maxInt(u16),
 /// he ran long enough to fall over his own feet as he stops
 halts: bool = false,
 /// he leans on one too heavy to take along: he pushes, slower
@@ -63,6 +65,7 @@ const there = 0.03;
 
 pub fn step(self: *Zombie, runs: ?Runs) void {
     self.since_struck +|= 1;
+    self.since_gasp +|= 1;
     self.arm.step();
     self.gleams -|= 1;
     self.rests -|= 1;

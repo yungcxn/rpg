@@ -150,6 +150,18 @@ pub fn cry(scene: Scene, last: bool) void {
     if (last) if (voice.hurt_last) |layer| scene.put(layer, Mixer.full, 0, 0);
 }
 
+/// what he asked for he has no strength for, or it is no use now
+pub fn tires(scene: Scene) void {
+    const voice = scene.kit();
+    const own = voice.gasps orelse return scene.cue(.tired, voice.tired, 0);
+    const zombie = &scene.player.zombie;
+    if (zombie.since_gasp < own.every) return;
+    zombie.since_gasp = 0;
+    const level = player_form_zombie.body_level(scene.player) - 1;
+    const take = Rng.hash(scene.tick, cry_salt) & 1;
+    scene.put(own.sounds[take][level], own.gain, 0, scene.wander(cry_wander));
+}
+
 pub fn body_pan(scene: Scene, pan: i8) i8 {
     return switch (scene.player.dir) {
         .up => pan,

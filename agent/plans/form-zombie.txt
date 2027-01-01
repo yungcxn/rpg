@@ -195,8 +195,14 @@ crows (crows.py): a passive, no weapon
   it; a full beak does not dive until it lets the piece fall (the cooldown, seen on the bird). 1,
   2, 3 pecks. Level 3: two dive together, at two foes, then a long rest. None passes another.
 
-later in game: gate poison air (he does not breathe); fire burns twice; the change in: stiff, on his
-face, a beat of nothing, then a hand; sounds after the picks.
+his change, gate, ring, out of breath: page 2026-12-31-zombie-morph waits (four, four, four, three
+ideas; sources and what was cut: scratch/research/zombie-morph.txt).
+- kit: workfiles/art/zombie/morph_kit.py (the man and him as one actor), morph_wound, _breath,
+  _years, _crows, _gate, _winded, ring_page.py; morph_cues.py writes the strips and the sound cues
+  out of the films. sounds: scratch/zombie/morph/sound (go.sh <arm> a, voice/, lib/morph.zig: sigh,
+  gasp, years, flock, sprout). The strips on the page are padded to one length, all else is raw.
+- in ticks of 33 ms: in 50 to 64, back 26 to 32. Drawn from the side only, by day; the pick needs
+  front, behind and the night. Still open in game: fire burns twice.
 
 IN GAME (planned 2026-12-25; the reach of a form: scratch/alien/reach.txt; the count:
 scratch/zombie/count/table.txt, run.py films every settled scene again)

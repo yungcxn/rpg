@@ -129,7 +129,7 @@ pub fn whirling(run: *Bloodslash, context: Context, motion: ?combat.Motion) void
     const spent = whirl.k >= fight_form_vampire_bloodslash.whirl_most[whirl.level - 1];
     const due = whirl.k > 0 and whirl.k % fight_form_vampire_bloodslash.whirl_paid_every == 0;
     if (!spent and (!due or run.pay(scene, fight_form_vampire_bloodslash.whirl_stacks))) return;
-    if (!spent) scene.cue(.tired, scene.kit().tired, 0);
+    if (!spent) scene.tires();
     // it ends by itself: nothing left to pay with, or turned its longest
     if (whirl.k < full) {
         vanish(run, scene);

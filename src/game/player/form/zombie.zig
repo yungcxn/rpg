@@ -62,8 +62,7 @@ const stand_in = blk: {
 // shortcut: he changes as the human stands, until his change is drawn (zombie-morph)
 const levels = [1]Form.Cells{.{ .look = stand_in, .morph = art_player.look.idle.get(.down) }};
 
-// shortcut: out of breath he sounds as the human, until his change is drawn (zombie-morph)
-const kit: Kit = .{ .roll = .{ .gain = 0 }, .cries = &cries };
+const kit: Kit = .{ .roll = .{ .gain = 0 }, .cries = &cries, .gasps = &gasps };
 const cries: Kit.Cries = .{
     .blow = .{
         .{ .zombie_blow_1, .zombie_blow_2, .zombie_blow_3 },
@@ -72,6 +71,16 @@ const cries: Kit.Cries = .{
     .last = .{ .zombie_last_great_1, .zombie_last_great_2, .zombie_last_great_3 },
     // as all of his (system/form/zombie/own_sounds.zig)
     .gain = Mixer.gain_of(0.65),
+};
+
+// out of breath the hole whistles, seldom (the user 2026-12-31: "really rare")
+const gasps: Kit.Gasps = .{
+    .sounds = .{
+        .{ .zombie_tired_1, .zombie_tired_2, .zombie_tired_3 },
+        .{ .zombie_tired_1_b, .zombie_tired_2_b, .zombie_tired_3_b },
+    },
+    .every = 15 * 60,
+    .gain = cries.gain,
 };
 
 /// the frames his feet come down on: the good one's quick step, the other as it is pulled up

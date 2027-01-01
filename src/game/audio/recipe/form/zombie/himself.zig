@@ -103,6 +103,14 @@ const own = machine.sounds_with("zombie", &makers, &.{
         \\ + 2+made dead.wound [.4|.4|.6] [300|300|220] .8 .2 at [330|380|480] v .4
         ,
     },
+    // no strength left: the hole whistles, in and out, not his mouth
+    .{
+        .seconds = &.{ 0.78994, 0.83003, 0.87069, 0.78922, 0.83075, 0.87050 },
+        .line =
+        \\tired db -4 glue 0 = made dead.gulp [.34|.36|.4] [330|300|250] .55 .3
+        \\ + made dead.wound [.42|.46|.5] [310|280|230] .7 .5 at 380 v .8
+        ,
+    },
     // the crows: they call before they fall, the others answer
     .{
         .seconds = &.{ 0.48563, 0.46375, 0.58700, 0.46094, 0.46044, 0.59763 },

@@ -244,3 +244,21 @@ pub fn night_walk_input(i: usize) input_control.Actions {
     if (i % 70 == 30) in = press(.attack);
     return in;
 }
+
+/// his feet are smaller than a tile: where they fit he goes from tile to tile
+pub fn goes_round(solid: *const world_grid.Tiles.Solid, from: [2]i32, to: [2]i32) !bool {
+    const gpa = std.testing.allocator;
+    var seen: world_grid.Tiles.Solid = solid.*;
+    var open: std.ArrayList([2]i32) = .empty;
+    defer open.deinit(gpa);
+    try open.append(gpa, from);
+    while (open.pop()) |at| {
+        if (at[0] == to[0] and at[1] == to[1]) return true;
+        if (world_grid.Tiles.is_solid_in(&seen, at[0], at[1])) continue;
+        seen.set(@intCast(at[1] * world_grid.w + at[0]));
+        for ([_][2]i32{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } }) |way| {
+            try open.append(gpa, .{ at[0] + way[0], at[1] + way[1] });
+        }
+    }
+    return false;
+}

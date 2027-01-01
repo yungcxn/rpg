@@ -24,6 +24,8 @@ hurt_last: ?recipe.Id = null,
 // in place of both, by his body's level (the zombie)
 cries: ?*const Cries = null,
 tired: Cue = .{},
+// in place of it, by his body's level (the zombie)
+gasps: ?*const Gasps = null,
 // at rest, on the idle's frame swaps: in, out
 breath: [2]?recipe.Id = .{ null, null },
 // after a long run it stands panting its tired sound
@@ -60,6 +62,13 @@ const body_levels = 3;
 pub const Cries = struct {
     blow: [2][body_levels]recipe.Id,
     last: [body_levels]recipe.Id,
+    gain: u8,
+};
+
+/// two takes by turns, silent for `every` ticks after each
+pub const Gasps = struct {
+    sounds: [2][body_levels]recipe.Id,
+    every: u16,
     gain: u8,
 };
 

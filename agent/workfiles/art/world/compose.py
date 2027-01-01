@@ -262,6 +262,11 @@ for pts in (((208, 223), (208, 212), (222, 202), (224, 188)), ((388, 664), (388,
     lay(line(pts, 3))
 # the wall of light on the way to the burnt clearing (src/game/overworld/things/burnt.zig): no crown hangs before its two posts
 k[644, 844] = K['lawn']; k[643:646, 849:851] = K['grass']
+# the butcher's clearing over the north road, shut by the gate that listens for a heart (src/game/overworld/things/shambles.zig): its wall is the clearing's south side, open
+# ground before it so that no crown hangs over glass and bars, a trodden way up to it. above it the wood stays two rows deep
+butchery = [(215, 265, 276), (216, 263, 279), (217, 263, 279), (218, 262, 279), (219, 262, 280), (220, 262, 280), (221, 263, 279), (222, 263, 279), (223, 263, 278), (224, 264, 276), (225, 264, 276), (226, 263, 277), (227, 262, 278), (228, 261, 278), (229, 262, 277)]
+for y, x0, x1 in butchery: k[y, x0:x1] = K['grass']
+k[223:232, 269:271] = K['road']
 # high land that ends to the north: a closed wood below it, its crowns cut by the rim, no way behind (the user 2026-12-23)
 rim = np.zeros((H, W), bool); rim[1:] = high[1:] > high[:-1]; deep = 3+np.round(3*nd.gaussian_filter1d(np.random.default_rng(5).random(W), 2.5, mode='wrap').clip(.3, .7)*2.5-2.25).astype(int)
 WOODS = (k >= K['wood_mixed']) & (k <= K['wood_shore']); kind = k[tuple(nd.distance_transform_edt(~WOODS, return_indices=True)[1])]; kind[Y > 780] = K['wood_shore']

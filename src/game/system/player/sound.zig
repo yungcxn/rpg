@@ -96,7 +96,7 @@ pub fn breathe(scene: Scene, ran: u16) void {
     if (voice.pants_after_run and ran >= winded_after) scene.vitals.winded = winded_ticks;
     if (scene.vitals.winded > 0) {
         scene.vitals.winded -= 1;
-        if (scene.vitals.winded % pant_every == 0) scene.cue(.tired, voice.tired, 0);
+        if (scene.vitals.winded % pant_every == 0) scene.tires();
         return;
     }
     const ticks = scene.player.mode_ticks;

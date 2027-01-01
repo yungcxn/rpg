@@ -16,6 +16,7 @@ pub const makers = [_]Maker{
     .{ .name = "dead.grunt", .make = grunt },
     .{ .name = "dead.roar", .make = roar },
     .{ .name = "dead.wound", .make = wound },
+    .{ .name = "dead.gulp", .make = gulp },
 };
 
 /// what a blow presses out of him through shut teeth. numbers: hz, seconds, open 0 to 1
@@ -86,6 +87,15 @@ fn roar(ask: Ask) Error!Samples {
 /// air pressed out through the hole the sword left: no voice, a chest and a torn edge
 /// numbers: seconds, hz of the chest, edge 0 to 1, push
 fn wound(ask: Ask) Error!Samples {
+    return through_hole(ask, .out);
+}
+
+/// as `wound`, the air drawn in by it
+fn gulp(ask: Ask) Error!Samples {
+    return through_hole(ask, .in);
+}
+
+fn through_hole(ask: Ask, way: enum { out, in }) Error!Samples {
     const long = ask.number(0, 0.35);
     const hz = ask.number(1, 310);
     const edge = ask.number(2, 0.4);
@@ -103,14 +113,20 @@ fn wound(ask: Ask) Error!Samples {
         const now = signal.seconds_at(i);
         const share = now / long;
         const opens = @min(1, now / (0.012 + 0.05 * (1 - front)));
-        const push = opens * std.math.pow(f32, 1 - share, 1.3);
+        const push = switch (way) {
+            .out => opens * std.math.pow(f32, 1 - share, 1.3),
+            .in => std.math.pow(f32, share, 1.5) * @min(1, (1 - share) * 14),
+        };
         const wanders = @max(0.15, 1 + 11 * gust.next(signal.white(&rng), 17, 0.8).low);
         // the torn edge sticks now and then: never evenly, so it is no buzz
         const before = flap;
         if (signal.turn(&flap, (34 + 40 * push)) < before) parted = dice.between(&rng, 0.35, 1);
         const shut = 1 - edge * (1 - parted) * @exp(-flap * 5);
         const air = signal.white(&rng) * push * wanders * shut;
-        const tone = hz * (1.12 - 0.3 * share);
+        const tone = hz * switch (way) {
+            .out => 1.12 - 0.3 * share,
+            .in => 0.82 + 0.4 * share,
+        };
         var heard: f32 = 0;
         for (&chest, bands, louds) |*band, ratio, loud| {
             heard += band.next(air, tone * ratio, 3.2).band * loud;

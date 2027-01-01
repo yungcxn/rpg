@@ -23,6 +23,11 @@ pub fn for_arms(ask: Maker.Ask) Rng {
     return drawn(ask, 83);
 }
 
+/// as `by_take`, a living man's breath in his change draws from a row of its own
+pub fn for_his_change(ask: Maker.Ask) Rng {
+    return drawn(ask, 91);
+}
+
 fn drawn(ask: Maker.Ask, salt: u32) Rng {
     const take: u32 = @truncate(ask.take);
     var rng: Rng = .init(ask.seed *% 2654435761 +% take *% 7919 +% salt);
